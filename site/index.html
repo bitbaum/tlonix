@@ -5,14 +5,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Tlonix: a Linux distribution built on NixOS</title>
-<meta name="description" content="Tlonix is a Linux distribution built on NixOS. The whole computer is written down, every change can be undone, and the same description rebuilds the same machine. A desktop that keeps the real sky, local AI, and a guide that can safely run the system because nothing it does is final.">
+<meta name="description" content="Tlonix is a Linux distribution built on NixOS. The whole computer is written down, every system change can be stepped back from, and the same description rebuilds the same programs and settings on another machine. A desktop under a computed sky, local AI, and a guide designed to change the system only through that description.">
 <meta name="theme-color" content="#040405">
 <meta name="color-scheme" content="dark">
 <link rel="icon" href="img/brand/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="img/brand/apple-touch-icon.png">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Tlonix: a Linux distribution built on NixOS">
-<meta property="og:description" content="Tlonix is a Linux distribution built on NixOS. The whole computer is written down, every change can be undone, and the same description rebuilds the same machine. A desktop that keeps the real sky, local AI, and a guide that can safely run the system because nothing it does is final.">
+<meta property="og:description" content="Tlonix is a Linux distribution built on NixOS. The whole computer is written down, every system change can be stepped back from, and the same description rebuilds the same programs and settings on another machine. A desktop under a computed sky, local AI, and a guide designed to change the system only through that description.">
 <meta property="og:url" content="https://tlonix.orangecat.ch/">
 <meta property="og:image" content="https://tlonix.orangecat.ch/img/brand/og.jpg">
 <meta property="og:image:width" content="1200">
@@ -122,7 +122,7 @@
       </button>
     </div>
   </div>
-  <a class="sky-real" id="sky-real" href="sky.html">The sky above you, <span>now</span>. <i>It is real.</i></a>
+  <a class="sky-real" id="sky-real" href="sky.html">The sky above you, <span>now</span>. <i>Computed, not painted.</i></a>
 </section>
 
 <section class="idea" id="remembers" aria-labelledby="i1">
@@ -130,7 +130,7 @@
     <div class="idea-text reveal">
       <p class="allusion">Funes</p>
       <h2 id="i1">It remembers itself.</h2>
-      <p>Every app, setting and service is written down in a few text files, called a <a class="term" href="glossary.html#flake" data-ask="What is a flake?">flake</a>. Build those files on any computer and you get the same system, down to the version of each program.</p>
+      <p>Every app, setting and service is written down in a few text files, called a <a class="term" href="glossary.html#flake" data-ask="What is a flake?">flake</a>. Build them on another x86-64 computer and you get the same version of every declared program; each machine adds its own hardware file, and your data and anything installed outside the files are not in them.</p>
       <details class="how"><summary>How?</summary><div class="how-body"><p>The flake is a folder of text files and a lock file that pins every ingredient by its fingerprint. NixOS reads the folder and builds the system from it; on another computer the same folder builds the same programs.</p><p class="eg"><span class="label">Example</span> <code>home.packages = [ pkgs.ripgrep ];</code> is the whole of installing ripgrep; delete the line, rebuild, and it is gone.</p><p class="how-ask"><a href="glossary.html" class="ask-link" data-ask="How can a few text files describe a whole computer?">Ask <span data-guide-name>Virgil</span> about this</a></p></div></details>
       <a class="deeper" href="technology.html">How it works</a>
     </div>
@@ -148,8 +148,8 @@ time.timeZone = "Europe/Zurich";</pre>
     <div class="idea-text reveal">
       <p class="allusion">The garden of forking paths</p>
       <h2 id="i2">Every path is kept.</h2>
-      <p>Each change builds a new <a class="term" href="glossary.html#generation" data-ask="What is a generation, and how do I roll back?">generation</a>: a complete, bootable version of the system. The previous one stays on disk and in the boot menu, so going back is one command. Try it here.</p>
-      <details class="how"><summary>How?</summary><div class="how-body"><p>Each build is stored beside the earlier ones, and the boot menu lists them. Going back switches one link to the previous generation; nothing is copied and nothing is deleted.</p><p class="eg"><span class="label">Example</span> <code>sudo nixos-rebuild switch --rollback</code> returns to the generation before; any older one can be chosen at boot.</p><p class="how-ask"><a href="glossary.html" class="ask-link" data-ask="What is a generation, and what exactly does going back restore?">Ask <span data-guide-name>Virgil</span> about this</a></p></div></details>
+      <p>Each change builds a new <a class="term" href="glossary.html#generation" data-ask="What is a generation, and how do I roll back?">generation</a>: a complete, bootable version of the system. The previous one stays on disk and in the boot menu, so going back is one command, for the system, while that generation is kept. Try it here.</p>
+      <details class="how"><summary>How?</summary><div class="how-body"><p>Each build is stored beside the earlier ones, and the boot menu lists them. Going back switches one link to the previous generation; nothing is copied and nothing is deleted.</p><p class="eg"><span class="label">Example</span> <code>sudo nixos-rebuild switch --rollback</code> returns to the generation before; an older one can be chosen at boot while it is kept (fifteen in the menu, two weeks on the reference laptop). Your files and your programs' data are not part of a generation: <a href="technology.html#what-undo-restores">what going back restores</a>.</p><p class="how-ask"><a href="glossary.html" class="ask-link" data-ask="What is a generation, and what exactly does going back restore?">Ask <span data-guide-name>Virgil</span> about this</a></p></div></details>
       <a class="deeper" href="technology.html#generations">The generations</a>
     </div>
     <div class="idea-vis gens reveal" id="gens" data-start="38">
@@ -171,8 +171,8 @@ time.timeZone = "Europe/Zurich";</pre>
     <div class="idea-text reveal">
       <p class="allusion">The Aleph</p>
       <h2 id="i3">A guide who does the work.</h2>
-      <p>The guide is an AI assistant that will edit those files for you. Say what you want: it writes the change, builds it to prove it works, shows you the difference, and applies it only after your yes. That loop, the <a class="term" href="glossary.html#change-loop" data-ask="What is the change loop?">change loop</a>, already works by hand.</p>
-      <details class="how"><summary>How?</summary><div class="how-body"><p>The guide edits the flake, builds the new system without switching to it, shows you the difference, and switches only after your yes. The previous generation stays as the way back.</p><p class="eg"><span class="label">Example</span> you: “Install Blender.” The guide adds one line, builds, and shows the one package added and nothing else changed, then asks before applying.</p><p class="how-ask"><a href="glossary.html" class="ask-link" data-ask="How does the guide change my computer safely?">Ask <span data-guide-name>Virgil</span> about this</a></p></div></details>
+      <p>The guide is an AI assistant that will edit those files for you. Say what you want: it writes the change, builds it to prove it builds, shows you the difference, applies it only after your yes, and then checks the result. That loop, the <a class="term" href="glossary.html#change-loop" data-ask="What is the change loop?">change loop</a>, already works by hand, on one laptop; today nothing but convention keeps the agent to it.</p>
+      <details class="how"><summary>How?</summary><div class="how-body"><p>The guide edits the flake, builds the new system without switching to it, shows you the difference, and switches only after your yes. The previous generation stays as the way back for the system; files and anything sent are not covered.</p><p class="eg"><span class="label">Example</span> you: “Install Blender.” The guide adds one line, builds, and shows the one package added and nothing else changed, then asks before applying.</p><p class="how-ask"><a href="glossary.html" class="ask-link" data-ask="How does the guide change my computer safely?">Ask <span data-guide-name>Virgil</span> about this</a></p></div></details>
       <a class="deeper" href="guide.html">Meet the guide</a>
     </div>
     <figure class="idea-vis art reveal"><canvas class="bio" data-piece="nave" data-seed="2" aria-hidden="true"></canvas></figure>
@@ -184,11 +184,11 @@ time.timeZone = "Europe/Zurich";</pre>
     <div class="idea-text reveal">
       <p class="allusion">The Book of Sand</p>
       <h2 id="i4">Your sky, and a world beneath it.</h2>
-      <p>The desktop's wallpaper is the real sky above you, computed for your place and time, with today's weather and the real Moon. Beneath it will come painted landscapes, called Worlds, a different one each day.</p>
+      <p>The website computes the sky above you for your place and time. The desktop's wallpaper is a simpler version, computed for Zurich today, with the weather and the Moon in its phase; it is being brought to the same accuracy. Beneath it will come painted landscapes, called Worlds, a different one each day.</p>
       <details class="how"><summary>How?</summary><div class="how-body"><p>The sky is computed from the hour, a place your time zone suggests (or the one you choose) and a star catalogue; the weather comes from a forecast for a cell about 11 km wide. A World is a painting beneath it, lit by the same numbers.</p><p class="eg"><span class="label">Example</span> at dusk a World's water turns warm because the computed sun is a few degrees below the horizon, not because of a timer.</p><p class="how-ask"><a href="glossary.html" class="ask-link" data-ask="How is the sky on the desktop computed?">Ask <span data-guide-name>Virgil</span> about this</a></p></div></details>
       <a class="deeper" href="worlds.html">Worlds</a>
     </div>
-    <figure class="idea-vis art photo reveal"><img src="img/sky/full-moon-night.webp" alt="The desktop's live wallpaper on 24 December at 23:30: a nearly full moon among the real constellations." width="1600" height="900" loading="lazy"></figure>
+    <figure class="idea-vis art photo reveal"><img src="img/sky/full-moon-night.webp" alt="The desktop's live wallpaper on 24 December at 23:30: a nearly full moon among the constellations." width="1600" height="900" loading="lazy"></figure>
   </div>
 </section>
 
@@ -197,8 +197,8 @@ time.timeZone = "Europe/Zurich";</pre>
     <div class="idea-text reveal">
       <p class="allusion">Orbis Tertius</p>
       <h2 id="i5">Machines that check each other.</h2>
-      <p>One computer builds a program; another builds it again and compares the two <a class="term" href="glossary.html#hash" data-ask="What is a hash, and how does it let one computer check another?">hashes</a>, the results' fingerprints. If they match, a small payment settles the job. It is an idea for now: nobody needs to be trusted, because the work can be checked.</p>
-      <details class="how"><summary>How?</summary><div class="how-body"><p>NixOS builds are reproducible: the same inputs give the same output and the same fingerprint. So a second machine can rebuild and compare. A match shows the result is right; it does not prove which machine did the work. That part is open.</p><p class="eg"><span class="label">Example</span> two machines build the same program from the same recipe and both get the same store path, down to the hash.</p><p class="how-ask"><a href="glossary.html" class="ask-link" data-ask="How can one computer check another's work, and what is not solved yet?">Ask <span data-guide-name>Virgil</span> about this</a></p></div></details>
+      <p>One computer builds a program; another builds it again and compares the two <a class="term" href="glossary.html#hash" data-ask="What is a hash, and how does it let one computer check another?">hashes</a>, the results' fingerprints. If they match, a small payment settles the job. It is an idea for now: less has to be trusted, because any result can be checked by building it again. Checking everything costs as much as building everything; checking a sample leaves the rest on trust.</p>
+      <details class="how"><summary>How?</summary><div class="how-body"><p>NixOS builds are reproducible: the same inputs give the same output and the same fingerprint. For most of nixpkgs, so a second machine can rebuild and compare. A match shows the two builds agree; it does not show that the two machines are independent, nor which did the work. That part is open.</p><p class="eg"><span class="label">Example</span> two machines build the same program from the same recipe and both get the same contents, with the same content hash.</p><p class="how-ask"><a href="glossary.html" class="ask-link" data-ask="How can one computer check another's work, and what is not solved yet?">Ask <span data-guide-name>Virgil</span> about this</a></p></div></details>
       <a class="deeper" href="orbis.html">The Orbis</a>
     </div>
     <figure class="idea-vis art reveal"><canvas class="bio" data-piece="orbis" data-seed="11" aria-hidden="true"></canvas></figure>
@@ -223,7 +223,7 @@ time.timeZone = "Europe/Zurich";</pre>
     <figure class="fractal reveal" aria-hidden="true"><canvas class="bio" data-piece="seahorse" data-seed="1"></canvas></figure>
     <p class="allusion">The Library of Babel</p>
     <h2 id="close-title">Every book is already on the shelf. <em>Go deeper.</em></h2>
-    <p class="close-line">Everything here is written down: the white paper explains how it works, the manual shows how to install it, and the code is public.</p>
+    <p class="close-line">Everything here is written down: the white paper explains how it works, the manual shows how it is installed, and this site's code is public; the system's follows.</p>
     <div data-signup="home"></div>
     <div class="cta">
       <a class="btn primary" href="whitepaper.html">Read the white paper</a>

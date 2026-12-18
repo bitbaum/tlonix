@@ -60,9 +60,9 @@
     <div class="steps-3">
       <article class="reveal"><span class="k">Fully described</span><p>A Nix build is a derivation: the exact sources, tools, flags and dependencies, each pinned by hash. Nothing the build may use is left unsaid.</p></article>
       <article class="reveal"><span class="k">Sealed</span><p>It runs in a sandbox with no network and no view of the machine beyond its declared inputs. The builder's own files cannot leak in, and its quirks mostly cannot either.</p></article>
-      <article class="reveal"><span class="k">Comparable</span><p>Its output lands at a path named by the hash of those inputs. A second machine given the same derivation must produce the same contents. If it does, both agree; if not, at least one is wrong, and you know which result not to use.</p></article>
+      <article class="reveal"><span class="k">Comparable</span><p>Its output lands at a path named by the hash of those inputs. A second machine given the same derivation should produce the same contents, and for most of nixpkgs it does. If two results differ, either the build is not deterministic or one builder is wrong; a third rebuild is needed to tell, and neither result is used until then.</p></article>
     </div>
-    <p class="intro reveal" data-gap="4">So work can be handed to a machine you have no reason to trust, because you never have to take its word: rebuild a sample yourself, or have a second stranger rebuild it, and compare hashes. Trust is replaced by a check that costs a fraction of the work.</p>
+    <p class="intro reveal" data-gap="4">So less has to be trusted: any result can be checked by building it again, yourself or by a second machine, and comparing hashes. Checking everything costs as much as building everything; checking a sample leaves the rest on trust. Also trusted, whatever is checked: the derivation's sources, nixpkgs, and the checkers' independence.</p>
     <code class="check reveal">nix build --rebuild nixpkgs#hello   # builds it again and compares with the result you already have</code>
   </div>
 </section>
@@ -74,9 +74,9 @@
     <ol class="flow reveal">
       <li><b>Ask</b><span>Your machine publishes a derivation and what it will pay. Nothing secret goes out: a build's inputs are public sources, or the job is not offered.</span></li>
       <li><b>Build</b><span>A machine with room takes it and builds it in the sandbox, as it would for itself.</span></li>
-      <li><b>Check</b><span>The result's hash is compared with a second builder's, or with a sample rebuilt at home. Disagreement means no payment and no use.</span></li>
-      <li><b>Pay</b><span>Payment for that one job, in Lightning: amounts small enough that a cheat gains cents and loses a reputation.</span></li>
-      <li><b>Remember</b><span>Both sides keep a signed record. A builder whose answers always agree becomes cheap to check; one that disagreed is checked every time, or not used.</span></li>
+      <li><b>Check</b><span>The result's hash is compared with a second builder's, or with a sample rebuilt at home. Disagreement means no use. Who is paid when results differ, and how a builder is protected from a requester who lies, is open.</span></li>
+      <li><b>Pay</b><span>Payment for that one job, in Lightning. The fee at risk is small. The damage from a wrong result is not: you will run it. So a result is used only when every copy of it was checked, by your own rebuild or by agreement of builders you have separate reasons to believe independent.</span></li>
+      <li><b>Remember</b><span>Both sides keep a signed record. Reputation decides who is asked, never whether to check: a builder that behaved for a thousand jobs can still return one backdoor. Sybil identities (one owner, many names writing each other good records) are unsolved.</span></li>
     </ol>
     <p class="cite reveal">The protocol, its failure modes and its threat model are sketched in the <a href="whitepaper.html#orbis">white paper</a>. Prior work: <a href="https://github.com/nix-community/trustix">Trustix</a> compares Nix build results across independent builders; <a href="https://reproducible-builds.org/">Reproducible Builds</a> is the wider effort to make such comparisons possible.</p>
   </div>
@@ -89,7 +89,7 @@
     <div class="split">
       <div class="reveal">
         <p class="body">Your own machines come first: the laptop asks the home node, for free. When none of yours is free, it rents a stranger's for the length of one job. When yours are idle, they can be rented in turn, within limits you set: hours, power, temperature, which kinds of work.</p>
-        <p class="body" data-gap="s">Because the unit of work is a derivation and the unit of payment is a Lightning payment, there is no account to open and no platform in the middle. Price is whatever buyers and sellers settle on; the system only makes the work checkable and the payment immediate.</p>
+        <p class="body" data-gap="s">Because the unit of work is a derivation and the unit of payment is a Lightning payment, there is no account with us. You need a Lightning wallet with open channels, and a way to find builders, which is not designed. Price is whatever buyers and sellers settle on; the system only makes the work checkable and the payment immediate.</p>
       </div>
       <ul class="statlist reveal">
         <li><span>Your machines build for each other</span><span class="st st-plan">planned · by hand today</span></li>
