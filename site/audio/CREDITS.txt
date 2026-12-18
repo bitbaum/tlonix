@@ -1,0 +1,8 @@
+clair-de-lune.opus / clair-de-lune.m4a
+
+"Clair de lune" from the Suite bergamasque, by Claude Debussy (1862-1918).
+Composition: public domain.
+Recording: performed by Laurens Goedhart, 2011. Licensed CC BY 3.0
+(https://creativecommons.org/licenses/by/3.0/).
+Source: https://commons.wikimedia.org/wiki/File:Clair_de_lune_(Claude_Debussy)_Suite_bergamasque.ogg
+Changes: re-encoded (Opus 72 kb/s, AAC 80 kb/s), metadata stripped, 2 s fade-in added.

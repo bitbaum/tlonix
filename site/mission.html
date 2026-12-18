@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en" class="no-js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- The product name lives in ONE place: brand.js. {OS} / {BRAND} and data-os / data-brand are filled from it. -->
+<title>{OS}: mission and roadmap</title>
+<meta name="description" content="The mission, vision and roadmap of {OS}, with the long tracks for compute, hardware and robotics, each stage tagged with an honest status.">
+<meta property="og:title" content="{OS}: mission and roadmap">
+<meta name="theme-color" content="#040405">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="img/mark.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script src="brand.js"></script>
+<script src="js/astro.js"></script>
+<script src="js/theme.js"></script>
+<script>document.documentElement.classList.replace("no-js", "js")</script>
+<script src="js/common.js" defer></script>
+<script src="js/scenes.js" defer></script>
+</head>
+<body>
+<noscript><nav class="wrap noscript-nav" aria-label="Pages"><a href="index.html">Overview</a> · <a href="technology.html">Technology</a> · <a href="worlds.html">Worlds</a> · <a href="mission.html">Mission &amp; roadmap</a> · <a href="docs.html">Docs</a></nav></noscript>
+
+<main id="main">
+
+<section class="band-top" aria-labelledby="page-title">
+  <div class="art painted" aria-hidden="true">
+    <div class="stars"></div>
+    <span class="pos c-cloud-e drift-r"><img src="img/art/cloud-1.webp" alt="" width="520" height="186"></span>
+    <span class="pos c-moon"><img class="moonimg" src="img/art/moon.webp" alt="" width="263" height="265"></span>
+    <div class="ground"></div>
+    <span class="pos c-tower"><img src="img/art/windmill-tower.webp" alt="" width="188" height="300"></span>
+    <span class="pos c-sails"><img class="sails" src="img/art/windmill-sails.webp" alt="" width="420" height="413"></span>
+    <span class="pos c-sancho"><img src="img/art/sancho.webp" alt="" width="296" height="282"></span>
+    <span class="pos c-quixote"><img src="img/art/quixote.webp" alt="" width="462" height="306"></span>
+  </div>
+  <div class="wrap">
+    <p class="eyebrow"><span>Mission &amp; roadmap</span><span class="sep" aria-hidden="true"></span><span>IV · memory</span></p>
+    <h1 id="page-title">Where it is going, <em>and in what order.</em></h1>
+    <p class="lede">A short mission, a long horizon, and a roadmap ordered so that nothing on this site is said before it is true. Ambition is welcome here. Pretending is not.</p>
+  </div>
+  <p class="art-cap"><b>Painted</b> · figures from bitbaum's own studio, set by this page over the sky of your hour.</p>
+</section>
+
+<section id="mission" aria-labelledby="mission-title" data-index="Mission">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">01</span><span class="t">Mission</span><span class="rule"></span></div>
+    <h2 class="sr" id="mission-title">Mission, vision and method</h2>
+    <div class="mission-lines">
+      <article class="reveal"><span class="k">Mission</span>
+        <p class="big">Make the most capable computer also the easiest one, and let it belong entirely to the person using it.</p>
+        <p class="small">Capable, because the whole machine is a description a companion can change. Easy, because every change can be undone. Theirs, because nothing in it needs an account, a vendor's permission or a connection.</p></article>
+      <article class="reveal"><span class="k">Vision</span>
+        <p class="big">One description of a machine that runs on a laptop, a server or a robot, and improves itself one reversible step at a time.</p>
+        <p class="small">Compute flows between the machines you own and the ones you borrow. Identity and money are keys you hold. Hardware is chosen, repaired and passed on, not rented.</p></article>
+      <article class="reveal"><span class="k">Method</span>
+        <p class="big">Say only what is true, and mark everything else.</p>
+        <p class="small">Four status words, a command for every claim that can be checked, a dated log of every decision and who made it. A roadmap that moves only when the step before it works on a real machine.</p></article>
+    </div>
+  </div>
+</section>
+
+<section id="principles" aria-labelledby="principles-title" data-index="Principles">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">02</span><span class="t">Principles</span><span class="rule"></span></div>
+    <h2 class="sr" id="principles-title">Principles</h2>
+    <div class="lines" id="lines">
+      <p class="line">Your machine.</p>
+      <p class="line">Your keys.</p>
+      <p class="line">Your model, <em>open weights</em> included.</p>
+      <p class="line">Private by default.</p>
+      <p class="line">Don't trust. <em>Verify.</em></p>
+    </div>
+
+    <ol class="principles">
+      <li class="reveal"><h3>You own everything.</h3><p>Keys, data, configuration and the model you choose. Everything we provide can be replaced by something you bring.</p></li>
+      <li class="reveal"><h3>Private by default.</h3><p>No telemetry. Every network call the system makes is listed, with what it sends: <a href="docs.html#ledger">the ledger</a>.</p></li>
+      <li class="reveal"><h3>Secure by construction. <span class="st st-plan">planned</span></h3><p>Full-disk encryption on by default with the installer; secrets encrypted at rest; the companion designed against prompt injection from the first line.</p></li>
+      <li class="reveal"><h3>Several names, if you like. <span class="st st-idea">idea</span></h3><p>Pseudonymity and heteronymity are first-class: several identities, never linked unless you ask.</p></li>
+      <li class="reveal"><h3>Open source, open weights.</h3><p>The distribution is open source. Local open-weight models work as fully as hosted ones. Proprietary apps are allowed, labelled, and yours to remove.</p></li>
+      <li class="reveal"><h3>Every claim is checkable.</h3><p>Anything said here comes with a command, a config line or a measurement you can run. No fake numbers, no fake statuses.</p></li>
+      <li class="reveal"><h3>Reversible by default.</h3><p>Anything you or the companion change can be undone, because every change is a generation.</p></li>
+      <li class="reveal"><h3>Opinionated.</h3><p>Strong, beautiful defaults that work out of the box. Anything can be changed by asking.</p></li>
+    </ol>
+  </div>
+</section>
+
+<section id="roadmap" aria-labelledby="roadmap-title" data-index="Roadmap">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">03</span><span class="t">Roadmap</span><span class="rule"></span></div>
+    <figure class="epigraph reveal">
+      <blockquote>“…the first ultraintelligent machine is the last invention that man need ever make, provided that the machine is docile enough to tell us how to keep it under control.”</blockquote>
+      <figcaption>I. J. Good, <a href="https://doi.org/10.1016/S0065-2458(08)60418-0">Speculations Concerning the First Ultraintelligent Machine</a>, 1965</figcaption>
+    </figure>
+    <h2 class="title reveal" id="roadmap-title">From one laptop to the horizon.</h2>
+    <p class="intro reveal">Ordered so that everything this site says is already true when it says it. Each chapter starts only when the one before it works on a real machine.</p>
+
+    <div class="future">
+      <article class="chapter reveal">
+        <div class="when"><b>I</b>Now · in progress</div>
+        <div><h3>One reference laptop that is already the system.</h3>
+          <p class="story">The flake with Home Manager, the desktop AI apps with verified vendor packages, <span data-brand></span> Sky with the real sun, weather, moon, stars, constellations, Milky Way and molecules, colour schemes switched by the sun, and the documentation.</p></div>
+        <div><ul class="statlist">
+          <li><span>Flake, apps, the living sky, the docs</span><span class="st st-today">works today</span></li>
+          <li><span>The first painted World, keyed and alive</span><span class="st st-dev">in development</span></li>
+          <li><span>The World picker</span><span class="st st-plan">planned</span></li>
+        </ul></div>
+      </article>
+      <article class="chapter reveal">
+        <div class="when"><b>II</b>Next</div>
+        <div><h3>From a laptop to a distribution.</h3>
+          <p class="story">Split the configuration into a shared distribution module and a personal host file. Build an installer image from the flake. Then the real test: install on a third computer, restore, and compare the two systems package by package.</p></div>
+        <div><ul class="statlist">
+          <li><span>Shared module + host file</span><span class="st st-plan">planned</span></li>
+          <li><span>Installer ISO from the flake</span><span class="st st-plan">planned</span></li>
+          <li><span>Reincarnation test on a third machine</span><span class="st st-plan">planned</span></li>
+          <li><span>Encrypted secrets and data backup</span><span class="st st-plan">planned</span></li>
+          <li><span>The name, and its trademark check</span><span class="st st-plan">planned</span></li>
+        </ul>
+        <code class="check">nix-store -q --requisites /run/current-system   # compare on both machines</code></div>
+      </article>
+      <article class="chapter reveal">
+        <div class="when"><b>III</b>Then</div>
+        <div><h3>The companion, for everyone.</h3>
+          <p class="story">The window, with voice, a hotkey and the cat in the panel. The safe loop wired end to end: flake diff, test build, plain explanation, a system approval dialog, switch, undo. Then the proactive layer: the first-boot guide, the offers, the teaching. Any model, your keys, a local fallback.</p></div>
+        <div><ul class="statlist">
+          <li><span>Window, voice, hotkey</span><span class="st st-plan">planned</span></li>
+          <li><span>The safe change loop</span><span class="st st-plan">planned</span></li>
+          <li><span>Proactive layer, first-boot guide</span><span class="st st-plan">planned</span></li>
+          <li><span>Any model, your keys, local fallback</span><span class="st st-plan">planned</span></li>
+        </ul></div>
+      </article>
+      <article class="chapter reveal">
+        <div class="when"><b>IV</b>Public</div>
+        <div><h3>A download, services, profiles, machines.</h3>
+          <p class="story">The site and the download go live. Then the paid services, starting with inference and encrypted backup. Profiles for robotics with ROS 2, a Bitcoin node and wallet, and builders. And machines from evig with the system preinstalled.</p></div>
+        <div><ul class="statlist">
+          <li><span>Website and download live</span><span class="st st-plan">planned</span></li>
+          <li><span>Inference and encrypted backup</span><span class="st st-plan">planned</span></li>
+          <li><span>Robotics, Bitcoin and builder profiles</span><span class="st st-plan">planned</span></li>
+          <li><span>evig hardware, preinstalled</span><span class="st st-plan">planned</span></li>
+        </ul></div>
+      </article>
+      <article class="chapter horizon reveal">
+        <div class="when"><b>V</b>Horizon</div>
+        <div><h3>Robots, compute, and a system that improves itself.</h3>
+          <p class="story">The flake that describes a laptop can describe a server or a robot, so one system runs on all three. Machines lend each other power: your own first, then borrowed (<a href="#tracks">the long tracks</a>). Bitcoin, IPFS and zero-knowledge proofs come in where each solves a concrete problem, and not before.</p>
+          <p class="story">And the system improves itself through its companion. Every improvement is a diff, a test build and a generation, so the loop can run as fast as it likes and still be undone in one step. Recursive self-improvement, with a boot menu.</p></div>
+        <div><ul class="statlist">
+          <li><span>The same system on laptops, servers, robots</span><span class="st st-plan">planned</span></li>
+          <li><span>Distributed compute across your machines</span><span class="st st-plan">planned</span></li>
+          <li><span>Bitcoin, IPFS, zero-knowledge proofs</span><span class="st st-idea">idea</span></li>
+          <li><span>A system that improves itself, reversibly</span><span class="st st-idea">idea</span></li>
+        </ul></div>
+      </article>
+    </div>
+    <p class="horizon-line reveal">The singularity is the horizon. <span>We build toward it, openly, one reversible step at a time.</span></p>
+  </div>
+</section>
+
+<figure class="interlude" aria-label="A drawn study of a desert with a door standing alone in it">
+  <canvas class="scene" data-scene="desert" data-seed="6" aria-hidden="true"></canvas>
+  <figcaption class="wrap">
+    <p class="verse">A door in the dunes, open onto the other half of the day.</p>
+    <p class="plate-cap"><b>Study</b> · W·05 Desert of melting clocks, drawn by this page in the light of your hour. The painted world is not made yet.</p>
+  </figcaption>
+</figure>
+
+<section id="tracks" aria-labelledby="tracks-title" data-index="Long tracks">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">04</span><span class="t">The long tracks</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="tracks-title">Hardware, compute and trust. <span class="soft">Today all three are rented.</span></h2>
+    <p class="intro reveal">A computer is three things, and today each is rented from a few companies. The distribution is the layer where they come back to the person: the machine is a description that can be rebuilt anywhere, compute flows between the machines you own and the ones you borrow, and identity and money are keys you hold. Three tracks, each in stages; each stage starts when the one before it works.</p>
+    <div class="tracks">
+      <div class="track reveal"><h3>Compute</h3><p class="why-t">A weak laptop should never feel weak.</p><ol class="stages">
+          <li class="plan"><b>Your machines build for each other</b><span class="d">Nix remote builders and a binary cache between the computers you own: the laptop asks, the desktop compiles, the result is signed and shared.</span><span class="st st-plan">planned · set up by hand today</span></li>
+          <li class="plan"><b>Work goes where there is room</b><span class="d">Loki places the heavy jobs (builds, the companion's long tasks, local inference) on whichever of your machines is free.</span><span class="st st-plan">planned</span></li>
+          <li class="idea"><b>Borrow compute</b><span class="d">When none of yours is free, rent it for the length of one job, paid per job in Lightning.</span><span class="st st-idea">idea</span></li>
+          <li class="idea"><b>Share compute</b><span class="d">Lend idle machines to others. The jobs are Nix derivations, so they are sandboxed and reproducible by construction, and paid in Lightning.</span><span class="st st-idea">idea</span></li>
+          <li class="idea"><b>Own compute</b><span class="d">From rented servers to owned ones; one day, a data centre.</span><span class="st st-idea">idea</span></li>
+        </ol><p class="cite"><a href="https://nix.dev/manual/nix/latest/advanced-topics/distributed-builds">Distributed builds</a> · <a href="https://nix.dev/manual/nix/latest/package-management/binary-cache-substituter">binary caches</a> · <a href="https://lightning.network/lightning-network-paper.pdf">the Lightning paper</a> · <a href="https://github.com/nostr-protocol/nips/blob/master/47.md">Nostr Wallet Connect</a> · <a href="https://github.com/lnurl/luds">LNURL</a></p></div>
+      <div class="track reveal"><h3>Hardware</h3><p class="why-t">A five-year-old laptop should be worth buying.</p><ol class="stages">
+          <li class="today"><b>Runs on what you have</b><span class="d">A published list of tested machines, each entry checked. The Dell Latitude 5420 is the first.</span><span class="st st-today">works today · one machine</span></li>
+          <li class="plan"><b>Second-hand, made safe</b><span class="d">evig's refurbished laptops and desktops, tested and sold with the system installed. Reincarnation makes switching to a used machine painless.</span><span class="st st-plan">planned</span></li>
+          <li class="idea"><b>New, open, repairable</b><span class="d">New machines with a builder of open, repairable hardware; the kind of partner <a href="https://frame.work/">Framework</a> is. No such partnership exists.</span><span class="st st-idea">idea</span></li>
+          <li class="idea"><b>Our own devices</b><span class="d">Where they matter: a home node for compute, backup and local AI; a robot base that runs the same system.</span><span class="st st-idea">idea</span></li>
+          <li class="idea"><b>Deeper in the stack</b><span class="d">Own hardware further down, where supply is fragile, guided by Substrata's map of the chokepoints.</span><span class="st st-idea">idea</span></li>
+        </ol><p class="cite"><a href="https://github.com/NixOS/nixos-hardware">nixos-hardware</a> · <a href="https://substrata.orangecat.ch">Substrata</a></p></div>
+      <div class="track reveal"><h3>Robotics</h3><p class="why-t">The description that runs a laptop can run a robot.</p><ol class="stages">
+          <li class="plan"><b>A robotics profile</b><span class="d">ROS 2 through <a href="https://github.com/lopsided98/nix-ros-overlay">nix-ros-overlay</a>, simulation on the desktop with <a href="https://gazebosim.org/">Gazebo</a>, declared in the flake like anything else.</span><span class="st st-plan">planned</span></li>
+          <li class="plan"><b>The same build on the robot</b><span class="d">What ran in simulation is the exact closure that runs on the machine; an update that misbehaves is rolled back like a laptop's.</span><span class="st st-plan">planned</span></li>
+          <li class="idea"><b>Robots with an economic identity</b><span class="d">Through OrangeCat, a robot can hold keys, be paid and pay, always within limits a person set.</span><span class="st st-idea">idea</span></li>
+        </ol><p class="cite"><a href="https://docs.ros.org/en/jazzy/index.html">ROS 2 documentation</a> · <a href="https://www.ros.org/reps/rep-2000.html">REP 2000: ROS 2 targets Ubuntu first</a></p></div>
+    </div>
+  </div>
+</section>
+
+<section id="constellation" aria-labelledby="constellation-title" data-index="Constellation">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">05</span><span class="t">The constellation</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="constellation-title">Not a single star.</h2>
+    <p class="intro reveal">Each of these stands on its own. Each makes the distribution stronger, and the distribution gives each of them somewhere to live. Where a link is missing, no public address is recorded yet.</p>
+    <div class="sisters reveal">
+      <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><line x1="4" y1="8" x2="38" y2="24"/><line x1="38" y1="24" x2="71" y2="8"/><line x1="4" y1="8" x2="4" y2="58"/><line x1="38" y1="24" x2="38" y2="74"/><line x1="71" y1="8" x2="71" y2="58"/><line x1="4" y1="58" x2="38" y2="74"/><line x1="38" y1="74" x2="71" y2="58"/></svg>
+      <article class="self"><h3><span data-os></span></h3><p>The distribution: the machine as a description, the real sky, the companion.</p><p class="gives">here</p></article>
+      <article><h3><a href="https://loki.orangecat.ch">Loki</a></h3><p>The execution layer: agents, machines, builds, approvals, and a memory of work done.</p><p class="gives">gives: the companion's backbone for long work; where heavy jobs run · <span class="st st-plan">planned</span></p></article>
+      <article><h3><a href="https://orangecat.ch">OrangeCat</a></h3><p>Bitcoin-native identity and settlement, and Cat: each person's AI economic agent.</p><p class="gives">gives: sign-in without a platform; Lightning for services and compute; a companion that can act economically, behind an explicit yes · <span class="st st-idea">idea</span></p></article>
+      <article><h3><a href="https://substrata.orangecat.ch">Substrata</a></h3><p>Open research on the physical chokepoints between here and much faster technological progress.</p><p class="gives">gives: the evidence for the hardware track · <span class="st st-idea">idea</span></p></article>
+      <article><h3>evig</h3><p>Refurbished hardware, a members' marketplace, and volunteers who help people with their computers.</p><p class="gives">gives: the first hardware channel, used machines tested and preinstalled · <span class="st st-plan">planned</span></p></article>
+      <article><h3><a href="https://bitbaum.orangecat.ch">bitbaum</a></h3><p>The studio, and the look's ancestor: its night sky, its molecules, its painted clouds.</p><p class="gives">gives: the lineage of the look, and the painted figures on this site</p></article>
+    </div>
+  </div>
+</section>
+
+<section id="pricing" aria-labelledby="pricing-title" data-index="Pricing">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">06</span><span class="t">Business</span><span class="rule"></span><span class="st st-idea">idea · proposed 2026-12-18</span></div>
+    <h2 class="title reveal" id="pricing-title">The system is free, forever. <span class="soft">Services cost what they cost.</span></h2>
+    <p class="intro reveal">Every module, the companion and the look are free and open source, and fully usable without paying anything. Revenue comes only from services that cost real money to run, and that most people would rather not run themselves.</p>
+
+    <div class="apps-wrap reveal">
+      <table class="biz">
+        <thead><tr><th scope="col">Service</th><th scope="col">Free path, always</th><th scope="col">Paid path</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">AI for the companion</th><td data-k="Free path">Your own keys, or a local model</td><td data-k="Paid path">Inference included: pooled access to strong models, no keys to manage</td></tr>
+          <tr><th scope="row">Worlds</th><td data-k="Free path">Your own keys, a free generator, or a local model</td><td data-k="Paid path">New Worlds on request, plus a curated monthly collection</td></tr>
+          <tr><th scope="row">Backup and reincarnation</th><td data-k="Free path">Your own target: a disk, your own server, any S3</td><td data-k="Paid path">Encrypted storage we host; we see only ciphertext</td></tr>
+          <tr><th scope="row">Compute</th><td data-k="Free path">Your own machines as remote builders</td><td data-k="Paid path">Loki compute: borrow power when the laptop is weak</td></tr>
+          <tr><th scope="row">Support</th><td data-k="Free path">The docs and the community</td><td data-k="Paid path">A human, and the companion with priority</td></tr>
+          <tr><th scope="row">Hardware</th><td data-k="Free path">Install it yourself</td><td data-k="Paid path">evig machines sold with the system installed and tested</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="tiers reveal">
+      <div><b>Free</b><span>Everything open. Bring everything.</span><p class="price">free, forever</p></div>
+      <div><b>Personal</b><span>Inference, storage and new Worlds.</span><p class="price">price not decided</p></div>
+      <div><b>Builder</b><span>More compute, more models.</span><p class="price">price not decided</p></div>
+      <div><b>Team / robot fleets</b><span>Support, management, an SLA.</span><p class="price">price not decided</p></div>
+    </div>
+
+    <ol class="five">
+      <li class="reveal"><div><b>Nothing in the system is crippled to sell the subscription.</b><span>Your own keys get exactly the features paid inference gets.</span></div></li>
+      <li class="reveal"><div><b>Every paid service has a self-hosted alternative,</b><span>and it is documented.</span></div></li>
+      <li class="reveal"><div><b>Paid storage is end-to-end encrypted.</b><span>We cannot read it, and the site will say how to check that.</span></div></li>
+      <li class="reveal"><div><b>No telemetry, paid or free.</b><span>Billing knows the account, never the machine's contents.</span></div></li>
+      <li class="reveal"><div><b>Leaving is one step.</b><span>Export everything, point the system at your own services, and it keeps working.</span></div></li>
+    </ol>
+
+    <div class="precedent reveal">
+      <h3 class="h3">Is charging for services against the idea of Linux?</h3>
+      <div>
+        <p class="body">No. The open-source bargain is that the code is free, not that the servers are. The healthiest Linux companies already work this way: <a href="https://www.redhat.com/en/about/open-source">Red Hat</a> and SUSE sell support and services around free code, Canonical sells <a href="https://ubuntu.com/pro">Ubuntu Pro</a>, System76 sells hardware with <a href="https://system76.com/pop/">Pop!_OS</a>.</p>
+        <p class="body">The real risk is trust. The people this is for are exactly the people who leave the day a paid layer spies, locks in, or degrades the free path. The five rules exist to make that impossible, and checkable.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="faq" aria-labelledby="faq-title" data-index="FAQ">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">07</span><span class="t">Questions</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="faq-title">Asked before.</h2>
+    <div class="faq">
+      <div>
+        <details><summary>Do I need to know Nix?</summary>
+          <div><p>To use it, no. To install it today, yes: until the installer exists, the way in is the flake. The companion is being built precisely so that nobody has to learn Nix to change their computer.</p></div></details>
+        <details><summary>How is this different from plain NixOS?</summary>
+          <div><p>NixOS is the foundation and gives you nothing finished: you write everything yourself. This is a finished, opinionated system on top of it: desktop, look, apps, agents and local AI decided, with the companion and reincarnation on the way. You can still read and change every line.</p></div></details>
+        <details><summary>And from Omarchy?</summary>
+          <div><p>Same spirit, different ground. <a href="https://omarchy.org/">Omarchy</a> is DHH's beautiful, opinionated setup on Arch with Hyprland, and has a fine <a href="https://learn.omacom.io/2/the-omarchy-manual">manual</a>. This is on NixOS with KDE Plasma, so every change is versioned and the whole machine can be rebuilt identically. Arch gets you newer packages sooner and the AUR; Nix gets you rollback and reproducibility.</p></div></details>
+        <details><summary>Why KDE Plasma, and not a tiling window manager?</summary>
+          <div><p>Plasma is familiar to anyone who has used a computer and deep when you want it, and it is what the reference laptop runs. Whether a tiling profile (Hyprland, as Omarchy uses) is also offered is an open question.</p></div></details>
+        <details><summary>Will my apps run?</summary>
+          <div><p>Most will: <a href="https://repology.org/repositories/statistics">nixpkgs is one of the largest package collections there is</a>, and every app listed here runs today. Some won't: there is no native Adobe suite or Microsoft Office, and some games and vendor tools need extra work. If your work depends on one of those, a Mac or Windows is the honest answer.</p></div></details>
+        <details><summary>Will the battery last as long as on a Mac?</summary>
+          <div><p>No. Apple designs the chip, the hardware and the system together, and on battery life and sleep nothing on Linux matches it today. On common laptops support is good; on a MacBook this is not the right choice.</p></div></details>
+        <details><summary>Which hardware does it run on?</summary>
+          <div><p>The reference machine is a Dell Latitude 5420. Common x86-64 laptops are the target; no list of tested models exists yet, and we won't publish one until each entry has been checked. <a href="https://github.com/NixOS/nixos-hardware">nixos-hardware</a> carries tuned profiles for many models.</p></div></details>
+        <details><summary>When can I install it?</summary>
+          <div><p>Early access is coming. There is no date yet, and there will be no waiting list that asks for your email.</p></div></details>
+        <details><summary>Where does the name come from?</summary>
+          <div><p>From a story about a world that was described in such detail that it began to exist. Read enough of the documentation and the resemblance stops being a coincidence.</p></div></details>
+      </div>
+      <div>
+        <details><summary>Which AI does it use? Does it send my data anywhere?</summary>
+          <div><p>The one you choose. The installed AI apps talk to their own companies when you use them, as they would anywhere. Local open-weight models run on your hardware and send nothing. The system itself has no account and no telemetry; every network call on the reference laptop, and why it happens, is in the <a href="docs.html#ledger">ledger</a>.</p></div></details>
+        <details><summary>What if I don't want AI at all?</summary>
+          <div><p>Then don't use it. With no key and no subscription the system is fully usable without AI: it is NixOS and KDE Plasma underneath, and every app works on its own.</p></div></details>
+        <details><summary>Is it safe to give an AI real power over my computer?</summary>
+          <div><p>That is the point of building on Nix. The companion never changes the running system directly: it edits a text file, proves the change with a test build, explains it, and waits for a system dialog it cannot click itself. Anything irreversible needs your explicit yes, every time. And any change is one step back.</p></div></details>
+        <details><summary>Is it free? Will it stay free?</summary>
+          <div><p>The system is free and open source and fully usable without paying. The proposed paid layer is services that cost money to run: inference, encrypted storage, compute, support. Five rules keep it honest, starting with: nothing in the system is crippled to sell them. Prices are not decided.</p></div></details>
+        <details><summary>Why are there proprietary apps in a free system?</summary>
+          <div><p>Because they are what many people use: Claude, ChatGPT, Cursor and others. Each is labelled, each is the vendor's product and your choice, and one line removes it. Whether a fully-free profile without them ships as an option is an open question.</p></div></details>
+        <details><summary>What licence is the distribution under?</summary>
+          <div><p>Not decided yet: MIT, which matches nixpkgs, or GPL-3. It will be open source either way.</p></div></details>
+        <details><summary>Why “reincarnation”?</summary>
+          <div><p>Because a laptop is a body and the configuration is the rest. Lose the body, take a new one, and it wakes up as itself: configuration from the flake, encrypted secrets, and an encrypted backup of your files, stored where you decide. Rebuilding from the flake works today, in principle; secrets and backup are planned.</p></div></details>
+        <details><summary>Where does the website get its fonts, sky and music?</summary>
+          <div><p>From itself. Three open fonts, one small script that computes the sky you see from your clock and time zone, and one piece of music that plays only if you press it. No third-party requests, no trackers, no cookies. The site practises what it says.</p></div></details>
+        <details><summary>Who is building it?</summary>
+          <div><p>A small studio, with AI agents doing much of the work on the reference laptop, exactly the way the companion will. Every decision is written down with its date and who made it.</p></div></details>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="reading" aria-labelledby="reading-title" data-index="Reading">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">08</span><span class="t">Sources &amp; further reading</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="reading-title">The ideas underneath.</h2>
+    <p class="intro reveal">In the order they were written. Primary sources only.</p>
+
+    <div class="constellation reveal">
+      <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+        <line x1="2" y1="64" x2="20" y2="28"/>
+        <line x1="20" y1="28" x2="46" y2="14"/>
+        <line x1="2" y1="64" x2="38" y2="78"/>
+        <line x1="38" y1="78" x2="46" y2="14"/>
+        <line x1="38" y1="78" x2="64" y2="58"/>
+        <line x1="64" y1="58" x2="74" y2="20"/>
+        <line x1="46" y1="14" x2="74" y2="20"/>
+        <line x1="64" y1="58" x2="96" y2="72"/>
+        <line x1="74" y1="20" x2="96" y2="72"/>
+      </svg>
+      <ol>
+        <li style="--x:2%;--y:64%"><span class="yr">1945</span><a href="https://www.econlib.org/library/Essays/hykKnw.html">The Use of Knowledge in Society</a><span class="by">F. A. Hayek</span></li>
+        <li style="--x:20%;--y:28%"><span class="yr">1965</span><a href="https://doi.org/10.1016/S0065-2458(08)60418-0">Speculations Concerning the First Ultraintelligent Machine</a><span class="by">I. J. Good</span></li>
+        <li style="--x:38%;--y:78%"><span class="yr">1993</span><a href="https://www.activism.net/cypherpunk/manifesto.html">A Cypherpunk's Manifesto</a><span class="by">Eric Hughes</span></li>
+        <li style="--x:46%;--y:14%"><span class="yr">1993</span><a href="https://edoras.sdsu.edu/~vinge/misc/singularity.html">The Coming Technological Singularity</a><span class="by">Vernor Vinge</span></li>
+        <li style="--x:64%;--y:58%"><span class="yr">2006</span><a href="https://edolstra.github.io/pubs/phd-thesis.pdf">The Purely Functional Software Deployment Model</a><span class="by">Eelco Dolstra</span></li>
+        <li style="--x:74%;--y:20%"><span class="yr">2008</span><a href="https://bitcoin.org/bitcoin.pdf">Bitcoin: A Peer-to-Peer Electronic Cash System</a><span class="by">Satoshi Nakamoto</span></li>
+        <li class="l" style="--x:96%;--y:72%"><span class="yr">2023</span><a href="https://a16z.com/the-techno-optimist-manifesto/">The Techno-Optimist Manifesto</a><span class="by">Marc Andreessen</span></li>
+      </ol>
+    </div>
+
+    <div class="reading reveal">
+      <div>
+        <h3>The foundation</h3>
+        <ul>
+          <li><a href="https://nixos.org/">NixOS</a> <span>· the base</span></li>
+          <li><a href="https://nixos.org/manual/nixos/stable/#sec-rollback">Rolling back</a> <span>· NixOS manual</span></li>
+          <li><a href="https://nix.dev/concepts/flakes">Flakes</a> <span>· nix.dev</span></li>
+          <li><a href="https://edolstra.github.io/pubs/nixos-jfp-final.pdf">NixOS: A Purely Functional Linux Distribution</a> <span>· Dolstra, Löh, Pierron</span></li>
+          <li><a href="https://github.com/nix-community/home-manager">Home Manager</a></li>
+          <li><a href="https://github.com/NixOS/nixpkgs">nixpkgs</a></li>
+          <li><a href="https://github.com/Mic92/sops-nix">sops-nix</a> and <a href="https://github.com/ryantm/agenix">agenix</a> <span>· encrypted secrets, candidates</span></li>
+          <li><a href="https://github.com/polkit-org/polkit">polkit</a> <span>· the approval dialog</span></li>
+        </ul>
+      </div>
+      <div>
+        <h3>The desktop and local AI</h3>
+        <ul>
+          <li><a href="https://kde.org/plasma-desktop/">KDE Plasma</a></li>
+          <li><a href="https://open-meteo.com/">Open-Meteo</a> <span>· weather, no key</span></li>
+          <li><a href="https://gml.noaa.gov/grad/solcalc/">NOAA solar calculator</a> <span>· the sun's position</span></li>
+          <li><a href="https://ollama.com/">Ollama</a> and <a href="https://github.com/ggml-org/llama.cpp">llama.cpp</a></li>
+          <li><a href="https://github.com/leejet/stable-diffusion.cpp">stable-diffusion.cpp</a></li>
+          <li><a href="https://huggingface.co/black-forest-labs/FLUX.2-klein-4B">FLUX.2-klein-4B</a> <span>· Apache-2.0</span></li>
+        </ul>
+      </div>
+      <div>
+        <h3>The comparisons</h3>
+        <ul>
+          <li><a href="https://docs.fedoraproject.org/en-US/fedora-silverblue/updates-upgrades-rollbacks/">Silverblue: updates and rollbacks</a></li>
+          <li><a href="https://coreos.github.io/rpm-ostree/">rpm-ostree</a></li>
+          <li><a href="https://omarchy.org/">Omarchy</a></li>
+          <li><a href="https://github.com/lopsided98/nix-ros-overlay">nix-ros-overlay</a> and <a href="https://www.ros.org/reps/rep-2000.html">REP 2000</a></li>
+          <li><a href="https://support.apple.com/en-us/102541">Activation Lock for Mac</a></li>
+          <li><a href="https://support.apple.com/en-us/104984">Time Machine</a></li>
+          <li><a href="https://www.microsoft.com/en-us/windows/windows-11-specifications">Windows 11 requirements</a></li>
+          <li><a href="https://repology.org/repositories/statistics">Repology: repository sizes</a></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+</body>
+</html>

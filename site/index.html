@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<!-- The Times 03/Jan/2009 Chancellor on brink of second bailout for banks -->
+<html lang="en" class="no-js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- The product name lives in ONE place: brand.js. Every {OS} / {BRAND} here, and every
+     data-os / data-brand element, is filled from it. -->
+<title>{OS}: a Linux distribution built on NixOS</title>
+<meta name="description" content="{OS} is a Linux distribution built on NixOS. The whole computer is written down, every change can be rolled back, and the same machine comes back on new hardware. A desktop that keeps the real sky, local AI, and a companion that can safely run the system because nothing it does is final.">
+<meta property="og:title" content="{OS}: the computer that remembers itself">
+<meta name="theme-color" content="#040405">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="img/mark.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script src="brand.js"></script>
+<script src="js/astro.js"></script>
+<script src="js/theme.js"></script>
+<script>document.documentElement.classList.replace("no-js", "js")</script>
+<script src="js/common.js" defer></script>
+<script src="js/molecules.js" defer></script>
+<script src="js/sky.js" defer></script>
+<script src="js/scenes.js" defer></script>
+</head>
+<body>
+<noscript><nav class="wrap noscript-nav" aria-label="Pages"><a href="index.html">Overview</a> · <a href="technology.html">Technology</a> · <a href="worlds.html">Worlds</a> · <a href="mission.html">Mission &amp; roadmap</a> · <a href="docs.html">Docs</a></nav></noscript>
+
+<main id="main">
+
+<!-- ============================================================ I · THE SKY -->
+<section class="hero" id="top" aria-labelledby="hero-title">
+  <div class="sky-layer" id="sky-far-layer" aria-hidden="true"><canvas id="sky-far"></canvas></div>
+  <div class="sky-layer" id="sky-near-layer" aria-hidden="true"><canvas id="sky-near"></canvas></div>
+  <div class="moon" id="moon" aria-hidden="true"><canvas></canvas></div>
+  <div class="sky-name" id="sky-name" aria-hidden="true"></div>
+  <div class="wrap">
+    <p class="eyebrow"><span>A Linux distribution built on NixOS</span><span class="sep" aria-hidden="true"></span><span>early access</span></p>
+    <h1 id="hero-title">The computer that remembers <em>itself.</em></h1>
+    <p class="lede">The whole machine is written down in text. Every change becomes a generation you can step back from. Lose the laptop, and a new one wakes up as the same machine. And because nothing is final, an AI can safely do the work for you.</p>
+    <div class="cta">
+      <p class="availability"><span class="dot" aria-hidden="true"></span>Early access — coming soon</p>
+      <a class="btn" href="technology.html">How it works</a>
+      <a class="btn" href="docs.html">Read the manual</a>
+    </div>
+    <p class="honest">Behind these words: your real sky, now, as the desktop draws it. Today the base, rollback and the living sky run on one reference laptop; the companion window, installer and reincarnation are planned. Every claim carries its <a href="#status">status</a>.</p>
+  </div>
+  <div class="hud">
+    <div class="wrap">
+      <span class="hud-l"><span id="hud-sky">The sky above you, computed in this page</span><span class="hud-note">place guessed from your time zone · sent nowhere</span></span>
+      <span class="hud-r"><span id="hud-moon"></span><span class="hud-btns"><button type="button" id="sky-mode" aria-pressed="false" hidden>show tonight</button><button type="button" id="music" aria-pressed="false" hidden><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span>Clair de lune</button></span></span>
+    </div>
+    <audio id="music-audio" preload="none"><source src="audio/clair-de-lune.opus" type='audio/ogg; codecs="opus"'><source src="audio/clair-de-lune.m4a" type="audio/mp4"></audio>
+  </div>
+</section>
+
+<!-- ============================================================ 01 WHY -->
+<section id="why" aria-labelledby="why-title" data-index="Why">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">01</span><span class="t">Why</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="why-title">You don't own your computer. You can't reproduce it. And an AI can't safely run it.</h2>
+
+    <div class="why">
+      <article class="reveal">
+        <span class="num" aria-hidden="true">i</span>
+        <h3>You don't own it.</h3>
+        <p>Your files sync to someone else's cloud, your recovery keys can sit in someone else's account, and a stolen laptop is unlocked again by its vendor, not by you.</p>
+        <p class="cite">Windows keeps the BitLocker recovery key in your Microsoft account in many setups (<a href="https://support.microsoft.com/en-us/windows/finding-your-bitlocker-recovery-key-in-windows-6b71ad27-0b89-ea08-f143-056f5ab347d6">Microsoft</a>). A Mac's Activation Lock is tied to an Apple Account (<a href="https://support.apple.com/en-us/102541">Apple</a>).</p>
+        <p class="answer">Here there is no account and no telemetry. Keys, data, configuration and the model are yours, and anything we provide can be replaced by something you bring.</p>
+      </article>
+      <article class="reveal">
+        <span class="num" aria-hidden="true">ii</span>
+        <h3>You can't reproduce it.</h3>
+        <p>A computer is years of clicks. Nobody could rebuild theirs exactly, so nobody dares change much, and losing a laptop means weeks of setting up again.</p>
+        <p class="cite">Nix has treated a system as the output of a pure function of its description since <a href="https://edolstra.github.io/pubs/phd-thesis.pdf">Eelco Dolstra's 2006 thesis</a>.</p>
+        <p class="answer">Here the machine is a function of a few text files. The same flake and lock file build the same system, down to the package.</p>
+      </article>
+      <article class="reveal">
+        <span class="num" aria-hidden="true">iii</span>
+        <h3>An AI can't safely run it.</h3>
+        <p>Give an agent administrator rights on an ordinary system and a wrong command has no undo. So assistants stay outside the machine, giving advice.</p>
+        <p class="cite">On NixOS every rebuild is a new generation, and older ones stay bootable (<a href="https://nixos.org/manual/nixos/stable/#sec-rollback">NixOS manual: rollback</a>).</p>
+        <p class="answer">Here every change is a text diff, a test build and a new generation, with the previous one a step away. That is what makes it safe to let an AI do the work.</p>
+      </article>
+    </div>
+    <p class="why-close reveal">One foundation makes all three solvable. We build on it, and make it the easiest computer anyone has used.</p>
+  </div>
+</section>
+
+<figure class="interlude" aria-label="A drawn study of a lake reflecting mountains and stars">
+  <canvas class="scene" data-scene="lake" data-seed="3" aria-hidden="true"></canvas>
+  <figcaption class="wrap">
+    <p class="verse">Somewhere, a lake keeps a copy of tonight's sky.</p>
+    <p class="plate-cap"><b>Study</b> · W·06 Lake of stars, drawn by this page in the light of your hour. The painted world is not made yet.</p>
+  </figcaption>
+</figure>
+
+<!-- ============================================================ 02 WHAT -->
+<section id="what" aria-labelledby="what-title" data-index="What">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">02</span><span class="t">What exactly</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="what-title">A distribution, not a new operating system.</h2>
+    <p class="intro reveal">Ubuntu is to Debian, and Omarchy is to Arch, what this is to NixOS: a finished, opinionated system on a serious foundation. Three properties of that foundation carry everything else. <a href="technology.html#layers">The five layers, each with its status</a>.</p>
+
+    <div class="props">
+      <article class="reveal">
+        <span class="k">Declarative</span>
+        <h3>Written down.</h3>
+        <p>Apps, settings, services and the desktop itself are described in text files. Read them, change them, keep them in git.</p>
+        <code class="check">ls ~/nixos-config   # flake.nix flake.lock home hosts pkgs</code>
+        <p class="cite"><a href="https://nix.dev/concepts/flakes">nix.dev: flakes</a></p>
+      </article>
+      <article class="reveal">
+        <span class="k">Reproducible</span>
+        <h3>Rebuilt anywhere, identically.</h3>
+        <p>Every input is pinned by hash. The same files build the same system on any hardware.</p>
+        <code class="check">nix-store -q --requisites /run/current-system | wc -l</code>
+        <p class="cite"><a href="https://edolstra.github.io/pubs/nixos-jfp-final.pdf">NixOS: A Purely Functional Linux Distribution</a></p>
+      </article>
+      <article class="reveal">
+        <span class="k">Atomic, with rollback</span>
+        <h3>Every change is a generation.</h3>
+        <p>A rebuild applies completely or not at all. If something breaks, choose the previous generation in the boot menu.</p>
+        <code class="check">nixos-rebuild list-generations</code>
+        <p class="cite"><a href="https://nixos.org/manual/nixos/stable/#sec-rollback">NixOS manual: rolling back</a></p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<figure class="interlude" aria-label="A painted whale swimming through clouds">
+  <div class="painted" aria-hidden="true">
+    <div class="stars"></div>
+    <span class="pos c-moon"><img class="moonimg" src="img/art/moon.webp" alt="" width="263" height="265" loading="lazy"></span>
+    <span class="pos c-cloud-a drift-r"><img src="img/art/cloud-2.webp" alt="" width="359" height="205" loading="lazy"></span>
+    <span class="pos c-whale drift-l"><img class="bob" src="img/art/whale.webp" alt="" width="582" height="242" loading="lazy"></span>
+    <span class="pos c-cloud-b drift-l"><img src="img/art/cloud-1.webp" alt="" width="520" height="186" loading="lazy"></span>
+    <span class="pos c-cloud-c drift-r"><img src="img/art/cloud-2.webp" alt="" width="359" height="205" loading="lazy"></span>
+    <div class="haze"></div>
+  </div>
+  <figcaption class="wrap">
+    <p class="verse">Some mornings it opens onto a place that never was.</p>
+    <p class="plate-cap"><b>Painted</b> · figures from bitbaum's own studio, set by this page over the sky of your hour.</p>
+  </figcaption>
+</figure>
+
+<!-- ============================================================ 03 FURTHER IN -->
+<section id="further" aria-labelledby="further-title" data-index="Further in">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">03</span><span class="t">Further in</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="further-title">Four doors, each a little deeper.</h2>
+    <p class="intro reveal">You have seen the sky. Below it: the machine, the worlds it dreams, where it is going, and the manual.</p>
+    <div class="descent">
+      <a href="technology.html" class="reveal">
+        <span class="depth"><span class="n">II</span><span>the ground</span></span>
+        <span class="thumb"><canvas class="scene" data-scene="town" data-seed="4" aria-hidden="true"></canvas></span>
+        <h3>Technology <span class="arr" aria-hidden="true">&rarr;</span></h3>
+        <p>Five layers, the companion's change loop, local AI, what ships, and an honest comparison.</p>
+      </a>
+      <a href="worlds.html" class="reveal">
+        <span class="depth"><span class="n">III</span><span>far worlds</span></span>
+        <span class="thumb"><span class="painted" aria-hidden="true"><span class="stars"></span><span class="pos t-whale"><img class="bob" src="img/art/whale.webp" alt="" width="582" height="242" loading="lazy"></span><span class="pos t-cloud"><img src="img/art/cloud-1.webp" alt="" width="520" height="186" loading="lazy"></span></span></span>
+        <h3>Worlds <span class="arr" aria-hidden="true">&rarr;</span></h3>
+        <p>The real sky on the desktop, and the painted places it opens onto.</p>
+      </a>
+      <a href="mission.html" class="reveal">
+        <span class="depth"><span class="n">IV</span><span>memory</span></span>
+        <span class="thumb"><span class="painted" aria-hidden="true"><span class="stars"></span><span class="ground"></span><span class="pos t-tower"><img src="img/art/windmill-tower.webp" alt="" width="188" height="300" loading="lazy"></span><span class="pos t-quixote"><img src="img/art/quixote.webp" alt="" width="462" height="306" loading="lazy"></span></span></span>
+        <h3>Mission &amp; roadmap <span class="arr" aria-hidden="true">&rarr;</span></h3>
+        <p>What it is for, in what order it gets built, and the long tracks: compute, hardware, robots.</p>
+      </a>
+      <a href="docs.html" class="reveal">
+        <span class="depth"><span class="n">V</span><span>the engine room</span></span>
+        <span class="thumb"><canvas class="scene" data-scene="cathedral" data-seed="5" aria-hidden="true"></canvas></span>
+        <h3>Docs <span class="arr" aria-hidden="true">&rarr;</span></h3>
+        <p>The flake file by file, the change loop as commands, the network ledger, the sky's internals.</p>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ 04 STATUS -->
+<section id="status" aria-labelledby="status-title" data-index="Status">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">04</span><span class="t">Where it stands</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="status-title">One laptop already is the system. <span class="soft">The rest is on the way.</span></h2>
+    <div class="companion-grid">
+      <div class="reveal">
+        <ul class="statlist">
+          <li><span>The whole machine in one flake, with Home Manager</span><span class="st st-today">works today</span></li>
+          <li><span>Rollback to any earlier generation</span><span class="st st-today">works today</span></li>
+          <li><span><span data-brand></span> Sky: real sun, weather, moon, stars, Milky Way</span><span class="st st-today">works today</span></li>
+          <li><span>Desktop AI apps, vendor packages verified</span><span class="st st-today">works today</span></li>
+          <li><span>The change loop, run by an agent in a terminal</span><span class="st st-hand">works today, by hand</span></li>
+          <li><span>Painted Worlds</span><span class="st st-dev">in development</span></li>
+          <li><span>Local image generation</span><span class="st st-dev">in development</span></li>
+          <li><span>Companion window, voice, approvals</span><span class="st st-plan">planned</span></li>
+          <li><span>Installer, encrypted backup, reincarnation</span><span class="st st-plan">planned</span></li>
+          <li><span>Borrowed and shared compute, paid in Lightning</span><span class="st st-idea">idea</span></li>
+        </ul>
+      </div>
+      <div class="reveal">
+        <p class="body" id="status-words">Four words, used on every page, and never upgraded for effect:</p>
+        <dl class="kv">
+          <dt><span class="st st-today">works today</span></dt><dd>running on the reference laptop, with a command or a config line you can check</dd>
+          <dt><span class="st st-dev">in development</span></dt><dd>being built now; partly works, or works only by hand</dd>
+          <dt><span class="st st-plan">planned</span></dt><dd>decided, not started</dd>
+          <dt><span class="st st-idea">idea</span></dt><dd>raised, not yet decided</dd>
+        </dl>
+        <p class="cite">Part by part, with how to check each: <a href="technology.html">Technology</a> and <a href="mission.html#roadmap">the roadmap</a>.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<figure class="interlude" aria-label="A painted knight on a thin horse, facing a windmill at the end of the day">
+  <div class="painted" aria-hidden="true">
+    <div class="stars"></div>
+    <span class="pos c-cloud-e drift-r"><img src="img/art/cloud-1.webp" alt="" width="520" height="186" loading="lazy"></span>
+    <span class="pos c-moon"><img class="moonimg" src="img/art/moon.webp" alt="" width="263" height="265" loading="lazy"></span>
+    <div class="ground"></div>
+    <span class="pos c-tower"><img src="img/art/windmill-tower.webp" alt="" width="188" height="300" loading="lazy"></span>
+    <span class="pos c-sails"><img class="sails" src="img/art/windmill-sails.webp" alt="" width="420" height="413" loading="lazy"></span>
+    <span class="pos c-sancho"><img src="img/art/sancho.webp" alt="" width="296" height="282" loading="lazy"></span>
+    <span class="pos c-quixote"><img src="img/art/quixote.webp" alt="" width="462" height="306" loading="lazy"></span>
+  </div>
+  <figcaption class="wrap">
+    <p class="verse">The giants were windmills. He rode out anyway.</p>
+    <p class="plate-cap"><b>Painted</b> · figures from bitbaum's own studio, set by this page over the sky of your hour.</p>
+  </figcaption>
+</figure>
+
+</main>
+</body>
+</html>

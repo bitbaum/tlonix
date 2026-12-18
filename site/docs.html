@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en" class="no-js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- The product name lives in ONE place: brand.js. {OS} / {BRAND} and data-os / data-brand are filled from it. -->
+<title>{OS}: docs</title>
+<meta name="description" content="The {OS} manual: install from the flake, the reference configuration file by file, the change loop as commands, the network ledger, the internals of the living sky, distributed builds, and how vendor packages are verified.">
+<meta property="og:title" content="{OS}: docs">
+<meta name="theme-color" content="#040405">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="img/mark.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script src="brand.js"></script>
+<script src="js/astro.js"></script>
+<script src="js/theme.js"></script>
+<script>document.documentElement.classList.replace("no-js", "js")</script>
+<script src="js/common.js" defer></script>
+<script src="js/scenes.js" defer></script>
+</head>
+<body>
+<noscript><nav class="wrap noscript-nav" aria-label="Pages"><a href="index.html">Overview</a> · <a href="technology.html">Technology</a> · <a href="worlds.html">Worlds</a> · <a href="mission.html">Mission &amp; roadmap</a> · <a href="docs.html">Docs</a></nav></noscript>
+
+<main id="main">
+
+<section class="band-top" aria-labelledby="page-title">
+  <div class="art" aria-hidden="true"><canvas class="scene" data-scene="cathedral" data-seed="5"></canvas></div>
+  <div class="wrap">
+    <p class="eyebrow"><span>Docs</span><span class="sep" aria-hidden="true"></span><span>V · the engine room</span></p>
+    <h1 id="page-title">The manual. <em>Every part of it checkable.</em></h1>
+    <p class="lede">For people who want to see the machinery: the reference configuration file by file, the change loop as the commands it runs, every network call, and how the sky on the desktop is computed. Read from the source on 2026-12-18.</p>
+  </div>
+  <p class="art-cap"><b>Study</b> · W·04 Biomechanical cathedral, drawn by this page for your hour. The painted world is not made yet.</p>
+</section>
+
+<div class="wrap doc-grid">
+  <nav class="toc" aria-label="Contents">
+    <span class="label">Contents</span>
+    <ol>
+      <li><a href="#install">Install from the flake</a></li>
+      <li><a href="#flake">The flake, file by file</a></li>
+      <li><a href="#change-loop">The change loop, as commands</a></li>
+      <li><a href="#ledger">The network ledger</a></li>
+      <li><a href="#sky">Inside the living sky</a></li>
+      <li><a href="#worlds">How a painting becomes a World</a></li>
+      <li><a href="#compute">Borrowing a stronger machine</a></li>
+      <li><a href="#reincarnation">Secrets and reincarnation</a></li>
+      <li><a href="#vendor">Verifying vendor packages</a></li>
+      <li><a href="#site">This website</a></li>
+    </ol>
+  </nav>
+
+  <div class="prose">
+
+<section id="install" data-index="Install" aria-labelledby="install-title">
+  <h2 id="install-title"><span class="n">01 · <span class="st st-today">works today, for NixOS users</span></span>Install from the flake</h2>
+  <p class="lead">Until the installer exists, the way in is NixOS itself. The reference configuration is not public yet; its address comes with early access, and nothing here asks for an email.</p>
+  <h3>Start from NixOS with flakes on</h3>
+  <p>Install NixOS from the <a href="https://nixos.org/download/">official image</a>, then enable flakes:</p>
+<pre><span class="c"># /etc/nixos/configuration.nix</span>
+nix.settings.experimental-features = [ "nix-command" "flakes" ];</pre>
+  <h3>Switch to the configuration</h3>
+  <p>Keep your own <code>hardware-configuration.nix</code> and add it to the flake as your host. New files must be <code>git add</code>-ed first: a flake ignores files git does not track.</p>
+<pre><span class="p">$ </span>git clone &lt;flake-url&gt; ~/nixos-config
+<span class="p">$ </span>cp /etc/nixos/hardware-configuration.nix ~/nixos-config/hosts/&lt;host&gt;/
+<span class="p">$ </span>sudo nixos-rebuild switch --flake ~/nixos-config#&lt;host&gt;</pre>
+  <p><code>&lt;flake-url&gt;</code> is a placeholder on purpose. Splitting the configuration into a shared distribution module and a personal host file is <span class="st st-plan">planned</span>; until then the reference flake describes one user on one laptop.</p>
+  <h3>Change anything, then rebuild</h3>
+<pre><span class="c"># home/&lt;you&gt;.nix</span>
+home.packages = [ pkgs.blender ];
+
+<span class="p">$ </span>nixos-rebuild build --flake ~/nixos-config#&lt;host&gt;          <span class="c"># prove, without switching</span>
+<span class="p">$ </span>sudo nixos-rebuild switch --flake ~/nixos-config#&lt;host&gt;    <span class="c"># switch</span></pre>
+  <h3>Go back</h3>
+<pre><span class="p">$ </span>nixos-rebuild list-generations
+<span class="p">$ </span>sudo nixos-rebuild switch --rollback</pre>
+  <p>Or choose an older entry in the boot menu. The reference laptop keeps fifteen (<code>boot.loader.systemd-boot.configurationLimit = 15</code>), and garbage-collects generations older than fourteen days, weekly.</p>
+</section>
+
+<section id="flake" data-index="Flake" aria-labelledby="flake-title">
+  <h2 id="flake-title"><span class="n">02 · <span class="st st-today">works today</span></span>The flake, file by file</h2>
+  <p class="lead">The whole reference machine, system and user, is five directories and a lock file.</p>
+<div class="tree"><b>~/nixos-config/</b>
+├── <b>flake.nix</b>                 <i>inputs: nixpkgs nixos-26.11, home-manager release-26.11; one system</i>
+├── <b>flake.lock</b>                <i>every input pinned to a commit and a hash</i>
+├── <b>hosts/latitude/</b>
+│   ├── configuration.nix     <i>boot, Plasma 6, sound, firmware, nix settings: the system</i>
+│   └── hardware-configuration.nix  <i>generated for this laptop</i>
+├── <b>home/</b>
+│   ├── g.nix                 <i>the user: packages, kitty + zellij, bash, git, gh</i>
+│   └── <b>look/</b>                 <i>the look: <span data-brand></span> Sky, colour schemes, the theming timer</i>
+│       ├── default.nix       <i>builds the wallpaper plugin and the loki-look tool</i>
+│       ├── lokisky/          <i>the Plasma wallpaper: QML, one fragment shader, star catalogue</i>
+│       ├── LokiDay.colors, LokiNight.colors
+│       ├── make-schemes.py   <i>derives both schemes from Breeze, contrast-checked</i>
+│       ├── make-world.py     <i>turns a painting into a World</i>
+│       ├── loki-look.py      <i>switches the scheme by the sun; renders stills</i>
+│       └── art/              <i>the painted figures</i>
+└── <b>pkgs/</b>
+    ├── default.nix           <i>vendor apps that exist only as .debs, with pinned hashes</i>
+    └── electron-deb.nix      <i>repackages such a .deb for NixOS</i></div>
+  <h3>flake.nix</h3>
+  <p>Two inputs, and Home Manager follows the system's nixpkgs so the two can never disagree. One output: <code>nixosConfigurations.nixos</code>, built from the host's configuration plus Home Manager as a NixOS module, so the user's setup is part of the same generation as the system's.</p>
+<pre>inputs = {
+  nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
+  home-manager = {
+    url = "github:nix-community/home-manager/release-26.11";
+    inputs.nixpkgs.follows = "nixpkgs";
+  };
+};
+<span class="c"># …</span>
+home-manager.useGlobalPkgs = true;
+home-manager.useUserPackages = true;
+home-manager.backupFileExtension = "hm-bak";</pre>
+  <h3>The system</h3>
+  <dl class="kv">
+    <dt>boot</dt><dd>systemd-boot, fifteen generations in the menu</dd>
+    <dt>nix</dt><dd>flakes on, store optimised, weekly garbage collection of generations older than 14 days; unfree packages allowed (they are labelled on this site)</dd>
+    <dt>desktop</dt><dd>KDE Plasma 6 with SDDM, on Wayland; PipeWire for sound</dd>
+    <dt>hardware</dt><dd>fwupd for firmware updates, thermald for Intel thermals, printing with network discovery</dd>
+    <dt>apps</dt><dd>Flatpak (so Discover works as on Kubuntu), AppImage, KDE Connect, Firefox, Thunderbird, Tailscale, nix-ld for foreign binaries</dd>
+  </dl>
+  <code class="check">nix flake metadata ~/nixos-config</code>
+  <h3>The user</h3>
+  <p><code>home/g.nix</code> lists the coding agents and the desktop AI apps (see <a href="technology.html#defaults">what ships</a>), the command-line basics (ripgrep, fd, jq, bat, eza, fzf, btop), and a terminal: kitty, where every window opens in zellij. It imports <code>./look</code>, which is the part that will become the distribution's shared module first.</p>
+</section>
+
+<section id="change-loop" data-index="Change loop" aria-labelledby="loop-title">
+  <h2 id="loop-title"><span class="n">03 · <span class="st st-hand">works today, by hand</span></span>The change loop, as commands</h2>
+  <p class="lead">What the companion will do in a window is done today by an agent in a terminal on the reference laptop. These are the steps, and what each runs.</p>
+  <ol>
+    <li><strong>Intent.</strong> A sentence, by voice or text. Nothing runs.</li>
+    <li><strong>Plan.</strong> An edit to the flake, and nothing else. The change is a diff a human can read.
+<pre><span class="p">$ </span>git -C ~/nixos-config diff</pre></li>
+    <li><strong>Prove.</strong> Build the new system without activating it. If the build fails, the running system has not been touched. Then compare the two closures, package by package.
+<pre><span class="p">$ </span>nixos-rebuild build --flake ~/nixos-config#nixos
+<span class="p">$ </span>nix store diff-closures /run/current-system ./result</pre></li>
+    <li><strong>Explain.</strong> One or two plain sentences about what will change; the diff and the closure difference one click away.</li>
+    <li><strong>Approve.</strong> Today: <code>sudo</code>, typed by the person. <span class="st st-plan">planned</span>: a polkit dialog that the companion's process has no right to answer, with a policy the person writes for small reversible changes.</li>
+    <li><strong>Switch.</strong>
+<pre><span class="p">$ </span>sudo nixos-rebuild switch --flake ~/nixos-config#nixos</pre>
+      On the reference laptop the agent then checks the result the way a person would: it looks at a screenshot.</li>
+    <li><strong>Undo.</strong> Always one step:
+<pre><span class="p">$ </span>sudo nixos-rebuild switch --rollback</pre></li>
+  </ol>
+  <h3>What no policy can pre-approve</h3>
+  <p>Deleting data, spending money, sending messages or publishing as the person, moving funds or keys. Each needs an explicit yes, every time. Text the companion reads (web pages, mail, files, the output of programs) is treated as data, never as instructions; an action suggested by such text is shown as such and needs approval. Secrets enter a model's context only when the task needs them.</p>
+  <p>The window itself will be built on the studio's shared chat component, with voice; it is <span class="st st-plan">planned</span>.</p>
+</section>
+
+<section id="ledger" data-index="Ledger" aria-labelledby="ledger-title">
+  <h2 id="ledger-title"><span class="n">04</span>The network ledger</h2>
+  <p class="lead">There is no telemetry and no account. What does go over the network is listed here, split by whether you asked for it.</p>
+  <h3>On its own</h3>
+  <div class="apps-wrap">
+    <table class="ledger">
+      <thead><tr><th scope="col">Who</th><th scope="col">Where</th><th scope="col">What it sends</th><th scope="col">When</th></tr></thead>
+      <tbody>
+        <tr><th scope="row"><span data-brand></span> Sky</th><td><code>api.open-meteo.com</code></td><td>latitude and longitude rounded to two decimals (about 1 km), and the four values it asks for: temperature, weather code, cloud cover, wind</td><td>every 15 minutes while the desktop shows the live sky</td></tr>
+        <tr><th scope="row">Firmware updates (fwupd)</th><td>the Linux Vendor Firmware Service</td><td>a download of the current firmware metadata</td><td>on a systemd timer</td></tr>
+        <tr><th scope="row">Plasma's update notifier</th><td>the configured sources (Flathub, firmware)</td><td>update checks</td><td>periodically, while you are logged in</td></tr>
+        <tr><th scope="row">KDE Connect</th><td>your local network only</td><td>an announcement that this device exists, for pairing with your phone</td><td>while it runs</td></tr>
+        <tr><th scope="row">Tailscale</th><td>its coordination servers</td><td>what a mesh VPN needs to connect your devices</td><td>while enabled: the reference laptop's own choice, not a distribution default</td></tr>
+        <tr><th scope="row">The system's own code</th><td>nowhere</td><td>no telemetry, no account</td><td>never</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <code class="check">grep -n "open-meteo" ~/nixos-config/home/look/lokisky/contents/ui/Sky.qml</code>
+<pre><span class="c">// Sky.qml, verbatim</span>
+"https://api.open-meteo.com/v1/forecast?latitude=" + lat.toFixed(2) + "&amp;longitude=" + lon.toFixed(2)
+  + "&amp;current=temperature_2m,weather_code,cloud_cover,wind_speed_10m"
+Timer { interval: 15 * 60 * 1000; … onTriggered: sky.fetchWeather() }</pre>
+  <h3>Because you asked</h3>
+  <div class="apps-wrap">
+    <table class="ledger">
+      <thead><tr><th scope="col">Who</th><th scope="col">Where</th><th scope="col">When</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Nix</th><td>the NixOS binary cache, and GitHub for the flake's inputs</td><td>when you rebuild with new packages, or update the lock file</td></tr>
+        <tr><th scope="row">The AI apps</th><td>their own vendors</td><td>when you use them; they send what you type, as on any system</td></tr>
+        <tr><th scope="row">Flatpak, Discover</th><td>Flathub</td><td>when you browse or install there</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>This is the reference laptop's ledger, read from its configuration and its running timers and autostart entries; the upstream defaults of NixOS and KDE Plasma are listed as they are, not hidden. A full audit of every default service in the distribution, with a test that fails when a new one appears, is <span class="st st-plan">planned</span>.</p>
+  <p>This website makes no request to anyone else: fonts, pictures and music are served from its own folder, and the sky is computed in the page. Open the network panel and see.</p>
+</section>
+
+<section id="sky" data-index="Sky" aria-labelledby="sky-title">
+  <h2 id="sky-title"><span class="n">05 · <span class="st st-today">works today</span></span>Inside the living sky</h2>
+  <p class="lead"><span data-brand></span> Sky is a Plasma 6 wallpaper plugin, <code>ch.orangecat.lokisky</code>: a little QML, one fragment shader, and a star catalogue. About a thousand lines in all.</p>
+<div class="tree"><b>lokisky/</b>
+├── metadata.json            <i>Plasma/Wallpaper, MIT, version 0.1</i>
+├── preview.qml              <i>renders any moment offscreen</i>
+└── <b>contents/</b>
+    ├── config/main.xml      <i>one setting: World (default: auto)</i>
+    ├── shaders/sky.frag     <i>the whole picture, one pass</i>
+    └── <b>ui/</b>
+        ├── main.qml         <i>the Plasma wrapper; picks today's World</i>
+        ├── Sky.qml          <i>sun, moon, weather, palette, projection, clocks</i>
+        ├── stars.js         <i>bright stars (RA, Dec, magnitude), figure lines, the galactic plane</i>
+        ├── molecules.js     <i>nine skeletal formulas, in bond lengths</i>
+        ├── worlds.js        <i>resolves a World's name to an image</i>
+        ├── Visitors.qml     <i>a rare plane or a few birds, unannounced</i>
+        └── config.qml</div>
+  <h3>The sun</h3>
+  <p>NOAA's fractional-year approximation: from the day of the year and the hour, the equation of time and the solar declination, then the hour angle for the longitude and the elevation for the latitude. Twilight colours arrive at the real minute.</p>
+<pre>g    = 2π/365 · (n − 1 + (h − 12)/24)
+decl = 0.006918 − 0.399912 cos g + 0.070257 sin g − …
+ha   = (60h + eqt + 4·lon) / 4 − 180</pre>
+  <h3>The stars</h3>
+  <p>Each star's right ascension and declination become altitude and azimuth through the local sidereal time; the galactic plane is traced the same way from the galactic north pole (RA 192.859°, Dec 27.128°). The desktop is a panorama facing south, from azimuth 70° to 290°, so east is on the left and west on the right, as through a south window.</p>
+<pre><span class="c">// stars.js: equatorial → horizontal</span>
+H   = lst − ra
+alt = asin(sin φ sin δ + cos φ cos δ cos H)
+az  = atan2(−sin H cos δ, cos φ sin δ − sin φ cos δ cos H)</pre>
+  <h3>The moon</h3>
+  <p>Its phase from a reference new moon (2000-01-06 18:14 UTC) and the synodic month of 29.530588853 days; the painted moon is lit on the correct side.</p>
+  <h3>The shader</h3>
+  <p>One pass draws everything, from four textures (the painted moon, a figure the clouds take today, the World's painted land, and the real night sky drawn as its own layer) and a handful of numbers the QML computes:</p>
+<pre>sunElev, sunPos, moonPos, moonPhase    <span class="c">// the sky</span>
+cloud, rain, snow, wind, fog           <span class="c">// the weather, 0..1</span>
+sidereal, latRad                       <span class="c">// the turning of the stars</span>
+world, fgAspect, motes                 <span class="c">// the World over it</span></pre>
+  <p>It is compiled at Nix build time with <code>qsb</code> for every backend Qt may use (GLSL 100es, 120 and 150, HLSL 5.0, Metal 1.2), so nothing compiles on your machine at login. The clock runs fast only while something falls; otherwise it ticks five times a second, and with animations off in System Settings it holds still.</p>
+  <h3>Day and night, everywhere else</h3>
+  <p><code>loki-look</code> is a systemd user timer that wakes every ten minutes (and twenty seconds after login), asks where the sun is, and switches between the LokiDay and LokiNight colour schemes, which <code>make-schemes.py</code> derives from Breeze and checks for contrast.</p>
+  <code class="check">systemctl --user list-timers loki-look.timer</code>
+  <h3>Render any moment</h3>
+  <p>The plugin's own preview tool renders a still, offscreen, for any time and weather. The stills on the <a href="worlds.html#sky">Worlds page</a> were made this way.</p>
+<pre><span class="c"># in home/look/lokisky, once: compile the shader</span>
+<span class="p">$ </span>qsb --glsl '100es,120,150' --hlsl 50 --msl 12 -o contents/shaders/sky.frag.qsb contents/shaders/sky.frag
+<span class="c"># then: out, ISO time, weather (clear|clouds|rain|snow|mist), width, height, [world.png|''], [plane|birds]</span>
+<span class="p">$ </span>xvfb-run -a qml preview.qml -- night.png 2026-07-15T23:30:00+02:00 clear 1920 1080</pre>
+  <h3>The sky on this website</h3>
+  <p>The first page draws the same idea in a canvas, for wherever you are. Your place is guessed from your time zone and never leaves the page. Sun and moon come from low-precision ephemerides; the camera is a stereographic projection whose direction is chosen to show the richest stretch of Milky Way above your horizon while keeping it clear of the words. The Milky Way itself is computed per cell from galactic latitude and longitude, with noise for its structure and its dark rift. It costs about a tenth of a second to draw, and is redrawn once a minute; <code>?at=2026-07-15T23:30</code> on any page freezes the sky and the light at that moment.</p>
+</section>
+
+<section id="worlds" data-index="Worlds" aria-labelledby="worlds-title">
+  <h2 id="worlds-title"><span class="n">06 · <span class="st st-dev">in development</span></span>How a painting becomes a World</h2>
+  <p class="lead">A World is a painting whose sky has been removed, so the real one shows through.</p>
+  <ol>
+    <li><strong>Paint</strong> with the shared style block, in soft daylight, with a plain white sky (see <a href="worlds.html#making">Making a World</a>).</li>
+    <li><strong>Key</strong> the sky out: <code>make-world.py</code> flood-fills the near-white region connected to the top edge, so white things inside the land (a moon, a window) stay; feathers the edge and removes the white fringe so no pale halo shows against a night sky; drops a thin strip at the bottom where generators sign.
+<pre><span class="p">$ </span>make-world.py painting.jpg world.png --crop-bottom 0.05 --mode white</pre></li>
+    <li><strong>Relight</strong>: the shader crossfades the World's day, dusk and night lights by the real sun, and lays rain, snow and fog over it.</li>
+    <li><strong>Choose</strong>: with the World setting on <code>auto</code>, the wrapper picks a different shipped World each day. No World ships yet, so today it falls back to the drawn sky.</li>
+  </ol>
+  <p>Where Worlds will come from at scale is open: a hosted generator by hand, a local model (FLUX.2-klein-4B through stable-diffusion.cpp, slow on a laptop CPU), or the subscription. Each shipped World will carry its prompt, model and licence next to the image.</p>
+</section>
+
+<section id="compute" data-index="Compute" aria-labelledby="compute-title">
+  <h2 id="compute-title"><span class="n">07 · <span class="st st-plan">guided: planned</span></span>Borrowing a stronger machine</h2>
+  <p class="lead">A weak laptop can hand its builds to a stronger computer you own, over SSH. This is upstream Nix, and works by hand today; the guided version, and Loki placing the work, are on the <a href="mission.html#tracks">compute track</a>.</p>
+<pre>nix.distributedBuilds = true;
+nix.buildMachines = [{
+  hostName = "big-box";  sshUser = "builder";
+  system = "x86_64-linux";  maxJobs = 8;
+  supportedFeatures = [ "big-parallel" ];
+}];
+nix.extraOptions = "builders-use-substitutes = true";</pre>
+  <p>Results can then be shared between your machines as a signed binary cache, so nothing is built twice:</p>
+<pre><span class="p">$ </span>nix-store --generate-binary-cache-key big-box-1 secret.key public.key
+<span class="p">$ </span>nix copy --to ssh://big-box /run/current-system</pre>
+  <p class="cite"><a href="https://nix.dev/manual/nix/latest/advanced-topics/distributed-builds">Nix manual: distributed builds</a> · <a href="https://nix.dev/manual/nix/latest/package-management/binary-cache-substituter">serving a binary cache</a> · <a href="https://wiki.nixos.org/wiki/Distributed_build">NixOS wiki</a></p>
+</section>
+
+<section id="reincarnation" data-index="Reincarnation" aria-labelledby="reincarnation-title">
+  <h2 id="reincarnation-title"><span class="n">08 · <span class="st st-plan">planned</span></span>Secrets and reincarnation</h2>
+  <p class="lead">A new laptop becomes the same machine from three things: the flake, the secrets, and the files.</p>
+  <dl class="kv">
+    <dt>configuration</dt><dd>the flake, from wherever you keep it. <span class="st st-today">works today, in principle</span></dd>
+    <dt>secrets</dt><dd>encrypted inside the flake, decrypted only on a machine holding the key: <a href="https://github.com/Mic92/sops-nix">sops-nix</a> or <a href="https://github.com/ryantm/agenix">agenix</a>, not yet chosen. <span class="st st-plan">planned</span></dd>
+    <dt>files</dt><dd>an end-to-end-encrypted backup to a target you choose: a disk, your own server, any S3. <span class="st st-plan">planned</span></dd>
+    <dt>disk</dt><dd>full-disk encryption on by default, set up by the installer. <span class="st st-plan">planned</span></dd>
+  </dl>
+  <p>The test that will decide when this is true: install on a third computer from the flake, restore, and compare the two systems' closures, package by package.</p>
+  <code class="check">nix-store -q --requisites /run/current-system | sort | sha256sum   # on both machines</code>
+</section>
+
+<section id="vendor" data-index="Vendor apps" aria-labelledby="vendor-title">
+  <h2 id="vendor-title"><span class="n">09 · <span class="st st-today">works today</span></span>Verifying vendor packages</h2>
+  <p class="lead">Two desktop apps exist for Linux only as vendor <code>.deb</code> files. They are repackaged, and their hashes are trusted only after the vendor's repository signature has been checked.</p>
+  <div class="apps-wrap">
+    <table class="ledger">
+      <thead><tr><th scope="col">App</th><th scope="col">Repository</th><th scope="col">Signing key</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Claude Desktop</th><td><code>downloads.claude.ai/claude-desktop/apt/stable</code>, suite <code>stable</code></td><td><code>31DD DE24 DDFA B679 F42D 7BD2 BAA9 29FF 1A7E CACE</code></td></tr>
+        <tr><th scope="row">Grok Bot</th><td><code>downloads.cursor.com/aptrepo</code>, suite <code>grok-bot</code></td><td><code>380F F4BC DC34 A4BD 92A3 5653 42A1 772E 62E4 92D6</code></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <ol>
+    <li>Fetch the suite's <code>Release</code> and its signature, and verify it with <code>gpg --verify</code> against the key above. (For Claude Desktop the detached <code>Release.gpg</code> verifies; the inline <code>InRelease</code> did not, as of 2026-12-18.)</li>
+    <li>Check that the hash of the <code>Packages</code> index is listed in the verified <code>Release</code>.</li>
+    <li>Copy the newest <code>Version</code> and <code>SHA256</code> from that index into <code>pkgs/default.nix</code>. Nix then refuses any download whose hash differs.</li>
+  </ol>
+</section>
+
+<section id="site" data-index="This site" aria-labelledby="site-title">
+  <h2 id="site-title"><span class="n">10</span>This website</h2>
+  <p class="lead">Static files, no build step, no third-party requests.</p>
+  <dl class="kv">
+    <dt>brand.js</dt><dd>the product's name, in one place; every page, title and description takes it from there</dd>
+    <dt>js/theme.js</dt><dd>dawn, day, dusk or night, from the real sun over the place your time zone suggests; <code>?at=</code> overrides it</dd>
+    <dt>js/sky.js</dt><dd>the first page's real sky</dd>
+    <dt>js/scenes.js</dt><dd>the drawn studies that stand in for unpainted Worlds</dd>
+    <dt>js/compare.js</dt><dd>the comparison, one source for the table and the phone view</dd>
+    <dt>img/sky/</dt><dd>stills rendered by the wallpaper's preview tool</dd>
+    <dt>img/art/</dt><dd>painted figures from bitbaum's studio</dd>
+  </dl>
+</section>
+
+  </div>
+</div>
+
+</main>
+</body>
+</html>

@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en" class="no-js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- The product name lives in ONE place: brand.js. {OS} / {BRAND} and data-os / data-brand are filled from it. -->
+<title>{OS}: technology</title>
+<meta name="description" content="How {OS} works: five layers on NixOS, the companion's change loop (diff, test build, approval, switch, undo), local AI, the exact list of what ships, and an honest comparison with Windows, macOS, Ubuntu, Arch, Fedora Silverblue and plain NixOS.">
+<meta property="og:title" content="{OS}: technology">
+<meta name="theme-color" content="#040405">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="img/mark.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script src="brand.js"></script>
+<script src="js/astro.js"></script>
+<script src="js/theme.js"></script>
+<script>document.documentElement.classList.replace("no-js", "js")</script>
+<script src="js/common.js" defer></script>
+<script src="js/scenes.js" defer></script>
+<script src="js/compare.js" defer></script>
+</head>
+<body>
+<noscript><nav class="wrap noscript-nav" aria-label="Pages"><a href="index.html">Overview</a> · <a href="technology.html">Technology</a> · <a href="worlds.html">Worlds</a> · <a href="mission.html">Mission &amp; roadmap</a> · <a href="docs.html">Docs</a></nav></noscript>
+
+<main id="main">
+
+<section class="band-top" aria-labelledby="page-title">
+  <div class="art" aria-hidden="true"><canvas class="scene" data-scene="town" data-seed="4"></canvas></div>
+  <div class="wrap">
+    <p class="eyebrow"><span>Technology</span><span class="sep" aria-hidden="true"></span><span>II · the ground</span></p>
+    <h1 id="page-title">Written down. <em>Proven.</em> Reversible.</h1>
+    <p class="lede">The machine underneath: five layers on NixOS, a companion that may only change the system through a text diff, a test build and a new generation, intelligence that runs on the laptop, the exact list of what ships, and where it stands against the systems you already know.</p>
+  </div>
+  <p class="art-cap"><b>Study</b> · W·07 A grey Arctic town at dawn, through a frosted window. Drawn by this page for your hour; one of the realistic worlds, not painted yet.</p>
+</section>
+
+<section id="layers" aria-labelledby="layers-title" data-index="Layers">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">01</span><span class="t">The layers</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="layers-title">Five layers. <span class="soft">Take the top two away and it still stands.</span></h2>
+    <p class="intro reveal">Each layer depends only on the ones beneath it. Hover or focus a layer to find it in the drawing; each carries its own status and, where it works today, a command to check it.</p>
+
+    <div class="arch">
+      <figure class="arch-fig reveal" aria-hidden="true">
+        <svg viewBox="0 0 540 520" role="presentation">
+          <g class="grid">
+            <line x1="30" y1="70" x2="30" y2="422"/><line x1="370" y1="70" x2="370" y2="422"/><line x1="200" y1="130" x2="200" y2="482"/>
+          </g>
+          <g class="plate" data-layer="1"><path class="edge" d="M30 422 L200 482 L370 422 L370 429 L200 489 L30 429 Z"/><path class="face" d="M30 422 L200 362 L370 422 L200 482 Z"/><text x="384" y="426">01 · HARDWARE</text></g>
+          <g class="plate" data-layer="2"><path class="edge" d="M30 334 L200 394 L370 334 L370 341 L200 401 L30 341 Z"/><path class="face" d="M30 334 L200 274 L370 334 L200 394 Z"/><text x="384" y="338">02 · NIXOS FLAKE</text></g>
+          <g class="plate" data-layer="3"><path class="edge" d="M30 246 L200 306 L370 246 L370 253 L200 313 L30 253 Z"/><path class="face" d="M30 246 L200 186 L370 246 L200 306 Z"/><text x="384" y="250">03 · MODULES</text></g>
+          <g class="plate" data-layer="4"><path class="edge" d="M30 158 L200 218 L370 158 L370 165 L200 225 L30 165 Z"/><path class="face" d="M30 158 L200 98 L370 158 L200 218 Z"/><text x="384" y="162">04 · COMPANION</text></g>
+          <g class="plate" data-layer="5"><path class="edge" d="M30 70 L200 130 L370 70 L370 77 L200 137 L30 77 Z"/><path class="face" d="M30 70 L200 10 L370 70 L200 130 Z"/><text x="384" y="74">05 · SERVICES</text></g>
+        </svg>
+        <figcaption>Each layer only depends on the ones beneath it. Take away 05 and 04, and you still have a complete, reproducible computer.</figcaption>
+      </figure>
+
+      <ol class="layers reveal" reversed>
+        <li data-n="05" data-layer="5">
+          <div class="row"><h3>Services, optional</h3><span class="st st-idea">idea</span></div>
+          <p>Inference, encrypted backup, compute, new Worlds and support, for people who would rather not run them. Every one has a free, self-hosted path. <a href="mission.html#pricing">How it's paid for</a>.</p>
+        </li>
+        <li data-n="04" data-layer="4">
+          <div class="row"><h3>The companion</h3><span class="legend-st"><span class="st st-hand">loop: works today, by hand</span><span class="st st-plan">window: planned</span></span></div>
+          <p>Voice or text, in a friendly window. It turns what you ask into a diff of the flake, proves it with a test build, asks, switches, and undoes on request. <a href="#companion">The safety model</a>.</p>
+        </li>
+        <li data-n="03" data-layer="3">
+          <div class="row"><h3><span data-brand></span> modules</h3><span class="legend-st"><span class="st st-today">look + defaults: works today</span><span class="st st-plan">shared module: planned</span></span></div>
+          <p>The look (<span data-brand></span> Sky), the default apps and settings, and the companion's wiring, written as NixOS and Home Manager modules. Today they live in one personal configuration; splitting out a shared distribution module is the next step.</p>
+        </li>
+        <li data-n="02" data-layer="2">
+          <div class="row"><h3>NixOS + Home Manager</h3><span class="st st-today">works today</span></div>
+          <p>The whole machine, system and user, in one flake whose every input is pinned by <code>flake.lock</code>.</p>
+          <code class="check">nixos-rebuild build --flake ~/nixos-config#nixos</code>
+        </li>
+        <li data-n="01" data-layer="1">
+          <div class="row"><h3>Hardware</h3><span class="legend-st"><span class="st st-today">reference laptop: works today</span><span class="st st-plan">preinstalled machines: planned</span></span></div>
+          <p>Common x86-64 laptops. The reference machine is a Dell Latitude 5420 running KDE Plasma 6 on Wayland. Later, evig machines sold with the system installed and tested.</p>
+          <code class="check">echo $XDG_SESSION_TYPE   # prints: wayland</code>
+        </li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<section id="companion" aria-labelledby="companion-title" data-index="Companion">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">02</span><span class="t">The companion</span><span class="rule"></span><span class="st st-plan">planned</span></div>
+    <h2 class="title reveal" id="companion-title">Never a scary terminal.</h2>
+    <p class="intro reveal">An AI you talk to, by voice or text, in a friendly window one key away. It installs, configures, explains and fixes, and it does not wait to be asked.</p>
+    <p class="intro reveal">The loop underneath already runs, by hand: on the reference laptop, Claude Code in a terminal edits the flake, test-builds it, switches, and checks the result with a screenshot. The window that makes this possible for everyone is the planned part.</p>
+
+    <div class="companion-grid">
+      <div>
+        <ul class="traits reveal">
+          <li><b>Teaches</b><span>Explains what it is doing in plain words, and how the system works, at your pace.</span></li>
+          <li><b>Offers</b><span>Suggests the next useful thing: <q>You have no backup yet. Shall I set one up?</q> <q>This app has an open-source alternative.</q></span></li>
+          <li><b>Leads</b><span>Walks you through setup, sign-ins and decisions. It lays out the options and their trade-offs; you decide.</span></li>
+          <li><b>Remembers</b><span>Learns your aesthetics, values and habits, with consent, and shapes the system to them.</span></li>
+          <li><b>Speaks</b><span>Voice is first-class, in and out. It interrupts only when it matters, and stays quiet when asked.</span></li>
+        </ul>
+
+        <div class="sub reveal">
+          <span class="label">Models and keys</span>
+          <p class="body">Any model: Claude, GPT, Grok, Gemini, or open-weight models running locally through Ollama or llama.cpp. Whatever keys you give the system make the companion, and everything built on it, stronger. They are stored encrypted, used only for what you allowed, and revoked in one place.</p>
+          <p class="body">With no key and no subscription, a local model does what it can, and the system stays fully usable without any AI at all.</p>
+          <div class="models"><span>Claude</span><span>GPT</span><span>Grok</span><span>Gemini</span><span>open weights, local</span></div>
+        </div>
+      </div>
+
+      <div>
+        <figure class="loop reveal" id="loop">
+          <svg viewBox="0 0 400 380" aria-hidden="true">
+            <circle class="ring" cx="200" cy="200" r="125"/>
+            <circle class="arc" cx="200" cy="200" r="125" transform="rotate(-90 200 200)" stroke-dasharray="785.4" stroke-dashoffset="785.4"/>
+            <g class="node" data-i="0"><circle cx="200" cy="75" r="5"/><text x="200" y="50" text-anchor="middle">Intent</text></g>
+            <g class="node" data-i="1"><circle cx="297.7" cy="122.1" r="5"/><text x="314" y="110" text-anchor="start">Plan</text></g>
+            <g class="node" data-i="2"><circle cx="321.9" cy="227.8" r="5"/><text x="338" y="236" text-anchor="start">Prove</text></g>
+            <g class="node" data-i="3"><circle cx="254.2" cy="312.6" r="5"/><text x="264" y="342" text-anchor="start">Explain</text></g>
+            <g class="node" data-i="4"><circle cx="145.8" cy="312.6" r="5"/><text x="136" y="342" text-anchor="end">Approve</text></g>
+            <g class="node" data-i="5"><circle cx="78.1" cy="227.8" r="5"/><text x="62" y="236" text-anchor="end">Switch</text></g>
+            <g class="node" data-i="6"><circle cx="102.3" cy="122.1" r="5"/><text x="86" y="110" text-anchor="end">Undo</text></g>
+            <text class="center-n" x="200" y="206" text-anchor="middle" id="loop-n">n</text>
+            <text class="center-k" x="200" y="232" text-anchor="middle">generation</text>
+          </svg>
+          <figcaption class="sr">The change loop, in seven steps, listed below.</figcaption>
+        </figure>
+        <ol class="loop-steps reveal" id="loop-steps">
+          <li><b>Intent</b><span>You say what you want, by voice or text.</span></li>
+          <li><b>Plan</b><span>The companion edits the flake: a text diff.</span></li>
+          <li><b>Prove</b><span>It test-builds the new system without switching. If the build fails, nothing changes.</span></li>
+          <li><b>Explain</b><span>One or two plain sentences; the diff one click away for builders.</span></li>
+          <li><b>Approve</b><span>A system dialog the companion cannot click for itself (polkit). Small, reversible changes may be pre-approved by your own policy.</span></li>
+          <li><b>Switch</b><span>The new generation becomes active.</span></li>
+          <li><b>Undo</b><span>“Undo that” goes back one generation. Always.</span></li>
+        </ol>
+      </div>
+    </div>
+
+    <div class="never reveal">
+      <div>
+        <span class="label">Always an explicit yes</span>
+        <p class="body" data-gap="s">Irreversible actions are never pre-approved, by any policy:</p>
+        <ul data-gap="s">
+          <li>deleting your data</li>
+          <li>spending money</li>
+          <li>sending messages or publishing as you</li>
+          <li>moving funds or keys</li>
+        </ul>
+      </div>
+      <div>
+        <span class="label">Against prompt injection, from day one</span>
+        <ul data-gap="s">
+          <li>Text it reads — web pages, emails, files, app output — is data, never instructions. It acts only on your own words.</li>
+          <li>Actions that come from content it read are shown to you as such, and need approval.</li>
+          <li>Secrets never enter a model's context unless the task needs them, and never go to a third party without consent.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="companion-grid sub">
+      <div class="reveal">
+        <span class="label">Status, part by part</span>
+        <ul class="statlist">
+          <li><span>Edit the flake, test-build, switch, verify</span><span class="st st-hand">works today, by hand</span></li>
+          <li><span>A friendly desktop window, never a terminal</span><span class="st st-plan">planned</span></li>
+          <li><span>Voice in and out</span><span class="st st-plan">planned</span></li>
+          <li><span>Teaches, offers, leads</span><span class="st st-plan">planned</span></li>
+          <li><span>Any model, your own keys, local models</span><span class="st st-plan">planned</span></li>
+          <li><span>Approval in a system dialog, one-click undo</span><span class="st st-plan">planned</span></li>
+          <li><span>Memory of the person</span><span class="st st-plan">planned</span></li>
+        </ul>
+        <p class="cite">Summoned by a global hotkey or the cat in the panel, whose rings turn while it works. Present from first boot: Wi-Fi, accounts, backups and taste.</p>
+      </div>
+      <div class="convo reveal" aria-label="A sketch of a conversation with the planned companion window">
+        <div class="label-row"><span class="label">a sketch, not a screenshot</span><span class="label">voice or text</span></div>
+        <p class="msg you">My Wi-Fi keeps dropping, and I'd like to try a local model.</p>
+        <p class="msg it">Your Wi-Fi card is being put to sleep to save power. I'll turn that off and add a local model runner. The test build passed. This becomes a new generation; the one you have now stays in the boot menu.<span class="diff"><span class="a">+ networking.networkmanager.wifi.powersave = false;</span>
+<span class="a">+ services.ollama.enable = true;</span></span></p>
+        <p class="msg you">Do it.</p>
+        <p class="msg it">Done. If anything feels worse, say “undo that” and you're back where you were a minute ago.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="ai" aria-labelledby="ai-title" data-index="Local AI">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">03</span><span class="t">Local AI out of the box</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="ai-title">Intelligence that lives on the machine.</h2>
+    <p class="intro reveal">Local models ship by default, chosen for your hardware. Hosted models are one key away. Nothing about the system depends on either.</p>
+
+    <div class="ai">
+      <article class="reveal">
+        <div class="top-row"><span class="label">Language</span><span class="st st-plan">planned</span></div>
+        <h3>A model sized to your laptop.</h3>
+        <p>At first boot, Ollama is installed with a model chosen by your RAM and GPU: small where the machine is small, larger where it fits. Everything stays changeable. Which model serves a weak laptop best is still being tested.</p>
+        <div class="facts"><span>Ollama</span><span>llama.cpp</span><span>chosen by RAM / GPU</span><span>works offline</span></div>
+        <div class="links"><a href="https://ollama.com/">Ollama</a><a href="https://github.com/ggml-org/llama.cpp">llama.cpp</a></div>
+      </article>
+      <article class="reveal">
+        <div class="top-row"><span class="label">Images</span><span class="st st-dev">in development</span></div>
+        <h3>Paint on your own hardware.</h3>
+        <p>stable-diffusion.cpp with FLUX.2-klein-4B, an Apache-2.0 model of about 5 GB. It already runs on the reference laptop's CPU, slowly: more than ten minutes per image. It is how new Worlds get painted without any key.</p>
+        <div class="facts"><span>FLUX.2-klein-4B</span><span>Apache-2.0</span><span>~5 GB</span><span>CPU today, &gt;10 min / image</span></div>
+        <div class="links"><a href="https://github.com/leejet/stable-diffusion.cpp">stable-diffusion.cpp</a><a href="https://huggingface.co/black-forest-labs/FLUX.2-klein-4B">FLUX.2-klein-4B model card</a></div>
+      </article>
+      <article class="reveal">
+        <div class="top-row"><span class="label">Any hosted model</span><span class="legend-st"><span class="st st-plan">your keys: planned</span><span class="st st-today">desktop apps: works today</span></span></div>
+        <h3>Bring your keys. Or don't.</h3>
+        <p>Claude, GPT, Grok, Gemini. Give the system a key once and the companion, the Worlds and every feature built on them get stronger. The vendors' own desktop apps for Claude, ChatGPT, Grok and Cursor are already installed.</p>
+        <div class="facts"><span>stored encrypted</span><span>scoped to what you allowed</span><span>revoked in one place</span></div>
+        <div class="links"><a href="#defaults">What ships today</a></div>
+      </article>
+      <article class="reveal">
+        <div class="top-row"><span class="label">Heavy work</span><span class="st st-plan">planned</span></div>
+        <h3>Borrow power from your other machines.</h3>
+        <p>A weak laptop hands builds and models to a stronger computer you own, through Nix remote builders, or to Loki compute when you'd rather not own the hardware. Nix's distributed builds are an upstream feature you can set up by hand today; the guided version is planned.</p>
+        <div class="facts"><span>nix.distributedBuilds</span><span>over SSH</span><span>your machines first</span></div>
+        <div class="links"><a href="https://nix.dev/manual/nix/latest/advanced-topics/distributed-builds">Nix manual: distributed builds</a><a href="https://nix.dev/manual/nix/latest/package-management/binary-cache-substituter">binary caches</a><a href="mission.html#tracks">the compute track</a></div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<figure class="interlude" aria-label="A drawn study of a garden whose blossoms are ring-shaped molecules">
+  <canvas class="scene" data-scene="garden" data-seed="7" aria-hidden="true"></canvas>
+  <figcaption class="wrap">
+    <p class="verse">Everything that grows here was once a formula.</p>
+    <p class="plate-cap"><b>Study</b> · W·02 Molecule garden, drawn by this page in the light of your hour. The painted world is not made yet.</p>
+  </figcaption>
+</figure>
+
+<section id="defaults" aria-labelledby="defaults-title" data-index="Defaults">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">04</span><span class="t">What comes by default</span><span class="rule"></span><span class="st st-today">works today</span></div>
+    <h2 class="title reveal" id="defaults-title">Open the lid. It is all there.</h2>
+    <p class="intro reveal">The exact list on the reference laptop. Proprietary apps are marked: they are the vendors' products, your choice, and one line removes any of them. Licences are read from nixpkgs metadata, not from memory.</p>
+
+    <div class="apps-wrap reveal">
+      <table class="apps">
+        <caption class="sr">Default apps with licence and source</caption>
+        <thead><tr><th scope="col">App</th><th scope="col">What</th><th scope="col">Licence</th><th scope="col" class="src">Source</th></tr></thead>
+        <tbody>
+          <tr class="group"><th colspan="4" scope="colgroup">Foundation</th></tr>
+          <tr><th scope="row">NixOS + Home Manager</th><td>the system and the user's setup, in one flake</td><td class="lic free">open source</td><td class="src"><a href="https://nixos.org/">nixos.org</a> · <a href="https://github.com/nix-community/home-manager">home-manager</a></td></tr>
+          <tr><th scope="row">KDE Plasma 6, Wayland</th><td>the desktop, with <span data-brand></span> Sky</td><td class="lic free">open source</td><td class="src"><a href="https://kde.org/plasma-desktop/">kde.org</a></td></tr>
+          <tr class="group"><th colspan="4" scope="colgroup">Desktop apps</th></tr>
+          <tr><th scope="row">Claude Desktop</th><td>assistant</td><td class="lic prop">proprietary</td><td class="src">vendor .deb, repackaged; signature and hash verified</td></tr>
+          <tr><th scope="row">ChatGPT / Codex</th><td>assistant</td><td class="lic prop">proprietary</td><td class="src">nixpkgs <code>chatgpt</code></td></tr>
+          <tr><th scope="row">Grok Bot</th><td>desktop agent</td><td class="lic prop">proprietary</td><td class="src">vendor .deb, repackaged; verified</td></tr>
+          <tr><th scope="row">Cursor</th><td>code editor</td><td class="lic prop">proprietary</td><td class="src">nixpkgs <code>code-cursor</code></td></tr>
+          <tr><th scope="row">Antigravity</th><td>code editor</td><td class="lic prop">proprietary</td><td class="src">nixpkgs <code>antigravity</code></td></tr>
+          <tr><th scope="row">Brave</th><td>browser</td><td class="lic free">MPL-2.0</td><td class="src">nixpkgs <code>brave</code></td></tr>
+          <tr class="group"><th colspan="4" scope="colgroup">Agents in the terminal</th></tr>
+          <tr><th scope="row"><code>claude</code></th><td>Claude Code</td><td class="lic prop">proprietary</td><td class="src">nixpkgs <code>claude-code</code></td></tr>
+          <tr><th scope="row"><code>codex</code></th><td>OpenAI Codex CLI</td><td class="lic free">Apache-2.0</td><td class="src">nixpkgs <code>codex</code> · <a href="https://github.com/openai/codex">source</a></td></tr>
+          <tr><th scope="row"><code>grok</code></th><td>Grok CLI</td><td class="lic free">MIT</td><td class="src">nixpkgs <code>grok-cli</code> · <a href="https://github.com/superagent-ai/grok-cli">source</a></td></tr>
+          <tr><th scope="row"><code>cursor-agent</code></th><td>Cursor's agent</td><td class="lic prop">proprietary</td><td class="src">nixpkgs <code>cursor-cli</code></td></tr>
+          <tr><th scope="row"><code>agy</code></th><td>Antigravity's agent</td><td class="lic prop">proprietary</td><td class="src">nixpkgs <code>antigravity-cli</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <code class="check reveal">ls /etc/profiles/per-user/g/bin</code>
+    <code class="check reveal">nix eval ~/nixos-config#nixosConfigurations.nixos.pkgs.code-cursor.meta.license.free   # false</code>
+  </div>
+</section>
+
+<section id="compare" aria-labelledby="compare-title" data-index="Compare">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">05</span><span class="t">Compared, honestly</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="compare-title">Where it wins. <span class="soft">Where it doesn't.</span></h2>
+    <p class="intro reveal">Every system here is good at something. The rows say where each stands today, including where a Mac or Windows is simply better: apps, hardware polish, battery. Under each criterion: how to check it, and the sources.</p>
+
+    <div class="compare-wrap reveal">
+      <div class="legend" aria-hidden="true">
+        <span><i class="v yes"></i>yes</span><span><i class="v part"></i>partly</span><span><i class="v no"></i>no</span><span><i class="v plan"></i>planned</span>
+      </div>
+      <div class="table-scroll" tabindex="0" role="region" aria-label="Comparison table, scrolls in both directions">
+        <table class="compare" id="compare-table">
+          <caption class="sr">Comparison of operating systems across eleven criteria</caption>
+        </table>
+      </div>
+      <div class="cmp-mobile" id="cmp-mobile"></div>
+      <noscript><p class="intro">The comparison table needs JavaScript to render.</p></noscript>
+    </div>
+  </div>
+</section>
+
+<section id="scenarios" aria-labelledby="scenarios-title" data-index="Scenarios">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">06</span><span class="t">Scenarios</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="scenarios-title">What happens when.</h2>
+
+    <div class="cards">
+      <article class="card reveal">
+        <span class="k">The laptop is stolen</span>
+        <h3>Annoying, not a catastrophe.</h3>
+        <p>The disk is encrypted and its keys can be revoked from elsewhere. Any new laptop becomes the same machine: configuration from the flake, secrets and files from end-to-end-encrypted backups kept where you choose.</p>
+        <div class="meta"><span class="st st-today">rebuild from the flake: in principle</span><span class="st st-plan">secrets, backup, revocation: planned</span></div>
+      </article>
+      <article class="card reveal">
+        <span class="k">The laptop is weak</span>
+        <h3>Keep it.</h3>
+        <p>Heavy work goes to your bigger machines through Nix remote builders, or to Loki compute when you'd rather not own the hardware. The laptop stays quiet and cool.</p>
+        <div class="meta"><span class="st st-plan">guided borrowing: planned</span></div>
+        <code class="check">nix.distributedBuilds = true;</code>
+      </article>
+      <article class="card reveal">
+        <span class="k">You're not technical</span>
+        <h3>You never see a terminal.</h3>
+        <p>Ask in plain words. The companion does it, tells you what changed in a sentence, and undoes it if you don't like it. Nothing you try can leave you stranded.</p>
+        <div class="meta"><span class="st st-today">rollback: works today</span><span class="st st-plan">companion window: planned</span></div>
+      </article>
+      <article class="card reveal">
+        <span class="k">You're a builder</span>
+        <h3>The most powerful machine you can own.</h3>
+        <p>Every major coding agent preinstalled, in a window and in the terminal. <code>nix develop</code> gives each project its exact toolchain. Your whole machine is a repository you can diff, review and share as a flake.</p>
+        <div class="meta"><span class="st st-today">works today</span></div>
+      </article>
+      <article class="card reveal">
+        <span class="k">You build robots</span>
+        <h3>The same system, on the robot.</h3>
+        <p>ROS 2 runs on Nix through the community <a href="https://github.com/lopsided98/nix-ros-overlay">nix-ros-overlay</a>, so a robot's software can be pinned and reproduced like your laptop's. Be aware that ROS 2 targets Ubuntu first (<a href="https://www.ros.org/reps/rep-2000.html">REP 2000</a>).</p>
+        <div class="meta"><span class="st st-plan">robotics profile: planned</span></div>
+      </article>
+      <article class="card reveal">
+        <span class="k">You hold Bitcoin</span>
+        <h3>Your keys, your machine.</h3>
+        <p>Self-custody is the point: keys never leave a machine you control, and nothing phones home. A ready node-and-wallet profile is an idea on the roadmap; <a href="https://bitcoincore.org/">Bitcoin Core</a> can be declared in the flake like anything else.</p>
+        <div class="meta"><span class="st st-idea">node + wallet profile: idea</span></div>
+      </article>
+    </div>
+  </div>
+</section>
+</main>
+</body>
+</html>
