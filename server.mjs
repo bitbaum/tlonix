@@ -4,7 +4,8 @@
 // process only answers on 127.0.0.1:$PORT.
 //
 // GET /api/health answers 200 with the commit it was built from, which is how
-// a deploy is checked from outside.
+// a deploy is checked from outside. GET /api/weather is the sky's weather,
+// fetched server-side (see below).
 import { createServer } from "node:http";
 import { createReadStream } from "node:fs";
 import { readFile, stat } from "node:fs/promises";
@@ -198,7 +199,123 @@ function sendFile(req, res, { path, stat: s }) {
   stream.pipe(res);
 }
 
-export function createSiteServer() {
+// ---------------------------------------------------------------- weather
+// GET /api/weather?lat=47.4&lon=8.5 -> {cloud, rain, snow, fog, code, isDay},
+// the current sky over a 0.1-degree cell (about 11 km) from Open-Meteo,
+// fetched here so the visitor's browser talks to no one else. Coordinates are
+// rounded on the server whatever the page sends, and the rounded cell is the
+// only thing that goes upstream: no IP, no headers of the visitor's, nothing
+// logged about who asked or where.
+const WEATHER_TTL_MS = 10 * 60 * 1000;
+const WEATHER_MAX_CELLS = 500;
+const WEATHER_TIMEOUT_MS = 5000;
+// Every cache miss is one call to Open-Meteo's free, rate-limited API. A
+// script walking the grid would otherwise spend it for every visitor; past
+// this many misses a minute, new cells answer 503 until the minute turns.
+const WEATHER_UPSTREAM_PER_MINUTE = 60;
+const WEATHER_FIELDS = "cloud_cover,precipitation,rain,snowfall,weather_code,visibility,is_day";
+
+// One decimal, inside the range, or null. "-0" becomes 0 so it shares a cell.
+export function parseCoordinate(raw, limit) {
+  if (typeof raw !== "string" || !/^-?\d{1,3}(\.\d{1,12})?$/.test(raw)) return null;
+  const n = Number(raw);
+  if (!Number.isFinite(n) || Math.abs(n) > limit) return null;
+  return Math.round(n * 10) / 10 || 0;
+}
+
+const num = (v) => (typeof v === "number" && Number.isFinite(v) ? v : null);
+
+export function compactWeather(current) {
+  const code = num(current?.weather_code);
+  const visibility = num(current?.visibility);
+  return {
+    cloud: num(current?.cloud_cover),
+    rain: num(current?.rain) ?? num(current?.precipitation),
+    snow: num(current?.snowfall),
+    // WMO 45 and 48 are fog; under a kilometre of visibility reads as fog too.
+    fog: code === 45 || code === 48 || (visibility !== null && visibility < 1000),
+    code,
+    isDay: current?.is_day === 1,
+  };
+}
+
+export function createWeather({
+  fetchImpl = globalThis.fetch,
+  now = Date.now,
+  upstreamPerMinute = WEATHER_UPSTREAM_PER_MINUTE,
+} = {}) {
+  const cache = new Map(); // "lat,lon" -> { at, value }, oldest first
+  const inflight = new Map(); // "lat,lon" -> Promise, so a burst makes one call
+  let minute = 0;
+  let missesThisMinute = 0;
+
+  async function fetchCell(lat, lon) {
+    const url =
+      "https://api.open-meteo.com/v1/forecast" +
+      `?latitude=${lat.toFixed(1)}&longitude=${lon.toFixed(1)}&current=${WEATHER_FIELDS}`;
+    const res = await fetchImpl(url, {
+      signal: AbortSignal.timeout(WEATHER_TIMEOUT_MS),
+      headers: { accept: "application/json", "user-agent": "tlonix-site" },
+    });
+    if (!res.ok) throw new Error(`upstream answered ${res.status}`);
+    const body = await res.json();
+    if (!body || typeof body.current !== "object") throw new Error("upstream sent no current weather");
+    return compactWeather(body.current);
+  }
+
+  return async function weatherAt(lat, lon) {
+    const key = `${lat},${lon}`;
+    const hit = cache.get(key);
+    if (hit && now() - hit.at < WEATHER_TTL_MS) return hit.value;
+    if (inflight.has(key)) return inflight.get(key);
+
+    const m = Math.floor(now() / 60000);
+    if (m !== minute) {
+      minute = m;
+      missesThisMinute = 0;
+    }
+    if (++missesThisMinute > upstreamPerMinute) throw new Error("upstream budget spent for this minute");
+
+    const pending = fetchCell(lat, lon)
+      .then((value) => {
+        cache.delete(key);
+        cache.set(key, { at: now(), value });
+        while (cache.size > WEATHER_MAX_CELLS) cache.delete(cache.keys().next().value);
+        return value;
+      })
+      .finally(() => inflight.delete(key));
+    inflight.set(key, pending);
+    return pending;
+  };
+}
+
+function sendJson(req, res, status, data, cacheControl) {
+  const body = JSON.stringify(data);
+  res.writeHead(status, {
+    ...SECURITY_HEADERS,
+    "Content-Type": MIME[".json"],
+    "Content-Length": Buffer.byteLength(body),
+    "Cache-Control": cacheControl,
+  });
+  res.end(req.method === "HEAD" ? undefined : body);
+}
+
+async function handleWeather(req, res, url, weatherAt) {
+  const lat = parseCoordinate(url.searchParams.get("lat"), 90);
+  const lon = parseCoordinate(url.searchParams.get("lon"), 180);
+  if (lat === null || lon === null) {
+    return sendJson(req, res, 400, { error: "lat (-90..90) and lon (-180..180) are required numbers" }, "no-store");
+  }
+  try {
+    return sendJson(req, res, 200, await weatherAt(lat, lon), "public, max-age=600");
+  } catch (err) {
+    // The reason only: never the cell, never the visitor.
+    console.error("weather unavailable:", err?.name === "TimeoutError" ? "upstream timed out" : err?.message);
+    return sendJson(req, res, 503, { error: "weather unavailable" }, "no-store");
+  }
+}
+
+export function createSiteServer({ weatherAt = createWeather() } = {}) {
   const releasePromise = readRelease();
   return createServer(async (req, res) => {
     try {
@@ -206,9 +323,11 @@ export function createSiteServer() {
         res.writeHead(405, { ...SECURITY_HEADERS, Allow: "GET, HEAD", "Content-Length": 0 });
         return res.end();
       }
+      let url;
       let urlPath;
       try {
-        urlPath = decodeURIComponent(new URL(req.url, "http://localhost").pathname);
+        url = new URL(req.url, "http://localhost");
+        urlPath = decodeURIComponent(url.pathname);
       } catch {
         res.writeHead(400, { ...SECURITY_HEADERS, "Content-Length": 0 });
         return res.end();
@@ -217,26 +336,20 @@ export function createSiteServer() {
 
       if (urlPath === "/api/health") {
         const release = await releasePromise;
-        const body = JSON.stringify({ ok: true, app: "tlonix", commit: release.commit, builtAt: release.builtAt });
-        res.writeHead(200, {
-          ...SECURITY_HEADERS,
-          "Content-Type": MIME[".json"],
-          "Content-Length": Buffer.byteLength(body),
-          "Cache-Control": "no-store",
-        });
-        return res.end(req.method === "HEAD" ? undefined : body);
+        return sendJson(req, res, 200, { ok: true, app: "tlonix", commit: release.commit, builtAt: release.builtAt }, "no-store");
       }
+      if (urlPath === "/api/weather") return handleWeather(req, res, url, weatherAt);
 
       const found = await locate(urlPath);
       if (!found) return notFound(req, res);
       if (found.redirect) {
-        const q = new URL(req.url, "http://localhost").search;
-        res.writeHead(308, { ...SECURITY_HEADERS, Location: found.redirect + q, "Content-Length": 0 });
+        res.writeHead(308, { ...SECURITY_HEADERS, Location: found.redirect + url.search, "Content-Length": 0 });
         return res.end();
       }
       return sendFile(req, res, found);
     } catch (err) {
-      console.error("request failed:", req.url, err);
+      // The path only: a query string can carry what a visitor typed.
+      console.error("request failed:", req.url?.split("?")[0], err);
       if (!res.headersSent) res.writeHead(500, { ...SECURITY_HEADERS, "Content-Length": 0 });
       res.end();
     }

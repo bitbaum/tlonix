@@ -1,0 +1,160 @@
+// Small simulations of the real thing, run in the page: nothing is installed and nothing is sent.
+
+/* ------------------------------------------------------------------ generations: change, roll back, change again */
+(function generations() {
+  const root = $("#gens");
+  if (!root) return;
+  const CHANGES = [
+    ["+ services.ollama.enable = true;", "a local model runner"],
+    ["+ home.packages = [ pkgs.blender ];", "Blender"],
+    ["+ networking.networkmanager.wifi.powersave = false;", "steadier Wi-Fi"],
+    ["+ programs.steam.enable = true;", "Steam"],
+    ["+ time.timeZone = \"Europe/Lisbon\";", "a new time zone"],
+    ["- services.flatpak.enable = true;", "no more Flatpak"],
+  ];
+  const start = Number(root.dataset.start) || 38;
+  // each generation: its number, its parent, the change that made it, and the lane it is drawn on
+  const gens = [{ n: start, parent: null, change: ["(installed)", "the system as installed"], lane: 0 }];
+  let current = start, next = 0;
+  const list = $(".gens-list", root), tree = $(".gens-tree", root), now = $(".gens-now", root);
+  const byN = (n) => gens.find((g) => g.n === n);
+  const NS = "http://www.w3.org/2000/svg";
+
+  function draw() {
+    list.innerHTML = gens.slice().reverse().map((g) => `<li class="${g.n === current ? "on" : ""}"><span class="g-n">${g.n}</span><code>${esc(g.change[0])}</code>${g.n === current ? '<span class="g-cur">running</span>' : ""}</li>`).join("");
+    const w = 640, step = Math.min(64, (w - 40) / Math.max(5, gens.length - 1)), lanes = Math.max(...gens.map((g) => g.lane)) + 1, h = 30 + lanes * 34;
+    tree.setAttribute("viewBox", `0 0 ${w} ${h}`);
+    tree.innerHTML = "";
+    const x = (g) => 20 + (g.n - start) * step, y = (g) => 22 + g.lane * 34;
+    const onPath = new Set();
+    for (let g = byN(current); g; g = g.parent == null ? null : byN(g.parent)) onPath.add(g.n);
+    gens.forEach((g) => {
+      if (g.parent == null) return;
+      const p = byN(g.parent), path = document.createElementNS(NS, "path");
+      path.setAttribute("d", `M${x(p)} ${y(p)} C${x(p) + step * 0.6} ${y(p)} ${x(g) - step * 0.6} ${y(g)} ${x(g)} ${y(g)}`);
+      path.setAttribute("class", onPath.has(g.n) ? "edge on" : "edge");
+      tree.appendChild(path);
+    });
+    gens.forEach((g) => {
+      const c = document.createElementNS(NS, "circle");
+      c.setAttribute("cx", x(g)); c.setAttribute("cy", y(g)); c.setAttribute("r", g.n === current ? 6 : 4);
+      c.setAttribute("class", g.n === current ? "node cur" : onPath.has(g.n) ? "node on" : "node");
+      tree.appendChild(c);
+      const t = document.createElementNS(NS, "text");
+      t.setAttribute("x", x(g)); t.setAttribute("y", y(g) - 11); t.setAttribute("text-anchor", "middle");
+      t.textContent = g.n;
+      tree.appendChild(t);
+    });
+    $("[data-act=back]", root).disabled = byN(current).parent == null;
+  }
+  function change() {
+    const c = CHANGES[next++ % CHANGES.length];
+    const n = Math.max(...gens.map((g) => g.n)) + 1, parent = byN(current);
+    // a new branch opens when the change grows from an older generation, not the newest
+    const sibling = gens.some((g) => g.parent === parent.n);
+    const lane = sibling ? Math.max(...gens.map((g) => g.lane)) + 1 : parent.lane;
+    gens.push({ n, parent: parent.n, change: c, lane });
+    current = n;
+    now.textContent = `Built and switched: generation ${n} adds ${c[1]}. Generation ${parent.n} is still in the boot menu.`;
+    draw();
+  }
+  function back() {
+    const g = byN(current);
+    if (g.parent == null) return;
+    current = g.parent;
+    now.textContent = `Rolled back to generation ${current}. Nothing was rebuilt; generation ${g.n} is kept, and you can return to it.`;
+    draw();
+  }
+  $("[data-act=change]", root).addEventListener("click", change);
+  $("[data-act=back]", root).addEventListener("click", back);
+  now.textContent = `Generation ${start} is running.`;
+  draw();
+})();
+
+/* ------------------------------------------------------------------ the guide's name: Virgil until you say otherwise */
+(function guideName() {
+  const input = $("#guide-name"), KEY = "tlonix-guide-name";
+  let name = "Virgil";
+  try { name = localStorage.getItem(KEY) || name; } catch { /* storage off: the default name */ }
+  const paint = () => $$("[data-guide]").forEach((el) => { el.textContent = name; });
+  paint();
+  if (!input) return;
+  input.value = name;
+  input.addEventListener("input", () => {
+    name = input.value.trim().slice(0, 24) || "Virgil";
+    try { localStorage.setItem(KEY, name); } catch { /* not kept */ }
+    paint();
+  });
+})();
+
+/* ------------------------------------------------------------------ what the guide would do: the change loop, simulated */
+(function simulation() {
+  const root = $("#sim");
+  if (!root) return;
+  const thread = $(".sim-thread", root);
+  const name = () => $("[data-guide]")?.textContent || "Virgil";
+  const ASKS = {
+    wifi: {
+      say: "Your Wi-Fi card is being put to sleep to save power, and it wakes up slowly. I can turn that off.",
+      path: "hosts/latitude/configuration.nix",
+      diff: ["+ networking.networkmanager.wifi.powersave = false;"],
+      explain: "Wi-Fi power saving will be off. The battery may last a few minutes less.",
+    },
+    model: {
+      say: "I can install Ollama, which runs open-weight language models on this laptop, without a network.",
+      path: "hosts/latitude/configuration.nix",
+      diff: ["+ services.ollama.enable = true;"],
+      explain: "A local model runner will start with the system. Models are downloaded only when you choose one.",
+    },
+    blender: {
+      say: "Blender is in nixpkgs. I'll add it to your packages.",
+      path: "home/you.nix",
+      diff: ["  home.packages = with pkgs; [", "+   blender", "  ];"],
+      explain: "Blender will be installed for you. Nothing else changes.",
+    },
+  };
+  let gen = 41, busy = false;
+  const line = (cls, html) => { const p = document.createElement("div"); p.className = cls; p.innerHTML = html; thread.appendChild(p); return p; };
+  const wait = (ms) => new Promise((r) => setTimeout(r, reduceMotion ? 0 : ms));
+  const button = (label, cls = "") => `<button type="button" class="btn small ${cls}">${label}</button>`;
+  const choose = (el) => new Promise((resolve) => $$("button", el).forEach((b, i) => b.addEventListener("click", () => { $$("button", el).forEach((x) => (x.disabled = true)); resolve(i); }, { once: true })));
+
+  async function run(key, ask) {
+    busy = true;
+    $$(".chip", root).forEach((c) => (c.disabled = true));
+    thread.innerHTML = "";
+    line("msg you", esc(ask));
+    await wait(600);
+    if (key === "delete") {
+      const m = line("msg it", `${esc(name())}: Files in Downloads are your data, not part of the system. A rollback cannot bring them back, so no policy lets me delete them on my own. This needs your yes, now and every time.<div class="sim-act">${button("Keep them")} ${button("Delete (simulated)", "quiet")}</div>`);
+      const i = await choose(m);
+      line("sim-step", i === 0 ? "Nothing deleted." : "In the real system the files would now be gone. That is exactly why it asked.");
+      return done();
+    }
+    const a = ASKS[key];
+    line("msg it", `${esc(name())}: ${esc(a.say)}`);
+    await wait(700);
+    line("sim-step", `<span class="k">plan</span> a diff of <code>${esc(a.path)}</code><pre class="diff">${a.diff.map((d) => `<span class="${d.startsWith("+") ? "a" : ""}">${esc(d)}</span>`).join("\n")}</pre>`);
+    await wait(900);
+    const build = line("sim-step", `<span class="k">prove</span> <code>nixos-rebuild build</code> <span class="sim-run">building…</span>`);
+    await wait(1400);
+    $(".sim-run", build).textContent = "built, nothing switched yet";
+    await wait(400);
+    const ok = line("msg it", `${esc(a.explain)} It becomes generation ${gen + 1}; generation ${gen} stays in the boot menu.<div class="sim-act">${button("Approve")} ${button("Not now", "quiet")}</div>`);
+    if ((await choose(ok)) === 1) { line("sim-step", `Declined. Generation ${gen} is still running; the diff is discarded.`); return done(); }
+    line("sim-step", `<span class="k">approve</span> in a system dialog ${esc(name())} cannot answer itself`);
+    await wait(700);
+    gen += 1;
+    const sw = line("sim-step", `<span class="k">switch</span> <code>nixos-rebuild switch</code> <span class="sim-run">activating…</span>`);
+    await wait(1100);
+    $(".sim-run", sw).textContent = `generation ${gen} is running`;
+    const u = line("msg it", `Done. If anything feels worse, say “undo that”.<div class="sim-act">${button("Undo that")} ${button("Keep it", "quiet")}</div>`);
+    if ((await choose(u)) === 0) { gen -= 1; line("sim-step", `<span class="k">undo</span> <code>nixos-rebuild switch --rollback</code>: generation ${gen} is running again.`); }
+    done();
+  }
+  function done() { busy = false; $$(".chip", root).forEach((c) => (c.disabled = false)); }
+  $$(".chip", root).forEach((c) => c.addEventListener("click", () => { if (!busy) run(c.dataset.ask, c.textContent); }));
+})();
+
+/* ------------------------------------------------------------------ the white paper prints */
+$("#print-paper")?.addEventListener("click", () => print());

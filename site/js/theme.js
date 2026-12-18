@@ -3,12 +3,12 @@
 // Runs in <head>, before the first paint, so the page never flashes the wrong light.
 (function theme() {
   const root = document.documentElement, place = guessPlace();
-  const GROUND = { dawn: "#07080f", day: "#07111c", dusk: "#09070e", night: "#040405" };
+  const GROUND = { dawn: "#07080f", day: "#eef2f7", dusk: "#09070e", night: "#040405" };
   function apply() {
     const m = siteMoment(), p = phaseAt(m.date, place);
     root.dataset.phase = p.phase;
-    root.style.setProperty("--sun-alt", p.sunAlt.toFixed(1));
     document.querySelector('meta[name="theme-color"]')?.setAttribute("content", GROUND[p.phase]);
+    document.querySelector('meta[name="color-scheme"]')?.setAttribute("content", p.phase === "day" ? "light" : "dark");
     return m.fixed;
   }
   const fixed = apply();

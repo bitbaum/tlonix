@@ -36,7 +36,7 @@ const ROWS = [
     check: "an agent's change is a diff to the flake; a bad one is the previous boot entry",
     src: [L("Omarchy", "https://omarchy.org/")],
     c: [
-      ["part", "The loop works today, by hand, on the reference laptop; the companion window is planned."],
+      ["part", "The loop works today, by hand, on the reference laptop; the guide's window is planned."],
       ["part", "Any agent can edit the config and rollback catches it; nothing set up."],
       ["part", "Image rollback helps; no agent tooling included."],
       ["part", "Omarchy ships AI tools; system changes are not versioned."],
@@ -60,7 +60,7 @@ const ROWS = [
     ],
   },
   {
-    k: "Your laptop is stolen",
+    k: "The laptop is lost or stolen",
     check: "install on new hardware, then nixos-rebuild switch --flake",
     src: [L("Activation Lock", "https://support.apple.com/en-us/102541"), L("Time Machine", "https://support.apple.com/en-us/104984")],
     c: [

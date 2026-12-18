@@ -1,0 +1,64 @@
+/* The sky (js/sky.js): one component for the first page's hero and the top bands of inner pages.
+   Its host (.hero, .band-top) is position: relative, isolation: isolate and overflow: hidden.
+   Colours come from the tokens in style.css; the canvases paint the rest. */
+.sky { position: absolute; inset: 0; z-index: -3; pointer-events: none; background: var(--color-ground); }
+.sky-layer { position: absolute; inset: -40px; will-change: transform; } /* bleeds past the host, for the parallax */
+.sky-layer canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.sky-moon { position: absolute; will-change: transform; }
+.sky-moon canvas { width: 100%; height: 100%; display: block; }
+/* keeps the words readable: a veil of the ground where they sit, and the sky settling into the page below */
+.sky-scrim {
+  position: absolute; inset: 0;
+  background:
+    radial-gradient(ellipse 60% 55% at 22% 72%, rgba(var(--ground-rgb), 0.62), transparent 70%),
+    linear-gradient(to bottom, transparent 62%, var(--color-ground));
+}
+[data-phase="day"] .sky-scrim {
+  background:
+    radial-gradient(ellipse 62% 58% at 22% 74%, rgba(var(--ground-rgb), 0.7), transparent 72%),
+    linear-gradient(to bottom, transparent 58%, var(--color-ground));
+}
+@media (max-aspect-ratio: 1/1) {
+  .sky-scrim { background: linear-gradient(to bottom, transparent 30%, rgba(var(--ground-rgb), 0.55) 52%, var(--color-ground) 96%); }
+  [data-phase="day"] .sky-scrim { background: linear-gradient(to bottom, transparent 28%, rgba(var(--ground-rgb), 0.7) 50%, var(--color-ground) 94%); }
+}
+.sky-name {
+  position: absolute; z-index: 1; transform: translate(-50%, -50%); opacity: 0; transition: opacity 0.8s var(--ease);
+  font: 400 var(--step--2)/1 var(--font-mono); letter-spacing: 0.14em; text-transform: uppercase; white-space: nowrap;
+  color: var(--color-text-muted);
+}
+.sky-name.on { opacity: 1; }
+
+/* the hour, in the visitor's hand (first page) */
+.sky-time { display: flex; align-items: center; gap: 0.75rem; pointer-events: auto; font: 400 var(--step--2)/1.2 var(--font-mono); letter-spacing: 0.06em; color: var(--color-text-faint); }
+.sky-time label { text-transform: uppercase; letter-spacing: 0.1em; }
+.sky-time output { min-width: 9ch; color: var(--color-text-muted); }
+.sky-time input[type="range"] {
+  -webkit-appearance: none; appearance: none; width: clamp(9rem, 22vw, 16rem); height: 44px; margin: 0; background: transparent; cursor: pointer;
+}
+.sky-time input[type="range"]::-webkit-slider-runnable-track { height: 1px; background: var(--color-line-strong); }
+.sky-time input[type="range"]::-moz-range-track { height: 1px; background: var(--color-line-strong); }
+.sky-time input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none; width: 14px; height: 14px; margin-top: -7px; border-radius: 50%;
+  background: var(--color-text); box-shadow: 0 0 0 4px rgba(var(--ground-rgb), 0.5), 0 0 12px var(--accent, #e8c07a);
+}
+.sky-time input[type="range"]::-moz-range-thumb { width: 14px; height: 14px; border: 0; border-radius: 50%; background: var(--color-text); box-shadow: 0 0 12px var(--accent, #e8c07a); }
+.sky-time input[type="range"]:focus-visible { outline: 1px solid var(--accent, #e8c07a); outline-offset: 2px; }
+#sky-now, #sky-mode { min-height: 44px; }
+#sky-now[hidden] { display: none; }
+@media (max-width: 640px) { .sky-time { flex-wrap: wrap; } .sky-time input[type="range"] { flex: 1 1 12rem; } }
+
+@media print { .sky { display: none; } }
+/* weather: clouds cover the stars and their names, as they do; mist leaves the brightest */
+.sky-wx { position: absolute; inset: 0; pointer-events: none; }
+.sky-wx canvas { width: 100%; height: 100%; display: block; }
+.sky-near, .sky-moon { transition: opacity 1.4s var(--ease); }
+.sky[data-wx="cloudy"] .sky-near, .sky[data-wx="rain"] .sky-near, .sky[data-wx="snow"] .sky-near { opacity: 0; }
+.sky[data-wx="cloudy"] .sky-moon, .sky[data-wx="snow"] .sky-moon { opacity: 0.35; }
+.sky[data-wx="rain"] .sky-moon { opacity: 0.15; }
+.sky[data-wx="fog"] .sky-near { opacity: 0.35; }
+.sky[data-wx="thin"] .sky-near { opacity: 0.75; }
+/* on the deeper pages the sky sits behind the drawing: light adds to the night, ink darkens the day */
+.band-top > .sky + .art canvas.bio { mix-blend-mode: screen; }
+[data-phase="day"] .band-top > .sky + .art canvas.bio { mix-blend-mode: multiply; }
+.paper-head-band { position: relative; isolation: isolate; overflow: hidden; }

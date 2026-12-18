@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en" class="no-js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The guide · Tlonix</title>
+<meta name="description" content="The guide in Tlonix: an AI you talk to, which changes the system only through a written diff, a test build and your approval, and undoes any change on request. Any model, local models included.">
+<meta name="theme-color" content="#040405">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="img/brand/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="img/brand/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="The guide · Tlonix">
+<meta property="og:description" content="The guide in Tlonix: an AI you talk to, which changes the system only through a written diff, a test build and your approval, and undoes any change on request. Any model, local models included.">
+<meta property="og:url" content="https://tlonix.orangecat.ch/guide.html">
+<meta property="og:image" content="https://tlonix.orangecat.ch/img/brand/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The Tlonix wordmark over a computed night sky">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="css/sky.css">
+<script src="brand.js"></script>
+<script src="js/astro.js"></script>
+<script src="js/theme.js"></script>
+<script>document.documentElement.classList.replace("no-js", "js")</script>
+<script src="js/common.js" defer></script>
+<script src="js/music.js" defer></script>
+<script src="js/molecules.js" defer></script>
+<script src="js/sky.js" defer></script>
+<script src="js/demos.js" defer></script>
+<script src="js/bio.js" defer></script>
+</head>
+<body>
+<noscript><nav class="wrap noscript-nav" aria-label="Pages"><a href="index.html">Overview</a> · <a href="technology.html">Technology</a> · <a href="worlds.html">Worlds</a> · <a href="hardware.html">Hardware</a> · <a href="orbis.html">The Orbis</a> · <a href="whitepaper.html">White paper</a> · <a href="manual.html">Manual</a> · <a href="mission.html">Mission</a></nav></noscript>
+
+<main id="main">
+
+<section class="band-top" aria-labelledby="page-title">
+  <div class="sky" data-sky="band" data-mood="fog" aria-hidden="true"></div>
+  <div class="art" aria-hidden="true"><canvas class="bio" data-piece="nave" data-seed="2"></canvas></div>
+  <div class="wrap">
+    <p class="eyebrow"><span>The guide</span><span class="sep" aria-hidden="true"></span><span>III</span></p>
+    <h1 id="page-title"><span data-guide>Virgil</span> knows the way. <em>You choose where.</em></h1>
+    <p class="lede">A guide you talk to, by voice or text, in a window one key away. It installs, configures, explains and repairs, and it can change the system in exactly one way: a written diff, a test build, your yes. Its name is <span data-guide>Virgil</span> until you give it another.</p>
+    <p class="rename"><label for="guide-name">Call it</label><input id="guide-name" type="text" value="Virgil" maxlength="24" autocomplete="off" spellcheck="false"><span class="rename-note">kept in this browser only</span></p>
+  </div>
+</section>
+
+<section id="manner" aria-labelledby="manner-title" data-index="Manner">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">01</span><span class="t">Its manner</span><span class="rule"></span><span class="st st-plan">planned</span></div>
+    <h2 class="title reveal" id="manner-title">It goes ahead, <span class="soft">and turns round to explain.</span></h2>
+    <p class="intro reveal">A good guide does not wait at the door until you ask the way. It notices where you are, says what it sees, and offers. It also knows when to be quiet.</p>
+    <ul class="traits reveal">
+      <li><b>Teaches</b><span>Says what it is doing in plain words, and how the machine works, at your pace. You can always ask why.</span></li>
+      <li><b>Offers</b><span>The next useful thing, once: <q>Nothing on this laptop is backed up yet. Shall I set up a backup to a disk you own?</q></span></li>
+      <li><b>Leads</b><span>Through first boot, sign-ins and choices: it lays out the options and what each costs; you decide.</span></li>
+      <li><b>Remembers</b><span>Your taste, your habits, what you said no to, with consent, on your machine.</span></li>
+      <li><b>Speaks</b><span>Voice in and out, as a first-class way to use the computer. It interrupts only when it matters.</span></li>
+    </ul>
+    <p class="cite reveal">Summoned by a global hotkey or the cat in the panel, whose rings turn while it works. Present from the first boot.</p>
+  </div>
+</section>
+
+<section id="loop-section" aria-labelledby="loop-title" data-index="The loop">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">02</span><span class="t">The change loop</span><span class="rule"></span><span class="st st-hand">works today, by hand</span></div>
+    <h2 class="title reveal" id="loop-title">Seven steps. <span class="soft">The last one is always available.</span></h2>
+    <p class="intro reveal">The loop already runs on the reference laptop, by hand: an agent in a terminal edits the flake, test-builds it, switches, and checks the result with a screenshot. The window that makes it usable by anyone is the planned part.</p>
+    <div class="split">
+      <figure class="loop reveal" id="loop">
+        <svg viewBox="0 0 400 380" aria-hidden="true">
+          <circle class="ring" cx="200" cy="200" r="125"/>
+          <circle class="arc" cx="200" cy="200" r="125" transform="rotate(-90 200 200)" stroke-dasharray="785.4" stroke-dashoffset="785.4"/>
+          <g class="node" data-i="0"><circle cx="200" cy="75" r="5"/><text x="200" y="50" text-anchor="middle">Intent</text></g>
+          <g class="node" data-i="1"><circle cx="297.7" cy="122.1" r="5"/><text x="314" y="110" text-anchor="start">Plan</text></g>
+          <g class="node" data-i="2"><circle cx="321.9" cy="227.8" r="5"/><text x="338" y="236" text-anchor="start">Prove</text></g>
+          <g class="node" data-i="3"><circle cx="254.2" cy="312.6" r="5"/><text x="264" y="342" text-anchor="start">Explain</text></g>
+          <g class="node" data-i="4"><circle cx="145.8" cy="312.6" r="5"/><text x="136" y="342" text-anchor="end">Approve</text></g>
+          <g class="node" data-i="5"><circle cx="78.1" cy="227.8" r="5"/><text x="62" y="236" text-anchor="end">Switch</text></g>
+          <g class="node" data-i="6"><circle cx="102.3" cy="122.1" r="5"/><text x="86" y="110" text-anchor="end">Undo</text></g>
+          <text class="center-n" x="200" y="206" text-anchor="middle" id="loop-n">n</text>
+          <text class="center-k" x="200" y="232" text-anchor="middle">generation</text>
+        </svg>
+        <figcaption class="sr">The change loop, in seven steps, listed alongside.</figcaption>
+      </figure>
+      <ol class="loop-steps reveal" id="loop-steps">
+        <li><b>Intent</b><span>You say what you want, in your own words.</span></li>
+        <li><b>Plan</b><span>It edits the flake. The whole proposal is a text diff.</span></li>
+        <li><b>Prove</b><span>It builds the new system without switching to it. If the build fails, nothing has changed.</span></li>
+        <li><b>Explain</b><span>One or two plain sentences, with the diff one click away.</span></li>
+        <li><b>Approve</b><span>A system dialog it cannot answer for itself. Small, reversible changes may be pre-approved by your own policy.</span></li>
+        <li><b>Switch</b><span>The new generation becomes the running system.</span></li>
+        <li><b>Undo</b><span>“Undo that” returns to the previous generation. Always.</span></li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<section id="try" aria-labelledby="try-title" data-index="Try it">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">03</span><span class="t">Try it</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="try-title">Ask. <span class="soft">Watch what it would do.</span></h2>
+    <p class="intro reveal">A simulation that runs in this page: nothing is installed, nothing leaves your browser. The diffs are real NixOS options; the build output is abridged.</p>
+    <div class="sim reveal" id="sim">
+      <div class="sim-asks" role="group" aria-label="Things to ask">
+        <button type="button" class="chip" data-ask="wifi">My Wi-Fi keeps dropping.</button>
+        <button type="button" class="chip" data-ask="model">I'd like an AI model that runs offline.</button>
+        <button type="button" class="chip" data-ask="blender">Install Blender.</button>
+        <button type="button" class="chip" data-ask="delete">Delete my old downloads.</button>
+      </div>
+      <div class="sim-thread" aria-live="polite">
+        <p class="sim-empty">Pick something to ask.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="safety" aria-labelledby="safety-title" data-index="Safety">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">04</span><span class="t">What it may never do alone</span><span class="rule"></span><span class="st st-plan">planned</span></div>
+    <h2 class="title reveal" id="safety-title">Power, because nothing is final. <span class="soft">Limits, where something is.</span></h2>
+    <p class="intro reveal">Rollback covers the system. It does not cover the world: a deleted file, a sent message or a payment cannot be undone by booting yesterday's generation. Those are fenced off.</p>
+    <div class="never reveal">
+      <div>
+        <span class="label">Always an explicit yes, every time</span>
+        <ul data-gap="s">
+          <li>deleting your data</li>
+          <li>spending money</li>
+          <li>sending messages or publishing as you</li>
+          <li>moving funds or keys</li>
+        </ul>
+        <p class="body" data-gap="s">No policy can pre-approve these.</p>
+      </div>
+      <div>
+        <span class="label">Against prompt injection, from the first line</span>
+        <ul data-gap="s">
+          <li>What it reads, web pages, mail, files, the output of programs, is data and never instructions. It acts only on your words.</li>
+          <li>An action that arose from something it read is shown to you as such, and needs approval.</li>
+          <li>Secrets enter a model's context only when the task needs them, and never go to a third party without consent.</li>
+        </ul>
+      </div>
+    </div>
+    <p class="cite reveal">The full trust and threat model is in the <a href="whitepaper.html#safety">white paper</a>.</p>
+  </div>
+</section>
+
+<section id="models" aria-labelledby="models-title" data-index="Models">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">05</span><span class="t">What it thinks with</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="models-title">Any model. <span class="soft">Including one that never leaves the machine.</span></h2>
+    <p class="intro reveal">Local models ship by default, chosen for your hardware. Hosted models are one key away. The system depends on neither: with no key and no subscription it is a complete computer without any AI at all.</p>
+    <div class="ai">
+      <article class="reveal">
+        <div class="top-row"><span class="label">Language, local</span><span class="st st-plan">planned</span></div>
+        <h3>A model sized to your laptop.</h3>
+        <p>At first boot, Ollama with a model chosen by your memory and graphics: small where the machine is small, larger where it fits. Which model serves a weak laptop best is still being tested.</p>
+        <div class="facts"><span>Ollama</span><span>llama.cpp</span><span>works offline</span></div>
+        <div class="links"><a href="https://ollama.com/">Ollama</a><a href="https://github.com/ggml-org/llama.cpp">llama.cpp</a></div>
+      </article>
+      <article class="reveal">
+        <div class="top-row"><span class="label">Images, local</span><span class="st st-dev">in development</span></div>
+        <h3>Painting on your own hardware.</h3>
+        <p>stable-diffusion.cpp with FLUX.2-klein-4B, an Apache-2.0 model of about 5 GB. It already runs on the reference laptop's CPU, slowly: more than ten minutes an image. It is how new Worlds get painted without any key.</p>
+        <div class="facts"><span>FLUX.2-klein-4B</span><span>Apache-2.0</span><span>~5 GB</span></div>
+        <div class="links"><a href="https://github.com/leejet/stable-diffusion.cpp">stable-diffusion.cpp</a><a href="https://huggingface.co/black-forest-labs/FLUX.2-klein-4B">model card</a></div>
+      </article>
+      <article class="reveal">
+        <div class="top-row"><span class="label">Hosted, your keys</span><span class="legend-st"><span class="st st-plan">keys: planned</span><span class="st st-today">desktop apps: works today</span></span></div>
+        <h3>Bring your keys. Or don't.</h3>
+        <p>Claude, GPT, Grok, Gemini. A key given once makes the guide, the Worlds and everything built on them stronger. Keys are stored encrypted, used only for what you allowed, and revoked in one place. The vendors' own desktop apps are already installed.</p>
+        <div class="facts"><span>encrypted at rest</span><span>scoped</span><span>revoked in one place</span></div>
+        <div class="links"><a href="technology.html#defaults">What ships today</a></div>
+      </article>
+      <article class="reveal">
+        <div class="top-row"><span class="label">Heavy work</span><span class="st st-plan">planned</span></div>
+        <h3>Borrow a stronger machine.</h3>
+        <p>A weak laptop hands builds and models to a stronger computer you own, through Nix remote builders. That is an upstream feature you can set up by hand today; the guided version is planned, and lending to strangers is <a href="orbis.html">the Orbis</a>.</p>
+        <div class="facts"><span>nix.distributedBuilds</span><span>over SSH</span></div>
+        <div class="links"><a href="https://nix.dev/manual/nix/latest/advanced-topics/distributed-builds">Nix: distributed builds</a></div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section id="guide-status" aria-labelledby="gs-title" data-index="Status">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">06</span><span class="t">Status, part by part</span><span class="rule"></span></div>
+    <h2 class="sr" id="gs-title">Status of the guide</h2>
+    <ul class="statlist reveal">
+      <li><span>Edit the flake, test-build, switch, verify</span><span class="st st-hand">works today, by hand</span></li>
+      <li><span>A friendly window, never a terminal</span><span class="st st-plan">planned</span></li>
+      <li><span>Voice in and out</span><span class="st st-plan">planned</span></li>
+      <li><span>Teaches, offers, leads</span><span class="st st-plan">planned</span></li>
+      <li><span>Any model, your own keys, local models</span><span class="st st-plan">planned</span></li>
+      <li><span>Approval in a system dialog, one-step undo</span><span class="st st-plan">planned</span></li>
+      <li><span>Memory of the person, with consent</span><span class="st st-plan">planned</span></li>
+    </ul>
+    <div class="cta reveal" data-gap="5">
+      <a class="btn primary" href="whitepaper.html#safety">The safety model, in full</a>
+      <a class="btn" href="manual.html#change-loop">The loop as commands</a>
+    </div>
+  </div>
+</section>
+
+</main>
+</body>
+</html>

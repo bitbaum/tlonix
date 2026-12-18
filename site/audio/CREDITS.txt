@@ -1,8 +1,74 @@
-clair-de-lune.opus / clair-de-lune.m4a
+Music on this site
+==================
 
-"Clair de lune" from the Suite bergamasque, by Claude Debussy (1862-1918).
-Composition: public domain.
-Recording: performed by Laurens Goedhart, 2011. Licensed CC BY 3.0
-(https://creativecommons.org/licenses/by/3.0/).
-Source: https://commons.wikimedia.org/wiki/File:Clair_de_lune_(Claude_Debussy)_Suite_bergamasque.ogg
-Changes: re-encoded (Opus 72 kb/s, AAC 80 kb/s), metadata stripped, 2 s fade-in added.
+Nine recordings of public-domain compositions. Each recording's licence was read
+on its source page on 2026-12-18 and is recorded below. Every file here was
+changed in the same way: re-encoded to MP3 (VBR, about 80-90 kb/s, 44.1 kHz
+stereo), metadata removed, leading silence trimmed, loudness evened out
+(EBU R128, -20 LUFS), a 1.5 s fade-in and a 3.5 s fade-out added.
+The site plays them only when a visitor presses play. The order rotates daily.
+
+bach-goldberg-aria.mp3
+  J. S. Bach, Goldberg Variations BWV 988: Aria
+  Performed by Kimiko Ishizaka ("The Open Goldberg Variations", 2012)
+  Licence: CC0 1.0 (public domain dedication)
+  https://creativecommons.org/publicdomain/zero/1.0/
+  Source: https://archive.org/details/OpenGoldbergVariations
+
+bach-goldberg-variation-13.mp3
+  J. S. Bach, Goldberg Variations BWV 988: Variation 13
+  Performed by Kimiko Ishizaka ("The Open Goldberg Variations", 2012)
+  Licence: CC0 1.0
+  https://creativecommons.org/publicdomain/zero/1.0/
+  Source: https://archive.org/details/OpenGoldbergVariations
+
+bach-wtc-prelude-1.mp3
+  J. S. Bach, The Well-Tempered Clavier, Book 1: Prelude No. 1 in C major, BWV 846
+  Performed by Kimiko Ishizaka ("The Open Well-Tempered Clavier", 2015)
+  Licence: released into the public domain by the artist; CC0 1.0 on
+  https://archive.org/details/OpenWell-TemperedClavier_Book_I and marked
+  Public Domain Mark 1.0 on the audio item below.
+  Source: https://archive.org/details/bach-well-tempered-clavier-book-1
+
+satie-gymnopedie-1.mp3
+  Erik Satie, Gymnopédie No. 1 ("Lent et douloureux")
+  Performed by Robin Alciatore, via Musopen
+  Licence: public domain (PD-author, Musopen)
+  Source: https://commons.wikimedia.org/wiki/File:Erik_Satie_-_gymnopedies_-_la_1_ere._lent_et_douloureux.ogg
+
+satie-gnossienne-1.mp3
+  Erik Satie, Gnossienne No. 1
+  Performed by La Pianista, 2010
+  Licence: CC BY-SA 3.0 (performance); composition public domain
+  https://creativecommons.org/licenses/by-sa/3.0/
+  Source: https://commons.wikimedia.org/wiki/File:Satie_-_Gnossienne_1.ogg
+
+chopin-nocturne-op9-2.mp3
+  Frédéric Chopin, Nocturne in E-flat major, Op. 9 No. 2
+  Performed by Frank Lévy, for Musopen's "Set Chopin Free" (c. 2014)
+  Licence: public domain (recording: PD-author, Musopen; composition: PD-old)
+  Source: https://commons.wikimedia.org/wiki/File:Chopin_-_Nocturne_No._2_in_E-flat_major,_Op._9_No._2_(Frank_Levy).flac
+
+chopin-nocturne-op37-1.mp3
+  Frédéric Chopin, Nocturne in G minor, Op. 37 No. 1
+  Performed by Constantin Stephan, via Musopen
+  Licence: CC0 1.0
+  https://creativecommons.org/publicdomain/zero/1.0/
+  Source: https://commons.wikimedia.org/wiki/File:Chopin-_Nocturne_op._37_no._1.ogg
+
+debussy-clair-de-lune.mp3
+  Claude Debussy, Suite bergamasque: Clair de lune
+  Performed by Laurens Goedhart, 2011
+  Licence: CC BY 3.0 (performance); composition public domain
+  https://creativecommons.org/licenses/by/3.0/
+  Source: https://commons.wikimedia.org/wiki/File:Clair_de_lune_(Claude_Debussy)_Suite_bergamasque.ogg
+
+debussy-arabesque-1.mp3
+  Claude Debussy, Arabesque No. 1
+  Performed live by Patrizia Prati, Museo del Romanticismo, Madrid, 2016-05-17
+  Licence: CC BY-SA 4.0 (performance); composition public domain
+  https://creativecommons.org/licenses/by-sa/4.0/
+  Source: https://commons.wikimedia.org/wiki/File:Claude_Debussy_-_Premi%C3%A8re_Arabesque_-_Patrizia_Prati.ogg
+
+The two CC BY-SA recordings are distributed here under their own licences;
+re-encoding them does not change that.
