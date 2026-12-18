@@ -12,8 +12,8 @@ const PASSAGES: Passage[] = [
     page: "technology.html",
     anchor: "rollback",
     title: "Technology",
-    heading: "Rolling back",
-    text: "Rolling back\nEvery update keeps the version before it, so a broken update is undone at the next start. Status: works today, by hand.",
+    heading: "Rolling back an update",
+    text: "Rolling back an update\nEvery update keeps the version before it, so a broken update is undone at the next start. Status: works today, by hand.",
   },
   {
     id: 1,
@@ -21,7 +21,7 @@ const PASSAGES: Passage[] = [
     anchor: "what",
     title: "The guide",
     heading: "What the guide does",
-    text: "What the guide does\nThe guide explains an update before it happens. Status: planned.",
+    text: "What the guide does\nThe guide can explain an update to you. Status: planned.",
   },
 ];
 
@@ -91,7 +91,7 @@ describe("POST /api/ask", () => {
         type: "meta",
         mode: "answer",
         citations: {
-          F1: { label: "Technology", detail: "Rolling back", href: "/technology.html#rollback" },
+          F1: { label: "Technology", detail: "Rolling back an update", href: "/technology.html#rollback" },
           F2: { label: "The guide", detail: "What the guide does", href: "/guide.html#what" },
         },
       },

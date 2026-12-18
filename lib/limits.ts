@@ -20,9 +20,9 @@ const MINUTE = 60_000;
 const HOUR = 60 * MINUTE;
 const DAY = 24 * HOUR;
 
-/** A whole number from the environment, or the default. Never below zero. */
 type Env = Record<string, string | undefined>;
 
+/** A whole number from the environment, or the default. Never below zero. */
 export function envLimit(name: string, fallback: number, env: Env = process.env): number {
   const raw = env[name]?.trim();
   if (!raw || !/^\d{1,7}$/.test(raw)) return fallback;
