@@ -18,13 +18,20 @@ const SKY = Object.freeze({
   },
   mol: {
     // a molecule is drawn as a constellation of its own and is never brighter than one:
-    // bonds land at the lines' alpha (0.25 x 0.45 ~= 0.11), atoms at a faint star's (0.45 / 0.32)
+    // bonds land at the lines' alpha (0.22 x 0.45 ~= 0.1), atoms at a faint star's (~0.25)
     nightAlpha: 0.45, dayAlpha: 0.06, hotAlpha: 0.9,
     // atoms are drawn exactly as faint stars: carbon as a magnitude-4.2 star, other atoms as magnitude 3,
-    // with the stars' colour, radius and a twinkle; no rings, no glow, no accent
-    bondWidth: 0.5, twinkle: 0.12,
-    tremor: 0.35, tremorHz: [0.2, 0.47], // thermal motion: each atom wanders 0.35 px at its own frequency
-    breathe: 0.008, turn: 0.0175, turnPeriod: 240 * 2 * Math.PI, // a 0.8% breath, a degree of turn over ~25 min
+    // phosphorus, sulphur and bromine as 2.6; the stars' colour, radius and a twinkle; no rings, no glow, no accent
+    bondWidth: 0.5, bondAlpha: 0.22, twinkle: 0.12,
+    tremor: 0.35, // thermal motion: each atom wanders 0.35 px at its own frequency
+    // in three dimensions: one turn in 2.5 to 5.5 minutes about an axis that wanders; the near side a little larger
+    // (perspective) and the far side a little dimmer (depthDim)
+    turnSeconds: [150, 330], perspective: 0.12, depthDim: 0.45,
+    // coming and going: a visit lasts 2.5 to 7 minutes, fading in and out over its first and last 14%,
+    // drifting 18-45% of the free width; then 25 s to 3 min of empty sky in that lane; never more than two at once
+    visitSeconds: [150, 420], fade: 0.14, travel: [0.18, 0.45], gapSeconds: [25, 180], atOnce: 2,
+    firstOdds: [0.65, 0.12], // the chance that the first, and a second, is already there when the page opens
+    marginOdds: 0.6, // the chance that a margin slot (beside a section, in the footer) holds one
   },
   milkyWay: { alpha: 0.5, blur: 10, warp: 0.24 },
   dusk: { starsFrom: 0.2, starsFull: 0.9 }, // S.dark at which the bright stars appear and all are out

@@ -1,116 +1,173 @@
-// Skeletal formulas in bond lengths (y up); [a, b, 2] is a double bond.
-// In the sky they are constellations of their own, named in Latin like the others, so they sit among Lyra and Cygnus
-// as equals. They are drawn like faint stars; the only tell is a slight thermal tremor.
-const INDOLE = {
-  C3a: [0.866, 0.5], C4: [0, 1], C5: [-0.866, 0.5], C6: [-0.866, -0.5], C7: [0, -1], C7a: [0.866, -0.5],
-  N1: [1.817, -0.809], C2: [2.405, 0], C3: [1.817, 0.809],
-};
-const INDOLE_BONDS = [
-  ["C3a", "C4"], ["C4", "C5", 2], ["C5", "C6"], ["C6", "C7", 2], ["C7", "C7a"], ["C7a", "C3a", 2],
-  ["C7a", "N1"], ["N1", "C2"], ["C2", "C3", 2], ["C3", "C3a"],
-];
-const ARM = { Ca: [2.126, 1.76], Cb: [3.104, 1.968], N: [3.413, 2.919], Me1: [4.391, 3.127], Me2: [2.744, 3.662] };
-const ARM_BONDS = [["C3", "Ca"], ["Ca", "Cb"], ["Cb", "N"], ["N", "Me1"], ["N", "Me2"]];
+// The molecules: real structures (molecules-data.js, generated from RDKit), drawn as constellations of their own.
+// In the sky they come and go: none, one or now and then two at a time; each rises somewhere, drifts across
+// for a few minutes while it turns in three dimensions about an axis that itself wanders, and fades out.
+// Which one and where come from a seed that changes with the hour and the page, plus a little true chance.
+// They are drawn exactly as faint as stars (SKY.mol in sky-spec.js).
 
-const MOLECULES = {
-  dmt: { name: "Liana", atoms: { ...INDOLE, ...ARM }, bonds: [...INDOLE_BONDS, ...ARM_BONDS] },
-  meo: { name: "Bufo", atoms: { ...INDOLE, ...ARM, O: [-1.732, 1], Me3: [-1.732, 2] }, bonds: [...INDOLE_BONDS, ...ARM_BONDS, ["C5", "O"], ["O", "Me3"]] },
-  psilocybin: { name: "Caro Deorum",
-    atoms: { ...INDOLE, ...ARM, O: [0, 2], P: [-0.866, 2.5], O2: [-0.866, 3.5], O3: [-1.866, 2.5], O4: [-1.4, 1.65] },
-    bonds: [...INDOLE_BONDS, ...ARM_BONDS, ["C4", "O"], ["O", "P"], ["P", "O2", 2], ["P", "O3"], ["P", "O4"]],
-  },
-  serotonin: { name: "Aestus",
-    atoms: { ...INDOLE, Ca: ARM.Ca, Cb: ARM.Cb, N: ARM.N, O: [-1.732, 1] },
-    bonds: [...INDOLE_BONDS, ["C3", "Ca"], ["Ca", "Cb"], ["Cb", "N"], ["C5", "O"]],
-  },
-  // Ergoline: benzene and ring C share C11–C16, the pyrrole bridges their peri
-  // positions through C16, ring D shares C5–C10 with ring C.
-  lsd: { name: "Birota",
-    atoms: {
-      C16: [0.866, 0.5], C15: [0, 1], C14: [-0.866, 0.5], C13: [-0.866, -0.5], C12: [0, -1], C11: [0.866, -0.5],
-      N1: [0.37, 1.95], C2: [1.36, 1.95], C3: [1.732, 1], C4: [2.598, 0.5], C5: [2.598, -0.5], C10: [1.732, -1],
-      N6: [3.464, -1], C7: [3.464, -2], C8: [2.598, -2.5], C9: [1.732, -2], Me: [4.33, -0.5],
-      Cam: [2.598, -3.5], O: [1.732, -4], Nam: [3.464, -4], E1: [3.464, -5], E2: [4.33, -5.5], E3: [4.33, -3.5], E4: [5.196, -4],
-    },
-    bonds: [
-      ["C16", "C15"], ["C15", "C14", 2], ["C14", "C13"], ["C13", "C12", 2], ["C12", "C11"], ["C11", "C16", 2],
-      ["C15", "N1"], ["N1", "C2"], ["C2", "C3", 2], ["C3", "C16"], ["C3", "C4"], ["C4", "C5"], ["C5", "C10"], ["C10", "C11"],
-      ["C5", "N6"], ["N6", "C7"], ["C7", "C8"], ["C8", "C9"], ["C9", "C10", 2], ["N6", "Me"],
-      ["C8", "Cam"], ["Cam", "O", 2], ["Cam", "Nam"], ["Nam", "E1"], ["E1", "E2"], ["Nam", "E3"], ["E3", "E4"],
-    ],
-  },
-  mdma: { name: "Adam",
-    atoms: {
-      p0: [0.866, 0.5], p1: [0, 1], p2: [-0.866, 0.5], p3: [-0.866, -0.5], p4: [0, -1], p5: [0.866, -0.5],
-      O1: [-1.817, 0.809], CH2: [-2.405, 0], O2: [-1.817, -0.809], Ca: [1.732, 1], Cb: [2.598, 0.5], Me: [2.598, -0.5], N: [3.464, 1], NMe: [4.33, 0.5],
-    },
-    bonds: [
-      ["p0", "p1"], ["p1", "p2", 2], ["p2", "p3"], ["p3", "p4", 2], ["p4", "p5"], ["p5", "p0", 2],
-      ["p2", "O1"], ["O1", "CH2"], ["CH2", "O2"], ["O2", "p3"], ["p0", "Ca"], ["Ca", "Cb"], ["Cb", "Me"], ["Cb", "N"], ["N", "NMe"],
-    ],
-  },
-  // 2C-B: a phenethylamine — the ring with its two methoxy arms at 2 and 5,
-  // the bromine at 4 (the larger star), and the ethylamine chain.
-  "2cb": { name: "Nexus",
-    atoms: {
-      p0: [0.866, 0.5], p1: [0, 1], p2: [-0.866, 0.5], p3: [-0.866, -0.5], p4: [0, -1], p5: [0.866, -0.5],
-      O1: [0, 2], Me1: [-0.866, 2.5], O2: [0, -2], Me2: [0.866, -2.5], Br: [-1.732, -1],
-      Ca: [1.732, 1], Cb: [2.598, 0.5], N: [3.464, 1],
-    },
-    bonds: [
-      ["p0", "p1", 2], ["p1", "p2"], ["p2", "p3", 2], ["p3", "p4"], ["p4", "p5", 2], ["p5", "p0"],
-      ["p1", "O1"], ["O1", "Me1"], ["p4", "O2"], ["O2", "Me2"], ["p3", "Br"], ["p0", "Ca"], ["Ca", "Cb"], ["Cb", "N"],
-    ],
-  },
-  // Mescaline: the phenethylamine chain on a ring with three methoxy arms, at 3, 4 and 5.
-  mescaline: {
-    name: "Porta",
-    atoms: {
-      p0: [0.866, 0.5], p1: [0, 1], p2: [-0.866, 0.5], p3: [-0.866, -0.5], p4: [0, -1], p5: [0.866, -0.5],
-      O3: [-1.732, 1], Me3: [-1.732, 2], O4: [-1.732, -1], Me4: [-2.598, -0.5], O5: [0, -2], Me5: [0.866, -2.5],
-      Ca: [1.732, 1], Cb: [2.598, 0.5], N: [3.464, 1],
-    },
-    bonds: [
-      ["p0", "p1", 2], ["p1", "p2"], ["p2", "p3", 2], ["p3", "p4"], ["p4", "p5", 2], ["p5", "p0"],
-      ["p2", "O3"], ["O3", "Me3"], ["p3", "O4"], ["O4", "Me4"], ["p4", "O5"], ["O5", "Me5"], ["p0", "Ca"], ["Ca", "Cb"], ["Cb", "N"],
-    ],
-  },
-  // A nonapeptide of some seventy heavy atoms, drawn by residue: a ring of six
-  // closed by the disulfide bridge (the two larger stars), and a tail of three.
-  oxytocin: { name: "Vinculum",
-    atoms: {
-      cys1: [0, 1.307], tyr2: [0.924, 0.924], ile3: [1.307, 0], gln4: [0.924, -0.924], asn5: [0, -1.307], cys6: [-0.924, -0.924],
-      S6: [-1.307, 0], S1: [-0.924, 0.924], pro7: [-1.631, -1.631], leu8: [-2.597, -1.89], gly9: [-3.304, -2.597], Nt: [-4.27, -2.856],
-    },
-    bonds: [
-      ["cys1", "tyr2"], ["tyr2", "ile3"], ["ile3", "gln4"], ["gln4", "asn5"], ["asn5", "cys6"], ["cys6", "S6"], ["S6", "S1"], ["S1", "cys1"],
-      ["cys6", "pro7"], ["pro7", "leu8"], ["leu8", "gly9"], ["gly9", "Nt"],
-    ],
-  },
-};
-// Which molecule goes where, for this page on this day: the page's sky takes the first, the sections and the
-// footer the next ones, so no two on a page are the same and the same page shows others tomorrow.
+const atomOf = (k) => k.match(/^[A-Z][a-z]?/)?.[0] || "C"; // an atom's id starts with its element
+
 function mulberry(a) { return () => { a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+const hashStr = (s, h = 2166136261) => [...s].reduce((a, c) => Math.imul(a ^ c.charCodeAt(0), 16777619) >>> 0, h);
 
-function moleculeOrder(date = siteMoment().date) {
-  const keys = Object.keys(MOLECULES);
-  const day = Math.floor((date.getTime() - date.getTimezoneOffset() * 60000) / 86400000);
-  let seed = [...location.pathname.replace(/\/$/, "/index.html")].reduce((h, c) => Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0, Math.imul(day + 1, 2654435761) >>> 0) || 1;
-  const rnd = () => { seed = Math.imul(seed ^ (seed >>> 15), 2246822507) >>> 0; seed = Math.imul(seed ^ (seed >>> 13), 3266489909) >>> 0; return seed / 4294967296; };
-  for (let i = keys.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [keys[i], keys[j]] = [keys[j], keys[i]]; }
-  return keys;
+// ------------------------------------------------------------------ shapes: the 3D atoms, centred, with their radius
+const molShapes = new Map();
+function molShape(key) {
+  if (molShapes.has(key)) return molShapes.get(key);
+  const m = MOLECULES[key], ids = Object.keys(m.atoms), n = ids.length, xyz = new Float32Array(n * 3);
+  let cx = 0, cy = 0, cz = 0;
+  m.xyz.forEach(([x, y, z]) => { cx += x / n; cy += y / n; cz += z / n; });
+  m.xyz.forEach(([x, y, z], i) => { xyz[i * 3] = x - cx; xyz[i * 3 + 1] = y - cy; xyz[i * 3 + 2] = z - cz; });
+  let ext = 0;
+  for (let i = 0; i < n; i++) ext = Math.max(ext, Math.hypot(xyz[i * 3], xyz[i * 3 + 1], xyz[i * 3 + 2]));
+  const index = Object.fromEntries(ids.map((id, i) => [id, i]));
+  const el = ids.map(atomOf);
+  // carbon is a magnitude-4.2 star, other atoms magnitude 3, the heavy ones (P, S, Br) a touch brighter
+  const mag = el.map((e) => (e === "C" ? 4.2 : e === "P" || e === "S" || e === "Br" ? 2.6 : 3));
+  const s = { key, name: m.name, n, xyz, ext, el, mag, bonds: m.bonds.map(([a, b, o]) => [index[a], index[b], o || 1]), vib: ids.map(() => [Math.random() * 6.3, Math.random() * 6.3, 1.3 + Math.random() * 1.6]) };
+  molShapes.set(key, s);
+  return s;
 }
 
-const atomOf = (k) => (/^N/.test(k) && k !== "NMe" ? "N" : /^O/.test(k) ? "O" : /^S\d/.test(k) ? "S" : k === "P" ? "P" : k === "Cl" ? "Cl" : k === "Br" ? "Br" : "C");
+// ------------------------------------------------------------------ turning: an orientation that rotates about a drifting axis
+function molSpin(rnd, still) {
+  // a random starting orientation (uniform quaternion)
+  const u1 = rnd(), u2 = rnd() * 6.2832, u3 = rnd() * 6.2832, a = Math.sqrt(1 - u1), b = Math.sqrt(u1);
+  let q = [a * Math.sin(u2), a * Math.cos(u2), b * Math.sin(u3), b * Math.cos(u3)];
+  const ph = [rnd() * 6.3, rnd() * 6.3, rnd() * 6.3], w = [0.011 + rnd() * 0.02, 0.013 + rnd() * 0.02, 0.009 + rnd() * 0.02];
+  const [p0, p1] = SKY.mol.turnSeconds, speed = (6.2832 / (p0 + rnd() * (p1 - p0))) * (rnd() < 0.5 ? -1 : 1);
+  const R = new Float32Array(9);
+  const toR = () => {
+    const [x, y, z, s] = q;
+    R.set([1 - 2 * (y * y + z * z), 2 * (x * y - z * s), 2 * (x * z + y * s), 2 * (x * y + z * s), 1 - 2 * (x * x + z * z), 2 * (y * z - x * s), 2 * (x * z - y * s), 2 * (y * z + x * s), 1 - 2 * (x * x + y * y)]);
+  };
+  toR();
+  return {
+    R,
+    step(t, dt) {
+      if (still || !dt) return;
+      let ax = Math.sin(t * w[0] + ph[0]), ay = Math.sin(t * w[1] + ph[1]), az = Math.cos(t * w[2] + ph[2]);
+      const l = Math.hypot(ax, ay, az) || 1, h = (speed * dt) / 2, sh = Math.sin(h) / l;
+      const r = [ax * sh, ay * sh, az * sh, Math.cos(h)], [x, y, z, s] = q;
+      q = [r[3] * x + r[0] * s + r[1] * z - r[2] * y, r[3] * y - r[0] * z + r[1] * s + r[2] * x, r[3] * z + r[0] * y - r[1] * x + r[2] * s, r[3] * s - r[0] * x - r[1] * y - r[2] * z];
+      const nq = Math.hypot(...q); q = q.map((v) => v / nq);
+      toR();
+    },
+  };
+}
 
-/* ------------------------------------------------------------------ the molecules, scattered: one or two on every page, and one in the footer */
-// Faint, each in its own place (a section's margin, behind a heading), never two on one screen.
-// Which one sits where turns with the day and differs from page to page. Each trembles with its own heat.
+// ------------------------------------------------------------------ drawing: atoms as faint stars, bonds as hairlines, depth as a little dimming
+function paintMolecule(g, shape, R, { x, y, unit, alpha, line, star, t, still, bondA = SKY.mol.bondAlpha, atomA = null }) {
+  const { n, xyz, ext, mag, vib } = shape, P = new Float32Array(n * 3), tr = SKY.mol.tremor;
+  for (let i = 0; i < n; i++) {
+    const a = xyz[i * 3], b = xyz[i * 3 + 1], c = xyz[i * 3 + 2];
+    const X = R[0] * a + R[1] * b + R[2] * c, Y = R[3] * a + R[4] * b + R[5] * c, Z = R[6] * a + R[7] * b + R[8] * c;
+    const z = Z / ext, f = unit * (1 + SKY.mol.perspective * z), [p, q, w] = vib[i];
+    P[i * 3] = x + X * f + (still ? 0 : tr * Math.sin(t * w + p));
+    P[i * 3 + 1] = y - Y * f + (still ? 0 : tr * Math.sin(t * w * 1.13 + q));
+    P[i * 3 + 2] = z; // -1 far .. 1 near
+  }
+  const depth = (z) => 1 - SKY.mol.depthDim * (1 - z) / 2;
+  g.lineCap = "round"; g.lineWidth = SKY.mol.bondWidth;
+  const gap = Math.min(3.8, unit * 0.22), off = Math.min(1.7, unit * 0.1);
+  for (const [i, j, o] of shape.bonds) {
+    const x1 = P[i * 3], y1 = P[i * 3 + 1], x2 = P[j * 3], y2 = P[j * 3 + 1], d = Math.hypot(x2 - x1, y2 - y1);
+    if (d < gap * 2.2) continue; // end-on: nothing left to draw between the two stars
+    const k = gap / d, nx = (-(y2 - y1) / d) * off, ny = ((x2 - x1) / d) * off;
+    g.strokeStyle = `rgba(${line[0]},${line[1]},${line[2]},${bondA * alpha * depth((P[i * 3 + 2] + P[j * 3 + 2]) / 2)})`;
+    for (const s of o === 2 ? [1, -1] : [0]) {
+      g.beginPath(); g.moveTo(x1 + (x2 - x1) * k + nx * s, y1 + (y2 - y1) * k + ny * s); g.lineTo(x2 - (x2 - x1) * k + nx * s, y2 - (y2 - y1) * k + ny * s); g.stroke();
+    }
+  }
+  const tw = SKY.mol.twinkle;
+  for (let i = 0; i < n; i++) {
+    const [p, q, w] = vib[i], flick = still ? 0.9 : 1 - tw + tw * Math.sin(t * w * 0.8 + p) * Math.sin(t * w * 0.3 + q * 2);
+    g.fillStyle = `rgba(${star[0]},${star[1]},${star[2]},${(atomA ?? Math.min(1, SKY.stars.alpha(mag[i]) * 2.2)) * flick * alpha * depth(P[i * 3 + 2])})`;
+    g.beginPath(); g.arc(P[i * 3], P[i * 3 + 1], SKY.stars.radius(mag[i]), 0, 6.2832); g.fill();
+  }
+}
+
+// ------------------------------------------------------------------ choosing: which one next, never one already in view, rarely one just seen
+const molOnScreen = new Set(), molRecent = [];
+function molSeed(salt = 0) {
+  const hour = Math.floor(Date.now() / 3.6e6), path = location.pathname.replace(/\/$/, "/index.html");
+  return mulberry((hashStr(path, Math.imul(hour + 1, 2654435761) >>> 0) ^ Math.imul(salt + 1, 40503)) >>> 0);
+}
+const molAsked = new URLSearchParams(location.search).get("mol"); // ?mol=lsd: that one, first, to look at it
+function molPick(rnd) {
+  if (molAsked && MOLECULES[molAsked] && !molOnScreen.has(molAsked) && !molRecent.includes(molAsked)) { molRecent.push(molAsked); return molAsked; }
+  const keys = Object.keys(MOLECULES).filter((k) => !molOnScreen.has(k));
+  const fresh = keys.filter((k) => !molRecent.includes(k));
+  const pool = fresh.length ? fresh : keys;
+  // the hour's seed proposes, chance disposes: a seeded pick, swapped one time in three for a truly random one
+  const k = pool[Math.floor((Math.random() < 0.33 ? Math.random() : rnd()) * pool.length)];
+  molRecent.push(k); if (molRecent.length > 6) molRecent.shift();
+  return k;
+}
+
+// ------------------------------------------------------------------ the sky's visitors
+// zone(): the free part of the frame {x0, x1, y0, y1}; clear(x, y, r): how far (px) a figure of radius r at x, y
+// stays from the words, the Moon and the constellations (negative: on top of one); unit(): the bond length in px.
+function moleculeVisitors({ salt = 0, zone, clear, unit }) {
+  const rnd = molSeed(salt), M = SKY.mol, lanes = [], live = [];
+  const between = ([a, b]) => a + Math.random() * (b - a);
+  const now = () => performance.now() / 1000;
+
+  function start(lane, t, age = 0) {
+    const key = molPick(rnd), shape = molShape(key), z = zone(), u = Math.min(unit(), (Math.min(z.x1 - z.x0, z.y1 - z.y0) * 0.42) / shape.ext);
+    const r = shape.ext * u * 1.1, dur = between(M.visitSeconds), len = between(M.travel) * Math.max(80, z.x1 - z.x0);
+    // the best of a dozen paths: the one that keeps farthest from everything along its way
+    let best = null;
+    for (let i = 0; i < 12; i++) {
+      const sx = z.x0 + r + (Math.random() * 0.3 + rnd() * 0.7) * Math.max(1, z.x1 - z.x0 - 2 * r);
+      const sy = z.y0 + r + (Math.random() * 0.3 + rnd() * 0.7) * Math.max(1, z.y1 - z.y0 - 2 * r);
+      const th = rnd() * 6.2832, ex = Math.min(z.x1 - r, Math.max(z.x0 + r, sx + Math.cos(th) * len)), ey = Math.min(z.y1 - r, Math.max(z.y0 + r, sy + Math.sin(th) * len * 0.5));
+      let c = Infinity;
+      for (let k = 0; k <= 4; k++) c = Math.min(c, clear(sx + ((ex - sx) * k) / 4, sy + ((ey - sy) * k) / 4, r * 0.8));
+      if (!best || c > best.c) best = { sx, sy, ex, ey, c };
+    }
+    if (best.c < -r * 0.3 && key !== molAsked) { lanes[lane] = { next: t + between(M.gapSeconds) }; return; } // no clear sky for it now: wait
+    const v = { lane, key, shape, name: shape.name, u, r, t0: t - age * dur, dur, ...best, spin: molSpin(rnd, reduceMotion), x: best.sx, y: best.sy, a: 0 };
+    molOnScreen.add(key); live.push(v); lanes[lane] = { v };
+  }
+  // at first: one already on its way more often than not, a second one rarely; with reduced motion one, still
+  const t0 = now();
+  if (reduceMotion) { if (rnd() < 0.7) start(0, t0, 0.5); }
+  else {
+    if (molAsked || rnd() < M.firstOdds[0]) start(0, t0, 0.15 + Math.random() * 0.6); else lanes[0] = { next: t0 + between([8, 70]) };
+    if (rnd() < M.firstOdds[1]) start(1, t0, Math.random() * 0.4); else lanes[1] = { next: t0 + between(M.gapSeconds) * 2 };
+  }
+  let last = t0;
+  return {
+    live,
+    // advance the clock: fade, drift, turn; retire the finished ones and invite the next
+    step() {
+      const t = now(), dt = Math.min(0.25, t - last); last = t;
+      if (reduceMotion) { for (const v of live) v.a = 1; return live; }
+      for (let i = live.length - 1; i >= 0; i--) {
+        const v = live[i], u = (t - v.t0) / v.dur;
+        if (u >= 1) { live.splice(i, 1); molOnScreen.delete(v.key); lanes[v.lane] = { next: t + between(M.gapSeconds) }; continue; }
+        const e = u * u * (3 - 2 * u); // ease along the path
+        v.x = v.sx + (v.ex - v.sx) * e; v.y = v.sy + (v.ey - v.sy) * e;
+        const f = M.fade, s = (x) => x * x * (3 - 2 * x);
+        v.a = u < f ? s(u / f) : u > 1 - f ? s((1 - u) / f) : 1;
+        v.spin.step(t, dt);
+      }
+      for (let i = 0; i < 2; i++) if (lanes[i] && !lanes[i].v && t >= lanes[i].next && live.length < M.atOnce) start(i, t);
+      return live;
+    },
+    paint(g, { alpha, line, star, hot, t }) {
+      for (const v of live) paintMolecule(g, v.shape, v.spin.R, { x: v.x, y: v.y, unit: v.u, alpha: (v.name === hot ? Math.max(alpha, M.hotAlpha) : alpha) * v.a, line, star, t, still: reduceMotion });
+    },
+    // when the frame changes size, the ones in flight keep their share of it
+    rescale(sx, sy) { for (const v of live) for (const k of ["sx", "ex", "x"]) v[k] *= sx; for (const v of live) for (const k of ["sy", "ey", "y"]) v[k] *= sy; },
+    stop() { for (const v of live) molOnScreen.delete(v.key); live.length = 0; },
+  };
+}
+
+/* ------------------------------------------------------------------ the margins: now and then a molecule beside a section or in the footer */
+// Faint, each in its own place, never two on one screen, and not always there: each slot is filled more often than not.
 onPage((signal) => {
-  const keys = moleculeOrder().slice(1); // the first is the sky's
-  const rnd = mulberry(keys.length * 977 + location.pathname.length);
-
-  // slots: two sections far enough apart that they never share a screen, and the footer
+  const rnd = molSeed(97);
   const secs = $$("main section").filter((s) => !s.parentElement.closest("section") && !s.matches(".hero, .band-top, .stage, .closing") && s.offsetHeight > 360);
   const slots = [];
   if (secs.length) slots.push(secs[Math.min(1, secs.length - 1)]);
@@ -118,58 +175,45 @@ onPage((signal) => {
   const foot = $("footer");
   $(".mol-drift", foot)?.remove(); // the footer's molecule changes with the page
   if (foot) slots.push(foot);
-  const made = slots.map((host, k) => {
-    const key = keys[k % keys.length], m = MOLECULES[key], el = document.createElement("span");
+  const made = slots.filter(() => (Math.random() < 0.3 ? Math.random() : rnd()) < SKY.mol.marginOdds).map((host, k) => {
+    const key = molPick(rnd), el = document.createElement("span");
     el.className = `mol-drift ${k % 2 ? "left" : "right"}`;
     el.dataset.mol = key;
     el.setAttribute("aria-hidden", "true");
-    el.innerHTML = `<canvas></canvas><span class="mol-name">${esc(m.name)}</span>`;
+    el.innerHTML = `<canvas></canvas><span class="mol-name">${esc(MOLECULES[key].name)}</span>`;
     host.classList.add("has-mol");
     host.append(el);
-    return drift(el, m, rnd() * Math.PI * 2);
+    return margin(el, molShape(key));
   });
   signal.addEventListener("abort", () => made.forEach((x) => x.stop()));
 
-  function drift(el, m, rot) {
-    const cv = $("canvas", el), g = cv.getContext("2d"), atoms = Object.entries(m.atoms);
-    const mx = atoms.reduce((a, [, p]) => a + p[0], 0) / atoms.length, my = atoms.reduce((a, [, p]) => a + p[1], 0) / atoms.length;
-    const ext = Math.max(...atoms.map(([, p]) => Math.hypot(p[0] - mx, p[1] - my))), side = 168, bond = (side / 2 - 14) / ext;
-    const dpr = Math.min(2, devicePixelRatio || 1);
+  function margin(el, shape) {
+    const cv = $("canvas", el), g = cv.getContext("2d"), side = 168, unit = (side / 2 - 12) / shape.ext, dpr = Math.min(2, devicePixelRatio || 1);
     cv.width = cv.height = side * dpr; cv.style.width = cv.style.height = `${side}px`;
-    const cr = Math.cos(rot), sr = Math.sin(rot), P0 = {}, vib = {};
-    for (const [id, [x, y]] of atoms) {
-      const dx = (x - mx) * bond, dy = -(y - my) * bond;
-      P0[id] = [side / 2 + dx * cr - dy * sr, side / 2 + dx * sr + dy * cr];
-      vib[id] = [Math.random() * 6.3, Math.random() * 6.3, 1.1 + Math.random() * 1.4];
-    }
-    let ink = "#ccc", acc = "#e8c07a";
-    const colours = () => { const s = getComputedStyle(document.documentElement); ink = s.getPropertyValue("--ink-2").trim() || ink; acc = s.getPropertyValue("--accent").trim() || acc; };
+    const spin = molSpin(rnd, reduceMotion);
+    let ink = [204, 204, 204];
+    const colours = () => {
+      const v = getComputedStyle(document.documentElement).getPropertyValue("--ink-2").trim(), m = v.match(/^#([0-9a-f]{6})$/i);
+      if (m) ink = [0, 2, 4].map((i) => parseInt(m[1].slice(i, i + 2), 16));
+    };
+    let lastT = 0;
     function paint(t) {
-      const P = {};
-      for (const id in P0) { const [a, b, w] = vib[id]; P[id] = [P0[id][0] + 0.45 * Math.sin(t * w + a), P0[id][1] + 0.45 * Math.sin(t * w * 1.17 + b)]; }
+      spin.step(t, lastT ? Math.min(0.25, t - lastT) : 0); lastT = t;
       g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height); g.setTransform(dpr, 0, 0, dpr, 0, 0);
-      g.lineCap = "round"; g.lineWidth = 0.5; g.strokeStyle = ink; g.globalAlpha = 0.55;
-      for (const [a, b, order] of m.bonds) {
-        const [x1, y1] = P[a], [x2, y2] = P[b], dd = Math.hypot(x2 - x1, y2 - y1) || 1, k2 = 3.2 / dd, nx = (-(y2 - y1) / dd) * 1.5, ny = ((x2 - x1) / dd) * 1.5;
-        for (const o of order === 2 ? [1, -1] : [0]) { g.beginPath(); g.moveTo(x1 + (x2 - x1) * k2 + nx * o, y1 + (y2 - y1) * k2 + ny * o); g.lineTo(x2 - (x2 - x1) * k2 + nx * o, y2 - (y2 - y1) * k2 + ny * o); g.stroke(); }
-      }
-      for (const [id, [px, py]] of Object.entries(P)) {
-        const at = atomOf(id);
-        g.globalAlpha = 1; g.fillStyle = ink;
-        g.beginPath(); g.arc(px, py, at === "C" ? 0.75 : 0.95, 0, Math.PI * 2); g.fill();
-      }
+      paintMolecule(g, shape, spin.R, { x: side / 2, y: side / 2, unit, alpha: 1, bondA: 0.55, atomA: 1, line: ink, star: ink, t, still: reduceMotion });
     }
     colours(); paint(0);
     let on = false, raf = 0, last = 0, stopped = false;
     const loop = (now) => { if (!on || stopped) return; raf = requestAnimationFrame(loop); if (now - last < 70) return; last = now; paint(now / 1000); };
-    const io = new IntersectionObserver(([e]) => { on = e.isIntersecting && !reduceMotion; if (on) raf = requestAnimationFrame(loop); });
+    const io = new IntersectionObserver(([e]) => { on = e.isIntersecting && !reduceMotion; if (on) { lastT = 0; raf = requestAnimationFrame(loop); } });
     io.observe(el);
     const mo = new MutationObserver(() => { colours(); paint(performance.now() / 1000); });
     mo.observe(document.documentElement, { attributes: true, attributeFilter: ["data-phase"] });
+    molOnScreen.add(shape.key);
     // its name, for a pointer that rests on it or a finger that taps it
     let tm;
     const name = () => { el.classList.add("named"); clearTimeout(tm); tm = setTimeout(() => el.classList.remove("named"), 2600); };
     el.addEventListener("pointerenter", name); el.addEventListener("pointerdown", name);
-    return { stop() { stopped = true; io.disconnect(); mo.disconnect(); cancelAnimationFrame(raf); } };
+    return { stop() { stopped = true; io.disconnect(); mo.disconnect(); cancelAnimationFrame(raf); molOnScreen.delete(shape.key); } };
   }
 });
