@@ -22,6 +22,7 @@
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="css/sky.css">
 <script src="brand.js"></script>
+<script src="js/tz-places.js"></script>
 <script src="js/astro.js"></script>
 <script src="js/theme.js"></script>
 <script>document.documentElement.classList.replace("no-js", "js")</script>
@@ -31,6 +32,7 @@
 <script src="js/molecules-data.js" defer></script>
 <script src="js/molecules.js" defer></script>
 <script src="js/place.js" defer></script>
+<script src="js/sky-data.js" defer></script>
 <script src="js/sky.js" defer></script>
 </head>
 <body>
@@ -350,7 +352,7 @@ world, fgAspect, motes                 <span class="c">// the World over it</spa
 <span class="c"># then: out, ISO time, weather (clear|clouds|rain|snow|mist), width, height, [world.png|''], [plane|birds]</span>
 <span class="p">$ </span>xvfb-run -a qml preview.qml -- night.png 2026-07-15T23:30:00+02:00 clear 1920 1080</pre>
   <h3>The sky on this website</h3>
-  <p>The first page, and the top of several others, draw the same idea in a canvas, for wherever you are. Your place is guessed from your time zone, and asked of the browser only if you press "Use my location"; only its rounded cell goes to this site's own server, for the weather. Sun and moon come from low-precision ephemerides; the moon is the same painted face the desktop uses, lit for its phase. The view is a stereographic projection pointed at the richest stretch of Milky Way above your horizon, clear of the words; the Milky Way itself is computed from galactic latitude and longitude, with noise for its structure and its dark rift. Point at a figure, or at one of the molecules drawn among the stars, and it tells you its name. The slider on the first page moves the hour; <code>?at=2026-07-15T23:30</code> on any page freezes the sky and the page's light at that moment.</p>
+  <p>The first page, and the top of several others, draw the same idea in a canvas, for wherever you are. Your place is guessed from your time zone, and asked of the browser only if you press "Use my location"; only its rounded cell goes to this site's own server, for the weather. Sun, moon and the five bright planets come from low-precision ephemerides, checked against PyEphem before every change; the stars are the Yale Bright Star Catalogue, precessed to the date; the moon is the same painted face the desktop uses, lit for its phase. The view is a stereographic projection pointed at the richest stretch of Milky Way above your horizon, clear of the words; the Milky Way itself is computed from galactic latitude and longitude, with noise for its structure and its dark rift. Point at a figure, or at one of the molecules drawn among the stars, and it tells you its name. The slider on the first page moves the hour; <code>?at=2026-07-15T23:30</code> on any page freezes the sky and the page's light at that moment.</p>
 </section>
 
 <section id="worlds" data-index="Worlds" aria-labelledby="worlds-title">

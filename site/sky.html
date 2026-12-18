@@ -22,6 +22,7 @@
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="css/sky.css">
 <script src="brand.js"></script>
+<script src="js/tz-places.js"></script>
 <script src="js/astro.js"></script>
 <script src="js/theme.js"></script>
 <script>document.documentElement.classList.replace("no-js", "js")</script>
@@ -31,6 +32,7 @@
 <script src="js/molecules-data.js" defer></script>
 <script src="js/molecules.js" defer></script>
 <script src="js/place.js" defer></script>
+<script src="js/sky-data.js" defer></script>
 <script src="js/sky.js" defer></script>
 </head>
 <body class="sky-page">
@@ -43,7 +45,7 @@
   <div class="wrap stage-words">
     <p class="eyebrow"><span>The sky</span><span class="sep" aria-hidden="true"></span><span>Computed</span></p>
     <h1 id="page-title">This is the sky above you, <em>computed for now.</em></h1>
-    <p class="lede">The bright stars, the Sun and the Moon are computed for a place guessed from your time zone; set your city for your own sky. The faint stars are scattered for effect; the planets are not drawn yet.</p>
+    <p class="lede">Every star the eye can see, the five bright planets, the Sun and the Moon, computed for your place and this minute. The place is guessed from your time zone; set your city for your own sky.</p>
   </div>
   <div class="stage-ctl" role="group" aria-label="Move through the night and the year">
     <p class="stage-when" id="stage-when" aria-live="polite">Now</p>
@@ -64,10 +66,10 @@
     <div class="sh reveal"><span class="n">01</span><span class="t">What is real</span><span class="rule"></span><span class="st st-today">works today</span></div>
     <h2 class="title reveal" id="real-title">Four things are computed, not painted.</h2>
     <p class="intro reveal">Everything you see above is worked out in your browser from your clock and your time zone. A simpler version of this sky is the wallpaper of the <span data-os></span> desktop, on the reference laptop since 2026-12-18.</p>
-    <details class="how reveal"><summary>How?</summary><div class="how-body"><p>Your browser knows the time and your time zone. From those two, the old formulas of astronomy give where the Sun, the Moon and each star stand above your horizon for this minute. Nothing is fetched for that; the weather is the one thing asked of a server, as the next part explains.</p><p class="eg"><span class="label">Example</span> at 22:30 in Zurich in December, Orion stands in the south-east. At the same minute in Sydney it is half past eight in the morning, and the stars are gone.</p><p class="how-ask"><a href="glossary.html" class="ask-link" data-ask="How is the sky on this page computed?">Ask <span data-guide-name>Virgil</span> about this</a></p></div></details>
+    <details class="how reveal"><summary>How?</summary><div class="how-body"><p>Your browser knows the time and your time zone. From those two, the old formulas of astronomy give where the Sun, the Moon, the planets and each star stand above your horizon for this minute. The star catalogue comes from this site's own folder; the weather is the one thing asked of a server, as the next part explains.</p><p class="eg"><span class="label">Example</span> at 22:30 in Zurich in December, Orion stands in the south-east. At the same minute in Sydney it is half past eight in the morning, and the stars are gone.</p><p class="how-ask"><a href="glossary.html" class="ask-link" data-ask="How is the sky on this page computed?">Ask <span data-guide-name>Virgil</span> about this</a></p></div></details>
     <div class="doors">
-      <div class="door reveal"><span class="dn">Stars</span><h3>Where they stand tonight</h3><p>146 bright stars in 27 figures (26 constellations and the Pleiades), placed by their height above your horizon and their compass direction for this minute. The fainter stars around them are scattered for effect. The sky turns a quarter of a degree a minute about the pole, and so does this one.</p></div>
-      <div class="door reveal"><span class="dn">The Moon</span><h3>Its phase and place</h3><p>How much of it is lit, and on which side, follows from the angle between it and the Sun today. Its place is right to about a degree on average, three and a half at worst; the face is our own painting.</p></div>
+      <div class="door reveal"><span class="dn">Stars and planets</span><h3>Where they stand tonight</h3><p>All 9,096 stars of the Yale Bright Star Catalogue, down to about magnitude 6.5, each in its own colour, and the line figures of all 88 constellations. Each stands at its height above your horizon and its compass direction for this minute. The sky turns a quarter of a degree a minute about the pole, and so does this one.</p></div>
+      <div class="door reveal"><span class="dn">The Moon</span><h3>Its phase and place</h3><p>How much of it is lit, and on which side, follows from the angle between it and the Sun today. Its place is computed as seen from where you are, to within a tenth of a degree; the face is our own painting.</p></div>
       <div class="door reveal"><span class="dn">The Milky Way</span><h3>Along the real plane</h3><p>The band follows the plane of our galaxy as it stands over you now: high and bright on a summer night, low and faint in winter, with the Great Rift roughly where it is; the finer dust is invented.</p></div>
       <div class="door reveal"><span class="dn">Weather</span><h3>The weather outside</h3><p>Clouds, rain, snow and fog come from a forecast service for the area you are in, asked by this site's own server. You can choose another weather in the dock; the real one is always one tap away.</p></div>
     </div>
@@ -79,11 +81,11 @@
     <div class="sh reveal"><span class="n">02</span><span class="t">How it is computed</span><span class="rule"></span></div>
     <h2 class="title reveal" id="how-title">One level down. <span class="soft">The astronomy is old; only the drawing is new.</span></h2>
     <ol class="flow reveal">
-      <li><b>Your place, guessed from your time zone.</b><span>The browser reports a time zone such as Europe/Zurich; the page takes that city's latitude and longitude. If your zone is not among the forty it knows, it assumes latitude 45° north, which is wrong for much of the world: set your city. It asks for your location only if you press "Use my location".</span></li>
+      <li><b>Your place, guessed from your time zone.</b><span>The browser reports a time zone such as Europe/Zurich; the page takes that city's latitude and longitude. Every time zone is named for a place, and the page takes that place; within a zone you can be far from it (Chengdu keeps Shanghai's time), so set your city. It asks for your location only if you press "Use my location".</span></li>
       <li><b>The time, as an astronomer counts it.</b><span>Your clock becomes a Julian date, and from it the sidereal time: which part of the starry sphere is overhead at your longitude right now.</span></li>
-      <li><b>Sun and Moon from short formulas.</b><span>Low-precision ephemerides, a handful of sines each, give the Sun to within a hundredth of a degree, and the Moon to about a degree on average and three and a half at worst, measured against a reference ephemeris.</span></li>
-      <li><b>From the sphere to your horizon.</b><span>Each star's right ascension and declination becomes an altitude and an azimuth, then a point on screen through a stereographic projection, which keeps the shapes of constellations true. The star positions are for the year 2000, not moved on for precession (about 0.4° by 2026), and the bending of light near the horizon (about half a degree) is not applied.</span></li>
-      <li><b>The Milky Way from galactic coordinates.</b><span>For every few pixels the page works out the galactic latitude and longitude, makes the band brightest near the plane and towards the centre in Sagittarius, and adds noise for its clouds and dust.</span></li>
+      <li><b>Sun, Moon and planets from short formulas.</b><span>Low-precision ephemerides: a handful of sines for the Sun; for the Moon and the planets, their orbits drifting day by day and the largest disturbances between them (Paul Schlyter's method). Against a reference ephemeris at 24 moments and five places, the Sun is within a hundredth of a degree, the planets within three hundredths, the Moon within a tenth. A check runs before every change to the page.</span></li>
+      <li><b>From the sphere to your horizon.</b><span>Each star's right ascension and declination becomes an altitude and an azimuth, then a point on screen through a stereographic projection, which keeps the shapes of constellations true. The catalogue's positions, for the year 2000, are moved on to today for precession. The bending of light near the horizon (up to about half a degree) is not applied.</span></li>
+      <li><b>The Milky Way from galactic coordinates.</b><span>For every few pixels the page works out the galactic latitude and longitude, makes the band brightest near the plane and towards the centre in Sagittarius, and adds noise for its clouds and dust. The grain of its unresolved stars is illustrative: points scattered in the band, fainter than any real star drawn.</span></li>
       <li><b>The light of the page follows the Sun.</b><span>Above four degrees it is day; down to twelve below the horizon, dawn or dusk; below that, night. The colours of this site, and of the desktop, change at the same moment.</span></li>
     </ol>
     <p class="body reveal" data-gap="s">On the desktop a simpler version of the same work is done in QML and a single fragment shader, at the screen's full resolution. It differs: another Sun series, a Moon placed from its phase rather than computed (up to 30° from its true place), the place fixed to Zurich, and a schematic projection. It is being brought to the website's accuracy. <code>Sky.qml</code> computes the positions, <code>sky.frag</code> paints the light, the clouds and the forest. The <a href="manual.html#sky">manual</a> shows how to render any moment from it.</p>

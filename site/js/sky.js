@@ -1,6 +1,6 @@
-// The sky above the visitor, now, as the desktop draws it: sun, moon, stars, constellations, the Milky Way
-// and, among them, a few molecules. It mounts on every <div class="sky" data-sky="hero|band|stage">.
-// The place is guessed from the time zone (astro.js), never asked of the browser. Only its 0.1-degree cell leaves the page,
+// The sky above the visitor, now: sun, moon, the five bright planets, the catalogue's stars, all 88 constellations, the
+// Milky Way and, among them, a few molecules. It mounts on every <div class="sky" data-sky="hero|band|stage">.
+// The place is chosen by the visitor or guessed from the time zone (astro.js); the browser is asked only on "Use my location". Only its 0.1-degree cell leaves the page,
 // to this site's own /api/weather; nothing goes to anyone else.
 
 // One plain line for each figure, shown on the sky page when it is pointed at.
@@ -32,38 +32,15 @@ const LORE = {
   Carina: "The keel of the ship Argo. Canopus is the second-brightest star of the night.",
   Eridanus: "The river, winding from Orion's foot to Achernar far in the south.",
   "Piscis Austrinus": "The southern fish, drinking the water poured by Aquarius. Fomalhaut is its mouth.",
+  Mercury: "The innermost planet. It never strays more than 28° from the Sun, so it is seen only low in twilight.",
+  Venus: "The brightest thing in the sky after the Sun and the Moon: a planet wrapped in cloud, the morning or evening star.",
+  Mars: "The red planet. Every two years or so the Earth overtakes it, and it shines brightest.",
+  Jupiter: "The largest planet. It takes twelve years to go round the Sun, so it moves one constellation of the zodiac a year.",
+  Saturn: "The ringed planet, the farthest the eye can see. It takes twenty-nine years to go round the Sun.",
 };
 
-// Bright stars and figures (J2000 RA/Dec, degrees). Lines index into each figure's star list.
-const FIGURES = [
-  { n: "Orion", s: [[88.79, 7.41, 0.5], [78.63, -8.2, 0.1], [81.28, 6.35, 1.6], [83.0, -0.3, 2.2], [84.05, -1.2, 1.7], [85.19, -1.94, 1.8], [86.94, -9.67, 2.1], [83.78, 9.93, 3.4]], l: [[7, 0], [7, 2], [0, 5], [2, 3], [3, 4], [4, 5], [5, 6], [3, 1]] },
-  { n: "Taurus", s: [[68.98, 16.51, 0.9], [81.57, 28.61, 1.7], [84.41, 21.14, 3.0], [67.17, 15.87, 3.4], [64.95, 15.63, 3.6], [65.73, 17.54, 3.8], [67.15, 19.18, 3.5]], l: [[2, 0], [0, 3], [3, 4], [4, 5], [5, 6], [6, 1]] },
-  { n: "Pleiades", s: [[56.87, 24.11, 2.9], [57.29, 24.05, 3.6], [56.22, 24.11, 3.7], [56.46, 24.37, 3.9], [56.58, 23.95, 4.2], [56.3, 24.47, 4.3], [57.3, 24.14, 5.1]], l: [] },
-  { n: "Gemini", s: [[113.65, 31.89, 1.6], [116.33, 28.03, 1.1], [99.43, 16.4, 1.9], [100.98, 25.13, 3.0], [95.74, 22.51, 2.9], [110.03, 21.98, 3.5]], l: [[0, 1], [0, 3], [3, 4], [1, 5], [5, 2]] },
-  { n: "Canis Major", s: [[101.29, -16.72, -1.5], [95.67, -17.96, 2.0], [104.66, -28.97, 1.5], [107.1, -26.39, 1.8], [111.02, -29.3, 2.4]], l: [[1, 0], [0, 3], [3, 4], [3, 2]] },
-  { n: "Canis Minor", s: [[114.83, 5.22, 0.4], [111.79, 8.29, 2.9]], l: [[0, 1]] },
-  { n: "Auriga", s: [[79.17, 46.0, 0.1], [89.88, 44.95, 1.9], [89.93, 37.21, 2.6], [74.25, 33.17, 2.7], [75.49, 43.82, 3.0]], l: [[0, 1], [1, 2], [3, 4], [4, 0]] },
-  { n: "Perseus", s: [[51.08, 49.86, 1.8], [47.04, 40.96, 2.1], [55.73, 47.79, 3.0], [46.2, 53.51, 2.9], [59.46, 40.01, 2.9], [58.53, 31.88, 2.9]], l: [[3, 0], [0, 2], [2, 4], [4, 5], [0, 1]] },
-  { n: "Cassiopeia", s: [[2.29, 59.15, 2.3], [10.13, 56.54, 2.2], [14.18, 60.72, 2.5], [21.45, 60.24, 2.7], [28.6, 63.67, 3.4]], l: [[0, 1], [1, 2], [2, 3], [3, 4]] },
-  { n: "Ursa Major", s: [[165.93, 61.75, 1.8], [165.46, 56.38, 2.4], [178.46, 53.69, 2.4], [183.86, 57.03, 3.3], [193.51, 55.96, 1.8], [200.98, 54.93, 2.2], [206.89, 49.31, 1.9]], l: [[0, 1], [1, 2], [2, 3], [3, 0], [3, 4], [4, 5], [5, 6]] },
-  { n: "Ursa Minor", s: [[37.95, 89.26, 2.0], [263.05, 86.59, 4.4], [251.49, 82.04, 4.2], [236.01, 77.79, 4.3], [222.68, 74.16, 2.1], [230.18, 71.83, 3.0], [244.38, 75.76, 4.9]], l: [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 6], [6, 3]] },
-  { n: "Leo", s: [[152.09, 11.97, 1.4], [151.83, 16.76, 3.5], [154.99, 19.84, 2.0], [154.17, 23.42, 3.4], [148.19, 26.01, 3.9], [146.46, 23.77, 3.0], [168.53, 20.52, 2.6], [177.26, 14.57, 2.1], [168.56, 15.43, 3.3]], l: [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [2, 6], [6, 7], [7, 8], [8, 0]] },
-  { n: "Boötes", s: [[213.92, 19.18, -0.1], [221.25, 27.07, 2.4], [208.67, 18.4, 2.7], [218.02, 38.31, 3.0], [225.49, 40.39, 3.5], [228.88, 33.31, 3.5]], l: [[0, 1], [1, 5], [5, 4], [4, 3], [3, 0], [0, 2]] },
-  { n: "Virgo", s: [[201.3, -11.16, 1.0]], l: [] },
-  { n: "Hercules", s: [[258.76, 36.81, 3.2], [250.32, 38.92, 3.5], [250.32, 31.6, 2.8], [255.07, 30.93, 3.9]], l: [[3, 2], [2, 1], [1, 0], [0, 3]] },
-  { n: "Lyra", s: [[279.23, 38.78, 0.0], [281.08, 39.67, 4.6], [281.19, 37.61, 4.4], [283.63, 36.9, 4.3], [284.74, 32.69, 3.3], [282.52, 33.36, 3.5]], l: [[0, 1], [0, 2], [1, 2], [2, 3], [3, 4], [4, 5], [5, 2]] },
-  { n: "Cygnus", s: [[310.36, 45.28, 1.3], [305.56, 40.26, 2.2], [311.55, 33.97, 2.5], [296.24, 45.13, 2.9], [292.68, 27.96, 3.1], [299.08, 35.08, 3.9], [318.23, 30.23, 3.2], [292.43, 51.73, 3.8]], l: [[0, 1], [1, 5], [5, 4], [3, 1], [1, 2], [2, 6], [3, 7]] },
-  { n: "Aquila", s: [[297.7, 8.87, 0.8], [296.57, 10.61, 2.7], [298.83, 6.41, 3.7], [291.38, 3.12, 3.4], [286.56, -4.88, 3.4], [286.35, 13.86, 3.0], [302.83, -0.82, 3.2]], l: [[5, 1], [1, 0], [0, 2], [0, 3], [3, 4], [2, 6]] },
-  { n: "Scorpius", s: [[247.35, -26.43, 1.0], [240.08, -22.62, 2.3], [241.36, -19.81, 2.6], [239.71, -26.11, 2.9], [245.3, -25.59, 2.9], [248.97, -28.22, 2.8], [252.54, -34.29, 2.3], [252.97, -38.05, 3.0], [254.66, -42.36, 3.6], [258.04, -43.24, 3.3], [264.33, -43.0, 1.9], [266.9, -40.13, 3.0], [265.62, -39.03, 2.4], [263.4, -37.1, 1.6]], l: [[2, 1], [1, 3], [1, 4], [4, 0], [0, 5], [5, 6], [6, 7], [7, 8], [8, 9], [9, 10], [10, 11], [11, 12], [12, 13]] },
-  { n: "Sagittarius", s: [[276.04, -34.38, 1.8], [275.25, -29.83, 2.7], [276.99, -25.42, 2.8], [283.82, -26.3, 2.0], [285.65, -29.88, 2.6], [281.41, -26.99, 3.2], [286.74, -27.67, 3.3], [271.45, -30.42, 3.0]], l: [[7, 0], [0, 1], [1, 7], [1, 2], [2, 5], [5, 1], [5, 3], [3, 6], [6, 4], [4, 5], [4, 0]] },
-  { n: "Pegasus", s: [[346.19, 15.21, 2.5], [345.94, 28.08, 2.4], [3.31, 15.18, 2.8], [2.1, 29.09, 2.1], [326.05, 9.88, 2.4], [332.55, 6.2, 3.5]], l: [[0, 1], [1, 3], [3, 2], [2, 0], [0, 5], [5, 4]] },
-  { n: "Andromeda", s: [[2.1, 29.09, 2.1], [9.83, 30.86, 3.3], [17.43, 35.62, 2.1], [30.97, 42.33, 2.1]], l: [[0, 1], [1, 2], [2, 3]] },
-  { n: "Crux", s: [[186.65, -63.1, 0.8], [191.93, -59.69, 1.3], [187.79, -57.11, 1.6], [183.79, -58.75, 2.8]], l: [[0, 2], [1, 3]] },
-  { n: "Centaurus", s: [[219.9, -60.83, -0.3], [210.96, -60.37, 0.6]], l: [[0, 1]] },
-  { n: "Carina", s: [[95.99, -52.7, -0.7]], l: [] },
-  { n: "Eridanus", s: [[24.43, -57.24, 0.5]], l: [] },
-  { n: "Piscis Austrinus", s: [[344.41, -29.62, 1.2]], l: [] },
-];
+// The figures (all 88 constellations and the Pleiades) are FIGURES in js/sky-data.js; the stars, the Bright Star Catalogue
+// in data/stars.bin, loaded once the first sky is drawn.
 
 // equatorial (J2000) → galactic
 const EG = [[-0.0548755604, -0.8734370902, -0.4838350155], [0.4941094279, -0.44482963, 0.7469822445], [-0.867666149, -0.1980763734, 0.4559837762]];
@@ -122,27 +99,42 @@ const mulT = (M, v) => [M[0][0] * v[0] + M[1][0] * v[1] + M[2][0] * v[2], M[0][1
   }
   const isDay = () => root.dataset.phase === "day";
 
-  // ---- background stars, fixed to the sky: uniform, plus concentrated in the galactic plane
-  const field = [];
+  // ---- background stars: the Yale Bright Star Catalogue, every star to about magnitude 6.5 (9,096), brightest first.
+  // Seven bytes a star (tools/sky/build-sky-data.py): RA and Dec (J2000) as 16 bits, V magnitude and B-V in tenths and
+  // fortieths, and a flag for the stars the figures draw themselves. Loaded once, after the first sky is up.
+  let field = [], fieldWait = null;
+  const bvColour = (bv) => bv < 0 ? [196, 212, 255] : bv < 0.3 ? [228, 236, 255] : bv < 0.6 ? [248, 246, 240] : bv < 1.0 ? [255, 236, 210] : bv < 1.4 ? [255, 218, 182] : [255, 200, 160];
+  function loadField(then) {
+    fieldWait ||= fetch(new URL("data/stars.bin", document.baseURI)).then((r) => (r.ok ? r.arrayBuffer() : null)).then((buf) => {
+      if (!buf) return;
+      const dv = new DataView(buf), out = [];
+      for (let o = 0; o + 7 <= buf.byteLength; o += 7) {
+        if (dv.getUint8(o + 6) & 1) continue; // drawn by its figure
+        const ra = (dv.getUint16(o, true) / 65536) * 360, dec = (dv.getInt16(o + 2, true) / 32767) * 90, mag = dv.getInt8(o + 4) / 10, b8 = dv.getInt8(o + 5);
+        const a = 0.2 + 0.8 * Math.min(1, Math.max(0, (6.5 - mag) / 6)) ** 1.3; // the faintest still a visible point on a dark sky
+        out.push({ v: eqVec(ra, dec), a, s: mag < 1.5 ? 1.25 : 1, c: bvColour(b8 === 127 ? 0.6 : b8 / 40) });
+      }
+      field = out;
+    }).catch(() => {});
+    fieldWait.then(then);
+  }
+  // The Milky Way's grain: points scattered in the band to read as its unresolved stars. Illustrative, not a catalogue;
+  // fainter than any catalogued star (docs/sky-spec.md).
+  const dust = [];
   {
     const r = mulberry32(2009);
     const gauss = () => (r() + r() + r() + r() - 2) * 0.866;
-    for (let i = 0; i < 22000; i++) {
-      let v;
-      if (i < 6000) { const z = r() * 2 - 1, t = r() * TAU, s = Math.sqrt(1 - z * z); v = [s * Math.cos(t), s * Math.sin(t), z]; }
-      else { // galactic: brighter towards the centre
-        let l; do { l = (r() * 2 - 1) * Math.PI; } while (r() > 0.35 + 0.65 * Math.exp(-((l / 1.1) ** 2)));
-        const b = gauss() * (0.06 + 0.06 * Math.exp(-((l / 0.6) ** 2)));
-        v = mulT(EG, [Math.cos(b) * Math.cos(l), Math.cos(b) * Math.sin(l), Math.sin(b)]);
-      }
-      const m = r(), inBand = i >= 6000;
-      field.push({ v, a: inBand ? 0.05 + 0.4 * m ** 3 : 0.1 + 0.75 * m ** 4, s: m > 0.985 ? 1.25 : m > 0.9 ? 0.85 : 0.55, warm: r() < 0.12 ? 1 : r() < 0.2 ? -1 : 0 });
+    for (let i = 0; i < 16000; i++) {
+      let l; do { l = (r() * 2 - 1) * Math.PI; } while (r() > 0.35 + 0.65 * Math.exp(-((l / 1.1) ** 2)));
+      const b = gauss() * (0.06 + 0.06 * Math.exp(-((l / 0.6) ** 2)));
+      dust.push({ v: mulT(EG, [Math.cos(b) * Math.cos(l), Math.cos(b) * Math.sin(l), Math.sin(b)]), a: 0.04 + 0.12 * r() ** 3, s: 0.55, c: r() < 0.12 ? [255, 221, 186] : [236, 240, 255] });
     }
   }
-  const catalog = FIGURES.map((f) => ({ ...f, v: f.s.map(([ra, dec, mag]) => ({ v: eqVec(ra, dec), mag })) }));
+  const catalog = FIGURES.map((f) => ({ ...f, v: f.s.map(([ra, dec, mag, bv]) => ({ v: eqVec(ra, dec), mag, c: bvColour(bv) })) }));
 
   // equatorial unit vector → local horizontal (east, north, up)
   function toHor(v, m) {
+    if (m.P) v = matVec(m.P, v); // J2000 to the equinox of date
     const lstR = m.lst * D2R, c = Math.cos(lstR), s = Math.sin(lstR);
     const xh = v[0] * c + v[1] * s, yh = v[0] * s - v[1] * c, z = v[2]; // hour-angle frame: x to the meridian, y to the west
     const sl = Math.sin(m.lat), cl = Math.cos(m.lat);
@@ -151,8 +143,8 @@ const mulT = (M, v) => [M[0][0] * v[0] + M[1][0] * v[1] + M[2][0] * v[2], M[0][1
   function horToEq(e, n, u, m) {
     const sl = Math.sin(m.lat), cl = Math.cos(m.lat);
     const xh = -n * sl + u * cl, z = n * cl + u * sl, yh = -e;
-    const lstR = m.lst * D2R, c = Math.cos(lstR), s = Math.sin(lstR);
-    return [xh * c + yh * s, xh * s - yh * c, z];
+    const lstR = m.lst * D2R, c = Math.cos(lstR), s = Math.sin(lstR), v = [xh * c + yh * s, xh * s - yh * c, z];
+    return m.P ? matTVec(m.P, v) : v;
   }
   function camera(az, alt) {
     const f = [Math.cos(alt) * Math.sin(az), Math.cos(alt) * Math.cos(az), Math.sin(alt)];
@@ -231,8 +223,9 @@ const mulT = (M, v) => [M[0][0] * v[0] + M[1][0] * v[1] + M[2][0] * v[2], M[0][1
 
     function moment() {
       const base = fixedTime || new Date(), date = offset == null ? base : new Date(+base + offset * 6e4);
-      const J = jd(date), lst = norm360(gmst(J) + place.lon), lat = place.lat * D2R;
-      return { date, J, lst, lat, sun: sunRaDec(J), moon: moonRaDec(J) };
+      const J = jd(date), lst = norm360(gmst(J) + place.lon), lat = place.lat * D2R, P = precession(J);
+      const back = (b) => { const v = matTVec(P, eqVec(b.ra, b.dec)); return { ...b, ra: Math.atan2(v[1], v[0]) * R2D, dec: Math.asin(v[2]) * R2D }; };
+      return { date, J, lst, lat, P, sun: back(sunRaDec(J)), moon: back(moonTopo(J, place.lat, lst)), planets: planets(J).map(back) };
     }
     function tonightOffset() { // minutes until the sky is fully dark: 22:00 local, or none if it already is
       const d = fixedTime || new Date(), t = new Date(d); t.setHours(22, 0, 0, 0);
@@ -393,31 +386,42 @@ const mulT = (M, v) => [M[0][0] * v[0] + M[1][0] * v[1] + M[2][0] * v[2], M[0][1
     function paintStars() {
       const c = fctx;
       c.setTransform(dpr, 0, 0, dpr, 0, 0);
-      for (let i = 0, step = (rich ? 1 : 2) * (quick ? 4 : 1); i < field.length; i += step) {
-        const s = field[i];
-        if (day || S.dark < 1 - s.a * 1.25) continue;
-        const h = toHor(s.v, S); if (h[2] < 0) continue;
-        const q = project(h, cam); if (!q || q.x < 0 || q.x > W || q.y < 0 || q.y > H) continue;
-        const a = s.a * S.dim * Math.min(1, h[2] * 6) * smooth(1 - s.a * 1.25, 1.1 - s.a * 1.25, S.dark);
-        if (a < 0.02) continue;
-        c.fillStyle = day ? rgba(INK, a) : s.warm > 0 ? `rgba(255,221,186,${a})` : s.warm < 0 ? `rgba(196,214,255,${a})` : `rgba(236,240,255,${a})`;
-        if (s.s > 1) { c.beginPath(); c.arc(q.x, q.y, 0.95, 0, TAU); c.fill(); }
-        else c.fillRect(q.x, q.y, s.s, s.s);
+      if (!field.length) loadField(() => { if (!signal.aborted && W) render(); });
+      for (const [list, every] of [[dust, (rich ? 1 : 2) * (quick ? 4 : 1)], [field, quick ? 3 : 1]]) {
+        for (let i = 0; i < list.length; i += every) {
+          const s = list[i];
+          if (day || S.dark < 1 - s.a * 1.25) continue;
+          const h = toHor(s.v, S); if (h[2] < 0) continue;
+          const q = project(h, cam); if (!q || q.x < 0 || q.x > W || q.y < 0 || q.y > H) continue;
+          const a = s.a * S.dim * Math.min(1, h[2] * 6) * smooth(1 - s.a * 1.25, 1.1 - s.a * 1.25, S.dark);
+          if (a < 0.02) continue;
+          c.fillStyle = `rgba(${s.c[0]},${s.c[1]},${s.c[2]},${a})`;
+          if (s.s > 1) { c.beginPath(); c.arc(q.x, q.y, 0.95, 0, TAU); c.fill(); }
+          else c.fillRect(Math.round(q.x * dpr) / dpr, Math.round(q.y * dpr) / dpr, s.s / dpr * Math.max(1, Math.round(dpr * s.s)), s.s / dpr * Math.max(1, Math.round(dpr * s.s))); // whole device pixels: a faint star stays a point
+        }
       }
     }
 
     // ---------------------------------------------------------------- the near layer: figures, bright stars, molecules
-    let figs = [], twinklers = [], hotName = null;
+    let figs = [], twinklers = [], wanderers = [], hotName = null;
+    const PLANET_RGB = { Mercury: [236, 226, 214], Venus: [255, 250, 236], Mars: [255, 176, 140], Jupiter: [252, 240, 220], Saturn: [244, 226, 184] };
     function placeFigures() {
       figs = [];
       for (const f of catalog) {
-        const pts = f.v.map(({ v, mag }) => { const h = toHor(v, S); if (h[2] < 0.01) return null; const q = project(h, cam); return q && { ...q, mag, alt: h[2] }; });
+        const pts = f.v.map(({ v, mag, c }) => { const h = toHor(v, S); if (h[2] < 0.01) return null; const q = project(h, cam); return q && { ...q, mag, c, alt: h[2] }; });
         const on = pts.filter((p) => p && p.x > -40 && p.x < W + 40 && p.y > -40 && p.y < H + 40);
         if (!on.length) continue;
         figs.push({ n: f.n, pts, l: f.l, cx: on.reduce((a, p) => a + p.x, 0) / on.length, cy: on.reduce((a, p) => a + p.y, 0) / on.length });
       }
       const r = mulberry32(42);
       twinklers = figs.flatMap((f) => f.pts.filter(Boolean).map((p) => ({ ...p, fig: f.n }))).map((p) => ({ ...p, ph: r() * TAU, sp: 0.6 + r() * 1.4 }));
+      // the planets: steady points (a disc does not twinkle), as bright as they are
+      wanderers = [];
+      for (const pl of S.planets) {
+        const h = toHor(eqVec(pl.ra, pl.dec), S); if (h[2] < 0.01) continue;
+        const q = project(h, cam); if (!q || q.x < 0 || q.x > W || q.y < 0 || q.y > H) continue;
+        wanderers.push({ ...q, n: pl.name, mag: pl.mag, alt: h[2] });
+      }
     }
 
     // Molecules come and go among the stars as constellations of their own (molecules.js): none, one, now and
@@ -426,7 +430,7 @@ const mulT = (M, v) => [M[0][0] * v[0] + M[1][0] * v[1] + M[2][0] * v[2], M[0][1
     let avoid = null;
     const avoidList = () => {
       if (avoid) return avoid;
-      avoid = twinklers.map((p) => [p.x, p.y, 18]);
+      avoid = [...twinklers, ...wanderers].map((p) => [p.x, p.y, 18]);
       for (const f of figs) for (const [ia, ib] of f.l) {
         const a = f.pts[ia], b = f.pts[ib];
         if (!a || !b) continue;
@@ -478,7 +482,14 @@ const mulT = (M, v) => [M[0][0] * v[0] + M[1][0] * v[1] + M[2][0] * v[2], M[0][1
         const tw = SKY.stars.twinkle(s.alt); // scintillation: more air, more shimmer
         const a = base * (reduceMotion ? 0.9 : 1 - tw + tw * Math.sin(t * s.sp + s.ph) * Math.sin(t * s.sp * 0.37 + s.ph * 2));
         if (s.mag < 1.5) { const g = c.createRadialGradient(s.x, s.y, 0, s.x, s.y, rad * 6); g.addColorStop(0, `rgba(230,236,255,${0.22 * a})`); g.addColorStop(1, "rgba(230,236,255,0)"); c.fillStyle = g; c.fillRect(s.x - rad * 6, s.y - rad * 6, rad * 12, rad * 12); }
-        c.fillStyle = `rgba(242,245,255,${a})`; c.beginPath(); c.arc(s.x, s.y, rad, 0, TAU); c.fill();
+        c.fillStyle = rgba(s.c || [242, 245, 255], a); c.beginPath(); c.arc(s.x, s.y, rad, 0, TAU); c.fill();
+      }
+      for (const p of wanderers) {
+        if (p.mag > 3.5 || (!day && S.dark < 1 - Math.max(0.35, (3.6 - p.mag) / 3.6))) continue;
+        const base = Math.min(1, SKY.stars.alpha(p.mag) * 1.1) * S.dim * Math.min(1, p.alt * 5), rad = Math.min(3.2, SKY.stars.radius(p.mag) * 1.05);
+        if (day) { if (p.n === hotName || p.mag < -3) { c.fillStyle = rgba(INK, 0.7 * base); c.beginPath(); c.arc(p.x, p.y, rad * 0.85, 0, TAU); c.fill(); } continue; }
+        if (p.mag < 0.5) { const g = c.createRadialGradient(p.x, p.y, 0, p.x, p.y, rad * 5); g.addColorStop(0, rgba(PLANET_RGB[p.n], 0.25 * base)); g.addColorStop(1, rgba(PLANET_RGB[p.n], 0)); c.fillStyle = g; c.fillRect(p.x - rad * 5, p.y - rad * 5, rad * 10, rad * 10); }
+        c.fillStyle = rgba(PLANET_RGB[p.n], base); c.beginPath(); c.arc(p.x, p.y, rad, 0, TAU); c.fill();
       }
       // never brighter than the constellations: bond lines land at their line alpha, atoms at a faint star's
       startVisitors();
@@ -751,6 +762,7 @@ const mulT = (M, v) => [M[0][0] * v[0] + M[1][0] * v[1] + M[2][0] * v[2], M[0][1
       let best = null, bd = 90;
       if (seen(x, y)) {
         for (const f of figs) { const d = Math.hypot(f.cx - x, f.cy - y); if (d < bd && seen(f.cx, f.cy)) { bd = d; best = { n: f.n, x: f.cx, y: f.cy, r: 12 }; } }
+        for (const p of wanderers) if (p.mag < 3.5 && Math.hypot(p.x - x, p.y - y) < 18) best = { n: p.n, x: p.x, y: p.y, r: 6, lore: `${LORE[p.n]} Magnitude ${p.mag.toFixed(1)}; its place is computed for this moment.` };
         for (const m of mols()) if (m.a > 0.3 && Math.hypot(m.x - x, m.y - y) < m.r + 10) best = { n: m.name, x: m.x, y: m.y, r: m.r };
         if (S.moonAt && Math.hypot(S.moonAt.x - x, S.moonAt.y - y) < S.moonAt.r + 16) {
           const f = S.moonInfo.frac;
