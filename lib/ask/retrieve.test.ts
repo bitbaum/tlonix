@@ -1,7 +1,16 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { INDEX, createRetriever, passageHref, search, tokenize, type Passage } from "./retrieve";
+import {
+  INDEX,
+  createRetriever,
+  passageHref,
+  queryTerms,
+  search,
+  stem,
+  tokenize,
+  type Passage,
+} from "./retrieve";
 
 const passage = (id: number, over: Partial<Passage>): Passage => ({
   id,
@@ -17,7 +26,33 @@ describe("tokenize", () => {
   it("drops filler, folds case, accents and plurals", () => {
     expect(tokenize("What are the Rollbacks, and why?")).toEqual(["rollback"]);
     expect(tokenize("Über-café copies")).toEqual(["uber", "cafe", "copy"]);
-    expect(tokenize("NixOS 25.05 glass")).toEqual(["nixo", "25", "05", "glass"]);
+    expect(tokenize("NixOS 25.05 glass")).toEqual(["nixo", "25", "05", "glas"]);
+  });
+  it("brings the forms of a word together", () => {
+    for (const forms of [
+      ["update", "updates", "updated", "updating"],
+      ["plan", "plans", "planned", "planning"],
+      ["roll", "rolls", "rolled", "rolling"],
+      ["install", "installs", "installed", "installing"],
+      ["price", "prices", "pricing"],
+      ["delete", "deletes", "deleted", "deleting"],
+    ]) {
+      expect(new Set(forms.map(stem)).size, forms.join(" ")).toBe(1);
+    }
+    expect(stem("orbis")).toBe("orbis");
+    expect(stem("status")).toBe("status");
+  });
+});
+
+describe("queryTerms", () => {
+  it("adds what the pages call the thing a visitor describes", () => {
+    expect(queryTerms("an update broke my system")).toEqual(
+      expect.arrayContaining(["updat", "rollback", "rol", "generation", "system"]),
+    );
+    expect(queryTerms("how much money")).toEqual(expect.arrayContaining(["cost", "pric", "free"]));
+  });
+  it("adds nothing to a question that needs nothing", () => {
+    expect(queryTerms("What is a World?")).toEqual(["world"]);
   });
 });
 

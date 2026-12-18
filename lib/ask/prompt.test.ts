@@ -95,6 +95,24 @@ describe("answers nobody is charged for", () => {
     expect(text).toContain("[Manual: The first hour](/manual.html#first-hour)");
     expect(text).toContain("(/manual.html)");
   });
+  it("names a section without the number its page prints before it", () => {
+    const text = restingAnswer([
+      hit({
+        page: "manual.html",
+        anchor: "update",
+        title: "Manual",
+        heading: "04 · works today Updating",
+      }),
+      hit({
+        page: "whitepaper.html",
+        anchor: "threats",
+        title: "White paper",
+        heading: "8 Threat model",
+      }),
+    ]);
+    expect(text).toContain("[Manual: works today Updating](/manual.html#update)");
+    expect(text).toContain("[White paper: Threat model](/whitepaper.html#threats)");
+  });
   it("resting with nothing found still leads somewhere", () => {
     expect(restingAnswer([])).toContain("(/manual.html)");
   });

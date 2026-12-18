@@ -24,6 +24,15 @@ export interface Grounding {
   citations: Citations;
 }
 
+/**
+ * A section's heading as a reader would say it: without the number the page
+ * prints before it ("13 When things happen", "06 · works today ...").
+ */
+export function sectionName(hit: Pick<Hit, "heading" | "title">): string {
+  const name = hit.heading.replace(/^\d+\s*(?:·\s*)?/, "").trim();
+  return name && name !== hit.title ? name : "";
+}
+
 /** Passages as citable records, and the same records as the chat's citation map. */
 export function ground(hits: readonly Hit[]): Grounding {
   const facts = assignFactIds(
@@ -49,7 +58,7 @@ export function ground(hits: readonly Hit[]): Grounding {
     const href = passageHref(hit);
     citations[fact.id] = {
       label: hit.title,
-      detail: hit.heading && hit.heading !== hit.title ? hit.heading : "On this site",
+      detail: sectionName(hit) || "On this site",
       ...(href ? { href } : {}),
     };
   });
@@ -99,8 +108,8 @@ function links(hits: readonly Hit[]): string {
     const href = passageHref(hit);
     if (!href || seen.has(href)) continue;
     seen.add(href);
-    const label =
-      hit.heading && hit.heading !== hit.title ? `${hit.title}: ${hit.heading}` : hit.title;
+    const section = sectionName(hit);
+    const label = section ? `${hit.title}: ${section}` : hit.title;
     lines.push(`- [${label.replace(/[[\]]/g, "")}](${href})`);
   }
   return lines.join("\n");

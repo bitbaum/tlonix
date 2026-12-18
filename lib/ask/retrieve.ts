@@ -39,25 +39,66 @@ const STOP = new Set(
   (
     "a an and are as at be been but by can could did do does for from had has have how i if in into is it " +
     "its me my of on or our so than that the their them then there these they this to was we were what " +
-    "when where which who why will with would you your about tell explain please mean means"
+    "when where which who why will with would you your about tell explain please mean means " +
+    "happen happens happened something anything everything thing things get gets got just also " +
+    "use uses used using not no yes"
   ).split(" "),
 );
 
-function stem(word: string): string {
-  if (word.length > 4 && word.endsWith("ies")) return `${word.slice(0, -3)}y`;
-  if (word.length > 3 && word.endsWith("s") && !word.endsWith("ss")) return word.slice(0, -1);
-  return word;
+/**
+ * A word's stem, roughly: enough that "updating", "updated" and "updates" meet
+ * "update", and "planned" meets "plan". It only has to be the same on both
+ * sides (the pages and the question), not correct.
+ */
+export function stem(word: string): string {
+  let w = word;
+  if (w.length <= 3 || /^\d/.test(w)) return w;
+  if (w.length > 4 && w.endsWith("ies")) w = `${w.slice(0, -3)}y`;
+  else if (w.endsWith("sses")) w = w.slice(0, -2);
+  else if (w.endsWith("s") && !/(ss|us|is)$/.test(w)) w = w.slice(0, -1);
+  if (w.length > 5 && w.endsWith("ing")) w = w.slice(0, -3);
+  else if (w.length > 4 && w.endsWith("ed")) w = w.slice(0, -2);
+  if (w.length > 4 && w.endsWith("e")) w = w.slice(0, -1);
+  if (w.length > 3 && /([b-df-hj-np-tv-z])\1$/.test(w)) w = w.slice(0, -1);
+  return w;
 }
 
-/** The words of a text that carry meaning, lower-cased, accents folded, plural folded. */
+/** The words of a text that carry meaning: lower-cased, accents folded, stemmed. */
 export function tokenize(text: string): string[] {
   const words =
     text
       .toLowerCase()
       .normalize("NFKD")
-      .replace(/[̀-ͯ]/g, "")
+      .replace(/[\u0300-\u036f]/g, "")
       .match(/[a-z0-9]+/g) ?? [];
   return words.filter((w) => w.length > 1 && !STOP.has(w)).map(stem);
+}
+
+/**
+ * What a visitor says, and what the pages call it. A question about something
+ * that "broke" is a question about rolling back; one about "money" is about
+ * price. Added to the question's words only, never to the pages'.
+ */
+const ALSO: Record<string, string[]> = {};
+for (const [said, written] of [
+  [
+    "break broke broken breaking fail fails failed wrong crash crashed undo revert restore rollback",
+    "rollback roll generation",
+  ],
+  ["cost costs price prices pricing pay paid money free fee", "cost price free"],
+  ["delete remove erase unsubscribe", "delete remove"],
+] as const) {
+  for (const word of said.split(" ")) ALSO[stem(word)] = written.split(" ").map(stem);
+}
+
+/** The question's words, with what the pages call the same thing. */
+export function queryTerms(query: string): string[] {
+  const terms = new Set<string>();
+  for (const term of tokenize(query)) {
+    terms.add(term);
+    for (const other of ALSO[term] ?? []) terms.add(other);
+  }
+  return [...terms];
 }
 
 const K1 = 1.4;
@@ -80,6 +121,8 @@ export function createRetriever(passages: readonly Passage[]) {
     add(passage.text, 1);
     add(passage.heading, HEADING_WEIGHT - 1); // the heading is the text's first line already
     add(passage.title, 1);
+    // An anchor is the page's own one-word name for the section (#pricing).
+    if (passage.anchor) add(passage.anchor.replace(/[-_]/g, " "), 2);
     return { passage, tf, length };
   });
   const df = new Map<string, number>();
@@ -87,7 +130,7 @@ export function createRetriever(passages: readonly Passage[]) {
   const average = docs.reduce((sum, doc) => sum + doc.length, 0) / Math.max(1, docs.length);
 
   return function search(query: string, limit = 5): Hit[] {
-    const terms = [...new Set(tokenize(query))].filter((term) => df.has(term));
+    const terms = queryTerms(query).filter((term) => df.has(term));
     if (terms.length === 0) return [];
     const scored: Hit[] = [];
     for (const doc of docs) {
