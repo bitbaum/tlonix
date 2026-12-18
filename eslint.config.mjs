@@ -26,7 +26,8 @@ const eslintConfig = defineConfig([
     rules: { "no-console": "off" },
   },
   // site/ is the site agent's (checked by scripts/check-assets.mjs); public/ is
-  // its staged copy.
+  // its staged copy. distro/ is the Nix side: QML and its scripts, checked by
+  // .github/workflows/distro.yml, not JavaScript this app runs.
   globalIgnores([
     ".next/**",
     "out/**",
@@ -37,6 +38,7 @@ const eslintConfig = defineConfig([
     "public/**",
     "client/**",
     "browser-check/**",
+    "distro/**",
   ]),
 ]);
 

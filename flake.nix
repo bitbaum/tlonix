@@ -1,0 +1,87 @@
+{
+  description = "Tlonix: a NixOS whose desktop follows the real sky. The module, the sky wallpaper, and the tests that check them.";
+
+  # The package set Tlonix is built and tested against. The Nix code lives in
+  # distro/; the rest of this repository is the website.
+  inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
+
+  outputs =
+    { self, nixpkgs }:
+    let
+      inherit (nixpkgs) lib;
+      systems = [
+        "x86_64-linux"
+        "aarch64-linux"
+      ];
+      forEach = f: lib.genAttrs systems (system: f system nixpkgs.legacyPackages.${system});
+    in
+    {
+      # imports = [ tlonix.nixosModules.tlonix ];  tlonix.enable = true;
+      nixosModules.tlonix = ./distro/modules/tlonix.nix;
+      nixosModules.default = self.nixosModules.tlonix;
+
+      packages = forEach (
+        system: pkgs: rec {
+          # The wallpaper, for NixOS or Home Manager: add it to your packages.
+          sky = pkgs.callPackage ./distro/pkgs/sky { };
+          # The wallpaper as one archive, for kpackagetool6 on any distribution.
+          sky-plasmoid = pkgs.callPackage ./distro/pkgs/sky/plasmoid.nix { inherit sky; };
+          # nix run github:bitbaum/tlonix#install-sky
+          install-sky = pkgs.callPackage ./distro/pkgs/sky/install.nix { inherit sky-plasmoid; };
+          # The colour schemes and the program that switches them by the sun.
+          look = pkgs.callPackage ./distro/pkgs/look { inherit sky; };
+          default = sky;
+        }
+      );
+
+      apps = forEach (
+        system: pkgs: {
+          install-sky = {
+            type = "app";
+            program = lib.getExe self.packages.${system}.install-sky;
+            meta.description = "Install the Tlonix Sky wallpaper for the current user of a Plasma 6 desktop";
+          };
+        }
+      );
+
+      # nix flake init -t github:bitbaum/tlonix
+      templates.default = {
+        path = ./distro/template;
+        description = "A NixOS machine that is Tlonix: your existing configuration plus three lines";
+        welcomeText = ''
+          # Tlonix
+
+          `flake.nix` is here. It builds your machine from the
+          `configuration.nix` next to it (the one NixOS made when it was
+          installed) and adds Tlonix. If this folder is not `/etc/nixos`,
+          copy `configuration.nix` and `hardware-configuration.nix` here first.
+
+          Build it and switch to it:
+
+              sudo nixos-rebuild switch --flake .#tlonix
+
+          Log out and in again to see the desktop. To go back:
+
+              sudo nixos-rebuild switch --rollback --no-reexec
+
+          What it changes, how to check it and how to undo it:
+          https://github.com/bitbaum/tlonix/blob/main/docs/install.md
+        '';
+      };
+
+      checks = forEach (
+        system: pkgs:
+        import ./distro/tests {
+          inherit
+            pkgs
+            lib
+            system
+            self
+            nixpkgs
+            ;
+          packages = self.packages.${system};
+          module = self.nixosModules.tlonix;
+        }
+      );
+    };
+}

@@ -1,0 +1,172 @@
+name: Distro
+
+# The Nix side of this repository: the Tlonix module, the sky wallpaper and
+# their tests (flake.nix, distro/). The website has its own workflow (ci.yml)
+# and neither runs for the other's files.
+#
+# Every claim in distro/README.md and docs/install.md is checked here, by the
+# command the page names:
+#   - the flake evaluates for both kinds of computer (x86_64, aarch64);
+#   - the wallpaper builds on both, its shader compiled from source, draws in
+#     software, and installs for a user, on Ubuntu, with `nix run`;
+#   - the Sun and the Moon are where an ephemeris says, and the network
+#     ledger is complete;
+#   - the template evaluates to a whole system;
+#   - a virtual machine with `tlonix.enable = true` boots to the desktop with
+#     the sky as its wallpaper, follows the sun, rolls back, and can be left;
+#   - a plain NixOS in a virtual machine becomes Tlonix by the commands the
+#     page gives, and goes back.
+#
+# Packages come from the public NixOS cache. A store cache was left out on
+# purpose: restoring several gigabytes from GitHub's cache takes as long as
+# fetching them from cache.nixos.org.
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "distro/**"
+      - "flake.nix"
+      - "flake.lock"
+      - ".github/workflows/distro.yml"
+  push:
+    branches: [main]
+    paths:
+      - "distro/**"
+      - "flake.nix"
+      - "flake.lock"
+      - ".github/workflows/distro.yml"
+  workflow_dispatch: {}
+
+# On main the group is keyed per COMMIT: a newer merge must never cancel an
+# older commit's run (fleet templates/ci).
+concurrency:
+  group: distro-${{ github.ref }}-${{ github.ref == 'refs/heads/main' && github.sha || 'branch' }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  sky:
+    name: sky (${{ matrix.system }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - system: x86_64-linux
+            runner: ubuntu-latest
+          - system: aarch64-linux
+            runner: ubuntu-24.04-arm
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    concurrency:
+      group: distro-sky-${{ matrix.system }}-${{ github.ref }}-${{ github.ref == 'refs/heads/main' && github.sha || 'branch' }}
+      cancel-in-progress: true
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: cachix/install-nix-action@v32.1.1
+
+      # Everything the flake offers, for both kinds of computer, without
+      # building it: a mistake in the module or a package stops here.
+      - name: Evaluate the flake for both systems
+        run: nix flake check --all-systems --no-build
+
+      - name: Build the wallpaper, its archive, the installer and the look
+        run: nix build .#sky .#sky-plasmoid .#install-sky .#look --no-link --print-out-paths -L
+
+      - name: Check the installer, the sun, the options, the ledger and the drawing
+        run: |
+          set -euo pipefail
+          nix build -L \
+            ".#checks.${{ matrix.system }}.sky-install" \
+            ".#checks.${{ matrix.system }}.look" \
+            ".#checks.${{ matrix.system }}.astro" \
+            ".#checks.${{ matrix.system }}.options" \
+            ".#checks.${{ matrix.system }}.ledger" \
+            ".#checks.${{ matrix.system }}.preview" --no-link
+          nix build ".#checks.${{ matrix.system }}.preview" -o preview
+          nix build .#sky-plasmoid -o plasmoid
+          # The measured numbers the README quotes.
+          cat "$(nix build ".#checks.${{ matrix.system }}.astro" --no-link --print-out-paths)"
+          cat "$(nix build ".#checks.${{ matrix.system }}.ledger" --no-link --print-out-paths)"
+
+      # The command a person on another distribution types, run on one.
+      - name: Install the sky for this user, as a stranger would
+        run: |
+          set -euo pipefail
+          nix run .#install-sky
+          test -s "$HOME/.local/share/plasma/wallpapers/com.tlonix.sky/metadata.json"
+          test -s "$HOME/.local/share/plasma/wallpapers/com.tlonix.sky/contents/shaders/sky.frag.qsb"
+          nix run .#install-sky -- remove
+          test ! -e "$HOME/.local/share/plasma/wallpapers/com.tlonix.sky"
+
+      # `nix flake init -t`, then the whole system it describes is evaluated
+      # (not built) against this commit's module and today's NixOS 26.11.
+      - name: The template gives a system that evaluates
+        if: matrix.system == 'x86_64-linux'
+        run: |
+          set -euo pipefail
+          repo="$PWD"
+          host="$(mktemp -d)"
+          cd "$host"
+          nix flake init -t "$repo"
+          cp "$repo/distro/tests/template-configuration.nix" configuration.nix
+          nix build .#nixosConfigurations.tlonix.config.system.build.toplevel \
+            --override-input tlonix "path:$repo" --dry-run
+          nix eval --raw .#nixosConfigurations.tlonix.config.system.nixos.variant_id \
+            --override-input tlonix "path:$repo" | grep -qx tlonix
+
+      - name: Keep the pictures and the archive
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: sky-${{ matrix.system }}
+          path: |
+            preview/*.png
+            plasmoid/*.tar.gz
+          if-no-files-found: ignore
+          retention-days: 30
+
+  desktop:
+    name: ${{ matrix.test }} (virtual machine)
+    strategy:
+      fail-fast: false
+      matrix:
+        # desktop: Tlonix boots, shows the sky, follows the sun, rolls back.
+        # becomes: a plain NixOS is turned into Tlonix by the documented
+        #          commands, and back.
+        test: [desktop, becomes]
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    concurrency:
+      group: distro-${{ matrix.test }}-${{ github.ref }}-${{ github.ref == 'refs/heads/main' && github.sha || 'branch' }}
+      cancel-in-progress: true
+    steps:
+      - uses: actions/checkout@v7
+
+      # Installs Nix and opens /dev/kvm to this user, so the virtual machine
+      # runs on the processor instead of being emulated.
+      - uses: cachix/install-nix-action@v32.1.1
+        with:
+          enable_kvm: true
+          extra_nix_config: |
+            system-features = nixos-test benchmark big-parallel kvm
+
+      - name: The runner can run a virtual machine
+        run: |
+          set -euo pipefail
+          ls -l /dev/kvm
+          test -r /dev/kvm && test -w /dev/kvm
+
+      - name: Boot the machine and run the test
+        run: nix build ".#checks.x86_64-linux.${{ matrix.test }}" -L -o result
+
+      - name: Keep the pictures of the screen
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: ${{ matrix.test }}
+          path: result/*.png
+          if-no-files-found: ignore
+          retention-days: 30

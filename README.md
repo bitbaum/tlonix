@@ -4,7 +4,10 @@ Tlonix is a Linux distribution built on NixOS. It is early: the ideas are
 further along than the code.
 
 This repository holds its website, served at
-[tlonix.orangecat.ch](https://tlonix.orangecat.ch).
+[tlonix.orangecat.ch](https://tlonix.orangecat.ch), and the distribution
+itself as far as it exists: version 0.1, a NixOS module and the sky wallpaper
+([`docs/install.md`](docs/install.md) to install it, [`distro/`](distro/README.md)
+for how it is built and checked).
 
 ## What is here
 
@@ -27,6 +30,12 @@ This repository holds its website, served at
     switched on.
 - `docs/privacy.md` is the privacy text: what is stored, why, and how to
   delete it.
+- `distro/`, with `flake.nix` and `flake.lock` beside this file, is Tlonix
+  0.1 as a Nix flake: the module, the sky, a template and their tests. It
+  shares nothing with the website's code: the website's checks skip it, and
+  it has its own workflow (`.github/workflows/distro.yml`) that runs only
+  when it changes. `docs/install.md` is its page for people, and the guide
+  can quote it like any other file in `docs/`.
 
 ## Run it
 

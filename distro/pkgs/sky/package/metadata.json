@@ -1,0 +1,12 @@
+{
+  "KPackageStructure": "Plasma/Wallpaper",
+  "KPlugin": {
+    "Id": "com.tlonix.sky",
+    "Name": "Tlonix Sky",
+    "Description": "The sky over you, now: the real sun, moon, stars and weather for your place and hour.",
+    "Authors": [{ "Name": "Cato" }],
+    "Version": "0.1.0",
+    "Website": "https://github.com/bitbaum/tlonix"
+  },
+  "X-Plasma-MainScript": "ui/main.qml"
+}
