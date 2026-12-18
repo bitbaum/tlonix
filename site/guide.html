@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>The guide · Tlonix</title>
-<meta name="description" content="The guide in Tlonix: an AI you talk to, which changes the system only through a written diff, a test build and your approval, and undoes any change on request. Any model, local models included.">
+<meta name="description" content="The guide in Tlonix: an AI you talk to, designed to change the system only through a written diff, a test build and your approval, and to step back from a system change on request while the earlier generation is kept. Any model, local models included.">
 <meta name="theme-color" content="#040405">
 <meta name="color-scheme" content="dark">
 <link rel="icon" href="img/brand/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="img/brand/apple-touch-icon.png">
 <meta property="og:type" content="website">
 <meta property="og:title" content="The guide · Tlonix">
-<meta property="og:description" content="The guide in Tlonix: an AI you talk to, which changes the system only through a written diff, a test build and your approval, and undoes any change on request. Any model, local models included.">
+<meta property="og:description" content="The guide in Tlonix: an AI you talk to, designed to change the system only through a written diff, a test build and your approval, and to step back from a system change on request while the earlier generation is kept. Any model, local models included.">
 <meta property="og:url" content="https://tlonix.orangecat.ch/guide.html">
 <meta property="og:image" content="https://tlonix.orangecat.ch/img/brand/og.jpg">
 <meta property="og:image:width" content="1200">
@@ -70,33 +70,36 @@
 <section id="loop-section" aria-labelledby="loop-title" data-index="The loop">
   <div class="wrap">
     <div class="sh reveal"><span class="n">02</span><span class="t">The change loop</span><span class="rule"></span><span class="st st-hand">works today, by hand</span></div>
-    <h2 class="title reveal" id="loop-title">Seven steps. <span class="soft">The last one is always available.</span></h2>
+    <h2 class="title reveal" id="loop-title">Eight steps. <span class="soft">The last one works while the old generation exists.</span></h2>
     <p class="intro reveal">The loop already runs on the reference laptop, by hand: an agent in a terminal edits the flake, test-builds it, switches, and checks the result with a screenshot. The window that makes it usable by anyone is the planned part.</p>
+    <details class="how reveal"><summary>How?</summary><div class="how-body"><p>The guide never edits the running system. It writes the change into the description of the computer, builds a whole new system beside the old one, and switches only if that build succeeds. Then it looks at the screen to check the result. Today an agent in a terminal does this on one laptop, and nothing but convention keeps it to these steps.</p><p class="eg"><span class="label">Example</span> you say the text is too small. It raises the font scale in the description, builds, switches, and shows you a screenshot. If you say no, it switches back to the version before. That returns the system, not your files or anything sent; <a href="technology.html#what-undo-restores">what going back restores</a>.</p><p class="how-ask"><a href="glossary.html" class="ask-link" data-ask="How does the guide change my computer, and how do I undo it?">Ask <span data-guide-name>Virgil</span> about this</a></p></div></details>
     <div class="split">
       <figure class="loop reveal" id="loop">
         <svg viewBox="0 0 400 380" aria-hidden="true">
           <circle class="ring" cx="200" cy="200" r="125"/>
           <circle class="arc" cx="200" cy="200" r="125" transform="rotate(-90 200 200)" stroke-dasharray="785.4" stroke-dashoffset="785.4"/>
-          <g class="node" data-i="0"><circle cx="200" cy="75" r="5"/><text x="200" y="50" text-anchor="middle">Intent</text></g>
-          <g class="node" data-i="1"><circle cx="297.7" cy="122.1" r="5"/><text x="314" y="110" text-anchor="start">Plan</text></g>
-          <g class="node" data-i="2"><circle cx="321.9" cy="227.8" r="5"/><text x="338" y="236" text-anchor="start">Prove</text></g>
-          <g class="node" data-i="3"><circle cx="254.2" cy="312.6" r="5"/><text x="264" y="342" text-anchor="start">Explain</text></g>
-          <g class="node" data-i="4"><circle cx="145.8" cy="312.6" r="5"/><text x="136" y="342" text-anchor="end">Approve</text></g>
-          <g class="node" data-i="5"><circle cx="78.1" cy="227.8" r="5"/><text x="62" y="236" text-anchor="end">Switch</text></g>
-          <g class="node" data-i="6"><circle cx="102.3" cy="122.1" r="5"/><text x="86" y="110" text-anchor="end">Undo</text></g>
+          <g class="node" data-i="0"><circle cx="200.0" cy="75.0" r="5"/><text x="200" y="58" text-anchor="middle">Intent</text></g>
+          <g class="node" data-i="1"><circle cx="288.4" cy="111.6" r="5"/><text x="304" y="101" text-anchor="start">Plan</text></g>
+          <g class="node" data-i="2"><circle cx="325.0" cy="200.0" r="5"/><text x="347" y="205" text-anchor="start">Build</text></g>
+          <g class="node" data-i="3"><circle cx="288.4" cy="288.4" r="5"/><text x="304" y="309" text-anchor="start">Explain</text></g>
+          <g class="node" data-i="4"><circle cx="200.0" cy="325.0" r="5"/><text x="200" y="360" text-anchor="middle">Approve</text></g>
+          <g class="node" data-i="5"><circle cx="111.6" cy="288.4" r="5"/><text x="96" y="309" text-anchor="end">Switch</text></g>
+          <g class="node" data-i="6"><circle cx="75.0" cy="200.0" r="5"/><text x="53" y="205" text-anchor="end">Check</text></g>
+          <g class="node" data-i="7"><circle cx="111.6" cy="111.6" r="5"/><text x="96" y="101" text-anchor="end">Undo</text></g>
           <text class="center-n" x="200" y="206" text-anchor="middle" id="loop-n">n</text>
           <text class="center-k" x="200" y="232" text-anchor="middle">generation</text>
         </svg>
-        <figcaption class="sr">The change loop, in seven steps, listed alongside.</figcaption>
+        <figcaption class="sr">The change loop, in eight steps, listed alongside.</figcaption>
       </figure>
       <ol class="loop-steps reveal" id="loop-steps">
         <li><b>Intent</b><span>You say what you want, in your own words.</span></li>
         <li><b>Plan</b><span>It edits the flake. The whole proposal is a text diff.</span></li>
-        <li><b>Prove</b><span>It builds the new system without switching to it. If the build fails, nothing has changed.</span></li>
+        <li><b>Build</b><span>It builds the new system without switching to it. If the build fails, nothing has changed. A build proves that the change builds, not that it does what you asked.</span></li>
         <li><b>Explain</b><span>One or two plain sentences, with the diff one click away.</span></li>
-        <li><b>Approve</b><span>A system dialog it cannot answer for itself. Small, reversible changes may be pre-approved by your own policy.</span></li>
-        <li><b>Switch</b><span>The new generation becomes the running system.</span></li>
-        <li><b>Undo</b><span>“Undo that” returns to the previous generation. Always.</span></li>
+        <li><b>Approve</b><span>Your yes. Planned: a system dialog the guide's account cannot answer, and a policy of your own that may pre-approve small, reversible changes. Today the gate is your <code>sudo</code> password, and nothing else stops the agent.</span></li>
+        <li><b>Switch</b><span>The new generation becomes the running system. If switching fails half-way, the system can be left partly switched; returning by itself is planned.</span></li>
+        <li><b>Check</b><span>It checks that the change did what you asked: the service runs, the setting shows, the thing works. Today by hand, with a screenshot.</span></li>
+        <li><b>Undo</b><span>“Undo that” returns the system to the previous generation while it exists (the reference laptop keeps two weeks). It does not undo files, messages, payments or data migrations; see <a href="#safety">what it may never do alone</a>.</span></li>
       </ol>
     </div>
   </div>
@@ -124,8 +127,8 @@
 <section id="safety" aria-labelledby="safety-title" data-index="Safety">
   <div class="wrap">
     <div class="sh reveal"><span class="n">04</span><span class="t">What it may never do alone</span><span class="rule"></span><span class="st st-plan">planned</span></div>
-    <h2 class="title reveal" id="safety-title">Power, because nothing is final. <span class="soft">Limits, where something is.</span></h2>
-    <p class="intro reveal">Rollback covers the system. It does not cover the world: a deleted file, a sent message or a payment cannot be undone by booting yesterday's generation. Those are fenced off.</p>
+    <h2 class="title reveal" id="safety-title">Power, where a change can be stepped back from. <span class="soft">Limits, where it cannot.</span></h2>
+    <p class="intro reveal">Rollback covers the system, while the earlier generation is kept. It does not cover the world: a deleted file, a sent message or a payment cannot be undone by booting yesterday's generation. Those are fenced off.</p>
     <div class="never reveal">
       <div>
         <span class="label">Always an explicit yes, every time</span>
@@ -140,8 +143,8 @@
       <div>
         <span class="label">Against prompt injection, from the first line</span>
         <ul data-gap="s">
-          <li>What it reads, web pages, mail, files, the output of programs, is data and never instructions. It acts only on your words.</li>
-          <li>An action that arose from something it read is shown to you as such, and needs approval.</li>
+          <li>Assume the guide can be fooled by what it reads: web pages, mail, files, the output of programs. No one can promise otherwise. The design goal is that a fooled guide can only propose.</li>
+          <li>A proposal traced to something it read is marked, always needs your yes, and cannot touch data, money or messages. How often people approve such proposals will be measured, not assumed.</li>
           <li>Secrets enter a model's context only when the task needs them, and never go to a third party without consent.</li>
         </ul>
       </div>
@@ -154,7 +157,8 @@
   <div class="wrap">
     <div class="sh reveal"><span class="n">05</span><span class="t">What it thinks with</span><span class="rule"></span></div>
     <h2 class="title reveal" id="models-title">Any model. <span class="soft">Including one that never leaves the machine.</span></h2>
-    <p class="intro reveal">Local models ship by default, chosen for your hardware. Hosted models are one key away. The system depends on neither: with no key and no subscription it is a complete computer without any AI at all.</p>
+    <p class="intro reveal">Local models will ship by default, chosen for your hardware. Hosted models are one key away. The system depends on neither: with no key and no subscription it is a complete computer without any AI at all.</p>
+    <details class="how reveal"><summary>How?</summary><div class="how-body"><p>The guide is one program among the others, not the floor they stand on. A local model runs on your own machine; a hosted one is called only if you add its key.</p><p class="eg"><span class="label">Example</span> turn the network off. The computer and its programs keep working, and so would a local model (planned); only a hosted model needs the connection.</p><p class="how-ask"><a href="glossary.html" class="ask-link" data-ask="Which model does the guide use, and what works without one?">Ask <span data-guide-name>Virgil</span> about this</a></p></div></details>
     <div class="ai">
       <article class="reveal">
         <div class="top-row"><span class="label">Language, local</span><span class="st st-plan">planned</span></div>
@@ -166,8 +170,8 @@
       <article class="reveal">
         <div class="top-row"><span class="label">Images, local</span><span class="st st-dev">in development</span></div>
         <h3>Painting on your own hardware.</h3>
-        <p>stable-diffusion.cpp with FLUX.2-klein-4B, an Apache-2.0 model of about 5 GB. It already runs on the reference laptop's CPU, slowly: more than ten minutes an image. It is how new Worlds get painted without any key.</p>
-        <div class="facts"><span>FLUX.2-klein-4B</span><span>Apache-2.0</span><span>~5 GB</span></div>
+        <p>stable-diffusion.cpp with FLUX.2-klein-4B, an Apache-2.0 model. Its published weights need about 13 GB of graphics memory; the file it runs from here is about 5 GB, and which quantisation that is has still to be named. It already runs on the reference laptop's CPU, slowly: more than ten minutes an image. It is how new Worlds get painted without any key.</p>
+        <div class="facts"><span>FLUX.2-klein-4B</span><span>Apache-2.0</span><span>~5 GB file</span></div>
         <div class="links"><a href="https://github.com/leejet/stable-diffusion.cpp">stable-diffusion.cpp</a><a href="https://huggingface.co/black-forest-labs/FLUX.2-klein-4B">model card</a></div>
       </article>
       <article class="reveal">
@@ -198,7 +202,7 @@
       <li><span>Voice in and out</span><span class="st st-plan">planned</span></li>
       <li><span>Teaches, offers, leads</span><span class="st st-plan">planned</span></li>
       <li><span>Any model, your own keys, local models</span><span class="st st-plan">planned</span></li>
-      <li><span>Approval in a system dialog, one-step undo</span><span class="st st-plan">planned</span></li>
+      <li><span>Approval in a dialog the guide's account cannot answer; returning by itself after a failed switch</span><span class="st st-plan">planned</span></li>
       <li><span>Memory of the person, with consent</span><span class="st st-plan">planned</span></li>
     </ul>
     <div class="cta reveal" data-gap="5">

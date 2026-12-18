@@ -315,19 +315,19 @@ onPage(function loop(signal) {
   if (!fig) return;
   const nodes = $$(".node", fig), steps = $$("#loop-steps li"), arc = $(".arc", fig), n = $("#loop-n");
   if (!arc || !n) return;
-  const C = 785.4;
+  const C = 785.4, N = nodes.length;
   let i = 0, timer = null;
   function show(k) {
     nodes.forEach((el, j) => el.classList.toggle("on", j === k));
     steps.forEach((el, j) => el.classList.toggle("on", j === k));
-    arc.style.strokeDashoffset = String(C * (1 - (k + 1) / 7));
-    n.textContent = k < 5 ? "n" : k === 5 ? "n+1" : "n";
+    arc.style.strokeDashoffset = String(C * (1 - (k + 1) / N));
+    n.textContent = k === 5 || k === 6 ? "n+1" : "n"; // switch and check run on the new generation
   }
-  show(reduceMotion ? 6 : 0);
+  show(reduceMotion ? N - 1 : 0);
   if (reduceMotion) { arc.style.strokeDashoffset = "0"; return; }
   const io = new IntersectionObserver(([e]) => {
     clearInterval(timer);
-    if (e.isIntersecting) timer = setInterval(() => show((i = (i + 1) % 7)), 2600);
+    if (e.isIntersecting) timer = setInterval(() => show((i = (i + 1) % N)), 2600);
   });
   io.observe(fig);
   signal.addEventListener("abort", () => { io.disconnect(); clearInterval(timer); });
