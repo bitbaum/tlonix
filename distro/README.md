@@ -355,6 +355,7 @@ distro/pkgs/look/         the colour schemes (generated from Breeze by
                           and the script Plasma runs once per person
 distro/template/          what `nix flake init -t` writes
 distro/tests/             the checks
+distro/ci/install-nix.sh  how the workflow installs Nix on a GitHub runner
 ```
 
 The moon picture (`art/moon.png`) is made by `pkgs/sky/make-moon.py`; the

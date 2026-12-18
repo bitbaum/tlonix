@@ -17,9 +17,12 @@ name: Distro
 #   - a plain NixOS in a virtual machine becomes Tlonix by the commands the
 #     page gives, and goes back.
 #
-# Packages come from the public NixOS cache. A store cache was left out on
-# purpose: restoring several gigabytes from GitHub's cache takes as long as
-# fetching them from cache.nixos.org.
+# Nix is installed by distro/ci/install-nix.sh (the official installer, a
+# pinned version, its checksum checked), not by an action from the
+# Marketplace: this organisation allows only its own, GitHub's and verified
+# actions. Packages come from the public NixOS cache. A store cache was left
+# out on purpose: restoring several gigabytes from GitHub's cache takes as
+# long as fetching them from cache.nixos.org.
 on:
   pull_request:
     branches: [main]
@@ -65,7 +68,10 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - uses: cachix/install-nix-action@v32.1.1
+      - name: Install Nix
+        run: bash distro/ci/install-nix.sh
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
 
       # Everything the flake offers, for both kinds of computer, without
       # building it: a mistake in the module or a package stops here.
@@ -145,19 +151,12 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      # Installs Nix and opens /dev/kvm to this user, so the virtual machine
-      # runs on the processor instead of being emulated.
-      - uses: cachix/install-nix-action@v32.1.1
-        with:
-          enable_kvm: true
-          extra_nix_config: |
-            system-features = nixos-test benchmark big-parallel kvm
-
-      - name: The runner can run a virtual machine
-        run: |
-          set -euo pipefail
-          ls -l /dev/kvm
-          test -r /dev/kvm && test -w /dev/kvm
+      # Installs Nix and opens /dev/kvm, so the virtual machine runs on the
+      # processor instead of being emulated (the script fails if it cannot).
+      - name: Install Nix, with KVM
+        run: bash distro/ci/install-nix.sh kvm
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
 
       - name: Boot the machine and run the test
         run: nix build ".#checks.x86_64-linux.${{ matrix.test }}" -L -o result
