@@ -22,6 +22,7 @@
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="css/sky.css">
 <script src="brand.js"></script>
+<script src="js/tz-places.js"></script>
 <script src="js/astro.js"></script>
 <script src="js/theme.js"></script>
 <script>document.documentElement.classList.replace("no-js", "js")</script>
@@ -31,6 +32,7 @@
 <script src="js/molecules-data.js" defer></script>
 <script src="js/molecules.js" defer></script>
 <script src="js/place.js" defer></script>
+<script src="js/sky-data.js" defer></script>
 <script src="js/sky.js" defer></script>
 <script src="js/demos.js" defer></script>
 <script src="js/compare.js" defer></script>
@@ -75,7 +77,7 @@
         </li>
         <li data-n="04" data-layer="4" tabindex="0">
           <div class="row"><h3>The guide</h3><span class="legend-st"><span class="st st-hand">loop: works today, by hand</span><span class="st st-plan">window: planned</span></span></div>
-          <p>Voice or text, in a window one key away. It turns what you ask into a diff of the flake, proves it with a test build, asks, switches, and undoes on request. <a href="guide.html">The guide, and its safety model</a>.</p>
+          <p>Voice or text, in a window one key away. It turns what you ask into a diff of the flake, builds it to check that it builds, asks, switches, checks, and undoes on request, within the limits set out below. <a href="guide.html">The guide, and its safety model</a>.</p>
         </li>
         <li data-n="03" data-layer="3" tabindex="0">
           <div class="row"><h3><span data-brand></span> modules</h3><span class="legend-st"><span class="st st-today">look + defaults: works today</span><span class="st st-plan">shared module: planned</span></span></div>
@@ -100,7 +102,7 @@
   <div class="wrap">
     <div class="sh reveal"><span class="n">02</span><span class="t">A garden of forking paths</span><span class="rule"></span><span class="st st-today">works today</span></div>
     <h2 class="title reveal" id="gen-title">Every version of the system is kept. <span class="soft">Step back, then go another way.</span></h2>
-    <p class="intro reveal">A rebuild never edits the running system in place. It builds a complete new one beside it, then switches a single link. The old system is still there, whole, in the boot menu. Try it below: make changes, roll back, and change again. The abandoned path stays where it was.</p>
+    <p class="intro reveal">A rebuild never edits the running system in place. It builds a complete new one beside it, then switches a single link. The old system is still there, whole, in the boot menu, until it is cleaned up. Try it below: make changes, roll back, and change again. The abandoned path stays where it was.</p>
     <div class="gens reveal" id="gens" data-start="38">
       <div class="gens-head">
         <span class="label">Simulation, in your browser</span>
@@ -115,6 +117,16 @@
     </div>
     <p class="cite reveal">On the machine itself the two buttons are <code>sudo nixos-rebuild switch --flake .</code> and <code>sudo nixos-rebuild switch --rollback</code>. The reference laptop keeps fifteen generations in the boot menu and collects those older than two weeks, weekly.</p>
     <code class="check reveal">nixos-rebuild list-generations</code>
+    <div class="scope reveal" id="what-undo-restores">
+      <p class="plain">Going back restores the programs and the settings. It does not restore everything.</p>
+      <ul>
+        <li><b>Restored:</b> every program, every setting, the look, the services: all that the description says, while the earlier generation exists (two weeks on the reference laptop). <span class="st st-today">works today</span></li>
+        <li><b>Not restored:</b> settings changed inside apps, and data a service migrated forward when it was switched (a database upgraded to a new format stays upgraded).</li>
+        <li><b>A switch that fails half-way</b> can leave the system partly switched, with the new generation as the boot default. Going back by itself in that case is <span class="st st-plan">planned</span>.</li>
+        <li><b>Your own files</b> (documents, photos, mail) are not part of the description. They need snapshots and a backup. <span class="st st-plan">planned</span></li>
+        <li><b>Outside the computer:</b> an email that was sent, a file that was uploaded, a payment that was made cannot be undone by any computer.</li>
+      </ul>
+    </div>
   </div>
 </section>
 
@@ -125,7 +137,8 @@
     <div class="split">
       <div class="reveal">
         <p class="body">Everything the system contains lives in <code>/nix/store</code>, one directory per package, and each directory's name begins with a hash of everything that went into building it: the source, the compiler, the flags, every dependency, recursively. Change any input and the name changes. Two packages built from the same inputs have the same name on every machine in the world.</p>
-        <p class="body" data-gap="s">That one rule gives the system most of its properties. Versions never overwrite each other, so a generation can point at exactly the parts it was built with. A build can be checked on a second machine by comparing names and contents. And a result built elsewhere can be fetched instead of rebuilt, because its name already says what it is.</p>
+        <p class="body" data-gap="s">That one rule gives the system most of its properties. Versions never overwrite each other, so a generation can point at exactly the parts it was built with. A build can be checked on a second machine by comparing names and contents. And a result built elsewhere can be fetched instead of rebuilt, because its name says what it should have been built from, and the cache's signature vouches that it was.</p>
+    <details class="how reveal"><summary>How?</summary><div class="how-body"><p>The name is computed from the inputs before anything is built, so it is known in advance. If a machine somewhere has already built exactly those inputs, the result can be downloaded instead.</p><p class="eg"><span class="label">Example</span> change one build flag for Firefox, and its directory gets a new name. The old Firefox stays where it was, and the generation that used it still finds it.</p><p class="how-ask"><a href="glossary.html" class="ask-link" data-ask="What is the Nix store, and why does every package have a hash in its name?">Ask <span data-guide-name>Virgil</span> about this</a></p></div></details>
         <p class="body" data-gap="s">nixpkgs, the collection behind it, is among the largest there is (<a href="https://repology.org/repositories/statistics">Repology</a>).</p>
       </div>
       <figure class="storepath reveal" aria-label="Anatomy of a store path">
@@ -180,7 +193,7 @@
   <div class="wrap">
     <div class="sh reveal"><span class="n">05</span><span class="t">Compared, honestly</span><span class="rule"></span></div>
     <h2 class="title reveal" id="compare-title">Where it wins. <span class="soft">Where it doesn't.</span></h2>
-    <p class="intro reveal">Every system here is good at something. The rows say where each stands today, including where a Mac or Windows is simply better: apps, hardware polish, battery. Pick a system to set beside it. Under each criterion, “Evidence” opens the command that checks it and the sources.</p>
+    <p class="intro reveal">Every system here is good at something. The rows say where each stands today, including where a Mac or Windows is simply better: apps, hardware polish, battery. The table is dated 2026-12-18. Pick a system to set beside it. Under each criterion, “Evidence” opens the command that checks it and the sources.</p>
     <div class="compare-wrap reveal">
       <div class="legend" aria-hidden="true">
         <span><i class="v yes"></i>yes</span><span><i class="v part"></i>partly</span><span><i class="v no"></i>no</span><span><i class="v plan"></i>planned</span>

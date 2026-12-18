@@ -1,0 +1,47 @@
+{
+  "spec": 1,
+  "id": "cathedral",
+  "name": "Biomechanical cathedral",
+  "description": "A nave of vertebral ribs, open to the real sky, over a floor of still black water; one lamp after dark.",
+  "prompt": "a cathedral grown from bone and chrome, its ribs open to the sky",
+  "author": "Tlonix",
+  "licence": "MIT",
+  "status": "registered",
+  "tier": 1,
+  "music": [
+    "sacred",
+    "vast",
+    "strange"
+  ],
+  "composition": {
+    "landscape": {
+      "horizon": 0.3,
+      "fov": 0.48,
+      "safe": [
+        [
+          0.62,
+          0.06
+        ],
+        [
+          0.03,
+          0.06
+        ]
+      ]
+    },
+    "portrait": {
+      "horizon": 0.3,
+      "fov": 0.62,
+      "safe": [
+        [
+          0.06,
+          0.05
+        ],
+        [
+          0.06,
+          0.12
+        ]
+      ]
+    }
+  },
+  "preview": "preview.jpg"
+}

@@ -1,0 +1,47 @@
+{
+  "spec": 1,
+  "id": "lake",
+  "name": "Lake of stars",
+  "description": "Still water that holds the real sky, star for star, under old firs; one lit window on the far shore.",
+  "prompt": "a lake of stars under old firs",
+  "author": "Tlonix",
+  "licence": "MIT",
+  "tier": 2,
+  "composition": {
+    "landscape": {
+      "horizon": 0.36,
+      "fov": 0.42,
+      "safe": [
+        [
+          0.06,
+          0.12
+        ],
+        [
+          0.58,
+          0.12
+        ]
+      ]
+    },
+    "portrait": {
+      "horizon": 0.36,
+      "fov": 0.62,
+      "safe": [
+        [
+          0.07,
+          0.1
+        ],
+        [
+          0.07,
+          0.26
+        ]
+      ]
+    }
+  },
+  "preview": "preview.jpg",
+  "music": [
+    "still",
+    "nocturnal",
+    "vast"
+  ],
+  "status": "registered"
+}

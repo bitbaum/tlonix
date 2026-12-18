@@ -22,6 +22,7 @@
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="css/sky.css">
 <script src="brand.js"></script>
+<script src="js/tz-places.js"></script>
 <script src="js/astro.js"></script>
 <script src="js/theme.js"></script>
 <script>document.documentElement.classList.replace("no-js", "js")</script>
@@ -31,6 +32,7 @@
 <script src="js/molecules-data.js" defer></script>
 <script src="js/molecules.js" defer></script>
 <script src="js/place.js" defer></script>
+<script src="js/sky-data.js" defer></script>
 <script src="js/sky.js" defer></script>
 </head>
 <body>
@@ -43,24 +45,50 @@
   <div class="wrap">
     <p class="eyebrow"><span>Mission &amp; roadmap</span><span class="sep" aria-hidden="true"></span><span>IX</span></p>
     <h1 id="page-title">Where it is going, <em>and in what order.</em></h1>
-    <p class="lede">A short mission, a long horizon, and a roadmap ordered so that nothing on this site is said before it is true. Ambition is welcome here. Pretending is not.</p>
+    <p class="lede">A short mission, a long horizon, and a roadmap. We mark what works, what is planned and what is an idea, and we correct the page when we are shown wrong. Ambition is welcome here. Pretending is not.</p>
   </div>
 </section>
 
 <section id="mission" aria-labelledby="mission-title" data-index="Mission">
   <div class="wrap">
     <div class="sh reveal"><span class="n">01</span><span class="t">Mission</span><span class="rule"></span></div>
-    <h2 class="sr" id="mission-title">Mission, vision and method</h2>
-    <div class="mission-lines">
+    <h2 class="sr" id="mission-title">Mission, purpose, direction and method</h2>
+    <div class="mission-lines four">
       <article class="reveal"><span class="k">Mission</span>
-        <p class="big">Make the most capable computer also the easiest one, and let it belong entirely to the person using it.</p>
-        <p class="small">Capable, because the whole machine is a description a guide can change. Easy, because every change can be undone. Theirs, because nothing in it needs an account, a vendor's permission or a connection.</p></article>
-      <article class="reveal"><span class="k">Vision</span>
-        <p class="big">One description of a machine that runs on a laptop, a server or a robot, and improves itself one reversible step at a time.</p>
-        <p class="small">Compute flows between the machines you own and the ones you borrow. Identity and money are keys you hold. Hardware is chosen, repaired and passed on, not rented.</p></article>
-      <article class="reveal"><span class="k">Method</span>
-        <p class="big">Say only what is true, and mark everything else.</p>
-        <p class="small">Four status words, a command for every claim that can be checked, a dated log of every decision and who made it. A roadmap that moves only when the step before it works on a real machine.</p></article>
+        <p class="big">A computer that does what you say, and whose changes you can step back from.</p>
+        <p class="small">You tell it what you want in your own words. It makes the change, shows you what changed, and can put the system back in one step; your files and anything sent stay as they are (<a href="technology.html#what-undo-restores">what going back restores</a>). The system itself needs no account and works offline; the vendors' apps it ships need theirs, and are removable.</p>
+        <details class="how"><summary>How?</summary><div class="how-body"><p>Everything about your computer (its programs, its settings, its look) is written down in one text. The guide edits that text, the computer rebuilds itself from it, and the earlier versions are kept. Going back means choosing an earlier version.</p><p class="eg"><span class="label">Example</span> you say “install Blender”; one line is added to the text, the system is rebuilt beside the old one, and if you change your mind, the version from before is one step away while it is kept (two weeks on the reference laptop). Blender's own files in your home folder stay until you delete them.</p><p class="how-ask"><a href="glossary.html" class="ask-link" data-ask="How can a computer be impossible to break, and what exactly does going back restore?">Ask <span data-guide-name>Virgil</span> about this</a></p></div></details>
+        <p class="more"><a href="technology.html">How it works</a></p></article>
+      <article class="reveal"><span class="k">What it is for</span>
+        <p class="big">Making things.</p>
+        <p class="small">Describe a World and it appears on your desktop. Describe a program, a game or a picture and the guide builds it with you. What you make is a small text you can keep, change and share.</p>
+        <ul class="claims">
+          <li>Worlds from a sentence <span class="st st-dev">in development</span></li>
+          <li>Software built with the guide <span class="st st-today">works today, by hand</span></li>
+          <li>Sharing what you make <span class="st st-plan">planned</span></li>
+        </ul>
+        <details class="how"><summary>How?</summary><div class="how-body"><p>A World, a program or a setting is kept as a short description in the same text as the rest of the system. The guide writes it with you, builds it, and shows you the result before anything changes.</p><p class="eg"><span class="label">Example</span> “a lake at night under the real stars” becomes a World: a painting made on your own machine by a local image model, lit by the computed sky.</p><p class="how-ask"><a href="glossary.html" class="ask-link" data-ask="What can I make with the guide today, and what is still being built?">Ask <span data-guide-name>Virgil</span> about this</a></p></div></details>
+        <p class="more"><a href="worlds.html">Worlds</a> · <a href="guide.html">The guide</a></p></article>
+      <article class="reveal"><span class="k">Where it goes</span>
+        <p class="big">First your computer. Then all your machines. Then machines everywhere, working together.</p>
+        <ul class="claims long">
+          <li><p>The same written description can set up a laptop, a server or a robot. <span class="st st-today">works today on one laptop</span> <span class="st st-plan">servers and robots planned</span></p>
+            <details class="how"><summary>How?</summary><div class="how-body"><p>The description is split into what all your machines share and a small file for each machine's hardware. A new machine gets its own small file and builds the shared rest.</p><p class="eg"><span class="label">Example</span> the reference laptop is built from this description today; a robot would add a profile for its motors and sensors (ROS 2).</p><p class="how-ask"><a href="glossary.html" class="ask-link" data-ask="How can one description set up a laptop, a server and a robot?">Ask <span data-guide-name>Virgil</span> about this</a></p></div></details></li>
+          <li><p>Your machines share work between them. <span class="st st-plan">planned · by hand today</span></p>
+            <details class="how"><summary>How?</summary><div class="how-body"><p>Programs are built from exact recipes, so any of your machines can build for another and the result is the same. Heavy jobs go to whichever machine is free.</p><p class="eg"><span class="label">Example</span> the laptop asks the desktop at home to build a large program, then uses the result as if it had built it itself.</p><p class="how-ask"><a href="glossary.html" class="ask-link" data-ask="How do my own machines share work?">Ask <span data-guide-name>Virgil</span> about this</a></p></div></details></li>
+          <li><p>Later a machine can borrow power from someone else's and pay for it. <span class="st st-idea">idea</span></p>
+            <details class="how"><summary>How?</summary><div class="how-body"><p>A job and its exact recipe are sent to a machine that offers to run it, and a small payment settles it. Checking that the work was really done is not solved yet; the Orbis page says what is open.</p><p class="how-ask"><a href="glossary.html" class="ask-link" data-ask="How would borrowing computing power from a stranger work, and what is unsolved?">Ask <span data-guide-name>Virgil</span> about this</a></p></div></details></li>
+          <li><p>Your identity and your money are keys that you hold. <span class="st st-plan">planned</span></p>
+            <details class="how"><summary>How?</summary><div class="how-body"><p>A key is a secret number only your machine knows; with it your machine signs and pays without an account at anyone's service.</p><p class="how-ask"><a href="glossary.html" class="ask-link" data-ask="What does it mean that identity and money are keys I hold?">Ask <span data-guide-name>Virgil</span> about this</a></p></div></details></li>
+          <li><p>Hardware is something you can repair and pass on. <span class="st st-plan">planned</span></p>
+            <details class="how"><summary>How?</summary><div class="how-body"><p>Because the whole system is a description, a replaced or handed-on machine is not the end of the setup: the next one builds the same system from it. Your files come back from a backup, which is planned.</p><p class="how-ask"><a href="glossary.html" class="ask-link" data-ask="How does a written description make hardware easier to repair and pass on?">Ask <span data-guide-name>Virgil</span> about this</a></p></div></details></li>
+        </ul>
+        <p class="more"><a href="orbis.html">The Orbis</a> · <a href="hardware.html">Hardware</a></p></article>
+      <article class="reveal"><span class="k">How we keep ourselves honest</span>
+        <p class="big">Every feature carries one of four labels: works today, in development, planned, idea.</p>
+        <p class="small">Where a claim can be checked, we print the command we ran. Every decision is logged with its date, and an outside review of our claims is answered on the page it corrects.</p>
+        <details class="how"><summary>How?</summary><div class="how-body"><p>The labels come from one list kept with the project's documents; a page that says more than the list allows is a bug. The checks are the commands printed beside the claims in the manual.</p><p class="eg"><span class="label">Example</span> the manual's “Install from the flake” is marked works today, on one machine, and says that nobody else can install it yet.</p><p class="how-ask"><a href="glossary.html" class="ask-link" data-ask="How do the four labels work, and where are the decisions logged?">Ask <span data-guide-name>Virgil</span> about this</a></p></div></details>
+        <p class="more"><a href="manual.html">The manual</a></p></article>
     </div>
   </div>
 </section>
@@ -79,12 +107,12 @@
 
     <ol class="principles">
       <li class="reveal"><h3>You own everything.</h3><p>Keys, data, configuration and the model you choose. Everything we provide can be replaced by something you bring.</p></li>
-      <li class="reveal"><h3>Private by default.</h3><p>No telemetry. Every network call the system makes is listed, with what it sends: <a href="manual.html#ledger">the ledger</a>.</p></li>
+      <li class="reveal"><h3>Private by default.</h3><p>Our own code sends nothing except the weather request. <a href="manual.html#ledger">The ledger</a> lists the network calls we have found so far, with what they send; it is not yet complete, and a test that captures the actual traffic is planned.</p></li>
       <li class="reveal"><h3>Secure by construction. <span class="st st-plan">planned</span></h3><p>Full-disk encryption on by default with the installer; secrets encrypted at rest; the guide designed against prompt injection from the first line.</p></li>
       <li class="reveal"><h3>Several names, if you like. <span class="st st-idea">idea</span></h3><p>Pseudonymity and heteronymity are first-class: several identities, never linked unless you ask.</p></li>
-      <li class="reveal"><h3>Open source, open weights.</h3><p>The distribution is open source. Local open-weight models work as fully as hosted ones. Proprietary apps are allowed, labelled, and yours to remove.</p></li>
-      <li class="reveal"><h3>Every claim is checkable.</h3><p>Anything said here comes with a command, a config line or a measurement you can run. No fake numbers, no fake statuses.</p></li>
-      <li class="reveal"><h3>Reversible by default.</h3><p>Anything you or the guide change can be undone, because every change is a generation.</p></li>
+      <li class="reveal"><h3>Open source, open weights.</h3><p>The distribution will be open source; its licence is not chosen yet. Local open-weight models are meant to work as fully as hosted ones <span class="st st-plan">planned</span>. Proprietary apps are allowed, labelled, and yours to remove.</p></li>
+      <li class="reveal"><h3>Every claim comes with the command we ran.</h3><p>You will be able to run them when the configuration is published; until then they are our word. No fake numbers, no fake statuses.</p></li>
+      <li class="reveal"><h3>Reversible where the system is concerned.</h3><p>A change to the description is a generation and can be stepped back from. Files, app data and anything sent are not, and are guarded differently: <a href="technology.html#what-undo-restores">what going back restores</a>.</p></li>
       <li class="reveal"><h3>Opinionated.</h3><p>Strong, beautiful defaults that work out of the box. Anything can be changed by asking.</p></li>
     </ol>
   </div>
@@ -98,13 +126,13 @@
       <figcaption>I. J. Good, <a href="https://doi.org/10.1016/S0065-2458(08)60418-0">Speculations Concerning the First Ultraintelligent Machine</a>, 1965</figcaption>
     </figure>
     <h2 class="title reveal" id="roadmap-title">From one laptop to the horizon.</h2>
-    <p class="intro reveal">Ordered so that everything this site says is already true when it says it. Each chapter starts only when the one before it works on a real machine.</p>
+    <p class="intro reveal">Each chapter starts only when the one before it works on a real machine. Every status is marked; when a page claims more than is true, we correct it.</p>
 
     <div class="future">
       <article class="chapter reveal">
         <div class="when"><b>I</b>Now · in progress</div>
         <div><h3>One reference laptop that is already the system.</h3>
-          <p class="story">The flake with Home Manager, the desktop AI apps with verified vendor packages, <span data-brand></span> Sky with the real sun, weather, moon, stars, constellations, Milky Way and molecules, colour schemes switched by the sun, and the documentation.</p></div>
+          <p class="story">The flake with Home Manager, the desktop AI apps from vendor packages checked by hand, <span data-brand></span> Sky with the sun, the weather, the moon's phase, stars, constellations, the Milky Way and molecules, colour schemes switched by the sun, and the documentation.</p></div>
         <div><ul class="statlist">
           <li><span>Flake, apps, the living sky, the docs</span><span class="st st-today">works today</span></li>
           <li><span>The first painted World, keyed and alive</span><span class="st st-dev">in development</span></li>
@@ -150,12 +178,12 @@
         <div class="when"><b>V</b>Horizon</div>
         <div><h3>Robots, compute, and a system that improves itself.</h3>
           <p class="story">The flake that describes a laptop can describe a server or a robot, so one system runs on all three. Machines lend each other power and check each other's results: your own first, then <a href="orbis.html">the Orbis</a>. Bitcoin, IPFS and zero-knowledge proofs come in where each solves a concrete problem, and not before.</p>
-          <p class="story">And the system improves itself through its guide. Every improvement is a diff, a test build and a generation, so the loop can run as fast as it likes and still be undone in one step. Recursive self-improvement, with a boot menu.</p></div>
+          <p class="story">And the system improves itself through its guide. Every improvement is a diff, a test build and a generation, so each step can be undone. We call that reversible self-configuration; the intelligence doing it is not modified by it.</p></div>
         <div><ul class="statlist">
           <li><span>The same system on laptops, servers, robots</span><span class="st st-plan">planned</span></li>
           <li><span>Distributed compute across your machines</span><span class="st st-plan">planned</span></li>
           <li><span>Bitcoin, IPFS, zero-knowledge proofs</span><span class="st st-idea">idea</span></li>
-          <li><span>A system that improves itself, reversibly</span><span class="st st-idea">idea</span></li>
+          <li><span>A system that configures itself, reversibly</span><span class="st st-idea">idea</span></li>
         </ul></div>
       </article>
     </div>
@@ -171,7 +199,7 @@
     <div class="doors three">
       <a href="orbis.html" class="reveal"><span class="dn">Compute</span><h3>The Orbis</h3><p>Your machines build for each other first; then strangers' machines, checked by hash and paid per job. <span class="st st-plan">first stage planned</span></p></a>
       <a href="hardware.html" class="reveal"><span class="dn">Hardware</span><h3>Any body</h3><p>Second-hand made safe, open and repairable machines, a home node, and what lies deeper in the supply chain. <span class="st st-today">stage one: works today</span></p></a>
-      <a href="hardware.html#node" class="reveal"><span class="dn">Robotics</span><h3>The same text on a robot</h3><p>ROS 2 through nix-ros-overlay, simulation on the desktop, the same closure on the machine, rollback when an update misbehaves. <span class="st st-plan">profile planned</span></p></a>
+      <a href="hardware.html#node" class="reveal"><span class="dn">Robotics</span><h3>The same text on a robot</h3><p>ROS 2 through nix-ros-overlay, simulation on the desktop, the same description built for the robot's processor, rollback of the system when an update misbehaves. <span class="st st-plan">profile planned</span></p></a>
     </div>
   </div>
 </section>
@@ -195,7 +223,7 @@
   <div class="wrap">
     <div class="sh reveal"><span class="n">06</span><span class="t">Business</span><span class="rule"></span><span class="st st-idea">idea · proposed 2026-12-18</span></div>
     <h2 class="title reveal" id="pricing-title">The system is free, forever. <span class="soft">Services cost what they cost.</span></h2>
-    <p class="intro reveal">Every module, the guide and the look are free and open source, and fully usable without paying anything. Revenue comes only from services that cost real money to run, and that most people would rather not run themselves.</p>
+    <p class="intro reveal">Every module, the guide and the look will be free and open source (the licence is not chosen yet), and fully usable without paying anything. Revenue comes only from services that cost real money to run, and that most people would rather not run themselves.</p>
 
     <div class="apps-wrap reveal">
       <table class="biz">
@@ -203,7 +231,7 @@
         <tbody>
           <tr><th scope="row">AI for the guide</th><td data-k="Free path">Your own keys, or a local model</td><td data-k="Paid path">Inference included: pooled access to strong models, no keys to manage</td></tr>
           <tr><th scope="row">Worlds</th><td data-k="Free path">Your own keys, a free generator, or a local model</td><td data-k="Paid path">New Worlds on request, plus a curated monthly collection</td></tr>
-          <tr><th scope="row">Backup and reincarnation</th><td data-k="Free path">Your own target: a disk, your own server, any S3</td><td data-k="Paid path">Encrypted storage we host; we see only ciphertext</td></tr>
+          <tr><th scope="row">Backup and reincarnation</th><td data-k="Free path">Your own target: a disk, your own server, any S3</td><td data-k="Paid path">Encrypted storage we host; we cannot read file names or contents</td></tr>
           <tr><th scope="row">Compute</th><td data-k="Free path">Your own machines as remote builders</td><td data-k="Paid path">Loki compute: borrow power when the laptop is weak</td></tr>
           <tr><th scope="row">Support</th><td data-k="Free path">The docs and the community</td><td data-k="Paid path">A human, and the guide with priority</td></tr>
           <tr><th scope="row">Hardware</th><td data-k="Free path">Install it yourself</td><td data-k="Paid path">evig machines sold with the system installed and tested</td></tr>
@@ -221,8 +249,8 @@
     <ol class="five">
       <li class="reveal"><div><b>Nothing in the system is crippled to sell the subscription.</b><span>Your own keys get exactly the features paid inference gets.</span></div></li>
       <li class="reveal"><div><b>Every paid service has a self-hosted alternative,</b><span>and it is documented.</span></div></li>
-      <li class="reveal"><div><b>Paid storage is end-to-end encrypted.</b><span>We cannot read it, and the site will say how to check that.</span></div></li>
-      <li class="reveal"><div><b>No telemetry, paid or free.</b><span>Billing knows the account, never the machine's contents.</span></div></li>
+      <li class="reveal"><div><b>Paid storage is end-to-end encrypted.</b><span>We cannot read file names or contents. We can see how much you store, when, and from which address; the site will say how to check that.</span></div></li>
+      <li class="reveal"><div><b>No telemetry in our code, paid or free.</b><span>Billing knows the account, never the machine's contents.</span></div></li>
       <li class="reveal"><div><b>Leaving is one step.</b><span>Export everything, point the system at your own services, and it keeps working.</span></div></li>
     </ol>
 

@@ -1,4 +1,4 @@
-// The Worlds page: a stage for one World at a time, under the real sky. Drawing belongs to TlonixWorlds (js/worlds.js);
+// The Worlds page: a stage for one World at a time, under the real sky. Drawing belongs to TlonixWorlds (worlds/adapter.js, the Worlds engine's seam);
 // this file is only the player around it: choosing, the hour, the chrome that gets out of the way, and the phone.
 onPage((signal) => {
   const stage = $(".wstage");
@@ -14,8 +14,18 @@ onPage((signal) => {
   // the long list in the sheet (phone), built from the same buttons
   $(".wlist", stage).innerHTML = buttons.map((b) => `<li><button type="button" class="wrow" data-world="${b.dataset.world}"><b>${esc($(".wname", b).textContent)}</b><span>${esc($(".wd", b).textContent)}</span></button></li>`).join("");
 
-  const today = (() => { const d = siteMoment().date; return worldOn(Math.floor((d.getTime() - d.getTimezoneOffset() * 60000) / 86400000))[0].slice(2); })();
-  buttons.forEach((b) => b.classList.toggle("today", b.dataset.world === today));
+  // today's World, by the engine's own rule (the desktop's too)
+  let today = null, touched = false;
+  const askedFor = location.hash.startsWith("#w-"); // a link to one World: that one, not today's
+  for (const ev of ["pointerdown", "keydown"]) stage.addEventListener(ev, () => { touched = true; }, { capture: true, signal });
+  todaysWorld().then((w) => {
+    if (signal.aborted || !w) return;
+    today = w.id;
+    buttons.forEach((b) => b.classList.toggle("today", b.dataset.world === today));
+    // the first World shown waited for nobody; if the visitor has not moved yet, today's takes its place
+    if (current && current !== today && !touched && !askedFor) show(today);
+    else if (current === today) { $(".wtoday", intro).hidden = false; say.textContent = say.textContent.replace(/^([^.]*)\./, "$1, today's World."); }
+  }).catch(() => {});
 
   // ------------------------------------------------------------------ words go where the World is calm, and never on the Moon
   function placeWords() {
@@ -35,6 +45,8 @@ onPage((signal) => {
       front ^= 1;
     }
     current = key;
+    document.documentElement.dataset.world = key; // the music listens (music.js)
+    document.dispatchEvent(new CustomEvent("tlonix:world", { detail: key }));
     const cv = cvs[front];
     cv.dataset.dir = String(dir);
     players[front].set(key);
@@ -133,14 +145,14 @@ onPage((signal) => {
 
   // ------------------------------------------------------------------ the headline greets once, then leaves the World to itself
   const told = setTimeout(() => stage.classList.add("told"), 6000);
-  signal.addEventListener("abort", () => { clearTimeout(told); clearTimeout(idleT); root.classList.remove("stage-idle"); });
+  signal.addEventListener("abort", () => { clearTimeout(told); clearTimeout(idleT); root.classList.remove("stage-idle"); delete root.dataset.world; });
 
   // ------------------------------------------------------------------ the sky drives everything
   const onState = (detail) => {
     st = { ...detail, moonCv: $(".sky-moon canvas", skyEl) };
     if (!current) {
       const fromHash = buttons.find((b) => `#w-${b.dataset.world}` === location.hash);
-      show(fromHash ? fromHash.dataset.world : today);
+      show(fromHash ? fromHash.dataset.world : today || ids[0]);
     } else players[front].state(st);
     players[front].frame(performance.now() / 1000);
     placeWords();

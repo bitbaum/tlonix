@@ -90,7 +90,7 @@ const PLAYER = `<div class="player mini" data-player data-fc-avoid hidden>
 <footer>
   <div class="wrap">
     <div class="foot-top">
-      <div class="foot-brand"><span class="foot-logo"><span class="emblem-wrap turning">${EMBLEM}</span>${WORDMARK}</span><p class="foot-line">Every version of you can come back.</p>${PLAYER}</div>
+      <div class="foot-brand"><a class="foot-logo" href="index.html" aria-label="Tlonix, home"><span class="emblem-wrap turning">${EMBLEM}</span>${WORDMARK}</a><p class="foot-line">Every version of you can come back.</p>${PLAYER}</div>
       <nav class="foot-cols" aria-label="Footer">${MENU.map((g) => `<div><span class="label">${esc(g.name)}</span><ul>${g.items.map((it) => `<li><a href="${it.href}">${esc(it.label)}</a></li>`).join("")}</ul></div>`).join("")}</nav>
     </div>
     <div class="foot-small">
@@ -135,6 +135,8 @@ const PLAYER = `<div class="player mini" data-player data-fc-avoid hidden>
     location.href = fallback;
     return false;
   };
+  // the guide's name, as the visitor called it (demos.js keeps it), wherever the page names it
+  onPage(() => { let n = ""; try { n = (localStorage.getItem("tlonix-guide-name") || "").slice(0, 24); } catch { /* none */ } if (n) $$("[data-guide-name]").forEach((e) => { e.textContent = n; }); });
   if (on("ask")) {
     // the panel itself is the server's (/ask/loader.js): it defines window.tlonixAskPanel(question?) and .close(),
     // mounts into #ask-root and sets html.ask-open; it survives soft navigation because this script does
@@ -199,6 +201,16 @@ const PLAYER = `<div class="player mini" data-player data-fc-avoid hidden>
     } catch { say(navigator.onLine ? "error" : "offline"); }
   });
 })();
+
+/* ------------------------------------------------------------------ sky windows: on a long page, the sky shows again between sections */
+// Two at most, at a third and two thirds of the way down, each a strip of the real sky (sky.js mounts it like any other).
+onPage(() => {
+  if ($(".hero") || $(".wstage") || $("section.stage")) return; // those pages are sky already
+  const secs = $$("main section").filter((s) => !s.parentElement.closest("section") && !s.matches(".band-top, .closing"));
+  if (secs.length < 5 || document.documentElement.scrollHeight < innerHeight * 5) return;
+  const at = secs.length >= 9 ? [Math.round(secs.length / 3), Math.round((secs.length * 2) / 3)] : [Math.round(secs.length / 2)];
+  for (const i of at) secs[i]?.insertAdjacentHTML("beforebegin", '<div class="sky-window" aria-hidden="true"><div class="sky" data-sky="band" data-mood="clear"></div></div>');
+});
 
 /* ------------------------------------------------------------------ small popovers (weather, what is playing): one button, one panel */
 onPage((signal) => $$("main button[aria-controls][aria-expanded]:not([data-own-pop])").forEach((btn) => {
@@ -303,37 +315,40 @@ onPage(function loop(signal) {
   if (!fig) return;
   const nodes = $$(".node", fig), steps = $$("#loop-steps li"), arc = $(".arc", fig), n = $("#loop-n");
   if (!arc || !n) return;
-  const C = 785.4;
+  const C = 785.4, N = nodes.length;
   let i = 0, timer = null;
   function show(k) {
     nodes.forEach((el, j) => el.classList.toggle("on", j === k));
     steps.forEach((el, j) => el.classList.toggle("on", j === k));
-    arc.style.strokeDashoffset = String(C * (1 - (k + 1) / 7));
-    n.textContent = k < 5 ? "n" : k === 5 ? "n+1" : "n";
+    arc.style.strokeDashoffset = String(C * (1 - (k + 1) / N));
+    n.textContent = k === 5 || k === 6 ? "n+1" : "n"; // switch and check run on the new generation
   }
-  show(reduceMotion ? 6 : 0);
+  show(reduceMotion ? N - 1 : 0);
   if (reduceMotion) { arc.style.strokeDashoffset = "0"; return; }
   const io = new IntersectionObserver(([e]) => {
     clearInterval(timer);
-    if (e.isIntersecting) timer = setInterval(() => show((i = (i + 1) % 7)), 2600);
+    if (e.isIntersecting) timer = setInterval(() => show((i = (i + 1) % N)), 2600);
   });
   io.observe(fig);
   signal.addEventListener("abort", () => { io.disconnect(); clearInterval(timer); });
   steps.forEach((el, k) => el.addEventListener("pointerenter", () => { i = k; show(k); }));
 });
 
-/* ------------------------------------------------------------------ today's world: a different one each day, the same for everyone that day */
-// The Worlds on worlds.html, in its order; scripts/check-assets.mjs fails if the two drift apart.
-const WORLDS = [["w-lake", "Lake of stars"], ["w-cathedral", "Biomechanical cathedral"], ["w-forest", "Enchanted forest"]];
-const worldOn = (day) => WORLDS[(Math.imul(day, 2654435761) >>> 0) % WORLDS.length];
+/* ------------------------------------------------------------------ today's World: the Worlds engine's own rule */
+// worlds/index.js holds the one definition (worldOfDay over the registry), which the desktop runs too, so the site
+// and the desktop name the same World on the same day. It is a module; this page asks for it once, when needed.
+let worldsIndex = null;
+const todaysWorld = () => (worldsIndex ||= import(new URL("worlds/index.js", document.baseURI).href)).then((m) => m.worldOfDay(siteMoment().date));
 
-onPage(function todayWorld() {
+onPage(function todayWorld(signal) {
   const hero = $("#hero-world");
   if (!hero) return;
-  const d = siteMoment().date, [id, name] = worldOn(Math.floor((d.getTime() - d.getTimezoneOffset() * 60000) / 86400000));
-  hero.href = `worlds.html#${id}`;
-  $("i", hero).textContent = name;
-  hero.hidden = false;
+  todaysWorld().then((w) => {
+    if (signal.aborted || !w) return;
+    hero.href = `worlds.html#w-${w.id}`;
+    $("i", hero).textContent = w.name;
+    hero.hidden = false;
+  }).catch(() => { /* no World named today: the line stays hidden */ });
 });
 
 /* ------------------------------------------------------------------ the dock folds to a small pill (the time and a play glyph), and remembers */

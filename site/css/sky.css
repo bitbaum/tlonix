@@ -22,12 +22,13 @@
   .sky-scrim { background: linear-gradient(to bottom, transparent 30%, rgba(var(--ground-rgb), 0.55) 52%, var(--color-ground) 96%); }
   [data-phase="day"] .sky-scrim { background: linear-gradient(to bottom, transparent 28%, rgba(var(--ground-rgb), 0.7) 50%, var(--color-ground) 94%); }
 }
-.sky-name {
-  position: absolute; z-index: 1; transform: translate(-50%, -50%); opacity: 0; transition: opacity 0.8s var(--ease);
+/* a figure's name: on a layer above the page, placed where the sky shows (sky.js) */
+.sky-label {
+  position: fixed; z-index: 35; pointer-events: none; padding: 0.2rem 0.4rem; transform: translate(-50%, -50%); opacity: 0; transition: opacity 0.8s var(--ease);
   font: 400 var(--step--2)/1 var(--font-mono); letter-spacing: 0.14em; text-transform: uppercase; white-space: nowrap;
   color: var(--color-text-muted);
 }
-.sky-name.on { opacity: 1; }
+.sky-label.on { opacity: 1; }
 
 /* the hour, in the visitor's hand (first page) */
 .sky-time { display: flex; align-items: center; gap: 0.75rem; pointer-events: auto; font: 400 var(--step--2)/1.2 var(--font-mono); letter-spacing: 0.06em; color: var(--color-text-faint); }
@@ -208,3 +209,8 @@
 @media (max-width: 899px) { .wtag { opacity: 0.8; } }
 @media (max-width: 640px) { .stage { padding-bottom: calc(4.5rem + env(safe-area-inset-bottom)); } } /* the music pill's own room below the controls */
 @media (max-width: 640px) { .stage[data-film] .stage-btns .btn:not(.primary) { display: none; } .stage[data-film] { padding-top: 4.5rem; } }
+
+/* a window in a long page: a strip where the sky shows again, fading in and out of the ground */
+.sky-window { position: relative; height: clamp(180px, 32vh, 340px); max-width: calc(var(--page) - 2 * var(--gutter, 1.5rem)); margin: var(--space-5, 4rem) auto; border-radius: var(--radius-card); isolation: isolate; overflow: hidden; }
+main > .sky-window { margin-inline: max(1rem, calc((100% - var(--page)) / 2 + 1.5rem)); }
+.sky-window::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: linear-gradient(to bottom, rgba(var(--ground-rgb), 0.5), transparent 35%, transparent 65%, rgba(var(--ground-rgb), 0.5)); box-shadow: inset 0 0 0 1px var(--color-line); border-radius: inherit; }

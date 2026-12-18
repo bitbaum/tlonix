@@ -22,6 +22,7 @@
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="css/sky.css">
 <script src="brand.js"></script>
+<script src="js/tz-places.js"></script>
 <script src="js/astro.js"></script>
 <script src="js/theme.js"></script>
 <script>document.documentElement.classList.replace("no-js", "js")</script>
@@ -31,6 +32,7 @@
 <script src="js/molecules-data.js" defer></script>
 <script src="js/molecules.js" defer></script>
 <script src="js/place.js" defer></script>
+<script src="js/sky-data.js" defer></script>
 <script src="js/sky.js" defer></script>
 <script src="js/bio.js" defer></script>
 </head>
@@ -55,7 +57,7 @@
     <h2 class="title reveal" id="open-title">One repository today. <span class="soft">More as the laptop becomes a distribution.</span></h2>
     <div class="split">
       <div class="reveal">
-        <p class="body">The public repository, <a href="https://github.com/bitbaum/tlonix">bitbaum/tlonix</a>, holds this website: plain HTML, CSS and JavaScript with no build step, the sky engine that draws the stars above every page, and a small server with no dependencies. <span class="st st-today">works today</span></p>
+        <p class="body">The public repository, <a href="https://github.com/bitbaum/tlonix">bitbaum/tlonix</a>, holds this website: plain HTML, CSS and JavaScript with no build step, the sky engine that draws the stars above every page, and the server behind its weather, sign-up and guide (a Next.js app with a Postgres database). <span class="st st-today">works today</span></p>
         <p class="body" data-gap="s">The distribution itself still lives as one laptop's configuration. Splitting it into a shared module that anyone can import, and a host file that stays personal, is the next step on the <a href="mission.html#roadmap">roadmap</a>; the modules will be published in the same place. <span class="st st-plan">planned</span></p>
       </div>
       <div class="reveal">
@@ -74,7 +76,7 @@
     <div class="sh reveal"><span class="n">02</span><span class="t">Ways to help</span><span class="rule"></span></div>
     <h2 class="title reveal" id="ways-title">Eight doors. <span class="soft">Each opens onto an issue you can write now.</span></h2>
     <div class="doors">
-      <a class="reveal" href="https://github.com/bitbaum/tlonix/issues/new?labels=enhancement"><span class="dn">Code</span><h3>The site and its sky</h3><p>The sky engine computes the sun, the moon, 147 stars in 27 figures and the Milky Way in a canvas. It can always be more true, and lighter. <span class="st st-today">works today</span></p></a>
+      <a class="reveal" href="https://github.com/bitbaum/tlonix/issues/new?labels=enhancement"><span class="dn">Code</span><h3>The site and its sky</h3><p>The sky engine computes the sun, the moon, the five bright planets, 9,096 catalogue stars with all 88 constellations, and the Milky Way in a canvas. It can always be more true, and lighter. <span class="st st-today">works today</span></p></a>
       <a class="reveal" href="https://github.com/bitbaum/tlonix/issues/new?labels=enhancement&amp;title=Module%3A%20"><span class="dn">Nix</span><h3>Modules and defaults</h3><p>Which defaults should every machine get, and which belong to one person? Proposals now; pull requests once the shared module exists. <span class="st st-plan">planned</span></p></a>
       <a class="reveal" href="https://github.com/bitbaum/tlonix/issues/new?labels=enhancement&amp;title=World%3A%20"><span class="dn">Worlds</span><h3>Painted places</h3><p>A World is a painting the real sky relights. Each needs its picture, its source and its licence recorded beside it. Your own work only. <span class="st st-dev">in development</span></p></a>
       <a class="reveal" href="https://github.com/bitbaum/tlonix/issues/new?labels=enhancement&amp;title=Music%3A%20"><span class="dn">Music</span><h3>Recordings</h3><p>Performances that are in the public domain or under an open licence, with the player's name and the source written down, as in the site's credits.</p></a>
@@ -133,10 +135,11 @@
 <section id="licence" aria-labelledby="licence-title" data-index="Licence">
   <div class="wrap">
     <div class="sh reveal"><span class="n">06</span><span class="t">Licence</span><span class="rule"></span></div>
-    <h2 class="title reveal" id="licence-title">Yours to use, as ours is.</h2>
+    <h2 class="title reveal" id="licence-title">The code is public. <span class="soft">The licence is being decided.</span></h2>
+    <p class="intro reveal">The repository has no licence file yet, and without one the default is all rights reserved. Proposed, until Cato decides: MIT for the code, CC BY 4.0 for the texts and the Worlds.</p>
     <div class="mission-lines">
-      <article class="reveal"><span class="k">Code</span><p class="small"><a href="https://opensource.org/license/mit">MIT</a>: use it, change it, sell it, keep the notice. A contribution is offered under the same terms.</p></article>
-      <article class="reveal"><span class="k">Words and art</span><p class="small"><a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>: the documentation, the pictures and the art drawn in code may be shared and changed, with credit.</p></article>
+      <article class="reveal"><span class="k">Code</span><p class="small">Proposed: <a href="https://opensource.org/license/mit">MIT</a>: use it, change it, sell it, keep the notice. A contribution would be offered under the same terms.</p></article>
+      <article class="reveal"><span class="k">Words and art</span><p class="small">Proposed: <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>: the documentation, the pictures, the Worlds and the art drawn in code could be shared and changed, with credit.</p></article>
       <article class="reveal"><span class="k">What we did not make</span><p class="small">Keeps its own licence: the fonts under the <a href="https://openfontlicense.org/">SIL Open Font License</a>, each recording as written in <a href="audio/CREDITS.txt">audio/CREDITS.txt</a>.</p></article>
     </div>
     <div class="cta reveal" data-gap="5">

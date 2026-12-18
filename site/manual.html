@@ -22,6 +22,7 @@
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="css/sky.css">
 <script src="brand.js"></script>
+<script src="js/tz-places.js"></script>
 <script src="js/astro.js"></script>
 <script src="js/theme.js"></script>
 <script>document.documentElement.classList.replace("no-js", "js")</script>
@@ -31,6 +32,7 @@
 <script src="js/molecules-data.js" defer></script>
 <script src="js/molecules.js" defer></script>
 <script src="js/place.js" defer></script>
+<script src="js/sky-data.js" defer></script>
 <script src="js/sky.js" defer></script>
 </head>
 <body>
@@ -43,7 +45,7 @@
   <div class="wrap">
     <p class="eyebrow"><span>Manual</span><span class="sep" aria-hidden="true"></span><span>VIII</span></p>
     <h1 id="page-title">The manual. <em>Every part of it checkable.</em></h1>
-    <p class="lede">Install, everyday use, keys, updates, the configuration file by file, troubleshooting, every network call, and how the sky is computed. Read from the reference laptop on 2026-12-18.</p>
+    <p class="lede">Install, everyday use, keys, updates, the configuration file by file, troubleshooting, the network calls we know of, and how the sky is computed. Read from the reference laptop on 2026-12-18.</p>
   </div>
 </section>
 
@@ -73,8 +75,8 @@
   <div class="prose">
 
 <section id="install" data-index="Install" aria-labelledby="install-title">
-  <h2 id="install-title"><span class="n">01 · <span class="st st-today">works today, for NixOS users</span></span>Install from the flake</h2>
-  <p class="lead">Until the installer exists, the way in is NixOS itself. The reference configuration is not public yet; its address comes with early access, and nothing here asks for an email.</p>
+  <h2 id="install-title"><span class="n">01 · <span class="st st-today">works today, on one machine</span></span>Install from the flake</h2>
+  <p class="lead">It works on one machine and is not yet installable by anyone else: the flake has one hard-coded host, user, keyboard and time zone, and it has been installed once. Until the installer exists, the way in is NixOS itself. The reference configuration is not public yet; its address comes with early access, and nothing here asks for an email.</p>
   <h3>Start from NixOS with flakes on</h3>
   <p>Install NixOS from the <a href="https://nixos.org/download/">official image</a>, then enable flakes:</p>
 <pre><span class="c"># /etc/nixos/configuration.nix</span>
@@ -99,7 +101,7 @@ home.packages = [ pkgs.blender ];
 
 <section id="apps" data-index="Apps" aria-labelledby="apps-title">
   <h2 id="apps-title"><span class="n">02 · <span class="st st-today">works today</span></span>Installing and removing apps</h2>
-  <p class="lead">Software is part of the description. To add an app, add a line and rebuild; to remove it, delete the line. Nothing lingers.</p>
+  <p class="lead">Software is part of the description. To add an app, add a line and rebuild; to remove it, delete the line. Its files in your home folder stay until you delete them; the package itself leaves the disk at the next garbage collection.</p>
 <pre><span class="c"># home/&lt;you&gt;.nix</span>
 home.packages = with pkgs; [
   blender
@@ -190,7 +192,7 @@ home.packages = with pkgs; [
     ├── default.nix           <i>vendor apps that exist only as .debs, with pinned hashes</i>
     └── electron-deb.nix      <i>repackages such a .deb for NixOS</i></div>
   <h3>flake.nix</h3>
-  <p>Two inputs, and Home Manager follows the system's nixpkgs so the two can never disagree. One output: <code>nixosConfigurations.nixos</code>, built from the host's configuration plus Home Manager as a NixOS module, so the user's setup is part of the same generation as the system's.</p>
+  <p>Two inputs, and Home Manager follows the system's nixpkgs so the two can never disagree. One output: <code>nixosConfigurations.nixos</code>, built from the host's configuration plus Home Manager as a NixOS module, so the declared part of the user's setup is in the same generation as the system's. Mutable files it links to, and settings changed inside apps, are not.</p>
 <pre>inputs = {
   nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
   home-manager = {
@@ -222,19 +224,20 @@ home-manager.backupFileExtension = "hm-bak";</pre>
     <li><strong>Intent.</strong> A sentence, by voice or text. Nothing runs.</li>
     <li><strong>Plan.</strong> An edit to the flake, and nothing else. The change is a diff a human can read.
 <pre><span class="p">$ </span>git -C ~/nixos-config diff</pre></li>
-    <li><strong>Prove.</strong> Build the new system without activating it. If the build fails, the running system has not been touched. Then compare the two closures, package by package.
+    <li><strong>Build.</strong> Build the new system without activating it. If evaluation or the build fails, the running system has not been touched. A build proves that the change builds, not that it works. Then compare the two closures, package by package.
 <pre><span class="p">$ </span>nixos-rebuild build --flake ~/nixos-config#nixos
 <span class="p">$ </span>nix store diff-closures /run/current-system ./result</pre></li>
     <li><strong>Explain.</strong> One or two plain sentences about what will change; the diff and the closure difference one click away.</li>
     <li><strong>Approve.</strong> Today: <code>sudo</code>, typed by the person. <span class="st st-plan">planned</span>: a polkit dialog that the guide's process has no right to answer, with a policy the person writes for small reversible changes.</li>
     <li><strong>Switch.</strong>
 <pre><span class="p">$ </span>sudo nixos-rebuild switch --flake ~/nixos-config#nixos</pre>
-      On the reference laptop the agent then checks the result the way a person would: it looks at a screenshot.</li>
-    <li><strong>Undo.</strong> Always one step:
+      It sets the boot default first and activates second, so if activation fails half-way the system is left partly switched; returning by itself is planned (a health check, and systemd's boot counting, not enabled on the reference laptop).</li>
+    <li><strong>Check.</strong> On the reference laptop the agent then checks the result the way a person would: it looks at a screenshot.</li>
+    <li><strong>Undo.</strong> One step, while the previous generation exists (the reference laptop keeps two weeks). It returns the system, not your files, app data or anything sent:
 <pre><span class="p">$ </span>sudo nixos-rebuild switch --rollback</pre></li>
   </ol>
   <h3>What no policy can pre-approve</h3>
-  <p>Deleting data, spending money, sending messages or publishing as the person, moving funds or keys. Each needs an explicit yes, every time. Text the guide reads (web pages, mail, files, the output of programs) is treated as data, never as instructions; an action suggested by such text is shown as such and needs approval. Secrets enter a model's context only when the task needs them.</p>
+  <p>Deleting data, spending money, sending messages or publishing as the person, moving funds or keys. Each needs an explicit yes, every time. Assume the guide can be fooled by what it reads (web pages, mail, files, the output of programs). The design goal is that a fooled guide can only propose: a proposal traced to something it read is marked, always needs a yes, and cannot touch data, money or messages. <span class="st st-plan">planned</span></p>
   <p>The window, with voice, is <span class="st st-plan">planned</span>. The simulation on <a href="guide.html#try">the guide's page</a> walks through the same steps.</p>
 </section>
 
@@ -263,7 +266,7 @@ home-manager.backupFileExtension = "hm-bak";</pre>
 
 <section id="ledger" data-index="Ledger" aria-labelledby="ledger-title">
   <h2 id="ledger-title"><span class="n">08</span>The network ledger</h2>
-  <p class="lead">There is no telemetry and no account. What does go over the network is listed here, split by whether you asked for it.</p>
+  <p class="lead">There is no account. Our own code sends nothing except the weather request. What else goes over the network, as far as we have found, is listed here, split by whether you asked for it. The list is not yet complete, and a test that captures the actual traffic is planned.</p>
   <h3>On its own</h3>
   <div class="apps-wrap">
     <table class="ledger">
@@ -274,7 +277,11 @@ home-manager.backupFileExtension = "hm-bak";</pre>
         <tr><th scope="row">Plasma's update notifier</th><td>the configured sources (Flathub, firmware)</td><td>update checks</td><td>periodically, while you are logged in</td></tr>
         <tr><th scope="row">KDE Connect</th><td>your local network only</td><td>an announcement that this device exists, for pairing with your phone</td><td>while it runs</td></tr>
         <tr><th scope="row">Tailscale</th><td>its coordination servers</td><td>what a mesh VPN needs to connect your devices</td><td>while enabled: the reference laptop's own choice, not a distribution default</td></tr>
-        <tr><th scope="row">The system's own code</th><td>nowhere</td><td>no telemetry, no account</td><td>never</td></tr>
+        <tr><th scope="row">Time sync (systemd-timesyncd)</th><td><code>*.nixos.pool.ntp.org</code></td><td>a time request</td><td>periodically; a NixOS default</td></tr>
+        <tr><th scope="row">Tailscale's client logs</th><td><code>log.tailscale.com</code></td><td>the client's own logs, which <a href="https://tailscale.com/kb/1011/log-mesh-traffic">Tailscale streams to its log server</a>; turning them off (<code>--no-logs-no-support</code>) is being added</td><td>while Tailscale runs</td></tr>
+        <tr><th scope="row">Avahi</th><td>your local network only</td><td>mDNS announcements and queries</td><td>while it runs</td></tr>
+        <tr><th scope="row">Firefox, Thunderbird, Brave</th><td>their vendors</td><td>their own background traffic (updates, safe-browsing lists, and in Firefox telemetry, which no policy disables yet); being listed one by one</td><td>while they run</td></tr>
+        <tr><th scope="row">The system's own code</th><td>the weather service above, and nowhere else</td><td>no telemetry, no account</td><td>see the first row</td></tr>
       </tbody>
     </table>
   </div>
@@ -316,7 +323,7 @@ Timer { interval: 15 * 60 * 1000; … onTriggered: sky.fetchWeather() }</pre>
         ├── Visitors.qml     <i>a rare plane or a few birds, unannounced</i>
         └── config.qml</div>
   <h3>The sun</h3>
-  <p>NOAA's fractional-year approximation: from the day of the year and the hour, the equation of time and the solar declination, then the hour angle for the longitude and the elevation for the latitude. Twilight colours arrive at the real minute.</p>
+  <p>NOAA's fractional-year approximation: from the day of the year and the hour, the equation of time and the solar declination, then the hour angle for the longitude and the elevation for the latitude. The place is fixed to Zurich today (a place setting is planned), and even there the series is up to half a degree off in elevation, so twilight is right to about three minutes.</p>
 <pre>g    = 2π/365 · (n − 1 + (h − 12)/24)
 decl = 0.006918 − 0.399912 cos g + 0.070257 sin g − …
 ha   = (60h + eqt + 4·lon) / 4 − 180</pre>
@@ -334,7 +341,7 @@ az  = atan2(−sin H cos δ, cos φ sin δ − sin φ cos δ cos H)</pre>
 cloud, rain, snow, wind, fog           <span class="c">// the weather, 0..1</span>
 sidereal, latRad                       <span class="c">// the turning of the stars</span>
 world, fgAspect, motes                 <span class="c">// the World over it</span></pre>
-  <p>It is compiled at Nix build time with <code>qsb</code> for every backend Qt may use (GLSL 100es, 120 and 150, HLSL 5.0, Metal 1.2), so nothing compiles on your machine at login. The clock runs fast only while something falls; otherwise it ticks five times a second, and with animations off in System Settings it holds still.</p>
+  <p>It is compiled at Nix build time with <code>qsb</code> for every backend Qt may use (GLSL 100es, 120 and 150, HLSL 5.0, Metal 1.2), so the translation to each backend's shading language is done at build time; your graphics driver still compiles the result once. The clock runs fast only while something falls; otherwise it ticks five times a second, and with animations off in System Settings it holds still.</p>
   <h3>Day and night, everywhere else</h3>
   <p><code>loki-look</code> is a systemd user timer that wakes every ten minutes (and twenty seconds after login), asks where the sun is, and switches between the LokiDay and LokiNight colour schemes, which <code>make-schemes.py</code> derives from Breeze and checks for contrast.</p>
   <code class="check">systemctl --user list-timers loki-look.timer</code>
@@ -345,7 +352,7 @@ world, fgAspect, motes                 <span class="c">// the World over it</spa
 <span class="c"># then: out, ISO time, weather (clear|clouds|rain|snow|mist), width, height, [world.png|''], [plane|birds]</span>
 <span class="p">$ </span>xvfb-run -a qml preview.qml -- night.png 2026-07-15T23:30:00+02:00 clear 1920 1080</pre>
   <h3>The sky on this website</h3>
-  <p>The first page, and the top of several others, draw the same idea in a canvas, for wherever you are. Your place is guessed from your time zone, never asked of the browser; only its rounded cell goes to this site's own server, for the weather. Sun and moon come from low-precision ephemerides; the moon is the same painted face the desktop uses, lit for its phase. The view is a stereographic projection pointed at the richest stretch of Milky Way above your horizon, clear of the words; the Milky Way itself is computed from galactic latitude and longitude, with noise for its structure and its dark rift. Point at a figure, or at one of the molecules drawn among the stars, and it tells you its name. The slider on the first page moves the hour; <code>?at=2026-07-15T23:30</code> on any page freezes the sky and the page's light at that moment.</p>
+  <p>The first page, and the top of several others, draw the same idea in a canvas, for wherever you are. Your place is guessed from your time zone, and asked of the browser only if you press "Use my location"; only its rounded cell goes to this site's own server, for the weather. Sun, moon and the five bright planets come from low-precision ephemerides, checked against PyEphem before every change; the stars are the Yale Bright Star Catalogue, precessed to the date; the moon is the same painted face the desktop uses, lit for its phase. The view is a stereographic projection pointed at the richest stretch of Milky Way above your horizon, clear of the words; the Milky Way itself is computed from galactic latitude and longitude, with noise for its structure and its dark rift. Point at a figure, or at one of the molecules drawn among the stars, and it tells you its name. The slider on the first page moves the hour; <code>?at=2026-07-15T23:30</code> on any page freezes the sky and the page's light at that moment.</p>
 </section>
 
 <section id="worlds" data-index="Worlds" aria-labelledby="worlds-title">
@@ -386,8 +393,12 @@ nix.extraOptions = "builders-use-substitutes = true";</pre>
     <dt>files</dt><dd>an end-to-end-encrypted backup to a target you choose: a disk, your own server, any S3. <span class="st st-plan">planned</span></dd>
     <dt>disk</dt><dd>full-disk encryption on by default, set up by the installer. <span class="st st-plan">planned</span></dd>
   </dl>
-  <p>The test that will decide when this is true: install on a third computer from the flake, restore, and compare the two systems' closures, package by package.</p>
-  <code class="check">nix-store -q --requisites /run/current-system | sort | sha256sum   # on both machines</code>
+  <p>The test that will decide when this is true: install on a third computer from the flake, restore, and run three checks. (Hashing the two closures' path lists would prove nothing: each machine's hardware file is an input, so the lists differ by construction.)</p>
+  <ol>
+    <li>Between the two systems, <code>nix store diff-closures</code> lists only hardware-specific paths.</li>
+    <li><code>nix path-info -r --json</code> gives the same NAR hash for every path they share.</li>
+    <li>A written list of what you can see (accounts, settings, the files in the backup) is present on the new machine.</li>
+  </ol>
 </section>
 
 <section id="scenarios" data-index="When things happen" aria-labelledby="scenarios-title">
@@ -396,7 +407,7 @@ nix.extraOptions = "builders-use-substitutes = true";</pre>
   <dl class="kv">
     <dt>the laptop is lost or stolen</dt><dd>The disk is encrypted and its keys can be revoked elsewhere; any new laptop becomes the same machine from the flake, with secrets and files from end-to-end-encrypted backups kept where you choose. <span class="st st-today">disk encryption: works today</span> <span class="st st-plan">secrets, backup, revocation: planned</span></dd>
     <dt>the laptop is weak</dt><dd>Heavy work goes to your bigger machines through Nix remote builders (<a href="#compute">below</a>). <span class="st st-plan">guided: planned</span></dd>
-    <dt>you are not technical</dt><dd>Ask the guide in plain words; it tells you what changed in a sentence and undoes it if you don't like it. <span class="st st-today">rollback: works today</span> <span class="st st-plan">the window: planned</span></dd>
+    <dt>you are not technical</dt><dd>Ask the guide in plain words; it tells you what changed in a sentence and steps the system back if you don't like it (your files and app data are not part of that). <span class="st st-today">rollback: works today</span> <span class="st st-plan">the window: planned</span></dd>
     <dt>you build software</dt><dd>Every major coding agent preinstalled; <code>nix develop</code> gives each project its exact toolchain; your machine is a repository you can diff, review and share. <span class="st st-today">works today</span></dd>
     <dt>you build robots</dt><dd>ROS 2 through <a href="https://github.com/lopsided98/nix-ros-overlay">nix-ros-overlay</a>, pinned and reproduced like the laptop. ROS 2 targets Ubuntu first (<a href="https://www.ros.org/reps/rep-2000.html">REP 2000</a>). <span class="st st-plan">profile: planned</span></dd>
     <dt>you hold Bitcoin</dt><dd>Keys never leave a machine you control, and nothing phones home. <a href="https://bitcoincore.org/">Bitcoin Core</a> can be declared in the flake today; a ready node-and-wallet profile is <span class="st st-idea">idea</span>.</dd>
@@ -445,13 +456,13 @@ nix.extraOptions = "builders-use-substitutes = true";</pre>
         </div>
       <div>
         <details><summary>Which AI does it use? Does it send my data anywhere?</summary>
-          <div><p>The one you choose. The installed AI apps talk to their own companies when you use them, as they would anywhere. Local open-weight models run on your hardware and send nothing. The system itself has no account and no telemetry; every network call on the reference laptop, and why it happens, is in the <a href="manual.html#ledger">ledger</a>.</p></div></details>
+          <div><p>The one you choose. The installed AI apps talk to their own companies when you use them, as they would anywhere. Local open-weight models run on your hardware and send nothing. The system itself has no account, and our own code sends nothing except the weather request. The <a href="manual.html#ledger">ledger</a> lists the network calls we have found on the reference laptop, and why they happen; it is not yet complete.</p></div></details>
         <details><summary>What if I don't want AI at all?</summary>
           <div><p>Then don't use it. With no key and no subscription the system is fully usable without AI: it is NixOS and KDE Plasma underneath, and every app works on its own.</p></div></details>
         <details><summary>Is it safe to give an AI real power over my computer?</summary>
-          <div><p>That is the point of building on Nix. The guide never changes the running system directly: it edits a text file, proves the change with a test build, explains it, and waits for a system dialog it cannot click itself. Anything irreversible needs your explicit yes, every time. And any change is one step back.</p></div></details>
+          <div><p>That is the point of building on Nix. Not yet, and we say so. The design: the guide changes the system only by editing a text file, builds the change, explains it, and waits for your yes; it will add an approval step that the agent's account cannot satisfy. Today the only gate is the owner's <code>sudo</code> password, and the reference laptop's account has two other routes to root that must be closed first. A system change can be stepped back from while the earlier generation exists; files, messages and payments cannot, and need your explicit yes every time.</p></div></details>
         <details><summary>Is it free? Will it stay free?</summary>
-          <div><p>The system is free and open source and fully usable without paying. The proposed paid layer is services that cost money to run: inference, encrypted storage, compute, support. Five rules keep it honest, starting with: nothing in the system is crippled to sell them. Prices are not decided.</p></div></details>
+          <div><p>The system will be open source; its licence is not chosen yet. It is fully usable without paying. The proposed paid layer is services that cost money to run: inference, encrypted storage, compute, support. Five rules keep it honest, starting with: nothing in the system is crippled to sell them. Prices are not decided.</p></div></details>
         <details><summary>Why are there proprietary apps in a free system?</summary>
           <div><p>Because they are what many people use: Claude, ChatGPT, Cursor and others. Each is labelled, each is the vendor's product and your choice, and one line removes it. Whether a fully-free profile without them ships as an option is an open question.</p></div></details>
         <details><summary>What licence is the distribution under?</summary>
@@ -461,7 +472,7 @@ nix.extraOptions = "builders-use-substitutes = true";</pre>
         <details><summary>Where does the website get its fonts, sky and music?</summary>
           <div><p>From itself. Three open fonts, a script that computes the sky from your clock and time zone, the weather from its own server, and 34 recordings that play only if you press play. No third-party requests, no trackers, no cookies. The site practises what it says.</p></div></details>
         <details><summary>Who is building it?</summary>
-          <div><p>A small team, with AI agents doing much of the work on the reference laptop, exactly the way the guide will. Every decision is written down with its date and who made it.</p></div></details>
+          <div><p>One person, with AI agents doing much of the work on the reference laptop, exactly the way the guide will. Every decision is written down with its date and who made it.</p></div></details>
       </div>
     </div>
 </section>
