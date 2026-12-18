@@ -1,11 +1,14 @@
 Music on this site
 ==================
 
-Nine recordings of public-domain compositions. Each recording's licence was read
-on its source page on 2026-12-18 and is recorded below. Every file here was
-changed in the same way: re-encoded to MP3 (VBR, about 80-90 kb/s, 44.1 kHz
-stereo), metadata removed, leading silence trimmed, loudness evened out
-(EBU R128, -20 LUFS), a 1.5 s fade-in and a 3.5 s fade-out added.
+34 recordings. Most are public-domain compositions (Bach, Satie, Chopin, Debussy,
+Grieg, Schubert, Suk); the pieces by Scott Buckley, Chris Zabriskie and Lee Rosevere
+are their own compositions, shared under CC BY 4.0. Each recording's licence was read
+on its source page on 2026-12-18 and is recorded below. Every file here was changed
+in the same way: re-encoded to MP3 (LAME VBR, 44.1 kHz stereo; measured averages
+between 41 and 119 kb/s, most between 75 and 100), metadata removed, leading and
+trailing silence trimmed, loudness evened out (EBU R128, -20 LUFS, true peak at most
+-1.4 dBTP), a 1.5 s fade-in and a 3.5 s fade-out added.
 The site plays them only when a visitor presses play. The order rotates daily.
 
 bach-goldberg-aria.mp3
@@ -72,3 +75,176 @@ debussy-arabesque-1.mp3
 
 The two CC BY-SA recordings are distributed here under their own licences;
 re-encoding them does not change that.
+
+bach-goldberg-variation-15.mp3
+  J. S. Bach, Goldberg Variations BWV 988: Variation 15 (Canone alla Quinta)
+  Performed by Kimiko Ishizaka ("The Open Goldberg Variations", 2012)
+  Licence: CC0 1.0
+  https://creativecommons.org/publicdomain/zero/1.0/
+  Source: https://archive.org/details/OpenGoldbergVariations
+
+bach-goldberg-variation-21.mp3
+  J. S. Bach, Goldberg Variations BWV 988: Variation 21 (Canone alla Settima)
+  Performed by Kimiko Ishizaka ("The Open Goldberg Variations", 2012)
+  Licence: CC0 1.0
+  https://creativecommons.org/publicdomain/zero/1.0/
+  Source: https://archive.org/details/OpenGoldbergVariations
+
+bach-wtc-prelude-8.mp3
+  J. S. Bach, The Well-Tempered Clavier, Book 1: Prelude No. 8 in E-flat minor, BWV 853
+  Performed by Kimiko Ishizaka ("The Open Well-Tempered Clavier", 2015)
+  Licence: released into the public domain by the artist; CC0 1.0 on
+  https://archive.org/details/OpenWell-TemperedClavier_Book_I and marked
+  Public Domain Mark 1.0 on the audio item below.
+  Source: https://archive.org/details/bach-well-tempered-clavier-book-1
+
+chopin-nocturne-op72-1.mp3
+  Frédéric Chopin, Nocturne in E minor, Op. 72 No. 1
+  Performed by Luke Faulkner, for Musopen's "Set Chopin Free" (c. 2014)
+  Licence: public domain (recording: PD-author, Musopen; composition: PD-old)
+  Source: https://commons.wikimedia.org/wiki/File:Chopin_-_Nocturne_No._19_in_E_minor,_Op._72_No._1_(Luke_Faulkner).flac
+
+chopin-nocturne-op27-1.mp3
+  Frédéric Chopin, Nocturne in C-sharp minor, Op. 27 No. 1
+  Performed by Luke Faulkner, for Musopen's "Set Chopin Free" (c. 2014)
+  Licence: public domain (recording: PD-author, Musopen; composition: PD-old)
+  Source: https://commons.wikimedia.org/wiki/File:Chopin_-_Nocturne_No._7_in_C-sharp_minor,_Op._27_No._1_(Luke_Faulkner).flac
+
+chopin-nocturne-c-sharp-minor.mp3
+  Frédéric Chopin, Nocturne in C-sharp minor, B. 49 ("Lento con gran espressione")
+  Performed by Frank Lévy, for Musopen's "Set Chopin Free" (c. 2014)
+  Licence: public domain (recording: PD-author, Musopen; composition: PD-old)
+  Source: https://commons.wikimedia.org/wiki/File:Chopin_-_Nocturne_No._20_in_C-sharp_minor,_B._49_(Frank_Levy).flac
+
+chopin-prelude-op28-15.mp3
+  Frédéric Chopin, Prelude in D-flat major, Op. 28 No. 15 ("Raindrop")
+  Performed by Ivan Ilić, Paris, October 2005
+  Licence: CC BY 3.0 (performance); composition public domain
+  https://creativecommons.org/licenses/by/3.0/
+  Source: https://commons.wikimedia.org/wiki/File:Ivan_Ili%C4%87-Chopin_-_Prelude_no._15_in_D_flat_major.ogg
+
+debussy-cathedrale-engloutie.mp3
+  Claude Debussy, Préludes, Book 1: La Cathédrale engloutie
+  Performed by Ivan Ilić, Paris, April 2006
+  Licence: CC BY 3.0 (performance); composition public domain
+  https://creativecommons.org/licenses/by/3.0/
+  Source: https://commons.wikimedia.org/wiki/File:La_Cath%C3%A9drale_engloutie_-_Claude_Debussy_-_performed_by_Ivan_Ilic.ogg
+
+debussy-danse-sacree.mp3
+  Claude Debussy, Danse sacrée (Danses pour harpe et orchestre, L 103)
+  Performed by the United States Marine Chamber Orchestra, Jason K. Fettig,
+  conductor, Karen Grimsey, harp, 2010-08-14
+  Licence: public domain (performance and recording: work of the U.S. Marine Band,
+  PD-USGov-Military-Marines; composition: PD-old)
+  Source: https://commons.wikimedia.org/wiki/File:Danse_Sacr%C3%A9e.ogg
+
+grieg-morning-mood.mp3
+  Edvard Grieg, Peer Gynt Suite No. 1, Op. 46: Morning Mood
+  Performed by the Musopen Symphony (2012)
+  Licence: public domain (recording: PD-author, Musopen; composition: PD-old)
+  Source: https://commons.wikimedia.org/wiki/File:Grieg_-_Peer_Gynt_Suite_No._1,_Op._46_-_I._Morning_Mood_(Musopen_Symphony).flac
+
+grieg-holberg-air.mp3
+  Edvard Grieg, Holberg Suite ("From Holberg's Time"), Op. 40: Air
+  Performed by the United States Marine Chamber Orchestra, Jason K. Fettig,
+  conductor, 2013-08-17
+  Licence: public domain (performance and recording: work of the U.S. Marine Band,
+  PD-USGov-Military-Marines; composition: PD-old)
+  Source: https://commons.wikimedia.org/wiki/File:Grieg's_Suite_for_Strings,_Op._40,_%22From_Holberg%E2%80%99s_Time%22_-_IV._Air_-_Chamber_Orchestra_-_United_States_Marine_Band.mp3
+
+schubert-sonata-d664-andante.mp3
+  Franz Schubert, Piano Sonata in A major, D. 664: Andante
+  Performed by Paul Pitman, via Musopen (2012)
+  Licence: public domain (recording: PD-author, Musopen; composition: PD-old)
+  Source: https://commons.wikimedia.org/wiki/File:Schubert_-_Piano_Sonata_No._13_in_A_major,_D664_-_II._Andante_(Paul_Pitman).flac
+
+suk-meditation.mp3
+  Josef Suk, Meditation on the Old Czech Chorale "St Wenceslas", Op. 35a
+  Performed by the Musopen String Quartet (2012)
+  Licence: public domain (recording: PD-author, Musopen; composition: PD-old,
+  Suk died 1935)
+  Source: https://commons.wikimedia.org/wiki/File:Suk_-_Meditation_on_the_Old_Czech_Chorale_Saint_Wenceslas,_Op._35a_(Musopen_String_Quartet).flac
+
+scott-buckley-sleep.mp3
+  Scott Buckley, Sleep (2019)
+  Performed by Scott Buckley
+  Licence: CC BY 4.0
+  https://creativecommons.org/licenses/by/4.0/
+  Source: https://www.scottbuckley.com.au/library/sleep/
+
+scott-buckley-she-moved-mountains.mp3
+  Scott Buckley, She Moved Mountains (2019)
+  Performed by Scott Buckley
+  Licence: CC BY 4.0
+  https://creativecommons.org/licenses/by/4.0/
+  Source: https://www.scottbuckley.com.au/library/she-moved-mountains/
+
+scott-buckley-the-long-dark.mp3
+  Scott Buckley, The Long Dark (2023)
+  Performed by Scott Buckley
+  Licence: CC BY 4.0
+  https://creativecommons.org/licenses/by/4.0/
+  Source: https://www.scottbuckley.com.au/library/the-long-dark/
+
+scott-buckley-petrichor.mp3
+  Scott Buckley, Petrichor (2019)
+  Performed by Scott Buckley
+  Licence: CC BY 4.0
+  https://creativecommons.org/licenses/by/4.0/
+  Source: https://www.scottbuckley.com.au/library/petrichor/
+
+scott-buckley-tears-in-rain.mp3
+  Scott Buckley, Tears in Rain (2019)
+  Performed by Scott Buckley
+  Licence: CC BY 4.0
+  https://creativecommons.org/licenses/by/4.0/
+  Source: https://www.scottbuckley.com.au/library/tears-in-rain/
+
+scott-buckley-borealis.mp3
+  Scott Buckley, Borealis (2019)
+  Performed by Scott Buckley
+  Licence: CC BY 4.0
+  https://creativecommons.org/licenses/by/4.0/
+  Source: https://www.scottbuckley.com.au/library/borealis/
+
+scott-buckley-hymn-to-the-dawn.mp3
+  Scott Buckley, Hymn to the Dawn (2022)
+  Performed by Scott Buckley
+  Licence: CC BY 4.0
+  https://creativecommons.org/licenses/by/4.0/
+  Source: https://www.scottbuckley.com.au/library/hymn-to-the-dawn/
+
+chris-zabriskie-candlepower.mp3
+  Chris Zabriskie, Candlepower (from the album "Divider", 2011)
+  Performed by Chris Zabriskie
+  Licence: CC BY 4.0
+  https://creativecommons.org/licenses/by/4.0/
+  Source: https://chriszabriskie.com/divider/
+
+chris-zabriskie-cylinder-five.mp3
+  Chris Zabriskie, Cylinder Five (from the album "Cylinders", 2014)
+  Performed by Chris Zabriskie
+  Licence: CC BY 4.0
+  https://creativecommons.org/licenses/by/4.0/
+  Source: https://chriszabriskie.com/cylinders/
+
+chris-zabriskie-cylinder-four.mp3
+  Chris Zabriskie, Cylinder Four (from the album "Cylinders", 2014)
+  Performed by Chris Zabriskie
+  Licence: CC BY 4.0
+  https://creativecommons.org/licenses/by/4.0/
+  Source: https://chriszabriskie.com/cylinders/
+
+lee-rosevere-cloudloop.mp3
+  Lee Rosevere, Cloudloop (from "Music For Podcasts 6", 2019)
+  Performed by Lee Rosevere
+  Licence: CC BY 4.0
+  https://creativecommons.org/licenses/by/4.0/
+  Source: https://archive.org/details/leerosevere_musicforpodcasts_6
+
+lee-rosevere-decompress.mp3
+  Lee Rosevere, Decompress (from "Music For Podcasts 5", 2018)
+  Performed by Lee Rosevere
+  Licence: CC BY 4.0
+  https://creativecommons.org/licenses/by/4.0/
+  Source: https://archive.org/details/leerosevere_musicforpodcasts_5

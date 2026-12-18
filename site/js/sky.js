@@ -71,9 +71,10 @@ const mul = (M, v) => [M[0][0] * v[0] + M[0][1] * v[1] + M[0][2] * v[2], M[1][0]
 const mulT = (M, v) => [M[0][0] * v[0] + M[1][0] * v[1] + M[2][0] * v[2], M[0][1] * v[0] + M[1][1] * v[1] + M[2][1] * v[2], M[0][2] * v[0] + M[1][2] * v[1] + M[2][2] * v[2]];
 
 (function skies() {
-  const place = guessPlace();
+  let place = guessPlace();
   // the weather outside, asked of this site's own server (never a third party); without it, the page's mood
   let asked = null;
+  addEventListener("tlonix:place", () => { place = guessPlace(); asked = null; });
   const realWeather = () => siteMoment().fixed ? Promise.resolve(null) : asked ||= fetch(`/api/weather?lat=${place.lat.toFixed(1)}&lon=${place.lon.toFixed(1)}`).then((res) => (res.ok ? res.json() : null)).then(wxFromApi).catch(() => null);
   function wxFromApi(j) { // {cloud, rain, snow, fog, code}: the server's digest of Open-Meteo; code is the WMO weather code
     const code = j?.code, cloud = j?.cloud ?? 0;
@@ -199,7 +200,8 @@ const mulT = (M, v) => [M[0][0] * v[0] + M[1][0] * v[1] + M[2][0] * v[2], M[0][1
     }
     function tonightOffset() { // minutes until the sky is fully dark: 22:00 local, or none if it already is
       const d = fixedTime || new Date(), t = new Date(d); t.setHours(22, 0, 0, 0);
-      return d.getHours() >= 22 || d.getHours() < 4 ? 0 : Math.round((t - d) / 6e4);
+      const h = minutesOfDay(d) / 60;
+      return h >= 22 || h < 4 ? 0 : Math.round((t - d) / 6e4);
     }
 
     // Where to look: the richest stretch of Milky Way above the horizon, kept clear of the words.
@@ -400,8 +402,8 @@ const mulT = (M, v) => [M[0][0] * v[0] + M[1][0] * v[1] + M[2][0] * v[2], M[0][1
         const P = {};
         for (const id in P0) { const [a, b, w] = vib[id]; P[id] = [P0[id][0] + SKY.mol.tremor * Math.sin(t * w + a), P0[id][1] + SKY.mol.tremor * Math.sin(t * w * 1.13 + b)]; }
         g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height); g.setTransform(dpr, 0, 0, dpr, 0, 0);
-      const line = day ? rgba(INK, 0.25) : "rgba(214,222,245,0.25)", star = day ? INK : [242, 245, 255];
-      g.lineCap = "round"; g.lineWidth = day ? 0.8 : 0.85; g.strokeStyle = line;
+      const line = day ? rgba(INK, 0.22) : rgba(SKY.lines.colour, 0.22), star = day ? INK : SKY.stars.colour;
+      g.lineCap = "round"; g.lineWidth = SKY.mol.bondWidth; g.strokeStyle = line;
       for (const [a, b, order] of m.bonds) {
         const [x1, y1] = P[a], [x2, y2] = P[b], d = Math.hypot(x2 - x1, y2 - y1) || 1, k2 = 3.8 / d;
         const nx = (-(y2 - y1) / d) * 1.7, ny = ((x2 - x1) / d) * 1.7;
@@ -410,9 +412,9 @@ const mulT = (M, v) => [M[0][0] * v[0] + M[1][0] * v[1] + M[2][0] * v[2], M[0][1
         }
       }
       for (const [id, [px, py]] of Object.entries(P)) {
-        const el = atomOf(id), hetero = el !== "C", col = el === "N" ? acc : star;
-        const r = hetero ? SKY.mol.heteroR : SKY.mol.carbonR;
-        g.fillStyle = rgba(col, hetero ? 1 : 0.7); g.beginPath(); g.arc(px, py, r, 0, TAU); g.fill();
+        const hetero = atomOf(id) !== "C", [a, b, w] = vib[id], mag = hetero ? 3 : 4.2;
+        const tw = SKY.mol.twinkle, flick = reduceMotion ? 0.9 : 1 - tw + tw * Math.sin(t * w * 0.8 + a) * Math.sin(t * w * 0.3 + b * 2);
+        g.fillStyle = rgba(star, Math.min(1, SKY.stars.alpha(mag) * 2.2) * flick); g.beginPath(); g.arc(px, py, SKY.stars.radius(mag), 0, TAU); g.fill();
       }
       }
       paint(0);
@@ -565,8 +567,8 @@ const mulT = (M, v) => [M[0][0] * v[0] + M[1][0] * v[1] + M[2][0] * v[2], M[0][1
     // ---------------------------------------------------------------- the hour: a clock in the dock, a large dial behind it
     // The visitor may turn the sky to another hour: the sky, and the page's light with it, follow. "Now" gives the clock back.
     // Both dials are 24-hour faces with noon at the top and midnight at the bottom, so the morning is on the left, as the sun rises.
-    const clock = (d) => d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-    const minuteOfDay = (d) => d.getHours() * 60 + d.getMinutes();
+    const clock = (d) => { try { return d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", timeZone: place.tz }); } catch { return d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }); } };
+    const minuteOfDay = minutesOfDay;
     const onRing = (mod, r) => { const a = (mod / 1440) * TAU + Math.PI; return [r * Math.sin(a), -r * Math.cos(a)]; };
     function sunTimes(base) { // the minutes of the day when the sun's upper edge crosses the horizon
       const d0 = new Date(base); d0.setHours(0, 0, 0, 0);
@@ -661,7 +663,18 @@ const mulT = (M, v) => [M[0][0] * v[0] + M[1][0] * v[1] + M[2][0] * v[2], M[0][1
     let weather = choice.wx || el.dataset.mood || "clear", drops = [];
     const COVER = { clear: 0, thin: 0.36, cloudy: 0.72, rain: 0.9, snow: 0.78, fog: 0 };
     const cloudCv = document.createElement("canvas");
+    // what the sky is doing, for anything drawn beneath it (the Worlds): light, sun, moon and weather
+    function tell() {
+      if (!S) return;
+      const q = S.sunH && project([S.sunH[0], S.sunH[1], Math.max(0.02, S.sunH[2])], cam);
+      el.skyState = {
+        day, dark: S.dark, sunAlt: S.sunAlt, sunX: q ? q.x / W : 0.8, weather, moonAt: S.moonAt, moonFrac: S.moonInfo?.frac ?? 0,
+        canvases: [far, near], bleed: 40,
+      };
+      el.dispatchEvent(new CustomEvent("sky:state", { detail: el.skyState }));
+    }
     function paintClouds() {
+      queueMicrotask(tell);
       el.dataset.wx = weather;
       const cover = COVER[weather];
       if (cover) {
@@ -739,6 +752,12 @@ const mulT = (M, v) => [M[0][0] * v[0] + M[1][0] * v[1] + M[2][0] * v[2], M[0][1
     wxBack?.addEventListener("click", () => { chooseWx("real"); wxBtn.focus(); });
     syncWx();
     realWeather().then((w) => { if (!w || signal.aborted) return; real = w; if (!picked) { weather = w; if (W) paintClouds(); } syncWx(); });
+    // another place: its sky, its Moon, its clock and its weather
+    addEventListener("tlonix:place", () => {
+      render(); drawNear(performance.now() / 1000);
+      if (hero) setOffset(offset);
+      realWeather().then((w) => { if (signal.aborted) return; real = w; if (!picked) { weather = w || fallback(); paintClouds(); } syncWx(); });
+    }, { signal });
 
     // ---------------------------------------------------------------- names, only for the curious pointer
     let nameTimer;
@@ -754,7 +773,7 @@ const mulT = (M, v) => [M[0][0] * v[0] + M[1][0] * v[1] + M[2][0] * v[2], M[0][1
       }
       if (stage && lore) {
         const fig = best && !best.lore ? figs.find((g) => g.n === best.n) : null;
-        const text = !best ? "" : best.lore || LORE[best.n] || (fig ? "" : "A molecule, drawn as a constellation of its own. Its name is an old one.");
+        const text = !best ? "" : best.lore || LORE[best.n] || "";
         if (text || !best) lore.innerHTML = best ? `<b>${best.n}</b> ${text}` : lore.innerHTML;
       }
       clearTimeout(nameTimer);
@@ -800,7 +819,7 @@ const mulT = (M, v) => [M[0][0] * v[0] + M[1][0] * v[1] + M[2][0] * v[2], M[0][1
     if (hero) setOffset(offset);
     if (stage) {
       const hourIn = $("#stage-hour"), dayIn = $("#stage-day"), nowB = $("#stage-now"), when = $("#stage-when");
-      const fmt = new Intl.DateTimeFormat(undefined, { weekday: "short", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" });
+      const fmt = new Intl.DateTimeFormat(undefined, { weekday: "short", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit", ...(place.tz ? { timeZone: place.tz } : {}) });
       const base = () => fixedTime || new Date();
       const sync = () => {
         const at = moment().date;
