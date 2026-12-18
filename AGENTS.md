@@ -66,6 +66,8 @@ Repo-only notes live below this line.
   against the built server by `scripts/smoke.mjs`, the last step of `verify`.
   Do not move the site behind a route handler: Next strips Content-Length
   from handler responses and the music stops seeking.
+  `proxy.ts` adds the two answers Next's file server turns into a 500: 405 for
+  a method other than GET and HEAD, 416 for a byte range past a file's end.
 - Run: `pnpm install`, `pnpm dev`. Done means `pnpm run verify` is green; CI
   runs it verbatim, plus `pnpm run test:integration` against a real Postgres.
 - **Privacy is the product.** The only personal data is the `signups` table

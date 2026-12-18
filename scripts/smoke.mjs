@@ -10,6 +10,7 @@
 // headers, byte ranges for the music, caching, a real 404.
 import { spawn } from "node:child_process";
 import { cpSync, existsSync, readFileSync, rmSync } from "node:fs";
+import { request as httpRequest } from "node:http";
 import { createServer } from "node:net";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -60,6 +61,21 @@ function expect(what, ok, detail = "") {
   if (!ok) failures.push(detail ? `${what}: ${detail}` : what);
 }
 const get = (path, init = {}) => fetch(origin + path, { redirect: "manual", ...init });
+// A request exactly as written. fetch() adds "Cache-Control: no-cache" to any
+// request that carries If-None-Match, which no browser revalidating its own
+// copy does, and a server rightly answers that with the whole file.
+const raw = (path, headers = {}, method = "GET") =>
+  new Promise((resolve, reject) => {
+    const req = httpRequest(origin + path, { method, headers }, (res) => {
+      const chunks = [];
+      res.on("data", (chunk) => chunks.push(chunk));
+      res.on("end", () =>
+        resolve({ status: res.statusCode, headers: res.headers, body: Buffer.concat(chunks) }),
+      );
+    });
+    req.on("error", reject);
+    req.end();
+  });
 
 async function waitUntilUp() {
   for (let i = 0; i < 100; i++) {
@@ -124,8 +140,11 @@ async function run() {
   expect("an asset carries the security headers", css.headers.has("content-security-policy"));
   const etag = css.headers.get("etag");
   expect("an asset has an ETag", Boolean(etag));
-  const again = await get("/style.css", { headers: { "if-none-match": etag ?? "" } });
+  const again = await raw("/style.css", { "if-none-match": etag ?? "" });
   expect("a matching ETag is 304", again.status === 304, String(again.status));
+  expect("a 304 has no body", again.body.length === 0);
+  const changed = await raw("/style.css", { "if-none-match": '"something-else"' });
+  expect("another ETag gets the file", changed.status === 200 && changed.body.length > 0);
   const js = await get("/js/common.js");
   expect("a script is javascript", /javascript/.test(js.headers.get("content-type") ?? ""));
   const font = await get("/fonts/inter-var.woff2");
@@ -143,8 +162,23 @@ async function run() {
     range.headers.get("content-range") ?? "none",
   );
   expect("a range is as long as asked", (await range.arrayBuffer()).byteLength === 100);
+  const tail = await get("/style.css", { headers: { range: "bytes=-50" } });
+  expect("the last bytes can be asked for", tail.status === 206, String(tail.status));
+  expect("and are that many", (await tail.arrayBuffer()).byteLength === 50);
+  const music = await get("/audio/bach-wtc-prelude-1.mp3", {
+    headers: { range: "bytes=1000-1999" },
+  });
+  expect("music seeks by range", music.status === 206, String(music.status));
+  expect("music is audio", music.headers.get("content-type") === "audio/mpeg");
+  expect("music says it takes ranges", music.headers.get("accept-ranges") === "bytes");
+  await music.arrayBuffer();
   const beyond = await get("/style.css", { headers: { range: `bytes=${size + 10}-` } });
   expect("a range past the end is 416", beyond.status === 416, String(beyond.status));
+  expect(
+    "a 416 says how long the file is",
+    beyond.headers.get("content-range") === `bytes */${size}`,
+    beyond.headers.get("content-range") ?? "none",
+  );
 
   // ---- what must not be served
   const missing = await get("/no-such-page");
@@ -154,8 +188,16 @@ async function run() {
     const res = await get(path);
     expect(`${path} is not served`, res.status === 404 || res.status === 400, String(res.status));
   }
-  const post = await get("/style.css", { method: "POST" });
-  expect("a file answers GET and HEAD only", post.status === 405, String(post.status));
+  for (const path of ["/style.css", "/", "/technology", "/ask/embed"]) {
+    const post = await get(path, { method: "POST", body: "x=1" });
+    expect(`${path} answers GET and HEAD only`, post.status === 405, String(post.status));
+    expect(`${path} says which methods it takes`, post.headers.get("allow") === "GET, HEAD");
+  }
+  const refused = await get("/", { method: "DELETE" });
+  expect(
+    "a refusal carries the security headers too",
+    refused.headers.has("content-security-policy"),
+  );
 
   // ---- the server's own routes
   const health = await get("/api/health");
