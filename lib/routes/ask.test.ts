@@ -242,21 +242,23 @@ describe("POST /api/ask", () => {
 
   it("refuses a browser that asks on behalf of another site's page", async () => {
     const { deps, seen } = setup();
-    for (const headers of [
+    const elsewhere: Record<string, string>[] = [
       { "sec-fetch-site": "cross-site" },
       { "sec-fetch-site": "same-site" },
       { origin: "https://elsewhere.example", host: "tlonix.example" },
       { origin: "null", host: "tlonix.example" },
-    ]) {
+    ];
+    for (const headers of elsewhere) {
       const res = await handleAsk(ask({ question: QUESTION }, { headers }), deps);
       expect(res.status).toBe(403);
       expect(await res.json()).toEqual({ error: "forbidden" });
     }
-    for (const headers of [
+    const here: Record<string, string>[] = [
       { "sec-fetch-site": "same-origin", origin: "https://tlonix.example" },
       { origin: "https://tlonix.example", host: "tlonix.example" },
       { origin: "https://tlonix.orangecat.ch", host: "127.0.0.1:4045" },
-    ]) {
+    ];
+    for (const headers of here) {
       const res = await handleAsk(ask({ question: QUESTION }, { headers, json: true }), deps);
       expect(res.status).toBe(200);
     }
