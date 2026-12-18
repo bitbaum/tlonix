@@ -91,7 +91,11 @@ describe("POST /api/ask", () => {
         type: "meta",
         mode: "answer",
         citations: {
-          F1: { label: "Technology", detail: "Rolling back an update", href: "/technology.html#rollback" },
+          F1: {
+            label: "Technology",
+            detail: "Rolling back an update",
+            href: "/technology.html#rollback",
+          },
           F2: { label: "The guide", detail: "What the guide does", href: "/guide.html#what" },
         },
       },
