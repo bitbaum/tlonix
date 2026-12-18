@@ -23,8 +23,8 @@ address. Nothing else: no name, no IP address, no information about your
 browser.
 
 It is kept for one purpose: to write to you when there is something to try,
-and after that at most once a month about what changed. Your address is not
-sold, not shared and not used for anything else.
+and after that once at each milestone. Your address is not sold, not shared
+and not used for anything else.
 
 After signing up you get one mail asking you to confirm the address. An
 address that is not confirmed gets no further mail.

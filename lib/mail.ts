@@ -93,7 +93,7 @@ export function confirmationMail(origin: string, token: string) {
     blocks: [
       {
         type: "paragraph",
-        text: `Somebody, hopefully you, asked for early access to ${SITE.name} with this address. Confirm it and we write once when there is something to try, then at most once a month about what changed.`,
+        text: `Somebody, hopefully you, asked for early access to ${SITE.name} with this address. Confirm it and we write once when there is something to try, then once at each milestone.`,
       },
       { type: "button", label: "Confirm my address", url: links.confirm },
       {

@@ -21,8 +21,8 @@ export default async function ConfirmPage({ searchParams }: { searchParams: Quer
     return (
       <Notice title="Your address is confirmed." actions={<HomeLink primary />}>
         <p>
-          We write once when there is something to try, then at most once a month about what
-          changed. Every mail carries a link that removes your address.
+          We write once when there is something to try, then once at each milestone. Every mail
+          carries a link that removes your address.
         </p>
       </Notice>
     );
