@@ -1,0 +1,227 @@
+@import "@bitbaum/chatkit/styles/chat.css";
+
+/* ---------------------------------------------------------------
+   Tokens for the three pages this server renders itself: the Ask
+   panel and the two sign-up pages. The website is site/, and
+   site/style.css is where its look is decided; these are the same
+   names and values, so the panel reads as part of it. On a page of
+   the site the loader hands the panel the live values (the hour's
+   tint included), which override the primitives below.
+   Nothing outside this file names a colour, a face or a radius.
+   --------------------------------------------------------------- */
+@font-face {
+  font-family: "Site Sans";
+  src: url("/fonts/inter-var.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Site Mono";
+  src: url("/fonts/plex-mono-400.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Site Serif";
+  src: url("/fonts/cormorant-italic.woff2") format("woff2");
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+
+:root {
+  /* primitives: night, the site's base */
+  --ground: #040405;
+  --surface-1: #0b0b0e;
+  --surface-2: #0f0f13;
+  --surface-3: #141418;
+  --fg-rgb: 255, 255, 255;
+  --ink-1: #ededf0;
+  --ink-2: #c4c4cc;
+  --ink-3: #a4a4ae;
+  --ink-5: #7a7a84;
+  --accent: #e8c07a;
+  --accent-ink: #e8c07a;
+  --on-accent: #14100a;
+  --danger: #ff8a80;
+
+  --font-sans:
+    "Site Sans", "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  --font-mono:
+    "Site Mono", "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --font-serif: "Site Serif", "Cormorant Garamond", "EB Garamond", Georgia, serif;
+
+  --radius-card: 14px;
+  --radius-small: 8px;
+  --radius-pill: 999px;
+  --space-page: clamp(1.25rem, 0.7rem + 2.8vw, 3.25rem);
+  --measure: 34rem;
+
+  color-scheme: dark;
+}
+
+/* primitives: day, a pale ground with dark ink */
+[data-theme="day"] {
+  --ground: #eef2f7;
+  --surface-1: #f5f8fb;
+  --surface-2: #f9fbfd;
+  --surface-3: #ffffff;
+  --fg-rgb: 12, 20, 34;
+  --ink-1: #0c1422;
+  --ink-2: #263244;
+  --ink-3: #3a4658;
+  --ink-5: #566275;
+  --accent: #b07d2b;
+  --accent-ink: #8c5f1a;
+  --on-accent: #14100a;
+  --danger: #a3261c;
+
+  color-scheme: light;
+}
+
+/* semantic, and the chat's own variables mapped onto them once */
+.tx {
+  --color-ground: var(--ground);
+  --color-surface: var(--surface-1);
+  --color-surface-raised: var(--surface-2);
+  --color-line: rgba(var(--fg-rgb), 0.09);
+  --color-line-strong: rgba(var(--fg-rgb), 0.18);
+  --color-text: var(--ink-1);
+  --color-text-muted: var(--ink-3);
+  --color-text-faint: var(--ink-5);
+  --color-accent: var(--accent);
+  --color-accent-text: var(--accent-ink);
+  --color-on-accent: var(--on-accent);
+
+  --ck-page: var(--color-ground);
+  --ck-bg: var(--color-surface);
+  --ck-raised: var(--color-surface-raised);
+  --ck-overlay: var(--surface-3);
+  --ck-bubble: var(--color-surface-raised);
+  --ck-fg: var(--color-text);
+  --ck-fg-2: var(--ink-2);
+  --ck-fg-3: var(--color-text-muted);
+  --ck-muted: var(--color-text-faint);
+  --ck-line: var(--color-line);
+  --ck-line-2: var(--color-line-strong);
+  --ck-accent: var(--color-accent);
+  --ck-on-accent: var(--color-on-accent);
+  --ck-focus: var(--color-accent-text);
+  --ck-danger: var(--danger);
+  --ck-font: var(--font-sans);
+  --ck-mono: var(--font-mono);
+  --ck-radius: var(--radius-card);
+  --ck-radius-sm: var(--radius-small);
+
+  min-height: 100dvh;
+  background: var(--color-ground);
+  color: var(--color-text);
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+html {
+  -webkit-text-size-adjust: 100%;
+}
+body {
+  margin: 0;
+  background: transparent;
+}
+
+/* --------------------------------------------------------------- the Ask panel */
+.tx-ask-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--color-text);
+  font-family: var(--font-serif);
+  font-size: 1.5rem;
+  font-style: italic;
+  line-height: 1.2;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tx-ask-close {
+  color: var(--color-text-muted);
+  font: inherit;
+  cursor: pointer;
+}
+.tx-ask-close:hover {
+  color: var(--color-text);
+}
+.tx-ask-close:focus-visible {
+  outline: 2px solid var(--color-accent-text);
+  outline-offset: 2px;
+}
+
+/* --------------------------------------------------------------- a page that says one thing */
+.tx-notice {
+  display: grid;
+  min-height: 100dvh;
+  place-items: center;
+  padding: var(--space-page);
+}
+.tx-notice-card {
+  width: 100%;
+  max-width: var(--measure);
+}
+.tx-notice-mark {
+  margin: 0 0 1.5rem;
+  color: var(--color-text-faint);
+  font-size: 0.875rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.tx-notice h1 {
+  margin: 0 0 1rem;
+  font-size: clamp(1.75rem, 1.3rem + 2vw, 2.5rem);
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  line-height: 1.15;
+}
+.tx-notice p {
+  margin: 0 0 1.5rem;
+  color: var(--color-text-muted);
+}
+.tx-notice-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+  margin: 0;
+}
+.tx-notice-actions > :only-child {
+  grid-column: 1 / -1;
+}
+.tx-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.5rem 1.25rem;
+  border: 1px solid var(--color-line-strong);
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--color-text);
+  font: inherit;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+.tx-button-primary {
+  border-color: var(--color-accent);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  font-weight: 500;
+}
+.tx-button:focus-visible {
+  outline: 2px solid var(--color-accent-text);
+  outline-offset: 2px;
+}

@@ -1,0 +1,32 @@
+{
+  "$comment": "What this repo composes from the fleet's packages, checked by bitbaum/fleet's package-composition audit. The website itself is static files in site/ with a design of its own; the Next app around it exists for sign-up and for the guide's chat.",
+  "blocks": {
+    "shell": {
+      "exception": "The website is static HTML in site/, written by its own designer and served untouched; its header and footer are part of those files. The app renders only the chat frame and two one-button sign-up pages, which have no chrome."
+    },
+    "identity": {
+      "exception": "Nobody signs in. A visitor leaves an email address for early access and nothing else; there are no accounts, sessions or roles for an identity package to manage."
+    },
+    "publishing": {
+      "exception": "There is no blog, changelog or feed on the app side. Every page a visitor reads is a static file in site/, which this app serves and does not render."
+    },
+    "design": {
+      "exception": "Tlonix has its own brand tokens, decided in site/style.css (night and day grounds, one gold accent). app/globals.css repeats those names for the three app pages and maps the chat's variables onto them; the fleet's brand contract is not this product's look."
+    },
+    "chat": {
+      "package": "@bitbaum/chatkit",
+      "bindings": [
+        {
+          "file": "app/globals.css"
+        },
+        {
+          "file": "components/ask-panel.tsx",
+          "symbols": ["ChatScreen", "ChatThread", "ChatStarters", "Composer"]
+        }
+      ]
+    }
+  },
+  "experience": {
+    "ceiling": {}
+  }
+}

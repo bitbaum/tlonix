@@ -1,0 +1,62 @@
+import { execFileSync } from "node:child_process";
+import type { NextConfig } from "next";
+import { CACHE_ASSET, CACHE_PAGE, EMBED_SECURITY_HEADERS, SECURITY_HEADERS } from "./lib/security";
+
+/**
+ * The commit this build was made from, so /api/health can say what the box
+ * serves. CI and the deploy set GITHUB_SHA or COMMIT_SHA; a local build asks
+ * git; anything else is reported as unknown, never guessed.
+ */
+function buildCommit(): string {
+  const fromEnv = process.env.GITHUB_SHA || process.env.COMMIT_SHA;
+  if (fromEnv) return fromEnv;
+  try {
+    return execFileSync("git", ["rev-parse", "HEAD"], {
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "ignore"],
+    }).trim();
+  } catch {
+    return "";
+  }
+}
+
+// The website is site/, staged into public/ by scripts/stage.mjs and served by
+// Next as files: byte ranges (Safari will not play audio without them), ETags
+// and Content-Length come from its file server. These patterns say which
+// paths are the site's pages.
+const PAGE = "/:page([^/.]+)"; // /technology
+const HTML = "/:file(.+\\.html)"; // /technology.html
+const SITE_FILE = "/((?!_next/|api/|ask/embed|signup/).*)";
+
+const nextConfig: NextConfig = {
+  // The box's launch.sh starts the standalone server.js (loki deploy.sh).
+  output: "standalone",
+  outputFileTracingRoot: process.cwd(),
+  reactStrictMode: true,
+  poweredByHeader: false,
+  // Caddy compresses in front of this process (loki lib.sh caddy_vhost);
+  // compressing here as well would only cost a byte range its exact length.
+  compress: false,
+  env: { BUILD_COMMIT: buildCommit(), BUILD_TIME: new Date().toISOString() },
+  async rewrites() {
+    return {
+      // The pages link to each other as mission.html; /mission serves it too.
+      beforeFiles: [{ source: "/", destination: "/index.html" }],
+      afterFiles: [{ source: PAGE, destination: "/:page.html" }],
+      fallback: [],
+    };
+  },
+  async headers() {
+    return [
+      { source: "/:path*", headers: SECURITY_HEADERS },
+      // When two rules set one header the later rule wins.
+      { source: "/ask/embed", headers: EMBED_SECURITY_HEADERS },
+      { source: SITE_FILE, headers: [{ key: "Cache-Control", value: CACHE_ASSET }] },
+      { source: "/", headers: [{ key: "Cache-Control", value: CACHE_PAGE }] },
+      { source: PAGE, headers: [{ key: "Cache-Control", value: CACHE_PAGE }] },
+      { source: HTML, headers: [{ key: "Cache-Control", value: CACHE_PAGE }] },
+    ];
+  },
+};
+
+export default nextConfig;

@@ -1,0 +1,61 @@
+# Privacy
+
+This is the privacy text of the Tlonix website. It says what the site keeps
+about you, why, and how you get it deleted. The site agent places it on a page
+of the site; this file is where it is written.
+
+## Reading the site
+
+Reading this site stores nothing about you. There are no accounts, no cookies,
+no analytics and no trackers, and your browser loads nothing from anybody but
+this site. The sky on the pages follows the hour, and roughly the place your
+time zone suggests. Where a page shows real weather, it asks this site's
+server for the weather over a cell about eleven kilometres wide; the server
+passes only that cell on to the weather service, and nothing about you. The
+few things the site remembers for you (what you called the guide, the sky you
+chose) stay in your own browser.
+
+## Signing up for early access
+
+If you sign up, the site stores your email address, what you said you would
+run Tlonix on if you said anything, the date, and whether you confirmed the
+address. Nothing else: no name, no IP address, no information about your
+browser.
+
+It is kept for one purpose: to write to you when there is something to try,
+and after that once at each milestone. Your address is not sold, not shared
+and not used for anything else.
+
+After signing up you get one mail asking you to confirm the address. An
+address that is not confirmed gets no further mail.
+
+## Deleting your address
+
+Every mail from Tlonix carries a link that removes your address. Removing
+means deleting: the row is gone, not marked as unsubscribed. If you no longer
+have a mail, enter your address in the sign-up form again and the mail that
+arrives carries the link.
+
+## Asking the guide
+
+Questions you ask the guide on this site are not stored, and neither are its
+answers. Your question, together with passages from this site's own pages, is
+sent to a language model run by an outside provider to write the answer;
+nothing that identifies you is sent with it. If you use the microphone, the
+recording goes to a speech model to be turned into text and is not kept. The
+conversation lives in your browser tab and is gone when you close it. So
+please do not type anything private into the box.
+
+## What the server notes
+
+To keep the service from being overused, the server counts requests per
+visitor for a short time. It does this in memory, with a scrambled form of the
+network address that cannot be turned back into the address and is forgotten
+when the server restarts. It is never written down. The server's log records
+that something happened (a sign-up, a question answered), never who did it or
+what was written.
+
+## Who runs it
+
+Tlonix is run by Cato. It is an early project and nothing here is a finished
+product.

@@ -1,18 +1,54 @@
 {
   "name": "tlonix",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
-  "description": "The Tlonix website: static files served by a zero-dependency Node server.",
+  "description": "The Tlonix website: the static site in site/, served by a Next app that adds early-access sign-up and Virgil, the guide who answers from the site's own pages.",
   "license": "UNLICENSED",
-  "type": "module",
+  "packageManager": "pnpm@11.25.0",
   "engines": {
-    "node": ">=20"
+    "node": ">=24"
   },
   "scripts": {
-    "start": "node server.mjs",
-    "build": "node scripts/build.mjs",
+    "dev": "pnpm run stage && next dev",
+    "stage": "node scripts/stage.mjs && node scripts/build-index.mjs",
+    "build": "pnpm run stage && next build",
+    "start": "next start",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:integration": "vitest run --config vitest.integration.config.mts",
     "check:assets": "node scripts/check-assets.mjs",
-    "test": "node --test \"test/**/*.test.mjs\"",
-    "verify": "node --check server.mjs && node scripts/check-assets.mjs && node --test \"test/**/*.test.mjs\""
+    "check:chat": "chatkit-check-file-inputs",
+    "smoke": "node scripts/smoke.mjs",
+    "check:browser": "node scripts/browser-check.mjs",
+    "verify": "pnpm run format:check && pnpm run check:assets && pnpm run stage && pnpm run check:chat && pnpm run lint && pnpm run typecheck && pnpm run test && pnpm run build && pnpm run smoke",
+    "db:generate": "drizzle-kit generate"
+  },
+  "dependencies": {
+    "@bitbaum/ai-kit": "^1.37.1",
+    "@bitbaum/chatkit": "^0.50.0",
+    "@bitbaum/limitkit": "^0.2.2",
+    "@bitbaum/mail-kit": "^0.4.1",
+    "drizzle-orm": "^0.45.4",
+    "next": "16.5.1",
+    "pg": "^8.23.1",
+    "react": "19.3.0",
+    "react-dom": "19.3.0",
+    "zod": "^4.6.6"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.5",
+    "@types/pg": "^8.23.1",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "drizzle-kit": "^0.31.11",
+    "eslint": "^10.12.0",
+    "eslint-config-next": "16.5.1",
+    "linkedom": "^0.18.15",
+    "prettier": "3.9.10",
+    "typescript": "^6.0.3",
+    "vitest": "^4.1.12"
   }
 }

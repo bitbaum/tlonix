@@ -9,6 +9,9 @@ import { fileURLToPath } from "node:url";
 // The website lives in site/; this checks it as the site repo did (lokios-site).
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "site");
 const SKIP = new Set([".git", "node_modules", "repo-docs", "scripts"]);
+// Addresses the server answers itself rather than from a file in site/ (client/ask-loader.js,
+// app/ask/embed): a page at the site root may point at them.
+const SERVED = new Set(["ask/loader.js", "ask/embed"]);
 const files = [];
 (function walk(dir) {
   for (const name of readdirSync(dir)) {
@@ -32,6 +35,7 @@ function check(from, url, base) {
   if (url.startsWith("/")) { problems.push(`${rel(from)}: root-absolute path ${url}`); return; }
   const [pathPart, hash] = url.split("#");
   const path = pathPart.split("?")[0];
+  if (base === ROOT && SERVED.has(path)) return;
   const target = path ? join(base, decodeURIComponent(path)) : from;
   if (path && !existsSync(target)) { problems.push(`${rel(from)}: missing ${url}`); return; }
   if (hash && target.endsWith(".html")) {
