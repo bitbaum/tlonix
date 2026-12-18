@@ -1,7 +1,7 @@
 // Plates in bone, chrome and silicon, drawn here for the size of the screen and the hour of the visitor.
 // Each is painted once into an offscreen canvas; only a little light moves over it, and none under reduced motion.
-//   <canvas class="bio" data-piece="nave|spine|forks|wafer|orbis|rotor" data-seed="1" aria-hidden="true"></canvas>
-(function bio() {
+//   <canvas class="bio" data-piece="nave|spine|forks|wafer|orbis|rotor|seahorse" data-seed="1" aria-hidden="true"></canvas>
+onPage(function bio(signal) {
   const plates = $$("canvas.bio");
   if (!plates.length) return;
 
@@ -648,6 +648,31 @@
     return (o, t) => draw(o, still + t * 0.4);
   };
 
+  // Seahorse valley, the cleft between the Mandelbrot set's body and its head, where spirals curl into spirals
+  // all the way down. Drawn once, at half resolution, in bone by night and in ink by day, gold where the curls are tightest.
+  PIECES.seahorse = (c, W, H, r) => {
+    const s = 1, w = Math.ceil(W / s), h = Math.ceil(H / s), img = c.createImageData(w, h), px = img.data;
+    const cx = -0.7436 + (r() - 0.5) * 0.0004, cy = 0.1318 + (r() - 0.5) * 0.0004, span = 0.0105, max = 420;
+    const ink = [34, 38, 48], scale = span / Math.max(w, h);
+    for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
+      const x0 = cx + (i - w / 2) * scale, y0 = cy + (j - h / 2) * scale;
+      let x = 0, y = 0, n = 0, x2 = 0, y2 = 0;
+      while (x2 + y2 < 256 && n < max) { y = 2 * x * y + y0; x = x2 - y2 + x0; x2 = x * x; y2 = y * y; n++; }
+      const k = (j * w + i) * 4;
+      let col = K.light ? mix(K.ground, ink, 0.55) : tone(0.62, 0.2); // inside the set: the filaments' own tone, not holes
+      if (n < max) {
+        const mu = n + 1 - Math.log2(Math.log(x2 + y2) / 2), t = Math.log(mu) / Math.log(max);
+        const gold = Math.exp(-(((mu * 0.11) % 1 - 0.5) ** 2) / 0.004) * smooth(0.75, 0.95, t);
+        col = K.light ? mix(K.ground, ink, smooth(0.5, 1, t) * 0.9) : tone(smooth(0.6, 0.98, t) * 1.05, 0.2);
+        col = mix(col, K.accent, gold * 0.6);
+      }
+      px[k] = col[0]; px[k + 1] = col[1]; px[k + 2] = col[2]; px[k + 3] = 255;
+    }
+    const tmp = document.createElement("canvas"); tmp.width = w; tmp.height = h; tmp.getContext("2d").putImageData(img, 0, 0);
+    c.filter = `blur(${0.5 * K.dpr}px)`; c.drawImage(tmp, 0, 0, W, H); c.filter = "none"; // the edges fade into the page in CSS
+    return null;
+  };
+
   /* ---------------------------------------------------------------- painting, and the little that moves */
   let running = false, last = 0;
   const state = plates.map((cv) => ({ cv, piece: cv.dataset.piece, seed: Number(cv.dataset.seed || 1), base: null, overlay: null, seen: false, width: 0 }));
@@ -672,10 +697,11 @@
     if (p.seen) wake();
   }), { rootMargin: "200px 0px" });
   state.forEach((p) => io.observe(p.cv));
+  signal.addEventListener("abort", () => { io.disconnect(); mo.disconnect(); running = false; });
 
   function frame(now) {
     const live = state.filter((p) => p.seen && p.overlay);
-    if (!live.length || document.hidden) { running = false; return; }
+    if (!live.length || document.hidden || signal.aborted) { running = false; return; }
     if (now - last > 66) {
       last = now;
       for (const p of live) {
@@ -687,13 +713,14 @@
     requestAnimationFrame(frame);
   }
   function wake() { if (!running && !reduceMotion) { running = true; requestAnimationFrame(frame); } }
-  document.addEventListener("visibilitychange", wake);
+  document.addEventListener("visibilitychange", wake, { signal });
 
   const repaint = () => state.forEach((p) => { if (p.base) { p.base = null; if (p.seen) paint(p); } });
-  new MutationObserver(repaint).observe(document.documentElement, { attributes: true, attributeFilter: ["data-phase"] });
+  const mo = new MutationObserver(repaint);
+  mo.observe(document.documentElement, { attributes: true, attributeFilter: ["data-phase"] });
   let resizeTimer;
   addEventListener("resize", () => {
     clearTimeout(resizeTimer);
     resizeTimer = setTimeout(() => state.forEach((p) => { if (p.base && Math.abs(p.cv.getBoundingClientRect().width - p.width) > 1) { p.base = null; if (p.seen) paint(p); } }), 250);
-  });
-})();
+  }, { signal });
+});

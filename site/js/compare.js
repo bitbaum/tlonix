@@ -1,4 +1,4 @@
-// The comparison: one source of truth, rendered as a table on wide screens and as a two-column picker on phones.
+// The comparison: one source of truth, rendered as two sides (Tlonix and one other, picked) and a glyph-only overview.
 // v: yes | part | no | plan.  Columns in order of COLS.
 const COLS = [OS_NAME, "NixOS (plain)", "Fedora Silverblue", "Arch / Omarchy", "Ubuntu / Kubuntu", "macOS", "Windows"];
 const L = (t, u) => ({ t, u });
@@ -159,30 +159,38 @@ const ROWS = [
   },
 ];
 const V_LABEL = { yes: "yes", part: "partly", no: "no", plan: "planned" };
-const srcHTML = (r) => (r.src.length ? `<span class="src">${r.src.map((s) => `<a href="${esc(s.u)}">${esc(s.t)}</a>`).join("")}</span>` : "");
-const table = $("#compare-table");
-if (table) {
-  const head = `<thead><tr><th scope="col">Criterion</th>${COLS.map((c, i) => `<th scope="col"${i === 0 ? ' class="us"' : ""}>${esc(c)}</th>`).join("")}</tr></thead>`;
-  const body = ROWS.map(
-    (r) =>
-      `<tr><th scope="row">${esc(r.k)}<code class="check">${esc(r.check)}</code>${srcHTML(r)}</th>${r.c
-        .map(([v, t], i) => `<td${i === 0 ? ' class="us"' : ""}><span class="cell"><i class="v ${v}" role="img" aria-label="${V_LABEL[v]}"></i><span>${esc(t)}</span></span></td>`)
-        .join("")}</tr>`,
-  ).join("");
-  table.insertAdjacentHTML("beforeend", head + `<tbody>${body}</tbody>`);
-}
-const mob = $("#cmp-mobile");
-if (mob) {
+const glyph = (v) => `<i class="v ${v}" role="img" aria-label="${V_LABEL[v]}"></i>`;
+// Tlonix on the left, one other system on the right, chosen with a pill. Nothing scrolls sideways, nothing sticks.
+onPage(() => {
+  const host = $("#cmp");
+  if (!host) return;
   let other = 5; // macOS first: the comparison people ask for most
-  const draw = () => {
-    mob.innerHTML =
-      `<div class="picker" role="group" aria-label="Compare with">${COLS.slice(1).map((c, i) => `<button type="button" aria-pressed="${i + 1 === other}" data-i="${i + 1}">${esc(c)}</button>`).join("")}</div>` +
-      ROWS.map((r) => {
-        const [uv, ut] = r.c[0], [ov, ot] = r.c[other];
-        return `<div class="cmp-card"><h3>${esc(r.k)}</h3><div class="pair"><div class="us-col us"><span class="who"><i class="v ${uv}" role="img" aria-label="${V_LABEL[uv]}"></i>${esc(COLS[0])}</span><span>${esc(ut)}</span></div><div><span class="who"><i class="v ${ov}" role="img" aria-label="${V_LABEL[ov]}"></i>${esc(COLS[other])}</span><span>${esc(ot)}</span></div></div><code class="check">${esc(r.check)}</code></div>`;
-      }).join("");
-    $$(".picker button", mob).forEach((b) => b.addEventListener("click", () => { other = +b.dataset.i; draw(); $(`.picker button[data-i="${other}"]`, mob).focus(); }));
-  };
+  const pills = COLS.slice(1).map((c, i) => `<button type="button" data-i="${i + 1}" aria-pressed="false">${esc(c)}</button>`).join("");
+  host.innerHTML = `
+    <div class="cmp-pick" role="group" aria-label="Compare ${esc(COLS[0])} with">${pills}</div>
+    <div class="cmp-cols" aria-hidden="true"><span></span><span class="us">${esc(COLS[0])}</span><span class="them"></span></div>
+    <ol class="cmp-rows" aria-live="polite"></ol>`;
+  const rows = $(".cmp-rows", host);
+  function draw() {
+    $$(".cmp-pick button", host).forEach((b) => b.setAttribute("aria-pressed", String(+b.dataset.i === other)));
+    $(".cmp-cols .them", host).textContent = COLS[other];
+    rows.innerHTML = ROWS.map((r) => {
+      const [uv, ut] = r.c[0], [ov, ot] = r.c[other];
+      return `<li class="cmp-row">
+        <h3>${esc(r.k)}</h3>
+        <div class="cmp-side us">${glyph(uv)}<span class="who">${esc(COLS[0])}</span><p>${esc(ut)}</p></div>
+        <div class="cmp-side them">${glyph(ov)}<span class="who">${esc(COLS[other])}</span><p>${esc(ot)}</p></div>
+        <details class="cmp-ev"><summary>Evidence</summary><code class="check">${esc(r.check)}</code>${r.src.length ? `<p class="src">${r.src.map((s) => `<a href="${esc(s.u)}">${esc(s.t)}</a>`).join("")}</p>` : ""}</details>
+      </li>`;
+    }).join("");
+    $$("code.check", rows).forEach((el) => { el.tabIndex = 0; el.title = "Copy"; el.addEventListener("click", () => navigator.clipboard?.writeText(el.textContent.replace(/\s+#.*$/, "").trim())); });
+  }
+  $$(".cmp-pick button", host).forEach((b) => b.addEventListener("click", () => { other = +b.dataset.i; draw(); }));
   draw();
-}
 
+  // every system at a glance: glyphs only, for wide screens
+  const glance = $("#compare-glance");
+  if (glance) glance.innerHTML = `<caption class="sr">Every system against every criterion: yes, partly, no or planned</caption>
+    <thead><tr><th scope="col"><span class="sr">Criterion</span></th>${COLS.map((c, i) => `<th scope="col"${i === 0 ? ' class="us"' : ""}>${esc(c)}</th>`).join("")}</tr></thead>
+    <tbody>${ROWS.map((r) => `<tr><th scope="row">${esc(r.k)}</th>${r.c.map(([v], i) => `<td${i === 0 ? ' class="us"' : ""}>${glyph(v)}</td>`).join("")}</tr>`).join("")}</tbody>`;
+});

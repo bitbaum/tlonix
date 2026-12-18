@@ -28,13 +28,14 @@
 <script src="js/common.js" defer></script>
 <script src="js/music.js" defer></script>
 <script src="js/molecules.js" defer></script>
+<script src="js/sky-spec.js" defer></script>
 <script src="js/sky.js" defer></script>
 <script src="js/demos.js" defer></script>
 <script src="js/compare.js" defer></script>
 <script src="js/bio.js" defer></script>
 </head>
 <body>
-<noscript><nav class="wrap noscript-nav" aria-label="Pages"><a href="index.html">Overview</a> · <a href="guide.html">The guide</a> · <a href="worlds.html">Worlds</a> · <a href="hardware.html">Hardware</a> · <a href="orbis.html">The Orbis</a> · <a href="whitepaper.html">White paper</a> · <a href="manual.html">Manual</a> · <a href="mission.html">Mission</a></nav></noscript>
+<noscript><nav class="wrap noscript-nav" aria-label="Pages"><a href="index.html">Overview</a> · <a href="guide.html">The guide</a> · <a href="sky.html">The sky</a> · <a href="worlds.html">Worlds</a> · <a href="hardware.html">Hardware</a> · <a href="orbis.html">The Orbis</a> · <a href="whitepaper.html">White paper</a> · <a href="manual.html">Manual</a> · <a href="mission.html">Mission</a> · <a href="contribute.html">Contribute</a></nav></noscript>
 
 <main id="main">
 
@@ -177,18 +178,16 @@
   <div class="wrap">
     <div class="sh reveal"><span class="n">05</span><span class="t">Compared, honestly</span><span class="rule"></span></div>
     <h2 class="title reveal" id="compare-title">Where it wins. <span class="soft">Where it doesn't.</span></h2>
-    <p class="intro reveal">Every system here is good at something. The rows say where each stands today, including where a Mac or Windows is simply better: apps, hardware polish, battery. Under each criterion: how to check it, and the sources.</p>
+    <p class="intro reveal">Every system here is good at something. The rows say where each stands today, including where a Mac or Windows is simply better: apps, hardware polish, battery. Pick a system to set beside it. Under each criterion, “Evidence” opens the command that checks it and the sources.</p>
     <div class="compare-wrap reveal">
       <div class="legend" aria-hidden="true">
         <span><i class="v yes"></i>yes</span><span><i class="v part"></i>partly</span><span><i class="v no"></i>no</span><span><i class="v plan"></i>planned</span>
       </div>
-      <div class="table-scroll" tabindex="0" role="region" aria-label="Comparison table, scrolls in both directions">
-        <table class="compare" id="compare-table">
-          <caption class="sr">Comparison of operating systems across eleven criteria</caption>
-        </table>
+      <div class="cmp" id="cmp"><noscript><p class="intro">The comparison needs JavaScript to render.</p></noscript></div>
+      <div class="glance-wrap">
+        <p class="label">All systems at a glance</p>
+        <table class="glance" id="compare-glance"></table>
       </div>
-      <div class="cmp-mobile" id="cmp-mobile"></div>
-      <noscript><p class="intro">The comparison table needs JavaScript to render.</p></noscript>
     </div>
     <div class="cta reveal" data-gap="5">
       <a class="btn primary" href="manual.html#install">Try it</a>

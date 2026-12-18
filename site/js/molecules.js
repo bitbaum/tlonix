@@ -88,4 +88,88 @@ const MOLECULES = {
     ],
   },
 };
+// Which molecule goes where, for this page on this day: the page's sky takes the first, the sections and the
+// footer the next ones, so no two on a page are the same and the same page shows others tomorrow.
+function mulberry(a) { return () => { a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+
+function moleculeOrder(date = siteMoment().date) {
+  const keys = Object.keys(MOLECULES);
+  const day = Math.floor((date.getTime() - date.getTimezoneOffset() * 60000) / 86400000);
+  let seed = [...location.pathname.replace(/\/$/, "/index.html")].reduce((h, c) => Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0, Math.imul(day + 1, 2654435761) >>> 0) || 1;
+  const rnd = () => { seed = Math.imul(seed ^ (seed >>> 15), 2246822507) >>> 0; seed = Math.imul(seed ^ (seed >>> 13), 3266489909) >>> 0; return seed / 4294967296; };
+  for (let i = keys.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [keys[i], keys[j]] = [keys[j], keys[i]]; }
+  return keys;
+}
+
 const atomOf = (k) => (/^N/.test(k) && k !== "NMe" ? "N" : /^O/.test(k) ? "O" : /^S\d/.test(k) ? "S" : k === "P" ? "P" : k === "Cl" ? "Cl" : k === "Br" ? "Br" : "C");
+
+/* ------------------------------------------------------------------ the molecules, scattered: one or two on every page, and one in the footer */
+// Faint, each in its own place (a section's margin, behind a heading), never two on one screen.
+// Which one sits where turns with the day and differs from page to page. Each trembles with its own heat.
+onPage((signal) => {
+  const keys = moleculeOrder().slice(1); // the first is the sky's
+  const rnd = mulberry(keys.length * 977 + location.pathname.length);
+
+  // slots: two sections far enough apart that they never share a screen, and the footer
+  const secs = $$("main section").filter((s) => !s.parentElement.closest("section") && !s.matches(".hero, .band-top, .stage, .closing") && s.offsetHeight > 360);
+  const slots = [];
+  if (secs.length) slots.push(secs[Math.min(1, secs.length - 1)]);
+  if (secs.length > 3) slots.push(secs[Math.min(secs.length - 1, Math.max(3, Math.floor(secs.length * 0.7)))]);
+  const foot = $("footer");
+  $(".mol-drift", foot)?.remove(); // the footer's molecule changes with the page
+  if (foot) slots.push(foot);
+  const made = slots.map((host, k) => {
+    const key = keys[k % keys.length], m = MOLECULES[key], el = document.createElement("span");
+    el.className = `mol-drift ${k % 2 ? "left" : "right"}`;
+    el.dataset.mol = key;
+    el.setAttribute("aria-hidden", "true");
+    el.innerHTML = `<canvas></canvas><span class="mol-name">${esc(m.name)}</span>`;
+    host.classList.add("has-mol");
+    host.append(el);
+    return drift(el, m, rnd() * Math.PI * 2);
+  });
+  signal.addEventListener("abort", () => made.forEach((x) => x.stop()));
+
+  function drift(el, m, rot) {
+    const cv = $("canvas", el), g = cv.getContext("2d"), atoms = Object.entries(m.atoms);
+    const mx = atoms.reduce((a, [, p]) => a + p[0], 0) / atoms.length, my = atoms.reduce((a, [, p]) => a + p[1], 0) / atoms.length;
+    const ext = Math.max(...atoms.map(([, p]) => Math.hypot(p[0] - mx, p[1] - my))), side = 168, bond = (side / 2 - 14) / ext;
+    const dpr = Math.min(2, devicePixelRatio || 1);
+    cv.width = cv.height = side * dpr; cv.style.width = cv.style.height = `${side}px`;
+    const cr = Math.cos(rot), sr = Math.sin(rot), P0 = {}, vib = {};
+    for (const [id, [x, y]] of atoms) {
+      const dx = (x - mx) * bond, dy = -(y - my) * bond;
+      P0[id] = [side / 2 + dx * cr - dy * sr, side / 2 + dx * sr + dy * cr];
+      vib[id] = [Math.random() * 6.3, Math.random() * 6.3, 1.1 + Math.random() * 1.4];
+    }
+    let ink = "#ccc", acc = "#e8c07a";
+    const colours = () => { const s = getComputedStyle(document.documentElement); ink = s.getPropertyValue("--ink-2").trim() || ink; acc = s.getPropertyValue("--accent").trim() || acc; };
+    function paint(t) {
+      const P = {};
+      for (const id in P0) { const [a, b, w] = vib[id]; P[id] = [P0[id][0] + 0.45 * Math.sin(t * w + a), P0[id][1] + 0.45 * Math.sin(t * w * 1.17 + b)]; }
+      g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height); g.setTransform(dpr, 0, 0, dpr, 0, 0);
+      g.lineCap = "round"; g.lineWidth = 0.8; g.strokeStyle = ink;
+      for (const [a, b, order] of m.bonds) {
+        const [x1, y1] = P[a], [x2, y2] = P[b], dd = Math.hypot(x2 - x1, y2 - y1) || 1, k2 = 3.2 / dd, nx = (-(y2 - y1) / dd) * 1.5, ny = ((x2 - x1) / dd) * 1.5;
+        for (const o of order === 2 ? [1, -1] : [0]) { g.beginPath(); g.moveTo(x1 + (x2 - x1) * k2 + nx * o, y1 + (y2 - y1) * k2 + ny * o); g.lineTo(x2 - (x2 - x1) * k2 + nx * o, y2 - (y2 - y1) * k2 + ny * o); g.stroke(); }
+      }
+      for (const [id, [px, py]] of Object.entries(P)) {
+        const at = atomOf(id);
+        g.fillStyle = at === "N" ? acc : ink;
+        g.beginPath(); g.arc(px, py, at === "C" ? 1 : 1.7, 0, Math.PI * 2); g.fill();
+      }
+    }
+    colours(); paint(0);
+    let on = false, raf = 0, last = 0, stopped = false;
+    const loop = (now) => { if (!on || stopped) return; raf = requestAnimationFrame(loop); if (now - last < 70) return; last = now; paint(now / 1000); };
+    const io = new IntersectionObserver(([e]) => { on = e.isIntersecting && !reduceMotion; if (on) raf = requestAnimationFrame(loop); });
+    io.observe(el);
+    const mo = new MutationObserver(() => { colours(); paint(performance.now() / 1000); });
+    mo.observe(document.documentElement, { attributes: true, attributeFilter: ["data-phase"] });
+    // its name, for a pointer that rests on it or a finger that taps it
+    let tm;
+    const name = () => { el.classList.add("named"); clearTimeout(tm); tm = setTimeout(() => el.classList.remove("named"), 2600); };
+    el.addEventListener("pointerenter", name); el.addEventListener("pointerdown", name);
+    return { stop() { stopped = true; io.disconnect(); mo.disconnect(); cancelAnimationFrame(raf); } };
+  }
+});
