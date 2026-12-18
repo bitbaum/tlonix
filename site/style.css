@@ -1143,6 +1143,8 @@ footer { padding-bottom: calc(var(--space-4) + 4.5rem); } /* room for the music 
 .gloss dd { margin: 0; color: var(--color-text-muted); max-width: 46rem; }
 .gloss dd > a:last-child { display: inline-block; margin-inline-start: 0.4rem; font: 400 var(--step--2)/1.6 var(--font-mono); letter-spacing: 0.04em; color: var(--color-accent-text); }
 .gloss > div:target { background: rgba(var(--fg-rgb), 0.03); }
+.privacy dd p { margin: 0 0 0.7rem; }
+.privacy dd .plain { color: var(--color-text); font-size: var(--step-0); }
 a.term { color: inherit; text-decoration: underline dotted; text-decoration-color: var(--ink-4); text-underline-offset: 0.2em; }
 a.term:hover { text-decoration-color: var(--color-accent); }
 .close-line { max-width: 40rem; margin: var(--space-2) auto 0; color: var(--color-text-muted); }
@@ -1167,9 +1169,31 @@ a.term:hover { text-decoration-color: var(--color-accent); }
 }
 .su-machine select option { background: var(--ground); color: var(--ink-1); }
 .su-state { min-height: 1.5em; margin: 0.6rem 0 0; font-size: var(--step--1); color: var(--color-text-muted); }
-.signup[data-state="ok"] .su-state, .signup[data-state="exists"] .su-state { color: var(--color-accent-text); }
-.signup[data-state="invalid"] .su-state, .signup[data-state="error"] .su-state { color: var(--color-text); }
+.signup[data-state="pending"] .su-state, .signup[data-state="stored"] .su-state { color: var(--color-accent-text); }
+.signup:is([data-state="invalid"], [data-state="machine"], [data-state="limited"], [data-state="error"], [data-state="offline"]) .su-state { color: var(--color-text); }
+.su-promise a { color: var(--color-accent-text); white-space: nowrap; }
 footer .signup { margin-top: var(--space-3); }
+
+/* ------------------------------------------------------------------ the Ask panel (the server's /ask/loader.js): glass, the moon's gold */
+.ask-btn {
+  min-height: 2.75rem; padding: 0 1.1rem; border-radius: 999px; font: 400 var(--step--1)/1 var(--font-sans); color: var(--color-text);
+  background: rgba(var(--fg-rgb), 0.05); border: 1px solid var(--color-line-strong); cursor: pointer; transition: border-color 0.4s var(--ease), color 0.4s var(--ease);
+}
+.ask-btn:hover, .ask-btn:focus-visible { border-color: var(--color-accent); color: var(--color-accent-text); }
+.ask-panel {
+  border: 1px solid var(--color-line-strong); border-radius: var(--radius-card);
+  background: rgba(var(--ground-rgb), 0.86); -webkit-backdrop-filter: blur(18px) saturate(1.2); backdrop-filter: blur(18px) saturate(1.2);
+  box-shadow: 0 24px 60px -24px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(var(--fg-rgb), 0.06);
+}
+.ask-panel::before { content: ""; position: absolute; inset: 0 0 auto; height: 1px; background: linear-gradient(90deg, transparent, var(--color-accent), transparent); opacity: 0.5; pointer-events: none; }
+/* on a phone, a bottom sheet: the loader sizes the box to the visible viewport (so it ends where the keyboard begins);
+   the sheet sits in the lower part of that box, with the page still showing above it */
+@media (max-width: 640px) {
+  .ask-panel { background: transparent; border: 0; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; padding-top: max(3.5rem, 9dvh); }
+  .ask-panel::before { display: none; }
+  .ask-panel iframe { border-radius: 18px 18px 0 0; border-top: 1px solid var(--color-line-strong); background: rgba(var(--ground-rgb), 0.97); box-shadow: 0 -20px 50px -20px rgba(0, 0, 0, 0.7); }
+}
+html.ask-open .mpill, html.ask-open .dock { visibility: hidden; }
 .mpill .eq { display: none; }
 .mpill:has(.mp-play[aria-pressed="true"]) .eq { display: inline-flex; }
 .mpill:has(.mp-play[aria-pressed="true"]) .i-lib { display: none; }

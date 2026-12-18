@@ -27,9 +27,10 @@
 <script>document.documentElement.classList.replace("no-js", "js")</script>
 <script src="js/common.js" defer></script>
 <script src="js/music.js" defer></script>
+<script src="js/sky-spec.js" defer></script>
+<script src="js/molecules-data.js" defer></script>
 <script src="js/molecules.js" defer></script>
 <script src="js/place.js" defer></script>
-<script src="js/sky-spec.js" defer></script>
 <script src="js/sky.js" defer></script>
 <script src="js/demos.js" defer></script>
 <script src="js/bio.js" defer></script>
@@ -108,10 +109,10 @@
     <p class="intro reveal">A simulation that runs in this page: nothing is installed, nothing leaves your browser. The diffs are real NixOS options; the build output is abridged.</p>
     <div class="sim reveal" id="sim">
       <div class="sim-asks" role="group" aria-label="Things to ask">
-        <button type="button" class="chip" data-ask="wifi">My Wi-Fi keeps dropping.</button>
-        <button type="button" class="chip" data-ask="model">I'd like an AI model that runs offline.</button>
-        <button type="button" class="chip" data-ask="blender">Install Blender.</button>
-        <button type="button" class="chip" data-ask="delete">Delete my old downloads.</button>
+        <button type="button" class="chip" data-demo="wifi">My Wi-Fi keeps dropping.</button>
+        <button type="button" class="chip" data-demo="model">I'd like an AI model that runs offline.</button>
+        <button type="button" class="chip" data-demo="blender">Install Blender.</button>
+        <button type="button" class="chip" data-demo="delete">Delete my old downloads.</button>
       </div>
       <div class="sim-thread" aria-live="polite">
         <p class="sim-empty">Pick something to ask.</p>

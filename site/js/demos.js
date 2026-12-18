@@ -153,7 +153,7 @@ onPage(function simulation() {
     done();
   }
   function done() { busy = false; $$(".chip", root).forEach((c) => (c.disabled = false)); }
-  $$(".chip", root).forEach((c) => c.addEventListener("click", () => { if (!busy) run(c.dataset.ask, c.textContent); }));
+  $$(".chip", root).forEach((c) => c.addEventListener("click", () => { if (!busy) run(c.dataset.demo, c.textContent); }));
 });
 
 /* ------------------------------------------------------------------ the white paper prints */

@@ -6,7 +6,7 @@
 // skyState is the detail of the sky's "sky:state" event (js/sky.js): light, sun, moon, weather and its canvases.
 // A future engine (one shader per World, shared with the desktop) replaces this object and nothing else.
 const TlonixWorlds = (() => {
-  const ids = ["lake", "cathedral", "garden", "forking", "forest"];
+  const ids = ["lake", "cathedral", "forest"]; // the garden and the forking paths wait for the shader versions
   function mount(canvas, { dprMax = 1.5 } = {}) {
     let W = 0, H = 0, dpr = 1, hy = 0, port = false, st = null, L = null, current = null, cache = null;
     const mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);

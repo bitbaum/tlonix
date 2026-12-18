@@ -98,6 +98,7 @@ const PLAYER = `<div class="player mini" data-player data-fc-avoid hidden>
       <span>Fonts, pictures and music are served from this site · no trackers, no cookies · rev. 2026-12-18</span>
       <span>Drawings and the night sky: made by this page, in your browser. Desktop stills: rendered by the wallpaper's own preview tool.</span>
       <details class="foot-music"><summary>Music: <span data-music-count>34</span> recordings, free to share</summary><ul data-music-credits></ul><p>Details in <a href="audio/CREDITS.txt">audio/CREDITS.txt</a>.</p></details>
+      <span><a href="privacy.html">Privacy</a>: reading this site stores nothing about you.</span>
       <span class="quiet">Privacy is necessary for an open society in the electronic age.</span>
       <span class="quiet">height 0 · 2009-01-03 18:15:05 UTC</span>
     </div>
@@ -135,6 +136,9 @@ const PLAYER = `<div class="player mini" data-player data-fc-avoid hidden>
     return false;
   };
   if (on("ask")) {
+    // the panel itself is the server's (/ask/loader.js): it defines window.tlonixAskPanel(question?) and .close(),
+    // mounts into #ask-root and sets html.ask-open; it survives soft navigation because this script does
+    document.head.append(Object.assign(document.createElement("script"), { src: "ask/loader.js", defer: true }));
     document.documentElement.classList.add("can-ask");
     $(".top .wrap")?.insertAdjacentHTML("beforeend", '<button type="button" class="ask-btn" data-ask="">Ask</button>');
     // "explain this": a term's link opens the panel with its question; without the panel it stays a link
@@ -150,7 +154,7 @@ const PLAYER = `<div class="player mini" data-player data-fc-avoid hidden>
   const form = (where) => `
 <form class="signup" data-where="${where}" novalidate>
   <p class="su-title">Early access</p>
-  <p class="su-promise">One email when there is something to try, then one at each milestone. Every email has a one-click unsubscribe, and your address is used for nothing else.</p>
+  <p class="su-promise">One email when there is something to try, then one at each milestone. Every email has a one-click unsubscribe, and your address is used for nothing else. <a href="privacy.html#signup">What we keep</a></p>
   <div class="su-row">
     <label class="sr" for="su-email-${where}">Email address</label>
     <input id="su-email-${where}" name="email" type="email" autocomplete="email" inputmode="email" required placeholder="you@example.org">
@@ -162,11 +166,13 @@ const PLAYER = `<div class="player mini" data-player data-fc-avoid hidden>
   <p class="su-state" role="status" aria-live="polite"></p>
 </form>`;
   const SAY = {
-    ok: "You're on the list. We'll write when there is something to try.",
-    exists: "You were already on the list. Nothing changes.",
+    pending: "Check your inbox and confirm your address. Until you do, nothing more is sent.",
+    stored: "You're on the list. We'll write when there is something to try.",
     invalid: "That address doesn't look right. Check it and try again.",
+    machine: "That answer is too long for the list. Shorten it, or leave it empty.",
+    limited: (n) => `Too many tries; try again in ${n} minute${n === 1 ? "" : "s"}.`,
     offline: "You seem to be offline. Nothing was sent; try again when you're connected.",
-    error: "That didn't work on our side. Please try again in a moment.",
+    error: "That didn't work on our side. Nothing is lost: please try again in a moment.",
   };
   function mount(root = document) {
     $$("[data-signup]", root).forEach((slot) => { if (!slot.firstChild) slot.innerHTML = form(slot.dataset.signup || "page"); });
@@ -177,17 +183,18 @@ const PLAYER = `<div class="player mini" data-player data-fc-avoid hidden>
     const f = e.target.closest?.("form.signup");
     if (!f) return;
     e.preventDefault();
-    const state = $(".su-state", f), email = f.email.value.trim(), machine = f.machine.value || undefined;
-    const say = (k) => { state.textContent = SAY[k]; f.dataset.state = k; };
+    const state = $(".su-state", f), email = f.email.value.trim(), machine = f.machine.value ? f.machine.selectedOptions[0].textContent.slice(0, 80) : undefined;
+    const say = (k, n) => { state.textContent = typeof SAY[k] === "function" ? SAY[k](n) : SAY[k]; f.dataset.state = k; };
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { say("invalid"); f.email.focus(); return; }
     if (!navigator.onLine) { say("offline"); return; }
     f.dataset.state = "busy"; state.textContent = "Sending…";
     try {
       const res = await fetch("/api/signup", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email, machine }) });
       const body = await res.json().catch(() => ({}));
-      if (res.status === 409 || body.status === "exists" || body.already) say("exists");
-      else if (res.status === 400 || res.status === 422) say("invalid");
-      else if (res.ok) { say("ok"); f.email.value = ""; }
+      // the server never says whether an address was already there, so nobody can probe for one
+      if (res.ok && body.ok) { say(body.status === "stored" ? "stored" : "pending"); f.email.value = ""; }
+      else if (res.status === 400) say(body.error === "invalid_machine" ? "machine" : "invalid");
+      else if (res.status === 429) say("limited", Math.max(1, Math.ceil((+body.retryAfterSeconds || 60) / 60)));
       else say("error");
     } catch { say(navigator.onLine ? "error" : "offline"); }
   });
@@ -317,7 +324,7 @@ onPage(function loop(signal) {
 
 /* ------------------------------------------------------------------ today's world: a different one each day, the same for everyone that day */
 // The Worlds on worlds.html, in its order; scripts/check-assets.mjs fails if the two drift apart.
-const WORLDS = [["w-lake", "Lake of stars"], ["w-cathedral", "Biomechanical cathedral"], ["w-garden", "Molecule garden"], ["w-forking", "The garden of forking paths"], ["w-forest", "Enchanted forest"]];
+const WORLDS = [["w-lake", "Lake of stars"], ["w-cathedral", "Biomechanical cathedral"], ["w-forest", "Enchanted forest"]];
 const worldOn = (day) => WORLDS[(Math.imul(day, 2654435761) >>> 0) % WORLDS.length];
 
 onPage(function todayWorld() {

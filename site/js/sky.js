@@ -236,7 +236,9 @@ const mulT = (M, v) => [M[0][0] * v[0] + M[1][0] * v[1] + M[2][0] * v[2], M[0][1
 
     function layout() {
       dpr = Math.min(devicePixelRatio || 1, 1.75);
+      const w0 = W, h0 = H;
       W = far.clientWidth; H = far.clientHeight;
+      if (visitors && w0 && h0) visitors.rescale(W / w0, H / h0);
       for (const cv of [far, near, wxCv]) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
       const portrait = H > W;
       cam = { alt: (portrait ? 42 : 34) * D2R, cx: W * 0.5, cy: H * (portrait ? 0.5 : 0.56), k: Math.max(W, H) * (portrait ? 0.62 : 0.5) };
@@ -255,7 +257,7 @@ const mulT = (M, v) => [M[0][0] * v[0] + M[1][0] * v[1] + M[2][0] * v[2], M[0][1
       paintStars();
       placeFigures();
       paintMoon();
-      placeMolecules();
+      avoid = null;
       paintClouds();
     }
 
@@ -369,7 +371,7 @@ const mulT = (M, v) => [M[0][0] * v[0] + M[1][0] * v[1] + M[2][0] * v[2], M[0][1
     }
 
     // ---------------------------------------------------------------- the near layer: figures, bright stars, molecules
-    let figs = [], twinklers = [], mols = [], hotName = null;
+    let figs = [], twinklers = [], hotName = null;
     function placeFigures() {
       figs = [];
       for (const f of catalog) {
@@ -382,88 +384,35 @@ const mulT = (M, v) => [M[0][0] * v[0] + M[1][0] * v[1] + M[2][0] * v[2], M[0][1
       twinklers = figs.flatMap((f) => f.pts.filter(Boolean).map((p) => ({ ...p, fig: f.n }))).map((p) => ({ ...p, ph: r() * TAU, sp: 0.6 + r() * 1.4 }));
     }
 
-    // Molecules hang among the stars as constellations of their own: bonds that stop short of their atoms,
-    // double bonds as two hairlines, heteroatoms as small crossed stars, nitrogen in the accent.
-    // The choice and the places change once a day, and avoid the words, the moon and the real figures.
-    function molSprite(m, bond, rot) {
-      const atoms = Object.entries(m.atoms);
-      const mx = atoms.reduce((a, [, p]) => a + p[0], 0) / atoms.length, my = atoms.reduce((a, [, p]) => a + p[1], 0) / atoms.length;
-      const ext = Math.max(...atoms.map(([, p]) => Math.hypot(p[0] - mx, p[1] - my))) * bond + 12, side = Math.ceil(ext * 2);
-      const cv = document.createElement("canvas"); cv.width = cv.height = Math.ceil(side * dpr);
-      const g = cv.getContext("2d");
-      const cr = Math.cos(rot), sr = Math.sin(rot), P0 = {}, vib = {};
-      for (const [id, [x, y]] of atoms) {
-        const dx = (x - mx) * bond, dy = -(y - my) * bond;
-        P0[id] = [side / 2 + dx * cr - dy * sr, side / 2 + dx * sr + dy * cr];
-        vib[id] = [Math.random() * TAU, Math.random() * TAU, 1.3 + Math.random() * 1.6]; // each atom its own small tremor
-      }
-      // thermal motion: every atom trembles a third of a pixel, so the bonds stretch and relax a hair
-      function paint(t) {
-        const P = {};
-        for (const id in P0) { const [a, b, w] = vib[id]; P[id] = [P0[id][0] + SKY.mol.tremor * Math.sin(t * w + a), P0[id][1] + SKY.mol.tremor * Math.sin(t * w * 1.13 + b)]; }
-        g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height); g.setTransform(dpr, 0, 0, dpr, 0, 0);
-      const line = day ? rgba(INK, 0.22) : rgba(SKY.lines.colour, 0.22), star = day ? INK : SKY.stars.colour;
-      g.lineCap = "round"; g.lineWidth = SKY.mol.bondWidth; g.strokeStyle = line;
-      for (const [a, b, order] of m.bonds) {
-        const [x1, y1] = P[a], [x2, y2] = P[b], d = Math.hypot(x2 - x1, y2 - y1) || 1, k2 = 3.8 / d;
-        const nx = (-(y2 - y1) / d) * 1.7, ny = ((x2 - x1) / d) * 1.7;
-        for (const o of order === 2 ? [1, -1] : [0]) {
-          g.beginPath(); g.moveTo(x1 + (x2 - x1) * k2 + nx * o, y1 + (y2 - y1) * k2 + ny * o); g.lineTo(x2 - (x2 - x1) * k2 + nx * o, y2 - (y2 - y1) * k2 + ny * o); g.stroke();
-        }
-      }
-      for (const [id, [px, py]] of Object.entries(P)) {
-        const hetero = atomOf(id) !== "C", [a, b, w] = vib[id], mag = hetero ? 3 : 4.2;
-        const tw = SKY.mol.twinkle, flick = reduceMotion ? 0.9 : 1 - tw + tw * Math.sin(t * w * 0.8 + a) * Math.sin(t * w * 0.3 + b * 2);
-        g.fillStyle = rgba(star, Math.min(1, SKY.stars.alpha(mag) * 2.2) * flick); g.beginPath(); g.arc(px, py, SKY.stars.radius(mag), 0, TAU); g.fill();
-      }
-      }
-      paint(0);
-      return { cv, side, r: ext - 12, paint };
-    }
-    let molKey = "";
-    function placeMolecules() {
-      // they stay put while the hour is dragged, unless the moon comes to sit on one
-      const today = Math.floor((fixedTime || new Date()) / 864e5), key = `${W}x${H}|${today}|${day}`;
-      const hidden = (m) => S.moonAt && Math.hypot(S.moonAt.x - m.x, S.moonAt.y - m.y) < S.moonAt.r + m.r;
-      if (key === molKey && !mols.some(hidden)) return;
-      molKey = key;
-      const wide = W > 760, n = 1;
-      const r = mulberry32(today * 31 + salt * 7 + 5);
-      // one of a family at a time: two indoles side by side read as one figure twice
-      const family = (m) => (m.atoms.N1 && m.atoms.C3a ? "indole" : m.atoms.p0 ? "ring" : Object.keys(m.atoms)[0]);
-      const names = [], seen = new Set();
-      // the page's own order (molecules.js), so its sky and its margins never show the same one
-      const order = typeof moleculeOrder === "function" ? moleculeOrder(fixedTime ? new Date(fixedTime) : new Date()) : Object.keys(MOLECULES);
-      for (const k of salt ? [order.at(-salt)] : order) {
-        const f = family(MOLECULES[k]);
-        if (!seen.has(f) && names.length < n) { names.push(k); seen.add(f); }
-      }
-      const bond = Math.max(12, Math.min(22, Math.min(W, H) * 0.024));
-      // the free part of the frame (canvas coordinates; the layers bleed 40px past the host)
-      const zone = wide ? { x0: W * 0.62, x1: W - 70, y0: 90, y1: H * (rich ? 0.62 : 0.55) } : { x0: 50, x1: W - 50, y0: 100, y1: H * 0.34 };
-      const avoid = twinklers.map((p) => [p.x, p.y, 22]);
-      for (const f of figs) for (const [ia, ib] of f.l) { // the lines too, not only their stars
+    // Molecules come and go among the stars as constellations of their own (molecules.js): none, one, now and
+    // then two, each drifting across the free part of the frame for a few minutes while it turns in 3D.
+    // Their paths keep clear of the words, the Moon and the real figures, stars and lines alike.
+    let avoid = null;
+    const avoidList = () => {
+      if (avoid) return avoid;
+      avoid = twinklers.map((p) => [p.x, p.y, 18]);
+      for (const f of figs) for (const [ia, ib] of f.l) {
         const a = f.pts[ia], b = f.pts[ib];
         if (!a || !b) continue;
         const n = Math.ceil(Math.hypot(b.x - a.x, b.y - a.y) / 16);
-        for (let i = 1; i < n; i++) avoid.push([a.x + ((b.x - a.x) * i) / n, a.y + ((b.y - a.y) * i) / n, 10]);
+        for (let i = 1; i < n; i++) avoid.push([a.x + ((b.x - a.x) * i) / n, a.y + ((b.y - a.y) * i) / n, 8]);
       }
       if (S.moonAt) avoid.push([S.moonAt.x, S.moonAt.y, S.moonAt.r + 30]);
-      mols = [];
-      for (const k of names) {
-        const m = MOLECULES[k], sp = molSprite(m, bond, (r() - 0.5) * Math.PI);
-        let best = null;
-        for (let t = 0; t < 90; t++) {
-          const x = zone.x0 + sp.r + r() * Math.max(1, zone.x1 - zone.x0 - 2 * sp.r), y = zone.y0 + sp.r + r() * Math.max(1, zone.y1 - zone.y0 - 2 * sp.r);
-          let clear = Infinity;
-          for (const [ax, ay, ar] of avoid) clear = Math.min(clear, Math.hypot(ax - x, ay - y) - ar - sp.r * 0.75);
-          if (!best || clear > best.clear) best = { x, y, clear };
-        }
-        if (best.clear < 0) continue; // no clear sky for it tonight: better none than one on top of Orion
-        mols.push({ ...sp, n: m.name, x: best.x, y: best.y, ph: r() * TAU });
-        avoid.push([best.x, best.y, sp.r + 24]);
-      }
-    }
+      return avoid;
+    };
+    let visitors = null;
+    const molZone = () => (W > 760 ? { x0: W * 0.55, x1: W - 50, y0: 80, y1: H * (rich ? 0.66 : 0.6) } : { x0: 30, x1: W - 30, y0: 90, y1: H * 0.38 });
+    const startVisitors = () => {
+      if (visitors || !W || typeof moleculeVisitors !== "function") return;
+      visitors = moleculeVisitors({
+        salt,
+        zone: molZone,
+        clear: (x, y, r) => { let c = Infinity; for (const [ax, ay, ar] of avoidList()) c = Math.min(c, Math.hypot(ax - x, ay - y) - ar - r); return c; },
+        unit: () => Math.max(11, Math.min(20, Math.min(W, H) * 0.022)),
+      });
+      signal.addEventListener("abort", () => visitors.stop());
+    };
+    const mols = () => visitors?.live || [];
 
     const born = performance.now();
     function drawNear(t) {
@@ -496,15 +445,11 @@ const mulT = (M, v) => [M[0][0] * v[0] + M[1][0] * v[1] + M[2][0] * v[2], M[0][1
         c.fillStyle = `rgba(242,245,255,${a})`; c.beginPath(); c.arc(s.x, s.y, rad, 0, TAU); c.fill();
       }
       // never brighter than the constellations: bond lines land at their line alpha, atoms at a faint star's
-      const molA = (day ? SKY.mol.dayAlpha : SKY.mol.nightAlpha * smooth(0.2, 0.9, S.dark)) * draw;
-      for (const m of mols) {
-        // like thermal motion: a breath of a percent, and a degree of turn over minutes
-        const k = reduceMotion ? 1 : 1 + SKY.mol.breathe * Math.sin(t * 0.9 + m.ph) + (SKY.mol.breathe / 2) * Math.sin(t * 2.3 + m.ph * 3), rot = reduceMotion ? 0 : SKY.mol.turn * Math.sin(t / 240 + m.ph);
-        if (!reduceMotion) m.paint(t);
-        c.globalAlpha = m.n === hotName ? Math.max(molA, day ? 0.5 : SKY.mol.hotAlpha) : molA;
-        c.save(); c.translate(m.x, m.y); c.rotate(rot); c.scale(k, k);
-        c.drawImage(m.cv, -m.side / 2, -m.side / 2, m.side, m.side);
-        c.restore();
+      startVisitors();
+      if (visitors) {
+        visitors.step();
+        const molA = (day ? SKY.mol.dayAlpha : SKY.mol.nightAlpha * smooth(0.2, 0.9, S.dark)) * draw;
+        visitors.paint(c, { alpha: molA, line: day ? INK : SKY.lines.colour, star: day ? INK : SKY.stars.colour, hot: hotName, t });
       }
       c.globalAlpha = 1;
     }
@@ -766,7 +711,7 @@ const mulT = (M, v) => [M[0][0] * v[0] + M[1][0] * v[1] + M[2][0] * v[2], M[0][1
       const rect = near.getBoundingClientRect(), hr = el.getBoundingClientRect(), x = e.clientX - rect.left, y = e.clientY - rect.top;
       let best = null, bd = 90;
       for (const f of figs) { const d = Math.hypot(f.cx - x, f.cy - y); if (d < bd) { bd = d; best = { n: f.n, x: f.cx, y: f.cy - 26 }; } }
-      for (const m of mols) if (Math.hypot(m.x - x, m.y - y) < m.r + 10) best = { n: m.n, x: m.x, y: m.y - m.r - 16 };
+      for (const m of mols()) if (m.a > 0.3 && Math.hypot(m.x - x, m.y - y) < m.r + 10) best = { n: m.name, x: m.x, y: m.y - m.r - 16 };
       if (S.moonAt && Math.hypot(S.moonAt.x - x, S.moonAt.y - y) < S.moonAt.r + 16) {
         const f = S.moonInfo.frac;
         best = { n: "The Moon", x: S.moonAt.x, y: S.moonAt.y - S.moonAt.r - 18, lore: `${Math.round(f * 100)}% lit, ${f > 0.97 ? "full" : f < 0.03 ? "new" : S.moonInfo.waxing ? "waxing" : "waning"}. Its place and phase are computed for this moment; the face is our own painting.` };
