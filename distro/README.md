@@ -338,6 +338,8 @@ commands on the left are the ones to type on a machine that runs Tlonix; the
 - **The boot menu** is NixOS's own and is not part of our tests (the test
   machines start without one).
 - **No graphics-card measurement** yet (see "What it costs").
+- **Nix fetches the whole repository**, about 100 MB, nearly all of it the
+  website that lives beside `distro/`. The Nix code is under 1 MB.
 
 ## Layout
 

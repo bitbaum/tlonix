@@ -264,6 +264,9 @@ System Settings, and Tlonix leaves your choice alone.
 - On 64-bit ARM everything builds and the small checks run. The tests that
   boot a whole machine run on Intel and AMD only.
 - The cost of the sky on a graphics card has not been measured yet.
+- Nix downloads the whole Tlonix repository to use any part of it. That is
+  about 100 MB, nearly all of it the website that lives in the same
+  repository.
 - Our test machines have no network, so the weather request itself is not
   exercised by a test. Its address and its switch are checked by reading
   the code.
