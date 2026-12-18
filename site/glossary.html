@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en" class="no-js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Glossary · Tlonix</title>
+<meta name="description" content="The words this site uses, in plain language: flake, generation, rollback, the store, closure, reproducible, the guide, the change loop, the Orbis, Worlds, the sky, reincarnation, and the rest. Each with a link to where it is explained in depth.">
+<meta name="theme-color" content="#040405">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="img/brand/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="img/brand/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Glossary · Tlonix">
+<meta property="og:description" content="The words this site uses, in plain language, each with a link to where it is explained in depth.">
+<meta property="og:url" content="https://tlonix.orangecat.ch/glossary.html">
+<meta property="og:image" content="https://tlonix.orangecat.ch/img/brand/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The Tlonix wordmark over a computed night sky">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="css/sky.css">
+<script src="brand.js"></script>
+<script src="js/astro.js"></script>
+<script src="js/theme.js"></script>
+<script>document.documentElement.classList.replace("no-js", "js")</script>
+<script src="js/common.js" defer></script>
+<script src="js/music.js" defer></script>
+<script src="js/molecules.js" defer></script>
+<script src="js/sky-spec.js" defer></script>
+<script src="js/sky.js" defer></script>
+</head>
+<body>
+<noscript><nav class="wrap noscript-nav" aria-label="Pages"><a href="index.html">Overview</a> · <a href="technology.html">Technology</a> · <a href="guide.html">The guide</a> · <a href="sky.html">The sky</a> · <a href="worlds.html">Worlds</a> · <a href="orbis.html">The Orbis</a> · <a href="whitepaper.html">White paper</a> · <a href="manual.html">Manual</a> · <a href="mission.html">Mission</a> · <a href="contribute.html">Contribute</a></nav></noscript>
+
+<main id="main">
+
+<section class="band-top" aria-labelledby="page-title">
+  <div class="sky" data-sky="band" data-mood="thin" aria-hidden="true"></div>
+  <div class="wrap">
+    <p class="eyebrow"><span>Glossary</span><span class="sep" aria-hidden="true"></span><span>Words</span></p>
+    <h1 id="page-title">The words, in plain language. <em>Then the deep end.</em></h1>
+    <p class="lede">Every term this site uses, said simply, with a link to the page where it is explained properly. If a word is missing or a definition does not make sense, that is a bug: <a href="contribute.html">tell us</a>.</p>
+  </div>
+</section>
+
+<section id="terms" aria-labelledby="terms-title" data-index="Terms">
+  <div class="wrap">
+    <h2 class="sr" id="terms-title">Terms</h2>
+    <dl class="gloss">
+      <div id="nixos"><dt>NixOS</dt><dd>A Linux distribution in which the whole system is described in configuration files and built from them, rather than changed piece by piece. <span data-os></span> is built on it. <a href="technology.html#layers">The layers</a></dd></div>
+      <div id="nix"><dt>Nix</dt><dd>The package manager under NixOS. It builds every program from an exact recipe and keeps each result separate from the others, so installing one thing never breaks another. <a href="whitepaper.html#store">White paper: the store</a></dd></div>
+      <div id="declarative"><dt>Declarative</dt><dd>You write down what the system should be (these apps, these settings), not the steps to get there. The tools work out the steps. <a href="technology.html#layers">How it works</a></dd></div>
+      <div id="flake"><dt>Flake</dt><dd>The folder of text files that describes one machine, plus a lock file that pins the exact version of everything it uses. The same flake builds the same system on any computer. <a href="manual.html#flake">Manual: the flake</a></dd></div>
+      <div id="home-manager"><dt>Home Manager</dt><dd>The part of the flake that describes your own account: your apps, your settings, your desktop. <a href="manual.html#flake">Manual: the flake</a></dd></div>
+      <div id="store"><dt>The store</dt><dd>The folder <code>/nix/store</code>, where every built program lives under a name that includes a fingerprint of everything it was built from. Change any ingredient and the name changes. <a href="whitepaper.html#store">White paper: the store</a></dd></div>
+      <div id="hash"><dt>Hash</dt><dd>A short fingerprint computed from some data. The same data always gives the same hash, and any change gives a different one, so two computers can compare results without trusting each other. <a href="whitepaper.html#store">White paper: the store</a></dd></div>
+      <div id="closure"><dt>Closure</dt><dd>A program together with everything it needs to run, all the way down. Two systems with the same closure are, for practical purposes, the same system. <a href="whitepaper.html#store">White paper: the store</a></dd></div>
+      <div id="reproducible"><dt>Reproducible</dt><dd>Building the same recipe twice gives the same result, bit for bit or near enough to check. It is what lets one machine verify another's work. <a href="whitepaper.html#store">White paper: reproducibility</a></dd></div>
+      <div id="generation"><dt>Generation</dt><dd>One complete, bootable version of the system. Every change makes a new one; the previous ones stay on disk and in the boot menu. <a href="technology.html#generations">The generations</a></dd></div>
+      <div id="rollback"><dt>Rollback</dt><dd>Going back to the previous generation: one command, or one choice in the boot menu. Nothing is rebuilt and nothing is lost; the newer version stays too. <a href="whitepaper.html#generations">White paper: generations</a></dd></div>
+      <div id="change-loop"><dt>The change loop</dt><dd>How every change is made: say what you want, write the change, build it to prove it works, explain the difference, get a person's yes, then switch. If any step fails, the running system is untouched. <a href="manual.html#change-loop">Manual: the change loop</a></dd></div>
+      <div id="guide"><dt>The guide</dt><dd>An AI assistant that edits the flake for you and follows the change loop: it proposes and proves, and only you approve. Its default name is Virgil; you can rename it. The loop works today by hand; the guide's window is <span class="st st-plan">planned</span>. <a href="guide.html">The guide</a></dd></div>
+      <div id="sky"><dt>The sky</dt><dd>The desktop's wallpaper, and the sky on this site: the real sky above you, computed for your place and time, with the real Moon and today's weather. <a href="sky.html">The sky</a></dd></div>
+      <div id="world"><dt>World</dt><dd>A painted landscape shown beneath the real sky and relit by it, a different one each day. The engine is ready; the paintings are <span class="st st-dev">in development</span>. <a href="worlds.html#worlds">Worlds</a></dd></div>
+      <div id="reincarnation"><dt>Reincarnation</dt><dd>Bringing a machine back on new hardware from three things you keep: the flake, your encrypted secrets, and an encrypted backup of your data. <span class="st st-plan">planned</span> <a href="whitepaper.html#reincarnation">White paper: reincarnation</a></dd></div>
+      <div id="orbis"><dt>The Orbis</dt><dd>An idea for a network of machines that build software for each other, check each other's results by hash, and settle each job with a small payment. <span class="st st-idea">idea</span> <a href="orbis.html">The Orbis</a></dd></div>
+      <div id="lightning"><dt>Lightning</dt><dd>A network for small, fast Bitcoin payments. The Orbis would use it to pay for single jobs. <a href="orbis.html#market">The Orbis: the market</a></dd></div>
+      <div id="binary-cache"><dt>Binary cache</dt><dd>A server of programs already built from their recipes, so your machine can download them instead of building them. Their names (hashes) say exactly what they were built from. <a href="whitepaper.html#trust">White paper: trust</a></dd></div>
+      <div id="polkit"><dt>polkit</dt><dd>The part of Linux that asks a person for permission before a program does something privileged, such as switching the system. The guide's yes goes through it. <a href="whitepaper.html#safety">White paper: safety</a></dd></div>
+      <div id="luks"><dt>LUKS</dt><dd>Full-disk encryption on Linux: without your passphrase the disk is unreadable. The reference laptop uses it. <a href="manual.html#install">Manual: install</a></dd></div>
+      <div id="plasma"><dt>KDE Plasma</dt><dd>The desktop: windows, panel, settings. <span data-os></span> uses Plasma 6 on Wayland, the modern display system. <a href="technology.html#layers">The layers</a></dd></div>
+    </dl>
+  </div>
+</section>
+
+</main>
+</body>
+</html>

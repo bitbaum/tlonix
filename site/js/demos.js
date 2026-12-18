@@ -1,7 +1,7 @@
 // Small simulations of the real thing, run in the page: nothing is installed and nothing is sent.
 
 /* ------------------------------------------------------------------ generations: change, roll back, change again */
-(function generations() {
+onPage(function generations() {
   const root = $("#gens");
   if (!root) return;
   const CHANGES = [
@@ -69,10 +69,10 @@
   $("[data-act=back]", root).addEventListener("click", back);
   now.textContent = `Generation ${start} is running.`;
   draw();
-})();
+});
 
 /* ------------------------------------------------------------------ the guide's name: Virgil until you say otherwise */
-(function guideName() {
+onPage(function guideName() {
   const input = $("#guide-name"), KEY = "tlonix-guide-name";
   let name = "Virgil";
   try { name = localStorage.getItem(KEY) || name; } catch { /* storage off: the default name */ }
@@ -85,10 +85,10 @@
     try { localStorage.setItem(KEY, name); } catch { /* not kept */ }
     paint();
   });
-})();
+});
 
 /* ------------------------------------------------------------------ what the guide would do: the change loop, simulated */
-(function simulation() {
+onPage(function simulation() {
   const root = $("#sim");
   if (!root) return;
   const thread = $(".sim-thread", root);
@@ -154,7 +154,7 @@
   }
   function done() { busy = false; $$(".chip", root).forEach((c) => (c.disabled = false)); }
   $$(".chip", root).forEach((c) => c.addEventListener("click", () => { if (!busy) run(c.dataset.ask, c.textContent); }));
-})();
+});
 
 /* ------------------------------------------------------------------ the white paper prints */
-$("#print-paper")?.addEventListener("click", () => print());
+onPage(() => $("#print-paper")?.addEventListener("click", () => print()));

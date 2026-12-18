@@ -62,3 +62,33 @@
 .band-top > .sky + .art canvas.bio { mix-blend-mode: screen; }
 [data-phase="day"] .band-top > .sky + .art canvas.bio { mix-blend-mode: multiply; }
 .paper-head-band { position: relative; isolation: isolate; overflow: hidden; }
+
+/* the sky page: a large sky to move through, with a line about whatever is pointed at */
+.stage { position: relative; isolation: isolate; overflow: hidden; min-height: min(92svh, 980px); display: grid; grid-template-rows: auto 1fr auto; padding-block: 7rem 1.5rem; }
+.stage-words { max-width: 40rem; margin-left: max(var(--gutter), calc((100vw - var(--page)) / 2)); margin-right: auto; text-shadow: 0 1px 18px rgba(var(--ground-rgb), 0.9); }
+.stage-words .lede { color: var(--color-text-muted); }
+.sky-lore {
+  position: absolute; z-index: 2; left: var(--gutter); right: var(--gutter); bottom: 12.5rem; max-width: 34rem; min-height: 1.5em;
+  font: 400 var(--step-0)/1.55 var(--font-sans); color: var(--color-text-muted); text-shadow: 0 1px 14px rgba(var(--ground-rgb), 0.95); pointer-events: none;
+}
+.sky-lore b { display: block; font: italic 400 var(--step-1)/1.2 var(--font-serif); color: var(--color-text); margin-bottom: 0.2rem; }
+.stage-ctl {
+  grid-row: 3; position: relative; z-index: 3; width: min(100% - 2 * var(--gutter), 46rem); margin-inline: auto; display: grid; gap: 0.6rem 1.2rem; grid-template-columns: 1fr 1fr;
+  padding: 0.9rem 1.1rem 1rem; border-radius: var(--radius-card); border: 1px solid var(--color-line-strong);
+  background: rgba(var(--ground-rgb), 0.55); -webkit-backdrop-filter: blur(16px) saturate(1.2); backdrop-filter: blur(16px) saturate(1.2);
+  font: 400 var(--step--2)/1.3 var(--font-mono); letter-spacing: 0.06em; color: var(--color-text-muted);
+}
+.stage-when { grid-column: 1 / -1; color: var(--color-text); }
+.stage-ctl label { display: grid; gap: 0.3rem; text-transform: uppercase; letter-spacing: 0.12em; }
+.stage-ctl input[type="range"] { width: 100%; min-height: 2.75rem; accent-color: var(--color-accent); background: none; }
+.stage-btns { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.stage-btns [disabled] { opacity: 0.45; cursor: default; }
+@media (max-width: 640px) { .stage-ctl { grid-template-columns: 1fr; } .sky-lore { bottom: 19rem; } .stage { padding-top: 5.5rem; } }
+.stage .sky-scrim, [data-phase="day"] .stage .sky-scrim {
+  background:
+    radial-gradient(ellipse 55% 42% at 26% 22%, rgba(var(--ground-rgb), 0.66), transparent 72%),
+    linear-gradient(to bottom, transparent 70%, var(--color-ground));
+}
+@media (max-aspect-ratio: 1/1) {
+  .stage .sky-scrim, [data-phase="day"] .stage .sky-scrim { background: linear-gradient(to bottom, rgba(var(--ground-rgb), 0.6) 10%, transparent 45%, transparent 60%, var(--color-ground) 98%); }
+}
