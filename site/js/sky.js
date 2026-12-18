@@ -178,13 +178,49 @@ const mulT = (M, v) => [M[0][0] * v[0] + M[1][0] * v[1] + M[2][0] * v[2], M[0][1
     $$(".sky[data-sky]").forEach((el, i) => mount(el, i, { signal, fixedTime, choice }));
   });
 
+  // Can the sky be seen at this point of the window? Not through words, controls, pictures or anything with a background.
+  const OPAQUE = "p, h1, h2, h3, h4, h5, h6, li, dt, dd, a, button, input, select, textarea, label, img, svg, video, pre, code, table, blockquote, figure, kbd, .dock, .mpill, .mlib, .top, .menu, .wbar";
+  function skyShowsAt(x, y) {
+    if (x < 2 || y < 2 || x > innerWidth - 2 || y > innerHeight - 2) return false;
+    const t = document.elementFromPoint(x, y);
+    if (!t || t.closest(OPAQUE)) return false;
+    if ([...t.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())) return false;
+    for (let n = t; n && n !== document.body; n = n.parentElement) {
+      if (n.querySelector(":scope > .sky")) return true;
+      const s = getComputedStyle(n);
+      if (s.backgroundImage !== "none" || !/rgba\(.*,\s*0\)|transparent/.test(s.backgroundColor) || s.backdropFilter !== "none") return false;
+    }
+    return false;
+  }
+  // one name at a time, on a layer above the page; it goes when the page moves
+  function skyLabel() {
+    let l = document.querySelector("body > .sky-label");
+    if (!l) {
+      l = document.createElement("div"); l.className = "sky-label"; l.setAttribute("aria-hidden", "true"); document.body.append(l);
+      addEventListener("scroll", () => l.classList.remove("on"), { passive: true });
+    }
+    return l;
+  }
+  function placeLabel(text, ax, ay, r) {
+    const l = skyLabel();
+    l.textContent = text;
+    const w = l.offsetWidth, h = l.offsetHeight, g = 12;
+    for (const [dx, dy] of [[0, -(r + g + h / 2)], [0, r + g + h / 2], [r + g + w / 2, 0], [-(r + g + w / 2), 0]]) {
+      const cx = ax + dx, cy = ay + dy;
+      const pts = [[cx, cy], [cx - w / 2, cy - h / 2], [cx + w / 2, cy - h / 2], [cx - w / 2, cy + h / 2], [cx + w / 2, cy + h / 2], [cx - w / 4, cy], [cx + w / 4, cy]];
+      if (pts.every(([x, y]) => skyShowsAt(x, y))) { l.style.left = `${cx}px`; l.style.top = `${cy}px`; l.classList.add("on"); return true; }
+    }
+    l.classList.remove("on");
+    return false;
+  }
+
   function mount(el, salt, { signal, fixedTime, choice }) {
     const hero = el.dataset.sky === "hero", stage = el.dataset.sky === "stage", rich = hero || stage, host = el.parentElement;
     el.setAttribute("aria-hidden", "true");
     el.innerHTML = '<div class="sky-layer"><canvas></canvas></div><div class="sky-layer sky-near"><canvas></canvas></div>' +
-      '<div class="sky-moon"><canvas></canvas></div><div class="sky-wx"><canvas></canvas></div>' + (rich ? '<div class="sky-scrim"></div>' : "") + (stage ? '<div class="sky-lore" aria-live="polite"></div>' : "") + '<div class="sky-name"></div>';
+      '<div class="sky-moon"><canvas></canvas></div><div class="sky-wx"><canvas></canvas></div>' + (rich ? '<div class="sky-scrim"></div>' : "") + (stage ? '<div class="sky-lore" aria-live="polite"></div>' : "");
     const [farLayer, nearLayer] = el.querySelectorAll(".sky-layer");
-    const far = farLayer.firstChild, near = nearLayer.firstChild, moonBox = el.querySelector(".sky-moon"), moonCv = moonBox.firstChild, nameEl = el.querySelector(".sky-name");
+    const far = farLayer.firstChild, near = nearLayer.firstChild, moonBox = el.querySelector(".sky-moon"), moonCv = moonBox.firstChild;
     const fctx = far.getContext("2d", { alpha: false }), nctx = near.getContext("2d");
     const wxCv = el.querySelector(".sky-wx canvas"), wctx = wxCv.getContext("2d");
     const lore = stage ? el.querySelector(".sky-lore") : null;
@@ -705,16 +741,22 @@ const mulT = (M, v) => [M[0][0] * v[0] + M[1][0] * v[1] + M[2][0] * v[2], M[0][1
     }, { signal });
 
     // ---------------------------------------------------------------- names, only for the curious pointer
+    // Only where the sky can be seen: never through words or a card. The name is set on a layer above the page,
+    // in the first free place around the figure (above, below, right, left); with no free place, no name.
     let nameTimer;
     const nameAt = (e) => {
       if (el.dataset.wx !== "clear" && el.dataset.wx !== "fog") return; // behind clouds there is nothing to name
-      const rect = near.getBoundingClientRect(), hr = el.getBoundingClientRect(), x = e.clientX - rect.left, y = e.clientY - rect.top;
+      const rect = near.getBoundingClientRect(), x = e.clientX - rect.left, y = e.clientY - rect.top;
+      const seen = (px, py) => skyShowsAt(px + rect.left, py + rect.top);
       let best = null, bd = 90;
-      for (const f of figs) { const d = Math.hypot(f.cx - x, f.cy - y); if (d < bd) { bd = d; best = { n: f.n, x: f.cx, y: f.cy - 26 }; } }
-      for (const m of mols()) if (m.a > 0.3 && Math.hypot(m.x - x, m.y - y) < m.r + 10) best = { n: m.name, x: m.x, y: m.y - m.r - 16 };
-      if (S.moonAt && Math.hypot(S.moonAt.x - x, S.moonAt.y - y) < S.moonAt.r + 16) {
-        const f = S.moonInfo.frac;
-        best = { n: "The Moon", x: S.moonAt.x, y: S.moonAt.y - S.moonAt.r - 18, lore: `${Math.round(f * 100)}% lit, ${f > 0.97 ? "full" : f < 0.03 ? "new" : S.moonInfo.waxing ? "waxing" : "waning"}. Its place and phase are computed for this moment; the face is our own painting.` };
+      if (seen(x, y)) {
+        for (const f of figs) { const d = Math.hypot(f.cx - x, f.cy - y); if (d < bd && seen(f.cx, f.cy)) { bd = d; best = { n: f.n, x: f.cx, y: f.cy, r: 12 }; } }
+        for (const m of mols()) if (m.a > 0.3 && Math.hypot(m.x - x, m.y - y) < m.r + 10) best = { n: m.name, x: m.x, y: m.y, r: m.r };
+        if (S.moonAt && Math.hypot(S.moonAt.x - x, S.moonAt.y - y) < S.moonAt.r + 16) {
+          const f = S.moonInfo.frac;
+          best = { n: "The Moon", x: S.moonAt.x, y: S.moonAt.y, r: S.moonAt.r, lore: `${Math.round(f * 100)}% lit, ${f > 0.97 ? "full" : f < 0.03 ? "new" : S.moonInfo.waxing ? "waxing" : "waning"}. Its place and phase are computed for this moment; the face is our own painting.` };
+        }
+        if (best && !placeLabel(best.n, best.x + rect.left, best.y + rect.top, best.r)) best = null;
       }
       if (stage && lore) {
         const fig = best && !best.lore ? figs.find((g) => g.n === best.n) : null;
@@ -723,13 +765,8 @@ const mulT = (M, v) => [M[0][0] * v[0] + M[1][0] * v[1] + M[2][0] * v[2], M[0][1
       }
       clearTimeout(nameTimer);
       if ((best?.n ?? null) !== hotName) { hotName = best?.n ?? null; drawNear(performance.now() / 1000); }
-      if (best) {
-        nameEl.textContent = best.n;
-        nameEl.style.left = `${best.x + rect.left - hr.left}px`;
-        nameEl.style.top = `${best.y + rect.top - hr.top}px`;
-        nameEl.classList.add("on");
-      }
-      nameTimer = setTimeout(() => { nameEl.classList.remove("on"); hotName = null; drawNear(performance.now() / 1000); }, best ? 2200 : 0);
+      if (!best) skyLabel().classList.remove("on");
+      nameTimer = setTimeout(() => { skyLabel().classList.remove("on"); hotName = null; drawNear(performance.now() / 1000); }, best ? 2200 : 0);
     };
     host.addEventListener("pointermove", (e) => { if (e.pointerType === "mouse") nameAt(e); });
     host.addEventListener("pointerdown", (e) => { if (e.pointerType !== "mouse" && !e.target.closest("a, button, input, .dock")) nameAt(e); });
@@ -739,7 +776,7 @@ const mulT = (M, v) => [M[0][0] * v[0] + M[1][0] * v[1] + M[2][0] * v[2], M[0][1
     if (matchMedia("(pointer: fine)").matches) host.addEventListener("pointermove", (e) => { tx = e.clientX / innerWidth - 0.5; ty = e.clientY / innerHeight - 0.5; });
     function motion(t) {
       px += (tx - px) * 0.03; py += (ty - py) * 0.03;
-      const sy = Math.min(scrollY, innerHeight);
+      const sy = Math.min(Math.max(0, -host.getBoundingClientRect().top), innerHeight); // how far this sky has scrolled up out of view
       const br = 1 + 0.009 * Math.sin((t * TAU) / 23), rot = 0.22 * Math.sin((t * TAU) / 41), br2 = 1 + 0.006 * Math.sin((t * TAU) / 29 + 1.7);
       farLayer.style.transform = `translate3d(${px * -8}px, ${py * -6 + sy * 0.22}px, 0) scale(${br}) rotate(${rot}deg)`;
       nearLayer.style.transform = `translate3d(${px * -16}px, ${py * -12 + sy * 0.3}px, 0) scale(${br2})`;
@@ -791,7 +828,7 @@ const mulT = (M, v) => [M[0][0] * v[0] + M[1][0] * v[1] + M[2][0] * v[2], M[0][1
     // the hour changes the whole palette: the theme flips data-phase, the sky follows
     const mo = new MutationObserver(() => { if (isDay() !== day) { render(); drawNear(performance.now() / 1000); } });
     mo.observe(root, { attributes: true, attributeFilter: ["data-phase"] });
-    signal.addEventListener("abort", () => { mo.disconnect(); running = false; });
+    signal.addEventListener("abort", () => { mo.disconnect(); running = false; document.querySelector("body > .sky-label")?.classList.remove("on"); });
     let rz;
     addEventListener("resize", () => {
       clearTimeout(rz);

@@ -51,7 +51,7 @@
       <a class="btn primary" href="#remembers">Enter</a>
       <a class="btn quiet" href="whitepaper.html">Read the white paper</a>
     </div>
-    <a class="hero-world" id="hero-world" href="worlds.html" hidden>Today’s World <i></i></a>
+    <a class="hero-world" id="hero-world" href="worlds.html" hidden>Today's World <i></i></a>
   </div>
 
   <div class="dock" role="group" aria-label="The sky above you" data-fc-avoid>
@@ -131,6 +131,7 @@
       <p class="allusion">Funes</p>
       <h2 id="i1">It remembers itself.</h2>
       <p>Every app, setting and service is written down in a few text files, called a <a class="term" href="glossary.html#flake" data-ask="What is a flake?">flake</a>. Build those files on any computer and you get the same system, down to the version of each program.</p>
+      <details class="how"><summary>How?</summary><div class="how-body"><p>The flake is a folder of text files and a lock file that pins every ingredient by its fingerprint. NixOS reads the folder and builds the system from it; on another computer the same folder builds the same programs.</p><p class="eg"><span class="label">Example</span> <code>home.packages = [ pkgs.ripgrep ];</code> is the whole of installing ripgrep; delete the line, rebuild, and it is gone.</p><p class="how-ask"><a href="glossary.html" class="ask-link" data-ask="How can a few text files describe a whole computer?">Ask <span data-guide-name>Virgil</span> about this</a></p></div></details>
       <a class="deeper" href="technology.html">How it works</a>
     </div>
     <figure class="idea-vis reveal">
@@ -148,6 +149,7 @@ time.timeZone = "Europe/Zurich";</pre>
       <p class="allusion">The garden of forking paths</p>
       <h2 id="i2">Every path is kept.</h2>
       <p>Each change builds a new <a class="term" href="glossary.html#generation" data-ask="What is a generation, and how do I roll back?">generation</a>: a complete, bootable version of the system. The previous one stays on disk and in the boot menu, so going back is one command. Try it here.</p>
+      <details class="how"><summary>How?</summary><div class="how-body"><p>Each build is stored beside the earlier ones, and the boot menu lists them. Going back switches one link to the previous generation; nothing is copied and nothing is deleted.</p><p class="eg"><span class="label">Example</span> <code>sudo nixos-rebuild switch --rollback</code> returns to the generation before; any older one can be chosen at boot.</p><p class="how-ask"><a href="glossary.html" class="ask-link" data-ask="What is a generation, and what exactly does going back restore?">Ask <span data-guide-name>Virgil</span> about this</a></p></div></details>
       <a class="deeper" href="technology.html#generations">The generations</a>
     </div>
     <div class="idea-vis gens reveal" id="gens" data-start="38">
@@ -170,6 +172,7 @@ time.timeZone = "Europe/Zurich";</pre>
       <p class="allusion">The Aleph</p>
       <h2 id="i3">A guide who does the work.</h2>
       <p>The guide is an AI assistant that will edit those files for you. Say what you want: it writes the change, builds it to prove it works, shows you the difference, and applies it only after your yes. That loop, the <a class="term" href="glossary.html#change-loop" data-ask="What is the change loop?">change loop</a>, already works by hand.</p>
+      <details class="how"><summary>How?</summary><div class="how-body"><p>The guide edits the flake, builds the new system without switching to it, shows you the difference, and switches only after your yes. The previous generation stays as the way back.</p><p class="eg"><span class="label">Example</span> you: “Install Blender.” The guide adds one line, builds, and shows the one package added and nothing else changed, then asks before applying.</p><p class="how-ask"><a href="glossary.html" class="ask-link" data-ask="How does the guide change my computer safely?">Ask <span data-guide-name>Virgil</span> about this</a></p></div></details>
       <a class="deeper" href="guide.html">Meet the guide</a>
     </div>
     <figure class="idea-vis art reveal"><canvas class="bio" data-piece="nave" data-seed="2" aria-hidden="true"></canvas></figure>
@@ -182,6 +185,7 @@ time.timeZone = "Europe/Zurich";</pre>
       <p class="allusion">The Book of Sand</p>
       <h2 id="i4">Your sky, and a world beneath it.</h2>
       <p>The desktop's wallpaper is the real sky above you, computed for your place and time, with today's weather and the real Moon. Beneath it will come painted landscapes, called Worlds, a different one each day.</p>
+      <details class="how"><summary>How?</summary><div class="how-body"><p>The sky is computed from the hour, a place your time zone suggests (or the one you choose) and a star catalogue; the weather comes from a forecast for a cell about 11 km wide. A World is a painting beneath it, lit by the same numbers.</p><p class="eg"><span class="label">Example</span> at dusk a World's water turns warm because the computed sun is a few degrees below the horizon, not because of a timer.</p><p class="how-ask"><a href="glossary.html" class="ask-link" data-ask="How is the sky on the desktop computed?">Ask <span data-guide-name>Virgil</span> about this</a></p></div></details>
       <a class="deeper" href="worlds.html">Worlds</a>
     </div>
     <figure class="idea-vis art photo reveal"><img src="img/sky/full-moon-night.webp" alt="The desktop's live wallpaper on 24 December at 23:30: a nearly full moon among the real constellations." width="1600" height="900" loading="lazy"></figure>
@@ -194,6 +198,7 @@ time.timeZone = "Europe/Zurich";</pre>
       <p class="allusion">Orbis Tertius</p>
       <h2 id="i5">Machines that check each other.</h2>
       <p>One computer builds a program; another builds it again and compares the two <a class="term" href="glossary.html#hash" data-ask="What is a hash, and how does it let one computer check another?">hashes</a>, the results' fingerprints. If they match, a small payment settles the job. It is an idea for now: nobody needs to be trusted, because the work can be checked.</p>
+      <details class="how"><summary>How?</summary><div class="how-body"><p>NixOS builds are reproducible: the same inputs give the same output and the same fingerprint. So a second machine can rebuild and compare. A match shows the result is right; it does not prove which machine did the work. That part is open.</p><p class="eg"><span class="label">Example</span> two machines build the same program from the same recipe and both get the same store path, down to the hash.</p><p class="how-ask"><a href="glossary.html" class="ask-link" data-ask="How can one computer check another's work, and what is not solved yet?">Ask <span data-guide-name>Virgil</span> about this</a></p></div></details>
       <a class="deeper" href="orbis.html">The Orbis</a>
     </div>
     <figure class="idea-vis art reveal"><canvas class="bio" data-piece="orbis" data-seed="11" aria-hidden="true"></canvas></figure>
@@ -206,6 +211,7 @@ time.timeZone = "Europe/Zurich";</pre>
       <p class="allusion">The Circular Ruins</p>
       <h2 id="i6">Machines that outlive their makers.</h2>
       <p>The same files can build the system on an old laptop, a small server at home or a robot. The road runs from second-hand machines made safe to switch to, towards open, repairable hardware.</p>
+      <details class="how"><summary>How?</summary><div class="how-body"><p>The description keeps what your machines share apart from a small file for each machine's hardware. A new or second-hand machine gets its own small file and builds the shared rest.</p><p class="eg"><span class="label">Example</span> a refurbished laptop gets its hardware file and builds; your apps and settings arrive because they were never stored only on the old machine.</p><p class="how-ask"><a href="glossary.html" class="ask-link" data-ask="How does the same description run on different hardware?">Ask <span data-guide-name>Virgil</span> about this</a></p></div></details>
       <a class="deeper" href="hardware.html">Hardware</a>
     </div>
     <figure class="idea-vis art reveal"><canvas class="bio" data-piece="wafer" data-seed="5" aria-hidden="true"></canvas></figure>
