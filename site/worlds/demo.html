@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tlonix Worlds: demo</title>
+<style>
+  :root {
+    --ink: #e9e6df; --ink-dim: #a9a69f; --night: #0b0d14; --glass: rgba(11, 13, 20, 0.62); --line: rgba(233, 230, 223, 0.14);
+    --accent: #e8c07a; --radius: 12px; --gap: 14px; --font: ui-sans-serif, system-ui, sans-serif; --mono: ui-monospace, monospace;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; background: var(--night); color: var(--ink); font: 14px/1.4 var(--font); overflow: hidden; }
+  canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+  .words { position: fixed; max-width: min(34rem, 86vw); text-shadow: 0 1px 18px rgba(0, 0, 0, 0.55); transition: left 0.6s, top 0.6s, opacity 0.6s; pointer-events: none; }
+  .words h1 { margin: 0 0 0.3em; font-weight: 500; font-size: clamp(1.5rem, 3.4vw, 2.6rem); letter-spacing: 0.01em; }
+  .words p { margin: 0; color: var(--ink-dim); }
+  .words q { display: block; margin-top: 0.6em; font-style: italic; quotes: none; color: var(--accent); }
+  .bar { position: fixed; left: 50%; bottom: max(16px, env(safe-area-inset-bottom)); transform: translateX(-50%); display: flex; flex-wrap: wrap; gap: var(--gap); align-items: center; justify-content: center;
+    width: max-content; max-width: calc(100vw - 24px); padding: 10px 16px; background: var(--glass); border: 1px solid var(--line); border-radius: var(--radius); backdrop-filter: blur(14px); transition: opacity 0.5s; }
+  body.idle .bar, body.idle .words { opacity: 0; }
+  label { display: flex; gap: 8px; align-items: center; color: var(--ink-dim); white-space: nowrap; }
+  select, button, input { font: inherit; color: var(--ink); accent-color: var(--accent); }
+  select, button { background: transparent; border: 1px solid var(--line); border-radius: 8px; padding: 5px 9px; }
+  select option { background: var(--night); }
+  button[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
+  input[type="range"] { width: clamp(120px, 22vw, 300px); }
+  output { font-family: var(--mono); font-size: 12px; min-width: 3.2em; color: var(--ink); }
+  .stat { font-family: var(--mono); font-size: 12px; color: var(--ink-dim); }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+</style>
+<canvas id="c" aria-label="Today's World under the sky"></canvas>
+<div class="words" id="words"><h1 id="name"></h1><p id="line"></p><q id="prompt"></q></div>
+<form class="bar" id="bar" onsubmit="return false">
+  <label>World <select id="world"></select></label>
+  <label>Hour <input id="hour" type="range" min="0" max="24" step="0.05"><output id="hourOut"></output></label>
+  <button type="button" id="now" aria-pressed="true">now</button>
+  <label>Weather <select id="weather"></select></label>
+  <label>Tier <select id="tier"><option value="auto">auto</option><option>0</option><option>1</option><option>2</option></select></label>
+  <span class="stat" id="stat" aria-live="off"></span>
+</form>
+<script type="module">
+import { mount, skyAt, WEATHER, WORLDS, worldOfDay } from "./engine.js";
+
+const $ = (id) => document.getElementById(id);
+const place = { lat: 47.38, lon: 8.54 }; // Zurich; a host passes its own
+const q = new URLSearchParams(location.search);
+let handle = null, live = !q.has("hour"), turn = 0;
+
+const today = worldOfDay();
+$("world").innerHTML = WORLDS.map((w) => `<option value="${w.id}">${w.name}${w.id === today.id ? " (today)" : ""}</option>`).join("");
+$("weather").innerHTML = Object.keys(WEATHER).map((k) => `<option>${k}</option>`).join("");
+$("world").value = WORLDS.some((w) => w.id === q.get("world")) ? q.get("world") : today.id;
+$("weather").value = q.get("weather") in WEATHER ? q.get("weather") : "clear";
+$("tier").value = q.get("tier") ?? "auto";
+const hourNow = () => { const d = new Date(); return d.getHours() + d.getMinutes() / 60; };
+$("hour").value = q.get("hour") ?? hourNow();
+
+function when() {
+  if (live) return new Date();
+  const d = new Date(), h = Number($("hour").value);
+  d.setHours(Math.floor(h), Math.round((h % 1) * 60), 0, 0);
+  return d;
+}
+function sky() {
+  if (live) $("hour").value = hourNow();
+  const h = Number($("hour").value);
+  $("hourOut").textContent = `${String(Math.floor(h) % 24).padStart(2, "0")}:${String(Math.floor((h % 1) * 60)).padStart(2, "0")}`;
+  $("now").setAttribute("aria-pressed", String(live));
+  handle?.setSky(skyAt(when(), place, $("weather").value));
+}
+function words() {
+  const w = WORLDS.find((x) => x.id === $("world").value), [x, y] = handle?.safe()[0] ?? [0.06, 0.12];
+  $("name").textContent = w.name; $("line").textContent = w.description; $("prompt").textContent = `"${w.prompt}"`;
+  $("words").style.left = `${x * 100}%`; $("words").style.top = `${y * 100}%`;
+}
+async function show() {
+  const mine = ++turn;
+  handle?.destroy();
+  const t = $("tier").value;
+  const h = await mount($("c"), { world: $("world").value, tier: t === "auto" ? "auto" : Number(t), backdrop: true, sky: skyAt(when(), place, $("weather").value) });
+  if (mine !== turn) return h.destroy();
+  handle = h; sky(); words();
+}
+$("world").onchange = show;
+$("tier").onchange = () => { const t = $("tier").value; handle?.setTier(t === "auto" ? "auto" : Number(t)); };
+$("weather").onchange = sky;
+$("hour").oninput = () => { live = false; sky(); };
+$("now").onclick = () => { live = true; sky(); };
+addEventListener("resize", words);
+setInterval(() => { if (live) sky(); }, 30000);
+setInterval(() => { const s = handle?.stats?.(); if (s) $("stat").textContent = handle.mode === "webgl2" ? `tier ${s.tier}${s.baked ? " (still)" : ""} · ${s.width}×${s.height}${s.ms ? ` · ${s.ms.toFixed(1)} ms` : ""}` : `picture (${handle.error})`; }, 500);
+
+// the controls leave when you only watch
+let idle = 0;
+const wake = () => { document.body.classList.remove("idle"); clearTimeout(idle); idle = setTimeout(() => { if (!$("bar").contains(document.activeElement) || document.activeElement === document.body) document.body.classList.add("idle"); }, 4000); };
+for (const ev of ["pointermove", "pointerdown", "keydown"]) addEventListener(ev, wake, { passive: true });
+wake();
+await show();
+window.__demo = { get handle() { return handle; } };
+</script>
+</html>

@@ -50,17 +50,43 @@
 <section id="mission" aria-labelledby="mission-title" data-index="Mission">
   <div class="wrap">
     <div class="sh reveal"><span class="n">01</span><span class="t">Mission</span><span class="rule"></span></div>
-    <h2 class="sr" id="mission-title">Mission, vision and method</h2>
-    <div class="mission-lines">
+    <h2 class="sr" id="mission-title">Mission, purpose, direction and method</h2>
+    <div class="mission-lines four">
       <article class="reveal"><span class="k">Mission</span>
-        <p class="big">Make the most capable computer also the easiest one, and let it belong entirely to the person using it.</p>
-        <p class="small">Capable, because the whole machine is a description a guide can change. Easy, because every change can be undone. Theirs, because nothing in it needs an account, a vendor's permission or a connection.</p></article>
-      <article class="reveal"><span class="k">Vision</span>
-        <p class="big">One description of a machine that runs on a laptop, a server or a robot, and improves itself one reversible step at a time.</p>
-        <p class="small">Compute flows between the machines you own and the ones you borrow. Identity and money are keys you hold. Hardware is chosen, repaired and passed on, not rented.</p></article>
-      <article class="reveal"><span class="k">Method</span>
-        <p class="big">Say only what is true, and mark everything else.</p>
-        <p class="small">Four status words, a command for every claim that can be checked, a dated log of every decision and who made it. A roadmap that moves only when the step before it works on a real machine.</p></article>
+        <p class="big">A computer that does what you say, and that you cannot break.</p>
+        <p class="small">You tell it what you want in your own words. It makes the change, shows you what changed, and can put everything back in one step. It is yours: no account, nobody's permission, and it works offline.</p>
+        <details class="how"><summary>How?</summary><div class="how-body"><p>Everything about your computer (its programs, its settings, its look) is written down in one text. The guide edits that text, the computer rebuilds itself from it, and the earlier versions are kept. Going back means choosing an earlier version.</p><p class="eg"><span class="label">Example</span> you say “install Blender”; one line is added to the text, the system is rebuilt beside the old one, and if you change your mind, the version from before is one step away.</p><p class="how-ask"><a href="glossary.html" class="ask-link" data-ask="How can a computer be impossible to break, and what exactly does going back restore?">Ask <span data-guide-name>Virgil</span> about this</a></p></div></details>
+        <p class="more"><a href="technology.html">How it works</a></p></article>
+      <article class="reveal"><span class="k">What it is for</span>
+        <p class="big">Making things.</p>
+        <p class="small">Describe a World and it appears on your desktop. Describe a program, a game or a picture and the guide builds it with you. What you make is a small text you can keep, change and share.</p>
+        <ul class="claims">
+          <li>Worlds from a sentence <span class="st st-dev">in development</span></li>
+          <li>Software built with the guide <span class="st st-today">works today, by hand</span></li>
+          <li>Sharing what you make <span class="st st-plan">planned</span></li>
+        </ul>
+        <details class="how"><summary>How?</summary><div class="how-body"><p>A World, a program or a setting is kept as a short description in the same text as the rest of the system. The guide writes it with you, builds it, and shows you the result before anything changes.</p><p class="eg"><span class="label">Example</span> “a lake at night under the real stars” becomes a World: a painting made on your own machine by a local image model, lit by the computed sky.</p><p class="how-ask"><a href="glossary.html" class="ask-link" data-ask="What can I make with the guide today, and what is still being built?">Ask <span data-guide-name>Virgil</span> about this</a></p></div></details>
+        <p class="more"><a href="worlds.html">Worlds</a> · <a href="guide.html">The guide</a></p></article>
+      <article class="reveal"><span class="k">Where it goes</span>
+        <p class="big">First your computer. Then all your machines. Then machines everywhere, working together.</p>
+        <ul class="claims long">
+          <li><p>The same written description can set up a laptop, a server or a robot. <span class="st st-today">works today on one laptop</span> <span class="st st-plan">servers and robots planned</span></p>
+            <details class="how"><summary>How?</summary><div class="how-body"><p>The description is split into what all your machines share and a small file for each machine's hardware. A new machine gets its own small file and builds the shared rest.</p><p class="eg"><span class="label">Example</span> the reference laptop is built from this description today; a robot would add a profile for its motors and sensors (ROS 2).</p><p class="how-ask"><a href="glossary.html" class="ask-link" data-ask="How can one description set up a laptop, a server and a robot?">Ask <span data-guide-name>Virgil</span> about this</a></p></div></details></li>
+          <li><p>Your machines share work between them. <span class="st st-plan">planned · by hand today</span></p>
+            <details class="how"><summary>How?</summary><div class="how-body"><p>Programs are built from exact recipes, so any of your machines can build for another and the result is the same. Heavy jobs go to whichever machine is free.</p><p class="eg"><span class="label">Example</span> the laptop asks the desktop at home to build a large program, then uses the result as if it had built it itself.</p><p class="how-ask"><a href="glossary.html" class="ask-link" data-ask="How do my own machines share work?">Ask <span data-guide-name>Virgil</span> about this</a></p></div></details></li>
+          <li><p>Later a machine can borrow power from someone else's and pay for it. <span class="st st-idea">idea</span></p>
+            <details class="how"><summary>How?</summary><div class="how-body"><p>A job and its exact recipe are sent to a machine that offers to run it, and a small payment settles it. Checking that the work was really done is not solved yet; the Orbis page says what is open.</p><p class="how-ask"><a href="glossary.html" class="ask-link" data-ask="How would borrowing computing power from a stranger work, and what is unsolved?">Ask <span data-guide-name>Virgil</span> about this</a></p></div></details></li>
+          <li><p>Your identity and your money are keys that you hold. <span class="st st-plan">planned</span></p>
+            <details class="how"><summary>How?</summary><div class="how-body"><p>A key is a secret number only your machine knows; with it your machine signs and pays without an account at anyone's service.</p><p class="how-ask"><a href="glossary.html" class="ask-link" data-ask="What does it mean that identity and money are keys I hold?">Ask <span data-guide-name>Virgil</span> about this</a></p></div></details></li>
+          <li><p>Hardware is something you can repair and pass on. <span class="st st-plan">planned</span></p>
+            <details class="how"><summary>How?</summary><div class="how-body"><p>Because the whole system is a description, nothing is lost when a machine is replaced or handed on: the next one builds the same system.</p><p class="how-ask"><a href="glossary.html" class="ask-link" data-ask="How does a written description make hardware easier to repair and pass on?">Ask <span data-guide-name>Virgil</span> about this</a></p></div></details></li>
+        </ul>
+        <p class="more"><a href="orbis.html">The Orbis</a> · <a href="hardware.html">Hardware</a></p></article>
+      <article class="reveal"><span class="k">How we keep ourselves honest</span>
+        <p class="big">Every feature carries one of four labels: works today, in development, planned, idea.</p>
+        <p class="small">Where a claim can be checked, we print the command that checks it. Every decision is logged with its date.</p>
+        <details class="how"><summary>How?</summary><div class="how-body"><p>The labels come from one list kept with the project's documents; a page that says more than the list allows is a bug. The checks are the commands printed beside the claims in the manual.</p><p class="eg"><span class="label">Example</span> the manual's “Install from the flake” is marked works today, for NixOS users, and prints the command that shows it.</p><p class="how-ask"><a href="glossary.html" class="ask-link" data-ask="How do the four labels work, and where are the decisions logged?">Ask <span data-guide-name>Virgil</span> about this</a></p></div></details>
+        <p class="more"><a href="manual.html">The manual</a></p></article>
     </div>
   </div>
 </section>

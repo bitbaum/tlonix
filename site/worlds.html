@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Worlds · Tlonix</title>
-<meta name="description" content="Worlds: landscapes beneath the real sky, lit by it. Choose one of three, drawn in your browser, and drag the hour through dusk and night. On the Tlonix desktop: one a day, in development.">
+<meta name="description" content="Worlds: landscapes beneath the real sky, lit by it. Choose one of six, drawn in your browser, and drag the hour through dusk and night. On the Tlonix desktop: one a day, in development.">
 <meta name="theme-color" content="#040405">
 <meta name="color-scheme" content="dark">
 <link rel="icon" href="img/brand/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="img/brand/apple-touch-icon.png">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Worlds · Tlonix">
-<meta property="og:description" content="Worlds: landscapes beneath the real sky, lit by it. Choose one of three, drawn in your browser, and drag the hour through dusk and night. On the Tlonix desktop: one a day, in development.">
+<meta property="og:description" content="Worlds: landscapes beneath the real sky, lit by it. Choose one of six, drawn in your browser, and drag the hour through dusk and night. On the Tlonix desktop: one a day, in development.">
 <meta property="og:url" content="https://tlonix.orangecat.ch/worlds.html">
 <meta property="og:image" content="https://tlonix.orangecat.ch/img/brand/og.jpg">
 <meta property="og:image:width" content="1200">
@@ -32,7 +32,7 @@
 <script src="js/molecules.js" defer></script>
 <script src="js/place.js" defer></script>
 <script src="js/sky.js" defer></script>
-<script src="js/worlds.js" defer></script>
+<script src="worlds/adapter.js" defer></script>
 <script src="js/worlds-stage.js" defer></script>
 </head>
 <body>
@@ -46,7 +46,7 @@
   <div class="wintro">
     <p class="eyebrow"><span>Worlds</span><span class="sep" aria-hidden="true"></span><span>IV</span></p>
     <h1 id="page-title">A world beneath your sky. <em>Lit by the real one.</em></h1>
-    <p class="wcap"><span class="wtoday" hidden>Today's World · </span><span class="wcap-line">Still water that holds the real sky, star for star.</span></p>
+    <p class="wcap"><span class="wtoday" hidden>Today's World · </span><span class="wcap-line">Still water that holds the real sky, star for star, under old firs; one lit window on the far shore.</span></p>
   </div>
   <p class="wtag" aria-hidden="true">Lake of stars</p>
   <p class="sr" id="wsay" aria-live="polite"></p>
@@ -55,9 +55,12 @@
     <div class="wbar-main">
       <button type="button" class="wprev wico" aria-label="The World before"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6 8.5 12l6 6"/></svg></button>
       <ol class="wstrip" aria-label="Worlds">
-        <li><button type="button" class="wbtn" id="wb-lake" data-world="lake" aria-pressed="false" data-tip="Lake of stars"><b class="wname">Lake of stars</b><span class="wd">Still water that holds the real sky, star for star.</span></button></li>
-        <li><button type="button" class="wbtn" id="wb-cathedral" data-world="cathedral" aria-pressed="false" data-tip="Biomechanical cathedral"><b class="wname">Biomechanical cathedral</b><span class="wd">Ribs and vertebrae where the vaults should be, receding toward a light.</span></button></li>
-        <li><button type="button" class="wbtn" id="wb-forest" data-world="forest" aria-pressed="false" data-tip="Enchanted forest"><b class="wname">Enchanted forest</b><span class="wd">Ridges of old firs in mist; after dark, spores that glow and rise.</span></button></li>
+        <li><button type="button" class="wbtn" id="wb-lake" data-world="lake" aria-pressed="false" data-tip="Lake of stars"><b class="wname">Lake of stars</b><span class="wd">Still water that holds the real sky, star for star, under old firs; one lit window on the far shore.</span></button></li>
+        <li><button type="button" class="wbtn" id="wb-neurons" data-world="neurons" aria-pressed="false" data-tip="Neuron forest"><b class="wname">Neuron forest</b><span class="wd">Trees that are neurons, thinking slowly. After dark you can watch a thought travel.</span></button></li>
+        <li><button type="button" class="wbtn" id="wb-cathedral" data-world="cathedral" aria-pressed="false" data-tip="Biomechanical cathedral"><b class="wname">Biomechanical cathedral</b><span class="wd">A nave of vertebral ribs, open to the real sky, over a floor of still black water; one lamp after dark.</span></button></li>
+        <li><button type="button" class="wbtn" id="wb-garden" data-world="garden" aria-pressed="false" data-tip="Molecule garden"><b class="wname">Molecule garden</b><span class="wd">Lattice blossoms on glass stems, standing in a film of still water that mirrors them whole. After dark, one holds a seed of light.</span></button></li>
+        <li><button type="button" class="wbtn" id="wb-forking" data-world="forking" aria-pressed="false" data-tip="The garden of forking paths"><b class="wname">The garden of forking paths</b><span class="wd">One pale path that forks, and forks again, toward the horizon; a lantern at every fork after dusk.</span></button></li>
+        <li><button type="button" class="wbtn" id="wb-playa" data-world="playa" aria-pressed="false" data-tip="Uqbar"><b class="wname">Uqbar</b><span class="wd">A dry lake bed, flat to the horizon, and on it one geodesic dome. Its shadow is drawn on the dust; after sunset, one fire inside.</span></button></li>
       </ol>
       <button type="button" class="wnext wico" aria-label="The World after"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 6l6 6-6 6"/></svg></button>
       <p class="wbar-name" aria-hidden="true">Lake of stars</p>
@@ -85,7 +88,7 @@
     <div class="sh reveal"><span class="n">01</span><span class="t">How a World works</span><span class="rule"></span><span class="st st-dev">in development</span></div>
     <h2 class="title reveal" id="how-title">A land below, and the true sky above it.</h2>
     <p class="intro reveal">A World is a landscape shown beneath the real sky and lit by it. The sky is computed for your place and time, and the land takes its light from the same sun and moon: at dusk it warms, at night it goes dark and the lit things in it begin to glow, and in fog it fades into the air. On the desktop there will be one World a day, chosen for you; you can switch to another or bring your own.</p>
-    <p class="intro reveal">The three above are drawn by this page, in your browser, in code: studies for the desktop's Worlds, which are in development. Choose one, then drag the hour. Arrow keys and a swipe move between them; H hides the controls and F fills the screen.</p>
+    <p class="intro reveal">The six above are drawn live by your browser's graphics card: each World is one small program (a fragment shader) that takes the computed sky as its light, so the same code can run on the desktop, where that work is in development. Choose one, then drag the hour. Arrow keys and a swipe move between them; H hides the controls and F fills the screen.</p>
     <figure class="still reveal">
       <img src="img/sky/summer-night.webp" alt="The desktop's live wallpaper on a clear July night at 23:30, with no World loaded: the Milky Way along its real plane." width="1600" height="900" loading="lazy">
       <figcaption class="plate-cap">The desktop today: its wallpaper, rendered by its own preview tool with no World loaded, so only the real sky shows. More moments are on <a href="sky.html#desktop">the sky page</a>.</figcaption>

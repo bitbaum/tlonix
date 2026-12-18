@@ -115,6 +115,14 @@
     </div>
     <p class="cite reveal">On the machine itself the two buttons are <code>sudo nixos-rebuild switch --flake .</code> and <code>sudo nixos-rebuild switch --rollback</code>. The reference laptop keeps fifteen generations in the boot menu and collects those older than two weeks, weekly.</p>
     <code class="check reveal">nixos-rebuild list-generations</code>
+    <div class="scope reveal" id="what-undo-restores">
+      <p class="plain">Going back restores the programs and the settings. It does not restore everything.</p>
+      <ul>
+        <li><b>Restored:</b> every program, every setting, the look, the services: all that the description says. <span class="st st-today">works today</span></li>
+        <li><b>Your own files</b> (documents, photos, mail) are not part of the description. They need snapshots and a backup. <span class="st st-plan">planned</span></li>
+        <li><b>Outside the computer:</b> an email that was sent, a file that was uploaded, a payment that was made cannot be undone by any computer.</li>
+      </ul>
+    </div>
   </div>
 </section>
 

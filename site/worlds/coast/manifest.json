@@ -1,0 +1,55 @@
+{
+  "spec": 1,
+  "id": "coast",
+  "name": "The seahorse coast",
+  "description": "A coast whose shoreline spirals; the sea holds the real sky.",
+  "prompt": "a coast that spirals forever, under the real sky",
+  "author": "Tlonix",
+  "licence": "MIT",
+  "tier": 1,
+  "music": [
+    "vast",
+    "strange",
+    "still"
+  ],
+  "composition": {
+    "landscape": {
+      "horizon": 0.54,
+      "fov": 0.46,
+      "safe": [
+        [
+          0.55,
+          0.1
+        ],
+        [
+          0.3,
+          0.1
+        ]
+      ]
+    },
+    "portrait": {
+      "horizon": 0.44,
+      "fov": 0.75,
+      "safe": [
+        [
+          0.08,
+          0.08
+        ],
+        [
+          0.08,
+          0.22
+        ]
+      ]
+    }
+  },
+  "preview": "preview.jpg",
+  "bake": {
+    "size": [
+      2048,
+      2048
+    ],
+    "tiles": 8,
+    "wrap": "clamp"
+  },
+  "status": "draft"
+}
