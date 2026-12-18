@@ -33,11 +33,26 @@ function guessPlace() {
   return { lat: south ? -30 : 45, lon: -std / 4 };
 }
 
-// The moment the site shows: now, or ?at=<ISO time> for previews and tests.
+// The sky the visitor chose in the dock, an hour and a weather, kept across pages for half a day.
+const SKY_KEY = "tlonix-sky";
+function skyChoice() {
+  try { const c = JSON.parse(localStorage.getItem(SKY_KEY)); return c && Date.now() - c.ts < 432e5 ? c : {}; } catch { return {}; }
+}
+function saveSkyChoice(c) { try { localStorage.setItem(SKY_KEY, JSON.stringify({ ...skyChoice(), ...c, ts: Date.now() })); } catch { /* not kept */ } }
+// the moment nearest to `base` whose clock reads `mod` minutes after midnight
+function atMinuteOfDay(base, mod) {
+  let d = mod - (base.getHours() * 60 + base.getMinutes());
+  if (d > 720) d -= 1440; else if (d <= -720) d += 1440;
+  return new Date(+base + d * 6e4);
+}
+
+// The moment the site shows: now, the hour chosen in the dock, or ?at=<ISO time> for previews and tests.
 function siteMoment() {
   const p = new URLSearchParams(location.search).get("at");
   const d = p ? new Date(p) : null;
-  return d && !isNaN(d) ? { date: d, fixed: true } : { date: new Date(), fixed: false };
+  if (d && !isNaN(d)) return { date: d, fixed: true };
+  const c = skyChoice();
+  return { date: c.mod != null ? atMinuteOfDay(new Date(), c.mod) : new Date(), fixed: false };
 }
 
 // dawn / day / dusk / night, by the real sun over the guessed place: the same rule the desktop's colour schemes use.
