@@ -38,7 +38,7 @@ describe("sign-ups in Postgres", () => {
       token: "token-1",
       confirmed_at: null,
     });
-    expect(row?.created_at).toBeInstanceOf(Date);
+    expect(Number.isNaN(Date.parse(String(row?.created_at)))).toBe(false);
   });
 
   it("keeps the first row on a repeat: its token, its date, its confirmation", async () => {
@@ -75,7 +75,7 @@ describe("sign-ups in Postgres", () => {
     const [first] = await rows();
     expect(await store.confirm("token-1")).toBe(true);
     const [second] = await rows();
-    expect(first?.confirmed_at).toBeInstanceOf(Date);
+    expect(Number.isNaN(Date.parse(String(first?.confirmed_at)))).toBe(false);
     expect(second?.confirmed_at).toEqual(first?.confirmed_at);
   });
 

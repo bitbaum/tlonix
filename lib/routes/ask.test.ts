@@ -25,7 +25,7 @@ const PASSAGES: Passage[] = [
   },
 ];
 
-const LINK = { provider: "groq", model: "test-model" } as Link;
+const LINK = { provider: "groq", model: "test-model" } as unknown as Link;
 type Stream = typeof completeStream;
 type StreamOptions = Parameters<Stream>[0];
 

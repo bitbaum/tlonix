@@ -21,7 +21,9 @@ const HOUR = 60 * MINUTE;
 const DAY = 24 * HOUR;
 
 /** A whole number from the environment, or the default. Never below zero. */
-export function envLimit(name: string, fallback: number, env = process.env): number {
+type Env = Record<string, string | undefined>;
+
+export function envLimit(name: string, fallback: number, env: Env = process.env): number {
   const raw = env[name]?.trim();
   if (!raw || !/^\d{1,7}$/.test(raw)) return fallback;
   return Number(raw);
@@ -49,7 +51,7 @@ export interface Limits {
   transcribeGlobal: Limiter;
 }
 
-export function createLimits(env = process.env): Limits {
+export function createLimits(env: Env = process.env): Limits {
   return {
     signup: slidingWindow({ limit: 5, windowMs: HOUR }),
     signupGlobal: fixedWindow({ limit: 500, windowMs: DAY }),

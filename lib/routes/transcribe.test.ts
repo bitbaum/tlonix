@@ -4,7 +4,7 @@ import { createLimits } from "@/lib/limits";
 import { MAX_AUDIO_BYTES, handleTranscribe, type TranscribeDeps } from "./transcribe";
 
 type Transcribe = typeof transcribe;
-const LINK = { provider: "groq", model: "speech-test" } as Link;
+const LINK = { provider: "groq", model: "speech-test" } as unknown as Link;
 
 function setup(overrides: Partial<TranscribeDeps> = {}) {
   const heard: Parameters<Transcribe>[0][] = [];
