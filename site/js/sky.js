@@ -1,6 +1,38 @@
 // The sky above the visitor, now, as the desktop draws it: sun, moon, stars, constellations, the Milky Way
-// and, among them, a few molecules. It mounts on every <div class="sky" data-sky="hero|band">.
-// The place is guessed from the time zone (astro.js) and never leaves the page; nothing is fetched.
+// and, among them, a few molecules. It mounts on every <div class="sky" data-sky="hero|band|stage">.
+// The place is guessed from the time zone (astro.js), never asked of the browser. Only its 0.1-degree cell leaves the page,
+// to this site's own /api/weather; nothing goes to anyone else.
+
+// One plain line for each figure, shown on the sky page when it is pointed at.
+const LORE = {
+  Orion: "The hunter. Betelgeuse, a red supergiant, is his shoulder; the three belt stars point to Sirius.",
+  Taurus: "The bull. Aldebaran is its red eye; the Pleiades ride on its back.",
+  Pleiades: "The Seven Sisters: a young cluster about 440 light-years away, seen by eye as a small misty dipper.",
+  Gemini: "The twins, Castor and Pollux, side by side in the winter sky.",
+  "Canis Major": "The great dog. Sirius, its brightest star, is the brightest star of the night sky.",
+  "Canis Minor": "The little dog: little more than Procyon and one companion.",
+  Auriga: "The charioteer, a pentagon around Capella, the sixth-brightest star.",
+  Perseus: "The hero who carries the head of Medusa; Algol, the demon star, dims every 2.9 days.",
+  Cassiopeia: "The queen on her throne: a W that circles the pole.",
+  "Ursa Major": "The great bear. Its seven brightest stars are the Plough, or the Big Dipper.",
+  "Ursa Minor": "The little bear. Polaris, at the end of its tail, stands almost exactly over the North Pole.",
+  Leo: "The lion. Regulus is its heart; the sickle above it is its mane.",
+  "Boötes": "The herdsman, driving the bears round the pole. Arcturus is the brightest star north of the equator.",
+  Virgo: "The maiden, holding Spica, an ear of wheat.",
+  Hercules: "The hero kneeling, with a great globular cluster of hundreds of thousands of stars in his side.",
+  Lyra: "The lyre of Orpheus. Vega, one of the brightest stars, was the pole star about 14,000 years ago and will be again in about 12,000 years.",
+  Cygnus: "The swan flying down the Milky Way; Deneb, its tail, is one of the most luminous stars known.",
+  Aquila: "The eagle. Altair, its bright eye, turns once every nine hours.",
+  Scorpius: "The scorpion, with the red supergiant Antares at its heart.",
+  Sagittarius: "The archer. Past its teapot lies the centre of our galaxy.",
+  Pegasus: "The winged horse, a great square of autumn.",
+  Andromeda: "The chained princess. A faint smudge near her is the Andromeda galaxy, 2.5 million light-years away.",
+  Crux: "The Southern Cross, smallest of all constellations; its long arm points towards the south pole.",
+  Centaurus: "The centaur. Its foot, Alpha Centauri, is the nearest star system to the Sun.",
+  Carina: "The keel of the ship Argo. Canopus is the second-brightest star of the night.",
+  Eridanus: "The river, winding from Orion's foot to Achernar far in the south.",
+  "Piscis Austrinus": "The southern fish, drinking the water poured by Aquarius. Fomalhaut is its mouth.",
+};
 
 // Bright stars and figures (J2000 RA/Dec, degrees). Lines index into each figure's star list.
 const FIGURES = [
@@ -39,11 +71,23 @@ const mul = (M, v) => [M[0][0] * v[0] + M[0][1] * v[1] + M[0][2] * v[2], M[1][0]
 const mulT = (M, v) => [M[0][0] * v[0] + M[1][0] * v[1] + M[2][0] * v[2], M[0][1] * v[0] + M[1][1] * v[1] + M[2][1] * v[2], M[0][2] * v[0] + M[1][2] * v[1] + M[2][2] * v[2]];
 
 (function skies() {
-  const hosts = $$(".sky[data-sky]");
-  if (!hosts.length) return;
   const place = guessPlace();
-  const given = siteMoment(); // ?at=<ISO time> freezes the sky at that moment, as the theme does
-  const fixedTime = given.fixed ? given.date : null, choice = skyChoice();
+  // the weather outside, asked of this site's own server (never a third party); without it, the page's mood
+  let asked = null;
+  const realWeather = () => siteMoment().fixed ? Promise.resolve(null) : asked ||= fetch(`/api/weather?lat=${place.lat.toFixed(1)}&lon=${place.lon.toFixed(1)}`).then((res) => (res.ok ? res.json() : null)).then(wxFromApi).catch(() => null);
+  function wxFromApi(j) { // {cloud, rain, snow, fog, code}: the server's digest of Open-Meteo; code is the WMO weather code
+    const code = j?.code, cloud = j?.cloud ?? 0;
+    if (code == null && j?.cloud == null) return null;
+    if (j.snow > 0) return "snow";
+    if (j.rain > 0) return "rain";
+    if (j.fog) return "fog";
+    if (code >= 95 || (code >= 51 && code <= 67) || (code >= 80 && code <= 82)) return "rain";
+    if ((code >= 71 && code <= 77) || code === 85 || code === 86) return "snow";
+    if (code === 45 || code === 48) return "fog";
+    if (code === 3 || cloud >= 75) return "cloudy";
+    if (code === 2 || cloud >= 35) return "thin";
+    return "clear";
+  }
   const root = document.documentElement;
   const INK = [24, 42, 78]; // by day the sky is a chart: fine ink on luminous paper
 
@@ -126,20 +170,26 @@ const mulT = (M, v) => [M[0][0] * v[0] + M[1][0] * v[1] + M[2][0] * v[2], M[0][1
   moonTex.decoding = "async";
   moonTex.src = "img/moon.webp";
 
-  hosts.forEach((el, i) => mount(el, i));
+  // every page's skies, again after each soft navigation; page.signal ends the last page's
+  onPage((signal) => {
+    const given = siteMoment(); // ?at=<ISO time> freezes the sky at that moment, as the theme does
+    const fixedTime = given.fixed ? given.date : null, choice = skyChoice();
+    $$(".sky[data-sky]").forEach((el, i) => mount(el, i, { signal, fixedTime, choice }));
+  });
 
-  function mount(el, salt) {
-    const hero = el.dataset.sky === "hero", host = el.parentElement;
+  function mount(el, salt, { signal, fixedTime, choice }) {
+    const hero = el.dataset.sky === "hero", stage = el.dataset.sky === "stage", rich = hero || stage, host = el.parentElement;
     el.setAttribute("aria-hidden", "true");
     el.innerHTML = '<div class="sky-layer"><canvas></canvas></div><div class="sky-layer sky-near"><canvas></canvas></div>' +
-      '<div class="sky-moon"><canvas></canvas></div><div class="sky-wx"><canvas></canvas></div>' + (hero ? '<div class="sky-scrim"></div>' : "") + '<div class="sky-name"></div>';
+      '<div class="sky-moon"><canvas></canvas></div><div class="sky-wx"><canvas></canvas></div>' + (rich ? '<div class="sky-scrim"></div>' : "") + (stage ? '<div class="sky-lore" aria-live="polite"></div>' : "") + '<div class="sky-name"></div>';
     const [farLayer, nearLayer] = el.querySelectorAll(".sky-layer");
     const far = farLayer.firstChild, near = nearLayer.firstChild, moonBox = el.querySelector(".sky-moon"), moonCv = moonBox.firstChild, nameEl = el.querySelector(".sky-name");
     const fctx = far.getContext("2d", { alpha: false }), nctx = near.getContext("2d");
     const wxCv = el.querySelector(".sky-wx canvas"), wctx = wxCv.getContext("2d");
-    const scrub = hero && $("#sky-time"), scrubOut = hero && $("#sky-time-out"), nowBtn = hero && $("#sky-now"), hand = hero && $(".dial .hand");
+    const lore = stage ? el.querySelector(".sky-lore") : null;
+    const timeOut = hero && $("#sky-time-out"), nowBtn = hero && $("#sky-now"), hand = hero && $(".dial .hand"), realNote = hero && $("#sky-real");
     // offset: minutes ahead of now (or of ?at=) that the visitor has dragged the sky to; null follows the clock.
-    // quick: a cheaper sky while the slider moves, the full one when it is let go.
+    // quick: a cheaper sky while the dial turns, the full one when it is let go.
     let offset = null, quick = false, W = 0, H = 0, dpr = 1, cam = null, S = null, day = isDay(), acc = accent();
 
     function moment() {
@@ -227,8 +277,8 @@ const mulT = (M, v) => [M[0][0] * v[0] + M[1][0] * v[1] + M[2][0] * v[2], M[0][1
         c.fillStyle = band; c.fillRect(0, 0, far.width, far.height);
       }
       // the Milky Way on a coarse grid: galactic latitude, brightness by longitude, dust by noise
-      const cell = quick ? 8 : hero ? 3 : 4, gw = Math.ceil(W / cell), gh = Math.ceil(H / cell);
-      const img = new ImageData(gw, gh), px = img.data, vis = 0.15 + 0.85 * d;
+      const cell = quick ? 8 : rich ? 3 : 4, gw = Math.ceil(W / cell), gh = Math.ceil(H / cell);
+      const img = new ImageData(gw, gh), px = img.data, vis = smooth(0.4, 1, d); // only a truly dark sky shows it
       for (let j = 0; j < gh; j++) {
         for (let i = 0; i < gw; i++) {
           const X = (i * cell - cam.cx) / cam.k, Y = -(j * cell - cam.cy) / cam.k, r2 = X * X + Y * Y, den = 4 + r2;
@@ -238,12 +288,16 @@ const mulT = (M, v) => [M[0][0] * v[0] + M[1][0] * v[1] + M[2][0] * v[2], M[0][1
           const eq = horToEq(e, n, u, S), gv = mul(EG, eq);
           const b = Math.asin(Math.max(-1, Math.min(1, gv[2]))), l = Math.atan2(gv[1], gv[0]);
           const core = Math.exp(-((l / 0.75) ** 2)), cyg = Math.exp(-(((l - 1.38) / 0.35) ** 2));
-          const sig = 0.075 + 0.1 * core;
-          const band = Math.exp(-((b / sig) ** 2)), halo = Math.exp(-((b / (sig * 3.2)) ** 2));
-          if (halo < 0.004) continue;
           const nz = fbm(eq[0] * 7 + 7, eq[1] * 7, eq[2] * 7, 5);
+          // no straight edges: the plane wanders a little, and its width breathes along its length
+          const bb = b + (fbm(eq[0] * 2.6 + 11, eq[1] * 2.6, eq[2] * 2.6, 4) - 0.5) * 0.24;
+          const sig = (0.085 + 0.12 * core) * (0.7 + 0.6 * nz);
+          const band = Math.exp(-((bb / sig) ** 2)), halo = Math.exp(-((bb / (sig * 2.6)) ** 2)), glow = Math.exp(-((bb / (sig * 8)) ** 2));
+          if (glow < 0.004) continue;
           const fine = band > 0.05 ? fbm(eq[0] * 34, eq[1] * 34 + 3, eq[2] * 34, 3) : 0.5;
-          let I = (0.28 + 0.9 * core + 0.3 * cyg) * (band * (0.18 + 2.1 * nz ** 2.4) * (0.55 + 0.9 * fine ** 1.5) + halo * 0.1);
+          let I = (0.28 + 0.9 * core + 0.3 * cyg) * (band * (0.15 + 2.1 * nz ** 2.4) * (0.55 + 0.9 * fine ** 1.5) + halo * 0.24 + glow * 0.1);
+          const lanes = smooth(0.52, 0.7, fbm(eq[0] * 16 + 3, eq[1] * 16, eq[2] * 16, 4)) * band; // the finer dust
+          I *= 1 - 0.55 * lanes;
           const rift = Math.exp(-(((l - 0.55) / 0.75) ** 2)) * Math.exp(-(((b - 0.018) / (0.022 + 0.02 * nz)) ** 2)) * (0.4 + 0.9 * fbm(eq[0] * 9, eq[1] * 9, eq[2] * 9 + 5, 4));
           I *= (1 - Math.min(0.85, rift)) * Math.min(1, Math.max(0, u * 9)) * vis; // the rift; extinction near the horizon; daylight
           const warm = core * 0.85, k = (j * gw + i) * 4;
@@ -253,7 +307,7 @@ const mulT = (M, v) => [M[0][0] * v[0] + M[1][0] * v[1] + M[2][0] * v[2], M[0][1
       const tmp = document.createElement("canvas"); tmp.width = gw; tmp.height = gh; tmp.getContext("2d").putImageData(img, 0, 0);
       c.save(); c.globalCompositeOperation = "lighter"; c.imageSmoothingQuality = "high";
       c.drawImage(tmp, 0, 0, gw * cell * dpr, gh * cell * dpr);
-      c.globalAlpha = 0.35; c.filter = "blur(4px)"; c.drawImage(tmp, 0, 0, gw * cell * dpr, gh * cell * dpr); c.filter = "none";
+      c.globalAlpha = 0.5; c.filter = `blur(${10 * dpr}px)`; c.drawImage(tmp, 0, 0, gw * cell * dpr, gh * cell * dpr); c.filter = "none";
       c.restore();
     }
 
@@ -299,12 +353,12 @@ const mulT = (M, v) => [M[0][0] * v[0] + M[1][0] * v[1] + M[2][0] * v[2], M[0][1
     function paintStars() {
       const c = fctx;
       c.setTransform(dpr, 0, 0, dpr, 0, 0);
-      for (let i = 0, step = (hero ? 1 : 2) * (quick ? 4 : 1); i < field.length; i += step) {
+      for (let i = 0, step = (rich ? 1 : 2) * (quick ? 4 : 1); i < field.length; i += step) {
         const s = field[i];
-        if (day && s.a < 0.3) continue;
+        if (day || S.dark < 1 - s.a * 1.25) continue;
         const h = toHor(s.v, S); if (h[2] < 0) continue;
         const q = project(h, cam); if (!q || q.x < 0 || q.x > W || q.y < 0 || q.y > H) continue;
-        const a = s.a * S.dim * Math.min(1, h[2] * 6) * (day ? 0.5 : 1);
+        const a = s.a * S.dim * Math.min(1, h[2] * 6) * smooth(1 - s.a * 1.25, 1.1 - s.a * 1.25, S.dark);
         if (a < 0.02) continue;
         c.fillStyle = day ? rgba(INK, a) : s.warm > 0 ? `rgba(255,221,186,${a})` : s.warm < 0 ? `rgba(196,214,255,${a})` : `rgba(236,240,255,${a})`;
         if (s.s > 1) { c.beginPath(); c.arc(q.x, q.y, 0.95, 0, TAU); c.fill(); }
@@ -313,7 +367,7 @@ const mulT = (M, v) => [M[0][0] * v[0] + M[1][0] * v[1] + M[2][0] * v[2], M[0][1
     }
 
     // ---------------------------------------------------------------- the near layer: figures, bright stars, molecules
-    let figs = [], twinklers = [], mols = [];
+    let figs = [], twinklers = [], mols = [], hotName = null;
     function placeFigures() {
       figs = [];
       for (const f of catalog) {
@@ -323,7 +377,7 @@ const mulT = (M, v) => [M[0][0] * v[0] + M[1][0] * v[1] + M[2][0] * v[2], M[0][1
         figs.push({ n: f.n, pts, l: f.l, cx: on.reduce((a, p) => a + p.x, 0) / on.length, cy: on.reduce((a, p) => a + p.y, 0) / on.length });
       }
       const r = mulberry32(42);
-      twinklers = figs.flatMap((f) => f.pts.filter(Boolean)).map((p) => ({ ...p, ph: r() * TAU, sp: 0.6 + r() * 1.4 }));
+      twinklers = figs.flatMap((f) => f.pts.filter(Boolean).map((p) => ({ ...p, fig: f.n }))).map((p) => ({ ...p, ph: r() * TAU, sp: 0.6 + r() * 1.4 }));
     }
 
     // Molecules hang among the stars as constellations of their own: bonds that stop short of their atoms,
@@ -334,10 +388,19 @@ const mulT = (M, v) => [M[0][0] * v[0] + M[1][0] * v[1] + M[2][0] * v[2], M[0][1
       const mx = atoms.reduce((a, [, p]) => a + p[0], 0) / atoms.length, my = atoms.reduce((a, [, p]) => a + p[1], 0) / atoms.length;
       const ext = Math.max(...atoms.map(([, p]) => Math.hypot(p[0] - mx, p[1] - my))) * bond + 12, side = Math.ceil(ext * 2);
       const cv = document.createElement("canvas"); cv.width = cv.height = Math.ceil(side * dpr);
-      const g = cv.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0);
-      const cr = Math.cos(rot), sr = Math.sin(rot), P = {};
-      for (const [id, [x, y]] of atoms) { const dx = (x - mx) * bond, dy = -(y - my) * bond; P[id] = [side / 2 + dx * cr - dy * sr, side / 2 + dx * sr + dy * cr]; }
-      const line = day ? rgba(INK, 0.5) : "rgba(214,222,245,0.62)", star = day ? INK : [244, 244, 250];
+      const g = cv.getContext("2d");
+      const cr = Math.cos(rot), sr = Math.sin(rot), P0 = {}, vib = {};
+      for (const [id, [x, y]] of atoms) {
+        const dx = (x - mx) * bond, dy = -(y - my) * bond;
+        P0[id] = [side / 2 + dx * cr - dy * sr, side / 2 + dx * sr + dy * cr];
+        vib[id] = [Math.random() * TAU, Math.random() * TAU, 1.3 + Math.random() * 1.6]; // each atom its own small tremor
+      }
+      // thermal motion: every atom trembles a third of a pixel, so the bonds stretch and relax a hair
+      function paint(t) {
+        const P = {};
+        for (const id in P0) { const [a, b, w] = vib[id]; P[id] = [P0[id][0] + SKY.mol.tremor * Math.sin(t * w + a), P0[id][1] + SKY.mol.tremor * Math.sin(t * w * 1.13 + b)]; }
+        g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height); g.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const line = day ? rgba(INK, 0.25) : "rgba(214,222,245,0.25)", star = day ? INK : [242, 245, 255];
       g.lineCap = "round"; g.lineWidth = day ? 0.8 : 0.85; g.strokeStyle = line;
       for (const [a, b, order] of m.bonds) {
         const [x1, y1] = P[a], [x2, y2] = P[b], d = Math.hypot(x2 - x1, y2 - y1) || 1, k2 = 3.8 / d;
@@ -348,16 +411,12 @@ const mulT = (M, v) => [M[0][0] * v[0] + M[1][0] * v[1] + M[2][0] * v[2], M[0][1
       }
       for (const [id, [px, py]] of Object.entries(P)) {
         const el = atomOf(id), hetero = el !== "C", col = el === "N" ? acc : star;
-        const r = hetero ? 1.6 : 1;
-        if (!day || el === "N") {
-          const gl = g.createRadialGradient(px, py, 0, px, py, r * 7);
-          gl.addColorStop(0, rgba(col, hetero ? 0.5 : 0.25)); gl.addColorStop(1, rgba(col, 0));
-          g.fillStyle = gl; g.fillRect(px - r * 7, py - r * 7, r * 14, r * 14);
-        }
-        if (hetero) { g.strokeStyle = rgba(col, 0.42); g.lineWidth = 0.55; g.beginPath(); g.moveTo(px - 6.5, py); g.lineTo(px + 6.5, py); g.moveTo(px, py - 6.5); g.lineTo(px, py + 6.5); g.stroke(); }
-        g.fillStyle = rgba(col, 0.92); g.beginPath(); g.arc(px, py, r, 0, TAU); g.fill();
+        const r = hetero ? SKY.mol.heteroR : SKY.mol.carbonR;
+        g.fillStyle = rgba(col, hetero ? 1 : 0.7); g.beginPath(); g.arc(px, py, r, 0, TAU); g.fill();
       }
-      return { cv, side, r: ext - 12 };
+      }
+      paint(0);
+      return { cv, side, r: ext - 12, paint };
     }
     let molKey = "";
     function placeMolecules() {
@@ -371,14 +430,22 @@ const mulT = (M, v) => [M[0][0] * v[0] + M[1][0] * v[1] + M[2][0] * v[2], M[0][1
       // one of a family at a time: two indoles side by side read as one figure twice
       const family = (m) => (m.atoms.N1 && m.atoms.C3a ? "indole" : m.atoms.p0 ? "ring" : Object.keys(m.atoms)[0]);
       const names = [], seen = new Set();
-      for (const k of Object.keys(MOLECULES).sort(() => r() - 0.5)) {
+      // the page's own order (molecules.js), so its sky and its margins never show the same one
+      const order = typeof moleculeOrder === "function" ? moleculeOrder(fixedTime ? new Date(fixedTime) : new Date()) : Object.keys(MOLECULES);
+      for (const k of salt ? [order.at(-salt)] : order) {
         const f = family(MOLECULES[k]);
         if (!seen.has(f) && names.length < n) { names.push(k); seen.add(f); }
       }
       const bond = Math.max(12, Math.min(22, Math.min(W, H) * 0.024));
       // the free part of the frame (canvas coordinates; the layers bleed 40px past the host)
-      const zone = wide ? { x0: W * 0.62, x1: W - 70, y0: 90, y1: H * (hero ? 0.62 : 0.55) } : { x0: 50, x1: W - 50, y0: 100, y1: H * 0.34 };
-      const avoid = twinklers.map((p) => [p.x, p.y, 18]);
+      const zone = wide ? { x0: W * 0.62, x1: W - 70, y0: 90, y1: H * (rich ? 0.62 : 0.55) } : { x0: 50, x1: W - 50, y0: 100, y1: H * 0.34 };
+      const avoid = twinklers.map((p) => [p.x, p.y, 22]);
+      for (const f of figs) for (const [ia, ib] of f.l) { // the lines too, not only their stars
+        const a = f.pts[ia], b = f.pts[ib];
+        if (!a || !b) continue;
+        const n = Math.ceil(Math.hypot(b.x - a.x, b.y - a.y) / 16);
+        for (let i = 1; i < n; i++) avoid.push([a.x + ((b.x - a.x) * i) / n, a.y + ((b.y - a.y) * i) / n, 10]);
+      }
       if (S.moonAt) avoid.push([S.moonAt.x, S.moonAt.y, S.moonAt.r + 30]);
       mols = [];
       for (const k of names) {
@@ -390,6 +457,7 @@ const mulT = (M, v) => [M[0][0] * v[0] + M[1][0] * v[1] + M[2][0] * v[2], M[0][1
           for (const [ax, ay, ar] of avoid) clear = Math.min(clear, Math.hypot(ax - x, ay - y) - ar - sp.r * 0.75);
           if (!best || clear > best.clear) best = { x, y, clear };
         }
+        if (best.clear < 0) continue; // no clear sky for it tonight: better none than one on top of Orion
         mols.push({ ...sp, n: m.name, x: best.x, y: best.y, ph: r() * TAU });
         avoid.push([best.x, best.y, sp.r + 24]);
       }
@@ -400,28 +468,38 @@ const mulT = (M, v) => [M[0][0] * v[0] + M[1][0] * v[1] + M[2][0] * v[2], M[0][1
       const c = nctx;
       c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, near.width, near.height); c.setTransform(dpr, 0, 0, dpr, 0, 0);
       const draw = reduceMotion ? 1 : Math.min(1, Math.max(0, ((performance.now() - born) / 1000 - 0.8) / 4.5)); // figures draw themselves in once
-      c.lineWidth = day ? 0.8 : 0.75;
-      c.strokeStyle = day ? rgba(INK, 0.3 * S.dim) : `rgba(214,222,245,${0.32 * S.dim})`;
-      c.beginPath();
+      c.lineWidth = 0.6;
+      const inView = (q) => q && q.x >= 0 && q.x <= W && q.y >= 0 && q.y <= H;
+      const lineCol = day ? INK : [214, 222, 245];
       for (const f of figs) {
-        const nl = Math.ceil(f.l.length * draw);
-        for (let i = 0; i < nl; i++) { const a = f.pts[f.l[i][0]], b = f.pts[f.l[i][1]]; if (a && b) { c.moveTo(a.x, a.y); c.lineTo(b.x, b.y); } }
+        const hot = f.n === hotName, al = (hot ? (day ? SKY.lines.hotDay : SKY.lines.hotNight) : day ? SKY.lines.dayAlpha : SKY.lines.nightAlpha * smooth(SKY.dusk.starsFrom, SKY.dusk.starsFull, S.dark)) * draw;
+        if (al < 0.005) continue;
+        for (const [ia, ib] of f.l) {
+          const a = f.pts[ia], b = f.pts[ib];
+          if (!inView(a) || !inView(b)) continue;
+          const g = c.createLinearGradient(a.x, a.y, b.x, b.y);
+          g.addColorStop(0, rgba(lineCol, al * 0.2)); g.addColorStop(0.5, rgba(lineCol, al)); g.addColorStop(1, rgba(lineCol, al * 0.2));
+          c.strokeStyle = g; c.beginPath(); c.moveTo(a.x, a.y); c.lineTo(b.x, b.y); c.stroke();
+        }
       }
-      c.stroke();
       for (const s of twinklers) {
-        const base = Math.max(0.25, Math.min(1, (3.6 - s.mag) / 3.6)) * S.dim * Math.min(1, s.alt * 5);
-        const rad = 0.75 + Math.max(0, 2.4 - s.mag) * 0.55;
+        if (day && s.fig !== hotName) continue;
+        if (!day && S.dark < 1 - Math.max(0.2, (3.6 - s.mag) / 3.6)) continue; // twilight: the bright ones first
+        const base = SKY.stars.alpha(s.mag) * S.dim * Math.min(1, s.alt * 5);
+        const rad = SKY.stars.radius(s.mag);
         if (day) { c.fillStyle = rgba(INK, 0.7 * base); c.beginPath(); c.arc(s.x, s.y, rad * 0.85, 0, TAU); c.fill(); continue; }
-        const tw = 0.04 + 0.22 * Math.max(0, 1 - s.alt * 2.5); // scintillation: more air, more shimmer
+        const tw = SKY.stars.twinkle(s.alt); // scintillation: more air, more shimmer
         const a = base * (reduceMotion ? 0.9 : 1 - tw + tw * Math.sin(t * s.sp + s.ph) * Math.sin(t * s.sp * 0.37 + s.ph * 2));
         if (s.mag < 1.5) { const g = c.createRadialGradient(s.x, s.y, 0, s.x, s.y, rad * 6); g.addColorStop(0, `rgba(230,236,255,${0.22 * a})`); g.addColorStop(1, "rgba(230,236,255,0)"); c.fillStyle = g; c.fillRect(s.x - rad * 6, s.y - rad * 6, rad * 12, rad * 12); }
         c.fillStyle = `rgba(242,245,255,${a})`; c.beginPath(); c.arc(s.x, s.y, rad, 0, TAU); c.fill();
       }
-      const molA = (day ? 0.8 : 0.55 + 0.45 * S.dark) * draw;
+      // never brighter than the constellations: bond lines land at their line alpha, atoms at a faint star's
+      const molA = (day ? SKY.mol.dayAlpha : SKY.mol.nightAlpha * smooth(0.2, 0.9, S.dark)) * draw;
       for (const m of mols) {
         // like thermal motion: a breath of a percent, and a degree of turn over minutes
-        const k = reduceMotion ? 1 : 1 + 0.008 * Math.sin(t * 0.9 + m.ph) + 0.004 * Math.sin(t * 2.3 + m.ph * 3), rot = reduceMotion ? 0 : 0.0175 * Math.sin(t / 240 + m.ph);
-        c.globalAlpha = molA;
+        const k = reduceMotion ? 1 : 1 + SKY.mol.breathe * Math.sin(t * 0.9 + m.ph) + (SKY.mol.breathe / 2) * Math.sin(t * 2.3 + m.ph * 3), rot = reduceMotion ? 0 : SKY.mol.turn * Math.sin(t / 240 + m.ph);
+        if (!reduceMotion) m.paint(t);
+        c.globalAlpha = m.n === hotName ? Math.max(molA, day ? 0.5 : SKY.mol.hotAlpha) : molA;
         c.save(); c.translate(m.x, m.y); c.rotate(rot); c.scale(k, k);
         c.drawImage(m.cv, -m.side / 2, -m.side / 2, m.side, m.side);
         c.restore();
@@ -484,56 +562,100 @@ const mulT = (M, v) => [M[0][0] * v[0] + M[1][0] * v[1] + M[2][0] * v[2], M[0][1
     }
     moonTex.addEventListener("load", () => { moonAlbSz = 0; if (S) paintMoon(); });
 
-    // ---------------------------------------------------------------- what the corner says (the first page only)
+    // ---------------------------------------------------------------- the hour: a clock in the dock, a large dial behind it
+    // The visitor may turn the sky to another hour: the sky, and the page's light with it, follow. "Now" gives the clock back.
+    // Both dials are 24-hour faces with noon at the top and midnight at the bottom, so the morning is on the left, as the sun rises.
     const clock = (d) => d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-
-    // The visitor may drag the hour: the sky, and the page's light with it, follow. "Now" gives the clock back.
-    // The dial is a 24-hour face, noon at the top: the opposite of night is noon.
     const minuteOfDay = (d) => d.getHours() * 60 + d.getMinutes();
+    const onRing = (mod, r) => { const a = (mod / 1440) * TAU + Math.PI; return [r * Math.sin(a), -r * Math.cos(a)]; };
+    function sunTimes(base) { // the minutes of the day when the sun's upper edge crosses the horizon
+      const d0 = new Date(base); d0.setHours(0, 0, 0, 0);
+      let rise = null, set = null, prev = null;
+      for (let m = 0; m <= 1440; m += 4) {
+        const J = jd(new Date(+d0 + m * 6e4)), s = sunRaDec(J), a = altitude(s.ra, s.dec, place.lat, norm360(gmst(J) + place.lon)) + 0.833;
+        if (prev != null && prev < 0 && a >= 0) rise = m;
+        if (prev != null && prev >= 0 && a < 0) set = m;
+        prev = a;
+      }
+      return { rise, set };
+    }
+    const big = hero ? $("#bigdial") : null;
+    function drawBigDial() {
+      if (!big) return;
+      const ticks = [];
+      for (let h = 0; h < 24; h++) {
+        const [x1, y1] = onRing(h * 60, h % 6 ? 98 : 94), [x2, y2] = onRing(h * 60, 104);
+        ticks.push(`<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}"${h % 6 ? "" : ' class="major"'}/>`);
+        if (h % 3 === 0) { const [tx, ty] = onRing(h * 60, 80); ticks.push(`<text x="${tx.toFixed(1)}" y="${(ty + 4).toFixed(1)}" text-anchor="middle">${h}</text>`); }
+      }
+      $(".bd-ticks", big).innerHTML = ticks.join("");
+      const { rise, set } = sunTimes(fixedTime || new Date()), sun = $(".tp-sun", big.parentElement);
+      if (rise != null && set != null) {
+        const [rx, ry] = onRing(rise, 104), [sx, sy] = onRing(set, 104), night = (rise - set + 1440) % 1440;
+        $(".bd-night", big).setAttribute("d", `M${sx.toFixed(1)} ${sy.toFixed(1)}A104 104 0 ${night > 720 ? 1 : 0} 1 ${rx.toFixed(1)} ${ry.toFixed(1)}`);
+        $(".bd-rise", big).setAttribute("cx", rx.toFixed(1)); $(".bd-rise", big).setAttribute("cy", ry.toFixed(1));
+        $(".bd-set", big).setAttribute("cx", sx.toFixed(1)); $(".bd-set", big).setAttribute("cy", sy.toFixed(1));
+        const t = (m) => clock(atMinuteOfDay(fixedTime || new Date(), m));
+        sun.textContent = `Sunrise ${t(rise)} · sunset ${t(set)}, where you are`;
+      } else { $(".bd-sun", big).style.display = "none"; sun.textContent = ""; }
+    }
     function setOffset(min, isQuick) {
       offset = min; quick = !!isQuick;
       const at = moment().date, phase = phaseAt(at, place).phase;
       if (root.dataset.phase !== phase) root.dataset.phase = phase;
       render(); drawNear(performance.now() / 1000);
       if (!isQuick && hero && !fixedTime) saveSkyChoice({ mod: offset == null ? null : minuteOfDay(at) });
-      if (!scrub) return;
-      const mod = minuteOfDay(at);
-      if (!isQuick) scrub.value = String(mod);
-      const label = offset == null ? `now, ${clock(at)}` : `${clock(at)}, ${phase}`;
-      scrub.setAttribute("aria-valuetext", label);
-      if (scrubOut) scrubOut.textContent = clock(at);
-      if (hand) hand.style.transform = `rotate(${(mod / 1440) * 360 + 180}deg)`;
-      if (nowBtn) nowBtn.hidden = offset == null;
+      if (!hero) return;
+      const mod = minuteOfDay(at), deg = (mod / 1440) * 360 + 180;
+      if (timeOut) timeOut.textContent = clock(at);
+      if (hand) hand.style.transform = `rotate(${deg}deg)`;
+      if (nowBtn) nowBtn.hidden = offset == null || !!fixedTime;
+      if (realNote) $("span", realNote).textContent = offset == null ? "now" : `at ${clock(at)}`;
+      if (big) {
+        big.setAttribute("aria-valuenow", String(mod));
+        big.setAttribute("aria-valuetext", offset == null ? `now, ${clock(at)}` : `${clock(at)}, ${phase}`);
+        $(".bd-hand", big).style.transform = $(".bd-knob", big).style.transform = `rotate(${deg - 180}deg)`;
+        $(".bd-time", big).textContent = clock(at);
+        $(".bd-phase", big).textContent = offset == null ? "now" : phase;
+      }
     }
     // a time of day becomes the nearest moment with that clock reading
     const toOffset = (mod) => { const base = fixedTime || new Date(); return Math.round((atMinuteOfDay(base, mod) - base) / 6e4); };
     if (nowBtn) nowBtn.addEventListener("click", () => setOffset(null));
-    if (scrub) {
-      scrub.disabled = false;
-      let lastQuick = 0;
-      scrub.addEventListener("input", () => {
-        if (performance.now() - lastQuick < 90) return;
-        lastQuick = performance.now();
-        requestAnimationFrame(() => setOffset(toOffset(Number(scrub.value)), true));
-      });
-      scrub.addEventListener("change", () => setOffset(toOffset(Number(scrub.value))));
-      // the dial itself can be turned: its angle is the hour
-      const dial = $(".dial");
-      dial?.addEventListener("pointerdown", (e) => {
-        dial.setPointerCapture(e.pointerId);
+    if (big) {
+      drawBigDial();
+      $(".tp-now", big.parentElement).addEventListener("click", () => setOffset(null));
+      const modAt = (ev) => {
+        const r = big.getBoundingClientRect(), a = Math.atan2(ev.clientX - (r.left + r.width / 2), -(ev.clientY - (r.top + r.height / 2)));
+        return ((a / TAU) * 1440 + 720 + 1440) % 1440;
+      };
+      big.addEventListener("pointerdown", (e) => {
+        e.preventDefault(); big.setPointerCapture(e.pointerId);
+        const x0 = e.clientX, y0 = e.clientY;
+        let moved = false, lastQuick = 0;
         const turn = (ev) => {
-          const r = dial.getBoundingClientRect(), a = Math.atan2(ev.clientX - (r.left + r.width / 2), -(ev.clientY - (r.top + r.height / 2)));
-          const mod = Math.round((((a / TAU) * 1440 + 720 + 1440) % 1440) / 5) * 5;
-          scrub.value = String(mod);
-          setOffset(toOffset(mod), ev.type === "pointermove");
+          if (Math.hypot(ev.clientX - x0, ev.clientY - y0) > 6) moved = true;
+          if (!moved || performance.now() - lastQuick < 70) return;
+          lastQuick = performance.now();
+          setOffset(toOffset(Math.round(modAt(ev) / 5) * 5 % 1440), true);
         };
-        turn(e);
-        dial.addEventListener("pointermove", turn);
-        dial.addEventListener("pointerup", (ev) => { dial.removeEventListener("pointermove", turn); turn(ev); }, { once: true });
+        big.addEventListener("pointermove", turn);
+        big.addEventListener("pointerup", (ev) => {
+          big.removeEventListener("pointermove", turn);
+          const mod = moved ? Math.round(modAt(ev) / 5) * 5 : Math.round(modAt(ev) / 60) * 60; // a tap lands on the hour
+          setOffset(toOffset(mod % 1440));
+        }, { once: true });
+      });
+      big.addEventListener("keydown", (e) => {
+        const step = { ArrowRight: 15, ArrowUp: 15, ArrowLeft: -15, ArrowDown: -15, PageUp: 60, PageDown: -60 }[e.key];
+        if (e.key === "Home") { e.preventDefault(); setOffset(null); return; }
+        if (!step) return;
+        e.preventDefault();
+        setOffset(toOffset((minuteOfDay(moment().date) + step + 1440) % 1440));
       });
     }
 
-    // ---------------------------------------------------------------- weather: chosen, never fetched
+    // ---------------------------------------------------------------- weather: the real sky's, or the one chosen
     // Clouds cover the stars as real clouds do; rain and snow fall through them; fog veils all but the brightest.
     // a page has a mood of its own (mist on the manual, thin cloud on the mission) until the visitor chooses
     let weather = choice.wx || el.dataset.mood || "clear", drops = [];
@@ -591,22 +713,32 @@ const mulT = (M, v) => [M[0][0] * v[0] + M[1][0] * v[1] + M[2][0] * v[2], M[0][1
         }
       }
     }
-    if (hero) {
-      const btn = $("#sky-wx"), menu = $("#wx-menu");
-      if (btn && COVER[weather] != null && weather !== "thin") {
-        btn.dataset.now = weather;
-        $$("[data-wx]", menu).forEach((x) => x.setAttribute("aria-checked", String(x.dataset.wx === weather)));
-      }
-      $$("[data-wx]", menu || document.createElement("div")).forEach((b) => b.addEventListener("click", () => {
-        weather = b.dataset.wx;
-        saveSkyChoice({ wx: weather });
-        $$("[data-wx]", menu).forEach((x) => x.setAttribute("aria-checked", String(x === b)));
-        btn.dataset.now = weather;
-        $(".sr", btn).textContent = `Weather: ${b.textContent.trim()}`;
-        paintClouds();
-        menu.hidden = true; btn.setAttribute("aria-expanded", "false"); btn.focus();
-      }));
+    // The real sky is the default and always one tap away: the menu's first line names what it is now.
+    const WX_SAY = { clear: "clear", thin: "light cloud", cloudy: "cloud", rain: "rain", snow: "snow", fog: "fog" };
+    const wxBtn = hero ? $("#sky-wx") : null, wxMenu = hero ? $("#wx-menu") : null, wxBack = hero ? $("#sky-wx-real") : null;
+    let picked = choice.wx || null, real = null;
+    const fallback = () => el.dataset.mood || "clear";
+    function syncWx() {
+      if (!wxBtn || !wxMenu) return;
+      wxBtn.dataset.now = weather;
+      $$("[data-wx]", wxMenu).forEach((x) => x.setAttribute("aria-checked", String(picked ? x.dataset.wx === picked : x.dataset.wx === "real")));
+      $(".wx-real-now", wxMenu).textContent = real ? ` · ${WX_SAY[real]}` : "";
+      $(".sr", wxBtn).textContent = picked ? `Weather: ${WX_SAY[picked]}, chosen` : `Weather: the real sky${real ? `, ${WX_SAY[real]}` : ""}`;
+      if (wxBack) wxBack.hidden = !picked;
     }
+    function chooseWx(w) {
+      picked = w === "real" ? null : w;
+      saveSkyChoice({ wx: picked });
+      weather = picked || real || fallback();
+      syncWx(); paintClouds();
+    }
+    if (wxMenu) $$("[data-wx]", wxMenu).forEach((b) => b.addEventListener("click", () => {
+      chooseWx(b.dataset.wx);
+      wxMenu.hidden = true; wxBtn.setAttribute("aria-expanded", "false"); wxBtn.focus();
+    }));
+    wxBack?.addEventListener("click", () => { chooseWx("real"); wxBtn.focus(); });
+    syncWx();
+    realWeather().then((w) => { if (!w || signal.aborted) return; real = w; if (!picked) { weather = w; if (W) paintClouds(); } syncWx(); });
 
     // ---------------------------------------------------------------- names, only for the curious pointer
     let nameTimer;
@@ -616,14 +748,24 @@ const mulT = (M, v) => [M[0][0] * v[0] + M[1][0] * v[1] + M[2][0] * v[2], M[0][1
       let best = null, bd = 90;
       for (const f of figs) { const d = Math.hypot(f.cx - x, f.cy - y); if (d < bd) { bd = d; best = { n: f.n, x: f.cx, y: f.cy - 26 }; } }
       for (const m of mols) if (Math.hypot(m.x - x, m.y - y) < m.r + 10) best = { n: m.n, x: m.x, y: m.y - m.r - 16 };
+      if (S.moonAt && Math.hypot(S.moonAt.x - x, S.moonAt.y - y) < S.moonAt.r + 16) {
+        const f = S.moonInfo.frac;
+        best = { n: "The Moon", x: S.moonAt.x, y: S.moonAt.y - S.moonAt.r - 18, lore: `${Math.round(f * 100)}% lit, ${f > 0.97 ? "full" : f < 0.03 ? "new" : S.moonInfo.waxing ? "waxing" : "waning"}. Its place and phase are computed for this moment; the face is our own painting.` };
+      }
+      if (stage && lore) {
+        const fig = best && !best.lore ? figs.find((g) => g.n === best.n) : null;
+        const text = !best ? "" : best.lore || LORE[best.n] || (fig ? "" : "A molecule, drawn as a constellation of its own. Its name is an old one.");
+        if (text || !best) lore.innerHTML = best ? `<b>${best.n}</b> ${text}` : lore.innerHTML;
+      }
       clearTimeout(nameTimer);
+      if ((best?.n ?? null) !== hotName) { hotName = best?.n ?? null; drawNear(performance.now() / 1000); }
       if (best) {
         nameEl.textContent = best.n;
         nameEl.style.left = `${best.x + rect.left - hr.left}px`;
         nameEl.style.top = `${best.y + rect.top - hr.top}px`;
         nameEl.classList.add("on");
       }
-      nameTimer = setTimeout(() => nameEl.classList.remove("on"), best ? 2200 : 0);
+      nameTimer = setTimeout(() => { nameEl.classList.remove("on"); hotName = null; drawNear(performance.now() / 1000); }, best ? 2200 : 0);
     };
     host.addEventListener("pointermove", (e) => { if (e.pointerType === "mouse") nameAt(e); });
     host.addEventListener("pointerdown", (e) => { if (e.pointerType !== "mouse" && !e.target.closest("a, button, input, .dock")) nameAt(e); });
@@ -655,21 +797,51 @@ const mulT = (M, v) => [M[0][0] * v[0] + M[1][0] * v[1] + M[2][0] * v[2], M[0][1
     if (!fixedTime && choice.mod != null) offset = toOffset(choice.mod);
     layout();
     drawNear(0);
-    if (scrub) setOffset(offset);
+    if (hero) setOffset(offset);
+    if (stage) {
+      const hourIn = $("#stage-hour"), dayIn = $("#stage-day"), nowB = $("#stage-now"), when = $("#stage-when");
+      const fmt = new Intl.DateTimeFormat(undefined, { weekday: "short", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" });
+      const base = () => fixedTime || new Date();
+      const sync = () => {
+        const at = moment().date;
+        hourIn.value = String(minuteOfDay(at)); dayIn.value = String(Math.round(((offset || 0) - toOffset(minuteOfDay(at))) / 1440));
+        when.textContent = offset == null ? `Now · ${fmt.format(at)}` : fmt.format(at);
+        hourIn.setAttribute("aria-valuetext", clock(at)); dayIn.setAttribute("aria-valuetext", fmt.format(at));
+        nowB.disabled = offset == null;
+      };
+      let lastQ = 0;
+      const apply = (q) => {
+        if (q && performance.now() - lastQ < 80) return;
+        lastQ = performance.now();
+        setOffset(toOffset(+hourIn.value) + +dayIn.value * 1440, q); sync();
+      };
+      for (const inp of [hourIn, dayIn]) { inp.addEventListener("input", () => apply(true)); inp.addEventListener("change", () => apply(false)); inp.disabled = false; }
+      nowB.addEventListener("click", () => { setOffset(null); sync(); });
+      $$("[data-stage-at]").forEach((b) => b.addEventListener("click", () => {
+        const [days, mod] = b.dataset.stageAt.split(" ").map(Number);
+        const tonight = atMinuteOfDay(base(), mod), shift = Math.round((tonight - base()) / 6e4);
+        setOffset(shift + days * 1440); sync();
+      }));
+      sync();
+    }
     // the hour changes the whole palette: the theme flips data-phase, the sky follows
-    new MutationObserver(() => { if (isDay() !== day) { render(); drawNear(performance.now() / 1000); } }).observe(root, { attributes: true, attributeFilter: ["data-phase"] });
+    const mo = new MutationObserver(() => { if (isDay() !== day) { render(); drawNear(performance.now() / 1000); } });
+    mo.observe(root, { attributes: true, attributeFilter: ["data-phase"] });
+    signal.addEventListener("abort", () => { mo.disconnect(); running = false; });
     let rz;
     addEventListener("resize", () => {
       clearTimeout(rz);
       rz = setTimeout(() => { if (far.clientWidth !== W || Math.abs(far.clientHeight - H) > 80) { layout(); drawNear(performance.now() / 1000); } }, 250);
-    });
+    }, { signal });
     if (reduceMotion) return;
     let onScreen = true;
     const sync = () => {
-      const go = onScreen && !document.hidden;
+      const go = onScreen && !document.hidden && !signal.aborted;
       if (go && !running) { running = true; requestAnimationFrame(frame); } else if (!go) running = false;
     };
-    new IntersectionObserver(([e]) => { onScreen = e.isIntersecting; sync(); }).observe(host);
-    document.addEventListener("visibilitychange", sync);
+    const io = new IntersectionObserver(([e]) => { onScreen = e.isIntersecting; sync(); });
+    io.observe(host);
+    signal.addEventListener("abort", () => io.disconnect());
+    document.addEventListener("visibilitychange", sync, { signal });
   }
 })();

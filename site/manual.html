@@ -28,10 +28,11 @@
 <script src="js/common.js" defer></script>
 <script src="js/music.js" defer></script>
 <script src="js/molecules.js" defer></script>
+<script src="js/sky-spec.js" defer></script>
 <script src="js/sky.js" defer></script>
 </head>
 <body>
-<noscript><nav class="wrap noscript-nav" aria-label="Pages"><a href="index.html">Overview</a> · <a href="technology.html">Technology</a> · <a href="guide.html">The guide</a> · <a href="worlds.html">Worlds</a> · <a href="hardware.html">Hardware</a> · <a href="orbis.html">The Orbis</a> · <a href="whitepaper.html">White paper</a> · <a href="mission.html">Mission</a></nav></noscript>
+<noscript><nav class="wrap noscript-nav" aria-label="Pages"><a href="index.html">Overview</a> · <a href="technology.html">Technology</a> · <a href="guide.html">The guide</a> · <a href="sky.html">The sky</a> · <a href="worlds.html">Worlds</a> · <a href="hardware.html">Hardware</a> · <a href="orbis.html">The Orbis</a> · <a href="whitepaper.html">White paper</a> · <a href="mission.html">Mission</a> · <a href="contribute.html">Contribute</a></nav></noscript>
 
 <main id="main">
 
@@ -292,7 +293,7 @@ Timer { interval: 15 * 60 * 1000; … onTriggered: sky.fetchWeather() }</pre>
     </table>
   </div>
   <p>This is the reference laptop's ledger, read from its configuration and its running timers and autostart entries; the upstream defaults of NixOS and KDE Plasma are listed as they are, not hidden. A full audit of every default service in the distribution, with a test that fails when a new one appears, is <span class="st st-plan">planned</span>.</p>
-  <p>This website makes no request to anyone else: fonts, pictures and music are served from its own folder, and the sky is computed in the page. Open the network panel and see.</p>
+  <p>This website makes no request to anyone else: fonts, pictures and music are served from its own folder, and the sky is computed in the page. Its weather comes from this site's own server, which asks <a href="https://open-meteo.com/">Open-Meteo</a> for a cell of about 11 km, your guessed place rounded to one decimal, and keeps the answer for ten minutes. Open the network panel and see.</p>
 </section>
 
 <section id="sky" data-index="Sky" aria-labelledby="sky-title">
@@ -342,7 +343,7 @@ world, fgAspect, motes                 <span class="c">// the World over it</spa
 <span class="c"># then: out, ISO time, weather (clear|clouds|rain|snow|mist), width, height, [world.png|''], [plane|birds]</span>
 <span class="p">$ </span>xvfb-run -a qml preview.qml -- night.png 2026-07-15T23:30:00+02:00 clear 1920 1080</pre>
   <h3>The sky on this website</h3>
-  <p>The first page, and the top of several others, draw the same idea in a canvas, for wherever you are. Your place is guessed from your time zone and never leaves the page. Sun and moon come from low-precision ephemerides; the moon is the same painted face the desktop uses, lit for its phase. The view is a stereographic projection pointed at the richest stretch of Milky Way above your horizon, clear of the words; the Milky Way itself is computed from galactic latitude and longitude, with noise for its structure and its dark rift. Point at a figure, or at one of the molecules drawn among the stars, and it tells you its name. The slider on the first page moves the hour; <code>?at=2026-07-15T23:30</code> on any page freezes the sky and the page's light at that moment.</p>
+  <p>The first page, and the top of several others, draw the same idea in a canvas, for wherever you are. Your place is guessed from your time zone, never asked of the browser; only its rounded cell goes to this site's own server, for the weather. Sun and moon come from low-precision ephemerides; the moon is the same painted face the desktop uses, lit for its phase. The view is a stereographic projection pointed at the richest stretch of Milky Way above your horizon, clear of the words; the Milky Way itself is computed from galactic latitude and longitude, with noise for its structure and its dark rift. Point at a figure, or at one of the molecules drawn among the stars, and it tells you its name. The slider on the first page moves the hour; <code>?at=2026-07-15T23:30</code> on any page freezes the sky and the page's light at that moment.</p>
 </section>
 
 <section id="worlds" data-index="Worlds" aria-labelledby="worlds-title">
@@ -438,7 +439,7 @@ nix.extraOptions = "builders-use-substitutes = true";</pre>
         <details><summary>Which hardware does it run on?</summary>
           <div><p>The reference machine is a Dell Latitude 5420. Common x86-64 laptops are the target; no list of tested models exists yet, and we won't publish one until each entry has been checked. <a href="https://github.com/NixOS/nixos-hardware">nixos-hardware</a> carries tuned profiles for many models.</p></div></details>
         <details><summary>When can I install it?</summary>
-          <div><p>Early access is coming. There is no date yet, and there will be no waiting list that asks for your email.</p></div></details>
+          <div><p>Early access is coming; there is no date yet. You can leave your email to hear when it is ready: one message at each milestone, each with a one-click unsubscribe. Or simply watch the <a href="https://github.com/bitbaum/tlonix">repository</a>.</p></div></details>
         </div>
       <div>
         <details><summary>Which AI does it use? Does it send my data anywhere?</summary>
@@ -456,7 +457,7 @@ nix.extraOptions = "builders-use-substitutes = true";</pre>
         <details><summary>Why “reincarnation”?</summary>
           <div><p>Because a laptop is a body and the configuration is the rest. Lose the body, take a new one, and it wakes up as itself: configuration from the flake, encrypted secrets, and an encrypted backup of your files, stored where you decide. Rebuilding from the flake works today, in principle; secrets and backup are planned.</p></div></details>
         <details><summary>Where does the website get its fonts, sky and music?</summary>
-          <div><p>From itself. Three open fonts, a script that computes the sky from your clock and time zone, and nine recordings that play only if you press play. No third-party requests, no trackers, no cookies. The site practises what it says.</p></div></details>
+          <div><p>From itself. Three open fonts, a script that computes the sky from your clock and time zone, the weather from its own server, and nine recordings that play only if you press play. No third-party requests, no trackers, no cookies. The site practises what it says.</p></div></details>
         <details><summary>Who is building it?</summary>
           <div><p>A small team, with AI agents doing much of the work on the reference laptop, exactly the way the guide will. Every decision is written down with its date and who made it.</p></div></details>
       </div>
@@ -465,7 +466,7 @@ nix.extraOptions = "builders-use-substitutes = true";</pre>
 
 <section id="site" data-index="This site" aria-labelledby="site-title">
   <h2 id="site-title"><span class="n">16</span>This website</h2>
-  <p class="lead">Static files, no build step, no third-party requests. It works from any folder or address, because every link is relative.</p>
+  <p class="lead">Static files, no build step, no third-party requests. It works from any folder or address, because every link is relative; without its server the sky keeps each page's own weather.</p>
   <dl class="kv">
     <dt>brand.js</dt><dd>the product's name, in one place</dd>
     <dt>style.css</dt><dd>every colour, size and space as a token; the four lights of the day</dd>
