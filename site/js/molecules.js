@@ -1,6 +1,6 @@
 // Skeletal formulas in bond lengths (y up); [a, b, 2] is a double bond.
-// In the sky they are constellations of their own. A pointer that rests on one hears an old name,
-// one the initiated know, never the chemist's.
+// In the sky they are constellations of their own, named in Latin like the others, so they sit among Lyra and Cygnus
+// as equals. They are drawn like faint stars; the only tell is a slight thermal tremor.
 const INDOLE = {
   C3a: [0.866, 0.5], C4: [0, 1], C5: [-0.866, 0.5], C6: [-0.866, -0.5], C7: [0, -1], C7a: [0.866, -0.5],
   N1: [1.817, -0.809], C2: [2.405, 0], C3: [1.817, 0.809],
@@ -13,19 +13,19 @@ const ARM = { Ca: [2.126, 1.76], Cb: [3.104, 1.968], N: [3.413, 2.919], Me1: [4.
 const ARM_BONDS = [["C3", "Ca"], ["Ca", "Cb"], ["Cb", "N"], ["N", "Me1"], ["N", "Me2"]];
 
 const MOLECULES = {
-  dmt: { name: "Chacruna", atoms: { ...INDOLE, ...ARM }, bonds: [...INDOLE_BONDS, ...ARM_BONDS] },
-  meo: { name: "Yopo", atoms: { ...INDOLE, ...ARM, O: [-1.732, 1], Me3: [-1.732, 2] }, bonds: [...INDOLE_BONDS, ...ARM_BONDS, ["C5", "O"], ["O", "Me3"]] },
-  psilocybin: { name: "Teonanácatl",
+  dmt: { name: "Liana", atoms: { ...INDOLE, ...ARM }, bonds: [...INDOLE_BONDS, ...ARM_BONDS] },
+  meo: { name: "Bufo", atoms: { ...INDOLE, ...ARM, O: [-1.732, 1], Me3: [-1.732, 2] }, bonds: [...INDOLE_BONDS, ...ARM_BONDS, ["C5", "O"], ["O", "Me3"]] },
+  psilocybin: { name: "Caro Deorum",
     atoms: { ...INDOLE, ...ARM, O: [0, 2], P: [-0.866, 2.5], O2: [-0.866, 3.5], O3: [-1.866, 2.5], O4: [-1.4, 1.65] },
     bonds: [...INDOLE_BONDS, ...ARM_BONDS, ["C4", "O"], ["O", "P"], ["P", "O2", 2], ["P", "O3"], ["P", "O4"]],
   },
-  serotonin: { name: "5-HT",
+  serotonin: { name: "Aestus",
     atoms: { ...INDOLE, Ca: ARM.Ca, Cb: ARM.Cb, N: ARM.N, O: [-1.732, 1] },
     bonds: [...INDOLE_BONDS, ["C3", "Ca"], ["Ca", "Cb"], ["Cb", "N"], ["C5", "O"]],
   },
   // Ergoline: benzene and ring C share C11–C16, the pyrrole bridges their peri
   // positions through C16, ring D shares C5–C10 with ring C.
-  lsd: { name: "Delysid · 19 April 1943",
+  lsd: { name: "Birota",
     atoms: {
       C16: [0.866, 0.5], C15: [0, 1], C14: [-0.866, 0.5], C13: [-0.866, -0.5], C12: [0, -1], C11: [0.866, -0.5],
       N1: [0.37, 1.95], C2: [1.36, 1.95], C3: [1.732, 1], C4: [2.598, 0.5], C5: [2.598, -0.5], C10: [1.732, -1],
@@ -64,7 +64,7 @@ const MOLECULES = {
   },
   // Mescaline: the phenethylamine chain on a ring with three methoxy arms, at 3, 4 and 5.
   mescaline: {
-    name: "Hikuri",
+    name: "Porta",
     atoms: {
       p0: [0.866, 0.5], p1: [0, 1], p2: [-0.866, 0.5], p3: [-0.866, -0.5], p4: [0, -1], p5: [0.866, -0.5],
       O3: [-1.732, 1], Me3: [-1.732, 2], O4: [-1.732, -1], Me4: [-2.598, -0.5], O5: [0, -2], Me5: [0.866, -2.5],
@@ -77,7 +77,7 @@ const MOLECULES = {
   },
   // A nonapeptide of some seventy heavy atoms, drawn by residue: a ring of six
   // closed by the disulfide bridge (the two larger stars), and a tail of three.
-  oxytocin: { name: "Swift birth",
+  oxytocin: { name: "Vinculum",
     atoms: {
       cys1: [0, 1.307], tyr2: [0.924, 0.924], ile3: [1.307, 0], gln4: [0.924, -0.924], asn5: [0, -1.307], cys6: [-0.924, -0.924],
       S6: [-1.307, 0], S1: [-0.924, 0.924], pro7: [-1.631, -1.631], leu8: [-2.597, -1.89], gly9: [-3.304, -2.597], Nt: [-4.27, -2.856],
@@ -148,15 +148,15 @@ onPage((signal) => {
       const P = {};
       for (const id in P0) { const [a, b, w] = vib[id]; P[id] = [P0[id][0] + 0.45 * Math.sin(t * w + a), P0[id][1] + 0.45 * Math.sin(t * w * 1.17 + b)]; }
       g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height); g.setTransform(dpr, 0, 0, dpr, 0, 0);
-      g.lineCap = "round"; g.lineWidth = 0.8; g.strokeStyle = ink;
+      g.lineCap = "round"; g.lineWidth = 0.5; g.strokeStyle = ink; g.globalAlpha = 0.55;
       for (const [a, b, order] of m.bonds) {
         const [x1, y1] = P[a], [x2, y2] = P[b], dd = Math.hypot(x2 - x1, y2 - y1) || 1, k2 = 3.2 / dd, nx = (-(y2 - y1) / dd) * 1.5, ny = ((x2 - x1) / dd) * 1.5;
         for (const o of order === 2 ? [1, -1] : [0]) { g.beginPath(); g.moveTo(x1 + (x2 - x1) * k2 + nx * o, y1 + (y2 - y1) * k2 + ny * o); g.lineTo(x2 - (x2 - x1) * k2 + nx * o, y2 - (y2 - y1) * k2 + ny * o); g.stroke(); }
       }
       for (const [id, [px, py]] of Object.entries(P)) {
         const at = atomOf(id);
-        g.fillStyle = at === "N" ? acc : ink;
-        g.beginPath(); g.arc(px, py, at === "C" ? 1 : 1.7, 0, Math.PI * 2); g.fill();
+        g.globalAlpha = 1; g.fillStyle = ink;
+        g.beginPath(); g.arc(px, py, at === "C" ? 0.75 : 0.95, 0, Math.PI * 2); g.fill();
       }
     }
     colours(); paint(0);

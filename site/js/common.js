@@ -97,7 +97,7 @@ const PLAYER = `<div class="player mini" data-player data-fc-avoid hidden>
       <span>Built on NixOS and KDE Plasma; not affiliated with either.</span>
       <span>Fonts, pictures and music are served from this site · no trackers, no cookies · rev. 2026-12-18</span>
       <span>Drawings and the night sky: made by this page, in your browser. Desktop stills: rendered by the wallpaper's own preview tool.</span>
-      <details class="foot-music"><summary>Music: nine recordings, free to share</summary><ul data-music-credits></ul><p>Details in <a href="audio/CREDITS.txt">audio/CREDITS.txt</a>.</p></details>
+      <details class="foot-music"><summary>Music: <span data-music-count>34</span> recordings, free to share</summary><ul data-music-credits></ul><p>Details in <a href="audio/CREDITS.txt">audio/CREDITS.txt</a>.</p></details>
       <span class="quiet">Privacy is necessary for an open society in the electronic age.</span>
       <span class="quiet">height 0 · 2009-01-03 18:15:05 UTC</span>
     </div>
@@ -292,9 +292,10 @@ onPage(function architecture() {
 
 /* ------------------------------------------------------------------ the change loop: one step at a time, only on screen */
 onPage(function loop(signal) {
-  const fig = $("#loop");
+  const fig = $("figure#loop"); // the guide page's figure (contribute.html has a section with the same id)
   if (!fig) return;
   const nodes = $$(".node", fig), steps = $$("#loop-steps li"), arc = $(".arc", fig), n = $("#loop-n");
+  if (!arc || !n) return;
   const C = 785.4;
   let i = 0, timer = null;
   function show(k) {
@@ -315,37 +316,48 @@ onPage(function loop(signal) {
 });
 
 /* ------------------------------------------------------------------ today's world: a different one each day, the same for everyone that day */
+// The Worlds on worlds.html, in its order; scripts/check-assets.mjs fails if the two drift apart.
+const WORLDS = [["w-lake", "Lake of stars"], ["w-cathedral", "Biomechanical cathedral"], ["w-garden", "Molecule garden"], ["w-forking", "The garden of forking paths"], ["w-forest", "Enchanted forest"]];
+const worldOn = (day) => WORLDS[(Math.imul(day, 2654435761) >>> 0) % WORLDS.length];
+
 onPage(function todayWorld() {
-  // worlds.html in its order; scripts/check-assets.mjs fails if the two drift apart
-  const WORLDS = [["w-forest", "Enchanted forest"], ["w-garden", "Molecule garden"], ["w-redroom", "The red room"], ["w-cathedral", "Biomechanical cathedral"], ["w-lake", "Lake of stars"], ["w-town", "A grey Arctic town"]];
-  const d = siteMoment().date, today = Math.floor((d.getTime() - d.getTimezoneOffset() * 60000) / 86400000);
-  const worldOn = (day) => WORLDS[(Math.imul(day, 2654435761) >>> 0) % WORLDS.length];
-
   const hero = $("#hero-world");
-  if (hero) {
-    const [id, name] = worldOn(today);
-    hero.href = `worlds.html#${id}`;
-    $("i", hero).textContent = name;
-    hero.hidden = false;
-  }
+  if (!hero) return;
+  const d = siteMoment().date, [id, name] = worldOn(Math.floor((d.getTime() - d.getTimezoneOffset() * 60000) / 86400000));
+  hero.href = `worlds.html#${id}`;
+  $("i", hero).textContent = name;
+  hero.hidden = false;
+});
 
-  const out = $("#today-world");
-  if (!out) return;
-  const fmt = new Intl.DateTimeFormat(undefined, { weekday: "long", day: "numeric", month: "long" });
-  let shown = today;
-  function show(day) {
-    shown = day;
-    const [id, name] = worldOn(day), li = document.getElementById(id);
-    $$(".world.today").forEach((w) => w.classList.remove("today"));
-    li?.classList.add("today");
-    const when = day === today ? "today" : day === today + 1 ? "tomorrow" : day === today - 1 ? "yesterday" : `on ${fmt.format(new Date(day * 86400000 + d.getTimezoneOffset() * 60000))}`;
-    $(".tw-text", out).innerHTML = `If you woke your computer ${esc(when)}, it would open onto <a href="#${id}">${esc(name)}</a>.`;
+/* ------------------------------------------------------------------ the dock folds to a small pill (the time and a play glyph), and remembers */
+onPage(function dockFold(signal) {
+  const dock = $(".dock");
+  if (!dock || $(".dk-fold", dock)) return;
+  dock.insertAdjacentHTML("beforeend", '<button type="button" class="dk-fold dk-btn" aria-expanded="true"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg><span class="sr">Fold the controls</span></button>');
+  const b = $(".dk-fold", dock);
+  const set = (folded, keep) => {
+    dock.classList.toggle("folded", folded);
+    b.setAttribute("aria-expanded", String(!folded));
+    $(".sr", b).textContent = folded ? "Unfold the controls" : "Fold the controls";
+    if (keep) try { localStorage.setItem("tlonix-dock", folded ? "folded" : "open"); } catch { /* not kept */ }
+  };
+  let saved = null;
+  try { saved = localStorage.getItem("tlonix-dock"); } catch { /* none */ }
+  set(saved ? saved === "folded" : innerWidth < 640, false); // on a phone it starts folded
+  b.addEventListener("click", () => set(!dock.classList.contains("folded"), true), { signal });
+});
+
+/* ------------------------------------------------------------------ a stage that steps back: words greet once, controls sleep when you only watch */
+onPage(function film(signal) {
+  for (const st of $$("[data-film]")) {
+    let t = 0;
+    const wake = () => { st.classList.remove("idle"); clearTimeout(t); t = setTimeout(() => { if (!st.contains(document.activeElement)) st.classList.add("idle"); }, 3500); };
+    for (const ev of ["pointermove", "pointerdown", "keydown", "wheel"]) addEventListener(ev, wake, { passive: true, signal });
+    st.addEventListener("focusin", wake, { signal });
+    const told = setTimeout(() => st.classList.add("told"), 7000);
+    signal.addEventListener("abort", () => { clearTimeout(t); clearTimeout(told); });
+    wake();
   }
-  out.innerHTML = `<span class="tw-text" aria-live="polite"></span> <span class="tw-browse"><button type="button" class="tw-prev" aria-label="The day before">‹</button><button type="button" class="tw-next" aria-label="The day after">›</button></span>`;
-  $(".tw-prev", out).addEventListener("click", () => show(shown - 1));
-  $(".tw-next", out).addEventListener("click", () => show(shown + 1));
-  show(today);
-  out.hidden = false;
 });
 
 /* ------------------------------------------------------------------ feedback: Loki's widget, only when a token is set above */

@@ -1173,3 +1173,72 @@ footer .signup { margin-top: var(--space-3); }
 .mpill .eq { display: none; }
 .mpill:has(.mp-play[aria-pressed="true"]) .eq { display: inline-flex; }
 .mpill:has(.mp-play[aria-pressed="true"]) .i-lib { display: none; }
+
+/* the dock, folded: the time and the music's play, and the handle to unfold */
+.dk-fold .ic { transition: transform 0.4s var(--ease); }
+.dock.folded .dk-fold .ic { transform: rotate(180deg); }
+.dock.folded .dk-wx, .dock.folded .dk-sep, .dock.folded .pl-next, .dock.folded .pl-lib, .dock.folded .dk-back { display: none; }
+/* a stage that steps back (sky.html): the words fade after greeting, the controls when nobody touches them */
+[data-film] .stage-words, [data-film] .stage-ctl { transition: opacity 0.9s var(--ease); }
+[data-film].told .stage-words { opacity: 0; pointer-events: none; }
+[data-film].idle .stage-ctl:not(:focus-within) { opacity: 0; pointer-events: none; }
+@media (prefers-reduced-motion: reduce) { [data-film] .stage-words, [data-film] .stage-ctl { transition: none; } }
+
+/* ================================================================
+   The phone, designed for itself (360–430 px)
+   =============================================================== */
+@media (max-width: 640px) {
+  /* the first screen is the sky: the name, one line, one action */
+  .hero .cta .btn:not(.primary) { display: none; }
+  .hero .cta .btn.primary { min-height: 3.25rem; padding-inline: 2rem; }
+  /* the dock: one compact row; it unfolds for the rest */
+  .dock { width: max-content; max-width: calc(100% - 1.5rem); flex-wrap: wrap; justify-content: center; }
+  .dock.folded { flex-wrap: nowrap; }
+  /* the music pill: play and the list, nothing more, so it covers less of what you read */
+  .mpill .mp-next { display: none; }
+  .mpill .mp-title { display: none; }
+  /* each idea: the picture first and large, then the words, then one big way forward */
+  .idea-grid { display: flex; flex-direction: column; gap: var(--space-3); }
+  .idea-vis { order: -1; margin-inline: calc(-1 * var(--gutter)); border-radius: 0; }
+  .idea-vis.photo img, .idea-vis canvas { border-radius: 0; }
+  .deeper {
+    display: flex; justify-content: center; align-items: center; min-height: 3rem; margin-top: var(--space-3);
+    border: 1px solid var(--color-line-strong); border-radius: var(--radius-pill); font-size: var(--step-0);
+  }
+  /* the menu: its links sit low, where a thumb reaches */
+  .menu { display: flex; flex-direction: column; justify-content: flex-end; padding-bottom: max(2rem, env(safe-area-inset-bottom)); }
+  .menu[hidden] { display: none; }
+  .mm a { min-height: 3rem; }
+  /* code scrolls inside itself, and says so */
+  pre { overflow-x: auto; -webkit-overflow-scrolling: touch; mask-image: linear-gradient(to right, #000 88%, transparent); }
+  pre:hover, pre:focus { mask-image: none; }
+}
+
+/* ------------------------------------------------------------------ where are you: a place beside the clock */
+.place-btn {
+  display: inline-flex; align-items: center; gap: 0.35rem; min-height: 2.75rem; padding: 0 0.6rem; border: 0; border-radius: var(--radius-pill);
+  background: none; color: var(--color-text-muted); font: inherit; letter-spacing: 0.06em; cursor: pointer; max-width: 11rem;
+}
+.place-btn .place-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.place-btn:hover, .place-btn[aria-expanded="true"] { color: var(--color-text); }
+.place-btn.set { color: var(--color-text); }
+.place-btn .ic { flex: none; width: 1.05rem; height: 1.05rem; }
+.place-pop { width: min(20rem, calc(100vw - 2 * var(--gutter))); padding: 0.9rem; display: grid; gap: 0.6rem; text-align: start; font: 400 var(--step--1)/1.45 var(--font-sans); letter-spacing: 0; }
+.place-pop .pop-title { margin: 0; font: italic 400 var(--step-1)/1.2 var(--font-serif); color: var(--color-text); }
+.place-q { min-height: 2.75rem; padding: 0 0.9rem; border-radius: var(--radius-pill); border: 1px solid var(--color-line-strong); background: rgba(var(--fg-rgb), 0.04); color: var(--color-text); font: inherit; }
+.place-q:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+.place-res { list-style: none; margin: 0; padding: 0; display: grid; }
+.place-res:empty { display: none; }
+.place-res button { width: 100%; min-height: 2.75rem; display: flex; align-items: baseline; gap: 0.5rem; padding: 0 0.6rem; border: 0; border-radius: var(--radius-small); background: none; color: var(--color-text); font: inherit; text-align: start; cursor: pointer; }
+.place-res button:hover, .place-res button:focus-visible { background: rgba(var(--fg-rgb), 0.07); }
+.place-res span { color: var(--color-text-muted); font-size: var(--step--2); }
+.place-acts { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.place-note { margin: 0; font-size: var(--step--2); color: var(--color-text-muted); }
+.stage-place { grid-column: 1 / -1; }
+.stage-place .place-pop { left: 0; transform: none; }
+@media (max-width: 640px) {
+  .dock.folded .dk-place { display: none; }
+  .dk-place .place-name { max-width: 5.5rem; }
+}
+.place-acts [hidden] { display: none; }
+.dock:has(.pop:not([hidden])) { z-index: 8; }

@@ -28,6 +28,7 @@
 <script src="js/common.js" defer></script>
 <script src="js/music.js" defer></script>
 <script src="js/molecules.js" defer></script>
+<script src="js/place.js" defer></script>
 <script src="js/sky-spec.js" defer></script>
 <script src="js/sky.js" defer></script>
 </head>
@@ -337,7 +338,7 @@ world, fgAspect, motes                 <span class="c">// the World over it</spa
   <p><code>loki-look</code> is a systemd user timer that wakes every ten minutes (and twenty seconds after login), asks where the sun is, and switches between the LokiDay and LokiNight colour schemes, which <code>make-schemes.py</code> derives from Breeze and checks for contrast.</p>
   <code class="check">systemctl --user list-timers loki-look.timer</code>
   <h3>Render any moment</h3>
-  <p>The plugin's own preview tool renders a still, offscreen, for any time and weather. The stills on the <a href="worlds.html#sky">Worlds page</a> were made this way.</p>
+  <p>The plugin's own preview tool renders a still, offscreen, for any time and weather. The stills on the <a href="sky.html#desktop">Worlds page</a> were made this way.</p>
 <pre><span class="c"># in home/look/lokisky, once: compile the shader</span>
 <span class="p">$ </span>qsb --glsl '100es,120,150' --hlsl 50 --msl 12 -o contents/shaders/sky.frag.qsb contents/shaders/sky.frag
 <span class="c"># then: out, ISO time, weather (clear|clouds|rain|snow|mist), width, height, [world.png|''], [plane|birds]</span>
@@ -457,7 +458,7 @@ nix.extraOptions = "builders-use-substitutes = true";</pre>
         <details><summary>Why “reincarnation”?</summary>
           <div><p>Because a laptop is a body and the configuration is the rest. Lose the body, take a new one, and it wakes up as itself: configuration from the flake, encrypted secrets, and an encrypted backup of your files, stored where you decide. Rebuilding from the flake works today, in principle; secrets and backup are planned.</p></div></details>
         <details><summary>Where does the website get its fonts, sky and music?</summary>
-          <div><p>From itself. Three open fonts, a script that computes the sky from your clock and time zone, the weather from its own server, and nine recordings that play only if you press play. No third-party requests, no trackers, no cookies. The site practises what it says.</p></div></details>
+          <div><p>From itself. Three open fonts, a script that computes the sky from your clock and time zone, the weather from its own server, and 34 recordings that play only if you press play. No third-party requests, no trackers, no cookies. The site practises what it says.</p></div></details>
         <details><summary>Who is building it?</summary>
           <div><p>A small team, with AI agents doing much of the work on the reference laptop, exactly the way the guide will. Every decision is written down with its date and who made it.</p></div></details>
       </div>
@@ -474,7 +475,7 @@ nix.extraOptions = "builders-use-substitutes = true";</pre>
     <dt>js/sky.js</dt><dd>the real sky, with named figures and molecules</dd>
     <dt>js/bio.js</dt><dd>the drawings: bone, chrome and silicon, drawn in your browser</dd>
     <dt>js/demos.js</dt><dd>the generations and the guide, simulated</dd>
-    <dt>js/music.js</dt><dd>nine recordings, a different order each day, only on request; credits in <code>audio/CREDITS.txt</code></dd>
+    <dt>js/music.js</dt><dd>34 recordings in four moods (Night, Morning, Rain, Deep), a different order each day, only on request; credits in <code>audio/CREDITS.txt</code></dd>
     <dt>img/sky/</dt><dd>stills rendered by the wallpaper's own preview tool</dd>
     <dt>scripts/check-assets.mjs</dt><dd>fails if any page points at a file or an anchor that is not there</dd>
   </dl>
