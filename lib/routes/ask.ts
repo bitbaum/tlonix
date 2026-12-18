@@ -20,7 +20,7 @@ import {
 } from "@/lib/ask/prompt";
 import type { AskEvent, AskMode, Citations } from "@/lib/ask/protocol";
 import { search as defaultSearch, type Search } from "@/lib/ask/retrieve";
-import { json, readJson } from "@/lib/http";
+import { forbidden, fromThisSite, json, readJson } from "@/lib/http";
 import { limits as defaultLimits, tooMany, type Limits } from "@/lib/limits";
 import { visitorKey } from "@/lib/visitor";
 
@@ -80,6 +80,7 @@ const wantsJson = (request: Request) => {
 };
 
 export async function handleAsk(request: Request, deps: AskDeps): Promise<Response> {
+  if (!fromThisSite(request, deps.env)) return forbidden();
   const visitor = visitorKey(request);
   const burst = deps.limits.askBurst.check(`ask:${visitor}`);
   if (!burst.allowed) return tooMany(burst);

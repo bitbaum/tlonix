@@ -36,6 +36,7 @@ const eslintConfig = defineConfig([
     "site/**",
     "public/**",
     "client/**",
+    "browser-check/**",
   ]),
 ]);
 

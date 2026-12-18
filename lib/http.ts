@@ -39,3 +39,31 @@ export function publicOrigin(env: Record<string, string | undefined> = process.e
   }
   return SITE.url;
 }
+
+/**
+ * Is this request made by this site's own pages (or by no browser at all)?
+ *
+ * False when a browser says it is sending the request for a page of another
+ * site. Without this, any page on the web could spend the guide's daily
+ * allowance through its own visitors, each from a network address of their
+ * own. A client that is not a browser sends neither header; the limits are
+ * what holds that.
+ */
+export function fromThisSite(
+  request: Request,
+  env: Record<string, string | undefined> = process.env,
+): boolean {
+  const site = request.headers.get("sec-fetch-site");
+  if (site) return site === "same-origin" || site === "none";
+  const origin = request.headers.get("origin");
+  if (!origin) return true;
+  const host = request.headers.get("x-forwarded-host") ?? request.headers.get("host");
+  try {
+    const from = new URL(origin);
+    return from.host === host || from.origin === publicOrigin(env);
+  } catch {
+    return false;
+  }
+}
+
+export const forbidden = (): Response => json({ error: "forbidden" }, 403);

@@ -207,6 +207,20 @@ describe("POST /api/signup", () => {
     expect(store.rows.size).toBe(0);
   });
 
+  it("refuses a browser that signs somebody up from another site's page", async () => {
+    const { deps, store } = setup();
+    const res = await handleSignup(
+      post(
+        "/api/signup",
+        { email: "ada@example.org" },
+        { headers: { "sec-fetch-site": "cross-site" } },
+      ),
+      deps,
+    );
+    expect(res.status).toBe(403);
+    expect(store.rows.size).toBe(0);
+  });
+
   it("limits one visitor to five an hour, and says when to come back", async () => {
     const { deps } = setup();
     const from = "198.51.100.20";

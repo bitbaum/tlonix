@@ -22,6 +22,7 @@
     "check:assets": "node scripts/check-assets.mjs",
     "check:chat": "chatkit-check-file-inputs",
     "smoke": "node scripts/smoke.mjs",
+    "check:browser": "node scripts/browser-check.mjs",
     "verify": "pnpm run format:check && pnpm run check:assets && pnpm run stage && pnpm run check:chat && pnpm run lint && pnpm run typecheck && pnpm run test && pnpm run build && pnpm run smoke",
     "db:generate": "drizzle-kit generate"
   },

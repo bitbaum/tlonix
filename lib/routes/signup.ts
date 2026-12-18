@@ -1,5 +1,5 @@
 import { isDatabaseConfigured } from "@/lib/db/client";
-import { json, publicOrigin, readJson } from "@/lib/http";
+import { forbidden, fromThisSite, json, publicOrigin, readJson } from "@/lib/http";
 import { limits as defaultLimits, tooMany, type Limits } from "@/lib/limits";
 import { mailConfigured, sendConfirmation, type SendConfirmation } from "@/lib/mail";
 import {
@@ -61,6 +61,7 @@ function logFailure(what: string, error: unknown) {
  * who can read it, and carries the link that removes them.
  */
 export async function handleSignup(request: Request, deps: SignupDeps): Promise<Response> {
+  if (!fromThisSite(request)) return forbidden();
   const visitor = visitorKey(request);
   const limited = deps.limits.signup.check(`signup:${visitor}`);
   if (!limited.allowed) return tooMany(limited);

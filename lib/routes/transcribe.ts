@@ -6,7 +6,7 @@ import {
   transcribe,
 } from "@bitbaum/ai-kit";
 import { AI_APP, aiHealth } from "@/lib/ai";
-import { json } from "@/lib/http";
+import { forbidden, fromThisSite, json } from "@/lib/http";
 import { limits as defaultLimits, tooMany, type Limits } from "@/lib/limits";
 import { visitorKey } from "@/lib/visitor";
 
@@ -38,6 +38,7 @@ export function defaultTranscribeDeps(): TranscribeDeps {
 }
 
 export async function handleTranscribe(request: Request, deps: TranscribeDeps): Promise<Response> {
+  if (!fromThisSite(request, deps.env)) return forbidden();
   const visitor = visitorKey(request);
   const burst = deps.limits.transcribeBurst.check(`transcribe:${visitor}`);
   if (!burst.allowed) return tooMany(burst);

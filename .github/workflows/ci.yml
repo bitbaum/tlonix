@@ -54,6 +54,20 @@ jobs:
       - name: Verify
         run: pnpm run verify
 
+      # The one thing verify cannot see: a page of the site opening the Ask
+      # panel and getting an answer through it, in Chrome, at phone width.
+      - name: The chat, in a real browser
+        run: pnpm run check:browser
+
+      - name: Keep the screenshots
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: browser-check
+          path: browser-check/
+          if-no-files-found: ignore
+          retention-days: 14
+
   integration:
     runs-on: ubuntu-latest
     timeout-minutes: 15

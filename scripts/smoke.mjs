@@ -8,51 +8,16 @@
 // only exists once the thing is built and running. So this is where the
 // static site's promises are kept: the same addresses as before, the security
 // headers, byte ranges for the music, caching, a real 404.
-import { spawn } from "node:child_process";
-import { cpSync, existsSync, readFileSync, rmSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { request as httpRequest } from "node:http";
-import { createServer } from "node:net";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
+import { join } from "node:path";
+import { ROOT, startBuiltServer } from "./lib/built-server.mjs";
 
-const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
-const STANDALONE = join(ROOT, ".next", "standalone");
-if (!existsSync(join(STANDALONE, "server.js"))) {
-  console.error("smoke: no .next/standalone/server.js (run the build first)");
+const server = await startBuiltServer().catch((error) => {
+  console.error(`smoke: ${error.message}`);
   process.exit(1);
-}
-
-// What loki's deploy.sh does to a release: static chunks and public/ beside server.js.
-for (const [from, to] of [
-  [join(ROOT, ".next", "static"), join(STANDALONE, ".next", "static")],
-  [join(ROOT, "public"), join(STANDALONE, "public")],
-]) {
-  rmSync(to, { recursive: true, force: true });
-  cpSync(from, to, { recursive: true });
-}
-
-const freePort = () =>
-  new Promise((resolve, reject) => {
-    const probe = createServer();
-    probe.once("error", reject);
-    probe.listen(0, "127.0.0.1", () => {
-      const { port } = probe.address();
-      probe.close(() => resolve(port));
-    });
-  });
-
-const port = await freePort();
-const origin = `http://127.0.0.1:${port}`;
-// No database, no keys: the server must serve the site without any of them.
-const env = { PATH: process.env.PATH, HOME: process.env.HOME, NODE_ENV: "production" };
-const server = spawn(process.execPath, ["server.js"], {
-  cwd: STANDALONE,
-  env: { ...env, PORT: String(port), HOSTNAME: "127.0.0.1" },
-  stdio: ["ignore", "pipe", "pipe"],
 });
-let log = "";
-server.stdout.on("data", (chunk) => (log += chunk));
-server.stderr.on("data", (chunk) => (log += chunk));
+const { origin } = server;
 
 const failures = [];
 let checks = 0;
@@ -77,21 +42,7 @@ const raw = (path, headers = {}, method = "GET") =>
     req.end();
   });
 
-async function waitUntilUp() {
-  for (let i = 0; i < 100; i++) {
-    if (server.exitCode !== null) throw new Error(`server exited (${server.exitCode})`);
-    try {
-      if ((await get("/api/health")).ok) return;
-    } catch {
-      /* not listening yet */
-    }
-    await new Promise((resolve) => setTimeout(resolve, 150));
-  }
-  throw new Error("server did not answer within 15 s");
-}
-
 async function run() {
-  await waitUntilUp();
   const indexFile = readFileSync(join(ROOT, "site", "index.html"));
 
   // ---- pages
@@ -266,13 +217,13 @@ try {
 } catch (caught) {
   error = caught;
 } finally {
-  server.kill("SIGTERM");
+  server.stop();
 }
 
 if (error || failures.length) {
   if (error) console.error(`smoke: ${error.message}`);
   for (const failure of failures) console.error(`  FAIL ${failure}`);
-  console.error(`--- server output ---\n${log.slice(-4000)}`);
+  console.error(`--- server output ---\n${server.log().slice(-4000)}`);
   process.exit(1);
 }
 console.log(`smoke: ${checks} checks passed against the built server`);

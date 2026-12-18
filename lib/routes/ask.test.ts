@@ -52,13 +52,17 @@ function setup(overrides: Partial<AskDeps> = {}) {
 }
 
 let visitor = 0;
-function ask(body: unknown, init: { from?: string; json?: boolean } = {}) {
+function ask(
+  body: unknown,
+  init: { from?: string; json?: boolean; headers?: Record<string, string> } = {},
+) {
   return new Request("http://localhost/api/ask", {
     method: "POST",
     headers: {
       "content-type": "application/json",
       accept: init.json ? "application/json" : "text/event-stream",
       "x-forwarded-for": init.from ?? `203.0.113.${++visitor % 250}`,
+      ...init.headers,
     },
     body: typeof body === "string" ? body : JSON.stringify(body),
   });
@@ -234,6 +238,29 @@ describe("POST /api/ask", () => {
       expect(await res.json()).toEqual({ error: "bad_request" });
     }
     expect(seen).toHaveLength(0);
+  });
+
+  it("refuses a browser that asks on behalf of another site's page", async () => {
+    const { deps, seen } = setup();
+    for (const headers of [
+      { "sec-fetch-site": "cross-site" },
+      { "sec-fetch-site": "same-site" },
+      { origin: "https://elsewhere.example", host: "tlonix.example" },
+      { origin: "null", host: "tlonix.example" },
+    ]) {
+      const res = await handleAsk(ask({ question: QUESTION }, { headers }), deps);
+      expect(res.status).toBe(403);
+      expect(await res.json()).toEqual({ error: "forbidden" });
+    }
+    for (const headers of [
+      { "sec-fetch-site": "same-origin", origin: "https://tlonix.example" },
+      { origin: "https://tlonix.example", host: "tlonix.example" },
+      { origin: "https://tlonix.orangecat.ch", host: "127.0.0.1:4045" },
+    ]) {
+      const res = await handleAsk(ask({ question: QUESTION }, { headers, json: true }), deps);
+      expect(res.status).toBe(200);
+    }
+    expect(seen).toHaveLength(3);
   });
 
   it("limits one visitor to five questions a minute", async () => {

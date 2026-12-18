@@ -22,12 +22,16 @@ function setup(overrides: Partial<TranscribeDeps> = {}) {
 }
 
 let visitor = 0;
-function upload(fields: Record<string, string | Blob>, from = `203.0.113.${++visitor % 250}`) {
+function upload(
+  fields: Record<string, string | Blob>,
+  from = `203.0.113.${++visitor % 250}`,
+  headers: Record<string, string> = {},
+) {
   const form = new FormData();
   for (const [key, value] of Object.entries(fields)) form.append(key, value);
   return new Request("http://localhost/api/transcribe", {
     method: "POST",
-    headers: { "x-forwarded-for": from },
+    headers: { "x-forwarded-for": from, ...headers },
     body: form,
   });
 }
@@ -81,6 +85,16 @@ describe("POST /api/transcribe", () => {
     const res = await handleTranscribe(upload({ audio: audio() }), deps);
     expect(res.status).toBe(503);
     expect(await res.json()).toEqual({ error: "busy" });
+  });
+
+  it("refuses a recording sent from another site's page", async () => {
+    const { deps, heard } = setup();
+    const res = await handleTranscribe(
+      upload({ audio: audio() }, undefined, { "sec-fetch-site": "cross-site" }),
+      deps,
+    );
+    expect(res.status).toBe(403);
+    expect(heard).toHaveLength(0);
   });
 
   it("limits one visitor to six takes a minute", async () => {

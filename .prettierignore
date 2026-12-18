@@ -10,3 +10,4 @@ lib/ask/index.generated.json
 # Kept line for line with the design repository's copy.
 scripts/check-assets.mjs
 lib/site-files.generated.json
+browser-check
