@@ -92,3 +92,119 @@
 @media (max-aspect-ratio: 1/1) {
   .stage .sky-scrim, [data-phase="day"] .stage .sky-scrim { background: linear-gradient(to bottom, rgba(var(--ground-rgb), 0.6) 10%, transparent 45%, transparent 60%, var(--color-ground) 98%); }
 }
+
+/* ------------------------------------------------------------------ Worlds: the land under the stage's sky, and a player that gets out of its way */
+.wstage { position: relative; isolation: isolate; overflow: hidden; height: 100svh; height: 100dvh; min-height: 520px; }
+.world-land { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; pointer-events: none; opacity: 0; transform: translateX(calc(var(--d, 0) * 6%)); transition: opacity 1.1s var(--ease), transform 1.1s var(--ease); }
+.world-land[data-dir="1"] { --d: 1; } .world-land[data-dir="-1"] { --d: -1; }
+.world-land.on { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .world-land { transition: none; transform: none; } }
+.wstage .sky-scrim, [data-phase="day"] .wstage .sky-scrim { background: none; }
+.wstage .sky-lore { display: none; }
+
+/* the words: once, where the World is calm (worlds-stage.js picks the spot), then gone */
+.wintro {
+  position: absolute; z-index: 2; left: 6%; top: 13%; max-width: min(28rem, 88%); padding-inline: var(--gutter) 0; transition: opacity 1.2s var(--ease);
+  text-shadow: 0 1px 22px rgba(var(--ground-rgb), 0.9), 0 0 2px rgba(var(--ground-rgb), 0.5);
+}
+.wintro h1 { font-size: var(--step-2); line-height: 1.08; }
+.wcap { margin-top: 0.7rem; color: var(--color-text-muted); font-size: var(--step--1); }
+.wtoday { font: 400 var(--step--2)/1.4 var(--font-mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--color-accent-text); }
+.wstage.told .wintro, .wstage.idle .wintro, .wstage.bare .wintro { opacity: 0; pointer-events: none; }
+/* the only thing left when the chrome sleeps: the World's name, small and quiet */
+.wtag {
+  position: absolute; z-index: 2; left: max(1rem, env(safe-area-inset-left)); bottom: max(1rem, env(safe-area-inset-bottom)); margin: 0;
+  font: italic 400 var(--step-0)/1 var(--font-serif); color: var(--color-text-muted); opacity: 0; transition: opacity 0.9s var(--ease);
+  text-shadow: 0 1px 12px rgba(var(--ground-rgb), 0.9); pointer-events: none;
+}
+.wstage.idle .wtag, .wstage.bare .wtag { opacity: 0.75; }
+
+/* one slim bar */
+.wbar {
+  position: absolute; z-index: 3; left: 50%; bottom: max(0.75rem, env(safe-area-inset-bottom)); transform: translateX(-50%);
+  width: min(100% - 1.5rem, 78rem); display: flex; align-items: center; gap: 0.25rem; padding: 0.25rem;
+  border-radius: 999px; border: 1px solid var(--color-line-strong); color: var(--color-text);
+  background: rgba(var(--ground-rgb), 0.58); -webkit-backdrop-filter: blur(18px) saturate(1.2); backdrop-filter: blur(18px) saturate(1.2);
+  transition: opacity 0.6s var(--ease), transform 0.6s var(--ease);
+}
+.wstage.idle .wbar, .wstage.bare .wbar { opacity: 0; transform: translate(-50%, 0.6rem); pointer-events: none; }
+.wstage.idle .wbar:focus-within { opacity: 1; transform: translateX(-50%); pointer-events: auto; }
+/* hidden on purpose, the eye stays findable: a faint glyph in the corner, for the pointer and the keyboard */
+.wstage.bare .weye { position: fixed; right: max(0.75rem, env(safe-area-inset-right)); bottom: max(0.75rem, env(safe-area-inset-bottom)); opacity: 0.35; pointer-events: auto; }
+.wstage.bare .weye:hover, .wstage.bare .weye:focus-visible { opacity: 1; }
+.wstage.bare .wbar { opacity: 1; background: none; border-color: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.wstage.bare .wbar > :not(.wtools), .wstage.bare .wtools > :not(.weye) { visibility: hidden; }
+@media (prefers-reduced-motion: reduce) { .wintro, .wtag, .wbar { transition: none; } }
+.stage-idle .top { opacity: 0; pointer-events: none; transition: opacity 0.6s var(--ease); }
+.stage-idle .top:focus-within { opacity: 1; pointer-events: auto; }
+
+.wico { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 50%; background: none; color: inherit; cursor: pointer; }
+.wico:hover { background: rgba(var(--fg-rgb), 0.07); }
+.wbar-main { display: flex; align-items: center; gap: 0.1rem; min-width: 0; flex: 1 1 auto; }
+.wbar-name { margin: 0 0 0 0.6rem; font: italic 400 1.1rem/1.2 var(--font-serif); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+/* the Worlds as dots; their names show on hover and focus, and the chosen one's name sits beside them */
+.wstrip { list-style: none; display: flex; margin: 0; padding: 0; }
+.wbtn { position: relative; width: 26px; height: 44px; border: 0; background: none; cursor: pointer; padding: 0; color: inherit; }
+.wbtn::before { content: ""; position: absolute; left: 50%; top: 50%; width: 7px; height: 7px; border-radius: 50%; transform: translate(-50%, -50%); background: var(--ink-4); transition: background 0.4s var(--ease), width 0.4s var(--ease), height 0.4s var(--ease); }
+.wbtn:hover::before { background: var(--ink-2); }
+.wbtn[aria-pressed="true"]::before { width: 9px; height: 9px; background: var(--color-accent); }
+.wbtn.today::before { box-shadow: 0 0 0 2px rgba(var(--ground-rgb), 0.6), 0 0 0 3px color-mix(in srgb, var(--accent) 60%, transparent); }
+.wbtn .wname, .wbtn .wd { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.wbtn[data-tip]::after {
+  content: attr(data-tip); position: absolute; bottom: calc(100% + 0.4rem); left: 50%; transform: translateX(-50%); white-space: nowrap; pointer-events: none;
+  padding: 0.3rem 0.6rem; border-radius: 6px; background: rgba(var(--ground-rgb), 0.9); border: 1px solid var(--color-line-strong);
+  font: italic 400 0.95rem/1.2 var(--font-serif); color: var(--color-text); opacity: 0; transition: opacity 0.3s var(--ease);
+}
+.wbtn:hover::after, .wbtn:focus-visible::after { opacity: 1; }
+.wmore { display: flex; align-items: center; min-width: 0; flex: 0 1 auto; }
+.wtime { display: flex; align-items: center; gap: 0.6rem; padding: 0 0.4rem; border: 0; background: none; -webkit-backdrop-filter: none; backdrop-filter: none; width: auto; margin: 0; font: 400 var(--step--2)/1.2 var(--font-mono); color: var(--color-text-muted); }
+.wtime .stage-when { white-space: nowrap; margin: 0; }
+.wtime label { display: flex; align-items: center; gap: 0.5rem; text-transform: uppercase; letter-spacing: 0.12em; }
+.wtime input[type="range"] { width: clamp(7rem, 14vw, 13rem); min-height: 44px; accent-color: var(--color-accent); background: none; }
+.wlist, .wmake, .wgrip { display: none; }
+.wtools { display: flex; align-items: center; gap: 0.1rem; flex: none; }
+.wpill-slot { display: flex; }
+.wpill-slot .mpill { position: static; transform: none; margin: 0; box-shadow: none; border: 0; background: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+@media (max-width: 1180px) { .wtime .stage-when { display: none; } }
+
+/* ------------------------------------------------------------------ the phone: the World fills the screen; one sheet holds the rest */
+@media (max-width: 899px) {
+  .wbar {
+    left: 0; right: 0; bottom: 0; transform: none; width: auto; flex-wrap: wrap; border-radius: 20px 20px 0 0; border-bottom: 0;
+    padding: 0 max(0.6rem, env(safe-area-inset-right)) max(0.5rem, env(safe-area-inset-bottom)) max(0.6rem, env(safe-area-inset-left));
+  }
+  .wstage.idle .wbar, .wstage.bare .wbar { transform: translateY(1rem); }
+  .wstage.idle .wbar:focus-within { transform: none; }
+  .wgrip { display: grid; place-items: center; width: 100%; height: 26px; border: 0; background: none; cursor: grab; touch-action: none; }
+  .wgrip span { width: 40px; height: 4px; border-radius: 2px; background: var(--ink-4); }
+  .wmore { order: 1; display: none; width: 100%; flex-direction: column; align-items: stretch; gap: 0.75rem; padding: 0.25rem 0.25rem 0.75rem; max-height: 62dvh; overflow-y: auto; }
+  .wbar.open .wmore { display: flex; }
+  .wbar-main { order: 2; }
+  .wtools { order: 3; }
+  .wprev, .wnext, .wfull { display: none; }
+  .wbar-name { display: none; }
+  .wtime { flex-wrap: wrap; justify-content: space-between; padding: 0; }
+  .wtime .stage-when { display: block; }
+  .wtime label { flex: 1 1 100%; }
+  .wtime input[type="range"] { flex: 1; width: auto; }
+  .wlist { display: grid; gap: 0.4rem; list-style: none; margin: 0; padding: 0; }
+  .wrow {
+    width: 100%; display: grid; gap: 0.15rem; text-align: start; padding: 0.75rem 0.9rem; min-height: 44px; border-radius: 14px; cursor: pointer;
+    border: 1px solid var(--color-line); background: rgba(var(--fg-rgb), 0.03); color: var(--color-text); font: inherit;
+  }
+  .wrow b { font: italic 400 1.15rem/1.2 var(--font-serif); }
+  .wrow span { font-size: var(--step--1); color: var(--color-text-muted); }
+  .wrow[aria-pressed="true"] { border-color: var(--color-accent); }
+  .wmake { display: block; padding: 0.75rem 0.9rem; border-radius: 14px; border: 1px dashed var(--color-line-strong); color: var(--color-text); text-decoration: none; }
+  .wmake span { display: block; font-size: var(--step--1); color: var(--color-text-muted); }
+  .wbtn::after { display: none; }
+  .wtag { bottom: calc(5.5rem + env(safe-area-inset-bottom)); }
+  .wstage.idle .wtag, .wstage.bare .wtag { bottom: max(1rem, env(safe-area-inset-bottom)); }
+  .wintro { padding-inline: 0; }
+  .wintro h1 { font-size: var(--step-1); }
+}
+.still { margin-top: var(--space-4); }
+.still img { width: 100%; height: auto; border-radius: var(--radius-card); display: block; }
+@media (max-width: 899px) { .wtag { opacity: 0.8; } }
+@media (max-width: 640px) { .stage { padding-bottom: calc(4.5rem + env(safe-area-inset-bottom)); } } /* the music pill's own room below the controls */
+@media (max-width: 640px) { .stage[data-film] .stage-btns .btn:not(.primary) { display: none; } .stage[data-film] { padding-top: 4.5rem; } }

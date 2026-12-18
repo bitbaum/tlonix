@@ -20,7 +20,9 @@ const SKY = Object.freeze({
     // a molecule is drawn as a constellation of its own and is never brighter than one:
     // bonds land at the lines' alpha (0.25 x 0.45 ~= 0.11), atoms at a faint star's (0.45 / 0.32)
     nightAlpha: 0.45, dayAlpha: 0.06, hotAlpha: 0.9,
-    carbonR: 0.9, heteroR: 1.3, // atom dot radius, px; nitrogen in the accent
+    // atoms are drawn exactly as faint stars: carbon as a magnitude-4.2 star, other atoms as magnitude 3,
+    // with the stars' colour, radius and a twinkle; no rings, no glow, no accent
+    bondWidth: 0.5, twinkle: 0.12,
     tremor: 0.35, tremorHz: [0.2, 0.47], // thermal motion: each atom wanders 0.35 px at its own frequency
     breathe: 0.008, turn: 0.0175, turnPeriod: 240 * 2 * Math.PI, // a 0.8% breath, a degree of turn over ~25 min
   },

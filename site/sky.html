@@ -28,6 +28,7 @@
 <script src="js/common.js" defer></script>
 <script src="js/music.js" defer></script>
 <script src="js/molecules.js" defer></script>
+<script src="js/place.js" defer></script>
 <script src="js/sky-spec.js" defer></script>
 <script src="js/sky.js" defer></script>
 </head>
@@ -36,7 +37,7 @@
 
 <main id="main">
 
-<section class="stage" aria-labelledby="page-title">
+<section class="stage" data-film aria-labelledby="page-title">
   <div class="sky" data-sky="stage" aria-hidden="true"></div>
   <div class="wrap stage-words">
     <p class="eyebrow"><span>The sky</span><span class="sep" aria-hidden="true"></span><span>Real</span></p>
@@ -47,6 +48,7 @@
     <p class="stage-when" id="stage-when" aria-live="polite">Now</p>
     <label><span>Hour</span><input type="range" id="stage-hour" min="0" max="1435" step="5" value="0" disabled></label>
     <label><span>Day</span><input type="range" id="stage-day" min="-182" max="182" step="1" value="0" disabled></label>
+    <div class="stage-place pop-host" data-place></div>
     <div class="stage-btns">
       <button type="button" class="btn small" data-stage-at="0 1380">Tonight, 23:00</button>
       <button type="button" class="btn small" data-stage-at="91 1380">In three months</button>
@@ -113,10 +115,16 @@
       <p class="body">The install command will be here once the package is published.</p>
     </div>
     <div class="renders" data-gap="5">
-      <figure class="reveal"><img src="img/sky/summer-night.webp" alt="The desktop sky on a clear July night at 23:30: the Milky Way along its real plane." width="1600" height="900" loading="lazy"><figcaption class="plate-cap">The wallpaper, a clear July night, 23:30.</figcaption></figure>
-      <figure class="reveal"><img src="img/sky/dusk.webp" alt="The desktop sky in mid-December at 16:55: the sun just below the horizon." width="1600" height="900" loading="lazy"><figcaption class="plate-cap">Mid-December, 16:55. The sun just below the horizon.</figcaption></figure>
+      <figure class="reveal"><img loading="lazy" src="img/sky/summer-night.webp" alt="The live wallpaper on a clear July night at 23:30: the Milky Way along its real plane, constellations where they stand." width="1600" height="900"><figcaption class="plate-cap">A clear July night, 23:30. The Milky Way along its real plane.</figcaption></figure>
+      <figure class="reveal"><img loading="lazy" src="img/sky/full-moon-night.webp" alt="The live wallpaper on 24 December at 23:30: a nearly full moon high in a clear sky." width="1600" height="900"><figcaption class="plate-cap">24 December, 23:30. The moon nearly full, where it really is.</figcaption></figure>
+      <figure class="reveal"><img loading="lazy" src="img/sky/dusk.webp" alt="The live wallpaper in mid-December at 16:55: the sun just below the horizon, the sky violet above a warm glow." width="1600" height="900"><figcaption class="plate-cap">Mid-December, 16:55. The sun just below the horizon, exactly where it is.</figcaption></figure>
+      <figure class="reveal"><img loading="lazy" src="img/sky/winter-night.webp" alt="The live wallpaper the same evening at 22:30: a crescent moon in its real phase and place." width="1600" height="900"><figcaption class="plate-cap">The same evening, 22:30. The moon in its real phase.</figcaption></figure>
+      <figure class="reveal"><img loading="lazy" src="img/sky/snow.webp" alt="The live wallpaper with snow falling by day." width="1600" height="900"><figcaption class="plate-cap">Snow by day. It falls on the screen only when it falls outside.</figcaption></figure>
+      <figure class="reveal"><img loading="lazy" src="img/sky/rain-night.webp" alt="The live wallpaper on a rainy November night: fine rain against a low, dark sky." width="1600" height="900"><figcaption class="plate-cap">A November night in rain.</figcaption></figure>
+      <figure class="reveal"><img loading="lazy" src="img/sky/mist-dawn.webp" alt="The live wallpaper at an October dawn in mist: a pale, warm haze." width="1600" height="900"><figcaption class="plate-cap">An October dawn in mist.</figcaption></figure>
+      <figure class="reveal"><img loading="lazy" src="img/sky/day-clouds.webp" alt="The live wallpaper at a June noon with cloud: a pale blue sky and a small daytime moon." width="1600" height="900"><figcaption class="plate-cap">A June noon, with cloud, and the moon by day.</figcaption></figure>
     </div>
-    <p class="cite reveal">Rendered with the wallpaper's own preview tool; nothing retouched. More moments on the <a href="worlds.html#sky">Worlds page</a>.</p>
+    <p class="cite reveal">Rendered on 2026-12-18 with the wallpaper's own preview tool (<code>preview.qml</code>), with no World loaded; nothing retouched. How to render any moment is in the <a href="manual.html#sky">manual</a>.</p>
   </div>
 </section>
 
