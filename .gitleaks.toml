@@ -1,0 +1,7 @@
+# Secret scanning (.github/workflows/secret-scan.yml): gitleaks' default rules,
+# no allowances. This repository is public and holds no credential of any
+# kind: every key lives in the box's environment (.env.example names them).
+title = "tlonix"
+
+[extend]
+useDefault = true

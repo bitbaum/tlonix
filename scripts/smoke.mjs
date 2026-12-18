@@ -1,0 +1,236 @@
+#!/usr/bin/env node
+// Starts the built server the way the box does and checks what a browser gets.
+//
+//   pnpm run build && node scripts/smoke.mjs
+//
+// The website's own files are served by Next's file server from public/, with
+// the rewrites and headers of next.config.ts. No unit test can see that: it
+// only exists once the thing is built and running. So this is where the
+// static site's promises are kept: the same addresses as before, the security
+// headers, byte ranges for the music, caching, a real 404.
+import { spawn } from "node:child_process";
+import { cpSync, existsSync, readFileSync, rmSync } from "node:fs";
+import { createServer } from "node:net";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
+const STANDALONE = join(ROOT, ".next", "standalone");
+if (!existsSync(join(STANDALONE, "server.js"))) {
+  console.error("smoke: no .next/standalone/server.js (run the build first)");
+  process.exit(1);
+}
+
+// What loki's deploy.sh does to a release: static chunks and public/ beside server.js.
+for (const [from, to] of [
+  [join(ROOT, ".next", "static"), join(STANDALONE, ".next", "static")],
+  [join(ROOT, "public"), join(STANDALONE, "public")],
+]) {
+  rmSync(to, { recursive: true, force: true });
+  cpSync(from, to, { recursive: true });
+}
+
+const freePort = () =>
+  new Promise((resolve, reject) => {
+    const probe = createServer();
+    probe.once("error", reject);
+    probe.listen(0, "127.0.0.1", () => {
+      const { port } = probe.address();
+      probe.close(() => resolve(port));
+    });
+  });
+
+const port = await freePort();
+const origin = `http://127.0.0.1:${port}`;
+// No database, no keys: the server must serve the site without any of them.
+const env = { PATH: process.env.PATH, HOME: process.env.HOME, NODE_ENV: "production" };
+const server = spawn(process.execPath, ["server.js"], {
+  cwd: STANDALONE,
+  env: { ...env, PORT: String(port), HOSTNAME: "127.0.0.1" },
+  stdio: ["ignore", "pipe", "pipe"],
+});
+let log = "";
+server.stdout.on("data", (chunk) => (log += chunk));
+server.stderr.on("data", (chunk) => (log += chunk));
+
+const failures = [];
+let checks = 0;
+function expect(what, ok, detail = "") {
+  checks++;
+  if (!ok) failures.push(detail ? `${what}: ${detail}` : what);
+}
+const get = (path, init = {}) => fetch(origin + path, { redirect: "manual", ...init });
+
+async function waitUntilUp() {
+  for (let i = 0; i < 100; i++) {
+    if (server.exitCode !== null) throw new Error(`server exited (${server.exitCode})`);
+    try {
+      if ((await get("/api/health")).ok) return;
+    } catch {
+      /* not listening yet */
+    }
+    await new Promise((resolve) => setTimeout(resolve, 150));
+  }
+  throw new Error("server did not answer within 15 s");
+}
+
+async function run() {
+  await waitUntilUp();
+  const indexFile = readFileSync(join(ROOT, "site", "index.html"));
+
+  // ---- pages
+  const home = await get("/");
+  const homeBody = Buffer.from(await home.arrayBuffer());
+  expect("/ is 200", home.status === 200, String(home.status));
+  expect("/ is html", /^text\/html/.test(home.headers.get("content-type") ?? ""));
+  expect("/ is site/index.html, byte for byte", homeBody.equals(indexFile));
+  expect("/ is revalidated every time", home.headers.get("cache-control") === "no-cache");
+  const csp = home.headers.get("content-security-policy") ?? "";
+  expect("/ may not be framed", csp.includes("frame-ancestors 'none'"), csp);
+  expect("/ loads only its own origin", csp.includes("default-src 'self'"));
+  expect(
+    "/ sends HSTS",
+    (home.headers.get("strict-transport-security") ?? "").includes("max-age="),
+  );
+  expect("/ sends nosniff", home.headers.get("x-content-type-options") === "nosniff");
+  expect("/ sends X-Frame-Options", home.headers.get("x-frame-options") === "DENY");
+  expect("/ sends a referrer policy", Boolean(home.headers.get("referrer-policy")));
+  expect("/ sends a permissions policy", Boolean(home.headers.get("permissions-policy")));
+  expect("/ does not say what serves it", !home.headers.get("x-powered-by"));
+
+  const withExt = await get("/technology.html");
+  const withoutExt = await get("/technology");
+  const a = Buffer.from(await withExt.arrayBuffer());
+  const b = Buffer.from(await withoutExt.arrayBuffer());
+  expect("/technology.html is 200", withExt.status === 200, String(withExt.status));
+  expect("/technology is 200", withoutExt.status === 200, String(withoutExt.status));
+  expect("a page is the same with and without .html", a.equals(b) && a.length > 0);
+  expect(
+    "a page is the file in site/",
+    a.equals(readFileSync(join(ROOT, "site", "technology.html"))),
+  );
+  expect("/technology.html is revalidated", withExt.headers.get("cache-control") === "no-cache");
+  expect("/technology is revalidated", withoutExt.headers.get("cache-control") === "no-cache");
+  expect("/index.html is 200", (await get("/index.html")).status === 200);
+
+  // ---- assets
+  const css = await get("/style.css");
+  expect("/style.css is css", /^text\/css/.test(css.headers.get("content-type") ?? ""));
+  expect(
+    "an asset is cached for an hour",
+    (css.headers.get("cache-control") ?? "").includes("max-age=3600"),
+    css.headers.get("cache-control") ?? "none",
+  );
+  expect("an asset carries the security headers", css.headers.has("content-security-policy"));
+  const etag = css.headers.get("etag");
+  expect("an asset has an ETag", Boolean(etag));
+  const again = await get("/style.css", { headers: { "if-none-match": etag ?? "" } });
+  expect("a matching ETag is 304", again.status === 304, String(again.status));
+  const js = await get("/js/common.js");
+  expect("a script is javascript", /javascript/.test(js.headers.get("content-type") ?? ""));
+  const font = await get("/fonts/inter-var.woff2");
+  expect("a font is woff2", font.headers.get("content-type") === "font/woff2");
+  const head = await get("/style.css", { method: "HEAD" });
+  expect("HEAD is 200 with no body", head.status === 200 && (await head.text()) === "");
+
+  // ---- byte ranges (the music seeks with them)
+  const size = readFileSync(join(ROOT, "site", "style.css")).length;
+  const range = await get("/style.css", { headers: { range: "bytes=0-99" } });
+  expect("a range is 206", range.status === 206, String(range.status));
+  expect(
+    "a range says which bytes",
+    range.headers.get("content-range") === `bytes 0-99/${size}`,
+    range.headers.get("content-range") ?? "none",
+  );
+  expect("a range is as long as asked", (await range.arrayBuffer()).byteLength === 100);
+  const beyond = await get("/style.css", { headers: { range: `bytes=${size + 10}-` } });
+  expect("a range past the end is 416", beyond.status === 416, String(beyond.status));
+
+  // ---- what must not be served
+  const missing = await get("/no-such-page");
+  expect("an unknown address is 404", missing.status === 404, String(missing.status));
+  expect("the 404 is a page of the site", (await missing.text()).includes("Tlonix"));
+  for (const path of ["/.env", "/.git/config", "/..%2fpackage.json", "/%2e%2e/package.json"]) {
+    const res = await get(path);
+    expect(`${path} is not served`, res.status === 404 || res.status === 400, String(res.status));
+  }
+  const post = await get("/style.css", { method: "POST" });
+  expect("a file answers GET and HEAD only", post.status === 405, String(post.status));
+
+  // ---- the server's own routes
+  const health = await get("/api/health");
+  const state = await health.json();
+  expect("health is ok", health.status === 200 && state.ok === true && state.app === "tlonix");
+  expect("health is never cached", health.headers.get("cache-control") === "no-store");
+  expect("health says sign-up is off without a database", state.db === "unconfigured");
+  expect("health says the guide rests without a key", state.ask === false);
+
+  const weather = await get("/api/weather?lat=abc&lon=1");
+  expect("weather refuses a bad coordinate", weather.status === 400, String(weather.status));
+
+  const embed = await get("/ask/embed?theme=day");
+  const embedCsp = embed.headers.get("content-security-policy") ?? "";
+  expect("/ask/embed is 200", embed.status === 200, String(embed.status));
+  expect(
+    "/ask/embed may be framed by the site only",
+    embedCsp.includes("frame-ancestors 'self'") && !embedCsp.includes("frame-ancestors 'none'"),
+    embedCsp,
+  );
+  expect(
+    "/ask/embed allows same-origin framing",
+    embed.headers.get("x-frame-options") === "SAMEORIGIN",
+  );
+  expect("/ask/embed is the chat", (await embed.text()).includes("ck-screen"));
+  const loader = await get("/ask/loader.js");
+  expect("/ask/loader.js is served", loader.status === 200, String(loader.status));
+  expect("the loader is javascript", /javascript/.test(loader.headers.get("content-type") ?? ""));
+  expect("the loader defines the panel", (await loader.text()).includes("tlonixAskPanel"));
+
+  // Without a database and without a key nothing breaks: sign-up says it is
+  // off, and the guide hands over the pages instead of an answer.
+  const signup = await get("/api/signup", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ email: "reader@example.org" }),
+  });
+  expect("sign-up without a database is 503", signup.status === 503, String(signup.status));
+  const bad = await get("/api/signup", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ email: "not an address" }),
+  });
+  expect("sign-up refuses a bad address", bad.status === 400, String(bad.status));
+
+  const ask = await get("/api/ask", {
+    method: "POST",
+    headers: { "content-type": "application/json", accept: "application/json" },
+    body: JSON.stringify({ question: "What happens when an update breaks something?" }),
+  });
+  const answer = await ask.json();
+  expect("ask answers without a key", ask.status === 200, String(ask.status));
+  expect("the guide rests and links the pages", answer.mode === "resting", answer.mode);
+  expect("the resting answer links into the site", /\]\(\/[a-z]/.test(answer.answer ?? ""));
+
+  const confirm = await get("/signup/confirm");
+  expect("/signup/confirm is a page", confirm.status === 200, String(confirm.status));
+  const unsubscribe = await get("/signup/unsubscribe?done=yes");
+  expect("/signup/unsubscribe is a page", unsubscribe.status === 200, String(unsubscribe.status));
+  expect("it says the address is removed", (await unsubscribe.text()).includes("removed"));
+}
+
+let error = null;
+try {
+  await run();
+} catch (caught) {
+  error = caught;
+} finally {
+  server.kill("SIGTERM");
+}
+
+if (error || failures.length) {
+  if (error) console.error(`smoke: ${error.message}`);
+  for (const failure of failures) console.error(`  FAIL ${failure}`);
+  console.error(`--- server output ---\n${log.slice(-4000)}`);
+  process.exit(1);
+}
+console.log(`smoke: ${checks} checks passed against the built server`);

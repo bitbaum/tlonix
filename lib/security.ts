@@ -1,0 +1,63 @@
+/**
+ * The security headers, in one place. next.config.ts puts them on every
+ * response: the site's files, the pages and the API.
+ *
+ * The site makes no third-party request and carries one inline script per page
+ * (the no-js -> js class swap), hence 'unsafe-inline' for scripts and nothing
+ * else. Loosening anything here needs its reason written next to the change.
+ */
+type FrameAncestors = "none" | "self";
+
+export function contentSecurityPolicy(frameAncestors: FrameAncestors = "none"): string {
+  return [
+    "default-src 'self'",
+    "script-src 'self' 'unsafe-inline'",
+    "style-src 'self' 'unsafe-inline'",
+    "img-src 'self' data: blob:",
+    "media-src 'self' blob:",
+    "font-src 'self'",
+    "connect-src 'self'",
+    "object-src 'none'",
+    "base-uri 'self'",
+    "form-action 'self'",
+    `frame-ancestors '${frameAncestors}'`,
+    "upgrade-insecure-requests",
+  ].join("; ");
+}
+
+type Header = { key: string; value: string };
+
+function headers(frameAncestors: FrameAncestors): Header[] {
+  return [
+    { key: "Content-Security-Policy", value: contentSecurityPolicy(frameAncestors) },
+    { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains" },
+    { key: "X-Content-Type-Options", value: "nosniff" },
+    { key: "X-Frame-Options", value: frameAncestors === "self" ? "SAMEORIGIN" : "DENY" },
+    { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+    {
+      key: "Permissions-Policy",
+      // microphone=(self): the Ask panel's composer has a microphone (the
+      // fleet's chat standard), and a frame may only use what its page may.
+      // Everything else stays off for every frame.
+      value:
+        "camera=(), microphone=(self), geolocation=(), payment=(), usb=(), interest-cohort=(), browsing-topics=()",
+    },
+    { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
+    { key: "Cross-Origin-Resource-Policy", value: "same-origin" },
+  ];
+}
+
+/** Every response: nothing may frame the site. */
+export const SECURITY_HEADERS: Header[] = headers("none");
+
+/**
+ * /ask/embed only: the Ask panel is that page in a frame on the site's own
+ * pages, so this origin (and no other) may frame it.
+ */
+export const EMBED_SECURITY_HEADERS: Header[] = headers("self");
+
+// HTML is revalidated on every visit so a deploy shows at once. Asset names are
+// not content-hashed, so they are cached for an hour, then revalidated by ETag
+// (a 304 costs a round trip, not the file).
+export const CACHE_PAGE = "no-cache";
+export const CACHE_ASSET = "public, max-age=3600, stale-while-revalidate=86400";

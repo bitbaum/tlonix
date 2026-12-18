@@ -1,13 +1,19 @@
-# GOLDEN CI FLOOR (bitbaum/fleet templates/ci/ci-npm.yml), for a site with no
-# dependencies: `verify` is the asset check plus the server tests, and the
-# build proves the release deploy.sh ships can be staged.
 name: CI
 
+# "Verified" is defined ONCE, in package.json `verify` (format, the site's
+# asset check, lint, typecheck, unit tests, build, and a smoke test of the
+# built server), and run here verbatim. The integration job adds what verify
+# cannot do hermetically: the sign-up store against a real Postgres holding
+# the repo's own migration.
+#
+# Nothing here deploys. Deploys run on the forge (see deploy.yml).
 on:
   pull_request:
     branches: [main]
-  workflow_dispatch:
+  workflow_dispatch: {}
 
+# On main the group is keyed per COMMIT: a newer merge must never cancel an
+# older commit's run (fleet templates/ci).
 concurrency:
   group: ci-${{ github.ref }}-${{ github.ref == 'refs/heads/main' && github.sha || 'branch' }}
   cancel-in-progress: true
@@ -15,23 +21,73 @@ concurrency:
 permissions:
   contents: read
 
+env:
+  NEXT_TELEMETRY_DISABLED: "1"
+
 jobs:
   verify:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
 
+      # pnpm BEFORE setup-node: `cache: pnpm` needs the binary. No `version:`
+      # input: package.json `packageManager` is the one source.
+      - uses: pnpm/action-setup@v6
+
       - uses: actions/setup-node@v7
         with:
-          node-version-file: .nvmrc
+          node-version-file: ".nvmrc"
+          cache: pnpm
 
-      - name: Install
-        run: npm ci
+      - run: pnpm install --frozen-lockfile
 
-      # SSOT: "verified" is defined once, in package.json `verify`.
+      - name: Cache Next.js build
+        uses: actions/cache@v6
+        with:
+          path: .next/cache
+          key: nextjs-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}-${{ github.sha }}
+          restore-keys: |
+            nextjs-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}-
+            nextjs-${{ runner.os }}-
+
       - name: Verify
-        run: npm run verify
+        run: pnpm run verify
 
-      - name: Build
-        run: npm run build
+  integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: app
+          POSTGRES_PASSWORD: app
+          POSTGRES_DB: app_test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U app -d app_test"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DATABASE_URL: postgres://app:app@localhost:5432/app_test
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: ".nvmrc"
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+
+      # The same files, in the same order, that the box applies before a
+      # deploy (loki scripts/hetzner/apply-schema.sh reads drizzle/[0-9]*.sql).
+      - name: Apply the migrations
+        run: |
+          set -euo pipefail
+          for file in drizzle/[0-9]*.sql; do
+            echo "applying $file"
+            sed 's/--> statement-breakpoint//g' "$file" | psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -q
+          done
+
+      - name: Sign-ups against a real Postgres
+        run: pnpm run stage && pnpm run test:integration

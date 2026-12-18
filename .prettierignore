@@ -1,0 +1,11 @@
+.next
+node_modules
+pnpm-lock.yaml
+drizzle
+next-env.d.ts
+# The website is the site agent's, copied in as it is; public/ is its staged copy.
+site
+public
+lib/ask/index.generated.json
+# Kept line for line with the design repository's copy.
+scripts/check-assets.mjs

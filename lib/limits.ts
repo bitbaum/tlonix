@@ -1,0 +1,82 @@
+import {
+  fixedWindow,
+  slidingWindow,
+  toHeaders,
+  type Limiter,
+  type LimitResult,
+} from "@bitbaum/limitkit";
+
+/**
+ * Every limit this site applies, in one place. limitkit decides; these are the
+ * numbers. Counts live in this process's memory (bounded, see limitkit's
+ * MemoryStore) under keys that cannot be turned back into a visitor
+ * (lib/visitor.ts). A restart forgets them, which is fine for what they are:
+ * a brake on scripts and on cost, not a ledger.
+ *
+ * "Per visitor" windows slide. "Global" windows are fixed days in UTC, the
+ * day the model vendors' free allowances are counted in.
+ */
+const MINUTE = 60_000;
+const HOUR = 60 * MINUTE;
+const DAY = 24 * HOUR;
+
+/** A whole number from the environment, or the default. Never below zero. */
+export function envLimit(name: string, fallback: number, env = process.env): number {
+  const raw = env[name]?.trim();
+  if (!raw || !/^\d{1,7}$/.test(raw)) return fallback;
+  return Number(raw);
+}
+
+export const ASK_DAILY_LIMIT = 120;
+export const ASK_DAILY_PER_VISITOR = 20;
+
+export interface Limits {
+  signup: Limiter;
+  signupGlobal: Limiter;
+  /** Confirmation mails: the shared mail account allows 100 a day for every product. */
+  mailGlobal: Limiter;
+  /** One mail to one address in ten minutes, however many times the form is sent. */
+  mailPerAddress: Limiter;
+  /** And three in a day: the form cannot be used to pester somebody. */
+  mailPerAddressDaily: Limiter;
+  confirm: Limiter;
+  askBurst: Limiter;
+  askDaily: Limiter;
+  /** Model answers a day, for everybody together: the cap on cost. */
+  askGlobal: Limiter;
+  transcribeBurst: Limiter;
+  transcribeDaily: Limiter;
+  transcribeGlobal: Limiter;
+}
+
+export function createLimits(env = process.env): Limits {
+  return {
+    signup: slidingWindow({ limit: 5, windowMs: HOUR }),
+    signupGlobal: fixedWindow({ limit: 500, windowMs: DAY }),
+    mailGlobal: fixedWindow({ limit: envLimit("SIGNUP_DAILY_MAILS", 40, env), windowMs: DAY }),
+    mailPerAddress: slidingWindow({ limit: 1, windowMs: 10 * MINUTE }),
+    mailPerAddressDaily: slidingWindow({ limit: 3, windowMs: DAY }),
+    confirm: slidingWindow({ limit: 30, windowMs: HOUR }),
+    askBurst: slidingWindow({ limit: 5, windowMs: MINUTE }),
+    askDaily: slidingWindow({
+      limit: envLimit("ASK_DAILY_PER_VISITOR", ASK_DAILY_PER_VISITOR, env),
+      windowMs: DAY,
+    }),
+    askGlobal: fixedWindow({
+      limit: envLimit("ASK_DAILY_LIMIT", ASK_DAILY_LIMIT, env),
+      windowMs: DAY,
+    }),
+    transcribeBurst: slidingWindow({ limit: 6, windowMs: MINUTE }),
+    transcribeDaily: slidingWindow({ limit: 40, windowMs: DAY }),
+    transcribeGlobal: fixedWindow({ limit: 300, windowMs: DAY }),
+  };
+}
+
+export const limits: Limits = createLimits();
+
+export function tooMany(result: LimitResult): Response {
+  return Response.json(
+    { error: "rate_limited", retryAfterSeconds: result.retryAfterSeconds },
+    { status: 429, headers: { ...toHeaders(result), "Cache-Control": "no-store" } },
+  );
+}

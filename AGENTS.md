@@ -1,0 +1,98 @@
+# Agents
+
+<!-- fleet:rules:begin — generated from bitbaum/fleet templates/agent-rules.md; edit it there, not here -->
+
+## Org rules
+
+Read `bitbaum/fleet` `AGENTS.md`, `SHARED.md` and the registers it names before
+inventing a host, a name, a page or a shared behaviour. Do not copy their facts
+into this file.
+
+- **Packages first.** If a `@bitbaum/*` package (or `bip-kit`, `limitkit`,
+  `threadkit`, `ai-forms`) already does it, use it and fix a defect in the
+  package, not in this app. Every chat is `@bitbaum/chatkit`, every search box
+  `@bitbaum/searchkit`, every chart `@bitbaum/chartkit`, accounts
+  `@bitbaum/accountkit`, model calls `@bitbaum/ai-kit`. Review this product's
+  `package-plan.json` before building anything. When a second product needs
+  what one product built (a map, a globe, a calculator), extract it into a
+  package before writing the second copy.
+- **The experience belongs to the package.** Anywhere a person types words
+  there is a microphone (`@bitbaum/chatkit`: `Composer`, `DictationField`);
+  articles are `@bitbaum/writingkit/react`, comments are chatkit's
+  `CommentThread`, header, menu, tab bar and footer are `@bitbaum/sitekit`.
+  Apps own brand, words and backend, not the behaviour or the layout. If a
+  component cannot do what the product needs, extend the package in the same
+  session (fleet `AGENTS.md`, "The experience belongs to the package").
+- **A gap is a task, not an answer.** Never end the work, or a reply, at "not
+  supported" or "not available". When a source cannot be read or a case does
+  not fit the model, find another way (another format or publisher, the
+  official tool measured, the model extended) and do it. What truly cannot be
+  done yet is tracked with its plan, never presented as a limit of the product.
+- **Every page leads to an action.** What a reader learns, they can act on
+  from the same screen: file, pay, apply, compare, ask, contact.
+- **One shape per kind.** Things of the same kind look the same and sit in the
+  same place (fleet `AGENTS.md`, "One shape per kind").
+- **Designed, not generated.** Before building or restyling a screen, follow
+  the `bitbaum-design` skill in `@bitbaum/design-tokens` (from 1.8.0:
+  `.claude/skills/bitbaum-design` after `pnpm exec design-tokens-skill`, or
+  `node_modules/@bitbaum/design-tokens/skills/bitbaum-design/SKILL.md`): one
+  art direction, built on the tokens, then screenshotted with its `look.mjs`
+  and fixed until it holds up. A visual pull request carries its screenshots.
+- **Finished work ships by itself.** Open a non-draft pull request; the fleet
+  forge merge check (`forge/verify`) is the only merge path. Never merge by hand, through the
+  merge API, with `--auto` or with an admin bypass, and never force-push a
+  shared branch.
+- **Nothing made up.** A fact on a page or in a doc needs a source that was
+  opened; where there is none, the line is removed or softened. A gap is
+  filled with sourced data, never with a guess.
+- **Bitcoin orange is for Bitcoin and top-of-funnel actions only.**
+- **No model identifier** in anything pushed to a repository.
+- Before you finish, run `node <fleet>/scripts/ci/docs-truth-audit.mjs --dir .`:
+  the same check the sweep runs on every pull request.
+
+<!-- fleet:rules:end -->
+
+Repo-only notes live below this line.
+
+- **Two owners.** `site/` is the website and belongs to the site's designer
+  (it is replaced wholesale from the design repository). Do not edit it here,
+  and do not restyle it. Everything else is the app around it. The app claims
+  four folder names that may never exist in `site/`: `api/`, `ask/`,
+  `signup/`, `_next/` (`scripts/stage.mjs` fails the build if one does).
+- **The site is served as files.** `scripts/stage.mjs` copies `site/` into the
+  generated `public/`; Next's file server serves it (byte ranges, ETag,
+  Content-Length), `next.config.ts` adds the clean addresses, the security
+  headers (`lib/security.ts`) and the caching. Those promises are tested
+  against the built server by `scripts/smoke.mjs`, the last step of `verify`.
+  Do not move the site behind a route handler: Next strips Content-Length
+  from handler responses and the music stops seeking.
+- Run: `pnpm install`, `pnpm dev`. Done means `pnpm run verify` is green; CI
+  runs it verbatim, plus `pnpm run test:integration` against a real Postgres.
+- **Privacy is the product.** The only personal data is the `signups` table
+  (`lib/db/schema.ts`): no IP address, no user agent, ever. Rate limits key on
+  a salted hash that lives in memory only (`lib/visitor.ts`). Nothing logs an
+  address, a token, a question or an answer: operational lines use
+  `console.info`/`console.error` and ESLint refuses `console.log`. Questions
+  to the guide are not stored. A change to any of this changes
+  `docs/privacy.md` in the same pull request.
+- **The guide says only what the pages say.** Its knowledge is the index
+  built from `site/*.html` and `docs/*.md` (`scripts/build-index.mjs`); its
+  rules are in `lib/ask/prompt.ts`. Never add product facts to the prompt:
+  put them on a page.
+- **A question costs nothing.** Model calls go through `@bitbaum/ai-kit`'s
+  free chain (`lib/ai.ts`); never opt this app into paid providers. The caps
+  are in `lib/limits.ts`. Past them the guide rests and links the pages.
+- Every route's logic lives in `lib/routes/` and takes its dependencies as an
+  argument, so its test runs without a database, a model or a mail account.
+  The files under `app/api/` only wire the real ones in.
+- Schema changes: edit `lib/db/schema.ts`, `pnpm run db:generate`, review the
+  SQL in the pull request. The box applies new files in `drizzle/` forward
+  only, before the build, and refuses destructive statements.
+- The chat is `@bitbaum/chatkit` (`components/ask-panel.tsx`). A missing
+  behaviour goes into chatkit, not into this repository. Never pass
+  `attach={false}` or `voice={false}`.
+- Colours, type and radii for the app's own pages are in `app/globals.css`
+  only, under the same names as `site/style.css`.
+- Public words: the project is run by Cato. No company name, no legal name.
+- This repository's pull requests are checked by GitHub Actions and merged
+  once green; it has no forge mirror yet.
