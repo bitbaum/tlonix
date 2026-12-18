@@ -661,7 +661,17 @@ const mulT = (M, v) => [M[0][0] * v[0] + M[1][0] * v[1] + M[2][0] * v[2], M[0][1
     let weather = choice.wx || el.dataset.mood || "clear", drops = [];
     const COVER = { clear: 0, thin: 0.36, cloudy: 0.72, rain: 0.9, snow: 0.78, fog: 0 };
     const cloudCv = document.createElement("canvas");
+    // what the sky is doing, for anything drawn beneath it (the Worlds): light, sun, moon and weather
+    function tell() {
+      if (!S) return;
+      const q = S.sunH && project([S.sunH[0], S.sunH[1], Math.max(0.02, S.sunH[2])], cam);
+      el.dispatchEvent(new CustomEvent("sky:state", { detail: {
+        day, dark: S.dark, sunAlt: S.sunAlt, sunX: q ? q.x / W : 0.8, weather, moonAt: S.moonAt, moonFrac: S.moonInfo?.frac ?? 0,
+        canvases: [far, near], bleed: 40,
+      } }));
+    }
     function paintClouds() {
+      queueMicrotask(tell);
       el.dataset.wx = weather;
       const cover = COVER[weather];
       if (cover) {
