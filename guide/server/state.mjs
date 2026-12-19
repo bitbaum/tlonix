@@ -1,13 +1,20 @@
 // What is being tried, what was kept, and how to go back.
 //
 // A change is first a preview: applied live, with an exact snapshot of what
-// was there before. Keep writes the values into ONE file in the person's
-// flake (setting id -> value) and commits it with a plain message; Undo puts
-// the snapshot back. A kept change is undone by a new commit, never by
-// rewriting history. Only the settings file is ever added or committed.
+// was there before. Keep writes the values into ONE settings file (setting id
+// -> value); Undo puts the snapshot back. Where the file lives:
+//
+//   in the person's flake (a Home Manager setup with a git checkout): each
+//     Keep is a commit with a plain message, undone by a new commit, never by
+//     rewriting history; only the settings file is ever added or committed.
+//   in ~/.config/tlonix/settings.json (Tlonix from its NixOS module, whose
+//     flake in /etc/nixos only root may write): the user service applies it
+//     at every login, and kept changes are listed in a history file next to
+//     the service's state, with the values to go back to.
 
 import { execFile } from "node:child_process";
-import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
+import { randomBytes } from "node:crypto";
+import { appendFile, mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import { dirname, join, relative } from "node:path";
 import { say, sayChange, validate } from "./catalogue.mjs";
 import { driverFor } from "./drivers.mjs";
@@ -25,14 +32,16 @@ function git(dir, args) {
 }
 
 export function emptySettings() {
-  return { about: "Settings kept with Virgil, the Tlonix guide. Applied on every Home Manager activation; edit by hand or by asking.", settings: {}, packages: [] };
+  return { about: "Settings kept with Virgil, the Tlonix guide, applied every time you log in. Edit by hand or by asking.", settings: {}, packages: [] };
 }
 
 export class State {
-  constructor({ catalogue, flakeDir, settingsPath, events, log = () => {} }) {
+  constructor({ catalogue, flakeDir, settingsPath, settingsFile, historyFile, events, log = () => {} }) {
     this.cat = catalogue;
-    this.flakeDir = flakeDir;
-    this.settingsFile = flakeDir && settingsPath ? join(flakeDir, settingsPath) : null;
+    // settingsFile given: the person's own file, outside any flake.
+    this.flakeDir = settingsFile ? null : flakeDir;
+    this.settingsFile = settingsFile || (flakeDir && settingsPath ? join(flakeDir, settingsPath) : null);
+    this.historyFile = historyFile || null;
     this.events = events;
     this.log = log;
     this.pending = new Map(); // id -> { snap, before, value, source }
@@ -148,12 +157,41 @@ export class State {
     }
   }
 
+  serialise(data) {
+    const sorted = { ...data, settings: Object.fromEntries(Object.entries(data.settings || {}).sort(([a], [b]) => a.localeCompare(b))) };
+    return JSON.stringify(sorted, null, 2) + "\n";
+  }
+
   async writeSettings(data) {
     await mkdir(dirname(this.settingsFile), { recursive: true });
     const tmp = `${this.settingsFile}.tmp-${process.pid}`;
-    const sorted = { ...data, settings: Object.fromEntries(Object.entries(data.settings).sort(([a], [b]) => a.localeCompare(b))) };
-    await writeFile(tmp, JSON.stringify(sorted, null, 2) + "\n");
+    await writeFile(tmp, this.serialise(data));
     await rename(tmp, this.settingsFile);
+  }
+
+  /** A line in the history file: what was kept, and what to go back to. */
+  async remember(text, before) {
+    if (!this.historyFile) return null;
+    const id = randomBytes(4).toString("hex");
+    await mkdir(dirname(this.historyFile), { recursive: true });
+    await appendFile(this.historyFile, JSON.stringify({ id, at: Date.now(), text, before }) + "\n");
+    return id;
+  }
+
+  async history() {
+    if (!this.historyFile) return [];
+    const text = await readFile(this.historyFile, "utf8").catch(() => "");
+    return text
+      .split("\n")
+      .filter(Boolean)
+      .map((l) => {
+        try {
+          return JSON.parse(l);
+        } catch {
+          return null;
+        }
+      })
+      .filter(Boolean);
   }
 
   async inGit() {
@@ -168,7 +206,7 @@ export class State {
 
   /** Commit only the settings file, whatever else is staged in the repository. */
   async commit(subject, before) {
-    if (!(await this.inGit())) return null;
+    if (!(await this.inGit())) return this.remember(subject, before);
     const rel = relative(this.flakeDir, this.settingsFile);
     await git(this.flakeDir, ["add", "--", rel]);
     const body = [subject, "", TRAILER, `${BEFORE}${JSON.stringify(before)}`].join("\n");
@@ -212,7 +250,12 @@ export class State {
 
   /** The last kept changes, from git log, in plain words. */
   async recent(n = 8) {
-    if (!(await this.inGit())) return [];
+    if (!(await this.inGit())) {
+      return (await this.history())
+        .slice(-n)
+        .reverse()
+        .map((h) => ({ commit: h.id, at: h.at, text: h.text, undoable: Boolean(h.before) }));
+    }
     const rel = relative(this.flakeDir, this.settingsFile);
     let out;
     try {
@@ -234,10 +277,16 @@ export class State {
   /** Undo a kept change: put the old values back live and in the file, as a new commit. */
   async undoKept(commit) {
     if (!/^[0-9a-f]{4,40}$/.test(commit)) throw new Error("not a commit");
-    const body = await git(this.flakeDir, ["show", "-s", "--format=%B", commit]);
-    const line = body.split("\n").find((l) => l.startsWith(BEFORE));
-    if (!line || !body.includes(TRAILER)) throw new Error("that change was not made with Virgil");
-    const before = JSON.parse(line.slice(BEFORE.length));
+    let before;
+    if (await this.inGit()) {
+      const body = await git(this.flakeDir, ["show", "-s", "--format=%B", commit]);
+      const line = body.split("\n").find((l) => l.startsWith(BEFORE));
+      if (!line || !body.includes(TRAILER)) throw new Error("that change was not made with Virgil");
+      before = JSON.parse(line.slice(BEFORE.length));
+    } else {
+      before = (await this.history()).find((h) => h.id === commit)?.before;
+      if (!before) throw new Error("that change cannot be undone from here");
+    }
     await this.undoPending();
     const data = await this.readSettings();
     const said = [];

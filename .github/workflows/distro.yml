@@ -28,6 +28,7 @@ on:
     branches: [main]
     paths:
       - "distro/**"
+      - "guide/**"
       - "flake.nix"
       - "flake.lock"
       - ".github/workflows/distro.yml"
@@ -35,6 +36,7 @@ on:
     branches: [main]
     paths:
       - "distro/**"
+      - "guide/**"
       - "flake.nix"
       - "flake.lock"
       - ".github/workflows/distro.yml"

@@ -64,6 +64,9 @@ function App() {
   const [live, setLive] = useState<{ text: string } | null>(null);
   const [sending, setSending] = useState(false);
   const [voice, setVoice] = useState(false);
+  const [welcome, setWelcome] = useState(false);
+  const [model, setModel] = useState<{ name: string; canTurnOnLocal: boolean }>({ name: "none", canTurnOnLocal: false });
+  const [offered, setOffered] = useState(false);
   const [note, setNote] = useState<string | null>(null);
   const [hoverWorld, setHoverWorld] = useState<string | null>(null);
   const byId = useMemo(() => new Map(settings.map((s) => [s.id, s])), [settings]);
@@ -98,11 +101,17 @@ function App() {
     if (r) setRecent(r.recent);
   }, []);
 
-  useEffect(() => {
-    api<{ settings: Setting[]; voice: boolean }>("/api/catalogue").then((c) => {
+  const loadInfo = useCallback(() => {
+    api<{ settings: Setting[]; voice: boolean; welcome: boolean; model: string; canTurnOnLocal: boolean }>("/api/catalogue").then((c) => {
       setSettings(c.settings);
       setVoice(c.voice);
+      setWelcome(c.welcome);
+      setModel({ name: c.model, canTurnOnLocal: c.canTurnOnLocal });
     });
+  }, []);
+
+  useEffect(() => {
+    loadInfo();
     api<Card>("/api/pending").then(setCard).catch(() => {});
     api<{ proposals: Proposal[] }>("/api/system")
       .then((r) => setProposals(Object.fromEntries(r.proposals.map((p) => [p.id, p]))))
@@ -142,13 +151,14 @@ function App() {
     return () => {
       stop = true;
     };
-  }, [loadRecent]);
+  }, [loadRecent, loadInfo]);
 
   // Called by the window program when it is shown or hidden.
   useEffect(() => {
     (window as any).__guide = {
       shown() {
         setValues({});
+        loadInfo();
         loadRecent();
         api("/api/warm", {}).catch(() => {});
         (document.querySelector(".ck-composer textarea") as HTMLTextAreaElement | null)?.focus();
@@ -208,7 +218,10 @@ function App() {
             else if (ev === "done" && !data.ok && !data.stopped) failed = data.error || "The model could not answer.";
             // The final words come from the service: the model's mood line,
             // checked against what was really changed, and the changes themselves.
-            else if (ev === "done" && typeof data.text === "string" && data.text) acc = data.text;
+            else if (ev === "done" && typeof data.text === "string" && data.text) {
+              acc = data.text;
+              setOffered(data.offer === "localModel");
+            }
           },
           ctl.signal,
         );
@@ -352,7 +365,27 @@ function App() {
             </div>
           ) : null}
 
-          {query.trim() && !hits.length ? <p className="g-quiet g-hint">Press Enter and Virgil will work it out.</p> : null}
+          {welcome && empty && !card.items.length && !messages.length ? (
+            <Welcome
+              voice={voice}
+              onTry={(t) => setQuery(t)}
+              onDone={() => {
+                setWelcome(false);
+                api("/api/welcome/dismiss", {}).catch(() => {});
+              }}
+            />
+          ) : null}
+
+          {model.name === "none" && model.canTurnOnLocal && (offered || (query.trim() && !hits.length)) ? (
+            <p className="g-turn-on">
+              For wishes in your own words, turn on a local model.
+              <button type="button" className="g-ghost small" onClick={() => propose("localModel", "")}>
+                Turn on
+              </button>
+            </p>
+          ) : query.trim() && !hits.length ? (
+            <p className="g-quiet g-hint">Press Enter and Virgil will work it out.</p>
+          ) : null}
 
           {shown.length ? (
             <div className="g-group">
@@ -405,6 +438,29 @@ function App() {
 
         <footer className="g-foot">Virgil is an AI. It can only change the settings shown here, and every change can be kept or undone.</footer>
       </main>
+    </div>
+  );
+}
+
+const EXAMPLES = ["bigger text", "warmer in the evening", "a different World"];
+
+/** The first time: one sentence, three things to try, where the microphone is. Gone with one tap. */
+function Welcome({ voice, onTry, onDone }: { voice: boolean; onTry: (t: string) => void; onDone: () => void }) {
+  return (
+    <div className="g-welcome">
+      <p>Say or touch what you want, and your computer changes while you watch. Nothing stays until you keep it.</p>
+      <div className="g-actions">
+        {EXAMPLES.map((t) => (
+          <button key={t} type="button" className="g-ghost small" onClick={() => onTry(t)}>
+            {t}
+          </button>
+        ))}
+        <span className="g-spacer" />
+        <button type="button" className="g-primary" onClick={onDone}>
+          Got it
+        </button>
+      </div>
+      <small>{voice ? "Or press the microphone, top right, and say it. It listens on this computer." : "The microphone, top right, says how to turn speaking on."}</small>
     </div>
   );
 }

@@ -26,10 +26,18 @@ let
     modules = [
       ./fresh-configuration.nix
       self.nixosModules.tlonix
-      { tlonix.enable = true; }
+      {
+        # As the template says. The file is not there until Virgil writes it.
+        tlonix.enable = true;
+        tlonix.guide.systemSettings = ../template/tlonix.json;
+      }
     ];
   };
   id = packages.sky.pluginId;
+  # As from a terminal on alice's desktop.
+  asAlice =
+    cmd:
+    "su - alice -c 'export XDG_RUNTIME_DIR=/run/user/1000; export WAYLAND_DISPLAY=$(systemctl --user show-environment | sed -n s/^WAYLAND_DISPLAY=//p); ${cmd}'";
   overrides = "--override-input nixpkgs path:${nixpkgs.outPath} --override-input tlonix path:${self.outPath}";
 in
 {
@@ -83,6 +91,39 @@ in
         )
         fresh.sleep(45)
         fresh.screenshot("became")
+
+    with subtest("Virgil is there: he says hello once, opens on Toggle, and a setting previews, undoes and is kept"):
+        fresh.wait_until_succeeds("${asAlice "systemctl --user is-active tlonix-guide.service"}", timeout=180)
+        # Ten seconds after the first login he opens by himself, once, with the welcome card.
+        fresh.wait_until_succeeds(
+            "${asAlice "journalctl --user -u tlonix-guide.service | grep -q \\\"window shown\\\""}", timeout=180
+        )
+        fresh.sleep(8)
+        fresh.screenshot("virgil-welcome")
+        shown = lambda: int(fresh.succeed("${asAlice "journalctl --user -u tlonix-guide.service | grep -c \\\"window shown\\\" || true"}").strip() or 0)
+        # Toggle shows it again (one press, or two if it was still open).
+        count = shown()
+        for _ in range(2):
+            fresh.succeed("${asAlice "busctl --user call com.tlonix.Guide /com/tlonix/Guide com.tlonix.Guide Toggle"}")
+            fresh.sleep(3)
+            if shown() > count:
+                break
+        assert shown() > count, "Toggle did not show the window"
+        print(fresh.succeed("${asAlice "journalctl --user -u tlonix-guide.service --no-pager | tail -20"}"))
+        # A setting from the catalogue: tried live, put back exactly, then kept.
+        before = fresh.succeed("${asAlice "tlonix-guide get animationSpeed"}").strip()
+        fresh.succeed("${asAlice "tlonix-guide try animationSpeed 0.5"}")
+        assert '"value":0.5' in fresh.succeed("${asAlice "tlonix-guide get animationSpeed"}")
+        fresh.succeed("grep -q '^AnimationDurationFactor=0.5$' /home/alice/.config/kdeglobals")
+        fresh.succeed("${asAlice "tlonix-guide undo"}")
+        assert fresh.succeed("${asAlice "tlonix-guide get animationSpeed"}").strip() == before
+        fresh.succeed("${asAlice "tlonix-guide try animationSpeed 0.5"}")
+        fresh.succeed("${asAlice "tlonix-guide keep"}")
+        # Kept in alice's own file (the flake in /etc/nixos is root's), applied at every login.
+        fresh.succeed("grep -q '\"animationSpeed\": 0.5' /home/alice/.config/tlonix/settings.json")
+        assert "Animation speed" in fresh.succeed("${asAlice "tlonix-guide recent"}")
+        fresh.sleep(3)
+        fresh.screenshot("virgil")
 
     with subtest("and one command takes it back"):
         fresh.succeed("nixos-rebuild list-generations >&2")

@@ -156,6 +156,18 @@
           machine.sleep(20)
           machine.screenshot("desktop")
 
+      with subtest("Virgil runs as alice's own service, opens once by himself, and answers on D-Bus"):
+          machine.wait_until_succeeds("${asAlice "systemctl --user is-active tlonix-guide.service"}", timeout=180)
+          machine.wait_until_succeeds(
+              "${asAlice "journalctl --user -u tlonix-guide.service | grep -q \\\"window shown\\\""}", timeout=180
+          )
+          machine.succeed("${asAlice "busctl --user status com.tlonix.Guide"}")
+          machine.fail("pgrep -u root -f 'tlonix-guide serve'")
+          machine.sleep(5)
+          machine.screenshot("virgil")
+          # Out of the way of the pictures below.
+          machine.succeed("${asAlice "busctl --user call com.tlonix.Guide /com/tlonix/Guide com.tlonix.Guide Toggle"}")
+
       with subtest("what the sky costs with no graphics card at all (printed, not judged)"):
           pid = machine.succeed("pgrep -u alice plasmashell | head -1").strip()
           ticks = lambda: int(machine.succeed(f"awk '{{print $14+$15}}' /proc/{pid}/stat"))

@@ -11,6 +11,9 @@ Two things you can use today:
 - **Tlonix on top of NixOS.** If your computer runs NixOS, three lines turn
   it into Tlonix: the KDE Plasma 6 desktop, the sky as its wallpaper, and
   colours that are light by day and dark by night, switched by the sun.
+- **Virgil, the guide.** On Tlonix, Meta+Space opens a small window where
+  you say or touch what you want ("bigger text", "warmer in the evening"),
+  and the computer changes while you watch. See "Virgil" below.
 - **The sky by itself.** The wallpaper works on any Linux with a Plasma 6
   desktop. It draws the Sun, the Moon, the stars and the weather over the
   place you are in, and under them a World: a place that does not exist,
@@ -21,8 +24,9 @@ Two things you can use today:
 - There is no installer image yet. You cannot put Tlonix on a USB stick and
   install it on an empty computer. You install NixOS first, with NixOS's own
   installer, and then add Tlonix.
-- There is no guide, companion or agent in it. 0.1 does not talk to you and
-  does nothing on your behalf.
+- Virgil changes the settings he knows (32 of them, from text size to the
+  World) and installs apps, and nothing else. He does nothing you did not
+  ask for, and nothing to the system without your password.
 - It brings no applications beyond what Plasma brings.
 - The licence is being decided. Until it is, the repository carries none.
 
@@ -78,9 +82,58 @@ All of these are optional, and each has a commented line in `flake.nix`.
   the only network call Tlonix makes.
 - `tlonix.look.enable = false;` keeps your own desktop and takes only the
   base settings.
-- `tlonix.ai.local.enable = true;` runs Ollama, a service for language
-  models that work on your own machine. It is off by default, downloads no
-  model, and nothing in 0.1 uses it.
+- `tlonix.ai.local.enable = true;` runs a language model on your own
+  machine (Ollama with `tlonix.ai.local.model`), for Virgil's wishes in your
+  own words. It is off by default. Switching it on downloads the model, a
+  few gigabytes, once.
+- `tlonix.guide.enable = false;` removes Virgil.
+- `tlonix.guide.voice.enable = true;` lets you speak to Virgil. Speech is
+  turned into text on your machine; building it downloads the speech model
+  (148 MB) once.
+
+## Virgil
+
+Press **Meta+Space** (the Windows key and the space bar) on the Tlonix
+desktop. A small window opens. Type or say what you want, or touch one of
+the settings it shows: the change happens at once, so you see it before you
+decide. **Keep** writes it down, **Undo** puts it back exactly as it was,
+and **Recently** lists what was kept, each with its own Undo. The first time,
+he says hello with three things to try; one tap and that card is gone for
+good.
+
+Settings of the desktop are yours alone: kept in
+`~/.config/tlonix/settings.json` and applied every time you log in, for
+whoever uses the computer. A change to the whole system, like an app, is
+built first and switched only after the system asks for your password. It is
+written to `/etc/nixos/tlonix.json`, which the template's `flake.nix` reads,
+so it is part of your configuration like anything else and stays after a
+rebuild.
+
+He finds the settings by their everyday names on his own. For wishes in your
+own words ("make it feel like autumn") he needs a language model, and he
+takes the first of these that is there:
+
+1. **A model on this computer**, if `tlonix.ai.local.enable = true;`.
+   Nothing you say to him leaves the computer. Without one, he offers a
+   **Turn on** button, which proposes exactly that line through the same
+   build and password as an app.
+   It is slow on a laptop's processor: on a four-core laptop from 2021, a
+   change in your own words took 25 to 50 seconds, and reading his
+   instructions once, when he starts, most of a minute more. Settings by
+   their names do not wait for it: they change at once.
+2. **Your own API key**, if you put one in your keyring
+   (`secret-tool store --label "Virgil" service tlonix-guide provider anthropic`)
+   and name a model (`tlonix.guide.provider.model`). Then what you say to
+   him, and the names and values of the settings he reads, go to that
+   provider's servers.
+3. **Your own Claude Code**, if you set `tlonix.guide.provider.command`.
+   The same goes to Anthropic, under your own account.
+
+There is no paid default and no account: with none of these, he still
+changes everything he knows by name, and nothing leaves the computer.
+
+To turn him off for good: `tlonix.guide.enable = false;` in `flake.nix`, and
+`sudo nixos-rebuild switch --flake /etc/nixos#tlonix`.
 
 ## Only the sky, on any Plasma 6 desktop
 
@@ -188,7 +241,9 @@ systemctl list-unit-files | grep -E "geoclue|fwupd"
 ```
 
 The first two list every address written in Tlonix's own code and every
-place that opens a connection: there is one. The third prints nothing.
+place that opens a connection: there is one, and Virgil's, which are this
+computer (`127.0.0.1`) and, only with your own key, the provider's. The
+third prints nothing.
 
 ## Who is allowed what
 

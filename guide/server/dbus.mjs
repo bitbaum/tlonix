@@ -9,13 +9,23 @@ const { Message, MessageType, Variant } = dbus;
 let session = null;
 let system = null;
 
+// A bus that goes away (or was never there) is an error for the calls that
+// need it, never a crash of the service; the next call connects again.
+function watch(bus, forget) {
+  bus.on("error", (e) => {
+    console.error(`[guide] D-Bus: ${e.message}`);
+    forget();
+  });
+  return bus;
+}
+
 export function sessionBus() {
-  session ??= dbus.sessionBus();
+  session ??= watch(dbus.sessionBus(), () => (session = null));
   return session;
 }
 
 export function systemBus() {
-  system ??= dbus.systemBus();
+  system ??= watch(dbus.systemBus(), () => (system = null));
   return system;
 }
 

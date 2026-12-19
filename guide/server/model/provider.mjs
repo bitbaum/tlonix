@@ -1,35 +1,132 @@
 // A provider turns words into catalogue tool calls and a short answer. The
-// interface is three methods, so a local model (Ollama) or an API key can
-// take the Claude CLI's place without the window noticing:
+// interface is three methods, so any model can stand behind the window:
 //
 //   warm()                      get ready (start a process, load a model)
-//   ask(text, onEvent) -> {ok, text, firstToken, ms, error?}
+//   ask(text, onEvent) -> {ok, text, firstToken, ms, error?, offer?}
 //                               onEvent({type:"text", text}) while streaming,
 //                               onEvent({type:"tool", name, input}) per tool call
 //   stop()                      stop the current answer
 //
 // Tools are executed by the guide service (model/tools.mjs), never by the
-// provider itself.
+// provider itself, and the service checks every reply against what the tools
+// did (model/honest.mjs), whichever provider answered.
+//
+// "auto" picks, at each wish, the first that is there, local first and no
+// paid default:
+//   1. Ollama on this machine (tlonix.ai.local.enable), with its model pulled;
+//   2. your own key in the keyring, with the model you named;
+//   3. your own Claude Code, if the configuration names it;
+//   4. none: settings by name only, and one line offering to turn on the
+//      local model through the normal build and approval.
 
+import { AnthropicApi } from "./anthropic.mjs";
 import { ClaudeCli } from "./claude-cli.mjs";
+import { Ollama } from "./ollama.mjs";
+
+// The window shows the offer itself, with its button, under this answer.
+export const NOT_PLACED = "I find settings by their names, and could not place that one.";
 
 class NoModel {
+  constructor({ offer = true } = {}) {
+    this.offer = offer;
+  }
+  async available() {
+    return true;
+  }
   warm() {}
   async ask(text, onEvent) {
-    const msg = "No model is set up yet, so I can only find settings by their names. Everything above still works.";
+    const msg = this.offer ? NOT_PLACED : "No model is set up, so I can only find settings by their names.";
     onEvent({ type: "text", text: msg });
-    return { ok: true, text: msg };
+    return { ok: true, text: msg, offer: this.offer ? "localModel" : undefined };
   }
   stop() {}
 }
 
+class Auto {
+  constructor(candidates, fallback, log) {
+    this.candidates = candidates; // [[name, provider]], in order
+    this.fallback = fallback;
+    this.log = log;
+    this.chosen = null;
+    this.at = 0;
+  }
+  async pick() {
+    if (this.chosen && Date.now() - this.at < 60_000) return this.chosen;
+    let next = ["none", this.fallback];
+    for (const [name, p] of this.candidates) {
+      if (await p.available().catch(() => false)) {
+        next = [name, p];
+        break;
+      }
+    }
+    if (next[0] !== this.chosen?.[0]) this.log(`model: ${next[0]}`);
+    this.chosen = next;
+    this.at = Date.now();
+    return next;
+  }
+  get name() {
+    return this.chosen?.[0] || "none";
+  }
+  warm() {
+    this.pick()
+      .then(([, p]) => p.warm())
+      .catch(() => {});
+  }
+  async ask(text, onEvent) {
+    const [name, p] = await this.pick();
+    const r = await p.ask(text, onEvent);
+    return { ...r, provider: name };
+  }
+  stop() {
+    this.chosen?.[1].stop();
+  }
+}
+
+class Fixed {
+  constructor(name, p) {
+    this.name = name;
+    this.p = p;
+  }
+  warm() {
+    this.p.warm();
+  }
+  async ask(text, onEvent) {
+    return { ...(await this.p.ask(text, onEvent)), provider: this.name };
+  }
+  stop() {
+    this.p.stop();
+  }
+}
+
+/**
+ * opts: { systemPrompt, runTool, model, ollama: {url, model} | null, claude: {command, mcp, workDir} | null,
+ *         canOfferLocal, log }
+ */
 export function makeProvider(kind, opts) {
+  const log = opts.log || (() => {});
+  const ollama = opts.ollama?.model ? new Ollama({ ...opts.ollama, systemPrompt: opts.systemPrompt, runTool: opts.runTool, log }) : null;
+  const api = opts.model ? new AnthropicApi({ model: opts.model, systemPrompt: opts.systemPrompt, runTool: opts.runTool, log }) : null;
+  const cli = opts.claude?.command ? new ClaudeCli({ ...opts.claude, model: opts.model, systemPrompt: opts.systemPrompt, log }) : null;
+  const none = new NoModel({ offer: Boolean(opts.canOfferLocal) });
   switch (kind) {
+    case "auto": {
+      const order = [];
+      if (ollama) order.push(["ollama", ollama]);
+      if (api) order.push(["api-key", api]);
+      if (cli) order.push(["claude-cli", { available: async () => true, warm: () => cli.warm(), ask: (t, e) => cli.ask(t, e), stop: () => cli.stop() }]);
+      return new Auto(order, none, log);
+    }
+    case "ollama":
+      if (!ollama) throw new Error("the ollama provider needs a model (TLONIX_GUIDE_OLLAMA_MODEL)");
+      return new Fixed("ollama", ollama);
+    case "api-key":
+      if (!api) throw new Error("the api-key provider needs a model (TLONIX_GUIDE_MODEL)");
+      return new Fixed("api-key", api);
     case "claude-cli":
-      return new ClaudeCli(opts);
+      return new Fixed("claude-cli", cli || new ClaudeCli({ command: "claude", systemPrompt: opts.systemPrompt, log }));
     case "none":
-      return new NoModel();
+      return new Fixed("none", none);
     default:
-      throw new Error(`unknown provider "${kind}" (claude-cli or none; ollama and api keys are next)`);
+      throw new Error(`unknown provider "${kind}" (auto, ollama, api-key, claude-cli or none)`);
   }
 }

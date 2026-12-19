@@ -9,15 +9,19 @@ first one somebody else can install. It is two things:
 - **The sky by itself.** A Plasma 6 wallpaper that draws the Sun, the Moon,
   the stars and the weather over your place, and under them a World: a place
   that does not exist, lit by that sky. For any distribution.
+- **Virgil, the guide.** Meta+Space opens a small window: say or touch what
+  you want, and the desktop changes while you watch. Keep writes it down,
+  Undo puts it back. See "Virgil" below.
 
 What it is not, yet:
 
 - There is **no installer image**. You install NixOS with NixOS's own
   installer first, then add Tlonix to it.
-- There is **no guide, companion or agent** in it. 0.1 adds a look and a few
-  base settings; it does not talk and it does nothing on your behalf.
+- Virgil knows **32 settings and installing apps**, and nothing else. He
+  acts only on what you ask, and changes the system only after its password
+  dialog.
 - It brings **no applications** beyond what Plasma brings, and no binary cache
-  of its own: its two small packages are built on your machine, everything
+  of its own: its small packages are built on your machine, everything
   else comes from the public NixOS cache.
 - The **licence is being decided**. Until it is, this repository carries none.
 
@@ -92,7 +96,16 @@ No archive is published for download yet; it is built by the command above.
 | `tlonix.look.enable` | `true` | Plasma 6 on Wayland behind SDDM, the sky, the two colour schemes and their timer, the dark panel. `false` keeps your own desktop. |
 | `tlonix.sky.location` | `null` | `{ latitude = 38.7; longitude = -9.1; }`, used rounded to 0.1 degree. `null`: the city your time zone is named after. |
 | `tlonix.sky.weather.enable` | `true` | The sky shows the real weather. This is the one network call; `false` makes none. |
-| `tlonix.ai.local.enable` | `false` | Runs Ollama, a service for language models that work on the machine. It downloads no model and nothing in 0.1 uses it. |
+| `tlonix.ai.local.enable` | `false` | Runs Ollama with `tlonix.ai.local.model`, for Virgil's wishes in your own words. The model is downloaded once, when the system switches. Virgil's "Turn on" sets it in `tlonix.json`. |
+| `tlonix.ai.local.model` | a 4B-parameter model that can call tools and does not think aloud | Runs on a laptop's processor, slowly: 25 to 50 seconds for a change in your own words on a four-core laptop from 2021, after reading Virgil's instructions once at start. A few gigabytes on disk. |
+| `tlonix.guide.enable` | `tlonix.look.enable` | Virgil. `false` removes him: no service, no window, no shortcut. |
+| `tlonix.guide.shortcut` | `"Meta+Space"` | The keys that open and close his window. |
+| `tlonix.guide.provider.kind` | `"auto"` | Who answers wishes he cannot place by name: the local model, else your own key, else your own Claude Code, else none (with a button to turn the local model on). Or name one: `ollama`, `api-key`, `claude-cli`, `none`. |
+| `tlonix.guide.provider.model` | `null` | The model your own key or Claude Code should use. |
+| `tlonix.guide.provider.command` | `null` | Your own Claude Code (`"claude"`), if Virgil may use it. |
+| `tlonix.guide.voice.enable` | `false` | Speak to him. whisper.cpp turns speech into text on the machine; the speech model (148 MB) is downloaded once, at build time. |
+| `tlonix.guide.flake.dir`, `.host` | `"/etc/nixos"`, `"tlonix"` | The machine's flake, for system changes. |
+| `tlonix.guide.systemSettings` | `null` (the template: `./tlonix.json`) | The file in the flake where Virgil writes apps and the local model, after approval. Read by the module: `packages` go into the system, `ai.local` sets `tlonix.ai.local.enable`. |
 
 ## Everything `tlonix.enable = true` changes
 
@@ -129,6 +142,26 @@ The look, unless `tlonix.look.enable = false`:
   ledger below): `services.geoclue2` and `services.fwupd`. One line each in
   your configuration switches them on.
 - A warning at build time when the machine has no place to draw a sky for.
+
+Virgil, unless `tlonix.guide.enable = false`:
+
+- The `tlonix-guide` program, a desktop entry ("Virgil"), and a user service
+  in each person's graphical session. It runs as that person, never as
+  root, listens on `127.0.0.1:7717` and a socket in their runtime directory,
+  each behind a key made at every start, and opens a hidden window that
+  Meta+Space shows.
+- **Desktop settings are each person's own**: Keep writes
+  `~/.config/tlonix/settings.json`, and the service applies it at every
+  login. Undo of a kept change is one more line in
+  `~/.local/state/tlonix-guide/history.jsonl`; nothing is erased.
+- **System changes** (an app; the local model; the time zone) are proposed as
+  one exact edit, built from a copy of `/etc/nixos` with nothing switched,
+  and on Approve, `run0` asks for the password, puts the one file in place
+  after checking it is the one that was built, and switches to exactly the
+  system that was built.
+- The first time the window opens (by itself, ten seconds after a person's
+  first login), a card with one sentence and three things to try. One tap
+  removes it for good.
 
 Nothing else. In particular: no user, no group, no password, no sudo rule,
 no firewall rule, no kernel setting, and no package that is not free software
@@ -201,8 +234,19 @@ the projects that make them.
 | --- | --- | --- | --- | --- |
 | The wallpaper | `https://api.open-meteo.com/v1/forecast` | Every 15 minutes while it is shown, and 2 seconds after its place changes | The place rounded to 0.1 degree, and the names of four values it wants back (temperature, weather code, cloud cover, wind). As with any connection, the server sees the address the request comes from. | `tlonix.sky.weather.enable = false`, or "Show the real weather" in the wallpaper's settings |
 
+Virgil connects to his own service on `127.0.0.1` and, with the local model
+on, to Ollama on `127.0.0.1`: neither leaves the machine. His window may
+connect to nothing but his service (its content security policy says
+`connect-src 'self'`). He goes beyond the machine only if you set that up:
+
+| Who | Calls | When | Sends | Off switch |
+| --- | --- | --- | --- | --- |
+| Virgil, with your own key | `https://api.anthropic.com/v1/messages` | Each wish he cannot place by name, only if a key is in your keyring and `tlonix.guide.provider.model` is set | What you typed or said (as text), and the names and values of the settings he reads or changes | Remove the key (`secret-tool clear service tlonix-guide provider anthropic`), or `tlonix.guide.provider.kind = "ollama"` or `"none"` |
+| Virgil, with your own Claude Code | whatever your Claude Code calls | As above, with `tlonix.guide.provider.command` set | As above, under your account | Leave `tlonix.guide.provider.command` unset |
+
 That is the whole list. The Sun, the Moon, the stars and the place are
 computed on the machine. `tlonix-look` and the installer open no connection.
+Speech for Virgil is turned into text on the machine.
 
 Two things Tlonix switches **off** that a plain NixOS with Plasma has on:
 
@@ -215,7 +259,10 @@ Two things Tlonix switches **off** that a plain NixOS with Plasma has on:
   back.
 
 `tlonix.ai.local.enable` is off by default; switched on, it runs Ollama,
-which is somebody else's program and not covered by this ledger.
+which is somebody else's program and not covered by this ledger. Switching
+it on downloads `tlonix.ai.local.model` from ollama.com once, when the
+system switches (`ollama-model-loader.service`); after that the model runs
+without the network.
 
 ## Privileges
 
@@ -386,6 +433,8 @@ commands on the left are the ones to type on a machine that runs Tlonix; the
 | The archive installs with `kpackagetool6`, and with `nix run` | | `sky-install`, and `nix run .#install-sky` on Ubuntu |
 | On a Plasma without Tlonix, the installer installs, selects and removes the sky | | `desktop` |
 | A plain NixOS becomes Tlonix by the documented commands | | `becomes` |
+| Virgil runs as each person, opens once by himself, shows on Meta+Space (Toggle on D-Bus); a setting is tried live, undone exactly, kept in `~/.config/tlonix/settings.json` and listed in Recently | `systemctl --user status tlonix-guide`, `tlonix-guide try animationSpeed 0.5`, `tlonix-guide undo` | `becomes`, `desktop` |
+| Virgil's addresses are this machine's, and a provider's only with your key | `nix build github:bitbaum/tlonix#checks.x86_64-linux.ledger && cat result` | `ledger` |
 | Earlier systems are listed, and one command goes back | `sudo nixos-rebuild list-generations` | `desktop`, `becomes` |
 | Leaving gives the desktop back; joining returns | `tlonix-look --leave`, `tlonix-look --join` | `desktop` |
 | It evaluates for 64-bit Intel/AMD and 64-bit ARM | `nix flake check --all-systems --no-build` | the `sky` jobs |
@@ -408,6 +457,9 @@ commands on the left are the ones to type on a machine that runs Tlonix; the
 - **The test machines have no network**, so the weather call itself is not
   exercised by a test: the request's address and its switch are checked by
   reading the code (`ledger`), the drawing of each weather by `preview`.
+  For Virgil the same: the local model and a provider are exercised against
+  stand-ins in his own tests (`guide/test`), not for real, and a system
+  change (build, password, switch) is not run in a test machine.
 - **The boot menu** is NixOS's own and is not part of our tests (the test
   machines start without one).
 - **One graphics card measured**, an integrated one, and neither processor

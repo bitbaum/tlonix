@@ -3,9 +3,9 @@
 #   imports = [ tlonix.nixosModules.tlonix ];
 #   tlonix.enable = true;
 #
-# Version 0.1 is the look and the base on top of an existing NixOS. It names
-# no user, no machine and no place: everything per-person is a default that
-# person can change, and nothing proprietary is switched on.
+# The look, the base and Virgil (the guide) on top of an existing NixOS. It
+# names no user, no machine and no place: everything per-person is a default
+# that person can change, and nothing proprietary is switched on.
 {
   config,
   lib,
@@ -35,6 +35,35 @@ let
   look = pkgs.callPackage ../pkgs/look {
     inherit sky;
     defaultLocation = location;
+  };
+
+  # Virgil, the guide: Meta+Space, say or touch what you want.
+  guide = pkgs.callPackage ../../guide/nix/package.nix { };
+  # What Virgil wrote into the machine's flake (apps, the local model), read
+  # if the flake points at it. A missing file is an empty one.
+  systemSettings =
+    if cfg.guide.systemSettings != null && builtins.pathExists cfg.guide.systemSettings then
+      lib.importJSON cfg.guide.systemSettings
+    else
+      { };
+  guideApps = map (name: lib.getAttrFromPath (lib.splitString "." name) pkgs) (systemSettings.packages or [ ]);
+  guideDesktopItem = pkgs.makeDesktopItem {
+    name = "tlonix-guide";
+    desktopName = "Virgil";
+    genericName = "Say what you want";
+    comment = "Change your computer by saying or touching what you want";
+    exec = "${lib.getExe guide} open";
+    icon = "preferences-desktop";
+    categories = [
+      "Settings"
+      "System"
+    ];
+    keywords = [
+      "settings"
+      "preferences"
+      "guide"
+      "voice"
+    ];
   };
 
   # Time zones that name no city, so no place can be taken from them.
@@ -119,12 +148,113 @@ in
 
     ai.local.enable = lib.mkOption {
       type = lib.types.bool;
-      default = false;
+      default = systemSettings.ai.local or false;
+      defaultText = lib.literalExpression "true once Virgil's \"Turn on\" was approved";
       description = ''
-        Run Ollama, a service for language models that work on this machine
-        without the network. It only starts the service: no model is
-        downloaded and nothing uses it yet.
+        Run a language model on this machine with Ollama, for Virgil's wishes
+        in your own words. Nothing said to Virgil then leaves the computer.
+        Switching it on downloads the model (`tlonix.ai.local.model`) once,
+        from ollama.com, when the system switches; afterwards it works without
+        the network. Virgil's "Turn on" sets this through the normal build and
+        approval.
       '';
+    };
+
+    ai.local.model = lib.mkOption {
+      type = lib.types.str;
+      default = "qwen3:4b-instruct";
+      description = ''
+        The local model: small enough for a laptop's processor, and able to
+        call Virgil's tools. A few gigabytes on disk, loaded on first use.
+      '';
+    };
+
+    guide = {
+      enable = lib.mkOption {
+        type = lib.types.bool;
+        default = cfg.look.enable;
+        defaultText = lib.literalExpression "config.tlonix.look.enable";
+        description = ''
+          Virgil, the guide: Meta+Space opens a small window where you say or
+          touch what you want ("bigger text", "warmer in the evening"), and
+          the desktop changes as you go. Keep writes it down, Undo puts it
+          back. It runs as each person's own service, never as root; a change
+          to the system (an app, the time zone) is built first and switched
+          only after the system's password dialog. `false` removes it.
+        '';
+      };
+
+      shortcut = lib.mkOption {
+        type = lib.types.str;
+        default = "Meta+Space";
+        description = "The keys that open and close Virgil's window.";
+      };
+
+      provider = {
+        kind = lib.mkOption {
+          type = lib.types.enum [
+            "auto"
+            "ollama"
+            "api-key"
+            "claude-cli"
+            "none"
+          ];
+          default = "auto";
+          description = ''
+            Who answers wishes the window cannot place by itself. "auto" takes
+            the first that is there: the local model (tlonix.ai.local.enable),
+            then your own API key in your keyring, then your own Claude Code
+            (with `command` set), and otherwise none, with a button to turn on
+            the local model. There is no paid default.
+          '';
+        };
+        model = lib.mkOption {
+          type = lib.types.nullOr lib.types.str;
+          default = null;
+          description = "The model your own API key or Claude Code should use.";
+        };
+        command = lib.mkOption {
+          type = lib.types.nullOr lib.types.str;
+          default = null;
+          example = "claude";
+          description = "Your own Claude Code, if Virgil may use it (it then gets the catalogue's tools only).";
+        };
+      };
+
+      voice.enable = lib.mkOption {
+        type = lib.types.bool;
+        default = false;
+        description = ''
+          Speak to Virgil: speech is turned into text on this machine by
+          whisper.cpp, and nothing leaves the computer. Building it downloads
+          the speech model (148 MB) from huggingface.co once.
+        '';
+      };
+
+      flake = {
+        dir = lib.mkOption {
+          type = lib.types.str;
+          default = "/etc/nixos";
+          description = "Where this machine's flake is. System changes are built from a copy of it and put in place only after approval.";
+        };
+        host = lib.mkOption {
+          type = lib.types.str;
+          default = "tlonix";
+          description = "The flake's nixosConfigurations name for this machine.";
+        };
+      };
+
+      systemSettings = lib.mkOption {
+        type = lib.types.nullOr lib.types.path;
+        default = null;
+        example = lib.literalExpression "./tlonix.json";
+        description = ''
+          The file in the machine's flake where Virgil writes apps you install
+          and the local model, after you approve. The template points here.
+          Settings of the desktop are each person's own, in
+          ~/.config/tlonix/settings.json, applied at every login.
+        '';
+      };
     };
 
     packages = lib.mkOption {
@@ -139,7 +269,7 @@ in
     lib.mkMerge [
       # ── the base ────────────────────────────────────────────────────────
       {
-        tlonix.packages = { inherit sky look; };
+        tlonix.packages = { inherit sky look guide; };
 
         # The system is one description in text, built with flakes.
         nix.settings.experimental-features = [
@@ -198,7 +328,6 @@ in
         # Day or night, by the sun, for whoever is logged in to Plasma.
         systemd.user.services.tlonix-look = {
           description = "Tlonix look: day or night colours, by the sun";
-          unitConfig.ConditionEnvironment = "XDG_CURRENT_DESKTOP=KDE";
           serviceConfig = {
             Type = "oneshot";
             ExecStart = lib.getExe look;
@@ -219,6 +348,62 @@ in
       # ── a local model service, off unless asked for ─────────────────────
       (lib.mkIf cfg.ai.local.enable {
         services.ollama.enable = true;
+        # Downloaded once, when the system switches; then used offline.
+        services.ollama.loadModels = [ cfg.ai.local.model ];
+      })
+
+      # ── Virgil, the guide ───────────────────────────────────────────────
+      (lib.mkIf cfg.guide.enable {
+        environment.systemPackages = [
+          guide
+          guideDesktopItem
+        ]
+        ++ guideApps;
+
+        # Each person's own service: their settings, their window, no root.
+        systemd.user.services.tlonix-guide = {
+          description = "Virgil, the Tlonix guide";
+          wantedBy = [ "graphical-session.target" ];
+          partOf = [ "graphical-session.target" ];
+          after = [
+            "graphical-session.target"
+            "plasma-plasmashell.service"
+          ];
+          serviceConfig = {
+            ExecStart = "${lib.getExe guide} serve";
+            Restart = "on-failure";
+            RestartSec = 3;
+          };
+          environment = {
+            TLONIX_GUIDE_FLAKE = cfg.guide.flake.dir;
+            TLONIX_GUIDE_HOST = cfg.guide.flake.host;
+            TLONIX_GUIDE_SETTINGS = "user";
+            TLONIX_GUIDE_SHORTCUT = cfg.guide.shortcut;
+            TLONIX_GUIDE_PROVIDER = cfg.guide.provider.kind;
+            TLONIX_GUIDE_LOCAL_MODEL = cfg.ai.local.model;
+            TLONIX_GUIDE_WELCOME_ON_START = "1";
+          }
+          // lib.optionalAttrs (cfg.guide.systemSettings != null) {
+            TLONIX_GUIDE_SYSTEM_FILE = baseNameOf (toString cfg.guide.systemSettings);
+          }
+          // lib.optionalAttrs cfg.ai.local.enable {
+            TLONIX_GUIDE_OLLAMA_URL = "http://127.0.0.1:${toString config.services.ollama.port}";
+            TLONIX_GUIDE_OLLAMA_MODEL = cfg.ai.local.model;
+          }
+          // lib.optionalAttrs (cfg.guide.provider.model != null) {
+            TLONIX_GUIDE_MODEL = cfg.guide.provider.model;
+          }
+          // lib.optionalAttrs (cfg.guide.provider.command != null) {
+            TLONIX_GUIDE_CLAUDE = cfg.guide.provider.command;
+          }
+          // lib.optionalAttrs cfg.guide.voice.enable {
+            TLONIX_GUIDE_WHISPER_MODEL = "${pkgs.fetchurl {
+              url = "https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-base.en.bin";
+              hash = "sha256-oDd5yG3zMjB19eeWyyzlAp8A7Ihp7uP9+4l6/jbG0AI=";
+            }}";
+            TLONIX_GUIDE_VOICE_LANGUAGE = "en";
+          };
+        };
       })
     ]
   );

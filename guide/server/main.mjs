@@ -8,11 +8,20 @@
 //   tlonix-guide mcp             the MCP server the model talks to
 //
 // Configuration comes from the environment (the Home Manager module sets it):
-//   TLONIX_GUIDE_FLAKE     the flake checkout, e.g. ~/nixos-config
+//   TLONIX_GUIDE_FLAKE     the machine's flake, e.g. ~/nixos-config or /etc/nixos
 //   TLONIX_GUIDE_HOST      its nixosConfigurations name
-//   TLONIX_GUIDE_SETTINGS  the settings file inside it (default home/settings.json)
-//   TLONIX_GUIDE_PROVIDER  claude-cli (default) or none
-//   TLONIX_GUIDE_MODEL     a model name for the provider (optional)
+//   TLONIX_GUIDE_SETTINGS  where kept settings go: a path inside the flake
+//                          (default home/settings.json, a Home Manager setup),
+//                          or "user" for ~/.config/tlonix/settings.json (the
+//                          NixOS module sets this: /etc/nixos is root's)
+//   TLONIX_GUIDE_SYSTEM_FILE  the flake's JSON file the NixOS module reads for
+//                          apps and the local model (e.g. tlonix.json)
+//   TLONIX_GUIDE_PROVIDER  auto (default), ollama, api-key, claude-cli or none
+//   TLONIX_GUIDE_OLLAMA_URL, TLONIX_GUIDE_OLLAMA_MODEL  the local model, when on
+//   TLONIX_GUIDE_LOCAL_MODEL  the model "Turn on" would download
+//   TLONIX_GUIDE_MODEL     the model for your own key or CLI (optional)
+//   TLONIX_GUIDE_CLAUDE    your Claude Code, if you want Virgil to use it
+//   TLONIX_GUIDE_WELCOME_ON_START  1: on a new machine, open once at first login
 //   TLONIX_GUIDE_PORT      default 7717
 //   TLONIX_GUIDE_SHELL     the window program (default: the bundled Qt shell)
 //   TLONIX_GUIDE_WHISPER_MODEL  a whisper.cpp model file; voice is off without it
@@ -78,12 +87,29 @@ if (cmd === "apply") {
   else console.log("The guide is not running; it applies the settings when it starts.");
   process.exit(0);
 }
+// Scripting and tests: the same doors as the window, through the socket.
+if (["get", "try", "undo", "keep", "recent"].includes(cmd)) {
+  const [id, raw] = process.argv.slice(3);
+  const value = raw === undefined ? undefined : /^-?\d+(\.\d+)?$/.test(raw) ? Number(raw) : raw === "true" ? true : raw === "false" ? false : raw;
+  const call =
+    cmd === "get" ? viaSocket("/api/values", { ids: [id] }).then((r) => r.values[id]) :
+    cmd === "try" ? viaSocket("/api/preview", { id, value }) :
+    cmd === "undo" ? viaSocket("/api/undo", {}) :
+    cmd === "keep" ? viaSocket("/api/keep", {}) :
+    viaSocket("/api/recent-list", {});
+  const r = await call.catch((e) => {
+    console.error(e.message.split("\n")[0]);
+    process.exit(1);
+  });
+  console.log(JSON.stringify(r));
+  process.exit(0);
+}
 if (cmd === "mcp") {
   await import("./mcp.mjs");
 } else if (cmd === "serve") {
   await serve();
 } else {
-  console.error("usage: tlonix-guide serve | toggle | open | apply FILE | mcp");
+  console.error("usage: tlonix-guide serve | toggle | open | apply FILE | get ID | try ID VALUE | undo | keep | recent | mcp");
   process.exit(2);
 }
 
@@ -94,22 +120,53 @@ async function serve() {
   events.setMaxListeners(50);
   const flakeDir = env.TLONIX_GUIDE_FLAKE || null;
   const settingsPath = env.TLONIX_GUIDE_SETTINGS || "home/settings.json";
-  const state = new State({ catalogue, flakeDir, settingsPath, events, log });
-  const system = new SystemChanges({ state, flakeDir, host: env.TLONIX_GUIDE_HOST || null, workDir: join(stateDir, "builds"), events, log });
+  const configDir = join(env.XDG_CONFIG_HOME || join(homedir(), ".config"), "tlonix");
+  const perUser = settingsPath === "user" || !flakeDir;
+  const state = new State({
+    catalogue,
+    flakeDir,
+    settingsPath,
+    settingsFile: perUser ? join(configDir, "settings.json") : undefined,
+    historyFile: join(stateDir, "history.jsonl"),
+    events,
+    log,
+  });
+  const system = new SystemChanges({
+    state,
+    flakeDir,
+    host: env.TLONIX_GUIDE_HOST || null,
+    workDir: join(stateDir, "builds"),
+    systemFile: env.TLONIX_GUIDE_SYSTEM_FILE || null,
+    localModel: env.TLONIX_GUIDE_LOCAL_MODEL || null,
+    events,
+    log,
+  });
 
   await mkdir(runtimeDir, { recursive: true, mode: 0o700 });
   await chmod(runtimeDir, 0o700);
   const token = randomBytes(24).toString("hex");
   await writeFile(TOKEN_FILE, token + "\n", { mode: 0o600 });
 
-  const provider = makeProvider(env.TLONIX_GUIDE_PROVIDER || "claude-cli", {
-    command: env.TLONIX_GUIDE_CLAUDE || "claude",
+  const kind = env.TLONIX_GUIDE_PROVIDER || "auto";
+  const provider = makeProvider(kind, {
     model: env.TLONIX_GUIDE_MODEL || undefined,
     systemPrompt: systemPrompt(catalogue),
-    mcp: { script: join(here, "mcp.mjs"), env: { TLONIX_GUIDE_SOCKET: SOCKET, TLONIX_GUIDE_TOKEN: token } },
-    workDir: join(stateDir, "model"),
+    runTool: (name, args) => runTool(name, args || {}, { state, system, catalogue }),
+    ollama: env.TLONIX_GUIDE_OLLAMA_MODEL ? { url: env.TLONIX_GUIDE_OLLAMA_URL || "http://127.0.0.1:11434", model: env.TLONIX_GUIDE_OLLAMA_MODEL } : null,
+    claude:
+      env.TLONIX_GUIDE_CLAUDE || kind === "claude-cli"
+        ? {
+            command: env.TLONIX_GUIDE_CLAUDE || "claude",
+            mcp: { script: join(here, "mcp.mjs"), env: { TLONIX_GUIDE_SOCKET: SOCKET, TLONIX_GUIDE_TOKEN: token } },
+            workDir: join(stateDir, "model"),
+          }
+        : null,
+    canOfferLocal: Boolean(env.TLONIX_GUIDE_SYSTEM_FILE && env.TLONIX_GUIDE_LOCAL_MODEL),
     log,
   });
+  // The welcome card: shown the first time the window opens, gone for good with one tap.
+  const welcomeFile = join(stateDir, "welcomed");
+  const welcomed = async () => Boolean(await readFile(welcomeFile, "utf8").catch(() => ""));
 
   // ── the window ──
   const uiDir = env.TLONIX_GUIDE_UI || join(root, "dist");
@@ -215,7 +272,19 @@ async function serve() {
 
   let turnBusy = false;
   const routes = {
-    "GET /api/catalogue": () => ({ groups: catalogue.groups, settings: publicView(catalogue), voice: Boolean(env.TLONIX_GUIDE_WHISPER_MODEL), model: env.TLONIX_GUIDE_PROVIDER || "claude-cli" }),
+    "GET /api/catalogue": async () => ({
+      groups: catalogue.groups,
+      settings: publicView(catalogue),
+      voice: Boolean(env.TLONIX_GUIDE_WHISPER_MODEL),
+      model: provider.name,
+      canTurnOnLocal: Boolean(env.TLONIX_GUIDE_SYSTEM_FILE && env.TLONIX_GUIDE_LOCAL_MODEL),
+      welcome: !(await welcomed()),
+    }),
+    "POST /api/welcome/dismiss": async () => {
+      await mkdir(stateDir, { recursive: true });
+      await writeFile(welcomeFile, `${new Date().toISOString()}\n`);
+      return { ok: true };
+    },
     "POST /api/values": async (req) => ({ values: await values(((await readJson(req)).ids || []).slice(0, 40)) }),
     "GET /api/options": async (req, res, u) => ({ options: await state.options(u.searchParams.get("id")) }),
     "POST /api/preview": async (req) => {
@@ -228,6 +297,7 @@ async function serve() {
     "POST /api/undo": () => state.undoPending(),
     "GET /api/pending": () => state.card(),
     "GET /api/recent": async () => ({ recent: await state.recent() }),
+    "POST /api/recent-list": async () => ({ recent: await state.recent() }),
     "POST /api/undo-kept": async (req) => state.undoKept(String((await readJson(req)).commit || "")),
     "POST /api/toggle": async (req) => toggle(Boolean((await readJson(req)).open)),
     "POST /api/hide": () => {
@@ -269,6 +339,7 @@ async function serve() {
         const honest = honestReply(r.text, changes);
         for (const d of honest.dropped) log(`reply corrected (${d.why}): ${d.sentence}`);
         send("done", { ...r, text: honest.text, corrected: honest.dropped.length });
+        if (r.provider) log(`answered by ${r.provider}${r.firstTool != null ? `, first change at ${r.firstTool} ms` : ""}`);
       } catch (e) {
         send("error", { message: e.message });
       } finally {
@@ -337,6 +408,18 @@ async function serve() {
   if (env.TLONIX_GUIDE_KWIN !== "0") await loadKwinScript();
   // The window waits, hidden, so the first Meta+Space is as quick as the rest.
   startShell();
+
+  // A new machine: Virgil says hello once, ten seconds after the first login.
+  if (env.TLONIX_GUIDE_WELCOME_ON_START === "1" && !(await welcomed())) {
+    const once = join(stateDir, "opened-at-first-login");
+    if (!(await readFile(once, "utf8").catch(() => ""))) {
+      setTimeout(async () => {
+        await mkdir(stateDir, { recursive: true });
+        await writeFile(once, `${new Date().toISOString()}\n`);
+        toggle(true).catch((e) => log(e.message));
+      }, 10_000);
+    }
+  }
 
   // The settings written down win at start: a fresh machine looks like the flake says.
   if (state.settingsFile && env.TLONIX_GUIDE_APPLY_ON_START !== "0") {

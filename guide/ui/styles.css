@@ -178,6 +178,10 @@ button { font: inherit; color: inherit; }
 .g-items span { flex: 1; color: var(--color-text); }
 .g-items em { font-style: normal; color: var(--color-text-muted); font-variant-numeric: tabular-nums; }
 .g-items b { font-weight: 500; color: var(--color-accent); }
+.g-welcome { border: 1px solid var(--color-accent-line); background: linear-gradient(180deg, var(--color-accent-soft), transparent 70%); border-radius: var(--radius-card); padding: 0.95rem 1rem 0.8rem; animation: g-in 0.9s var(--ease) both; }
+.g-welcome p { margin: 0 0 0.7rem; font-family: var(--font-serif); font-style: italic; font-size: 1.15rem; line-height: 1.4; color: var(--ink-1); }
+.g-welcome small { display: block; margin-top: 0.6rem; color: var(--color-text-ghost); font-size: 0.8rem; }
+.g-turn-on { display: flex; align-items: center; justify-content: center; gap: 0.6rem; margin: 0.4rem 0; color: var(--color-text-muted); font-size: 0.88rem; }
 .g-actions { display: flex; align-items: center; gap: 0.45rem; flex-wrap: wrap; }
 .g-spacer { flex: 1; }
 
