@@ -292,11 +292,8 @@ in
     assert
       let
         chosen = eval {
-          tlonix.guide.systemSettings = builtins.toFile "tlonix.json" (builtins.toJSON {
-            packages = [ ];
-            language = "de_CH.UTF-8";
-            chargeLimit = 80;
-          });
+          # { "language": "de_CH.UTF-8", "chargeLimit": 80 }, as Virgil writes it.
+          tlonix.guide.systemSettings = ./fixtures/tlonix-chosen.json;
           tlonix.guide.voice.enable = true;
         };
         voice = chosen.systemd.user.services.tlonix-guide.environment;
