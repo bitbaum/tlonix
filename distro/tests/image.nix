@@ -114,7 +114,7 @@ let
     locationRegion = "Europe";
     locationZone = "Lisbon";
     localeConf = {
-      LANG = "en_GB.UTF-8";
+      LANG = "pt_PT.UTF-8";
     }
     // lib.genAttrs [
       "LC_ADDRESS"
@@ -126,7 +126,7 @@ let
       "LC_PAPER"
       "LC_TELEPHONE"
       "LC_TIME"
-    ] (_: "pt_PT.UTF-8");
+    ] (_: "en_GB.UTF-8");
     keyboardLayout = "pt";
     keyboardVariant = "";
     keyboardVConsoleKeymap = "pt-latin1";
@@ -485,8 +485,8 @@ in
           stick.succeed(
               "grep -q 'networking.hostName = \"analytical-engine\"' /mnt/etc/nixos/configuration.nix",
               "grep -q 'time.timeZone = \"Europe/Lisbon\"' /mnt/etc/nixos/configuration.nix",
-              "grep -q 'i18n.defaultLocale = \"en_GB.UTF-8\"' /mnt/etc/nixos/configuration.nix",
-              "grep -q 'LC_TIME = \"pt_PT.UTF-8\"' /mnt/etc/nixos/configuration.nix",
+              "grep -q 'i18n.defaultLocale = \"pt_PT.UTF-8\"' /mnt/etc/nixos/configuration.nix",
+              "grep -q 'LC_TIME = \"en_GB.UTF-8\"' /mnt/etc/nixos/configuration.nix",
               "grep -q 'layout = \"pt\"' /mnt/etc/nixos/configuration.nix",
               "grep -q 'users.users.\"ada\"' /mnt/etc/nixos/configuration.nix",
               "grep -q 'description = \"Ada Lovelace\"' /mnt/etc/nixos/configuration.nix",
@@ -545,7 +545,7 @@ in
           installed.succeed(f"cryptsetup status {mapper} | grep -q 'type: *LUKS2'")
           installed.succeed("lsblk -no TYPE /dev/vda2 | grep -qx crypt || lsblk -no TYPE /dev/vda | grep -qx crypt")
           installed.succeed("timedatectl show -p Timezone --value | grep -qx Europe/Lisbon")
-          installed.succeed("grep -qx 'LANG=en_GB.UTF-8' /etc/locale.conf", "grep -qx 'LC_TIME=pt_PT.UTF-8' /etc/locale.conf")
+          installed.succeed("grep -qx 'LANG=pt_PT.UTF-8' /etc/locale.conf", "grep -qx 'LC_TIME=en_GB.UTF-8' /etc/locale.conf")
           installed.succeed("localectl status | grep -q 'X11 Layout: pt'")
 
       with subtest("the machine is a flake its owner can read"):
