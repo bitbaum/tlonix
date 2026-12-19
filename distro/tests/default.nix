@@ -512,3 +512,16 @@ in
   desktop = pkgs.testers.runNixOSTest (import ./desktop.nix { inherit module packages; });
   becomes = pkgs.testers.runNixOSTest (import ./becomes.nix { inherit nixpkgs self packages; });
 }
+# The image: `installer` needs no machine; `live` and `install` start the
+# image in one (image.nix).
+// lib.optionalAttrs (system == "x86_64-linux") (
+  import ./image.nix {
+    inherit
+      pkgs
+      lib
+      self
+      nixpkgs
+      system
+      ;
+  }
+)

@@ -280,6 +280,10 @@ in
         # It is NixOS, and says which one: `grep VARIANT /etc/os-release`.
         system.nixos.variant_id = lib.mkDefault "tlonix";
         system.nixos.variantName = lib.mkDefault "Tlonix";
+        # The name people read: in /etc/os-release (NAME, PRETTY_NAME), in
+        # the menu the computer starts with, in "About this System". What
+        # programs look for stays as it was: ID=nixos, VARIANT_ID=tlonix.
+        system.nixos.distroName = lib.mkDefault "Tlonix";
 
         # Every rebuild keeps the system before it, and the boot menu offers
         # them. Fifteen is enough to go back weeks and keeps a small boot

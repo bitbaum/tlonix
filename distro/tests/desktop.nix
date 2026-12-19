@@ -142,6 +142,8 @@
       with subtest("the checks docs/install.md gives, typed as a person would type them"):
           said = machine.succeed("${asAlice "grep VARIANT /etc/os-release"}")
           assert "VARIANT=Tlonix" in said and "VARIANT_ID=tlonix" in said, said
+          machine.succeed("grep -qx 'NAME=Tlonix' /etc/os-release")
+          assert machine.succeed("grep ^ID= /etc/os-release").strip() == "ID=nixos"
           machine.succeed("${asAlice "kpackagetool6 --type Plasma/Wallpaper --list --global | grep com.tlonix.sky"}")
           machine.succeed("${asAlice "grep wallpaperplugin ~/.config/plasma-org.kde.plasma.desktop-appletsrc | grep com.tlonix.sky"}")
           machine.succeed("${asAlice "journalctl --user -b | grep -F \\\"Tlonix Sky: the shader is running\\\""}")

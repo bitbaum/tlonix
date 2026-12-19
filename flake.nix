@@ -38,6 +38,11 @@
           guide = pkgs.callPackage ./guide/nix/package.nix { };
           default = sky;
         }
+        # The image a computer is started from, and the installer on it.
+        # nix build .#iso
+        // lib.optionalAttrs (system == "x86_64-linux") {
+          inherit (import ./distro/iso { inherit self nixpkgs system; }) iso installer;
+        }
       );
 
       apps = forEach (

@@ -1,0 +1,538 @@
+# The image, tried and installed in virtual machines.
+#
+#   nix build .#checks.x86_64-linux.live -L       start it from a USB stick, look around, open the installer
+#   nix build .#checks.x86_64-linux.install -L    install it on an empty disk, start that, unlock, log in
+#
+# Both start the image under UEFI firmware (OVMF), as a real computer would,
+# and both need KVM. The image they start is the one `nix build .#iso`
+# gives, with two differences: the test driver's back door is in it, so the
+# test can ask the running system questions, and it is packed faster
+# (lighter compression, a larger file). Pictures of the screen are in result/.
+{
+  pkgs,
+  lib,
+  self,
+  nixpkgs,
+  system,
+}:
+
+let
+  image = import ../iso { inherit self nixpkgs system; };
+  inherit (image) installer;
+
+  python = pkgs.python3;
+
+  tested = image.live (
+    { modulesPath, ... }:
+    {
+      imports = [ (modulesPath + "/testing/test-instrumentation.nix") ];
+      isoImage.squashfsCompression = "zstd -Xcompression-level 3";
+      # The stand-in for the installer's window (without-the-window/), and
+      # the Python it is run with.
+      environment.etc."tlonix-test/without-the-window".source = ./without-the-window;
+      system.extraDependencies = [ python ];
+    }
+  );
+  iso = tested.config.system.build.isoImage;
+  isoFile = "${iso}/iso/${iso.isoName}";
+
+  qemu-common = import (nixpkgs + "/nixos/lib/qemu-common.nix") { inherit (pkgs) lib stdenv; };
+  qemu = qemu-common.qemuBinary pkgs.qemu_test;
+
+  # A computer: UEFI firmware, its settings kept in a file, four cores, one
+  # screen, no network card at all. `more` adds the stick and the disk.
+  computer =
+    {
+      memory,
+      more,
+    }:
+    lib.concatStringsSep " " (
+      [
+        qemu
+        "-m ${toString memory}"
+        "-smp 4"
+        "-nic none"
+        "-drive if=pflash,format=raw,unit=0,readonly=on,file=${pkgs.OVMF.firmware}"
+        "-drive if=pflash,format=raw,unit=1,file=$UEFI_SETTINGS"
+        # A pointer that can be put at a place on the screen.
+        "-device qemu-xhci"
+        "-device usb-tablet"
+      ]
+      ++ more
+    );
+  stickAsUsb = [
+    "-drive id=stick,file=${isoFile},if=none,format=raw,readonly=on"
+    "-device usb-storage,drive=stick,bootindex=1"
+  ];
+  stickAsDisc = [ "-cdrom ${isoFile}" ];
+  disk = [ "-drive file=$DISK,if=virtio,format=qcow2,discard=unmap" ];
+
+  # Shared by both tests: an empty disk, a copy of the firmware's settings
+  # that may be written to, and a few helpers.
+  prelude = ''
+    import os
+    import subprocess
+    import time
+
+    work = os.environ.get("TMPDIR", "/tmp")
+    os.environ["DISK"] = os.path.join(work, "disk.qcow2")
+    os.environ["UEFI_SETTINGS"] = os.path.join(work, "uefi-settings.fd")
+    subprocess.run(["${pkgs.qemu_test}/bin/qemu-img", "create", "-f", "qcow2", os.environ["DISK"], "32G"], check=True)
+    subprocess.run(["install", "-m", "644", "${pkgs.OVMF.variables}", os.environ["UEFI_SETTINGS"]], check=True)
+
+
+    def as_user(user, command):
+        """As from a terminal on that person's desktop."""
+        return (
+            f"su - {user} -c 'export XDG_RUNTIME_DIR=/run/user/$(id -u); "
+            "export WAYLAND_DISPLAY=$(systemctl --user show-environment | sed -n s/^WAYLAND_DISPLAY=//p); "
+            f"{command}'"
+        )
+
+
+    def desktop_is_up(machine, user):
+        machine.wait_for_unit("display-manager.service")
+        machine.wait_until_succeeds(f"pgrep -u {user} plasmashell", timeout=900)
+        machine.succeed(f"pgrep -u {user} kwin_wayland")
+        machine.wait_until_succeeds(
+            f"grep -q '^wallpaperplugin=com.tlonix.sky$' /home/{user}/.config/plasma-org.kde.plasma.desktop-appletsrc",
+            timeout=300,
+        )
+        machine.wait_until_succeeds("journalctl -b --no-pager | grep -q 'Tlonix Sky: the shader is running'", timeout=300)
+        machine.wait_until_succeeds(as_user(user, "systemctl --user is-active tlonix-guide.service"), timeout=120)
+        machine.wait_until_succeeds(f"grep -q plugin=org.kde.panel /home/{user}/.config/plasma-org.kde.plasma.desktop-appletsrc", timeout=120)
+  '';
+
+  # What the installer's pages would have collected, for the test that runs
+  # its job without its window. Every answer differs from the machine the
+  # stick was prepared for (../iso/installed.nix): another name, another
+  # person, another language, keyboard and time zone.
+  answers = {
+    rootMountPoint = "/mnt";
+    firmwareType = "efi";
+    hostname = "analytical-engine";
+    locationRegion = "Europe";
+    locationZone = "Lisbon";
+    localeConf = {
+      LANG = "en_GB.UTF-8";
+    }
+    // lib.genAttrs [
+      "LC_ADDRESS"
+      "LC_IDENTIFICATION"
+      "LC_MEASUREMENT"
+      "LC_MONETARY"
+      "LC_NAME"
+      "LC_NUMERIC"
+      "LC_PAPER"
+      "LC_TELEPHONE"
+      "LC_TIME"
+    ] (_: "pt_PT.UTF-8");
+    keyboardLayout = "pt";
+    keyboardVariant = "";
+    keyboardVConsoleKeymap = "pt-latin1";
+    username = "ada";
+    fullname = "Ada Lovelace";
+    # The box "log in automatically" ticked: with the disk encrypted, the
+    # passphrase at the start is the one question asked.
+    autoLoginUser = "ada";
+  };
+
+  passphrase = "a passphrase only this test knows";
+  password = "and a password";
+
+  job = "${installer.settings}/lib/calamares/modules/nixos";
+  install = "nixos-install --no-root-passwd --no-channel-copy --flake /mnt/etc/nixos#tlonix --no-update-lock-file --root /mnt --option build-dir /nix/var/nix/builds";
+in
+{
+  # The installer, without a machine: what it asks and what it leaves out,
+  # where its addresses point, that its flake is the template and its lock
+  # fits it, and that its job, run with the answers above and with stand-ins
+  # for the four commands that would touch a disk, writes the files it should.
+  installer =
+    pkgs.runCommand "tlonix-installer-checked"
+      {
+        nativeBuildInputs = [
+          python
+          pkgs.jq
+          # For reading what the job wrote, as Nix would.
+          pkgs.nix
+        ];
+        settings = installer.settings;
+        template = ../template/flake.nix;
+        standIn = ./without-the-window;
+        answers = builtins.toJSON (
+          answers
+          // {
+            rootMountPoint = "/build/root";
+            partitions = [
+              {
+                device = "/dev/vda1";
+                mountPoint = "/boot";
+                fs = "fat32";
+                fsName = "fat32";
+                claimed = true;
+                uuid = "0000-0000";
+              }
+              {
+                device = "/dev/vda2";
+                mountPoint = "/";
+                fs = "ext4";
+                fsName = "luks2";
+                claimed = true;
+                uuid = "00000000-0000-4000-8000-000000000000";
+                luksMapperName = "luks-00000000-0000-4000-8000-000000000000";
+              }
+            ];
+          }
+        );
+        passAsFile = [ "answers" ];
+      }
+      ''
+        conf=$settings/etc/calamares
+        brand=$settings/share/calamares/branding/tlonix
+        job=$settings/lib/calamares/modules/nixos
+
+        # Few pages: no choice of desktop, nothing about unfree software.
+        sed -n '/^sequence:/,/^branding:/p' $conf/settings.conf | grep -E '^  - ' | tr -d ' ' | paste -sd' ' > pages
+        cat pages
+        test "$(cat pages)" = "-welcome -locale -keyboard -users -partition -summary -partition -mount -nixos -users -umount -finished"
+        test ! -e $conf/modules/packagechooser.conf
+        test ! -e $conf/modules/unfree.conf
+
+        # The disk page opens with encryption ticked, and it is LUKS2.
+        grep -qx 'preCheckEncryption: true' $conf/modules/partition.conf
+        grep -qx 'enableLuksAutomatedPartitioning: true' $conf/modules/partition.conf
+        grep -qx 'luksGeneration: luks2' $conf/modules/partition.conf
+        # Nothing is erased without a click: no choice is made beforehand.
+        grep -qx 'initialPartitioningChoice: none' $conf/modules/partition.conf
+        # One password, and no administrator account to log in to.
+        grep -qx 'setRootPassword: false' $conf/modules/users.conf
+
+        # Nothing in the installer asks the network anything by itself: no
+        # lookup of where you are, no check that a server answers, no place
+        # to send a log to.
+        if grep -rn 'geoip\|internetCheckUrl\|uploadServer\|- internet' $conf $brand; then exit 1; fi
+        # The only addresses the installer reads from its settings are the
+        # project's own pages (buttons you may click) and, in the emblem, the
+        # name of a file format.
+        grep -rhv '^[[:space:]]*#' $conf $brand --include='*.conf' --include='*.desc' --include='*.qml' --include='*.svg' --include='*.qss' \
+          | grep -oE "https?://[^\"[:space:]<>)']+" | sed -E 's|^(https?://[^/?]+).*|\1|' | LC_ALL=C sort -u > hosts
+        cat hosts
+        printf '%s\n' "http://www.w3.org" "https://github.com" > expected
+        diff expected hosts
+        grep -rhv '^[[:space:]]*#' $conf $brand --include='*.conf' --include='*.desc' | grep -oE "https://github.com/[^\"[:space:]<>)']+" \
+          | sed 's|^https://github.com/bitbaum/tlonix.*|ours|' | sort -u | grep -qx ours
+        # The job opens no connection of its own (Nix does the fetching, if
+        # anything is missing); the addresses in it are in the comments NixOS
+        # writes into configuration.nix.
+        if grep -nE 'urllib|http\.client|import socket|import requests' $job/main.py; then exit 1; fi
+        grep -oE "https?://[^\"[:space:]<>)'\`]+" $job/main.py | sed -E 's|^(https?://[^/?]+).*|\1|' | LC_ALL=C sort -u > job-hosts
+        cat job-hosts
+        printf '%s\n' "http://user:password@proxy:port" "https://nixos.org" "https://search.nixos.org" > job-expected
+        diff job-expected job-hosts
+
+        # The flake an installed machine starts with is the template, and
+        # the lock beside it names what the template names.
+        cmp $settings/share/tlonix-installer/flake.nix $template
+        lock=$settings/share/tlonix-installer/flake.lock
+        grep -q "nixpkgs.url = \"github:$(jq -r '.nodes.nixpkgs.original | "\(.owner)/\(.repo)/\(.ref)"' $lock)\";" $template
+        grep -q "tlonix.url = \"github:$(jq -r '.nodes.tlonix.original | "\(.owner)/\(.repo)"' $lock)\";" $template
+        test "$(jq -r '.nodes.tlonix.inputs.nixpkgs[0]' $lock)" = nixpkgs
+        grep -q 'tlonix.inputs.nixpkgs.follows = "nixpkgs";' $template
+        jq -e '.nodes.nixpkgs.locked.narHash and .nodes.tlonix.locked.narHash' $lock > /dev/null
+
+        # The job, with stand-ins for the commands that would touch a disk.
+        mkdir -p bin root/etc/nixos
+        printf '#!/bin/sh\nexec "$@"\n' > bin/pkexec
+        printf '#!/bin/sh\necho "26.11.20261217.d33083e (Zebra)"\n' > bin/nixos-version
+        printf '#!/bin/sh\nexit 0\n' > bin/loadkeys
+        printf '#!/bin/sh\necho "{ }" > "$2/etc/nixos/hardware-configuration.nix"\n' > bin/nixos-generate-config
+        printf '#!/bin/sh\necho "nixos-install $*" > /build/install-command\n' > bin/nixos-install
+        chmod +x bin/*
+        PATH=$PWD/bin:$PATH python3 -B $standIn/run-job.py $job $answersPath
+
+        cat install-command
+        grep -q -- '--flake /build/root/etc/nixos#tlonix ' install-command
+        grep -q -- '--no-update-lock-file' install-command
+        grep -q -- '--no-root-passwd' install-command
+        cmp root/etc/nixos/flake.nix $template
+        cmp root/etc/nixos/flake.lock $lock
+        test "$(stat -c %a root/etc/nixos/configuration.nix)" = 644
+        cat root/etc/nixos/configuration.nix
+        HOME=$PWD NIX_STATE_DIR=$PWD/state NIX_STORE_DIR=$PWD/store nix-instantiate --parse root/etc/nixos/configuration.nix > /dev/null
+        grep -q 'time.timeZone = "Europe/Lisbon";' root/etc/nixos/configuration.nix
+        grep -q 'networking.hostName = "analytical-engine";' root/etc/nixos/configuration.nix
+        grep -q 'services.displayManager.autoLogin.user = "ada";' root/etc/nixos/configuration.nix
+        if grep -q 'getty.autologinUser' root/etc/nixos/configuration.nix; then exit 1; fi
+
+        cp root/etc/nixos/configuration.nix $out
+      '';
+
+  # (a) The stick starts a computer and lands on the Tlonix desktop; one icon
+  # opens the installer.
+  live = pkgs.testers.runNixOSTest {
+    name = "tlonix-image-live";
+    nodes = { };
+    # Starting from a stick, the desktop drawn without a graphics card, the
+    # installer's pages: well within the hour, with room for a slow runner.
+    globalTimeout = 3600;
+    testScript = ''
+      ${prelude}
+      stick = create_machine("${
+        computer {
+          memory = 6144;
+          more = stickAsUsb ++ disk;
+        }
+      }", name="stick")
+      stick.start()
+
+      # The first thing a person sees: the menu the stick starts with. It
+      # waits ten seconds before going on by itself.
+      time.sleep(8)
+      stick.screenshot("1-start-menu")
+
+      with subtest("the stick starts into the Tlonix desktop, nobody asked for a password"):
+          desktop_is_up(stick, "nixos")
+          stick.succeed("grep -q '^VARIANT_ID=tlonix$' /etc/os-release")
+          stick.succeed("grep -qx 'NAME=Tlonix' /etc/os-release")
+          stick.succeed("grep -q ' /iso ' /proc/mounts")
+          # Started by UEFI firmware, from a USB stick.
+          stick.succeed("test -d /sys/firmware/efi")
+          stick.succeed("readlink -f /dev/disk/by-label/tlonix-* | xargs -n1 udevadm info --query=property --name | grep -q '^ID_BUS=usb$'")
+          # An older computer (BIOS) gets another menu, and that one says
+          # what is known about installing there.
+          stick.succeed("grep -q '^MENU TITLE Tlonix. This computer starts the old way (BIOS): installing is untried here.$' /iso/isolinux/isolinux.cfg")
+
+      with subtest("the sky has a place (London, until you say otherwise) and nothing was written to the disk"):
+          stick.succeed("timedatectl show -p Timezone --value | grep -qx Europe/London")
+          stick.fail("journalctl -b --no-pager | grep -q 'Tlonix Sky: the shader did not load'")
+          stick.succeed("test -z \"$(lsblk -no FSTYPE /dev/vda)\"")
+          stick.fail("grep -q /dev/vda /proc/mounts")
+
+      with subtest("the time zone can be changed while trying, and the sky's place with it"):
+          stick.succeed("timedatectl set-timezone America/Santiago")
+          stick.succeed("timedatectl show -p Timezone --value | grep -qx America/Santiago")
+          stick.succeed("timedatectl set-timezone Europe/London")
+
+      with subtest("nothing waits for the network, and the image does not call itself an installer"):
+          stick.fail("systemctl cat sshd.service")
+          stick.fail("systemctl cat geoclue.service")
+          stick.fail("test -e /etc/nixos/configuration.nix")
+          # Nobody has a password here: the screen does not lock by itself.
+          stick.succeed(as_user("nixos", "kreadconfig6 --file kscreenlockerrc --group Daemon --key Autolock") + " | grep -qx false")
+
+      with subtest("what an installed machine is built from is on the stick"):
+          stick.succeed("test -e ${nixpkgs.outPath}/flake.nix")
+          stick.succeed("test -e ${self.outPath}/flake.nix")
+          stick.succeed("cmp ${installer.settings}/share/tlonix-installer/flake.nix ${self.outPath}/distro/template/flake.nix")
+
+      # Plasma draws its panel a while after it starts, and Virgil's welcome
+      # card comes with it.
+      time.sleep(60)
+      stick.screenshot("2-live-desktop")
+
+      with subtest("one icon on the desktop, and it opens the installer"):
+          stick.succeed("ls /home/nixos/Desktop | wc -l | grep -qx 1")
+          launcher = "/home/nixos/Desktop/install-tlonix.desktop"
+          stick.succeed(f"grep -qx 'Name=Install Tlonix' {launcher}")
+          command = stick.succeed(f"sed -n 's/^Exec=//p' {launcher}").strip()
+          # Started the way the desktop starts a program: by the person's own
+          # session, with what that session knows about the screen.
+          stick.succeed(as_user("nixos", f"systemd-run --user --collect --unit=install-tlonix {command}"))
+          stick.wait_until_succeeds("pgrep -u root -x .calamares-wrap || pgrep -u root -f bin/calamares", timeout=120)
+          time.sleep(40)
+          stick.succeed("pgrep -u root -f calamares")
+          stick.screenshot("3-installer-welcome")
+
+      # From here on the test only looks: it walks through the installer's
+      # pages with the keyboard and takes a picture of each. Nothing below
+      # can fail the test (and nothing is installed: it stops at the summary,
+      # before the button that would). The install itself is the other test.
+      def press(key, pause=6):
+          stick.send_key(key)
+          time.sleep(pause)
+
+      def as_given(arguments):
+          return arguments
+
+      def click(x, y):
+          """Put the pointer at a place on the 1280x800 screen and click."""
+          for event in (
+              [{"type": "abs", "data": {"axis": "x", "value": int(x * 32767 / 1280)}},
+               {"type": "abs", "data": {"axis": "y", "value": int(y * 32767 / 800)}}],
+              [{"type": "btn", "data": {"down": True, "button": "left"}}],
+              [{"type": "btn", "data": {"down": False, "button": "left"}}],
+          ):
+              assert stick.qmp_client is not None
+              stick.qmp_client.send("input-send-event", as_given({"events": event}))
+              time.sleep(0.3)
+
+      try:
+          # The installer's window, in the middle of the screen: a click on
+          # its title gives it the keyboard.
+          click(640, 110)
+          time.sleep(2)
+          press("alt-n")
+          stick.screenshot("4-installer-place")
+          press("alt-n")
+          stick.screenshot("5-installer-keyboard")
+          press("alt-n")
+          stick.screenshot("6-installer-you-empty")
+          stick.send_chars("Ada Lovelace\t")
+          time.sleep(2)
+          stick.send_chars("\t\t")
+          stick.send_chars("${password}\t${password}\t")
+          time.sleep(3)
+          stick.screenshot("7-installer-you")
+          press("alt-n", pause=20)
+          stick.screenshot("8-installer-disk")
+          print(stick.succeed("tail -n 60 /root/.cache/calamares/session.log || true"))
+      except Exception as problem:  # noqa: BLE001
+          print(f"the walk through the installer's pages stopped: {problem}")
+
+      stick.shutdown()
+    '';
+  };
+
+  # (b) Tlonix is installed on an empty, encrypted disk, with no network;
+  # that disk then starts by itself, asks for the passphrase, and reaches the
+  # desktop.
+  #
+  # The installer's window is not driven here. Its job, the file that writes
+  # configuration.nix and flake.nix and installs, is run as the installer
+  # runs it, with the answers above in place of the pages
+  # (without-the-window/). What the pages do before the job is done by hand,
+  # the way they do it: a partition for starting (FAT, 1 GiB, mounted on
+  # /boot) and the rest encrypted with LUKS2, ext4 inside, the opened device
+  # named after its UUID; and what the pages do after it: the password.
+  install = pkgs.testers.runNixOSTest {
+    name = "tlonix-image-install";
+    nodes = { };
+    globalTimeout = 2 * 3600;
+    testScript = ''
+      import json
+      ${prelude}
+      answers = json.loads(${builtins.toJSON (builtins.toJSON answers)})
+
+      stick = create_machine("${
+        computer {
+          memory = 6144;
+          more = stickAsDisc ++ disk;
+        }
+      }", name="stick")
+      stick.start()
+      stick.wait_for_unit("multi-user.target")
+      # The desktop is not needed for this, and drawing it without a graphics
+      # card would take two of the four cores from the install.
+      stick.succeed("systemctl stop display-manager.service")
+      stick.fail("ip route get 1.1.1.1")
+
+      with subtest("the disk is laid out as the installer lays it out, encrypted"):
+          stick.succeed(
+              "parted --script /dev/vda -- mklabel gpt mkpart EFI fat32 1MiB 1025MiB set 1 esp on mkpart root 1025MiB 100%",
+              "udevadm settle",
+              "mkfs.fat -F 32 -n EFI /dev/vda1",
+              "echo -n '${passphrase}' | cryptsetup luksFormat --type luks2 --batch-mode /dev/vda2 --key-file -",
+          )
+          uuid = stick.succeed("cryptsetup luksUUID /dev/vda2").strip()
+          mapper = f"luks-{uuid}"
+          stick.succeed(
+              f"echo -n '${passphrase}' | cryptsetup open /dev/vda2 {mapper} --key-file -",
+              f"mkfs.ext4 -q /dev/mapper/{mapper}",
+              f"mount /dev/mapper/{mapper} /mnt",
+              "mkdir /mnt/boot",
+              "mount -o fmask=0077,dmask=0077 /dev/vda1 /mnt/boot",
+          )
+          answers["partitions"] = [
+              {"device": "/dev/vda1", "mountPoint": "/boot", "fs": "fat32", "fsName": "fat32", "claimed": True,
+               "uuid": stick.succeed("blkid -s UUID -o value /dev/vda1").strip()},
+              {"device": "/dev/vda2", "mountPoint": "/", "fs": "ext4", "fsName": "luks2", "claimed": True,
+               "uuid": uuid, "luksMapperName": mapper},
+          ]
+          stick.succeed("cat > /tmp/answers.json << 'ANSWERS'\n" + json.dumps(answers, indent=2) + "\nANSWERS")
+
+      with subtest("the installer's job writes the machine down and installs it, with no network"):
+          print(stick.succeed(
+              "${python}/bin/python3 -B /etc/tlonix-test/without-the-window/run-job.py ${job} /tmp/answers.json 2>&1"
+          ))
+
+      with subtest("what it wrote: the template's flake, a lock for this very image, your answers"):
+          stick.succeed("cmp /mnt/etc/nixos/flake.nix ${installer.settings}/share/tlonix-installer/flake.nix")
+          stick.succeed("cmp /mnt/etc/nixos/flake.lock ${installer.settings}/share/tlonix-installer/flake.lock")
+          stick.succeed("stat -c %a /mnt/etc/nixos/flake.nix /mnt/etc/nixos/flake.lock /mnt/etc/nixos/configuration.nix | sort -u | grep -qx 644")
+          print(stick.succeed("cat /mnt/etc/nixos/configuration.nix /mnt/etc/nixos/hardware-configuration.nix"))
+          stick.succeed(
+              "grep -q 'networking.hostName = \"analytical-engine\"' /mnt/etc/nixos/configuration.nix",
+              "grep -q 'time.timeZone = \"Europe/Lisbon\"' /mnt/etc/nixos/configuration.nix",
+              "grep -q 'i18n.defaultLocale = \"en_GB.UTF-8\"' /mnt/etc/nixos/configuration.nix",
+              "grep -q 'LC_TIME = \"pt_PT.UTF-8\"' /mnt/etc/nixos/configuration.nix",
+              "grep -q 'layout = \"pt\"' /mnt/etc/nixos/configuration.nix",
+              "grep -q 'users.users.\"ada\"' /mnt/etc/nixos/configuration.nix",
+              "grep -q 'description = \"Ada Lovelace\"' /mnt/etc/nixos/configuration.nix",
+              "grep -q 'services.displayManager.autoLogin.user = \"ada\"' /mnt/etc/nixos/configuration.nix",
+              "grep -q 'boot.loader.systemd-boot.enable = true' /mnt/etc/nixos/configuration.nix",
+              f"grep -q 'boot.initrd.luks.devices.\"{mapper}\"' /mnt/etc/nixos/hardware-configuration.nix",
+          )
+          stick.succeed("test -e /mnt/nix/var/nix/profiles/system/sw/bin/tlonix-look")
+          # Nobody can log in as the administrator; "ada" uses sudo.
+          stick.succeed("grep -q '^root:!' /mnt/etc/shadow")
+
+      with subtest("the password is set, as the installer's last step sets it"):
+          stick.succeed("nixos-enter --root /mnt -c \"echo 'ada:${password}' | chpasswd\"")
+          stick.succeed("grep -q '^ada:\\$' /mnt/etc/shadow")
+
+      # So that this test can ask the installed machine questions, the test
+      # driver's back door is added to what the job wrote, and the same
+      # command the job ran is run once more.
+      with subtest("the same machine again, with the test's back door"):
+          stick.succeed(
+              "printf '%s\\n' '{ modulesPath, ... }:' '{ imports = [ (modulesPath + \"/testing/test-instrumentation.nix\") ]; }' > /mnt/etc/nixos/back-door.nix",
+              "sed -i 's|^      ./hardware-configuration.nix$|      ./hardware-configuration.nix ./back-door.nix|' /mnt/etc/nixos/configuration.nix",
+              "grep -q back-door.nix /mnt/etc/nixos/configuration.nix",
+          )
+          print(stick.succeed("${install} 2>&1"))
+
+      stick.succeed("umount -R /mnt", f"cryptsetup close {mapper}")
+      stick.shutdown()
+
+      installed = create_machine("${
+        computer {
+          memory = 4096;
+          more = disk;
+        }
+      }", name="installed")
+      installed.start()
+
+      with subtest("the disk starts by itself and asks for the passphrase"):
+          installed.wait_for_console_text("passphrase for")
+          time.sleep(2)
+          installed.screenshot("1-asks-for-the-passphrase")
+          installed.send_console("${passphrase}\n")
+
+      with subtest("it reaches the Tlonix desktop, as Ada, with Virgil running"):
+          desktop_is_up(installed, "ada")
+          installed.succeed("grep -q '^VARIANT_ID=tlonix$' /etc/os-release")
+          installed.succeed("hostname | grep -qx analytical-engine")
+          installed.succeed("getent passwd ada | grep -q 'Ada Lovelace'")
+          installed.succeed("id -nG ada | grep -qw wheel")
+
+      with subtest("the disk is encrypted and the place is the one chosen"):
+          installed.succeed(f"findmnt -no SOURCE / | grep -qx /dev/mapper/{mapper}")
+          installed.succeed(f"cryptsetup status {mapper} | grep -q 'type: *LUKS2'")
+          installed.succeed("lsblk -no TYPE /dev/vda2 | grep -qx crypt || lsblk -no TYPE /dev/vda | grep -qx crypt")
+          installed.succeed("timedatectl show -p Timezone --value | grep -qx Europe/Lisbon")
+          installed.succeed("grep -qx 'LANG=en_GB.UTF-8' /etc/locale.conf", "grep -qx 'LC_TIME=pt_PT.UTF-8' /etc/locale.conf")
+          installed.succeed("localectl status | grep -q 'X11 Layout: pt'")
+
+      with subtest("the machine is a flake its owner can read"):
+          installed.succeed("su - ada -c 'test -r /etc/nixos/flake.nix -a -r /etc/nixos/flake.lock -a -r /etc/nixos/configuration.nix'")
+          installed.succeed("su - ada -c 'test ! -w /etc/nixos/flake.nix'")
+          installed.succeed("bootctl status 2>/dev/null | grep -qi 'systemd-boot'")
+          installed.succeed("test -x /run/current-system/sw/bin/firefox")
+
+      time.sleep(60)
+      installed.screenshot("2-installed-desktop")
+      installed.shutdown()
+    '';
+  };
+}

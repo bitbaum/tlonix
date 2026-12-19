@@ -1,0 +1,71 @@
+/*
+ * The installer in Tlonix's night colours: the ground of the sky, pale ink,
+ * and one gold for what is chosen or about to happen.
+ *
+ *   ground   #0b0d12      raised   #151922      line   #2a303c
+ *   ink      #ece8df      quiet    #a4a4ae      gold   #e8c07a (ink on it: #0c1422)
+ */
+
+QWidget {
+    background-color: #0b0d12;
+    color: #ece8df;
+    selection-background-color: #e8c07a;
+    selection-color: #0c1422;
+}
+
+QLabel { background: transparent; }
+QToolTip { background-color: #151922; color: #ece8df; border: 1px solid #2a303c; }
+
+QPushButton {
+    background-color: #151922;
+    border: 1px solid #2a303c;
+    border-radius: 4px;
+    padding: 6px 14px;
+}
+QPushButton:hover, QPushButton:focus { border-color: #e8c07a; }
+QPushButton:pressed { background-color: #2a303c; }
+QPushButton:disabled { color: #5b606b; border-color: #1c212b; }
+/* The step forward is the one gold button. */
+#view-button-next:enabled { background-color: #e8c07a; color: #0c1422; border-color: #e8c07a; }
+
+QLineEdit, QComboBox, QSpinBox, QPlainTextEdit, QTextEdit, QListView, QTreeView, QTableView {
+    background-color: #151922;
+    border: 1px solid #2a303c;
+    border-radius: 4px;
+    padding: 4px 6px;
+}
+QLineEdit:focus, QComboBox:focus, QSpinBox:focus, QListView:focus, QTreeView:focus { border-color: #e8c07a; }
+QComboBox QAbstractItemView { background-color: #151922; border: 1px solid #2a303c; }
+QListView::item:selected, QTreeView::item:selected, QTableView::item:selected,
+QComboBox QAbstractItemView::item:selected { background-color: #e8c07a; color: #0c1422; }
+QHeaderView::section { background-color: #151922; color: #a4a4ae; border: 0; padding: 4px 6px; }
+
+QCheckBox, QRadioButton { background: transparent; spacing: 8px; }
+QCheckBox::indicator, QRadioButton::indicator {
+    width: 14px; height: 14px;
+    background-color: #151922;
+    border: 1px solid #5b606b;
+}
+QCheckBox::indicator { border-radius: 3px; }
+QRadioButton::indicator { border-radius: 8px; }
+QCheckBox::indicator:checked, QRadioButton::indicator:checked { background-color: #e8c07a; border-color: #e8c07a; }
+QCheckBox::indicator:focus, QRadioButton::indicator:focus { border-color: #e8c07a; }
+
+QProgressBar {
+    background-color: #151922;
+    border: 1px solid #2a303c;
+    border-radius: 4px;
+    text-align: center;
+    color: #ece8df;
+}
+QProgressBar::chunk { background-color: #8a7347; border-radius: 3px; }
+
+QScrollBar:vertical { background: #0b0d12; width: 10px; }
+QScrollBar:horizontal { background: #0b0d12; height: 10px; }
+QScrollBar::handle { background: #2a303c; border-radius: 4px; min-height: 24px; min-width: 24px; }
+QScrollBar::add-line, QScrollBar::sub-line { width: 0; height: 0; }
+
+QGroupBox { border: 1px solid #2a303c; border-radius: 4px; margin-top: 12px; padding-top: 8px; }
+QGroupBox::title { subcontrol-origin: margin; left: 8px; color: #a4a4ae; }
+
+#sidebarApp, #logoApp { background-color: #0b0d12; }

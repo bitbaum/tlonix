@@ -1,0 +1,80 @@
+What Tlonix changes in the job NixOS's installer runs (the "nixos" module of
+calamares-nixos-extensions, as packaged in nixpkgs). Applied when the
+installer is built; if NixOS changes the lines around these, the build stops
+here instead of installing something else.
+
+  1. configuration.nix starts by saying what stands beside it.
+  2. Someone who ticks "log in automatically" is logged in to the desktop,
+     not to a text console.
+  3. flake.nix (the project's template, unchanged) and flake.lock are written
+     beside configuration.nix, and the three files are made readable.
+  4. The system that is installed is that flake's, with the lock as written.
+
+--- a/main.py
++++ b/main.py
+@@ -21,6 +21,12 @@
+ # They are adapted from the default config generated from the nixos-generate-config command.
+ 
+ cfghead = """\
++# Written by the Tlonix installer: this computer's disks, its name, yours,
++# your keyboard and your time zone. flake.nix, beside this file, adds Tlonix
++# to it. After a change to either:
++#
++#   sudo nixos-rebuild switch --flake /etc/nixos#tlonix
++#
+ # Edit this configuration file to define what should be installed on
+ # your system. Help is available in the configuration.nix(5) man page, on
+ # https://search.nixos.org/options and in the NixOS manual (`nixos-help`).
+@@ -911,14 +917,8 @@
+         catenate(variables, "username", gs.value("username"))
+         catenate(variables, "fullname", fullname)
+         catenate(variables, "groups", (" ").join(['"' + s + '"' for s in groups]))
+-        if (
+-            gs.value("autoLoginUser") is not None
+-            and gs.value("packagechooser_packagechooser") is not None
+-            and gs.value("packagechooser_packagechooser") != ""
+-        ):
++        if gs.value("autoLoginUser") is not None:
+             cfg += cfgautologin
+-        elif gs.value("autoLoginUser") is not None:
+-            cfg += cfgautologintty
+ 
+     if gs.value("packagechooser_packagechooser") != "":
+         cfg += cfgfirefox
+@@ -1044,6 +1044,24 @@
+     # Write the configuration.nix file
+     libcalamares.utils.host_env_process_output(["cp", "/dev/stdin", config], None, cfg)
+ 
++    # Tlonix: the machine is a flake. flake.nix is the project's template,
++    # unchanged; flake.lock names the NixOS and the Tlonix this image was
++    # built from, which the image carries, so nothing has to be fetched.
++    for name in ["flake.nix", "flake.lock"]:
++        with open(os.path.join("@tlonix@", name), "r") as f:
++            libcalamares.utils.host_env_process_output(
++                ["cp", "/dev/stdin", os.path.join(root_mount_point, "etc/nixos", name)],
++                None,
++                f.read(),
++            )
++    # Anyone on the machine may read what it is made of (the guide does, as
++    # you); only the administrator may change it. No secret is in these files.
++    libcalamares.utils.host_env_process_output(
++        ["chmod", "644", config]
++        + [os.path.join(root_mount_point, "etc/nixos", name) for name in ["flake.nix", "flake.lock"]],
++        None,
++    )
++
+     status = _("Installing NixOS")
+     libcalamares.job.setprogress(INSTALL_PROGRESS_START)
+ 
+@@ -1062,6 +1080,11 @@
+         [
+             "nixos-install",
+             "--no-root-passwd",
++            "--no-channel-copy",
++            "--flake",
++            os.path.join(root_mount_point, "etc/nixos") + "#tlonix",
++            # The lock the installer wrote is used as it is.
++            "--no-update-lock-file",
+             "--root",
+             root_mount_point,
+             "--log-format",

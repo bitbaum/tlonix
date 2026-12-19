@@ -1,0 +1,101 @@
+name: Release the image
+
+# Builds the image (nix build .#iso) and attaches it, with its SHA-256, to a
+# release on GitHub marked as a pre-release. Started by hand only, from main:
+# the flake.lock the installer writes names the commit the image was built
+# from, and an installed machine must be able to find that commit later.
+#
+# GitHub takes no file over 2 GiB in a release, and the image is larger. It
+# is attached in parts, with the checksum of the whole and of each part;
+# docs/install.md says how to put them together and check the result.
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "The release's tag and name"
+        required: true
+        default: "v0.2.0-preview"
+
+concurrency:
+  group: release-iso
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: build and attach
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install Nix, with room on the disk
+        run: bash distro/ci/install-nix.sh image
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+
+      - name: Build the image
+        run: nix build .#iso -L -o result
+
+      # Parts under GitHub's limit, their checksums, the checksum of the
+      # whole; and the parts joined again, to see that they give the image.
+      - name: The files of the release
+        id: files
+        run: |
+          set -euo pipefail
+          iso="$(ls result/iso/*.iso)"
+          bash distro/ci/image-files.sh "$iso" "$RUNNER_TEMP/release"
+          echo "name=$(basename "$iso")" >> "$GITHUB_OUTPUT"
+          echo "size=$(stat -L -c %s "$iso")" >> "$GITHUB_OUTPUT"
+          echo "dir=$RUNNER_TEMP/release" >> "$GITHUB_OUTPUT"
+
+      - name: Write what the release says
+        env:
+          NAME: ${{ steps.files.outputs.name }}
+          SIZE: ${{ steps.files.outputs.size }}
+          DIR: ${{ steps.files.outputs.dir }}
+        run: |
+          set -euo pipefail
+          {
+            echo "A preview of Tlonix as an image: start a computer from it, try the desktop without touching the disk, install it."
+            echo
+            echo "**Status.** Tested in virtual machines only (the checks \`live\` and \`install\` of this repository). Real hardware tried: none yet. For computers that start with UEFI; Secure Boot has to be off."
+            echo
+            echo "The image is $(numfmt --to=iec-i --suffix=B "$SIZE") ($SIZE bytes), built from commit $GITHUB_SHA."
+            if ls "$DIR"/*.part-* >/dev/null 2>&1; then
+              echo "GitHub takes no file over 2 GiB, so it is attached in parts. Download every part and the two \`.sha256\` files into one folder, then:"
+              echo
+              echo '```sh'
+              echo "sha256sum -c $NAME.parts.sha256"
+              echo "cat $NAME.part-* > $NAME"
+              echo "sha256sum -c $NAME.sha256"
+              echo '```'
+            else
+              echo "Download it and \`$NAME.sha256\` into one folder, then:"
+              echo
+              echo '```sh'
+              echo "sha256sum -c $NAME.sha256"
+              echo '```'
+            fi
+            echo
+            echo "Each check must end in \`OK\`. How to write the image to a USB stick, what the installer asks and what it does to the disk: [docs/install.md](https://github.com/$GITHUB_REPOSITORY/blob/$GITHUB_SHA/docs/install.md)."
+          } > "$RUNNER_TEMP/notes.md"
+          cat "$RUNNER_TEMP/notes.md"
+
+      - name: Attach it to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+          DIR: ${{ steps.files.outputs.dir }}
+        run: |
+          set -euo pipefail
+          if ! gh release view "$TAG" >/dev/null 2>&1; then
+            gh release create "$TAG" --target "$GITHUB_SHA" --prerelease --title "$TAG" --notes-file "$RUNNER_TEMP/notes.md"
+          else
+            gh release edit "$TAG" --prerelease --notes-file "$RUNNER_TEMP/notes.md"
+          fi
+          gh release upload "$TAG" "$DIR"/* --clobber
+          gh release view "$TAG"

@@ -4,6 +4,8 @@
 #   bash distro/ci/install-nix.sh        # Nix, with flakes
 #   bash distro/ci/install-nix.sh kvm    # and open /dev/kvm, for the tests
 #                                        # that boot a virtual machine
+#   bash distro/ci/install-nix.sh image  # the same, and more room on the
+#                                        # disk, for building the image
 #
 # A script and not an action from the Marketplace: this organisation runs
 # only its own actions, GitHub's and verified ones, and the usual Nix
@@ -26,7 +28,7 @@ system-features = nixos-test benchmark big-parallel kvm
 max-jobs = auto
 CONF
 
-if [ "${1:-}" = kvm ]; then
+if [ "${1:-}" = kvm ] || [ "${1:-}" = image ]; then
   # GitHub's Linux runners have /dev/kvm, closed to the runner's user and to
   # Nix's build users. Open it, so the machine runs on the processor instead
   # of being emulated.
@@ -40,6 +42,15 @@ if [ "${1:-}" = kvm ]; then
   # A whole desktop system is about 8 GiB in the Nix store. Make room by
   # removing two toolchains the runner brings that nothing here uses.
   sudo rm -rf /usr/local/lib/android /usr/share/dotnet
+  if [ "${1:-}" = image ]; then
+    # The image is the system (11 GiB), packed (5), wrapped as one file (5),
+    # and then installed on a virtual disk (10). More of what the runner
+    # brings and nothing here uses goes: other languages' toolchains, and
+    # the container images.
+    sudo rm -rf /opt/ghc /usr/local/.ghcup /usr/share/swift /opt/hostedtoolcache/CodeQL \
+      /usr/local/share/boost /usr/lib/jvm /usr/local/julia* /usr/share/miniconda /opt/microsoft /opt/google
+    sudo docker image prune --all --force >/dev/null 2>&1 || true
+  fi
   df -h / | tail -1
 fi
 

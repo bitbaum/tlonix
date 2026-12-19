@@ -1,0 +1,45 @@
+# How the installer looks and what it calls things: Tlonix's night colours
+# (the ground of the sky, one gold), the emblem, and the project's own pages
+# on GitHub behind the two buttons of the first page.
+#
+# NixOS's installer offers to send the log of a failed install to a public
+# paste service. This one has no such address: the log stays on the machine.
+---
+componentName:  tlonix
+
+welcomeStyleCalamares:   false
+welcomeExpandingLogo:   true
+
+windowExpanding:    normal
+windowSize: 900px,600px
+windowPlacement: center
+
+sidebar: widget
+navigation: widget
+
+strings:
+    productName:         Tlonix
+    shortProductName:    Tlonix
+    version:             0.2 preview
+    shortVersion:        0.2
+    versionedName:       Tlonix 0.2 preview
+    shortVersionedName:  Tlonix 0.2
+    bootloaderEntryName: Tlonix
+    productUrl:          https://github.com/bitbaum/tlonix
+    supportUrl:          https://github.com/bitbaum/tlonix/blob/main/docs/install.md
+    knownIssuesUrl:      https://github.com/bitbaum/tlonix/issues
+    releaseNotesUrl:     https://github.com/bitbaum/tlonix/releases
+
+images:
+    productIcon:         "emblem.svg"
+    productLogo:         "emblem.png"
+    productWelcome:      "welcome.png"
+
+style:
+   SidebarBackground:        "#0b0d12"
+   SidebarText:              "#a4a4ae"
+   SidebarTextCurrent:       "#0c1422"
+   SidebarBackgroundCurrent: "#e8c07a"
+
+slideshow:               "show.qml"
+slideshowAPI: 2

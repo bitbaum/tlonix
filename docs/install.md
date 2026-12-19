@@ -1,12 +1,193 @@
-# Install Tlonix 0.1
+# Install Tlonix
 
-Tlonix 0.1 is the first version somebody other than its author can install.
-This page says what you get, the exact commands, how to check each thing it
-claims, and how to undo it.
+There are two ways to get Tlonix, and this page gives both, with the exact
+commands, how to check each thing it claims, and how to undo it.
+
+- **The image** (a preview). Download one file, write it to a USB stick and
+  start a computer from it. You are on the Tlonix desktop, and nothing on the
+  computer has been touched. If you like it, one icon installs it.
+- **On a computer that already runs NixOS** (0.1). Three commands turn it
+  into Tlonix. See "All of Tlonix, on NixOS" below.
+
+The sky by itself also works on any Linux with a Plasma 6 desktop. See "Only
+the sky, on any Plasma 6 desktop".
+
+## The image: download, write, start, try, install
+
+### Where it stands
+
+The image is a preview, and this is what has and has not been done with it:
+
+- It is started and installed in virtual machines, by two tests that run
+  again when the image changes (`live` and `install`, see the end of this
+  page).
+- Real hardware it has been tried on: none yet. If you try it, you are the
+  first, and what you find is worth an
+  [issue](https://github.com/bitbaum/tlonix/issues).
+- The installer's job (writing the description of your machine and
+  installing it on an encrypted disk, with no network) is run by the test.
+  Its window is not clicked through to the end by any test: the pages were
+  looked at in pictures of the screen, and the test stops before the button
+  that installs.
+
+Install it on a computer whose disk you can afford to lose, or try it without
+installing.
+
+### What you need
+
+- A computer with a 64-bit Intel or AMD processor that starts with UEFI. That
+  is nearly every one made since about 2012. Installing on an older computer
+  that starts with BIOS is untried: the stick starts there and says so.
+- Secure Boot switched off in the computer's firmware settings. See "Secure
+  Boot" below.
+- A USB stick of 8 GB or more. Everything on it is erased.
+- To install: a disk with 20 GiB or more, and 3 GiB of memory. The installer
+  checks both. The test machines have 6 GiB of memory while installing and 4
+  after.
+- No network is needed to try it or to install it. Everything an installed
+  machine is built from is on the stick.
+
+### 1. Download
+
+The image is attached to the release named `v0.2.0-preview` on
+[the releases page](https://github.com/bitbaum/tlonix/releases). If that page
+has no such release, the image has not been published yet; "Build the image
+yourself" below is then the way to get it.
+
+GitHub takes no file of 2 GiB or more in a release and the image is larger,
+so it comes in parts. Download every file of the release into one empty
+folder:
+
+- `tlonix-0.2.0-preview-x86_64.iso.part-aa`, `.part-ab` and so on: the image.
+- `tlonix-0.2.0-preview-x86_64.iso.parts.sha256`: the checksum of each part.
+- `tlonix-0.2.0-preview-x86_64.iso.sha256`: the checksum of the whole image.
+
+### 2. Put it together and check it
+
+In a terminal, in that folder:
+
+```sh
+sha256sum -c tlonix-0.2.0-preview-x86_64.iso.parts.sha256
+cat tlonix-0.2.0-preview-x86_64.iso.part-* > tlonix-0.2.0-preview-x86_64.iso
+sha256sum -c tlonix-0.2.0-preview-x86_64.iso.sha256
+```
+
+The first command says `OK` for every part: each arrived whole. The second
+joins them into the image. The third says
+`tlonix-0.2.0-preview-x86_64.iso: OK`: the image is, byte for byte, the one
+that was built. If any line says `FAILED`, download that file again.
+
+The checksum tells you the download is intact. It comes from the same place
+as the image, so it does not prove who made it. The image is not signed yet.
+
+### 3. Write it to the stick
+
+Plug the stick in and find its name:
+
+```sh
+lsblk -o NAME,SIZE,MODEL,TRAN
+```
+
+The stick is the line that says `usb` and has the stick's size, for example
+`sdb`. Be sure: the next command erases whatever you name. With `sdX`
+replaced by that name:
+
+```sh
+sudo dd if=tlonix-0.2.0-preview-x86_64.iso of=/dev/sdX bs=4M conv=fsync status=progress
+```
+
+On Windows or macOS, any program that writes an image to a USB stick as it
+is does the same. We have tried none of them.
+
+### 4. Start the computer from the stick
+
+Leave the stick in and restart. Most computers start from their own disk
+unless told otherwise: press the key the computer shows while starting (often
+F12, F9, Esc or F2) and choose the stick. A menu appears, and the first line
+starts Tlonix. If the computer refuses the stick, Secure Boot is probably
+still on.
+
+### 5. Try it
+
+You arrive on the Tlonix desktop with nobody asking for a password: the sky,
+the colours, Virgil with his welcome. All of it runs from the stick and from
+memory. The computer's disk is left alone, nothing on it is mounted, and when
+you shut down and pull the stick out, the computer is as it was.
+
+Two things differ from an installed Tlonix:
+
+- The stick does not know where you are, so its sky is London's until you
+  choose a time zone in System Settings. The installer asks for yours.
+- What you change is gone when you shut down.
+
+### 6. Install it
+
+Open "Install Tlonix", the one icon on the desktop. It asks five things, one page each, and
+changes nothing before the last:
+
+1. **Language.**
+2. **Where you are**, as a time zone. Tlonix takes the place of its sky from
+   it.
+3. **Keyboard.**
+4. **You**: your name, a name for the computer, and one password. There is
+   no separate administrator account: you use your own password for changes
+   to the system.
+5. **The disk.** Choose "Erase disk" to give Tlonix the whole disk.
+   "Encrypt system" is already ticked. Choose a passphrase and type it
+   twice.
+
+Then a summary shows what will happen, and "Install" does it. It builds your
+machine from what is on the stick, so it needs no network.
+
+**About the passphrase.** With the disk encrypted, whoever takes the computer
+or the disk cannot read it. The computer asks for the passphrase every time
+it starts, before anything else. Nobody can recover it: without it,
+everything on the disk is lost. You can untick "Encrypt system". We do not
+suggest it.
+
+When it has finished, restart and pull the stick out. The computer asks for
+the passphrase, and then you are on your own Tlonix desktop.
+
+### What is on the computer afterwards
+
+NixOS, with Tlonix switched on, described by four files in `/etc/nixos`:
+
+- `flake.nix` says: this machine is NixOS, with Tlonix. It is the same file
+  the three commands under "All of Tlonix, on NixOS" write.
+- `configuration.nix` holds your answers: the computer's name, your time
+  zone, language, keyboard and user.
+- `hardware-configuration.nix` describes the disk, and how it is unlocked.
+- `flake.lock` names the exact version of NixOS and of Tlonix the image was
+  built from.
+
+From there it is a Tlonix like any other, and the rest of this page applies:
+"Check it", "The one network call", "Undo".
+
+### Secure Boot
+
+Secure Boot is a setting of the computer's firmware that only starts systems
+signed with a key it knows. The image and the installed system are not
+signed, so it has to be off, both to start the stick and afterwards. Signing
+the installed system with your own keys (the NixOS project for that is
+called lanzaboote) is planned and is not in this preview.
+
+### Build the image yourself
+
+With [Nix](https://nixos.org/download/) and a copy of
+[the repository](https://github.com/bitbaum/tlonix), in its folder:
+
+```sh
+nix build .#iso
+```
+
+The image is then `result/iso/tlonix-0.2.0-preview-x86_64.iso`. Building it
+downloads the whole desktop, about 11 GiB, and needs room for the image twice
+over besides.
 
 ## What 0.1 is
 
-Two things you can use today:
+0.1 is what you add to a NixOS you already have. Three things you can use
+today:
 
 - **Tlonix on top of NixOS.** If your computer runs NixOS, three lines turn
   it into Tlonix: the KDE Plasma 6 desktop, the sky as its wallpaper, and
@@ -21,9 +202,9 @@ Two things you can use today:
 
 ## What 0.1 is not
 
-- There is no installer image yet. You cannot put Tlonix on a USB stick and
-  install it on an empty computer. You install NixOS first, with NixOS's own
-  installer, and then add Tlonix.
+- It is not the image. 0.1 is added to a NixOS that is already installed;
+  the image above, which installs Tlonix on an empty computer, is a preview
+  of the version after it.
 - Virgil changes the settings he knows (32 of them, from text size to the
   World) and installs apps, and nothing else. He does nothing you did not
   ask for, and nothing to the system without your password.
@@ -184,7 +365,8 @@ It is Tlonix:
 grep VARIANT /etc/os-release
 ```
 
-The answer names Tlonix. It is still NixOS underneath, and says that too.
+The answer names Tlonix. It is still NixOS underneath, and says that where
+programs ask: `grep ^ID= /etc/os-release` answers `ID=nixos`.
 
 The sky is installed, and it is your wallpaper:
 
@@ -337,6 +519,19 @@ System Settings, and Tlonix leaves your choice alone.
 - Our test machines have no network, so the weather request itself is not
   exercised by a test. Its address and its switch are checked by reading
   the code.
+- The image has been started and installed in virtual machines only, under
+  UEFI, with Secure Boot off. No real computer yet, no BIOS, no Windows or
+  macOS program for writing the stick.
+- The installer's window is not clicked through by a test. Its job is run
+  with answers given to it directly, on a disk laid out by hand the way the
+  installer lays it out: one partition for starting, the rest encrypted.
+  "Install alongside", "Replace a partition" and "Manual partitioning" are
+  the installer's own and untried here.
+- On a machine installed from the image, no test has yet rebuilt the system
+  afterwards (`nixos-rebuild`): that asks GitHub for Tlonix's source, and the
+  test machines have no network.
+- The image is not signed. Its checksum shows the download is intact, not
+  who made it.
 
 ## Where each command on this page was run
 
@@ -353,6 +548,18 @@ System Settings, and Tlonix leaves your choice alone.
   the `desktop` test, which has it on the machine under its own name,
   `tlonix-install-sky`, because that machine has no network for `nix run`.
 - The two `nix build` checks: in the same workflow, on Intel/AMD and on ARM.
+- `nix build .#iso`, the two `sha256sum -c` commands and the `cat` that joins
+  the parts, `lsblk` and `dd`: in the workflow `.github/workflows/image.yml`,
+  on the image as it would be released. There the stick is a file standing
+  in for one, and what `dd` wrote is read back and compared.
+- Starting from the stick and trying it: by the test called `live`, which
+  starts the image as a USB stick in a virtual machine with UEFI firmware,
+  waits for the desktop, the sky and Virgil, and opens the installer from
+  its icon.
+- Installing: by the test called `install`, on a virtual machine with an
+  empty disk and no network card. It runs the installer's job, starts the
+  machine from its disk, types the passphrase, and waits for the desktop of
+  the person it was installed for.
 
 All of them run again on every change to Tlonix. The reference for every
 option, everything the module changes and how the tests work is
