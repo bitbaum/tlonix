@@ -46,6 +46,13 @@
         services.displayManager.sddm.wayland.enable = true;
       };
 
+      # Two sound outputs for Virgil to choose between (the machine has no sound card).
+      environment.etc."tlonix-test/two-sinks.sh".text = ''
+        for name in tlonix_one tlonix_two; do
+          ${pkgs.pipewire}/bin/pw-cli create-node adapter "{ factory.name=support.null-audio-sink node.name=$name media.class=Audio/Sink object.linger=1 audio.position=[FL FR] }"
+        done
+      '';
+
       # The installer a person on another distribution gets with `nix run`;
       # here it is put on the machine, which has no network to fetch it.
       environment.systemPackages = [ packages.install-sky ];
@@ -169,6 +176,61 @@
           machine.screenshot("virgil")
           # Out of the way of the pictures below.
           machine.succeed("${asAlice "busctl --user call com.tlonix.Guide /com/tlonix/Guide com.tlonix.Guide Toggle"}")
+
+      with subtest("Virgil on real devices: a sound output, the power mode, and a resolution that goes back by itself"):
+          import json
+          # Two sound outputs (the machine has no sound card): Virgil moves
+          # the default to the other one and Undo moves it back.
+          machine.succeed("${asAlice "sh /etc/tlonix-test/two-sinks.sh"}")
+          machine.wait_until_succeeds("${asAlice "pw-dump | grep -q tlonix_two"}", timeout=30)
+          before = json.loads(machine.succeed("${asAlice "tlonix-guide get audioOutput"}"))["value"]
+          other = "tlonix_one" if before == "tlonix_two" else "tlonix_two"
+          machine.succeed("${asAlice "tlonix-guide try audioOutput OTHER"}".replace("OTHER", other))
+          machine.wait_until_succeeds("${asAlice "wpctl inspect @DEFAULT_AUDIO_SINK@ | grep -q OTHER"}".replace("OTHER", other), timeout=15)
+          machine.succeed("${asAlice "tlonix-guide undo"}")
+          if before:
+              machine.wait_until_succeeds("${asAlice "wpctl inspect @DEFAULT_AUDIO_SINK@ | grep -q BEFORE"}".replace("BEFORE", before), timeout=15)
+
+          # The power mode, through power-profiles-daemon, and back.
+          if machine.execute("powerprofilesctl get")[0] == 0:
+              was = machine.succeed("powerprofilesctl get").strip()
+              machine.succeed("${asAlice "tlonix-guide try powerProfile power-saver"}")
+              machine.wait_until_succeeds("powerprofilesctl get | grep -qx power-saver", timeout=15)
+              machine.succeed("${asAlice "tlonix-guide undo"}")
+              machine.wait_until_succeeds(f"powerprofilesctl get | grep -qx {was}", timeout=15)
+          else:
+              print("no power-profiles-daemon on this machine: the power mode is not offered")
+
+          # A resolution nobody says to keep goes back after 15 seconds; one
+          # said yes to stays.
+          def mode():
+              outs = json.loads(machine.succeed("${asAlice "kscreen-doctor -j"}"))["outputs"]
+              o = [o for o in outs if o["enabled"] and o["connected"]][0]
+              cur = [m for m in o["modes"] if m["id"] == o["currentModeId"]][0]
+              sizes = sorted({f"{m['size']['width']}x{m['size']['height']}" for m in o["modes"]})
+              return f"{cur['size']['width']}x{cur['size']['height']}", sizes
+          now, sizes = mode()
+          smaller = [s for s in sizes if s != now and s in ("1024x768", "800x600", "1152x864", "1280x720")]
+          if smaller:
+              machine.succeed("${asAlice "tlonix-guide try resolution SIZE"}".replace("SIZE", smaller[0]))
+              machine.sleep(2)
+              assert mode()[0] == smaller[0], mode()[0]
+              machine.succeed("${asAlice "busctl --user call com.tlonix.Guide /com/tlonix/Guide com.tlonix.Guide Open"}")
+              machine.sleep(3)
+              machine.screenshot("virgil-keep-display")
+              machine.sleep(16)
+              assert mode()[0] == now, "the resolution did not go back by itself"
+              machine.succeed("${asAlice "tlonix-guide try resolution SIZE"}".replace("SIZE", smaller[0]))
+              machine.succeed("${asAlice "tlonix-guide confirm"}")
+              machine.sleep(17)
+              assert mode()[0] == smaller[0], "a confirmed resolution went back"
+              machine.succeed("${asAlice "tlonix-guide try resolution SIZE"}".replace("SIZE", now))
+              machine.succeed("${asAlice "tlonix-guide confirm"}")
+              machine.sleep(2)
+              assert mode()[0] == now
+              machine.succeed("${asAlice "busctl --user call com.tlonix.Guide /com/tlonix/Guide com.tlonix.Guide Toggle"}")
+          else:
+              print(f"only one resolution offered ({sizes}): nothing to try")
 
       with subtest("what the sky costs with no graphics card at all (printed, not judged)"):
           # The machine has no graphics card: the wallpaper sees that, says so, and does not move the World.

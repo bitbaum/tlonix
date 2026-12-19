@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="pt-BR" dir="ltr" data-locale="pt-BR" class="no-js">
+<head>
+<base href="../">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mundos · Tlonix</title>
+<meta name="description" content="Mundos: paisagens sob o céu real, iluminadas por ele. Escolha um entre oito, desenhados no seu navegador, e arraste a hora pelo crepúsculo e pela noite. Na área de trabalho do Tlonix: um por dia, em desenvolvimento.">
+<meta name="theme-color" content="#040405">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="img/brand/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="img/brand/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Mundos · Tlonix">
+<meta property="og:description" content="Mundos: paisagens sob o céu real, iluminadas por ele. Escolha um entre oito, desenhados no seu navegador, e arraste a hora pelo crepúsculo e pela noite. Na área de trabalho do Tlonix: um por dia, em desenvolvimento.">
+<meta property="og:url" content="https://tlonix.orangecat.ch/pt-BR/worlds.html">
+<!-- i18n: the same page in each language -->
+<link rel="alternate" hreflang="en" href="https://tlonix.orangecat.ch/worlds.html">
+<link rel="alternate" hreflang="de" href="https://tlonix.orangecat.ch/de/worlds.html">
+<link rel="alternate" hreflang="fr" href="https://tlonix.orangecat.ch/fr/worlds.html">
+<link rel="alternate" hreflang="es" href="https://tlonix.orangecat.ch/es/worlds.html">
+<link rel="alternate" hreflang="pt-BR" href="https://tlonix.orangecat.ch/pt-BR/worlds.html">
+<link rel="alternate" hreflang="x-default" href="https://tlonix.orangecat.ch/worlds.html">
+<meta property="og:image" content="https://tlonix.orangecat.ch/img/brand/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="O logotipo do Tlonix sobre um céu noturno calculado">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="css/sky.css">
+<script src="brand.js"></script>
+<script src="js/tz-places.js"></script>
+<script src="js/astro.js"></script>
+<script src="js/theme.js"></script>
+<script>document.documentElement.classList.replace("no-js", "js")</script>
+<script src="pt-BR/messages.js" defer></script>
+<script src="js/common.js" defer></script>
+<script src="js/music.js" defer></script>
+<script src="js/sky-spec.js" defer></script>
+<script src="js/molecules-data.js" defer></script>
+<script src="js/molecules.js" defer></script>
+<script src="js/place.js" defer></script>
+<script src="js/sky-data.js" defer></script>
+<script src="js/sky.js" defer></script>
+<script src="worlds/adapter.js" defer></script>
+<script src="js/worlds-stage.js" defer></script>
+</head>
+<body>
+<noscript><nav class="wrap noscript-nav" aria-label="Páginas"><a href="pt-BR/index.html">Visão geral</a> · <a href="pt-BR/sky.html">O céu</a> · <a href="pt-BR/guide.html">O guia</a> · <a href="pt-BR/hardware.html">Hardware</a> · <a href="pt-BR/orbis.html">O Orbis</a> · <a href="pt-BR/spiral.html">A espiral</a> · <a href="pt-BR/technology.html">Como funciona</a> · <a href="pt-BR/whitepaper.html">White paper</a> · <a href="pt-BR/manual.html">Manual</a> · <a href="pt-BR/glossary.html">Glossário</a> · <a href="pt-BR/mission.html">Missão</a> · <a href="pt-BR/thesis.html">Para onde isto vai</a> · <a href="pt-BR/library.html">Biblioteca</a> · <a href="pt-BR/install.html">Instalar</a> · <a href="pt-BR/contribute.html">Contribuir</a> · <a href="pt-BR/log.html">Registro</a></nav></noscript>
+
+<main id="main">
+
+<section class="wstage" aria-labelledby="page-title" data-index="Mundos">
+  <div class="sky" data-sky="stage" aria-hidden="true"></div>
+  <canvas class="world-land" aria-hidden="true"></canvas><canvas class="world-land" aria-hidden="true"></canvas>
+  <div class="wintro">
+    <p class="eyebrow"><span>Mundos</span><span class="sep" aria-hidden="true"></span><span>IV</span></p>
+    <h1 id="page-title">Um mundo sob o seu céu. <em>Iluminado pelo céu real.</em></h1>
+    <p class="wcap"><span class="wtoday" hidden>O Mundo de hoje · </span><span class="wcap-line">Água parada que guarda o céu real, estrela por estrela, sob abetos antigos; uma janela acesa na margem distante.</span></p>
+  </div>
+  <p class="wtag" aria-hidden="true">Lago de estrelas</p>
+  <p class="sr" id="wsay" aria-live="polite"></p>
+  <div class="wbar" role="group" aria-label="Os Mundos e a hora">
+    <button type="button" class="wgrip" aria-expanded="false" aria-controls="wmore" aria-label="Mais: a hora e todos os Mundos"><span aria-hidden="true"></span></button>
+    <div class="wbar-main">
+      <button type="button" class="wprev wico" aria-label="O Mundo anterior"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6 8.5 12l6 6"/></svg></button>
+      <ol class="wstrip" aria-label="Mundos">
+        <li><button type="button" class="wbtn" id="wb-lake" data-world="lake" aria-pressed="false" data-tip="Lago de estrelas"><b class="wname">Lago de estrelas</b><span class="wd">Água parada que guarda o céu real, estrela por estrela, sob abetos antigos; uma janela acesa na margem distante.</span></button></li>
+        <li><button type="button" class="wbtn" id="wb-neurons" data-world="neurons" aria-pressed="false" data-tip="Floresta de neurônios"><b class="wname">Floresta de neurônios</b><span class="wd">Árvores que são neurônios, pensando devagar. Depois que escurece, dá para ver um pensamento viajar.</span></button></li>
+        <li><button type="button" class="wbtn" id="wb-cathedral" data-world="cathedral" aria-pressed="false" data-tip="Catedral biomecânica"><b class="wname">Catedral biomecânica</b><span class="wd">Uma nave de costelas vertebrais, aberta para o céu real, sobre um piso de água negra e parada; uma lâmpada depois que escurece.</span></button></li>
+        <li><button type="button" class="wbtn" id="wb-garden" data-world="garden" aria-pressed="false" data-tip="Jardim de moléculas"><b class="wname">Jardim de moléculas</b><span class="wd">Flores de treliça em hastes de vidro, sobre uma película de água parada que as espelha inteiras. Depois que escurece, uma delas guarda uma semente de luz.</span></button></li>
+        <li><button type="button" class="wbtn" id="wb-forking" data-world="forking" aria-pressed="false" data-tip="O jardim de veredas que se bifurcam"><b class="wname">O jardim de veredas que se bifurcam</b><span class="wd">Um caminho pálido que se bifurca, e se bifurca de novo, rumo ao horizonte; uma lanterna em cada bifurcação depois do crepúsculo.</span></button></li>
+        <li><button type="button" class="wbtn" id="wb-playa" data-world="playa" aria-pressed="false" data-tip="Uqbar"><b class="wname">Uqbar</b><span class="wd">Um leito de lago seco, plano até o horizonte, e sobre ele uma cúpula geodésica. A sua sombra é desenhada na poeira; depois do pôr do sol, um fogo lá dentro.</span></button></li>
+        <li><button type="button" class="wbtn" id="wb-rotorelief" data-world="rotorelief" aria-pressed="false" data-tip="A roda sobre o mar"><b class="wname">A roda sobre o mar</b><span class="wd">Um mar parado. Em volta do Sol, e à noite em volta da Lua, anéis de luz tão largos quanto o céu, um dentro do outro e nenhum com o mesmo centro, espelhados na água e girando devagar demais para se ver.</span></button></li>
+        <li><button type="button" class="wbtn" id="wb-babel" data-world="babel" aria-pressed="false" data-tip="A biblioteca de Babel"><b class="wname">A biblioteca de Babel</b><span class="wd">Um poço hexagonal sem fundo: galerias de livros atrás de arcos, andar sobre andar, uma lâmpada em cada nicho, uma escada enrolada em cada canto, uma ponte de um lado ao outro; acima da borda, o céu.</span></button></li>
+      </ol>
+      <button type="button" class="wnext wico" aria-label="O Mundo seguinte"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 6l6 6-6 6"/></svg></button>
+      <p class="wbar-name" aria-hidden="true">Lago de estrelas</p>
+    </div>
+    <div class="wmore" id="wmore">
+      <div class="stage-ctl wtime">
+        <p class="stage-when" id="stage-when" aria-live="polite">Agora</p>
+        <label><span>Hora</span><input type="range" id="stage-hour" min="0" max="1435" step="5" value="0" disabled></label>
+        <input type="range" id="stage-day" min="-182" max="182" step="1" value="0" hidden disabled>
+        <button type="button" class="btn small primary" id="stage-now">Agora</button>
+      </div>
+      <ul class="wlist" aria-label="Todos os Mundos"></ul>
+      <a class="wmake" href="pt-BR/contribute.html">Outros estão sendo feitos. <span>Desenhe um: um Mundo é uma imagem e algumas linhas de código.</span></a>
+    </div>
+    <div class="wtools">
+      <button type="button" class="weye wico" aria-pressed="false" aria-label="Ocultar os controles (H)" data-tip="Hide the controls · H"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.5-6.5 9.5-6.5S21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/></svg></button>
+      <button type="button" class="wfull wico" aria-label="Tela cheia (F)" data-tip="Full screen · F"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
+      <span class="wpill-slot"></span>
+    </div>
+  </div>
+</section>
+
+<section id="how" aria-labelledby="how-title" data-index="Como">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">01</span><span class="t">Como um Mundo funciona</span><span class="rule"></span><span class="st st-dev">em desenvolvimento</span></div>
+    <h2 class="title reveal" id="how-title">Uma terra embaixo, e o céu verdadeiro acima dela.</h2>
+    <p class="intro reveal">Um Mundo é uma paisagem mostrada sob o céu real e iluminada por ele. O céu é calculado para o seu lugar e a sua hora, e a terra recebe a luz do mesmo sol e da mesma lua: ao entardecer ela se aquece, à noite escurece e as coisas acesas nela começam a brilhar, e na neblina ela se dissolve no ar. Na área de trabalho haverá um Mundo por dia, escolhido para você; você pode trocar por outro ou trazer o seu.</p>
+    <p class="intro reveal">Os oito acima são desenhados ao vivo pela placa de vídeo do seu navegador: cada Mundo é um pequeno programa (um fragment shader) que usa o céu calculado como sua luz, então o mesmo código pode rodar na área de trabalho, onde esse trabalho está em desenvolvimento. Escolha um e arraste a hora. As setas do teclado e um deslizar do dedo passam de um para outro; H oculta os controles e F preenche a tela.</p>
+    <details class="how reveal"><summary>Como?</summary><div class="how-body"><p>Cada Mundo é um fragment shader: um pequeno programa que a sua placa de vídeo roda para cada pixel da imagem. O céu é entregue a ele duas vezes, como números (onde estão o Sol e a Lua, as nuvens, a chuva) e como a imagem já desenhada, para que a água parada possa guardar as estrelas reais. Qual Mundo é o de hoje vem de uma única regra que o site e a área de trabalho compartilham, para que todos vejam o mesmo no mesmo dia.</p><p class="eg"><span class="label">Exemplo</span> arraste a hora para depois do pôr do sol em Uqbar. A altura do Sol cai abaixo do horizonte, a cúpula escurece contra a última luz, e o fogo dentro dela se acende.</p><p class="how-ask"><a href="pt-BR/glossary.html" class="ask-link" data-ask="How is a World drawn, and how is today's chosen?">Pergunte a <span data-guide-name>Virgil</span> sobre isto</a></p></div></details>
+    <figure class="still reveal">
+      <img src="img/sky/summer-night.webp" alt="O papel de parede animado da área de trabalho numa noite clara de julho às 23:30, sem nenhum Mundo carregado: a Via Láctea ao longo do seu plano real." width="1600" height="900" loading="lazy">
+      <figcaption class="plate-cap">A área de trabalho hoje: o seu papel de parede, renderizado pela sua própria ferramenta de pré-visualização sem nenhum Mundo carregado, de modo que só aparece o céu real. Mais momentos estão na <a href="pt-BR/sky.html#desktop">página do céu</a>.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section id="days" aria-labelledby="days-title" data-index="Uma vez">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">02</span><span class="t">Mundos que vêm uma vez</span><span class="rule"></span><span class="st st-idea">ideia</span></div>
+    <h2 class="title reveal" id="days-title">Algumas manhãs pertencem a uma data.</h2>
+    <div class="mission-lines">
+      <article class="reveal"><span class="k">Para um dia</span><p class="small">Um Mundo pode pertencer a uma data: um solstício, um eclipse, um lançamento, um aniversário que só você conhece. Ele está lá naquela manhã e some na seguinte.</p></article>
+      <article class="reveal"><span class="k">Para um acontecimento</span><p class="small">Algo que acontece, no mundo ou no seu mundo, pode deixar um Mundo para trás, pintado para aquele dia e nunca mais mostrado.</p></article>
+      <article class="reveal"><span class="k">No seu gosto</span><p class="small">O sistema percebe quais Mundos você guarda e quais você pula e, se você permitir, pinta novos nessa direção. O seu gosto fica na sua máquina.</p></article>
+    </div>
+    <p class="cite reveal">Registrado como ideia em 2026-12-18; nada disso existe ainda. A própria rotação diária está em desenvolvimento.</p>
+  </div>
+</section>
+
+<section id="making" aria-labelledby="making-title" data-index="Criação">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">03</span><span class="t">Como se faz um Mundo</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="making-title">Uma mão. Um tratamento de cor. <span class="soft">Um céu por baixo.</span></h2>
+    <div class="rules2">
+      <div class="reveal">
+        <span class="label">Como um Mundo é feito</span>
+        <ol class="ol-rules" data-gap="3">
+          <li><b>O céu é branco, liso e chapado.</b> O sistema o remove e coloca o céu real no lugar.</li>
+          <li><b>Pintado numa luz do dia suave e uniforme.</b> Sem pôr do sol, sem noite: o sistema o ilumina de novo pela hora real, e uma pintura que já é escura não pode ser reiluminada.</li>
+          <li><b>Um único bloco de estilo compartilhado encerra cada prompt,</b> para que todos os Mundos pareçam feitos pela mesma mão.</li>
+        </ol>
+<pre class="styleblock"><span class="c"># the shared style block</span>
+fantasy matte painting, enchanted storybook magical realism,
+surreal and dreamlike, painterly, rich detail, soft even overcast
+daylight, wide cinematic landscape filling the lower half of the
+image, the entire sky above the horizon is empty plain flat pure
+white, 16:9</pre>
+        <p class="body" data-gap="3">Feito com as suas próprias chaves de imagem, um gerador gratuito, um modelo local ou um modelo hospedado, que é opcional. Mais tarde, o guia faz um quando você pedir. Os Mundos selecionados vêm com o prompt, o modelo e a licença registrados ao lado da imagem.</p>
+      </div>
+      <div class="reveal">
+        <span class="label">Uma imagem, nunca dois estilos</span>
+        <ol class="ol-rules" data-gap="3">
+          <li>O Mundo é reiluminado pelo mesmo sol e pela mesma lua que colorem o céu.</li>
+          <li>A terra distante se funde na cor do horizonte: perspectiva atmosférica.</li>
+          <li>Um tratamento de cor e um granulado sobre o quadro inteiro.</li>
+          <li>Todos os Mundos de um conjunto vêm do mesmo gerador, do mesmo estilo de prompt e do mesmo tratamento de cor; fontes misturadas são ajustadas ou rejeitadas.</li>
+          <li>Constelações e moléculas são luz tênue, nunca interface.</li>
+        </ol>
+        <ul class="statlist" data-gap="4">
+          <li><span>O motor que reilumina um Mundo</span><span class="st st-today">funciona hoje</span></li>
+          <li><span>Os primeiros Mundos pintados</span><span class="st st-dev">em desenvolvimento</span></li>
+          <li><span>Um seletor, e um Mundo diferente a cada dia</span><span class="st st-dev">em desenvolvimento</span></li>
+          <li><span>Mundos para uma data ou um acontecimento</span><span class="st st-idea">ideia</span></li>
+          <li><span>Novos Mundos no seu gosto, aprendido com consentimento</span><span class="st st-idea">ideia</span></li>
+        </ul>
+      </div>
+    </div>
+    <p class="cite reveal" data-gap="4">Como o céu é calculado, e como uma pintura se torna um Mundo, está no <a href="pt-BR/manual.html#sky">manual</a>.</p>
+  </div>
+</section>
+
+</main>
+</body>
+</html>

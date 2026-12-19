@@ -18,13 +18,18 @@ onPage((signal) => {
   let today = null, touched = false;
   const askedFor = location.hash.startsWith("#w-"); // a link to one World: that one, not today's
   for (const ev of ["pointerdown", "keydown"]) stage.addEventListener(ev, () => { touched = true; }, { capture: true, signal });
+  // what a screen reader hears for a World: its name, whether it is today's, and its line
+  const sayOf = (b, isToday) => {
+    const name = $(".wname", b).textContent, line = $(".wd", b).textContent;
+    return isToday ? t("{name}, today's World. {line}", { name, line }) : `${name}. ${line}`;
+  };
   todaysWorld().then((w) => {
     if (signal.aborted || !w) return;
     today = w.id;
     buttons.forEach((b) => b.classList.toggle("today", b.dataset.world === today));
     // the first World shown waited for nobody; if the visitor has not moved yet, today's takes its place
     if (current && current !== today && !touched && !askedFor) show(today);
-    else if (current === today) { $(".wtoday", intro).hidden = false; say.textContent = say.textContent.replace(/^([^.]*)\./, "$1, today's World."); placeWords(); }
+    else if (current === today) { $(".wtoday", intro).hidden = false; const b = [...buttons].find((x) => x.dataset.world === today); if (b) say.textContent = sayOf(b, true); placeWords(); }
   }).catch(() => {});
 
   // ------------------------------------------------------------------ words go where the World is calm, and never on the Moon
@@ -62,7 +67,7 @@ onPage((signal) => {
     tag.textContent = name;
     $(".wcap-line", intro).textContent = line;
     $(".wtoday", intro).hidden = key !== today;
-    say.textContent = `${name}${key === today ? ", today's World" : ""}. ${line}`;
+    say.textContent = sayOf(b, key === today);
     stage.dataset.world = key;
     history.replaceState(history.state, "", `#w-${key}`); // no element carries this id, so the page never jumps to it
     placeWords();
@@ -99,8 +104,8 @@ onPage((signal) => {
     root.classList.toggle("stage-idle", on);
     const eye = $(".weye", bar);
     eye.setAttribute("aria-pressed", String(on));
-    eye.setAttribute("aria-label", on ? "Show the controls (H)" : "Hide the controls (H)");
-    say.textContent = on ? "Controls hidden. Press H to show them." : "Controls shown.";
+    eye.setAttribute("aria-label", on ? t("Show the controls (H)") : t("Hide the controls (H)"));
+    say.textContent = on ? t("Controls hidden. Press H to show them.") : t("Controls shown.");
     if (!on) wake(); else { clearTimeout(idleT); setIdle(true); }
   }
   for (const ev of ["pointermove", "pointerdown", "keydown", "wheel"]) addEventListener(ev, () => { if (!bare) wake(); }, { passive: true, signal });

@@ -295,7 +295,11 @@ export function AskPanel({
       footnote={
         <>
           {name} answers from this site&rsquo;s pages and can be wrong: follow the sources. Your
-          questions are not stored.
+          questions are not stored (
+          <a href="/privacy.html#ask" target="_top">
+            privacy
+          </a>
+          ).
         </>
       }
     >

@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="es" dir="ltr" data-locale="es" class="no-js">
+<head>
+<base href="../">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Misión y hoja de ruta · Tlonix</title>
+<meta name="description" content="Para qué sirve Tlonix, en qué orden se construye, las líneas largas de cómputo, hardware y robótica, los proyectos que lo rodean y cómo se financia sin traicionar a quienes lo usan.">
+<meta name="theme-color" content="#040405">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="img/brand/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="img/brand/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Misión y hoja de ruta · Tlonix">
+<meta property="og:description" content="Para qué sirve Tlonix, en qué orden se construye, las líneas largas de cómputo, hardware y robótica, los proyectos que lo rodean y cómo se financia sin traicionar a quienes lo usan.">
+<meta property="og:url" content="https://tlonix.orangecat.ch/es/mission.html">
+<!-- i18n: the same page in each language -->
+<link rel="alternate" hreflang="en" href="https://tlonix.orangecat.ch/mission.html">
+<link rel="alternate" hreflang="de" href="https://tlonix.orangecat.ch/de/mission.html">
+<link rel="alternate" hreflang="fr" href="https://tlonix.orangecat.ch/fr/mission.html">
+<link rel="alternate" hreflang="es" href="https://tlonix.orangecat.ch/es/mission.html">
+<link rel="alternate" hreflang="pt-BR" href="https://tlonix.orangecat.ch/pt-BR/mission.html">
+<link rel="alternate" hreflang="x-default" href="https://tlonix.orangecat.ch/mission.html">
+<meta property="og:image" content="https://tlonix.orangecat.ch/img/brand/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="El logotipo de Tlonix sobre un cielo nocturno calculado">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="css/sky.css">
+<script src="brand.js"></script>
+<script src="js/tz-places.js"></script>
+<script src="js/astro.js"></script>
+<script src="js/theme.js"></script>
+<script>document.documentElement.classList.replace("no-js", "js")</script>
+<script src="es/messages.js" defer></script>
+<script src="js/common.js" defer></script>
+<script src="js/music.js" defer></script>
+<script src="js/sky-spec.js" defer></script>
+<script src="js/molecules-data.js" defer></script>
+<script src="js/molecules.js" defer></script>
+<script src="js/place.js" defer></script>
+<script src="js/sky-data.js" defer></script>
+<script src="js/sky.js" defer></script>
+</head>
+<body>
+<noscript><nav class="wrap noscript-nav" aria-label="Páginas"><a href="es/index.html">Resumen</a> · <a href="es/sky.html">El cielo</a> · <a href="es/worlds.html">Mundos</a> · <a href="es/guide.html">El guía</a> · <a href="es/hardware.html">Hardware</a> · <a href="es/orbis.html">El Orbis</a> · <a href="es/spiral.html">La espiral</a> · <a href="es/technology.html">Cómo funciona</a> · <a href="es/whitepaper.html">Documento técnico</a> · <a href="es/manual.html">Manual</a> · <a href="es/glossary.html">Glosario</a> · <a href="es/thesis.html">Hacia dónde va</a> · <a href="es/library.html">Biblioteca</a> · <a href="es/install.html">Instalar</a> · <a href="es/contribute.html">Contribuir</a> · <a href="es/log.html">Registro</a></nav></noscript>
+
+<main id="main">
+
+<section class="band-top" aria-labelledby="page-title">
+  <div class="art sky" data-sky="band" data-mood="thin" aria-hidden="true"></div>
+  <div class="wrap">
+    <p class="eyebrow"><span>Misión y hoja de ruta</span><span class="sep" aria-hidden="true"></span><span>IX</span></p>
+    <h1 id="page-title">Hacia dónde va, <em>y en qué orden.</em></h1>
+    <p class="lede">Una misión breve, un horizonte largo y una hoja de ruta. Marcamos qué funciona, qué está planeado y qué es una idea, y corregimos la página cuando nos demuestran que nos equivocamos. La ambición es bienvenida aquí. Fingir, no.</p>
+  </div>
+</section>
+
+<section id="mission" aria-labelledby="mission-title" data-index="Misión">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">01</span><span class="t">Misión</span><span class="rule"></span></div>
+    <h2 class="sr" id="mission-title">Misión, propósito, dirección y método</h2>
+    <div class="mission-lines four">
+      <article class="reveal"><span class="k">Misión</span>
+        <p class="big">Una computadora que hace lo que dices, y de cuyos cambios puedes volver atrás.</p>
+        <p class="small">Le dices lo que quieres con tus propias palabras. Hace el cambio, te muestra qué cambió y puede devolver el sistema a su estado anterior en un paso; tus archivos y todo lo enviado se quedan como están (<a href="es/technology.html#what-undo-restores">qué restaura volver atrás</a>). El sistema en sí no necesita cuenta y funciona sin conexión; las aplicaciones de fabricantes que incluye necesitan las suyas, y se pueden quitar.</p>
+        <details class="how"><summary>¿Cómo?</summary><div class="how-body"><p>Todo lo de tu computadora (sus programas, sus ajustes, su aspecto) está escrito en un único texto. El guía edita ese texto, la computadora se reconstruye a partir de él y las versiones anteriores se conservan. Volver atrás significa elegir una versión anterior.</p><p class="eg"><span class="label">Ejemplo</span> dices «instala Blender»; se añade una línea al texto, el sistema se reconstruye junto al antiguo y, si cambias de opinión, la versión de antes está a un paso mientras se conserve (dos semanas en el portátil de referencia). Los propios archivos de Blender en tu carpeta personal se quedan hasta que los borres.</p><p class="how-ask"><a href="es/glossary.html" class="ask-link" data-ask="How can a computer be impossible to break, and what exactly does going back restore?">Pregúntale a <span data-guide-name>Virgil</span> sobre esto</a></p></div></details>
+        <p class="more"><a href="es/technology.html">Cómo funciona</a></p></article>
+      <article class="reveal"><span class="k">Para qué sirve</span>
+        <p class="big">Hacer cosas.</p>
+        <p class="small">Describe un Mundo y aparece en tu escritorio. Describe un programa, un juego o una imagen y el guía lo construye contigo. Lo que haces es un texto breve que puedes guardar, cambiar y compartir.</p>
+        <ul class="claims">
+          <li>Mundos a partir de una frase <span class="st st-dev">en desarrollo</span></li>
+          <li>Software construido con el guía <span class="st st-today">funciona hoy, a mano</span></li>
+          <li>Compartir lo que haces <span class="st st-plan">planeado</span></li>
+        </ul>
+        <details class="how"><summary>¿Cómo?</summary><div class="how-body"><p>Un Mundo, un programa o un ajuste se guarda como una descripción breve en el mismo texto que el resto del sistema. El guía la escribe contigo, la construye y te muestra el resultado antes de que cambie nada.</p><p class="eg"><span class="label">Ejemplo</span> «un lago de noche bajo las estrellas reales» se convierte en un Mundo: una pintura hecha en tu propia máquina por un modelo de imagen local, iluminada por el cielo calculado.</p><p class="how-ask"><a href="es/glossary.html" class="ask-link" data-ask="What can I make with the guide today, and what is still being built?">Pregúntale a <span data-guide-name>Virgil</span> sobre esto</a></p></div></details>
+        <p class="more"><a href="es/worlds.html">Mundos</a> · <a href="es/guide.html">El guía</a></p></article>
+      <article class="reveal"><span class="k">Hacia dónde va</span>
+        <p class="big">Primero tu computadora. Luego todas tus máquinas. Luego máquinas en todas partes, trabajando juntas.</p>
+        <ul class="claims long">
+          <li><p>La misma descripción escrita puede configurar un portátil, un servidor o un robot. <span class="st st-today">funciona hoy en un portátil</span> <span class="st st-plan">servidores y robots planeados</span></p>
+            <details class="how"><summary>¿Cómo?</summary><div class="how-body"><p>La descripción se divide en lo que comparten todas tus máquinas y un pequeño archivo para el hardware de cada máquina. Una máquina nueva recibe su propio archivo pequeño y construye el resto compartido.</p><p class="eg"><span class="label">Ejemplo</span> el portátil de referencia se construye hoy a partir de esta descripción; un robot añadiría un perfil para sus motores y sensores (ROS 2).</p><p class="how-ask"><a href="es/glossary.html" class="ask-link" data-ask="How can one description set up a laptop, a server and a robot?">Pregúntale a <span data-guide-name>Virgil</span> sobre esto</a></p></div></details></li>
+          <li><p>Tus máquinas se reparten el trabajo. <span class="st st-plan">planeado · a mano hoy</span></p>
+            <details class="how"><summary>¿Cómo?</summary><div class="how-body"><p>Los programas se construyen a partir de recetas exactas, así que cualquiera de tus máquinas puede construir para otra y el resultado es el mismo. Los trabajos pesados van a la máquina que esté libre.</p><p class="eg"><span class="label">Ejemplo</span> el portátil le pide al equipo de escritorio de casa que construya un programa grande, y luego usa el resultado como si lo hubiera construido él mismo.</p><p class="how-ask"><a href="es/glossary.html" class="ask-link" data-ask="How do my own machines share work?">Pregúntale a <span data-guide-name>Virgil</span> sobre esto</a></p></div></details></li>
+          <li><p>Más adelante, una máquina podrá tomar prestada potencia de la de otra persona y pagar por ella. <span class="st st-idea">idea</span></p>
+            <details class="how"><summary>¿Cómo?</summary><div class="how-body"><p>Un trabajo y su receta exacta se envían a una máquina que se ofrece a ejecutarlo, y un pequeño pago lo liquida. Comprobar que el trabajo se hizo de verdad todavía no está resuelto; la página del Orbis dice qué está abierto.</p><p class="how-ask"><a href="es/glossary.html" class="ask-link" data-ask="How would borrowing computing power from a stranger work, and what is unsolved?">Pregúntale a <span data-guide-name>Virgil</span> sobre esto</a></p></div></details></li>
+          <li><p>Tu identidad y tu dinero son claves que tienes tú. <span class="st st-plan">planeado</span></p>
+            <details class="how"><summary>¿Cómo?</summary><div class="how-body"><p>Una clave es un número secreto que solo conoce tu máquina; con él tu máquina firma y paga sin una cuenta en el servicio de nadie.</p><p class="how-ask"><a href="es/glossary.html" class="ask-link" data-ask="What does it mean that identity and money are keys I hold?">Pregúntale a <span data-guide-name>Virgil</span> sobre esto</a></p></div></details></li>
+          <li><p>El hardware es algo que puedes reparar y pasar a otros. <span class="st st-plan">planeado</span></p>
+            <details class="how"><summary>¿Cómo?</summary><div class="how-body"><p>Como todo el sistema es una descripción, una máquina sustituida o pasada a otra persona no es el final de la configuración: la siguiente construye el mismo sistema a partir de ella. Tus archivos vuelven desde una copia de seguridad, que está planeada.</p><p class="how-ask"><a href="es/glossary.html" class="ask-link" data-ask="How does a written description make hardware easier to repair and pass on?">Pregúntale a <span data-guide-name>Virgil</span> sobre esto</a></p></div></details></li>
+        </ul>
+        <p class="more"><a href="es/orbis.html">El Orbis</a> · <a href="es/hardware.html">Hardware</a></p></article>
+      <article class="reveal"><span class="k">Cómo nos mantenemos honestos</span>
+        <p class="big">Cada función lleva una de cuatro etiquetas: funciona hoy, en desarrollo, planeado, idea.</p>
+        <p class="small">Donde una afirmación se puede comprobar, imprimimos el comando que ejecutamos. Cada decisión se registra con su fecha, y una revisión externa de nuestras afirmaciones se responde en la página que corrige.</p>
+        <details class="how"><summary>¿Cómo?</summary><div class="how-body"><p>Las etiquetas salen de una lista que se guarda con los documentos del proyecto; una página que dice más de lo que la lista permite es un error. Las comprobaciones son los comandos impresos junto a las afirmaciones en el manual.</p><p class="eg"><span class="label">Ejemplo</span> el apartado «Instalar desde el flake» del manual está marcado como funciona hoy, en una máquina, y dice que nadie más puede instalarlo todavía.</p><p class="how-ask"><a href="es/glossary.html" class="ask-link" data-ask="How do the four labels work, and where are the decisions logged?">Pregúntale a <span data-guide-name>Virgil</span> sobre esto</a></p></div></details>
+        <p class="more"><a href="es/manual.html">El manual</a></p></article>
+    </div>
+  </div>
+</section>
+
+<section id="principles" aria-labelledby="principles-title" data-index="Principios">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">02</span><span class="t">Principios</span><span class="rule"></span></div>
+    <h2 class="sr" id="principles-title">Principios</h2>
+    <div class="lines" id="lines">
+      <p class="line">Tu máquina.</p>
+      <p class="line">Tus claves.</p>
+      <p class="line">Tu modelo, <em>pesos abiertos</em> incluidos.</p>
+      <p class="line">Privado por defecto.</p>
+      <p class="line">No confíes. <em>Verifica.</em></p>
+    </div>
+
+    <ol class="principles">
+      <li class="reveal"><h3>Todo es tuyo.</h3><p>Las claves, los datos, la configuración y el modelo que elijas. Todo lo que proporcionamos se puede sustituir por algo que traigas tú.</p></li>
+      <li class="reveal"><h3>Privado por defecto.</h3><p>Nuestro propio código no envía nada salvo la petición del tiempo. <a href="es/manual.html#ledger">El inventario</a> enumera las llamadas de red que hemos encontrado hasta ahora, con lo que envían; aún no está completo, y está planeada una prueba que capture el tráfico real.</p></li>
+      <li class="reveal"><h3>Seguro por construcción. <span class="st st-plan">planeado</span></h3><p>Cifrado de disco completo activado por defecto con el instalador; secretos cifrados en reposo; el guía diseñado contra la inyección de prompts desde la primera línea.</p></li>
+      <li class="reveal"><h3>Varios nombres, si quieres. <span class="st st-idea">idea</span></h3><p>El seudonimato y la heteronimia son de primera clase: varias identidades, nunca vinculadas a menos que lo pidas.</p></li>
+      <li class="reveal"><h3>Código abierto, pesos abiertos.</h3><p>La distribución será de código abierto; su licencia aún no está elegida. Los modelos locales de pesos abiertos están pensados para funcionar tan plenamente como los alojados <span class="st st-plan">planeado</span>. Las aplicaciones privativas se permiten, están etiquetadas y puedes quitarlas.</p></li>
+      <li class="reveal"><h3>Cada afirmación viene con el comando que ejecutamos.</h3><p>Podrás ejecutarlos cuando se publique la configuración; hasta entonces son nuestra palabra. Ni números falsos ni estados falsos.</p></li>
+      <li class="reveal"><h3>Reversible en lo que respecta al sistema.</h3><p>Un cambio en la descripción es una generación y se puede deshacer. Los archivos, los datos de las aplicaciones y todo lo enviado no, y se protegen de otra manera: <a href="es/technology.html#what-undo-restores">qué restaura volver atrás</a>.</p></li>
+      <li class="reveal"><h3>Con criterio propio.</h3><p>Valores por defecto sólidos y bonitos que funcionan desde el primer momento. Cualquier cosa se puede cambiar pidiéndolo.</p></li>
+    </ol>
+  </div>
+</section>
+
+<section id="roadmap" aria-labelledby="roadmap-title" data-index="Hoja de ruta">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">03</span><span class="t">Hoja de ruta</span><span class="rule"></span></div>
+    <figure class="epigraph reveal">
+      <blockquote>«…la primera máquina ultrainteligente es el último invento que el hombre necesitará hacer jamás, siempre que la máquina sea lo bastante dócil como para decirnos cómo mantenerla bajo control.»</blockquote>
+      <figcaption>I. J. Good, <a href="https://doi.org/10.1016/S0065-2458(08)60418-0">Speculations Concerning the First Ultraintelligent Machine</a>, 1965</figcaption>
+    </figure>
+    <h2 class="title reveal" id="roadmap-title">De un portátil al horizonte.</h2>
+    <p class="intro reveal">Cada capítulo empieza solo cuando el anterior funciona en una máquina real. Cada estado está marcado; cuando una página afirma más de lo que es cierto, la corregimos.</p>
+
+    <div class="future">
+      <article class="chapter reveal">
+        <div class="when"><b>I</b>Ahora · en curso</div>
+        <div><h3>Un portátil de referencia que ya es el sistema.</h3>
+          <p class="story">El flake con Home Manager, las aplicaciones de IA de escritorio a partir de paquetes de fabricantes comprobados a mano, <span data-brand></span> Sky con el sol, el tiempo, la fase de la luna, las estrellas, las constelaciones, la Vía Láctea y las moléculas, los esquemas de color que cambian según el sol, y la documentación.</p></div>
+        <div><ul class="statlist">
+          <li><span>Flake, aplicaciones, el cielo vivo, la documentación</span><span class="st st-today">funciona hoy</span></li>
+          <li><span>El primer Mundo pintado, recortado y vivo</span><span class="st st-dev">en desarrollo</span></li>
+          <li><span>El selector de Mundos</span><span class="st st-plan">planeado</span></li>
+        </ul></div>
+      </article>
+      <article class="chapter reveal">
+        <div class="when"><b>II</b>Después</div>
+        <div><h3>De un portátil a una distribución.</h3>
+          <p class="story">Dividir la configuración en un módulo de distribución compartido y un archivo de host personal: hecho en la versión 0.1, que cualquiera con NixOS puede instalar. Construir una imagen de instalación a partir del flake. Luego la prueba de verdad: instalar en una tercera computadora, restaurar y comparar los dos sistemas paquete por paquete.</p></div>
+        <div><ul class="statlist">
+          <li><span>Módulo compartido + archivo de host (<a href="es/install.html">versión 0.1</a>)</span><span class="st st-today">funciona hoy</span></li>
+          <li><span>ISO de instalación a partir del flake</span><span class="st st-plan">planeado</span></li>
+          <li><span>Prueba de reencarnación en una tercera máquina</span><span class="st st-plan">planeado</span></li>
+          <li><span>Secretos cifrados y copia de seguridad de datos</span><span class="st st-plan">planeado</span></li>
+          <li><span>Una comprobación de marca registrada para el nombre</span><span class="st st-plan">planeado</span></li>
+        </ul>
+        <code class="check">nix-store -q --requisites /run/current-system   # compare on both machines</code></div>
+      </article>
+      <article class="chapter reveal">
+        <div class="when"><b>III</b>Luego</div>
+        <div><h3>El guía, para todos.</h3>
+          <p class="story">La ventana, con voz y un atajo de teclado, ya está: Virgil, para ajustes, ambientes y apps. Después, el ciclo seguro conectado de principio a fin para cualquier cambio: diff del flake, construcción de prueba, explicación sencilla, un diálogo de aprobación del sistema, cambio, deshacer. Luego la capa proactiva: el guía del primer arranque, las ofertas, la enseñanza.</p></div>
+        <div><ul class="statlist">
+          <li><span>Ventana, voz, atajo de teclado</span><span class="st st-today">funciona hoy</span></li>
+          <li><span>El ciclo de cambio seguro, para apps y la zona horaria</span><span class="st st-today">funciona hoy</span></li>
+          <li><span>El ciclo de cambio seguro, para cualquier cambio</span><span class="st st-plan">planeado</span></li>
+          <li><span>Capa proactiva, guía del primer arranque</span><span class="st st-plan">planeado</span></li>
+          <li><span>Un modelo local, tu propia clave, tu propio Claude Code</span><span class="st st-today">funciona hoy</span></li>
+          <li><span>Claves de otros proveedores</span><span class="st st-plan">planeado</span></li>
+        </ul></div>
+      </article>
+      <article class="chapter reveal">
+        <div class="when"><b>IV</b>Público</div>
+        <div><h3>Una descarga, servicios, perfiles, máquinas.</h3>
+          <p class="story">El sitio y la descarga se publican. Luego los servicios de pago, empezando por la inferencia y la copia de seguridad cifrada. Perfiles para robótica con ROS 2, un nodo y monedero de bitcoin, y constructores. Y máquinas de evig con el sistema preinstalado.</p></div>
+        <div><ul class="statlist">
+          <li><span>Sitio web y versión 0.1 publicados, en NixOS</span><span class="st st-today">funciona hoy</span></li>
+          <li><span>Una descarga para una computadora vacía: la imagen de instalación</span><span class="st st-plan">planeado</span></li>
+          <li><span>Inferencia y copia de seguridad cifrada</span><span class="st st-plan">planeado</span></li>
+          <li><span>Perfiles de robótica, bitcoin y constructor</span><span class="st st-plan">planeado</span></li>
+          <li><span>Hardware de evig, preinstalado</span><span class="st st-plan">planeado</span></li>
+        </ul></div>
+      </article>
+      <article class="chapter horizon reveal">
+        <div class="when"><b>V</b>Horizonte</div>
+        <div><h3>Robots, cómputo y un sistema que se mejora a sí mismo.</h3>
+          <p class="story">El flake que describe un portátil puede describir un servidor o un robot, así que un mismo sistema funciona en los tres. Las máquinas se prestan potencia y comprueban los resultados de las otras: primero las tuyas, luego <a href="es/orbis.html">el Orbis</a>. Bitcoin, IPFS y las pruebas de conocimiento cero entran donde cada uno resuelve un problema concreto, y no antes.</p>
+          <p class="story">Y el sistema se mejora a sí mismo a través de su guía. Cada mejora es un diff, una construcción de prueba y una generación, así que cada paso se puede deshacer. Lo llamamos autoconfiguración reversible; la inteligencia que lo hace no se modifica con ello.</p></div>
+        <div><ul class="statlist">
+          <li><span>El mismo sistema en portátiles, servidores, robots</span><span class="st st-plan">planeado</span></li>
+          <li><span>Cómputo distribuido entre tus máquinas</span><span class="st st-plan">planeado</span></li>
+          <li><span>Bitcoin, IPFS, pruebas de conocimiento cero</span><span class="st st-idea">idea</span></li>
+          <li><span>Un sistema que se configura a sí mismo, de forma reversible</span><span class="st st-idea">idea</span></li>
+        </ul></div>
+      </article>
+    </div>
+    <p class="horizon-line reveal">El horizonte es un sistema que se mejora a sí mismo. <span>Caminamos hacia él con pasos que se pueden deshacer uno a uno.</span></p>
+  </div>
+</section>
+
+<section id="tracks" aria-labelledby="tracks-title" data-index="Líneas largas">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">04</span><span class="t">Las líneas largas</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="tracks-title">Hardware, cómputo y confianza. <span class="soft">Hoy los tres son alquilados.</span></h2>
+    <p class="intro reveal">La distribución es la capa donde vuelven a la persona: la máquina es una descripción que se puede reconstruir en cualquier parte, el cómputo fluye entre las máquinas que tienes y las que tomas prestadas, y la identidad y el dinero son claves que tienes tú. Cada línea tiene su propia página.</p>
+    <div class="doors three">
+      <a href="es/orbis.html" class="reveal"><span class="dn">Cómputo</span><h3>El Orbis</h3><p>Tus máquinas construyen primero unas para otras; luego las máquinas de desconocidos, comprobadas por hash y pagadas por trabajo. <span class="st st-plan">primera etapa planeada</span></p></a>
+      <a href="es/hardware.html" class="reveal"><span class="dn">Hardware</span><h3>Cualquier cuerpo</h3><p>Segunda mano hecha segura, máquinas abiertas y reparables, un nodo doméstico y lo que hay más adentro de la cadena de suministro. <span class="st st-today">etapa uno: funciona hoy</span></p></a>
+      <a href="es/hardware.html#node" class="reveal"><span class="dn">Robótica</span><h3>El mismo texto en un robot</h3><p>ROS 2 mediante nix-ros-overlay, simulación en el escritorio, la misma descripción construida para el procesador del robot, reversión del sistema cuando una actualización falla. <span class="st st-plan">perfil planeado</span></p></a>
+    </div>
+  </div>
+</section>
+
+<section id="constellation" aria-labelledby="constellation-title" data-index="Constelación">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">05</span><span class="t">La constelación</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="constellation-title">No una sola estrella.</h2>
+    <p class="intro reveal">Cada uno de estos se sostiene por sí mismo. Cada uno hace más fuerte la distribución, y la distribución le da a cada uno un lugar donde vivir. Donde falta un enlace, todavía no hay registrada una dirección pública.</p>
+    <div class="sisters reveal">
+      <article class="self"><h3><span data-os></span></h3><p>La distribución: la máquina como descripción, el cielo real, el guía.</p><p class="gives">aquí</p></article>
+      <article><h3><a href="https://loki.orangecat.ch">Loki</a></h3><p>La capa de ejecución: agentes, máquinas, construcciones, aprobaciones y una memoria del trabajo hecho.</p><p class="gives">aporta: la columna vertebral del guía para trabajos largos; dónde se ejecutan los trabajos pesados · <span class="st st-plan">planeado</span></p></article>
+      <article><h3><a href="https://orangecat.ch">OrangeCat</a></h3><p>Identidad y liquidación nativas de bitcoin, y Cat: el agente económico de IA de cada persona.</p><p class="gives">aporta: inicio de sesión sin plataforma; Lightning para servicios y cómputo; un guía que puede actuar económicamente, tras un sí explícito · <span class="st st-idea">idea</span></p></article>
+      <article><h3><a href="https://substrata.orangecat.ch">Substrata</a></h3><p>Investigación abierta sobre los cuellos de botella físicos entre el presente y un progreso tecnológico mucho más rápido.</p><p class="gives">aporta: la evidencia para la línea de hardware · <span class="st st-idea">idea</span></p></article>
+      <article><h3>evig</h3><p>Hardware reacondicionado, un mercado para miembros y voluntarios que ayudan a las personas con sus computadoras.</p><p class="gives">aporta: el primer canal de hardware, máquinas usadas probadas y preinstaladas · <span class="st st-plan">planeado</span></p></article>
+    </div>
+  </div>
+</section>
+
+<section id="pricing" aria-labelledby="pricing-title" data-index="Precios">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">06</span><span class="t">Negocio</span><span class="rule"></span><span class="st st-idea">idea · propuesto el 2026-12-18</span></div>
+    <h2 class="title reveal" id="pricing-title">El sistema es gratuito, para siempre. <span class="soft">Los servicios cuestan lo que cuestan.</span></h2>
+    <p class="intro reveal">Cada módulo, el guía y el aspecto serán libres y de código abierto (la licencia aún no está elegida), y totalmente utilizables sin pagar nada. Los ingresos vienen solo de servicios que cuestan dinero real mantener, y que la mayoría de la gente preferiría no gestionar por su cuenta.</p>
+
+    <div class="apps-wrap reveal">
+      <table class="biz">
+        <thead><tr><th scope="col">Servicio</th><th scope="col">Vía gratuita, siempre</th><th scope="col">Vía de pago</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">IA para el guía</th><td data-k="Free path">Tus propias claves, o un modelo local</td><td data-k="Paid path">Inferencia incluida: acceso compartido a modelos potentes, sin claves que gestionar</td></tr>
+          <tr><th scope="row">Mundos</th><td data-k="Free path">Tus propias claves, un generador gratuito o un modelo local</td><td data-k="Paid path">Mundos nuevos a petición, más una colección mensual seleccionada</td></tr>
+          <tr><th scope="row">Copia de seguridad y reencarnación</th><td data-k="Free path">Tu propio destino: un disco, tu propio servidor, cualquier S3</td><td data-k="Paid path">Almacenamiento cifrado alojado por nosotros; no podemos leer los nombres ni el contenido de los archivos</td></tr>
+          <tr><th scope="row">Cómputo</th><td data-k="Free path">Tus propias máquinas como constructores remotos</td><td data-k="Paid path">Cómputo de Loki: toma prestada potencia cuando el portátil se queda corto</td></tr>
+          <tr><th scope="row">Soporte</th><td data-k="Free path">La documentación y la comunidad</td><td data-k="Paid path">Una persona, y el guía con prioridad</td></tr>
+          <tr><th scope="row">Hardware</th><td data-k="Free path">Instálalo tú</td><td data-k="Paid path">Máquinas de evig vendidas con el sistema instalado y probado</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="tiers reveal">
+      <div><b>Gratis</b><span>Todo abierto. Trae todo lo tuyo.</span><p class="price">gratis, para siempre</p></div>
+      <div><b>Personal</b><span>Inferencia, almacenamiento y Mundos nuevos.</span><p class="price">precio sin decidir</p></div>
+      <div><b>Constructor</b><span>Más cómputo, más modelos.</span><p class="price">precio sin decidir</p></div>
+      <div><b>Equipos / flotas de robots</b><span>Soporte, gestión, un SLA.</span><p class="price">precio sin decidir</p></div>
+    </div>
+
+    <ol class="five">
+      <li class="reveal"><div><b>Nada en el sistema se limita para vender la suscripción.</b><span>Tus propias claves obtienen exactamente las mismas funciones que la inferencia de pago.</span></div></li>
+      <li class="reveal"><div><b>Cada servicio de pago tiene una alternativa autoalojada,</b><span>y está documentada.</span></div></li>
+      <li class="reveal"><div><b>El almacenamiento de pago está cifrado de extremo a extremo.</b><span>No podemos leer los nombres ni el contenido de los archivos. Podemos ver cuánto guardas, cuándo y desde qué dirección; el sitio dirá cómo comprobarlo.</span></div></li>
+      <li class="reveal"><div><b>Sin telemetría en nuestro código, de pago o gratuito.</b><span>La facturación conoce la cuenta, nunca el contenido de la máquina.</span></div></li>
+      <li class="reveal"><div><b>Irse es un solo paso.</b><span>Exporta todo, apunta el sistema a tus propios servicios y sigue funcionando.</span></div></li>
+    </ol>
+
+    <div class="precedent reveal">
+      <h3 class="h3">¿Cobrar por servicios va contra la idea de Linux?</h3>
+      <div>
+        <p class="body">No. El trato del código abierto es que el código es libre, no que los servidores sean gratis. Las empresas de Linux más sanas ya funcionan así: <a href="https://www.redhat.com/en/about/open-source">Red Hat</a> y SUSE venden soporte y servicios en torno a código libre, Canonical vende <a href="https://ubuntu.com/pro">Ubuntu Pro</a>, System76 vende hardware con <a href="https://system76.com/pop/">Pop!_OS</a>.</p>
+        <p class="body">El riesgo real es la confianza. Las personas para las que es esto son exactamente las que se van el día en que una capa de pago espía, encierra o degrada la vía gratuita. Las cinco reglas existen para hacer eso imposible, y comprobable.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="reading" aria-labelledby="reading-title" data-index="Lecturas">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">07</span><span class="t">Fuentes y lecturas</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="reading-title">Las ideas de fondo.</h2>
+    <p class="intro reveal">Siete de las diez con las que empezaríamos, en el orden en que se escribieron. La <a href="es/library.html">biblioteca</a> reúne 120, con los argumentos más sólidos en nuestra contra; <a href="es/thesis.html">hacia dónde va</a> es el argumento que suman.</p>
+
+    <div class="constellation reveal">
+      <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+        <line x1="2" y1="64" x2="20" y2="28"/>
+        <line x1="20" y1="28" x2="46" y2="14"/>
+        <line x1="2" y1="64" x2="38" y2="78"/>
+        <line x1="38" y1="78" x2="46" y2="14"/>
+        <line x1="38" y1="78" x2="64" y2="58"/>
+        <line x1="64" y1="58" x2="74" y2="20"/>
+        <line x1="46" y1="14" x2="74" y2="20"/>
+        <line x1="64" y1="58" x2="96" y2="72"/>
+        <line x1="74" y1="20" x2="96" y2="72"/>
+      </svg>
+      <ol>
+        <li style="--x:2%;--y:64%"><span class="yr">1940</span><a href="es/library.html#a01">Tlön, Uqbar, Orbis Tertius</a><span class="by">Jorge Luis Borges</span></li>
+        <li style="--x:20%;--y:28%"><span class="yr">1945</span><a href="es/library.html#b01">As We May Think</a><span class="by">Vannevar Bush</span></li>
+        <li style="--x:38%;--y:78%"><span class="yr">1950</span><a href="es/library.html#g01">Computing Machinery and Intelligence</a><span class="by">A. M. Turing</span></li>
+        <li style="--x:46%;--y:14%"><span class="yr">1968</span><a href="es/library.html#i04">The Computer as a Communication Device</a><span class="by">J. C. R. Licklider y Robert W. Taylor</span></li>
+        <li style="--x:64%;--y:58%"><span class="yr">1984</span><a href="es/library.html#e10">Reflections on Trusting Trust</a><span class="by">Ken Thompson</span></li>
+        <li style="--x:74%;--y:20%"><span class="yr">2008</span><a href="es/library.html#d08">Bitcoin: A Peer-to-Peer Electronic Cash System</a><span class="by">Satoshi Nakamoto</span></li>
+        <li class="l" style="--x:96%;--y:72%"><span class="yr">2011</span><a href="es/library.html#c05">Lockdown: The coming war on general-purpose computing</a><span class="by">Cory Doctorow</span></li>
+      </ol>
+    </div>
+
+    <div class="reading reveal">
+      <div>
+        <h3>La base</h3>
+        <ul>
+          <li><a href="https://nixos.org/">NixOS</a> <span>· la base</span></li>
+          <li><a href="https://nixos.org/manual/nixos/stable/#sec-rollback">Revertir</a> <span>· manual de NixOS</span></li>
+          <li><a href="https://nix.dev/concepts/flakes">Flakes</a> <span>· nix.dev</span></li>
+          <li><a href="https://edolstra.github.io/pubs/nixos-jfp-final.pdf">NixOS: A Purely Functional Linux Distribution</a> <span>· Dolstra, Löh, Pierron</span></li>
+          <li><a href="https://github.com/nix-community/home-manager">Home Manager</a></li>
+          <li><a href="https://github.com/NixOS/nixpkgs">nixpkgs</a></li>
+          <li><a href="https://github.com/Mic92/sops-nix">sops-nix</a> y <a href="https://github.com/ryantm/agenix">agenix</a> <span>· secretos cifrados, candidatos</span></li>
+          <li><a href="https://github.com/polkit-org/polkit">polkit</a> <span>· el diálogo de aprobación</span></li>
+        </ul>
+      </div>
+      <div>
+        <h3>El escritorio y la IA local</h3>
+        <ul>
+          <li><a href="https://kde.org/plasma-desktop/">KDE Plasma</a></li>
+          <li><a href="https://open-meteo.com/">Open-Meteo</a> <span>· el tiempo, sin clave</span></li>
+          <li><a href="https://gml.noaa.gov/grad/solcalc/">Calculadora solar de la NOAA</a> <span>· la posición del sol</span></li>
+          <li><a href="https://ollama.com/">Ollama</a> y <a href="https://github.com/ggml-org/llama.cpp">llama.cpp</a></li>
+          <li><a href="https://github.com/leejet/stable-diffusion.cpp">stable-diffusion.cpp</a></li>
+          <li><a href="https://huggingface.co/black-forest-labs/FLUX.2-klein-4B">FLUX.2-klein-4B</a> <span>· Apache-2.0</span></li>
+        </ul>
+      </div>
+      <div>
+        <h3>Las comparaciones</h3>
+        <ul>
+          <li><a href="https://docs.fedoraproject.org/en-US/fedora-silverblue/updates-upgrades-rollbacks/">Silverblue: actualizaciones y reversiones</a></li>
+          <li><a href="https://coreos.github.io/rpm-ostree/">rpm-ostree</a></li>
+          <li><a href="https://omarchy.org/">Omarchy</a></li>
+          <li><a href="https://github.com/lopsided98/nix-ros-overlay">nix-ros-overlay</a> y <a href="https://www.ros.org/reps/rep-2000.html">REP 2000</a></li>
+          <li><a href="https://support.apple.com/en-us/102541">Bloqueo de activación para Mac</a></li>
+          <li><a href="https://support.apple.com/en-us/104984">Time Machine</a></li>
+          <li><a href="https://www.microsoft.com/en-us/windows/windows-11-specifications">Requisitos de Windows 11</a></li>
+          <li><a href="https://repology.org/repositories/statistics">Repology: tamaños de repositorios</a></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+</body>
+</html>

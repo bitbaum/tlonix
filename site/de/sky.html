@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="de" dir="ltr" data-locale="de" class="no-js">
+<head>
+<base href="../">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Der Himmel · Tlonix</title>
+<meta name="description" content="Der Himmel auf jeder Tlonix-Seite und jedem Tlonix-Desktop ist der echte: die Sterne und Sternbilder für deinen Ort und deine Zeit, der Mond in seiner wahren Phase und an seinem wahren Ort, die Milchstrasse entlang der echten galaktischen Ebene und das Wetter draussen. Wie er berechnet wird, und was deinen Rechner nie verlässt.">
+<meta name="theme-color" content="#040405">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="img/brand/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="img/brand/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Der Himmel · Tlonix">
+<meta property="og:description" content="Der echte Himmel über dir, jetzt: Sterne, Sternbilder, der Mond, die Milchstrasse und das Wetter, berechnet für deinen Ort und deine Zeit.">
+<meta property="og:url" content="https://tlonix.orangecat.ch/de/sky.html">
+<!-- i18n: the same page in each language -->
+<link rel="alternate" hreflang="en" href="https://tlonix.orangecat.ch/sky.html">
+<link rel="alternate" hreflang="de" href="https://tlonix.orangecat.ch/de/sky.html">
+<link rel="alternate" hreflang="fr" href="https://tlonix.orangecat.ch/fr/sky.html">
+<link rel="alternate" hreflang="es" href="https://tlonix.orangecat.ch/es/sky.html">
+<link rel="alternate" hreflang="pt-BR" href="https://tlonix.orangecat.ch/pt-BR/sky.html">
+<link rel="alternate" hreflang="x-default" href="https://tlonix.orangecat.ch/sky.html">
+<meta property="og:image" content="https://tlonix.orangecat.ch/img/brand/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Der Tlonix-Schriftzug über einem berechneten Nachthimmel">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="css/sky.css">
+<script src="brand.js"></script>
+<script src="js/tz-places.js"></script>
+<script src="js/astro.js"></script>
+<script src="js/theme.js"></script>
+<script>document.documentElement.classList.replace("no-js", "js")</script>
+<script src="de/messages.js" defer></script>
+<script src="js/common.js" defer></script>
+<script src="js/music.js" defer></script>
+<script src="js/sky-spec.js" defer></script>
+<script src="js/molecules-data.js" defer></script>
+<script src="js/molecules.js" defer></script>
+<script src="js/place.js" defer></script>
+<script src="js/sky-data.js" defer></script>
+<script src="js/sky.js" defer></script>
+</head>
+<body class="sky-page">
+<noscript><nav class="wrap noscript-nav" aria-label="Seiten"><a href="de/index.html">Übersicht</a> · <a href="de/worlds.html">Welten</a> · <a href="de/guide.html">Der Guide</a> · <a href="de/hardware.html">Hardware</a> · <a href="de/orbis.html">Der Orbis</a> · <a href="de/spiral.html">Die Spirale</a> · <a href="de/technology.html">So funktioniert es</a> · <a href="de/whitepaper.html">Whitepaper</a> · <a href="de/manual.html">Handbuch</a> · <a href="de/glossary.html">Glossar</a> · <a href="de/mission.html">Mission</a> · <a href="de/thesis.html">Wohin es geht</a> · <a href="de/library.html">Bibliothek</a> · <a href="de/install.html">Installieren</a> · <a href="de/contribute.html">Mitmachen</a> · <a href="de/log.html">Logbuch</a></nav></noscript>
+
+<main id="main">
+
+<section class="stage" data-film aria-labelledby="page-title">
+  <div class="sky" data-sky="stage" aria-hidden="true"></div>
+  <div class="wrap stage-words">
+    <p class="eyebrow"><span>Der Himmel</span><span class="sep" aria-hidden="true"></span><span>Berechnet</span></p>
+    <h1 id="page-title">Das ist der Himmel über dir, <em>berechnet für jetzt.</em></h1>
+    <p class="lede">Jeder Stern, den das Auge sehen kann, die fünf hellen Planeten, die Sonne und der Mond, berechnet für deinen Ort und diese Minute. Der Ort wird aus deiner Zeitzone geschätzt; gib deine Stadt an, um deinen eigenen Himmel zu sehen.</p>
+  </div>
+  <div class="stage-foot">
+    <a class="stage-cue" href="de/sky.html#page-title"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v13M6.5 12.5 12 18l5.5-5.5"/></svg><span>Dein Himmel, berechnet für jetzt</span></a>
+    <button type="button" class="stage-fold" aria-expanded="false" aria-controls="stage-ctl"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7.5"/><path d="M12 7.5V12l3 2"/></svg><span>Zeit</span></button>
+  </div>
+  <div class="stage-ctl" id="stage-ctl" role="group" aria-label="Durch die Nacht und das Jahr wandern">
+    <p class="stage-when" id="stage-when" aria-live="polite">Jetzt</p>
+    <label><span>Stunde</span><input type="range" id="stage-hour" min="0" max="1435" step="5" value="0" disabled></label>
+    <label><span>Tag</span><input type="range" id="stage-day" min="-182" max="182" step="1" value="0" disabled></label>
+    <div class="stage-place pop-host" data-place></div>
+    <div class="stage-btns">
+      <button type="button" class="btn small" data-stage-at="0 1380">Heute Nacht, 23:00</button>
+      <button type="button" class="btn small" data-stage-at="91 1380">In drei Monaten</button>
+      <button type="button" class="btn small" data-stage-at="182 1380">In einem halben Jahr</button>
+      <button type="button" class="btn small primary" id="stage-now">Jetzt</button>
+    </div>
+  </div>
+</section>
+
+<section id="real" aria-labelledby="real-title" data-index="Echt">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">01</span><span class="t">Was echt ist</span><span class="rule"></span><span class="st st-today">funktioniert heute</span></div>
+    <h2 class="title reveal" id="real-title">Vier Dinge sind berechnet, nicht gemalt.</h2>
+    <p class="intro reveal">Alles, was du oben siehst, wird in deinem Browser aus deiner Uhr und deiner Zeitzone ausgerechnet. Eine einfachere Version dieses Himmels ist das Hintergrundbild des <span data-os></span>-Desktops, auf dem Referenz-Laptop seit dem 18. Dezember 2026.</p>
+    <details class="how reveal"><summary>Wie?</summary><div class="how-body"><p>Dein Browser kennt die Uhrzeit und deine Zeitzone. Aus diesen beiden ergeben die alten Formeln der Astronomie, wo die Sonne, der Mond, die Planeten und jeder Stern in dieser Minute über deinem Horizont stehen. Der Sternkatalog kommt aus dem eigenen Ordner dieser Website; das Wetter ist das Einzige, was ein Server gefragt wird, wie der nächste Teil erklärt.</p><p class="eg"><span class="label">Beispiel</span> um 22:30 in Zürich im Dezember steht der Orion im Südosten. In derselben Minute ist es in Sydney halb neun Uhr morgens, und die Sterne sind verschwunden.</p><p class="how-ask"><a href="de/glossary.html" class="ask-link" data-ask="How is the sky on this page computed?">Frag <span data-guide-name>Virgil</span> danach</a></p></div></details>
+    <div class="doors">
+      <div class="door reveal"><span class="dn">Sterne und Planeten</span><h3>Wo sie heute Nacht stehen</h3><p>Alle 9096 Sterne des Yale Bright Star Catalogue, bis etwa zur Grössenklasse 6,5, jeder in seiner eigenen Farbe, und die Linienfiguren aller 88 Sternbilder. Jeder steht in seiner Höhe über deinem Horizont und in seiner Himmelsrichtung für diese Minute. Der Himmel dreht sich um einen Viertelgrad pro Minute um den Pol, und dieser hier auch.</p></div>
+      <div class="door reveal"><span class="dn">Der Mond</span><h3>Seine Phase und sein Ort</h3><p>Wie viel von ihm beleuchtet ist, und auf welcher Seite, ergibt sich aus dem Winkel zwischen ihm und der Sonne heute. Sein Ort wird so berechnet, wie er von deinem Standort aus erscheint, auf ein Zehntelgrad genau; das Gesicht ist unser eigenes Gemälde.</p></div>
+      <div class="door reveal"><span class="dn">Die Milchstrasse</span><h3>Entlang der echten Ebene</h3><p>Das Band folgt der Ebene unserer Galaxie, so wie sie jetzt über dir steht: hoch und hell in einer Sommernacht, tief und blass im Winter, mit dem Grossen Riss ungefähr dort, wo er ist; der feinere Staub ist erfunden.</p></div>
+      <div class="door reveal"><span class="dn">Wetter</span><h3>Das Wetter draussen</h3><p>Wolken, Regen, Schnee und Nebel stammen von einem Vorhersagedienst für die Gegend, in der du bist, abgefragt vom eigenen Server dieser Website. Im Dock kannst du ein anderes Wetter wählen; das echte ist immer nur einen Tipp entfernt.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="how" aria-labelledby="how-title" data-index="Wie">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">02</span><span class="t">Wie er berechnet wird</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="how-title">Eine Ebene tiefer. <span class="soft">Die Astronomie ist alt; nur das Zeichnen ist neu.</span></h2>
+    <ol class="flow reveal">
+      <li><b>Dein Ort, geschätzt aus deiner Zeitzone.</b><span>Der Browser meldet eine Zeitzone wie Europe/Zurich; die Seite nimmt Breiten- und Längengrad dieser Stadt. Jede Zeitzone ist nach einem Ort benannt, und die Seite nimmt diesen Ort; innerhalb einer Zone kannst du weit davon entfernt sein (Chengdu hat die Zeit von Shanghai), also gib deine Stadt an. Nach deinem Standort fragt sie nur, wenn du auf «Meinen Standort verwenden» drückst.</span></li>
+      <li><b>Die Zeit, wie ein Astronom sie zählt.</b><span>Deine Uhrzeit wird zu einem julianischen Datum und daraus die Sternzeit: welcher Teil der Himmelskugel genau jetzt über deinem Längengrad steht.</span></li>
+      <li><b>Sonne, Mond und Planeten aus kurzen Formeln.</b><span>Ephemeriden mit geringer Genauigkeit: eine Handvoll Sinusterme für die Sonne; für den Mond und die Planeten ihre Bahnen, die sich Tag für Tag verschieben, und die grössten Störungen zwischen ihnen (die Methode von Paul Schlyter). Verglichen mit einer Referenz-Ephemeride an 24 Zeitpunkten und fünf Orten liegt die Sonne innerhalb eines Hundertstelgrads, die Planeten innerhalb von drei Hundertsteln, der Mond innerhalb eines Zehntels. Vor jeder Änderung an der Seite läuft eine Prüfung.</span></li>
+      <li><b>Von der Kugel zu deinem Horizont.</b><span>Rektaszension und Deklination jedes Sterns werden zu Höhe und Azimut, dann zu einem Punkt auf dem Bildschirm über eine stereografische Projektion, die die Formen der Sternbilder getreu erhält. Die Positionen des Katalogs, für das Jahr 2000, werden wegen der Präzession bis heute fortgeschrieben. Die Lichtbrechung nahe dem Horizont (bis etwa ein halbes Grad) wird nicht angewendet.</span></li>
+      <li><b>Die Milchstrasse aus galaktischen Koordinaten.</b><span>Alle paar Pixel berechnet die Seite die galaktische Breite und Länge, macht das Band nahe der Ebene und zum Zentrum im Schützen hin am hellsten und fügt Rauschen für seine Wolken und seinen Staub hinzu. Die Körnung seiner nicht aufgelösten Sterne ist illustrativ: im Band verstreute Punkte, blasser als jeder gezeichnete echte Stern.</span></li>
+      <li><b>Das Licht der Seite folgt der Sonne.</b><span>Über vier Grad ist Tag; bis zwölf Grad unter dem Horizont Morgen- oder Abenddämmerung; darunter Nacht. Die Farben dieser Website und des Desktops ändern sich im selben Moment.</span></li>
+    </ol>
+    <p class="body reveal" data-gap="s">Auf dem Desktop wird eine einfachere Version derselben Arbeit in QML und einem einzigen Fragment-Shader erledigt, in voller Bildschirmauflösung. Sie weicht ab: eine andere Reihe für die Sonne, ein Mond, der aus seiner Phase platziert statt berechnet wird (bis zu 30° von seinem wahren Ort entfernt), der Ort fest auf Zürich und eine schematische Projektion. Sie wird auf die Genauigkeit der Website gebracht. <code>Sky.qml</code> berechnet die Positionen, <code>sky.frag</code> malt das Licht, die Wolken und den Wald. Das <a href="de/manual.html#sky">Handbuch</a> zeigt, wie man damit jeden beliebigen Moment rendert.</p>
+  </div>
+</section>
+
+<section id="private" aria-labelledby="private-title" data-index="Privat">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">03</span><span class="t">Was deinen Rechner verlässt</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="private-title">Nur ein gerundetes Kartenquadrat, und nur für das Wetter.</h2>
+    <div class="split">
+      <ul class="limits reveal">
+        <li><b>Nichts für die Sterne.</b> Der Himmel wird in deinem Browser berechnet; dafür wird keine Anfrage gestellt.</li>
+        <li><b>Für das Wetter eine Zelle von etwa 11 km.</b> Die Seite schickt ihren geschätzten Breiten- und Längengrad, auf eine Dezimalstelle gerundet, an den eigenen Server dieser Website unter <code>/api/weather</code>.</li>
+        <li><b>Unser Server fragt den Vorhersagedienst, nicht dein Browser.</b> Er schickt nur die gerundete Zelle an <a href="https://open-meteo.com/">Open-Meteo</a>, behält die Antwort zehn Minuten lang für alle in dieser Zelle und protokolliert nichts darüber, wer gefragt hat.</li>
+        <li><b>Der Desktop fragt selbst.</b> Das Hintergrundbild ruft alle fünfzehn Minuten Open-Meteo auf, mit Koordinaten, die auf etwa einen Kilometer gerundet sind; das ist seine einzige Netzwerkanfrage. Ohne Netzwerk behält es seine eigene Uhr und Astronomie.</li>
+      </ul>
+      <div class="reveal">
+        <p class="body">Du kannst das alles prüfen: Öffne auf dieser Seite das Netzwerk-Panel deines Browsers. Du siehst die eigenen Dateien der Website, einen Aufruf an <code>/api/weather</code> und sonst nichts.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="desktop" aria-labelledby="desktop-title" data-index="Desktop">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">04</span><span class="t">Auf deinem Desktop</span><span class="rule"></span><span class="st st-dev">in Entwicklung</span></div>
+    <h2 class="title reveal" id="desktop-title">Hol dir den Himmel.</h2>
+    <p class="intro reveal">Der Desktop-Himmel wird als Hintergrundbild für KDE Plasma verpackt, das du für sich allein installieren kannst, ohne den Rest von <span data-os></span>.</p>
+    <div class="get-sky reveal" id="get-sky">
+      <p class="body">Der Installationsbefehl steht hier, sobald das Paket veröffentlicht ist.</p>
+    </div>
+    <div class="renders" data-gap="5">
+      <figure class="reveal"><img loading="lazy" src="img/sky/summer-night.webp" alt="Das Live-Hintergrundbild in einer klaren Julinacht um 23:30: die Milchstrasse entlang ihrer echten Ebene, die Sternbilder dort, wo sie stehen." width="1600" height="900"><figcaption class="plate-cap">Eine klare Julinacht, 23:30. Die Milchstrasse entlang ihrer echten Ebene.</figcaption></figure>
+      <figure class="reveal"><img loading="lazy" src="img/sky/full-moon-night.webp" alt="Das Live-Hintergrundbild am 24. Dezember um 23:30: ein fast voller Mond hoch an einem klaren Himmel." width="1600" height="900"><figcaption class="plate-cap">24. Dezember, 23:30. Der Mond fast voll.</figcaption></figure>
+      <figure class="reveal"><img loading="lazy" src="img/sky/dusk.webp" alt="Das Live-Hintergrundbild Mitte Dezember um 16:55: die Sonne knapp unter dem Horizont, der Himmel violett über einem warmen Schein." width="1600" height="900"><figcaption class="plate-cap">Mitte Dezember, 16:55. Die Sonne knapp unter dem Horizont, berechnet für Zürich.</figcaption></figure>
+      <figure class="reveal"><img loading="lazy" src="img/sky/winter-night.webp" alt="Das Live-Hintergrundbild am selben Abend um 22:30: eine Mondsichel." width="1600" height="900"><figcaption class="plate-cap">Derselbe Abend, 22:30. Eine Mondsichel.</figcaption></figure>
+      <figure class="reveal"><img loading="lazy" src="img/sky/snow.webp" alt="Das Live-Hintergrundbild mit fallendem Schnee am Tag." width="1600" height="900"><figcaption class="plate-cap">Schnee am Tag. Er fällt nur dann auf dem Bildschirm, wenn er draussen fällt.</figcaption></figure>
+      <figure class="reveal"><img loading="lazy" src="img/sky/rain-night.webp" alt="Das Live-Hintergrundbild in einer regnerischen Novembernacht: feiner Regen vor einem tiefen, dunklen Himmel." width="1600" height="900"><figcaption class="plate-cap">Eine Novembernacht im Regen.</figcaption></figure>
+      <figure class="reveal"><img loading="lazy" src="img/sky/mist-dawn.webp" alt="Das Live-Hintergrundbild in einer Oktoberdämmerung im Nebel: ein blasser, warmer Dunst." width="1600" height="900"><figcaption class="plate-cap">Eine Oktoberdämmerung im Nebel.</figcaption></figure>
+      <figure class="reveal"><img loading="lazy" src="img/sky/day-clouds.webp" alt="Das Live-Hintergrundbild an einem Junimittag mit Wolken: ein blassblauer Himmel und ein kleiner Mond am Tag." width="1600" height="900"><figcaption class="plate-cap">Ein Junimittag, mit Wolken, und der Mond am Tag.</figcaption></figure>
+    </div>
+    <p class="cite reveal">Gerendert am 18. Dezember 2026 mit dem eigenen Vorschauwerkzeug des Hintergrundbilds (<code>preview.qml</code>), ohne geladene Welt; nichts retuschiert. Wie man jeden beliebigen Moment rendert, steht im <a href="de/manual.html#sky">Handbuch</a>.</p>
+  </div>
+</section>
+
+</main>
+</body>
+</html>

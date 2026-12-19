@@ -133,6 +133,8 @@ export class SystemChanges {
     if (kind === "install") edit = await this.proposeInstall(value);
     else if (kind === "timezone") edit = await this.proposeZone(value);
     else if (kind === "localModel") edit = await this.proposeLocalModel();
+    else if (kind === "language") edit = await this.proposeLanguage(value);
+    else if (kind === "chargeLimit") edit = await this.proposeChargeLimit(value);
     else throw new Error(`unknown system change ${kind}`);
     const p = { id: randomUUID(), kind, source, status: "proposed", ...edit, file: relative(this.flakeDir, edit.path) };
     this.proposals.set(p.id, p);
@@ -180,6 +182,45 @@ export class SystemChanges {
       before: text,
       after: text.replace(ZONE_LINE, `$1"${zone}"$3`),
     };
+  }
+
+  /** One key of the system settings file, which the Tlonix module reads. */
+  async settingsEdit(key, value, { sentence, commitMessage }) {
+    const sys = await this.systemSettings();
+    if (!sys) throw new Error(`this is set in the NixOS configuration; add tlonix.guide.systemSettings so Virgil can change it`);
+    if (sys.data[key] === value) throw new Error(`that is already the setting`);
+    const next = { ...sys.data, [key]: value };
+    const was = sys.data[key];
+    return {
+      value,
+      sentence,
+      lines: `${was === undefined ? "" : `-  "${key}": ${JSON.stringify(was)}\n`}+  "${key}": ${JSON.stringify(value)}`,
+      commitMessage,
+      path: sys.file,
+      before: sys.text,
+      after: JSON.stringify(next, null, 2) + "\n",
+    };
+  }
+
+  async proposeLanguage(value) {
+    const s = this.state.setting("language");
+    const lang = validate(s, value);
+    const label = s.options.find((o) => o.value === lang).label;
+    return this.settingsEdit("language", lang, {
+      sentence: `Make ${label} the system language: menus, messages and the login screen. It takes effect at the next login.`,
+      commitMessage: `Language ${lang}`,
+    });
+  }
+
+  async proposeChargeLimit(value) {
+    const limit = validate(this.state.setting("chargeLimit"), value);
+    return this.settingsEdit("chargeLimit", limit, {
+      sentence:
+        limit >= 100
+          ? "Let the battery charge to 100% again."
+          : `Stop charging the battery at ${limit}%. A battery kept below full lasts more years; you can lift the limit before a long day away from power.`,
+      commitMessage: `Charge limit ${limit}%`,
+    });
   }
 
   async proposeLocalModel() {

@@ -23,6 +23,7 @@ let
   cfg = config.tlonix.guide;
   kept = if cfg.settings != null then lib.importJSON cfg.settings else { };
   packages = map (name: lib.getAttrFromPath (lib.splitString "." name) pkgs) (kept.packages or [ ]);
+  whisperModels = pkgs.callPackage ./whisper-models.nix { };
 in
 {
   options.tlonix.guide = {
@@ -75,17 +76,19 @@ in
       };
       model = mkOption {
         type = types.path;
-        default = pkgs.fetchurl {
-          url = "https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-base.en.bin";
-          hash = "sha256-oDd5yG3zMjB19eeWyyzlAp8A7Ihp7uP9+4l6/jbG0AI=";
-        };
-        defaultText = "whisper.cpp's base.en model (148 MB)";
+        default = if cfg.voice.language == "en" then whisperModels.en else whisperModels.multilingual;
+        defaultText = "whisper.cpp's base.en model (148 MB) for English, else its multilingual base model (148 MB)";
         description = "The whisper.cpp model file.";
       };
       language = mkOption {
         type = types.str;
         default = "en";
-        description = "The spoken language, or \"auto\" (a multilingual model is needed for anything but English).";
+        example = "auto";
+        description = ''
+          The spoken language: "en", a language code such as "de" or "fr",
+          or "auto" to hear which one is spoken. Anything but "en" uses the
+          multilingual model.
+        '';
       };
     };
 

@@ -49,9 +49,14 @@ for (const f of files) {
   const ext = extname(f);
   if (ext === ".html") {
     const noComments = text.replace(/<!--[\s\S]*?-->/g, "");
-    for (const m of noComments.matchAll(/\s(?:src|href|poster|data-src)="([^"]*)"/g)) check(f, m[1], dirname(f));
-    for (const m of noComments.matchAll(/\ssrcset="([^"]*)"/g)) m[1].split(",").forEach((c) => check(f, c.trim().split(/\s+/)[0], dirname(f)));
-    for (const m of noComments.matchAll(/url\(\s*['"]?([^'")]+)['"]?\s*\)/g)) check(f, m[1], dirname(f));
+    // A <base href> (the translated pages under de/, fr/... use "../") moves
+    // where every relative reference in the page resolves from.
+    const baseHref = noComments.match(/<base\s[^>]*href="([^"]*)"/)?.[1];
+    const base = baseHref ? join(dirname(f), baseHref) : dirname(f);
+    const refs = noComments.replace(/<base\s[^>]*>/g, "");
+    for (const m of refs.matchAll(/\s(?:src|href|poster|data-src)="([^"]*)"/g)) check(f, m[1], base);
+    for (const m of refs.matchAll(/\ssrcset="([^"]*)"/g)) m[1].split(",").forEach((c) => check(f, c.trim().split(/\s+/)[0], base));
+    for (const m of refs.matchAll(/url\(\s*['"]?([^'")]+)['"]?\s*\)/g)) check(f, m[1], base);
   } else if (ext === ".css") {
     for (const m of text.matchAll(/url\(\s*['"]?([^'")]+)['"]?\s*\)/g)) check(f, m[1], dirname(f));
   } else {

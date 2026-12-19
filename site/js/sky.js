@@ -5,38 +5,38 @@
 
 // One plain line for each figure, shown on the sky page when it is pointed at.
 const LORE = {
-  Orion: "The hunter. Betelgeuse, a red supergiant, is his shoulder; the three belt stars point to Sirius.",
-  Taurus: "The bull. Aldebaran is its red eye; the Pleiades ride on its back.",
-  Pleiades: "The Seven Sisters: a young cluster about 440 light-years away, seen by eye as a small misty dipper.",
-  Gemini: "The twins, Castor and Pollux, side by side in the winter sky.",
-  "Canis Major": "The great dog. Sirius, its brightest star, is the brightest star of the night sky.",
-  "Canis Minor": "The little dog: little more than Procyon and one companion.",
-  Auriga: "The charioteer, a pentagon around Capella, the sixth-brightest star.",
-  Perseus: "The hero who carries the head of Medusa; Algol, the demon star, dims every 2.9 days.",
-  Cassiopeia: "The queen on her throne: a W that circles the pole.",
-  "Ursa Major": "The great bear. Its seven brightest stars are the Plough, or the Big Dipper.",
-  "Ursa Minor": "The little bear. Polaris, at the end of its tail, stands almost exactly over the North Pole.",
-  Leo: "The lion. Regulus is its heart; the sickle above it is its mane.",
-  "Boötes": "The herdsman, driving the bears round the pole. Arcturus is the brightest star north of the equator.",
-  Virgo: "The maiden, holding Spica, an ear of wheat.",
-  Hercules: "The hero kneeling, with a great globular cluster of hundreds of thousands of stars in his side.",
-  Lyra: "The lyre of Orpheus. Vega, one of the brightest stars, was the pole star about 14,000 years ago and will be again in about 12,000 years.",
-  Cygnus: "The swan flying down the Milky Way; Deneb, its tail, is one of the most luminous stars known.",
-  Aquila: "The eagle. Altair, its bright eye, turns once every nine hours.",
-  Scorpius: "The scorpion, with the red supergiant Antares at its heart.",
-  Sagittarius: "The archer. Past its teapot lies the centre of our galaxy.",
-  Pegasus: "The winged horse, a great square of autumn.",
-  Andromeda: "The chained princess. A faint smudge near her is the Andromeda galaxy, 2.5 million light-years away.",
-  Crux: "The Southern Cross, smallest of all constellations; its long arm points towards the south pole.",
-  Centaurus: "The centaur. Its foot, Alpha Centauri, is the nearest star system to the Sun.",
-  Carina: "The keel of the ship Argo. Canopus is the second-brightest star of the night.",
-  Eridanus: "The river, winding from Orion's foot to Achernar far in the south.",
-  "Piscis Austrinus": "The southern fish, drinking the water poured by Aquarius. Fomalhaut is its mouth.",
-  Mercury: "The innermost planet. It never strays more than 28° from the Sun, so it is seen only low in twilight.",
-  Venus: "The brightest thing in the sky after the Sun and the Moon: a planet wrapped in cloud, the morning or evening star.",
-  Mars: "The red planet. Every two years or so the Earth overtakes it, and it shines brightest.",
-  Jupiter: "The largest planet. It takes twelve years to go round the Sun, so it moves one constellation of the zodiac a year.",
-  Saturn: "The ringed planet, the farthest the eye can see. It takes twenty-nine years to go round the Sun.",
+  Orion: t("The hunter. Betelgeuse, a red supergiant, is his shoulder; the three belt stars point to Sirius."),
+  Taurus: t("The bull. Aldebaran is its red eye; the Pleiades ride on its back."),
+  Pleiades: t("The Seven Sisters: a young cluster about 440 light-years away, seen by eye as a small misty dipper."),
+  Gemini: t("The twins, Castor and Pollux, side by side in the winter sky."),
+  "Canis Major": t("The great dog. Sirius, its brightest star, is the brightest star of the night sky."),
+  "Canis Minor": t("The little dog: little more than Procyon and one companion."),
+  Auriga: t("The charioteer, a pentagon around Capella, the sixth-brightest star."),
+  Perseus: t("The hero who carries the head of Medusa; Algol, the demon star, dims every 2.9 days."),
+  Cassiopeia: t("The queen on her throne: a W that circles the pole."),
+  "Ursa Major": t("The great bear. Its seven brightest stars are the Plough, or the Big Dipper."),
+  "Ursa Minor": t("The little bear. Polaris, at the end of its tail, stands almost exactly over the North Pole."),
+  Leo: t("The lion. Regulus is its heart; the sickle above it is its mane."),
+  "Boötes": t("The herdsman, driving the bears round the pole. Arcturus is the brightest star north of the equator."),
+  Virgo: t("The maiden, holding Spica, an ear of wheat."),
+  Hercules: t("The hero kneeling, with a great globular cluster of hundreds of thousands of stars in his side."),
+  Lyra: t("The lyre of Orpheus. Vega, one of the brightest stars, was the pole star about 14,000 years ago and will be again in about 12,000 years."),
+  Cygnus: t("The swan flying down the Milky Way; Deneb, its tail, is one of the most luminous stars known."),
+  Aquila: t("The eagle. Altair, its bright eye, turns once every nine hours."),
+  Scorpius: t("The scorpion, with the red supergiant Antares at its heart."),
+  Sagittarius: t("The archer. Past its teapot lies the centre of our galaxy."),
+  Pegasus: t("The winged horse, a great square of autumn."),
+  Andromeda: t("The chained princess. A faint smudge near her is the Andromeda galaxy, 2.5 million light-years away."),
+  Crux: t("The Southern Cross, smallest of all constellations; its long arm points towards the south pole."),
+  Centaurus: t("The centaur. Its foot, Alpha Centauri, is the nearest star system to the Sun."),
+  Carina: t("The keel of the ship Argo. Canopus is the second-brightest star of the night."),
+  Eridanus: t("The river, winding from Orion's foot to Achernar far in the south."),
+  "Piscis Austrinus": t("The southern fish, drinking the water poured by Aquarius. Fomalhaut is its mouth."),
+  Mercury: t("The innermost planet. It never strays more than 28° from the Sun, so it is seen only low in twilight."),
+  Venus: t("The brightest thing in the sky after the Sun and the Moon: a planet wrapped in cloud, the morning or evening star."),
+  Mars: t("The red planet. Every two years or so the Earth overtakes it, and it shines brightest."),
+  Jupiter: t("The largest planet. It takes twelve years to go round the Sun, so it moves one constellation of the zodiac a year."),
+  Saturn: t("The ringed planet, the farthest the eye can see. It takes twenty-nine years to go round the Sun."),
 };
 
 // The figures (all 88 constellations and the Pleiades) are FIGURES in js/sky-data.js; the stars, the Bright Star Catalogue
@@ -70,9 +70,9 @@ const mulT = (M, v) => [M[0][0] * v[0] + M[1][0] * v[1] + M[2][0] * v[2], M[0][1
   const INK = [24, 42, 78]; // by day the sky is a chart: fine ink on luminous paper
 
   // ---- deterministic noise (so the same sky looks the same on every visit)
-  function mulberry32(a) { return () => { a |= 0; a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+  function mulberry32(a) { return () => { a |= 0; a = (a + 0x6d2b79f5) | 0; let z = Math.imul(a ^ (a >>> 15), 1 | a); z = (z + Math.imul(z ^ (z >>> 7), 61 | z)) ^ z; return ((z ^ (z >>> 14)) >>> 0) / 4294967296; }; }
   const PERM = new Uint8Array(512); { const r = mulberry32(1993); const p = [...Array(256).keys()]; for (let i = 255; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [p[i], p[j]] = [p[j], p[i]]; } for (let i = 0; i < 512; i++) PERM[i] = p[i & 255]; }
-  const fade = (t) => t * t * (3 - 2 * t);
+  const fade = (x) => x * x * (3 - 2 * x);
   function vnoise(x, y, z) {
     const X = Math.floor(x), Y = Math.floor(y), Z = Math.floor(z), fx = fade(x - X), fy = fade(y - Y), fz = fade(z - Z);
     const h = (i, j, k) => PERM[(PERM[(PERM[(X + i) & 255] + Y + j) & 255] + Z + k) & 255] / 255;
@@ -173,10 +173,10 @@ const mulT = (M, v) => [M[0][0] * v[0] + M[1][0] * v[1] + M[2][0] * v[2], M[0][1
   const OPAQUE = "p, h1, h2, h3, h4, h5, h6, li, dt, dd, a, button, input, select, textarea, label, img, svg, video, pre, code, table, blockquote, figure, kbd, .dock, .mpill, .mlib, .top, .menu, .wbar";
   function skyShowsAt(x, y) {
     if (x < 2 || y < 2 || x > innerWidth - 2 || y > innerHeight - 2) return false;
-    const t = document.elementFromPoint(x, y);
-    if (!t || t.closest(OPAQUE)) return false;
-    if ([...t.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())) return false;
-    for (let n = t; n && n !== document.body; n = n.parentElement) {
+    const hit = document.elementFromPoint(x, y);
+    if (!hit || hit.closest(OPAQUE)) return false;
+    if ([...hit.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())) return false;
+    for (let n = hit; n && n !== document.body; n = n.parentElement) {
       if (n.querySelector(":scope > .sky")) return true;
       const s = getComputedStyle(n);
       if (s.backgroundImage !== "none" || !/rgba\(.*,\s*0\)|transparent/.test(s.backgroundColor) || s.backdropFilter !== "none") return false;
@@ -219,6 +219,8 @@ const mulT = (M, v) => [M[0][0] * v[0] + M[1][0] * v[1] + M[2][0] * v[2], M[0][1
     // offset: minutes ahead of now (or of ?at=) that the visitor has dragged the sky to; null follows the clock.
     // quick: a cheaper sky while the dial turns, the full one when it is let go.
     let offset = null, quick = false, W = 0, H = 0, dpr = 1, cam = null, S = null, day = isDay(), acc = accent();
+    // while time moves (the dial turned, or a minute passed) the camera holds its view and leaves it only when it must
+    let lastView = null, steady = false;
 
     function moment() {
       const base = fixedTime || new Date(), date = offset == null ? base : new Date(+base + offset * 6e4);
@@ -273,6 +275,10 @@ const mulT = (M, v) => [M[0][0] * v[0] + M[1][0] * v[1] + M[2][0] * v[2], M[0][1
       for (const alt of alts) for (let a = 0; a < 360; a += 10) {
         const c = { ...camera(a * D2R, alt * D2R), cx: cam.cx, cy: cam.cy, k: cam.k };
         let score = -0.04 * Math.abs(alt - base);
+        if (steady && lastView) {
+          const turn = Math.abs(((a - lastView.az / D2R + 540) % 360) - 180);
+          score -= 0.08 * turn + 0.08 * Math.abs(alt - lastView.alt / D2R);
+        }
         for (const p of pts) {
           if (p.h[2] < 0.12) continue;
           const q = project(p.h, c);
@@ -304,6 +310,7 @@ const mulT = (M, v) => [M[0][0] * v[0] + M[1][0] * v[1] + M[2][0] * v[2], M[0][1
       S = moment();
       day = isDay(); acc = accent(); S.ground = ground();
       const view = chooseView(S);
+      lastView = view;
       Object.assign(cam, camera(view.az, view.alt));
       const sunH = toHor(eqVec(S.sun.ra, S.sun.dec), S);
       S.sunAlt = Math.asin(sunH[2]) * R2D; S.sunH = sunH;
@@ -539,8 +546,8 @@ const mulT = (M, v) => [M[0][0] * v[0] + M[1][0] * v[1] + M[2][0] * v[2], M[0][1
     function albedoAt(sz) {
       if (!moonTex.complete || !moonTex.naturalWidth) return null;
       if (moonAlbSz === sz) return moonAlb;
-      const t = document.createElement("canvas"); t.width = t.height = sz;
-      const tc = t.getContext("2d"); tc.drawImage(moonTex, 0, 0, sz, sz);
+      const tex = document.createElement("canvas"); tex.width = tex.height = sz;
+      const tc = tex.getContext("2d"); tc.drawImage(moonTex, 0, 0, sz, sz);
       moonAlb = tc.getImageData(0, 0, sz, sz).data; moonAlbSz = sz;
       return moonAlb;
     }
@@ -622,28 +629,29 @@ const mulT = (M, v) => [M[0][0] * v[0] + M[1][0] * v[1] + M[2][0] * v[2], M[0][1
         $(".bd-night", big).setAttribute("d", `M${sx.toFixed(1)} ${sy.toFixed(1)}A104 104 0 ${night > 720 ? 1 : 0} 1 ${rx.toFixed(1)} ${ry.toFixed(1)}`);
         $(".bd-rise", big).setAttribute("cx", rx.toFixed(1)); $(".bd-rise", big).setAttribute("cy", ry.toFixed(1));
         $(".bd-set", big).setAttribute("cx", sx.toFixed(1)); $(".bd-set", big).setAttribute("cy", sy.toFixed(1));
-        const t = (m) => clock(atMinuteOfDay(fixedTime || new Date(), m));
-        sun.textContent = `Sunrise ${t(rise)} · sunset ${t(set)}, where you are`;
+        const hm = (m) => clock(atMinuteOfDay(fixedTime || new Date(), m));
+        sun.textContent = t("Sunrise {rise} · sunset {set}, where you are", { rise: hm(rise), set: hm(set) });
       } else { $(".bd-sun", big).style.display = "none"; sun.textContent = ""; }
     }
+    const PHASE_SAY = { dawn: t("dawn"), day: t("day"), dusk: t("dusk"), night: t("night") }; // what the dial calls the hour
     function setOffset(min, isQuick) {
       offset = min; quick = !!isQuick;
       const at = moment().date, phase = phaseAt(at, place).phase;
       if (root.dataset.phase !== phase) root.dataset.phase = phase;
-      render(); drawNear(performance.now() / 1000);
+      steady = true; render(); steady = false; drawNear(performance.now() / 1000);
       if (!isQuick && hero && !fixedTime) saveSkyChoice({ mod: offset == null ? null : minuteOfDay(at) });
       if (!hero) return;
       const mod = minuteOfDay(at), deg = (mod / 1440) * 360 + 180;
       if (timeOut) timeOut.textContent = clock(at);
       if (hand) hand.style.transform = `rotate(${deg}deg)`;
       if (nowBtn) nowBtn.hidden = offset == null || !!fixedTime;
-      if (realNote) $("span", realNote).textContent = offset == null ? "now" : `at ${clock(at)}`;
+      if (realNote) $(".sky-when", realNote).textContent = offset == null ? t("now") : t("at {time}", { time: clock(at) });
       if (big) {
         big.setAttribute("aria-valuenow", String(mod));
-        big.setAttribute("aria-valuetext", offset == null ? `now, ${clock(at)}` : `${clock(at)}, ${phase}`);
+        big.setAttribute("aria-valuetext", offset == null ? t("now, {time}", { time: clock(at) }) : `${clock(at)}, ${PHASE_SAY[phase] || phase}`);
         $(".bd-hand", big).style.transform = $(".bd-knob", big).style.transform = `rotate(${deg - 180}deg)`;
         $(".bd-time", big).textContent = clock(at);
-        $(".bd-phase", big).textContent = offset == null ? "now" : phase;
+        $(".bd-phase", big).textContent = offset == null ? t("now") : PHASE_SAY[phase] || phase;
       }
     }
     // a time of day becomes the nearest moment with that clock reading
@@ -752,7 +760,7 @@ const mulT = (M, v) => [M[0][0] * v[0] + M[1][0] * v[1] + M[2][0] * v[2], M[0][1
       }
     }
     // The real sky is the default and always one tap away: the menu's first line names what it is now.
-    const WX_SAY = { clear: "clear", thin: "light cloud", cloudy: "cloud", rain: "rain", snow: "snow", fog: "fog" };
+    const WX_SAY = { clear: t("clear"), thin: t("light cloud"), cloudy: t("cloud"), rain: t("rain"), snow: t("snow"), fog: t("fog") };
     const wxBtn = hero ? $("#sky-wx") : null, wxMenu = hero ? $("#wx-menu") : null, wxBack = hero ? $("#sky-wx-real") : null;
     let picked = choice.wx || null, real = null;
     const fallback = () => el.dataset.mood || "clear";
@@ -761,7 +769,7 @@ const mulT = (M, v) => [M[0][0] * v[0] + M[1][0] * v[1] + M[2][0] * v[2], M[0][1
       wxBtn.dataset.now = weather;
       $$("[data-wx]", wxMenu).forEach((x) => x.setAttribute("aria-checked", String(picked ? x.dataset.wx === picked : x.dataset.wx === "real")));
       $(".wx-real-now", wxMenu).textContent = real ? ` · ${WX_SAY[real]}` : "";
-      $(".sr", wxBtn).textContent = picked ? `Weather: ${WX_SAY[picked]}, chosen` : `Weather: the real sky${real ? `, ${WX_SAY[real]}` : ""}`;
+      $(".sr", wxBtn).textContent = picked ? t("Weather: {w}, chosen", { w: WX_SAY[picked] }) : real ? t("Weather: the real sky, {w}", { w: WX_SAY[real] }) : t("Weather: the real sky");
       if (wxBack) wxBack.hidden = !picked;
     }
     function chooseWx(w) {
@@ -795,11 +803,12 @@ const mulT = (M, v) => [M[0][0] * v[0] + M[1][0] * v[1] + M[2][0] * v[2], M[0][1
       let best = null, bd = 90;
       if (seen(x, y)) {
         for (const f of figs) { const d = Math.hypot(f.cx - x, f.cy - y); if (d < bd && seen(f.cx, f.cy)) { bd = d; best = { n: f.n, x: f.cx, y: f.cy, r: 12 }; } }
-        for (const p of wanderers) if (p.mag < 3.5 && Math.hypot(p.x - x, p.y - y) < 18) best = { n: p.n, x: p.x, y: p.y, r: 6, lore: `${LORE[p.n]} Magnitude ${p.mag.toFixed(1)}; its place is computed for this moment.` };
+        for (const p of wanderers) if (p.mag < 3.5 && Math.hypot(p.x - x, p.y - y) < 18) best = { n: p.n, x: p.x, y: p.y, r: 6, lore: `${LORE[p.n]} ${t("Magnitude {mag}; its place is computed for this moment.", { mag: new Intl.NumberFormat(LANG, { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(p.mag) })}` };
         for (const m of mols()) if (m.a > 0.3 && Math.hypot(m.x - x, m.y - y) < m.r + 10) best = { n: m.name, x: m.x, y: m.y, r: m.r };
         if (S.moonAt && Math.hypot(S.moonAt.x - x, S.moonAt.y - y) < S.moonAt.r + 16) {
           const f = S.moonInfo.frac;
-          best = { n: "The Moon", x: S.moonAt.x, y: S.moonAt.y, r: S.moonAt.r, lore: `${Math.round(f * 100)}% lit, ${f > 0.97 ? "full" : f < 0.03 ? "new" : S.moonInfo.waxing ? "waxing" : "waning"}. Its place and phase are computed for this moment; the face is our own painting.` };
+          const phase = f > 0.97 ? t("full") : f < 0.03 ? t("new") : S.moonInfo.waxing ? t("waxing") : t("waning");
+          best = { n: t("The Moon"), x: S.moonAt.x, y: S.moonAt.y, r: S.moonAt.r, lore: t("{lit} lit, {phase}. Its place and phase are computed for this moment; the face is our own painting.", { lit: new Intl.NumberFormat(LANG, { style: "percent" }).format(f), phase }) };
         }
         if (best && !placeLabel(best.n, best.x + rect.left, best.y + rect.top, best.r)) best = null;
       }
@@ -834,7 +843,7 @@ const mulT = (M, v) => [M[0][0] * v[0] + M[1][0] * v[1] + M[2][0] * v[2], M[0][1
       requestAnimationFrame(frame);
       if (now - last < 48) return; // ~20 fps: plenty for something this slow
       last = now;
-      if (!fixedTime && offset == null && now - lastRender > 60000) { lastRender = now; render(); } // the sky turns 0.25° a minute
+      if (!fixedTime && offset == null && now - lastRender > 60000) { lastRender = now; steady = true; render(); steady = false; } // the sky turns 0.25° a minute
       drawNear(now / 1000);
       if (weather !== "clear") drawWeather(now / 1000);
       motion(now / 1000);
@@ -857,7 +866,7 @@ const mulT = (M, v) => [M[0][0] * v[0] + M[1][0] * v[1] + M[2][0] * v[2], M[0][1
       const sync = () => {
         const at = moment().date;
         hourIn.value = String(minuteOfDay(at)); dayIn.value = String(Math.round(((offset || 0) - toOffset(minuteOfDay(at))) / 1440));
-        when.textContent = offset == null ? `Now · ${fmt.format(at)}` : fmt.format(at);
+        when.textContent = offset == null ? t("Now · {time}", { time: fmt.format(at) }) : fmt.format(at);
         hourIn.setAttribute("aria-valuetext", clock(at)); dayIn.setAttribute("aria-valuetext", fmt.format(at));
         nowB.disabled = offset == null;
       };

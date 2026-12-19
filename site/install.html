@@ -13,6 +13,13 @@
 <meta property="og:title" content="Install · Tlonix">
 <meta property="og:description" content="Version 0.1: three commands on NixOS, or one line for the sky on any Plasma 6 desktop.">
 <meta property="og:url" content="https://tlonix.orangecat.ch/install.html">
+<!-- i18n: the same page in each language -->
+<link rel="alternate" hreflang="en" href="https://tlonix.orangecat.ch/install.html">
+<link rel="alternate" hreflang="de" href="https://tlonix.orangecat.ch/de/install.html">
+<link rel="alternate" hreflang="fr" href="https://tlonix.orangecat.ch/fr/install.html">
+<link rel="alternate" hreflang="es" href="https://tlonix.orangecat.ch/es/install.html">
+<link rel="alternate" hreflang="pt-BR" href="https://tlonix.orangecat.ch/pt-BR/install.html">
+<link rel="alternate" hreflang="x-default" href="https://tlonix.orangecat.ch/install.html">
 <meta property="og:image" content="https://tlonix.orangecat.ch/img/brand/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -58,12 +65,13 @@
 <section id="what" aria-labelledby="what-title" data-index="What 0.1 is">
   <div class="wrap">
     <div class="sh reveal"><span class="n">01</span><span class="t">What 0.1 is, and is not</span><span class="rule"></span></div>
-    <h2 class="title reveal" id="what-title">The desktop and the sky. <span class="soft">Not yet the guide.</span></h2>
+    <h2 class="title reveal" id="what-title">The desktop, the sky, <span class="soft">and a guide one key away.</span></h2>
     <div class="inst-two reveal">
       <div>
         <h3>What you get</h3>
         <ul class="inst-list">
           <li><span class="st st-today">works today</span><b>All of <span data-os></span>, on NixOS.</b> Three lines turn a NixOS computer into <span data-os></span>: the KDE Plasma 6 desktop, the sky as its wallpaper, and colours that are light by day and dark by night, switched by the sun.</li>
+          <li><span class="st st-today">works today</span><b>Virgil, the guide.</b> Meta+Space opens a small window: say or touch what you want, and the desktop changes while you watch. He changes the 32 settings he knows and installs apps, nothing else, and nothing to the system without your password. <a href="guide.html">The guide</a>.</li>
           <li><span class="st st-today">works today</span><b>The sky by itself.</b> The wallpaper works on any Linux with a Plasma 6 desktop. It draws the Sun, the Moon, the stars and the weather over the place you are in.</li>
         </ul>
       </div>
@@ -71,7 +79,6 @@
         <h3>What it is not, yet</h3>
         <ul class="inst-list">
           <li><span class="st st-plan">planned</span><b>No installer image.</b> You cannot put <span data-os></span> on a USB stick and install it on an empty computer. You install NixOS first, with NixOS's own installer, then add <span data-os></span>.</li>
-          <li><span class="st st-plan">planned</span><b>No guide.</b> 0.1 does not talk to you and does nothing on your behalf.</li>
           <li><b>No extra apps.</b> It brings nothing beyond what Plasma brings.</li>
           <li><b>No licence yet.</b> It is being decided; until it is, the repository carries none.</li>
         </ul>
@@ -118,7 +125,9 @@ tlonix.enable = true;                         # in your configuration</code></pr
         <li><code>tlonix.sky.location = { latitude = 38.7; longitude = -9.1; };</code> says where the sky is. Without it, the place is the city your time zone is named after. It is used rounded to 0.1 degree, a cell about eleven kilometres wide, however exactly you write it.</li>
         <li><code>tlonix.sky.weather.enable = false;</code> switches the weather off, and with it the only network call <span data-os></span> makes.</li>
         <li><code>tlonix.look.enable = false;</code> keeps your own desktop and takes only the base settings.</li>
-        <li><code>tlonix.ai.local.enable = true;</code> runs Ollama, a service for language models on your own machine. Off by default, downloads no model, and nothing in 0.1 uses it.</li>
+        <li><code>tlonix.ai.local.enable = true;</code> runs a language model on your own machine (Ollama), for Virgil's wishes in your own words. Off by default; switching it on downloads the model, about a gigabyte, once.</li>
+        <li><code>tlonix.guide.enable = false;</code> removes Virgil.</li>
+        <li><code>tlonix.guide.voice.enable = true;</code> lets you speak to Virgil. Speech is turned into text on your machine; building it downloads the speech model (148 MB) once.</li>
       </ul>
     </div></details>
   </div>

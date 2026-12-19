@@ -5,23 +5,23 @@ onPage(function generations() {
   const root = $("#gens");
   if (!root) return;
   const CHANGES = [
-    ["+ services.ollama.enable = true;", "a local model runner"],
+    ["+ services.ollama.enable = true;", t("a local model runner")],
     ["+ home.packages = [ pkgs.blender ];", "Blender"],
-    ["+ networking.networkmanager.wifi.powersave = false;", "steadier Wi-Fi"],
+    ["+ networking.networkmanager.wifi.powersave = false;", t("steadier Wi-Fi")],
     ["+ programs.steam.enable = true;", "Steam"],
-    ["+ time.timeZone = \"Europe/Lisbon\";", "a new time zone"],
-    ["- services.flatpak.enable = true;", "no more Flatpak"],
+    ["+ time.timeZone = \"Europe/Lisbon\";", t("a new time zone")],
+    ["- services.flatpak.enable = true;", t("no more Flatpak")],
   ];
   const start = Number(root.dataset.start) || 38;
   // each generation: its number, its parent, the change that made it, and the lane it is drawn on
-  const gens = [{ n: start, parent: null, change: ["(installed)", "the system as installed"], lane: 0 }];
+  const gens = [{ n: start, parent: null, change: ["(installed)", t("the system as installed")], lane: 0 }];
   let current = start, next = 0;
   const list = $(".gens-list", root), tree = $(".gens-tree", root), now = $(".gens-now", root);
   const byN = (n) => gens.find((g) => g.n === n);
   const NS = "http://www.w3.org/2000/svg";
 
   function draw() {
-    list.innerHTML = gens.slice().reverse().map((g) => `<li class="${g.n === current ? "on" : ""}"><span class="g-n">${g.n}</span><code>${esc(g.change[0])}</code>${g.n === current ? '<span class="g-cur">running</span>' : ""}</li>`).join("");
+    list.innerHTML = gens.slice().reverse().map((g) => `<li class="${g.n === current ? "on" : ""}"><span class="g-n">${g.n}</span><code>${esc(g.change[0])}</code>${g.n === current ? `<span class="g-cur">${esc(t("running"))}</span>` : ""}</li>`).join("");
     const w = 640, step = Math.min(64, (w - 40) / Math.max(5, gens.length - 1)), lanes = Math.max(...gens.map((g) => g.lane)) + 1, h = 30 + lanes * 34;
     tree.setAttribute("viewBox", `0 0 ${w} ${h}`);
     tree.innerHTML = "";
@@ -40,10 +40,10 @@ onPage(function generations() {
       c.setAttribute("cx", x(g)); c.setAttribute("cy", y(g)); c.setAttribute("r", g.n === current ? 6 : 4);
       c.setAttribute("class", g.n === current ? "node cur" : onPath.has(g.n) ? "node on" : "node");
       tree.appendChild(c);
-      const t = document.createElementNS(NS, "text");
-      t.setAttribute("x", x(g)); t.setAttribute("y", y(g) - 11); t.setAttribute("text-anchor", "middle");
-      t.textContent = g.n;
-      tree.appendChild(t);
+      const label = document.createElementNS(NS, "text");
+      label.setAttribute("x", x(g)); label.setAttribute("y", y(g) - 11); label.setAttribute("text-anchor", "middle");
+      label.textContent = g.n;
+      tree.appendChild(label);
     });
     $("[data-act=back]", root).disabled = byN(current).parent == null;
   }
@@ -55,20 +55,40 @@ onPage(function generations() {
     const lane = sibling ? Math.max(...gens.map((g) => g.lane)) + 1 : parent.lane;
     gens.push({ n, parent: parent.n, change: c, lane });
     current = n;
-    now.textContent = `Built and switched: generation ${n} adds ${c[1]}. Generation ${parent.n} is still in the boot menu.`;
+    now.textContent = t("Built and switched: generation {n} adds {what}. Generation {parent} is still in the boot menu.", { n, what: c[1], parent: parent.n });
     draw();
   }
   function back() {
     const g = byN(current);
     if (g.parent == null) return;
     current = g.parent;
-    now.textContent = `Rolled back to generation ${current}. Nothing was rebuilt; generation ${g.n} is kept, and you can return to it.`;
+    now.textContent = t("Rolled back to generation {n}. Nothing was rebuilt; generation {kept} is kept, and you can return to it.", { n: current, kept: g.n });
     draw();
   }
   $("[data-act=change]", root).addEventListener("click", change);
   $("[data-act=back]", root).addEventListener("click", back);
-  now.textContent = `Generation ${start} is running.`;
+  now.textContent = t("Generation {n} is running.", { n: start });
   draw();
+});
+
+/* ------------------------------------------------------------------ the guide's stills: one window at a time, a step every few seconds while in view */
+onPage(function stills(signal) {
+  for (const fig of $$("[data-stills]")) {
+    const imgs = $$(".stills-frame img", fig), steps = $$(".stills-steps button", fig);
+    let i = 0, timer = 0, seen = false, held = false;
+    const show = (k) => {
+      i = (k + imgs.length) % imgs.length;
+      imgs.forEach((im, j) => im.classList.toggle("on", j === i));
+      steps.forEach((b, j) => b.setAttribute("aria-current", String(j === i)));
+    };
+    const run = () => { clearInterval(timer); if (seen && !held && !reduceMotion) timer = setInterval(() => show(i + 1), 3600); };
+    steps.forEach((b, j) => b.addEventListener("click", () => { held = true; clearInterval(timer); show(j); }, { signal }));
+    fig.addEventListener("pointerenter", () => clearInterval(timer), { signal });
+    fig.addEventListener("pointerleave", run, { signal });
+    const io = new IntersectionObserver(([e]) => { seen = e.isIntersecting; run(); }, { threshold: 0.4 });
+    io.observe(fig);
+    signal.addEventListener("abort", () => { io.disconnect(); clearInterval(timer); });
+  }
 });
 
 /* ------------------------------------------------------------------ the guide's name: Virgil until you say otherwise */
@@ -95,22 +115,22 @@ onPage(function simulation() {
   const name = () => $("[data-guide]")?.textContent || "Virgil";
   const ASKS = {
     wifi: {
-      say: "Your Wi-Fi card is being put to sleep to save power, and it wakes up slowly. I can turn that off.",
+      say: t("Your Wi-Fi card is being put to sleep to save power, and it wakes up slowly. I can turn that off."),
       path: "hosts/latitude/configuration.nix",
       diff: ["+ networking.networkmanager.wifi.powersave = false;"],
-      explain: "Wi-Fi power saving will be off. The battery may last a few minutes less.",
+      explain: t("Wi-Fi power saving will be off. The battery may last a few minutes less."),
     },
     model: {
-      say: "I can install Ollama, which runs open-weight language models on this laptop, without a network.",
+      say: t("I can install Ollama, which runs open-weight language models on this laptop, without a network."),
       path: "hosts/latitude/configuration.nix",
       diff: ["+ services.ollama.enable = true;"],
-      explain: "A local model runner will start with the system. Models are downloaded only when you choose one.",
+      explain: t("A local model runner will start with the system. Models are downloaded only when you choose one."),
     },
     blender: {
-      say: "Blender is in nixpkgs. I'll add it to your packages.",
+      say: t("Blender is in nixpkgs. I'll add it to your packages."),
       path: "home/you.nix",
       diff: ["  home.packages = with pkgs; [", "+   blender", "  ];"],
-      explain: "Blender will be installed for you. Nothing else changes.",
+      explain: t("Blender will be installed for you. Nothing else changes."),
     },
   };
   let gen = 41, busy = false;
@@ -126,30 +146,30 @@ onPage(function simulation() {
     line("msg you", esc(ask));
     await wait(600);
     if (key === "delete") {
-      const m = line("msg it", `${esc(name())}: Files in Downloads are your data, not part of the system. A rollback cannot bring them back, so no policy lets me delete them on my own. This needs your yes, now and every time.<div class="sim-act">${button("Keep them")} ${button("Delete (simulated)", "quiet")}</div>`);
+      const m = line("msg it", `${esc(name())}: ${esc(t("Files in Downloads are your data, not part of the system. A rollback cannot bring them back, so no policy lets me delete them on my own. This needs your yes, now and every time."))}<div class="sim-act">${button(esc(t("Keep them")))} ${button(esc(t("Delete (simulated)")), "quiet")}</div>`);
       const i = await choose(m);
-      line("sim-step", i === 0 ? "Nothing deleted." : "In the real system the files would now be gone. That is exactly why it asked.");
+      line("sim-step", esc(i === 0 ? t("Nothing deleted.") : t("In the real system the files would now be gone. That is exactly why it asked.")));
       return done();
     }
     const a = ASKS[key];
     line("msg it", `${esc(name())}: ${esc(a.say)}`);
     await wait(700);
-    line("sim-step", `<span class="k">plan</span> a diff of <code>${esc(a.path)}</code><pre class="diff">${a.diff.map((d) => `<span class="${d.startsWith("+") ? "a" : ""}">${esc(d)}</span>`).join("\n")}</pre>`);
+    line("sim-step", `<span class="k">${esc(t("plan"))}</span> ${t("a diff of {file}", { file: `<code>${esc(a.path)}</code>` })}<pre class="diff">${a.diff.map((d) => `<span class="${d.startsWith("+") ? "a" : ""}">${esc(d)}</span>`).join("\n")}</pre>`);
     await wait(900);
-    const build = line("sim-step", `<span class="k">prove</span> <code>nixos-rebuild build</code> <span class="sim-run">building…</span>`);
+    const build = line("sim-step", `<span class="k">${esc(t("prove"))}</span> <code>nixos-rebuild build</code> <span class="sim-run">${esc(t("building…"))}</span>`);
     await wait(1400);
-    $(".sim-run", build).textContent = "built, nothing switched yet";
+    $(".sim-run", build).textContent = t("built, nothing switched yet");
     await wait(400);
-    const ok = line("msg it", `${esc(a.explain)} It becomes generation ${gen + 1}; generation ${gen} stays in the boot menu.<div class="sim-act">${button("Approve")} ${button("Not now", "quiet")}</div>`);
-    if ((await choose(ok)) === 1) { line("sim-step", `Declined. Generation ${gen} is still running; the diff is discarded.`); return done(); }
-    line("sim-step", `<span class="k">approve</span> in a system dialog ${esc(name())} cannot answer itself`);
+    const ok = line("msg it", `${esc(a.explain)} ${esc(t("It becomes generation {next}; generation {n} stays in the boot menu.", { next: gen + 1, n: gen }))}<div class="sim-act">${button(esc(t("Approve")))} ${button(esc(t("Not now")), "quiet")}</div>`);
+    if ((await choose(ok)) === 1) { line("sim-step", esc(t("Declined. Generation {n} is still running; the diff is discarded.", { n: gen }))); return done(); }
+    line("sim-step", `<span class="k">${esc(t("approve"))}</span> ${esc(t("in a system dialog {name} cannot answer itself", { name: name() }))}`);
     await wait(700);
     gen += 1;
-    const sw = line("sim-step", `<span class="k">switch</span> <code>nixos-rebuild switch</code> <span class="sim-run">activating…</span>`);
+    const sw = line("sim-step", `<span class="k">${esc(t("switch"))}</span> <code>nixos-rebuild switch</code> <span class="sim-run">${esc(t("activating…"))}</span>`);
     await wait(1100);
-    $(".sim-run", sw).textContent = `generation ${gen} is running`;
-    const u = line("msg it", `Done. If anything feels worse, say “undo that”.<div class="sim-act">${button("Undo that")} ${button("Keep it", "quiet")}</div>`);
-    if ((await choose(u)) === 0) { gen -= 1; line("sim-step", `<span class="k">undo</span> <code>nixos-rebuild switch --rollback</code>: generation ${gen} is running again.`); }
+    $(".sim-run", sw).textContent = t("generation {n} is running", { n: gen });
+    const u = line("msg it", `${esc(t("Done. If anything feels worse, say “undo that”."))}<div class="sim-act">${button(esc(t("Undo that")))} ${button(esc(t("Keep it")), "quiet")}</div>`);
+    if ((await choose(u)) === 0) { gen -= 1; line("sim-step", `<span class="k">${esc(t("undo"))}</span> <code>nixos-rebuild switch --rollback</code>: ${esc(t("generation {n} is running again.", { n: gen }))}`); }
     done();
   }
   function done() { busy = false; $$(".chip", root).forEach((c) => (c.disabled = false)); }

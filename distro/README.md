@@ -23,7 +23,7 @@ And, as a preview of the version after it:
 
 What it is not, yet:
 
-- Virgil knows **32 settings and installing apps**, and nothing else. He
+- Virgil knows **45 settings and installing apps**, and nothing else. He
   acts only on what you ask, and changes the system only after its password
   dialog.
 - It brings **no applications** beyond what Plasma brings, and no binary cache
@@ -168,8 +168,9 @@ only.
 | `tlonix.guide.provider.model` | `null` | The model your own key or Claude Code should use. |
 | `tlonix.guide.provider.command` | `null` | Your own Claude Code (`"claude"`), if Virgil may use it. |
 | `tlonix.guide.voice.enable` | `false` | Speak to him. whisper.cpp turns speech into text on the machine; the speech model (148 MB) is downloaded once, at build time. |
+| `tlonix.guide.voice.language` | the system language's code (`"de"` for `de_CH.UTF-8`) | The language he listens for. `"en"` uses whisper.cpp's English model, anything else its multilingual one (also 148 MB); `"auto"` hears which language it is, a second or more slower and less sure on a short sentence. On the same laptop a German sentence of four seconds took 2.1 to 2.8 s with `"de"` and 3.6 to 5.1 s with `"auto"`, in 305 MB of memory. |
 | `tlonix.guide.flake.dir`, `.host` | `"/etc/nixos"`, `"tlonix"` | The machine's flake, for system changes. |
-| `tlonix.guide.systemSettings` | `null` (the template: `./tlonix.json`) | The file in the flake where Virgil writes apps and the local model, after approval. Read by the module: `packages` go into the system, `ai.local` sets `tlonix.ai.local.enable`. |
+| `tlonix.guide.systemSettings` | `null` (the template: `./tlonix.json`) | The file in the flake where Virgil writes, after approval, apps, the local model, the system language and the battery's charge limit. Read by the module: `packages` go into the system, `ai.local` sets `tlonix.ai.local.enable`, `language` sets `i18n.defaultLocale`, and `chargeLimit` becomes a service that writes the limit to the battery at every boot. |
 
 ## Everything `tlonix.enable = true` changes
 
@@ -223,6 +224,18 @@ Virgil, unless `tlonix.guide.enable = false`:
   and applied as one preview: one Keep, one Undo, "a bit less" and "a bit
   more" scale the whole bundle. Settings that write different files are
   applied side by side; one the machine lacks is left out and named.
+- **Language and region, power, displays.** The system language and the
+  charge limit are system changes. Formats (dates, numbers, units, paper) are
+  each person's, in `plasma-localerc`, read by apps at the next login, in
+  any language the system has generated (its own language among them;
+  metric units and A4 always). The power mode goes through power-profiles-daemon;
+  the battery card reads UPower. Resolution, refresh rate and a second
+  screen go through `kscreen-doctor`, and each goes back by itself after 15
+  seconds unless "Keep this display setup?" is answered. A setting the
+  machine lacks (no battery, no second screen, no Wi-Fi radio, no Bluetooth
+  controller) is not offered.
+- **What can I say?** in the window lists every setting and mood the
+  machine has, by group, with words for each, and searches them.
 - **Desktop settings are each person's own**: Keep (or closing the window) writes
   `~/.config/tlonix/settings.json`, and the service applies it at every
   login. Undo of a kept change is one more line in
@@ -580,6 +593,7 @@ commands on the left are the ones to type on a machine that runs Tlonix; the
 | On a Plasma without Tlonix, the installer installs, selects and removes the sky | | `desktop` |
 | A plain NixOS becomes Tlonix by the documented commands | | `becomes` |
 | Virgil runs as each person, opens once by himself, shows on Meta+Space (Toggle on D-Bus); a setting is tried live, undone exactly, kept in `~/.config/tlonix/settings.json` and listed in Recently | `systemctl --user status tlonix-guide`, `tlonix-guide try animationSpeed 0.5`, `tlonix-guide undo` | `becomes`, `desktop` |
+| Virgil changes a real sound output and the power mode and puts them back; a resolution nobody keeps goes back by itself after 15 seconds, one confirmed stays | `tlonix-guide try resolution 1024x768`, `tlonix-guide confirm` | `desktop` |
 | Virgil's addresses are this machine's, and a provider's only with your key | `nix build github:bitbaum/tlonix#checks.x86_64-linux.ledger && cat result` | `ledger` |
 | Earlier systems are listed, and one command goes back | `sudo nixos-rebuild list-generations` | `desktop`, `becomes` |
 | Leaving gives the desktop back; joining returns | `tlonix-look --leave`, `tlonix-look --join` | `desktop` |

@@ -285,6 +285,27 @@ in
     assert !(plain.systemd.user.services.tlonix-guide.environment ? TLONIX_GUIDE_OLLAMA_MODEL);
     assert !(bare.systemd.user.services ? tlonix-guide);
     assert !((eval { tlonix.guide.enable = false; }).systemd.user.services ? tlonix-guide);
+    # What Virgil writes to tlonix.json, after approval, is what the system
+    # becomes: the language, the battery's charge limit; and Virgil listens
+    # in the system's language, with the multilingual model when that is
+    # not English.
+    assert
+      let
+        chosen = eval {
+          # { "language": "de_CH.UTF-8", "chargeLimit": 80 }, as Virgil writes it.
+          tlonix.guide.systemSettings = ./fixtures/tlonix-chosen.json;
+          tlonix.guide.voice.enable = true;
+        };
+        voice = chosen.systemd.user.services.tlonix-guide.environment;
+      in
+      chosen.i18n.defaultLocale == "de_CH.UTF-8"
+      && lib.hasInfix "charge_control_end_threshold" chosen.systemd.services.tlonix-charge-limit.script
+      && voice.TLONIX_GUIDE_VOICE_LANGUAGE == "de"
+      && lib.hasSuffix "ggml-base.bin" voice.TLONIX_GUIDE_WHISPER_MODEL;
+    assert !(plain.systemd.services ? tlonix-charge-limit);
+    assert plain.i18n.defaultLocale == "en_US.UTF-8";
+    assert
+      (eval { tlonix.guide.voice.enable = true; }).systemd.user.services.tlonix-guide.environment.TLONIX_GUIDE_VOICE_LANGUAGE == "en";
     # Nobody is made root by another name: no account is trusted by Nix
     # beyond root, and Docker, whose group is root in all but name, is not
     # switched on.

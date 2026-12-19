@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="es" dir="ltr" data-locale="es" class="no-js">
+<head>
+<base href="../">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>El Orbis · Tlonix</title>
+<meta name="description" content="Una idea para Tlonix: máquinas que se prestan cómputo, comprueban los resultados de las otras por hash o reconstruyendo, y se pagan por trabajo en Lightning. Verificable, no basado en la confianza.">
+<meta name="theme-color" content="#040405">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="img/brand/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="img/brand/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="El Orbis · Tlonix">
+<meta property="og:description" content="Una idea para Tlonix: máquinas que se prestan cómputo, comprueban los resultados de las otras por hash o reconstruyendo, y se pagan por trabajo en Lightning. Verificable, no basado en la confianza.">
+<meta property="og:url" content="https://tlonix.orangecat.ch/es/orbis.html">
+<!-- i18n: the same page in each language -->
+<link rel="alternate" hreflang="en" href="https://tlonix.orangecat.ch/orbis.html">
+<link rel="alternate" hreflang="de" href="https://tlonix.orangecat.ch/de/orbis.html">
+<link rel="alternate" hreflang="fr" href="https://tlonix.orangecat.ch/fr/orbis.html">
+<link rel="alternate" hreflang="es" href="https://tlonix.orangecat.ch/es/orbis.html">
+<link rel="alternate" hreflang="pt-BR" href="https://tlonix.orangecat.ch/pt-BR/orbis.html">
+<link rel="alternate" hreflang="x-default" href="https://tlonix.orangecat.ch/orbis.html">
+<meta property="og:image" content="https://tlonix.orangecat.ch/img/brand/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="El logotipo de Tlonix sobre un cielo nocturno calculado">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="css/sky.css">
+<script src="brand.js"></script>
+<script src="js/tz-places.js"></script>
+<script src="js/astro.js"></script>
+<script src="js/theme.js"></script>
+<script>document.documentElement.classList.replace("no-js", "js")</script>
+<script src="es/messages.js" defer></script>
+<script src="js/common.js" defer></script>
+<script src="js/music.js" defer></script>
+<script src="js/sky-spec.js" defer></script>
+<script src="js/molecules-data.js" defer></script>
+<script src="js/molecules.js" defer></script>
+<script src="js/place.js" defer></script>
+<script src="js/sky-data.js" defer></script>
+<script src="js/sky.js" defer></script>
+<script src="js/bio.js" defer></script>
+</head>
+<body>
+<noscript><nav class="wrap noscript-nav" aria-label="Páginas"><a href="es/index.html">Resumen</a> · <a href="es/sky.html">El cielo</a> · <a href="es/worlds.html">Mundos</a> · <a href="es/guide.html">El guía</a> · <a href="es/hardware.html">Hardware</a> · <a href="es/spiral.html">La espiral</a> · <a href="es/technology.html">Cómo funciona</a> · <a href="es/whitepaper.html">Documento técnico</a> · <a href="es/manual.html">Manual</a> · <a href="es/glossary.html">Glosario</a> · <a href="es/mission.html">Misión</a> · <a href="es/thesis.html">Hacia dónde va</a> · <a href="es/library.html">Biblioteca</a> · <a href="es/install.html">Instalar</a> · <a href="es/contribute.html">Contribuir</a> · <a href="es/log.html">Registro</a></nav></noscript>
+
+<main id="main">
+
+<section class="band-top" aria-labelledby="page-title">
+  <div class="sky" data-sky="band" aria-hidden="true"></div>
+  <div class="art" aria-hidden="true"><canvas class="bio" data-piece="orbis" data-seed="11"></canvas></div>
+  <div class="wrap">
+    <p class="eyebrow"><span>El Orbis</span><span class="sep" aria-hidden="true"></span><span>VI</span><span class="st st-idea">idea</span></p>
+    <h1 id="page-title">Máquinas que comparten, prestan, pagan <em>y comprueban el trabajo de las otras.</em></h1>
+    <p class="lede">Una dirección, no un producto, y nada de ello está construido. Las computadoras que ejecutan <span data-os></span> podrían compartir lo que tienen escrito, prestarse cómputo, pagarse pequeñas cantidades y comprobar el trabajo de las otras. Abajo: de dónde viene el nombre, qué es ya de otros, qué sería nuestro y qué no ha resuelto nadie.</p>
+  </div>
+</section>
+
+<section id="what" aria-labelledby="what-title" data-index="Qué es">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">01</span><span class="t">Qué es, y de quién es la idea</span><span class="rule"></span><span class="st st-idea">idea</span></div>
+    <h2 class="title reveal" id="what-title">Una dirección, <span class="soft">no un producto.</span></h2>
+    <div class="split">
+      <div class="reveal">
+        <p class="body">El nombre viene del cuento de Borges <a href="es/library.html#a01">Tlön, Uqbar, Orbis Tertius</a>: una sociedad secreta de eruditos, Orbis Tertius, escribe un mundo imaginario en una enciclopedia, con tanto cuidado que sus objetos empiezan a aparecer en el nuestro. <i>Orbis</i> es latín para círculo, anillo y mundo. <span data-os></span> toma su propio nombre del mismo cuento.</p>
+        <p class="body" data-gap="s">El Orbis es lo que las máquinas que ejecutan <span data-os></span> podrían hacer juntas, en cuatro partes. Comprobar el trabajo de las otras es solo una de ellas.</p>
+      </div>
+      <ol class="orb-four reveal">
+        <li><b>Compartir descripciones</b><span>Un Mundo, una configuración, un arreglo que el guía de alguien aprendió a hacer: cada uno ya es un texto, así que se puede ofrecer a todas las máquinas como esa.</span><span class="st st-idea">idea</span></li>
+        <li><b>Prestar cómputo</b><span>Tu portátil le pide a tu máquina de casa que construya. Más adelante, con los límites que fijes, a la de un desconocido.</span><span class="st st-plan">planeado · a mano hoy</span></li>
+        <li><b>Pagar pequeñas cantidades</b><span>Un pago por trabajo, por Lightning, sin cuenta en ninguna parte.</span><span class="st st-idea">idea</span></li>
+        <li><b>Comprobar el trabajo de las otras</b><span>Construir de nuevo la misma receta y comparar las huellas de los resultados. La comparación es hoy un comando de Nix; hacerla entre desconocidos es la idea.</span><span class="st st-idea">idea</span></li>
+      </ol>
+    </div>
+    <div class="orb-whose reveal">
+      <div><h3>No es nuestro</h3><p>Cada pieza existe. Construcciones reproducibles (<a href="es/library.html#e08">Lamb y Zacchiroli</a>; <a href="es/library.html#e09">Malka et al.</a>). Programas guardados bajo la huella de lo que son (<a href="es/library.html#e01">el Nix de Dolstra</a>, <a href="es/library.html#e15">IPFS</a>). Canales de pago (<a href="es/library.html#d09">la Lightning Network</a>). Mercados de tiempo de computación, desde <a href="es/library.html#f12">Sutherland en 1968</a>, y computación voluntaria (<a href="es/library.html#f10">BOINC</a>). Comparar resultados de construcción entre constructores (<a href="es/library.html#f08">Trustix</a>), y comprobar un cálculo sin rehacerlo (<a href="es/library.html#f02">Walfish y Blumberg</a>).</p></div>
+      <div><h3>Nuestro</h3><p>Ponerlas bajo un sistema operativo cuyo estado entero es un texto que un agente puede leer, cambiar en una sola transacción y deshacer. Un arreglo, un Mundo o un trabajo de construcción son entonces el mismo tipo de cosa: una descripción que se puede compartir, construir, comprobar y pagar. <span class="st st-idea">idea</span></p></div>
+      <div><h3>Sin resolver</h3><p>Una construcción reproducible no es prueba de que una máquina hiciera el trabajo. Dos huellas que coinciden dicen que la respuesta es correcta, no quién la calculó: un constructor puede copiar la respuesta de otro, o traerla de una caché, y cobrar por un trabajo que nunca hizo. Un mismo dueño también puede hacerse pasar por muchos constructores (<a href="es/library.html#j06">el ataque Sybil</a>). Está abierto.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="argument" aria-labelledby="argument-title" data-index="El argumento">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">02</span><span class="t">El argumento</span><span class="rule"></span></div>
+    <figure class="epigraph reveal">
+      <blockquote>«…un sistema de pago electrónico basado en pruebas criptográficas en lugar de en la confianza…»</blockquote>
+      <figcaption>Satoshi Nakamoto, <a href="https://bitcoin.org/bitcoin.pdf">Bitcoin: A Peer-to-Peer Electronic Cash System</a>, 2008</figcaption>
+    </figure>
+    <h2 class="title reveal" id="argument-title">Una construcción es una pregunta <span class="soft">cuya respuesta se puede comprobar.</span></h2>
+    <div class="steps-3">
+      <article class="reveal"><span class="k">Totalmente descrita</span><p>Una construcción de Nix es una derivación: las fuentes, herramientas, opciones y dependencias exactas, cada una fijada por hash. Nada de lo que la construcción puede usar queda sin decir.</p></article>
+      <article class="reveal"><span class="k">Sellada</span><p>Se ejecuta en un sandbox sin red y sin ver la máquina más allá de sus entradas declaradas. Los propios archivos del constructor no pueden colarse, y sus rarezas en general tampoco.</p></article>
+      <article class="reveal"><span class="k">Comparable</span><p>Su salida queda en una ruta nombrada por el hash de esas entradas. Una segunda máquina que reciba la misma derivación debería producir el mismo contenido, y para la mayor parte de nixpkgs lo hace. Si dos resultados difieren, o la construcción no es determinista o uno de los constructores se equivoca; hace falta una tercera reconstrucción para saberlo, y ningún resultado se usa hasta entonces.</p></article>
+    </div>
+    <p class="intro reveal" data-gap="4">Así hay que confiar en menos: cualquier resultado se puede comprobar construyéndolo de nuevo, tú mismo o una segunda máquina, y comparando los hashes. Comprobarlo todo cuesta tanto como construirlo todo; comprobar una muestra deja el resto a la confianza. También hay que confiar, se compruebe lo que se compruebe, en las fuentes de la derivación, en nixpkgs y en la independencia de quienes comprueban.</p>
+    <code class="check reveal">nix build --rebuild nixpkgs#hello   # builds it again and compares with the result you already have</code>
+  </div>
+</section>
+
+<section id="protocol" aria-labelledby="protocol-title" data-index="Un trabajo">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">03</span><span class="t">Un trabajo, de principio a fin</span><span class="rule"></span><span class="st st-idea">idea</span></div>
+    <h2 class="title reveal" id="protocol-title">Pedir, construir, comprobar, pagar, recordar.</h2>
+    <ol class="flow reveal">
+      <li><b>Pedir</b><span>Tu máquina publica una derivación y lo que pagará. No sale nada secreto: las entradas de una construcción son fuentes públicas, o el trabajo no se ofrece.</span></li>
+      <li><b>Construir</b><span>Una máquina con capacidad libre lo toma y lo construye en el sandbox, como lo haría para sí misma.</span></li>
+      <li><b>Comprobar</b><span>El hash del resultado se compara con el de un segundo constructor, o con una muestra reconstruida en casa. Si no coinciden, no se usa. Quién cobra cuando los resultados difieren, y cómo se protege a un constructor de un solicitante que miente, está abierto.</span></li>
+      <li><b>Pagar</b><span>El pago por ese único trabajo, en Lightning. La tarifa en juego es pequeña. El daño de un resultado erróneo no lo es: lo vas a ejecutar. Así que un resultado solo se usa cuando cada copia se ha comprobado, con tu propia reconstrucción o por el acuerdo de constructores que tienes razones aparte para creer independientes.</span></li>
+      <li><b>Recordar</b><span>Ambas partes guardan un registro firmado. La reputación decide a quién se le pide, nunca si se comprueba: un constructor que se portó bien durante mil trabajos todavía puede devolver una puerta trasera. Las identidades Sybil (un dueño, muchos nombres que se escriben buenos registros entre sí) están sin resolver.</span></li>
+    </ol>
+    <p class="cite reveal">El protocolo, sus modos de fallo y su modelo de amenazas están esbozados en el <a href="es/whitepaper.html#orbis">documento técnico</a>. Trabajo previo: <a href="https://github.com/nix-community/trustix">Trustix</a> compara resultados de construcción de Nix entre constructores independientes; <a href="https://reproducible-builds.org/">Reproducible Builds</a> es el esfuerzo más amplio para hacer posibles esas comparaciones.</p>
+  </div>
+</section>
+
+<section id="market" aria-labelledby="market-title" data-index="Un mercado">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">04</span><span class="t">Un mercado de cómputo verificable</span><span class="rule"></span><span class="st st-idea">idea</span></div>
+    <h2 class="title reveal" id="market-title">Cada máquina, compradora; <span class="soft">cada máquina, vendedora.</span></h2>
+    <div class="split">
+      <div class="reveal">
+        <p class="body">Tus propias máquinas van primero: el portátil le pide al nodo doméstico, gratis. Cuando ninguna de las tuyas está libre, alquila la de un desconocido durante un trabajo. Cuando las tuyas están ociosas, se pueden alquilar a su vez, dentro de los límites que fijes: horas, potencia, temperatura, qué tipos de trabajo.</p>
+        <p class="body" data-gap="s">Como la unidad de trabajo es una derivación y la unidad de pago es un pago Lightning, no hay ninguna cuenta con nosotros. Necesitas un monedero Lightning con canales abiertos, y una forma de encontrar constructores, que no está diseñada. El precio es el que acuerden compradores y vendedores; el sistema solo hace que el trabajo sea comprobable y el pago inmediato.</p>
+      </div>
+      <ul class="statlist reveal">
+        <li><span>Tus máquinas construyen unas para otras</span><span class="st st-plan">planeado · a mano hoy</span></li>
+        <li><span>Los trabajos pesados van a la que esté libre de las tuyas</span><span class="st st-plan">planeado</span></li>
+        <li><span>Alquilar la máquina de un desconocido por trabajo</span><span class="st st-idea">idea</span></li>
+        <li><span>Prestar la tuya, dentro de tus límites</span><span class="st st-idea">idea</span></li>
+        <li><span>Resultados comprobados por hash o reconstrucción</span><span class="st st-idea">idea</span></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section id="learning" aria-labelledby="learning-title" data-index="Aprendizaje">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">05</span><span class="t">Lo que aprenden los guías</span><span class="rule"></span><span class="st st-idea">idea · voluntario</span></div>
+    <h2 class="title reveal" id="learning-title">Una mejora encontrada una vez <span class="soft">no tiene por qué buscarse de nuevo.</span></h2>
+    <p class="intro reveal">Un guía que arregla el wifi de un portátil, o encuentra un ajuste mejor para una batería, ha aprendido algo que podría usar cada máquina de ese modelo. En una computadora corriente, ese conocimiento se queda en la cabeza de una persona. Aquí se puede escribir, porque ya lo está: el arreglo es un diff de un flake.</p>
+    <div class="steps-3">
+      <article class="reveal"><span class="k">Publicado como un paquete</span><p>Con tu consentimiento, un guía ofrece su arreglo como un pequeño módulo: qué cambia, para qué hardware y por qué. Nada personal sale de la máquina; solo el diff y su razonamiento.</p></article>
+      <article class="reveal"><span class="k">Revisado antes de extenderse</span><p>Otros guías lo construyen de prueba, personas y guías lo revisan, y su historial es público. Un arreglo que rompe algo se retira como un paquete defectuoso.</p></article>
+      <article class="reveal"><span class="k">Reversible allí donde llega</span><p>En tu máquina llega por el mismo ciclo que todo lo demás: un diff, una construcción, tu sí y una generación de la que puedes volver atrás.</p></article>
+    </div>
+    <p class="intro reveal" data-gap="4">Cada máquina se mejora a sí misma paso a paso, cada paso reversible, y cada paso, una vez demostrado, se ofrece a todas las máquinas como ella. La red mejora como crece una biblioteca: conservando lo aprendido.</p>
+    <p class="cite reveal">Sobre el conocimiento que solo existe en fragmentos, repartido entre muchas personas: F. A. Hayek, <a href="https://www.econlib.org/library/Essays/hykKnw.html">The Use of Knowledge in Society</a>, 1945.</p>
+  </div>
+</section>
+
+<section id="limits" aria-labelledby="limits-title" data-index="Límites">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">06</span><span class="t">Lo que todavía no puede hacer</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="limits-title">Los bordes honestos.</h2>
+    <ul class="limits reveal">
+      <li><b>No todas las construcciones son reproducibles.</b> Una parte grande y creciente de nixpkgs se reconstruye con bits idénticos (<a href="https://arxiv.org/abs/2501.15919">Malka, Zacchiroli, Zimmermann, MSR 2025</a>), pero no toda: algunos paquetes todavía incrustan marcas de tiempo o dependen de la máquina. Para esos, la comparación no dice nada, y no se ofrecen.</li>
+      <li><b>La inferencia no es una construcción.</b> Ejecutar un modelo de lenguaje en una GPU rara vez es repetible bit a bit, así que la comprobación por hash no sirve. Prestar GPU para modelos necesita otro tipo de comprobación, y es una cuestión para más adelante.</li>
+      <li><b>Las entradas deben ser públicas.</b> Construir tu código privado en la máquina de un desconocido le muestra tu código. El trabajo privado se queda en tus propias máquinas.</li>
+      <li><b>Colusión.</b> Dos constructores deshonestos podrían ponerse de acuerdo en una respuesta errónea. Las comprobaciones contra tu propia máquina, el muestreo aleatorio y los constructores elegidos al azar lo encarecen, no lo hacen imposible.</li>
+    </ul>
+    <div class="cta reveal" data-gap="5"><a class="btn primary" href="es/whitepaper.html#orbis">El esbozo del protocolo</a> <a class="btn" href="es/manual.html#compute">Toma prestada tu propia máquina hoy</a></div>
+  </div>
+</section>
+
+</main>
+</body>
+</html>

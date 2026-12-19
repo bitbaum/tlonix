@@ -1294,7 +1294,8 @@
     "theme": "dark",
     "doNotDisturb": true,
     "animationSpeed": 0.5,
-    "nightLight": false
+    "nightLight": false,
+    "powerProfile": "performance"
    },
    "i18n": {
     "de": [
@@ -1456,6 +1457,162 @@
     ],
     "pt": [
      "tudo maior"
+    ]
+   }
+  },
+  {
+   "id": "save-battery",
+   "name": "Save battery",
+   "synonyms": [
+    "save battery",
+    "battery saver mode",
+    "long day away",
+    "make the battery last",
+    "no charger",
+    "on the train",
+    "low battery"
+   ],
+   "changes": {
+    "powerProfile": "power-saver",
+    "brightness": {
+     "by": -20
+    },
+    "screenOff": 3
+   },
+   "i18n": {
+    "de": [
+     "akku sparen",
+     "akku schonen",
+     "lange ohne strom",
+     "im zug"
+    ],
+    "fr": [
+     "economiser la batterie",
+     "sans chargeur",
+     "dans le train"
+    ],
+    "es": [
+     "ahorrar bateria",
+     "sin cargador",
+     "en el tren"
+    ],
+    "pt": [
+     "poupar bateria",
+     "sem carregador",
+     "no comboio"
+    ]
+   }
+  },
+  {
+   "id": "full-power",
+   "name": "Full power",
+   "synonyms": [
+    "full power",
+    "maximum performance",
+    "as fast as possible",
+    "plugged in",
+    "heavy work",
+    "compiling",
+    "render"
+   ],
+   "changes": {
+    "powerProfile": "performance"
+   },
+   "i18n": {
+    "de": [
+     "volle leistung",
+     "so schnell wie moglich",
+     "maximale leistung"
+    ],
+    "fr": [
+     "pleine puissance",
+     "le plus rapide possible",
+     "performance maximale"
+    ],
+    "es": [
+     "maxima potencia",
+     "lo mas rapido posible",
+     "maximo rendimiento"
+    ],
+    "pt": [
+     "potencia maxima",
+     "o mais rapido possivel",
+     "desempenho maximo"
+    ]
+   }
+  },
+  {
+   "id": "swiss",
+   "name": "Swiss formats",
+   "synonyms": [
+    "swiss formats",
+    "like in switzerland",
+    "swiss",
+    "metric and a4",
+    "european formats",
+    "day before month"
+   ],
+   "changes": {
+    "formats": "de_CH.UTF-8",
+    "dateFormat": "de_CH.UTF-8",
+    "numberFormat": "de_CH.UTF-8",
+    "units": "C.UTF-8",
+    "paperSize": "C.UTF-8"
+   },
+   "i18n": {
+    "de": [
+     "schweizer formate",
+     "wie in der schweiz",
+     "schweizerisch"
+    ],
+    "fr": [
+     "formats suisses",
+     "comme en suisse"
+    ],
+    "es": [
+     "formatos suizos",
+     "como en suiza"
+    ],
+    "pt": [
+     "formatos suicos",
+     "como na suica"
+    ]
+   }
+  },
+  {
+   "id": "projector",
+   "name": "Projector",
+   "synonyms": [
+    "projector",
+    "beamer",
+    "show my screen",
+    "present on the big screen",
+    "meeting room",
+    "share the screen on the tv"
+   ],
+   "changes": {
+    "displayArrangement": "mirror",
+    "doNotDisturb": true,
+    "theme": "light"
+   },
+   "i18n": {
+    "de": [
+     "beamer",
+     "projektor",
+     "bildschirm zeigen"
+    ],
+    "fr": [
+     "projecteur",
+     "videoprojecteur",
+     "montrer mon ecran"
+    ],
+    "es": [
+     "proyector",
+     "mostrar mi pantalla"
+    ],
+    "pt": [
+     "projetor",
+     "mostrar o meu ecra"
     ]
    }
   }

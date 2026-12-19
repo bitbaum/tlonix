@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="fr" dir="ltr" data-locale="fr" class="no-js">
+<head>
+<base href="../">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>L'Orbis · Tlonix</title>
+<meta name="description" content="Une idée pour Tlonix : des machines qui se prêtent du calcul, vérifient les résultats les unes des autres par hash ou par reconstruction, et se paient à la tâche en Lightning. Vérifiable, sans confiance requise.">
+<meta name="theme-color" content="#040405">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="img/brand/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="img/brand/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="L&#x27;Orbis · Tlonix">
+<meta property="og:description" content="Une idée pour Tlonix : des machines qui se prêtent du calcul, vérifient les résultats les unes des autres par hash ou par reconstruction, et se paient à la tâche en Lightning. Vérifiable, sans confiance requise.">
+<meta property="og:url" content="https://tlonix.orangecat.ch/fr/orbis.html">
+<!-- i18n: the same page in each language -->
+<link rel="alternate" hreflang="en" href="https://tlonix.orangecat.ch/orbis.html">
+<link rel="alternate" hreflang="de" href="https://tlonix.orangecat.ch/de/orbis.html">
+<link rel="alternate" hreflang="fr" href="https://tlonix.orangecat.ch/fr/orbis.html">
+<link rel="alternate" hreflang="es" href="https://tlonix.orangecat.ch/es/orbis.html">
+<link rel="alternate" hreflang="pt-BR" href="https://tlonix.orangecat.ch/pt-BR/orbis.html">
+<link rel="alternate" hreflang="x-default" href="https://tlonix.orangecat.ch/orbis.html">
+<meta property="og:image" content="https://tlonix.orangecat.ch/img/brand/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Le logotype Tlonix sur un ciel nocturne calculé">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="css/sky.css">
+<script src="brand.js"></script>
+<script src="js/tz-places.js"></script>
+<script src="js/astro.js"></script>
+<script src="js/theme.js"></script>
+<script>document.documentElement.classList.replace("no-js", "js")</script>
+<script src="fr/messages.js" defer></script>
+<script src="js/common.js" defer></script>
+<script src="js/music.js" defer></script>
+<script src="js/sky-spec.js" defer></script>
+<script src="js/molecules-data.js" defer></script>
+<script src="js/molecules.js" defer></script>
+<script src="js/place.js" defer></script>
+<script src="js/sky-data.js" defer></script>
+<script src="js/sky.js" defer></script>
+<script src="js/bio.js" defer></script>
+</head>
+<body>
+<noscript><nav class="wrap noscript-nav" aria-label="Pages"><a href="fr/index.html">Aperçu</a> · <a href="fr/sky.html">Le ciel</a> · <a href="fr/worlds.html">Mondes</a> · <a href="fr/guide.html">Le guide</a> · <a href="fr/hardware.html">Matériel</a> · <a href="fr/spiral.html">La spirale</a> · <a href="fr/technology.html">Fonctionnement</a> · <a href="fr/whitepaper.html">Livre blanc</a> · <a href="fr/manual.html">Manuel</a> · <a href="fr/glossary.html">Glossaire</a> · <a href="fr/mission.html">Mission</a> · <a href="fr/thesis.html">Où cela mène</a> · <a href="fr/library.html">Bibliothèque</a> · <a href="fr/install.html">Installer</a> · <a href="fr/contribute.html">Contribuer</a> · <a href="fr/log.html">Journal</a></nav></noscript>
+
+<main id="main">
+
+<section class="band-top" aria-labelledby="page-title">
+  <div class="sky" data-sky="band" aria-hidden="true"></div>
+  <div class="art" aria-hidden="true"><canvas class="bio" data-piece="orbis" data-seed="11"></canvas></div>
+  <div class="wrap">
+    <p class="eyebrow"><span>L'Orbis</span><span class="sep" aria-hidden="true"></span><span>VI</span><span class="st st-idea">idée</span></p>
+    <h1 id="page-title">Des machines qui partagent, prêtent, paient, <em>et vérifient le travail les unes des autres.</em></h1>
+    <p class="lede">Une direction, pas un produit, et rien n'en est construit. Des ordinateurs sous <span data-os></span> pourraient partager ce qu'ils ont mis par écrit, se prêter du calcul, se payer de petites sommes et vérifier le travail les uns des autres. Ci-dessous : d'où vient le nom, ce qui appartient déjà à d'autres, ce qui serait à nous, et ce que personne n'a résolu.</p>
+  </div>
+</section>
+
+<section id="what" aria-labelledby="what-title" data-index="Ce que c&#x27;est">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">01</span><span class="t">Ce que c'est, et à qui en revient l'idée</span><span class="rule"></span><span class="st st-idea">idée</span></div>
+    <h2 class="title reveal" id="what-title">Une direction, <span class="soft">pas un produit.</span></h2>
+    <div class="split">
+      <div class="reveal">
+        <p class="body">Le nom vient de la nouvelle de Borges <a href="fr/library.html#a01">Tlön, Uqbar, Orbis Tertius</a> : une société secrète de savants, Orbis Tertius, consigne un monde imaginaire dans une encyclopédie, avec tant de soin que ses objets commencent à apparaître dans le nôtre. <i>Orbis</i> signifie en latin cercle, anneau et monde. <span data-os></span> tire son propre nom de la même nouvelle.</p>
+        <p class="body" data-gap="s">L'Orbis, c'est ce que des machines sous <span data-os></span> pourraient faire ensemble, en quatre parties. Vérifier le travail les unes des autres n'en est qu'une.</p>
+      </div>
+      <ol class="orb-four reveal">
+        <li><b>Partager des descriptions</b><span>Un Monde, une configuration, un correctif que le guide de quelqu'un a appris à faire : chacun est déjà un texte, il peut donc être proposé à toutes les machines semblables.</span><span class="st st-idea">idée</span></li>
+        <li><b>Prêter du calcul</b><span>Votre portable demande à votre machine domestique de construire. Plus tard, dans des limites que vous fixez, à celle d'un inconnu.</span><span class="st st-plan">prévu · à la main aujourd'hui</span></li>
+        <li><b>Payer de petites sommes</b><span>Un paiement par tâche, via Lightning, sans compte nulle part.</span><span class="st st-idea">idée</span></li>
+        <li><b>Vérifier le travail les unes des autres</b><span>Reconstruire la même recette et comparer les empreintes des résultats. La comparaison est aujourd'hui une commande Nix ; la faire entre inconnus, c'est l'idée.</span><span class="st st-idea">idée</span></li>
+      </ol>
+    </div>
+    <div class="orb-whose reveal">
+      <div><h3>Pas à nous</h3><p>Chaque pièce existe. Les constructions reproductibles (<a href="fr/library.html#e08">Lamb et Zacchiroli</a> ; <a href="fr/library.html#e09">Malka et al.</a>). Les programmes stockés sous l'empreinte de ce qu'ils sont (<a href="fr/library.html#e01">le Nix de Dolstra</a>, <a href="fr/library.html#e15">IPFS</a>). Les canaux de paiement (<a href="fr/library.html#d09">le Lightning Network</a>). Les marchés du temps de calcul, depuis <a href="fr/library.html#f12">Sutherland en 1968</a>, et le calcul bénévole (<a href="fr/library.html#f10">BOINC</a>). La comparaison des résultats de construction entre plusieurs constructeurs (<a href="fr/library.html#f08">Trustix</a>), et la vérification d'un calcul sans le refaire (<a href="fr/library.html#f02">Walfish et Blumberg</a>).</p></div>
+      <div><h3>À nous</h3><p>Les placer sous un système d'exploitation dont tout l'état est un texte qu'un agent peut lire, modifier en une seule transaction et annuler. Un correctif, un Monde ou une tâche de construction sont alors le même genre de chose : une description qui peut être partagée, construite, vérifiée et payée. <span class="st st-idea">idée</span></p></div>
+      <div><h3>Non résolu</h3><p>Une construction reproductible ne prouve pas qu'une machine a fait le travail. Deux empreintes qui concordent disent que la réponse est juste, pas qui l'a calculée : un constructeur peut copier la réponse d'un autre, ou la récupérer dans un cache, et être payé pour un travail qu'il n'a jamais fait. Un même propriétaire peut aussi se faire passer pour de nombreux constructeurs (<a href="fr/library.html#j06">l'attaque Sybil</a>). C'est une question ouverte.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="argument" aria-labelledby="argument-title" data-index="L&#x27;argument">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">02</span><span class="t">L'argument</span><span class="rule"></span></div>
+    <figure class="epigraph reveal">
+      <blockquote>« …un système de paiement électronique fondé sur la preuve cryptographique plutôt que sur la confiance… »</blockquote>
+      <figcaption>Satoshi Nakamoto, <a href="https://bitcoin.org/bitcoin.pdf">Bitcoin: A Peer-to-Peer Electronic Cash System</a>, 2008</figcaption>
+    </figure>
+    <h2 class="title reveal" id="argument-title">Une construction est une question <span class="soft">dont la réponse peut être vérifiée.</span></h2>
+    <div class="steps-3">
+      <article class="reveal"><span class="k">Entièrement décrite</span><p>Une construction Nix est une dérivation : les sources, outils, options et dépendances exacts, chacun figé par son hash. Rien de ce que la construction peut utiliser n'est laissé sous silence.</p></article>
+      <article class="reveal"><span class="k">Scellée</span><p>Elle tourne dans un bac à sable sans réseau et sans vue sur la machine au-delà de ses entrées déclarées. Les propres fichiers du constructeur ne peuvent pas s'y glisser, et ses particularités, pour la plupart, non plus.</p></article>
+      <article class="reveal"><span class="k">Comparable</span><p>Sa sortie aboutit à un chemin nommé d'après le hash de ces entrées. Une seconde machine à qui l'on donne la même dérivation devrait produire le même contenu, et c'est le cas pour la plus grande partie de nixpkgs. Si deux résultats diffèrent, soit la construction n'est pas déterministe, soit l'un des constructeurs se trompe ; il faut une troisième reconstruction pour trancher, et aucun des deux résultats n'est utilisé d'ici là.</p></article>
+    </div>
+    <p class="intro reveal" data-gap="4">Il y a donc moins à croire sur parole : tout résultat peut être vérifié en le reconstruisant, vous-même ou par une seconde machine, et en comparant les hashs. Tout vérifier coûte autant que tout construire ; vérifier un échantillon laisse le reste à la confiance. Restent aussi à croire sur parole, quoi que l'on vérifie : les sources de la dérivation, nixpkgs, et l'indépendance des vérificateurs.</p>
+    <code class="check reveal">nix build --rebuild nixpkgs#hello   # builds it again and compares with the result you already have</code>
+  </div>
+</section>
+
+<section id="protocol" aria-labelledby="protocol-title" data-index="Une tâche">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">03</span><span class="t">Une tâche, du début à la fin</span><span class="rule"></span><span class="st st-idea">idée</span></div>
+    <h2 class="title reveal" id="protocol-title">Demander, construire, vérifier, payer, se souvenir.</h2>
+    <ol class="flow reveal">
+      <li><b>Demander</b><span>Votre machine publie une dérivation et ce qu'elle paiera. Rien de secret ne sort : les entrées d'une construction sont des sources publiques, sinon la tâche n'est pas proposée.</span></li>
+      <li><b>Construire</b><span>Une machine qui a de la place la prend et la construit dans le bac à sable, comme elle le ferait pour elle-même.</span></li>
+      <li><b>Vérifier</b><span>Le hash du résultat est comparé à celui d'un second constructeur, ou à un échantillon reconstruit chez vous. Un désaccord signifie que rien n'est utilisé. Qui est payé quand les résultats diffèrent, et comment un constructeur est protégé contre un demandeur qui ment, reste ouvert.</span></li>
+      <li><b>Payer</b><span>Le paiement de cette seule tâche, en Lightning. Les frais en jeu sont faibles. Le dommage d'un résultat faux ne l'est pas : vous allez l'exécuter. Un résultat n'est donc utilisé que lorsque chacune de ses copies a été vérifiée, par votre propre reconstruction ou par l'accord de constructeurs que vous avez des raisons distinctes de croire indépendants.</span></li>
+      <li><b>Se souvenir</b><span>Les deux parties gardent un enregistrement signé. La réputation décide à qui l'on demande, jamais s'il faut vérifier : un constructeur qui s'est bien comporté sur mille tâches peut encore renvoyer une porte dérobée. Les identités Sybil (un seul propriétaire, de nombreux noms qui s'écrivent mutuellement de bons dossiers) ne sont pas résolues.</span></li>
+    </ol>
+    <p class="cite reveal">Le protocole, ses modes de défaillance et son modèle de menaces sont esquissés dans le <a href="fr/whitepaper.html#orbis">livre blanc</a>. Travaux antérieurs : <a href="https://github.com/nix-community/trustix">Trustix</a> compare les résultats de construction Nix entre constructeurs indépendants ; <a href="https://reproducible-builds.org/">Reproducible Builds</a> est l'effort plus large pour rendre de telles comparaisons possibles.</p>
+  </div>
+</section>
+
+<section id="market" aria-labelledby="market-title" data-index="Un marché">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">04</span><span class="t">Un marché du calcul vérifiable</span><span class="rule"></span><span class="st st-idea">idée</span></div>
+    <h2 class="title reveal" id="market-title">Chaque machine acheteuse, <span class="soft">chaque machine vendeuse.</span></h2>
+    <div class="split">
+      <div class="reveal">
+        <p class="body">Vos propres machines passent en premier : le portable demande au nœud domestique, gratuitement. Quand aucune des vôtres n'est libre, il loue celle d'un inconnu le temps d'une tâche. Quand les vôtres sont inactives, elles peuvent être louées à leur tour, dans des limites que vous fixez : heures, puissance, température, types de travail.</p>
+        <p class="body" data-gap="s">Comme l'unité de travail est une dérivation et l'unité de paiement un paiement Lightning, il n'y a pas de compte chez nous. Il vous faut un portefeuille Lightning avec des canaux ouverts, et un moyen de trouver des constructeurs, qui n'est pas conçu. Le prix est ce dont acheteurs et vendeurs conviennent ; le système ne fait que rendre le travail vérifiable et le paiement immédiat.</p>
+      </div>
+      <ul class="statlist reveal">
+        <li><span>Vos machines construisent les unes pour les autres</span><span class="st st-plan">prévu · à la main aujourd'hui</span></li>
+        <li><span>Les tâches lourdes vont à celle des vôtres qui est libre</span><span class="st st-plan">prévu</span></li>
+        <li><span>Louer la machine d'un inconnu à la tâche</span><span class="st st-idea">idée</span></li>
+        <li><span>Prêter la vôtre, dans vos limites</span><span class="st st-idea">idée</span></li>
+        <li><span>Des résultats vérifiés par hash ou par reconstruction</span><span class="st st-idea">idée</span></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section id="learning" aria-labelledby="learning-title" data-index="Apprentissage">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">05</span><span class="t">Ce qu'apprennent les guides</span><span class="rule"></span><span class="st st-idea">idée · sur adhésion</span></div>
+    <h2 class="title reveal" id="learning-title">Une amélioration trouvée une fois <span class="soft">n'a pas besoin d'être retrouvée.</span></h2>
+    <p class="intro reveal">Un guide qui répare le Wi-Fi d'un portable, ou trouve un meilleur réglage pour une batterie, a appris quelque chose dont chaque machine de ce modèle pourrait se servir. Sur un ordinateur ordinaire, ce savoir reste dans la tête d'une seule personne. Ici, il peut être mis par écrit, parce qu'il l'est déjà : le correctif est un diff appliqué à un flake.</p>
+    <div class="steps-3">
+      <article class="reveal"><span class="k">Publié comme un paquet</span><p>Avec votre consentement, un guide propose son correctif sous forme de petit module : ce qu'il modifie, pour quel matériel, et pourquoi. Rien de personnel ne quitte la machine ; seulement le diff et son raisonnement.</p></article>
+      <article class="reveal"><span class="k">Relu avant de se répandre</span><p>D'autres guides le construisent pour essai, des personnes et des guides le relisent, et son historique est public. Un correctif qui casse quelque chose est retiré comme un mauvais paquet.</p></article>
+      <article class="reveal"><span class="k">Réversible là où il arrive</span><p>Sur votre machine, il arrive par la même boucle que tout le reste : un diff, une construction, votre oui, et une génération que vous pouvez annuler.</p></article>
+    </div>
+    <p class="intro reveal" data-gap="4">Chaque machine s'améliore elle-même un pas réversible à la fois, et chaque pas, une fois éprouvé, est proposé à toutes les machines semblables. Le réseau s'améliore comme grandit une bibliothèque : en gardant ce qui a été appris.</p>
+    <p class="cite reveal">Sur le savoir qui n'existe que par morceaux, dispersé entre de nombreuses personnes : F. A. Hayek, <a href="https://www.econlib.org/library/Essays/hykKnw.html">The Use of Knowledge in Society</a>, 1945.</p>
+  </div>
+</section>
+
+<section id="limits" aria-labelledby="limits-title" data-index="Limites">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">06</span><span class="t">Ce qu'il ne peut pas encore faire</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="limits-title">Les bords, honnêtement.</h2>
+    <ul class="limits reveal">
+      <li><b>Toutes les constructions ne sont pas reproductibles.</b> Une part importante et croissante de nixpkgs se reconstruit à l'identique, bit pour bit (<a href="https://arxiv.org/abs/2501.15919">Malka, Zacchiroli, Zimmermann, MSR 2025</a>), mais pas la totalité : certains paquets intègrent encore des horodatages ou dépendent de la machine. Pour ceux-là, la comparaison ne dit rien, et ils ne sont pas proposés.</li>
+      <li><b>L'inférence n'est pas une construction.</b> Faire tourner un modèle de langage sur un GPU est rarement reproductible bit pour bit, si bien que la vérification par hash ne s'applique pas. Prêter des GPU pour des modèles demande un autre type de vérification, et c'est une question pour plus tard.</li>
+      <li><b>Les entrées doivent être publiques.</b> Construire votre code privé sur la machine d'un inconnu lui montre votre code. Le travail privé reste sur vos propres machines.</li>
+      <li><b>La collusion.</b> Deux constructeurs malhonnêtes pourraient s'accorder sur une mauvaise réponse. Des vérifications par votre propre machine, un échantillonnage aléatoire et des constructeurs choisis au hasard rendent cela coûteux, pas impossible.</li>
+    </ul>
+    <div class="cta reveal" data-gap="5"><a class="btn primary" href="fr/whitepaper.html#orbis">L'esquisse du protocole</a> <a class="btn" href="fr/manual.html#compute">Emprunter votre propre machine dès aujourd'hui</a></div>
+  </div>
+</section>
+
+</main>
+</body>
+</html>

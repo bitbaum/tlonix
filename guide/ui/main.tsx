@@ -12,7 +12,7 @@ import { confident, direction, match, normalise, typedNumber } from "../shared/m
 import { confidentMood, LEVEL_STEP, matchMoods } from "../shared/moods.mjs";
 import { api, stream, transcribe } from "./api";
 import { Control, fmt } from "./controls";
-import type { Card, Mood, Option, Proposal, Recent, Setting, Value } from "./types";
+import type { Card, CardItem, Group, Mood, Option, Proposal, Recent, Setting, Value } from "./types";
 
 // Six Worlds a day, a different six tomorrow: the picker stays small however
 // many Worlds there are.
@@ -71,6 +71,8 @@ function App() {
   const [offered, setOffered] = useState(false);
   const [note, setNote] = useState<string | null>(null);
   const [hoverWorld, setHoverWorld] = useState<string | null>(null);
+  const [groups, setGroups] = useState<Group[]>([]);
+  const [discover, setDiscover] = useState(false);
   const byId = useMemo(() => new Map(settings.map((s) => [s.id, s])), [settings]);
   const abort = useRef<AbortController | null>(null);
 
@@ -105,7 +107,8 @@ function App() {
   }, []);
 
   const loadInfo = useCallback(() => {
-    api<{ settings: Setting[]; moods: Mood[]; voice: boolean; welcome: boolean; model: string; canTurnOnLocal: boolean }>("/api/catalogue").then((c) => {
+    api<{ groups: Group[]; settings: Setting[]; moods: Mood[]; voice: boolean; welcome: boolean; model: string; canTurnOnLocal: boolean }>("/api/catalogue").then((c) => {
+      setGroups(c.groups || []);
       setSettings(c.settings);
       setMoods(c.moods || []);
       setVoice(c.voice);
@@ -138,6 +141,10 @@ function App() {
           await stream("/api/events", undefined, (ev, data) => {
             if (ev === "pending") {
               setCard(data);
+              if ((data as Card).reverted?.length) {
+                setNote(`${(data as Card).reverted!.join(", ")} went back, because nobody said to keep it.`);
+                setValues({});
+              }
               setValues((v) => {
                 const next = { ...v };
                 for (const i of (data as Card).items) next[i.id] = { ...(next[i.id] || {}), value: i.value, said: i.to };
@@ -172,6 +179,7 @@ function App() {
         setMessages([]);
         setLive(null);
         setNote(null);
+        setDiscover(false);
         setProposals((p) => Object.fromEntries(Object.entries(p).filter(([, x]) => ["building", "built", "switching"].includes(x.status))));
       },
     };
@@ -289,6 +297,14 @@ function App() {
     const r = await api<{ kept: number; commit?: string }>("/api/keep", {}).catch((e) => setNote(e.message));
     if (r && r.kept) setNote(r.commit ? `Kept, and written down (${r.commit}).` : "Kept.");
   };
+  const confirmScreens = async () => {
+    await api("/api/confirm", {}).catch((e) => setNote(e.message));
+    setNote("Kept.");
+  };
+  const putBack = async (ids: string[]) => {
+    await api("/api/put-back", { ids }).catch((e) => setNote(e.message));
+    setValues({});
+  };
   const undo = async () => {
     await api("/api/undo", {}).catch((e) => setNote(e.message));
     setValues({});
@@ -304,6 +320,8 @@ function App() {
     } else ask(dir > 0 ? "A bit more." : "A bit less.");
   };
 
+  // A card of screen changes only: its one question is "keep this display setup?".
+  const onlyScreens = card.items.length > 0 && card.items.every((i) => i.confirmUntil);
   const shown = query.trim() ? hits.map((h) => h.setting) : common;
   // Only the settings the words are clearly about get a "→ value" chip: the
   // best match and any close to it ("warmer" moves the night light, not the
@@ -319,6 +337,10 @@ function App() {
         <header className="g-head">
           <span className="g-mark" aria-hidden="true" />
           <span className="g-title">Virgil</span>
+          <span className="g-spacer" />
+          <button type="button" className="g-link" aria-expanded={discover} onClick={() => setDiscover((d) => !d)}>
+            {discover ? "Back" : "What can I say?"}
+          </button>
         </header>
 
         <Composer
@@ -336,7 +358,24 @@ function App() {
           labels={voice ? undefined : { dictation: { unavailable: "Speaking is coming: no speech model is installed yet." } as any }}
         />
 
-        <section className="g-list" aria-live="polite">
+        {discover ? (
+          <Discover
+            groups={groups}
+            settings={settings}
+            moods={moods}
+            onClose={() => setDiscover(false)}
+            onSetting={(s) => {
+              setDiscover(false);
+              setQuery(s.name);
+            }}
+            onMood={(m) => {
+              setDiscover(false);
+              applyMood(m.id);
+            }}
+          />
+        ) : null}
+
+        <section className="g-list" aria-live="polite" hidden={discover}>
           {card.items.length ? (
             <div className="g-changed">
               {card.mood ? (
@@ -373,6 +412,7 @@ function App() {
                   ))}
                 </ul>
               )}
+              {onlyScreens ? null : (
               <div className="g-actions">
                 <button type="button" className="g-primary" onClick={keep}>
                   Keep
@@ -388,8 +428,13 @@ function App() {
                   a bit more
                 </button>
               </div>
+              )}
+              {card.items.some((i) => i.confirmUntil) ? (
+                <ConfirmScreens items={card.items.filter((i) => i.confirmUntil)} onKeep={confirmScreens} onBack={putBack} />
+              ) : null}
               {card.failed?.length ? <small>Not on this computer: {card.failed.map((f) => f.name).join(", ")}.</small> : null}
-              <small>{KEEP_LINE}</small>
+              {card.items.some((i) => i.after === "login") ? <small>Formats reach apps from the next login.</small> : null}
+              {onlyScreens ? null : <small>{KEEP_LINE}</small>}
             </div>
           ) : null}
 
@@ -526,6 +571,77 @@ function Welcome({ voice, onTry, onDone }: { voice: boolean; onTry: (t: string) 
       </div>
       <small>{voice ? "Or press the microphone, top right, and say it. It listens on this computer." : "The microphone, top right, says how to turn speaking on."}</small>
     </div>
+  );
+}
+
+// A screen change that may leave a screen black: it goes back by itself
+// unless someone is there to say keep, like every system does.
+function ConfirmScreens({ items, onKeep, onBack }: { items: CardItem[]; onKeep: () => void; onBack: (ids: string[]) => void }) {
+  const until = Math.min(...items.map((i) => i.confirmUntil!));
+  const [now, setNow] = useState(Date.now());
+  useEffect(() => {
+    const t = setInterval(() => setNow(Date.now()), 250);
+    return () => clearInterval(t);
+  }, []);
+  const left = Math.max(0, Math.ceil((until - now) / 1000));
+  return (
+    <div className="g-confirm" role="alertdialog" aria-label="Keep this display setup?">
+      <p>
+        <b>Keep this display setup?</b> It goes back in {left} s.
+      </p>
+      <div className="g-actions">
+        <button type="button" className="g-primary" onClick={onKeep} autoFocus>
+          Keep this setup
+        </button>
+        <button type="button" className="g-ghost" onClick={() => onBack(items.map((i) => i.id))}>
+          Put it back
+        </button>
+      </div>
+    </div>
+  );
+}
+
+// "What can I say?": everything Virgil can change here, by group, and the
+// moods, so nobody has to guess the words.
+function Discover({ groups, settings, moods, onClose, onSetting, onMood }: { groups: Group[]; settings: Setting[]; moods: Mood[]; onClose: () => void; onSetting: (s: Setting) => void; onMood: (m: Mood) => void }) {
+  const [q, setQ] = useState("");
+  const words = normalise(q);
+  const fits = (texts: string[]) => !words || texts.some((t) => normalise(t).includes(words));
+  const shownSettings = settings.filter((s) => fits([s.name, ...(s.synonyms || [])]));
+  const shownMoods = moods.filter((m) => fits([m.name, m.say, ...(m.synonyms || [])]));
+  return (
+    <section className="g-discover" aria-label="What can I say?">
+      <input className="g-discover-search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search what Virgil can change" aria-label="Search what Virgil can change" autoFocus onKeyDown={(e) => e.key === "Escape" && onClose()} />
+      <p className="g-quiet">Say it in your own words, in English, Deutsch, français, español or português. These are examples.</p>
+      {groups.map((g) => {
+        const list = shownSettings.filter((s) => s.group === g.id);
+        if (!list.length) return null;
+        return (
+          <div key={g.id} className="g-group">
+            <h2>{g.name}</h2>
+            {list.map((s) => (
+              <button key={s.id} type="button" className="g-say" onClick={() => onSetting(s)}>
+                <b>{s.name}</b>
+                <span>{(s.synonyms || []).slice(0, 3).map((w) => `“${w}”`).join("  ")}</span>
+                {s.level === "system" ? <em>asks for your password</em> : null}
+              </button>
+            ))}
+          </div>
+        );
+      })}
+      {shownMoods.length ? (
+        <div className="g-group">
+          <h2>Moods: several at once</h2>
+          {shownMoods.map((m) => (
+            <button key={m.id} type="button" className="g-say" onClick={() => onMood(m)}>
+              <b>{m.name}</b>
+              <span>{m.say}</span>
+            </button>
+          ))}
+        </div>
+      ) : null}
+      {!shownSettings.length && !shownMoods.length ? <p className="g-quiet">Nothing by that name. Say it anyway: Virgil may still work it out.</p> : null}
+    </section>
   );
 }
 

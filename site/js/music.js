@@ -40,7 +40,6 @@ const TRACKS = [
   { file: "gesualdo-tenebrae-tamquam-ad-latronem", title: "Tenebrae Responsoria, Good Friday 4: Tamquam ad latronem", composer: "Carlo Gesualdo", performer: "Collegium Cantorum", licence: "CC BY-SA 3.0", licenceUrl: "https://creativecommons.org/licenses/by-sa/3.0/", source: "https://archive.org/details/jamendo-118892", mood: "Rain", genres: ["Early music"], seconds: 120 },
   { file: "gesualdo-tenebrae-tenebrae-factae-sunt", title: "Tenebrae Responsoria, Good Friday 5: Tenebrae factae sunt", composer: "Carlo Gesualdo", performer: "Collegium Cantorum", licence: "CC BY-SA 3.0", licenceUrl: "https://creativecommons.org/licenses/by-sa/3.0/", source: "https://archive.org/details/jamendo-118892", mood: "Deep", genres: ["Early music"], seconds: 225 },
   { file: "hildegard-o-frondens-virga", title: "O frondens virga", composer: "Hildegard von Bingen", performer: "Makemi", licence: "CC BY-SA 3.0", licenceUrl: "https://creativecommons.org/licenses/by-sa/3.0/", source: "https://commons.wikimedia.org/wiki/File:O_frondens.ogg", mood: "Morning", genres: ["Early music"], seconds: 92 },
-  { file: "notre-dame-breves-dies-hominis", title: "Breves dies hominis", composer: "Léonin or Pérotin (Notre-Dame school)", performer: "Makemi", licence: "public domain", licenceUrl: "https://creativecommons.org/publicdomain/mark/1.0/", source: "https://commons.wikimedia.org/wiki/File:Breves_dies_hominis.ogg", mood: "Deep", genres: ["Early music"], seconds: 177 },
   { file: "tallis-lamentations-1", title: "Lamentations of Jeremiah I", composer: "Thomas Tallis", performer: "The Tudor Consort", licence: "CC BY 3.0", licenceUrl: "https://creativecommons.org/licenses/by/3.0/", source: "https://freemusicarchive.org/music/The_Tudor_Consort/Live_in_Concert/07_Lamentations_I/", mood: "Deep", genres: ["Early music"], seconds: 532 },
   { file: "lobo-versa-est-in-luctum", title: "Versa est in luctum", composer: "Alonso Lobo", performer: "The Tudor Consort", licence: "CC BY 3.0", licenceUrl: "https://creativecommons.org/licenses/by/3.0/", source: "https://freemusicarchive.org/music/The_Tudor_Consort/Live_in_Concert/06_Versa_est_in_Luctum/", mood: "Night", genres: ["Early music"], seconds: 281 },
   { file: "satie-gnossienne-3", title: "Gnossienne No. 3", composer: "Erik Satie", performer: "La Pianista", licence: "CC BY-SA 3.0", licenceUrl: "https://creativecommons.org/licenses/by-sa/3.0/", source: "https://commons.wikimedia.org/wiki/File:Gnossienne_3_(Satie).ogg", mood: "Night", genres: ["Piano", "Classical"], seconds: 163 },
@@ -61,14 +60,11 @@ const TRACKS = [
   { file: "yu-da-ba-jiao", title: "Yu Da Ba Jiao (Rain on the Banana Leaves)", composer: "Cantonese folk tune, arr. Qiu Hechou", performer: "Zhang Peijian", licence: "CC BY-SA 4.0", licenceUrl: "https://creativecommons.org/licenses/by-sa/4.0/", source: "https://commons.wikimedia.org/wiki/File:%E9%9B%A8%E6%89%93%E8%8A%AD%E8%95%89.ogg", mood: "Rain", genres: ["World"], seconds: 255 },
   { file: "gokul-gaav-ke-choriwa", title: "Gokul Gaav Ke Choriwa", composer: "Traditional (Hindustani)", performer: "Fazal Hussain Khan", licence: "public domain", licenceUrl: "https://creativecommons.org/publicdomain/mark/1.0/", source: "https://commons.wikimedia.org/wiki/File:Gokul_Gaav_Ke_Choriwa_(1904).ogg", mood: "Deep", genres: ["World"], seconds: 172 },
   { file: "fisk-swing-low-sweet-chariot", title: "Swing Low, Sweet Chariot", composer: "Traditional spiritual (Wallace Willis)", performer: "Fisk University Jubilee Singers", licence: "public domain", licenceUrl: "https://creativecommons.org/publicdomain/mark/1.0/", source: "https://archive.org/details/loc-jukebox-128141-swing-low-sweet-chariot", mood: "Morning", genres: ["World"], seconds: 180 },
-  { file: "lua-kaili-kilima-waltz", title: "Kilima Waltz", composer: "Traditional (Hawaiian)", performer: "Pale K. Lua and David K. Kaili", licence: "public domain", licenceUrl: "https://creativecommons.org/publicdomain/mark/1.0/", source: "https://archive.org/details/loc-jukebox-11886-kilima-waltz", mood: "Night", genres: ["World"], seconds: 200 },
   { file: "sergo-tel-duduk-improvisation", title: "Duduk Improvisation 2", composer: "SERGO.TEL", performer: "SERGO.TEL", licence: "CC BY 3.0", licenceUrl: "https://creativecommons.org/licenses/by/3.0/", source: "https://commons.wikimedia.org/wiki/File:SERGO.TEL_-_April_-_duduk-improvisation2.ogg", mood: "Deep", genres: ["World"], seconds: 177 },
   { file: "scarborough-fair", title: "Scarborough Fair", composer: "Traditional (English)", performer: "Makemi", licence: "CC BY-SA 3.0", licenceUrl: "https://creativecommons.org/licenses/by-sa/3.0/", source: "https://commons.wikimedia.org/wiki/File:Scarborough_Fair.ogg", mood: "Rain", genres: ["World"], seconds: 167 },
   { file: "whiteman-japanese-sandman", title: "The Japanese Sandman", composer: "Richard A. Whiting", performer: "Paul Whiteman and His Ambassador Orchestra", licence: "public domain", licenceUrl: "https://creativecommons.org/publicdomain/mark/1.0/", source: "https://archive.org/details/loc-jukebox-37787-the-japanese-sandman", mood: "Night", genres: ["Jazz"], seconds: 174 },
   { file: "joseph-c-smith-rose-room", title: "Rose Room", composer: "Art Hickman", performer: "Joseph C. Smith's Orchestra", licence: "public domain", licenceUrl: "https://creativecommons.org/publicdomain/mark/1.0/", source: "https://archive.org/details/loc-jukebox-29018-rose-room", mood: "Rain", genres: ["Jazz"], seconds: 163 },
-  { file: "georgians-old-fashioned-love", title: "Old Fashioned Love", composer: "James P. Johnson", performer: "The Georgians (Frank Guarente)", licence: "public domain", licenceUrl: "https://creativecommons.org/publicdomain/mark/1.0/", source: "https://archive.org/details/loc-jukebox-672187-old-fashioned-love", mood: "Night", genres: ["Jazz"], seconds: 195 },
   { file: "ferera-franchini-till-we-meet-again", title: "Till We Meet Again", composer: "Richard A. Whiting", performer: "Frank Ferera and Anthony Franchini", licence: "public domain", licenceUrl: "https://creativecommons.org/publicdomain/mark/1.0/", source: "https://archive.org/details/loc-jukebox-663517-till-we-meet-again", mood: "Morning", genres: ["Jazz", "World"], seconds: 184 },
-  { file: "louise-ferera-moe-uhane-waltz", title: "Moe Uhane Waltz", composer: "Traditional (Hawaiian)", performer: "Helen Louise and Frank Ferera", licence: "public domain", licenceUrl: "https://creativecommons.org/publicdomain/mark/1.0/", source: "https://archive.org/details/loc-jukebox-15050-moe-uhane-waltz", mood: "Rain", genres: ["Jazz", "World"], seconds: 191 },
   { file: "scott-buckley-cirrus", title: "Cirrus", composer: "Scott Buckley", performer: "Scott Buckley", licence: "CC BY 4.0", licenceUrl: "https://creativecommons.org/licenses/by/4.0/", source: "https://www.scottbuckley.com.au/library/cirrus/", mood: "Morning", genres: ["Ambient"], seconds: 417 },
   { file: "scott-buckley-decoherence", title: "Decoherence", composer: "Scott Buckley", performer: "Scott Buckley", licence: "CC BY 4.0", licenceUrl: "https://creativecommons.org/licenses/by/4.0/", source: "https://www.scottbuckley.com.au/library/decoherence/", mood: "Deep", genres: ["Ambient"], seconds: 615 },
   { file: "scott-buckley-meanwhile", title: "Meanwhile", composer: "Scott Buckley", performer: "Scott Buckley", licence: "CC BY 4.0", licenceUrl: "https://creativecommons.org/licenses/by/4.0/", source: "https://www.scottbuckley.com.au/library/meanwhile/", mood: "Rain", genres: ["Ambient"], seconds: 324 },
@@ -82,17 +78,20 @@ const TRACKS = [
 ];
 const MOODS = ["Night", "Rain", "Morning", "Deep"];
 const GENRES = ["Classical", "Ambient", "Piano", "Jazz", "Electronic", "Early music", "World"];
+// what a mood or a genre is called on the page (the names above are the data's)
+const MUSIC_WORD = { Night: t("Night"), Rain: t("Rain"), Morning: t("Morning"), Deep: t("Deep"), Classical: t("Classical"), Ambient: t("Ambient"),
+  Piano: t("Piano"), Jazz: t("Jazz"), Electronic: t("Electronic"), "Early music": t("Early music"), World: t("World") };
 // what each World asks of the music (after the "music" words in its manifest, worlds/<id>/manifest.json):
 // the moods it favours and the genres it favours
 const WORLD_MUSIC = {
-  lake: { name: "the Lake of stars", moods: ["Night", "Deep"], genres: ["Piano", "Ambient"] },
-  neurons: { name: "the Neuron forest", moods: ["Night"], genres: ["Electronic", "Ambient"] },
-  cathedral: { name: "the cathedral", moods: ["Deep"], genres: ["Early music", "Classical"] },
-  garden: { name: "the Molecule garden", moods: ["Morning", "Deep"], genres: ["Piano", "Ambient"] },
-  forking: { name: "the garden of forking paths", moods: ["Night", "Deep"], genres: ["Piano", "Classical"] },
+  lake: { name: t("the Lake of stars"), moods: ["Night", "Deep"], genres: ["Piano", "Ambient"] },
+  neurons: { name: t("the Neuron forest"), moods: ["Night"], genres: ["Electronic", "Ambient"] },
+  cathedral: { name: t("the cathedral"), moods: ["Deep"], genres: ["Early music", "Classical"] },
+  garden: { name: t("the Molecule garden"), moods: ["Morning", "Deep"], genres: ["Piano", "Ambient"] },
+  forking: { name: t("the garden of forking paths"), moods: ["Night", "Deep"], genres: ["Piano", "Classical"] },
   playa: { name: "Uqbar", moods: ["Morning", "Deep"], genres: ["Ambient", "World"] },
-  rotorelief: { name: "the wheel over the sea", moods: ["Night", "Deep"], genres: ["Ambient", "Electronic"] },
-  babel: { name: "the Library of Babel", moods: ["Night", "Deep"], genres: ["Early music", "Classical"] },
+  rotorelief: { name: t("the wheel over the sea"), moods: ["Night", "Deep"], genres: ["Ambient", "Electronic"] },
+  babel: { name: t("the Library of Babel"), moods: ["Night", "Deep"], genres: ["Early music", "Classical"] },
 };
 
 // One player for the whole visit. Soft navigation keeps this script and its <audio> alive from page to page;
@@ -105,27 +104,27 @@ const WORLD_MUSIC = {
   const list = $("[data-music-credits]");
   const count = $("[data-music-count]");
   if (count) count.textContent = String(TRACKS.length);
-  if (list) list.innerHTML = TRACKS.map((t) => `<li>${esc(t.title)}, ${esc(t.composer)}; played by ${esc(t.performer)}; <a href="${t.licenceUrl}">${esc(t.licence)}</a>, <a href="${t.source}">source</a></li>`).join("");
+  if (list) list.innerHTML = TRACKS.map((tk) => `<li>${esc(tk.title)}, ${esc(tk.composer)}; ${esc(t("played by {name}", { name: tk.performer }))}; <a href="${tk.licenceUrl}">${esc(tk.licence)}</a>, <a href="${tk.source}">${esc(t("source"))}</a></li>`).join("");
   const audio = new Audio();
   audio.preload = "none";
   const KEY = "tlonix-music", GKEY = "tlonix-genres";
   const d0 = siteMoment().date, day = Math.floor((d0.getTime() - d0.getTimezoneOffset() * 60000) / 86400000);
-  const has = GENRES.filter((g) => TRACKS.some((t) => t.genres?.includes(g)));
+  const has = GENRES.filter((g) => TRACKS.some((tk) => tk.genres?.includes(g)));
 
   let cur = 0, resumeAt = 0, started = false, wasPlaying = false, manual = false, step = 0, played = [], why = "", fresh = true;
   let genres = new Set();
   try { genres = new Set((JSON.parse(localStorage.getItem(GKEY) || "[]") || []).filter((g) => has.includes(g))); } catch { /* none */ }
   try {
     const saved = JSON.parse(sessionStorage.getItem(KEY) || "null");
-    const i = saved ? TRACKS.findIndex((t) => t.file === saved.file) : -1;
+    const i = saved ? TRACKS.findIndex((tk) => tk.file === saved.file) : -1;
     if (i >= 0) { cur = i; resumeAt = saved.t || 0; started = !!saved.started; wasPlaying = !!saved.playing; manual = !!saved.manual; step = saved.step || 0; played = saved.played || []; why = saved.why || ""; fresh = false; }
   } catch { /* storage may be off */ }
   const track = () => TRACKS[cur];
   function save() {
     try { sessionStorage.setItem(KEY, JSON.stringify({ file: track().file, t: audio.currentTime || resumeAt, started, playing: !audio.paused, manual, step, played: played.slice(-60), why })); } catch { /* not kept */ }
   }
-  const seeded = (a) => { a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
-  const inGenres = (t) => !genres.size || t.genres?.some((g) => genres.has(g));
+  const seeded = (a) => { a = (a + 0x6d2b79f5) | 0; let z = Math.imul(a ^ (a >>> 15), 1 | a); z = (z + Math.imul(z ^ (z >>> 7), 61 | z)) ^ z; return ((z ^ (z >>> 14)) >>> 0) / 4294967296; };
+  const inGenres = (tk) => !genres.size || tk.genres?.some((g) => genres.has(g));
 
   // ---- the odds
   function context() {
@@ -138,9 +137,9 @@ const WORLD_MUSIC = {
     const world = WORLD_MUSIC[document.documentElement.dataset.world] || null;
     return { time, wx, season, world };
   }
-  function weigh(t, c) {
+  function weigh(tk, c) {
     let w = 1;
-    const mood = (m, k) => { if (t.mood === m) w *= k; };
+    const mood = (m, k) => { if (tk.mood === m) w *= k; };
     if (c.wx === "rain" || c.wx === "snow") mood("Rain", 3.5);
     if (c.wx === "fog" || c.wx === "cloudy") { mood("Deep", 1.6); mood("Rain", 1.6); }
     if (c.time === "night") { mood("Night", 2.6); mood("Deep", 2); }
@@ -150,24 +149,28 @@ const WORLD_MUSIC = {
     if (c.season === "winter") { mood("Deep", 1.3); mood("Night", 1.2); }
     if (c.season === "autumn") mood("Rain", 1.3);
     if (c.season === "spring" || c.season === "summer") mood("Morning", 1.25);
-    if (c.world) { if (c.world.moods.includes(t.mood)) w *= 2; if (t.genres?.some((g) => c.world.genres.includes(g))) w *= 2.5; }
+    if (c.world) { if (c.world.moods.includes(tk.mood)) w *= 2; if (tk.genres?.some((g) => c.world.genres.includes(g))) w *= 2.5; }
     return w;
   }
   // the quiet reason, in a few words, naming only what tilted the odds toward this piece
-  function reason(t, c) {
-    if (c.world && (c.world.moods.includes(t.mood) || t.genres?.some((g) => c.world.genres.includes(g)))) return `for ${c.world.name}`;
-    const at = { night: "at night", evening: "in the evening", morning: "in the morning", day: "by day" }[c.time];
-    if (t.mood === "Rain" && (c.wx === "rain" || c.wx === "snow")) return `for ${c.wx} ${at}`;
-    if ((t.mood === "Deep" || t.mood === "Rain") && (c.wx === "fog" || c.wx === "cloudy")) return `for a ${c.wx === "fog" ? "foggy" : "grey"} sky ${at}`;
-    if (t.mood === "Night" && (c.time === "night" || c.time === "evening")) return c.season === "winter" ? "for a winter night" : `for the ${c.time}`;
-    if (t.mood === "Deep" && c.time === "night") return "for the deep of the night";
-    if (t.mood === "Morning" && (c.time === "morning" || c.time === "day")) return c.time === "morning" ? `for a ${c.season} morning` : "for the day";
-    return "by chance";
+  function reason(tk, c) {
+    if (c.world && (c.world.moods.includes(tk.mood) || tk.genres?.some((g) => c.world.genres.includes(g)))) return t("for {world}", { world: c.world.name });
+    const at = { night: t("at night"), evening: t("in the evening"), morning: t("in the morning"), day: t("by day") }[c.time];
+    if (tk.mood === "Rain" && (c.wx === "rain" || c.wx === "snow")) return c.wx === "rain" ? t("for rain {at}", { at }) : t("for snow {at}", { at });
+    if ((tk.mood === "Deep" || tk.mood === "Rain") && (c.wx === "fog" || c.wx === "cloudy")) return c.wx === "fog" ? t("for a foggy sky {at}", { at }) : t("for a grey sky {at}", { at });
+    if (tk.mood === "Night" && (c.time === "night" || c.time === "evening")) return c.season === "winter" ? t("for a winter night") : c.time === "night" ? t("for the night") : t("for the evening");
+    if (tk.mood === "Deep" && c.time === "night") return t("for the deep of the night");
+    if (tk.mood === "Morning" && (c.time === "morning" || c.time === "day")) {
+      if (c.time === "day") return t("for the day");
+      return { spring: t("for a spring morning"), summer: t("for a summer morning"), autumn: t("for an autumn morning"), winter: t("for a winter morning") }[c.season] || t("in the morning");
+    }
+    return t("by chance");
   }
+
   function choose() {
     const c = context();
-    let pool = TRACKS.map((t, i) => i).filter((i) => inGenres(TRACKS[i]) && i !== cur);
-    if (!pool.length) pool = TRACKS.map((t, i) => i).filter((i) => i !== cur);
+    let pool = TRACKS.map((tk, i) => i).filter((i) => inGenres(TRACKS[i]) && i !== cur);
+    if (!pool.length) pool = TRACKS.map((tk, i) => i).filter((i) => i !== cur);
     let unheard = pool.filter((i) => !played.includes(TRACKS[i].file));
     if (!unheard.length) { played = played.filter((f) => !pool.some((i) => TRACKS[i].file === f)); unheard = pool; }
     const w = unheard.map((i) => weigh(TRACKS[i], c)), sum = w.reduce((a, b) => a + b, 0);
@@ -187,27 +190,27 @@ const WORLD_MUSIC = {
   // ---- the pill: a corner of every page holds play, the library and next, with a hairline of progress
   document.body.insertAdjacentHTML("beforeend", `
 <div class="mpill" data-fc-avoid hidden>
-  <button type="button" class="mp-play" aria-pressed="false"><svg class="ic i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5.8v12.4L18.5 12z"/></svg><svg class="ic i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 6v12M15.5 6v12"/></svg><span class="sr">Music</span></button>
+  <button type="button" class="mp-play" aria-pressed="false"><svg class="ic i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5.8v12.4L18.5 12z"/></svg><svg class="ic i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 6v12M15.5 6v12"/></svg><span class="sr">${esc(t("Music"))}</span></button>
   <button type="button" class="mp-name" aria-expanded="false" aria-controls="music-lib"><svg class="ic i-lib" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h10M5 12h10M5 17h6M18 6v9.5"/><circle cx="16.3" cy="16" r="1.8"/></svg><span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="mp-title"></span></button>
-  <button type="button" class="mp-next" aria-label="Next piece (N)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5 14 12l-7.5 5.5zM17.5 6.5v11"/></svg></button>
+  <button type="button" class="mp-next" aria-label="${esc(t("Next piece (N)"))}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5 14 12l-7.5 5.5zM17.5 6.5v11"/></svg></button>
   <i class="mp-prog" aria-hidden="true"></i>
 </div>
-<div class="mlib" id="music-lib" role="dialog" aria-label="Music" hidden>
+<div class="mlib" id="music-lib" role="dialog" aria-label="${esc(t("Music"))}" hidden>
   <div class="ml-head">
     <div class="ml-row">
-      <button type="button" class="ml-play" aria-pressed="false" aria-label="Play (M)"><svg class="ic i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5.8v12.4L18.5 12z"/></svg><svg class="ic i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 6v12M15.5 6v12"/></svg></button>
+      <button type="button" class="ml-play" aria-pressed="false" aria-label="${esc(t("Play (M)"))}"><svg class="ic i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5.8v12.4L18.5 12z"/></svg><svg class="ic i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 6v12M15.5 6v12"/></svg></button>
       <p class="ml-now"><span class="ml-line"><span class="ml-run"><b class="ml-title"></b><span class="ml-by"></span></span></span></p>
       <span class="ml-time" aria-hidden="true">0:00 / 0:00</span>
     </div>
-    <div class="ml-bar" role="slider" tabindex="0" aria-label="Position in the piece" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0"><i class="ml-fill"></i><i class="ml-knob"></i></div>
-    <div class="ml-meta"><span class="ml-credit"></span><button type="button" class="ml-gbtn" aria-expanded="false" aria-controls="ml-genres"><span class="ml-glabel">Genre</span><span class="ml-gsel">Surprise me</span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></button></div>
-    <div class="ml-genres" id="ml-genres" role="group" aria-label="Genres" hidden>${has.map((g) => `<button type="button" class="chip" data-genre="${g}" aria-pressed="false">${g}</button>`).join("")}<button type="button" class="chip ml-surprise" aria-pressed="false">Surprise me</button></div>
+    <div class="ml-bar" role="slider" tabindex="0" aria-label="${esc(t("Position in the piece"))}" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0"><i class="ml-fill"></i><i class="ml-knob"></i></div>
+    <div class="ml-meta"><span class="ml-credit"></span><button type="button" class="ml-gbtn" aria-expanded="false" aria-controls="ml-genres"><span class="ml-glabel">${esc(t("Genre"))}</span><span class="ml-gsel">${esc(t("Surprise me"))}</span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></button></div>
+    <div class="ml-genres" id="ml-genres" role="group" aria-label="${esc(t("Genres"))}" hidden>${has.map((g) => `<button type="button" class="chip" data-genre="${g}" aria-pressed="false">${esc(MUSIC_WORD[g] || g)}</button>`).join("")}<button type="button" class="chip ml-surprise" aria-pressed="false">${esc(t("Surprise me"))}</button></div>
   </div>
   <div class="ml-list">${MOODS.map((m) => {
-    const items = TRACKS.map((t, i) => [t, i]).filter(([t]) => t.mood === m);
-    return items.length ? `<section><h3 class="label">${m}</h3><ul>${items.map(([t, i]) => `<li><button type="button" data-track="${i}"><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span><b>${esc(t.title)}</b><small>${esc(t.composer)}${t.performer && t.performer !== t.composer ? ` · ${esc(t.performer)}` : ""}</small></button></li>`).join("")}</ul></section>` : "";
+    const items = TRACKS.map((tk, i) => [tk, i]).filter(([tk]) => tk.mood === m);
+    return items.length ? `<section><h3 class="label">${esc(MUSIC_WORD[m] || m)}</h3><ul>${items.map(([tk, i]) => `<li><button type="button" data-track="${i}"><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span><b>${esc(tk.title)}</b><small>${esc(tk.composer)}${tk.performer && tk.performer !== tk.composer ? ` · ${esc(tk.performer)}` : ""}</small></button></li>`).join("")}</ul></section>` : "";
   }).join("")}</div>
-  <p class="ml-foot">${TRACKS.length} recordings we may share, each with its licence: <a href="audio/CREDITS.txt">credits</a>. Keys: <kbd>M</kbd> play or pause, <kbd>N</kbd> next, <kbd>←</kbd> <kbd>→</kbd> ten seconds.</p>
+  <p class="ml-foot">${t("{n} recordings we may share, each with its licence: {credits}. Keys: {m} play or pause, {next} next, {arrows} ten seconds.", { n: TRACKS.length, credits: `<a href="audio/CREDITS.txt">${esc(t("credits"))}</a>`, m: "<kbd>M</kbd>", next: "<kbd>N</kbd>", arrows: "<kbd>←</kbd> <kbd>→</kbd>" })}</p>
 </div>`);
   const pill = $(".mpill"), lib = $("#music-lib"), bar = $(".ml-bar", lib);
 
@@ -227,8 +230,8 @@ const WORLD_MUSIC = {
     paintTime(to); save();
   }
 
-  const credit = (t) => `${esc(t.composer)}${t.performer && t.performer !== t.composer ? `, played by ${esc(t.performer)}` : ""} · <a href="${t.licenceUrl}">${esc(t.licence)}</a> · <a href="${t.source}">source</a>`;
-  const by = (t) => t.performer || t.composer || "";
+  const credit = (tk) => `${esc(tk.composer)}${tk.performer && tk.performer !== tk.composer ? `, ${esc(t("played by {name}", { name: tk.performer }))}` : ""} · <a href="${tk.licenceUrl}">${esc(tk.licence)}</a> · <a href="${tk.source}">${esc(t("source"))}</a>`;
+  const by = (tk) => tk.performer || tk.composer || "";
   // a title too long for its row stays on one line; hovering it lets it run past, once, slowly
   function fit() {
     const line = $(".ml-line", lib), run = $(".ml-run", lib);
@@ -238,28 +241,28 @@ const WORLD_MUSIC = {
     line.style.setProperty("--run", `${Math.max(4, over / 28)}s`);
   }
   function paint() {
-    const t = track(), on = !audio.paused;
+    const tk = track(), on = !audio.paused;
     $$("[data-player]").forEach((p) => {
       p.hidden = false;
       const play = $(".pl-play", p), name = $(".pl-name", p), cr = $(".pl-credit", p);
       play.setAttribute("aria-pressed", String(on));
-      play.setAttribute("aria-label", `${on ? "Pause" : "Play"} (M): ${t.title}, ${t.composer}`);
+      play.setAttribute("aria-label", on ? t("Pause (M): {title}, {composer}", tk) : t("Play (M): {title}, {composer}", tk));
       p.classList.toggle("on", on);
-      if (name) name.textContent = t.title;
-      if (cr) cr.innerHTML = credit(t);
+      if (name) name.textContent = tk.title;
+      if (cr) cr.innerHTML = credit(tk);
     });
     pill.hidden = false; // always there, in every state: one tap for sound, one for silence
     pill.classList.toggle("on", on);
     $(".mp-play", pill).setAttribute("aria-pressed", String(on));
-    $(".mp-play .sr", pill).textContent = `${on ? "Pause" : "Play"} (M): ${t.title}`;
-    $(".mp-title", pill).textContent = by(t) ? `${t.title} · ${by(t)}` : t.title;
-    $(".mp-name", pill).setAttribute("aria-label", `All the music. Now: ${t.title}${why && !manual ? `, ${why}` : ""}`);
-    $(".ml-title", lib).textContent = t.title;
-    $(".ml-by", lib).textContent = by(t) ? ` · ${by(t)}` : "";
-    $(".ml-credit", lib).innerHTML = credit(t) + (manual ? " · your choice" : why ? ` · ${esc(why)}` : "");
-    $(".ml-play", lib).setAttribute("aria-label", `${on ? "Pause" : "Play"} (M): ${t.title}`);
+    $(".mp-play .sr", pill).textContent = on ? t("Pause (M): {title}", tk) : t("Play (M): {title}", tk);
+    $(".mp-title", pill).textContent = by(tk) ? `${tk.title} · ${by(tk)}` : tk.title;
+    $(".mp-name", pill).setAttribute("aria-label", why && !manual ? t("All the music. Now: {title}, {why}", { title: tk.title, why }) : t("All the music. Now: {title}", tk));
+    $(".ml-title", lib).textContent = tk.title;
+    $(".ml-by", lib).textContent = by(tk) ? ` · ${by(tk)}` : "";
+    $(".ml-credit", lib).innerHTML = credit(tk) + (manual ? ` · ${esc(t("your choice"))}` : why ? ` · ${esc(why)}` : "");
+    $(".ml-play", lib).setAttribute("aria-label", on ? t("Pause (M): {title}", tk) : t("Play (M): {title}", tk));
     $(".ml-play", lib).setAttribute("aria-pressed", String(on));
-    $(".ml-gsel", lib).textContent = genres.size ? [...genres].join(", ") : "Surprise me";
+    $(".ml-gsel", lib).textContent = genres.size ? [...genres].map((g) => MUSIC_WORD[g] || g).join(", ") : t("Surprise me");
     if (!lib.hidden) fit();
     $$("[data-genre]", lib).forEach((b) => b.setAttribute("aria-pressed", String(genres.has(b.dataset.genre))));
     $(".ml-surprise", lib).setAttribute("aria-pressed", String(!genres.size && !manual));
@@ -271,14 +274,14 @@ const WORLD_MUSIC = {
     });
     $$(".ml-list section", lib).forEach((s) => { s.hidden = !$$("li:not([hidden])", s).length; });
     paintTime();
-    if ("mediaSession" in navigator) navigator.mediaSession.metadata = new MediaMetadata({ title: t.title, artist: t.composer, album: t.performer || "" });
+    if ("mediaSession" in navigator) navigator.mediaSession.metadata = new MediaMetadata({ title: tk.title, artist: tk.composer, album: tk.performer || "" });
   }
   let raf;
   function fade(to, done) {
     cancelAnimationFrame(raf);
     const from = audio.volume, t0 = performance.now(), dur = 1200;
-    const tick = (t) => {
-      const k = Math.min(1, (t - t0) / dur);
+    const tick = (now) => {
+      const k = Math.min(1, (now - t0) / dur);
       audio.volume = Math.min(1, Math.max(0, from + (to - from) * k));
       if (k < 1) raf = requestAnimationFrame(tick); else done?.();
     };

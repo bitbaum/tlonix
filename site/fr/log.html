@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="fr" dir="ltr" data-locale="fr" class="no-js">
+<head>
+<base href="../">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Journal · Tlonix</title>
+<meta name="description" content="Le journal de Tlonix : ce qui a changé et quand, le plus récent d&#x27;abord, avec un flux Atom. La version 0.1, le vrai ciel, le site.">
+<meta name="theme-color" content="#040405">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="img/brand/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="img/brand/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Journal · Tlonix">
+<meta property="og:description" content="Ce qui a changé dans Tlonix, et quand.">
+<meta property="og:url" content="https://tlonix.orangecat.ch/fr/log.html">
+<!-- i18n: the same page in each language -->
+<link rel="alternate" hreflang="en" href="https://tlonix.orangecat.ch/log.html">
+<link rel="alternate" hreflang="de" href="https://tlonix.orangecat.ch/de/log.html">
+<link rel="alternate" hreflang="fr" href="https://tlonix.orangecat.ch/fr/log.html">
+<link rel="alternate" hreflang="es" href="https://tlonix.orangecat.ch/es/log.html">
+<link rel="alternate" hreflang="pt-BR" href="https://tlonix.orangecat.ch/pt-BR/log.html">
+<link rel="alternate" hreflang="x-default" href="https://tlonix.orangecat.ch/log.html">
+<meta property="og:image" content="https://tlonix.orangecat.ch/img/brand/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Le logotype Tlonix sur un ciel nocturne calculé">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="css/sky.css">
+<script src="brand.js"></script>
+<script src="js/tz-places.js"></script>
+<script src="js/astro.js"></script>
+<script src="js/theme.js"></script>
+<script>document.documentElement.classList.replace("no-js", "js")</script>
+<script src="fr/messages.js" defer></script>
+<script src="js/common.js" defer></script>
+<script src="js/music.js" defer></script>
+<script src="js/sky-spec.js" defer></script>
+<script src="js/molecules-data.js" defer></script>
+<script src="js/molecules.js" defer></script>
+<script src="js/place.js" defer></script>
+<script src="js/sky-data.js" defer></script>
+<script src="js/sky.js" defer></script>
+<link rel="alternate" type="application/atom+xml" title="Tlonix : le journal" href="log.xml">
+</head>
+<body>
+<noscript><nav class="wrap noscript-nav" aria-label="Pages"><a href="fr/index.html">Aperçu</a> · <a href="fr/sky.html">Le ciel</a> · <a href="fr/worlds.html">Mondes</a> · <a href="fr/guide.html">Le guide</a> · <a href="fr/hardware.html">Matériel</a> · <a href="fr/orbis.html">L'Orbis</a> · <a href="fr/spiral.html">La spirale</a> · <a href="fr/technology.html">Fonctionnement</a> · <a href="fr/whitepaper.html">Livre blanc</a> · <a href="fr/manual.html">Manuel</a> · <a href="fr/glossary.html">Glossaire</a> · <a href="fr/mission.html">Mission</a> · <a href="fr/thesis.html">Où cela mène</a> · <a href="fr/library.html">Bibliothèque</a> · <a href="fr/install.html">Installer</a> · <a href="fr/contribute.html">Contribuer</a></nav></noscript>
+
+<main id="main">
+
+<section class="band-top" aria-labelledby="page-title">
+  <div class="sky" data-sky="band" data-mood="thin" aria-hidden="true"></div>
+  <div class="wrap">
+    <p class="eyebrow"><span>Journal</span><span class="sep" aria-hidden="true"></span><span>Ce qui a changé, le plus récent d'abord</span></p>
+    <h1 id="page-title">Le journal. <em>Ce qui a changé, et quand.</em></h1>
+    <p class="lede">De courtes notes quand quelque chose de réel est livré : ce qui fonctionne, ce qui ne fonctionne pas encore, et comment le vérifier. Suivez-le dans un lecteur de flux avec <a href="log.xml">log.xml</a> ; pas de compte, pas d'e-mail.</p>
+  </div>
+</section>
+
+<section aria-label="Entrées">
+  <div class="wrap">
+    <ol class="log-list">
+
+      <li><article class="log-entry" id="v0-1" aria-labelledby="v0-1-t">
+        <p class="log-meta"><time datetime="2026-12-19">19 décembre 2026</time><span class="st st-today">fonctionne aujourd'hui</span></p>
+        <h2 id="v0-1-t"><a href="fr/log.html#v0-1">Version 0.1 : le ciel pour n'importe quel bureau Plasma, et Tlonix sur NixOS</a></h2>
+        <p>La première version que tout le monde peut installer. Sur un ordinateur sous NixOS 26.11, trois commandes le transforment en <span data-os></span> : le bureau KDE Plasma 6, le ciel en fond d'écran, et des couleurs claires le jour et sombres la nuit, changées selon le soleil. Sur n'importe quel Linux avec Plasma 6 et Nix, une commande installe le ciel seul.</p>
+        <div class="cmd"><button type="button" class="cmd-copy">Copier</button><pre><code>cd /etc/nixos
+sudo nix --extra-experimental-features 'nix-command flakes' flake init -t github:bitbaum/tlonix
+sudo nixos-rebuild switch --flake /etc/nixos#tlonix</code></pre></div>
+        <div class="cmd"><button type="button" class="cmd-copy">Copier</button><pre><code>nix run github:bitbaum/tlonix#install-sky</code></pre></div>
+        <p>Pas encore dedans : une image d'installation (vous installez d'abord NixOS), le guide, et une licence. Le ciel a besoin d'une carte graphique avec accélération ; dessiné par le processeur, il coûte de 1,6 à 2,8 cœurs, et son coût sur une carte graphique n'est pas encore mesuré. Il fait un seul appel réseau, la météo, qu'un réglage désactive. Chaque affirmation a une commande qui la vérifie : <a href="fr/install.html">Installer</a>.</p>
+      </article></li>
+
+      <li><article class="log-entry" id="real-sky" aria-labelledby="real-sky-t">
+        <p class="log-meta"><time datetime="2026-12-18">18 décembre 2026</time><span class="st st-today">fonctionne aujourd'hui</span></p>
+        <h2 id="real-sky-t"><a href="fr/log.html#real-sky">Le vrai ciel</a></h2>
+        <p>Le ciel au-dessus de chaque page de ce site est désormais celui qui est au-dessus de vous : les 9 096 étoiles du Yale Bright Star Catalogue, jusqu'à la magnitude 6,5 environ, chacune dans sa couleur et aussi brillante que l'œil la voit ; les figures des 88 constellations et les Pléiades ; et Mercure, Vénus, Mars, Jupiter et Saturne là où elles se trouvent ce soir. Votre lieu est déduit de votre fuseau horaire ; pour la vraie météo, seule une maille d'environ onze kilomètres de large quitte votre navigateur (<a href="fr/privacy.html#reading">Confidentialité</a>).</p>
+        <p>Avant chaque modification, il est comparé à PyEphem, pour 24 instants de 2020 à 2032 en cinq lieux. Erreur moyenne et erreur maximale, en degrés : le Soleil 0,004 et 0,007, la Lune 0,029 et 0,085, les planètes 0,011 et 0,029 au plus, les étoiles 0,006 et 0,017. La Lune fait un demi-degré de large. Le fond d'écran du bureau de la version 0.1 est plus simple : 66 étoiles brillantes, pas de planètes. Comment il est calculé : <a href="fr/sky.html">Le ciel</a>.</p>
+      </article></li>
+
+      <li><article class="log-entry" id="online" aria-labelledby="online-t">
+        <p class="log-meta"><time datetime="2026-12-18">18 décembre 2026</time></p>
+        <h2 id="online-t"><a href="fr/log.html#online">Le site est en ligne</a></h2>
+        <p>Ce qu'est <span data-os></span>, ce qui fonctionne aujourd'hui et ce qui n'est que prévu, chacun avec son mot d'état, et rien d'affirmé sans moyen de le vérifier. Du HTML, du CSS et du JavaScript simples, aucun traceur et aucun cookie ; les polices, les images et la musique sont servies d'ici. Le code est public : <a href="https://github.com/bitbaum/tlonix">bitbaum/tlonix</a>.</p>
+      </article></li>
+
+    </ol>
+  </div>
+</section>
+
+</main>
+</body>
+</html>

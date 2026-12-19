@@ -3,7 +3,7 @@
 //   - elements with data-brand get BRAND, elements with data-os get OS_NAME
 //   - "{BRAND}" and "{OS}" in <title>, <meta content> and [data-brand-attr] attributes are replaced
 // To rename: change the two lines below. Nothing else in the site names the product.
-const BRAND = "Tlonix";
+const BRAND = "Tlonix"; // in text always Tlonix; only the drawn wordmark says TLÖNIX (Cato, 2026-12-19; tools/brand/check.py)
 const OS_NAME = BRAND;
 
 (function applyBrand() {

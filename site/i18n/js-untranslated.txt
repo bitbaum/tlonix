@@ -3,101 +3,36 @@
 js/common.js: #loop-steps li
 js/common.js: .layers li
 js/common.js: .layers li, .arch-fig .plate
-js/common.js: Not sure yet
 js/common.js: main section
 js/common.js: no main
 js/compare.js: .cmp-pick button
-js/compare.js: Announced: opt-in agentic workflows under snap confinement.
-js/compare.js: App availability
-js/compare.js: Apple Intelligence does not administer the system.
-js/compare.js: Apple hardware only, and the most polished there is.
-js/compare.js: Best for creative professional apps.
-js/compare.js: Best today: Find My, Activation Lock, FileVault, restore from backup.
 js/compare.js: BitLocker key
-js/compare.js: Cost and openness
-js/compare.js: Every system against every criterion: yes, partly, no or planned
-js/compare.js: Flathub, plus containers for the rest.
-js/compare.js: Free and open source.
 js/compare.js: Free software
-js/compare.js: Hardware polish
-js/compare.js: Migration Assistant and Time Machine get close, Mac to Mac.
-js/compare.js: Most vendors ship Linux apps for Ubuntu first.
 js/compare.js: Nix: distributed builds
-js/compare.js: No account required.
-js/compare.js: Omarchy's developer defaults are excellent.
-js/compare.js: Only with Timeshift or snapshots you set up.
-js/compare.js: Only with filesystem snapshots, if set up.
-js/compare.js: Planned: borrow power from your machines and Loki compute. Nix remote builds work by hand today.
-js/compare.js: Possible with your own scripts.
-js/compare.js: Privacy: you hold the keys
-js/compare.js: Rebuild an identical machine on new hardware
-js/compare.js: Reinstall, then redo everything by hand.
-js/compare.js: Remote builders, configured by hand.
-js/compare.js: Roll back a system change
-js/compare.js: Same mechanism, same limits.
-js/compare.js: Strong protections, but closed source and built around an Apple Account.
-js/compare.js: The OS image, yes. Your own changes, by hand.
-js/compare.js: The best of Linux: vendor-certified laptops.
-js/compare.js: The best there is, on Apple silicon.
-js/compare.js: The broadest hardware, with vendor drivers.
-js/compare.js: The laptop is lost or stolen
-js/compare.js: The reference platform for ROS 2.
-js/compare.js: The same tools, assembled yourself.
-js/compare.js: Toolbox and distrobox containers.
-js/compare.js: Tools for builders
-js/compare.js: Typical Linux battery life.
-js/compare.js: Typical Linux battery life: below a Mac.
 js/compare.js: Ubuntu certified
-js/compare.js: Widest of all, especially games and enterprise tools.
-js/compare.js: Yes, once you have written the whole configuration yourself.
-js/compare.js: Your laptop is weak
-js/compare.js: install on new hardware, then nixos-rebuild switch --flake
 js/compare.js: nix develop · ls /etc/profiles/per-user/g/bin
 js/compare.js: nix eval ~/nixos-config#nixosConfigurations.nixos.pkgs.code-cursor.meta.license.free
 js/compare.js: nix.dev: flakes
+js/compare.js: nixos-rebuild build --flake ~/nixos-config#nixos
+js/compare.js: nixos-rebuild switch --flake
 js/compare.js: sudo nixos-rebuild switch --rollback · Silverblue: rpm-ostree rollback
-js/compare.js: the reference: Dell Latitude 5420, Plasma 6, Wayland
-js/demos.js: : Files in Downloads are your data, not part of the system. A rollback cannot bring them back, so no
-js/demos.js: : generation is running again.
-js/demos.js: A local model runner will start with the system. Models are downloaded only when you choose one.
-js/demos.js: Blender is in nixpkgs. I'll add it to your packages.
-js/demos.js: Blender will be installed for you. Nothing else changes.
-js/demos.js: Built and switched: generation adds . Generation is still in the boot menu.
-js/demos.js: Done. If anything feels worse, say “undo that”.
-js/demos.js: Generation is running.
-js/demos.js: I can install Ollama, which runs open-weight language models on this laptop, without a network.
-js/demos.js: In the real system the files would now be gone. That is exactly why it asked.
-js/demos.js: Nothing deleted.
-js/demos.js: Wi-Fi power saving will be off. The battery may last a few minutes less.
-js/demos.js: Your Wi-Fi card is being put to sleep to save power, and it wakes up slowly. I can turn that off.
-js/demos.js: a diff of
-js/demos.js: a local model runner
-js/demos.js: a new time zone
-js/demos.js: built, nothing switched yet
 js/demos.js: edge on
-js/demos.js: generation is running
-js/demos.js: in a system dialog cannot answer itself
 js/demos.js: msg it
 js/demos.js: msg you
 js/demos.js: nixos-rebuild build
 js/demos.js: nixos-rebuild switch
 js/demos.js: nixos-rebuild switch --rollback
-js/demos.js: no more Flatpak
 js/demos.js: node cur
 js/demos.js: node on
-js/demos.js: the system as installed
-js/library.js: Nothing on this shelf at this level: try another level.
 js/molecules-data.js: a turn of DNA
 js/molecules.js: main section
 js/music.js: .ml-list section
-js/music.js: Breves dies hominis
 js/music.js: Cantonese folk tune, arr. Qiu Hechou
 js/music.js: Clair de lune
 js/music.js: Danse sacrée
 js/music.js: Early music
 js/music.js: Frank Ferera and Anthony Franchini
 js/music.js: Gaspard de la nuit: Le Gibet
-js/music.js: Helen Louise and Frank Ferera
 js/music.js: Hildegard von Bingen
 js/music.js: Hymn to the Dawn
 js/music.js: Images I: Reflets dans l'eau
@@ -112,85 +47,26 @@ js/music.js: Nocturne in E minor, Op. 72 No. 1
 js/music.js: Nocturne in E-flat major, Op. 9 No. 2
 js/music.js: Nocturne in G minor, Op. 37 No. 1
 js/music.js: O frondens virga
-js/music.js: Pale K. Lua and David K. Kaili
 js/music.js: Paul Whiteman and His Ambassador Orchestra
 js/music.js: Piano Sonata in A major, D. 664: Andante
 js/music.js: Prelude in C major, BWV 846
 js/music.js: Prelude in E-flat minor, BWV 853
 js/music.js: String Quartet Op. 64 No. 5 \"The Lark\": Adagio cantabile
-js/music.js: Surprise me
 js/music.js: Tears in Rain
 js/music.js: Tenebrae Responsoria, Good Friday 1: Omnes amici mei
 js/music.js: Tenebrae Responsoria, Good Friday 2: Velum templi
 js/music.js: Tenebrae Responsoria, Good Friday 4: Tamquam ad latronem
 js/music.js: Tenebrae Responsoria, Good Friday 5: Tenebrae factae sunt
+js/music.js: United States Marine Chamber Orchestra; Karen Grimsey, harp
 js/music.js: Valses nobles et sentimentales: Assez lent
 js/music.js: Versa est in luctum
-js/music.js: at night
-js/music.js: by chance
-js/music.js: by day
-js/music.js: for a winter night
-js/music.js: for the
-js/music.js: for the day
-js/music.js: for the deep of the night
-js/music.js: in the evening
-js/music.js: in the morning
 js/music.js: input, select, textarea
-js/music.js: play or pause,
 js/music.js: public domain
-js/music.js: recordings we may share, each with its licence:
 js/music.js: return items.length ?
-js/music.js: ten seconds.
-js/music.js: the Lake of stars
-js/music.js: the Library of Babel
-js/music.js: the Molecule garden
-js/music.js: the Neuron forest
-js/music.js: the cathedral
-js/music.js: the garden of forking paths
-js/music.js: the wheel over the sea
-js/music.js: · your choice
-js/place.js: Asking the browser…
-js/place.js: Forget my place
-js/place.js: Forgotten. The sky is guessed from your time zone again.
-js/place.js: Kept only in this browser, rounded to about 10 km. To ask the weather, only that rounded cell goes t
-js/place.js: The browser did not say. Nothing changed.
-js/place.js: The sky over .
-js/place.js: The sky over where you are.
-js/place.js: This browser cannot say where it is.
-js/place.js: Use my location
-js/place.js: Where are you?
 js/sky.js: .sky-wx canvas
-js/sky.js: Sunrise · sunset , where you are
-js/sky.js: The Seven Sisters: a young cluster about 440 light-years away, seen by eye as a small misty dipper.
-js/sky.js: The archer. Past its teapot lies the centre of our galaxy.
-js/sky.js: The brightest thing in the sky after the Sun and the Moon: a planet wrapped in cloud, the morning or
-js/sky.js: The centaur. Its foot, Alpha Centauri, is the nearest star system to the Sun.
-js/sky.js: The chained princess. A faint smudge near her is the Andromeda galaxy, 2.5 million light-years away.
-js/sky.js: The charioteer, a pentagon around Capella, the sixth-brightest star.
-js/sky.js: The eagle. Altair, its bright eye, turns once every nine hours.
-js/sky.js: The great bear. Its seven brightest stars are the Plough, or the Big Dipper.
-js/sky.js: The great dog. Sirius, its brightest star, is the brightest star of the night sky.
-js/sky.js: The herdsman, driving the bears round the pole. Arcturus is the brightest star north of the equator.
-js/sky.js: The hero kneeling, with a great globular cluster of hundreds of thousands of stars in his side.
-js/sky.js: The innermost planet. It never strays more than 28° from the Sun, so it is seen only low in twilight
-js/sky.js: The keel of the ship Argo. Canopus is the second-brightest star of the night.
-js/sky.js: The largest planet. It takes twelve years to go round the Sun, so it moves one constellation of the 
-js/sky.js: The little bear. Polaris, at the end of its tail, stands almost exactly over the North Pole.
-js/sky.js: The little dog: little more than Procyon and one companion.
-js/sky.js: The lyre of Orpheus. Vega, one of the brightest stars, was the pole star about 14,000 years ago and 
-js/sky.js: The maiden, holding Spica, an ear of wheat.
-js/sky.js: The queen on her throne: a W that circles the pole.
-js/sky.js: The red planet. Every two years or so the Earth overtakes it, and it shines brightest.
-js/sky.js: The ringed planet, the farthest the eye can see. It takes twenty-nine years to go round the Sun.
-js/sky.js: The river, winding from Orion's foot to Achernar far in the south.
-js/sky.js: The scorpion, with the red supergiant Antares at its heart.
-js/sky.js: The southern fish, drinking the water poured by Aquarius. Fomalhaut is its mouth.
-js/sky.js: The twins, Castor and Pollux, side by side in the winter sky.
-js/sky.js: The winged horse, a great square of autumn.
 js/sky.js: a, button, input, .dock
-js/sky.js: light cloud
 js/sky.js: p, h1, h2, h3, h4, h5, h6, li, dt, dd, a, button, input, select, textarea, label, img, svg, video, p
 js/worlds-stage.js: .sky-moon canvas
 js/worlds-stage.js: .wbar, a, button, input
-js/worlds-stage.js: Controls hidden. Press H to show them.
-js/worlds-stage.js: Controls shown.
+js/demos.js: .stills-frame img
+js/demos.js: .stills-steps button

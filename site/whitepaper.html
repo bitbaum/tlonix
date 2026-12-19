@@ -13,6 +13,13 @@
 <meta property="og:title" content="White paper · Tlonix">
 <meta property="og:description" content="The Tlonix white paper: architecture, the Nix store and reproducibility, generations and the change loop, the trust model, the guide's safety model, reincarnation, a sketch of the Orbis protocol, the threat model, and what is real versus planned.">
 <meta property="og:url" content="https://tlonix.orangecat.ch/whitepaper.html">
+<!-- i18n: the same page in each language -->
+<link rel="alternate" hreflang="en" href="https://tlonix.orangecat.ch/whitepaper.html">
+<link rel="alternate" hreflang="de" href="https://tlonix.orangecat.ch/de/whitepaper.html">
+<link rel="alternate" hreflang="fr" href="https://tlonix.orangecat.ch/fr/whitepaper.html">
+<link rel="alternate" hreflang="es" href="https://tlonix.orangecat.ch/es/whitepaper.html">
+<link rel="alternate" hreflang="pt-BR" href="https://tlonix.orangecat.ch/pt-BR/whitepaper.html">
+<link rel="alternate" hreflang="x-default" href="https://tlonix.orangecat.ch/whitepaper.html">
 <meta property="og:image" content="https://tlonix.orangecat.ch/img/brand/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -199,9 +206,9 @@
 
 <section id="safety" data-index="Safety" aria-labelledby="safety-title">
   <h2 id="safety-title"><span class="n">5</span>The guide's safety model <span class="st st-plan">planned</span></h2>
-  <p>Today the loop is run by an agent in a terminal on the reference machine, with <code>sudo</code> typed by the person. The design below is planned.</p>
+  <p>Today Virgil runs the loop for apps and the time zone, in the person's own account, and switches through <code>run0</code>, which asks for the person's password in the system's dialog. Any other change is run by an agent in a terminal on the reference machine, with <code>sudo</code> typed by the person. The design below is planned.</p>
   <h3>Privilege separation</h3>
-  <p>Written first as an unprivileged process in the person's session, the guide would have that account's authority, and a process with the same user id can replace or drive the person's authentication agent, or draw a look-alike dialog. So the design is: the guide will run under its own user id, with no access to the person's session bus, input or autostart files. A root helper activates one store path, named in the request; the dialog is drawn on that helper's side and shows the closure difference computed from that path, so the flake cannot change between approval and activation. Whether a same-session process can still answer the dialog is an experiment that has not been run. Today none of this exists: the agent runs as the owner's account (section 8).</p>
+  <p>Written first as an unprivileged process in the person's session, the guide would have that account's authority, and a process with the same user id can replace or drive the person's authentication agent, or draw a look-alike dialog. So the design is: the guide will run under its own user id, with no access to the person's session bus, input or autostart files. A root helper activates one store path, named in the request; the dialog is drawn on that helper's side and shows the closure difference computed from that path, so the flake cannot change between approval and activation. Whether a same-session process can still answer the dialog is an experiment that has not been run. Today none of this exists: Virgil and the agent run as the owner's account (section 8).</p>
   <h3>Pre-approval policy</h3>
   <p>The person may write a policy that pre-approves classes of changes that are reversible by rollback, for example adding a package or changing a desktop setting. The policy is itself part of the flake, so changing it is a change like any other and needs approval. Changes that touch the policy, the approval mechanism, secrets, users, boot or network exposure are never pre-approved.</p>
   <h3>Irreversible actions</h3>
@@ -211,7 +218,7 @@
   <h3>Secrets</h3>
   <p>Secrets are stored encrypted (section 6) and are decrypted for the services that need them, not for the guide. A secret enters a model's context only when the task requires that specific secret, and is never sent to a third-party model without the person's consent for that use.</p>
   <h3>Models</h3>
-  <p>The guide works with hosted models (with the person's keys, stored encrypted and scoped) or local open-weight models through Ollama or llama.cpp. One property can be enforced by the operating system: a new generation is activated only with an authorisation the guide's account does not hold. The others (data, money, messages, secrets) are enforced by the guide's own program and its sandbox, which are planned and unproven. Today none is enforced: the agent runs as the owner's account.</p>
+  <p>The guide works with hosted models (with the person's keys, stored encrypted and scoped) or local open-weight models through Ollama or llama.cpp. One property can be enforced by the operating system: a new generation is activated only with an authorisation the guide's account does not hold. The others (data, money, messages, secrets) are enforced by the guide's own program and its sandbox, which are planned and unproven. Today none is enforced by the system: Virgil and the agent run as the owner's account, and Virgil's limits are those of his own program.</p>
 </section>
 
 <section id="reincarnation" data-index="Reincarnation" aria-labelledby="reinc-title">
@@ -325,7 +332,8 @@
     <li><span>The change loop, run by an agent in a terminal (on one laptop, since 2026-12-18; nothing stops the agent today but convention)</span><span class="st st-hand">works today, by hand</span></li>
     <li><span>Shared distribution module (<a href="install.html">version 0.1</a>), installed on top of NixOS</span><span class="st st-today">works today</span></li>
     <li><span>Installer image</span><span class="st st-plan">planned</span></li>
-    <li><span>The guide's window, approval dialog, pre-approval policy</span><span class="st st-plan">planned</span></li>
+    <li><span>The guide's window, with approval through the system's password dialog</span><span class="st st-today">works today</span></li>
+    <li><span>The guide under its own user id, pre-approval policy</span><span class="st st-plan">planned</span></li>
     <li><span>Encrypted secrets, encrypted backup, reincarnation test</span><span class="st st-plan">planned</span></li>
     <li><span>Remote builds between your own machines, guided</span><span class="st st-plan">planned</span></li>
     <li><span>The Orbis: verified computation paid per job</span><span class="st st-idea">idea</span></li>
