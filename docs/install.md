@@ -32,7 +32,7 @@ Two things you can use today:
 - A 64-bit Intel or AMD processor, or a 64-bit ARM one.
 - Working graphics acceleration. The sky is drawn by the graphics card. On a
   machine without one it is drawn by the processor, and our test machine
-  then spent between 1.6 and 2.3 processor cores on it at 1280x800, which is
+  then spent between 1.6 and 2.8 processor cores on it at 1280x800, which is
   too much for daily use. We have not yet measured it with a graphics card.
 - About 8 GiB of free disk. The Tlonix test system is 7.6 GiB, nearly all of
   it Plasma, against 1.0 GiB for the plain NixOS it was switched from.

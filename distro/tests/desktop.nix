@@ -187,6 +187,18 @@
           machine.succeed("${asAlice "plasma-apply-colorscheme SCHEME"}".replace("SCHEME", scheme))
           machine.wait_until_succeeds(f"grep -q '^ColorScheme={scheme}$' /home/alice/.config/kdeglobals", timeout=60)
 
+      with subtest("two runs at once take turns (the timer may fire while somebody types --leave)"):
+          # Somebody else holds the turn for five seconds: a run started
+          # meanwhile waits for it instead of working alongside.
+          machine.succeed(
+              "${asAlice "(flock ~/.local/state/tlonix/lock sleep 5 >/dev/null 2>&1 &) ; sleep 1; start=$(date +%s); tlonix-look >/dev/null; test $(( $(date +%s) - start )) -ge 3"}"
+          )
+          # And a run that only looks does not wait.
+          machine.succeed(
+              "${asAlice "(flock ~/.local/state/tlonix/lock sleep 5 >/dev/null 2>&1 &) ; sleep 1; start=$(date +%s); tlonix-look --dry-run >/dev/null; test $(( $(date +%s) - start )) -le 2"}"
+          )
+          machine.sleep(5)
+
       with subtest("leaving: one command gives a person's desktop back to Plasma, then the look can go"):
           print(machine.succeed("${asAliceBlind "tlonix-look --leave"}"))
           machine.wait_until_succeeds(

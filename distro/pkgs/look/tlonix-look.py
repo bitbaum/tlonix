@@ -26,6 +26,7 @@ import json
 import math
 import os
 import shutil
+import fcntl
 import subprocess
 import sys
 
@@ -103,6 +104,25 @@ def read(file, group, key):
     return r.stdout.strip()
 
 
+def take_turns():
+    """Let only one tlonix-look at a time change this person's desktop.
+
+    The timer may start a run at the very moment somebody types `--leave` or
+    `--join`. Without this, that run could read "Breeze Light" just after
+    leave() set it, take it for Plasma's untouched default, and switch the
+    colours back. With it, the second one waits until the first is done and
+    then sees what the first left behind. The lock is let go when the program
+    ends.
+    """
+    try:
+        os.makedirs(STATE, exist_ok=True)
+        lock = open(os.path.join(STATE, "lock"), "w")
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        return lock
+    except OSError:
+        return None  # a home that cannot be written to: nothing to take turns over
+
+
 def apply(tool, value):
     """Run one of Plasma's own plasma-apply-* tools; True only if it did its work.
 
@@ -145,6 +165,9 @@ def leave():
     chosen by hand since then is not touched. Afterwards this program does
     nothing for this person until `--join`.
     """
+    # Tlonix stays out of this desktop from this moment on, whatever happens below.
+    os.makedirs(STATE, exist_ok=True)
+    open(LEFT, "w").close()
     done, failed = [], []
     if plasma(f'for (const d of desktops()) {{ if (d.wallpaperPlugin === "{SKY}") d.wallpaperPlugin = "org.kde.image"; }}'):
         done.append("the wallpaper is Plasma's own again wherever it was the sky")
@@ -160,9 +183,6 @@ def leave():
             done.append("the panel follows the colours again")
         else:
             failed.append("the panel's style (System Settings, Plasma Style)")
-    # Either way Tlonix now stays out of this desktop.
-    os.makedirs(STATE, exist_ok=True)
-    open(LEFT, "w").close()
     if done:
         print("Left: " + "; ".join(done) + ".")
     if failed:
@@ -196,6 +216,8 @@ def main():
     a = ap.parse_args()
     if a.check_against:
         return check_against(a.check_against)
+    if not a.dry_run:
+        turn = take_turns()  # noqa: F841 (held until the program ends)
     if a.leave:
         return leave()
     if a.join:

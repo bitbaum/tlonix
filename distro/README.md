@@ -243,8 +243,9 @@ Measured, not estimated; where a number is missing it says so.
 
 - **Without any graphics card** (the test machine: 4 virtual processors, the
   screen drawn in software, 1280x800), Plasma's shell used between 1.6 and
-  2.3 processor cores while showing the sky (six runs: 156, 168, 205, 220,
-  222 and 232 percent of one core over 60 seconds). That is too much for daily use:
+  2.8 processor cores to show the sky (eight runs on two machines: 156, 168,
+  205, 205, 220, 222, 232 and 279 percent of one core over 60 seconds). That
+  is too much for daily use:
   on a machine without working graphics acceleration, choose another
   wallpaper. Each run of the `desktop` test prints its own number.
 - **With a graphics card** it has not been measured yet. That number will be
