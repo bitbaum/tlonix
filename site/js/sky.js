@@ -236,7 +236,7 @@ const mulT = (M, v) => [M[0][0] * v[0] + M[1][0] * v[1] + M[2][0] * v[2], M[0][1
     // chrome over it (the header, the music bar). The Moon is never put under any of them.
     function wordBoxes() {
       const fr = far.getBoundingClientRect();
-      const els = [...host.querySelectorAll("h1, .lede, .eyebrow, .stage-ctl, .stage-foot, .cta, .wintro")];
+      const els = [...host.querySelectorAll("h1, .lede, .eyebrow, .stage-ctl, .stage-foot, .cta, .wintro, .hero-line, .hero-sub, .hero-world, .dock")];
       if (rich) els.push(...document.querySelectorAll("body > .top .wrap, body > .mpill:not([hidden])"));
       return els.filter((e) => e.offsetParent || getComputedStyle(e).position === "fixed").map((e) => {
         const r = e.getBoundingClientRect();
@@ -268,7 +268,8 @@ const mulT = (M, v) => [M[0][0] * v[0] + M[1][0] * v[1] + M[2][0] * v[2], M[0][1
       const portrait = H > W, clearOf = (q) => (portrait ? q.y < H * 0.4 : q.x > W * 0.5 || q.y < H * 0.3);
       let best = null;
       const moonUp = moonH[2] > 0.005, base = cam.alt / D2R;
-      const alts = moonUp ? [0, 8, -8, 16, -16, 24, -24, 32, -32].map((d) => base + d).filter((x) => x >= 6 && x <= 72) : [base];
+      // tilts every 6 degrees; down to 40 below the horizon, so a low Moon can rise above words that fill the lower screen
+      const alts = moonUp ? [base, ...Array.from({ length: 19 }, (_, i) => 72 - i * 6)].filter((x) => x >= -40 && x <= 72) : [base];
       for (const alt of alts) for (let a = 0; a < 360; a += 10) {
         const c = { ...camera(a * D2R, alt * D2R), cx: cam.cx, cy: cam.cy, k: cam.k };
         let score = -0.04 * Math.abs(alt - base);
@@ -591,7 +592,7 @@ const mulT = (M, v) => [M[0][0] * v[0] + M[1][0] * v[1] + M[2][0] * v[2], M[0][1
     // ---------------------------------------------------------------- the hour: a clock in the dock, a large dial behind it
     // The visitor may turn the sky to another hour: the sky, and the page's light with it, follow. "Now" gives the clock back.
     // Both dials are 24-hour faces with noon at the top and midnight at the bottom, so the morning is on the left, as the sun rises.
-    const clock = (d) => { try { return d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", timeZone: place.tz }); } catch { return d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }); } };
+    const clock = (d) => { try { return d.toLocaleTimeString([document.documentElement.lang || "en"], { hour: "2-digit", minute: "2-digit", timeZone: place.tz }); } catch { return d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }); } };
     const minuteOfDay = minutesOfDay;
     const onRing = (mod, r) => { const a = (mod / 1440) * TAU + Math.PI; return [r * Math.sin(a), -r * Math.cos(a)]; };
     function sunTimes(base) { // the minutes of the day when the sun's upper edge crosses the horizon
@@ -851,7 +852,7 @@ const mulT = (M, v) => [M[0][0] * v[0] + M[1][0] * v[1] + M[2][0] * v[2], M[0][1
         fold.addEventListener("click", () => setFold(fold.getAttribute("aria-expanded") !== "true"), { signal });
         ctl.addEventListener("keydown", (e) => { if (e.key === "Escape" && host.classList.contains("ctl-open")) { setFold(false); fold.focus(); } }, { signal });
       }
-      const fmt = new Intl.DateTimeFormat(undefined, { weekday: "short", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit", ...(place.tz ? { timeZone: place.tz } : {}) });
+      const fmt = new Intl.DateTimeFormat(document.documentElement.lang || "en", { weekday: "short", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit", ...(place.tz ? { timeZone: place.tz } : {}) });
       const base = () => fixedTime || new Date();
       const sync = () => {
         const at = moment().date;
@@ -878,7 +879,10 @@ const mulT = (M, v) => [M[0][0] * v[0] + M[1][0] * v[1] + M[2][0] * v[2], M[0][1
     // the hour changes the whole palette: the theme flips data-phase, the sky follows
     const mo = new MutationObserver(() => { if (isDay() !== day) { render(); drawNear(performance.now() / 1000); } });
     mo.observe(root, { attributes: true, attributeFilter: ["data-phase"] });
-    signal.addEventListener("abort", () => { mo.disconnect(); running = false; document.querySelector("body > .sky-label")?.classList.remove("on"); });
+    // words that appear later (today's World on the home page) are words the Moon must stay clear of: choose again
+    const shown = new MutationObserver(() => { render(); drawNear(performance.now() / 1000); });
+    shown.observe(host, { attributes: true, attributeFilter: ["hidden"], subtree: true });
+    signal.addEventListener("abort", () => { mo.disconnect(); shown.disconnect(); running = false; document.querySelector("body > .sky-label")?.classList.remove("on"); });
     let rz;
     addEventListener("resize", () => {
       clearTimeout(rz);
