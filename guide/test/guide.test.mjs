@@ -14,6 +14,7 @@ import { State } from "../server/state.mjs";
 import { makeServer } from "../server/http.mjs";
 import { TOOLS } from "../server/model/tools.mjs";
 import { systemPrompt } from "../server/model/prompt.mjs";
+import { contradiction, honestReply } from "../server/model/honest.mjs";
 
 const cat = loadCatalogue();
 
@@ -139,6 +140,40 @@ test("preview, keep and undo: live first, then one file and one commit, undone b
   assert.equal(Number(g("rev-list", "--count", "HEAD").trim()), 3, "history is added to, never rewritten");
 
   await assert.rejects(() => st.preview([{ id: "a", value: 999 }]), InvalidValue);
+});
+
+test("the reply never contradicts what was changed", () => {
+  const s = (id) => cat.byId.get(id);
+  // The run that found this: brightness went up while the model said it was dimmed.
+  const forest = [
+    { setting: s("theme"), from: "auto", to: "dark" },
+    { setting: s("accent"), from: "scheme", to: "#8FB08A" },
+    { setting: s("brightness"), from: 30, to: 35 },
+    { setting: s("nightLight"), from: false, to: true },
+    { setting: s("nightLightWarmth"), from: 4500, to: 3500 },
+  ];
+  const said = "I've given your screen a dark forest feel. I also dimmed the screen a little and turned on a warm night light.";
+  const r = honestReply(said, forest);
+  assert.equal(r.dropped.length, 1);
+  assert.equal(r.dropped[0].why, "direction");
+  assert.doesNotMatch(r.text, /dimmed/);
+  assert.match(r.text, /^I've given your screen a dark forest feel\./);
+  assert.match(r.text, /Screen brightness 30% → 35%/);
+  assert.match(r.text, /Night light warmth 4500 K → 3500 K/);
+
+  // True claims stay; so does a mood line that names no setting.
+  assert.equal(contradiction("The screen is a little brighter now.", forest[2]), null);
+  assert.equal(contradiction("I turned on a warm night light.", forest[3]), null);
+  assert.equal(contradiction("The night light warmth is 3500 K.", forest[4]), null);
+  assert.equal(honestReply("A quiet forest at dusk.", forest).dropped.length, 0);
+
+  // Wrong way, wrong switch, wrong number.
+  assert.equal(contradiction("I made the text bigger.", { setting: s("textSize"), from: 12, to: 10 }), "direction");
+  assert.equal(contradiction("I turned the night light off.", forest[3]), "switched");
+  assert.equal(contradiction("Volume is now 40%.", { setting: s("volume"), from: 70, to: 50 }), "value");
+
+  // Nothing changed: the model's words are all there is.
+  assert.equal(honestReply("No setting fits that.", []).text, "No setting fits that.");
 });
 
 test("the model is told the catalogue and gets only catalogue tools", () => {

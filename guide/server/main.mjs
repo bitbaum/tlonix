@@ -31,6 +31,7 @@ import { loadCatalogue, publicView, say } from "./catalogue.mjs";
 import { call, sessionBus } from "./dbus.mjs";
 import { makeServer, multipartPart, readBody, readJson, sse } from "./http.mjs";
 import { makeProvider } from "./model/provider.mjs";
+import { honestReply } from "./model/honest.mjs";
 import { systemPrompt } from "./model/prompt.mjs";
 import { runTool } from "./model/tools.mjs";
 import { State } from "./state.mjs";
@@ -255,9 +256,19 @@ async function serve() {
       const send = sse(res);
       const t0 = Date.now();
       try {
-        const r = await provider.ask(text.trim(), (ev) => send(ev.type, ev));
+        // What the model's tools changed in this turn, from the state itself.
+        const touched = new Set();
+        const r = await provider.ask(text.trim(), (ev) => {
+          if (ev.type === "tool" && ev.name === "preview") for (const c of ev.input?.changes || []) touched.add(c.id);
+          send(ev.type, ev);
+        });
         log(`model turn: first token ${r.firstToken ?? "-"} ms, total ${Date.now() - t0} ms`);
-        send("done", r);
+        const changes = [...touched]
+          .filter((id) => state.pending.has(id))
+          .map((id) => ({ setting: catalogue.byId.get(id), from: state.pending.get(id).before, to: state.pending.get(id).value }));
+        const honest = honestReply(r.text, changes);
+        for (const d of honest.dropped) log(`reply corrected (${d.why}): ${d.sentence}`);
+        send("done", { ...r, text: honest.text, corrected: honest.dropped.length });
       } catch (e) {
         send("error", { message: e.message });
       } finally {

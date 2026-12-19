@@ -206,6 +206,9 @@ function App() {
               setLive({ text: acc });
             } else if (ev === "error") failed = data.message;
             else if (ev === "done" && !data.ok && !data.stopped) failed = data.error || "The model could not answer.";
+            // The final words come from the service: the model's mood line,
+            // checked against what was really changed, and the changes themselves.
+            else if (ev === "done" && typeof data.text === "string" && data.text) acc = data.text;
           },
           ctl.signal,
         );
