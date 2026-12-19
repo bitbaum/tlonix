@@ -131,7 +131,8 @@ Besides the look, the sound and the connections, he knows:
 - **Language and region.** The system language (a system change: built,
   then your password, then the next login) and, for you alone, the formats
   of dates and times, numbers, units and paper size, which apps take up at
-  your next login.
+  your next login. Formats come in the languages the system has: its own,
+  and English.
 - **Power and battery.** How full the battery is and how worn, read only;
   the power mode (power saver, balanced, performance), at once; and where
   the laptop allows it, a charge limit such as 80%, which keeps the battery

@@ -847,6 +847,33 @@ const language = {
   },
 };
 
+// Formats can be any language this machine has generated (the system
+// language among them): a locale that is not there would be ignored.
+const LANGUAGE = new Intl.DisplayNames(["en"], { type: "language" });
+const REGION = new Intl.DisplayNames(["en"], { type: "region" });
+async function locales() {
+  const out = await run("locale", ["-a"]).catch(() => "");
+  const seen = new Map();
+  for (const l of out.split("\n")) {
+    const m = l.trim().match(/^([a-z]{2,3})_([A-Z]{2})\.(utf8|UTF-8)$/);
+    if (!m) continue;
+    const value = `${m[1]}_${m[2]}.UTF-8`;
+    let label = value;
+    try {
+      label = `${LANGUAGE.of(m[1])} (${REGION.of(m[2])})`;
+    } catch {}
+    seen.set(value, { value, label });
+  }
+  return [...seen.values()].sort((a, b) => a.label.localeCompare(b.label));
+}
+
+const formats = {
+  ...kconfig,
+  async options(s) {
+    return [{ value: "", label: s.id === "formats" ? "The system's" : "Same as the region" }, ...(await locales())];
+  },
+};
+
 // ── Power ───────────────────────────────────────────────────────────────────
 const UP = "org.freedesktop.UPower";
 const DISPLAY_DEVICE = "/org/freedesktop/UPower/devices/DisplayDevice";
@@ -959,6 +986,7 @@ export const drivers = {
   battery,
   powerProfile,
   chargeLimit,
+  formats,
 };
 
 export function driverFor(s) {

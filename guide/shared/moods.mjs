@@ -158,7 +158,7 @@ export function describe(mood, byId) {
       case "formats":
       case "dateFormat":
       case "numberFormat":
-        add(`formats of ${label(byId.get("formats"), spec)}`);
+        add(`formats of ${byId.get("language")?.options?.find((o) => o.value === spec)?.label ?? spec}`);
         break;
       case "units":
         add(label(s, spec).toLowerCase() === "metric" ? "metric units" : "US units");

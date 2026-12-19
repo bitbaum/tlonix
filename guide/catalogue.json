@@ -690,25 +690,10 @@
         "pt": ["formatos", "regiao", "formato regional", "moeda"]
       },
       "type": "choice",
-      "options": [
-        { "value": "", "label": "The system's" },
-        { "value": "en_US.UTF-8", "label": "English (United States)" },
-        { "value": "en_GB.UTF-8", "label": "English (United Kingdom)" },
-        { "value": "de_CH.UTF-8", "label": "Deutsch (Schweiz)" },
-        { "value": "de_DE.UTF-8", "label": "Deutsch (Deutschland)" },
-        { "value": "de_AT.UTF-8", "label": "Deutsch (Österreich)" },
-        { "value": "fr_CH.UTF-8", "label": "Français (Suisse)" },
-        { "value": "fr_FR.UTF-8", "label": "Français (France)" },
-        { "value": "it_CH.UTF-8", "label": "Italiano (Svizzera)" },
-        { "value": "it_IT.UTF-8", "label": "Italiano (Italia)" },
-        { "value": "es_ES.UTF-8", "label": "Español (España)" },
-        { "value": "pt_PT.UTF-8", "label": "Português (Portugal)" },
-        { "value": "pt_BR.UTF-8", "label": "Português (Brasil)" },
-        { "value": "nl_NL.UTF-8", "label": "Nederlands" }
-      ],
       "after": "login",
-      "driver": "kconfig",
-      "params": { "file": "plasma-localerc", "group": "Formats", "key": "LANG", "kind": "string", "default": "" }
+      "driver": "formats",
+      "params": { "file": "plasma-localerc", "group": "Formats", "key": "LANG", "kind": "string", "default": "" },
+      "optionsFrom": "locales"
     },
     {
       "id": "dateFormat",
@@ -722,25 +707,10 @@
         "pt": ["formato de data", "formato de hora", "24 horas"]
       },
       "type": "choice",
-      "options": [
-        { "value": "", "label": "Same as the region" },
-        { "value": "en_US.UTF-8", "label": "English (United States)" },
-        { "value": "en_GB.UTF-8", "label": "English (United Kingdom)" },
-        { "value": "de_CH.UTF-8", "label": "Deutsch (Schweiz)" },
-        { "value": "de_DE.UTF-8", "label": "Deutsch (Deutschland)" },
-        { "value": "de_AT.UTF-8", "label": "Deutsch (Österreich)" },
-        { "value": "fr_CH.UTF-8", "label": "Français (Suisse)" },
-        { "value": "fr_FR.UTF-8", "label": "Français (France)" },
-        { "value": "it_CH.UTF-8", "label": "Italiano (Svizzera)" },
-        { "value": "it_IT.UTF-8", "label": "Italiano (Italia)" },
-        { "value": "es_ES.UTF-8", "label": "Español (España)" },
-        { "value": "pt_PT.UTF-8", "label": "Português (Portugal)" },
-        { "value": "pt_BR.UTF-8", "label": "Português (Brasil)" },
-        { "value": "nl_NL.UTF-8", "label": "Nederlands" }
-      ],
       "after": "login",
-      "driver": "kconfig",
-      "params": { "file": "plasma-localerc", "group": "Formats", "key": "LC_TIME", "kind": "string", "default": "" }
+      "driver": "formats",
+      "params": { "file": "plasma-localerc", "group": "Formats", "key": "LC_TIME", "kind": "string", "default": "" },
+      "optionsFrom": "locales"
     },
     {
       "id": "numberFormat",
@@ -754,25 +724,10 @@
         "pt": ["formato de numeros", "virgula decimal", "separador de milhares"]
       },
       "type": "choice",
-      "options": [
-        { "value": "", "label": "Same as the region" },
-        { "value": "en_US.UTF-8", "label": "English (United States)" },
-        { "value": "en_GB.UTF-8", "label": "English (United Kingdom)" },
-        { "value": "de_CH.UTF-8", "label": "Deutsch (Schweiz)" },
-        { "value": "de_DE.UTF-8", "label": "Deutsch (Deutschland)" },
-        { "value": "de_AT.UTF-8", "label": "Deutsch (Österreich)" },
-        { "value": "fr_CH.UTF-8", "label": "Français (Suisse)" },
-        { "value": "fr_FR.UTF-8", "label": "Français (France)" },
-        { "value": "it_CH.UTF-8", "label": "Italiano (Svizzera)" },
-        { "value": "it_IT.UTF-8", "label": "Italiano (Italia)" },
-        { "value": "es_ES.UTF-8", "label": "Español (España)" },
-        { "value": "pt_PT.UTF-8", "label": "Português (Portugal)" },
-        { "value": "pt_BR.UTF-8", "label": "Português (Brasil)" },
-        { "value": "nl_NL.UTF-8", "label": "Nederlands" }
-      ],
       "after": "login",
-      "driver": "kconfig",
-      "params": { "file": "plasma-localerc", "group": "Formats", "key": "LC_NUMERIC", "kind": "string", "default": "" }
+      "driver": "formats",
+      "params": { "file": "plasma-localerc", "group": "Formats", "key": "LC_NUMERIC", "kind": "string", "default": "" },
+      "optionsFrom": "locales"
     },
     {
       "id": "units",
@@ -788,7 +743,7 @@
       "type": "choice",
       "options": [
         { "value": "", "label": "Same as the region" },
-        { "value": "en_GB.UTF-8", "label": "Metric" },
+        { "value": "C.UTF-8", "label": "Metric" },
         { "value": "en_US.UTF-8", "label": "US (inches, pounds)" }
       ],
       "after": "login",
@@ -815,7 +770,7 @@
       "type": "choice",
       "options": [
         { "value": "", "label": "Same as the region" },
-        { "value": "en_GB.UTF-8", "label": "A4" },
+        { "value": "C.UTF-8", "label": "A4" },
         { "value": "en_US.UTF-8", "label": "Letter" }
       ],
       "after": "login",

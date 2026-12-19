@@ -46,8 +46,6 @@ let
       lib.importJSON cfg.guide.systemSettings
     else
       { };
-  # The languages Virgil offers (guide/catalogue.json), so formats work in any of them.
-  guideLocales = map (o: o.value) (lib.findFirst (x: x.id == "language") { } (lib.importJSON ../../guide/catalogue.json).settings).options;
   whisperModels = pkgs.callPackage ../../guide/nix/whisper-models.nix { };
   guideApps = map (name: lib.getAttrFromPath (lib.splitString "." name) pkgs) (systemSettings.packages or [ ]);
   guideDesktopItem = pkgs.makeDesktopItem {
@@ -381,8 +379,6 @@ in
         ]
         ++ guideApps;
 
-        # Formats (dates, numbers, paper) can be any language Virgil offers.
-        i18n.extraLocales = map (l: "${l}/UTF-8") guideLocales;
         # A language chosen in Virgil, and approved, wins over the template's.
         i18n.defaultLocale = lib.mkIf (systemSettings ? language) (lib.mkOverride 90 systemSettings.language);
 

@@ -299,7 +299,6 @@ in
         voice = chosen.systemd.user.services.tlonix-guide.environment;
       in
       chosen.i18n.defaultLocale == "de_CH.UTF-8"
-      && lib.elem "fr_CH.UTF-8/UTF-8" chosen.i18n.extraLocales
       && lib.hasInfix "charge_control_end_threshold" chosen.systemd.services.tlonix-charge-limit.script
       && voice.TLONIX_GUIDE_VOICE_LANGUAGE == "de"
       && lib.hasSuffix "ggml-base.bin" voice.TLONIX_GUIDE_WHISPER_MODEL;

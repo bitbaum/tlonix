@@ -160,9 +160,9 @@ Virgil, unless `tlonix.guide.enable = false`:
   applied side by side; one the machine lacks is left out and named.
 - **Language and region, power, displays.** The system language and the
   charge limit are system changes. Formats (dates, numbers, units, paper) are
-  each person's, in `plasma-localerc`, read by apps at the next login; every
-  language Virgil offers is generated on the system for them
-  (`i18n.extraLocales`). The power mode goes through power-profiles-daemon;
+  each person's, in `plasma-localerc`, read by apps at the next login, in
+  any language the system has generated (its own language among them;
+  metric units and A4 always). The power mode goes through power-profiles-daemon;
   the battery card reads UPower. Resolution, refresh rate and a second
   screen go through `kscreen-doctor`, and each goes back by itself after 15
   seconds unless "Keep this display setup?" is answered. A setting the
