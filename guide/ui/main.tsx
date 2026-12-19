@@ -1,0 +1,463 @@
+// Virgil's window. One line to say what you want; under it, a living list:
+// matching settings as live controls while you type, the model's answer when
+// the words need one, one card for what changed (Keep · Undo · a bit more),
+// and, with nothing typed, the common controls, today's World and Recently.
+
+import { StrictMode, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { createRoot } from "react-dom/client";
+import { ChatThread, Composer, type ChatMessageData } from "@bitbaum/chatkit/react";
+import "@bitbaum/chatkit/styles/chat.css";
+import "./styles.css";
+import { confident, direction, match, normalise, typedNumber } from "../shared/match.mjs";
+import { api, stream, transcribe } from "./api";
+import { Control, fmt } from "./controls";
+import type { Card, Option, Proposal, Recent, Setting, Value } from "./types";
+
+// Six Worlds a day, a different six tomorrow: the picker stays small however
+// many Worlds there are.
+function todaysSix<T>(all: T[]): T[] {
+  if (all.length <= 6) return all;
+  const day = Math.floor(Date.now() / 86400000);
+  return Array.from({ length: 6 }, (_, i) => all[(day + i) % all.length]!);
+}
+
+type Suggestion = { value: unknown; label: string } | null;
+
+function suggest(s: Setting, cur: unknown, query: string, nudge: number): Suggestion {
+  const q = normalise(query);
+  if (s.level !== "user") return null;
+  if (s.type === "number") {
+    const n = typedNumber(q);
+    const c = Number(cur);
+    let target: number | null = null;
+    if (n !== null && n >= s.min! && n <= s.max!) target = n;
+    else if (nudge && Number.isFinite(c)) {
+      const big = Math.max(s.step!, Math.round((s.max! - s.min!) / 10 / s.step!) * s.step!);
+      const step = s.id === "textSize" || s.id === "cursorSize" ? s.step! : big;
+      target = Math.min(s.max!, Math.max(s.min!, c + nudge * step));
+    }
+    if (target === null || target === c) return null;
+    return { value: target, label: `→ ${fmt(s, target)}` };
+  }
+  if (s.type === "toggle") {
+    if (/\b(on|enable|start)\b/.test(q) && cur !== true) return { value: true, label: "Turn on" };
+    if (/\b(off|disable|stop|no)\b/.test(q) && cur !== false) return { value: false, label: "Turn off" };
+    if (!/\b(on|off)\b/.test(q)) return { value: !cur, label: cur ? "Turn off" : "Turn on" };
+    return null;
+  }
+  if ((s.type === "choice" || s.type === "color") && s.options) {
+    const hit = s.options.find((o) => o.value !== cur && (q.includes(normalise(o.label)) || q.split(" ").includes(normalise(String(o.value)))));
+    if (hit) return { value: hit.value, label: `→ ${hit.label}` };
+  }
+  return null;
+}
+
+function App() {
+  const [settings, setSettings] = useState<Setting[]>([]);
+  const [values, setValues] = useState<Record<string, Value>>({});
+  const [options, setOptions] = useState<Record<string, Option[]>>({});
+  const [query, setQuery] = useState("");
+  const [card, setCard] = useState<Card>({ items: [], sentence: "" });
+  const [recent, setRecent] = useState<Recent[]>([]);
+  const [proposals, setProposals] = useState<Record<string, Proposal>>({});
+  const [messages, setMessages] = useState<ChatMessageData[]>([]);
+  const [live, setLive] = useState<{ text: string } | null>(null);
+  const [sending, setSending] = useState(false);
+  const [voice, setVoice] = useState(false);
+  const [note, setNote] = useState<string | null>(null);
+  const [hoverWorld, setHoverWorld] = useState<string | null>(null);
+  const byId = useMemo(() => new Map(settings.map((s) => [s.id, s])), [settings]);
+  const abort = useRef<AbortController | null>(null);
+
+  const common = useMemo(() => settings.filter((s) => s.common).sort((a, b) => a.common! - b.common!), [settings]);
+  const hits = useMemo(() => (query.trim() ? match(settings, query, { limit: 5 }) : []), [settings, query]);
+  const shownIds = useMemo(() => {
+    const ids = new Set<string>(hits.length || query.trim() ? hits.map((h) => h.setting.id) : [...common.map((s) => s.id), "world"]);
+    for (const i of card.items) ids.add(i.id);
+    return [...ids];
+  }, [hits, common, card, query]);
+
+  const loadValues = useCallback(async (ids: string[]) => {
+    if (!ids.length) return;
+    const r = await api<{ values: Record<string, Value> }>("/api/values", { ids }).catch(() => null);
+    if (r) setValues((v) => ({ ...v, ...r.values }));
+  }, []);
+
+  const loadOptions = useCallback(
+    async (id: string) => {
+      const s = byId.get(id);
+      if (!s?.optionsFrom || options[id]) return;
+      const r = await api<{ options: Option[] }>(`/api/options?id=${encodeURIComponent(id)}`).catch(() => null);
+      if (r) setOptions((o) => ({ ...o, [id]: r.options }));
+    },
+    [byId, options],
+  );
+
+  const loadRecent = useCallback(async () => {
+    const r = await api<{ recent: Recent[] }>("/api/recent").catch(() => null);
+    if (r) setRecent(r.recent);
+  }, []);
+
+  useEffect(() => {
+    api<{ settings: Setting[]; voice: boolean }>("/api/catalogue").then((c) => {
+      setSettings(c.settings);
+      setVoice(c.voice);
+    });
+    api<Card>("/api/pending").then(setCard).catch(() => {});
+    loadRecent();
+  }, [loadRecent]);
+
+  useEffect(() => {
+    const missing = shownIds.filter((id) => !(id in values));
+    loadValues(missing);
+    for (const id of shownIds) loadOptions(id);
+  }, [shownIds, values, loadValues, loadOptions]);
+
+  // The service tells the window what changed elsewhere (the model's previews, builds).
+  useEffect(() => {
+    let stop = false;
+    (async () => {
+      while (!stop) {
+        try {
+          await stream("/api/events", undefined, (ev, data) => {
+            if (ev === "pending") {
+              setCard(data);
+              setValues((v) => {
+                const next = { ...v };
+                for (const i of (data as Card).items) next[i.id] = { ...(next[i.id] || {}), value: i.value, said: i.to };
+                return next;
+              });
+            } else if (ev === "recent") loadRecent();
+            else if (ev === "system") setProposals((p) => ({ ...p, [data.id]: data }));
+          });
+        } catch {
+          /* the service restarted: try again */
+        }
+        await new Promise((r) => setTimeout(r, 1000));
+      }
+    })();
+    return () => {
+      stop = true;
+    };
+  }, [loadRecent]);
+
+  // Called by the window program when it is shown or hidden.
+  useEffect(() => {
+    (window as any).__guide = {
+      shown() {
+        setValues({});
+        loadRecent();
+        api("/api/warm", {}).catch(() => {});
+        (document.querySelector(".ck-composer textarea") as HTMLTextAreaElement | null)?.focus();
+      },
+      hidden() {
+        setQuery("");
+        setMessages([]);
+        setLive(null);
+        setNote(null);
+        setProposals((p) => Object.fromEntries(Object.entries(p).filter(([, x]) => ["building", "built", "switching"].includes(x.status))));
+      },
+    };
+  }, [loadRecent]);
+
+  const change = useCallback(async (id: string, value: unknown) => {
+    setValues((v) => ({ ...v, [id]: { ...(v[id] || {}), value } }));
+    try {
+      const t0 = performance.now();
+      await api("/api/preview", { id, value });
+      (window as any).__lastApplyMs = Math.round(performance.now() - t0);
+      setNote(null);
+    } catch (e) {
+      setNote((e as Error).message);
+      loadValues([id]);
+    }
+  }, [loadValues]);
+
+  const propose = useCallback(async (kind: string, value: string) => {
+    setNote(null);
+    try {
+      const p = await api<Proposal>("/api/system/propose", { kind, value });
+      setProposals((x) => ({ ...x, [p.id]: p }));
+    } catch (e) {
+      setNote((e as Error).message);
+    }
+  }, []);
+
+  const ask = useCallback(
+    async (text: string) => {
+      const id = `${Date.now()}`;
+      setMessages((m) => [...m, { id: `u${id}`, role: "user", content: text }]);
+      setSending(true);
+      setLive({ text: "" });
+      let acc = "";
+      const ctl = new AbortController();
+      abort.current = ctl;
+      let failed: string | null = null;
+      try {
+        await stream(
+          "/api/ask",
+          { text },
+          (ev, data) => {
+            if (ev === "text") {
+              acc += data.text;
+              setLive({ text: acc });
+            } else if (ev === "error") failed = data.message;
+            else if (ev === "done" && !data.ok && !data.stopped) failed = data.error || "The model could not answer.";
+          },
+          ctl.signal,
+        );
+      } catch (e) {
+        if (!ctl.signal.aborted) failed = (e as Error).message;
+      }
+      setLive(null);
+      setSending(false);
+      setMessages((m) => [...m, failed ? { id: `a${id}`, role: "assistant", content: acc, failed: true, failure: { message: failed } } : { id: `a${id}`, role: "assistant", content: acc || "Done." }]);
+    },
+    [],
+  );
+
+  const onSend = useCallback(
+    (text: string) => {
+      const t = text.trim();
+      if (!t) return false;
+      // The fast path: words that clearly name one setting and a way to move it.
+      const local = match(settings, t, { limit: 3 });
+      if (confident(local)) {
+        const s = local[0]!.setting;
+        const sug = suggest(s, values[s.id]?.value, t, direction(t));
+        if (sug) {
+          change(s.id, sug.value);
+          setQuery("");
+          return;
+        }
+      }
+      setQuery("");
+      ask(t);
+    },
+    [settings, values, change, ask],
+  );
+
+  const stop = useCallback(() => {
+    abort.current?.abort();
+    api("/api/stop", {}).catch(() => {});
+  }, []);
+
+  const keep = async () => {
+    const r = await api<{ kept: number; commit?: string }>("/api/keep", {}).catch((e) => setNote(e.message));
+    if (r && r.kept) setNote(r.commit ? `Kept, and written down (${r.commit}).` : "Kept.");
+  };
+  const undo = async () => {
+    await api("/api/undo", {}).catch((e) => setNote(e.message));
+    setValues({});
+  };
+  const nudgeCard = (dir: 1 | -1) => {
+    const [only] = card.items;
+    const s = only && byId.get(only.id);
+    if (card.items.length === 1 && s && s.type === "number" && card.items[0]!.source === "window") {
+      const step = s.id === "textSize" ? s.step! : Math.max(s.step!, Math.round((s.max! - s.min!) / 20 / s.step!) * s.step!);
+      const before = Number(values[s.id]?.value ?? only.value);
+      change(s.id, Math.min(s.max!, Math.max(s.min!, before + dir * step * (s.invert ? -1 : 1))));
+    } else ask(dir > 0 ? "A bit more." : "A bit less.");
+  };
+
+  const shown = query.trim() ? hits.map((h) => h.setting) : common;
+  // Only the settings the words are clearly about get a "→ value" chip: the
+  // best match and any close to it ("warmer" moves the night light, not the
+  // brightness listed under it).
+  const lead = hits[0]?.score ?? 0;
+  const aimed = new Set(hits.filter((h) => h.score >= lead - 0.12).map((h) => h.setting.id));
+  const world = byId.get("world");
+  const empty = !query.trim();
+
+  return (
+    <div className="g-veil" onMouseDown={(e) => e.target === e.currentTarget && api("/api/hide", {})}>
+      <main className="g-card" aria-label="Virgil">
+        <header className="g-head">
+          <span className="g-mark" aria-hidden="true" />
+          <span className="g-title">Virgil</span>
+        </header>
+
+        <Composer
+          value={query}
+          onValueChange={setQuery}
+          onSend={onSend}
+          placeholder="Say what you want"
+          ariaLabel="Say what you want"
+          sending={sending}
+          onStop={stop}
+          density="compact"
+          layout="inline"
+          autoFocus
+          voice={{ transcribe }}
+          labels={voice ? undefined : { dictation: { unavailable: "Speaking is coming: no speech model is installed yet." } as any }}
+        />
+
+        <section className="g-list" aria-live="polite">
+          {card.items.length ? (
+            <div className="g-changed">
+              {card.items.length === 1 ? (
+                <p>{card.sentence}</p>
+              ) : (
+                <ul className="g-items">
+                  {card.items.map((i) => (
+                    <li key={i.id}>
+                      <span>{i.name}</span>
+                      <em>
+                        {i.from} → <b>{i.to}</b>
+                      </em>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              <div className="g-actions">
+                <button type="button" className="g-primary" onClick={keep}>
+                  Keep
+                </button>
+                <button type="button" className="g-ghost" onClick={undo}>
+                  Undo
+                </button>
+                <span className="g-spacer" />
+                <button type="button" className="g-ghost small" onClick={() => nudgeCard(-1)}>
+                  a bit less
+                </button>
+                <button type="button" className="g-ghost small" onClick={() => nudgeCard(1)}>
+                  a bit more
+                </button>
+              </div>
+              <small>Closing the window keeps it. Every kept change is written down and can be undone.</small>
+            </div>
+          ) : null}
+
+          {note ? <p className="g-note">{note}</p> : null}
+
+          {Object.values(proposals).map((p) => (
+            <ProposalCard key={p.id} p={p} />
+          ))}
+
+          {messages.length || live ? (
+            <div className="g-thread">
+              <ChatThread messages={messages} live={live} onStop={stop} onRetry={() => {
+                const last = [...messages].reverse().find((m) => m.role === "user");
+                if (last) {
+                  setMessages((m) => m.slice(0, -1));
+                  ask(last.content);
+                }
+              }} share={false} speaker={null} />
+            </div>
+          ) : null}
+
+          {query.trim() && !hits.length ? <p className="g-quiet g-hint">Press Enter and Virgil will work it out.</p> : null}
+
+          {shown.length ? (
+            <div className="g-group">
+              {empty ? <h2>Common</h2> : null}
+              {shown.map((s) => (
+                <Control key={s.id} s={s} v={values[s.id]} options={options[s.id]} onChange={change} onPropose={propose} suggestion={query.trim() && aimed.has(s.id) ? suggest(s, values[s.id]?.value, query, direction(query)) : null} />
+              ))}
+            </div>
+          ) : null}
+
+          {empty && world ? (
+            <div className="g-group">
+              <h2>Today's World</h2>
+              <div className="g-worlds" onMouseLeave={() => setHoverWorld(null)}>
+                {todaysSix(world.options!.filter((o) => o.value !== "auto" && o.value !== "drawn")).map((o) => (
+                  <button key={String(o.value)} type="button" aria-pressed={values.world?.value === o.value} onMouseEnter={() => setHoverWorld(String(o.value))} onFocus={() => setHoverWorld(String(o.value))} onClick={() => change("world", o.value)}>
+                    <img src={`worlds/${o.value}.jpg`} alt="" loading="lazy" />
+                    <span>{o.label}</span>
+                  </button>
+                ))}
+              </div>
+              <div className="g-world-more">
+                {["auto", "drawn"].map((v) => (
+                  <button key={v} type="button" className="g-ghost small" aria-pressed={values.world?.value === v} onClick={() => change("world", v)}>
+                    {v === "auto" ? "A new World each day" : "Only the sky"}
+                  </button>
+                ))}
+                {hoverWorld ? <span className="g-quiet">{world.options!.find((o) => o.value === hoverWorld)?.label}</span> : null}
+              </div>
+            </div>
+          ) : null}
+
+          {empty && recent.length ? (
+            <div className="g-group g-recent">
+              <h2>Recently</h2>
+              {recent.slice(0, 5).map((r) => (
+                <div key={r.commit} className="g-recent-row">
+                  <span>{r.text}</span>
+                  <time>{ago(r.at)}</time>
+                  {r.undoable ? (
+                    <button type="button" className="g-ghost small" onClick={() => api("/api/undo-kept", { commit: r.commit }).then(() => { setValues({}); setNote(`Undone: ${r.text}`); }).catch((e) => setNote(e.message))}>
+                      Undo
+                    </button>
+                  ) : null}
+                </div>
+              ))}
+            </div>
+          ) : null}
+        </section>
+
+        <footer className="g-foot">Virgil is an AI. It can only change the settings shown here, and every change can be kept or undone.</footer>
+      </main>
+    </div>
+  );
+}
+
+function ProposalCard({ p }: { p: Proposal }) {
+  const busy = p.status === "building" || p.status === "switching";
+  const pin = (pinned: boolean) => api("/api/pin", { pinned }).catch(() => {});
+  return (
+    <div className={`g-proposal ${p.status}`}>
+      <p className="g-sentence">{p.sentence}</p>
+      <details>
+        <summary>The exact change ({p.file})</summary>
+        <pre>{p.lines}</pre>
+        {p.closure?.length ? <pre>{p.closure.join("\n")}</pre> : null}
+      </details>
+      <p className={busy ? "g-progress busy" : "g-progress"}>{p.progress || "Proposed. Nothing has changed."}</p>
+      {p.otherChanges ? <small>The flake also has {p.otherChanges} other unsaved change(s); they are part of this build.</small> : null}
+      <div className="g-actions">
+        {p.status === "built" ? (
+          <button
+            type="button"
+            className="g-primary"
+            onClick={async () => {
+              await pin(true);
+              await api("/api/system/approve", { id: p.id }).catch(() => {});
+            }}
+          >
+            Approve…
+          </button>
+        ) : null}
+        {["proposed", "built", "failed"].includes(p.status) ? (
+          <button type="button" className="g-ghost" onClick={() => api("/api/system/cancel", { id: p.id }).catch(() => {})}>
+            Leave it
+          </button>
+        ) : null}
+        {["switched", "refused", "cancelled"].includes(p.status) ? <PinOff pin={pin} /> : null}
+      </div>
+      {p.status === "built" ? <small>Approve opens the system's own password dialog. Virgil never holds the password or root.</small> : null}
+    </div>
+  );
+}
+
+function PinOff({ pin }: { pin: (b: boolean) => void }) {
+  useEffect(() => {
+    pin(false);
+  }, [pin]);
+  return null;
+}
+
+function ago(t: number) {
+  const s = (Date.now() - t) / 1000;
+  if (s < 60) return "just now";
+  if (s < 3600) return `${Math.round(s / 60)} min ago`;
+  if (s < 86400) return `${Math.round(s / 3600)} h ago`;
+  return new Date(t).toLocaleDateString();
+}
+
+createRoot(document.getElementById("root")!).render(
+  <StrictMode>
+    <App />
+  </StrictMode>,
+);

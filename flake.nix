@@ -20,6 +20,10 @@
       nixosModules.tlonix = ./distro/modules/tlonix.nix;
       nixosModules.default = self.nixosModules.tlonix;
 
+      # Virgil, the guide, for Home Manager:
+      #   imports = [ tlonix.homeManagerModules.guide ];  tlonix.guide.enable = true;
+      homeManagerModules.guide = ./guide/nix/hm-module.nix;
+
       packages = forEach (
         system: pkgs: rec {
           # The wallpaper, for NixOS or Home Manager: add it to your packages.
@@ -30,6 +34,8 @@
           install-sky = pkgs.callPackage ./distro/pkgs/sky/install.nix { inherit sky-plasmoid; };
           # The colour schemes and the program that switches them by the sun.
           look = pkgs.callPackage ./distro/pkgs/look { inherit sky; };
+          # Virgil, the guide: its service, window and command line.
+          guide = pkgs.callPackage ./guide/nix/package.nix { };
           default = sky;
         }
       );

@@ -1,0 +1,340 @@
+#!/usr/bin/env node
+// tlonix-guide: the service behind Virgil's window, and its command line.
+//
+//   tlonix-guide serve           run the service (a systemd user unit does this)
+//   tlonix-guide toggle          open or close the window
+//   tlonix-guide apply FILE      make the desktop match a settings file now
+//                                (Home Manager activation calls this)
+//   tlonix-guide mcp             the MCP server the model talks to
+//
+// Configuration comes from the environment (the Home Manager module sets it):
+//   TLONIX_GUIDE_FLAKE     the flake checkout, e.g. ~/nixos-config
+//   TLONIX_GUIDE_HOST      its nixosConfigurations name
+//   TLONIX_GUIDE_SETTINGS  the settings file inside it (default home/settings.json)
+//   TLONIX_GUIDE_PROVIDER  claude-cli (default) or none
+//   TLONIX_GUIDE_MODEL     a model name for the provider (optional)
+//   TLONIX_GUIDE_PORT      default 7717
+//   TLONIX_GUIDE_SHELL     the window program (default: the bundled Qt shell)
+//   TLONIX_GUIDE_WHISPER_MODEL  a whisper.cpp model file; voice is off without it
+
+import { EventEmitter } from "node:events";
+import { randomBytes } from "node:crypto";
+import { spawn } from "node:child_process";
+import { chmod, mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import { request } from "node:http";
+import { homedir } from "node:os";
+import { dirname, join } from "node:path";
+import { createInterface } from "node:readline";
+import { fileURLToPath } from "node:url";
+import dbusPkg from "dbus-next";
+import { loadCatalogue, publicView, say } from "./catalogue.mjs";
+import { call, sessionBus } from "./dbus.mjs";
+import { makeServer, multipartPart, readBody, readJson, sse } from "./http.mjs";
+import { makeProvider } from "./model/provider.mjs";
+import { systemPrompt } from "./model/prompt.mjs";
+import { runTool } from "./model/tools.mjs";
+import { State } from "./state.mjs";
+import { SystemChanges } from "./system.mjs";
+import { transcribe } from "./voice.mjs";
+
+const here = dirname(fileURLToPath(import.meta.url));
+const root = join(here, "..");
+const env = process.env;
+const uid = process.getuid();
+const runtimeDir = join(env.XDG_RUNTIME_DIR || `/run/user/${uid}`, "tlonix-guide");
+const stateDir = join(env.XDG_STATE_HOME || join(homedir(), ".local/state"), "tlonix-guide");
+const SOCKET = join(runtimeDir, "guide.sock");
+const TOKEN_FILE = join(runtimeDir, "token");
+const PORT = Number(env.TLONIX_GUIDE_PORT || 7717);
+const log = (m) => console.error(`[guide] ${m}`);
+
+// ── the command line ──────────────────────────────────────────────────────
+async function viaSocket(path, body) {
+  const token = (await readFile(TOKEN_FILE, "utf8")).trim();
+  return new Promise((resolve, reject) => {
+    const req = request({ socketPath: SOCKET, path, method: "POST", headers: { "x-guide-token": token, "content-type": "application/json", host: "localhost" } }, (res) => {
+      let d = "";
+      res.on("data", (c) => (d += c));
+      res.on("end", () => (res.statusCode < 300 ? resolve(JSON.parse(d || "{}")) : reject(new Error(d))));
+    });
+    req.on("error", reject);
+    req.end(JSON.stringify(body || {}));
+  });
+}
+
+const cmd = process.argv[2];
+if (cmd === "toggle" || cmd === "open") {
+  await viaSocket("/api/toggle", { open: cmd === "open" }).catch((e) => {
+    console.error(`The guide is not running (${e.message.split("\n")[0]}). Start it: systemctl --user start tlonix-guide`);
+    process.exit(1);
+  });
+  process.exit(0);
+}
+if (cmd === "apply") {
+  const file = process.argv[3];
+  const r = await viaSocket("/api/apply-file", { path: file }).catch(() => null);
+  if (r) console.log(r.results.map((x) => `${x.id}: ${x.status}${x.error ? ` (${x.error})` : ""}`).join("\n") || "nothing to apply");
+  else console.log("The guide is not running; it applies the settings when it starts.");
+  process.exit(0);
+}
+if (cmd === "mcp") {
+  await import("./mcp.mjs");
+} else if (cmd === "serve") {
+  await serve();
+} else {
+  console.error("usage: tlonix-guide serve | toggle | open | apply FILE | mcp");
+  process.exit(2);
+}
+
+// ── the service ───────────────────────────────────────────────────────────
+async function serve() {
+  const catalogue = loadCatalogue();
+  const events = new EventEmitter();
+  events.setMaxListeners(50);
+  const flakeDir = env.TLONIX_GUIDE_FLAKE || null;
+  const settingsPath = env.TLONIX_GUIDE_SETTINGS || "home/settings.json";
+  const state = new State({ catalogue, flakeDir, settingsPath, events, log });
+  const system = new SystemChanges({ state, flakeDir, host: env.TLONIX_GUIDE_HOST || null, workDir: join(stateDir, "builds"), events, log });
+
+  await mkdir(runtimeDir, { recursive: true, mode: 0o700 });
+  await chmod(runtimeDir, 0o700);
+  const token = randomBytes(24).toString("hex");
+  await writeFile(TOKEN_FILE, token + "\n", { mode: 0o600 });
+
+  const provider = makeProvider(env.TLONIX_GUIDE_PROVIDER || "claude-cli", {
+    command: env.TLONIX_GUIDE_CLAUDE || "claude",
+    model: env.TLONIX_GUIDE_MODEL || undefined,
+    systemPrompt: systemPrompt(catalogue),
+    mcp: { script: join(here, "mcp.mjs"), env: { TLONIX_GUIDE_SOCKET: SOCKET, TLONIX_GUIDE_TOKEN: token } },
+    workDir: join(stateDir, "model"),
+    log,
+  });
+
+  // ── the window ──
+  const uiDir = env.TLONIX_GUIDE_UI || join(root, "dist");
+  let shell = null;
+  let visible = false;
+  let pinned = false;
+  const shellCmd = env.TLONIX_GUIDE_SHELL || null;
+  const url = `http://127.0.0.1:${PORT}/#t=${token}`;
+
+  function startShell() {
+    if (!shellCmd || shell) return;
+    const p = spawn(shellCmd, [url], { stdio: ["pipe", "pipe", "inherit"] });
+    shell = p;
+    createInterface({ input: p.stdout }).on("line", (line) => {
+      if (line === "hidden") onHidden();
+      if (line === "shown") visible = true;
+    });
+    p.on("exit", (code) => {
+      log(`window program ended (${code})`);
+      if (shell === p) shell = null;
+      visible = false;
+    });
+  }
+  const tell = (line) => shell?.stdin.write(line + "\n");
+
+  async function onHidden() {
+    visible = false;
+    // What you see is what you keep: closing the window keeps the previews.
+    if (state.pending.size) await state.keep().catch((e) => log(`keep on close: ${e.message}`));
+  }
+
+  async function toggle(open) {
+    if (!shell) startShell();
+    if (visible && !open) {
+      tell("hide");
+      return { visible: false };
+    }
+    provider.warm();
+    tell("show");
+    visible = true;
+    return { visible: true };
+  }
+
+  // ── KWin: the shortcut and the window's place, as a script loaded at run time
+  async function loadKwinScript() {
+    const src = (await readFile(join(root, "shell/kwin-guide.js"), "utf8")).replace("@@SHORTCUT@@", env.TLONIX_GUIDE_SHORTCUT || "Meta+Space");
+    const file = join(runtimeDir, "kwin-guide.js");
+    await writeFile(file, src);
+    const S = ["org.kde.KWin", "/Scripting", "org.kde.kwin.Scripting"];
+    try {
+      await call(...S, "unloadScript", "s", ["tlonix-guide"]).catch(() => {});
+      const [id] = await call(...S, "loadScript", "ss", [file, "tlonix-guide"]);
+      const path = `/Scripting/Script${id}`;
+      await call("org.kde.KWin", path, "org.kde.kwin.Script", "run").catch(() =>
+        call("org.kde.KWin", "/Scripting", "org.kde.kwin.Scripting", "start"),
+      );
+      log(`KWin script loaded (${env.TLONIX_GUIDE_SHORTCUT || "Meta+Space"})`);
+    } catch (e) {
+      log(`KWin script: ${e.message}`);
+    }
+  }
+
+  // ── D-Bus: com.tlonix.Guide, so the shortcut can reach the service
+  async function exportDbus() {
+    const { Interface } = dbusPkg.interface;
+    class GuideIface extends Interface {
+      Toggle() {
+        toggle(false).catch((e) => log(e.message));
+      }
+      Open() {
+        toggle(true).catch((e) => log(e.message));
+      }
+    }
+    GuideIface.configureMembers({ methods: { Toggle: { inSignature: "", outSignature: "" }, Open: { inSignature: "", outSignature: "" } } });
+    const bus = sessionBus();
+    await bus.requestName("com.tlonix.Guide", 0);
+    bus.export("/com/tlonix/Guide", new GuideIface("com.tlonix.Guide"));
+  }
+
+  // ── routes ──
+  const values = async (ids) => {
+    const out = {};
+    await Promise.all(
+      ids.map(async (id) => {
+        const s = catalogue.byId.get(id);
+        if (!s) return;
+        try {
+          const v = await state.read(id);
+          out[id] = { value: v, said: say(s, v, s.optionsFrom ? await state.options(id).catch(() => []) : undefined) };
+        } catch (e) {
+          out[id] = { error: e.message.split("\n")[0] };
+        }
+      }),
+    );
+    return out;
+  };
+
+  let turnBusy = false;
+  const routes = {
+    "GET /api/catalogue": () => ({ groups: catalogue.groups, settings: publicView(catalogue), voice: Boolean(env.TLONIX_GUIDE_WHISPER_MODEL), model: env.TLONIX_GUIDE_PROVIDER || "claude-cli" }),
+    "POST /api/values": async (req) => ({ values: await values(((await readJson(req)).ids || []).slice(0, 40)) }),
+    "GET /api/options": async (req, res, u) => ({ options: await state.options(u.searchParams.get("id")) }),
+    "POST /api/preview": async (req) => {
+      const b = await readJson(req);
+      const t = Date.now();
+      const card = await state.preview(b.changes || [{ id: b.id, value: b.value }], b.source === "local" ? "window" : "window");
+      return { card, ms: Date.now() - t };
+    },
+    "POST /api/keep": () => state.keep(),
+    "POST /api/undo": () => state.undoPending(),
+    "GET /api/pending": () => state.card(),
+    "GET /api/recent": async () => ({ recent: await state.recent() }),
+    "POST /api/undo-kept": async (req) => state.undoKept(String((await readJson(req)).commit || "")),
+    "POST /api/toggle": async (req) => toggle(Boolean((await readJson(req)).open)),
+    "POST /api/hide": () => {
+      tell("hide");
+      return {};
+    },
+    "POST /api/pin": async (req) => {
+      pinned = Boolean((await readJson(req)).pinned);
+      tell(pinned ? "pin" : "unpin");
+      return { pinned };
+    },
+    "POST /api/warm": () => {
+      provider.warm();
+      return {};
+    },
+    "POST /api/apply-file": async (req) => {
+      const { path } = await readJson(req);
+      const data = JSON.parse(await readFile(path || state.settingsFile, "utf8"));
+      return { results: await state.applyFile(data) };
+    },
+    "POST /api/ask": async (req, res) => {
+      const { text } = await readJson(req);
+      if (typeof text !== "string" || !text.trim() || text.length > 2000) return { error: "say something (up to 2000 characters)" };
+      if (turnBusy) return { error: "still answering the last one" };
+      turnBusy = true;
+      const send = sse(res);
+      const t0 = Date.now();
+      try {
+        const r = await provider.ask(text.trim(), (ev) => send(ev.type, ev));
+        log(`model turn: first token ${r.firstToken ?? "-"} ms, total ${Date.now() - t0} ms`);
+        send("done", r);
+      } catch (e) {
+        send("error", { message: e.message });
+      } finally {
+        turnBusy = false;
+        res.end();
+      }
+    },
+    "POST /api/stop": () => {
+      provider.stop();
+      return {};
+    },
+    "POST /api/system/propose": async (req) => {
+      const b = await readJson(req);
+      const p = await system.propose({ kind: b.kind, value: b.value }, "window");
+      system.build(p.id).catch((e) => log(`build: ${e.message}`));
+      return p;
+    },
+    "POST /api/system/approve": async (req) => {
+      const { id } = await readJson(req);
+      system.approve(id).catch((e) => log(`approve: ${e.message}`));
+      return { ok: true };
+    },
+    "POST /api/system/cancel": async (req) => system.cancel(String((await readJson(req)).id)),
+    "GET /api/events": (req, res) => {
+      const send = sse(res);
+      const fns = ["pending", "recent", "system", "values"].map((ev) => {
+        const fn = (data) => send(ev, data);
+        events.on(ev, fn);
+        return [ev, fn];
+      });
+      const ping = setInterval(() => res.write(": ping\n\n"), 20000);
+      req.on("close", () => {
+        clearInterval(ping);
+        for (const [ev, fn] of fns) events.off(ev, fn);
+      });
+    },
+    "POST /api/transcribe": async (req) => {
+      const body = await readBody(req, 25 << 20);
+      const part = multipartPart(body, req.headers["content-type"], "audio");
+      if (!part) throw Object.assign(new Error("no audio"), { status: 400 });
+      const t = Date.now();
+      const text = await transcribe(part.data, { model: env.TLONIX_GUIDE_WHISPER_MODEL, workDir: join(runtimeDir, "voice") });
+      log(`transcribed in ${Date.now() - t} ms`);
+      return { text };
+    },
+    "POST /mcp/call": async (req) => {
+      const { name, args } = await readJson(req);
+      try {
+        return { result: await runTool(name, args || {}, { state, system, catalogue }) };
+      } catch (e) {
+        return { error: e.message };
+      }
+    },
+  };
+
+  const web = makeServer({ routes, token, uiDir, port: PORT, log });
+  await new Promise((resolve, reject) => web.once("error", reject).listen(PORT, "127.0.0.1", resolve));
+  const local = makeServer({ routes, token, uiDir, port: PORT, log });
+  await rm(SOCKET, { force: true });
+  await new Promise((resolve) => local.listen(SOCKET, resolve));
+  await chmod(SOCKET, 0o600);
+  log(`listening on 127.0.0.1:${PORT} and ${SOCKET}`);
+
+  await exportDbus().catch((e) => log(`D-Bus name: ${e.message}`));
+  if (env.TLONIX_GUIDE_KWIN !== "0") await loadKwinScript();
+  startShell();
+
+  // The settings written down win at start: a fresh machine looks like the flake says.
+  if (state.settingsFile && env.TLONIX_GUIDE_APPLY_ON_START !== "0") {
+    const data = await state.readSettings();
+    const r = await state.applyFile(data);
+    const changed = r.filter((x) => x.status !== "same");
+    if (changed.length) log(`applied at start: ${changed.map((x) => `${x.id} ${x.status}`).join(", ")}`);
+  }
+
+  const bye = async () => {
+    provider.stop();
+    shell?.kill();
+    await call("org.kde.KWin", "/Scripting", "org.kde.kwin.Scripting", "unloadScript", "s", ["tlonix-guide"]).catch(() => {});
+    await rm(SOCKET, { force: true });
+    await rm(TOKEN_FILE, { force: true });
+    process.exit(0);
+  };
+  process.on("SIGTERM", bye);
+  process.on("SIGINT", bye);
+}

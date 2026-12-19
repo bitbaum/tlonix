@@ -1,0 +1,127 @@
+# Virgil, the Tlonix guide: the service, its window and its command line.
+#
+#   tlonix-guide         the service and the command line (Node)
+#   tlonix-guide-shell   the window: a frameless Qt WebEngine view (Python)
+#
+# The window's page is built here from guide/ui with esbuild; the fonts are
+# Inter and Cormorant from nixpkgs, the World previews come from the site's
+# own World folders in this repository.
+{
+  lib,
+  stdenv,
+  buildNpmPackage,
+  nodejs,
+  makeWrapper,
+  python3,
+  qt6,
+  inter,
+  cormorant,
+  git,
+  ffmpeg-headless,
+  whisper-cpp,
+  kdePackages,
+  wireplumber,
+  pipewire,
+  networkmanager,
+  bluez,
+  xdg-utils,
+}:
+
+let
+  src = lib.fileset.toSource {
+    root = ../.;
+    fileset = lib.fileset.unions [
+      ../package.json
+      ../package-lock.json
+      ../catalogue.json
+      ../server
+      ../shared
+      ../shell
+      ../ui
+      ../scripts
+      ../tsconfig.json
+    ];
+  };
+
+  worlds = lib.fileset.toSource {
+    root = ../../site/worlds;
+    fileset = lib.fileset.fileFilter (f: f.name == "preview.jpg") ../../site/worlds;
+  };
+
+  python = python3.withPackages (ps: [
+    ps.pyqt6
+    ps.pyqt6-webengine
+  ]);
+
+  shell = stdenv.mkDerivation {
+    pname = "tlonix-guide-shell";
+    version = "0.1.0";
+    dontUnpack = true;
+    nativeBuildInputs = [
+      qt6.wrapQtAppsHook
+      makeWrapper
+    ];
+    buildInputs = [
+      qt6.qtbase
+      qt6.qtwayland
+      qt6.qtwebengine
+    ];
+    installPhase = ''
+      install -Dm644 ${../shell/guide-shell.py} $out/share/tlonix-guide/guide-shell.py
+      makeWrapper ${python}/bin/python3 $out/bin/tlonix-guide-shell \
+        --add-flags "-I $out/share/tlonix-guide/guide-shell.py"
+    '';
+    meta.mainProgram = "tlonix-guide-shell";
+  };
+
+  # Programs the settings are changed with. The running Plasma's own tools
+  # come first (/run/current-system/sw/bin), so they always match it.
+  runtime = [
+    git
+    ffmpeg-headless
+    whisper-cpp
+    kdePackages.kconfig
+    kdePackages.plasma-workspace
+    kdePackages.libkscreen
+    wireplumber
+    pipewire
+    networkmanager
+    bluez
+    xdg-utils
+  ];
+in
+buildNpmPackage {
+  pname = "tlonix-guide";
+  version = "0.1.0";
+  inherit src nodejs;
+
+  npmDepsHash = "sha256-6TyylEiADBogTNBDCT15H2Ydnm14+r26d0SsbHo+Ucg=";
+
+  nativeBuildInputs = [ makeWrapper ];
+
+  env = {
+    TLONIX_GUIDE_FONT_SANS = "${inter}/share/fonts/truetype/InterVariable.ttf";
+    TLONIX_GUIDE_FONT_SERIF = "${cormorant}/share/fonts/opentype/Cormorant-Italic.otf";
+    TLONIX_GUIDE_WORLDS = "${worlds}";
+  };
+
+  npmBuildScript = "build";
+
+  postInstall = ''
+    makeWrapper ${lib.getExe nodejs} $out/bin/tlonix-guide \
+      --add-flags $out/lib/node_modules/tlonix-guide/server/main.mjs \
+      --set-default TLONIX_GUIDE_SHELL ${lib.getExe shell} \
+      --set-default TLONIX_GUIDE_UI $out/lib/node_modules/tlonix-guide/dist \
+      --prefix PATH : /run/current-system/sw/bin \
+      --suffix PATH : ${lib.makeBinPath runtime}
+  '';
+
+  passthru = { inherit shell; };
+
+  meta = {
+    description = "Virgil, the Tlonix guide: change the computer by saying or touching what you want";
+    homepage = "https://github.com/bitbaum/tlonix";
+    platforms = lib.platforms.linux;
+    mainProgram = "tlonix-guide";
+  };
+}

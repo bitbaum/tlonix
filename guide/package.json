@@ -1,0 +1,37 @@
+{
+  "name": "tlonix-guide",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Virgil, the Tlonix guide: change the computer by saying or touching what you want, applied as you go.",
+  "license": "UNLICENSED",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "node scripts/build-ui.mjs",
+    "start": "node server/main.mjs serve",
+    "test": "node --test test/*.test.mjs",
+    "typecheck": "tsc -p ."
+  },
+  "dependencies": {
+    "dbus-next": "^0.10.2"
+  },
+  "devDependencies": {
+    "@bitbaum/chatkit": "^0.50.0",
+    "@types/node": "^24.19.5",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "esbuild": "^0.28.2",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "typescript": "^6.0.3"
+  },
+  "files": [
+    "catalogue.json",
+    "server",
+    "shared",
+    "shell",
+    "dist"
+  ]
+}

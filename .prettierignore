@@ -15,3 +15,6 @@ browser-check
 # website's code, checked by its own workflow (.github/workflows/distro.yml).
 distro
 flake.lock
+# Virgil, the guide: its own package (npm, its own lock and tests), checked by
+# its own workflow (.github/workflows/guide.yml).
+guide

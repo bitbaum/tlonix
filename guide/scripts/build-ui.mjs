@@ -1,0 +1,41 @@
+// Build the window: one script, one stylesheet, the fonts and the World
+// previews, into dist/. Fonts come from the paths in TLONIX_GUIDE_FONT_SANS
+// and TLONIX_GUIDE_FONT_SERIF (the Nix package passes Inter and Cormorant);
+// without them the window falls back to the system's faces.
+import { build } from "esbuild";
+import { copyFile, mkdir, readdir, rm, stat } from "node:fs/promises";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const root = join(dirname(fileURLToPath(import.meta.url)), "..");
+const out = join(root, "dist");
+await rm(out, { recursive: true, force: true });
+await mkdir(join(out, "fonts"), { recursive: true });
+await mkdir(join(out, "worlds"), { recursive: true });
+
+await build({
+  entryPoints: { app: join(root, "ui/main.tsx") },
+  outdir: out,
+  bundle: true,
+  minify: true,
+  format: "iife",
+  target: "chrome110",
+  jsx: "automatic",
+  define: { "process.env.NODE_ENV": '"production"' },
+  loader: { ".woff2": "file", ".svg": "file" },
+  logLevel: "warning",
+  legalComments: "none",
+  external: ["fonts/*"],
+});
+await copyFile(join(root, "ui/index.html"), join(out, "index.html"));
+
+const fonts = { "sans.ttf": process.env.TLONIX_GUIDE_FONT_SANS, "serif-italic.otf": process.env.TLONIX_GUIDE_FONT_SERIF };
+for (const [name, src] of Object.entries(fonts)) if (src) await copyFile(src, join(out, "fonts", name));
+
+// The Worlds' preview pictures, from the site's own World folders in this repository.
+const worlds = process.env.TLONIX_GUIDE_WORLDS || join(root, "../site/worlds");
+for (const id of await readdir(worlds).catch(() => [])) {
+  const p = join(worlds, id, "preview.jpg");
+  if (await stat(p).catch(() => null)) await copyFile(p, join(out, "worlds", `${id}.jpg`));
+}
+console.log(`built ${out}`);

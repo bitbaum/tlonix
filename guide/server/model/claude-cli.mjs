@@ -1,0 +1,123 @@
+// The Claude Code CLI as a provider: one warm, headless session that speaks
+// stream-json both ways, with every built-in tool removed and one MCP server
+// (the catalogue's tools) added. It is started before the person finishes
+// typing, so the first word arrives without the cost of a cold start.
+//
+// What it can touch: the catalogue tools only. --tools "" removes the
+// built-ins (shell, files, web), --disallowedTools names them again in case a
+// default changes, --strict-mcp-config ignores every other MCP server,
+// --setting-sources "" ignores the person's own settings and hooks, and the
+// system prompt replaces Claude Code's (no CLAUDE.md, no memory).
+
+import { spawn } from "node:child_process";
+import { mkdirSync } from "node:fs";
+import { createInterface } from "node:readline";
+import { TOOLS } from "./tools.mjs";
+
+const BUILTINS = ["Bash", "BashOutput", "KillShell", "Edit", "MultiEdit", "Write", "Read", "Glob", "Grep", "LS", "NotebookEdit", "NotebookRead", "WebFetch", "WebSearch", "Task", "Agent", "TodoWrite", "ExitPlanMode", "SlashCommand", "Skill", "PowerShell", "Monitor"];
+
+export class ClaudeCli {
+  constructor({ command = "claude", model, systemPrompt, mcp, workDir, log = () => {}, maxTurns = 16 }) {
+    Object.assign(this, { command, model, systemPrompt, mcp, workDir, log, maxTurns });
+    this.proc = null;
+    this.turn = null;
+    this.turns = 0;
+    this.idleTimer = null;
+  }
+
+  args() {
+    const server = { command: process.execPath, args: [this.mcp.script], env: this.mcp.env };
+    const allowed = TOOLS.map((t) => `mcp__virgil__${t.name}`);
+    const a = [
+      "-p",
+      "--input-format", "stream-json",
+      "--output-format", "stream-json",
+      "--verbose",
+      "--include-partial-messages",
+      "--system-prompt", this.systemPrompt,
+      "--tools", "",
+      "--strict-mcp-config",
+      "--mcp-config", JSON.stringify({ mcpServers: { virgil: server } }),
+      "--allowedTools", allowed.join(","),
+      "--disallowedTools", BUILTINS.join(","),
+      "--setting-sources", "",
+      "--permission-prompts", "none",
+      "--no-session-persistence",
+    ];
+    if (this.model) a.push("--model", this.model);
+    return a;
+  }
+
+  warm() {
+    if (this.proc) return;
+    mkdirSync(this.workDir, { recursive: true });
+    const started = Date.now();
+    const proc = spawn(this.command, this.args(), { cwd: this.workDir, stdio: ["pipe", "pipe", "pipe"], env: { ...process.env, CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC: "1" } });
+    this.proc = proc;
+    this.turns = 0;
+    createInterface({ input: proc.stdout }).on("line", (line) => this.onLine(line));
+    let err = "";
+    proc.stderr.on("data", (b) => (err = (err + b).slice(-2000)));
+    proc.on("exit", (code) => {
+      this.log(`model session ended (${code})${err ? `: ${err.trim().split("\n").at(-1)}` : ""}`);
+      if (this.proc === proc) this.proc = null;
+      if (this.turn) {
+        this.turn.reject(new Error(err.trim().split("\n").at(-1) || "the model stopped"));
+        this.turn = null;
+      }
+    });
+    proc.on("error", (e) => this.log(`model: ${e.message}`));
+    this.log(`model session starting (${Date.now() - started} ms to spawn)`);
+  }
+
+  onLine(line) {
+    let ev;
+    try {
+      ev = JSON.parse(line);
+    } catch {
+      return;
+    }
+    const t = this.turn;
+    if (!t) return;
+    if (ev.type === "stream_event") {
+      const d = ev.event?.delta;
+      if (ev.event?.type === "content_block_delta" && d?.type === "text_delta") {
+        if (!t.firstToken) t.firstToken = Date.now() - t.at;
+        t.on({ type: "text", text: d.text });
+      }
+    } else if (ev.type === "assistant") {
+      for (const c of ev.message?.content || []) if (c.type === "tool_use") t.on({ type: "tool", name: c.name.replace(/^mcp__virgil__/, ""), input: c.input });
+    } else if (ev.type === "result") {
+      this.turn = null;
+      t.resolve({ ok: !ev.is_error, text: ev.result, firstToken: t.firstToken, ms: Date.now() - t.at, error: ev.is_error ? ev.result || ev.subtype : undefined });
+    }
+  }
+
+  /** One turn. onEvent gets {type:"text"|"tool"}; resolves when the model is done. */
+  ask(text, onEvent) {
+    if (this.turn) return Promise.reject(new Error("still answering"));
+    if (this.turns >= this.maxTurns) this.stop();
+    this.warm();
+    this.turns++;
+    clearTimeout(this.idleTimer);
+    return new Promise((resolve, reject) => {
+      this.turn = { at: Date.now(), on: onEvent, resolve, reject, firstToken: null };
+      this.proc.stdin.write(JSON.stringify({ type: "user", message: { role: "user", content: [{ type: "text", text }] } }) + "\n");
+    }).finally(() => {
+      // A session left idle for long is let go; the next window warms a new one.
+      this.idleTimer = setTimeout(() => this.stop(), 15 * 60 * 1000);
+      this.idleTimer.unref?.();
+    });
+  }
+
+  /** Stop the current answer (and the session; the next ask starts a fresh one). */
+  stop() {
+    const p = this.proc;
+    this.proc = null;
+    if (this.turn) {
+      this.turn.resolve({ ok: false, stopped: true });
+      this.turn = null;
+    }
+    p?.kill("SIGTERM");
+  }
+}

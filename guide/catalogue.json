@@ -1,0 +1,489 @@
+{
+  "spec": 1,
+  "about": "The settings Virgil can change. Data, not code: each entry names a driver (server/drivers.mjs) and its parameters. A value reaches a driver only after validate() in server/catalogue.mjs has checked it against the entry's type and range, so a model or a page can choose a value but never a command.",
+  "groups": [
+    { "id": "look", "name": "Look" },
+    { "id": "screen", "name": "Screen" },
+    { "id": "evening", "name": "Evening" },
+    { "id": "input", "name": "Keyboard and pointer" },
+    { "id": "sound", "name": "Sound" },
+    { "id": "quiet", "name": "Quiet and power" },
+    { "id": "connect", "name": "Connections" },
+    { "id": "apps", "name": "Apps" },
+    { "id": "system", "name": "System" }
+  ],
+  "settings": [
+    {
+      "id": "theme",
+      "name": "Light or dark",
+      "group": "look",
+      "common": 1,
+      "synonyms": ["dark mode", "light mode", "dark theme", "light theme", "night mode", "too bright", "too dark", "colours", "colors", "appearance", "theme", "follow the sun", "auto dark"],
+      "type": "choice",
+      "options": [
+        { "value": "auto", "label": "By the sun" },
+        { "value": "light", "label": "Light" },
+        { "value": "dark", "label": "Dark" }
+      ],
+      "driver": "theme",
+      "params": {
+        "pairs": [
+          ["TlonixDay", "TlonixNight"],
+          ["LokiDay", "LokiNight"],
+          ["BreezeLight", "BreezeDark"]
+        ],
+        "sunUnits": ["tlonix-look", "loki-look"]
+      }
+    },
+    {
+      "id": "accent",
+      "name": "Accent colour",
+      "group": "look",
+      "common": 6,
+      "synonyms": ["accent color", "highlight colour", "highlight color", "selection colour", "tint", "main colour", "gold", "colour of buttons"],
+      "type": "color",
+      "options": [
+        { "value": "scheme", "label": "The scheme's own" },
+        { "value": "#E8C07A", "label": "Moon gold" },
+        { "value": "#7FE0D0", "label": "Phosphor" },
+        { "value": "#8FA8D8", "label": "Night blue" },
+        { "value": "#C98A9B", "label": "Dusk rose" },
+        { "value": "#8FB08A", "label": "Moss" },
+        { "value": "#D9D9DE", "label": "Silver" }
+      ],
+      "driver": "accent"
+    },
+    {
+      "id": "textSize",
+      "name": "Text size",
+      "group": "look",
+      "common": 2,
+      "synonyms": ["bigger text", "larger text", "smaller text", "font size", "larger font", "bigger font", "smaller font", "i can't read this", "cant read", "hard to read", "letters", "fonts", "readability", "zoom text", "tiny text"],
+      "type": "number",
+      "min": 7,
+      "max": 20,
+      "step": 1,
+      "unit": "pt",
+      "default": 10,
+      "driver": "fonts",
+      "params": { "family": "Noto Sans" }
+    },
+    {
+      "id": "scale",
+      "name": "Display scale",
+      "group": "screen",
+      "common": 7,
+      "synonyms": ["everything bigger", "everything smaller", "zoom", "make everything larger", "screen scale", "scaling", "dpi", "hidpi", "ui size", "interface size"],
+      "type": "number",
+      "min": 1,
+      "max": 2.5,
+      "step": 0.05,
+      "unit": "×",
+      "driver": "scale",
+      "params": { "output": "main" }
+    },
+    {
+      "id": "brightness",
+      "name": "Screen brightness",
+      "group": "screen",
+      "common": 3,
+      "synonyms": ["brighter", "dimmer", "too bright", "too dark", "dim the screen", "backlight", "screen light"],
+      "type": "number",
+      "min": 1,
+      "max": 100,
+      "step": 1,
+      "unit": "%",
+      "driver": "brightness",
+      "params": { "prefer": "internal" }
+    },
+    {
+      "id": "nightLight",
+      "name": "Night light",
+      "group": "evening",
+      "common": 4,
+      "synonyms": ["night color", "night colour", "blue light", "blue light filter", "warm screen", "easier on the eyes", "evening screen", "redshift", "night shift"],
+      "type": "toggle",
+      "driver": "kconfig",
+      "params": {
+        "file": "kwinrc",
+        "group": "NightColor",
+        "key": "Active",
+        "kind": "bool",
+        "default": false,
+        "after": ["kwin-reconfigure"]
+      }
+    },
+    {
+      "id": "nightLightWarmth",
+      "name": "Night light warmth",
+      "group": "evening",
+      "synonyms": ["warmer", "cooler", "night light warmer", "more orange", "less blue", "colour temperature", "color temperature", "kelvin", "cosier screen", "cozier"],
+      "type": "number",
+      "min": 2000,
+      "max": 6000,
+      "step": 100,
+      "unit": "K",
+      "invert": true,
+      "default": 4500,
+      "driver": "nightWarmth"
+    },
+    {
+      "id": "nightLightSchedule",
+      "name": "Night light schedule",
+      "group": "evening",
+      "synonyms": ["night light always", "night light at sunset", "when does night light start", "night light timing"],
+      "type": "choice",
+      "options": [
+        { "value": "Automatic", "label": "Sunset to sunrise" },
+        { "value": "Constant", "label": "Always" }
+      ],
+      "driver": "kconfig",
+      "params": {
+        "file": "kwinrc",
+        "group": "NightColor",
+        "key": "Mode",
+        "kind": "string",
+        "default": "Automatic",
+        "after": ["kwin-reconfigure"]
+      }
+    },
+    {
+      "id": "world",
+      "name": "Today's World",
+      "group": "look",
+      "synonyms": ["wallpaper", "background", "desktop picture", "world", "worlds", "scenery", "landscape", "backdrop", "change the wallpaper"],
+      "type": "choice",
+      "options": [
+        { "value": "auto", "label": "A new World each day" },
+        { "value": "babel", "label": "The Library of Babel" },
+        { "value": "cathedral", "label": "Biomechanical cathedral" },
+        { "value": "forking", "label": "The garden of forking paths" },
+        { "value": "garden", "label": "Molecule garden" },
+        { "value": "lake", "label": "Lake of stars" },
+        { "value": "neurons", "label": "Neuron forest" },
+        { "value": "playa", "label": "Uqbar" },
+        { "value": "rotorelief", "label": "The wheel over the sea" },
+        { "value": "drawn", "label": "Only the sky" }
+      ],
+      "driver": "world",
+      "params": { "plugins": ["com.tlonix.sky", "ch.orangecat.lokisky"], "key": "World" }
+    },
+    {
+      "id": "wallpaperStill",
+      "name": "Still picture as wallpaper",
+      "group": "look",
+      "synonyms": ["photo wallpaper", "picture background", "static wallpaper", "image wallpaper", "use my photo", "no animation wallpaper"],
+      "type": "choice",
+      "optionsFrom": "pictures",
+      "driver": "stillWallpaper",
+      "params": { "skyPlugins": ["com.tlonix.sky", "ch.orangecat.lokisky"] }
+    },
+    {
+      "id": "panelSize",
+      "name": "Panel size",
+      "group": "look",
+      "synonyms": ["taskbar size", "bigger taskbar", "smaller taskbar", "panel height", "dock size", "bar size", "thicker panel", "thinner panel"],
+      "type": "number",
+      "min": 24,
+      "max": 96,
+      "step": 2,
+      "unit": "px",
+      "driver": "panel",
+      "params": { "prop": "height", "kind": "number" }
+    },
+    {
+      "id": "panelPosition",
+      "name": "Panel position",
+      "group": "look",
+      "synonyms": ["taskbar position", "move taskbar", "panel on top", "taskbar at the top", "taskbar left", "dock position", "bar position"],
+      "type": "choice",
+      "options": [
+        { "value": "bottom", "label": "Bottom" },
+        { "value": "top", "label": "Top" },
+        { "value": "left", "label": "Left" },
+        { "value": "right", "label": "Right" }
+      ],
+      "driver": "panel",
+      "params": { "prop": "location", "kind": "string" }
+    },
+    {
+      "id": "panelHiding",
+      "name": "Panel hiding",
+      "group": "look",
+      "synonyms": ["autohide", "auto hide", "hide taskbar", "hide the panel", "more space", "taskbar always visible", "dodge windows"],
+      "type": "choice",
+      "options": [
+        { "value": "none", "label": "Always shown" },
+        { "value": "autohide", "label": "Hide until touched" },
+        { "value": "dodgewindows", "label": "Hide behind windows" }
+      ],
+      "driver": "panel",
+      "params": { "prop": "hiding", "kind": "string" }
+    },
+    {
+      "id": "animationSpeed",
+      "name": "Animation speed",
+      "group": "look",
+      "synonyms": ["animations", "faster animations", "slower animations", "reduce motion", "no animations", "snappier", "motion", "transitions", "effects speed"],
+      "type": "choice",
+      "options": [
+        { "value": 4, "label": "Very slow" },
+        { "value": 2, "label": "Slow" },
+        { "value": 1, "label": "Normal" },
+        { "value": 0.5, "label": "Fast" },
+        { "value": 0.25, "label": "Very fast" },
+        { "value": 0, "label": "None" }
+      ],
+      "driver": "kconfig",
+      "params": {
+        "file": "kdeglobals",
+        "group": "KDE",
+        "key": "AnimationDurationFactor",
+        "kind": "float",
+        "default": 1,
+        "after": ["kwin-reconfigure", "kglobal-settings"]
+      }
+    },
+    {
+      "id": "cursorSize",
+      "name": "Pointer size",
+      "group": "input",
+      "synonyms": ["cursor size", "bigger cursor", "bigger mouse pointer", "mouse pointer", "can't find the cursor", "larger pointer", "arrow size"],
+      "type": "choice",
+      "options": [
+        { "value": 24, "label": "24" },
+        { "value": 32, "label": "32" },
+        { "value": 36, "label": "36" },
+        { "value": 48, "label": "48" },
+        { "value": 64, "label": "64" },
+        { "value": 72, "label": "72" }
+      ],
+      "driver": "kconfig",
+      "params": {
+        "file": "kcminputrc",
+        "group": "Mouse",
+        "key": "cursorSize",
+        "kind": "int",
+        "default": 24,
+        "after": ["kglobal-cursor"]
+      }
+    },
+    {
+      "id": "repeatDelay",
+      "name": "Key repeat delay",
+      "group": "input",
+      "synonyms": ["keyboard repeat", "key repeat", "typing repeats too fast", "keys repeat", "hold key delay", "keyboard delay"],
+      "type": "number",
+      "min": 150,
+      "max": 1000,
+      "step": 25,
+      "unit": "ms",
+      "default": 600,
+      "driver": "kconfig",
+      "params": { "file": "kcminputrc", "group": "Keyboard", "key": "RepeatDelay", "kind": "int", "default": 600 }
+    },
+    {
+      "id": "repeatRate",
+      "name": "Key repeat rate",
+      "group": "input",
+      "synonyms": ["keyboard repeat speed", "key repeat speed", "faster key repeat", "repeat rate", "cursor moves too slowly when holding a key"],
+      "type": "number",
+      "min": 5,
+      "max": 80,
+      "step": 1,
+      "unit": "per second",
+      "default": 25,
+      "driver": "kconfig",
+      "params": { "file": "kcminputrc", "group": "Keyboard", "key": "RepeatRate", "kind": "float", "default": 25 }
+    },
+    {
+      "id": "tapToClick",
+      "name": "Tap to click",
+      "group": "input",
+      "synonyms": ["touchpad tap", "trackpad tap", "tap to click", "tapping", "click by tapping", "touchpad clicks by itself"],
+      "type": "toggle",
+      "driver": "input",
+      "params": { "devices": "touchpad", "prop": "tapToClick", "kind": "bool" }
+    },
+    {
+      "id": "naturalScroll",
+      "name": "Natural scrolling",
+      "group": "input",
+      "synonyms": ["reverse scrolling", "scroll direction", "mac scrolling", "inverted scroll", "touchpad scroll direction", "scrolling is backwards"],
+      "type": "toggle",
+      "driver": "input",
+      "params": { "devices": "touchpad", "prop": "naturalScroll", "kind": "bool" }
+    },
+    {
+      "id": "pointerSpeed",
+      "name": "Mouse speed",
+      "group": "input",
+      "synonyms": ["mouse speed", "pointer speed", "mouse sensitivity", "cursor speed", "mouse too slow", "mouse too fast", "touchpad speed", "acceleration"],
+      "type": "number",
+      "min": -1,
+      "max": 1,
+      "step": 0.05,
+      "default": 0,
+      "driver": "input",
+      "params": { "devices": "pointers", "prop": "pointerAcceleration", "kind": "double" }
+    },
+    {
+      "id": "volume",
+      "name": "Volume",
+      "group": "sound",
+      "common": 5,
+      "synonyms": ["sound", "louder", "quieter", "mute", "audio level", "speaker volume", "too loud", "can't hear"],
+      "type": "number",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "%",
+      "driver": "volume"
+    },
+    {
+      "id": "audioOutput",
+      "name": "Sound output",
+      "group": "sound",
+      "synonyms": ["speakers", "headphones", "audio device", "output device", "play sound through", "bluetooth headphones", "hdmi audio"],
+      "type": "choice",
+      "optionsFrom": "sinks",
+      "driver": "audioOutput"
+    },
+    {
+      "id": "doNotDisturb",
+      "name": "Do not disturb",
+      "group": "quiet",
+      "common": 8,
+      "synonyms": ["notifications off", "silence notifications", "focus mode", "no popups", "quiet mode", "dnd", "stop notifications"],
+      "type": "toggle",
+      "driver": "doNotDisturb",
+      "params": { "app": "Virgil" }
+    },
+    {
+      "id": "screenOff",
+      "name": "Screen turns off after",
+      "group": "quiet",
+      "synonyms": ["screen timeout", "display off", "screen goes black", "screen turns off too soon", "monitor sleep", "screen saver"],
+      "type": "number",
+      "min": 1,
+      "max": 120,
+      "step": 1,
+      "unit": "min",
+      "default": 10,
+      "driver": "kconfig",
+      "params": {
+        "file": "powerdevilrc",
+        "keys": [
+          { "group": ["AC", "Display"], "key": "TurnOffDisplayIdleTimeoutSec" },
+          { "group": ["Battery", "Display"], "key": "TurnOffDisplayIdleTimeoutSec" }
+        ],
+        "kind": "int",
+        "factor": 60,
+        "default": 600,
+        "after": ["powerdevil-reparse"]
+      }
+    },
+    {
+      "id": "sleepAfter",
+      "name": "Sleep after",
+      "group": "quiet",
+      "synonyms": ["suspend", "sleep timer", "computer goes to sleep", "laptop sleeps too soon", "standby", "hibernate timer"],
+      "type": "number",
+      "min": 5,
+      "max": 240,
+      "step": 5,
+      "unit": "min",
+      "default": 15,
+      "driver": "kconfig",
+      "params": {
+        "file": "powerdevilrc",
+        "keys": [
+          { "group": ["AC", "SuspendAndShutdown"], "key": "AutoSuspendIdleTimeoutSec" },
+          { "group": ["Battery", "SuspendAndShutdown"], "key": "AutoSuspendIdleTimeoutSec" }
+        ],
+        "kind": "int",
+        "factor": 60,
+        "default": 900,
+        "after": ["powerdevil-reparse"]
+      }
+    },
+    {
+      "id": "lockAfter",
+      "name": "Lock the screen after",
+      "group": "quiet",
+      "synonyms": ["lock screen", "screen lock timeout", "password after", "auto lock", "locks too soon", "lock timer"],
+      "type": "number",
+      "min": 1,
+      "max": 60,
+      "step": 1,
+      "unit": "min",
+      "default": 5,
+      "driver": "kconfig",
+      "params": {
+        "file": "kscreenlockerrc",
+        "group": "Daemon",
+        "key": "Timeout",
+        "kind": "int",
+        "default": 5,
+        "after": ["screensaver-configure"]
+      }
+    },
+    {
+      "id": "wifi",
+      "name": "Wi-Fi network",
+      "group": "connect",
+      "synonyms": ["wifi", "wi-fi", "wireless", "internet", "network", "connect to", "hotspot", "wlan"],
+      "type": "choice",
+      "optionsFrom": "wifi",
+      "keep": false,
+      "driver": "wifi"
+    },
+    {
+      "id": "bluetooth",
+      "name": "Bluetooth",
+      "group": "connect",
+      "synonyms": ["bluetooth on", "bluetooth off", "bt", "wireless headphones", "pair"],
+      "type": "toggle",
+      "driver": "bluetooth"
+    },
+    {
+      "id": "defaultBrowser",
+      "name": "Default browser",
+      "group": "apps",
+      "synonyms": ["web browser", "open links in", "browser", "links open in the wrong browser"],
+      "type": "choice",
+      "optionsFrom": "browsers",
+      "driver": "browser"
+    },
+    {
+      "id": "keyboardLayouts",
+      "name": "Keyboard layouts",
+      "group": "input",
+      "synonyms": ["keyboard language", "keyboard layout", "type in another language", "german keyboard", "us keyboard", "swiss keyboard", "french keyboard", "qwertz", "azerty"],
+      "type": "list",
+      "pattern": "^[a-z]{2,3}(\\([a-z0-9_]+\\))?$",
+      "maxItems": 4,
+      "driver": "keyboardLayouts"
+    },
+    {
+      "id": "timeZone",
+      "name": "Time zone",
+      "group": "system",
+      "level": "system",
+      "synonyms": ["timezone", "wrong time", "clock is wrong", "i moved", "travelling", "local time"],
+      "type": "choice",
+      "optionsFrom": "timezones",
+      "driver": "timeZone"
+    },
+    {
+      "id": "installApp",
+      "name": "Install an app",
+      "group": "system",
+      "level": "system",
+      "synonyms": ["install", "add a program", "get an app", "download app", "add software", "i need a program for", "install vlc", "app store"],
+      "type": "package",
+      "pattern": "^[A-Za-z0-9_][A-Za-z0-9_+.-]{0,79}$",
+      "driver": "installApp"
+    }
+  ]
+}

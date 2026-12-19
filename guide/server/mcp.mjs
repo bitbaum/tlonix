@@ -1,0 +1,66 @@
+#!/usr/bin/env node
+// A Model Context Protocol server over stdio that offers the model the
+// catalogue's tools and nothing else. It holds no state and no power of its
+// own: each call is passed to the running guide service over its private
+// socket ($XDG_RUNTIME_DIR, mode 0600), which validates it like any other.
+
+import { request } from "node:http";
+import { createInterface } from "node:readline";
+import { TOOLS } from "./model/tools.mjs";
+
+const SOCKET = process.env.TLONIX_GUIDE_SOCKET;
+const TOKEN = process.env.TLONIX_GUIDE_TOKEN;
+
+function send(msg) {
+  process.stdout.write(JSON.stringify(msg) + "\n");
+}
+
+function callService(name, args) {
+  return new Promise((resolve, reject) => {
+    const body = JSON.stringify({ name, args });
+    const req = request(
+      { socketPath: SOCKET, path: "/mcp/call", method: "POST", headers: { "content-type": "application/json", "x-guide-token": TOKEN, host: "localhost" } },
+      (res) => {
+        let data = "";
+        res.on("data", (c) => (data += c));
+        res.on("end", () => {
+          try {
+            resolve(JSON.parse(data));
+          } catch {
+            reject(new Error(`bad answer from the guide (${res.statusCode})`));
+          }
+        });
+      },
+    );
+    req.on("error", reject);
+    req.end(body);
+  });
+}
+
+const rl = createInterface({ input: process.stdin });
+rl.on("line", async (line) => {
+  let msg;
+  try {
+    msg = JSON.parse(line);
+  } catch {
+    return;
+  }
+  const { id, method, params } = msg;
+  if (id === undefined) return; // notifications
+  try {
+    if (method === "initialize") {
+      send({ jsonrpc: "2.0", id, result: { protocolVersion: params?.protocolVersion || "2025-06-18", capabilities: { tools: {} }, serverInfo: { name: "virgil", version: "0.1.0" } } });
+    } else if (method === "tools/list") {
+      send({ jsonrpc: "2.0", id, result: { tools: TOOLS } });
+    } else if (method === "tools/call") {
+      const r = await callService(params.name, params.arguments || {});
+      send({ jsonrpc: "2.0", id, result: { content: [{ type: "text", text: JSON.stringify(r.result ?? { error: r.error }) }], isError: Boolean(r.error) } });
+    } else if (method === "ping") {
+      send({ jsonrpc: "2.0", id, result: {} });
+    } else {
+      send({ jsonrpc: "2.0", id, error: { code: -32601, message: `no method ${method}` } });
+    }
+  } catch (e) {
+    send({ jsonrpc: "2.0", id, result: { content: [{ type: "text", text: e.message }], isError: true } });
+  }
+});
