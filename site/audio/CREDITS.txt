@@ -1,17 +1,18 @@
 Music on this site
 ==================
 
-34 recordings. Most are public-domain compositions (Bach, Satie, Chopin, Debussy,
-Grieg, Schubert, Suk); the pieces by Scott Buckley, Chris Zabriskie and Lee Rosevere
-are their own compositions, shared under CC BY 4.0. Each recording's licence was read
-on its source page on 2026-12-18 and is recorded below. Every file here was changed
-in the same way: re-encoded to MP3 (LAME VBR, 44.1 kHz stereo; measured averages
-between 41 and 119 kb/s, most between 75 and 100), metadata removed, leading and
-trailing silence trimmed, loudness evened out (EBU R128, -20 LUFS, true peak at most
--1.4 dBTP), a 1.5 s fade-in and a 3.5 s fade-out added.
-The site plays them only when a visitor presses play. The next piece is drawn by weighted
-chance from the hour, the weather, the season and the World on screen; a visitor can
-narrow it to genres or choose a piece by hand.
+78 recordings. Most are public-domain compositions (Bach, Satie, Chopin, Debussy,
+Grieg, Schubert, Suk, Gesualdo, Tallis, Ravel and others), some in recordings from
+before 1926 that are themselves in the public domain; the pieces by Scott Buckley,
+Chris Zabriskie and Lee Rosevere are their own compositions, shared under CC BY 4.0.
+Each recording's licence was read on its source page on 2026-12-18 and is recorded
+below. Every file here was changed in the same way: re-encoded to MP3 (LAME VBR, 44.1
+kHz stereo; measured averages between 41 and 119 kb/s, most between 75 and 100),
+metadata removed, leading and trailing silence trimmed, loudness evened out (EBU R128,
+-20 LUFS, true peak at most -1.4 dBTP), a 1.5 s fade-in and a 3.5 s fade-out added.
+The site plays them only when a visitor presses play. The next piece is drawn by
+weighted chance from the hour, the weather, the season and the World on screen; a
+visitor can narrow it to genres or choose a piece by hand.
 
 bach-goldberg-aria.mp3
   J. S. Bach, Goldberg Variations BWV 988: Aria
@@ -250,3 +251,337 @@ lee-rosevere-decompress.mp3
   Licence: CC BY 4.0
   https://creativecommons.org/licenses/by/4.0/
   Source: https://archive.org/details/leerosevere_musicforpodcasts_5
+
+gesualdo-tenebrae-omnes-amici-mei.mp3
+  Carlo Gesualdo, Tenebrae Responsoria (1611), Feria VI (Good Friday), Responsory 1:
+  Omnes amici mei
+  (respond and verse, published as two tracks, joined into one file)
+  Performed by Collegium Cantorum (album "Sjöberg | Gesualdo | Rheinberger", Jamendo,
+  2013)
+  Licence: CC BY-SA 3.0 (performance); composition public domain
+  https://creativecommons.org/licenses/by-sa/3.0/
+  Source: https://archive.org/details/jamendo-118892
+
+gesualdo-tenebrae-velum-templi.mp3
+  Carlo Gesualdo, Tenebrae Responsoria (1611), Feria VI (Good Friday), Responsory 2:
+  Velum templi
+  (respond and verse, published as two tracks, joined into one file)
+  Performed by Collegium Cantorum (album "Sjöberg | Gesualdo | Rheinberger", Jamendo,
+  2013)
+  Licence: CC BY-SA 3.0 (performance); composition public domain
+  https://creativecommons.org/licenses/by-sa/3.0/
+  Source: https://archive.org/details/jamendo-118892
+
+gesualdo-tenebrae-tamquam-ad-latronem.mp3
+  Carlo Gesualdo, Tenebrae Responsoria (1611), Feria VI (Good Friday), Responsory 4:
+  Tamquam ad latronem
+  Performed by Collegium Cantorum (album "Sjöberg | Gesualdo | Rheinberger", Jamendo,
+  2013)
+  Licence: CC BY-SA 3.0 (performance); composition public domain
+  https://creativecommons.org/licenses/by-sa/3.0/
+  Source: https://archive.org/details/jamendo-118892
+
+gesualdo-tenebrae-tenebrae-factae-sunt.mp3
+  Carlo Gesualdo, Tenebrae Responsoria (1611), Feria VI (Good Friday), Responsory 5:
+  Tenebrae factae sunt
+  Performed by Collegium Cantorum (album "Sjöberg | Gesualdo | Rheinberger", Jamendo,
+  2013)
+  Licence: CC BY-SA 3.0 (performance); composition public domain
+  https://creativecommons.org/licenses/by-sa/3.0/
+  Source: https://archive.org/details/jamendo-118892
+
+hildegard-o-frondens-virga.mp3
+  Hildegard von Bingen, "O frondens virga" (antiphon)
+  Sung live by Makemi (Wikimedia Commons user)
+  Licence: CC BY-SA 3.0 (performance; also GFDL); composition public domain
+  https://creativecommons.org/licenses/by-sa/3.0/
+  Note: the applause at the end of the recording was cut.
+  Source: https://commons.wikimedia.org/wiki/File:O_frondens.ogg
+
+notre-dame-breves-dies-hominis.mp3
+  Notre-Dame school (Léonin or Pérotin), conductus "Breves dies hominis" (c. 1200)
+  Sung live by Makemi (Wikimedia Commons user)
+  Licence: public domain (released by the performer, PD-self; composition PD-old)
+  Note: the applause at the end of the recording was cut.
+  Source: https://commons.wikimedia.org/wiki/File:Breves_dies_hominis.ogg
+
+tallis-lamentations-1.mp3
+  Thomas Tallis, Lamentations of Jeremiah I ("Incipit lamentatio")
+  Performed by The Tudor Consort, Wellington (album "Live in Concert", Free Music
+  Archive, 2010)
+  Licence: CC BY 3.0 (performance); composition public domain
+  https://creativecommons.org/licenses/by/3.0/
+  Source: https://freemusicarchive.org/music/The_Tudor_Consort/Live_in_Concert/07_Lamentations_I/
+
+lobo-versa-est-in-luctum.mp3
+  Alonso Lobo, "Versa est in luctum" (1602)
+  Performed by The Tudor Consort, Wellington (album "Live in Concert", Free Music
+  Archive, 2010)
+  Licence: CC BY 3.0 (performance); composition public domain
+  https://creativecommons.org/licenses/by/3.0/
+  Source: https://freemusicarchive.org/music/The_Tudor_Consort/Live_in_Concert/06_Versa_est_in_Luctum/
+
+satie-gnossienne-3.mp3
+  Erik Satie, Gnossienne No. 3
+  Performed by La Pianista, 2010
+  Licence: CC BY-SA 3.0 (performance); composition public domain
+  https://creativecommons.org/licenses/by-sa/3.0/
+  Source: https://commons.wikimedia.org/wiki/File:Gnossienne_3_(Satie).ogg
+
+satie-gnossienne-5.mp3
+  Erik Satie, Gnossienne No. 5
+  Performed by La Pianista, 2010
+  Licence: CC BY-SA 3.0 (performance); composition public domain
+  https://creativecommons.org/licenses/by-sa/3.0/
+  Source: https://commons.wikimedia.org/wiki/File:Gnossienne_5_(Satie).ogg
+
+satie-gnossienne-4.mp3
+  Erik Satie, Gnossienne No. 4
+  Performed by La Pianista, 2010
+  Licence: CC BY-SA 3.0 (performance); composition public domain
+  https://creativecommons.org/licenses/by-sa/3.0/
+  Source: https://commons.wikimedia.org/wiki/File:Gnossienne_4_(Satie).ogg
+
+satie-gymnopedie-3.mp3
+  Erik Satie, Gymnopédie No. 3
+  Performed by Teknopazzo (Wikimedia Commons user)
+  Licence: CC0 1.0
+  https://creativecommons.org/publicdomain/zero/1.0/
+  Source: https://commons.wikimedia.org/wiki/File:Gymnop%C3%A9die_no.3.ogg
+
+debussy-reflets-dans-l-eau.mp3
+  Claude Debussy, Images, Book 1: Reflets dans l'eau
+  Performed by Giorgi Latso, recorded 2017-05-13
+  Licence: CC BY-SA 4.0 (performance); composition public domain
+  https://creativecommons.org/licenses/by-sa/4.0/
+  Note: the applause at the end of the recording was cut.
+  Source: https://commons.wikimedia.org/wiki/File:Debussy_,_Reflets_dans_l%27eau.ogg
+
+ravel-oiseaux-tristes.mp3
+  Maurice Ravel, Miroirs: II. Oiseaux tristes
+  Performed by Olena Havyuk-Sheremet, Lviv Conservatory, recorded 2014-04-01
+  Licence: CC BY-SA 3.0 (performance); composition public domain
+  https://creativecommons.org/licenses/by-sa/3.0/
+  Source: https://commons.wikimedia.org/wiki/File:Maurice_Ravel_-_Miroirs_-_2._Oiseaux_tristes.flac
+
+ravel-la-vallee-des-cloches.mp3
+  Maurice Ravel, Miroirs: V. La vallée des cloches
+  Performed by Olena Havyuk-Sheremet, Lviv Conservatory, recorded 2014-04-01
+  Licence: CC BY-SA 3.0 (performance); composition public domain
+  https://creativecommons.org/licenses/by-sa/3.0/
+  Source: https://commons.wikimedia.org/wiki/File:Maurice_Ravel_-_Miroirs_-_5._La_vall%C3%A9e_des_cloches.flac
+
+ravel-valses-nobles-assez-lent.mp3
+  Maurice Ravel, Valses nobles et sentimentales: II. Assez lent
+  Performed by Judit Casals, Escola Superior de Música de Catalunya (ESMUC), 2023
+  Licence: CC BY-SA 4.0 (performance); composition public domain
+  https://creativecommons.org/licenses/by-sa/4.0/
+  Source: https://commons.wikimedia.org/wiki/File:Ravel_ValsesNoblesEtSentimentales_AssezLent_Esmuc.flac
+
+ravel-le-gibet.mp3
+  Maurice Ravel, Gaspard de la nuit: II. Le Gibet
+  Performed by OE1FEU (Wikimedia Commons user), recorded 2020-04-03
+  Licence: CC BY-SA 4.0 (performance); composition public domain
+  https://creativecommons.org/licenses/by-sa/4.0/
+  Source: https://commons.wikimedia.org/wiki/File:Maurice_Ravel-_Gaspard_de_la_Nuit-_II_Le_Gibet.flac
+
+bach-cello-suite-3-sarabande.mp3
+  J. S. Bach, Cello Suite No. 3 in C major, BWV 1009: Sarabande
+  Performed by John Michel, cello
+  Licence: CC BY-SA 3.0 (performance); composition public domain
+  https://creativecommons.org/licenses/by-sa/3.0/
+  Source: https://commons.wikimedia.org/wiki/File:JOHN_MICHEL_CELLO-J_S_BACH_CELLO_SUITE_3_in_C_Sarabande.ogg
+
+bach-cello-suite-1-prelude.mp3
+  J. S. Bach, Cello Suite No. 1 in G major, BWV 1007: Prelude
+  Performed by John Michel, cello
+  Licence: CC BY-SA 3.0 (performance); composition public domain
+  https://creativecommons.org/licenses/by-sa/3.0/
+  Source: https://commons.wikimedia.org/wiki/File:JOHN_MICHEL_CELLO-J_S_BACH_CELLO_SUITE_1_in_G_Prelude.ogg
+
+bach-cello-suite-1-sarabande.mp3
+  J. S. Bach, Cello Suite No. 1 in G major, BWV 1007: Sarabande
+  Performed by John Michel, cello
+  Licence: CC BY-SA 3.0 (performance); composition public domain
+  https://creativecommons.org/licenses/by-sa/3.0/
+  Source: https://commons.wikimedia.org/wiki/File:JOHN_MICHEL_CELLO-J_S_BACH_CELLO_SUITE_1_in_G_Sarabande.ogg
+
+haydn-lark-adagio.mp3
+  Joseph Haydn, String Quartet in D major, Op. 64 No. 5 "The Lark": II. Adagio
+  cantabile
+  Performed by the Musopen String Quartet (2012)
+  Licence: public domain (recording: PD-author, Musopen; composition: PD-old)
+  Source: https://commons.wikimedia.org/wiki/File:Haydn_-_String_Quartet,_Op._64_No._5_in_D_major_%27The_Lark%27_-_II._Adagio._Cantabile_(Musopen_String_Quartet).flac
+
+borodin-notturno.mp3
+  Alexander Borodin, String Quartet No. 2 in D major: III. Notturno (Andante)
+  Performed by the Musopen String Quartet (2012)
+  Licence: public domain (recording: PD-author, Musopen; composition: PD-old)
+  Source: https://commons.wikimedia.org/wiki/File:Borodin_-_String_Quartet_No._2_in_D_major_-_III._Notturno._Andante_(Musopen_String_Quartet).flac
+
+abing-erquan-yingyue.mp3
+  Abing (Hua Yanjun, 1893-1950), Erquan Yingyue ("The Moon Reflected in the Second
+  Spring"), for erhu
+  Performed by Zhang Peijian; recorded by David290
+  Licence: CC BY-SA 4.0 (performance); composition public domain
+  https://creativecommons.org/licenses/by-sa/4.0/
+  Source: https://commons.wikimedia.org/wiki/File:%E4%BA%8C%E6%B3%89%E6%98%A0%E6%9C%88.ogg
+
+yu-da-ba-jiao.mp3
+  Cantonese folk tune "Yu Da Ba Jiao" ("Rain on the Banana Leaves"), arranged by Qiu
+  Hechou (1880-1942) in 1917
+  Performed by Zhang Peijian; recorded by David290
+  Licence: CC BY-SA 4.0 (performance); composition public domain
+  https://creativecommons.org/licenses/by-sa/4.0/
+  Source: https://commons.wikimedia.org/wiki/File:%E9%9B%A8%E6%89%93%E8%8A%AD%E8%95%89.ogg
+
+gokul-gaav-ke-choriwa.mp3
+  Traditional Hindustani song, "Gokul Gaav Ke Choriwa"
+  Sung by Fazal Hussain Khan; recorded by William Sinkler Darby in Lahore, 1904
+  (Gramophone 2-12765)
+  Licence: public domain (recording published 1904; traditional song)
+  Note: band-limited to 50 Hz - 5 kHz to soften the surface noise of the disc.
+  Source: https://commons.wikimedia.org/wiki/File:Gokul_Gaav_Ke_Choriwa_(1904).ogg
+
+fisk-swing-low-sweet-chariot.mp3
+  Traditional spiritual, "Swing Low, Sweet Chariot" (attributed to Wallace Willis)
+  Sung by the Fisk University Jubilee Singers (Victor, matrix B-8420, recorded
+  1909-12-01; Library of Congress National Jukebox)
+  Licence: public domain (recording published 1909; traditional song)
+  Note: band-limited to 50 Hz - 5 kHz to soften the surface noise of the disc.
+  Source: https://archive.org/details/loc-jukebox-128141-swing-low-sweet-chariot
+
+lua-kaili-kilima-waltz.mp3
+  "Kilima Waltz", traditional Hawaiian (no composer credited)
+  Played by Pale K. Lua and David K. Kaili, Hawaiian guitars (Victor, recorded
+  1914-12-18; Library of Congress National Jukebox)
+  Licence: public domain (recording published 1914/1915)
+  Note: band-limited to 50 Hz - 5 kHz to soften the surface noise of the disc.
+  Source: https://archive.org/details/loc-jukebox-11886-kilima-waltz
+
+sergo-tel-duduk-improvisation.mp3
+  SERGO.TEL, "duduk-improvisation2" (album "April", Jamendo, 2010)
+  Performed by SERGO.TEL, duduk
+  Licence: CC BY 3.0
+  https://creativecommons.org/licenses/by/3.0/
+  Source: https://commons.wikimedia.org/wiki/File:SERGO.TEL_-_April_-_duduk-improvisation2.ogg
+
+scarborough-fair.mp3
+  Traditional English ballad, "Scarborough Fair"
+  Sung by Makemi (Wikimedia Commons user), 2007
+  Licence: CC BY-SA 3.0 (performance; also GFDL); song traditional
+  https://creativecommons.org/licenses/by-sa/3.0/
+  Source: https://commons.wikimedia.org/wiki/File:Scarborough_Fair.ogg
+
+whiteman-japanese-sandman.mp3
+  Richard A. Whiting (music) and Raymond B. Egan (words), "The Japanese Sandman"
+  (1920), instrumental
+  Played by Paul Whiteman and His Ambassador Orchestra (Victor, matrix B-24390,
+  recorded 1920-08-19; Library of Congress National Jukebox)
+  Licence: public domain (recording published 1920; composer died 1938, lyricist 1952)
+  Note: band-limited to 50 Hz - 5 kHz to soften the surface noise of the disc.
+  Source: https://archive.org/details/loc-jukebox-37787-the-japanese-sandman
+
+joseph-c-smith-rose-room.mp3
+  Art Hickman (music) and Harry Williams (words), "Rose Room" (1917), instrumental
+  Played by Joseph C. Smith's Orchestra (Victor, matrix B-21882, recorded 1918-06-03;
+  Library of Congress National Jukebox)
+  Licence: public domain (recording published 1918; composer died 1930, lyricist 1922)
+  Note: band-limited to 50 Hz - 5 kHz to soften the surface noise of the disc.
+  Source: https://archive.org/details/loc-jukebox-29018-rose-room
+
+georgians-old-fashioned-love.mp3
+  James P. Johnson (music) and Cecil Mack (words), "Old Fashioned Love" (1923),
+  instrumental
+  Played by The Georgians, Frank Guarente, leader (Columbia, matrix 81361, recorded
+  1923-11-17; Library of Congress National Jukebox)
+  Licence: public domain (recording published 1923; composer died 1955, lyricist 1944)
+  Note: band-limited to 50 Hz - 5 kHz to soften the surface noise of the disc.
+  Source: https://archive.org/details/loc-jukebox-672187-old-fashioned-love
+
+ferera-franchini-till-we-meet-again.mp3
+  Richard A. Whiting (music) and Raymond B. Egan (words), "Till We Meet Again" (1918),
+  instrumental
+  Played by Frank Ferera and Anthony Franchini, Hawaiian guitars (Columbia, matrix
+  79132, recorded 1920-04-20; Library of Congress National Jukebox)
+  Licence: public domain (recording published 1920; composer died 1938, lyricist 1952)
+  Note: band-limited to 50 Hz - 5 kHz to soften the surface noise of the disc.
+  Source: https://archive.org/details/loc-jukebox-663517-till-we-meet-again
+
+louise-ferera-moe-uhane-waltz.mp3
+  "Moe Uhane Waltz", Hawaiian (no composer credited)
+  Played by Helen Louise and Frank Ferera, Hawaiian guitars (Victor, recorded
+  1915-10-05; Library of Congress National Jukebox)
+  Licence: public domain (recording published 1915/1916)
+  Note: band-limited to 50 Hz - 5 kHz to soften the surface noise of the disc.
+  Source: https://archive.org/details/loc-jukebox-15050-moe-uhane-waltz
+
+scott-buckley-cirrus.mp3
+  Scott Buckley, Cirrus (2023)
+  Performed by Scott Buckley
+  Licence: CC BY 4.0
+  https://creativecommons.org/licenses/by/4.0/
+  Source: https://www.scottbuckley.com.au/library/cirrus/
+
+scott-buckley-decoherence.mp3
+  Scott Buckley, Decoherence (2022)
+  Performed by Scott Buckley
+  Licence: CC BY 4.0
+  https://creativecommons.org/licenses/by/4.0/
+  Source: https://www.scottbuckley.com.au/library/decoherence/
+
+scott-buckley-meanwhile.mp3
+  Scott Buckley, Meanwhile (2025)
+  Performed by Scott Buckley
+  Licence: CC BY 4.0
+  https://creativecommons.org/licenses/by/4.0/
+  Source: https://www.scottbuckley.com.au/library/meanwhile/
+
+scott-buckley-there-is-a-place.mp3
+  Scott Buckley, There Is a Place (2019)
+  Performed by Scott Buckley
+  Licence: CC BY 4.0
+  https://creativecommons.org/licenses/by/4.0/
+  Source: https://www.scottbuckley.com.au/library/there-is-a-place/
+
+chris-zabriskie-readers-do-you-read.mp3
+  Chris Zabriskie, Readers! Do You Read? (from the album "Reappear", 2012)
+  Performed by Chris Zabriskie
+  Licence: CC BY 4.0
+  https://creativecommons.org/licenses/by/4.0/
+  Source: https://chriszabriskie.com/reappear/
+
+chris-zabriskie-is-that-you-or-are-you-you.mp3
+  Chris Zabriskie, Is That You or Are You You? (from the album "Reappear", 2012)
+  Performed by Chris Zabriskie
+  Licence: CC BY 4.0
+  https://creativecommons.org/licenses/by/4.0/
+  Source: https://chriszabriskie.com/reappear/
+
+chris-zabriskie-cylinder-two.mp3
+  Chris Zabriskie, Cylinder Two (from the album "Cylinders", 2014)
+  Performed by Chris Zabriskie
+  Licence: CC BY 4.0
+  https://creativecommons.org/licenses/by/4.0/
+  Source: https://chriszabriskie.com/cylinders/
+
+lee-rosevere-featherlight.mp3
+  Lee Rosevere, Featherlight (from "Music For Podcasts", 2015)
+  Performed by Lee Rosevere
+  Licence: CC BY 3.0
+  https://creativecommons.org/licenses/by/3.0/
+  Source: https://archive.org/details/MusicForPodcasts01
+
+lee-rosevere-thoughtful.mp3
+  Lee Rosevere, Thoughtful (from "Music For Podcasts 2", 2016)
+  Performed by Lee Rosevere
+  Licence: CC BY 3.0
+  https://creativecommons.org/licenses/by/3.0/
+  Source: https://archive.org/details/MusicForPodcasts02
+
+lee-rosevere-how-i-used-to-see-the-stars.mp3
+  Lee Rosevere, How I Used To See The Stars (from "Music For Podcasts 4", 2017)
+  Performed by Lee Rosevere
+  Licence: CC BY 3.0
+  https://creativecommons.org/licenses/by/3.0/
+  Source: https://archive.org/details/MusicForPodcasts04
