@@ -1,34 +1,69 @@
 // A model on this machine, through Ollama's HTTP API on 127.0.0.1. Nothing
 // said to Virgil leaves the computer. The model gets the same six catalogue
 // tools as every other provider; the guide service runs them.
+//
+// Made for a laptop's processor, where every token counts:
+//   - its instructions never change, so Ollama reads them once (warm) and
+//     reuses what it read for every wish that starts the same way;
+//   - what changes per wish (the likely settings and their values now) comes
+//     with the wish, a few dozen tokens (hint);
+//   - the model stays loaded while the session runs on mains power, and for
+//     ten minutes after the last wish on battery;
+//   - the first change is the answer: after preview there is no second round
+//     for a sentence, the window says what changed.
 
+import { readdir, readFile } from "node:fs/promises";
+import { join } from "node:path";
 import { TOOLS } from "./tools.mjs";
 
-// A small model follows the last thing it read: without this it writes the
-// line and changes nothing.
-const LOCAL = `
-
-Every wish about the computer: call preview straight away, with 1 to 5 settings from the list and values inside their ranges; a mood (autumn, calm, cosy) is colours, warmth, brightness, the World. You do not need the current values. Only after preview has answered, write the one line. Answering without calling preview changes nothing, so it is wrong.`;
-
-const NUDGE = "That changed nothing yet. Call preview now with the changes for my wish, then write the one line.";
-const REFUSAL = /\b(no setting|cannot|can't|can not|not able|unable|isn't possible|not possible)\b/i;
+const NUDGE = "That changed nothing yet. Call preview now for my wish.";
+// Only "no setting fits" is an answer; a small model's reflexive "I can't assist" is asked once more.
+const REFUSAL = /\bno (setting|mood)\b/i;
+const CHANGES = new Set(["preview", "propose_system_change", "undo", "keep"]);
 
 // Room for the instructions, the tools and four rounds of tool results.
-const OPTIONS = { temperature: 0.2, num_ctx: 8192 };
+// num_predict: a tool call is a few dozen tokens; a small model that starts
+// to ramble is cut off instead of keeping the processor busy for a minute.
+const OPTIONS = { temperature: 0, num_ctx: 4096, num_predict: 96 };
 
 const asFunctions = () => TOOLS.map((t) => ({ type: "function", function: { name: t.name, description: t.description, parameters: t.inputSchema } }));
 
+/** On mains power (or a desktop with no battery): stay loaded. On battery: let go after ten minutes. */
+export async function onMains(dir = "/sys/class/power_supply") {
+  try {
+    const supplies = await readdir(dir);
+    let battery = false;
+    for (const s of supplies) {
+      const type = (await readFile(join(dir, s, "type"), "utf8").catch(() => "")).trim();
+      if (type === "Battery") battery = true;
+      if (type === "Mains" && (await readFile(join(dir, s, "online"), "utf8").catch(() => "0")).trim() === "1") return true;
+    }
+    return !battery;
+  } catch {
+    return true;
+  }
+}
+
 export class Ollama {
-  /** url: Ollama's address; model: its tag; runTool(name, args) runs a catalogue tool. */
-  constructor({ url = "http://127.0.0.1:11434", model, systemPrompt, runTool, log = () => {}, fetch: f = fetch }) {
+  /**
+   * url: Ollama's address; model: its tag; runTool(name, args) runs a
+   * catalogue tool; hint(text) adds what the matcher knows to the wish.
+   */
+  constructor({ url = "http://127.0.0.1:11434", model, systemPrompt, runTool, hint = async () => "", log = () => {}, fetch: f = fetch, mains = onMains }) {
     this.url = url.replace(/\/$/, "");
     this.model = model;
     this.system = systemPrompt;
     this.runTool = runTool;
+    this.hint = hint;
     this.log = log;
     this.fetch = f;
+    this.mains = mains;
     this.history = [];
     this.ctl = null;
+  }
+
+  async keepAlive() {
+    return (await this.mains()) ? -1 : "10m";
   }
 
   /** Is the service up and the model there? */
@@ -43,27 +78,27 @@ export class Ollama {
     }
   }
 
-  /**
-   * Load the model and read the instructions and tools once, so the first
-   * wish only reads itself: on a laptop's processor the instructions alone
-   * take most of a minute, and Ollama keeps what it has read for the next
-   * request that starts the same way.
-   */
-  warm() {
+  /** Load the model and read the instructions and tools once, so a wish only reads itself. */
+  async warm() {
     return this.fetch(`${this.url}/api/chat`, {
       method: "POST",
       body: JSON.stringify({
         model: this.model,
-        messages: [{ role: "system", content: this.system + LOCAL }, { role: "user", content: "." }],
+        messages: [{ role: "system", content: this.system }, { role: "user", content: "." }],
         tools: asFunctions(),
         stream: false,
         think: false,
-        keep_alive: "30m",
+        keep_alive: await this.keepAlive(),
         options: { ...OPTIONS, num_predict: 1 },
       }),
     })
       .then((r) => r.text())
       .catch(() => {});
+  }
+
+  /** Let the model go (the session ends). */
+  async close() {
+    await this.fetch(`${this.url}/api/generate`, { method: "POST", body: JSON.stringify({ model: this.model, keep_alive: 0 }), signal: AbortSignal.timeout(2000) }).catch(() => {});
   }
 
   stop() {
@@ -77,14 +112,16 @@ export class Ollama {
     let said = "";
     let changed = false;
     let nudged = false;
-    const messages = [{ role: "system", content: this.system + LOCAL }, ...this.history.slice(-8), { role: "user", content: text }];
+    const extra = await this.hint(text).catch(() => "");
+    const messages = [{ role: "system", content: this.system }, ...this.history.slice(-6), { role: "user", content: text + extra }];
+    const keep_alive = await this.keepAlive();
     this.ctl = new AbortController();
     try {
       for (let round = 0; round < 4; round++) {
         const r = await this.fetch(`${this.url}/api/chat`, {
           method: "POST",
           signal: this.ctl.signal,
-          body: JSON.stringify({ model: this.model, messages, tools: asFunctions(), stream: true, think: false, keep_alive: "30m", options: OPTIONS }),
+          body: JSON.stringify({ model: this.model, messages, tools: asFunctions(), stream: true, think: false, keep_alive, options: OPTIONS }),
         });
         if (!r.ok) throw new Error(`the local model answered ${r.status}: ${(await r.text()).slice(0, 200)}`);
         let content = "";
@@ -121,21 +158,25 @@ export class Ollama {
           }
           break;
         }
+        let failed = false;
         for (const c of calls) {
           const name = c.function?.name;
           let args = c.function?.arguments ?? {};
           if (typeof args === "string") args = JSON.parse(args || "{}");
           firstTool ??= Date.now() - at;
-          if (name === "preview" || name === "propose_system_change" || name === "undo" || name === "keep") changed = true;
           onEvent({ type: "tool", name, input: args });
           let result;
           try {
             result = await this.runTool(name, args);
+            if (CHANGES.has(name)) changed = true;
           } catch (e) {
+            failed = true;
             result = { error: e.message };
           }
           messages.push({ role: "tool", content: JSON.stringify(result), tool_name: name });
         }
+        // The change is the answer; the window says exactly what it was.
+        if (changed && !failed) break;
       }
       this.history.push({ role: "user", content: text }, { role: "assistant", content: said });
       return { ok: true, text: said, firstToken, firstTool, ms: Date.now() - at };

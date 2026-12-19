@@ -1,0 +1,1463 @@
+{
+ "spec": "Moods: one wish, several settings at once. Each value is one the catalogue accepts; {\"by\": n} moves a number from where it was; {\"next\": true} takes the next choice. Synonyms are English; i18n holds the same wish in other languages, matched the same way.",
+ "moods": [
+  {
+   "id": "dark-forest",
+   "name": "Dark forest",
+   "synonyms": [
+    "dark forest",
+    "forest",
+    "woods",
+    "woodland",
+    "deep woods",
+    "neuron forest"
+   ],
+   "changes": {
+    "theme": "dark",
+    "accent": "#8FB08A",
+    "world": "neurons",
+    "nightLight": true,
+    "nightLightWarmth": 3400,
+    "brightness": {
+     "by": -15
+    }
+   },
+   "i18n": {
+    "de": [
+     "dunkler wald",
+     "wald"
+    ],
+    "fr": [
+     "foret sombre",
+     "foret"
+    ],
+    "es": [
+     "bosque oscuro",
+     "bosque"
+    ],
+    "pt": [
+     "floresta escura",
+     "floresta"
+    ]
+   }
+  },
+  {
+   "id": "autumn",
+   "name": "Autumn",
+   "synonyms": [
+    "fall",
+    "autumnal",
+    "october",
+    "november",
+    "harvest",
+    "golden leaves",
+    "forking paths",
+    "garden of forking paths"
+   ],
+   "changes": {
+    "accent": "#E8C07A",
+    "world": "forking",
+    "nightLight": true,
+    "nightLightWarmth": 3400
+   },
+   "i18n": {
+    "de": [
+     "herbst"
+    ],
+    "fr": [
+     "automne"
+    ],
+    "es": [
+     "otono"
+    ],
+    "pt": [
+     "outono"
+    ]
+   }
+  },
+  {
+   "id": "cosy-evening",
+   "name": "Cosy evening",
+   "synonyms": [
+    "cosy",
+    "cozy",
+    "cosy evening",
+    "cozy evening",
+    "hygge",
+    "snug",
+    "fireside",
+    "candlelight",
+    "by the fire"
+   ],
+   "changes": {
+    "theme": "dark",
+    "accent": "#E8C07A",
+    "nightLight": true,
+    "nightLightWarmth": 3000,
+    "brightness": {
+     "by": -20
+    },
+    "animationSpeed": 2
+   },
+   "i18n": {
+    "de": [
+     "gemutlich",
+     "gemutlicher abend"
+    ],
+    "fr": [
+     "soiree douce",
+     "douillet"
+    ],
+    "es": [
+     "acogedor",
+     "noche acogedora"
+    ],
+    "pt": [
+     "aconchegante",
+     "noite aconchegante"
+    ]
+   }
+  },
+  {
+   "id": "focus",
+   "name": "Focus",
+   "synonyms": [
+    "focus",
+    "concentrate",
+    "concentration",
+    "deep work",
+    "get work done",
+    "productive",
+    "work quietly"
+   ],
+   "changes": {
+    "doNotDisturb": true,
+    "animationSpeed": 0.5,
+    "world": "drawn"
+   },
+   "i18n": {
+    "de": [
+     "fokus",
+     "konzentrieren"
+    ],
+    "fr": [
+     "concentration",
+     "se concentrer"
+    ],
+    "es": [
+     "concentracion",
+     "enfoque"
+    ],
+    "pt": [
+     "foco",
+     "concentracao"
+    ]
+   }
+  },
+  {
+   "id": "less-distracting",
+   "name": "Less distracting",
+   "synonyms": [
+    "less distracting",
+    "fewer distractions",
+    "no distractions",
+    "distraction free",
+    "declutter",
+    "stop distracting me",
+    "too busy"
+   ],
+   "changes": {
+    "doNotDisturb": true,
+    "animationSpeed": 0,
+    "world": "drawn",
+    "panelHiding": "autohide"
+   },
+   "i18n": {
+    "de": [
+     "weniger ablenkung"
+    ],
+    "fr": [
+     "moins de distractions"
+    ],
+    "es": [
+     "menos distracciones"
+    ],
+    "pt": [
+     "menos distracoes"
+    ]
+   }
+  },
+  {
+   "id": "cinema",
+   "name": "Cinema",
+   "synonyms": [
+    "cinema",
+    "movie",
+    "movie night",
+    "film",
+    "watch a film",
+    "watch a movie",
+    "theatre",
+    "theater"
+   ],
+   "changes": {
+    "theme": "dark",
+    "doNotDisturb": true,
+    "panelHiding": "autohide",
+    "nightLight": false
+   },
+   "i18n": {
+    "de": [
+     "kino",
+     "filmabend"
+    ],
+    "fr": [
+     "cinema",
+     "soiree film"
+    ],
+    "es": [
+     "cine",
+     "noche de cine"
+    ],
+    "pt": [
+     "cinema",
+     "noite de cinema"
+    ]
+   }
+  },
+  {
+   "id": "beach",
+   "name": "Beach",
+   "synonyms": [
+    "beach",
+    "seaside",
+    "ocean",
+    "sea",
+    "holiday",
+    "vacation",
+    "by the sea",
+    "wheel over the sea"
+   ],
+   "changes": {
+    "theme": "light",
+    "accent": "#7FE0D0",
+    "world": "rotorelief",
+    "nightLight": false,
+    "brightness": {
+     "by": 15
+    }
+   },
+   "i18n": {
+    "de": [
+     "strand",
+     "meer"
+    ],
+    "fr": [
+     "plage",
+     "mer"
+    ],
+    "es": [
+     "playa",
+     "mar"
+    ],
+    "pt": [
+     "praia",
+     "mar"
+    ]
+   }
+  },
+  {
+   "id": "summer",
+   "name": "Summer",
+   "synonyms": [
+    "summer",
+    "sunny",
+    "sunny day",
+    "hot day",
+    "july",
+    "august"
+   ],
+   "changes": {
+    "theme": "light",
+    "accent": "#E8C07A",
+    "world": "playa",
+    "nightLight": false,
+    "brightness": {
+     "by": 10
+    }
+   },
+   "i18n": {
+    "de": [
+     "sommer"
+    ],
+    "fr": [
+     "ete"
+    ],
+    "es": [
+     "verano"
+    ],
+    "pt": [
+     "verao"
+    ]
+   }
+  },
+  {
+   "id": "rainy-day",
+   "name": "Rainy day",
+   "synonyms": [
+    "rainy",
+    "rain",
+    "rainy day",
+    "rainy sunday",
+    "grey day",
+    "gray day",
+    "drizzle",
+    "storm",
+    "stormy"
+   ],
+   "changes": {
+    "theme": "dark",
+    "accent": "#8FA8D8",
+    "world": "lake",
+    "nightLight": true,
+    "nightLightWarmth": 4000,
+    "brightness": {
+     "by": -10
+    },
+    "animationSpeed": 2
+   },
+   "i18n": {
+    "de": [
+     "regen",
+     "regnerisch",
+     "regentag"
+    ],
+    "fr": [
+     "pluie",
+     "pluvieux"
+    ],
+    "es": [
+     "lluvia",
+     "lluvioso"
+    ],
+    "pt": [
+     "chuva",
+     "chuvoso"
+    ]
+   }
+  },
+  {
+   "id": "library",
+   "name": "Library",
+   "synonyms": [
+    "library",
+    "reading room",
+    "books",
+    "study",
+    "studying",
+    "scholar",
+    "library of babel",
+    "babel",
+    "borges"
+   ],
+   "changes": {
+    "accent": "#E8C07A",
+    "world": "babel",
+    "textSize": {
+     "by": 1
+    },
+    "doNotDisturb": true
+   },
+   "i18n": {
+    "de": [
+     "bibliothek",
+     "lernen"
+    ],
+    "fr": [
+     "bibliotheque",
+     "etudier"
+    ],
+    "es": [
+     "biblioteca",
+     "estudiar"
+    ],
+    "pt": [
+     "biblioteca",
+     "estudar"
+    ]
+   }
+  },
+  {
+   "id": "space",
+   "name": "Space",
+   "synonyms": [
+    "space",
+    "outer space",
+    "stars",
+    "starry",
+    "starry night",
+    "cosmos",
+    "galaxy",
+    "universe",
+    "astronaut",
+    "lake of stars"
+   ],
+   "changes": {
+    "theme": "dark",
+    "accent": "#8FA8D8",
+    "world": "lake",
+    "brightness": {
+     "by": -10
+    }
+   },
+   "i18n": {
+    "de": [
+     "weltall",
+     "sterne"
+    ],
+    "fr": [
+     "espace",
+     "etoiles"
+    ],
+    "es": [
+     "espacio",
+     "estrellas"
+    ],
+    "pt": [
+     "espaco",
+     "estrelas"
+    ]
+   }
+  },
+  {
+   "id": "minimal",
+   "name": "Minimal",
+   "synonyms": [
+    "minimal",
+    "minimalist",
+    "clean",
+    "simple",
+    "plain",
+    "zen",
+    "bare",
+    "quiet desktop"
+   ],
+   "changes": {
+    "accent": "#D9D9DE",
+    "world": "drawn",
+    "animationSpeed": 0.5,
+    "panelHiding": "autohide"
+   },
+   "i18n": {
+    "de": [
+     "minimalistisch",
+     "schlicht"
+    ],
+    "fr": [
+     "minimaliste",
+     "epure"
+    ],
+    "es": [
+     "minimalista",
+     "sencillo"
+    ],
+    "pt": [
+     "minimalista",
+     "simples"
+    ]
+   }
+  },
+  {
+   "id": "warm",
+   "name": "Warm",
+   "synonyms": [
+    "warm",
+    "warm colours",
+    "warm colors",
+    "warmer colours",
+    "toasty",
+    "golden",
+    "warmer in the evening",
+    "warmer evenings",
+    "warm evening light",
+    "warmer at night"
+   ],
+   "changes": {
+    "accent": "#E8C07A",
+    "nightLight": true,
+    "nightLightWarmth": 3400
+   },
+   "i18n": {
+    "de": [
+     "warm"
+    ],
+    "fr": [
+     "chaud",
+     "chaleureux"
+    ],
+    "es": [
+     "calido"
+    ],
+    "pt": [
+     "quente"
+    ]
+   }
+  },
+  {
+   "id": "cold",
+   "name": "Cold",
+   "synonyms": [
+    "cold",
+    "cool",
+    "cool colours",
+    "cool colors",
+    "icy",
+    "crisp",
+    "frosty",
+    "blue"
+   ],
+   "changes": {
+    "accent": "#8FA8D8",
+    "nightLight": false
+   },
+   "i18n": {
+    "de": [
+     "kalt",
+     "kuhl"
+    ],
+    "fr": [
+     "froid",
+     "frais"
+    ],
+    "es": [
+     "frio",
+     "fresco"
+    ],
+    "pt": [
+     "frio",
+     "fresco"
+    ]
+   }
+  },
+  {
+   "id": "brighter",
+   "name": "Brighter",
+   "synonyms": [
+    "brighter",
+    "more light",
+    "lighter",
+    "cant see",
+    "hard to see",
+    "not bright enough"
+   ],
+   "changes": {
+    "theme": "light",
+    "brightness": {
+     "by": 20
+    }
+   },
+   "i18n": {
+    "de": [
+     "heller"
+    ],
+    "fr": [
+     "plus clair",
+     "plus lumineux"
+    ],
+    "es": [
+     "mas claro",
+     "mas brillante"
+    ],
+    "pt": [
+     "mais claro",
+     "mais brilhante"
+    ]
+   }
+  },
+  {
+   "id": "calmer",
+   "name": "Calmer",
+   "synonyms": [
+    "calmer",
+    "calm",
+    "relax",
+    "relaxed",
+    "relaxing",
+    "soothing",
+    "peaceful",
+    "gentle",
+    "tranquil",
+    "serene",
+    "slow down"
+   ],
+   "changes": {
+    "accent": "#C98A9B",
+    "animationSpeed": 2,
+    "nightLight": true,
+    "nightLightWarmth": 4000,
+    "brightness": {
+     "by": -10
+    },
+    "doNotDisturb": true
+   },
+   "i18n": {
+    "de": [
+     "ruhig",
+     "ruhiger",
+     "entspannt"
+    ],
+    "fr": [
+     "calme",
+     "apaisant"
+    ],
+    "es": [
+     "tranquilo",
+     "relajado"
+    ],
+    "pt": [
+     "calmo",
+     "relaxado"
+    ]
+   }
+  },
+  {
+   "id": "night-owl",
+   "name": "Night owl",
+   "synonyms": [
+    "night owl",
+    "late night",
+    "midnight",
+    "up late",
+    "working late",
+    "nocturnal",
+    "owl"
+   ],
+   "changes": {
+    "theme": "dark",
+    "nightLight": true,
+    "nightLightWarmth": 2800,
+    "brightness": {
+     "by": -25
+    }
+   },
+   "i18n": {
+    "de": [
+     "nachteule",
+     "spat in der nacht"
+    ],
+    "fr": [
+     "couche tard",
+     "tard le soir"
+    ],
+    "es": [
+     "noctambulo",
+     "de madrugada"
+    ],
+    "pt": [
+     "coruja",
+     "madrugada"
+    ]
+   }
+  },
+  {
+   "id": "presentation",
+   "name": "Presentation",
+   "synonyms": [
+    "presentation",
+    "presenting",
+    "projector",
+    "demo",
+    "screen share",
+    "share my screen",
+    "meeting",
+    "video call"
+   ],
+   "changes": {
+    "theme": "light",
+    "doNotDisturb": true,
+    "brightness": 100,
+    "textSize": {
+     "by": 2
+    },
+    "nightLight": false,
+    "animationSpeed": 1
+   },
+   "i18n": {
+    "de": [
+     "prasentation",
+     "vortrag"
+    ],
+    "fr": [
+     "presentation",
+     "reunion"
+    ],
+    "es": [
+     "presentacion",
+     "reunion"
+    ],
+    "pt": [
+     "apresentacao",
+     "reuniao"
+    ]
+   }
+  },
+  {
+   "id": "reading",
+   "name": "Reading",
+   "synonyms": [
+    "reading",
+    "read",
+    "read a book",
+    "ebook",
+    "article",
+    "long read",
+    "easier to read"
+   ],
+   "changes": {
+    "textSize": {
+     "by": 2
+    },
+    "nightLight": true,
+    "nightLightWarmth": 4200,
+    "doNotDisturb": true
+   },
+   "i18n": {
+    "de": [
+     "lesen"
+    ],
+    "fr": [
+     "lecture",
+     "lire"
+    ],
+    "es": [
+     "lectura",
+     "leer"
+    ],
+    "pt": [
+     "leitura",
+     "ler"
+    ]
+   }
+  },
+  {
+   "id": "easy-on-the-eyes",
+   "name": "Easy on the eyes",
+   "synonyms": [
+    "easy on the eyes",
+    "eye strain",
+    "tired eyes",
+    "eyes hurt",
+    "sore eyes",
+    "headache",
+    "too bright",
+    "glare"
+   ],
+   "changes": {
+    "theme": "dark",
+    "nightLight": true,
+    "nightLightWarmth": 4000,
+    "brightness": {
+     "by": -15
+    },
+    "textSize": {
+     "by": 1
+    }
+   },
+   "i18n": {
+    "de": [
+     "augen schonen",
+     "mude augen"
+    ],
+    "fr": [
+     "yeux fatigues"
+    ],
+    "es": [
+     "ojos cansados"
+    ],
+    "pt": [
+     "olhos cansados"
+    ]
+   }
+  },
+  {
+   "id": "sunrise",
+   "name": "Sunrise",
+   "synonyms": [
+    "sunrise",
+    "dawn",
+    "morning",
+    "good morning",
+    "daybreak",
+    "early morning"
+   ],
+   "changes": {
+    "theme": "light",
+    "accent": "#C98A9B",
+    "nightLight": false,
+    "brightness": {
+     "by": 10
+    }
+   },
+   "i18n": {
+    "de": [
+     "sonnenaufgang",
+     "morgen"
+    ],
+    "fr": [
+     "lever du soleil",
+     "matin"
+    ],
+    "es": [
+     "amanecer",
+     "manana"
+    ],
+    "pt": [
+     "nascer do sol",
+     "manha"
+    ]
+   }
+  },
+  {
+   "id": "sunset",
+   "name": "Sunset",
+   "synonyms": [
+    "sunset",
+    "dusk",
+    "golden hour",
+    "twilight",
+    "evening glow",
+    "evening"
+   ],
+   "changes": {
+    "accent": "#C98A9B",
+    "world": "rotorelief",
+    "nightLight": true,
+    "nightLightWarmth": 3600
+   },
+   "i18n": {
+    "de": [
+     "sonnenuntergang",
+     "abend"
+    ],
+    "fr": [
+     "coucher de soleil",
+     "crepuscule"
+    ],
+    "es": [
+     "atardecer",
+     "puesta de sol"
+    ],
+    "pt": [
+     "por do sol",
+     "entardecer"
+    ]
+   }
+  },
+  {
+   "id": "winter",
+   "name": "Winter",
+   "synonyms": [
+    "winter",
+    "snow",
+    "snowy",
+    "frost",
+    "december",
+    "january"
+   ],
+   "changes": {
+    "theme": "light",
+    "accent": "#D9D9DE",
+    "nightLight": true,
+    "nightLightWarmth": 4500
+   },
+   "i18n": {
+    "de": [
+     "winter",
+     "schnee"
+    ],
+    "fr": [
+     "hiver",
+     "neige"
+    ],
+    "es": [
+     "invierno",
+     "nieve"
+    ],
+    "pt": [
+     "inverno",
+     "neve"
+    ]
+   }
+  },
+  {
+   "id": "spring",
+   "name": "Spring",
+   "synonyms": [
+    "spring",
+    "springtime",
+    "blossom",
+    "bloom",
+    "april",
+    "fresh"
+   ],
+   "changes": {
+    "theme": "light",
+    "accent": "#8FB08A",
+    "world": "garden",
+    "nightLight": false
+   },
+   "i18n": {
+    "de": [
+     "fruhling"
+    ],
+    "fr": [
+     "printemps"
+    ],
+    "es": [
+     "primavera"
+    ],
+    "pt": [
+     "primavera"
+    ]
+   }
+  },
+  {
+   "id": "bedtime",
+   "name": "Bedtime",
+   "synonyms": [
+    "bedtime",
+    "sleepy",
+    "going to bed",
+    "before bed",
+    "wind down",
+    "winding down",
+    "night night"
+   ],
+   "changes": {
+    "theme": "dark",
+    "nightLight": true,
+    "nightLightWarmth": 2400,
+    "brightness": {
+     "by": -35
+    },
+    "volume": {
+     "by": -20
+    },
+    "doNotDisturb": true
+   },
+   "i18n": {
+    "de": [
+     "schlafenszeit",
+     "mude"
+    ],
+    "fr": [
+     "heure du coucher",
+     "dodo"
+    ],
+    "es": [
+     "hora de dormir"
+    ],
+    "pt": [
+     "hora de dormir"
+    ]
+   }
+  },
+  {
+   "id": "energetic",
+   "name": "Energetic",
+   "synonyms": [
+    "energetic",
+    "energy",
+    "lively",
+    "awake",
+    "wake up",
+    "vibrant",
+    "upbeat"
+   ],
+   "changes": {
+    "theme": "light",
+    "accent": "#7FE0D0",
+    "animationSpeed": 0.5,
+    "brightness": {
+     "by": 15
+    },
+    "nightLight": false
+   },
+   "i18n": {
+    "de": [
+     "energisch",
+     "wach"
+    ],
+    "fr": [
+     "energique",
+     "reveille"
+    ],
+    "es": [
+     "energico",
+     "despierto"
+    ],
+    "pt": [
+     "energetico",
+     "acordado"
+    ]
+   }
+  },
+  {
+   "id": "elegant",
+   "name": "Elegant",
+   "synonyms": [
+    "elegant",
+    "classy",
+    "sophisticated",
+    "noir",
+    "luxurious",
+    "black and silver"
+   ],
+   "changes": {
+    "theme": "dark",
+    "accent": "#D9D9DE",
+    "world": "cathedral",
+    "animationSpeed": 1
+   },
+   "i18n": {
+    "de": [
+     "elegant"
+    ],
+    "fr": [
+     "elegant",
+     "chic"
+    ],
+    "es": [
+     "elegante"
+    ],
+    "pt": [
+     "elegante"
+    ]
+   }
+  },
+  {
+   "id": "dreamy",
+   "name": "Dreamy",
+   "synonyms": [
+    "dreamy",
+    "dream",
+    "surreal",
+    "dream within a dream",
+    "hypnotic",
+    "duchamp",
+    "rotorelief"
+   ],
+   "changes": {
+    "accent": "#C98A9B",
+    "world": "rotorelief",
+    "animationSpeed": 2
+   },
+   "i18n": {
+    "de": [
+     "vertraumt",
+     "traum"
+    ],
+    "fr": [
+     "reveur",
+     "onirique"
+    ],
+    "es": [
+     "sonador",
+     "onirico"
+    ],
+    "pt": [
+     "sonhador",
+     "onirico"
+    ]
+   }
+  },
+  {
+   "id": "gothic",
+   "name": "Gothic",
+   "synonyms": [
+    "gothic",
+    "mysterious",
+    "eerie",
+    "spooky",
+    "halloween",
+    "cathedral",
+    "biomechanical"
+   ],
+   "changes": {
+    "theme": "dark",
+    "accent": "#C98A9B",
+    "world": "cathedral",
+    "brightness": {
+     "by": -10
+    }
+   },
+   "i18n": {
+    "de": [
+     "gotisch",
+     "unheimlich"
+    ],
+    "fr": [
+     "gothique",
+     "mysterieux"
+    ],
+    "es": [
+     "gotico",
+     "misterioso"
+    ],
+    "pt": [
+     "gotico",
+     "misterioso"
+    ]
+   }
+  },
+  {
+   "id": "nature",
+   "name": "Nature",
+   "synonyms": [
+    "nature",
+    "garden",
+    "green",
+    "plants",
+    "botanical",
+    "organic",
+    "molecule garden",
+    "molecules"
+   ],
+   "changes": {
+    "accent": "#8FB08A",
+    "world": "garden",
+    "theme": "auto"
+   },
+   "i18n": {
+    "de": [
+     "natur",
+     "garten",
+     "grun"
+    ],
+    "fr": [
+     "nature",
+     "jardin",
+     "vert"
+    ],
+    "es": [
+     "naturaleza",
+     "jardin",
+     "verde"
+    ],
+    "pt": [
+     "natureza",
+     "jardim",
+     "verde"
+    ]
+   }
+  },
+  {
+   "id": "desert",
+   "name": "Desert",
+   "synonyms": [
+    "desert",
+    "dunes",
+    "sand",
+    "arid",
+    "uqbar",
+    "tlon"
+   ],
+   "changes": {
+    "accent": "#E8C07A",
+    "world": "playa",
+    "theme": "light"
+   },
+   "i18n": {
+    "de": [
+     "wuste"
+    ],
+    "fr": [
+     "desert"
+    ],
+    "es": [
+     "desierto"
+    ],
+    "pt": [
+     "deserto"
+    ]
+   }
+  },
+  {
+   "id": "neural",
+   "name": "Neural",
+   "synonyms": [
+    "neurons",
+    "neural",
+    "brain",
+    "synapses",
+    "circuits",
+    "electric"
+   ],
+   "changes": {
+    "theme": "dark",
+    "accent": "#7FE0D0",
+    "world": "neurons"
+   },
+   "i18n": {
+    "de": [
+     "neuronen",
+     "gehirn"
+    ],
+    "fr": [
+     "neurones",
+     "cerveau"
+    ],
+    "es": [
+     "neuronas",
+     "cerebro"
+    ],
+    "pt": [
+     "neuronios",
+     "cerebro"
+    ]
+   }
+  },
+  {
+   "id": "only-the-sky",
+   "name": "Only the sky",
+   "synonyms": [
+    "only the sky",
+    "just the sky",
+    "the sky",
+    "plain sky",
+    "no world",
+    "sky only"
+   ],
+   "changes": {
+    "world": "drawn"
+   },
+   "i18n": {
+    "de": [
+     "nur der himmel"
+    ],
+    "fr": [
+     "juste le ciel"
+    ],
+    "es": [
+     "solo el cielo"
+    ],
+    "pt": [
+     "so o ceu"
+    ]
+   }
+  },
+  {
+   "id": "another-world",
+   "name": "Another World",
+   "synonyms": [
+    "a different world",
+    "different world",
+    "another world",
+    "new world",
+    "next world",
+    "change the world",
+    "surprise me",
+    "something new"
+   ],
+   "changes": {
+    "world": {
+     "next": true
+    }
+   },
+   "i18n": {
+    "de": [
+     "eine andere welt",
+     "andere welt"
+    ],
+    "fr": [
+     "un autre monde"
+    ],
+    "es": [
+     "otro mundo"
+    ],
+    "pt": [
+     "outro mundo"
+    ]
+   }
+  },
+  {
+   "id": "gaming",
+   "name": "Gaming",
+   "synonyms": [
+    "gaming",
+    "game",
+    "games",
+    "game night",
+    "play a game"
+   ],
+   "changes": {
+    "theme": "dark",
+    "doNotDisturb": true,
+    "animationSpeed": 0.5,
+    "nightLight": false
+   },
+   "i18n": {
+    "de": [
+     "spielen",
+     "zocken"
+    ],
+    "fr": [
+     "jeu",
+     "jouer"
+    ],
+    "es": [
+     "jugar",
+     "videojuegos"
+    ],
+    "pt": [
+     "jogar",
+     "jogos"
+    ]
+   }
+  },
+  {
+   "id": "work",
+   "name": "Work",
+   "synonyms": [
+    "work",
+    "office",
+    "work mode",
+    "business",
+    "professional",
+    "workday"
+   ],
+   "changes": {
+    "theme": "light",
+    "animationSpeed": 1,
+    "nightLight": false,
+    "doNotDisturb": false
+   },
+   "i18n": {
+    "de": [
+     "arbeit",
+     "buro"
+    ],
+    "fr": [
+     "travail",
+     "bureau"
+    ],
+    "es": [
+     "trabajo",
+     "oficina"
+    ],
+    "pt": [
+     "trabalho",
+     "escritorio"
+    ]
+   }
+  },
+  {
+   "id": "quieter",
+   "name": "Quieter",
+   "synonyms": [
+    "quieter",
+    "hush",
+    "silence",
+    "silent",
+    "shh",
+    "peace and quiet"
+   ],
+   "changes": {
+    "volume": {
+     "by": -25
+    },
+    "doNotDisturb": true
+   },
+   "i18n": {
+    "de": [
+     "leiser",
+     "stille"
+    ],
+    "fr": [
+     "plus calme",
+     "silence"
+    ],
+    "es": [
+     "mas bajo",
+     "silencio"
+    ],
+    "pt": [
+     "mais baixo",
+     "silencio"
+    ]
+   }
+  },
+  {
+   "id": "ocean-night",
+   "name": "Night sea",
+   "synonyms": [
+    "night sea",
+    "sea at night",
+    "moonlit",
+    "moonlight",
+    "moon",
+    "lunar"
+   ],
+   "changes": {
+    "theme": "dark",
+    "accent": "#E8C07A",
+    "world": "lake",
+    "nightLight": true,
+    "nightLightWarmth": 3800
+   },
+   "i18n": {
+    "de": [
+     "mondlicht",
+     "mond"
+    ],
+    "fr": [
+     "clair de lune",
+     "lune"
+    ],
+    "es": [
+     "luz de luna",
+     "luna"
+    ],
+    "pt": [
+     "luar",
+     "lua"
+    ]
+   }
+  },
+  {
+   "id": "bigger-everything",
+   "name": "Bigger everything",
+   "synonyms": [
+    "bigger everything",
+    "everything bigger",
+    "easier to see",
+    "larger everything",
+    "i cant read it",
+    "make everything bigger"
+   ],
+   "changes": {
+    "textSize": {
+     "by": 2
+    },
+    "scale": {
+     "by": 0.25
+    },
+    "cursorSize": 48
+   },
+   "i18n": {
+    "de": [
+     "alles grosser"
+    ],
+    "fr": [
+     "tout plus grand"
+    ],
+    "es": [
+     "todo mas grande"
+    ],
+    "pt": [
+     "tudo maior"
+    ]
+   }
+  }
+ ]
+}

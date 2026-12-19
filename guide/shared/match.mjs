@@ -7,6 +7,9 @@
 const STOP = new Set(["the", "a", "an", "my", "me", "i", "to", "it", "is", "please", "make", "set", "turn", "change", "can", "you", "want", "would", "like", "too", "of", "on", "in", "for", "and", "be", "this", "that", "so", "bit", "little", "lot", "more", "less", "much", "some"]);
 
 const DIRECTION = [
+  // "Too bright" asks for less of it, "too dark" for more.
+  [/\btoo (bright|loud|big|large|fast|warm|much)\b/, -1],
+  [/\btoo (dark|dim|quiet|small|tiny|slow|cold)\b/, 1],
   [/\b(bigger|larger|large|big|increase|higher|up|more|louder|brighter|longer|slower|thicker|raised|brightened|boosted|increased)\b/, 1],
   [/\b(smaller|small|tiny|decrease|lower|down|less|quieter|softer|dimmer|darker|shorter|faster|thinner|dim|dimmed|lowered|reduced|decreased)\b/, -1],
   [/\bwarmer|cosier|cozier|warm\b/, -1],
@@ -24,10 +27,10 @@ export function normalise(text) {
     .trim();
 }
 
-function words(text) {
+function words(text, extra = null) {
   return normalise(text)
     .split(" ")
-    .filter((w) => w && !STOP.has(w));
+    .filter((w) => w && !STOP.has(w) && !extra?.has(w));
 }
 
 // Damerau-free Levenshtein, capped: only small typos matter here.
@@ -53,8 +56,8 @@ function wordScore(q, target) {
   return 0;
 }
 
-function phraseScore(qWords, phrase) {
-  const pWords = words(phrase);
+function phraseScore(qWords, phrase, extra = null) {
+  const pWords = words(phrase, extra);
   if (!pWords.length || !qWords.length) return 0;
   let total = 0;
   for (const q of qWords) {
@@ -85,14 +88,15 @@ export function typedNumber(text) {
  * Rank settings for a query. Returns [{ setting, score, nudge }], best first,
  * only those above `min`. `nudge` is +1/-1 when the words ask for a direction.
  */
-export function match(settings, query, { min = 0.45, limit = 6 } = {}) {
-  const qWords = words(query);
+export function match(settings, query, { min = 0.45, limit = 6, extraStop = null } = {}) {
+  const extra = extraStop ? new Set(extraStop) : null;
+  const qWords = words(query, extra);
   if (!qWords.length) return [];
   const dir = direction(query);
   const out = [];
   for (const s of settings) {
-    let score = phraseScore(qWords, s.name) * 1.05;
-    for (const syn of s.synonyms || []) score = Math.max(score, phraseScore(qWords, syn));
+    let score = phraseScore(qWords, s.name, extra) * 1.05;
+    for (const syn of s.synonyms || []) score = Math.max(score, phraseScore(qWords, syn, extra));
     if (normalise(query) === normalise(s.name)) score = 1.2;
     if (score >= min) out.push({ setting: s, score, nudge: dir });
   }

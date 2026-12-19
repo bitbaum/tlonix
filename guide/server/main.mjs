@@ -40,8 +40,11 @@ import { loadCatalogue, publicView, say } from "./catalogue.mjs";
 import { call, sessionBus } from "./dbus.mjs";
 import { makeServer, multipartPart, readBody, readJson, sse } from "./http.mjs";
 import { makeProvider } from "./model/provider.mjs";
+import { applyMood, loadMoods, publicMoods } from "./moods.mjs";
+import { match } from "../shared/match.mjs";
+import { confidentMood, LEVEL_STEP, matchMoods } from "../shared/moods.mjs";
 import { honestReply } from "./model/honest.mjs";
-import { systemPrompt } from "./model/prompt.mjs";
+import { compactPrompt, hint, systemPrompt } from "./model/prompt.mjs";
 import { runTool } from "./model/tools.mjs";
 import { State } from "./state.mjs";
 import { SystemChanges } from "./system.mjs";
@@ -88,12 +91,13 @@ if (cmd === "apply") {
   process.exit(0);
 }
 // Scripting and tests: the same doors as the window, through the socket.
-if (["get", "try", "undo", "keep", "recent"].includes(cmd)) {
+if (["get", "try", "mood", "undo", "keep", "recent"].includes(cmd)) {
   const [id, raw] = process.argv.slice(3);
   const value = raw === undefined ? undefined : /^-?\d+(\.\d+)?$/.test(raw) ? Number(raw) : raw === "true" ? true : raw === "false" ? false : raw;
   const call =
     cmd === "get" ? viaSocket("/api/values", { ids: [id] }).then((r) => r.values[id]) :
     cmd === "try" ? viaSocket("/api/preview", { id, value }) :
+    cmd === "mood" ? viaSocket("/api/mood", { id, level: value ?? 1 }) :
     cmd === "undo" ? viaSocket("/api/undo", {}) :
     cmd === "keep" ? viaSocket("/api/keep", {}) :
     viaSocket("/api/recent-list", {});
@@ -109,13 +113,14 @@ if (cmd === "mcp") {
 } else if (cmd === "serve") {
   await serve();
 } else {
-  console.error("usage: tlonix-guide serve | toggle | open | apply FILE | get ID | try ID VALUE | undo | keep | recent | mcp");
+  console.error("usage: tlonix-guide serve | toggle | open | apply FILE | get ID | try ID VALUE | mood ID [LEVEL] | undo | keep | recent | mcp");
   process.exit(2);
 }
 
 // ── the service ───────────────────────────────────────────────────────────
 async function serve() {
   const catalogue = loadCatalogue();
+  const moods = loadMoods(catalogue);
   const events = new EventEmitter();
   events.setMaxListeners(50);
   const flakeDir = env.TLONIX_GUIDE_FLAKE || null;
@@ -150,9 +155,22 @@ async function serve() {
   const kind = env.TLONIX_GUIDE_PROVIDER || "auto";
   const provider = makeProvider(kind, {
     model: env.TLONIX_GUIDE_MODEL || undefined,
-    systemPrompt: systemPrompt(catalogue),
-    runTool: (name, args) => runTool(name, args || {}, { state, system, catalogue }),
-    ollama: env.TLONIX_GUIDE_OLLAMA_MODEL ? { url: env.TLONIX_GUIDE_OLLAMA_URL || "http://127.0.0.1:11434", model: env.TLONIX_GUIDE_OLLAMA_MODEL } : null,
+    systemPrompt: systemPrompt(catalogue, moods),
+    runTool: (name, args) => runTool(name, args || {}, { state, system, catalogue, moods }),
+    ollama: env.TLONIX_GUIDE_OLLAMA_MODEL
+      ? {
+          url: env.TLONIX_GUIDE_OLLAMA_URL || "http://127.0.0.1:11434",
+          model: env.TLONIX_GUIDE_OLLAMA_MODEL,
+          systemPrompt: compactPrompt(catalogue, moods),
+          // What the matcher knows, with the values now: the small model needs no round to read them.
+          hint: async (text) => {
+            const sh = match(catalogue.settings, text, { limit: 3, min: 0.5 }).filter((h) => h.setting.level !== "system");
+            const values = {};
+            for (const { setting } of sh) values[setting.id] = await state.read(setting.id).catch(() => null);
+            return hint(sh, matchMoods(moods.list, text, { min: 0.5, limit: 2 }), values);
+          },
+        }
+      : null,
     claude:
       env.TLONIX_GUIDE_CLAUDE || kind === "claude-cli"
         ? {
@@ -275,6 +293,7 @@ async function serve() {
     "GET /api/catalogue": async () => ({
       groups: catalogue.groups,
       settings: publicView(catalogue),
+      moods: publicMoods(moods),
       voice: Boolean(env.TLONIX_GUIDE_WHISPER_MODEL),
       model: provider.name,
       canTurnOnLocal: Boolean(env.TLONIX_GUIDE_SYSTEM_FILE && env.TLONIX_GUIDE_LOCAL_MODEL),
@@ -294,6 +313,12 @@ async function serve() {
       return { card, ms: Date.now() - t };
     },
     "POST /api/keep": () => state.keep(),
+    "POST /api/mood": async (req) => {
+      const b = await readJson(req);
+      const t = Date.now();
+      const card = await applyMood(state, moods, String(b.id || ""), b.level ?? 1);
+      return { card, ms: Date.now() - t };
+    },
     "POST /api/undo": () => state.undoPending(),
     "GET /api/pending": () => state.card(),
     "GET /api/recent": async () => ({ recent: await state.recent() }),
@@ -326,17 +351,30 @@ async function serve() {
       const send = sse(res);
       const t0 = Date.now();
       try {
-        // What the model's tools changed in this turn, from the state itself.
-        const touched = new Set();
-        const r = await provider.ask(text.trim(), (ev) => {
-          if (ev.type === "tool" && ev.name === "preview") for (const c of ev.input?.changes || []) touched.add(c.id);
-          send(ev.type, ev);
-        });
+        const wish = text.trim();
+        // A mood, or "a bit more/less" of the one being tried: no model needed.
+        const more = /^\s*(?:(?:a\s+)?(?:bit|little|tad|touch)\s+|slightly\s+)?(more|less)(?:\s+please)?\s*[.!]*\s*$/i.exec(wish);
+        const sh = match(catalogue.settings, wish, { limit: 3 });
+        const mh = matchMoods(moods.list, wish);
+        if ((more && state.mood) || confidentMood(mh, sh)) {
+          const id = more && state.mood ? state.mood.id : mh[0].mood.id;
+          const level = more && state.mood ? state.mood.level + (more[1].toLowerCase() === "more" ? LEVEL_STEP : -LEVEL_STEP) : 1;
+          const card = await applyMood(state, moods, id, level);
+          const ms = Date.now() - t0;
+          log(`mood ${id} at ${card.mood?.level.toFixed(2)} in ${ms} ms`);
+          const how = card.mood.level < 1 ? " (a bit less)" : card.mood.level > 1 ? " (a bit more)" : "";
+          send("done", { ok: true, text: `${card.mood.name}: ${card.mood.say}${how}.`, provider: "moods", firstTool: ms, ms });
+          return;
+        }
+        // What this turn changed, from the state itself: whatever tool or mood did it.
+        const was = new Map([...state.pending].map(([id, p]) => [id, p.value]));
+        const r = await provider.ask(wish, (ev) => send(ev.type, ev));
         log(`model turn: first token ${r.firstToken ?? "-"} ms, total ${Date.now() - t0} ms`);
-        const changes = [...touched]
-          .filter((id) => state.pending.has(id))
-          .map((id) => ({ setting: catalogue.byId.get(id), from: state.pending.get(id).before, to: state.pending.get(id).value }));
-        const honest = honestReply(r.text, changes);
+        const changes = [...state.pending]
+          .filter(([id, p]) => !was.has(id) || was.get(id) !== p.value)
+          .map(([id, p]) => ({ setting: catalogue.byId.get(id), from: p.before, to: p.value }));
+        // A mood the model chose is named, as when it is typed.
+        const honest = honestReply(r.text || (state.mood && changes.length ? `${state.mood.name}: ${state.mood.say}.` : ""), changes);
         for (const d of honest.dropped) log(`reply corrected (${d.why}): ${d.sentence}`);
         send("done", { ...r, text: honest.text, corrected: honest.dropped.length });
         if (r.provider) log(`answered by ${r.provider}${r.firstTool != null ? `, first change at ${r.firstTool} ms` : ""}`);
@@ -389,7 +427,7 @@ async function serve() {
     "POST /mcp/call": async (req) => {
       const { name, args } = await readJson(req);
       try {
-        return { result: await runTool(name, args || {}, { state, system, catalogue }) };
+        return { result: await runTool(name, args || {}, { state, system, catalogue, moods }) };
       } catch (e) {
         return { error: e.message };
       }
@@ -431,6 +469,7 @@ async function serve() {
 
   const bye = async () => {
     provider.stop();
+    await provider.close?.();
     shell?.kill();
     await call("org.kde.KWin", "/Scripting", "org.kde.kwin.Scripting", "unloadScript", "s", ["tlonix-guide"]).catch(() => {});
     await rm(SOCKET, { force: true });

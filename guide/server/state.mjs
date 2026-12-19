@@ -35,6 +35,13 @@ export function emptySettings() {
   return { about: "Settings kept with Virgil, the Tlonix guide, applied every time you log in. Edit by hand or by asking.", settings: {}, packages: [] };
 }
 
+/** Where a setting writes: settings in one lane are applied one after another. */
+export function lane(s) {
+  if (s.params?.file) return `file:${s.params.file}`;
+  const shared = { theme: "file:kdeglobals", accent: "file:kdeglobals", fonts: "file:kdeglobals", nightWarmth: "file:kwinrc", panel: "plasma", world: "plasma", stillWallpaper: "plasma" };
+  return shared[s.driver] ?? `own:${s.id}`;
+}
+
 export class State {
   constructor({ catalogue, flakeDir, settingsPath, settingsFile, historyFile, events, log = () => {} }) {
     this.cat = catalogue;
@@ -47,6 +54,7 @@ export class State {
     this.pending = new Map(); // id -> { snap, before, value, source }
     this.queue = new Map(); // id -> { running, next }
     this.optionCache = new Map();
+    this.mood = null; // { id, name, say, level } while a mood is being tried
   }
 
   setting(id) {
@@ -101,23 +109,49 @@ export class State {
     return q.running;
   }
 
-  /** Try values live. changes: [{ id, value }]. Returns the pending card. */
+  /**
+   * Try values live. changes: [{ id, value }]. Returns the pending card.
+   * Settings that write different places are applied at the same time (a
+   * mood is four or five settings); two that write the same file one after
+   * the other, so neither undoes the other's write.
+   */
   async preview(changes, source = "window") {
-    const done = [];
+    const todo = [];
     for (const { id, value } of changes) {
       const s = this.setting(id);
       if (s.level !== "user") throw new Error(`${s.name} changes the system: it is proposed, built and approved, not previewed`);
-      const v = await this.check(id, value);
-      const d = driverFor(s);
-      if (!this.pending.has(id)) {
-        const snap = d.snapshot ? await d.snapshot(s) : await d.read(s);
-        const before = await d.read(s);
-        this.pending.set(id, { snap, before, value: v, source });
-      } else this.pending.get(id).value = v;
-      await this.applyLatest(s, v);
-      done.push(id);
+      todo.push([s, await this.check(id, value)]);
     }
-    const card = this.card();
+    await Promise.all(
+      todo
+        .filter(([s]) => !this.pending.has(s.id))
+        .map(async ([s, v]) => {
+          const d = driverFor(s);
+          const [snap, before] = await Promise.all([d.snapshot ? d.snapshot(s) : d.read(s), d.read(s)]);
+          if (!this.pending.has(s.id)) this.pending.set(s.id, { snap, before, value: v, source });
+        }),
+    );
+    const lanes = new Map();
+    for (const [s, v] of todo) {
+      this.pending.get(s.id).value = v;
+      const k = lane(s);
+      lanes.set(k, [...(lanes.get(k) || []), [s, v]]);
+    }
+    // One setting this machine cannot change (no backlight on a desktop) does
+    // not sink the rest: it is put back, left out, and named on the card.
+    const failed = [];
+    await Promise.all([...lanes.values()].map(async (list) => {
+      for (const [s, v] of list) {
+        try {
+          await this.applyLatest(s, v);
+        } catch (e) {
+          failed.push({ id: s.id, name: s.name, error: e.message });
+          await this.putBack([s.id]).catch(() => this.pending.delete(s.id));
+        }
+      }
+    }));
+    if (failed.length === todo.length) throw new Error(failed.map((f) => `${f.name}: ${f.error}`).join("; "));
+    const card = { ...this.card(), ...(failed.length ? { failed } : {}) };
     this.events?.emit("pending", card);
     return card;
   }
@@ -127,7 +161,22 @@ export class State {
       const s = this.setting(id);
       return { id, name: s.name, from: say(s, p.before), to: say(s, p.value), value: p.value, keep: s.keep !== false, source: p.source };
     });
-    return { items, sentence: items.map((i) => `${i.name} ${i.from} → ${i.to}`).join(" · ") };
+    if (!items.length) this.mood = null;
+    return { items, sentence: items.map((i) => `${i.name} ${i.from} → ${i.to}`).join(" · "), mood: this.mood };
+  }
+
+  /** Put some previews back exactly as they were, and forget them. */
+  async putBack(ids) {
+    for (const id of ids) {
+      const p = this.pending.get(id);
+      if (!p) continue;
+      const s = this.setting(id);
+      const d = driverFor(s);
+      await (this.queue.get(id)?.running ?? null);
+      if (d.restore) await d.restore(s, p.snap);
+      else await d.apply(s, p.snap);
+      this.pending.delete(id);
+    }
   }
 
   /** Put every preview back exactly as it was. */
@@ -142,6 +191,7 @@ export class State {
     }
     const n = this.pending.size;
     this.pending.clear();
+    this.mood = null;
     this.events?.emit("pending", this.card());
     return { undone: n };
   }
@@ -234,6 +284,9 @@ export class State {
       data.settings[id] = p.value;
       said.push(sayChange(s, p.before, p.value));
     }
+    // A mood is written down by its name first: "Autumn: Accent … → …; …".
+    if (this.mood) said[0] = `${this.mood.name}: ${said[0]}`;
+    this.mood = null;
     let commit = null;
     if (this.settingsFile) {
       await this.writeSettings(data);

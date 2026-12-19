@@ -80,6 +80,9 @@ class Auto {
   stop() {
     this.chosen?.[1].stop();
   }
+  async close() {
+    for (const [, p] of this.candidates) await p.close?.();
+  }
 }
 
 class Fixed {
@@ -96,6 +99,9 @@ class Fixed {
   stop() {
     this.p.stop();
   }
+  async close() {
+    await this.p.close?.();
+  }
 }
 
 /**
@@ -104,7 +110,7 @@ class Fixed {
  */
 export function makeProvider(kind, opts) {
   const log = opts.log || (() => {});
-  const ollama = opts.ollama?.model ? new Ollama({ ...opts.ollama, systemPrompt: opts.systemPrompt, runTool: opts.runTool, log }) : null;
+  const ollama = opts.ollama?.model ? new Ollama({ systemPrompt: opts.systemPrompt, runTool: opts.runTool, log, ...opts.ollama }) : null;
   const api = opts.model ? new AnthropicApi({ model: opts.model, systemPrompt: opts.systemPrompt, runTool: opts.runTool, log }) : null;
   const cli = opts.claude?.command ? new ClaudeCli({ ...opts.claude, model: opts.model, systemPrompt: opts.systemPrompt, log }) : null;
   const none = new NoModel({ offer: Boolean(opts.canOfferLocal) });

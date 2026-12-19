@@ -29,6 +29,7 @@
   },
   "files": [
     "catalogue.json",
+    "moods.json",
     "server",
     "shared",
     "shell",

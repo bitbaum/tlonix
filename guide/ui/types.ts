@@ -22,7 +22,9 @@ export type Setting = {
 export type Value = { value?: any; said?: string; error?: string };
 
 export type CardItem = { id: string; name: string; from: string; to: string; value: any; keep: boolean; source: string };
-export type Card = { items: CardItem[]; sentence: string };
+export type MoodOnCard = { id: string; name: string; say: string; level: number };
+export type Card = { items: CardItem[]; sentence: string; mood?: MoodOnCard | null; failed?: { id: string; name: string; error: string }[] };
+export type Mood = { id: string; name: string; synonyms: string[]; say: string };
 
 export type Proposal = {
   id: string;

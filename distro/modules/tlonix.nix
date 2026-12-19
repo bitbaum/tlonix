@@ -162,10 +162,10 @@ in
 
     ai.local.model = lib.mkOption {
       type = lib.types.str;
-      default = "qwen3:4b-instruct";
+      default = "qwen2.5:1.5b";
       description = ''
         The local model: small enough for a laptop's processor, and able to
-        call Virgil's tools. A few gigabytes on disk, loaded on first use.
+        call Virgil's tools. About a gigabyte on disk, loaded on first use.
       '';
     };
 

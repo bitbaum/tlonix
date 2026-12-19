@@ -125,6 +125,21 @@ in
         fresh.sleep(3)
         fresh.screenshot("virgil")
 
+    with subtest("a mood sets several things at once, and Undo puts every one back"):
+        # Night owl: dark, a very warm night light, dimmer. This machine has no
+        # backlight; if the brightness cannot change it is left out, named in
+        # "failed", and the rest still happens.
+        mood = fresh.succeed("${asAlice "tlonix-guide mood night-owl"}")
+        print(mood)
+        assert '"Night owl"' in mood
+        fresh.succeed("grep -q '^Active=true$' /home/alice/.config/kwinrc")
+        fresh.succeed("grep -q '^NightTemperature=2800$' /home/alice/.config/kwinrc")
+        fresh.sleep(3)
+        fresh.screenshot("virgil-mood")
+        fresh.succeed("${asAlice "tlonix-guide undo"}")
+        fresh.fail("grep -q '^Active=true$' /home/alice/.config/kwinrc")
+        fresh.fail("grep -q '^NightTemperature=2800$' /home/alice/.config/kwinrc")
+
     with subtest("and one command takes it back"):
         fresh.succeed("nixos-rebuild list-generations >&2")
         fresh.succeed("nixos-rebuild switch --rollback --no-reexec >&2")
