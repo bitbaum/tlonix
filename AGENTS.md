@@ -104,5 +104,10 @@ Repo-only notes live below this line.
   change. A claim in `distro/README.md` or `docs/install.md` needs a command
   that one of those checks runs; a command printed there must be one a check
   types. Nothing personal goes in: no user, no machine name, no place.
+- **`distro/worlds/` is a copy, never edited here.** The Worlds, the sky's
+  shader and the molecules are written in the website's repository and
+  copied by `distro/worlds/sync.sh <its worlds folder>`, which also writes
+  the wallpaper's `molecules.js`. Change a World where it is written, sync,
+  and let the `worlds` and `preview` checks judge.
 - This repository's pull requests are checked by GitHub Actions and merged
   once green; it has no forge mirror yet.

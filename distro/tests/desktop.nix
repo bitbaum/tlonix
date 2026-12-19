@@ -107,6 +107,7 @@
       with subtest("the sky is installed, with a shader compiled at build time"):
           machine.succeed("test -s ${plugin}/metadata.json")
           machine.succeed("test -s ${plugin}/contents/shaders/sky.frag.qsb")
+          machine.succeed("ls ${plugin}/contents/worlds/*.frag.qsb | wc -l | grep -qx 10")  # eight Worlds, one day's bake, the rain
           machine.succeed("${asAlice "kpackagetool6 --type Plasma/Wallpaper --list --global"} | grep -q '^${id}$'")
 
       with subtest("the sky is the wallpaper, and it is drawing"):
@@ -116,6 +117,7 @@
           )
           machine.wait_until_succeeds("journalctl -b --no-pager | grep -q 'Tlonix Sky: the shader is running'", timeout=300)
           machine.fail("journalctl -b --no-pager | grep -q 'Tlonix Sky: the shader did not load'")
+          machine.fail("journalctl -b --no-pager | grep -q 'Tlonix Sky: the World .* did not load'")
           # Nothing in the plugin failed to load.
           machine.fail("journalctl -b --no-pager | grep -E '${id}.*(is not a type|is not installed|Cannot assign|ReferenceError|TypeError)'")
 

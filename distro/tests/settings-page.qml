@@ -7,7 +7,7 @@ import org.kde.kirigami as Kirigami
 Window {
     id: win
     readonly property var args: Qt.application.arguments.slice(Qt.application.arguments.indexOf("--") + 1)
-    width: 640; height: 480
+    width: 760; height: 720
     visible: true
     color: "#202124"
     // Plasma's dialog has a layout of this name; the page lines up with it.
@@ -22,6 +22,8 @@ Window {
             item.cfg_Latitude = 38.7;
             item.cfg_Longitude = -9.1;
             item.cfg_Weather = true;
+            item.cfg_World = "lake";
+            item.cfg_Quality = -1;
         }
     }
     Timer {
