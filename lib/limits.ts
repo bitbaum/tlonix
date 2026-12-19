@@ -49,6 +49,8 @@ export interface Limits {
   transcribeBurst: Limiter;
   transcribeDaily: Limiter;
   transcribeGlobal: Limiter;
+  /** Portal writes (profile, a saved work) by one signed-in person. */
+  portalWrite: Limiter;
 }
 
 export function createLimits(env: Env = process.env): Limits {
@@ -71,6 +73,7 @@ export function createLimits(env: Env = process.env): Limits {
     transcribeBurst: slidingWindow({ limit: 6, windowMs: MINUTE }),
     transcribeDaily: slidingWindow({ limit: 40, windowMs: DAY }),
     transcribeGlobal: fixedWindow({ limit: 300, windowMs: DAY }),
+    portalWrite: slidingWindow({ limit: 60, windowMs: MINUTE }),
   };
 }
 

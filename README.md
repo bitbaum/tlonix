@@ -28,6 +28,9 @@ for how it is built and checked).
     browser contacts no third party.
   - `GET /api/health`, which says which commit is serving and what is
     switched on.
+  - **The portal** (switched off until the owner turns it on): accounts with
+    no password, a profile at `/me` and "My library", works saved from the
+    Library. See [The portal](#the-portal).
 - `docs/privacy.md` is the privacy text: what is stored, why, and how to
   delete it.
 - `distro/`, with `flake.nix` and `flake.lock` beside this file, is Tlonix
@@ -57,8 +60,8 @@ its text into the guide's index (`scripts/build-index.mjs`), so the guide
 knows a page from the moment it is merged. `pnpm run check:assets` fails if a
 page points at a file that is not there.
 
-Four folder names belong to the app and may not exist in `site/`: `api/`,
-`ask/`, `signup/` and `_next/`.
+These names belong to the app and may not exist in `site/`: `api/`, `ask/`,
+`signup/`, `_next/`, `account/`, `me` and `sign-in` (with or without `.html`).
 
 ### Switching on sign-up and the guide in the pages
 
@@ -73,6 +76,97 @@ and then `window.tlonixAskPanel("What is a rollback?")` opens it with a
 question, `window.tlonixAskPanel()` just opens it, and
 `window.tlonixAskPanel.close()` closes it. The panel takes its colours from
 the page it sits in.
+
+## The portal
+
+Accounts and profiles, on [`@bitbaum/accountkit`](https://github.com/bitbaum/kits/tree/main/packages/accountkit)
+(the fleet's one account system) with passwords switched off. Nobody needs a
+password: a person signs in with a passkey, with a link sent by email (the
+first link makes the account), or with OrangeCat where that is switched on.
+
+| Address                | What it is                                                                                                                                      |
+| ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/sign-in`             | accountkit's sign-in, passkey first (`?next=/a/page` comes back there)                                                                          |
+| `/me`                  | the profile (name, the letter on the avatar, languages), "My library", and the account: passkeys, two-step codes, sign-out, deleting everything |
+| `/account/menu`        | the header's account control, made to be framed by the site                                                                                     |
+| `/account/loader.js`   | the one script the site includes: it mounts that control and the Library's save stars                                                           |
+| `/api/account/summary` | who is signed in, for the header (`{signedIn, user?, links}`)                                                                                   |
+| `/api/account/profile` | `POST {name, avatarInitial, languages}`                                                                                                         |
+| `/api/library/saved`   | `GET` the saved works, `POST {workId, saved}`                                                                                                   |
+| `/api/auth/*`          | accountkit's own routes                                                                                                                         |
+
+**It is off until the owner switches it on, and it fails closed.**
+`TLONIX_PORTAL=on` in the box environment is the switch. Even then it opens
+only with `BETTER_AUTH_SECRET` (32+ characters), the database and mail (for
+the first sign-in link) all present. Until it is open, every address above
+answers 404, `/account/loader.js` does nothing, and `/api/health` stays 200
+and says `"portal": "off"` or `"unconfigured"` (`lib/portal.ts`). OrangeCat
+has its own switch, `TLONIX_ORANGECAT=on`, and needs Tlonix's own OrangeCat
+client (`ORANGECAT_OAUTH_CLIENT_ID` and `_SECRET`; callback
+`https://tlonix.orangecat.ch/api/auth/oauth2/callback/orangecat`). Another
+app's client in the shared environment is never used.
+
+### What the site emits
+
+The site is another repository's work; these are the hooks it uses. Nothing
+appears until the portal is on, so the site can ship them first.
+
+1. Once per page, in `<head>`:
+
+   ```html
+   <script src="/account/loader.js" defer></script>
+   ```
+
+   It asks `/api/account/summary`. On a 404 (portal off) it stops there.
+
+2. The header slot. The control goes into the first element marked
+   `data-account-slot`; without one, into the header row (`.top .wrap`),
+   before the menu button. It is 44px high and as wide as "Sign in" or the
+   avatar, and it opens its menu over the page:
+
+   ```html
+   <span data-account-slot></span>
+   ```
+
+3. The Library's save stars. Every element with `data-work-id` gets a star
+   for a signed-in person (nobody else sees one). The id is the entry's own
+   short id, lower-case letters, digits and dashes (`a01`). It is the same
+   value as the entry's anchor, so "My library" can link back to
+   `/library.html#a01`. The star goes into the element's `[data-work-title]`
+   child if it has one, else its first `h2` to `h4`, else the element itself:
+
+   ```html
+   <article class="lib-entry" id="a01" data-work-id="a01">
+     <h4 data-work-title>
+       <span class="lib-id">A01</span> <cite>Tlön, Uqbar, Orbis Tertius</cite>
+     </h4>
+     …
+   </article>
+   ```
+
+   The list of works that may be saved, and their titles on `/me`, is read
+   from `site/library.html` at build time (`scripts/stage.mjs`): an
+   `article.lib-entry`'s `data-work-id`, else its `id`. A star and the
+   control take the page's colours (`--accent`, `--ink-*`) and can be
+   restyled from the site's stylesheet (`.tlx-save`, `.tlx-account`), because
+   the loader's own rules have zero specificity. Soft navigation is covered:
+   entries that arrive with a new `<main>` get their star.
+
+### What the portal stores
+
+Only what a person gives, and all of it is deleted with the account (every
+table hangs off `users.id` with `ON DELETE CASCADE`): the account itself
+(an email address, the display name, sign-in methods, passkeys' public keys,
+sessions with no IP address and no user agent), `profiles` (the avatar
+letter, the languages) and `library_saved` (work id, when). There are no
+analytics and no tracking. A signed-out visitor is sent no cookie; a signed-in
+one carries one session cookie.
+
+`machine_backups` is a seam for later and nothing uses it yet. It is meant for
+reincarnation: a machine encrypts its own configuration with a key that
+never leaves the person's devices, and the server keeps ciphertext it cannot
+read, with its size and date. The table fixes that shape now so the promise
+is part of the schema.
 
 ## How the guide answers
 
@@ -91,9 +185,10 @@ a question was answered.
 
 ## What is stored
 
-One table, `signups`: email address, an optional line about the machine, a
-random token, when it was created and when it was confirmed. No IP address
-and no browser details. Unsubscribing deletes the row.
+`signups`: email address, an optional line about the machine, a random token,
+when it was created and when it was confirmed. No IP address and no browser
+details. Unsubscribing deletes the row. With the portal on, the account
+tables too ([The portal](#what-the-portal-stores)), each deleted with its account.
 
 ## Deploying
 

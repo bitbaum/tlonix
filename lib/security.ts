@@ -51,8 +51,9 @@ function headers(frameAncestors: FrameAncestors): Header[] {
 export const SECURITY_HEADERS: Header[] = headers("none");
 
 /**
- * /ask/embed only: the Ask panel is that page in a frame on the site's own
- * pages, so this origin (and no other) may frame it.
+ * /ask/embed and /account/menu only: the Ask panel and the header's account
+ * control are those pages in a frame on the site's own pages, so this origin
+ * (and no other) may frame them.
  */
 export const EMBED_SECURITY_HEADERS: Header[] = headers("self");
 
@@ -61,3 +62,5 @@ export const EMBED_SECURITY_HEADERS: Header[] = headers("self");
 // (a 304 costs a round trip, not the file).
 export const CACHE_PAGE = "no-cache";
 export const CACHE_ASSET = "public, max-age=3600, stale-while-revalidate=86400";
+/** A page that is one person's (the portal): no cache keeps it, anywhere. */
+export const CACHE_PERSONAL = "private, no-store";

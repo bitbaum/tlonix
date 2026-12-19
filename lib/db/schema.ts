@@ -1,4 +1,9 @@
-import { pgTable, text, timestamp } from "drizzle-orm/pg-core";
+import { sql } from "drizzle-orm";
+import { customType, integer, pgTable, primaryKey, text, timestamp } from "drizzle-orm/pg-core";
+import { user } from "@bitbaum/accountkit/auth/schema";
+
+/** Raw bytes (Postgres bytea). */
+const bytea = customType<{ data: Buffer; driverData: Buffer }>({ dataType: () => "bytea" });
 
 /**
  * Early-access sign-ups: everything stored about a person who signs up, and
@@ -18,4 +23,72 @@ export const signups = pgTable("signups", {
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   /** Set when the address was confirmed from its mail; null until then. */
   confirmedAt: timestamp("confirmed_at", { withTimezone: true }),
+});
+
+// ---------------------------------------------------------------------------
+// The portal: accounts and profiles (lib/portal.ts). Switched off until the
+// box sets TLONIX_PORTAL; the tables exist either way and stay empty.
+
+/**
+ * The account tables, identical in every fleet product (@bitbaum/accountkit):
+ * `users`, `sessions`, `accounts`, `verifications`, `passkeys`, `two_factors`.
+ * A session keeps no IP address and no user agent; a sign-in method keeps no
+ * provider token. Everything below hangs off `users.id` with ON DELETE
+ * CASCADE, so deleting an account (from /me) deletes all of it in the
+ * database's own statement, whatever the app does or forgets afterwards.
+ */
+export * from "@bitbaum/accountkit/auth/schema";
+
+/**
+ * What a person chose to show about themselves, beyond the display name
+ * (which is `users.name`, the one the account menu reads). One row per person,
+ * written only from /me.
+ */
+export const profiles = pgTable("profiles", {
+  userId: text("user_id")
+    .primaryKey()
+    .references(() => user.id, { onDelete: "cascade" }),
+  /** One character for the avatar, or null for the name's own initials. */
+  avatarInitial: text("avatar_initial"),
+  /** Languages the person reads, as BCP 47 tags ("en", "pt-BR"). At most 8. */
+  languages: text("languages")
+    .array()
+    .notNull()
+    .default(sql`'{}'::text[]`),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+/** Works saved from the site's Library (`data-work-id`, see README "The portal"). */
+export const librarySaved = pgTable(
+  "library_saved",
+  {
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    /** The Library entry's id, as the page emits it in `data-work-id`. */
+    workId: text("work_id").notNull(),
+    savedAt: timestamp("saved_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [primaryKey({ columns: [table.userId, table.workId] })],
+);
+
+/**
+ * NOT USED YET: the seam for an encrypted machine backup (reincarnation: a
+ * new machine becomes the old one). Nothing writes this table and no route
+ * reads it. The shape is fixed now so the promise is in the schema: the
+ * machine encrypts its configuration with a key that never leaves the
+ * person's devices and uploads only `ciphertext`; the server stores bytes it
+ * cannot read, plus their size and time. No machine name, no hostname, no
+ * file list in the clear: anything descriptive goes inside the ciphertext.
+ */
+export const machineBackups = pgTable("machine_backups", {
+  id: text("id").primaryKey(),
+  userId: text("user_id")
+    .notNull()
+    .references(() => user.id, { onDelete: "cascade" }),
+  /** Names the client's encryption scheme and version (e.g. "age-v1"), never a key. */
+  scheme: text("scheme").notNull(),
+  ciphertext: bytea("ciphertext").notNull(),
+  sizeBytes: integer("size_bytes").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });

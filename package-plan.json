@@ -1,11 +1,29 @@
 {
-  "$comment": "What this repo composes from the fleet's packages, checked by bitbaum/fleet's package-composition audit. The website itself is static files in site/ with a design of its own; the Next app around it exists for sign-up and for the guide's chat.",
+  "$comment": "What this repo composes from the fleet's packages, checked by bitbaum/fleet's package-composition audit. The website itself is static files in site/ with a design of its own; the Next app around it exists for sign-up, for the guide's chat and for the portal (accounts and profiles).",
   "blocks": {
     "shell": {
-      "exception": "The website is static HTML in site/, written by its own designer and served untouched; its header and footer are part of those files. The app renders only the chat frame and two one-button sign-up pages, which have no chrome."
+      "exception": "The website is static HTML in site/, written by its own designer and served untouched; its header and footer are part of those files. The app renders only the chat frame, two one-button sign-up pages and the portal's pages (sign-in, /me), which have no chrome; the site's header gets accountkit's account control through /account/loader.js."
     },
     "identity": {
-      "exception": "Nobody signs in. A visitor leaves an email address for early access and nothing else; there are no accounts, sessions or roles for an identity package to manage."
+      "package": "@bitbaum/accountkit",
+      "status": "adopted",
+      "bindings": [
+        {
+          "file": "lib/auth.ts",
+          "symbols": ["createAuthRuntime", "createAuthMailer"]
+        },
+        {
+          "file": "components/portal/auth-screens.tsx",
+          "symbols": ["SignInForm", "AccountPanel"]
+        },
+        {
+          "file": "components/portal/menu-embed.tsx",
+          "symbols": ["AccountControl"]
+        },
+        {
+          "file": "lib/db/schema.ts"
+        }
+      ]
     },
     "publishing": {
       "exception": "There is no blog, changelog or feed on the app side. Every page a visitor reads is a static file in site/, which this app serves and does not render."
