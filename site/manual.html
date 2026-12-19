@@ -36,7 +36,7 @@
 <script src="js/sky.js" defer></script>
 </head>
 <body>
-<noscript><nav class="wrap noscript-nav" aria-label="Pages"><a href="index.html">Overview</a> · <a href="technology.html">Technology</a> · <a href="guide.html">The guide</a> · <a href="sky.html">The sky</a> · <a href="worlds.html">Worlds</a> · <a href="hardware.html">Hardware</a> · <a href="orbis.html">The Orbis</a> · <a href="whitepaper.html">White paper</a> · <a href="mission.html">Mission</a> · <a href="thesis.html">Where this is going</a> · <a href="library.html">Library</a> · <a href="contribute.html">Contribute</a></nav></noscript>
+<noscript><nav class="wrap noscript-nav" aria-label="Pages"><a href="index.html">Overview</a> · <a href="sky.html">The sky</a> · <a href="worlds.html">Worlds</a> · <a href="guide.html">The guide</a> · <a href="hardware.html">Hardware</a> · <a href="orbis.html">The Orbis</a> · <a href="technology.html">How it works</a> · <a href="whitepaper.html">White paper</a> · <a href="glossary.html">Glossary</a> · <a href="mission.html">Mission</a> · <a href="thesis.html">Where this is going</a> · <a href="library.html">Library</a> · <a href="install.html">Install</a> · <a href="contribute.html">Contribute</a></nav></noscript>
 
 <main id="main">
 
@@ -75,27 +75,27 @@
   <div class="prose">
 
 <section id="install" data-index="Install" aria-labelledby="install-title">
-  <h2 id="install-title"><span class="n">01 · <span class="st st-today">works today, on one machine</span></span>Install from the flake</h2>
-  <p class="lead">It works on one machine and is not yet installable by anyone else: the flake has one hard-coded host, user, keyboard and time zone, and it has been installed once. Until the installer exists, the way in is NixOS itself. The reference configuration is not public yet; its address comes with early access, and nothing here asks for an email.</p>
-  <h3>Start from NixOS with flakes on</h3>
-  <p>Install NixOS from the <a href="https://nixos.org/download/">official image</a>, then enable flakes:</p>
-<pre><span class="c"># /etc/nixos/configuration.nix</span>
-nix.settings.experimental-features = [ "nix-command" "flakes" ];</pre>
-  <h3>Switch to the configuration</h3>
-  <p>Keep your own <code>hardware-configuration.nix</code> and add it to the flake as your host. New files must be <code>git add</code>-ed first: a flake ignores files git does not track.</p>
-<pre><span class="p">$ </span>git clone &lt;flake-url&gt; ~/nixos-config
-<span class="p">$ </span>cp /etc/nixos/hardware-configuration.nix ~/nixos-config/hosts/&lt;host&gt;/
-<span class="p">$ </span>sudo nixos-rebuild switch --flake ~/nixos-config#&lt;host&gt;</pre>
-  <p><code>&lt;flake-url&gt;</code> is a placeholder on purpose. Splitting the configuration into a shared distribution module and a personal host file is <span class="st st-plan">planned</span>; until then the reference flake describes one user on one laptop.</p>
+  <h2 id="install-title"><span class="n">01 · <span class="st st-today">works today, on NixOS</span></span>Install Tlonix 0.1</h2>
+  <p class="lead">The first version anyone can install. It is a look and a base on top of NixOS: there is no installer image yet and no guide in it. The step-by-step page is <a href="install.html">Install</a>.</p>
+  <h3>On NixOS</h3>
+  <p>Install NixOS 26.11 from the <a href="https://nixos.org/download/">official image</a>, then:</p>
+<pre><span class="p">$ </span>cd /etc/nixos
+<span class="p">$ </span>sudo nix --extra-experimental-features 'nix-command flakes' flake init -t github:bitbaum/tlonix
+<span class="p">$ </span>sudo nixos-rebuild switch --flake /etc/nixos#tlonix</pre>
+  <p>Log out and in.</p>
+  <h3>Only the sky, on any Plasma 6 desktop with Nix</h3>
+<pre><span class="p">$ </span>nix run github:bitbaum/tlonix#install-sky</pre>
+  <p>It makes one network call: the weather, from <code>api.open-meteo.com</code>, for your place rounded to 0.1°; one setting turns it off. The sky needs a graphics card with acceleration: drawn by the processor instead, it costs 1.6 to 2.8 processor cores. Its cost on a graphics card is not yet measured.</p>
+  <p>How to check every claim, and how to undo it: <a href="https://github.com/bitbaum/tlonix/blob/main/docs/install.md">docs/install.md</a>.</p>
   <h3>Change anything, then rebuild</h3>
-<pre><span class="c"># home/&lt;you&gt;.nix</span>
-home.packages = [ pkgs.blender ];
+<pre><span class="c"># /etc/nixos/configuration.nix</span>
+environment.systemPackages = [ pkgs.blender ];
 
-<span class="p">$ </span>nixos-rebuild build --flake ~/nixos-config#&lt;host&gt;          <span class="c"># prove, without switching</span>
-<span class="p">$ </span>sudo nixos-rebuild switch --flake ~/nixos-config#&lt;host&gt;    <span class="c"># switch</span></pre>
+<span class="p">$ </span>nixos-rebuild build --flake /etc/nixos#tlonix          <span class="c"># prove, without switching</span>
+<span class="p">$ </span>sudo nixos-rebuild switch --flake /etc/nixos#tlonix    <span class="c"># switch</span></pre>
   <h3>Go back</h3>
-<pre><span class="p">$ </span>nixos-rebuild list-generations
-<span class="p">$ </span>sudo nixos-rebuild switch --rollback</pre>
+<pre><span class="p">$ </span>sudo nixos-rebuild list-generations
+<span class="p">$ </span>sudo nixos-rebuild switch --rollback --no-reexec</pre>
   <p>Or choose an older entry in the boot menu. The reference laptop keeps fifteen (<code>boot.loader.systemd-boot.configurationLimit = 15</code>), and garbage-collects generations older than fourteen days, weekly.</p>
 </section>
 
@@ -365,7 +365,7 @@ world, fgAspect, motes                 <span class="c">// the World over it</spa
     <li><strong>Relight</strong>: the shader crossfades the World's day, dusk and night lights by the real sun, and lays rain, snow and fog over it.</li>
     <li><strong>Choose</strong>: with the World setting on <code>auto</code>, the wrapper picks a different shipped World each day. No World ships yet, so today it falls back to the drawn sky.</li>
   </ol>
-  <p>Where Worlds will come from at scale is open: a hosted generator by hand, a local model (FLUX.2-klein-4B through stable-diffusion.cpp, slow on a laptop CPU), or the subscription. Each shipped World will carry its prompt, model and licence next to the image.</p>
+  <p>Where Worlds will come from at scale is open: a hosted generator by hand, a local model (FLUX.2-klein-4B through stable-diffusion.cpp, slow on a laptop CPU), or a hosted model, which is optional. Each shipped World will carry its prompt, model and licence next to the image.</p>
 </section>
 
 <section id="compute" data-index="Compute" aria-labelledby="compute-title">
@@ -438,7 +438,7 @@ nix.extraOptions = "builders-use-substitutes = true";</pre>
   <div class="faq">
       <div>
         <details><summary>Do I need to know Nix?</summary>
-          <div><p>To use it, no. To install it today, yes: until the installer exists, the way in is the flake. The guide is being built precisely so that nobody has to learn Nix to change their computer.</p></div></details>
+          <div><p>To use it, no. To install version 0.1, only three commands on NixOS, copied from <a href="install.html">Install</a>; until the installer image exists, the way in is NixOS. The guide is being built precisely so that nobody has to learn Nix to change their computer.</p></div></details>
         <details><summary>How is this different from plain NixOS?</summary>
           <div><p>NixOS is the foundation and gives you nothing finished: you write everything yourself. This is a finished, opinionated system on top of it: desktop, look, apps, agents and local AI decided, with the guide and reincarnation on the way. You can still read and change every line.</p></div></details>
         <details><summary>And from Omarchy?</summary>
@@ -452,13 +452,13 @@ nix.extraOptions = "builders-use-substitutes = true";</pre>
         <details><summary>Which hardware does it run on?</summary>
           <div><p>The reference machine is a Dell Latitude 5420. Common x86-64 laptops are the target; no list of tested models exists yet, and we won't publish one until each entry has been checked. <a href="https://github.com/NixOS/nixos-hardware">nixos-hardware</a> carries tuned profiles for many models.</p></div></details>
         <details><summary>When can I install it?</summary>
-          <div><p>Early access is coming; there is no date yet. You can leave your email to hear when it is ready: one message at each milestone, each with a one-click unsubscribe. Or simply watch the <a href="https://github.com/bitbaum/tlonix">repository</a>.</p></div></details>
+          <div><p>Now, on NixOS: <a href="install.html">version 0.1</a> <span class="st st-today">works today</span>. An installer image for an empty computer is <span class="st st-plan">planned</span>, with no date yet. You can leave your email to hear when it is ready: one message at each milestone, each with a one-click unsubscribe. Or simply watch the <a href="https://github.com/bitbaum/tlonix">repository</a>.</p></div></details>
         </div>
       <div>
         <details><summary>Which AI does it use? Does it send my data anywhere?</summary>
           <div><p>The one you choose. The installed AI apps talk to their own companies when you use them, as they would anywhere. Local open-weight models run on your hardware and send nothing. The system itself has no account, and our own code sends nothing except the weather request. The <a href="manual.html#ledger">ledger</a> lists the network calls we have found on the reference laptop, and why they happen; it is not yet complete.</p></div></details>
         <details><summary>What if I don't want AI at all?</summary>
-          <div><p>Then don't use it. With no key and no subscription the system is fully usable without AI: it is NixOS and KDE Plasma underneath, and every app works on its own.</p></div></details>
+          <div><p>Then don't use it. With no key and no hosted model (hosted models are optional) the system is fully usable without AI: it is NixOS and KDE Plasma underneath, and every app works on its own.</p></div></details>
         <details><summary>Is it safe to give an AI real power over my computer?</summary>
           <div><p>That is the point of building on Nix. Not yet, and we say so. The design: the guide changes the system only by editing a text file, builds the change, explains it, and waits for your yes; it will add an approval step that the agent's account cannot satisfy. Today the only gate is the owner's <code>sudo</code> password, and the reference laptop's account has two other routes to root that must be closed first. A system change can be stepped back from while the earlier generation exists; files, messages and payments cannot, and need your explicit yes every time.</p></div></details>
         <details><summary>Is it free? Will it stay free?</summary>
