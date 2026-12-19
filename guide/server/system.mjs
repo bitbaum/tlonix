@@ -14,7 +14,7 @@
 
 import { execFile, spawn } from "node:child_process";
 import { randomUUID } from "node:crypto";
-import { readdir, readFile, readlink, writeFile, mkdir } from "node:fs/promises";
+import { mkdir, readdir, readFile, readlink, rm, writeFile } from "node:fs/promises";
 import { join, relative } from "node:path";
 import { validate } from "./catalogue.mjs";
 import { run } from "./drivers.mjs";
@@ -57,7 +57,7 @@ export class SystemChanges {
   }
 
   view(p) {
-    const { restore, ...rest } = p;
+    const { restore, write, link, ...rest } = p;
     return rest;
   }
 
@@ -160,9 +160,11 @@ export class SystemChanges {
     this.emit(p);
     await mkdir(this.workDir, { recursive: true });
     const out = join(this.workDir, `result-${id.slice(0, 8)}`);
+    p.link = out;
     try {
       await new Promise((resolve, reject) => {
-        const child = spawn("nix", ["build", "--no-link", "--print-out-paths", "--out-link", out, `${this.flakeDir}#nixosConfigurations.${this.host}.config.system.build.toplevel`, "--log-format", "bar-with-logs"], { cwd: this.workDir });
+        // The out-link is a GC root: the approved path cannot be collected before the switch.
+        const child = spawn("nix", ["build", "--print-out-paths", "--out-link", out, `${this.flakeDir}#nixosConfigurations.${this.host}.config.system.build.toplevel`, "--log-format", "bar-with-logs"], { cwd: this.workDir });
         let tail = "";
         const onData = (b) => {
           tail = (tail + b.toString()).slice(-4000);
@@ -204,10 +206,18 @@ export class SystemChanges {
     p.progress = "Waiting for your password in the system dialog…";
     this.emit(p);
     const script = 'set -e; nix-env -p /nix/var/nix/profiles/system --set "$1"; exec "$1/bin/switch-to-configuration" switch';
+    let warning = "";
     try {
-      await exec("run0", ["--description=Tlonix guide: switch to the system you approved", "/bin/sh", "-c", script, "switch", p.storePath], { timeout: 30 * 60 * 1000 });
+      await exec("run0", ["--description=Tlonix guide: switch to the system you approved", "/bin/sh", "-c", script, "switch", p.storePath], { timeout: 30 * 60 * 1000 }).catch(async (e) => {
+        // switch-to-configuration can report a unit that failed to restart
+        // after the new system is already running: that is a switch, with a
+        // warning, and the file must say what is running.
+        const running = await readlink("/run/current-system").catch(() => "");
+        if (running !== p.storePath) throw e;
+        warning = ` Some services reported a problem: ${e.message}`.slice(0, 300);
+      });
       p.status = "switched";
-      p.progress = "Done. The new system is running.";
+      p.progress = `Done. The new system is running.${warning}`;
       const rel = p.commitPath ? relative(this.flakeDir, p.commitPath) : relative(this.flakeDir, this.state.settingsFile);
       await exec("git", ["-C", this.flakeDir, "add", "--", rel]);
       await exec("git", ["-C", this.flakeDir, "commit", "--no-verify", "-q", "-m", `${p.commitMessage}\n\nChanged-with: Virgil (Tlonix guide)\nSystem: ${p.storePath}`, "--only", "--", rel]).catch((e) => this.log(`commit: ${e.message}`));
@@ -217,6 +227,7 @@ export class SystemChanges {
       p.status = "refused";
       p.progress = /dismissed|cancel|not authorized|authentication/i.test(e.message) ? "Not approved, so nothing changed." : `The switch did not finish: ${e.message}`.slice(0, 500);
     }
+    if (p.status !== "switching") await rm(p.link, { force: true });
     this.emit(p);
     return this.view(p);
   }
@@ -225,6 +236,7 @@ export class SystemChanges {
     const p = this.get(id);
     if (p.status === "building" || p.status === "switching") throw new Error(`it is ${p.status}`);
     if (p.status === "built" || p.status === "failed") await p.restore();
+    if (p.link) await rm(p.link, { force: true });
     p.status = "cancelled";
     p.progress = "Left as it was.";
     this.emit(p);

@@ -85,7 +85,9 @@ class Window(QWidget):
         self.activateWindow()
         self.view.setFocus()
         self.js("window.__guide && window.__guide.shown()")
-        say("shown")
+        # Said once the event loop has mapped the window, so the service's
+        # "shown in N ms" measures what a person waits for.
+        QTimer.singleShot(0, lambda: say("shown"))
 
     def hide_and_say(self):
         if not self.isVisible():

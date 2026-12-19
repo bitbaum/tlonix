@@ -115,6 +115,7 @@ async function serve() {
   let shell = null;
   let visible = false;
   let pinned = false;
+  let openedAt = 0;
   const shellCmd = env.TLONIX_GUIDE_SHELL || null;
   const url = `http://127.0.0.1:${PORT}/#t=${token}`;
 
@@ -124,7 +125,11 @@ async function serve() {
     shell = p;
     createInterface({ input: p.stdout }).on("line", (line) => {
       if (line === "hidden") onHidden();
-      if (line === "shown") visible = true;
+      if (line === "shown") {
+        visible = true;
+        if (openedAt) log(`window shown in ${Date.now() - openedAt} ms`);
+        openedAt = 0;
+      }
     });
     p.on("exit", (code) => {
       log(`window program ended (${code})`);
@@ -147,6 +152,7 @@ async function serve() {
       return { visible: false };
     }
     provider.warm();
+    openedAt = Date.now();
     tell("show");
     visible = true;
     return { visible: true };
@@ -263,6 +269,7 @@ async function serve() {
       provider.stop();
       return {};
     },
+    "GET /api/system": () => ({ proposals: [...system.proposals.values()].map((p) => system.view(p)) }),
     "POST /api/system/propose": async (req) => {
       const b = await readJson(req);
       const p = await system.propose({ kind: b.kind, value: b.value }, "window");
@@ -317,6 +324,7 @@ async function serve() {
 
   await exportDbus().catch((e) => log(`D-Bus name: ${e.message}`));
   if (env.TLONIX_GUIDE_KWIN !== "0") await loadKwinScript();
+  // The window waits, hidden, so the first Meta+Space is as quick as the rest.
   startShell();
 
   // The settings written down win at start: a fresh machine looks like the flake says.

@@ -104,6 +104,9 @@ function App() {
       setVoice(c.voice);
     });
     api<Card>("/api/pending").then(setCard).catch(() => {});
+    api<{ proposals: Proposal[] }>("/api/system")
+      .then((r) => setProposals(Object.fromEntries(r.proposals.map((p) => [p.id, p]))))
+      .catch(() => {});
     loadRecent();
   }, [loadRecent]);
 
@@ -409,7 +412,7 @@ function ProposalCard({ p }: { p: Proposal }) {
   return (
     <div className={`g-proposal ${p.status}`}>
       <p className="g-sentence">{p.sentence}</p>
-      <details>
+      <details open>
         <summary>The exact change ({p.file})</summary>
         <pre>{p.lines}</pre>
         {p.closure?.length ? <pre>{p.closure.join("\n")}</pre> : null}
