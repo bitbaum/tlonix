@@ -77,7 +77,10 @@ const nextConfig: NextConfig = {
       ...(LANG
         ? [
             { source: LANG, headers: [{ key: "Cache-Control", value: CACHE_PAGE }] },
-            { source: `${LANG}/:page([^/.]+)`, headers: [{ key: "Cache-Control", value: CACHE_PAGE }] },
+            {
+              source: `${LANG}/:page([^/.]+)`,
+              headers: [{ key: "Cache-Control", value: CACHE_PAGE }],
+            },
           ]
         : []),
       { source: HTML, headers: [{ key: "Cache-Control", value: CACHE_PAGE }] },
