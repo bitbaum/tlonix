@@ -66,7 +66,7 @@
 
 /* the sky page: a large sky to move through, with a line about whatever is pointed at */
 .stage { position: relative; isolation: isolate; overflow: hidden; min-height: min(92svh, 980px); display: grid; grid-template-rows: auto 1fr auto; padding-block: 7rem 1.5rem; }
-.stage-words { max-width: 40rem; margin-left: max(var(--gutter), calc((100vw - var(--page)) / 2)); margin-right: auto; text-shadow: 0 1px 18px rgba(var(--ground-rgb), 0.9); }
+.stage-words { max-width: 40rem; margin-inline: max(var(--gutter), calc((100vw - var(--page)) / 2)) auto; text-shadow: 0 1px 18px rgba(var(--ground-rgb), 0.9); }
 .stage-words .lede { margin-top: var(--space-2); color: var(--color-text-muted); }
 .sky-lore {
   position: absolute; z-index: 2; left: var(--gutter); right: var(--gutter); bottom: 12.5rem; max-width: 34rem; min-height: 1.5em;
@@ -105,7 +105,7 @@
 
 /* the words: once, where the World is calm (worlds-stage.js picks the spot), then gone */
 .wintro {
-  position: absolute; z-index: 2; left: 6%; top: 13%; max-width: min(28rem, 88%); padding-inline: var(--gutter) 0; transition: opacity 1.2s var(--ease);
+  position: absolute; z-index: 2; inset-inline-start: 6%; top: 13%; max-width: min(28rem, 88%); padding-inline: var(--gutter) 0; transition: opacity 1.2s var(--ease);
   text-shadow: 0 1px 22px rgba(var(--ground-rgb), 0.9), 0 0 2px rgba(var(--ground-rgb), 0.5);
 }
 .wintro h1 { font-size: var(--step-2); line-height: 1.08; }

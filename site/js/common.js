@@ -6,6 +6,22 @@ const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = (s) => String(s).replace(/[&<>"]/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[ch]);
 
+// Words a script writes go through t(). On a page in another language, <locale>/messages.js has set self.MSG
+// (English -> translation; tools/i18n/build.py writes it from i18n/<locale>.json, and lists every t("...") in en.json).
+// A message may hold {name} and ICU plurals: t("{n, plural, one {# try} other {# tries}}", { n }).
+const LANG = document.documentElement.lang || "en";
+function t(msg, vars) {
+  const s = (self.MSG && self.MSG[msg]) || msg;
+  if (!vars) return s;
+  return s.replace(/\{(\w+), plural, ((?:[^{}]|\{[^{}]*\})*)\}|\{(\w+)\}/g, (m, pn, forms, name) => {
+    if (name) return vars[name] ?? m;
+    const n = vars[pn], by = {};
+    forms.replace(/(=?\w+)\s*\{([^{}]*)\}/g, (_, k, v) => { by[k] = v; });
+    const f = by["=" + n] ?? by[new Intl.PluralRules(LANG).select(n)] ?? by.other ?? "";
+    return f.replace(/#/g, new Intl.NumberFormat(LANG).format(n));
+  });
+}
+
 const REPO = "https://github.com/bitbaum/tlonix";
 // Loki's feedback widget, off until a token is set here. Turning it on is the site's one request to another
 // origin, so the server's CSP must allow it first (script-src and connect-src https://loki.orangecat.ch,
@@ -40,39 +56,45 @@ const GLYPH = {
   install: '<path d="M10 3v9.5M6 8.5l4 4 4-4M4 16.5h12"/>',
 };
 const MENU = [
-  { name: "Explore", items: [
-    { href: "sky.html", label: "The sky", line: "Yours, now, and really: how it is computed", g: "worlds" },
-    { href: "worlds.html", label: "Worlds", line: "Painted places under the real sky", g: "worlds" },
-    { href: "guide.html", label: "The guide", line: "Virgil, who changes nothing without your yes", g: "guide" },
-    { href: "hardware.html", label: "Hardware", line: "Open machines, a home node, a robot base", g: "hardware" },
-    { href: "orbis.html", label: "The Orbis", line: "Machines that check each other's work", g: "orbis" },
+  { name: t("Explore"), items: [
+    { href: "sky.html", label: t("The sky"), line: t("Yours, now, and really: how it is computed"), g: "worlds" },
+    { href: "worlds.html", label: t("Worlds"), line: t("Painted places under the real sky"), g: "worlds" },
+    { href: "guide.html", label: t("The guide"), line: t("Virgil, who changes nothing without your yes"), g: "guide" },
+    { href: "hardware.html", label: t("Hardware"), line: t("Open machines, a home node, a robot base"), g: "hardware" },
+    { href: "orbis.html", label: t("The Orbis"), line: t("Machines that check each other's work"), g: "orbis" },
   ] },
-  { name: "Understand", items: [
-    { href: "technology.html", label: "How it works", line: "Layers, generations, the store", g: "layers" },
-    { href: "whitepaper.html", label: "White paper", line: "Architecture, trust model, threat model", g: "paper" },
-    { href: "manual.html", label: "Manual", line: "Install, keys, configuration, help", g: "manual" },
-    { href: "glossary.html", label: "Glossary", line: "Every word, in plain language", g: "manual" },
-    { href: "mission.html", label: "Mission", line: "Why, in what order, and who pays", g: "mission" },
-    { href: "thesis.html", label: "Where this is going", line: "Ten claims, and what would prove them wrong", g: "road" },
-    { href: "library.html", label: "Library", line: "120 works it is built from, and against", g: "paper" },
+  { name: t("Understand"), items: [
+    { href: "technology.html", label: t("How it works"), line: t("Layers, generations, the store"), g: "layers" },
+    { href: "whitepaper.html", label: t("White paper"), line: t("Architecture, trust model, threat model"), g: "paper" },
+    { href: "manual.html", label: t("Manual"), line: t("Install, keys, configuration, help"), g: "manual" },
+    { href: "glossary.html", label: t("Glossary"), line: t("Every word, in plain language"), g: "manual" },
+    { href: "mission.html", label: t("Mission"), line: t("Why, in what order, and who pays"), g: "mission" },
+    { href: "thesis.html", label: t("Where this is going"), line: t("Ten claims, and what would prove them wrong"), g: "road" },
+    { href: "library.html", label: t("Library"), line: t("120 works it is built from, and against"), g: "paper" },
   ] },
-  { name: "Join", items: [
-    { href: "install.html", label: "Install", line: "Version 0.1: three commands on NixOS", g: "install" },
-    { href: REPO, label: "GitHub", line: "Read the code; star it to follow", g: "code" },
-    { href: "mission.html#roadmap", label: "Roadmap", line: "What comes next, and what is only an idea", g: "road" },
-    { href: "contribute.html", label: "Contribute", line: "Code, art, music, testing, ideas", g: "hand" },
-    { href: "log.html", label: "Log", line: "What changed, and when; a feed to follow", g: "log" },
+  { name: t("Join"), items: [
+    { href: "install.html", label: t("Install"), line: t("Version 0.1: three commands on NixOS"), g: "install" },
+    { href: REPO, label: t("GitHub"), line: t("Read the code; star it to follow"), g: "code" },
+    { href: "mission.html#roadmap", label: t("Roadmap"), line: t("What comes next, and what is only an idea"), g: "road" },
+    { href: "contribute.html", label: t("Contribute"), line: t("Code, art, music, testing, ideas"), g: "hand" },
+    { href: "log.html", label: t("Log"), line: t("What changed, and when; a feed to follow"), g: "log" },
   ] },
 ];
 const here = location.pathname.split("/").pop() || "index.html";
+// The languages of the site (i18n/locales.json; tools/i18n/build.py --check keeps the two equal). English is the root;
+// every other language is a folder one level down whose pages carry <base href="../">, so shared files are found
+// from either. A link this script writes to a page is pointed into the reader's language with local().
+const LOCALES = [["en","English"]];
+const LOC = document.documentElement.dataset.locale || "";
+const local = (href) => (LOC && /^[\w.-]+\.html(#.*)?$/.test(href) ? `${LOC}/${href}` : href);
 
 // The logo, inline so it takes the page's ink and accent (img/brand/*.svg are the same drawings).
 const WORDMARK = `<svg class="wordmark" aria-hidden="true" viewBox="-75 -700 4905 775" fill="currentColor"><path d="M199.0 -605C268.0 -605 281.0 -599 281.0 -544V-81C281.0 -23 266.0 -12 187.0 -12C183.0 -12 183.0 0 187.0 0C224.0 0 269.0 -2 320.0 -2C373.0 -2 417.0 0 454.0 0C457.0 0 457.0 -12 454.0 -12C373.0 -12 361.0 -23 361.0 -81V-542C361.0 -597 372.0 -605 442.0 -605C528.0 -605 571.0 -565 580.0 -461C580.0 -458 591.0 -457 591.0 -461C591.0 -493 596.0 -608 601.0 -650C601.0 -655 590.0 -655 589.0 -650C582.0 -629 559.0 -625 513.0 -625C461.0 -625 413.0 -622 320.0 -622C245.0 -622 176.0 -623 119.0 -625C100.0 -625 64.0 -627 64.0 -647C64.0 -654 52.0 -653 52.0 -647C52.0 -601 43.0 -496 38.0 -461C38.0 -457 50.0 -458 50.0 -460C73.0 -562 116.0 -605 199.0 -605ZM1051.0 -85V-543C1051.0 -600 1062.0 -613 1132.0 -613C1135.0 -613 1135.0 -625 1132.0 -625C1099.0 -625 1058.0 -622 1011.0 -622C965.0 -622 922.0 -625 890.0 -625C887.0 -625 887.0 -613 890.0 -613C960.0 -613 972.0 -601 972.0 -544V-81C972.0 -23 960.0 -12 890.0 -12C887.0 -12 887.0 0 890.0 0H1356.0C1367.0 0 1371.0 -4 1371.0 -15C1371.0 -61 1376.0 -122 1380.0 -161C1380.0 -165 1369.0 -165 1369.0 -162C1352.0 -79 1295.0 -23 1209.0 -23H1124.0C1062.0 -23 1051.0 -32 1051.0 -85ZM1980.0 12C2170.0 12 2331.0 -133 2331.0 -319C2331.0 -480 2212.0 -636 2015.0 -636C1853.0 -636 1663.0 -529 1663.0 -312C1663.0 -136 1788.0 12 1980.0 12ZM2015.0 -10C1861.0 -10 1754.0 -156 1754.0 -347C1754.0 -511 1834.0 -612 1974.0 -612C2137.0 -612 2240.0 -477 2240.0 -291C2240.0 -110 2142.0 -10 2015.0 -10ZM2722.0 -114C2722.0 -45 2696.0 -12 2638.0 -12C2635.0 -12 2635.0 0 2638.0 0L2736.0 -2C2771.0 -2 2800.0 0 2827.0 0C2830.0 0 2830.0 -12 2827.0 -12C2773.0 -12 2748.0 -45 2748.0 -114V-541L3217.0 15C3218.0 16 3228.0 16 3228.0 13V-510C3228.0 -579 3255.0 -613 3310.0 -613C3313.0 -613 3313.0 -625 3310.0 -625C3283.0 -625 3249.0 -622 3216.0 -622C3181.0 -622 3152.0 -625 3125.0 -625C3122.0 -625 3122.0 -613 3125.0 -613C3179.0 -613 3203.0 -579 3203.0 -510V-123L2830.0 -573C2798.0 -612 2799.0 -625 2782.0 -625C2768.0 -625 2740.0 -623 2708.0 -623L2635.0 -625C2632.0 -625 2632.0 -613 2635.0 -613C2662.0 -613 2688.0 -603 2722.0 -569ZM3758.0 -81V-542C3758.0 -599 3769.0 -613 3839.0 -613C3842.0 -613 3842.0 -625 3839.0 -625C3806.0 -625 3766.0 -622 3717.0 -622C3671.0 -622 3629.0 -625 3595.0 -625C3592.0 -625 3592.0 -613 3595.0 -613C3665.0 -613 3678.0 -601 3678.0 -544V-81C3678.0 -23 3665.0 -12 3595.0 -12C3592.0 -12 3592.0 0 3595.0 0C3629.0 0 3671.0 -2 3717.0 -2C3766.0 -2 3805.0 0 3839.0 0C3842.0 0 3842.0 -12 3839.0 -12C3768.0 -12 3758.0 -23 3758.0 -81ZM4515.0 0C4550.0 0 4590.0 -2 4644.0 -2L4743.0 0C4746.0 0 4746.0 -12 4743.0 -12C4691.0 -12 4658.0 -32 4624.0 -83L4456.0 -339L4576.0 -503C4631.0 -578 4684.0 -613 4726.0 -613C4730.0 -613 4730.0 -625 4726.0 -625C4695.0 -625 4679.0 -622 4644.0 -622C4590.0 -622 4563.0 -625 4527.0 -625C4523.0 -625 4523.0 -613 4527.0 -613C4591.0 -613 4598.0 -573 4551.0 -506L4445.0 -355L4302.0 -573C4282.0 -604 4297.0 -613 4339.0 -613C4343.0 -613 4343.0 -625 4339.0 -625C4304.0 -625 4257.0 -622 4202.0 -622C4177.0 -622 4148.0 -625 4123.0 -625C4120.0 -625 4120.0 -613 4123.0 -613C4166.0 -613 4197.0 -593 4233.0 -538L4394.0 -292L4265.0 -116C4213.0 -45 4160.0 -12 4118.0 -12C4114.0 -12 4114.0 0 4118.0 0C4150.0 0 4165.0 -2 4201.0 -2C4255.0 -2 4281.0 0 4318.0 0C4322.0 0 4322.0 -12 4318.0 -12C4254.0 -12 4244.0 -49 4290.0 -114L4405.0 -276L4552.0 -51C4573.0 -20 4557.0 -12 4515.0 -12C4512.0 -12 4512.0 0 4515.0 0Z"/></svg>`;
 const EMBLEM = `<svg class="emblem" aria-hidden="true" viewBox="0 0 100 100" fill="currentColor"><path fill-rule="evenodd" d="M3.000 50.000a47.000 47.000 0 1 0 94.000 0a47.000 47.000 0 1 0 -94.000 0ZM19.382 45.223a37.600 37.600 0 1 0 75.200 0a37.600 37.600 0 1 0 -75.200 0ZM33.669 45.358a30.080 30.080 0 1 0 60.160 0a30.080 30.080 0 1 0 -60.160 0ZM44.028 48.592a24.064 24.064 0 1 0 48.128 0a24.064 24.064 0 1 0 -48.128 0ZM50.165 52.716a19.251 19.251 0 1 0 38.502 0a19.251 19.251 0 1 0 -38.502 0ZM52.961 56.017a15.401 15.401 0 1 0 30.802 0a15.401 15.401 0 1 0 -30.802 0ZM53.820 57.676a12.321 12.321 0 1 0 24.642 0a12.321 12.321 0 1 0 -24.642 0ZM54.067 57.724a9.857 9.857 0 1 0 19.713 0a9.857 9.857 0 1 0 -19.713 0ZM54.573 56.724a7.885 7.885 0 1 0 15.771 0a7.885 7.885 0 1 0 -15.771 0ZM55.660 55.392a6.308 6.308 0 1 0 12.616 0a6.308 6.308 0 1 0 -12.616 0ZM57.222 54.297a5.047 5.047 0 1 0 10.093 0a5.047 5.047 0 1 0 -10.093 0ZM58.936 53.724a4.037 4.037 0 1 0 8.075 0a4.037 4.037 0 1 0 -8.075 0Z"/><path fill="var(--star, currentColor)" d="M62.97 46.46 C64.43 52.27 64.43 52.27 70.24 53.72 C64.43 55.18 64.43 55.18 62.97 60.99 C61.52 55.18 61.52 55.18 55.71 53.72 C61.52 52.27 61.52 52.27 62.97 46.46Z"/></svg>`;
 const MARK = `<svg class="mark" aria-hidden="true" viewBox="0 0 100 100" fill="currentColor"><path fill-rule="evenodd" d="M3.000 50.000a47.000 47.000 0 1 0 94.000 0a47.000 47.000 0 1 0 -94.000 0ZM25.501 43.610a33.840 33.840 0 1 0 67.680 0a33.840 33.840 0 1 0 -67.680 0ZM43.084 44.423a24.365 24.365 0 1 0 48.730 0a24.365 24.365 0 1 0 -48.730 0ZM53.994 48.632a17.543 17.543 0 1 0 35.085 0a17.543 17.543 0 1 0 -35.085 0ZM59.204 52.846a12.631 12.631 0 1 0 25.261 0a12.631 12.631 0 1 0 -25.261 0ZM60.951 55.305a9.094 9.094 0 1 0 18.188 0a9.094 9.094 0 1 0 -18.188 0ZM61.371 55.829a6.548 6.548 0 1 0 13.096 0a6.548 6.548 0 1 0 -13.096 0ZM61.791 55.131a4.714 4.714 0 1 0 9.429 0a4.714 4.714 0 1 0 -9.429 0Z"/><path fill="var(--star, currentColor)" d="M66.51 46.64 C68.20 53.43 68.20 53.43 74.99 55.13 C68.20 56.83 68.20 56.83 66.51 63.62 C64.81 56.83 64.81 56.83 58.02 55.13 C64.81 53.43 64.81 53.43 66.51 46.64Z"/></svg>`;
 const PLAYER = `<div class="player mini" data-player data-fc-avoid hidden>
-  <button type="button" class="pl-play" aria-pressed="false"><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span><span class="pl-name">Music</span></button>
-  <button type="button" class="pl-next">next piece</button>
+  <button type="button" class="pl-play" aria-pressed="false"><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span><span class="pl-name">${t("Music")}</span></button>
+  <button type="button" class="pl-next">${t("next piece")}</button>
   <p class="pl-credit"></p>
 </div>`;
 
@@ -81,36 +103,42 @@ const PLAYER = `<div class="player mini" data-player data-fc-avoid hidden>
   const cur = (href) => (href === here ? ' aria-current="page"' : "");
   const groups = MENU.map((g, i) => `<div class="mm-col" data-group="${i}"><span class="label">${esc(g.name)}</span><ul>${g.items.map((it) => `<li><a href="${it.href}"${cur(it.href)}><svg class="glyph" viewBox="0 0 20 20" aria-hidden="true">${GLYPH[it.g]}</svg><span><b>${esc(it.label)}</b><small>${esc(it.line)}</small></span></a></li>`).join("")}</ul></div>`).join("");
   document.body.insertAdjacentHTML("afterbegin", `
-<a class="skip" href="#main">Skip to content</a>
+<a class="skip" href="#main">${esc(t("Skip to content"))}</a>
 <div class="progress" aria-hidden="true"></div>
 <header class="top">
   <div class="wrap">
     <a class="brand" href="index.html"><span class="sr" data-os></span>${MARK}${WORDMARK}</a>
-    <nav class="nav" aria-label="Sections">${MENU.map((g, i) => `<button type="button" class="nav-g" data-open="${i}" aria-expanded="false" aria-controls="menu">${esc(g.name)}</button>`).join("")}</nav>
-    <button type="button" class="menu-btn" aria-expanded="false" aria-controls="menu"><span class="bars" aria-hidden="true"><i></i><i></i></span><span class="menu-label">Menu</span></button>
+    <nav class="nav" aria-label="${esc(t("Sections"))}">${MENU.map((g, i) => `<button type="button" class="nav-g" data-open="${i}" aria-expanded="false" aria-controls="menu">${esc(g.name)}</button>`).join("")}</nav>
+    <button type="button" class="menu-btn" aria-expanded="false" aria-controls="menu"><span class="bars" aria-hidden="true"><i></i><i></i></span><span class="menu-label">${esc(t("Menu"))}</span></button>
   </div>
-  <nav class="menu" id="menu" aria-label="All pages" hidden><div class="wrap mm">${groups}</div></nav>
+  <nav class="menu" id="menu" aria-label="${esc(t("All pages"))}" hidden><div class="wrap mm">${groups}</div></nav>
 </header>
-<nav class="index" aria-label="On this page"></nav>`);
+<nav class="index" aria-label="${esc(t("On this page"))}"></nav>`);
   document.body.insertAdjacentHTML("beforeend", `
 <footer>
   <div class="wrap">
     <div class="foot-top">
-      <div class="foot-brand"><a class="foot-logo" href="index.html" aria-label="Tlonix, home"><span class="emblem-wrap turning">${EMBLEM}</span>${WORDMARK}</a><p class="foot-line">Every version of you can come back.</p>${PLAYER}</div>
-      <nav class="foot-cols" aria-label="Footer">${MENU.map((g) => `<div><span class="label">${esc(g.name)}</span><ul>${g.items.map((it) => `<li><a href="${it.href}">${esc(it.label)}</a></li>`).join("")}</ul></div>`).join("")}</nav>
+      <div class="foot-brand"><a class="foot-logo" href="index.html" aria-label="${esc(t("Tlonix, home"))}"><span class="emblem-wrap turning">${EMBLEM}</span>${WORDMARK}</a><p class="foot-line">${esc(t("Every version of you can come back."))}</p>${PLAYER}</div>
+      <nav class="foot-cols" aria-label="${esc(t("Footer"))}">${MENU.map((g) => `<div><span class="label">${esc(g.name)}</span><ul>${g.items.map((it) => `<li><a href="${it.href}">${esc(it.label)}</a></li>`).join("")}</ul></div>`).join("")}</nav>
     </div>
     <div class="foot-small">
-      <span>Built on NixOS and KDE Plasma; not affiliated with either.</span>
-      <span>Fonts, pictures and music are served from this site · no trackers, no cookies · rev. 2026-12-19</span>
-      <span>Drawings and the night sky: made by this page, in your browser. Desktop stills: rendered by the wallpaper's own preview tool.</span>
-      <details class="foot-music"><summary>Music: <span data-music-count>34</span> recordings, free to share</summary><ul data-music-credits></ul><p>Details in <a href="audio/CREDITS.txt">audio/CREDITS.txt</a>.</p></details>
-      <span><a href="privacy.html">Privacy</a>: reading this site stores nothing about you.</span>
-      <span class="quiet">Privacy is necessary for an open society in the electronic age.</span>
+      <span>${esc(t("Built on NixOS and KDE Plasma; not affiliated with either."))}</span>
+      <span>${esc(t("Fonts, pictures and music are served from this site · no trackers, no cookies · rev. {rev}", { rev: "2026-12-19" }))}</span>
+      <span>${esc(t("Drawings and the night sky: made by this page, in your browser. Desktop stills: rendered by the wallpaper's own preview tool."))}</span>
+      <details class="foot-music"><summary>${t("Music: {count} recordings, free to share", { count: "<span data-music-count>34</span>" })}</summary><ul data-music-credits></ul><p>${t("Details in {file}.", { file: '<a href="audio/CREDITS.txt">audio/CREDITS.txt</a>' })}</p></details>
+      <span>${t("{privacy}: reading this site stores nothing about you.", { privacy: `<a href="privacy.html">${esc(t("Privacy"))}</a>` })}</span>
+      <span class="quiet">${esc(t("Privacy is necessary for an open society in the electronic age."))}</span>
       <span class="quiet">height 0 · 2009-01-03 18:15:05 UTC</span>
     </div>
   </div>
 </footer>`);
   window.applyBrandText?.();
+  // in another language, the links written above lead to that language's pages; with more than one language, a switcher
+  if (LOC) $$("body > .top a[href], body > footer a[href]").forEach((a) => a.setAttribute("href", local(a.getAttribute("href"))));
+  if (LOCALES.length > 1) {
+    const lang = LOC || "en";
+    $("footer .foot-small")?.insertAdjacentHTML("afterbegin", `<nav class="langs" aria-label="Language">${LOCALES.map(([code, name]) => `<a href="${code === "en" ? "" : code + "/"}${here}" hreflang="${code}" lang="${code}"${code === lang ? ' aria-current="true"' : ""}>${esc(name)}</a>`).join(" · ")}</nav>`);
+  }
 
   const header = $(".top"), menu = $("#menu"), openers = $$(".menu-btn, .nav-g");
   const setOpen = (open, group) => {
@@ -161,26 +189,26 @@ const PLAYER = `<div class="player mini" data-player data-fc-avoid hidden>
   if (!on("signup")) return;
   const form = (where) => `
 <form class="signup" data-where="${where}" novalidate>
-  <p class="su-title">Early access</p>
-  <p class="su-promise">One email when there is something to try, then one at each milestone. Every email has a one-click unsubscribe, and your address is used for nothing else. <a href="privacy.html#signup">What we keep</a></p>
+  <p class="su-title">${esc(t("Early access"))}</p>
+  <p class="su-promise">${esc(t("One email when there is something to try, then one at each milestone. Every email has a one-click unsubscribe, and your address is used for nothing else."))} <a href="privacy.html#signup">${esc(t("What we keep"))}</a></p>
   <div class="su-row">
-    <label class="sr" for="su-email-${where}">Email address</label>
+    <label class="sr" for="su-email-${where}">${esc(t("Email address"))}</label>
     <input id="su-email-${where}" name="email" type="email" autocomplete="email" inputmode="email" required placeholder="you@example.org">
-    <button type="submit" class="btn primary">Sign up</button>
+    <button type="submit" class="btn primary">${esc(t("Sign up"))}</button>
   </div>
-  <label class="su-machine"><span>What would you run it on? <i>(optional)</i></span>
-    <select name="machine"><option value="">Choose…</option><option value="laptop">A laptop I have</option><option value="old">An old machine to bring back</option><option value="desktop">A desktop</option><option value="new">A new machine</option><option value="unsure">Not sure yet</option></select>
+  <label class="su-machine"><span>${esc(t("What would you run it on?"))} <i>${esc(t("(optional)"))}</i></span>
+    <select name="machine"><option value="">${esc(t("Choose…"))}</option><option value="laptop">${esc(t("A laptop I have"))}</option><option value="old">${esc(t("An old machine to bring back"))}</option><option value="desktop">${esc(t("A desktop"))}</option><option value="new">${esc(t("A new machine"))}</option><option value="unsure">Not sure yet</option></select>
   </label>
   <p class="su-state" role="status" aria-live="polite"></p>
 </form>`;
   const SAY = {
-    pending: "Check your inbox and confirm your address. Until you do, nothing more is sent.",
-    stored: "You're on the list. We'll write when there is something to try.",
-    invalid: "That address doesn't look right. Check it and try again.",
-    machine: "That answer is too long for the list. Shorten it, or leave it empty.",
-    limited: (n) => `Too many tries; try again in ${n} minute${n === 1 ? "" : "s"}.`,
-    offline: "You seem to be offline. Nothing was sent; try again when you're connected.",
-    error: "That didn't work on our side. Nothing is lost: please try again in a moment.",
+    pending: t("Check your inbox and confirm your address. Until you do, nothing more is sent."),
+    stored: t("You're on the list. We'll write when there is something to try."),
+    invalid: t("That address doesn't look right. Check it and try again."),
+    machine: t("That answer is too long for the list. Shorten it, or leave it empty."),
+    limited: (n) => t("Too many tries; try again in {n, plural, one {# minute} other {# minutes}}.", { n }),
+    offline: t("You seem to be offline. Nothing was sent; try again when you're connected."),
+    error: t("That didn't work on our side. Nothing is lost: please try again in a moment."),
   };
   function mount(root = document) {
     $$("[data-signup]", root).forEach((slot) => { if (!slot.firstChild) slot.innerHTML = form(slot.dataset.signup || "page"); });
@@ -195,7 +223,7 @@ const PLAYER = `<div class="player mini" data-player data-fc-avoid hidden>
     const say = (k, n) => { state.textContent = typeof SAY[k] === "function" ? SAY[k](n) : SAY[k]; f.dataset.state = k; };
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { say("invalid"); f.email.focus(); return; }
     if (!navigator.onLine) { say("offline"); return; }
-    f.dataset.state = "busy"; state.textContent = "Sending…";
+    f.dataset.state = "busy"; state.textContent = t("Sending…");
     try {
       const res = await fetch("/api/signup", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email, machine }) });
       const body = await res.json().catch(() => ({}));
@@ -309,8 +337,8 @@ onPage((signal) => document.addEventListener("click", (e) => {
   if (!b) return;
   const code = b.parentElement.querySelector("code"), text = code.textContent.trim();
   (navigator.clipboard?.writeText(text) ?? Promise.reject()).then(() => {
-    b.dataset.done = ""; b.textContent = "Copied";
-    setTimeout(() => { delete b.dataset.done; b.textContent = "Copy"; }, 1600);
+    b.dataset.done = ""; b.textContent = t("Copied");
+    setTimeout(() => { delete b.dataset.done; b.textContent = t("Copy"); }, 1600);
   }, () => getSelection().selectAllChildren(code));
 }, { signal }));
 
@@ -372,12 +400,12 @@ onPage(function todayWorld(signal) {
 onPage(function dockFold(signal) {
   const dock = $(".dock");
   if (!dock || $(".dk-fold", dock)) return;
-  dock.insertAdjacentHTML("beforeend", '<button type="button" class="dk-fold dk-btn" aria-expanded="true"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg><span class="sr">Fold the controls</span></button>');
+  dock.insertAdjacentHTML("beforeend", '<button type="button" class="dk-fold dk-btn" aria-expanded="true"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg><span class="sr">' + esc(t("Fold the controls")) + '</span></button>');
   const b = $(".dk-fold", dock);
   const set = (folded, keep) => {
     dock.classList.toggle("folded", folded);
     b.setAttribute("aria-expanded", String(!folded));
-    $(".sr", b).textContent = folded ? "Unfold the controls" : "Fold the controls";
+    $(".sr", b).textContent = folded ? t("Unfold the controls") : t("Fold the controls");
     if (keep) try { localStorage.setItem("tlonix-dock", folded ? "folded" : "open"); } catch { /* not kept */ }
   };
   let saved = null;
@@ -428,6 +456,7 @@ onPage(function film(signal) {
     const u = new URL(a.href, location.href);
     if (u.origin !== location.origin || !/(\.html|\/)$/.test(u.pathname)) return null;
     if (u.pathname === location.pathname && u.search === location.search) return null; // a jump within the page
+    if (u.pathname.replace(/[^/]*$/, "") !== location.pathname.replace(/[^/]*$/, "")) return null; // another language
     return u;
   }
   function remember() { history.replaceState({ ...(history.state || {}), y: scrollY }, ""); }
@@ -460,7 +489,8 @@ onPage(function film(signal) {
     const doc = new DOMParser().parseFromString(html, "text/html");
     const next = doc.querySelector("main");
     if (!next || ctl.signal.aborted) throw new Error("no main");
-    const scripts = $$("head script[src]", doc).map((s) => new URL(s.getAttribute("src"), u.href).href).filter((src) => !loaded.has(src));
+    const base = new URL($("base", doc)?.getAttribute("href") || "", u.href);
+    const scripts = $$("head script[src]", doc).map((s) => new URL(s.getAttribute("src"), base).href).filter((src) => !loaded.has(src));
     const swap = () => {
       page.ctl.abort(); page.ctl = new AbortController();
       document.title = doc.title;
@@ -488,7 +518,7 @@ onPage(function film(signal) {
     }
     const h1 = $("main h1");
     if (h1) { h1.tabIndex = -1; h1.focus({ preventScroll: true }); }
-    live.textContent = `${doc.title}, loaded`;
+    live.textContent = t("{title}, loaded", { title: doc.title });
   }
 
   document.addEventListener("click", (e) => {
