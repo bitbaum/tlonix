@@ -9,7 +9,7 @@
 // weather field, wet and snowCover both unknown and given, wide and tall frames); skyAt and daySeed
 // over N moments and places. Exit 1 on any difference. If Qt's `qml` cannot be found (tools/qt.mjs)
 // the generated file is evaluated in node instead, and the summary says that Qt was NOT exercised.
-import { readFile, writeFile, mkdir, rm } from "node:fs/promises";
+import { readFile, writeFile, mkdtemp, rm } from "node:fs/promises";
 import { spawnSync } from "node:child_process";
 import { tmpdir } from "node:os";
 import { dirname, resolve, join } from "node:path";
@@ -54,8 +54,8 @@ const lib = join(root, "qml", "SkyState.js"), libText = await readFile(lib, "utf
 const qml = qtTool("qml");
 let got = null, engine = null;
 if (qml) {
-  const dir = join(process.env.WORLDS_TMP || tmpdir(), `worlds-parity-${process.pid}`);
-  await mkdir(dir, { recursive: true });
+  // a folder of its own with a name nobody can guess, readable by this user only: the temp folder is shared
+  const dir = await mkdtemp(join(process.env.WORLDS_TMP || tmpdir(), "worlds-parity-"));
   await writeFile(join(dir, "cases.js"), `.pragma library\nvar CASES = ${JSON.stringify(cases)};\n${RUN}\n`);
   await writeFile(join(dir, "parity.qml"), `import QtQml
 import "${pathToFileURL(lib).href}" as S

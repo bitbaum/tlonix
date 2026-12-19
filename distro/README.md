@@ -313,10 +313,11 @@ Measured, not estimated; where a number is missing it says so.
   the World once, and again only when the sky has moved on (every two
   minutes); every quarter of an hour it measures again. The `desktop` test
   runs on such a machine (4 virtual processors, the screen drawn in
-  software, 1280x800) and prints what Plasma's shell used over 60 seconds;
-  the number of this version is in the test's log and not yet here. The
-  version before, which drew thirty times a second whatever the machine,
-  used 1.6 to 2.3 processor cores there.
+  software, 1280x800): there the World was held still 44 seconds after the
+  machine started, and over the 60 seconds measured after that Plasma's
+  shell used less than one percent of one processor core (one run; each run
+  of the test prints its own number). The version before, which drew thirty
+  times a second whatever the machine, used 1.6 to 2.3 cores there.
 - **Memory**: the test machine runs the desktop in 4 GiB.
 - **Disk**: the Tlonix test system is 7.6 GiB (`nix path-info -Sh`), against
   1.0 GiB for the plain machine without a desktop it was switched from.
