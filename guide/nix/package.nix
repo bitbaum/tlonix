@@ -25,6 +25,7 @@
   networkmanager,
   bluez,
   xdg-utils,
+  libsecret,
 }:
 
 let
@@ -88,6 +89,7 @@ let
     networkmanager
     bluez
     xdg-utils
+    libsecret
   ];
 in
 buildNpmPackage {

@@ -152,6 +152,7 @@ in
         sky = "${packages.sky}/share/plasma/wallpapers/${packages.sky.pluginId}";
         look = packages.look;
         installer = packages.install-sky;
+        guide = "${packages.guide}/lib/node_modules/tlonix-guide";
       }
       ''
         own="$sky/metadata.json $sky/contents/ui $sky/contents/config $sky/contents/art/emblem.svg $look/bin $look/libexec $look/share/plasma $installer/bin"
@@ -177,11 +178,29 @@ in
         grep -q "if (!weather) return" $sky/contents/ui/Sky.qml
         grep -q "api.open-meteo.com/v1/forecast" $sky/contents/ui/Sky.qml
 
+        # Virgil, the guide: his own service on 127.0.0.1, a local model on
+        # 127.0.0.1 (Ollama, when it is on), and a provider's servers only with
+        # your own key. His window may talk to nothing but his own service.
+        grep -rhoE "https?://[^\"[:space:]<>\`'$]+" $guide/server $guide/shared $guide/shell $guide/catalogue.json \
+          | sed -E "s|^(https?://[^/?]+).*|\1|" | LC_ALL=C sort -u > guide-hosts
+        cat guide-hosts
+        printf '%s\n' \
+          "http://127.0.0.1:" \
+          "http://127.0.0.1:11434" \
+          "http://localhost" \
+          "https://api.anthropic.com" > guide-expected
+        diff guide-expected guide-hosts
+        grep -q "connect-src 'self'" $guide/server/http.mjs
+        # The provider's address is used only with a key from the keyring.
+        grep -q 'if (!key || !this.model) return' $guide/server/model/anthropic.mjs
+
         {
           echo "Addresses written in what Tlonix installs of its own:"
           sed "s/^/  /" hosts
           echo "Code that opens a connection:"
           cat calls
+          echo "Addresses in Virgil, the guide (127.0.0.1 is this machine):"
+          sed "s/^/  /" guide-hosts
         } > $out
       '';
 
@@ -228,6 +247,15 @@ in
       };
     assert !bare.services.desktopManager.plasma6.enable;
     assert bare.services.ollama.enable;
+    # The local model, once on, is the one named, downloaded when the system switches.
+    assert bare.services.ollama.loadModels == [ bare.tlonix.ai.local.model ];
+    # Virgil comes with the look, as each person's own service, and goes with one line.
+    assert plain.systemd.user.services ? tlonix-guide;
+    assert plain.systemd.user.services.tlonix-guide.environment.TLONIX_GUIDE_SETTINGS == "user";
+    assert plain.systemd.user.services.tlonix-guide.environment.TLONIX_GUIDE_PROVIDER == "auto";
+    assert !(plain.systemd.user.services.tlonix-guide.environment ? TLONIX_GUIDE_OLLAMA_MODEL);
+    assert !(bare.systemd.user.services ? tlonix-guide);
+    assert !((eval { tlonix.guide.enable = false; }).systemd.user.services ? tlonix-guide);
     # Nobody is made root by another name: no account is trusted by Nix
     # beyond root, and Docker, whose group is root in all but name, is not
     # switched on.

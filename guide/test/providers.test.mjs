@@ -1,0 +1,181 @@
+// Every provider gets the same six tools and is driven the same way: a fake
+// Ollama and a fake API stand in for the real ones, so these run anywhere.
+// Also: the per-user settings file (Tlonix from its NixOS module), the
+// system-settings file, and the root-run part of a staged switch.
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import { createHash } from "node:crypto";
+import { chmodSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { createServer } from "node:http";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { AnthropicApi } from "../server/model/anthropic.mjs";
+import { Ollama } from "../server/model/ollama.mjs";
+import { makeProvider, NOT_PLACED } from "../server/model/provider.mjs";
+import { drivers } from "../server/drivers.mjs";
+import { State } from "../server/state.mjs";
+import { STAGED_SWITCH, SystemChanges } from "../server/system.mjs";
+import { loadCatalogue } from "../server/catalogue.mjs";
+
+function serve(handler) {
+  return new Promise((resolve) => {
+    const srv = createServer(async (req, res) => {
+      let body = "";
+      for await (const c of req) body += c;
+      handler(req, res, body ? JSON.parse(body) : null);
+    });
+    srv.listen(0, "127.0.0.1", () => resolve({ srv, url: `http://127.0.0.1:${srv.address().port}` }));
+  });
+}
+
+test("Ollama: streams, calls the catalogue's tools, and is answered with their results", async () => {
+  const seen = [];
+  const { srv, url } = await serve((req, res, body) => {
+    if (req.url === "/api/tags") return res.end(JSON.stringify({ models: [{ name: "small:4b" }] }));
+    seen.push(body);
+    res.setHeader("content-type", "application/x-ndjson");
+    const turn = body.messages.filter((m) => m.role === "tool").length;
+    if (turn === 0) {
+      res.end(JSON.stringify({ message: { role: "assistant", content: "", tool_calls: [{ function: { name: "preview", arguments: { changes: [{ id: "textSize", value: 12 }] } } }] }, done: true }) + "\n");
+    } else {
+      res.write(JSON.stringify({ message: { role: "assistant", content: "Easier " } }) + "\n");
+      res.end(JSON.stringify({ message: { role: "assistant", content: "on the eyes." }, done: true }) + "\n");
+    }
+  });
+  const ran = [];
+  const o = new Ollama({ url, model: "small:4b", systemPrompt: "SYSTEM", runTool: async (name, args) => (ran.push([name, args]), { applied: "Text size 10 pt → 12 pt" }) });
+  assert.equal(await o.available(), true);
+  const events = [];
+  const r = await o.ask("bigger text please", (e) => events.push(e));
+  srv.close();
+  assert.equal(r.ok, true);
+  assert.equal(r.text, "Easier on the eyes.");
+  assert.deepEqual(ran, [["preview", { changes: [{ id: "textSize", value: 12 }] }]]);
+  assert.deepEqual(events[0], { type: "tool", name: "preview", input: { changes: [{ id: "textSize", value: 12 }] } });
+  assert.ok(r.firstTool >= 0);
+  // The same six tools, no thinking, the system prompt first, the tool's result handed back.
+  assert.deepEqual(seen[0].tools.map((t) => t.function.name).sort(), ["keep", "preview", "propose_system_change", "read_setting", "search_settings", "undo"]);
+  assert.equal(seen[0].think, false);
+  assert.equal(seen[0].messages[0].content, "SYSTEM");
+  assert.match(seen[1].messages.at(-1).content, /Text size 10 pt → 12 pt/);
+});
+
+test("Ollama without its model is not available, so auto falls through", async () => {
+  const { srv, url } = await serve((req, res) => res.end(JSON.stringify({ models: [{ name: "something-else" }] })));
+  const o = new Ollama({ url, model: "small:4b", systemPrompt: "", runTool: async () => ({}) });
+  assert.equal(await o.available(), false);
+  srv.close();
+});
+
+test("your own key: the API is called only with it, with the same tools", async () => {
+  const calls = [];
+  const { srv, url } = await serve((req, res, body) => {
+    calls.push({ key: req.headers["x-api-key"], body });
+    if (calls.length === 1) return res.end(JSON.stringify({ stop_reason: "tool_use", content: [{ type: "tool_use", id: "t1", name: "preview", input: { changes: [{ id: "nightLight", value: true }] } }] }));
+    res.end(JSON.stringify({ stop_reason: "end_turn", content: [{ type: "text", text: "A softer evening." }] }));
+  });
+  const none = new AnthropicApi({ model: "m", systemPrompt: "S", runTool: async () => ({}), key: async () => null, url });
+  assert.equal(await none.available(), false);
+  assert.equal((await none.ask("x", () => {})).ok, false);
+  assert.equal(calls.length, 0, "nothing is sent without a key");
+
+  const a = new AnthropicApi({ model: "m", systemPrompt: "S", runTool: async () => ({ applied: "Night light off → on" }), key: async () => "k-123", url });
+  const events = [];
+  const r = await a.ask("warmer in the evening", (e) => events.push(e));
+  srv.close();
+  assert.equal(r.text, "A softer evening.");
+  assert.equal(calls[0].key, "k-123");
+  assert.equal(calls[0].body.tools.length, 6);
+  assert.equal(calls[1].body.messages.at(-1).content[0].type, "tool_result");
+  assert.deepEqual(events[0], { type: "tool", name: "preview", input: { changes: [{ id: "nightLight", value: true }] } });
+});
+
+test("auto: local first, then a key, then none with the offer to turn on the local model", async () => {
+  const { srv, url } = await serve((req, res) => res.end(JSON.stringify({ models: [] })));
+  const p = makeProvider("auto", { systemPrompt: "", runTool: async () => ({}), ollama: { url, model: "small:4b" }, canOfferLocal: true });
+  const events = [];
+  const r = await p.ask("make it feel like autumn", (e) => events.push(e));
+  srv.close();
+  assert.equal(r.provider, "none");
+  assert.equal(r.text, NOT_PLACED);
+  assert.equal(r.offer, "localModel");
+  assert.equal(p.name, "none");
+});
+
+function fakeCatalogue() {
+  let live = { a: 10 };
+  drivers.fake2 = { read: async (s) => live[s.params.key], apply: async (s, v) => void (live = { ...live, [s.params.key]: v }) };
+  const c = { settings: [{ id: "a", name: "Text size", type: "number", min: 6, max: 20, step: 1, unit: "pt", driver: "fake2", params: { key: "a" }, level: "user" }] };
+  c.byId = new Map(c.settings.map((s) => [s.id, s]));
+  return { c, live: () => live };
+}
+
+test("per user: Keep writes ~/.config/tlonix/settings.json and a history line, and Undo uses it", async () => {
+  const home = mkdtempSync(join(tmpdir(), "guide-user-"));
+  const { c, live } = fakeCatalogue();
+  const settingsFile = join(home, ".config/tlonix/settings.json");
+  const st = new State({ catalogue: c, flakeDir: "/etc/nixos", settingsPath: "user", settingsFile, historyFile: join(home, ".local/state/tlonix-guide/history.jsonl") });
+  assert.equal(st.flakeDir, null, "the root-owned flake is never written");
+  await st.preview([{ id: "a", value: 13 }]);
+  const kept = await st.keep();
+  assert.match(kept.commit, /^[0-9a-f]{8}$/);
+  assert.deepEqual(JSON.parse(readFileSync(settingsFile, "utf8")).settings, { a: 13 });
+  const [r] = await st.recent();
+  assert.equal(r.text, "Text size 10 pt → 13 pt");
+  assert.equal(r.undoable, true);
+  await st.undoKept(r.commit);
+  assert.equal(live().a, 10);
+  assert.deepEqual(JSON.parse(readFileSync(settingsFile, "utf8")).settings, {});
+  assert.match((await st.recent())[0].text, /^Undo: Text size 13 pt → 10 pt/);
+});
+
+test("system settings: only into a flake that reads the file, and the local model as one typed edit", async () => {
+  const flake = mkdtempSync(join(tmpdir(), "guide-flake-"));
+  writeFileSync(join(flake, "flake.nix"), "{ outputs = _: { }; }\n");
+  const cat = loadCatalogue();
+  const state = new State({ catalogue: cat, settingsFile: join(flake, "unused.json") });
+  const sys = new SystemChanges({ state, flakeDir: flake, host: "tlonix", workDir: join(flake, ".w"), systemFile: "tlonix.json", localModel: "small:4b" });
+  await assert.rejects(() => sys.propose({ kind: "localModel" }), /does not read tlonix\.json yet/);
+  writeFileSync(join(flake, "flake.nix"), "{ tlonix.guide.systemSettings = ./tlonix.json; }\n");
+  const p = await sys.propose({ kind: "localModel" });
+  assert.equal(p.file, "tlonix.json");
+  assert.match(p.sentence, /^Turn on a local model: Ollama with small:4b/);
+  assert.deepEqual(JSON.parse(sys.get(p.id).after), { packages: [], ai: { local: true } });
+  assert.equal(sys.get(p.id).before, null, "the file does not exist until approved");
+  assert.equal("after" in p, false, "the window gets the sentence and the lines, not internals");
+});
+
+test("staged switch: root puts the file in place only if it is the one built and the original is unchanged", () => {
+  const dir = mkdtempSync(join(tmpdir(), "guide-staged-"));
+  const flake = join(dir, "etc-nixos");
+  const system = join(dir, "system");
+  const bin = join(dir, "bin");
+  mkdirSync(flake);
+  mkdirSync(join(system, "bin"), { recursive: true });
+  mkdirSync(bin);
+  writeFileSync(join(system, "bin/switch-to-configuration"), `#!/bin/sh\necho switched > ${join(dir, "did-switch")}\n`);
+  chmodSync(join(system, "bin/switch-to-configuration"), 0o755);
+  writeFileSync(join(bin, "nix-env"), "#!/bin/sh\nexit 0\n");
+  chmodSync(join(bin, "nix-env"), 0o755);
+  const staged = join(dir, "staged.json");
+  const after = '{ "packages": [ "vlc" ] }\n';
+  writeFileSync(staged, after);
+  const sum = (t) => createHash("sha256").update(t).digest("hex");
+  const run = (...args) => spawnSync("/bin/sh", ["-c", STAGED_SWITCH, "switch", ...args], { env: { PATH: `${bin}:${process.env.PATH}` }, encoding: "utf8" });
+
+  // The staged file was changed after the build: refused, nothing written.
+  let r = run(flake, "tlonix.json", staged, sum("something else"), "absent", system);
+  assert.equal(r.status, 3);
+  assert.throws(() => readFileSync(join(flake, "tlonix.json")));
+  // A path out of the flake: refused.
+  assert.equal(run(flake, "../passwd", staged, sum(after), "absent", system).status, 2);
+  // Right file, original absent as when built: written, then switched.
+  r = run(flake, "tlonix.json", staged, sum(after), "absent", system);
+  assert.equal(r.status, 0, r.stderr);
+  assert.equal(readFileSync(join(flake, "tlonix.json"), "utf8"), after);
+  assert.equal(readFileSync(join(dir, "did-switch"), "utf8").trim(), "switched");
+  // The original changed since the build: refused.
+  writeFileSync(staged, after);
+  assert.equal(run(flake, "tlonix.json", staged, sum(after), sum("old"), system).status, 4);
+});

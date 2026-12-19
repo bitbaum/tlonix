@@ -30,6 +30,11 @@
           {
             tlonix.enable = true;
 
+            # Apps you install with Virgil (Meta+Space), and the local model
+            # if you turn it on, are written to this file after you approve.
+            # It does not exist until then.
+            tlonix.guide.systemSettings = ./tlonix.json;
+
             # Everything below is optional. Remove a "#" to use a line.
 
             # Where the sky is. Without this it is the city your time zone is
@@ -44,8 +49,13 @@
             # Keep your own desktop and take only the base.
             # tlonix.look.enable = false;
 
-            # Run Ollama, for language models that work on this machine.
+            # Run a language model on this machine, for Virgil's wishes in
+            # your own words. Downloads the model once; nothing you say to
+            # Virgil leaves the computer.
             # tlonix.ai.local.enable = true;
+
+            # Virgil, the guide on Meta+Space. This line removes him.
+            # tlonix.guide.enable = false;
           }
         ];
       };

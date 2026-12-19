@@ -9,8 +9,14 @@ It hides on Escape and when it loses focus (unless pinned, while the system's
 own approval dialog is up). The microphone is granted to the guide's own page
 and to nothing else; the page cannot navigate away from it.
 """
+import glob
 import os
 import sys
+
+# No render node (a virtual machine, a machine without a graphics driver):
+# Chromium's GPU process would only fail, so draw in software from the start.
+if not glob.glob("/dev/dri/renderD*"):
+    os.environ["QTWEBENGINE_CHROMIUM_FLAGS"] = (os.environ.get("QTWEBENGINE_CHROMIUM_FLAGS", "") + " --disable-gpu").strip()
 
 from PyQt6.QtCore import QSocketNotifier, Qt, QTimer, QUrl
 from PyQt6.QtGui import QColor, QKeySequence, QShortcut
