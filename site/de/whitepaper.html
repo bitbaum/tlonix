@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="de" dir="ltr" data-locale="de" class="no-js">
+<head>
+<base href="../">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Whitepaper · Tlonix</title>
+<meta name="description" content="Das Tlonix-Whitepaper: Architektur, der Nix-Store und Reproduzierbarkeit, Generationen und die Änderungsschleife, das Vertrauensmodell, das Sicherheitsmodell des Guides, Reinkarnation, eine Skizze des Orbis-Protokolls, das Bedrohungsmodell und was echt ist und was geplant.">
+<meta name="theme-color" content="#040405">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="img/brand/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="img/brand/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Whitepaper · Tlonix">
+<meta property="og:description" content="Das Tlonix-Whitepaper: Architektur, der Nix-Store und Reproduzierbarkeit, Generationen und die Änderungsschleife, das Vertrauensmodell, das Sicherheitsmodell des Guides, Reinkarnation, eine Skizze des Orbis-Protokolls, das Bedrohungsmodell und was echt ist und was geplant.">
+<meta property="og:url" content="https://tlonix.orangecat.ch/de/whitepaper.html">
+<!-- i18n: the same page in each language -->
+<link rel="alternate" hreflang="en" href="https://tlonix.orangecat.ch/whitepaper.html">
+<link rel="alternate" hreflang="de" href="https://tlonix.orangecat.ch/de/whitepaper.html">
+<link rel="alternate" hreflang="fr" href="https://tlonix.orangecat.ch/fr/whitepaper.html">
+<link rel="alternate" hreflang="es" href="https://tlonix.orangecat.ch/es/whitepaper.html">
+<link rel="alternate" hreflang="pt-BR" href="https://tlonix.orangecat.ch/pt-BR/whitepaper.html">
+<link rel="alternate" hreflang="x-default" href="https://tlonix.orangecat.ch/whitepaper.html">
+<meta property="og:image" content="https://tlonix.orangecat.ch/img/brand/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Der Tlonix-Schriftzug über einem berechneten Nachthimmel">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="css/sky.css">
+<script src="brand.js"></script>
+<script src="js/tz-places.js"></script>
+<script src="js/astro.js"></script>
+<script src="js/theme.js"></script>
+<script>document.documentElement.classList.replace("no-js", "js")</script>
+<script src="de/messages.js" defer></script>
+<script src="js/common.js" defer></script>
+<script src="js/music.js" defer></script>
+<script src="js/sky-spec.js" defer></script>
+<script src="js/molecules-data.js" defer></script>
+<script src="js/molecules.js" defer></script>
+<script src="js/place.js" defer></script>
+<script src="js/sky-data.js" defer></script>
+<script src="js/sky.js" defer></script>
+<script src="js/demos.js" defer></script>
+</head>
+<body class="paper-page">
+<noscript><nav class="wrap noscript-nav" aria-label="Seiten"><a href="de/index.html">Übersicht</a> · <a href="de/sky.html">Der Himmel</a> · <a href="de/worlds.html">Welten</a> · <a href="de/guide.html">Der Guide</a> · <a href="de/hardware.html">Hardware</a> · <a href="de/orbis.html">Der Orbis</a> · <a href="de/spiral.html">Die Spirale</a> · <a href="de/technology.html">So funktioniert es</a> · <a href="de/manual.html">Handbuch</a> · <a href="de/glossary.html">Glossar</a> · <a href="de/mission.html">Mission</a> · <a href="de/thesis.html">Wohin es geht</a> · <a href="de/library.html">Bibliothek</a> · <a href="de/install.html">Installieren</a> · <a href="de/contribute.html">Mitmachen</a> · <a href="de/log.html">Logbuch</a></nav></noscript>
+
+<main id="main">
+
+<div class="paper-head-band">
+<div class="sky" data-sky="band" aria-hidden="true"></div>
+<header class="paper-head wrap">
+  <p class="eyebrow"><span>Whitepaper</span><span class="sep" aria-hidden="true"></span><span>VII</span><span>Entwurf 0.1 · 2026-12-18</span></p>
+  <h1 id="page-title"><span data-os></span>: ein Computer, dessen Änderungen aufgeschrieben, vor dem Anwenden gebaut und umkehrbar sind: eine Grundlage dafür, ihn von einer KI bedienen zu lassen</h1>
+  <p class="lede">Architektur, Vertrauensmodell und Bedrohungsmodell einer Linux-Distribution auf Basis von NixOS, mit der Skizze eines Protokolls für überprüfbare Berechnungen zwischen Rechnern. Jede Komponente ist mit ihrem Stand markiert; der Grossteil des hier beschriebenen Systems existiert noch nicht, und dieses Papier sagt, welche Teile es tun.</p>
+  <p class="paper-actions"><button type="button" class="btn small" id="print-paper">Drucken oder als PDF speichern</button></p>
+</header>
+</div>
+
+<div class="wrap doc-grid">
+  <nav class="toc" aria-label="Inhalt">
+    <span class="label">Inhalt</span>
+    <ol>
+      <li><a href="de/whitepaper.html#abstract">Zusammenfassung</a></li>
+      <li><a href="de/whitepaper.html#architecture">Architektur</a></li>
+      <li><a href="de/whitepaper.html#store">Der Store und Reproduzierbarkeit</a></li>
+      <li><a href="de/whitepaper.html#generations">Generationen und die Änderungsschleife</a></li>
+      <li><a href="de/whitepaper.html#trust">Vertrauensmodell</a></li>
+      <li><a href="de/whitepaper.html#safety">Das Sicherheitsmodell des Guides</a></li>
+      <li><a href="de/whitepaper.html#reincarnation">Reinkarnation</a></li>
+      <li><a href="de/whitepaper.html#orbis">Der Orbis: eine Protokollskizze</a></li>
+      <li><a href="de/whitepaper.html#threats">Bedrohungsmodell</a></li>
+      <li><a href="de/whitepaper.html#status">Echt und geplant</a></li>
+      <li><a href="de/whitepaper.html#prior-art">Frühere Arbeiten</a></li>
+      <li><a href="de/whitepaper.html#references">Literatur</a></li>
+    </ol>
+  </nav>
+
+  <article class="prose paper">
+
+<section id="abstract" data-index="Zusammenfassung" aria-labelledby="abstract-title">
+  <h2 id="abstract-title"><span class="n">0</span>Zusammenfassung</h2>
+  <p class="lead">Persönliche Computer sammeln Zustand an, den niemand aufgeschrieben hat, was sie schwer reproduzierbar, riskant zu ändern und unsicher in der Hand eines automatisierten Agenten macht. NixOS nimmt den Grossteil dieses Zustands aus dem Spiel: Das System ist die ausgewertete Ausgabe einer deklarativen Beschreibung, in einen unveränderlichen Store gebaut und als nummerierte Generation aktiviert, die sich in einem Schritt zurücknehmen lässt.</p>
+  <p><span data-os></span> ist eine Distribution auf diesem Fundament. Sie fügt einen Desktop und Standards mit klarer Haltung hinzu, einen Guide (einen KI-Agenten), der das System nur verändern soll, indem er dessen Beschreibung bearbeitet und einen Build besteht, und ein Verfahren, um einen ganzen Rechner auf neuer Hardware wiederherzustellen. Ausserdem schlägt sie, als Idee, ein Netzwerk vor, in dem Rechner einander Rechenleistung leihen und Ergebnisse per Hash oder Neubau statt durch Vertrauen prüfen, pro Auftrag über Lightning bezahlt. Sie wird einen Zustimmungsschritt hinzufügen, den das Konto des Agenten nicht erfüllen kann. Heute ist die einzige Schranke das <code>sudo</code>-Passwort des Besitzers, und das Konto auf dem Referenz-Laptop hat zwei weitere Wege zu root (die Mitgliedschaft in der Gruppe <code>docker</code> und die Rolle als Nix-<code>trusted-user</code>), die zuerst geschlossen werden müssen.</p>
+  <p>Die zentrale Behauptung ist bescheiden: Weil jede Systemänderung ein geprüfter Diff, ein erfolgreicher Build und ein umkehrbares Umschalten ist, sind die Kosten eines ehrlichen Fehlers in der Closure des Systems auf ein Rollback begrenzt, sofern die Änderung keine Zustandsmigration ausgeführt hat und die frühere Generation noch existiert. Eine schädliche Änderung, die genehmigt wird, läuft einmal als root; das Rollback begrenzt das nicht. Das Papier befasst sich ebenso damit, wo diese Behauptung endet: Benutzerdaten, ausgehende Nachrichten, Zahlungen und Geheimnisse liegen ausserhalb jeder Generation und werden durch gesonderte Regeln geschützt.</p>
+</section>
+
+<section id="architecture" data-index="Architektur" aria-labelledby="arch-title">
+  <h2 id="arch-title"><span class="n">1</span>Architektur</h2>
+  <p>Das System hat fünf Schichten. Jede hängt nur von denen darunter ab, und die unteren drei bilden ohne die oberen zwei einen vollständigen Computer.</p>
+  <figure class="wp-fig">
+    <svg viewBox="0 0 720 300" role="img" aria-labelledby="fig1-t">
+      <title id="fig1-t">Figure 1: five layers, from hardware to optional services</title>
+      <g class="wp-box"><rect x="20" y="240" width="680" height="44" rx="6"/><text x="40" y="267">01 Hardware</text><text class="wp-note" x="680" y="267" text-anchor="end">x86-64 laptops · reference: Dell Latitude 5420</text></g>
+      <g class="wp-box"><rect x="20" y="186" width="680" height="44" rx="6"/><text x="40" y="213">02 NixOS + Home Manager</text><text class="wp-note" x="680" y="213" text-anchor="end">one flake · inputs pinned by flake.lock</text></g>
+      <g class="wp-box"><rect x="20" y="132" width="680" height="44" rx="6"/><text x="40" y="159">03 Distribution modules</text><text class="wp-note" x="680" y="159" text-anchor="end">look · defaults · the guide's wiring</text></g>
+      <g class="wp-box wp-hi"><rect x="20" y="78" width="680" height="44" rx="6"/><text x="40" y="105">04 The guide</text><text class="wp-note" x="680" y="105" text-anchor="end">unprivileged agent · edits the flake · requests switches</text></g>
+      <g class="wp-box wp-dash"><rect x="20" y="24" width="680" height="44" rx="6"/><text x="40" y="51">05 Services (optional)</text><text class="wp-note" x="680" y="51" text-anchor="end">inference · backup · compute · each self-hostable</text></g>
+    </svg>
+    <figcaption>Abbildung 1. Schichten. Gestrichelt: optional. Der Guide (04) ist die einzige Schicht, die handelt, und sie handelt nur über 02.</figcaption>
+  </figure>
+  <p>Der Rechner wird durch einen flake beschrieben: <code>flake.nix</code> deklariert die Eingaben (nixpkgs auf dem Branch <code>nixos-26.11</code>, Home Manager, das demselben nixpkgs folgt) und eine Ausgabe, <code>nixosConfigurations.&lt;host&gt;</code>. <code>flake.lock</code> hält jede Eingabe auf einem Commit und einem Inhalts-Hash fest. Home Manager wird als NixOS-Modul geladen, sodass der deklarierte Teil der Benutzerumgebung in derselben Generation liegt wie das System. Veränderliche Dateien, auf die es verlinkt, und Einstellungen, die innerhalb von Apps geändert werden, tun das nicht.</p>
+  <p>Das Auswerten des flake ergibt eine einzige Derivation für das ganze System. Ihr Build erzeugt einen Store-Pfad, der den Kernel, Init, Konfigurationsdateien und ein Profil jedes Pakets enthält. Das Aktivieren lässt <code>/run/current-system</code> auf diesen Pfad zeigen, fügt einen Booteintrag hinzu und startet die Dienste neu, deren Definitionen sich geändert haben.</p>
+</section>
+
+<section id="store" data-index="Store" aria-labelledby="store-title">
+  <h2 id="store-title"><span class="n">2</span>Der Store und Reproduzierbarkeit</h2>
+  <p>Jede Build-Ausgabe liegt unter <code>/nix/store</code> an einem Pfad der Form <code>/nix/store/&lt;digest&gt;-&lt;name&gt;</code>. Der Digest ist ein 160-Bit-Hash, in Base-32 ausgegeben, der Derivation, die ihn erzeugt hat, und die Derivation benennt jede ihrer Eingaben über deren eigene Store-Pfade. Der Name einer Ausgabe legt sich daher auf ihren gesamten Abhängigkeitsgraphen fest.</p>
+  <figure class="wp-fig">
+    <svg viewBox="0 0 720 230" role="img" aria-labelledby="fig2-t">
+      <title id="fig2-t">Figure 2: a derivation's inputs determine its store path</title>
+      <g class="wp-box"><rect x="20" y="20" width="170" height="40" rx="6"/><text x="36" y="45">source (fixed-output)</text></g>
+      <g class="wp-box"><rect x="20" y="76" width="170" height="40" rx="6"/><text x="36" y="101">compiler, libraries</text></g>
+      <g class="wp-box"><rect x="20" y="132" width="170" height="40" rx="6"/><text x="36" y="157">build script, flags</text></g>
+      <g class="wp-box wp-hi"><rect x="270" y="76" width="160" height="40" rx="6"/><text x="290" y="101">derivation (.drv)</text></g>
+      <g class="wp-box"><rect x="510" y="56" width="190" height="80" rx="6"/><text x="526" y="84">/nix/store/</text><text x="526" y="104">4bswl3pv…7p30-</text><text x="526" y="124">firefox-162.0.1</text></g>
+      <path class="wp-line" d="M190 40 C230 40 240 90 270 92"/><path class="wp-line" d="M190 96 H270"/><path class="wp-line" d="M190 152 C230 152 240 102 270 100"/>
+      <path class="wp-line wp-arrow" d="M430 96 H506"/>
+      <text class="wp-note" x="440" y="86">hash</text>
+      <text class="wp-note" x="20" y="208">A sandboxed build may read only its declared inputs. Sources enter as fixed-output derivations whose content hash is declared in advance.</text>
+    </svg>
+    <figcaption>Abbildung 2. Eingabeadressierung. Ändere irgendeine Eingabe, und der Pfad der Ausgabe ändert sich.</figcaption>
+  </figure>
+  <p>Daraus folgen drei Eigenschaften, und der Rest des Entwurfs stützt sich auf sie:</p>
+  <ol>
+    <li><strong>Koexistenz.</strong> Verschiedene Versionen belegen verschiedene Pfade, also überschreibt der Build eines neuen Systems nie das alte. Das macht Generationen billig und das Rollback exakt.</li>
+    <li><strong>Isolation.</strong> Unter Linux laufen Builds in einer Sandbox ohne Netzwerkzugang und mit einem Dateisystem, das auf ihre deklarierten Eingaben beschränkt ist. Die einzigen Derivations, die das Netzwerk erreichen dürfen, sind Fixed-Output-Derivations, deren Ergebnis einem vorab deklarierten Hash entsprechen muss; so werden Quellen geholt.</li>
+    <li><strong>Vergleichbarkeit.</strong> Zwei Rechner, die dieselbe Derivation bauen, sollten dieselben Bytes erzeugen. Tun sie es, ist das Ergebnis <em>reproduzierbar</em>, und ein Dritter kann eine behauptete Ausgabe prüfen, indem er sie neu baut (<code>nix build --rebuild</code>) und vergleicht. Ein grosser Teil von nixpkgs ist bitgenau reproduzierbar, wenn auch nicht alles [6].</li>
+  </ol>
+  <p>Vorgebaute Ergebnisse werden aus Binär-Caches geholt statt neu gebaut. Ein Substitut wird nur akzeptiert, wenn es eine Signatur von einem Schlüssel trägt, der in <code>trusted-public-keys</code> aufgeführt ist; standardmässig ist das der Cache-Schlüssel des NixOS-Projekts. Das ist die eine Stelle, an der Bytes akzeptiert werden, ohne dass eine lokale Prüfung stattfindet; Abschnitt 7 kommt darauf zurück. Den Paketdefinitionen und Quell-Hashes in nixpkgs wird ebenfalls vertraut (Abschnitt 4). Anerkennung, wo sie verdient ist: In der festgehaltenen Revision bootstrappt nixpkgs x86-64-Linux aus einem kleinen Seed (<code>stage0</code>/<code>hex0</code>), ohne vorgebautes Toolchain-Archiv.</p>
+</section>
+
+<section id="generations" data-index="Änderungsschleife" aria-labelledby="loop-title">
+  <h2 id="loop-title"><span class="n">3</span>Generationen und die Änderungsschleife</h2>
+  <p>Jede Aktivierung eines neuen Systems erzeugt eine Generation: einen nummerierten Link, <code>/nix/var/nix/profiles/system-&lt;n&gt;-link</code>, auf den Store-Pfad des Systems. Der Bootloader listet die jüngsten Generationen auf; der Referenzrechner behält fünfzehn im Menü und räumt wöchentlich Generationen auf, die älter als vierzehn Tage sind. <code>nixos-rebuild switch --rollback</code> aktiviert die vorherige Generation erneut, ohne etwas neu zu bauen.</p>
+  <p>Jede Änderung am System, ob von einem Menschen oder vom Guide gemacht, folgt einer Schleife:</p>
+  <figure class="wp-fig">
+    <svg viewBox="0 0 720 270" role="img" aria-labelledby="fig3-t">
+      <title id="fig3-t">Figure 3: the change loop as a state machine</title>
+      <g class="wp-box"><rect x="10" y="40" width="100" height="40" rx="20"/><text x="60" y="65" text-anchor="middle">intent</text></g>
+      <g class="wp-box"><rect x="150" y="40" width="100" height="40" rx="20"/><text x="200" y="65" text-anchor="middle">plan</text></g>
+      <g class="wp-box"><rect x="290" y="40" width="100" height="40" rx="20"/><text x="340" y="65" text-anchor="middle">build</text></g>
+      <g class="wp-box"><rect x="430" y="40" width="100" height="40" rx="20"/><text x="480" y="65" text-anchor="middle">explain</text></g>
+      <g class="wp-box wp-hi"><rect x="570" y="40" width="130" height="40" rx="20"/><text x="635" y="65" text-anchor="middle">approve (human)</text></g>
+      <g class="wp-box"><rect x="570" y="160" width="130" height="40" rx="20"/><text x="635" y="185" text-anchor="middle">switch: gen n+1</text></g>
+      <g class="wp-box"><rect x="410" y="160" width="120" height="40" rx="20"/><text x="470" y="185" text-anchor="middle">check</text></g>
+      <g class="wp-box"><rect x="130" y="160" width="170" height="40" rx="20"/><text x="215" y="185" text-anchor="middle">unchanged: gen n</text></g>
+      <path class="wp-line wp-arrow" d="M110 60 H146"/><path class="wp-line wp-arrow" d="M250 60 H286"/><path class="wp-line wp-arrow" d="M390 60 H426"/><path class="wp-line wp-arrow" d="M530 60 H566"/>
+      <path class="wp-line wp-arrow" d="M635 80 V156"/>
+      <path class="wp-line wp-arrow" d="M570 180 H534"/>
+      <path class="wp-line wp-arrow wp-dash" d="M330 80 C320 120 260 130 240 156"/><text class="wp-note" x="190" y="128">build fails</text>
+      <path class="wp-line wp-arrow wp-dash" d="M600 80 C540 130 380 130 290 158"/><text class="wp-note" x="420" y="122">declined</text>
+      <path class="wp-line wp-arrow wp-dash" d="M410 180 H304"/><text class="wp-note" x="318" y="222">fails: roll back</text>
+      <text class="wp-note" x="700" y="226" text-anchor="end">activation fails: partly switched,</text>
+      <text class="wp-note" x="700" y="244" text-anchor="end">new generation is the boot default</text>
+    </svg>
+    <figcaption>Abbildung 3. Eine fehlgeschlagene Auswertung oder ein fehlgeschlagener Build lässt das System unverändert. Eine fehlgeschlagene Aktivierung kann es teilweise umgeschaltet zurücklassen, mit der neuen Generation als Standard beim Start; die Schleife muss dann selbständig zurückrollen (geplant: eine Zustandsprüfung und das Boot-Counting von systemd, das NixOS anbietet und der Referenz-Laptop nicht aktiviert hat). Rückgängigmachen funktioniert, solange die frühere Generation existiert: Der Referenz-Laptop behält zwei Wochen.</figcaption>
+  </figure>
+  <ul>
+    <li><strong>Plan</strong> erzeugt einen Diff des flake und sonst nichts; er lässt sich als Text prüfen.</li>
+    <li><strong>Build</strong> führt <code>nixos-rebuild build</code> aus, das auswertet und baut, ohne zu aktivieren. Ein erfolgreicher Build beweist, dass die Beschreibung sich auswerten und kompilieren lässt; er sagt nichts darüber, ob sich das Ergebnis wie beabsichtigt verhält. <code>nix store diff-closures</code> listet dann jedes Paket auf, das sich ändern würde.</li>
+    <li><strong>Zustimmen</strong> ist eine Entscheidung eines Menschen. Geplant ist, dass sie über einen Kanal läuft, den der Agent nicht bedienen kann (Abschnitt 5); heute ist es das <code>sudo</code>-Passwort des Besitzers, das das Konto des Agenten nicht braucht, um root zu erreichen.</li>
+    <li><strong>Umschalten</strong> führt <code>nixos-rebuild switch</code> aus, das zuerst das Systemprofil auf Generation <em>n+1</em> setzt und sie danach aktiviert. Schlägt die Aktivierung auf halbem Weg fehl (eine Unit startet nicht), ist das laufende System teilweise umgeschaltet, und der nächste Start nimmt standardmässig die neue Generation.</li>
+    <li><strong>Prüfen</strong> bestätigt nach dem Umschalten, dass die Änderung getan hat, worum gebeten wurde: Die Dienste, die sie berührt hat, laufen, der Desktop wird erreicht, das Gewünschte funktioniert. Wenn nicht, rollt die Schleife zurück. Heute erledigt das ein Mensch oder der Agent mit einem Screenshot von Hand; eine automatische Prüfung ist geplant.</li>
+  </ul>
+  <p><strong>Grenze des Rollbacks.</strong> Eine Generation erfasst den Store-Pfad des Systems, nicht veränderlichen Zustand: Dateien unter <code>/home</code> und <code>/var</code>, Datenbanken und alles, was über das Netzwerk verschickt wurde, sind vom Wechsel der Generationen nicht betroffen. Eine Schemamigration, die ein Dienst bei der Aktivierung ausführt, wird durch ein Rollback nicht rückgängig gemacht. Das Sicherheitsmodell behandelt solche Wirkungen als unumkehrbar.</p>
+</section>
+
+<section id="trust" data-index="Vertrauen" aria-labelledby="trust-title">
+  <h2 id="trust-title"><span class="n">4</span>Vertrauensmodell</h2>
+  <p>Die Beteiligten, und was jedem anvertraut wird, im geplanten Entwurf (heute läuft der Agent unter dem Konto des Besitzers; Abschnitt 8):</p>
+  <div class="apps-wrap">
+    <table class="ledger">
+      <thead><tr><th scope="col">Beteiligter</th><th scope="col">Anvertraut</th><th scope="col">Nicht anvertraut</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Der Mensch</th><td data-k="Trusted with">alles; die Wurzel der Autorität</td><td data-k="Not trusted with">—</td></tr>
+        <tr><th scope="row">Der Guide (Prozess)</th><td data-k="Trusted with">den flake lesen, Diffs vorschlagen, Builds ohne Privilegien ausführen</td><td data-k="Not trusted with">ein System aktivieren, Daten löschen, Geld ausgeben, im Namen des Menschen senden, Geheimnisse lesen, die für die Aufgabe nicht nötig sind</td></tr>
+        <tr><th scope="row">Ein Modellanbieter</th><td data-k="Trusted with">der Inhalt von Prompts, die der Mensch den Rechner verlassen liess</td><td data-k="Not trusted with">Schlüssel, Geheimnisse, die Befugnis zu handeln; seine Ausgabe wird als Vorschlag behandelt</td></tr>
+        <tr><th scope="row">nixpkgs und sein Binär-Cache</th><td data-k="Trusted with">Paketdefinitionen; vorgebaute Ausgaben, signiert mit dem Cache-Schlüssel</td><td data-k="Not trusted with">—; reproduzierbare Ausgaben lassen sich neu bauen und vergleichen</td></tr>
+        <tr><th scope="row">Paketquellen der Anbieter</th><td data-k="Trusted with">ihre eigenen Apps, nach einer von Hand geprüften Signatur und einem festgehaltenen Hash</td><td data-k="Not trusted with">root. Sie laufen mit den eigenen Rechten des Menschen, wie jede Desktop-App, können also lesen, was der Mensch lesen kann; sie einzugrenzen, ist noch nicht entworfen</td></tr>
+        <tr><th scope="row">Inhalte, die der Guide liest</th><td data-k="Trusted with">nichts; davon ausgehen, dass sie den Guide täuschen können</td><td data-k="Not trusted with">jede Handlung ohne das Ja des Menschen</td></tr>
+        <tr><th scope="row">Peers im Orbis (Idee)</th><td data-k="Trusted with">nichts; ihre Ergebnisse werden geprüft</td><td data-k="Not trusted with">private Eingaben, Zahlung vor der Prüfung</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <figure class="wp-fig">
+    <svg viewBox="0 0 720 220" role="img" aria-labelledby="fig4-t">
+      <title id="fig4-t">Figure 4: privilege boundary between the guide and the system</title>
+      <rect class="wp-zone" x="10" y="10" width="330" height="200" rx="10"/><text class="wp-note" x="26" y="34">unprivileged: user session</text>
+      <rect class="wp-zone wp-hi" x="380" y="10" width="330" height="200" rx="10"/><text class="wp-note" x="396" y="34">privileged: root, polkit</text>
+      <g class="wp-box"><rect x="30" y="56" width="140" height="40" rx="6"/><text x="46" y="81">the guide</text></g>
+      <g class="wp-box"><rect x="30" y="140" width="140" height="40" rx="6"/><text x="46" y="165">flake (git)</text></g>
+      <g class="wp-box"><rect x="190" y="98" width="130" height="40" rx="6"/><text x="206" y="123">build (sandbox)</text></g>
+      <g class="wp-box wp-hi"><rect x="400" y="56" width="150" height="40" rx="6"/><text x="416" y="81">approval dialog</text></g>
+      <g class="wp-box"><rect x="400" y="140" width="150" height="40" rx="6"/><text x="416" y="165">switch-to-config</text></g>
+      <g class="wp-box"><rect x="580" y="98" width="110" height="40" rx="6"/><text x="596" y="123">the person</text></g>
+      <path class="wp-line wp-arrow" d="M100 96 V136"/><path class="wp-line wp-arrow" d="M170 160 C185 160 190 140 210 138"/>
+      <path class="wp-line wp-arrow" d="M170 76 H396"/><text class="wp-note" x="210" y="68">request: diff + build result</text>
+      <path class="wp-line wp-arrow" d="M580 118 C565 100 560 90 552 82"/>
+      <path class="wp-line wp-arrow" d="M475 96 V136"/>
+    </svg>
+    <figcaption>Abbildung 4. Der Entwurf, geplant: Der Guide kann ein Umschalten beantragen; nur der Mensch kann es gewähren, über einen Dialog ausserhalb der Reichweite des Guides. Heute existiert diese Grenze nicht (Abschnitt 8).</figcaption>
+  </figure>
+</section>
+
+<section id="safety" data-index="Sicherheit" aria-labelledby="safety-title">
+  <h2 id="safety-title"><span class="n">5</span>Das Sicherheitsmodell des Guides <span class="st st-plan">geplant</span></h2>
+  <p>Heute wird die Schleife von einem Agenten in einem Terminal auf dem Referenzrechner ausgeführt, wobei der Mensch <code>sudo</code> eintippt. Der Entwurf unten ist geplant.</p>
+  <h3>Trennung der Privilegien</h3>
+  <p>Zuerst als Prozess ohne Privilegien in der Sitzung des Menschen geschrieben, hätte der Guide die Befugnisse dieses Kontos, und ein Prozess mit derselben Benutzer-ID kann den Authentifizierungsagenten des Menschen ersetzen oder steuern oder einen täuschend ähnlichen Dialog zeichnen. Deshalb lautet der Entwurf: Der Guide wird unter seiner eigenen Benutzer-ID laufen, ohne Zugriff auf den Sitzungsbus, die Eingaben oder die Autostart-Dateien des Menschen. Ein root-Helfer aktiviert einen einzigen Store-Pfad, der in der Anfrage genannt ist; der Dialog wird auf der Seite dieses Helfers gezeichnet und zeigt den Closure-Unterschied, der aus diesem Pfad berechnet wird, sodass sich der flake zwischen Zustimmung und Aktivierung nicht ändern kann. Ob ein Prozess in derselben Sitzung den Dialog trotzdem beantworten kann, ist ein Experiment, das noch nicht durchgeführt wurde. Heute existiert nichts davon: Der Agent läuft unter dem Konto des Besitzers (Abschnitt 8).</p>
+  <h3>Richtlinie zur Vorabgenehmigung</h3>
+  <p>Der Mensch kann eine Richtlinie schreiben, die Klassen von Änderungen vorab genehmigt, die sich per Rollback umkehren lassen, zum Beispiel ein Paket hinzufügen oder eine Desktop-Einstellung ändern. Die Richtlinie ist selbst Teil des flake, also ist ihre Änderung eine Änderung wie jede andere und braucht Zustimmung. Änderungen, die die Richtlinie, den Zustimmungsmechanismus, Geheimnisse, Benutzer, den Start oder die Netzwerk-Exposition berühren, werden nie vorab genehmigt.</p>
+  <h3>Unumkehrbare Handlungen</h3>
+  <p>Vier Klassen von Handlungen liegen ausserhalb jeder Generation und verlangen jedes Mal ein ausdrückliches Ja, unabhängig von der Richtlinie: Benutzerdaten löschen; Geld ausgeben; Nachrichten senden oder im Namen des Menschen veröffentlichen; Guthaben oder Schlüssel bewegen.</p>
+  <h3>Prompt-Injection</h3>
+  <p>Geh davon aus, dass der Guide sich von dem täuschen lassen kann, was er liest: Veröffentlichte Abwehrmassnahmen gegen Prompt-Injection wurden von adaptiven Angriffen mit hohen Erfolgsraten umgangen [12], und ein Anbieter eines agentischen Browsers erwartet, dass das Problem nie vollständig gelöst wird [13]. Das Entwurfsziel ist, dass ein getäuschter Guide nur vorschlagen kann. Alles, was der Guide liest und was nicht die eigene Eingabe des Menschen ist (Webseiten, Mails, Dateien, Programmausgaben, Modellausgaben von Werkzeugen), wird mit seiner Herkunft gekennzeichnet und als Daten behandelt. Eine vorgeschlagene Handlung, deren Begründung auf solchen Inhalten beruht, wird dem Menschen mit dieser Herkunft gezeigt und braucht immer Zustimmung, auch wenn ihre Klasse sonst vorab genehmigt wäre, und sie kann weder Daten noch Geld noch Nachrichten anrühren. Wie oft Menschen solchen Vorschlägen zustimmen, wird gemessen, nicht angenommen. Eine Herkunftskennzeichnung ist nicht die Trennung von Kontrollfluss und Datenfluss, die der eine Entwurf mit einem Beweis verlangt [14].</p>
+  <h3>Geheimnisse</h3>
+  <p>Geheimnisse werden verschlüsselt gespeichert (Abschnitt 6) und für die Dienste entschlüsselt, die sie brauchen, nicht für den Guide. Ein Geheimnis gelangt nur dann in den Kontext eines Modells, wenn die Aufgabe genau dieses Geheimnis verlangt, und wird nie ohne die Einwilligung des Menschen für diese Verwendung an das Modell eines Dritten geschickt.</p>
+  <h3>Modelle</h3>
+  <p>Der Guide arbeitet mit gehosteten Modellen (mit den Keys des Menschen, verschlüsselt gespeichert und eingegrenzt) oder mit lokalen Open-Weight-Modellen über Ollama oder llama.cpp. Eine Eigenschaft kann vom Betriebssystem durchgesetzt werden: Eine neue Generation wird nur mit einer Autorisierung aktiviert, die das Konto des Guides nicht besitzt. Die anderen (Daten, Geld, Nachrichten, Geheimnisse) werden vom eigenen Programm des Guides und seiner Sandbox durchgesetzt, die geplant und unbewiesen sind. Heute wird keine davon durchgesetzt: Der Agent läuft unter dem Konto des Besitzers.</p>
+</section>
+
+<section id="reincarnation" data-index="Reinkarnation" aria-labelledby="reinc-title">
+  <h2 id="reinc-title"><span class="n">6</span>Reinkarnation <span class="st st-plan">geplant</span></h2>
+  <p>Ein Rechner wird aus drei Artefakten auf neuer Hardware wiederhergestellt:</p>
+  <dl class="kv">
+    <dt>Konfiguration</dt><dd>der flake, von wo auch immer der Mensch ihn aufbewahrt. Daraus neu zu bauen funktioniert heute, im Prinzip.</dd>
+    <dt>Geheimnisse</dt><dd>verschlüsselt im flake gespeichert und nur auf Rechnern entschlüsselt, die den Schlüssel besitzen, mit sops-nix oder agenix (noch nicht gewählt).</dd>
+    <dt>Daten</dt><dd>ein Ende-zu-Ende-verschlüsseltes Backup auf ein Ziel, das der Mensch wählt: eine Festplatte, seinen eigenen Server, einen beliebigen S3-kompatiblen Speicher. Ein gehostetes Ziel kann weder Dateinamen noch Inhalte lesen; es kann sehen, wie viel gespeichert ist, wann und von welcher Adresse aus.</dd>
+  </dl>
+  <p>Der Abnahmetest: auf einem dritten Computer aus dem flake installieren, Geheimnisse und Daten wiederherstellen und drei Prüfungen durchführen. Solange sie auf echter Hardware nicht bestanden sind, wird Reinkarnation nicht behauptet. Einen Hash der Pfadlisten der beiden Closures zu vergleichen, würde nichts beweisen: Store-Pfade leiten sich von Eingaben ab, und die Hardware-Datei jedes Rechners (Festplatten-UUIDs, der Name des verschlüsselten Geräts) ist eine Eingabe, also unterscheiden sich die Listen schon konstruktionsbedingt, und gleiche Namen würden keine gleichen Inhalte zeigen.</p>
+  <ol>
+    <li><code>nix store diff-closures</code> zwischen den beiden Systemen listet nur hardwarespezifische Pfade auf.</li>
+    <li><code>nix path-info -r --json</code> ergibt denselben NAR-Hash für jeden Pfad, den die beiden Systeme gemeinsam haben.</li>
+    <li>Eine schriftliche Liste des für den Benutzer sichtbaren Zustands (Konten, Einstellungen, die Dateien, die das Backup enthält) ist auf dem neuen Rechner vorhanden.</li>
+  </ol>
+</section>
+
+<section id="orbis" data-index="Der Orbis" aria-labelledby="orbis-title">
+  <h2 id="orbis-title"><span class="n">7</span>Der Orbis: eine Protokollskizze <span class="st st-idea">Idee</span></h2>
+  <p>Ein Netzwerk, in dem Rechner, auf denen das System läuft, einander Build-Kapazität leihen, Ergebnisse prüfen, statt dem Builder zu vertrauen, und jeden Auftrag mit einer Lightning-Zahlung begleichen. Nichts in diesem Abschnitt existiert; er hält den Entwurfsraum und die bekannten Probleme fest.</p>
+  <h3>Rollen und Nachrichten</h3>
+  <figure class="wp-fig">
+    <svg viewBox="0 0 720 300" role="img" aria-labelledby="fig5-t">
+      <title id="fig5-t">Figure 5: one job between a requester, a builder and a checker</title>
+      <text x="90" y="24" text-anchor="middle">requester</text><text x="360" y="24" text-anchor="middle">builder</text><text x="630" y="24" text-anchor="middle">checker</text>
+      <path class="wp-life" d="M90 34 V290"/><path class="wp-life" d="M360 34 V290"/><path class="wp-life" d="M630 34 V290"/>
+      <path class="wp-line wp-arrow" d="M90 60 H356"/><text class="wp-note" x="104" y="54">OFFER drv, price, deadline</text>
+      <path class="wp-line wp-arrow" d="M360 90 H94"/><text class="wp-note" x="160" y="84">CLAIM builder key</text>
+      <path class="wp-line wp-arrow" d="M360 130 H94"/><text class="wp-note" x="120" y="124">RESULT out path, NAR hash, signature</text>
+      <path class="wp-line wp-arrow" d="M90 160 H626"/><text class="wp-note" x="380" y="154">CHECK drv (sampled or always)</text>
+      <path class="wp-line wp-arrow" d="M630 190 H94"/><text class="wp-note" x="380" y="184">RESULT NAR hash, signature</text>
+      <path class="wp-line wp-arrow wp-hi-line" d="M90 230 H356"/><text class="wp-note" x="104" y="224">PAY Lightning, if hashes agree</text>
+      <path class="wp-line wp-arrow wp-dash" d="M90 266 H356"/><text class="wp-note" x="104" y="260">RECORD signed outcome</text>
+    </svg>
+    <figcaption>Abbildung 5. Ein Auftrag. Der Prüfer kann der Auftraggeber selbst sein, der eine Stichprobe neu baut.</figcaption>
+  </figure>
+  <ol>
+    <li><strong>Angebot.</strong> Der Auftraggeber veröffentlicht eine Derivation-Closure, einen Preis und eine Frist. Nur Derivations, deren Eingaben öffentlich sind, dürfen angeboten werden.</li>
+    <li><strong>Übernahme.</strong> Ein Builder nimmt an, identifiziert durch einen langlebigen Schlüssel.</li>
+    <li><strong>Ergebnis.</strong> Der Builder gibt den Ausgabepfad, den NAR-Hash seines Inhalts und eine Signatur über beides zurück.</li>
+    <li><strong>Prüfung.</strong> Ein unabhängiger Prüfer (ein anderer Builder oder der Auftraggeber) baut dieselbe Derivation neu. Stichproben genügen, um faule Builder zu erwischen, nicht feindselige: Ein Builder kann sich tausend Aufträge lang korrekt verhalten und dann eine Hintertür zurückgeben. Für Ausgaben, die ausgeführt werden, gilt die Regel, dass <em>k</em> unabhängige Neubauten bei jeder Ausgabe übereinstimmen müssen, wie Trustix es vorschlägt [7]; der Ruf entscheidet, wer gefragt wird, nie, ob geprüft wird.</li>
+    <li><strong>Zahlung.</strong> Stimmen die Hashes überein, bezahlt der Auftraggeber die Rechnung. Die Gebühr, die auf dem Spiel steht, ist klein. Der Schaden durch ein falsches Ergebnis ist es nicht: Der Auftraggeber wird es ausführen, und ein einziger bösartiger Build eines Compilers, einer Shell oder eines Anmeldedienstes bedeutet Codeausführung auf diesem Rechner und auf allem, was danach damit gebaut wird [15]. Also wird ein Ergebnis nur verwendet, wenn jede Kopie davon geprüft wurde, durch den eigenen Neubau des Auftraggebers oder durch die Übereinstimmung von Buildern, die man aus gesonderten Gründen für unabhängig halten kann.</li>
+    <li><strong>Eintrag.</strong> Beide Parteien bewahren das signierte Ergebnis auf; Unstimmigkeiten werden veröffentlicht.</li>
+  </ol>
+  <h3>Bekannte Probleme</h3>
+  <ul>
+    <li><strong>Nicht reproduzierbare Derivations</strong> lassen sich nicht durch Vergleich prüfen und sind ausgeschlossen, bis sie upstream behoben sind.</li>
+    <li><strong>Absprachen</strong> zwischen einem Builder und einem Prüfer werden teuer gemacht, nicht unmöglich: durch zufällig gewählte Prüfer, Stichproben gegen die eigenen Neubauten des Auftraggebers und den Wert der angesammelten Geschichte eines Builders.</li>
+    <li><strong>Sybil-Identitäten</strong> sind ungelöst [16]. Eine Geschichte, die durch bezahlte Aufträge verdient wurde, ist keine Kostenhürde, und Einträge, die von unbekannten Auftraggebern signiert sind, sind nichts wert; ein Auftraggeber und ein Builder unter einem Besitzer können einander perfekte Einträge schreiben. Eine Abwehr braucht etwas Knappes (eine Kaution, Hardware-Attestierung oder ein Netz von Menschen, die einander kennen); nichts davon ist entworfen.</li>
+    <li><strong>Privatsphäre:</strong> Ein Builder sieht die Derivation. Private Quellen verlassen deshalb nie die eigenen Rechner des Menschen.</li>
+    <li><strong>Inferenz</strong> auf GPUs ist im Allgemeinen nicht bitgenau reproduzierbar, also gilt diese Prüfung dafür nicht; sie liegt ausserhalb des Rahmens.</li>
+    <li><strong>Reihenfolge der Zahlung:</strong> Nach der Prüfung zu zahlen, setzt den Builder einem Risiko aus (ein Auftraggeber kann immer eine Abweichung behaupten und das Ergebnis behalten); vorher zu zahlen, setzt den Auftraggeber einem Risiko aus. Fairer Austausch ohne vertrauenswürdigen Dritten ist im Allgemeinen unmöglich [17]. Wer bezahlt wird, wenn die Ergebnisse abweichen, ist offen.</li>
+  </ul>
+  <h3>Gemeinsame Verbesserungen (auf Wunsch)</h3>
+  <p>Eine Reparatur, die der Guide auf einem Rechner macht, ist ein Diff an einem flake. Mit Einwilligung kann sie als kleines Modul mit ihrer Zielhardware und Begründung veröffentlicht, von anderen geprüft und testweise gebaut und auf anderen Rechnern über deren eigene Änderungsschleife übernommen werden. Die Übernahme ist immer lokal, genehmigt und umkehrbar. Das macht die Verbesserung des Netzwerks kumulativ, ohne irgendeiner Partei die Fähigkeit zu geben, den Rechner einer anderen zu verändern.</p>
+  <p>Frühere Arbeiten: Trustix vergleicht Build-Ausgaben unabhängiger Nix-Builder mithilfe von Append-only-Logs [7]; das Projekt Reproducible Builds [8].</p>
+</section>
+
+<section id="threats" data-index="Bedrohungen" aria-labelledby="threats-title">
+  <h2 id="threats-title"><span class="n">8</span>Bedrohungsmodell</h2>
+  <div class="apps-wrap">
+    <table class="ledger">
+      <thead><tr><th scope="col">Bedrohung</th><th scope="col">Gegenmassnahme</th><th scope="col">Stand</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Der Agent macht das System kaputt</th><td data-k="Mitigation">Änderungen über Diff, Build und Zustimmung, per Konvention: Heute setzt nichts das durch; Rollback</td><td data-k="Status"><span class="st st-hand">funktioniert heute, von Hand</span></td></tr>
+        <tr><th scope="row">Prompt-Injection bringt den Agenten zum Handeln</th><td data-k="Mitigation">Herkunftskennzeichnung; Inhalte sind Daten; Zustimmung für Handlungen, die aus Inhalten abgeleitet sind</td><td data-k="Status"><span class="st st-plan">geplant</span></td></tr>
+        <tr><th scope="row">Der Agent löscht Daten oder gibt Geld aus</th><td data-k="Mitigation">unumkehrbare Klassen brauchen jedes Mal ein ausdrückliches Ja</td><td data-k="Status"><span class="st st-plan">geplant</span></td></tr>
+        <tr><th scope="row">Geheimnisse gelangen zu einem Modellanbieter</th><td data-k="Mitigation">Geheimnisse werden für Dienste entschlüsselt, nicht für den Agenten; Einwilligung pro Verwendung</td><td data-k="Status"><span class="st st-plan">geplant</span></td></tr>
+        <tr><th scope="row">Ein manipuliertes Herstellerpaket</th><td data-k="Mitigation">Signatur der Paketquelle bei jedem Update von Hand geprüft, dann der Hash im flake festgehalten; der Build setzt nur den Hash durch. Die Signaturprüfung in das Holen zu verlegen, ist geplant.</td><td data-k="Status"><span class="st st-hand">funktioniert heute, von Hand</span></td></tr>
+        <tr><th scope="row">Ein kompromittierter Binär-Cache</th><td data-k="Mitigation">heute nicht abgewehrt. Signaturen schützen den Transport, nicht den Builder: Ein kompromittierter Cache signiert mit dem echten Schlüssel. Geplant: eine Stichprobe neu bauen und vergleichen. Idee: mehrere unabhängige Builder (Trustix [7]).</td><td data-k="Status"><span class="st st-plan">geplant</span></td></tr>
+        <tr><th scope="row">Ein gestohlener Laptop</th><td data-k="Mitigation">Festplattenvollverschlüsselung (LUKS); Widerruf von Schlüsseln; Wiederherstellung anderswo</td><td data-k="Status"><span class="st st-today">Verschlüsselung: funktioniert heute</span> <span class="st st-plan">der Rest: geplant</span></td></tr>
+        <tr><th scope="row">Telemetrie und Tracking</th><td data-k="Mitigation">unser eigener Code sendet nichts ausser der Wetteranfrage. Das Verzeichnis listet auf, was wir bisher gefunden haben; es ist nicht vollständig (Zeitsynchronisation, der eigene Hintergrundverkehr der Browser und die Logs von Tailscale werden ergänzt). Ein Test auf Basis von Mitschnitten ist geplant.</td><td data-k="Status"><span class="st st-dev">in Entwicklung</span></td></tr>
+        <tr><th scope="row">Ein unehrlicher Orbis-Builder</th><td data-k="Mitigation">zufällige Prüfung, Vergleich per Hash, Zahlung nach der Prüfung</td><td data-k="Status"><span class="st st-idea">Idee</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <h3>Angreifer</h3>
+  <p>Die Tabelle nennt Bedrohungen; dies nennt, wer dahintersteht und was er tun kann. Auf dem Referenz-Laptop ist das Konto des Agenten heute gleich doppelt root-gleichwertig (es ist in der Gruppe <code>docker</code> und ein Nix-<code>trusted-user</code>), also ist «heute» kurz.</p>
+  <div class="apps-wrap">
+    <table class="ledger">
+      <thead><tr><th scope="col">Angreifer</th><th scope="col">Heute</th><th scope="col">Nach dem geplanten Entwurf</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Wer schreibt, was der Guide liest (eine Seite, eine Mail, eine Datei)</th><td data-k="Today">kann einen Agenten steuern, der die Rechte des Besitzers hat</td><td data-k="After the planned design">kann den Guide zu Vorschlägen bringen; ein Vorschlag, der auf gelesene Inhalte zurückgeht, braucht immer ein Ja und kann weder Daten noch Geld noch Nachrichten anrühren</td></tr>
+        <tr><th scope="row">Eine bösartige flake-Eingabe oder ein kompromittierter nixpkgs-Committer</th><td data-k="Today">Code in einem Build, und in der Aktivierung als root beim nächsten Umschalten</td><td data-k="After the planned design">dasselbe; die Prüfung des Diffs der Lock-Datei ist die einzige Kontrolle. Von diesem Entwurf nicht gelöst</td></tr>
+        <tr><th scope="row">Schadsoftware, die als der Mensch läuft und auf eine Zustimmung wartet</th><td data-k="Today">hat bereits die Rechte des Menschen</td><td data-k="After the planned design">der Guide unter seiner eigenen Benutzer-ID; ob ein Prozess in derselben Sitzung den Dialog beantworten kann, ist ungetestet</td></tr>
+        <tr><th scope="row">Jemand, der den Rechner hat, während er ausgeschaltet ist (Evil Maid)</th><td data-k="Today">kann die Bootkette verändern: Die Boot-Partition ist unverschlüsselt und Secure Boot ist aus</td><td data-k="After the planned design">noch nicht angegangen (Secure Boot für NixOS gibt es: <a href="https://github.com/nix-community/lanzaboote">Lanzaboote</a>)</td></tr>
+        <tr><th scope="row">Ein Modellanbieter, der einen subtil falschen Diff zurückgibt</th><td data-k="Today">eine falsche Änderung, die sich bauen lässt, kann genehmigt werden</td><td data-k="After the planned design">dasselbe, eingeengt durch den gezeigten Diff und die Prüfung nach dem Umschalten</td></tr>
+        <tr><th scope="row">Der Mensch, der allem zustimmt</th><td data-k="Today">alles</td><td data-k="After the planned design">alles; wie oft Zustimmungen erteilt werden, ohne den Diff zu öffnen, wird gemessen</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <h3>Nicht-Ziele</h3>
+  <p>Der Entwurf schützt nicht vor einer schädlichen Änderung, der der Mensch zustimmt. Er grenzt die Apps der Anbieter nicht ein. Er macht Daten nicht umkehrbar: Dateien, App-Daten, Nachrichten und Zahlungen liegen ausserhalb jeder Generation. Er schützt einen entsperrten Rechner nicht vor jemandem an seiner Tastatur, und auch nicht die Lieferkette von Hardware und Firmware.</p>
+  <h3>Invarianten</h3>
+  <p>So formuliert, dass jede getestet werden kann, und jede braucht einen Test, der fehlschlägt, wenn sie verletzt wird. Keiner der Tests existiert bisher, und keine der vier gilt heute.</p>
+  <ol>
+    <li><strong>I1.</strong> Das gestartete System ist immer ein Store-Pfad, der die Ausgabe eines erfolgreichen Builds einer in git festgehaltenen flake-Revision war. (Heute falsch nach einer fehlgeschlagenen Aktivierung und nach jedem Neubau aus einem nicht committeten Arbeitsbaum: Die Generationen des Referenz-Laptops zeigen alle «Configuration Revision: Unknown».)</li>
+    <li><strong>I2.</strong> Keine Generation wird aktiviert, ohne dass ein Mensch genau diesem Store-Pfad zugestimmt hat.</li>
+    <li><strong>I3.</strong> Nach jedem Fehlschlag einer Aktivierung sind das laufende System und der Standard beim Start die vorherige Generation.</li>
+    <li><strong>I4.</strong> Das Konto des Guides kann kein Geheimnis lesen, kein Paket an einen nicht aufgeführten Host senden und nicht ausserhalb seines Arbeitsbaums schreiben.</li>
+  </ol>
+</section>
+
+<section id="status" data-index="Echt und geplant" aria-labelledby="status-title">
+  <h2 id="status-title"><span class="n">9</span>Echt und geplant</h2>
+  <ul class="statlist">
+    <li><span>Ganzer Rechner in einem flake, Eingaben festgehalten</span><span class="st st-today">funktioniert heute</span></li>
+    <li><span>Generationen und Rollback</span><span class="st st-today">funktioniert heute</span></li>
+    <li><span>Herstellerpakete: Signatur von Hand geprüft, Hash festgehalten</span><span class="st st-hand">funktioniert heute, von Hand</span></li>
+    <li><span>Die Änderungsschleife, ausgeführt von einem Agenten in einem Terminal (auf einem Laptop, seit dem 18. Dezember 2026; heute hält nichts als eine Konvention den Agenten auf)</span><span class="st st-hand">funktioniert heute, von Hand</span></li>
+    <li><span>Gemeinsames Distributionsmodul (<a href="de/install.html">Version 0.1</a>), auf NixOS installiert</span><span class="st st-today">funktioniert heute</span></li>
+    <li><span>Installer-Image</span><span class="st st-plan">geplant</span></li>
+    <li><span>Das Fenster des Guides, Zustimmungsdialog, Richtlinie zur Vorabgenehmigung</span><span class="st st-plan">geplant</span></li>
+    <li><span>Verschlüsselte Geheimnisse, verschlüsseltes Backup, Reinkarnationstest</span><span class="st st-plan">geplant</span></li>
+    <li><span>Remote-Builds zwischen deinen eigenen Rechnern, geführt</span><span class="st st-plan">geplant</span></li>
+    <li><span>Der Orbis: geprüfte Berechnung, pro Auftrag bezahlt</span><span class="st st-idea">Idee</span></li>
+    <li><span>Gemeinsame, geprüfte Verbesserungen zwischen Guides</span><span class="st st-idea">Idee</span></li>
+  </ul>
+</section>
+
+<section id="prior-art" data-index="Frühere Arbeiten" aria-labelledby="prior-title">
+  <h2 id="prior-title"><span class="n">10</span>Frühere Arbeiten</h2>
+  <p>Das meiste, worauf sich dieses Papier stützt, existiert, und einiges von dem, was es plant, existiert bereits anderswo. Unser ist die Kombination: ein Desktop für Endnutzer auf NixOS mit einem Agenten, der ihn nur über die Beschreibung verändert.</p>
+  <ul>
+    <li><strong>NixOS selbst.</strong> <code>nixos-rebuild test</code> und <code>build-vm</code> probieren eine Änderung aus, ohne sie zum Standard beim Start zu machen; das <a href="https://nixos.org/manual/nixos/stable/#sec-nixos-tests">NixOS-Testframework</a> startet Systeme in virtuellen Maschinen und prüft sie; <a href="https://systemd.io/AUTOMATIC_BOOT_ASSESSMENT/">das Boot-Counting von systemd</a>, das NixOS unterstützt, kehrt zum vorherigen Eintrag zurück, wenn ein neuer nicht startet. Ein Rollback muss nicht darauf warten, dass ein Mensch danach fragt.</li>
+    <li><strong>Guix System.</strong> Dasselbe funktionale Modell, mit <a href="https://guix.gnu.org/manual/html_node/Invoking-guix-challenge.html"><code>guix challenge</code></a>, um Substitute mit unabhängigen Builds zu vergleichen, und einem seit Langem bestehenden Full-Source-Bootstrap.</li>
+    <li><strong>Fedora Silverblue und ostree.</strong> Imagebasierte atomare Updates mit Rollback; <code>/etc</code> wird pro Deployment dreifach zusammengeführt, und <code>/var</code> bleibt unangetastet (<a href="https://ostreedev.github.io/ostree/deployment/">ostree-Deployments</a>): dieselbe Grenze wie beim Rollback hier.</li>
+    <li><strong>openSUSE MicroOS und Aeon</strong> (<a href="https://microos.opensuse.org/">transaktionale Updates auf Btrfs-Snapshots</a>), <strong>Ubuntu Core</strong> (<a href="https://ubuntu.com/core">transaktionale Snaps mit Revert, standardmässig eingegrenzt</a>) und <strong>Qubes OS</strong> (<a href="https://www.qubes-os.org/">Abschottung statt Rollback</a>). Qubes beantwortet eine Frage, die dieser Entwurf nicht beantwortet: wie man einen kompromittierten Agenten von den Daten des Menschen fernhält.</li>
+    <li><strong>Agenten in Betriebssystemen.</strong> Windows hat einen <a href="https://support.microsoft.com/en-us/windows/experimental-agentic-features-a25ede8a-e4c2-4841-85a8-44839191dfb3">Agent-Arbeitsbereich</a> mit getrennten Agent-Konten, einem Audit-Log und Einwilligung pro Handlung, die Trennung, die diesem Entwurf noch fehlt, und warnt vor Cross-Prompt-Injection. Canonical hat lokale Inferenz und agentische Arbeitsabläufe unter Eingrenzung <a href="https://discourse.ubuntu.com/t/the-future-of-ai-in-ubuntu/81130">angekündigt</a>. Auf NixOS wurde ein Community-Projekt mit derselben Schleife (planen, Sandbox, vorschlagen, prüfen, dann anwenden) <a href="https://discourse.nixos.org/t/agentic-control-layer-for-nixos-that-proposes-patches-instead-of-mutating-directly/77419">im NixOS-Forum diskutiert</a>.</li>
+    <li><strong>Forschung.</strong> AIOS, ein Agenten-Kernel mit Scheduling und Zugriffskontrolle [18]; OS-Copilot [19]; Benchmarks für Agenten, die Computer und Infrastruktur bedienen: OSWorld [20], Terminal-Bench [21], ITBench [22], IaC-Eval [23]; Vibenix, ein LLM-Agent, der Nix-Pakete schreibt, die am nächsten verwandte veröffentlichte Arbeit [24]; und zur Injection CaMeL [14] und das Papier über Entwurfsmuster [25].</li>
+  </ul>
+</section>
+<section id="references" data-index="Literatur" aria-labelledby="refs-title">
+  <h2 id="refs-title"><span class="n">11</span>Literatur</h2>
+  <ol class="refs">
+    <li>E. Dolstra. <a href="https://edolstra.github.io/pubs/phd-thesis.pdf">The Purely Functional Software Deployment Model</a>. PhD thesis, Utrecht University, 2006.</li>
+    <li>E. Dolstra, A. Löh, N. Pierron. <a href="https://edolstra.github.io/pubs/nixos-jfp-final.pdf">NixOS: A Purely Functional Linux Distribution</a>. Journal of Functional Programming, 2010.</li>
+    <li><a href="https://nixos.org/manual/nixos/stable/#sec-rollback">NixOS manual: rolling back configuration changes</a>.</li>
+    <li><a href="https://nix.dev/manual/nix/latest/advanced-topics/distributed-builds">Nix manual: remote builds</a>.</li>
+    <li><a href="https://github.com/polkit-org/polkit">polkit</a>.</li>
+    <li>J. Malka, S. Zacchiroli, T. Zimmermann. <a href="https://arxiv.org/abs/2501.15919">Does Functional Package Management Enable Reproducible Builds at Scale? Yes.</a> 22nd International Conference on Mining Software Repositories (MSR), 2025.</li>
+    <li><a href="https://github.com/nix-community/trustix">Trustix</a>.</li>
+    <li><a href="https://reproducible-builds.org/">Reproducible Builds</a>.</li>
+    <li>J. Poon, T. Dryja. <a href="https://lightning.network/lightning-network-paper.pdf">The Bitcoin Lightning Network</a>. 2016.</li>
+    <li>S. Nakamoto. <a href="https://bitcoin.org/bitcoin.pdf">Bitcoin: A Peer-to-Peer Electronic Cash System</a>. 2008.</li>
+    <li>M. Nasr, N. Carlini et al. <a href="https://arxiv.org/abs/2510.09023">The Attacker Moves Second</a>. 2025.</li>
+    <li>OpenAI. <a href="https://openai.com/index/hardening-atlas-against-prompt-injection/">Continuously hardening ChatGPT Atlas against prompt injection attacks</a>. 2025.</li>
+    <li>E. Debenedetti et al. <a href="https://arxiv.org/abs/2503.18813">Defeating Prompt Injections by Design</a> (CaMeL). 2025.</li>
+    <li>K. Thompson. <a href="https://dl.acm.org/doi/10.1145/358198.358210">Reflections on Trusting Trust</a>. Communications of the ACM, 1984.</li>
+    <li>J. Douceur. <a href="https://www.microsoft.com/en-us/research/publication/the-sybil-attack/">The Sybil Attack</a>. IPTPS, 2002.</li>
+    <li>Zum fairen Austausch ohne vertrauenswürdige Partei: <a href="https://eprint.iacr.org/2024/1930">IACR ePrint 2024/1930</a>, mit Verweis auf Pagnia und Gärtner, 1999.</li>
+    <li>K. Mei et al. <a href="https://arxiv.org/abs/2403.16971">AIOS: LLM Agent Operating System</a>. 2024.</li>
+    <li>Z. Wu et al. <a href="https://arxiv.org/abs/2402.07456">OS-Copilot</a>. 2024.</li>
+    <li>T. Xie et al. <a href="https://arxiv.org/abs/2404.07972">OSWorld</a>. 2024.</li>
+    <li>M. Merrill et al. <a href="https://arxiv.org/abs/2601.11868">Terminal-Bench</a>. 2026.</li>
+    <li>S. Jha et al. <a href="https://arxiv.org/abs/2502.05352">ITBench</a>. 2025.</li>
+    <li>P. Kon et al. <a href="https://proceedings.neurips.cc/paper_files/paper/2024/hash/f26b29298ae8acd94bd7e839688e329b-Abstract.html">IaC-Eval</a>. NeurIPS, 2024.</li>
+    <li><a href="https://www.ndss-symposium.org/wp-content/uploads/lastx2026-35.pdf">Vibenix: An AI Assistant for Software Packaging with Nix</a>. NDSS LAST-X, 2026.</li>
+    <li>L. Beurer-Kellner et al. <a href="https://arxiv.org/abs/2506.08837">Design Patterns for Securing LLM Agents against Prompt Injections</a>. 2025.</li>
+  </ol>
+</section>
+
+  </article>
+</div>
+
+</main>
+</body>
+</html>

@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="pt-BR" dir="ltr" data-locale="pt-BR" class="no-js">
+<head>
+<base href="../">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>O guia · Tlonix</title>
+<meta name="description" content="O guia do Tlonix: uma IA com quem você conversa, projetada para mudar o sistema apenas por meio de um diff escrito, de um build de teste e da sua aprovação, e para desfazer uma mudança no sistema quando você pedir, enquanto a geração anterior for mantida. Qualquer modelo, incluindo modelos locais.">
+<meta name="theme-color" content="#040405">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="img/brand/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="img/brand/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="O guia · Tlonix">
+<meta property="og:description" content="O guia do Tlonix: uma IA com quem você conversa, projetada para mudar o sistema apenas por meio de um diff escrito, de um build de teste e da sua aprovação, e para desfazer uma mudança no sistema quando você pedir, enquanto a geração anterior for mantida. Qualquer modelo, incluindo modelos locais.">
+<meta property="og:url" content="https://tlonix.orangecat.ch/pt-BR/guide.html">
+<!-- i18n: the same page in each language -->
+<link rel="alternate" hreflang="en" href="https://tlonix.orangecat.ch/guide.html">
+<link rel="alternate" hreflang="de" href="https://tlonix.orangecat.ch/de/guide.html">
+<link rel="alternate" hreflang="fr" href="https://tlonix.orangecat.ch/fr/guide.html">
+<link rel="alternate" hreflang="es" href="https://tlonix.orangecat.ch/es/guide.html">
+<link rel="alternate" hreflang="pt-BR" href="https://tlonix.orangecat.ch/pt-BR/guide.html">
+<link rel="alternate" hreflang="x-default" href="https://tlonix.orangecat.ch/guide.html">
+<meta property="og:image" content="https://tlonix.orangecat.ch/img/brand/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="O logotipo do Tlonix sobre um céu noturno calculado">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="css/sky.css">
+<script src="brand.js"></script>
+<script src="js/tz-places.js"></script>
+<script src="js/astro.js"></script>
+<script src="js/theme.js"></script>
+<script>document.documentElement.classList.replace("no-js", "js")</script>
+<script src="pt-BR/messages.js" defer></script>
+<script src="js/common.js" defer></script>
+<script src="js/music.js" defer></script>
+<script src="js/sky-spec.js" defer></script>
+<script src="js/molecules-data.js" defer></script>
+<script src="js/molecules.js" defer></script>
+<script src="js/place.js" defer></script>
+<script src="js/sky-data.js" defer></script>
+<script src="js/sky.js" defer></script>
+<script src="js/demos.js" defer></script>
+<script src="js/bio.js" defer></script>
+</head>
+<body>
+<noscript><nav class="wrap noscript-nav" aria-label="Páginas"><a href="pt-BR/index.html">Visão geral</a> · <a href="pt-BR/sky.html">O céu</a> · <a href="pt-BR/worlds.html">Mundos</a> · <a href="pt-BR/hardware.html">Hardware</a> · <a href="pt-BR/orbis.html">O Orbis</a> · <a href="pt-BR/spiral.html">A espiral</a> · <a href="pt-BR/technology.html">Como funciona</a> · <a href="pt-BR/whitepaper.html">White paper</a> · <a href="pt-BR/manual.html">Manual</a> · <a href="pt-BR/glossary.html">Glossário</a> · <a href="pt-BR/mission.html">Missão</a> · <a href="pt-BR/thesis.html">Para onde isto vai</a> · <a href="pt-BR/library.html">Biblioteca</a> · <a href="pt-BR/install.html">Instalar</a> · <a href="pt-BR/contribute.html">Contribuir</a> · <a href="pt-BR/log.html">Registro</a></nav></noscript>
+
+<main id="main">
+
+<section class="band-top" aria-labelledby="page-title">
+  <div class="sky" data-sky="band" data-mood="fog" aria-hidden="true"></div>
+  <div class="art" aria-hidden="true"><canvas class="bio" data-piece="nave" data-seed="2"></canvas></div>
+  <div class="wrap">
+    <p class="eyebrow"><span>O guia</span><span class="sep" aria-hidden="true"></span><span>III</span></p>
+    <h1 id="page-title"><span data-guide>Virgil</span> conhece o caminho. <em>Você escolhe para onde.</em></h1>
+    <p class="lede">Um guia com quem você conversa, por voz ou texto, numa janela a uma tecla de distância. Ele instala, configura, explica e conserta, e só pode mudar o sistema de um jeito: um diff escrito, um build de teste, o seu sim. O nome dele é <span data-guide>Virgil</span> até você dar outro.</p>
+    <p class="rename"><label for="guide-name">Chame-o de</label><input id="guide-name" type="text" value="Virgil" maxlength="24" autocomplete="off" spellcheck="false"><span class="rename-note">guardado só neste navegador</span></p>
+  </div>
+</section>
+
+<section id="manner" aria-labelledby="manner-title" data-index="Modo de ser">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">01</span><span class="t">O modo de ser dele</span><span class="rule"></span><span class="st st-plan">planejado</span></div>
+    <h2 class="title reveal" id="manner-title">Ele vai na frente, <span class="soft">e se vira para explicar.</span></h2>
+    <p class="intro reveal">Um bom guia não espera na porta até você perguntar o caminho. Ele percebe onde você está, diz o que vê e oferece. Ele também sabe quando ficar quieto.</p>
+    <ul class="traits reveal">
+      <li><b>Ensina</b><span>Diz o que está fazendo em palavras simples, e como a máquina funciona, no seu ritmo. Você sempre pode perguntar por quê.</span></li>
+      <li><b>Oferece</b><span>A próxima coisa útil, uma vez: <q>Ainda não há backup de nada neste laptop. Quer que eu configure um backup para um disco seu?</q></span></li>
+      <li><b>Conduz</b><span>Pela primeira inicialização, pelos logins e pelas escolhas: ele expõe as opções e o custo de cada uma; você decide.</span></li>
+      <li><b>Lembra</b><span>O seu gosto, os seus hábitos, aquilo a que você disse não, com consentimento, na sua máquina.</span></li>
+      <li><b>Fala</b><span>Voz de entrada e de saída, como uma forma de primeira classe de usar o computador. Ele só interrompe quando importa.</span></li>
+    </ul>
+    <p class="cite reveal">Chamado por um atalho global ou pelo gato no painel, cujos anéis giram enquanto ele trabalha. Presente desde a primeira inicialização.</p>
+  </div>
+</section>
+
+<section id="loop-section" aria-labelledby="loop-title" data-index="O ciclo">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">02</span><span class="t">O ciclo de mudança</span><span class="rule"></span><span class="st st-hand">funciona hoje, à mão</span></div>
+    <h2 class="title reveal" id="loop-title">Oito passos. <span class="soft">O último funciona enquanto a geração antiga existir.</span></h2>
+    <p class="intro reveal">O ciclo já roda no laptop de referência, à mão: um agente num terminal edita o flake, faz um build de teste, troca e confere o resultado com uma captura de tela. A janela que o torna utilizável por qualquer pessoa é a parte planejada.</p>
+    <p class="intro reveal" data-gap="3"><b>Por que o sistema operacional inteiro.</b> Outros assistentes recebem acesso a um computador feito para mãos: eles clicam, digitam e abrem arquivos, e o que mudam fica espalhado pelo computador e é difícil de desfazer. Aqui, o próprio computador está escrito. O guia pode ler tudo, porque o sistema inteiro é um único texto; ele o muda numa única transação, que constrói por completo ou não constrói nada; e cada versão anterior fica a um passo de distância. Essa é a diferença entre um assistente que usa o seu computador e um que consegue entendê-lo.</p>
+    <details class="how reveal"><summary>Como?</summary><div class="how-body"><p>O guia nunca edita o sistema em execução. Ele escreve a mudança na descrição do computador, constrói um sistema novo inteiro ao lado do antigo e só troca se esse build der certo. Depois olha para a tela para conferir o resultado. Hoje, um agente num terminal faz isso em um laptop, e nada além de uma convenção o mantém nesses passos.</p><p class="eg"><span class="label">Exemplo</span> você diz que o texto está pequeno demais. Ele aumenta a escala da fonte na descrição, faz o build, troca e mostra uma captura de tela. Se você disser não, ele volta para a versão anterior. Isso restaura o sistema, não os seus arquivos nem nada que tenha sido enviado; <a href="pt-BR/technology.html#what-undo-restores">o que voltar restaura</a>.</p><p class="how-ask"><a href="pt-BR/glossary.html" class="ask-link" data-ask="How does the guide change my computer, and how do I undo it?">Pergunte a <span data-guide-name>Virgil</span> sobre isto</a></p></div></details>
+    <div class="split">
+      <figure class="loop reveal" id="loop">
+        <svg viewBox="0 0 400 380" aria-hidden="true">
+          <circle class="ring" cx="200" cy="200" r="125"/>
+          <circle class="arc" cx="200" cy="200" r="125" transform="rotate(-90 200 200)" stroke-dasharray="785.4" stroke-dashoffset="785.4"/>
+          <g class="node" data-i="0"><circle cx="200.0" cy="75.0" r="5"/><text x="200" y="58" text-anchor="middle">Intent</text></g>
+          <g class="node" data-i="1"><circle cx="288.4" cy="111.6" r="5"/><text x="304" y="101" text-anchor="start">Plan</text></g>
+          <g class="node" data-i="2"><circle cx="325.0" cy="200.0" r="5"/><text x="347" y="205" text-anchor="start">Build</text></g>
+          <g class="node" data-i="3"><circle cx="288.4" cy="288.4" r="5"/><text x="304" y="309" text-anchor="start">Explain</text></g>
+          <g class="node" data-i="4"><circle cx="200.0" cy="325.0" r="5"/><text x="200" y="360" text-anchor="middle">Approve</text></g>
+          <g class="node" data-i="5"><circle cx="111.6" cy="288.4" r="5"/><text x="96" y="309" text-anchor="end">Switch</text></g>
+          <g class="node" data-i="6"><circle cx="75.0" cy="200.0" r="5"/><text x="53" y="205" text-anchor="end">Check</text></g>
+          <g class="node" data-i="7"><circle cx="111.6" cy="111.6" r="5"/><text x="96" y="101" text-anchor="end">Undo</text></g>
+          <text class="center-n" x="200" y="206" text-anchor="middle" id="loop-n">n</text>
+          <text class="center-k" x="200" y="232" text-anchor="middle">generation</text>
+        </svg>
+        <figcaption class="sr">O ciclo de mudança, em oito passos, listados ao lado.</figcaption>
+      </figure>
+      <ol class="loop-steps reveal" id="loop-steps">
+        <li><b>Intenção</b><span>Você diz o que quer, com as suas palavras.</span></li>
+        <li><b>Plano</b><span>Ele edita o flake. A proposta inteira é um diff de texto.</span></li>
+        <li><b>Build</b><span>Ele constrói o novo sistema sem passar para ele. Se o build falhar, nada mudou. Um build prova que a mudança compila, não que ela faz o que você pediu.</span></li>
+        <li><b>Explicação</b><span>Uma ou duas frases simples, com o diff a um clique de distância.</span></li>
+        <li><b>Aprovação</b><span>O seu sim. Planejado: uma caixa de diálogo do sistema que a conta do guia não pode responder, e uma política sua que pode pré-aprovar mudanças pequenas e reversíveis. Hoje a barreira é a sua senha do <code>sudo</code>, e nada mais impede o agente.</span></li>
+        <li><b>Troca</b><span>A nova geração se torna o sistema em execução. Se a troca falhar no meio, o sistema pode ficar parcialmente trocado; voltar sozinho está planejado.</span></li>
+        <li><b>Verificação</b><span>Ele confere se a mudança fez o que você pediu: o serviço roda, a configuração aparece, a coisa funciona. Hoje à mão, com uma captura de tela.</span></li>
+        <li><b>Desfazer</b><span>“Desfaça isso” devolve o sistema à geração anterior enquanto ela existir (o laptop de referência guarda duas semanas). Não desfaz arquivos, mensagens, pagamentos nem migrações de dados; veja <a href="pt-BR/guide.html#safety">o que ele nunca pode fazer sozinho</a>.</span></li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<section id="try" aria-labelledby="try-title" data-index="Experimente">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">03</span><span class="t">Experimente</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="try-title">Pergunte. <span class="soft">Veja o que ele faria.</span></h2>
+    <p class="intro reveal">Uma simulação que roda nesta página: nada é instalado, nada sai do seu navegador. Os diffs são opções reais do NixOS; a saída do build está resumida.</p>
+    <div class="sim reveal" id="sim">
+      <div class="sim-asks" role="group" aria-label="Coisas para perguntar">
+        <button type="button" class="chip" data-demo="wifi">O meu Wi-Fi vive caindo.</button>
+        <button type="button" class="chip" data-demo="model">Eu queria um modelo de IA que rode offline.</button>
+        <button type="button" class="chip" data-demo="blender">Instale o Blender.</button>
+        <button type="button" class="chip" data-demo="delete">Apague os meus downloads antigos.</button>
+      </div>
+      <div class="sim-thread" aria-live="polite">
+        <p class="sim-empty">Escolha algo para perguntar.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="safety" aria-labelledby="safety-title" data-index="Segurança">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">04</span><span class="t">O que ele nunca pode fazer sozinho</span><span class="rule"></span><span class="st st-plan">planejado</span></div>
+    <h2 class="title reveal" id="safety-title">Poder, onde uma mudança pode ser desfeita. <span class="soft">Limites, onde não pode.</span></h2>
+    <p class="intro reveal">A reversão cobre o sistema, enquanto a geração anterior for mantida. Ela não cobre o mundo: um arquivo apagado, uma mensagem enviada ou um pagamento não podem ser desfeitos inicializando a geração de ontem. Essas coisas ficam cercadas.</p>
+    <div class="never reveal">
+      <div>
+        <span class="label">Sempre um sim explícito, todas as vezes</span>
+        <ul data-gap="s">
+          <li>apagar os seus dados</li>
+          <li>gastar dinheiro</li>
+          <li>enviar mensagens ou publicar em seu nome</li>
+          <li>movimentar fundos ou chaves</li>
+        </ul>
+        <p class="body" data-gap="s">Nenhuma política pode pré-aprovar essas coisas.</p>
+      </div>
+      <div>
+        <span class="label">Contra prompt injection, desde a primeira linha</span>
+        <ul data-gap="s">
+          <li>Parta do princípio de que o guia pode ser enganado pelo que lê: páginas web, e-mails, arquivos, a saída de programas. Ninguém pode prometer o contrário. O objetivo do projeto é que um guia enganado só possa propor.</li>
+          <li>Uma proposta que vem de algo que ele leu é marcada, sempre precisa do seu sim e não pode tocar em dados, dinheiro ou mensagens. A frequência com que as pessoas aprovam essas propostas vai ser medida, não presumida.</li>
+          <li>Segredos só entram no contexto de um modelo quando a tarefa precisa deles, e nunca vão para terceiros sem consentimento.</li>
+        </ul>
+      </div>
+    </div>
+    <p class="cite reveal">O modelo completo de confiança e de ameaças está no <a href="pt-BR/whitepaper.html#safety">white paper</a>.</p>
+  </div>
+</section>
+
+<section id="models" aria-labelledby="models-title" data-index="Modelos">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">05</span><span class="t">Com o que ele pensa</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="models-title">Qualquer modelo. <span class="soft">Inclusive um que nunca sai da máquina.</span></h2>
+    <p class="intro reveal">Modelos locais virão por padrão, escolhidos para o seu hardware. Modelos hospedados estão a uma chave de distância. O sistema não depende de nenhum dos dois: sem chave e sem modelo hospedado, ele é um computador completo sem IA nenhuma.</p>
+    <details class="how reveal"><summary>Como?</summary><div class="how-body"><p>O guia é um programa entre os outros, não o chão sobre o qual eles estão. Um modelo local roda na sua própria máquina; um hospedado só é chamado se você acrescentar a chave dele.</p><p class="eg"><span class="label">Exemplo</span> desligue a rede. O computador e os seus programas continuam funcionando, e um modelo local também continuaria (planejado); só um modelo hospedado precisa da conexão.</p><p class="how-ask"><a href="pt-BR/glossary.html" class="ask-link" data-ask="Which model does the guide use, and what works without one?">Pergunte a <span data-guide-name>Virgil</span> sobre isto</a></p></div></details>
+    <div class="ai">
+      <article class="reveal">
+        <div class="top-row"><span class="label">Linguagem, local</span><span class="st st-plan">planejado</span></div>
+        <h3>Um modelo do tamanho do seu laptop.</h3>
+        <p>Na primeira inicialização, o Ollama com um modelo escolhido pela sua memória e pela sua placa de vídeo: pequeno onde a máquina é pequena, maior onde couber. Qual modelo serve melhor a um laptop fraco ainda está sendo testado.</p>
+        <div class="facts"><span>Ollama</span><span>llama.cpp</span><span>funciona offline</span></div>
+        <div class="links"><a href="https://ollama.com/">Ollama</a><a href="https://github.com/ggml-org/llama.cpp">llama.cpp</a></div>
+      </article>
+      <article class="reveal">
+        <div class="top-row"><span class="label">Imagens, local</span><span class="st st-dev">em desenvolvimento</span></div>
+        <h3>Pintar no seu próprio hardware.</h3>
+        <p>stable-diffusion.cpp com o FLUX.2-klein-4B, um modelo Apache-2.0. Os pesos publicados precisam de cerca de 13 GB de memória de vídeo; o arquivo que ele usa aqui tem cerca de 5 GB, e ainda falta dizer qual quantização é essa. Ele já roda na CPU do laptop de referência, devagar: mais de dez minutos por imagem. É assim que novos Mundos são pintados sem nenhuma chave.</p>
+        <div class="facts"><span>FLUX.2-klein-4B</span><span>Apache-2.0</span><span>arquivo de ~5 GB</span></div>
+        <div class="links"><a href="https://github.com/leejet/stable-diffusion.cpp">stable-diffusion.cpp</a><a href="https://huggingface.co/black-forest-labs/FLUX.2-klein-4B">ficha do modelo</a></div>
+      </article>
+      <article class="reveal">
+        <div class="top-row"><span class="label">Hospedados, com as suas chaves</span><span class="legend-st"><span class="st st-plan">chaves: planejado</span><span class="st st-today">apps de desktop: funciona hoje</span></span></div>
+        <h3>Traga as suas chaves. Ou não.</h3>
+        <p>Claude, GPT, Grok, Gemini. Uma chave dada uma vez deixa mais fortes o guia, os Mundos e tudo o que é construído sobre eles. As chaves ficam guardadas criptografadas, são usadas só para o que você permitiu e revogadas num único lugar. Os próprios apps de desktop dos fornecedores já vêm instalados.</p>
+        <div class="facts"><span>criptografadas em repouso</span><span>com escopo</span><span>revogadas num só lugar</span></div>
+        <div class="links"><a href="pt-BR/technology.html#defaults">O que já vem hoje</a></div>
+      </article>
+      <article class="reveal">
+        <div class="top-row"><span class="label">Trabalho pesado</span><span class="st st-plan">planejado</span></div>
+        <h3>Pegue emprestada uma máquina mais forte.</h3>
+        <p>Um laptop fraco passa builds e modelos para um computador mais forte que é seu, por meio dos remote builders do Nix. Esse é um recurso upstream que você já pode configurar à mão hoje; a versão guiada está planejada, e emprestar a desconhecidos é <a href="pt-BR/orbis.html">o Orbis</a>.</p>
+        <div class="facts"><span>nix.distributedBuilds</span><span>via SSH</span></div>
+        <div class="links"><a href="https://nix.dev/manual/nix/latest/advanced-topics/distributed-builds">Nix: builds distribuídos</a></div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section id="guide-status" aria-labelledby="gs-title" data-index="Situação">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">06</span><span class="t">Situação, parte por parte</span><span class="rule"></span></div>
+    <h2 class="sr" id="gs-title">Situação do guia</h2>
+    <ul class="statlist reveal">
+      <li><span>Editar o flake, build de teste, trocar, verificar</span><span class="st st-hand">funciona hoje, à mão</span></li>
+      <li><span>Uma janela amigável, nunca um terminal</span><span class="st st-plan">planejado</span></li>
+      <li><span>Voz de entrada e de saída</span><span class="st st-plan">planejado</span></li>
+      <li><span>Ensina, oferece, conduz</span><span class="st st-plan">planejado</span></li>
+      <li><span>Qualquer modelo, as suas próprias chaves, modelos locais</span><span class="st st-plan">planejado</span></li>
+      <li><span>Aprovação numa caixa de diálogo que a conta do guia não pode responder; voltar sozinho depois de uma troca que falhou</span><span class="st st-plan">planejado</span></li>
+      <li><span>Memória da pessoa, com consentimento</span><span class="st st-plan">planejado</span></li>
+    </ul>
+    <div class="cta reveal" data-gap="5"><a class="btn primary" href="pt-BR/whitepaper.html#safety">O modelo de segurança, completo</a> <a class="btn" href="pt-BR/manual.html#change-loop">O ciclo em comandos</a></div>
+    <div data-signup="guide"></div>
+  </div>
+</section>
+
+</main>
+</body>
+</html>

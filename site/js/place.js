@@ -43,22 +43,22 @@ onPage((signal) => {
     dispatchEvent(new CustomEvent("tlonix:place"));
     paint();
   }
-  const label = () => chosenPlace()?.name || "Where are you?";
+  const label = () => chosenPlace()?.name || t("Where are you?");
 
   hosts.forEach((host, i) => {
     const id = `place-pop-${i}`;
     host.innerHTML = `
 <button type="button" class="place-btn" data-own-pop aria-haspopup="dialog" aria-expanded="false" aria-controls="${id}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-6.2-6.5-11a6.5 6.5 0 0 1 13 0c0 4.8-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.2"/></svg><span class="place-name"></span></button>
-<div class="pop place-pop" id="${id}" role="dialog" aria-label="Where are you?" hidden>
-  <p class="pop-title">Where are you?</p>
-  <label class="sr" for="${id}-q">A city</label>
-  <input id="${id}-q" class="place-q" type="search" autocomplete="off" spellcheck="false" placeholder="Type a city">
-  <ul class="place-res" role="listbox" aria-label="Cities"></ul>
+<div class="pop place-pop" id="${id}" role="dialog" aria-label="${esc(t("Where are you?"))}" hidden>
+  <p class="pop-title">${esc(t("Where are you?"))}</p>
+  <label class="sr" for="${id}-q">${esc(t("A city"))}</label>
+  <input id="${id}-q" class="place-q" type="search" autocomplete="off" spellcheck="false" placeholder="${esc(t("Type a city"))}">
+  <ul class="place-res" role="listbox" aria-label="${esc(t("Cities"))}"></ul>
   <div class="place-acts">
-    <button type="button" class="btn small place-geo">Use my location</button>
-    <button type="button" class="btn small quiet place-forget">Forget my place</button>
+    <button type="button" class="btn small place-geo">${esc(t("Use my location"))}</button>
+    <button type="button" class="btn small quiet place-forget">${esc(t("Forget my place"))}</button>
   </div>
-  <p class="place-note">Kept only in this browser, rounded to about 10 km. To ask the weather, only that rounded cell goes to this site's own server.</p>
+  <p class="place-note">${esc(t("Kept only in this browser, rounded to about 10 km. To ask the weather, only that rounded cell goes to this site's own server."))}</p>
   <p class="place-say sr" aria-live="polite"></p>
 </div>`;
     const q = $(".place-q", host), res = $(".place-res", host), say = $(".place-say", host);
@@ -78,19 +78,19 @@ onPage((signal) => {
       if (!b) return;
       const [name, country, lat, lon, tz] = JSON.parse(b.dataset.c);
       choose({ name, country, lat: round(lat), lon: round(lon), tz });
-      say.textContent = `The sky over ${name}.`;
+      say.textContent = t("The sky over {name}.", { name });
       q.value = ""; res.innerHTML = "";
     });
     $(".place-geo", host).addEventListener("click", () => {
-      if (!navigator.geolocation) { say.textContent = "This browser cannot say where it is."; return; }
-      say.textContent = "Asking the browser…";
+      if (!navigator.geolocation) { say.textContent = t("This browser cannot say where it is."); return; }
+      say.textContent = t("Asking the browser…");
       navigator.geolocation.getCurrentPosition(async (pos) => {
         const lat = round(pos.coords.latitude), lon = round(pos.coords.longitude), near = nearest(await load(), lat, lon);
         choose({ name: near ? `Near ${near[0]}` : "Here", country: near?.[1], lat, lon, tz: browserTz() });
-        say.textContent = "The sky over where you are.";
-      }, () => { say.textContent = "The browser did not say. Nothing changed."; }, { maximumAge: 6e5, timeout: 15000 });
+        say.textContent = t("The sky over where you are.");
+      }, () => { say.textContent = t("The browser did not say. Nothing changed."); }, { maximumAge: 6e5, timeout: 15000 });
     });
-    $(".place-forget", host).addEventListener("click", () => { choose(null); say.textContent = "Forgotten. The sky is guessed from your time zone again."; });
+    $(".place-forget", host).addEventListener("click", () => { choose(null); say.textContent = t("Forgotten. The sky is guessed from your time zone again."); });
   });
   function paint() {
     const c = chosenPlace();

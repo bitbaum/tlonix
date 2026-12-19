@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="de" dir="ltr" data-locale="de" class="no-js">
+<head>
+<base href="../">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Handbuch · Tlonix</title>
+<meta name="description" content="Das Tlonix-Handbuch: aus dem flake installieren, Apps, Tastenkürzel, Aktualisieren, die Konfiguration Datei für Datei, die Änderungsschleife als Befehle, Fehlerbehebung, das Netzwerkverzeichnis, das Innenleben des Himmels und Fragen.">
+<meta name="theme-color" content="#040405">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="img/brand/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="img/brand/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Handbuch · Tlonix">
+<meta property="og:description" content="Das Tlonix-Handbuch: aus dem flake installieren, Apps, Tastenkürzel, Aktualisieren, die Konfiguration Datei für Datei, die Änderungsschleife als Befehle, Fehlerbehebung, das Netzwerkverzeichnis, das Innenleben des Himmels und Fragen.">
+<meta property="og:url" content="https://tlonix.orangecat.ch/de/manual.html">
+<!-- i18n: the same page in each language -->
+<link rel="alternate" hreflang="en" href="https://tlonix.orangecat.ch/manual.html">
+<link rel="alternate" hreflang="de" href="https://tlonix.orangecat.ch/de/manual.html">
+<link rel="alternate" hreflang="fr" href="https://tlonix.orangecat.ch/fr/manual.html">
+<link rel="alternate" hreflang="es" href="https://tlonix.orangecat.ch/es/manual.html">
+<link rel="alternate" hreflang="pt-BR" href="https://tlonix.orangecat.ch/pt-BR/manual.html">
+<link rel="alternate" hreflang="x-default" href="https://tlonix.orangecat.ch/manual.html">
+<meta property="og:image" content="https://tlonix.orangecat.ch/img/brand/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Der Tlonix-Schriftzug über einem berechneten Nachthimmel">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="css/sky.css">
+<script src="brand.js"></script>
+<script src="js/tz-places.js"></script>
+<script src="js/astro.js"></script>
+<script src="js/theme.js"></script>
+<script>document.documentElement.classList.replace("no-js", "js")</script>
+<script src="de/messages.js" defer></script>
+<script src="js/common.js" defer></script>
+<script src="js/music.js" defer></script>
+<script src="js/sky-spec.js" defer></script>
+<script src="js/molecules-data.js" defer></script>
+<script src="js/molecules.js" defer></script>
+<script src="js/place.js" defer></script>
+<script src="js/sky-data.js" defer></script>
+<script src="js/sky.js" defer></script>
+</head>
+<body>
+<noscript><nav class="wrap noscript-nav" aria-label="Seiten"><a href="de/index.html">Übersicht</a> · <a href="de/sky.html">Der Himmel</a> · <a href="de/worlds.html">Welten</a> · <a href="de/guide.html">Der Guide</a> · <a href="de/hardware.html">Hardware</a> · <a href="de/orbis.html">Der Orbis</a> · <a href="de/spiral.html">Die Spirale</a> · <a href="de/technology.html">So funktioniert es</a> · <a href="de/whitepaper.html">Whitepaper</a> · <a href="de/glossary.html">Glossar</a> · <a href="de/mission.html">Mission</a> · <a href="de/thesis.html">Wohin es geht</a> · <a href="de/library.html">Bibliothek</a> · <a href="de/install.html">Installieren</a> · <a href="de/contribute.html">Mitmachen</a> · <a href="de/log.html">Logbuch</a></nav></noscript>
+
+<main id="main">
+
+<section class="band-top short" aria-labelledby="page-title">
+  <div class="art sky" data-sky="band" data-mood="fog" aria-hidden="true"></div>
+  <div class="wrap">
+    <p class="eyebrow"><span>Handbuch</span><span class="sep" aria-hidden="true"></span><span>VIII</span></p>
+    <h1 id="page-title">Das Handbuch. <em>Jeder Teil davon prüfbar.</em></h1>
+    <p class="lede">Installation, Alltag, Tastenkürzel, Updates, die Konfiguration Datei für Datei, Fehlerbehebung, die Netzwerkaufrufe, die wir kennen, und wie der Himmel berechnet wird. Abgelesen vom Referenz-Laptop am 18. Dezember 2026.</p>
+  </div>
+</section>
+
+<div class="wrap doc-grid">
+  <nav class="toc" aria-label="Inhalt">
+    <span class="label">Inhalt</span>
+    <ol>
+      <li><a href="de/manual.html#install">Aus dem flake installieren</a></li>
+      <li><a href="de/manual.html#apps">Apps installieren und entfernen</a></li>
+      <li><a href="de/manual.html#keys">Tastenkürzel</a></li>
+      <li><a href="de/manual.html#update">Aktualisieren</a></li>
+      <li><a href="de/manual.html#flake">Der flake, Datei für Datei</a></li>
+      <li><a href="de/manual.html#change-loop">Die Änderungsschleife als Befehle</a></li>
+      <li><a href="de/manual.html#troubleshooting">Fehlerbehebung</a></li>
+      <li><a href="de/manual.html#ledger">Das Netzwerkverzeichnis</a></li>
+      <li><a href="de/manual.html#sky">Im Innern des lebendigen Himmels</a></li>
+      <li><a href="de/manual.html#worlds">Wie aus einem Gemälde eine Welt wird</a></li>
+      <li><a href="de/manual.html#compute">Einen stärkeren Rechner ausleihen</a></li>
+      <li><a href="de/manual.html#reincarnation">Geheimnisse und Reinkarnation</a></li>
+      <li><a href="de/manual.html#scenarios">Wann was passiert</a></li>
+      <li><a href="de/manual.html#vendor">Herstellerpakete prüfen</a></li>
+      <li><a href="de/manual.html#faq">Fragen</a></li>
+      <li><a href="de/manual.html#site">Diese Website</a></li>
+    </ol>
+  </nav>
+
+  <div class="prose">
+
+<section id="install" data-index="Installieren" aria-labelledby="install-title">
+  <h2 id="install-title"><span class="n">01 · <span class="st st-today">funktioniert heute, auf NixOS</span></span>Tlonix 0.1 installieren</h2>
+  <p class="lead">Die erste Version, die alle installieren können. Sie ist ein Aussehen und eine Basis auf NixOS: Es gibt noch kein Installer-Image und keinen Guide darin. Die Schritt-für-Schritt-Seite ist <a href="de/install.html">Installieren</a>.</p>
+  <h3>Auf NixOS</h3>
+  <p>Installiere NixOS 26.11 vom <a href="https://nixos.org/download/">offiziellen Image</a>, dann:</p>
+<pre><span class="p">$ </span>cd /etc/nixos
+<span class="p">$ </span>sudo nix --extra-experimental-features 'nix-command flakes' flake init -t github:bitbaum/tlonix
+<span class="p">$ </span>sudo nixos-rebuild switch --flake /etc/nixos#tlonix</pre>
+  <p>Ab- und wieder anmelden.</p>
+  <h3>Nur der Himmel, auf jedem Plasma-6-Desktop mit Nix</h3>
+<pre><span class="p">$ </span>nix run github:bitbaum/tlonix#install-sky</pre>
+  <p>Er macht einen einzigen Netzwerkaufruf: das Wetter, von <code>api.open-meteo.com</code>, für deinen Ort auf 0,1° gerundet; eine Einstellung schaltet ihn ab. Der Himmel braucht eine Grafikkarte mit Beschleunigung: Wird er stattdessen vom Prozessor gezeichnet, kostet er 1,6 bis 2,8 Prozessorkerne. Was er auf einer Grafikkarte kostet, ist noch nicht gemessen.</p>
+  <p>Wie du jede Behauptung prüfst und wie du sie rückgängig machst: <a href="https://github.com/bitbaum/tlonix/blob/main/docs/install.md">docs/install.md</a>.</p>
+  <h3>Ändere irgendetwas, dann baue neu</h3>
+<pre><span class="c"># /etc/nixos/configuration.nix</span>
+environment.systemPackages = [ pkgs.blender ];
+
+<span class="p">$ </span>nixos-rebuild build --flake /etc/nixos#tlonix          <span class="c"># prove, without switching</span>
+<span class="p">$ </span>sudo nixos-rebuild switch --flake /etc/nixos#tlonix    <span class="c"># switch</span></pre>
+  <h3>Zurückgehen</h3>
+<pre><span class="p">$ </span>sudo nixos-rebuild list-generations
+<span class="p">$ </span>sudo nixos-rebuild switch --rollback --no-reexec</pre>
+  <p>Oder wähle einen älteren Eintrag im Bootmenü. Der Referenz-Laptop behält fünfzehn (<code>boot.loader.systemd-boot.configurationLimit = 15</code>) und räumt wöchentlich Generationen auf, die älter als vierzehn Tage sind.</p>
+</section>
+
+<section id="apps" data-index="Apps" aria-labelledby="apps-title">
+  <h2 id="apps-title"><span class="n">02 · <span class="st st-today">funktioniert heute</span></span>Apps installieren und entfernen</h2>
+  <p class="lead">Software ist Teil der Beschreibung. Um eine App hinzuzufügen, füge eine Zeile hinzu und baue neu; um sie zu entfernen, lösch die Zeile. Ihre Dateien in deinem Home-Ordner bleiben, bis du sie löschst; das Paket selbst verlässt die Platte bei der nächsten Garbage Collection.</p>
+<pre><span class="c"># home/&lt;you&gt;.nix</span>
+home.packages = with pkgs; [
+  blender
+  inkscape
+];
+
+<span class="p">$ </span>sudo nixos-rebuild switch --flake ~/nixos-config#&lt;host&gt;</pre>
+  <p>Den Namen eines Pakets findest du auf <a href="https://search.nixos.org/packages">search.nixos.org</a> oder im Terminal:</p>
+<pre><span class="p">$ </span>nix search nixpkgs blender</pre>
+  <h3>Etwas einmal ausprobieren, ohne es zu installieren</h3>
+<pre><span class="p">$ </span>nix shell nixpkgs#cowsay -c cowsay hello</pre>
+  <p>Es wird in den Store geholt, läuft und ist aus deiner Umgebung verschwunden, wenn die Shell geschlossen wird; die nächste Garbage Collection entfernt es von der Platte.</p>
+  <h3>Flatpak, AppImage und Programme aus dem Web</h3>
+  <p>Discover installiert Flatpaks von Flathub, wie auf jedem Plasma-Desktop. AppImages laufen direkt: Der Referenz-Laptop aktiviert <code>programs.appimage</code> mit binfmt. Gewöhnliche Linux-Programme, die aus dem Web heruntergeladen werden, erwarten Systembibliotheken an festen Orten; er aktiviert auch <code>nix-ld</code>, sodass die meisten davon einfach laufen.</p>
+</section>
+
+<section id="keys" data-index="Tastenkürzel" aria-labelledby="keys-title">
+  <h2 id="keys-title"><span class="n">03 · <span class="st st-today">funktioniert heute</span></span>Tastenkürzel</h2>
+  <p class="lead">Der Desktop ist KDE Plasma 6 mit seinen Standard-Tastenkürzeln; nichts ist umbelegt. Das sind die, die sich zuerst zu lernen lohnen, abgelesen aus der eigenen Kürzel-Datei des Referenz-Laptops. <kbd>Meta</kbd> ist die Taste mit dem Windows-Logo.</p>
+  <h3>Der Desktop</h3>
+  <div class="apps-wrap"><table class="keys">
+    <tbody>
+      <tr><th scope="row"><kbd>Meta</kbd></th><td>den Anwendungsstarter öffnen; zum Suchen einfach lostippen</td></tr>
+      <tr><th scope="row"><kbd>Meta</kbd> <kbd>W</kbd></th><td>Übersicht über alle Fenster und Arbeitsflächen</td></tr>
+      <tr><th scope="row"><kbd>Alt</kbd> <kbd>Tab</kbd></th><td>Fenster wechseln</td></tr>
+      <tr><th scope="row"><kbd>Meta</kbd> <kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd></th><td>das Fenster auf eine Hälfte oder ein Viertel des Bildschirms legen</td></tr>
+      <tr><th scope="row"><kbd>Meta</kbd> <kbd>PgUp</kbd> / <kbd>PgDn</kbd></th><td>maximieren / minimieren</td></tr>
+      <tr><th scope="row"><kbd>Meta</kbd> <kbd>T</kbd></th><td>eigene Kachel-Layouts bearbeiten</td></tr>
+      <tr><th scope="row"><kbd>Meta</kbd> <kbd>D</kbd></th><td>einen Blick auf den Desktop werfen, und auf den Himmel</td></tr>
+      <tr><th scope="row"><kbd>Meta</kbd> <kbd>1</kbd>…<kbd>9</kbd></th><td>die in der Leiste angehefteten Apps, nach Position</td></tr>
+      <tr><th scope="row"><kbd>Meta</kbd> <kbd>Ctrl</kbd> <kbd>←</kbd> <kbd>→</kbd></th><td>zwischen virtuellen Arbeitsflächen wechseln</td></tr>
+      <tr><th scope="row"><kbd>Meta</kbd> <kbd>V</kbd></th><td>Verlauf der Zwischenablage</td></tr>
+      <tr><th scope="row"><kbd>Meta</kbd> <kbd>B</kbd></th><td>das Energieprofil wechseln</td></tr>
+      <tr><th scope="row"><kbd>Meta</kbd> <kbd>L</kbd></th><td>den Bildschirm sperren</td></tr>
+      <tr><th scope="row"><kbd>Meta</kbd> <kbd>Ctrl</kbd> <kbd>Esc</kbd></th><td>ein Fenster beenden, das nicht mehr reagiert</td></tr>
+      <tr><th scope="row"><kbd>Ctrl</kbd> <kbd>Alt</kbd> <kbd>Del</kbd></th><td>abmelden, neu starten, herunterfahren</td></tr>
+    </tbody>
+  </table></div>
+  <code class="check">grep -E "^(Overview|Window Quick Tile|Lock Session)" ~/.config/kglobalshortcutsrc</code>
+  <h3>Das Terminal</h3>
+  <p>Das Terminal ist kitty, und jedes kitty-Fenster öffnet sich in zellij, das Bereiche, Tabs und Sitzungen hinzufügt, die das Schliessen des Fensters überleben. Seine Tasten sind die Standards von zellij:</p>
+  <div class="apps-wrap"><table class="keys">
+    <tbody>
+      <tr><th scope="row"><kbd>Alt</kbd> <kbd>N</kbd></th><td>ein neuer Bereich</td></tr>
+      <tr><th scope="row"><kbd>Alt</kbd> <kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd></th><td>zwischen Bereichen wechseln</td></tr>
+      <tr><th scope="row"><kbd>Ctrl</kbd> <kbd>P</kbd></th><td>Bereichsmodus: teilen, schliessen, Vollbild</td></tr>
+      <tr><th scope="row"><kbd>Ctrl</kbd> <kbd>T</kbd></th><td>Tab-Modus: neu, umbenennen, wechseln</td></tr>
+      <tr><th scope="row"><kbd>Ctrl</kbd> <kbd>S</kbd></th><td>in der Ausgabe scrollen und suchen</td></tr>
+      <tr><th scope="row"><kbd>Ctrl</kbd> <kbd>O</kbd>, dann <kbd>D</kbd></th><td>abkoppeln; die Sitzung läuft weiter</td></tr>
+      <tr><th scope="row"><kbd>Ctrl</kbd> <kbd>G</kbd></th><td>die Tasten von zellij sperren, sodass ein Programm darin sie alle bekommt</td></tr>
+    </tbody>
+  </table></div>
+  <p>Text im Terminal auszuwählen, kopiert ihn.</p>
+</section>
+
+<section id="update" data-index="Aktualisieren" aria-labelledby="update-title">
+  <h2 id="update-title"><span class="n">04 · <span class="st st-today">funktioniert heute</span></span>Aktualisieren</h2>
+  <p class="lead">Ein Update ist eine Änderung wie jede andere: eine neue Lock-Datei, ein Test-Build, ein Umschalten und eine Generation, die du zurücknehmen kannst.</p>
+<pre><span class="p">$ </span>cd ~/nixos-config
+<span class="p">$ </span>nix flake update                                   <span class="c"># move every input to its newest commit</span>
+<span class="p">$ </span>nixos-rebuild build --flake .#&lt;host&gt;               <span class="c"># prove it builds</span>
+<span class="p">$ </span>nix store diff-closures /run/current-system ./result   <span class="c"># see exactly what changes</span>
+<span class="p">$ </span>sudo nixos-rebuild switch --flake .#&lt;host&gt;
+<span class="p">$ </span>git commit -am "update"                            <span class="c"># the lock file is history too</span></pre>
+  <p>Der Referenz-Laptop folgt dem stabilen Kanal, <code>nixos-26.11</code>, der Sicherheitskorrekturen ohne Überraschungen erhält. Firmware-Updates kommen separat, über fwupd und Discover.</p>
+</section>
+
+<section id="flake" data-index="Flake" aria-labelledby="flake-title">
+  <h2 id="flake-title"><span class="n">05 · <span class="st st-today">funktioniert heute</span></span>Der flake, Datei für Datei</h2>
+  <p class="lead">Der ganze Referenzrechner, System und Benutzer, besteht aus fünf Verzeichnissen und einer Lock-Datei.</p>
+<div class="tree"><b>~/nixos-config/</b> ├── <b>flake.nix</b> <i>Eingaben: nixpkgs nixos-26.11, home-manager release-26.11; ein System</i> ├── <b>flake.lock</b> <i>jede Eingabe auf einem Commit und einem Hash festgehalten</i> ├── <b>hosts/latitude/</b> │ ├── configuration.nix <i>Boot, Plasma 6, Ton, Firmware, Nix-Einstellungen: das System</i> │ └── hardware-configuration.nix <i>für diesen Laptop generiert</i> ├── <b>home/</b> │ ├── g.nix <i>der Benutzer: Pakete, kitty + zellij, bash, git, gh</i> │ └── <b>look/</b> <i>das Aussehen: <span data-brand></span> Sky, Farbschemata, der Theming-Timer</i> │ ├── default.nix <i>baut das Hintergrundbild-Plugin und das Werkzeug loki-look</i> │ ├── lokisky/ <i>das Plasma-Hintergrundbild: QML, ein Fragment-Shader, Sternkatalog</i> │ ├── LokiDay.colors, LokiNight.colors │ ├── make-schemes.py <i>leitet beide Schemata aus Breeze ab, mit Kontrastprüfung</i> │ ├── make-world.py <i>macht aus einem Gemälde eine Welt</i> │ ├── make-moon.py <i>malt den Mond</i> │ └── loki-look.py <i>wechselt das Schema nach der Sonne; rendert Standbilder</i> └── <b>pkgs/</b> ├── default.nix <i>Hersteller-Apps, die es nur als .deb gibt, mit festgehaltenen Hashes</i> └── electron-deb.nix <i>verpackt ein solches .deb für NixOS neu</i></div>
+  <h3>flake.nix</h3>
+  <p>Zwei Eingaben, und Home Manager folgt dem nixpkgs des Systems, sodass die beiden nie uneins sein können. Eine Ausgabe: <code>nixosConfigurations.nixos</code>, gebaut aus der Konfiguration des Hosts plus Home Manager als NixOS-Modul, sodass der deklarierte Teil des Benutzer-Setups in derselben Generation liegt wie der des Systems. Veränderliche Dateien, auf die es verlinkt, und Einstellungen, die innerhalb von Apps geändert werden, tun das nicht.</p>
+<pre>inputs = {
+  nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
+  home-manager = {
+    url = "github:nix-community/home-manager/release-26.11";
+    inputs.nixpkgs.follows = "nixpkgs";
+  };
+};
+<span class="c"># …</span>
+home-manager.useGlobalPkgs = true;
+home-manager.useUserPackages = true;
+home-manager.backupFileExtension = "hm-bak";</pre>
+  <h3>Das System</h3>
+  <dl class="kv">
+    <dt>Boot</dt><dd>systemd-boot, fünfzehn Generationen im Menü</dd>
+    <dt>nix</dt><dd>Flakes an, Store optimiert, wöchentliche Garbage Collection von Generationen, die älter als 14 Tage sind; unfreie Pakete erlaubt (sie sind auf dieser Website gekennzeichnet)</dd>
+    <dt>Desktop</dt><dd>KDE Plasma 6 mit SDDM, auf Wayland; PipeWire für den Ton</dd>
+    <dt>Hardware</dt><dd>fwupd für Firmware-Updates, thermald für die Intel-Temperaturverwaltung, Drucken mit Netzwerkerkennung</dd>
+    <dt>Apps</dt><dd>Flatpak (damit Discover funktioniert wie auf Kubuntu), AppImage, KDE Connect, Firefox, Thunderbird, Tailscale, nix-ld für fremde Programme</dd>
+  </dl>
+  <code class="check">nix flake metadata ~/nixos-config</code>
+  <h3>Der Benutzer</h3>
+  <p><code>home/g.nix</code> listet die Coding-Agenten und die Desktop-KI-Apps auf (siehe <a href="de/technology.html#defaults">was mitgeliefert wird</a>), die Grundwerkzeuge für die Kommandozeile (ripgrep, fd, jq, bat, eza, fzf, btop) und ein Terminal: kitty, in dem sich jedes Fenster in zellij öffnet. Es importiert <code>./look</code>, den Teil, der als Erstes zum gemeinsamen Modul der Distribution wird.</p>
+</section>
+
+<section id="change-loop" data-index="Änderungsschleife" aria-labelledby="loop-title">
+  <h2 id="loop-title"><span class="n">06 · <span class="st st-hand">funktioniert heute, von Hand</span></span>Die Änderungsschleife als Befehle</h2>
+  <p class="lead">Was der Guide in einem Fenster tun wird, erledigt heute ein Agent in einem Terminal auf dem Referenz-Laptop. Das sind die Schritte, und was jeder ausführt.</p>
+  <ol>
+    <li><strong>Absicht.</strong> Ein Satz, per Stimme oder Text. Nichts wird ausgeführt.</li>
+    <li><strong>Plan.</strong> Eine Bearbeitung des flake, und sonst nichts. Die Änderung ist ein Diff, den ein Mensch lesen kann. <pre><span class="p">$ </span>git -C ~/nixos-config diff</pre></li>
+    <li><strong>Build.</strong> Das neue System bauen, ohne es zu aktivieren. Schlägt die Auswertung oder der Build fehl, wurde das laufende System nicht angerührt. Ein Build beweist, dass sich die Änderung bauen lässt, nicht, dass sie funktioniert. Dann die beiden Closures vergleichen, Paket für Paket. <pre><span class="p">$ </span>nixos-rebuild build --flake ~/nixos-config#nixos
+<span class="p">$ </span>nix store diff-closures /run/current-system ./result</pre></li>
+    <li><strong>Erklären.</strong> Ein oder zwei einfache Sätze darüber, was sich ändern wird; der Diff und der Closure-Unterschied einen Klick entfernt.</li>
+    <li><strong>Zustimmen.</strong> Heute: <code>sudo</code>, vom Menschen eingetippt. <span class="st st-plan">geplant</span>: ein polkit-Dialog, den der Prozess des Guides nicht beantworten darf, mit einer Richtlinie, die der Mensch für kleine umkehrbare Änderungen schreibt.</li>
+    <li><strong>Umschalten.</strong> <pre><span class="p">$ </span>sudo nixos-rebuild switch --flake ~/nixos-config#nixos</pre> Es setzt zuerst den Standard beim Start und aktiviert danach, sodass das System teilweise umgeschaltet zurückbleibt, wenn die Aktivierung auf halbem Weg fehlschlägt; die selbständige Rückkehr ist geplant (eine Zustandsprüfung und das Boot-Counting von systemd, auf dem Referenz-Laptop nicht aktiviert).</li>
+    <li><strong>Prüfen.</strong> Auf dem Referenz-Laptop prüft der Agent das Ergebnis dann so, wie ein Mensch es täte: Er schaut sich einen Screenshot an.</li>
+    <li><strong>Rückgängig.</strong> Ein Schritt, solange die vorherige Generation existiert (der Referenz-Laptop behält zwei Wochen). Er bringt das System zurück, nicht deine Dateien, App-Daten oder irgendetwas, das verschickt wurde: <pre><span class="p">$ </span>sudo nixos-rebuild switch --rollback</pre></li>
+  </ol>
+  <h3>Was keine Richtlinie vorab genehmigen kann</h3>
+  <p>Daten löschen, Geld ausgeben, Nachrichten senden oder im Namen des Menschen veröffentlichen, Guthaben oder Schlüssel bewegen. Jedes davon braucht ein ausdrückliches Ja, jedes Mal. Geh davon aus, dass der Guide sich von dem täuschen lassen kann, was er liest (Webseiten, Mails, Dateien, die Ausgabe von Programmen). Das Entwurfsziel ist, dass ein getäuschter Guide nur vorschlagen kann: Ein Vorschlag, der auf etwas zurückgeht, das er gelesen hat, wird markiert, braucht immer ein Ja und kann weder Daten noch Geld noch Nachrichten anrühren. <span class="st st-plan">geplant</span></p>
+  <p>Das Fenster, mit Stimme, ist <span class="st st-plan">geplant</span>. Die Simulation auf <a href="de/guide.html#try">der Seite des Guides</a> geht dieselben Schritte durch.</p>
+</section>
+
+<section id="troubleshooting" data-index="Fehlerbehebung" aria-labelledby="troubleshooting-title">
+  <h2 id="troubleshooting-title"><span class="n">07</span>Fehlerbehebung</h2>
+  <p class="lead">Die meisten Probleme auf diesem System enden gleich: eine Generation zurückgehen und dann in Ruhe die Beschreibung reparieren.</p>
+  <dl class="faqlist">
+    <dt>Nach einem Umschalten ist etwas kaputt.</dt>
+    <dd>Zuerst zurückgehen, später nachdenken: <code>sudo nixos-rebuild switch --rollback</code>, oder wähle den vorherigen Eintrag im Bootmenü, wenn der Desktop nicht startet. Dann lies <code>git -C ~/nixos-config diff HEAD~1</code>, um zu sehen, was die Änderung war.</dd>
+    <dt>Die neue Konfiguration lässt sich nicht bauen.</dt>
+    <dd>Dann hat sich nichts geändert: Ein fehlgeschlagener Build rührt das laufende System nie an. Lies die letzten Zeilen des Fehlers; für die ganze Kette füge <code>--show-trace</code> hinzu.</dd>
+    <dt>«path … does not exist» für eine Datei, die du gerade angelegt hast.</dt>
+    <dd>Ein flake sieht nur Dateien, die git verfolgt. <code>git add</code> die neue Datei, dann noch einmal bauen.</dd>
+    <dt>Die Platte läuft voll.</dt>
+    <dd>Alte Generationen halten ihre Pakete am Leben. <code>sudo nix-collect-garbage --delete-older-than 14d</code> entfernt Generationen, die älter als zwei Wochen sind, und alles, was nur sie verwendet haben; <code>nix store optimise</code> dedupliziert den Rest. Gelöschte Generationen verschwinden aus dem Bootmenü: Behalte die, die du vielleicht noch brauchst.</dd>
+    <dt>Eine Hersteller-App scheitert mit «hash mismatch».</dt>
+    <dd>Der Hersteller hat eine neue Version unter dem alten Namen veröffentlicht. Aktualisiere ihre Version und ihren Hash auf dem geprüften Weg, der unter <a href="de/manual.html#vendor">Herstellerpakete</a> beschrieben ist; füge nie einfach den neuen Hash ein.</dd>
+    <dt>Das WLAN bricht ständig ab.</dt>
+    <dd>Oft ist es der Stromsparmodus der Karte. Füge <code>networking.networkmanager.wifi.powersave = false;</code> hinzu und baue neu.</dd>
+    <dt>Ein Programm aus dem Web startet nicht: «No such file or directory».</dt>
+    <dd>Es erwartet Bibliotheken dort, wo andere Distributionen sie aufbewahren. Mit <code>programs.nix-ld.enable = true;</code> laufen die meisten solchen Programme; andernfalls starte es mit <code>steam-run</code> oder verpacke es.</dd>
+    <dt>Der Himmel bewegt sich nicht mehr.</dt>
+    <dd>Wenn die Animationen in den Systemeinstellungen ausgeschaltet sind, steht er absichtlich still. Andernfalls starte die Shell neu: <code>systemctl --user restart plasma-plasmashell</code>. Offline zeigt das Wetter «unbekannt», und der Rest läuft weiter.</dd>
+  </dl>
+</section>
+
+<section id="ledger" data-index="Verzeichnis" aria-labelledby="ledger-title">
+  <h2 id="ledger-title"><span class="n">08</span>Das Netzwerkverzeichnis</h2>
+  <p class="lead">Es gibt kein Konto. Unser eigener Code sendet nichts ausser der Wetteranfrage. Was sonst noch über das Netzwerk geht, soweit wir es gefunden haben, ist hier aufgeführt, getrennt danach, ob du darum gebeten hast. Die Liste ist noch nicht vollständig, und ein Test, der den tatsächlichen Verkehr mitschneidet, ist geplant.</p>
+  <h3>Von selbst</h3>
+  <div class="apps-wrap">
+    <table class="ledger">
+      <thead><tr><th scope="col">Wer</th><th scope="col">Wohin</th><th scope="col">Was es sendet</th><th scope="col">Wann</th></tr></thead>
+      <tbody>
+        <tr><th scope="row"><span data-brand></span> Sky</th><td><code>api.open-meteo.com</code></td><td>Breiten- und Längengrad auf zwei Dezimalstellen gerundet (etwa 1 km), und die vier Werte, die es abfragt: Temperatur, Wettercode, Bewölkung, Wind</td><td>alle 15 Minuten, solange der Desktop den Live-Himmel zeigt</td></tr>
+        <tr><th scope="row">Firmware-Updates (fwupd)</th><td>der Linux Vendor Firmware Service</td><td>ein Download der aktuellen Firmware-Metadaten</td><td>per systemd-Timer</td></tr>
+        <tr><th scope="row">Die Update-Benachrichtigung von Plasma</th><td>die konfigurierten Quellen (Flathub, Firmware)</td><td>Update-Prüfungen</td><td>regelmässig, solange du angemeldet bist</td></tr>
+        <tr><th scope="row">KDE Connect</th><td>nur dein lokales Netzwerk</td><td>eine Ankündigung, dass dieses Gerät existiert, zum Koppeln mit deinem Telefon</td><td>solange es läuft</td></tr>
+        <tr><th scope="row">Tailscale</th><td>seine Koordinationsserver</td><td>was ein Mesh-VPN braucht, um deine Geräte zu verbinden</td><td>solange aktiviert: die eigene Wahl des Referenz-Laptops, kein Standard der Distribution</td></tr>
+        <tr><th scope="row">Zeitsynchronisation (systemd-timesyncd)</th><td><code>*.nixos.pool.ntp.org</code></td><td>eine Zeitanfrage</td><td>regelmässig; ein NixOS-Standard</td></tr>
+        <tr><th scope="row">Die Client-Logs von Tailscale</th><td><code>log.tailscale.com</code></td><td>die eigenen Logs des Clients, die <a href="https://tailscale.com/kb/1011/log-mesh-traffic">Tailscale an seinen Log-Server streamt</a>; sie abzuschalten (<code>--no-logs-no-support</code>), wird ergänzt</td><td>solange Tailscale läuft</td></tr>
+        <tr><th scope="row">Avahi</th><td>nur dein lokales Netzwerk</td><td>mDNS-Ankündigungen und -Abfragen</td><td>solange es läuft</td></tr>
+        <tr><th scope="row">Firefox, Thunderbird, Brave</th><td>ihre Hersteller</td><td>ihr eigener Hintergrundverkehr (Updates, Safe-Browsing-Listen und bei Firefox Telemetrie, die noch keine Richtlinie abschaltet); wird einzeln aufgelistet</td><td>solange sie laufen</td></tr>
+        <tr><th scope="row">Der eigene Code des Systems</th><td>der Wetterdienst oben, und sonst nirgendwohin</td><td>keine Telemetrie, kein Konto</td><td>siehe die erste Zeile</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <code class="check">grep -n "open-meteo" ~/nixos-config/home/look/lokisky/contents/ui/Sky.qml</code>
+<pre><span class="c">// Sky.qml, verbatim</span>
+"https://api.open-meteo.com/v1/forecast?latitude=" + lat.toFixed(2) + "&amp;longitude=" + lon.toFixed(2)
+  + "&amp;current=temperature_2m,weather_code,cloud_cover,wind_speed_10m"
+Timer { interval: 15 * 60 * 1000; … onTriggered: sky.fetchWeather() }</pre>
+  <h3>Weil du darum gebeten hast</h3>
+  <div class="apps-wrap">
+    <table class="ledger">
+      <thead><tr><th scope="col">Wer</th><th scope="col">Wohin</th><th scope="col">Wann</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Nix</th><td>der Binär-Cache von NixOS, und GitHub für die Eingaben des flake</td><td>wenn du mit neuen Paketen neu baust oder die Lock-Datei aktualisierst</td></tr>
+        <tr><th scope="row">Die KI-Apps</th><td>ihre eigenen Hersteller</td><td>wenn du sie benutzt; sie senden, was du eintippst, wie auf jedem System</td></tr>
+        <tr><th scope="row">Flatpak, Discover</th><td>Flathub</td><td>wenn du dort stöberst oder installierst</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Das ist das Verzeichnis des Referenz-Laptops, abgelesen aus seiner Konfiguration und seinen laufenden Timern und Autostart-Einträgen; die Upstream-Standards von NixOS und KDE Plasma sind so aufgeführt, wie sie sind, nicht versteckt. Eine vollständige Prüfung jedes Standarddienstes der Distribution, mit einem Test, der fehlschlägt, wenn ein neuer auftaucht, ist <span class="st st-plan">geplant</span>.</p>
+  <p>Diese Website stellt keine Anfrage an irgendjemand anderen: Schriften, Bilder und Musik werden aus ihrem eigenen Ordner ausgeliefert, und der Himmel wird in der Seite berechnet. Ihr Wetter kommt vom eigenen Server dieser Website, der <a href="https://open-meteo.com/">Open-Meteo</a> nach einer Zelle von etwa 11 km fragt, deinem geschätzten Ort auf eine Dezimalstelle gerundet, und die Antwort zehn Minuten lang behält. Öffne das Netzwerk-Panel und sieh nach.</p>
+</section>
+
+<section id="sky" data-index="Himmel" aria-labelledby="sky-title">
+  <h2 id="sky-title"><span class="n">09 · <span class="st st-today">funktioniert heute</span></span>Im Innern des lebendigen Himmels</h2>
+  <p class="lead"><span data-brand></span> Sky ist ein Hintergrundbild-Plugin für Plasma 6, <code>ch.orangecat.lokisky</code>: ein wenig QML, ein Fragment-Shader und ein Sternkatalog. Insgesamt etwa tausend Zeilen.</p>
+<div class="tree"><b>lokisky/</b> ├── metadata.json <i>Plasma/Wallpaper, MIT, Version 0.1</i> ├── preview.qml <i>rendert jeden beliebigen Moment offscreen</i> └── <b>contents/</b> ├── config/main.xml <i>eine Einstellung: World (Standard: auto)</i> ├── shaders/sky.frag <i>das ganze Bild, ein Durchgang</i> └── <b>ui/</b> ├── main.qml <i>die Plasma-Hülle; wählt die Welt von heute</i> ├── Sky.qml <i>Sonne, Mond, Wetter, Palette, Projektion, Uhren</i> ├── stars.js <i>helle Sterne (RA, Dec, Helligkeit), Figurenlinien, die galaktische Ebene</i> ├── molecules.js <i>neun Skelettformeln, in Bindungslängen</i> ├── worlds.js <i>löst den Namen einer Welt in ein Bild auf</i> ├── Visitors.qml <i>ein seltenes Flugzeug oder ein paar Vögel, unangekündigt</i> └── config.qml</div>
+  <h3>Die Sonne</h3>
+  <p>Die Näherung der NOAA über das gebrochene Jahr: aus dem Tag des Jahres und der Stunde die Zeitgleichung und die Deklination der Sonne, dann der Stundenwinkel für den Längengrad und die Höhe für den Breitengrad. Der Ort ist heute fest auf Zürich gesetzt (eine Ortseinstellung ist geplant), und selbst dort liegt die Reihe bei der Höhe bis zu einem halben Grad daneben, sodass die Dämmerung auf etwa drei Minuten stimmt.</p>
+<pre>g    = 2π/365 · (n − 1 + (h − 12)/24)
+decl = 0.006918 − 0.399912 cos g + 0.070257 sin g − …
+ha   = (60h + eqt + 4·lon) / 4 − 180</pre>
+  <h3>Die Sterne</h3>
+  <p>Rektaszension und Deklination jedes Sterns werden über die lokale Sternzeit zu Höhe und Azimut; die galaktische Ebene wird auf dieselbe Weise vom galaktischen Nordpol aus nachgezeichnet (RA 192,859°, Dec 27,128°). Der Desktop ist ein Panorama nach Süden, von Azimut 70° bis 290°, also ist Osten links und Westen rechts, wie durch ein Südfenster.</p>
+<pre><span class="c">// stars.js: equatorial → horizontal</span>
+H   = lst − ra
+alt = asin(sin φ sin δ + cos φ cos δ cos H)
+az  = atan2(−sin H cos δ, cos φ sin δ − sin φ cos δ cos H)</pre>
+  <h3>Der Mond</h3>
+  <p>Seine Phase aus einem Referenz-Neumond (2000-01-06 18:14 UTC) und dem synodischen Monat von 29,530588853 Tagen; der gemalte Mond ist auf der richtigen Seite beleuchtet.</p>
+  <h3>Der Shader</h3>
+  <p>Ein Durchgang zeichnet alles, aus ein paar Texturen (dem gemalten Mond, dem gemalten Land der Welt und dem Nachthimmel, der als eigene Ebene gezeichnet wird) und einer Handvoll Zahlen, die das QML berechnet:</p>
+<pre>sunElev, sunPos, moonPos, moonPhase    <span class="c">// the sky</span>
+cloud, rain, snow, wind, fog           <span class="c">// the weather, 0..1</span>
+sidereal, latRad                       <span class="c">// the turning of the stars</span>
+world, fgAspect, motes                 <span class="c">// the World over it</span></pre>
+  <p>Er wird zur Build-Zeit von Nix mit <code>qsb</code> für jedes Backend kompiliert, das Qt verwenden kann (GLSL 100es, 120 und 150, HLSL 5.0, Metal 1.2), also geschieht die Übersetzung in die Shading-Sprache jedes Backends zur Build-Zeit; dein Grafiktreiber kompiliert das Ergebnis trotzdem einmal. Die Uhr läuft nur schnell, solange etwas fällt; sonst tickt sie fünfmal pro Sekunde, und mit ausgeschalteten Animationen in den Systemeinstellungen steht sie still.</p>
+  <h3>Tag und Nacht, überall sonst</h3>
+  <p><code>loki-look</code> ist ein systemd-Benutzer-Timer, der alle zehn Minuten aufwacht (und zwanzig Sekunden nach der Anmeldung), fragt, wo die Sonne steht, und zwischen den Farbschemata LokiDay und LokiNight wechselt, die <code>make-schemes.py</code> aus Breeze ableitet und auf Kontrast prüft.</p>
+  <code class="check">systemctl --user list-timers loki-look.timer</code>
+  <h3>Jeden beliebigen Moment rendern</h3>
+  <p>Das eigene Vorschauwerkzeug des Plugins rendert offscreen ein Standbild, für jede Zeit und jedes Wetter. Die Standbilder auf der <a href="de/sky.html#desktop">Seite der Welten</a> sind so entstanden.</p>
+<pre><span class="c"># in home/look/lokisky, once: compile the shader</span>
+<span class="p">$ </span>qsb --glsl '100es,120,150' --hlsl 50 --msl 12 -o contents/shaders/sky.frag.qsb contents/shaders/sky.frag
+<span class="c"># then: out, ISO time, weather (clear|clouds|rain|snow|mist), width, height, [world.png|''], [plane|birds]</span>
+<span class="p">$ </span>xvfb-run -a qml preview.qml -- night.png 2026-07-15T23:30:00+02:00 clear 1920 1080</pre>
+  <h3>Der Himmel auf dieser Website</h3>
+  <p>Die erste Seite, und der obere Teil mehrerer anderer, zeichnen dieselbe Idee in einem Canvas, für wo auch immer du bist. Dein Ort wird aus deiner Zeitzone geschätzt und nur dann beim Browser erfragt, wenn du auf «Meinen Standort verwenden» drückst; nur seine gerundete Zelle geht an den eigenen Server dieser Website, für das Wetter. Sonne, Mond und die fünf hellen Planeten stammen aus Ephemeriden geringer Genauigkeit, vor jeder Änderung gegen PyEphem geprüft; die Sterne sind der Yale Bright Star Catalogue, auf das Datum präzediert; der Mond ist dasselbe gemalte Gesicht, das der Desktop verwendet, für seine Phase beleuchtet. Die Ansicht ist eine stereografische Projektion, ausgerichtet auf den reichsten Abschnitt der Milchstrasse über deinem Horizont, abseits der Wörter; die Milchstrasse selbst wird aus galaktischer Breite und Länge berechnet, mit Rauschen für ihre Struktur und ihren dunklen Riss. Zeig auf eine Figur oder auf eines der Moleküle, die zwischen die Sterne gezeichnet sind, und sie sagt dir ihren Namen. Der Schieberegler auf der ersten Seite verschiebt die Stunde; <code>?at=2026-07-15T23:30</code> auf jeder Seite friert den Himmel und das Licht der Seite in diesem Moment ein.</p>
+</section>
+
+<section id="worlds" data-index="Welten" aria-labelledby="worlds-title">
+  <h2 id="worlds-title"><span class="n">10 · <span class="st st-dev">in Entwicklung</span></span>Wie aus einem Gemälde eine Welt wird</h2>
+  <p class="lead">Eine Welt ist ein Gemälde, dessen Himmel entfernt wurde, sodass der echte durchscheint.</p>
+  <ol>
+    <li><strong>Malen</strong> mit dem gemeinsamen Stilblock, in weichem Tageslicht, mit einem schlichten weissen Himmel (siehe <a href="de/worlds.html#making">Eine Welt machen</a>).</li>
+    <li><strong>Freistellen</strong> des Himmels: <code>make-world.py</code> füllt die fast weisse Fläche, die mit dem oberen Rand verbunden ist, sodass weisse Dinge innerhalb des Landes (ein Mond, ein Fenster) bleiben; macht den Rand weich und entfernt den weissen Saum, damit kein blasser Hof vor einem Nachthimmel zu sehen ist; schneidet unten einen schmalen Streifen ab, wo Generatoren signieren. <pre><span class="p">$ </span>make-world.py painting.jpg world.png --crop-bottom 0.05 --mode white</pre></li>
+    <li><strong>Neu beleuchten</strong>: Der Shader blendet Tag-, Dämmerungs- und Nachtlicht der Welt nach der echten Sonne ineinander und legt Regen, Schnee und Nebel darüber.</li>
+    <li><strong>Wählen</strong>: Steht die Einstellung World auf <code>auto</code>, wählt die Hülle jeden Tag eine andere mitgelieferte Welt. Bisher wird keine Welt mitgeliefert, also greift sie heute auf den gezeichneten Himmel zurück.</li>
+  </ol>
+  <p>Woher Welten in grosser Zahl kommen werden, ist offen: ein gehosteter Generator von Hand, ein lokales Modell (FLUX.2-klein-4B über stable-diffusion.cpp, langsam auf einer Laptop-CPU) oder ein gehostetes Modell, das optional ist. Jede mitgelieferte Welt wird ihren Prompt, ihr Modell und ihre Lizenz neben dem Bild tragen.</p>
+</section>
+
+<section id="compute" data-index="Rechenleistung" aria-labelledby="compute-title">
+  <h2 id="compute-title"><span class="n">11 · <span class="st st-plan">geführt: geplant</span></span>Einen stärkeren Rechner ausleihen</h2>
+  <p class="lead">Ein schwacher Laptop kann seine Builds über SSH an einen stärkeren Computer abgeben, der dir gehört. Das ist Upstream-Nix und funktioniert heute von Hand; die geführte Version, und das Verleihen an Rechner, die dir nicht gehören, ist <a href="de/orbis.html">der Orbis</a>.</p>
+<pre>nix.distributedBuilds = true;
+nix.buildMachines = [{
+  hostName = "big-box";  sshUser = "builder";
+  system = "x86_64-linux";  maxJobs = 8;
+  supportedFeatures = [ "big-parallel" ];
+}];
+nix.extraOptions = "builders-use-substitutes = true";</pre>
+  <p>Ergebnisse lassen sich dann zwischen deinen Rechnern als signierter Binär-Cache teilen, sodass nichts zweimal gebaut wird:</p>
+<pre><span class="p">$ </span>nix-store --generate-binary-cache-key big-box-1 secret.key public.key
+<span class="p">$ </span>nix copy --to ssh://big-box /run/current-system</pre>
+  <p class="cite"><a href="https://nix.dev/manual/nix/latest/advanced-topics/distributed-builds">Nix-Handbuch: verteilte Builds</a> · <a href="https://nix.dev/manual/nix/latest/package-management/binary-cache-substituter">einen Binär-Cache bereitstellen</a> · <a href="https://wiki.nixos.org/wiki/Distributed_build">NixOS-Wiki</a></p>
+</section>
+
+<section id="reincarnation" data-index="Reinkarnation" aria-labelledby="reincarnation-title">
+  <h2 id="reincarnation-title"><span class="n">12 · <span class="st st-plan">geplant</span></span>Geheimnisse und Reinkarnation</h2>
+  <p class="lead">Ein neuer Laptop wird aus drei Dingen zum selben Rechner: dem flake, den Geheimnissen und den Dateien.</p>
+  <dl class="kv">
+    <dt>Konfiguration</dt><dd>der flake, von wo auch immer du ihn aufbewahrst. <span class="st st-today">funktioniert heute, im Prinzip</span></dd>
+    <dt>Geheimnisse</dt><dd>verschlüsselt im flake, nur auf einem Rechner entschlüsselt, der den Schlüssel besitzt: <a href="https://github.com/Mic92/sops-nix">sops-nix</a> oder <a href="https://github.com/ryantm/agenix">agenix</a>, noch nicht gewählt. <span class="st st-plan">geplant</span></dd>
+    <dt>Dateien</dt><dd>ein Ende-zu-Ende-verschlüsseltes Backup auf ein Ziel, das du wählst: eine Festplatte, deinen eigenen Server, einen beliebigen S3-Speicher. <span class="st st-plan">geplant</span></dd>
+    <dt>Festplatte</dt><dd>Festplattenvollverschlüsselung standardmässig an, vom Installer eingerichtet. <span class="st st-plan">geplant</span></dd>
+  </dl>
+  <p>Der Test, der entscheiden wird, wann das stimmt: auf einem dritten Computer aus dem flake installieren, wiederherstellen und drei Prüfungen durchführen. (Die Pfadlisten der beiden Closures zu hashen, würde nichts beweisen: Die Hardware-Datei jedes Rechners ist eine Eingabe, also unterscheiden sich die Listen schon konstruktionsbedingt.)</p>
+  <ol>
+    <li>Zwischen den beiden Systemen listet <code>nix store diff-closures</code> nur hardwarespezifische Pfade auf.</li>
+    <li><code>nix path-info -r --json</code> ergibt denselben NAR-Hash für jeden Pfad, den sie gemeinsam haben.</li>
+    <li>Eine schriftliche Liste dessen, was du sehen kannst (Konten, Einstellungen, die Dateien im Backup), ist auf dem neuen Rechner vorhanden.</li>
+  </ol>
+</section>
+
+<section id="scenarios" data-index="Wann was passiert" aria-labelledby="scenarios-title">
+  <h2 id="scenarios-title"><span class="n">13</span>Wann was passiert</h2>
+  <p class="lead">Sechs Situationen, und wo jede steht.</p>
+  <dl class="kv">
+    <dt>der Laptop geht verloren oder wird gestohlen</dt><dd>Die Festplatte ist verschlüsselt, und ihre Schlüssel lassen sich anderswo widerrufen; jeder neue Laptop wird aus dem flake zum selben Rechner, mit Geheimnissen und Dateien aus Ende-zu-Ende-verschlüsselten Backups, aufbewahrt, wo du willst. <span class="st st-today">Festplattenverschlüsselung: funktioniert heute</span> <span class="st st-plan">Geheimnisse, Backup, Widerruf: geplant</span></dd>
+    <dt>der Laptop ist schwach</dt><dd>Schwere Arbeit geht über Nix Remote Builders an deine grösseren Rechner (<a href="de/manual.html#compute">unten</a>). <span class="st st-plan">geführt: geplant</span></dd>
+    <dt>du bist nicht technisch</dt><dd>Frag den Guide in einfachen Worten; er sagt dir in einem Satz, was sich geändert hat, und nimmt das System zurück, wenn es dir nicht gefällt (deine Dateien und App-Daten gehören nicht dazu). <span class="st st-today">Rollback: funktioniert heute</span> <span class="st st-plan">das Fenster: geplant</span></dd>
+    <dt>du entwickelst Software</dt><dd>Jeder grosse Coding-Agent vorinstalliert; <code>nix develop</code> gibt jedem Projekt seine exakte Toolchain; dein Rechner ist ein Repository, das du diffen, prüfen und teilen kannst. <span class="st st-today">funktioniert heute</span></dd>
+    <dt>du baust Roboter</dt><dd>ROS 2 über <a href="https://github.com/lopsided98/nix-ros-overlay">nix-ros-overlay</a>, festgehalten und reproduziert wie der Laptop. ROS 2 zielt zuerst auf Ubuntu (<a href="https://www.ros.org/reps/rep-2000.html">REP 2000</a>). <span class="st st-plan">Profil: geplant</span></dd>
+    <dt>du besitzt Bitcoin</dt><dd>Schlüssel verlassen nie einen Rechner, den du kontrollierst, und nichts telefoniert nach Hause. <a href="https://bitcoincore.org/">Bitcoin Core</a> lässt sich heute im flake deklarieren; ein fertiges Profil mit Node und Wallet ist eine <span class="st st-idea">Idee</span>.</dd>
+  </dl>
+</section>
+
+<section id="vendor" data-index="Hersteller-Apps" aria-labelledby="vendor-title">
+  <h2 id="vendor-title"><span class="n">14 · <span class="st st-today">funktioniert heute</span></span>Herstellerpakete prüfen</h2>
+  <p class="lead">Zwei Desktop-Apps gibt es für Linux nur als <code>.deb</code>-Dateien des Herstellers. Sie werden neu verpackt, und ihren Hashes wird erst vertraut, nachdem die Signatur der Paketquelle des Herstellers geprüft wurde.</p>
+  <div class="apps-wrap">
+    <table class="ledger">
+      <thead><tr><th scope="col">App</th><th scope="col">Paketquelle</th><th scope="col">Signaturschlüssel</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Claude Desktop</th><td><code>downloads.claude.ai/claude-desktop/apt/stable</code>, Suite <code>stable</code></td><td><code>31DD DE24 DDFA B679 F42D 7BD2 BAA9 29FF 1A7E CACE</code></td></tr>
+        <tr><th scope="row">Grok Bot</th><td><code>downloads.cursor.com/aptrepo</code>, Suite <code>grok-bot</code></td><td><code>380F F4BC DC34 A4BD 92A3 5653 42A1 772E 62E4 92D6</code></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <ol>
+    <li>Hol die <code>Release</code> der Suite und ihre Signatur und prüfe sie mit <code>gpg --verify</code> gegen den Schlüssel oben. (Für Claude Desktop lässt sich die separate <code>Release.gpg</code> prüfen; die eingebettete <code>InRelease</code> liess sich am 18. Dezember 2026 nicht prüfen.)</li>
+    <li>Prüfe, ob der Hash des <code>Packages</code>-Index in der geprüften <code>Release</code> aufgeführt ist.</li>
+    <li>Kopiere die neueste <code>Version</code> und <code>SHA256</code> aus diesem Index in <code>pkgs/default.nix</code>. Nix verweigert dann jeden Download, dessen Hash abweicht.</li>
+  </ol>
+</section>
+
+<section id="faq" data-index="Fragen" aria-labelledby="faq-title">
+  <h2 id="faq-title"><span class="n">15</span>Fragen</h2>
+  <div class="faq">
+      <div>
+        <details><summary>Muss ich Nix können?</summary>
+          <div><p>Um es zu benutzen, nein. Um Version 0.1 zu installieren, nur drei Befehle auf NixOS, kopiert von <a href="de/install.html">Installieren</a>; bis es das Installer-Image gibt, ist der Weg hinein NixOS. Der Guide wird genau dafür gebaut, dass niemand Nix lernen muss, um seinen Computer zu verändern.</p></div></details>
+        <details><summary>Was ist der Unterschied zu reinem NixOS?</summary>
+          <div><p>NixOS ist das Fundament und gibt dir nichts Fertiges: Du schreibst alles selbst. Das hier ist ein fertiges System mit klarer Haltung darauf: Desktop, Aussehen, Apps, Agenten und lokale KI sind entschieden, der Guide und die Reinkarnation sind unterwegs. Du kannst trotzdem jede Zeile lesen und ändern.</p></div></details>
+        <details><summary>Und zu Omarchy?</summary>
+          <div><p>Derselbe Geist, anderer Boden. <a href="https://omarchy.org/">Omarchy</a> ist das schöne Setup mit klarer Haltung von DHH auf Arch mit Hyprland, mit einem guten <a href="https://learn.omacom.io/2/the-omarchy-manual">Handbuch</a>, von dem dieses hier gelernt hat. Das hier läuft auf NixOS mit KDE Plasma, sodass jede Änderung versioniert ist und sich der ganze Rechner identisch neu bauen lässt. Arch gibt dir neuere Pakete früher und das AUR; Nix gibt dir Rollback und Reproduzierbarkeit.</p></div></details>
+        <details><summary>Warum KDE Plasma und kein Tiling-Fenstermanager?</summary>
+          <div><p>Plasma ist allen vertraut, die je einen Computer benutzt haben, und tief, wenn du es willst, und es ist das, was auf dem Referenz-Laptop läuft. Ob es zusätzlich ein Tiling-Profil gibt (Hyprland, wie bei Omarchy), ist eine offene Frage.</p></div></details>
+        <details><summary>Laufen meine Apps?</summary>
+          <div><p>Die meisten schon: <a href="https://repology.org/repositories/statistics">nixpkgs ist eine der grössten Paketsammlungen, die es gibt</a>, und jede hier aufgeführte App läuft heute. Manche nicht: Es gibt keine native Adobe-Suite und kein Microsoft Office, und manche Spiele und Herstellerwerkzeuge brauchen zusätzliche Arbeit. Hängt deine Arbeit von einem davon ab, ist ein Mac oder Windows die ehrliche Antwort.</p></div></details>
+        <details><summary>Hält der Akku so lange wie auf einem Mac?</summary>
+          <div><p>Nein. Apple entwirft den Chip, die Hardware und das System zusammen, und bei Akkulaufzeit und Standby kommt heute nichts unter Linux daran heran. Auf gängigen Laptops ist die Unterstützung gut; auf einem MacBook ist das hier nicht die richtige Wahl.</p></div></details>
+        <details><summary>Auf welcher Hardware läuft es?</summary>
+          <div><p>Der Referenzrechner ist ein Dell Latitude 5420. Gängige x86-64-Laptops sind das Ziel; eine Liste getesteter Modelle gibt es noch nicht, und wir veröffentlichen keine, bevor jeder Eintrag geprüft wurde. <a href="https://github.com/NixOS/nixos-hardware">nixos-hardware</a> enthält abgestimmte Profile für viele Modelle.</p></div></details>
+        <details><summary>Wann kann ich es installieren?</summary>
+          <div><p>Jetzt, auf NixOS: <a href="de/install.html">Version 0.1</a> <span class="st st-today">funktioniert heute</span>. Ein Installer-Image für einen leeren Computer ist <span class="st st-plan">geplant</span>, noch ohne Termin. Du kannst deine E-Mail-Adresse hinterlassen, um zu erfahren, wann es so weit ist: eine Nachricht bei jedem Meilenstein, jede mit Abmeldung per Klick. Oder beobachte einfach das <a href="https://github.com/bitbaum/tlonix">Repository</a>.</p></div></details>
+        </div>
+      <div>
+        <details><summary>Welche KI verwendet es? Schickt es meine Daten irgendwohin?</summary>
+          <div><p>Die, die du wählst. Die installierten KI-Apps sprechen mit ihren eigenen Firmen, wenn du sie benutzt, wie sie es überall täten. Lokale Open-Weight-Modelle laufen auf deiner Hardware und senden nichts. Das System selbst hat kein Konto, und unser eigener Code sendet nichts ausser der Wetteranfrage. Das <a href="de/manual.html#ledger">Verzeichnis</a> listet die Netzwerkaufrufe auf, die wir auf dem Referenz-Laptop gefunden haben, und warum sie geschehen; es ist noch nicht vollständig.</p></div></details>
+        <details><summary>Und wenn ich gar keine KI will?</summary>
+          <div><p>Dann benutz sie nicht. Ohne Key und ohne gehostetes Modell (gehostete Modelle sind optional) ist das System ohne KI voll benutzbar: Darunter ist es NixOS und KDE Plasma, und jede App funktioniert für sich.</p></div></details>
+        <details><summary>Ist es sicher, einer KI echte Macht über meinen Computer zu geben?</summary>
+          <div><p>Genau darum baut es auf Nix. Noch nicht, und das sagen wir auch. Der Entwurf: Der Guide verändert das System nur, indem er eine Textdatei bearbeitet, baut die Änderung, erklärt sie und wartet auf dein Ja; er wird einen Zustimmungsschritt hinzufügen, den das Konto des Agenten nicht erfüllen kann. Heute ist die einzige Schranke das <code>sudo</code>-Passwort des Besitzers, und das Konto auf dem Referenz-Laptop hat zwei weitere Wege zu root, die zuerst geschlossen werden müssen. Eine Systemänderung lässt sich zurücknehmen, solange die frühere Generation existiert; Dateien, Nachrichten und Zahlungen nicht, und sie brauchen jedes Mal dein ausdrückliches Ja.</p></div></details>
+        <details><summary>Ist es kostenlos? Bleibt es kostenlos?</summary>
+          <div><p>Das System wird Open Source sein; seine Lizenz ist noch nicht gewählt. Es ist voll benutzbar, ohne zu bezahlen. Die vorgeschlagene bezahlte Schicht sind Dienste, deren Betrieb Geld kostet: Inferenz, verschlüsselter Speicher, Rechenleistung, Support. Fünf Regeln halten sie ehrlich, angefangen mit: Nichts im System wird beschnitten, um sie zu verkaufen. Die Preise sind nicht entschieden.</p></div></details>
+        <details><summary>Warum gibt es proprietäre Apps in einem freien System?</summary>
+          <div><p>Weil viele Menschen sie benutzen: Claude, ChatGPT, Cursor und andere. Jede ist gekennzeichnet, jede ist das Produkt des Herstellers und deine Wahl, und eine Zeile entfernt sie. Ob ein vollständig freies Profil ohne sie als Option mitgeliefert wird, ist eine offene Frage.</p></div></details>
+        <details><summary>Unter welcher Lizenz steht die Distribution?</summary>
+          <div><p>Noch nicht entschieden: MIT, passend zu nixpkgs, oder GPL-3. Open Source wird sie so oder so sein.</p></div></details>
+        <details><summary>Warum «Reinkarnation»?</summary>
+          <div><p>Weil ein Laptop ein Körper ist und die Konfiguration der Rest. Verlier den Körper, nimm einen neuen, und er wacht als er selbst auf: die Konfiguration aus dem flake, verschlüsselte Geheimnisse und ein verschlüsseltes Backup deiner Dateien, gespeichert, wo du entscheidest. Aus dem flake neu zu bauen funktioniert heute, im Prinzip; Geheimnisse und Backup sind geplant.</p></div></details>
+        <details><summary>Woher hat die Website ihre Schriften, ihren Himmel und ihre Musik?</summary>
+          <div><p>Von sich selbst. Drei offene Schriften, ein Skript, das den Himmel aus deiner Uhr und deiner Zeitzone berechnet, das Wetter von ihrem eigenen Server und 78 Aufnahmen, die nur spielen, wenn du auf Play drückst. Keine Anfragen an Dritte, keine Tracker, keine Cookies. Die Website hält sich an das, was sie sagt.</p></div></details>
+        <details><summary>Wer baut es?</summary>
+          <div><p>Eine Person, wobei KI-Agenten einen Grossteil der Arbeit auf dem Referenz-Laptop machen, genau so, wie es der Guide tun wird. Jede Entscheidung ist mit Datum und Urheber aufgeschrieben.</p></div></details>
+      </div>
+    </div>
+</section>
+
+<section id="site" data-index="Diese Website" aria-labelledby="site-title">
+  <h2 id="site-title"><span class="n">16</span>Diese Website</h2>
+  <p class="lead">Statische Dateien, kein Build-Schritt, keine Anfragen an Dritte. Sie funktioniert aus jedem Ordner und unter jeder Adresse, weil jeder Link relativ ist; ohne ihren Server behält der Himmel das eigene Wetter jeder Seite.</p>
+  <dl class="kv">
+    <dt>brand.js</dt><dd>der Name des Produkts, an einer Stelle</dd>
+    <dt>style.css</dt><dd>jede Farbe, Grösse und jeder Abstand als Token; die vier Lichter des Tages</dd>
+    <dt>js/theme.js</dt><dd>Morgendämmerung, Tag, Abenddämmerung oder Nacht, nach der echten Sonne über dem Ort, den deine Zeitzone nahelegt; <code>?at=</code> übersteuert es</dd>
+    <dt>js/sky.js</dt><dd>der echte Himmel, mit benannten Figuren und Molekülen</dd>
+    <dt>js/bio.js</dt><dd>die Zeichnungen: Knochen, Chrom und Silizium, in deinem Browser gezeichnet</dd>
+    <dt>js/demos.js</dt><dd>die Generationen und der Guide, simuliert</dd>
+    <dt>js/music.js</dt><dd>78 Aufnahmen in vier Stimmungen (Nacht, Morgen, Regen, Tief), jeden Tag in anderer Reihenfolge, nur auf Wunsch; Nachweise in <code>audio/CREDITS.txt</code></dd>
+    <dt>img/sky/</dt><dd>Standbilder, gerendert mit dem eigenen Vorschauwerkzeug des Hintergrundbilds</dd>
+    <dt>scripts/check-assets.mjs</dt><dd>schlägt fehl, wenn irgendeine Seite auf eine Datei oder einen Anker zeigt, der nicht da ist</dd>
+  </dl>
+</section>
+
+  </div>
+</div>
+
+</main>
+</body>
+</html>

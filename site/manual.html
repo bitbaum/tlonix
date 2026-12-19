@@ -13,6 +13,13 @@
 <meta property="og:title" content="Manual · Tlonix">
 <meta property="og:description" content="The Tlonix manual: install from the flake, apps, keys, updating, the configuration file by file, the change loop as commands, troubleshooting, the network ledger, the sky's internals, and questions.">
 <meta property="og:url" content="https://tlonix.orangecat.ch/manual.html">
+<!-- i18n: the same page in each language -->
+<link rel="alternate" hreflang="en" href="https://tlonix.orangecat.ch/manual.html">
+<link rel="alternate" hreflang="de" href="https://tlonix.orangecat.ch/de/manual.html">
+<link rel="alternate" hreflang="fr" href="https://tlonix.orangecat.ch/fr/manual.html">
+<link rel="alternate" hreflang="es" href="https://tlonix.orangecat.ch/es/manual.html">
+<link rel="alternate" hreflang="pt-BR" href="https://tlonix.orangecat.ch/pt-BR/manual.html">
+<link rel="alternate" hreflang="x-default" href="https://tlonix.orangecat.ch/manual.html">
 <meta property="og:image" content="https://tlonix.orangecat.ch/img/brand/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -370,7 +377,7 @@ world, fgAspect, motes                 <span class="c">// the World over it</spa
 
 <section id="compute" data-index="Compute" aria-labelledby="compute-title">
   <h2 id="compute-title"><span class="n">11 · <span class="st st-plan">guided: planned</span></span>Borrowing a stronger machine</h2>
-  <p class="lead">A weak laptop can hand its builds to a stronger computer you own, over SSH. This is upstream Nix, and works by hand today; the guided version, and lending to machines you do not own is <a href="orbis.html">the Orbis</a>.</p>
+  <p class="lead">A weak laptop can hand its builds to a stronger computer you own, over SSH. This is upstream Nix, and works by hand today; the guided version, and lending to machines you do not own, is <a href="orbis.html">the Orbis</a>.</p>
 <pre>nix.distributedBuilds = true;
 nix.buildMachines = [{
   hostName = "big-box";  sshUser = "builder";

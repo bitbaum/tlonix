@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="fr" dir="ltr" data-locale="fr" class="no-js">
+<head>
+<base href="../">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Le ciel · Tlonix</title>
+<meta name="description" content="Le ciel de chaque page et de chaque bureau Tlonix est le vrai : les étoiles et les constellations pour votre lieu et votre heure, la Lune dans sa phase et à sa place réelles, la Voie lactée le long du vrai plan galactique, et la météo du dehors. Comment il est calculé, et ce qui ne quitte jamais votre machine.">
+<meta name="theme-color" content="#040405">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="img/brand/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="img/brand/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Le ciel · Tlonix">
+<meta property="og:description" content="Le vrai ciel au-dessus de vous, maintenant : étoiles, constellations, la Lune, la Voie lactée et la météo, calculés pour votre lieu et votre heure.">
+<meta property="og:url" content="https://tlonix.orangecat.ch/fr/sky.html">
+<!-- i18n: the same page in each language -->
+<link rel="alternate" hreflang="en" href="https://tlonix.orangecat.ch/sky.html">
+<link rel="alternate" hreflang="de" href="https://tlonix.orangecat.ch/de/sky.html">
+<link rel="alternate" hreflang="fr" href="https://tlonix.orangecat.ch/fr/sky.html">
+<link rel="alternate" hreflang="es" href="https://tlonix.orangecat.ch/es/sky.html">
+<link rel="alternate" hreflang="pt-BR" href="https://tlonix.orangecat.ch/pt-BR/sky.html">
+<link rel="alternate" hreflang="x-default" href="https://tlonix.orangecat.ch/sky.html">
+<meta property="og:image" content="https://tlonix.orangecat.ch/img/brand/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Le logotype Tlonix sur un ciel nocturne calculé">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="css/sky.css">
+<script src="brand.js"></script>
+<script src="js/tz-places.js"></script>
+<script src="js/astro.js"></script>
+<script src="js/theme.js"></script>
+<script>document.documentElement.classList.replace("no-js", "js")</script>
+<script src="fr/messages.js" defer></script>
+<script src="js/common.js" defer></script>
+<script src="js/music.js" defer></script>
+<script src="js/sky-spec.js" defer></script>
+<script src="js/molecules-data.js" defer></script>
+<script src="js/molecules.js" defer></script>
+<script src="js/place.js" defer></script>
+<script src="js/sky-data.js" defer></script>
+<script src="js/sky.js" defer></script>
+</head>
+<body class="sky-page">
+<noscript><nav class="wrap noscript-nav" aria-label="Pages"><a href="fr/index.html">Aperçu</a> · <a href="fr/worlds.html">Mondes</a> · <a href="fr/guide.html">Le guide</a> · <a href="fr/hardware.html">Matériel</a> · <a href="fr/orbis.html">L'Orbis</a> · <a href="fr/spiral.html">La spirale</a> · <a href="fr/technology.html">Fonctionnement</a> · <a href="fr/whitepaper.html">Livre blanc</a> · <a href="fr/manual.html">Manuel</a> · <a href="fr/glossary.html">Glossaire</a> · <a href="fr/mission.html">Mission</a> · <a href="fr/thesis.html">Où cela mène</a> · <a href="fr/library.html">Bibliothèque</a> · <a href="fr/install.html">Installer</a> · <a href="fr/contribute.html">Contribuer</a> · <a href="fr/log.html">Journal</a></nav></noscript>
+
+<main id="main">
+
+<section class="stage" data-film aria-labelledby="page-title">
+  <div class="sky" data-sky="stage" aria-hidden="true"></div>
+  <div class="wrap stage-words">
+    <p class="eyebrow"><span>Le ciel</span><span class="sep" aria-hidden="true"></span><span>Calculé</span></p>
+    <h1 id="page-title">Voici le ciel au-dessus de vous, <em>calculé pour maintenant.</em></h1>
+    <p class="lede">Chaque étoile visible à l'œil nu, les cinq planètes brillantes, le Soleil et la Lune, calculés pour votre lieu et cette minute. Le lieu est déduit de votre fuseau horaire ; indiquez votre ville pour avoir votre propre ciel.</p>
+  </div>
+  <div class="stage-foot">
+    <a class="stage-cue" href="fr/sky.html#page-title"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v13M6.5 12.5 12 18l5.5-5.5"/></svg><span>Votre ciel, calculé pour maintenant</span></a>
+    <button type="button" class="stage-fold" aria-expanded="false" aria-controls="stage-ctl"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7.5"/><path d="M12 7.5V12l3 2"/></svg><span>Temps</span></button>
+  </div>
+  <div class="stage-ctl" id="stage-ctl" role="group" aria-label="Parcourir la nuit et l&#x27;année">
+    <p class="stage-when" id="stage-when" aria-live="polite">Maintenant</p>
+    <label><span>Heure</span><input type="range" id="stage-hour" min="0" max="1435" step="5" value="0" disabled></label>
+    <label><span>Jour</span><input type="range" id="stage-day" min="-182" max="182" step="1" value="0" disabled></label>
+    <div class="stage-place pop-host" data-place></div>
+    <div class="stage-btns">
+      <button type="button" class="btn small" data-stage-at="0 1380">Ce soir, 23 h</button>
+      <button type="button" class="btn small" data-stage-at="91 1380">Dans trois mois</button>
+      <button type="button" class="btn small" data-stage-at="182 1380">Dans six mois</button>
+      <button type="button" class="btn small primary" id="stage-now">Maintenant</button>
+    </div>
+  </div>
+</section>
+
+<section id="real" aria-labelledby="real-title" data-index="Réel">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">01</span><span class="t">Ce qui est réel</span><span class="rule"></span><span class="st st-today">fonctionne aujourd'hui</span></div>
+    <h2 class="title reveal" id="real-title">Quatre choses sont calculées, pas peintes.</h2>
+    <p class="intro reveal">Tout ce que vous voyez ci-dessus est calculé dans votre navigateur à partir de votre horloge et de votre fuseau horaire. Une version plus simple de ce ciel est le fond d'écran du bureau <span data-os></span>, sur le portable de référence depuis le 2026-12-18.</p>
+    <details class="how reveal"><summary>Comment ?</summary><div class="how-body"><p>Votre navigateur connaît l'heure et votre fuseau horaire. À partir de ces deux données, les vieilles formules de l'astronomie donnent la position du Soleil, de la Lune, des planètes et de chaque étoile au-dessus de votre horizon pour cette minute. Le catalogue d'étoiles vient du dossier même de ce site ; la météo est la seule chose demandée à un serveur, comme l'explique la partie suivante.</p><p class="eg"><span class="label">Exemple</span> à 22 h 30 à Zurich en décembre, Orion se trouve au sud-est. À la même minute à Sydney, il est huit heures et demie du matin, et les étoiles ont disparu.</p><p class="how-ask"><a href="fr/glossary.html" class="ask-link" data-ask="How is the sky on this page computed?">Interroger <span data-guide-name>Virgil</span> à ce sujet</a></p></div></details>
+    <div class="doors">
+      <div class="door reveal"><span class="dn">Étoiles et planètes</span><h3>Où elles se trouvent ce soir</h3><p>Les 9 096 étoiles du Yale Bright Star Catalogue, jusqu'à la magnitude 6,5 environ, chacune dans sa couleur, et les figures des 88 constellations. Chacune se tient à sa hauteur au-dessus de votre horizon et dans sa direction pour cette minute. Le ciel tourne d'un quart de degré par minute autour du pôle, et celui-ci aussi.</p></div>
+      <div class="door reveal"><span class="dn">La Lune</span><h3>Sa phase et sa place</h3><p>La part éclairée, et de quel côté, découle de l'angle entre elle et le Soleil aujourd'hui. Sa place est calculée telle qu'on la voit depuis l'endroit où vous êtes, à un dixième de degré près ; le visage est notre propre peinture.</p></div>
+      <div class="door reveal"><span class="dn">La Voie lactée</span><h3>Le long du vrai plan</h3><p>La bande suit le plan de notre galaxie tel qu'il se tient au-dessus de vous en ce moment : haute et brillante par une nuit d'été, basse et pâle en hiver, avec la Grande Faille à peu près là où elle est ; la poussière plus fine est inventée.</p></div>
+      <div class="door reveal"><span class="dn">Météo</span><h3>La météo du dehors</h3><p>Les nuages, la pluie, la neige et le brouillard viennent d'un service de prévisions pour la zone où vous vous trouvez, interrogé par le propre serveur de ce site. Vous pouvez choisir une autre météo dans le dock ; la vraie n'est jamais qu'à une touche.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="how" aria-labelledby="how-title" data-index="Comment">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">02</span><span class="t">Comment il est calculé</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="how-title">Un niveau plus bas. <span class="soft">L'astronomie est ancienne ; seul le dessin est neuf.</span></h2>
+    <ol class="flow reveal">
+      <li><b>Votre lieu, déduit de votre fuseau horaire.</b><span>Le navigateur indique un fuseau horaire comme Europe/Zurich ; la page prend la latitude et la longitude de cette ville. Chaque fuseau horaire porte le nom d'un lieu, et la page prend ce lieu ; au sein d'un fuseau, vous pouvez en être très loin (Chengdu vit à l'heure de Shanghai), alors indiquez votre ville. Elle ne demande votre position que si vous appuyez sur « Utiliser ma position ».</span></li>
+      <li><b>L'heure, comptée comme le fait un astronome.</b><span>Votre horloge devient une date julienne, et celle-ci le temps sidéral : quelle partie de la sphère étoilée se trouve au-dessus de votre longitude en ce moment.</span></li>
+      <li><b>Soleil, Lune et planètes à partir de formules courtes.</b><span>Des éphémérides de basse précision : une poignée de sinus pour le Soleil ; pour la Lune et les planètes, leurs orbites qui dérivent jour après jour et les plus fortes perturbations entre elles (la méthode de Paul Schlyter). Comparés à une éphéméride de référence pour 24 instants et cinq lieux, le Soleil est juste à un centième de degré près, les planètes à trois centièmes, la Lune à un dixième. Une vérification tourne avant chaque modification de la page.</span></li>
+      <li><b>De la sphère à votre horizon.</b><span>L'ascension droite et la déclinaison de chaque étoile deviennent une hauteur et un azimut, puis un point à l'écran par une projection stéréographique, qui conserve fidèlement la forme des constellations. Les positions du catalogue, données pour l'an 2000, sont avancées jusqu'à aujourd'hui pour tenir compte de la précession. La courbure de la lumière près de l'horizon (jusqu'à un demi-degré environ) n'est pas appliquée.</span></li>
+      <li><b>La Voie lactée à partir des coordonnées galactiques.</b><span>Tous les quelques pixels, la page calcule la latitude et la longitude galactiques, rend la bande plus brillante près du plan et vers le centre dans le Sagittaire, et ajoute du bruit pour ses nuées et ses poussières. Le grain de ses étoiles non résolues est illustratif : des points semés dans la bande, plus pâles que toute étoile réelle dessinée.</span></li>
+      <li><b>La lumière de la page suit le Soleil.</b><span>Au-dessus de quatre degrés, c'est le jour ; jusqu'à douze degrés sous l'horizon, l'aube ou le crépuscule ; en dessous, la nuit. Les couleurs de ce site, et celles du bureau, changent au même moment.</span></li>
+    </ol>
+    <p class="body reveal" data-gap="s">Sur le bureau, une version plus simple du même travail est faite en QML et dans un unique fragment shader, à la pleine résolution de l'écran. Elle diffère : une autre série pour le Soleil, une Lune placée d'après sa phase au lieu d'être calculée (jusqu'à 30° de sa vraie place), le lieu fixé à Zurich, et une projection schématique. On l'amène à la précision du site. <code>Sky.qml</code> calcule les positions, <code>sky.frag</code> peint la lumière, les nuages et la forêt. Le <a href="fr/manual.html#sky">manuel</a> montre comment en rendre n'importe quel instant.</p>
+  </div>
+</section>
+
+<section id="private" aria-labelledby="private-title" data-index="Privé">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">03</span><span class="t">Ce qui quitte votre machine</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="private-title">Seulement un carré de carte arrondi, et seulement pour la météo.</h2>
+    <div class="split">
+      <ul class="limits reveal">
+        <li><b>Rien pour les étoiles.</b> Le ciel est calculé dans votre navigateur ; aucune requête n'est faite pour lui.</li>
+        <li><b>Pour la météo, une maille d'environ 11 km.</b> La page envoie la latitude et la longitude déduites, arrondies à une décimale, au propre serveur de ce site à <code>/api/weather</code>.</li>
+        <li><b>C'est notre serveur qui interroge le service de prévisions, pas votre navigateur.</b> Il n'envoie que la maille arrondie à <a href="https://open-meteo.com/">Open-Meteo</a>, garde la réponse dix minutes pour toutes les personnes de cette maille, et ne journalise rien sur qui a demandé.</li>
+        <li><b>Le bureau demande pour lui-même.</b> Le fond d'écran appelle Open-Meteo toutes les quinze minutes avec des coordonnées arrondies à environ un kilomètre ; c'est sa seule requête réseau. Sans réseau, il garde sa propre horloge et sa propre astronomie.</li>
+      </ul>
+      <div class="reveal">
+        <p class="body">Vous pouvez tout vérifier : ouvrez le panneau réseau de votre navigateur sur cette page. Vous y verrez les propres fichiers du site, un appel à <code>/api/weather</code>, et rien d'autre.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="desktop" aria-labelledby="desktop-title" data-index="Bureau">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">04</span><span class="t">Sur votre bureau</span><span class="rule"></span><span class="st st-dev">en développement</span></div>
+    <h2 class="title reveal" id="desktop-title">Obtenir le ciel.</h2>
+    <p class="intro reveal">Le ciel du bureau est en cours d'empaquetage comme fond d'écran pour KDE Plasma, installable seul, sans le reste de <span data-os></span>.</p>
+    <div class="get-sky reveal" id="get-sky">
+      <p class="body">La commande d'installation figurera ici dès que le paquet sera publié.</p>
+    </div>
+    <div class="renders" data-gap="5">
+      <figure class="reveal"><img loading="lazy" src="img/sky/summer-night.webp" alt="Le fond d&#x27;écran animé par une nuit claire de juillet à 23 h 30 : la Voie lactée le long de son vrai plan, les constellations là où elles se trouvent." width="1600" height="900"><figcaption class="plate-cap">Une nuit claire de juillet, 23 h 30. La Voie lactée le long de son vrai plan.</figcaption></figure>
+      <figure class="reveal"><img loading="lazy" src="img/sky/full-moon-night.webp" alt="Le fond d&#x27;écran animé le 24 décembre à 23 h 30 : une lune presque pleine, haute dans un ciel dégagé." width="1600" height="900"><figcaption class="plate-cap">24 décembre, 23 h 30. La lune presque pleine.</figcaption></figure>
+      <figure class="reveal"><img loading="lazy" src="img/sky/dusk.webp" alt="Le fond d&#x27;écran animé à la mi-décembre à 16 h 55 : le soleil juste sous l&#x27;horizon, le ciel violet au-dessus d&#x27;une lueur chaude." width="1600" height="900"><figcaption class="plate-cap">Mi-décembre, 16 h 55. Le soleil juste sous l'horizon, calculé pour Zurich.</figcaption></figure>
+      <figure class="reveal"><img loading="lazy" src="img/sky/winter-night.webp" alt="Le fond d&#x27;écran animé le même soir à 22 h 30 : un croissant de lune." width="1600" height="900"><figcaption class="plate-cap">Le même soir, 22 h 30. Un croissant de lune.</figcaption></figure>
+      <figure class="reveal"><img loading="lazy" src="img/sky/snow.webp" alt="Le fond d&#x27;écran animé avec de la neige qui tombe en plein jour." width="1600" height="900"><figcaption class="plate-cap">De la neige en plein jour. Elle ne tombe à l'écran que lorsqu'elle tombe dehors.</figcaption></figure>
+      <figure class="reveal"><img loading="lazy" src="img/sky/rain-night.webp" alt="Le fond d&#x27;écran animé par une nuit pluvieuse de novembre : une pluie fine sur un ciel bas et sombre." width="1600" height="900"><figcaption class="plate-cap">Une nuit de novembre sous la pluie.</figcaption></figure>
+      <figure class="reveal"><img loading="lazy" src="img/sky/mist-dawn.webp" alt="Le fond d&#x27;écran animé à une aube d&#x27;octobre dans la brume : un voile pâle et chaud." width="1600" height="900"><figcaption class="plate-cap">Une aube d'octobre dans la brume.</figcaption></figure>
+      <figure class="reveal"><img loading="lazy" src="img/sky/day-clouds.webp" alt="Le fond d&#x27;écran animé à un midi de juin, avec des nuages : un ciel bleu pâle et une petite lune de jour." width="1600" height="900"><figcaption class="plate-cap">Un midi de juin, avec des nuages, et la lune en plein jour.</figcaption></figure>
+    </div>
+    <p class="cite reveal">Rendu le 2026-12-18 avec l'outil d'aperçu du fond d'écran lui-même (<code>preview.qml</code>), sans Monde chargé ; rien n'a été retouché. Comment rendre n'importe quel instant figure dans le <a href="fr/manual.html#sky">manuel</a>.</p>
+  </div>
+</section>
+
+</main>
+</body>
+</html>

@@ -19,7 +19,7 @@ onPage((signal) => {
       s.hidden = !any;
       shown += any;
     }
-    count.textContent = !(want.shelf || want.level) ? "" : shown ? `${shown} of 120 shown` : "Nothing on this shelf at this level: try another level.";
+    count.textContent = !(want.shelf || want.level) ? "" : shown ? t("{shown} of {all} shown", { shown, all: 120 }) : t("Nothing on this shelf at this level: try another level.");
     box.querySelectorAll("[data-f-shelf]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.fShelf === want.shelf)));
     box.querySelectorAll("[data-f-level]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.fLevel === want.level)));
   }
@@ -32,8 +32,8 @@ onPage((signal) => {
   }, { signal });
   // a link to one entry (library.html#g09, or from the thesis) always shows it, whatever was filtered
   const reveal = () => {
-    const t = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1)));
-    if (t && t.closest(".lib-entry, .lib-shelf")?.hidden) { want.shelf = ""; want.level = ""; apply(); t.scrollIntoView(); }
+    const el = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1)));
+    if (el && el.closest(".lib-entry, .lib-shelf")?.hidden) { want.shelf = ""; want.level = ""; apply(); el.scrollIntoView(); }
   };
   addEventListener("hashchange", reveal, { signal });
   document.addEventListener("click", (e) => {
