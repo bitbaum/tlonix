@@ -53,6 +53,7 @@ export function skyAt(date = new Date(), { lat = 47.38, lon = 8.54 } = {}, weath
     moonPhase: elong / 360, moonFrac: (1 - Math.cos(elong * D2R)) / 2,
     // wet and snowCover are named even when unknown (null: derive them), so a state replaces the last one whole
     sunX: null, moonX: null,   // where the host draws them across the frame, when it has its own sky (null: from the hour angle)
+    sunY: null, moonY: null,   // and how high in the frame (0 bottom .. 1 top), when the host's sky is a drawing on its own scale
     cloud: 0, rain: 0, snow: 0, fog: 0, wind: 0.1, wet: null, snowCover: null, ...wx,
     // a World is new each day: the seed is the UTC day number, hashed to 0..1
     seed: daySeed(date),
@@ -138,7 +139,16 @@ export function uniformsFrom(s, { aspect = 16 / 9, fov = 0.42, horizon = 0.34 } 
   // light from the dome, with a floor of starlight so a moonless night still reads
   const ambient = zen.map((v, i) => 0.62 * (0.55 * v + 0.45 * hor[i]) + [0.006, 0.009, 0.018][i]);
 
-  const sunDir = dirAt(sunX, e), moonDir = dirAt(moonX, s.moonAlt ?? -30);
+  // A host whose sky is a drawing on its own scale (the desktop keeps the Sun and the Moon in the
+  // frame however high they stand) says where it draws them, sunY and moonY; the light then comes
+  // from exactly there through the standard camera, so a shadow, a glint or a halo agrees with the
+  // disc that is seen. Colour and strength still follow the true altitude.
+  const through = (x, y) => {
+    const v = [(x - 0.5) * 2 * aspect * fov, (y - horizon) * 2 * fov, 1], l = Math.hypot(v[0], v[1], v[2]);
+    return [v[0] / l, v[1] / l, v[2] / l];
+  };
+  const sunDir = s.sunY != null ? through(sunX, s.sunY) : dirAt(sunX, e);
+  const moonDir = s.moonY != null ? through(moonX, s.moonY) : dirAt(moonX, s.moonAlt ?? -30);
   const lum = (c) => 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
   const ws = lum(sunColor) ** 2, wm = lum(moonColor) ** 2, w = ws / (ws + wm + 1e-9);
   let key = sunDir.map((v, i) => v * w + moonDir[i] * (1 - w));
@@ -175,7 +185,7 @@ function celestial(lat, lst) {
 // frame: { width, height } in the same CSS pixels the event's moonAt uses.
 export function fromSiteSky(d, { width, height, horizon = 0.34, fov = 0.42 } = {}) {
   const wx = WEATHER[d.weather] || WEATHER.clear;
-  const s = { sunAlt: d.sunAlt, sunX: d.sunX, moonFrac: d.moonFrac ?? 0, moonPhase: d.moonPhase ?? 0.5, moonAlt: -30, moonX: null, wet: null, snowCover: null, ...wx };
+  const s = { sunAlt: d.sunAlt, sunX: d.sunX, sunY: null, moonFrac: d.moonFrac ?? 0, moonPhase: d.moonPhase ?? 0.5, moonAlt: -30, moonX: null, moonY: null, wet: null, snowCover: null, ...wx };
   if (d.moonAt && width && height) {
     s.moonX = d.moonAt.x / width;
     s.moonAlt = Math.atan(((1 - d.moonAt.y / height) - horizon) * 2 * fov) * R2D; // through the standard camera

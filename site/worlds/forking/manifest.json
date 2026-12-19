@@ -7,6 +7,7 @@
   "author": "Tlonix",
   "licence": "MIT",
   "tier": 1,
+  "calmFps": 4,
   "music": [
     "still",
     "nocturnal",

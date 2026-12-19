@@ -67,7 +67,7 @@
 /* the sky page: a large sky to move through, with a line about whatever is pointed at */
 .stage { position: relative; isolation: isolate; overflow: hidden; min-height: min(92svh, 980px); display: grid; grid-template-rows: auto 1fr auto; padding-block: 7rem 1.5rem; }
 .stage-words { max-width: 40rem; margin-left: max(var(--gutter), calc((100vw - var(--page)) / 2)); margin-right: auto; text-shadow: 0 1px 18px rgba(var(--ground-rgb), 0.9); }
-.stage-words .lede { color: var(--color-text-muted); }
+.stage-words .lede { margin-top: var(--space-2); color: var(--color-text-muted); }
 .sky-lore {
   position: absolute; z-index: 2; left: var(--gutter); right: var(--gutter); bottom: 12.5rem; max-width: 34rem; min-height: 1.5em;
   font: 400 var(--step-0)/1.55 var(--font-sans); color: var(--color-text-muted); text-shadow: 0 1px 14px rgba(var(--ground-rgb), 0.95); pointer-events: none;
@@ -116,9 +116,13 @@
 .wtag {
   position: absolute; z-index: 2; left: max(1rem, env(safe-area-inset-left)); bottom: max(1rem, env(safe-area-inset-bottom)); margin: 0;
   font: italic 400 var(--step-0)/1 var(--font-serif); color: var(--color-text-muted); opacity: 0; transition: opacity 0.9s var(--ease);
-  text-shadow: 0 1px 12px rgba(var(--ground-rgb), 0.9); pointer-events: none;
+  pointer-events: none;
+  /* a faint backing of the page's own ground, so the name reads at noon on a bright World as well as at night */
+  padding: 0.4rem 0.75rem; border-radius: var(--radius-pill); background: rgba(var(--ground-rgb), 0.72);
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
 }
-.wstage.idle .wtag, .wstage.bare .wtag { opacity: 0.75; }
+.wstage.idle .wtag, .wstage.bare .wtag { opacity: 1; }
+@media (max-width: 899px) { .wtag { opacity: 1; } }
 
 /* one slim bar */
 .wbar {
@@ -206,7 +210,7 @@
 }
 .still { margin-top: var(--space-4); }
 .still img { width: 100%; height: auto; border-radius: var(--radius-card); display: block; }
-@media (max-width: 899px) { .wtag { opacity: 0.8; } }
+
 @media (max-width: 640px) { .stage { padding-bottom: calc(4.5rem + env(safe-area-inset-bottom)); } } /* the music pill's own room below the controls */
 @media (max-width: 640px) { .stage[data-film] .stage-btns .btn:not(.primary) { display: none; } .stage[data-film] { padding-top: 4.5rem; } }
 
@@ -214,3 +218,36 @@
 .sky-window { position: relative; height: clamp(180px, 32vh, 340px); max-width: calc(var(--page) - 2 * var(--gutter, 1.5rem)); margin: var(--space-5, 4rem) auto; border-radius: var(--radius-card); isolation: isolate; overflow: hidden; }
 main > .sky-window { margin-inline: max(1rem, calc((100% - var(--page)) / 2 + 1.5rem)); }
 .sky-window::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: linear-gradient(to bottom, rgba(var(--ground-rgb), 0.5), transparent 35%, transparent 65%, rgba(var(--ground-rgb), 0.5)); box-shadow: inset 0 0 0 1px var(--color-line); border-radius: inherit; }
+
+/* sky.html on a phone: the first screen is the sky alone, with one small line and a way down; the words wait below it,
+   and the time controls fold behind one button. Chrome may hide; it never covers the Moon (sky.js chooses the view). */
+.stage-foot { display: none; }
+@media (max-width: 599px) {
+  .stage, .stage[data-film] { display: block; min-height: 0; padding: 0 0 calc(2rem + env(safe-area-inset-bottom)); }
+  .stage > .sky { inset: 0 0 auto; height: 100svh; overflow: hidden; }
+  .stage .sky-scrim, [data-phase="day"] .stage .sky-scrim { background: linear-gradient(to bottom, transparent 75%, var(--color-ground)); }
+  .stage-words { margin: 0; padding: calc(100svh + 1.5rem) var(--gutter) 0; max-width: none; text-shadow: none; }
+  [data-film].told .stage-words { opacity: 1; pointer-events: auto; }
+  .stage-foot {
+    display: flex; position: absolute; z-index: 3; left: var(--gutter); right: var(--gutter); top: calc(100svh - 3.3rem - env(safe-area-inset-bottom) - 3.5rem);
+    align-items: center; justify-content: space-between; gap: 0.75rem;
+  }
+  .stage-cue, .stage-fold {
+    display: inline-flex; align-items: center; gap: 0.45rem; min-height: 2.75rem; padding: 0 0.9rem; border-radius: var(--radius-pill);
+    border: 1px solid var(--color-line); background: rgba(var(--ground-rgb), 0.45); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+    font: 400 var(--step--2)/1 var(--font-mono); letter-spacing: 0.06em; color: var(--color-text-muted); text-decoration: none; cursor: pointer;
+  }
+  .stage-cue span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .stage-cue { min-width: 0; }
+  .stage-fold { flex: none; }
+  .stage-fold[aria-expanded="true"] { color: var(--color-text); border-color: var(--color-accent); }
+  .stage-ctl { display: none; position: absolute; left: var(--gutter); right: var(--gutter); width: auto; top: auto; bottom: auto; margin: 0; }
+  .stage.ctl-open .stage-ctl { display: grid; top: calc(100svh - 3.3rem - env(safe-area-inset-bottom) - 4rem); transform: translateY(-100%); }
+  [data-film].idle .stage-ctl:not(:focus-within) { opacity: 1; pointer-events: auto; }
+  .stage.ctl-open .stage-cue { visibility: hidden; }
+  .sky-lore { bottom: auto; top: calc(100svh - 14rem); }
+}
+@media (max-width: 599px) and (prefers-reduced-motion: no-preference) {
+  .stage-cue .ic { animation: cue 2.4s var(--ease) infinite; }
+}
+@keyframes cue { 0%, 60%, 100% { transform: translateY(0); } 30% { transform: translateY(3px); } }

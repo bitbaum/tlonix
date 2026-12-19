@@ -13,6 +13,7 @@ export const REGISTRY = {
         "vast"
       ],
       "tier": 1,
+      "calmFps": 2,
       "bake": false,
       "composition": {
         "landscape": {
@@ -45,7 +46,7 @@ export const REGISTRY = {
         }
       },
       "preview": "preview.jpg",
-      "hash": "2de51914afc06805389a338f41380e63fd5fc42391212f5152532d019c28b8e2"
+      "hash": "22cc9ee83e2bc382dd994a2d483793d1c8ab9f0c46d7f17f3e295ceabb9e6f89"
     },
     {
       "id": "cathedral",
@@ -58,6 +59,7 @@ export const REGISTRY = {
         "strange"
       ],
       "tier": 1,
+      "calmFps": 4,
       "bake": false,
       "composition": {
         "landscape": {
@@ -90,7 +92,7 @@ export const REGISTRY = {
         }
       },
       "preview": "preview.jpg",
-      "hash": "edc9a0b00d327273c6c6b3df2a6f933254028af543d5702a6b5b41deee7de3e5"
+      "hash": "62098740f55829205cd62c29ee6bbbe0e7e0d5b6dd20d5b7eac2ab84079d8841"
     },
     {
       "id": "forking",
@@ -103,6 +105,7 @@ export const REGISTRY = {
         "strange"
       ],
       "tier": 1,
+      "calmFps": 4,
       "bake": false,
       "composition": {
         "landscape": {
@@ -135,7 +138,7 @@ export const REGISTRY = {
         }
       },
       "preview": "preview.jpg",
-      "hash": "04103936050a19a9034412009f14f169852a025b42e11b826149705d76d84953"
+      "hash": "595e9199543238e586b3b9fca7830d8d1063df550339486cd108f4003e98c739"
     },
     {
       "id": "garden",
@@ -148,6 +151,7 @@ export const REGISTRY = {
         "strange"
       ],
       "tier": 1,
+      "calmFps": 8,
       "bake": false,
       "composition": {
         "landscape": {
@@ -180,7 +184,7 @@ export const REGISTRY = {
         }
       },
       "preview": "preview.jpg",
-      "hash": "143d19b5a7ff369aa6bd8239e247f229c88bb8987a914fa83474b7819cd3c6b9"
+      "hash": "0dc6a3d3671e42b52c9776f443bbffdf0df48d2119a9f63344283c3213010c56"
     },
     {
       "id": "lake",
@@ -193,6 +197,7 @@ export const REGISTRY = {
         "vast"
       ],
       "tier": 2,
+      "calmFps": 8,
       "bake": false,
       "composition": {
         "landscape": {
@@ -225,7 +230,7 @@ export const REGISTRY = {
         }
       },
       "preview": "preview.jpg",
-      "hash": "1209afe6b3d0ae2dd96f02bcf450d9397e7faa3dd433da49caa0e43aa30ce044"
+      "hash": "a23aca1ed2c3e7ea13ac260e0bb6f26c94d794206a5a5ffe5decebdf86de6d6e"
     },
     {
       "id": "neurons",
@@ -238,7 +243,14 @@ export const REGISTRY = {
         "luminous"
       ],
       "tier": 2,
-      "bake": true,
+      "calmFps": 12,
+      "bake": {
+        "size": [
+          2048,
+          2048
+        ],
+        "wrap": "clamp"
+      },
       "composition": {
         "landscape": {
           "horizon": 0.15,
@@ -270,7 +282,7 @@ export const REGISTRY = {
         }
       },
       "preview": "preview.jpg",
-      "hash": "9db4df60faa64c1f3391e9ab6b6893a5a71d4bd653f6d5979f1e616af2809139"
+      "hash": "58d73e7238e7b425f43c91d00a5c17c6102013ef440fef74d669ea9b6e248659"
     },
     {
       "id": "playa",
@@ -283,6 +295,7 @@ export const REGISTRY = {
         "warm"
       ],
       "tier": 2,
+      "calmFps": 4,
       "bake": false,
       "composition": {
         "landscape": {
@@ -315,7 +328,7 @@ export const REGISTRY = {
         }
       },
       "preview": "preview.jpg",
-      "hash": "b06d27e3fb83f62bc4914ba29022516cf244fb4c981cbbb8569b0bc14a3c3fce"
+      "hash": "7ffc3f4c21abb589aea7ea445aea43867b6f66901f05a4cb0c6355ae13c4505d"
     },
     {
       "id": "rotorelief",
@@ -328,6 +341,7 @@ export const REGISTRY = {
         "strange"
       ],
       "tier": 2,
+      "calmFps": 8,
       "bake": false,
       "composition": {
         "landscape": {
@@ -360,7 +374,7 @@ export const REGISTRY = {
         }
       },
       "preview": "preview.jpg",
-      "hash": "e6b5f01b2eeff6e79c34631fdf63e1144a550b0095ef49764ec87f2b148fdbdc"
+      "hash": "575461bd2d887106250c761b6e5cce162ad0e83800a5f5987c45cb4ec557671f"
     }
   ]
 };

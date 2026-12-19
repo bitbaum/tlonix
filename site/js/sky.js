@@ -232,8 +232,32 @@ const mulT = (M, v) => [M[0][0] * v[0] + M[1][0] * v[1] + M[2][0] * v[2], M[0][1
       return h >= 22 || h < 4 ? 0 : Math.round((t - d) / 6e4);
     }
 
+    // What covers this sky, in its own pixels, read from the page itself: its words and controls, and the fixed
+    // chrome over it (the header, the music bar). The Moon is never put under any of them.
+    function wordBoxes() {
+      const fr = far.getBoundingClientRect();
+      const els = [...host.querySelectorAll("h1, .lede, .eyebrow, .stage-ctl, .stage-foot, .cta, .wintro")];
+      if (rich) els.push(...document.querySelectorAll("body > .top .wrap, body > .mpill:not([hidden])"));
+      return els.filter((e) => e.offsetParent || getComputedStyle(e).position === "fixed").map((e) => {
+        const r = e.getBoundingClientRect();
+        return { x0: r.left - fr.left, y0: r.top - fr.top, x1: r.right - fr.left, y1: r.bottom - fr.top };
+      }).filter((b) => b.x1 > b.x0 && b.y1 > b.y0);
+    }
+    // The part of the canvas a visitor sees on arrival: the sky's own box, within the first screen.
+    function visibleBox() {
+      const fr = far.getBoundingClientRect(), er = el.getBoundingClientRect();
+      const y1 = rich ? Math.min(er.bottom, innerHeight - scrollY) : er.bottom; // a page's first sky is seen on its first screen
+      return { x0: Math.max(er.left, 0) - fr.left, x1: Math.min(er.right, innerWidth) - fr.left, y0: er.top - fr.top, y1: y1 - fr.top };
+    }
+    const moonSize = () => Math.round(Math.max(44, Math.min(96, Math.min(W, H) * 0.075)));
+
     // Where to look: the richest stretch of Milky Way above the horizon, kept clear of the words.
+    // The Moon comes first: whenever it is above the horizon, the view is turned and tilted until its disk is in the
+    // visible frame and clear of everything that covers the sky. Only then does the Milky Way decide.
     function chooseView(m) {
+      const boxes = wordBoxes(), vis = visibleBox(), moonR = moonSize() / 2 + Math.max(18, Math.min(W, H) * 0.04);
+      const under = (q, r) => boxes.some((b) => q.x + r > b.x0 && q.x - r < b.x1 && q.y + r > b.y0 && q.y - r < b.y1);
+      const framed = (q, r) => q.x - r > vis.x0 && q.x + r < vis.x1 && q.y - r > vis.y0 && q.y + r < vis.y1;
       const pts = [];
       for (let l = -180; l < 180; l += 5) {
         const L = l * D2R, w = 0.3 + Math.exp(-((L / 1.1) ** 2)) + 0.3 * Math.exp(-(((L - 1.4) / 0.4) ** 2));
@@ -243,23 +267,25 @@ const mulT = (M, v) => [M[0][0] * v[0] + M[1][0] * v[1] + M[2][0] * v[2], M[0][1
       // the words sit lower left on a wide frame, and fill the lower part of a tall one
       const portrait = H > W, clearOf = (q) => (portrait ? q.y < H * 0.4 : q.x > W * 0.5 || q.y < H * 0.3);
       let best = null;
-      for (let a = 0; a < 360; a += 10) {
-        const c = { ...camera(a * D2R, cam.alt), cx: cam.cx, cy: cam.cy, k: cam.k };
-        let score = 0;
+      const moonUp = moonH[2] > 0.005, base = cam.alt / D2R;
+      const alts = moonUp ? [0, 8, -8, 16, -16, 24, -24, 32, -32].map((d) => base + d).filter((x) => x >= 6 && x <= 72) : [base];
+      for (const alt of alts) for (let a = 0; a < 360; a += 10) {
+        const c = { ...camera(a * D2R, alt * D2R), cx: cam.cx, cy: cam.cy, k: cam.k };
+        let score = -0.04 * Math.abs(alt - base);
         for (const p of pts) {
           if (p.h[2] < 0.12) continue;
           const q = project(p.h, c);
           if (!q || q.x < 0 || q.x > W || q.y < 0 || q.y > H) continue;
           score += p.w * (clearOf(q) ? 1 : 0.45) * Math.min(1, p.h[2] * 3);
         }
-        if (moonH[2] > 0.08) {
+        if (moonUp) {
           const q = project(moonH, c);
-          if (q && (portrait ? q.x > 80 && q.x < W - 80 && q.y > 130 && q.y < H * 0.36 : q.x > W * 0.55 && q.x < W - 40 - Math.max(90, W * 0.07) && q.y > 40 + H * 0.1 && q.y < H * 0.5)) score += 4;
-          else if (q && q.x > 0 && q.x < W && q.y > 0 && q.y < H && !clearOf(q)) score -= 50;
+          if (q && framed(q, moonR * 0.6) && !under(q, moonR)) score += 1000 + (framed(q, moonR * 2) ? 2 : 0);
+          else if (q && q.x > -moonR && q.x < W + moonR && q.y > -moonR && q.y < H + moonR && under(q, moonR)) score -= 1000;
         }
-        if (!best || score > best.score) best = { score, az: a * D2R };
+        if (!best || score > best.score) best = { score, az: a * D2R, alt: alt * D2R };
       }
-      return best.az;
+      return best;
     }
 
     function layout() {
@@ -276,7 +302,8 @@ const mulT = (M, v) => [M[0][0] * v[0] + M[1][0] * v[1] + M[2][0] * v[2], M[0][1
     function render() {
       S = moment();
       day = isDay(); acc = accent(); S.ground = ground();
-      Object.assign(cam, camera(chooseView(S), cam.alt));
+      const view = chooseView(S);
+      Object.assign(cam, camera(view.az, view.alt));
       const sunH = toHor(eqVec(S.sun.ra, S.sun.dec), S);
       S.sunAlt = Math.asin(sunH[2]) * R2D; S.sunH = sunH;
       S.dark = Math.min(1, Math.max(0, (-S.sunAlt - 2) / 14)); // 0 by day, 1 in full night
@@ -522,14 +549,14 @@ const mulT = (M, v) => [M[0][0] * v[0] + M[1][0] * v[1] + M[2][0] * v[2], M[0][1
       const sv = eqVec(S.sun.ra, S.sun.dec), mv = eqVec(S.moon.ra, S.moon.dec);
       const elong = Math.acos(Math.max(-1, Math.min(1, mv.reduce((a, x, i) => a + x * sv[i], 0))));
       const frac = (1 - Math.cos(elong)) / 2;
-      S.moonInfo = { frac, waxing: norm360(S.moon.ra - S.sun.ra) < 180, up: mh[2] > 0, inView: !!(q && q.x > 40 && q.x < W - 40 && q.y > 40 && q.y < H * 0.85) };
+      S.moonInfo = { frac, waxing: norm360(S.moon.ra - S.sun.ra) < 180, up: mh[2] > 0, inView: !!(q && mh[2] > 0.005 && (() => { const v = visibleBox(), r = moonSize() * 0.3; return q.x - r > v.x0 && q.x + r < v.x1 && q.y - r > v.y0 && q.y + r < v.y1; })()) };
       S.moonAt = null;
       if (!S.moonInfo.inView) { moonBox.style.display = "none"; return; }
       moonBox.style.display = "";
       // the direction of the sun on screen, seen from the moon
       const tv = mv.map((x, i) => x + (sv[i] - x * Math.cos(elong)) * 0.02), qt = project(toHor(tv, S), cam);
       let dx = qt ? qt.x - q.x : 1, dy = qt ? qt.y - q.y : 0; const dl = Math.hypot(dx, dy) || 1; dx /= dl; dy /= dl;
-      const D = Math.round(Math.max(44, Math.min(96, Math.min(W, H) * 0.075))), box = D * 4;
+      const D = moonSize(), box = D * 4;
       S.moonAt = { x: q.x, y: q.y, r: D / 2 };
       moonBox.style.width = moonBox.style.height = `${box}px`;
       moonBox.style.left = `${q.x - box / 2 - 40}px`; moonBox.style.top = `${q.y - box / 2 - 40}px`; // the sky layers bleed 40px past the host
@@ -818,6 +845,12 @@ const mulT = (M, v) => [M[0][0] * v[0] + M[1][0] * v[1] + M[2][0] * v[2], M[0][1
     if (hero) setOffset(offset);
     if (stage) {
       const hourIn = $("#stage-hour"), dayIn = $("#stage-day"), nowB = $("#stage-now"), when = $("#stage-when");
+      const fold = $(".stage-fold", host), ctl = $(".stage-ctl", host);
+      if (fold && ctl) {
+        const setFold = (open) => { fold.setAttribute("aria-expanded", String(open)); host.classList.toggle("ctl-open", open); render(); drawNear(performance.now() / 1000); };
+        fold.addEventListener("click", () => setFold(fold.getAttribute("aria-expanded") !== "true"), { signal });
+        ctl.addEventListener("keydown", (e) => { if (e.key === "Escape" && host.classList.contains("ctl-open")) { setFold(false); fold.focus(); } }, { signal });
+      }
       const fmt = new Intl.DateTimeFormat(undefined, { weekday: "short", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit", ...(place.tz ? { timeZone: place.tz } : {}) });
       const base = () => fixedTime || new Date();
       const sync = () => {
