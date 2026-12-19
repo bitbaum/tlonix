@@ -44,7 +44,10 @@ export function authEnv(env: Env = process.env): NodeJS.ProcessEnv {
   return out as NodeJS.ProcessEnv;
 }
 
-/** The ways in this deployment offers: passkey, link, OrangeCat. Never a password. */
+/**
+ * The ways in this deployment offers: passkey, link, OrangeCat. Never a
+ * password (`passwords: false`, the same value lib/auth.ts gives the server).
+ */
 export function portalMethods(env: Env = process.env): SignInMethods {
   const scoped = authEnv(env);
   return signInMethods(scoped, mailConfigured(scoped), { passwords: false });
