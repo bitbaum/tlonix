@@ -23,6 +23,35 @@ let
   worldIds = lib.filter (name: builtins.pathExists (../worlds + "/${name}/manifest.json")) (
     lib.attrNames (builtins.readDir ../worlds)
   );
+
+  # What a check needs to draw with Qt and no graphics card: Mesa's llvmpipe,
+  # found without a system driver folder, on a screen that is only memory.
+  inSoftware = {
+    nativeBuildInputs = [
+      pkgs.kdePackages.qtdeclarative # qml
+      pkgs.xorg-server # Xvfb
+    ];
+    buildInputs = [
+      pkgs.kdePackages.qtbase
+      pkgs.kdePackages.qtsvg
+      pkgs.kdePackages.kirigami
+    ];
+    LIBGL_ALWAYS_SOFTWARE = "1";
+    LIBGL_DRIVERS_PATH = "${pkgs.mesa}/lib/dri";
+    __EGL_VENDOR_LIBRARY_FILENAMES = "${pkgs.mesa}/share/glvnd/egl_vendor.d/50_mesa.json";
+    LD_LIBRARY_PATH = lib.makeLibraryPath [
+      pkgs.libglvnd
+      pkgs.mesa
+    ];
+    QT_PLUGIN_PATH = "${pkgs.kdePackages.qtbase}/lib/qt-6/plugins:${pkgs.kdePackages.qtsvg}/lib/qt-6/plugins";
+    QT_XCB_GL_INTEGRATION = "xcb_egl";
+    QSG_RHI_BACKEND = "opengl";
+    QT_QUICK_CONTROLS_STYLE = "Basic";
+    # Qt would otherwise send its warnings to the system journal, and the
+    # checks, which read them, would see nothing.
+    QT_FORCE_STDERR_LOGGING = "1";
+    QT_MESSAGE_PATTERN = "%{message}";
+  };
 in
 {
   # The wallpaper builds: every shader compiles (the sky's and each World's)
@@ -330,39 +359,64 @@ in
         } > $out
       '';
 
+  # Several desktops share one graphics card and do not get in each other's
+  # way when they measure it; and a World is held still only as a last resort,
+  # after two measurements a minute apart. Two runs of tests/desks.qml, both
+  # without a graphics card, as everything here:
+  #   three small desktops started at once: each is measured, never two at the
+  #   same moment, none before the shell has had 25 seconds, and every World
+  #   moves at the end (drawn small enough, even this is fast enough);
+  #   one large desktop: too slow for certain. It rests first, is measured
+  #   again a minute later, and only then is it held still; the journal lines
+  #   carry the numbers.
+  # The result is what the wallpaper wrote: result/small, result/large.
+  desks =
+    pkgs.runCommand "tlonix-sky-desks" inSoftware ''
+      export HOME=$TMPDIR XDG_RUNTIME_DIR=$TMPDIR/run
+      mkdir -p $XDG_RUNTIME_DIR $out work
+      cp -r ${packages.sky}/share/plasma/wallpapers/${packages.sky.pluginId}/contents work/
+      cp ${./desks.qml} work/desks.qml
+      cd work
+
+      Xvfb :8 -screen 0 2560x1600x24 -nolisten tcp >$TMPDIR/xvfb.log 2>&1 &
+      export DISPLAY=:8
+      for _ in $(seq 50); do test -e /tmp/.X11-unix/X8 && break; sleep 0.2; done
+
+      run() {
+        timeout 400 qml desks.qml -- "''${@:2}" > $out/$1 2>&1 || { cat $out/$1 $TMPDIR/xvfb.log; exit 1; }
+        cat $out/$1
+        if grep -Eq 'did not load|is not a type|is not installed|ReferenceError|TypeError|Cannot assign|failed to load|does not have a matching property|Unable to assign' $out/$1; then
+          echo "the log above names a failure"
+          exit 1
+        fi
+      }
+      # seconds after the wallpaper started, of the first line that matches
+      at() { grep -E "$2" $out/$1 | head -1 | sed -E 's/.*; ([0-9]+) s after the wallpaper started.*/\1/'; }
+
+      run small garden - 75 3 256 144
+      grep -qx 'DESKS measuring at once, at most: 1' $out/small
+      test "$(grep -c '^DESKS end: measured, ' $out/small)" = 3
+      ! grep -q 'held still\|rests for a minute\|HELD STILL\|resting' $out/small
+      test "$(grep -c 'Tlonix Sky: the World keeps tier' $out/small)" -ge 3
+      test "$(at small 'Tlonix Sky: the World (keeps|is drawn at) tier')" -ge 25
+
+      run large garden - 300 1 2560 1600
+      rested=$(at large 'Tlonix Sky: the World came too slowly; it rests for a minute')
+      held=$(at large 'Tlonix Sky: this computer draws the World too slowly to move it; it is held still')
+      echo "rested after $rested s, held still after $held s"
+      test "$rested" -ge 25
+      test $((held - rested)) -ge 60
+      grep -Eq 'it is held still \(garden on .*[0-9]+ (ms|a second).*; [0-9]+ s after the wallpaper started\)\. Measured again in 5 minutes' $out/large
+      grep -q '^DESKS end: .*HELD STILL' $out/large
+    '';
+
   # The sky really draws: the compiled shaders are loaded by Qt and render a
   # day, a night and a snowfall without a graphics card, then every World at
   # dusk and at night, the sky alone, and rain over a World; the settings
   # page loads; and so does what is shown when no place is known. The
   # pictures are the result: result/*.png.
   preview =
-    pkgs.runCommand "tlonix-sky-preview"
-      {
-        nativeBuildInputs = [
-          pkgs.kdePackages.qtdeclarative # qml
-          pkgs.xorg-server # Xvfb
-        ];
-        buildInputs = [
-          pkgs.kdePackages.qtbase
-          pkgs.kdePackages.qtsvg
-          pkgs.kdePackages.kirigami
-        ];
-        # Software rendering: Mesa's llvmpipe, found without a system driver folder.
-        LIBGL_ALWAYS_SOFTWARE = "1";
-        LIBGL_DRIVERS_PATH = "${pkgs.mesa}/lib/dri";
-        __EGL_VENDOR_LIBRARY_FILENAMES = "${pkgs.mesa}/share/glvnd/egl_vendor.d/50_mesa.json";
-        LD_LIBRARY_PATH = lib.makeLibraryPath [
-          pkgs.libglvnd
-          pkgs.mesa
-        ];
-        QT_PLUGIN_PATH = "${pkgs.kdePackages.qtbase}/lib/qt-6/plugins:${pkgs.kdePackages.qtsvg}/lib/qt-6/plugins";
-        QT_XCB_GL_INTEGRATION = "xcb_egl";
-        QSG_RHI_BACKEND = "opengl";
-        QT_QUICK_CONTROLS_STYLE = "Basic";
-        # Qt would otherwise send its warnings to the system journal, and the
-        # check below, which reads them, would see nothing.
-        QT_FORCE_STDERR_LOGGING = "1";
-      }
+    pkgs.runCommand "tlonix-sky-preview" inSoftware
       ''
         export HOME=$TMPDIR XDG_RUNTIME_DIR=$TMPDIR/run
         mkdir -p $XDG_RUNTIME_DIR $out work

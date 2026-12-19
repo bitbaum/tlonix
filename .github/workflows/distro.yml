@@ -91,6 +91,7 @@ jobs:
             ".#checks.${{ matrix.system }}.options" \
             ".#checks.${{ matrix.system }}.ledger" \
             ".#checks.${{ matrix.system }}.worlds" \
+            ".#checks.${{ matrix.system }}.desks" \
             ".#checks.${{ matrix.system }}.preview" --no-link
           nix build ".#checks.${{ matrix.system }}.preview" -o preview
           nix build .#sky-plasmoid -o plasmoid
@@ -98,6 +99,9 @@ jobs:
           cat "$(nix build ".#checks.${{ matrix.system }}.astro" --no-link --print-out-paths)"
           cat "$(nix build ".#checks.${{ matrix.system }}.ledger" --no-link --print-out-paths)"
           cat "$(nix build ".#checks.${{ matrix.system }}.worlds" --no-link --print-out-paths)"
+          # What the wallpaper wrote while three desktops, and one too large to move, were measured.
+          desks="$(nix build ".#checks.${{ matrix.system }}.desks" --no-link --print-out-paths)"
+          grep -h "^Tlonix Sky: \|^DESKS [me]" "$desks/small" "$desks/large" | grep -v "the shader is running"
 
       # The command a person on another distribution types, run on one.
       - name: Install the sky for this user, as a stranger would

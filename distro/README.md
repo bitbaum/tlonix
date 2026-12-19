@@ -183,10 +183,12 @@ How often it draws, because a wallpaper is on all day: in calm weather a
 World is drawn as seldom as its own slow motion allows, between 2 and 12
 times a second (the Library's lamps need 2, the Neuron forest's pulses 12;
 4 at least while a molecule is turning in the sky); 20 times in a strong
-wind; 30 while rain or snow falls. Nothing is drawn when
-nothing has changed. A World is drawn at one of three sizes (all of the
-screen's pixels, three quarters of them each way, or half), and the wallpaper
-measures the computer it is on to choose: see "What it costs".
+wind; 30 while rain or snow falls, or as many as the computer keeps up with
+(20, 15, 10, 6 or 4). Nothing is drawn when nothing has changed. A World is
+drawn at one of three sizes (all of the screen's pixels, three quarters of
+them each way, or half). The wallpaper measures the computer it is on to
+choose the size and the pace, and holds a World still only as a last resort:
+see "How it measures" under "What it costs".
 
 ## Network ledger
 
@@ -299,25 +301,36 @@ Measured, not estimated; where a number is missing it says so.
   About 4 of each is the night sky itself, with its stars; at dusk every
   figure is 4 to 5 less. The same program drawing nothing took 6, which is
   taken off. Other programs were using the same graphics while this was
-  measured, so these are upper bounds. In one run on this laptop the
-  wallpaper's own measurement kept every World at the size it starts at:
-  the cathedral, the two gardens and the Library at three quarters, the
-  others at full size. With a World drawn 2 to 12 times a second in calm
-  weather, that keeps the graphics busy between 1 and 13 percent of the
-  time at night; in rain, at 30 a second and never above three quarters
-  size, a quarter to four tenths of it. Qt shows each new drawing with a
-  second, empty frame, so the screen is refreshed twice for each. Processor
-  use and battery life have not been measured.
-- **Without any graphics card** the World is held still. The wallpaper times
-  its frames, and where even the half size cannot be drawn at pace it draws
-  the World once, and again only when the sky has moved on (every two
-  minutes); every quarter of an hour it measures again. The `desktop` test
-  runs on such a machine (4 virtual processors, the screen drawn in
-  software, 1280x800): there the World was held still 44 seconds after the
-  machine started, and over the 60 seconds measured after that Plasma's
-  shell used less than one percent of one processor core (one run; each run
-  of the test prints its own number). The version before, which drew thirty
-  times a second whatever the machine, used 1.6 to 2.3 cores there.
+  measured, so these are upper bounds. With a World drawn 2 to 12 times a
+  second in calm weather, that keeps the graphics busy between 1 and 13
+  percent of the time at night; in rain, at 30 a second and never above
+  three quarters size, a quarter to four tenths of it. Qt shows each new
+  drawing with a second, empty frame, so the screen is refreshed twice for
+  each. Processor use and battery life have not been measured.
+- **What the wallpaper chose there**, by its own measurement (below), on a
+  later day when the laptop was busier: its real desktop was drawing Worlds
+  in rain on two screens and other programs used the graphics, while the
+  wallpaper under test ran beside them in windows of 1920x1080 (`desks.qml`,
+  see "Run the checks"). One desktop: every World kept the size it starts
+  at (the cathedral, the two gardens and the Library three quarters, the
+  others full size), coming 25 to 30 times a second while drawn twice over,
+  where 22 are asked for. In rain the Molecule garden stayed at three
+  quarters and thirty frames a second. Two desktops in rain:
+  both at half size, thirty a second. Three desktops in rain, started at
+  once while something else kept the computer busy for the first twelve
+  seconds: all three at half size and twenty a second, the garden and the
+  cathedral alike. None was held still. The version before held the garden
+  still in that same case, on all three: it measured while the shell was
+  starting, all three at once, and timed single frames, which on a screen
+  says little (see "How it measures").
+- **Without any graphics card** the World is held still: it could be moved,
+  and the computer would do little else. The `desktop` test runs on such a
+  machine (4 virtual processors, the screen drawn in software, 1280x800):
+  there the World rests, is measured again a minute later and is then held
+  still. The test waits for that, prints the wallpaper's own line with its
+  numbers, and then counts what Plasma's shell uses over 60 seconds
+  (`MEASURED` in its log). @@VM@@ The first version, which drew thirty times
+  a second whatever the machine, used 1.6 to 2.3 cores there.
 - **Memory**: the test machine runs the desktop in 4 GiB.
 - **Disk**: the Tlonix test system is 7.6 GiB (`nix path-info -Sh`), against
   1.0 GiB for the plain machine without a desktop it was switched from.
@@ -328,6 +341,49 @@ Measured, not estimated; where a number is missing it says so.
 - **The switch** from a plain NixOS to Tlonix took one to two minutes on the
   test machine with every package already there. On a real machine the time
   is the download.
+
+### How it measures
+
+A wallpaper is on all day, on whatever computer it meets, so it finds out
+for itself what that computer can draw, and writes what it found to the
+journal with the numbers (`journalctl --user -b | grep "Tlonix Sky"`: the
+World, the screen and its size, the size drawn at, how many desktops were
+drawing, how many drawings a second came of how many asked).
+
+- **It counts, it does not time.** On a screen a frame is finished at the
+  next refresh, so the time of one frame says "one refresh" or "two" and
+  little in between; and the desktops of one shell wait for each other. What
+  is counted is how many times a second the World was really drawn, against
+  how many times it was asked for.
+- **Not while the shell is starting.** Nothing is judged in the first 25
+  seconds, and then only once frames come evenly (after half a minute more
+  it is measured anyway, and the journal line says the frames were uneven).
+- **One desktop at a time.** The screens share one graphics card, so the
+  desktops take turns, each screen a few seconds after the one before it.
+- **The size.** For two seconds the World is asked for thirty times a second
+  and drawn twice over, the second time out of sight. If it still comes 22
+  times a second, the size stays. If not, it is counted once more, and only
+  then does the size step down. The half size has nowhere to step to and is
+  measured as it is.
+- **The pace.** All the time the World is counted against what was asked. If
+  twice in a row it came less than four fifths as often, something gives: in
+  rain, snow or a strong wind first the size, then the pace: 30 a second,
+  then 20, 15, 10, 6, 4. In that weather every desktop of the shell takes
+  the step together.
+- **Held still, as a last resort**: only when the half size cannot be drawn
+  four times a second, or every drawing of it takes more than a tenth of a
+  second (which is what drawing without a graphics card looks like). Even
+  then the World first rests for a minute and is measured again; one bad
+  moment is not a verdict. A World held still is measured again after five
+  minutes, then every fifteen, and when the weather changes.
+- **Back up again.** In the same rhythm (five minutes, then fifteen) a World
+  that stepped down asks for more: a faster pace by trying it, the next size
+  up by measuring it out of sight.
+
+The `desks` check runs this without a graphics card: three small desktops
+started at once are measured one at a time, none before 25 seconds, and all
+keep moving; one large desktop rests, is measured again a minute later, and
+only then is held still.
 
 ## Undo
 
@@ -382,6 +438,8 @@ commands on the left are the ones to type on a machine that runs Tlonix; the
 | The shaders are compiled from source and draw: the sky, and every World at dusk and at night | | `sky`, `preview` |
 | Today's World is the same one on the desktop and on the website, every day | `nix build github:bitbaum/tlonix#checks.x86_64-linux.worlds && cat result` | `worlds` |
 | A World is lit on the desktop as it is on the website | | `worlds` |
+| Desktops measure the graphics card one at a time; a World is held still only after two measurements a minute apart | `nix build github:bitbaum/tlonix#checks.x86_64-linux.desks && cat result/small result/large` | `desks` |
+| What the wallpaper measured, and what it did about it | `journalctl --user -b \| grep "Tlonix Sky"` | `desktop` |
 | The colour schemes' text can be read: 7:1 on every surface, 4.5:1 for the gold as text and for text on the gold | | `look` (the build of the schemes fails otherwise) |
 | The archive installs with `kpackagetool6`, and with `nix run` | | `sky-install`, and `nix run .#install-sky` on Ubuntu |
 | On a Plasma without Tlonix, the installer installs, selects and removes the sky | | `desktop` |
@@ -411,10 +469,16 @@ commands on the left are the ones to type on a machine that runs Tlonix; the
 - **The boot menu** is NixOS's own and is not part of our tests (the test
   machines start without one).
 - **One graphics card measured**, an integrated one, and neither processor
-  use nor battery life on it (see "What it costs"). On a card much slower
-  the wallpaper steps down to fewer pixels by its own measurement; that
-  stepping is tried here only on a machine with no graphics card at all,
-  where it ends, as it should, in a World held still.
+  use nor battery life on it (see "What it costs"). The stepping down to
+  fewer pixels and a slower pace is tried on that card and, in the `desks`
+  check, with no graphics card at all.
+- **Several screens were tried as several windows** of the wallpaper on one
+  screen of a compositor without a monitor, not on several real monitors.
+  A shell with real ones may count differently; what it counts is in its
+  journal.
+- **A computer with no graphics card and a fast processor** may draw the
+  half size in under a tenth of a second, and would then move the World at
+  a cost in processor time that we have not measured.
 - **The pointer's rest on a molecule** shows its name in the wallpaper drawn
   by itself; whether Plasma's desktop passes the pointer through to the
   wallpaper has not been tried.
@@ -456,10 +520,17 @@ nix build .#sky .#sky-plasmoid .#install-sky .#look
 nix build .#checks.x86_64-linux.astro && cat result
 nix build .#checks.x86_64-linux.ledger && cat result
 nix build .#checks.x86_64-linux.worlds && cat result
+nix build .#checks.x86_64-linux.desks && cat result/small result/large
 nix build .#checks.x86_64-linux.preview          # result/*.png: the sky, drawn
 nix build .#checks.x86_64-linux.desktop -L       # boots a machine; result/*.png
 nix build .#checks.x86_64-linux.becomes -L       # a plain NixOS becomes Tlonix
 ```
+
+`desks` takes four minutes: it watches three desktops, then one too large
+to move, for as long as the wallpaper takes to make up its mind. To watch
+several desktops on a real graphics card, copy an installed wallpaper's
+`contents` folder beside `tests/desks.qml` and run it with `qml`; its first
+lines say how.
 
 The others are `sky-install`, `look` and `options`. The two that boot a
 machine need KVM (`ls /dev/kvm`) and take a few minutes each.
