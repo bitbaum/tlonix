@@ -242,6 +242,7 @@ main > section:last-of-type { padding-bottom: var(--space-section); }
 .props p { margin-top: 0.7rem; color: var(--color-text-muted); }
 
 .traits { list-style: none; display: grid; gap: 0; }
+.intro + .traits { margin-top: var(--space-3); max-width: 60rem; }
 .traits li { padding: 1.1rem 0; border-top: 1px solid var(--color-line); display: grid; grid-template-columns: 7.5rem 1fr; gap: 1rem; }
 .traits li:last-child { border-bottom: 1px solid var(--color-line); }
 .traits b { font-weight: 500; }
@@ -1138,23 +1139,44 @@ kbd { display: inline-block; min-width: 1.7em; padding: 0.15em 0.45em; border-ra
 }
 .mlib[hidden] { display: none; }
 .mlib.from-dock { right: 50%; transform: translateX(50%); bottom: calc(max(1.25rem, env(safe-area-inset-bottom)) + 4.2rem); }
-.ml-head { padding: 1rem 1.1rem 0.8rem; border-bottom: 1px solid var(--color-line); display: grid; gap: 0.7rem; }
-.ml-now { display: grid; gap: 0.3rem; }
-.ml-title { font: italic 400 var(--step-1)/1.2 var(--font-serif); color: var(--color-text); }
-.ml-credit { font: 400 var(--step--2)/1.5 var(--font-mono); letter-spacing: 0.02em; color: var(--color-text-faint); }
+.ml-head { padding: 0.85rem 1rem 0.7rem; border-bottom: 1px solid var(--color-line); display: grid; gap: 0.15rem; }
+/* one calm row: play, the title and who plays it on one line, the time in a fixed width, so nothing moves when the piece changes */
+.ml-row { display: grid; grid-template-columns: 2.75rem minmax(0, 1fr) auto; align-items: center; gap: 0.6rem; }
+.ml-play { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; padding: 0; border-radius: 50%; border: 1px solid var(--color-line-strong); background: none; color: var(--color-text); cursor: pointer; transition: border-color 0.3s var(--ease); }
+.ml-play:hover, .ml-play:focus-visible { border-color: var(--color-accent); }
+.ml-play .i-play { fill: currentColor; stroke: none; }
+.ml-play .i-pause, .ml-play[aria-pressed="true"] .i-play { display: none; }
+.ml-play[aria-pressed="true"] .i-pause { display: block; }
+.ml-now { min-width: 0; }
+.ml-line { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.ml-line.long { text-overflow: clip; -webkit-mask-image: linear-gradient(to right, #000 85%, transparent); mask-image: linear-gradient(to right, #000 85%, transparent); }
+.ml-run { display: inline-block; }
+@media (prefers-reduced-motion: no-preference) {
+  .ml-line.long:hover .ml-run { animation: ml-run var(--run, 6s) linear 0.4s 1 both; }
+}
+@media (prefers-reduced-motion: reduce) { .ml-line.long { white-space: normal; -webkit-mask-image: none; mask-image: none; } }
+@keyframes ml-run { 10% { transform: translateX(0); } 90%, 100% { transform: translateX(var(--over, 0)); } }
+.ml-title { font: italic 400 var(--step-1)/1.3 var(--font-serif); color: var(--color-text); }
+.ml-by { font-size: 0.86rem; color: var(--color-text-muted); }
+.ml-time { justify-self: end; min-width: 13ch; text-align: right; font: 400 var(--step--2)/1 var(--font-mono); font-variant-numeric: tabular-nums; color: var(--color-text-faint); white-space: nowrap; }
+.ml-meta { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; }
+.ml-credit { min-width: 0; font: 400 var(--step--2)/1.5 var(--font-mono); letter-spacing: 0.02em; color: var(--color-text-faint); }
 .ml-credit a { color: var(--color-text-muted); }
-.ml-ctl { display: flex; flex-wrap: wrap; gap: 0.4rem; }
-.btn.small { min-height: 2.75rem; padding: 0 0.9rem; font-size: 0.8rem; }
-.ml-ctl [aria-pressed="true"] { color: var(--color-accent-text); border-color: var(--color-accent); }
-/* the genres: several may be chosen; "Surprise me" is all of them, by weighted chance */
-.ml-genres { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+.ml-gbtn { flex: none; display: inline-flex; align-items: center; gap: 0.3rem; min-height: 2.75rem; max-width: 50%; padding: 0 0.2rem 0 0.75rem; border: 1px solid var(--color-line); border-radius: var(--radius-pill); background: none; color: var(--color-text-muted); font: 400 0.78rem/1 var(--font-sans); cursor: pointer; }
+.ml-glabel { flex: none; font: 400 var(--step--2)/1 var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-text-faint); }
+.ml-gsel { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ml-gbtn .ic { width: 1.1rem; height: 1.1rem; flex: none; transition: transform 0.3s var(--ease); }
+.ml-gbtn[aria-expanded="true"] { color: var(--color-text); border-color: var(--color-line-strong); }
+.ml-gbtn[aria-expanded="true"] .ic { transform: rotate(180deg); }
+.ml-gbtn:hover, .ml-gbtn:focus-visible { color: var(--color-text); }
+.ml-genres { display: flex; flex-wrap: wrap; gap: 0.35rem; padding-top: 0.45rem; }
+.ml-genres[hidden] { display: none; }
 .ml-genres .chip { min-height: 2.75rem; padding: 0 0.8rem; font-size: 0.8rem; }
 .ml-genres .chip[aria-pressed="true"] { color: var(--color-accent-text); border-color: var(--color-accent); }
-.ml-why { text-transform: none; letter-spacing: 0.02em; color: var(--color-text-faint); }
-/* the progress line: thin, and a tall invisible hit area for a finger */
-.ml-seek { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 0.7rem; font: 400 var(--step--2)/1 var(--font-mono); color: var(--color-text-faint); font-variant-numeric: tabular-nums; }
-.ml-bar { position: relative; height: 2.75rem; cursor: pointer; touch-action: none; border-radius: 4px; }
-.ml-bar::before { content: ""; position: absolute; inset: 50% 0 auto; height: 2px; margin-top: -1px; background: rgba(var(--fg-rgb), 0.14); border-radius: 2px; }
+/* the progress line: gold, thin, what is alive now; the hit area is a full tap high */
+.ml-bar { position: relative; height: 1.6rem; margin: -0.15rem 0; cursor: pointer; touch-action: none; border-radius: 4px; }
+.ml-bar::before { content: ""; position: absolute; inset: 50% 0 auto; height: 2px; margin-top: -1px; background: rgba(var(--fg-rgb), 0.12); border-radius: 2px; }
+.ml-bar::after { content: ""; position: absolute; inset: -0.6rem 0; }
 .ml-fill { position: absolute; left: 0; top: 50%; height: 2px; margin-top: -1px; width: calc(var(--p, 0) * 100%); background: var(--color-accent); border-radius: 2px; }
 .ml-knob { position: absolute; top: 50%; left: calc(var(--p, 0) * 100%); width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%; background: var(--color-accent); opacity: 0; transition: opacity 0.3s var(--ease); }
 .ml-bar:hover .ml-knob, .ml-bar:focus-visible .ml-knob { opacity: 1; }
@@ -1231,7 +1253,7 @@ footer { padding-bottom: calc(var(--space-4) + 4.5rem); } /* room for the music 
 .cmd.big { border-color: var(--color-accent-line); background: linear-gradient(180deg, var(--color-surface-raised), var(--color-surface)); }
 .cmd.big pre { padding: 0.2rem 1.5rem 1.4rem; font-size: clamp(0.8rem, 0.72rem + 0.25vw, 0.92rem); color: var(--ink-1); }
 .cmd.big .cmd-copy { color: var(--color-accent-text); border-color: var(--color-accent-line); }
-.cmd code { padding: 0; border: 0; background: none; font-size: inherit; color: inherit; }
+.cmd pre code { padding: 0; border: 0; background: none; font-size: inherit; color: inherit; }
 .cmd-copy:hover, .cmd-copy:focus-visible { color: var(--color-text); border-color: var(--color-accent); }
 .cmd-copy[data-done] { color: var(--color-accent-text); border-color: var(--color-accent); }
 /* a still of the desktop, framed as a screen rather than bled behind the words */
@@ -1269,6 +1291,27 @@ footer { padding-bottom: calc(var(--space-4) + 4.5rem); } /* room for the music 
 .inst-checks dd p { margin-top: 0.6rem; color: var(--color-text-muted); font-size: var(--step--1); }
 .inst-limits { margin-top: var(--space-3); padding-inline-start: 1.1rem; display: grid; gap: 0.6rem; max-width: var(--measure); color: var(--color-text-muted); }
 #nixos .how, #sky-only .how { margin-top: var(--space-3); }
+/* the log (log.html): newest first, a thin line down the side, one entry per change */
+.log-list { list-style: none; margin: 0; padding: 0; max-width: 46rem; border-left: 1px solid var(--color-line); }
+.log-entry { position: relative; padding: 0 0 var(--space-5) clamp(1.25rem, 3vw, 2.25rem); }
+.log-entry::before { content: ""; position: absolute; left: -0.3rem; top: 0.35rem; width: 0.6rem; height: 0.6rem; border-radius: 50%; background: var(--color-accent); box-shadow: 0 0 0 4px var(--color-ground); }
+.log-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; font: 400 var(--step--2)/1.6 var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-text-faint); }
+.log-entry h2 { margin-top: 0.6rem; font-size: var(--step-2); font-weight: 400; letter-spacing: -0.02em; line-height: 1.15; }
+.log-entry h2 a { color: inherit; text-decoration: none; }
+.log-entry h2 a:hover, .log-entry h2 a:focus-visible { color: var(--color-accent-text); }
+.log-entry > p { margin-top: var(--space-2); color: var(--color-text-muted); }
+.log-entry .cmd { margin-top: var(--space-2); }
+/* the Orbis (orbis.html): its four parts, and whose each idea is */
+.orb-four { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; counter-reset: orb; }
+.orb-four li { counter-increment: orb; display: grid; grid-template-columns: 2rem minmax(0, 1fr); gap: 0.2rem 0.75rem; padding: 1rem 0; border-top: 1px solid var(--color-line); }
+.orb-four li::before { content: counter(orb); grid-row: span 3; font: 400 var(--step--1)/1.6 var(--font-mono); color: var(--color-accent-text); }
+.orb-four b { color: var(--color-text); font-weight: 500; }
+.orb-four span:not(.st) { color: var(--color-text-muted); }
+.orb-four .st { justify-self: start; margin-top: 0.3rem; }
+.orb-whose { margin-top: var(--space-4); display: grid; gap: var(--space-3); }
+@media (min-width: 900px) { .orb-whose { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-4); } }
+.orb-whose h3 { font: 400 var(--step--2)/1.4 var(--font-mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--color-text-faint); padding-bottom: 0.6rem; border-bottom: 1px solid var(--color-line); }
+.orb-whose p { margin-top: 0.8rem; color: var(--color-text-muted); }
 /* the library (library.html) and the thesis (thesis.html), both written by tools/research/build-research-pages.py */
 .lib-ten { margin-top: var(--space-4); list-style: none; counter-reset: ten; display: grid; gap: 0; max-width: 52rem; }
 .lib-ten li { counter-increment: ten; display: grid; grid-template-columns: 2.5rem minmax(0, 1fr); column-gap: 0.5rem; padding: 1rem 0; border-top: 1px solid var(--color-line); }

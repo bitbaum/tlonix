@@ -39,7 +39,7 @@
 <script src="js/bio.js" defer></script>
 </head>
 <body class="home">
-<noscript><nav class="wrap noscript-nav" aria-label="Pages"><a href="sky.html">The sky</a> · <a href="worlds.html">Worlds</a> · <a href="guide.html">The guide</a> · <a href="hardware.html">Hardware</a> · <a href="orbis.html">The Orbis</a> · <a href="technology.html">How it works</a> · <a href="whitepaper.html">White paper</a> · <a href="manual.html">Manual</a> · <a href="glossary.html">Glossary</a> · <a href="mission.html">Mission</a> · <a href="thesis.html">Where this is going</a> · <a href="library.html">Library</a> · <a href="install.html">Install</a> · <a href="contribute.html">Contribute</a></nav></noscript>
+<noscript><nav class="wrap noscript-nav" aria-label="Pages"><a href="sky.html">The sky</a> · <a href="worlds.html">Worlds</a> · <a href="guide.html">The guide</a> · <a href="hardware.html">Hardware</a> · <a href="orbis.html">The Orbis</a> · <a href="technology.html">How it works</a> · <a href="whitepaper.html">White paper</a> · <a href="manual.html">Manual</a> · <a href="glossary.html">Glossary</a> · <a href="mission.html">Mission</a> · <a href="thesis.html">Where this is going</a> · <a href="library.html">Library</a> · <a href="install.html">Install</a> · <a href="contribute.html">Contribute</a> · <a href="log.html">Log</a></nav></noscript>
 
 <main id="main">
 
@@ -198,8 +198,8 @@ time.timeZone = "Europe/Zurich";</pre>
   <div class="wrap idea-grid">
     <div class="idea-text reveal">
       <p class="allusion">Orbis Tertius</p>
-      <h2 id="i5">Machines that check each other.</h2>
-      <p>One computer builds a program; another builds it again and compares the two <a class="term" href="glossary.html#hash" data-ask="What is a hash, and how does it let one computer check another?">hashes</a>, the results' fingerprints. If they match, a small payment settles the job. It is an idea for now: less has to be trusted, because any result can be checked by building it again. Checking everything costs as much as building everything; checking a sample leaves the rest on trust.</p>
+      <h2 id="i5">Machines that share, lend, pay and check.</h2>
+      <p>An idea, in four parts: machines running <span data-os></span> share what they have written down, lend each other computation, pay each other in small amounts, and check each other's work. The checking works like this. One computer builds a program; another builds it again and compares the two <a class="term" href="glossary.html#hash" data-ask="What is a hash, and how does it let one computer check another?">hashes</a>, the results' fingerprints. If they match, a small payment settles the job. Less has to be trusted, because any result can be checked by building it again. Checking everything costs as much as building everything; checking a sample leaves the rest on trust.</p>
       <details class="how"><summary>How?</summary><div class="how-body"><p>NixOS builds are reproducible: the same inputs give the same output and the same fingerprint. For most of nixpkgs, so a second machine can rebuild and compare. A match shows the two builds agree; it does not show that the two machines are independent, nor which did the work. That part is open.</p><p class="eg"><span class="label">Example</span> two machines build the same program from the same recipe and both get the same contents, with the same content hash.</p><p class="how-ask"><a href="glossary.html" class="ask-link" data-ask="How can one computer check another's work, and what is not solved yet?">Ask <span data-guide-name>Virgil</span> about this</a></p></div></details>
       <a class="deeper" href="orbis.html">The Orbis</a>
     </div>

@@ -194,12 +194,14 @@ const WORLD_MUSIC = {
 </div>
 <div class="mlib" id="music-lib" role="dialog" aria-label="Music" hidden>
   <div class="ml-head">
-    <p class="ml-now"><span class="label">Playing <span class="ml-why"></span></span><b class="ml-title"></b><span class="ml-credit"></span></p>
-    <div class="ml-seek"><span class="ml-el">0:00</span><div class="ml-bar" role="slider" tabindex="0" aria-label="Position in the piece" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0"><i class="ml-fill"></i><i class="ml-knob"></i></div><span class="ml-tot">0:00</span></div>
-    <div class="ml-ctl">
-      <button type="button" class="ml-play btn small" aria-pressed="false">Play</button>
-      <div class="ml-genres" role="group" aria-label="Genres">${has.map((g) => `<button type="button" class="chip" data-genre="${g}" aria-pressed="false">${g}</button>`).join("")}<button type="button" class="chip ml-surprise" aria-pressed="false">Surprise me</button></div>
+    <div class="ml-row">
+      <button type="button" class="ml-play" aria-pressed="false" aria-label="Play (M)"><svg class="ic i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5.8v12.4L18.5 12z"/></svg><svg class="ic i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 6v12M15.5 6v12"/></svg></button>
+      <p class="ml-now"><span class="ml-line"><span class="ml-run"><b class="ml-title"></b><span class="ml-by"></span></span></span></p>
+      <span class="ml-time" aria-hidden="true">0:00 / 0:00</span>
     </div>
+    <div class="ml-bar" role="slider" tabindex="0" aria-label="Position in the piece" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0"><i class="ml-fill"></i><i class="ml-knob"></i></div>
+    <div class="ml-meta"><span class="ml-credit"></span><button type="button" class="ml-gbtn" aria-expanded="false" aria-controls="ml-genres"><span class="ml-glabel">Genre</span><span class="ml-gsel">Surprise me</span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></button></div>
+    <div class="ml-genres" id="ml-genres" role="group" aria-label="Genres" hidden>${has.map((g) => `<button type="button" class="chip" data-genre="${g}" aria-pressed="false">${g}</button>`).join("")}<button type="button" class="chip ml-surprise" aria-pressed="false">Surprise me</button></div>
   </div>
   <div class="ml-list">${MOODS.map((m) => {
     const items = TRACKS.map((t, i) => [t, i]).filter(([t]) => t.mood === m);
@@ -215,7 +217,7 @@ const WORLD_MUSIC = {
   function paintTime(at = position()) {
     const dur = duration(), p = dur ? Math.min(1, at / dur) : 0;
     pill.style.setProperty("--p", p.toFixed(4)); lib.style.setProperty("--p", p.toFixed(4));
-    $(".ml-el", lib).textContent = clock(at); $(".ml-tot", lib).textContent = clock(dur);
+    $(".ml-time", lib).textContent = `${clock(at)} / ${clock(dur)}`;
     bar.setAttribute("aria-valuemax", String(Math.round(dur))); bar.setAttribute("aria-valuenow", String(Math.round(at)));
     bar.setAttribute("aria-valuetext", `${clock(at)} of ${clock(dur)}`);
   }
@@ -226,6 +228,15 @@ const WORLD_MUSIC = {
   }
 
   const credit = (t) => `${esc(t.composer)}${t.performer && t.performer !== t.composer ? `, played by ${esc(t.performer)}` : ""} · <a href="${t.licenceUrl}">${esc(t.licence)}</a> · <a href="${t.source}">source</a>`;
+  const by = (t) => t.performer || t.composer || "";
+  // a title too long for its row stays on one line; hovering it lets it run past, once, slowly
+  function fit() {
+    const line = $(".ml-line", lib), run = $(".ml-run", lib);
+    const over = Math.max(0, run.scrollWidth - line.clientWidth);
+    line.classList.toggle("long", over > 2);
+    line.style.setProperty("--over", `${-over}px`);
+    line.style.setProperty("--run", `${Math.max(4, over / 28)}s`);
+  }
   function paint() {
     const t = track(), on = !audio.paused;
     $$("[data-player]").forEach((p) => {
@@ -241,13 +252,15 @@ const WORLD_MUSIC = {
     pill.classList.toggle("on", on);
     $(".mp-play", pill).setAttribute("aria-pressed", String(on));
     $(".mp-play .sr", pill).textContent = `${on ? "Pause" : "Play"} (M): ${t.title}`;
-    $(".mp-title", pill).textContent = t.title;
+    $(".mp-title", pill).textContent = by(t) ? `${t.title} · ${by(t)}` : t.title;
     $(".mp-name", pill).setAttribute("aria-label", `All the music. Now: ${t.title}${why && !manual ? `, ${why}` : ""}`);
     $(".ml-title", lib).textContent = t.title;
-    $(".ml-credit", lib).innerHTML = credit(t);
-    $(".ml-why", lib).textContent = manual ? "· your choice" : why ? `· ${why}` : "";
-    $(".ml-play", lib).textContent = on ? "Pause" : "Play";
+    $(".ml-by", lib).textContent = by(t) ? ` · ${by(t)}` : "";
+    $(".ml-credit", lib).innerHTML = credit(t) + (manual ? " · your choice" : why ? ` · ${esc(why)}` : "");
+    $(".ml-play", lib).setAttribute("aria-label", `${on ? "Pause" : "Play"} (M): ${t.title}`);
     $(".ml-play", lib).setAttribute("aria-pressed", String(on));
+    $(".ml-gsel", lib).textContent = genres.size ? [...genres].join(", ") : "Surprise me";
+    if (!lib.hidden) fit();
     $$("[data-genre]", lib).forEach((b) => b.setAttribute("aria-pressed", String(genres.has(b.dataset.genre))));
     $(".ml-surprise", lib).setAttribute("aria-pressed", String(!genres.size && !manual));
     $$("[data-track]", lib).forEach((b) => {
@@ -310,6 +323,7 @@ const WORLD_MUSIC = {
     else if (b.matches("[data-genre]")) { const g = new Set(genres); g.has(b.dataset.genre) ? g.delete(b.dataset.genre) : g.add(b.dataset.genre); setGenres(g); }
     else if (b.matches(".ml-surprise")) { setGenres(new Set()); if (!audio.paused) next(true); }
     else if (b.matches(".mp-name, .pl-lib")) setLib(lib.hidden, b);
+    else if (b.matches(".ml-gbtn")) { const g = $("#ml-genres", lib); g.hidden = !g.hidden; b.setAttribute("aria-expanded", String(!g.hidden)); }
   });
   // the progress line: click or drag anywhere on it
   let dragging = false;

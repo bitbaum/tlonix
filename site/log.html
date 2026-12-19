@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en" class="no-js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Log · Tlonix</title>
+<meta name="description" content="The Tlonix log: what changed and when, newest first, with an Atom feed. Version 0.1, the real sky, the site.">
+<meta name="theme-color" content="#040405">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="img/brand/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="img/brand/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Log · Tlonix">
+<meta property="og:description" content="What changed in Tlonix, and when.">
+<meta property="og:url" content="https://tlonix.orangecat.ch/log.html">
+<meta property="og:image" content="https://tlonix.orangecat.ch/img/brand/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The Tlonix wordmark over a computed night sky">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="css/sky.css">
+<script src="brand.js"></script>
+<script src="js/tz-places.js"></script>
+<script src="js/astro.js"></script>
+<script src="js/theme.js"></script>
+<script>document.documentElement.classList.replace("no-js", "js")</script>
+<script src="js/common.js" defer></script>
+<script src="js/music.js" defer></script>
+<script src="js/sky-spec.js" defer></script>
+<script src="js/molecules-data.js" defer></script>
+<script src="js/molecules.js" defer></script>
+<script src="js/place.js" defer></script>
+<script src="js/sky-data.js" defer></script>
+<script src="js/sky.js" defer></script>
+<link rel="alternate" type="application/atom+xml" title="Tlonix: the log" href="log.xml">
+</head>
+<body>
+<noscript><nav class="wrap noscript-nav" aria-label="Pages"><a href="index.html">Overview</a> · <a href="sky.html">The sky</a> · <a href="worlds.html">Worlds</a> · <a href="guide.html">The guide</a> · <a href="hardware.html">Hardware</a> · <a href="orbis.html">The Orbis</a> · <a href="technology.html">How it works</a> · <a href="whitepaper.html">White paper</a> · <a href="manual.html">Manual</a> · <a href="glossary.html">Glossary</a> · <a href="mission.html">Mission</a> · <a href="thesis.html">Where this is going</a> · <a href="library.html">Library</a> · <a href="install.html">Install</a> · <a href="contribute.html">Contribute</a></nav></noscript>
+
+<main id="main">
+
+<section class="band-top" aria-labelledby="page-title">
+  <div class="sky" data-sky="band" data-mood="thin" aria-hidden="true"></div>
+  <div class="wrap">
+    <p class="eyebrow"><span>Log</span><span class="sep" aria-hidden="true"></span><span>What changed, newest first</span></p>
+    <h1 id="page-title">The log. <em>What changed, and when.</em></h1>
+    <p class="lede">Short notes when something real ships: what works, what does not yet, and how to check. Follow it in a feed reader with <a href="log.xml">log.xml</a>; no account, no email.</p>
+  </div>
+</section>
+
+<section aria-label="Entries">
+  <div class="wrap">
+    <ol class="log-list">
+
+      <li><article class="log-entry" id="v0-1" aria-labelledby="v0-1-t">
+        <p class="log-meta"><time datetime="2026-12-19">19 December 2026</time><span class="st st-today">works today</span></p>
+        <h2 id="v0-1-t"><a href="#v0-1">Version 0.1: the sky for any Plasma desktop, and Tlonix on NixOS</a></h2>
+        <p>The first version anyone can install. On a computer that runs NixOS 26.11, three commands turn it into <span data-os></span>: the KDE Plasma 6 desktop, the sky as its wallpaper, and colours that are light by day and dark by night, switched by the sun. On any Linux with Plasma 6 and Nix, one command installs the sky alone.</p>
+        <div class="cmd"><button type="button" class="cmd-copy">Copy</button><pre><code>cd /etc/nixos
+sudo nix --extra-experimental-features 'nix-command flakes' flake init -t github:bitbaum/tlonix
+sudo nixos-rebuild switch --flake /etc/nixos#tlonix</code></pre></div>
+        <div class="cmd"><button type="button" class="cmd-copy">Copy</button><pre><code>nix run github:bitbaum/tlonix#install-sky</code></pre></div>
+        <p>Not in it yet: an installer image (you install NixOS first), the guide, and a licence. The sky needs a graphics card with acceleration; drawn by the processor it costs 1.6 to 2.8 cores, and its cost on a graphics card is not yet measured. It makes one network call, the weather, which one setting turns off. Every claim has a command that checks it: <a href="install.html">Install</a>.</p>
+      </article></li>
+
+      <li><article class="log-entry" id="real-sky" aria-labelledby="real-sky-t">
+        <p class="log-meta"><time datetime="2026-12-18">18 December 2026</time><span class="st st-today">works today</span></p>
+        <h2 id="real-sky-t"><a href="#real-sky">The real sky</a></h2>
+        <p>The sky above every page of this site is now the one over you: all 9,096 stars of the Yale Bright Star Catalogue, to about magnitude 6.5, each in its own colour and as bright as the eye sees it; the line figures of all 88 constellations and the Pleiades; and Mercury, Venus, Mars, Jupiter and Saturn where they stand tonight. Your place is guessed from your time zone; for real weather, only a cell about eleven kilometres wide leaves your browser (<a href="privacy.html#reading">Privacy</a>).</p>
+        <p>Before every change it is compared with PyEphem, for 24 moments from 2020 to 2032 at five places. Mean and worst error, in degrees: the Sun 0.004 and 0.007, the Moon 0.029 and 0.085, the planets 0.011 and 0.029 at most, the stars 0.006 and 0.017. The Moon is half a degree wide. The desktop wallpaper in version 0.1 is simpler: 66 bright stars, no planets. How it is computed: <a href="sky.html">The sky</a>.</p>
+      </article></li>
+
+      <li><article class="log-entry" id="online" aria-labelledby="online-t">
+        <p class="log-meta"><time datetime="2026-12-18">18 December 2026</time></p>
+        <h2 id="online-t"><a href="#online">The site is online</a></h2>
+        <p>What <span data-os></span> is, what works today and what is only planned, each with its status word, and nothing claimed without a way to check it. Plain HTML, CSS and JavaScript, no trackers and no cookies; the fonts, pictures and music are served from here. The code is public: <a href="https://github.com/bitbaum/tlonix">bitbaum/tlonix</a>.</p>
+      </article></li>
+
+    </ol>
+  </div>
+</section>
+
+</main>
+</body>
+</html>
