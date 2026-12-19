@@ -7,7 +7,8 @@ first one somebody else can install. It is two things:
   input and `tlonix.enable = true`: KDE Plasma 6 on Wayland, the sky as the
   wallpaper, light colours by day and dark ones by night, switched by the sun.
 - **The sky by itself.** A Plasma 6 wallpaper that draws the Sun, the Moon,
-  the stars and the weather over your place, for any distribution.
+  the stars and the weather over your place, and under them a World: a place
+  that does not exist, lit by that sky. For any distribution.
 
 What it is not, yet:
 
@@ -153,6 +154,40 @@ prints a warning telling you to set `time.timeZone` or `tlonix.sky.location`.
 A place is never kept more exactly than 0.1 degree, a cell about eleven
 kilometres wide, whatever you write.
 
+## The Worlds
+
+Under the sky stands a World: a lake of stars under old firs, a forest whose
+trees are neurons, a cathedral of bone and chrome, a garden of glass
+lattices, a garden of forking paths, a dome on a dry lake bed, a wheel of
+light over the sea, the Library of Babel. Each is one program for the
+graphics card, lit by the sky above it: its shadows fall away from the Sun
+that is drawn, its water mirrors the Moon at tonight's phase, and when
+Open-Meteo reports rain it is wet.
+
+- **Today's World is drawn by lot from the date**, the same on every Tlonix
+  desktop and on the website, and it changes at midnight, Greenwich time. The
+  rule and the list of Worlds are the website's own, copied here
+  ([`worlds/`](worlds), by [`worlds/sync.sh`](worlds/sync.sh)); the `worlds`
+  check runs both copies of the rule over every day of four years and fails
+  if they ever name different Worlds.
+- **In the wallpaper's settings** you choose "Today's World", one World for
+  good, or "No World": the sky alone.
+- **The light is one model in two places.** The website computes a World's
+  light in a browser, the wallpaper in Qt's own engine; the `worlds` check
+  gives both the same 200 random skies and compares every number.
+- **Among the stars, now and then, a molecule**: fifteen real structures,
+  drawn as faint constellations, turning slowly for a few minutes and fading.
+  Each has a Latin name, shown only while the pointer rests on it.
+
+How often it draws, because a wallpaper is on all day: in calm weather a
+World is drawn as seldom as its own slow motion allows, between 2 and 12
+times a second (the Library's lamps need 2, the Neuron forest's pulses 12;
+4 at least while a molecule is turning in the sky); 20 times in a strong
+wind; 30 while rain or snow falls. Nothing is drawn when
+nothing has changed. A World is drawn at one of three sizes (all of the
+screen's pixels, three quarters of them each way, or half), and the wallpaper
+measures the computer it is on to choose: see "What it costs".
+
 ## Network ledger
 
 This is every network connection made by **Tlonix's own code**: the module,
@@ -232,29 +267,62 @@ What that does not say:
 - **Stars**: 66 bright stars and 52 lines of constellation figures, at their
   positions for the year 2000, placed for your place and the hour. They are
   not corrected for the slow drift since then (about 0.4 degree by now).
+  The band of the Milky Way lies where it lies in your sky. The thousands of
+  faint stars around them are a pattern, not a catalogue.
 - **No planets**, no eclipses, no height above the sea.
-- The birds, the aeroplane, the forest and the drifting molecules are
-  decoration. The weather is what Open-Meteo reports for the cell, or, with
-  the weather off or the network away, a calm sky with a few clouds.
+- The World under the sky, the birds, the aeroplane and the drifting
+  molecules are imagined. The weather is what Open-Meteo reports for the
+  cell, or, with the weather off or the network away, a calm sky with a few
+  clouds.
 
 ## What it costs
 
 Measured, not estimated; where a number is missing it says so.
 
-- **Without any graphics card** (the test machine: 4 virtual processors, the
-  screen drawn in software, 1280x800), Plasma's shell used between 1.6 and
-  2.8 processor cores to show the sky (eight runs on two machines: 156, 168,
-  205, 205, 220, 222, 232 and 279 percent of one core over 60 seconds). That
-  is too much for daily use:
-  on a machine without working graphics acceleration, choose another
-  wallpaper. Each run of the `desktop` test prints its own number.
-- **With a graphics card** it has not been measured yet. That number will be
-  put here when it has been.
+- **With a graphics card**, measured on one laptop (Intel Iris Xe, the
+  graphics built into an 11th-generation Core processor; 1920x1080; Mesa
+  26.3; the wallpaper running under KWin, drawing as fast as it could). One
+  drawing of the night sky and the World costs, in thousandths of a second,
+  at the half, three-quarter and full sizes:
+
+  | World | half | three quarters | full | three quarters, in rain |
+  | --- | --- | --- | --- | --- |
+  | Lake of stars | 5 | 9 | 13 | 11 |
+  | Neuron forest | 5 | 8 | 11 | 9 |
+  | Biomechanical cathedral | 7 | 12 | 22 | 14 |
+  | Molecule garden | 6 | 10 | 16 | 12 |
+  | The garden of forking paths | 6 | 12 | 19 | 14 |
+  | Uqbar | 5 | 7 | 10 | 9 |
+  | The wheel over the sea | 4 | 7 | 11 | 11 |
+  | The Library of Babel | 4 | 7 | 10 | 8 |
+
+  About 4 of each is the night sky itself, with its stars; at dusk every
+  figure is 4 to 5 less. The same program drawing nothing took 6, which is
+  taken off. Other programs were using the same graphics while this was
+  measured, so these are upper bounds. In one run on this laptop the
+  wallpaper's own measurement kept every World at the size it starts at:
+  the cathedral, the two gardens and the Library at three quarters, the
+  others at full size. With a World drawn 2 to 12 times a second in calm
+  weather, that keeps the graphics busy between 1 and 13 percent of the
+  time at night; in rain, at 30 a second and never above three quarters
+  size, a quarter to four tenths of it. Qt shows each new drawing with a
+  second, empty frame, so the screen is refreshed twice for each. Processor
+  use and battery life have not been measured.
+- **Without any graphics card** the World is held still. The wallpaper times
+  its frames, and where even the half size cannot be drawn at pace it draws
+  the World once, and again only when the sky has moved on (every two
+  minutes); every quarter of an hour it measures again. The `desktop` test
+  runs on such a machine (4 virtual processors, the screen drawn in
+  software, 1280x800) and prints what Plasma's shell used over 60 seconds;
+  the number of this version is in the test's log and not yet here. The
+  version before, which drew thirty times a second whatever the machine,
+  used 1.6 to 2.3 processor cores there.
 - **Memory**: the test machine runs the desktop in 4 GiB.
 - **Disk**: the Tlonix test system is 7.6 GiB (`nix path-info -Sh`), against
   1.0 GiB for the plain machine without a desktop it was switched from.
   Nearly all of that is Plasma. NixOS keeps the earlier system as well.
-- **The sky itself** is 405 KiB installed and depends on nothing but the Qt
+- **The sky itself** is 1.1 MiB installed, the eight Worlds and their small
+  pictures for the settings page included, and depends on nothing but the Qt
   and Plasma already on a Plasma desktop.
 - **The switch** from a plain NixOS to Tlonix took one to two minutes on the
   test machine with every package already there. On a real machine the time
@@ -310,7 +378,10 @@ commands on the left are the ones to type on a machine that runs Tlonix; the
 | One network call, to one address | `nix build github:bitbaum/tlonix#checks.x86_64-linux.ledger && cat result` | `ledger` |
 | A place is rounded to 0.1 degree; no place, no sky | | `options`, `look`, `preview` |
 | The Sun and the Moon are where an ephemeris says | `nix build github:bitbaum/tlonix#checks.x86_64-linux.astro && cat result` | `astro` |
-| The shader is compiled from source and draws | | `sky`, `preview` |
+| The shaders are compiled from source and draw: the sky, and every World at dusk and at night | | `sky`, `preview` |
+| Today's World is the same one on the desktop and on the website, every day | `nix build github:bitbaum/tlonix#checks.x86_64-linux.worlds && cat result` | `worlds` |
+| A World is lit on the desktop as it is on the website | | `worlds` |
+| The colour schemes' text can be read: 7:1 on every surface, 4.5:1 for the gold as text and for text on the gold | | `look` (the build of the schemes fails otherwise) |
 | The archive installs with `kpackagetool6`, and with `nix run` | | `sky-install`, and `nix run .#install-sky` on Ubuntu |
 | On a Plasma without Tlonix, the installer installs, selects and removes the sky | | `desktop` |
 | A plain NixOS becomes Tlonix by the documented commands | | `becomes` |
@@ -338,7 +409,14 @@ commands on the left are the ones to type on a machine that runs Tlonix; the
   reading the code (`ledger`), the drawing of each weather by `preview`.
 - **The boot menu** is NixOS's own and is not part of our tests (the test
   machines start without one).
-- **No graphics-card measurement** yet (see "What it costs").
+- **One graphics card measured**, an integrated one, and neither processor
+  use nor battery life on it (see "What it costs"). On a card much slower
+  the wallpaper steps down to fewer pixels by its own measurement; that
+  stepping is tried here only on a machine with no graphics card at all,
+  where it ends, as it should, in a World held still.
+- **The pointer's rest on a molecule** shows its name in the wallpaper drawn
+  by itself; whether Plasma's desktop passes the pointer through to the
+  wallpaper has not been tried.
 - **Nix fetches the whole repository**, about 100 MB, nearly all of it the
   website that lives beside `distro/`. The Nix code is under 1 MB.
 
@@ -348,9 +426,13 @@ commands on the left are the ones to type on a machine that runs Tlonix; the
 flake.nix, flake.lock     the flake (repository root); NixOS 26.11, pinned
 distro/modules/tlonix.nix the module
 distro/pkgs/sky/          the wallpaper: package/ is the Plasma package as it
-                          is installed; default.nix compiles its shader with
+                          is installed; default.nix compiles the shaders with
                           qsb and builds the time zone table (make-zones.py);
                           plasmoid.nix is the archive; install.nix the installer
+distro/worlds/            the Worlds and the sky's own shader: a copy of the
+                          website's worlds/ folder (its shader library, its
+                          build tool, the registered Worlds), refreshed by
+                          sync.sh and never edited here
 distro/pkgs/look/         the colour schemes (generated from Breeze by
                           make-schemes.py, contrast checked), tlonix-look.py,
                           and the script Plasma runs once per person
@@ -359,8 +441,11 @@ distro/tests/             the checks
 distro/ci/install-nix.sh  how the workflow installs Nix on a GitHub runner
 ```
 
-The moon picture (`art/moon.png`) is made by `pkgs/sky/make-moon.py`; the
-emblem (`art/emblem.svg`) is the project's own. Nothing else is included.
+Everything drawn is made in code, here or on the website: the sky, the Moon
+and the Worlds are shaders, the molecules are structures computed with RDKit
+(`contents/ui/molecules.js`, written by `worlds/sync.sh`), and the emblem
+(`art/emblem.svg`) is the project's own. No picture from anywhere else is
+included.
 
 ## Run the checks
 
@@ -369,6 +454,7 @@ nix flake check --all-systems --no-build         # everything evaluates
 nix build .#sky .#sky-plasmoid .#install-sky .#look
 nix build .#checks.x86_64-linux.astro && cat result
 nix build .#checks.x86_64-linux.ledger && cat result
+nix build .#checks.x86_64-linux.worlds && cat result
 nix build .#checks.x86_64-linux.preview          # result/*.png: the sky, drawn
 nix build .#checks.x86_64-linux.desktop -L       # boots a machine; result/*.png
 nix build .#checks.x86_64-linux.becomes -L       # a plain NixOS becomes Tlonix
@@ -377,7 +463,9 @@ nix build .#checks.x86_64-linux.becomes -L       # a plain NixOS becomes Tlonix
 The others are `sky-install`, `look` and `options`. The two that boot a
 machine need KVM (`ls /dev/kvm`) and take a few minutes each.
 
-`preview` draws a day, a night, a snowfall, a southern sky, the settings
-page and the "no place" notice without a graphics card;
-`pkgs/sky/preview.qml` is the program it uses, and its first lines say how to
-draw any other moment, weather and place with it.
+`preview` draws a day, a night, a snowfall and a southern sky under the
+World of each of those days, then every World at dusk and at night, the sky
+alone, rain over a World, the settings page and the "no place" notice, all
+without a graphics card; `pkgs/sky/preview.qml` is the program it uses, and
+its first lines say how to draw any other moment, weather, place and World
+with it.

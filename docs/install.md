@@ -13,7 +13,8 @@ Two things you can use today:
   colours that are light by day and dark by night, switched by the sun.
 - **The sky by itself.** The wallpaper works on any Linux with a Plasma 6
   desktop. It draws the Sun, the Moon, the stars and the weather over the
-  place you are in.
+  place you are in, and under them a World: a place that does not exist,
+  lit by your sky. There are eight, and each day has its own.
 
 ## What 0.1 is not
 
@@ -106,8 +107,9 @@ nix run github:bitbaum/tlonix#install-sky -- remove
 If Nix answers that `nix-command` or `flakes` is disabled, put
 `--extra-experimental-features 'nix-command flakes'` after the word `nix`.
 
-In the wallpaper's settings you can give a place by hand and switch the
-weather off.
+In the wallpaper's settings you can keep one World instead of each day's
+own, or have the sky alone; give a place by hand; and switch the weather
+off.
 
 ## Check it
 
@@ -215,8 +217,9 @@ It is a drawing and not a planetarium. The Sun and the Moon are at their
 real height and on their real side of the sky, on a scale that fits a
 screen. The bending of light near the horizon is not modelled, so the real
 Sun rises a few minutes before the drawn one. The stars are 66 bright ones
-with their constellation figures, placed for your place and the hour. There
-are no planets.
+with their constellation figures, placed for your place and the hour; the
+faint ones around them are a pattern. There are no planets. The World under
+the sky is imagined: only its light and its weather are yours.
 
 If your time zone names no city, such as UTC, Tlonix has no place for you.
 It then guesses nothing: the wallpaper says that it has no place and asks

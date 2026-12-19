@@ -90,12 +90,14 @@ jobs:
             ".#checks.${{ matrix.system }}.astro" \
             ".#checks.${{ matrix.system }}.options" \
             ".#checks.${{ matrix.system }}.ledger" \
+            ".#checks.${{ matrix.system }}.worlds" \
             ".#checks.${{ matrix.system }}.preview" --no-link
           nix build ".#checks.${{ matrix.system }}.preview" -o preview
           nix build .#sky-plasmoid -o plasmoid
           # The measured numbers the README quotes.
           cat "$(nix build ".#checks.${{ matrix.system }}.astro" --no-link --print-out-paths)"
           cat "$(nix build ".#checks.${{ matrix.system }}.ledger" --no-link --print-out-paths)"
+          cat "$(nix build ".#checks.${{ matrix.system }}.worlds" --no-link --print-out-paths)"
 
       # The command a person on another distribution types, run on one.
       - name: Install the sky for this user, as a stranger would

@@ -17,8 +17,16 @@
   nixpkgs,
 }:
 
+let
+  # The Worlds the wallpaper is built from: every folder of distro/worlds that
+  # holds a manifest (sync.sh copies only registered ones).
+  worldIds = lib.filter (name: builtins.pathExists (../worlds + "/${name}/manifest.json")) (
+    lib.attrNames (builtins.readDir ../worlds)
+  );
+in
 {
-  # The wallpaper builds: the shader compiles and the time zone table is made.
+  # The wallpaper builds: every shader compiles (the sky's and each World's)
+  # and the time zone table is made.
   sky = packages.sky;
 
   # The archive is what kpackagetool6 accepts, and the installer that
@@ -46,6 +54,9 @@
         kpackagetool6 --type Plasma/Wallpaper --install $archive
         kpackagetool6 --type Plasma/Wallpaper --list | grep -qx $id
         test -s $XDG_DATA_HOME/plasma/wallpapers/$id/contents/shaders/sky.frag.qsb
+        for world in ${lib.concatStringsSep " " worldIds}; do
+          test -s $XDG_DATA_HOME/plasma/wallpapers/$id/contents/worlds/$world.frag.qsb
+        done
         kpackagetool6 --type Plasma/Wallpaper --remove $id
         test ! -e $XDG_DATA_HOME/plasma/wallpapers/$id
 
@@ -240,6 +251,9 @@
     pkgs.runCommand "tlonix-options-check" { } ''
       grep -q 'name="AutoLocation" type="Bool"><default>true<' ${xml plain.tlonix.packages.sky}
       grep -q 'name="Weather" type="Bool"><default>true<' ${xml plain.tlonix.packages.sky}
+      # Nothing chosen: today's World, at whatever detail this computer draws easily.
+      grep -q 'name="World" type="String"><default>today<' ${xml plain.tlonix.packages.sky}
+      grep -q 'name="Quality" type="Int"><default>-1<' ${xml plain.tlonix.packages.sky}
 
       grep -q 'name="AutoLocation" type="Bool"><default>false<' ${xml placed.tlonix.packages.sky}
       grep -q 'name="Latitude" type="Double"><default>38.7' ${xml placed.tlonix.packages.sky}
@@ -253,10 +267,74 @@
       touch $out
     '';
 
-  # The sky really draws: the compiled shader is loaded by Qt and renders a
-  # day, a night and a snowfall without a graphics card; the settings page
-  # loads; and so does what is shown when no place is known. The pictures
-  # are the result: result/*.png.
+  # The Worlds on the desktop are the website's: the pinned sources pass
+  # their own build tool's checks; the light model the wallpaper runs
+  # (SkyState.js, in QML's engine) gives the same numbers as the site's
+  # (lib/skystate.js, in node) for 200 random skies; and today's World is the
+  # same World by both copies of the rule, for every day of four years. The
+  # World of each of the next days is the result: cat result
+  worlds =
+    pkgs.runCommand "tlonix-worlds-check"
+      {
+        nativeBuildInputs = [
+          pkgs.nodejs
+          pkgs.kdePackages.qtdeclarative # qml
+        ];
+        buildInputs = [ pkgs.kdePackages.qtbase ];
+        QML_IMPORT_PATH = "${pkgs.kdePackages.qtdeclarative}/lib/qt-6/qml";
+        QT_QPA_PLATFORM = "offscreen";
+        LC_ALL = "C.UTF-8";
+        QT_FORCE_STDERR_LOGGING = "1";
+        QT_MESSAGE_PATTERN = "%{message}";
+      }
+      ''
+        export HOME=$TMPDIR WORLDS_TMP=$TMPDIR
+        plugin=${packages.sky}/share/plasma/wallpapers/${packages.sky.pluginId}
+        cp -r ${../worlds} worlds && chmod -R u+w worlds
+
+        # 1. the sources are sound, and the copies made for QML are the ones these sources give
+        node worlds/tools/build.mjs --check | tee built
+        if grep -v '^ok ' built | grep -q .; then exit 1; fi
+        cmp worlds/qml/SkyState.js $plugin/contents/ui/SkyState.js
+
+        # 2. one light model, two engines
+        node worlds/tools/qml-parity.mjs | tee parity
+        grep -q 'parity: ok' parity
+
+        # 3. one rule for today's World, two engines; every World has its turn
+        mkdir -p work/contents && cp -r $plugin/contents/ui work/contents/ui
+        cp ${./today-check.qml} work/today-check.qml
+        first=20454 days=1461   # 2026-01-01 and the four years after it
+        (cd work && qml --apptype core today-check.qml -- $first $days) > desktop 2>&1 || { cat desktop; exit 1; }
+        node --input-type=module -e "
+          import { worldOfDay } from '$PWD/worlds/index.js';
+          import { REGISTRY } from '$PWD/worlds/registry.js';
+          const out = [];
+          for (let day = $first; day < $first + $days; day++) out.push(worldOfDay(new Date(day * 86400000 + 43200000), REGISTRY.worlds).id);
+          console.log(out.join(' '));
+        " > site
+        cmp site desktop
+        for world in ${lib.concatStringsSep " " worldIds}; do
+          grep -qw "$world" desktop
+          test -s $plugin/contents/worlds/$world.frag.qsb
+          test -s $plugin/contents/worlds/$world.jpg
+        done
+        test "$(tr ' ' '\n' < desktop | sort -u | wc -l)" = ${toString (lib.length worldIds)}
+
+        {
+          echo "${toString (lib.length worldIds)} Worlds: ${lib.concatStringsSep ", " worldIds}"
+          tail -1 parity
+          echo "Today's World by the site's rule and by the desktop's: the same on each of $days days."
+          echo "How often each came up in them:"
+          tr ' ' '\n' < desktop | sort | uniq -c
+        } > $out
+      '';
+
+  # The sky really draws: the compiled shaders are loaded by Qt and render a
+  # day, a night and a snowfall without a graphics card, then every World at
+  # dusk and at night, the sky alone, and rain over a World; the settings
+  # page loads; and so does what is shown when no place is known. The
+  # pictures are the result: result/*.png.
   preview =
     pkgs.runCommand "tlonix-sky-preview"
       {
@@ -300,21 +378,36 @@
 
         ok() {
           cat log
-          if grep -Eq 'the shader did not load|is not a type|is not installed|ReferenceError|TypeError|Cannot assign|failed to load|Error decoding' log; then
+          if grep -Eq 'did not load|is not a type|is not installed|ReferenceError|TypeError|Cannot assign|failed to load|Error decoding|does not have a matching property|Unable to assign' log; then
             echo "the log above names a failure"
             exit 1
           fi
           test -s "$1"
         }
+        # shot <name> <moment> <weather> <latitude> <longitude> [World]: no World named is that day's own
         shot() {
-          timeout 120 qml preview.qml -- "$out/$1.png" "$2" "$3" 1280 800 "$4" "$5" >log 2>&1 || { cat log $TMPDIR/xvfb.log; exit 1; }
+          timeout 300 qml preview.qml -- "$out/$1.png" "$2" "$3" 1280 800 "$4" "$5" - ''${6:-today} >log 2>&1 || { cat log $TMPDIR/xvfb.log; exit 1; }
           grep -q 'Tlonix Sky: the shader is running' log
+          # the World asked for is the one that was drawn
+          case "''${6:-today}" in
+            today) grep -Eq 'Tlonix Sky preview: (${lib.concatStringsSep "|" worldIds})' log ;;
+            none) grep -q 'Tlonix Sky preview: no World' log ;;
+            *) grep -q "Tlonix Sky preview: $6" log ;;
+          esac
           ok "$out/$1.png"
         }
         shot day   2026-06-21T12:00:00Z clear  38.7  -9.1
         shot night 2026-01-15T23:30:00Z clear  38.7  -9.1
         shot snow  2026-01-15T09:00:00Z snow   60.2  24.9
         shot south 2026-12-21T05:00:00Z clouds -33.9 151.2
+
+        # Every World under the same sky: a winter dusk and the night after it, the Moon up.
+        for world in ${lib.concatStringsSep " " worldIds}; do
+          shot world-$world-dusk  2026-12-18T15:50:00Z clear 47.4 8.5 $world
+          shot world-$world-night 2026-12-18T21:30:00Z clear 47.4 8.5 $world
+        done
+        shot sky-alone  2026-12-18T21:30:00Z clear 47.4 8.5 none
+        shot world-rain 2026-12-18T21:30:00Z rain  47.4 8.5 lake
 
         timeout 120 qml settings-page.qml -- "$out/settings.png" >log 2>&1 || { cat log; exit 1; }
         ok "$out/settings.png"
