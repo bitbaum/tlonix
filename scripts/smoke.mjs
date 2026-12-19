@@ -80,6 +80,21 @@ async function run() {
   expect("/technology is revalidated", withoutExt.headers.get("cache-control") === "no-cache");
   expect("/index.html is 200", (await get("/index.html")).status === 200);
 
+  // ---- translated sites: /de is de/index.html, /de/technology is its page
+  const locales = JSON.parse(readFileSync(join(ROOT, "site", "i18n", "locales.json"), "utf8"))
+    .map((l) => l.code)
+    .filter((c) => c !== "en");
+  for (const code of locales) {
+    const root = await get(`/${code}`);
+    const rootBody = Buffer.from(await root.arrayBuffer());
+    expect(`/${code} is 200`, root.status === 200, String(root.status));
+    expect(
+      `/${code} is site/${code}/index.html`,
+      rootBody.equals(readFileSync(join(ROOT, "site", code, "index.html"))),
+    );
+    expect(`/${code}/technology is 200`, (await get(`/${code}/technology`)).status === 200);
+  }
+
   // ---- assets
   const css = await get("/style.css");
   expect("/style.css is css", /^text\/css/.test(css.headers.get("content-type") ?? ""));
