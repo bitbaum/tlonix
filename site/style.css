@@ -180,9 +180,9 @@ main > section:last-of-type { padding-bottom: var(--space-section); }
   font: 400 var(--step--1)/1 var(--font-mono); letter-spacing: 0.06em; color: var(--color-text-faint);
 }
 .sh .n { color: var(--color-accent-text); }
-.sh .t { color: var(--color-text-muted); text-transform: uppercase; letter-spacing: 0.12em; font-size: var(--step--2); }
+.sh .t { color: var(--color-text-muted); text-transform: uppercase; letter-spacing: 0.12em; font-size: var(--step--2); min-width: 0; overflow-wrap: anywhere; hyphens: auto; }
 .sh .rule { flex: 1; height: 1px; background: linear-gradient(to right, var(--color-line-strong), var(--color-line) 60%, transparent); }
-.sh .st { flex: 0 1 auto; min-width: 0; }
+.sh .st { flex: 0 1 auto; min-width: min-content; } /* its longest word stays whole; the name beside it gives way */
 :root[dir="rtl"] .sh .rule { background: linear-gradient(to left, var(--color-line-strong), var(--color-line) 60%, transparent); }
 .title { font-size: var(--step-3); font-weight: 300; letter-spacing: -0.04em; line-height: 1.02; max-width: 18ch; text-wrap: balance; }
 .title .soft { color: var(--color-text-faint); }
@@ -693,9 +693,11 @@ html:not(.can-ask) .how-ask { display: none; } /* only with the guide switched o
 .brand { display: inline-flex; align-items: center; min-height: 2.75rem; color: var(--ink-1); text-decoration: none; transition: opacity 0.6s var(--ease), transform 0.6s var(--ease); }
 .brand::after { content: none !important; }
 .brand { gap: 0.6rem; }
-.wordmark { display: block; height: 1.15rem; width: auto; }   /* cap height ≈ 15px */
+.wordmark { /* --wm is the box the letters had before the umlaut; the dots rise above it into the margin */
+  --wm: 1.15rem; display: block; width: auto; height: calc(var(--wm) * 1.2284); margin-block-start: calc(var(--wm) * -0.2284);
+}
 .mark { display: block; width: 1.9rem; height: 1.9rem; }
-@media (max-width: 420px) { .top .wordmark { height: 0.95rem; } }
+@media (max-width: 420px) { .top .wordmark { --wm: 0.95rem; } }
 /* the large logo (hero, footer): the emblem, a spiral of spirals, as a mask in the ink of the hour */
 /* the emblem, a rotorelief: discs whose centres walk a spiral inward. Turning slowly, it shows its depth. */
 .emblem { display: block; width: 100%; height: 100%; color: var(--ink-1); }
@@ -754,7 +756,7 @@ html:not(.can-ask) .how-ask { display: none; } /* only with the guide switched o
 .hero { position: relative; min-height: min(100svh, 1100px); display: grid; align-items: end; overflow: hidden; isolation: isolate; padding-block: 7rem 9.5rem; }
 .hero-words { position: relative; }
 .hero h1 { margin: 0; line-height: 0; color: var(--ink-1); }
-.hero-mark { width: clamp(15rem, 9rem + 24vw, 34rem); height: auto; display: block; overflow: visible; }
+.hero-mark { --hm: clamp(15rem, 9rem + 24vw, 34rem); width: var(--hm); height: auto; display: block; overflow: visible; margin-block-start: calc(var(--hm) * -0.0361); } /* the umlaut's dots rise into the space above */
 .hero-line { margin-top: var(--space-3); font: 300 var(--step-2)/1.2 var(--font-sans); letter-spacing: -0.02em; color: var(--ink-1); max-width: 30ch; text-wrap: balance; }
 .hero-world { display: inline-flex; align-items: center; min-height: 44px; margin-top: var(--space-2); font: 400 var(--step--2)/1.2 var(--font-mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-3); text-decoration: none; }
 .hero-world i { margin-inline-start: 0.6em; font: italic 400 var(--step-0)/1.2 var(--font-serif); letter-spacing: 0; text-transform: none; color: var(--ink-2); }
@@ -884,7 +886,7 @@ html:not(.can-ask) .how-ask { display: none; } /* only with the guide switched o
 .foot-logo:hover, .foot-logo:focus-visible { color: var(--color-text); }
 .emblem-wrap { position: relative; flex: none; width: 4.5rem; height: 4.5rem; }
 .emblem-wrap .emblem { color: var(--ink-2); }
-.foot-logo .wordmark { height: 1.4rem; }
+.foot-logo .wordmark { --wm: 1.4rem; }
 .foot-music summary { cursor: pointer; min-height: 2.75rem; display: inline-flex; align-items: center; }
 .foot-music ul { list-style: none; display: grid; gap: 0.3rem; margin-top: 0.4rem; }
 .foot-music a { color: var(--color-text-muted); }

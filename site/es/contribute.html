@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="es" dir="ltr" data-locale="es" class="no-js">
+<head>
+<base href="../">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Contribuir · Tlonix</title>
+<meta name="description" content="Cómo ayudar a escribir Tlonix: el sitio web y su motor del cielo, módulos de Nix, arte para los Mundos, música, traducciones, pruebas en tu propio portátil, documentación e ideas. Cómo viaja un cambio, cómo nos tratamos y las licencias.">
+<meta name="theme-color" content="#040405">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="img/brand/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="img/brand/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Contribuir · Tlonix">
+<meta property="og:description" content="Cómo ayudar a escribir Tlonix: código, módulos de Nix, arte para los Mundos, música, traducciones, pruebas en tu propio portátil, documentación e ideas.">
+<meta property="og:url" content="https://tlonix.orangecat.ch/es/contribute.html">
+<!-- i18n: the same page in each language -->
+<link rel="alternate" hreflang="en" href="https://tlonix.orangecat.ch/contribute.html">
+<link rel="alternate" hreflang="de" href="https://tlonix.orangecat.ch/de/contribute.html">
+<link rel="alternate" hreflang="fr" href="https://tlonix.orangecat.ch/fr/contribute.html">
+<link rel="alternate" hreflang="es" href="https://tlonix.orangecat.ch/es/contribute.html">
+<link rel="alternate" hreflang="pt-BR" href="https://tlonix.orangecat.ch/pt-BR/contribute.html">
+<link rel="alternate" hreflang="x-default" href="https://tlonix.orangecat.ch/contribute.html">
+<meta property="og:image" content="https://tlonix.orangecat.ch/img/brand/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="El logotipo de Tlonix sobre un cielo nocturno calculado">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="css/sky.css">
+<script src="brand.js"></script>
+<script src="js/tz-places.js"></script>
+<script src="js/astro.js"></script>
+<script src="js/theme.js"></script>
+<script>document.documentElement.classList.replace("no-js", "js")</script>
+<script src="es/messages.js" defer></script>
+<script src="js/common.js" defer></script>
+<script src="js/music.js" defer></script>
+<script src="js/sky-spec.js" defer></script>
+<script src="js/molecules-data.js" defer></script>
+<script src="js/molecules.js" defer></script>
+<script src="js/place.js" defer></script>
+<script src="js/sky-data.js" defer></script>
+<script src="js/sky.js" defer></script>
+<script src="js/bio.js" defer></script>
+</head>
+<body>
+<noscript><nav class="wrap noscript-nav" aria-label="Páginas"><a href="es/index.html">Resumen</a> · <a href="es/sky.html">El cielo</a> · <a href="es/worlds.html">Mundos</a> · <a href="es/guide.html">El guía</a> · <a href="es/hardware.html">Hardware</a> · <a href="es/orbis.html">El Orbis</a> · <a href="es/spiral.html">La espiral</a> · <a href="es/technology.html">Cómo funciona</a> · <a href="es/whitepaper.html">Documento técnico</a> · <a href="es/manual.html">Manual</a> · <a href="es/glossary.html">Glosario</a> · <a href="es/mission.html">Misión</a> · <a href="es/thesis.html">Hacia dónde va</a> · <a href="es/library.html">Biblioteca</a> · <a href="es/install.html">Instalar</a> · <a href="es/log.html">Registro</a></nav></noscript>
+
+<main id="main">
+
+<section class="band-top" aria-labelledby="page-title">
+  <div class="sky" data-sky="band" aria-hidden="true"></div>
+  <div class="art" aria-hidden="true"><canvas class="bio" data-piece="forks" data-seed="9"></canvas></div>
+  <div class="wrap">
+    <p class="eyebrow"><span>Contribuir</span><span class="sep" aria-hidden="true"></span><span>Únete</span></p>
+    <h1 id="page-title">Añade una línea. <em>El mundo todavía se está escribiendo.</em></h1>
+    <p class="lede"><span data-os></span> está en sus comienzos: las ideas van más adelantadas que el código. Es un buen momento para llegar, porque lo que se escribe ahora decide aquello a partir de lo que crece el resto. Aquí está lo que está abierto, lo que más ayudaría, cómo viaja un cambio y cómo nos tratamos mientras tanto.</p>
+  </div>
+</section>
+
+<section id="open" aria-labelledby="open-title" data-index="Abierto">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">01</span><span class="t">Qué está abierto</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="open-title">Un repositorio hoy. <span class="soft">Más a medida que el portátil se convierta en una distribución.</span></h2>
+    <div class="split">
+      <div class="reveal">
+        <p class="body">El repositorio público, <a href="https://github.com/bitbaum/tlonix">bitbaum/tlonix</a>, contiene este sitio web: HTML, CSS y JavaScript sin más, sin paso de construcción, el motor del cielo que dibuja las estrellas sobre cada página y el servidor detrás de su tiempo, sus suscripciones y su guía (una aplicación Next.js con una base de datos Postgres). <span class="st st-today">funciona hoy</span></p>
+        <p class="body" data-gap="s">La distribución está en el mismo repositorio: la versión 0.1 es un módulo de NixOS que cualquiera puede importar, con el cielo como fondo de pantalla de Plasma, y tres comandos <a href="es/install.html">la instalan</a>. <span class="st st-today">funciona hoy</span> Una imagen de instalación para una computadora vacía es lo siguiente en la <a href="es/mission.html#roadmap">hoja de ruta</a>. <span class="st st-plan">planeado</span></p>
+      </div>
+      <div class="reveal">
+        <ul class="limits">
+          <li><b>Las preguntas y las ideas</b> también son issues. Todavía no hay foro; un issue con la etiqueta <i>question</i> es el lugar adecuado.</li>
+          <li><b>Nada es demasiado pequeño.</b> Una frase incorrecta o poco clara es un error, y también lo es una página difícil de usar con teclado o con un lector de pantalla.</li>
+          <li><b>Pregunta antes de algo grande.</b> Un issue breve primero te ahorra una semana dedicada a una dirección que no se va a fusionar.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="ways" aria-labelledby="ways-title" data-index="Formas">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">02</span><span class="t">Formas de ayudar</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="ways-title">Ocho puertas. <span class="soft">Cada una da a un issue que puedes escribir ahora.</span></h2>
+    <div class="doors">
+      <a class="reveal" href="https://github.com/bitbaum/tlonix/issues/new?labels=enhancement"><span class="dn">Código</span><h3>El sitio y su cielo</h3><p>El motor del cielo calcula el sol, la luna, los cinco planetas brillantes, 9096 estrellas de catálogo con las 88 constelaciones y la Vía Láctea en un canvas. Siempre puede ser más fiel, y más ligero. <span class="st st-today">funciona hoy</span></p></a>
+      <a class="reveal" href="https://github.com/bitbaum/tlonix/issues/new?labels=enhancement&amp;title=Module%3A%20"><span class="dn">Nix</span><h3>Módulos y valores por defecto</h3><p>¿Qué valores por defecto debería recibir cada máquina, y cuáles son de una sola persona? Propuestas ahora; pull requests cuando exista el módulo compartido. <span class="st st-plan">planeado</span></p></a>
+      <a class="reveal" href="https://github.com/bitbaum/tlonix/issues/new?labels=enhancement&amp;title=World%3A%20"><span class="dn">Mundos</span><h3>Lugares pintados</h3><p>Un Mundo es una pintura que el cielo real vuelve a iluminar. Cada uno necesita su imagen, su fuente y su licencia registradas al lado. Solo obra propia. <span class="st st-dev">en desarrollo</span></p></a>
+      <a class="reveal" href="https://github.com/bitbaum/tlonix/issues/new?labels=enhancement&amp;title=Music%3A%20"><span class="dn">Música</span><h3>Grabaciones</h3><p>Interpretaciones de dominio público o con licencia abierta, con el nombre del intérprete y la fuente anotados, como en los créditos del sitio.</p></a>
+      <a class="reveal" href="https://github.com/bitbaum/tlonix/issues/new?labels=enhancement&amp;title=Translation%3A%20"><span class="dn">Idiomas</span><h3>Traducciones</h3><p>El sitio está en inglés, alemán, francés, español y portugués de Brasil. Todos menos el inglés se tradujeron por máquina y esperan a un hablante nativo: si lees uno, dinos dónde está mal. Para otro idioma, di cuál, y dónde cuesta trasladar el inglés.</p></a>
+      <a class="reveal" href="https://github.com/bitbaum/tlonix/issues/new?labels=bug&amp;title=Hardware%3A%20"><span class="dn">Hardware</span><h3>Tu portátil</h3><p>Instálalo en tu máquina con el manual e informa de las partes que suelen fallar: la suspensión, el wifi, el panel táctil, las pantallas externas, la batería. La lista de modelos solo crece comprobando.</p></a>
+      <a class="reveal" href="https://github.com/bitbaum/tlonix/issues/new?labels=documentation"><span class="dn">Palabras</span><h3>Documentación</h3><p>El manual y el documento técnico intentan explicar cosas difíciles de forma sencilla. Donde fallen, dinos dónde dejaste de entender.</p></a>
+      <a class="reveal" href="https://github.com/bitbaum/tlonix/issues/new?labels=question"><span class="dn">Ideas</span><h3>En qué debería convertirse</h3><p>Mucho de lo que hay en este sitio está marcado como <span class="st st-idea">idea</span>. Discute cualquiera de ellas, o trae una tuya.</p></a>
+    </div>
+  </div>
+</section>
+
+<section id="first" aria-labelledby="first-title" data-index="Primero">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">03</span><span class="t">Buenos primeros issues</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="first-title">Pequeños, reales y útiles desde el primer día.</h2>
+    <p class="intro reveal">Los issues adecuados para una primera contribución llevan la etiqueta <a href="https://github.com/bitbaum/tlonix/issues?q=is%3Aopen+label%3A%22good+first+issue%22">good first issue</a>. Hasta que esa lista se llene, cada uno de estos merece un issue propio, y no necesita más que un navegador:</p>
+    <ol class="flow reveal">
+      <li><b>Mira arriba esta noche.</b><span>Abre la primera página de noche y compara sus constelaciones con el cielo real, o con un mapa estelar para tu lugar. Dinos dónde no coincide.</span></li>
+      <li><b>Escucha una página.</b><span>Lee una página con un lector de pantalla o solo con el teclado. Anota cada lugar en el que te perdiste y etiquétalo como <i>accessibility</i>.</span></li>
+      <li><b>Lee una sección con atención.</b><span>Elige una sección del manual y compárala con lo que hace tu máquina. Un comando que falla tal como está escrito es un error.</span></li>
+      <li><b>Prueba un momento.</b><span>Añade <code>?at=2026-12-21T16:30</code> a cualquier dirección, con una fecha y una hora que recuerdes, y mira si la luz y el cielo son correctos.</span></li>
+    </ol>
+  </div>
+</section>
+
+<section id="loop" aria-labelledby="loop-title" data-index="Ciclo">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">04</span><span class="t">Cómo viaja un cambio</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="loop-title">Escrito, comprobado y luego real. <span class="soft">El mismo ciclo que el sistema usa consigo mismo.</span></h2>
+    <div class="steps-3">
+      <article class="reveal"><span class="k">Escríbelo</span><p>Un issue dice qué debería cambiar y por qué. Luego haz un fork del repositorio, crea una rama y cambia los archivos. Para el sitio, <code>npm start</code> lo sirve en <code>127.0.0.1:3000</code>.</p></article>
+      <article class="reveal"><span class="k">Compruébalo</span><p><code>npm run verify</code> ejecuta las mismas comprobaciones que hará el pull request: cada enlace local debe resolverse y las pruebas del servidor deben pasar. Mira tu cambio en una ventana del tamaño de un teléfono y en una ancha, de día y de noche (<code>?at=</code> mueve el reloj).</p></article>
+      <article class="reveal"><span class="k">Hazlo real</span><p>Abre un pull request. GitHub ejecuta las comprobaciones, una persona que mantiene el proyecto lo lee, y un cambio fusionado se despliega en este sitio por sí solo. Si alguna vez hay que deshacerlo, el historial guarda la versión anterior.</p></article>
+    </div>
+  </div>
+</section>
+
+<section id="conduct" aria-labelledby="conduct-title" data-index="Conducta">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">05</span><span class="t">Cómo nos tratamos</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="conduct-title">Un código de conducta lo bastante breve como para cumplirlo.</h2>
+    <div class="split">
+      <ul class="limits reveal">
+        <li><b>Sé amable, y supón lo mismo de los demás.</b> La mayoría de los desacuerdos son dos personas que saben cada una la mitad de algo.</li>
+        <li><b>Critica el trabajo, nunca a la persona.</b> Di qué está mal, por qué y qué sería mejor.</li>
+        <li><b>Todo el mundo es bienvenido al trabajo.</b> El acoso, los insultos y la discriminación por lo que alguien es no lo son, en ninguna forma ni lugar relacionado con el proyecto.</li>
+        <li><b>Respeta la privacidad.</b> Nunca publiques datos personales de otra persona, y deja los tuyos fuera de los registros y las capturas de pantalla.</li>
+      </ul>
+      <div class="reveal">
+        <p class="body">Si alguien incumple esto, usa la opción <i>Report content</i> de GitHub en el comentario o el issue, que llega a quienes mantienen el proyecto sin un hilo público. Pueden eliminar comentarios, cerrar hilos o bloquear una cuenta. Quien informa no se nombra.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="licence" aria-labelledby="licence-title" data-index="Licencia">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">06</span><span class="t">Licencia</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="licence-title">El código es público. <span class="soft">La licencia se está decidiendo.</span></h2>
+    <p class="intro reveal">El repositorio todavía no tiene archivo de licencia, y sin él lo que rige por defecto es «todos los derechos reservados». Propuesta, hasta que Cato decida: MIT para el código, CC BY 4.0 para los textos y los Mundos.</p>
+    <div class="mission-lines">
+      <article class="reveal"><span class="k">Código</span><p class="small">Propuesta: <a href="https://opensource.org/license/mit">MIT</a>: úsalo, cámbialo, véndelo, conserva el aviso. Una contribución se ofrecería en los mismos términos.</p></article>
+      <article class="reveal"><span class="k">Palabras y arte</span><p class="small">Propuesta: <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>: la documentación, las imágenes, los Mundos y el arte dibujado con código se podrían compartir y cambiar, citando la autoría.</p></article>
+      <article class="reveal"><span class="k">Lo que no hicimos nosotros</span><p class="small">Conserva su propia licencia: las fuentes, bajo la <a href="https://openfontlicense.org/">SIL Open Font License</a>; cada grabación, según lo escrito en <a href="audio/CREDITS.txt">audio/CREDITS.txt</a>.</p></article>
+    </div>
+    <div class="cta reveal" data-gap="5"><a class="btn primary" href="https://github.com/bitbaum/tlonix/issues">Abrir los issues</a> <a class="btn" href="https://github.com/bitbaum/tlonix">Leer el código</a></div>
+  </div>
+</section>
+
+</main>
+</body>
+</html>

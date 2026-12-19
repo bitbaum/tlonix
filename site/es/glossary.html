@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="es" dir="ltr" data-locale="es" class="no-js">
+<head>
+<base href="../">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Glosario · Tlonix</title>
+<meta name="description" content="Las palabras que usa este sitio, en lenguaje sencillo: flake, generación, reversión, el store, clausura, reproducible, el guía, el ciclo de cambio, el Orbis, los Mundos, el cielo, la reencarnación y el resto. Cada una con un enlace a donde se explica a fondo.">
+<meta name="theme-color" content="#040405">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="img/brand/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="img/brand/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Glosario · Tlonix">
+<meta property="og:description" content="Las palabras que usa este sitio, en lenguaje sencillo, cada una con un enlace a donde se explica a fondo.">
+<meta property="og:url" content="https://tlonix.orangecat.ch/es/glossary.html">
+<!-- i18n: the same page in each language -->
+<link rel="alternate" hreflang="en" href="https://tlonix.orangecat.ch/glossary.html">
+<link rel="alternate" hreflang="de" href="https://tlonix.orangecat.ch/de/glossary.html">
+<link rel="alternate" hreflang="fr" href="https://tlonix.orangecat.ch/fr/glossary.html">
+<link rel="alternate" hreflang="es" href="https://tlonix.orangecat.ch/es/glossary.html">
+<link rel="alternate" hreflang="pt-BR" href="https://tlonix.orangecat.ch/pt-BR/glossary.html">
+<link rel="alternate" hreflang="x-default" href="https://tlonix.orangecat.ch/glossary.html">
+<meta property="og:image" content="https://tlonix.orangecat.ch/img/brand/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="El logotipo de Tlonix sobre un cielo nocturno calculado">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="css/sky.css">
+<script src="brand.js"></script>
+<script src="js/tz-places.js"></script>
+<script src="js/astro.js"></script>
+<script src="js/theme.js"></script>
+<script>document.documentElement.classList.replace("no-js", "js")</script>
+<script src="es/messages.js" defer></script>
+<script src="js/common.js" defer></script>
+<script src="js/music.js" defer></script>
+<script src="js/sky-spec.js" defer></script>
+<script src="js/molecules-data.js" defer></script>
+<script src="js/molecules.js" defer></script>
+<script src="js/place.js" defer></script>
+<script src="js/sky-data.js" defer></script>
+<script src="js/sky.js" defer></script>
+</head>
+<body>
+<noscript><nav class="wrap noscript-nav" aria-label="Páginas"><a href="es/index.html">Resumen</a> · <a href="es/sky.html">El cielo</a> · <a href="es/worlds.html">Mundos</a> · <a href="es/guide.html">El guía</a> · <a href="es/hardware.html">Hardware</a> · <a href="es/orbis.html">El Orbis</a> · <a href="es/spiral.html">La espiral</a> · <a href="es/technology.html">Cómo funciona</a> · <a href="es/whitepaper.html">Documento técnico</a> · <a href="es/manual.html">Manual</a> · <a href="es/mission.html">Misión</a> · <a href="es/thesis.html">Hacia dónde va</a> · <a href="es/library.html">Biblioteca</a> · <a href="es/install.html">Instalar</a> · <a href="es/contribute.html">Contribuir</a> · <a href="es/log.html">Registro</a></nav></noscript>
+
+<main id="main">
+
+<section class="band-top" aria-labelledby="page-title">
+  <div class="sky" data-sky="band" data-mood="thin" aria-hidden="true"></div>
+  <div class="wrap">
+    <p class="eyebrow"><span>Glosario</span><span class="sep" aria-hidden="true"></span><span>Palabras</span></p>
+    <h1 id="page-title">Las palabras, en lenguaje sencillo. <em>Luego, lo hondo.</em></h1>
+    <p class="lede">Cada término que usa este sitio, dicho de forma sencilla, con un enlace a la página donde se explica como es debido. Si falta una palabra o una definición no tiene sentido, es un error: <a href="es/contribute.html">avísanos</a>.</p>
+  </div>
+</section>
+
+<section id="terms" aria-labelledby="terms-title" data-index="Términos">
+  <div class="wrap">
+    <h2 class="sr" id="terms-title">Términos</h2>
+    <dl class="gloss">
+      <div id="nixos"><dt>NixOS</dt><dd>Una distribución Linux en la que todo el sistema se describe en archivos de configuración y se construye a partir de ellos, en lugar de cambiarse pieza a pieza. <span data-os></span> está construido sobre ella. <a href="es/technology.html#layers">Las capas</a></dd></div>
+      <div id="nix"><dt>Nix</dt><dd>El gestor de paquetes que hay debajo de NixOS. Construye cada programa a partir de una receta exacta y mantiene cada resultado separado de los demás, así que instalar una cosa nunca rompe otra. <a href="es/whitepaper.html#store">Documento técnico: el store</a></dd></div>
+      <div id="declarative"><dt>Declarativo</dt><dd>Escribes lo que el sistema debe ser (estas aplicaciones, estos ajustes), no los pasos para llegar ahí. Las herramientas calculan los pasos. <a href="es/technology.html#layers">Cómo funciona</a></dd></div>
+      <div id="flake"><dt>Flake</dt><dd>La carpeta de archivos de texto que describe una máquina, más un archivo de bloqueo que fija la versión exacta de todo lo que usa. El mismo flake y el mismo archivo de bloqueo dan las mismas versiones de cada programa declarado en cualquier computadora x86-64. Cada máquina añade su propio archivo de hardware. Lo instalado fuera del flake (Flatpaks, extensiones del navegador) y tus datos no están en él. <a href="es/manual.html#flake">Manual: el flake</a></dd></div>
+      <div id="home-manager"><dt>Home Manager</dt><dd>La parte del flake que describe tu propia cuenta: tus aplicaciones, tus ajustes, tu escritorio. <a href="es/manual.html#flake">Manual: el flake</a></dd></div>
+      <div id="store"><dt>El store</dt><dd>La carpeta <code>/nix/store</code>, donde vive cada programa construido bajo un nombre que incluye una huella de todo aquello a partir de lo cual se construyó. Cambia cualquier ingrediente y el nombre cambia. <a href="es/whitepaper.html#store">Documento técnico: el store</a></dd></div>
+      <div id="hash"><dt>Hash</dt><dd>Una huella breve calculada a partir de unos datos. Los mismos datos dan siempre el mismo hash, y cualquier cambio da uno distinto, así que dos computadoras pueden comparar resultados en lugar de fiarse de la palabra de la otra. <a href="es/whitepaper.html#store">Documento técnico: el store</a></dd></div>
+      <div id="closure"><dt>Clausura</dt><dd>Un programa junto con todo lo que necesita para ejecutarse, hasta el fondo. Dos sistemas con la misma clausura ejecutan los mismos programas, construidos de la misma manera. <a href="es/whitepaper.html#store">Documento técnico: el store</a></dd></div>
+      <div id="reproducible"><dt>Reproducible</dt><dd>Construir dos veces la misma receta da los mismos bytes. La mayor parte de nixpkgs lo es; no toda. Es lo que permite que una máquina compruebe el trabajo de otra construyéndolo de nuevo. <a href="es/whitepaper.html#store">Documento técnico: reproducibilidad</a></dd></div>
+      <div id="generation"><dt>Generación</dt><dd>Una versión completa y arrancable del sistema. Cada cambio del sistema crea una nueva; las anteriores se quedan en el disco y en el menú de arranque hasta que se limpian (dos semanas en el portátil de referencia). <a href="es/technology.html#generations">Las generaciones</a></dd></div>
+      <div id="rollback"><dt>Reversión</dt><dd>Volver a la generación anterior: un comando, o una elección en el menú de arranque. No se reconstruye nada, y la versión más nueva también se queda. Tus archivos y los datos de tus programas no se tocan en ninguna de las dos direcciones. Restaura programas y ajustes, mientras exista la generación anterior; una migración de datos que ejecutó un servicio no se deshace. Tus propios archivos (documentos, fotos) necesitan instantáneas y una copia de seguridad, que están <span class="st st-plan">planeadas</span>; y lo que ocurrió fuera de la computadora, como un correo enviado, no se puede deshacer. <a href="es/whitepaper.html#generations">Documento técnico: generaciones</a></dd></div>
+      <div id="change-loop"><dt>El ciclo de cambio</dt><dd>Cómo se hace cada cambio: di lo que quieres, escribe el cambio, constrúyelo para demostrar que se construye, explica la diferencia, consigue el sí de una persona, cambia y luego comprueba el resultado. Si la evaluación o la construcción fallan, el sistema en ejecución no se toca; si el cambio falla a medias, el sistema puede quedar cambiado en parte, y volver por sí solo está <span class="st st-plan">planeado</span>. <a href="es/manual.html#change-loop">Manual: el ciclo de cambio</a></dd></div>
+      <div id="guide"><dt>El guía</dt><dd>Un asistente de IA que edita el flake por ti y sigue el ciclo de cambio: propone y construye, y tú apruebas. Planeado: una aprobación que su cuenta no pueda dar; hoy la barrera es la contraseña de <code>sudo</code> del propietario. Su nombre por defecto es Virgil; puedes cambiárselo. El ciclo funciona hoy a mano; la ventana del guía está <span class="st st-plan">planeada</span>. <a href="es/guide.html">El guía</a></dd></div>
+      <div id="sky"><dt>El cielo</dt><dd>El cielo de este sitio, calculado en tu navegador para tu lugar (deducido de tu zona horaria, o indicado por ti) y tu hora, con el tiempo. El fondo de pantalla del escritorio es una versión más sencilla, calculada para Zúrich hoy; se está llevando a la misma precisión. <a href="es/sky.html">El cielo</a></dd></div>
+      <div id="world"><dt>Mundo</dt><dd>Un paisaje que se muestra bajo el cielo real y es iluminado por él: cálido al atardecer, oscuro de noche. En el escritorio, uno al día; <span class="st st-dev">en desarrollo</span>. Ocho se dibujan en vivo en la página de Mundos. <a href="es/worlds.html#how">Mundos</a></dd></div>
+      <div id="reincarnation"><dt>Reencarnación</dt><dd>Devolver una máquina a la vida en hardware nuevo a partir de tres cosas que guardas: el flake, tus secretos cifrados y una copia de seguridad cifrada de tus datos. <span class="st st-plan">planeado</span> <a href="es/whitepaper.html#reincarnation">Documento técnico: reencarnación</a></dd></div>
+      <div id="orbis"><dt>El Orbis</dt><dd>Una idea de red de máquinas que construyen software unas para otras, comprueban los resultados de las otras por hash y liquidan cada trabajo con un pequeño pago. <span class="st st-idea">idea</span> <a href="es/orbis.html">El Orbis</a></dd></div>
+      <div id="lightning"><dt>Lightning</dt><dd>Una red para pagos de bitcoin pequeños y rápidos. El Orbis la usaría para pagar trabajos sueltos. <a href="es/orbis.html#market">El Orbis: el mercado</a></dd></div>
+      <div id="binary-cache"><dt>Caché binaria</dt><dd>Un servidor de programas ya construidos a partir de sus recetas, para que tu máquina pueda descargarlos en lugar de construirlos. Sus nombres (hashes) dicen a partir de qué deberían haberse construido, y la firma de la caché garantiza que así fue. <a href="es/whitepaper.html#trust">Documento técnico: confianza</a></dd></div>
+      <div id="polkit"><dt>polkit</dt><dd>La parte de Linux que pide permiso a una persona antes de que un programa haga algo privilegiado, como cambiar el sistema. Está previsto que la aprobación del guía pase por ella; hoy es la contraseña de <code>sudo</code> del propietario. <a href="es/whitepaper.html#safety">Documento técnico: seguridad</a></dd></div>
+      <div id="luks"><dt>LUKS</dt><dd>Cifrado de disco completo en Linux: sin tu frase de contraseña, el disco es ilegible. El portátil de referencia lo usa. <a href="es/manual.html#install">Manual: instalación</a></dd></div>
+      <div id="plasma"><dt>KDE Plasma</dt><dd>El escritorio: ventanas, panel, ajustes. <span data-os></span> usa Plasma 6 sobre Wayland, el sistema gráfico moderno. <a href="es/technology.html#layers">Las capas</a></dd></div>
+    </dl>
+  </div>
+</section>
+
+</main>
+</body>
+</html>

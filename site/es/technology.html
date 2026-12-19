@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="es" dir="ltr" data-locale="es" class="no-js">
+<head>
+<base href="../">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tecnología · Tlonix</title>
+<meta name="description" content="Cómo funciona Tlonix: cinco capas sobre NixOS, cada generación conservada y a un paso del presente, el store donde cada paquete lleva el nombre de cómo se hizo, qué viene por defecto y una comparación honesta.">
+<meta name="theme-color" content="#040405">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="img/brand/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="img/brand/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Tecnología · Tlonix">
+<meta property="og:description" content="Cómo funciona Tlonix: cinco capas sobre NixOS, cada generación conservada y a un paso del presente, el store donde cada paquete lleva el nombre de cómo se hizo, qué viene por defecto y una comparación honesta.">
+<meta property="og:url" content="https://tlonix.orangecat.ch/es/technology.html">
+<!-- i18n: the same page in each language -->
+<link rel="alternate" hreflang="en" href="https://tlonix.orangecat.ch/technology.html">
+<link rel="alternate" hreflang="de" href="https://tlonix.orangecat.ch/de/technology.html">
+<link rel="alternate" hreflang="fr" href="https://tlonix.orangecat.ch/fr/technology.html">
+<link rel="alternate" hreflang="es" href="https://tlonix.orangecat.ch/es/technology.html">
+<link rel="alternate" hreflang="pt-BR" href="https://tlonix.orangecat.ch/pt-BR/technology.html">
+<link rel="alternate" hreflang="x-default" href="https://tlonix.orangecat.ch/technology.html">
+<meta property="og:image" content="https://tlonix.orangecat.ch/img/brand/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="El logotipo de Tlonix sobre un cielo nocturno calculado">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="css/sky.css">
+<script src="brand.js"></script>
+<script src="js/tz-places.js"></script>
+<script src="js/astro.js"></script>
+<script src="js/theme.js"></script>
+<script>document.documentElement.classList.replace("no-js", "js")</script>
+<script src="es/messages.js" defer></script>
+<script src="js/common.js" defer></script>
+<script src="js/music.js" defer></script>
+<script src="js/sky-spec.js" defer></script>
+<script src="js/molecules-data.js" defer></script>
+<script src="js/molecules.js" defer></script>
+<script src="js/place.js" defer></script>
+<script src="js/sky-data.js" defer></script>
+<script src="js/sky.js" defer></script>
+<script src="js/demos.js" defer></script>
+<script src="js/compare.js" defer></script>
+<script src="js/bio.js" defer></script>
+<script src="js/spirals.js" defer></script>
+</head>
+<body>
+<noscript><nav class="wrap noscript-nav" aria-label="Páginas"><a href="es/index.html">Resumen</a> · <a href="es/sky.html">El cielo</a> · <a href="es/worlds.html">Mundos</a> · <a href="es/guide.html">El guía</a> · <a href="es/hardware.html">Hardware</a> · <a href="es/orbis.html">El Orbis</a> · <a href="es/spiral.html">La espiral</a> · <a href="es/whitepaper.html">Documento técnico</a> · <a href="es/manual.html">Manual</a> · <a href="es/glossary.html">Glosario</a> · <a href="es/mission.html">Misión</a> · <a href="es/thesis.html">Hacia dónde va</a> · <a href="es/library.html">Biblioteca</a> · <a href="es/install.html">Instalar</a> · <a href="es/contribute.html">Contribuir</a> · <a href="es/log.html">Registro</a></nav></noscript>
+
+<main id="main">
+
+<section class="band-top" aria-labelledby="page-title">
+  <div class="sky" data-sky="band" aria-hidden="true"></div>
+  <div class="art" aria-hidden="true"><canvas class="bio" data-piece="forks" data-seed="7"></canvas></div>
+  <div class="wrap">
+    <p class="eyebrow"><span>Tecnología</span><span class="sep" aria-hidden="true"></span><span>II</span></p>
+    <h1 id="page-title">Escrito. <em>Demostrado.</em> Reversible.</h1>
+    <p class="lede">La máquina por debajo: cinco capas sobre NixOS, una historia en la que se conserva cada versión del sistema, un store donde cada parte lleva el nombre de cómo se hizo, la lista exacta de lo que viene incluido y cómo se sitúa frente a los sistemas que ya conoces.</p>
+  </div>
+</section>
+
+<section id="layers" aria-labelledby="layers-title" data-index="Capas">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">01</span><span class="t">Las capas</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="layers-title">Cinco capas. <span class="soft">Quita las dos de arriba y sigue en pie.</span></h2>
+    <p class="intro reveal">Cada capa depende solo de las que tiene debajo. Señala una capa para encontrarla en el dibujo; cada una lleva su estado y, donde funciona hoy, un comando para comprobarlo.</p>
+    <div class="arch">
+      <figure class="arch-fig reveal" aria-hidden="true">
+        <svg viewBox="0 0 540 500" role="presentation">
+          <g class="grid"><line x1="30" y1="70" x2="30" y2="422"/><line x1="370" y1="70" x2="370" y2="422"/><line x1="200" y1="130" x2="200" y2="482"/></g>
+          <g class="plate" data-layer="1"><path class="edge" d="M30 422 L200 482 L370 422 L370 429 L200 489 L30 429 Z"/><path class="face" d="M30 422 L200 362 L370 422 L200 482 Z"/><text x="384" y="426">01 · HARDWARE</text></g>
+          <g class="plate" data-layer="2"><path class="edge" d="M30 334 L200 394 L370 334 L370 341 L200 401 L30 341 Z"/><path class="face" d="M30 334 L200 274 L370 334 L200 394 Z"/><text x="384" y="338">02 · NIXOS FLAKE</text></g>
+          <g class="plate" data-layer="3"><path class="edge" d="M30 246 L200 306 L370 246 L370 253 L200 313 L30 253 Z"/><path class="face" d="M30 246 L200 186 L370 246 L200 306 Z"/><text x="384" y="250">03 · MODULES</text></g>
+          <g class="plate" data-layer="4"><path class="edge" d="M30 158 L200 218 L370 158 L370 165 L200 225 L30 165 Z"/><path class="face" d="M30 158 L200 98 L370 158 L200 218 Z"/><text x="384" y="162">04 · THE GUIDE</text></g>
+          <g class="plate" data-layer="5"><path class="edge" d="M30 70 L200 130 L370 70 L370 77 L200 137 L30 77 Z"/><path class="face" d="M30 70 L200 10 L370 70 L200 130 Z"/><text x="384" y="74">05 · SERVICES</text></g>
+        </svg>
+        <figcaption>Quita la 05 y la 04 y lo que queda sigue siendo una computadora completa y reproducible.</figcaption>
+      </figure>
+      <ol class="layers reveal" reversed>
+        <li data-n="05" data-layer="5" tabindex="0">
+          <div class="row"><h3>Servicios, opcionales</h3><span class="st st-idea">idea</span></div>
+          <p>Inferencia, copia de seguridad cifrada, cómputo y Mundos nuevos, para quien prefiera no gestionarlos. Cada uno tiene una vía gratuita y autoalojada. <a href="es/mission.html#pricing">Cómo se paga</a>.</p>
+        </li>
+        <li data-n="04" data-layer="4" tabindex="0">
+          <div class="row"><h3>El guía</h3><span class="legend-st"><span class="st st-hand">ciclo: funciona hoy, a mano</span><span class="st st-plan">ventana: planeado</span></span></div>
+          <p>Voz o texto, en una ventana a una tecla de distancia. Convierte lo que pides en un diff del flake, lo construye para comprobar que se construye, pregunta, cambia, comprueba y deshace cuando se lo pides, dentro de los límites expuestos abajo. <a href="es/guide.html">El guía y su modelo de seguridad</a>.</p>
+        </li>
+        <li data-n="03" data-layer="3" tabindex="0">
+          <div class="row"><h3>Módulos de <span data-brand></span></h3><span class="legend-st"><span class="st st-today">aspecto + valores por defecto: funciona hoy</span><span class="st st-plan">módulo compartido: planeado</span></span></div>
+          <p>El aspecto (<span data-brand></span> Sky), las aplicaciones y ajustes por defecto y el cableado del guía, escritos como módulos de NixOS y Home Manager. Hoy viven en una configuración personal; separar un módulo de distribución compartido es el siguiente paso.</p>
+        </li>
+        <li data-n="02" data-layer="2" tabindex="0">
+          <div class="row"><h3>NixOS + Home Manager</h3><span class="st st-today">funciona hoy</span></div>
+          <p>Toda la máquina, sistema y usuario, en un flake cuyas entradas están todas fijadas por <code>flake.lock</code>.</p>
+          <code class="check">nixos-rebuild build --flake ~/nixos-config#nixos</code>
+        </li>
+        <li data-n="01" data-layer="1" tabindex="0">
+          <div class="row"><h3>Hardware</h3><span class="legend-st"><span class="st st-today">portátil de referencia: funciona hoy</span><span class="st st-plan">máquinas preinstaladas: planeado</span></span></div>
+          <p>Portátiles x86-64 comunes. La máquina de referencia es un Dell Latitude 5420 con KDE Plasma 6 sobre Wayland. <a href="es/hardware.html">La línea de hardware</a>.</p>
+          <code class="check">echo $XDG_SESSION_TYPE   # prints: wayland</code>
+        </li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<section id="generations" aria-labelledby="gen-title" data-index="Generaciones">
+  <div class="wrap has-rr">
+    <div class="rr rr-head" data-rotorelief data-discs="14" aria-hidden="true"></div>
+    <div class="sh reveal"><span class="n">02</span><span class="t">Un jardín de senderos que se bifurcan</span><span class="rule"></span><span class="st st-today">funciona hoy</span></div>
+    <h2 class="title reveal" id="gen-title">Cada versión del sistema se conserva. <span class="soft">Vuelve atrás y luego toma otro camino.</span></h2>
+    <p class="intro reveal">Una reconstrucción nunca edita en el sitio el sistema en ejecución. Construye uno nuevo completo a su lado y luego cambia un único enlace. El sistema antiguo sigue ahí, entero, en el menú de arranque, hasta que se limpia. Pruébalo abajo: haz cambios, revierte y vuelve a cambiar. El sendero abandonado se queda donde estaba.</p>
+    <div class="gens reveal" id="gens" data-start="38">
+      <div class="gens-head">
+        <span class="label">Simulación, en tu navegador</span>
+        <div class="gens-btns">
+          <button type="button" class="btn small" data-act="change">Hacer un cambio</button>
+          <button type="button" class="btn small" data-act="back">Revertir</button>
+        </div>
+      </div>
+      <svg class="gens-tree" aria-hidden="true"></svg>
+      <ol class="gens-list" aria-label="Generaciones, la más reciente primero"></ol>
+      <p class="gens-now" aria-live="polite"></p>
+    </div>
+    <p class="cite reveal">En la propia máquina, los dos botones son <code>sudo nixos-rebuild switch --flake .</code> y <code>sudo nixos-rebuild switch --rollback</code>. El portátil de referencia conserva quince generaciones en el menú de arranque y recoge cada semana las de más de dos semanas.</p>
+    <code class="check reveal">nixos-rebuild list-generations</code>
+    <div class="scope reveal" id="what-undo-restores">
+      <p class="plain">Volver atrás restaura los programas y los ajustes. No lo restaura todo.</p>
+      <ul>
+        <li><b>Se restaura:</b> cada programa, cada ajuste, el aspecto, los servicios: todo lo que dice la descripción, mientras exista la generación anterior (dos semanas en el portátil de referencia). <span class="st st-today">funciona hoy</span></li>
+        <li><b>No se restaura:</b> los ajustes cambiados dentro de las aplicaciones, y los datos que un servicio migró hacia delante al cambiar (una base de datos actualizada a un formato nuevo se queda actualizada).</li>
+        <li><b>Un cambio que falla a medias</b> puede dejar el sistema cambiado en parte, con la nueva generación como arranque por defecto. Volver por sí solo en ese caso está <span class="st st-plan">planeado</span>.</li>
+        <li><b>Tus propios archivos</b> (documentos, fotos, correo) no forman parte de la descripción. Necesitan instantáneas y una copia de seguridad. <span class="st st-plan">planeado</span></li>
+        <li><b>Fuera de la computadora:</b> un correo enviado, un archivo subido o un pago realizado no los puede deshacer ninguna computadora.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section id="store" aria-labelledby="store-title" data-index="El store">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">03</span><span class="t">La biblioteca</span><span class="rule"></span><span class="st st-today">funciona hoy</span></div>
+    <h2 class="title reveal" id="store-title">Cada volumen en su estante <span class="soft">bajo el nombre de cómo se hizo.</span></h2>
+    <div class="split">
+      <div class="reveal">
+        <p class="body">Todo lo que contiene el sistema vive en <code>/nix/store</code>, un directorio por paquete, y el nombre de cada directorio empieza con un hash de todo lo que entró en su construcción: el código fuente, el compilador, las opciones, cada dependencia, de forma recursiva. Cambia cualquier entrada y el nombre cambia. Dos paquetes construidos con las mismas entradas tienen el mismo nombre en todas las máquinas del mundo.</p>
+        <p class="body" data-gap="s">Esa única regla le da al sistema la mayoría de sus propiedades. Las versiones nunca se sobrescriben entre sí, así que una generación puede apuntar exactamente a las partes con las que se construyó. Una construcción se puede comprobar en una segunda máquina comparando nombres y contenidos. Y un resultado construido en otra parte se puede descargar en lugar de reconstruirlo, porque su nombre dice a partir de qué debería haberse construido, y la firma de la caché garantiza que así fue.</p>
+    <details class="how reveal"><summary>¿Cómo?</summary><div class="how-body"><p>El nombre se calcula a partir de las entradas antes de construir nada, así que se conoce de antemano. Si alguna máquina ya ha construido exactamente esas entradas, el resultado se puede descargar.</p><p class="eg"><span class="label">Ejemplo</span> cambia una opción de construcción de Firefox y su directorio recibe un nombre nuevo. El Firefox antiguo se queda donde estaba, y la generación que lo usaba lo sigue encontrando.</p><p class="how-ask"><a href="es/glossary.html" class="ask-link" data-ask="What is the Nix store, and why does every package have a hash in its name?">Pregúntale a <span data-guide-name>Virgil</span> sobre esto</a></p></div></details>
+        <p class="body" data-gap="s">nixpkgs, la colección que hay detrás, es de las más grandes que existen (<a href="https://repology.org/repositories/statistics">Repology</a>).</p>
+      </div>
+      <figure class="storepath reveal" aria-label="Anatomía de una ruta del store">
+        <p class="sp"><span class="sp-root">/nix/store/</span><span class="sp-hash">4bswl3pv66ii92fxy9zillr8pvy57p30</span><span class="sp-name">-firefox-162.0.1</span></p>
+        <dl class="kv">
+          <dt>/nix/store/</dt><dd>solo lectura; aquí solo escribe el daemon de construcción</dd>
+          <dt>4bswl3pv…7p30</dt><dd>un hash de cada entrada de la construcción, dependencias incluidas</dd>
+          <dt>-firefox-162.0.1</dt><dd>un nombre para las personas; el sistema se guía por el hash</dd>
+        </dl>
+        <figcaption class="plate-cap">Firefox en el portátil de referencia, 2026-12-18. Una entrada distinta en cualquier punto de su construcción daría un hash distinto.</figcaption>
+        <code class="check">nix path-info -r /run/current-system | head</code>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section id="defaults" aria-labelledby="defaults-title" data-index="Por defecto">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">04</span><span class="t">Qué viene por defecto</span><span class="rule"></span><span class="st st-today">funciona hoy</span></div>
+    <h2 class="title reveal" id="defaults-title">Abre la tapa. Está todo ahí.</h2>
+    <p class="intro reveal">La lista exacta del portátil de referencia. Las aplicaciones privativas están marcadas: son productos de sus fabricantes, tu elección, y una línea elimina cualquiera de ellas. Las licencias se leen de los metadatos de nixpkgs, no de memoria.</p>
+    <div class="apps-wrap reveal">
+      <table class="apps">
+        <caption class="sr">Aplicaciones por defecto con licencia y origen</caption>
+        <thead><tr><th scope="col">Aplicación</th><th scope="col">Qué es</th><th scope="col">Licencia</th><th scope="col" class="src">Origen</th></tr></thead>
+        <tbody>
+          <tr class="group"><th colspan="4" scope="colgroup">Base</th></tr>
+          <tr><th scope="row">NixOS + Home Manager</th><td data-k="What">el sistema y la configuración del usuario, en un flake</td><td data-k="Licence" class="lic free">código abierto</td><td data-k="Source" class="src"><a href="https://nixos.org/">nixos.org</a> · <a href="https://github.com/nix-community/home-manager">home-manager</a></td></tr>
+          <tr><th scope="row">KDE Plasma 6, Wayland</th><td data-k="What">el escritorio, con <span data-brand></span> Sky</td><td data-k="Licence" class="lic free">código abierto</td><td data-k="Source" class="src"><a href="https://kde.org/plasma-desktop/">kde.org</a></td></tr>
+          <tr class="group"><th colspan="4" scope="colgroup">Aplicaciones de escritorio</th></tr>
+          <tr><th scope="row">Claude Desktop</th><td data-k="What">asistente</td><td data-k="Licence" class="lic prop">privativa</td><td data-k="Source" class="src">.deb del fabricante, reempaquetado; firma y hash verificados</td></tr>
+          <tr><th scope="row">ChatGPT / Codex</th><td data-k="What">asistente</td><td data-k="Licence" class="lic prop">privativa</td><td data-k="Source" class="src">nixpkgs <code>chatgpt</code></td></tr>
+          <tr><th scope="row">Grok Bot</th><td data-k="What">agente de escritorio</td><td data-k="Licence" class="lic prop">privativa</td><td data-k="Source" class="src">.deb del fabricante, reempaquetado; verificado</td></tr>
+          <tr><th scope="row">Cursor</th><td data-k="What">editor de código</td><td data-k="Licence" class="lic prop">privativa</td><td data-k="Source" class="src">nixpkgs <code>code-cursor</code></td></tr>
+          <tr><th scope="row">Antigravity</th><td data-k="What">editor de código</td><td data-k="Licence" class="lic prop">privativa</td><td data-k="Source" class="src">nixpkgs <code>antigravity</code></td></tr>
+          <tr><th scope="row">Brave</th><td data-k="What">navegador</td><td data-k="Licence" class="lic free">MPL-2.0</td><td data-k="Source" class="src">nixpkgs <code>brave</code></td></tr>
+          <tr class="group"><th colspan="4" scope="colgroup">Agentes en la terminal</th></tr>
+          <tr><th scope="row"><code>claude</code></th><td data-k="What">Claude Code</td><td data-k="Licence" class="lic prop">privativa</td><td data-k="Source" class="src">nixpkgs <code>claude-code</code></td></tr>
+          <tr><th scope="row"><code>codex</code></th><td data-k="What">OpenAI Codex CLI</td><td data-k="Licence" class="lic free">Apache-2.0</td><td data-k="Source" class="src">nixpkgs <code>codex</code> · <a href="https://github.com/openai/codex">código fuente</a></td></tr>
+          <tr><th scope="row"><code>grok</code></th><td data-k="What">Grok CLI</td><td data-k="Licence" class="lic free">MIT</td><td data-k="Source" class="src">nixpkgs <code>grok-cli</code> · <a href="https://github.com/superagent-ai/grok-cli">código fuente</a></td></tr>
+          <tr><th scope="row"><code>cursor-agent</code></th><td data-k="What">El agente de Cursor</td><td data-k="Licence" class="lic prop">privativa</td><td data-k="Source" class="src">nixpkgs <code>cursor-cli</code></td></tr>
+          <tr><th scope="row"><code>agy</code></th><td data-k="What">El agente de Antigravity</td><td data-k="Licence" class="lic prop">privativa</td><td data-k="Source" class="src">nixpkgs <code>antigravity-cli</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <code class="check reveal">ls /etc/profiles/per-user/g/bin</code>
+    <code class="check reveal">nix eval ~/nixos-config#nixosConfigurations.nixos.pkgs.code-cursor.meta.license.free   # false</code>
+  </div>
+</section>
+
+<section id="compare" aria-labelledby="compare-title" data-index="Comparar">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">05</span><span class="t">Comparado, con honestidad</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="compare-title">Dónde gana. <span class="soft">Dónde no.</span></h2>
+    <p class="intro reveal">Cada sistema de aquí es bueno en algo. Las filas dicen dónde está cada uno hoy, incluido dónde un Mac o Windows es sencillamente mejor: aplicaciones, acabado del hardware, batería. La tabla tiene fecha del 2026-12-18. Elige un sistema para ponerlo al lado. Bajo cada criterio, «Evidencia» abre el comando que lo comprueba y las fuentes.</p>
+    <div class="compare-wrap reveal">
+      <div class="legend" aria-hidden="true"><span><i class="v yes"></i>sí</span><span><i class="v part"></i>en parte</span><span><i class="v no"></i>no</span><span><i class="v plan"></i>planeado</span></div>
+      <div class="cmp" id="cmp"><noscript><p class="intro">La comparación necesita JavaScript para mostrarse.</p></noscript></div>
+      <div class="glance-wrap">
+        <p class="label">Todos los sistemas de un vistazo</p>
+        <table class="glance" id="compare-glance"></table>
+      </div>
+    </div>
+    <div class="cta reveal" data-gap="5"><a class="btn primary" href="es/install.html">Instalar 0.1</a> <a class="btn" href="es/whitepaper.html">Leer el documento técnico</a></div>
+  </div>
+</section>
+
+</main>
+</body>
+</html>

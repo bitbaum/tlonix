@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="pt-BR" dir="ltr" data-locale="pt-BR" class="no-js">
+<head>
+<base href="../">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Instalar · Tlonix</title>
+<meta name="description" content="Instale o Tlonix 0.1: três comandos no NixOS, ou uma linha só para o céu em qualquer área de trabalho Plasma 6. O que a 0.1 é e o que não é, o que você vai ver, como conferir cada afirmação e como desfazer. Sem conta, sem e-mail.">
+<meta name="theme-color" content="#040405">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="img/brand/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="img/brand/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Instalar · Tlonix">
+<meta property="og:description" content="Versão 0.1: três comandos no NixOS, ou uma linha para o céu em qualquer área de trabalho Plasma 6.">
+<meta property="og:url" content="https://tlonix.orangecat.ch/pt-BR/install.html">
+<!-- i18n: the same page in each language -->
+<link rel="alternate" hreflang="en" href="https://tlonix.orangecat.ch/install.html">
+<link rel="alternate" hreflang="de" href="https://tlonix.orangecat.ch/de/install.html">
+<link rel="alternate" hreflang="fr" href="https://tlonix.orangecat.ch/fr/install.html">
+<link rel="alternate" hreflang="es" href="https://tlonix.orangecat.ch/es/install.html">
+<link rel="alternate" hreflang="pt-BR" href="https://tlonix.orangecat.ch/pt-BR/install.html">
+<link rel="alternate" hreflang="x-default" href="https://tlonix.orangecat.ch/install.html">
+<meta property="og:image" content="https://tlonix.orangecat.ch/img/brand/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="O logotipo do Tlonix sobre um céu noturno calculado">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="css/sky.css">
+<script src="brand.js"></script>
+<script src="js/tz-places.js"></script>
+<script src="js/astro.js"></script>
+<script src="js/theme.js"></script>
+<script>document.documentElement.classList.replace("no-js", "js")</script>
+<script src="pt-BR/messages.js" defer></script>
+<script src="js/common.js" defer></script>
+<script src="js/music.js" defer></script>
+<script src="js/sky-spec.js" defer></script>
+<script src="js/molecules-data.js" defer></script>
+<script src="js/molecules.js" defer></script>
+<script src="js/place.js" defer></script>
+<script src="js/sky-data.js" defer></script>
+<script src="js/sky.js" defer></script>
+</head>
+<body>
+<noscript><nav class="wrap noscript-nav" aria-label="Páginas"><a href="pt-BR/index.html">Visão geral</a> · <a href="pt-BR/sky.html">O céu</a> · <a href="pt-BR/worlds.html">Mundos</a> · <a href="pt-BR/guide.html">O guia</a> · <a href="pt-BR/hardware.html">Hardware</a> · <a href="pt-BR/orbis.html">O Orbis</a> · <a href="pt-BR/spiral.html">A espiral</a> · <a href="pt-BR/technology.html">Como funciona</a> · <a href="pt-BR/whitepaper.html">White paper</a> · <a href="pt-BR/manual.html">Manual</a> · <a href="pt-BR/glossary.html">Glossário</a> · <a href="pt-BR/mission.html">Missão</a> · <a href="pt-BR/thesis.html">Para onde isto vai</a> · <a href="pt-BR/library.html">Biblioteca</a> · <a href="pt-BR/contribute.html">Contribuir</a> · <a href="pt-BR/log.html">Registro</a></nav></noscript>
+
+<main id="main">
+
+<section class="band-top" aria-labelledby="page-title">
+  <div class="sky" data-sky="band" data-mood="clear" aria-hidden="true"></div>
+  <div class="art shot" aria-hidden="true"><img src="img/install/sky-dusk-1440.jpg" srcset="img/install/sky-dusk-720.jpg 720w, img/install/sky-dusk-1440.jpg 1440w" sizes="(min-width: 1100px) 40vw, 100vw" width="1440" height="900" alt=""></div>
+  <div class="wrap">
+    <p class="eyebrow"><span>Instalar</span><span class="sep" aria-hidden="true"></span><span>Versão 0.1</span><span class="st st-today">funciona hoje</span></p>
+    <h1 id="page-title">Versão 0.1. <em>Três comandos, e o céu é seu.</em></h1>
+    <p class="lede">Duas coisas que você pode usar hoje: o <span data-os></span> inteiro num computador que roda NixOS, e o céu sozinho em qualquer área de trabalho Plasma 6. Sem conta, sem e-mail, nada para assinar. Abaixo: os comandos, o que você vai ver, como conferir cada afirmação e como desfazer.</p>
+    <div class="cta"><a class="btn primary" href="pt-BR/install.html#nixos">No NixOS</a> <a class="btn" href="pt-BR/install.html#sky-only">Só o céu</a> <a class="btn quiet" href="pt-BR/install.html#not-nixos">Ainda não usa NixOS?</a></div>
+  </div>
+</section>
+
+<section id="what" aria-labelledby="what-title" data-index="O que é a 0.1">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">01</span><span class="t">O que a 0.1 é, e o que não é</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="what-title">A área de trabalho e o céu. <span class="soft">Ainda não o guia.</span></h2>
+    <div class="inst-two reveal">
+      <div>
+        <h3>O que você recebe</h3>
+        <ul class="inst-list">
+          <li><span class="st st-today">funciona hoje</span><b>O <span data-os></span> inteiro, no NixOS.</b> Três linhas transformam um computador com NixOS no <span data-os></span>: a área de trabalho KDE Plasma 6, o céu como papel de parede, e cores claras de dia e escuras à noite, trocadas pelo sol.</li>
+          <li><span class="st st-today">funciona hoje</span><b>O céu sozinho.</b> O papel de parede funciona em qualquer Linux com uma área de trabalho Plasma 6. Ele desenha o Sol, a Lua, as estrelas e o tempo sobre o lugar onde você está.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>O que ainda não é</h3>
+        <ul class="inst-list">
+          <li><span class="st st-plan">planejado</span><b>Sem imagem de instalação.</b> Você não consegue colocar o <span data-os></span> num pendrive e instalá-lo num computador vazio. Você instala o NixOS primeiro, com o próprio instalador do NixOS, e depois acrescenta o <span data-os></span>.</li>
+          <li><span class="st st-plan">planejado</span><b>Sem guia.</b> A 0.1 não conversa com você e não faz nada em seu nome.</li>
+          <li><b>Sem aplicativos extras.</b> Ela não traz nada além do que o Plasma traz.</li>
+          <li><b>Ainda sem licença.</b> Ela está sendo decidida; até lá, o repositório não tem nenhuma.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="before" aria-labelledby="before-title" data-index="Antes de começar">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">02</span><span class="t">Antes de começar</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="before-title">Do que o seu computador precisa.</h2>
+    <dl class="inst-req reveal">
+      <div><dt>Sistema</dt><dd>NixOS, para o <span data-os></span> inteiro. Ou qualquer Linux com Plasma 6 e <a href="https://nixos.org/download/">Nix</a>, só para o céu.</dd></div>
+      <div><dt>Processador</dt><dd>Intel ou AMD de 64 bits, ou ARM de 64 bits.</dd></div>
+      <div><dt>Placa de vídeo</dt><dd><b>Necessário: uma placa de vídeo com aceleração funcionando.</b> O céu é desenhado pela placa de vídeo. Sem ela, ele é desenhado pelo processador (renderização por software), e a nossa máquina de teste gastou então de 1,6 a 2,8 núcleos de processador com ele em 1280×800: demais para o uso diário. O seu custo numa placa de vídeo <b>ainda não foi medido</b>.</dd></div>
+      <div><dt>Disco</dt><dd>Cerca de 8 GiB livres. O sistema de teste tem 7,6 GiB, quase tudo Plasma, contra 1,0 GiB do NixOS puro a partir do qual ele foi trocado.</dd></div>
+      <div><dt>Memória</dt><dd>4 GiB bastam para a área de trabalho: a máquina de teste tem isso.</dd></div>
+      <div><dt>Versão</dt><dd>Testado no NixOS 26.11. Os comandos colocam a sua máquina no NixOS 26.11; a partir de um NixOS mais antigo, isso é uma atualização do sistema inteiro, e valem as notas de versão do NixOS.</dd></div>
+    </dl>
+  </div>
+</section>
+
+<section id="nixos" aria-labelledby="nixos-title" data-index="No NixOS">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">03</span><span class="t">O <span data-os></span> inteiro, no NixOS</span><span class="rule"></span><span class="st st-today">funciona hoje</span></div>
+    <h2 class="title reveal" id="nixos-title">Abra um terminal. <span class="soft">Cole três linhas.</span></h2>
+    <p class="intro">A primeira linha vai até a pasta onde o NixOS guarda a descrição da sua máquina. A segunda escreve ali um único arquivo novo, <code>flake.nix</code>: construa esta máquina a partir do <code>configuration.nix</code> que já está lá, e acrescente o <span data-os></span>. Cada linha dele é explicada no próprio arquivo. A terceira constrói essa máquina e passa para ela; ela baixa a área de trabalho, então leva o tempo que a sua conexão precisar para alguns gigabytes.</p>
+    <div class="cmd big"><button type="button" class="cmd-copy">Copiar</button><pre><code>cd /etc/nixos
+sudo nix --extra-experimental-features 'nix-command flakes' flake init -t github:bitbaum/tlonix
+sudo nixos-rebuild switch --flake /etc/nixos#tlonix</code></pre></div>
+    <p class="inst-then">Depois saia da sessão e entre de novo, ou reinicie. Você chega na área de trabalho do <span data-os></span>.</p>
+
+    <details class="how"><summary>Já usa um flake?</summary><div class="how-body">
+      <p>Você não precisa do modelo. Acrescente a entrada, acrescente o módulo e ative-o:</p>
+      <div class="cmd"><button type="button" class="cmd-copy">Copiar</button><pre><code>tlonix.url = "github:bitbaum/tlonix";        # in inputs
+tlonix.nixosModules.tlonix                    # in modules
+tlonix.enable = true;                         # in your configuration</code></pre></div>
+    </div></details>
+
+    <details class="how"><summary>O que você pode configurar</summary><div class="how-body">
+      <p>Tudo opcional; cada um tem uma linha comentada em <code>flake.nix</code>.</p>
+      <ul class="inst-opts">
+        <li><code>tlonix.sky.location = { latitude = 38.7; longitude = -9.1; };</code> diz onde fica o céu. Sem isso, o lugar é a cidade que dá nome ao seu fuso horário. Ele é usado arredondado a 0,1 grau, uma célula de cerca de onze quilômetros de largura, por mais exato que você o escreva.</li>
+        <li><code>tlonix.sky.weather.enable = false;</code> desliga o tempo, e com ele a única chamada de rede que o <span data-os></span> faz.</li>
+        <li><code>tlonix.look.enable = false;</code> mantém a sua própria área de trabalho e usa só as configurações básicas.</li>
+        <li><code>tlonix.ai.local.enable = true;</code> roda o Ollama, um serviço para modelos de linguagem na sua própria máquina. Desligado por padrão, não baixa nenhum modelo, e nada na 0.1 o usa.</li>
+      </ul>
+    </div></details>
+  </div>
+</section>
+
+<section id="sky-only" aria-labelledby="sky-title" data-index="Só o céu">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">04</span><span class="t">Só o céu, em qualquer área de trabalho Plasma 6</span><span class="rule"></span><span class="st st-today">funciona hoje</span></div>
+    <h2 class="title reveal" id="sky-title">Uma linha. <span class="soft">Sem root, nada mais mudado.</span></h2>
+    <p class="intro">Isto instala o papel de parede só para você, em <code>~/.local/share/plasma/wallpapers/com.tlonix.sky</code>. Depois clique com o botão direito na área de trabalho, escolha “Área de trabalho e papel de parede” e defina “Tipo de papel de parede” como “Tlonix Sky”.</p>
+    <div class="cmd big"><button type="button" class="cmd-copy">Copiar</button><pre><code>nix run github:bitbaum/tlonix#install-sky</code></pre></div>
+    <div class="inst-small">
+      <div><p>Ou deixe que o mesmo programa o escolha em todas as áreas de trabalho:</p>
+        <div class="cmd"><button type="button" class="cmd-copy">Copiar</button><pre><code>nix run github:bitbaum/tlonix#install-sky -- select</code></pre></div></div>
+      <div><p>Para removê-lo de novo:</p>
+        <div class="cmd"><button type="button" class="cmd-copy">Copiar</button><pre><code>nix run github:bitbaum/tlonix#install-sky -- remove</code></pre></div></div>
+    </div>
+    <p class="inst-note">Se o Nix responder que <code>nix-command</code> ou <code>flakes</code> está desativado, coloque <code>--extra-experimental-features 'nix-command flakes'</code> depois da palavra <code>nix</code>. Nas configurações do papel de parede, você pode informar um lugar à mão e desligar o tempo.</p>
+  </div>
+</section>
+
+<section id="see" aria-labelledby="see-title" data-index="O que você vai ver">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">05</span><span class="t">O que você vai ver</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="see-title">A sua área de trabalho, <span class="soft">ao entardecer, à noite, de dia.</span></h2>
+    <div class="inst-stills reveal">
+      <figure><img src="img/install/sky-dusk-720.jpg" srcset="img/install/sky-dusk-720.jpg 720w, img/install/sky-dusk-1440.jpg 1440w" sizes="(min-width: 900px) 33vw, 100vw" width="1440" height="900" alt="O papel de parede da 0.1 ao entardecer: um céu violeta brilhando em rosa onde o Sol se pôs atrás de colinas escuras, a Lua alta, duas figuras tênues de constelações." loading="lazy"><figcaption>Entardecer, 16:55</figcaption></figure>
+      <figure><img src="img/install/sky-night-720.jpg" srcset="img/install/sky-night-720.jpg 720w, img/install/sky-night-1440.jpg 1440w" sizes="(min-width: 900px) 33vw, 100vw" width="1440" height="900" alt="O papel de parede da 0.1 à noite: céu azul profundo, a meia-lua, Órion e as Plêiades sobre camadas de colinas escuras." loading="lazy"><figcaption>Noite, 22:00</figcaption></figure>
+      <figure><img src="img/install/sky-day-720.jpg" srcset="img/install/sky-day-720.jpg 720w, img/install/sky-day-1440.jpg 1440w" sizes="(min-width: 900px) 33vw, 100vw" width="1440" height="900" alt="O papel de parede da 0.1 de dia, sob nuvens finas: céu azul-claro, o Sol um disco suave, colinas verdes." loading="lazy"><figcaption>Dia, 12:30, nuvens finas</figcaption></figure>
+    </div>
+    <p class="inst-note">Desenhado pelo próprio papel de parede da 0.1 (o seu programa de pré-visualização, <code>distro/pkgs/sky/preview.qml</code>), para Zurique em 18 de dezembro de 2026. O céu da área de trabalho é mais simples que o deste site: 66 estrelas brilhantes com as suas figuras e sem planetas, com o Sol e a Lua dentro de 0,03 grau de uma efeméride. O céu do site, com o catálogo completo de estrelas e os planetas, está <a href="pt-BR/sky.html">aqui</a>.</p>
+  </div>
+</section>
+
+<section id="check" aria-labelledby="check-title" data-index="Confira">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">06</span><span class="t">Confira</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="check-title">Nada aqui é verdade <span class="soft">só porque esta página diz.</span></h2>
+    <p class="intro">Cada afirmação tem um comando. Os nossos testes digitam os mesmos comandos numa máquina recém-instalada, a cada mudança.</p>
+    <dl class="inst-checks">
+      <div><dt>É o <span data-os></span>, e continua sendo NixOS por baixo</dt><dd><div class="cmd"><button type="button" class="cmd-copy">Copiar</button><pre><code>grep VARIANT /etc/os-release</code></pre></div></dd></div>
+      <div><dt>O céu está instalado, e é o seu papel de parede</dt><dd><div class="cmd"><button type="button" class="cmd-copy">Copiar</button><pre><code>kpackagetool6 --type Plasma/Wallpaper --list --global | grep com.tlonix.sky
+grep wallpaperplugin ~/.config/plasma-org.kde.plasma.desktop-appletsrc</code></pre></div></dd></div>
+      <div><dt>O céu está mesmo desenhando</dt><dd><div class="cmd"><button type="button" class="cmd-copy">Copiar</button><pre><code>journalctl --user -b | grep "Tlonix Sky"</code></pre></div><p>Ele responde “the shader is running”.</p></dd></div>
+      <div><dt>As cores seguem o sol</dt><dd><div class="cmd"><button type="button" class="cmd-copy">Copiar</button><pre><code>tlonix-look --dry-run
+systemctl --user list-timers tlonix-look.timer</code></pre></div><p>O primeiro imprime a hora, a altura do Sol sobre o seu lugar e quais cores isso significa, e não muda nada. O segundo mostra o timer que verifica a cada dez minutos.</p></dd></div>
+      <div><dt>As versões anteriores do seu sistema são mantidas</dt><dd><div class="cmd"><button type="button" class="cmd-copy">Copiar</button><pre><code>sudo nixos-rebuild list-generations</code></pre></div></dd></div>
+      <div><dt>Ninguém recebeu novos direitos</dt><dd><div class="cmd"><button type="button" class="cmd-copy">Copiar</button><pre><code>nix config show trusted-users</code></pre></div><p>Ele responde <code>root</code>. O <span data-os></span> não cria nenhum usuário, não acrescenta ninguém a nenhum grupo, não torna a sua conta confiável para o Nix e não liga o Docker: qualquer uma dessas coisas tornaria uma conta comum equivalente ao root.</p></dd></div>
+    </dl>
+  </div>
+</section>
+
+<section id="network" aria-labelledby="network-title" data-index="A única chamada de rede">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">07</span><span class="t">A única chamada de rede</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="network-title">O tempo, <span class="soft">a cada 15 minutos, e nada mais.</span></h2>
+    <p class="intro">Enquanto o céu é mostrado, ele pede o tempo a <code>api.open-meteo.com</code> a cada 15 minutos, enviando o seu lugar arredondado a 0,1 grau. Como em qualquer conexão, esse servidor vê o endereço de onde vem a requisição. É a única chamada de rede no próprio código do <span data-os></span> (o módulo, o papel de parede, o trocador de cores e o instalador); o próprio NixOS ainda acerta o relógio pela rede, o Nix baixa o que você pede para ele construir, e os seus programas fazem as suas próprias conexões. O Sol, a Lua e as estrelas são calculados na sua máquina. Desligue o tempo com <code>tlonix.sky.weather.enable = false;</code> ou com “Mostrar o tempo real” nas configurações do papel de parede.</p>
+    <p class="intro">Duas coisas que um NixOS puro com Plasma liga ficam desligadas, porque usam a rede sem pedir a cada vez: o serviço de localização (<code>services.geoclue2</code>) e o atualizador de firmware (<code>services.fwupd</code>). Para atualizações de firmware de dentro do sistema, acrescente <code>services.fwupd.enable = true;</code>.</p>
+    <div class="cmd"><button type="button" class="cmd-copy">Copiar</button><pre><code>nix build github:bitbaum/tlonix#checks.x86_64-linux.ledger
+cat result
+systemctl list-unit-files | grep -E "geoclue|fwupd"</code></pre></div>
+    <p class="inst-note">Os dois primeiros listam cada endereço no próprio código do <span data-os></span> e cada lugar que abre uma conexão: há um. O terceiro não imprime nada.</p>
+  </div>
+</section>
+
+<section id="undo" aria-labelledby="undo-title" data-index="Desfazer">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">08</span><span class="t">Desfazer</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="undo-title">Cada sistema anterior <span class="soft">está a um passo de distância.</span></h2>
+    <p class="intro">Volte ao sistema que você tinha antes do último rebuild. O menu de inicialização do NixOS também lista os anteriores.</p>
+    <div class="cmd big"><button type="button" class="cmd-copy">Copiar</button><pre><code>sudo nixos-rebuild switch --rollback --no-reexec</code></pre></div>
+    <p class="intro">O seu papel de parede e as suas cores são configurações na sua pasta pessoal, e uma reversão não as muda. Se o céu for removido enquanto a sua área de trabalho ainda o nomeia, a área de trabalho fica preta atrás do painel até você escolher outro papel de parede. Para evitar isso, digite isto antes de remover o <span data-os></span>; ele devolve à sua área de trabalho o papel de parede, as cores e o estilo de painel do próprio Plasma (<code>tlonix-look --join</code> faz o contrário):</p>
+    <div class="cmd"><button type="button" class="cmd-copy">Copiar</button><pre><code>tlonix-look --leave</code></pre></div>
+    <p class="inst-note">Para remover o <span data-os></span> de vez, tire as linhas dele de <code>/etc/nixos/flake.nix</code>, ou defina <code>tlonix.enable = false;</code>, e reconstrua. Ou mantenha-o e mude uma parte: cada peça é um padrão, e se você escolher outro papel de parede, esquema de cores ou estilo de painel nas Configurações do Sistema, o <span data-os></span> respeita a sua escolha.</p>
+  </div>
+</section>
+
+<section id="limits" aria-labelledby="limits-title" data-index="Limites conhecidos">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">09</span><span class="t">Limites conhecidos</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="limits-title">O que não foi testado, <span class="soft">dito com clareza.</span></h2>
+    <ul class="inst-limits">
+      <li>Testado apenas no NixOS 26.11 com o Plasma 6.8.</li>
+      <li>O céu sozinho só foi testado com um Plasma rodando no NixOS. No Ubuntu, só a instalação foi testada; outras distribuições, nada. Se a área de trabalho ficar preta depois que você o escolher, <code>journalctl --user -b | grep "Tlonix Sky"</code> diz se o shader foi carregado.</li>
+      <li>Em ARM de 64 bits tudo compila e as verificações pequenas rodam; os testes que inicializam uma máquina inteira rodam só em Intel e AMD.</li>
+      <li>Se o seu fuso horário não nomeia nenhuma cidade (UTC, por exemplo), o papel de parede diz que não tem lugar e pede um nas configurações, e as cores ficam como estão.</li>
+      <li>O Nix baixa o repositório inteiro para usar qualquer parte dele: cerca de 100 MB, quase tudo este site.</li>
+      <li>As máquinas de teste não têm rede, então a própria requisição do tempo não é exercitada por um teste; o endereço e a chave que a desliga são conferidos lendo o código.</li>
+    </ul>
+    <p class="inst-note">Os três comandos do NixOS e a reversão são digitados pelo teste <code>becomes</code>, que inicia um NixOS puro numa máquina virtual; as verificações acima e <code>tlonix-look</code> pelo teste <code>desktop</code>, como usuário comum; <code>install-sky</code> no Ubuntu, no workflow do repositório, e com um Plasma rodando no teste <code>desktop</code>. Todos rodam de novo a cada mudança. O texto completo é <a href="https://github.com/bitbaum/tlonix/blob/main/docs/install.md">docs/install.md</a>.</p>
+  </div>
+</section>
+
+<section id="not-nixos" aria-labelledby="not-title" data-index="Ainda não usa NixOS?">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">10</span><span class="t">Ainda não usa NixOS?</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="not-title">Instale o NixOS primeiro. <span class="soft">Depois volte para as três linhas.</span></h2>
+    <p class="intro">Enquanto o <span data-os></span> não tiver a sua própria imagem de instalação, a porta de entrada é a do próprio NixOS: baixe a imagem gráfica, coloque-a num pendrive e siga o instalador. Escolha a área de trabalho Plasma se ele perguntar. Depois volte para <a href="pt-BR/install.html#nixos">os três comandos</a>.</p>
+    <div class="cta"><a class="btn primary" href="https://nixos.org/download/">Baixar o NixOS</a> <a class="btn" href="https://nixos.org/manual/nixos/stable/#sec-installation">Manual de instalação do NixOS</a></div>
+    <p class="inst-note">Em outro Linux com Plasma 6 você pode ter o céu hoje: instale o <a href="https://nixos.org/download/">Nix</a> e depois <a href="pt-BR/install.html#sky-only">uma linha</a>.</p>
+  </div>
+</section>
+
+</main>
+</body>
+</html>
