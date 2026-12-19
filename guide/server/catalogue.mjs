@@ -1,0 +1,109 @@
+// The catalogue: load it, check a value against it, and say a value in words.
+// Every path into a driver goes through validate(): the model and the window
+// can choose a value, never a command, a file or a key.
+
+import { readFileSync } from "node:fs";
+
+const here = new URL("../catalogue.json", import.meta.url);
+
+export function loadCatalogue(path = here) {
+  const data = JSON.parse(readFileSync(path, "utf8"));
+  const byId = new Map();
+  for (const s of data.settings) {
+    if (byId.has(s.id)) throw new Error(`catalogue: ${s.id} twice`);
+    s.level ??= "user";
+    byId.set(s.id, s);
+  }
+  return { ...data, byId };
+}
+
+export class InvalidValue extends Error {}
+
+const HEX = /^#[0-9a-fA-F]{6}$/;
+
+/**
+ * Check `value` for setting `s`; return the value in its canonical form or
+ * throw InvalidValue. `options` are the live choices for settings whose
+ * choices come from the machine (sinks, browsers, networks, time zones).
+ */
+export function validate(s, value, options) {
+  const fail = (why) => {
+    throw new InvalidValue(`${s.name}: ${why}`);
+  };
+  switch (s.type) {
+    case "number": {
+      const n = typeof value === "string" ? Number(value) : value;
+      if (typeof n !== "number" || !Number.isFinite(n)) fail("needs a number");
+      if (n < s.min || n > s.max) fail(`must be between ${s.min} and ${s.max}`);
+      const step = s.step || 1;
+      const snapped = Math.round((n - s.min) / step) * step + s.min;
+      return Number(snapped.toFixed(4));
+    }
+    case "toggle":
+      if (value === true || value === "on" || value === "true") return true;
+      if (value === false || value === "off" || value === "false") return false;
+      return fail("is on or off");
+    case "color": {
+      if (value === "scheme") return "scheme";
+      if (typeof value === "string" && HEX.test(value)) return value.toUpperCase();
+      const named = (s.options || []).find((o) => typeof value === "string" && o.label.toLowerCase() === value.toLowerCase());
+      if (named) return named.value;
+      return fail("is a colour like #E8C07A");
+    }
+    case "choice": {
+      const list = s.options || options || [];
+      const hit = list.find((o) => o.value === value || String(o.value) === String(value) || o.label?.toLowerCase?.() === String(value).toLowerCase());
+      if (!hit) fail(`is one of: ${list.slice(0, 12).map((o) => o.label ?? o.value).join(", ")}`);
+      return hit.value;
+    }
+    case "list": {
+      const arr = Array.isArray(value) ? value : String(value).split(/[\s,]+/).filter(Boolean);
+      const re = new RegExp(s.pattern);
+      if (!arr.length) fail("needs at least one");
+      if (arr.length > (s.maxItems || 8)) fail(`takes at most ${s.maxItems}`);
+      for (const v of arr) if (!re.test(v)) fail(`"${v}" is not a layout code like us or ch(fr)`);
+      return arr;
+    }
+    case "package": {
+      if (typeof value !== "string" || !new RegExp(s.pattern).test(value)) fail("is a package name from nixpkgs, like vlc");
+      return value;
+    }
+    default:
+      return fail(`unknown type ${s.type}`);
+  }
+}
+
+/** A value as a person would say it. */
+export function say(s, value, options) {
+  if (value === null || value === undefined) return "not set";
+  switch (s.type) {
+    case "toggle":
+      return value ? "on" : "off";
+    case "number": {
+      const v = Number.isInteger(value) ? value : Number(value).toFixed(2).replace(/0+$/, "").replace(/\.$/, "");
+      return s.unit ? (s.unit === "×" ? `${v}×` : s.unit === "%" ? `${v}%` : `${v} ${s.unit}`) : String(v);
+    }
+    case "color": {
+      const o = (s.options || []).find((x) => x.value === value);
+      return o ? o.label.toLowerCase() : String(value);
+    }
+    case "choice": {
+      const o = (s.options || options || []).find((x) => String(x.value) === String(value));
+      return o ? o.label : String(value);
+    }
+    case "list":
+      return Array.isArray(value) ? value.join(", ") : String(value);
+    default:
+      return String(value);
+  }
+}
+
+/** "Text size 10 pt → 13 pt" */
+export function sayChange(s, from, to, options) {
+  return `${s.name} ${say(s, from, options)} → ${say(s, to, options)}`;
+}
+
+/** The catalogue as the window and the model see it: no driver parameters. */
+export function publicView(cat) {
+  return cat.settings.map(({ driver, params, ...rest }) => rest);
+}

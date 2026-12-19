@@ -27,7 +27,8 @@ const eslintConfig = defineConfig([
   },
   // site/ is the site agent's (checked by scripts/check-assets.mjs); public/ is
   // its staged copy. distro/ is the Nix side: QML and its scripts, checked by
-  // .github/workflows/distro.yml, not JavaScript this app runs.
+  // .github/workflows/distro.yml, not JavaScript this app runs. guide/ is
+  // Virgil, its own package with its own checks (.github/workflows/guide.yml).
   globalIgnores([
     ".next/**",
     "out/**",
@@ -39,6 +40,7 @@ const eslintConfig = defineConfig([
     "client/**",
     "browser-check/**",
     "distro/**",
+    "guide/**",
   ]),
 ]);
 

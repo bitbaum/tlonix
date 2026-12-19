@@ -1,0 +1,91 @@
+name: Guide
+
+# Virgil, the guide (guide/): its own package, checked on its own. The website
+# (ci.yml) and the distribution (distro.yml) neither build nor lint it.
+#   - the logic: the matcher, value checks, preview → keep → undo against a
+#     scratch git repository, the MCP server, the service's token check;
+#   - the window's code type-checks and builds;
+#   - the Nix package builds (service, window, fonts, World previews) and the
+#     Home Manager module evaluates.
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "guide/**"
+      - "flake.nix"
+      - "flake.lock"
+      - ".github/workflows/guide.yml"
+  push:
+    branches: [main]
+    paths:
+      - "guide/**"
+      - "flake.nix"
+      - "flake.lock"
+      - ".github/workflows/guide.yml"
+  workflow_dispatch: {}
+
+concurrency:
+  group: guide-${{ github.ref }}-${{ github.ref == 'refs/heads/main' && github.sha || 'branch' }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  node:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: guide
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: guide/package-lock.json
+      - run: npm ci --no-audit --no-fund
+      - name: Tests
+        run: npm test
+      - name: Type-check the window
+        run: npm run typecheck
+      - name: Build the window
+        run: npm run build
+
+  nix:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install Nix
+        run: bash distro/ci/install-nix.sh
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+      - name: Build the guide
+        run: nix build .#guide --no-link --print-out-paths -L
+      - name: The Home Manager module evaluates
+        run: |
+          set -euo pipefail
+          nix eval --impure --raw --expr '
+            let
+              flake = builtins.getFlake (toString ./.);
+              pkgs = import flake.inputs.nixpkgs { system = "x86_64-linux"; config.allowUnfree = true; };
+              lib = pkgs.lib;
+              hm = { lib, ... }: {
+                options.home.packages = lib.mkOption { type = lib.types.listOf lib.types.package; default = [ ]; };
+                options.systemd.user.services = lib.mkOption { type = lib.types.attrsOf lib.types.anything; default = { }; };
+                options.xdg.desktopEntries = lib.mkOption { type = lib.types.attrsOf lib.types.anything; default = { }; };
+                options.home.activation = lib.mkOption { type = lib.types.attrsOf lib.types.anything; default = { }; };
+              };
+              eval = lib.evalModules {
+                specialArgs = { inherit pkgs; lib = lib // { hm.dag.entryAfter = _: data: { inherit data; }; }; };
+                modules = [
+                  hm
+                  flake.homeManagerModules.guide
+                  { tlonix.guide = { enable = true; voice.enable = true; flake = { dir = "/tmp/flake"; host = "demo"; }; }; }
+                ];
+              };
+            in
+              eval.config.systemd.user.services.tlonix-guide.Service.ExecStart
+          '

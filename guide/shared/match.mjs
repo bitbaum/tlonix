@@ -1,0 +1,108 @@
+// The local matcher: what a person typed, against every setting's name and
+// the words people use for it. It runs in the window on every keystroke, so it
+// is plain string work with no model and no network: words are normalised,
+// short typos are forgiven, and a phrase that names a direction ("bigger",
+// "warmer") also says which way to nudge the setting it found.
+
+const STOP = new Set(["the", "a", "an", "my", "me", "i", "to", "it", "is", "please", "make", "set", "turn", "change", "can", "you", "want", "would", "like", "too", "of", "on", "in", "for", "and", "be", "this", "that", "so", "bit", "little", "lot", "more", "less", "much", "some"]);
+
+const DIRECTION = [
+  [/\b(bigger|larger|large|big|increase|higher|up|more|louder|brighter|longer|slower|thicker)\b/, 1],
+  [/\b(smaller|small|tiny|decrease|lower|down|less|quieter|softer|dimmer|darker|shorter|faster|thinner)\b/, -1],
+  [/\bwarmer|cosier|cozier|warm\b/, -1],
+  [/\bcooler|colder|bluer\b/, 1],
+];
+
+export function normalise(text) {
+  return String(text)
+    .toLowerCase()
+    .normalize("NFKD")
+    .replace(/[̀-ͯ]/g, "")
+    .replace(/['’]/g, "")
+    .replace(/[^a-z0-9.%\s-]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function words(text) {
+  return normalise(text)
+    .split(" ")
+    .filter((w) => w && !STOP.has(w));
+}
+
+// Damerau-free Levenshtein, capped: only small typos matter here.
+function close(a, b) {
+  if (a === b) return true;
+  if (Math.abs(a.length - b.length) > 1 || a.length < 4) return false;
+  let i = 0;
+  while (i < a.length && a[i] === b[i]) i++;
+  const restA = a.slice(i + 1);
+  const restB = b.slice(i + 1);
+  return restA === restB || a.slice(i) === b.slice(i + 1) || a.slice(i + 1) === b.slice(i);
+}
+
+function wordScore(q, target) {
+  // q: a word typed; target: a word of a name or synonym.
+  if (q === target) return 1;
+  if (target.startsWith(q) && q.length >= 2) return 0.6 + 0.4 * (q.length / target.length);
+  if (q.length >= 4 && target.includes(q)) return 0.5;
+  if (close(q, target)) return 0.8;
+  // plural and simple stems: "colors" ~ "colour", "scrolling" ~ "scroll"
+  const stem = (w) => w.replace(/(ing|ed|es|s)$/, "").replace(/our$/, "or");
+  if (q.length >= 4 && stem(q) === stem(target)) return 0.85;
+  return 0;
+}
+
+function phraseScore(qWords, phrase) {
+  const pWords = words(phrase);
+  if (!pWords.length || !qWords.length) return 0;
+  let total = 0;
+  for (const q of qWords) {
+    let best = 0;
+    for (const p of pWords) best = Math.max(best, wordScore(q, p));
+    total += best;
+  }
+  // How much of the query the phrase explains, and how much of the phrase the query covers.
+  const recall = total / qWords.length;
+  const covered = Math.min(1, total / pWords.length);
+  return recall * 0.75 + covered * 0.25;
+}
+
+/** The way a phrase asks a setting to move: +1, -1 or 0. */
+export function direction(text) {
+  const t = normalise(text);
+  for (const [re, d] of DIRECTION) if (re.test(t)) return d;
+  return 0;
+}
+
+/** A number the person typed with the setting ("text 14", "volume 30%"). */
+export function typedNumber(text) {
+  const m = normalise(text).match(/(-?\d+(?:\.\d+)?)/);
+  return m ? Number(m[1]) : null;
+}
+
+/**
+ * Rank settings for a query. Returns [{ setting, score, nudge }], best first,
+ * only those above `min`. `nudge` is +1/-1 when the words ask for a direction.
+ */
+export function match(settings, query, { min = 0.45, limit = 6 } = {}) {
+  const qWords = words(query);
+  if (!qWords.length) return [];
+  const dir = direction(query);
+  const out = [];
+  for (const s of settings) {
+    let score = phraseScore(qWords, s.name) * 1.05;
+    for (const syn of s.synonyms || []) score = Math.max(score, phraseScore(qWords, syn));
+    if (normalise(query) === normalise(s.name)) score = 1.2;
+    if (score >= min) out.push({ setting: s, score, nudge: dir });
+  }
+  out.sort((a, b) => b.score - a.score || (a.setting.common || 99) - (b.setting.common || 99));
+  return out.slice(0, limit);
+}
+
+/** Is the best match strong enough to answer without asking the model? */
+export function confident(results) {
+  if (!results.length) return false;
+  const [a, b] = results;
+  return a.score >= 0.8 && (!b || a.score - b.score >= 0.1);
+}

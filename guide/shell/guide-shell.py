@@ -1,0 +1,149 @@
+"""Virgil's window: a frameless, translucent web view that stays loaded.
+
+The guide service starts it once with the window's address and talks to it
+over stdin ("show", "hide", "pin", "unpin", "quit"); it answers on stdout
+("shown", "hidden"). Opening is therefore only showing a window that already
+holds the page, which is why the shortcut feels instant.
+
+It hides on Escape and when it loses focus (unless pinned, while the system's
+own approval dialog is up). The microphone is granted to the guide's own page
+and to nothing else; the page cannot navigate away from it.
+"""
+import os
+import sys
+
+from PyQt6.QtCore import QSocketNotifier, Qt, QTimer, QUrl
+from PyQt6.QtGui import QColor, QKeySequence, QShortcut
+from PyQt6.QtWebEngineCore import QWebEnginePage, QWebEngineProfile, QWebEngineSettings
+from PyQt6.QtWebEngineWidgets import QWebEngineView
+from PyQt6.QtWidgets import QApplication, QWidget, QVBoxLayout
+
+URL = sys.argv[1]
+ORIGIN = QUrl(URL).adjusted(QUrl.UrlFormattingOption.RemovePath | QUrl.UrlFormattingOption.RemoveFragment | QUrl.UrlFormattingOption.RemoveQuery)
+WIDTH, HEIGHT = int(os.environ.get("TLONIX_GUIDE_WIDTH", "680")), int(os.environ.get("TLONIX_GUIDE_HEIGHT", "640"))
+
+
+def ours(url):
+    return url.scheme() == ORIGIN.scheme() and url.host() == ORIGIN.host() and url.port() == ORIGIN.port()
+
+
+class Page(QWebEnginePage):
+    def acceptNavigationRequest(self, url, kind, main_frame):
+        return ours(url) or not main_frame
+
+    def javaScriptConsoleMessage(self, level, message, line, source):
+        if level == QWebEnginePage.JavaScriptConsoleMessageLevel.ErrorMessageLevel:
+            sys.stderr.write(f"[window] {message}\n")
+
+
+class Window(QWidget):
+    def __init__(self, profile):
+        super().__init__()
+        self.pinned = False
+        self.setWindowTitle("Virgil")
+        self.setWindowFlags(Qt.WindowType.FramelessWindowHint | Qt.WindowType.WindowStaysOnTopHint)
+        self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground)
+        self.resize(WIDTH, HEIGHT)
+        lay = QVBoxLayout(self)
+        lay.setContentsMargins(0, 0, 0, 0)
+        self.view = QWebEngineView(self)
+        page = Page(profile, self.view)
+        page.setBackgroundColor(QColor(0, 0, 0, 0))
+        s = page.settings()
+        s.setAttribute(QWebEngineSettings.WebAttribute.ShowScrollBars, False)
+        s.setAttribute(QWebEngineSettings.WebAttribute.LocalStorageEnabled, True)
+        if hasattr(page, "permissionRequested"):
+            page.permissionRequested.connect(self.on_permission)
+        else:
+            page.featurePermissionRequested.connect(self.on_feature)
+        self.view.setPage(page)
+        self.view.setUrl(QUrl(URL))
+        lay.addWidget(self.view)
+        QShortcut(QKeySequence(Qt.Key.Key_Escape), self, activated=self.hide_and_say)
+        QApplication.instance().applicationStateChanged.connect(self.on_state)
+
+    def on_permission(self, permission):
+        if ours(permission.origin()) and permission.permissionType() in (
+            permission.PermissionType.MediaAudioCapture,
+            permission.PermissionType.ClipboardReadWrite,
+        ):
+            permission.grant()
+        else:
+            permission.deny()
+
+    def on_feature(self, url, feature):
+        page = self.view.page()
+        ok = ours(url) and feature == QWebEnginePage.Feature.MediaAudioCapture
+        page.setFeaturePermission(url, feature, QWebEnginePage.PermissionPolicy.PermissionGrantedByUser if ok else QWebEnginePage.PermissionPolicy.PermissionDeniedByUser)
+
+    def js(self, code):
+        self.view.page().runJavaScript(code)
+
+    def show_now(self):
+        self.show()
+        self.raise_()
+        self.activateWindow()
+        self.view.setFocus()
+        self.js("window.__guide && window.__guide.shown()")
+        # Said once the event loop has mapped the window, so the service's
+        # "shown in N ms" measures what a person waits for.
+        QTimer.singleShot(0, lambda: say("shown"))
+
+    def hide_and_say(self):
+        if not self.isVisible():
+            return
+        self.js("window.__guide && window.__guide.hidden()")
+        self.hide()
+        say("hidden")
+
+    def on_state(self, st):
+        # Focus went elsewhere: close, as a menu would. A short grace period
+        # lets the window take focus after it is shown.
+        if st != Qt.ApplicationState.ApplicationActive and self.isVisible() and not self.pinned:
+            QTimer.singleShot(120, self.maybe_hide)
+
+    def maybe_hide(self):
+        if QApplication.applicationState() != Qt.ApplicationState.ApplicationActive and not self.pinned:
+            self.hide_and_say()
+
+
+def say(word):
+    sys.stdout.write(word + "\n")
+    sys.stdout.flush()
+
+
+def main():
+    QApplication.setDesktopFileName("tlonix-guide")
+    app = QApplication(sys.argv[:1] + ["--name", "tlonix-guide"])
+    app.setApplicationName("tlonix-guide")
+    app.setQuitOnLastWindowClosed(False)
+    state = os.path.join(os.environ.get("XDG_STATE_HOME", os.path.expanduser("~/.local/state")), "tlonix-guide", "web")
+    profile = QWebEngineProfile("tlonix-guide")
+    profile.setPersistentStoragePath(state)
+    profile.setCachePath(os.path.join(state, "cache"))
+    win = Window(profile)
+
+    def on_stdin():
+        line = sys.stdin.readline()
+        if not line:
+            app.quit()
+            return
+        word = line.strip()
+        if word == "show":
+            win.show_now()
+        elif word == "hide":
+            win.hide_and_say()
+        elif word == "pin":
+            win.pinned = True
+        elif word == "unpin":
+            win.pinned = False
+        elif word == "quit":
+            app.quit()
+
+    notifier = QSocketNotifier(sys.stdin.fileno(), QSocketNotifier.Type.Read)
+    notifier.activated.connect(on_stdin)
+    sys.exit(app.exec())
+
+
+if __name__ == "__main__":
+    main()

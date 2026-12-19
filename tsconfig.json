@@ -31,5 +31,5 @@
     ".next/types/**/*.ts",
     ".next/dev/types/**/*.ts"
   ],
-  "exclude": ["node_modules", "site", "public", "client"]
+  "exclude": ["node_modules", "site", "public", "client", "guide"]
 }
