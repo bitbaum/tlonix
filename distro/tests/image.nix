@@ -141,7 +141,7 @@ let
   password = "and a password";
 
   job = "${installer.settings}/lib/calamares/modules/nixos";
-  install = "nixos-install --no-root-passwd --no-channel-copy --flake /mnt/etc/nixos#tlonix --no-update-lock-file --root /mnt --option build-dir /nix/var/nix/builds";
+  install = "nixos-install --no-root-passwd --no-channel-copy --flake /mnt/etc/nixos#tlonix --no-update-lock-file --option substitute true --root /mnt --option build-dir /nix/var/nix/builds";
 in
 {
   # The installer, without a machine: what it asks and what it leaves out,
@@ -207,6 +207,9 @@ in
         grep -qx 'initialPartitioningChoice: none' $conf/modules/partition.conf
         # One password, and no administrator account to log in to.
         grep -qx 'setRootPassword: false' $conf/modules/users.conf
+        # The computer's name is asked for, and Calamares writes no file for
+        # it into the installed system.
+        grep -qx '  location: Hostnamed' $conf/modules/users.conf
 
         # Nothing in the installer asks the network anything by itself: no
         # lookup of where you are, no check that a server answers, no place
@@ -255,6 +258,9 @@ in
         grep -q -- '--flake /build/root/etc/nixos#tlonix ' install-command
         grep -q -- '--no-update-lock-file' install-command
         grep -q -- '--no-root-passwd' install-command
+        # Without this an install with no network stops at once (see the
+        # patch): the `install` test is the one that shows it.
+        grep -q -- '--option substitute true' install-command
         cmp root/etc/nixos/flake.nix $template
         cmp root/etc/nixos/flake.lock $lock
         test "$(stat -c %a root/etc/nixos/configuration.nix)" = 644
@@ -284,11 +290,14 @@ in
           more = stickAsUsb ++ disk;
         }
       }", name="stick")
+      # So that the machine is switched off if anything below fails: the
+      # driver only does that for the machines it knows.
+      machines_qemu.append(stick)
       stick.start()
 
       # The first thing a person sees: the menu the stick starts with. It
       # waits ten seconds before going on by itself.
-      time.sleep(8)
+      time.sleep(13)
       stick.screenshot("1-start-menu")
 
       with subtest("the stick starts into the Tlonix desktop, nobody asked for a password"):
@@ -378,14 +387,23 @@ in
           stick.screenshot("5-installer-keyboard")
           press("alt-n")
           stick.screenshot("6-installer-you-empty")
-          stick.send_chars("Ada Lovelace\t")
-          time.sleep(2)
-          stick.send_chars("\t\t")
-          stick.send_chars("${password}\t${password}\t")
+          # Your name; the name to log in with and the computer's name are
+          # suggested from it; the password, twice.
+          stick.send_chars("Ada Lovelace")
+          for _ in range(3):
+              press("tab", pause=1)
+          stick.send_chars("${password}")
+          press("tab", pause=1)
+          stick.send_chars("${password}")
           time.sleep(3)
           stick.screenshot("7-installer-you")
           press("alt-n", pause=20)
           stick.screenshot("8-installer-disk")
+          # "Erase disk", the first of the choices: after it, the page shows
+          # what would happen to the disk and the box "Encrypt system".
+          click(352, 218)
+          time.sleep(6)
+          stick.screenshot("9-installer-disk-erase")
           print(stick.succeed("tail -n 60 /root/.cache/calamares/session.log || true"))
       except Exception as problem:  # noqa: BLE001
           print(f"the walk through the installer's pages stopped: {problem}")
@@ -408,7 +426,7 @@ in
   install = pkgs.testers.runNixOSTest {
     name = "tlonix-image-install";
     nodes = { };
-    globalTimeout = 2 * 3600;
+    globalTimeout = 90 * 60;
     testScript = ''
       import json
       ${prelude}
@@ -420,6 +438,9 @@ in
           more = stickAsDisc ++ disk;
         }
       }", name="stick")
+      # So that the machine is switched off if anything below fails: the
+      # driver only does that for the machines it knows.
+      machines_qemu.append(stick)
       stick.start()
       stick.wait_for_unit("multi-user.target")
       # The desktop is not needed for this, and drawing it without a graphics
@@ -501,6 +522,9 @@ in
           more = disk;
         }
       }", name="installed")
+      # So that the machine is switched off if anything below fails: the
+      # driver only does that for the machines it knows.
+      machines_qemu.append(installed)
       installed.start()
 
       with subtest("the disk starts by itself and asks for the passphrase"):

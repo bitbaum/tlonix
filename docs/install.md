@@ -54,9 +54,9 @@ The image is attached to the release named `v0.2.0-preview` on
 has no such release, the image has not been published yet; "Build the image
 yourself" below is then the way to get it.
 
-GitHub takes no file of 2 GiB or more in a release and the image is larger,
-so it comes in parts. Download every file of the release into one empty
-folder:
+The image is about 4.4 GiB. GitHub takes no file of 2 GiB or more in a
+release, so it comes in three parts. Download every file of the release into
+one empty folder:
 
 - `tlonix-0.2.0-preview-x86_64.iso.part-aa`, `.part-ab` and so on: the image.
 - `tlonix-0.2.0-preview-x86_64.iso.parts.sha256`: the checksum of each part.
@@ -129,9 +129,10 @@ changes nothing before the last:
 2. **Where you are**, as a time zone. Tlonix takes the place of its sky from
    it.
 3. **Keyboard.**
-4. **You**: your name, a name for the computer, and one password. There is
-   no separate administrator account: you use your own password for changes
-   to the system.
+4. **You**: your name, a name for the computer, and one password. The name
+   you log in with and the computer's name are suggested from your name.
+   There is no separate administrator account: you use your own password
+   for changes to the system.
 5. **The disk.** Choose "Erase disk" to give Tlonix the whole disk.
    "Encrypt system" is already ticked. Choose a passphrase and type it
    twice.
@@ -181,8 +182,8 @@ nix build .#iso
 ```
 
 The image is then `result/iso/tlonix-0.2.0-preview-x86_64.iso`. Building it
-downloads the whole desktop, about 11 GiB, and needs room for the image twice
-over besides.
+downloads the whole desktop, about 11 GiB, and took 18 GiB of disk and about
+twenty minutes on the machine GitHub lends us to build it.
 
 ## What 0.1 is
 

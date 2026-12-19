@@ -9,6 +9,8 @@ here instead of installing something else.
   3. flake.nix (the project's template, unchanged) and flake.lock are written
      beside configuration.nix, and the three files are made readable.
   4. The system that is installed is that flake's, with the lock as written.
+     Nix is told to keep copying from the stick's store when there is no
+     network: by itself it stops, and then it has nothing to build from.
 
 --- a/main.py
 +++ b/main.py
@@ -16,8 +18,8 @@ here instead of installing something else.
  # They are adapted from the default config generated from the nixos-generate-config command.
  
  cfghead = """\
-+# Written by the Tlonix installer: this computer's disks, its name, yours,
-+# your keyboard and your time zone. flake.nix, beside this file, adds Tlonix
++# Written by the Tlönix installer: this computer's disks, its name, yours,
++# your keyboard and your time zone. flake.nix, beside this file, adds Tlönix
 +# to it. After a change to either:
 +#
 +#   sudo nixos-rebuild switch --flake /etc/nixos#tlonix
@@ -45,7 +47,7 @@ here instead of installing something else.
      # Write the configuration.nix file
      libcalamares.utils.host_env_process_output(["cp", "/dev/stdin", config], None, cfg)
  
-+    # Tlonix: the machine is a flake. flake.nix is the project's template,
++    # Tlönix: the machine is a flake. flake.nix is the project's template,
 +    # unchanged; flake.lock names the NixOS and the Tlonix this image was
 +    # built from, which the image carries, so nothing has to be fetched.
 +    for name in ["flake.nix", "flake.lock"]:
@@ -66,7 +68,7 @@ here instead of installing something else.
      status = _("Installing NixOS")
      libcalamares.job.setprogress(INSTALL_PROGRESS_START)
  
-@@ -1062,6 +1080,11 @@
+@@ -1062,6 +1080,17 @@
          [
              "nixos-install",
              "--no-root-passwd",
@@ -75,6 +77,12 @@ here instead of installing something else.
 +            os.path.join(root_mount_point, "etc/nixos") + "#tlonix",
 +            # The lock the installer wrote is used as it is.
 +            "--no-update-lock-file",
++            # With no network at all, Nix stops copying from other stores
++            # unless it is told to go on; and everything this machine is
++            # built from is copied from the store of the stick.
++            "--option",
++            "substitute",
++            "true",
              "--root",
              root_mount_point,
              "--log-format",

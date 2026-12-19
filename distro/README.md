@@ -96,7 +96,8 @@ No archive is published for download yet; it is built by the command above.
 
 ## The image
 
-`nix build .#iso` gives one file, `result/iso/tlonix-0.2.0-preview-x86_64.iso`.
+`nix build .#iso` gives one file, `result/iso/tlonix-0.2.0-preview-x86_64.iso`,
+of about 4.4 GiB (the `image` job prints its size and checksum).
 The page for somebody using it is [`docs/install.md`](../docs/install.md);
 this is how it is made.
 
@@ -128,6 +129,8 @@ packages as it is, started by `tlonix-installer` with settings of our own:
 - The disk page opens with "Encrypt system" ticked, LUKS2, and with no
   choice made: nothing is erased without a click.
 - No administrator password is set. The person installed for uses `sudo`.
+- The computer's name is asked for. NixOS's own installer hides that field
+  and calls every machine "nixos".
 - Its look is `branding/tlonix/`: the night's colours, the emblem, and plain
   sentences while the disk is written.
 - The job that installs is NixOS's own (`calamares-nixos-extensions`), with
@@ -136,7 +139,9 @@ packages as it is, started by `tlonix-installer` with settings of our own:
   `flake.lock` that names the NixOS and the Tlonix the image was built from,
   and it installs that flake (`nixos-install --flake`). Logging in
   automatically, if ticked, is set for the desktop and not for the text
-  console.
+  console. Nix is told to keep copying from the stick's store when there is
+  no network (`--option substitute true`): with no network at all it stops
+  by itself, and an install would end at once.
 - It starts through `pkexec` with an action of its own
   (`io.github.bitbaum.tlonix.installer.run`). On the stick, where the user
   may do anything, that asks nothing.
