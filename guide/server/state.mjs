@@ -55,6 +55,7 @@ export class State {
     this.queue = new Map(); // id -> { running, next }
     this.optionCache = new Map();
     this.mood = null; // { id, name, say, level } while a mood is being tried
+    this.confirming = new Map(); // id -> { timer, until }: a display change put back unless confirmed
   }
 
   setting(id) {
@@ -73,6 +74,20 @@ export class State {
     const list = await d.options(s);
     this.optionCache.set(id, { at: Date.now(), list });
     return list;
+  }
+
+  /** Settings this machine does not have (no battery, no second screen), checked every half minute. */
+  async missing() {
+    if (this.missingCache && Date.now() - this.missingCache.at < 30_000) return this.missingCache.set;
+    const set = new Set();
+    await Promise.all(
+      this.cat.settings.map(async (s) => {
+        const d = driverFor(s);
+        if (d.available && !(await d.available(s).catch(() => false))) set.add(s.id);
+      }),
+    );
+    this.missingCache = { at: Date.now(), set };
+    return set;
   }
 
   async read(id) {
@@ -151,15 +166,40 @@ export class State {
       }
     }));
     if (failed.length === todo.length) throw new Error(failed.map((f) => `${f.name}: ${f.error}`).join("; "));
+    // A screen setting that may leave the screen black is put back by itself
+    // unless the person says to keep it, as every system does.
+    for (const [s] of todo) if (s.confirm && this.pending.has(s.id)) this.awaitConfirm(s);
     const card = { ...this.card(), ...(failed.length ? { failed } : {}) };
     this.events?.emit("pending", card);
     return card;
   }
 
+  awaitConfirm(s) {
+    clearTimeout(this.confirming.get(s.id)?.timer);
+    const until = Date.now() + s.confirm * 1000;
+    const timer = setTimeout(async () => {
+      this.confirming.delete(s.id);
+      await this.putBack([s.id]).catch((e) => this.log(`could not put ${s.name} back: ${e.message}`));
+      this.events?.emit("pending", { ...this.card(), reverted: [s.name] });
+    }, s.confirm * 1000);
+    timer.unref?.();
+    this.confirming.set(s.id, { timer, until });
+  }
+
+  /** "Keep this display setup": the screen changes stay. */
+  async confirm() {
+    const n = this.confirming.size;
+    for (const { timer } of this.confirming.values()) clearTimeout(timer);
+    this.confirming.clear();
+    const r = await this.keep();
+    return { ...r, confirmed: n };
+  }
+
   card() {
     const items = [...this.pending.entries()].map(([id, p]) => {
       const s = this.setting(id);
-      return { id, name: s.name, from: say(s, p.before), to: say(s, p.value), value: p.value, keep: s.keep !== false, source: p.source };
+      const c = this.confirming.get(id);
+      return { id, name: s.name, from: say(s, p.before), to: say(s, p.value), value: p.value, keep: s.keep !== false, source: p.source, ...(s.after ? { after: s.after } : {}), ...(c ? { confirmUntil: c.until } : {}) };
     });
     if (!items.length) this.mood = null;
     return { items, sentence: items.map((i) => `${i.name} ${i.from} → ${i.to}`).join(" · "), mood: this.mood };
@@ -176,6 +216,8 @@ export class State {
       if (d.restore) await d.restore(s, p.snap);
       else await d.apply(s, p.snap);
       this.pending.delete(id);
+      clearTimeout(this.confirming.get(id)?.timer);
+      this.confirming.delete(id);
     }
   }
 
@@ -192,6 +234,8 @@ export class State {
     const n = this.pending.size;
     this.pending.clear();
     this.mood = null;
+    for (const { timer } of this.confirming.values()) clearTimeout(timer);
+    this.confirming.clear();
     this.events?.emit("pending", this.card());
     return { undone: n };
   }
@@ -266,11 +310,14 @@ export class State {
 
   /** Write the previews down and commit them. */
   async keep() {
-    const items = [...this.pending.entries()].filter(([id]) => this.setting(id).keep !== false);
-    const transient = [...this.pending.keys()].filter((id) => this.setting(id).keep === false);
+    // A screen change still waiting for "keep this display setup" is not
+    // kept by closing the window: it goes back unless confirmed.
+    const waiting = (id) => this.confirming.has(id);
+    const items = [...this.pending.entries()].filter(([id]) => this.setting(id).keep !== false && !waiting(id));
+    const transient = [...this.pending.keys()].filter((id) => this.setting(id).keep === false && !waiting(id));
     for (const id of transient) this.pending.delete(id);
     if (!items.length) {
-      this.pending.clear();
+      for (const id of [...this.pending.keys()]) if (!waiting(id)) this.pending.delete(id);
       this.events?.emit("pending", this.card());
       return { kept: 0 };
     }
@@ -295,7 +342,7 @@ export class State {
         return null;
       });
     }
-    this.pending.clear();
+    for (const [id] of items) this.pending.delete(id);
     this.events?.emit("pending", this.card());
     this.events?.emit("recent", null);
     return { kept: items.length, commit, message: said.join("; ") };

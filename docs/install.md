@@ -24,8 +24,9 @@ Two things you can use today:
 - There is no installer image yet. You cannot put Tlonix on a USB stick and
   install it on an empty computer. You install NixOS first, with NixOS's own
   installer, and then add Tlonix.
-- Virgil changes the settings he knows (32 of them, from text size to the
-  World) and installs apps, and nothing else. He does nothing you did not
+- Virgil changes the settings he knows (45 of them, from text size to the
+  World, the battery and a second screen) and installs apps, and nothing
+  else. He does nothing you did not
   ask for, and nothing to the system without your password.
 - It brings no applications beyond what Plasma brings.
 - The licence is being decided. Until it is, the repository carries none.
@@ -89,7 +90,10 @@ All of these are optional, and each has a commented line in `flake.nix`.
 - `tlonix.guide.enable = false;` removes Virgil.
 - `tlonix.guide.voice.enable = true;` lets you speak to Virgil. Speech is
   turned into text on your machine; building it downloads the speech model
-  (148 MB) once.
+  (148 MB) once. He listens in the system's language: English uses an
+  English-only model, any other language a multilingual one of the same
+  size. `tlonix.guide.voice.language = "de";` (or `"fr"`, or `"auto"` to
+  hear which language it is) chooses another.
 
 ## Virgil
 
@@ -116,8 +120,31 @@ owl", "my eyes are tired" and more, each a few settings at once (the accent,
 the World, the night light, the brightness). A mood shows as one card,
 "Autumn: moon gold accent, The garden of forking paths, warm evening light",
 with Keep, Undo, "a bit less" and "a bit more". Moods also answer in German,
-French, Spanish and Portuguese ("herbst", "noche de cine"). Settings and
-moods need no model and change within a fraction of a second.
+French, Spanish and Portuguese ("herbst", "noche de cine"), and so do the
+settings ("Schrift größer", "mode sombre"). Settings and moods need no
+model and change within a fraction of a second. **What can I say?**, at the
+top of the window, lists every setting and mood this computer has, by
+group, with words for each, and searches them.
+
+Besides the look, the sound and the connections, he knows:
+
+- **Language and region.** The system language (a system change: built,
+  then your password, then the next login) and, for you alone, the formats
+  of dates and times, numbers, units and paper size, which apps take up at
+  your next login.
+- **Power and battery.** How full the battery is and how worn, read only;
+  the power mode (power saver, balanced, performance), at once; and where
+  the laptop allows it, a charge limit such as 80%, which keeps the battery
+  healthy for longer (a system change).
+- **Displays.** The resolution and refresh rate, the brightness of an
+  external screen, and where a second screen sits: to the left, to the
+  right, above, mirrored, or one screen only. Because a wrong one can leave
+  the screen black, a display change asks **Keep this display setup?** and
+  goes back by itself after 15 seconds unless you say yes. Closing the
+  window does not keep it.
+
+A setting the computer does not have, like a battery on a desktop or a
+second screen that is not plugged in, is not offered.
 
 For wishes neither catches ("make it look like a submarine") he needs a
 language model, and he takes the first of these that is there:

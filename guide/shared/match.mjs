@@ -4,7 +4,14 @@
 // short typos are forgiven, and a phrase that names a direction ("bigger",
 // "warmer") also says which way to nudge the setting it found.
 
-const STOP = new Set(["the", "a", "an", "my", "me", "i", "to", "it", "is", "please", "make", "set", "turn", "change", "can", "you", "want", "would", "like", "too", "of", "on", "in", "for", "and", "be", "this", "that", "so", "bit", "little", "lot", "more", "less", "much", "some"]);
+const STOP = new Set([
+  "the", "a", "an", "my", "me", "i", "to", "it", "is", "please", "make", "set", "turn", "change", "can", "you", "want", "would", "like", "too", "of", "on", "in", "for", "and", "be", "this", "that", "so", "bit", "little", "lot", "more", "less", "much", "some",
+  // The same small words in German, French, Spanish and Portuguese.
+  "der", "die", "das", "den", "dem", "ein", "eine", "einen", "etwas", "bisschen", "bitte", "mach", "mache", "machen", "ich", "mochte", "will", "mir", "mein", "meine", "und", "ist", "zu", "mehr", "weniger",
+  "le", "la", "les", "un", "une", "des", "du", "de", "je", "voudrais", "veux", "mon", "ma", "mes", "et", "sil", "plait", "peu", "rends", "fais", "mets", "plus", "moins",
+  "el", "los", "las", "una", "del", "quiero", "mi", "mis", "y", "por", "favor", "poco", "pon", "haz", "mas", "menos",
+  "o", "os", "as", "um", "uma", "do", "da", "quero", "meu", "minha", "e", "pouco", "poe", "faz", "deixa", "mais",
+]);
 
 const DIRECTION = [
   // "Too bright" asks for less of it, "too dark" for more.
@@ -14,11 +21,17 @@ const DIRECTION = [
   [/\b(smaller|small|tiny|decrease|lower|down|less|quieter|softer|dimmer|darker|shorter|faster|thinner|dim|dimmed|lowered|reduced|decreased)\b/, -1],
   [/\bwarmer|cosier|cozier|warm\b/, -1],
   [/\bcooler|colder|bluer\b/, 1],
+  // The same in German, French, Spanish and Portuguese, accents taken off.
+  [/\bzu (hell|laut|gross)\b|\btrop (lumineux|fort|grand)\b|\bdemasiado (brillante|alto|grande)\b|\bdemasiado (claro|alto)\b/, -1],
+  [/\bzu (dunkel|leise|klein)\b|\btrop (sombre|faible|petit)\b|\bdemasiado (oscuro|bajo|pequeno)\b|\bmuito (escuro|baixo|pequeno)\b/, 1],
+  [/\b(grosser|heller|lauter|mehr|hoher|langer|plus grand|plus lumineux|plus fort|plus clair|mas grande|mas brillante|mas alto|maior|mais claro|mais alto|aumentar|augmenter)\b/, 1],
+  [/\b(kleiner|dunkler|leiser|weniger|niedriger|kurzer|plus petit|plus sombre|moins fort|moins|mas pequeno|mas oscuro|mas bajo|menor|mais escuro|mais baixo|menos|diminuer|reducir|reduzir)\b/, -1],
 ];
 
 export function normalise(text) {
   return String(text)
     .toLowerCase()
+    .replace(/ß/g, "ss")
     .normalize("NFKD")
     .replace(/[̀-ͯ]/g, "")
     .replace(/['’]/g, "")

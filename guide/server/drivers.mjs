@@ -8,12 +8,14 @@
 //   apply(s, v)        make it so, live
 //   restore(s, snap)   put a snapshot back exactly (defaults to apply)
 //   options(s)         the choices, for settings whose choices come from the machine
+//   available(s)       does this machine have it at all (a battery, a second
+//                      screen)? A setting it does not have is not offered.
 
 import { execFile } from "node:child_process";
 import { readdir, readFile, stat } from "node:fs/promises";
 import { homedir } from "node:os";
 import { join } from "node:path";
-import { call, getProp, setProp, signal } from "./dbus.mjs";
+import { call, getProp, setProp, signal, systemBus } from "./dbus.mjs";
 
 export function run(cmd, args, { timeout = 8000, input } = {}) {
   return new Promise((resolve, reject) => {
@@ -322,6 +324,11 @@ async function brightnessDisplay(s) {
     displays.push({ path, internal: await getProp(SB, path, `${SB}.Display`, "IsInternal") });
   }
   if (!displays.length) throw new Error("no screen whose brightness can be set");
+  if (s.params.prefer === "external") {
+    const ext = displays.find((d) => !d.internal);
+    if (!ext) throw new Error("no external screen whose brightness can be set");
+    return ext;
+  }
   return (s.params.prefer === "internal" && displays.find((d) => d.internal)) || displays[0];
 }
 
@@ -343,6 +350,9 @@ const brightness = {
   },
   async restore(s, snap) {
     await call(SB, snap.path, `${SB}.Display`, "SetBrightness", "iu", [snap.raw, 1]);
+  },
+  async available(s) {
+    return Boolean(await brightnessDisplay(s).catch(() => null));
   },
 };
 
@@ -609,6 +619,10 @@ const wifi = {
     }
     return [...seen.values()].slice(0, 20);
   },
+  async available() {
+    const out = await run("nmcli", ["-t", "-f", "TYPE", "device"]).catch(() => "");
+    return /^wifi$/m.test(out);
+  },
 };
 
 const bluetooth = {
@@ -619,6 +633,9 @@ const bluetooth = {
   },
   async apply(s, v) {
     await run("bluetoothctl", ["power", v ? "on" : "off"]);
+  },
+  async available() {
+    return (await bluetooth.read().catch(() => null)) !== null;
   },
 };
 
@@ -698,6 +715,222 @@ const installApp = {
   },
 };
 
+
+// ── Displays: modes, refresh rates, a second screen ────────────────────────
+// A wrong mode can leave a screen black, so these settings carry
+// "confirm" in the catalogue: unless the person says to keep it, the state
+// puts the screen back after that many seconds.
+function sizeOf(m) {
+  return `${m.size.width}x${m.size.height}`;
+}
+function currentMode(o) {
+  return o.modes.find((m) => m.id === o.currentModeId) || o.modes[0];
+}
+
+const resolution = {
+  async read() {
+    return sizeOf(currentMode(await mainOutput()));
+  },
+  async snapshot() {
+    const o = await mainOutput();
+    return { name: o.name, mode: o.currentModeId };
+  },
+  async apply(s, v) {
+    const o = await mainOutput();
+    const rate = currentMode(o).refreshRate;
+    const fits = o.modes.filter((m) => sizeOf(m) === v);
+    if (!fits.length) throw new Error(`this screen has no ${v} mode`);
+    // The same refresh rate if it has one, else the highest.
+    fits.sort((a, b) => Math.abs(a.refreshRate - rate) - Math.abs(b.refreshRate - rate) || b.refreshRate - a.refreshRate);
+    await run("kscreen-doctor", [`output.${o.name}.mode.${fits[0].id}`]);
+  },
+  async restore(s, snap) {
+    await run("kscreen-doctor", [`output.${snap.name}.mode.${snap.mode}`]);
+  },
+  async options() {
+    const o = await mainOutput();
+    const seen = new Map();
+    for (const m of [...o.modes].sort((a, b) => b.size.width * b.size.height - a.size.width * a.size.height)) {
+      const v = sizeOf(m);
+      if (!seen.has(v)) seen.set(v, { value: v, label: v.replace("x", " × "), detail: (o.preferredModes || []).includes(m.id) ? "recommended" : undefined });
+    }
+    return [...seen.values()];
+  },
+};
+
+const refreshRate = {
+  async read() {
+    return Math.round(currentMode(await mainOutput()).refreshRate);
+  },
+  snapshot: resolution.snapshot,
+  restore: resolution.restore,
+  async apply(s, v) {
+    const o = await mainOutput();
+    const size = sizeOf(currentMode(o));
+    const hit = o.modes.filter((m) => sizeOf(m) === size).find((m) => Math.round(m.refreshRate) === Number(v));
+    if (!hit) throw new Error(`this screen has no ${v} Hz at ${size}`);
+    await run("kscreen-doctor", [`output.${o.name}.mode.${hit.id}`]);
+  },
+  async options() {
+    const o = await mainOutput();
+    const size = sizeOf(currentMode(o));
+    const rates = [...new Set(o.modes.filter((m) => sizeOf(m) === size).map((m) => Math.round(m.refreshRate)))].sort((a, b) => b - a);
+    return rates.map((r) => ({ value: r, label: `${r} Hz` }));
+  },
+  async available() {
+    return (await refreshRate.options().catch(() => [])).length > 1;
+  },
+};
+
+async function connectedOutputs() {
+  const j = JSON.parse(await run("kscreen-doctor", ["-j"]));
+  const outs = (j.outputs || []).filter((o) => o.connected);
+  const inner = outs.find((o) => /^(eDP|LVDS|DSI)/i.test(o.name) || o.type === 7 || o.type === "Panel") || outs[0];
+  const outer = outs.find((o) => o !== inner);
+  return { inner, outer };
+}
+function logical(o) {
+  const m = currentMode(o) || { size: o.size || { width: 1920, height: 1080 } };
+  return { w: Math.round(m.size.width / (o.scale || 1)), h: Math.round(m.size.height / (o.scale || 1)) };
+}
+
+const displayArrangement = {
+  async read() {
+    const { inner, outer } = await connectedOutputs();
+    if (!outer) return null;
+    if (!outer.enabled) return "internal";
+    if (!inner.enabled) return "external";
+    if (outer.replicationSource) return "mirror";
+    const dx = outer.pos.x - inner.pos.x;
+    const dy = outer.pos.y - inner.pos.y;
+    return dy < 0 && Math.abs(dy) >= Math.abs(dx) ? "above" : dx < 0 ? "left" : "right";
+  },
+  async snapshot() {
+    const { inner, outer } = await connectedOutputs();
+    return [inner, outer].filter(Boolean).map((o) => ({ name: o.name, enabled: o.enabled, x: o.pos.x, y: o.pos.y, mirror: o.replicationSource ? true : false }));
+  },
+  async apply(s, v) {
+    const { inner, outer } = await connectedOutputs();
+    if (!outer) throw new Error("there is no second screen");
+    const a = logical(inner);
+    const b = logical(outer);
+    const I = `output.${inner.name}`;
+    const O = `output.${outer.name}`;
+    const args = {
+      right: [`${I}.enable`, `${O}.enable`, `${O}.mirror.none`, `${I}.position.0,0`, `${O}.position.${a.w},0`],
+      left: [`${I}.enable`, `${O}.enable`, `${O}.mirror.none`, `${O}.position.0,0`, `${I}.position.${b.w},0`],
+      above: [`${I}.enable`, `${O}.enable`, `${O}.mirror.none`, `${O}.position.0,0`, `${I}.position.0,${b.h}`],
+      mirror: [`${I}.enable`, `${O}.enable`, `${O}.mirror.${inner.name}`],
+      external: [`${O}.enable`, `${O}.mirror.none`, `${I}.disable`],
+      internal: [`${I}.enable`, `${O}.mirror.none`, `${O}.disable`],
+    }[v];
+    await run("kscreen-doctor", args);
+  },
+  async restore(s, snap) {
+    const args = [];
+    for (const o of snap) args.push(`output.${o.name}.${o.enabled ? "enable" : "disable"}`);
+    for (const o of snap) if (o.enabled) args.push(`output.${o.name}.position.${o.x},${o.y}`);
+    if (snap[1]) args.push(`output.${snap[1].name}.mirror.${snap[1].mirror ? snap[0].name : "none"}`);
+    await run("kscreen-doctor", args);
+  },
+  async available() {
+    return Boolean((await connectedOutputs().catch(() => ({}))).outer);
+  },
+};
+
+// ── Region: the system language (a system change) and per-person formats ──
+const language = {
+  async read() {
+    const out = await run("localectl", ["status"]);
+    const m = out.match(/LANG=([^\s]+)/);
+    return m ? m[1] : null;
+  },
+};
+
+// ── Power ───────────────────────────────────────────────────────────────────
+const UP = "org.freedesktop.UPower";
+const DISPLAY_DEVICE = "/org/freedesktop/UPower/devices/DisplayDevice";
+const upower = (prop, path = DISPLAY_DEVICE) => getProp(UP, path, `${UP}.Device`, prop, systemBus());
+
+function duration(sec) {
+  if (!sec) return null;
+  const h = Math.floor(sec / 3600);
+  const m = Math.round((sec % 3600) / 60);
+  return h ? `${h} h ${m} min` : `${m} min`;
+}
+
+const battery = {
+  // A small card, read only: charge, what it is doing, how long, how worn.
+  async read() {
+    const [pct, state, toEmpty, toFull] = await Promise.all([upower("Percentage"), upower("State"), upower("TimeToEmpty"), upower("TimeToFull")]);
+    const doing = { 1: "charging", 2: "on battery", 4: "full", 5: "not charging" }[state] || "";
+    const left = state === 1 ? duration(toFull) && `${duration(toFull)} to full` : state === 2 ? duration(toEmpty) && `${duration(toEmpty)} left` : null;
+    const health = await batteryHealth();
+    return [`${Math.round(pct)}%`, doing, left, health !== null ? `health ${health}%` : null].filter(Boolean).join(", ");
+  },
+  async available() {
+    return Boolean(await upower("IsPresent").catch(() => false)) && (await upower("Type").catch(() => 0)) === 2;
+  },
+};
+
+async function batteryHealth() {
+  try {
+    const [paths] = await call(UP, "/org/freedesktop/UPower", UP, "EnumerateDevices", "", [], systemBus());
+    for (const p of paths.filter((x) => /battery_BAT/i.test(x))) {
+      const cap = await upower("Capacity", p);
+      if (cap) return Math.round(cap);
+    }
+  } catch {}
+  return null;
+}
+
+const PP = [
+  ["org.freedesktop.UPower.PowerProfiles", "/org/freedesktop/UPower/PowerProfiles", "org.freedesktop.UPower.PowerProfiles"],
+  ["net.hadess.PowerProfiles", "/net/hadess/PowerProfiles", "net.hadess.PowerProfiles"],
+];
+async function profiles() {
+  for (const [dest, path, iface] of PP) {
+    const v = await getProp(dest, path, iface, "ActiveProfile", systemBus()).catch(() => null);
+    if (v) return { dest, path, iface, active: v };
+  }
+  throw new Error("power-profiles-daemon is not running");
+}
+
+const powerProfile = {
+  async read() {
+    return (await profiles()).active;
+  },
+  async apply(s, v) {
+    const p = await profiles();
+    await setProp(p.dest, p.path, p.iface, "ActiveProfile", "s", v, systemBus());
+  },
+  async available() {
+    return Boolean(await profiles().catch(() => null));
+  },
+};
+
+async function thresholdFiles() {
+  const dir = "/sys/class/power_supply";
+  const out = [];
+  for (const n of await readdir(dir).catch(() => [])) {
+    if (!/^BAT/.test(n)) continue;
+    const f = join(dir, n, "charge_control_end_threshold");
+    if (await stat(f).catch(() => null)) out.push(f);
+  }
+  return out;
+}
+
+const chargeLimit = {
+  // Read here; set by the system (tlonix.json → a boot-time service), after approval.
+  async read() {
+    const [f] = await thresholdFiles();
+    return f ? Number((await readFile(f, "utf8")).trim()) : null;
+  },
+  async available() {
+    return (await thresholdFiles()).length > 0;
+  },
+};
+
 export const drivers = {
   kconfig,
   fonts,
@@ -719,6 +952,13 @@ export const drivers = {
   keyboardLayouts,
   timeZone,
   installApp,
+  resolution,
+  refreshRate,
+  displayArrangement,
+  language,
+  battery,
+  powerProfile,
+  chargeLimit,
 };
 
 export function driverFor(s) {

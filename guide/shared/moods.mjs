@@ -146,6 +146,26 @@ export function describe(mood, byId) {
       case "panelHiding":
         add(spec === "none" ? "the panel always shown" : "the panel tucked away");
         break;
+      case "powerProfile":
+        add(spec === "power-saver" ? "saving power" : spec === "performance" ? "full performance" : "balanced power");
+        break;
+      case "screenOff":
+        add(`the screen off after ${spec} min`);
+        break;
+      case "displayArrangement":
+        add(spec === "mirror" ? "the screen mirrored" : label(s, spec).toLowerCase());
+        break;
+      case "formats":
+      case "dateFormat":
+      case "numberFormat":
+        add(`formats of ${label(byId.get("formats"), spec)}`);
+        break;
+      case "units":
+        add(label(s, spec).toLowerCase() === "metric" ? "metric units" : "US units");
+        break;
+      case "paperSize":
+        add(`${label(s, spec)} paper`);
+        break;
       default:
         add(`${s.name.toLowerCase()} ${label(s, spec)}`);
     }

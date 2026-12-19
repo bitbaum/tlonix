@@ -9,6 +9,9 @@
     { "id": "sound", "name": "Sound" },
     { "id": "quiet", "name": "Quiet and power" },
     { "id": "connect", "name": "Connections" },
+    { "id": "region", "name": "Language and region" },
+    { "id": "power", "name": "Power and battery" },
+    { "id": "displays", "name": "Displays" },
     { "id": "apps", "name": "Apps" },
     { "id": "system", "name": "System" }
   ],
@@ -19,6 +22,12 @@
       "group": "look",
       "common": 1,
       "synonyms": ["dark mode", "light mode", "dark theme", "light theme", "night mode", "too bright", "too dark", "colours", "colors", "appearance", "theme", "follow the sun", "auto dark"],
+      "i18n": {
+        "de": ["dunkler modus", "heller modus", "dunkles design", "hell oder dunkel"],
+        "fr": ["mode sombre", "mode clair", "theme sombre"],
+        "es": ["modo oscuro", "modo claro", "tema oscuro"],
+        "pt": ["modo escuro", "modo claro", "tema escuro"]
+      },
       "type": "choice",
       "options": [
         { "value": "auto", "label": "By the sun" },
@@ -41,6 +50,12 @@
       "group": "look",
       "common": 6,
       "synonyms": ["accent color", "highlight colour", "highlight color", "selection colour", "tint", "main colour", "gold", "colour of buttons"],
+      "i18n": {
+        "de": ["akzentfarbe", "farbe"],
+        "fr": ["couleur d accent", "couleur"],
+        "es": ["color de acento", "color"],
+        "pt": ["cor de destaque", "cor"]
+      },
       "type": "color",
       "options": [
         { "value": "scheme", "label": "The scheme's own" },
@@ -59,6 +74,12 @@
       "group": "look",
       "common": 2,
       "synonyms": ["bigger text", "larger text", "smaller text", "font size", "larger font", "bigger font", "smaller font", "i can't read this", "cant read", "hard to read", "letters", "fonts", "readability", "zoom text", "tiny text"],
+      "i18n": {
+        "de": ["schrift grosser", "schriftgrosse", "text grosser", "grossere schrift", "kann nicht lesen"],
+        "fr": ["taille du texte", "texte plus grand", "police plus grande"],
+        "es": ["tamano del texto", "letra mas grande", "texto mas grande"],
+        "pt": ["tamanho do texto", "letra maior", "texto maior"]
+      },
       "type": "number",
       "min": 7,
       "max": 20,
@@ -74,6 +95,12 @@
       "group": "screen",
       "common": 7,
       "synonyms": ["everything bigger", "everything smaller", "zoom", "make everything larger", "screen scale", "scaling", "dpi", "hidpi", "ui size", "interface size"],
+      "i18n": {
+        "de": ["skalierung", "alles grosser", "zoom"],
+        "fr": ["mise a l echelle", "tout plus grand", "zoom"],
+        "es": ["escala", "todo mas grande", "zoom"],
+        "pt": ["escala", "tudo maior", "zoom"]
+      },
       "type": "number",
       "min": 1,
       "max": 2.5,
@@ -88,6 +115,12 @@
       "group": "screen",
       "common": 3,
       "synonyms": ["brighter", "dimmer", "too bright", "too dark", "dim the screen", "backlight", "screen light"],
+      "i18n": {
+        "de": ["helligkeit", "bildschirm heller", "bildschirm dunkler"],
+        "fr": ["luminosite", "ecran plus lumineux", "ecran plus sombre"],
+        "es": ["brillo", "pantalla mas brillante", "pantalla mas oscura"],
+        "pt": ["brilho", "ecra mais claro", "ecra mais escuro"]
+      },
       "type": "number",
       "min": 1,
       "max": 100,
@@ -102,6 +135,12 @@
       "group": "evening",
       "common": 4,
       "synonyms": ["night color", "night colour", "blue light", "blue light filter", "warm screen", "easier on the eyes", "evening screen", "redshift", "night shift"],
+      "i18n": {
+        "de": ["nachtlicht", "nachtmodus", "blaulichtfilter"],
+        "fr": ["eclairage nocturne", "lumiere de nuit", "filtre lumiere bleue"],
+        "es": ["luz nocturna", "filtro de luz azul"],
+        "pt": ["luz noturna", "filtro de luz azul"]
+      },
       "type": "toggle",
       "driver": "kconfig",
       "params": {
@@ -118,6 +157,12 @@
       "name": "Night light warmth",
       "group": "evening",
       "synonyms": ["warmer", "cooler", "night light warmer", "more orange", "less blue", "colour temperature", "color temperature", "kelvin", "cosier screen", "cozier"],
+      "i18n": {
+        "de": ["warmer am abend", "farbtemperatur", "warmeres licht"],
+        "fr": ["plus chaud le soir", "temperature de couleur", "lumiere plus chaude"],
+        "es": ["mas calido por la noche", "temperatura de color", "luz mas calida"],
+        "pt": ["mais quente a noite", "temperatura de cor", "luz mais quente"]
+      },
       "type": "number",
       "min": 2000,
       "max": 6000,
@@ -132,6 +177,12 @@
       "name": "Night light schedule",
       "group": "evening",
       "synonyms": ["night light always", "night light at sunset", "when does night light start", "night light timing"],
+      "i18n": {
+        "de": ["nachtlicht zeitplan", "ab wann nachtlicht"],
+        "fr": ["horaire eclairage nocturne"],
+        "es": ["horario luz nocturna"],
+        "pt": ["horario luz noturna"]
+      },
       "type": "choice",
       "options": [
         { "value": "Automatic", "label": "Sunset to sunrise" },
@@ -152,6 +203,12 @@
       "name": "Today's World",
       "group": "look",
       "synonyms": ["wallpaper", "background", "desktop picture", "world", "worlds", "scenery", "landscape", "backdrop", "change the wallpaper"],
+      "i18n": {
+        "de": ["welt", "hintergrund", "hintergrundbild"],
+        "fr": ["monde", "fond d ecran"],
+        "es": ["mundo", "fondo de pantalla"],
+        "pt": ["mundo", "papel de parede"]
+      },
       "type": "choice",
       "options": [
         { "value": "auto", "label": "A new World each day" },
@@ -173,6 +230,12 @@
       "name": "Still picture as wallpaper",
       "group": "look",
       "synonyms": ["photo wallpaper", "picture background", "static wallpaper", "image wallpaper", "use my photo", "no animation wallpaper"],
+      "i18n": {
+        "de": ["stilles bild", "eigenes bild als hintergrund"],
+        "fr": ["image fixe", "ma photo en fond"],
+        "es": ["imagen fija", "mi foto de fondo"],
+        "pt": ["imagem fixa", "a minha foto de fundo"]
+      },
       "type": "choice",
       "optionsFrom": "pictures",
       "driver": "stillWallpaper",
@@ -183,6 +246,12 @@
       "name": "Panel size",
       "group": "look",
       "synonyms": ["taskbar size", "bigger taskbar", "smaller taskbar", "panel height", "dock size", "bar size", "thicker panel", "thinner panel"],
+      "i18n": {
+        "de": ["leistengrosse", "taskleiste grosser"],
+        "fr": ["taille du panneau", "barre des taches plus grande"],
+        "es": ["tamano del panel", "barra de tareas mas grande"],
+        "pt": ["tamanho do painel", "barra de tarefas maior"]
+      },
       "type": "number",
       "min": 24,
       "max": 96,
@@ -196,6 +265,12 @@
       "name": "Panel position",
       "group": "look",
       "synonyms": ["taskbar position", "move taskbar", "panel on top", "taskbar at the top", "taskbar left", "dock position", "bar position"],
+      "i18n": {
+        "de": ["leiste oben", "leiste unten", "taskleiste position"],
+        "fr": ["barre en haut", "barre en bas", "position du panneau"],
+        "es": ["barra arriba", "barra abajo", "posicion del panel"],
+        "pt": ["barra em cima", "barra em baixo", "posicao do painel"]
+      },
       "type": "choice",
       "options": [
         { "value": "bottom", "label": "Bottom" },
@@ -211,6 +286,12 @@
       "name": "Panel hiding",
       "group": "look",
       "synonyms": ["autohide", "auto hide", "hide taskbar", "hide the panel", "more space", "taskbar always visible", "dodge windows"],
+      "i18n": {
+        "de": ["leiste ausblenden", "taskleiste verstecken"],
+        "fr": ["masquer la barre", "cacher le panneau"],
+        "es": ["ocultar la barra", "esconder el panel"],
+        "pt": ["ocultar a barra", "esconder o painel"]
+      },
       "type": "choice",
       "options": [
         { "value": "none", "label": "Always shown" },
@@ -225,6 +306,12 @@
       "name": "Animation speed",
       "group": "look",
       "synonyms": ["animations", "faster animations", "slower animations", "reduce motion", "no animations", "snappier", "motion", "transitions", "effects speed"],
+      "i18n": {
+        "de": ["animationen", "weniger animation", "schneller"],
+        "fr": ["animations", "moins d animations"],
+        "es": ["animaciones", "menos animaciones"],
+        "pt": ["animacoes", "menos animacoes"]
+      },
       "type": "choice",
       "options": [
         { "value": 4, "label": "Very slow" },
@@ -249,6 +336,12 @@
       "name": "Pointer size",
       "group": "input",
       "synonyms": ["cursor size", "bigger cursor", "bigger mouse pointer", "mouse pointer", "can't find the cursor", "larger pointer", "arrow size"],
+      "i18n": {
+        "de": ["mauszeiger grosser", "zeigergrosse", "cursor"],
+        "fr": ["taille du curseur", "curseur plus grand"],
+        "es": ["tamano del cursor", "cursor mas grande"],
+        "pt": ["tamanho do cursor", "cursor maior"]
+      },
       "type": "choice",
       "options": [
         { "value": 24, "label": "24" },
@@ -273,6 +366,12 @@
       "name": "Key repeat delay",
       "group": "input",
       "synonyms": ["keyboard repeat", "key repeat", "typing repeats too fast", "keys repeat", "hold key delay", "keyboard delay"],
+      "i18n": {
+        "de": ["tastenwiederholung verzogerung"],
+        "fr": ["delai de repetition"],
+        "es": ["retardo de repeticion"],
+        "pt": ["atraso de repeticao"]
+      },
       "type": "number",
       "min": 150,
       "max": 1000,
@@ -287,6 +386,12 @@
       "name": "Key repeat rate",
       "group": "input",
       "synonyms": ["keyboard repeat speed", "key repeat speed", "faster key repeat", "repeat rate", "cursor moves too slowly when holding a key"],
+      "i18n": {
+        "de": ["tastenwiederholung", "wiederholrate"],
+        "fr": ["vitesse de repetition"],
+        "es": ["velocidad de repeticion"],
+        "pt": ["velocidade de repeticao"]
+      },
       "type": "number",
       "min": 5,
       "max": 80,
@@ -301,6 +406,12 @@
       "name": "Tap to click",
       "group": "input",
       "synonyms": ["touchpad tap", "trackpad tap", "tap to click", "tapping", "click by tapping", "touchpad clicks by itself"],
+      "i18n": {
+        "de": ["tippen zum klicken", "touchpad tippen"],
+        "fr": ["toucher pour cliquer"],
+        "es": ["tocar para hacer clic"],
+        "pt": ["tocar para clicar"]
+      },
       "type": "toggle",
       "driver": "input",
       "params": { "devices": "touchpad", "prop": "tapToClick", "kind": "bool" }
@@ -310,6 +421,12 @@
       "name": "Natural scrolling",
       "group": "input",
       "synonyms": ["reverse scrolling", "scroll direction", "mac scrolling", "inverted scroll", "touchpad scroll direction", "scrolling is backwards"],
+      "i18n": {
+        "de": ["naturliches scrollen", "scrollrichtung"],
+        "fr": ["defilement naturel", "sens du defilement"],
+        "es": ["desplazamiento natural", "direccion de desplazamiento"],
+        "pt": ["deslocamento natural", "direcao de deslocamento"]
+      },
       "type": "toggle",
       "driver": "input",
       "params": { "devices": "touchpad", "prop": "naturalScroll", "kind": "bool" }
@@ -319,6 +436,12 @@
       "name": "Mouse speed",
       "group": "input",
       "synonyms": ["mouse speed", "pointer speed", "mouse sensitivity", "cursor speed", "mouse too slow", "mouse too fast", "touchpad speed", "acceleration"],
+      "i18n": {
+        "de": ["zeigergeschwindigkeit", "maus schneller", "maus langsamer"],
+        "fr": ["vitesse du pointeur", "souris plus rapide"],
+        "es": ["velocidad del puntero", "raton mas rapido"],
+        "pt": ["velocidade do ponteiro", "rato mais rapido"]
+      },
       "type": "number",
       "min": -1,
       "max": 1,
@@ -333,6 +456,12 @@
       "group": "sound",
       "common": 5,
       "synonyms": ["sound", "louder", "quieter", "mute", "audio level", "speaker volume", "too loud", "can't hear"],
+      "i18n": {
+        "de": ["lautstarke", "lauter", "leiser", "ton"],
+        "fr": ["volume", "plus fort", "moins fort", "son"],
+        "es": ["volumen", "mas alto", "mas bajo", "sonido"],
+        "pt": ["volume", "mais alto", "mais baixo", "som"]
+      },
       "type": "number",
       "min": 0,
       "max": 100,
@@ -345,6 +474,12 @@
       "name": "Sound output",
       "group": "sound",
       "synonyms": ["speakers", "headphones", "audio device", "output device", "play sound through", "bluetooth headphones", "hdmi audio"],
+      "i18n": {
+        "de": ["tonausgabe", "lautsprecher", "kopfhorer"],
+        "fr": ["sortie audio", "haut parleurs", "casque"],
+        "es": ["salida de audio", "altavoces", "auriculares"],
+        "pt": ["saida de audio", "colunas", "auscultadores"]
+      },
       "type": "choice",
       "optionsFrom": "sinks",
       "driver": "audioOutput"
@@ -355,6 +490,12 @@
       "group": "quiet",
       "common": 8,
       "synonyms": ["notifications off", "silence notifications", "focus mode", "no popups", "quiet mode", "dnd", "stop notifications"],
+      "i18n": {
+        "de": ["nicht storen", "keine benachrichtigungen", "ruhe"],
+        "fr": ["ne pas deranger", "pas de notifications"],
+        "es": ["no molestar", "sin notificaciones"],
+        "pt": ["nao incomodar", "sem notificacoes"]
+      },
       "type": "toggle",
       "driver": "doNotDisturb",
       "params": { "app": "Virgil" }
@@ -364,6 +505,12 @@
       "name": "Screen turns off after",
       "group": "quiet",
       "synonyms": ["screen timeout", "display off", "screen goes black", "screen turns off too soon", "monitor sleep", "screen saver"],
+      "i18n": {
+        "de": ["bildschirm aus nach", "bildschirm abschalten"],
+        "fr": ["eteindre l ecran apres"],
+        "es": ["apagar la pantalla despues"],
+        "pt": ["desligar o ecra apos"]
+      },
       "type": "number",
       "min": 1,
       "max": 120,
@@ -388,6 +535,12 @@
       "name": "Sleep after",
       "group": "quiet",
       "synonyms": ["suspend", "sleep timer", "computer goes to sleep", "laptop sleeps too soon", "standby", "hibernate timer"],
+      "i18n": {
+        "de": ["ruhezustand nach", "schlafen nach", "standby"],
+        "fr": ["mise en veille apres", "veille"],
+        "es": ["suspender despues", "suspension"],
+        "pt": ["suspender apos", "suspensao"]
+      },
       "type": "number",
       "min": 5,
       "max": 240,
@@ -412,6 +565,12 @@
       "name": "Lock the screen after",
       "group": "quiet",
       "synonyms": ["lock screen", "screen lock timeout", "password after", "auto lock", "locks too soon", "lock timer"],
+      "i18n": {
+        "de": ["sperren nach", "bildschirmsperre"],
+        "fr": ["verrouiller apres", "verrouillage de l ecran"],
+        "es": ["bloquear despues", "bloqueo de pantalla"],
+        "pt": ["bloquear apos", "bloqueio do ecra"]
+      },
       "type": "number",
       "min": 1,
       "max": 60,
@@ -433,6 +592,12 @@
       "name": "Wi-Fi network",
       "group": "connect",
       "synonyms": ["wifi", "wi-fi", "wireless", "internet", "network", "connect to", "hotspot", "wlan"],
+      "i18n": {
+        "de": ["wlan", "netzwerk", "internet verbinden"],
+        "fr": ["wifi", "reseau", "se connecter"],
+        "es": ["wifi", "red", "conectar"],
+        "pt": ["wifi", "rede", "ligar a rede"]
+      },
       "type": "choice",
       "optionsFrom": "wifi",
       "keep": false,
@@ -443,6 +608,12 @@
       "name": "Bluetooth",
       "group": "connect",
       "synonyms": ["bluetooth on", "bluetooth off", "bt", "wireless headphones", "pair"],
+      "i18n": {
+        "de": ["bluetooth ein", "bluetooth aus"],
+        "fr": ["bluetooth active", "bluetooth desactive"],
+        "es": ["bluetooth encendido", "bluetooth apagado"],
+        "pt": ["bluetooth ligado", "bluetooth desligado"]
+      },
       "type": "toggle",
       "driver": "bluetooth"
     },
@@ -451,6 +622,12 @@
       "name": "Default browser",
       "group": "apps",
       "synonyms": ["web browser", "open links in", "browser", "links open in the wrong browser"],
+      "i18n": {
+        "de": ["standardbrowser", "browser"],
+        "fr": ["navigateur par defaut", "navigateur"],
+        "es": ["navegador predeterminado", "navegador"],
+        "pt": ["navegador predefinido", "navegador"]
+      },
       "type": "choice",
       "optionsFrom": "browsers",
       "driver": "browser"
@@ -460,10 +637,323 @@
       "name": "Keyboard layouts",
       "group": "input",
       "synonyms": ["keyboard language", "keyboard layout", "type in another language", "german keyboard", "us keyboard", "swiss keyboard", "french keyboard", "qwertz", "azerty"],
+      "i18n": {
+        "de": ["tastaturlayout", "tastatur", "schweizer tastatur"],
+        "fr": ["disposition du clavier", "clavier", "clavier suisse"],
+        "es": ["distribucion del teclado", "teclado"],
+        "pt": ["esquema de teclado", "teclado"]
+      },
       "type": "list",
       "pattern": "^[a-z]{2,3}(\\([a-z0-9_]+\\))?$",
       "maxItems": 4,
       "driver": "keyboardLayouts"
+    },
+    {
+      "id": "language",
+      "name": "System language",
+      "group": "region",
+      "level": "system",
+      "synonyms": ["language", "system language", "translate the menus", "menus in", "speak german", "in german", "in french", "in english", "change language", "ui language"],
+      "i18n": {
+        "de": ["sprache", "systemsprache", "auf deutsch"],
+        "fr": ["langue", "langue du systeme", "en francais"],
+        "es": ["idioma", "idioma del sistema", "en espanol"],
+        "pt": ["idioma", "lingua", "em portugues"]
+      },
+      "type": "choice",
+      "options": [
+        { "value": "en_US.UTF-8", "label": "English (United States)" },
+        { "value": "en_GB.UTF-8", "label": "English (United Kingdom)" },
+        { "value": "de_CH.UTF-8", "label": "Deutsch (Schweiz)" },
+        { "value": "de_DE.UTF-8", "label": "Deutsch (Deutschland)" },
+        { "value": "de_AT.UTF-8", "label": "Deutsch (Österreich)" },
+        { "value": "fr_CH.UTF-8", "label": "Français (Suisse)" },
+        { "value": "fr_FR.UTF-8", "label": "Français (France)" },
+        { "value": "it_CH.UTF-8", "label": "Italiano (Svizzera)" },
+        { "value": "it_IT.UTF-8", "label": "Italiano (Italia)" },
+        { "value": "es_ES.UTF-8", "label": "Español (España)" },
+        { "value": "pt_PT.UTF-8", "label": "Português (Portugal)" },
+        { "value": "pt_BR.UTF-8", "label": "Português (Brasil)" },
+        { "value": "nl_NL.UTF-8", "label": "Nederlands" }
+      ],
+      "driver": "language"
+    },
+    {
+      "id": "formats",
+      "name": "Region formats",
+      "group": "region",
+      "synonyms": ["formats", "region", "regional format", "date and number format", "currency", "money format", "swiss format", "locale"],
+      "i18n": {
+        "de": ["formate", "region", "regionale formate", "wahrung"],
+        "fr": ["formats", "region", "formats regionaux", "devise"],
+        "es": ["formatos", "region", "formato regional", "moneda"],
+        "pt": ["formatos", "regiao", "formato regional", "moeda"]
+      },
+      "type": "choice",
+      "options": [
+        { "value": "", "label": "The system's" },
+        { "value": "en_US.UTF-8", "label": "English (United States)" },
+        { "value": "en_GB.UTF-8", "label": "English (United Kingdom)" },
+        { "value": "de_CH.UTF-8", "label": "Deutsch (Schweiz)" },
+        { "value": "de_DE.UTF-8", "label": "Deutsch (Deutschland)" },
+        { "value": "de_AT.UTF-8", "label": "Deutsch (Österreich)" },
+        { "value": "fr_CH.UTF-8", "label": "Français (Suisse)" },
+        { "value": "fr_FR.UTF-8", "label": "Français (France)" },
+        { "value": "it_CH.UTF-8", "label": "Italiano (Svizzera)" },
+        { "value": "it_IT.UTF-8", "label": "Italiano (Italia)" },
+        { "value": "es_ES.UTF-8", "label": "Español (España)" },
+        { "value": "pt_PT.UTF-8", "label": "Português (Portugal)" },
+        { "value": "pt_BR.UTF-8", "label": "Português (Brasil)" },
+        { "value": "nl_NL.UTF-8", "label": "Nederlands" }
+      ],
+      "after": "login",
+      "driver": "kconfig",
+      "params": { "file": "plasma-localerc", "group": "Formats", "key": "LANG", "kind": "string", "default": "" }
+    },
+    {
+      "id": "dateFormat",
+      "name": "Dates and times",
+      "group": "region",
+      "synonyms": ["date format", "time format", "24 hour clock", "24h", "12 hour clock", "am pm", "day month year", "calendar format"],
+      "i18n": {
+        "de": ["datumsformat", "uhrzeitformat", "24 stunden"],
+        "fr": ["format de date", "format horaire", "24 heures"],
+        "es": ["formato de fecha", "formato de hora", "24 horas"],
+        "pt": ["formato de data", "formato de hora", "24 horas"]
+      },
+      "type": "choice",
+      "options": [
+        { "value": "", "label": "Same as the region" },
+        { "value": "en_US.UTF-8", "label": "English (United States)" },
+        { "value": "en_GB.UTF-8", "label": "English (United Kingdom)" },
+        { "value": "de_CH.UTF-8", "label": "Deutsch (Schweiz)" },
+        { "value": "de_DE.UTF-8", "label": "Deutsch (Deutschland)" },
+        { "value": "de_AT.UTF-8", "label": "Deutsch (Österreich)" },
+        { "value": "fr_CH.UTF-8", "label": "Français (Suisse)" },
+        { "value": "fr_FR.UTF-8", "label": "Français (France)" },
+        { "value": "it_CH.UTF-8", "label": "Italiano (Svizzera)" },
+        { "value": "it_IT.UTF-8", "label": "Italiano (Italia)" },
+        { "value": "es_ES.UTF-8", "label": "Español (España)" },
+        { "value": "pt_PT.UTF-8", "label": "Português (Portugal)" },
+        { "value": "pt_BR.UTF-8", "label": "Português (Brasil)" },
+        { "value": "nl_NL.UTF-8", "label": "Nederlands" }
+      ],
+      "after": "login",
+      "driver": "kconfig",
+      "params": { "file": "plasma-localerc", "group": "Formats", "key": "LC_TIME", "kind": "string", "default": "" }
+    },
+    {
+      "id": "numberFormat",
+      "name": "Numbers",
+      "group": "region",
+      "synonyms": ["number format", "decimal comma", "decimal point", "thousands separator", "decimal separator"],
+      "i18n": {
+        "de": ["zahlenformat", "dezimalkomma", "tausendertrennzeichen"],
+        "fr": ["format des nombres", "virgule decimale", "separateur de milliers"],
+        "es": ["formato de numeros", "coma decimal", "separador de miles"],
+        "pt": ["formato de numeros", "virgula decimal", "separador de milhares"]
+      },
+      "type": "choice",
+      "options": [
+        { "value": "", "label": "Same as the region" },
+        { "value": "en_US.UTF-8", "label": "English (United States)" },
+        { "value": "en_GB.UTF-8", "label": "English (United Kingdom)" },
+        { "value": "de_CH.UTF-8", "label": "Deutsch (Schweiz)" },
+        { "value": "de_DE.UTF-8", "label": "Deutsch (Deutschland)" },
+        { "value": "de_AT.UTF-8", "label": "Deutsch (Österreich)" },
+        { "value": "fr_CH.UTF-8", "label": "Français (Suisse)" },
+        { "value": "fr_FR.UTF-8", "label": "Français (France)" },
+        { "value": "it_CH.UTF-8", "label": "Italiano (Svizzera)" },
+        { "value": "it_IT.UTF-8", "label": "Italiano (Italia)" },
+        { "value": "es_ES.UTF-8", "label": "Español (España)" },
+        { "value": "pt_PT.UTF-8", "label": "Português (Portugal)" },
+        { "value": "pt_BR.UTF-8", "label": "Português (Brasil)" },
+        { "value": "nl_NL.UTF-8", "label": "Nederlands" }
+      ],
+      "after": "login",
+      "driver": "kconfig",
+      "params": { "file": "plasma-localerc", "group": "Formats", "key": "LC_NUMERIC", "kind": "string", "default": "" }
+    },
+    {
+      "id": "units",
+      "name": "Units",
+      "group": "region",
+      "synonyms": ["units", "metric", "imperial", "centimetres", "inches", "celsius", "fahrenheit", "measurement"],
+      "i18n": {
+        "de": ["einheiten", "metrisch", "zentimeter"],
+        "fr": ["unites", "metrique", "centimetres"],
+        "es": ["unidades", "metrico", "centimetros"],
+        "pt": ["unidades", "metrico", "centimetros"]
+      },
+      "type": "choice",
+      "options": [
+        { "value": "", "label": "Same as the region" },
+        { "value": "en_GB.UTF-8", "label": "Metric" },
+        { "value": "en_US.UTF-8", "label": "US (inches, pounds)" }
+      ],
+      "after": "login",
+      "driver": "kconfig",
+      "params": {
+        "file": "plasma-localerc",
+        "group": "Formats",
+        "key": "LC_MEASUREMENT",
+        "kind": "string",
+        "default": ""
+      }
+    },
+    {
+      "id": "paperSize",
+      "name": "Paper size",
+      "group": "region",
+      "synonyms": ["paper size", "a4", "letter", "printer paper", "print size"],
+      "i18n": {
+        "de": ["papierformat", "papiergrosse"],
+        "fr": ["format du papier", "taille du papier"],
+        "es": ["tamano de papel", "formato de papel"],
+        "pt": ["tamanho do papel", "formato do papel"]
+      },
+      "type": "choice",
+      "options": [
+        { "value": "", "label": "Same as the region" },
+        { "value": "en_GB.UTF-8", "label": "A4" },
+        { "value": "en_US.UTF-8", "label": "Letter" }
+      ],
+      "after": "login",
+      "driver": "kconfig",
+      "params": { "file": "plasma-localerc", "group": "Formats", "key": "LC_PAPER", "kind": "string", "default": "" }
+    },
+    {
+      "id": "battery",
+      "name": "Battery",
+      "group": "power",
+      "type": "info",
+      "synonyms": ["battery", "battery health", "how much battery", "charge level", "battery life", "time left", "is it charging"],
+      "i18n": {
+        "de": ["akku", "akkustand", "batterie"],
+        "fr": ["batterie", "niveau de batterie", "autonomie"],
+        "es": ["bateria", "nivel de bateria", "autonomia"],
+        "pt": ["bateria", "nivel da bateria", "autonomia"]
+      },
+      "driver": "battery"
+    },
+    {
+      "id": "powerProfile",
+      "name": "Power mode",
+      "group": "power",
+      "synonyms": ["power mode", "power profile", "performance", "battery saver", "power saver", "save battery", "balanced", "faster", "fan noise", "quiet fan"],
+      "i18n": {
+        "de": ["energiemodus", "stromsparen", "leistung"],
+        "fr": ["mode d energie", "economie d energie", "performance"],
+        "es": ["modo de energia", "ahorro de energia", "rendimiento"],
+        "pt": ["modo de energia", "poupanca de energia", "desempenho"]
+      },
+      "type": "choice",
+      "options": [
+        { "value": "power-saver", "label": "Power saver" },
+        { "value": "balanced", "label": "Balanced" },
+        { "value": "performance", "label": "Performance" }
+      ],
+      "keep": true,
+      "driver": "powerProfile"
+    },
+    {
+      "id": "chargeLimit",
+      "name": "Charge limit",
+      "group": "power",
+      "level": "system",
+      "synonyms": ["charge limit", "stop charging at", "battery limit", "protect the battery", "charge to 80", "keep battery healthy", "battery care", "charging threshold"],
+      "i18n": {
+        "de": ["ladegrenze", "akku schonen", "laden bis"],
+        "fr": ["limite de charge", "proteger la batterie", "charger jusqu a"],
+        "es": ["limite de carga", "proteger la bateria", "cargar hasta"],
+        "pt": ["limite de carga", "proteger a bateria", "carregar ate"]
+      },
+      "type": "number",
+      "min": 60,
+      "max": 100,
+      "step": 5,
+      "unit": "%",
+      "driver": "chargeLimit"
+    },
+    {
+      "id": "resolution",
+      "name": "Resolution",
+      "group": "displays",
+      "confirm": 15,
+      "keep": false,
+      "synonyms": ["resolution", "screen resolution", "display resolution", "pixels", "1080p", "4k", "sharper", "blurry screen"],
+      "i18n": {
+        "de": ["auflosung", "bildschirmauflosung"],
+        "fr": ["resolution", "resolution de l ecran"],
+        "es": ["resolucion", "resolucion de pantalla"],
+        "pt": ["resolucao", "resolucao do ecra"]
+      },
+      "type": "choice",
+      "optionsFrom": "modes",
+      "driver": "resolution",
+      "params": { "output": "main" }
+    },
+    {
+      "id": "refreshRate",
+      "name": "Refresh rate",
+      "group": "displays",
+      "confirm": 15,
+      "keep": false,
+      "synonyms": ["refresh rate", "hz", "hertz", "smoother", "120hz", "60hz", "frame rate", "flicker"],
+      "i18n": {
+        "de": ["bildwiederholrate", "hertz"],
+        "fr": ["frequence de rafraichissement", "hertz"],
+        "es": ["frecuencia de actualizacion", "hercios"],
+        "pt": ["taxa de atualizacao", "hertz"]
+      },
+      "type": "choice",
+      "optionsFrom": "rates",
+      "driver": "refreshRate",
+      "params": { "output": "main" }
+    },
+    {
+      "id": "displayArrangement",
+      "name": "Second screen",
+      "group": "displays",
+      "confirm": 15,
+      "keep": false,
+      "synonyms": ["second screen", "external monitor", "monitor on the left", "monitor on the right", "mirror", "duplicate screen", "extend", "projector", "only the external screen", "arrange displays", "dual monitor"],
+      "i18n": {
+        "de": ["zweiter bildschirm", "spiegeln", "erweitern", "externer monitor"],
+        "fr": ["second ecran", "dupliquer", "etendre", "ecran externe"],
+        "es": ["segunda pantalla", "duplicar", "extender", "monitor externo"],
+        "pt": ["segundo ecra", "duplicar", "estender", "monitor externo"]
+      },
+      "type": "choice",
+      "options": [
+        { "value": "right", "label": "Extend, to the right" },
+        { "value": "left", "label": "Extend, to the left" },
+        { "value": "above", "label": "Extend, above" },
+        { "value": "mirror", "label": "Mirror" },
+        { "value": "external", "label": "Only the external screen" },
+        { "value": "internal", "label": "Only this screen" }
+      ],
+      "driver": "displayArrangement"
+    },
+    {
+      "id": "externalBrightness",
+      "name": "External screen brightness",
+      "group": "displays",
+      "synonyms": ["monitor brightness", "external brightness", "second screen brightness", "brighter monitor", "dim the monitor", "ddc"],
+      "i18n": {
+        "de": ["monitorhelligkeit", "helligkeit des monitors"],
+        "fr": ["luminosite du moniteur", "luminosite ecran externe"],
+        "es": ["brillo del monitor", "brillo pantalla externa"],
+        "pt": ["brilho do monitor", "brilho do ecra externo"]
+      },
+      "type": "number",
+      "min": 1,
+      "max": 100,
+      "step": 1,
+      "unit": "%",
+      "keep": false,
+      "driver": "brightness",
+      "params": { "prefer": "external" }
     },
     {
       "id": "timeZone",
@@ -471,6 +961,12 @@
       "group": "system",
       "level": "system",
       "synonyms": ["timezone", "wrong time", "clock is wrong", "i moved", "travelling", "local time"],
+      "i18n": {
+        "de": ["zeitzone", "uhrzeit falsch"],
+        "fr": ["fuseau horaire", "mauvaise heure"],
+        "es": ["zona horaria", "hora equivocada"],
+        "pt": ["fuso horario", "hora errada"]
+      },
       "type": "choice",
       "optionsFrom": "timezones",
       "driver": "timeZone"
@@ -481,6 +977,12 @@
       "group": "system",
       "level": "system",
       "synonyms": ["install", "add a program", "get an app", "download app", "add software", "i need a program for", "install vlc", "app store"],
+      "i18n": {
+        "de": ["programm installieren", "app installieren"],
+        "fr": ["installer un programme", "installer une application"],
+        "es": ["instalar un programa", "instalar una aplicacion"],
+        "pt": ["instalar um programa", "instalar uma aplicacao"]
+      },
       "type": "package",
       "pattern": "^[A-Za-z0-9_][A-Za-z0-9_+.-]{0,79}$",
       "driver": "installApp"
