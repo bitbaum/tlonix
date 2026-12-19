@@ -169,6 +169,9 @@
           machine.succeed("${asAlice "busctl --user call com.tlonix.Guide /com/tlonix/Guide com.tlonix.Guide Toggle"}")
 
       with subtest("what the sky costs with no graphics card at all (printed, not judged)"):
+          # The machine has no graphics card: the wallpaper sees that, says so, and does not move the World.
+          machine.wait_until_succeeds("journalctl -b --no-pager | grep -q 'Tlonix Sky: this computer has no graphics card'", timeout=120)
+          machine.fail("journalctl -b --no-pager | grep -q 'Tlonix Sky: the World \\(keeps\\|is drawn at\\|came\\)'")
           pid = machine.succeed("pgrep -u alice plasmashell | head -1").strip()
           ticks = lambda: int(machine.succeed(f"awk '{{print $14+$15}}' /proc/{pid}/stat"))
           before = ticks()
