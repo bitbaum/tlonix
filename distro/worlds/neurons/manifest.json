@@ -1,0 +1,55 @@
+{
+  "spec": 1,
+  "id": "neurons",
+  "name": "Neuron forest",
+  "description": "Trees that are neurons, thinking slowly. After dark you can watch a thought travel.",
+  "prompt": "a forest whose trees are neurons, thinking slowly under the stars",
+  "author": "Tlonix",
+  "licence": "MIT",
+  "tier": 2,
+  "calmFps": 12,
+  "music": [
+    "nocturnal",
+    "organic",
+    "luminous"
+  ],
+  "bake": {
+    "size": [
+      2048,
+      2048
+    ],
+    "tiles": 8
+  },
+  "composition": {
+    "landscape": {
+      "horizon": 0.15,
+      "fov": 0.42,
+      "safe": [
+        [
+          0.2,
+          0.1
+        ],
+        [
+          0.5,
+          0.1
+        ]
+      ]
+    },
+    "portrait": {
+      "horizon": 0.14,
+      "fov": 0.7,
+      "safe": [
+        [
+          0.3,
+          0.07
+        ],
+        [
+          0.3,
+          0.2
+        ]
+      ]
+    }
+  },
+  "preview": "preview.jpg",
+  "status": "registered"
+}

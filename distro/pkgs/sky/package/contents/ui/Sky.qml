@@ -1,15 +1,28 @@
 // Tlonix Sky: everything but the Plasma wrapper, so a test harness can render it.
-// Light follows the real sun over `lat`/`lon`. With `weather` on, the weather is
-// live from Open-Meteo: no key, the only network call this wallpaper makes, and
-// the only thing it sends is the place rounded to 0.1 degree (a cell about
-// eleven kilometres wide). Night and day are a clean cut at the same moment the
-// Tlonix Day and Tlonix Night colour schemes switch.
+//
+// The sky over `lat`/`lon`, and under it a World: a place drawn by a shader,
+// lit by this sky and wet by this weather. Which World is today's is decided
+// by the day alone (today.js), the same on every Tlonix desktop and on the
+// website. With `weather` on, the weather is live from Open-Meteo: no key, the
+// only network call this wallpaper makes, and the only thing it sends is the
+// place rounded to 0.1 degree (a cell about eleven kilometres wide).
+//
+// The drawing is three passes, each kept as a picture and drawn again only
+// when something it shows has changed:
+//   skyFx   -> skyOut    the sky (shaders/sky.frag.qsb), with the named stars and the molecules over it
+//   bakeFx  -> bakeOut   what a World works out once a day (the Neuron forest grows its trees)
+//   worldFx -> worldOut  the World, which sees the sky behind it (water mirrors it)
+//   veilFx  -> veilOut   rain and snow, falling in front of everything
+// All of them take their light from one description of the sky (SkyState.js),
+// so the World's shadows fall away from the Sun that is drawn.
 import QtQuick
+import QtQuick.Window
 import QtQuick.Shapes
-import QtQuick.Effects
 import "astro.js" as Astro
-import "molecules.js" as Mol
 import "stars.js" as Stars
+import "SkyState.js" as SkyState
+import "today.js" as Today
+import "registry.js" as Registry
 
 Item {
     id: sky
@@ -21,13 +34,16 @@ Item {
     property real lon: 0
     // false: never ask the network for anything.
     property bool weather: true
+    // false: hold still (reduced motion). One frame is drawn when the sky changes.
     property bool animate: true
     // Previews: a fixed moment / weather instead of now / live.
     property var at: null
     property string forceWeather: ""
-    // A painted World (url of a PNG whose sky is transparent); "" = drawn forest.
-    property string world: ""
     property string forceVisitor: ""
+    // Which World: "today" (the day's, by lot), a World's id, or "none" (the sky alone).
+    property string world: "today"
+    // How finely the World is drawn: 0, 1 or 2; -1 measures this computer and chooses.
+    property int quality: -1
 
     // What is drawn while the weather is not known (switched off, offline, or
     // not answered yet): a calm sky with a few clouds, so the sun, the moon and
@@ -35,60 +51,34 @@ Item {
     readonly property var calm: ({ code: 1, cloud: 0.3, temp: NaN, wind: 0.1, label: "" })
     property var wx: calm
     readonly property var weatherNow: forceWeather ? presetWeather(forceWeather) : (weather ? wx : calm)
-    property real clock: 0
     property var now: at ? at : new Date()
 
-    // ── sun & moon (astro.js: checked against an ephemeris by the build) ──
-    // Hour angle -> x across the screen (east left, west right); elevation -> y.
-    // This is a drawing, not a projection: the Sun and the Moon are at their
-    // real height and on their real side of the sky, on a scale that fits a
-    // screen.
-    function skyPos(ha, elev) {
-        return Qt.point(0.5 + Math.max(-1, Math.min(1, ha / 110)) * 0.38,
-                        0.70 - Math.max(-0.1, Math.min(1, elev / 35)) * 0.62);
-    }
+    // ── the World, and how the frame is composed for it ─────────────────
+    readonly property var worlds: Registry.REGISTRY.worlds
+    function byId(id) { for (let i = 0; i < worlds.length; i++) if (worlds[i].id === id) return worlds[i]; return null; }
+    readonly property int utcDay: Math.floor(now.getTime() / 86400000)
+    readonly property var entry: world === "none" ? null : (byId(world) || Today.worldOfDay(new Date(utcDay * 86400000), worlds))
+    // The sky alone keeps a low horizon; the sky shader mirrors itself under it, as still water would.
+    readonly property var alone: ({ horizon: 0.12, fov: 0.42, safe: [[0.07, 0.1], [0.62, 0.1]] })
+    readonly property var comp: entry ? (height > width ? entry.composition.portrait : entry.composition.landscape) : alone
+    readonly property real aspect: width / Math.max(1, height)
 
+    // ── sun & moon (astro.js: checked against an ephemeris by the build) ──
+    // Hour angle -> x across the screen (east left, west right); elevation -> y,
+    // from the World's horizon up. This is a drawing, not a projection: the Sun
+    // and the Moon are at their real height and on their real side of the sky,
+    // on a scale that keeps them on the screen.
+    function skyPos(ha, elev) {
+        const top = 1 - comp.horizon;                       // the horizon, measured from the top
+        return Qt.point(0.5 + Math.max(-1, Math.min(1, ha / 110)) * 0.38,
+                        top - Math.max(-0.1, Math.min(1, elev / 35)) * (top - 0.08));
+    }
     readonly property var sun: Astro.sun(now, lat, lon)
     readonly property var moon: Astro.moon(now, lat, lon)
-    readonly property real phase: moon.phase
-    readonly property real moonHa: moon.ha
-    readonly property real moonElev: moon.elev
     readonly property bool isDay: sun.elev > 3
     readonly property real lstDeg: Astro.lst(Astro.julian(now), lon)
-
-    // ── palette by solar elevation ───────────────────────────────────────
-    readonly property var nightKeys: [
-        [-18, [6, 6, 7], [247, 147, 26, .06], [58, 74, 107, .07], [255, 255, 255, .045]],
-        [-7, [11, 13, 18], [247, 147, 26, .10], [84, 108, 160, .16], [255, 255, 255, .055]],
-        [-1, [20, 14, 11], [255, 122, 26, .26], [118, 92, 160, .12], [255, 255, 255, .06]],
-        [3, [40, 24, 15], [255, 130, 34, .36], [150, 96, 120, .14], [255, 255, 255, .05]]]
-    readonly property var dayKeys: [
-        [3, [246, 233, 218], [255, 150, 50, .26], [255, 205, 165, .28], [0, 0, 0, .05]],
-        [10, [245, 237, 227], [247, 147, 26, .18], [255, 214, 170, .24], [0, 0, 0, .05]],
-        [24, [245, 244, 241], [247, 147, 26, .09], [201, 214, 232, .20], [0, 0, 0, .045]]]
-    function lerp(a, b, t) { return a.map((v, i) => v + (b[i] - v) * t); }
-    function paletteAt(e) {
-        const K = e > 3 ? dayKeys : nightKeys;
-        e = Math.max(K[0][0], Math.min(K[K.length - 1][0], e));
-        for (let i = 0; i < K.length - 1; i++) {
-            if (e <= K[i + 1][0]) {
-                let t = (e - K[i][0]) / (K[i + 1][0] - K[i][0]);
-                t = t * t * (3 - 2 * t);
-                return [1, 2, 3, 4].map(j => lerp(K[i][j], K[i + 1][j], t));
-            }
-        }
-        const L = K[K.length - 1];
-        return [L[1], L[2], L[3], L[4]];
-    }
-    readonly property var pal: {
-        const p = paletteAt(sun.elev);
-        // Overcast, mist and falling weather grey the day a little.
-        const grey = isDay ? 0.10 * weatherNow.cloud + 0.06 * (rain + snow + fog) : 0;
-        p[0] = p[0].map(v => v * (1 - grey) + 200 * grey);
-        p[1][3] *= 1 - 0.6 * Math.max(weatherNow.cloud - 0.3, 0);   // the sun glow dims under cloud
-        return p;
-    }
-    function v4(c, a) { return Qt.vector4d(c[0] / 255, c[1] / 255, c[2] / 255, a === undefined ? c[3] : a); }
+    readonly property point sunPos: skyPos(sun.ha, sun.elev)
+    readonly property point moonPos: skyPos(moon.ha, moon.elev)
 
     // ── weather ──────────────────────────────────────────────────────────
     readonly property real rain: { const c = weatherNow.code; return (c >= 51 && c <= 67) || (c >= 80 && c <= 82) || c >= 95 ? ([51, 56, 61, 80].indexOf(c) >= 0 ? 0.45 : [53, 63, 81, 66].indexOf(c) >= 0 ? 0.7 : 1.0) : 0; }
@@ -126,204 +116,410 @@ Item {
     onLatChanged: if (weather && !at && !forceWeather) moved.restart()
     onLonChanged: if (weather && !at && !forceWeather) moved.restart()
 
-    // ── clocks: fast only while something falls; still for reduced motion ──
-    readonly property bool busy: rain > 0 || snow > 0 || weatherNow.wind > 0.5
-    Timer {
-        interval: sky.busy ? 33 : 200
-        running: sky.animate && sky.visible
-        repeat: true
-        onTriggered: sky.clock += interval / 1000
+    // ── one description of the sky, and every light that follows from it ──
+    // SkyState.js is the website's own light model (generated from it by the
+    // build), so the World on the desktop is lit as it is on the site.
+    readonly property var skyState: ({
+        sunAlt: sun.elev, sunX: sunPos.x, sunY: 1 - sunPos.y,
+        moonAlt: moon.elev, moonX: moonPos.x, moonY: 1 - moonPos.y,
+        moonPhase: moon.phase, moonFrac: (1 - Math.cos(moon.phase * 2 * Math.PI)) / 2,
+        cloud: weatherNow.cloud, rain: rain, snow: snow, fog: fog, wind: weatherNow.wind,
+        wet: null, snowCover: null,
+        seed: SkyState.daySeed(new Date(utcDay * 86400000)), lat: lat, lst: lstDeg
+    })
+    readonly property var u: SkyState.uniformsFrom(skyState, { aspect: aspect, fov: comp.fov, horizon: comp.horizon })
+    onUChanged: applyAll()
+    Component.onCompleted: { applyAll(); spot = wantedSpot; newWorld(); }
+    function applyAll() {
+        skyFx.apply(u);
+        for (const pass of [bakeFx, worldFx, veilFx, probeFx]) if (pass.item) pass.item.apply(u);
+        redraw();
     }
-    Timer { interval: 60 * 1000; running: !sky.at; repeat: true; onTriggered: sky.now = new Date() }
+    function srgb(v) { return Math.pow(Math.max(0, Math.min(1, v)), 1 / 2.2); }
 
-    // ── the sky ─────────────────────────────────────────────────────────
-    // Always underneath: if the shader cannot run, the hour's surface remains.
+    // ── clocks ───────────────────────────────────────────────────────────
+    // Battery first. Nothing is drawn unless something has changed, and time
+    // moves no faster than it is needed: thirty times a second while rain or
+    // snow falls, twenty in a strong wind, and in calm weather only as often
+    // as the World's own slow motion asks (each World says how few frames a
+    // second that is: calmFps; four at least while a molecule is turning). Not at all when motion is switched off, or
+    // when this computer cannot draw the World at any pace (`still`): then one
+    // frame is drawn each time the sky itself has moved on.
+    readonly property bool falling: rain > 0 || snow > 0
+    readonly property real calmFps: entry ? entry.calmFps : 4
+    readonly property real fps: probing || falling ? 30 : weatherNow.wind >= 0.5 ? Math.max(20, calmFps) : Math.max(calmFps, molecules.count ? 4 : 0)
+    readonly property bool moving: animate && visible && !still
+    // Seconds since midnight UTC, from the real clock, so motion keeps its
+    // true pace however unevenly frames arrive. Previews fix it.
+    property real wall: Date.now() / 1000
+    property real clock: wall % 86400
+    Timer {
+        interval: Math.round(1000 / sky.fps)
+        running: sky.moving
+        repeat: true
+        onTriggered: sky.wall = Date.now() / 1000
+    }
+    // The sky itself turns slowly: three looks a minute follow the Sun closely
+    // enough, and one every two minutes where each look is costly.
+    Timer { interval: (sky.still ? 120 : 20) * 1000; running: !sky.at; repeat: true; onTriggered: sky.now = new Date() }
+    // A World's clock starts again every hour (its motion is made to close on
+    // itself there), which keeps its arithmetic exact. The sky's clouds drift
+    // on the whole day's clock.
+    readonly property real worldTime: clock % 3600
+    readonly property real skyTime: clock
+
+    // ── how finely: a tier per World and computer, measured ──────────────
+    // Tier 2 draws every pixel, tier 1 three quarters of them each way, tier 0
+    // half. A World names the tier to begin at. Then this computer is measured:
+    // for a second the World is drawn three times over, thirty times a second,
+    // and each frame is timed from the moment drawing begins to the moment it
+    // is on the screen. If that takes longer than a thirtieth of a second, the
+    // World alone costs more than a third of one: the tier steps down and the
+    // measurement is taken again. If the lowest tier is too slow as well, the
+    // World is held still. While rain or snow falls every frame is timed, and
+    // the tier steps down if they come late. A computer on which single frames
+    // take a third of a second (one drawing without a graphics card) is told
+    // apart at once, before any measurement.
+    property int autoTier: 1
+    property bool still: false
+    // Rain and snow are drawn thirty times a second and hide fine detail: never at the full size then.
+    readonly property int tier: quality >= 0 ? Math.min(2, quality) : falling ? Math.min(1, autoTier) : autoTier
+    readonly property real dpr: Math.min(1.5, Screen.devicePixelRatio)
+    readonly property real scaleOfTier: [0.5, 0.75, 1][tier] * dpr
+    property bool probing: false
+    property var timed: []
+    property real frameBegan: 0
+    property int slowFrames: 0
+    property int seenFrames: 0
+    function startProbe() {
+        if (!entry || !animate || quality >= 0 || at) return;
+        timed = []; seenFrames = 0; probing = true; probeLimit.restart();
+    }
+    function median(a) { const s = a.slice().sort((x, y) => x - y); return s[s.length >> 1]; }
+    function stepDown(veryLate) {
+        timed = [];
+        if (veryLate || autoTier === 0) {
+            autoTier = 0; still = true; probing = false;
+            console.info("Tlonix Sky: this computer draws the World too slowly to move it; it is held still");
+        } else {
+            autoTier -= 1;
+            console.info("Tlonix Sky: the World is drawn at tier " + autoTier);
+            startProbe();
+        }
+    }
+    Connections {
+        target: sky.Window.window
+        enabled: sky.moving && sky.quality < 0 && !sky.at && sky.entry !== null
+        function onBeforeRendering() { if (!sky.frameBegan) sky.frameBegan = Date.now(); }
+        function onFrameSwapped() {
+            const took = sky.frameBegan ? Date.now() - sky.frameBegan : 0;
+            sky.frameBegan = 0;
+            sky.seenFrames += 1;
+            if (sky.seenFrames <= 3) return;            // the first frames carry a shader's compilation
+            sky.slowFrames = took > 330 ? sky.slowFrames + 1 : 0;
+            if (sky.slowFrames >= 2) { sky.stepDown(true); return; }
+            if (!sky.probing && !sky.falling) return;
+            sky.timed.push(took);
+            // Six frames are enough to know a hopeless case: no need to labour through the rest.
+            if (sky.probing && sky.timed.length === 6 && sky.median(sky.timed) > 100) sky.stepDown(sky.median(sky.timed) > 250);
+            else if (sky.probing && sky.timed.length >= 24) {
+                if (sky.median(sky.timed) > 36) sky.stepDown(false); else { sky.probing = false; sky.timed = []; }
+            } else if (!sky.probing && sky.timed.length >= 90) {
+                if (sky.median(sky.timed) > 50) sky.stepDown(false); else sky.timed = [];
+            }
+        }
+    }
+    // No frames came (the desktop is covered, or the screen is off): stop asking.
+    Timer { id: probeLimit; interval: 15000; onTriggered: sky.probing = false }
+    function newWorld() { autoTier = entry ? entry.tier : 1; still = false; seenFrames = 0; slowFrames = 0; firstLook.restart(); }
+    onEntryChanged: newWorld()
+    // Held still is not for ever: every quarter of an hour the lowest tier is measured again.
+    Timer { interval: 15 * 60 * 1000; running: sky.still && sky.animate && sky.quality < 0; repeat: true; onTriggered: { sky.slowFrames = 0; sky.still = false; sky.startProbe(); } }
+    onFallingChanged: timed = []
+    // A moment after a World appears (its shader compiled, its first frame drawn), measure.
+    Timer { id: firstLook; interval: 3000; onTriggered: sky.startProbe() }
+
+    // ── underneath: if no shader can run, the hour's colour remains ──────
     Rectangle {
         anchors.fill: parent
-        color: Qt.rgba(sky.pal[0][0] / 255, sky.pal[0][1] / 255, sky.pal[0][2] / 255, 1)
-        Behavior on color { ColorAnimation { duration: 120000 } }
+        color: Qt.rgba(sky.srgb(0.5 * (sky.u.uSkyZenith[0] + sky.u.uSkyHorizon[0])), sky.srgb(0.5 * (sky.u.uSkyZenith[1] + sky.u.uSkyHorizon[1])),
+                       sky.srgb(0.5 * (sky.u.uSkyZenith[2] + sky.u.uSkyHorizon[2])), 1)
     }
-    // ── the real night sky, drawn as one layer the shader puts behind the
-    //    trees and under the clouds: constellations where they are right now,
-    //    the Milky Way along the real galactic plane, tonight's molecule ──────
-    function project(alt, az) {          // facing south: east on the left, west on the right
-        if (alt < -1 || az < 70 || az > 290) return null;
-        return Qt.point((az - 90) / 180 * width, (0.70 - alt / 80 * 0.66) * height);
+    // Any texture, for a pass that declares a picture it does not use.
+    Rectangle { id: nothing; width: 2; height: 2; color: "transparent"; visible: false }
+    ShaderEffectSource { id: none; sourceItem: nothing; width: 2; height: 2; visible: false }
+
+    // The measurement's extra load: the World once more at twice its pixels,
+    // kept under everything, and there only while measuring.
+    Loader {
+        id: probeFx
+        active: sky.probing && sky.entry !== null
+        onLoaded: { item.apply(sky.u); sky.redraw(); }
+        sourceComponent: WorldEffect {
+            visible: false
+            width: sky.width; height: sky.height
+            fragmentShader: Qt.resolvedUrl("../worlds/" + sky.entry.id + ".frag.qsb")
+            uResolution: Qt.vector2d(probeOut.textureSize.width, probeOut.textureSize.height)
+            uTime: sky.worldTime + 1800; uTier: sky.tier; uSkyTex: 1
+            uSky: skyOut; uBake: bakeFx.item ? bakeOut : none
+        }
+    }
+    ShaderEffectSource {
+        id: probeOut
+        width: 1; height: 1
+        visible: probeFx.item !== null
+        sourceItem: probeFx.item ? probeFx.item : nothing
+        textureSize: Qt.size(Math.max(2, Math.round(sky.width * sky.scaleOfTier * 1.4142)), Math.max(2, Math.round(sky.height * sky.scaleOfTier * 1.4142)))
+        live: false
+    }
+
+    // ── the sky ─────────────────────────────────────────────────────────
+    // The named stars are where they are tonight: from right ascension and
+    // declination through the same turn of the sky and the same lens as the
+    // shader's Milky Way, so a constellation stands rightly against it.
+    function toFrame(raDeg, decDeg) {
+        const m = u.uCelestial, r = raDeg * Math.PI / 180, d = decDeg * Math.PI / 180;
+        const a = Math.cos(d) * Math.cos(r), b = Math.cos(d) * Math.sin(r), c = Math.sin(d);
+        const x = m[0] * a + m[4] * b + m[8] * c, y = m[1] * a + m[5] * b + m[9] * c, z = m[2] * a + m[6] * b + m[10] * c;
+        if (z < 0.05 || y < 0.01) return null;                         // behind the eye, or under the horizon
+        const fx = 0.5 + x / z / (2 * aspect * comp.fov), fy = comp.horizon + y / z / (2 * comp.fov);
+        if (fx < -0.1 || fx > 1.1 || fy > 1.1) return null;
+        return Qt.point(fx * width, (1 - fy) * height);
     }
     readonly property var starPts: {
         const out = {};
         for (const k in Stars.STARS) {
-            const s = Stars.STARS[k];
-            const h = Stars.altaz(s[0], s[1], lat, lstDeg);
-            const q = project(h[0], h[1]);
+            const s = Stars.STARS[k], q = toFrame(s[0], s[1]);
             if (q) out[k] = [q.x, q.y, s[2]];
         }
         return out;
     }
     readonly property var starList: Object.keys(starPts).map(k => starPts[k])
     readonly property var lineList: Stars.LINES.filter(l => starPts[l[0]] && starPts[l[1]]).map(l => [starPts[l[0]], starPts[l[1]]])
-    readonly property var milkyWay: {
-        const segs = []; let cur = [];
-        for (let l = 0; l <= 360; l += 4) {
-            const g = Stars.galactic(l % 360);
-            const h = Stars.altaz(g[0], g[1], lat, lstDeg);
-            const q = h[0] > -8 && h[1] > 50 && h[1] < 310 ? Qt.point((h[1] - 90) / 180 * width, (0.70 - h[0] / 80 * 0.66) * height) : null;
-            if (q) cur.push(q); else if (cur.length) { if (cur.length > 1) segs.push(cur); cur = []; }
+    // Stars are out when the Sun is well down and the air is clear.
+    readonly property real starry: u.uNight * Math.max(0, 1 - weatherNow.cloud * 1.5) * (1 - 0.9 * fog)
+    // What a molecule's path keeps clear of: the named stars and their lines, the Moon, the emblem.
+    // The molecules in view now, by name (previews say so).
+    readonly property var moleculesInView: molecules.lanes.filter(v => v !== null).map(v => v.name)
+    readonly property var keepClear: {
+        const out = starList.map(s => [s[0], s[1], 18]);
+        for (const l of lineList) {
+            const n = Math.ceil(Math.hypot(l[1][0] - l[0][0], l[1][1] - l[0][1]) / 16);
+            for (let i = 1; i < n; i++) out.push([l[0][0] + (l[1][0] - l[0][0]) * i / n, l[0][1] + (l[1][1] - l[0][1]) * i / n, 8]);
         }
-        if (cur.length > 1) segs.push(cur);
-        return segs;
+        if (moon.elev > -2) out.push([moonPos.x * width, moonPos.y * height, shortSide * 0.035 + 30]);
+        if (spot >= 0) out.push([emblem.home[0] * width + emblem.size / 2, emblem.home[1] * height + emblem.size / 2, emblem.size]);
+        return out;
     }
-    Item {
-        id: skyLayer
-        anchors.fill: parent
-        Repeater {
-            model: sky.lineList
-            delegate: Shape {
-                required property var modelData
-                anchors.fill: parent
-                ShapePath {
-                    strokeColor: Qt.rgba(0.85, 0.88, 1.0, 0.09); strokeWidth: 1; fillColor: "transparent"
-                    startX: modelData[0][0]; startY: modelData[0][1]
-                    PathLine { x: modelData[1][0]; y: modelData[1][1] }
-                }
-            }
-        }
-        Repeater {
-            model: sky.starList
-            delegate: Rectangle {
-                required property var modelData
-                required property int index
-                readonly property real r: Math.max(0.9, 2.6 - modelData[2] * 0.55)
-                width: r * 2; height: r * 2; radius: r
-                x: modelData[0] - r; y: modelData[1] - r
-                color: modelData[2] < 0.6 ? "#fff4e6" : "#eef2ff"
-                readonly property real appear: Math.max(0, Math.min(1, (-sky.sun.elev - (3 + (modelData[2] + 1.5) * 1.8)) / 3))
-                opacity: appear * Math.min(1, 1.05 - modelData[2] * 0.17) * (0.85 + 0.15 * Math.sin(sky.clock * 0.9 + index))
-            }
-        }
-    Item {
-        id: mol
-        visible: opacity > 0
-        opacity: sky.sun.elev < -8 && sky.weatherNow.cloud < 0.5 && sky.fog === 0 ? 1 : 0
-        Behavior on opacity { NumberAnimation { duration: 120000 } }
-        readonly property real bond: sky.height * 0.024
-        // Away from the moon: whichever upper side it is not on.
-        x: (shader.moonPos.x < 0.5 ? 0.78 : 0.2) * sky.width
-        y: sky.height * 0.22
-        rotation: (sky.dayIndex * 47) % 360
-        function at(name) {
-            const a = sky.molecule.a;
-            for (let i = 0; i < a.length; i++) if (a[i][0] === name) return Qt.point(a[i][1] * bond, -a[i][2] * bond);
-            return Qt.point(0, 0);
-        }
-        Repeater {
-            model: sky.molecule.b
-            delegate: Shape {
-                required property var modelData
-                readonly property point p1: mol.at(modelData[0])
-                readonly property point p2: mol.at(modelData[1])
-                ShapePath {
-                    strokeColor: Qt.rgba(1, 1, 1, 0.07); strokeWidth: 1; fillColor: "transparent"
-                    startX: p1.x; startY: p1.y
-                    PathLine { x: p2.x; y: p2.y }
-                }
-            }
-        }
-        Repeater {
-            model: sky.molecule.a
-            delegate: Rectangle {
-                required property var modelData
-                required property int index
-                readonly property real r: modelData[0].length <= 2 && modelData[0] !== "C4" && modelData[0][0] !== "C" ? 1.6 : 1.1
-                width: r * 2; height: r * 2; radius: r
-                x: modelData[1] * mol.bond - r; y: -modelData[2] * mol.bond - r
-                color: "#fff8ee"
-                opacity: 0.45 + 0.3 * Math.sin(sky.clock * (0.4 + (index % 5) * 0.13) + index)
-            }
-        }
-    }
-    }
-    Image { id: moonImg; source: "../art/moon.png"; visible: false; smooth: true; mipmap: true }
-    // No borrowed figures: the clouds morph on their own (an empty layer keeps
-    // the shader's input valid).
-    Item { id: figLayer; anchors.fill: parent }
-    ShaderEffectSource { id: figSrc; sourceItem: figLayer; hideSource: true; live: true }
-    Image { id: worldImg; source: sky.world; visible: false; asynchronous: true; smooth: true; mipmap: true }
-    ShaderEffectSource { id: skySrc; sourceItem: skyLayer; hideSource: true; live: true }
 
-    ShaderEffect {
-        id: shader
+    Item {
+        id: skyStage
         anchors.fill: parent
-        layer.enabled: true          // re-rendered only when a sky value changes
-        property size res: Qt.size(width, height)
-        property real t: sky.clock + 1000
-        property real sunElev: sky.sun.elev
-        property point sunPos: sky.skyPos(sky.sun.ha, sky.sun.elev)
-        property point moonPos: sky.skyPos(sky.moonHa, sky.moonElev)
-        property real moonPhase: sky.phase
-        property real moonAlpha: sky.moonElev > 1 ? Math.max(0, 1 - sky.weatherNow.cloud * 0.8) * (sky.isDay ? 0.6 : 1) : 0
-        property real cloud: sky.weatherNow.cloud
-        property real rain: sky.rain
-        property real snow: sky.snow
-        property real wind: sky.weatherNow.wind
-        property real fog: sky.fog
-        property real sidereal: sky.lstDeg * Math.PI / 180
-        property real motes: sky.sun.elev < -4 && sky.rain === 0 && sky.snow === 0 ? 1 : 0
-        Behavior on motes { NumberAnimation { duration: 120000 } }
-        property variant skyTex: skySrc
-        property variant fgTex: worldImg
-        property variant moonTex: moonImg
-        property variant figTex: figSrc
-        property real world: worldImg.status === Image.Ready ? 1 : 0
-        property real latRad: sky.lat * Math.PI / 180
-        property real fgAspect: worldImg.implicitHeight > 0 ? worldImg.implicitWidth / worldImg.implicitHeight : 1.7
-        fragmentShader: Qt.resolvedUrl("../shaders/sky.frag.qsb")
-        // Said once, so a blank sky can be explained: journalctl --user -b | grep "Tlonix Sky"
-        onStatusChanged: {
-            if (status === ShaderEffect.Error) console.warn("Tlonix Sky: the shader did not load, showing the plain surface instead. " + log);
-            else if (status === ShaderEffect.Compiled) console.info("Tlonix Sky: the shader is running");
+        WorldEffect {
+            id: skyFx
+            anchors.fill: parent
+            fragmentShader: Qt.resolvedUrl("../shaders/sky.frag.qsb")
+            uTime: sky.skyTime; uTier: 2; uSkyTex: 0
+            uSky: none; uBake: none
+            blending: false
+            // Said once, so a blank sky can be explained: journalctl --user -b | grep "Tlonix Sky"
+            onStatusChanged: {
+                if (status === ShaderEffect.Error) console.warn("Tlonix Sky: the shader did not load, showing the plain surface instead. " + log);
+                else if (status === ShaderEffect.Compiled) console.info("Tlonix Sky: the shader is running");
+            }
+        }
+        Item {
+            id: named
+            anchors.fill: parent
+            visible: opacity > 0.01
+            opacity: sky.starry
+            Repeater {
+                model: sky.lineList
+                delegate: Shape {
+                    required property var modelData
+                    anchors.fill: parent
+                    ShapePath {
+                        strokeColor: Qt.rgba(0.85, 0.88, 1.0, 0.085); strokeWidth: 1; fillColor: "transparent"
+                        startX: modelData[0][0]; startY: modelData[0][1]
+                        PathLine { x: modelData[1][0]; y: modelData[1][1] }
+                    }
+                }
+            }
+            Repeater {
+                model: sky.starList
+                delegate: Rectangle {
+                    required property var modelData
+                    // as the eye sees a dark sky, and as the website draws them: magnitude 1 plainly bright, 3 easily seen
+                    readonly property real r: Math.max(0.7, 2.1 - 0.36 * modelData[2])
+                    width: r * 2; height: r * 2; radius: r
+                    x: modelData[0] - r; y: modelData[1] - r
+                    color: modelData[2] < 0.6 ? "#fff4e6" : "#f2f5ff"
+                    opacity: Math.max(0.15, Math.min(1, 1 - (modelData[2] - 1) * 0.155))
+                }
+            }
+            // And among the stars, now and then, a molecule (Molecules.qml).
+            Molecules {
+                id: molecules
+                anchors.fill: parent
+                visible: sky.starry > 0.02
+                time: sky.at ? sky.at.getTime() / 1000 : sky.wall
+                still: !sky.moving
+                fixed: sky.at !== null
+                seed: Math.floor(sky.now.getTime() / 3600000)
+                zone: Qt.rect(width * 0.05, height * 0.07, width * 0.9, height * ((1 - sky.comp.horizon) * 0.82 - 0.07))
+                avoid: sky.keepClear
+            }
         }
     }
+    ShaderEffectSource { id: skyOut; anchors.fill: parent; sourceItem: skyStage; hideSource: true; live: true }
+
+    // ── the World ───────────────────────────────────────────────────────
+    // Each pass is there only while it has something to draw.
+    Loader {
+        id: bakeFx
+        active: sky.entry !== null && !!sky.entry.bake
+        onLoaded: { item.apply(sky.u); bakeOut.scheduleUpdate(); sky.redraw(); }
+        sourceComponent: WorldEffect {
+            visible: false
+            width: sky.entry.bake.size[0]; height: sky.entry.bake.size[1]
+            fragmentShader: Qt.resolvedUrl("../worlds/" + sky.entry.id + ".bake.frag.qsb")
+            uTime: 0; uTier: 2; uSkyTex: 0
+            uSky: none; uBake: none
+            blending: false
+            onUSeedChanged: bakeOut.scheduleUpdate()
+            onFragmentShaderChanged: bakeOut.scheduleUpdate()
+        }
+    }
+    ShaderEffectSource {
+        id: bakeOut
+        visible: false
+        width: bakeFx.item ? bakeFx.item.width : 2; height: bakeFx.item ? bakeFx.item.height : 2
+        sourceItem: bakeFx.item ? bakeFx.item : nothing
+        textureSize: Qt.size(width, height)
+        live: false                    // once a day: when the seed changes
+        onScheduledUpdateCompleted: sky.redraw()
+        mipmap: true
+        format: ShaderEffectSource.RGBA16F
+        wrapMode: sky.entry && sky.entry.bake && sky.entry.bake.wrap === "repeat" ? ShaderEffectSource.Repeat : ShaderEffectSource.ClampToEdge
+    }
+    // The World and the veil are each kept as a picture and drawn again only
+    // when asked (redraw, below): once for every step of the clock and every
+    // change of the sky. Left to themselves they would be drawn twice a step,
+    // the second time because the picture of the sky behind them is new.
+    Loader {
+        id: worldFx
+        anchors.fill: parent
+        active: sky.entry !== null
+        onLoaded: { item.apply(sky.u); sky.redraw(); }
+        sourceComponent: WorldEffect {
+            fragmentShader: Qt.resolvedUrl("../worlds/" + sky.entry.id + ".frag.qsb")
+            uResolution: Qt.vector2d(worldOut.textureSize.width, worldOut.textureSize.height)
+            uTime: sky.worldTime; uTier: sky.tier; uSkyTex: 1
+            uSky: skyOut; uBake: bakeFx.item ? bakeOut : none
+            onStatusChanged: {
+                if (status === ShaderEffect.Error) console.warn("Tlonix Sky: the World " + sky.entry.id + " did not load, showing the sky alone. " + log);
+                sky.redraw();
+            }
+        }
+    }
+    ShaderEffectSource {
+        id: worldOut
+        anchors.fill: parent
+        visible: worldFx.item !== null && worldFx.item.status !== ShaderEffect.Error
+        sourceItem: worldFx.item ? worldFx.item : nothing
+        hideSource: worldFx.item !== null
+        live: false
+        smooth: true
+        // At the tier's size: fewer pixels drawn, stretched over the same screen.
+        textureSize: Qt.size(Math.max(2, Math.round(width * sky.scaleOfTier)), Math.max(2, Math.round(height * sky.scaleOfTier)))
+        onTextureSizeChanged: sky.redraw()
+    }
+    Loader {
+        id: veilFx
+        anchors.fill: parent
+        active: sky.falling
+        onLoaded: { item.apply(sky.u); sky.redraw(); }
+        sourceComponent: WorldEffect {
+            fragmentShader: Qt.resolvedUrl("../worlds/_veil.frag.qsb")
+            uResolution: Qt.vector2d(veilOut.textureSize.width, veilOut.textureSize.height)
+            uTime: sky.worldTime; uTier: sky.tier; uSkyTex: 1
+            uSky: skyOut; uBake: none
+            onStatusChanged: sky.redraw()
+        }
+    }
+    ShaderEffectSource {
+        id: veilOut
+        anchors.fill: parent
+        visible: veilFx.item !== null
+        sourceItem: veilFx.item ? veilFx.item : nothing
+        hideSource: veilFx.item !== null
+        live: false
+        smooth: true
+        textureSize: Qt.size(Math.max(2, Math.round(width * sky.dpr)), Math.max(2, Math.round(height * sky.dpr)))
+        onTextureSizeChanged: sky.redraw()
+    }
+    function redraw() {
+        worldOut.scheduleUpdate();
+        if (veilFx.item) veilOut.scheduleUpdate();
+        if (probeFx.item) probeOut.scheduleUpdate();
+    }
+    onWorldTimeChanged: redraw()
 
     Visitors {
         anchors.fill: parent
         sunElev: sky.sun.elev
         calm: sky.rain === 0 && sky.snow === 0 && sky.fog === 0
-        animate: sky.animate
+        animate: sky.moving
         force: sky.forceVisitor
     }
 
-    // ── the emblem: the Tlonix rotorelief, wandering, turning slowly ──
+    // ── the emblem: the Tlonix rotorelief, small, faint, turning slowly ──
+    // It keeps to the places a World leaves free for words (its manifest's
+    // `safe` spots, best first), takes the first that neither the Moon nor the
+    // Sun stands in, and comes and goes like a thought. It never crosses the
+    // Moon, and never the thing a World is about.
+    readonly property real shortSide: Math.min(width, height)
+    function free(i) {
+        const s = comp.safe[i], cx = s[0] * width + emblem.size * 0.5, cy = s[1] * height + emblem.size * 0.5, keep = 0.13 * shortSide;
+        const far = (p, up) => !up || Math.hypot(p.x * width - cx, p.y * height - cy) > keep;
+        return far(moonPos, moon.elev > -2) && far(sunPos, sun.elev > -2);
+    }
+    readonly property int wantedSpot: { for (let i = 0; i < comp.safe.length; i++) if (free(i)) return i; return -1; }
+    property int spot: 0
+    // (Not while the desktop is still finding its size: then it simply is where it belongs.)
+    property bool ready: false
+    Timer { interval: 2000; running: true; onTriggered: sky.ready = true }
+    onWantedSpotChanged: if (ready) changeSpot.restart(); else spot = wantedSpot
+    // Out, across, in: it is never seen travelling.
+    SequentialAnimation {
+        id: changeSpot
+        NumberAnimation { target: emblem; property: "shown"; to: 0; duration: sky.moving ? 4000 : 0 }
+        ScriptAction { script: sky.spot = sky.wantedSpot }
+        NumberAnimation { target: emblem; property: "shown"; to: 1; duration: sky.moving ? 6000 : 0 }
+    }
     Item {
         id: emblem
-        readonly property real size: Math.min(sky.width, sky.height) * 0.11
-        width: size; height: size
-        // It wanders the sky on incommensurate slow sines, so its path never
-        // repeats and is never predictable, and it comes and goes like a thought.
+        readonly property real size: sky.shortSide * 0.065
+        property real shown: 1
+        readonly property var home: sky.comp.safe[Math.max(0, Math.min(sky.comp.safe.length - 1, sky.spot))]
         readonly property real c: sky.life + sky.dayIndex * 1000
-        x: sky.width * (0.5 + 0.30 * Math.sin(c * 0.0021 + 1.0) * Math.cos(c * 0.00067)) - size / 2
-        y: sky.height * (0.30 + 0.13 * Math.sin(c * 0.0013 + 2.0) + 0.04 * Math.sin(c * 0.0047)) - size / 2
-        opacity: Math.max(0.05, 0.42 + 0.34 * Math.sin(c * 0.0029) * Math.sin(c * 0.00091 + 1.3))
+        width: size; height: size
+        visible: sky.spot >= 0 && opacity > 0.004
+        x: home[0] * sky.width + 0.012 * sky.shortSide * Math.sin(c * 0.0021 + 1.0)
+        y: home[1] * sky.height + 0.010 * sky.shortSide * Math.sin(c * 0.0013 + 2.0)
+        opacity: shown * (0.14 + 0.11 * Math.sin(c * 0.0029) * Math.sin(c * 0.00091 + 1.3))
         Image {
             anchors.fill: parent
             source: "../art/emblem.svg"
             sourceSize: Qt.size(emblem.size * 2, emblem.size * 2)
             smooth: true; mipmap: true
-            transform: Rotation {
-                origin.x: emblem.size / 2; origin.y: emblem.size / 2
-                angle: -sky.life * 4         // one turn in ninety seconds: the rotorelief reads as depth
-            }
+            rotation: -sky.life * 1.5        // one turn in four minutes: slow enough to step with the World's own frames
         }
     }
+    // `life`: the emblem's seconds. They advance with the clock above, in the
+    // same step, so the emblem never asks for a frame of its own.
+    readonly property real life: wall - born
+    property real born: Date.now() / 1000
 
-    // `life`: seconds, advanced smoothly by the animation system (not the 5 fps
-    // weather clock), for the emblem. The sky shader is cached in a layer, so this
-    // only re-composes, it doesn't re-render the sky.
-    property real life: 0
-    NumberAnimation on life { from: 0; to: 1e6; duration: 1e9; loops: Animation.Infinite; running: sky.animate && sky.visible }
-
-    // ── on clear nights, one molecule among the stars (never labelled) ──
-    readonly property var molNames: Object.keys(Mol.MOLECULES)
     readonly property int dayIndex: Math.floor((now.getTime() - now.getTimezoneOffset() * 60000 - 12 * 3600000) / 864e5)
-    readonly property var molecule: Mol.MOLECULES[molNames[((dayIndex % molNames.length) + molNames.length) % molNames.length]]
 }

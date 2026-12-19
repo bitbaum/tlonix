@@ -1,0 +1,48 @@
+{
+  "spec": 1,
+  "id": "cathedral",
+  "name": "Biomechanical cathedral",
+  "description": "The ribbed carcass of a nave, standing in still black water under the real sky: bone worn to ivory on its backs, dark and polished within. One lamp after dark.",
+  "prompt": "a cathedral grown from bone and chrome, its ribs open to the sky",
+  "author": "Tlonix",
+  "licence": "MIT",
+  "status": "registered",
+  "tier": 1,
+  "calmFps": 4,
+  "music": [
+    "sacred",
+    "vast",
+    "strange"
+  ],
+  "composition": {
+    "landscape": {
+      "horizon": 0.3,
+      "fov": 0.48,
+      "safe": [
+        [
+          0.06,
+          0.1
+        ],
+        [
+          0.06,
+          0.3
+        ]
+      ]
+    },
+    "portrait": {
+      "horizon": 0.3,
+      "fov": 0.62,
+      "safe": [
+        [
+          0.08,
+          0.05
+        ],
+        [
+          0.08,
+          0.14
+        ]
+      ]
+    }
+  },
+  "preview": "preview.jpg"
+}

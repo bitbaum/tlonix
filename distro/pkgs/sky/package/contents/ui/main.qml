@@ -21,6 +21,8 @@ WallpaperItem {
         lat: root.auto ? place.latitude : root.tenth(Math.max(-90, Math.min(90, root.configuration.Latitude)))
         lon: root.auto ? place.longitude : root.tenth(Math.max(-180, Math.min(180, root.configuration.Longitude)))
         weather: root.configuration.Weather && root.placed
+        world: root.configuration.World
+        quality: root.configuration.Quality
     }
     NoPlace {
         anchors.fill: parent

@@ -11,5 +11,13 @@
     <!-- true: ask Open-Meteo for the weather over the place, rounded to 0.1
          degree, every 15 minutes. false: no network call at all. -->
     <entry name="Weather" type="Bool"><default>true</default></entry>
+    <!-- What stands under the sky. "today": the day's World, drawn by lot, the
+         same on every Tlonix desktop and on the website. A World's id: always
+         that one. "none": the sky alone. -->
+    <entry name="World" type="String"><default>today</default></entry>
+    <!-- How finely the World is drawn. -1: this computer is measured and the
+         finest it draws easily is chosen. 0, 1, 2: half, three quarters or all
+         of the screen's pixels each way. -->
+    <entry name="Quality" type="Int"><default>-1</default></entry>
   </group>
 </kcfg>
