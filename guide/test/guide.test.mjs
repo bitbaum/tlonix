@@ -26,7 +26,7 @@ test("the catalogue covers the settings people change, each with words for it", 
     if (s.type === "number") assert.ok(s.min < s.max && s.step > 0, s.id);
   }
   assert.equal(cat.settings.filter((s) => s.common).length, 8);
-  assert.deepEqual(cat.settings.filter((s) => s.level === "system").map((s) => s.id).sort(), ["installApp", "timeZone"]);
+  assert.deepEqual(cat.settings.filter((s) => s.level === "system").map((s) => s.id).sort(), ["chargeLimit", "installApp", "language", "timeZone"]);
 });
 
 test("the World choices are the site's Worlds, each with a preview", () => {

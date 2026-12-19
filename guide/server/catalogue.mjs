@@ -12,6 +12,8 @@ export function loadCatalogue(path = here) {
   for (const s of data.settings) {
     if (byId.has(s.id)) throw new Error(`catalogue: ${s.id} twice`);
     s.level ??= "user";
+    // Words in other languages are matched like the English ones.
+    if (s.i18n) s.synonyms = [...(s.synonyms || []), ...Object.values(s.i18n).flat()];
     byId.set(s.id, s);
   }
   return { ...data, byId };
@@ -64,6 +66,8 @@ export function validate(s, value, options) {
       for (const v of arr) if (!re.test(v)) fail(`"${v}" is not a layout code like us or ch(fr)`);
       return arr;
     }
+    case "info":
+      return fail("can only be read");
     case "package": {
       if (typeof value !== "string" || !new RegExp(s.pattern).test(value)) fail("is a package name from nixpkgs, like vlc");
       return value;
@@ -103,7 +107,7 @@ export function sayChange(s, from, to, options) {
   return `${s.name} ${say(s, from, options)} → ${say(s, to, options)}`;
 }
 
-/** The catalogue as the window and the model see it: no driver parameters. */
-export function publicView(cat) {
-  return cat.settings.map(({ driver, params, ...rest }) => rest);
+/** The catalogue as the window and the model see it: no driver parameters, only what this machine has. */
+export function publicView(cat, missing = new Set()) {
+  return cat.settings.filter((s) => !missing.has(s.id)).map(({ driver, params, i18n, ...rest }) => rest);
 }

@@ -51,10 +51,10 @@ export const TOOLS = [
   },
   {
     name: "propose_system_change",
-    description: "Propose a system-level change: install an app (kind install, value = the nixpkgs package name, e.g. vlc) or set the time zone (kind timezone, value = e.g. Europe/Zurich). The window builds it and asks the person to approve; nothing changes without them.",
+    description: "Propose a system-level change: install an app (kind install, value = the nixpkgs package name, e.g. vlc), set the time zone (kind timezone, value = e.g. Europe/Zurich), the system language (kind language, value = e.g. de_CH.UTF-8) or the battery charge limit (kind chargeLimit, value = e.g. 80). The window builds it and asks the person to approve; nothing changes without them.",
     inputSchema: {
       type: "object",
-      properties: { kind: { type: "string", enum: ["install", "timezone"] }, value: { type: "string" } },
+      properties: { kind: { type: "string", enum: ["install", "timezone", "language", "chargeLimit"] }, value: { type: "string" } },
       required: ["kind", "value"],
       additionalProperties: false,
     },

@@ -91,7 +91,7 @@ if (cmd === "apply") {
   process.exit(0);
 }
 // Scripting and tests: the same doors as the window, through the socket.
-if (["get", "try", "mood", "undo", "keep", "recent"].includes(cmd)) {
+if (["get", "try", "mood", "undo", "keep", "confirm", "recent"].includes(cmd)) {
   const [id, raw] = process.argv.slice(3);
   const value = raw === undefined ? undefined : /^-?\d+(\.\d+)?$/.test(raw) ? Number(raw) : raw === "true" ? true : raw === "false" ? false : raw;
   const call =
@@ -100,6 +100,7 @@ if (["get", "try", "mood", "undo", "keep", "recent"].includes(cmd)) {
     cmd === "mood" ? viaSocket("/api/mood", { id, level: value ?? 1 }) :
     cmd === "undo" ? viaSocket("/api/undo", {}) :
     cmd === "keep" ? viaSocket("/api/keep", {}) :
+    cmd === "confirm" ? viaSocket("/api/confirm", {}) :
     viaSocket("/api/recent-list", {});
   const r = await call.catch((e) => {
     console.error(e.message.split("\n")[0]);
@@ -113,7 +114,7 @@ if (cmd === "mcp") {
 } else if (cmd === "serve") {
   await serve();
 } else {
-  console.error("usage: tlonix-guide serve | toggle | open | apply FILE | get ID | try ID VALUE | mood ID [LEVEL] | undo | keep | recent | mcp");
+  console.error("usage: tlonix-guide serve | toggle | open | apply FILE | get ID | try ID VALUE | mood ID [LEVEL] | undo | keep | confirm | recent | mcp");
   process.exit(2);
 }
 
@@ -292,7 +293,7 @@ async function serve() {
   const routes = {
     "GET /api/catalogue": async () => ({
       groups: catalogue.groups,
-      settings: publicView(catalogue),
+      settings: publicView(catalogue, await state.missing()),
       moods: publicMoods(moods),
       voice: Boolean(env.TLONIX_GUIDE_WHISPER_MODEL),
       model: provider.name,
@@ -313,6 +314,13 @@ async function serve() {
       return { card, ms: Date.now() - t };
     },
     "POST /api/keep": () => state.keep(),
+    "POST /api/confirm": () => state.confirm(),
+    "POST /api/put-back": async (req) => {
+      const ids = ((await readJson(req)).ids || []).filter((id) => state.pending.has(id));
+      await state.putBack(ids);
+      state.events?.emit("pending", state.card());
+      return state.card();
+    },
     "POST /api/mood": async (req) => {
       const b = await readJson(req);
       const t = Date.now();
@@ -336,6 +344,8 @@ async function serve() {
     },
     "POST /api/warm": () => {
       provider.warm();
+      // What this machine has (a battery, a second screen), ready for the next look.
+      state.missing().catch(() => {});
       return {};
     },
     "POST /api/apply-file": async (req) => {
@@ -441,6 +451,7 @@ async function serve() {
   await new Promise((resolve) => local.listen(SOCKET, resolve));
   await chmod(SOCKET, 0o600);
   log(`listening on 127.0.0.1:${PORT} and ${SOCKET}`);
+  state.missing().catch(() => {});
 
   await exportDbus().catch((e) => log(`D-Bus name: ${e.message}`));
   if (env.TLONIX_GUIDE_KWIN !== "0") await loadKwinScript();

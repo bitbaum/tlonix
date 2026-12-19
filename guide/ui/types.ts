@@ -5,7 +5,9 @@ export type Setting = {
   name: string;
   group: string;
   synonyms?: string[];
-  type: "number" | "toggle" | "choice" | "color" | "list" | "package";
+  type: "number" | "toggle" | "choice" | "color" | "list" | "package" | "info";
+  confirm?: number;
+  after?: "login";
   min?: number;
   max?: number;
   step?: number;
@@ -21,14 +23,14 @@ export type Setting = {
 
 export type Value = { value?: any; said?: string; error?: string };
 
-export type CardItem = { id: string; name: string; from: string; to: string; value: any; keep: boolean; source: string };
+export type CardItem = { id: string; name: string; from: string; to: string; value: any; keep: boolean; source: string; after?: "login"; confirmUntil?: number };
 export type MoodOnCard = { id: string; name: string; say: string; level: number };
-export type Card = { items: CardItem[]; sentence: string; mood?: MoodOnCard | null; failed?: { id: string; name: string; error: string }[] };
+export type Card = { items: CardItem[]; sentence: string; mood?: MoodOnCard | null; failed?: { id: string; name: string; error: string }[]; reverted?: string[] };
 export type Mood = { id: string; name: string; synonyms: string[]; say: string };
 
 export type Proposal = {
   id: string;
-  kind: "install" | "timezone";
+  kind: "install" | "timezone" | "language" | "chargeLimit" | "localModel";
   value: string;
   status: "proposed" | "building" | "built" | "failed" | "switching" | "switched" | "refused" | "cancelled";
   sentence: string;
@@ -40,3 +42,4 @@ export type Proposal = {
 };
 
 export type Recent = { commit: string; at: number; text: string; undoable: boolean };
+export type Group = { id: string; name: string };

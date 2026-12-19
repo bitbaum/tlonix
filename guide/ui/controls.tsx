@@ -149,6 +149,27 @@ function Layouts({ s, value, onChange }: { s: Setting; value: string[]; onChange
   );
 }
 
+// A system setting with fixed choices (the language, the charge limit): a
+// choice proposes the change; nothing happens before the build and password.
+function SystemChoices({ s, value, onPropose }: { s: Setting; value: unknown; onPropose: (kind: string, value: string) => void }) {
+  const list: Option[] =
+    s.type === "number"
+      ? Array.from({ length: Math.floor((s.max! - s.min!) / 10) + 1 }, (_, i) => s.max! - i * 10).map((n) => ({ value: n, label: `${n}${s.unit ?? ""}` }))
+      : s.options || [];
+  return (
+    <div className="g-system">
+      <div className={`g-choices${list.length > 6 ? " many" : ""}`}>
+        {list.map((o) => (
+          <button key={String(o.value)} type="button" role="radio" aria-checked={String(value) === String(o.value)} onClick={() => String(value) !== String(o.value) && onPropose(s.id, String(o.value))}>
+            {o.label}
+          </button>
+        ))}
+      </div>
+      <p className="g-quiet">Changes the system: built first, then your password approves it.</p>
+    </div>
+  );
+}
+
 function SystemField({ s, value, options, onPropose }: { s: Setting; value: unknown; options: Option[]; onPropose: (kind: string, value: string) => void }) {
   const [text, setText] = useState("");
   const isZone = s.id === "timeZone";
@@ -201,6 +222,8 @@ export function Control({
   let body: React.ReactNode = null;
   if (v?.error) body = <p className="g-quiet">Not available here: {v.error}</p>;
   else if (v === undefined) body = <div className="g-shimmer" />;
+  else if (s.type === "info") body = <p className="g-info">{String(value ?? "")}</p>;
+  else if (s.level === "system" && (s.options || s.type === "number")) body = <SystemChoices s={s} value={value} onPropose={onPropose} />;
   else if (s.level === "system") body = <SystemField s={s} value={value} options={options || []} onPropose={onPropose} />;
   else if (s.type === "number") body = <Slider s={s} value={Number(value ?? s.min)} onChange={onChange} />;
   else if (s.type === "toggle") body = null;
@@ -215,7 +238,7 @@ export function Control({
           <button type="button" className="g-suggest" onClick={() => onChange(s.id, suggestion.value)}>
             {suggestion.label}
           </button>
-        ) : s.type !== "number" && !inline && s.level === "user" && v?.said ? (
+        ) : s.type !== "number" && s.type !== "info" && !inline && s.level === "user" && v?.said ? (
           <span className="g-said">{v.said}</span>
         ) : null}
         {inline && v && !v.error ? <Toggle s={s} value={Boolean(value)} onChange={onChange} /> : null}
