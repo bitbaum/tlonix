@@ -51,6 +51,8 @@ const MENU = [
     { href: "manual.html", label: "Manual", line: "Install, keys, configuration, help", g: "manual" },
     { href: "glossary.html", label: "Glossary", line: "Every word, in plain language", g: "manual" },
     { href: "mission.html", label: "Mission", line: "Why, in what order, and who pays", g: "mission" },
+    { href: "thesis.html", label: "Where this is going", line: "Ten claims, and what would prove them wrong", g: "road" },
+    { href: "library.html", label: "Library", line: "120 works it is built from, and against", g: "paper" },
   ] },
   { name: "Join", items: [
     { href: REPO, label: "GitHub", line: "Read the code; star it to follow", g: "code" },

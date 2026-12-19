@@ -81,8 +81,8 @@ function paintMolecule(g, shape, R, { x, y, unit, alpha, line, star, t, still, b
   const tw = SKY.mol.twinkle;
   for (let i = 0; i < n; i++) {
     const [p, q, w] = vib[i], flick = still ? 0.9 : 1 - tw + tw * Math.sin(t * w * 0.8 + p) * Math.sin(t * w * 0.3 + q * 2);
-    g.fillStyle = `rgba(${star[0]},${star[1]},${star[2]},${(atomA ?? Math.min(1, SKY.stars.alpha(mag[i]) * 2.2)) * flick * alpha * depth(P[i * 3 + 2])})`;
-    g.beginPath(); g.arc(P[i * 3], P[i * 3 + 1], SKY.stars.radius(mag[i]), 0, 6.2832); g.fill();
+    g.fillStyle = `rgba(${star[0]},${star[1]},${star[2]},${(atomA ?? Math.min(1, SKY.mol.atomAlpha(mag[i]) * 2.2)) * flick * alpha * depth(P[i * 3 + 2])})`;
+    g.beginPath(); g.arc(P[i * 3], P[i * 3 + 1], SKY.mol.atomRadius(mag[i]), 0, 6.2832); g.fill();
   }
 }
 

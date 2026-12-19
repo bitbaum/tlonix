@@ -2,10 +2,13 @@
 // docs/sky-spec.md says what each one means. Change a value here and both should follow.
 const SKY = Object.freeze({
   stars: {
-    faintest: 3.6, // the faintest magnitude drawn
-    radius: (mag) => 0.75 + Math.max(0, 2.4 - mag) * 0.55, // CSS px
-    alpha: (mag) => Math.max(0.25, Math.min(1, (3.6 - mag) / 3.6)),
-    haloBelowMag: 1.5, haloRadius: 6, haloAlpha: 0.22, // brightest stars get a soft halo, radius in star radii
+    // as the eye sees a dark sky: magnitude 1 and brighter plainly bright, 2 to 3 easily seen, 4 to 5 faint, 6 barely
+    radius: (mag) => Math.max(0.7, 2.1 - 0.36 * mag), // CSS px: Sirius 2.6, Vega 2.1, a 3 star 1, 4 and fainter 0.7
+    alpha: (mag) => Math.max(0.15, Math.min(1, 1 - (mag - 1) * 0.155)), // 1 at mag 1; 0.69 at 3; 0.38 at 5; 0.15 at 6.5
+    pointFrom: 4.5, // fainter than this, a star is one whole device pixel
+    // twilight: a star appears once the sky's darkness (0 to 1) passes this, fading in over `fade`: the brightest first
+    appear: (mag) => Math.min(0.9, Math.max(0.02, 0.08 + 0.12 * mag)), fade: 0.08,
+    haloBelowMag: 1.5, haloRadius: 4.5, haloAlpha: 0.35, // the brightest get a small soft halo in their own colour
     colour: [242, 245, 255],
     // scintillation: more air (low altitude), more shimmer; two sines, so it never repeats visibly
     twinkle: (alt) => 0.04 + 0.22 * Math.max(0, 1 - alt * 2.5),
@@ -17,6 +20,9 @@ const SKY = Object.freeze({
     colour: [214, 222, 245],
   },
   mol: {
+    // atoms keep the star curve they were tuned with, so the molecules stay quieter than the figures
+    atomRadius: (mag) => 0.75 + Math.max(0, 2.4 - mag) * 0.55,
+    atomAlpha: (mag) => Math.max(0.25, Math.min(1, (3.6 - mag) / 3.6)),
     // a molecule is drawn as a constellation of its own and is never brighter than one:
     // bonds land at the lines' alpha (0.22 x 0.45 ~= 0.1), atoms at a faint star's (~0.25)
     nightAlpha: 0.45, dayAlpha: 0.06, hotAlpha: 0.9,

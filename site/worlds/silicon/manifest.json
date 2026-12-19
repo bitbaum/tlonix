@@ -1,0 +1,47 @@
+{
+  "spec": 1,
+  "id": "silicon",
+  "name": "Wafer city",
+  "description": "From a sill of cleaved silicon, a wafer that is a city: one die repeated to the horizon, its buses and arrays in relief, lanes that hold the sky, arches of gold wire on the skyline. After dark, vias alight in rows along the buses.",
+  "prompt": "from a sill of cleaved silicon, a wafer that is a city: one die repeated to the horizon, its buses and arrays in relief, lanes polished enough to hold the sky, arches of gold wire on the skyline; after dark the vias alight in rows along the buses, and now and then one thought crossing an arch",
+  "author": "Tlonix",
+  "licence": "MIT",
+  "tier": 1,
+  "music": [
+    "nocturnal",
+    "mechanical",
+    "vast"
+  ],
+  "composition": {
+    "landscape": {
+      "horizon": 0.4,
+      "fov": 0.42,
+      "safe": [
+        [
+          0.06,
+          0.1
+        ],
+        [
+          0.45,
+          0.1
+        ]
+      ]
+    },
+    "portrait": {
+      "horizon": 0.4,
+      "fov": 0.6,
+      "safe": [
+        [
+          0.08,
+          0.07
+        ],
+        [
+          0.08,
+          0.2
+        ]
+      ]
+    }
+  },
+  "preview": "preview.jpg",
+  "status": "accepted"
+}

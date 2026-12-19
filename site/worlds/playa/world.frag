@@ -17,7 +17,7 @@ const vec3 EMBER = vec3(1.0, 0.5, 0.16);
 float gHub;                        // set by shell(): 1 on a hub, 0 on a strut
 float gGap = 0.0;                  // for shell(): how far a ray that just misses the sphere passes outside it
 vec3 gC, gFire;                   // dome centre, fire
-float gR, gFireOn, gTurn;
+float gR, gFireOn, gTurn, gLow;   // gLow: 1 while the sun stands just above the horizon, the raking hour
 
 void place() {
     float wide = smoothstep(0.6, 1.5, uAspect);          // 0 in a tall frame .. 1 in a wide one
@@ -28,6 +28,7 @@ void place() {
     gFire = vec3(gC.x, 0.0, gC.z);
     gFireOn = smoothstep(3.0, -3.0, uSunElev) * (1.0 - 0.7 * uRain);
     gTurn = 0.35 + uSeed * 1.2566;                       // the dome turns a little each day
+    gLow = smoothstep(-0.2, 1.2, uSunElev) * smoothstep(11.0, 4.0, uSunElev) * (1.0 - max(uFog, uCloud * uCloud));
 }
 
 // ---- the geodesic lattice ------------------------------------------------------------------------
@@ -133,7 +134,7 @@ float crackField(vec2 p) { vec3 c = cells(p); return c.y - c.x; }
 vec3 fireLight(vec3 P, vec3 n, float rough) {
     vec3 toF = gFire + vec3(0.0, 1.25, 0.0) - P;
     float d2 = dot(toF, toF);
-    float breath = 1.0 + 0.07 * sin(uTime * 1.3) + 0.05 * sin(uTime * 2.3 + 1.7);
+    float breath = 1.0 + 0.06 * sin(uTime * 0.47) + 0.035 * sin(uTime * 0.83 + 1.7);    // it breathes: a glow, not a flicker
     return EMBER * gFireOn * breath * 9.0 / (1.0 + d2 * 0.11) * mix(max(dot(n, toF) * inversesqrt(d2), 0.0), 1.0, rough);
 }
 
@@ -147,7 +148,12 @@ vec3 playa(vec3 P, vec3 rd, float t) {
     float seen = smoothstep(0.11, 0.025, foot);                            // cracks finer than a pixel become tone
     float w = 0.0035 + 0.6 * foot;
     float drift = smoothstep(0.3, 0.62, fbm(p * 0.22 + 7.0, 4));           // drifts of loose dust bury the cracks
-    float crack = smoothstep(w, w * 0.3, e) * seen * (0.25 + 0.75 * drift) * (1.0 - 0.9 * uSnowCover);
+    // the first cracks to open were few and long; they are wider, and the plates between them broke later
+    vec2 q2 = warp(p * 0.11 + 5.0, 0.5) / 0.11;
+    float e2 = crackField(q2 * 0.85) / 0.85, seen2 = smoothstep(0.5, 0.1, foot), w2 = 0.012 + 0.6 * foot;
+    float old = smoothstep(w2, w2 * 0.3, e2) * seen2 * (0.45 + 0.55 * drift);
+    float young = 0.3 + 0.7 * smoothstep(0.25, 0.6, vnoise(q2 * 0.85 * 0.9 + 3.0) + 0.5 * drift);   // some plates never broke further
+    float crack = max(smoothstep(w, w * 0.3, e) * seen * (0.25 + 0.75 * drift) * young, old) * (1.0 - 0.9 * uSnowCover);
     // tone: pale alkali dust, with slow stains and a faint second crackle
     float tone = 0.9 + 0.16 * fbm(p * 0.04, 4) + 0.05 * vnoise(p * 6.0) * seen;
     vec3 alb = vec3(0.7, 0.68, 0.64) * tone;
@@ -158,7 +164,7 @@ vec3 playa(vec3 P, vec3 rd, float t) {
         float h = 0.012;
         float ex = crackField((q + vec2(h, 0.0)) * sc) / sc, ez = crackField((q + vec2(0.0, h)) * sc) / sc;
         vec2 gE = vec2(ex - e, ez - e) / h;
-        n = normalize(vec3(-gE.x, 1.0 / max(0.14 * exp(-e * 60.0) * seen * drift, 1e-4), -gE.y));
+        n = normalize(vec3(-gE.x, 1.0 / max(0.14 * exp(-e * 60.0) * seen * drift * young, 1e-4), -gE.y));
     }
     // snow lies on it; rain stands on it
     float snow = smoothstep(0.0, 0.5, uSnowCover) * smoothstep(0.15, 0.6, fbm(p * 0.3, 3) + uSnowCover * 0.6);
@@ -170,15 +176,21 @@ vec3 playa(vec3 P, vec3 rd, float t) {
 
     // light: sky from above, the sun or Moon raking past the dome, the fire
     vec3 L = uKeyDir;
-    float rake = smoothstep(0.0, 0.03, L.y) * (0.28 + 0.72 * pow(max(dot(n, L), 0.0), 0.55));
+    // a sun on the horizon would throw the dome's shadow to infinity and blur it away: the shadow is
+    // cast as from eight degrees up, and kept sharp, so the raking hour draws the web long across the dust
+    vec3 Ls = normalize(vec3(L.x, max(L.y, 0.14), L.z));
+    float rake = smoothstep(0.0, 0.03, L.y) * (0.28 + 0.72 * pow(max(dot(n, L), 0.0), 0.55) + 0.9 * gLow);
     float sh = 1.0;
     if (rake > 0.001) {
         float dull = max(uFog, uCloud * uCloud);                           // no hard shadows without a hard sun
-        float size = 0.0022 + 0.02 * dull;
-        sh = domeLight(P, L, 1e6, size, 0.5 * foot * L.y);
+        float size = 0.0022 * (1.0 - 0.72 * gLow) + 0.02 * dull;
+        sh = domeLight(P, Ls, 1e6, size, 0.5 * foot * Ls.y);
         sh = mix(sh, 1.0, 0.8 * dull);
     }
     vec3 col = alb * (skyLight(n) * 1.45 + uKeyColor * rake * sh);        // a pale flat under the whole dome of the sky
+    // the raking hour: each curled plate edge that faces the sun catches it, the far edge falls dark
+    float edge = clamp(dot(n.xz, normalize(L.xz + vec2(1e-4, 0.0))) * 7.0, -1.0, 1.0);
+    col *= 1.0 + gLow * sh * (edge > 0.0 ? 0.55 : 0.3) * edge;
     if (gFireOn > 0.01) {
         vec3 toF = gFire + vec3(0.0, 1.25, 0.0) - P;
         float dF = length(toF);
@@ -187,10 +199,11 @@ vec3 playa(vec3 P, vec3 rd, float t) {
     // glare of the dust toward the light
     vec3 R = reflect(rd, n);
     col += uKeyColor * alb * 0.5 * pow(max(dot(R, L), 0.0), 10.0) * sh * smoothstep(0.0, 0.03, L.y);
+    col += uKeyColor * alb * gLow * sh * (0.9 * pow(max(dot(R, L), 0.0), 40.0) + 0.35 * pow(max(dot(R, L), 0.0), 6.0));   // the raking hour: the dust shines toward the sun
 
     // standing water: the true sky, and the dome and the fire upside down in it
     if (pool > 0.002) {
-        vec2 rip = (0.0006 + 0.0018 * uRain + 0.004 * length(uWind)) * (vec2(gnoise(p * 0.7 + uTime * 0.2), gnoise(p.yx * 0.9 - uTime * 0.17)) + 0.5 * vec2(gnoise(p * 2.9 - uTime * 0.3), gnoise(p.yx * 3.7 + uTime * 0.25)) * smoothstep(1.0, 0.2, foot * 3.0));
+        vec2 rip = (0.0006 + 0.0018 * uRain + 0.004 * length(uWind)) * (vec2(gnoise(p * 0.7 + uTime * 0.07), gnoise(p.yx * 0.9 - uTime * 0.06)) + 0.5 * vec2(gnoise(p * 2.9 - uTime * 0.1), gnoise(p.yx * 3.7 + uTime * 0.085)) * smoothstep(1.0, 0.2, foot * 3.0));
         vec3 nw = normalize(vec3(-rip.x, 1.0, -rip.y));
         vec3 Rw = reflect(rd, nw); Rw.y = abs(Rw.y) + 0.0005; Rw = normalize(Rw);
         vec3 refl = skyDir(Rw);
@@ -215,7 +228,9 @@ vec3 playa(vec3 P, vec3 rd, float t) {
 // low dust near the ground: how much of it a ray of length t gathers
 float dust(vec3 ro, vec3 rd, float t) {
     float wind = length(uWind);
-    return lowMist(ro, rd, t, 0.0016 * (1.0 + 6.0 * wind + 34.0 * uFog), 0.16);
+    float d = lowMist(ro, rd, t, 0.0016 * (1.0 + 6.0 * wind + 34.0 * uFog), 0.16);
+    float m = lowMist(ro, rd, t, 0.02 * gLow * (1.0 - 0.8 * wind), 0.85);    // the night's cold still lying a metre deep, burning off
+    return 1.0 - (1.0 - d) * (1.0 - m);
 }
 
 vec4 world(vec2 uv) {
@@ -264,7 +279,7 @@ vec4 world(vec2 uv) {
             float unit = 1.0 / (gFire.z * 2.0 * uFov);                    // one metre at the fire, in frame heights
             vec2 d = (uv - f.xy) * vec2(uAspect, 1.0) / unit;             // metres from the fire's foot
             float y = d.y / 1.25;
-            float sway = 0.12 * gnoise(vec2(y * 2.2 - uTime * 0.9, uTime * 0.31)) * y;
+            float sway = 0.1 * gnoise(vec2(y * 2.2 - uTime * 0.2, uTime * 0.07)) * y;       // one slow lick
             float wdt = 0.3 * sqrt(max(y, 0.0)) * pow(max(1.0 - y, 0.0), 0.7) + 0.02;
             float core = exp(-pow((d.x - sway) / wdt, 2.0)) * smoothstep(-0.03, 0.05, y) * smoothstep(1.02, 0.7, y);
             vec3 flame = mix(EMBER * 1.6, vec3(1.0, 0.86, 0.6) * 2.4, core * smoothstep(0.9, 0.1, y)) * core;
@@ -291,6 +306,8 @@ vec4 world(vec2 uv) {
         float gh = gHub;
         float selfSh = uTier > 0.5 && uKeyDir.y > 0.0 ? domeLight(X + uKeyDir * 0.6, uKeyDir, 1e6, 0.004, pixelCone(t)) : 1.0;   // the lattice shades itself
         vec3 c = alb * (skyLight(n) + uKeyColor * selfSh * (wrapDiffuse(n, uKeyDir, 0.25) + (0.4 + 0.8 * uWet) * specular(n, -rd, uKeyDir, 0.4 - 0.2 * uWet)));
+        float rim = pow(clamp((dot(n, uKeyDir) + 0.45) / 1.45, 0.0, 1.0), 2.5) * (0.4 + 0.6 * across);     // the raking hour: light wraps the tube from the sun's side,
+        c += alb * gLow * (uKeyColor * selfSh * 2.6 * rim + uSkyZenith * 0.45 * max(-dot(n, uKeyDir), 0.0));  // and the side turned away takes the cold of the sky
         c += alb * fireLight(X, n, 0.04) * 0.7;
         c += skyAt(uv) * 0.3 * across * across * across * (1.0 - uNight * 0.6);     // the bright sky behind wraps the tube's edge
         if (side == 0) c = mix(c, fogC, 0.16);

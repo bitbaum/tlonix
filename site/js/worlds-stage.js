@@ -24,7 +24,7 @@ onPage((signal) => {
     buttons.forEach((b) => b.classList.toggle("today", b.dataset.world === today));
     // the first World shown waited for nobody; if the visitor has not moved yet, today's takes its place
     if (current && current !== today && !touched && !askedFor) show(today);
-    else if (current === today) { $(".wtoday", intro).hidden = false; say.textContent = say.textContent.replace(/^([^.]*)\./, "$1, today's World."); }
+    else if (current === today) { $(".wtoday", intro).hidden = false; say.textContent = say.textContent.replace(/^([^.]*)\./, "$1, today's World."); placeWords(); }
   }).catch(() => {});
 
   // ------------------------------------------------------------------ words go where the World is calm, and never on the Moon
@@ -33,7 +33,9 @@ onPage((signal) => {
     const moon = m ? { x: m.x - (st.bleed || 0), y: m.y - (st.bleed || 0), r: m.r + 24 } : null;
     const hits = ([fx, fy]) => moon && moon.x + moon.r > fx * r.width && moon.x - moon.r < fx * r.width + box.width && moon.y + moon.r > fy * r.height && moon.y - moon.r < fy * r.height + box.height;
     const spots = players[front].safe(), spot = spots.find((s) => !hits(s)) || spots[0];
-    intro.style.left = `${spot[0] * 100}%`; intro.style.top = `${spot[1] * 100}%`;
+    // and never under the bar at the foot of the stage: a long caption on a short screen is lifted clear of it
+    const foot = (bar ? bar.getBoundingClientRect().top - r.top : r.height) - 12;
+    intro.style.left = `${spot[0] * 100}%`; intro.style.top = `${Math.max(0, Math.min(spot[1] * r.height, foot - box.height))}px`;
   }
 
   function show(key, dir = 0) {

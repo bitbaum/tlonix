@@ -128,6 +128,12 @@ p { margin: 0; }
 ul, ol { margin: 0; padding: 0; }
 img, svg { max-width: 100%; }
 .wrap { width: min(100% - 2 * var(--gutter), var(--page)); margin-inline: auto; }
+/* a grid or flex child may shrink below its content (a long code line, a wide figure): it scrolls or wraps inside
+   itself instead of widening the page, which a phone would then shrink to fit and the body would clip */
+.wrap > *, .prose, .prose li, .prose dd, .prose td { min-width: 0; }
+pre { max-width: 100%; overflow-x: auto; }
+.prose svg, .prose img { max-width: 100%; height: auto; }
+p, li, dd, dt, td, th, h1, h2, h3, h4, figcaption, blockquote { overflow-wrap: break-word; }
 .skip { position: absolute; left: -9999px; }
 .skip:focus { left: var(--gutter); top: 1rem; z-index: 60; background: var(--color-surface); padding: 0.5rem 1rem; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
@@ -536,6 +542,17 @@ footer { padding-block: var(--space-6) var(--space-4); border-top: 1px solid var
 .band-top { position: relative; min-height: clamp(560px, 86svh, 980px); display: grid; align-items: end; padding-block: 8rem clamp(3.5rem, 9vh, 6rem); overflow: hidden; isolation: isolate; }
 .band-top > .art { position: absolute; inset: 0; z-index: -2; }
 .band-top > .art canvas.bio { width: 100%; height: 100%; display: block; }
+/* the art never sits under the headline or the lede: beside them on a wide screen, above them on anything narrower */
+@media (min-width: 1100px) {
+  .band-top:has(> .art) { --hero-col: calc(54vw - max(var(--gutter), (100vw - var(--page)) / 2) - 2rem); }
+  .band-top:has(> .art) > .wrap > * { max-width: min(var(--hero-col), 40rem); }
+  .band-top:has(> .art) h1 { max-width: min(14ch, var(--hero-col)); }
+  .band-top > .art { inset: 0 0 0 56vw; -webkit-mask-image: linear-gradient(to right, transparent, #000 14%); mask-image: linear-gradient(to right, transparent, #000 14%); }
+}
+@media (max-width: 1099px) {
+  .band-top:has(> .art) { align-items: start; padding-top: 4.25rem; min-height: auto; }
+  .band-top > .art { position: relative; inset: auto; height: clamp(15rem, 45svh, 30rem); margin-bottom: var(--space-3); -webkit-mask-image: linear-gradient(to bottom, #000 70%, transparent); mask-image: linear-gradient(to bottom, #000 70%, transparent); }
+}
 .band-top::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: linear-gradient(to bottom, rgba(var(--ground-rgb), 0.55), transparent 22%, transparent 48%, rgba(var(--ground-rgb), 0.78) 82%, var(--color-ground)); }
 .band-top h1 { font-size: var(--step-4); font-weight: 300; letter-spacing: -0.045em; line-height: 0.98; max-width: 14ch; }
 .band-top h1 em { font-family: var(--font-serif); font-weight: 400; letter-spacing: -0.02em; color: var(--ink-2); }
@@ -1091,6 +1108,27 @@ kbd { display: inline-block; min-width: 1.7em; padding: 0.15em 0.45em; border-ra
 .mpill:hover .mp-title, .mpill:focus-within .mp-title, .mpill .mp-name[aria-expanded="true"] .mp-title { max-width: 15rem; }
 .home .mpill { transition: opacity 0.4s var(--ease); }
 .home:not(.dock-away) .mpill { opacity: 0; pointer-events: none; }
+/* The pill never sits on text. On a phone or a tablet it is a bar along the bottom edge, clear of the home
+   indicator, and the page ends above it. On a wider screen it stands upright at the right edge, in the margin
+   that the text never enters (the gutter is at least 3.75rem there). */
+@media (max-width: 899px) {
+  body > .mpill {
+    left: 0; right: 0; bottom: 0; border-radius: 0; border-width: 1px 0 0; box-shadow: none; gap: 0.25rem;
+    padding: 0.2rem max(0.6rem, env(safe-area-inset-right)) calc(0.2rem + env(safe-area-inset-bottom)) max(0.6rem, env(safe-area-inset-left));
+    background: rgba(var(--ground-rgb), 0.92);
+  }
+  body > .mpill .mp-name { flex: 1 1 auto; min-width: 0; justify-content: flex-start; }
+  body > .mpill .mp-name .mp-title { max-width: none; flex: 1 1 auto; min-width: 0; text-align: left; }
+  body:has(> .mpill:not([hidden])) { padding-bottom: calc(3.3rem + env(safe-area-inset-bottom)); }
+  .mlib { bottom: calc(3.6rem + env(safe-area-inset-bottom)); }
+}
+@media (min-width: 900px) {
+  :root { --gutter: max(3.75rem, clamp(1.25rem, 0.7rem + 2.8vw, 3.25rem)); }
+  body > .mpill { flex-direction: column; right: max(0.35rem, env(safe-area-inset-right)); padding: 0.15rem; }
+  body > .mpill .mp-name { flex-direction: column; padding: 0; }
+  body > .mpill .mp-title { display: none; }
+  .mlib { right: 4.25rem; bottom: 1rem; }
+}
 
 .mlib {
   position: fixed; z-index: 41; right: max(1rem, env(safe-area-inset-right)); bottom: calc(max(1rem, env(safe-area-inset-bottom)) + 3.6rem);
@@ -1185,6 +1223,51 @@ footer { padding-bottom: calc(var(--space-4) + 4.5rem); } /* room for the music 
 .gloss dd { margin: 0; color: var(--color-text-muted); max-width: 46rem; }
 .gloss dd > a:last-child { display: inline-block; margin-inline-start: 0.4rem; font: 400 var(--step--2)/1.6 var(--font-mono); letter-spacing: 0.04em; color: var(--color-accent-text); }
 .gloss > div:target { background: rgba(var(--fg-rgb), 0.03); }
+/* the library (library.html) and the thesis (thesis.html), both written by tools/research/build-research-pages.py */
+.lib-ten { margin-top: var(--space-4); list-style: none; counter-reset: ten; display: grid; gap: 0; max-width: 52rem; }
+.lib-ten li { counter-increment: ten; display: grid; grid-template-columns: 2.5rem minmax(0, 1fr); column-gap: 0.5rem; padding: 1rem 0; border-top: 1px solid var(--color-line); }
+.lib-ten li::before { content: counter(ten, decimal-leading-zero); grid-row: span 3; font: 400 var(--step--2)/2 var(--font-mono); color: var(--color-accent-text); }
+.lib-ten a { font: italic 400 var(--step-1)/1.25 var(--font-serif); color: var(--ink-1); text-decoration: none; }
+.lib-ten a:hover { color: var(--color-accent-text); }
+.lib-ten .by, .lib-ten .lib-why { color: var(--color-text-muted); font-size: var(--step--1); }
+.lib-ten .lib-why { color: var(--color-text-faint); }
+.lib-note { margin-top: var(--space-2); font-size: var(--step--1); color: var(--color-text-faint); }
+.lib-filters { margin-top: var(--space-4); display: grid; gap: 0.6rem; padding: 0.7rem 0; }
+@media (min-width: 900px) { .lib-filters { position: sticky; top: 4.2rem; z-index: 2; background: color-mix(in srgb, var(--color-ground) 88%, transparent); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); } }
+.lib-filters [role="group"] { display: flex; gap: 0.4rem; overflow-x: auto; scrollbar-width: none; }
+.lib-filters .chip { flex: none; }
+.lib-filters .chip[aria-pressed="true"] { color: var(--color-accent-text); border-color: var(--color-accent); }
+.lib-count { font: 400 var(--step--2)/1.4 var(--font-mono); color: var(--color-text-faint); min-height: 1.4em; }
+.lib-shelf { margin-top: var(--space-5); scroll-margin-top: 10rem; }
+.lib-shelf-t { margin-top: var(--space-2); font: 300 var(--step-2)/1.15 var(--font-sans); letter-spacing: -0.02em; color: var(--color-text); }
+.lib-intro { margin-top: var(--space-2); max-width: var(--measure); color: var(--color-text-muted); }
+.lib-list { margin-top: var(--space-3); display: grid; gap: 0; }
+.lib-entry { padding: 1.2rem 0; border-top: 1px solid var(--color-line); display: grid; gap: 0.4rem; max-width: 52rem; scroll-margin-top: 11rem; }
+.lib-entry:target { background: rgba(var(--fg-rgb), 0.03); }
+.lib-entry h4 { font: italic 400 var(--step-1)/1.25 var(--font-serif); color: var(--ink-1); }
+.lib-entry cite { font-style: inherit; }
+.lib-id { font: normal 400 var(--step--2)/1 var(--font-mono); letter-spacing: 0.06em; color: var(--color-accent-text); vertical-align: 0.25em; margin-inline-end: 0.35rem; }
+.lib-meta, .lib-pub { font-size: var(--step--1); color: var(--color-text-muted); }
+.lib-pub { color: var(--color-text-faint); }
+.lib-pre { color: var(--color-accent-text); }
+.lib-entry p { color: var(--color-text-muted); overflow-wrap: anywhere; }
+.lib-k, .lib-see > span { display: block; font: 400 var(--step--2)/1.6 var(--font-mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--color-text-faint); }
+.lib-see { font-size: var(--step--1); }
+.lib-also { margin-top: var(--space-3); list-style: none; display: grid; max-width: 52rem; }
+.lib-also li { padding: 0.7rem 0; border-top: 1px solid var(--color-line); color: var(--color-text); overflow-wrap: anywhere; }
+.lib-also .by { display: block; font-size: var(--step--1); color: var(--color-text-faint); }
+.th-body { margin-top: var(--space-3); max-width: var(--measure); color: var(--color-text-muted); }
+.th-body > * + * { margin-top: 0.9rem; }
+.th-body h3 { margin-top: var(--space-3); font: 400 var(--step--2)/1.4 var(--font-mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--color-text-faint); }
+.th-body ul, .th-body ol { padding-inline-start: 1.2rem; display: grid; gap: 0.55rem; }
+.th-body li ol { margin-top: 0.5rem; }
+.th-body li::marker { color: var(--color-text-faint); }
+.th-lead { color: var(--color-text); font-weight: 500; }
+.th-body p:first-child .th-lead + * , .th-body > p:first-child { color: var(--color-text); }
+a.ref { font: 400 0.82em/1 var(--font-mono); letter-spacing: 0.03em; color: var(--color-accent-text); text-decoration: none; border-bottom: 1px dotted var(--color-accent-line); }
+a.ref:hover { border-bottom-style: solid; }
+.th-label { display: inline-block; padding: 0 0.45em; border: 1px solid var(--color-line-strong); border-radius: var(--radius-pill); font: 400 var(--step--2)/1.5 var(--font-mono); letter-spacing: 0.04em; color: var(--color-text-faint); white-space: nowrap; }
+.th-label a.ref { font-size: 1em; }
 .privacy dd p { margin: 0 0 0.7rem; }
 .privacy dd .plain { color: var(--color-text); font-size: var(--step-0); }
 a.term { color: inherit; text-decoration: underline dotted; text-decoration-color: var(--ink-4); text-underline-offset: 0.2em; }

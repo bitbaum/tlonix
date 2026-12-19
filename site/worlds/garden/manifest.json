@@ -2,7 +2,7 @@
   "spec": 1,
   "id": "garden",
   "name": "Molecule garden",
-  "description": "Lattice blossoms on glass stems, standing in a film of still water that mirrors them whole. After dark, one holds a seed of light.",
+  "description": "Lattice blossoms on glass stems, standing in a film of still water that mirrors them whole. After dark, one holds a seed of light; none ever holds the Moon.",
   "prompt": "a garden of crystalline stems whose blossoms are lattices of glass",
   "author": "Tlonix",
   "licence": "MIT",
@@ -19,11 +19,11 @@
       "safe": [
         [
           0.07,
-          0.1
+          0.08
         ],
         [
-          0.07,
-          0.24
+          0.55,
+          0.08
         ]
       ]
     },

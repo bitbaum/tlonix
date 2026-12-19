@@ -52,6 +52,7 @@ export function skyAt(date = new Date(), { lat = 47.38, lon = 8.54 } = {}, weath
     moonAlt: moon.alt, moonAz: moon.az, moonHa: moon.ha,
     moonPhase: elong / 360, moonFrac: (1 - Math.cos(elong * D2R)) / 2,
     // wet and snowCover are named even when unknown (null: derive them), so a state replaces the last one whole
+    sunX: null, moonX: null,   // where the host draws them across the frame, when it has its own sky (null: from the hour angle)
     cloud: 0, rain: 0, snow: 0, fog: 0, wind: 0.1, wet: null, snowCover: null, ...wx,
     // a World is new each day: the seed is the UTC day number, hashed to 0..1
     seed: daySeed(date),
@@ -174,7 +175,7 @@ function celestial(lat, lst) {
 // frame: { width, height } in the same CSS pixels the event's moonAt uses.
 export function fromSiteSky(d, { width, height, horizon = 0.34, fov = 0.42 } = {}) {
   const wx = WEATHER[d.weather] || WEATHER.clear;
-  const s = { sunAlt: d.sunAlt, sunX: d.sunX, moonFrac: d.moonFrac ?? 0, moonPhase: d.moonPhase ?? 0.5, moonAlt: -30, wet: null, snowCover: null, ...wx };
+  const s = { sunAlt: d.sunAlt, sunX: d.sunX, moonFrac: d.moonFrac ?? 0, moonPhase: d.moonPhase ?? 0.5, moonAlt: -30, moonX: null, wet: null, snowCover: null, ...wx };
   if (d.moonAt && width && height) {
     s.moonX = d.moonAt.x / width;
     s.moonAlt = Math.atan(((1 - d.moonAt.y / height) - horizon) * 2 * fov) * R2D; // through the standard camera
