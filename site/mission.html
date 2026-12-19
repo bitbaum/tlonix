@@ -36,7 +36,7 @@
 <script src="js/sky.js" defer></script>
 </head>
 <body>
-<noscript><nav class="wrap noscript-nav" aria-label="Pages"><a href="index.html">Overview</a> · <a href="technology.html">Technology</a> · <a href="guide.html">The guide</a> · <a href="sky.html">The sky</a> · <a href="worlds.html">Worlds</a> · <a href="hardware.html">Hardware</a> · <a href="orbis.html">The Orbis</a> · <a href="whitepaper.html">White paper</a> · <a href="manual.html">Manual</a> · <a href="thesis.html">Where this is going</a> · <a href="library.html">Library</a> · <a href="contribute.html">Contribute</a></nav></noscript>
+<noscript><nav class="wrap noscript-nav" aria-label="Pages"><a href="index.html">Overview</a> · <a href="sky.html">The sky</a> · <a href="worlds.html">Worlds</a> · <a href="guide.html">The guide</a> · <a href="hardware.html">Hardware</a> · <a href="orbis.html">The Orbis</a> · <a href="technology.html">How it works</a> · <a href="whitepaper.html">White paper</a> · <a href="manual.html">Manual</a> · <a href="glossary.html">Glossary</a> · <a href="thesis.html">Where this is going</a> · <a href="library.html">Library</a> · <a href="install.html">Install</a> · <a href="contribute.html">Contribute</a></nav></noscript>
 
 <main id="main">
 
@@ -142,9 +142,9 @@
       <article class="chapter reveal">
         <div class="when"><b>II</b>Next</div>
         <div><h3>From a laptop to a distribution.</h3>
-          <p class="story">Split the configuration into a shared distribution module and a personal host file. Build an installer image from the flake. Then the real test: install on a third computer, restore, and compare the two systems package by package.</p></div>
+          <p class="story">Split the configuration into a shared distribution module and a personal host file: done in version 0.1, which anyone on NixOS can install. Build an installer image from the flake. Then the real test: install on a third computer, restore, and compare the two systems package by package.</p></div>
         <div><ul class="statlist">
-          <li><span>Shared module + host file</span><span class="st st-plan">planned</span></li>
+          <li><span>Shared module + host file (<a href="install.html">version 0.1</a>)</span><span class="st st-today">works today</span></li>
           <li><span>Installer ISO from the flake</span><span class="st st-plan">planned</span></li>
           <li><span>Reincarnation test on a third machine</span><span class="st st-plan">planned</span></li>
           <li><span>Encrypted secrets and data backup</span><span class="st st-plan">planned</span></li>
@@ -168,7 +168,8 @@
         <div><h3>A download, services, profiles, machines.</h3>
           <p class="story">The site and the download go live. Then the paid services, starting with inference and encrypted backup. Profiles for robotics with ROS 2, a Bitcoin node and wallet, and builders. And machines from evig with the system preinstalled.</p></div>
         <div><ul class="statlist">
-          <li><span>Website and download live</span><span class="st st-plan">planned</span></li>
+          <li><span>Website and version 0.1 live, on NixOS</span><span class="st st-today">works today</span></li>
+          <li><span>A download for an empty computer: the installer image</span><span class="st st-plan">planned</span></li>
           <li><span>Inference and encrypted backup</span><span class="st st-plan">planned</span></li>
           <li><span>Robotics, Bitcoin and builder profiles</span><span class="st st-plan">planned</span></li>
           <li><span>evig hardware, preinstalled</span><span class="st st-plan">planned</span></li>

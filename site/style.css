@@ -1223,6 +1223,52 @@ footer { padding-bottom: calc(var(--space-4) + 4.5rem); } /* room for the music 
 .gloss dd { margin: 0; color: var(--color-text-muted); max-width: 46rem; }
 .gloss dd > a:last-child { display: inline-block; margin-inline-start: 0.4rem; font: 400 var(--step--2)/1.6 var(--font-mono); letter-spacing: 0.04em; color: var(--color-accent-text); }
 .gloss > div:target { background: rgba(var(--fg-rgb), 0.03); }
+/* a command to paste: a small terminal card, its Copy button in its own top row so no line runs under it;
+   .big is the one command of a path */
+.cmd { margin-top: var(--space-2); max-width: 60rem; display: grid; border: 1px solid var(--color-line); border-radius: 10px; background: var(--color-surface); overflow: hidden; }
+.cmd-copy { grid-row: 1; justify-self: end; margin: 0.35rem 0.35rem 0; min-height: 2.75rem; min-width: 4.75rem; padding: 0 0.95rem; border-radius: var(--radius-pill); border: 1px solid var(--color-line-strong); background: transparent; color: var(--color-text-muted); font: 400 var(--step--2)/1 var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; cursor: pointer; transition: color 0.3s var(--ease), border-color 0.3s var(--ease); }
+.cmd pre { grid-row: 2; margin: 0; padding: 0.2rem 1.3rem 1.1rem; border: 0; border-radius: 0; background: none; white-space: pre; }
+.cmd.big { border-color: var(--color-accent-line); background: linear-gradient(180deg, var(--color-surface-raised), var(--color-surface)); }
+.cmd.big pre { padding: 0.2rem 1.5rem 1.4rem; font-size: clamp(0.8rem, 0.72rem + 0.25vw, 0.92rem); color: var(--ink-1); }
+.cmd.big .cmd-copy { color: var(--color-accent-text); border-color: var(--color-accent-line); }
+.cmd code { padding: 0; border: 0; background: none; font-size: inherit; color: inherit; }
+.cmd-copy:hover, .cmd-copy:focus-visible { color: var(--color-text); border-color: var(--color-accent); }
+.cmd-copy[data-done] { color: var(--color-accent-text); border-color: var(--color-accent); }
+/* a still of the desktop, framed as a screen rather than bled behind the words */
+.band-top > .art.shot { z-index: 0; -webkit-mask-image: none; mask-image: none; aspect-ratio: 16 / 10; border-radius: var(--radius-card); overflow: hidden; border: 1px solid var(--color-line-strong); box-shadow: 0 1.5rem 4rem -1.5rem rgba(0, 0, 0, 0.45); }
+.band-top > .art.shot img { display: block; width: 100%; height: 100%; object-fit: cover; }
+@media (min-width: 1100px) { .band-top > .art.shot { inset: auto max(var(--gutter), (100vw - var(--page)) / 2) auto 58vw; top: 50%; transform: translateY(-42%); } }
+@media (max-width: 1099px) { .band-top > .art.shot { height: auto; width: min(calc(100% - 2 * var(--gutter)), 40rem); margin: 0 var(--gutter) var(--space-3); } }
+.inst-two { margin-top: var(--space-4); display: grid; gap: var(--space-4); }
+@media (min-width: 900px) { .inst-two { grid-template-columns: 1fr 1fr; } }
+.inst-two h3 { font: 400 var(--step--2)/1.4 var(--font-mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--color-text-faint); }
+.inst-list { margin-top: var(--space-2); list-style: none; display: grid; gap: 0; }
+.inst-list li { padding: 1rem 0; border-top: 1px solid var(--color-line); color: var(--color-text-muted); }
+.inst-list li .st { display: inline-flex; margin-bottom: 0.4rem; }
+.inst-list li b { display: block; color: var(--color-text); font-weight: 500; margin-bottom: 0.2rem; }
+.inst-req { margin-top: var(--space-3); display: grid; max-width: 52rem; }
+.inst-req > div { padding: 0.9rem 0; border-top: 1px solid var(--color-line); display: grid; gap: 0.3rem; }
+@media (min-width: 800px) { .inst-req > div { grid-template-columns: 9rem minmax(0, 1fr); gap: 1.5rem; } }
+.inst-req dt { font: 400 var(--step--2)/1.8 var(--font-mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--color-text-faint); }
+.inst-req dd { margin: 0; color: var(--color-text-muted); }
+.inst-then { margin-top: var(--space-2); font-size: var(--step-1); color: var(--color-text); }
+.inst-small { margin-top: var(--space-3); display: grid; gap: var(--space-2); max-width: 52rem; }
+.inst-small p, .inst-note { color: var(--color-text-muted); }
+.inst-note { margin-top: var(--space-3); max-width: var(--measure); font-size: var(--step--1); color: var(--color-text-faint); }
+.inst-opts { margin-top: 0.6rem; padding-inline-start: 1.1rem; display: grid; gap: 0.7rem; color: var(--color-text-muted); }
+.inst-opts code { color: var(--ink-2); overflow-wrap: anywhere; }
+.inst-stills { margin-top: var(--space-4); display: grid; gap: var(--space-2); }
+@media (min-width: 900px) { .inst-stills { grid-template-columns: repeat(3, 1fr); } }
+.inst-stills figure { margin: 0; }
+.inst-stills img { display: block; width: 100%; height: auto; border-radius: var(--radius-card); border: 1px solid var(--color-line); }
+.inst-stills figcaption { margin-top: 0.5rem; font: 400 var(--step--2)/1.4 var(--font-mono); letter-spacing: 0.08em; color: var(--color-text-faint); }
+.inst-checks { margin-top: var(--space-3); display: grid; max-width: 52rem; }
+.inst-checks > div { padding: 1.1rem 0; border-top: 1px solid var(--color-line); }
+.inst-checks dt { color: var(--color-text); }
+.inst-checks dd { margin: 0; }
+.inst-checks dd p { margin-top: 0.6rem; color: var(--color-text-muted); font-size: var(--step--1); }
+.inst-limits { margin-top: var(--space-3); padding-inline-start: 1.1rem; display: grid; gap: 0.6rem; max-width: var(--measure); color: var(--color-text-muted); }
+#nixos .how, #sky-only .how { margin-top: var(--space-3); }
 /* the library (library.html) and the thesis (thesis.html), both written by tools/research/build-research-pages.py */
 .lib-ten { margin-top: var(--space-4); list-style: none; counter-reset: ten; display: grid; gap: 0; max-width: 52rem; }
 .lib-ten li { counter-increment: ten; display: grid; grid-template-columns: 2.5rem minmax(0, 1fr); column-gap: 0.5rem; padding: 1rem 0; border-top: 1px solid var(--color-line); }

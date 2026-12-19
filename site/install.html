@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en" class="no-js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Install · Tlonix</title>
+<meta name="description" content="Install Tlonix 0.1: three commands on NixOS, or one line for the sky alone on any Plasma 6 desktop. What 0.1 is and is not, what you will see, how to check every claim, and how to undo it. No account, no email.">
+<meta name="theme-color" content="#040405">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="img/brand/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="img/brand/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Install · Tlonix">
+<meta property="og:description" content="Version 0.1: three commands on NixOS, or one line for the sky on any Plasma 6 desktop.">
+<meta property="og:url" content="https://tlonix.orangecat.ch/install.html">
+<meta property="og:image" content="https://tlonix.orangecat.ch/img/brand/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The Tlonix wordmark over a computed night sky">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="css/sky.css">
+<script src="brand.js"></script>
+<script src="js/tz-places.js"></script>
+<script src="js/astro.js"></script>
+<script src="js/theme.js"></script>
+<script>document.documentElement.classList.replace("no-js", "js")</script>
+<script src="js/common.js" defer></script>
+<script src="js/music.js" defer></script>
+<script src="js/sky-spec.js" defer></script>
+<script src="js/molecules-data.js" defer></script>
+<script src="js/molecules.js" defer></script>
+<script src="js/place.js" defer></script>
+<script src="js/sky-data.js" defer></script>
+<script src="js/sky.js" defer></script>
+</head>
+<body>
+<noscript><nav class="wrap noscript-nav" aria-label="Pages"><a href="index.html">Overview</a> · <a href="sky.html">The sky</a> · <a href="worlds.html">Worlds</a> · <a href="guide.html">The guide</a> · <a href="hardware.html">Hardware</a> · <a href="orbis.html">The Orbis</a> · <a href="technology.html">How it works</a> · <a href="whitepaper.html">White paper</a> · <a href="manual.html">Manual</a> · <a href="glossary.html">Glossary</a> · <a href="mission.html">Mission</a> · <a href="thesis.html">Where this is going</a> · <a href="library.html">Library</a> · <a href="contribute.html">Contribute</a></nav></noscript>
+
+<main id="main">
+
+<section class="band-top" aria-labelledby="page-title">
+  <div class="sky" data-sky="band" data-mood="clear" aria-hidden="true"></div>
+  <div class="art shot" aria-hidden="true"><img src="img/install/sky-dusk-1440.jpg" srcset="img/install/sky-dusk-720.jpg 720w, img/install/sky-dusk-1440.jpg 1440w" sizes="(min-width: 1100px) 40vw, 100vw" width="1440" height="900" alt=""></div>
+  <div class="wrap">
+    <p class="eyebrow"><span>Install</span><span class="sep" aria-hidden="true"></span><span>Version 0.1</span><span class="st st-today">works today</span></p>
+    <h1 id="page-title">Version 0.1. <em>Three commands, and the sky is yours.</em></h1>
+    <p class="lede">Two things you can use today: all of <span data-os></span> on a computer that runs NixOS, and the sky by itself on any Plasma 6 desktop. No account, no email, nothing to sign up for. Below: the commands, what you will see, how to check every claim, and how to undo it.</p>
+    <div class="cta">
+      <a class="btn primary" href="#nixos">On NixOS</a>
+      <a class="btn" href="#sky-only">Only the sky</a>
+      <a class="btn quiet" href="#not-nixos">Not on NixOS yet?</a>
+    </div>
+  </div>
+</section>
+
+<section id="what" aria-labelledby="what-title" data-index="What 0.1 is">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">01</span><span class="t">What 0.1 is, and is not</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="what-title">The desktop and the sky. <span class="soft">Not yet the guide.</span></h2>
+    <div class="inst-two reveal">
+      <div>
+        <h3>What you get</h3>
+        <ul class="inst-list">
+          <li><span class="st st-today">works today</span><b>All of <span data-os></span>, on NixOS.</b> Three lines turn a NixOS computer into <span data-os></span>: the KDE Plasma 6 desktop, the sky as its wallpaper, and colours that are light by day and dark by night, switched by the sun.</li>
+          <li><span class="st st-today">works today</span><b>The sky by itself.</b> The wallpaper works on any Linux with a Plasma 6 desktop. It draws the Sun, the Moon, the stars and the weather over the place you are in.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>What it is not, yet</h3>
+        <ul class="inst-list">
+          <li><span class="st st-plan">planned</span><b>No installer image.</b> You cannot put <span data-os></span> on a USB stick and install it on an empty computer. You install NixOS first, with NixOS's own installer, then add <span data-os></span>.</li>
+          <li><span class="st st-plan">planned</span><b>No guide.</b> 0.1 does not talk to you and does nothing on your behalf.</li>
+          <li><b>No extra apps.</b> It brings nothing beyond what Plasma brings.</li>
+          <li><b>No licence yet.</b> It is being decided; until it is, the repository carries none.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="before" aria-labelledby="before-title" data-index="Before you start">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">02</span><span class="t">Before you start</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="before-title">What your computer needs.</h2>
+    <dl class="inst-req reveal">
+      <div><dt>System</dt><dd>NixOS, for all of <span data-os></span>. Or any Linux with Plasma 6 and <a href="https://nixos.org/download/">Nix</a>, for the sky only.</dd></div>
+      <div><dt>Processor</dt><dd>64-bit Intel or AMD, or 64-bit ARM.</dd></div>
+      <div><dt>Graphics</dt><dd><b>Needed: a graphics card with working acceleration.</b> The sky is drawn by the graphics card. Without one it is drawn by the processor (software rendering), and our test machine then spent 1.6 to 2.8 processor cores on it at 1280×800: too much for daily use. Its cost on a graphics card is <b>not yet measured</b>.</dd></div>
+      <div><dt>Disk</dt><dd>About 8 GiB free. The test system is 7.6 GiB, nearly all of it Plasma, against 1.0 GiB for the plain NixOS it was switched from.</dd></div>
+      <div><dt>Memory</dt><dd>4 GiB is enough for the desktop: the test machine has that much.</dd></div>
+      <div><dt>Version</dt><dd>Tested on NixOS 26.11. The commands put your machine on NixOS 26.11; from an older NixOS that is an upgrade of the whole system, and NixOS's release notes apply.</dd></div>
+    </dl>
+  </div>
+</section>
+
+<section id="nixos" aria-labelledby="nixos-title" data-index="On NixOS">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">03</span><span class="t">All of <span data-os></span>, on NixOS</span><span class="rule"></span><span class="st st-today">works today</span></div>
+    <h2 class="title reveal" id="nixos-title">Open a terminal. <span class="soft">Paste three lines.</span></h2>
+    <p class="intro">The first line goes to the folder where NixOS keeps the description of your machine. The second writes one new file there, <code>flake.nix</code>: build this machine from the <code>configuration.nix</code> already there, and add <span data-os></span>. Every line in it is explained in the file itself. The third builds that machine and switches to it; it downloads the desktop, so it takes as long as your connection needs for a few gigabytes.</p>
+    <div class="cmd big"><button type="button" class="cmd-copy">Copy</button><pre><code>cd /etc/nixos
+sudo nix --extra-experimental-features 'nix-command flakes' flake init -t github:bitbaum/tlonix
+sudo nixos-rebuild switch --flake /etc/nixos#tlonix</code></pre></div>
+    <p class="inst-then">Then log out and in again, or restart. You arrive on the <span data-os></span> desktop.</p>
+
+    <details class="how"><summary>Already use a flake?</summary><div class="how-body">
+      <p>You do not need the template. Add the input, add the module, and switch it on:</p>
+      <div class="cmd"><button type="button" class="cmd-copy">Copy</button><pre><code>tlonix.url = "github:bitbaum/tlonix";        # in inputs
+tlonix.nixosModules.tlonix                    # in modules
+tlonix.enable = true;                         # in your configuration</code></pre></div>
+    </div></details>
+
+    <details class="how"><summary>What you can set</summary><div class="how-body">
+      <p>All optional; each has a commented line in <code>flake.nix</code>.</p>
+      <ul class="inst-opts">
+        <li><code>tlonix.sky.location = { latitude = 38.7; longitude = -9.1; };</code> says where the sky is. Without it, the place is the city your time zone is named after. It is used rounded to 0.1 degree, a cell about eleven kilometres wide, however exactly you write it.</li>
+        <li><code>tlonix.sky.weather.enable = false;</code> switches the weather off, and with it the only network call <span data-os></span> makes.</li>
+        <li><code>tlonix.look.enable = false;</code> keeps your own desktop and takes only the base settings.</li>
+        <li><code>tlonix.ai.local.enable = true;</code> runs Ollama, a service for language models on your own machine. Off by default, downloads no model, and nothing in 0.1 uses it.</li>
+      </ul>
+    </div></details>
+  </div>
+</section>
+
+<section id="sky-only" aria-labelledby="sky-title" data-index="Only the sky">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">04</span><span class="t">Only the sky, on any Plasma 6 desktop</span><span class="rule"></span><span class="st st-today">works today</span></div>
+    <h2 class="title reveal" id="sky-title">One line. <span class="soft">No root, nothing else changed.</span></h2>
+    <p class="intro">This installs the wallpaper for you alone, into <code>~/.local/share/plasma/wallpapers/com.tlonix.sky</code>. Then right-click the desktop, choose "Desktop and Wallpaper", and set "Wallpaper type" to "Tlonix Sky".</p>
+    <div class="cmd big"><button type="button" class="cmd-copy">Copy</button><pre><code>nix run github:bitbaum/tlonix#install-sky</code></pre></div>
+    <div class="inst-small">
+      <div><p>Or let the same program choose it on every desktop:</p>
+        <div class="cmd"><button type="button" class="cmd-copy">Copy</button><pre><code>nix run github:bitbaum/tlonix#install-sky -- select</code></pre></div></div>
+      <div><p>To take it away again:</p>
+        <div class="cmd"><button type="button" class="cmd-copy">Copy</button><pre><code>nix run github:bitbaum/tlonix#install-sky -- remove</code></pre></div></div>
+    </div>
+    <p class="inst-note">If Nix answers that <code>nix-command</code> or <code>flakes</code> is disabled, put <code>--extra-experimental-features 'nix-command flakes'</code> after the word <code>nix</code>. In the wallpaper's settings you can give a place by hand and switch the weather off.</p>
+  </div>
+</section>
+
+<section id="see" aria-labelledby="see-title" data-index="What you'll see">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">05</span><span class="t">What you'll see</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="see-title">Your desktop, <span class="soft">at dusk, by night, by day.</span></h2>
+    <div class="inst-stills reveal">
+      <figure><img src="img/install/sky-dusk-720.jpg" srcset="img/install/sky-dusk-720.jpg 720w, img/install/sky-dusk-1440.jpg 1440w" sizes="(min-width: 900px) 33vw, 100vw" width="1440" height="900" alt="The 0.1 wallpaper at dusk: a violet sky glowing rose where the Sun has set behind dark hills, the Moon high, two faint constellation figures." loading="lazy"><figcaption>Dusk, 16:55</figcaption></figure>
+      <figure><img src="img/install/sky-night-720.jpg" srcset="img/install/sky-night-720.jpg 720w, img/install/sky-night-1440.jpg 1440w" sizes="(min-width: 900px) 33vw, 100vw" width="1440" height="900" alt="The 0.1 wallpaper by night: deep blue sky, the half Moon, Orion and the Pleiades over layered dark hills." loading="lazy"><figcaption>Night, 22:00</figcaption></figure>
+      <figure><img src="img/install/sky-day-720.jpg" srcset="img/install/sky-day-720.jpg 720w, img/install/sky-day-1440.jpg 1440w" sizes="(min-width: 900px) 33vw, 100vw" width="1440" height="900" alt="The 0.1 wallpaper by day under thin cloud: pale blue sky, the Sun a soft disc, green hills." loading="lazy"><figcaption>Day, 12:30, thin cloud</figcaption></figure>
+    </div>
+    <p class="inst-note">Drawn by the 0.1 wallpaper itself (its preview program, <code>distro/pkgs/sky/preview.qml</code>), for Zurich on 18 December 2026. The desktop's sky is simpler than this website's: 66 bright stars with their figures and no planets, with the Sun and the Moon within 0.03 degree of an ephemeris. The website's sky, with the full star catalogue and the planets, is <a href="sky.html">here</a>.</p>
+  </div>
+</section>
+
+<section id="check" aria-labelledby="check-title" data-index="Check it">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">06</span><span class="t">Check it</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="check-title">Nothing here is true <span class="soft">because this page says so.</span></h2>
+    <p class="intro">Each claim has a command. Our tests type the same commands on a machine that was just installed, on every change.</p>
+    <dl class="inst-checks">
+      <div><dt>It is <span data-os></span>, and still NixOS underneath</dt><dd><div class="cmd"><button type="button" class="cmd-copy">Copy</button><pre><code>grep VARIANT /etc/os-release</code></pre></div></dd></div>
+      <div><dt>The sky is installed, and it is your wallpaper</dt><dd><div class="cmd"><button type="button" class="cmd-copy">Copy</button><pre><code>kpackagetool6 --type Plasma/Wallpaper --list --global | grep com.tlonix.sky
+grep wallpaperplugin ~/.config/plasma-org.kde.plasma.desktop-appletsrc</code></pre></div></dd></div>
+      <div><dt>The sky is really drawing</dt><dd><div class="cmd"><button type="button" class="cmd-copy">Copy</button><pre><code>journalctl --user -b | grep "Tlonix Sky"</code></pre></div><p>It answers "the shader is running".</p></dd></div>
+      <div><dt>The colours follow the sun</dt><dd><div class="cmd"><button type="button" class="cmd-copy">Copy</button><pre><code>tlonix-look --dry-run
+systemctl --user list-timers tlonix-look.timer</code></pre></div><p>The first prints the hour, how high the Sun is over your place, and which colours that means, and changes nothing. The second shows the timer that looks every ten minutes.</p></dd></div>
+      <div><dt>Earlier versions of your system are kept</dt><dd><div class="cmd"><button type="button" class="cmd-copy">Copy</button><pre><code>sudo nixos-rebuild list-generations</code></pre></div></dd></div>
+      <div><dt>Nobody was given new rights</dt><dd><div class="cmd"><button type="button" class="cmd-copy">Copy</button><pre><code>nix config show trusted-users</code></pre></div><p>It answers <code>root</code>. <span data-os></span> creates no user, adds nobody to any group, does not make your account trusted by Nix and does not switch Docker on: either would make an ordinary account equal to root.</p></dd></div>
+    </dl>
+  </div>
+</section>
+
+<section id="network" aria-labelledby="network-title" data-index="The one network call">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">07</span><span class="t">The one network call</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="network-title">The weather, <span class="soft">every 15 minutes, and nothing else.</span></h2>
+    <p class="intro">While the sky is shown it asks <code>api.open-meteo.com</code> for the weather every 15 minutes, sending your place rounded to 0.1 degree. As with any connection, that server sees the address the request comes from. It is the only network call in <span data-os></span>'s own code (the module, the wallpaper, the colour switcher and the installer); NixOS itself still sets the clock over the network, Nix downloads what you ask it to build, and your programs make their own connections. The Sun, the Moon and the stars are computed on your machine. Switch the weather off with <code>tlonix.sky.weather.enable = false;</code> or with "Show the real weather" in the wallpaper's settings.</p>
+    <p class="intro">Two things a plain NixOS with Plasma switches on are left off, because they use the network without being asked each time: the location service (<code>services.geoclue2</code>) and the firmware updater (<code>services.fwupd</code>). For firmware updates from inside the system, add <code>services.fwupd.enable = true;</code>.</p>
+    <div class="cmd"><button type="button" class="cmd-copy">Copy</button><pre><code>nix build github:bitbaum/tlonix#checks.x86_64-linux.ledger
+cat result
+systemctl list-unit-files | grep -E "geoclue|fwupd"</code></pre></div>
+    <p class="inst-note">The first two list every address in <span data-os></span>'s own code and every place that opens a connection: there is one. The third prints nothing.</p>
+  </div>
+</section>
+
+<section id="undo" aria-labelledby="undo-title" data-index="Undo">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">08</span><span class="t">Undo</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="undo-title">Every earlier system <span class="soft">is one step away.</span></h2>
+    <p class="intro">Go back to the system you had before the last rebuild. The NixOS boot menu lists the earlier ones as well.</p>
+    <div class="cmd big"><button type="button" class="cmd-copy">Copy</button><pre><code>sudo nixos-rebuild switch --rollback --no-reexec</code></pre></div>
+    <p class="intro">Your wallpaper and colours are settings in your home folder, and a rollback does not change them. If the sky is removed while your desktop still names it, the desktop is black behind its panel until you choose another wallpaper. To avoid that, type this before you remove <span data-os></span>; it gives your desktop back to Plasma's own wallpaper, colours and panel style (<code>tlonix-look --join</code> is the opposite):</p>
+    <div class="cmd"><button type="button" class="cmd-copy">Copy</button><pre><code>tlonix-look --leave</code></pre></div>
+    <p class="inst-note">To remove <span data-os></span> for good, take its lines out of <code>/etc/nixos/flake.nix</code>, or set <code>tlonix.enable = false;</code>, and rebuild. Or keep it and change one part: each piece is a default, and if you choose another wallpaper, colour scheme or panel style in System Settings, <span data-os></span> leaves your choice alone.</p>
+  </div>
+</section>
+
+<section id="limits" aria-labelledby="limits-title" data-index="Known limits">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">09</span><span class="t">Known limits</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="limits-title">What has not been tested, <span class="soft">said plainly.</span></h2>
+    <ul class="inst-limits">
+      <li>Tested on NixOS 26.11 with Plasma 6.8 only.</li>
+      <li>The sky by itself is tested with a running Plasma on NixOS only. On Ubuntu only its installation is tested; other distributions not at all. If the desktop stays black after you choose it, <code>journalctl --user -b | grep "Tlonix Sky"</code> says whether the shader loaded.</li>
+      <li>On 64-bit ARM everything builds and the small checks run; the tests that boot a whole machine run on Intel and AMD only.</li>
+      <li>If your time zone names no city (UTC, for example), the wallpaper says it has no place and asks you for one in its settings, and the colours stay as they are.</li>
+      <li>Nix downloads the whole repository to use any part of it: about 100 MB, nearly all of it this website.</li>
+      <li>The test machines have no network, so the weather request itself is not exercised by a test; its address and its switch are checked by reading the code.</li>
+    </ul>
+    <p class="inst-note">The three NixOS commands and the rollback are typed by the test <code>becomes</code>, which starts a plain NixOS in a virtual machine; the checks above and <code>tlonix-look</code> by the test <code>desktop</code>, as an ordinary user; <code>install-sky</code> on Ubuntu in the repository's workflow, and with a running Plasma in the <code>desktop</code> test. All of them run again on every change. The full text is <a href="https://github.com/bitbaum/tlonix/blob/main/docs/install.md">docs/install.md</a>.</p>
+  </div>
+</section>
+
+<section id="not-nixos" aria-labelledby="not-title" data-index="Not on NixOS yet?">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">10</span><span class="t">Not on NixOS yet?</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="not-title">Install NixOS first. <span class="soft">Then come back for three lines.</span></h2>
+    <p class="intro">Until <span data-os></span> has its own installer image, the way in is NixOS's own: download the graphical image, put it on a USB stick, and follow its installer. Choose the Plasma desktop if it asks. Then return to <a href="#nixos">the three commands</a>.</p>
+    <div class="cta">
+      <a class="btn primary" href="https://nixos.org/download/">Get NixOS</a>
+      <a class="btn" href="https://nixos.org/manual/nixos/stable/#sec-installation">NixOS installation manual</a>
+    </div>
+    <p class="inst-note">On another Linux with Plasma 6 you can have the sky today: install <a href="https://nixos.org/download/">Nix</a>, then <a href="#sky-only">one line</a>.</p>
+  </div>
+</section>
+
+</main>
+</body>
+</html>

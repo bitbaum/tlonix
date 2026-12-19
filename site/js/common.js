@@ -36,6 +36,7 @@ const GLYPH = {
   code: '<path d="M7.5 6 3.5 10l4 4M12.5 6l4 4-4 4"/>',
   road: '<path d="M4 17c0-5 12-3 12-8 0-3-3-5.5-6-5.5"/><circle cx="10" cy="3.5" r="1"/>',
   hand: '<path d="M10 4v12M4 10h12"/>',
+  install: '<path d="M10 3v9.5M6 8.5l4 4 4-4M4 16.5h12"/>',
 };
 const MENU = [
   { name: "Explore", items: [
@@ -55,6 +56,7 @@ const MENU = [
     { href: "library.html", label: "Library", line: "120 works it is built from, and against", g: "paper" },
   ] },
   { name: "Join", items: [
+    { href: "install.html", label: "Install", line: "Version 0.1: three commands on NixOS", g: "install" },
     { href: REPO, label: "GitHub", line: "Read the code; star it to follow", g: "code" },
     { href: "mission.html#roadmap", label: "Roadmap", line: "What comes next, and what is only an idea", g: "road" },
     { href: "contribute.html", label: "Contribute", line: "Code, art, music, testing, ideas", g: "hand" },
@@ -97,7 +99,7 @@ const PLAYER = `<div class="player mini" data-player data-fc-avoid hidden>
     </div>
     <div class="foot-small">
       <span>Built on NixOS and KDE Plasma; not affiliated with either.</span>
-      <span>Fonts, pictures and music are served from this site · no trackers, no cookies · rev. 2026-12-18</span>
+      <span>Fonts, pictures and music are served from this site · no trackers, no cookies · rev. 2026-12-19</span>
       <span>Drawings and the night sky: made by this page, in your browser. Desktop stills: rendered by the wallpaper's own preview tool.</span>
       <details class="foot-music"><summary>Music: <span data-music-count>34</span> recordings, free to share</summary><ul data-music-credits></ul><p>Details in <a href="audio/CREDITS.txt">audio/CREDITS.txt</a>.</p></details>
       <span><a href="privacy.html">Privacy</a>: reading this site stores nothing about you.</span>
@@ -298,6 +300,17 @@ onPage(() => $$("code.check").forEach((el) => {
   el.addEventListener("click", copy);
   el.addEventListener("keydown", (e) => { if (e.key === "Enter") copy(); });
 }));
+
+/* ------------------------------------------------------------------ a command block's Copy button (install): the whole block, as shown */
+onPage((signal) => document.addEventListener("click", (e) => {
+  const b = e.target.closest?.(".cmd-copy");
+  if (!b) return;
+  const code = b.parentElement.querySelector("code"), text = code.textContent.trim();
+  (navigator.clipboard?.writeText(text) ?? Promise.reject()).then(() => {
+    b.dataset.done = ""; b.textContent = "Copied";
+    setTimeout(() => { delete b.dataset.done; b.textContent = "Copy"; }, 1600);
+  }, () => getSelection().selectAllChildren(code));
+}, { signal }));
 
 /* ------------------------------------------------------------------ architecture: row ↔ plate (technology) */
 onPage(function architecture() {
