@@ -11,3 +11,7 @@ lib/ask/index.generated.json
 scripts/check-assets.mjs
 lib/site-files.generated.json
 browser-check
+# The Nix side (the Tlonix module, the sky wallpaper, their tests): not the
+# website's code, checked by its own workflow (.github/workflows/distro.yml).
+distro
+flake.lock

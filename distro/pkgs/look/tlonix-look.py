@@ -1,0 +1,242 @@
+#!/usr/bin/env python3
+"""Tlonix look: day and night for the desktop, by the real sun.
+
+Run every ten minutes by a user timer. It computes how high the sun stands
+over the place (no network: a formula and the clock) and asks Plasma for the
+Tlonix Day colour scheme above 3 degrees and Tlonix Night below, the same
+moment the sky wallpaper turns. The place is the one given in the system's
+configuration, or else the city the time zone is named after; with neither
+(a zone like UTC names no city) it changes nothing and says why.
+
+It leaves a choice alone. If you picked another colour scheme in System
+Settings, it does nothing until you pick Tlonix Day or Tlonix Night again.
+The dark panel is set once per user and is yours to change afterwards.
+
+    tlonix-look                  switch if needed, print what was decided
+    tlonix-look --dry-run        decide and print, change nothing
+    tlonix-look --leave          give this desktop back to Plasma's defaults
+                                 (wallpaper, colours, panel) and stay out of it
+    tlonix-look --join           the opposite: the sky and the sun's colours again
+    tlonix-look --at 2026-06-21T12:00 --dry-run
+    tlonix-look --check-against astro-reference.json   compare the formula with an ephemeris
+"""
+import argparse
+import datetime as dt
+import json
+import math
+import os
+import shutil
+import subprocess
+import sys
+
+DAY, NIGHT = "TlonixDay", "TlonixNight"
+DAY_FROM = 3.0  # degrees of solar elevation: day above, night below
+# Schemes this program may replace: ours, and Plasma's default (nothing chosen).
+OURS = {DAY, NIGHT, "", "BreezeLight"}
+ZONES = os.environ.get("TLONIX_ZONES", "")
+STATE = os.path.join(os.environ.get("XDG_STATE_HOME") or os.path.expanduser("~/.local/state"), "tlonix")
+LEFT = os.path.join(STATE, "left")  # exists: this person asked Tlonix to stay out of their desktop
+SKY = "com.tlonix.sky"
+
+
+def elevation(now_utc, lat, lon):
+    """Solar elevation in degrees, without refraction.
+
+    The Astronomical Almanac's low-precision formula, the same one the
+    wallpaper uses (astro.js), so the colours and the sky turn together.
+    """
+    n = now_utc.timestamp() / 86400 + 2440587.5 - 2451545  # days from J2000
+    mean = (280.460 + 0.9856474 * n) % 360
+    g = math.radians((357.528 + 0.9856003 * n) % 360)
+    lam = math.radians(mean + 1.915 * math.sin(g) + 0.020 * math.sin(2 * g))
+    eps = math.radians(23.439 - 0.0000004 * n)
+    ra = math.degrees(math.atan2(math.cos(eps) * math.sin(lam), math.cos(lam)))
+    dec = math.asin(math.sin(eps) * math.sin(lam))
+    sidereal = (280.46061837 + 360.98564736629 * n + lon) % 360
+    ha = math.radians(sidereal - ra)
+    la = math.radians(lat)
+    return math.degrees(math.asin(math.sin(la) * math.sin(dec) + math.cos(la) * math.cos(dec) * math.cos(ha)))
+
+
+def check_against(path):
+    """Compare elevation() with stored ephemeris values; 0 if within 0.03 degree."""
+    with open(path, encoding="utf-8") as f:
+        ref = json.load(f)
+    worst = 0.0
+    for row in ref["rows"]:
+        t, lat, lon, alt = row[0], row[1], row[2], row[5]
+        worst = max(worst, abs(elevation(dt.datetime.fromtimestamp(t, dt.timezone.utc), lat, lon) - alt))
+    ok = worst <= 0.03
+    print(f"sun elevation: at most {worst:.4f} degrees from {ref['source']} over {len(ref['rows'])} samples"
+          f" ({'within' if ok else 'OUTSIDE'} the 0.03 allowed)")
+    return 0 if ok else 1
+
+
+def zone_name():
+    """The system's time zone name ("Europe/Lisbon"), or "" when it has none."""
+    tz = os.environ.get("TZ", "").lstrip(":")
+    if tz and not tz.startswith("/"):
+        return tz
+    try:
+        target = os.path.realpath("/etc/localtime")
+    except OSError:
+        return ""
+    return target.split("/zoneinfo/", 1)[1] if "/zoneinfo/" in target else ""
+
+
+def place():
+    """(latitude, longitude, how we know), or (None, None, why not). Never asks the network."""
+    zone = zone_name()
+    try:
+        with open(ZONES, encoding="utf-8") as f:
+            city = json.load(f).get(zone)
+    except (OSError, ValueError):
+        city = None
+    if city:
+        return city[0], city[1], f"time zone {zone}"
+    return None, None, (f"the time zone {zone} names no city" if zone else "this system has no time zone set")
+
+
+def read(file, group, key):
+    r = subprocess.run(["kreadconfig6", "--file", file, "--group", group, "--key", key],
+                       capture_output=True, text=True)
+    return r.stdout.strip()
+
+
+def apply(tool, value):
+    """Run one of Plasma's own plasma-apply-* tools; True only if it did its work.
+
+    Started from the timer or from a terminal on the desktop, the tool finds
+    the Wayland display. Started from anywhere else (a console, a remote
+    login) there is none, and without one the tool would crash. It only has to
+    write a setting and tell Plasma over D-Bus, so there it is told to open no
+    window.
+    """
+    env = dict(os.environ)
+    if not env.get("WAYLAND_DISPLAY"):
+        env["QT_QPA_PLATFORM"] = "offscreen"
+    r = subprocess.run([tool, value], check=False, capture_output=True, env=env)
+    return r.returncode == 0
+
+
+def panel_once():
+    """The dark panel: applied once per user, then never touched again."""
+    mark = os.path.join(STATE, "panel-style-set")
+    if os.path.exists(mark):
+        return
+    if read("plasmarc", "Theme", "name") in ("", "default"):
+        if not apply("plasma-apply-desktoptheme", "breeze-dark"):
+            return  # not marked: the next run tries again
+    os.makedirs(STATE, exist_ok=True)
+    open(mark, "w").close()
+
+
+def plasma(script):
+    """Run a line of Plasma's own desktop scripting in the running desktop."""
+    r = subprocess.run(["busctl", "--user", "call", "org.kde.plasmashell", "/PlasmaShell",
+                        "org.kde.PlasmaShell", "evaluateScript", "s", script], capture_output=True, text=True)
+    return r.returncode == 0
+
+
+def leave():
+    """Undo, for the person running this, what Tlonix set on their desktop.
+
+    Only what still is as Tlonix set it: a wallpaper, scheme or panel style
+    chosen by hand since then is not touched. Afterwards this program does
+    nothing for this person until `--join`.
+    """
+    done, failed = [], []
+    if plasma(f'for (const d of desktops()) {{ if (d.wallpaperPlugin === "{SKY}") d.wallpaperPlugin = "org.kde.image"; }}'):
+        done.append("the wallpaper is Plasma's own again wherever it was the sky")
+    else:
+        failed.append("the wallpaper (is Plasma running? Otherwise: right-click the desktop, Desktop and Wallpaper)")
+    if read("kdeglobals", "General", "ColorScheme") in (DAY, NIGHT):
+        if apply("plasma-apply-colorscheme", "BreezeLight") and read("kdeglobals", "General", "ColorScheme") == "BreezeLight":
+            done.append("the colours are Breeze Light")
+        else:
+            failed.append("the colours (System Settings, Colours)")
+    if os.path.exists(os.path.join(STATE, "panel-style-set")) and read("plasmarc", "Theme", "name") == "breeze-dark":
+        if apply("plasma-apply-desktoptheme", "default") and read("plasmarc", "Theme", "name") == "default":
+            done.append("the panel follows the colours again")
+        else:
+            failed.append("the panel's style (System Settings, Plasma Style)")
+    # Either way Tlonix now stays out of this desktop.
+    os.makedirs(STATE, exist_ok=True)
+    open(LEFT, "w").close()
+    if done:
+        print("Left: " + "; ".join(done) + ".")
+    if failed:
+        print("Could not change: " + "; ".join(failed) + ".")
+    print("Tlonix will not change this desktop again until: tlonix-look --join")
+    return 1 if failed else 0
+
+
+def join():
+    """The opposite of leave(): the sky wherever Plasma's default picture shows, and the sun's colours."""
+    if os.path.exists(LEFT):
+        os.remove(LEFT)
+    mark = os.path.join(STATE, "panel-style-set")
+    if os.path.exists(mark):
+        os.remove(mark)
+    plasma('for (const d of desktops()) { if (d.wallpaperPlugin !== "org.kde.image") continue; '
+           'd.currentConfigGroup = ["Wallpaper", "org.kde.image", "General"]; '
+           f'if (d.readConfig("Image", "") === "") d.wallpaperPlugin = "{SKY}"; }}')
+    return None  # and carry on: decide day or night now
+
+
+def main():
+    ap = argparse.ArgumentParser(description="Tlonix Day or Tlonix Night, by the sun.")
+    ap.add_argument("--at", help="decide for this local time instead of now, e.g. 2026-06-21T12:00")
+    ap.add_argument("--latitude", type=float, help="degrees north (with --longitude: skip the time zone)")
+    ap.add_argument("--longitude", type=float, help="degrees east")
+    ap.add_argument("--dry-run", action="store_true", help="print the decision, change nothing")
+    ap.add_argument("--check-against", metavar="FILE", help="compare the sun formula with stored ephemeris values")
+    ap.add_argument("--leave", action="store_true", help="give this desktop back to Plasma's defaults and stay out of it")
+    ap.add_argument("--join", action="store_true", help="undo --leave: the sky and the sun's colours again")
+    a = ap.parse_args()
+    if a.check_against:
+        return check_against(a.check_against)
+    if a.leave:
+        return leave()
+    if a.join:
+        join()
+    elif os.path.exists(LEFT) and not a.dry_run:
+        print("This desktop left the Tlonix look (tlonix-look --leave); nothing changed. To come back: tlonix-look --join")
+        return 0
+    if (a.latitude is None) != (a.longitude is None):
+        ap.error("give both --latitude and --longitude, or neither")
+
+    now = dt.datetime.fromisoformat(a.at).astimezone() if a.at else dt.datetime.now().astimezone()
+    if a.latitude is not None:
+        lat, lon, how = round(a.latitude, 1), round(a.longitude, 1), "set by hand"
+    else:
+        lat, lon, how = place()
+    if lat is None:
+        # No place, no sun: nothing is guessed and nothing is changed.
+        print(f"{now:%H:%M} no place to compute the sun for: {how}. "
+              "Set tlonix.sky.location, or a time zone that names a city. Nothing changed.")
+        return 0
+    elev = elevation(now.astimezone(dt.timezone.utc), lat, lon)
+    want = DAY if elev > DAY_FROM else NIGHT
+    said = f"{now:%H:%M} sun {elev:+.1f} degrees over {lat:.1f}, {lon:.1f} ({how}): {want}"
+
+    if a.dry_run or not shutil.which("plasma-apply-colorscheme"):
+        print(said + ("" if a.dry_run else " (no Plasma here, nothing changed)"))
+        return 0
+    panel_once()
+    have = read("kdeglobals", "General", "ColorScheme")
+    if have not in OURS:
+        print(f"{said}; left alone, the colour scheme is {have}, chosen by hand")
+    elif have != want:
+        if apply("plasma-apply-colorscheme", want) and read("kdeglobals", "General", "ColorScheme") == want:
+            print(f"{said}; switched from {have or 'the default'}")
+        else:
+            print(f"{said}; could not switch from {have or 'the default'}: plasma-apply-colorscheme failed")
+            return 1
+    else:
+        print(said)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

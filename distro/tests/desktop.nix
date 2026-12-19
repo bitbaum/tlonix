@@ -1,0 +1,241 @@
+# Boot a machine whose only Tlonix line is `tlonix.enable = true`, log a
+# person in, and check what the documentation claims:
+#
+#   - Plasma starts on Wayland behind SDDM;
+#   - the sky is installed and is that person's wallpaper, with its shader
+#     running, and a picture of the screen is kept;
+#   - the timer that follows the sun exists, has run, and chose the colour
+#     scheme its own calculation names;
+#   - a second generation of the system can be listed and rolled back from.
+#
+#   nix build .#checks.x86_64-linux.desktop -L     # result/desktop.png
+{ module, packages }:
+{ lib, ... }:
+{
+  name = "tlonix-desktop";
+
+  nodes.machine =
+    { pkgs, lib, ... }:
+    {
+      imports = [ module ];
+
+      # ── what a person writes ──────────────────────────────────────────
+      tlonix.enable = true;
+
+      # ── what the test needs around it ─────────────────────────────────
+      users.users.alice = {
+        isNormalUser = true;
+        uid = 1000;
+        password = "alice";
+      };
+      services.displayManager.autoLogin = {
+        enable = true;
+        user = "alice";
+      };
+      # A zone with a city, so the place comes from the time zone as it
+      # would on a real machine. The virtual machine has no network: the
+      # weather request fails and the sky draws without it, as it does offline.
+      time.timeZone = "Europe/Lisbon";
+
+      # The same machine with the look taken out again (Plasma kept), to
+      # check that leaving is clean.
+      specialisation.plain.configuration = {
+        tlonix.look.enable = lib.mkForce false;
+        services.desktopManager.plasma6.enable = true;
+        services.displayManager.sddm.enable = true;
+        services.displayManager.sddm.wayland.enable = true;
+      };
+
+      # The installer a person on another distribution gets with `nix run`;
+      # here it is put on the machine, which has no network to fetch it.
+      environment.systemPackages = [ packages.install-sky ];
+
+      # The test machine is started from a kernel handed to it, not from a
+      # disk it could write a boot menu to.
+      boot.loader.grub.enable = false;
+
+      # A second system, different by one file, to switch to and back from.
+      specialisation.changed.configuration = {
+        environment.etc."tlonix-second-generation".text = "the system after a change\n";
+      };
+
+      virtualisation = {
+        memorySize = 4096;
+        cores = 4;
+        diskSize = 4096;
+        resolution = {
+          x = 1280;
+          y = 800;
+        };
+      };
+    };
+
+  testScript =
+    { nodes, ... }:
+    let
+      id = packages.sky.pluginId;
+      plugin = "/run/current-system/sw/share/plasma/wallpapers/${id}";
+      # As from a terminal on alice's desktop.
+      asAlice =
+        cmd:
+        "su - alice -c 'export XDG_RUNTIME_DIR=/run/user/1000; export WAYLAND_DISPLAY=$(systemctl --user show-environment | sed -n s/^WAYLAND_DISPLAY=//p); ${cmd}'";
+      # As from a console or over ssh: no display.
+      asAliceBlind = cmd: "su - alice -c 'XDG_RUNTIME_DIR=/run/user/1000 ${cmd}'";
+    in
+    ''
+      import re
+
+      machine.start()
+
+      with subtest("the login screen is SDDM and the session is Plasma on Wayland"):
+          machine.wait_for_unit("display-manager.service")
+          machine.succeed("systemctl cat display-manager.service | grep -q sddm")
+          machine.wait_until_succeeds("pgrep -u alice plasmashell", timeout=600)
+          machine.succeed("pgrep -u alice kwin_wayland")
+          machine.wait_until_succeeds("${asAlice "test -S $XDG_RUNTIME_DIR/$WAYLAND_DISPLAY"}", timeout=60)
+          machine.succeed("${asAlice "systemctl --user show-environment"} | grep -q XDG_SESSION_TYPE=wayland")
+
+      with subtest("it says it is Tlonix"):
+          machine.succeed("grep -q '^VARIANT_ID=tlonix$' /etc/os-release")
+
+      with subtest("nobody is root by another name, and nothing that calls out unasked was started"):
+          machine.succeed("nix config show trusted-users | grep -qx root")
+          machine.fail("getent group docker")
+          machine.fail("systemctl cat geoclue.service")
+          machine.fail("systemctl cat fwupd-refresh.timer")
+
+      with subtest("the sky is installed, with a shader compiled at build time"):
+          machine.succeed("test -s ${plugin}/metadata.json")
+          machine.succeed("test -s ${plugin}/contents/shaders/sky.frag.qsb")
+          machine.succeed("${asAlice "kpackagetool6 --type Plasma/Wallpaper --list --global"} | grep -q '^${id}$'")
+
+      with subtest("the sky is the wallpaper, and it is drawing"):
+          machine.wait_until_succeeds(
+              "grep -q '^wallpaperplugin=${id}$' /home/alice/.config/plasma-org.kde.plasma.desktop-appletsrc",
+              timeout=300,
+          )
+          machine.wait_until_succeeds("journalctl -b --no-pager | grep -q 'Tlonix Sky: the shader is running'", timeout=300)
+          machine.fail("journalctl -b --no-pager | grep -q 'Tlonix Sky: the shader did not load'")
+          # Nothing in the plugin failed to load.
+          machine.fail("journalctl -b --no-pager | grep -E '${id}.*(is not a type|is not installed|Cannot assign|ReferenceError|TypeError)'")
+
+      with subtest("the timer that follows the sun exists, ran, and chose the scheme it computed"):
+          machine.succeed("test -e /etc/systemd/user/tlonix-look.timer")
+          machine.wait_until_succeeds("${asAlice "systemctl --user is-active tlonix-look.timer"}", timeout=120)
+          wanted = machine.succeed("${asAlice "tlonix-look --dry-run"}").strip()
+          print(wanted)
+          found = re.search(r": (TlonixDay|TlonixNight)$", wanted)
+          assert found, wanted
+          scheme = found.group(1)
+          machine.wait_until_succeeds(
+              f"grep -q '^ColorScheme={scheme}$' /home/alice/.config/kdeglobals", timeout=180
+          )
+          assert "time zone Europe/Lisbon" in wanted, wanted
+          machine.succeed("test -s /run/current-system/sw/share/color-schemes/TlonixDay.colors")
+          machine.succeed("test -s /run/current-system/sw/share/color-schemes/TlonixNight.colors")
+
+      with subtest("the panel is dark"):
+          machine.wait_until_succeeds("grep -q '^name=breeze-dark$' /home/alice/.config/plasmarc", timeout=120)
+
+      with subtest("the checks docs/install.md gives, typed as a person would type them"):
+          said = machine.succeed("${asAlice "grep VARIANT /etc/os-release"}")
+          assert "VARIANT=Tlonix" in said and "VARIANT_ID=tlonix" in said, said
+          machine.succeed("${asAlice "kpackagetool6 --type Plasma/Wallpaper --list --global | grep com.tlonix.sky"}")
+          machine.succeed("${asAlice "grep wallpaperplugin ~/.config/plasma-org.kde.plasma.desktop-appletsrc | grep com.tlonix.sky"}")
+          machine.succeed("${asAlice "journalctl --user -b | grep -F \\\"Tlonix Sky: the shader is running\\\""}")
+          machine.succeed("${asAlice "systemctl --user list-timers tlonix-look.timer | grep tlonix-look.service"}")
+          machine.succeed("${asAlice "journalctl --user -b -u tlonix-look.service | grep -E \\\"Tlonix(Day|Night)\\\""}")
+          machine.succeed("${asAlice "kreadconfig6 --file kdeglobals --group General --key ColorScheme | grep -E \\\"^Tlonix(Day|Night)\\\""}")
+          machine.succeed("${asAlice "nix config show trusted-users | grep -x root"}")
+          machine.fail("${asAlice "systemctl list-unit-files | grep -E \\\"geoclue|fwupd\\\""}")
+          machine.fail("${asAlice "id -nG | grep -w docker"}")
+
+      with subtest("a picture of the desktop"):
+          machine.sleep(20)
+          machine.screenshot("desktop")
+
+      with subtest("what the sky costs with no graphics card at all (printed, not judged)"):
+          pid = machine.succeed("pgrep -u alice plasmashell | head -1").strip()
+          ticks = lambda: int(machine.succeed(f"awk '{{print $14+$15}}' /proc/{pid}/stat"))
+          before = ticks()
+          machine.sleep(60)
+          used = (ticks() - before) / 60  # 100 ticks a second: this is percent of one core
+          print(f"MEASURED: plasmashell used {used:.0f}% of one core over 60 s, drawing the sky in software at 1280x800")
+
+      with subtest("a second generation can be listed, and rolled back from"):
+          first = machine.succeed("readlink -f /run/current-system").strip()
+          second = machine.succeed("readlink -f /run/current-system/specialisation/changed").strip()
+          machine.succeed(f"nix-env -p /nix/var/nix/profiles/system --set {first}")
+          machine.succeed(f"nix-env -p /nix/var/nix/profiles/system --set {second}")
+          machine.succeed("/nix/var/nix/profiles/system/bin/switch-to-configuration test")
+          machine.succeed("test -e /etc/tlonix-second-generation")
+          listed = machine.succeed("nixos-rebuild list-generations")
+          print(listed)
+          assert len([l for l in listed.splitlines() if re.match(r"^\s*\d+\s", l)]) == 2, listed
+          machine.succeed("nixos-rebuild switch --rollback --no-reexec")
+          machine.fail("test -e /etc/tlonix-second-generation")
+          assert machine.succeed("readlink -f /run/current-system").strip() == first
+          # The desktop lived through both switches.
+          machine.succeed("pgrep -u alice plasmashell")
+
+      with subtest("a colour scheme chosen by hand is left alone"):
+          machine.succeed("${asAlice "plasma-apply-colorscheme BreezeDark"}")
+          machine.wait_until_succeeds("grep -q '^ColorScheme=BreezeDark$' /home/alice/.config/kdeglobals", timeout=60)
+          assert "left alone" in machine.succeed("${asAlice "tlonix-look"}")
+          machine.succeed("grep -q '^ColorScheme=BreezeDark$' /home/alice/.config/kdeglobals")
+          # Choosing a Tlonix scheme again hands the colours back to the sun.
+          machine.succeed("${asAlice "plasma-apply-colorscheme SCHEME"}".replace("SCHEME", scheme))
+          machine.wait_until_succeeds(f"grep -q '^ColorScheme={scheme}$' /home/alice/.config/kdeglobals", timeout=60)
+
+      with subtest("leaving: one command gives a person's desktop back to Plasma, then the look can go"):
+          print(machine.succeed("${asAliceBlind "tlonix-look --leave"}"))
+          machine.wait_until_succeeds(
+              "! grep -q '^wallpaperplugin=${id}$' /home/alice/.config/plasma-org.kde.plasma.desktop-appletsrc", timeout=60
+          )
+          machine.wait_until_succeeds("grep -q '^ColorScheme=BreezeLight$' /home/alice/.config/kdeglobals", timeout=60)
+          machine.wait_until_succeeds("grep -q '^name=default$' /home/alice/.config/plasmarc", timeout=60)
+          # It stays out: the timer's program now does nothing for this person.
+          assert "nothing changed" in machine.succeed("${asAlice "tlonix-look"}")
+          machine.succeed("grep -q '^ColorScheme=BreezeLight$' /home/alice/.config/kdeglobals")
+          # The system without the look: the desktop has nothing left that points at it.
+          machine.succeed("/run/current-system/specialisation/plain/bin/switch-to-configuration test")
+          machine.fail("test -e ${plugin}")
+          machine.succeed("logger the-look-is-gone")
+          machine.succeed("${asAlice "systemctl --user restart plasma-plasmashell.service"}")
+          machine.wait_until_succeeds("pgrep -u alice plasmashell", timeout=120)
+          machine.sleep(30)
+          machine.fail("journalctl -b --no-pager | sed -n '/the-look-is-gone/,$p' | grep -q 'Error loading the wallpaper'")
+          machine.screenshot("after-leaving")
+
+      with subtest("only the sky: on a Plasma without Tlonix's look, the installer installs, selects and removes it"):
+          home = "/home/alice/.local/share/plasma/wallpapers/${id}"
+          print(machine.succeed("${asAlice "tlonix-install-sky"}"))
+          machine.succeed(f"test -s {home}/metadata.json && test -s {home}/contents/shaders/sky.frag.qsb")
+          machine.succeed("logger only-the-sky")
+          print(machine.succeed("${asAlice "tlonix-install-sky select"}"))
+          machine.wait_until_succeeds(
+              "grep -q '^wallpaperplugin=${id}$' /home/alice/.config/plasma-org.kde.plasma.desktop-appletsrc", timeout=60
+          )
+          machine.wait_until_succeeds(
+              "journalctl -b --no-pager | sed -n '/only-the-sky/,$p' | grep -q 'Tlonix Sky: the shader is running'", timeout=120
+          )
+          machine.sleep(15)
+          machine.screenshot("only-the-sky")
+          print(machine.succeed("${asAlice "tlonix-install-sky remove"}"))
+          machine.fail(f"test -e {home}")
+          machine.wait_until_succeeds(
+              "! grep -q '^wallpaperplugin=${id}$' /home/alice/.config/plasma-org.kde.plasma.desktop-appletsrc", timeout=60
+          )
+
+      with subtest("and joining again brings the sky and the sun's colours back"):
+          machine.succeed(f"{first}/bin/switch-to-configuration test")
+          machine.succeed("${asAlice "systemctl --user restart plasma-plasmashell.service"}")
+          machine.wait_until_succeeds("pgrep -u alice plasmashell", timeout=120)
+          machine.sleep(10)
+          print(machine.succeed("${asAlice "tlonix-look --join"}"))
+          machine.wait_until_succeeds(
+              "grep -q '^wallpaperplugin=${id}$' /home/alice/.config/plasma-org.kde.plasma.desktop-appletsrc", timeout=60
+          )
+          machine.wait_until_succeeds(f"grep -q '^ColorScheme={scheme}$' /home/alice/.config/kdeglobals", timeout=60)
+    '';
+}

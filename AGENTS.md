@@ -96,5 +96,13 @@ Repo-only notes live below this line.
 - Colours, type and radii for the app's own pages are in `app/globals.css`
   only, under the same names as `site/style.css`.
 - Public words: the project is run by Cato. No company name, no legal name.
+- **The distribution is `distro/` and the flake at the root.** It is Nix, not
+  part of the app: Prettier and ESLint skip it, and `pnpm run verify` does
+  not build it. Its verdict is `.github/workflows/distro.yml` (evaluation for
+  both systems, the small checks, and two tests that boot a virtual machine),
+  which runs only when `distro/`, `flake.nix`, `flake.lock` or the workflow
+  change. A claim in `distro/README.md` or `docs/install.md` needs a command
+  that one of those checks runs; a command printed there must be one a check
+  types. Nothing personal goes in: no user, no machine name, no place.
 - This repository's pull requests are checked by GitHub Actions and merged
   once green; it has no forge mirror yet.

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kcfg xmlns="http://www.kde.org/standards/kcfg/1.0">
+  <kcfgfile name=""/>
+  <group name="General">
+    <!-- true: take the place from the system's time zone (the city the zone is
+         named after). false: use Latitude and Longitude below. -->
+    <entry name="AutoLocation" type="Bool"><default>true</default></entry>
+    <!-- Degrees, north and east positive. Used rounded to 0.1. -->
+    <entry name="Latitude" type="Double"><default>0</default></entry>
+    <entry name="Longitude" type="Double"><default>0</default></entry>
+    <!-- true: ask Open-Meteo for the weather over the place, rounded to 0.1
+         degree, every 15 minutes. false: no network call at all. -->
+    <entry name="Weather" type="Bool"><default>true</default></entry>
+  </group>
+</kcfg>

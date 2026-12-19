@@ -1,0 +1,326 @@
+# Every claim has a command that checks it. These are the commands:
+#
+#   nix flake check                                 all of them, for this machine's kind
+#   nix build .#checks.x86_64-linux.desktop -L      one of them, with its log
+#
+# `desktop` and `becomes` boot a virtual machine and need KVM; they are
+# defined for x86_64-linux only, where they are run on every change.
+{
+  pkgs,
+  lib,
+  system,
+  packages,
+  module,
+  # The flake itself and the NixOS it is locked to, for the test that follows
+  # the documented commands inside a machine.
+  self,
+  nixpkgs,
+}:
+
+{
+  # The wallpaper builds: the shader compiles and the time zone table is made.
+  sky = packages.sky;
+
+  # The archive is what kpackagetool6 accepts, and the installer that
+  # `nix run .#install-sky` runs puts the same files in a person's home.
+  sky-install =
+    pkgs.runCommand "tlonix-sky-install-check"
+      {
+        nativeBuildInputs = [
+          pkgs.kdePackages.kpackage
+          packages.install-sky
+        ];
+        # kpackagetool6 learns what a "Plasma/Wallpaper" is from libplasma.
+        QT_PLUGIN_PATH = "${pkgs.kdePackages.libplasma}/lib/qt-6/plugins";
+        QT_QPA_PLATFORM = "offscreen";
+        # As on any desktop: the file type database, by which it knows a .tar.gz.
+        XDG_DATA_DIRS = "${pkgs.shared-mime-info}/share";
+      }
+      ''
+        id=${packages.sky.pluginId}
+        archive=${packages.sky-plasmoid}/${packages.sky-plasmoid.archive}
+
+        # 1. the archive, by hand, as on any distribution
+        export HOME=$TMPDIR/by-hand XDG_DATA_HOME=$TMPDIR/by-hand/.local/share
+        mkdir -p $HOME
+        kpackagetool6 --type Plasma/Wallpaper --install $archive
+        kpackagetool6 --type Plasma/Wallpaper --list | grep -qx $id
+        test -s $XDG_DATA_HOME/plasma/wallpapers/$id/contents/shaders/sky.frag.qsb
+        kpackagetool6 --type Plasma/Wallpaper --remove $id
+        test ! -e $XDG_DATA_HOME/plasma/wallpapers/$id
+
+        # 2. the installer, on a desktop that has kpackagetool6: install, again (upgrade), remove
+        export HOME=$TMPDIR/with-tool XDG_DATA_HOME=$TMPDIR/with-tool/.local/share
+        mkdir -p $HOME
+        tlonix-install-sky | tee $TMPDIR/said
+        grep -q 'Wallpaper type' $TMPDIR/said
+        tlonix-install-sky
+        kpackagetool6 --type Plasma/Wallpaper --list | grep -qx $id
+        tlonix-install-sky remove
+        test ! -e $XDG_DATA_HOME/plasma/wallpapers/$id
+
+        # 3. the installer, where there is no kpackagetool6 at all
+        export HOME=$TMPDIR/bare XDG_DATA_HOME=$TMPDIR/bare/.local/share
+        mkdir -p $HOME
+        PATH=${pkgs.coreutils}/bin ${lib.getExe packages.install-sky}
+        diff -r $XDG_DATA_HOME/plasma/wallpapers/$id ${packages.sky}/share/plasma/wallpapers/$id
+
+        touch $out
+      '';
+
+  # The sun decides day and night as documented, for a zone with a city and
+  # a place given by hand; a zone without a city gives no place and changes
+  # nothing; and both schemes exist.
+  look =
+    pkgs.runCommand "tlonix-look-check"
+      {
+        nativeBuildInputs = [ packages.look ];
+        # The build sandbox has no time zone database of its own.
+        TZDIR = "${pkgs.tzdata}/share/zoneinfo";
+      }
+      ''
+        export HOME=$TMPDIR
+        say() { echo "$1"; echo "$1" | grep -q "$2"; }
+
+        say "$(TZ=Asia/Tokyo tlonix-look --dry-run --at 2026-06-21T12:00)" 'time zone Asia/Tokyo): TlonixDay$'
+        say "$(TZ=Asia/Tokyo tlonix-look --dry-run --at 2026-06-21T23:00)" 'time zone Asia/Tokyo): TlonixNight$'
+        say "$(TZ=America/Argentina/Ushuaia tlonix-look --dry-run --at 2026-12-21T13:00)" 'over -54.8, -68.3 (time zone .*): TlonixDay$'
+        # A zone that names no city gives no place: nothing is guessed.
+        say "$(TZ=UTC tlonix-look --dry-run --at 2026-03-20T12:00)" 'no place to compute the sun for: the time zone UTC names no city'
+        say "$(TZ=Etc/GMT-3 tlonix-look --dry-run)" 'names no city'
+        say "$(TZ=America/Lima tlonix-look --dry-run --at 2026-03-20T12:00)" 'over -12.1, -77.0 (time zone America/Lima): TlonixDay$'
+        say "$(TZ=UTC tlonix-look --dry-run --at 2026-06-21T23:00 --latitude 38.72 --longitude -9.14)" 'over 38.7, -9.1 (set by hand): TlonixNight$'
+
+        for scheme in TlonixDay TlonixNight; do
+          grep -qx "ColorScheme=$scheme" ${packages.look}/share/color-schemes/$scheme.colors
+        done
+        if grep -rn 'Breeze' ${packages.look}/share/color-schemes/; then exit 1; fi
+
+        touch $out
+      '';
+
+  # The Sun and the Moon are where an ephemeris says they are, within the
+  # bounds the README states: the wallpaper's astro.js, run by the engine
+  # that runs it on the desktop, and the same Sun in tlonix-look. The
+  # measured distances are the result: cat result
+  astro =
+    pkgs.runCommand "tlonix-astro-check"
+      {
+        nativeBuildInputs = [
+          pkgs.kdePackages.qtdeclarative # qml
+          packages.look
+        ];
+        buildInputs = [ pkgs.kdePackages.qtbase ];
+        QML_IMPORT_PATH = "${pkgs.kdePackages.qtdeclarative}/lib/qt-6/qml";
+        QT_QPA_PLATFORM = "offscreen";
+        # Qt would otherwise send what the check prints to the system journal.
+        QT_FORCE_STDERR_LOGGING = "1";
+      }
+      ''
+        export HOME=$TMPDIR
+        mkdir -p work/contents
+        cp -r ${packages.sky}/share/plasma/wallpapers/${packages.sky.pluginId}/contents/ui work/contents/ui
+        cp ${./astro-check.qml} work/astro-check.qml
+        { echo ".pragma library"; printf 'var REF = '; cat ${./astro-reference.json}; echo ";"; } > work/reference.js
+
+        (cd work && qml --apptype core astro-check.qml) 2>&1 | tee measured
+        grep -q 'Moon, lit part: mean' measured
+        if grep -q OUTSIDE measured; then exit 1; fi
+        tlonix-look --check-against ${./astro-reference.json} | tee -a measured
+        grep -v '^$' measured > $out
+      '';
+
+  # The network ledger in the README is the whole of it: in everything Tlonix
+  # installs of its own, one piece of code opens a connection, and it is to
+  # one address. The list it found is the result: cat result
+  ledger =
+    pkgs.runCommand "tlonix-network-ledger"
+      {
+        sky = "${packages.sky}/share/plasma/wallpapers/${packages.sky.pluginId}";
+        look = packages.look;
+        installer = packages.install-sky;
+      }
+      ''
+        own="$sky/metadata.json $sky/contents/ui $sky/contents/config $sky/contents/art/emblem.svg $look/bin $look/libexec $look/share/plasma $installer/bin"
+
+        # Every address written anywhere in it, cut down to its host.
+        grep -rhoE "https?://[^\"[:space:]<>]+" $own | sed -E "s|^(https?://[^/?]+).*|\1|" | sort -u > hosts
+        cat hosts
+        # Two are names of file formats (never fetched), one is the project's
+        # own page, shown as a link in Plasma's wallpaper list. One is called.
+        printf '%s\n' \
+          "http://www.kde.org" \
+          "http://www.w3.org" \
+          "https://api.open-meteo.com" \
+          "https://github.com" > expected
+        diff expected hosts
+
+        # Everything that could open a connection, in QML, Python or shell.
+        grep -rhoE "XMLHttpRequest\(|WebSocket|QtNetwork|QtWebSockets|QtWebEngine|urllib|http\.client|import socket|import requests|\b(curl|wget|nc|ssh)\b" $own | sort | uniq -c > calls || true
+        cat calls
+        test "$(cat calls | wc -l)" = 1
+        grep -qE "^ *1 XMLHttpRequest\($" calls
+        # And that one is the weather, behind the switch.
+        grep -q "if (!weather) return" $sky/contents/ui/Sky.qml
+        grep -q "api.open-meteo.com/v1/forecast" $sky/contents/ui/Sky.qml
+
+        {
+          echo "Addresses written in what Tlonix installs of its own:"
+          sed "s/^/  /" hosts
+          echo "Code that opens a connection:"
+          cat calls
+        } > $out
+      '';
+
+  # The options do what their descriptions say: a place is rounded to 0.1
+  # degree before it reaches anything, the weather switch changes the
+  # wallpaper's default, the look can be left out, and the local model
+  # service runs only when asked for.
+  options =
+    let
+      eval =
+        extra:
+        (pkgs.nixos {
+          imports = [
+            module
+            {
+              tlonix.enable = true;
+              system.stateVersion = "26.11";
+            }
+            extra
+          ];
+        }).config;
+      plain = eval { };
+      placed = eval {
+        tlonix.sky.location = {
+          latitude = 38.7223;
+          longitude = -9.1393;
+        };
+        tlonix.sky.weather.enable = false;
+      };
+      bare = eval {
+        tlonix.look.enable = false;
+        tlonix.ai.local.enable = true;
+      };
+      xml = sky: "${sky}/share/plasma/wallpapers/${sky.pluginId}/contents/config/main.xml";
+    in
+    assert plain.services.desktopManager.plasma6.enable;
+    assert plain.services.displayManager.sddm.wayland.enable;
+    assert !plain.services.ollama.enable;
+    assert plain.tlonix.packages.sky.defaultLocation == null;
+    assert
+      placed.tlonix.packages.sky.defaultLocation == {
+        latitude = 38.7;
+        longitude = -9.1;
+      };
+    assert !bare.services.desktopManager.plasma6.enable;
+    assert bare.services.ollama.enable;
+    # Nobody is made root by another name: no account is trusted by Nix
+    # beyond root, and Docker, whose group is root in all but name, is not
+    # switched on.
+    assert plain.nix.settings.trusted-users == [ "root" ];
+    assert !plain.virtualisation.docker.enable;
+    # The two services NixOS's Plasma module would start that use the
+    # network unasked stay off unless the configuration turns them on.
+    assert !plain.services.geoclue2.enable;
+    assert !plain.services.fwupd.enable;
+    assert
+      (eval {
+        services.fwupd.enable = true;
+        services.geoclue2.enable = true;
+      }).services.fwupd.enable;
+    # No time zone and no place: the build says so. A zone with a city, or a
+    # place, and it has nothing to say.
+    assert lib.any (lib.hasInfix "tlonix.sky.location") plain.warnings;
+    assert !lib.any (lib.hasInfix "tlonix.sky.location") placed.warnings;
+    assert !lib.any (lib.hasInfix "tlonix.sky.location") (eval { time.timeZone = "Asia/Tokyo"; }).warnings;
+    assert lib.any (lib.hasInfix "tlonix.sky.location") (eval { time.timeZone = "UTC"; }).warnings;
+    pkgs.runCommand "tlonix-options-check" { } ''
+      grep -q 'name="AutoLocation" type="Bool"><default>true<' ${xml plain.tlonix.packages.sky}
+      grep -q 'name="Weather" type="Bool"><default>true<' ${xml plain.tlonix.packages.sky}
+
+      grep -q 'name="AutoLocation" type="Bool"><default>false<' ${xml placed.tlonix.packages.sky}
+      grep -q 'name="Latitude" type="Double"><default>38.7' ${xml placed.tlonix.packages.sky}
+      grep -q 'name="Longitude" type="Double"><default>-9.1' ${xml placed.tlonix.packages.sky}
+      grep -q 'name="Weather" type="Bool"><default>false<' ${xml placed.tlonix.packages.sky}
+      # The place as it was written, more exact than a tenth, is nowhere in what was built.
+      if grep -rF -e 38.72 -e 9.139 ${placed.tlonix.packages.sky} ${placed.tlonix.packages.look}; then exit 1; fi
+      grep -q -- '--latitude 38.7' ${placed.tlonix.packages.look}/bin/tlonix-look
+      if grep -q -- '--latitude' ${plain.tlonix.packages.look}/bin/tlonix-look; then exit 1; fi
+
+      touch $out
+    '';
+
+  # The sky really draws: the compiled shader is loaded by Qt and renders a
+  # day, a night and a snowfall without a graphics card; the settings page
+  # loads; and so does what is shown when no place is known. The pictures
+  # are the result: result/*.png.
+  preview =
+    pkgs.runCommand "tlonix-sky-preview"
+      {
+        nativeBuildInputs = [
+          pkgs.kdePackages.qtdeclarative # qml
+          pkgs.xorg-server # Xvfb
+        ];
+        buildInputs = [
+          pkgs.kdePackages.qtbase
+          pkgs.kdePackages.qtsvg
+          pkgs.kdePackages.kirigami
+        ];
+        # Software rendering: Mesa's llvmpipe, found without a system driver folder.
+        LIBGL_ALWAYS_SOFTWARE = "1";
+        LIBGL_DRIVERS_PATH = "${pkgs.mesa}/lib/dri";
+        __EGL_VENDOR_LIBRARY_FILENAMES = "${pkgs.mesa}/share/glvnd/egl_vendor.d/50_mesa.json";
+        LD_LIBRARY_PATH = lib.makeLibraryPath [
+          pkgs.libglvnd
+          pkgs.mesa
+        ];
+        QT_PLUGIN_PATH = "${pkgs.kdePackages.qtbase}/lib/qt-6/plugins:${pkgs.kdePackages.qtsvg}/lib/qt-6/plugins";
+        QT_XCB_GL_INTEGRATION = "xcb_egl";
+        QSG_RHI_BACKEND = "opengl";
+        QT_QUICK_CONTROLS_STYLE = "Basic";
+        # Qt would otherwise send its warnings to the system journal, and the
+        # check below, which reads them, would see nothing.
+        QT_FORCE_STDERR_LOGGING = "1";
+      }
+      ''
+        export HOME=$TMPDIR XDG_RUNTIME_DIR=$TMPDIR/run
+        mkdir -p $XDG_RUNTIME_DIR $out work
+        cp -r ${packages.sky}/share/plasma/wallpapers/${packages.sky.pluginId}/contents work/
+        cp ${../pkgs/sky/preview.qml} work/preview.qml
+        cp ${./settings-page.qml} work/settings-page.qml
+        cp ${./no-place.qml} work/no-place.qml
+        cd work
+
+        Xvfb :7 -screen 0 1280x800x24 -nolisten tcp >$TMPDIR/xvfb.log 2>&1 &
+        export DISPLAY=:7
+        for _ in $(seq 50); do test -e /tmp/.X11-unix/X7 && break; sleep 0.2; done
+
+        ok() {
+          cat log
+          if grep -Eq 'the shader did not load|is not a type|is not installed|ReferenceError|TypeError|Cannot assign|failed to load|Error decoding' log; then
+            echo "the log above names a failure"
+            exit 1
+          fi
+          test -s "$1"
+        }
+        shot() {
+          timeout 120 qml preview.qml -- "$out/$1.png" "$2" "$3" 1280 800 "$4" "$5" >log 2>&1 || { cat log $TMPDIR/xvfb.log; exit 1; }
+          grep -q 'Tlonix Sky: the shader is running' log
+          ok "$out/$1.png"
+        }
+        shot day   2026-06-21T12:00:00Z clear  38.7  -9.1
+        shot night 2026-01-15T23:30:00Z clear  38.7  -9.1
+        shot snow  2026-01-15T09:00:00Z snow   60.2  24.9
+        shot south 2026-12-21T05:00:00Z clouds -33.9 151.2
+
+        timeout 120 qml settings-page.qml -- "$out/settings.png" >log 2>&1 || { cat log; exit 1; }
+        ok "$out/settings.png"
+        timeout 120 qml no-place.qml -- "$out/no-place.png" >log 2>&1 || { cat log; exit 1; }
+        ok "$out/no-place.png"
+      '';
+}
+// lib.optionalAttrs (system == "x86_64-linux") {
+  desktop = pkgs.testers.runNixOSTest (import ./desktop.nix { inherit module packages; });
+  becomes = pkgs.testers.runNixOSTest (import ./becomes.nix { inherit nixpkgs self packages; });
+}

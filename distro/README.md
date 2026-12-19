@@ -1,0 +1,382 @@
+# Tlonix 0.1
+
+Tlonix is a NixOS whose desktop follows the real sky. Version 0.1 is the
+first one somebody else can install. It is two things:
+
+- **A NixOS module.** An existing NixOS machine becomes Tlonix with one flake
+  input and `tlonix.enable = true`: KDE Plasma 6 on Wayland, the sky as the
+  wallpaper, light colours by day and dark ones by night, switched by the sun.
+- **The sky by itself.** A Plasma 6 wallpaper that draws the Sun, the Moon,
+  the stars and the weather over your place, for any distribution.
+
+What it is not, yet:
+
+- There is **no installer image**. You install NixOS with NixOS's own
+  installer first, then add Tlonix to it.
+- There is **no guide, companion or agent** in it. 0.1 adds a look and a few
+  base settings; it does not talk and it does nothing on your behalf.
+- It brings **no applications** beyond what Plasma brings, and no binary cache
+  of its own: its two small packages are built on your machine, everything
+  else comes from the public NixOS cache.
+- The **licence is being decided**. Until it is, this repository carries none.
+
+The page for somebody installing it is [`docs/install.md`](../docs/install.md).
+This file is the reference: every option, everything the module changes, how
+each claim is checked, and how the checks are run.
+
+## Use it
+
+### On a NixOS machine that already uses a flake
+
+```nix
+{
+  inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
+  inputs.tlonix.url = "github:bitbaum/tlonix";
+  inputs.tlonix.inputs.nixpkgs.follows = "nixpkgs";
+
+  outputs = { nixpkgs, tlonix, ... }: {
+    nixosConfigurations.mine = nixpkgs.lib.nixosSystem {
+      modules = [
+        ./configuration.nix
+        tlonix.nixosModules.tlonix
+        { tlonix.enable = true; }
+      ];
+    };
+  };
+}
+```
+
+Then `sudo nixos-rebuild switch --flake .#mine`, and log out and in again.
+
+### On a NixOS machine that does not
+
+```sh
+cd /etc/nixos
+sudo nix --extra-experimental-features 'nix-command flakes' flake init -t github:bitbaum/tlonix
+sudo nixos-rebuild switch --flake /etc/nixos#tlonix
+```
+
+The first command writes one file, `flake.nix` ([the template](template/flake.nix)),
+next to the `configuration.nix` NixOS made when it was installed. It is
+commented line by line. The second builds the machine it describes and
+switches to it.
+
+### Only the sky, on any Plasma 6 desktop
+
+```sh
+nix run github:bitbaum/tlonix#install-sky             # install it for you
+nix run github:bitbaum/tlonix#install-sky -- select   # make it the wallpaper
+nix run github:bitbaum/tlonix#install-sky -- remove   # take it away again
+```
+
+It needs [Nix](https://nixos.org/download/) with flakes switched on, writes
+only into `~/.local/share/plasma/wallpapers/com.tlonix.sky`, and needs no
+root. Without `select` you choose it yourself: right-click the desktop,
+"Desktop and Wallpaper", "Wallpaper type": Tlonix Sky.
+
+The same wallpaper as one archive, for Plasma's own tool:
+
+```sh
+nix build github:bitbaum/tlonix#sky-plasmoid
+kpackagetool6 --type Plasma/Wallpaper --install result/tlonix-sky-0.1.0.tar.gz
+```
+
+No archive is published for download yet; it is built by the command above.
+
+## Options
+
+| Option | Default | What it does |
+| --- | --- | --- |
+| `tlonix.enable` | `false` | The base, and the look unless switched off. |
+| `tlonix.look.enable` | `true` | Plasma 6 on Wayland behind SDDM, the sky, the two colour schemes and their timer, the dark panel. `false` keeps your own desktop. |
+| `tlonix.sky.location` | `null` | `{ latitude = 38.7; longitude = -9.1; }`, used rounded to 0.1 degree. `null`: the city your time zone is named after. |
+| `tlonix.sky.weather.enable` | `true` | The sky shows the real weather. This is the one network call; `false` makes none. |
+| `tlonix.ai.local.enable` | `false` | Runs Ollama, a service for language models that work on the machine. It downloads no model and nothing in 0.1 uses it. |
+
+## Everything `tlonix.enable = true` changes
+
+The base:
+
+- Flakes and the `nix` command are switched on (`nix.settings.experimental-features`).
+- `/etc/os-release` says `VARIANT=Tlonix` and `VARIANT_ID=tlonix`. It is
+  still NixOS and says that too.
+- The boot menu keeps the last 15 systems (`configurationLimit`, for
+  systemd-boot and GRUB, whichever you use), so a small boot partition does
+  not fill up. Your own number wins.
+
+The look, unless `tlonix.look.enable = false`:
+
+- Plasma 6, the SDDM login screen on Wayland, and Plasma on Wayland as the
+  session offered first.
+- Two packages in the system: the sky (`com.tlonix.sky`) and the look (the
+  colour schemes Tlonix Day and Tlonix Night, the program `tlonix-look`, and
+  a script Plasma runs once per person).
+- **The wallpaper, once per person.** The first time a person's Plasma
+  starts, every desktop that still shows Plasma's default picture gets the
+  sky. A wallpaper somebody chose is never replaced, and after that first time
+  Tlonix does not touch the wallpaper again.
+- **The colours, every ten minutes.** A timer in each person's session runs
+  `tlonix-look`: Tlonix Day while the Sun is more than 3 degrees above the
+  horizon, Tlonix Night otherwise. It only acts while the colour scheme is one
+  of those two (or Plasma's untouched default). Choose any other scheme in
+  System Settings and it leaves the colours alone until you choose a Tlonix
+  one again.
+- **The panel, once per person**: Plasma's dark style (`breeze-dark`), so the
+  panel is dark by day as well. Yours to change afterwards.
+- Two services that NixOS's Plasma module would switch on are left off,
+  because they use the network without being asked each time (see the
+  ledger below): `services.geoclue2` and `services.fwupd`. One line each in
+  your configuration switches them on.
+- A warning at build time when the machine has no place to draw a sky for.
+
+Nothing else. In particular: no user, no group, no password, no sudo rule,
+no firewall rule, no kernel setting, and no package that is not free software
+(the test machines are built with unfree packages refused, which is NixOS's
+default, so one in the closure would stop the build).
+
+## The place
+
+The sky is drawn for one place. It comes from the first of these that gives
+one:
+
+1. `tlonix.sky.location`, or what a person sets in the wallpaper's settings.
+2. The city the system's time zone is named after. The table is made at build
+   time from the tz database (`zone1970.tab`, `zone.tab` and the old names
+   that point at them: 549 zones) and rounded to 0.1 degree. Nothing is asked
+   and nothing is looked up on the network.
+
+A time zone that names no city (`UTC`, `Etc/GMT-3`) gives no place. Then
+nothing is guessed: the wallpaper says that it has no place instead of
+drawing somebody else's sky, `tlonix-look` changes nothing, and the build
+prints a warning telling you to set `time.timeZone` or `tlonix.sky.location`.
+
+A place is never kept more exactly than 0.1 degree, a cell about eleven
+kilometres wide, whatever you write.
+
+## Network ledger
+
+This is every network connection made by **Tlonix's own code**: the module,
+the wallpaper, `tlonix-look` and the installer. It is not a statement about
+every package on a NixOS machine: NixOS, Plasma and the programs you install
+make their own (the clock is set over the network, Nix downloads packages
+when you ask it to build, a browser does what browsers do). Those belong to
+the projects that make them.
+
+| Who | Calls | When | Sends | Off switch |
+| --- | --- | --- | --- | --- |
+| The wallpaper | `https://api.open-meteo.com/v1/forecast` | Every 15 minutes while it is shown, and 2 seconds after its place changes | The place rounded to 0.1 degree, and the names of four values it wants back (temperature, weather code, cloud cover, wind). As with any connection, the server sees the address the request comes from. | `tlonix.sky.weather.enable = false`, or "Show the real weather" in the wallpaper's settings |
+
+That is the whole list. The Sun, the Moon, the stars and the place are
+computed on the machine. `tlonix-look` and the installer open no connection.
+
+Two things Tlonix switches **off** that a plain NixOS with Plasma has on:
+
+- `services.geoclue2`, the location service. Asked by a program, it sends the
+  Wi-Fi networks in range to a server to learn where the machine is. Tlonix
+  takes its place from the time zone instead.
+- `services.fwupd`, the firmware updater, which fetches the list of firmware
+  from the Linux Vendor Firmware Service once a day. If you want firmware
+  updates from inside the system, `services.fwupd.enable = true;` brings it
+  back.
+
+`tlonix.ai.local.enable` is off by default; switched on, it runs Ollama,
+which is somebody else's program and not covered by this ledger.
+
+## Privileges
+
+Tlonix does not make anybody root by another name.
+
+- It creates no user and adds nobody to any group.
+- `nix.settings.trusted-users` stays as NixOS ships it: `root` only. A trusted
+  user can make Nix run anything as root, so being one is the same as being
+  root; a desktop does not need it.
+- It does not switch Docker on. Membership of the `docker` group is also the
+  same as being root (a container can be given the whole disk), so that
+  choice is left to you.
+
+## The sky: what is computed and how close it is
+
+`contents/ui/astro.js` computes where the Sun and the Moon are from the clock
+and the place: the Astronomical Almanac's low-precision formula for the Sun,
+and for the Moon the main periodic terms of Meeus, "Astronomical Algorithms",
+chapter 47, moved from the Earth's centre to the place on its surface
+(parallax). `tlonix-look` uses the same Sun.
+
+Measured against PyEphem 4.2.1 at 1,000 random moments between 2026 and 2035
+and random places on Earth (apparent places of date as seen from the surface,
+no refraction, sea level):
+
+| | Mean distance | Worst | The build fails above |
+| --- | --- | --- | --- |
+| Sun, place in the sky | 0.004° | 0.012° | 0.03° |
+| Sun, height above the horizon | 0.003° | 0.011° | 0.03° |
+| Moon, place in the sky | 0.015° | 0.028° | 0.1° |
+| Moon, height above the horizon | 0.008° | 0.029° | 0.1° |
+| Moon, lit part (0 to 1) | 0.0006 | 0.0015 | 0.005 |
+
+For scale: the Sun and the Moon are each about 0.5° wide, and the Sun moves
+its own width in two minutes. The stored values are
+[`tests/astro-reference.json`](tests/astro-reference.json), made by
+[`tests/make-astro-reference.py`](tests/make-astro-reference.py); the check
+is `nix build .#checks.x86_64-linux.astro` and its result is this table's
+numbers.
+
+What that does not say:
+
+- **It is a drawing, not a planetarium.** The Sun and the Moon are at their
+  real height and on their real side of the sky, on a scale that fits a
+  screen: heights above 35 degrees all sit at the top.
+- **Refraction is not modelled.** Near the horizon the air lifts the Sun and
+  the Moon by about half a degree, so the real ones rise a few minutes
+  earlier and set a few minutes later than the drawn ones.
+- **Stars**: 66 bright stars and 52 lines of constellation figures, at their
+  positions for the year 2000, placed for your place and the hour. They are
+  not corrected for the slow drift since then (about 0.4 degree by now).
+- **No planets**, no eclipses, no height above the sea.
+- The birds, the aeroplane, the forest and the drifting molecules are
+  decoration. The weather is what Open-Meteo reports for the cell, or, with
+  the weather off or the network away, a calm sky with a few clouds.
+
+## What it costs
+
+Measured, not estimated; where a number is missing it says so.
+
+- **Without any graphics card** (the test machine: 4 virtual processors, the
+  screen drawn in software, 1280x800), Plasma's shell used between 1.6 and
+  2.3 processor cores while showing the sky (six runs: 156, 168, 205, 220,
+  222 and 232 percent of one core over 60 seconds). That is too much for daily use:
+  on a machine without working graphics acceleration, choose another
+  wallpaper. Each run of the `desktop` test prints its own number.
+- **With a graphics card** it has not been measured yet. That number will be
+  put here when it has been.
+- **Memory**: the test machine runs the desktop in 4 GiB.
+- **Disk**: the Tlonix test system is 7.6 GiB (`nix path-info -Sh`), against
+  1.0 GiB for the plain machine without a desktop it was switched from.
+  Nearly all of that is Plasma. NixOS keeps the earlier system as well.
+- **The sky itself** is 405 KiB installed and depends on nothing but the Qt
+  and Plasma already on a Plasma desktop.
+- **The switch** from a plain NixOS to Tlonix took one to two minutes on the
+  test machine with every package already there. On a real machine the time
+  is the download.
+
+## Undo
+
+- **Back to the system before.** `sudo nixos-rebuild switch --rollback --no-reexec`
+  switches to the system you had before the last rebuild. The boot menu of
+  NixOS also lists the earlier systems. (`--no-reexec` makes the command use
+  the program already installed; without it, it first tries to rebuild itself
+  from a channel, which a machine set up from a flake does not have.)
+- **A person's desktop is not part of the system.** Which wallpaper and which
+  colours a person has is written in their home folder, and a rollback does
+  not change it. If the sky is taken away while a desktop still names it, that
+  desktop is black behind its panel until another wallpaper is chosen. So,
+  before removing the look, each person runs:
+
+  ```sh
+  tlonix-look --leave
+  ```
+
+  It gives that desktop back to Plasma's own wallpaper, colours and panel
+  style, wherever they are still as Tlonix set them, and tells `tlonix-look`
+  to stay out. `tlonix-look --join` is the opposite. If the system is already
+  gone: right-click the desktop, "Desktop and Wallpaper", and choose one.
+- **For good.** Remove the Tlonix lines from `flake.nix` (or set
+  `tlonix.enable = false`) and rebuild.
+- **Only part of it.** Every piece is a default: choose another wallpaper,
+  another colour scheme or another panel style in System Settings and Tlonix
+  leaves it alone. `tlonix.look.enable = false` keeps the base without the
+  desktop.
+
+## Every claim and its check
+
+Each line is run on every change by
+[`.github/workflows/distro.yml`](../.github/workflows/distro.yml). The
+commands on the left are the ones to type on a machine that runs Tlonix; the
+`desktop` test types the same ones as an ordinary user.
+
+| Claim | Check it yourself | Checked by |
+| --- | --- | --- |
+| It is Tlonix | `grep VARIANT /etc/os-release` | `desktop`, `becomes` |
+| The sky is installed | `kpackagetool6 --type Plasma/Wallpaper --list --global \| grep com.tlonix.sky` | `desktop` |
+| The sky is your wallpaper | `grep wallpaperplugin ~/.config/plasma-org.kde.plasma.desktop-appletsrc` | `desktop`, `becomes` |
+| Its shader is running | `journalctl --user -b \| grep "Tlonix Sky"` | `desktop`, `becomes` |
+| The timer exists and ran | `systemctl --user list-timers tlonix-look.timer` | `desktop` |
+| What the sun decided, and why | `tlonix-look --dry-run`, `journalctl --user -b -u tlonix-look.service` | `desktop`, `look` |
+| The colours are the sun's | `kreadconfig6 --file kdeglobals --group General --key ColorScheme` | `desktop` |
+| A scheme chosen by hand is left alone | choose one, then `tlonix-look` | `desktop` |
+| Nobody is trusted but root | `nix config show trusted-users` | `desktop`, `options` |
+| The location service and the firmware updater are not there | `systemctl list-unit-files \| grep -E "geoclue\|fwupd"` prints nothing | `desktop`, `options` |
+| One network call, to one address | `nix build github:bitbaum/tlonix#checks.x86_64-linux.ledger && cat result` | `ledger` |
+| A place is rounded to 0.1 degree; no place, no sky | | `options`, `look`, `preview` |
+| The Sun and the Moon are where an ephemeris says | `nix build github:bitbaum/tlonix#checks.x86_64-linux.astro && cat result` | `astro` |
+| The shader is compiled from source and draws | | `sky`, `preview` |
+| The archive installs with `kpackagetool6`, and with `nix run` | | `sky-install`, and `nix run .#install-sky` on Ubuntu |
+| On a Plasma without Tlonix, the installer installs, selects and removes the sky | | `desktop` |
+| A plain NixOS becomes Tlonix by the documented commands | | `becomes` |
+| Earlier systems are listed, and one command goes back | `sudo nixos-rebuild list-generations` | `desktop`, `becomes` |
+| Leaving gives the desktop back; joining returns | `tlonix-look --leave`, `tlonix-look --join` | `desktop` |
+| It evaluates for 64-bit Intel/AMD and 64-bit ARM | `nix flake check --all-systems --no-build` | the `sky` jobs |
+
+## Known limits
+
+- **Tested on NixOS 26.11 only**, with Plasma 6.8 and Qt 6.12. The template
+  puts a machine on NixOS 26.11; on an older NixOS that is an upgrade of the
+  whole system, with everything NixOS's release notes say about it.
+- **Other distributions are untested with a running Plasma.** CI installs the
+  wallpaper's files on Ubuntu with `nix run`, but no Plasma is running there;
+  the installer is run against a running Plasma on NixOS only (the `desktop`
+  test, on a system without Tlonix's look). The shader is compiled with Qt
+  6.12's tools; whether an older Qt loads it has not been tried. If it does not, the wallpaper is black and
+  `journalctl --user -b | grep "Tlonix Sky"` says "the shader did not load".
+- **64-bit ARM**: everything builds and the small checks run on it in CI. The
+  two tests that boot a machine run on 64-bit Intel/AMD only.
+- **The place needs Plasma's clock module** to read the time zone's name. On
+  a desktop without it, give the place in the wallpaper's settings.
+- **The test machines have no network**, so the weather call itself is not
+  exercised by a test: the request's address and its switch are checked by
+  reading the code (`ledger`), the drawing of each weather by `preview`.
+- **The boot menu** is NixOS's own and is not part of our tests (the test
+  machines start without one).
+- **No graphics-card measurement** yet (see "What it costs").
+- **Nix fetches the whole repository**, about 100 MB, nearly all of it the
+  website that lives beside `distro/`. The Nix code is under 1 MB.
+
+## Layout
+
+```
+flake.nix, flake.lock     the flake (repository root); NixOS 26.11, pinned
+distro/modules/tlonix.nix the module
+distro/pkgs/sky/          the wallpaper: package/ is the Plasma package as it
+                          is installed; default.nix compiles its shader with
+                          qsb and builds the time zone table (make-zones.py);
+                          plasmoid.nix is the archive; install.nix the installer
+distro/pkgs/look/         the colour schemes (generated from Breeze by
+                          make-schemes.py, contrast checked), tlonix-look.py,
+                          and the script Plasma runs once per person
+distro/template/          what `nix flake init -t` writes
+distro/tests/             the checks
+distro/ci/install-nix.sh  how the workflow installs Nix on a GitHub runner
+```
+
+The moon picture (`art/moon.png`) is made by `pkgs/sky/make-moon.py`; the
+emblem (`art/emblem.svg`) is the project's own. Nothing else is included.
+
+## Run the checks
+
+```sh
+nix flake check --all-systems --no-build         # everything evaluates
+nix build .#sky .#sky-plasmoid .#install-sky .#look
+nix build .#checks.x86_64-linux.astro && cat result
+nix build .#checks.x86_64-linux.ledger && cat result
+nix build .#checks.x86_64-linux.preview          # result/*.png: the sky, drawn
+nix build .#checks.x86_64-linux.desktop -L       # boots a machine; result/*.png
+nix build .#checks.x86_64-linux.becomes -L       # a plain NixOS becomes Tlonix
+```
+
+The others are `sky-install`, `look` and `options`. The two that boot a
+machine need KVM (`ls /dev/kvm`) and take a few minutes each.
+
+`preview` draws a day, a night, a snowfall, a southern sky, the settings
+page and the "no place" notice without a graphics card;
+`pkgs/sky/preview.qml` is the program it uses, and its first lines say how to
+draw any other moment, weather and place with it.
