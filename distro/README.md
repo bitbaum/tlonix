@@ -97,7 +97,7 @@ No archive is published for download yet; it is built by the command above.
 | `tlonix.sky.location` | `null` | `{ latitude = 38.7; longitude = -9.1; }`, used rounded to 0.1 degree. `null`: the city your time zone is named after. |
 | `tlonix.sky.weather.enable` | `true` | The sky shows the real weather. This is the one network call; `false` makes none. |
 | `tlonix.ai.local.enable` | `false` | Runs Ollama with `tlonix.ai.local.model`, for Virgil's wishes in your own words. The model is downloaded once, when the system switches. Virgil's "Turn on" sets it in `tlonix.json`. |
-| `tlonix.ai.local.model` | a 4B-parameter model that can call tools | Small enough for a laptop's processor. A few gigabytes on disk. |
+| `tlonix.ai.local.model` | a 4B-parameter model that can call tools and does not think aloud | Runs on a laptop's processor, slowly: 25 to 50 seconds for a change in your own words on a four-core laptop from 2021, after reading Virgil's instructions once at start. A few gigabytes on disk. |
 | `tlonix.guide.enable` | `tlonix.look.enable` | Virgil. `false` removes him: no service, no window, no shortcut. |
 | `tlonix.guide.shortcut` | `"Meta+Space"` | The keys that open and close his window. |
 | `tlonix.guide.provider.kind` | `"auto"` | Who answers wishes he cannot place by name: the local model, else your own key, else your own Claude Code, else none (with a button to turn the local model on). Or name one: `ollama`, `api-key`, `claude-cli`, `none`. |

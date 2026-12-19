@@ -117,6 +117,10 @@ takes the first of these that is there:
    Nothing you say to him leaves the computer. Without one, he offers a
    **Turn on** button, which proposes exactly that line through the same
    build and password as an app.
+   It is slow on a laptop's processor: on a four-core laptop from 2021, a
+   change in your own words took 25 to 50 seconds, and reading his
+   instructions once, when he starts, most of a minute more. Settings by
+   their names do not wait for it: they change at once.
 2. **Your own API key**, if you put one in your keyring
    (`secret-tool store --label "Virgil" service tlonix-guide provider anthropic`)
    and name a model (`tlonix.guide.provider.model`). Then what you say to

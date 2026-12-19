@@ -57,8 +57,27 @@ test("Ollama: streams, calls the catalogue's tools, and is answered with their r
   // The same six tools, no thinking, the system prompt first, the tool's result handed back.
   assert.deepEqual(seen[0].tools.map((t) => t.function.name).sort(), ["keep", "preview", "propose_system_change", "read_setting", "search_settings", "undo"]);
   assert.equal(seen[0].think, false);
-  assert.equal(seen[0].messages[0].content, "SYSTEM");
+  assert.match(seen[0].messages[0].content, /^SYSTEM\n\nEvery wish about the computer: call preview/);
   assert.match(seen[1].messages.at(-1).content, /Text size 10 pt → 12 pt/);
+});
+
+test("Ollama: a line that changed nothing is asked once more, for the change", async () => {
+  const { srv, url } = await serve((req, res, body) => {
+    const last = body.messages.at(-1);
+    const reply =
+      last.role === "user" && /changed nothing/.test(last.content)
+        ? { role: "assistant", content: "", tool_calls: [{ function: { name: "preview", arguments: { changes: [{ id: "nightLight", value: true }] } } }] }
+        : last.role === "tool"
+          ? { role: "assistant", content: "A softer evening." }
+          : { role: "assistant", content: "A golden glow." };
+    res.end(JSON.stringify({ message: reply, done: true }) + "\n");
+  });
+  const ran = [];
+  const o = new Ollama({ url, model: "small:4b", systemPrompt: "S", runTool: async (n, a) => (ran.push(n), { applied: "Night light off → on" }) });
+  const r = await o.ask("warmer in the evening", () => {});
+  srv.close();
+  assert.deepEqual(ran, ["preview"]);
+  assert.equal(r.text, "A softer evening.", "the line from before the change is dropped");
 });
 
 test("Ollama without its model is not available, so auto falls through", async () => {
