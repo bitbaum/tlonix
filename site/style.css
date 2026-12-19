@@ -1500,3 +1500,40 @@ html.ask-open .mpill, html.ask-open .dock { visibility: hidden; }
 :lang(ja) body *, :lang(zh) body *, :lang(ko) body *, :lang(ar) body *, :lang(fa) body *, :lang(he) body * { letter-spacing: 0 !important; }
 :lang(ja) :is(em, i, cite), :lang(zh) :is(em, i, cite), :lang(ko) :is(em, i, cite), :lang(ar) :is(em, i, cite), :lang(fa) :is(em, i, cite) { font-style: normal; }
 .langs a[aria-current] { color: var(--color-text); }
+
+/* ---------------------------------------------------------------- spirals (js/spirals.js)
+   The emblem's construction as art: rare (one heading, one page), extremely slow, turning only on screen, still under
+   reduced motion. Never more than one on a screen. */
+.rr { color: var(--ink-3); pointer-events: none; }
+.rr-show { opacity: 0.7; }
+.rr svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.rr-lines { color: var(--ink-3); position: relative; }
+.rr-lines svg { position: absolute; inset: 0; } /* the two spirals lie on each other */
+@media (prefers-reduced-motion: no-preference) {
+  .rr.on .rr-disc { animation: turn 150s linear infinite; }
+  .rr.on .if-a { animation: turn 420s linear infinite; }
+  .rr.on .if-b { animation: turn 420s linear infinite reverse; }
+  .fog-spiral.on .fog-disc { animation: turn 900s linear infinite; }
+}
+/* behind a section heading, a few percent above the ground: felt before it is seen */
+.has-rr { position: relative; isolation: isolate; }
+.rr-head { position: absolute; z-index: -1; inset-block-start: -4rem; inset-inline-start: calc(-0.35 * clamp(16rem, 34vw, 30rem)); width: clamp(16rem, 34vw, 30rem); aspect-ratio: 1; color: var(--ink-1); opacity: 0.035; }
+/* a spiral in the haze of the page's first screen */
+.fog-spiral { position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+.fog-disc { position: absolute; inset-inline-start: 68%; top: 42%; width: max(130vmax, 60rem); aspect-ratio: 1; translate: -50% -50%; opacity: 0.035; }
+:root[dir="rtl"] .fog-disc { translate: 50% -50%; }
+/* the spiral page */
+.spiral-pair { display: grid; gap: var(--space-4); margin-top: var(--space-4); align-items: center; }
+@media (min-width: 900px) { .spiral-pair { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+.spiral-fig { margin: 0; }
+.spiral-text { display: grid; gap: var(--space-2); color: var(--color-text-muted); max-width: 38rem; }
+.rr-show { width: min(100%, 26rem); aspect-ratio: 1; margin-inline: auto; }
+.spiral-wide { margin: var(--space-4) 0 0; }
+.spiral-wide .rr-show { width: min(100%, 34rem); }
+.rr-lab { display: grid; gap: var(--space-4); align-items: center; margin-top: var(--space-4); }
+@media (min-width: 900px) { .rr-lab { grid-template-columns: minmax(0, 1fr) minmax(0, 22rem); } }
+.rr-lab .rr-show { width: min(100%, 28rem); }
+.rr-ctl { display: grid; gap: 0.2rem; }
+.rr-ctl label { display: flex; justify-content: space-between; gap: var(--space-2); margin-top: var(--space-2); font: 400 var(--step--2)/1.3 var(--font-mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--color-text-muted); }
+.rr-ctl output { color: var(--color-text); font-variant-numeric: tabular-nums; }
+.rr-ctl input[type="range"] { width: 100%; min-height: 2.75rem; accent-color: var(--color-accent); background: none; }
