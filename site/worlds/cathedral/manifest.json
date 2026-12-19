@@ -8,6 +8,7 @@
   "licence": "MIT",
   "status": "registered",
   "tier": 1,
+  "calmFps": 4,
   "music": [
     "sacred",
     "vast",

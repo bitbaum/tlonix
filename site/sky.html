@@ -47,7 +47,11 @@
     <h1 id="page-title">This is the sky above you, <em>computed for now.</em></h1>
     <p class="lede">Every star the eye can see, the five bright planets, the Sun and the Moon, computed for your place and this minute. The place is guessed from your time zone; set your city for your own sky.</p>
   </div>
-  <div class="stage-ctl" role="group" aria-label="Move through the night and the year">
+  <div class="stage-foot">
+    <a class="stage-cue" href="#page-title"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v13M6.5 12.5 12 18l5.5-5.5"/></svg><span>Your sky, computed for now</span></a>
+    <button type="button" class="stage-fold" aria-expanded="false" aria-controls="stage-ctl"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7.5"/><path d="M12 7.5V12l3 2"/></svg><span>Time</span></button>
+  </div>
+  <div class="stage-ctl" id="stage-ctl" role="group" aria-label="Move through the night and the year">
     <p class="stage-when" id="stage-when" aria-live="polite">Now</p>
     <label><span>Hour</span><input type="range" id="stage-hour" min="0" max="1435" step="5" value="0" disabled></label>
     <label><span>Day</span><input type="range" id="stage-day" min="-182" max="182" step="1" value="0" disabled></label>
