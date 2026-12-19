@@ -54,6 +54,7 @@ const GLYPH = {
   hand: '<path d="M10 4v12M4 10h12"/>',
   log: '<path d="M4 4.5h12M4 8.5h12M4 12.5h8M4 16.5h5"/>',
   install: '<path d="M10 3v9.5M6 8.5l4 4 4-4M4 16.5h12"/>',
+  spiral: '<circle cx="10" cy="10" r="6.5"/><circle cx="11.4" cy="9.3" r="4.3"/><circle cx="12.3" cy="9.4" r="2.2"/>',
 };
 const MENU = [
   { name: t("Explore"), items: [
@@ -62,6 +63,7 @@ const MENU = [
     { href: "guide.html", label: t("The guide"), line: t("Virgil, who changes nothing without your yes"), g: "guide" },
     { href: "hardware.html", label: t("Hardware"), line: t("Open machines, a home node, a robot base"), g: "hardware" },
     { href: "orbis.html", label: t("The Orbis"), line: t("Machines that check each other's work"), g: "orbis" },
+    { href: "spiral.html", label: t("The spiral"), line: t("Why the sign turns, and where it comes from"), g: "spiral" },
   ] },
   { name: t("Understand"), items: [
     { href: "technology.html", label: t("How it works"), line: t("Layers, generations, the store"), g: "layers" },
