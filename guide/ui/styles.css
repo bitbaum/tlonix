@@ -21,7 +21,10 @@
   --select-ink: #0c1422;
 
   /* semantic */
-  --color-glass: rgba(9, 9, 12, 0.9);
+  /* The window is opaque: text behind it (a terminal, a page) must never show
+     through what you are reading. */
+  --color-window: var(--surface-1);
+  --color-window-line: color-mix(in srgb, var(--accent) 28%, transparent);
   --color-surface: var(--surface-2);
   --color-surface-raised: var(--surface-3);
   --color-line: rgba(var(--fg-rgb), 0.075);
@@ -82,8 +85,8 @@ button { font: inherit; color: inherit; }
   max-height: 100%;
   display: flex;
   flex-direction: column;
-  background: var(--color-glass);
-  border: 1px solid var(--color-line-strong);
+  background: var(--color-window);
+  border: 1px solid var(--color-window-line);
   border-radius: var(--radius-card);
   box-shadow: 0 30px 80px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(var(--fg-rgb), 0.04);
   overflow: hidden;

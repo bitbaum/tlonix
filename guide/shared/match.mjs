@@ -7,8 +7,8 @@
 const STOP = new Set(["the", "a", "an", "my", "me", "i", "to", "it", "is", "please", "make", "set", "turn", "change", "can", "you", "want", "would", "like", "too", "of", "on", "in", "for", "and", "be", "this", "that", "so", "bit", "little", "lot", "more", "less", "much", "some"]);
 
 const DIRECTION = [
-  [/\b(bigger|larger|large|big|increase|higher|up|more|louder|brighter|longer|slower|thicker)\b/, 1],
-  [/\b(smaller|small|tiny|decrease|lower|down|less|quieter|softer|dimmer|darker|shorter|faster|thinner)\b/, -1],
+  [/\b(bigger|larger|large|big|increase|higher|up|more|louder|brighter|longer|slower|thicker|raised|brightened|boosted|increased)\b/, 1],
+  [/\b(smaller|small|tiny|decrease|lower|down|less|quieter|softer|dimmer|darker|shorter|faster|thinner|dim|dimmed|lowered|reduced|decreased)\b/, -1],
   [/\bwarmer|cosier|cozier|warm\b/, -1],
   [/\bcooler|colder|bluer\b/, 1],
 ];
