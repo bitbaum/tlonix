@@ -36,6 +36,7 @@ const GLYPH = {
   code: '<path d="M7.5 6 3.5 10l4 4M12.5 6l4 4-4 4"/>',
   road: '<path d="M4 17c0-5 12-3 12-8 0-3-3-5.5-6-5.5"/><circle cx="10" cy="3.5" r="1"/>',
   hand: '<path d="M10 4v12M4 10h12"/>',
+  log: '<path d="M4 4.5h12M4 8.5h12M4 12.5h8M4 16.5h5"/>',
   install: '<path d="M10 3v9.5M6 8.5l4 4 4-4M4 16.5h12"/>',
 };
 const MENU = [
@@ -60,6 +61,7 @@ const MENU = [
     { href: REPO, label: "GitHub", line: "Read the code; star it to follow", g: "code" },
     { href: "mission.html#roadmap", label: "Roadmap", line: "What comes next, and what is only an idea", g: "road" },
     { href: "contribute.html", label: "Contribute", line: "Code, art, music, testing, ideas", g: "hand" },
+    { href: "log.html", label: "Log", line: "What changed, and when; a feed to follow", g: "log" },
   ] },
 ];
 const here = location.pathname.split("/").pop() || "index.html";

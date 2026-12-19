@@ -37,7 +37,7 @@
 <script src="js/bio.js" defer></script>
 </head>
 <body>
-<noscript><nav class="wrap noscript-nav" aria-label="Pages"><a href="index.html">Overview</a> · <a href="sky.html">The sky</a> · <a href="worlds.html">Worlds</a> · <a href="guide.html">The guide</a> · <a href="hardware.html">Hardware</a> · <a href="technology.html">How it works</a> · <a href="whitepaper.html">White paper</a> · <a href="manual.html">Manual</a> · <a href="glossary.html">Glossary</a> · <a href="mission.html">Mission</a> · <a href="thesis.html">Where this is going</a> · <a href="library.html">Library</a> · <a href="install.html">Install</a> · <a href="contribute.html">Contribute</a></nav></noscript>
+<noscript><nav class="wrap noscript-nav" aria-label="Pages"><a href="index.html">Overview</a> · <a href="sky.html">The sky</a> · <a href="worlds.html">Worlds</a> · <a href="guide.html">The guide</a> · <a href="hardware.html">Hardware</a> · <a href="technology.html">How it works</a> · <a href="whitepaper.html">White paper</a> · <a href="manual.html">Manual</a> · <a href="glossary.html">Glossary</a> · <a href="mission.html">Mission</a> · <a href="thesis.html">Where this is going</a> · <a href="library.html">Library</a> · <a href="install.html">Install</a> · <a href="contribute.html">Contribute</a> · <a href="log.html">Log</a></nav></noscript>
 
 <main id="main">
 
@@ -46,14 +46,38 @@
   <div class="art" aria-hidden="true"><canvas class="bio" data-piece="orbis" data-seed="11"></canvas></div>
   <div class="wrap">
     <p class="eyebrow"><span>The Orbis</span><span class="sep" aria-hidden="true"></span><span>VI</span><span class="st st-idea">idea</span></p>
-    <h1 id="page-title">Machines that check <em>each other's work.</em></h1>
-    <p class="lede">A laptop that needs a long build, and a machine across town that is idle. Today the only way to connect them is to trust a stranger, or a cloud. Nix makes a third way possible: hand the work to anyone, and check the answer.</p>
+    <h1 id="page-title">Machines that share, lend, pay, <em>and check each other's work.</em></h1>
+    <p class="lede">A direction, not a product, and none of it is built. Computers running <span data-os></span> could share what they have written down, lend each other computation, pay each other in small amounts, and check each other's work. Below: where the name comes from, what is already someone else's, what would be ours, and what nobody has solved.</p>
+  </div>
+</section>
+
+<section id="what" aria-labelledby="what-title" data-index="What it is">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">01</span><span class="t">What it is, and whose idea</span><span class="rule"></span><span class="st st-idea">idea</span></div>
+    <h2 class="title reveal" id="what-title">A direction, <span class="soft">not a product.</span></h2>
+    <div class="split">
+      <div class="reveal">
+        <p class="body">The name comes from Borges' story <a href="library.html#a01">Tlön, Uqbar, Orbis Tertius</a>: a hidden society of scholars, Orbis Tertius, writes an imaginary world into an encyclopaedia, so carefully that its objects begin to turn up in ours. <i>Orbis</i> is Latin for circle, ring, and world. <span data-os></span> takes its own name from the same story.</p>
+        <p class="body" data-gap="s">The Orbis is what machines running <span data-os></span> could do together, in four parts. Checking each other's work is only one of them.</p>
+      </div>
+      <ol class="orb-four reveal">
+        <li><b>Share descriptions</b><span>A World, a setup, a fix someone's guide learned to make: each is already a text, so it can be offered to every machine like it.</span><span class="st st-idea">idea</span></li>
+        <li><b>Lend computation</b><span>Your laptop asks your home machine to build. Later, with limits you set, a stranger's.</span><span class="st st-plan">planned · by hand today</span></li>
+        <li><b>Pay in small amounts</b><span>One payment per job, over Lightning, with no account anywhere.</span><span class="st st-idea">idea</span></li>
+        <li><b>Check each other's work</b><span>Build the same recipe again and compare the fingerprints of the results. The comparison is a Nix command today; doing it between strangers is the idea.</span><span class="st st-idea">idea</span></li>
+      </ol>
+    </div>
+    <div class="orb-whose reveal">
+      <div><h3>Not ours</h3><p>Every piece exists. Reproducible builds (<a href="library.html#e08">Lamb and Zacchiroli</a>; <a href="library.html#e09">Malka et al.</a>). Programs stored under the fingerprint of what they are (<a href="library.html#e01">Dolstra's Nix</a>, <a href="library.html#e15">IPFS</a>). Payment channels (<a href="library.html#d09">the Lightning Network</a>). Markets in computer time, since <a href="library.html#f12">Sutherland in 1968</a>, and volunteer computing (<a href="library.html#f10">BOINC</a>). Comparing build results across builders (<a href="library.html#f08">Trustix</a>), and checking a computation without redoing it (<a href="library.html#f02">Walfish and Blumberg</a>).</p></div>
+      <div><h3>Ours</h3><p>Putting them under an operating system whose whole state is a text that an agent can read, change in one transaction, and undo. A fix, a World or a build job is then the same kind of thing: a description that can be shared, built, checked and paid for. <span class="st st-idea">idea</span></p></div>
+      <div><h3>Unsolved</h3><p>A reproducible build is not proof that a machine did the work. Two matching fingerprints say the answer is right, not who computed it: a builder can copy another's answer, or fetch it from a cache, and be paid for work it never did. One owner can also pose as many builders (<a href="library.html#j06">the Sybil attack</a>). It is open.</p></div>
+    </div>
   </div>
 </section>
 
 <section id="argument" aria-labelledby="argument-title" data-index="The argument">
   <div class="wrap">
-    <div class="sh reveal"><span class="n">01</span><span class="t">The argument</span><span class="rule"></span></div>
+    <div class="sh reveal"><span class="n">02</span><span class="t">The argument</span><span class="rule"></span></div>
     <figure class="epigraph reveal">
       <blockquote>“…an electronic payment system based on cryptographic proof instead of trust…”</blockquote>
       <figcaption>Satoshi Nakamoto, <a href="https://bitcoin.org/bitcoin.pdf">Bitcoin: A Peer-to-Peer Electronic Cash System</a>, 2008</figcaption>
@@ -71,7 +95,7 @@
 
 <section id="protocol" aria-labelledby="protocol-title" data-index="One job">
   <div class="wrap">
-    <div class="sh reveal"><span class="n">02</span><span class="t">One job, start to finish</span><span class="rule"></span><span class="st st-idea">idea</span></div>
+    <div class="sh reveal"><span class="n">03</span><span class="t">One job, start to finish</span><span class="rule"></span><span class="st st-idea">idea</span></div>
     <h2 class="title reveal" id="protocol-title">Ask, build, check, pay, remember.</h2>
     <ol class="flow reveal">
       <li><b>Ask</b><span>Your machine publishes a derivation and what it will pay. Nothing secret goes out: a build's inputs are public sources, or the job is not offered.</span></li>
@@ -86,7 +110,7 @@
 
 <section id="market" aria-labelledby="market-title" data-index="A market">
   <div class="wrap">
-    <div class="sh reveal"><span class="n">03</span><span class="t">A market of verifiable computation</span><span class="rule"></span><span class="st st-idea">idea</span></div>
+    <div class="sh reveal"><span class="n">04</span><span class="t">A market of verifiable computation</span><span class="rule"></span><span class="st st-idea">idea</span></div>
     <h2 class="title reveal" id="market-title">Every machine a buyer, <span class="soft">every machine a seller.</span></h2>
     <div class="split">
       <div class="reveal">
@@ -106,7 +130,7 @@
 
 <section id="learning" aria-labelledby="learning-title" data-index="Learning">
   <div class="wrap">
-    <div class="sh reveal"><span class="n">04</span><span class="t">What the guides learn</span><span class="rule"></span><span class="st st-idea">idea · opt-in</span></div>
+    <div class="sh reveal"><span class="n">05</span><span class="t">What the guides learn</span><span class="rule"></span><span class="st st-idea">idea · opt-in</span></div>
     <h2 class="title reveal" id="learning-title">An improvement found once <span class="soft">need not be found again.</span></h2>
     <p class="intro reveal">A guide that fixes a laptop's Wi-Fi, or finds a better setting for a battery, has learned something every machine of that model could use. On an ordinary computer that knowledge stays in one person's head. Here it can be written down, because it already is: the fix is a diff to a flake.</p>
     <div class="steps-3">
@@ -121,7 +145,7 @@
 
 <section id="limits" aria-labelledby="limits-title" data-index="Limits">
   <div class="wrap">
-    <div class="sh reveal"><span class="n">05</span><span class="t">What it cannot do yet</span><span class="rule"></span></div>
+    <div class="sh reveal"><span class="n">06</span><span class="t">What it cannot do yet</span><span class="rule"></span></div>
     <h2 class="title reveal" id="limits-title">The honest edges.</h2>
     <ul class="limits reveal">
       <li><b>Not every build is reproducible.</b> A large and growing share of nixpkgs rebuilds to identical bits (<a href="https://arxiv.org/abs/2501.15919">Malka, Zacchiroli, Zimmermann, MSR 2025</a>), but not all of it: some packages still embed timestamps or depend on the machine. For those, comparison says nothing, and they are not offered.</li>
