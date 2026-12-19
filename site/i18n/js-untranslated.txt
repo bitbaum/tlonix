@@ -27,14 +27,12 @@ js/demos.js: node on
 js/molecules-data.js: a turn of DNA
 js/molecules.js: main section
 js/music.js: .ml-list section
-js/music.js: Breves dies hominis
 js/music.js: Cantonese folk tune, arr. Qiu Hechou
 js/music.js: Clair de lune
 js/music.js: Danse sacrée
 js/music.js: Early music
 js/music.js: Frank Ferera and Anthony Franchini
 js/music.js: Gaspard de la nuit: Le Gibet
-js/music.js: Helen Louise and Frank Ferera
 js/music.js: Hildegard von Bingen
 js/music.js: Hymn to the Dawn
 js/music.js: Images I: Reflets dans l'eau
@@ -49,7 +47,6 @@ js/music.js: Nocturne in E minor, Op. 72 No. 1
 js/music.js: Nocturne in E-flat major, Op. 9 No. 2
 js/music.js: Nocturne in G minor, Op. 37 No. 1
 js/music.js: O frondens virga
-js/music.js: Pale K. Lua and David K. Kaili
 js/music.js: Paul Whiteman and His Ambassador Orchestra
 js/music.js: Piano Sonata in A major, D. 664: Andante
 js/music.js: Prelude in C major, BWV 846
@@ -71,3 +68,5 @@ js/sky.js: a, button, input, .dock
 js/sky.js: p, h1, h2, h3, h4, h5, h6, li, dt, dd, a, button, input, select, textarea, label, img, svg, video, p
 js/worlds-stage.js: .sky-moon canvas
 js/worlds-stage.js: .wbar, a, button, input
+js/demos.js: .stills-frame img
+js/demos.js: .stills-steps button

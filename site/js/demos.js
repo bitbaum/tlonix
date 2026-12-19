@@ -71,6 +71,26 @@ onPage(function generations() {
   draw();
 });
 
+/* ------------------------------------------------------------------ the guide's stills: one window at a time, a step every few seconds while in view */
+onPage(function stills(signal) {
+  for (const fig of $$("[data-stills]")) {
+    const imgs = $$(".stills-frame img", fig), steps = $$(".stills-steps button", fig);
+    let i = 0, timer = 0, seen = false, held = false;
+    const show = (k) => {
+      i = (k + imgs.length) % imgs.length;
+      imgs.forEach((im, j) => im.classList.toggle("on", j === i));
+      steps.forEach((b, j) => b.setAttribute("aria-current", String(j === i)));
+    };
+    const run = () => { clearInterval(timer); if (seen && !held && !reduceMotion) timer = setInterval(() => show(i + 1), 3600); };
+    steps.forEach((b, j) => b.addEventListener("click", () => { held = true; clearInterval(timer); show(j); }, { signal }));
+    fig.addEventListener("pointerenter", () => clearInterval(timer), { signal });
+    fig.addEventListener("pointerleave", run, { signal });
+    const io = new IntersectionObserver(([e]) => { seen = e.isIntersecting; run(); }, { threshold: 0.4 });
+    io.observe(fig);
+    signal.addEventListener("abort", () => { io.disconnect(); clearInterval(timer); });
+  }
+});
+
 /* ------------------------------------------------------------------ the guide's name: Virgil until you say otherwise */
 onPage(function guideName() {
   const input = $("#guide-name"), KEY = "tlonix-guide-name";

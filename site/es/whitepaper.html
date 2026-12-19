@@ -208,9 +208,9 @@
 
 <section id="safety" data-index="Seguridad" aria-labelledby="safety-title">
   <h2 id="safety-title"><span class="n">5</span>El modelo de seguridad del guía <span class="st st-plan">planeado</span></h2>
-  <p>Hoy el ciclo lo ejecuta un agente en una terminal en la máquina de referencia, con <code>sudo</code> tecleado por la persona. El diseño de abajo está planeado.</p>
+  <p>Hoy Virgil ejecuta el ciclo para apps y la zona horaria, en la propia cuenta de la persona, y cambia mediante <code>run0</code>, que pide la contraseña de la persona en el diálogo del sistema. Cualquier otro cambio lo ejecuta un agente en una terminal en la máquina de referencia, con <code>sudo</code> tecleado por la persona. El diseño de abajo está planeado.</p>
   <h3>Separación de privilegios</h3>
-  <p>Si se escribiera primero como un proceso sin privilegios en la sesión de la persona, el guía tendría la autoridad de esa cuenta, y un proceso con el mismo id de usuario puede sustituir o manejar el agente de autenticación de la persona, o dibujar un diálogo que lo imite. Así que el diseño es este: el guía se ejecutará con su propio id de usuario, sin acceso al bus de sesión, la entrada ni los archivos de inicio automático de la persona. Un ayudante con root activa una ruta del store, nombrada en la solicitud; el diálogo se dibuja del lado de ese ayudante y muestra la diferencia de clausura calculada a partir de esa ruta, para que el flake no pueda cambiar entre la aprobación y la activación. Si un proceso de la misma sesión todavía puede responder al diálogo es un experimento que no se ha hecho. Hoy nada de esto existe: el agente se ejecuta con la cuenta del propietario (sección 8).</p>
+  <p>Si se escribiera primero como un proceso sin privilegios en la sesión de la persona, el guía tendría la autoridad de esa cuenta, y un proceso con el mismo id de usuario puede sustituir o manejar el agente de autenticación de la persona, o dibujar un diálogo que lo imite. Así que el diseño es este: el guía se ejecutará con su propio id de usuario, sin acceso al bus de sesión, la entrada ni los archivos de inicio automático de la persona. Un ayudante con root activa una ruta del store, nombrada en la solicitud; el diálogo se dibuja del lado de ese ayudante y muestra la diferencia de clausura calculada a partir de esa ruta, para que el flake no pueda cambiar entre la aprobación y la activación. Si un proceso de la misma sesión todavía puede responder al diálogo es un experimento que no se ha hecho. Hoy nada de esto existe: Virgil y el agente se ejecutan con la cuenta del propietario (sección 8).</p>
   <h3>Política de aprobación previa</h3>
   <p>La persona puede escribir una política que apruebe de antemano clases de cambios reversibles mediante reversión, por ejemplo añadir un paquete o cambiar un ajuste del escritorio. La política forma parte del propio flake, así que cambiarla es un cambio como cualquier otro y necesita aprobación. Los cambios que tocan la política, el mecanismo de aprobación, los secretos, los usuarios, el arranque o la exposición a la red nunca se aprueban de antemano.</p>
   <h3>Acciones irreversibles</h3>
@@ -220,7 +220,7 @@
   <h3>Secretos</h3>
   <p>Los secretos se guardan cifrados (sección 6) y se descifran para los servicios que los necesitan, no para el guía. Un secreto entra en el contexto de un modelo solo cuando la tarea requiere ese secreto concreto, y nunca se envía a un modelo de terceros sin el consentimiento de la persona para ese uso.</p>
   <h3>Modelos</h3>
-  <p>El guía trabaja con modelos alojados (con las claves de la persona, guardadas cifradas y con alcance limitado) o con modelos locales de pesos abiertos mediante Ollama o llama.cpp. Una propiedad la puede imponer el sistema operativo: una nueva generación solo se activa con una autorización que la cuenta del guía no tiene. Las demás (datos, dinero, mensajes, secretos) las imponen el propio programa del guía y su sandbox, que están planeados y sin demostrar. Hoy no se impone ninguna: el agente se ejecuta con la cuenta del propietario.</p>
+  <p>El guía trabaja con modelos alojados (con las claves de la persona, guardadas cifradas y con alcance limitado) o con modelos locales de pesos abiertos mediante Ollama o llama.cpp. Una propiedad la puede imponer el sistema operativo: una nueva generación solo se activa con una autorización que la cuenta del guía no tiene. Las demás (datos, dinero, mensajes, secretos) las imponen el propio programa del guía y su sandbox, que están planeados y sin demostrar. Hoy el sistema no impone ninguna: Virgil y el agente se ejecutan con la cuenta del propietario, y los límites de Virgil son los de su propio programa.</p>
 </section>
 
 <section id="reincarnation" data-index="Reencarnación" aria-labelledby="reinc-title">
@@ -334,7 +334,8 @@
     <li><span>El ciclo de cambio, ejecutado por un agente en una terminal (en un portátil, desde el 2026-12-18; hoy nada salvo la convención detiene al agente)</span><span class="st st-hand">funciona hoy, a mano</span></li>
     <li><span>Módulo de distribución compartido (<a href="es/install.html">versión 0.1</a>), instalado sobre NixOS</span><span class="st st-today">funciona hoy</span></li>
     <li><span>Imagen de instalación</span><span class="st st-plan">planeado</span></li>
-    <li><span>La ventana del guía, el diálogo de aprobación, la política de aprobación previa</span><span class="st st-plan">planeado</span></li>
+    <li><span>La ventana del guía, con aprobación mediante el diálogo de contraseña del sistema</span><span class="st st-today">funciona hoy</span></li>
+    <li><span>El guía con su propio id de usuario, política de aprobación previa</span><span class="st st-plan">planeado</span></li>
     <li><span>Secretos cifrados, copia de seguridad cifrada, prueba de reencarnación</span><span class="st st-plan">planeado</span></li>
     <li><span>Construcciones remotas entre tus propias máquinas, guiadas</span><span class="st st-plan">planeado</span></li>
     <li><span>El Orbis: cómputo verificado con pago por trabajo</span><span class="st st-idea">idea</span></li>

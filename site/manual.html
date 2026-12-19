@@ -83,7 +83,7 @@
 
 <section id="install" data-index="Install" aria-labelledby="install-title">
   <h2 id="install-title"><span class="n">01 · <span class="st st-today">works today, on NixOS</span></span>Install Tlonix 0.1</h2>
-  <p class="lead">The first version anyone can install. It is a look and a base on top of NixOS: there is no installer image yet and no guide in it. The step-by-step page is <a href="install.html">Install</a>.</p>
+  <p class="lead">The first version anyone can install. It is a look, a base and Virgil, the guide, on top of NixOS: there is no installer image yet. The step-by-step page is <a href="install.html">Install</a>.</p>
   <h3>On NixOS</h3>
   <p>Install NixOS 26.11 from the <a href="https://nixos.org/download/">official image</a>, then:</p>
 <pre><span class="p">$ </span>cd /etc/nixos
@@ -226,7 +226,7 @@ home-manager.backupFileExtension = "hm-bak";</pre>
 
 <section id="change-loop" data-index="Change loop" aria-labelledby="loop-title">
   <h2 id="loop-title"><span class="n">06 · <span class="st st-hand">works today, by hand</span></span>The change loop, as commands</h2>
-  <p class="lead">What the guide will do in a window is done today by an agent in a terminal on the reference laptop. These are the steps, and what each runs.</p>
+  <p class="lead">Virgil runs these steps for apps and the time zone. For any other change, an agent in a terminal runs them on the reference laptop. These are the steps, and what each runs.</p>
   <ol>
     <li><strong>Intent.</strong> A sentence, by voice or text. Nothing runs.</li>
     <li><strong>Plan.</strong> An edit to the flake, and nothing else. The change is a diff a human can read.
@@ -235,7 +235,7 @@ home-manager.backupFileExtension = "hm-bak";</pre>
 <pre><span class="p">$ </span>nixos-rebuild build --flake ~/nixos-config#nixos
 <span class="p">$ </span>nix store diff-closures /run/current-system ./result</pre></li>
     <li><strong>Explain.</strong> One or two plain sentences about what will change; the diff and the closure difference one click away.</li>
-    <li><strong>Approve.</strong> Today: <code>sudo</code>, typed by the person. <span class="st st-plan">planned</span>: a polkit dialog that the guide's process has no right to answer, with a policy the person writes for small reversible changes.</li>
+    <li><strong>Approve.</strong> Virgil: the person's password, asked by the system through <code>run0</code>; he never holds root. An agent in a terminal: <code>sudo</code>, typed by the person. <span class="st st-plan">planned</span>: the guide under its own user id, so that no process of his can answer the dialog, and a policy the person writes for small reversible changes.</li>
     <li><strong>Switch.</strong>
 <pre><span class="p">$ </span>sudo nixos-rebuild switch --flake ~/nixos-config#nixos</pre>
       It sets the boot default first and activates second, so if activation fails half-way the system is left partly switched; returning by itself is planned (a health check, and systemd's boot counting, not enabled on the reference laptop).</li>
@@ -245,7 +245,7 @@ home-manager.backupFileExtension = "hm-bak";</pre>
   </ol>
   <h3>What no policy can pre-approve</h3>
   <p>Deleting data, spending money, sending messages or publishing as the person, moving funds or keys. Each needs an explicit yes, every time. Assume the guide can be fooled by what it reads (web pages, mail, files, the output of programs). The design goal is that a fooled guide can only propose: a proposal traced to something it read is marked, always needs a yes, and cannot touch data, money or messages. <span class="st st-plan">planned</span></p>
-  <p>The window, with voice, is <span class="st st-plan">planned</span>. The simulation on <a href="guide.html#try">the guide's page</a> walks through the same steps.</p>
+  <p>Virgil's window, with voice, <span class="st st-today">works today</span> for the settings, moods, apps and time zone he knows. The simulation on <a href="guide.html#try">the guide's page</a> walks through the same steps for other changes.</p>
 </section>
 
 <section id="troubleshooting" data-index="Troubleshooting" aria-labelledby="troubleshooting-title">
@@ -414,7 +414,7 @@ nix.extraOptions = "builders-use-substitutes = true";</pre>
   <dl class="kv">
     <dt>the laptop is lost or stolen</dt><dd>The disk is encrypted and its keys can be revoked elsewhere; any new laptop becomes the same machine from the flake, with secrets and files from end-to-end-encrypted backups kept where you choose. <span class="st st-today">disk encryption: works today</span> <span class="st st-plan">secrets, backup, revocation: planned</span></dd>
     <dt>the laptop is weak</dt><dd>Heavy work goes to your bigger machines through Nix remote builders (<a href="#compute">below</a>). <span class="st st-plan">guided: planned</span></dd>
-    <dt>you are not technical</dt><dd>Ask the guide in plain words; it tells you what changed in a sentence and steps the system back if you don't like it (your files and app data are not part of that). <span class="st st-today">rollback: works today</span> <span class="st st-plan">the window: planned</span></dd>
+    <dt>you are not technical</dt><dd>Press Meta+Space and ask Virgil in plain words; the setting changes while you watch, and Undo puts it back. A system change can be stepped back from too (your files and app data are not part of that). <span class="st st-today">works today</span></dd>
     <dt>you build software</dt><dd>Every major coding agent preinstalled; <code>nix develop</code> gives each project its exact toolchain; your machine is a repository you can diff, review and share. <span class="st st-today">works today</span></dd>
     <dt>you build robots</dt><dd>ROS 2 through <a href="https://github.com/lopsided98/nix-ros-overlay">nix-ros-overlay</a>, pinned and reproduced like the laptop. ROS 2 targets Ubuntu first (<a href="https://www.ros.org/reps/rep-2000.html">REP 2000</a>). <span class="st st-plan">profile: planned</span></dd>
     <dt>you hold Bitcoin</dt><dd>Keys never leave a machine you control, and nothing phones home. <a href="https://bitcoincore.org/">Bitcoin Core</a> can be declared in the flake today; a ready node-and-wallet profile is <span class="st st-idea">idea</span>.</dd>
@@ -467,7 +467,7 @@ nix.extraOptions = "builders-use-substitutes = true";</pre>
         <details><summary>What if I don't want AI at all?</summary>
           <div><p>Then don't use it. With no key and no hosted model (hosted models are optional) the system is fully usable without AI: it is NixOS and KDE Plasma underneath, and every app works on its own.</p></div></details>
         <details><summary>Is it safe to give an AI real power over my computer?</summary>
-          <div><p>That is the point of building on Nix. Not yet, and we say so. The design: the guide changes the system only by editing a text file, builds the change, explains it, and waits for your yes; it will add an approval step that the agent's account cannot satisfy. Today the only gate is the owner's <code>sudo</code> password, and the reference laptop's account has two other routes to root that must be closed first. A system change can be stepped back from while the earlier generation exists; files, messages and payments cannot, and need your explicit yes every time.</p></div></details>
+          <div><p>That is the point of building on Nix. Not yet, and we say so. The design: the guide changes the system only by editing a text file, builds the change, explains it, and waits for your yes. Virgil switches only after the owner's password, asked by the system's own dialog; an agent in a terminal, after <code>sudo</code>. Running the guide under its own user id, so that nothing of his can answer that dialog, is planned, and the reference laptop's account has two other routes to root that must be closed first. A system change can be stepped back from while the earlier generation exists; files, messages and payments cannot, and need your explicit yes every time.</p></div></details>
         <details><summary>Is it free? Will it stay free?</summary>
           <div><p>The system will be open source; its licence is not chosen yet. It is fully usable without paying. The proposed paid layer is services that cost money to run: inference, encrypted storage, compute, support. Five rules keep it honest, starting with: nothing in the system is crippled to sell them. Prices are not decided.</p></div></details>
         <details><summary>Why are there proprietary apps in a free system?</summary>
@@ -477,7 +477,7 @@ nix.extraOptions = "builders-use-substitutes = true";</pre>
         <details><summary>Why “reincarnation”?</summary>
           <div><p>Because a laptop is a body and the configuration is the rest. Lose the body, take a new one, and it wakes up as itself: configuration from the flake, encrypted secrets, and an encrypted backup of your files, stored where you decide. Rebuilding from the flake works today, in principle; secrets and backup are planned.</p></div></details>
         <details><summary>Where does the website get its fonts, sky and music?</summary>
-          <div><p>From itself. Three open fonts, a script that computes the sky from your clock and time zone, the weather from its own server, and 78 recordings that play only if you press play. No third-party requests, no trackers, no cookies. The site practises what it says.</p></div></details>
+          <div><p>From itself. Three open fonts, a script that computes the sky from your clock and time zone, the weather from its own server, and 74 recordings that play only if you press play. No third-party requests, no trackers, no cookies. The site practises what it says.</p></div></details>
         <details><summary>Who is building it?</summary>
           <div><p>One person, with AI agents doing much of the work on the reference laptop, exactly the way the guide will. Every decision is written down with its date and who made it.</p></div></details>
       </div>
@@ -494,7 +494,7 @@ nix.extraOptions = "builders-use-substitutes = true";</pre>
     <dt>js/sky.js</dt><dd>the real sky, with named figures and molecules</dd>
     <dt>js/bio.js</dt><dd>the drawings: bone, chrome and silicon, drawn in your browser</dd>
     <dt>js/demos.js</dt><dd>the generations and the guide, simulated</dd>
-    <dt>js/music.js</dt><dd>78 recordings in four moods (Night, Morning, Rain, Deep), a different order each day, only on request; credits in <code>audio/CREDITS.txt</code></dd>
+    <dt>js/music.js</dt><dd>74 recordings in four moods (Night, Morning, Rain, Deep), a different order each day, only on request; credits in <code>audio/CREDITS.txt</code></dd>
     <dt>img/sky/</dt><dd>stills rendered by the wallpaper's own preview tool</dd>
     <dt>scripts/check-assets.mjs</dt><dd>fails if any page points at a file or an anchor that is not there</dd>
   </dl>

@@ -5,14 +5,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>O guia · Tlonix</title>
-<meta name="description" content="O guia do Tlonix: uma IA com quem você conversa, projetada para mudar o sistema apenas por meio de um diff escrito, de um build de teste e da sua aprovação, e para desfazer uma mudança no sistema quando você pedir, enquanto a geração anterior for mantida. Qualquer modelo, incluindo modelos locais.">
+<meta name="description" content="Virgil, o guia do Tlonix: aperte Meta+Space, diga ou toque o que você quer, e a área de trabalho muda enquanto você olha, com Keep e Undo. 32 configurações e 39 climas pelo nome, apps depois da sua senha, e qualquer modelo ou nenhum.">
 <meta name="theme-color" content="#040405">
 <meta name="color-scheme" content="dark">
 <link rel="icon" href="img/brand/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="img/brand/apple-touch-icon.png">
 <meta property="og:type" content="website">
 <meta property="og:title" content="O guia · Tlonix">
-<meta property="og:description" content="O guia do Tlonix: uma IA com quem você conversa, projetada para mudar o sistema apenas por meio de um diff escrito, de um build de teste e da sua aprovação, e para desfazer uma mudança no sistema quando você pedir, enquanto a geração anterior for mantida. Qualquer modelo, incluindo modelos locais.">
+<meta property="og:description" content="Virgil, o guia do Tlonix: aperte Meta+Space, diga ou toque o que você quer, e a área de trabalho muda enquanto você olha, com Keep e Undo. 32 configurações e 39 climas pelo nome, apps depois da sua senha, e qualquer modelo ou nenhum.">
 <meta property="og:url" content="https://tlonix.orangecat.ch/pt-BR/guide.html">
 <!-- i18n: the same page in each language -->
 <link rel="alternate" hreflang="en" href="https://tlonix.orangecat.ch/guide.html">
@@ -57,14 +57,68 @@
   <div class="wrap">
     <p class="eyebrow"><span>O guia</span><span class="sep" aria-hidden="true"></span><span>III</span></p>
     <h1 id="page-title"><span data-guide>Virgil</span> conhece o caminho. <em>Você escolhe para onde.</em></h1>
-    <p class="lede">Um guia com quem você conversa, por voz ou texto, numa janela a uma tecla de distância. Ele instala, configura, explica e conserta, e só pode mudar o sistema de um jeito: um diff escrito, um build de teste, o seu sim. O nome dele é <span data-guide>Virgil</span> até você dar outro.</p>
+    <p class="lede">Aperte Meta+Space e diga ou toque o que você quer: texto maior, uma noite mais quente, outono. A área de trabalho muda enquanto você olha, e um cartão pergunta Keep ou Undo. Uma mudança no sistema inteiro é construída primeiro e precisa da sua senha. O nome dele é <span data-guide>Virgil</span> até você dar outro.</p>
     <p class="rename"><label for="guide-name">Chame-o de</label><input id="guide-name" type="text" value="Virgil" maxlength="24" autocomplete="off" spellcheck="false"><span class="rename-note">guardado só neste navegador</span></p>
+  </div>
+</section>
+
+<section id="today" aria-labelledby="today-title" data-index="Hoje">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">01</span><span class="t">O Virgil hoje</span><span class="rule"></span><span class="st st-today">funciona hoje</span></div>
+    <h2 class="title reveal" id="today-title">Diga, veja, <span class="soft">mantenha ou desfaça.</span></h2>
+    <p class="intro reveal">O Virgil faz parte do Tlonix 0.1 e roda todos os dias no laptop de referência. Configurações e climas não precisam de modelo: mudam em uma fração de segundo, enquanto você digita ou arrasta.</p>
+    <div class="stills-wrap">
+      <figure class="stills reveal" data-stills>
+        <div class="stills-frame">
+          <img class="on" src="img/guide/01-welcome.webp" width="680" height="1000" alt="A janela do Virgil: um campo que diz “Diga o que você quer”, três coisas para experimentar e controles deslizantes para claro ou escuro, tamanho do texto, brilho, luz noturna, volume e cor de destaque.">
+          <img src="img/guide/02-typing-autumn.webp" width="680" height="1000" alt="As palavras “deixe com cara de outono” digitadas na janela, com o clima Outono encontrado logo abaixo." loading="lazy">
+          <img src="img/guide/03-autumn-card.webp" width="680" height="1000" alt="Um cartão com o texto “Outono: destaque ouro lunar, O jardim de veredas que se bifurcam, luz de fim de tarde quente”, com Keep, Undo, “a bit less” e “a bit more”." loading="lazy">
+          <img src="img/guide/04-autumn-less.webp" width="680" height="1000" alt="O mesmo cartão depois de “a bit less”: o clima inteiro reduzido de uma vez." loading="lazy">
+          <img src="img/guide/05-cosy.webp" width="680" height="1000" alt="Outro clima, “Noite aconchegante: escuro, destaque ouro lunar, luz de fim de tarde muito quente, menos brilho, movimento mais lento”, com os seus próprios Keep e Undo." loading="lazy">
+        </div>
+        <ol class="stills-steps">
+          <li><button type="button" aria-current="true">Meta+Space abre a janela.</button></li>
+          <li><button type="button">As palavras encontram um clima enquanto você digita.</button></li>
+          <li><button type="button">Aplicado na hora, como um só cartão.</button></li>
+          <li><button type="button">“A bit less”: o clima inteiro, reduzido.</button></li>
+          <li><button type="button">Outro clima, outro cartão.</button></li>
+        </ol>
+        <figcaption class="cite">Quadros dos próprios testes do Virgil. Os valores mostrados são ilustrativos, não a área de trabalho de ninguém.</figcaption>
+      </figure>
+      <ul class="traits reveal">
+        <li><b>Configurações pelo nome</b><span>32 delas, do tamanho do texto e da luz noturna ao Mundo sob o céu. Ele as encontra pelos nomes do dia a dia; você as muda com um toque.</span></li>
+        <li><b>Climas</b><span>39 climas que as pessoas dizem, <q>outono</q>, <q>noite aconchegante</q>, <q>cinema</q>, <q>coruja</q>, cada um com algumas configurações de uma vez, mostrados como um só cartão com “a bit less” e “a bit more”. Eles também respondem em alemão, francês, espanhol e português.</span></li>
+        <li><b>Keep ou Undo</b><span>Keep registra a mudança, e fechar a janela também; ela é aplicada toda vez que você entra na sessão. Undo deixa tudo exatamente como estava, e Recently lista o que foi mantido, cada item com o seu próprio Undo.</span></li>
+        <li><b>O sistema</b><span>Um app ou o fuso horário: ele mostra as linhas exatas, constrói primeiro o novo sistema e só troca depois que você digita a sua senha na própria caixa de diálogo do sistema. Ele nunca tem root.</span></li>
+        <li><b>Falar</b><span>Opcional. A sua voz é transformada em texto no próprio computador, pelo whisper.cpp; ativar isso baixa o modelo de fala (148 MB) uma vez.</span></li>
+      </ul>
+    </div>
+    <figure class="shot-desk reveal">
+      <img src="img/guide/desktop-night-owl.webp" width="1280" height="800" alt="Uma área de trabalho do Tlonix numa máquina de teste, escura e muito quente, com o cartão do Virgil “Coruja: escuro, luz de fim de tarde muito quente, menos brilho” por cima." loading="lazy">
+      <figcaption class="cite">O clima Coruja numa máquina de teste: escuro, uma luz de fim de tarde muito quente, menos brilho.</figcaption>
+    </figure>
+    <p class="cite reveal">Próximo passo planejado: configurações de região, energia e telas, e falar em outros idiomas. Como instalar está na <a href="pt-BR/install.html">página de instalação</a>.</p>
+  </div>
+</section>
+
+<section id="leaves" aria-labelledby="leaves-title" data-index="O que sai">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">02</span><span class="t">O que sai do computador</span><span class="rule"></span><span class="st st-today">funciona hoje</span></div>
+    <h2 class="title reveal" id="leaves-title">Por padrão, nada. <span class="soft">Você escolhe se algo sai.</span></h2>
+    <p class="intro reveal">Não há padrão pago nem conta. Sem nenhum modelo, ele continua mudando tudo o que conhece pelo nome.</p>
+    <ul class="statlist reveal">
+      <li><span>Configurações, climas, Keep e Undo</span><span class="quiet">nada sai</span></li>
+      <li><span>Falar com ele: transformado em texto no computador</span><span class="quiet">nada sai</span></li>
+      <li><span>Um modelo neste computador (desligado por padrão)</span><span class="quiet">nada sai</span></li>
+      <li><span>A sua própria chave de API</span><span class="quiet">o que você diz, e os nomes e valores das configurações que ele lê, vão para esse provedor</span></li>
+      <li><span>O seu próprio Claude Code</span><span class="quiet">o mesmo, para a Anthropic, na sua própria conta</span></li>
+    </ul>
   </div>
 </section>
 
 <section id="manner" aria-labelledby="manner-title" data-index="Modo de ser">
   <div class="wrap">
-    <div class="sh reveal"><span class="n">01</span><span class="t">O modo de ser dele</span><span class="rule"></span><span class="st st-plan">planejado</span></div>
+    <div class="sh reveal"><span class="n">03</span><span class="t">O modo de ser dele</span><span class="rule"></span><span class="st st-plan">planejado</span></div>
     <h2 class="title reveal" id="manner-title">Ele vai na frente, <span class="soft">e se vira para explicar.</span></h2>
     <p class="intro reveal">Um bom guia não espera na porta até você perguntar o caminho. Ele percebe onde você está, diz o que vê e oferece. Ele também sabe quando ficar quieto.</p>
     <ul class="traits reveal">
@@ -72,19 +126,19 @@
       <li><b>Oferece</b><span>A próxima coisa útil, uma vez: <q>Ainda não há backup de nada neste laptop. Quer que eu configure um backup para um disco seu?</q></span></li>
       <li><b>Conduz</b><span>Pela primeira inicialização, pelos logins e pelas escolhas: ele expõe as opções e o custo de cada uma; você decide.</span></li>
       <li><b>Lembra</b><span>O seu gosto, os seus hábitos, aquilo a que você disse não, com consentimento, na sua máquina.</span></li>
-      <li><b>Fala</b><span>Voz de entrada e de saída, como uma forma de primeira classe de usar o computador. Ele só interrompe quando importa.</span></li>
+      <li><b>Fala</b><span>Uma voz própria, respondendo à sua. Ele só interrompe quando importa.</span></li>
     </ul>
-    <p class="cite reveal">Chamado por um atalho global ou pelo gato no painel, cujos anéis giram enquanto ele trabalha. Presente desde a primeira inicialização.</p>
+    <p class="cite reveal">Hoje o Virgil aparece quando você aperta Meta+Space, e fala só com palavras na tela. O modo de ser descrito acima é o plano.</p>
   </div>
 </section>
 
 <section id="loop-section" aria-labelledby="loop-title" data-index="O ciclo">
   <div class="wrap">
-    <div class="sh reveal"><span class="n">02</span><span class="t">O ciclo de mudança</span><span class="rule"></span><span class="st st-hand">funciona hoje, à mão</span></div>
+    <div class="sh reveal"><span class="n">04</span><span class="t">O ciclo de mudança</span><span class="rule"></span><span class="st st-today">funciona hoje</span></div>
     <h2 class="title reveal" id="loop-title">Oito passos. <span class="soft">O último funciona enquanto a geração antiga existir.</span></h2>
-    <p class="intro reveal">O ciclo já roda no laptop de referência, à mão: um agente num terminal edita o flake, faz um build de teste, troca e confere o resultado com uma captura de tela. A janela que o torna utilizável por qualquer pessoa é a parte planejada.</p>
+    <p class="intro reveal">O Virgil roda esse ciclo para as configurações e os climas que conhece, para apps e para o fuso horário. Para qualquer outra mudança, um agente num terminal o roda no laptop de referência, à mão.</p>
     <p class="intro reveal" data-gap="3"><b>Por que o sistema operacional inteiro.</b> Outros assistentes recebem acesso a um computador feito para mãos: eles clicam, digitam e abrem arquivos, e o que mudam fica espalhado pelo computador e é difícil de desfazer. Aqui, o próprio computador está escrito. O guia pode ler tudo, porque o sistema inteiro é um único texto; ele o muda numa única transação, que constrói por completo ou não constrói nada; e cada versão anterior fica a um passo de distância. Essa é a diferença entre um assistente que usa o seu computador e um que consegue entendê-lo.</p>
-    <details class="how reveal"><summary>Como?</summary><div class="how-body"><p>O guia nunca edita o sistema em execução. Ele escreve a mudança na descrição do computador, constrói um sistema novo inteiro ao lado do antigo e só troca se esse build der certo. Depois olha para a tela para conferir o resultado. Hoje, um agente num terminal faz isso em um laptop, e nada além de uma convenção o mantém nesses passos.</p><p class="eg"><span class="label">Exemplo</span> você diz que o texto está pequeno demais. Ele aumenta a escala da fonte na descrição, faz o build, troca e mostra uma captura de tela. Se você disser não, ele volta para a versão anterior. Isso restaura o sistema, não os seus arquivos nem nada que tenha sido enviado; <a href="pt-BR/technology.html#what-undo-restores">o que voltar restaura</a>.</p><p class="how-ask"><a href="pt-BR/glossary.html" class="ask-link" data-ask="How does the guide change my computer, and how do I undo it?">Pergunte a <span data-guide-name>Virgil</span> sobre isto</a></p></div></details>
+    <details class="how reveal"><summary>Como?</summary><div class="how-body"><p>O guia nunca edita o sistema em execução. Ele escreve a mudança na descrição do computador, constrói um sistema novo inteiro ao lado do antigo e só troca se esse build der certo. Depois olha para a tela para conferir o resultado. O Virgil faz isso para apps e para o fuso horário; para todo o resto, um agente num terminal faz isso em um laptop, e nada além de uma convenção o mantém nesses passos.</p><p class="eg"><span class="label">Exemplo</span> você diz que o texto está pequeno demais. Ele aumenta a escala da fonte na descrição, faz o build, troca e mostra uma captura de tela. Se você disser não, ele volta para a versão anterior. Isso restaura o sistema, não os seus arquivos nem nada que tenha sido enviado; <a href="pt-BR/technology.html#what-undo-restores">o que voltar restaura</a>.</p><p class="how-ask"><a href="pt-BR/glossary.html" class="ask-link" data-ask="How does the guide change my computer, and how do I undo it?">Pergunte a <span data-guide-name>Virgil</span> sobre isto</a></p></div></details>
     <div class="split">
       <figure class="loop reveal" id="loop">
         <svg viewBox="0 0 400 380" aria-hidden="true">
@@ -108,7 +162,7 @@
         <li><b>Plano</b><span>Ele edita o flake. A proposta inteira é um diff de texto.</span></li>
         <li><b>Build</b><span>Ele constrói o novo sistema sem passar para ele. Se o build falhar, nada mudou. Um build prova que a mudança compila, não que ela faz o que você pediu.</span></li>
         <li><b>Explicação</b><span>Uma ou duas frases simples, com o diff a um clique de distância.</span></li>
-        <li><b>Aprovação</b><span>O seu sim. Planejado: uma caixa de diálogo do sistema que a conta do guia não pode responder, e uma política sua que pode pré-aprovar mudanças pequenas e reversíveis. Hoje a barreira é a sua senha do <code>sudo</code>, e nada mais impede o agente.</span></li>
+        <li><b>Aprovação</b><span>O seu sim. Para as mudanças do Virgil no sistema, a sua senha na própria caixa de diálogo do sistema; ele nunca tem root. Planejado: uma política sua que pode pré-aprovar mudanças pequenas e reversíveis. Um agente num terminal só é contido pela sua senha do <code>sudo</code>.</span></li>
         <li><b>Troca</b><span>A nova geração se torna o sistema em execução. Se a troca falhar no meio, o sistema pode ficar parcialmente trocado; voltar sozinho está planejado.</span></li>
         <li><b>Verificação</b><span>Ele confere se a mudança fez o que você pediu: o serviço roda, a configuração aparece, a coisa funciona. Hoje à mão, com uma captura de tela.</span></li>
         <li><b>Desfazer</b><span>“Desfaça isso” devolve o sistema à geração anterior enquanto ela existir (o laptop de referência guarda duas semanas). Não desfaz arquivos, mensagens, pagamentos nem migrações de dados; veja <a href="pt-BR/guide.html#safety">o que ele nunca pode fazer sozinho</a>.</span></li>
@@ -119,7 +173,7 @@
 
 <section id="try" aria-labelledby="try-title" data-index="Experimente">
   <div class="wrap">
-    <div class="sh reveal"><span class="n">03</span><span class="t">Experimente</span><span class="rule"></span></div>
+    <div class="sh reveal"><span class="n">05</span><span class="t">Experimente</span><span class="rule"></span></div>
     <h2 class="title reveal" id="try-title">Pergunte. <span class="soft">Veja o que ele faria.</span></h2>
     <p class="intro reveal">Uma simulação que roda nesta página: nada é instalado, nada sai do seu navegador. Os diffs são opções reais do NixOS; a saída do build está resumida.</p>
     <div class="sim reveal" id="sim">
@@ -138,7 +192,7 @@
 
 <section id="safety" aria-labelledby="safety-title" data-index="Segurança">
   <div class="wrap">
-    <div class="sh reveal"><span class="n">04</span><span class="t">O que ele nunca pode fazer sozinho</span><span class="rule"></span><span class="st st-plan">planejado</span></div>
+    <div class="sh reveal"><span class="n">06</span><span class="t">O que ele nunca pode fazer sozinho</span><span class="rule"></span><span class="st st-plan">planejado</span></div>
     <h2 class="title reveal" id="safety-title">Poder, onde uma mudança pode ser desfeita. <span class="soft">Limites, onde não pode.</span></h2>
     <p class="intro reveal">A reversão cobre o sistema, enquanto a geração anterior for mantida. Ela não cobre o mundo: um arquivo apagado, uma mensagem enviada ou um pagamento não podem ser desfeitos inicializando a geração de ontem. Essas coisas ficam cercadas.</p>
     <div class="never reveal">
@@ -167,16 +221,16 @@
 
 <section id="models" aria-labelledby="models-title" data-index="Modelos">
   <div class="wrap">
-    <div class="sh reveal"><span class="n">05</span><span class="t">Com o que ele pensa</span><span class="rule"></span></div>
+    <div class="sh reveal"><span class="n">07</span><span class="t">Com o que ele pensa</span><span class="rule"></span></div>
     <h2 class="title reveal" id="models-title">Qualquer modelo. <span class="soft">Inclusive um que nunca sai da máquina.</span></h2>
-    <p class="intro reveal">Modelos locais virão por padrão, escolhidos para o seu hardware. Modelos hospedados estão a uma chave de distância. O sistema não depende de nenhum dos dois: sem chave e sem modelo hospedado, ele é um computador completo sem IA nenhuma.</p>
-    <details class="how reveal"><summary>Como?</summary><div class="how-body"><p>O guia é um programa entre os outros, não o chão sobre o qual eles estão. Um modelo local roda na sua própria máquina; um hospedado só é chamado se você acrescentar a chave dele.</p><p class="eg"><span class="label">Exemplo</span> desligue a rede. O computador e os seus programas continuam funcionando, e um modelo local também continuaria (planejado); só um modelo hospedado precisa da conexão.</p><p class="how-ask"><a href="pt-BR/glossary.html" class="ask-link" data-ask="Which model does the guide use, and what works without one?">Pergunte a <span data-guide-name>Virgil</span> sobre isto</a></p></div></details>
+    <p class="intro reveal">Configurações e climas não precisam de modelo. Para outros desejos (<q>deixe com cara de submarino</q>) o Virgil usa o primeiro modelo que houver: um neste computador, a sua própria chave ou o seu próprio Claude Code. Sem nenhum, o computador está completo sem IA nenhuma.</p>
+    <details class="how reveal"><summary>Como?</summary><div class="how-body"><p>O guia é um programa entre os outros, não o chão sobre o qual eles estão. Um modelo local roda na sua própria máquina; um hospedado só é chamado se você acrescentar a chave dele.</p><p class="eg"><span class="label">Exemplo</span> desligue a rede. O computador e os seus programas continuam funcionando, e um modelo no computador também, se você ativou um; só um modelo hospedado precisa da conexão.</p><p class="how-ask"><a href="pt-BR/glossary.html" class="ask-link" data-ask="Which model does the guide use, and what works without one?">Pergunte a <span data-guide-name>Virgil</span> sobre isto</a></p></div></details>
     <div class="ai">
       <article class="reveal">
-        <div class="top-row"><span class="label">Linguagem, local</span><span class="st st-plan">planejado</span></div>
-        <h3>Um modelo do tamanho do seu laptop.</h3>
-        <p>Na primeira inicialização, o Ollama com um modelo escolhido pela sua memória e pela sua placa de vídeo: pequeno onde a máquina é pequena, maior onde couber. Qual modelo serve melhor a um laptop fraco ainda está sendo testado.</p>
-        <div class="facts"><span>Ollama</span><span>llama.cpp</span><span>funciona offline</span></div>
+        <div class="top-row"><span class="label">Linguagem, local</span><span class="st st-today">funciona hoje</span></div>
+        <h3>Um modelo no seu próprio computador.</h3>
+        <p>Desligado por padrão; uma linha, <code>tlonix.ai.local.enable = true;</code>, traz o Ollama com um modelo pequeno, de cerca de um gigabyte, baixado uma vez. É lento numa máquina pequena: num laptop de quatro núcleos de 2021, ele fez uma mudança em 6 a 11 segundos e, para cerca de metade desses desejos, não encontrou nada para mudar. Escolher o modelo pelo seu hardware está planejado.</p>
+        <div class="facts"><span>Ollama</span><span>desligado por padrão</span><span>funciona offline</span></div>
         <div class="links"><a href="https://ollama.com/">Ollama</a><a href="https://github.com/ggml-org/llama.cpp">llama.cpp</a></div>
       </article>
       <article class="reveal">
@@ -187,10 +241,10 @@
         <div class="links"><a href="https://github.com/leejet/stable-diffusion.cpp">stable-diffusion.cpp</a><a href="https://huggingface.co/black-forest-labs/FLUX.2-klein-4B">ficha do modelo</a></div>
       </article>
       <article class="reveal">
-        <div class="top-row"><span class="label">Hospedados, com as suas chaves</span><span class="legend-st"><span class="st st-plan">chaves: planejado</span><span class="st st-today">apps de desktop: funciona hoje</span></span></div>
+        <div class="top-row"><span class="label">Hospedados, com as suas chaves</span><span class="legend-st"><span class="st st-today">chave da Anthropic, Claude Code: funciona hoje</span><span class="st st-plan">outros provedores: planejado</span></span></div>
         <h3>Traga as suas chaves. Ou não.</h3>
-        <p>Claude, GPT, Grok, Gemini. Uma chave dada uma vez deixa mais fortes o guia, os Mundos e tudo o que é construído sobre eles. As chaves ficam guardadas criptografadas, são usadas só para o que você permitiu e revogadas num único lugar. Os próprios apps de desktop dos fornecedores já vêm instalados.</p>
-        <div class="facts"><span>criptografadas em repouso</span><span>com escopo</span><span>revogadas num só lugar</span></div>
+        <p>A sua própria chave da Anthropic, guardada no chaveiro do sistema, ou o seu próprio Claude Code. Então o que você diz, e os nomes e valores das configurações que ele lê, vão para esse provedor. GPT, Grok e Gemini estão planejados. Os próprios apps de desktop dos fornecedores já vêm instalados.</p>
+        <div class="facts"><span>chaveiro do sistema</span><span>a sua própria conta</span><span>nenhum padrão pago</span></div>
         <div class="links"><a href="pt-BR/technology.html#defaults">O que já vem hoje</a></div>
       </article>
       <article class="reveal">
@@ -206,15 +260,18 @@
 
 <section id="guide-status" aria-labelledby="gs-title" data-index="Situação">
   <div class="wrap">
-    <div class="sh reveal"><span class="n">06</span><span class="t">Situação, parte por parte</span><span class="rule"></span></div>
+    <div class="sh reveal"><span class="n">08</span><span class="t">Situação, parte por parte</span><span class="rule"></span></div>
     <h2 class="sr" id="gs-title">Situação do guia</h2>
     <ul class="statlist reveal">
-      <li><span>Editar o flake, build de teste, trocar, verificar</span><span class="st st-hand">funciona hoje, à mão</span></li>
-      <li><span>Uma janela amigável, nunca um terminal</span><span class="st st-plan">planejado</span></li>
-      <li><span>Voz de entrada e de saída</span><span class="st st-plan">planejado</span></li>
-      <li><span>Ensina, oferece, conduz</span><span class="st st-plan">planejado</span></li>
-      <li><span>Qualquer modelo, as suas próprias chaves, modelos locais</span><span class="st st-plan">planejado</span></li>
-      <li><span>Aprovação numa caixa de diálogo que a conta do guia não pode responder; voltar sozinho depois de uma troca que falhou</span><span class="st st-plan">planejado</span></li>
+      <li><span>Uma janela a uma tecla de distância (Meta+Space); 32 configurações pelo nome, ao vivo, com Keep e Undo</span><span class="st st-today">funciona hoje</span></li>
+      <li><span>39 climas como um só cartão, “a bit less” ou “a bit more”, em cinco idiomas</span><span class="st st-today">funciona hoje</span></li>
+      <li><span>Apps e fuso horário: build primeiro, troca depois da sua senha na própria caixa de diálogo do sistema</span><span class="st st-today">funciona hoje</span></li>
+      <li><span>Falar com ele, transformado em texto no computador</span><span class="st st-today">funciona hoje</span></li>
+      <li><span>Um modelo no computador, a sua própria chave, o seu próprio Claude Code</span><span class="st st-today">funciona hoje</span></li>
+      <li><span>Qualquer outra mudança: editar o flake, build de teste, trocar, verificar</span><span class="st st-hand">funciona hoje, à mão</span></li>
+      <li><span>Configurações de região, energia e telas; falar em outros idiomas</span><span class="st st-plan">planejado</span></li>
+      <li><span>Voz própria; ensina, oferece, conduz</span><span class="st st-plan">planejado</span></li>
+      <li><span>Uma política que pré-aprova mudanças pequenas; voltar sozinho depois de uma troca que falhou</span><span class="st st-plan">planejado</span></li>
       <li><span>Memória da pessoa, com consentimento</span><span class="st st-plan">planejado</span></li>
     </ul>
     <div class="cta reveal" data-gap="5"><a class="btn primary" href="pt-BR/whitepaper.html#safety">O modelo de segurança, completo</a> <a class="btn" href="pt-BR/manual.html#change-loop">O ciclo em comandos</a></div>

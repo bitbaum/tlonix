@@ -63,12 +63,13 @@
 <section id="what" aria-labelledby="what-title" data-index="Was 0.1 ist">
   <div class="wrap">
     <div class="sh reveal"><span class="n">01</span><span class="t">Was 0.1 ist, und was nicht</span><span class="rule"></span></div>
-    <h2 class="title reveal" id="what-title">Der Desktop und der Himmel. <span class="soft">Noch nicht der Guide.</span></h2>
+    <h2 class="title reveal" id="what-title">Der Desktop, der Himmel <span class="soft">und ein Guide, eine Taste entfernt.</span></h2>
     <div class="inst-two reveal">
       <div>
         <h3>Was du bekommst</h3>
         <ul class="inst-list">
           <li><span class="st st-today">funktioniert heute</span><b>Das ganze <span data-os></span>, auf NixOS.</b> Drei Zeilen machen aus einem NixOS-Computer <span data-os></span>: den Desktop KDE Plasma 6, den Himmel als Hintergrundbild und Farben, die tagsüber hell und nachts dunkel sind, umgeschaltet nach der Sonne.</li>
+          <li><span class="st st-today">funktioniert heute</span><b>Virgil, der Guide.</b> Meta+Space öffnet ein kleines Fenster: Sag oder tippe an, was du willst, und der Desktop ändert sich, während du zuschaust. Er ändert die 32 Einstellungen, die er kennt, und installiert Apps, sonst nichts, und nichts am System ohne dein Passwort. <a href="de/guide.html">Der Guide</a>.</li>
           <li><span class="st st-today">funktioniert heute</span><b>Der Himmel allein.</b> Das Hintergrundbild funktioniert auf jedem Linux mit einem Plasma-6-Desktop. Es zeichnet die Sonne, den Mond, die Sterne und das Wetter über dem Ort, an dem du bist.</li>
         </ul>
       </div>
@@ -76,7 +77,6 @@
         <h3>Was es noch nicht ist</h3>
         <ul class="inst-list">
           <li><span class="st st-plan">geplant</span><b>Kein Installer-Image.</b> Du kannst <span data-os></span> nicht auf einen USB-Stick packen und auf einem leeren Computer installieren. Du installierst zuerst NixOS, mit dem eigenen Installer von NixOS, und fügst dann <span data-os></span> hinzu.</li>
-          <li><span class="st st-plan">geplant</span><b>Kein Guide.</b> 0.1 spricht nicht mit dir und tut nichts in deinem Namen.</li>
           <li><b>Keine zusätzlichen Apps.</b> Es bringt nichts mit über das hinaus, was Plasma mitbringt.</li>
           <li><b>Noch keine Lizenz.</b> Sie wird gerade entschieden; bis dahin trägt das Repository keine.</li>
         </ul>
@@ -123,7 +123,9 @@ tlonix.enable = true;                         # in your configuration</code></pr
         <li><code>tlonix.sky.location = { latitude = 38.7; longitude = -9.1; };</code> sagt, wo der Himmel ist. Ohne sie ist der Ort die Stadt, nach der deine Zeitzone benannt ist. Er wird auf 0,1 Grad gerundet verwendet, eine Zelle von etwa elf Kilometern Breite, egal wie genau du ihn schreibst.</li>
         <li><code>tlonix.sky.weather.enable = false;</code> schaltet das Wetter ab, und damit den einzigen Netzwerkaufruf, den <span data-os></span> macht.</li>
         <li><code>tlonix.look.enable = false;</code> behält deinen eigenen Desktop und übernimmt nur die Grundeinstellungen.</li>
-        <li><code>tlonix.ai.local.enable = true;</code> startet Ollama, einen Dienst für Sprachmodelle auf deinem eigenen Rechner. Standardmässig aus, lädt kein Modell herunter, und nichts in 0.1 verwendet ihn.</li>
+        <li><code>tlonix.ai.local.enable = true;</code> führt ein Sprachmodell auf deinem eigenen Rechner aus (Ollama), für Wünsche an Virgil in deinen eigenen Worten. Standardmässig aus; beim Einschalten wird das Modell, etwa ein Gigabyte, einmal heruntergeladen.</li>
+        <li><code>tlonix.guide.enable = false;</code> entfernt Virgil.</li>
+        <li><code>tlonix.guide.voice.enable = true;</code> lässt dich mit Virgil sprechen. Sprache wird auf deinem Rechner in Text umgewandelt; beim Bauen wird das Spracherkennungsmodell (148 MB) einmal heruntergeladen.</li>
       </ul>
     </div></details>
   </div>

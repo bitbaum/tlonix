@@ -80,6 +80,15 @@ async function run() {
   expect("/technology is revalidated", withoutExt.headers.get("cache-control") === "no-cache");
   expect("/index.html is 200", (await get("/index.html")).status === 200);
 
+  // ---- the log's feed is served as Atom, so feed readers take it
+  const feed = await get("/log.xml");
+  expect("/log.xml is 200", feed.status === 200, String(feed.status));
+  expect(
+    "/log.xml is application/atom+xml",
+    (feed.headers.get("content-type") ?? "").startsWith("application/atom+xml"),
+    feed.headers.get("content-type") ?? "",
+  );
+
   // ---- translated sites: /de is de/index.html, /de/technology is its page
   const locales = JSON.parse(readFileSync(join(ROOT, "site", "i18n", "locales.json"), "utf8"))
     .map((l) => l.code)
