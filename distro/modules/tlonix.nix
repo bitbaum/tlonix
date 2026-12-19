@@ -46,6 +46,7 @@ let
       lib.importJSON cfg.guide.systemSettings
     else
       { };
+  whisperModels = pkgs.callPackage ../../guide/nix/whisper-models.nix { };
   guideApps = map (name: lib.getAttrFromPath (lib.splitString "." name) pkgs) (systemSettings.packages or [ ]);
   guideDesktopItem = pkgs.makeDesktopItem {
     name = "tlonix-guide";
@@ -231,6 +232,23 @@ in
         '';
       };
 
+      voice.language = lib.mkOption {
+        type = lib.types.str;
+        default =
+          let
+            code = lib.head (lib.splitString "_" config.i18n.defaultLocale);
+          in
+          if builtins.match "[a-z][a-z]" code != null then code else "en";
+        defaultText = lib.literalExpression ''the system language's code: "de" for de_CH.UTF-8'';
+        example = "auto";
+        description = ''
+          The language spoken to Virgil: "en", a code such as "de" or "fr",
+          or "auto" to hear which one it is (a second or more slower, and
+          less sure on a short sentence). English uses whisper.cpp's English
+          model; anything else its multilingual one (also 148 MB).
+        '';
+      };
+
       flake = {
         dir = lib.mkOption {
           type = lib.types.str;
@@ -249,8 +267,9 @@ in
         default = null;
         example = lib.literalExpression "./tlonix.json";
         description = ''
-          The file in the machine's flake where Virgil writes apps you install
-          and the local model, after you approve. The template points here.
+          The file in the machine's flake where Virgil writes, after you
+          approve: apps you install, the local model, the system language and
+          the battery's charge limit. The template points here.
           Settings of the desktop are each person's own, in
           ~/.config/tlonix/settings.json, applied at every login.
         '';
@@ -360,6 +379,9 @@ in
         ]
         ++ guideApps;
 
+        # A language chosen in Virgil, and approved, wins over the template's.
+        i18n.defaultLocale = lib.mkIf (systemSettings ? language) (lib.mkOverride 90 systemSettings.language);
+
         # Each person's own service: their settings, their window, no root.
         systemd.user.services.tlonix-guide = {
           description = "Virgil, the Tlonix guide";
@@ -397,12 +419,41 @@ in
             TLONIX_GUIDE_CLAUDE = cfg.guide.provider.command;
           }
           // lib.optionalAttrs cfg.guide.voice.enable {
-            TLONIX_GUIDE_WHISPER_MODEL = "${pkgs.fetchurl {
-              url = "https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-base.en.bin";
-              hash = "sha256-oDd5yG3zMjB19eeWyyzlAp8A7Ihp7uP9+4l6/jbG0AI=";
-            }}";
-            TLONIX_GUIDE_VOICE_LANGUAGE = "en";
+            TLONIX_GUIDE_WHISPER_MODEL = "${
+              if cfg.guide.voice.language == "en" then whisperModels.en else whisperModels.multilingual
+            }";
+            TLONIX_GUIDE_VOICE_LANGUAGE = cfg.guide.voice.language;
           };
+        };
+      })
+
+      # ── the battery's charge limit, chosen in Virgil and approved ───────
+      (lib.mkIf (cfg.guide.enable && systemSettings ? chargeLimit) {
+        systemd.services.tlonix-charge-limit = {
+          description = "Stop charging the battery at ${toString systemSettings.chargeLimit}%";
+          wantedBy = [ "multi-user.target" ];
+          serviceConfig = {
+            Type = "oneshot";
+            RemainAfterExit = true;
+          };
+          # Dell and others also keep a start threshold below the end one;
+          # it is moved first when the limit goes down, after when it goes up.
+          script = ''
+            limit=${toString systemSettings.chargeLimit}
+            for bat in /sys/class/power_supply/BAT*; do
+              [ -w "$bat/charge_control_end_threshold" ] || continue
+              if [ "$limit" -ge 100 ] && [ -w "$bat/charge_types" ]; then
+                echo Standard > "$bat/charge_types" || true
+              fi
+              if [ -w "$bat/charge_control_start_threshold" ]; then
+                echo $((limit - 5)) > "$bat/charge_control_start_threshold" 2>/dev/null || true
+              fi
+              echo "$limit" > "$bat/charge_control_end_threshold"
+              if [ -w "$bat/charge_control_start_threshold" ]; then
+                echo $((limit - 5)) > "$bat/charge_control_start_threshold" || true
+              fi
+            done
+          '';
         };
       })
     ]
