@@ -1,4 +1,5 @@
 import { execFileSync } from "node:child_process";
+import { readFileSync } from "node:fs";
 import type { NextConfig } from "next";
 import { CACHE_ASSET, CACHE_PAGE, EMBED_SECURITY_HEADERS, SECURITY_HEADERS } from "./lib/security";
 
@@ -28,6 +29,19 @@ const PAGE = "/:page([^/.]+)"; // /technology
 const HTML = "/:file(.+\\.html)"; // /technology.html
 const SITE_FILE = "/((?!_next/|api/|ask/embed|signup/).*)";
 
+// The translated sites live in site/<code>/ (site/i18n/locales.json lists
+// them). /de and /de/ serve de/index.html; /de/technology serves its .html.
+function siteLocales(): string[] {
+  try {
+    const list = JSON.parse(readFileSync("site/i18n/locales.json", "utf8")) as { code: string }[];
+    return list.map((l) => l.code).filter((c) => c !== "en" && /^[A-Za-z-]+$/.test(c));
+  } catch {
+    return [];
+  }
+}
+const LOCALES = siteLocales();
+const LANG = LOCALES.length ? `/:lang(${LOCALES.join("|")})` : "";
+
 const nextConfig: NextConfig = {
   // The box's launch.sh starts the standalone server.js (loki deploy.sh).
   output: "standalone",
@@ -41,8 +55,14 @@ const nextConfig: NextConfig = {
   async rewrites() {
     return {
       // The pages link to each other as mission.html; /mission serves it too.
-      beforeFiles: [{ source: "/", destination: "/index.html" }],
-      afterFiles: [{ source: PAGE, destination: "/:page.html" }],
+      beforeFiles: [
+        { source: "/", destination: "/index.html" },
+        ...(LANG ? [{ source: LANG, destination: "/:lang/index.html" }] : []),
+      ],
+      afterFiles: [
+        { source: PAGE, destination: "/:page.html" },
+        ...(LANG ? [{ source: `${LANG}/:page([^/.]+)`, destination: "/:lang/:page.html" }] : []),
+      ],
       fallback: [],
     };
   },
@@ -54,6 +74,15 @@ const nextConfig: NextConfig = {
       { source: SITE_FILE, headers: [{ key: "Cache-Control", value: CACHE_ASSET }] },
       { source: "/", headers: [{ key: "Cache-Control", value: CACHE_PAGE }] },
       { source: PAGE, headers: [{ key: "Cache-Control", value: CACHE_PAGE }] },
+      ...(LANG
+        ? [
+            { source: LANG, headers: [{ key: "Cache-Control", value: CACHE_PAGE }] },
+            {
+              source: `${LANG}/:page([^/.]+)`,
+              headers: [{ key: "Cache-Control", value: CACHE_PAGE }],
+            },
+          ]
+        : []),
       { source: HTML, headers: [{ key: "Cache-Control", value: CACHE_PAGE }] },
     ];
   },
