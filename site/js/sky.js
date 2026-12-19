@@ -219,6 +219,8 @@ const mulT = (M, v) => [M[0][0] * v[0] + M[1][0] * v[1] + M[2][0] * v[2], M[0][1
     // offset: minutes ahead of now (or of ?at=) that the visitor has dragged the sky to; null follows the clock.
     // quick: a cheaper sky while the dial turns, the full one when it is let go.
     let offset = null, quick = false, W = 0, H = 0, dpr = 1, cam = null, S = null, day = isDay(), acc = accent();
+    // while time moves (the dial turned, or a minute passed) the camera holds its view and leaves it only when it must
+    let lastView = null, steady = false;
 
     function moment() {
       const base = fixedTime || new Date(), date = offset == null ? base : new Date(+base + offset * 6e4);
@@ -273,6 +275,10 @@ const mulT = (M, v) => [M[0][0] * v[0] + M[1][0] * v[1] + M[2][0] * v[2], M[0][1
       for (const alt of alts) for (let a = 0; a < 360; a += 10) {
         const c = { ...camera(a * D2R, alt * D2R), cx: cam.cx, cy: cam.cy, k: cam.k };
         let score = -0.04 * Math.abs(alt - base);
+        if (steady && lastView) {
+          const turn = Math.abs(((a - lastView.az / D2R + 540) % 360) - 180);
+          score -= 0.08 * turn + 0.08 * Math.abs(alt - lastView.alt / D2R);
+        }
         for (const p of pts) {
           if (p.h[2] < 0.12) continue;
           const q = project(p.h, c);
@@ -304,6 +310,7 @@ const mulT = (M, v) => [M[0][0] * v[0] + M[1][0] * v[1] + M[2][0] * v[2], M[0][1
       S = moment();
       day = isDay(); acc = accent(); S.ground = ground();
       const view = chooseView(S);
+      lastView = view;
       Object.assign(cam, camera(view.az, view.alt));
       const sunH = toHor(eqVec(S.sun.ra, S.sun.dec), S);
       S.sunAlt = Math.asin(sunH[2]) * R2D; S.sunH = sunH;
@@ -626,24 +633,25 @@ const mulT = (M, v) => [M[0][0] * v[0] + M[1][0] * v[1] + M[2][0] * v[2], M[0][1
         sun.textContent = t("Sunrise {rise} · sunset {set}, where you are", { rise: hm(rise), set: hm(set) });
       } else { $(".bd-sun", big).style.display = "none"; sun.textContent = ""; }
     }
+    const PHASE_SAY = { dawn: t("dawn"), day: t("day"), dusk: t("dusk"), night: t("night") }; // what the dial calls the hour
     function setOffset(min, isQuick) {
       offset = min; quick = !!isQuick;
       const at = moment().date, phase = phaseAt(at, place).phase;
       if (root.dataset.phase !== phase) root.dataset.phase = phase;
-      render(); drawNear(performance.now() / 1000);
+      steady = true; render(); steady = false; drawNear(performance.now() / 1000);
       if (!isQuick && hero && !fixedTime) saveSkyChoice({ mod: offset == null ? null : minuteOfDay(at) });
       if (!hero) return;
       const mod = minuteOfDay(at), deg = (mod / 1440) * 360 + 180;
       if (timeOut) timeOut.textContent = clock(at);
       if (hand) hand.style.transform = `rotate(${deg}deg)`;
       if (nowBtn) nowBtn.hidden = offset == null || !!fixedTime;
-      if (realNote) $("span", realNote).textContent = offset == null ? t("now") : t("at {time}", { time: clock(at) });
+      if (realNote) $(".sky-when", realNote).textContent = offset == null ? t("now") : t("at {time}", { time: clock(at) });
       if (big) {
         big.setAttribute("aria-valuenow", String(mod));
-        big.setAttribute("aria-valuetext", offset == null ? `now, ${clock(at)}` : `${clock(at)}, ${phase}`);
+        big.setAttribute("aria-valuetext", offset == null ? t("now, {time}", { time: clock(at) }) : `${clock(at)}, ${PHASE_SAY[phase] || phase}`);
         $(".bd-hand", big).style.transform = $(".bd-knob", big).style.transform = `rotate(${deg - 180}deg)`;
         $(".bd-time", big).textContent = clock(at);
-        $(".bd-phase", big).textContent = offset == null ? "now" : phase;
+        $(".bd-phase", big).textContent = offset == null ? t("now") : PHASE_SAY[phase] || phase;
       }
     }
     // a time of day becomes the nearest moment with that clock reading
@@ -835,7 +843,7 @@ const mulT = (M, v) => [M[0][0] * v[0] + M[1][0] * v[1] + M[2][0] * v[2], M[0][1
       requestAnimationFrame(frame);
       if (now - last < 48) return; // ~20 fps: plenty for something this slow
       last = now;
-      if (!fixedTime && offset == null && now - lastRender > 60000) { lastRender = now; render(); } // the sky turns 0.25° a minute
+      if (!fixedTime && offset == null && now - lastRender > 60000) { lastRender = now; steady = true; render(); steady = false; } // the sky turns 0.25° a minute
       drawNear(now / 1000);
       if (weather !== "clear") drawWeather(now / 1000);
       motion(now / 1000);
@@ -858,7 +866,7 @@ const mulT = (M, v) => [M[0][0] * v[0] + M[1][0] * v[1] + M[2][0] * v[2], M[0][1
       const sync = () => {
         const at = moment().date;
         hourIn.value = String(minuteOfDay(at)); dayIn.value = String(Math.round(((offset || 0) - toOffset(minuteOfDay(at))) / 1440));
-        when.textContent = offset == null ? `Now · ${fmt.format(at)}` : fmt.format(at);
+        when.textContent = offset == null ? t("Now · {time}", { time: fmt.format(at) }) : fmt.format(at);
         hourIn.setAttribute("aria-valuetext", clock(at)); dayIn.setAttribute("aria-valuetext", fmt.format(at));
         nowB.disabled = offset == null;
       };

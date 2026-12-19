@@ -85,7 +85,7 @@
 
 <section id="install" data-index="Installieren" aria-labelledby="install-title">
   <h2 id="install-title"><span class="n">01 · <span class="st st-today">funktioniert heute, auf NixOS</span></span>Tlonix 0.1 installieren</h2>
-  <p class="lead">Die erste Version, die alle installieren können. Sie ist ein Aussehen und eine Basis auf NixOS: Es gibt noch kein Installer-Image und keinen Guide darin. Die Schritt-für-Schritt-Seite ist <a href="de/install.html">Installieren</a>.</p>
+  <p class="lead">Die erste Version, die alle installieren können. Sie ist ein Aussehen, eine Basis und Virgil, der Guide, auf NixOS: Es gibt noch kein Installer-Image. Die Schritt-für-Schritt-Seite ist <a href="de/install.html">Installieren</a>.</p>
   <h3>Auf NixOS</h3>
   <p>Installiere NixOS 26.11 vom <a href="https://nixos.org/download/">offiziellen Image</a>, dann:</p>
 <pre><span class="p">$ </span>cd /etc/nixos
@@ -210,21 +210,21 @@ home-manager.backupFileExtension = "hm-bak";</pre>
 
 <section id="change-loop" data-index="Änderungsschleife" aria-labelledby="loop-title">
   <h2 id="loop-title"><span class="n">06 · <span class="st st-hand">funktioniert heute, von Hand</span></span>Die Änderungsschleife als Befehle</h2>
-  <p class="lead">Was der Guide in einem Fenster tun wird, erledigt heute ein Agent in einem Terminal auf dem Referenz-Laptop. Das sind die Schritte, und was jeder ausführt.</p>
+  <p class="lead">Virgil führt diese Schritte für Apps und die Zeitzone aus. Für jede andere Änderung führt sie ein Agent in einem Terminal auf dem Referenz-Laptop aus. Das sind die Schritte, und was jeder ausführt.</p>
   <ol>
     <li><strong>Absicht.</strong> Ein Satz, per Stimme oder Text. Nichts wird ausgeführt.</li>
     <li><strong>Plan.</strong> Eine Bearbeitung des flake, und sonst nichts. Die Änderung ist ein Diff, den ein Mensch lesen kann. <pre><span class="p">$ </span>git -C ~/nixos-config diff</pre></li>
     <li><strong>Build.</strong> Das neue System bauen, ohne es zu aktivieren. Schlägt die Auswertung oder der Build fehl, wurde das laufende System nicht angerührt. Ein Build beweist, dass sich die Änderung bauen lässt, nicht, dass sie funktioniert. Dann die beiden Closures vergleichen, Paket für Paket. <pre><span class="p">$ </span>nixos-rebuild build --flake ~/nixos-config#nixos
 <span class="p">$ </span>nix store diff-closures /run/current-system ./result</pre></li>
     <li><strong>Erklären.</strong> Ein oder zwei einfache Sätze darüber, was sich ändern wird; der Diff und der Closure-Unterschied einen Klick entfernt.</li>
-    <li><strong>Zustimmen.</strong> Heute: <code>sudo</code>, vom Menschen eingetippt. <span class="st st-plan">geplant</span>: ein polkit-Dialog, den der Prozess des Guides nicht beantworten darf, mit einer Richtlinie, die der Mensch für kleine umkehrbare Änderungen schreibt.</li>
+    <li><strong>Zustimmen.</strong> Virgil: das Passwort des Menschen, vom System über <code>run0</code> abgefragt; er hat nie Root-Rechte. Ein Agent in einem Terminal: <code>sudo</code>, vom Menschen eingetippt. <span class="st st-plan">geplant</span>: der Guide unter einer eigenen Benutzer-ID, sodass kein Prozess von ihm den Dialog beantworten kann, und eine Richtlinie, die der Mensch für kleine umkehrbare Änderungen schreibt.</li>
     <li><strong>Umschalten.</strong> <pre><span class="p">$ </span>sudo nixos-rebuild switch --flake ~/nixos-config#nixos</pre> Es setzt zuerst den Standard beim Start und aktiviert danach, sodass das System teilweise umgeschaltet zurückbleibt, wenn die Aktivierung auf halbem Weg fehlschlägt; die selbständige Rückkehr ist geplant (eine Zustandsprüfung und das Boot-Counting von systemd, auf dem Referenz-Laptop nicht aktiviert).</li>
     <li><strong>Prüfen.</strong> Auf dem Referenz-Laptop prüft der Agent das Ergebnis dann so, wie ein Mensch es täte: Er schaut sich einen Screenshot an.</li>
     <li><strong>Rückgängig.</strong> Ein Schritt, solange die vorherige Generation existiert (der Referenz-Laptop behält zwei Wochen). Er bringt das System zurück, nicht deine Dateien, App-Daten oder irgendetwas, das verschickt wurde: <pre><span class="p">$ </span>sudo nixos-rebuild switch --rollback</pre></li>
   </ol>
   <h3>Was keine Richtlinie vorab genehmigen kann</h3>
   <p>Daten löschen, Geld ausgeben, Nachrichten senden oder im Namen des Menschen veröffentlichen, Guthaben oder Schlüssel bewegen. Jedes davon braucht ein ausdrückliches Ja, jedes Mal. Geh davon aus, dass der Guide sich von dem täuschen lassen kann, was er liest (Webseiten, Mails, Dateien, die Ausgabe von Programmen). Das Entwurfsziel ist, dass ein getäuschter Guide nur vorschlagen kann: Ein Vorschlag, der auf etwas zurückgeht, das er gelesen hat, wird markiert, braucht immer ein Ja und kann weder Daten noch Geld noch Nachrichten anrühren. <span class="st st-plan">geplant</span></p>
-  <p>Das Fenster, mit Stimme, ist <span class="st st-plan">geplant</span>. Die Simulation auf <a href="de/guide.html#try">der Seite des Guides</a> geht dieselben Schritte durch.</p>
+  <p>Virgils Fenster, mit Stimme, <span class="st st-today">funktioniert heute</span> für die Einstellungen, Stimmungen, Apps und die Zeitzone, die er kennt. Die Simulation auf <a href="de/guide.html#try">der Seite des Guides</a> geht dieselben Schritte für andere Änderungen durch.</p>
 </section>
 
 <section id="troubleshooting" data-index="Fehlerbehebung" aria-labelledby="troubleshooting-title">
@@ -379,7 +379,7 @@ nix.extraOptions = "builders-use-substitutes = true";</pre>
   <dl class="kv">
     <dt>der Laptop geht verloren oder wird gestohlen</dt><dd>Die Festplatte ist verschlüsselt, und ihre Schlüssel lassen sich anderswo widerrufen; jeder neue Laptop wird aus dem flake zum selben Rechner, mit Geheimnissen und Dateien aus Ende-zu-Ende-verschlüsselten Backups, aufbewahrt, wo du willst. <span class="st st-today">Festplattenverschlüsselung: funktioniert heute</span> <span class="st st-plan">Geheimnisse, Backup, Widerruf: geplant</span></dd>
     <dt>der Laptop ist schwach</dt><dd>Schwere Arbeit geht über Nix Remote Builders an deine grösseren Rechner (<a href="de/manual.html#compute">unten</a>). <span class="st st-plan">geführt: geplant</span></dd>
-    <dt>du bist nicht technisch</dt><dd>Frag den Guide in einfachen Worten; er sagt dir in einem Satz, was sich geändert hat, und nimmt das System zurück, wenn es dir nicht gefällt (deine Dateien und App-Daten gehören nicht dazu). <span class="st st-today">Rollback: funktioniert heute</span> <span class="st st-plan">das Fenster: geplant</span></dd>
+    <dt>du bist nicht technisch</dt><dd>Drück Meta+Space und frag Virgil in einfachen Worten; die Einstellung ändert sich, während du zuschaust, und Undo stellt sie zurück. Auch eine Systemänderung lässt sich zurücknehmen (deine Dateien und App-Daten gehören nicht dazu). <span class="st st-today">funktioniert heute</span></dd>
     <dt>du entwickelst Software</dt><dd>Jeder grosse Coding-Agent vorinstalliert; <code>nix develop</code> gibt jedem Projekt seine exakte Toolchain; dein Rechner ist ein Repository, das du diffen, prüfen und teilen kannst. <span class="st st-today">funktioniert heute</span></dd>
     <dt>du baust Roboter</dt><dd>ROS 2 über <a href="https://github.com/lopsided98/nix-ros-overlay">nix-ros-overlay</a>, festgehalten und reproduziert wie der Laptop. ROS 2 zielt zuerst auf Ubuntu (<a href="https://www.ros.org/reps/rep-2000.html">REP 2000</a>). <span class="st st-plan">Profil: geplant</span></dd>
     <dt>du besitzt Bitcoin</dt><dd>Schlüssel verlassen nie einen Rechner, den du kontrollierst, und nichts telefoniert nach Hause. <a href="https://bitcoincore.org/">Bitcoin Core</a> lässt sich heute im flake deklarieren; ein fertiges Profil mit Node und Wallet ist eine <span class="st st-idea">Idee</span>.</dd>
@@ -432,7 +432,7 @@ nix.extraOptions = "builders-use-substitutes = true";</pre>
         <details><summary>Und wenn ich gar keine KI will?</summary>
           <div><p>Dann benutz sie nicht. Ohne Key und ohne gehostetes Modell (gehostete Modelle sind optional) ist das System ohne KI voll benutzbar: Darunter ist es NixOS und KDE Plasma, und jede App funktioniert für sich.</p></div></details>
         <details><summary>Ist es sicher, einer KI echte Macht über meinen Computer zu geben?</summary>
-          <div><p>Genau darum baut es auf Nix. Noch nicht, und das sagen wir auch. Der Entwurf: Der Guide verändert das System nur, indem er eine Textdatei bearbeitet, baut die Änderung, erklärt sie und wartet auf dein Ja; er wird einen Zustimmungsschritt hinzufügen, den das Konto des Agenten nicht erfüllen kann. Heute ist die einzige Schranke das <code>sudo</code>-Passwort des Besitzers, und das Konto auf dem Referenz-Laptop hat zwei weitere Wege zu root, die zuerst geschlossen werden müssen. Eine Systemänderung lässt sich zurücknehmen, solange die frühere Generation existiert; Dateien, Nachrichten und Zahlungen nicht, und sie brauchen jedes Mal dein ausdrückliches Ja.</p></div></details>
+          <div><p>Genau darum baut es auf Nix. Noch nicht, und das sagen wir auch. Der Entwurf: Der Guide verändert das System nur, indem er eine Textdatei bearbeitet, baut die Änderung, erklärt sie und wartet auf dein Ja. Virgil schaltet erst nach dem Passwort des Besitzers um, das der eigene Dialog des Systems abfragt; ein Agent in einem Terminal erst nach <code>sudo</code>. Den Guide unter seiner eigenen Benutzer-ID laufen zu lassen, damit nichts von ihm diesen Dialog beantworten kann, ist geplant, und das Konto auf dem Referenz-Laptop hat zwei weitere Wege zu root, die zuerst geschlossen werden müssen. Eine Systemänderung lässt sich zurücknehmen, solange die frühere Generation existiert; Dateien, Nachrichten und Zahlungen nicht, und sie brauchen jedes Mal dein ausdrückliches Ja.</p></div></details>
         <details><summary>Ist es kostenlos? Bleibt es kostenlos?</summary>
           <div><p>Das System wird Open Source sein; seine Lizenz ist noch nicht gewählt. Es ist voll benutzbar, ohne zu bezahlen. Die vorgeschlagene bezahlte Schicht sind Dienste, deren Betrieb Geld kostet: Inferenz, verschlüsselter Speicher, Rechenleistung, Support. Fünf Regeln halten sie ehrlich, angefangen mit: Nichts im System wird beschnitten, um sie zu verkaufen. Die Preise sind nicht entschieden.</p></div></details>
         <details><summary>Warum gibt es proprietäre Apps in einem freien System?</summary>
@@ -442,7 +442,7 @@ nix.extraOptions = "builders-use-substitutes = true";</pre>
         <details><summary>Warum «Reinkarnation»?</summary>
           <div><p>Weil ein Laptop ein Körper ist und die Konfiguration der Rest. Verlier den Körper, nimm einen neuen, und er wacht als er selbst auf: die Konfiguration aus dem flake, verschlüsselte Geheimnisse und ein verschlüsseltes Backup deiner Dateien, gespeichert, wo du entscheidest. Aus dem flake neu zu bauen funktioniert heute, im Prinzip; Geheimnisse und Backup sind geplant.</p></div></details>
         <details><summary>Woher hat die Website ihre Schriften, ihren Himmel und ihre Musik?</summary>
-          <div><p>Von sich selbst. Drei offene Schriften, ein Skript, das den Himmel aus deiner Uhr und deiner Zeitzone berechnet, das Wetter von ihrem eigenen Server und 78 Aufnahmen, die nur spielen, wenn du auf Play drückst. Keine Anfragen an Dritte, keine Tracker, keine Cookies. Die Website hält sich an das, was sie sagt.</p></div></details>
+          <div><p>Von sich selbst. Drei offene Schriften, ein Skript, das den Himmel aus deiner Uhr und deiner Zeitzone berechnet, das Wetter von ihrem eigenen Server und 74 Aufnahmen, die nur spielen, wenn du auf Play drückst. Keine Anfragen an Dritte, keine Tracker, keine Cookies. Die Website hält sich an das, was sie sagt.</p></div></details>
         <details><summary>Wer baut es?</summary>
           <div><p>Eine Person, wobei KI-Agenten einen Grossteil der Arbeit auf dem Referenz-Laptop machen, genau so, wie es der Guide tun wird. Jede Entscheidung ist mit Datum und Urheber aufgeschrieben.</p></div></details>
       </div>
@@ -459,7 +459,7 @@ nix.extraOptions = "builders-use-substitutes = true";</pre>
     <dt>js/sky.js</dt><dd>der echte Himmel, mit benannten Figuren und Molekülen</dd>
     <dt>js/bio.js</dt><dd>die Zeichnungen: Knochen, Chrom und Silizium, in deinem Browser gezeichnet</dd>
     <dt>js/demos.js</dt><dd>die Generationen und der Guide, simuliert</dd>
-    <dt>js/music.js</dt><dd>78 Aufnahmen in vier Stimmungen (Nacht, Morgen, Regen, Tief), jeden Tag in anderer Reihenfolge, nur auf Wunsch; Nachweise in <code>audio/CREDITS.txt</code></dd>
+    <dt>js/music.js</dt><dd>74 Aufnahmen in vier Stimmungen (Nacht, Morgen, Regen, Tief), jeden Tag in anderer Reihenfolge, nur auf Wunsch; Nachweise in <code>audio/CREDITS.txt</code></dd>
     <dt>img/sky/</dt><dd>Standbilder, gerendert mit dem eigenen Vorschauwerkzeug des Hintergrundbilds</dd>
     <dt>scripts/check-assets.mjs</dt><dd>schlägt fehl, wenn irgendeine Seite auf eine Datei oder einen Anker zeigt, der nicht da ist</dd>
   </dl>

@@ -1,7 +1,7 @@
 Music on this site
 ==================
 
-78 recordings. Most are public-domain compositions (Bach, Satie, Chopin, Debussy,
+74 recordings. Most are public-domain compositions (Bach, Satie, Chopin, Debussy,
 Grieg, Schubert, Suk, Gesualdo, Tallis, Ravel and others), some in recordings from
 before 1926 that are themselves in the public domain; the pieces by Scott Buckley,
 Chris Zabriskie and Lee Rosevere are their own compositions, shared under CC BY 4.0.
@@ -298,13 +298,6 @@ hildegard-o-frondens-virga.mp3
   Note: the applause at the end of the recording was cut.
   Source: https://commons.wikimedia.org/wiki/File:O_frondens.ogg
 
-notre-dame-breves-dies-hominis.mp3
-  Notre-Dame school (Léonin or Pérotin), conductus "Breves dies hominis" (c. 1200)
-  Sung live by Makemi (Wikimedia Commons user)
-  Licence: public domain (released by the performer, PD-self; composition PD-old)
-  Note: the applause at the end of the recording was cut.
-  Source: https://commons.wikimedia.org/wiki/File:Breves_dies_hominis.ogg
-
 tallis-lamentations-1.mp3
   Thomas Tallis, Lamentations of Jeremiah I ("Incipit lamentatio")
   Performed by The Tudor Consort, Wellington (album "Live in Concert", Free Music
@@ -451,14 +444,6 @@ fisk-swing-low-sweet-chariot.mp3
   Note: band-limited to 50 Hz - 5 kHz to soften the surface noise of the disc.
   Source: https://archive.org/details/loc-jukebox-128141-swing-low-sweet-chariot
 
-lua-kaili-kilima-waltz.mp3
-  "Kilima Waltz", traditional Hawaiian (no composer credited)
-  Played by Pale K. Lua and David K. Kaili, Hawaiian guitars (Victor, recorded
-  1914-12-18; Library of Congress National Jukebox)
-  Licence: public domain (recording published 1914/1915)
-  Note: band-limited to 50 Hz - 5 kHz to soften the surface noise of the disc.
-  Source: https://archive.org/details/loc-jukebox-11886-kilima-waltz
-
 sergo-tel-duduk-improvisation.mp3
   SERGO.TEL, "duduk-improvisation2" (album "April", Jamendo, 2010)
   Performed by SERGO.TEL, duduk
@@ -490,15 +475,6 @@ joseph-c-smith-rose-room.mp3
   Note: band-limited to 50 Hz - 5 kHz to soften the surface noise of the disc.
   Source: https://archive.org/details/loc-jukebox-29018-rose-room
 
-georgians-old-fashioned-love.mp3
-  James P. Johnson (music) and Cecil Mack (words), "Old Fashioned Love" (1923),
-  instrumental
-  Played by The Georgians, Frank Guarente, leader (Columbia, matrix 81361, recorded
-  1923-11-17; Library of Congress National Jukebox)
-  Licence: public domain (recording published 1923; composer died 1955, lyricist 1944)
-  Note: band-limited to 50 Hz - 5 kHz to soften the surface noise of the disc.
-  Source: https://archive.org/details/loc-jukebox-672187-old-fashioned-love
-
 ferera-franchini-till-we-meet-again.mp3
   Richard A. Whiting (music) and Raymond B. Egan (words), "Till We Meet Again" (1918),
   instrumental
@@ -507,14 +483,6 @@ ferera-franchini-till-we-meet-again.mp3
   Licence: public domain (recording published 1920; composer died 1938, lyricist 1952)
   Note: band-limited to 50 Hz - 5 kHz to soften the surface noise of the disc.
   Source: https://archive.org/details/loc-jukebox-663517-till-we-meet-again
-
-louise-ferera-moe-uhane-waltz.mp3
-  "Moe Uhane Waltz", Hawaiian (no composer credited)
-  Played by Helen Louise and Frank Ferera, Hawaiian guitars (Victor, recorded
-  1915-10-05; Library of Congress National Jukebox)
-  Licence: public domain (recording published 1915/1916)
-  Note: band-limited to 50 Hz - 5 kHz to soften the surface noise of the disc.
-  Source: https://archive.org/details/loc-jukebox-15050-moe-uhane-waltz
 
 scott-buckley-cirrus.mp3
   Scott Buckley, Cirrus (2023)

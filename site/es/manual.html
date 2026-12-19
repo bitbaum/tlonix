@@ -85,7 +85,7 @@
 
 <section id="install" data-index="Instalar" aria-labelledby="install-title">
   <h2 id="install-title"><span class="n">01 · <span class="st st-today">funciona hoy, en NixOS</span></span>Instalar Tlonix 0.1</h2>
-  <p class="lead">La primera versión que cualquiera puede instalar. Es un aspecto y una base sobre NixOS: todavía no hay imagen de instalación ni guía incluido. La página paso a paso es <a href="es/install.html">Instalar</a>.</p>
+  <p class="lead">La primera versión que cualquiera puede instalar. Es un aspecto, una base y Virgil, el guía, sobre NixOS: todavía no hay imagen de instalación. La página paso a paso es <a href="es/install.html">Instalar</a>.</p>
   <h3>En NixOS</h3>
   <p>Instala NixOS 26.11 desde la <a href="https://nixos.org/download/">imagen oficial</a> y luego:</p>
 <pre><span class="p">$ </span>cd /etc/nixos
@@ -210,21 +210,21 @@ home-manager.backupFileExtension = "hm-bak";</pre>
 
 <section id="change-loop" data-index="Ciclo de cambio" aria-labelledby="loop-title">
   <h2 id="loop-title"><span class="n">06 · <span class="st st-hand">funciona hoy, a mano</span></span>El ciclo de cambio, como comandos</h2>
-  <p class="lead">Lo que el guía hará en una ventana lo hace hoy un agente en una terminal en el portátil de referencia. Estos son los pasos y lo que ejecuta cada uno.</p>
+  <p class="lead">Virgil ejecuta estos pasos para las aplicaciones y la zona horaria. Para cualquier otro cambio, los ejecuta un agente en una terminal en el portátil de referencia. Estos son los pasos y lo que ejecuta cada uno.</p>
   <ol>
     <li><strong>Intención.</strong> Una frase, por voz o por texto. No se ejecuta nada.</li>
     <li><strong>Plan.</strong> Una edición del flake, y nada más. El cambio es un diff que una persona puede leer. <pre><span class="p">$ </span>git -C ~/nixos-config diff</pre></li>
     <li><strong>Construir.</strong> Construye el nuevo sistema sin activarlo. Si la evaluación o la construcción fallan, el sistema en ejecución no se ha tocado. Una construcción demuestra que el cambio se construye, no que funcione. Después compara las dos clausuras, paquete por paquete. <pre><span class="p">$ </span>nixos-rebuild build --flake ~/nixos-config#nixos
 <span class="p">$ </span>nix store diff-closures /run/current-system ./result</pre></li>
     <li><strong>Explicar.</strong> Una o dos frases sencillas sobre lo que va a cambiar; el diff y la diferencia de clausura a un clic.</li>
-    <li><strong>Aprobar.</strong> Hoy: <code>sudo</code>, tecleado por la persona. <span class="st st-plan">planeado</span>: un diálogo de polkit que el proceso del guía no tiene derecho a responder, con una política que la persona escribe para cambios pequeños y reversibles.</li>
+    <li><strong>Aprobar.</strong> Virgil: la contraseña de la persona, que el sistema pide a través de <code>run0</code>; él nunca tiene root. Un agente en una terminal: <code>sudo</code>, tecleado por la persona. <span class="st st-plan">planeado</span>: el guía con su propio id de usuario, para que ningún proceso suyo pueda responder al diálogo, y una política que la persona escribe para cambios pequeños y reversibles.</li>
     <li><strong>Cambiar.</strong> <pre><span class="p">$ </span>sudo nixos-rebuild switch --flake ~/nixos-config#nixos</pre> Primero fija el arranque por defecto y después activa, así que si la activación falla a medias el sistema queda cambiado en parte; volver por sí solo está planeado (una comprobación de salud, y el conteo de arranques de systemd, no activado en el portátil de referencia).</li>
     <li><strong>Comprobar.</strong> En el portátil de referencia, el agente comprueba después el resultado como lo haría una persona: mira una captura de pantalla.</li>
     <li><strong>Deshacer.</strong> Un paso, mientras exista la generación anterior (el portátil de referencia conserva dos semanas). Devuelve el sistema, no tus archivos, los datos de las aplicaciones ni nada enviado: <pre><span class="p">$ </span>sudo nixos-rebuild switch --rollback</pre></li>
   </ol>
   <h3>Lo que ninguna política puede aprobar de antemano</h3>
   <p>Borrar datos, gastar dinero, enviar mensajes o publicar en nombre de la persona, mover fondos o claves. Cada cosa necesita un sí explícito, cada vez. Hay que suponer que el guía puede ser engañado por lo que lee (páginas web, correo, archivos, la salida de programas). El objetivo del diseño es que un guía engañado solo pueda proponer: una propuesta que se remonta a algo que leyó queda marcada, siempre necesita un sí y no puede tocar datos, dinero ni mensajes. <span class="st st-plan">planeado</span></p>
-  <p>La ventana, con voz, está <span class="st st-plan">planeada</span>. La simulación de <a href="es/guide.html#try">la página del guía</a> recorre los mismos pasos.</p>
+  <p>La ventana de Virgil, con voz, <span class="st st-today">funciona hoy</span> para los ajustes, ambientes, aplicaciones y zona horaria que conoce. La simulación de <a href="es/guide.html#try">la página del guía</a> recorre los mismos pasos para otros cambios.</p>
 </section>
 
 <section id="troubleshooting" data-index="Solución de problemas" aria-labelledby="troubleshooting-title">
@@ -379,7 +379,7 @@ nix.extraOptions = "builders-use-substitutes = true";</pre>
   <dl class="kv">
     <dt>pierdes o te roban el portátil</dt><dd>El disco está cifrado y sus claves se pueden revocar desde otro sitio; cualquier portátil nuevo se convierte en la misma máquina a partir del flake, con los secretos y los archivos de copias de seguridad cifradas de extremo a extremo guardadas donde elijas. <span class="st st-today">cifrado de disco: funciona hoy</span> <span class="st st-plan">secretos, copia de seguridad, revocación: planeado</span></dd>
     <dt>el portátil es modesto</dt><dd>El trabajo pesado va a tus máquinas más grandes mediante los constructores remotos de Nix (<a href="es/manual.html#compute">abajo</a>). <span class="st st-plan">guiado: planeado</span></dd>
-    <dt>no eres técnico</dt><dd>Pídeselo al guía con palabras sencillas; te dice en una frase qué cambió y devuelve el sistema a como estaba si no te gusta (tus archivos y los datos de las aplicaciones no forman parte de eso). <span class="st st-today">reversión: funciona hoy</span> <span class="st st-plan">la ventana: planeado</span></dd>
+    <dt>no eres técnico</dt><dd>Pulsa Meta+Space y pídeselo a Virgil con palabras sencillas; el ajuste cambia mientras miras, y Undo lo devuelve a como estaba. Un cambio del sistema también se puede deshacer (tus archivos y los datos de las aplicaciones no forman parte de eso). <span class="st st-today">funciona hoy</span></dd>
     <dt>desarrollas software</dt><dd>Todos los agentes de programación importantes preinstalados; <code>nix develop</code> da a cada proyecto su toolchain exacta; tu máquina es un repositorio que puedes comparar, revisar y compartir. <span class="st st-today">funciona hoy</span></dd>
     <dt>construyes robots</dt><dd>ROS 2 mediante <a href="https://github.com/lopsided98/nix-ros-overlay">nix-ros-overlay</a>, fijado y reproducido como el portátil. ROS 2 apunta primero a Ubuntu (<a href="https://www.ros.org/reps/rep-2000.html">REP 2000</a>). <span class="st st-plan">perfil: planeado</span></dd>
     <dt>tienes bitcoin</dt><dd>Las claves nunca salen de una máquina que controlas, y nada envía datos a casa. <a href="https://bitcoincore.org/">Bitcoin Core</a> se puede declarar hoy en el flake; un perfil listo de nodo y monedero es una <span class="st st-idea">idea</span>.</dd>
@@ -432,7 +432,7 @@ nix.extraOptions = "builders-use-substitutes = true";</pre>
         <details><summary>¿Y si no quiero nada de IA?</summary>
           <div><p>Entonces no la uses. Sin clave y sin modelo alojado (los modelos alojados son opcionales), el sistema es totalmente utilizable sin IA: por debajo es NixOS y KDE Plasma, y cada aplicación funciona por sí sola.</p></div></details>
         <details><summary>¿Es seguro dar a una IA poder real sobre mi computadora?</summary>
-          <div><p>Para eso se construye sobre Nix. Todavía no, y lo decimos. El diseño: el guía cambia el sistema solo editando un archivo de texto, construye el cambio, lo explica y espera tu sí; añadirá un paso de aprobación que la cuenta del agente no pueda satisfacer. Hoy la única barrera es la contraseña de <code>sudo</code> del propietario, y la cuenta del portátil de referencia tiene otras dos vías hacia root que hay que cerrar primero. De un cambio del sistema se puede volver atrás mientras exista la generación anterior; de los archivos, mensajes y pagos no, y necesitan tu sí explícito cada vez.</p></div></details>
+          <div><p>Para eso se construye sobre Nix. Todavía no, y lo decimos. El diseño: el guía cambia el sistema solo editando un archivo de texto, construye el cambio, lo explica y espera tu sí. Virgil cambia solo después de la contraseña del propietario, que pide el propio diálogo del sistema; un agente en una terminal, solo después de <code>sudo</code>. Ejecutar el guía con su propio identificador de usuario, para que nada suyo pueda responder a ese diálogo, está planeado, y la cuenta del portátil de referencia tiene otras dos vías hacia root que hay que cerrar primero. De un cambio del sistema se puede volver atrás mientras exista la generación anterior; de los archivos, mensajes y pagos no, y necesitan tu sí explícito cada vez.</p></div></details>
         <details><summary>¿Es gratis? ¿Seguirá siéndolo?</summary>
           <div><p>El sistema será de código abierto; su licencia aún no está elegida. Es totalmente utilizable sin pagar. La capa de pago propuesta son servicios que cuestan dinero mantener: inferencia, almacenamiento cifrado, cómputo, soporte. Cinco reglas la mantienen honesta, empezando por esta: nada en el sistema se limita para venderlos. Los precios no están decididos.</p></div></details>
         <details><summary>¿Por qué hay aplicaciones privativas en un sistema libre?</summary>
@@ -442,7 +442,7 @@ nix.extraOptions = "builders-use-substitutes = true";</pre>
         <details><summary>¿Por qué «reencarnación»?</summary>
           <div><p>Porque un portátil es un cuerpo y la configuración es el resto. Pierdes el cuerpo, tomas uno nuevo y despierta siendo él mismo: la configuración desde el flake, los secretos cifrados y una copia de seguridad cifrada de tus archivos, guardada donde tú decidas. Reconstruir a partir del flake funciona hoy, en principio; los secretos y la copia de seguridad están planeados.</p></div></details>
         <details><summary>¿De dónde saca el sitio web sus fuentes, su cielo y su música?</summary>
-          <div><p>De sí mismo. Tres fuentes abiertas, un script que calcula el cielo a partir de tu reloj y tu zona horaria, el tiempo desde su propio servidor y 78 grabaciones que solo suenan si pulsas reproducir. Sin peticiones a terceros, sin rastreadores, sin cookies. El sitio practica lo que dice.</p></div></details>
+          <div><p>De sí mismo. Tres fuentes abiertas, un script que calcula el cielo a partir de tu reloj y tu zona horaria, el tiempo desde su propio servidor y 74 grabaciones que solo suenan si pulsas reproducir. Sin peticiones a terceros, sin rastreadores, sin cookies. El sitio practica lo que dice.</p></div></details>
         <details><summary>¿Quién lo está construyendo?</summary>
           <div><p>Una persona, con agentes de IA que hacen gran parte del trabajo en el portátil de referencia, exactamente como lo hará el guía. Cada decisión queda escrita con su fecha y quién la tomó.</p></div></details>
       </div>
@@ -459,7 +459,7 @@ nix.extraOptions = "builders-use-substitutes = true";</pre>
     <dt>js/sky.js</dt><dd>el cielo real, con figuras y moléculas con nombre</dd>
     <dt>js/bio.js</dt><dd>los dibujos: hueso, cromo y silicio, dibujados en tu navegador</dd>
     <dt>js/demos.js</dt><dd>las generaciones y el guía, simulados</dd>
-    <dt>js/music.js</dt><dd>78 grabaciones en cuatro estados de ánimo (Noche, Mañana, Lluvia, Profundo), en un orden distinto cada día, solo si lo pides; créditos en <code>audio/CREDITS.txt</code></dd>
+    <dt>js/music.js</dt><dd>74 grabaciones en cuatro estados de ánimo (Noche, Mañana, Lluvia, Profundo), en un orden distinto cada día, solo si lo pides; créditos en <code>audio/CREDITS.txt</code></dd>
     <dt>img/sky/</dt><dd>imágenes fijas renderizadas con la propia herramienta de vista previa del fondo de pantalla</dd>
     <dt>scripts/check-assets.mjs</dt><dd>falla si alguna página apunta a un archivo o un ancla que no existe</dd>
   </dl>

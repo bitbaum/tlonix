@@ -63,12 +63,13 @@
 <section id="what" aria-labelledby="what-title" data-index="Ce qu&#x27;est la 0.1">
   <div class="wrap">
     <div class="sh reveal"><span class="n">01</span><span class="t">Ce qu'est la 0.1, et ce qu'elle n'est pas</span><span class="rule"></span></div>
-    <h2 class="title reveal" id="what-title">Le bureau et le ciel. <span class="soft">Pas encore le guide.</span></h2>
+    <h2 class="title reveal" id="what-title">Le bureau, le ciel <span class="soft">et un guide à une touche de distance.</span></h2>
     <div class="inst-two reveal">
       <div>
         <h3>Ce que vous obtenez</h3>
         <ul class="inst-list">
           <li><span class="st st-today">fonctionne aujourd'hui</span><b>Tout <span data-os></span>, sur NixOS.</b> Trois lignes transforment un ordinateur sous NixOS en <span data-os></span> : le bureau KDE Plasma 6, le ciel en fond d'écran, et des couleurs claires le jour et sombres la nuit, changées selon le soleil.</li>
+          <li><span class="st st-today">fonctionne aujourd'hui</span><b>Virgil, le guide.</b> Meta+Space ouvre une petite fenêtre : dites ou touchez ce que vous voulez, et le bureau change sous vos yeux. Il modifie les 32 réglages qu'il connaît et installe des applications, rien d'autre, et rien dans le système sans votre mot de passe. <a href="fr/guide.html">Le guide</a>.</li>
           <li><span class="st st-today">fonctionne aujourd'hui</span><b>Le ciel seul.</b> Le fond d'écran fonctionne sur n'importe quel Linux doté d'un bureau Plasma 6. Il dessine le Soleil, la Lune, les étoiles et la météo au-dessus de l'endroit où vous êtes.</li>
         </ul>
       </div>
@@ -76,7 +77,6 @@
         <h3>Ce qu'elle n'est pas, pas encore</h3>
         <ul class="inst-list">
           <li><span class="st st-plan">prévu</span><b>Pas d'image d'installation.</b> Vous ne pouvez pas mettre <span data-os></span> sur une clé USB et l'installer sur un ordinateur vierge. Vous installez d'abord NixOS, avec l'installateur de NixOS lui-même, puis vous ajoutez <span data-os></span>.</li>
-          <li><span class="st st-plan">prévu</span><b>Pas de guide.</b> La 0.1 ne vous parle pas et ne fait rien en votre nom.</li>
           <li><b>Pas d'applications supplémentaires.</b> Elle n'apporte rien au-delà de ce qu'apporte Plasma.</li>
           <li><b>Pas encore de licence.</b> Elle est en cours de décision ; d'ici là, le dépôt n'en porte aucune.</li>
         </ul>
@@ -123,7 +123,9 @@ tlonix.enable = true;                         # in your configuration</code></pr
         <li><code>tlonix.sky.location = { latitude = 38.7; longitude = -9.1; };</code> indique où se trouve le ciel. Sans lui, le lieu est la ville qui donne son nom à votre fuseau horaire. Il est utilisé arrondi à 0,1 degré, une maille d'environ onze kilomètres de large, quelle que soit la précision avec laquelle vous l'écrivez.</li>
         <li><code>tlonix.sky.weather.enable = false;</code> désactive la météo, et avec elle le seul appel réseau que fait <span data-os></span>.</li>
         <li><code>tlonix.look.enable = false;</code> garde votre propre bureau et ne prend que les réglages de base.</li>
-        <li><code>tlonix.ai.local.enable = true;</code> lance Ollama, un service pour modèles de langage sur votre propre machine. Désactivé par défaut, il ne télécharge aucun modèle, et rien dans la 0.1 ne l'utilise.</li>
+        <li><code>tlonix.ai.local.enable = true;</code> exécute un modèle de langage sur votre propre machine (Ollama), pour les souhaits adressés à Virgil dans vos propres mots. Désactivé par défaut ; l'activer télécharge le modèle, environ un gigaoctet, une fois.</li>
+        <li><code>tlonix.guide.enable = false;</code> supprime Virgil.</li>
+        <li><code>tlonix.guide.voice.enable = true;</code> vous permet de parler à Virgil. La parole est transformée en texte sur votre machine ; la construction télécharge une fois le modèle de reconnaissance vocale (148 Mo).</li>
       </ul>
     </div></details>
   </div>

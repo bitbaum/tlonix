@@ -71,6 +71,10 @@ const nextConfig: NextConfig = {
       { source: "/:path*", headers: SECURITY_HEADERS },
       // When two rules set one header the later rule wins.
       { source: "/ask/embed", headers: EMBED_SECURITY_HEADERS },
+      {
+        source: "/log.xml",
+        headers: [{ key: "Content-Type", value: "application/atom+xml; charset=utf-8" }],
+      },
       { source: SITE_FILE, headers: [{ key: "Cache-Control", value: CACHE_ASSET }] },
       { source: "/", headers: [{ key: "Cache-Control", value: CACHE_PAGE }] },
       { source: PAGE, headers: [{ key: "Cache-Control", value: CACHE_PAGE }] },
