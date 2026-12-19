@@ -46,6 +46,9 @@ importers:
         specifier: ^4.6.6
         version: 4.6.7
     devDependencies:
+      '@bitbaum/sciencekit':
+        specifier: ^0.1.0
+        version: 0.1.0
       '@types/node':
         specifier: ^26.6.5
         version: 26.6.12
@@ -178,6 +181,10 @@ packages:
     peerDependenciesMeta:
       nodemailer:
         optional: true
+
+  '@bitbaum/sciencekit@0.1.0':
+    resolution: {integrity: sha512-sq7Y7i7cVhVQQ7SqqEGXgWYBXZ0FaxTEbMcIdNvAXz55ILoXm6gduF020F4zgneV2cZ4+gAm+/JIzE4A3JV0eA==}
+    engines: {node: '>=20'}
 
   '@bitbaum/threadkit@0.1.3':
     resolution: {integrity: sha512-jkQLAEey2OQiCrC6IEi1w71ADVBjutYIfRtXCm2JZiqKd/jUyRkd0+8aY42gHRWm1GfYTLUHEzx3d7ChuNz9aQ==}
@@ -3071,6 +3078,8 @@ snapshots:
   '@bitbaum/limitkit@0.2.2': {}
 
   '@bitbaum/mail-kit@0.4.1': {}
+
+  '@bitbaum/sciencekit@0.1.0': {}
 
   '@bitbaum/threadkit@0.1.3': {}
 
