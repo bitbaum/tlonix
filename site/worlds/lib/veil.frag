@@ -8,7 +8,7 @@ vec4 world(vec2 uv) {
     vec3 tint = uAmbient * 2.2 + uSkyHorizon * 0.6 + vec3(0.02);
     if (uRain > 0.01) {
         for (int i = 0; i < 3; i++) {
-            float fi = float(i), sc = 26.0 + 20.0 * fi, sp = 2.6 + 0.9 * fi;
+            float fi = float(i), sc = 26.0 + 20.0 * fi, sp = 0.95 + 0.32 * fi;   // slow rain: a streak takes four to seven seconds to cross the frame
             vec2 q = vec2(p.x + p.y * (0.1 + 0.5 * uWind.x), p.y) * vec2(sc, sc * 0.16);
             q.y += uTime * sp + fi * 7.3;
             vec2 id = floor(q), f = fract(q);

@@ -111,8 +111,7 @@ const mulT = (M, v) => [M[0][0] * v[0] + M[1][0] * v[1] + M[2][0] * v[2], M[0][1
       for (let o = 0; o + 7 <= buf.byteLength; o += 7) {
         if (dv.getUint8(o + 6) & 1) continue; // drawn by its figure
         const ra = (dv.getUint16(o, true) / 65536) * 360, dec = (dv.getInt16(o + 2, true) / 32767) * 90, mag = dv.getInt8(o + 4) / 10, b8 = dv.getInt8(o + 5);
-        const a = 0.2 + 0.8 * Math.min(1, Math.max(0, (6.5 - mag) / 6)) ** 1.3; // the faintest still a visible point on a dark sky
-        out.push({ v: eqVec(ra, dec), a, s: mag < 1.5 ? 1.25 : 1, c: bvColour(b8 === 127 ? 0.6 : b8 / 40) });
+        out.push({ v: eqVec(ra, dec), mag, c: bvColour(b8 === 127 ? 0.6 : b8 / 40) });
       }
       field = out;
     }).catch(() => {});
@@ -127,7 +126,7 @@ const mulT = (M, v) => [M[0][0] * v[0] + M[1][0] * v[1] + M[2][0] * v[2], M[0][1
     for (let i = 0; i < 16000; i++) {
       let l; do { l = (r() * 2 - 1) * Math.PI; } while (r() > 0.35 + 0.65 * Math.exp(-((l / 1.1) ** 2)));
       const b = gauss() * (0.06 + 0.06 * Math.exp(-((l / 0.6) ** 2)));
-      dust.push({ v: mulT(EG, [Math.cos(b) * Math.cos(l), Math.cos(b) * Math.sin(l), Math.sin(b)]), a: 0.04 + 0.12 * r() ** 3, s: 0.55, c: r() < 0.12 ? [255, 221, 186] : [236, 240, 255] });
+      dust.push({ v: mulT(EG, [Math.cos(b) * Math.cos(l), Math.cos(b) * Math.sin(l), Math.sin(b)]), a: 0.03 + 0.08 * r() ** 3, s: 0.55, c: r() < 0.12 ? [255, 221, 186] : [236, 240, 255] });
     }
   }
   const catalog = FIGURES.map((f) => ({ ...f, v: f.s.map(([ra, dec, mag, bv]) => ({ v: eqVec(ra, dec), mag, c: bvColour(bv) })) }));
@@ -382,22 +381,26 @@ const mulT = (M, v) => [M[0][0] * v[0] + M[1][0] * v[1] + M[2][0] * v[2], M[0][1
       c.restore();
     }
 
-    // star dust, fixed to the sky: light by night, ink by day (only the brighter ones)
+    // how far a star of this magnitude has come out in the twilight, 0 to 1: the brightest first
+    const starOn = (mag) => smooth(SKY.stars.appear(mag), SKY.stars.appear(mag) + SKY.stars.fade, S.dark);
+    // the catalogue's stars and the Milky Way's grain, fixed to the sky; only by night
     function paintStars() {
       const c = fctx;
       c.setTransform(dpr, 0, 0, dpr, 0, 0);
       if (!field.length) loadField(() => { if (!signal.aborted && W) render(); });
       for (const [list, every] of [[dust, (rich ? 1 : 2) * (quick ? 4 : 1)], [field, quick ? 3 : 1]]) {
         for (let i = 0; i < list.length; i += every) {
-          const s = list[i];
-          if (day || S.dark < 1 - s.a * 1.25) continue;
+          const s = list[i], star = s.mag != null;
+          if (day) continue;
+          const on = star ? starOn(s.mag) : smooth(1 - s.a * 1.25, 1.1 - s.a * 1.25, S.dark);
+          if (on <= 0) continue;
           const h = toHor(s.v, S); if (h[2] < 0) continue;
           const q = project(h, cam); if (!q || q.x < 0 || q.x > W || q.y < 0 || q.y > H) continue;
-          const a = s.a * S.dim * Math.min(1, h[2] * 6) * smooth(1 - s.a * 1.25, 1.1 - s.a * 1.25, S.dark);
+          const a = (star ? SKY.stars.alpha(s.mag) : s.a) * S.dim * Math.min(1, h[2] * 6) * on;
           if (a < 0.02) continue;
           c.fillStyle = `rgba(${s.c[0]},${s.c[1]},${s.c[2]},${a})`;
-          if (s.s > 1) { c.beginPath(); c.arc(q.x, q.y, 0.95, 0, TAU); c.fill(); }
-          else c.fillRect(Math.round(q.x * dpr) / dpr, Math.round(q.y * dpr) / dpr, s.s / dpr * Math.max(1, Math.round(dpr * s.s)), s.s / dpr * Math.max(1, Math.round(dpr * s.s))); // whole device pixels: a faint star stays a point
+          if (star && s.mag < SKY.stars.pointFrom) { c.beginPath(); c.arc(q.x, q.y, SKY.stars.radius(s.mag), 0, TAU); c.fill(); }
+          else { const px = Math.max(1, Math.round(dpr * (star ? 1 : s.s))) / dpr; c.fillRect(Math.round(q.x * dpr) / dpr, Math.round(q.y * dpr) / dpr, px, px); } // whole device pixels: a faint star stays a point
         }
       }
     }
@@ -475,20 +478,22 @@ const mulT = (M, v) => [M[0][0] * v[0] + M[1][0] * v[1] + M[2][0] * v[2], M[0][1
       }
       for (const s of twinklers) {
         if (day && s.fig !== hotName) continue;
-        if (!day && S.dark < 1 - Math.max(0.2, (3.6 - s.mag) / 3.6)) continue; // twilight: the bright ones first
-        const base = SKY.stars.alpha(s.mag) * S.dim * Math.min(1, s.alt * 5);
+        const on = day ? 1 : starOn(s.mag); // twilight: the bright ones first
+        if (on <= 0) continue;
+        const base = SKY.stars.alpha(s.mag) * S.dim * Math.min(1, s.alt * 5) * on;
         const rad = SKY.stars.radius(s.mag);
         if (day) { c.fillStyle = rgba(INK, 0.7 * base); c.beginPath(); c.arc(s.x, s.y, rad * 0.85, 0, TAU); c.fill(); continue; }
         const tw = SKY.stars.twinkle(s.alt); // scintillation: more air, more shimmer
         const a = base * (reduceMotion ? 0.9 : 1 - tw + tw * Math.sin(t * s.sp + s.ph) * Math.sin(t * s.sp * 0.37 + s.ph * 2));
-        if (s.mag < 1.5) { const g = c.createRadialGradient(s.x, s.y, 0, s.x, s.y, rad * 6); g.addColorStop(0, `rgba(230,236,255,${0.22 * a})`); g.addColorStop(1, "rgba(230,236,255,0)"); c.fillStyle = g; c.fillRect(s.x - rad * 6, s.y - rad * 6, rad * 12, rad * 12); }
+        if (s.mag < SKY.stars.haloBelowMag) { const R = rad * SKY.stars.haloRadius, col = s.c || [242, 245, 255], g = c.createRadialGradient(s.x, s.y, 0, s.x, s.y, R); g.addColorStop(0, rgba(col, SKY.stars.haloAlpha * a)); g.addColorStop(1, rgba(col, 0)); c.fillStyle = g; c.fillRect(s.x - R, s.y - R, R * 2, R * 2); }
         c.fillStyle = rgba(s.c || [242, 245, 255], a); c.beginPath(); c.arc(s.x, s.y, rad, 0, TAU); c.fill();
       }
       for (const p of wanderers) {
-        if (p.mag > 3.5 || (!day && S.dark < 1 - Math.max(0.35, (3.6 - p.mag) / 3.6))) continue;
-        const base = Math.min(1, SKY.stars.alpha(p.mag) * 1.1) * S.dim * Math.min(1, p.alt * 5), rad = Math.min(3.2, SKY.stars.radius(p.mag) * 1.05);
+        const on = day ? 1 : starOn(p.mag);
+        if (p.mag > 3.5 || on <= 0) continue;
+        const base = Math.min(1, SKY.stars.alpha(p.mag) * 1.1) * S.dim * Math.min(1, p.alt * 5) * on, rad = Math.min(3, SKY.stars.radius(p.mag) * 1.15); // steady: a planet's disc does not twinkle
         if (day) { if (p.n === hotName || p.mag < -3) { c.fillStyle = rgba(INK, 0.7 * base); c.beginPath(); c.arc(p.x, p.y, rad * 0.85, 0, TAU); c.fill(); } continue; }
-        if (p.mag < 0.5) { const g = c.createRadialGradient(p.x, p.y, 0, p.x, p.y, rad * 5); g.addColorStop(0, rgba(PLANET_RGB[p.n], 0.25 * base)); g.addColorStop(1, rgba(PLANET_RGB[p.n], 0)); c.fillStyle = g; c.fillRect(p.x - rad * 5, p.y - rad * 5, rad * 10, rad * 10); }
+        if (p.mag < 1) { const g = c.createRadialGradient(p.x, p.y, 0, p.x, p.y, rad * 5); g.addColorStop(0, rgba(PLANET_RGB[p.n], 0.25 * base)); g.addColorStop(1, rgba(PLANET_RGB[p.n], 0)); c.fillStyle = g; c.fillRect(p.x - rad * 5, p.y - rad * 5, rad * 10, rad * 10); }
         c.fillStyle = rgba(PLANET_RGB[p.n], base); c.beginPath(); c.arc(p.x, p.y, rad, 0, TAU); c.fill();
       }
       // never brighter than the constellations: bond lines land at their line alpha, atoms at a faint star's

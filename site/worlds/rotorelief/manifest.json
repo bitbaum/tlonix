@@ -1,0 +1,17 @@
+{
+  "spec": 1,
+  "id": "rotorelief",
+  "name": "The wheel over the sea",
+  "description": "A still sea. Around the Sun, and at night around the Moon, rings of light as wide as the sky, one inside another and none sharing a centre, mirrored in the water and turning too slowly to see.",
+  "prompt": "A still sea; around the low Sun, and at night around the Moon, rings of light as wide as the sky, one inside another and none sharing a centre, mirrored in the water and turning so slowly that they seem to breathe.",
+  "author": "Tlonix",
+  "licence": "MIT",
+  "tier": 2,
+  "music": ["vast", "luminous", "strange"],
+  "composition": {
+    "landscape": { "horizon": 0.34, "fov": 0.42, "safe": [[0.06, 0.78], [0.06, 0.1]] },
+    "portrait":  { "horizon": 0.36, "fov": 0.66, "safe": [[0.08, 0.82], [0.08, 0.07]] }
+  },
+  "preview": "preview.jpg",
+  "status": "registered"
+}

@@ -3,9 +3,54 @@ export const REGISTRY = {
   "spec": 1,
   "worlds": [
     {
+      "id": "babel",
+      "name": "The Library of Babel",
+      "description": "A hexagonal well without a floor: galleries of books behind arches, floor upon floor, a lamp in every bay, a stair wound round each corner, one bridge across; above the rim, the sky.",
+      "prompt": "The Library, seen from its highest gallery: a hexagonal well without a floor, arch upon arch of books going down into gold mist, a lamp breathing in every bay, a stair wound round each corner, one bridge without a railing across the void, and above the rim the real sky.",
+      "music": [
+        "sacred",
+        "nocturnal",
+        "vast"
+      ],
+      "tier": 1,
+      "bake": false,
+      "composition": {
+        "landscape": {
+          "horizon": 0.52,
+          "fov": 0.46,
+          "safe": [
+            [
+              0.06,
+              0.1
+            ],
+            [
+              0.34,
+              0.1
+            ]
+          ]
+        },
+        "portrait": {
+          "horizon": 0.57,
+          "fov": 0.62,
+          "safe": [
+            [
+              0.08,
+              0.06
+            ],
+            [
+              0.08,
+              0.16
+            ]
+          ]
+        }
+      },
+      "preview": "preview.jpg",
+      "hash": "2de51914afc06805389a338f41380e63fd5fc42391212f5152532d019c28b8e2"
+    },
+    {
       "id": "cathedral",
       "name": "Biomechanical cathedral",
-      "description": "A nave of vertebral ribs, open to the real sky, over a floor of still black water; one lamp after dark.",
+      "description": "The ribbed carcass of a nave, standing in still black water under the real sky: bone worn to ivory on its backs, dark and polished within. One lamp after dark.",
       "prompt": "a cathedral grown from bone and chrome, its ribs open to the sky",
       "music": [
         "sacred",
@@ -20,12 +65,12 @@ export const REGISTRY = {
           "fov": 0.48,
           "safe": [
             [
-              0.62,
-              0.06
+              0.06,
+              0.1
             ],
             [
-              0.03,
-              0.06
+              0.06,
+              0.3
             ]
           ]
         },
@@ -34,18 +79,18 @@ export const REGISTRY = {
           "fov": 0.62,
           "safe": [
             [
-              0.06,
+              0.08,
               0.05
             ],
             [
-              0.06,
-              0.12
+              0.08,
+              0.14
             ]
           ]
         }
       },
       "preview": "preview.jpg",
-      "hash": "54cbfbf227444dc9b69b5619083abc7bd196d3819a5bbebcf25fe9133e1c69bd"
+      "hash": "edc9a0b00d327273c6c6b3df2a6f933254028af543d5702a6b5b41deee7de3e5"
     },
     {
       "id": "forking",
@@ -90,12 +135,12 @@ export const REGISTRY = {
         }
       },
       "preview": "preview.jpg",
-      "hash": "14329a9c4ed889b67c78539b44ee0740a2da01061486f78fe218cd8420ffb4c0"
+      "hash": "04103936050a19a9034412009f14f169852a025b42e11b826149705d76d84953"
     },
     {
       "id": "garden",
       "name": "Molecule garden",
-      "description": "Lattice blossoms on glass stems, standing in a film of still water that mirrors them whole. After dark, one holds a seed of light.",
+      "description": "Lattice blossoms on glass stems, standing in a film of still water that mirrors them whole. After dark, one holds a seed of light; none ever holds the Moon.",
       "prompt": "a garden of crystalline stems whose blossoms are lattices of glass",
       "music": [
         "still",
@@ -111,11 +156,11 @@ export const REGISTRY = {
           "safe": [
             [
               0.07,
-              0.1
+              0.08
             ],
             [
-              0.07,
-              0.24
+              0.55,
+              0.08
             ]
           ]
         },
@@ -135,12 +180,12 @@ export const REGISTRY = {
         }
       },
       "preview": "preview.jpg",
-      "hash": "7abfa98cd4d40021cf75bccf9a40a38164cddc60972c3c9b8ef257d65937d3ca"
+      "hash": "143d19b5a7ff369aa6bd8239e247f229c88bb8987a914fa83474b7819cd3c6b9"
     },
     {
       "id": "lake",
       "name": "Lake of stars",
-      "description": "Still water that holds the real sky, star for star, under old firs; one lit window on the far shore.",
+      "description": "Still water that holds the real sky, star for star, under old firs. One fir stands alone on a rock in the open water; on the far shore, one lit window.",
       "prompt": "a lake of stars under old firs",
       "music": [
         "still",
@@ -180,7 +225,7 @@ export const REGISTRY = {
         }
       },
       "preview": "preview.jpg",
-      "hash": "03058a9289ea0a37be9b0709cf36a77841ae20b34a6096fb802e43e90074cab5"
+      "hash": "1209afe6b3d0ae2dd96f02bcf450d9397e7faa3dd433da49caa0e43aa30ce044"
     },
     {
       "id": "neurons",
@@ -225,7 +270,7 @@ export const REGISTRY = {
         }
       },
       "preview": "preview.jpg",
-      "hash": "5bfa43ca00f9930421400d6a2a5e7d29daaac2685d0f47e252e0501a9c59be94"
+      "hash": "9db4df60faa64c1f3391e9ab6b6893a5a71d4bd653f6d5979f1e616af2809139"
     },
     {
       "id": "playa",
@@ -270,7 +315,52 @@ export const REGISTRY = {
         }
       },
       "preview": "preview.jpg",
-      "hash": "0f179e5465b29b4dfe3530b66945b1a22ea381269c98cbb0be260beebf4337ee"
+      "hash": "b06d27e3fb83f62bc4914ba29022516cf244fb4c981cbbb8569b0bc14a3c3fce"
+    },
+    {
+      "id": "rotorelief",
+      "name": "The wheel over the sea",
+      "description": "A still sea. Around the Sun, and at night around the Moon, rings of light as wide as the sky, one inside another and none sharing a centre, mirrored in the water and turning too slowly to see.",
+      "prompt": "A still sea; around the low Sun, and at night around the Moon, rings of light as wide as the sky, one inside another and none sharing a centre, mirrored in the water and turning so slowly that they seem to breathe.",
+      "music": [
+        "vast",
+        "luminous",
+        "strange"
+      ],
+      "tier": 2,
+      "bake": false,
+      "composition": {
+        "landscape": {
+          "horizon": 0.34,
+          "fov": 0.42,
+          "safe": [
+            [
+              0.06,
+              0.78
+            ],
+            [
+              0.06,
+              0.1
+            ]
+          ]
+        },
+        "portrait": {
+          "horizon": 0.36,
+          "fov": 0.66,
+          "safe": [
+            [
+              0.08,
+              0.82
+            ],
+            [
+              0.08,
+              0.07
+            ]
+          ]
+        }
+      },
+      "preview": "preview.jpg",
+      "hash": "e6b5f01b2eeff6e79c34631fdf63e1144a550b0095ef49764ec87f2b148fdbdc"
     }
   ]
 };

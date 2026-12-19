@@ -37,7 +37,7 @@
 <script src="js/bio.js" defer></script>
 </head>
 <body>
-<noscript><nav class="wrap noscript-nav" aria-label="Pages"><a href="index.html">Overview</a> · <a href="technology.html">Technology</a> · <a href="guide.html">The guide</a> · <a href="sky.html">The sky</a> · <a href="worlds.html">Worlds</a> · <a href="hardware.html">Hardware</a> · <a href="whitepaper.html">White paper</a> · <a href="manual.html">Manual</a> · <a href="mission.html">Mission</a> · <a href="contribute.html">Contribute</a></nav></noscript>
+<noscript><nav class="wrap noscript-nav" aria-label="Pages"><a href="index.html">Overview</a> · <a href="technology.html">Technology</a> · <a href="guide.html">The guide</a> · <a href="sky.html">The sky</a> · <a href="worlds.html">Worlds</a> · <a href="hardware.html">Hardware</a> · <a href="whitepaper.html">White paper</a> · <a href="manual.html">Manual</a> · <a href="mission.html">Mission</a> · <a href="thesis.html">Where this is going</a> · <a href="library.html">Library</a> · <a href="contribute.html">Contribute</a></nav></noscript>
 
 <main id="main">
 
@@ -124,7 +124,7 @@
     <div class="sh reveal"><span class="n">05</span><span class="t">What it cannot do yet</span><span class="rule"></span></div>
     <h2 class="title reveal" id="limits-title">The honest edges.</h2>
     <ul class="limits reveal">
-      <li><b>Not every build is reproducible.</b> A large and growing share of nixpkgs rebuilds to identical bits (<a href="https://arxiv.org/abs/2501.15919">Malka, Zacchiroli, Zimmermann, 2025</a>), but not all of it: some packages still embed timestamps or depend on the machine. For those, comparison says nothing, and they are not offered.</li>
+      <li><b>Not every build is reproducible.</b> A large and growing share of nixpkgs rebuilds to identical bits (<a href="https://arxiv.org/abs/2501.15919">Malka, Zacchiroli, Zimmermann, MSR 2025</a>), but not all of it: some packages still embed timestamps or depend on the machine. For those, comparison says nothing, and they are not offered.</li>
       <li><b>Inference is not a build.</b> Running a language model on a GPU is rarely bit-for-bit repeatable, so the hash check does not apply. Lending GPUs for models needs a different kind of check, and is a later question.</li>
       <li><b>Inputs must be public.</b> A build of your private code on a stranger's machine shows them your code. Private work stays on your own machines.</li>
       <li><b>Collusion.</b> Two dishonest builders could agree on a wrong answer. Checks against your own machine, random sampling and builders chosen at random make that expensive, not impossible.</li>

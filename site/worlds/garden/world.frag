@@ -7,6 +7,9 @@
 // face; so a dome of a thousand struts costs the same as one. The near and the far side of each shell
 // are drawn separately, the far side dimmer, seen through the near one.
 // Nothing glows by day. After dark the great one holds a gold seed that lights its cage from inside.
+// No cage ever holds the Moon: the great one stands on the side of the frame the Moon is not on and
+// walks across as the Moon crosses the middle; a plant the Moon stands over is only as tall as leaves
+// the Moon its sky. Everything that moves here takes minutes or hours to do it.
 #include <noise>
 #include <sdf>
 #include <light>
@@ -70,10 +73,12 @@ vec3 mirrorOf(vec3 r) { return skyColor(vec3(r.x, abs(r.y) + 0.001, r.z)) * (r.y
 // face: the skin toward the eye; out_: the lattice's outward normal there (both x right, y up, z away).
 vec3 glass(vec3 face, vec3 out_, vec3 rd, vec3 behind, float core, float frost) {
     float fr = fresnel(dot(-rd, face), 0.0);
-    vec3 col = behind * (0.035 + 0.5 * core) + mirrorOf(reflect(rd, face)) * (0.02 + 0.14 * fr) * (1.0 - core);
-    float ck = max(dot(rd, uKeyDir), 0.0), lit = max(dot(out_, uKeyDir) * 0.5 + 0.5, 0.0);
-    col += uKeyColor * (1.0 + 0.8 * uNight) * (0.2 * lit * lit * lit + 1.6 * specular(face, -rd, uKeyDir, 0.28) + 0.2 * pow(ck, 10.0)) * (1.0 - 0.6 * core);
-    col += uAmbient * 0.045 * (0.4 + 0.6 * smoothstep(-0.5, 0.9, out_.y));
+    const vec3 SMOKE = vec3(0.62, 0.47, 0.36);                              // what the glass lets through: the brown of smoked quartz
+    vec3 col = behind * SMOKE * (0.03 + 0.62 * core) + mirrorOf(reflect(rd, face)) * (0.015 + 0.13 * fr) * (1.0 - core);
+    float ck = max(dot(rd, uKeyDir), 0.0), lit = max(dot(out_, uKeyDir) * 0.5 + 0.5, 0.0), up = smoothstep(-0.2, 1.0, out_.y);
+    // the flank toward the key is warm, the crown takes the cool of the dome: by day the cage has a lit side
+    col += uKeyColor * vec3(1.0, 0.8, 0.6) * (1.0 + 0.8 * uNight) * (0.03 * lit + 0.3 * lit * lit * lit * lit + 1.6 * specular(face, -rd, uKeyDir, 0.28) + 0.2 * pow(ck, 10.0)) * (1.0 - 0.6 * core);
+    col += uSkyZenith * 0.16 * up * up * (1.0 - core) + uAmbient * 0.03;
     vec3 snow = uSkyHorizon * 1.15 + uAmbient * 0.4 + uKeyColor * 0.4 * wrapDiffuse(out_, uKeyDir, 0.4);
     return mix(col, snow, frost);
 }
@@ -107,15 +112,18 @@ vec2 bezier(vec2 pos, vec2 A, vec2 B, vec2 C) {
 vec4 plant(vec2 p, float x0, float H, float lean, float R, float rho, vec4 form, float id, float gold, float px, float soft, vec3 rd, vec2 uv, vec3 water) {
     float e = px * (0.5 + soft);
     if (abs(p.x - x0) > 1.25 * R + abs(lean) * H + 0.1 || p.y > H + 2.2 * R) return vec4(0.0);
-    float sway = (0.002 + 0.03 * length(uWind)) * (H + R) * sin(uTime * 0.4 + id * 1.7);      // the head moves, the foot does not
+    float sway = (0.0006 + 0.008 * length(uWind)) * (H + R) * sin(uTime * 0.23 + id * 1.7);   // the head moves, the foot does not: half a minute there and back
     vec2 A = vec2(x0, -0.02), C = vec2(x0 + lean * H + sway, H);
     vec2 B = vec2(x0 + 0.15 * lean * H + 0.4 * sway, 0.55 * H);
     vec2 tang = normalize(C - B);
     // the lattice's frame: its pole on the stem, leaning a little toward the eye, turning about the stem
     float nod = 0.22 + 0.25 * hash11(id + 5.0);
-    vec3 Y = normalize(vec3(tang * cos(nod), sin(nod)));
+    // (the pole follows the stem as it stands, not as it sways: a lattice that tilts with the wind
+    // slides its near struts over its far ones, and the whole head seethes)
+    vec2 tang0 = normalize(vec2(0.85 * lean * H, 0.45 * H));
+    vec3 Y = normalize(vec3(tang0 * cos(nod), sin(nod)));
     vec3 X0 = normalize(cross(Y, vec3(0.0, 0.0, 1.0))), Z0 = cross(X0, Y);
-    float spin = uTime * 0.035 * (0.6 + 0.8 * hash11(id + 3.0)) + 6.283 * hash11(id + 4.0);
+    float spin = uTime * 0.0007 * (0.7 + 0.6 * hash11(id + 3.0)) + 6.283 * hash11(id + 4.0);    // a turn in two or three hours: seen only by looking away and back
     mat3 M = mat3(X0 * cos(spin) + Z0 * sin(spin), Y, Z0 * cos(spin) - X0 * sin(spin));       // local -> view (z toward the eye)
     vec2 c = C + R * Y.xy;
     vec3 behind = vec3(-1.0);
@@ -125,33 +133,56 @@ vec4 plant(vec2 p, float x0, float H, float lean, float R, float rho, vec4 form,
     vec2 q = (p - c) / R;
     if (dot(q, q) < 1.2) {
         mat3 toL = transpose(M);
-        vec3 o = toL * vec3(q, 0.0), dr = toL * vec3(0.0, 0.0, -1.0);
-        float qb = dot(o, dr), eu = e / R;
+        float eu = e / R;
         const mat3 POLE = mat3(0.0, 1.0, 0.0, 0.525731, 0.0, 0.850651, 0.850651, 0.0, -0.525731);   // a 5-fold axis on the stem
         for (int s = 0; s < 4; s++) {                                       // far outer, far inner, near inner, near outer
             bool inner = s == 1 || s == 2, far = s < 2;
             float rad = inner ? form.w : 1.0;
             if (rad < 0.01) continue;
-            float disc = qb * qb - (dot(o, o) - rad * rad), rr = rho / rad * (inner ? 0.75 : 1.0);
-            float over_ = length(q) / rad - 1.0;                            // how far outside this shell's outline
-            if (disc <= 0.0 && (far || over_ > 0.4 * rr + eu / rad)) continue;
-            // outside the outline a strut still shows half its thickness: take the lattice at the limb
-            vec3 ps = disc > 0.0 ? (o + dr * (-qb + (far ? 1.0 : -1.0) * sqrt(disc))) / rad : toL * vec3(normalize(q), 0.0);
-            over_ = disc > 0.0 ? 0.0 : over_;
+            // everything below in this shell's radii: the pixel, a rod's half-width, the pixel's half-width
+            vec2 qs = q / rad;
+            float g = length(qs), over_ = g - 1.0, rr = rho / rad * (inner ? 0.75 : 1.0), es = eu / rad;
+            if (over_ > rr + es || (far && over_ >= 0.0)) continue;         // past the outline a rod still shows half its thickness: once, with the near side
+            // the point of the shell under the pixel (view space, z toward the eye); past the outline, the limb
+            vec3 nv = over_ < 0.0 ? vec3(qs, (far ? -1.0 : 1.0) * sqrt(1.0 - g * g)) : vec3(qs / g, 0.0);
+            vec3 ps = toL * nv;
             float cut = inner ? 2.0 : form.z;
             if (ps.y > cut + 0.004) continue;
-            vec3 nv = M * ps;
-            float nz = max(abs(nv.z), 0.3);                                 // toward the limb struts crowd: denser, never dashed
-            vec2 d = lattice(POLE * ps, inner ? 0.0 : form.x, inner ? 2.0 : form.y);
-            float rim = cut < 1.5 ? abs(ps.y - cut) / sqrt(max(1.0 - cut * cut, 0.05)) : 9.0;
-            float ef = eu / rad / nz;
-            float sd = length(vec2(min(d.x, rim * 0.6), 2.5 * over_)), bead = over_ > 0.0 ? 0.0 : stroke(d.y, rr * (1.3 + 0.5 * uWet), ef);
-            float deep = far ? smoothstep(0.0, 0.6, abs(nv.z)) : 0.0;             // 0 at the outline, where far and near struts meet
-            float cov = min(max(stroke(sd, rr, ef), bead) / sqrt(nz), 1.0) * (1.0 - 0.3 * deep);
+            float kind = inner ? 0.0 : form.x, nu = inner ? 2.0 : form.y, rimK = cut < 1.5 ? 0.6 / sqrt(max(1.0 - cut * cut, 0.05)) : 0.0;
+            vec2 d = lattice(POLE * ps, kind, nu);
+            float d0 = rimK > 0.0 ? min(d.x, abs(ps.y - cut) * rimK) : d.x;
+            // A rod is a tube about a line on the sphere; what the eye sees of it is every pixel within
+            // its radius of that line as drawn on the screen. So the distance wanted is on the screen,
+            // not on the sphere: toward the limb the sphere turns away and a line that runs along the
+            // limb is still a rod's full width across, while its distance on the sphere is many times that.
+            // From the way the distance grows along the limb (a) and toward it (b) comes the line's
+            // direction, and from that the distance on the screen, to first order, with the sphere's curve.
+            float dist = d0, az = abs(nv.z);
+            if (d0 * max(az - d0, 0.0) < rr + es && d0 > 0.25 * rr) {
+                vec3 tc = g > 1e-3 ? vec3(-nv.y, nv.x, 0.0) / length(nv.xy) : vec3(1.0, 0.0, 0.0), tr = cross(nv, tc);
+                float hh = max(0.3 * rr, 0.002);
+                vec3 pa = normalize(ps + hh * (toL * tc)), pb = normalize(ps + hh * (toL * tr));
+                float da = lattice(POLE * pa, kind, nu).x, db = lattice(POLE * pb, kind, nu).x;
+                if (rimK > 0.0) { da = min(da, abs(pa.y - cut) * rimK); db = min(db, abs(pb.y - cut) * rimK); }
+                vec2 ab = vec2(da - d0, db - d0);
+                float gl = length(ab);
+                if (gl > 0.2 * hh) {
+                    ab /= gl;
+                    vec3 ns = normalize(nv - d0 * (ab.x * tc + ab.y * tr));                     // the nearest point of the line
+                    float zs = max(abs(ns.z), 0.03), across = abs(length(ns.xy) - min(g, 1.0)) + max(over_, 0.0);
+                    dist = min((d0 * ab.x * ab.x * zs + across * abs(ab.y)) / sqrt(ab.y * ab.y + ab.x * ab.x * zs * zs), d0);
+                }
+            }
+            dist = max(dist, over_);
+            float bead = over_ > 0.0 ? 0.0 : stroke(d.y * dist / max(d0, 1e-4), rr * (1.3 + 0.5 * uWet), es);
+            float deep = far ? smoothstep(0.0, 0.6, az) : 0.0;                   // 0 at the outline, where far and near struts meet
+            float cov = max(stroke(dist, rr, es), bead) * (1.0 - 0.3 * deep);
+            // the cage holds a skin of glass too thin to see, except where the eye skims it: one hairline all the way round
+            if (!far) { float lw = 0.4 * rr; cov += (1.0 - cov) * 0.62 * stroke(abs(g - 1.0 + lw), lw, es); }
             if (cov > 0.003) {
                 if (behind.x < 0.0) behind = uv.y < uHorizon ? water : skyAt(uv);
                 vec3 out_ = vec3(nv.xy, -nv.z), face = far ? -out_ : out_;
-                float core = (1.0 - smoothstep(0.1, 0.5, sd / rr)) * clamp(rr / ef * 0.6 - 0.7, 0.0, 1.0) * (1.0 - bead);
+                float core = (1.0 - smoothstep(0.1, 0.5, dist / rr)) * clamp(rr / es * 0.6 - 0.7, 0.0, 1.0) * (1.0 - bead);
                 vec3 col = glass(face, out_, rd, behind, core * 0.8, frost * smoothstep(0.35, 0.9, nv.y));
                 col += uKeyColor * bead * specular(face, -rd, uKeyDir, 0.12) * (4.0 + 6.0 * uWet);
                 col = mix(col, behind, 0.22 * deep);                        // the air inside
@@ -172,7 +203,7 @@ vec4 plant(vec2 p, float x0, float H, float lean, float R, float rho, vec4 form,
     // the stem: drawn glass, a little thicker at the foot, a small collar under the lattice
     if (p.y < H + 0.05 && abs(p.x - x0 - 0.5 * lean * H) < 0.5 * abs(lean) * H + 0.08 * H + 0.05 + 2.0 * e) {
         vec2 bz = bezier(p, A, B, C);
-        float rr = rho * R * mix(1.5, 0.9, bz.y) * (1.0 + 0.8 * exp(-pow((1.0 - bz.y) * H / (5.0 * rho * R), 2.0)));
+        float rr = rho * R * mix(1.5, 0.9, bz.y) * (1.0 + 0.8 * exp(-pow((1.0 - bz.y) * H / (5.0 * rho * R), 2.0)) + 0.5 * exp(-max(p.y, 0.0) / (1.5 * rho * R)));   // a collar under the lattice, a meniscus at the foot
         float cov = stroke(bz.x, rr, e);
         if (cov > 0.003) {
             if (behind.x < 0.0) behind = uv.y < uHorizon ? water : skyAt(uv);
@@ -190,27 +221,64 @@ vec4 plant(vec2 p, float x0, float H, float lean, float R, float rho, vec4 form,
 }
 
 // ---- the three that are named -------------------------------------------------------------------
-// k: 0 the great one, 1 and 2 its companions, each on its own plane. u: the frame's height in
-// metres at that plane; everything is placed in fractions of the frame so the picture is composed.
-vec4 named(int k, vec2 p, float u, float px, vec3 rd, vec2 uv, vec3 water) {
-    float day = floor(uSeed * 977.0), half_ = 0.5 * u * uAspect;
+// Where the Moon stands in the frame: x across (0..1), y above the horizon (in frame heights), z its
+// height in the sky (negative when it is down).
+vec3 moonInFrame() { vec3 m = camProject(uMoonDir); return vec3(m.x, m.y - uHorizon, uMoonDir.y); }
+// No cage may hold the Moon. A plant whose column the Moon stands over is only as tall as leaves the
+// Moon clear sky above it (it rises as the Moon climbs, and is whole again once the Moon is higher
+// than its head, or has set). sx: the plant's place (-1..1 across); st, R: stem and radius in frame
+// heights; drop: how far below the horizon line its foot is drawn (the eye is a little above the water).
+float underMoon(float sx, float st, float R, float drop) {
+    vec3 mn = moonInFrame();
+    float clear = mix(0.06, 0.05, 1.0 - smoothstep(0.6, 1.3, uAspect));     // the Moon's own radius and a margin of sky
+    float my = mn.y + drop, dx = abs(mn.x - 0.5 - 0.5 * sx) * uAspect, y = my - st - R;
+    // how wide the plant is at the Moon's height, at any size up to its own: a cone from its foot, with a round head
+    float wide = clear + max(y < 0.0 ? R * clamp(my / (st + R), 0.0, 1.0) : 0.0, sqrt(max(R * R - y * y, 0.0)));
+    float w = 1.0 - smoothstep(-0.02, 0.02, dx - wide);
+    float fit = clamp((my - clear) / (st + 2.0 * R), 0.0, 1.0);
+    return mix(1.0, max(fit * fit * (3.0 - 2.0 * fit), smoothstep(-0.005, -0.06, mn.y)), w);
+}
+// k: 0 the great one, 1 and 2 its companions, each on its own plane; everything is placed in
+// fractions of the frame so the picture is composed. Returns x (-1..1 across), stem, radius (frame
+// heights) and lean; `more`: a rod's half-width in radii, the blur in pixels, how much of it stands.
+// The great one stands on the right and the Moon has the left; when the Moon crosses the middle of
+// the frame the garden changes sides under it: the great one walks across, its companions sink into
+// the water on one side and rise on the other. All of it at the Moon's own pace.
+float planeOf(int k) { return (k == 0 ? 6.0 : k == 1 ? 10.0 : 17.0) * 0.42 / uFov; }
+vec4 place(int k, out vec4 form, out vec3 more) {
+    float day = floor(uSeed * 977.0);
     float tall = 1.0 - smoothstep(0.6, 1.3, uAspect);                        // 1 in a tall frame
     vec3 h = hash31(day + 17.0 * float(k) + 1.0);
     bool comb = hash11(day + 3.0) < 0.55;                                    // the great one: honeycomb or geodesic; its companion takes the other
-    float sx, stem, R, lean, rho, soft;
-    vec4 form;
+    float side = smoothstep(0.44, 0.56, moonInFrame().x) * smoothstep(-0.16, -0.03, uMoonDir.y);   // 0: the great one on the right
+    float sx, stem, R, lean, rho, soft, grow = 1.0;
     if (k == 0) {
-        sx = mix(0.40, 0.05, tall) + (h.x - 0.5) * 0.04; stem = mix(0.04, 0.06, tall); R = mix(0.165, 0.11, tall); lean = 0.0;
+        sx = (mix(0.40, 0.30, tall) + (h.x - 0.5) * 0.04) * (1.0 - 2.0 * side); stem = mix(0.04, 0.06, tall); R = mix(0.165, 0.098, tall); lean = 0.0;
         rho = 0.0125; soft = 0.0; form = vec4(comb ? 1.0 : 0.0, comb ? 4.0 : 3.0, 2.0, 0.36);
-    } else if (k == 1) {
-        sx = mix(-0.26, -0.74, tall) + (h.x - 0.5) * 0.06; stem = mix(0.12, 0.05, tall) + 0.03 * h.y; R = mix(0.072, 0.04, tall); lean = 0.1 * (h.z - 0.3);
-        rho = 0.021; soft = 0.35; form = vec4(comb ? 0.0 : 1.0, 2.0, 0.4 + 0.2 * h.z, 0.0);
     } else {
-        sx = mix(-0.64, 0.72, tall) + (h.x - 0.5) * 0.06; stem = 0.06 + 0.03 * h.y; R = mix(0.03, 0.02, tall) + 0.008 * h.z; lean = 0.12 * (h.z - 0.5);
-        rho = 0.034; soft = 0.9; form = vec4(3.0, 1.0, 2.0, 0.0);
+        float flip = side < 0.5 ? 1.0 : -1.0;
+        grow = side < 0.5 ? 1.0 - smoothstep(0.04, 0.46, side) : smoothstep(0.54, 0.96, side);
+        if (k == 1) {
+            sx = mix(-0.26, -0.62, tall) + (h.x - 0.5) * 0.06; stem = mix(0.12, 0.05, tall) + 0.03 * h.y; R = mix(0.072, 0.04, tall); lean = 0.1 * (h.z - 0.3);
+            rho = 0.021; soft = 0.35; form = vec4(comb ? 0.0 : 1.0, 2.0, 0.4 + 0.2 * h.z, 0.0);
+        } else {
+            sx = mix(-0.64, -0.2, tall) + (h.x - 0.5) * 0.06; stem = 0.06 + 0.03 * h.y; R = mix(0.03, 0.02, tall) + 0.008 * h.z; lean = 0.12 * (h.z - 0.5);
+            rho = 0.034; soft = 0.9; form = vec4(3.0, 1.0, 2.0, 0.0);
+        }
+        sx *= flip; lean *= flip;
     }
-    float gold = k == 0 ? smoothstep(0.2, 0.75, uNight) : 0.0;
-    return plant(p, sx * half_, stem * u, lean, R * u, rho, form, day + 17.0 * float(k), gold, px, soft, rd, uv, water);
+    grow *= underMoon(sx, stem, R, EYE / (planeOf(k) * 2.0 * uFov));
+    more = vec3(rho, soft, grow);
+    return vec4(sx, stem * grow, R * grow, lean);
+}
+// u: the frame's height in metres at the plant's plane
+vec4 named(int k, vec2 p, float u, float px, vec3 rd, vec2 uv, vec3 water) {
+    vec4 form; vec3 more;
+    vec4 pl = place(k, form, more);
+    if (more.z < 0.02) return vec4(0.0);
+    // the seed breathes: a swell of a few parts in a hundred, over half a minute
+    float gold = k == 0 ? smoothstep(0.2, 0.75, uNight) * (1.0 + 0.05 * sin(uTime * 0.21) + 0.025 * sin(uTime * 0.083 + 1.3)) : 0.0;
+    return plant(p, pl.x * 0.5 * u * uAspect, pl.y * u, pl.w, pl.z * u, more.x, form, floor(uSeed * 977.0) + 17.0 * float(k), gold, px, more.y, rd, uv, water);
 }
 
 // ---- the meadow -----------------------------------------------------------------------------------
@@ -227,18 +295,19 @@ vec4 meadow(int m, vec2 p, float px, float soft, vec3 rd, vec2 uv, vec3 water) {
         float cc = cell + float(k), id = cc * 13.7 + fm * 71.0 + day * 0.37;
         float drift = vnoise(vec2(cc * cw * 0.33 + fm * 9.0, uSeed * 31.0 + fm));
         // after dark a very few heads hold a seed of their own: one in each stretch of the nearest drift
-        float lamp = m == 0 && mod(cc, 30.0) == floor(hash11(floor(cc / 30.0) + day) * 30.0) ? smoothstep(0.2, 0.75, uNight) : 0.0;
+        float lamp = m == 0 && mod(cc, 30.0) == floor(hash11(floor(cc / 30.0) + day) * 30.0) ? smoothstep(0.2, 0.75, uNight) * (1.0 + 0.07 * sin(uTime * 0.17 + cc)) : 0.0;
         if (lamp == 0.0 && hash11(id + 9.0) > smoothstep(0.46, 0.6, drift)) continue;
         vec3 h = hash31(id);
         float hgt = mix(0.07 + 0.75 * h.x * h.x * smoothstep(0.44, 0.72, drift + 0.2 * h.z), 0.62, lamp), r = mix(hash11(id + 6.0) < 0.45 ? 0.004 : 0.012 + 0.045 * h.y * h.y * h.y, 0.05, lamp);   // nearly half are bare blades
-        float x0 = (cc + 0.5 + (h.z - 0.5) * 0.9) * cw, lean = (hash11(id + 2.0) - 0.5) * 0.5 * hgt + 0.02 * length(uWind) * hgt * sin(uTime * 0.5 + id);
+        float x0 = (cc + 0.5 + (h.z - 0.5) * 0.9) * cw, lean = (hash11(id + 2.0) - 0.5) * 0.5 * hgt + 0.015 * length(uWind) * hgt * sin(uTime * 0.27 + id);
         vec2 c = vec2(x0 + lean, hgt);
         vec2 pa = p - vec2(x0, 0.0), ba = c - vec2(x0, 0.0);
         float ds = length(pa - ba * clamp(dot(pa, ba) / dot(ba, ba), 0.0, 1.0));
         vec2 q = (p - c) / r;
         float g2 = dot(q, q);
         float nz = sqrt(max(1.0 - g2, 0.0));
-        float cov = max(stroke(ds, 0.003, e), (0.42 + 0.5 * (1.0 - nz)) * clamp((r - sqrt(g2) * r) / (2.0 * e) + 0.5, 0.0, 1.0));
+        float front = m == 0 ? 1.0 : 0.0;
+        float cov = max(stroke(ds, 0.003 + 0.0015 * front, e), (0.42 + 0.22 * front + (0.5 - 0.2 * front) * (1.0 - nz)) * clamp((r - sqrt(g2) * r) / (2.0 * e) + 0.5, 0.0, 1.0));
         if (cov > 0.004) {
             if (behind.x < 0.0) behind = uv.y < uHorizon ? water : skyAt(uv);
             vec3 n = normalize(vec3(q, -0.6));
@@ -259,7 +328,7 @@ vec2 ripples(vec2 p, float foot, float t) {
     for (int i = 0; i < 4; i++) {
         if (i >= n) break;
         float keep = smoothstep(2.5, 0.6, foot * f);
-        vec2 q = p * f + uWind * uTime * 0.15 * sqrt(f) + uTime * 0.02;
+        vec2 q = p * f + uWind * uTime * 0.07 * sqrt(f) + uTime * 0.012;
         s += amp * keep * vec2(gnoise(q + vec2(0.0, 7.3)), gnoise(q.yx * vec2(1.0, 0.72) + vec2(13.1, 0.0)));
         p = mat2(0.8, 0.6, -0.6, 0.8) * p; f *= 2.3; amp *= 0.66;
     }
@@ -268,13 +337,34 @@ vec2 ripples(vec2 p, float foot, float t) {
         for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) {
             vec2 c = id + vec2(float(x), float(y)), h = hash22(c);
             if (hash12(c + 3.0) > uRain * 0.6) continue;
-            float age = fract(uTime * (0.35 + 0.3 * h.x) + h.y * 7.0);
+            // a ring lives eight to twelve seconds (a whole number of lives in the hour, so the clock wrapping is not seen),
+            // and carries one crest: the water at any point rises once and falls once as it passes
+            float age = fract(uTime * (300.0 + floor(160.0 * h.x)) / 3600.0 + h.y * 7.0);
             vec2 d = g - c - 0.2 - 0.6 * hash22(c + 11.0);
             float ring = length(d) - age * 1.1;
-            s += normalize(d + 1e-5) * sin(ring * 26.0) * exp(-ring * ring * 40.0) * (1.0 - age) * 0.1 * smoothstep(40.0, 8.0, t);
+            s += normalize(d + 1e-5) * (-ring / 0.085 * exp(-ring * ring / (2.0 * 0.085 * 0.085)) * 1.5) * smoothstep(0.0, 0.2, age) * (1.0 - age) * (1.0 - age) * 0.035 * smoothstep(40.0, 8.0, t);
         }
     }
     return s;
+}
+
+// Where a stem enters the water the film climbs it, and a few slow rings stand around the foot: the
+// water a little lighter on one slope, a little darker on the other. -1..1; a: the dark at the foot itself.
+vec2 footRings(vec2 xz, float foot) {
+    vec2 v = vec2(0.0);
+    for (int k = 0; k < 3; k++) {
+        vec4 form; vec3 more;
+        vec4 pl = place(k, form, more);
+        float D = planeOf(k), u = D * 2.0 * uFov;
+        vec2 d = xz - vec2(pl.x * 0.5 * u * uAspect, D);
+        float r = length(d), w = (0.25 + 1.3 * pl.z * u) * more.z;          // the rings reach about as far as the head is wide
+        if (r < w && more.z > 0.02) {
+            float f = 1.0 - r / w, lam = w / 3.5;
+            v.x += sin((r / lam - uTime * 0.02 - float(k) * 0.3) * 6.2831853) * f * f * smoothstep(1.2, 0.4, foot / lam) * more.z;
+            v.y = max(v.y, exp(-r * r / (w * w) * 900.0));
+        }
+    }
+    return v;
 }
 
 vec4 world(vec2 uv) {
@@ -299,11 +389,11 @@ vec4 world(vec2 uv) {
     for (int j = 0; j < 7; j++) {
         int i = 6 - j;
         if ((i == 6 || i == 4) && uTier < 0.5) continue;
-        float D = (i == 0 ? 6.0 : i == 1 ? 10.0 : i == 2 ? 13.0 : i == 3 ? 17.0 : i == 4 ? 19.0 : i == 5 ? 27.0 : 40.0) * K;
+        float D = (i == 0 ? 6.0 : i == 1 ? 10.0 : i == 2 ? 12.0 : i == 3 ? 17.0 : i == 4 ? 21.0 : i == 5 ? 32.0 : 52.0) * K;
         bool grass = i == 2 || i >= 4;
         int m = i == 2 ? 0 : i - 3;
         float u = D * 2.0 * uFov, px = u / uResolution.y;
-        float hz = haze(D, grass ? 0.02 : 0.006);
+        float hz = haze(D, grass ? 0.026 : 0.006);                                // three ranks of meadow and a fourth, each further into the air
         vec4 c;
         if (sky || D < zw) {
             vec2 p = vec2(rd.x / rd.z * D, rd.y / rd.z * D + EYE);
@@ -331,6 +421,8 @@ vec4 world(vec2 uv) {
     }
     vec3 mirror = refl.rgb + skyDir(R) * (1.0 - refl.a);
     vec3 col = mix(deepTone(), mirror, F);
+    vec2 fr = footRings(P.xz, t * t * 2.0 * uFov / (uResolution.y * EYE));
+    col *= (1.0 + 0.085 * fr.x) * (1.0 - 0.3 * fr.y);
     // snow lies on the film where it has frozen
     float sn = uSnowCover * smoothstep(0.28, 0.62, fbm(P.xz * 2.5, 4) + 0.3 * uSnowCover);
     col = mix(col, fogC * 1.04 + uAmbient * 0.12 + uKeyColor * 0.2 * max(uKeyDir.y, 0.0), sn * 0.8);

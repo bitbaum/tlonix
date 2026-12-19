@@ -1,0 +1,47 @@
+{
+  "spec": 1,
+  "id": "babel",
+  "name": "The Library of Babel",
+  "description": "A hexagonal well without a floor: galleries of books behind arches, floor upon floor, a lamp in every bay, a stair wound round each corner, one bridge across; above the rim, the sky.",
+  "prompt": "The Library, seen from its highest gallery: a hexagonal well without a floor, arch upon arch of books going down into gold mist, a lamp breathing in every bay, a stair wound round each corner, one bridge without a railing across the void, and above the rim the real sky.",
+  "author": "Tlonix",
+  "licence": "MIT",
+  "tier": 1,
+  "music": [
+    "sacred",
+    "nocturnal",
+    "vast"
+  ],
+  "composition": {
+    "landscape": {
+      "horizon": 0.52,
+      "fov": 0.46,
+      "safe": [
+        [
+          0.06,
+          0.1
+        ],
+        [
+          0.34,
+          0.1
+        ]
+      ]
+    },
+    "portrait": {
+      "horizon": 0.57,
+      "fov": 0.62,
+      "safe": [
+        [
+          0.08,
+          0.06
+        ],
+        [
+          0.08,
+          0.16
+        ]
+      ]
+    }
+  },
+  "preview": "preview.jpg",
+  "status": "registered"
+}

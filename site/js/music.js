@@ -47,6 +47,8 @@ const WORLD_MUSIC = {
   garden: { name: "the Molecule garden", moods: ["Morning", "Deep"], genres: ["Piano", "Ambient"] },
   forking: { name: "the garden of forking paths", moods: ["Night", "Deep"], genres: ["Piano", "Classical"] },
   playa: { name: "Uqbar", moods: ["Morning", "Deep"], genres: ["Ambient", "World"] },
+  rotorelief: { name: "the wheel over the sea", moods: ["Night", "Deep"], genres: ["Ambient", "Electronic"] },
+  babel: { name: "the Library of Babel", moods: ["Night", "Deep"], genres: ["Early music", "Classical"] },
 };
 
 // One player for the whole visit. Soft navigation keeps this script and its <audio> alive from page to page;

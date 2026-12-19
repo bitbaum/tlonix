@@ -60,12 +60,16 @@ float mistDepth(vec3 rd, float t) {
 }
 
 // A signal on the path `id` at arc length `arc`: a small bright head moving toward the soma, a short
-// tail behind it. Most paths are silent at any moment.
-float signal(float arc, float id) {
-    float lap = 3.0 + 5.0 * hash11(id * 113.0);                                // arc between signals on this path
-    float u = fract((arc + uTime * 0.04) / lap + hash11(id * 37.0 + floor(uSeed * 97.0))) * lap;
+// tail behind it. Most paths are silent at any moment. `v`: arc per second, set by the caller so that a
+// thought crosses the screen at a walking pace whatever the tree's size. Each path breathes: its
+// thoughts swell and ebb over a minute, so one is born dim at a twig's end and never switches on.
+float signal(float arc, float id, float v) {
+    float lap = 1.6 + 2.6 * hash11(id * 113.0);                                // arc between signals on this path
+    float ph = hash11(id * 37.0 + floor(uSeed * 97.0));
+    float u = fract((arc + uTime * v) / lap + ph) * lap;
     float h = (u - 0.014) / 0.007;
-    return exp(-h * h) + step(0.014, u) * (0.3 * exp(-(u - 0.014) * 16.0) + 0.06 * exp(-u * 4.0));   // a round head, a tail, and the path it took glowing a while
+    float breath = smoothstep(-0.35, 0.9, sin(uTime * 0.105 + fract(id * 7.0 + lap) * 6.2832));
+    return (exp(-h * h) + step(0.014, u) * (0.3 * exp(-(u - 0.014) * 16.0) + 0.06 * exp(-u * 4.0))) * breath;   // a round head, a tail, and the path it took glowing a while
 }
 
 vec4 world(vec2 uv) {
@@ -159,8 +163,8 @@ vec4 world(vec2 uv) {
             col = mix(col, lit, h.cov); alpha = mix(alpha, 1.0, h.cov);
             if (night > 0.01) {
                 vec2 qs = (floor(h.q * 1024.0) + 0.5) / 1024.0;               // the path's identity, unblended
-                float sig = signal(h.arc, treeAt(qs, h.sp, 0.0).a) * night * (1.0 - hz * 0.7) * (i < 2 ? 0.45 : 1.0);
-                sig *= mix(1.0, 0.0, smoothstep(5.0, 16.0, h.rad / mpp));   // thoughts are seen in the fine dendrites; a trunk keeps its own counsel
+                float sig = signal(h.arc, treeAt(qs, h.sp, 0.0).a, min(0.02, 0.008 * uResolution.y * mpp / h.S)) * night * (1.0 - hz * 0.7) * (i < 2 ? 0.45 : 1.0);
+                sig *= mix(1.0, 0.0, smoothstep(3.5, 10.0, h.rad / mpp));   // thoughts are seen in the fine dendrites; a trunk keeps its own counsel
                 float core = pow(1.0 - s * s, 2.0);                             // the light runs inside the limb, a thread at its heart
                 float halo = exp(-max(h.d - h.rad, 0.0) / (0.003 * h.S + 1.5 * mpp)) * smoothstep(0.15, 0.7, sig);
                 vec3 gl = W_GOLD * sig * (2.2 * core * h.cov + 0.5 * halo);
