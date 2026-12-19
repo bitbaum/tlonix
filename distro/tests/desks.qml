@@ -3,10 +3,11 @@
 // while. What the wallpaper decides it writes itself ("Tlonix Sky: ...");
 // this adds a line every five seconds and, at the end, how many desktops were
 // ever measuring at the same moment (it has to be one) and how each ended.
-//   qml desks.qml -- <World> <weather|-> <seconds> <desktops> <width> <height> [busy seconds]
+//   qml desks.qml -- <World> <weather|-> <seconds> <desktops> <width> <height> [busy seconds] [card|none]
 // It ends after <seconds>, or sooner once every desktop is held still.
 // "busy seconds" keeps the graphics card and the main thread occupied for
-// that long, as a starting shell does.
+// that long, as a starting shell does. "card" and "none" tell the wallpaper
+// that there is a graphics card, or none, instead of letting it look.
 import QtQuick
 import QtQuick.Window
 import QtQml.Models
@@ -37,6 +38,7 @@ QtObject {
                 anchors.fill: parent
                 lat: 47.4; lon: 8.5; weather: false; animate: true
                 world: win.a[0]; forceWeather: win.a[1] === "-" ? "" : win.a[1]
+                graphicsCard: win.a[7] === "card" ? true : win.a[7] === "none" ? false : null
                 onProbingChanged: if (probing) win.measured = true
             }
             Repeater {
@@ -58,7 +60,7 @@ QtObject {
         interval: 100; running: true; repeat: true
         onTriggered: { let n = 0; for (const w of top.wins) if (w.sky.probing) n += 1; if (n > top.atOnce) top.atOnce = n; }
     }
-    function state(w) { return "tier " + w.sky.tier + ", " + w.sky.fps + " asked" + (w.sky.held ? ", HELD STILL" : w.sky.still ? ", resting" : "") + (w.sky.probing ? ", measuring" : ""); }
+    function state(w) { return "tier " + w.sky.tier + ", " + w.sky.fps + " asked" + (w.sky.cardless ? ", NO GRAPHICS CARD" : w.sky.held ? ", HELD STILL" : w.sky.still ? ", resting" : "") + (w.sky.probing ? ", measuring" : ""); }
     property var clock: Timer {
         interval: 5000; running: true; repeat: true
         onTriggered: {
@@ -67,7 +69,7 @@ QtObject {
             for (const w of top.wins) { line += " | " + top.state(w) + ", " + (w.frames / 5).toFixed(0) + " frames a second"; w.frames = 0; }
             console.info(line);
             let allHeld = true;
-            for (const w of top.wins) if (!w.sky.held) allHeld = false;
+            for (const w of top.wins) if (!w.sky.held && !(w.sky.cardless && top.secs >= 10)) allHeld = false;
             if (top.secs < Number(top.args[2] || 60) && !allHeld) return;
             console.info("DESKS measuring at once, at most: " + top.atOnce);
             for (const w of top.wins) console.info("DESKS end: " + (w.measured ? "measured" : "never measured") + ", " + top.state(w));

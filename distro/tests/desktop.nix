@@ -157,11 +157,9 @@
           machine.screenshot("desktop")
 
       with subtest("what the sky costs with no graphics card at all (printed, not judged)"):
-          # With no graphics card the World is too slow to move: the wallpaper finds that out twice, a
-          # minute apart, and says so with its numbers. What the shell uses is counted after that.
-          machine.wait_until_succeeds("journalctl -b --no-pager | grep -q 'Tlonix Sky: the World came too slowly; it rests for a minute'", timeout=300)
-          machine.wait_until_succeeds("journalctl -b --no-pager | grep -q 'Tlonix Sky: this computer draws the World too slowly to move it; it is held still'", timeout=300)
-          print("MEASURED: " + machine.succeed("journalctl -b --no-pager -o cat | grep 'Tlonix Sky: this computer draws the World too slowly' | head -1").strip())
+          # The machine has no graphics card: the wallpaper sees that, says so, and does not move the World.
+          machine.wait_until_succeeds("journalctl -b --no-pager | grep -q 'Tlonix Sky: this computer has no graphics card'", timeout=120)
+          machine.fail("journalctl -b --no-pager | grep -q 'Tlonix Sky: the World \\(keeps\\|is drawn at\\|came\\)'")
           pid = machine.succeed("pgrep -u alice plasmashell | head -1").strip()
           ticks = lambda: int(machine.succeed(f"awk '{{print $14+$15}}' /proc/{pid}/stat"))
           before = ticks()

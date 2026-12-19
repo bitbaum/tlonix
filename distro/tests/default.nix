@@ -361,15 +361,18 @@ in
 
   # Several desktops share one graphics card and do not get in each other's
   # way when they measure it; and a World is held still only as a last resort,
-  # after two measurements a minute apart. Two runs of tests/desks.qml, both
-  # without a graphics card, as everything here:
+  # after two measurements a minute apart. Three runs of tests/desks.qml, all
+  # without a graphics card, as everything here; the first two are told that
+  # there is one, so that they measure:
   #   three small desktops started at once: each is measured, never two at the
   #   same moment, none before the shell has had 25 seconds, and every World
   #   moves at the end (drawn small enough, even this is fast enough);
   #   one large desktop: too slow for certain. It rests first, is measured
   #   again a minute later, and only then is it held still; the journal lines
-  #   carry the numbers.
-  # The result is what the wallpaper wrote: result/small, result/large.
+  #   carry the numbers;
+  #   one desktop left to look for a graphics card itself: it finds none, and
+  #   the World is held still from the start, with nothing measured.
+  # The result is what the wallpaper wrote: result/small, result/large, result/none.
   desks =
     pkgs.runCommand "tlonix-sky-desks" inSoftware ''
       export HOME=$TMPDIR XDG_RUNTIME_DIR=$TMPDIR/run
@@ -393,14 +396,14 @@ in
       # seconds after the wallpaper started, of the first line that matches
       at() { grep -E "$2" $out/$1 | head -1 | sed -E 's/.*; ([0-9]+) s after the wallpaper started.*/\1/'; }
 
-      run small garden - 75 3 256 144
+      run small garden - 75 3 256 144 0 card
       grep -qx 'DESKS measuring at once, at most: 1' $out/small
       test "$(grep -c '^DESKS end: measured, ' $out/small)" = 3
       ! grep -q 'held still\|rests for a minute\|HELD STILL\|resting' $out/small
       test "$(grep -c 'Tlonix Sky: the World keeps tier' $out/small)" -ge 3
       test "$(at small 'Tlonix Sky: the World (keeps|is drawn at) tier')" -ge 25
 
-      run large garden - 300 1 2560 1600
+      run large garden - 300 1 2560 1600 0 card
       rested=$(at large 'Tlonix Sky: the World came too slowly; it rests for a minute')
       held=$(at large 'Tlonix Sky: this computer draws the World too slowly to move it; it is held still')
       echo "rested after $rested s, held still after $held s"
@@ -408,6 +411,14 @@ in
       test $((held - rested)) -ge 60
       grep -Eq 'it is held still \(garden on .*[0-9]+ (ms|a second).*; [0-9]+ s after the wallpaper started\)\. Measured again in 5 minutes' $out/large
       grep -q '^DESKS end: .*HELD STILL' $out/large
+
+      # Left to look for itself, here, where there is no graphics card: held still at once, nothing measured.
+      run none garden - 60 1 640 400
+      grep -q 'Tlonix Sky: this computer has no graphics card' $out/none
+      grep -q '^DESKS end: never measured, .*NO GRAPHICS CARD' $out/none
+      ! grep -q 'Tlonix Sky: the World \(keeps\|is drawn at\|came\)' $out/none
+      frames=$(grep '^DESKS 10 s' $out/none | sed -E 's/.*, ([0-9]+) frames a second.*/\1/')
+      test "$frames" -le 1
     '';
 
   # The sky really draws: the compiled shaders are loaded by Qt and render a

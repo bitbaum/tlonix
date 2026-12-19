@@ -45,6 +45,8 @@ Item {
     property string world: "today"
     // How finely the World is drawn: 0, 1 or 2; -1 measures this computer and chooses.
     property int quality: -1
+    // Is there a graphics card? null: look for one (Card.qml); true or false: told (the checks).
+    property var graphicsCard: null
 
     // What is drawn while the weather is not known (switched off, offline, or
     // not answered yet): a calm sky with a few clouds, so the sun, the moon and
@@ -153,7 +155,7 @@ Item {
     readonly property bool fast: wantedFps >= 15
     // While measuring: thirty. Otherwise what the weather asks for, and no more than this computer has shown it can draw (below).
     readonly property real fps: probing ? 30 : Math.min(wantedFps, pace)
-    readonly property bool moving: animate && visible && !still
+    readonly property bool moving: animate && visible && !parked
     // Seconds since midnight UTC, from the real clock, so motion keeps its
     // true pace however unevenly frames arrive. Previews fix it.
     property real wall: Date.now() / 1000
@@ -166,7 +168,7 @@ Item {
     }
     // The sky itself turns slowly: three looks a minute follow the Sun closely
     // enough, and one every two minutes where each look is costly.
-    Timer { interval: (sky.still ? 120 : 20) * 1000; running: !sky.at; repeat: true; onTriggered: sky.now = new Date() }
+    Timer { interval: (sky.parked ? 120 : 20) * 1000; running: !sky.at; repeat: true; onTriggered: sky.now = new Date() }
     // A World's clock starts again every hour (its motion is made to close on
     // itself there), which keeps its arithmetic exact. The sky's clouds drift
     // on the whole day's clock.
@@ -205,10 +207,13 @@ Item {
     // these two steps together (desks.js): it is one graphics card and one
     // weather.
     //
+    // No graphics card: no measuring. A computer that draws with its processor
+    // could often move the World, and would do little else; it is held still
+    // from the start (Card.qml), unless a size was chosen by hand.
+    //
     // Held still, the last resort: only when the World cannot be drawn four
     // times a second at the lowest tier, or every drawing there takes more
-    // than a tenth of a second (a computer drawing without a graphics card:
-    // it could move the World, and would do little else). Even then it
+    // than a tenth of a second. Even then it
     // first rests for a minute and is measured again, and only if that fails
     // too is it held still: one bad moment is not a verdict. A World held
     // still is measured again after five minutes, then every fifteen, and when
@@ -221,6 +226,12 @@ Item {
     property int fastTier: 2            // desks.js, mirrored: what fast weather allows, on every desktop
     property int pace: 30               // desks.js, mirrored: frames a second at most
     property bool still: false          // not moving: resting, or held
+    // No graphics card at all: the World is not moved and nothing is measured, unless a size was chosen by hand.
+    Loader { id: card; source: sky.graphicsCard === null ? "Card.qml" : "" }
+    readonly property bool software: graphicsCard === false || (graphicsCard === null && card.status === Loader.Ready && card.item.known && !card.item.found)
+    readonly property bool cardless: software && quality < 0 && animate && !at
+    readonly property bool parked: still || cardless
+    onCardlessChanged: if (cardless) console.info("Tlonix Sky: this computer has no graphics card (none is listed in /sys/class/drm), so the World is held still. To move it all the same, choose a Detail other than Automatic in the wallpaper's settings")
     property bool held: false           // the verdict: two measurements a minute apart both failed
     // Rain and snow hide fine detail and are drawn often: never at the full size then.
     readonly property int tier: quality >= 0 ? Math.min(2, quality) : Math.min(autoTier, fast ? Math.min(falling ? 1 : 2, fastTier) : 2)
@@ -377,7 +388,9 @@ Item {
     }
     // All the while: does the World come as often as it is asked for?
     function guard(now) {
-        if (!mark || mark.fps !== fps || mark.at < Desks.quietAt() || Desks.measuring(desk, now)) { mark = { at: now, drawn: drawn, frames: seenFrames, fps: fps }; return; }
+        // Another pace, another tier, another desktop measuring: what was counted across that says nothing, and neither does the count before it.
+        if (mark && (mark.fps !== fps || mark.at < Desks.quietAt() || Desks.measuring(desk, now))) { mark = null; bad = 0; }
+        if (!mark) { mark = { at: now, drawn: drawn, frames: seenFrames, fps: fps }; return; }
         if (now - mark.at < Math.max(3000, 12000 / fps)) return;
         const got = (drawn - mark.drawn) * 1000 / (now - mark.at), nothing = seenFrames === mark.frames, asked = mark.fps;
         mark = null;
