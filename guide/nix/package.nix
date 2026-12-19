@@ -35,6 +35,7 @@ let
       ../package.json
       ../package-lock.json
       ../catalogue.json
+      ../moods.json
       ../server
       ../shared
       ../shell

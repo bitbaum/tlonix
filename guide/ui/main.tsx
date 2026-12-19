@@ -9,9 +9,10 @@ import { ChatThread, Composer, type ChatMessageData } from "@bitbaum/chatkit/rea
 import "@bitbaum/chatkit/styles/chat.css";
 import "./styles.css";
 import { confident, direction, match, normalise, typedNumber } from "../shared/match.mjs";
+import { confidentMood, LEVEL_STEP, matchMoods } from "../shared/moods.mjs";
 import { api, stream, transcribe } from "./api";
 import { Control, fmt } from "./controls";
-import type { Card, Option, Proposal, Recent, Setting, Value } from "./types";
+import type { Card, Mood, Option, Proposal, Recent, Setting, Value } from "./types";
 
 // Six Worlds a day, a different six tomorrow: the picker stays small however
 // many Worlds there are.
@@ -54,6 +55,7 @@ function suggest(s: Setting, cur: unknown, query: string, nudge: number): Sugges
 
 function App() {
   const [settings, setSettings] = useState<Setting[]>([]);
+  const [moods, setMoods] = useState<Mood[]>([]);
   const [values, setValues] = useState<Record<string, Value>>({});
   const [options, setOptions] = useState<Record<string, Option[]>>({});
   const [query, setQuery] = useState("");
@@ -74,6 +76,7 @@ function App() {
 
   const common = useMemo(() => settings.filter((s) => s.common).sort((a, b) => a.common! - b.common!), [settings]);
   const hits = useMemo(() => (query.trim() ? match(settings, query, { limit: 5 }) : []), [settings, query]);
+  const moodHits = useMemo(() => (query.trim() ? (matchMoods(moods, query, { limit: 2 }) as { mood: Mood; score: number }[]) : []), [moods, query]);
   const shownIds = useMemo(() => {
     const ids = new Set<string>(hits.length || query.trim() ? hits.map((h) => h.setting.id) : [...common.map((s) => s.id), "world"]);
     for (const i of card.items) ids.add(i.id);
@@ -102,8 +105,9 @@ function App() {
   }, []);
 
   const loadInfo = useCallback(() => {
-    api<{ settings: Setting[]; voice: boolean; welcome: boolean; model: string; canTurnOnLocal: boolean }>("/api/catalogue").then((c) => {
+    api<{ settings: Setting[]; moods: Mood[]; voice: boolean; welcome: boolean; model: string; canTurnOnLocal: boolean }>("/api/catalogue").then((c) => {
       setSettings(c.settings);
+      setMoods(c.moods || []);
       setVoice(c.voice);
       setWelcome(c.welcome);
       setModel({ name: c.model, canTurnOnLocal: c.canTurnOnLocal });
@@ -186,6 +190,19 @@ function App() {
     }
   }, [loadValues]);
 
+  const applyMood = useCallback(async (id: string, level = 1) => {
+    setNote(null);
+    try {
+      const t0 = performance.now();
+      const r = await api<{ card: Card }>("/api/mood", { id, level });
+      (window as any).__lastMoodMs = Math.round(performance.now() - t0);
+      setCard(r.card);
+      setValues({});
+    } catch (e) {
+      setNote((e as Error).message);
+    }
+  }, []);
+
   const propose = useCallback(async (kind: string, value: string) => {
     setNote(null);
     try {
@@ -250,10 +267,17 @@ function App() {
           return;
         }
       }
+      // A mood ("autumn", "cosy evening"): several settings at once, no model.
+      const mh = matchMoods(moods, t, { limit: 2 }) as { mood: Mood; score: number }[];
+      if (confidentMood(mh, local)) {
+        applyMood(mh[0]!.mood.id);
+        setQuery("");
+        return;
+      }
       setQuery("");
       ask(t);
     },
-    [settings, values, change, ask],
+    [settings, moods, values, change, applyMood, ask],
   );
 
   const stop = useCallback(() => {
@@ -270,6 +294,7 @@ function App() {
     setValues({});
   };
   const nudgeCard = (dir: 1 | -1) => {
+    if (card.mood) return applyMood(card.mood.id, card.mood.level + dir * LEVEL_STEP);
     const [only] = card.items;
     const s = only && byId.get(only.id);
     if (card.items.length === 1 && s && s.type === "number" && card.items[0]!.source === "window") {
@@ -314,7 +339,27 @@ function App() {
         <section className="g-list" aria-live="polite">
           {card.items.length ? (
             <div className="g-changed">
-              {card.items.length === 1 ? (
+              {card.mood ? (
+                <p className="g-mood-line">
+                  <b>{card.mood.name}</b>: {card.mood.say}
+                  {card.mood.level !== 1 ? <em> ({card.mood.level < 1 ? "a bit less" : "a bit more"})</em> : null}
+                </p>
+              ) : null}
+              {card.mood ? (
+                <details className="g-mood-detail">
+                  <summary>Exactly</summary>
+                  <ul className="g-items">
+                    {card.items.map((i) => (
+                      <li key={i.id}>
+                        <span>{i.name}</span>
+                        <em>
+                          {i.from} → <b>{i.to}</b>
+                        </em>
+                      </li>
+                    ))}
+                  </ul>
+                </details>
+              ) : card.items.length === 1 ? (
                 <p>{card.sentence}</p>
               ) : (
                 <ul className="g-items">
@@ -343,7 +388,8 @@ function App() {
                   a bit more
                 </button>
               </div>
-              <small>Closing the window keeps it. Every kept change is written down and can be undone.</small>
+              {card.failed?.length ? <small>Not on this computer: {card.failed.map((f) => f.name).join(", ")}.</small> : null}
+              <small>{KEEP_LINE}</small>
             </div>
           ) : null}
 
@@ -368,7 +414,7 @@ function App() {
           {welcome && empty && !card.items.length && !messages.length ? (
             <Welcome
               voice={voice}
-              onTry={(t) => setQuery(t)}
+              onTry={(t) => onSend(t)}
               onDone={() => {
                 setWelcome(false);
                 api("/api/welcome/dismiss", {}).catch(() => {});
@@ -376,15 +422,30 @@ function App() {
             />
           ) : null}
 
-          {model.name === "none" && model.canTurnOnLocal && (offered || (query.trim() && !hits.length)) ? (
+          {model.name === "none" && model.canTurnOnLocal && (offered || (query.trim() && !hits.length && !moodHits.length)) ? (
             <p className="g-turn-on">
               For wishes in your own words, turn on a local model.
               <button type="button" className="g-ghost small" onClick={() => propose("localModel", "")}>
                 Turn on
               </button>
             </p>
-          ) : query.trim() && !hits.length ? (
+          ) : query.trim() && !hits.length && !moodHits.length ? (
             <p className="g-quiet g-hint">Press Enter and Virgil will work it out.</p>
+          ) : null}
+
+          {moodHits.length && moodHits[0]!.score >= (hits[0]?.score ?? 0) - 0.1 ? (
+            <div className="g-group">
+              <h2>Moods</h2>
+              {moodHits.map(({ mood }) => (
+                <button key={mood.id} type="button" className="g-mood" onClick={() => {
+                  applyMood(mood.id);
+                  setQuery("");
+                }}>
+                  <b>{mood.name}</b>
+                  <span>{mood.say}</span>
+                </button>
+              ))}
+            </div>
           ) : null}
 
           {shown.length ? (
@@ -444,11 +505,14 @@ function App() {
 
 const EXAMPLES = ["bigger text", "warmer in the evening", "a different World"];
 
+// One rule, said the same way everywhere: closing keeps, Undo is one tap away.
+const KEEP_LINE = "Closing the window keeps it. Every kept change is written down, and Undo in Recently puts it back.";
+
 /** The first time: one sentence, three things to try, where the microphone is. Gone with one tap. */
 function Welcome({ voice, onTry, onDone }: { voice: boolean; onTry: (t: string) => void; onDone: () => void }) {
   return (
     <div className="g-welcome">
-      <p>Say or touch what you want, and your computer changes while you watch. Nothing stays until you keep it.</p>
+      <p>Say or touch what you want, and your computer changes while you watch.</p>
       <div className="g-actions">
         {EXAMPLES.map((t) => (
           <button key={t} type="button" className="g-ghost small" onClick={() => onTry(t)}>

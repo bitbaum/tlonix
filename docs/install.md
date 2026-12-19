@@ -84,8 +84,8 @@ All of these are optional, and each has a commented line in `flake.nix`.
   base settings.
 - `tlonix.ai.local.enable = true;` runs a language model on your own
   machine (Ollama with `tlonix.ai.local.model`), for Virgil's wishes in your
-  own words. It is off by default. Switching it on downloads the model, a
-  few gigabytes, once.
+  own words. It is off by default. Switching it on downloads the model,
+  about a gigabyte, once.
 - `tlonix.guide.enable = false;` removes Virgil.
 - `tlonix.guide.voice.enable = true;` lets you speak to Virgil. Speech is
   turned into text on your machine; building it downloads the speech model
@@ -96,8 +96,9 @@ All of these are optional, and each has a commented line in `flake.nix`.
 Press **Meta+Space** (the Windows key and the space bar) on the Tlonix
 desktop. A small window opens. Type or say what you want, or touch one of
 the settings it shows: the change happens at once, so you see it before you
-decide. **Keep** writes it down, **Undo** puts it back exactly as it was,
-and **Recently** lists what was kept, each with its own Undo. The first time,
+decide. **Keep** writes it down, and so does closing the window; **Undo**
+puts it back exactly as it was, and **Recently** lists what was kept, each
+with its own Undo. The first time,
 he says hello with three things to try; one tap and that card is gone for
 good.
 
@@ -109,18 +110,26 @@ written to `/etc/nixos/tlonix.json`, which the template's `flake.nix` reads,
 so it is part of your configuration like anything else and stays after a
 rebuild.
 
-He finds the settings by their everyday names on his own. For wishes in your
-own words ("make it feel like autumn") he needs a language model, and he
-takes the first of these that is there:
+He finds the settings by their everyday names on his own, and about forty
+moods: "autumn", "cosy evening", "focus", "movie night", "rainy day", "night
+owl", "my eyes are tired" and more, each a few settings at once (the accent,
+the World, the night light, the brightness). A mood shows as one card,
+"Autumn: moon gold accent, The garden of forking paths, warm evening light",
+with Keep, Undo, "a bit less" and "a bit more". Moods also answer in German,
+French, Spanish and Portuguese ("herbst", "noche de cine"). Settings and
+moods need no model and change within a fraction of a second.
+
+For wishes neither catches ("make it look like a submarine") he needs a
+language model, and he takes the first of these that is there:
 
 1. **A model on this computer**, if `tlonix.ai.local.enable = true;`.
    Nothing you say to him leaves the computer. Without one, he offers a
    **Turn on** button, which proposes exactly that line through the same
    build and password as an app.
-   It is slow on a laptop's processor: on a four-core laptop from 2021, a
-   change in your own words took 25 to 50 seconds, and reading his
-   instructions once, when he starts, most of a minute more. Settings by
-   their names do not wait for it: they change at once.
+   On a four-core laptop from 2021, under its everyday load, the local
+   model made a change in 6 to 11 seconds, and for about half of such
+   wishes found nothing to change; reading his instructions once, when he
+   starts, takes most of a minute. Settings and moods do not wait for it.
 2. **Your own API key**, if you put one in your keyring
    (`secret-tool store --label "Virgil" service tlonix-guide provider anthropic`)
    and name a model (`tlonix.guide.provider.model`). Then what you say to

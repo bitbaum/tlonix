@@ -97,7 +97,7 @@ No archive is published for download yet; it is built by the command above.
 | `tlonix.sky.location` | `null` | `{ latitude = 38.7; longitude = -9.1; }`, used rounded to 0.1 degree. `null`: the city your time zone is named after. |
 | `tlonix.sky.weather.enable` | `true` | The sky shows the real weather. This is the one network call; `false` makes none. |
 | `tlonix.ai.local.enable` | `false` | Runs Ollama with `tlonix.ai.local.model`, for Virgil's wishes in your own words. The model is downloaded once, when the system switches. Virgil's "Turn on" sets it in `tlonix.json`. |
-| `tlonix.ai.local.model` | a 4B-parameter model that can call tools and does not think aloud | Runs on a laptop's processor, slowly: 25 to 50 seconds for a change in your own words on a four-core laptop from 2021, after reading Virgil's instructions once at start. A few gigabytes on disk. |
+| `tlonix.ai.local.model` | a 1.5B-parameter model that can call tools | For wishes neither a setting nor a mood catches. On a four-core laptop from 2021 under its everyday load: a change in 6 to 11 seconds, after reading Virgil's instructions once at start (most of a minute); about half such wishes found nothing to change. About a gigabyte on disk. It stays loaded while the computer is on mains power, and ten minutes after the last wish on battery. |
 | `tlonix.guide.enable` | `tlonix.look.enable` | Virgil. `false` removes him: no service, no window, no shortcut. |
 | `tlonix.guide.shortcut` | `"Meta+Space"` | The keys that open and close his window. |
 | `tlonix.guide.provider.kind` | `"auto"` | Who answers wishes he cannot place by name: the local model, else your own key, else your own Claude Code, else none (with a button to turn the local model on). Or name one: `ollama`, `api-key`, `claude-cli`, `none`. |
@@ -150,7 +150,14 @@ Virgil, unless `tlonix.guide.enable = false`:
   root, listens on `127.0.0.1:7717` and a socket in their runtime directory,
   each behind a key made at every start, and opens a hidden window that
   Meta+Space shows.
-- **Desktop settings are each person's own**: Keep writes
+- **Moods**: about forty everyday wishes ("autumn", "focus", "movie night"),
+  each a few catalogue values at once, in `guide/moods.json`, with words for
+  them in English and, through its `i18n` field, German, French, Spanish and
+  Portuguese. They are matched in the window like settings, with no model,
+  and applied as one preview: one Keep, one Undo, "a bit less" and "a bit
+  more" scale the whole bundle. Settings that write different files are
+  applied side by side; one the machine lacks is left out and named.
+- **Desktop settings are each person's own**: Keep (or closing the window) writes
   `~/.config/tlonix/settings.json`, and the service applies it at every
   login. Undo of a kept change is one more line in
   `~/.local/state/tlonix-guide/history.jsonl`; nothing is erased.

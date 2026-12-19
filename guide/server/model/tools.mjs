@@ -2,8 +2,9 @@
 // server (for the Claude CLI) and any other provider. Every value goes
 // through the same validation as a slider in the window.
 
-import { match } from "../../shared/match.mjs";
+import { match, normalise } from "../../shared/match.mjs";
 import { say } from "../catalogue.mjs";
+import { applyMood } from "../moods.mjs";
 
 export const TOOLS = [
   {
@@ -18,10 +19,11 @@ export const TOOLS = [
   },
   {
     name: "preview",
-    description: "Apply one or more user-level settings live, as a preview the person can keep or undo. Call it once with all the changes a wish needs.",
+    description: "Apply user-level settings live, as a preview the person can keep or undo: a mood from the list by its id (mood), or the settings themselves (changes), or both. Call it once with everything a wish needs.",
     inputSchema: {
       type: "object",
       properties: {
+        mood: { type: "string", description: "A mood id from the list, e.g. autumn" },
         changes: {
           type: "array",
           minItems: 1,
@@ -34,7 +36,6 @@ export const TOOLS = [
           },
         },
       },
-      required: ["changes"],
       additionalProperties: false,
     },
   },
@@ -69,7 +70,48 @@ function brief(s) {
 }
 
 /** Run a tool. Returns plain data; throws with a message the model can read. */
-export async function runTool(name, args, { state, system, catalogue }) {
+/** What a small model writes, read kindly: "silver" for the Silver accent, "80" for 80. */
+function coerce(s, v) {
+  if (s.type === "number" && typeof v === "string" && v.trim() !== "" && Number.isFinite(Number(v))) return Number(v);
+  if (s.type === "toggle" && (v === "true" || v === "false")) return v === "true";
+  if (s.options && typeof v !== "object") {
+    const o = s.options.find((x) => String(x.value) === String(v) || normalise(x.label) === normalise(String(v)));
+    if (o) return o.value;
+  }
+  return v;
+}
+
+/** The changes of a preview call, in any of the shapes models write, split into what can be applied and what cannot. */
+async function readChanges(args, state, moods) {
+  let list = args.changes;
+  if (list && !Array.isArray(list) && typeof list === "object") list = Object.entries(list).map(([id, value]) => ({ id, value }));
+  list = (Array.isArray(list) ? list : []).filter((c) => c && typeof c === "object");
+  let mood = typeof args.mood === "string" ? args.mood : null;
+  const ok = [];
+  const skipped = [];
+  for (const c of list) {
+    if (c.id === "mood") {
+      if (!mood && moods?.byId.has(c.value)) mood = c.value;
+      continue;
+    }
+    try {
+      const s = state.setting(String(c.id));
+      if (s.level !== "user") throw new Error("changes the system; use propose_system_change");
+      const value = coerce(s, c.value);
+      await state.check(s.id, value);
+      ok.push({ id: s.id, value });
+    } catch (e) {
+      skipped.push(`${c.id}: ${e.message}`);
+    }
+  }
+  if (mood && !moods?.byId.has(mood)) {
+    skipped.push(`no mood "${mood}"; the moods are listed in your instructions`);
+    mood = null;
+  }
+  return { mood, ok, skipped };
+}
+
+export async function runTool(name, args, { state, system, catalogue, moods }) {
   switch (name) {
     case "search_settings": {
       const hits = match(catalogue.settings, String(args.query || ""), { min: 0.35, limit: 6 });
@@ -91,8 +133,13 @@ export async function runTool(name, args, { state, system, catalogue }) {
       return b;
     }
     case "preview": {
-      const card = await state.preview(args.changes || [], "model");
-      return { applied: card.sentence, note: "Shown to the person with Keep and Undo." };
+      // Whatever can be applied is; what cannot is said back, so one bad value does not lose the wish.
+      const { mood, ok, skipped } = await readChanges(args, state, moods);
+      if (!mood && !ok.length) throw new Error(skipped.join("; ") || "preview needs a mood or changes");
+      let card = null;
+      if (mood) card = await applyMood(state, moods, mood);
+      if (ok.length) card = await state.preview(ok, "model");
+      return { applied: card.sentence, ...(skipped.length ? { skipped } : {}), note: "Shown to the person with Keep and Undo." };
     }
     case "keep":
       return await state.keep();

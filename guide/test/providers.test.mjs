@@ -44,21 +44,23 @@ test("Ollama: streams, calls the catalogue's tools, and is answered with their r
     }
   });
   const ran = [];
-  const o = new Ollama({ url, model: "small:4b", systemPrompt: "SYSTEM", runTool: async (name, args) => (ran.push([name, args]), { applied: "Text size 10 pt → 12 pt" }) });
+  const o = new Ollama({ url, model: "small:4b", systemPrompt: "SYSTEM", mains: async () => true, runTool: async (name, args) => (ran.push([name, args]), { applied: "Text size 10 pt → 12 pt" }) });
   assert.equal(await o.available(), true);
   const events = [];
   const r = await o.ask("bigger text please", (e) => events.push(e));
   srv.close();
   assert.equal(r.ok, true);
-  assert.equal(r.text, "Easier on the eyes.");
+  // The change is the answer: no second round for a sentence (the window says what changed).
+  assert.equal(r.text, "");
+  assert.equal(seen.length, 1);
   assert.deepEqual(ran, [["preview", { changes: [{ id: "textSize", value: 12 }] }]]);
   assert.deepEqual(events[0], { type: "tool", name: "preview", input: { changes: [{ id: "textSize", value: 12 }] } });
   assert.ok(r.firstTool >= 0);
   // The same six tools, no thinking, the system prompt first, the tool's result handed back.
   assert.deepEqual(seen[0].tools.map((t) => t.function.name).sort(), ["keep", "preview", "propose_system_change", "read_setting", "search_settings", "undo"]);
   assert.equal(seen[0].think, false);
-  assert.match(seen[0].messages[0].content, /^SYSTEM\n\nEvery wish about the computer: call preview/);
-  assert.match(seen[1].messages.at(-1).content, /Text size 10 pt → 12 pt/);
+  assert.equal(seen[0].messages[0].content, "SYSTEM");
+  assert.equal(seen[0].keep_alive, -1, "on mains power the model stays loaded");
 });
 
 test("Ollama: a line that changed nothing is asked once more, for the change", async () => {
@@ -77,7 +79,7 @@ test("Ollama: a line that changed nothing is asked once more, for the change", a
   const r = await o.ask("warmer in the evening", () => {});
   srv.close();
   assert.deepEqual(ran, ["preview"]);
-  assert.equal(r.text, "A softer evening.", "the line from before the change is dropped");
+  assert.equal(r.text, "", "the line from before the change is dropped");
 });
 
 test("Ollama without its model is not available, so auto falls through", async () => {
