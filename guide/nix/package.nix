@@ -106,6 +106,10 @@ buildNpmPackage {
   };
 
   npmBuildScript = "build";
+  # dbus-next's optional usocket is a node-gyp build whose config keeps the
+  # whole npm cache (276 MiB) alive; the session bus works over Node's own
+  # sockets without it.
+  npmPruneFlags = [ "--omit=optional" ];
 
   postInstall = ''
     makeWrapper ${lib.getExe nodejs} $out/bin/tlonix-guide \
