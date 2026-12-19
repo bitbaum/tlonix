@@ -113,6 +113,8 @@
         buildInputs = [ pkgs.kdePackages.qtbase ];
         QML_IMPORT_PATH = "${pkgs.kdePackages.qtdeclarative}/lib/qt-6/qml";
         QT_QPA_PLATFORM = "offscreen";
+        # So that Qt has nothing to say about the locale in the result.
+        LC_ALL = "C.UTF-8";
         # Qt would otherwise send what the check prints to the system journal.
         QT_FORCE_STDERR_LOGGING = "1";
       }
