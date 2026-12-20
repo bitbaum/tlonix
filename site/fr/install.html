@@ -47,7 +47,7 @@
 <script src="js/sky.js" defer></script>
 </head>
 <body>
-<noscript><nav class="wrap noscript-nav" aria-label="Pages"><a href="fr/index.html">Vue d'ensemble</a> · <a href="fr/sky.html">Le ciel</a> · <a href="fr/worlds.html">Mondes</a> · <a href="fr/spiral.html">La spirale</a> · <a href="fr/guide.html">Virgil, le guide</a> · <a href="fr/manual.html">Manuel</a> · <a href="fr/hardware.html">Matériel</a> · <a href="fr/mission.html">Mission et feuille de route</a> · <a href="fr/technology.html">Comment ça marche</a> · <a href="fr/thesis.html">Où cela mène</a> · <a href="fr/orbis.html">L'Orbis</a> · <a href="fr/library.html">Bibliothèque</a> · <a href="fr/whitepaper.html">Livre blanc</a> · <a href="fr/contribute.html">Contribuer</a> · <a href="fr/log.html">Journal</a></nav></noscript>
+<noscript><nav class="wrap noscript-nav" aria-label="Pages"><a href="fr/index.html">Overview</a> · <a href="fr/sky.html">The sky</a> · <a href="fr/worlds.html">Worlds</a> · <a href="fr/music.html">Music</a> · <a href="fr/spiral.html">The spiral</a> · <a href="fr/apps.html">Apps &amp; switching</a> · <a href="fr/guide.html">Virgil, the guide</a> · <a href="fr/manual.html">Manual</a> · <a href="fr/hardware.html">Hardware</a> · <a href="fr/mission.html">Mission and roadmap</a> · <a href="fr/technology.html">How it works</a> · <a href="fr/sovereignty.html">Technologies of freedom</a> · <a href="fr/thesis.html">Where this is going</a> · <a href="fr/orbis.html">The Orbis</a> · <a href="fr/library.html">Library</a> · <a href="fr/whitepaper.html">White paper</a> · <a href="fr/contribute.html">Contribute</a> · <a href="fr/log.html">Log</a></nav></noscript>
 
 <main id="main">
 
@@ -55,32 +55,49 @@
   <div class="sky" data-sky="band" data-mood="clear" aria-hidden="true"></div>
   <div class="art shot" aria-hidden="true"><img src="img/install/sky-dusk-1440.jpg" srcset="img/install/sky-dusk-720.jpg 720w, img/install/sky-dusk-1440.jpg 1440w" sizes="(min-width: 1100px) 40vw, 100vw" width="1440" height="900" alt=""></div>
   <div class="wrap">
-    <p class="eyebrow"><span>Installer</span><span class="sep" aria-hidden="true"></span><span>Version 0.1</span><span class="st st-today">fonctionne aujourd'hui</span></p>
-    <h1 id="page-title">Version 0.1. <em>Trois commandes, et le ciel est à vous.</em></h1>
-    <p class="lede">Deux choses que vous pouvez utiliser dès aujourd'hui : tout <span data-os></span> sur un ordinateur sous NixOS, et le ciel seul sur n'importe quel bureau Plasma 6. Pas de compte, pas d'e-mail, rien à quoi s'inscrire. Ci-dessous : les commandes, ce que vous verrez, comment vérifier chaque affirmation, et comment l'annuler.</p>
-    <div class="cta"><a class="btn primary" href="fr/install.html#nixos">Sur NixOS</a> <a class="btn" href="fr/install.html#sky-only">Seulement le ciel</a> <a class="btn quiet" href="fr/install.html#not-nixos">Pas encore sous NixOS ?</a></div>
+    <p class="eyebrow"><span>Install</span><span class="sep" aria-hidden="true"></span><span>Version 0.2.0-preview</span><span class="st st-today">works today</span></p>
+    <h1 id="page-title">Try it from a USB stick. <em>Or add it in three commands.</em></h1>
+    <p class="lede">Three ways in: download the preview USB installer image for an empty or spare laptop (no NixOS required), turn an existing NixOS machine into <span data-os></span> in three lines, or try the sky alone on any Plasma 6 desktop. Free and open source under the MIT Licence. No account, no email.</p>
+    <div class="cta"><a class="btn primary" href="fr/install.html#iso">Download ISO (preview)</a> <a class="btn" href="fr/install.html#nixos">On NixOS</a> <a class="btn quiet" href="fr/install.html#sky-only">Only the sky</a></div>
   </div>
 </section>
 
-<section id="what" aria-labelledby="what-title" data-index="Ce qu&#x27;est la 0.1">
+<section id="iso" aria-labelledby="iso-title" data-index="USB installer">
   <div class="wrap">
-    <div class="sh reveal"><span class="n">01</span><span class="t">Ce qu'est la 0.1, et ce qu'elle n'est pas</span><span class="rule"></span></div>
+    <div class="sh reveal"><span class="n">01</span><span class="t">Download the USB installer image</span><span class="rule"></span><span class="st st-dev">preview</span></div>
+    <h2 class="title reveal" id="iso-title">Boot from a stick. <span class="soft">Try it live, then install.</span></h2>
+    <p class="intro">For any 64-bit Intel or AMD computer with UEFI (Secure Boot switched off). Boot into a full live <span data-os></span> desktop without touching your disk. When you are ready, open <strong>Install Tlonix</strong>: it installs onto the disk with LUKS2 full-disk encryption ticked by default, works offline, and lets you pick the Full or Light profile for your machine.</p>
+    <div class="cta reveal"><a class="btn primary" href="https://github.com/bitbaum/tlonix/releases/tag/v0.2.0-preview">Download Tlonix 0.2.0-preview ISO</a> <a class="btn" href="https://github.com/bitbaum/tlonix/blob/main/docs/install.md">Full install guide</a></div>
+    <p class="inst-note">Because GitHub caps single release files at 2 GiB, the image is attached in parts with SHA-256 checksums. Put the parts and both <code>.sha256</code> files in one folder, verify, join, and write to a USB stick (4 GiB or larger):</p>
+    <div class="cmd big"><button type="button" class="cmd-copy">Copier</button><pre><code>sha256sum -c tlonix-*.iso.parts.sha256
+cat tlonix-*.iso.part-* &gt; tlonix.iso
+sha256sum -c tlonix-*.iso.sha256
+# Write tlonix.iso to a USB stick with Fedora Media Writer, Etcher, or:
+sudo dd if=tlonix.iso of=/dev/sdX bs=4M status=progress oflag=sync</code></pre></div>
+    <p class="inst-note"><strong>Honest status:</strong> tested end-to-end in automated UEFI virtual machines on every change (live boot, offline encrypted Calamares install onto a blank disk, reboot, desktop and Virgil). Real-hardware reports on laptops are just starting — <a href="fr/contribute.html#ways">report how your machine behaves</a>. Replace <code>/dev/sdX</code> with your USB device (check with <code>lsblk</code>).</p>
+  </div>
+</section>
+
+<section id="what" aria-labelledby="what-title" data-index="Ce que vous obtenez">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">02</span><span class="t">What it is, and is not</span><span class="rule"></span></div>
     <h2 class="title reveal" id="what-title">Le bureau, le ciel <span class="soft">et un guide à une touche de distance.</span></h2>
     <div class="inst-two reveal">
       <div>
         <h3>Ce que vous obtenez</h3>
         <ul class="inst-list">
-          <li><span class="st st-today">fonctionne aujourd'hui</span><b>Tout <span data-os></span>, sur NixOS.</b> Trois lignes transforment un ordinateur sous NixOS en <span data-os></span> : le bureau KDE Plasma 6, le ciel en fond d'écran, et des couleurs claires le jour et sombres la nuit, changées selon le soleil.</li>
-          <li><span class="st st-today">works today</span><b>Virgil, the guide.</b> Meta+Space opens a small window: say or touch what you want, and the desktop changes while you watch. He changes the 45 settings he knows and installs apps, nothing else, and nothing to the system without your password. <a href="fr/guide.html">The guide</a>.</li>
-          <li><span class="st st-today">fonctionne aujourd'hui</span><b>Le ciel seul.</b> Le fond d'écran fonctionne sur n'importe quel Linux doté d'un bureau Plasma 6. Il dessine le Soleil, la Lune, les étoiles et la météo au-dessus de l'endroit où vous êtes.</li>
+          <li><span class="st st-dev">preview</span><b>Standalone USB installer image.</b> Boot any x86-64 UEFI laptop from a stick, try the desktop live, and install with LUKS2 full-disk encryption and Full or Light mode.</li>
+          <li><span class="st st-today">works today</span><b>All of <span data-os></span>, on NixOS.</b> Three lines turn a NixOS computer into <span data-os></span>: the Plasma 6 desktop with custom Tlonix icons, the live sky and Worlds, teleportation between Worlds, and colours switched by the sun.</li>
+          <li><span class="st st-today">works today</span><b>Virgil, the guide.</b> Meta+Space opens a small window: say or touch what you want, and the desktop changes while you watch. Model-agnostic: runs locally (Ollama) or with your own API key (OpenAI, Anthropic, Gemini, OpenRouter, DeepSeek, Groq, or local llama.cpp). <a href="fr/guide.html">The guide</a>.</li>
+          <li><span class="st st-today">works today</span><b>MIT Licence.</b> Free and open source at <a href="https://github.com/bitbaum/tlonix/blob/main/LICENSE">github.com/bitbaum/tlonix</a>.</li>
         </ul>
       </div>
       <div>
         <h3>Ce qu'elle n'est pas, pas encore</h3>
         <ul class="inst-list">
-          <li><span class="st st-dev">preview</span><b>Preview installer image.</b> A Calamares ISO with LUKS2 encryption ticked by default exists in <code>distro/iso/</code> and passes CI VM install tests; for daily use today, installing on top of NixOS is still the tested path.</li>
-          <li><b>Pas d'applications supplémentaires.</b> Elle n'apporte rien au-delà de ce qu'apporte Plasma.</li>
-          <li><b>Pas encore de licence.</b> Elle est en cours de décision ; d'ici là, le dépôt n'en porte aucune.</li>
+          <li><span class="st st-dev">preview</span><b>Early hardware mileage.</b> The ISO passes automated VM tests; real-laptop testing across Wi-Fi cards, suspend states and GPUs is still growing.</li>
+          <li><b>No bloatware.</b> It ships a lean Plasma base; every app you want is one line in your flake or one request to Virgil.</li>
+          <li><b>Guided backup sync.</b> The system itself rebuilds from your flake; encrypted personal-data sync backends (your own drive, NAS, S3 or IPFS) are explained on <a href="fr/sovereignty.html#reincarnation">Technologies of freedom</a> and guided automation is next.</li>
         </ul>
       </div>
     </div>
@@ -89,7 +106,7 @@
 
 <section id="before" aria-labelledby="before-title" data-index="Avant de commencer">
   <div class="wrap">
-    <div class="sh reveal"><span class="n">02</span><span class="t">Avant de commencer</span><span class="rule"></span></div>
+    <div class="sh reveal"><span class="n">03</span><span class="t">Before you start</span><span class="rule"></span></div>
     <h2 class="title reveal" id="before-title">Ce dont votre ordinateur a besoin.</h2>
     <dl class="inst-req reveal">
       <div><dt>Système</dt><dd>NixOS, pour tout <span data-os></span>. Ou n'importe quel Linux avec Plasma 6 et <a href="https://nixos.org/download/">Nix</a>, pour le ciel seulement.</dd></div>
@@ -104,7 +121,7 @@
 
 <section id="nixos" aria-labelledby="nixos-title" data-index="Sur NixOS">
   <div class="wrap">
-    <div class="sh reveal"><span class="n">03</span><span class="t">Tout <span data-os></span>, sur NixOS</span><span class="rule"></span><span class="st st-today">fonctionne aujourd'hui</span></div>
+    <div class="sh reveal"><span class="n">04</span><span class="t">All of <span data-os></span>, on NixOS</span><span class="rule"></span><span class="st st-today">works today</span></div>
     <h2 class="title reveal" id="nixos-title">Ouvrez un terminal. <span class="soft">Collez trois lignes.</span></h2>
     <p class="intro">La première ligne mène au dossier où NixOS conserve la description de votre machine. La deuxième y écrit un nouveau fichier, <code>flake.nix</code> : construire cette machine à partir du <code>configuration.nix</code> déjà présent, et ajouter <span data-os></span>. Chaque ligne y est expliquée dans le fichier lui-même. La troisième construit cette machine et bascule dessus ; elle télécharge le bureau, et prend donc le temps qu'il faut à votre connexion pour quelques gigaoctets.</p>
     <div class="cmd big"><button type="button" class="cmd-copy">Copier</button><pre><code>cd /etc/nixos
@@ -135,7 +152,7 @@ tlonix.enable = true;                         # in your configuration</code></pr
 
 <section id="sky-only" aria-labelledby="sky-title" data-index="Seulement le ciel">
   <div class="wrap">
-    <div class="sh reveal"><span class="n">04</span><span class="t">Seulement le ciel, sur n'importe quel bureau Plasma 6</span><span class="rule"></span><span class="st st-today">fonctionne aujourd'hui</span></div>
+    <div class="sh reveal"><span class="n">05</span><span class="t">Only the sky, on any Plasma 6 desktop</span><span class="rule"></span><span class="st st-today">works today</span></div>
     <h2 class="title reveal" id="sky-title">Une ligne. <span class="soft">Pas de root, rien d'autre de changé.</span></h2>
     <p class="intro">Ceci installe le fond d'écran pour vous seul, dans <code>~/.local/share/plasma/wallpapers/com.tlonix.sky</code>. Puis faites un clic droit sur le bureau, choisissez « Bureau et fond d'écran », et réglez « Type de fond d'écran » sur « Tlonix Sky ».</p>
     <div class="cmd big"><button type="button" class="cmd-copy">Copier</button><pre><code>nix run github:bitbaum/tlonix#<wbr>install-sky</code></pre></div>
@@ -151,7 +168,7 @@ tlonix.enable = true;                         # in your configuration</code></pr
 
 <section id="see" aria-labelledby="see-title" data-index="Ce que vous verrez">
   <div class="wrap">
-    <div class="sh reveal"><span class="n">05</span><span class="t">Ce que vous verrez</span><span class="rule"></span></div>
+    <div class="sh reveal"><span class="n">06</span><span class="t">What you'll see</span><span class="rule"></span></div>
     <h2 class="title reveal" id="see-title">Votre bureau, <span class="soft">au crépuscule, la nuit, le jour.</span></h2>
     <div class="inst-stills reveal">
       <figure><img src="img/install/sky-dusk-720.jpg" srcset="img/install/sky-dusk-720.jpg 720w, img/install/sky-dusk-1440.jpg 1440w" sizes="(min-width: 900px) 33vw, 100vw" width="1440" height="900" alt="Le fond d&#x27;écran 0.1 au crépuscule : un ciel violet qui rougeoie en rose là où le Soleil s&#x27;est couché derrière des collines sombres, la Lune haute, deux pâles figures de constellations." loading="lazy"><figcaption>Crépuscule, 16 h 55</figcaption></figure>
@@ -164,7 +181,7 @@ tlonix.enable = true;                         # in your configuration</code></pr
 
 <section id="check" aria-labelledby="check-title" data-index="Vérifier">
   <div class="wrap">
-    <div class="sh reveal"><span class="n">06</span><span class="t">Vérifiez</span><span class="rule"></span></div>
+    <div class="sh reveal"><span class="n">07</span><span class="t">Check it</span><span class="rule"></span></div>
     <h2 class="title reveal" id="check-title">Rien ici n'est vrai <span class="soft">parce que cette page le dit.</span></h2>
     <p class="intro">Chaque affirmation a sa commande. Nos tests tapent les mêmes commandes sur une machine fraîchement installée, à chaque modification.</p>
     <dl class="inst-checks">
@@ -182,7 +199,7 @@ systemctl --user list-timers tlonix-look.timer</code></pre></div><p>La première
 
 <section id="network" aria-labelledby="network-title" data-index="L&#x27;unique appel réseau">
   <div class="wrap">
-    <div class="sh reveal"><span class="n">07</span><span class="t">L'unique appel réseau</span><span class="rule"></span></div>
+    <div class="sh reveal"><span class="n">08</span><span class="t">The one network call</span><span class="rule"></span></div>
     <h2 class="title reveal" id="network-title">La météo, <span class="soft">toutes les 15 minutes, et rien d'autre.</span></h2>
     <p class="intro">Tant que le ciel est affiché, il demande la météo à <code>api.open-meteo.com</code> toutes les 15 minutes, en envoyant votre lieu arrondi à 0,1 degré. Comme pour toute connexion, ce serveur voit l'adresse d'où vient la requête. C'est le seul appel réseau du propre code de <span data-os></span> (le module, le fond d'écran, le sélecteur de couleurs et l'installateur) ; NixOS lui-même règle toujours l'horloge par le réseau, Nix télécharge ce que vous lui demandez de construire, et vos programmes établissent leurs propres connexions. Le Soleil, la Lune et les étoiles sont calculés sur votre machine. Désactivez la météo avec <code>tlonix.sky.weather.enable = false;</code> ou avec « Show the real weather » dans les réglages du fond d'écran.</p>
     <p class="intro">Deux choses qu'un NixOS de base avec Plasma active sont laissées désactivées, parce qu'elles utilisent le réseau sans qu'on le leur demande à chaque fois : le service de localisation (<code>services.geoclue2</code>) et le gestionnaire de mises à jour de firmware (<code>services.fwupd</code>). Pour les mises à jour de firmware depuis le système, ajoutez <code>services.fwupd.enable = true;</code>.</p>
@@ -195,7 +212,7 @@ systemctl list-unit-files | grep -E "geoclue|fwupd"</code></pre></div>
 
 <section id="undo" aria-labelledby="undo-title" data-index="Annuler">
   <div class="wrap">
-    <div class="sh reveal"><span class="n">08</span><span class="t">Annuler</span><span class="rule"></span></div>
+    <div class="sh reveal"><span class="n">09</span><span class="t">Undo</span><span class="rule"></span></div>
     <h2 class="title reveal" id="undo-title">Chaque système antérieur <span class="soft">est à un pas.</span></h2>
     <p class="intro">Revenez au système que vous aviez avant la dernière reconstruction. Le menu de démarrage de NixOS énumère aussi les précédents.</p>
     <div class="cmd big"><button type="button" class="cmd-copy">Copier</button><pre><code>sudo nixos-rebuild switch --rollback --no-reexec</code></pre></div>
@@ -207,7 +224,7 @@ systemctl list-unit-files | grep -E "geoclue|fwupd"</code></pre></div>
 
 <section id="limits" aria-labelledby="limits-title" data-index="Limites connues">
   <div class="wrap">
-    <div class="sh reveal"><span class="n">09</span><span class="t">Limites connues</span><span class="rule"></span></div>
+    <div class="sh reveal"><span class="n">10</span><span class="t">Known limits</span><span class="rule"></span></div>
     <h2 class="title reveal" id="limits-title">Ce qui n'a pas été testé, <span class="soft">dit franchement.</span></h2>
     <ul class="inst-limits">
       <li>Testé sur NixOS 26.11 avec Plasma 6.8 uniquement.</li>
@@ -221,13 +238,13 @@ systemctl list-unit-files | grep -E "geoclue|fwupd"</code></pre></div>
   </div>
 </section>
 
-<section id="not-nixos" aria-labelledby="not-title" data-index="Pas encore sous NixOS ?">
+<section id="not-nixos" aria-labelledby="not-title" data-index="Alternative path">
   <div class="wrap">
-    <div class="sh reveal"><span class="n">10</span><span class="t">Pas encore sous NixOS ?</span><span class="rule"></span></div>
-    <h2 class="title reveal" id="not-title">Installez d'abord NixOS. <span class="soft">Puis revenez pour trois lignes.</span></h2>
-    <p class="intro">Tant que <span data-os></span> n'a pas sa propre image d'installation, la porte d'entrée est celle de NixOS : téléchargez l'image graphique, mettez-la sur une clé USB, et suivez son installateur. Choisissez le bureau Plasma s'il vous le demande. Puis revenez aux <a href="fr/install.html#nixos">trois commandes</a>.</p>
-    <div class="cta"><a class="btn primary" href="https://nixos.org/download/">Obtenir NixOS</a> <a class="btn" href="https://nixos.org/manual/nixos/stable/#sec-installation">Manuel d'installation de NixOS</a></div>
-    <p class="inst-note">Sur un autre Linux avec Plasma 6, vous pouvez avoir le ciel dès aujourd'hui : installez <a href="https://nixos.org/download/">Nix</a>, puis <a href="fr/install.html#sky-only">une ligne</a>.</p>
+    <div class="sh reveal"><span class="n">11</span><span class="t">Prefer plain NixOS first?</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="not-title">Start from NixOS. <span class="soft">Then add three lines.</span></h2>
+    <p class="intro">If you want NixOS's own installer (for example on ARM hardware or custom disk layouts), install NixOS first, then return to <a href="fr/install.html#nixos">the three commands</a> to layer <span data-os></span> on top.</p>
+    <div class="cta"><a class="btn primary" href="fr/install.html#iso">Use the Tlonix ISO instead</a> <a class="btn" href="https://nixos.org/download/">Get plain NixOS</a> <a class="btn quiet" href="https://nixos.org/manual/nixos/stable/#sec-installation">NixOS manual</a></div>
+    <p class="inst-note">On another Linux with Plasma 6 you can try the sky today without reinstalling: install <a href="https://nixos.org/download/">Nix</a>, then run <a href="fr/install.html#sky-only">one line</a>.</p>
   </div>
 </section>
 

@@ -48,7 +48,7 @@
 <script src="js/bio.js" defer></script>
 </head>
 <body>
-<noscript><nav class="wrap noscript-nav" aria-label="Pages"><a href="fr/index.html">Aperçu</a> · <a href="fr/sky.html">Le ciel</a> · <a href="fr/worlds.html">Mondes</a> · <a href="fr/spiral.html">La spirale</a> · <a href="fr/install.html">Installer</a> · <a href="fr/guide.html">Virgil, le guide</a> · <a href="fr/manual.html">Manuel</a> · <a href="fr/hardware.html">Matériel</a> · <a href="fr/mission.html">Mission et feuille de route</a> · <a href="fr/technology.html">Comment ça marche</a> · <a href="fr/thesis.html">Où cela mène</a> · <a href="fr/orbis.html">L'Orbis</a> · <a href="fr/library.html">Bibliothèque</a> · <a href="fr/whitepaper.html">Livre blanc</a> · <a href="fr/log.html">Journal</a></nav></noscript>
+<noscript><nav class="wrap noscript-nav" aria-label="Pages"><a href="fr/index.html">Overview</a> · <a href="fr/sky.html">The sky</a> · <a href="fr/worlds.html">Worlds</a> · <a href="fr/music.html">Music</a> · <a href="fr/spiral.html">The spiral</a> · <a href="fr/install.html">Install</a> · <a href="fr/apps.html">Apps &amp; switching</a> · <a href="fr/guide.html">Virgil, the guide</a> · <a href="fr/manual.html">Manual</a> · <a href="fr/hardware.html">Hardware</a> · <a href="fr/mission.html">Mission and roadmap</a> · <a href="fr/technology.html">How it works</a> · <a href="fr/sovereignty.html">Technologies of freedom</a> · <a href="fr/thesis.html">Where this is going</a> · <a href="fr/orbis.html">The Orbis</a> · <a href="fr/library.html">Library</a> · <a href="fr/whitepaper.html">White paper</a> · <a href="fr/log.html">Log</a></nav></noscript>
 
 <main id="main">
 
@@ -69,7 +69,7 @@
     <div class="split">
       <div class="reveal">
         <p class="body">Le dépôt public, <a href="https://github.com/bitbaum/tlonix">bitbaum/tlonix</a>, contient ce site : du HTML, du CSS et du JavaScript simples, sans étape de construction, le moteur de ciel qui dessine les étoiles au-dessus de chaque page, et le serveur derrière sa météo, son inscription et son guide (une application Next.js avec une base de données Postgres). <span class="st st-today">fonctionne aujourd'hui</span></p>
-        <p class="body" data-gap="s">La distribution se trouve dans le même dépôt : la version 0.1 est un module NixOS que tout le monde peut importer, avec le ciel comme fond d'écran Plasma, et trois commandes <a href="fr/install.html">l'installent</a>. <span class="st st-today">fonctionne aujourd'hui</span> Une image d'installation pour un ordinateur vierge est la prochaine étape de la <a href="fr/mission.html#roadmap">feuille de route</a>. <span class="st st-plan">prévu</span></p>
+        <p class="body" data-gap="s">The distribution is in the same repository: a preview USB installer image (<a href="fr/install.html#iso">v0.2.0-preview</a>) installs <span data-os></span> onto an empty x86-64 laptop with LUKS2 encryption, and the same NixOS module installs onto an existing NixOS machine in <a href="fr/install.html#nixos">three commands</a>. <span class="st st-today">works today</span></p>
       </div>
       <div class="reveal">
         <ul class="limits">
@@ -146,12 +146,12 @@
 <section id="licence" aria-labelledby="licence-title" data-index="Licence">
   <div class="wrap">
     <div class="sh reveal"><span class="n">06</span><span class="t">Licence</span><span class="rule"></span></div>
-    <h2 class="title reveal" id="licence-title">Le code est public. <span class="soft">La licence est en cours de décision.</span></h2>
-    <p class="intro reveal">Le dépôt n'a pas encore de fichier de licence, et sans lui, le régime par défaut est « tous droits réservés ». Proposé, en attendant la décision de Cato : MIT pour le code, CC BY 4.0 pour les textes et les Mondes.</p>
+    <h2 class="title reveal" id="licence-title">Free and open source. <span class="soft">MIT Licence.</span></h2>
+    <p class="intro reveal">Tlonix is published under the <a href="https://github.com/bitbaum/tlonix/blob/main/LICENSE">MIT Licence</a>: read it, fork it, ship it, build products on top of it, and keep the copyright notice. No copyleft lock-in, no non-commercial restrictions.</p>
     <div class="mission-lines">
-      <article class="reveal"><span class="k">Code</span><p class="small">Proposé : <a href="https://opensource.org/license/mit">MIT</a> : utilisez-le, modifiez-le, vendez-le, gardez la mention. Une contribution serait proposée aux mêmes conditions.</p></article>
-      <article class="reveal"><span class="k">Textes et art</span><p class="small">Proposé : <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> : la documentation, les images, les Mondes et l'art dessiné en code pourraient être partagés et modifiés, avec attribution.</p></article>
-      <article class="reveal"><span class="k">Ce que nous n'avons pas créé</span><p class="small">Garde sa propre licence : les polices sous <a href="https://openfontlicense.org/">SIL Open Font License</a>, chaque enregistrement comme indiqué dans <a href="audio/CREDITS.txt">audio/CREDITS.txt</a>.</p></article>
+      <article class="reveal"><span class="k">Code, docs and Worlds</span><p class="small"><a href="https://opensource.org/license/mit">MIT Licence</a>: use it, change it, sell it, keep the notice. Contributions to the repository are accepted under the same terms.</p></article>
+      <article class="reveal"><span class="k">Musique</span><p class="small">Recordings in our <a href="fr/music.html">listening room</a> are public domain or permissively licensed for commercial and non-commercial use, with full performer and source records in <a href="audio/CREDITS.txt">audio/CREDITS.txt</a>.</p></article>
+      <article class="reveal"><span class="k">Fonts and upstream</span><p class="small">Third-party components keep their own licences: fonts under the <a href="https://openfontlicense.org/">SIL Open Font License</a>, and upstream NixOS and KDE packages under their respective open-source licences.</p></article>
     </div>
     <div class="cta reveal" data-gap="5"><a class="btn primary" href="https://github.com/bitbaum/tlonix/issues" data-when="issues" hidden>Ouvrir les issues</a> <a class="btn" href="https://github.com/bitbaum/tlonix">Lire le code</a></div>
   </div>

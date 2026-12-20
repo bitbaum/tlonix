@@ -45,7 +45,7 @@
 <script src="js/sky.js" defer></script>
 </head>
 <body>
-<noscript><nav class="wrap noscript-nav" aria-label="Pages"><a href="index.html">Overview</a> · <a href="sky.html">The sky</a> · <a href="worlds.html">Worlds</a> · <a href="spiral.html">The spiral</a> · <a href="guide.html">Virgil, the guide</a> · <a href="manual.html">Manual</a> · <a href="hardware.html">Hardware</a> · <a href="mission.html">Mission and roadmap</a> · <a href="technology.html">How it works</a> · <a href="thesis.html">Where this is going</a> · <a href="orbis.html">The Orbis</a> · <a href="library.html">Library</a> · <a href="whitepaper.html">White paper</a> · <a href="contribute.html">Contribute</a> · <a href="log.html">Log</a></nav></noscript>
+<noscript><nav class="wrap noscript-nav" aria-label="Pages"><a href="index.html">Overview</a> · <a href="sky.html">The sky</a> · <a href="worlds.html">Worlds</a> · <a href="music.html">Music</a> · <a href="spiral.html">The spiral</a> · <a href="apps.html">Apps &amp; switching</a> · <a href="guide.html">Virgil, the guide</a> · <a href="manual.html">Manual</a> · <a href="hardware.html">Hardware</a> · <a href="mission.html">Mission and roadmap</a> · <a href="technology.html">How it works</a> · <a href="sovereignty.html">Technologies of freedom</a> · <a href="thesis.html">Where this is going</a> · <a href="orbis.html">The Orbis</a> · <a href="library.html">Library</a> · <a href="whitepaper.html">White paper</a> · <a href="contribute.html">Contribute</a> · <a href="log.html">Log</a></nav></noscript>
 
 <main id="main">
 
@@ -53,36 +53,56 @@
   <div class="sky" data-sky="band" data-mood="clear" aria-hidden="true"></div>
   <div class="art shot" aria-hidden="true"><img src="img/install/sky-dusk-1440.jpg" srcset="img/install/sky-dusk-720.jpg 720w, img/install/sky-dusk-1440.jpg 1440w" sizes="(min-width: 1100px) 40vw, 100vw" width="1440" height="900" alt=""></div>
   <div class="wrap">
-    <p class="eyebrow"><span>Install</span><span class="sep" aria-hidden="true"></span><span>Version 0.1</span><span class="st st-today">works today</span></p>
-    <h1 id="page-title">Version 0.1. <em>Three commands, and the sky is yours.</em></h1>
-    <p class="lede">Two things you can use today: all of <span data-os></span> on a computer that runs NixOS, and the sky by itself on any Plasma 6 desktop. No account, no email, nothing to sign up for. Below: the commands, what you will see, how to check every claim, and how to undo it.</p>
+    <p class="eyebrow"><span>Install</span><span class="sep" aria-hidden="true"></span><span>Version 0.2.0-preview</span><span class="st st-today">works today</span></p>
+    <h1 id="page-title">Try it from a USB stick. <em>Or add it in three commands.</em></h1>
+    <p class="lede">Three ways in: download the preview USB installer image for an empty or spare laptop (no NixOS required), turn an existing NixOS machine into <span data-os></span> in three lines, or try the sky alone on any Plasma 6 desktop. Free and open source under the MIT Licence. No account, no email.</p>
     <div class="cta">
-      <a class="btn primary" href="#nixos">On NixOS</a>
-      <a class="btn" href="#sky-only">Only the sky</a>
-      <a class="btn quiet" href="#not-nixos">Not on NixOS yet?</a>
+      <a class="btn primary" href="#iso">Download ISO (preview)</a>
+      <a class="btn" href="#nixos">On NixOS</a>
+      <a class="btn quiet" href="#sky-only">Only the sky</a>
     </div>
   </div>
 </section>
 
-<section id="what" aria-labelledby="what-title" data-index="What 0.1 is">
+<section id="iso" aria-labelledby="iso-title" data-index="USB installer">
   <div class="wrap">
-    <div class="sh reveal"><span class="n">01</span><span class="t">What 0.1 is, and is not</span><span class="rule"></span></div>
+    <div class="sh reveal"><span class="n">01</span><span class="t">Download the USB installer image</span><span class="rule"></span><span class="st st-dev">preview</span></div>
+    <h2 class="title reveal" id="iso-title">Boot from a stick. <span class="soft">Try it live, then install.</span></h2>
+    <p class="intro">For any 64-bit Intel or AMD computer with UEFI (Secure Boot switched off). Boot into a full live <span data-os></span> desktop without touching your disk. When you are ready, open <strong>Install Tlonix</strong>: it installs onto the disk with LUKS2 full-disk encryption ticked by default, works offline, and lets you pick the Full or Light profile for your machine.</p>
+    <div class="cta reveal">
+      <a class="btn primary" href="https://github.com/bitbaum/tlonix/releases/tag/v0.2.0-preview">Download Tlonix 0.2.0-preview ISO</a>
+      <a class="btn" href="https://github.com/bitbaum/tlonix/blob/main/docs/install.md">Full install guide</a>
+    </div>
+    <p class="inst-note">Because GitHub caps single release files at 2 GiB, the image is attached in parts with SHA-256 checksums. Put the parts and both <code>.sha256</code> files in one folder, verify, join, and write to a USB stick (4 GiB or larger):</p>
+    <div class="cmd big"><button type="button" class="cmd-copy">Copy</button><pre><code>sha256sum -c tlonix-*.iso.parts.sha256
+cat tlonix-*.iso.part-* &gt; tlonix.iso
+sha256sum -c tlonix-*.iso.sha256
+# Write tlonix.iso to a USB stick with Fedora Media Writer, Etcher, or:
+sudo dd if=tlonix.iso of=/dev/sdX bs=4M status=progress oflag=sync</code></pre></div>
+    <p class="inst-note"><strong>Honest status:</strong> tested end-to-end in automated UEFI virtual machines on every change (live boot, offline encrypted Calamares install onto a blank disk, reboot, desktop and Virgil). Real-hardware reports on laptops are just starting — <a href="contribute.html#ways">report how your machine behaves</a>. Replace <code>/dev/sdX</code> with your USB device (check with <code>lsblk</code>).</p>
+  </div>
+</section>
+
+<section id="what" aria-labelledby="what-title" data-index="What you get">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">02</span><span class="t">What it is, and is not</span><span class="rule"></span></div>
     <h2 class="title reveal" id="what-title">The desktop, the sky, <span class="soft">and a guide one key away.</span></h2>
     <div class="inst-two reveal">
       <div>
         <h3>What you get</h3>
         <ul class="inst-list">
-          <li><span class="st st-today">works today</span><b>All of <span data-os></span>, on NixOS.</b> Three lines turn a NixOS computer into <span data-os></span>: the KDE Plasma 6 desktop, the sky as its wallpaper, and colours that are light by day and dark by night, switched by the sun.</li>
-          <li><span class="st st-today">works today</span><b>Virgil, the guide.</b> Meta+Space opens a small window: say or touch what you want, and the desktop changes while you watch. He changes the 45 settings he knows and installs apps, nothing else, and nothing to the system without your password. <a href="guide.html">The guide</a>.</li>
-          <li><span class="st st-today">works today</span><b>The sky by itself.</b> The wallpaper works on any Linux with a Plasma 6 desktop. It draws the Sun, the Moon, the stars and the weather over the place you are in.</li>
+          <li><span class="st st-dev">preview</span><b>Standalone USB installer image.</b> Boot any x86-64 UEFI laptop from a stick, try the desktop live, and install with LUKS2 full-disk encryption and Full or Light mode.</li>
+          <li><span class="st st-today">works today</span><b>All of <span data-os></span>, on NixOS.</b> Three lines turn a NixOS computer into <span data-os></span>: the Plasma 6 desktop with custom Tlonix icons, the live sky and Worlds, teleportation between Worlds, and colours switched by the sun.</li>
+          <li><span class="st st-today">works today</span><b>Virgil, the guide.</b> Meta+Space opens a small window: say or touch what you want, and the desktop changes while you watch. Model-agnostic: runs locally (Ollama) or with your own API key (OpenAI, Anthropic, Gemini, OpenRouter, DeepSeek, Groq, or local llama.cpp). <a href="guide.html">The guide</a>.</li>
+          <li><span class="st st-today">works today</span><b>MIT Licence.</b> Free and open source at <a href="https://github.com/bitbaum/tlonix/blob/main/LICENSE">github.com/bitbaum/tlonix</a>.</li>
         </ul>
       </div>
       <div>
         <h3>What it is not, yet</h3>
         <ul class="inst-list">
-          <li><span class="st st-dev">preview</span><b>Preview installer image.</b> A Calamares ISO with LUKS2 encryption ticked by default exists in <code>distro/iso/</code> and passes CI VM install tests; for daily use today, installing on top of NixOS is still the tested path.</li>
-          <li><b>No extra apps.</b> It brings nothing beyond what Plasma brings.</li>
-          <li><b>No licence yet.</b> It is being decided; until it is, the repository carries none.</li>
+          <li><span class="st st-dev">preview</span><b>Early hardware mileage.</b> The ISO passes automated VM tests; real-laptop testing across Wi-Fi cards, suspend states and GPUs is still growing.</li>
+          <li><b>No bloatware.</b> It ships a lean Plasma base; every app you want is one line in your flake or one request to Virgil.</li>
+          <li><b>Guided backup sync.</b> The system itself rebuilds from your flake; encrypted personal-data sync backends (your own drive, NAS, S3 or IPFS) are explained on <a href="sovereignty.html#reincarnation">Technologies of freedom</a> and guided automation is next.</li>
         </ul>
       </div>
     </div>
@@ -91,7 +111,7 @@
 
 <section id="before" aria-labelledby="before-title" data-index="Before you start">
   <div class="wrap">
-    <div class="sh reveal"><span class="n">02</span><span class="t">Before you start</span><span class="rule"></span></div>
+    <div class="sh reveal"><span class="n">03</span><span class="t">Before you start</span><span class="rule"></span></div>
     <h2 class="title reveal" id="before-title">What your computer needs.</h2>
     <dl class="inst-req reveal">
       <div><dt>System</dt><dd>NixOS, for all of <span data-os></span>. Or any Linux with Plasma 6 and <a href="https://nixos.org/download/">Nix</a>, for the sky only.</dd></div>
@@ -106,7 +126,7 @@
 
 <section id="nixos" aria-labelledby="nixos-title" data-index="On NixOS">
   <div class="wrap">
-    <div class="sh reveal"><span class="n">03</span><span class="t">All of <span data-os></span>, on NixOS</span><span class="rule"></span><span class="st st-today">works today</span></div>
+    <div class="sh reveal"><span class="n">04</span><span class="t">All of <span data-os></span>, on NixOS</span><span class="rule"></span><span class="st st-today">works today</span></div>
     <h2 class="title reveal" id="nixos-title">Open a terminal. <span class="soft">Paste three lines.</span></h2>
     <p class="intro">The first line goes to the folder where NixOS keeps the description of your machine. The second writes one new file there, <code>flake.nix</code>: build this machine from the <code>configuration.nix</code> already there, and add <span data-os></span>. Every line in it is explained in the file itself. The third builds that machine and switches to it; it downloads the desktop, so it takes as long as your connection needs for a few gigabytes.</p>
     <div class="cmd big"><button type="button" class="cmd-copy">Copy</button><pre><code>cd /etc/nixos
@@ -137,7 +157,7 @@ tlonix.enable = true;                         # in your configuration</code></pr
 
 <section id="sky-only" aria-labelledby="sky-title" data-index="Only the sky">
   <div class="wrap">
-    <div class="sh reveal"><span class="n">04</span><span class="t">Only the sky, on any Plasma 6 desktop</span><span class="rule"></span><span class="st st-today">works today</span></div>
+    <div class="sh reveal"><span class="n">05</span><span class="t">Only the sky, on any Plasma 6 desktop</span><span class="rule"></span><span class="st st-today">works today</span></div>
     <h2 class="title reveal" id="sky-title">One line. <span class="soft">No root, nothing else changed.</span></h2>
     <p class="intro">This installs the wallpaper for you alone, into <code>~/.local/share/plasma/wallpapers/com.tlonix.sky</code>. Then right-click the desktop, choose "Desktop and Wallpaper", and set "Wallpaper type" to "Tlonix Sky".</p>
     <div class="cmd big"><button type="button" class="cmd-copy">Copy</button><pre><code>nix run github:bitbaum/tlonix#<wbr>install-sky</code></pre></div>
@@ -153,7 +173,7 @@ tlonix.enable = true;                         # in your configuration</code></pr
 
 <section id="see" aria-labelledby="see-title" data-index="What you'll see">
   <div class="wrap">
-    <div class="sh reveal"><span class="n">05</span><span class="t">What you'll see</span><span class="rule"></span></div>
+    <div class="sh reveal"><span class="n">06</span><span class="t">What you'll see</span><span class="rule"></span></div>
     <h2 class="title reveal" id="see-title">Your desktop, <span class="soft">at dusk, by night, by day.</span></h2>
     <div class="inst-stills reveal">
       <figure><img src="img/install/sky-dusk-720.jpg" srcset="img/install/sky-dusk-720.jpg 720w, img/install/sky-dusk-1440.jpg 1440w" sizes="(min-width: 900px) 33vw, 100vw" width="1440" height="900" alt="The 0.1 wallpaper at dusk: a violet sky glowing rose where the Sun has set behind dark hills, the Moon high, two faint constellation figures." loading="lazy"><figcaption>Dusk, 16:55</figcaption></figure>
@@ -166,7 +186,7 @@ tlonix.enable = true;                         # in your configuration</code></pr
 
 <section id="check" aria-labelledby="check-title" data-index="Check it">
   <div class="wrap">
-    <div class="sh reveal"><span class="n">06</span><span class="t">Check it</span><span class="rule"></span></div>
+    <div class="sh reveal"><span class="n">07</span><span class="t">Check it</span><span class="rule"></span></div>
     <h2 class="title reveal" id="check-title">Nothing here is true <span class="soft">because this page says so.</span></h2>
     <p class="intro">Each claim has a command. Our tests type the same commands on a machine that was just installed, on every change.</p>
     <dl class="inst-checks">
@@ -184,7 +204,7 @@ systemctl --user list-timers tlonix-look.timer</code></pre></div><p>The first pr
 
 <section id="network" aria-labelledby="network-title" data-index="The one network call">
   <div class="wrap">
-    <div class="sh reveal"><span class="n">07</span><span class="t">The one network call</span><span class="rule"></span></div>
+    <div class="sh reveal"><span class="n">08</span><span class="t">The one network call</span><span class="rule"></span></div>
     <h2 class="title reveal" id="network-title">The weather, <span class="soft">every 15 minutes, and nothing else.</span></h2>
     <p class="intro">While the sky is shown it asks <code>api.open-meteo.com</code> for the weather every 15 minutes, sending your place rounded to 0.1 degree. As with any connection, that server sees the address the request comes from. It is the only network call in <span data-os></span>'s own code (the module, the wallpaper, the colour switcher and the installer); NixOS itself still sets the clock over the network, Nix downloads what you ask it to build, and your programs make their own connections. The Sun, the Moon and the stars are computed on your machine. Switch the weather off with <code>tlonix.sky.weather.enable = false;</code> or with "Show the real weather" in the wallpaper's settings.</p>
     <p class="intro">Two things a plain NixOS with Plasma switches on are left off, because they use the network without being asked each time: the location service (<code>services.geoclue2</code>) and the firmware updater (<code>services.fwupd</code>). For firmware updates from inside the system, add <code>services.fwupd.enable = true;</code>.</p>
@@ -197,7 +217,7 @@ systemctl list-unit-files | grep -E "geoclue|fwupd"</code></pre></div>
 
 <section id="undo" aria-labelledby="undo-title" data-index="Undo">
   <div class="wrap">
-    <div class="sh reveal"><span class="n">08</span><span class="t">Undo</span><span class="rule"></span></div>
+    <div class="sh reveal"><span class="n">09</span><span class="t">Undo</span><span class="rule"></span></div>
     <h2 class="title reveal" id="undo-title">Every earlier system <span class="soft">is one step away.</span></h2>
     <p class="intro">Go back to the system you had before the last rebuild. The NixOS boot menu lists the earlier ones as well.</p>
     <div class="cmd big"><button type="button" class="cmd-copy">Copy</button><pre><code>sudo nixos-rebuild switch --rollback --no-reexec</code></pre></div>
@@ -209,7 +229,7 @@ systemctl list-unit-files | grep -E "geoclue|fwupd"</code></pre></div>
 
 <section id="limits" aria-labelledby="limits-title" data-index="Known limits">
   <div class="wrap">
-    <div class="sh reveal"><span class="n">09</span><span class="t">Known limits</span><span class="rule"></span></div>
+    <div class="sh reveal"><span class="n">10</span><span class="t">Known limits</span><span class="rule"></span></div>
     <h2 class="title reveal" id="limits-title">What has not been tested, <span class="soft">said plainly.</span></h2>
     <ul class="inst-limits">
       <li>Tested on NixOS 26.11 with Plasma 6.8 only.</li>
@@ -223,16 +243,17 @@ systemctl list-unit-files | grep -E "geoclue|fwupd"</code></pre></div>
   </div>
 </section>
 
-<section id="not-nixos" aria-labelledby="not-title" data-index="Not on NixOS yet?">
+<section id="not-nixos" aria-labelledby="not-title" data-index="Alternative path">
   <div class="wrap">
-    <div class="sh reveal"><span class="n">10</span><span class="t">Not on NixOS yet?</span><span class="rule"></span></div>
-    <h2 class="title reveal" id="not-title">Install NixOS first. <span class="soft">Then come back for three lines.</span></h2>
-    <p class="intro">Until <span data-os></span> has its own installer image, the way in is NixOS's own: download the graphical image, put it on a USB stick, and follow its installer. Choose the Plasma desktop if it asks. Then return to <a href="#nixos">the three commands</a>.</p>
+    <div class="sh reveal"><span class="n">11</span><span class="t">Prefer plain NixOS first?</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="not-title">Start from NixOS. <span class="soft">Then add three lines.</span></h2>
+    <p class="intro">If you want NixOS's own installer (for example on ARM hardware or custom disk layouts), install NixOS first, then return to <a href="#nixos">the three commands</a> to layer <span data-os></span> on top.</p>
     <div class="cta">
-      <a class="btn primary" href="https://nixos.org/download/">Get NixOS</a>
-      <a class="btn" href="https://nixos.org/manual/nixos/stable/#sec-installation">NixOS installation manual</a>
+      <a class="btn primary" href="#iso">Use the Tlonix ISO instead</a>
+      <a class="btn" href="https://nixos.org/download/">Get plain NixOS</a>
+      <a class="btn quiet" href="https://nixos.org/manual/nixos/stable/#sec-installation">NixOS manual</a>
     </div>
-    <p class="inst-note">On another Linux with Plasma 6 you can have the sky today: install <a href="https://nixos.org/download/">Nix</a>, then <a href="#sky-only">one line</a>.</p>
+    <p class="inst-note">On another Linux with Plasma 6 you can try the sky today without reinstalling: install <a href="https://nixos.org/download/">Nix</a>, then run <a href="#sky-only">one line</a>.</p>
   </div>
 </section>
 

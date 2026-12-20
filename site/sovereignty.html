@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en" class="no-js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Technologies of freedom · Tlonix</title>
+<meta name="description" content="How Tlonix stores your machine and your data, and a field guide to the technologies that empower individuals: private messengers, onion routing, mesh networks, cryptography, sound money, sovereign AI, robotics, and energy.">
+<meta name="theme-color" content="#040405">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="img/brand/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="img/brand/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Technologies of freedom · Tlonix">
+<meta property="og:description" content="Where your data lives in Tlonix, and a calm, factual primer on cypherpunk networks, cryptography, robotics, sovereign AI, and energy.">
+<meta property="og:url" content="https://tlonix.orangecat.ch/sovereignty.html">
+<!-- i18n: the same page in each language -->
+<link rel="alternate" hreflang="en" href="https://tlonix.orangecat.ch/sovereignty.html">
+<link rel="alternate" hreflang="de" href="https://tlonix.orangecat.ch/de/sovereignty.html">
+<link rel="alternate" hreflang="fr" href="https://tlonix.orangecat.ch/fr/sovereignty.html">
+<link rel="alternate" hreflang="es" href="https://tlonix.orangecat.ch/es/sovereignty.html">
+<link rel="alternate" hreflang="pt-BR" href="https://tlonix.orangecat.ch/pt-BR/sovereignty.html">
+<link rel="alternate" hreflang="x-default" href="https://tlonix.orangecat.ch/sovereignty.html">
+<meta property="og:image" content="https://tlonix.orangecat.ch/img/brand/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The Tlonix wordmark over a computed night sky">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="css/sky.css">
+<script src="brand.js"></script>
+<script src="js/tz-places.js"></script>
+<script src="js/astro.js"></script>
+<script src="js/theme.js"></script>
+<script>document.documentElement.classList.replace("no-js", "js")</script>
+<script src="js/vendor/langkit-format.js" defer></script>
+<script src="js/common.js" defer></script>
+<script src="account/loader.js" defer></script>
+<script src="js/music.js" defer></script>
+<script src="js/sky-spec.js" defer></script>
+<script src="js/molecules-data.js" defer></script>
+<script src="js/molecules.js" defer></script>
+<script src="js/place.js" defer></script>
+<script src="js/sky-data.js" defer></script>
+<script src="js/sky.js" defer></script>
+<script src="js/bio.js" defer></script>
+</head>
+<body>
+<noscript><nav class="wrap noscript-nav" aria-label="Pages"><a href="index.html">Overview</a> · <a href="sky.html">The sky</a> · <a href="worlds.html">Worlds</a> · <a href="music.html">Music</a> · <a href="spiral.html">The spiral</a> · <a href="install.html">Install</a> · <a href="apps.html">Apps &amp; switching</a> · <a href="guide.html">Virgil, the guide</a> · <a href="manual.html">Manual</a> · <a href="hardware.html">Hardware</a> · <a href="mission.html">Mission and roadmap</a> · <a href="technology.html">How it works</a> · <a href="thesis.html">Where this is going</a> · <a href="orbis.html">The Orbis</a> · <a href="library.html">Library</a> · <a href="whitepaper.html">White paper</a> · <a href="contribute.html">Contribute</a> · <a href="log.html">Log</a></nav></noscript>
+
+<main id="main">
+
+<section class="band-top" aria-labelledby="page-title">
+  <div class="sky" data-sky="band" data-mood="clear" aria-hidden="true"></div>
+  <div class="art" aria-hidden="true"><canvas class="bio" data-piece="lattice" data-seed="17"></canvas></div>
+  <div class="wrap">
+    <p class="eyebrow"><span>Why</span><span class="sep" aria-hidden="true"></span><span>Cypherpunk &amp; builders</span></p>
+    <h1 id="page-title">Technologies of freedom. <em>Tools that make coercion expensive.</em></h1>
+    <p class="lede">An operating system does not live in isolation. <span data-os></span> is built for people who want to own their machines, build without permission, and rely on mathematics and open engineering rather than institutional goodwill. Below: where your machine and data actually live, followed by a plain-language field guide to the wider stack — from zero-metadata messengers and mesh networks to robotics and energy.</p>
+    <div class="cta">
+      <a class="btn primary" href="#reincarnation">Where your data lives</a>
+      <a class="btn" href="#networks">Cypherpunk networks</a>
+      <a class="btn quiet" href="#robotics">AI, robotics &amp; energy</a>
+    </div>
+  </div>
+</section>
+
+<section id="reincarnation" aria-labelledby="reincarnation-title" data-index="Your data">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">01</span><span class="t">Where everything is kept</span><span class="rule"></span><span class="st st-today">architecture</span></div>
+    <h2 class="title reveal" id="reincarnation-title">If your laptop is lost tomorrow, <span class="soft">what comes back — and who holds it?</span></h2>
+    <p class="intro reveal">A common misunderstanding about Nix is that one text file backs up your whole life. It does not, and it should not: mixing gigabytes of private files and passwords into your system recipe would make it impossible to share or audit. Instead, <span data-os></span> separates a computer into three clean layers. You choose where each layer lives, and you hold every key.</p>
+    <div class="sov-grid reveal">
+      <article class="sov-card">
+        <span class="sov-k">Layer 1 · The Flake</span>
+        <h3>What your computer is</h3>
+        <p>Every installed program, desktop setting, driver, service, and Virgil preference is written in a small folder of plain text files (a <code>flake.nix</code> and <code>flake.lock</code>). It contains no personal files and no secrets.</p>
+        <p class="sov-where"><strong>Where you keep it:</strong> anywhere you want — a public or private Git repository (GitHub, Codeberg, your own Forgejo/Gitea), a USB stick, or another computer. On a new machine, one command rebuilds the exact same OS.</p>
+      </article>
+      <article class="sov-card">
+        <span class="sov-k">Layer 2 · Personal Data</span>
+        <h3>Your documents, photos and projects</h3>
+        <p>Your files in <code>/home</code> are never put into the Nix store. On the laptop they sit on a LUKS2-encrypted disk. Off the laptop they travel as client-side end-to-end encrypted snapshots (for example with <a href="https://restic.net/">restic</a> or <a href="https://www.borgbackup.org/">Borg</a>).</p>
+        <p class="sov-where"><strong>Where you keep it:</strong> you choose the storage backend — an external drive, a home NAS, a VPS you rent, any S3-compatible bucket, encrypted <a href="https://ipfs.tech/">IPFS</a> pins, or optional zero-knowledge storage. The host only ever sees ciphertext.</p>
+      </article>
+      <article class="sov-card">
+        <span class="sov-k">Layer 3 · Secrets</span>
+        <h3>Keys, passwords and tokens</h3>
+        <p>API keys, SSH keys, Wi-Fi credentials, and backup passphrases are encrypted before they ever touch disk or Git, using <a href="https://age-encryption.org/">age</a> and <a href="https://github.com/Mic92/sops-nix">sops-nix</a>.</p>
+        <p class="sov-where"><strong>Who can open them:</strong> only your hardware key (YubiKey / FIDO2), your passkey, or your offline recovery phrase. Neither <span data-os></span> nor any storage provider can read them.</p>
+      </article>
+    </div>
+    <p class="inst-note reveal">Today, Layer 1 (the declarative flake and LUKS2 preview ISO) works out of the box. Guided setup for Layer 2 encrypted backup destinations and Layer 3 secret recovery inside Virgil is next on the <a href="mission.html#roadmap">roadmap</a>.</p>
+  </div>
+</section>
+
+<section id="networks" aria-labelledby="networks-title" data-index="Cypherpunk networks">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">02</span><span class="t">Private communication &amp; uncensorable networks</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="networks-title">How cypherpunk infrastructure works. <span class="soft">Defending both the message and the metadata.</span></h2>
+    <p class="intro reveal">Encryption hides <em>what</em> you say; network design hides <em>who</em> you talk to and keeps the channel open when an intermediary tries to block it. Not every tool below is built into <span data-os></span> — most are independent open protocols that run cleanly on Linux and deserve to be understood by every builder.</p>
+    <div class="sov-grid reveal">
+      <article class="sov-card">
+        <span class="sov-k">Zero-metadata messaging</span>
+        <h3>SimpleX, Signal &amp; MLS</h3>
+        <p><a href="https://simplex.chat/">SimpleX</a> removes user identifiers altogether: each conversation uses temporary, unidirectional message queues on relays you can host yourself, so no server can build a social graph. <a href="https://signal.org/">Signal</a> and the IETF <a href="https://datatracker.ietf.org/wg/mls/about/">MLS</a> standard bring forward-secret end-to-end encryption to everyday messaging.</p>
+        <p class="sov-where"><strong>In Tlonix:</strong> install any client declaratively in one flake line — no app store gatekeeper.</p>
+      </article>
+      <article class="sov-card">
+        <span class="sov-k">Onion routing &amp; mixnets</span>
+        <h3>Tor, I2P &amp; Nym</h3>
+        <p>Standard internet traffic exposes source and destination IP addresses at every hop. <a href="https://www.torproject.org/">Tor</a> wraps packets in layers of encryption routed through independent relays so no single node knows both sender and receiver. <a href="https://geti2p.net/">I2P</a> builds an internal peer-to-peer network, and mixnets such as <a href="https://nym.com/">Nym</a> add packet timing noise to resist global traffic analysis.</p>
+        <p class="sov-where"><strong>How it helps:</strong> separates your network identity from the servers you visit or publish to.</p>
+      </article>
+      <article class="sov-card">
+        <span class="sov-k">Private tunnels &amp; mesh networks</span>
+        <h3>WireGuard, Meshtastic &amp; Reticulum</h3>
+        <p><a href="https://www.wireguard.com/">WireGuard</a> creates fast, cryptographically verified tunnels between your own machines with ~4,000 lines of kernel code. When telecom infrastructure is absent or throttled, low-power radio meshes like <a href="https://meshtastic.org/">Meshtastic</a> (LoRa) and <a href="https://reticulum.network/">Reticulum</a> pass encrypted messages directly from device to device, while overlay networks like <a href="https://yggdrasil-network.github.io/">Yggdrasil</a> route end-to-end encrypted IPv6 across arbitrary links.</p>
+        <p class="sov-where"><strong>In Tlonix:</strong> WireGuard and NixOS networking are first-class declarative modules; mesh daemons run cleanly as reproducible services.</p>
+      </article>
+      <article class="sov-card">
+        <span class="sov-k">Physical uplinks &amp; open relays</span>
+        <h3>LEO satellites &amp; Nostr</h3>
+        <p>Low-Earth-orbit satellite constellations such as <a href="https://www.starlink.com/">Starlink</a> bypass terrestrial fibre chokepoints, making regional internet blackouts dramatically harder and costlier to enforce. At the application layer, <a href="https://nostr.com/">Nostr</a> lets anyone publish cryptographically signed notes to interchangeable relays — if one relay bans you, your identity and followers move intact.</p>
+        <p class="sov-where"><strong>Why it matters:</strong> resilience requires independence at both the physical link and the publishing protocol.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section id="crypto" aria-labelledby="crypto-title" data-index="Cryptography & money">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">03</span><span class="t">Cryptography, storage &amp; sound money</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="crypto-title">Verify, don't trust. <span class="soft">Math that works even under adversarial pressure.</span></h2>
+    <div class="sov-grid reveal">
+      <article class="sov-card">
+        <span class="sov-k">Content-addressed storage</span>
+        <h3>IPFS, BitTorrent &amp; the Nix store</h3>
+        <p>On the conventional web, a URL names a <em>server</em>; if that server disappears or changes the file, the link dies or lies. <a href="https://ipfs.tech/">IPFS</a>, BitTorrent, and Nix's own store name data by its cryptographic hash — <em>what</em> it is, not <em>where</em> it sits. Any peer can serve a file and your machine verifies every byte locally.</p>
+        <p class="sov-where"><strong>In Tlonix:</strong> every package in the OS is content-addressed and pinned in <code>flake.lock</code>; IPFS is a natural peer layer for encrypted backups and <a href="orbis.html">The Orbis</a>.</p>
+      </article>
+      <article class="sov-card">
+        <span class="sov-k">Zero-knowledge &amp; financial privacy</span>
+        <h3>Proofs without disclosure</h3>
+        <p>Zero-knowledge proofs (zk-SNARKs, zk-STARKs) let you prove a statement is true — that a computation ran honestly, that you hold a valid credential, or that a transaction balances — without exposing the underlying data. Cryptographic privacy techniques such as stealth addresses, ring signatures, and shielded commitments extend the same principle to digital cash: preserving the fungibility and privacy that physical cash always had.</p>
+        <p class="sov-where"><strong>Further reading:</strong> see Shelf D (<a href="library.html#shelf-d">Cypherpunk and money</a>) in our Library for primary papers.</p>
+      </article>
+      <article class="sov-card">
+        <span class="sov-k">Sound money &amp; open settlement</span>
+        <h3>Bitcoin &amp; the Lightning Network</h3>
+        <p><a href="https://bitcoin.org/bitcoin.pdf">Bitcoin</a> gives individuals a bearer asset with a fixed, auditable supply that settles globally without a clearinghouse. The <a href="https://lightning.network/">Lightning Network</a> layers instant, low-fee streaming payments on top — making global micro-commerce and machine-to-machine settlement viable without bank gatekeepers.</p>
+        <p class="sov-where"><strong>In our universe:</strong> <a href="https://orangecat.ch">OrangeCat</a> is our Bitcoin-native platform for funding projects and direct commerce.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section id="robotics" aria-labelledby="robotics-title" data-index="AI, robotics & energy">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">04</span><span class="t">Sovereign AI, robotics, hardware &amp; energy</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="robotics-title">Digital freedom meets physical capability. <span class="soft">From open Linux to autonomous machines.</span></h2>
+    <p class="intro reveal">Software freedom is only half the equation. As AI, robotics, local manufacturing, and dense energy mature, small teams and individuals gain capabilities that previously belonged only to states and large corporations.</p>
+    <div class="sov-grid reveal">
+      <article class="sov-card">
+        <span class="sov-k">Model-agnostic AI</span>
+        <h3>Local weights &amp; open routing</h3>
+        <p>Intelligence should not be rationed by a single vendor's terms of service or ideological guardrails. Open-weight models running locally through <a href="https://github.com/ggml-org/llama.cpp">llama.cpp</a> and <a href="https://ollama.com/">Ollama</a>, alongside standard APIs that let you switch providers at will, ensure no single choke point controls your cognitive tools.</p>
+        <p class="sov-where"><strong>In Tlonix:</strong> Virgil runs locally on your own hardware or connects to any OpenAI-compatible, Anthropic, or Gemini endpoint with automatic failover — zero vendor lock-in.</p>
+      </article>
+      <article class="sov-card">
+        <span class="sov-k">The Linux commons</span>
+        <h3>Independent distributions</h3>
+        <p>Linux is the common foundation that no single company owns — from <a href="https://nixos.org/">NixOS</a>'s reproducible builds to Debian's stability, Arch's simplicity, Alpine's minimalism, and <a href="https://www.qubes-os.org/">Qubes OS</a>'s hardware-enforced compartmentalisation. Diversity of open distributions keeps the ecosystem resilient.</p>
+        <p class="sov-where"><strong>In Tlonix:</strong> built directly on NixOS and KDE Plasma, MIT-licensed, and engineered to run well on old laptops as well as modern workstations.</p>
+      </article>
+      <article class="sov-card">
+        <span class="sov-k">Robotics &amp; autonomous drones</span>
+        <h3>Declarative machines in the real world</h3>
+        <p>Physical robots and autonomous drones (running stacks such as <a href="https://docs.ros.org/">ROS 2</a>, <a href="https://px4.io/">PX4</a>, and <a href="https://ardupilot.org/">ArduPilot</a>) suffer brutally from "works on my bench, breaks in the field" drift. A declarative, atomic OS solves that: one pinned flake reproduces an entire robot's control stack bit-for-bit and rolls back cleanly if an update misbehaves.</p>
+        <p class="sov-where"><strong>In Tlonix &amp; Loki:</strong> Tlonix inherits reproducible Nix toolchains and ROS 2 overlays, while <a href="https://loki.orangecat.ch">Loki</a> is building robotics-aware workflows early — ready before commodity robots reach every workshop.</p>
+      </article>
+      <article class="sov-card">
+        <span class="sov-k">Local fabrication &amp; food</span>
+        <h3>3D printing, CNC &amp; vertical farming</h3>
+        <p>Desktop additive manufacturing, open-source CNC, and <a href="https://www.kicad.org/">KiCad</a> turn downloadable design files into physical parts, electronics, and spare components locally. Controlled-environment and vertical agriculture decouple fresh food production from fragile long-haul supply chains.</p>
+        <p class="sov-where"><strong>Why it fits:</strong> open files plus local tools shrink the distance between an idea and physical reality.</p>
+      </article>
+      <article class="sov-card">
+        <span class="sov-k">Energy abundance</span>
+        <h3>Solar, SMRs &amp; nuclear fusion</h3>
+        <p>Every sovereign stack — compute, fabrication, water, food — ultimately runs on abundant energy. Falling solar-plus-battery costs empower off-grid independence today, while small modular reactors (SMRs) and nuclear fusion point toward civilisational energy abundance, bounded primarily by materials and engineering.</p>
+        <p class="sov-where"><strong>In our universe:</strong> <a href="https://substrata.orangecat.ch">Substrata</a> publishes open-source research on energy and critical-material chokepoints.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section id="universe" aria-labelledby="universe-title" data-index="Our projects">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">05</span><span class="t">Built by the same group</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="universe-title">One ecosystem, <span class="soft">each tool honestly marked.</span></h2>
+    <p class="intro reveal">We build several independent projects around the same principle — sovereign, open tools for builders and curious people. We link them here plainly, including what is live today and what is still being built.</p>
+    <div class="mission-lines reveal">
+      <article><span class="k">OrangeCat <span class="st st-today">live</span></span><p class="small"><a href="https://orangecat.ch">orangecat.ch</a> — Bitcoin-native project funding, profiles, and permissionless commerce.</p></article>
+      <article><span class="k">Loki <span class="st st-today">live</span></span><p class="small"><a href="https://loki.orangecat.ch">loki.orangecat.ch</a> — Autonomous multi-agent software and system builder, with early robotics readiness.</p></article>
+      <article><span class="k">Substrata <span class="st st-today">live</span></span><p class="small"><a href="https://substrata.orangecat.ch">substrata.orangecat.ch</a> — Open-source research on critical materials, supply chains, and energy chokepoints.</p></article>
+      <article><span class="k">Libhaven <span class="st st-dev">in development</span></span><p class="small"><a href="https://www.orangecat.ch/projects/67e994f3-8c3e-44c1-9d2a-55a0e1bcb4ad">Project page on OrangeCat</a> — A global neighbourhood library: photograph your bookshelf, discover public book boxes on a map, and share books, vinyl, and physical art locally.</p></article>
+      <article><span class="k">Music &amp; Studio <span class="st st-dev">in development</span></span><p class="small"><a href="music.html">Tlonix listening room</a> — Free public-domain and permissive audio powered by our shared <code>@bitbaum/soundkit</code> engine, growing into <strong>Studio</strong> (<code>studio.orangecat.ch</code>, in development) for DJing, hardware synths, and AI-augmented sound.</p></article>
+    </div>
+    <div class="cta reveal" data-gap="5">
+      <a class="btn primary" href="install.html">Install Tlonix</a>
+      <a class="btn" href="library.html">Browse the Library</a>
+      <a class="btn quiet" href="whitepaper.html">Read the white paper</a>
+    </div>
+  </div>
+</section>
+
+</main>
+</body>
+</html>

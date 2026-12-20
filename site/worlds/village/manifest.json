@@ -1,0 +1,36 @@
+{
+  "spec": 1,
+  "id": "village",
+  "name": "Hearth lane",
+  "description": "A quiet village of pitched slate roofs and a stone spire nestled along a dark valley ridge under the real stars, with warm hearth windows and drifting chimney smoke after dusk.",
+  "prompt": "quiet alpine European village at dusk under the real stars, pitched slate roofs, dark valley ridge, stone church spire, cobblestone lane glistening softly, warm amber hearth windows glowing through evening mist",
+  "author": "Tlonix",
+  "licence": "MIT",
+  "tier": 1,
+  "calmFps": 4,
+  "composition": {
+    "landscape": {
+      "horizon": 0.36,
+      "fov": 0.43,
+      "safe": [
+        [0.06, 0.11],
+        [0.58, 0.11]
+      ]
+    },
+    "portrait": {
+      "horizon": 0.36,
+      "fov": 0.62,
+      "safe": [
+        [0.07, 0.1],
+        [0.07, 0.25]
+      ]
+    }
+  },
+  "preview": "preview.jpg",
+  "music": [
+    "still",
+    "nocturnal",
+    "warm"
+  ],
+  "status": "registered"
+}
