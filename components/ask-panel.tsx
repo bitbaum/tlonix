@@ -32,12 +32,97 @@ import { SITE } from "@/lib/site";
  * The conversation lives in this component and nowhere else: closing the tab
  * forgets it, and the server never kept it.
  */
-const STARTERS = [
+const DEFAULT_STARTERS = [
   "What is Tlonix, in plain words?",
+  "How does it run on weak or old laptops?",
   "What works today, and what is only planned?",
-  "What happens when an update breaks something?",
-  "What does the guide do on my computer?",
+  "What does Virgil do on my computer?",
 ] as const;
+
+const ROUTE_CONTEXT: Record<string, { label: string; starters: readonly string[] }> = {
+  "technology.html": {
+    label: "Technology",
+    starters: [
+      "How does Tlonix run on weak or old laptops?",
+      "What actually ships in Tlonix 0.1?",
+      "How does Tlonix compare with macOS and NixOS?",
+      "What happens when an update breaks something?",
+    ],
+  },
+  "library.html": {
+    label: "Library",
+    starters: [
+      "What is Tlonix's answer to AI safetyism?",
+      "Which works in the Library are best to start with?",
+      "How do the Library's ideas connect to Tlonix?",
+      "What is the Orbis?",
+    ],
+  },
+  "install.html": {
+    label: "Install",
+    starters: [
+      "Can an older laptop with 4 GB RAM run Tlonix?",
+      "How do I install Tlonix on top of NixOS?",
+      "Is there a preview installer ISO?",
+      "What does Virgil change on my desktop?",
+    ],
+  },
+  "worlds.html": {
+    label: "Worlds",
+    starters: [
+      "How do Full, Calm, and Still looks work?",
+      "How do Worlds change each day?",
+      "How can I teleport to another World?",
+      "Does the sky send my exact location?",
+    ],
+  },
+  "sky.html": {
+    label: "The sky",
+    starters: [
+      "How is the live sky computed?",
+      "What data leaves my computer for weather?",
+      "How do I install just the sky wallpaper?",
+      "How do Full, Calm, and Still looks save CPU?",
+    ],
+  },
+  "guide.html": {
+    label: "Virgil",
+    starters: [
+      "Which AI models and providers can Virgil use?",
+      "How does Virgil's Keep and Undo approval work?",
+      "Can Virgil run completely offline with Ollama?",
+      "What settings can Virgil change today?",
+    ],
+  },
+  "whitepaper.html": {
+    label: "White paper",
+    starters: [
+      "What are the real limits of rollback?",
+      "How does the change loop protect my system?",
+      "What works today versus what is planned?",
+      "How is trust verified outside the vendor?",
+    ],
+  },
+  "manual.html": {
+    label: "Manual",
+    starters: [
+      "How do I roll back a bad system update?",
+      "What network calls does Tlonix make on its own?",
+      "How do I switch between Full and Light profiles?",
+      "How does the flake layout work?",
+    ],
+  },
+};
+
+function pageKey(route: string | null): string {
+  if (!route) return "";
+  return (
+    route
+      .replace(/^\/(de|fr|es|pt-BR)(?:\/|$)/, "/")
+      .replace(/^\/+/, "")
+      .split(/[?#]/)[0] || "index.html"
+  );
+}
 
 /** A colour or a number list, as the site's stylesheet writes them. Nothing else is applied. */
 const TOKEN_VALUE = /^[#a-z0-9(),.%\s-]{1,80}$/i;
@@ -79,7 +164,10 @@ export function AskPanel({
   initialQuestion?: string;
 }) {
   const [name, setName] = useState(() => cleanName(initialName) || SITE.guide);
-  const [hostRoute, setHostRoute] = useState<string | null>(null);
+  const [hostRoute, setHostRoute] = useState<string | null>(() => {
+    if (typeof window === "undefined") return null;
+    return new URLSearchParams(window.location.search).get("route");
+  });
   const [messages, setMessages] = useState<ChatMessageData[]>([]);
   const [live, setLive] = useState<LiveTurn | null>(null);
   const [stopped, setStopped] = useState(false);
@@ -117,7 +205,11 @@ export function AskPanel({
       const res = await fetch("/api/ask", {
         method: "POST",
         headers: { "Content-Type": "application/json", Accept: "text/event-stream" },
-        body: JSON.stringify({ question: last.content, history }),
+        body: JSON.stringify({
+          question: last.content,
+          history,
+          ...(hostRoute ? { route: hostRoute } : {}),
+        }),
         signal: control.signal,
       });
       if (res.status === 429) failure = FAILURES.rate;
@@ -162,7 +254,7 @@ export function AskPanel({
     commit([...thread.current, ...said]);
     setStopped(halted);
     setLive(null);
-  }, [commit]);
+  }, [commit, hostRoute]);
 
   const ask = useCallback(
     (raw: string): boolean => {
@@ -246,6 +338,24 @@ export function AskPanel({
 
   useEffect(() => () => running.current?.abort(), []);
 
+  useEffect(() => {
+    if (!framed) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") toHost({ type: "close" });
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [framed, toHost]);
+
+  const clear = useCallback(() => {
+    running.current?.abort();
+    running.current = null;
+    setLive(null);
+    setStopped(false);
+    commit([]);
+    composer.current?.focus();
+  }, [commit]);
+
   // A link to a page of the site opens in the page around the panel (which
   // keeps the panel, and the music, where they are); alone, it opens here.
   const renderLink: RenderLink = ({ href, internal, className, children }) => (
@@ -266,6 +376,8 @@ export function AskPanel({
   );
 
   const sending = live !== null;
+  const pageCtx = ROUTE_CONTEXT[pageKey(hostRoute)];
+  const starters = pageCtx?.starters ?? DEFAULT_STARTERS;
   const lastAssistant =
     !sending && messages.length > 0 && messages[messages.length - 1]?.role === "assistant"
       ? messages[messages.length - 1]
@@ -280,23 +392,39 @@ export function AskPanel({
       fill="viewport"
       className="tx-ask"
       header={
-        <>
-          <span className="tx-ask-name">{name}</span>
-          {framed ? (
-            <button
-              type="button"
-              className="ck-glass tx-ask-close"
-              onClick={() => toHost({ type: "close" })}
-            >
-              Close
-            </button>
-          ) : null}
-        </>
+        <div className="tx-ask-bar">
+          <span className="tx-ask-brand">
+            <span className="tx-ask-dot" aria-hidden="true" />
+            <span className="tx-ask-name">{name}</span>
+            {pageCtx ? <span className="tx-ask-ctx">{pageCtx.label}</span> : null}
+          </span>
+          <span className="tx-ask-actions">
+            {messages.length > 0 ? (
+              <button type="button" className="ck-glass tx-ask-btn" onClick={clear}>
+                New
+              </button>
+            ) : null}
+            {framed ? (
+              <button
+                type="button"
+                className="ck-glass tx-ask-close"
+                aria-label="Close"
+                onClick={() => toHost({ type: "close" })}
+              >
+                ×
+              </button>
+            ) : null}
+          </span>
+        </div>
       }
       composer={
         <Composer
           onSend={(text) => ask(text)}
-          placeholder={`Ask ${name} about ${SITE.name}`}
+          placeholder={
+            pageCtx
+              ? `Ask ${name} about ${pageCtx.label} or ${SITE.name}`
+              : `Ask ${name} about ${SITE.name}`
+          }
           ariaLabel={`Your question for ${name}`}
           sending={sending}
           onStop={stop}
@@ -306,8 +434,7 @@ export function AskPanel({
       }
       footnote={
         <>
-          {name} answers from this site&rsquo;s pages and can be wrong: follow the sources. Your
-          questions are not stored (
+          {name} answers from this site&rsquo;s pages with citations. Questions are not stored (
           <a href="/privacy.html#ask" target="_top">
             privacy
           </a>
@@ -325,8 +452,12 @@ export function AskPanel({
         share={false}
         empty={
           <ChatStarters
-            title={`${name} explains ${SITE.name}, from what these pages say.`}
-            starters={STARTERS}
+            title={
+              pageCtx
+                ? `Reading ${pageCtx.label}. Ask ${name} anything about ${SITE.name}.`
+                : `${name} explains ${SITE.name}, grounded in these pages.`
+            }
+            starters={starters}
             onPick={(prompt) => ask(prompt)}
           />
         }

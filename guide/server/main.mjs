@@ -39,6 +39,7 @@ import dbusPkg from "dbus-next";
 import { loadCatalogue, publicView, say } from "./catalogue.mjs";
 import { call, sessionBus } from "./dbus.mjs";
 import { makeServer, multipartPart, readBody, readJson, sse } from "./http.mjs";
+import { detectOpenAiEnv } from "./model/openai-compat.mjs";
 import { makeProvider } from "./model/provider.mjs";
 import { applyMood, loadMoods, publicMoods } from "./moods.mjs";
 import { match } from "../shared/match.mjs";
@@ -154,10 +155,12 @@ async function serve() {
   await writeFile(TOKEN_FILE, token + "\n", { mode: 0o600 });
 
   const kind = env.TLONIX_GUIDE_PROVIDER || "auto";
+  const openai = detectOpenAiEnv(env);
   const provider = makeProvider(kind, {
     model: env.TLONIX_GUIDE_MODEL || undefined,
     systemPrompt: systemPrompt(catalogue, moods),
     runTool: (name, args) => runTool(name, args || {}, { state, system, catalogue, moods }),
+    openai,
     ollama: env.TLONIX_GUIDE_OLLAMA_MODEL
       ? {
           url: env.TLONIX_GUIDE_OLLAMA_URL || "http://127.0.0.1:11434",

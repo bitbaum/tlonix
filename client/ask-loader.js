@@ -35,9 +35,11 @@
 
   var panel = null;
   var frame = null;
+  var fab = null;
   var ready = false;
   var pending = null;
   var opener = null;
+  var styled = false;
 
   function theme() {
     return document.documentElement.getAttribute("data-phase") === "day" ? "day" : "night";
@@ -48,6 +50,71 @@
     } catch (e) {
       return "";
     }
+  }
+  function ensureRoot() {
+    var root = document.getElementById("ask-root");
+    if (!root) {
+      root = document.createElement("div");
+      root.id = "ask-root";
+      document.body.appendChild(root);
+    }
+    if (!styled) {
+      styled = true;
+      var css = document.createElement("style");
+      css.textContent =
+        ":where(.ask-panel){position:fixed;z-index:2147483000;right:max(1rem,env(safe-area-inset-right));" +
+        "bottom:max(1rem,env(safe-area-inset-bottom));width:min(28rem,calc(100vw - 2rem));" +
+        "height:min(44rem,calc(100dvh - 2rem));overflow:hidden;" +
+        "border:1px solid var(--color-line-strong,rgba(232,192,122,.28));" +
+        "border-radius:var(--radius-card,16px);background:var(--ground,#040405);" +
+        "box-shadow:0 1.5rem 4rem rgba(0,0,0,.55)}" +
+        ":where(.ask-panel[hidden]){display:none}" +
+        ":where(.ask-panel iframe){display:block;width:100%;height:100%;border:0;background:transparent;color-scheme:normal}" +
+        ":where(.ask-fab){position:fixed;z-index:2147482900;right:max(1rem,env(safe-area-inset-right));" +
+        "bottom:max(4.5rem,calc(env(safe-area-inset-bottom) + 4rem));" +
+        "display:inline-flex;align-items:center;gap:.55rem;min-height:2.75rem;padding:.48rem .95rem;" +
+        "border:1px solid color-mix(in srgb,var(--accent,#e8c07a) 42%,rgba(128,128,128,.3));" +
+        "border-radius:999px;background:color-mix(in srgb,var(--surface-1,#0b0b0e) 90%,transparent);" +
+        "-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);" +
+        "color:var(--ink-1,#ededf0);font:500 .86rem/1 var(--font-sans,system-ui,sans-serif);" +
+        "letter-spacing:.01em;cursor:pointer;box-shadow:0 .6rem 2rem rgba(0,0,0,.35);" +
+        "transition:transform .2s ease,border-color .2s ease,opacity .2s ease,box-shadow .2s ease}" +
+        ":where(.ask-fab:hover){transform:translateY(-1px);border-color:var(--accent,#e8c07a);" +
+        "box-shadow:0 .8rem 2.4rem rgba(0,0,0,.45)}" +
+        ":where(.ask-fab:focus-visible){outline:2px solid var(--accent,#e8c07a);outline-offset:3px}" +
+        ":where(.ask-fab-dot){width:7px;height:7px;border-radius:50%;background:var(--accent,#e8c07a);" +
+        "box-shadow:0 0 10px color-mix(in srgb,var(--accent,#e8c07a) 75%,transparent)}" +
+        ":where(.ask-fab kbd){font:400 .7rem/1 var(--font-mono,ui-monospace,monospace);" +
+        "color:var(--ink-3,#a4a4ae);padding:.16rem .36rem;border-radius:5px;" +
+        "border:1px solid rgba(128,128,128,.28);background:rgba(128,128,128,.1)}" +
+        ":where(html.ask-open .ask-fab){opacity:0;pointer-events:none;transform:translateY(6px)}" +
+        "@media (max-width:640px){:where(.ask-panel){inset:0;width:100%;height:100dvh;border:0;border-radius:0}" +
+        ":where(.ask-fab kbd){display:none}:where(.ask-fab){bottom:max(4.6rem,calc(env(safe-area-inset-bottom) + 4.2rem))}}";
+      root.appendChild(css);
+    }
+    return root;
+  }
+  function mountFab() {
+    if (fab || !document.body) return;
+    // Never mount a nested launcher inside the Ask iframe itself.
+    if (location.pathname.indexOf("/ask/") === 0) return;
+    var root = ensureRoot();
+    fab = document.createElement("button");
+    fab.type = "button";
+    fab.className = "ask-fab";
+    var who = guideName() || "Virgil";
+    fab.setAttribute("aria-label", "Ask " + who + " (Ctrl+.)");
+    fab.innerHTML =
+      '<span class="ask-fab-dot" aria-hidden="true"></span>' +
+      "<span>Ask " +
+      who.replace(/[<>&"]/g, "") +
+      "</span>" +
+      '<kbd aria-hidden="true">Ctrl+.</kbd>';
+    fab.addEventListener("click", function () {
+      if (panel && !panel.hidden) close();
+      else open();
+    });
+    root.appendChild(fab);
   }
   function tokens() {
     var style = getComputedStyle(document.documentElement);
@@ -89,26 +156,7 @@
   }
 
   function build() {
-    var root = document.getElementById("ask-root");
-    if (!root) {
-      root = document.createElement("div");
-      root.id = "ask-root";
-      document.body.appendChild(root);
-    }
-    // :where() keeps these at zero specificity: any rule in the site's own
-    // stylesheet for .ask-panel wins without !important.
-    var css = document.createElement("style");
-    css.textContent =
-      ":where(.ask-panel){position:fixed;z-index:2147483000;right:max(1rem,env(safe-area-inset-right));" +
-      "bottom:max(1rem,env(safe-area-inset-bottom));width:min(27rem,calc(100vw - 2rem));" +
-      "height:min(42rem,calc(100dvh - 2rem));overflow:hidden;" +
-      "border:1px solid var(--color-line-strong,rgba(128,128,128,.3));" +
-      "border-radius:var(--radius-card,14px);background:var(--ground,#040405);" +
-      "box-shadow:0 1.5rem 4rem rgba(0,0,0,.45)}" +
-      ":where(.ask-panel[hidden]){display:none}" +
-      ":where(.ask-panel iframe){display:block;width:100%;height:100%;border:0;background:transparent;color-scheme:normal}" +
-      "@media (max-width:640px){:where(.ask-panel){inset:0;width:100%;height:100dvh;border:0;border-radius:0}}";
-    root.appendChild(css);
+    var root = ensureRoot();
 
     panel = document.createElement("div");
     panel.className = "ask-panel";
@@ -121,6 +169,7 @@
     frame.setAttribute("allow", "microphone; clipboard-write");
     var src = new URL(EMBED);
     src.searchParams.set("theme", theme());
+    src.searchParams.set("route", location.pathname);
     if (guideName()) src.searchParams.set("name", guideName());
     frame.src = src.href;
     panel.appendChild(frame);
@@ -207,6 +256,30 @@
     }
     if (event.key === "Escape" && panel && !panel.hidden) close();
   });
+
+  // Track soft-navigation route changes so the panel always knows which page the visitor is reading.
+  var lastPath = location.pathname;
+  var syncRoute = function () {
+    if (location.pathname !== lastPath) {
+      lastPath = location.pathname;
+      paint();
+    }
+  };
+  ["pushState", "replaceState"].forEach(function (fn) {
+    var orig = history[fn];
+    if (typeof orig === "function") {
+      history[fn] = function () {
+        var r = orig.apply(this, arguments);
+        syncRoute();
+        return r;
+      };
+    }
+  });
+  window.addEventListener("popstate", syncRoute);
+
+  if (document.readyState === "loading")
+    document.addEventListener("DOMContentLoaded", mountFab, { once: true });
+  else mountFab();
 
   window.tlonixAskPanel = open;
   window.tlonixAskPanel.close = close;

@@ -87,6 +87,20 @@ for (const [said, written] of [
   ],
   ["cost costs price prices pricing pay paid money free fee", "cost price free"],
   ["delete remove erase unsubscribe", "delete remove"],
+  ["weak old slow light lightweight low ram cpu memory laptop", "light still calm weak memory"],
+  [
+    "compare comparison versus vs macos windows ubuntu arch fedora silverblue",
+    "compare macos windows ubuntu",
+  ],
+  [
+    "model models llm openai claude gemini ollama local provider api key",
+    "model local ollama key provider",
+  ],
+  [
+    "safety safetyism guardrail guardrails singularity alignment optimist",
+    "safety answer singularity",
+  ],
+  ["iso usb flash image installer install", "install iso image"],
 ] as const) {
   for (const word of said.split(" ")) ALSO[stem(word)] = written.split(" ").map(stem);
 }
@@ -165,6 +179,24 @@ export type Search = (query: string, limit?: number) => Hit[];
 
 /** Search over what this build was made with. */
 export const search: Search = createRetriever(INDEX.chunks);
+
+/** Top passages from the page the visitor is currently reading (for conversational follow-ups). */
+export function passagesForRoute(route: string | null | undefined, limit = 3): Hit[] {
+  if (!route) return [];
+  const cleaned = route
+    .replace(/^\/(de|fr|es|pt-BR)(?:\/|$)/, "/")
+    .replace(/^\/+/, "")
+    .split(/[?#]/)[0];
+  const page = cleaned || "index.html";
+  const out: Hit[] = [];
+  for (const chunk of INDEX.chunks) {
+    if (chunk.page === page) {
+      out.push({ ...chunk, score: 0.1 });
+      if (out.length >= limit) break;
+    }
+  }
+  return out;
+}
 
 /** Where a passage is on the site: the exact page and anchor. null for a repo document. */
 export function passageHref(passage: Pick<Passage, "page" | "anchor">): string | null {

@@ -12,6 +12,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { AnthropicApi } from "../server/model/anthropic.mjs";
 import { Ollama } from "../server/model/ollama.mjs";
+import { OpenAiCompat } from "../server/model/openai-compat.mjs";
 import { makeProvider, NOT_PLACED } from "../server/model/provider.mjs";
 import { drivers } from "../server/drivers.mjs";
 import { State } from "../server/state.mjs";
@@ -109,6 +110,40 @@ test("your own key: the API is called only with it, with the same tools", async 
   assert.equal(calls[0].key, "k-123");
   assert.equal(calls[0].body.tools.length, 6);
   assert.equal(calls[1].body.messages.at(-1).content[0].type, "tool_result");
+  assert.deepEqual(events[0], { type: "tool", name: "preview", input: { changes: [{ id: "nightLight", value: true }] } });
+});
+
+test("OpenAiCompat: calls tools and answers via any OpenAI-compatible endpoint", async () => {
+  const calls = [];
+  const { srv, url } = await serve((req, res, body) => {
+    calls.push({ auth: req.headers.authorization, url: req.url, body });
+    if (calls.length === 1) {
+      return res.end(
+        JSON.stringify({
+          choices: [
+            {
+              message: {
+                role: "assistant",
+                content: null,
+                tool_calls: [{ id: "c1", type: "function", function: { name: "preview", arguments: JSON.stringify({ changes: [{ id: "nightLight", value: true }] }) } }],
+              },
+            },
+          ],
+        }),
+      );
+    }
+    res.end(JSON.stringify({ choices: [{ message: { role: "assistant", content: "Warmer evening light enabled." } }] }));
+  });
+  const oai = new OpenAiCompat({ model: "gpt-4o-mini", url, systemPrompt: "S", runTool: async () => ({ applied: "Night light off → on" }), envKey: "sk-test" });
+  assert.equal(await oai.available(), true);
+  const events = [];
+  const r = await oai.ask("warmer in the evening", (e) => events.push(e));
+  srv.close();
+  assert.equal(r.ok, true);
+  assert.equal(r.text, "Warmer evening light enabled.");
+  assert.equal(calls[0].auth, "Bearer sk-test");
+  assert.equal(calls[0].body.tools.length, 6);
+  assert.equal(calls[1].body.messages.at(-1).role, "tool");
   assert.deepEqual(events[0], { type: "tool", name: "preview", input: { changes: [{ id: "nightLight", value: true }] } });
 });
 

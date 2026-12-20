@@ -155,26 +155,79 @@ body {
 }
 
 /* --------------------------------------------------------------- the Ask panel */
-.tx-ask-name {
+.tx-ask-bar {
+  display: flex;
   flex: 1;
+  min-width: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+.tx-ask-brand {
+  display: inline-flex;
+  min-width: 0;
+  align-items: center;
+  gap: 0.5rem;
+}
+.tx-ask-dot {
+  flex: 0 0 auto;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--color-accent);
+  box-shadow: 0 0 12px color-mix(in srgb, var(--color-accent) 70%, transparent);
+}
+.tx-ask-name {
   min-width: 0;
   overflow: hidden;
   color: var(--color-text);
   font-family: var(--font-serif);
-  font-size: 1.5rem;
+  font-size: 1.4rem;
   font-style: italic;
   line-height: 1.2;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+.tx-ask-ctx {
+  flex: 0 0 auto;
+  padding: 0.16rem 0.5rem;
+  border: 1px solid var(--color-line-strong);
+  border-radius: var(--radius-pill);
+  color: var(--color-text-muted);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.04em;
+  line-height: 1.2;
+}
+.tx-ask-actions {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 0.35rem;
+}
+.tx-ask-btn,
 .tx-ask-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 1.9rem;
+  padding: 0.2rem 0.6rem;
   color: var(--color-text-muted);
   font: inherit;
+  font-size: 0.82rem;
   cursor: pointer;
 }
+.tx-ask-close {
+  min-width: 1.9rem;
+  padding: 0.15rem 0.45rem;
+  font-size: 1.15rem;
+  line-height: 1;
+}
+.tx-ask-btn:hover,
 .tx-ask-close:hover {
   color: var(--color-text);
 }
+.tx-ask-btn:focus-visible,
 .tx-ask-close:focus-visible {
   outline: 2px solid var(--color-accent-text);
   outline-offset: 2px;

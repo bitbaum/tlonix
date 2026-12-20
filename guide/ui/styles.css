@@ -5,7 +5,7 @@
 @font-face { font-family: "Guide Serif"; src: url("fonts/serif-italic.otf") format("opentype"); font-weight: 400; font-style: italic; font-display: swap; }
 
 :root {
-  /* primitives (lokios-site style.css, night) */
+  /* primitives (Tlonix site style.css, night) */
   --ground: #040405;
   --surface-1: #0b0b0e;
   --surface-2: #0f0f13;
@@ -248,3 +248,16 @@ button { font: inherit; color: inherit; }
 /* A read-only card (the battery) */
 .g-info { margin: 0.15rem 0 0; color: var(--ink-2); font-size: 0.92rem; font-variant-numeric: tabular-nums; }
 .g-list[hidden] { display: none; }
+
+/* model provider badge, tabs, quick chips, close button */
+.g-pill { padding: 0.14rem 0.52rem; border-radius: var(--radius-pill); border: 1px solid var(--color-line-strong); font-family: var(--font-mono); font-size: 0.7rem; letter-spacing: 0.03em; color: var(--color-text-muted); }
+.g-pill.live { border-color: var(--color-accent-line); color: var(--color-accent); background: var(--color-accent-soft); }
+.g-close { border: 0; background: transparent; color: var(--color-text-faint); font-size: 1.25rem; line-height: 1; padding: 0.15rem 0.4rem; border-radius: 6px; cursor: pointer; transition: color 0.2s var(--ease), background 0.2s var(--ease); }
+.g-close:hover { color: var(--color-text); background: rgba(var(--fg-rgb), 0.06); }
+.g-tabs { display: flex; gap: 0.35rem; padding: 0.1rem 1.15rem 0.45rem; border-bottom: 1px solid var(--color-line); }
+.g-tabs button { border: 1px solid transparent; background: transparent; color: var(--color-text-muted); font-size: 0.84rem; padding: 0.28rem 0.75rem; border-radius: var(--radius-pill); cursor: pointer; transition: color 0.2s var(--ease), background 0.2s var(--ease), border-color 0.2s var(--ease); }
+.g-tabs button:hover { color: var(--color-text); background: rgba(var(--fg-rgb), 0.04); }
+.g-tabs button[aria-pressed="true"] { color: var(--color-accent); border-color: var(--color-accent-line); background: var(--color-accent-soft); }
+.g-quick-chips { display: flex; flex-wrap: wrap; gap: 0.4rem; padding-top: 0.15rem; }
+.g-thread-bar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.25rem; }
+.g-look-row { margin-top: 0.6rem; border-top: 1px solid var(--color-line); padding-top: 0.35rem; }
