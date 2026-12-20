@@ -112,6 +112,9 @@ arranged for the stick. It differs in this:
 - Its time zone starts as London (a link in `/etc`, so System Settings can
   change it), which gives the sky a place. The screen does not lock by itself.
 - One file on the desktop, "Install Tlonix".
+- The menu it starts with is GRUB's, drawn with a theme of our own
+  (`iso/art.nix`): the night's ground, the emblem over the logo, the choices
+  in grey and the chosen one in gold.
 - It carries what an installed machine is built from: NixOS's source and
   this repository's, a machine as the installer leaves it
   (`iso/installed.nix`), and everything Nix needs to build the parts that

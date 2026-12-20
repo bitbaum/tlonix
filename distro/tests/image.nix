@@ -301,7 +301,7 @@ in
       # asked something, so it is asked something first.)
       time.sleep(5)
       stick.send_monitor_command("info status")
-      time.sleep(6)
+      time.sleep(4)
       stick.screenshot("1-start-menu")
 
       with subtest("the stick starts into the Tlonix desktop, nobody asked for a password"):
@@ -312,6 +312,9 @@ in
           # Started by UEFI firmware, from a USB stick.
           stick.succeed("test -d /sys/firmware/efi")
           stick.succeed("readlink -f /dev/disk/by-label/tlonix-* | xargs -n1 udevadm info --query=property --name | grep -q '^ID_BUS=usb$'")
+          # The menu it started with is drawn with the theme of art.nix.
+          stick.succeed("grep -q 'selected_item_color = \"#e8c07a\"' /iso/EFI/BOOT/grub-theme/theme.txt")
+          stick.succeed("test -s /iso/EFI/BOOT/grub-theme/logo.png -a -s /iso/EFI/BOOT/grub-theme/choices.pf2")
           # An older computer (BIOS) gets another menu, and that one says
           # what is known about installing there.
           stick.succeed("grep -q '^MENU TITLE Tlonix. This computer starts the old way (BIOS): installing is untried here.$' /iso/isolinux/isolinux.cfg")

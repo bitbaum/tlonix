@@ -35,10 +35,11 @@ in
   isoImage.volumeID = "tlonix-${version}";
   # The menu reads: Tlonix <the NixOS it is built from> (0.2.0-preview: …).
   isoImage.appendToMenuLabel = " (${version}: try it, or install it)";
-  isoImage.grubTheme = null;
-  # GRUB draws the menu the stick starts with, in dark letters: it gets the
-  # day's ground. While the system starts, the screen is black with the
-  # emblem and the logo on it.
+  # The menu the stick starts with is ours: the night's ground, the emblem
+  # and the logo, the choices in gold and grey (art.nix). The same ground
+  # stands behind GRUB if it cannot draw the theme, and while the system
+  # starts the screen is black with the emblem and the logo on it.
+  isoImage.grubTheme = "${art}/start-menu";
   isoImage.efiSplashImage = "${art}/start-menu.png";
   boot.plymouth.logo = "${art}/lockup.png";
 
