@@ -68,16 +68,18 @@ const works = {};
 const libraryPage = join(SITE, "library.html");
 if (existsSync(libraryPage)) {
   const html = readFileSync(libraryPage, "utf8");
-  const text = (s) =>
-    s
-      .replace(/<[^>]*>/g, "")
-      .replace(/&amp;/g, "&")
-      .replace(/&lt;/g, "<")
-      .replace(/&gt;/g, ">")
-      .replace(/&quot;/g, '"')
-      .replace(/&#39;|&#x27;/g, "'")
+  // Plain text of a title: tags removed until none is left, entities decoded in ONE
+  // pass (so "&amp;lt;" stays "&lt;"), and any stray angle bracket dropped.
+  const ENTITY = { amp: "&", lt: "<", gt: ">", quot: '"', "#39": "'", "#x27": "'" };
+  const text = (s) => {
+    let t = s;
+    for (let prev = ""; prev !== t;) ((prev = t), (t = t.replace(/<[^<>]*>/g, "")));
+    return t
+      .replace(/&(amp|lt|gt|quot|#39|#x27);/g, (_, e) => ENTITY[e])
+      .replace(/[<>]/g, "")
       .replace(/\s+/g, " ")
       .trim();
+  };
   for (const [, attrs, body] of html.matchAll(/<article\b([^>]*)>([\s\S]*?)<\/article>/g)) {
     if (!/\bclass="[^"]*\blib-entry\b/.test(attrs)) continue;
     const id = (attrs.match(/\bdata-work-id="([^"]+)"/) ?? attrs.match(/\bid="([^"]+)"/))?.[1];

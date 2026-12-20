@@ -10,8 +10,8 @@ import { fileURLToPath } from "node:url";
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "site");
 const SKIP = new Set([".git", "node_modules", "repo-docs", "scripts"]);
 // Addresses the server answers itself rather than from a file in site/ (client/ask-loader.js,
-// app/ask/embed): a page at the site root may point at them.
-const SERVED = new Set(["ask/loader.js", "ask/embed"]);
+// app/ask/embed, client/account-loader.js): a page at the site root may point at them.
+const SERVED = new Set(["ask/loader.js", "ask/embed", "account/loader.js"]);
 const files = [];
 (function walk(dir) {
   for (const name of readdirSync(dir)) {
