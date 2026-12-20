@@ -1,4 +1,4 @@
-// The library's filters: shelves, levels, kinds, years, whose shelf a work is also on, a search box and an order,
+// The library's filters: shelves, levels, kinds, years, authors, whose shelf a work is also on, a search box and an order,
 // all kept in the address (?shelf=k,l&level=research&q=godel&sort=year&dir=desc) so a filtered list can be shared
 // and the back button steps back through the choices. The decisions are the fleet's shared packages, vendored in
 // js/vendor/kits.js: listkit reads and writes the address, counts each option and compares rows; searchkit finds
@@ -20,6 +20,7 @@ onPage((signal) => {
       kind: el.dataset.kind,
       era: year == null ? null : ERAS.find(([, a, b]) => year >= a && year <= b)[0],
       rec: (el.dataset.rec || "").split(" ").filter(Boolean),
+      author: (el.dataset.author || "").split(" ").filter(Boolean),
       start: el.dataset.start == null ? null : Number(el.dataset.start),
       title: el.querySelector("cite")?.textContent || "",
       id: el.id,
@@ -36,6 +37,7 @@ onPage((signal) => {
       { key: "kind", kind: "many", options: options("kind"), value: (r) => r.kind },
       { key: "era", kind: "many", options: ERAS.map((e) => e[0]), value: (r) => r.era },
       { key: "rec", kind: "many", options: options("rec"), value: (r) => r.rec },
+      { key: "author", kind: "many", options: options("author"), value: (r) => r.author },
     ],
     sorts: [
       { key: "shelf", by: [(r) => r.i] },
