@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="de" dir="ltr" data-locale="de" class="no-js">
+<head>
+<base href="../">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Resilient &amp; Uncensorable Networks · Tlonix</title>
+<meta name="description" content="Onion routing, mixnets, WireGuard tunnels, radio meshes, and satellite uplinks: how independent layers keep global communication open under pressure.">
+<meta name="theme-color" content="#040405">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="img/brand/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="img/brand/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Resilient &amp; Uncensorable Networks · Tlonix">
+<meta property="og:description" content="Onion routing, mixnets, WireGuard tunnels, radio meshes, and satellite uplinks: how independent layers keep global communication open under pressure.">
+<meta property="og:url" content="https://tlonix.orangecat.ch/de/tech-networks.html">
+<!-- i18n: the same page in each language -->
+<link rel="alternate" hreflang="en" href="https://tlonix.orangecat.ch/tech-networks.html">
+<link rel="alternate" hreflang="de" href="https://tlonix.orangecat.ch/de/tech-networks.html">
+<link rel="alternate" hreflang="fr" href="https://tlonix.orangecat.ch/fr/tech-networks.html">
+<link rel="alternate" hreflang="es" href="https://tlonix.orangecat.ch/es/tech-networks.html">
+<link rel="alternate" hreflang="pt-BR" href="https://tlonix.orangecat.ch/pt-BR/tech-networks.html">
+<link rel="alternate" hreflang="x-default" href="https://tlonix.orangecat.ch/tech-networks.html">
+<meta property="og:image" content="https://tlonix.orangecat.ch/img/brand/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Der Tlonix-Schriftzug über einem berechneten Nachthimmel">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="css/sky.css">
+<script src="brand.js"></script>
+<script src="js/tz-places.js"></script>
+<script src="js/astro.js"></script>
+<script src="js/theme.js"></script>
+<script>document.documentElement.classList.replace("no-js", "js")</script>
+<script src="js/vendor/langkit-format.js" defer></script>
+<script src="de/messages.js" defer></script>
+<script src="js/common.js" defer></script>
+<script src="account/loader.js" defer></script>
+<script src="js/music.js" defer></script>
+<script src="js/sky-spec.js" defer></script>
+<script src="js/molecules-data.js" defer></script>
+<script src="js/molecules.js" defer></script>
+<script src="js/place.js" defer></script>
+<script src="js/sky-data.js" defer></script>
+<script src="js/sky.js" defer></script>
+<script src="js/bio.js" defer></script>
+</head>
+<body>
+<noscript><nav class="wrap noscript-nav" aria-label="Seiten"><a href="de/index.html">Overview</a> · <a href="de/sky.html">The sky</a> · <a href="de/worlds.html">Worlds</a> · <a href="de/music.html">Music</a> · <a href="de/spiral.html">The spiral</a> · <a href="de/install.html">Install</a> · <a href="de/apps.html">Apps &amp; switching</a> · <a href="de/guide.html">Virgil, the guide</a> · <a href="de/manual.html">Manual</a> · <a href="de/hardware.html">Hardware</a> · <a href="de/mission.html">Mission and roadmap</a> · <a href="de/technology.html">How it works</a> · <a href="de/sovereignty.html">Technologies of freedom</a> · <a href="de/thesis.html">Where this is going</a> · <a href="de/orbis.html">The Orbis</a> · <a href="de/library.html">Library</a> · <a href="de/whitepaper.html">White paper</a> · <a href="de/contribute.html">Contribute</a> · <a href="de/log.html">Log</a></nav></noscript>
+
+<main id="main">
+
+<section class="band-top" aria-labelledby="page-title">
+  <div class="sky" data-sky="band" data-mood="clear" aria-hidden="true"></div>
+  <div class="art" aria-hidden="true"><canvas class="bio" data-piece="orbis" data-seed="41"></canvas></div>
+  <div class="wrap">
+    <p class="eyebrow"><a href="de/sovereignty.html">Technologies of freedom</a><span class="sep" aria-hidden="true"></span><span>Connectivity</span></p>
+    <h1 id="page-title">Resilient networks. <em>Keeping the channel open when intermediaries fail.</em></h1>
+    <p class="lede">A single undersea cable cut, an overzealous ISP, or a regional blackout can sever millions of people from the tools and knowledge they depend on. Resilient networking stacks independent layers — cryptographic tunnels, anonymous relays, peer-to-peer radio meshes, and orbital uplinks — so no single choke point can switch the world off.</p>
+    <div class="cta">
+      <a class="btn primary" href="de/tech-networks.html#what">Read the primer</a>
+      <button type="button" class="btn" data-ask="How do WireGuard, Tor, Meshtastic, and Reticulum work together on Linux?">Ask Virgil</button>
+      <a class="btn quiet" href="de/sovereignty.html">All technologies</a>
+    </div>
+  </div>
+</section>
+
+<section id="what" aria-labelledby="what-title" data-index="Was es ist">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">01</span><span class="t">What it is</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="what-title">Four layers of network independence.</h2>
+    <p class="intro reveal"><strong>Private Tunnels (<a href="https://www.wireguard.com/">WireGuard</a>):</strong> Fast, modern, kernel-level encrypted tunnels (~4,000 lines of auditable code) linking your laptop, phone, and home server directly with minimal battery and CPU overhead.</p>
+    <p class="intro reveal"><strong>Anonymous Routing (<a href="https://www.torproject.org/">Tor</a>, <a href="https://geti2p.net/">I2P</a>, <a href="https://nym.com/">Nym</a>):</strong> Layered onion routing separates your IP address from the sites you read or publish to, while mixnets add timing cover traffic to defend against global correlation analysis.</p>
+    <p class="intro reveal"><strong>Off-Grid Mesh Networks (<a href="https://meshtastic.org/">Meshtastic</a>, <a href="https://reticulum.network/">Reticulum</a>, <a href="https://yggdrasil-network.github.io/">Yggdrasil</a>):</strong> Low-power LoRa radios and cryptographic mesh stacks pass encrypted messages device-to-device for miles with zero cell towers or ISPs; Yggdrasil adds end-to-end encrypted IPv6 routing over any physical link.</p>
+    <p class="intro reveal"><strong>Orbital Uplinks &amp; Open Relays (<a href="https://www.starlink.com/">Starlink</a>, <a href="https://nostr.com/">Nostr</a>):</strong> Low-Earth-orbit satellites route around terrestrial fibre chokepoints, while Nostr separates your signed social identity from interchangeable public or private relays.</p>
+  </div>
+</section>
+
+<section id="why" aria-labelledby="why-title" data-index="Why it matters">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">02</span><span class="t">Why it matters</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="why-title">Why uncensorable connectivity accelerates human progress.</h2>
+    <p class="intro reveal">Access to open knowledge, frontier AI models, software repositories, and global markets should not depend on geography or local politics. A student in a restricted country or an engineer in a remote town deserves the exact same direct line to the world's tools as someone in Zurich or San Francisco.</p>
+    <p class="intro reveal">Because resilient networks rely on open specifications and commodity hardware — a $30 LoRa radio, a Linux laptop, an open relay — every new participant makes the entire network harder to disrupt.</p>
+  </div>
+</section>
+
+<section id="relation" aria-labelledby="relation-title" data-index="In our universe">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">03</span><span class="t">How it connects to Tlonix and our projects</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="relation-title">How Tlonix and our projects fit in.</h2>
+    <div class="sov-grid reveal">
+      <article class="sov-card"><span class="sov-k">Declarative networking in Tlonix <span class="st st-today">works today</span></span><p>Built on NixOS, Tlonix configures WireGuard, Tor, Yggdrasil, and custom routing rules declaratively in your flake — reproducible across every machine you own.</p></article>
+      <article class="sov-card"><span class="sov-k">Offline-first design <span class="st st-today">works today</span></span><p>Tlonix's USB installer works completely offline, the sky and stars compute locally without a server, and Virgil can run on local weights when no uplink is available.</p></article>
+      <article class="sov-card"><span class="sov-k">The Orbis <span class="st st-plan">planned</span></span><p><a href="de/orbis.html">The Orbis</a> is designed as a peer network where independent Tlonix machines verify builds directly without relying on one central authority.</p></article>
+    </div>
+  </div>
+</section>
+
+<section id="deeper" aria-labelledby="deeper-title" data-index="Go deeper">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">04</span><span class="t">Primary sources &amp; next</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="deeper-title">Read the sources. <span class="soft">Explore the rest of the stack.</span></h2>
+    <ul class="inst-limits reveal">
+      <li><a href="https://www.wireguard.com/">WireGuard — fast, modern VPN protocol</a></li>
+      <li><a href="https://www.torproject.org/">Tor Project — onion routing network</a></li>
+      <li><a href="https://meshtastic.org/">Meshtastic — open off-grid LoRa mesh</a></li>
+      <li><a href="https://reticulum.network/">Reticulum — cryptography-based mesh networking stack</a></li>
+      <li><a href="https://nostr.com/">Nostr — open, censorship-resistant relay protocol</a></li>
+    </ul>
+    <div class="tech-pager reveal"><a class="btn quiet" href="de/tech-messaging.html">← Private Messaging</a> <a class="btn" href="de/sovereignty.html">All 10 technologies</a> <a class="btn primary" href="de/tech-storage.html">Content-Addressed Storage &amp; Open Commons →</a></div>
+  </div>
+</section>
+
+</main>
+</body>
+</html>

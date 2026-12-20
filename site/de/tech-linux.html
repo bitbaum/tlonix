@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="de" dir="ltr" data-locale="de" class="no-js">
+<head>
+<base href="../">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Open Linux Commons · Tlonix</title>
+<meta name="description" content="Why independent Linux distributions — from NixOS and Debian to Arch, Alpine, and Qubes — keep personal computing free, lightweight, and adaptable.">
+<meta name="theme-color" content="#040405">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="img/brand/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="img/brand/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="The Open Linux Commons · Tlonix">
+<meta property="og:description" content="Why independent Linux distributions — from NixOS and Debian to Arch, Alpine, and Qubes — keep personal computing free, lightweight, and adaptable.">
+<meta property="og:url" content="https://tlonix.orangecat.ch/de/tech-linux.html">
+<!-- i18n: the same page in each language -->
+<link rel="alternate" hreflang="en" href="https://tlonix.orangecat.ch/tech-linux.html">
+<link rel="alternate" hreflang="de" href="https://tlonix.orangecat.ch/de/tech-linux.html">
+<link rel="alternate" hreflang="fr" href="https://tlonix.orangecat.ch/fr/tech-linux.html">
+<link rel="alternate" hreflang="es" href="https://tlonix.orangecat.ch/es/tech-linux.html">
+<link rel="alternate" hreflang="pt-BR" href="https://tlonix.orangecat.ch/pt-BR/tech-linux.html">
+<link rel="alternate" hreflang="x-default" href="https://tlonix.orangecat.ch/tech-linux.html">
+<meta property="og:image" content="https://tlonix.orangecat.ch/img/brand/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Der Tlonix-Schriftzug über einem berechneten Nachthimmel">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="css/sky.css">
+<script src="brand.js"></script>
+<script src="js/tz-places.js"></script>
+<script src="js/astro.js"></script>
+<script src="js/theme.js"></script>
+<script>document.documentElement.classList.replace("no-js", "js")</script>
+<script src="js/vendor/langkit-format.js" defer></script>
+<script src="de/messages.js" defer></script>
+<script src="js/common.js" defer></script>
+<script src="account/loader.js" defer></script>
+<script src="js/music.js" defer></script>
+<script src="js/sky-spec.js" defer></script>
+<script src="js/molecules-data.js" defer></script>
+<script src="js/molecules.js" defer></script>
+<script src="js/place.js" defer></script>
+<script src="js/sky-data.js" defer></script>
+<script src="js/sky.js" defer></script>
+<script src="js/bio.js" defer></script>
+</head>
+<body>
+<noscript><nav class="wrap noscript-nav" aria-label="Seiten"><a href="de/index.html">Overview</a> · <a href="de/sky.html">The sky</a> · <a href="de/worlds.html">Worlds</a> · <a href="de/music.html">Music</a> · <a href="de/spiral.html">The spiral</a> · <a href="de/install.html">Install</a> · <a href="de/apps.html">Apps &amp; switching</a> · <a href="de/guide.html">Virgil, the guide</a> · <a href="de/manual.html">Manual</a> · <a href="de/hardware.html">Hardware</a> · <a href="de/mission.html">Mission and roadmap</a> · <a href="de/technology.html">How it works</a> · <a href="de/sovereignty.html">Technologies of freedom</a> · <a href="de/thesis.html">Where this is going</a> · <a href="de/orbis.html">The Orbis</a> · <a href="de/library.html">Library</a> · <a href="de/whitepaper.html">White paper</a> · <a href="de/contribute.html">Contribute</a> · <a href="de/log.html">Log</a></nav></noscript>
+
+<main id="main">
+
+<section class="band-top" aria-labelledby="page-title">
+  <div class="sky" data-sky="band" data-mood="clear" aria-hidden="true"></div>
+  <div class="art" aria-hidden="true"><canvas class="bio" data-piece="spine" data-seed="71"></canvas></div>
+  <div class="wrap">
+    <p class="eyebrow"><a href="de/sovereignty.html">Technologies of freedom</a><span class="sep" aria-hidden="true"></span><span>Operating systems</span></p>
+    <h1 id="page-title">The open Linux commons. <em>An unowned foundation that runs on everything from old laptops to supercomputers.</em></h1>
+    <p class="lede">Every other technology on this site — AI agents, private messengers, Bitcoin nodes, robotics stacks, local fabrication — needs a trustworthy floor beneath it. Linux is the one general-purpose operating system kernel that no corporation or government owns, and its diversity of distributions keeps personal computing alive.</p>
+    <div class="cta">
+      <a class="btn primary" href="de/tech-linux.html#what">Read the primer</a>
+      <button type="button" class="btn" data-ask="Why did Tlonix choose NixOS and KDE Plasma instead of Arch or Ubuntu?">Ask Virgil</button>
+      <a class="btn quiet" href="de/sovereignty.html">All technologies</a>
+    </div>
+  </div>
+</section>
+
+<section id="what" aria-labelledby="what-title" data-index="Was es ist">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">01</span><span class="t">What it is</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="what-title">One shared kernel, many specialized philosophies.</h2>
+    <p class="intro reveal">Linux is not a single product; it is a living commons. <a href="https://www.debian.org/">Debian</a> prizes rock-solid long-term stability; <a href="https://archlinux.org/">Arch</a> gives power users clean simplicity; <a href="https://www.alpinelinux.org/">Alpine</a> strips systems down to megabytes for containers and embedded devices; <a href="https://www.qubes-os.org/">Qubes OS</a> isolates workflows inside hardware-enforced virtual machines.</p>
+    <p class="intro reveal"><a href="https://nixos.org/">NixOS</a> introduced a structural breakthrough: treating the entire operating system as a pure, declarative function of text files. Upgrades are atomic, conflicting library versions vanish, and every previous bootable system stays one keypress away.</p>
+  </div>
+</section>
+
+<section id="why" aria-labelledby="why-title" data-index="Why it matters">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">02</span><span class="t">Why it matters</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="why-title">Why lightweight, open OS design expands global access.</h2>
+    <p class="intro reveal">Commercial operating systems quietly obsolete perfectly good hardware every few years through bloat, forced telemetry, and artificial TPM lockouts. A lean, well-engineered Linux distribution breathes new life into ten-year-old laptops across Africa, South America, Asia, and everywhere else — putting a full workstation and AI workbench in reach of anyone.</p>
+    <p class="intro reveal">At the same time, commercial freedom matters too: a free operating system should never lecture you about which software you choose to run. Whether you use open-source tools or paid commercial apps, the machine belongs to you.</p>
+  </div>
+</section>
+
+<section id="relation" aria-labelledby="relation-title" data-index="In our universe">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">03</span><span class="t">How it connects to Tlonix and our projects</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="relation-title">How Tlonix and our projects fit in.</h2>
+    <div class="sov-grid reveal">
+      <article class="sov-card"><span class="sov-k">Tlonix on NixOS + KDE Plasma 6 <span class="st st-today">works today</span></span><p>Tlonix pairs NixOS's atomic reliability with a calm, polished KDE Plasma 6 desktop, Kitty + Zellij terminal, Light mode for 4 GB laptops, and Virgil so beginners never have to memorize Nix syntax.</p></article>
+      <article class="sov-card"><span class="sov-k">Apps &amp; switching guide <span class="st st-today">works today</span></span><p>Honest, commercial-agnostic software guide covering Photoshop, Office, Ableton, Steam/Proton, and developer tools on <a href="de/apps.html">Apps &amp; switching</a>.</p></article>
+      <article class="sov-card"><span class="sov-k">Hardware guide <span class="st st-today">works today</span></span><p>Open laptops, old machines, and honest measurements on <a href="de/hardware.html">Hardware</a>.</p></article>
+    </div>
+  </div>
+</section>
+
+<section id="deeper" aria-labelledby="deeper-title" data-index="Go deeper">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">04</span><span class="t">Primary sources &amp; next</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="deeper-title">Read the sources. <span class="soft">Explore the rest of the stack.</span></h2>
+    <ul class="inst-limits reveal">
+      <li><a href="https://nixos.org/">NixOS — declarative, reproducible Linux</a></li>
+      <li><a href="https://kde.org/plasma-desktop/">KDE Plasma — flexible, fast open desktop</a></li>
+      <li><a href="https://www.qubes-os.org/">Qubes OS — security by compartmentalization</a></li>
+      <li><a href="de/technology.html#compare">Compare Tlonix against other systems</a></li>
+      <li><a href="de/install.html">Try Tlonix from a USB stick</a></li>
+    </ul>
+    <div class="tech-pager reveal"><a class="btn quiet" href="de/tech-money.html">← Sound Money &amp; Cryptographic Privacy</a> <a class="btn" href="de/sovereignty.html">All 10 technologies</a> <a class="btn primary" href="de/tech-robotics.html">Autonomous Robotics &amp; Drones →</a></div>
+  </div>
+</section>
+
+</main>
+</body>
+</html>
