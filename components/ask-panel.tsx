@@ -20,6 +20,7 @@ import {
   type AskEvent,
   type Citations,
 } from "@/lib/ask/protocol";
+import { suggestTlonixScreens } from "@/lib/ask/screens";
 import { SITE } from "@/lib/site";
 
 /**
@@ -78,6 +79,7 @@ export function AskPanel({
   initialQuestion?: string;
 }) {
   const [name, setName] = useState(() => cleanName(initialName) || SITE.guide);
+  const [hostRoute, setHostRoute] = useState<string | null>(null);
   const [messages, setMessages] = useState<ChatMessageData[]>([]);
   const [live, setLive] = useState<LiveTurn | null>(null);
   const [stopped, setStopped] = useState(false);
@@ -206,6 +208,7 @@ export function AskPanel({
         tokens?: unknown;
         name?: unknown;
         question?: unknown;
+        route?: unknown;
       } | null;
       if (!data || data.source !== HOST_SOURCE) return;
       if (data.type === "theme") {
@@ -219,6 +222,7 @@ export function AskPanel({
         }
         const called = cleanName(data.name);
         setName(called || SITE.guide);
+        if (typeof data.route === "string") setHostRoute(data.route);
       } else if (data.type === "ask" && typeof data.question === "string") {
         ask(data.question);
       } else if (data.type === "focus") {
@@ -262,6 +266,14 @@ export function AskPanel({
   );
 
   const sending = live !== null;
+  const lastAssistant =
+    !sending && messages.length > 0 && messages[messages.length - 1]?.role === "assistant"
+      ? messages[messages.length - 1]
+      : null;
+  const lastUser = [...messages].reverse().find((m) => m.role === "user");
+  const suggestedScreens = lastAssistant
+    ? suggestTlonixScreens(`${lastUser?.content ?? ""} ${lastAssistant.content}`, hostRoute, 2)
+    : [];
 
   return (
     <ChatScreen
@@ -319,6 +331,29 @@ export function AskPanel({
           />
         }
       />
+      {suggestedScreens.length > 0 ? (
+        <div className="tx-screen-suggestions" role="group" aria-label="Suggested pages">
+          {suggestedScreens.map((screen) => (
+            <a
+              key={screen.id}
+              href={screen.href}
+              target={framed ? "_top" : undefined}
+              className="tx-screen-card"
+              onClick={(event) => {
+                if (!framed || event.metaKey || event.ctrlKey || event.shiftKey) return;
+                event.preventDefault();
+                toHost({ type: "navigate", href: screen.href });
+              }}
+            >
+              <span className="tx-screen-card-head">
+                <span>{screen.label}</span>
+                <span aria-hidden="true">→</span>
+              </span>
+              <span className="tx-screen-card-reason">{screen.reason}</span>
+            </a>
+          ))}
+        </div>
+      ) : null}
     </ChatScreen>
   );
 }
