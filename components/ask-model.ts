@@ -2,7 +2,7 @@
 
 import { BYOK_VENDORS } from "@bitbaum/ai-kit/byok";
 import type { ModelCheck, ModelChoice, ModelVendor } from "@bitbaum/chatkit/react";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 
 const STORAGE_KEY = "tlonix-model-v1";
 const EVENT_NAME = "tlonix:model-change";
@@ -29,11 +29,19 @@ export function shortModel(id: string): string {
   return withoutVendor.replace(/:free$/i, "");
 }
 
+let cachedRaw: string | null = null;
+let cachedSnapshot: StoredAskModel = EMPTY;
+
 function readStored(): StoredAskModel {
   if (typeof window === "undefined") return EMPTY;
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return EMPTY;
+    if (raw === cachedRaw) return cachedSnapshot;
+    cachedRaw = raw;
+    if (!raw) {
+      cachedSnapshot = EMPTY;
+      return EMPTY;
+    }
     const parsed = JSON.parse(raw) as Partial<StoredAskModel>;
     const byok =
       parsed.byok &&
@@ -42,20 +50,39 @@ function readStored(): StoredAskModel {
       typeof parsed.byok.model === "string"
         ? { vendor: parsed.byok.vendor, key: parsed.byok.key, model: parsed.byok.model }
         : null;
-    return {
+    cachedSnapshot = {
       freePick: typeof parsed.freePick === "string" ? parsed.freePick : "",
       byok,
       lastServed: typeof parsed.lastServed === "string" ? parsed.lastServed : null,
     };
+    return cachedSnapshot;
   } catch {
+    cachedSnapshot = EMPTY;
     return EMPTY;
   }
+}
+
+function getServerSnapshot(): StoredAskModel {
+  return EMPTY;
+}
+
+function subscribe(onChange: () => void): () => void {
+  if (typeof window === "undefined") return () => {};
+  window.addEventListener("storage", onChange);
+  window.addEventListener(EVENT_NAME, onChange);
+  return () => {
+    window.removeEventListener("storage", onChange);
+    window.removeEventListener(EVENT_NAME, onChange);
+  };
 }
 
 function writeStored(next: StoredAskModel): void {
   if (typeof window === "undefined") return;
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+    const raw = JSON.stringify(next);
+    cachedRaw = raw;
+    cachedSnapshot = next;
+    localStorage.setItem(STORAGE_KEY, raw);
     window.dispatchEvent(new CustomEvent(EVENT_NAME, { detail: next }));
   } catch {
     // Storage unavailable (private browsing quota).
@@ -76,19 +103,8 @@ export async function checkByokKey(vendor: string, key: string): Promise<ModelCh
 }
 
 export function useAskModel() {
-  const [state, setState] = useState<StoredAskModel>(EMPTY);
+  const state = useSyncExternalStore(subscribe, readStored, getServerSnapshot);
   const [freeModels, setFreeModels] = useState<string[]>([]);
-
-  useEffect(() => {
-    setState(readStored());
-    const sync = () => setState(readStored());
-    window.addEventListener("storage", sync);
-    window.addEventListener(EVENT_NAME, sync);
-    return () => {
-      window.removeEventListener("storage", sync);
-      window.removeEventListener(EVENT_NAME, sync);
-    };
-  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -107,25 +123,19 @@ export function useAskModel() {
 
   const setByok = useCallback((byok: ModelChoice | null) => {
     const cur = readStored();
-    const next: StoredAskModel = { ...cur, byok };
-    writeStored(next);
-    setState(next);
+    writeStored({ ...cur, byok });
   }, []);
 
   const setFreePick = useCallback((freePick: string) => {
     const cur = readStored();
-    const next: StoredAskModel = { ...cur, freePick, byok: null };
-    writeStored(next);
-    setState(next);
+    writeStored({ ...cur, freePick, byok: null });
   }, []);
 
   const recordServed = useCallback((model: string) => {
     if (!model) return;
     const cur = readStored();
     if (cur.lastServed === model) return;
-    const next: StoredAskModel = { ...cur, lastServed: model };
-    writeStored(next);
-    setState(next);
+    writeStored({ ...cur, lastServed: model });
   }, []);
 
   return {

@@ -571,6 +571,26 @@ body.tx:has(.tx-account-embed) {
   line-height: 1.55;
   color: var(--color-text);
 }
+.tx-account-embed .acct-signin {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: max-content;
+  white-space: nowrap;
+  min-height: 2.5rem;
+  padding: 0 1rem;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--color-line-strong);
+  background: var(--color-surface-raised);
+  color: var(--color-text);
+  font-size: 0.875rem;
+  font-weight: 500;
+  text-decoration: none;
+}
+.tx-account-embed .acct-signin:hover {
+  border-color: var(--color-accent);
+  color: var(--color-accent-text);
+}
 .tx-ask-model-chip {
   max-width: 11.5rem;
   overflow: hidden;

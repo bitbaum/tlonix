@@ -236,7 +236,9 @@ export function AskPanel({
 
   const modelPrefs = useAskModel();
   const modelPrefsRef = useRef(modelPrefs);
-  modelPrefsRef.current = modelPrefs;
+  useEffect(() => {
+    modelPrefsRef.current = modelPrefs;
+  }, [modelPrefs]);
 
   const thread = useRef<ChatMessageData[]>([]);
   const lastAttachments = useRef<AskAttachment[]>([]);

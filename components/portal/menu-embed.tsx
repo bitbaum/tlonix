@@ -42,7 +42,9 @@ export function MenuEmbed({ user, signInHref }: { user: AccountUser | null; sign
       const el = trigger() ?? control();
       if (!el) return;
       const rect = el.getBoundingClientRect();
-      tell({ type: "size", width: rect.width, height: rect.height });
+      const width = Math.max(rect.width, el.scrollWidth) + 6;
+      const height = Math.max(rect.height, el.scrollHeight, 44);
+      tell({ type: "size", width, height });
     };
     const resize = new ResizeObserver(measure);
     const first = control();
@@ -118,7 +120,9 @@ export function MenuEmbed({ user, signInHref }: { user: AccountUser | null; sign
             id: "you",
             items: [
               { id: "profile", label: "My profile", href: "/me" },
+              { id: "machine", label: "My machine", href: "/me#machine" },
               { id: "library", label: "My library", href: "/me#library" },
+              { id: "ai", label: "AI & Models", href: "/ai" },
             ],
           },
         ]}

@@ -115,6 +115,7 @@ onPage(function guideName() {
     name = input.value.trim().slice(0, 24) || "Virgil";
     try { localStorage.setItem(KEY, name); } catch { /* not kept */ }
     paint();
+    window.dispatchEvent(new Event("tlonix:guide-name"));
   });
 });
 

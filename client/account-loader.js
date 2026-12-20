@@ -151,6 +151,7 @@
       return;
     }
     slot.classList.add("tlx-account");
+    closedSize = summary.signedIn ? { width: 44, height: 44 } : { width: 112, height: 44 };
     frame = document.createElement("iframe");
     frame.title = summary.signedIn ? "Your account" : "Sign in";
     frame.setAttribute("scrolling", "no");
