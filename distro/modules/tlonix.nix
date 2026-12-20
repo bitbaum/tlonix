@@ -438,6 +438,14 @@ in
         services.geoclue2.enable = lib.mkOverride 900 false;
         services.fwupd.enable = lib.mkOverride 900 false;
 
+        # NixOS's Plasma module also installs KDE's mail and calendar
+        # programs (KMail, Kontact, Merkuro), and with them a store for mail
+        # and calendars that starts at every login, for everybody, whether
+        # or not they ever open one of them: sixteen programs and a database,
+        # measured by the check `weight`. Tlonix leaves them out until the
+        # configuration asks:    programs.kde-pim.enable = true;
+        programs.kde-pim.enable = lib.mkOverride 900 false;
+
         warnings = lib.optional (cfg.sky.location == null && (zone == null || placeless)) ''
           Tlonix: the sky has no place to be drawn for. ${
             if zone == null then

@@ -25,6 +25,9 @@ let
         user = "alice";
       };
       time.timeZone = "Europe/Lisbon";
+      # Nobody touches these machines, and a screen that locks itself after
+      # five minutes would be weighed instead of the desktop.
+      tlonix.desktop.settings.kscreenlockerrc.Daemon.Autolock = false;
       boot.loader.grub.enable = false;
       virtualisation = {
         memorySize = 4096;
