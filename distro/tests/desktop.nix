@@ -115,9 +115,10 @@
           with open(os.path.join(os.environ.get("out", "."), "looks.txt"), "w") as f:
               f.write(looks)
 
-      # The journal from a mark on (a line written with `logger`).
+      # The journal from a mark on (a line written with `logger`). Redirecting
+      # grep instead of `-q` lets sed finish cleanly without SIGPIPE under pipefail.
       def since(mark, wanted):
-          return f"journalctl -b --no-pager | sed -n '/{mark}/,$p' | grep -q '{wanted}'"
+          return f"journalctl -b --no-pager | sed -n '/{mark}/,$p' | grep '{wanted}' >/dev/null"
 
       with subtest("the login screen is SDDM and the session is Plasma on Wayland"):
           machine.wait_for_unit("display-manager.service")
@@ -439,7 +440,7 @@
           machine.succeed("${asAlice "systemctl --user restart plasma-plasmashell.service"}")
           machine.wait_until_succeeds("pgrep -u alice plasmashell", timeout=120)
           machine.sleep(30)
-          machine.fail("journalctl -b --no-pager | sed -n '/the-look-is-gone/,$p' | grep -q 'Error loading the wallpaper'")
+          machine.fail(since("the-look-is-gone", "Error loading the wallpaper"))
           machine.screenshot("after-leaving")
 
       with subtest("only the sky: on a Plasma without Tlonix's look, the installer installs, selects and removes it"):
@@ -451,9 +452,7 @@
           machine.wait_until_succeeds(
               "grep -q '^wallpaperplugin=${id}$' /home/alice/.config/plasma-org.kde.plasma.desktop-appletsrc", timeout=60
           )
-          machine.wait_until_succeeds(
-              "journalctl -b --no-pager | sed -n '/only-the-sky/,$p' | grep -q 'Tlonix Sky: the shader is running'", timeout=120
-          )
+          machine.wait_until_succeeds(since("only-the-sky", "Tlonix Sky: the shader is running"), timeout=120)
           machine.sleep(15)
           machine.screenshot("only-the-sky")
           print(machine.succeed("${asAlice "tlonix-install-sky remove"}"))
