@@ -672,6 +672,7 @@ in
 }
 // lib.optionalAttrs (system == "x86_64-linux") {
   desktop = pkgs.testers.runNixOSTest (import ./desktop.nix { inherit module packages; });
+  weight = pkgs.testers.runNixOSTest (import ./weight.nix { inherit module; });
   becomes = pkgs.testers.runNixOSTest (import ./becomes.nix { inherit nixpkgs self packages; });
 }
 # The image: `installer` needs no machine; `live` and `install` start the

@@ -326,6 +326,19 @@ in
       };
     };
 
+    light.enable = lib.mkOption {
+      type = lib.types.bool;
+      default = false;
+      description = ''
+        Tlonix for a computer with little memory or an old processor: memory
+        is compressed before anything is written to the disk as swap (zram),
+        files are not indexed in the background, windows appear and go
+        without animation and nothing is blurred behind them, and Virgil
+        starts when he is called instead of when you log in. Each of these is
+        a default: a line of your own for the same thing wins.
+      '';
+    };
+
     desktop.settings = lib.mkOption {
       type =
         with lib.types;
@@ -494,6 +507,21 @@ in
         };
       })
 
+      # ── a light machine ─────────────────────────────────────────────────
+      (lib.mkIf cfg.light.enable {
+        # Memory is compressed in memory first; an old disk is slow to swap to.
+        zramSwap.enable = lib.mkDefault true;
+        tlonix.desktop.settings = lib.mkIf cfg.look.enable {
+          # No index of every file's contents, built in the background.
+          baloofilerc."Basic Settings".Indexing-Enabled = lib.mkDefault false;
+          # Windows appear and go at once; nothing is blurred behind a panel
+          # or a menu (blur is drawn again with every frame behind it).
+          kdeglobals.KDE.AnimationDurationFactor = lib.mkDefault 0;
+          kwinrc.Plugins.blurEnabled = lib.mkDefault false;
+          kwinrc.Plugins.contrastEnabled = lib.mkDefault false;
+        };
+      })
+
       # ── a local model service, off unless asked for ─────────────────────
       (lib.mkIf cfg.ai.local.enable {
         services.ollama.enable = true;
@@ -515,7 +543,8 @@ in
         # Each person's own service: their settings, their window, no root.
         systemd.user.services.tlonix-guide = {
           description = "Virgil, the Tlonix guide";
-          wantedBy = [ "graphical-session.target" ];
+          # On a light machine he starts when he is called, not at login.
+          wantedBy = lib.mkIf (!cfg.light.enable) [ "graphical-session.target" ];
           partOf = [ "graphical-session.target" ];
           after = [
             "graphical-session.target"

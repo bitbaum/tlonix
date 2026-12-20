@@ -513,7 +513,7 @@
           machine.succeed("grep -q 'pam_debug.so auth=authinfo_unavail' /etc/pam.d/kde-fingerprint")
 
       with subtest("logging out leads to the login in front of the sky; logging in again shows the emblem, then the desktop"):
-          machine.succeed("grep -q 'com.tlonix.login' /etc/sddm.conf")
+          machine.succeed("grep -q 'com.tlonix.login' /etc/sddm.conf.d/00-nixos.conf")
           machine.succeed(f"loginctl terminate-session {session}")
           machine.wait_until_fails("pgrep -u alice plasmashell", timeout=60)
           machine.wait_until_succeeds("pgrep -f sddm-greeter", timeout=120)
