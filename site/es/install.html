@@ -138,12 +138,12 @@ tlonix.enable = true;                         # in your configuration</code></pr
     <div class="sh reveal"><span class="n">04</span><span class="t">Solo el cielo, en cualquier escritorio Plasma 6</span><span class="rule"></span><span class="st st-today">funciona hoy</span></div>
     <h2 class="title reveal" id="sky-title">Una línea. <span class="soft">Sin root, sin cambiar nada más.</span></h2>
     <p class="intro">Esto instala el fondo de pantalla solo para ti, en <code>~/.local/share/plasma/wallpapers/com.tlonix.sky</code>. Luego haz clic derecho en el escritorio, elige «Escritorio y fondo de pantalla» y pon «Tipo de fondo de pantalla» en «Tlonix Sky».</p>
-    <div class="cmd big"><button type="button" class="cmd-copy">Copiar</button><pre><code>nix run github:bitbaum/tlonix#install-sky</code></pre></div>
+    <div class="cmd big"><button type="button" class="cmd-copy">Copiar</button><pre><code>nix run github:bitbaum/tlonix#<wbr>install-sky</code></pre></div>
     <div class="inst-small">
       <div><p>O deja que el mismo programa lo elija en todos los escritorios:</p>
-        <div class="cmd"><button type="button" class="cmd-copy">Copiar</button><pre><code>nix run github:bitbaum/tlonix#install-sky -- select</code></pre></div></div>
+        <div class="cmd"><button type="button" class="cmd-copy">Copiar</button><pre><code>nix run github:bitbaum/tlonix#<wbr>install-sky -- select</code></pre></div></div>
       <div><p>Para quitarlo de nuevo:</p>
-        <div class="cmd"><button type="button" class="cmd-copy">Copiar</button><pre><code>nix run github:bitbaum/tlonix#install-sky -- remove</code></pre></div></div>
+        <div class="cmd"><button type="button" class="cmd-copy">Copiar</button><pre><code>nix run github:bitbaum/tlonix#<wbr>install-sky -- remove</code></pre></div></div>
     </div>
     <p class="inst-note">Si Nix responde que <code>nix-command</code> o <code>flakes</code> está desactivado, pon <code>--extra-experimental-features 'nix-command flakes'</code> después de la palabra <code>nix</code>. En los ajustes del fondo de pantalla puedes indicar un lugar a mano y desactivar el tiempo.</p>
   </div>
@@ -186,7 +186,7 @@ systemctl --user list-timers tlonix-look.timer</code></pre></div><p>El primero i
     <h2 class="title reveal" id="network-title">El tiempo, <span class="soft">cada 15 minutos, y nada más.</span></h2>
     <p class="intro">Mientras se muestra el cielo, pide el tiempo a <code>api.open-meteo.com</code> cada 15 minutos, enviando tu lugar redondeado a 0,1 grados. Como con cualquier conexión, ese servidor ve la dirección desde la que llega la petición. Es la única llamada de red en el propio código de <span data-os></span> (el módulo, el fondo de pantalla, el cambiador de colores y el instalador); NixOS en sí sigue ajustando el reloj por la red, Nix descarga lo que le pidas que construya y tus programas hacen sus propias conexiones. El Sol, la Luna y las estrellas se calculan en tu máquina. Desactiva el tiempo con <code>tlonix.sky.weather.enable = false;</code> o con «Show the real weather» en los ajustes del fondo de pantalla.</p>
     <p class="intro">Dos cosas que un NixOS básico con Plasma activa se dejan desactivadas, porque usan la red sin preguntar cada vez: el servicio de ubicación (<code>services.geoclue2</code>) y el actualizador de firmware (<code>services.fwupd</code>). Para actualizaciones de firmware desde dentro del sistema, añade <code>services.fwupd.enable = true;</code>.</p>
-    <div class="cmd"><button type="button" class="cmd-copy">Copiar</button><pre><code>nix build github:bitbaum/tlonix#checks.x86_64-linux.ledger
+    <div class="cmd"><button type="button" class="cmd-copy">Copiar</button><pre><code>nix build github:bitbaum/tlonix#<wbr>checks.x86_64-linux.ledger
 cat result
 systemctl list-unit-files | grep -E "geoclue|fwupd"</code></pre></div>
     <p class="inst-note">Los dos primeros enumeran cada dirección en el propio código de <span data-os></span> y cada lugar que abre una conexión: hay uno. El tercero no imprime nada.</p>

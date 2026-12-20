@@ -61,7 +61,7 @@
 </div>
 
 <div class="wrap doc-grid">
-  <nav class="toc" aria-label="Contents">
+  <nav class="toc from-zero" aria-label="Contents">
     <span class="label">Contents</span>
     <ol>
       <li><a href="#abstract">Abstract</a></li>
@@ -110,7 +110,7 @@
   <h2 id="store-title"><span class="n">2</span>The store and reproducibility</h2>
   <p>Every build output lives under <code>/nix/store</code> at a path of the form <code>/nix/store/&lt;digest&gt;-&lt;name&gt;</code>. The digest is a 160-bit hash, printed in base-32, of the derivation that produced it, and the derivation names each of its inputs by their own store paths. The name of an output therefore commits to its entire dependency graph.</p>
   <figure class="wp-fig">
-    <svg viewBox="0 0 720 230" role="img" aria-labelledby="fig2-t">
+    <svg viewBox="0 0 720 190" role="img" aria-labelledby="fig2-t">
       <title id="fig2-t">Figure 2: a derivation's inputs determine its store path</title>
       <g class="wp-box"><rect x="20" y="20" width="170" height="40" rx="6"/><text x="36" y="45">source (fixed-output)</text></g>
       <g class="wp-box"><rect x="20" y="76" width="170" height="40" rx="6"/><text x="36" y="101">compiler, libraries</text></g>
@@ -120,9 +120,8 @@
       <path class="wp-line" d="M190 40 C230 40 240 90 270 92"/><path class="wp-line" d="M190 96 H270"/><path class="wp-line" d="M190 152 C230 152 240 102 270 100"/>
       <path class="wp-line wp-arrow" d="M430 96 H506"/>
       <text class="wp-note" x="440" y="86">hash</text>
-      <text class="wp-note" x="20" y="208">A sandboxed build may read only its declared inputs. Sources enter as fixed-output derivations whose content hash is declared in advance.</text>
     </svg>
-    <figcaption>Figure 2. Input addressing. Change any input and the output's path changes.</figcaption>
+    <figcaption>Figure 2. Input addressing. Change any input and the output's path changes. A sandboxed build may read only its declared inputs. Sources enter as fixed-output derivations whose content hash is declared in advance.</figcaption>
   </figure>
   <p>Three properties follow, and the rest of the design leans on them:</p>
   <ol>

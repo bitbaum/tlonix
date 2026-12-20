@@ -138,12 +138,12 @@ tlonix.enable = true;                         # in your configuration</code></pr
     <div class="sh reveal"><span class="n">04</span><span class="t">Seulement le ciel, sur n'importe quel bureau Plasma 6</span><span class="rule"></span><span class="st st-today">fonctionne aujourd'hui</span></div>
     <h2 class="title reveal" id="sky-title">Une ligne. <span class="soft">Pas de root, rien d'autre de changé.</span></h2>
     <p class="intro">Ceci installe le fond d'écran pour vous seul, dans <code>~/.local/share/plasma/wallpapers/com.tlonix.sky</code>. Puis faites un clic droit sur le bureau, choisissez « Bureau et fond d'écran », et réglez « Type de fond d'écran » sur « Tlonix Sky ».</p>
-    <div class="cmd big"><button type="button" class="cmd-copy">Copier</button><pre><code>nix run github:bitbaum/tlonix#install-sky</code></pre></div>
+    <div class="cmd big"><button type="button" class="cmd-copy">Copier</button><pre><code>nix run github:bitbaum/tlonix#<wbr>install-sky</code></pre></div>
     <div class="inst-small">
       <div><p>Ou laissez le même programme le choisir sur chaque bureau :</p>
-        <div class="cmd"><button type="button" class="cmd-copy">Copier</button><pre><code>nix run github:bitbaum/tlonix#install-sky -- select</code></pre></div></div>
+        <div class="cmd"><button type="button" class="cmd-copy">Copier</button><pre><code>nix run github:bitbaum/tlonix#<wbr>install-sky -- select</code></pre></div></div>
       <div><p>Pour le retirer :</p>
-        <div class="cmd"><button type="button" class="cmd-copy">Copier</button><pre><code>nix run github:bitbaum/tlonix#install-sky -- remove</code></pre></div></div>
+        <div class="cmd"><button type="button" class="cmd-copy">Copier</button><pre><code>nix run github:bitbaum/tlonix#<wbr>install-sky -- remove</code></pre></div></div>
     </div>
     <p class="inst-note">Si Nix répond que <code>nix-command</code> ou <code>flakes</code> est désactivé, ajoutez <code>--extra-experimental-features 'nix-command flakes'</code> après le mot <code>nix</code>. Dans les réglages du fond d'écran, vous pouvez indiquer un lieu à la main et désactiver la météo.</p>
   </div>
@@ -186,7 +186,7 @@ systemctl --user list-timers tlonix-look.timer</code></pre></div><p>La première
     <h2 class="title reveal" id="network-title">La météo, <span class="soft">toutes les 15 minutes, et rien d'autre.</span></h2>
     <p class="intro">Tant que le ciel est affiché, il demande la météo à <code>api.open-meteo.com</code> toutes les 15 minutes, en envoyant votre lieu arrondi à 0,1 degré. Comme pour toute connexion, ce serveur voit l'adresse d'où vient la requête. C'est le seul appel réseau du propre code de <span data-os></span> (le module, le fond d'écran, le sélecteur de couleurs et l'installateur) ; NixOS lui-même règle toujours l'horloge par le réseau, Nix télécharge ce que vous lui demandez de construire, et vos programmes établissent leurs propres connexions. Le Soleil, la Lune et les étoiles sont calculés sur votre machine. Désactivez la météo avec <code>tlonix.sky.weather.enable = false;</code> ou avec « Show the real weather » dans les réglages du fond d'écran.</p>
     <p class="intro">Deux choses qu'un NixOS de base avec Plasma active sont laissées désactivées, parce qu'elles utilisent le réseau sans qu'on le leur demande à chaque fois : le service de localisation (<code>services.geoclue2</code>) et le gestionnaire de mises à jour de firmware (<code>services.fwupd</code>). Pour les mises à jour de firmware depuis le système, ajoutez <code>services.fwupd.enable = true;</code>.</p>
-    <div class="cmd"><button type="button" class="cmd-copy">Copier</button><pre><code>nix build github:bitbaum/tlonix#checks.x86_64-linux.ledger
+    <div class="cmd"><button type="button" class="cmd-copy">Copier</button><pre><code>nix build github:bitbaum/tlonix#<wbr>checks.x86_64-linux.ledger
 cat result
 systemctl list-unit-files | grep -E "geoclue|fwupd"</code></pre></div>
     <p class="inst-note">Les deux premières énumèrent chaque adresse du propre code de <span data-os></span> et chaque endroit qui ouvre une connexion : il y en a un. La troisième n'affiche rien.</p>

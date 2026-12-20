@@ -138,12 +138,12 @@ tlonix.enable = true;                         # in your configuration</code></pr
     <div class="sh reveal"><span class="n">04</span><span class="t">Nur der Himmel, auf jedem Plasma-6-Desktop</span><span class="rule"></span><span class="st st-today">funktioniert heute</span></div>
     <h2 class="title reveal" id="sky-title">Eine Zeile. <span class="soft">Kein root, sonst nichts verändert.</span></h2>
     <p class="intro">Das installiert das Hintergrundbild nur für dich, in <code>~/.local/share/plasma/wallpapers/com.tlonix.sky</code>. Dann klick mit der rechten Maustaste auf den Desktop, wähle «Arbeitsfläche und Hintergrundbild» und setze «Hintergrundbild-Typ» auf «Tlonix Sky».</p>
-    <div class="cmd big"><button type="button" class="cmd-copy">Kopieren</button><pre><code>nix run github:bitbaum/tlonix#install-sky</code></pre></div>
+    <div class="cmd big"><button type="button" class="cmd-copy">Kopieren</button><pre><code>nix run github:bitbaum/tlonix#<wbr>install-sky</code></pre></div>
     <div class="inst-small">
       <div><p>Oder lass dasselbe Programm es auf jeder Arbeitsfläche einstellen:</p>
-        <div class="cmd"><button type="button" class="cmd-copy">Kopieren</button><pre><code>nix run github:bitbaum/tlonix#install-sky -- select</code></pre></div></div>
+        <div class="cmd"><button type="button" class="cmd-copy">Kopieren</button><pre><code>nix run github:bitbaum/tlonix#<wbr>install-sky -- select</code></pre></div></div>
       <div><p>Um es wieder zu entfernen:</p>
-        <div class="cmd"><button type="button" class="cmd-copy">Kopieren</button><pre><code>nix run github:bitbaum/tlonix#install-sky -- remove</code></pre></div></div>
+        <div class="cmd"><button type="button" class="cmd-copy">Kopieren</button><pre><code>nix run github:bitbaum/tlonix#<wbr>install-sky -- remove</code></pre></div></div>
     </div>
     <p class="inst-note">Antwortet Nix, dass <code>nix-command</code> oder <code>flakes</code> deaktiviert ist, setze <code>--extra-experimental-features 'nix-command flakes'</code> hinter das Wort <code>nix</code>. In den Einstellungen des Hintergrundbilds kannst du einen Ort von Hand angeben und das Wetter abschalten.</p>
   </div>
@@ -186,7 +186,7 @@ systemctl --user list-timers tlonix-look.timer</code></pre></div><p>Der erste gi
     <h2 class="title reveal" id="network-title">Das Wetter, <span class="soft">alle 15 Minuten, und sonst nichts.</span></h2>
     <p class="intro">Solange der Himmel angezeigt wird, fragt er alle 15 Minuten bei <code>api.open-meteo.com</code> nach dem Wetter und schickt dabei deinen Ort, auf 0,1 Grad gerundet. Wie bei jeder Verbindung sieht dieser Server die Adresse, von der die Anfrage kommt. Das ist der einzige Netzwerkaufruf im eigenen Code von <span data-os></span> (dem Modul, dem Hintergrundbild, dem Farbumschalter und dem Installer); NixOS selbst stellt die Uhr weiterhin über das Netzwerk, Nix lädt herunter, was du es bauen lässt, und deine Programme bauen ihre eigenen Verbindungen auf. Sonne, Mond und Sterne werden auf deinem Rechner berechnet. Schalte das Wetter mit <code>tlonix.sky.weather.enable = false;</code> ab oder mit «Das echte Wetter zeigen» in den Einstellungen des Hintergrundbilds.</p>
     <p class="intro">Zwei Dinge, die ein reines NixOS mit Plasma einschaltet, bleiben aus, weil sie das Netzwerk benutzen, ohne jedes Mal gefragt zu werden: der Ortungsdienst (<code>services.geoclue2</code>) und das Firmware-Update-Programm (<code>services.fwupd</code>). Für Firmware-Updates aus dem System heraus füge <code>services.fwupd.enable = true;</code> hinzu.</p>
-    <div class="cmd"><button type="button" class="cmd-copy">Kopieren</button><pre><code>nix build github:bitbaum/tlonix#checks.x86_64-linux.ledger
+    <div class="cmd"><button type="button" class="cmd-copy">Kopieren</button><pre><code>nix build github:bitbaum/tlonix#<wbr>checks.x86_64-linux.ledger
 cat result
 systemctl list-unit-files | grep -E "geoclue|fwupd"</code></pre></div>
     <p class="inst-note">Die ersten beiden listen jede Adresse im eigenen Code von <span data-os></span> auf und jede Stelle, die eine Verbindung öffnet: Es gibt eine. Der dritte gibt nichts aus.</p>

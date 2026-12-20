@@ -140,12 +140,12 @@ tlonix.enable = true;                         # in your configuration</code></pr
     <div class="sh reveal"><span class="n">04</span><span class="t">Only the sky, on any Plasma 6 desktop</span><span class="rule"></span><span class="st st-today">works today</span></div>
     <h2 class="title reveal" id="sky-title">One line. <span class="soft">No root, nothing else changed.</span></h2>
     <p class="intro">This installs the wallpaper for you alone, into <code>~/.local/share/plasma/wallpapers/com.tlonix.sky</code>. Then right-click the desktop, choose "Desktop and Wallpaper", and set "Wallpaper type" to "Tlonix Sky".</p>
-    <div class="cmd big"><button type="button" class="cmd-copy">Copy</button><pre><code>nix run github:bitbaum/tlonix#install-sky</code></pre></div>
+    <div class="cmd big"><button type="button" class="cmd-copy">Copy</button><pre><code>nix run github:bitbaum/tlonix#<wbr>install-sky</code></pre></div>
     <div class="inst-small">
       <div><p>Or let the same program choose it on every desktop:</p>
-        <div class="cmd"><button type="button" class="cmd-copy">Copy</button><pre><code>nix run github:bitbaum/tlonix#install-sky -- select</code></pre></div></div>
+        <div class="cmd"><button type="button" class="cmd-copy">Copy</button><pre><code>nix run github:bitbaum/tlonix#<wbr>install-sky -- select</code></pre></div></div>
       <div><p>To take it away again:</p>
-        <div class="cmd"><button type="button" class="cmd-copy">Copy</button><pre><code>nix run github:bitbaum/tlonix#install-sky -- remove</code></pre></div></div>
+        <div class="cmd"><button type="button" class="cmd-copy">Copy</button><pre><code>nix run github:bitbaum/tlonix#<wbr>install-sky -- remove</code></pre></div></div>
     </div>
     <p class="inst-note">If Nix answers that <code>nix-command</code> or <code>flakes</code> is disabled, put <code>--extra-experimental-features 'nix-command flakes'</code> after the word <code>nix</code>. In the wallpaper's settings you can give a place by hand and switch the weather off.</p>
   </div>
@@ -188,7 +188,7 @@ systemctl --user list-timers tlonix-look.timer</code></pre></div><p>The first pr
     <h2 class="title reveal" id="network-title">The weather, <span class="soft">every 15 minutes, and nothing else.</span></h2>
     <p class="intro">While the sky is shown it asks <code>api.open-meteo.com</code> for the weather every 15 minutes, sending your place rounded to 0.1 degree. As with any connection, that server sees the address the request comes from. It is the only network call in <span data-os></span>'s own code (the module, the wallpaper, the colour switcher and the installer); NixOS itself still sets the clock over the network, Nix downloads what you ask it to build, and your programs make their own connections. The Sun, the Moon and the stars are computed on your machine. Switch the weather off with <code>tlonix.sky.weather.enable = false;</code> or with "Show the real weather" in the wallpaper's settings.</p>
     <p class="intro">Two things a plain NixOS with Plasma switches on are left off, because they use the network without being asked each time: the location service (<code>services.geoclue2</code>) and the firmware updater (<code>services.fwupd</code>). For firmware updates from inside the system, add <code>services.fwupd.enable = true;</code>.</p>
-    <div class="cmd"><button type="button" class="cmd-copy">Copy</button><pre><code>nix build github:bitbaum/tlonix#checks.x86_64-linux.ledger
+    <div class="cmd"><button type="button" class="cmd-copy">Copy</button><pre><code>nix build github:bitbaum/tlonix#<wbr>checks.x86_64-linux.ledger
 cat result
 systemctl list-unit-files | grep -E "geoclue|fwupd"</code></pre></div>
     <p class="inst-note">The first two list every address in <span data-os></span>'s own code and every place that opens a connection: there is one. The third prints nothing.</p>

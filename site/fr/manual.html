@@ -80,6 +80,7 @@
       <li><a href="fr/manual.html#vendor">Vérifier les paquets des fournisseurs</a></li>
       <li><a href="fr/manual.html#faq">Questions</a></li>
       <li><a href="fr/manual.html#site">Ce site</a></li>
+      <li><a href="fr/manual.html#glossary">Glossaire</a></li>
     </ol>
   </nav>
 
@@ -426,7 +427,7 @@ nix.extraOptions = "builders-use-substitutes = true";</pre>
         <details><summary>Sur quel matériel fonctionne-t-il ?</summary>
           <div><p>La machine de référence est un Dell Latitude 5420. Les portables x86-64 courants sont la cible ; aucune liste de modèles testés n'existe encore, et nous n'en publierons pas tant que chaque entrée n'aura pas été vérifiée. <a href="https://github.com/NixOS/nixos-hardware">nixos-hardware</a> contient des profils ajustés pour de nombreux modèles.</p></div></details>
         <details><summary>Quand pourrai-je l'installer ?</summary>
-          <div><p>Dès maintenant, sur NixOS : <a href="fr/install.html">version 0.1</a> <span class="st st-today">fonctionne aujourd'hui</span>. Une image d'installation pour un ordinateur vierge est <span class="st st-plan">prévue</span>, sans date pour l'instant. Vous pouvez laisser votre adresse e-mail pour être prévenu quand elle sera prête : un message à chaque étape, chacun avec un désabonnement en un clic. Ou suivez simplement le <a href="https://github.com/bitbaum/tlonix">dépôt</a>.</p></div></details>
+          <div><p>Dès maintenant, sur NixOS : <a href="fr/install.html">version 0.1</a> <span class="st st-today">fonctionne aujourd'hui</span>. Une image d'installation pour un ordinateur vierge est <span class="st st-plan">prévue</span>, sans date pour l'instant. Pour savoir quand elle sera prête, suivez le <a href="https://github.com/bitbaum/tlonix">dépôt</a>.</p></div></details>
         </div>
       <div>
         <details><summary>Quelle IA utilise-t-il ? Envoie-t-il mes données quelque part ?</summary>
@@ -444,7 +445,7 @@ nix.extraOptions = "builders-use-substitutes = true";</pre>
         <details><summary>Pourquoi « réincarnation » ?</summary>
           <div><p>Parce qu'un portable est un corps et que la configuration est tout le reste. Perdez le corps, prenez-en un nouveau, et il se réveille en étant lui-même : la configuration depuis le flake, les secrets chiffrés, et une sauvegarde chiffrée de vos fichiers, stockée là où vous le décidez. Reconstruire à partir du flake fonctionne aujourd'hui, en principe ; les secrets et la sauvegarde sont prévus.</p></div></details>
         <details><summary>D'où le site tire-t-il ses polices, son ciel et sa musique ?</summary>
-          <div><p>De lui-même. Trois polices ouvertes, un script qui calcule le ciel à partir de votre horloge et de votre fuseau horaire, la météo depuis son propre serveur, et 74 enregistrements qui ne jouent que si vous appuyez sur lecture. Aucune requête vers des tiers, aucun traceur, aucun cookie. Le site pratique ce qu'il prêche.</p></div></details>
+          <div><p>De lui-même. Trois polices ouvertes, un script qui calcule le ciel à partir de votre horloge et de votre fuseau horaire, la météo depuis son propre serveur, et 73 enregistrements qui ne jouent que si vous appuyez sur lecture. Aucune requête vers des tiers, aucun traceur, aucun cookie. Le site pratique ce qu'il prêche.</p></div></details>
         <details><summary>Qui le construit ?</summary>
           <div><p>Une seule personne, avec des agents IA qui font une grande partie du travail sur le portable de référence, exactement comme le fera le guide. Chaque décision est mise par écrit, avec sa date et son auteur.</p></div></details>
       </div>
@@ -461,7 +462,7 @@ nix.extraOptions = "builders-use-substitutes = true";</pre>
     <dt>js/sky.js</dt><dd>le vrai ciel, avec des figures et des molécules nommées</dd>
     <dt>js/bio.js</dt><dd>les dessins : os, chrome et silicium, dessinés dans votre navigateur</dd>
     <dt>js/demos.js</dt><dd>les générations et le guide, simulés</dd>
-    <dt>js/music.js</dt><dd>74 enregistrements dans quatre ambiances (Night, Morning, Rain, Deep), dans un ordre différent chaque jour, uniquement sur demande ; crédits dans <code>audio/CREDITS.txt</code></dd>
+    <dt>js/music.js</dt><dd>73 enregistrements dans quatre ambiances (Night, Morning, Rain, Deep), dans un ordre différent chaque jour, uniquement sur demande ; crédits dans <code>audio/CREDITS.txt</code></dd>
     <dt>img/sky/</dt><dd>images fixes rendues par l'outil d'aperçu du fond d'écran lui-même</dd>
     <dt>scripts/check-assets.mjs</dt><dd>échoue si une page pointe vers un fichier ou une ancre qui n'existe pas</dd>
   </dl>

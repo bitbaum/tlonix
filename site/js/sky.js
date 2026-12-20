@@ -239,7 +239,8 @@ const mulT = (M, v) => [M[0][0] * v[0] + M[1][0] * v[1] + M[2][0] * v[2], M[0][1
     function wordBoxes() {
       const fr = far.getBoundingClientRect();
       const els = [...host.querySelectorAll("h1, .lede, .how, .eyebrow, .stage-ctl, .stage-foot, .cta, .wintro, .hero-line, .hero-sub, .hero-world, .dock")];
-      if (rich) els.push(...document.querySelectorAll("body > .top .wrap, body > .mpill:not([hidden])"));
+      if (!rich) els.push(...host.querySelectorAll("p, .btn, .paper-actions, canvas.fig, canvas.bio, .art:not(.sky)"));
+      els.push(...document.querySelectorAll("body > .top .wrap, body > .mpill:not([hidden])"));
       return els.filter((e) => e.offsetParent || getComputedStyle(e).position === "fixed").map((e) => {
         const r = e.getBoundingClientRect();
         return { x0: r.left - fr.left, y0: r.top - fr.top, x1: r.right - fr.left, y1: r.bottom - fr.top };
@@ -299,6 +300,7 @@ const mulT = (M, v) => [M[0][0] * v[0] + M[1][0] * v[1] + M[2][0] * v[2], M[0][1
       dpr = Math.min(devicePixelRatio || 1, 1.75);
       const w0 = W, h0 = H;
       W = far.clientWidth; H = far.clientHeight;
+      if (!W || !H) return; // hidden, or being printed: nothing to draw into
       if (visitors && w0 && h0) visitors.rescale(W / w0, H / h0);
       for (const cv of [far, near, wxCv]) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
       const portrait = H > W;
@@ -561,7 +563,11 @@ const mulT = (M, v) => [M[0][0] * v[0] + M[1][0] * v[1] + M[2][0] * v[2], M[0][1
       const frac = (1 - Math.cos(elong)) / 2;
       S.moonInfo = { frac, waxing: norm360(S.moon.ra - S.sun.ra) < 180, up: mh[2] > 0, inView: !!(q && mh[2] > 0.005 && (() => { const v = visibleBox(), r = moonSize() * 0.3; return q.x - r > v.x0 && q.x + r < v.x1 && q.y - r > v.y0 && q.y + r < v.y1; })()) };
       S.moonAt = null;
-      if (!S.moonInfo.inView) { moonBox.style.display = "none"; return; }
+      const D0 = moonSize(), clear = !wordBoxes().some((b) => q && q.x + D0 / 2 + 12 > b.x0 && q.x - D0 / 2 - 12 < b.x1 && q.y + D0 / 2 + 12 > b.y0 && q.y - D0 / 2 - 12 < b.y1);
+      // a band's sky by day shows no Moon: pale on a pale sky it reads as a smudge, not a Moon. The home and sky pages
+      // keep theirs by day only where it reads as one: higher than 10°, clear of the haze where the sky meets the page
+      const faint = day && mh[2] < 0.17;
+      if (!S.moonInfo.inView || faint || (!rich && (day || !clear))) { moonBox.style.display = "none"; return; }
       moonBox.style.display = "";
       // the direction of the sun on screen, seen from the moon
       const tv = mv.map((x, i) => x + (sv[i] - x * Math.cos(elong)) * 0.02), qt = project(toHor(tv, S), cam);
@@ -868,6 +874,9 @@ const mulT = (M, v) => [M[0][0] * v[0] + M[1][0] * v[1] + M[2][0] * v[2], M[0][1
       }
       const fmt = new Intl.DateTimeFormat(document.documentElement.lang || "en", { weekday: "short", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit", ...(place.tz ? { timeZone: place.tz } : {}) });
       const base = () => fixedTime || new Date();
+      // `mod` on the clock of the day `days` away: a whole day is not always 1440 minutes (summer time), so the day is
+      // stepped first and the hour found on that day's own clock
+      const offsetAt = (days, mod) => Math.round((atMinuteOfDay(new Date(+base() + days * 864e5), mod) - base()) / 6e4);
       const sync = () => {
         const at = moment().date;
         hourIn.value = String(minuteOfDay(at)); dayIn.value = String(Math.round(((offset || 0) - toOffset(minuteOfDay(at))) / 1440));
@@ -879,14 +888,13 @@ const mulT = (M, v) => [M[0][0] * v[0] + M[1][0] * v[1] + M[2][0] * v[2], M[0][1
       const apply = (q) => {
         if (q && performance.now() - lastQ < 80) return;
         lastQ = performance.now();
-        setOffset(toOffset(+hourIn.value) + +dayIn.value * 1440, q); sync();
+        setOffset(offsetAt(+dayIn.value, +hourIn.value), q); sync();
       };
       for (const inp of [hourIn, dayIn]) { inp.addEventListener("input", () => apply(true)); inp.addEventListener("change", () => apply(false)); inp.disabled = false; }
       nowB.addEventListener("click", () => { setOffset(null); sync(); });
       $$("[data-stage-at]").forEach((b) => b.addEventListener("click", () => {
         const [days, mod] = b.dataset.stageAt.split(" ").map(Number);
-        const tonight = atMinuteOfDay(base(), mod), shift = Math.round((tonight - base()) / 6e4);
-        setOffset(shift + days * 1440); sync();
+        setOffset(offsetAt(days, mod)); sync();
       }));
       sync();
     }
