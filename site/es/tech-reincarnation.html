@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="es" dir="ltr" data-locale="es" class="no-js">
+<head>
+<base href="../">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>System Reincarnation &amp; Encrypted Backups · Tlonix</title>
+<meta name="description" content="How declarative operating systems, client-side encrypted backups, and hardware-held keys let you rebuild your exact computer on new hardware without trusting any cloud.">
+<meta name="theme-color" content="#040405">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="img/brand/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="img/brand/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="System Reincarnation &amp; Encrypted Backups · Tlonix">
+<meta property="og:description" content="How declarative operating systems, client-side encrypted backups, and hardware-held keys let you rebuild your exact computer on new hardware without trusting any cloud.">
+<meta property="og:url" content="https://tlonix.orangecat.ch/es/tech-reincarnation.html">
+<!-- i18n: the same page in each language -->
+<link rel="alternate" hreflang="en" href="https://tlonix.orangecat.ch/tech-reincarnation.html">
+<link rel="alternate" hreflang="de" href="https://tlonix.orangecat.ch/de/tech-reincarnation.html">
+<link rel="alternate" hreflang="fr" href="https://tlonix.orangecat.ch/fr/tech-reincarnation.html">
+<link rel="alternate" hreflang="es" href="https://tlonix.orangecat.ch/es/tech-reincarnation.html">
+<link rel="alternate" hreflang="pt-BR" href="https://tlonix.orangecat.ch/pt-BR/tech-reincarnation.html">
+<link rel="alternate" hreflang="x-default" href="https://tlonix.orangecat.ch/tech-reincarnation.html">
+<meta property="og:image" content="https://tlonix.orangecat.ch/img/brand/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="El logotipo de Tlonix sobre un cielo nocturno calculado">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="css/sky.css">
+<script src="brand.js"></script>
+<script src="js/tz-places.js"></script>
+<script src="js/astro.js"></script>
+<script src="js/theme.js"></script>
+<script>document.documentElement.classList.replace("no-js", "js")</script>
+<script src="js/vendor/langkit-format.js" defer></script>
+<script src="es/messages.js" defer></script>
+<script src="js/common.js" defer></script>
+<script src="account/loader.js" defer></script>
+<script src="js/music.js" defer></script>
+<script src="js/sky-spec.js" defer></script>
+<script src="js/molecules-data.js" defer></script>
+<script src="js/molecules.js" defer></script>
+<script src="js/place.js" defer></script>
+<script src="js/sky-data.js" defer></script>
+<script src="js/sky.js" defer></script>
+<script src="js/bio.js" defer></script>
+</head>
+<body>
+<noscript><nav class="wrap noscript-nav" aria-label="Páginas"><a href="es/index.html">Overview</a> · <a href="es/sky.html">The sky</a> · <a href="es/worlds.html">Worlds</a> · <a href="es/music.html">Music</a> · <a href="es/spiral.html">The spiral</a> · <a href="es/install.html">Install</a> · <a href="es/apps.html">Apps &amp; switching</a> · <a href="es/guide.html">Virgil, the guide</a> · <a href="es/manual.html">Manual</a> · <a href="es/hardware.html">Hardware</a> · <a href="es/mission.html">Mission and roadmap</a> · <a href="es/technology.html">How it works</a> · <a href="es/sovereignty.html">Technologies of freedom</a> · <a href="es/thesis.html">Where this is going</a> · <a href="es/orbis.html">The Orbis</a> · <a href="es/library.html">Library</a> · <a href="es/whitepaper.html">White paper</a> · <a href="es/contribute.html">Contribute</a> · <a href="es/log.html">Log</a></nav></noscript>
+
+<main id="main">
+
+<section class="band-top" aria-labelledby="page-title">
+  <div class="sky" data-sky="band" data-mood="clear" aria-hidden="true"></div>
+  <div class="art" aria-hidden="true"><canvas class="bio" data-piece="forks" data-seed="21"></canvas></div>
+  <div class="wrap">
+    <p class="eyebrow"><a href="es/sovereignty.html">Technologies of freedom</a><span class="sep" aria-hidden="true"></span><span>Data &amp; resilience</span></p>
+    <h1 id="page-title">System reincarnation. <em>Lose the hardware, keep your entire world.</em></h1>
+    <p class="lede">Most computers are fragile: a spilled drink or a stolen bag wipes years of careful setup and hands your files to whoever holds the disk or the cloud password. Reproducible systems paired with client-side encryption split your computer into three clean layers that you own completely.</p>
+    <div class="cta">
+      <a class="btn primary" href="es/tech-reincarnation.html#what">Read the primer</a>
+      <button type="button" class="btn" data-ask="How does Tlonix keep my files and secrets safe if my laptop is lost or broken?">Ask Virgil</button>
+      <a class="btn quiet" href="es/sovereignty.html">All technologies</a>
+    </div>
+  </div>
+</section>
+
+<section id="what" aria-labelledby="what-title" data-index="Qué es">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">01</span><span class="t">What it is</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="what-title">Three layers instead of one fragile disk.</h2>
+    <p class="intro reveal">Traditional backups either copy an entire messy disk image — dragging broken caches and old mistakes forward — or lock your files inside a vendor's cloud account under their terms. A clean architecture separates what your computer <em>is</em> from what you <em>created</em> and who is allowed to <em>unlock</em> it.</p>
+    <p class="intro reveal"><strong>Layer 1 (The System Recipe):</strong> A small folder of plain text files (<code>flake.nix</code> and <code>flake.lock</code>) names every program, driver, font, service, and desktop setting. It contains no personal documents and no passwords, so it can safely live in any Git repository or on a spare USB stick.</p>
+    <p class="intro reveal"><strong>Layer 2 (Personal Files):</strong> Everything in your home folder sits on a LUKS2-encrypted local drive and backs up off-machine as client-side end-to-end encrypted snapshots using open tools like <a href="https://restic.net/">restic</a> or <a href="https://www.borgbackup.org/">BorgBackup</a>. You pick where encrypted blocks are stored: an external drive, a home NAS, a VPS, any S3 bucket, or <a href="https://ipfs.tech/">IPFS</a>.</p>
+    <p class="intro reveal"><strong>Layer 3 (Secrets):</strong> SSH keys, API keys, Wi-Fi passwords, and recovery credentials are encrypted locally with <a href="https://age-encryption.org/">age</a> and <a href="https://github.com/Mic92/sops-nix">sops-nix</a>, unlocked only by your hardware key (YubiKey / FIDO2), passkey, or offline recovery phrase.</p>
+  </div>
+</section>
+
+<section id="why" aria-labelledby="why-title" data-index="Why it matters">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">02</span><span class="t">Why it matters</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="why-title">Freedom begins when switching costs drop to zero.</h2>
+    <p class="intro reveal">When rebuilding your environment takes a weekend of manual clicking, you stay trapped on whatever platform, hardware vendor, or cloud subscription already holds you. When an entire workstation rebuilds deterministically from a pinned text recipe in minutes, hardware becomes replaceable and lock-in disappears.</p>
+    <p class="intro reveal">Equally important, client-side encryption turns storage providers into interchangeable commodities. Because the server only ever sees ciphertext, no provider can read, censor, or quietly train on your private life — and moving from one host to another is a single config line.</p>
+  </div>
+</section>
+
+<section id="relation" aria-labelledby="relation-title" data-index="In our universe">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">03</span><span class="t">How it connects to Tlonix and our projects</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="relation-title">How Tlonix and our projects fit in.</h2>
+    <div class="sov-grid reveal">
+      <article class="sov-card"><span class="sov-k">Tlonix OS <span class="st st-today">works today</span></span><p>Layer 1 works out of the box: the preview USB installer turns on LUKS2 full-disk encryption by default, and your system lives in <code>/etc/nixos/flake.nix</code> with instant boot-menu rollback to any earlier generation.</p></article>
+      <article class="sov-card"><span class="sov-k">Virgil &amp; My Machine <span class="st st-dev">in progress</span></span><p>Guided setup for Layer 2 encrypted backup targets (drive, NAS, VPS, S3, IPFS) and Layer 3 secret recovery inside Virgil — plus optional profile sync on Tlonix's <a href="es/install.html">setup path</a>.</p></article>
+      <article class="sov-card"><span class="sov-k">Loki <span class="st st-today">live</span></span><p><a href="https://loki.orangecat.ch">Loki</a> uses the same reproducible, version-controlled discipline to build and verify software projects cleanly across isolated environments.</p></article>
+    </div>
+  </div>
+</section>
+
+<section id="deeper" aria-labelledby="deeper-title" data-index="Go deeper">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">04</span><span class="t">Primary sources &amp; next</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="deeper-title">Read the sources. <span class="soft">Explore the rest of the stack.</span></h2>
+    <ul class="inst-limits reveal">
+      <li><a href="https://restic.net/">restic — fast, encrypted open backups</a></li>
+      <li><a href="https://www.borgbackup.org/">BorgBackup — deduplicating encrypted archives</a></li>
+      <li><a href="https://age-encryption.org/">age — simple modern file encryption</a></li>
+      <li><a href="https://github.com/Mic92/sops-nix">sops-nix — declarative encrypted secrets for NixOS</a></li>
+      <li><a href="es/technology.html">How Tlonix generations and rollback work</a></li>
+    </ul>
+    <div class="tech-pager reveal"><a class="btn quiet" href="es/tech-energy.html">← Abundant Energy</a> <a class="btn" href="es/sovereignty.html">All 10 technologies</a> <a class="btn primary" href="es/tech-intelligence.html">Recursive Self-Improvement &amp; Open Intelligence →</a></div>
+  </div>
+</section>
+
+</main>
+</body>
+</html>

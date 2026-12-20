@@ -21,7 +21,7 @@ const REPO = "https://github.com/bitbaum/tlonix";
 const FEEDBACK = { token: "", src: "https://loki.orangecat.ch/widget.js" };
 // Ask (the guide answers questions about the site) and early-access sign-up: off until their endpoints exist
 // on this site's server (/api/ask, /api/signup). Turning one on is one word here.
-const FLAGS = { ask: false, signup: false, issues: false }; // issues: the tracker has issues worth pointing at
+const FLAGS = { ask: true, signup: true, issues: false }; // issues: the tracker has issues worth pointing at
 
 // A page's own scripts run once per page: at load, and again each time soft navigation brings the next page in.
 // onPage(fn) runs fn now and after every navigation, with an AbortSignal that ends with that page: pass it to
@@ -68,7 +68,7 @@ const MENU = [
   { name: t("Why"), items: [
     { href: "mission.html", label: t("Mission and roadmap"), line: t("Why, in what order, what comes next"), g: "mission" },
     { href: "technology.html", label: t("How it works"), line: t("Layers, generations, the store"), g: "layers" },
-    { href: "sovereignty.html", label: t("Technologies of freedom"), line: t("Where your data lives, cypherpunk tools, robotics and energy"), g: "shield" },
+    { href: "sovereignty.html", label: t("Technologies of freedom"), line: t("Data resilience, open AI, private networks, robotics and energy"), g: "shield" },
     { href: "thesis.html", label: t("Where this is going"), line: t("Claims, and what would prove them wrong"), g: "road" },
     { href: "orbis.html", label: t("The Orbis"), line: t("Machines that check each other's work"), g: "orbis" },
     { href: "library.html", label: t("Library"), line: t("Works that help understand it, and the arguments against"), g: "paper" },

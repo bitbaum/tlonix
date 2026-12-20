@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="fr" dir="ltr" data-locale="fr" class="no-js">
+<head>
+<base href="../">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Private Messaging · Tlonix</title>
+<meta name="description" content="How modern end-to-end encryption and zero-metadata protocols like SimpleX, Signal, and MLS protect private speech without phone-number or server lock-in.">
+<meta name="theme-color" content="#040405">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="img/brand/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="img/brand/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Private Messaging · Tlonix">
+<meta property="og:description" content="How modern end-to-end encryption and zero-metadata protocols like SimpleX, Signal, and MLS protect private speech without phone-number or server lock-in.">
+<meta property="og:url" content="https://tlonix.orangecat.ch/fr/tech-messaging.html">
+<!-- i18n: the same page in each language -->
+<link rel="alternate" hreflang="en" href="https://tlonix.orangecat.ch/tech-messaging.html">
+<link rel="alternate" hreflang="de" href="https://tlonix.orangecat.ch/de/tech-messaging.html">
+<link rel="alternate" hreflang="fr" href="https://tlonix.orangecat.ch/fr/tech-messaging.html">
+<link rel="alternate" hreflang="es" href="https://tlonix.orangecat.ch/es/tech-messaging.html">
+<link rel="alternate" hreflang="pt-BR" href="https://tlonix.orangecat.ch/pt-BR/tech-messaging.html">
+<link rel="alternate" hreflang="x-default" href="https://tlonix.orangecat.ch/tech-messaging.html">
+<meta property="og:image" content="https://tlonix.orangecat.ch/img/brand/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Le logotype Tlonix sur un ciel nocturne calculé">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="css/sky.css">
+<script src="brand.js"></script>
+<script src="js/tz-places.js"></script>
+<script src="js/astro.js"></script>
+<script src="js/theme.js"></script>
+<script>document.documentElement.classList.replace("no-js", "js")</script>
+<script src="js/vendor/langkit-format.js" defer></script>
+<script src="fr/messages.js" defer></script>
+<script src="js/common.js" defer></script>
+<script src="account/loader.js" defer></script>
+<script src="js/music.js" defer></script>
+<script src="js/sky-spec.js" defer></script>
+<script src="js/molecules-data.js" defer></script>
+<script src="js/molecules.js" defer></script>
+<script src="js/place.js" defer></script>
+<script src="js/sky-data.js" defer></script>
+<script src="js/sky.js" defer></script>
+<script src="js/bio.js" defer></script>
+</head>
+<body>
+<noscript><nav class="wrap noscript-nav" aria-label="Pages"><a href="fr/index.html">Overview</a> · <a href="fr/sky.html">The sky</a> · <a href="fr/worlds.html">Worlds</a> · <a href="fr/music.html">Music</a> · <a href="fr/spiral.html">The spiral</a> · <a href="fr/install.html">Install</a> · <a href="fr/apps.html">Apps &amp; switching</a> · <a href="fr/guide.html">Virgil, the guide</a> · <a href="fr/manual.html">Manual</a> · <a href="fr/hardware.html">Hardware</a> · <a href="fr/mission.html">Mission and roadmap</a> · <a href="fr/technology.html">How it works</a> · <a href="fr/sovereignty.html">Technologies of freedom</a> · <a href="fr/thesis.html">Where this is going</a> · <a href="fr/orbis.html">The Orbis</a> · <a href="fr/library.html">Library</a> · <a href="fr/whitepaper.html">White paper</a> · <a href="fr/contribute.html">Contribute</a> · <a href="fr/log.html">Log</a></nav></noscript>
+
+<main id="main">
+
+<section class="band-top" aria-labelledby="page-title">
+  <div class="sky" data-sky="band" data-mood="clear" aria-hidden="true"></div>
+  <div class="art" aria-hidden="true"><canvas class="bio" data-piece="nave" data-seed="33"></canvas></div>
+  <div class="wrap">
+    <p class="eyebrow"><a href="fr/sovereignty.html">Technologies of freedom</a><span class="sep" aria-hidden="true"></span><span>Communication</span></p>
+    <h1 id="page-title">Private messaging. <em>Protecting both the words and who you speak with.</em></h1>
+    <p class="lede">Private conversation is how free people think out loud, test unfinished ideas, and coordinate without asking permission. True privacy requires protecting not only the text of a message, but also the social graph of who talks to whom and when.</p>
+    <div class="cta">
+      <a class="btn primary" href="fr/tech-messaging.html#what">Read the primer</a>
+      <button type="button" class="btn" data-ask="Which private messengers run well on Tlonix, and how is SimpleX different from Signal?">Ask Virgil</button>
+      <a class="btn quiet" href="fr/sovereignty.html">All technologies</a>
+    </div>
+  </div>
+</section>
+
+<section id="what" aria-labelledby="what-title" data-index="Ce que c&#x27;est">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">01</span><span class="t">What it is</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="what-title">End-to-end encryption — and going beyond metadata.</h2>
+    <p class="intro reveal">Classic end-to-end encryption (pioneered by the Signal Protocol and now standardized for groups in the IETF <a href="https://datatracker.ietf.org/wg/mls/about/">Messaging Layer Security (MLS)</a> specification) ensures that only the sender and recipient can decrypt message contents, with forward secrecy so compromised keys cannot unlock past chats.</p>
+    <p class="intro reveal">Yet most mainstream encrypted apps still require a phone number or central account directory, leaving behind a permanent map of your contacts and timing patterns. <a href="https://simplex.chat/">SimpleX</a> goes a step further by eliminating user identifiers completely: every conversation uses separate, unidirectional temporary message queues on relays anyone can self-host.</p>
+    <p class="intro reveal">Open federated protocols like <a href="https://matrix.org/">Matrix</a> give teams and communities self-hostable group rooms without surrendering their history to a single SaaS platform.</p>
+  </div>
+</section>
+
+<section id="why" aria-labelledby="why-title" data-index="Why it matters">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">02</span><span class="t">Why it matters</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="why-title">Why private speech underpins an open society.</h2>
+    <p class="intro reveal">Every breakthrough in science, commerce, and art starts as a fragile conversation among a small group of people before it is ready for public scrutiny. When every conversation is logged, scanned, or tied to a state-issued phone number, people quietly self-censor before new ideas are even born.</p>
+    <p class="intro reveal">Making strong, metadata-minimizing communication effortless and default shifts the cost of mass surveillance from trivial to prohibitive — without needing to petition any institution for permission.</p>
+  </div>
+</section>
+
+<section id="relation" aria-labelledby="relation-title" data-index="In our universe">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">03</span><span class="t">How it connects to Tlonix and our projects</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="relation-title">How Tlonix and our projects fit in.</h2>
+    <div class="sov-grid reveal">
+      <article class="sov-card"><span class="sov-k">Zero app-store gatekeepers <span class="st st-today">works today</span></span><p>Install SimpleX, Signal, Element/Matrix, or any other client directly in your Tlonix flake (or ask Virgil) — see <a href="fr/apps.html">Apps &amp; switching</a>.</p></article>
+      <article class="sov-card"><span class="sov-k">No telemetry at the OS layer <span class="st st-today">works today</span></span><p>Tlonix's own code makes one optional network call (weather, easily disabled) and ships zero crash reporters, ad IDs, or background location services — inspectable on <a href="fr/install.html#network">The one network call</a>.</p></article>
+      <article class="sov-card"><span class="sov-k">OrangeCat <span class="st st-today">live</span></span><p><a href="https://orangecat.ch">OrangeCat</a> pairs direct, permissionless profiles and project pages with Bitcoin-native funding so builders can connect and transact without middlemen.</p></article>
+    </div>
+  </div>
+</section>
+
+<section id="deeper" aria-labelledby="deeper-title" data-index="Go deeper">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">04</span><span class="t">Primary sources &amp; next</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="deeper-title">Read the sources. <span class="soft">Explore the rest of the stack.</span></h2>
+    <ul class="inst-limits reveal">
+      <li><a href="https://simplex.chat/">SimpleX Chat — messaging without user identifiers</a></li>
+      <li><a href="https://signal.org/">Signal — end-to-end encrypted messaging</a></li>
+      <li><a href="https://datatracker.ietf.org/wg/mls/about/">IETF MLS — Messaging Layer Security working group</a></li>
+      <li><a href="https://matrix.org/">Matrix — open federated real-time communication</a></li>
+      <li><a href="fr/apps.html">Privacy &amp; communications apps on Tlonix</a></li>
+    </ul>
+    <div class="tech-pager reveal"><a class="btn quiet" href="fr/tech-intelligence.html">← Recursive Self-Improvement &amp; Open Intelligence</a> <a class="btn" href="fr/sovereignty.html">All 10 technologies</a> <a class="btn primary" href="fr/tech-networks.html">Resilient &amp; Uncensorable Networks →</a></div>
+  </div>
+</section>
+
+</main>
+</body>
+</html>

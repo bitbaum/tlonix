@@ -45,6 +45,7 @@
 <script src="js/place.js" defer></script>
 <script src="js/sky-data.js" defer></script>
 <script src="js/sky.js" defer></script>
+<script src="js/install-guide.js" defer></script>
 </head>
 <body>
 <noscript><nav class="wrap noscript-nav" aria-label="Pages"><a href="fr/index.html">Overview</a> · <a href="fr/sky.html">The sky</a> · <a href="fr/worlds.html">Worlds</a> · <a href="fr/music.html">Music</a> · <a href="fr/spiral.html">The spiral</a> · <a href="fr/apps.html">Apps &amp; switching</a> · <a href="fr/guide.html">Virgil, the guide</a> · <a href="fr/manual.html">Manual</a> · <a href="fr/hardware.html">Hardware</a> · <a href="fr/mission.html">Mission and roadmap</a> · <a href="fr/technology.html">How it works</a> · <a href="fr/sovereignty.html">Technologies of freedom</a> · <a href="fr/thesis.html">Where this is going</a> · <a href="fr/orbis.html">The Orbis</a> · <a href="fr/library.html">Library</a> · <a href="fr/whitepaper.html">White paper</a> · <a href="fr/contribute.html">Contribute</a> · <a href="fr/log.html">Log</a></nav></noscript>
@@ -56,25 +57,45 @@
   <div class="art shot" aria-hidden="true"><img src="img/install/sky-dusk-1440.jpg" srcset="img/install/sky-dusk-720.jpg 720w, img/install/sky-dusk-1440.jpg 1440w" sizes="(min-width: 1100px) 40vw, 100vw" width="1440" height="900" alt=""></div>
   <div class="wrap">
     <p class="eyebrow"><span>Install</span><span class="sep" aria-hidden="true"></span><span>Version 0.2.0-preview</span><span class="st st-today">works today</span></p>
-    <h1 id="page-title">Try it from a USB stick. <em>Or add it in three commands.</em></h1>
-    <p class="lede">Three ways in: download the preview USB installer image for an empty or spare laptop (no NixOS required), turn an existing NixOS machine into <span data-os></span> in three lines, or try the sky alone on any Plasma 6 desktop. Free and open source under the MIT Licence. No account, no email.</p>
-    <div class="cta"><a class="btn primary" href="fr/install.html#iso">Download ISO (preview)</a> <a class="btn" href="fr/install.html#nixos">On NixOS</a> <a class="btn quiet" href="fr/install.html#sky-only">Only the sky</a></div>
+    <h1 id="page-title">Try it from a USB stick. <em>Nothing on your computer is erased.</em></h1>
+    <p class="lede">Pick what you use today — Windows, Mac, Linux, or NixOS — and how much detail you want. We'll walk you through trying <span data-os></span> safely from a USB stick, or adding it to an existing NixOS machine in three lines. Free and open source under the MIT Licence. No account, no email.</p>
+    <div class="cta">
+      <a class="btn primary" href="fr/install.html#iso">Start the install guide</a>
+      <button type="button" class="btn" data-ask="Help me install Tlonix on my computer">Ask Virgil for help</button>
+      <a class="btn quiet" href="fr/install.html#nixos">Already on NixOS</a>
+    </div>
   </div>
 </section>
 
-<section id="iso" aria-labelledby="iso-title" data-index="USB installer">
+<section id="iso" aria-labelledby="iso-title" data-index="Get started">
   <div class="wrap">
-    <div class="sh reveal"><span class="n">01</span><span class="t">Download the USB installer image</span><span class="rule"></span><span class="st st-dev">preview</span></div>
-    <h2 class="title reveal" id="iso-title">Boot from a stick. <span class="soft">Try it live, then install.</span></h2>
-    <p class="intro">For any 64-bit Intel or AMD computer with UEFI (Secure Boot switched off). Boot into a full live <span data-os></span> desktop without touching your disk. When you are ready, open <strong>Install Tlonix</strong>: it installs onto the disk with LUKS2 full-disk encryption ticked by default, works offline, and lets you pick the Full or Light profile for your machine.</p>
-    <div class="cta reveal"><a class="btn primary" href="https://github.com/bitbaum/tlonix/releases/tag/v0.2.0-preview">Download Tlonix 0.2.0-preview ISO</a> <a class="btn" href="https://github.com/bitbaum/tlonix/blob/main/docs/install.md">Full install guide</a></div>
-    <p class="inst-note">Because GitHub caps single release files at 2 GiB, the image is attached in parts with SHA-256 checksums. Put the parts and both <code>.sha256</code> files in one folder, verify, join, and write to a USB stick (4 GiB or larger):</p>
-    <div class="cmd big"><button type="button" class="cmd-copy">Copier</button><pre><code>sha256sum -c tlonix-*.iso.parts.sha256
-cat tlonix-*.iso.part-* &gt; tlonix.iso
-sha256sum -c tlonix-*.iso.sha256
-# Write tlonix.iso to a USB stick with Fedora Media Writer, Etcher, or:
-sudo dd if=tlonix.iso of=/dev/sdX bs=4M status=progress oflag=sync</code></pre></div>
-    <p class="inst-note"><strong>Honest status:</strong> tested end-to-end in automated UEFI virtual machines on every change (live boot, offline encrypted Calamares install onto a blank disk, reboot, desktop and Virgil). Real-hardware reports on laptops are just starting — <a href="fr/contribute.html#ways">report how your machine behaves</a>. Replace <code>/dev/sdX</code> with your USB device (check with <code>lsblk</code>).</p>
+    <div class="sh reveal"><span class="n">01</span><span class="t">Your path to <span data-os></span></span><span class="rule"></span><span class="st st-dev">preview</span></div>
+    <h2 class="title reveal" id="iso-title">Two quick questions. <span class="soft">Then your exact steps.</span></h2>
+    <div class="inst-wizard reveal" data-install-wizard>
+      <div class="inst-q-grid">
+        <div class="inst-q">
+          <span class="label" id="q-os-label">1. What computer are you using right now?</span>
+          <div class="inst-pills" role="group" aria-labelledby="q-os-label">
+            <button type="button" class="inst-pill" data-os-pick="windows" aria-pressed="false">Windows</button>
+            <button type="button" class="inst-pill" data-os-pick="mac" aria-pressed="false">Mac</button>
+            <button type="button" class="inst-pill" data-os-pick="linux" aria-pressed="false">Another Linux</button>
+            <button type="button" class="inst-pill" data-os-pick="nixos" aria-pressed="false">Already on NixOS</button>
+          </div>
+        </div>
+        <div class="inst-q" data-lvl-row>
+          <span class="label" id="q-lvl-label">2. How familiar are you with Linux?</span>
+          <div class="inst-pills" role="group" aria-labelledby="q-lvl-label">
+            <button type="button" class="inst-pill" data-lvl-pick="beginner" aria-pressed="false">First time (step by step)</button>
+            <button type="button" class="inst-pill" data-lvl-pick="technical" aria-pressed="false">Comfortable in a terminal</button>
+          </div>
+        </div>
+      </div>
+      <div class="inst-out" data-install-out>
+        <div class="inst-safe"><b>Safe to try — nothing on your computer is erased.</b> Booting from a USB stick runs <span data-os></span> in memory. Unplug the stick and restart, and your current system comes right back untouched.</div>
+        <div class="cta"><a class="btn primary" href="https://github.com/bitbaum/tlonix/releases/tag/v0.2.0-preview">Download Tlonix 0.2.0-preview ISO</a> <a class="btn" href="https://github.com/bitbaum/tlonix/blob/main/docs/install.md">Full install guide</a></div>
+        <p class="inst-note">Turn on JavaScript above for interactive Windows, Mac, Linux, and NixOS steps, or follow <a href="https://github.com/bitbaum/tlonix/blob/main/docs/install.md">docs/install.md</a> directly.</p>
+      </div>
+    </div>
   </div>
 </section>
 
@@ -109,7 +130,7 @@ sudo dd if=tlonix.iso of=/dev/sdX bs=4M status=progress oflag=sync</code></pre><
     <div class="sh reveal"><span class="n">03</span><span class="t">Before you start</span><span class="rule"></span></div>
     <h2 class="title reveal" id="before-title">Ce dont votre ordinateur a besoin.</h2>
     <dl class="inst-req reveal">
-      <div><dt>Système</dt><dd>NixOS, pour tout <span data-os></span>. Ou n'importe quel Linux avec Plasma 6 et <a href="https://nixos.org/download/">Nix</a>, pour le ciel seulement.</dd></div>
+      <div><dt>Système</dt><dd>Any 64-bit Intel or AMD PC/Mac via the preview USB installer (no Linux needed first). Or existing NixOS in three lines, or any Linux with Plasma 6 and <a href="https://nixos.org/download/">Nix</a> for the sky only.</dd></div>
       <div><dt>Processeur</dt><dd>Intel ou AMD 64 bits, ou ARM 64 bits.</dd></div>
       <div><dt>Graphisme</dt><dd><b>Runs with or without a GPU.</b> With GPU acceleration (measured on Intel Iris Xe), the Full live sky runs smoothly. Without a GPU — or on older laptops — the Light profile and Still / Calm looks hold the sky still between updates (~0.7% CPU in Still mode, ~0.96 GB RAM in Light profile on a 2-core 4 GB VM).</dd></div>
       <div><dt>Disque</dt><dd>Environ 8 Gio libres. Le système de test pèse 7,6 Gio, presque entièrement dus à Plasma, contre 1,0 Gio pour le NixOS de base depuis lequel il a été basculé.</dd></div>
