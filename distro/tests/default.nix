@@ -528,8 +528,7 @@ in
         timeout 120 qml no-place.qml -- "$out/no-place.png" >log 2>&1 || { cat log; exit 1; }
         ok "$out/no-place.png"
       '';
-}
-// lib.optionalAttrs (system == "x86_64-linux") {
+
   # No package of ours installs into a folder that belongs to another
   # package. Plasma's packages (its shell, a look-and-feel, a wallpaper) are
   # folders; when two Nix packages install into one, NixOS puts the folder
@@ -570,7 +569,8 @@ in
         done
         cat $out
       '';
-
+}
+// lib.optionalAttrs (system == "x86_64-linux") {
   desktop = pkgs.testers.runNixOSTest (import ./desktop.nix { inherit module packages; });
   becomes = pkgs.testers.runNixOSTest (import ./becomes.nix { inherit nixpkgs self packages; });
 }
