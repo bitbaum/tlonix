@@ -428,14 +428,6 @@ yu-da-ba-jiao.mp3
   https://creativecommons.org/licenses/by-sa/4.0/
   Source: https://commons.wikimedia.org/wiki/File:%E9%9B%A8%E6%89%93%E8%8A%AD%E8%95%89.ogg
 
-gokul-gaav-ke-choriwa.mp3
-  Traditional Hindustani song, "Gokul Gaav Ke Choriwa"
-  Sung by Fazal Hussain Khan; recorded by William Sinkler Darby in Lahore, 1904
-  (Gramophone 2-12765)
-  Licence: public domain (recording published 1904; traditional song)
-  Note: band-limited to 50 Hz - 5 kHz to soften the surface noise of the disc.
-  Source: https://commons.wikimedia.org/wiki/File:Gokul_Gaav_Ke_Choriwa_(1904).ogg
-
 fisk-swing-low-sweet-chariot.mp3
   Traditional spiritual, "Swing Low, Sweet Chariot" (attributed to Wallace Willis)
   Sung by the Fisk University Jubilee Singers (Victor, matrix B-8420, recorded
