@@ -86,7 +86,7 @@
     <h2 class="title reveal" id="ways-title">Eight doors. <span class="soft">Each opens onto an issue you can write now.</span></h2>
     <div class="doors">
       <a class="reveal" href="https://github.com/bitbaum/tlonix/issues/new?labels=enhancement"><span class="dn">Code</span><h3>The site and its sky</h3><p>The sky engine computes the sun, the moon, the five bright planets, 9,096 catalogue stars with all 88 constellations, and the Milky Way in a canvas. It can always be more true, and lighter. <span class="st st-today">works today</span></p></a>
-      <a class="reveal" href="https://github.com/bitbaum/tlonix/issues/new?labels=enhancement&amp;title=Module%3A%20"><span class="dn">Nix</span><h3>Modules and defaults</h3><p>Which defaults should every machine get, and which belong to one person? Proposals now; pull requests once the shared module exists. <span class="st st-plan">planned</span></p></a>
+      <a class="reveal" href="https://github.com/bitbaum/tlonix/issues/new?labels=enhancement&amp;title=Module%3A%20"><span class="dn">Nix</span><h3>Modules and defaults</h3><p>Which defaults should every machine get, and which belong to one person? Open a pull request against <code>distro/modules/tlonix.nix</code>. <span class="st st-today">works today</span></p></a>
       <a class="reveal" href="https://github.com/bitbaum/tlonix/issues/new?labels=enhancement&amp;title=World%3A%20"><span class="dn">Worlds</span><h3>Painted places</h3><p>A World is a painting the real sky relights. Each needs its picture, its source and its licence recorded beside it. Your own work only. <span class="st st-dev">in development</span></p></a>
       <a class="reveal" href="https://github.com/bitbaum/tlonix/issues/new?labels=enhancement&amp;title=Music%3A%20"><span class="dn">Music</span><h3>Recordings</h3><p>Performances that are in the public domain or under an open licence, with the player's name and the source written down, as in the site's credits.</p></a>
       <a class="reveal" href="https://github.com/bitbaum/tlonix/issues/new?labels=enhancement&amp;title=Translation%3A%20"><span class="dn">Languages</span><h3>Translations</h3><p>The site is in English, German, French, Spanish and Brazilian Portuguese. All but the English were translated by machine and wait for a native speaker: if you read one, tell us where it is wrong. For another language, say which, and where the English is hard to carry over.</p></a>
@@ -101,7 +101,7 @@
   <div class="wrap">
     <div class="sh reveal"><span class="n">03</span><span class="t">Good first issues</span><span class="rule"></span></div>
     <h2 class="title reveal" id="first-title">Small, real, and useful on the first day.</h2>
-    <p class="intro reveal">Issues that suit a first contribution carry the label <a href="https://github.com/bitbaum/tlonix/issues?q=is%3Aopen+label%3A%22good+first+issue%22">good first issue</a>. Until that list fills up, each of these is worth an issue of its own, and needs nothing but a browser:</p>
+    <p class="intro reveal">Issues that suit a first contribution will carry the label <i>good first issue</i>. Until there are some, each of these is worth an issue of its own, and needs nothing but a browser:</p>
     <ol class="flow reveal">
       <li><b>Look up tonight.</b><span>Open the first page at night and compare its constellations with the real sky, or with a star chart for your place. Tell us where it disagrees.</span></li>
       <li><b>Listen to a page.</b><span>Read a page with a screen reader or only a keyboard. Note every place you got lost, label it <i>accessibility</i>.</span></li>
@@ -116,8 +116,8 @@
     <div class="sh reveal"><span class="n">04</span><span class="t">How a change travels</span><span class="rule"></span></div>
     <h2 class="title reveal" id="loop-title">Written down, checked, then real. <span class="soft">The same loop the system uses on itself.</span></h2>
     <div class="steps-3">
-      <article class="reveal"><span class="k">Write it down</span><p>An issue says what should change and why. Then fork the repository, make a branch, and change the files. For the site, <code>npm start</code> serves it at <code>127.0.0.1:3000</code>.</p></article>
-      <article class="reveal"><span class="k">Check it</span><p><code>npm run verify</code> runs the same checks the pull request will: every local link must resolve, and the server's tests must pass. Look at your change on a phone-sized window and a wide one, by day and by night (<code>?at=</code> moves the clock).</p></article>
+      <article class="reveal"><span class="k">Write it down</span><p>An issue says what should change and why. Then fork the repository, make a branch, and change the files. For the site, <code>pnpm dev</code> serves it at <code>127.0.0.1:3000</code>.</p></article>
+      <article class="reveal"><span class="k">Check it</span><p><code>pnpm run verify</code> runs the same checks the pull request will: every local link must resolve, and the server's tests must pass. Look at your change on a phone-sized window and a wide one, by day and by night (<code>?at=</code> moves the clock).</p></article>
       <article class="reveal"><span class="k">Make it real</span><p>Open a pull request. GitHub runs the checks, a maintainer reads it, and a merged change is deployed to this site on its own. If it ever needs undoing, the history keeps the version before.</p></article>
     </div>
   </div>
@@ -152,7 +152,7 @@
       <article class="reveal"><span class="k">What we did not make</span><p class="small">Keeps its own licence: the fonts under the <a href="https://openfontlicense.org/">SIL Open Font License</a>, each recording as written in <a href="audio/CREDITS.txt">audio/CREDITS.txt</a>.</p></article>
     </div>
     <div class="cta reveal" data-gap="5">
-      <a class="btn primary" href="https://github.com/bitbaum/tlonix/issues">Open the issues</a>
+      <a class="btn primary" href="https://github.com/bitbaum/tlonix/issues" data-when="issues" hidden>Open the issues</a>
       <a class="btn" href="https://github.com/bitbaum/tlonix">Read the code</a>
     </div>
   </div>

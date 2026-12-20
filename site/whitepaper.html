@@ -129,7 +129,7 @@
     <li><strong>Isolation.</strong> On Linux, builds run in a sandbox without network access and with a filesystem limited to their declared inputs. The only derivations allowed to reach the network are fixed-output derivations, whose result must match a hash declared beforehand; this is how sources are fetched.</li>
     <li><strong>Comparability.</strong> Two machines building the same derivation should produce the same bytes. When they do, the result is <em>reproducible</em>, and a third party can check a claimed output by rebuilding it (<code>nix build --rebuild</code>) and comparing. A large share of nixpkgs is bit-for-bit reproducible, though not all of it [6].</li>
   </ol>
-  <p>Prebuilt results are fetched from binary caches rather than rebuilt. A substitute is accepted only if it carries a signature from a key listed in <code>trusted-public-keys</code>; by default that is the NixOS project's cache key. This is the one place where bytes are accepted without local verification being exercised; section 7 returns to it. The package definitions and source hashes in nixpkgs are trusted too (section 4). Credit where it is due: at the pinned revision, nixpkgs bootstraps x86-64 Linux from a small seed (<code>stage0</code>/<code>hex0</code>) with no prebuilt toolchain archive.</p>
+  <p>Prebuilt results are fetched from binary caches rather than rebuilt. A substitute is accepted only if it carries a signature from a key listed in <code>trusted-public-keys</code>; by default that is the NixOS project's cache key. This is the one place where bytes are accepted without local verification being exercised; section 7 returns to it. The package definitions, source hashes, and the upstream prebuilt <code>bootstrap-tools</code> seed in nixpkgs are trusted too (section 4; unlike GNU Guix, standard nixpkgs x86-64 Linux builds still begin from a prebuilt bootstrap archive).</p>
 </section>
 
 <section id="generations" data-index="Change loop" aria-labelledby="loop-title">
@@ -332,7 +332,7 @@
     <li><span>Vendor packages: signature checked by hand, hash pinned</span><span class="st st-hand">works today, by hand</span></li>
     <li><span>The change loop, run by an agent in a terminal (on one laptop, since 2026-12-18; nothing stops the agent today but convention)</span><span class="st st-hand">works today, by hand</span></li>
     <li><span>Shared distribution module (<a href="install.html">version 0.1</a>), installed on top of NixOS</span><span class="st st-today">works today</span></li>
-    <li><span>Installer image</span><span class="st st-plan">planned</span></li>
+    <li><span>Preview installer image (Calamares + LUKS2 encryption by default, CI-tested)</span><span class="st st-dev">preview</span></li>
     <li><span>The guide's window, with approval through the system's password dialog</span><span class="st st-today">works today</span></li>
     <li><span>The guide under its own user id, pre-approval policy</span><span class="st st-plan">planned</span></li>
     <li><span>Encrypted secrets, encrypted backup, reincarnation test</span><span class="st st-plan">planned</span></li>

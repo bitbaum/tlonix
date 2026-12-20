@@ -131,7 +131,7 @@
     <li><strong>Isolation.</strong> Unter Linux laufen Builds in einer Sandbox ohne Netzwerkzugang und mit einem Dateisystem, das auf ihre deklarierten Eingaben beschränkt ist. Die einzigen Derivations, die das Netzwerk erreichen dürfen, sind Fixed-Output-Derivations, deren Ergebnis einem vorab deklarierten Hash entsprechen muss; so werden Quellen geholt.</li>
     <li><strong>Vergleichbarkeit.</strong> Zwei Rechner, die dieselbe Derivation bauen, sollten dieselben Bytes erzeugen. Tun sie es, ist das Ergebnis <em>reproduzierbar</em>, und ein Dritter kann eine behauptete Ausgabe prüfen, indem er sie neu baut (<code>nix build --rebuild</code>) und vergleicht. Ein grosser Teil von nixpkgs ist bitgenau reproduzierbar, wenn auch nicht alles [6].</li>
   </ol>
-  <p>Vorgebaute Ergebnisse werden aus Binär-Caches geholt statt neu gebaut. Ein Substitut wird nur akzeptiert, wenn es eine Signatur von einem Schlüssel trägt, der in <code>trusted-public-keys</code> aufgeführt ist; standardmässig ist das der Cache-Schlüssel des NixOS-Projekts. Das ist die eine Stelle, an der Bytes akzeptiert werden, ohne dass eine lokale Prüfung stattfindet; Abschnitt 7 kommt darauf zurück. Den Paketdefinitionen und Quell-Hashes in nixpkgs wird ebenfalls vertraut (Abschnitt 4). Anerkennung, wo sie verdient ist: In der festgehaltenen Revision bootstrappt nixpkgs x86-64-Linux aus einem kleinen Seed (<code>stage0</code>/<code>hex0</code>), ohne vorgebautes Toolchain-Archiv.</p>
+  <p>Prebuilt results are fetched from binary caches rather than rebuilt. A substitute is accepted only if it carries a signature from a key listed in <code>trusted-public-keys</code>; by default that is the NixOS project's cache key. This is the one place where bytes are accepted without local verification being exercised; section 7 returns to it. The package definitions, source hashes, and the upstream prebuilt <code>bootstrap-tools</code> seed in nixpkgs are trusted too (section 4; unlike GNU Guix, standard nixpkgs x86-64 Linux builds still begin from a prebuilt bootstrap archive).</p>
 </section>
 
 <section id="generations" data-index="Änderungsschleife" aria-labelledby="loop-title">
@@ -334,7 +334,7 @@
     <li><span>Herstellerpakete: Signatur von Hand geprüft, Hash festgehalten</span><span class="st st-hand">funktioniert heute, von Hand</span></li>
     <li><span>Die Änderungsschleife, ausgeführt von einem Agenten in einem Terminal (auf einem Laptop, seit dem 18. Dezember 2026; heute hält nichts als eine Konvention den Agenten auf)</span><span class="st st-hand">funktioniert heute, von Hand</span></li>
     <li><span>Gemeinsames Distributionsmodul (<a href="de/install.html">Version 0.1</a>), auf NixOS installiert</span><span class="st st-today">funktioniert heute</span></li>
-    <li><span>Installer-Image</span><span class="st st-plan">geplant</span></li>
+    <li><span>Preview installer image (Calamares + LUKS2 encryption by default, CI-tested)</span><span class="st st-dev">preview</span></li>
     <li><span>Das Fenster des Guides, mit Zustimmung über den Passwortdialog des Systems</span><span class="st st-today">funktioniert heute</span></li>
     <li><span>Der Guide unter einer eigenen Benutzer-ID, Richtlinie zur Vorabgenehmigung</span><span class="st st-plan">geplant</span></li>
     <li><span>Verschlüsselte Geheimnisse, verschlüsseltes Backup, Reinkarnationstest</span><span class="st st-plan">geplant</span></li>

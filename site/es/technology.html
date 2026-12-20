@@ -92,17 +92,17 @@
           <p>Voz o texto, en una ventana a una tecla de distancia (Meta+Space). Los ajustes que conoce cambian mientras miras, con Keep y Undo; las aplicaciones y la zona horaria se construyen primero y se cambian después de tu contraseña. Cualquier otro cambio todavía pasa por el ciclo a mano, dentro de los límites expuestos abajo. <a href="es/guide.html">El guía y su modelo de seguridad</a>.</p>
         </li>
         <li data-n="03" data-layer="3" tabindex="0">
-          <div class="row"><h3>Módulos de <span data-brand></span></h3><span class="legend-st"><span class="st st-today">aspecto + valores por defecto: funciona hoy</span><span class="st st-plan">módulo compartido: planeado</span></span></div>
-          <p>El aspecto (<span data-brand></span> Sky), las aplicaciones y ajustes por defecto y el cableado del guía, escritos como módulos de NixOS y Home Manager. Hoy viven en una configuración personal; separar un módulo de distribución compartido es el siguiente paso.</p>
+          <div class="row"><h3>Módulos de <span data-brand></span></h3><span class="st st-today">funciona hoy</span></div>
+          <p>The look (<span data-brand></span> Sky and eight Worlds), the Light and Full profiles, and the guide's wiring, published as a standalone NixOS module at <a href="https://github.com/bitbaum/tlonix">github.com/bitbaum/tlonix</a>.</p>
         </li>
         <li data-n="02" data-layer="2" tabindex="0">
           <div class="row"><h3>NixOS + Home Manager</h3><span class="st st-today">funciona hoy</span></div>
           <p>Toda la máquina, sistema y usuario, en un flake cuyas entradas están todas fijadas por <code>flake.lock</code>.</p>
-          <code class="check">nixos-rebuild build --flake ~/nixos-config#nixos</code>
+          <code class="check">nixos-rebuild build --flake github:bitbaum/tlonix#tlonix</code>
         </li>
         <li data-n="01" data-layer="1" tabindex="0">
-          <div class="row"><h3>Hardware</h3><span class="legend-st"><span class="st st-today">portátil de referencia: funciona hoy</span><span class="st st-plan">máquinas preinstaladas: planeado</span></span></div>
-          <p>Portátiles x86-64 comunes. La máquina de referencia es un Dell Latitude 5420 con KDE Plasma 6 sobre Wayland. <a href="es/hardware.html">La línea de hardware</a>.</p>
+          <div class="row"><h3>Hardware</h3><span class="legend-st"><span class="st st-today">x86-64 laptops: works today</span><span class="st st-plan">preinstalled machines: planned</span></span></div>
+          <p>Common x86-64 laptops running KDE Plasma 6 on Wayland, tested in automated NixOS VMs on every commit (including a 2-core, 4 GB Light profile). <a href="es/hardware.html">The hardware track</a>.</p>
           <code class="check">echo $XDG_SESSION_TYPE   # prints: wayland</code>
         </li>
       </ol>
@@ -152,8 +152,7 @@
         <p class="body">Todo lo que contiene el sistema vive en <code>/nix/store</code>, un directorio por paquete, y el nombre de cada directorio empieza con un hash de todo lo que entró en su construcción: el código fuente, el compilador, las opciones, cada dependencia, de forma recursiva.</p>
         <details class="how"><summary>¿Cómo?</summary><div class="how-body"><p>Cambia cualquier entrada y el nombre cambia. Dos paquetes construidos a partir de las mismas entradas tienen el mismo nombre en todas las máquinas del mundo.</p></div></details>
         <p class="body" data-gap="s">Esa única regla le da al sistema la mayoría de sus propiedades.</p>
-        <details class="how"><summary>¿Cómo?</summary><div class="how-body"><p>Las versiones nunca se sobrescriben entre sí, así que una generación puede apuntar exactamente a las partes con las que se construyó. Una construcción se puede comprobar en una segunda máquina comparando nombres y contenidos. Y un resultado construido en otra parte se puede descargar en lugar de reconstruirlo, porque su nombre dice a partir de qué debería haberse construido, y la firma de la caché garantiza que así fue.</p></div></details>
-    <details class="how reveal"><summary>¿Cómo?</summary><div class="how-body"><p>El nombre se calcula a partir de las entradas antes de construir nada, así que se conoce de antemano. Si alguna máquina ya ha construido exactamente esas entradas, el resultado se puede descargar.</p><p class="eg"><span class="label">Ejemplo</span> cambia una opción de construcción de Firefox y su directorio recibe un nombre nuevo. El Firefox antiguo se queda donde estaba, y la generación que lo usaba lo sigue encontrando.</p><p class="how-ask"><a href="es/glossary.html" class="ask-link" data-ask="What is the Nix store, and why does every package have a hash in its name?">Pregúntale a <span data-guide-name>Virgil</span> sobre esto</a></p></div></details>
+        <details class="how"><summary>¿Cómo?</summary><div class="how-body"><p>Las versiones nunca se sobrescriben entre sí, así que una generación puede apuntar exactamente a las partes con las que se construyó. Una construcción se puede comprobar en una segunda máquina comparando nombres y contenidos. Y un resultado construido en otra parte se puede descargar en lugar de reconstruirlo, porque su nombre dice a partir de qué debería haberse construido, y la firma de la caché garantiza que así fue.</p><p>El nombre se calcula a partir de las entradas antes de construir nada, así que se conoce de antemano. Si alguna máquina ya ha construido exactamente esas entradas, el resultado se puede descargar.</p><p class="eg"><span class="label">Ejemplo</span> cambia una opción de construcción de Firefox y su directorio recibe un nombre nuevo. El Firefox antiguo se queda donde estaba, y la generación que lo usaba lo sigue encontrando.</p><p class="how-ask"><a href="es/glossary.html" class="ask-link" data-ask="What is the Nix store, and why does every package have a hash in its name?">Pregúntale a <span data-guide-name>Virgil</span> sobre esto</a></p></div></details>
         <p class="body" data-gap="s">nixpkgs, la colección que hay detrás, es de las más grandes que existen (<a href="https://repology.org/repositories/statistics">Repology</a>).</p>
       </div>
       <figure class="storepath reveal" aria-label="Anatomía de una ruta del store">
@@ -173,34 +172,26 @@
 <section id="defaults" aria-labelledby="defaults-title" data-index="Por defecto">
   <div class="wrap">
     <div class="sh reveal"><span class="n">04</span><span class="t">Qué viene por defecto</span><span class="rule"></span><span class="st st-today">funciona hoy</span></div>
-    <h2 class="title reveal" id="defaults-title">Abre la tapa. Está todo ahí.</h2>
-    <p class="intro reveal">La lista exacta del portátil de referencia. Las aplicaciones privativas están marcadas: son productos de sus fabricantes, tu elección, y una línea elimina cualquiera de ellas. Las licencias se leen de los metadatos de nixpkgs, no de memoria.</p>
+    <h2 class="title reveal" id="defaults-title">Clean by default. <span class="soft">Add anything in one line.</span></h2>
+    <p class="intro reveal">Version 0.1 ships only the base system, Plasma 6, Tlonix Sky with eight Worlds, and Virgil. No vendor AI apps or browsers are forced on you; every extra app is optional and declared in your flake.</p>
     <div class="apps-wrap reveal">
       <table class="apps">
-        <caption class="sr">Aplicaciones por defecto con licencia y origen</caption>
-        <thead><tr><th scope="col">Aplicación</th><th scope="col">Qué es</th><th scope="col">Licencia</th><th scope="col" class="src">Origen</th></tr></thead>
+        <caption class="sr">Included components and common optional apps with licence and source</caption>
+        <thead><tr><th scope="col">Component</th><th scope="col">Qué es</th><th scope="col">Estado</th><th scope="col" class="src">Origen</th></tr></thead>
         <tbody>
-          <tr class="group"><th colspan="4" scope="colgroup">Base</th></tr>
-          <tr><th scope="row">NixOS + Home Manager</th><td data-k="What">el sistema y la configuración del usuario, en un flake</td><td data-k="Licence" class="lic free">código abierto</td><td data-k="Source" class="src"><a href="https://nixos.org/">nixos.org</a> · <a href="https://github.com/nix-community/home-manager">home-manager</a></td></tr>
-          <tr><th scope="row">KDE Plasma 6, Wayland</th><td data-k="What">el escritorio, con <span data-brand></span> Sky</td><td data-k="Licence" class="lic free">código abierto</td><td data-k="Source" class="src"><a href="https://kde.org/plasma-desktop/">kde.org</a></td></tr>
-          <tr class="group"><th colspan="4" scope="colgroup">Aplicaciones de escritorio</th></tr>
-          <tr><th scope="row">Claude Desktop</th><td data-k="What">asistente</td><td data-k="Licence" class="lic prop">privativa</td><td data-k="Source" class="src">.deb del fabricante, reempaquetado; firma y hash verificados</td></tr>
-          <tr><th scope="row">ChatGPT / Codex</th><td data-k="What">asistente</td><td data-k="Licence" class="lic prop">privativa</td><td data-k="Source" class="src">nixpkgs <code>chatgpt</code></td></tr>
-          <tr><th scope="row">Grok Bot</th><td data-k="What">agente de escritorio</td><td data-k="Licence" class="lic prop">privativa</td><td data-k="Source" class="src">.deb del fabricante, reempaquetado; verificado</td></tr>
-          <tr><th scope="row">Cursor</th><td data-k="What">editor de código</td><td data-k="Licence" class="lic prop">privativa</td><td data-k="Source" class="src">nixpkgs <code>code-cursor</code></td></tr>
-          <tr><th scope="row">Antigravity</th><td data-k="What">editor de código</td><td data-k="Licence" class="lic prop">privativa</td><td data-k="Source" class="src">nixpkgs <code>antigravity</code></td></tr>
-          <tr><th scope="row">Brave</th><td data-k="What">navegador</td><td data-k="Licence" class="lic free">MPL-2.0</td><td data-k="Source" class="src">nixpkgs <code>brave</code></td></tr>
-          <tr class="group"><th colspan="4" scope="colgroup">Agentes en la terminal</th></tr>
-          <tr><th scope="row"><code>claude</code></th><td data-k="What">Claude Code</td><td data-k="Licence" class="lic prop">privativa</td><td data-k="Source" class="src">nixpkgs <code>claude-code</code></td></tr>
-          <tr><th scope="row"><code>codex</code></th><td data-k="What">OpenAI Codex CLI</td><td data-k="Licence" class="lic free">Apache-2.0</td><td data-k="Source" class="src">nixpkgs <code>codex</code> · <a href="https://github.com/openai/codex">código fuente</a></td></tr>
-          <tr><th scope="row"><code>grok</code></th><td data-k="What">Grok CLI</td><td data-k="Licence" class="lic free">MIT</td><td data-k="Source" class="src">nixpkgs <code>grok-cli</code> · <a href="https://github.com/superagent-ai/grok-cli">código fuente</a></td></tr>
-          <tr><th scope="row"><code>cursor-agent</code></th><td data-k="What">El agente de Cursor</td><td data-k="Licence" class="lic prop">privativa</td><td data-k="Source" class="src">nixpkgs <code>cursor-cli</code></td></tr>
-          <tr><th scope="row"><code>agy</code></th><td data-k="What">El agente de Antigravity</td><td data-k="Licence" class="lic prop">privativa</td><td data-k="Source" class="src">nixpkgs <code>antigravity-cli</code></td></tr>
+          <tr class="group"><th colspan="4" scope="colgroup">Ships in Tlonix 0.1</th></tr>
+          <tr><th scope="row">NixOS</th><td data-k="What">declarative Linux system, pinned by <code>flake.lock</code></td><td data-k="Status" class="lic free">included</td><td data-k="Source" class="src"><a href="https://nixos.org/">nixos.org</a></td></tr>
+          <tr><th scope="row">KDE Plasma 6, Wayland</th><td data-k="What">the desktop, with <span data-brand></span> Sky and eight Worlds</td><td data-k="Status" class="lic free">included</td><td data-k="Source" class="src"><a href="https://kde.org/plasma-desktop/">kde.org</a> · <a href="https://github.com/bitbaum/tlonix/tree/main/distro">distro/</a></td></tr>
+          <tr><th scope="row"><span data-guide-name>Virgil</span></th><td data-k="What">model-agnostic system guide (45 settings, Keep/Undo)</td><td data-k="Status" class="lic free">included</td><td data-k="Source" class="src"><a href="https://github.com/bitbaum/tlonix/tree/main/guide">guide/</a></td></tr>
+          <tr><th scope="row">Full &amp; Light profiles</th><td data-k="What">zram swap and Full / Calm / Still looks for older machines</td><td data-k="Status" class="lic free">included</td><td data-k="Source" class="src"><a href="https://github.com/bitbaum/tlonix/tree/main/distro/modules">distro/modules/</a></td></tr>
+          <tr class="group"><th colspan="4" scope="colgroup">Optional apps (add in one flake line, not bundled in 0.1)</th></tr>
+          <tr><th scope="row">Brave / Firefox</th><td data-k="What">browsers from nixpkgs (open source)</td><td data-k="Status" class="lic free">optional</td><td data-k="Source" class="src"><a href="https://search.nixos.org/packages">nixpkgs</a></td></tr>
+          <tr><th scope="row">Local models (Ollama)</th><td data-k="What">offline inference on your own hardware</td><td data-k="Status" class="lic free">optional</td><td data-k="Source" class="src"><a href="https://ollama.com/">ollama.com</a></td></tr>
+          <tr><th scope="row">Coding &amp; desktop agents</th><td data-k="What">Claude, Codex, Gemini, Grok, Cursor — your choice of provider</td><td data-k="Status" class="lic prop">optional · mixed licences</td><td data-k="Source" class="src"><a href="https://search.nixos.org/packages">nixpkgs</a></td></tr>
         </tbody>
       </table>
     </div>
-    <code class="check reveal">ls /etc/profiles/per-user/g/bin</code>
-    <code class="check reveal">nix eval ~/nixos-config#nixosConfigurations.nixos.pkgs.code-cursor.meta.license.free   # false</code>
+    <code class="check reveal">nix flake show github:bitbaum/tlonix</code>
   </div>
 </section>
 
@@ -208,7 +199,7 @@
   <div class="wrap">
     <div class="sh reveal"><span class="n">05</span><span class="t">Comparado, con honestidad</span><span class="rule"></span></div>
     <h2 class="title reveal" id="compare-title">Dónde gana. <span class="soft">Dónde no.</span></h2>
-    <p class="intro reveal">Cada sistema de aquí es bueno en algo. Las filas dicen dónde está cada uno hoy, incluido dónde un Mac o Windows es sencillamente mejor: aplicaciones, acabado del hardware, batería. La tabla tiene fecha del 2026-12-18. Elige un sistema para ponerlo al lado. Bajo cada criterio, «Evidencia» abre el comando que lo comprueba y las fuentes.</p>
+    <p class="intro reveal">Every system here is good at something. The rows say where each stands today, including where a Mac or Windows is simply better: commercial apps, OEM hardware polish, battery. The table is dated 2026-12-20. Pick a system to set beside it, or click any cell in the full table below to read the exact reason, verification command and primary sources.</p>
     <div class="compare-wrap reveal">
       <div class="legend" aria-hidden="true"><span><i class="v yes"></i>sí</span><span><i class="v part"></i>en parte</span><span><i class="v no"></i>no</span><span><i class="v plan"></i>planeado</span></div>
       <div class="cmp" id="cmp"><noscript><p class="intro">La comparación necesita JavaScript para mostrarse.</p></noscript></div>

@@ -173,8 +173,15 @@ const mulT = (M, v) => [M[0][0] * v[0] + M[1][0] * v[1] + M[2][0] * v[2], M[0][1
   const OPAQUE = "p, h1, h2, h3, h4, h5, h6, li, dt, dd, a, button, input, select, textarea, label, img, svg, video, pre, code, table, blockquote, figure, kbd, .dock, .mpill, .mlib, .top, .menu, .wbar";
   function skyShowsAt(x, y) {
     if (x < 2 || y < 2 || x > innerWidth - 2 || y > innerHeight - 2) return false;
-    const hit = document.elementFromPoint(x, y);
-    if (!hit || hit.closest(OPAQUE)) return false;
+    const topBar = document.querySelector("body > .top");
+    if (topBar) {
+      const tr = topBar.getBoundingClientRect();
+      const topClear = Math.max(tr.bottom, topBar.offsetHeight || tr.height || 72) + 12;
+      if (y < topClear) return false;
+    }
+    const hits = document.elementsFromPoint(x, y).filter((e) => !e.classList?.contains("sky-label"));
+    const hit = hits[0];
+    if (!hit || hits.some((e) => e.closest(OPAQUE))) return false;
     if ([...hit.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())) return false;
     for (let n = hit; n && n !== document.body; n = n.parentElement) {
       if (n.querySelector(":scope > .sky")) return true;
@@ -193,9 +200,14 @@ const mulT = (M, v) => [M[0][0] * v[0] + M[1][0] * v[1] + M[2][0] * v[2], M[0][1
     return l;
   }
   function placeLabel(text, ax, ay, r) {
+    if (document.documentElement.hasAttribute("data-world")) {
+      document.querySelector("body > .sky-label")?.classList.remove("on");
+      return false;
+    }
     const l = skyLabel();
     l.textContent = text;
     const w = l.offsetWidth, h = l.offsetHeight, g = 12;
+    if (!w || !h) { l.classList.remove("on"); return false; }
     for (const [dx, dy] of [[0, -(r + g + h / 2)], [0, r + g + h / 2], [r + g + w / 2, 0], [-(r + g + w / 2), 0]]) {
       const cx = ax + dx, cy = ay + dy;
       const pts = [[cx, cy], [cx - w / 2, cy - h / 2], [cx + w / 2, cy - h / 2], [cx - w / 2, cy + h / 2], [cx + w / 2, cy + h / 2], [cx - w / 4, cy], [cx + w / 4, cy]];
@@ -239,7 +251,7 @@ const mulT = (M, v) => [M[0][0] * v[0] + M[1][0] * v[1] + M[2][0] * v[2], M[0][1
     function wordBoxes() {
       const fr = far.getBoundingClientRect();
       const els = [...host.querySelectorAll("h1, .lede, .how, .eyebrow, .stage-ctl, .stage-foot, .cta, .wintro, .hero-line, .hero-sub, .hero-world, .dock")];
-      if (!rich) els.push(...host.querySelectorAll("p, .btn, .paper-actions, canvas.fig, canvas.bio, .art:not(.sky)"));
+      if (!rich) els.push(...host.querySelectorAll("p, .btn, .paper-actions, canvas.fig, canvas.bio, .art:not(.sky), .rr-hero"));
       els.push(...document.querySelectorAll("body > .top .wrap, body > .mpill:not([hidden])"));
       return els.filter((e) => e.offsetParent || getComputedStyle(e).position === "fixed").map((e) => {
         const r = e.getBoundingClientRect();
@@ -782,6 +794,7 @@ const mulT = (M, v) => [M[0][0] * v[0] + M[1][0] * v[1] + M[2][0] * v[2], M[0][1
       $(".wx-real-now", wxMenu).textContent = real ? ` · ${WX_SAY[real]}` : "";
       $(".sr", wxBtn).textContent = picked ? t("Weather: {w}, chosen", { w: WX_SAY[picked] }) : real ? t("Weather: the real sky, {w}", { w: WX_SAY[real] }) : t("Weather: the real sky");
       if (wxBack) wxBack.hidden = !picked;
+      wxBtn.classList.toggle("chosen", !!picked); // a chosen weather marks its button; the menu's first line goes back
     }
     function chooseWx(w) {
       picked = w === "real" ? null : w;

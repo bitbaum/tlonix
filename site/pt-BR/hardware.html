@@ -73,9 +73,9 @@
         <p class="body" data-gap="s">Mudar-se para uma máquina usada deve ser seguro: ela é apagada, o sistema é construído a partir da sua descrição e a sua configuração chega inteira dentro dele. Máquinas recondicionadas vendidas com o sistema instalado, por meio da evig, virão depois que o instalador e essa mudança tiverem sido testados. <span class="st st-plan">planejado</span></p>
       </div>
       <dl class="kv reveal">
-        <dt>máquina</dt><dd>Dell Latitude 5420</dd>
+        <dt>máquina</dt><dd>Dell Latitude 5420 (plus CI NixOS VMs, including a 2-core 4 GB Light profile)</dd>
         <dt>área de trabalho</dt><dd>KDE Plasma 6, Wayland</dd>
-        <dt>firmware</dt><dd>fwupd, com um timer de atualização</dd>
+        <dt>firmware</dt><dd>fwupd optional (off by default in 0.1)</dd>
         <dt>perfis</dt><dd><a href="https://github.com/NixOS/nixos-hardware">nixos-hardware</a>, uma linha por modelo</dd>
       </dl>
     </div>
@@ -101,7 +101,7 @@
   <div class="wrap">
     <div class="sh reveal"><span class="n">03</span><span class="t">Como <span data-os></span> se sustenta</span><span class="rule"></span><span class="st st-plan">planejado</span></div>
     <h2 class="title reveal" id="pays-title">O sistema é livre. <span class="soft">Algumas pessoas vão querer ajuda para operá-lo.</span></h2>
-    <p class="intro reveal">O sistema operacional é livre e de código aberto, todo ele, e não exige conta. O que custa dinheiro para manter é oferecido como serviços opcionais. Nada está à venda ainda, e não há preços.</p>
+    <p class="intro reveal">The system is free to use and its source is public at <a href="https://github.com/bitbaum/tlonix">github.com/bitbaum/tlonix</a> (formal open-source licence still to be chosen), and needs no account. What costs money to run is offered as optional services. Nothing is on sale yet, and there are no prices.</p>
     <div class="mission-lines hw-pay">
       <article class="reveal"><span class="k">Backup e reencarnação</span><p class="small">A sua descrição e os seus arquivos guardados em segurança fora da máquina, de modo que um laptop perdido custe só o laptop.</p>
         <details class="how"><summary>Como?</summary><div class="how-body"><p>Arquivos e segredos são criptografados antes de saírem da sua máquina e guardados onde você escolher: no nosso armazenamento ou no seu. Em uma máquina nova, a descrição reconstrói o sistema e o backup traz o resto de volta.</p></div></details></article>

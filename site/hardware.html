@@ -71,9 +71,9 @@
         <p class="body" data-gap="s">Moving into a used machine is meant to be safe: it is wiped, the system is built from its description, and your own setup arrives inside it whole. Refurbished machines sold with the system installed, through evig, come once the installer and that move have been tested. <span class="st st-plan">planned</span></p>
       </div>
       <dl class="kv reveal">
-        <dt>machine</dt><dd>Dell Latitude 5420</dd>
+        <dt>machine</dt><dd>Dell Latitude 5420 (plus CI NixOS VMs, including a 2-core 4 GB Light profile)</dd>
         <dt>desktop</dt><dd>KDE Plasma 6, Wayland</dd>
-        <dt>firmware</dt><dd>fwupd, with a refresh timer</dd>
+        <dt>firmware</dt><dd>fwupd optional (off by default in 0.1)</dd>
         <dt>profiles</dt><dd><a href="https://github.com/NixOS/nixos-hardware">nixos-hardware</a>, one line per model</dd>
       </dl>
     </div>
@@ -99,7 +99,7 @@
   <div class="wrap">
     <div class="sh reveal"><span class="n">03</span><span class="t">How <span data-os></span> pays for itself</span><span class="rule"></span><span class="st st-plan">planned</span></div>
     <h2 class="title reveal" id="pays-title">The system is free. <span class="soft">Some people will want help running it.</span></h2>
-    <p class="intro reveal">The operating system is free and open source, all of it, and needs no account. What costs money to run is offered as optional services. Nothing is on sale yet, and there are no prices.</p>
+    <p class="intro reveal">The system is free to use and its source is public at <a href="https://github.com/bitbaum/tlonix">github.com/bitbaum/tlonix</a> (formal open-source licence still to be chosen), and needs no account. What costs money to run is offered as optional services. Nothing is on sale yet, and there are no prices.</p>
     <div class="mission-lines hw-pay">
       <article class="reveal"><span class="k">Backup and reincarnation</span><p class="small">Your description and your files kept safe off the machine, so a lost laptop costs only the laptop.</p>
         <details class="how"><summary>How?</summary><div class="how-body"><p>Files and secrets are encrypted before they leave your machine and kept where you choose: on our storage, or on your own. On a new machine the description rebuilds the system and the backup brings back the rest.</p></div></details></article>

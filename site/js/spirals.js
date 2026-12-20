@@ -31,17 +31,18 @@ onPage(function spirals(signal) {
   const archimedes = (turns, hand, dx = 0) => {
     const pts = [], n = turns * 90;
     for (let i = 0; i <= n; i++) { const t = (i / n) * turns * Math.PI * 2, r = (47 * i) / n; pts.push(`${(50 + dx + r * Math.cos(hand * t)).toFixed(2)} ${(50 + r * Math.sin(hand * t)).toFixed(2)}`); }
-    return `<path fill="none" stroke="currentColor" stroke-width="0.22" d="M${pts.join("L")}"/>`;
+    return `<path fill="none" stroke="currentColor" stroke-width="0.3" d="M${pts.join("L")}"/>`;
   };
   $$("[data-interference]").forEach((el) => {
     if (el.firstElementChild) return;
     const turns = num(el, "turns", 34);
-    el.innerHTML = svg(archimedes(turns, 1), "if-a") + svg(archimedes(turns, -1, 2.4), "if-b");
+    const clip = (id) => `<defs><clipPath id="${id}"><circle cx="50" cy="50" r="46.6"/></clipPath></defs>`;
+    el.innerHTML = svg(clip("if-ca") + `<g clip-path="url(#if-ca)">${archimedes(turns, 1)}</g>`, "if-a") + svg(clip("if-cb") + `<g clip-path="url(#if-cb)">${archimedes(turns, -1, 2.4)}</g>`, "if-b");
   });
 
   $$("[data-fog-spiral]").forEach((el) => {
     if (el.firstElementChild) return;
-    const N = 192, cv = document.createElement("canvas"), c = cv.getContext("2d"), img = c.createImageData(N, N);
+    const N = 384, cv = document.createElement("canvas"), c = cv.getContext("2d"), img = c.createImageData(N, N);
     cv.width = cv.height = N;
     const fg = (getComputedStyle(document.documentElement).getPropertyValue("--fg-rgb") || "255,255,255").split(",").map(Number);
     let seed = 7;
@@ -74,6 +75,8 @@ onPage(function spirals(signal) {
       out("walk").textContent = o.walk.toFixed(2); out("turn").textContent = `${$("#rr-turn").value}°`;
     };
     lab.addEventListener("input", draw, { signal });
+    // back to the sign as it is drawn: each slider's own starting value
+    $("[data-rr-reset]", lab)?.addEventListener("click", () => { lab.querySelectorAll("input[type=range]").forEach((i) => { i.value = i.defaultValue; }); draw(); }, { signal });
     draw();
   }
 });

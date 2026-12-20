@@ -105,8 +105,8 @@
       <li><b>La Vía Láctea a partir de coordenadas galácticas.</b><span>Cada pocos píxeles, la página calcula la latitud y la longitud galácticas, hace la franja más brillante cerca del plano y hacia el centro en Sagitario, y añade ruido para sus nubes y su polvo. El grano de sus estrellas no resueltas es ilustrativo: puntos esparcidos por la franja, más tenues que cualquier estrella real dibujada.</span></li>
       <li><b>La luz de la página sigue al Sol.</b><span>Por encima de cuatro grados es de día; hasta doce bajo el horizonte, amanecer o atardecer; por debajo, noche. Los colores de este sitio, y del escritorio, cambian en el mismo momento.</span></li>
     </ol>
-    <p class="body reveal" data-gap="s">En el escritorio, una versión más sencilla del mismo trabajo se hace en QML y un único fragment shader, a la resolución completa de la pantalla.</p>
-    <details class="how reveal"><summary>¿Cómo?</summary><div class="how-body"><p>Es distinta: otra serie para el Sol, una Luna situada a partir de su fase en lugar de calculada (hasta 30° de su posición real), el lugar fijado en Zúrich y una proyección esquemática. Se está llevando a la precisión del sitio web. <code>Sky.qml</code> calcula las posiciones, <code>sky.frag</code> pinta la luz, las nubes y el bosque. El <a href="es/manual.html#sky">manual</a> muestra cómo renderizar cualquier momento con ella.</p></div></details>
+    <p class="body reveal" data-gap="s">On the desktop, the same ephemeris runs in QML and a single fragment shader, at your screen's full resolution.</p>
+    <details class="how reveal"><summary>¿Cómo?</summary><div class="how-body"><p><code>astro.js</code> computes Sun and Moon parallax within 0.03° of PyEphem (checked in CI), reads your place from your time zone or <code>tlonix.sky.location</code>, and drives <code>Sky.qml</code> and <code>sky.frag</code> across eight painted Worlds. On weaker hardware, Calm and Still looks hold the shader still between sky updates. The <a href="es/manual.html#sky">manual</a> shows how to render any moment from it.</p></div></details>
   </div>
 </section>
 
@@ -119,7 +119,7 @@
         <li><b>Nada para las estrellas.</b> El cielo se calcula en tu navegador; no se hace ninguna petición para él.</li>
         <li><b>Para el tiempo, una celda de unos 11 km.</b> La página envía su latitud y longitud deducidas, redondeadas a un decimal, al propio servidor de este sitio en <code>/api/weather</code>.</li>
         <li><b>Nuestro servidor consulta al servicio de pronóstico, no tu navegador.</b> Solo envía la celda redondeada a <a href="https://open-meteo.com/">Open-Meteo</a>, guarda la respuesta diez minutos para todos los que están en esa celda y no registra nada sobre quién preguntó.</li>
-        <li><b>El escritorio pregunta por su cuenta.</b> El fondo de pantalla llama a Open-Meteo cada quince minutos con coordenadas redondeadas a un kilómetro aproximadamente; es su única petición de red. Sin red, mantiene su propio reloj y su astronomía.</li>
+        <li><b>The desktop asks for itself.</b> The wallpaper calls Open-Meteo every fifteen minutes with coordinates rounded to one decimal (about 11 km); that is its only network request. Without a network it keeps its own clock and astronomy.</li>
       </ul>
       <div class="reveal">
         <p class="body">Puedes comprobarlo todo: abre el panel de red de tu navegador en esta página. Verás los propios archivos del sitio, una llamada a <code>/api/weather</code> y nada más.</p>
@@ -130,11 +130,11 @@
 
 <section id="desktop" aria-labelledby="desktop-title" data-index="Escritorio">
   <div class="wrap">
-    <div class="sh reveal"><span class="n">04</span><span class="t">En tu escritorio</span><span class="rule"></span><span class="st st-dev">en desarrollo</span></div>
+    <div class="sh reveal"><span class="n">04</span><span class="t">On your desktop</span><span class="rule"></span><span class="st st-today">works today</span></div>
     <h2 class="title reveal" id="desktop-title">Llévate el cielo.</h2>
-    <p class="intro reveal">El cielo del escritorio se está empaquetando como fondo de pantalla para KDE Plasma que podrás instalar por separado, sin el resto de <span data-os></span>.</p>
+    <p class="intro reveal">The desktop sky ships as a standalone wallpaper plugin for KDE Plasma 6, installable without the rest of <span data-os></span>.</p>
     <div class="get-sky reveal" id="get-sky">
-      <p class="body">El comando de instalación aparecerá aquí cuando se publique el paquete.</p>
+      <code class="check">nix run github:bitbaum/tlonix#install-sky</code>
     </div>
     <div class="renders" data-gap="5">
       <figure class="reveal"><img loading="lazy" src="img/sky/summer-night.webp" alt="El fondo de pantalla en vivo en una noche despejada de julio a las 23:30: la Vía Láctea a lo largo de su plano real, las constelaciones donde están." width="1600" height="900"><figcaption class="plate-cap">Una noche despejada de julio, 23:30. La Vía Láctea a lo largo de su plano real.</figcaption></figure>

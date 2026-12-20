@@ -103,8 +103,8 @@
       <li><b>The Milky Way from galactic coordinates.</b><span>For every few pixels the page works out the galactic latitude and longitude, makes the band brightest near the plane and towards the centre in Sagittarius, and adds noise for its clouds and dust. The grain of its unresolved stars is illustrative: points scattered in the band, fainter than any real star drawn.</span></li>
       <li><b>The light of the page follows the Sun.</b><span>Above four degrees it is day; down to twelve below the horizon, dawn or dusk; below that, night. The colours of this site, and of the desktop, change at the same moment.</span></li>
     </ol>
-    <p class="body reveal" data-gap="s">On the desktop a simpler version of the same work is done in QML and a single fragment shader, at the screen's full resolution.</p>
-    <details class="how reveal"><summary>How?</summary><div class="how-body"><p>It differs: another Sun series, a Moon placed from its phase rather than computed (up to 30° from its true place), the place fixed to Zurich, and a schematic projection. It is being brought to the website's accuracy. <code>Sky.qml</code> computes the positions, <code>sky.frag</code> paints the light, the clouds and the forest. The <a href="manual.html#sky">manual</a> shows how to render any moment from it.</p></div></details>
+    <p class="body reveal" data-gap="s">On the desktop, the same ephemeris runs in QML and a single fragment shader, at your screen's full resolution.</p>
+    <details class="how reveal"><summary>How?</summary><div class="how-body"><p><code>astro.js</code> computes Sun and Moon parallax within 0.03° of PyEphem (checked in CI), reads your place from your time zone or <code>tlonix.sky.location</code>, and drives <code>Sky.qml</code> and <code>sky.frag</code> across eight painted Worlds. On weaker hardware, Calm and Still looks hold the shader still between sky updates. The <a href="manual.html#sky">manual</a> shows how to render any moment from it.</p></div></details>
   </div>
 </section>
 
@@ -117,7 +117,7 @@
         <li><b>Nothing for the stars.</b> The sky is computed in your browser; no request is made for it.</li>
         <li><b>For the weather, one cell of about 11 km.</b> The page sends its guessed latitude and longitude, rounded to one decimal, to this site's own server at <code>/api/weather</code>.</li>
         <li><b>Our server asks the forecast service, not your browser.</b> It sends only the rounded cell to <a href="https://open-meteo.com/">Open-Meteo</a>, keeps the answer for ten minutes for everyone in that cell, and logs nothing about who asked.</li>
-        <li><b>The desktop asks for itself.</b> The wallpaper calls Open-Meteo every fifteen minutes with coordinates rounded to about a kilometre; that is its only network request. Without a network it keeps its own clock and astronomy.</li>
+        <li><b>The desktop asks for itself.</b> The wallpaper calls Open-Meteo every fifteen minutes with coordinates rounded to one decimal (about 11 km); that is its only network request. Without a network it keeps its own clock and astronomy.</li>
       </ul>
       <div class="reveal">
         <p class="body">You can check all of this: open your browser's network panel on this page. You will see the site's own files, one call to <code>/api/weather</code>, and nothing else.</p>
@@ -128,11 +128,11 @@
 
 <section id="desktop" aria-labelledby="desktop-title" data-index="Desktop">
   <div class="wrap">
-    <div class="sh reveal"><span class="n">04</span><span class="t">On your desktop</span><span class="rule"></span><span class="st st-dev">in development</span></div>
+    <div class="sh reveal"><span class="n">04</span><span class="t">On your desktop</span><span class="rule"></span><span class="st st-today">works today</span></div>
     <h2 class="title reveal" id="desktop-title">Get the sky.</h2>
-    <p class="intro reveal">The desktop sky is being packaged as a wallpaper for KDE Plasma that you can install on its own, without the rest of <span data-os></span>.</p>
+    <p class="intro reveal">The desktop sky ships as a standalone wallpaper plugin for KDE Plasma 6, installable without the rest of <span data-os></span>.</p>
     <div class="get-sky reveal" id="get-sky">
-      <p class="body">The install command will be here once the package is published.</p>
+      <code class="check">nix run github:bitbaum/tlonix#install-sky</code>
     </div>
     <div class="renders" data-gap="5">
       <figure class="reveal"><img loading="lazy" src="img/sky/summer-night.webp" alt="The live wallpaper on a clear July night at 23:30: the Milky Way along its real plane, constellations where they stand." width="1600" height="900"><figcaption class="plate-cap">A clear July night, 23:30. The Milky Way along its real plane.</figcaption></figure>

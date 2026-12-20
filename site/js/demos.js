@@ -12,20 +12,28 @@ onPage(function generations() {
     ["+ time.timeZone = \"Europe/Lisbon\";", t("a new time zone")],
     ["- services.flatpak.enable = true;", t("no more Flatpak")],
   ];
-  const start = Number(root.dataset.start) || 38;
-  // each generation: its number, its parent, the change that made it, and the lane it is drawn on
-  const gens = [{ n: start, parent: null, change: ["(installed)", t("the system as installed")], lane: 0 }];
-  let current = start, next = 0;
+  const start = Number(root.dataset.start) || 38, base = start - 2;
+  // each generation: its number, its parent, the change that made it, and the lane it is drawn on. It opens with a
+  // little history, so there is something to see before the first click.
+  const gens = [
+    { n: base, parent: null, change: ["(installed)", t("the system as installed")], lane: 0 },
+    { n: base + 1, parent: base, change: CHANGES[0], lane: 0 },
+    { n: start, parent: base + 1, change: CHANGES[1], lane: 0 },
+  ];
+  let current = start, next = 2;
   const list = $(".gens-list", root), tree = $(".gens-tree", root), now = $(".gens-now", root);
   const byN = (n) => gens.find((g) => g.n === n);
   const NS = "http://www.w3.org/2000/svg";
 
   function draw() {
-    list.innerHTML = gens.slice().reverse().map((g) => `<li class="${g.n === current ? "on" : ""}"><span class="g-n">${g.n}</span><code>${esc(g.change[0])}</code>${g.n === current ? `<span class="g-cur">${esc(t("running"))}</span>` : ""}</li>`).join("");
-    const w = 640, step = Math.min(64, (w - 40) / Math.max(5, gens.length - 1)), lanes = Math.max(...gens.map((g) => g.lane)) + 1, h = 30 + lanes * 34;
+    // the line itself, and in plain words for a narrow screen
+    list.innerHTML = gens.slice().reverse().map((g) => `<li class="${g.n === current ? "on" : ""}"><span class="g-n">${g.n}</span><code>${esc(g.change[0])}</code><span class="g-what">${esc(g.change[1])}</span>${g.n === current ? `<span class="g-cur">${esc(t("running"))}</span>` : ""}</li>`).join("");
+    // drawn at the size it is shown, so its numbers stay readable on a phone; the history spans the whole card
+    const w = Math.max(280, Math.round(tree.clientWidth || 640)), last = Math.max(...gens.map((g) => g.n)) - base;
+    const step = (w - 40) / Math.max(2, last), lanes = Math.max(...gens.map((g) => g.lane)) + 1, h = 34 + lanes * 34;
     tree.setAttribute("viewBox", `0 0 ${w} ${h}`);
     tree.innerHTML = "";
-    const x = (g) => 20 + (g.n - start) * step, y = (g) => 22 + g.lane * 34;
+    const x = (g) => 20 + (g.n - base) * step, y = (g) => 26 + g.lane * 34;
     const onPath = new Set();
     for (let g = byN(current); g; g = g.parent == null ? null : byN(g.parent)) onPath.add(g.n);
     gens.forEach((g) => {
@@ -41,7 +49,7 @@ onPage(function generations() {
       c.setAttribute("class", g.n === current ? "node cur" : onPath.has(g.n) ? "node on" : "node");
       tree.appendChild(c);
       const label = document.createElementNS(NS, "text");
-      label.setAttribute("x", x(g)); label.setAttribute("y", y(g) - 11); label.setAttribute("text-anchor", "middle");
+      label.setAttribute("x", x(g)); label.setAttribute("y", y(g) - 12); label.setAttribute("text-anchor", "middle");
       label.textContent = g.n;
       tree.appendChild(label);
     });
@@ -69,6 +77,9 @@ onPage(function generations() {
   $("[data-act=back]", root).addEventListener("click", back);
   now.textContent = t("Generation {n} is running.", { n: start });
   draw();
+  // the drawing follows the card's width
+  let rw = 0;
+  new ResizeObserver(() => { const cw = Math.round(tree.clientWidth); if (cw && cw !== rw) { rw = cw; draw(); } }).observe(tree);
 });
 
 /* ------------------------------------------------------------------ the guide's stills: one window at a time, a step every few seconds while in view */
