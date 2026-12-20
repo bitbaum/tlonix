@@ -439,10 +439,11 @@ const skyLook = {
     return sky ? sky.look || "auto" : null;
   },
   snapshot: wallpaperState,
+  // Only desktops that already show the sky: "make it lighter" must never
+  // turn a still picture into the sky (setWallpapers would).
   async apply(s, v) {
-    const plugin = (await wallpaperState()).map((d) => d.plugin).find((p) => s.params.plugins.includes(p));
-    if (!plugin) throw new Error("the sky is not the wallpaper");
-    await setWallpapers([{ plugin, look: v }]);
+    const n = await plasmaScript(`var on=${JSON.stringify(s.params.plugins)},n=0;desktops().forEach(function(d){if(on.indexOf(d.wallpaperPlugin)<0)return;d.currentConfigGroup=["Wallpaper",d.wallpaperPlugin,"General"];d.writeConfig("Look",${JSON.stringify(v)});n++});print(n)`);
+    if (!Number(n)) throw new Error("the sky is not the wallpaper");
   },
   async restore(s, snap) {
     await setWallpapers(snap);

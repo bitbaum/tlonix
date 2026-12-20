@@ -822,7 +822,8 @@ Item {
         anchors.fill: parent
         sunElev: sky.sun.elev
         calm: sky.rain === 0 && sky.snow === 0 && sky.fog === 0
-        animate: sky.moving
+        // Only in Full: a plane or a flock is drawn sixty times a second while it crosses.
+        animate: sky.moving && sky.worldLive
         force: sky.forceVisitor
     }
 
@@ -905,7 +906,7 @@ Item {
         readonly property real turned: -sky.life * 1.5 - sky.quarter    // one turn in four minutes: slow enough to step with the World's own frames
         readonly property real faint: 0.16 + 0.09 * Math.sin(c * 0.0029) * Math.sin(c * 0.00091 + 1.3)
         width: size; height: size
-        visible: sky.emblemOn && sky.spot >= 0 && opacity > 0.004 && sky.phase !== "rings"
+        visible: sky.emblemOn && sky.spot >= 0 && opacity > 0.004 && sky.phase !== "rings" && !(sky.phase === "arriving" && sky.how !== "fade")    // (from then on the rings draw it)
         x: home[0] * sky.width + 0.012 * sky.shortSide * Math.sin(c * 0.0021 + 1.0)
         y: home[1] * sky.height + 0.010 * sky.shortSide * Math.sin(c * 0.0013 + 2.0)
         opacity: shown * Math.min(0.9, faint + (0.62 - faint) * sky.warmth + 0.3 * sky.called)
@@ -1098,7 +1099,10 @@ Item {
     }
     Loader {
         id: portal
-        parent: scene; z: sky.how === "through" ? 2 : 5
+        // Through: inside the scene, between the World and the rain. The whole frame: over the scene, never
+        // inside it, because then the picture it opens (ghost) is taken of the scene, and must not hold it.
+        parent: sky.how === "through" ? scene : sky
+        z: sky.how === "through" ? 2 : 0
         anchors.fill: parent
         active: sky.how !== "fade" && (sky.phase === "leaving" || sky.phase === "arriving" || sky.phase === "rings")
         sourceComponent: ShaderEffect {

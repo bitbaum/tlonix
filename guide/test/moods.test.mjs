@@ -51,6 +51,7 @@ test("everyday words find the mood, in English and through the language hook", (
     "warmer in the evening": "warm",
     "I want it calmer": "calmer",
     "Lake of stars": "space",
+    "take me to another world": "another-world",
     "make it lighter on this computer": "lighter-desktop",
     "this computer is slow": "lighter-desktop",
     "as light as possible": "lightest-desktop",

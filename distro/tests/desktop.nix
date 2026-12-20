@@ -100,19 +100,20 @@
       asAliceBlind = cmd: "su - alice -c 'XDG_RUNTIME_DIR=/run/user/1000 ${cmd}'";
     in
     ''
+      import os
       import re
 
       machine.start()
 
-      # What plasmashell costs over a while: percent of one core, and the memory it holds.
-      def cost(what, seconds=60):
-          pid = machine.succeed("pgrep -u alice plasmashell | head -1").strip()
-          ticks = lambda: int(machine.succeed(f"awk '{{print $14+$15}}' /proc/{pid}/stat"))
-          before = ticks()
-          machine.sleep(seconds)
-          used = (ticks() - before) / seconds  # 100 ticks a second: this is percent of one core
-          held = int(machine.succeed(f"awk '/^VmRSS/ {{print $2}}' /proc/{pid}/status")) / 1024
-          print(f"MEASURED: {what}: plasmashell used {used:.0f}% of one core over {seconds} s and held {held:.0f} MB, drawing in software at 1280x800")
+      ${builtins.readFile ./weigh.py}
+
+      # What each look costs here, kept beside the pictures (result/looks.txt).
+      looks = ""
+      def cost(what):
+          global looks
+          looks += weigh(machine, f"the look {what}, drawn in software at 1280x800") + "\n"
+          with open(os.path.join(os.environ.get("out", "."), "looks.txt"), "w") as f:
+              f.write(looks)
 
       # The journal from a mark on (a line written with `logger`).
       def since(mark, wanted):
@@ -266,7 +267,7 @@
           machine.fail("journalctl -b --no-pager | grep -q 'Tlonix Sky: the World \\(keeps\\|is drawn at\\|came\\)'")
           said = machine.succeed("${asAlice "tlonix-sky"}")
           assert "look auto" in said and "World today" in said, said
-          cost("the look Still")
+          cost("Still")
           machine.screenshot("look-still")
 
       with subtest("the emblem is a door: it answers the pointer, and a click goes to the next World"):
@@ -304,6 +305,11 @@
           machine.succeed("${asAlice "tlonix-guide undo"}")
           machine.wait_until_succeeds(since("by-virgil", "Tlonix Sky: from lake to babel (a cross-fade"), timeout=120)
           machine.sleep(3)
+          # "Take me to another world": Virgil's mood, the next World after the one shown.
+          machine.succeed("logger another-world")
+          machine.succeed("${asAlice "tlonix-guide mood another-world"}")
+          machine.wait_until_succeeds(since("another-world", "Tlonix Sky: from babel to cathedral (a cross-fade"), timeout=120)
+          machine.sleep(3)
           # A World that is not one is refused, and says which there are.
           machine.fail("${asAlice "tlonix-sky world nowhere"}")
 
@@ -312,11 +318,11 @@
           assert "look calm" in machine.succeed("${asAlice "tlonix-sky look calm"}")
           machine.wait_until_succeeds(since("look-calm", "Tlonix Sky: the look is Calm (as asked"), timeout=60)
           machine.sleep(10)
-          cost("the look Calm")
+          cost("Calm")
           machine.screenshot("look-calm")
           # In Calm the way to another World is through the rings, onto the whole new frame.
           machine.succeed("${asAlice "tlonix-sky world next"}")
-          machine.wait_until_succeeds(since("look-calm", "Tlonix Sky: from babel to [a-z]* (through the rings, the whole frame"), timeout=120)
+          machine.wait_until_succeeds(since("look-calm", "Tlonix Sky: from [a-z]* to [a-z]* (through the rings, the whole frame"), timeout=120)
           machine.sleep(5)
 
           machine.succeed("logger look-full")
@@ -329,7 +335,7 @@
               machine.screenshot(f"rings-{n:02d}")
           machine.wait_until_succeeds(since("look-full", "Tlonix Sky: from [a-z]* to [a-z]* (through the rings"), timeout=120)
           machine.sleep(20)
-          cost("the look Full")
+          cost("Full")
           machine.screenshot("look-full")
           print(machine.succeed("journalctl -b --no-pager | sed -n '/look-full/,$p' | grep 'Tlonix Sky: ' | cut -c1-400"))
           # And back to what the computer chooses for itself.

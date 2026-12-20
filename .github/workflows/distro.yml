@@ -175,13 +175,18 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
 
       - name: Boot the machine and run the test
-        run: nix build ".#checks.x86_64-linux.${{ matrix.test }}" -L -o result
+        run: |
+          nix build ".#checks.x86_64-linux.${{ matrix.test }}" -L -o result
+          # What each look of the sky cost in the machine (desktop only).
+          cat result/looks.txt 2>/dev/null || true
 
       - name: Keep the pictures of the screen
         if: always()
         uses: actions/upload-artifact@v7
         with:
           name: ${{ matrix.test }}
-          path: result/*.png
+          path: |
+            result/*.png
+            result/*.txt
           if-no-files-found: ignore
           retention-days: 30
