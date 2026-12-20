@@ -125,7 +125,7 @@
 .wstage .sky-scrim, [data-phase="day"] .wstage .sky-scrim { background: none; }
 .wstage .sky-lore { display: none; }
 /* the names of constellations belong to the open sky; over a World the stars they name are often hidden by it */
-html[data-world] body > .sky-label { display: none !important; }
+html[data-world] body:has(.wstage) > .sky-label { display: none !important; }
 
 /* the words: once, where the World is calm (worlds-stage.js picks the spot), then gone */
 .wintro {
