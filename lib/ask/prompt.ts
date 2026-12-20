@@ -1,3 +1,4 @@
+import { maskStaleToolOutputs } from "@bitbaum/ai-kit/context";
 import { assignFactIds, makeFact, renderFacts, type Fact } from "@bitbaum/ai-kit/grounding";
 import { SITE } from "@/lib/site";
 import { MAX_QUESTION, type Citations } from "./protocol";
@@ -85,12 +86,18 @@ export interface Turn {
   content: string;
 }
 
-/** The last few turns, each cut short: enough to follow "and what about that?", no more. */
+/** The last few turns, masked and cut short: enough to follow "and what about that?", no more. */
 export function trimHistory(history: readonly Turn[] | undefined): Turn[] {
-  return (history ?? [])
-    .filter((turn) => turn.content.trim())
-    .slice(-HISTORY_TURNS)
-    .map((turn) => ({ role: turn.role, content: turn.content.trim().slice(0, HISTORY_CHARS) }));
+  const nonEmpty = (history ?? []).filter((turn) => turn.content.trim());
+  if (nonEmpty.length === 0) return [];
+  const masked = maskStaleToolOutputs(nonEmpty, {
+    keepRecentToolResults: 2,
+    minCharsToMask: 600,
+  });
+  return masked.messages.slice(-HISTORY_TURNS).map((turn) => ({
+    role: turn.role === "assistant" ? ("assistant" as const) : ("user" as const),
+    content: turn.content.trim().slice(0, HISTORY_CHARS),
+  }));
 }
 
 /** What retrieval looks for: the question, and the question before it for a follow-up. */

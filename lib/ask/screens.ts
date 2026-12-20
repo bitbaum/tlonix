@@ -1,9 +1,12 @@
+import { matchScreensForQuery, type ScreenDefinition } from "@bitbaum/ai-kit/navigator";
+
 /**
  * Canonical Screen Registry for Tlonix's Ask panel.
  *
- * Matches `@bitbaum/ai-kit/navigator`'s `ScreenDefinition` shape so the guide
- * proactively suggests the right Tlonix page after an answer, preserving the
- * visitor's current locale prefix (`/de/`, `/fr/`, `/es/`, `/pt-BR/`) when present.
+ * Uses `@bitbaum/ai-kit/navigator`'s `matchScreensForQuery` so the guide
+ * shares the exact same screen-suggestion ranking as every Bitbaum product,
+ * preserving the visitor's current locale prefix (`/de/`, `/fr/`, `/es/`, `/pt-BR/`)
+ * when present.
  */
 
 export interface TlonixScreen {
@@ -116,13 +119,15 @@ function normalizedPage(route?: string | null): string {
   return stripped || "index.html";
 }
 
-function wordsOf(text: string): string[] {
-  return text
-    .toLowerCase()
-    .replace(/[^a-z0-9/_-]+/g, " ")
-    .split(/\s+/)
-    .filter((w) => w.length >= 2);
-}
+const NAVIGATOR_SCREENS: ScreenDefinition[] = TLONIX_SCREENS.map((s) => ({
+  id: s.id,
+  label: s.label,
+  href: `/${s.page}`,
+  whenToUse: s.whenToUse,
+  keywords: [...s.keywords],
+}));
+
+const SCREEN_BY_ID = new Map<string, TlonixScreen>(TLONIX_SCREENS.map((s) => [s.id, s]));
 
 /** Deterministically suggest up to `limit` Tlonix pages relevant to a turn. */
 export function suggestTlonixScreens(
@@ -130,32 +135,24 @@ export function suggestTlonixScreens(
   currentRoute?: string | null,
   limit = 2,
 ): SuggestedTlonixScreen[] {
-  const words = wordsOf(text);
-  if (words.length === 0) return [];
   const currentPage = normalizedPage(currentRoute);
   const prefix = localePrefixOf(currentRoute);
-
-  return TLONIX_SCREENS.filter((s) => s.page !== currentPage)
-    .map((screen) => {
-      let score = 0;
-      const hay = [screen.id, screen.label, screen.whenToUse, ...screen.keywords]
-        .join(" ")
-        .toLowerCase();
-      for (const w of words) {
-        if (screen.id === w) score += 6;
-        else if (screen.label.toLowerCase().includes(w)) score += 4;
-        else if (screen.keywords.some((k) => k === w || k.includes(w))) score += 3;
-        else if (hay.includes(w)) score += 1;
-      }
-      return { screen, score };
+  const matched = matchScreensForQuery(
+    NAVIGATOR_SCREENS,
+    text,
+    currentPage ? `/${currentPage}` : undefined,
+    limit,
+  );
+  return matched
+    .map((m) => {
+      const screen = SCREEN_BY_ID.get(m.id);
+      if (!screen || screen.page === currentPage) return null;
+      return {
+        id: screen.id,
+        label: screen.label,
+        href: `${screen.translated ? prefix : ""}/${screen.page}`,
+        reason: screen.whenToUse,
+      };
     })
-    .filter((item) => item.score >= 3)
-    .sort((a, b) => b.score - a.score)
-    .slice(0, limit)
-    .map(({ screen }) => ({
-      id: screen.id,
-      label: screen.label,
-      href: `${screen.translated ? prefix : ""}/${screen.page}`,
-      reason: screen.whenToUse,
-    }));
+    .filter((item): item is SuggestedTlonixScreen => item !== null);
 }
