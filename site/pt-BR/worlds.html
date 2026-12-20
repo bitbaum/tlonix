@@ -34,8 +34,10 @@
 <script src="js/astro.js"></script>
 <script src="js/theme.js"></script>
 <script>document.documentElement.classList.replace("no-js", "js")</script>
+<script src="js/vendor/langkit-format.js" defer></script>
 <script src="pt-BR/messages.js" defer></script>
 <script src="js/common.js" defer></script>
+<script src="/account/loader.js" defer></script>
 <script src="js/music.js" defer></script>
 <script src="js/sky-spec.js" defer></script>
 <script src="js/molecules-data.js" defer></script>
@@ -47,7 +49,7 @@
 <script src="js/worlds-stage.js" defer></script>
 </head>
 <body>
-<noscript><nav class="wrap noscript-nav" aria-label="Páginas"><a href="pt-BR/index.html">Visão geral</a> · <a href="pt-BR/sky.html">O céu</a> · <a href="pt-BR/guide.html">O guia</a> · <a href="pt-BR/hardware.html">Hardware</a> · <a href="pt-BR/orbis.html">O Orbis</a> · <a href="pt-BR/spiral.html">A espiral</a> · <a href="pt-BR/technology.html">Como funciona</a> · <a href="pt-BR/whitepaper.html">White paper</a> · <a href="pt-BR/manual.html">Manual</a> · <a href="pt-BR/glossary.html">Glossário</a> · <a href="pt-BR/mission.html">Missão</a> · <a href="pt-BR/thesis.html">Para onde isto vai</a> · <a href="pt-BR/library.html">Biblioteca</a> · <a href="pt-BR/install.html">Instalar</a> · <a href="pt-BR/contribute.html">Contribuir</a> · <a href="pt-BR/log.html">Registro</a></nav></noscript>
+<noscript><nav class="wrap noscript-nav" aria-label="Páginas"><a href="pt-BR/index.html">Visão geral</a> · <a href="pt-BR/sky.html">O céu</a> · <a href="pt-BR/spiral.html">A espiral</a> · <a href="pt-BR/install.html">Instalar</a> · <a href="pt-BR/guide.html">Virgil, o guia</a> · <a href="pt-BR/manual.html">Manual</a> · <a href="pt-BR/hardware.html">Hardware</a> · <a href="pt-BR/mission.html">Missão e roteiro</a> · <a href="pt-BR/technology.html">Como funciona</a> · <a href="pt-BR/thesis.html">Para onde isto vai</a> · <a href="pt-BR/orbis.html">O Orbis</a> · <a href="pt-BR/library.html">Biblioteca</a> · <a href="pt-BR/whitepaper.html">White paper</a> · <a href="pt-BR/contribute.html">Contribuir</a> · <a href="pt-BR/log.html">Registro</a></nav></noscript>
 
 <main id="main">
 
@@ -57,6 +59,8 @@
   <div class="wintro">
     <p class="eyebrow"><span>Mundos</span><span class="sep" aria-hidden="true"></span><span>IV</span></p>
     <h1 id="page-title">Um mundo sob o seu céu. <em>Iluminado pelo céu real.</em></h1>
+    <p class="wwhy">O seu computador inteiro é um mundo que você descreve. Um Mundo aqui é a versão pequena e visível: uma descrição curta que se torna um lugar, sob o céu real.</p>
+    <details class="how"><summary>Como?</summary><div class="how-body"><p>Cada Mundo aqui é um pequeno programa, escrito por nós, que o seu navegador desenha e o céu real ilumina; um novo chega a cada dia. Mudar um dizendo-o vem em seguida, e fazer o seu próprio vem depois disso; os dois estão <span class="st st-plan">planejados</span> e ainda não foram construídos.</p><p>O mesmo jeito de trabalhar já muda o próprio computador, para as configurações, os climas e os apps que o <span data-guide-name>Virgil</span> conhece: você diz, o <span data-guide-name>Virgil</span> propõe a mudança na descrição, e você a mantém ou a desfaz.</p></div></details>
     <p class="wcap"><span class="wtoday" hidden>O Mundo de hoje · </span><span class="wcap-line">Água parada que guarda o céu real, estrela por estrela, sob abetos antigos; uma janela acesa na margem distante.</span></p>
   </div>
   <p class="wtag" aria-hidden="true">Lago de estrelas</p>
@@ -100,8 +104,10 @@
   <div class="wrap">
     <div class="sh reveal"><span class="n">01</span><span class="t">Como um Mundo funciona</span><span class="rule"></span><span class="st st-dev">em desenvolvimento</span></div>
     <h2 class="title reveal" id="how-title">Uma terra embaixo, e o céu verdadeiro acima dela.</h2>
-    <p class="intro reveal">Um Mundo é uma paisagem mostrada sob o céu real e iluminada por ele. O céu é calculado para o seu lugar e a sua hora, e a terra recebe a luz do mesmo sol e da mesma lua: ao entardecer ela se aquece, à noite escurece e as coisas acesas nela começam a brilhar, e na neblina ela se dissolve no ar. Na área de trabalho haverá um Mundo por dia, escolhido para você; você pode trocar por outro ou trazer o seu.</p>
-    <p class="intro reveal">Os oito acima são desenhados ao vivo pela placa de vídeo do seu navegador: cada Mundo é um pequeno programa (um fragment shader) que usa o céu calculado como sua luz, então o mesmo código pode rodar na área de trabalho, onde esse trabalho está em desenvolvimento. Escolha um e arraste a hora. As setas do teclado e um deslizar do dedo passam de um para outro; H oculta os controles e F preenche a tela.</p>
+    <p class="intro reveal">Um Mundo é uma paisagem mostrada sob o céu real e iluminada por ele.</p>
+    <details class="how reveal"><summary>Como?</summary><div class="how-body"><p>O céu é calculado para o seu lugar e a sua hora, e a terra recebe a luz do mesmo sol e da mesma lua: ao entardecer ela se aquece, à noite escurece e as coisas acesas nela começam a brilhar, e na neblina ela se desfaz no ar. Na área de trabalho vai haver um Mundo por dia, escolhido para você; você pode trocar por outro ou trazer o seu próprio.</p></div></details>
+    <p class="intro reveal">Escolha um e arraste a hora. As setas do teclado e um deslizar do dedo passam de um para outro; H oculta os controles e F preenche a tela.</p>
+    <details class="how reveal"><summary>Como?</summary><div class="how-body"><p>Os oito acima são desenhados ao vivo pela placa de vídeo do seu navegador: cada Mundo é um pequeno programa (um fragment shader) que usa o céu calculado como sua luz, então o mesmo código pode rodar na área de trabalho, onde esse trabalho está em desenvolvimento.</p></div></details>
     <details class="how reveal"><summary>Como?</summary><div class="how-body"><p>Cada Mundo é um fragment shader: um pequeno programa que a sua placa de vídeo roda para cada pixel da imagem. O céu é entregue a ele duas vezes, como números (onde estão o Sol e a Lua, as nuvens, a chuva) e como a imagem já desenhada, para que a água parada possa guardar as estrelas reais. Qual Mundo é o de hoje vem de uma única regra que o site e a área de trabalho compartilham, para que todos vejam o mesmo no mesmo dia.</p><p class="eg"><span class="label">Exemplo</span> arraste a hora para depois do pôr do sol em Uqbar. A altura do Sol cai abaixo do horizonte, a cúpula escurece contra a última luz, e o fogo dentro dela se acende.</p><p class="how-ask"><a href="pt-BR/glossary.html" class="ask-link" data-ask="How is a World drawn, and how is today's chosen?">Pergunte a <span data-guide-name>Virgil</span> sobre isto</a></p></div></details>
     <figure class="still reveal">
       <img src="img/sky/summer-night.webp" alt="O papel de parede animado da área de trabalho numa noite clara de julho às 23:30, sem nenhum Mundo carregado: a Via Láctea ao longo do seu plano real." width="1600" height="900" loading="lazy">

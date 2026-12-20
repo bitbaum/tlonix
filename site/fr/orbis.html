@@ -34,8 +34,10 @@
 <script src="js/astro.js"></script>
 <script src="js/theme.js"></script>
 <script>document.documentElement.classList.replace("no-js", "js")</script>
+<script src="js/vendor/langkit-format.js" defer></script>
 <script src="fr/messages.js" defer></script>
 <script src="js/common.js" defer></script>
+<script src="/account/loader.js" defer></script>
 <script src="js/music.js" defer></script>
 <script src="js/sky-spec.js" defer></script>
 <script src="js/molecules-data.js" defer></script>
@@ -43,16 +45,16 @@
 <script src="js/place.js" defer></script>
 <script src="js/sky-data.js" defer></script>
 <script src="js/sky.js" defer></script>
-<script src="js/bio.js" defer></script>
+<script src="js/figures.js" defer></script>
 </head>
 <body>
-<noscript><nav class="wrap noscript-nav" aria-label="Pages"><a href="fr/index.html">Aperçu</a> · <a href="fr/sky.html">Le ciel</a> · <a href="fr/worlds.html">Mondes</a> · <a href="fr/guide.html">Le guide</a> · <a href="fr/hardware.html">Matériel</a> · <a href="fr/spiral.html">La spirale</a> · <a href="fr/technology.html">Fonctionnement</a> · <a href="fr/whitepaper.html">Livre blanc</a> · <a href="fr/manual.html">Manuel</a> · <a href="fr/glossary.html">Glossaire</a> · <a href="fr/mission.html">Mission</a> · <a href="fr/thesis.html">Où cela mène</a> · <a href="fr/library.html">Bibliothèque</a> · <a href="fr/install.html">Installer</a> · <a href="fr/contribute.html">Contribuer</a> · <a href="fr/log.html">Journal</a></nav></noscript>
+<noscript><nav class="wrap noscript-nav" aria-label="Pages"><a href="fr/index.html">Aperçu</a> · <a href="fr/sky.html">Le ciel</a> · <a href="fr/worlds.html">Mondes</a> · <a href="fr/spiral.html">La spirale</a> · <a href="fr/install.html">Installer</a> · <a href="fr/guide.html">Virgil, le guide</a> · <a href="fr/manual.html">Manuel</a> · <a href="fr/hardware.html">Matériel</a> · <a href="fr/mission.html">Mission et feuille de route</a> · <a href="fr/technology.html">Comment ça marche</a> · <a href="fr/thesis.html">Où cela mène</a> · <a href="fr/library.html">Bibliothèque</a> · <a href="fr/whitepaper.html">Livre blanc</a> · <a href="fr/contribute.html">Contribuer</a> · <a href="fr/log.html">Journal</a></nav></noscript>
 
 <main id="main">
 
 <section class="band-top" aria-labelledby="page-title">
   <div class="sky" data-sky="band" aria-hidden="true"></div>
-  <div class="art" aria-hidden="true"><canvas class="bio" data-piece="orbis" data-seed="11"></canvas></div>
+  <div class="art" aria-hidden="true"><canvas class="fig" data-fig="orbis"></canvas></div>
   <div class="wrap">
     <p class="eyebrow"><span>L'Orbis</span><span class="sep" aria-hidden="true"></span><span>VI</span><span class="st st-idea">idée</span></p>
     <h1 id="page-title">Des machines qui partagent, prêtent, paient, <em>et vérifient le travail les unes des autres.</em></h1>
@@ -77,9 +79,11 @@
       </ol>
     </div>
     <div class="orb-whose reveal">
-      <div><h3>Pas à nous</h3><p>Chaque pièce existe. Les constructions reproductibles (<a href="fr/library.html#e08">Lamb et Zacchiroli</a> ; <a href="fr/library.html#e09">Malka et al.</a>). Les programmes stockés sous l'empreinte de ce qu'ils sont (<a href="fr/library.html#e01">le Nix de Dolstra</a>, <a href="fr/library.html#e15">IPFS</a>). Les canaux de paiement (<a href="fr/library.html#d09">le Lightning Network</a>). Les marchés du temps de calcul, depuis <a href="fr/library.html#f12">Sutherland en 1968</a>, et le calcul bénévole (<a href="fr/library.html#f10">BOINC</a>). La comparaison des résultats de construction entre plusieurs constructeurs (<a href="fr/library.html#f08">Trustix</a>), et la vérification d'un calcul sans le refaire (<a href="fr/library.html#f02">Walfish et Blumberg</a>).</p></div>
+      <div><h3>Pas à nous</h3><p>Chaque pièce existe.</p>
+<details class="how"><summary>Comment ?</summary><div class="how-body"><p>Les constructions reproductibles (<a href="fr/library.html#e08">Lamb et Zacchiroli</a> ; <a href="fr/library.html#e09">Malka et al.</a>). Les programmes stockés sous l'empreinte de ce qu'ils sont (<a href="fr/library.html#e01">le Nix de Dolstra</a>, <a href="fr/library.html#e15">IPFS</a>). Les canaux de paiement (<a href="fr/library.html#d09">le Lightning Network</a>). Les marchés du temps de calcul, depuis <a href="fr/library.html#f12">Sutherland en 1968</a>, et le calcul bénévole (<a href="fr/library.html#f10">BOINC</a>). La comparaison des résultats de construction entre plusieurs constructeurs (<a href="fr/library.html#f08">Trustix</a>), et la vérification d'un calcul sans le refaire (<a href="fr/library.html#f02">Walfish et Blumberg</a>).</p></div></details></div>
       <div><h3>À nous</h3><p>Les placer sous un système d'exploitation dont tout l'état est un texte qu'un agent peut lire, modifier en une seule transaction et annuler. Un correctif, un Monde ou une tâche de construction sont alors le même genre de chose : une description qui peut être partagée, construite, vérifiée et payée. <span class="st st-idea">idée</span></p></div>
-      <div><h3>Non résolu</h3><p>Une construction reproductible ne prouve pas qu'une machine a fait le travail. Deux empreintes qui concordent disent que la réponse est juste, pas qui l'a calculée : un constructeur peut copier la réponse d'un autre, ou la récupérer dans un cache, et être payé pour un travail qu'il n'a jamais fait. Un même propriétaire peut aussi se faire passer pour de nombreux constructeurs (<a href="fr/library.html#j06">l'attaque Sybil</a>). C'est une question ouverte.</p></div>
+      <div><h3>Non résolu</h3><p>Une construction reproductible ne prouve pas qu'une machine a fait le travail.</p>
+<details class="how"><summary>Comment ?</summary><div class="how-body"><p>Deux empreintes qui concordent disent que la réponse est juste, pas qui l'a calculée : un constructeur peut copier la réponse d'un autre, ou la récupérer dans un cache, et être payé pour un travail qu'il n'a jamais fait. Un même propriétaire peut aussi se faire passer pour de nombreux constructeurs (<a href="fr/library.html#j06">l'attaque Sybil</a>). C'est une question ouverte.</p></div></details></div>
     </div>
   </div>
 </section>
@@ -95,7 +99,8 @@
     <div class="steps-3">
       <article class="reveal"><span class="k">Entièrement décrite</span><p>Une construction Nix est une dérivation : les sources, outils, options et dépendances exacts, chacun figé par son hash. Rien de ce que la construction peut utiliser n'est laissé sous silence.</p></article>
       <article class="reveal"><span class="k">Scellée</span><p>Elle tourne dans un bac à sable sans réseau et sans vue sur la machine au-delà de ses entrées déclarées. Les propres fichiers du constructeur ne peuvent pas s'y glisser, et ses particularités, pour la plupart, non plus.</p></article>
-      <article class="reveal"><span class="k">Comparable</span><p>Sa sortie aboutit à un chemin nommé d'après le hash de ces entrées. Une seconde machine à qui l'on donne la même dérivation devrait produire le même contenu, et c'est le cas pour la plus grande partie de nixpkgs. Si deux résultats diffèrent, soit la construction n'est pas déterministe, soit l'un des constructeurs se trompe ; il faut une troisième reconstruction pour trancher, et aucun des deux résultats n'est utilisé d'ici là.</p></article>
+      <article class="reveal"><span class="k">Comparable</span><p>Sa sortie aboutit à un chemin nommé d'après le hash de ces entrées.</p>
+<details class="how"><summary>Comment ?</summary><div class="how-body"><p>Une seconde machine à qui l'on donne la même dérivation devrait produire le même contenu, et c'est le cas pour la plus grande partie de nixpkgs. Si deux résultats diffèrent, soit la construction n'est pas déterministe, soit l'un des constructeurs se trompe ; il faut une troisième reconstruction pour trancher, et aucun des deux résultats n'est utilisé d'ici là.</p></div></details></article>
     </div>
     <p class="intro reveal" data-gap="4">Il y a donc moins à croire sur parole : tout résultat peut être vérifié en le reconstruisant, vous-même ou par une seconde machine, et en comparant les hashs. Tout vérifier coûte autant que tout construire ; vérifier un échantillon laisse le reste à la confiance. Restent aussi à croire sur parole, quoi que l'on vérifie : les sources de la dérivation, nixpkgs, et l'indépendance des vérificateurs.</p>
     <code class="check reveal">nix build --rebuild nixpkgs#hello   # builds it again and compares with the result you already have</code>
@@ -124,7 +129,8 @@
     <div class="split">
       <div class="reveal">
         <p class="body">Vos propres machines passent en premier : le portable demande au nœud domestique, gratuitement. Quand aucune des vôtres n'est libre, il loue celle d'un inconnu le temps d'une tâche. Quand les vôtres sont inactives, elles peuvent être louées à leur tour, dans des limites que vous fixez : heures, puissance, température, types de travail.</p>
-        <p class="body" data-gap="s">Comme l'unité de travail est une dérivation et l'unité de paiement un paiement Lightning, il n'y a pas de compte chez nous. Il vous faut un portefeuille Lightning avec des canaux ouverts, et un moyen de trouver des constructeurs, qui n'est pas conçu. Le prix est ce dont acheteurs et vendeurs conviennent ; le système ne fait que rendre le travail vérifiable et le paiement immédiat.</p>
+        <p class="body" data-gap="s">Comme l'unité de travail est une dérivation et l'unité de paiement un paiement Lightning, il n'y a pas de compte chez nous.</p>
+        <details class="how"><summary>Comment ?</summary><div class="how-body"><p>Il vous faut un portefeuille Lightning avec des canaux ouverts, et un moyen de trouver des constructeurs, qui n'est pas conçu. Le prix est ce dont acheteurs et vendeurs conviennent ; le système ne fait que rendre le travail vérifiable et le paiement immédiat.</p></div></details>
       </div>
       <ul class="statlist reveal">
         <li><span>Vos machines construisent les unes pour les autres</span><span class="st st-plan">prévu · à la main aujourd'hui</span></li>

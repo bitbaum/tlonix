@@ -34,8 +34,10 @@
 <script src="js/astro.js"></script>
 <script src="js/theme.js"></script>
 <script>document.documentElement.classList.replace("no-js", "js")</script>
+<script src="js/vendor/langkit-format.js" defer></script>
 <script src="de/messages.js" defer></script>
 <script src="js/common.js" defer></script>
+<script src="/account/loader.js" defer></script>
 <script src="js/music.js" defer></script>
 <script src="js/sky-spec.js" defer></script>
 <script src="js/molecules-data.js" defer></script>
@@ -43,16 +45,16 @@
 <script src="js/place.js" defer></script>
 <script src="js/sky-data.js" defer></script>
 <script src="js/sky.js" defer></script>
-<script src="js/bio.js" defer></script>
+<script src="js/figures.js" defer></script>
 </head>
 <body>
-<noscript><nav class="wrap noscript-nav" aria-label="Seiten"><a href="de/index.html">Übersicht</a> · <a href="de/sky.html">Der Himmel</a> · <a href="de/worlds.html">Welten</a> · <a href="de/guide.html">Der Guide</a> · <a href="de/hardware.html">Hardware</a> · <a href="de/spiral.html">Die Spirale</a> · <a href="de/technology.html">So funktioniert es</a> · <a href="de/whitepaper.html">Whitepaper</a> · <a href="de/manual.html">Handbuch</a> · <a href="de/glossary.html">Glossar</a> · <a href="de/mission.html">Mission</a> · <a href="de/thesis.html">Wohin es geht</a> · <a href="de/library.html">Bibliothek</a> · <a href="de/install.html">Installieren</a> · <a href="de/contribute.html">Mitmachen</a> · <a href="de/log.html">Logbuch</a></nav></noscript>
+<noscript><nav class="wrap noscript-nav" aria-label="Seiten"><a href="de/index.html">Übersicht</a> · <a href="de/sky.html">Der Himmel</a> · <a href="de/worlds.html">Welten</a> · <a href="de/spiral.html">Die Spirale</a> · <a href="de/install.html">Installieren</a> · <a href="de/guide.html">Virgil, der Guide</a> · <a href="de/manual.html">Handbuch</a> · <a href="de/hardware.html">Hardware</a> · <a href="de/mission.html">Mission und Fahrplan</a> · <a href="de/technology.html">Wie es funktioniert</a> · <a href="de/thesis.html">Wohin das führt</a> · <a href="de/library.html">Bibliothek</a> · <a href="de/whitepaper.html">Whitepaper</a> · <a href="de/contribute.html">Mitmachen</a> · <a href="de/log.html">Logbuch</a></nav></noscript>
 
 <main id="main">
 
 <section class="band-top" aria-labelledby="page-title">
   <div class="sky" data-sky="band" aria-hidden="true"></div>
-  <div class="art" aria-hidden="true"><canvas class="bio" data-piece="orbis" data-seed="11"></canvas></div>
+  <div class="art" aria-hidden="true"><canvas class="fig" data-fig="orbis"></canvas></div>
   <div class="wrap">
     <p class="eyebrow"><span>Der Orbis</span><span class="sep" aria-hidden="true"></span><span>VI</span><span class="st st-idea">Idee</span></p>
     <h1 id="page-title">Rechner, die teilen, leihen, zahlen <em>und gegenseitig ihre Arbeit prüfen.</em></h1>
@@ -77,9 +79,11 @@
       </ol>
     </div>
     <div class="orb-whose reveal">
-      <div><h3>Nicht unser</h3><p>Jedes Teil existiert. Reproduzierbare Builds (<a href="de/library.html#e08">Lamb und Zacchiroli</a>; <a href="de/library.html#e09">Malka et al.</a>). Programme, die unter dem Fingerabdruck dessen gespeichert sind, was sie sind (<a href="de/library.html#e01">Dolstras Nix</a>, <a href="de/library.html#e15">IPFS</a>). Zahlungskanäle (<a href="de/library.html#d09">das Lightning Network</a>). Märkte für Rechenzeit, seit <a href="de/library.html#f12">Sutherland 1968</a>, und freiwilliges Rechnen (<a href="de/library.html#f10">BOINC</a>). Build-Ergebnisse über Builder hinweg vergleichen (<a href="de/library.html#f08">Trustix</a>) und eine Berechnung prüfen, ohne sie zu wiederholen (<a href="de/library.html#f02">Walfish und Blumberg</a>).</p></div>
+      <div><h3>Nicht unser</h3><p>Jedes Teil existiert.</p>
+<details class="how"><summary>Wie?</summary><div class="how-body"><p>Reproduzierbare Builds (<a href="de/library.html#e08">Lamb und Zacchiroli</a>; <a href="de/library.html#e09">Malka et al.</a>). Programme, die unter dem Fingerabdruck dessen gespeichert sind, was sie sind (<a href="de/library.html#e01">Dolstras Nix</a>, <a href="de/library.html#e15">IPFS</a>). Zahlungskanäle (<a href="de/library.html#d09">das Lightning Network</a>). Märkte für Rechenzeit, seit <a href="de/library.html#f12">Sutherland 1968</a>, und freiwilliges Rechnen (<a href="de/library.html#f10">BOINC</a>). Build-Ergebnisse über Builder hinweg vergleichen (<a href="de/library.html#f08">Trustix</a>) und eine Berechnung prüfen, ohne sie zu wiederholen (<a href="de/library.html#f02">Walfish und Blumberg</a>).</p></div></details></div>
       <div><h3>Unser</h3><p>Sie unter ein Betriebssystem zu stellen, dessen ganzer Zustand ein Text ist, den ein Agent lesen, in einer einzigen Transaktion verändern und rückgängig machen kann. Eine Reparatur, eine Welt oder ein Build-Auftrag ist dann dieselbe Art von Ding: eine Beschreibung, die sich teilen, bauen, prüfen und bezahlen lässt. <span class="st st-idea">Idee</span></p></div>
-      <div><h3>Ungelöst</h3><p>Ein reproduzierbarer Build ist kein Beweis, dass ein Rechner die Arbeit gemacht hat. Zwei übereinstimmende Fingerabdrücke sagen, dass die Antwort richtig ist, nicht, wer sie berechnet hat: Ein Builder kann die Antwort eines anderen kopieren oder sie aus einem Cache holen und für Arbeit bezahlt werden, die er nie gemacht hat. Ein einzelner Besitzer kann sich auch als viele Builder ausgeben (<a href="de/library.html#j06">der Sybil-Angriff</a>). Das ist offen.</p></div>
+      <div><h3>Ungelöst</h3><p>Ein reproduzierbarer Build ist kein Beweis, dass ein Rechner die Arbeit gemacht hat.</p>
+<details class="how"><summary>Wie?</summary><div class="how-body"><p>Zwei übereinstimmende Fingerabdrücke sagen, dass die Antwort richtig ist, nicht, wer sie berechnet hat: Ein Builder kann die Antwort eines anderen kopieren oder sie aus einem Cache holen und für Arbeit bezahlt werden, die er nie gemacht hat. Ein einzelner Besitzer kann sich auch als viele Builder ausgeben (<a href="de/library.html#j06">der Sybil-Angriff</a>). Das ist offen.</p></div></details></div>
     </div>
   </div>
 </section>
@@ -95,7 +99,8 @@
     <div class="steps-3">
       <article class="reveal"><span class="k">Vollständig beschrieben</span><p>Ein Nix-Build ist eine Derivation: die genauen Quellen, Werkzeuge, Flags und Abhängigkeiten, jede per Hash festgehalten. Nichts, was der Build verwenden darf, bleibt ungesagt.</p></article>
       <article class="reveal"><span class="k">Versiegelt</span><p>Er läuft in einer Sandbox ohne Netzwerk und ohne Blick auf den Rechner jenseits seiner deklarierten Eingaben. Die eigenen Dateien des Builders können nicht hineinsickern, und seine Eigenheiten meistens auch nicht.</p></article>
-      <article class="reveal"><span class="k">Vergleichbar</span><p>Seine Ausgabe landet unter einem Pfad, der nach dem Hash dieser Eingaben benannt ist. Ein zweiter Rechner, der dieselbe Derivation erhält, sollte denselben Inhalt erzeugen, und für den Grossteil von nixpkgs tut er das. Unterscheiden sich zwei Ergebnisse, ist entweder der Build nicht deterministisch oder ein Builder liegt falsch; um das zu klären, braucht es einen dritten Neubau, und bis dahin wird keines der beiden Ergebnisse verwendet.</p></article>
+      <article class="reveal"><span class="k">Vergleichbar</span><p>Seine Ausgabe landet unter einem Pfad, der nach dem Hash dieser Eingaben benannt ist.</p>
+<details class="how"><summary>Wie?</summary><div class="how-body"><p>Ein zweiter Rechner, der dieselbe Derivation erhält, sollte denselben Inhalt erzeugen, und für den Grossteil von nixpkgs tut er das. Unterscheiden sich zwei Ergebnisse, ist entweder der Build nicht deterministisch oder ein Builder liegt falsch; um das zu klären, braucht es einen dritten Neubau, und bis dahin wird keines der beiden Ergebnisse verwendet.</p></div></details></article>
     </div>
     <p class="intro reveal" data-gap="4">Man muss also weniger vertrauen: Jedes Ergebnis lässt sich prüfen, indem man es noch einmal baut, selbst oder durch einen zweiten Rechner, und die Hashes vergleicht. Alles zu prüfen kostet so viel, wie alles zu bauen; nur eine Stichprobe zu prüfen, lässt den Rest auf Vertrauen beruhen. Ebenfalls vertraut, egal was geprüft wird: den Quellen der Derivation, nixpkgs und der Unabhängigkeit der Prüfer.</p>
     <code class="check reveal">nix build --rebuild nixpkgs#hello   # builds it again and compares with the result you already have</code>
@@ -124,7 +129,8 @@
     <div class="split">
       <div class="reveal">
         <p class="body">Deine eigenen Rechner kommen zuerst: Der Laptop fragt den Heimknoten, kostenlos. Wenn keiner deiner Rechner frei ist, mietet er den eines Fremden für die Dauer eines Auftrags. Wenn deine im Leerlauf sind, können sie ihrerseits gemietet werden, innerhalb von Grenzen, die du setzt: Stunden, Strom, Temperatur, welche Arten von Arbeit.</p>
-        <p class="body" data-gap="s">Weil die Einheit der Arbeit eine Derivation ist und die Einheit der Zahlung eine Lightning-Zahlung, gibt es bei uns kein Konto. Du brauchst eine Lightning-Wallet mit offenen Kanälen und einen Weg, Builder zu finden, der noch nicht entworfen ist. Der Preis ist das, worauf sich Käufer und Verkäufer einigen; das System macht nur die Arbeit prüfbar und die Zahlung sofort.</p>
+        <p class="body" data-gap="s">Weil die Einheit der Arbeit eine Derivation ist und die Einheit der Zahlung eine Lightning-Zahlung, gibt es bei uns kein Konto.</p>
+        <details class="how"><summary>Wie?</summary><div class="how-body"><p>Du brauchst eine Lightning-Wallet mit offenen Kanälen und einen Weg, Builder zu finden, der noch nicht entworfen ist. Der Preis ist das, worauf sich Käufer und Verkäufer einigen; das System macht nur die Arbeit prüfbar und die Zahlung sofort.</p></div></details>
       </div>
       <ul class="statlist reveal">
         <li><span>Deine Rechner bauen füreinander</span><span class="st st-plan">geplant · heute von Hand</span></li>

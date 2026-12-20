@@ -34,8 +34,10 @@
 <script src="js/astro.js"></script>
 <script src="js/theme.js"></script>
 <script>document.documentElement.classList.replace("no-js", "js")</script>
+<script src="js/vendor/langkit-format.js" defer></script>
 <script src="fr/messages.js" defer></script>
 <script src="js/common.js" defer></script>
+<script src="/account/loader.js" defer></script>
 <script src="js/music.js" defer></script>
 <script src="js/sky-spec.js" defer></script>
 <script src="js/molecules-data.js" defer></script>
@@ -45,7 +47,7 @@
 <script src="js/sky.js" defer></script>
 </head>
 <body class="sky-page">
-<noscript><nav class="wrap noscript-nav" aria-label="Pages"><a href="fr/index.html">Aperçu</a> · <a href="fr/worlds.html">Mondes</a> · <a href="fr/guide.html">Le guide</a> · <a href="fr/hardware.html">Matériel</a> · <a href="fr/orbis.html">L'Orbis</a> · <a href="fr/spiral.html">La spirale</a> · <a href="fr/technology.html">Fonctionnement</a> · <a href="fr/whitepaper.html">Livre blanc</a> · <a href="fr/manual.html">Manuel</a> · <a href="fr/glossary.html">Glossaire</a> · <a href="fr/mission.html">Mission</a> · <a href="fr/thesis.html">Où cela mène</a> · <a href="fr/library.html">Bibliothèque</a> · <a href="fr/install.html">Installer</a> · <a href="fr/contribute.html">Contribuer</a> · <a href="fr/log.html">Journal</a></nav></noscript>
+<noscript><nav class="wrap noscript-nav" aria-label="Pages"><a href="fr/index.html">Vue d'ensemble</a> · <a href="fr/worlds.html">Mondes</a> · <a href="fr/spiral.html">La spirale</a> · <a href="fr/install.html">Installer</a> · <a href="fr/guide.html">Virgil, le guide</a> · <a href="fr/manual.html">Manuel</a> · <a href="fr/hardware.html">Matériel</a> · <a href="fr/mission.html">Mission et feuille de route</a> · <a href="fr/technology.html">Comment ça marche</a> · <a href="fr/thesis.html">Où cela mène</a> · <a href="fr/orbis.html">L'Orbis</a> · <a href="fr/library.html">Bibliothèque</a> · <a href="fr/whitepaper.html">Livre blanc</a> · <a href="fr/contribute.html">Contribuer</a> · <a href="fr/log.html">Journal</a></nav></noscript>
 
 <main id="main">
 
@@ -54,7 +56,8 @@
   <div class="wrap stage-words">
     <p class="eyebrow"><span>Le ciel</span><span class="sep" aria-hidden="true"></span><span>Calculé</span></p>
     <h1 id="page-title">Voici le ciel au-dessus de vous, <em>calculé pour maintenant.</em></h1>
-    <p class="lede">Chaque étoile visible à l'œil nu, les cinq planètes brillantes, le Soleil et la Lune, calculés pour votre lieu et cette minute. Le lieu est déduit de votre fuseau horaire ; indiquez votre ville pour avoir votre propre ciel.</p>
+    <p class="lede">Votre bureau montre le ciel réel au-dessus de vous, parce qu'un ordinateur devrait savoir où et quand il est.</p>
+    <details class="how"><summary>Comment ?</summary><div class="how-body"><p>Chaque étoile visible à l'œil nu, les cinq planètes brillantes, le Soleil et la Lune, calculés pour votre lieu et cette minute. Le lieu est déduit de votre fuseau horaire ; indiquez votre ville pour avoir votre propre ciel.</p></div></details>
   </div>
   <div class="stage-foot">
     <a class="stage-cue" href="fr/sky.html#page-title"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v13M6.5 12.5 12 18l5.5-5.5"/></svg><span>Votre ciel, calculé pour maintenant</span></a>
@@ -81,7 +84,8 @@
     <p class="intro reveal">Tout ce que vous voyez ci-dessus est calculé dans votre navigateur à partir de votre horloge et de votre fuseau horaire. Une version plus simple de ce ciel est le fond d'écran du bureau <span data-os></span>, sur le portable de référence depuis le 2026-12-18.</p>
     <details class="how reveal"><summary>Comment ?</summary><div class="how-body"><p>Votre navigateur connaît l'heure et votre fuseau horaire. À partir de ces deux données, les vieilles formules de l'astronomie donnent la position du Soleil, de la Lune, des planètes et de chaque étoile au-dessus de votre horizon pour cette minute. Le catalogue d'étoiles vient du dossier même de ce site ; la météo est la seule chose demandée à un serveur, comme l'explique la partie suivante.</p><p class="eg"><span class="label">Exemple</span> à 22 h 30 à Zurich en décembre, Orion se trouve au sud-est. À la même minute à Sydney, il est huit heures et demie du matin, et les étoiles ont disparu.</p><p class="how-ask"><a href="fr/glossary.html" class="ask-link" data-ask="How is the sky on this page computed?">Interroger <span data-guide-name>Virgil</span> à ce sujet</a></p></div></details>
     <div class="doors">
-      <div class="door reveal"><span class="dn">Étoiles et planètes</span><h3>Où elles se trouvent ce soir</h3><p>Les 9 096 étoiles du Yale Bright Star Catalogue, jusqu'à la magnitude 6,5 environ, chacune dans sa couleur, et les figures des 88 constellations. Chacune se tient à sa hauteur au-dessus de votre horizon et dans sa direction pour cette minute. Le ciel tourne d'un quart de degré par minute autour du pôle, et celui-ci aussi.</p></div>
+      <div class="door reveal"><span class="dn">Étoiles et planètes</span><h3>Où elles se trouvent ce soir</h3><p>Les 9 096 étoiles du Yale Bright Star Catalogue, jusqu'à la magnitude 6,5 environ, chacune dans sa couleur, et les figures des 88 constellations.</p>
+<details class="how"><summary>Comment ?</summary><div class="how-body"><p>Chacune se tient à sa hauteur au-dessus de votre horizon et dans sa direction pour cette minute. Le ciel tourne d'un quart de degré par minute autour du pôle, et celui-ci aussi.</p></div></details></div>
       <div class="door reveal"><span class="dn">La Lune</span><h3>Sa phase et sa place</h3><p>La part éclairée, et de quel côté, découle de l'angle entre elle et le Soleil aujourd'hui. Sa place est calculée telle qu'on la voit depuis l'endroit où vous êtes, à un dixième de degré près ; le visage est notre propre peinture.</p></div>
       <div class="door reveal"><span class="dn">La Voie lactée</span><h3>Le long du vrai plan</h3><p>La bande suit le plan de notre galaxie tel qu'il se tient au-dessus de vous en ce moment : haute et brillante par une nuit d'été, basse et pâle en hiver, avec la Grande Faille à peu près là où elle est ; la poussière plus fine est inventée.</p></div>
       <div class="door reveal"><span class="dn">Météo</span><h3>La météo du dehors</h3><p>Les nuages, la pluie, la neige et le brouillard viennent d'un service de prévisions pour la zone où vous vous trouvez, interrogé par le propre serveur de ce site. Vous pouvez choisir une autre météo dans le dock ; la vraie n'est jamais qu'à une touche.</p></div>
@@ -101,7 +105,8 @@
       <li><b>La Voie lactée à partir des coordonnées galactiques.</b><span>Tous les quelques pixels, la page calcule la latitude et la longitude galactiques, rend la bande plus brillante près du plan et vers le centre dans le Sagittaire, et ajoute du bruit pour ses nuées et ses poussières. Le grain de ses étoiles non résolues est illustratif : des points semés dans la bande, plus pâles que toute étoile réelle dessinée.</span></li>
       <li><b>La lumière de la page suit le Soleil.</b><span>Au-dessus de quatre degrés, c'est le jour ; jusqu'à douze degrés sous l'horizon, l'aube ou le crépuscule ; en dessous, la nuit. Les couleurs de ce site, et celles du bureau, changent au même moment.</span></li>
     </ol>
-    <p class="body reveal" data-gap="s">Sur le bureau, une version plus simple du même travail est faite en QML et dans un unique fragment shader, à la pleine résolution de l'écran. Elle diffère : une autre série pour le Soleil, une Lune placée d'après sa phase au lieu d'être calculée (jusqu'à 30° de sa vraie place), le lieu fixé à Zurich, et une projection schématique. On l'amène à la précision du site. <code>Sky.qml</code> calcule les positions, <code>sky.frag</code> peint la lumière, les nuages et la forêt. Le <a href="fr/manual.html#sky">manuel</a> montre comment en rendre n'importe quel instant.</p>
+    <p class="body reveal" data-gap="s">Sur le bureau, une version plus simple du même travail est faite en QML et dans un unique fragment shader, à la pleine résolution de l'écran.</p>
+    <details class="how reveal"><summary>Comment ?</summary><div class="how-body"><p>Elle diffère : une autre série pour le Soleil, une Lune placée d'après sa phase au lieu d'être calculée (jusqu'à 30° de sa vraie place), le lieu fixé à Zurich, et une projection schématique. On l'amène à la précision du site. <code>Sky.qml</code> calcule les positions, <code>sky.frag</code> peint la lumière, les nuages et la forêt. Le <a href="fr/manual.html#sky">manuel</a> montre comment en rendre n'importe quel instant.</p></div></details>
   </div>
 </section>
 

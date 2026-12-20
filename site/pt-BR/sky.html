@@ -34,8 +34,10 @@
 <script src="js/astro.js"></script>
 <script src="js/theme.js"></script>
 <script>document.documentElement.classList.replace("no-js", "js")</script>
+<script src="js/vendor/langkit-format.js" defer></script>
 <script src="pt-BR/messages.js" defer></script>
 <script src="js/common.js" defer></script>
+<script src="/account/loader.js" defer></script>
 <script src="js/music.js" defer></script>
 <script src="js/sky-spec.js" defer></script>
 <script src="js/molecules-data.js" defer></script>
@@ -45,7 +47,7 @@
 <script src="js/sky.js" defer></script>
 </head>
 <body class="sky-page">
-<noscript><nav class="wrap noscript-nav" aria-label="Páginas"><a href="pt-BR/index.html">Visão geral</a> · <a href="pt-BR/worlds.html">Mundos</a> · <a href="pt-BR/guide.html">O guia</a> · <a href="pt-BR/hardware.html">Hardware</a> · <a href="pt-BR/orbis.html">O Orbis</a> · <a href="pt-BR/spiral.html">A espiral</a> · <a href="pt-BR/technology.html">Como funciona</a> · <a href="pt-BR/whitepaper.html">White paper</a> · <a href="pt-BR/manual.html">Manual</a> · <a href="pt-BR/glossary.html">Glossário</a> · <a href="pt-BR/mission.html">Missão</a> · <a href="pt-BR/thesis.html">Para onde isto vai</a> · <a href="pt-BR/library.html">Biblioteca</a> · <a href="pt-BR/install.html">Instalar</a> · <a href="pt-BR/contribute.html">Contribuir</a> · <a href="pt-BR/log.html">Registro</a></nav></noscript>
+<noscript><nav class="wrap noscript-nav" aria-label="Páginas"><a href="pt-BR/index.html">Visão geral</a> · <a href="pt-BR/worlds.html">Mundos</a> · <a href="pt-BR/spiral.html">A espiral</a> · <a href="pt-BR/install.html">Instalar</a> · <a href="pt-BR/guide.html">Virgil, o guia</a> · <a href="pt-BR/manual.html">Manual</a> · <a href="pt-BR/hardware.html">Hardware</a> · <a href="pt-BR/mission.html">Missão e roteiro</a> · <a href="pt-BR/technology.html">Como funciona</a> · <a href="pt-BR/thesis.html">Para onde isto vai</a> · <a href="pt-BR/orbis.html">O Orbis</a> · <a href="pt-BR/library.html">Biblioteca</a> · <a href="pt-BR/whitepaper.html">White paper</a> · <a href="pt-BR/contribute.html">Contribuir</a> · <a href="pt-BR/log.html">Registro</a></nav></noscript>
 
 <main id="main">
 
@@ -54,7 +56,8 @@
   <div class="wrap stage-words">
     <p class="eyebrow"><span>O céu</span><span class="sep" aria-hidden="true"></span><span>Calculado</span></p>
     <h1 id="page-title">Este é o céu acima de você, <em>calculado para agora.</em></h1>
-    <p class="lede">Cada estrela que o olho consegue ver, os cinco planetas brilhantes, o Sol e a Lua, calculados para o seu lugar e para este minuto. O lugar é estimado a partir do seu fuso horário; defina a sua cidade para ver o seu próprio céu.</p>
+    <p class="lede">A sua área de trabalho mostra o céu real sobre você, porque um computador deve saber onde e quando está.</p>
+    <details class="how"><summary>Como?</summary><div class="how-body"><p>Cada estrela que o olho consegue ver, os cinco planetas brilhantes, o Sol e a Lua, calculados para o seu lugar e para este minuto. O lugar é estimado a partir do seu fuso horário; defina a sua cidade para ver o seu próprio céu.</p></div></details>
   </div>
   <div class="stage-foot">
     <a class="stage-cue" href="pt-BR/sky.html#page-title"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v13M6.5 12.5 12 18l5.5-5.5"/></svg><span>O seu céu, calculado para agora</span></a>
@@ -81,7 +84,8 @@
     <p class="intro reveal">Tudo o que você vê acima é calculado no seu navegador a partir do seu relógio e do seu fuso horário. Uma versão mais simples deste céu é o papel de parede da área de trabalho do <span data-os></span>, no laptop de referência desde 2026-12-18.</p>
     <details class="how reveal"><summary>Como?</summary><div class="how-body"><p>O seu navegador sabe a hora e o seu fuso horário. A partir desses dois, as velhas fórmulas da astronomia dão onde o Sol, a Lua, os planetas e cada estrela estão acima do seu horizonte neste minuto. O catálogo de estrelas vem da própria pasta deste site; o tempo é a única coisa pedida a um servidor, como explica a próxima parte.</p><p class="eg"><span class="label">Exemplo</span> às 22:30 em Zurique, em dezembro, Órion está no sudeste. No mesmo minuto em Sydney são oito e meia da manhã, e as estrelas sumiram.</p><p class="how-ask"><a href="pt-BR/glossary.html" class="ask-link" data-ask="How is the sky on this page computed?">Pergunte a <span data-guide-name>Virgil</span> sobre isto</a></p></div></details>
     <div class="doors">
-      <div class="door reveal"><span class="dn">Estrelas e planetas</span><h3>Onde estão hoje à noite</h3><p>Todas as 9.096 estrelas do Yale Bright Star Catalogue, até cerca da magnitude 6,5, cada uma com a sua cor, e as figuras de linhas de todas as 88 constelações. Cada uma está na sua altura acima do seu horizonte e na sua direção da bússola para este minuto. O céu gira um quarto de grau por minuto em torno do polo, e este também.</p></div>
+      <div class="door reveal"><span class="dn">Estrelas e planetas</span><h3>Onde estão hoje à noite</h3><p>Todas as 9.096 estrelas do Yale Bright Star Catalogue, até cerca da magnitude 6,5, cada uma com a sua cor, e as figuras de linhas de todas as 88 constelações.</p>
+<details class="how"><summary>Como?</summary><div class="how-body"><p>Cada uma está na sua altura acima do seu horizonte e na sua direção da bússola para este minuto. O céu gira um quarto de grau por minuto em torno do polo, e este também.</p></div></details></div>
       <div class="door reveal"><span class="dn">A Lua</span><h3>A sua fase e posição</h3><p>Quanto dela está iluminado, e de que lado, decorre do ângulo entre ela e o Sol hoje. A sua posição é calculada como vista de onde você está, com precisão de um décimo de grau; o rosto é uma pintura nossa.</p></div>
       <div class="door reveal"><span class="dn">A Via Láctea</span><h3>Ao longo do plano real</h3><p>A faixa segue o plano da nossa galáxia como ele está sobre você agora: alta e brilhante numa noite de verão, baixa e tênue no inverno, com a Grande Fenda mais ou menos onde ela está; a poeira mais fina é inventada.</p></div>
       <div class="door reveal"><span class="dn">Tempo</span><h3>O tempo lá fora</h3><p>Nuvens, chuva, neve e neblina vêm de um serviço de previsão para a área onde você está, consultado pelo próprio servidor deste site. Você pode escolher outro tempo na barra; o real está sempre a um toque de distância.</p></div>
@@ -101,7 +105,8 @@
       <li><b>A Via Láctea a partir de coordenadas galácticas.</b><span>A cada poucos pixels a página calcula a latitude e a longitude galácticas, deixa a faixa mais brilhante perto do plano e em direção ao centro, em Sagitário, e acrescenta ruído para as suas nuvens e a sua poeira. O granulado das suas estrelas não resolvidas é ilustrativo: pontos espalhados na faixa, mais tênues do que qualquer estrela real desenhada.</span></li>
       <li><b>A luz da página segue o Sol.</b><span>Acima de quatro graus é dia; até doze abaixo do horizonte, aurora ou crepúsculo; abaixo disso, noite. As cores deste site, e da área de trabalho, mudam no mesmo instante.</span></li>
     </ol>
-    <p class="body reveal" data-gap="s">Na área de trabalho, uma versão mais simples do mesmo trabalho é feita em QML e em um único fragment shader, na resolução total da tela. Ela é diferente: outra série para o Sol, uma Lua posicionada a partir da sua fase em vez de calculada (até 30° da sua posição real), o lugar fixado em Zurique e uma projeção esquemática. Ela está sendo levada à precisão do site. <code>Sky.qml</code> calcula as posições, <code>sky.frag</code> pinta a luz, as nuvens e a floresta. O <a href="pt-BR/manual.html#sky">manual</a> mostra como renderizar qualquer momento a partir dela.</p>
+    <p class="body reveal" data-gap="s">Na área de trabalho, uma versão mais simples do mesmo trabalho é feita em QML e em um único fragment shader, na resolução total da tela.</p>
+    <details class="how reveal"><summary>Como?</summary><div class="how-body"><p>Ela é diferente: outra série para o Sol, uma Lua posicionada a partir da sua fase em vez de calculada (até 30° da sua posição real), o lugar fixado em Zurique e uma projeção esquemática. Ela está sendo levada à precisão do site. <code>Sky.qml</code> calcula as posições, <code>sky.frag</code> pinta a luz, as nuvens e a floresta. O <a href="pt-BR/manual.html#sky">manual</a> mostra como renderizar qualquer momento a partir dela.</p></div></details>
   </div>
 </section>
 

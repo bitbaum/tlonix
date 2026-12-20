@@ -34,8 +34,10 @@
 <script src="js/astro.js"></script>
 <script src="js/theme.js"></script>
 <script>document.documentElement.classList.replace("no-js", "js")</script>
+<script src="js/vendor/langkit-format.js" defer></script>
 <script src="pt-BR/messages.js" defer></script>
 <script src="js/common.js" defer></script>
+<script src="/account/loader.js" defer></script>
 <script src="js/music.js" defer></script>
 <script src="js/sky-spec.js" defer></script>
 <script src="js/molecules-data.js" defer></script>
@@ -49,7 +51,7 @@
 <script src="js/spirals.js" defer></script>
 </head>
 <body>
-<noscript><nav class="wrap noscript-nav" aria-label="Páginas"><a href="pt-BR/index.html">Visão geral</a> · <a href="pt-BR/sky.html">O céu</a> · <a href="pt-BR/worlds.html">Mundos</a> · <a href="pt-BR/guide.html">O guia</a> · <a href="pt-BR/hardware.html">Hardware</a> · <a href="pt-BR/orbis.html">O Orbis</a> · <a href="pt-BR/spiral.html">A espiral</a> · <a href="pt-BR/whitepaper.html">White paper</a> · <a href="pt-BR/manual.html">Manual</a> · <a href="pt-BR/glossary.html">Glossário</a> · <a href="pt-BR/mission.html">Missão</a> · <a href="pt-BR/thesis.html">Para onde isto vai</a> · <a href="pt-BR/library.html">Biblioteca</a> · <a href="pt-BR/install.html">Instalar</a> · <a href="pt-BR/contribute.html">Contribuir</a> · <a href="pt-BR/log.html">Registro</a></nav></noscript>
+<noscript><nav class="wrap noscript-nav" aria-label="Páginas"><a href="pt-BR/index.html">Visão geral</a> · <a href="pt-BR/sky.html">O céu</a> · <a href="pt-BR/worlds.html">Mundos</a> · <a href="pt-BR/spiral.html">A espiral</a> · <a href="pt-BR/install.html">Instalar</a> · <a href="pt-BR/guide.html">Virgil, o guia</a> · <a href="pt-BR/manual.html">Manual</a> · <a href="pt-BR/hardware.html">Hardware</a> · <a href="pt-BR/mission.html">Missão e roteiro</a> · <a href="pt-BR/thesis.html">Para onde isso vai</a> · <a href="pt-BR/orbis.html">O Orbis</a> · <a href="pt-BR/library.html">Biblioteca</a> · <a href="pt-BR/whitepaper.html">Livro branco</a> · <a href="pt-BR/contribute.html">Contribuir</a> · <a href="pt-BR/log.html">Registro</a></nav></noscript>
 
 <main id="main">
 
@@ -147,8 +149,10 @@
     <h2 class="title reveal" id="store-title">Cada volume na estante <span class="soft">sob o nome de como foi feito.</span></h2>
     <div class="split">
       <div class="reveal">
-        <p class="body">Tudo o que o sistema contém vive em <code>/nix/store</code>, um diretório por pacote, e o nome de cada diretório começa com um hash de tudo o que entrou no seu build: o código-fonte, o compilador, as flags, cada dependência, recursivamente. Mude qualquer entrada e o nome muda. Dois pacotes construídos a partir das mesmas entradas têm o mesmo nome em qualquer máquina do mundo.</p>
-        <p class="body" data-gap="s">Essa única regra dá ao sistema a maior parte das suas propriedades. Versões nunca sobrescrevem umas às outras, então uma geração pode apontar exatamente para as partes com que foi construída. Um build pode ser conferido numa segunda máquina comparando nomes e conteúdos. E um resultado construído em outro lugar pode ser baixado em vez de reconstruído, porque o seu nome diz a partir do que ele deveria ter sido construído, e a assinatura do cache garante que foi.</p>
+        <p class="body">Tudo o que o sistema contém vive em <code>/nix/store</code>, um diretório por pacote, e o nome de cada diretório começa com um hash de tudo o que entrou no seu build: o código-fonte, o compilador, as flags, cada dependência, recursivamente.</p>
+        <details class="how"><summary>Como?</summary><div class="how-body"><p>Mude qualquer entrada e o nome muda. Dois pacotes construídos a partir das mesmas entradas têm o mesmo nome em qualquer máquina do mundo.</p></div></details>
+        <p class="body" data-gap="s">Essa única regra dá ao sistema a maior parte das suas propriedades.</p>
+        <details class="how"><summary>Como?</summary><div class="how-body"><p>Versões nunca sobrescrevem umas às outras, então uma geração pode apontar exatamente para as partes com que foi construída. Um build pode ser conferido numa segunda máquina comparando nomes e conteúdos. E um resultado construído em outro lugar pode ser baixado em vez de reconstruído, porque o seu nome diz a partir do que ele deveria ter sido construído, e a assinatura do cache garante que foi.</p></div></details>
     <details class="how reveal"><summary>Como?</summary><div class="how-body"><p>O nome é calculado a partir das entradas antes de qualquer build, então é conhecido de antemão. Se alguma máquina em algum lugar já construiu exatamente essas entradas, o resultado pode ser baixado.</p><p class="eg"><span class="label">Exemplo</span> mude uma flag de build do Firefox, e o diretório dele ganha um nome novo. O Firefox antigo fica onde estava, e a geração que o usava continua a encontrá-lo.</p><p class="how-ask"><a href="pt-BR/glossary.html" class="ask-link" data-ask="What is the Nix store, and why does every package have a hash in its name?">Pergunte a <span data-guide-name>Virgil</span> sobre isto</a></p></div></details>
         <p class="body" data-gap="s">O nixpkgs, a coleção por trás dele, está entre as maiores que existem (<a href="https://repology.org/repositories/statistics">Repology</a>).</p>
       </div>

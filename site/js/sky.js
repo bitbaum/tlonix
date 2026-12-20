@@ -238,7 +238,7 @@ const mulT = (M, v) => [M[0][0] * v[0] + M[1][0] * v[1] + M[2][0] * v[2], M[0][1
     // chrome over it (the header, the music bar). The Moon is never put under any of them.
     function wordBoxes() {
       const fr = far.getBoundingClientRect();
-      const els = [...host.querySelectorAll("h1, .lede, .eyebrow, .stage-ctl, .stage-foot, .cta, .wintro, .hero-line, .hero-sub, .hero-world, .dock")];
+      const els = [...host.querySelectorAll("h1, .lede, .how, .eyebrow, .stage-ctl, .stage-foot, .cta, .wintro, .hero-line, .hero-sub, .hero-world, .dock")];
       if (rich) els.push(...document.querySelectorAll("body > .top .wrap, body > .mpill:not([hidden])"));
       return els.filter((e) => e.offsetParent || getComputedStyle(e).position === "fixed").map((e) => {
         const r = e.getBoundingClientRect();
@@ -487,6 +487,7 @@ const mulT = (M, v) => [M[0][0] * v[0] + M[1][0] * v[1] + M[2][0] * v[2], M[0][1
         zone: molZone,
         clear: (x, y, r) => { let c = Infinity; for (const [ax, ay, ar] of avoidList()) c = Math.min(c, Math.hypot(ax - x, ay - y) - ar - r); return c; },
         unit: () => Math.max(11, Math.min(20, Math.min(W, H) * 0.022)),
+        moon: (x, y, r) => (S.moonAt ? Math.hypot(S.moonAt.x - x, S.moonAt.y - y) - S.moonAt.r - 30 - r : Infinity),
       });
       signal.addEventListener("abort", () => visitors.stop());
     };
@@ -531,12 +532,13 @@ const mulT = (M, v) => [M[0][0] * v[0] + M[1][0] * v[1] + M[2][0] * v[2], M[0][1
         if (p.mag < 1) { const g = c.createRadialGradient(p.x, p.y, 0, p.x, p.y, rad * 5); g.addColorStop(0, rgba(PLANET_RGB[p.n], 0.25 * base)); g.addColorStop(1, rgba(PLANET_RGB[p.n], 0)); c.fillStyle = g; c.fillRect(p.x - rad * 5, p.y - rad * 5, rad * 10, rad * 10); }
         c.fillStyle = rgba(PLANET_RGB[p.n], base); c.beginPath(); c.arc(p.x, p.y, rad, 0, TAU); c.fill();
       }
-      // never brighter than the constellations: bond lines land at their line alpha, atoms at a faint star's
+      // drawn as the figures are: their line alpha, their stars' brightness; by day only when pointed at
       startVisitors();
       if (visitors) {
         visitors.step();
-        const molA = (day ? SKY.mol.dayAlpha : SKY.mol.nightAlpha * smooth(0.2, 0.9, S.dark)) * draw;
-        visitors.paint(c, { alpha: molA, line: day ? INK : SKY.lines.colour, star: day ? INK : SKY.stars.colour, hot: hotName, t });
+        const lineA = (day ? SKY.lines.dayAlpha : SKY.lines.nightAlpha * smooth(SKY.dusk.starsFrom, SKY.dusk.starsFull, S.dark)) * draw;
+        const starA = day ? 0 : S.dim * starOn(2.3) * draw;
+        visitors.paint(c, { lineA, starA, hotLine: (day ? SKY.lines.hotDay : SKY.lines.hotNight) * draw, line: day ? INK : lineCol, star: day ? INK : SKY.stars.colour, hot: hotName, t });
       }
       c.globalAlpha = 1;
     }
@@ -715,7 +717,10 @@ const mulT = (M, v) => [M[0][0] * v[0] + M[1][0] * v[1] + M[2][0] * v[2], M[0][1
         cloudCv.width = cw; cloudCv.height = ch;
         const lit = day ? [246, 248, 252] : [58, 66, 88], shade = day ? [190, 198, 212] : [20, 24, 36];
         for (let j = 0; j < ch; j++) for (let i = 0; i < cw; i++) {
-          const n = fbm(i / 26, j / 15, 7.3, 5), a = smooth(1 - cover - 0.08, 1 - cover + 0.3, n);
+          // the texture is drawn twice side by side as it drifts, so it wraps: column cw is column 0 again.
+          // Two noises a period apart, crossfaded and rescaled so the blend keeps the contrast of either.
+          const u = i / cw, nA = fbm(i / 26, j / 15, 7.3, 5), nB = fbm((i - cw) / 26, j / 15, 7.3, 5);
+          const n = (nA * (1 - u) + nB * u - 0.5) / Math.hypot(1 - u, u) + 0.5, a = smooth(1 - cover - 0.08, 1 - cover + 0.3, n);
           const c = mix(shade, lit, smooth(0.35, 0.8, n) * (1 - j / ch * 0.4)), k = (j * cw + i) * 4;
           img.data[k] = c[0]; img.data[k + 1] = c[1]; img.data[k + 2] = c[2]; img.data[k + 3] = Math.round(a * 255 * (0.55 + 0.45 * (1 - j / ch)));
         }

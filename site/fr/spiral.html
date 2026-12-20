@@ -34,8 +34,10 @@
 <script src="js/astro.js"></script>
 <script src="js/theme.js"></script>
 <script>document.documentElement.classList.replace("no-js", "js")</script>
+<script src="js/vendor/langkit-format.js" defer></script>
 <script src="fr/messages.js" defer></script>
 <script src="js/common.js" defer></script>
+<script src="/account/loader.js" defer></script>
 <script src="js/music.js" defer></script>
 <script src="js/sky-spec.js" defer></script>
 <script src="js/molecules-data.js" defer></script>
@@ -46,7 +48,7 @@
 <script src="js/spirals.js" defer></script>
 </head>
 <body>
-<noscript><nav class="wrap noscript-nav" aria-label="Pages"><a href="fr/index.html">Aperçu</a> · <a href="fr/sky.html">Le ciel</a> · <a href="fr/worlds.html">Mondes</a> · <a href="fr/guide.html">Le guide</a> · <a href="fr/hardware.html">Matériel</a> · <a href="fr/orbis.html">L'Orbis</a> · <a href="fr/technology.html">Fonctionnement</a> · <a href="fr/whitepaper.html">Livre blanc</a> · <a href="fr/manual.html">Manuel</a> · <a href="fr/glossary.html">Glossaire</a> · <a href="fr/mission.html">Mission</a> · <a href="fr/thesis.html">Où cela mène</a> · <a href="fr/library.html">Bibliothèque</a> · <a href="fr/install.html">Installer</a> · <a href="fr/contribute.html">Contribuer</a> · <a href="fr/log.html">Journal</a></nav></noscript>
+<noscript><nav class="wrap noscript-nav" aria-label="Pages"><a href="fr/index.html">Vue d'ensemble</a> · <a href="fr/sky.html">Le ciel</a> · <a href="fr/worlds.html">Mondes</a> · <a href="fr/install.html">Installer</a> · <a href="fr/guide.html">Virgil, le guide</a> · <a href="fr/manual.html">Manuel</a> · <a href="fr/hardware.html">Matériel</a> · <a href="fr/mission.html">Mission et feuille de route</a> · <a href="fr/technology.html">Comment ça marche</a> · <a href="fr/thesis.html">Où cela mène</a> · <a href="fr/orbis.html">L'Orbis</a> · <a href="fr/library.html">Bibliothèque</a> · <a href="fr/whitepaper.html">Livre blanc</a> · <a href="fr/contribute.html">Contribuer</a> · <a href="fr/log.html">Journal</a></nav></noscript>
 
 <main id="main">
 
@@ -56,7 +58,8 @@
   <div class="wrap">
     <p class="eyebrow"><span>La spirale</span><span class="sep" aria-hidden="true"></span><span>Le signe, et d'où il vient</span></p>
     <h1 id="page-title">Un signe qui tourne. <em>Regardez assez longtemps et il s'enfonce.</em></h1>
-    <p class="lede">L'emblème de <span data-os></span> est une pile de disques, chacun plus petit que le précédent, dont les centres parcourent une spirale vers l'intérieur. En tournant, il semble s'enfoncer dans la page, alors que rien n'y bouge, hormis la rotation. Ci-dessous : d'où il vient, ce qu'il représente, et comment il est dessiné, avec le dessin à modifier vous-même.</p>
+    <p class="lede">Le signe est une pile de disques, chacun à l'intérieur du précédent, comme les versions de votre système que <span data-os></span> conserve : c'est pourquoi vous pouvez revenir en arrière.</p>
+    <details class="how"><summary>Comment ?</summary><div class="how-body"><p>L'emblème est une pile de disques, chacun plus petit que le précédent, dont les centres suivent une spirale vers l'intérieur. En tournant, il semble s'enfoncer dans la page, alors que rien n'y bouge hormis la rotation. Ci-dessous : d'où il vient, ce qu'il représente et comment il est dessiné, avec le dessin à modifier vous-même.</p></div></details>
   </div>
 </section>
 
@@ -82,7 +85,8 @@
   <div class="wrap">
     <div class="sh reveal"><span class="n">02</span><span class="t">Ce qu'il représente</span><span class="rule"></span></div>
     <h2 class="title reveal" id="meaning-title">Chaque version de vous, l'une dans l'autre. <span class="soft">La plus récente est la plus profonde.</span></h2>
-    <p class="intro reveal">En termes simples : chaque disque représente une génération, un état complet et numéroté du système, conservé quand le suivant est construit. La plus récente est la plus petite et se trouve le plus à l'intérieur ; les précédentes l'entourent. Revenir en arrière, c'est tourner vers l'extérieur, vers un disque qui est toujours là tant que vous ne faites pas le ménage.</p>
+    <p class="intro reveal">En termes simples : chaque disque représente une génération, un état complet et numéroté du système, conservé quand le suivant est construit.</p>
+    <details class="how reveal"><summary>Comment ?</summary><div class="how-body"><p>La plus récente est la plus petite et se trouve le plus à l'intérieur ; les précédentes l'entourent. Revenir en arrière, c'est tourner vers l'extérieur, vers un disque qui est toujours là tant que vous ne faites pas le ménage.</p></div></details>
     <p class="reveal"><a class="deeper" href="fr/technology.html#generations">Comment fonctionnent les générations</a></p>
   </div>
 </section>
@@ -91,7 +95,8 @@
   <div class="wrap">
     <div class="sh reveal"><span class="n">03</span><span class="t">Comment il est dessiné</span><span class="rule"></span></div>
     <h2 class="title reveal" id="drawing-title">Des cercles, et une règle pour les remplir. <span class="soft">Modifiez-la et regardez.</span></h2>
-    <p class="intro reveal">Tracez un cercle. Tracez-en un plus petit à l'intérieur, son centre légèrement décalé vers un côté ; tournez ce côté de quelques degrés pour le suivant, et recommencez. Remplissez le résultat selon la règle pair-impair : un point situé à l'intérieur d'un nombre impair de cercles est de l'encre, à l'intérieur d'un nombre pair, c'est le fond. Des anneaux d'encre et de fond apparaissent, épais d'un côté et fins de l'autre, et l'œil les lit comme de la profondeur. L'emblème compte douze cercles, la petite marque de l'en-tête huit.</p>
+    <p class="intro reveal">Tracez un cercle. Tracez-en un plus petit à l'intérieur, son centre légèrement décalé vers un côté ; tournez ce côté de quelques degrés pour le suivant, et recommencez.</p>
+    <details class="how reveal"><summary>Comment ?</summary><div class="how-body"><p>Remplissez le résultat selon la règle pair-impair : un point situé à l'intérieur d'un nombre impair de cercles est de l'encre, à l'intérieur d'un nombre pair, c'est le fond. Des anneaux d'encre et de fond apparaissent, épais d'un côté et fins de l'autre, et l'œil les lit comme de la profondeur. L'emblème compte douze cercles, la petite marque de l'en-tête huit.</p></div></details>
     <div class="rr-lab reveal" id="rr-lab">
       <div class="rr rr-show" data-rotorelief aria-hidden="true"></div>
       <div class="rr-ctl">

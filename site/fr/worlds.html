@@ -34,8 +34,10 @@
 <script src="js/astro.js"></script>
 <script src="js/theme.js"></script>
 <script>document.documentElement.classList.replace("no-js", "js")</script>
+<script src="js/vendor/langkit-format.js" defer></script>
 <script src="fr/messages.js" defer></script>
 <script src="js/common.js" defer></script>
+<script src="/account/loader.js" defer></script>
 <script src="js/music.js" defer></script>
 <script src="js/sky-spec.js" defer></script>
 <script src="js/molecules-data.js" defer></script>
@@ -47,7 +49,7 @@
 <script src="js/worlds-stage.js" defer></script>
 </head>
 <body>
-<noscript><nav class="wrap noscript-nav" aria-label="Pages"><a href="fr/index.html">Aperçu</a> · <a href="fr/sky.html">Le ciel</a> · <a href="fr/guide.html">Le guide</a> · <a href="fr/hardware.html">Matériel</a> · <a href="fr/orbis.html">L'Orbis</a> · <a href="fr/spiral.html">La spirale</a> · <a href="fr/technology.html">Fonctionnement</a> · <a href="fr/whitepaper.html">Livre blanc</a> · <a href="fr/manual.html">Manuel</a> · <a href="fr/glossary.html">Glossaire</a> · <a href="fr/mission.html">Mission</a> · <a href="fr/thesis.html">Où cela mène</a> · <a href="fr/library.html">Bibliothèque</a> · <a href="fr/install.html">Installer</a> · <a href="fr/contribute.html">Contribuer</a> · <a href="fr/log.html">Journal</a></nav></noscript>
+<noscript><nav class="wrap noscript-nav" aria-label="Pages"><a href="fr/index.html">Vue d'ensemble</a> · <a href="fr/sky.html">Le ciel</a> · <a href="fr/spiral.html">La spirale</a> · <a href="fr/install.html">Installer</a> · <a href="fr/guide.html">Virgil, le guide</a> · <a href="fr/manual.html">Manuel</a> · <a href="fr/hardware.html">Matériel</a> · <a href="fr/mission.html">Mission et feuille de route</a> · <a href="fr/technology.html">Comment ça marche</a> · <a href="fr/thesis.html">Où cela mène</a> · <a href="fr/orbis.html">L'Orbis</a> · <a href="fr/library.html">Bibliothèque</a> · <a href="fr/whitepaper.html">Livre blanc</a> · <a href="fr/contribute.html">Contribuer</a> · <a href="fr/log.html">Journal</a></nav></noscript>
 
 <main id="main">
 
@@ -57,6 +59,8 @@
   <div class="wintro">
     <p class="eyebrow"><span>Mondes</span><span class="sep" aria-hidden="true"></span><span>IV</span></p>
     <h1 id="page-title">Un monde sous votre ciel. <em>Éclairé par le vrai.</em></h1>
+    <p class="wwhy">Votre ordinateur tout entier est un monde que vous décrivez. Un Monde, ici, en est la petite version, visible : une courte description qui devient un lieu, sous le vrai ciel.</p>
+    <details class="how"><summary>Comment ?</summary><div class="how-body"><p>Chaque Monde ici est un petit programme, écrit par nous, que votre navigateur dessine et que le vrai ciel éclaire ; il en arrive un nouveau chaque jour. Modifier l'un d'eux en le disant vient ensuite, puis faire le vôtre ; les deux sont <span class="st st-plan">prévus</span> et pas encore construits.</p><p>La même façon de travailler modifie déjà l'ordinateur lui-même, pour les réglages, les ambiances et les applications que <span data-guide-name>Virgil</span> connaît : vous le dites, <span data-guide-name>Virgil</span> propose la modification de la description, et vous la gardez ou l'annulez.</p></div></details>
     <p class="wcap"><span class="wtoday" hidden>Le Monde du jour · </span><span class="wcap-line">Une eau immobile qui retient le vrai ciel, étoile pour étoile, sous de vieux sapins ; une fenêtre allumée sur la rive lointaine.</span></p>
   </div>
   <p class="wtag" aria-hidden="true">Lac d'étoiles</p>
@@ -100,8 +104,10 @@
   <div class="wrap">
     <div class="sh reveal"><span class="n">01</span><span class="t">Comment fonctionne un Monde</span><span class="rule"></span><span class="st st-dev">en développement</span></div>
     <h2 class="title reveal" id="how-title">Une terre en bas, et le vrai ciel au-dessus.</h2>
-    <p class="intro reveal">Un Monde est un paysage montré sous le vrai ciel et éclairé par lui. Le ciel est calculé pour votre lieu et votre heure, et la terre prend sa lumière du même soleil et de la même lune : au crépuscule elle se réchauffe, la nuit elle s'assombrit et les choses éclairées commencent à luire, et dans le brouillard elle se fond dans l'air. Sur le bureau, il y aura un Monde par jour, choisi pour vous ; vous pourrez passer à un autre ou apporter le vôtre.</p>
-    <p class="intro reveal">Les huit ci-dessus sont dessinés en direct par la carte graphique de votre navigateur : chaque Monde est un petit programme (un fragment shader) qui prend le ciel calculé comme lumière, si bien que le même code peut tourner sur le bureau, où ce travail est en développement. Choisissez-en un, puis faites glisser l'heure. Les touches fléchées et un balayage passent de l'un à l'autre ; H masque les commandes et F passe en plein écran.</p>
+    <p class="intro reveal">Un Monde est un paysage montré sous le vrai ciel et éclairé par lui.</p>
+    <details class="how reveal"><summary>Comment ?</summary><div class="how-body"><p>Le ciel est calculé pour votre lieu et votre heure, et le paysage prend sa lumière du même soleil et de la même lune : au crépuscule il se réchauffe, la nuit il s'assombrit et les choses qui y sont allumées se mettent à luire, et dans le brouillard il se fond dans l'air. Sur le bureau, il y aura un Monde par jour, choisi pour vous ; vous pourrez passer à un autre ou apporter le vôtre.</p></div></details>
+    <p class="intro reveal">Choisissez-en un, puis faites glisser l'heure. Les touches fléchées et un balayage passent de l'un à l'autre ; H masque les commandes et F passe en plein écran.</p>
+    <details class="how reveal"><summary>Comment ?</summary><div class="how-body"><p>Les huit ci-dessus sont dessinés en direct par la carte graphique de votre navigateur : chaque Monde est un petit programme (un fragment shader) qui prend le ciel calculé comme lumière, si bien que le même code peut tourner sur le bureau, où ce travail est en développement.</p></div></details>
     <details class="how reveal"><summary>Comment ?</summary><div class="how-body"><p>Chaque Monde est un fragment shader : un petit programme que votre carte graphique exécute pour chaque pixel de l'image. Le ciel lui est transmis deux fois, sous forme de nombres (où se tiennent le Soleil et la Lune, les nuages, la pluie) et sous forme de l'image déjà dessinée, pour qu'une eau immobile puisse retenir les vraies étoiles. Le Monde du jour découle d'une seule règle que le site et le bureau partagent, si bien que tout le monde voit le même le même jour.</p><p class="eg"><span class="label">Exemple</span> faites glisser l'heure au-delà du coucher du soleil sur Uqbar. La hauteur du Soleil passe sous l'horizon, le dôme s'assombrit contre la dernière lumière, et le feu s'allume à l'intérieur.</p><p class="how-ask"><a href="fr/glossary.html" class="ask-link" data-ask="How is a World drawn, and how is today's chosen?">Interroger <span data-guide-name>Virgil</span> à ce sujet</a></p></div></details>
     <figure class="still reveal">
       <img src="img/sky/summer-night.webp" alt="Le fond d&#x27;écran animé du bureau par une nuit claire de juillet à 23 h 30, sans Monde chargé : la Voie lactée le long de son vrai plan." width="1600" height="900" loading="lazy">

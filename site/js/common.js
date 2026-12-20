@@ -8,19 +8,11 @@ const esc = (s) => String(s).replace(/[&<>"]/g, (ch) => ({ "&": "&amp;", "<": "&
 
 // Words a script writes go through t(). On a page in another language, <locale>/messages.js has set self.MSG
 // (English -> translation; tools/i18n/build.py writes it from i18n/<locale>.json, and lists every t("...") in en.json).
-// A message may hold {name} and ICU plurals: t("{n, plural, one {# try} other {# tries}}", { n }).
+// t() is the fleet's ICU formatter (@bitbaum/langkit, js/vendor/langkit-format.js): {name}, plurals, select and
+// numbers, the same answers next-intl gives, e.g. t("{n, plural, one {# try} other {# tries}}", { n }).
+// A language is a whole page load (soft navigation never crosses one), so self.MSG is fixed for the page.
 const LANG = document.documentElement.lang || "en";
-function t(msg, vars) {
-  const s = (self.MSG && self.MSG[msg]) || msg;
-  if (!vars) return s;
-  return s.replace(/\{(\w+), plural, ((?:[^{}]|\{[^{}]*\})*)\}|\{(\w+)\}/g, (m, pn, forms, name) => {
-    if (name) return vars[name] ?? m;
-    const n = vars[pn], by = {};
-    forms.replace(/(=?\w+)\s*\{([^{}]*)\}/g, (_, k, v) => { by[k] = v; });
-    const f = by["=" + n] ?? by[new Intl.PluralRules(LANG).select(n)] ?? by.other ?? "";
-    return f.replace(/#/g, new Intl.NumberFormat(LANG).format(n));
-  });
-}
+const t = langkit.createFormatter({ locale: LANG, messages: self.MSG });
 
 const REPO = "https://github.com/bitbaum/tlonix";
 // Loki's feedback widget, off until a token is set here. Turning it on is the site's one request to another
@@ -57,29 +49,29 @@ const GLYPH = {
   spiral: '<circle cx="10" cy="10" r="6.5"/><circle cx="11.4" cy="9.3" r="4.3"/><circle cx="12.3" cy="9.4" r="2.2"/>',
 };
 const MENU = [
-  { name: t("Explore"), items: [
-    { href: "sky.html", label: t("The sky"), line: t("Yours, now, and really: how it is computed"), g: "worlds" },
-    { href: "worlds.html", label: t("Worlds"), line: t("Painted places under the real sky"), g: "worlds" },
-    { href: "guide.html", label: t("The guide"), line: t("Virgil, who changes nothing without your yes"), g: "guide" },
-    { href: "hardware.html", label: t("Hardware"), line: t("Open machines, a home node, a robot base"), g: "hardware" },
-    { href: "orbis.html", label: t("The Orbis"), line: t("Machines that check each other's work"), g: "orbis" },
-    { href: "spiral.html", label: t("The spiral"), line: t("Why the sign turns, and where it comes from"), g: "spiral" },
+  { name: t("See it"), items: [
+    { href: "sky.html", label: t("The sky"), line: t("Yours, now, computed, not painted"), g: "worlds" },
+    { href: "worlds.html", label: t("Worlds"), line: t("A description becomes a place, one a day"), g: "worlds" },
+    { href: "spiral.html", label: t("The spiral"), line: t("Where the sign comes from"), g: "spiral" },
   ] },
-  { name: t("Understand"), items: [
+  { name: t("Use it"), items: [
+    { href: "install.html", label: t("Install"), line: t("Try it, then install it"), g: "install" },
+    { href: "guide.html", label: t("Virgil, the guide"), line: t("Meta+Space: say it, keep it or undo it"), g: "guide" },
+    { href: "manual.html", label: t("Manual"), line: t("Every setting and command, and the glossary"), g: "manual" },
+    { href: "hardware.html", label: t("Hardware"), line: t("Open machines it runs on"), g: "hardware" },
+  ] },
+  { name: t("Why"), items: [
+    { href: "mission.html", label: t("Mission and roadmap"), line: t("Why, in what order, what comes next"), g: "mission" },
     { href: "technology.html", label: t("How it works"), line: t("Layers, generations, the store"), g: "layers" },
+    { href: "thesis.html", label: t("Where this is going"), line: t("Claims, and what would prove them wrong"), g: "road" },
+    { href: "orbis.html", label: t("The Orbis"), line: t("Machines that check each other's work"), g: "orbis" },
+    { href: "library.html", label: t("Library"), line: t("The works it is built from, and against"), g: "paper" },
     { href: "whitepaper.html", label: t("White paper"), line: t("Architecture, trust model, threat model"), g: "paper" },
-    { href: "manual.html", label: t("Manual"), line: t("Install, keys, configuration, help"), g: "manual" },
-    { href: "glossary.html", label: t("Glossary"), line: t("Every word, in plain language"), g: "manual" },
-    { href: "mission.html", label: t("Mission"), line: t("Why, in what order, and who pays"), g: "mission" },
-    { href: "thesis.html", label: t("Where this is going"), line: t("Ten claims, and what would prove them wrong"), g: "road" },
-    { href: "library.html", label: t("Library"), line: t("120 works it is built from, and against"), g: "paper" },
   ] },
   { name: t("Join"), items: [
-    { href: "install.html", label: t("Install"), line: t("Version 0.1: three commands on NixOS"), g: "install" },
-    { href: REPO, label: t("GitHub"), line: t("Read the code; star it to follow"), g: "code" },
-    { href: "mission.html#roadmap", label: t("Roadmap"), line: t("What comes next, and what is only an idea"), g: "road" },
     { href: "contribute.html", label: t("Contribute"), line: t("Code, art, music, testing, ideas"), g: "hand" },
     { href: "log.html", label: t("Log"), line: t("What changed, and when; a feed to follow"), g: "log" },
+    { href: REPO, label: t("GitHub"), line: t("Read the code; star it to follow"), g: "code" },
   ] },
 ];
 const here = location.pathname.split("/").pop() || "index.html";
@@ -111,16 +103,19 @@ const PLAYER = `<div class="player mini" data-player data-fc-avoid hidden>
   <div class="wrap">
     <a class="brand" href="index.html"><span class="sr" data-os></span>${MARK}${WORDMARK}</a>
     <nav class="nav" aria-label="${esc(t("Sections"))}">${MENU.map((g, i) => `<button type="button" class="nav-g" data-open="${i}" aria-expanded="false" aria-controls="menu">${esc(g.name)}</button>`).join("")}</nav>
+    <span data-account-slot></span>
     <button type="button" class="menu-btn" aria-expanded="false" aria-controls="menu"><span class="bars" aria-hidden="true"><i></i><i></i></span><span class="menu-label">${esc(t("Menu"))}</span></button>
   </div>
   <nav class="menu" id="menu" aria-label="${esc(t("All pages"))}" hidden><div class="wrap mm">${groups}</div></nav>
 </header>
 <nav class="index" aria-label="${esc(t("On this page"))}"></nav>`);
+  // TODO(portal): when accounts open, the footer's "no trackers, no cookies" becomes
+  // "no trackers; no cookies unless you sign in" (and its four translations). Not before.
   document.body.insertAdjacentHTML("beforeend", `
 <footer>
   <div class="wrap">
     <div class="foot-top">
-      <div class="foot-brand"><a class="foot-logo" href="index.html" aria-label="${esc(t("Tlonix, home"))}"><span class="emblem-wrap turning">${EMBLEM}</span>${WORDMARK}</a><p class="foot-line">${esc(t("Every version of you can come back."))}</p>${PLAYER}</div>
+      <div class="foot-brand"><a class="foot-logo" href="index.html" aria-label="${esc(t("Tlonix, home"))}"><span class="emblem-wrap turning">${EMBLEM}</span>${WORDMARK}</a><p class="foot-line">${esc(t("Every version of you can come back."))}</p><p class="foot-name">${esc(t("The name comes from a story by Borges."))} <a href="mission.html#name">${esc(t("Why?"))}</a></p>${PLAYER}</div>
       <nav class="foot-cols" aria-label="${esc(t("Footer"))}">${MENU.map((g) => `<div><span class="label">${esc(g.name)}</span><ul>${g.items.map((it) => `<li><a href="${it.href}">${esc(it.label)}</a></li>`).join("")}</ul></div>`).join("")}</nav>
     </div>
     <div class="foot-small">

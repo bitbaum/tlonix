@@ -34,8 +34,10 @@
 <script src="js/astro.js"></script>
 <script src="js/theme.js"></script>
 <script>document.documentElement.classList.replace("no-js", "js")</script>
+<script src="js/vendor/langkit-format.js" defer></script>
 <script src="de/messages.js" defer></script>
 <script src="js/common.js" defer></script>
+<script src="/account/loader.js" defer></script>
 <script src="js/music.js" defer></script>
 <script src="js/sky-spec.js" defer></script>
 <script src="js/molecules-data.js" defer></script>
@@ -45,7 +47,7 @@
 <script src="js/sky.js" defer></script>
 </head>
 <body class="sky-page">
-<noscript><nav class="wrap noscript-nav" aria-label="Seiten"><a href="de/index.html">Übersicht</a> · <a href="de/worlds.html">Welten</a> · <a href="de/guide.html">Der Guide</a> · <a href="de/hardware.html">Hardware</a> · <a href="de/orbis.html">Der Orbis</a> · <a href="de/spiral.html">Die Spirale</a> · <a href="de/technology.html">So funktioniert es</a> · <a href="de/whitepaper.html">Whitepaper</a> · <a href="de/manual.html">Handbuch</a> · <a href="de/glossary.html">Glossar</a> · <a href="de/mission.html">Mission</a> · <a href="de/thesis.html">Wohin es geht</a> · <a href="de/library.html">Bibliothek</a> · <a href="de/install.html">Installieren</a> · <a href="de/contribute.html">Mitmachen</a> · <a href="de/log.html">Logbuch</a></nav></noscript>
+<noscript><nav class="wrap noscript-nav" aria-label="Seiten"><a href="de/index.html">Übersicht</a> · <a href="de/worlds.html">Welten</a> · <a href="de/spiral.html">Die Spirale</a> · <a href="de/install.html">Installieren</a> · <a href="de/guide.html">Virgil, der Guide</a> · <a href="de/manual.html">Handbuch</a> · <a href="de/hardware.html">Hardware</a> · <a href="de/mission.html">Mission und Fahrplan</a> · <a href="de/technology.html">So funktioniert es</a> · <a href="de/thesis.html">Wohin das führt</a> · <a href="de/orbis.html">Der Orbis</a> · <a href="de/library.html">Bibliothek</a> · <a href="de/whitepaper.html">Whitepaper</a> · <a href="de/contribute.html">Mitmachen</a> · <a href="de/log.html">Logbuch</a></nav></noscript>
 
 <main id="main">
 
@@ -54,7 +56,8 @@
   <div class="wrap stage-words">
     <p class="eyebrow"><span>Der Himmel</span><span class="sep" aria-hidden="true"></span><span>Berechnet</span></p>
     <h1 id="page-title">Das ist der Himmel über dir, <em>berechnet für jetzt.</em></h1>
-    <p class="lede">Jeder Stern, den das Auge sehen kann, die fünf hellen Planeten, die Sonne und der Mond, berechnet für deinen Ort und diese Minute. Der Ort wird aus deiner Zeitzone geschätzt; gib deine Stadt an, um deinen eigenen Himmel zu sehen.</p>
+    <p class="lede">Dein Desktop zeigt den echten Himmel über dir, denn ein Computer sollte wissen, wo und wann er ist.</p>
+    <details class="how"><summary>Wie?</summary><div class="how-body"><p>Jeder Stern, den das Auge sehen kann, die fünf hellen Planeten, die Sonne und der Mond, berechnet für deinen Ort und diese Minute. Der Ort wird aus deiner Zeitzone geschätzt; gib deine Stadt an, um deinen eigenen Himmel zu sehen.</p></div></details>
   </div>
   <div class="stage-foot">
     <a class="stage-cue" href="de/sky.html#page-title"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v13M6.5 12.5 12 18l5.5-5.5"/></svg><span>Dein Himmel, berechnet für jetzt</span></a>
@@ -81,7 +84,8 @@
     <p class="intro reveal">Alles, was du oben siehst, wird in deinem Browser aus deiner Uhr und deiner Zeitzone ausgerechnet. Eine einfachere Version dieses Himmels ist das Hintergrundbild des <span data-os></span>-Desktops, auf dem Referenz-Laptop seit dem 18. Dezember 2026.</p>
     <details class="how reveal"><summary>Wie?</summary><div class="how-body"><p>Dein Browser kennt die Uhrzeit und deine Zeitzone. Aus diesen beiden ergeben die alten Formeln der Astronomie, wo die Sonne, der Mond, die Planeten und jeder Stern in dieser Minute über deinem Horizont stehen. Der Sternkatalog kommt aus dem eigenen Ordner dieser Website; das Wetter ist das Einzige, was ein Server gefragt wird, wie der nächste Teil erklärt.</p><p class="eg"><span class="label">Beispiel</span> um 22:30 in Zürich im Dezember steht der Orion im Südosten. In derselben Minute ist es in Sydney halb neun Uhr morgens, und die Sterne sind verschwunden.</p><p class="how-ask"><a href="de/glossary.html" class="ask-link" data-ask="How is the sky on this page computed?">Frag <span data-guide-name>Virgil</span> danach</a></p></div></details>
     <div class="doors">
-      <div class="door reveal"><span class="dn">Sterne und Planeten</span><h3>Wo sie heute Nacht stehen</h3><p>Alle 9096 Sterne des Yale Bright Star Catalogue, bis etwa zur Grössenklasse 6,5, jeder in seiner eigenen Farbe, und die Linienfiguren aller 88 Sternbilder. Jeder steht in seiner Höhe über deinem Horizont und in seiner Himmelsrichtung für diese Minute. Der Himmel dreht sich um einen Viertelgrad pro Minute um den Pol, und dieser hier auch.</p></div>
+      <div class="door reveal"><span class="dn">Sterne und Planeten</span><h3>Wo sie heute Nacht stehen</h3><p>Alle 9096 Sterne des Yale Bright Star Catalogue, bis etwa zur Grössenklasse 6,5, jeder in seiner eigenen Farbe, und die Linienfiguren aller 88 Sternbilder.</p>
+<details class="how"><summary>Wie?</summary><div class="how-body"><p>Jeder steht in seiner Höhe über deinem Horizont und in seiner Himmelsrichtung für diese Minute. Der Himmel dreht sich um einen Viertelgrad pro Minute um den Pol, und dieser hier auch.</p></div></details></div>
       <div class="door reveal"><span class="dn">Der Mond</span><h3>Seine Phase und sein Ort</h3><p>Wie viel von ihm beleuchtet ist, und auf welcher Seite, ergibt sich aus dem Winkel zwischen ihm und der Sonne heute. Sein Ort wird so berechnet, wie er von deinem Standort aus erscheint, auf ein Zehntelgrad genau; das Gesicht ist unser eigenes Gemälde.</p></div>
       <div class="door reveal"><span class="dn">Die Milchstrasse</span><h3>Entlang der echten Ebene</h3><p>Das Band folgt der Ebene unserer Galaxie, so wie sie jetzt über dir steht: hoch und hell in einer Sommernacht, tief und blass im Winter, mit dem Grossen Riss ungefähr dort, wo er ist; der feinere Staub ist erfunden.</p></div>
       <div class="door reveal"><span class="dn">Wetter</span><h3>Das Wetter draussen</h3><p>Wolken, Regen, Schnee und Nebel stammen von einem Vorhersagedienst für die Gegend, in der du bist, abgefragt vom eigenen Server dieser Website. Im Dock kannst du ein anderes Wetter wählen; das echte ist immer nur einen Tipp entfernt.</p></div>
@@ -101,7 +105,8 @@
       <li><b>Die Milchstrasse aus galaktischen Koordinaten.</b><span>Alle paar Pixel berechnet die Seite die galaktische Breite und Länge, macht das Band nahe der Ebene und zum Zentrum im Schützen hin am hellsten und fügt Rauschen für seine Wolken und seinen Staub hinzu. Die Körnung seiner nicht aufgelösten Sterne ist illustrativ: im Band verstreute Punkte, blasser als jeder gezeichnete echte Stern.</span></li>
       <li><b>Das Licht der Seite folgt der Sonne.</b><span>Über vier Grad ist Tag; bis zwölf Grad unter dem Horizont Morgen- oder Abenddämmerung; darunter Nacht. Die Farben dieser Website und des Desktops ändern sich im selben Moment.</span></li>
     </ol>
-    <p class="body reveal" data-gap="s">Auf dem Desktop wird eine einfachere Version derselben Arbeit in QML und einem einzigen Fragment-Shader erledigt, in voller Bildschirmauflösung. Sie weicht ab: eine andere Reihe für die Sonne, ein Mond, der aus seiner Phase platziert statt berechnet wird (bis zu 30° von seinem wahren Ort entfernt), der Ort fest auf Zürich und eine schematische Projektion. Sie wird auf die Genauigkeit der Website gebracht. <code>Sky.qml</code> berechnet die Positionen, <code>sky.frag</code> malt das Licht, die Wolken und den Wald. Das <a href="de/manual.html#sky">Handbuch</a> zeigt, wie man damit jeden beliebigen Moment rendert.</p>
+    <p class="body reveal" data-gap="s">Auf dem Desktop wird eine einfachere Version derselben Arbeit in QML und einem einzigen Fragment-Shader erledigt, in voller Bildschirmauflösung.</p>
+    <details class="how reveal"><summary>Wie?</summary><div class="how-body"><p>Sie weicht ab: eine andere Reihe für die Sonne, ein Mond, der aus seiner Phase platziert statt berechnet wird (bis zu 30° von seinem wahren Ort entfernt), der Ort fest auf Zürich und eine schematische Projektion. Sie wird auf die Genauigkeit der Website gebracht. <code>Sky.qml</code> berechnet die Positionen, <code>sky.frag</code> malt das Licht, die Wolken und den Wald. Das <a href="de/manual.html#sky">Handbuch</a> zeigt, wie man damit jeden beliebigen Moment rendert.</p></div></details>
   </div>
 </section>
 

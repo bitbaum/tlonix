@@ -34,8 +34,10 @@
 <script src="js/astro.js"></script>
 <script src="js/theme.js"></script>
 <script>document.documentElement.classList.replace("no-js", "js")</script>
+<script src="js/vendor/langkit-format.js" defer></script>
 <script src="de/messages.js" defer></script>
 <script src="js/common.js" defer></script>
+<script src="/account/loader.js" defer></script>
 <script src="js/music.js" defer></script>
 <script src="js/sky-spec.js" defer></script>
 <script src="js/molecules-data.js" defer></script>
@@ -47,7 +49,7 @@
 <script src="js/worlds-stage.js" defer></script>
 </head>
 <body>
-<noscript><nav class="wrap noscript-nav" aria-label="Seiten"><a href="de/index.html">Übersicht</a> · <a href="de/sky.html">Der Himmel</a> · <a href="de/guide.html">Der Guide</a> · <a href="de/hardware.html">Hardware</a> · <a href="de/orbis.html">Der Orbis</a> · <a href="de/spiral.html">Die Spirale</a> · <a href="de/technology.html">So funktioniert es</a> · <a href="de/whitepaper.html">Whitepaper</a> · <a href="de/manual.html">Handbuch</a> · <a href="de/glossary.html">Glossar</a> · <a href="de/mission.html">Mission</a> · <a href="de/thesis.html">Wohin es geht</a> · <a href="de/library.html">Bibliothek</a> · <a href="de/install.html">Installieren</a> · <a href="de/contribute.html">Mitmachen</a> · <a href="de/log.html">Logbuch</a></nav></noscript>
+<noscript><nav class="wrap noscript-nav" aria-label="Seiten"><a href="de/index.html">Übersicht</a> · <a href="de/sky.html">Der Himmel</a> · <a href="de/spiral.html">Die Spirale</a> · <a href="de/install.html">Installieren</a> · <a href="de/guide.html">Virgil, der Guide</a> · <a href="de/manual.html">Handbuch</a> · <a href="de/hardware.html">Hardware</a> · <a href="de/mission.html">Mission und Fahrplan</a> · <a href="de/technology.html">So funktioniert es</a> · <a href="de/thesis.html">Wohin das führt</a> · <a href="de/orbis.html">Der Orbis</a> · <a href="de/library.html">Bibliothek</a> · <a href="de/whitepaper.html">Whitepaper</a> · <a href="de/contribute.html">Mitmachen</a> · <a href="de/log.html">Logbuch</a></nav></noscript>
 
 <main id="main">
 
@@ -57,6 +59,8 @@
   <div class="wintro">
     <p class="eyebrow"><span>Welten</span><span class="sep" aria-hidden="true"></span><span>IV</span></p>
     <h1 id="page-title">Eine Welt unter deinem Himmel. <em>Vom echten beleuchtet.</em></h1>
+    <p class="wwhy">Dein ganzer Computer ist eine Welt, die du beschreibst. Eine Welt hier ist die kleine, sichtbare Version: eine kurze Beschreibung, aus der ein Ort wird, unter dem echten Himmel.</p>
+    <details class="how"><summary>Wie?</summary><div class="how-body"><p>Jede Welt hier ist ein kleines Programm, von uns geschrieben, das dein Browser zeichnet und der echte Himmel beleuchtet; jeden Tag kommt eine neue. Eine Welt durch Sagen zu ändern kommt als Nächstes, und danach eine eigene zu machen; beides ist <span class="st st-plan">geplant</span> und noch nicht gebaut.</p><p>Dieselbe Arbeitsweise verändert bereits den Computer selbst, für die Einstellungen, Stimmungen und Apps, die <span data-guide-name>Virgil</span> kennt: Du sagst es, <span data-guide-name>Virgil</span> schlägt die Änderung an der Beschreibung vor, und du behältst sie oder machst sie rückgängig.</p></div></details>
     <p class="wcap"><span class="wtoday" hidden>Die Welt von heute · </span><span class="wcap-line">Stilles Wasser, das den echten Himmel hält, Stern für Stern, unter alten Tannen; ein erleuchtetes Fenster am fernen Ufer.</span></p>
   </div>
   <p class="wtag" aria-hidden="true">Sternensee</p>
@@ -100,8 +104,10 @@
   <div class="wrap">
     <div class="sh reveal"><span class="n">01</span><span class="t">Wie eine Welt funktioniert</span><span class="rule"></span><span class="st st-dev">in Entwicklung</span></div>
     <h2 class="title reveal" id="how-title">Unten ein Land, und darüber der wahre Himmel.</h2>
-    <p class="intro reveal">Eine Welt ist eine Landschaft, die unter dem echten Himmel gezeigt und von ihm beleuchtet wird. Der Himmel wird für deinen Ort und deine Zeit berechnet, und das Land bekommt sein Licht von derselben Sonne und demselben Mond: In der Dämmerung wird es warm, nachts wird es dunkel und die erleuchteten Dinge darin beginnen zu leuchten, und im Nebel verblasst es in der Luft. Auf dem Desktop wird es eine Welt pro Tag geben, für dich ausgewählt; du kannst zu einer anderen wechseln oder deine eigene mitbringen.</p>
-    <p class="intro reveal">Die acht oben werden live von der Grafikkarte deines Browsers gezeichnet: Jede Welt ist ein kleines Programm (ein Fragment-Shader), das den berechneten Himmel als sein Licht nimmt, sodass derselbe Code auf dem Desktop laufen kann, wo diese Arbeit in Entwicklung ist. Wähle eine und zieh dann die Stunde. Pfeiltasten und Wischen wechseln zwischen ihnen; H blendet die Steuerung aus, und F füllt den Bildschirm.</p>
+    <p class="intro reveal">Eine Welt ist eine Landschaft, die unter dem echten Himmel gezeigt und von ihm beleuchtet wird.</p>
+    <details class="how reveal"><summary>Wie?</summary><div class="how-body"><p>Der Himmel wird für deinen Ort und deine Zeit berechnet, und das Land nimmt sein Licht von derselben Sonne und demselben Mond: In der Dämmerung wird es warm, in der Nacht wird es dunkel, und die erleuchteten Dinge darin beginnen zu glühen, und im Nebel verschwimmt es in der Luft. Auf dem Desktop wird es eine Welt pro Tag geben, für dich ausgewählt; du kannst zu einer anderen wechseln oder deine eigene mitbringen.</p></div></details>
+    <p class="intro reveal">Wähle eine und zieh dann die Stunde. Pfeiltasten und Wischen wechseln zwischen ihnen; H blendet die Steuerung aus, und F füllt den Bildschirm.</p>
+    <details class="how reveal"><summary>Wie?</summary><div class="how-body"><p>Die acht oben werden live von der Grafikkarte deines Browsers gezeichnet: Jede Welt ist ein kleines Programm (ein Fragment-Shader), das den berechneten Himmel als sein Licht nimmt, sodass derselbe Code auf dem Desktop laufen kann, wo diese Arbeit in Entwicklung ist.</p></div></details>
     <details class="how reveal"><summary>Wie?</summary><div class="how-body"><p>Jede Welt ist ein Fragment-Shader: ein kleines Programm, das deine Grafikkarte für jedes Pixel des Bildes ausführt. Der Himmel wird ihm zweimal übergeben, als Zahlen (wo Sonne und Mond stehen, die Wolken, der Regen) und als bereits gezeichnetes Bild, sodass stilles Wasser die echten Sterne halten kann. Welche Welt die heutige ist, ergibt sich aus einer Regel, die die Website und der Desktop teilen, sodass alle am selben Tag dieselbe sehen.</p><p class="eg"><span class="label">Beispiel</span> zieh auf Uqbar die Stunde über den Sonnenuntergang hinaus. Die Höhe der Sonne sinkt unter den Horizont, die Kuppel wird dunkel vor dem letzten Licht, und das Feuer darin wird entzündet.</p><p class="how-ask"><a href="de/glossary.html" class="ask-link" data-ask="How is a World drawn, and how is today's chosen?">Frag <span data-guide-name>Virgil</span> danach</a></p></div></details>
     <figure class="still reveal">
       <img src="img/sky/summer-night.webp" alt="Das Live-Hintergrundbild des Desktops in einer klaren Julinacht um 23:30, ohne geladene Welt: die Milchstrasse entlang ihrer echten Ebene." width="1600" height="900" loading="lazy">

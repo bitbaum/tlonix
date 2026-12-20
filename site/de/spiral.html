@@ -34,8 +34,10 @@
 <script src="js/astro.js"></script>
 <script src="js/theme.js"></script>
 <script>document.documentElement.classList.replace("no-js", "js")</script>
+<script src="js/vendor/langkit-format.js" defer></script>
 <script src="de/messages.js" defer></script>
 <script src="js/common.js" defer></script>
+<script src="/account/loader.js" defer></script>
 <script src="js/music.js" defer></script>
 <script src="js/sky-spec.js" defer></script>
 <script src="js/molecules-data.js" defer></script>
@@ -46,7 +48,7 @@
 <script src="js/spirals.js" defer></script>
 </head>
 <body>
-<noscript><nav class="wrap noscript-nav" aria-label="Seiten"><a href="de/index.html">Übersicht</a> · <a href="de/sky.html">Der Himmel</a> · <a href="de/worlds.html">Welten</a> · <a href="de/guide.html">Der Guide</a> · <a href="de/hardware.html">Hardware</a> · <a href="de/orbis.html">Der Orbis</a> · <a href="de/technology.html">So funktioniert es</a> · <a href="de/whitepaper.html">Whitepaper</a> · <a href="de/manual.html">Handbuch</a> · <a href="de/glossary.html">Glossar</a> · <a href="de/mission.html">Mission</a> · <a href="de/thesis.html">Wohin es geht</a> · <a href="de/library.html">Bibliothek</a> · <a href="de/install.html">Installieren</a> · <a href="de/contribute.html">Mitmachen</a> · <a href="de/log.html">Logbuch</a></nav></noscript>
+<noscript><nav class="wrap noscript-nav" aria-label="Seiten"><a href="de/index.html">Übersicht</a> · <a href="de/sky.html">Der Himmel</a> · <a href="de/worlds.html">Welten</a> · <a href="de/install.html">Installieren</a> · <a href="de/guide.html">Virgil, der Guide</a> · <a href="de/manual.html">Handbuch</a> · <a href="de/hardware.html">Hardware</a> · <a href="de/mission.html">Mission und Fahrplan</a> · <a href="de/technology.html">So funktioniert es</a> · <a href="de/thesis.html">Wohin das führt</a> · <a href="de/orbis.html">Der Orbis</a> · <a href="de/library.html">Bibliothek</a> · <a href="de/whitepaper.html">Whitepaper</a> · <a href="de/contribute.html">Mitmachen</a> · <a href="de/log.html">Logbuch</a></nav></noscript>
 
 <main id="main">
 
@@ -56,7 +58,8 @@
   <div class="wrap">
     <p class="eyebrow"><span>Die Spirale</span><span class="sep" aria-hidden="true"></span><span>Das Zeichen, und woher es kommt</span></p>
     <h1 id="page-title">Ein Zeichen, das sich dreht. <em>Schau lange genug hin, und es sinkt.</em></h1>
-    <p class="lede">Das <span data-os></span>-Emblem ist ein Stapel von Scheiben, jede kleiner als die vorige, deren Mittelpunkte eine Spirale nach innen wandern. Wenn es sich dreht, scheint es in die Seite hineinzugehen, obwohl sich darin nichts bewegt ausser der Drehung. Unten: woher es kommt, wofür es steht und wie es gezeichnet wird, mit der Zeichnung, die du selbst verändern kannst.</p>
+    <p class="lede">Das Zeichen ist ein Stapel von Scheiben, jede in der letzten, wie die Versionen deines Systems, die <span data-os></span> aufbewahrt: Deshalb kannst du zurückgehen.</p>
+    <details class="how"><summary>Wie?</summary><div class="how-body"><p>Das Emblem ist ein Stapel von Scheiben, jede kleiner als die vorige, deren Mittelpunkte auf einer Spirale nach innen wandern. Beim Drehen scheint es in die Seite hineinzugehen, obwohl sich darin nichts bewegt ausser der Drehung. Unten: woher es kommt, wofür es steht und wie es gezeichnet wird, mit der Zeichnung zum Selbstverändern.</p></div></details>
   </div>
 </section>
 
@@ -82,7 +85,8 @@
   <div class="wrap">
     <div class="sh reveal"><span class="n">02</span><span class="t">Wofür es steht</span><span class="rule"></span></div>
     <h2 class="title reveal" id="meaning-title">Jede Version von dir, eine in der anderen. <span class="soft">Die neueste ist die tiefste.</span></h2>
-    <p class="intro reveal">In einfachen Worten: Jede Scheibe steht für eine Generation, einen vollständigen, nummerierten Zustand des Systems, der aufbewahrt wird, wenn der nächste gebaut wird. Die neueste ist die kleinste und liegt am weitesten innen; die früheren umringen sie. Zurückgehen heisst, sich nach aussen zu drehen, zu einer Scheibe, die noch da ist, bis du aufräumst.</p>
+    <p class="intro reveal">In einfachen Worten: Jede Scheibe steht für eine Generation, einen vollständigen, nummerierten Zustand des Systems, der aufbewahrt wird, wenn der nächste gebaut wird.</p>
+    <details class="how reveal"><summary>Wie?</summary><div class="how-body"><p>Die neueste ist die kleinste und liegt am weitesten innen; die früheren umringen sie. Zurückgehen heisst, sich nach aussen zu drehen, zu einer Scheibe, die noch da ist, bis du aufräumst.</p></div></details>
     <p class="reveal"><a class="deeper" href="de/technology.html#generations">Wie Generationen funktionieren</a></p>
   </div>
 </section>
@@ -91,7 +95,8 @@
   <div class="wrap">
     <div class="sh reveal"><span class="n">03</span><span class="t">Wie es gezeichnet wird</span><span class="rule"></span></div>
     <h2 class="title reveal" id="drawing-title">Kreise, und eine Regel, um sie zu füllen. <span class="soft">Ändere sie und schau zu.</span></h2>
-    <p class="intro reveal">Zeichne einen Kreis. Zeichne einen kleineren darin, seinen Mittelpunkt ein wenig zu einer Seite verschoben; dreh diese Seite für den nächsten um ein paar Grad weiter und wiederhole. Fülle das Ergebnis nach der Gerade-Ungerade-Regel: Ein Punkt innerhalb einer ungeraden Zahl von Kreisen ist Tinte, innerhalb einer geraden Zahl Grund. Es erscheinen Ringe aus Tinte und Grund, dick auf der einen Seite und dünn auf der anderen, und das Auge liest sie als Tiefe. Das Emblem hat zwölf Kreise, das kleine Zeichen in der Kopfzeile acht.</p>
+    <p class="intro reveal">Zeichne einen Kreis. Zeichne einen kleineren darin, seinen Mittelpunkt ein wenig zu einer Seite verschoben; dreh diese Seite für den nächsten um ein paar Grad weiter und wiederhole.</p>
+    <details class="how reveal"><summary>Wie?</summary><div class="how-body"><p>Fülle das Ergebnis nach der Gerade-Ungerade-Regel: Ein Punkt innerhalb einer ungeraden Zahl von Kreisen ist Tinte, innerhalb einer geraden Zahl Grund. Es erscheinen Ringe aus Tinte und Grund, dick auf der einen Seite und dünn auf der anderen, und das Auge liest sie als Tiefe. Das Emblem hat zwölf Kreise, das kleine Zeichen in der Kopfzeile acht.</p></div></details>
     <div class="rr-lab reveal" id="rr-lab">
       <div class="rr rr-show" data-rotorelief aria-hidden="true"></div>
       <div class="rr-ctl">

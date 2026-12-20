@@ -34,8 +34,10 @@
 <script src="js/astro.js"></script>
 <script src="js/theme.js"></script>
 <script>document.documentElement.classList.replace("no-js", "js")</script>
+<script src="js/vendor/langkit-format.js" defer></script>
 <script src="es/messages.js" defer></script>
 <script src="js/common.js" defer></script>
+<script src="/account/loader.js" defer></script>
 <script src="js/music.js" defer></script>
 <script src="js/sky-spec.js" defer></script>
 <script src="js/molecules-data.js" defer></script>
@@ -49,7 +51,7 @@
 <script src="js/spirals.js" defer></script>
 </head>
 <body>
-<noscript><nav class="wrap noscript-nav" aria-label="Páginas"><a href="es/index.html">Resumen</a> · <a href="es/sky.html">El cielo</a> · <a href="es/worlds.html">Mundos</a> · <a href="es/guide.html">El guía</a> · <a href="es/hardware.html">Hardware</a> · <a href="es/orbis.html">El Orbis</a> · <a href="es/spiral.html">La espiral</a> · <a href="es/whitepaper.html">Documento técnico</a> · <a href="es/manual.html">Manual</a> · <a href="es/glossary.html">Glosario</a> · <a href="es/mission.html">Misión</a> · <a href="es/thesis.html">Hacia dónde va</a> · <a href="es/library.html">Biblioteca</a> · <a href="es/install.html">Instalar</a> · <a href="es/contribute.html">Contribuir</a> · <a href="es/log.html">Registro</a></nav></noscript>
+<noscript><nav class="wrap noscript-nav" aria-label="Páginas"><a href="es/index.html">Resumen</a> · <a href="es/sky.html">El cielo</a> · <a href="es/worlds.html">Mundos</a> · <a href="es/spiral.html">La espiral</a> · <a href="es/install.html">Instalar</a> · <a href="es/guide.html">Virgil, el guía</a> · <a href="es/manual.html">Manual</a> · <a href="es/hardware.html">Hardware</a> · <a href="es/mission.html">Misión y hoja de ruta</a> · <a href="es/thesis.html">Hacia dónde va</a> · <a href="es/orbis.html">El Orbis</a> · <a href="es/library.html">Biblioteca</a> · <a href="es/whitepaper.html">Libro blanco</a> · <a href="es/contribute.html">Contribuir</a> · <a href="es/log.html">Registro</a></nav></noscript>
 
 <main id="main">
 
@@ -147,8 +149,10 @@
     <h2 class="title reveal" id="store-title">Cada volumen en su estante <span class="soft">bajo el nombre de cómo se hizo.</span></h2>
     <div class="split">
       <div class="reveal">
-        <p class="body">Todo lo que contiene el sistema vive en <code>/nix/store</code>, un directorio por paquete, y el nombre de cada directorio empieza con un hash de todo lo que entró en su construcción: el código fuente, el compilador, las opciones, cada dependencia, de forma recursiva. Cambia cualquier entrada y el nombre cambia. Dos paquetes construidos con las mismas entradas tienen el mismo nombre en todas las máquinas del mundo.</p>
-        <p class="body" data-gap="s">Esa única regla le da al sistema la mayoría de sus propiedades. Las versiones nunca se sobrescriben entre sí, así que una generación puede apuntar exactamente a las partes con las que se construyó. Una construcción se puede comprobar en una segunda máquina comparando nombres y contenidos. Y un resultado construido en otra parte se puede descargar en lugar de reconstruirlo, porque su nombre dice a partir de qué debería haberse construido, y la firma de la caché garantiza que así fue.</p>
+        <p class="body">Todo lo que contiene el sistema vive en <code>/nix/store</code>, un directorio por paquete, y el nombre de cada directorio empieza con un hash de todo lo que entró en su construcción: el código fuente, el compilador, las opciones, cada dependencia, de forma recursiva.</p>
+        <details class="how"><summary>¿Cómo?</summary><div class="how-body"><p>Cambia cualquier entrada y el nombre cambia. Dos paquetes construidos a partir de las mismas entradas tienen el mismo nombre en todas las máquinas del mundo.</p></div></details>
+        <p class="body" data-gap="s">Esa única regla le da al sistema la mayoría de sus propiedades.</p>
+        <details class="how"><summary>¿Cómo?</summary><div class="how-body"><p>Las versiones nunca se sobrescriben entre sí, así que una generación puede apuntar exactamente a las partes con las que se construyó. Una construcción se puede comprobar en una segunda máquina comparando nombres y contenidos. Y un resultado construido en otra parte se puede descargar en lugar de reconstruirlo, porque su nombre dice a partir de qué debería haberse construido, y la firma de la caché garantiza que así fue.</p></div></details>
     <details class="how reveal"><summary>¿Cómo?</summary><div class="how-body"><p>El nombre se calcula a partir de las entradas antes de construir nada, así que se conoce de antemano. Si alguna máquina ya ha construido exactamente esas entradas, el resultado se puede descargar.</p><p class="eg"><span class="label">Ejemplo</span> cambia una opción de construcción de Firefox y su directorio recibe un nombre nuevo. El Firefox antiguo se queda donde estaba, y la generación que lo usaba lo sigue encontrando.</p><p class="how-ask"><a href="es/glossary.html" class="ask-link" data-ask="What is the Nix store, and why does every package have a hash in its name?">Pregúntale a <span data-guide-name>Virgil</span> sobre esto</a></p></div></details>
         <p class="body" data-gap="s">nixpkgs, la colección que hay detrás, es de las más grandes que existen (<a href="https://repology.org/repositories/statistics">Repology</a>).</p>
       </div>
