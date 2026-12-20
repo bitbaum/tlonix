@@ -184,7 +184,7 @@ in
         guide = "${packages.guide}/lib/node_modules/tlonix-guide";
       }
       ''
-        own="$sky/metadata.json $sky/contents/ui $sky/contents/config $sky/contents/art/emblem.svg $look/bin $look/libexec $look/share/plasma $installer/bin"
+        own="$sky/metadata.json $sky/contents/ui $sky/contents/config $sky/contents/art/emblem.svg $look/bin $look/libexec $look/share $installer/bin"
 
         # Every address written anywhere in it, cut down to its host.
         grep -rhoE "https?://[^\"[:space:]<>]+" $own | sed -E "s|^(https?://[^/?]+).*|\1|" | sort -u > hosts

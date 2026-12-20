@@ -339,7 +339,14 @@
       # out of: that is how a script of ours in Plasma's shell package once
       # broke the lock screen. Nothing of ours may be inside such a folder.
       with subtest("no folder of Plasma's is shared with a Tlonix package"):
-          machine.succeed("test -L /run/current-system/sw/share/plasma/shells/org.kde.plasma.desktop")
+          # What Plasma asks of its shell before it loads the lock screen
+          # from it: every file is inside the folder, links followed.
+          shell = "/run/current-system/sw/share/plasma/shells/org.kde.plasma.desktop"
+          machine.succeed(f"test -s {shell}/contents/lockscreen/LockScreen.qml")
+          outside = machine.succeed(
+              f"real=$(readlink -f {shell}); find -L {shell} -type f -exec readlink -f {{}} + | grep -v \"^$real/\" || true"
+          )
+          assert outside.strip() == "", outside
           shared = machine.succeed(
               "for d in $(find /run/current-system/sw/share/plasma /run/current-system/sw/share/kwin -mindepth 2 -maxdepth 2 -type d); do "
               "find $d -type l -exec readlink -f {} + ; done | grep -i tlonix || true"
