@@ -225,10 +225,16 @@ onPage((signal) => {
     const mo = new MutationObserver(() => { colours(); paint(performance.now() / 1000); });
     mo.observe(document.documentElement, { attributes: true, attributeFilter: ["data-phase"] });
     molOnScreen.add(shape.key);
-    // its name, for a pointer that rests on it or a finger that taps it
+    // its name, for a pointer that rests on it or a finger that taps it (host-level hit check works even when z-index sits behind .wrap)
     let tm;
-    const name = () => { el.classList.add("named"); clearTimeout(tm); tm = setTimeout(() => el.classList.remove("named"), 2600); };
-    el.addEventListener("pointerenter", name); el.addEventListener("pointerdown", name);
+    const showName = () => { el.classList.add("named"); clearTimeout(tm); tm = setTimeout(() => el.classList.remove("named"), 2600); };
+    const onMove = (e) => {
+      const r = el.getBoundingClientRect();
+      if (e.clientX >= r.left - 12 && e.clientX <= r.right + 12 && e.clientY >= r.top - 12 && e.clientY <= r.bottom + 12) showName();
+    };
+    const hostEl = el.parentElement;
+    el.addEventListener("pointerenter", showName); el.addEventListener("pointerdown", showName);
+    hostEl?.addEventListener("pointermove", onMove, { signal });
     return { stop() { stopped = true; io.disconnect(); mo.disconnect(); cancelAnimationFrame(raf); molOnScreen.delete(shape.key); } };
   }
 });
