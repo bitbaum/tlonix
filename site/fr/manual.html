@@ -34,8 +34,10 @@
 <script src="js/astro.js"></script>
 <script src="js/theme.js"></script>
 <script>document.documentElement.classList.replace("no-js", "js")</script>
+<script src="js/vendor/langkit-format.js" defer></script>
 <script src="fr/messages.js" defer></script>
 <script src="js/common.js" defer></script>
+<script src="account/loader.js" defer></script>
 <script src="js/music.js" defer></script>
 <script src="js/sky-spec.js" defer></script>
 <script src="js/molecules-data.js" defer></script>
@@ -45,7 +47,7 @@
 <script src="js/sky.js" defer></script>
 </head>
 <body>
-<noscript><nav class="wrap noscript-nav" aria-label="Pages"><a href="fr/index.html">Aperçu</a> · <a href="fr/sky.html">Le ciel</a> · <a href="fr/worlds.html">Mondes</a> · <a href="fr/guide.html">Le guide</a> · <a href="fr/hardware.html">Matériel</a> · <a href="fr/orbis.html">L'Orbis</a> · <a href="fr/spiral.html">La spirale</a> · <a href="fr/technology.html">Fonctionnement</a> · <a href="fr/whitepaper.html">Livre blanc</a> · <a href="fr/glossary.html">Glossaire</a> · <a href="fr/mission.html">Mission</a> · <a href="fr/thesis.html">Où cela mène</a> · <a href="fr/library.html">Bibliothèque</a> · <a href="fr/install.html">Installer</a> · <a href="fr/contribute.html">Contribuer</a> · <a href="fr/log.html">Journal</a></nav></noscript>
+<noscript><nav class="wrap noscript-nav" aria-label="Pages"><a href="fr/index.html">Vue d'ensemble</a> · <a href="fr/sky.html">Le ciel</a> · <a href="fr/worlds.html">Mondes</a> · <a href="fr/spiral.html">La spirale</a> · <a href="fr/install.html">Installer</a> · <a href="fr/guide.html">Virgil, le guide</a> · <a href="fr/hardware.html">Matériel</a> · <a href="fr/mission.html">Mission et feuille de route</a> · <a href="fr/technology.html">Comment ça marche</a> · <a href="fr/thesis.html">Où cela mène</a> · <a href="fr/orbis.html">L'Orbis</a> · <a href="fr/library.html">Bibliothèque</a> · <a href="fr/whitepaper.html">Livre blanc</a> · <a href="fr/contribute.html">Contribuer</a> · <a href="fr/log.html">Journal</a></nav></noscript>
 
 <main id="main">
 
@@ -87,7 +89,7 @@
   <h2 id="install-title"><span class="n">01 · <span class="st st-today">fonctionne aujourd'hui, sur NixOS</span></span>Installer Tlonix 0.1</h2>
   <p class="lead">La première version que tout le monde peut installer. C'est une apparence, une base et Virgil, le guide, par-dessus NixOS : il n'y a pas encore d'image d'installation. La page pas à pas est <a href="fr/install.html">Installer</a>.</p>
   <h3>Sur NixOS</h3>
-  <p>Installez NixOS 26.11 depuis l'<a href="https://nixos.org/download/">image officielle</a>, puis :</p>
+  <p>Installez NixOS 26.11 depuis l’<a href="https://nixos.org/download/">image officielle</a>, puis :</p>
 <pre><span class="p">$ </span>cd /etc/nixos
 <span class="p">$ </span>sudo nix --extra-experimental-features 'nix-command flakes' flake init -t github:bitbaum/tlonix
 <span class="p">$ </span>sudo nixos-rebuild switch --flake /etc/nixos#tlonix</pre>
@@ -382,7 +384,7 @@ nix.extraOptions = "builders-use-substitutes = true";</pre>
     <dt>vous n'êtes pas technicien</dt><dd>Appuyez sur Meta+Space et demandez à Virgil avec des mots simples ; le réglage change sous vos yeux, et Undo le remet comme avant. Une modification du système peut aussi être annulée (vos fichiers et les données des applications n'en font pas partie). <span class="st st-today">fonctionne aujourd'hui</span></dd>
     <dt>vous développez des logiciels</dt><dd>Tous les grands agents de code préinstallés ; <code>nix develop</code> donne à chaque projet sa chaîne d'outils exacte ; votre machine est un dépôt que vous pouvez comparer, relire et partager. <span class="st st-today">fonctionne aujourd'hui</span></dd>
     <dt>vous construisez des robots</dt><dd>ROS 2 via <a href="https://github.com/lopsided98/nix-ros-overlay">nix-ros-overlay</a>, figé et reproduit comme le portable. ROS 2 vise d'abord Ubuntu (<a href="https://www.ros.org/reps/rep-2000.html">REP 2000</a>). <span class="st st-plan">profil : prévu</span></dd>
-    <dt>vous détenez des bitcoins</dt><dd>Les clés ne quittent jamais une machine que vous contrôlez, et rien ne rapporte quoi que ce soit à l'extérieur. <a href="https://bitcoincore.org/">Bitcoin Core</a> peut être déclaré dans le flake dès aujourd'hui ; un profil nœud et portefeuille prêt à l'emploi est à l'état d'<span class="st st-idea">idée</span>.</dd>
+    <dt>vous détenez des bitcoins</dt><dd>Les clés ne quittent jamais une machine que vous contrôlez, et rien ne rapporte quoi que ce soit à l'extérieur. <a href="https://bitcoincore.org/">Bitcoin Core</a> peut être déclaré dans le flake dès aujourd'hui ; un profil nœud et portefeuille prêt à l'emploi est à l'état d’<span class="st st-idea">idée</span>.</dd>
   </dl>
 </section>
 
@@ -463,6 +465,11 @@ nix.extraOptions = "builders-use-substitutes = true";</pre>
     <dt>img/sky/</dt><dd>images fixes rendues par l'outil d'aperçu du fond d'écran lui-même</dd>
     <dt>scripts/check-assets.mjs</dt><dd>échoue si une page pointe vers un fichier ou une ancre qui n'existe pas</dd>
   </dl>
+</section>
+
+<section id="glossary" data-index="Glossaire" aria-labelledby="glossary-title">
+  <h2 id="glossary-title"><span class="n">17</span>Glossaire</h2>
+  <p class="lead">Chaque mot que ce site emploie, en langage courant, de <em>closure</em> à <em>l'Orbis</em> : <a href="fr/glossary.html">le glossaire</a>.</p>
 </section>
 
   </div>

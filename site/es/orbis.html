@@ -34,8 +34,10 @@
 <script src="js/astro.js"></script>
 <script src="js/theme.js"></script>
 <script>document.documentElement.classList.replace("no-js", "js")</script>
+<script src="js/vendor/langkit-format.js" defer></script>
 <script src="es/messages.js" defer></script>
 <script src="js/common.js" defer></script>
+<script src="account/loader.js" defer></script>
 <script src="js/music.js" defer></script>
 <script src="js/sky-spec.js" defer></script>
 <script src="js/molecules-data.js" defer></script>
@@ -43,16 +45,16 @@
 <script src="js/place.js" defer></script>
 <script src="js/sky-data.js" defer></script>
 <script src="js/sky.js" defer></script>
-<script src="js/bio.js" defer></script>
+<script src="js/figures.js" defer></script>
 </head>
 <body>
-<noscript><nav class="wrap noscript-nav" aria-label="Páginas"><a href="es/index.html">Resumen</a> · <a href="es/sky.html">El cielo</a> · <a href="es/worlds.html">Mundos</a> · <a href="es/guide.html">El guía</a> · <a href="es/hardware.html">Hardware</a> · <a href="es/spiral.html">La espiral</a> · <a href="es/technology.html">Cómo funciona</a> · <a href="es/whitepaper.html">Documento técnico</a> · <a href="es/manual.html">Manual</a> · <a href="es/glossary.html">Glosario</a> · <a href="es/mission.html">Misión</a> · <a href="es/thesis.html">Hacia dónde va</a> · <a href="es/library.html">Biblioteca</a> · <a href="es/install.html">Instalar</a> · <a href="es/contribute.html">Contribuir</a> · <a href="es/log.html">Registro</a></nav></noscript>
+<noscript><nav class="wrap noscript-nav" aria-label="Páginas"><a href="es/index.html">Resumen</a> · <a href="es/sky.html">El cielo</a> · <a href="es/worlds.html">Mundos</a> · <a href="es/spiral.html">La espiral</a> · <a href="es/install.html">Instalar</a> · <a href="es/guide.html">Virgil, el guía</a> · <a href="es/manual.html">Manual</a> · <a href="es/hardware.html">Hardware</a> · <a href="es/mission.html">Misión y hoja de ruta</a> · <a href="es/technology.html">Cómo funciona</a> · <a href="es/thesis.html">Hacia dónde va</a> · <a href="es/library.html">Biblioteca</a> · <a href="es/whitepaper.html">Libro blanco</a> · <a href="es/contribute.html">Contribuir</a> · <a href="es/log.html">Registro</a></nav></noscript>
 
 <main id="main">
 
 <section class="band-top" aria-labelledby="page-title">
   <div class="sky" data-sky="band" aria-hidden="true"></div>
-  <div class="art" aria-hidden="true"><canvas class="bio" data-piece="orbis" data-seed="11"></canvas></div>
+  <div class="art" aria-hidden="true"><canvas class="fig" data-fig="orbis"></canvas></div>
   <div class="wrap">
     <p class="eyebrow"><span>El Orbis</span><span class="sep" aria-hidden="true"></span><span>VI</span><span class="st st-idea">idea</span></p>
     <h1 id="page-title">Máquinas que comparten, prestan, pagan <em>y comprueban el trabajo de las otras.</em></h1>
@@ -77,9 +79,11 @@
       </ol>
     </div>
     <div class="orb-whose reveal">
-      <div><h3>No es nuestro</h3><p>Cada pieza existe. Construcciones reproducibles (<a href="es/library.html#e08">Lamb y Zacchiroli</a>; <a href="es/library.html#e09">Malka et al.</a>). Programas guardados bajo la huella de lo que son (<a href="es/library.html#e01">el Nix de Dolstra</a>, <a href="es/library.html#e15">IPFS</a>). Canales de pago (<a href="es/library.html#d09">la Lightning Network</a>). Mercados de tiempo de computación, desde <a href="es/library.html#f12">Sutherland en 1968</a>, y computación voluntaria (<a href="es/library.html#f10">BOINC</a>). Comparar resultados de construcción entre constructores (<a href="es/library.html#f08">Trustix</a>), y comprobar un cálculo sin rehacerlo (<a href="es/library.html#f02">Walfish y Blumberg</a>).</p></div>
+      <div><h3>No es nuestro</h3><p>Cada pieza existe.</p>
+<details class="how"><summary>¿Cómo?</summary><div class="how-body"><p>Construcciones reproducibles (<a href="es/library.html#e08">Lamb y Zacchiroli</a>; <a href="es/library.html#e09">Malka et al.</a>). Programas guardados bajo la huella de lo que son (<a href="es/library.html#e01">el Nix de Dolstra</a>, <a href="es/library.html#e15">IPFS</a>). Canales de pago (<a href="es/library.html#d09">la Lightning Network</a>). Mercados de tiempo de computación, desde <a href="es/library.html#f12">Sutherland en 1968</a>, y computación voluntaria (<a href="es/library.html#f10">BOINC</a>). Comparar resultados de construcción entre constructores (<a href="es/library.html#f08">Trustix</a>), y comprobar un cálculo sin rehacerlo (<a href="es/library.html#f02">Walfish y Blumberg</a>).</p></div></details></div>
       <div><h3>Nuestro</h3><p>Ponerlas bajo un sistema operativo cuyo estado entero es un texto que un agente puede leer, cambiar en una sola transacción y deshacer. Un arreglo, un Mundo o un trabajo de construcción son entonces el mismo tipo de cosa: una descripción que se puede compartir, construir, comprobar y pagar. <span class="st st-idea">idea</span></p></div>
-      <div><h3>Sin resolver</h3><p>Una construcción reproducible no es prueba de que una máquina hiciera el trabajo. Dos huellas que coinciden dicen que la respuesta es correcta, no quién la calculó: un constructor puede copiar la respuesta de otro, o traerla de una caché, y cobrar por un trabajo que nunca hizo. Un mismo dueño también puede hacerse pasar por muchos constructores (<a href="es/library.html#j06">el ataque Sybil</a>). Está abierto.</p></div>
+      <div><h3>Sin resolver</h3><p>Una construcción reproducible no es prueba de que una máquina hiciera el trabajo.</p>
+<details class="how"><summary>¿Cómo?</summary><div class="how-body"><p>Dos huellas que coinciden dicen que la respuesta es correcta, no quién la calculó: un constructor puede copiar la respuesta de otro, o traerla de una caché, y cobrar por un trabajo que nunca hizo. Un mismo dueño también puede hacerse pasar por muchos constructores (<a href="es/library.html#j06">el ataque Sybil</a>). Está abierto.</p></div></details></div>
     </div>
   </div>
 </section>
@@ -95,7 +99,8 @@
     <div class="steps-3">
       <article class="reveal"><span class="k">Totalmente descrita</span><p>Una construcción de Nix es una derivación: las fuentes, herramientas, opciones y dependencias exactas, cada una fijada por hash. Nada de lo que la construcción puede usar queda sin decir.</p></article>
       <article class="reveal"><span class="k">Sellada</span><p>Se ejecuta en un sandbox sin red y sin ver la máquina más allá de sus entradas declaradas. Los propios archivos del constructor no pueden colarse, y sus rarezas en general tampoco.</p></article>
-      <article class="reveal"><span class="k">Comparable</span><p>Su salida queda en una ruta nombrada por el hash de esas entradas. Una segunda máquina que reciba la misma derivación debería producir el mismo contenido, y para la mayor parte de nixpkgs lo hace. Si dos resultados difieren, o la construcción no es determinista o uno de los constructores se equivoca; hace falta una tercera reconstrucción para saberlo, y ningún resultado se usa hasta entonces.</p></article>
+      <article class="reveal"><span class="k">Comparable</span><p>Su salida queda en una ruta nombrada por el hash de esas entradas.</p>
+<details class="how"><summary>¿Cómo?</summary><div class="how-body"><p>Una segunda máquina que reciba la misma derivación debería producir el mismo contenido, y para la mayor parte de nixpkgs lo hace. Si dos resultados difieren, o la construcción no es determinista o uno de los constructores se equivoca; hace falta una tercera reconstrucción para saberlo, y ningún resultado se usa hasta entonces.</p></div></details></article>
     </div>
     <p class="intro reveal" data-gap="4">Así hay que confiar en menos: cualquier resultado se puede comprobar construyéndolo de nuevo, tú mismo o una segunda máquina, y comparando los hashes. Comprobarlo todo cuesta tanto como construirlo todo; comprobar una muestra deja el resto a la confianza. También hay que confiar, se compruebe lo que se compruebe, en las fuentes de la derivación, en nixpkgs y en la independencia de quienes comprueban.</p>
     <code class="check reveal">nix build --rebuild nixpkgs#hello   # builds it again and compares with the result you already have</code>
@@ -124,7 +129,8 @@
     <div class="split">
       <div class="reveal">
         <p class="body">Tus propias máquinas van primero: el portátil le pide al nodo doméstico, gratis. Cuando ninguna de las tuyas está libre, alquila la de un desconocido durante un trabajo. Cuando las tuyas están ociosas, se pueden alquilar a su vez, dentro de los límites que fijes: horas, potencia, temperatura, qué tipos de trabajo.</p>
-        <p class="body" data-gap="s">Como la unidad de trabajo es una derivación y la unidad de pago es un pago Lightning, no hay ninguna cuenta con nosotros. Necesitas un monedero Lightning con canales abiertos, y una forma de encontrar constructores, que no está diseñada. El precio es el que acuerden compradores y vendedores; el sistema solo hace que el trabajo sea comprobable y el pago inmediato.</p>
+        <p class="body" data-gap="s">Como la unidad de trabajo es una derivación y la unidad de pago es un pago Lightning, no hay ninguna cuenta con nosotros.</p>
+        <details class="how"><summary>¿Cómo?</summary><div class="how-body"><p>Necesitas un monedero Lightning con canales abiertos, y una forma de encontrar constructores, que no está diseñada. El precio es el que acuerden compradores y vendedores; el sistema solo hace que el trabajo sea comprobable y el pago inmediato.</p></div></details>
       </div>
       <ul class="statlist reveal">
         <li><span>Tus máquinas construyen unas para otras</span><span class="st st-plan">planeado · a mano hoy</span></li>

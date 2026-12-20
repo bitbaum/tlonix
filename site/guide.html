@@ -33,7 +33,9 @@
 <script src="js/astro.js"></script>
 <script src="js/theme.js"></script>
 <script>document.documentElement.classList.replace("no-js", "js")</script>
+<script src="js/vendor/langkit-format.js" defer></script>
 <script src="js/common.js" defer></script>
+<script src="account/loader.js" defer></script>
 <script src="js/music.js" defer></script>
 <script src="js/sky-spec.js" defer></script>
 <script src="js/molecules-data.js" defer></script>
@@ -45,7 +47,7 @@
 <script src="js/bio.js" defer></script>
 </head>
 <body>
-<noscript><nav class="wrap noscript-nav" aria-label="Pages"><a href="index.html">Overview</a> · <a href="sky.html">The sky</a> · <a href="worlds.html">Worlds</a> · <a href="hardware.html">Hardware</a> · <a href="orbis.html">The Orbis</a> · <a href="spiral.html">The spiral</a> · <a href="technology.html">How it works</a> · <a href="whitepaper.html">White paper</a> · <a href="manual.html">Manual</a> · <a href="glossary.html">Glossary</a> · <a href="mission.html">Mission</a> · <a href="thesis.html">Where this is going</a> · <a href="library.html">Library</a> · <a href="install.html">Install</a> · <a href="contribute.html">Contribute</a> · <a href="log.html">Log</a></nav></noscript>
+<noscript><nav class="wrap noscript-nav" aria-label="Pages"><a href="index.html">Overview</a> · <a href="sky.html">The sky</a> · <a href="worlds.html">Worlds</a> · <a href="spiral.html">The spiral</a> · <a href="install.html">Install</a> · <a href="manual.html">Manual</a> · <a href="hardware.html">Hardware</a> · <a href="mission.html">Mission and roadmap</a> · <a href="technology.html">How it works</a> · <a href="thesis.html">Where this is going</a> · <a href="orbis.html">The Orbis</a> · <a href="library.html">Library</a> · <a href="whitepaper.html">White paper</a> · <a href="contribute.html">Contribute</a> · <a href="log.html">Log</a></nav></noscript>
 
 <main id="main">
 
@@ -135,7 +137,8 @@
     <div class="sh reveal"><span class="n">04</span><span class="t">The change loop</span><span class="rule"></span><span class="st st-today">works today</span></div>
     <h2 class="title reveal" id="loop-title">Eight steps. <span class="soft">The last one works while the old generation exists.</span></h2>
     <p class="intro reveal">Virgil runs this loop for the settings and moods he knows, for apps and for the time zone. For any other change, an agent in a terminal runs it on the reference laptop, by hand.</p>
-    <p class="intro reveal" data-gap="3"><b>Why the whole operating system.</b> Other assistants are given access to a computer built for hands: they click, type and open files, and what they change is scattered across it and hard to take back. Here the computer itself is written down. The guide can read all of it, because the whole system is one text; it changes it in one transaction, which builds completely or not at all; and every earlier version stays one step away. That is the difference between an assistant that uses your computer and one that can understand it.</p>
+    <p class="intro reveal" data-gap="3"><b>Why the whole operating system.</b> Other assistants are given access to a computer built for hands: they click, type and open files, and what they change is scattered across it and hard to take back. Here the computer itself is written down.</p>
+    <details class="how reveal"><summary>How?</summary><div class="how-body"><p>The guide can read all of it, because the whole system is one text; it changes it in one transaction, which builds completely or not at all; and every earlier version stays one step away. That is the difference between an assistant that uses your computer and one that can understand it.</p></div></details>
     <details class="how reveal"><summary>How?</summary><div class="how-body"><p>The guide never edits the running system. It writes the change into the description of the computer, builds a whole new system beside the old one, and switches only if that build succeeds. Then it looks at the screen to check the result. Virgil does this for apps and the time zone; for anything else, an agent in a terminal does it on one laptop, and nothing but convention keeps it to these steps.</p><p class="eg"><span class="label">Example</span> you say the text is too small. It raises the font scale in the description, builds, switches, and shows you a screenshot. If you say no, it switches back to the version before. That returns the system, not your files or anything sent; <a href="technology.html#what-undo-restores">what going back restores</a>.</p><p class="how-ask"><a href="glossary.html" class="ask-link" data-ask="How does the guide change my computer, and how do I undo it?">Ask <span data-guide-name>Virgil</span> about this</a></p></div></details>
     <div class="split">
       <figure class="loop reveal" id="loop">
@@ -227,14 +230,16 @@
       <article class="reveal">
         <div class="top-row"><span class="label">Language, local</span><span class="st st-today">works today</span></div>
         <h3>A model on your own computer.</h3>
-        <p>Off by default; one line, <code>tlonix.ai.local.enable = true;</code>, brings Ollama with a small model, about a gigabyte, downloaded once. It is slow on a small machine: on a four-core laptop from 2021 it made a change in 6 to 11 seconds, and for about half of such wishes found nothing to change. Choosing the model by your hardware is planned.</p>
+        <p>Off by default; one line, <code>tlonix.ai.local.enable = true;</code>, brings Ollama with a small model, about a gigabyte, downloaded once.</p>
+        <details class="how"><summary>How?</summary><div class="how-body"><p>It is slow on a small machine: on a four-core laptop from 2021 it made a change in 6 to 11 seconds, and for about half of such wishes found nothing to change. Choosing the model by your hardware is planned.</p></div></details>
         <div class="facts"><span>Ollama</span><span>off by default</span><span>works offline</span></div>
         <div class="links"><a href="https://ollama.com/">Ollama</a><a href="https://github.com/ggml-org/llama.cpp">llama.cpp</a></div>
       </article>
       <article class="reveal">
         <div class="top-row"><span class="label">Images, local</span><span class="st st-dev">in development</span></div>
         <h3>Painting on your own hardware.</h3>
-        <p>stable-diffusion.cpp with FLUX.2-klein-4B, an Apache-2.0 model. Its published weights need about 13 GB of graphics memory; the file it runs from here is about 5 GB, and which quantisation that is has still to be named. It already runs on the reference laptop's CPU, slowly: more than ten minutes an image. It is how new Worlds get painted without any key.</p>
+        <p>stable-diffusion.cpp with FLUX.2-klein-4B, an Apache-2.0 model. Its published weights need about 13 GB of graphics memory; the file it runs from here is about 5 GB, and which quantisation that is has still to be named.</p>
+        <details class="how"><summary>How?</summary><div class="how-body"><p>It already runs on the reference laptop's CPU, slowly: more than ten minutes an image. It is how new Worlds get painted without any key.</p></div></details>
         <div class="facts"><span>FLUX.2-klein-4B</span><span>Apache-2.0</span><span>~5 GB file</span></div>
         <div class="links"><a href="https://github.com/leejet/stable-diffusion.cpp">stable-diffusion.cpp</a><a href="https://huggingface.co/black-forest-labs/FLUX.2-klein-4B">model card</a></div>
       </article>

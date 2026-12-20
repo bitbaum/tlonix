@@ -34,8 +34,10 @@
 <script src="js/astro.js"></script>
 <script src="js/theme.js"></script>
 <script>document.documentElement.classList.replace("no-js", "js")</script>
+<script src="js/vendor/langkit-format.js" defer></script>
 <script src="es/messages.js" defer></script>
 <script src="js/common.js" defer></script>
+<script src="account/loader.js" defer></script>
 <script src="js/music.js" defer></script>
 <script src="js/sky-spec.js" defer></script>
 <script src="js/molecules-data.js" defer></script>
@@ -46,7 +48,7 @@
 <script src="js/spirals.js" defer></script>
 </head>
 <body>
-<noscript><nav class="wrap noscript-nav" aria-label="Páginas"><a href="es/index.html">Resumen</a> · <a href="es/sky.html">El cielo</a> · <a href="es/worlds.html">Mundos</a> · <a href="es/guide.html">El guía</a> · <a href="es/hardware.html">Hardware</a> · <a href="es/orbis.html">El Orbis</a> · <a href="es/technology.html">Cómo funciona</a> · <a href="es/whitepaper.html">Documento técnico</a> · <a href="es/manual.html">Manual</a> · <a href="es/glossary.html">Glosario</a> · <a href="es/mission.html">Misión</a> · <a href="es/thesis.html">Hacia dónde va</a> · <a href="es/library.html">Biblioteca</a> · <a href="es/install.html">Instalar</a> · <a href="es/contribute.html">Contribuir</a> · <a href="es/log.html">Registro</a></nav></noscript>
+<noscript><nav class="wrap noscript-nav" aria-label="Páginas"><a href="es/index.html">Resumen</a> · <a href="es/sky.html">El cielo</a> · <a href="es/worlds.html">Mundos</a> · <a href="es/install.html">Instalar</a> · <a href="es/guide.html">Virgil, el guía</a> · <a href="es/manual.html">Manual</a> · <a href="es/hardware.html">Hardware</a> · <a href="es/mission.html">Misión y hoja de ruta</a> · <a href="es/technology.html">Cómo funciona</a> · <a href="es/thesis.html">Hacia dónde va</a> · <a href="es/orbis.html">El Orbis</a> · <a href="es/library.html">Biblioteca</a> · <a href="es/whitepaper.html">Documento técnico</a> · <a href="es/contribute.html">Contribuir</a> · <a href="es/log.html">Registro</a></nav></noscript>
 
 <main id="main">
 
@@ -56,7 +58,8 @@
   <div class="wrap">
     <p class="eyebrow"><span>La espiral</span><span class="sep" aria-hidden="true"></span><span>El signo, y de dónde viene</span></p>
     <h1 id="page-title">Un signo que gira. <em>Míralo el tiempo suficiente y se hunde.</em></h1>
-    <p class="lede">El emblema de <span data-os></span> es una pila de discos, cada uno más pequeño que el anterior, cuyos centros recorren una espiral hacia dentro. Al girar, parece entrar en la página, aunque nada en él se mueve salvo el giro. Abajo: de dónde viene, qué representa y cómo se dibuja, con el dibujo para que lo cambies tú.</p>
+    <p class="lede">El signo es una pila de discos, cada uno dentro del anterior, como las versiones de tu sistema que guarda <span data-os></span>: por eso puedes volver atrás.</p>
+    <details class="how"><summary>¿Cómo?</summary><div class="how-body"><p>El emblema es una pila de discos, cada uno más pequeño que el anterior, cuyos centros recorren una espiral hacia dentro. Al girar, parece entrar en la página, aunque nada en él se mueve salvo el giro. Abajo: de dónde viene, qué representa y cómo se dibuja, con el dibujo para que lo cambies tú.</p></div></details>
   </div>
 </section>
 
@@ -82,7 +85,8 @@
   <div class="wrap">
     <div class="sh reveal"><span class="n">02</span><span class="t">Qué representa</span><span class="rule"></span></div>
     <h2 class="title reveal" id="meaning-title">Cada versión de ti, una dentro de otra. <span class="soft">La más reciente es la más profunda.</span></h2>
-    <p class="intro reveal">Dicho llanamente: cada disco representa una generación, un estado completo y numerado del sistema que se conserva cuando se construye el siguiente. La más reciente es la más pequeña y está más adentro; las anteriores la rodean. Volver atrás es girar hacia fuera, hacia un disco que sigue ahí hasta que lo limpies.</p>
+    <p class="intro reveal">Dicho llanamente: cada disco representa una generación, un estado completo y numerado del sistema que se conserva cuando se construye el siguiente.</p>
+    <details class="how reveal"><summary>¿Cómo?</summary><div class="how-body"><p>La más reciente es la más pequeña y está más adentro; las anteriores la rodean. Volver atrás es girar hacia fuera, hacia un disco que sigue ahí hasta que lo limpies.</p></div></details>
     <p class="reveal"><a class="deeper" href="es/technology.html#generations">Cómo funcionan las generaciones</a></p>
   </div>
 </section>
@@ -91,7 +95,8 @@
   <div class="wrap">
     <div class="sh reveal"><span class="n">03</span><span class="t">Cómo se dibuja</span><span class="rule"></span></div>
     <h2 class="title reveal" id="drawing-title">Círculos, y una regla para rellenarlos. <span class="soft">Cámbiala y observa.</span></h2>
-    <p class="intro reveal">Dibuja un círculo. Dibuja otro más pequeño dentro, con el centro movido un poco hacia un lado; gira ese lado unos grados para el siguiente, y repite. Rellena el resultado con la regla par-impar: un punto dentro de un número impar de círculos es tinta; dentro de un número par, fondo. Aparecen anillos de tinta y de fondo, gruesos por un lado y finos por el otro, y el ojo los lee como profundidad. El emblema tiene doce círculos; la pequeña marca de la cabecera, ocho.</p>
+    <p class="intro reveal">Dibuja un círculo. Dibuja otro más pequeño dentro, con el centro movido un poco hacia un lado; gira ese lado unos grados para el siguiente, y repite.</p>
+    <details class="how reveal"><summary>¿Cómo?</summary><div class="how-body"><p>Rellena el resultado con la regla par-impar: un punto dentro de un número impar de círculos es tinta; dentro de un número par, fondo. Aparecen anillos de tinta y de fondo, gruesos por un lado y finos por el otro, y el ojo los lee como profundidad. El emblema tiene doce círculos; la pequeña marca de la cabecera, ocho.</p></div></details>
     <div class="rr-lab reveal" id="rr-lab">
       <div class="rr rr-show" data-rotorelief aria-hidden="true"></div>
       <div class="rr-ctl">

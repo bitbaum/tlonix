@@ -57,8 +57,9 @@ Repo-only notes live below this line.
 - **Two owners.** `site/` is the website and belongs to the site's designer
   (it is replaced wholesale from the design repository). Do not edit it here,
   and do not restyle it. Everything else is the app around it. The app claims
-  four folder names that may never exist in `site/`: `api/`, `ask/`,
-  `signup/`, `_next/` (`scripts/stage.mjs` fails the build if one does).
+  names that may never exist in `site/`: `api/`, `ask/`, `signup/`, `_next/`,
+  `account/`, `me`, `sign-in` (`scripts/stage.mjs` fails the build if one
+  does).
 - **The site is served as files.** `scripts/stage.mjs` copies `site/` into the
   generated `public/`; Next's file server serves it (byte ranges, ETag,
   Content-Length), `next.config.ts` adds the clean addresses, the security
@@ -70,8 +71,10 @@ Repo-only notes live below this line.
   a method other than GET and HEAD, 416 for a byte range past a file's end.
 - Run: `pnpm install`, `pnpm dev`. Done means `pnpm run verify` is green; CI
   runs it verbatim, plus `pnpm run test:integration` against a real Postgres.
-- **Privacy is the product.** The only personal data is the `signups` table
-  (`lib/db/schema.ts`): no IP address, no user agent, ever. Rate limits key on
+- **Privacy is the product.** The personal data is the `signups` table and,
+  with the portal on, the account tables (`lib/db/schema.ts`), every one of
+  which hangs off `users.id` with `ON DELETE CASCADE`: no IP address, no user
+  agent, ever (accountkit keeps none on a session). Rate limits key on
   a salted hash that lives in memory only (`lib/visitor.ts`). Nothing logs an
   address, a token, a question or an answer: operational lines use
   `console.info`/`console.error` and ESLint refuses `console.log`. Questions
@@ -90,6 +93,13 @@ Repo-only notes live below this line.
 - Schema changes: edit `lib/db/schema.ts`, `pnpm run db:generate`, review the
   SQL in the pull request. The box applies new files in `drizzle/` forward
   only, before the build, and refuses destructive statements.
+- **The portal is `@bitbaum/accountkit`** with `passwords: false`
+  (`lib/auth.ts`, `lib/portal.ts`, README "The portal"). It is off unless the
+  box sets `TLONIX_PORTAL=on` and it fails closed: every portal address
+  answers 404 until the switch, `BETTER_AUTH_SECRET`, the database and mail
+  are all there. A sign-in, menu or account-screen defect is fixed in
+  accountkit, not here. Sign-in providers are allow-listed in `authEnv()`;
+  never let the shared environment add one.
 - The chat is `@bitbaum/chatkit` (`components/ask-panel.tsx`). A missing
   behaviour goes into chatkit, not into this repository. Never pass
   `attach={false}` or `voice={false}`.

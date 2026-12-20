@@ -33,7 +33,9 @@
 <script src="js/astro.js"></script>
 <script src="js/theme.js"></script>
 <script>document.documentElement.classList.replace("no-js", "js")</script>
+<script src="js/vendor/langkit-format.js" defer></script>
 <script src="js/common.js" defer></script>
+<script src="account/loader.js" defer></script>
 <script src="js/music.js" defer></script>
 <script src="js/sky-spec.js" defer></script>
 <script src="js/molecules-data.js" defer></script>
@@ -47,7 +49,7 @@
 <script src="js/spirals.js" defer></script>
 </head>
 <body>
-<noscript><nav class="wrap noscript-nav" aria-label="Pages"><a href="index.html">Overview</a> · <a href="sky.html">The sky</a> · <a href="worlds.html">Worlds</a> · <a href="guide.html">The guide</a> · <a href="hardware.html">Hardware</a> · <a href="orbis.html">The Orbis</a> · <a href="spiral.html">The spiral</a> · <a href="whitepaper.html">White paper</a> · <a href="manual.html">Manual</a> · <a href="glossary.html">Glossary</a> · <a href="mission.html">Mission</a> · <a href="thesis.html">Where this is going</a> · <a href="library.html">Library</a> · <a href="install.html">Install</a> · <a href="contribute.html">Contribute</a> · <a href="log.html">Log</a></nav></noscript>
+<noscript><nav class="wrap noscript-nav" aria-label="Pages"><a href="index.html">Overview</a> · <a href="sky.html">The sky</a> · <a href="worlds.html">Worlds</a> · <a href="spiral.html">The spiral</a> · <a href="install.html">Install</a> · <a href="guide.html">Virgil, the guide</a> · <a href="manual.html">Manual</a> · <a href="hardware.html">Hardware</a> · <a href="mission.html">Mission and roadmap</a> · <a href="thesis.html">Where this is going</a> · <a href="orbis.html">The Orbis</a> · <a href="library.html">Library</a> · <a href="whitepaper.html">White paper</a> · <a href="contribute.html">Contribute</a> · <a href="log.html">Log</a></nav></noscript>
 
 <main id="main">
 
@@ -145,8 +147,10 @@
     <h2 class="title reveal" id="store-title">Every volume shelved <span class="soft">under the name of how it was made.</span></h2>
     <div class="split">
       <div class="reveal">
-        <p class="body">Everything the system contains lives in <code>/nix/store</code>, one directory per package, and each directory's name begins with a hash of everything that went into building it: the source, the compiler, the flags, every dependency, recursively. Change any input and the name changes. Two packages built from the same inputs have the same name on every machine in the world.</p>
-        <p class="body" data-gap="s">That one rule gives the system most of its properties. Versions never overwrite each other, so a generation can point at exactly the parts it was built with. A build can be checked on a second machine by comparing names and contents. And a result built elsewhere can be fetched instead of rebuilt, because its name says what it should have been built from, and the cache's signature vouches that it was.</p>
+        <p class="body">Everything the system contains lives in <code>/nix/store</code>, one directory per package, and each directory's name begins with a hash of everything that went into building it: the source, the compiler, the flags, every dependency, recursively.</p>
+        <details class="how"><summary>How?</summary><div class="how-body"><p>Change any input and the name changes. Two packages built from the same inputs have the same name on every machine in the world.</p></div></details>
+        <p class="body" data-gap="s">That one rule gives the system most of its properties.</p>
+        <details class="how"><summary>How?</summary><div class="how-body"><p>Versions never overwrite each other, so a generation can point at exactly the parts it was built with. A build can be checked on a second machine by comparing names and contents. And a result built elsewhere can be fetched instead of rebuilt, because its name says what it should have been built from, and the cache's signature vouches that it was.</p></div></details>
     <details class="how reveal"><summary>How?</summary><div class="how-body"><p>The name is computed from the inputs before anything is built, so it is known in advance. If a machine somewhere has already built exactly those inputs, the result can be downloaded instead.</p><p class="eg"><span class="label">Example</span> change one build flag for Firefox, and its directory gets a new name. The old Firefox stays where it was, and the generation that used it still finds it.</p><p class="how-ask"><a href="glossary.html" class="ask-link" data-ask="What is the Nix store, and why does every package have a hash in its name?">Ask <span data-guide-name>Virgil</span> about this</a></p></div></details>
         <p class="body" data-gap="s">nixpkgs, the collection behind it, is among the largest there is (<a href="https://repology.org/repositories/statistics">Repology</a>).</p>
       </div>

@@ -5,14 +5,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Matériel · Tlonix</title>
-<meta name="description" content="Le volet matériel de Tlonix : fonctionne sur le portable que vous avez, des machines d&#x27;occasion rendues sûres grâce à une filière de reconditionnement, des machines ouvertes et réparables, un nœud domestique, une base de robot, et du matériel plus en amont dans la chaîne d&#x27;approvisionnement.">
+<meta name="description" content="La piste matérielle de Tlonix : il tourne sur les machines ouvertes et réparables que vous avez, neuves ou d&#x27;occasion ; nos propres ordinateurs sont prévus ; et le système reste libre pendant que des services optionnels le financent.">
 <meta name="theme-color" content="#040405">
 <meta name="color-scheme" content="dark">
 <link rel="icon" href="img/brand/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="img/brand/apple-touch-icon.png">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Matériel · Tlonix">
-<meta property="og:description" content="Le volet matériel de Tlonix : fonctionne sur le portable que vous avez, des machines d&#x27;occasion rendues sûres grâce à une filière de reconditionnement, des machines ouvertes et réparables, un nœud domestique, une base de robot, et du matériel plus en amont dans la chaîne d&#x27;approvisionnement.">
+<meta property="og:description" content="La piste matérielle de Tlonix : il tourne sur les machines ouvertes et réparables que vous avez, neuves ou d&#x27;occasion ; nos propres ordinateurs sont prévus ; et le système reste libre pendant que des services optionnels le financent.">
 <meta property="og:url" content="https://tlonix.orangecat.ch/fr/hardware.html">
 <!-- i18n: the same page in each language -->
 <link rel="alternate" hreflang="en" href="https://tlonix.orangecat.ch/hardware.html">
@@ -34,8 +34,10 @@
 <script src="js/astro.js"></script>
 <script src="js/theme.js"></script>
 <script>document.documentElement.classList.replace("no-js", "js")</script>
+<script src="js/vendor/langkit-format.js" defer></script>
 <script src="fr/messages.js" defer></script>
 <script src="js/common.js" defer></script>
+<script src="account/loader.js" defer></script>
 <script src="js/music.js" defer></script>
 <script src="js/sky-spec.js" defer></script>
 <script src="js/molecules-data.js" defer></script>
@@ -43,114 +45,79 @@
 <script src="js/place.js" defer></script>
 <script src="js/sky-data.js" defer></script>
 <script src="js/sky.js" defer></script>
-<script src="js/bio.js" defer></script>
+<script src="js/figures.js" defer></script>
 </head>
 <body>
-<noscript><nav class="wrap noscript-nav" aria-label="Pages"><a href="fr/index.html">Aperçu</a> · <a href="fr/sky.html">Le ciel</a> · <a href="fr/worlds.html">Mondes</a> · <a href="fr/guide.html">Le guide</a> · <a href="fr/orbis.html">L'Orbis</a> · <a href="fr/spiral.html">La spirale</a> · <a href="fr/technology.html">Fonctionnement</a> · <a href="fr/whitepaper.html">Livre blanc</a> · <a href="fr/manual.html">Manuel</a> · <a href="fr/glossary.html">Glossaire</a> · <a href="fr/mission.html">Mission</a> · <a href="fr/thesis.html">Où cela mène</a> · <a href="fr/library.html">Bibliothèque</a> · <a href="fr/install.html">Installer</a> · <a href="fr/contribute.html">Contribuer</a> · <a href="fr/log.html">Journal</a></nav></noscript>
+<noscript><nav class="wrap noscript-nav" aria-label="Pages"><a href="fr/index.html">Vue d'ensemble</a> · <a href="fr/sky.html">Le ciel</a> · <a href="fr/worlds.html">Mondes</a> · <a href="fr/spiral.html">La spirale</a> · <a href="fr/install.html">Installer</a> · <a href="fr/guide.html">Virgil, le guide</a> · <a href="fr/manual.html">Manuel</a> · <a href="fr/mission.html">Mission et feuille de route</a> · <a href="fr/technology.html">Comment ça marche</a> · <a href="fr/thesis.html">Où cela mène</a> · <a href="fr/orbis.html">L'Orbis</a> · <a href="fr/library.html">Bibliothèque</a> · <a href="fr/whitepaper.html">Livre blanc</a> · <a href="fr/contribute.html">Contribuer</a> · <a href="fr/log.html">Journal</a></nav></noscript>
 
 <main id="main">
 
 <section class="band-top" aria-labelledby="page-title">
   <div class="sky" data-sky="band" data-mood="thin" aria-hidden="true"></div>
-  <div class="art" aria-hidden="true"><canvas class="bio" data-piece="wafer" data-seed="5"></canvas></div>
+  <div class="art" aria-hidden="true"><canvas class="fig" data-fig="machines"></canvas></div>
   <div class="wrap">
     <p class="eyebrow"><span>Matériel</span><span class="sep" aria-hidden="true"></span><span>V</span></p>
     <h1 id="page-title">Un corps pour la description. <em>N'importe quel corps.</em></h1>
-    <p class="lede">Le système est un texte qui peut être construit sur n'importe quelle machine. Cela change ce que vaut une machine : un portable de cinq ans devient un bon portable, une machine d'occasion devient sûre à adopter, et posséder son matériel redevient un choix plutôt qu'une location. En cinq étapes, chacune commençant quand la précédente fonctionne.</p>
+    <p class="lede">Le système est un texte qui peut être construit sur n'importe quelle machine, il tourne donc sur les ordinateurs ouverts et réparables que les gens ont déjà ; plus tard sur des ordinateurs que nous fabriquons pour lui. Le système reste libre, et des services optionnels financent le travail.</p>
   </div>
 </section>
 
 <section id="today" aria-labelledby="today-title" data-index="Aujourd&#x27;hui">
   <div class="wrap">
     <div class="sh reveal"><span class="n">01</span><span class="t">Fonctionne sur ce que vous avez</span><span class="rule"></span><span class="st st-today">fonctionne aujourd'hui · une machine</span></div>
-    <h2 class="title reveal" id="today-title">Un portable, vérifié. <span class="soft">La liste ne s'allonge que par la vérification.</span></h2>
+    <h2 class="title reveal" id="today-title">Un portable, vérifié. <span class="soft">Machines d'occasion bienvenues.</span></h2>
     <div class="split">
       <div class="reveal">
-        <p class="body">La machine de référence est un Dell Latitude 5420 : un portable professionnel Intel de 2021, du genre qui arrive en nombre sur le marché de l'occasion quand les entreprises renouvellent leur parc. Il fait tourner KDE Plasma 6 sous Wayland, avec les mises à jour de firmware par fwupd et la gestion thermique Intel par thermald.</p>
-        <p class="body" data-gap="s">La cible, ce sont les portables x86-64 courants. Une liste de modèles testés sera publiée, et rien n'y figurera tant que quelqu'un n'aura pas installé le système sur ce modèle et vérifié les éléments qui lâchent d'habitude : la mise en veille, le Wi-Fi, le pavé tactile, les écrans externes, la batterie.</p>
-        <p class="body" data-gap="s"><a href="https://github.com/NixOS/nixos-hardware">nixos-hardware</a> contient déjà des profils ajustés pour de nombreux modèles, et un fichier d'hôte peut en importer un en une ligne.</p>
+        <p class="body">La machine de référence est un Dell Latitude 5420, un portable de bureau de 2021 comme il en arrive en nombre sur le marché de l'occasion.</p>
+        <details class="how"><summary>Comment ?</summary><div class="how-body"><p>La cible, ce sont les portables x86-64 courants, neufs ou d'occasion ; un modèle n'entre dans la liste publiée qu'une fois que quelqu'un y a installé le système et vérifié la mise en veille, le Wi-Fi, le pavé tactile, les écrans externes et la batterie.</p></div></details>
+        <p class="body" data-gap="s">Emménager dans une machine d'occasion doit se faire en sécurité : elle est effacée, le système est construit à partir de sa description, et votre propre installation y arrive entière. Les machines remises à neuf vendues avec le système installé, par l'intermédiaire d'evig, viendront une fois l'installateur et ce passage testés. <span class="st st-plan">prévu</span></p>
       </div>
       <dl class="kv reveal">
         <dt>machine</dt><dd>Dell Latitude 5420</dd>
         <dt>bureau</dt><dd>KDE Plasma 6, Wayland</dd>
         <dt>firmware</dt><dd>fwupd, avec un minuteur de rafraîchissement</dd>
-        <dt>thermique</dt><dd>thermald</dd>
-        <dt>démarrage</dt><dd>systemd-boot, quinze générations dans le menu</dd>
+        <dt>profils</dt><dd><a href="https://github.com/NixOS/nixos-hardware">nixos-hardware</a>, une ligne par modèle</dd>
       </dl>
     </div>
-    <code class="check reveal">systemctl list-timers fwupd-refresh.timer</code>
   </div>
 </section>
 
-<section id="evig" aria-labelledby="evig-title" data-index="Occasion">
+<section id="own" aria-labelledby="own-title" data-index="Nos ordinateurs">
   <div class="wrap">
-    <div class="sh reveal"><span class="n">02</span><span class="t">D'occasion, rendu sûr</span><span class="rule"></span><span class="st st-plan">prévu</span></div>
-    <h2 class="title reveal" id="evig-title">Le meilleur ordinateur est souvent <span class="soft">celui que quelqu'un d'autre a déjà fabriqué.</span></h2>
-    <p class="intro reveal">La première filière matérielle est evig : des portables et des ordinateurs de bureau reconditionnés, chacun testé et vendu avec le système installé. evig est un projet indépendant qui gère aussi une place de marché entre membres et met en relation des bénévoles avec des personnes qui ont besoin d'aide pour leur ordinateur.</p>
-    <div class="mission-lines">
-      <article class="reveal"><span class="k">Pourquoi cela fonctionne</span><p class="small">Une machine d'occasion fait peur quand s'y installer signifie des semaines de configuration et les restes d'un inconnu. Ici, la machine est effacée, le système est construit à partir de sa description, et votre propre machine y arrive entière : la configuration depuis le flake, les secrets et les fichiers depuis votre sauvegarde chiffrée.</p></article>
-      <article class="reveal"><span class="k">Ce qu'il faut d'abord</span><p class="small">L'installateur, la réincarnation sur une troisième machine, et un test publié pour chaque modèle. Tant qu'ils n'existent pas, evig ne vend rien avec le système dessus.</p></article>
-      <article class="reveal"><span class="k">Ce que cela apporte</span><p class="small">Une raison pour laquelle un portable de cinq ans vaut la peine d'être acheté : reproductible, assez rapide, et capable d'emprunter de la puissance de calcul quand il ne l'est pas.</p></article>
-    </div>
-  </div>
-</section>
-
-<section id="open" aria-labelledby="open-title" data-index="Machines neuves">
-  <div class="wrap">
-    <div class="sh reveal"><span class="n">03</span><span class="t">Machines neuves</span><span class="rule"></span><span class="st st-idea">idée</span></div>
-    <h2 class="title reveal" id="open-title">Une machine que l'on peut ouvrir <span class="soft">est une machine que l'on peut garder.</span></h2>
-    <p class="intro reveal">Après les machines d'occasion, des neuves : des ordinateurs ouverts et réparables, construits pour <span data-os></span>, comme <a href="https://system76.com/">System76</a> construit des ordinateurs pour son propre système. Des vis standard, des batteries et des ports remplaçables, des schémas publiés quand c'est possible, un firmware mis à jour par fwupd. Fabriqués avec un partenaire qui construit du matériel ouvert ; aucun partenariat de ce type n'existe, et il n'y a pas de dates. Voici la forme que l'un d'eux pourrait prendre.</p>
+    <div class="sh reveal"><span class="n">02</span><span class="t">Nos propres ordinateurs</span><span class="rule"></span><span class="st st-plan">prévu</span></div>
+    <h2 class="title reveal" id="own-title">Un ordinateur fait pour une description <span class="soft">arrive sous forme de description.</span></h2>
+    <p class="intro reveal">Après les machines remises à neuf, des neuves conçues pour <span data-os></span> : ouvertes et réparables, comme <a href="https://system76.com/">System76</a> construit des ordinateurs pour son propre système. Il n'y a encore ni partenaire, ni prix, ni date. Voici ce qu'elles seront, et pourquoi.</p>
     <ul class="traits reveal">
-      <li><b>Testés avec le système</b><span>Chaque modèle passe les mêmes tests publiés avant d'être vendu, si bien qu'une reconstruction sur votre machine est une reconstruction déjà essayée sur sa jumelle.</span></li>
-      <li><b>Un firmware que l'on peut inspecter</b><span>Là où le fabricant le permet, un firmware ouvert ou au moins publié, et mis à jour par le même fwupd que tout le reste.</span></li>
-      <li><b>Des pièces que l'on peut remplacer</b><span>Batterie, stockage, mémoire, ports et clavier, avec le tournevis dans la boîte et les pièces en vente.</span></li>
-      <li><b>Des modèles à la taille de la machine</b><span>Mémoire et carte graphique choisies pour que les modèles locaux qu'utilise le guide y tournent bien, et pas seulement tant bien que mal.</span></li>
+      <li><b>Il arrive sous forme de description</b><span>Vous lui donnez votre description au premier démarrage, et il se construit dans votre machine : les mêmes programmes, réglages et Mondes.</span></li>
+      <li><b>Réincarnation</b><span>Perdez-le et vous ne perdez que le matériel. La description reconstruit le système sur son remplaçant, et votre sauvegarde chiffrée ramène les fichiers.</span></li>
+      <li><b>Des modèles dimensionnés pour elle</b><span>Mémoire et graphisme choisis pour que les modèles locaux utilisés par le guide y tournent bien, et pas seulement y tournent.</span></li>
+      <li><b>Ouvert et réparable</b><span>Vis standard, batterie et stockage remplaçables, firmware mis à jour par fwupd, et les mêmes tests publiés que passe chaque modèle avant d'être vendu.</span></li>
     </ul>
+    <p class="cite reveal">Plus loin, que des idées : un nœud domestique discret qui construit, garde la sauvegarde et fait tourner de plus grands modèles ; une base de robot sur la même description ; et, guidé par la carte des goulets d'étranglement de l'approvisionnement de <a href="https://substrata.orangecat.ch">Substrata</a>, un morceau de la pile en dessous. <span class="st st-idea">idée</span></p>
   </div>
 </section>
 
-<section id="node" aria-labelledby="node-title" data-index="Nœud domestique">
+<section id="pays" aria-labelledby="pays-title" data-index="Comment il se finance">
   <div class="wrap">
-    <div class="sh reveal"><span class="n">04</span><span class="t">Nos propres appareils</span><span class="rule"></span><span class="st st-idea">idée</span></div>
-    <h2 class="title reveal" id="node-title">Une boîte silencieuse à la maison, <span class="soft">et un robot qui fait tourner le même texte.</span></h2>
-    <div class="ai">
-      <article class="reveal">
-        <div class="top-row"><span class="label">Nœud domestique</span><span class="st st-idea">idée</span></div>
-        <h3>La moitié lourde de votre portable.</h3>
-        <p>Une petite machine silencieuse qui reste à la maison et fait ce qu'un portable ne devrait pas faire : construire pour vos autres machines, garder la sauvegarde chiffrée, faire tourner les plus grands modèles locaux, et prêter ses heures creuses à <a href="fr/orbis.html">l'Orbis</a> si vous l'y autorisez. Déclarée dans le même flake que tout le reste.</p>
-        <div class="facts"><span>remote builder</span><span>cache binaire</span><span>cible de sauvegarde</span><span>modèles locaux</span></div>
-      </article>
-      <article class="reveal">
-        <div class="top-row"><span class="label">Base de robot</span><span class="legend-st"><span class="st st-plan">profil : prévu</span><span class="st st-idea">appareil : idée</span></span></div>
-        <h3>La description qui fait tourner un portable peut faire tourner un robot.</h3>
-        <p>ROS 2 via <a href="https://github.com/lopsided98/nix-ros-overlay">nix-ros-overlay</a>, simulé sur le bureau avec <a href="https://gazebosim.org/">Gazebo</a>, et la même description, construite pour le processeur du robot, déployée comme la même closure sur chaque robot de ce type. Une mise à jour qui se comporte mal revient en arrière comme celle d'un portable, pour ce qui est du système. ROS 2 vise d'abord Ubuntu (<a href="https://www.ros.org/reps/rep-2000.html">REP 2000</a>), si bien que l'overlay est le travail qui rend cela possible.</p>
-        <div class="facts"><span>ROS 2</span><span>la simulation d'abord</span><span>même description</span><span>retour arrière</span></div>
-      </article>
+    <div class="sh reveal"><span class="n">03</span><span class="t">Comment <span data-os></span> se finance</span><span class="rule"></span><span class="st st-plan">prévu</span></div>
+    <h2 class="title reveal" id="pays-title">Le système est libre. <span class="soft">Certains voudront de l'aide pour le faire tourner.</span></h2>
+    <p class="intro reveal">Le système d'exploitation est libre et ouvert, en entier, et ne demande aucun compte. Ce qui coûte de l'argent à faire tourner est proposé en services optionnels. Rien n'est encore en vente, et il n'y a pas de prix.</p>
+    <div class="mission-lines hw-pay">
+      <article class="reveal"><span class="k">Sauvegarde et réincarnation</span><p class="small">Votre description et vos fichiers en sûreté hors de la machine, de sorte qu'un portable perdu ne coûte que le portable.</p>
+        <details class="how"><summary>Comment ?</summary><div class="how-body"><p>Fichiers et secrets sont chiffrés avant de quitter votre machine et gardés où vous le choisissez : sur notre stockage, ou sur le vôtre. Sur une nouvelle machine, la description reconstruit le système et la sauvegarde ramène le reste.</p></div></details></article>
+      <article class="reveal"><span class="k">Modèles gérés</span><p class="small">Des modèles hébergés pour le guide, sans clés à gérer, pour quand le modèle local ne suffit pas.</p>
+        <details class="how"><summary>Comment ?</summary><div class="how-body"><p>Le guide utilise d'abord un modèle local et peut utiliser vos propres clés. Le service s'adresse à ceux qui ne veulent ni l'un ni l'autre : modèles à poids ouverts par défaut, d'autres sur demande.</p></div></details></article>
+      <article class="reveal"><span class="k">Ordinateurs</span><p class="small">Des machines avec le système installé et testé : d'abord remises à neuf, les nôtres plus tard.</p>
+        <details class="how"><summary>Comment ?</summary><div class="how-body"><p>Chaque modèle passe les tests publiés avant d'être vendu. Rien n'est vendu tant que l'installateur et la réincarnation ne fonctionnent pas sur une machine qui n'est pas la nôtre.</p></div></details></article>
     </div>
-    <p class="cite reveal">Les robots peuvent recevoir une identité économique grâce à OrangeCat, si bien qu'une machine peut détenir des clés, payer et être payée, toujours dans des limites fixées par une personne. <span class="st st-idea">idée</span></p>
   </div>
 </section>
 
-<section id="deeper" aria-labelledby="deeper-title" data-index="Plus profond">
+<section id="tell" aria-labelledby="tell-title" data-index="Prévenez-moi">
   <div class="wrap">
-    <div class="sh reveal"><span class="n">05</span><span class="t">Plus bas dans la pile</span><span class="rule"></span><span class="st st-idea">idée</span></div>
-    <h2 class="title reveal" id="deeper-title">Sous le portable se trouve une carte <span class="soft">avec quelques routes très étroites.</span></h2>
-    <p class="intro reveal">Un ordinateur repose sur des matériaux, des fonderies et des fournisseurs, et une poignée d'entre eux portent l'essentiel du poids. Là où l'approvisionnement est fragile, en posséder une part fait la différence entre choisir son matériel et se le voir attribuer. Quelles parts, et dans quel ordre, devrait découler de preuves plutôt que d'enthousiasme.</p>
-    <p class="intro reveal">Ces preuves viennent de <a href="https://substrata.orangecat.ch">Substrata</a>, une recherche ouverte sur les goulets d'étranglement physiques qui séparent le présent d'un progrès technologique beaucoup plus rapide : quinze matériaux et 101 organisations sur dix niveaux de la chaîne.</p>
-  </div>
-</section>
-
-<section id="hw-status" aria-labelledby="hws-title" data-index="État">
-  <div class="wrap">
-    <div class="sh reveal"><span class="n">06</span><span class="t">Le volet, étape par étape</span><span class="rule"></span></div>
-    <h2 class="sr" id="hws-title">État du volet matériel</h2>
-    <ol class="stages reveal">
-      <li class="today"><b>Fonctionne sur ce que vous avez</b><span class="d">Une liste publiée de machines testées ; le Dell Latitude 5420 est la première.</span><span class="st st-today">fonctionne aujourd'hui · une machine</span></li>
-      <li class="plan"><b>D'occasion, rendu sûr</b><span class="d">Des machines evig, testées et vendues avec le système installé.</span><span class="st st-plan">prévu</span></li>
-      <li class="idea"><b>Machines neuves</b><span class="d">Ouvertes et réparables, construites pour le système avec un partenaire qui construit du matériel ouvert.</span><span class="st st-idea">idée</span></li>
-      <li class="idea"><b>Nos propres appareils</b><span class="d">Un nœud domestique ; une base de robot sur le même système.</span><span class="st st-idea">idée</span></li>
-      <li class="idea"><b>Plus bas dans la pile</b><span class="d">Guidé par la carte des goulets d'étranglement.</span><span class="st st-idea">idée</span></li>
-    </ol>
+    <div class="sh reveal"><span class="n">04</span><span class="t">Prévenez-moi</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="tell-title">Un seul message quand il y aura quelque chose à essayer <span class="soft">ou à acheter.</span></h2>
+    <div data-signup="hardware"></div>
     <div class="cta reveal" data-gap="5"><a class="btn primary" href="fr/install.html">L'essayer sur votre portable</a> <a class="btn" href="fr/orbis.html">Ce que pourraient faire les machines inactives</a></div>
   </div>
 </section>

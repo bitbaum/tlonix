@@ -16,6 +16,8 @@ js/compare.js: nix.dev: flakes
 js/compare.js: nixos-rebuild build --flake ~/nixos-config#nixos
 js/compare.js: nixos-rebuild switch --flake
 js/compare.js: sudo nixos-rebuild switch --rollback · Silverblue: rpm-ostree rollback
+js/demos.js: .stills-frame img
+js/demos.js: .stills-steps button
 js/demos.js: edge on
 js/demos.js: msg it
 js/demos.js: msg you
@@ -68,5 +70,3 @@ js/sky.js: a, button, input, .dock
 js/sky.js: p, h1, h2, h3, h4, h5, h6, li, dt, dd, a, button, input, select, textarea, label, img, svg, video, p
 js/worlds-stage.js: .sky-moon canvas
 js/worlds-stage.js: .wbar, a, button, input
-js/demos.js: .stills-frame img
-js/demos.js: .stills-steps button

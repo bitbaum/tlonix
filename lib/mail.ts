@@ -35,7 +35,8 @@ export function signupLinks(origin: string, token: string) {
 /** confirm: the address is new or waiting. listed: it is confirmed already. */
 export type SignupMailKind = "confirm" | "listed";
 
-const brandAt = (origin: string): MailBrand => ({
+/** Tlonix's look in mail: the one accent, night and day. */
+export const brandAt = (origin: string): MailBrand => ({
   name: SITE.name,
   url: origin,
   accent: SITE.accent,

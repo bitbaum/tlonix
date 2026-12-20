@@ -34,8 +34,10 @@
 <script src="js/astro.js"></script>
 <script src="js/theme.js"></script>
 <script>document.documentElement.classList.replace("no-js", "js")</script>
+<script src="js/vendor/langkit-format.js" defer></script>
 <script src="es/messages.js" defer></script>
 <script src="js/common.js" defer></script>
+<script src="account/loader.js" defer></script>
 <script src="js/music.js" defer></script>
 <script src="js/sky-spec.js" defer></script>
 <script src="js/molecules-data.js" defer></script>
@@ -45,7 +47,7 @@
 <script src="js/sky.js" defer></script>
 </head>
 <body>
-<noscript><nav class="wrap noscript-nav" aria-label="Páginas"><a href="es/index.html">Resumen</a> · <a href="es/sky.html">El cielo</a> · <a href="es/worlds.html">Mundos</a> · <a href="es/guide.html">El guía</a> · <a href="es/hardware.html">Hardware</a> · <a href="es/orbis.html">El Orbis</a> · <a href="es/spiral.html">La espiral</a> · <a href="es/technology.html">Cómo funciona</a> · <a href="es/whitepaper.html">Documento técnico</a> · <a href="es/manual.html">Manual</a> · <a href="es/glossary.html">Glosario</a> · <a href="es/thesis.html">Hacia dónde va</a> · <a href="es/library.html">Biblioteca</a> · <a href="es/install.html">Instalar</a> · <a href="es/contribute.html">Contribuir</a> · <a href="es/log.html">Registro</a></nav></noscript>
+<noscript><nav class="wrap noscript-nav" aria-label="Páginas"><a href="es/index.html">Resumen</a> · <a href="es/sky.html">El cielo</a> · <a href="es/worlds.html">Mundos</a> · <a href="es/spiral.html">La espiral</a> · <a href="es/install.html">Instalar</a> · <a href="es/guide.html">Virgil, el guía</a> · <a href="es/manual.html">Manual</a> · <a href="es/hardware.html">Hardware</a> · <a href="es/technology.html">Cómo funciona</a> · <a href="es/thesis.html">Hacia dónde va</a> · <a href="es/orbis.html">El Orbis</a> · <a href="es/library.html">Biblioteca</a> · <a href="es/whitepaper.html">Libro blanco</a> · <a href="es/contribute.html">Contribuir</a> · <a href="es/log.html">Registro</a></nav></noscript>
 
 <main id="main">
 
@@ -69,14 +71,15 @@
         <details class="how"><summary>¿Cómo?</summary><div class="how-body"><p>Todo lo de tu computadora (sus programas, sus ajustes, su aspecto) está escrito en un único texto. El guía edita ese texto, la computadora se reconstruye a partir de él y las versiones anteriores se conservan. Volver atrás significa elegir una versión anterior.</p><p class="eg"><span class="label">Ejemplo</span> dices «instala Blender»; se añade una línea al texto, el sistema se reconstruye junto al antiguo y, si cambias de opinión, la versión de antes está a un paso mientras se conserve (dos semanas en el portátil de referencia). Los propios archivos de Blender en tu carpeta personal se quedan hasta que los borres.</p><p class="how-ask"><a href="es/glossary.html" class="ask-link" data-ask="How can a computer be impossible to break, and what exactly does going back restore?">Pregúntale a <span data-guide-name>Virgil</span> sobre esto</a></p></div></details>
         <p class="more"><a href="es/technology.html">Cómo funciona</a></p></article>
       <article class="reveal"><span class="k">Para qué sirve</span>
-        <p class="big">Hacer cosas.</p>
-        <p class="small">Describe un Mundo y aparece en tu escritorio. Describe un programa, un juego o una imagen y el guía lo construye contigo. Lo que haces es un texto breve que puedes guardar, cambiar y compartir.</p>
+        <p class="big">Moldear tu propia computadora, y hacer cosas con ella.</p>
+        <p class="small">Con Nix, una computadora es una descripción escrita: sus programas, ajustes, aspecto y costumbres. <span data-os></span> te permite escribir esa descripción diciendo lo que quieres, con la ayuda del modelo de IA que elijas, y la máquina se convierte en ella.</p>
         <ul class="claims">
-          <li>Mundos a partir de una frase <span class="st st-dev">en desarrollo</span></li>
-          <li>Software construido con el guía <span class="st st-today">funciona hoy, a mano</span></li>
+          <li>Cambiar el sistema diciéndolo <span class="st st-today">funciona hoy, para lo que el guía conoce</span></li>
+          <li>Un Mundo al día en este sitio <span class="st st-today">funciona hoy</span></li>
+          <li>Cambiar un Mundo, o hacer el tuyo, diciéndolo <span class="st st-plan">planeado</span></li>
           <li>Compartir lo que haces <span class="st st-plan">planeado</span></li>
         </ul>
-        <details class="how"><summary>¿Cómo?</summary><div class="how-body"><p>Un Mundo, un programa o un ajuste se guarda como una descripción breve en el mismo texto que el resto del sistema. El guía la escribe contigo, la construye y te muestra el resultado antes de que cambie nada.</p><p class="eg"><span class="label">Ejemplo</span> «un lago de noche bajo las estrellas reales» se convierte en un Mundo: una pintura hecha en tu propia máquina por un modelo de imagen local, iluminada por el cielo calculado.</p><p class="how-ask"><a href="es/glossary.html" class="ask-link" data-ask="What can I make with the guide today, and what is still being built?">Pregúntale a <span data-guide-name>Virgil</span> sobre esto</a></p></div></details>
+        <details class="how"><summary>¿Cómo?</summary><div class="how-body"><p>Parte de unos valores por defecto sólidos y un aspecto acabado; cada uno de ellos se puede cambiar, así que cada máquina crece hasta ser la de su dueño. Está hecho para personas que construyen, y siempre puede volver atrás.</p><p>Un deseo se convierte en un cambio propuesto a la descripción. Ves qué cambiaría, lo conservas o lo deshaces, y como está escrito, se va contigo a la próxima computadora.</p><p class="eg"><span class="label">Ejemplo</span> «un entorno tranquilo para escribir», «instala Blender y configúralo para impresión 3D», «mis atajos de teclado de macOS»: cada uno son unas pocas líneas en la descripción. Hoy <span data-guide-name>Virgil</span> hace esto para los ajustes, ambientes y aplicaciones que conoce; el resto se hace a mano.</p><p>Los Mundos son la misma idea hecha visible: una descripción breve se convierte en un lugar. Son el ejemplo que puedes ver; la computadora que moldeas es aquella en la que vives.</p><p class="how-ask"><a href="es/glossary.html" class="ask-link" data-ask="What can I make with the guide today, and what is still being built?">Pregúntale a <span data-guide-name>Virgil</span> sobre esto</a></p></div></details>
         <p class="more"><a href="es/worlds.html">Mundos</a> · <a href="es/guide.html">El guía</a></p></article>
       <article class="reveal"><span class="k">Hacia dónde va</span>
         <p class="big">Primero tu computadora. Luego todas tus máquinas. Luego máquinas en todas partes, trabajando juntas.</p>
@@ -102,9 +105,21 @@
   </div>
 </section>
 
+<section id="name" aria-labelledby="name-title" data-index="El nombre">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">02</span><span class="t">Por qué el nombre</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="name-title">Un mundo que existe <span class="soft">porque se escribió.</span></h2>
+    <p class="intro reveal">En el cuento de Borges de 1940 <a href="es/library.html#a01">«Tlön, Uqbar, Orbis Tertius»</a>, unos eruditos describen un mundo imaginario en una enciclopedia hasta que cosas de él empiezan a aparecer en el nuestro. <span data-os></span> funciona igual: tu computadora es una descripción escrita, y la máquina se vuelve lo que dice.</p>
+    <details class="how reveal"><summary>¿Cómo?</summary><div class="how-body">
+      <p>El nombre es Tlön con <i>-nix</i>, de Unix y de Nix, el lenguaje en el que se escribe la descripción. Orbis Tertius es la sociedad secreta del cuento que escribe el mundo entre todos; nuestro <a href="es/orbis.html">Orbis</a> es la idea de máquinas que comparten sus descripciones. Uqbar, el país que lleva a Tlön, es el nombre de uno de nuestros <a href="es/worlds.html">Mundos</a>. El logo dibujado conserva la ö del cuento (TLÖNIX); en todo lo demás el nombre se escribe Tlonix.</p>
+      <p>Otros han tomado prestado del mismo cuento, entre ellos Tlon, la empresa detrás de Urbit. <span data-os></span> no tiene relación con ellos.</p>
+    </div></details>
+  </div>
+</section>
+
 <section id="principles" aria-labelledby="principles-title" data-index="Principios">
   <div class="wrap">
-    <div class="sh reveal"><span class="n">02</span><span class="t">Principios</span><span class="rule"></span></div>
+    <div class="sh reveal"><span class="n">03</span><span class="t">Principios</span><span class="rule"></span></div>
     <h2 class="sr" id="principles-title">Principios</h2>
     <div class="lines" id="lines">
       <p class="line">Tu máquina.</p>
@@ -129,7 +144,7 @@
 
 <section id="roadmap" aria-labelledby="roadmap-title" data-index="Hoja de ruta">
   <div class="wrap">
-    <div class="sh reveal"><span class="n">03</span><span class="t">Hoja de ruta</span><span class="rule"></span></div>
+    <div class="sh reveal"><span class="n">04</span><span class="t">Hoja de ruta</span><span class="rule"></span></div>
     <figure class="epigraph reveal">
       <blockquote>«…la primera máquina ultrainteligente es el último invento que el hombre necesitará hacer jamás, siempre que la máquina sea lo bastante dócil como para decirnos cómo mantenerla bajo control.»</blockquote>
       <figcaption>I. J. Good, <a href="https://doi.org/10.1016/S0065-2458(08)60418-0">Speculations Concerning the First Ultraintelligent Machine</a>, 1965</figcaption>
@@ -205,20 +220,20 @@
 
 <section id="tracks" aria-labelledby="tracks-title" data-index="Líneas largas">
   <div class="wrap">
-    <div class="sh reveal"><span class="n">04</span><span class="t">Las líneas largas</span><span class="rule"></span></div>
+    <div class="sh reveal"><span class="n">05</span><span class="t">Los caminos largos</span><span class="rule"></span></div>
     <h2 class="title reveal" id="tracks-title">Hardware, cómputo y confianza. <span class="soft">Hoy los tres son alquilados.</span></h2>
     <p class="intro reveal">La distribución es la capa donde vuelven a la persona: la máquina es una descripción que se puede reconstruir en cualquier parte, el cómputo fluye entre las máquinas que tienes y las que tomas prestadas, y la identidad y el dinero son claves que tienes tú. Cada línea tiene su propia página.</p>
     <div class="doors three">
       <a href="es/orbis.html" class="reveal"><span class="dn">Cómputo</span><h3>El Orbis</h3><p>Tus máquinas construyen primero unas para otras; luego las máquinas de desconocidos, comprobadas por hash y pagadas por trabajo. <span class="st st-plan">primera etapa planeada</span></p></a>
       <a href="es/hardware.html" class="reveal"><span class="dn">Hardware</span><h3>Cualquier cuerpo</h3><p>Segunda mano hecha segura, máquinas abiertas y reparables, un nodo doméstico y lo que hay más adentro de la cadena de suministro. <span class="st st-today">etapa uno: funciona hoy</span></p></a>
-      <a href="es/hardware.html#node" class="reveal"><span class="dn">Robótica</span><h3>El mismo texto en un robot</h3><p>ROS 2 mediante nix-ros-overlay, simulación en el escritorio, la misma descripción construida para el procesador del robot, reversión del sistema cuando una actualización falla. <span class="st st-plan">perfil planeado</span></p></a>
+      <a href="es/hardware.html#own" class="reveal"><span class="dn">Robótica</span><h3>El mismo texto en un robot</h3><p>ROS 2 mediante nix-ros-overlay, simulación en el escritorio, la misma descripción construida para el procesador del robot, reversión del sistema cuando una actualización falla. <span class="st st-plan">perfil planeado</span></p></a>
     </div>
   </div>
 </section>
 
 <section id="constellation" aria-labelledby="constellation-title" data-index="Constelación">
   <div class="wrap">
-    <div class="sh reveal"><span class="n">05</span><span class="t">La constelación</span><span class="rule"></span></div>
+    <div class="sh reveal"><span class="n">06</span><span class="t">La constelación</span><span class="rule"></span></div>
     <h2 class="title reveal" id="constellation-title">No una sola estrella.</h2>
     <p class="intro reveal">Cada uno de estos se sostiene por sí mismo. Cada uno hace más fuerte la distribución, y la distribución le da a cada uno un lugar donde vivir. Donde falta un enlace, todavía no hay registrada una dirección pública.</p>
     <div class="sisters reveal">
@@ -233,7 +248,7 @@
 
 <section id="pricing" aria-labelledby="pricing-title" data-index="Precios">
   <div class="wrap">
-    <div class="sh reveal"><span class="n">06</span><span class="t">Negocio</span><span class="rule"></span><span class="st st-idea">idea · propuesto el 2026-12-18</span></div>
+    <div class="sh reveal"><span class="n">07</span><span class="t">Negocio</span><span class="rule"></span><span class="st st-idea">idea · propuesta el 2026-12-18</span></div>
     <h2 class="title reveal" id="pricing-title">El sistema es gratuito, para siempre. <span class="soft">Los servicios cuestan lo que cuestan.</span></h2>
     <p class="intro reveal">Cada módulo, el guía y el aspecto serán libres y de código abierto (la licencia aún no está elegida), y totalmente utilizables sin pagar nada. Los ingresos vienen solo de servicios que cuestan dinero real mantener, y que la mayoría de la gente preferiría no gestionar por su cuenta.</p>
 
@@ -278,9 +293,9 @@
 
 <section id="reading" aria-labelledby="reading-title" data-index="Lecturas">
   <div class="wrap">
-    <div class="sh reveal"><span class="n">07</span><span class="t">Fuentes y lecturas</span><span class="rule"></span></div>
+    <div class="sh reveal"><span class="n">08</span><span class="t">Fuentes y lecturas adicionales</span><span class="rule"></span></div>
     <h2 class="title reveal" id="reading-title">Las ideas de fondo.</h2>
-    <p class="intro reveal">Siete de las diez con las que empezaríamos, en el orden en que se escribieron. La <a href="es/library.html">biblioteca</a> reúne 120, con los argumentos más sólidos en nuestra contra; <a href="es/thesis.html">hacia dónde va</a> es el argumento que suman.</p>
+    <p class="intro reveal">Siete de los diez con los que empezaríamos, en el orden en que se escribieron. La <a href="es/library.html">biblioteca</a> guarda el resto, con la defensa más fuerte en contra de nosotros y nuestra respuesta; <a href="es/thesis.html">hacia dónde va esto</a> es el argumento que suman.</p>
 
     <div class="constellation reveal">
       <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">

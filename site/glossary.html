@@ -33,7 +33,9 @@
 <script src="js/astro.js"></script>
 <script src="js/theme.js"></script>
 <script>document.documentElement.classList.replace("no-js", "js")</script>
+<script src="js/vendor/langkit-format.js" defer></script>
 <script src="js/common.js" defer></script>
+<script src="account/loader.js" defer></script>
 <script src="js/music.js" defer></script>
 <script src="js/sky-spec.js" defer></script>
 <script src="js/molecules-data.js" defer></script>
@@ -43,7 +45,7 @@
 <script src="js/sky.js" defer></script>
 </head>
 <body>
-<noscript><nav class="wrap noscript-nav" aria-label="Pages"><a href="index.html">Overview</a> · <a href="sky.html">The sky</a> · <a href="worlds.html">Worlds</a> · <a href="guide.html">The guide</a> · <a href="hardware.html">Hardware</a> · <a href="orbis.html">The Orbis</a> · <a href="spiral.html">The spiral</a> · <a href="technology.html">How it works</a> · <a href="whitepaper.html">White paper</a> · <a href="manual.html">Manual</a> · <a href="mission.html">Mission</a> · <a href="thesis.html">Where this is going</a> · <a href="library.html">Library</a> · <a href="install.html">Install</a> · <a href="contribute.html">Contribute</a> · <a href="log.html">Log</a></nav></noscript>
+<noscript><nav class="wrap noscript-nav" aria-label="Pages"><a href="index.html">Overview</a> · <a href="sky.html">The sky</a> · <a href="worlds.html">Worlds</a> · <a href="spiral.html">The spiral</a> · <a href="install.html">Install</a> · <a href="guide.html">Virgil, the guide</a> · <a href="manual.html">Manual</a> · <a href="hardware.html">Hardware</a> · <a href="mission.html">Mission and roadmap</a> · <a href="technology.html">How it works</a> · <a href="thesis.html">Where this is going</a> · <a href="orbis.html">The Orbis</a> · <a href="library.html">Library</a> · <a href="whitepaper.html">White paper</a> · <a href="contribute.html">Contribute</a> · <a href="log.html">Log</a></nav></noscript>
 
 <main id="main">
 
@@ -60,6 +62,7 @@
   <div class="wrap">
     <h2 class="sr" id="terms-title">Terms</h2>
     <dl class="gloss">
+      <div id="tlonix"><dt>Tlonix</dt><dd>This operating system. The name comes from Borges's story "Tlön, Uqbar, Orbis Tertius", in which a world described in full begins to exist; here the computer is a description and becomes what it says. The drawn logo keeps the ö. <a href="mission.html#name">Why the name</a></dd></div>
       <div id="nixos"><dt>NixOS</dt><dd>A Linux distribution in which the whole system is described in configuration files and built from them, rather than changed piece by piece. <span data-os></span> is built on it. <a href="technology.html#layers">The layers</a></dd></div>
       <div id="nix"><dt>Nix</dt><dd>The package manager under NixOS. It builds every program from an exact recipe and keeps each result separate from the others, so installing one thing never breaks another. <a href="whitepaper.html#store">White paper: the store</a></dd></div>
       <div id="declarative"><dt>Declarative</dt><dd>You write down what the system should be (these apps, these settings), not the steps to get there. The tools work out the steps. <a href="technology.html#layers">How it works</a></dd></div>

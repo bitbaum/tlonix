@@ -34,8 +34,10 @@
 <script src="js/astro.js"></script>
 <script src="js/theme.js"></script>
 <script>document.documentElement.classList.replace("no-js", "js")</script>
+<script src="js/vendor/langkit-format.js" defer></script>
 <script src="de/messages.js" defer></script>
 <script src="js/common.js" defer></script>
+<script src="account/loader.js" defer></script>
 <script src="js/music.js" defer></script>
 <script src="js/sky-spec.js" defer></script>
 <script src="js/molecules-data.js" defer></script>
@@ -45,7 +47,7 @@
 <script src="js/sky.js" defer></script>
 </head>
 <body>
-<noscript><nav class="wrap noscript-nav" aria-label="Seiten"><a href="de/index.html">Übersicht</a> · <a href="de/sky.html">Der Himmel</a> · <a href="de/worlds.html">Welten</a> · <a href="de/guide.html">Der Guide</a> · <a href="de/hardware.html">Hardware</a> · <a href="de/orbis.html">Der Orbis</a> · <a href="de/spiral.html">Die Spirale</a> · <a href="de/technology.html">So funktioniert es</a> · <a href="de/whitepaper.html">Whitepaper</a> · <a href="de/manual.html">Handbuch</a> · <a href="de/mission.html">Mission</a> · <a href="de/thesis.html">Wohin es geht</a> · <a href="de/library.html">Bibliothek</a> · <a href="de/install.html">Installieren</a> · <a href="de/contribute.html">Mitmachen</a> · <a href="de/log.html">Logbuch</a></nav></noscript>
+<noscript><nav class="wrap noscript-nav" aria-label="Seiten"><a href="de/index.html">Übersicht</a> · <a href="de/sky.html">Der Himmel</a> · <a href="de/worlds.html">Welten</a> · <a href="de/spiral.html">Die Spirale</a> · <a href="de/install.html">Installieren</a> · <a href="de/guide.html">Virgil, der Guide</a> · <a href="de/manual.html">Handbuch</a> · <a href="de/hardware.html">Hardware</a> · <a href="de/mission.html">Mission und Fahrplan</a> · <a href="de/technology.html">So funktioniert es</a> · <a href="de/thesis.html">Wohin das führt</a> · <a href="de/orbis.html">Der Orbis</a> · <a href="de/library.html">Bibliothek</a> · <a href="de/whitepaper.html">Whitepaper</a> · <a href="de/contribute.html">Mitmachen</a> · <a href="de/log.html">Logbuch</a></nav></noscript>
 
 <main id="main">
 
@@ -62,6 +64,7 @@
   <div class="wrap">
     <h2 class="sr" id="terms-title">Begriffe</h2>
     <dl class="gloss">
+      <div id="tlonix"><dt>Tlonix</dt><dd>Dieses Betriebssystem. Der Name stammt aus Borges' Erzählung «Tlön, Uqbar, Orbis Tertius», in der eine bis ins Letzte beschriebene Welt zu existieren beginnt; hier ist der Computer eine Beschreibung und wird zu dem, was sie sagt. Das gezeichnete Logo behält das ö. <a href="de/mission.html#name">Warum der Name</a></dd></div>
       <div id="nixos"><dt>NixOS</dt><dd>Eine Linux-Distribution, in der das ganze System in Konfigurationsdateien beschrieben und daraus gebaut wird, statt Stück für Stück verändert zu werden. <span data-os></span> baut darauf auf. <a href="de/technology.html#layers">Die Schichten</a></dd></div>
       <div id="nix"><dt>Nix</dt><dd>Der Paketmanager unter NixOS. Er baut jedes Programm aus einem exakten Rezept und hält jedes Ergebnis von den anderen getrennt, sodass die Installation einer Sache nie eine andere kaputt macht. <a href="de/whitepaper.html#store">Whitepaper: der Store</a></dd></div>
       <div id="declarative"><dt>Deklarativ</dt><dd>Du schreibst auf, was das System sein soll (diese Apps, diese Einstellungen), nicht die Schritte dorthin. Die Werkzeuge finden die Schritte heraus. <a href="de/technology.html#layers">So funktioniert es</a></dd></div>

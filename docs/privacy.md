@@ -6,9 +6,9 @@ of the site; this file is where it is written.
 
 ## Reading the site
 
-Reading this site stores nothing about you. There are no accounts, no cookies,
-no analytics and no trackers, and your browser loads nothing from anybody but
-this site. The sky on the pages follows the hour, and roughly the place your
+Reading this site stores nothing about you. Reading needs no account and
+sets no cookies; there are no analytics and no trackers, and your browser
+loads nothing from anybody but this site. The sky on the pages follows the hour, and roughly the place your
 time zone suggests. Where a page shows real weather, it asks this site's
 server for the weather over a cell about eleven kilometres wide; the server
 passes only that cell on to the weather service, and nothing about you. The
@@ -35,6 +35,32 @@ Every mail from Tlonix carries a link that removes your address. Removing
 means deleting: the row is gone, not marked as unsubscribed. If you no longer
 have a mail, enter your address in the sign-up form again and the mail that
 arrives carries the link.
+
+## An account, if you make one
+
+Accounts are not open yet: until they are, the site has no sign-in. When they
+open, this is what holds.
+
+An account is optional and needs no password. You sign in with a passkey (your
+device's fingerprint, face or PIN), with a link we email you, or with
+OrangeCat if you use it. An account keeps your email address, the name you
+choose to be called (any name, or none), the letter you pick for your avatar,
+the languages you say you read, the works you save from the Library, and the
+public half of your passkeys. A passkey's private half never leaves your
+device. If you sign in with OrangeCat we keep which OrangeCat account it is,
+not its password and not its access to anything.
+
+While you are signed in your browser holds one cookie, which says who you are
+to this site; it is set when you sign in and removed when you sign out. A
+signed-out visitor gets no cookie. We do not record your IP address or
+which browser you use, and we keep no history of what you read.
+
+None of it is shown to anybody else, sold, shared or used for anything but
+showing it back to you. On your page (`/me`) you can change any of it, and
+"Delete account" deletes all of it at once, sign-in methods included. That
+removes the rows: they are not kept or marked as deleted. The early-access
+list is separate, and every mail from it carries its own link that removes
+your address.
 
 ## Asking the guide
 

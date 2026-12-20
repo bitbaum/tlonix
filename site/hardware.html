@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Hardware · Tlonix</title>
-<meta name="description" content="The Tlonix hardware track: runs on the laptop you have, second-hand machines made safe through a refurbishing channel, open and repairable machines, a home node, a robot base, and hardware deeper in the supply chain.">
+<meta name="description" content="The Tlonix hardware track: it runs on the open, repairable machines you have, new or used; our own computers are planned; and the system stays free while optional services pay for it.">
 <meta name="theme-color" content="#040405">
 <meta name="color-scheme" content="dark">
 <link rel="icon" href="img/brand/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="img/brand/apple-touch-icon.png">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Hardware · Tlonix">
-<meta property="og:description" content="The Tlonix hardware track: runs on the laptop you have, second-hand machines made safe through a refurbishing channel, open and repairable machines, a home node, a robot base, and hardware deeper in the supply chain.">
+<meta property="og:description" content="The Tlonix hardware track: it runs on the open, repairable machines you have, new or used; our own computers are planned; and the system stays free while optional services pay for it.">
 <meta property="og:url" content="https://tlonix.orangecat.ch/hardware.html">
 <!-- i18n: the same page in each language -->
 <link rel="alternate" hreflang="en" href="https://tlonix.orangecat.ch/hardware.html">
@@ -33,7 +33,9 @@
 <script src="js/astro.js"></script>
 <script src="js/theme.js"></script>
 <script>document.documentElement.classList.replace("no-js", "js")</script>
+<script src="js/vendor/langkit-format.js" defer></script>
 <script src="js/common.js" defer></script>
+<script src="account/loader.js" defer></script>
 <script src="js/music.js" defer></script>
 <script src="js/sky-spec.js" defer></script>
 <script src="js/molecules-data.js" defer></script>
@@ -41,114 +43,79 @@
 <script src="js/place.js" defer></script>
 <script src="js/sky-data.js" defer></script>
 <script src="js/sky.js" defer></script>
-<script src="js/bio.js" defer></script>
+<script src="js/figures.js" defer></script>
 </head>
 <body>
-<noscript><nav class="wrap noscript-nav" aria-label="Pages"><a href="index.html">Overview</a> · <a href="sky.html">The sky</a> · <a href="worlds.html">Worlds</a> · <a href="guide.html">The guide</a> · <a href="orbis.html">The Orbis</a> · <a href="spiral.html">The spiral</a> · <a href="technology.html">How it works</a> · <a href="whitepaper.html">White paper</a> · <a href="manual.html">Manual</a> · <a href="glossary.html">Glossary</a> · <a href="mission.html">Mission</a> · <a href="thesis.html">Where this is going</a> · <a href="library.html">Library</a> · <a href="install.html">Install</a> · <a href="contribute.html">Contribute</a> · <a href="log.html">Log</a></nav></noscript>
+<noscript><nav class="wrap noscript-nav" aria-label="Pages"><a href="index.html">Overview</a> · <a href="sky.html">The sky</a> · <a href="worlds.html">Worlds</a> · <a href="spiral.html">The spiral</a> · <a href="install.html">Install</a> · <a href="guide.html">Virgil, the guide</a> · <a href="manual.html">Manual</a> · <a href="mission.html">Mission and roadmap</a> · <a href="technology.html">How it works</a> · <a href="thesis.html">Where this is going</a> · <a href="orbis.html">The Orbis</a> · <a href="library.html">Library</a> · <a href="whitepaper.html">White paper</a> · <a href="contribute.html">Contribute</a> · <a href="log.html">Log</a></nav></noscript>
 
 <main id="main">
 
 <section class="band-top" aria-labelledby="page-title">
   <div class="sky" data-sky="band" data-mood="thin" aria-hidden="true"></div>
-  <div class="art" aria-hidden="true"><canvas class="bio" data-piece="wafer" data-seed="5"></canvas></div>
+  <div class="art" aria-hidden="true"><canvas class="fig" data-fig="machines"></canvas></div>
   <div class="wrap">
     <p class="eyebrow"><span>Hardware</span><span class="sep" aria-hidden="true"></span><span>V</span></p>
     <h1 id="page-title">A body for the description. <em>Any body.</em></h1>
-    <p class="lede">The system is a text that can be built on any machine. That changes what a machine is worth: a five-year-old laptop becomes a good one, a used one becomes safe to switch to, and owning hardware becomes a choice again rather than a rental. In five stages, each starting when the one before it works.</p>
+    <p class="lede">The system is a text that can be built on any machine, so it runs on the open, repairable computers people already have; later on computers we make for it. The system stays free, and optional services pay for the work.</p>
   </div>
 </section>
 
 <section id="today" aria-labelledby="today-title" data-index="Today">
   <div class="wrap">
     <div class="sh reveal"><span class="n">01</span><span class="t">Runs on what you have</span><span class="rule"></span><span class="st st-today">works today · one machine</span></div>
-    <h2 class="title reveal" id="today-title">One laptop, checked. <span class="soft">The list grows only by checking.</span></h2>
+    <h2 class="title reveal" id="today-title">One laptop, checked. <span class="soft">Used machines welcome.</span></h2>
     <div class="split">
       <div class="reveal">
-        <p class="body">The reference machine is a Dell Latitude 5420: an Intel business laptop from 2021, the kind that reaches the second-hand market in numbers when offices replace their fleets. It runs KDE Plasma 6 on Wayland, with firmware updates through fwupd and Intel thermal management through thermald.</p>
-        <p class="body" data-gap="s">The target is common x86-64 laptops. A list of tested models will be published, and nothing goes on it until someone has installed the system on that model and checked the parts that usually fail: sleep, Wi-Fi, the trackpad, external displays, the battery.</p>
-        <p class="body" data-gap="s"><a href="https://github.com/NixOS/nixos-hardware">nixos-hardware</a> already carries tuned profiles for many models, and a host file can import one in a line.</p>
+        <p class="body">The reference machine is a Dell Latitude 5420, an office laptop from 2021 of the kind that reaches the second-hand market in numbers.</p>
+        <details class="how"><summary>How?</summary><div class="how-body"><p>The target is common x86-64 laptops, new or used; a model goes on the published list only after someone has installed the system on it and checked sleep, Wi-Fi, the trackpad, external displays and the battery.</p></div></details>
+        <p class="body" data-gap="s">Moving into a used machine is meant to be safe: it is wiped, the system is built from its description, and your own setup arrives inside it whole. Refurbished machines sold with the system installed, through evig, come once the installer and that move have been tested. <span class="st st-plan">planned</span></p>
       </div>
       <dl class="kv reveal">
         <dt>machine</dt><dd>Dell Latitude 5420</dd>
         <dt>desktop</dt><dd>KDE Plasma 6, Wayland</dd>
         <dt>firmware</dt><dd>fwupd, with a refresh timer</dd>
-        <dt>thermals</dt><dd>thermald</dd>
-        <dt>boot</dt><dd>systemd-boot, fifteen generations in the menu</dd>
+        <dt>profiles</dt><dd><a href="https://github.com/NixOS/nixos-hardware">nixos-hardware</a>, one line per model</dd>
       </dl>
     </div>
-    <code class="check reveal">systemctl list-timers fwupd-refresh.timer</code>
   </div>
 </section>
 
-<section id="evig" aria-labelledby="evig-title" data-index="Second-hand">
+<section id="own" aria-labelledby="own-title" data-index="Our computers">
   <div class="wrap">
-    <div class="sh reveal"><span class="n">02</span><span class="t">Second-hand, made safe</span><span class="rule"></span><span class="st st-plan">planned</span></div>
-    <h2 class="title reveal" id="evig-title">The best computer is often <span class="soft">one somebody else already made.</span></h2>
-    <p class="intro reveal">The first hardware channel is evig: refurbished laptops and desktops, each tested and sold with the system installed. evig is an independent project that also runs a members' marketplace and matches volunteers with people who need help with their computers.</p>
-    <div class="mission-lines">
-      <article class="reveal"><span class="k">Why it works</span><p class="small">A used machine is frightening when moving into it means weeks of setup and a stranger's leftovers. Here a machine is wiped, the system is built from its description, and your own machine arrives inside it whole: configuration from the flake, secrets and files from your encrypted backup.</p></article>
-      <article class="reveal"><span class="k">What it needs first</span><p class="small">The installer, reincarnation on a third machine, and a published test for each model. Until those exist, evig sells nothing with the system on it.</p></article>
-      <article class="reveal"><span class="k">What it gives</span><p class="small">A reason a five-year-old laptop is worth buying: reproducible, fast enough, and able to borrow compute when it is not.</p></article>
-    </div>
-  </div>
-</section>
-
-<section id="open" aria-labelledby="open-title" data-index="New machines">
-  <div class="wrap">
-    <div class="sh reveal"><span class="n">03</span><span class="t">New machines</span><span class="rule"></span><span class="st st-idea">idea</span></div>
-    <h2 class="title reveal" id="open-title">A machine you can open <span class="soft">is a machine you can keep.</span></h2>
-    <p class="intro reveal">After second-hand machines, new ones: open, repairable computers built for <span data-os></span>, the way <a href="https://system76.com/">System76</a> builds computers for its own system. Standard screws, replaceable batteries and ports, published schematics where possible, firmware updated through fwupd. Made with a partner who builds open hardware; no such partnership exists, and there are no dates. This is the shape of one.</p>
+    <div class="sh reveal"><span class="n">02</span><span class="t">Our own computers</span><span class="rule"></span><span class="st st-plan">planned</span></div>
+    <h2 class="title reveal" id="own-title">A computer made for a description <span class="soft">arrives as one.</span></h2>
+    <p class="intro reveal">After refurbished machines, new ones built for <span data-os></span>: open and repairable, the way <a href="https://system76.com/">System76</a> builds computers for its own system. There is no partner, price or date yet. This is what they will be, and why.</p>
     <ul class="traits reveal">
-      <li><b>Tested with the system</b><span>Every model passes the same published tests before it is sold, so a rebuild on your machine is a rebuild that was already tried on its twin.</span></li>
-      <li><b>Firmware you can inspect</b><span>Where the vendor allows it, firmware that is open or at least published, and updated through the same fwupd as everything else.</span></li>
-      <li><b>Parts you can replace</b><span>Battery, storage, memory, ports and keyboard, with the screwdriver in the box and the parts for sale.</span></li>
-      <li><b>Models sized to the machine</b><span>Memory and graphics chosen so the local models the guide uses run well on it, not just at all.</span></li>
+      <li><b>Arrives as a description</b><span>You give it your description at first start, and it builds itself into your machine: the same programs, settings and Worlds.</span></li>
+      <li><b>Reincarnation</b><span>Lose it and you lose the hardware only. The description rebuilds the system on its replacement, and your encrypted backup brings back the files.</span></li>
+      <li><b>Models sized for it</b><span>Memory and graphics chosen so the local models the guide uses run well on it, not just at all.</span></li>
+      <li><b>Open and repairable</b><span>Standard screws, a replaceable battery and storage, firmware updated through fwupd, and the same published tests every model passes before it is sold.</span></li>
     </ul>
+    <p class="cite reveal">Further out, all ideas: a quiet home node that builds, keeps the backup and runs larger models; a robot base on the same description; and, guided by <a href="https://substrata.orangecat.ch">Substrata</a>'s map of supply chokepoints, a piece of the stack below. <span class="st st-idea">idea</span></p>
   </div>
 </section>
 
-<section id="node" aria-labelledby="node-title" data-index="Home node">
+<section id="pays" aria-labelledby="pays-title" data-index="How it pays">
   <div class="wrap">
-    <div class="sh reveal"><span class="n">04</span><span class="t">Our own devices</span><span class="rule"></span><span class="st st-idea">idea</span></div>
-    <h2 class="title reveal" id="node-title">A quiet box at home, <span class="soft">and a robot that runs the same text.</span></h2>
-    <div class="ai">
-      <article class="reveal">
-        <div class="top-row"><span class="label">Home node</span><span class="st st-idea">idea</span></div>
-        <h3>The heavy half of your laptop.</h3>
-        <p>A small, silent machine that stays home and does what a laptop should not: builds for your other machines, keeps the encrypted backup, runs the larger local models, and lends its idle hours to <a href="orbis.html">the Orbis</a> if you allow it. Declared in the same flake as everything else.</p>
-        <div class="facts"><span>remote builder</span><span>binary cache</span><span>backup target</span><span>local models</span></div>
-      </article>
-      <article class="reveal">
-        <div class="top-row"><span class="label">Robot base</span><span class="legend-st"><span class="st st-plan">profile: planned</span><span class="st st-idea">device: idea</span></span></div>
-        <h3>The description that runs a laptop can run a robot.</h3>
-        <p>ROS 2 through <a href="https://github.com/lopsided98/nix-ros-overlay">nix-ros-overlay</a>, simulated on the desktop with <a href="https://gazebosim.org/">Gazebo</a>, and the same description, built for the robot's processor, deployed as the same closure on every robot of that kind. An update that misbehaves rolls back like a laptop's, as far as the system is concerned. ROS 2 targets Ubuntu first (<a href="https://www.ros.org/reps/rep-2000.html">REP 2000</a>), so the overlay is the work that makes this possible.</p>
-        <div class="facts"><span>ROS 2</span><span>simulation first</span><span>same description</span><span>rollback</span></div>
-      </article>
+    <div class="sh reveal"><span class="n">03</span><span class="t">How <span data-os></span> pays for itself</span><span class="rule"></span><span class="st st-plan">planned</span></div>
+    <h2 class="title reveal" id="pays-title">The system is free. <span class="soft">Some people will want help running it.</span></h2>
+    <p class="intro reveal">The operating system is free and open source, all of it, and needs no account. What costs money to run is offered as optional services. Nothing is on sale yet, and there are no prices.</p>
+    <div class="mission-lines hw-pay">
+      <article class="reveal"><span class="k">Backup and reincarnation</span><p class="small">Your description and your files kept safe off the machine, so a lost laptop costs only the laptop.</p>
+        <details class="how"><summary>How?</summary><div class="how-body"><p>Files and secrets are encrypted before they leave your machine and kept where you choose: on our storage, or on your own. On a new machine the description rebuilds the system and the backup brings back the rest.</p></div></details></article>
+      <article class="reveal"><span class="k">Managed models</span><p class="small">Hosted models for the guide, without keys to manage, for when the local model is not enough.</p>
+        <details class="how"><summary>How?</summary><div class="how-body"><p>The guide uses a local model first and can use your own keys. The service is for people who want neither: open-weight models by default, others on request.</p></div></details></article>
+      <article class="reveal"><span class="k">Computers</span><p class="small">Machines with the system installed and tested: refurbished first, our own later.</p>
+        <details class="how"><summary>How?</summary><div class="how-body"><p>Each model passes the published tests before it is sold. Nothing is sold until the installer and reincarnation work on a machine that is not ours.</p></div></details></article>
     </div>
-    <p class="cite reveal">Robots can be given an economic identity through OrangeCat, so a machine can hold keys, pay and be paid, always within limits a person set. <span class="st st-idea">idea</span></p>
   </div>
 </section>
 
-<section id="deeper" aria-labelledby="deeper-title" data-index="Deeper">
+<section id="tell" aria-labelledby="tell-title" data-index="Tell me">
   <div class="wrap">
-    <div class="sh reveal"><span class="n">05</span><span class="t">Deeper in the stack</span><span class="rule"></span><span class="st st-idea">idea</span></div>
-    <h2 class="title reveal" id="deeper-title">Below the laptop is a map <span class="soft">with a few very thin roads.</span></h2>
-    <p class="intro reveal">A computer rests on materials, fabs and suppliers, and a handful of them carry most of the weight. Where supply is fragile, owning a piece of it is the difference between choosing hardware and being allotted it. Which pieces, and in what order, should follow evidence rather than enthusiasm.</p>
-    <p class="intro reveal">That evidence comes from <a href="https://substrata.orangecat.ch">Substrata</a>, open research on the physical chokepoints between here and much faster technological progress: fifteen materials and 101 organisations across ten layers of the chain.</p>
-  </div>
-</section>
-
-<section id="hw-status" aria-labelledby="hws-title" data-index="Status">
-  <div class="wrap">
-    <div class="sh reveal"><span class="n">06</span><span class="t">The track, stage by stage</span><span class="rule"></span></div>
-    <h2 class="sr" id="hws-title">Hardware track status</h2>
-    <ol class="stages reveal">
-      <li class="today"><b>Runs on what you have</b><span class="d">A published list of tested machines; the Dell Latitude 5420 is the first.</span><span class="st st-today">works today · one machine</span></li>
-      <li class="plan"><b>Second-hand, made safe</b><span class="d">evig machines, tested and sold with the system installed.</span><span class="st st-plan">planned</span></li>
-      <li class="idea"><b>New machines</b><span class="d">Open and repairable, built for the system with a partner who builds open hardware.</span><span class="st st-idea">idea</span></li>
-      <li class="idea"><b>Our own devices</b><span class="d">A home node; a robot base on the same system.</span><span class="st st-idea">idea</span></li>
-      <li class="idea"><b>Deeper in the stack</b><span class="d">Guided by the map of chokepoints.</span><span class="st st-idea">idea</span></li>
-    </ol>
+    <div class="sh reveal"><span class="n">04</span><span class="t">Tell me when</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="tell-title">One message when there is something to try <span class="soft">or to buy.</span></h2>
+    <div data-signup="hardware"></div>
     <div class="cta reveal" data-gap="5">
       <a class="btn primary" href="install.html">Try it on your laptop</a>
       <a class="btn" href="orbis.html">What idle machines could do</a>

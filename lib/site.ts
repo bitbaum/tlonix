@@ -12,4 +12,6 @@ export const SITE = {
   /** The one accent, night and day (site/style.css --accent, --accent-ink). */
   accent: "#b07d2b",
   accentNight: "#e8c07a",
+  /** The ink on the accent (app/globals.css --on-accent), for an avatar drawn as an image. */
+  onAccent: "#14100a",
 } as const;

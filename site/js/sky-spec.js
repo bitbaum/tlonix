@@ -23,9 +23,11 @@ const SKY = Object.freeze({
     // atoms keep the star curve they were tuned with, so the molecules stay quieter than the figures
     atomRadius: (mag) => 0.75 + Math.max(0, 2.4 - mag) * 0.55,
     atomAlpha: (mag) => Math.max(0.25, Math.min(1, (3.6 - mag) / 3.6)),
-    // a molecule is drawn as a constellation of its own and is never brighter than one:
-    // bonds land at the lines' alpha (0.22 x 0.45 ~= 0.1), atoms at a faint star's (~0.25)
-    nightAlpha: 0.45, dayAlpha: 0.06, hotAlpha: 0.9,
+    // in the sky a molecule is a constellation of its own: bonds are the figures' lines (same width, colour and
+    // alpha, hot when pointed at), atoms are stars of a figure's brightness, by element: carbon a magnitude-2.8
+    // star, other atoms 2.3, phosphorus, sulphur and bromine 1.9. Unlike the figures it drifts and turns.
+    skyMag: (el) => (el === "C" ? 2.8 : el === "P" || el === "S" || el === "Br" ? 1.9 : 2.3),
+    nightAlpha: 0.45, dayAlpha: 0.06, hotAlpha: 0.9, // the margins' faint ones (molecules.js, below the sky)
     // atoms are drawn exactly as faint stars: carbon as a magnitude-4.2 star, other atoms as magnitude 3,
     // phosphorus, sulphur and bromine as 2.6; the stars' colour, radius and a twinkle; no rings, no glow, no accent
     bondWidth: 0.5, bondAlpha: 0.22, twinkle: 0.12,
@@ -34,9 +36,9 @@ const SKY = Object.freeze({
     // (perspective) and the far side a little dimmer (depthDim)
     turnSeconds: [150, 330], perspective: 0.12, depthDim: 0.45,
     // coming and going: a visit lasts 2.5 to 7 minutes, fading in and out over its first and last 14%,
-    // drifting 18-45% of the free width; then 25 s to 3 min of empty sky in that lane; never more than two at once
-    visitSeconds: [150, 420], fade: 0.14, travel: [0.18, 0.45], gapSeconds: [25, 180], atOnce: 2,
-    firstOdds: [0.65, 0.12], // the chance that the first, and a second, is already there when the page opens
+    // drifting 18-45% of the free width; then 6 to 30 s of empty sky in that lane; never more than two at once
+    visitSeconds: [150, 420], fade: 0.14, travel: [0.18, 0.45], gapSeconds: [6, 30], atOnce: 2,
+    firstOdds: [1, 0.35], // the chance that the first, and a second, is already there when the page opens
     marginOdds: 0.6, // the chance that a margin slot (beside a section, in the footer) holds one
   },
   milkyWay: { alpha: 0.5, blur: 10, warp: 0.24 },

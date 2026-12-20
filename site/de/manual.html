@@ -34,8 +34,10 @@
 <script src="js/astro.js"></script>
 <script src="js/theme.js"></script>
 <script>document.documentElement.classList.replace("no-js", "js")</script>
+<script src="js/vendor/langkit-format.js" defer></script>
 <script src="de/messages.js" defer></script>
 <script src="js/common.js" defer></script>
+<script src="account/loader.js" defer></script>
 <script src="js/music.js" defer></script>
 <script src="js/sky-spec.js" defer></script>
 <script src="js/molecules-data.js" defer></script>
@@ -45,7 +47,7 @@
 <script src="js/sky.js" defer></script>
 </head>
 <body>
-<noscript><nav class="wrap noscript-nav" aria-label="Seiten"><a href="de/index.html">Übersicht</a> · <a href="de/sky.html">Der Himmel</a> · <a href="de/worlds.html">Welten</a> · <a href="de/guide.html">Der Guide</a> · <a href="de/hardware.html">Hardware</a> · <a href="de/orbis.html">Der Orbis</a> · <a href="de/spiral.html">Die Spirale</a> · <a href="de/technology.html">So funktioniert es</a> · <a href="de/whitepaper.html">Whitepaper</a> · <a href="de/glossary.html">Glossar</a> · <a href="de/mission.html">Mission</a> · <a href="de/thesis.html">Wohin es geht</a> · <a href="de/library.html">Bibliothek</a> · <a href="de/install.html">Installieren</a> · <a href="de/contribute.html">Mitmachen</a> · <a href="de/log.html">Logbuch</a></nav></noscript>
+<noscript><nav class="wrap noscript-nav" aria-label="Seiten"><a href="de/index.html">Übersicht</a> · <a href="de/sky.html">Der Himmel</a> · <a href="de/worlds.html">Welten</a> · <a href="de/spiral.html">Die Spirale</a> · <a href="de/install.html">Installieren</a> · <a href="de/guide.html">Virgil, der Guide</a> · <a href="de/hardware.html">Hardware</a> · <a href="de/mission.html">Mission und Fahrplan</a> · <a href="de/technology.html">So funktioniert es</a> · <a href="de/thesis.html">Wohin das führt</a> · <a href="de/orbis.html">Der Orbis</a> · <a href="de/library.html">Bibliothek</a> · <a href="de/whitepaper.html">Whitepaper</a> · <a href="de/contribute.html">Mitmachen</a> · <a href="de/log.html">Logbuch</a></nav></noscript>
 
 <main id="main">
 
@@ -463,6 +465,11 @@ nix.extraOptions = "builders-use-substitutes = true";</pre>
     <dt>img/sky/</dt><dd>Standbilder, gerendert mit dem eigenen Vorschauwerkzeug des Hintergrundbilds</dd>
     <dt>scripts/check-assets.mjs</dt><dd>schlägt fehl, wenn irgendeine Seite auf eine Datei oder einen Anker zeigt, der nicht da ist</dd>
   </dl>
+</section>
+
+<section id="glossary" data-index="Glossar" aria-labelledby="glossary-title">
+  <h2 id="glossary-title"><span class="n">17</span>Glossar</h2>
+  <p class="lead">Jedes Wort, das diese Website verwendet, in einfacher Sprache, von <em>Closure</em> bis <em>der Orbis</em>: <a href="de/glossary.html">das Glossar</a>.</p>
 </section>
 
   </div>

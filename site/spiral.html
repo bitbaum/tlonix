@@ -33,7 +33,9 @@
 <script src="js/astro.js"></script>
 <script src="js/theme.js"></script>
 <script>document.documentElement.classList.replace("no-js", "js")</script>
+<script src="js/vendor/langkit-format.js" defer></script>
 <script src="js/common.js" defer></script>
+<script src="account/loader.js" defer></script>
 <script src="js/music.js" defer></script>
 <script src="js/sky-spec.js" defer></script>
 <script src="js/molecules-data.js" defer></script>
@@ -44,7 +46,7 @@
 <script src="js/spirals.js" defer></script>
 </head>
 <body>
-<noscript><nav class="wrap noscript-nav" aria-label="Pages"><a href="index.html">Overview</a> · <a href="sky.html">The sky</a> · <a href="worlds.html">Worlds</a> · <a href="guide.html">The guide</a> · <a href="hardware.html">Hardware</a> · <a href="orbis.html">The Orbis</a> · <a href="technology.html">How it works</a> · <a href="whitepaper.html">White paper</a> · <a href="manual.html">Manual</a> · <a href="glossary.html">Glossary</a> · <a href="mission.html">Mission</a> · <a href="thesis.html">Where this is going</a> · <a href="library.html">Library</a> · <a href="install.html">Install</a> · <a href="contribute.html">Contribute</a> · <a href="log.html">Log</a></nav></noscript>
+<noscript><nav class="wrap noscript-nav" aria-label="Pages"><a href="index.html">Overview</a> · <a href="sky.html">The sky</a> · <a href="worlds.html">Worlds</a> · <a href="install.html">Install</a> · <a href="guide.html">Virgil, the guide</a> · <a href="manual.html">Manual</a> · <a href="hardware.html">Hardware</a> · <a href="mission.html">Mission and roadmap</a> · <a href="technology.html">How it works</a> · <a href="thesis.html">Where this is going</a> · <a href="orbis.html">The Orbis</a> · <a href="library.html">Library</a> · <a href="whitepaper.html">White paper</a> · <a href="contribute.html">Contribute</a> · <a href="log.html">Log</a></nav></noscript>
 
 <main id="main">
 
@@ -54,7 +56,8 @@
   <div class="wrap">
     <p class="eyebrow"><span>The spiral</span><span class="sep" aria-hidden="true"></span><span>The sign, and where it comes from</span></p>
     <h1 id="page-title">A sign that turns. <em>Look long enough and it sinks.</em></h1>
-    <p class="lede">The <span data-os></span> emblem is a stack of discs, each smaller than the last, whose centres walk a spiral inward. Turning, it seems to go into the page, though nothing in it moves but the turn. Below: where it comes from, what it stands for, and how it is drawn, with the drawing to change yourself.</p>
+    <p class="lede">The sign is a stack of discs, each inside the last, like the versions of your system that <span data-os></span> keeps: that is why you can go back.</p>
+    <details class="how"><summary>How?</summary><div class="how-body"><p>The emblem is a stack of discs, each smaller than the last, whose centres walk a spiral inward. Turning, it seems to go into the page, though nothing in it moves but the turn. Below: where it comes from, what it stands for, and how it is drawn, with the drawing to change yourself.</p></div></details>
   </div>
 </section>
 
@@ -80,7 +83,8 @@
   <div class="wrap">
     <div class="sh reveal"><span class="n">02</span><span class="t">What it stands for</span><span class="rule"></span></div>
     <h2 class="title reveal" id="meaning-title">Every version of you, one inside the other. <span class="soft">The newest is the deepest.</span></h2>
-    <p class="intro reveal">In plain words: each disc stands for a generation, a complete numbered state of the system that is kept when the next one is built. The newest is the smallest and sits furthest in; the earlier ones ring it. Going back is turning outward, to a disc that is still there until you clean it up.</p>
+    <p class="intro reveal">In plain words: each disc stands for a generation, a complete numbered state of the system that is kept when the next one is built.</p>
+    <details class="how reveal"><summary>How?</summary><div class="how-body"><p>The newest is the smallest and sits furthest in; the earlier ones ring it. Going back is turning outward, to a disc that is still there until you clean it up.</p></div></details>
     <p class="reveal"><a class="deeper" href="technology.html#generations">How generations work</a></p>
   </div>
 </section>
@@ -89,7 +93,8 @@
   <div class="wrap">
     <div class="sh reveal"><span class="n">03</span><span class="t">How it is drawn</span><span class="rule"></span></div>
     <h2 class="title reveal" id="drawing-title">Circles, and one rule for filling them. <span class="soft">Change it and watch.</span></h2>
-    <p class="intro reveal">Draw a circle. Draw a smaller one inside it, its centre moved a little towards one side; turn that side a few degrees for the next, and repeat. Fill the result even-odd: a point inside an odd number of circles is ink, inside an even number is ground. Rings of ink and ground appear, thick on one side and thin on the other, and the eye reads them as depth. The emblem has twelve circles, the header's small mark eight.</p>
+    <p class="intro reveal">Draw a circle. Draw a smaller one inside it, its centre moved a little towards one side; turn that side a few degrees for the next, and repeat.</p>
+    <details class="how reveal"><summary>How?</summary><div class="how-body"><p>Fill the result even-odd: a point inside an odd number of circles is ink, inside an even number is ground. Rings of ink and ground appear, thick on one side and thin on the other, and the eye reads them as depth. The emblem has twelve circles, the header's small mark eight.</p></div></details>
     <div class="rr-lab reveal" id="rr-lab">
       <div class="rr rr-show" data-rotorelief aria-hidden="true"></div>
       <div class="rr-ctl">

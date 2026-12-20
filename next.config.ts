@@ -1,7 +1,13 @@
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import type { NextConfig } from "next";
-import { CACHE_ASSET, CACHE_PAGE, EMBED_SECURITY_HEADERS, SECURITY_HEADERS } from "./lib/security";
+import {
+  CACHE_ASSET,
+  CACHE_PAGE,
+  CACHE_PERSONAL,
+  EMBED_SECURITY_HEADERS,
+  SECURITY_HEADERS,
+} from "./lib/security";
 
 /**
  * The commit this build was made from, so /api/health can say what the box
@@ -27,7 +33,9 @@ function buildCommit(): string {
 // paths are the site's pages.
 const PAGE = "/:page([^/.]+)"; // /technology
 const HTML = "/:file(.+\\.html)"; // /technology.html
-const SITE_FILE = "/((?!_next/|api/|ask/embed|signup/).*)";
+const SITE_FILE = "/((?!_next/|api/|ask/embed|account/menu|signup/).*)";
+// The portal's pages are one person's: never kept by any cache (lib/portal.ts).
+const PERSONAL = ["/me", "/sign-in", "/account/menu"];
 
 // The translated sites live in site/<code>/ (site/i18n/locales.json lists
 // them). /de and /de/ serve de/index.html; /de/technology serves its .html.
@@ -71,6 +79,8 @@ const nextConfig: NextConfig = {
       { source: "/:path*", headers: SECURITY_HEADERS },
       // When two rules set one header the later rule wins.
       { source: "/ask/embed", headers: EMBED_SECURITY_HEADERS },
+      // The header's account control is that page in a frame on the site's pages.
+      { source: "/account/menu", headers: EMBED_SECURITY_HEADERS },
       {
         source: "/log.xml",
         headers: [{ key: "Content-Type", value: "application/atom+xml; charset=utf-8" }],
@@ -88,6 +98,11 @@ const nextConfig: NextConfig = {
           ]
         : []),
       { source: HTML, headers: [{ key: "Cache-Control", value: CACHE_PAGE }] },
+      // Last, so it wins over PAGE (/me and /sign-in look like a page's address).
+      ...PERSONAL.map((source) => ({
+        source,
+        headers: [{ key: "Cache-Control", value: CACHE_PERSONAL }],
+      })),
     ];
   },
 };

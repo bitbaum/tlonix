@@ -233,6 +233,46 @@ async function run() {
   const unsubscribe = await get("/signup/unsubscribe?done=yes");
   expect("/signup/unsubscribe is a page", unsubscribe.status === 200, String(unsubscribe.status));
   expect("it says the address is removed", (await unsubscribe.text()).includes("removed"));
+
+  // ---- the portal, switched off (no TLONIX_PORTAL here): as if it did not
+  // exist, while its loader is served empty, so no page asks the server anything.
+  expect("health says the portal is off", state.portal === "off", String(state.portal));
+  for (const path of [
+    "/me",
+    "/sign-in",
+    "/account/menu",
+    "/api/account/summary",
+    "/api/library/saved",
+  ]) {
+    const res = await get(path);
+    expect(`${path} is 404 while the portal is off`, res.status === 404, String(res.status));
+  }
+  const authOff = await get("/api/auth/sign-in/magic-link", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ email: "reader@example.org" }),
+  });
+  expect(
+    "accounts are 404 while the portal is off",
+    authOff.status === 404,
+    String(authOff.status),
+  );
+  const accountLoader = await get("/account/loader.js");
+  expect(
+    "/account/loader.js is served",
+    accountLoader.status === 200,
+    String(accountLoader.status),
+  );
+  expect(
+    "the account loader is javascript",
+    /javascript/.test(accountLoader.headers.get("content-type") ?? ""),
+  );
+  const loaderText = await accountLoader.text();
+  expect(
+    "the account loader is empty while the portal is off (a page asks nothing)",
+    !loaderText.includes("fetch(") && loaderText.includes("not open"),
+    loaderText.slice(0, 80),
+  );
 }
 
 let error = null;

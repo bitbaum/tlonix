@@ -1,8 +1,10 @@
 @import "@bitbaum/chatkit/styles/chat.css";
+@import "@bitbaum/accountkit/styles.css";
 
 /* ---------------------------------------------------------------
-   Tokens for the three pages this server renders itself: the Ask
-   panel and the two sign-up pages. The website is site/, and
+   Tokens for the pages this server renders itself: the Ask panel,
+   the two sign-up pages and the portal (sign-in, /me, the header's
+   account control). The website is site/, and
    site/style.css is where its look is decided; these are the same
    names and values, so the panel reads as part of it. On a page of
    the site the loader hands the panel the live values (the hour's
@@ -112,6 +114,23 @@
   --ck-mono: var(--font-mono);
   --ck-radius: var(--radius-card);
   --ck-radius-sm: var(--radius-small);
+
+  /* the account screens and menu (@bitbaum/accountkit), mapped once */
+  --acct-panel: var(--surface-3);
+  --acct-hover: var(--color-surface-raised);
+  --acct-trigger-bg: var(--color-surface-raised);
+  --acct-fg: var(--color-text);
+  --acct-fg-2: var(--ink-2);
+  --acct-fg-3: var(--color-text-muted);
+  --acct-line: var(--color-line);
+  --acct-line-2: var(--color-line-strong);
+  --acct-focus: var(--color-accent-text);
+  --acct-action: var(--color-accent);
+  --acct-on-action: var(--color-on-accent);
+  --acct-danger: var(--danger);
+  --acct-radius: var(--radius-card);
+  --acct-radius-sm: var(--radius-small);
+  --acct-font: var(--font-sans);
 
   min-height: 100dvh;
   background: var(--color-ground);
@@ -226,6 +245,218 @@ body {
   outline-offset: 2px;
 }
 
+/* --------------------------------------------------------------- the portal: sign-in and /me */
+.tx-page {
+  display: grid;
+  min-height: 100dvh;
+  justify-items: center;
+  padding: var(--space-page);
+}
+.tx-page-card {
+  width: 100%;
+  max-width: var(--measure);
+}
+.tx-me .tx-page-card {
+  max-width: 40rem;
+}
+.tx-notice-mark a {
+  color: inherit;
+  text-decoration: none;
+}
+.tx-page h1 {
+  margin: 0 0 0.75rem;
+  font-size: clamp(1.75rem, 1.3rem + 2vw, 2.5rem);
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  line-height: 1.15;
+}
+.tx-page h2 {
+  margin: 0 0 1rem;
+  font-size: 1.25rem;
+  font-weight: 500;
+}
+.tx-page a {
+  color: var(--color-accent-text);
+}
+.tx-lede {
+  margin: 0 0 1.75rem;
+  color: var(--color-text-muted);
+}
+.tx-hint {
+  margin: 0.25rem 0 0;
+  color: var(--color-text-muted);
+  font-size: 0.9375rem;
+}
+.tx-small {
+  margin-top: 2rem;
+  font-size: 0.875rem;
+}
+.tx-error {
+  margin: 0;
+  color: var(--danger);
+}
+.tx-section {
+  padding: 2rem 0;
+  border-top: 1px solid var(--color-line);
+}
+.tx-me-head {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin: 0 0 2rem;
+}
+.tx-me-head h1 {
+  margin: 0;
+}
+.tx-avatar {
+  display: inline-grid;
+  flex: none;
+  width: 3.5rem;
+  height: 3.5rem;
+  place-items: center;
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-raised);
+  color: var(--color-text);
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+.tx-form {
+  display: grid;
+  gap: 1.5rem;
+}
+.tx-field {
+  display: grid;
+  gap: 0.375rem;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.tx-field > label,
+.tx-field > legend {
+  padding: 0;
+  font-weight: 500;
+}
+.tx-input {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.5rem 0.875rem;
+  border: 1px solid var(--color-line-strong);
+  border-radius: var(--radius-small);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+}
+.tx-input:focus-visible {
+  outline: 2px solid var(--color-accent-text);
+  outline-offset: 1px;
+}
+.tx-input-initial {
+  width: 4.5rem;
+  text-align: center;
+  font-size: 1.25rem;
+}
+.tx-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.25rem;
+}
+.tx-chip {
+  position: relative;
+  display: inline-flex;
+}
+.tx-chip input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.tx-chip span {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0.375rem 1rem;
+  border: 1px solid var(--color-line-strong);
+  border-radius: var(--radius-pill);
+  color: var(--color-text-muted);
+}
+.tx-chip input:checked + span {
+  border-color: var(--color-accent);
+  color: var(--color-text);
+  background: color-mix(in srgb, var(--color-accent) 14%, transparent);
+}
+.tx-chip input:focus-visible + span {
+  outline: 2px solid var(--color-accent-text);
+  outline-offset: 2px;
+}
+.tx-chip input:disabled + span {
+  opacity: 0.45;
+}
+.tx-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+}
+.tx-actions .tx-button {
+  width: auto;
+}
+.tx-button-quiet {
+  width: auto;
+  min-width: 2.75rem;
+  color: var(--color-text-muted);
+}
+.tx-button:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+.tx-saved {
+  display: grid;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.tx-saved li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid var(--color-line);
+}
+.tx-saved a {
+  min-width: 0;
+  color: var(--color-text);
+  text-decoration: none;
+}
+.tx-saved a:hover cite {
+  text-decoration: underline;
+}
+.tx-saved-id {
+  color: var(--color-text-faint);
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+}
+
+/* --------------------------------------------------------------- the header's account control, in its frame */
+/* Transparent, so the frame shows the site's header through it; the same
+   color-scheme as the frame element the loader makes, or the browser paints
+   an opaque ground behind it. */
+html:has(.tx-account-embed) {
+  color-scheme: normal;
+  background: transparent;
+}
+body.tx:has(.tx-account-embed) {
+  min-height: 0;
+  overflow: hidden;
+  background: transparent;
+}
+.tx-account-embed {
+  display: flex;
+  justify-content: flex-end;
+}
 .tx-screen-suggestions {
   display: flex;
   flex-direction: column;

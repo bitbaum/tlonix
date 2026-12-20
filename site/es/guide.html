@@ -34,8 +34,10 @@
 <script src="js/astro.js"></script>
 <script src="js/theme.js"></script>
 <script>document.documentElement.classList.replace("no-js", "js")</script>
+<script src="js/vendor/langkit-format.js" defer></script>
 <script src="es/messages.js" defer></script>
 <script src="js/common.js" defer></script>
+<script src="account/loader.js" defer></script>
 <script src="js/music.js" defer></script>
 <script src="js/sky-spec.js" defer></script>
 <script src="js/molecules-data.js" defer></script>
@@ -47,7 +49,7 @@
 <script src="js/bio.js" defer></script>
 </head>
 <body>
-<noscript><nav class="wrap noscript-nav" aria-label="Páginas"><a href="es/index.html">Resumen</a> · <a href="es/sky.html">El cielo</a> · <a href="es/worlds.html">Mundos</a> · <a href="es/hardware.html">Hardware</a> · <a href="es/orbis.html">El Orbis</a> · <a href="es/spiral.html">La espiral</a> · <a href="es/technology.html">Cómo funciona</a> · <a href="es/whitepaper.html">Documento técnico</a> · <a href="es/manual.html">Manual</a> · <a href="es/glossary.html">Glosario</a> · <a href="es/mission.html">Misión</a> · <a href="es/thesis.html">Hacia dónde va</a> · <a href="es/library.html">Biblioteca</a> · <a href="es/install.html">Instalar</a> · <a href="es/contribute.html">Contribuir</a> · <a href="es/log.html">Registro</a></nav></noscript>
+<noscript><nav class="wrap noscript-nav" aria-label="Páginas"><a href="es/index.html">Resumen</a> · <a href="es/sky.html">El cielo</a> · <a href="es/worlds.html">Mundos</a> · <a href="es/spiral.html">La espiral</a> · <a href="es/install.html">Instalar</a> · <a href="es/manual.html">Manual</a> · <a href="es/hardware.html">Hardware</a> · <a href="es/mission.html">Misión y hoja de ruta</a> · <a href="es/technology.html">Cómo funciona</a> · <a href="es/thesis.html">Hacia dónde va</a> · <a href="es/orbis.html">El Orbis</a> · <a href="es/library.html">Biblioteca</a> · <a href="es/whitepaper.html">Documento técnico</a> · <a href="es/contribute.html">Contribuir</a> · <a href="es/log.html">Registro</a></nav></noscript>
 
 <main id="main">
 
@@ -137,7 +139,8 @@
     <div class="sh reveal"><span class="n">04</span><span class="t">El ciclo de cambio</span><span class="rule"></span><span class="st st-today">funciona hoy</span></div>
     <h2 class="title reveal" id="loop-title">Ocho pasos. <span class="soft">El último funciona mientras exista la generación anterior.</span></h2>
     <p class="intro reveal">Virgil ejecuta este ciclo para los ajustes y ambientes que conoce, para las aplicaciones y para la zona horaria. Para cualquier otro cambio, lo ejecuta a mano un agente en una terminal en el portátil de referencia.</p>
-    <p class="intro reveal" data-gap="3"><b>Por qué todo el sistema operativo.</b> A otros asistentes se les da acceso a una computadora hecha para manos: hacen clic, escriben y abren archivos, y lo que cambian queda disperso por ella y es difícil de deshacer. Aquí la propia computadora está escrita. El guía puede leerla entera, porque todo el sistema es un único texto; lo cambia en una sola transacción, que se construye completa o no se construye; y cada versión anterior queda a un paso. Esa es la diferencia entre un asistente que usa tu computadora y uno que puede entenderla.</p>
+    <p class="intro reveal" data-gap="3"><b>Por qué todo el sistema operativo.</b> A otros asistentes se les da acceso a una computadora hecha para manos: hacen clic, escriben y abren archivos, y lo que cambian queda disperso por ella y es difícil de deshacer. Aquí la propia computadora está escrita.</p>
+    <details class="how reveal"><summary>¿Cómo?</summary><div class="how-body"><p>El guía puede leerla entera, porque todo el sistema es un único texto; lo cambia en una sola transacción, que se construye completa o no se construye; y cada versión anterior queda a un paso. Esa es la diferencia entre un asistente que usa tu computadora y uno que puede entenderla.</p></div></details>
     <details class="how reveal"><summary>¿Cómo?</summary><div class="how-body"><p>El guía nunca edita el sistema en ejecución. Escribe el cambio en la descripción de la computadora, construye un sistema nuevo completo junto al antiguo y solo cambia si esa construcción tiene éxito. Después mira la pantalla para comprobar el resultado. Virgil lo hace para las aplicaciones y la zona horaria; para todo lo demás, lo hace un agente en una terminal en un portátil, y nada más que la convención lo mantiene en estos pasos.</p><p class="eg"><span class="label">Ejemplo</span> dices que el texto es demasiado pequeño. Aumenta la escala de la fuente en la descripción, construye, cambia y te muestra una captura de pantalla. Si dices que no, vuelve a la versión anterior. Eso devuelve el sistema, no tus archivos ni nada que se haya enviado; <a href="es/technology.html#what-undo-restores">qué restaura volver atrás</a>.</p><p class="how-ask"><a href="es/glossary.html" class="ask-link" data-ask="How does the guide change my computer, and how do I undo it?">Pregúntale a <span data-guide-name>Virgil</span> sobre esto</a></p></div></details>
     <div class="split">
       <figure class="loop reveal" id="loop">
@@ -229,14 +232,16 @@
       <article class="reveal">
         <div class="top-row"><span class="label">Lenguaje, local</span><span class="st st-today">funciona hoy</span></div>
         <h3>Un modelo en tu propia computadora.</h3>
-        <p>Desactivado por defecto; una línea, <code>tlonix.ai.local.enable = true;</code>, trae Ollama con un modelo pequeño, de alrededor de un gigabyte, que se descarga una vez. Es lento en una máquina pequeña: en un portátil de cuatro núcleos de 2021 hizo un cambio en 6 a 11 segundos, y para cerca de la mitad de esos deseos no encontró nada que cambiar. Elegir el modelo según tu hardware está planeado.</p>
+        <p>Desactivado por defecto; una línea, <code>tlonix.ai.local.enable = true;</code>, trae Ollama con un modelo pequeño, de alrededor de un gigabyte, que se descarga una vez.</p>
+        <details class="how"><summary>¿Cómo?</summary><div class="how-body"><p>Es lento en una máquina pequeña: en un portátil de cuatro núcleos de 2021 hizo un cambio en 6 a 11 segundos, y para cerca de la mitad de esos deseos no encontró nada que cambiar. Elegir el modelo según tu hardware está planeado.</p></div></details>
         <div class="facts"><span>Ollama</span><span>desactivado por defecto</span><span>funciona sin conexión</span></div>
         <div class="links"><a href="https://ollama.com/">Ollama</a><a href="https://github.com/ggml-org/llama.cpp">llama.cpp</a></div>
       </article>
       <article class="reveal">
         <div class="top-row"><span class="label">Imágenes, local</span><span class="st st-dev">en desarrollo</span></div>
         <h3>Pintar en tu propio hardware.</h3>
-        <p>stable-diffusion.cpp con FLUX.2-klein-4B, un modelo Apache-2.0. Sus pesos publicados necesitan unos 13 GB de memoria gráfica; el archivo desde el que se ejecuta aquí ocupa unos 5 GB, y aún falta indicar qué cuantización es. Ya funciona en la CPU del portátil de referencia, despacio: más de diez minutos por imagen. Así se pintan Mundos nuevos sin ninguna clave.</p>
+        <p>stable-diffusion.cpp con FLUX.2-klein-4B, un modelo Apache-2.0. Sus pesos publicados necesitan unos 13 GB de memoria gráfica; el archivo desde el que se ejecuta aquí ocupa unos 5 GB, y aún falta indicar qué cuantización es.</p>
+        <details class="how"><summary>¿Cómo?</summary><div class="how-body"><p>Ya funciona en la CPU del portátil de referencia, despacio: más de diez minutos por imagen. Así se pintan Mundos nuevos sin ninguna clave.</p></div></details>
         <div class="facts"><span>FLUX.2-klein-4B</span><span>Apache-2.0</span><span>archivo de ~5 GB</span></div>
         <div class="links"><a href="https://github.com/leejet/stable-diffusion.cpp">stable-diffusion.cpp</a><a href="https://huggingface.co/black-forest-labs/FLUX.2-klein-4B">ficha del modelo</a></div>
       </article>

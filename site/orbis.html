@@ -33,7 +33,9 @@
 <script src="js/astro.js"></script>
 <script src="js/theme.js"></script>
 <script>document.documentElement.classList.replace("no-js", "js")</script>
+<script src="js/vendor/langkit-format.js" defer></script>
 <script src="js/common.js" defer></script>
+<script src="account/loader.js" defer></script>
 <script src="js/music.js" defer></script>
 <script src="js/sky-spec.js" defer></script>
 <script src="js/molecules-data.js" defer></script>
@@ -41,16 +43,16 @@
 <script src="js/place.js" defer></script>
 <script src="js/sky-data.js" defer></script>
 <script src="js/sky.js" defer></script>
-<script src="js/bio.js" defer></script>
+<script src="js/figures.js" defer></script>
 </head>
 <body>
-<noscript><nav class="wrap noscript-nav" aria-label="Pages"><a href="index.html">Overview</a> · <a href="sky.html">The sky</a> · <a href="worlds.html">Worlds</a> · <a href="guide.html">The guide</a> · <a href="hardware.html">Hardware</a> · <a href="spiral.html">The spiral</a> · <a href="technology.html">How it works</a> · <a href="whitepaper.html">White paper</a> · <a href="manual.html">Manual</a> · <a href="glossary.html">Glossary</a> · <a href="mission.html">Mission</a> · <a href="thesis.html">Where this is going</a> · <a href="library.html">Library</a> · <a href="install.html">Install</a> · <a href="contribute.html">Contribute</a> · <a href="log.html">Log</a></nav></noscript>
+<noscript><nav class="wrap noscript-nav" aria-label="Pages"><a href="index.html">Overview</a> · <a href="sky.html">The sky</a> · <a href="worlds.html">Worlds</a> · <a href="spiral.html">The spiral</a> · <a href="install.html">Install</a> · <a href="guide.html">Virgil, the guide</a> · <a href="manual.html">Manual</a> · <a href="hardware.html">Hardware</a> · <a href="mission.html">Mission and roadmap</a> · <a href="technology.html">How it works</a> · <a href="thesis.html">Where this is going</a> · <a href="library.html">Library</a> · <a href="whitepaper.html">White paper</a> · <a href="contribute.html">Contribute</a> · <a href="log.html">Log</a></nav></noscript>
 
 <main id="main">
 
 <section class="band-top" aria-labelledby="page-title">
   <div class="sky" data-sky="band" aria-hidden="true"></div>
-  <div class="art" aria-hidden="true"><canvas class="bio" data-piece="orbis" data-seed="11"></canvas></div>
+  <div class="art" aria-hidden="true"><canvas class="fig" data-fig="orbis"></canvas></div>
   <div class="wrap">
     <p class="eyebrow"><span>The Orbis</span><span class="sep" aria-hidden="true"></span><span>VI</span><span class="st st-idea">idea</span></p>
     <h1 id="page-title">Machines that share, lend, pay, <em>and check each other's work.</em></h1>
@@ -75,9 +77,11 @@
       </ol>
     </div>
     <div class="orb-whose reveal">
-      <div><h3>Not ours</h3><p>Every piece exists. Reproducible builds (<a href="library.html#e08">Lamb and Zacchiroli</a>; <a href="library.html#e09">Malka et al.</a>). Programs stored under the fingerprint of what they are (<a href="library.html#e01">Dolstra's Nix</a>, <a href="library.html#e15">IPFS</a>). Payment channels (<a href="library.html#d09">the Lightning Network</a>). Markets in computer time, since <a href="library.html#f12">Sutherland in 1968</a>, and volunteer computing (<a href="library.html#f10">BOINC</a>). Comparing build results across builders (<a href="library.html#f08">Trustix</a>), and checking a computation without redoing it (<a href="library.html#f02">Walfish and Blumberg</a>).</p></div>
+      <div><h3>Not ours</h3><p>Every piece exists.</p>
+<details class="how"><summary>How?</summary><div class="how-body"><p>Reproducible builds (<a href="library.html#e08">Lamb and Zacchiroli</a>; <a href="library.html#e09">Malka et al.</a>). Programs stored under the fingerprint of what they are (<a href="library.html#e01">Dolstra's Nix</a>, <a href="library.html#e15">IPFS</a>). Payment channels (<a href="library.html#d09">the Lightning Network</a>). Markets in computer time, since <a href="library.html#f12">Sutherland in 1968</a>, and volunteer computing (<a href="library.html#f10">BOINC</a>). Comparing build results across builders (<a href="library.html#f08">Trustix</a>), and checking a computation without redoing it (<a href="library.html#f02">Walfish and Blumberg</a>).</p></div></details></div>
       <div><h3>Ours</h3><p>Putting them under an operating system whose whole state is a text that an agent can read, change in one transaction, and undo. A fix, a World or a build job is then the same kind of thing: a description that can be shared, built, checked and paid for. <span class="st st-idea">idea</span></p></div>
-      <div><h3>Unsolved</h3><p>A reproducible build is not proof that a machine did the work. Two matching fingerprints say the answer is right, not who computed it: a builder can copy another's answer, or fetch it from a cache, and be paid for work it never did. One owner can also pose as many builders (<a href="library.html#j06">the Sybil attack</a>). It is open.</p></div>
+      <div><h3>Unsolved</h3><p>A reproducible build is not proof that a machine did the work.</p>
+<details class="how"><summary>How?</summary><div class="how-body"><p>Two matching fingerprints say the answer is right, not who computed it: a builder can copy another's answer, or fetch it from a cache, and be paid for work it never did. One owner can also pose as many builders (<a href="library.html#j06">the Sybil attack</a>). It is open.</p></div></details></div>
     </div>
   </div>
 </section>
@@ -93,7 +97,8 @@
     <div class="steps-3">
       <article class="reveal"><span class="k">Fully described</span><p>A Nix build is a derivation: the exact sources, tools, flags and dependencies, each pinned by hash. Nothing the build may use is left unsaid.</p></article>
       <article class="reveal"><span class="k">Sealed</span><p>It runs in a sandbox with no network and no view of the machine beyond its declared inputs. The builder's own files cannot leak in, and its quirks mostly cannot either.</p></article>
-      <article class="reveal"><span class="k">Comparable</span><p>Its output lands at a path named by the hash of those inputs. A second machine given the same derivation should produce the same contents, and for most of nixpkgs it does. If two results differ, either the build is not deterministic or one builder is wrong; a third rebuild is needed to tell, and neither result is used until then.</p></article>
+      <article class="reveal"><span class="k">Comparable</span><p>Its output lands at a path named by the hash of those inputs.</p>
+<details class="how"><summary>How?</summary><div class="how-body"><p>A second machine given the same derivation should produce the same contents, and for most of nixpkgs it does. If two results differ, either the build is not deterministic or one builder is wrong; a third rebuild is needed to tell, and neither result is used until then.</p></div></details></article>
     </div>
     <p class="intro reveal" data-gap="4">So less has to be trusted: any result can be checked by building it again, yourself or by a second machine, and comparing hashes. Checking everything costs as much as building everything; checking a sample leaves the rest on trust. Also trusted, whatever is checked: the derivation's sources, nixpkgs, and the checkers' independence.</p>
     <code class="check reveal">nix build --rebuild nixpkgs#hello   # builds it again and compares with the result you already have</code>
@@ -122,7 +127,8 @@
     <div class="split">
       <div class="reveal">
         <p class="body">Your own machines come first: the laptop asks the home node, for free. When none of yours is free, it rents a stranger's for the length of one job. When yours are idle, they can be rented in turn, within limits you set: hours, power, temperature, which kinds of work.</p>
-        <p class="body" data-gap="s">Because the unit of work is a derivation and the unit of payment is a Lightning payment, there is no account with us. You need a Lightning wallet with open channels, and a way to find builders, which is not designed. Price is whatever buyers and sellers settle on; the system only makes the work checkable and the payment immediate.</p>
+        <p class="body" data-gap="s">Because the unit of work is a derivation and the unit of payment is a Lightning payment, there is no account with us.</p>
+        <details class="how"><summary>How?</summary><div class="how-body"><p>You need a Lightning wallet with open channels, and a way to find builders, which is not designed. Price is whatever buyers and sellers settle on; the system only makes the work checkable and the payment immediate.</p></div></details>
       </div>
       <ul class="statlist reveal">
         <li><span>Your machines build for each other</span><span class="st st-plan">planned · by hand today</span></li>

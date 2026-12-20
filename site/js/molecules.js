@@ -4,6 +4,8 @@
 // Which one and where come from a seed that changes with the hour and the page, plus a little true chance.
 // They are drawn exactly as faint as stars (SKY.mol in sky-spec.js).
 
+// The body's and science's molecules go by their real names, in the reader's language; the others keep a proper name.
+const molName = (key, m) => ({ serotonin: t("Serotonin"), oxytocin: t("Oxytocin"), caffeine: t("Caffeine"), dopamine: t("Dopamine"), anandamide: t("Anandamide"), atp: t("ATP"), c60: t("Buckminsterfullerene"), dna: t("DNA") })[key] || m.name;
 const atomOf = (k) => k.match(/^[A-Z][a-z]?/)?.[0] || "C"; // an atom's id starts with its element
 
 function mulberry(a) { return () => { a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
@@ -23,7 +25,7 @@ function molShape(key) {
   const el = ids.map(atomOf);
   // carbon is a magnitude-4.2 star, other atoms magnitude 3, the heavy ones (P, S, Br) a touch brighter
   const mag = el.map((e) => (e === "C" ? 4.2 : e === "P" || e === "S" || e === "Br" ? 2.6 : 3));
-  const s = { key, name: m.name, n, xyz, ext, el, mag, bonds: m.bonds.map(([a, b, o]) => [index[a], index[b], o || 1]), vib: ids.map(() => [Math.random() * 6.3, Math.random() * 6.3, 1.3 + Math.random() * 1.6]) };
+  const s = { key, name: molName(key, m), n, xyz, ext, el, mag, bonds: m.bonds.map(([a, b, o]) => [index[a], index[b], o || 1]), vib: ids.map(() => [Math.random() * 6.3, Math.random() * 6.3, 1.3 + Math.random() * 1.6]) };
   molShapes.set(key, s);
   return s;
 }
@@ -56,7 +58,9 @@ function molSpin(rnd, still) {
 }
 
 // ------------------------------------------------------------------ drawing: atoms as faint stars, bonds as hairlines, depth as a little dimming
-function paintMolecule(g, shape, R, { x, y, unit, alpha, line, star, t, still, bondA = SKY.mol.bondAlpha, atomA = null }) {
+// sky: { lineA, starA } draws it as a constellation (bonds as the figures' lines, atoms as their stars); without it,
+// the margins' faint style (alpha, bondA, atomA).
+function paintMolecule(g, shape, R, { x, y, unit, alpha = 1, line, star, t, still, bondA = SKY.mol.bondAlpha, atomA = null, sky = null }) {
   const { n, xyz, ext, mag, vib } = shape, P = new Float32Array(n * 3), tr = SKY.mol.tremor;
   for (let i = 0; i < n; i++) {
     const a = xyz[i * 3], b = xyz[i * 3 + 1], c = xyz[i * 3 + 2];
@@ -67,13 +71,13 @@ function paintMolecule(g, shape, R, { x, y, unit, alpha, line, star, t, still, b
     P[i * 3 + 2] = z; // -1 far .. 1 near
   }
   const depth = (z) => 1 - SKY.mol.depthDim * (1 - z) / 2;
-  g.lineCap = "round"; g.lineWidth = SKY.mol.bondWidth;
+  g.lineCap = "round"; g.lineWidth = sky ? SKY.lines.width : SKY.mol.bondWidth;
   const gap = Math.min(3.8, unit * 0.22), off = Math.min(1.7, unit * 0.1);
   for (const [i, j, o] of shape.bonds) {
     const x1 = P[i * 3], y1 = P[i * 3 + 1], x2 = P[j * 3], y2 = P[j * 3 + 1], d = Math.hypot(x2 - x1, y2 - y1);
     if (d < gap * 2.2) continue; // end-on: nothing left to draw between the two stars
     const k = gap / d, nx = (-(y2 - y1) / d) * off, ny = ((x2 - x1) / d) * off;
-    g.strokeStyle = `rgba(${line[0]},${line[1]},${line[2]},${bondA * alpha * depth((P[i * 3 + 2] + P[j * 3 + 2]) / 2)})`;
+    g.strokeStyle = `rgba(${line[0]},${line[1]},${line[2]},${(sky ? sky.lineA : bondA * alpha) * depth((P[i * 3 + 2] + P[j * 3 + 2]) / 2)})`;
     for (const s of o === 2 ? [1, -1] : [0]) {
       g.beginPath(); g.moveTo(x1 + (x2 - x1) * k + nx * s, y1 + (y2 - y1) * k + ny * s); g.lineTo(x2 - (x2 - x1) * k + nx * s, y2 - (y2 - y1) * k + ny * s); g.stroke();
     }
@@ -81,8 +85,10 @@ function paintMolecule(g, shape, R, { x, y, unit, alpha, line, star, t, still, b
   const tw = SKY.mol.twinkle;
   for (let i = 0; i < n; i++) {
     const [p, q, w] = vib[i], flick = still ? 0.9 : 1 - tw + tw * Math.sin(t * w * 0.8 + p) * Math.sin(t * w * 0.3 + q * 2);
-    g.fillStyle = `rgba(${star[0]},${star[1]},${star[2]},${(atomA ?? Math.min(1, SKY.mol.atomAlpha(mag[i]) * 2.2)) * flick * alpha * depth(P[i * 3 + 2])})`;
-    g.beginPath(); g.arc(P[i * 3], P[i * 3 + 1], SKY.mol.atomRadius(mag[i]), 0, 6.2832); g.fill();
+    const sm = sky && SKY.mol.skyMag(shape.el[i]);
+    const a = sky ? SKY.stars.alpha(sm) * sky.starA : (atomA ?? Math.min(1, SKY.mol.atomAlpha(mag[i]) * 2.2)) * alpha;
+    g.fillStyle = `rgba(${star[0]},${star[1]},${star[2]},${a * flick * depth(P[i * 3 + 2])})`;
+    g.beginPath(); g.arc(P[i * 3], P[i * 3 + 1], sky ? SKY.stars.radius(sm) : SKY.mol.atomRadius(mag[i]), 0, 6.2832); g.fill();
   }
 }
 
@@ -107,7 +113,9 @@ function molPick(rnd) {
 // ------------------------------------------------------------------ the sky's visitors
 // zone(): the free part of the frame {x0, x1, y0, y1}; clear(x, y, r): how far (px) a figure of radius r at x, y
 // stays from the words, the Moon and the constellations (negative: on top of one); unit(): the bond length in px.
-function moleculeVisitors({ salt = 0, zone, clear, unit }) {
+// The clearest path is chosen, but a crowded sky does not keep a molecule away (since the sky shows every figure,
+// there is rarely a stretch clear of them all); only the Moon (moon(x, y, r), same sign) is never crossed.
+function moleculeVisitors({ salt = 0, zone, clear, unit, moon = () => Infinity }) {
   const rnd = molSeed(salt), M = SKY.mol, lanes = [], live = [];
   const between = ([a, b]) => a + Math.random() * (b - a);
   const now = () => performance.now() / 1000;
@@ -121,11 +129,14 @@ function moleculeVisitors({ salt = 0, zone, clear, unit }) {
       const sx = z.x0 + r + (Math.random() * 0.3 + rnd() * 0.7) * Math.max(1, z.x1 - z.x0 - 2 * r);
       const sy = z.y0 + r + (Math.random() * 0.3 + rnd() * 0.7) * Math.max(1, z.y1 - z.y0 - 2 * r);
       const th = rnd() * 6.2832, ex = Math.min(z.x1 - r, Math.max(z.x0 + r, sx + Math.cos(th) * len)), ey = Math.min(z.y1 - r, Math.max(z.y0 + r, sy + Math.sin(th) * len * 0.5));
-      let c = Infinity;
-      for (let k = 0; k <= 4; k++) c = Math.min(c, clear(sx + ((ex - sx) * k) / 4, sy + ((ey - sy) * k) / 4, r * 0.8));
-      if (!best || c > best.c) best = { sx, sy, ex, ey, c };
+      let c = Infinity, m = Infinity;
+      for (let k = 0; k <= 4; k++) {
+        const px = sx + ((ex - sx) * k) / 4, py = sy + ((ey - sy) * k) / 4;
+        c = Math.min(c, clear(px, py, r * 0.8)); m = Math.min(m, moon(px, py, r));
+      }
+      if (m >= 0 && (!best || c > best.c)) best = { sx, sy, ex, ey, c };
     }
-    if (best.c < -r * 0.3 && key !== molAsked) { lanes[lane] = { next: t + between(M.gapSeconds) }; return; } // no clear sky for it now: wait
+    if (!best) { lanes[lane] = { next: t + between(M.gapSeconds) }; return; } // only paths across the Moon: wait
     const v = { lane, key, shape, name: shape.name, u, r, t0: t - age * dur, dur, ...best, spin: molSpin(rnd, reduceMotion), x: best.sx, y: best.sy, a: 0 };
     molOnScreen.add(key); live.push(v); lanes[lane] = { v };
   }
@@ -155,8 +166,12 @@ function moleculeVisitors({ salt = 0, zone, clear, unit }) {
       for (let i = 0; i < 2; i++) if (lanes[i] && !lanes[i].v && t >= lanes[i].next && live.length < M.atOnce) start(i, t);
       return live;
     },
-    paint(g, { alpha, line, star, hot, t }) {
-      for (const v of live) paintMolecule(g, v.shape, v.spin.R, { x: v.x, y: v.y, unit: v.u, alpha: (v.name === hot ? Math.max(alpha, M.hotAlpha) : alpha) * v.a, line, star, t, still: reduceMotion });
+    // lineA, starA: the figures' line alpha and star brightness now; hotLine: a figure's line when pointed at
+    paint(g, { lineA, starA, hotLine, line, star, hot, t }) {
+      for (const v of live) {
+        const h = v.name === hot;
+        paintMolecule(g, v.shape, v.spin.R, { x: v.x, y: v.y, unit: v.u, line, star, t, still: reduceMotion, sky: { lineA: (h ? Math.max(lineA, hotLine) : lineA) * v.a, starA: (h ? Math.max(starA, 0.9) : starA) * v.a } });
+      }
     },
     // when the frame changes size, the ones in flight keep their share of it
     rescale(sx, sy) { for (const v of live) for (const k of ["sx", "ex", "x"]) v[k] *= sx; for (const v of live) for (const k of ["sy", "ey", "y"]) v[k] *= sy; },

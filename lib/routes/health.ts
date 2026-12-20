@@ -3,6 +3,7 @@ import { askAvailable } from "@/lib/ai";
 import { isDatabaseConfigured } from "@/lib/db/client";
 import { json } from "@/lib/http";
 import { mailConfigured } from "@/lib/mail";
+import { portalState, type PortalState } from "@/lib/portal";
 import { buildCommit, builtAt } from "@/lib/release";
 import { probeSignups, type DbState } from "@/lib/signup-store";
 
@@ -29,6 +30,12 @@ export interface Health {
   ask: boolean;
   /** The microphone's server leg (/api/transcribe). */
   voice: boolean;
+  /**
+   * Accounts and profiles (lib/portal.ts): "off" until the owner sets
+   * TLONIX_PORTAL, "unconfigured" when it is set but a secret, the database or
+   * mail is missing (closed, as if off), "on" when open.
+   */
+  portal: PortalState;
 }
 
 export interface HealthDeps {
@@ -52,6 +59,7 @@ export async function handleHealth(deps: HealthDeps): Promise<Response> {
     mail: mailConfigured(deps.env),
     ask: askAvailable(deps.env),
     voice: speechConfigured(deps.env),
+    portal: portalState(deps.env),
   };
   return json(health);
 }

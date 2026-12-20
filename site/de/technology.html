@@ -34,8 +34,10 @@
 <script src="js/astro.js"></script>
 <script src="js/theme.js"></script>
 <script>document.documentElement.classList.replace("no-js", "js")</script>
+<script src="js/vendor/langkit-format.js" defer></script>
 <script src="de/messages.js" defer></script>
 <script src="js/common.js" defer></script>
+<script src="account/loader.js" defer></script>
 <script src="js/music.js" defer></script>
 <script src="js/sky-spec.js" defer></script>
 <script src="js/molecules-data.js" defer></script>
@@ -49,7 +51,7 @@
 <script src="js/spirals.js" defer></script>
 </head>
 <body>
-<noscript><nav class="wrap noscript-nav" aria-label="Seiten"><a href="de/index.html">Übersicht</a> · <a href="de/sky.html">Der Himmel</a> · <a href="de/worlds.html">Welten</a> · <a href="de/guide.html">Der Guide</a> · <a href="de/hardware.html">Hardware</a> · <a href="de/orbis.html">Der Orbis</a> · <a href="de/spiral.html">Die Spirale</a> · <a href="de/whitepaper.html">Whitepaper</a> · <a href="de/manual.html">Handbuch</a> · <a href="de/glossary.html">Glossar</a> · <a href="de/mission.html">Mission</a> · <a href="de/thesis.html">Wohin es geht</a> · <a href="de/library.html">Bibliothek</a> · <a href="de/install.html">Installieren</a> · <a href="de/contribute.html">Mitmachen</a> · <a href="de/log.html">Logbuch</a></nav></noscript>
+<noscript><nav class="wrap noscript-nav" aria-label="Seiten"><a href="de/index.html">Übersicht</a> · <a href="de/sky.html">Der Himmel</a> · <a href="de/worlds.html">Welten</a> · <a href="de/spiral.html">Die Spirale</a> · <a href="de/install.html">Installieren</a> · <a href="de/guide.html">Virgil, der Guide</a> · <a href="de/manual.html">Handbuch</a> · <a href="de/hardware.html">Hardware</a> · <a href="de/mission.html">Mission und Fahrplan</a> · <a href="de/thesis.html">Wohin das führt</a> · <a href="de/orbis.html">Der Orbis</a> · <a href="de/library.html">Bibliothek</a> · <a href="de/whitepaper.html">Whitepaper</a> · <a href="de/contribute.html">Mitmachen</a> · <a href="de/log.html">Logbuch</a></nav></noscript>
 
 <main id="main">
 
@@ -147,8 +149,10 @@
     <h2 class="title reveal" id="store-title">Jeder Band eingeordnet <span class="soft">unter dem Namen, wie er gemacht wurde.</span></h2>
     <div class="split">
       <div class="reveal">
-        <p class="body">Alles, was das System enthält, liegt in <code>/nix/store</code>, ein Verzeichnis pro Paket, und der Name jedes Verzeichnisses beginnt mit einem Hash von allem, was in seinen Build eingeflossen ist: der Quelle, dem Compiler, den Flags, jeder Abhängigkeit, rekursiv. Ändere irgendeine Eingabe, und der Name ändert sich. Zwei Pakete, die aus denselben Eingaben gebaut wurden, haben auf jedem Rechner der Welt denselben Namen.</p>
-        <p class="body" data-gap="s">Diese eine Regel gibt dem System die meisten seiner Eigenschaften. Versionen überschreiben einander nie, also kann eine Generation auf genau die Teile zeigen, mit denen sie gebaut wurde. Ein Build lässt sich auf einem zweiten Rechner prüfen, indem man Namen und Inhalte vergleicht. Und ein anderswo gebautes Ergebnis kann geholt statt neu gebaut werden, weil sein Name sagt, woraus es hätte gebaut werden sollen, und die Signatur des Caches dafür bürgt, dass es so war.</p>
+        <p class="body">Alles, was das System enthält, liegt in <code>/nix/store</code>, ein Verzeichnis pro Paket, und der Name jedes Verzeichnisses beginnt mit einem Hash von allem, was in seinen Build eingeflossen ist: dem Quelltext, dem Compiler, den Flags, jeder Abhängigkeit, rekursiv.</p>
+        <details class="how"><summary>Wie?</summary><div class="how-body"><p>Ändere irgendeine Eingabe, und der Name ändert sich. Zwei Pakete, die aus denselben Eingaben gebaut werden, haben auf jedem Rechner der Welt denselben Namen.</p></div></details>
+        <p class="body" data-gap="s">Diese eine Regel gibt dem System die meisten seiner Eigenschaften.</p>
+        <details class="how"><summary>Wie?</summary><div class="how-body"><p>Versionen überschreiben einander nie, also kann eine Generation auf genau die Teile zeigen, mit denen sie gebaut wurde. Ein Build lässt sich auf einem zweiten Rechner prüfen, indem man Namen und Inhalte vergleicht. Und ein anderswo gebautes Ergebnis kann geholt statt neu gebaut werden, weil sein Name sagt, woraus es hätte gebaut werden sollen, und die Signatur des Caches dafür bürgt, dass es so war.</p></div></details>
     <details class="how reveal"><summary>Wie?</summary><div class="how-body"><p>Der Name wird aus den Eingaben berechnet, bevor irgendetwas gebaut wird, also ist er im Voraus bekannt. Hat irgendwo ein Rechner genau diese Eingaben schon gebaut, kann das Ergebnis stattdessen heruntergeladen werden.</p><p class="eg"><span class="label">Beispiel</span> ändere ein einziges Build-Flag für Firefox, und sein Verzeichnis bekommt einen neuen Namen. Das alte Firefox bleibt, wo es war, und die Generation, die es verwendet hat, findet es immer noch.</p><p class="how-ask"><a href="de/glossary.html" class="ask-link" data-ask="What is the Nix store, and why does every package have a hash in its name?">Frag <span data-guide-name>Virgil</span> danach</a></p></div></details>
         <p class="body" data-gap="s">nixpkgs, die Sammlung dahinter, gehört zu den grössten, die es gibt (<a href="https://repology.org/repositories/statistics">Repology</a>).</p>
       </div>

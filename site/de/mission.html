@@ -34,8 +34,10 @@
 <script src="js/astro.js"></script>
 <script src="js/theme.js"></script>
 <script>document.documentElement.classList.replace("no-js", "js")</script>
+<script src="js/vendor/langkit-format.js" defer></script>
 <script src="de/messages.js" defer></script>
 <script src="js/common.js" defer></script>
+<script src="account/loader.js" defer></script>
 <script src="js/music.js" defer></script>
 <script src="js/sky-spec.js" defer></script>
 <script src="js/molecules-data.js" defer></script>
@@ -45,7 +47,7 @@
 <script src="js/sky.js" defer></script>
 </head>
 <body>
-<noscript><nav class="wrap noscript-nav" aria-label="Seiten"><a href="de/index.html">Übersicht</a> · <a href="de/sky.html">Der Himmel</a> · <a href="de/worlds.html">Welten</a> · <a href="de/guide.html">Der Guide</a> · <a href="de/hardware.html">Hardware</a> · <a href="de/orbis.html">Der Orbis</a> · <a href="de/spiral.html">Die Spirale</a> · <a href="de/technology.html">So funktioniert es</a> · <a href="de/whitepaper.html">Whitepaper</a> · <a href="de/manual.html">Handbuch</a> · <a href="de/glossary.html">Glossar</a> · <a href="de/thesis.html">Wohin es geht</a> · <a href="de/library.html">Bibliothek</a> · <a href="de/install.html">Installieren</a> · <a href="de/contribute.html">Mitmachen</a> · <a href="de/log.html">Logbuch</a></nav></noscript>
+<noscript><nav class="wrap noscript-nav" aria-label="Seiten"><a href="de/index.html">Übersicht</a> · <a href="de/sky.html">Der Himmel</a> · <a href="de/worlds.html">Welten</a> · <a href="de/spiral.html">Die Spirale</a> · <a href="de/install.html">Installieren</a> · <a href="de/guide.html">Virgil, der Guide</a> · <a href="de/manual.html">Handbuch</a> · <a href="de/hardware.html">Hardware</a> · <a href="de/technology.html">Wie es funktioniert</a> · <a href="de/thesis.html">Wohin das führt</a> · <a href="de/orbis.html">Der Orbis</a> · <a href="de/library.html">Bibliothek</a> · <a href="de/whitepaper.html">Whitepaper</a> · <a href="de/contribute.html">Mitmachen</a> · <a href="de/log.html">Logbuch</a></nav></noscript>
 
 <main id="main">
 
@@ -69,14 +71,15 @@
         <details class="how"><summary>Wie?</summary><div class="how-body"><p>Alles an deinem Computer (seine Programme, seine Einstellungen, sein Aussehen) ist in einem einzigen Text aufgeschrieben. Der Guide bearbeitet diesen Text, der Computer baut sich daraus neu, und die früheren Versionen werden aufbewahrt. Zurückgehen heisst, eine frühere Version wählen.</p><p class="eg"><span class="label">Beispiel</span> du sagst «installiere Blender»; dem Text wird eine Zeile hinzugefügt, das System wird neben dem alten neu gebaut, und wenn du es dir anders überlegst, ist die Version von vorher einen Schritt entfernt, solange sie aufbewahrt wird (zwei Wochen auf dem Referenz-Laptop). Die eigenen Dateien von Blender in deinem Home-Ordner bleiben, bis du sie löschst.</p><p class="how-ask"><a href="de/glossary.html" class="ask-link" data-ask="How can a computer be impossible to break, and what exactly does going back restore?">Frag <span data-guide-name>Virgil</span> danach</a></p></div></details>
         <p class="more"><a href="de/technology.html">So funktioniert es</a></p></article>
       <article class="reveal"><span class="k">Wofür es da ist</span>
-        <p class="big">Dinge machen.</p>
-        <p class="small">Beschreib eine Welt, und sie erscheint auf deinem Desktop. Beschreib ein Programm, ein Spiel oder ein Bild, und der Guide baut es mit dir. Was du machst, ist ein kleiner Text, den du behalten, ändern und teilen kannst.</p>
+        <p class="big">Den eigenen Computer gestalten, und damit Dinge machen.</p>
+        <p class="small">Mit Nix ist ein Computer eine geschriebene Beschreibung: seine Programme, Einstellungen, sein Aussehen und seine Gewohnheiten. <span data-os></span> lässt dich diese Beschreibung schreiben, indem du sagst, was du willst, wobei das KI-Modell hilft, das du wählst, und die Maschine wird dazu.</p>
         <ul class="claims">
-          <li>Welten aus einem Satz <span class="st st-dev">in Entwicklung</span></li>
-          <li>Software, mit dem Guide gebaut <span class="st st-today">funktioniert heute, von Hand</span></li>
+          <li>Das System durch Sagen ändern <span class="st st-today">funktioniert heute, für das, was der Guide kennt</span></li>
+          <li>Eine Welt pro Tag auf dieser Website <span class="st st-today">funktioniert heute</span></li>
+          <li>Eine Welt durch Sagen ändern oder eine eigene machen <span class="st st-plan">geplant</span></li>
           <li>Teilen, was du machst <span class="st st-plan">geplant</span></li>
         </ul>
-        <details class="how"><summary>Wie?</summary><div class="how-body"><p>Eine Welt, ein Programm oder eine Einstellung wird als kurze Beschreibung im selben Text aufbewahrt wie der Rest des Systems. Der Guide schreibt sie mit dir, baut sie und zeigt dir das Ergebnis, bevor sich irgendetwas ändert.</p><p class="eg"><span class="label">Beispiel</span> «ein See bei Nacht unter den echten Sternen» wird zu einer Welt: ein Gemälde, auf deinem eigenen Rechner von einem lokalen Bildmodell gemacht, beleuchtet vom berechneten Himmel.</p><p class="how-ask"><a href="de/glossary.html" class="ask-link" data-ask="What can I make with the guide today, and what is still being built?">Frag <span data-guide-name>Virgil</span> danach</a></p></div></details>
+        <details class="how"><summary>Wie?</summary><div class="how-body"><p>Es beginnt mit starken Standards und einem fertigen Aussehen; jedes davon lässt sich ändern, sodass jeder Rechner zu dem seines Besitzers heranwächst. Es ist für Menschen gemacht, die bauen, und es kann immer zurückgehen.</p><p>Aus einem Wunsch wird eine vorgeschlagene Änderung an der Beschreibung. Du siehst, was sich ändern würde, behältst sie oder machst sie rückgängig, und weil sie aufgeschrieben ist, zieht sie mit dir auf den nächsten Computer um.</p><p class="eg"><span class="label">Beispiel</span> «eine ruhige Schreibumgebung», «installiere Blender und richte es für den 3D-Druck ein», «meine Tastenkürzel von macOS»: Jedes davon ist ein paar Zeilen in der Beschreibung. Heute macht <span data-guide-name>Virgil</span> das für die Einstellungen, Stimmungen und Apps, die er kennt; der Rest wird von Hand gemacht.</p><p>Die Welten sind dieselbe Idee, sichtbar gemacht: Aus einer kurzen Beschreibung wird ein Ort. Sie sind das Beispiel, das du sehen kannst; der Computer, den du gestaltest, ist der, in dem du lebst.</p><p class="how-ask"><a href="de/glossary.html" class="ask-link" data-ask="What can I make with the guide today, and what is still being built?">Frag <span data-guide-name>Virgil</span> danach</a></p></div></details>
         <p class="more"><a href="de/worlds.html">Welten</a> · <a href="de/guide.html">Der Guide</a></p></article>
       <article class="reveal"><span class="k">Wohin es geht</span>
         <p class="big">Zuerst dein Computer. Dann alle deine Rechner. Dann Rechner überall, die zusammenarbeiten.</p>
@@ -102,9 +105,21 @@
   </div>
 </section>
 
+<section id="name" aria-labelledby="name-title" data-index="Der Name">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">02</span><span class="t">Warum der Name</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="name-title">Eine Welt, die existiert, <span class="soft">weil sie aufgeschrieben wurde.</span></h2>
+    <p class="intro reveal">In Borges' Erzählung von 1940 <a href="de/library.html#a01">«Tlön, Uqbar, Orbis Tertius»</a> beschreiben Gelehrte in einer Enzyklopädie eine erfundene Welt, bis Dinge aus ihr in unserer auftauchen. <span data-os></span> geht auf dieselbe Weise vor: Dein Computer ist eine geschriebene Beschreibung, und die Maschine wird zu dem, was sie sagt.</p>
+    <details class="how reveal"><summary>Wie?</summary><div class="how-body">
+      <p>Der Name ist Tlön mit <i>-nix</i>, für Unix und für Nix, die Sprache, in der die Beschreibung geschrieben ist. Orbis Tertius ist die geheime Gesellschaft der Erzählung, die die Welt zusammenschreibt; unser <a href="de/orbis.html">Orbis</a> ist die Idee von Rechnern, die ihre Beschreibungen teilen. Uqbar, das Land, das nach Tlön führt, ist der Name einer unserer <a href="de/worlds.html">Welten</a>. Das gezeichnete Logo behält das ö der Erzählung (TLÖNIX); überall sonst wird der Name Tlonix geschrieben.</p>
+      <p>Andere haben sich bei derselben Erzählung bedient, darunter Tlon, die Firma hinter Urbit. <span data-os></span> ist nicht mit ihnen verwandt.</p>
+    </div></details>
+  </div>
+</section>
+
 <section id="principles" aria-labelledby="principles-title" data-index="Grundsätze">
   <div class="wrap">
-    <div class="sh reveal"><span class="n">02</span><span class="t">Grundsätze</span><span class="rule"></span></div>
+    <div class="sh reveal"><span class="n">03</span><span class="t">Prinzipien</span><span class="rule"></span></div>
     <h2 class="sr" id="principles-title">Grundsätze</h2>
     <div class="lines" id="lines">
       <p class="line">Dein Rechner.</p>
@@ -129,7 +144,7 @@
 
 <section id="roadmap" aria-labelledby="roadmap-title" data-index="Roadmap">
   <div class="wrap">
-    <div class="sh reveal"><span class="n">03</span><span class="t">Roadmap</span><span class="rule"></span></div>
+    <div class="sh reveal"><span class="n">04</span><span class="t">Fahrplan</span><span class="rule"></span></div>
     <figure class="epigraph reveal">
       <blockquote>«…die erste ultraintelligente Maschine ist die letzte Erfindung, die der Mensch je machen muss, vorausgesetzt, die Maschine ist fügsam genug, uns zu sagen, wie wir sie unter Kontrolle halten.»</blockquote>
       <figcaption>I. J. Good, <a href="https://doi.org/10.1016/S0065-2458(08)60418-0">Speculations Concerning the First Ultraintelligent Machine</a>, 1965</figcaption>
@@ -205,20 +220,20 @@
 
 <section id="tracks" aria-labelledby="tracks-title" data-index="Lange Pfade">
   <div class="wrap">
-    <div class="sh reveal"><span class="n">04</span><span class="t">Die langen Pfade</span><span class="rule"></span></div>
+    <div class="sh reveal"><span class="n">05</span><span class="t">Die langen Wege</span><span class="rule"></span></div>
     <h2 class="title reveal" id="tracks-title">Hardware, Rechenleistung und Vertrauen. <span class="soft">Heute sind alle drei gemietet.</span></h2>
     <p class="intro reveal">Die Distribution ist die Schicht, in der sie zum Menschen zurückkehren: Der Rechner ist eine Beschreibung, die sich überall neu bauen lässt, Rechenleistung fliesst zwischen den Rechnern, die dir gehören, und denen, die du dir leihst, und Identität und Geld sind Schlüssel, die du hältst. Jeder Pfad hat seine eigene Seite.</p>
     <div class="doors three">
       <a href="de/orbis.html" class="reveal"><span class="dn">Rechenleistung</span><h3>Der Orbis</h3><p>Deine Rechner bauen zuerst füreinander; dann die Rechner Fremder, per Hash geprüft und pro Auftrag bezahlt. <span class="st st-plan">erste Stufe geplant</span></p></a>
       <a href="de/hardware.html" class="reveal"><span class="dn">Hardware</span><h3>Jeder Körper</h3><p>Gebrauchtes, sicher gemacht, offene und reparierbare Rechner, ein Heimknoten und das, was tiefer in der Lieferkette liegt. <span class="st st-today">Stufe eins: funktioniert heute</span></p></a>
-      <a href="de/hardware.html#node" class="reveal"><span class="dn">Robotik</span><h3>Derselbe Text auf einem Roboter</h3><p>ROS 2 über nix-ros-overlay, Simulation auf dem Desktop, dieselbe Beschreibung für den Prozessor des Roboters gebaut, Rollback des Systems, wenn ein Update sich danebenbenimmt. <span class="st st-plan">Profil geplant</span></p></a>
+      <a href="de/hardware.html#own" class="reveal"><span class="dn">Robotik</span><h3>Derselbe Text auf einem Roboter</h3><p>ROS 2 über nix-ros-overlay, Simulation auf dem Desktop, dieselbe Beschreibung für den Prozessor des Roboters gebaut, Rollback des Systems, wenn ein Update sich danebenbenimmt. <span class="st st-plan">Profil geplant</span></p></a>
     </div>
   </div>
 </section>
 
 <section id="constellation" aria-labelledby="constellation-title" data-index="Konstellation">
   <div class="wrap">
-    <div class="sh reveal"><span class="n">05</span><span class="t">Die Konstellation</span><span class="rule"></span></div>
+    <div class="sh reveal"><span class="n">06</span><span class="t">Das Sternbild</span><span class="rule"></span></div>
     <h2 class="title reveal" id="constellation-title">Nicht ein einzelner Stern.</h2>
     <p class="intro reveal">Jedes davon steht für sich. Jedes macht die Distribution stärker, und die Distribution gibt jedem davon einen Ort zum Leben. Wo ein Link fehlt, ist noch keine öffentliche Adresse festgehalten.</p>
     <div class="sisters reveal">
@@ -233,7 +248,7 @@
 
 <section id="pricing" aria-labelledby="pricing-title" data-index="Preise">
   <div class="wrap">
-    <div class="sh reveal"><span class="n">06</span><span class="t">Geschäft</span><span class="rule"></span><span class="st st-idea">Idee · vorgeschlagen am 18. Dezember 2026</span></div>
+    <div class="sh reveal"><span class="n">07</span><span class="t">Geschäft</span><span class="rule"></span><span class="st st-idea">Idee · vorgeschlagen am 2026-12-18</span></div>
     <h2 class="title reveal" id="pricing-title">Das System ist kostenlos, für immer. <span class="soft">Dienste kosten, was sie kosten.</span></h2>
     <p class="intro reveal">Jedes Modul, der Guide und das Aussehen werden frei und Open Source sein (die Lizenz ist noch nicht gewählt) und voll benutzbar, ohne irgendetwas zu bezahlen. Einnahmen kommen nur aus Diensten, deren Betrieb echtes Geld kostet und die die meisten Menschen lieber nicht selbst betreiben.</p>
 
@@ -278,9 +293,9 @@
 
 <section id="reading" aria-labelledby="reading-title" data-index="Lektüre">
   <div class="wrap">
-    <div class="sh reveal"><span class="n">07</span><span class="t">Quellen &amp; weiterführende Lektüre</span><span class="rule"></span></div>
+    <div class="sh reveal"><span class="n">08</span><span class="t">Quellen und weiterführende Literatur</span><span class="rule"></span></div>
     <h2 class="title reveal" id="reading-title">Die Ideen darunter.</h2>
-    <p class="intro reveal">Sieben der zehn, mit denen wir anfangen würden, in der Reihenfolge, in der sie geschrieben wurden. Die <a href="de/library.html">Bibliothek</a> enthält 120, mit den stärksten Argumenten gegen uns; <a href="de/thesis.html">Wohin es geht</a> ist das Argument, das sie zusammen ergeben.</p>
+    <p class="intro reveal">Sieben der zehn, mit denen wir anfangen würden, in der Reihenfolge, in der sie geschrieben wurden. Die <a href="de/library.html">Bibliothek</a> enthält den Rest, mit dem stärksten Argument gegen uns und unserer Antwort; <a href="de/thesis.html">wohin das führt</a> ist das Argument, das sie zusammen ergeben.</p>
 
     <div class="constellation reveal">
       <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">

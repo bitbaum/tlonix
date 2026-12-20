@@ -8,6 +8,13 @@
       "when": 1797620463768,
       "tag": "0000_signups",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797717068486,
+      "tag": "0001_portal",
+      "breakpoints": true
     }
   ]
 }

@@ -18,7 +18,30 @@ describe("GET /api/health", () => {
       mail: false,
       ask: false,
       voice: false,
+      portal: "off",
     });
+  });
+
+  it("says the portal is closed until its switch, secret, database and mail are all there", async () => {
+    const portal = async (env: Record<string, string>) =>
+      ((await (await handleHealth({ env, probe: async () => "up" })).json()) as { portal: string })
+        .portal;
+    const secret = "s".repeat(40);
+    const all = {
+      TLONIX_PORTAL: "on",
+      BETTER_AUTH_SECRET: secret,
+      DATABASE_URL: "postgres://app@localhost/app",
+      RESEND_API_KEY: "re_not_a_real_key_0123456789",
+    };
+    expect(await portal({})).toBe("off");
+    expect(await portal({ ...all, TLONIX_PORTAL: "" })).toBe("off");
+    expect(await portal({ ...all, BETTER_AUTH_SECRET: "" })).toBe("unconfigured");
+    expect(await portal({ ...all, BETTER_AUTH_SECRET: "short" })).toBe("unconfigured");
+    expect(await portal({ ...all, DATABASE_URL: "" })).toBe("unconfigured");
+    expect(await portal({ ...all, RESEND_API_KEY: "" })).toBe("unconfigured");
+    expect(await portal(all)).toBe("on");
+    const text = await (await handleHealth({ env: all, probe: async () => "up" })).text();
+    expect(text).not.toContain(secret);
   });
 
   it("stays 200 when the database is down: the site itself needs none", async () => {

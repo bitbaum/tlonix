@@ -33,7 +33,9 @@
 <script src="js/astro.js"></script>
 <script src="js/theme.js"></script>
 <script>document.documentElement.classList.replace("no-js", "js")</script>
+<script src="js/vendor/langkit-format.js" defer></script>
 <script src="js/common.js" defer></script>
+<script src="account/loader.js" defer></script>
 <script src="js/music.js" defer></script>
 <script src="js/sky-spec.js" defer></script>
 <script src="js/molecules-data.js" defer></script>
@@ -45,7 +47,7 @@
 <script src="js/worlds-stage.js" defer></script>
 </head>
 <body>
-<noscript><nav class="wrap noscript-nav" aria-label="Pages"><a href="index.html">Overview</a> · <a href="sky.html">The sky</a> · <a href="guide.html">The guide</a> · <a href="hardware.html">Hardware</a> · <a href="orbis.html">The Orbis</a> · <a href="spiral.html">The spiral</a> · <a href="technology.html">How it works</a> · <a href="whitepaper.html">White paper</a> · <a href="manual.html">Manual</a> · <a href="glossary.html">Glossary</a> · <a href="mission.html">Mission</a> · <a href="thesis.html">Where this is going</a> · <a href="library.html">Library</a> · <a href="install.html">Install</a> · <a href="contribute.html">Contribute</a> · <a href="log.html">Log</a></nav></noscript>
+<noscript><nav class="wrap noscript-nav" aria-label="Pages"><a href="index.html">Overview</a> · <a href="sky.html">The sky</a> · <a href="spiral.html">The spiral</a> · <a href="install.html">Install</a> · <a href="guide.html">Virgil, the guide</a> · <a href="manual.html">Manual</a> · <a href="hardware.html">Hardware</a> · <a href="mission.html">Mission and roadmap</a> · <a href="technology.html">How it works</a> · <a href="thesis.html">Where this is going</a> · <a href="orbis.html">The Orbis</a> · <a href="library.html">Library</a> · <a href="whitepaper.html">White paper</a> · <a href="contribute.html">Contribute</a> · <a href="log.html">Log</a></nav></noscript>
 
 <main id="main">
 
@@ -55,6 +57,8 @@
   <div class="wintro">
     <p class="eyebrow"><span>Worlds</span><span class="sep" aria-hidden="true"></span><span>IV</span></p>
     <h1 id="page-title">A world beneath your sky. <em>Lit by the real one.</em></h1>
+    <p class="wwhy">Your whole computer is a world you describe. A World here is the small, visible version: a short description that becomes a place, under the real sky.</p>
+    <details class="how"><summary>How?</summary><div class="how-body"><p>Each World here is a small program, written by us, that your browser draws and the real sky lights; a new one comes each day. Changing one by saying it comes next, and making your own after that; both are <span class="st st-plan">planned</span> and not built yet.</p><p>The same way of working already changes the computer itself, for the settings, moods and apps <span data-guide-name>Virgil</span> knows: you say it, <span data-guide-name>Virgil</span> proposes the change to the description, and you keep it or undo it.</p></div></details>
     <p class="wcap"><span class="wtoday" hidden>Today's World · </span><span class="wcap-line">Still water that holds the real sky, star for star, under old firs; one lit window on the far shore.</span></p>
   </div>
   <p class="wtag" aria-hidden="true">Lake of stars</p>
@@ -98,8 +102,10 @@
   <div class="wrap">
     <div class="sh reveal"><span class="n">01</span><span class="t">How a World works</span><span class="rule"></span><span class="st st-dev">in development</span></div>
     <h2 class="title reveal" id="how-title">A land below, and the true sky above it.</h2>
-    <p class="intro reveal">A World is a landscape shown beneath the real sky and lit by it. The sky is computed for your place and time, and the land takes its light from the same sun and moon: at dusk it warms, at night it goes dark and the lit things in it begin to glow, and in fog it fades into the air. On the desktop there will be one World a day, chosen for you; you can switch to another or bring your own.</p>
-    <p class="intro reveal">The eight above are drawn live by your browser's graphics card: each World is one small program (a fragment shader) that takes the computed sky as its light, so the same code can run on the desktop, where that work is in development. Choose one, then drag the hour. Arrow keys and a swipe move between them; H hides the controls and F fills the screen.</p>
+    <p class="intro reveal">A World is a landscape shown beneath the real sky and lit by it.</p>
+    <details class="how reveal"><summary>How?</summary><div class="how-body"><p>The sky is computed for your place and time, and the land takes its light from the same sun and moon: at dusk it warms, at night it goes dark and the lit things in it begin to glow, and in fog it fades into the air. On the desktop there will be one World a day, chosen for you; you can switch to another or bring your own.</p></div></details>
+    <p class="intro reveal">Choose one, then drag the hour. Arrow keys and a swipe move between them; H hides the controls and F fills the screen.</p>
+    <details class="how reveal"><summary>How?</summary><div class="how-body"><p>The eight above are drawn live by your browser's graphics card: each World is one small program (a fragment shader) that takes the computed sky as its light, so the same code can run on the desktop, where that work is in development.</p></div></details>
     <details class="how reveal"><summary>How?</summary><div class="how-body"><p>Each World is one fragment shader: a small program your graphics card runs for every pixel of the picture. The sky is handed to it twice, as numbers (where the Sun and the Moon stand, the cloud, the rain) and as the picture already drawn, so still water can hold the real stars. Which World is today's comes from one rule the site and the desktop share, so everyone sees the same one on the same day.</p><p class="eg"><span class="label">Example</span> drag the hour past sunset on Uqbar. The Sun's height drops below the horizon, the dome turns dark against the last light, and the fire inside it is lit.</p><p class="how-ask"><a href="glossary.html" class="ask-link" data-ask="How is a World drawn, and how is today's chosen?">Ask <span data-guide-name>Virgil</span> about this</a></p></div></details>
     <figure class="still reveal">
       <img src="img/sky/summer-night.webp" alt="The desktop's live wallpaper on a clear July night at 23:30, with no World loaded: the Milky Way along its real plane." width="1600" height="900" loading="lazy">

@@ -33,7 +33,9 @@
 <script src="js/astro.js"></script>
 <script src="js/theme.js"></script>
 <script>document.documentElement.classList.replace("no-js", "js")</script>
+<script src="js/vendor/langkit-format.js" defer></script>
 <script src="js/common.js" defer></script>
+<script src="account/loader.js" defer></script>
 <script src="js/music.js" defer></script>
 <script src="js/sky-spec.js" defer></script>
 <script src="js/molecules-data.js" defer></script>
@@ -43,7 +45,7 @@
 <script src="js/sky.js" defer></script>
 </head>
 <body class="sky-page">
-<noscript><nav class="wrap noscript-nav" aria-label="Pages"><a href="index.html">Overview</a> · <a href="worlds.html">Worlds</a> · <a href="guide.html">The guide</a> · <a href="hardware.html">Hardware</a> · <a href="orbis.html">The Orbis</a> · <a href="spiral.html">The spiral</a> · <a href="technology.html">How it works</a> · <a href="whitepaper.html">White paper</a> · <a href="manual.html">Manual</a> · <a href="glossary.html">Glossary</a> · <a href="mission.html">Mission</a> · <a href="thesis.html">Where this is going</a> · <a href="library.html">Library</a> · <a href="install.html">Install</a> · <a href="contribute.html">Contribute</a> · <a href="log.html">Log</a></nav></noscript>
+<noscript><nav class="wrap noscript-nav" aria-label="Pages"><a href="index.html">Overview</a> · <a href="worlds.html">Worlds</a> · <a href="spiral.html">The spiral</a> · <a href="install.html">Install</a> · <a href="guide.html">Virgil, the guide</a> · <a href="manual.html">Manual</a> · <a href="hardware.html">Hardware</a> · <a href="mission.html">Mission and roadmap</a> · <a href="technology.html">How it works</a> · <a href="thesis.html">Where this is going</a> · <a href="orbis.html">The Orbis</a> · <a href="library.html">Library</a> · <a href="whitepaper.html">White paper</a> · <a href="contribute.html">Contribute</a> · <a href="log.html">Log</a></nav></noscript>
 
 <main id="main">
 
@@ -52,7 +54,8 @@
   <div class="wrap stage-words">
     <p class="eyebrow"><span>The sky</span><span class="sep" aria-hidden="true"></span><span>Computed</span></p>
     <h1 id="page-title">This is the sky above you, <em>computed for now.</em></h1>
-    <p class="lede">Every star the eye can see, the five bright planets, the Sun and the Moon, computed for your place and this minute. The place is guessed from your time zone; set your city for your own sky.</p>
+    <p class="lede">Your desktop shows the real sky over you, because a computer should know where and when it is.</p>
+    <details class="how"><summary>How?</summary><div class="how-body"><p>Every star the eye can see, the five bright planets, the Sun and the Moon, computed for your place and this minute. The place is guessed from your time zone; set your city for your own sky.</p></div></details>
   </div>
   <div class="stage-foot">
     <a class="stage-cue" href="#page-title"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v13M6.5 12.5 12 18l5.5-5.5"/></svg><span>Your sky, computed for now</span></a>
@@ -79,7 +82,8 @@
     <p class="intro reveal">Everything you see above is worked out in your browser from your clock and your time zone. A simpler version of this sky is the wallpaper of the <span data-os></span> desktop, on the reference laptop since 2026-12-18.</p>
     <details class="how reveal"><summary>How?</summary><div class="how-body"><p>Your browser knows the time and your time zone. From those two, the old formulas of astronomy give where the Sun, the Moon, the planets and each star stand above your horizon for this minute. The star catalogue comes from this site's own folder; the weather is the one thing asked of a server, as the next part explains.</p><p class="eg"><span class="label">Example</span> at 22:30 in Zurich in December, Orion stands in the south-east. At the same minute in Sydney it is half past eight in the morning, and the stars are gone.</p><p class="how-ask"><a href="glossary.html" class="ask-link" data-ask="How is the sky on this page computed?">Ask <span data-guide-name>Virgil</span> about this</a></p></div></details>
     <div class="doors">
-      <div class="door reveal"><span class="dn">Stars and planets</span><h3>Where they stand tonight</h3><p>All 9,096 stars of the Yale Bright Star Catalogue, down to about magnitude 6.5, each in its own colour, and the line figures of all 88 constellations. Each stands at its height above your horizon and its compass direction for this minute. The sky turns a quarter of a degree a minute about the pole, and so does this one.</p></div>
+      <div class="door reveal"><span class="dn">Stars and planets</span><h3>Where they stand tonight</h3><p>All 9,096 stars of the Yale Bright Star Catalogue, down to about magnitude 6.5, each in its own colour, and the line figures of all 88 constellations.</p>
+<details class="how"><summary>How?</summary><div class="how-body"><p>Each stands at its height above your horizon and its compass direction for this minute. The sky turns a quarter of a degree a minute about the pole, and so does this one.</p></div></details></div>
       <div class="door reveal"><span class="dn">The Moon</span><h3>Its phase and place</h3><p>How much of it is lit, and on which side, follows from the angle between it and the Sun today. Its place is computed as seen from where you are, to within a tenth of a degree; the face is our own painting.</p></div>
       <div class="door reveal"><span class="dn">The Milky Way</span><h3>Along the real plane</h3><p>The band follows the plane of our galaxy as it stands over you now: high and bright on a summer night, low and faint in winter, with the Great Rift roughly where it is; the finer dust is invented.</p></div>
       <div class="door reveal"><span class="dn">Weather</span><h3>The weather outside</h3><p>Clouds, rain, snow and fog come from a forecast service for the area you are in, asked by this site's own server. You can choose another weather in the dock; the real one is always one tap away.</p></div>
@@ -99,7 +103,8 @@
       <li><b>The Milky Way from galactic coordinates.</b><span>For every few pixels the page works out the galactic latitude and longitude, makes the band brightest near the plane and towards the centre in Sagittarius, and adds noise for its clouds and dust. The grain of its unresolved stars is illustrative: points scattered in the band, fainter than any real star drawn.</span></li>
       <li><b>The light of the page follows the Sun.</b><span>Above four degrees it is day; down to twelve below the horizon, dawn or dusk; below that, night. The colours of this site, and of the desktop, change at the same moment.</span></li>
     </ol>
-    <p class="body reveal" data-gap="s">On the desktop a simpler version of the same work is done in QML and a single fragment shader, at the screen's full resolution. It differs: another Sun series, a Moon placed from its phase rather than computed (up to 30° from its true place), the place fixed to Zurich, and a schematic projection. It is being brought to the website's accuracy. <code>Sky.qml</code> computes the positions, <code>sky.frag</code> paints the light, the clouds and the forest. The <a href="manual.html#sky">manual</a> shows how to render any moment from it.</p>
+    <p class="body reveal" data-gap="s">On the desktop a simpler version of the same work is done in QML and a single fragment shader, at the screen's full resolution.</p>
+    <details class="how reveal"><summary>How?</summary><div class="how-body"><p>It differs: another Sun series, a Moon placed from its phase rather than computed (up to 30° from its true place), the place fixed to Zurich, and a schematic projection. It is being brought to the website's accuracy. <code>Sky.qml</code> computes the positions, <code>sky.frag</code> paints the light, the clouds and the forest. The <a href="manual.html#sky">manual</a> shows how to render any moment from it.</p></div></details>
   </div>
 </section>
 
