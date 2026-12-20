@@ -122,7 +122,7 @@ onPage((signal) => {
     const b = e.target.closest("[data-f]");
     if (b) {
       const [key, v] = b.dataset.f.split(":");
-      commit({ ...query, facets: { ...query.facets, [key]: [...toggleInSet(new Set(query.facets[key] || []), v)] } }, true);
+      commit({ ...query, facets: { ...query.facets, [key]: toggleInSet(query.facets[key] || [], v) } }, true);
     }
     const o = e.target.closest("[data-sort]");
     if (o) {
