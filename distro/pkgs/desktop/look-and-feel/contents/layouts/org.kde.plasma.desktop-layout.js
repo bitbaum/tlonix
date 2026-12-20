@@ -25,7 +25,7 @@ tasks.currentConfigGroup = ["General"];
 tasks.writeConfig("launchers", [
     "preferred://browser",
     "preferred://filemanager",
-    "applications:org.kde.konsole.desktop",
+    "applications:tlonix-terminal.desktop",
     "applications:tlonix-guide.desktop",
 ]);
 

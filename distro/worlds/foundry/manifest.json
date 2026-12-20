@@ -1,0 +1,36 @@
+{
+  "spec": 1,
+  "id": "foundry",
+  "name": "The steam works",
+  "description": "A monochrome industrial yard of brick kilns, iron smokestacks, and girder bridges under the real sky; slow plumes of steam drift across puddles that hold a single tungsten work lamp after dark.",
+  "prompt": "Eraserhead-like monochrome industrial yard, wet brick factory roofs, tall riveted smokestacks venting slow steam into the real sky, cracked concrete puddles reflecting a solitary warm work lamp at night",
+  "author": "Tlonix",
+  "licence": "MIT",
+  "tier": 1,
+  "calmFps": 4,
+  "composition": {
+    "landscape": {
+      "horizon": 0.34,
+      "fov": 0.44,
+      "safe": [
+        [0.06, 0.12],
+        [0.58, 0.12]
+      ]
+    },
+    "portrait": {
+      "horizon": 0.34,
+      "fov": 0.62,
+      "safe": [
+        [0.07, 0.1],
+        [0.07, 0.24]
+      ]
+    }
+  },
+  "preview": "preview.jpg",
+  "music": [
+    "nocturnal",
+    "strange",
+    "vast"
+  ],
+  "status": "registered"
+}
