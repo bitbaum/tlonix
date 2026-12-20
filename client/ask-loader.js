@@ -64,7 +64,13 @@
     frame.contentWindow.postMessage(message, ORIGIN);
   }
   function paint() {
-    post({ type: "theme", theme: theme(), tokens: tokens(), name: guideName() });
+    post({
+      type: "theme",
+      theme: theme(),
+      tokens: tokens(),
+      name: guideName(),
+      route: location.pathname,
+    });
   }
 
   // On a phone the panel is the whole screen, and it must end where the
@@ -193,6 +199,12 @@
     else if (data.type === "navigate" && typeof data.href === "string") follow(data.href);
   });
   document.addEventListener("keydown", function (event) {
+    if ((event.metaKey || event.ctrlKey) && event.key === ".") {
+      event.preventDefault();
+      if (panel && !panel.hidden) close();
+      else open();
+      return;
+    }
     if (event.key === "Escape" && panel && !panel.hidden) close();
   });
 
