@@ -408,10 +408,9 @@ export function AskPanel({
               <button
                 type="button"
                 className="ck-glass tx-ask-close"
-                aria-label="Close"
                 onClick={() => toHost({ type: "close" })}
               >
-                ×
+                Close
               </button>
             ) : null}
           </span>

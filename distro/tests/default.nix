@@ -217,11 +217,17 @@ in
           "http://127.0.0.1:" \
           "http://127.0.0.1:11434" \
           "http://localhost" \
-          "https://api.anthropic.com" > guide-expected
+          "https://api.anthropic.com" \
+          "https://api.deepseek.com" \
+          "https://api.groq.com" \
+          "https://api.openai.com" \
+          "https://generativelanguage.googleapis.com" \
+          "https://openrouter.ai" > guide-expected
         diff guide-expected guide-hosts
         grep -q "connect-src 'self'" $guide/server/http.mjs
-        # The provider's address is used only with a key from the keyring.
+        # Remote providers are used only with a key from the keyring or env.
         grep -q 'if (!key || !this.model) return' $guide/server/model/anthropic.mjs
+        grep -q 'if (!this.model || (!key && !LOOPBACK.test(this.url)))' $guide/server/model/openai-compat.mjs
 
         {
           echo "Addresses written in what Tlonix installs of its own:"

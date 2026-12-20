@@ -211,17 +211,11 @@ body {
   align-items: center;
   justify-content: center;
   min-height: 1.9rem;
-  padding: 0.2rem 0.6rem;
+  padding: 0.2rem 0.65rem;
   color: var(--color-text-muted);
   font: inherit;
   font-size: 0.82rem;
   cursor: pointer;
-}
-.tx-ask-close {
-  min-width: 1.9rem;
-  padding: 0.15rem 0.45rem;
-  font-size: 1.15rem;
-  line-height: 1;
 }
 .tx-ask-btn:hover,
 .tx-ask-close:hover {
