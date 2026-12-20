@@ -80,6 +80,17 @@ async function run() {
   expect("/technology is revalidated", withoutExt.headers.get("cache-control") === "no-cache");
   expect("/index.html is 200", (await get("/index.html")).status === 200);
 
+  // ---- code and data are revalidated on every visit, so a release shows at once
+  for (const path of ["/js/common.js", "/css/sky.css", "/log.xml"]) {
+    const res = await get(path);
+    if (res.status !== 200) continue; // a file the site may not have; pages are checked elsewhere
+    expect(
+      `${path} is revalidated on every visit`,
+      res.headers.get("cache-control") === "no-cache",
+      res.headers.get("cache-control") ?? "",
+    );
+  }
+
   // ---- the log's feed is served as Atom, so feed readers take it
   const feed = await get("/log.xml");
   expect("/log.xml is 200", feed.status === 200, String(feed.status));

@@ -58,9 +58,14 @@ export const SECURITY_HEADERS: Header[] = headers("none");
 export const EMBED_SECURITY_HEADERS: Header[] = headers("self");
 
 // HTML is revalidated on every visit so a deploy shows at once. Asset names are
-// not content-hashed, so they are cached for an hour, then revalidated by ETag
-// (a 304 costs a round trip, not the file).
+// not content-hashed: media (pictures, sound, fonts) is kept for an hour, then
+// revalidated by ETag (a 304 costs a round trip, not the file). Code and data
+// (scripts, styles, JSON, shaders, the feed) are revalidated on every visit like
+// the pages, so a release never mixes a new page with yesterday's script; this
+// was seen on 2026-12-20, when an old menu and an old cloud layer stayed visible
+// for a day after the release that replaced them.
 export const CACHE_PAGE = "no-cache";
 export const CACHE_ASSET = "public, max-age=3600, stale-while-revalidate=86400";
+export const CACHE_CODE = "no-cache";
 /** A page that is one person's (the portal): no cache keeps it, anywhere. */
 export const CACHE_PERSONAL = "private, no-store";
