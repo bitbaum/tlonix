@@ -115,9 +115,10 @@
           with open(os.path.join(os.environ.get("out", "."), "looks.txt"), "w") as f:
               f.write(looks)
 
-      # The journal from a mark on (a line written with `logger`).
+      # The journal from a mark on (a line written with `logger`). Redirecting
+      # grep instead of `-q` lets sed finish cleanly without SIGPIPE under pipefail.
       def since(mark, wanted):
-          return f"journalctl -b --no-pager | sed -n '/{mark}/,$p' | grep -q '{wanted}'"
+          return f"journalctl -b --no-pager | sed -n '/{mark}/,$p' | grep '{wanted}' >/dev/null"
 
       with subtest("the login screen is SDDM and the session is Plasma on Wayland"):
           machine.wait_for_unit("display-manager.service")
@@ -172,7 +173,9 @@
           machine.succeed("test -s /run/current-system/sw/share/color-schemes/TlonixNight.colors")
 
       with subtest("the panel is dark"):
-          machine.wait_until_succeeds("grep -q '^name=breeze-dark$' /home/alice/.config/plasmarc", timeout=120)
+          # A default of the machine's (/etc/xdg), not a line in alice's own file.
+          machine.succeed("${asAlice "kreadconfig6 --file plasmarc --group Theme --key name"} | grep -qx breeze-dark")
+          machine.fail("grep -q '^name=' /home/alice/.config/plasmarc")
 
       with subtest("the checks docs/install.md gives, typed as a person would type them"):
           said = machine.succeed("${asAlice "grep VARIANT /etc/os-release"}")
@@ -259,6 +262,41 @@
               machine.succeed("${asAlice "busctl --user call com.tlonix.Guide /com/tlonix/Guide com.tlonix.Guide Toggle"}")
           else:
               print(f"only one resolution offered ({sizes}): nothing to try")
+
+      with subtest("the desktop a new person starts with: one small panel, and pictures of it"):
+          applets = "/home/alice/.config/plasma-org.kde.plasma.desktop-appletsrc"
+          machine.succeed("${asAlice "kreadconfig6 --file kdeglobals --group KDE --key LookAndFeelPackage"} | grep -qx com.tlonix.desktop")
+          machine.succeed("${asAlice "kreadconfig6 --file kdeglobals --group Icons --key Theme"} | grep -qx tlonix")
+          machine.succeed("test -s /run/current-system/sw/share/icons/tlonix/places/scalable/folder.svg")
+          machine.succeed("test -s /run/current-system/sw/share/icons/tlonix/apps/scalable/tlonix-virgil.svg")
+          machine.succeed("test -s /run/current-system/sw/share/icons/tlonix/apps/scalable/tlonix-emblem.svg")
+          machine.succeed(f"test $(grep -c '^plugin=org.kde.panel$' {applets}) = 1")
+          for widget in ["kickoff", "icontasks", "systemtray", "digitalclock"]:
+              machine.succeed(f"grep -q '^plugin=org.kde.plasma.{widget}$' {applets}")
+          machine.fail(f"grep -q '^plugin=org.kde.plasma.pager$' {applets}")
+          machine.succeed(f"grep -q '^launchers=.*applications:tlonix-guide.desktop' {applets}")
+          machine.succeed("${asAlice "kreadconfig6 --file kwinrc --group org.kde.kdecoration2 --key ButtonsOnRight"} | grep -qx IAX")
+          # By night, then by day; afterwards the real Sun decides again.
+          print(machine.succeed("${asAlice "tlonix-look --at 2026-12-20T23:00"}"))
+          machine.sleep(8)
+          machine.screenshot("start-night")
+          machine.send_key("meta_l")
+          machine.sleep(6)
+          machine.screenshot("start-launcher")
+          machine.send_key("esc")
+          machine.sleep(2)
+          machine.succeed("${asAlice "systemd-run --user --collect --unit=a-window dolphin"}")
+          machine.wait_until_succeeds("pgrep -u alice dolphin", timeout=60)
+          machine.sleep(12)
+          machine.screenshot("start-window-night")
+          print(machine.succeed("${asAlice "tlonix-look --at 2026-12-20T12:00"}"))
+          machine.sleep(8)
+          machine.screenshot("start-window-day")
+          machine.succeed("${asAlice "systemctl --user stop a-window.service"}")
+          machine.sleep(3)
+          machine.screenshot("start-day")
+          print(machine.succeed("${asAlice "tlonix-look"}"))
+          machine.sleep(5)
 
       with subtest("with no graphics card the look is Still, and what that costs (printed, not judged)"):
           # The machine has no graphics card: the wallpaper sees that, says so, and shows one picture.
@@ -402,7 +440,7 @@
           machine.succeed("${asAlice "systemctl --user restart plasma-plasmashell.service"}")
           machine.wait_until_succeeds("pgrep -u alice plasmashell", timeout=120)
           machine.sleep(30)
-          machine.fail("journalctl -b --no-pager | sed -n '/the-look-is-gone/,$p' | grep -q 'Error loading the wallpaper'")
+          machine.fail(since("the-look-is-gone", "Error loading the wallpaper"))
           machine.screenshot("after-leaving")
 
       with subtest("only the sky: on a Plasma without Tlonix's look, the installer installs, selects and removes it"):
@@ -414,9 +452,7 @@
           machine.wait_until_succeeds(
               "grep -q '^wallpaperplugin=${id}$' /home/alice/.config/plasma-org.kde.plasma.desktop-appletsrc", timeout=60
           )
-          machine.wait_until_succeeds(
-              "journalctl -b --no-pager | sed -n '/only-the-sky/,$p' | grep -q 'Tlonix Sky: the shader is running'", timeout=120
-          )
+          machine.wait_until_succeeds(since("only-the-sky", "Tlonix Sky: the shader is running"), timeout=120)
           machine.sleep(15)
           machine.screenshot("only-the-sky")
           print(machine.succeed("${asAlice "tlonix-install-sky remove"}"))
@@ -474,5 +510,32 @@
           machine.wait_until_fails("pgrep -u alice -f kscreenlocker_greet", timeout=30)
           machine.sleep(3)
           machine.screenshot("unlocked")
+
+      with subtest("the lock screen shows the sky, and offers no fingerprint where there is no reader"):
+          machine.succeed("${asAlice "kreadconfig6 --file kscreenlockerrc --group Greeter --key WallpaperPlugin"} | grep -qx ${id}")
+          machine.succeed("grep -q 'pam_debug.so auth=authinfo_unavail' /etc/pam.d/kde-fingerprint")
+
+      with subtest("logging out leads to the login in front of the sky; logging in again shows the emblem, then the desktop"):
+          machine.succeed("grep -q 'com.tlonix.login' /etc/sddm.conf.d/00-nixos.conf")
+          # (While this is a proposal the rest is not judged: whatever
+          # happens, a picture is taken, so that it can be looked at.)
+          try:
+              machine.succeed("${asAlice "busctl --user call org.kde.Shutdown /Shutdown org.kde.Shutdown logout"}")
+              machine.wait_until_fails("pgrep -u alice plasmashell", timeout=90)
+              machine.wait_until_succeeds("pgrep -f '[s]ddm-greeter'", timeout=120)
+              machine.sleep(40)
+              machine.screenshot("login")
+              print(machine.succeed("journalctl -b --no-pager | grep -i 'sddm-greeter' | tail -30 | cut -c1-260 || true"))
+              machine.send_chars("alice\n")
+              for n in range(1, 9):
+                  machine.sleep(2)
+                  machine.screenshot(f"starting-{n}")
+              machine.wait_until_succeeds("pgrep -u alice plasmashell", timeout=180)
+              machine.sleep(20)
+              machine.screenshot("logged-in-again")
+          except Exception as problem:
+              print(f"the login part did not go through: {problem}")
+              print(machine.succeed("journalctl -b --no-pager | grep -i 'sddm' | tail -40 | cut -c1-260 || true"))
+              machine.screenshot("login-did-not-go-through")
     '';
 }

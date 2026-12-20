@@ -1,0 +1,19 @@
+[Icon Theme]
+Name=Tlonix
+Comment=Tlonix slate and moon-gold icon overrides over Breeze
+Inherits=breeze-dark,breeze,hicolor
+Directories=places/scalable,apps/scalable
+
+[places/scalable]
+Size=48
+Context=Places
+Type=Scalable
+MinSize=16
+MaxSize=256
+
+[apps/scalable]
+Size=48
+Context=Applications
+Type=Scalable
+MinSize=16
+MaxSize=256

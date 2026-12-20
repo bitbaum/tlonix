@@ -34,6 +34,8 @@
           install-sky = pkgs.callPackage ./distro/pkgs/sky/install.nix { inherit sky-plasmoid; };
           # The colour schemes and the program that switches them by the sun.
           look = pkgs.callPackage ./distro/pkgs/look { inherit sky; };
+          # The desktop a new person starts with: its panel, its login, its splash.
+          desktop = pkgs.callPackage ./distro/pkgs/desktop { inherit sky; };
           # Virgil, the guide: its service, window and command line.
           guide = pkgs.callPackage ./guide/nix/package.nix { };
           default = sky;

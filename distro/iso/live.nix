@@ -82,18 +82,22 @@ in
   };
   users.users.nixos.description = "Tlonix, from the stick";
 
-  # A stick cannot know where it is, and Tlonix asks nobody. The clock starts
-  # in London, so the sky drawn is London's; change the time zone in System
-  # Settings and it is yours. Nothing is fixed here: the line below only
-  # applies while no zone is set.
-  systemd.tmpfiles.rules = [ "L /etc/localtime - - - - /etc/zoneinfo/Europe/London" ];
+  # A stick cannot know where it is, and Tlonix asks nobody. The clock shows
+  # universal time (no zone is set), and because that names no place, the sky
+  # is given one: Greenwich, where universal time is counted from. To see your
+  # own sky from the stick, right-click the desktop and give your place in
+  # the wallpaper's settings. What the installer writes for the installed
+  # machine is your own time zone, and the sky follows that.
+  tlonix.sky.location = lib.mkDefault {
+    latitude = 51.5;
+    longitude = 0.0;
+  };
 
   # Nobody has a password here, so a locked screen would only be in the way.
-  environment.etc."xdg/kscreenlockerrc".text = ''
-    [Daemon]
-    Autolock=false
-    LockOnResume=false
-  '';
+  tlonix.desktop.settings.kscreenlockerrc.Daemon = {
+    Autolock = false;
+    LockOnResume = false;
+  };
 
   # The one icon on the desktop.
   environment.systemPackages = [

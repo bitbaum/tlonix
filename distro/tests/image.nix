@@ -319,16 +319,18 @@ in
           # what is known about installing there.
           stick.succeed("grep -q '^MENU TITLE Tlonix. This computer starts the old way (BIOS): installing is untried here.$' /iso/isolinux/isolinux.cfg")
 
-      with subtest("the sky has a place (London, until you say otherwise) and nothing was written to the disk"):
-          stick.succeed("timedatectl show -p Timezone --value | grep -qx Europe/London")
+      with subtest("the clock is universal time, the sky is Greenwich's, and nothing was written to the disk"):
+          stick.succeed("timedatectl show -p Timezone --value | grep -qx UTC")
+          stick.succeed(as_user("nixos", "tlonix-look --dry-run") + " | grep -q 'over 51.5, 0.0 (set by hand)'")
           stick.fail("journalctl -b --no-pager | grep -q 'Tlonix Sky: the shader did not load'")
           stick.succeed("test -z \"$(lsblk -no FSTYPE /dev/vda)\"")
           stick.fail("grep -q /dev/vda /proc/mounts")
 
-      with subtest("the time zone can be changed while trying, and the sky's place with it"):
+      with subtest("the time zone can be changed while trying (the sky stays Greenwich's until its place is given)"):
           stick.succeed("timedatectl set-timezone America/Santiago")
           stick.succeed("timedatectl show -p Timezone --value | grep -qx America/Santiago")
-          stick.succeed("timedatectl set-timezone Europe/London")
+          stick.succeed(as_user("nixos", "tlonix-look --dry-run") + " | grep -q 'over 51.5, 0.0 (set by hand)'")
+          stick.succeed("timedatectl set-timezone UTC")
 
       with subtest("nothing waits for the network, and the image does not call itself an installer"):
           stick.fail("systemctl cat sshd.service")
@@ -442,7 +444,7 @@ in
       stick = create_machine("${
         computer {
           memory = 6144;
-          more = stickAsDisc ++ disk;
+          more = stickAsUsb ++ disk;
         }
       }", name="stick")
       # So that the machine is switched off if anything below fails: the

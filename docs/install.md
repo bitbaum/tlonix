@@ -116,8 +116,9 @@ you shut down and pull the stick out, the computer is as it was.
 
 Two things differ from an installed Tlonix:
 
-- The stick does not know where you are, so its sky is London's until you
-  choose a time zone in System Settings. The installer asks for yours.
+- The stick does not know where you are: its clock shows universal time and
+  its sky is Greenwich's. The installer asks for your time zone, and the
+  installed machine's sky follows it.
 - What you change is gone when you shut down.
 
 ### 6. Install it
