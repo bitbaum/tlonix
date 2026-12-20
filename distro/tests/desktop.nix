@@ -140,8 +140,13 @@
       with subtest("the sky is installed, with a shader compiled at build time"):
           machine.succeed("test -s ${plugin}/metadata.json")
           machine.succeed("test -s ${plugin}/contents/shaders/sky.frag.qsb")
-          machine.succeed("ls ${plugin}/contents/worlds/*.frag.qsb | wc -l | grep -qx 10")  # eight Worlds, one day's bake, the rain
+          machine.succeed("ls ${plugin}/contents/worlds/*.frag.qsb | wc -l | grep -qx 13")  # eleven Worlds, one day's bake, the rain
           machine.succeed("${asAlice "kpackagetool6 --type Plasma/Wallpaper --list --global"} | grep -q '^${id}$'")
+
+      with subtest("the configured terminal (Kitty + Zellij) is installed with Tlonix defaults"):
+          machine.succeed("command -v kitty && command -v zellij")
+          machine.succeed("test -s /etc/xdg/kitty/kitty.conf && test -s /etc/xdg/zellij/config.kdl")
+          machine.succeed("test -s /run/current-system/sw/share/applications/tlonix-terminal.desktop")
 
       with subtest("the sky is the wallpaper, and it is drawing"):
           machine.wait_until_succeeds(
