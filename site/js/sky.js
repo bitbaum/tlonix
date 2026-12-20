@@ -170,7 +170,7 @@ const mulT = (M, v) => [M[0][0] * v[0] + M[1][0] * v[1] + M[2][0] * v[2], M[0][1
   });
 
   // Can the sky be seen at this point of the window? Not through words, controls, pictures or anything with a background.
-  const OPAQUE = "p, h1, h2, h3, h4, h5, h6, li, dt, dd, a, button, input, select, textarea, label, img, svg, video, pre, code, table, blockquote, figure, kbd, .dock, .mpill, .mlib, .top, .menu, .wbar";
+  const OPAQUE = "p, h1, h2, h3, h4, h5, h6, li, dt, dd, a, button, summary, input, select, textarea, label, img, svg, video, pre, code, table, blockquote, figure, kbd, .dock, .mpill, .mlib, .top, .menu, .wbar";
   function skyShowsAt(x, y) {
     if (x < 2 || y < 2 || x > innerWidth - 2 || y > innerHeight - 2) return false;
     const topBar = document.querySelector("body > .top");
@@ -200,7 +200,7 @@ const mulT = (M, v) => [M[0][0] * v[0] + M[1][0] * v[1] + M[2][0] * v[2], M[0][1
     return l;
   }
   function placeLabel(text, ax, ay, r) {
-    if (document.documentElement.hasAttribute("data-world")) {
+    if (document.querySelector(".wstage")) {
       document.querySelector("body > .sky-label")?.classList.remove("on");
       return false;
     }
@@ -821,14 +821,14 @@ const mulT = (M, v) => [M[0][0] * v[0] + M[1][0] * v[1] + M[2][0] * v[2], M[0][1
     // in the first free place around the figure (above, below, right, left); with no free place, no name.
     let nameTimer;
     const nameAt = (e) => {
-      if (el.dataset.wx !== "clear" && el.dataset.wx !== "fog") return; // behind clouds there is nothing to name
+      if (el.dataset.wx !== "clear" && el.dataset.wx !== "thin" && el.dataset.wx !== "fog") return; // behind thick clouds there is nothing to name
       const rect = near.getBoundingClientRect(), x = e.clientX - rect.left, y = e.clientY - rect.top;
       const seen = (px, py) => skyShowsAt(px + rect.left, py + rect.top);
-      let best = null, bd = 90;
+      let best = null, bd = 100;
       if (seen(x, y)) {
         for (const f of figs) { const d = Math.hypot(f.cx - x, f.cy - y); if (d < bd && seen(f.cx, f.cy)) { bd = d; best = { n: f.n, x: f.cx, y: f.cy, r: 12 }; } }
-        for (const p of wanderers) if (p.mag < 3.5 && Math.hypot(p.x - x, p.y - y) < 18) best = { n: p.n, x: p.x, y: p.y, r: 6, lore: `${LORE[p.n]} ${t("Magnitude {mag}; its place is computed for this moment.", { mag: new Intl.NumberFormat(LANG, { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(p.mag) })}` };
-        for (const m of mols()) if (m.a > 0.3 && Math.hypot(m.x - x, m.y - y) < m.r + 10) best = { n: m.name, x: m.x, y: m.y, r: m.r };
+        for (const p of wanderers) if (p.mag < 3.5 && Math.hypot(p.x - x, p.y - y) < 22) best = { n: p.n, x: p.x, y: p.y, r: 6, lore: `${LORE[p.n]} ${t("Magnitude {mag}; its place is computed for this moment.", { mag: new Intl.NumberFormat(LANG, { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(p.mag) })}` };
+        for (const m of mols()) if (m.a > 0.12 && Math.hypot(m.x - x, m.y - y) < m.r + 24) best = { n: m.name, x: m.x, y: m.y, r: m.r };
         if (S.moonAt && Math.hypot(S.moonAt.x - x, S.moonAt.y - y) < S.moonAt.r + 16) {
           const f = S.moonInfo.frac;
           const phase = f > 0.97 ? t("full") : f < 0.03 ? t("new") : S.moonInfo.waxing ? t("waxing") : t("waning");

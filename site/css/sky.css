@@ -27,9 +27,11 @@
 [data-phase="day"] :is(.hero, .band-top) > .sky { -webkit-mask-image: linear-gradient(to bottom, #000 72%, transparent); mask-image: linear-gradient(to bottom, #000 72%, transparent); }
 /* a figure's name: on a layer above the page, placed where the sky shows (sky.js) */
 .sky-label {
-  position: fixed; z-index: 35; pointer-events: none; padding: 0.2rem 0.4rem; transform: translate(-50%, -50%); opacity: 0; transition: opacity 0.8s var(--ease);
-  font: 400 var(--step--2)/1 var(--font-mono); letter-spacing: 0.14em; text-transform: uppercase; white-space: nowrap;
-  color: var(--color-text-muted);
+  position: fixed; z-index: 35; pointer-events: none; padding: 0.3rem 0.7rem; transform: translate(-50%, -50%); opacity: 0; transition: opacity 0.25s var(--ease);
+  border-radius: 999px; border: 1px solid var(--color-line-strong); background: rgba(var(--ground-rgb), 0.78);
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  font: 400 var(--step--2)/1 var(--font-mono); letter-spacing: 0.12em; text-transform: uppercase; white-space: nowrap;
+  color: var(--color-text); box-shadow: 0 8px 24px -8px rgba(0, 0, 0, 0.55);
 }
 .sky-label.on { opacity: 1; }
 

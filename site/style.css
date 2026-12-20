@@ -1333,23 +1333,24 @@ html { scrollbar-width: thin; scrollbar-color: rgba(var(--fg-rgb), 0.22) transpa
 .cmp-ev[open] summary::after { transform: rotate(45deg); }
 
 /* ------------------------------------------------------------------ the scattered molecules: faint, in the margins, named when touched */
-.has-mol { position: relative; isolation: isolate; }
-.mol-drift { position: absolute; z-index: -1; top: clamp(1rem, 4vw, 3.5rem); width: 168px; height: 168px; opacity: 0.13; transition: opacity 0.8s var(--ease); }
+.has-mol { position: relative; isolation: isolate; overflow-x: clip; }
+.mol-drift { position: absolute; z-index: -1; top: clamp(1rem, 4vw, 3.5rem); width: 168px; height: 168px; opacity: 0.24; transition: opacity 0.35s var(--ease); }
 .mol-drift.right { right: max(0.5rem, calc((100vw - var(--page)) / 2 - 190px)); }
 .mol-drift.left { left: max(0.5rem, calc((100vw - var(--page)) / 2 - 190px)); }
 .mol-drift canvas { display: block; }
-.mol-drift:hover, .mol-drift.named { opacity: 0.5; }
-[data-phase="day"] .mol-drift { opacity: 0.1; }
-[data-phase="day"] .mol-drift:hover, [data-phase="day"] .mol-drift.named { opacity: 0.45; }
+.mol-drift:hover, .mol-drift.named { opacity: 0.85; }
+[data-phase="day"] .mol-drift { opacity: 0.16; }
+[data-phase="day"] .mol-drift:hover, [data-phase="day"] .mol-drift.named { opacity: 0.72; }
 .mol-name {
-  position: absolute; left: 50%; bottom: -0.4rem; transform: translateX(-50%); white-space: nowrap; opacity: 0; transition: opacity 0.6s var(--ease);
-  font: 400 var(--step--2)/1 var(--font-mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--color-text);
+  position: absolute; left: 50%; bottom: -0.4rem; transform: translateX(-50%); white-space: nowrap; opacity: 0; transition: opacity 0.25s var(--ease);
+  padding: 0.28rem 0.65rem; border-radius: 999px; border: 1px solid var(--color-line-strong); background: rgba(var(--ground-rgb), 0.78);
+  font: 400 var(--step--2)/1 var(--font-mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--color-text);
 }
 .mol-drift.named .mol-name, .mol-drift:hover .mol-name { opacity: 1; }
 /* where the page leaves no margin, it waits behind the words, fainter still; anything on top of it keeps its taps */
 @media (max-width: 1499px) {
-  .mol-drift { opacity: 0.09; }
-  [data-phase="day"] .mol-drift { opacity: 0.07; }
+  .mol-drift { opacity: 0.16; }
+  [data-phase="day"] .mol-drift { opacity: 0.12; }
 }
 footer.has-mol .mol-drift { top: 2.5rem; }
 footer { padding-bottom: calc(var(--space-4) + 4.5rem); } /* room for the music pill */
