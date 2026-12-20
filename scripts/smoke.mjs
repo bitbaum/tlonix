@@ -43,14 +43,19 @@ const raw = (path, headers = {}, method = "GET") =>
   });
 
 async function run() {
-  const indexFile = readFileSync(join(ROOT, "site", "index.html"));
+  // The staged page: stage.mjs stamps asset addresses, so it is no longer site/'s byte for byte.
+  const indexFile = readFileSync(join(ROOT, "public", "index.html"));
 
   // ---- pages
   const home = await get("/");
   const homeBody = Buffer.from(await home.arrayBuffer());
   expect("/ is 200", home.status === 200, String(home.status));
   expect("/ is html", /^text\/html/.test(home.headers.get("content-type") ?? ""));
-  expect("/ is site/index.html, byte for byte", homeBody.equals(indexFile));
+  expect("/ is the staged index.html, byte for byte", homeBody.equals(indexFile));
+  expect(
+    "/ names its stylesheet with a fingerprint, so a release never mixes",
+    /href="style\.css\?v=[0-9a-f]{10}"/.test(homeBody.toString("utf8")),
+  );
   expect("/ is revalidated every time", home.headers.get("cache-control") === "no-cache");
   const csp = home.headers.get("content-security-policy") ?? "";
   expect("/ may not be framed", csp.includes("frame-ancestors 'none'"), csp);
@@ -73,8 +78,8 @@ async function run() {
   expect("/technology is 200", withoutExt.status === 200, String(withoutExt.status));
   expect("a page is the same with and without .html", a.equals(b) && a.length > 0);
   expect(
-    "a page is the file in site/",
-    a.equals(readFileSync(join(ROOT, "site", "technology.html"))),
+    "a page is the staged file",
+    a.equals(readFileSync(join(ROOT, "public", "technology.html"))),
   );
   expect("/technology.html is revalidated", withExt.headers.get("cache-control") === "no-cache");
   expect("/technology is revalidated", withoutExt.headers.get("cache-control") === "no-cache");
@@ -109,8 +114,8 @@ async function run() {
     const rootBody = Buffer.from(await root.arrayBuffer());
     expect(`/${code} is 200`, root.status === 200, String(root.status));
     expect(
-      `/${code} is site/${code}/index.html`,
-      rootBody.equals(readFileSync(join(ROOT, "site", code, "index.html"))),
+      `/${code} is the staged ${code}/index.html`,
+      rootBody.equals(readFileSync(join(ROOT, "public", code, "index.html"))),
     );
     expect(`/${code}/technology is 200`, (await get(`/${code}/technology`)).status === 200);
   }

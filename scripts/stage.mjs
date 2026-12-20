@@ -20,6 +20,7 @@ import {
   statSync,
   writeFileSync,
 } from "node:fs";
+import { createHash } from "node:crypto";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -100,6 +101,46 @@ if (existsSync(libraryPage)) {
 }
 writeFileSync(join(ROOT, "lib", "library-works.generated.json"), JSON.stringify(works) + "\n");
 
+// Every page names its own stylesheets and scripts with a fingerprint of their
+// contents (style.css?v=3f2a91c0d4). A page from one release can then never be
+// drawn with the styles or code of another, which a browser holding a page
+// open across a deploy otherwise does. Only files that exist in public/ are
+// stamped; an address the server answers itself (account/loader.js) is left as
+// written. Translated pages resolve addresses against their <base href>.
+const fingerprints = new Map();
+const fingerprint = (file) => {
+  if (!fingerprints.has(file))
+    fingerprints.set(
+      file,
+      createHash("sha256").update(readFileSync(file)).digest("hex").slice(0, 10),
+    );
+  return fingerprints.get(file);
+};
+const pages = (dir) =>
+  readdirSync(dir, { withFileTypes: true }).flatMap((e) =>
+    e.isDirectory()
+      ? pages(join(dir, e.name))
+      : e.name.endsWith(".html")
+        ? [join(dir, e.name)]
+        : [],
+  );
+let stamped = 0;
+for (const page of pages(PUBLIC)) {
+  const html = readFileSync(page, "utf8");
+  const base = /<base\s+href="([^"]*)"/i.exec(html)?.[1] ?? "";
+  const from = resolve(dirname(page), base);
+  const out = html.replace(
+    /(<(?:link|script)\b[^>]*?\s(?:href|src)=")([^"?#:]+\.(?:css|js|mjs))(")/gi,
+    (whole, before, url, after) => {
+      const file = url.startsWith("/") ? join(PUBLIC, url) : resolve(from, url);
+      if (!file.startsWith(PUBLIC) || !existsSync(file)) return whole;
+      stamped += 1;
+      return `${before}${url}?v=${fingerprint(file)}${after}`;
+    },
+  );
+  if (out !== html) writeFileSync(page, out);
+}
+
 // How long each served file is, by the address it is served at. proxy.ts reads
 // it to refuse a byte range that starts past a file's end.
 const sizes = {};
@@ -114,5 +155,5 @@ const sizes = {};
 writeFileSync(join(ROOT, "lib", "site-files.generated.json"), JSON.stringify(sizes) + "\n");
 
 console.info(
-  `stage: public/ ready (site/, the Ask and account loaders, ${Object.keys(sizes).length} files; ${Object.keys(works).length} Library works)`,
+  `stage: public/ ready (site/, the Ask and account loaders, ${Object.keys(sizes).length} files; ${Object.keys(works).length} Library works; ${stamped} asset addresses stamped)`,
 );
