@@ -1,0 +1,50 @@
+name: Library watch
+
+# Once a week, new papers for each Library shelf, proposed in ONE issue per
+# week ("Library: new papers, week N of YYYY"); a second run in the same week
+# updates that issue. It never edits the site: a person or an agent curates
+# from the issue into site/library.html. The searches are SHELVES in
+# scripts/library-watch.mjs; the fetching, pace and relevance are
+# @bitbaum/sciencekit's.
+#
+# Optional repository secrets: LIBRARY_WATCH_CONTACT (an address or URL the
+# databases may write to; default: this repository's URL) and OPENALEX_API_KEY
+# (OpenAlex's own allowance; unkeyed requests share one per IP).
+on:
+  schedule:
+    # Mondays 05:17 UTC: after arXiv's Sunday-night announcement, off the hour.
+    - cron: "17 5 * * 1"
+  workflow_dispatch: {}
+
+concurrency:
+  group: library-watch
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+
+      # pnpm BEFORE setup-node: `cache: pnpm` needs the binary. No `version:`
+      # input: package.json `packageManager` is the one source.
+      - uses: pnpm/action-setup@v6
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: ".nvmrc"
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Search and open or update this week's issue
+        run: node scripts/library-watch.mjs
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          LIBRARY_WATCH_CONTACT: ${{ secrets.LIBRARY_WATCH_CONTACT }}
+          OPENALEX_API_KEY: ${{ secrets.OPENALEX_API_KEY }}
