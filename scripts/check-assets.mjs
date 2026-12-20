@@ -3,7 +3,7 @@
 // anchor that no page defines, or at a root-absolute path (the site must work from any path).
 // No dependencies: node scripts/check-assets.mjs
 import { readFileSync, existsSync, readdirSync, statSync } from "node:fs";
-import { join, dirname, relative, extname } from "node:path";
+import { join, resolve, dirname, relative, extname } from "node:path";
 import { fileURLToPath } from "node:url";
 
 // The website lives in site/; this checks it as the site repo did (lokios-site).
@@ -52,7 +52,9 @@ for (const f of files) {
     // A <base href> (the translated pages under de/, fr/... use "../") moves
     // where every relative reference in the page resolves from.
     const baseHref = noComments.match(/<base\s[^>]*href="([^"]*)"/)?.[1];
-    const base = baseHref ? join(dirname(f), baseHref) : dirname(f);
+    // resolve, not join: join keeps the trailing slash of "../", so a translated page's base
+    // never equalled ROOT and the addresses the server answers looked missing.
+    const base = baseHref ? resolve(dirname(f), baseHref) : dirname(f);
     const refs = noComments.replace(/<base\s[^>]*>/g, "");
     for (const m of refs.matchAll(/\s(?:src|href|poster|data-src)="([^"]*)"/g)) check(f, m[1], base);
     for (const m of refs.matchAll(/\ssrcset="([^"]*)"/g)) m[1].split(",").forEach((c) => check(f, c.trim().split(/\s+/)[0], base));
