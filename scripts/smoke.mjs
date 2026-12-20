@@ -235,7 +235,7 @@ async function run() {
   expect("it says the address is removed", (await unsubscribe.text()).includes("removed"));
 
   // ---- the portal, switched off (no TLONIX_PORTAL here): as if it did not
-  // exist, while its loader is served and does nothing.
+  // exist, while its loader is served empty, so no page asks the server anything.
   expect("health says the portal is off", state.portal === "off", String(state.portal));
   for (const path of [
     "/me",
@@ -267,9 +267,11 @@ async function run() {
     "the account loader is javascript",
     /javascript/.test(accountLoader.headers.get("content-type") ?? ""),
   );
+  const loaderText = await accountLoader.text();
   expect(
-    "the account loader asks the portal first",
-    (await accountLoader.text()).includes("/api/account/summary"),
+    "the account loader is empty while the portal is off (a page asks nothing)",
+    !loaderText.includes("fetch(") && loaderText.includes("not open"),
+    loaderText.slice(0, 80),
   );
 }
 

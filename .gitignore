@@ -15,4 +15,5 @@ coverage/
 /lib/ask/index.generated.json
 /lib/site-files.generated.json
 /lib/library-works.generated.json
+/lib/account-loader.generated.json
 /browser-check/

@@ -58,8 +58,14 @@ cpSync(SITE, PUBLIC, {
 });
 mkdirSync(join(PUBLIC, "ask"), { recursive: true });
 cpSync(join(ROOT, "client", "ask-loader.js"), join(PUBLIC, "ask", "loader.js"));
-mkdirSync(join(PUBLIC, "account"), { recursive: true });
-cpSync(join(ROOT, "client", "account-loader.js"), join(PUBLIC, "account", "loader.js"));
+// The account loader is not a file in public/: app/account/loader.js/route.ts serves
+// it only while the portal is open and an empty script otherwise, so a page with
+// the portal off makes no request at all (and logs no 404).
+writeFileSync(
+  join(ROOT, "lib", "account-loader.generated.json"),
+  JSON.stringify({ source: readFileSync(join(ROOT, "client", "account-loader.js"), "utf8") }) +
+    "\n",
+);
 
 // The Library's works, for the portal: which ids may be saved, and the title
 // "My library" shows for each. An entry is an <article class="lib-entry">; its
