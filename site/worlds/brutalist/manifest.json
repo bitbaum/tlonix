@@ -1,0 +1,36 @@
+{
+  "spec": 1,
+  "id": "brutalist",
+  "name": "Rain quarter",
+  "description": "Stepped concrete towers and elevated walkways against the real sky; solitary warm windows stay lit into the small hours above rain-slicked asphalt.",
+  "prompt": "gloomy nocturnal brutalist city skyline under the real sky, stepped raw concrete apartment blocks, solitary warm lit windows, rain-slicked wet avenue reflecting sodium streetlamps and stars",
+  "author": "Tlonix",
+  "licence": "MIT",
+  "tier": 1,
+  "calmFps": 4,
+  "composition": {
+    "landscape": {
+      "horizon": 0.32,
+      "fov": 0.45,
+      "safe": [
+        [0.06, 0.1],
+        [0.56, 0.1]
+      ]
+    },
+    "portrait": {
+      "horizon": 0.34,
+      "fov": 0.62,
+      "safe": [
+        [0.07, 0.09],
+        [0.07, 0.22]
+      ]
+    }
+  },
+  "preview": "preview.jpg",
+  "music": [
+    "nocturnal",
+    "rain",
+    "vast"
+  ],
+  "status": "registered"
+}

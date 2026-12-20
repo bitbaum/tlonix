@@ -1,18 +1,22 @@
 Music on this site
 ==================
 
-73 recordings. Most are public-domain compositions (Bach, Satie, Chopin, Debussy,
-Grieg, Schubert, Suk, Gesualdo, Tallis, Ravel and others), some in recordings from
-before 1926 that are themselves in the public domain; the pieces by Scott Buckley,
-Chris Zabriskie and Lee Rosevere are their own compositions, shared under CC BY 4.0.
-Each recording's licence was read on its source page on 2026-12-18 and is recorded
-below. Every file here was changed in the same way: re-encoded to MP3 (LAME VBR, 44.1
-kHz stereo; measured averages between 41 and 119 kb/s, most between 75 and 100),
-metadata removed, leading and trailing silence trimmed, loudness evened out (EBU R128,
--20 LUFS, true peak at most -1.4 dBTP), a 1.5 s fade-in and a 3.5 s fade-out added.
-The site plays them only when a visitor presses play. The next piece is drawn by
-weighted chance from the hour, the weather, the season and the World on screen; a
-visitor can narrow it to genres or choose a piece by hand.
+73 recordings, each one hosted here under a licence that lets a site with paid
+services share it: public domain, CC0, CC BY or CC BY-SA, never NonCommercial or
+NoDerivatives. Each licence was read on the page named under Source on the date the
+catalogue records (data/music.json, field "checked"). The site plays them only when
+a visitor presses play; the next piece is drawn by weighted chance from the hour,
+the weather, the season and the World on screen, and a visitor can narrow it by
+mood, region and genre, or choose a piece by hand.
+
+Every file here was changed in the same way: re-encoded to MP3 (LAME VBR, 44.1 kHz
+stereo; measured averages between 41 and 119 kb/s, most between 75 and 100),
+metadata removed, leading and trailing silence trimmed, loudness evened out (EBU
+R128, -20 LUFS, true peak at most -1.4 dBTP), a 1.5 s fade-in and a 3.5 s fade-out
+added.
+
+The 21 CC BY-SA recordings are distributed here under their own licences;
+re-encoding does not change that.
 
 bach-goldberg-aria.mp3
   J. S. Bach, Goldberg Variations BWV 988: Aria
@@ -21,46 +25,19 @@ bach-goldberg-aria.mp3
   https://creativecommons.org/publicdomain/zero/1.0/
   Source: https://archive.org/details/OpenGoldbergVariations
 
-bach-goldberg-variation-13.mp3
-  J. S. Bach, Goldberg Variations BWV 988: Variation 13
-  Performed by Kimiko Ishizaka ("The Open Goldberg Variations", 2012)
-  Licence: CC0 1.0
-  https://creativecommons.org/publicdomain/zero/1.0/
-  Source: https://archive.org/details/OpenGoldbergVariations
-
-bach-wtc-prelude-1.mp3
-  J. S. Bach, The Well-Tempered Clavier, Book 1: Prelude No. 1 in C major, BWV 846
-  Performed by Kimiko Ishizaka ("The Open Well-Tempered Clavier", 2015)
-  Licence: released into the public domain by the artist; CC0 1.0 on
-  https://archive.org/details/OpenWell-TemperedClavier_Book_I and marked
-  Public Domain Mark 1.0 on the audio item below.
-  Source: https://archive.org/details/bach-well-tempered-clavier-book-1
-
 satie-gymnopedie-1.mp3
   Erik Satie, Gymnopédie No. 1 ("Lent et douloureux")
   Performed by Robin Alciatore, via Musopen
   Licence: public domain (PD-author, Musopen)
+  https://creativecommons.org/publicdomain/mark/1.0/
   Source: https://commons.wikimedia.org/wiki/File:Erik_Satie_-_gymnopedies_-_la_1_ere._lent_et_douloureux.ogg
-
-satie-gnossienne-1.mp3
-  Erik Satie, Gnossienne No. 1
-  Performed by La Pianista, 2010
-  Licence: CC BY-SA 3.0 (performance); composition public domain
-  https://creativecommons.org/licenses/by-sa/3.0/
-  Source: https://commons.wikimedia.org/wiki/File:Satie_-_Gnossienne_1.ogg
 
 chopin-nocturne-op9-2.mp3
   Frédéric Chopin, Nocturne in E-flat major, Op. 9 No. 2
   Performed by Frank Lévy, for Musopen's "Set Chopin Free" (c. 2014)
   Licence: public domain (recording: PD-author, Musopen; composition: PD-old)
+  https://creativecommons.org/publicdomain/mark/1.0/
   Source: https://commons.wikimedia.org/wiki/File:Chopin_-_Nocturne_No._2_in_E-flat_major,_Op._9_No._2_(Frank_Levy).flac
-
-chopin-nocturne-op37-1.mp3
-  Frédéric Chopin, Nocturne in G minor, Op. 37 No. 1
-  Performed by Constantin Stephan, via Musopen
-  Licence: CC0 1.0
-  https://creativecommons.org/publicdomain/zero/1.0/
-  Source: https://commons.wikimedia.org/wiki/File:Chopin-_Nocturne_op._37_no._1.ogg
 
 debussy-clair-de-lune.mp3
   Claude Debussy, Suite bergamasque: Clair de lune
@@ -69,6 +46,29 @@ debussy-clair-de-lune.mp3
   https://creativecommons.org/licenses/by/3.0/
   Source: https://commons.wikimedia.org/wiki/File:Clair_de_lune_(Claude_Debussy)_Suite_bergamasque.ogg
 
+bach-wtc-prelude-1.mp3
+  J. S. Bach, The Well-Tempered Clavier, Book 1: Prelude No. 1 in C major, BWV 846
+  Performed by Kimiko Ishizaka ("The Open Well-Tempered Clavier", 2015)
+  Licence: released into the public domain by the artist; CC0 1.0 on
+  https://archive.org/details/OpenWell-TemperedClavier_Book_I and marked
+  Public Domain Mark 1.0 on the audio item below.
+  https://creativecommons.org/publicdomain/zero/1.0/
+  Source: https://archive.org/details/bach-well-tempered-clavier-book-1
+
+satie-gnossienne-1.mp3
+  Erik Satie, Gnossienne No. 1
+  Performed by La Pianista, 2010
+  Licence: CC BY-SA 3.0 (performance); composition public domain
+  https://creativecommons.org/licenses/by-sa/3.0/
+  Source: https://commons.wikimedia.org/wiki/File:Satie_-_Gnossienne_1.ogg
+
+chopin-nocturne-op37-1.mp3
+  Frédéric Chopin, Nocturne in G minor, Op. 37 No. 1
+  Performed by Constantin Stephan, via Musopen
+  Licence: CC0 1.0
+  https://creativecommons.org/publicdomain/zero/1.0/
+  Source: https://commons.wikimedia.org/wiki/File:Chopin-_Nocturne_op._37_no._1.ogg
+
 debussy-arabesque-1.mp3
   Claude Debussy, Arabesque No. 1
   Performed live by Patrizia Prati, Museo del Romanticismo, Madrid, 2016-05-17
@@ -76,8 +76,12 @@ debussy-arabesque-1.mp3
   https://creativecommons.org/licenses/by-sa/4.0/
   Source: https://commons.wikimedia.org/wiki/File:Claude_Debussy_-_Premi%C3%A8re_Arabesque_-_Patrizia_Prati.ogg
 
-The two CC BY-SA recordings are distributed here under their own licences;
-re-encoding them does not change that.
+bach-goldberg-variation-13.mp3
+  J. S. Bach, Goldberg Variations BWV 988: Variation 13
+  Performed by Kimiko Ishizaka ("The Open Goldberg Variations", 2012)
+  Licence: CC0 1.0
+  https://creativecommons.org/publicdomain/zero/1.0/
+  Source: https://archive.org/details/OpenGoldbergVariations
 
 bach-goldberg-variation-15.mp3
   J. S. Bach, Goldberg Variations BWV 988: Variation 15 (Canone alla Quinta)
@@ -99,24 +103,28 @@ bach-wtc-prelude-8.mp3
   Licence: released into the public domain by the artist; CC0 1.0 on
   https://archive.org/details/OpenWell-TemperedClavier_Book_I and marked
   Public Domain Mark 1.0 on the audio item below.
+  https://creativecommons.org/publicdomain/zero/1.0/
   Source: https://archive.org/details/bach-well-tempered-clavier-book-1
 
 chopin-nocturne-op72-1.mp3
   Frédéric Chopin, Nocturne in E minor, Op. 72 No. 1
   Performed by Luke Faulkner, for Musopen's "Set Chopin Free" (c. 2014)
   Licence: public domain (recording: PD-author, Musopen; composition: PD-old)
+  https://creativecommons.org/publicdomain/mark/1.0/
   Source: https://commons.wikimedia.org/wiki/File:Chopin_-_Nocturne_No._19_in_E_minor,_Op._72_No._1_(Luke_Faulkner).flac
 
 chopin-nocturne-op27-1.mp3
   Frédéric Chopin, Nocturne in C-sharp minor, Op. 27 No. 1
   Performed by Luke Faulkner, for Musopen's "Set Chopin Free" (c. 2014)
   Licence: public domain (recording: PD-author, Musopen; composition: PD-old)
+  https://creativecommons.org/publicdomain/mark/1.0/
   Source: https://commons.wikimedia.org/wiki/File:Chopin_-_Nocturne_No._7_in_C-sharp_minor,_Op._27_No._1_(Luke_Faulkner).flac
 
 chopin-nocturne-c-sharp-minor.mp3
   Frédéric Chopin, Nocturne in C-sharp minor, B. 49 ("Lento con gran espressione")
   Performed by Frank Lévy, for Musopen's "Set Chopin Free" (c. 2014)
   Licence: public domain (recording: PD-author, Musopen; composition: PD-old)
+  https://creativecommons.org/publicdomain/mark/1.0/
   Source: https://commons.wikimedia.org/wiki/File:Chopin_-_Nocturne_No._20_in_C-sharp_minor,_B._49_(Frank_Levy).flac
 
 chopin-prelude-op28-15.mp3
@@ -139,12 +147,14 @@ debussy-danse-sacree.mp3
   conductor, Karen Grimsey, harp, 2010-08-14
   Licence: public domain (performance and recording: work of the U.S. Marine Band,
   PD-USGov-Military-Marines; composition: PD-old)
+  https://creativecommons.org/publicdomain/mark/1.0/
   Source: https://commons.wikimedia.org/wiki/File:Danse_Sacr%C3%A9e.ogg
 
 grieg-morning-mood.mp3
   Edvard Grieg, Peer Gynt Suite No. 1, Op. 46: Morning Mood
   Performed by the Musopen Symphony (2012)
   Licence: public domain (recording: PD-author, Musopen; composition: PD-old)
+  https://creativecommons.org/publicdomain/mark/1.0/
   Source: https://commons.wikimedia.org/wiki/File:Grieg_-_Peer_Gynt_Suite_No._1,_Op._46_-_I._Morning_Mood_(Musopen_Symphony).flac
 
 grieg-holberg-air.mp3
@@ -153,12 +163,14 @@ grieg-holberg-air.mp3
   conductor, 2013-08-17
   Licence: public domain (performance and recording: work of the U.S. Marine Band,
   PD-USGov-Military-Marines; composition: PD-old)
+  https://creativecommons.org/publicdomain/mark/1.0/
   Source: https://commons.wikimedia.org/wiki/File:Grieg's_Suite_for_Strings,_Op._40,_%22From_Holberg%E2%80%99s_Time%22_-_IV._Air_-_Chamber_Orchestra_-_United_States_Marine_Band.mp3
 
 schubert-sonata-d664-andante.mp3
   Franz Schubert, Piano Sonata in A major, D. 664: Andante
   Performed by Paul Pitman, via Musopen (2012)
   Licence: public domain (recording: PD-author, Musopen; composition: PD-old)
+  https://creativecommons.org/publicdomain/mark/1.0/
   Source: https://commons.wikimedia.org/wiki/File:Schubert_-_Piano_Sonata_No._13_in_A_major,_D664_-_II._Andante_(Paul_Pitman).flac
 
 suk-meditation.mp3
@@ -166,6 +178,7 @@ suk-meditation.mp3
   Performed by the Musopen String Quartet (2012)
   Licence: public domain (recording: PD-author, Musopen; composition: PD-old,
   Suk died 1935)
+  https://creativecommons.org/publicdomain/mark/1.0/
   Source: https://commons.wikimedia.org/wiki/File:Suk_-_Meditation_on_the_Old_Czech_Chorale_Saint_Wenceslas,_Op._35a_(Musopen_String_Quartet).flac
 
 scott-buckley-sleep.mp3
@@ -253,9 +266,7 @@ lee-rosevere-decompress.mp3
   Source: https://archive.org/details/leerosevere_musicforpodcasts_5
 
 gesualdo-tenebrae-omnes-amici-mei.mp3
-  Carlo Gesualdo, Tenebrae Responsoria (1611), Feria VI (Good Friday), Responsory 1:
-  Omnes amici mei
-  (respond and verse, published as two tracks, joined into one file)
+  Carlo Gesualdo, Tenebrae Responsoria (1611), Feria VI (Good Friday), Responsory 1: Omnes amici mei (respond and verse, published as two tracks, joined into one file)
   Performed by Collegium Cantorum (album "Sjöberg | Gesualdo | Rheinberger", Jamendo,
   2013)
   Licence: CC BY-SA 3.0 (performance); composition public domain
@@ -263,9 +274,7 @@ gesualdo-tenebrae-omnes-amici-mei.mp3
   Source: https://archive.org/details/jamendo-118892
 
 gesualdo-tenebrae-velum-templi.mp3
-  Carlo Gesualdo, Tenebrae Responsoria (1611), Feria VI (Good Friday), Responsory 2:
-  Velum templi
-  (respond and verse, published as two tracks, joined into one file)
+  Carlo Gesualdo, Tenebrae Responsoria (1611), Feria VI (Good Friday), Responsory 2: Velum templi (respond and verse, published as two tracks, joined into one file)
   Performed by Collegium Cantorum (album "Sjöberg | Gesualdo | Rheinberger", Jamendo,
   2013)
   Licence: CC BY-SA 3.0 (performance); composition public domain
@@ -273,8 +282,7 @@ gesualdo-tenebrae-velum-templi.mp3
   Source: https://archive.org/details/jamendo-118892
 
 gesualdo-tenebrae-tamquam-ad-latronem.mp3
-  Carlo Gesualdo, Tenebrae Responsoria (1611), Feria VI (Good Friday), Responsory 4:
-  Tamquam ad latronem
+  Carlo Gesualdo, Tenebrae Responsoria (1611), Feria VI (Good Friday), Responsory 4: Tamquam ad latronem
   Performed by Collegium Cantorum (album "Sjöberg | Gesualdo | Rheinberger", Jamendo,
   2013)
   Licence: CC BY-SA 3.0 (performance); composition public domain
@@ -282,8 +290,7 @@ gesualdo-tenebrae-tamquam-ad-latronem.mp3
   Source: https://archive.org/details/jamendo-118892
 
 gesualdo-tenebrae-tenebrae-factae-sunt.mp3
-  Carlo Gesualdo, Tenebrae Responsoria (1611), Feria VI (Good Friday), Responsory 5:
-  Tenebrae factae sunt
+  Carlo Gesualdo, Tenebrae Responsoria (1611), Feria VI (Good Friday), Responsory 5: Tenebrae factae sunt
   Performed by Collegium Cantorum (album "Sjöberg | Gesualdo | Rheinberger", Jamendo,
   2013)
   Licence: CC BY-SA 3.0 (performance); composition public domain
@@ -295,8 +302,8 @@ hildegard-o-frondens-virga.mp3
   Sung live by Makemi (Wikimedia Commons user)
   Licence: CC BY-SA 3.0 (performance; also GFDL); composition public domain
   https://creativecommons.org/licenses/by-sa/3.0/
-  Note: the applause at the end of the recording was cut.
   Source: https://commons.wikimedia.org/wiki/File:O_frondens.ogg
+  Note: the applause at the end of the recording was cut.
 
 tallis-lamentations-1.mp3
   Thomas Tallis, Lamentations of Jeremiah I ("Incipit lamentatio")
@@ -347,8 +354,8 @@ debussy-reflets-dans-l-eau.mp3
   Performed by Giorgi Latso, recorded 2017-05-13
   Licence: CC BY-SA 4.0 (performance); composition public domain
   https://creativecommons.org/licenses/by-sa/4.0/
-  Note: the applause at the end of the recording was cut.
   Source: https://commons.wikimedia.org/wiki/File:Debussy_,_Reflets_dans_l%27eau.ogg
+  Note: the applause at the end of the recording was cut.
 
 ravel-oiseaux-tristes.mp3
   Maurice Ravel, Miroirs: II. Oiseaux tristes
@@ -400,40 +407,40 @@ bach-cello-suite-1-sarabande.mp3
   Source: https://commons.wikimedia.org/wiki/File:JOHN_MICHEL_CELLO-J_S_BACH_CELLO_SUITE_1_in_G_Sarabande.ogg
 
 haydn-lark-adagio.mp3
-  Joseph Haydn, String Quartet in D major, Op. 64 No. 5 "The Lark": II. Adagio
-  cantabile
+  Joseph Haydn, String Quartet in D major, Op. 64 No. 5 "The Lark": II. Adagio cantabile
   Performed by the Musopen String Quartet (2012)
   Licence: public domain (recording: PD-author, Musopen; composition: PD-old)
+  https://creativecommons.org/publicdomain/mark/1.0/
   Source: https://commons.wikimedia.org/wiki/File:Haydn_-_String_Quartet,_Op._64_No._5_in_D_major_%27The_Lark%27_-_II._Adagio._Cantabile_(Musopen_String_Quartet).flac
 
 borodin-notturno.mp3
   Alexander Borodin, String Quartet No. 2 in D major: III. Notturno (Andante)
   Performed by the Musopen String Quartet (2012)
   Licence: public domain (recording: PD-author, Musopen; composition: PD-old)
+  https://creativecommons.org/publicdomain/mark/1.0/
   Source: https://commons.wikimedia.org/wiki/File:Borodin_-_String_Quartet_No._2_in_D_major_-_III._Notturno._Andante_(Musopen_String_Quartet).flac
 
 abing-erquan-yingyue.mp3
-  Abing (Hua Yanjun, 1893-1950), Erquan Yingyue ("The Moon Reflected in the Second
-  Spring"), for erhu
+  Abing (Hua Yanjun), Erquan Yingyue ("The Moon Reflected in the Second Spring"), for erhu
   Performed by Zhang Peijian; recorded by David290
   Licence: CC BY-SA 4.0 (performance); composition public domain
   https://creativecommons.org/licenses/by-sa/4.0/
   Source: https://commons.wikimedia.org/wiki/File:%E4%BA%8C%E6%B3%89%E6%98%A0%E6%9C%88.ogg
 
 yu-da-ba-jiao.mp3
-  Cantonese folk tune "Yu Da Ba Jiao" ("Rain on the Banana Leaves"), arranged by Qiu
-  Hechou (1880-1942) in 1917
+  Cantonese folk tune, arr. Qiu Hechou, Yu Da Ba Jiao (Rain on the Banana Leaves)
   Performed by Zhang Peijian; recorded by David290
   Licence: CC BY-SA 4.0 (performance); composition public domain
   https://creativecommons.org/licenses/by-sa/4.0/
   Source: https://commons.wikimedia.org/wiki/File:%E9%9B%A8%E6%89%93%E8%8A%AD%E8%95%89.ogg
 
 fisk-swing-low-sweet-chariot.mp3
-  Traditional spiritual, "Swing Low, Sweet Chariot" (attributed to Wallace Willis)
+  Traditional spiritual (Wallace Willis), Swing Low, Sweet Chariot
   Sung by the Fisk University Jubilee Singers (Victor, matrix B-8420, recorded
   1909-12-01; Library of Congress National Jukebox)
   Licence: public domain (recording published 1909; traditional song)
   Note: band-limited to 50 Hz - 5 kHz to soften the surface noise of the disc.
+  https://creativecommons.org/publicdomain/mark/1.0/
   Source: https://archive.org/details/loc-jukebox-128141-swing-low-sweet-chariot
 
 sergo-tel-duduk-improvisation.mp3
@@ -444,36 +451,37 @@ sergo-tel-duduk-improvisation.mp3
   Source: https://commons.wikimedia.org/wiki/File:SERGO.TEL_-_April_-_duduk-improvisation2.ogg
 
 scarborough-fair.mp3
-  Traditional English ballad, "Scarborough Fair"
+  Traditional (English), Scarborough Fair
   Sung by Makemi (Wikimedia Commons user), 2007
   Licence: CC BY-SA 3.0 (performance; also GFDL); song traditional
   https://creativecommons.org/licenses/by-sa/3.0/
   Source: https://commons.wikimedia.org/wiki/File:Scarborough_Fair.ogg
 
 whiteman-japanese-sandman.mp3
-  Richard A. Whiting (music) and Raymond B. Egan (words), "The Japanese Sandman"
-  (1920), instrumental
+  Richard A. Whiting, The Japanese Sandman
   Played by Paul Whiteman and His Ambassador Orchestra (Victor, matrix B-24390,
   recorded 1920-08-19; Library of Congress National Jukebox)
   Licence: public domain (recording published 1920; composer died 1938, lyricist 1952)
   Note: band-limited to 50 Hz - 5 kHz to soften the surface noise of the disc.
+  https://creativecommons.org/publicdomain/mark/1.0/
   Source: https://archive.org/details/loc-jukebox-37787-the-japanese-sandman
 
 joseph-c-smith-rose-room.mp3
-  Art Hickman (music) and Harry Williams (words), "Rose Room" (1917), instrumental
+  Art Hickman, Rose Room
   Played by Joseph C. Smith's Orchestra (Victor, matrix B-21882, recorded 1918-06-03;
   Library of Congress National Jukebox)
   Licence: public domain (recording published 1918; composer died 1930, lyricist 1922)
   Note: band-limited to 50 Hz - 5 kHz to soften the surface noise of the disc.
+  https://creativecommons.org/publicdomain/mark/1.0/
   Source: https://archive.org/details/loc-jukebox-29018-rose-room
 
 ferera-franchini-till-we-meet-again.mp3
-  Richard A. Whiting (music) and Raymond B. Egan (words), "Till We Meet Again" (1918),
-  instrumental
+  Richard A. Whiting, Till We Meet Again
   Played by Frank Ferera and Anthony Franchini, Hawaiian guitars (Columbia, matrix
   79132, recorded 1920-04-20; Library of Congress National Jukebox)
   Licence: public domain (recording published 1920; composer died 1938, lyricist 1952)
   Note: band-limited to 50 Hz - 5 kHz to soften the surface noise of the disc.
+  https://creativecommons.org/publicdomain/mark/1.0/
   Source: https://archive.org/details/loc-jukebox-663517-till-we-meet-again
 
 scott-buckley-cirrus.mp3

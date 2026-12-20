@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="pt-BR" dir="ltr" data-locale="pt-BR" class="no-js">
+<head>
+<base href="../">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Music · Tlonix</title>
+<meta name="description" content="Free, legally hostable music to think, read and build to: public-domain and permissive classical, ambient, electronic, piano, early music and world recordings, powered by @bitbaum/soundkit.">
+<meta name="theme-color" content="#040405">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="img/brand/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="img/brand/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Music · Tlonix">
+<meta property="og:description" content="A curated listening room of free classical, ambient, electronic and world recordings — powered by @bitbaum/soundkit.">
+<meta property="og:url" content="https://tlonix.orangecat.ch/pt-BR/music.html">
+<!-- i18n: the same page in each language -->
+<link rel="alternate" hreflang="en" href="https://tlonix.orangecat.ch/music.html">
+<link rel="alternate" hreflang="de" href="https://tlonix.orangecat.ch/de/music.html">
+<link rel="alternate" hreflang="fr" href="https://tlonix.orangecat.ch/fr/music.html">
+<link rel="alternate" hreflang="es" href="https://tlonix.orangecat.ch/es/music.html">
+<link rel="alternate" hreflang="pt-BR" href="https://tlonix.orangecat.ch/pt-BR/music.html">
+<link rel="alternate" hreflang="x-default" href="https://tlonix.orangecat.ch/music.html">
+<meta property="og:image" content="https://tlonix.orangecat.ch/img/brand/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="O logotipo do Tlonix sobre um céu noturno calculado">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="css/sky.css">
+<script src="brand.js"></script>
+<script src="js/tz-places.js"></script>
+<script src="js/astro.js"></script>
+<script src="js/theme.js"></script>
+<script>document.documentElement.classList.replace("no-js", "js")</script>
+<script src="js/vendor/langkit-format.js" defer></script>
+<script src="pt-BR/messages.js" defer></script>
+<script src="js/common.js" defer></script>
+<script src="account/loader.js" defer></script>
+<script src="js/music.js" defer></script>
+<script src="js/sky-spec.js" defer></script>
+<script src="js/molecules-data.js" defer></script>
+<script src="js/molecules.js" defer></script>
+<script src="js/place.js" defer></script>
+<script src="js/sky-data.js" defer></script>
+<script src="js/sky.js" defer></script>
+<script src="js/music-page.js" defer></script>
+</head>
+<body>
+<noscript><nav class="wrap noscript-nav" aria-label="Páginas"><a href="pt-BR/index.html">Overview</a> · <a href="pt-BR/sky.html">The sky</a> · <a href="pt-BR/worlds.html">Worlds</a> · <a href="pt-BR/spiral.html">The spiral</a> · <a href="pt-BR/install.html">Install</a> · <a href="pt-BR/apps.html">Apps &amp; switching</a> · <a href="pt-BR/guide.html">Virgil, the guide</a> · <a href="pt-BR/manual.html">Manual</a> · <a href="pt-BR/hardware.html">Hardware</a> · <a href="pt-BR/mission.html">Mission and roadmap</a> · <a href="pt-BR/technology.html">How it works</a> · <a href="pt-BR/sovereignty.html">Technologies of freedom</a> · <a href="pt-BR/thesis.html">Where this is going</a> · <a href="pt-BR/orbis.html">The Orbis</a> · <a href="pt-BR/library.html">Library</a> · <a href="pt-BR/whitepaper.html">White paper</a> · <a href="pt-BR/contribute.html">Contribute</a> · <a href="pt-BR/log.html">Log</a></nav></noscript>
+
+<main id="main">
+
+<section class="band-top lib-top" aria-labelledby="page-title">
+  <div class="sky" data-sky="band" data-mood="clear" aria-hidden="true"></div>
+  <div class="wrap">
+    <p class="eyebrow"><span>Listening room</span><span class="sep" aria-hidden="true"></span><span>Powered by @bitbaum/soundkit</span></p>
+    <h1 id="page-title">Free music to think and build to. <em>Zero paywalls, zero lock-in.</em></h1>
+    <p class="lede">Every recording here is in the public domain or permissively licensed for open hosting, served directly from this site with full performer and source records. Filter by genre, region, or mood, hide anything you dislike, and keep listening seamlessly as you read the rest of the site.</p>
+  </div>
+</section>
+
+<section id="room" class="music-room" aria-labelledby="room-title" data-index="Listening room">
+  <div class="wrap">
+    <h2 id="room-title" class="sr">Music player and catalogue</h2>
+    <div class="mstage" id="music-stage" aria-live="polite">
+      <div class="mstage-main">
+        <button type="button" class="mstage-play" id="ms-play" aria-pressed="false" aria-label="Play or pause">
+          <svg class="ic i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5.8v12.4L18.5 12z"/></svg>
+          <svg class="ic i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 6v12M15.5 6v12"/></svg>
+        </button>
+        <div class="mstage-info">
+          <p class="mstage-eyebrow" id="ms-why">Ready to play</p>
+          <p class="mstage-title" id="ms-title">Loading catalogue…</p>
+          <p class="mstage-sub" id="ms-sub"></p>
+        </div>
+        <div class="mstage-actions">
+          <button type="button" class="btn small" id="ms-next">Próxima peça</button>
+          <button type="button" class="btn small quiet" id="ms-surprise">Me surpreenda</button>
+          <button type="button" class="btn small quiet" id="ms-hide">Not for me</button>
+        </div>
+      </div>
+      <canvas class="mstage-viz" id="ms-viz" width="640" height="44" aria-hidden="true"></canvas>
+      <div class="mstage-scrub">
+        <span class="mstage-time" id="ms-pos">0:00</span>
+        <div class="mstage-bar" id="ms-bar" role="slider" tabindex="0" aria-label="Posição na peça" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0"><i class="mstage-fill"></i></div>
+        <span class="mstage-time" id="ms-dur">0:00</span>
+      </div>
+      <p class="mstage-rights" id="ms-rights"></p>
+    </div>
+
+    <div class="music-layout">
+      <aside class="music-rail" aria-label="Filter music">
+        <div class="music-search">
+          <label for="ms-q">Buscar</label>
+          <input id="ms-q" type="search" autocomplete="off" spellcheck="false" placeholder="Title, composer, instrument">
+        </div>
+        <div id="ms-filters" class="music-filters"></div>
+        <button type="button" class="btn small quiet" id="ms-clear" hidden>Reset filters</button>
+      </aside>
+      <div class="music-catalog">
+        <div class="music-catalog-head">
+          <p class="music-count" id="ms-count" aria-live="polite"></p>
+          <a class="music-credits-link" href="audio/CREDITS.txt">Full provenance (CREDITS.txt)</a>
+        </div>
+        <ol class="music-list" id="ms-list"></ol>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="studio-future" aria-labelledby="studio-title" data-index="Next: Studio">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">02</span><span class="t">Built as a shared engine</span><span class="rule"></span><span class="st st-dev">in development</span></div>
+    <h2 class="title reveal" id="studio-title">From a listening room <span class="soft">to an open audio workstation.</span></h2>
+    <p class="intro reveal">This player is not throwaway website code. Its catalogue schema, rights verification, deterministic daily rotation, and audio controller live in our shared package <code>@bitbaum/soundkit</code> — the same engine Virgil will use on the desktop, and the foundation for <strong>Studio</strong> (<code>studio.orangecat.ch</code>, in development).</p>
+    <div class="mission-lines reveal">
+      <article><span class="k">Curated free repertoire</span><p class="small">Every recording is audited for audio quality and clear rights — public domain and permissive works from Europe, Asia, the Americas, Africa, and Eastern Europe, with no non-commercial traps.</p></article>
+      <article><span class="k">Modular Web Audio seam</span><p class="small">Designed to grow cleanly into dual DJ decks, live filters and effects, stem separation, and WebMIDI connections to hardware synthesizers, drum machines, and controllers.</p></article>
+      <article><span class="k">AI-augmented sound</span><p class="small">Because the catalogue is legally free to adapt, future Studio workflows can remix, re-orchestrate, and generate mood-driven sets from classical and world pieces without copyright rent-seeking.</p></article>
+    </div>
+  </div>
+</section>
+
+</main>
+</body>
+</html>

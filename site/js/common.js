@@ -47,15 +47,20 @@ const GLYPH = {
   log: '<path d="M4 4.5h12M4 8.5h12M4 12.5h8M4 16.5h5"/>',
   install: '<path d="M10 3v9.5M6 8.5l4 4 4-4M4 16.5h12"/>',
   spiral: '<circle cx="10" cy="10" r="6.5"/><circle cx="11.4" cy="9.3" r="4.3"/><circle cx="12.3" cy="9.4" r="2.2"/>',
+  music: '<path d="M8.5 15V5.5l8-1.5V13.5"/><circle cx="6.5" cy="15" r="2"/><circle cx="14.5" cy="13.5" r="2"/>',
+  shield: '<path d="M10 3l6 2.5V10c0 3.6-2.5 6.2-6 7.5-3.5-1.3-6-3.9-6-7.5V5.5z"/>',
+  apps: '<rect x="3.5" y="3.5" width="5.5" height="5.5" rx="1"/><rect x="11" y="3.5" width="5.5" height="5.5" rx="1"/><rect x="3.5" y="11" width="5.5" height="5.5" rx="1"/><rect x="11" y="11" width="5.5" height="5.5" rx="1"/>',
 };
 const MENU = [
   { name: t("See it"), items: [
     { href: "sky.html", label: t("The sky"), line: t("Yours, now, computed, not painted"), g: "worlds" },
     { href: "worlds.html", label: t("Worlds"), line: t("A description becomes a place, one a day"), g: "worlds" },
+    { href: "music.html", label: t("Music"), line: t("Free recordings to work to, on @bitbaum/soundkit"), g: "music" },
     { href: "spiral.html", label: t("The spiral"), line: t("Where the sign comes from"), g: "spiral" },
   ] },
   { name: t("Use it"), items: [
     { href: "install.html", label: t("Install"), line: t("Try it, then install it"), g: "install" },
+    { href: "apps.html", label: t("Apps & switching"), line: t("Kitty + Zellij, Photoshop, Office, games — free or paid"), g: "apps" },
     { href: "guide.html", label: t("Virgil, the guide"), line: t("Meta+Space: say it, keep it or undo it"), g: "guide" },
     { href: "manual.html", label: t("Manual"), line: t("Every setting and command, and the glossary"), g: "manual" },
     { href: "hardware.html", label: t("Hardware"), line: t("Open machines it runs on"), g: "hardware" },
@@ -63,6 +68,7 @@ const MENU = [
   { name: t("Why"), items: [
     { href: "mission.html", label: t("Mission and roadmap"), line: t("Why, in what order, what comes next"), g: "mission" },
     { href: "technology.html", label: t("How it works"), line: t("Layers, generations, the store"), g: "layers" },
+    { href: "sovereignty.html", label: t("Technologies of freedom"), line: t("Where your data lives, cypherpunk tools, robotics and energy"), g: "shield" },
     { href: "thesis.html", label: t("Where this is going"), line: t("Claims, and what would prove them wrong"), g: "road" },
     { href: "orbis.html", label: t("The Orbis"), line: t("Machines that check each other's work"), g: "orbis" },
     { href: "library.html", label: t("Library"), line: t("Works that help understand it, and the arguments against"), g: "paper" },
@@ -413,8 +419,8 @@ let worldsIndex = null;
 const todaysWorld = () => (worldsIndex ||= import(new URL("worlds/index.js", document.baseURI).href)).then((m) => m.worldOfDay(siteMoment().date));
 
 // the Worlds' names as the Worlds page writes them (worlds/registry.json is the source), in the page's language
-const WORLD_NAMES = { babel: t("The Library of Babel"), cathedral: t("Biomechanical cathedral"), forking: t("The garden of forking paths"),
-  garden: t("Molecule garden"), lake: t("Lake of stars"), neurons: t("Neuron forest"), rotorelief: t("The wheel over the sea") };
+const WORLD_NAMES = { babel: t("The Library of Babel"), brutalist: t("Rain quarter"), cathedral: t("Biomechanical cathedral"), forking: t("The garden of forking paths"),
+  foundry: t("The steam works"), garden: t("Molecule garden"), lake: t("Lake of stars"), neurons: t("Neuron forest"), playa: "Uqbar", rotorelief: t("The wheel over the sea"), village: t("Hearth lane") };
 onPage(function todayWorld(signal) {
   const hero = $("#hero-world");
   if (!hero) return;

@@ -132,9 +132,9 @@ const ROWS = [
   {
     k: t("Cost and openness"),
     check: t("gh repo view bitbaum/tlonix --json url,licenseInfo"),
-    src: [L(t("Tlonix source"), "https://github.com/bitbaum/tlonix"), L("Free software", "https://www.gnu.org/philosophy/free-sw.html")],
+    src: [L(t("Tlonix MIT Licence"), "https://github.com/bitbaum/tlonix/blob/main/LICENSE"), L("Free software", "https://www.gnu.org/philosophy/free-sw.html")],
     c: [
-      ["plan", t("Source is public at github.com/bitbaum/tlonix and free to use; a formal open-source licence has not yet been picked. Version 0.1 ships no proprietary apps by default.")],
+      ["yes", t("Free and open source under the MIT Licence at github.com/bitbaum/tlonix. Ships no proprietary apps by default.")],
       ["yes", t("Free and open source.")],
       ["yes", t("Free and open source.")],
       ["yes", t("Free and open source.")],
