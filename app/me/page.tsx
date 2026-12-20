@@ -46,6 +46,8 @@ export default async function MePage() {
       <div className="tx-page-card">
         <p className="tx-notice-mark">
           <a href="/">{SITE.name}</a>
+          {" · "}
+          <a href="/ai">AI &amp; Models</a>
         </p>
         <header className="tx-me-head">
           {avatar ? (

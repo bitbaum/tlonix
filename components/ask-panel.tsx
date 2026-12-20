@@ -1,22 +1,30 @@
 "use client";
 
 import { readEventStream } from "@bitbaum/ai-kit/sse";
+import type { Attachment } from "@bitbaum/chatkit";
 import {
   ChatScreen,
   ChatStarters,
   ChatThread,
   Composer,
+  ModelChip,
+  ModelSheet,
   type ChatMessageData,
   type ComposerHandle,
   type LiveTurn,
   type RenderLink,
 } from "@bitbaum/chatkit/react";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { TLONIX_VENDORS, checkByokKey, shortModel, useAskModel } from "@/components/ask-model";
 import {
   HOST_SOURCE,
   HOST_TOKENS,
+  MAX_ATTACHMENTS,
+  MAX_IMAGE_BYTES,
   MAX_QUESTION,
+  MAX_TEXT_ATTACHMENT_CHARS,
   PANEL_SOURCE,
+  type AskAttachment,
   type AskEvent,
   type Citations,
 } from "@/lib/ask/protocol";
@@ -25,12 +33,11 @@ import { SITE } from "@/lib/site";
 
 /**
  * The guide's chat. Every part a visitor touches is @bitbaum/chatkit: the
- * screen, the thread, the composer and its microphone. What is this site's
- * own is the transport (POST /api/ask, read as a stream) and the conversation
- * with the page the panel sits in (lib/ask/protocol.ts).
+ * screen, the thread, the composer (with microphone and file/image attachments),
+ * the model chip and the model sheet.
  *
  * The conversation lives in this component and nowhere else: closing the tab
- * forgets it, and the server never kept it.
+ * forgets it, and the server never keeps questions, attachments, or keys.
  */
 const DEFAULT_STARTERS = [
   "What is Tlonix, in plain words?",
@@ -44,7 +51,7 @@ const ROUTE_CONTEXT: Record<string, { label: string; starters: readonly string[]
     label: "Technology",
     starters: [
       "How does Tlonix run on weak or old laptops?",
-      "What actually ships in Tlonix 0.1?",
+      "What actually ships in Tlonix 0.2.0-preview?",
       "How does Tlonix compare with macOS and NixOS?",
       "What happens when an update breaks something?",
     ],
@@ -61,10 +68,37 @@ const ROUTE_CONTEXT: Record<string, { label: string; starters: readonly string[]
   "install.html": {
     label: "Install",
     starters: [
+      "I'm switching from Windows for the first time — walk me through it.",
       "Can an older laptop with 4 GB RAM run Tlonix?",
       "How do I install Tlonix on top of NixOS?",
-      "Is there a preview installer ISO?",
-      "What does Virgil change on my desktop?",
+      "How do I turn off Secure Boot to boot from USB?",
+    ],
+  },
+  "apps.html": {
+    label: "Apps",
+    starters: [
+      "How do I run or replace Photoshop on Tlonix?",
+      "How do I switch between Kitty + Zellij and Ghostty?",
+      "Do Steam games and Office work on Tlonix?",
+      "What private messengers run cleanly on Tlonix?",
+    ],
+  },
+  "sovereignty.html": {
+    label: "Freedom tech",
+    starters: [
+      "Where are my files and secrets kept if my laptop is lost?",
+      "How does Tlonix stay model-agnostic?",
+      "How do Tlonix, Loki, OrangeCat, and Substrata connect?",
+      "How do SimpleX, Tor, and IPFS work on Linux?",
+    ],
+  },
+  "music.html": {
+    label: "Music",
+    starters: [
+      "What kind of music is in the listening room?",
+      "What is @bitbaum/soundkit and Studio?",
+      "Are all tracks legally free to share?",
+      "How do the mood and region filters work?",
     ],
   },
   "worlds.html": {
@@ -150,11 +184,37 @@ const FAILURES = {
   offline: { message: "No connection to the site just now.", retry: true },
 } satisfies Record<string, Failure>;
 
-// Is this page inside another one? Never changes after load, and the server
-// cannot know: read it the way React reads anything outside itself.
 const never = () => () => {};
 const isFramed = () => window.parent !== window;
 const notFramed = () => false;
+
+function toAskAttachments(list: readonly Attachment[] | undefined): AskAttachment[] {
+  if (!list || list.length === 0) return [];
+  const out: AskAttachment[] = [];
+  for (const item of list.slice(0, MAX_ATTACHMENTS)) {
+    if (item.kind === "text") {
+      out.push({
+        kind: "text",
+        name: item.name.slice(0, 160),
+        content: item.content.slice(0, MAX_TEXT_ATTACHMENT_CHARS),
+      });
+    } else if (
+      item.kind === "image" &&
+      (item.mimeType === "image/png" ||
+        item.mimeType === "image/jpeg" ||
+        item.mimeType === "image/webp" ||
+        item.mimeType === "image/gif")
+    ) {
+      out.push({
+        kind: "image",
+        name: item.name.slice(0, 160),
+        mimeType: item.mimeType,
+        dataBase64: item.dataBase64,
+      });
+    }
+  }
+  return out;
+}
 
 export function AskPanel({
   initialName,
@@ -171,10 +231,15 @@ export function AskPanel({
   const [messages, setMessages] = useState<ChatMessageData[]>([]);
   const [live, setLive] = useState<LiveTurn | null>(null);
   const [stopped, setStopped] = useState(false);
+  const [modelSheetOpen, setModelSheetOpen] = useState(false);
   const framed = useSyncExternalStore(never, isFramed, notFramed);
 
-  // What a callback reads must be what is true now, not when it was made.
+  const modelPrefs = useAskModel();
+  const modelPrefsRef = useRef(modelPrefs);
+  modelPrefsRef.current = modelPrefs;
+
   const thread = useRef<ChatMessageData[]>([]);
+  const lastAttachments = useRef<AskAttachment[]>([]);
   const running = useRef<AbortController | null>(null);
   const composer = useRef<ComposerHandle | null>(null);
 
@@ -198,8 +263,11 @@ export function AskPanel({
     setStopped(false);
     setLive({ status: "Reading the pages" });
 
+    const prefs = modelPrefsRef.current;
+    const attachments = lastAttachments.current;
     let text = "";
     let citations: Citations = {};
+    let servedModel: string | null = null;
     let failure: Failure | null = null;
     try {
       const res = await fetch("/api/ask", {
@@ -209,6 +277,8 @@ export function AskPanel({
           question: last.content,
           history,
           ...(hostRoute ? { route: hostRoute } : {}),
+          ...(attachments.length > 0 ? { attachments } : {}),
+          ...(prefs.byok ? { byok: prefs.byok } : prefs.freePick ? { model: prefs.freePick } : {}),
         }),
         signal: control.signal,
       });
@@ -221,6 +291,9 @@ export function AskPanel({
           } else if (event.type === "text") {
             text += event.text;
             setLive({ text });
+          } else if (event.type === "done" && event.model) {
+            servedModel = event.model;
+            prefs.recordServed(event.model);
           } else if (event.type === "error") {
             failure = event.error === "interrupted" ? FAILURES.interrupted : FAILURES.failed;
           }
@@ -234,9 +307,14 @@ export function AskPanel({
     const halted = control.signal.aborted;
     const said: ChatMessageData[] = [];
     if (text.trim()) {
-      said.push({ id: nextId(), role: "assistant", content: text, citations });
+      said.push({
+        id: nextId(),
+        role: "assistant",
+        content: text,
+        citations,
+        ...(servedModel ? { footer: { model: shortModel(servedModel) } } : {}),
+      });
     }
-    // A stream that ended without a word and without saying why is a failure too.
     const problem: Failure | null = failure ?? (!text.trim() && !halted ? FAILURES.failed : null);
     if (problem && !text.trim()) {
       said.push({
@@ -257,10 +335,22 @@ export function AskPanel({
   }, [commit, hostRoute]);
 
   const ask = useCallback(
-    (raw: string): boolean => {
+    (raw: string, attachments?: Attachment[]): boolean => {
+      const prepared = toAskAttachments(attachments);
       const question = raw.trim().slice(0, MAX_QUESTION);
-      if (!question || running.current) return false;
-      commit([...thread.current, { id: nextId(), role: "user", content: question }]);
+      if ((!question && prepared.length === 0) || running.current) return false;
+      const effectiveQuestion = question || "Look at the attached file and help me with Tlonix.";
+      lastAttachments.current = prepared;
+      const chips = prepared.map((a) => ({ label: a.name }));
+      commit([
+        ...thread.current,
+        {
+          id: nextId(),
+          role: "user",
+          content: effectiveQuestion,
+          ...(chips.length > 0 ? { chips } : {}),
+        },
+      ]);
       void answer();
       return true;
     },
@@ -285,8 +375,6 @@ export function AskPanel({
     [],
   );
 
-  // The page the panel sits in: it says which ground and colours to wear, what
-  // the guide is called, and what to ask. Only the same origin is listened to.
   useEffect(() => {
     const inFrame = window.parent !== window;
     const root = document.documentElement;
@@ -329,7 +417,6 @@ export function AskPanel({
     return () => window.removeEventListener("message", onMessage);
   }, [ask, toHost]);
 
-  // ?q= asks once, on arrival.
   useEffect(() => {
     if (!initialQuestion) return;
     const timer = setTimeout(() => ask(initialQuestion), 0);
@@ -341,23 +428,22 @@ export function AskPanel({
   useEffect(() => {
     if (!framed) return;
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") toHost({ type: "close" });
+      if (event.key === "Escape" && !modelSheetOpen) toHost({ type: "close" });
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [framed, toHost]);
+  }, [framed, modelSheetOpen, toHost]);
 
   const clear = useCallback(() => {
     running.current?.abort();
     running.current = null;
+    lastAttachments.current = [];
     setLive(null);
     setStopped(false);
     commit([]);
     composer.current?.focus();
   }, [commit]);
 
-  // A link to a page of the site opens in the page around the panel (which
-  // keeps the panel, and the music, where they are); alone, it opens here.
   const renderLink: RenderLink = ({ href, internal, className, children }) => (
     <a
       href={href}
@@ -388,102 +474,153 @@ export function AskPanel({
     : [];
 
   return (
-    <ChatScreen
-      fill="viewport"
-      className="tx-ask"
-      header={
-        <div className="tx-ask-bar">
-          <span className="tx-ask-brand">
-            <span className="tx-ask-dot" aria-hidden="true" />
-            <span className="tx-ask-name">{name}</span>
-            {pageCtx ? <span className="tx-ask-ctx">{pageCtx.label}</span> : null}
-          </span>
-          <span className="tx-ask-actions">
-            {messages.length > 0 ? (
-              <button type="button" className="ck-glass tx-ask-btn" onClick={clear}>
-                New
-              </button>
-            ) : null}
-            {framed ? (
-              <button
-                type="button"
-                className="ck-glass tx-ask-close"
-                onClick={() => toHost({ type: "close" })}
-              >
-                Close
-              </button>
-            ) : null}
-          </span>
-        </div>
-      }
-      composer={
-        <Composer
-          onSend={(text) => ask(text)}
-          placeholder={
-            pageCtx
-              ? `Ask ${name} about ${pageCtx.label} or ${SITE.name}`
-              : `Ask ${name} about ${SITE.name}`
-          }
-          ariaLabel={`Your question for ${name}`}
-          sending={sending}
-          onStop={stop}
-          handleRef={composer}
-          voice={{ transcribeUrl: "/api/transcribe", maxRecordingMs: 60_000 }}
-        />
-      }
-      footnote={
-        <>
-          {name} answers from this site&rsquo;s pages with citations. Questions are not stored (
-          <a href="/privacy.html#ask" target="_top">
-            privacy
-          </a>
-          ).
-        </>
-      }
-    >
-      <ChatThread
-        messages={messages}
-        live={live}
-        stopped={stopped}
-        onStop={stop}
-        onRetry={retry}
-        renderLink={renderLink}
-        share={false}
-        empty={
-          <ChatStarters
-            title={
+    <>
+      <ChatScreen
+        fill="viewport"
+        className="tx-ask"
+        header={
+          <div className="tx-ask-bar">
+            <span className="tx-ask-brand">
+              <span className="tx-ask-dot" aria-hidden="true" />
+              <span className="tx-ask-name">{name}</span>
+              {pageCtx ? <span className="tx-ask-ctx">{pageCtx.label}</span> : null}
+            </span>
+            <span className="tx-ask-actions">
+              <ModelChip
+                model={modelPrefs.byok?.model}
+                picked={modelPrefs.freePick}
+                served={modelPrefs.lastServed ?? modelPrefs.freeModels[0] ?? null}
+                label="Auto"
+                format={shortModel}
+                onOpen={() => setModelSheetOpen(true)}
+                className="ck-glass tx-ask-model-chip"
+              />
+              {messages.length > 0 ? (
+                <button type="button" className="ck-glass tx-ask-btn" onClick={clear}>
+                  New
+                </button>
+              ) : null}
+              {framed ? (
+                <button
+                  type="button"
+                  className="ck-glass tx-ask-close"
+                  onClick={() => toHost({ type: "close" })}
+                >
+                  Close
+                </button>
+              ) : null}
+            </span>
+          </div>
+        }
+        composer={
+          <Composer
+            onSend={(text, attachments) => ask(text, attachments)}
+            placeholder={
               pageCtx
-                ? `Reading ${pageCtx.label}. Ask ${name} anything about ${SITE.name}.`
-                : `${name} explains ${SITE.name}, grounded in these pages.`
+                ? `Ask ${name} about ${pageCtx.label} or attach a screenshot…`
+                : `Ask ${name} about ${SITE.name} or attach a screenshot…`
             }
-            starters={starters}
-            onPick={(prompt) => ask(prompt)}
+            ariaLabel={`Your question for ${name}`}
+            sending={sending}
+            onStop={stop}
+            handleRef={composer}
+            attach={{
+              maxFiles: MAX_ATTACHMENTS,
+              maxImageEdge: 1024,
+              maxImageBytes: MAX_IMAGE_BYTES,
+              maxTextChars: MAX_TEXT_ATTACHMENT_CHARS,
+            }}
+            attachmentOnlyText="Look at the attached file and help me with Tlonix."
+            stagedPosition="above"
+            voice={{ transcribeUrl: "/api/transcribe", maxRecordingMs: 60_000 }}
           />
         }
-      />
-      {suggestedScreens.length > 0 ? (
-        <div className="tx-screen-suggestions" role="group" aria-label="Suggested pages">
-          {suggestedScreens.map((screen) => (
-            <a
-              key={screen.id}
-              href={screen.href}
-              target={framed ? "_top" : undefined}
-              className="tx-screen-card"
-              onClick={(event) => {
-                if (!framed || event.metaKey || event.ctrlKey || event.shiftKey) return;
-                event.preventDefault();
-                toHost({ type: "navigate", href: screen.href });
-              }}
-            >
-              <span className="tx-screen-card-head">
-                <span>{screen.label}</span>
-                <span aria-hidden="true">→</span>
-              </span>
-              <span className="tx-screen-card-reason">{screen.reason}</span>
+        footnote={
+          <>
+            {name} answers from this site&rsquo;s pages with citations. Questions and attachments
+            are not stored (
+            <a href="/privacy.html#ask" target="_top">
+              privacy
             </a>
-          ))}
-        </div>
-      ) : null}
-    </ChatScreen>
+            {" · "}
+            <a href="/ai" target="_top">
+              models &amp; keys
+            </a>
+            ).
+          </>
+        }
+      >
+        <ChatThread
+          messages={messages}
+          live={live}
+          stopped={stopped}
+          onStop={stop}
+          onRetry={retry}
+          renderLink={renderLink}
+          share={false}
+          empty={
+            <ChatStarters
+              title={
+                pageCtx
+                  ? `Reading ${pageCtx.label}. Ask ${name} anything about ${SITE.name}.`
+                  : `${name} explains ${SITE.name}, grounded in these pages.`
+              }
+              starters={starters}
+              onPick={(prompt) => ask(prompt)}
+            />
+          }
+        />
+        {suggestedScreens.length > 0 ? (
+          <div className="tx-screen-suggestions" role="group" aria-label="Suggested pages">
+            {suggestedScreens.map((screen) => (
+              <a
+                key={screen.id}
+                href={screen.href}
+                target={framed ? "_top" : undefined}
+                className="tx-screen-card"
+                onClick={(event) => {
+                  if (!framed || event.metaKey || event.ctrlKey || event.shiftKey) return;
+                  event.preventDefault();
+                  toHost({ type: "navigate", href: screen.href });
+                }}
+              >
+                <span className="tx-screen-card-head">
+                  <span>{screen.label}</span>
+                  <span aria-hidden="true">→</span>
+                </span>
+                <span className="tx-screen-card-reason">{screen.reason}</span>
+              </a>
+            ))}
+          </div>
+        ) : null}
+      </ChatScreen>
+      <ModelSheet
+        open={modelSheetOpen}
+        onClose={() => setModelSheetOpen(false)}
+        vendors={TLONIX_VENDORS}
+        current={modelPrefs.byok}
+        check={checkByokKey}
+        onSave={(choice) => {
+          modelPrefs.setByok(choice);
+          setModelSheetOpen(false);
+        }}
+        onClear={() => modelPrefs.setByok(null)}
+        freeModels={modelPrefs.freeModels}
+        freePick={modelPrefs.freePick}
+        onFreePick={(picked) => {
+          modelPrefs.setFreePick(picked);
+          setModelSheetOpen(false);
+        }}
+        compareHref="/ai"
+        format={shortModel}
+        labels={{
+          title: `Model powering ${name}`,
+          lead: "Free models answer for everyone automatically, or connect your own key for any frontier model.",
+          safetyTitle: "Your key stays in your browser",
+          safetyBody:
+            "Stored only in this browser's local storage and forwarded per request — Tlonix never saves or logs your API key.",
+        }}
+      />
+    </>
   );
 }
