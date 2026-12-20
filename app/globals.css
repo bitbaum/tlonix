@@ -456,6 +456,7 @@ body.tx:has(.tx-account-embed) {
 .tx-account-embed {
   display: flex;
   justify-content: flex-end;
+}
 .tx-screen-suggestions {
   display: flex;
   flex-direction: column;
