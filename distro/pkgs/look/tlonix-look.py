@@ -12,6 +12,12 @@ It leaves a choice alone. If you picked another colour scheme in System
 Settings, it does nothing until you pick Tlonix Day or Tlonix Night again.
 The dark panel is set once per user and is yours to change afterwards.
 
+It also makes the sky the wallpaper: of each desktop once, the first time it
+meets that desktop, and only if the desktop still shows Plasma's default
+picture. It asks the running Plasma to do that. Nothing is put into a folder
+of Plasma's for it: a file of ours in there once kept the lock screen from
+loading.
+
     tlonix-look                  switch if needed, print what was decided
     tlonix-look --dry-run        decide and print, change nothing
     tlonix-look --leave          give this desktop back to Plasma's defaults
@@ -25,10 +31,12 @@ import datetime as dt
 import json
 import math
 import os
+import re
 import shutil
 import fcntl
 import subprocess
 import sys
+import time
 
 DAY, NIGHT = "TlonixDay", "TlonixNight"
 DAY_FROM = 3.0  # degrees of solar elevation: day above, night below
@@ -151,11 +159,56 @@ def panel_once():
     open(mark, "w").close()
 
 
-def plasma(script):
-    """Run a line of Plasma's own desktop scripting in the running desktop."""
+def plasma(script, said=None):
+    """Run a line of Plasma's own desktop scripting in the running desktop.
+
+    True if Plasma ran it. What the script printed is appended to `said`.
+    """
     r = subprocess.run(["busctl", "--user", "call", "org.kde.plasmashell", "/PlasmaShell",
                         "org.kde.PlasmaShell", "evaluateScript", "s", script], capture_output=True, text=True)
+    if r.returncode == 0 and said is not None:
+        said.append(r.stdout)
     return r.returncode == 0
+
+
+# The sky for a desktop that still shows Plasma's default picture. A desktop
+# whose owner chose a picture, or another kind of wallpaper, is left as it is.
+TO_THE_SKY = ('if (d.wallpaperPlugin === "org.kde.image") { '
+              'd.currentConfigGroup = ["Wallpaper", "org.kde.image", "General"]; '
+              f'if (d.readConfig("Image", "") === "") d.wallpaperPlugin = "{SKY}"; }}')
+
+
+def sky_once(wait=90):
+    """The sky as the wallpaper of each desktop, offered once per desktop.
+
+    The desktops already offered it are written down (by Plasma's number for
+    each), so a desktop somebody later gives back to Plasma's default picture
+    keeps it, and a screen plugged in next month gets the sky. The first
+    time, Plasma may still be starting: it is asked again for a while.
+    """
+    bus = os.environ.get("DBUS_SESSION_BUS_ADDRESS") or os.path.exists(os.path.join(os.environ.get("XDG_RUNTIME_DIR", "/nowhere"), "bus"))
+    if not shutil.which("busctl") or not bus:
+        return  # no desktop session to ask
+    mark = os.path.join(STATE, "desktops-offered-the-sky")
+    met = set()
+    if os.path.exists(mark):
+        met = set(int(n) for n in re.findall(r"\d+", open(mark).read()))
+    script = (f"const met = [{','.join(str(n) for n in sorted(met))}]; const all = []; "
+              "for (const d of desktops()) { all.push(d.id); if (met.indexOf(d.id) >= 0) continue; "
+              + TO_THE_SKY + " } print(all.join(','));")
+    until = time.monotonic() + (0 if met else wait)
+    while True:
+        said = []
+        now = set()
+        if plasma(script, said):
+            now = set(int(n) for n in re.findall(r"\d+", said[0]))
+        if now or time.monotonic() >= until:
+            break
+        time.sleep(2)
+    if now - met:
+        os.makedirs(STATE, exist_ok=True)
+        with open(mark, "w") as f:
+            f.write(" ".join(str(n) for n in sorted(met | now)) + "\n")
 
 
 def leave():
@@ -198,9 +251,7 @@ def join():
     mark = os.path.join(STATE, "panel-style-set")
     if os.path.exists(mark):
         os.remove(mark)
-    plasma('for (const d of desktops()) { if (d.wallpaperPlugin !== "org.kde.image") continue; '
-           'd.currentConfigGroup = ["Wallpaper", "org.kde.image", "General"]; '
-           f'if (d.readConfig("Image", "") === "") d.wallpaperPlugin = "{SKY}"; }}')
+    plasma("for (const d of desktops()) { " + TO_THE_SKY + " }")
     return None  # and carry on: decide day or night now
 
 
@@ -227,6 +278,14 @@ def main():
         return 0
     if (a.latitude is None) != (a.longitude is None):
         ap.error("give both --latitude and --longitude, or neither")
+    done = colours(a)
+    if not a.dry_run and shutil.which("plasma-apply-colorscheme"):
+        sky_once()
+    return done
+
+
+def colours(a):
+    """Tlonix Day or Tlonix Night, by the sun over the place."""
 
     now = dt.datetime.fromisoformat(a.at).astimezone() if a.at else dt.datetime.now().astimezone()
     if a.latitude is not None:

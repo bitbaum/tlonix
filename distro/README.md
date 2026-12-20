@@ -196,12 +196,14 @@ The look, unless `tlonix.look.enable = false`:
 - Plasma 6, the SDDM login screen on Wayland, and Plasma on Wayland as the
   session offered first.
 - Two packages in the system: the sky (`com.tlonix.sky`) and the look (the
-  colour schemes Tlonix Day and Tlonix Night, the program `tlonix-look`, and
-  a script Plasma runs once per person).
-- **The wallpaper, once per person.** The first time a person's Plasma
-  starts, every desktop that still shows Plasma's default picture gets the
-  sky. A wallpaper somebody chose is never replaced, and after that first time
-  Tlonix does not touch the wallpaper again.
+  colour schemes Tlonix Day and Tlonix Night, and the program
+  `tlonix-look`). Neither puts a file into a folder of Plasma's own: see
+  "Known limits" for why that matters.
+- **The wallpaper, once per desktop.** The first time `tlonix-look` meets a
+  desktop (when a person first logs in, when a screen is added), it asks the
+  running Plasma to give it the sky if it still shows Plasma's default
+  picture. A wallpaper somebody chose is never replaced, and no desktop is
+  offered the sky twice.
 - **The colours, every ten minutes.** A timer in each person's session runs
   `tlonix-look`: Tlonix Day while the Sun is more than 3 degrees above the
   horizon, Tlonix Night otherwise. It only acts while the colour scheme is one
@@ -598,6 +600,8 @@ commands on the left are the ones to type on a machine that runs Tlonix; the
 | The archive installs with `kpackagetool6`, and with `nix run` | | `sky-install`, and `nix run .#install-sky` on Ubuntu |
 | On a Plasma without Tlonix, the installer installs, selects and removes the sky | | `desktop` |
 | A plain NixOS becomes Tlonix by the documented commands | | `becomes` |
+| The screen locks with Plasma's own lock screen, and the password opens it | `loginctl lock-session`, then `journalctl -b \| grep -e "built-in locker" -e "Path traversal"` prints nothing | `desktop` |
+| No Tlonix package installs into a folder that belongs to another package | `nix build github:bitbaum/tlonix#checks.x86_64-linux.own-folders && cat result` | `own-folders`, `desktop` |
 | Virgil runs as each person, opens once by himself, shows on Meta+Space (Toggle on D-Bus); a setting is tried live, undone exactly, kept in `~/.config/tlonix/settings.json` and listed in Recently | `systemctl --user status tlonix-guide`, `tlonix-guide try animationSpeed 0.5`, `tlonix-guide undo` | `becomes`, `desktop` |
 | Virgil changes a real sound output and the power mode and puts them back; a resolution nobody keeps goes back by itself after 15 seconds, one confirmed stays | `tlonix-guide try resolution 1024x768`, `tlonix-guide confirm` | `desktop` |
 | Virgil's addresses are this machine's, and a provider's only with your key | `nix build github:bitbaum/tlonix#checks.x86_64-linux.ledger && cat result` | `ledger` |
@@ -665,6 +669,15 @@ image's files, the module or the template change, and every night.
   wallpaper has not been tried.
 - **Nix fetches the whole repository**, about 100 MB, nearly all of it the
   website that lives beside `distro/`. The Nix code is under 1 MB.
+- **The lock screen was broken until this version.** Tlonix used to put one
+  script into Plasma's own shell package
+  (`share/plasma/shells/org.kde.plasma.desktop`). On NixOS that turns the
+  package's folder into a folder of links, Plasma refuses to load the lock
+  screen through them ("Path traversal attempt detected") and falls back to
+  a plain locker that takes no password. Nothing of Tlonix's is installed
+  into another package's folder any more: the check `own-folders` reads our
+  packages for it, and the `desktop` test locks the screen, reads the
+  journal for both messages and unlocks with the password.
 - **The image has met no real computer.** It is started and installed in
   virtual machines, under UEFI, with Secure Boot off. It is not signed, and
   an installed system is not either, so Secure Boot has to stay off.
@@ -753,7 +766,7 @@ several desktops on a real graphics card, copy an installed wallpaper's
 `contents` folder beside `tests/desks.qml` and run it with `qml`; its first
 lines say how.
 
-The others are `sky-install`, `look` and `options`. The two that boot a
+The others are `sky-install`, `look`, `options` and `own-folders`. The two that boot a
 machine need KVM (`ls /dev/kvm`) and take a few minutes each. The two that
 start the image need KVM as well, 6 GiB of memory for their machine and
 about 40 GiB of disk.

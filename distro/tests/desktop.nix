@@ -124,6 +124,9 @@
           )
           machine.wait_until_succeeds("journalctl -b --no-pager | grep -q 'Tlonix Sky: the shader is running'", timeout=300)
           machine.fail("journalctl -b --no-pager | grep -q 'Tlonix Sky: the shader did not load'")
+          # It was tlonix-look that asked Plasma for it, and it wrote down
+          # which desktops it has now offered the sky to (Plasma's numbers).
+          machine.wait_until_succeeds("grep -qE '^[0-9]+( [0-9]+)*$' /home/alice/.local/state/tlonix/desktops-offered-the-sky", timeout=120)
           machine.fail("journalctl -b --no-pager | grep -q 'Tlonix Sky: the World .* did not load'")
           # Nothing in the plugin failed to load.
           machine.fail("journalctl -b --no-pager | grep -E '${id}.*(is not a type|is not installed|Cannot assign|ReferenceError|TypeError)'")
@@ -330,5 +333,37 @@
               "grep -q '^wallpaperplugin=${id}$' /home/alice/.config/plasma-org.kde.plasma.desktop-appletsrc", timeout=60
           )
           machine.wait_until_succeeds(f"grep -q '^ColorScheme={scheme}$' /home/alice/.config/kdeglobals", timeout=60)
+
+      # A folder of Plasma's that two packages install into is put together
+      # out of links by NixOS, and Plasma refuses to load what a link leads
+      # out of: that is how a script of ours in Plasma's shell package once
+      # broke the lock screen. Nothing of ours may be inside such a folder.
+      with subtest("no folder of Plasma's is shared with a Tlonix package"):
+          machine.succeed("test -L /run/current-system/sw/share/plasma/shells/org.kde.plasma.desktop")
+          shared = machine.succeed(
+              "for d in $(find /run/current-system/sw/share/plasma /run/current-system/sw/share/kwin -mindepth 2 -maxdepth 2 -type d); do "
+              "find $d -type l -exec readlink -f {} + ; done | grep -i tlonix || true"
+          )
+          assert shared.strip() == "", shared
+
+      with subtest("the screen locks with Plasma's own lock screen, and alice's password opens it"):
+          session = machine.succeed("loginctl show-user alice -p Display --value").strip()
+          assert session, "alice has no graphical session"
+          machine.succeed(f"loginctl lock-session {session}")
+          machine.wait_until_succeeds(f"loginctl show-session {session} -p LockedHint --value | grep -qx yes", timeout=60)
+          machine.wait_until_succeeds("pgrep -u alice -f kscreenlocker_greet", timeout=60)
+          # Drawn without a graphics card, the lock screen takes a while.
+          machine.sleep(20)
+          said = machine.succeed("journalctl -b --no-pager | grep -e 'falling back to built-in locker' -e 'Path traversal attempt' -e 'Failed to load lockscreen' || true")
+          assert said.strip() == "", said
+          # A key first: the lock screen shows only the clock until then.
+          machine.send_key("shift")
+          machine.sleep(3)
+          machine.screenshot("lock-screen")
+          machine.send_chars("alice\n")
+          machine.wait_until_succeeds(f"loginctl show-session {session} -p LockedHint --value | grep -qx no", timeout=60)
+          machine.wait_until_fails("pgrep -u alice -f kscreenlocker_greet", timeout=30)
+          machine.sleep(3)
+          machine.screenshot("unlocked")
     '';
 }
