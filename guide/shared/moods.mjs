@@ -166,6 +166,9 @@ export function describe(mood, byId) {
       case "paperSize":
         add(`${label(s, spec)} paper`);
         break;
+      case "wallpaperLook":
+        add(spec === "still" ? "a wallpaper that stands still" : spec === "calm" ? "a calmer wallpaper" : spec === "full" ? "a wallpaper full of life" : "the wallpaper as this computer can");
+        break;
       default:
         add(`${s.name.toLowerCase()} ${label(s, spec)}`);
     }

@@ -51,6 +51,10 @@ test("everyday words find the mood, in English and through the language hook", (
     "warmer in the evening": "warm",
     "I want it calmer": "calmer",
     "Lake of stars": "space",
+    "take me to another world": "another-world",
+    "make it lighter on this computer": "lighter-desktop",
+    "this computer is slow": "lighter-desktop",
+    "as light as possible": "lightest-desktop",
     herbst: "autumn",
     "foret sombre": "dark-forest",
     "noche de cine": "cinema",
@@ -59,6 +63,18 @@ test("everyday words find the mood, in English and through the language hook", (
   for (const [text, id] of Object.entries(cases)) assert.equal(moodFor(text), id, text);
   // A setting named as clearly wins, and words for nothing stay with the model.
   for (const text of ["dark mode", "night light", "louder", "bigger text", "make it look like a submarine"]) assert.equal(moodFor(text), null, text);
+});
+
+test("an old computer can be spared: the wallpaper's look is a setting, and two wishes change it", () => {
+  const look = real.byId.get("wallpaperLook");
+  assert.deepEqual(look.options.map((o) => o.value), ["auto", "full", "calm", "still"]);
+  assert.equal(look.driver, "skyLook");
+  assert.equal(match(real.settings, "calm wallpaper", { limit: 1 })[0].setting.id, "wallpaperLook");
+  assert.deepEqual(resolve(moods.byId.get("lighter-desktop"), real.byId, { wallpaperLook: "auto" }, 1), [{ id: "wallpaperLook", value: "calm" }]);
+  assert.deepEqual(resolve(moods.byId.get("lightest-desktop"), real.byId, { wallpaperLook: "full" }, 1), [{ id: "wallpaperLook", value: "still" }]);
+  assert.equal(moods.byId.get("lighter-desktop").say, "a calmer wallpaper");
+  // The bare word is still about the screen's light.
+  assert.equal(moodFor("lighter"), "brighter");
 });
 
 test("a mood resolves against what was there; a bit less and a bit more scale the whole bundle", () => {

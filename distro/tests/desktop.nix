@@ -6,6 +6,10 @@
 #     running, and a picture of the screen is kept;
 #   - the timer that follows the sun exists, has run, and chose the colour
 #     scheme its own calculation names;
+#   - the emblem on the desktop is a door: it answers the pointer, and a
+#     click on it, Meta+Shift+W, `tlonix-sky world` and Virgil each go to
+#     another World; the three looks can be asked for, and what each costs
+#     here is printed;
 #   - a second generation of the system can be listed and rolled back from.
 #
 #   nix build .#checks.x86_64-linux.desktop -L     # result/desktop.png
@@ -55,7 +59,13 @@
 
       # The installer a person on another distribution gets with `nix run`;
       # here it is put on the machine, which has no network to fetch it.
-      environment.systemPackages = [ packages.install-sky ];
+      # And a hand for the test: dotool moves the pointer and clicks, as a
+      # person's mouse would (through the kernel's uinput).
+      environment.systemPackages = [
+        packages.install-sky
+        pkgs.dotool
+      ];
+      boot.kernelModules = [ "uinput" ];
 
       # The test machine is started from a kernel handed to it, not from a
       # disk it could write a boot menu to.
@@ -90,9 +100,24 @@
       asAliceBlind = cmd: "su - alice -c 'XDG_RUNTIME_DIR=/run/user/1000 ${cmd}'";
     in
     ''
+      import os
       import re
 
       machine.start()
+
+      ${builtins.readFile ./weigh.py}
+
+      # What each look costs here, kept beside the pictures (result/looks.txt).
+      looks = ""
+      def cost(what):
+          global looks
+          looks += weigh(machine, f"the look {what}, drawn in software at 1280x800") + "\n"
+          with open(os.path.join(os.environ.get("out", "."), "looks.txt"), "w") as f:
+              f.write(looks)
+
+      # The journal from a mark on (a line written with `logger`).
+      def since(mark, wanted):
+          return f"journalctl -b --no-pager | sed -n '/{mark}/,$p' | grep -q '{wanted}'"
 
       with subtest("the login screen is SDDM and the session is Plasma on Wayland"):
           machine.wait_for_unit("display-manager.service")
@@ -235,16 +260,93 @@
           else:
               print(f"only one resolution offered ({sizes}): nothing to try")
 
-      with subtest("what the sky costs with no graphics card at all (printed, not judged)"):
-          # The machine has no graphics card: the wallpaper sees that, says so, and does not move the World.
+      with subtest("with no graphics card the look is Still, and what that costs (printed, not judged)"):
+          # The machine has no graphics card: the wallpaper sees that, says so, and shows one picture.
           machine.wait_until_succeeds("journalctl -b --no-pager | grep -q 'Tlonix Sky: this computer has no graphics card'", timeout=120)
+          machine.succeed("journalctl -b --no-pager | grep -q 'Tlonix Sky: the look is Still (chosen here: no graphics card'")
           machine.fail("journalctl -b --no-pager | grep -q 'Tlonix Sky: the World \\(keeps\\|is drawn at\\|came\\)'")
-          pid = machine.succeed("pgrep -u alice plasmashell | head -1").strip()
-          ticks = lambda: int(machine.succeed(f"awk '{{print $14+$15}}' /proc/{pid}/stat"))
-          before = ticks()
-          machine.sleep(60)
-          used = (ticks() - before) / 60  # 100 ticks a second: this is percent of one core
-          print(f"MEASURED: plasmashell used {used:.0f}% of one core over 60 s, drawing the sky in software at 1280x800")
+          said = machine.succeed("${asAlice "tlonix-sky"}")
+          assert "look auto" in said and "World today" in said, said
+          cost("Still")
+          machine.screenshot("look-still")
+
+      with subtest("the emblem is a door: it answers the pointer, and a click goes to the next World"):
+          said = machine.succeed("journalctl -b --no-pager | grep 'Tlonix Sky: the emblem, the door to the next World, is at' | tail -1")
+          print(said)
+          found = re.search(r"is at (\d+),(\d+) of (\d+)x(\d+)", said)
+          assert found, said
+          x, y, wide, high = map(int, found.groups())
+          machine.succeed("logger the-door")
+          # The pointer is laid on it and stays for five seconds; then a click.
+          machine.succeed(f"(sleep 2; echo mouseto {x / wide:.4f} {y / high:.4f}; sleep 5; echo click left; sleep 2) | dotool >/dev/null 2>&1 &")
+          machine.sleep(6)
+          machine.screenshot("door-hover")
+          # No graphics card, so the look is Still and the way there is the plain cross-fade.
+          machine.wait_until_succeeds(since("the-door", "Tlonix Sky: from [a-z]* to [a-z]* (a cross-fade"), timeout=120)
+          machine.sleep(3)
+          machine.screenshot("door-clicked")
+          # What was wished is what is written: this desktop's own setting.
+          said = machine.succeed("${asAlice "tlonix-sky"}")
+          assert "World today" not in said and "World next" not in said, said
+          # The pointer goes away again.
+          machine.succeed("(sleep 2; echo mouseto 0.6 0.6; sleep 1) | dotool >/dev/null 2>&1")
+
+      with subtest("so do Meta+Shift+W, tlonix-sky, and a word to Virgil"):
+          machine.succeed("logger the-key")
+          machine.send_key("meta_l-shift-w")
+          machine.wait_until_succeeds(since("the-key", "Tlonix Sky: from [a-z]* to [a-z]* (a cross-fade"), timeout=120)
+          machine.sleep(3)
+          machine.succeed("logger by-name")
+          assert "World babel" in machine.succeed("${asAlice "tlonix-sky world babel"}")
+          machine.wait_until_succeeds(since("by-name", "Tlonix Sky: from [a-z]* to babel (a cross-fade"), timeout=120)
+          machine.sleep(3)
+          machine.succeed("logger by-virgil")
+          machine.succeed("${asAlice "tlonix-guide try world lake"}")
+          machine.wait_until_succeeds(since("by-virgil", "Tlonix Sky: from babel to lake (a cross-fade"), timeout=120)
+          machine.sleep(3)
+          machine.succeed("${asAlice "tlonix-guide undo"}")
+          machine.wait_until_succeeds(since("by-virgil", "Tlonix Sky: from lake to babel (a cross-fade"), timeout=120)
+          machine.sleep(3)
+          # "Take me to another world": Virgil's mood, the next World after the one shown.
+          machine.succeed("logger another-world")
+          machine.succeed("${asAlice "tlonix-guide mood another-world"}")
+          machine.wait_until_succeeds(since("another-world", "Tlonix Sky: from babel to cathedral (a cross-fade"), timeout=120)
+          machine.sleep(3)
+          # A World that is not one is refused, and says which there are.
+          machine.fail("${asAlice "tlonix-sky world nowhere"}")
+
+      with subtest("the looks Calm and Full can be asked for; what each costs here (printed, not judged)"):
+          machine.succeed("logger look-calm")
+          assert "look calm" in machine.succeed("${asAlice "tlonix-sky look calm"}")
+          machine.wait_until_succeeds(since("look-calm", "Tlonix Sky: the look is Calm (as asked"), timeout=60)
+          machine.sleep(10)
+          cost("Calm")
+          machine.screenshot("look-calm")
+          # In Calm the way to another World is through the rings, onto the whole new frame.
+          machine.succeed("${asAlice "tlonix-sky world next"}")
+          machine.wait_until_succeeds(since("look-calm", "Tlonix Sky: from [a-z]* to [a-z]* (through the rings, the whole frame"), timeout=120)
+          machine.sleep(5)
+
+          machine.succeed("logger look-full")
+          assert "look full" in machine.succeed("${asAlice "tlonix-sky look full"}")
+          machine.wait_until_succeeds(since("look-full", "Tlonix Sky: the look is Full (as asked"), timeout=60)
+          # At once, before anything is measured: through the rings, the sky kept. Pictures all the way.
+          machine.sleep(2)
+          machine.succeed("${asAlice "tlonix-sky world next"}")
+          for n in range(1, 19):
+              machine.screenshot(f"rings-{n:02d}")
+          machine.wait_until_succeeds(since("look-full", "Tlonix Sky: from [a-z]* to [a-z]* (through the rings"), timeout=120)
+          machine.sleep(20)
+          cost("Full")
+          machine.screenshot("look-full")
+          print(machine.succeed("journalctl -b --no-pager | sed -n '/look-full/,$p' | grep 'Tlonix Sky: ' | cut -c1-400"))
+          # And back to what the computer chooses for itself.
+          machine.succeed("${asAlice "tlonix-sky look auto"}")
+          machine.wait_until_succeeds(since("look-full", "Tlonix Sky: the look is Still (chosen here: no graphics card"), timeout=60)
+          machine.succeed("${asAlice "tlonix-sky world today"}")
+          machine.sleep(5)
+          machine.fail("journalctl -b --no-pager | grep -E 'Tlonix Sky: the way to .* took too long'")
+          machine.fail("journalctl -b --no-pager | grep -E '${id}.*(is not a type|is not installed|Cannot assign|ReferenceError|TypeError)'")
 
       with subtest("a second generation can be listed, and rolled back from"):
           first = machine.succeed("readlink -f /run/current-system").strip()

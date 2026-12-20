@@ -332,6 +332,19 @@ in
       # Nothing chosen: today's World, at whatever detail this computer draws easily.
       grep -q 'name="World" type="String"><default>today<' ${xml plain.tlonix.packages.sky}
       grep -q 'name="Quality" type="Int"><default>-1<' ${xml plain.tlonix.packages.sky}
+      # The look is left to the wallpaper unless the configuration names one.
+      grep -q 'name="Look" type="String"><default>auto<' ${xml plain.tlonix.packages.sky}
+      grep -q 'name="Look" type="String"><default>still<' ${xml (eval { tlonix.sky.look = "still"; }).tlonix.packages.sky}
+      grep -q 'name="Emblem" type="Bool"><default>true<' ${xml plain.tlonix.packages.sky}
+      # The program that says a wish to the wallpaper, and the key that says "the next World".
+      test -x ${plain.tlonix.packages.sky}/bin/tlonix-sky
+      grep -qx 'X-KDE-Shortcuts=Meta+Shift+W' ${plain.tlonix.packages.sky}/share/kglobalaccel/${plain.tlonix.packages.sky.pluginId}.desktop
+      grep -q "^Exec=${plain.tlonix.packages.sky}/bin/tlonix-sky world next$" ${plain.tlonix.packages.sky}/share/kglobalaccel/${plain.tlonix.packages.sky.pluginId}.desktop
+      ${plain.tlonix.packages.sky}/bin/tlonix-sky --help | grep -q 'tlonix-sky look auto|full|calm|still'
+      ! ${plain.tlonix.packages.sky}/bin/tlonix-sky world nowhere 2>$TMPDIR/said
+      grep -q '"nowhere" is not a World. There are: ' $TMPDIR/said
+      for world in ${lib.concatStringsSep " " worldIds}; do grep -q " $world " $TMPDIR/said; done
+      ! ${plain.tlonix.packages.sky}/bin/tlonix-sky look fast 2>/dev/null
 
       grep -q 'name="AutoLocation" type="Bool"><default>false<' ${xml placed.tlonix.packages.sky}
       grep -q 'name="Latitude" type="Double"><default>38.7' ${xml placed.tlonix.packages.sky}
@@ -409,18 +422,20 @@ in
       '';
 
   # Several desktops share one graphics card and do not get in each other's
-  # way when they measure it; and a World is held still only as a last resort,
-  # after two measurements a minute apart. Three runs of tests/desks.qml, all
+  # way when they measure it; and the look, left to the wallpaper, becomes
+  # Calm only as a last resort, after two measurements a minute apart, and
+  # Still only where there is no graphics card. Three runs of tests/desks.qml, all
   # without a graphics card, as everything here; the first two are told that
   # there is one, so that they measure:
   #   three small desktops started at once: each is measured, never two at the
   #   same moment, none before the shell has had 25 seconds, and every World
   #   moves at the end (drawn small enough, even this is fast enough);
   #   one large desktop: too slow for certain. It rests first, is measured
-  #   again a minute later, and only then is it held still; the journal lines
+  #   again a minute later, and only then is its look Calm; the journal lines
   #   carry the numbers;
   #   one desktop left to look for a graphics card itself: it finds none, and
-  #   the World is held still from the start, with nothing measured.
+  #   its look is Still from the start, with nothing measured and no frame
+  #   drawn that nobody asked for.
   # The result is what the wallpaper wrote: result/small, result/large, result/none.
   desks =
     pkgs.runCommand "tlonix-sky-desks" inSoftware ''
@@ -448,27 +463,105 @@ in
       run small garden - 75 3 256 144 0 card
       grep -qx 'DESKS measuring at once, at most: 1' $out/small
       test "$(grep -c '^DESKS end: measured, ' $out/small)" = 3
-      ! grep -q 'held still\|rests for a minute\|HELD STILL\|resting' $out/small
+      ! grep -q 'the look becomes Calm\|rests for a minute\|CALM BY VERDICT\|resting' $out/small
+      test "$(grep -c '^Tlonix Sky: the look is Full (chosen here: the World comes as often as it is asked for; garden on ' $out/small)" -ge 3
+      test "$(grep -c '^DESKS end: measured, .*look full' $out/small)" = 3
       test "$(grep -c 'Tlonix Sky: the World keeps tier' $out/small)" -ge 3
       test "$(at small 'Tlonix Sky: the World (keeps|is drawn at) tier')" -ge 25
 
       run large garden - 300 1 2560 1600 0 card
       rested=$(at large 'Tlonix Sky: the World came too slowly; it rests for a minute')
-      held=$(at large 'Tlonix Sky: this computer draws the World too slowly to move it; it is held still')
-      echo "rested after $rested s, held still after $held s"
+      held=$(at large 'Tlonix Sky: this computer draws the World too slowly to move it; the look becomes Calm')
+      echo "rested after $rested s, Calm by verdict after $held s"
       test "$rested" -ge 25
       test $((held - rested)) -ge 60
-      grep -Eq 'it is held still \(garden on .*[0-9]+ (ms|a second).*; [0-9]+ s after the wallpaper started\)\. Measured again in 5 minutes' $out/large
-      grep -q '^DESKS end: .*HELD STILL' $out/large
+      grep -Eq 'the look becomes Calm, the World a picture under a sky that goes on \(garden on .*[0-9]+ (ms|a second).*; [0-9]+ s after the wallpaper started\)\. Measured again in 5 minutes' $out/large
+      grep -q '^Tlonix Sky: the look is Calm (chosen here: the World came too slowly' $out/large
+      grep -q '^DESKS end: .*look calm, CALM BY VERDICT' $out/large
 
-      # Left to look for itself, here, where there is no graphics card: held still at once, nothing measured.
+      # Left to look for itself, here, where there is no graphics card: Still at once, nothing measured.
       run none garden - 60 1 640 400
       grep -q 'Tlonix Sky: this computer has no graphics card' $out/none
-      grep -q '^DESKS end: never measured, .*NO GRAPHICS CARD' $out/none
+      grep -q '^Tlonix Sky: the look is Still (chosen here: no graphics card' $out/none
+      ! grep -q '^Tlonix Sky: the look is \(Full\|Calm\)' $out/none
+      grep -q '^DESKS end: never measured, .*look still, NO GRAPHICS CARD' $out/none
       ! grep -q 'Tlonix Sky: the World \(keeps\|is drawn at\|came\)' $out/none
       frames=$(grep '^DESKS 10 s' $out/none | sed -E 's/.*, ([0-9]+) frames a second.*/\1/')
       test "$frames" -le 1
     '';
+
+  # The way to another World, each of its three ways, drawn without a
+  # graphics card (tests/travel.qml): through the rings with the sky kept
+  # (the look Full), through the rings onto the whole new frame (Calm), and
+  # the plain cross-fade (Still, and reduced motion). For each: the journal
+  # line says which way was taken; the steps come in their order and it
+  # arrives; and of the small pictures taken every 100 ms on the way, none is
+  # darker than the darker of the two Worlds (no black frame, no gap between
+  # the old picture and the new). The first of them, taken while the new
+  # World is still being made ready, is the old World unchanged. Then the
+  # pictures a person would want to see: the emblem with the pointer on it,
+  # and the rings at three points of the way. result/*.png, result/log.
+  travel =
+    pkgs.runCommand "tlonix-sky-travel"
+      (
+        inSoftware
+        // {
+          nativeBuildInputs = inSoftware.nativeBuildInputs ++ [ pkgs.imagemagick ];
+        }
+      )
+      ''
+        export HOME=$TMPDIR XDG_RUNTIME_DIR=$TMPDIR/run
+        mkdir -p $XDG_RUNTIME_DIR $out work
+        cp -r ${packages.sky}/share/plasma/wallpapers/${packages.sky.pluginId}/contents work/
+        cp ${./travel.qml} work/travel.qml
+        cd work
+
+        Xvfb :9 -screen 0 1280x800x24 -nolisten tcp >$TMPDIR/xvfb.log 2>&1 &
+        export DISPLAY=:9
+        for _ in $(seq 50); do test -e /tmp/.X11-unix/X9 && break; sleep 0.2; done
+
+        go() {
+          timeout 300 qml travel.qml -- out=$out "$@" >log 2>&1 || { cat log $TMPDIR/xvfb.log; exit 1; }
+          cat log | tee -a $out/log
+          if grep -Eq 'did not load|is not a type|is not installed|ReferenceError|TypeError|Cannot assign|failed to load|does not have a matching property|Unable to assign|took too long' log; then
+            echo "the log above names a failure"
+            exit 1
+          fi
+        }
+        mean() { magick "$1" -alpha off -colorspace Gray -format '%[fx:int(mean*10000)]' info:; }
+        # journey <name> <from> <to> <look> <motion> <the way, as the journal names it> <the steps, in order>
+        journey() {
+          go name=$1 from=$2 to=$3 look=$4 motion=$5
+          grep -q "^Tlonix Sky: from $2 to $3 ($6; on " log
+          test "$(grep '^TRAVEL ' log | sed -E 's/^TRAVEL [0-9]+ ([a-z]+).*/\1/' | tr '\n' ' ')" = "$7 "
+          # No picture on the way is darker than the darker end.
+          a=$(mean $out/$1-000.png); b=$(mean $out/$1-there.png)
+          floor=$(( (a < b ? a : b) * 85 / 100 ))
+          n=0
+          for picture in $out/$1-[0-9][0-9][0-9].png; do
+            m=$(mean $picture); n=$((n + 1))
+            if [ "$m" -lt "$floor" ]; then echo "$picture is darker ($m) than both Worlds ($a, $b)"; exit 1; fi
+          done
+          test "$n" -ge 4
+          # The first picture after the wish is still the World that was.
+          same=$({ magick compare -metric RMSE $out/$1-000.png $out/$1-001.png null: 2>&1 || true; } | sed -E 's/.*\(([0-9.e-]+)\).*/\1/')
+          echo "$1: $n pictures on the way, brightness $a to $b (never under $floor), the first differs from before by $same"
+          awk -v d="$same" 'BEGIN { exit !(d < 0.03) }'
+          echo "$1: $n pictures on the way, none darker than both Worlds" >> $out/log
+          rm $out/$1-[0-9][0-9][0-9].png
+        }
+        journey through lake babel full on 'through the rings' 'wish calling leaving arriving rings settling there'
+        journey window garden rotorelief calm on 'through the rings, the whole frame' 'wish calling leaving arriving rings there'
+        journey fade playa neurons still on 'a cross-fade' 'wish leaving arriving fading there'
+        journey fade-reduced cathedral forking full off 'a cross-fade' 'wish leaving arriving fading there'
+
+        # To look at: the pointer on the emblem, and the rings on the way.
+        go name=hover from=lake to=- hover=4
+        go name=rings-1 from=lake to=babel look=full hold=0.42
+        go name=rings-2 from=lake to=babel look=full hold=0.6
+        go name=rings-3 from=garden to=rotorelief look=calm hold=0.66
+        for picture in hover rings-1 rings-2 rings-3 through-there window-there fade-there; do test -s $out/$picture.png; done
+      '';
 
   # The sky really draws: the compiled shaders are loaded by Qt and render a
   # day, a night and a snowfall without a graphics card, then every World at

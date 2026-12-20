@@ -226,6 +226,27 @@
       "params": { "plugins": ["com.tlonix.sky", "ch.orangecat.lokisky"], "key": "World" }
     },
     {
+      "id": "wallpaperLook",
+      "name": "How much the wallpaper moves",
+      "group": "look",
+      "synonyms": ["wallpaper motion", "moving wallpaper", "live wallpaper", "wallpaper animation", "lighter wallpaper", "calm wallpaper", "wallpaper uses too much", "old computer"],
+      "i18n": {
+        "de": ["bewegter hintergrund", "ruhiger hintergrund", "alter computer"],
+        "fr": ["fond d ecran anime", "fond d ecran calme", "vieil ordinateur"],
+        "es": ["fondo animado", "fondo tranquilo", "ordenador viejo"],
+        "pt": ["fundo animado", "fundo calmo", "computador antigo"]
+      },
+      "type": "choice",
+      "options": [
+        { "value": "auto", "label": "As this computer can" },
+        { "value": "full", "label": "Full: the World is alive" },
+        { "value": "calm", "label": "Calm: the World a picture, the sky goes on" },
+        { "value": "still", "label": "Still: one picture every five minutes" }
+      ],
+      "driver": "skyLook",
+      "params": { "plugins": ["com.tlonix.sky"], "key": "Look" }
+    },
+    {
       "id": "wallpaperStill",
       "name": "Still picture as wallpaper",
       "group": "look",

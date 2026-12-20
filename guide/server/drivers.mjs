@@ -397,7 +397,7 @@ export function plasmaScript(js) {
 }
 
 async function wallpaperState() {
-  const out = await plasmaScript(`var r=[];desktops().forEach(function(d){var p=d.wallpaperPlugin;d.currentConfigGroup=["Wallpaper",p,"General"];r.push({id:d.id,plugin:p,world:d.readConfig("World",""),image:d.readConfig("Image","")})});print(JSON.stringify(r))`);
+  const out = await plasmaScript(`var r=[];desktops().forEach(function(d){var p=d.wallpaperPlugin;d.currentConfigGroup=["Wallpaper",p,"General"];r.push({id:d.id,plugin:p,world:d.readConfig("World",""),look:d.readConfig("Look",""),image:d.readConfig("Image","")})});print(JSON.stringify(r))`);
   return JSON.parse(out);
 }
 
@@ -410,7 +410,7 @@ async function installedSky(plugins) {
 }
 
 async function setWallpapers(list) {
-  await plasmaScript(`var want=${JSON.stringify(list)};desktops().forEach(function(d){var w=want.filter(function(x){return x.id===d.id})[0]||want[0];if(!w)return;if(d.wallpaperPlugin!==w.plugin)d.wallpaperPlugin=w.plugin;d.currentConfigGroup=["Wallpaper",w.plugin,"General"];if(w.world!==undefined&&w.world!==null)d.writeConfig("World",w.world||"auto");if(w.image)d.writeConfig("Image",w.image);})`);
+  await plasmaScript(`var want=${JSON.stringify(list)};desktops().forEach(function(d){var w=want.filter(function(x){return x.id===d.id})[0]||want[0];if(!w)return;if(d.wallpaperPlugin!==w.plugin)d.wallpaperPlugin=w.plugin;d.currentConfigGroup=["Wallpaper",w.plugin,"General"];if(w.world!==undefined&&w.world!==null)d.writeConfig("World",w.world||"auto");if(w.look!==undefined&&w.look!==null)d.writeConfig("Look",w.look||"auto");if(w.image)d.writeConfig("Image",w.image);})`);
 }
 
 const world = {
@@ -425,6 +425,25 @@ const world = {
     const plugin = (await wallpaperState()).map((d) => d.plugin).find((p) => s.params.plugins.includes(p)) || (await installedSky(s.params.plugins));
     if (!plugin) throw new Error("the sky wallpaper is not installed");
     await setWallpapers([{ plugin, world: v }]);
+  },
+  async restore(s, snap) {
+    await setWallpapers(snap);
+  },
+};
+
+// How much of the sky wallpaper moves: its own setting "Look" (auto, full,
+// calm, still), written where the World is written.
+const skyLook = {
+  async read(s) {
+    const sky = (await wallpaperState()).find((d) => s.params.plugins.includes(d.plugin));
+    return sky ? sky.look || "auto" : null;
+  },
+  snapshot: wallpaperState,
+  // Only desktops that already show the sky: "make it lighter" must never
+  // turn a still picture into the sky (setWallpapers would).
+  async apply(s, v) {
+    const n = await plasmaScript(`var on=${JSON.stringify(s.params.plugins)},n=0;desktops().forEach(function(d){if(on.indexOf(d.wallpaperPlugin)<0)return;d.currentConfigGroup=["Wallpaper",d.wallpaperPlugin,"General"];d.writeConfig("Look",${JSON.stringify(v)});n++});print(n)`);
+    if (!Number(n)) throw new Error("the sky is not the wallpaper");
   },
   async restore(s, snap) {
     await setWallpapers(snap);
@@ -967,6 +986,7 @@ export const drivers = {
   brightness,
   nightWarmth,
   world,
+  skyLook,
   stillWallpaper,
   panel,
   input,

@@ -31,6 +31,7 @@ let
   sky = pkgs.callPackage ../pkgs/sky {
     defaultLocation = location;
     defaultWeather = cfg.sky.weather.enable;
+    defaultLook = cfg.sky.look;
   };
   look = pkgs.callPackage ../pkgs/look {
     inherit sky;
@@ -144,6 +145,31 @@ in
         api.open-meteo.com for the weather at the place above, rounded to 0.1
         degree, and sends nothing else. `false` makes no call; the sun, the
         moon and the stars are computed on the machine either way.
+      '';
+    };
+
+    sky.look = lib.mkOption {
+      type = lib.types.enum [
+        "auto"
+        "full"
+        "calm"
+        "still"
+      ];
+      default = "auto";
+      example = "calm";
+      description = ''
+        How much of the wallpaper moves, on a desktop that has not chosen for
+        itself. "full": the World under the sky is alive (drawn up to thirty
+        times a second in rain, a few times a second in calm weather).
+        "calm": the World is a picture, drawn again when the sky has changed
+        (once a minute, and with the weather); the sky over it goes on,
+        slowly. "still": one picture of the sky and the World, made again
+        every five minutes, which costs next to nothing; for a computer
+        without a graphics card, or an old one. "auto": the wallpaper
+        measures the computer and chooses: Full where the World comes as
+        often as it is asked for, Calm where it does not, Still where there
+        is no graphics card. Each person can change it in the wallpaper's
+        settings, by `tlonix-sky look calm`, or by asking Virgil.
       '';
     };
 

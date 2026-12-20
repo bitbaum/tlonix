@@ -15,9 +15,23 @@
          same on every Tlonix desktop and on the website. A World's id: always
          that one. "none": the sky alone. -->
     <entry name="World" type="String"><default>today</default></entry>
+    <!-- Not a setting but a way to say "the next World" from outside (the
+         key, tlonix-sky): whoever wishes writes the moment of the wish here,
+         and the wallpaper answers by writing World. What it holds when the
+         desktop starts means nothing. -->
+    <entry name="Wish" type="String"><default></default></entry>
     <!-- How finely the World is drawn. -1: this computer is measured and the
          finest it draws easily is chosen. 0, 1, 2: half, three quarters or all
          of the screen's pixels each way. -->
     <entry name="Quality" type="Int"><default>-1</default></entry>
+    <!-- How much of it moves. "full": the World and the sky, alive. "calm":
+         the World is a picture, drawn again when the sky has changed; the sky
+         over it goes on, slowly. "still": one picture, made again every five
+         minutes. "auto": the wallpaper measures this computer and chooses. -->
+    <entry name="Look" type="String"><default>auto</default></entry>
+    <!-- false: the emblem is not drawn. It is also the door to the other
+         Worlds (a click on it goes to the next one); the key and the
+         desktop's menu stay. -->
+    <entry name="Emblem" type="Bool"><default>true</default></entry>
   </group>
 </kcfg>
