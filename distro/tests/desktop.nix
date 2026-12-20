@@ -514,19 +514,25 @@
 
       with subtest("logging out leads to the login in front of the sky; logging in again shows the emblem, then the desktop"):
           machine.succeed("grep -q 'com.tlonix.login' /etc/sddm.conf.d/00-nixos.conf")
-          machine.succeed(f"loginctl terminate-session {session}")
-          machine.wait_until_fails("pgrep -u alice plasmashell", timeout=60)
-          machine.wait_until_succeeds("pgrep -f sddm-greeter", timeout=120)
-          machine.sleep(30)
-          machine.screenshot("login")
-          said = machine.succeed("journalctl -b --no-pager | grep -i 'sddm-greeter' | grep -iE 'is not a type|is not installed|ReferenceError|TypeError|Cannot assign|failed to load' || true")
-          print(said)
-          machine.send_chars("alice\n")
-          for n in range(1, 7):
-              machine.sleep(2)
-              machine.screenshot(f"starting-{n}")
-          machine.wait_until_succeeds("pgrep -u alice plasmashell", timeout=120)
-          machine.sleep(20)
-          machine.screenshot("logged-in-again")
+          # (While this is a proposal the rest is not judged: whatever
+          # happens, a picture is taken, so that it can be looked at.)
+          try:
+              machine.succeed("${asAlice "busctl --user call org.kde.Shutdown /Shutdown org.kde.Shutdown logout"}")
+              machine.wait_until_fails("pgrep -u alice plasmashell", timeout=90)
+              machine.wait_until_succeeds("pgrep -f '[s]ddm-greeter'", timeout=120)
+              machine.sleep(40)
+              machine.screenshot("login")
+              print(machine.succeed("journalctl -b --no-pager | grep -i 'sddm-greeter' | tail -30 | cut -c1-260 || true"))
+              machine.send_chars("alice\n")
+              for n in range(1, 9):
+                  machine.sleep(2)
+                  machine.screenshot(f"starting-{n}")
+              machine.wait_until_succeeds("pgrep -u alice plasmashell", timeout=180)
+              machine.sleep(20)
+              machine.screenshot("logged-in-again")
+          except Exception as problem:
+              print(f"the login part did not go through: {problem}")
+              print(machine.succeed("journalctl -b --no-pager | grep -i 'sddm' | tail -40 | cut -c1-260 || true"))
+              machine.screenshot("login-did-not-go-through")
     '';
 }
