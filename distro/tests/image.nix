@@ -296,8 +296,12 @@ in
       stick.start()
 
       # The first thing a person sees: the menu the stick starts with. It
-      # waits ten seconds before going on by itself.
-      time.sleep(13)
+      # waits ten seconds before going on by itself. (The firmware of this
+      # virtual machine goes on to the stick only once the machine has been
+      # asked something, so it is asked something first.)
+      time.sleep(5)
+      stick.send_monitor_command("info status")
+      time.sleep(6)
       stick.screenshot("1-start-menu")
 
       with subtest("the stick starts into the Tlonix desktop, nobody asked for a password"):
@@ -401,7 +405,7 @@ in
           stick.screenshot("8-installer-disk")
           # "Erase disk", the first of the choices: after it, the page shows
           # what would happen to the disk and the box "Encrypt system".
-          click(352, 218)
+          click(335, 176)
           time.sleep(6)
           stick.screenshot("9-installer-disk-erase")
           print(stick.succeed("tail -n 60 /root/.cache/calamares/session.log || true"))

@@ -69,3 +69,7 @@ QGroupBox { border: 1px solid #2a303c; border-radius: 4px; margin-top: 12px; pad
 QGroupBox::title { subcontrol-origin: margin; left: 8px; color: #a4a4ae; }
 
 #sidebarApp, #logoApp { background-color: #0b0d12; }
+
+/* The names under the picture of the disk are written in black by the
+   installer itself, whatever the colours: they get paper to stand on. */
+PartitionLabelsView { background-color: #ece8df; }
