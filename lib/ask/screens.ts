@@ -76,7 +76,7 @@ export const TLONIX_SCREENS: readonly TlonixScreen[] = [
     label: "Technologies of freedom",
     page: "sovereignty.html",
     whenToUse:
-      "Where your data and backups live if your laptop is lost, plus cypherpunk networks, robotics, and energy",
+      "Where your data and backups live if your laptop is lost, plus private networks, open AI, robotics, and energy",
     keywords: [
       "cypherpunk",
       "freedom",

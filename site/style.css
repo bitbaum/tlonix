@@ -555,9 +555,10 @@ footer { padding-block: var(--space-6) var(--space-4); border-top: 1px solid var
 .foot-name { margin-top: var(--space-2); font-size: var(--step--1); color: var(--color-text-muted); }
 .foot-name a { display: inline-block; padding-block: 0.7rem; }
 .foot-line { font: italic 400 var(--step-3)/1.05 var(--font-serif); letter-spacing: -0.01em; max-width: 16ch; color: var(--ink-2); }
-.foot-cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-3); font-size: var(--step--1); }
+.foot-cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-3); font-size: var(--step--1); }
+@media (max-width: 540px) { .foot-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3) var(--space-2); } }
 .foot-cols ul { list-style: none; display: grid; gap: 0.45rem; }
-.foot-cols a { color: var(--color-text-muted); text-decoration: none; }
+.foot-cols a { color: var(--color-text-muted); text-decoration: none; overflow-wrap: break-word; }
 .foot-cols a:hover { color: var(--color-text); }
 .foot-cols .label { display: block; margin-bottom: 0.8rem; }
 .foot-small { margin-top: var(--space-6); padding-top: var(--space-3); border-top: 1px solid var(--color-line); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.6rem 2rem; font: 400 0.84rem/1.6 var(--font-mono); color: var(--color-text-faint); }
