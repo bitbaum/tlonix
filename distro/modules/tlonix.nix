@@ -92,6 +92,113 @@ let
     ];
   };
 
+  terminalPackages =
+    if cfg.terminal == "kitty-zellij" then
+      [
+        pkgs.kitty
+        pkgs.zellij
+        pkgs.starship
+      ]
+    else if cfg.terminal == "ghostty" then
+      [
+        pkgs.ghostty
+        pkgs.zellij
+      ]
+    else if cfg.terminal == "alacritty" then
+      [
+        pkgs.alacritty
+        pkgs.tmux
+      ]
+    else if cfg.terminal == "wezterm" then
+      [ pkgs.wezterm ]
+    else
+      [ ];
+
+  terminalApp =
+    if cfg.terminal == "kitty-zellij" then
+      "kitty"
+    else if cfg.terminal == "ghostty" then
+      "ghostty"
+    else if cfg.terminal == "alacritty" then
+      "alacritty"
+    else if cfg.terminal == "wezterm" then
+      "wezterm"
+    else
+      "konsole";
+
+  terminalExec =
+    if cfg.terminal == "kitty-zellij" then
+      "${lib.getExe pkgs.kitty} -e ${lib.getExe pkgs.zellij}"
+    else if cfg.terminal == "ghostty" then
+      "${lib.getExe pkgs.ghostty} -e ${lib.getExe pkgs.zellij}"
+    else if cfg.terminal == "alacritty" then
+      lib.getExe pkgs.alacritty
+    else if cfg.terminal == "wezterm" then
+      lib.getExe pkgs.wezterm
+    else
+      "konsole";
+
+  terminalDesktopItem = pkgs.makeDesktopItem {
+    name = "tlonix-terminal";
+    desktopName = "Terminal";
+    genericName = "Tlonix terminal";
+    comment = "Open your configured Tlonix terminal";
+    exec = terminalExec;
+    icon = "utilities-terminal";
+    categories = [
+      "System"
+      "TerminalEmulator"
+    ];
+    keywords = [
+      "terminal"
+      "shell"
+      "kitty"
+      "zellij"
+      "command"
+    ];
+  };
+
+  kittyDefaultConf = ''
+    # Tlonix default Kitty configuration (/etc/xdg/kitty/kitty.conf).
+    # Create ~/.config/kitty/kitty.conf to override any setting.
+    background #080a0f
+    foreground #ece8df
+    cursor #e8c07a
+    selection_background #2a3140
+    selection_foreground #ece8df
+    active_tab_foreground #14100a
+    active_tab_background #e8c07a
+    inactive_tab_foreground #a4a4ae
+    inactive_tab_background #12151e
+    window_padding_width 10
+    font_size 11.5
+    enable_audio_bell no
+    confirm_os_window_close 0
+  '';
+
+  zellijDefaultConf = ''
+    // Tlonix default Zellij configuration (/etc/xdg/zellij/config.kdl).
+    // Create ~/.config/zellij/config.kdl to override any setting.
+    simplified_ui false
+    pane_frames true
+    theme "tlonix"
+    themes {
+        tlonix {
+            fg "#ece8df"
+            bg "#080a0f"
+            black "#0b0d12"
+            red "#e06c75"
+            green "#98c379"
+            yellow "#e8c07a"
+            blue "#7aa2f7"
+            magenta "#bb9af7"
+            cyan "#7dcfff"
+            white "#ece8df"
+            orange "#e8c07a"
+        }
+    }
+  '';
+
   # Time zones that name no city, so no place can be taken from them.
   zone = config.time.timeZone;
   placeless =
@@ -125,6 +232,23 @@ in
         Plasma's default, the Tlonix Day and Tlonix Night colour schemes
         switched by the sun, and a dark panel. Each of these is a default a
         person can change in System Settings; none is forced back.
+      '';
+    };
+
+    terminal = lib.mkOption {
+      type = lib.types.enum [
+        "kitty-zellij"
+        "ghostty"
+        "alacritty"
+        "wezterm"
+        "konsole"
+      ];
+      default = "kitty-zellij";
+      description = ''
+        The terminal pinned to the Tlonix dock and set as the desktop default.
+        "kitty-zellij" installs Kitty, Zellij, and Starship with Tlonix dark
+        moon-gold defaults under /etc/xdg (override in ~/.config). Switch to
+        "ghostty", "alacritty", "wezterm", or "konsole" in one line.
       '';
     };
 
@@ -467,19 +591,22 @@ in
           your zone (for example "Europe/Lisbon"), or tlonix.sky.location.
         '';
 
-        # The wallpaper, the colour schemes and the desktop a new person
-        # starts with; all found through /run/current-system/sw.
+        # The wallpaper, the colour schemes, the desktop, and the configured
+        # terminal; all found through /run/current-system/sw.
         environment.systemPackages = [
           sky
           look
           desktop
-        ];
+          terminalDesktopItem
+        ]
+        ++ terminalPackages;
 
         # Tlonix's desktop, as defaults (see tlonix.desktop.settings).
         tlonix.desktop.settings = {
           # The Global Theme: the panel a new person gets, the icons, and the splash.
           kdeglobals.KDE.LookAndFeelPackage = lib.mkDefault desktop.lookAndFeelId;
           kdeglobals.Icons.Theme = lib.mkDefault desktop.iconTheme;
+          kdeglobals.General.TerminalApplication = lib.mkDefault terminalApp;
           ksplashrc.KSplash.Theme = lib.mkDefault desktop.lookAndFeelId;
           # The panel is dark by day as well.
           plasmarc.Theme.name = lib.mkDefault "breeze-dark";
@@ -490,9 +617,16 @@ in
           # The locked screen shows the sky too.
           kscreenlockerrc.Greeter.WallpaperPlugin = lib.mkDefault sky.pluginId;
         };
-        environment.etc = lib.mapAttrs' (
-          file: groups: lib.nameValuePair "xdg/${file}" { text = kconfig groups; }
-        ) (lib.filterAttrs (_: groups: kconfig groups != "") cfg.desktop.settings);
+        environment.etc =
+          lib.mapAttrs' (
+            file: groups: lib.nameValuePair "xdg/${file}" { text = kconfig groups; }
+          ) (lib.filterAttrs (_: groups: kconfig groups != "") cfg.desktop.settings)
+          // lib.optionalAttrs (cfg.terminal == "kitty-zellij") {
+            "xdg/kitty/kitty.conf".text = kittyDefaultConf;
+          }
+          // lib.optionalAttrs (cfg.terminal == "kitty-zellij" || cfg.terminal == "ghostty") {
+            "xdg/zellij/config.kdl".text = zellijDefaultConf;
+          };
 
         # The login: Breeze's, in front of the sky. (900: stronger than
         # Plasma's default "breeze", weaker than your own line.)

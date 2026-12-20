@@ -49,6 +49,52 @@ export const REGISTRY = {
       "hash": "22cc9ee83e2bc382dd994a2d483793d1c8ab9f0c46d7f17f3e295ceabb9e6f89"
     },
     {
+      "id": "brutalist",
+      "name": "Rain quarter",
+      "description": "Stepped concrete towers and elevated walkways against the real sky; solitary warm windows stay lit into the small hours above rain-slicked asphalt.",
+      "prompt": "gloomy nocturnal brutalist city skyline under the real sky, stepped raw concrete apartment blocks, solitary warm lit windows, rain-slicked wet avenue reflecting sodium streetlamps and stars",
+      "music": [
+        "nocturnal",
+        "rain",
+        "vast"
+      ],
+      "tier": 1,
+      "calmFps": 4,
+      "bake": false,
+      "composition": {
+        "landscape": {
+          "horizon": 0.32,
+          "fov": 0.45,
+          "safe": [
+            [
+              0.06,
+              0.1
+            ],
+            [
+              0.56,
+              0.1
+            ]
+          ]
+        },
+        "portrait": {
+          "horizon": 0.34,
+          "fov": 0.62,
+          "safe": [
+            [
+              0.07,
+              0.09
+            ],
+            [
+              0.07,
+              0.22
+            ]
+          ]
+        }
+      },
+      "preview": "preview.jpg",
+      "hash": "90264c03de96953ccbbe566b2f61f87b04b10287a3413e9d9a3f22c1b6b4ec09"
+    },
+    {
       "id": "cathedral",
       "name": "Biomechanical cathedral",
       "description": "The ribbed carcass of a nave, standing in still black water under the real sky: bone worn to ivory on its backs, dark and polished within. One lamp after dark.",
@@ -139,6 +185,52 @@ export const REGISTRY = {
       },
       "preview": "preview.jpg",
       "hash": "595e9199543238e586b3b9fca7830d8d1063df550339486cd108f4003e98c739"
+    },
+    {
+      "id": "foundry",
+      "name": "The steam works",
+      "description": "A monochrome industrial yard of brick kilns, iron smokestacks, and girder bridges under the real sky; slow plumes of steam drift across puddles that hold a single tungsten work lamp after dark.",
+      "prompt": "Eraserhead-like monochrome industrial yard, wet brick factory roofs, tall riveted smokestacks venting slow steam into the real sky, cracked concrete puddles reflecting a solitary warm work lamp at night",
+      "music": [
+        "nocturnal",
+        "strange",
+        "vast"
+      ],
+      "tier": 1,
+      "calmFps": 4,
+      "bake": false,
+      "composition": {
+        "landscape": {
+          "horizon": 0.34,
+          "fov": 0.44,
+          "safe": [
+            [
+              0.06,
+              0.12
+            ],
+            [
+              0.58,
+              0.12
+            ]
+          ]
+        },
+        "portrait": {
+          "horizon": 0.34,
+          "fov": 0.62,
+          "safe": [
+            [
+              0.07,
+              0.1
+            ],
+            [
+              0.07,
+              0.24
+            ]
+          ]
+        }
+      },
+      "preview": "preview.jpg",
+      "hash": "f16fbe123df3490ef85548686c0c6b692db1148b8c672f4be11fed4e2d5d05e1"
     },
     {
       "id": "garden",
@@ -375,6 +467,52 @@ export const REGISTRY = {
       },
       "preview": "preview.jpg",
       "hash": "575461bd2d887106250c761b6e5cce162ad0e83800a5f5987c45cb4ec557671f"
+    },
+    {
+      "id": "village",
+      "name": "Hearth lane",
+      "description": "A quiet village of pitched slate roofs and a stone spire nestled along a dark valley ridge under the real stars, with warm hearth windows and drifting chimney smoke after dusk.",
+      "prompt": "quiet alpine European village at dusk under the real stars, pitched slate roofs, dark valley ridge, stone church spire, cobblestone lane glistening softly, warm amber hearth windows glowing through evening mist",
+      "music": [
+        "still",
+        "nocturnal",
+        "warm"
+      ],
+      "tier": 1,
+      "calmFps": 4,
+      "bake": false,
+      "composition": {
+        "landscape": {
+          "horizon": 0.36,
+          "fov": 0.43,
+          "safe": [
+            [
+              0.06,
+              0.11
+            ],
+            [
+              0.58,
+              0.11
+            ]
+          ]
+        },
+        "portrait": {
+          "horizon": 0.36,
+          "fov": 0.62,
+          "safe": [
+            [
+              0.07,
+              0.1
+            ],
+            [
+              0.07,
+              0.25
+            ]
+          ]
+        }
+      },
+      "preview": "preview.jpg",
+      "hash": "9728ea2dd47b20118d75589f72bbf8de41c9b78d8730832317155ecb19342124"
     }
   ]
 };

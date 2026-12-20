@@ -185,9 +185,9 @@ describe("POST /api/account/profile", () => {
     expect(saved.preferences.backupBackend).toBe("ipfs");
     expect(saved.preferences.favoriteWorlds).toEqual(["lake", "foundry"]);
     const snippet = renderFlakeSnippet(saved.preferences);
-    expect(snippet).toContain('tlonix.profile = "light";');
+    expect(snippet).toContain("tlonix.light.enable = true;");
     expect(snippet).toContain('tlonix.sky.look = "still";');
-    expect(snippet).toContain("kitty zellij starship");
+    expect(snippet).toContain('tlonix.terminal = "kitty-zellij";');
   });
 
   it("does not rewrite an unchanged name", async () => {

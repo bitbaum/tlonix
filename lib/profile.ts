@@ -241,27 +241,20 @@ export function normaliseMachinePrefs(value: unknown): MachinePrefs | null {
 
 /** Generate a clean, copyable NixOS snippet matching a person's /me choices. */
 export function renderFlakeSnippet(prefs: MachinePrefs): string {
-  const termPkgs: Record<TerminalChoice, string> = {
-    "kitty-zellij": "kitty zellij starship",
-    ghostty: "ghostty zellij",
-    alacritty: "alacritty tmux",
-    wezterm: "wezterm",
-    konsole: "kdePackages.konsole",
-  };
   const lines = [
     "# Add inside your Tlonix configuration.nix (or flake module)",
     "tlonix.enable = true;",
-    `tlonix.profile = "${prefs.hardwareProfile}";`,
+    `tlonix.light.enable = ${prefs.hardwareProfile === "light" ? "true" : "false"};`,
     `tlonix.sky.look = "${prefs.skyLook}";`,
+    `tlonix.terminal = "${prefs.terminal}";`,
   ];
   if (prefs.aiProvider === "local") {
     lines.push("tlonix.ai.local.enable = true;");
   } else if (prefs.aiProvider === "anthropic") {
-    lines.push('tlonix.guide.provider.kind = "anthropic";');
+    lines.push('tlonix.guide.provider.kind = "api-key";');
   } else {
     lines.push('tlonix.guide.provider.kind = "openai-compat";');
   }
-  lines.push(`environment.systemPackages = with pkgs; [ ${termPkgs[prefs.terminal]} ];`);
   if (prefs.backupBackend === "ipfs") {
     lines.push("# Encrypted Layer 2 backups: restic + IPFS pinning (client-side E2EE)");
   } else if (prefs.backupBackend !== "none") {
