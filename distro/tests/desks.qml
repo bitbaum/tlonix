@@ -38,7 +38,7 @@ QtObject {
             Plugin.Sky {
                 id: s
                 anchors.fill: parent
-                lat: 47.4; lon: 8.5; weather: false; animate: true
+                lat: 51.5; lon: 0.0; weather: false; animate: true
                 world: win.a[0]; forceWeather: win.a[1] === "-" ? "" : win.a[1]
                 graphicsCard: win.a[7] === "card" ? true : win.a[7] === "none" ? false : null
                 onProbingChanged: if (probing) win.measured = true

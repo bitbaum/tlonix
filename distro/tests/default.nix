@@ -616,11 +616,11 @@ in
 
         # Every World under the same sky: a winter dusk and the night after it, the Moon up.
         for world in ${lib.concatStringsSep " " worldIds}; do
-          shot world-$world-dusk  2026-12-18T15:50:00Z clear 47.4 8.5 $world
-          shot world-$world-night 2026-12-18T21:30:00Z clear 47.4 8.5 $world
+          shot world-$world-dusk  2026-12-18T15:50:00Z clear 51.5 0.0 $world
+          shot world-$world-night 2026-12-18T21:30:00Z clear 51.5 0.0 $world
         done
-        shot sky-alone  2026-12-18T21:30:00Z clear 47.4 8.5 none
-        shot world-rain 2026-12-18T21:30:00Z rain  47.4 8.5 lake
+        shot sky-alone  2026-12-18T21:30:00Z clear 51.5 0.0 none
+        shot world-rain 2026-12-18T21:30:00Z rain  51.5 0.0 lake
 
         timeout 120 qml settings-page.qml -- "$out/settings.png" >log 2>&1 || { cat log; exit 1; }
         ok "$out/settings.png"
@@ -641,6 +641,7 @@ in
         ours = [
           packages.sky
           packages.look
+          packages.desktop
           packages.guide
           packages.install-sky
         ]

@@ -109,8 +109,9 @@ arranged for the stick. It differs in this:
 - It logs in by itself as the user `nixos`, who has no password and may do
   anything, as on NixOS's own image. Nothing waits for the network, and no
   SSH server runs.
-- Its time zone starts as London (a link in `/etc`, so System Settings can
-  change it), which gives the sky a place. The screen does not lock by itself.
+- Its clock shows universal time (no time zone is set; System Settings can
+  set one), and its sky is Greenwich's, because universal time names no
+  place. The screen does not lock by itself.
 - One file on the desktop, "Install Tlonix".
 - The menu it starts with is GRUB's, drawn with a theme of our own
   (`iso/art.nix`): the night's ground, the emblem over the logo, the choices
@@ -768,8 +769,10 @@ image's files, the module or the template change, and every night.
   everything the first build needs; a later `nixos-rebuild` asks GitHub for
   Tlonix's source at the commit the image was built from, and the test
   machines have no network.
-- **The stick's sky is London's** until a time zone is chosen: the stick
-  cannot know where it is and does not ask the network.
+- **The stick's sky is Greenwich's** until you give your place in the
+  wallpaper's settings: the stick cannot know where it is and does not ask
+  the network. A time zone chosen on the stick changes the clock, not the
+  sky. The installed machine's sky follows the time zone you install with.
 
 ## Layout
 

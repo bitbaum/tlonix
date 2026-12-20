@@ -1,0 +1,17 @@
+{
+    "KPackageStructure": "Plasma/LookAndFeel",
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "Tlonix"
+            }
+        ],
+        "Category": "",
+        "Description": "The desktop Tlonix starts with: one small panel, the sky, a dark ground.",
+        "Id": "com.tlonix.desktop",
+        "License": "",
+        "Name": "Tlonix",
+        "Website": "https://github.com/bitbaum/tlonix"
+    },
+    "X-Plasma-APIVersion": "2"
+}

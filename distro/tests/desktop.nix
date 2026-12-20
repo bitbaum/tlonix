@@ -172,7 +172,9 @@
           machine.succeed("test -s /run/current-system/sw/share/color-schemes/TlonixNight.colors")
 
       with subtest("the panel is dark"):
-          machine.wait_until_succeeds("grep -q '^name=breeze-dark$' /home/alice/.config/plasmarc", timeout=120)
+          # A default of the machine's (/etc/xdg), not a line in alice's own file.
+          machine.succeed("${asAlice "kreadconfig6 --file plasmarc --group Theme --key name"} | grep -qx breeze-dark")
+          machine.fail("grep -q '^name=' /home/alice/.config/plasmarc")
 
       with subtest("the checks docs/install.md gives, typed as a person would type them"):
           said = machine.succeed("${asAlice "grep VARIANT /etc/os-release"}")
@@ -259,6 +261,37 @@
               machine.succeed("${asAlice "busctl --user call com.tlonix.Guide /com/tlonix/Guide com.tlonix.Guide Toggle"}")
           else:
               print(f"only one resolution offered ({sizes}): nothing to try")
+
+      with subtest("the desktop a new person starts with: one small panel, and pictures of it"):
+          applets = "/home/alice/.config/plasma-org.kde.plasma.desktop-appletsrc"
+          machine.succeed("${asAlice "kreadconfig6 --file kdeglobals --group KDE --key LookAndFeelPackage"} | grep -qx com.tlonix.desktop")
+          machine.succeed(f"test $(grep -c '^plugin=org.kde.panel$' {applets}) = 1")
+          for widget in ["kickoff", "icontasks", "systemtray", "digitalclock"]:
+              machine.succeed(f"grep -q '^plugin=org.kde.plasma.{widget}$' {applets}")
+          machine.fail(f"grep -q '^plugin=org.kde.plasma.pager$' {applets}")
+          machine.succeed(f"grep -q '^launchers=.*applications:tlonix-guide.desktop' {applets}")
+          machine.succeed("${asAlice "kreadconfig6 --file kwinrc --group org.kde.kdecoration2 --key ButtonsOnRight"} | grep -qx IAX")
+          # By night, then by day; afterwards the real Sun decides again.
+          print(machine.succeed("${asAlice "tlonix-look --at 2026-12-20T23:00"}"))
+          machine.sleep(8)
+          machine.screenshot("start-night")
+          machine.send_key("meta_l")
+          machine.sleep(6)
+          machine.screenshot("start-launcher")
+          machine.send_key("esc")
+          machine.sleep(2)
+          machine.succeed("${asAlice "systemd-run --user --collect --unit=a-window dolphin"}")
+          machine.wait_until_succeeds("pgrep -u alice dolphin", timeout=60)
+          machine.sleep(12)
+          machine.screenshot("start-window-night")
+          print(machine.succeed("${asAlice "tlonix-look --at 2026-12-20T12:00"}"))
+          machine.sleep(8)
+          machine.screenshot("start-window-day")
+          machine.succeed("${asAlice "systemctl --user stop a-window.service"}")
+          machine.sleep(3)
+          machine.screenshot("start-day")
+          print(machine.succeed("${asAlice "tlonix-look"}"))
+          machine.sleep(5)
 
       with subtest("with no graphics card the look is Still, and what that costs (printed, not judged)"):
           # The machine has no graphics card: the wallpaper sees that, says so, and shows one picture.
@@ -474,5 +507,26 @@
           machine.wait_until_fails("pgrep -u alice -f kscreenlocker_greet", timeout=30)
           machine.sleep(3)
           machine.screenshot("unlocked")
+
+      with subtest("the lock screen shows the sky, and offers no fingerprint where there is no reader"):
+          machine.succeed("${asAlice "kreadconfig6 --file kscreenlockerrc --group Greeter --key WallpaperPlugin"} | grep -qx ${id}")
+          machine.succeed("grep -q 'pam_debug.so auth=authinfo_unavail' /etc/pam.d/kde-fingerprint")
+
+      with subtest("logging out leads to the login in front of the sky; logging in again shows the emblem, then the desktop"):
+          machine.succeed("grep -q 'com.tlonix.login' /etc/sddm.conf")
+          machine.succeed(f"loginctl terminate-session {session}")
+          machine.wait_until_fails("pgrep -u alice plasmashell", timeout=60)
+          machine.wait_until_succeeds("pgrep -f sddm-greeter", timeout=120)
+          machine.sleep(30)
+          machine.screenshot("login")
+          said = machine.succeed("journalctl -b --no-pager | grep -i 'sddm-greeter' | grep -iE 'is not a type|is not installed|ReferenceError|TypeError|Cannot assign|failed to load' || true")
+          print(said)
+          machine.send_chars("alice\n")
+          for n in range(1, 7):
+              machine.sleep(2)
+              machine.screenshot(f"starting-{n}")
+          machine.wait_until_succeeds("pgrep -u alice plasmashell", timeout=120)
+          machine.sleep(20)
+          machine.screenshot("logged-in-again")
     '';
 }

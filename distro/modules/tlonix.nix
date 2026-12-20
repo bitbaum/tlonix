@@ -38,6 +38,30 @@ let
     defaultLocation = location;
   };
 
+  # The desktop a new person starts with: the panel, the login, the splash.
+  desktop = pkgs.callPackage ../pkgs/desktop { inherit sky location; };
+
+  # One of KDE's settings files, as text: [group] and key=value.
+  kconfig =
+    groups:
+    lib.concatStrings (
+      lib.mapAttrsToList (
+        group: keys:
+        let
+          set = lib.filterAttrs (_: v: v != null) keys;
+        in
+        lib.optionalString (set != { }) (
+          "[${group}]\n"
+          + lib.concatStrings (
+            lib.mapAttrsToList (
+              key: v: "${key}=${if lib.isBool v then lib.boolToString v else toString v}\n"
+            ) set
+          )
+          + "\n"
+        )
+      ) groups
+    );
+
   # Virgil, the guide: Meta+Space, say or touch what you want.
   guide = pkgs.callPackage ../../guide/nix/package.nix { };
   # What Virgil wrote into the machine's flake (apps, the local model), read
@@ -302,6 +326,45 @@ in
       };
     };
 
+    desktop.settings = lib.mkOption {
+      type =
+        with lib.types;
+        attrsOf (
+          attrsOf (
+            attrsOf (
+              nullOr (oneOf [
+                bool
+                int
+                float
+                str
+              ])
+            )
+          )
+        );
+      default = { };
+      example = lib.literalExpression ''
+        {
+          # The window buttons on the left, as on a Mac.
+          kwinrc."org.kde.kdecoration2".ButtonsOnLeft = "XIA";
+          kwinrc."org.kde.kdecoration2".ButtonsOnRight = "";
+          # Tlonix's value for this key: gone, Plasma's own applies.
+          plasmarc.Theme.name = null;
+        }
+      '';
+      description = ''
+        The desktop, written down: KDE's settings as file, group and key,
+        placed in /etc/xdg, where Plasma reads them as the starting values
+        for everybody on this machine. Tlonix's own choices are in here as
+        defaults: a line of yours for the same key replaces Tlonix's, and
+        `null` removes it. Whatever a person then changes by hand in System
+        Settings is kept in their home folder and wins over all of this;
+        nothing here is ever written over a person's choice.
+
+        A group inside a group is written with `][` between the names, as
+        KDE's files do: `"Greeter][Wallpaper"`.
+      '';
+    };
+
     packages = lib.mkOption {
       type = lib.types.attrsOf lib.types.package;
       readOnly = true;
@@ -314,7 +377,14 @@ in
     lib.mkMerge [
       # ── the base ────────────────────────────────────────────────────────
       {
-        tlonix.packages = { inherit sky look guide; };
+        tlonix.packages = {
+          inherit
+            sky
+            look
+            guide
+            desktop
+            ;
+        };
 
         # The system is one description in text, built with flakes.
         nix.settings.experimental-features = [
@@ -367,12 +437,42 @@ in
           your zone (for example "Europe/Lisbon"), or tlonix.sky.location.
         '';
 
-        # The wallpaper, the colour schemes, and the script Plasma runs once
-        # per user to choose the sky; all found through /run/current-system/sw.
+        # The wallpaper, the colour schemes and the desktop a new person
+        # starts with; all found through /run/current-system/sw.
         environment.systemPackages = [
           sky
           look
+          desktop
         ];
+
+        # Tlonix's desktop, as defaults (see tlonix.desktop.settings).
+        tlonix.desktop.settings = {
+          # The Global Theme: the panel a new person gets, and the splash.
+          kdeglobals.KDE.LookAndFeelPackage = lib.mkDefault desktop.lookAndFeelId;
+          ksplashrc.KSplash.Theme = lib.mkDefault desktop.lookAndFeelId;
+          # The panel is dark by day as well.
+          plasmarc.Theme.name = lib.mkDefault "breeze-dark";
+          # A window's title bar: its name, and on the right the three
+          # buttons everybody looks for. Nothing on the left.
+          kwinrc."org.kde.kdecoration2".ButtonsOnLeft = lib.mkDefault "";
+          kwinrc."org.kde.kdecoration2".ButtonsOnRight = lib.mkDefault "IAX";
+          # The locked screen shows the sky too.
+          kscreenlockerrc.Greeter.WallpaperPlugin = lib.mkDefault sky.pluginId;
+        };
+        environment.etc = lib.mapAttrs' (
+          file: groups: lib.nameValuePair "xdg/${file}" { text = kconfig groups; }
+        ) (lib.filterAttrs (_: groups: kconfig groups != "") cfg.desktop.settings);
+
+        # The login: Breeze's, in front of the sky. (900: stronger than
+        # Plasma's default "breeze", weaker than your own line.)
+        services.displayManager.sddm.theme = lib.mkOverride 900 "${desktop}/share/sddm/themes/${desktop.loginTheme}";
+
+        # Plasma's locked screen offers a fingerprint whenever it is not told
+        # that there is none. Without the fingerprint service there is none,
+        # and this says so, in the one way the lock screen understands.
+        security.pam.services.kde-fingerprint = lib.mkIf (!config.services.fprintd.enable) {
+          text = "auth required ${pkgs.linux-pam}/lib/security/pam_debug.so auth=authinfo_unavail\n";
+        };
 
         # Day or night, by the sun, for whoever is logged in to Plasma.
         systemd.user.services.tlonix-look = {
