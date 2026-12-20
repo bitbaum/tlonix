@@ -7,6 +7,7 @@ import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
 import "today.js" as Today
 import "registry.js" as Registry
+import "desks.js" as Desks
 
 Kirigami.FormLayout {
     id: root
@@ -22,6 +23,8 @@ Kirigami.FormLayout {
     property alias cfg_Weather: weather.checked
     property string cfg_World: "today"
     property int cfg_Quality: -1
+    property string cfg_Look: "auto"
+    property alias cfg_Emblem: emblem.checked
 
     Place { id: place }
 
@@ -103,6 +106,48 @@ Kirigami.FormLayout {
         opacity: 0.75
         text: "A World is the place under the sky, lit by this sky and wet by this weather. Today’s World is drawn by lot from the day’s date: every Tlonix desktop has the same one, and it changes at midnight, Greenwich time."
     }
+    QQC2.CheckBox {
+        id: emblem
+        Kirigami.FormData.label: "Emblem:"
+        text: "Show the emblem"
+    }
+    QQC2.Label {
+        Layout.fillWidth: true
+        Layout.maximumWidth: Kirigami.Units.gridUnit * 24
+        wrapMode: Text.Wrap
+        font: Kirigami.Theme.smallFont
+        opacity: 0.75
+        text: "The small turning figure on the desktop is also the door: a click on it goes to the next World. So do Meta+Shift+W, “Another World” in the desktop’s menu, and a word to Virgil."
+    }
+    Item { Kirigami.FormData.isSection: true }
+
+    // ── how much of it moves ────────────────────────────────────────────
+    readonly property var looks: ["auto", "full", "calm", "still"]
+    // What Automatic has chosen on the desktops that are showing the sky now, if this page can see them.
+    readonly property string chosen: {
+        const seen = [];
+        for (const d of Desks.shown()) {
+            const said = ({ full: "Full", calm: "Calm", still: "Still" })[d.look] + " (" + d.why + ")";
+            if (seen.indexOf(said) < 0) seen.push(said);
+        }
+        return seen.join(", ");
+    }
+    QQC2.ComboBox {
+        id: look
+        Kirigami.FormData.label: "Look:"
+        model: ["Automatic", "Full", "Calm", "Still"]
+        currentIndex: Math.max(0, root.looks.indexOf(root.cfg_Look))
+        onActivated: index => root.cfg_Look = root.looks[index]
+    }
+    QQC2.Label {
+        Layout.fillWidth: true
+        Layout.maximumWidth: Kirigami.Units.gridUnit * 24
+        wrapMode: Text.Wrap
+        font: Kirigami.Theme.smallFont
+        opacity: 0.75
+        text: "Full: the World and the sky move. Calm: the World is a picture, drawn again when the sky has changed, and the sky over it goes on, slowly; for a computer that is not fast, or a battery that should last. Still: one picture, made again every five minutes; it costs next to nothing. Automatic measures this computer and chooses: Full where the World comes easily, Calm where it does not, Still where there is no graphics card."
+              + (root.chosen ? " Now: " + root.chosen + "." : "")
+    }
     QQC2.ComboBox {
         id: quality
         Kirigami.FormData.label: "Detail:"
@@ -116,7 +161,7 @@ Kirigami.FormLayout {
         wrapMode: Text.Wrap
         font: Kirigami.Theme.smallFont
         opacity: 0.75
-        text: "Automatic measures how fast this computer draws the World and chooses the finest it draws easily. On a computer that cannot draw it at any pace, the World is held still."
+        text: "How finely the World is drawn. Automatic measures how fast this computer draws it and chooses the finest it draws easily."
     }
     Item { Kirigami.FormData.isSection: true }
 

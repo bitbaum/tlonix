@@ -1281,6 +1281,68 @@
    }
   },
   {
+   "id": "lighter-desktop",
+   "name": "Lighter on this computer",
+   "synonyms": [
+    "lighter on the computer",
+    "lighter on this computer",
+    "make it lighter on this computer",
+    "lighter desktop",
+    "easier on the computer",
+    "this computer is slow",
+    "the fan is loud",
+    "use less power"
+   ],
+   "changes": {
+    "wallpaperLook": "calm"
+   },
+   "i18n": {
+    "de": [
+     "leichter fuer den computer",
+     "der computer ist langsam"
+    ],
+    "fr": [
+     "plus leger pour l ordinateur",
+     "l ordinateur est lent"
+    ],
+    "es": [
+     "mas ligero para el ordenador",
+     "el ordenador va lento"
+    ],
+    "pt": [
+     "mais leve para o computador",
+     "o computador esta lento"
+    ]
+   }
+  },
+  {
+   "id": "lightest-desktop",
+   "name": "As light as it gets",
+   "synonyms": [
+    "as light as possible",
+    "lightest",
+    "a still wallpaper that costs nothing",
+    "stop the wallpaper moving"
+   ],
+   "changes": {
+    "wallpaperLook": "still"
+   },
+   "i18n": {
+    "de": [
+     "so leicht wie moeglich"
+    ],
+    "fr": [
+     "le plus leger possible"
+    ],
+    "es": [
+     "lo mas ligero posible"
+    ],
+    "pt": [
+     "o mais leve possivel"
+    ]
+   }
+  },
+  {
    "id": "gaming",
    "name": "Gaming",
    "synonyms": [

@@ -166,6 +166,7 @@ only.
 | `tlonix.look.enable` | `true` | Plasma 6 on Wayland behind SDDM, the sky, the two colour schemes and their timer, the dark panel. `false` keeps your own desktop. |
 | `tlonix.sky.location` | `null` | `{ latitude = 38.7; longitude = -9.1; }`, used rounded to 0.1 degree. `null`: the city your time zone is named after. |
 | `tlonix.sky.weather.enable` | `true` | The sky shows the real weather. This is the one network call; `false` makes none. |
+| `tlonix.sky.look` | `"auto"` | How much of the wallpaper moves, where a person has not chosen: `"full"`, `"calm"`, `"still"`, or `"auto"` (the wallpaper measures the computer and chooses). See "Three looks". |
 | `tlonix.ai.local.enable` | `false` | Runs Ollama with `tlonix.ai.local.model`, for Virgil's wishes in your own words. The model is downloaded once, when the system switches. Virgil's "Turn on" sets it in `tlonix.json`. |
 | `tlonix.ai.local.model` | a 1.5B-parameter model that can call tools | For wishes neither a setting nor a mood catches. On a four-core laptop from 2021 under its everyday load: a change in 6 to 11 seconds, after reading Virgil's instructions once at start (most of a minute); about half such wishes found nothing to change. About a gigabyte on disk. It stays loaded while the computer is on mains power, and ten minutes after the last wish on battery. |
 | `tlonix.guide.enable` | `tlonix.look.enable` | Virgil. `false` removes him: no service, no window, no shortcut. |
@@ -299,6 +300,18 @@ Open-Meteo reports rain it is wet.
   if they ever name different Worlds.
 - **In the wallpaper's settings** you choose "Today's World", one World for
   good, or "No World": the sky alone.
+- **The emblem is the door.** The small turning figure in a quiet corner of
+  the desktop answers the pointer (its rings turn a quarter further, slowly,
+  and a faint gold comes up behind it), and a click on it goes to the next
+  World: its rings open from where it stands and the new World is seen
+  through them, a second and a half, under the same sky. The same wish, other
+  ways: Meta+Shift+W (the key can be changed in System Settings, Shortcuts,
+  "Another World"), "Another World" in the desktop's right-click menu,
+  `tlonix-sky world next` or `tlonix-sky world babel` in a terminal, and a
+  word to Virgil ("take me to another world", "the Library of Babel").
+  Every screen goes along. With animations switched off in System Settings,
+  and in the look Still, it is a plain cross-fade. The emblem can be hidden
+  in the wallpaper's settings; the other ways stay.
 - **The light is one model in two places.** The website computes a World's
   light in a browser, the wallpaper in Qt's own engine; the `worlds` check
   gives both the same 200 random skies and compares every number.
@@ -314,8 +327,32 @@ wind; 30 while rain or snow falls, or as many as the computer keeps up with
 (20, 15, 10, 6 or 4). Nothing is drawn when nothing has changed. A World is
 drawn at one of three sizes (all of the screen's pixels, three quarters of
 them each way, or half). The wallpaper measures the computer it is on to
-choose the size and the pace, and holds a World still only as a last resort:
-see "How it measures" under "What it costs".
+choose the size and the pace, and stops moving the World only as a last
+resort: see "How it measures" under "What it costs". That is the look Full.
+
+### Three looks
+
+Tlonix must not need a new computer, so how much of the wallpaper moves is a
+choice with three answers, and the picture is the same in all of them.
+
+- **Full**: the World is alive, as above.
+- **Calm**: the World is a picture, drawn again when the sky over it has
+  changed (once a minute, and when the weather does). The sky goes on: its
+  stars turn and its clouds drift, redrawn twice a second in calm weather
+  (4 times while a molecule turns, 8 in a strong wind, 15 in rain or snow),
+  and rain or snow falls in front of the picture.
+- **Still**: one picture of sky and World, made again every five minutes.
+  Nothing moves and nothing is drawn in between.
+
+Left alone (`auto`), the wallpaper chooses: Still where there is no graphics
+card, Calm where the World twice came too slowly to move (measured again
+later), Full everywhere else. A look chosen by name is kept whatever is
+measured. It is chosen in the wallpaper's settings ("Look", which also says
+what Automatic chose and why), with `tlonix-sky look calm`, by asking Virgil
+("calm wallpaper", "make it lighter on this computer", "this computer is
+slow"), or for a whole machine with `tlonix.sky.look`. The journal says
+which look a desktop has and why (`journalctl --user -b | grep "the look
+is"`). What each costs is under "What it costs".
 
 ## Network ledger
 
@@ -525,11 +562,13 @@ drawing, how many drawings a second came of how many asked).
   rain, snow or a strong wind first the size, then the pace: 30 a second,
   then 20, 15, 10, 6, 4. In that weather every desktop of the shell takes
   the step together.
-- **Held still, as a last resort**: only when the half size cannot be drawn
+- **Calm, as a last resort**: only when the half size cannot be drawn
   four times a second, or every drawing of it takes more than a tenth of a
   second. Even then the World first rests for a minute and is measured
-  again; one bad moment is not a verdict. A World held still is measured again after five
-  minutes, then every fifteen, and when the weather changes.
+  again; one bad moment is not a verdict. Then the look becomes Calm, and the
+  World is measured again after five minutes, then every fifteen, and when
+  the weather changes. Where the look Full was chosen by name, the World
+  goes on moving and the journal says once that Calm would suit it better.
 - **Back up again.** In the same rhythm (five minutes, then fifteen) a World
   that stepped down asks for more: a faster pace by trying it, the next size
   up by measuring it out of sight.
@@ -537,9 +576,9 @@ drawing, how many drawings a second came of how many asked).
 The `desks` check runs this without a graphics card, the wallpaper being
 told that there is one: three small desktops started at once are measured
 one at a time, none before 25 seconds, and all keep moving; one large
-desktop rests, is measured again a minute later, and only then is held
-still. A third run leaves the wallpaper to look for itself: it finds no
-graphics card and holds the World still without measuring anything.
+desktop rests, is measured again a minute later, and only then is its look
+Calm. A third run leaves the wallpaper to look for itself: it finds no
+graphics card and its look is Still, without measuring anything.
 
 ## Undo
 
@@ -594,8 +633,12 @@ commands on the left are the ones to type on a machine that runs Tlonix; the
 | The shaders are compiled from source and draw: the sky, and every World at dusk and at night | | `sky`, `preview` |
 | Today's World is the same one on the desktop and on the website, every day | `nix build github:bitbaum/tlonix#checks.x86_64-linux.worlds && cat result` | `worlds` |
 | A World is lit on the desktop as it is on the website | | `worlds` |
-| Desktops measure the graphics card one at a time; a World is held still only after two measurements a minute apart | `nix build github:bitbaum/tlonix#checks.x86_64-linux.desks && cat result/small result/large result/none` | `desks` |
-| With no graphics card the World is held still, and the journal says so | `journalctl --user -b \| grep "Tlonix Sky"` | `desktop`, `desks` |
+| Desktops measure the graphics card one at a time; the look becomes Calm only after two measurements a minute apart | `nix build github:bitbaum/tlonix#checks.x86_64-linux.desks && cat result/small result/large result/none` | `desks` |
+| With no graphics card the look is Still, and the journal says so | `journalctl --user -b \| grep "Tlonix Sky"` | `desktop`, `desks` |
+| The three looks can be asked for by name, and each says so in the journal | `tlonix-sky look calm`, then `journalctl --user -b \| grep "the look is"` | `desktop` |
+| `tlonix.sky.look` sets the look a desktop starts with | | `options` |
+| A click on the emblem, Meta+Shift+W, `tlonix-sky world next` and Virgil each go to another World | `tlonix-sky world next`, then `tlonix-sky` | `desktop` |
+| On the way to another World no frame is dark, the first is still the old World, and each of the three ways arrives | `nix build github:bitbaum/tlonix#checks.x86_64-linux.travel && cat result/log` | `travel` |
 | The colour schemes' text can be read: 7:1 on every surface, 4.5:1 for the gold as text and for text on the gold | | `look` (the build of the schemes fails otherwise) |
 | The archive installs with `kpackagetool6`, and with `nix run` | | `sky-install`, and `nix run .#install-sky` on Ubuntu |
 | On a Plasma without Tlonix, the installer installs, selects and removes the sky | | `desktop` |
@@ -662,11 +705,39 @@ image's files, the module or the template change, and every night.
   with a virtual card and no acceleration) is measured like any other, and
   if its processor is fast it moves the World at a cost in processor time
   that we have not measured. On a system without `/sys/class/drm` the
-  wallpaper finds no card and holds the World still; a Detail chosen by hand
+  wallpaper finds no card and its look is Still; a look chosen by hand
   moves it.
 - **The pointer's rest on a molecule** shows its name in the wallpaper drawn
-  by itself; whether Plasma's desktop passes the pointer through to the
-  wallpaper has not been tried.
+  by itself. On Plasma's desktop it does not yet: the desktop's own layer
+  (its icons) takes the pointer everywhere, and a wallpaper under it gets
+  none. The emblem feels the pointer because a small empty item of the
+  wallpaper's, as big as the emblem, is handed to the desktop to keep on
+  top; the molecules have no such item yet.
+- **The emblem is a door on Plasma's own desktop** (Folder View). Where an
+  icon or a widget lies over it, and while widgets are being moved, it steps
+  aside and is only a picture; the key, the menu, `tlonix-sky` and Virgil
+  remain. On a desktop of another kind nothing is known about what lies
+  there, and the emblem takes the click.
+- **A World met for the first time takes a moment**: the graphics driver
+  has to prepare its program, one to four seconds on the laptop measured
+  here, and Plasma's shell waits meanwhile (the emblem brightens first, so
+  the click is seen to be heard). The driver keeps what it prepared, and the
+  next visit takes half a second. That wait is before the rings, not in them.
+- **In the look Calm the rings open onto the whole new picture**, sky
+  included, because the World is not drawn often enough there to be opened
+  by itself. Where the two Worlds put the horizon at different heights, the
+  Moon stands a little lower or higher inside the rings than outside until
+  they have passed.
+- **The way to another World has been watched in windows**, with and
+  without a graphics card, and in the test machine by the pointer, the key,
+  the terminal and Virgil, where the screen is drawn in software and so
+  shows the cross-fade and the rings as slowly as software draws them. Sleep
+  and waking on the way has not been tried: every step is timed by the
+  clock, and none waits longer than eight seconds (thirty for a World's
+  first drawing) before the new World simply stands there.
+- **The key and `tlonix-sky` come with the Nix package.** The archive for
+  other distributions (`install-sky`) brings the emblem, the menu and the
+  settings.
 - **Nix fetches the whole repository**, about 100 MB, nearly all of it the
   website that lives beside `distro/`. The Nix code is under 1 MB.
 - **The lock screen was broken until this version.** Tlonix used to put one
@@ -707,7 +778,10 @@ distro/modules/tlonix.nix the module
 distro/pkgs/sky/          the wallpaper: package/ is the Plasma package as it
                           is installed; default.nix compiles the shaders with
                           qsb and builds the time zone table (make-zones.py);
-                          plasmoid.nix is the archive; install.nix the installer
+                          plasmoid.nix is the archive; install.nix the installer;
+                          tlonix-sky.sh says a wish to the wallpaper (another
+                          World, a look); shaders/portal.frag draws the rings
+                          on the way to another World
 distro/worlds/            the Worlds and the sky's own shader: a copy of the
                           website's worlds/ folder (its shader library, its
                           build tool, the registered Worlds), refreshed by
@@ -750,6 +824,7 @@ nix build .#checks.x86_64-linux.astro && cat result
 nix build .#checks.x86_64-linux.ledger && cat result
 nix build .#checks.x86_64-linux.worlds && cat result
 nix build .#checks.x86_64-linux.desks && cat result/small result/large result/none
+nix build .#checks.x86_64-linux.travel && cat result/log   # result/*.png: the rings
 nix build .#checks.x86_64-linux.preview          # result/*.png: the sky, drawn
 nix build .#checks.x86_64-linux.desktop -L       # boots a machine; result/*.png
 nix build .#checks.x86_64-linux.becomes -L       # a plain NixOS becomes Tlonix
@@ -765,6 +840,14 @@ as the wallpaper takes to make up its mind. To watch
 several desktops on a real graphics card, copy an installed wallpaper's
 `contents` folder beside `tests/desks.qml` and run it with `qml`; its first
 lines say how.
+
+`travel` goes from one World to another in each of the three ways (through
+the rings under the same sky, through the rings onto the whole new picture,
+the cross-fade), takes a small picture every tenth of a second on the way
+and fails if one of them is darker than both Worlds; then it keeps pictures
+of the emblem under the pointer and of the rings at three points of the
+way. `tests/travel.qml` is the program, and its first lines say how to watch
+any other journey with it.
 
 The others are `sky-install`, `look`, `options` and `own-folders`. The two that boot a
 machine need KVM (`ls /dev/kvm`) and take a few minutes each. The two that

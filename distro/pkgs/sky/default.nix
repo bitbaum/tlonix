@@ -17,12 +17,23 @@
   nodejs,
   python3,
   tzdata,
+  runtimeShell,
   # null: the place is the city the system's time zone is named after.
   # Or { latitude = 38.7; longitude = -9.1; } in degrees; used rounded to 0.1.
   defaultLocation ? null,
   # false: the wallpaper's default is to make no network call at all.
   defaultWeather ? true,
+  # How much of it moves on a new desktop: "full", "calm", "still", or "auto"
+  # (the wallpaper measures the computer and chooses).
+  defaultLook ? "auto",
 }:
+
+assert lib.assertOneOf "defaultLook" defaultLook [
+  "auto"
+  "full"
+  "calm"
+  "still"
+];
 
 let
   meta' = (lib.importJSON ./package/metadata.json).KPlugin;
@@ -57,6 +68,9 @@ stdenvNoCC.mkDerivation {
     done
     # The sky is the Worlds' own: the pass they are all drawn against.
     mv contents/worlds/_backdrop.frag.qsb contents/shaders/sky.frag.qsb
+    # The rings between two Worlds are the wallpaper's own.
+    qsb --glsl "300es,150" --hlsl 50 --msl 12 \
+      -o contents/shaders/portal.frag.qsb ${./shaders/portal.frag}
 
     cp built/qml/SkyState.js built/qml/WorldEffect.qml built/qml/today.js contents/ui/
     {
@@ -85,7 +99,16 @@ stdenvNoCC.mkDerivation {
       --replace-fail '${entry "Longitude" "Double" "0"}' \
                      '${entry "Longitude" "Double" (toString (defaultLocation.longitude or 0))}' \
       --replace-fail '${entry "Weather" "Bool" "true"}' \
-                     '${entry "Weather" "Bool" (bool defaultWeather)}'
+                     '${entry "Weather" "Bool" (bool defaultWeather)}' \
+      --replace-fail '${entry "Look" "String" "auto"}' \
+                     '${entry "Look" "String" defaultLook}'
+
+    # tlonix-sky, and the key that says "world next".
+    worlds=$(node -e 'console.log(JSON.parse(require("fs").readFileSync("built/qml/registry.json")).worlds.map((w) => w.id).join(" "))')
+    substitute ${./tlonix-sky.sh} tlonix-sky \
+      --subst-var-by shell ${runtimeShell} \
+      --subst-var-by id ${meta'.Id} \
+      --subst-var-by worlds "$worlds"
 
     runHook postBuild
   '';
@@ -99,16 +122,32 @@ stdenvNoCC.mkDerivation {
     # The same table, for programs that are not QML (the colour scheme switcher).
     cp zones.json $out/share/tlonix/zones.json
 
+    install -Dm755 tlonix-sky $out/bin/tlonix-sky
+    # Plasma reads this folder for keys that work everywhere (System Settings,
+    # Shortcuts, shows it and lets a person change the key).
+    mkdir -p $out/share/kglobalaccel
+    cat > $out/share/kglobalaccel/${meta'.Id}.desktop <<EOF
+    [Desktop Entry]
+    Type=Application
+    Name=Another World
+    Comment=Go to the next World under the Tlonix Sky
+    Exec=$out/bin/tlonix-sky world next
+    Icon=preferences-desktop-wallpaper
+    StartupNotify=false
+    X-KDE-Shortcuts=Meta+Shift+W
+    EOF
+
     runHook postInstall
   '';
 
   passthru = {
     pluginId = meta'.Id;
-    inherit defaultLocation defaultWeather;
+    inherit defaultLocation defaultWeather defaultLook;
   };
 
   meta = {
     description = "The real sky over you as a Plasma 6 wallpaper: sun, moon, stars and weather, and under it a World";
+    mainProgram = "tlonix-sky";
     homepage = meta'.Website;
     platforms = lib.platforms.linux;
   };

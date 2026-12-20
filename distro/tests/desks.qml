@@ -4,7 +4,9 @@
 // this adds a line every five seconds and, at the end, how many desktops were
 // ever measuring at the same moment (it has to be one) and how each ended.
 //   qml desks.qml -- <World> <weather|-> <seconds> <desktops> <width> <height> [busy seconds] [card|none]
-// It ends after <seconds>, or sooner once every desktop is held still.
+// It ends after <seconds>, or sooner once every desktop has its verdict (the
+// look Calm, because the World came too slowly twice; or Still, for want of a
+// graphics card).
 // "busy seconds" keeps the graphics card and the main thread occupied for
 // that long, as a starting shell does. "card" and "none" tell the wallpaper
 // that there is a graphics card, or none, instead of letting it look.
@@ -60,7 +62,7 @@ QtObject {
         interval: 100; running: true; repeat: true
         onTriggered: { let n = 0; for (const w of top.wins) if (w.sky.probing) n += 1; if (n > top.atOnce) top.atOnce = n; }
     }
-    function state(w) { return "tier " + w.sky.tier + ", " + w.sky.fps + " asked" + (w.sky.cardless ? ", NO GRAPHICS CARD" : w.sky.held ? ", HELD STILL" : w.sky.still ? ", resting" : "") + (w.sky.probing ? ", measuring" : ""); }
+    function state(w) { return "tier " + w.sky.tier + ", " + w.sky.fps + " asked, look " + w.sky.lookNow + (w.sky.cardless ? ", NO GRAPHICS CARD" : w.sky.held ? ", CALM BY VERDICT" : w.sky.resting ? ", resting" : "") + (w.sky.probing ? ", measuring" : ""); }
     property var clock: Timer {
         interval: 5000; running: true; repeat: true
         onTriggered: {

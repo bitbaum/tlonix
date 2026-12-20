@@ -95,8 +95,10 @@ jobs:
             ".#checks.${{ matrix.system }}.own-folders" \
             ".#checks.${{ matrix.system }}.worlds" \
             ".#checks.${{ matrix.system }}.desks" \
+            ".#checks.${{ matrix.system }}.travel" \
             ".#checks.${{ matrix.system }}.preview" --no-link
           nix build ".#checks.${{ matrix.system }}.preview" -o preview
+          nix build ".#checks.${{ matrix.system }}.travel" -o travel
           nix build .#sky-plasmoid -o plasmoid
           # The measured numbers the README quotes.
           cat "$(nix build ".#checks.${{ matrix.system }}.astro" --no-link --print-out-paths)"
@@ -107,6 +109,8 @@ jobs:
           # What the wallpaper wrote: three desktops measured, one too large to move, one with no graphics card.
           desks="$(nix build ".#checks.${{ matrix.system }}.desks" --no-link --print-out-paths)"
           grep -h "^Tlonix Sky: \|^DESKS [me]" "$desks/small" "$desks/large" "$desks/none" | grep -v "the shader is running"
+          # The way to another World, each of its three ways: the steps, and that no picture on the way was dark.
+          grep -h "^TRAVEL \|^Tlonix Sky: from \|pictures on the way" travel/log
 
       # The command a person on another distribution types, run on one.
       - name: Install the sky for this user, as a stranger would
@@ -141,6 +145,7 @@ jobs:
           name: sky-${{ matrix.system }}
           path: |
             preview/*.png
+            travel/*.png
             plasmoid/*.tar.gz
           if-no-files-found: ignore
           retention-days: 30

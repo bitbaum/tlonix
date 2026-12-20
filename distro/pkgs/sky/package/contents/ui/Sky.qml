@@ -7,12 +7,22 @@
 // only network call this wallpaper makes, and the only thing it sends is the
 // place rounded to 0.1 degree (a cell about eleven kilometres wide).
 //
+// How much of it moves is the look: Full (everything alive), Calm (the World
+// is a picture, drawn again when the sky has changed; the sky over it stays
+// alive, slowly), Still (one picture, made again every few minutes). Asked for
+// by name, or chosen by what this computer has shown it can draw ("auto").
+//
+// Another World is one step away: the emblem answers the pointer, and a click
+// on it, a key, or a word to Virgil goes there, through the emblem's own
+// circles.
+//
 // The drawing is three passes, each kept as a picture and drawn again only
 // when something it shows has changed:
 //   skyFx   -> skyOut    the sky (shaders/sky.frag.qsb), with the named stars and the molecules over it
 //   bakeFx  -> bakeOut   what a World works out once a day (the Neuron forest grows its trees)
 //   worldFx -> worldOut  the World, which sees the sky behind it (water mirrors it)
 //   veilFx  -> veilOut   rain and snow, falling in front of everything
+//   ghost, portal        on the way to another World only: the World that was, and the rings (shaders/portal.frag.qsb)
 // All of them take their light from one description of the sky (SkyState.js),
 // so the World's shadows fall away from the Sun that is drawn.
 import QtQuick
@@ -42,7 +52,21 @@ Item {
     property string forceWeather: ""
     property string forceVisitor: ""
     // Which World: "today" (the day's, by lot), a World's id, or "none" (the sky alone).
+    // ("auto" and "drawn" say the same as "today" and "none": Virgil's words for them.)
     property string world: "today"
+    // How much moves: "full", "calm", "still", or "auto" (chosen by what this computer has shown).
+    property string look: "auto"
+    // false: the emblem is not drawn (and is no door; the other ways to another World remain).
+    property bool emblemOn: true
+    // The pointer rests on the emblem. Whoever can see the pointer says so
+    // (main.qml: the wallpaper itself lies under the desktop's icons and cannot).
+    property bool hovered: false
+    // A new World is travelled to. false: it simply stands there (previews).
+    property bool travels: at === null
+    // Previews: stop the journey at this point of it (0 .. 1) and stay there.
+    property real ringHold: -1
+    // Somebody asked for the next World here (a click on the emblem). The answer is to set `world`.
+    signal wished(string what)
     // How finely the World is drawn: 0, 1 or 2; -1 measures this computer and chooses.
     property int quality: -1
     // Is there a graphics card? null: look for one (Card.qml); true or false: told (the checks).
@@ -60,10 +84,24 @@ Item {
     readonly property var worlds: Registry.REGISTRY.worlds
     function byId(id) { for (let i = 0; i < worlds.length; i++) if (worlds[i].id === id) return worlds[i]; return null; }
     readonly property int utcDay: Math.floor(now.getTime() / 86400000)
-    readonly property var entry: world === "none" ? null : (byId(world) || Today.worldOfDay(new Date(utcDay * 86400000), worlds))
+    readonly property var todays: Today.worldOfDay(new Date(utcDay * 86400000), worlds)
+    // The World that is wanted, and the World that stands: between the two
+    // lies the way there (below, "the way to another World").
+    readonly property var wanted: world === "none" || world === "drawn" ? null : (byId(world) || todays)
+    property var entry: null
     // The sky alone keeps a low horizon; the sky shader mirrors itself under it, as still water would.
     readonly property var alone: ({ horizon: 0.12, fov: 0.42, safe: [[0.07, 0.1], [0.62, 0.1]] })
-    readonly property var comp: entry ? (height > width ? entry.composition.portrait : entry.composition.landscape) : alone
+    // Where the World that stands is composed, and where the eye is now: just
+    // after stepping through, it still looks where it looked in the World
+    // before, and settles (`settle` goes from 0 to 1).
+    readonly property var compThere: entry ? (height > width ? entry.composition.portrait : entry.composition.landscape) : alone
+    property var compFrom: null
+    property real settle: 1
+    readonly property var comp: {
+        if (settle >= 1 || !compFrom) return compThere;
+        const e = settle * settle * (3 - 2 * settle);
+        return { horizon: compFrom.horizon + (compThere.horizon - compFrom.horizon) * e, fov: compFrom.fov + (compThere.fov - compFrom.fov) * e, safe: compThere.safe };
+    }
     readonly property real aspect: width / Math.max(1, height)
 
     // ── sun & moon (astro.js: checked against an ephemeris by the build) ──
@@ -132,7 +170,7 @@ Item {
     })
     readonly property var u: SkyState.uniformsFrom(skyState, { aspect: aspect, fov: comp.fov, horizon: comp.horizon })
     onUChanged: applyAll()
-    Component.onCompleted: { desk = Desks.join(); applyAll(); spot = wantedSpot; newWorld(); }
+    Component.onCompleted: { desk = Desks.join(); entry = wanted; asked = world; begun = true; applyAll(); spot = wantedSpot; rehome(); newWorld(); sayLook(); }
     function applyAll() {
         skyFx.apply(u);
         for (const pass of [bakeFx, worldFx, veilFx, probeFx]) if (pass.item) pass.item.apply(u);
@@ -145,17 +183,24 @@ Item {
     // moves no faster than it is needed: thirty times a second while rain or
     // snow falls, twenty in a strong wind, and in calm weather only as often
     // as the World's own slow motion asks (each World says how few frames a
-    // second that is: calmFps; four at least while a molecule is turning). Not at all when motion is switched off, or
-    // when this computer cannot draw the World at any pace (`still`): then one
-    // frame is drawn each time the sky itself has moved on.
+    // second that is: calmFps; four at least while a molecule is turning). That is the look Full.
+    //
+    // Calm: the World is not moved at all. It is drawn once, and again when
+    // the sky has changed (once a minute, and with the weather); only the sky
+    // above it keeps its clock, twice a second, and rain and snow fall fifteen
+    // times a second. Still: no clock; one picture, made again every five
+    // minutes. Motion switched off (reduced motion) is a picture too, made
+    // again three times a minute.
     readonly property bool falling: rain > 0 || snow > 0
     readonly property real calmFps: entry ? entry.calmFps : 4
     readonly property real wantedFps: falling ? 30 : weatherNow.wind >= 0.5 ? Math.max(20, calmFps) : Math.max(calmFps, molecules.count ? 4 : 0)
+    readonly property real skyFps: falling ? 15 : weatherNow.wind >= 0.5 ? 8 : molecules.count ? 4 : 2
     // Fast weather: drawn so often that every desktop's share of the graphics card counts.
     readonly property bool fast: wantedFps >= 15
-    // While measuring: thirty. Otherwise what the weather asks for, and no more than this computer has shown it can draw (below).
-    readonly property real fps: probing ? 30 : Math.min(wantedFps, pace)
-    readonly property bool moving: animate && visible && !parked
+    // While measuring, and while the eye settles in a new World: thirty. Otherwise what the weather
+    // asks for, and no more than this computer has shown it can draw (below).
+    readonly property real fps: probing ? 30 : settling ? Math.min(30, pace) : worldLive ? Math.min(wantedFps, pace) : skyFps
+    readonly property bool moving: animate && visible && lookNow !== "still"
     // Seconds since midnight UTC, from the real clock, so motion keeps its
     // true pace however unevenly frames arrive. Previews fix it.
     property real wall: Date.now() / 1000
@@ -167,8 +212,9 @@ Item {
         onTriggered: sky.wall = Date.now() / 1000
     }
     // The sky itself turns slowly: three looks a minute follow the Sun closely
-    // enough, and one every two minutes where each look is costly.
-    Timer { interval: (sky.parked ? 120 : 20) * 1000; running: !sky.at; repeat: true; onTriggered: sky.now = new Date() }
+    // enough; one a minute where each is a new picture of the World (Calm),
+    // one every five where nothing else is ever drawn (Still).
+    Timer { interval: (sky.lookNow === "still" ? 300 : sky.resting ? 120 : sky.lookNow === "calm" ? 60 : 20) * 1000; running: !sky.at; repeat: true; onTriggered: sky.now = new Date() }
     // A World's clock starts again every hour (its motion is made to close on
     // itself there), which keeps its arithmetic exact. The sky's clouds drift
     // on the whole day's clock.
@@ -207,32 +253,58 @@ Item {
     // these two steps together (desks.js): it is one graphics card and one
     // weather.
     //
-    // No graphics card: no measuring. A computer that draws with its processor
-    // could often move the World, and would do little else; it is held still
-    // from the start (Card.qml), unless a size was chosen by hand.
+    // The look, when it is left to this ("auto"), follows from the same
+    // counting. Full, as long as the World comes. No graphics card: Still, from
+    // the start and without measuring (Card.qml): a computer that draws with
+    // its processor could often move the World, and would do little else.
+    // (Unless a size was chosen by hand: then it is taken at its word.)
     //
-    // Held still, the last resort: only when the World cannot be drawn four
-    // times a second at the lowest tier, or every drawing there takes more
-    // than a tenth of a second. Even then it
-    // first rests for a minute and is measured again, and only if that fails
-    // too is it held still: one bad moment is not a verdict. A World held
-    // still is measured again after five minutes, then every fifteen, and when
-    // the weather changes. In the same rhythm a World that stepped down asks
-    // for more again: a faster pace by trying it, a finer tier by measuring it
-    // out of sight.
+    // Calm, the last resort of a computer that has a graphics card: only when
+    // the World cannot be drawn four times a second at the lowest tier, or
+    // every drawing there takes more than a tenth of a second. Even then it
+    // first rests for a minute (as a picture, under a sky that goes on) and is
+    // measured again, and only if that fails too is the look Calm: one bad
+    // moment is not a verdict. A World in Calm by this verdict is measured
+    // again after five minutes, then every fifteen, and when the weather
+    // changes. In the same rhythm a World that stepped down asks for more
+    // again: a faster pace by trying it, a finer tier by measuring it out of
+    // sight.
+    //
+    // A look asked for by name is kept whatever is counted. Full is still
+    // measured, for its tier and its pace; if the World comes too slowly even
+    // so, the journal says it once and the World goes on as asked.
     //
     // Every outcome is written to the journal with the numbers it rests on.
     property int autoTier: 1            // what this desktop's own measurement allows
     property int fastTier: 2            // desks.js, mirrored: what fast weather allows, on every desktop
     property int pace: 30               // desks.js, mirrored: frames a second at most
-    property bool still: false          // not moving: resting, or held
-    // No graphics card at all: the World is not moved and nothing is measured, unless a size was chosen by hand.
+    property bool resting: false        // the World came too slowly and is not moved: for a minute, or (held) by verdict
+    // No graphics card at all: nothing is moved and nothing is measured, unless a look or a size was chosen by hand.
     Loader { id: card; source: sky.graphicsCard === null ? "Card.qml" : "" }
     readonly property bool software: graphicsCard === false || (graphicsCard === null && card.status === Loader.Ready && card.item.known && !card.item.found)
-    readonly property bool cardless: software && quality < 0 && animate && !at
-    readonly property bool parked: still || cardless
-    onCardlessChanged: if (cardless) console.info("Tlonix Sky: this computer has no graphics card (none is listed in /sys/class/drm), so the World is held still. To move it all the same, choose a Detail other than Automatic in the wallpaper's settings")
+    readonly property bool choosing: look !== "full" && look !== "calm" && look !== "still"
+    readonly property bool cardless: software && choosing && quality < 0 && animate && !at
+    onCardlessChanged: if (cardless) console.info("Tlonix Sky: this computer has no graphics card (none is listed in /sys/class/drm), so the look is Still: one picture, made again every five minutes. To have it move all the same, choose the look Calm or Full in the wallpaper's settings")
     property bool held: false           // the verdict: two measurements a minute apart both failed
+    property bool insisted: false       // Full was asked for by name and the World came too slowly: said once, not judged again
+    // The look there is now.
+    readonly property string lookNow: !choosing ? look : cardless ? "still" : resting ? "calm" : "full"
+    readonly property bool worldLive: lookNow === "full"
+    readonly property string lookWhy: !choosing ? "as asked" : cardless ? "no graphics card" : held ? "the World came too slowly, twice" : resting ? "the World came too slowly; measured again in a minute" : "the World comes as often as it is asked for"
+    // Still being looked for (the list of graphics cards comes a moment after the wallpaper): nothing is said of the look until then.
+    readonly property bool cardSought: graphicsCard === null && card.status === Loader.Loading || (card.status === Loader.Ready && !card.item.known)
+    onCardSoughtChanged: sayLook()
+    function sayLook() {
+        if (!begun || at || (choosing && cardSought)) return;
+        Desks.shows(desk, lookNow, lookWhy);
+        if (lookNow === said) return;
+        said = lookNow;
+        console.info("Tlonix Sky: the look is " + { full: "Full", calm: "Calm", still: "Still" }[lookNow] + " (" + (choosing ? "chosen here: " : "") + lookWhy + "; " + (entry ? entry.id : "no World") + " on " + Screen.name + ")");
+    }
+    property string said: ""
+    onLookNowChanged: { sayLook(); mark = null; bad = 0; redraw(); }
+    onLookWhyChanged: sayLook()
+    onLookChanged: { insisted = false; if (resting && !choosing) { again.stop(); resting = false; held = false; } newWorld(); }
     // Rain and snow hide fine detail and are drawn often: never at the full size then.
     readonly property int tier: quality >= 0 ? Math.min(2, quality) : Math.min(autoTier, fast ? Math.min(falling ? 1 : 2, fastTier) : 2)
     readonly property int ceiling: !entry ? 0 : Math.min(entry.tier, falling ? 1 : 2)
@@ -269,6 +341,7 @@ Item {
     property real failedAt: 0
     property int verdicts: 0
     property int retries: 0
+    property bool judged: false         // this computer has been measured once: the next World starts from what it showed
     property bool trying: false         // a faster pace is on trial
     property int triedPace: 0
     function median(a) { const s = a.slice().sort((x, y) => x - y); return s[s.length >> 1]; }
@@ -305,8 +378,8 @@ Item {
     }
     function setPace(fps) { Desks.setPace(fps, Date.now()); shared(); }
     // Ask for a measurement: of the tier that is drawn, or (finer) of the next one up.
-    function look(finer) {
-        if (!entry || !animate || quality >= 0 || at || probing) return;
+    function measure(finer) {
+        if (!entry || !animate || !worldLive || quality >= 0 || at || probing) return;
         wantFiner = finer; wantedAt = Date.now(); wanting = true;
     }
     function even() {
@@ -334,14 +407,20 @@ Item {
         const now = Date.now();
         if (probing) endLook();
         wanting = false; mark = null; bad = 0; six = []; sixes = 0;
+        if (!choosing) {
+            // Full by name: it stays. Said once; the look Calm is what would suit this computer.
+            insisted = true;
+            console.info("Tlonix Sky: this computer draws the World too slowly to move it well; it goes on moving, because the look Full was asked for. Calm would suit it better " + what);
+            return;
+        }
         fails += 1;
         if (fails === 1) failedAt = now;
-        still = true;
+        resting = true;
         Desks.changed(now);
         if (fails >= 2 && now - failedAt >= 60000) {
             const wait = verdicts === 0 ? 5 : 15;
             held = true; verdicts += 1;
-            console.info("Tlonix Sky: this computer draws the World too slowly to move it; it is held still " + what + ". Measured again in " + wait + " minutes");
+            console.info("Tlonix Sky: this computer draws the World too slowly to move it; the look becomes Calm, the World a picture under a sky that goes on " + what + ". Measured again in " + wait + " minutes");
             again.interval = wait * 60000;
         } else {
             console.info("Tlonix Sky: the World came too slowly; it rests for a minute and is measured again " + what);
@@ -353,6 +432,7 @@ Item {
     function watch() {
         const now = Date.now();
         shared();
+        if (insisted) return;
         if (probing) probeStep(now);
         else if (wanting) tryLook(now);
         else guard(now);
@@ -367,7 +447,7 @@ Item {
         const got = (drawn - mark.drawn) * 1000 / (now - mark.at), nothing = seenFrames === mark.frames;
         const finer = asking > tier, plain = asking === 0, wanted = plain ? 4 : finer ? 27 : 22;
         const what = told(perSecond(got), 30, wanted, plain ? "drawn as it is" : "drawn twice over");
-        if (nothing) { const f = wantFiner; endLook(); look(f); return; }      // covered meanwhile: ask again when frames come
+        if (nothing) { const f = wantFiner; endLook(); measure(f); return; }      // covered meanwhile: ask again when frames come
         if (finer) {
             endLook();
             if (got < wanted) console.info("Tlonix Sky: tier " + asking + " would still be too slow, the World stays at tier " + tier + " " + what);
@@ -375,13 +455,14 @@ Item {
             passed();
         } else if (got >= wanted) {
             console.info("Tlonix Sky: the World keeps tier " + tier + " " + what);
+            judged = true;
             endLook();
             passed();
         } else if (!plain && !doubt) {
             // Too slow, once: something else may have been in the way for a moment. Count again before stepping down.
             doubt = true; mark = null; probeBegan = now; Desks.take(desk, now);
         } else if (!plain) {
-            setTier(tier - 1);
+            setTier(tier - 1); judged = true;
             console.info("Tlonix Sky: the World is drawn at tier " + tier + " " + what + ", counted twice");
             asking = tier; doubt = false; mark = null; probeBegan = now; Desks.take(desk, now);    // and measured again there
         } else failed(what);
@@ -407,7 +488,7 @@ Item {
     }
     Connections {
         target: sky.Window.window
-        enabled: sky.moving && sky.quality < 0 && !sky.at && sky.entry !== null
+        enabled: sky.moving && sky.worldLive && sky.quality < 0 && !sky.at && sky.entry !== null
         function onBeforeRendering() { if (!sky.frameBegan) sky.frameBegan = Date.now(); }
         function onFrameSwapped() {
             const now = Date.now(), took = sky.frameBegan ? now - sky.frameBegan : 0;
@@ -416,7 +497,7 @@ Item {
             Desks.drew(sky.desk, now);
             sky.shared();
             sky.seenFrames += 1;
-            if (sky.seenFrames <= 3 || !sky.settled) return;    // the first frames carry a shader's compilation, and a starting shell is not judged
+            if (sky.seenFrames <= 3 || !sky.settled || sky.insisted || sky.phase !== "") return;    // the first frames carry a shader's compilation; a starting shell is not judged, nor a journey
             sky.recent.push(took);
             if (sky.recent.length > 6) sky.recent.shift();
             // Was this frame a drawing of the World, or one of Qt's empty ones (it shows each drawing twice)?
@@ -441,17 +522,17 @@ Item {
             } else sky.failed(what);
         }
     }
-    Timer { interval: 500; running: sky.moving && sky.settled && sky.quality < 0 && !sky.at && sky.entry !== null; repeat: true; onTriggered: sky.watch() }
+    Timer { interval: 500; running: sky.moving && sky.worldLive && sky.settled && sky.phase === "" && sky.quality < 0 && !sky.at && sky.entry !== null; repeat: true; onTriggered: sky.watch() }
     // After a rest, or a while after a verdict or a step down: measure again, or ask for more.
     Timer {
         id: again
         onTriggered: {
             const now = Date.now();
-            if (sky.still) {
+            if (sky.resting) {
                 well.restart();
-                sky.still = false; sky.held = false; sky.seenFrames = 0; sky.recent = []; sky.six = []; sky.sixes = 0; sky.mark = null; sky.bad = 0;
+                sky.resting = false; sky.held = false; sky.seenFrames = 0; sky.recent = []; sky.six = []; sky.sixes = 0; sky.mark = null; sky.bad = 0;
                 Desks.changed(now);
-                sky.look(false);
+                sky.measure(false);
             } else if (sky.trying && sky.pace < sky.triedPace) {
                 // Another desktop's count gave the faster pace up again.
                 sky.trying = false; sky.retries = 1; sky.askLater();
@@ -462,32 +543,34 @@ Item {
                 console.info("Tlonix Sky: trying " + sky.pace + " times a second again " + sky.told("", 0, "", ""));
                 sky.trying = true; sky.triedPace = sky.pace;
                 again.interval = 30000; again.restart();
-            } else if (sky.tier < sky.ceiling && (sky.trying || Desks.mayTry(now))) { sky.trying = false; sky.look(true); }
+            } else if (sky.tier < sky.ceiling && (sky.trying || Desks.mayTry(now))) { sky.trying = false; sky.measure(true); }
             else { sky.trying = false; sky.askLater(); }
         }
     }
     // A World that has moved for two minutes since it last rested has a clean slate again.
-    Timer { id: well; interval: 120000; onTriggered: if (!sky.still) { sky.fails = 0; sky.verdicts = 0; } }
+    Timer { id: well; interval: 120000; onTriggered: if (!sky.resting) { sky.fails = 0; sky.verdicts = 0; } }
     function newWorld() {
         if (probing) endLook();
         again.stop(); well.stop(); verdicts = 0;
-        autoTier = entry ? entry.tier : 1;
-        still = false; held = false; settled = false; wanting = false; uneven = false;
+        // A World begins at the tier it names; one arrived at from another World, no finer than this
+        // computer drew that one (it asks for more itself, in five minutes).
+        autoTier = entry ? (judged ? Math.min(entry.tier, autoTier) : entry.tier) : 1;
+        resting = false; held = false; settled = false; wanting = false; uneven = false; insisted = false;
         fails = 0; retries = 0; trying = false; seenFrames = 0; bad = 0; recent = []; six = []; sixes = 0; mark = null;
         // A moment after a World appears (its shader compiled, its first frame drawn); after the
         // shell's own start, which is longer; and each screen a little after the one before it.
         firstLook.interval = Math.max(3000, 25000 - (Date.now() - started)) + 4000 * screenNumber;
         firstLook.restart();
     }
-    onEntryChanged: newWorld()
-    onQualityChanged: newWorld()
+    onEntryChanged: if (begun) newWorld()
+    onQualityChanged: { judged = false; newWorld(); }
     onFastChanged: {
         mark = null; bad = 0; retries = 0;
-        // Other weather, other cost: a World held still is measured soon, one drawn coarsely or seldom asks for more.
+        // Other weather, other cost: a World that is a picture by verdict is measured soon, one drawn coarsely or seldom asks for more.
         if (held) { again.interval = 3000; again.restart(); }
-        else if (!still && settled) askLater();
+        else if (!resting && settled) askLater();
     }
-    Timer { id: firstLook; onTriggered: { sky.settled = true; sky.look(false); } }
+    Timer { id: firstLook; onTriggered: { if (sky.phase !== "") { interval = 3000; restart(); return; } sky.settled = true; sky.measure(false); } }
     Component.onDestruction: Desks.leave(desk)
 
     // ── underneath: if no shader can run, the hour's colour remains ──────
@@ -625,7 +708,10 @@ Item {
             }
         }
     }
-    ShaderEffectSource { id: skyOut; anchors.fill: parent; sourceItem: skyStage; hideSource: true; live: true }
+    // What is seen, in its order: the sky, the World, the rain, whoever flies past.
+    // (One item, so that on the way to another World it can be kept as one picture.)
+    Item { id: scene; anchors.fill: parent }
+    ShaderEffectSource { id: skyOut; parent: scene; anchors.fill: parent; sourceItem: skyStage; hideSource: true; live: true }
 
     // ── the World ───────────────────────────────────────────────────────
     // Each pass is there only while it has something to draw.
@@ -651,7 +737,7 @@ Item {
         sourceItem: bakeFx.item ? bakeFx.item : nothing
         textureSize: Qt.size(width, height)
         live: false                    // once a day: when the seed changes
-        onScheduledUpdateCompleted: sky.redraw()
+        onScheduledUpdateCompleted: { sky.bakedThen = true; sky.redraw(); }
         mipmap: true
         format: ShaderEffectSource.RGBA16F
         wrapMode: sky.entry && sky.entry.bake && sky.entry.bake.wrap === "repeat" ? ShaderEffectSource.Repeat : ShaderEffectSource.ClampToEdge
@@ -678,8 +764,10 @@ Item {
     }
     ShaderEffectSource {
         id: worldOut
+        parent: scene; z: 1
         anchors.fill: parent
-        visible: worldFx.item !== null && worldFx.item.status !== ShaderEffect.Error
+        // (Not while the rings show it: they draw it themselves, beside the World that was.)
+        visible: worldFx.item !== null && worldFx.item.status !== ShaderEffect.Error && !(sky.how === "through" && (sky.phase === "arriving" || sky.phase === "rings"))
         sourceItem: worldFx.item ? worldFx.item : nothing
         hideSource: worldFx.item !== null
         live: false
@@ -704,6 +792,7 @@ Item {
     }
     ShaderEffectSource {
         id: veilOut
+        parent: scene; z: 3
         anchors.fill: parent
         visible: veilFx.item !== null
         sourceItem: veilFx.item ? veilFx.item : nothing
@@ -713,14 +802,23 @@ Item {
         textureSize: Qt.size(Math.max(2, Math.round(width * sky.dpr)), Math.max(2, Math.round(height * sky.dpr)))
         onTextureSizeChanged: sky.redraw()
     }
+    // Everything again: the sky has changed, or a size, or a shader has arrived.
     function redraw() {
         worldOut.scheduleUpdate();
         if (veilFx.item) veilOut.scheduleUpdate();
         if (probeFx.item) probeOut.scheduleUpdate();
     }
-    onWorldTimeChanged: redraw()
+    // The clock has moved on. Full: the World again. Calm: only what falls
+    // (the sky, which is not kept as a picture of its own, follows by itself).
+    onWorldTimeChanged: {
+        if (settling) settle = Math.min(1, (wall - settleBegan) / settleSeconds);
+        if (worldLive || probing || settling) redraw();
+        else if (veilFx.item) veilOut.scheduleUpdate();
+        if (settling && settle >= 1) landed();
+    }
 
     Visitors {
+        parent: scene; z: 4
         anchors.fill: parent
         sunElev: sky.sun.elev
         calm: sky.rain === 0 && sky.snow === 0 && sky.fog === 0
@@ -743,8 +841,16 @@ Item {
     property int spot: 0
     // (Not while the desktop is still finding its size: then it simply is where it belongs.)
     property bool ready: false
-    Timer { interval: 2000; running: true; onTriggered: sky.ready = true }
-    onWantedSpotChanged: if (ready) changeSpot.restart(); else spot = wantedSpot
+    Timer { interval: 2000; running: true; onTriggered: { sky.ready = true; sky.sayDoor(); } }
+    // Where the door is, for the journal (and for whoever has to find it without eyes: the checks).
+    function sayDoor() {
+        if (at || !emblemOn || spot < 0 || width < 2) return;
+        console.info("Tlonix Sky: the emblem, the door to the next World, is at " + Math.round(emblem.x + emblem.size / 2) + "," + Math.round(emblem.y + emblem.size / 2) + " of " + Math.round(width) + "x" + Math.round(height) + ", " + Math.round(emblem.size) + " wide (on " + Screen.name + ")");
+    }
+    onWantedSpotChanged: if (phase !== "") return; else if (ready) changeSpot.restart(); else spot = wantedSpot
+    function rehome() { const safe = compThere.safe; emblem.home = safe[Math.max(0, Math.min(safe.length - 1, spot))]; }
+    onSpotChanged: if (phase === "") rehome()
+    onCompThereChanged: if (phase === "") rehome()
     // Out, across, in: it is never seen travelling.
     SequentialAnimation {
         id: changeSpot
@@ -752,23 +858,263 @@ Item {
         ScriptAction { script: sky.spot = sky.wantedSpot }
         NumberAnimation { target: emblem; property: "shown"; to: 1; duration: sky.moving ? 6000 : 0 }
     }
+    // It is also the door to the other Worlds. When the pointer rests on it, it
+    // answers, quietly: it grows clearer, turns a quarter of the way round, and
+    // a little moon gold gathers behind it. A click goes through (travel, below).
+    // Where it is and how big, for whoever watches the pointer.
+    readonly property rect door: emblemOn && spot >= 0 && phase === "" ? Qt.rect(emblem.x, emblem.y, emblem.size, emblem.size) : Qt.rect(0, 0, 0, 0)
+    property real warmth: (hovered && phase === "") || phase === "calling" ? 1 : 0
+    Behavior on warmth { NumberAnimation { duration: sky.animate ? 900 : 0; easing.type: Easing.InOutSine } }
+    // And when it is called (a click, the key, a word): at once, a little brighter still, so the wish is seen to be heard.
+    property real called: 0
+    NumberAnimation { id: calling; target: sky; property: "called"; from: 0; to: 1; duration: 180; easing.type: Easing.OutQuad }
+    Timer { id: heard; interval: 200; onTriggered: sky.leave() }
+    // The gold behind it: nothing unless the pointer is there. (Its own item: it fades on while the rings already grow.)
+    Shape {
+        x: emblem.x + emblem.size / 2 - width / 2; y: emblem.y + emblem.size / 2 - height / 2
+        width: emblem.size * 3.2; height: width
+        visible: sky.emblemOn && sky.spot >= 0 && opacity > 0.004
+        opacity: sky.warmth
+        ShapePath {
+            strokeColor: "transparent"
+            fillGradient: RadialGradient {
+                centerX: emblem.size * 1.6; centerY: emblem.size * 1.6; focalX: centerX; focalY: centerY
+                centerRadius: emblem.size * 1.6
+                // A bell, so that it has no rim: it thins out into the sky.
+                GradientStop { position: 0.0; color: Qt.rgba(0.910, 0.753, 0.478, 0.30) }
+                GradientStop { position: 0.2; color: Qt.rgba(0.910, 0.753, 0.478, 0.215) }
+                GradientStop { position: 0.4; color: Qt.rgba(0.910, 0.753, 0.478, 0.11) }
+                GradientStop { position: 0.6; color: Qt.rgba(0.910, 0.753, 0.478, 0.042) }
+                GradientStop { position: 0.8; color: Qt.rgba(0.910, 0.753, 0.478, 0.011) }
+                GradientStop { position: 1.0; color: Qt.rgba(0.910, 0.753, 0.478, 0.0) }
+            }
+            PathAngleArc { centerX: emblem.size * 1.6; centerY: emblem.size * 1.6; radiusX: emblem.size * 1.6; radiusY: emblem.size * 1.6; startAngle: 0; sweepAngle: 360 }
+        }
+    }
+    property real quarter: 0
+    NumberAnimation { id: quarterTurn; target: sky; property: "quarter"; duration: 2600; easing.type: Easing.InOutSine }
+    onHoveredChanged: if (hovered && animate && phase === "") { quarterTurn.stop(); quarterTurn.from = quarter; quarterTurn.to = Math.ceil((quarter + 1) / 90) * 90; quarterTurn.start(); }
     Item {
         id: emblem
         readonly property real size: sky.shortSide * 0.065
         property real shown: 1
-        readonly property var home: sky.comp.safe[Math.max(0, Math.min(sky.comp.safe.length - 1, sky.spot))]
+        // Its place, as fractions of the screen. It keeps the old World's place until a journey is over (rehome):
+        // the rings start where it stood. (With nowhere to stand, the Sun and the Moon in both places, they start from the first.)
+        property var home: [0.06, 0.1]
         readonly property real c: sky.life + sky.dayIndex * 1000
+        readonly property real turned: -sky.life * 1.5 - sky.quarter    // one turn in four minutes: slow enough to step with the World's own frames
+        readonly property real faint: 0.16 + 0.09 * Math.sin(c * 0.0029) * Math.sin(c * 0.00091 + 1.3)
         width: size; height: size
-        visible: sky.spot >= 0 && opacity > 0.004
+        visible: sky.emblemOn && sky.spot >= 0 && opacity > 0.004 && sky.phase !== "rings"
         x: home[0] * sky.width + 0.012 * sky.shortSide * Math.sin(c * 0.0021 + 1.0)
         y: home[1] * sky.height + 0.010 * sky.shortSide * Math.sin(c * 0.0013 + 2.0)
-        opacity: shown * (0.14 + 0.11 * Math.sin(c * 0.0029) * Math.sin(c * 0.00091 + 1.3))
+        opacity: shown * Math.min(0.9, faint + (0.62 - faint) * sky.warmth + 0.3 * sky.called)
         Image {
             anchors.fill: parent
             source: "../art/emblem.svg"
             sourceSize: Qt.size(emblem.size * 2, emblem.size * 2)
             smooth: true; mipmap: true
-            rotation: -sky.life * 1.5        // one turn in four minutes: slow enough to step with the World's own frames
+            rotation: emblem.turned
+        }
+    }
+
+    // ── the way to another World ────────────────────────────────────────
+    // `wanted` is where to be, `entry` is where we are. When they differ:
+    //
+    //   calling    a fifth of a second: the emblem brightens, so the wish is
+    //              seen to be heard before anything has to be made ready
+    //   leaving    a picture is taken of what stands (ghost), one frame
+    //   arriving   the new World's shader is set, and its first frames are
+    //              drawn out of sight, behind that picture
+    //              (a World's shader, the first time it is ever used on a
+    //              computer, takes a second or two to make ready)
+    //   rings      1.5 seconds: the emblem's circles grow from where it stood
+    //              until they hold the screen, and the new World shows through
+    //              them (portal). Or, where that is too much: fading, a plain
+    //              cross-fade
+    //   settling   the eye, which stepped through looking where it had looked,
+    //              turns to where the new World is composed, in three seconds
+    //
+    // How, by what the computer and the person allow:
+    //   through  the look Full, on a computer that keeps twenty frames a second:
+    //            the picture is of the World alone, the sky stays what it was
+    //            and where it was for the whole way (it is the same sky), and
+    //            only afterwards does the horizon move (settling)
+    //   window   the look Calm, or a slower computer: the picture is the whole
+    //            frame, the rings open onto the new one, already in its place
+    //   fade     the look Still, reduced motion, and a World that changed by
+    //            itself at midnight: the whole frame, cross-faded (0.6 s when
+    //            asked for, four when not)
+    // Nothing is ever shown that is not a finished picture: the old one stays
+    // until the new one has been drawn. A wish made on the way is kept, and
+    // followed when this journey ends. The way is timed by the clock on the
+    // wall, not by frames drawn: on a slow computer it has fewer frames, not
+    // more seconds, and a computer that slept wakes up arrived. Whatever
+    // happens (a shader failed, nothing is being drawn because the desktop is
+    // covered), no step of the way lasts longer than eight seconds (thirty,
+    // where it waits for the new World's first drawing): then the new World
+    // simply stands there.
+    property bool begun: false
+    property string asked: ""
+    property string phase: ""
+    property string how: ""
+    property bool wishedFor: false
+    readonly property bool settling: phase === "settling"
+    readonly property real settleSeconds: 3
+    property real settleBegan: 0
+    property real ring: 0
+    property int drawnThen: 0
+    property bool bakedThen: true
+    property var from: null
+    // What the rings start from: where the emblem stood, how it was turned, how strongly it was drawn.
+    property point ringPin: Qt.point(0, 0)
+    property real ringTurn: 0
+    property real ringInk: 0
+    function idOf(e) { return e ? e.id : "none"; }
+    // The World after the one we are going to, as a word for `world`: round the list, and "today" where the day's own World comes up.
+    function next() {
+        if (!wanted) return "today";
+        const n = worlds[(worlds.indexOf(byId(wanted.id)) + 1) % worlds.length];
+        return n.id === todays.id ? "today" : n.id;
+    }
+    onWantedChanged: travel()
+    onPhaseChanged: if (phase === "") patience.stop(); else patience.restart()
+    // The clock stopped on the way (motion was switched off, the look became Still): the eye is simply there.
+    onMovingChanged: if (!moving && settling) { settle = 1; landed(); }
+    function travel() {
+        if (!begun) return;
+        const wish = world !== asked;         // somebody asked; otherwise the day turned
+        if (phase !== "") return;             // on the way: looked at again on landing
+        asked = world;
+        if (idOf(entry) === idOf(wanted)) return;
+        if (!travels || width < 2 || height < 2) { compFrom = null; settle = 1; entry = wanted; return; }
+        how = !animate || lookNow === "still" || !wish ? "fade" : lookNow === "full" && pace >= 20 && !resting ? "through" : "window";
+        fadeTime = wish ? 600 : animate ? 4000 : 600;
+        wishedFor = wish;
+        from = entry;
+        changeSpot.stop(); quarterTurn.stop(); arriving.stop();
+        if (how === "fade" || !emblemOn || spot < 0) { leave(); return; }
+        phase = "calling";
+        calling.restart(); heard.restart();
+    }
+    function leave() {
+        if (phase !== "" && phase !== "calling") return;
+        const on = emblemOn && spot >= 0, turn = emblem.turned * Math.PI / 180, s = emblem.size / 100;
+        // The point the emblem's circles close on, in its own drawing (63.787, 54.673 of 100), where it is on the screen now.
+        const dx = 13.787 * s, dy = 4.673 * s;
+        ringPin = Qt.point(emblem.x + emblem.size / 2 + dx * Math.cos(turn) - dy * Math.sin(turn), emblem.y + emblem.size / 2 + dx * Math.sin(turn) + dy * Math.cos(turn));
+        ringTurn = turn % (2 * Math.PI);
+        ringInk = on ? emblem.opacity : 0;
+        ring = 0;
+        phase = "leaving";
+    }
+    // The picture is taken: now the World may change behind it.
+    function taken() {
+        if (phase !== "leaving") return;
+        compFrom = { horizon: comp.horizon, fov: comp.fov };
+        settle = how === "through" ? 0 : 1;
+        drawnThen = drawn; bakedThen = !(wanted && wanted.bake);
+        phase = "arriving";
+        entry = wanted;
+        if (!entry) arrive.restart();
+    }
+    // The new World has been drawn (twice: the second time with everything it needs in place).
+    onDrawnChanged: if (phase === "arriving" && bakedThen && drawn - drawnThen >= (moving && worldLive ? 2 : 1)) arrive.restart()
+    Timer { id: arrive; interval: 60; onTriggered: sky.open() }
+    function open() {
+        if (phase !== "arriving") return;
+        console.info("Tlonix Sky: from " + idOf(from) + " to " + idOf(entry) + " (" + ({ through: "through the rings", window: "through the rings, the whole frame", fade: "a cross-fade" })[how] + "; on " + Screen.name + ")");
+        stepBegan = Date.now();
+        if (how === "fade") { phase = "fading"; away.duration = Math.min(600, fadeTime); away.restart(); return; }
+        phase = "rings";
+        emblem.shown = 0; called = 0;
+        if (ringHold >= 0) { ring = ringHold; patience.stop(); }      // (a preview's stop on the way: it stays)
+    }
+    // Every frame of the way: how far it is by the clock.
+    property real stepBegan: 0
+    readonly property real ringSeconds: 1.5
+    property real fadeTime: 600
+    property real ghostInk: 1
+    FrameAnimation {
+        running: (sky.phase === "rings" && sky.ringHold < 0) || sky.phase === "fading"
+        onTriggered: {
+            const t = Date.now() - sky.stepBegan;
+            if (sky.phase === "rings") {
+                sky.ring = Math.max(0, Math.min(1, t / (sky.ringSeconds * 1000)));
+                if (sky.ring >= 1) sky.through();
+            } else {
+                const x = Math.max(0, Math.min(1, t / sky.fadeTime));
+                sky.ghostInk = 1 - x * x * (3 - 2 * x);
+                if (x >= 1) sky.through();
+            }
+        }
+    }
+    NumberAnimation { id: away; target: emblem; property: "shown"; to: 0 }
+    // The rings have passed, or the old picture has faded: the new World stands.
+    function through() {
+        if (phase !== "rings" && phase !== "fading") return;
+        if (how === "through" && moving) { settleBegan = wall; phase = "settling"; }
+        else { settle = 1; landed(); }
+    }
+    function landed() {
+        arrive.stop(); away.stop(); calling.stop(); heard.stop();
+        compFrom = null; settle = 1; ghostInk = 1; ring = 0; called = 0; from = null;
+        phase = "";
+        // The emblem comes back where the new World leaves room for it: as slowly as it always comes when the
+        // day turned, sooner when somebody asked (who may want to go on, and has to find it again).
+        spot = wantedSpot; rehome(); sayDoor();
+        if (emblem.shown < 1) { arriving.duration = !moving ? 0 : wishedFor ? 1800 : 6000; arriving.restart(); }
+        travel();
+    }
+    NumberAnimation { id: arriving; target: emblem; property: "shown"; to: 1 }
+    Timer {
+        id: patience
+        // A World met for the first time has to be made ready by the graphics driver: seconds with a graphics
+        // card, many of them without one. The steps that only wait for the clock get eight.
+        interval: sky.phase === "arriving" ? 30000 : 8000
+        onTriggered: {
+            if (sky.phase === "") return;
+            console.info("Tlonix Sky: the way to " + sky.idOf(sky.wanted) + " took too long (" + sky.phase + "); the World simply stands there now");
+            if (sky.phase === "calling" || sky.phase === "leaving") { sky.phase = "arriving"; sky.entry = sky.wanted; }
+            sky.landed();
+        }
+    }
+    // The World that was (through), or the whole frame that was (window, fade), kept as it stood.
+    Loader {
+        id: ghost
+        anchors.fill: parent
+        active: sky.phase === "leaving" || sky.phase === "arriving" || sky.phase === "rings" || sky.phase === "fading"
+        onLoaded: item.scheduleUpdate()
+        sourceComponent: ShaderEffectSource {
+            readonly property bool whole: sky.how !== "through"
+            sourceItem: whole ? scene : worldOut
+            live: false
+            textureSize: whole ? Qt.size(Math.max(2, Math.round(sky.width * Screen.devicePixelRatio)), Math.max(2, Math.round(sky.height * Screen.devicePixelRatio))) : worldOut.textureSize
+            // Seen as itself only when it fades; the rings draw it otherwise.
+            visible: sky.how === "fade"
+            opacity: sky.phase === "fading" ? sky.ghostInk : 1
+            onScheduledUpdateCompleted: sky.taken()
+        }
+    }
+    Loader {
+        id: portal
+        parent: scene; z: sky.how === "through" ? 2 : 5
+        anchors.fill: parent
+        active: sky.how !== "fade" && (sky.phase === "leaving" || sky.phase === "arriving" || sky.phase === "rings")
+        sourceComponent: ShaderEffect {
+            fragmentShader: Qt.resolvedUrl("../shaders/portal.frag.qsb")
+            property variant a: ghost.item ? ghost.item : none
+            property variant b: sky.how === "through" ? worldOut : none
+            property real p: sky.ring
+            property real whole: sky.how === "through" ? 0 : 1
+            // Nothing while the picture is being taken (this frame also readies the shader, out of sight).
+            property real on: sky.phase === "leaving" ? 0 : 1
+            property real unit: emblem.size / 100
+            property real turn: sky.ringTurn
+            property real reach: Math.max(Math.hypot(pin.x, pin.y), Math.hypot(width - pin.x, pin.y), Math.hypot(pin.x, height - pin.y), Math.hypot(width - pin.x, height - pin.y))
+            property real ink: sky.ringInk
+            property vector2d size: Qt.vector2d(width, height)
+            property vector2d pin: Qt.vector2d(sky.ringPin.x, sky.ringPin.y)
         }
     }
     // `life`: the emblem's seconds. They advance with the clock above, in the

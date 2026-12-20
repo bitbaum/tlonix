@@ -18,7 +18,7 @@ var fast = 2, most = 30;
 var paces = [30, 20, 15, 10, 6, 4];
 
 function join() { joined += 1; return "desk " + joined; }
-function leave(id) { delete last[id]; if (holder === id) holder = ""; }
+function leave(id) { delete last[id]; gone(id); if (holder === id) holder = ""; }
 
 // A desktop has drawn a frame.
 function drew(id, now) { last[id] = now; }
@@ -49,3 +49,16 @@ function faster(fps) { let f = 0; for (const p of paces) if (p > fps) f = p; ret
 
 // Asking for more again (a finer tier, a faster pace) is one desktop's errand at a time too.
 function mayTry(now) { if (now - tried < 240000) return false; tried = now; return true; }
+
+// A wish for another World, made on one desktop (a click on its emblem), is
+// every desktop's: each one that listens is told, and goes there itself.
+var listeners = {};
+function listen(id, heard) { listeners[id] = heard; }
+function deaf(id) { delete listeners[id]; }
+function wish(what) { for (const id in listeners) listeners[id](what); }
+
+// Which look each desktop has now and why, for the settings page to say.
+var looks = {};
+function shows(id, look, why) { looks[id] = { look: look, why: why }; }
+function gone(id) { delete looks[id]; delete listeners[id]; }
+function shown() { const out = []; for (const id in looks) out.push(looks[id]); return out; }

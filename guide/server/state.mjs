@@ -38,7 +38,7 @@ export function emptySettings() {
 /** Where a setting writes: settings in one lane are applied one after another. */
 export function lane(s) {
   if (s.params?.file) return `file:${s.params.file}`;
-  const shared = { theme: "file:kdeglobals", accent: "file:kdeglobals", fonts: "file:kdeglobals", nightWarmth: "file:kwinrc", panel: "plasma", world: "plasma", stillWallpaper: "plasma" };
+  const shared = { theme: "file:kdeglobals", accent: "file:kdeglobals", fonts: "file:kdeglobals", nightWarmth: "file:kwinrc", panel: "plasma", world: "plasma", skyLook: "plasma", stillWallpaper: "plasma" };
   return shared[s.driver] ?? `own:${s.id}`;
 }
 
