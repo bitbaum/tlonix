@@ -65,7 +65,7 @@ const MENU = [
     { href: "technology.html", label: t("How it works"), line: t("Layers, generations, the store"), g: "layers" },
     { href: "thesis.html", label: t("Where this is going"), line: t("Claims, and what would prove them wrong"), g: "road" },
     { href: "orbis.html", label: t("The Orbis"), line: t("Machines that check each other's work"), g: "orbis" },
-    { href: "library.html", label: t("Library"), line: t("The works it is built from, and against"), g: "paper" },
+    { href: "library.html", label: t("Library"), line: t("Works that help understand it, and the arguments against"), g: "paper" },
     { href: "whitepaper.html", label: t("White paper"), line: t("Architecture, trust model, threat model"), g: "paper" },
   ] },
   { name: t("Join"), items: [

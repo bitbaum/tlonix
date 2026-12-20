@@ -79,7 +79,11 @@ if (existsSync(libraryPage)) {
   const ENTITY = { amp: "&", lt: "<", gt: ">", quot: '"', "#39": "'", "#x27": "'" };
   const text = (s) => {
     let t = s;
-    for (let prev = ""; prev !== t;) ((prev = t), (t = t.replace(/<[^<>]*>/g, "")));
+    let prev;
+    do {
+      prev = t;
+      t = t.replace(/<[^<>]*>/g, "");
+    } while (t !== prev);
     return t
       .replace(/&(amp|lt|gt|quot|#39|#x27);/g, (_, e) => ENTITY[e])
       .replace(/[<>]/g, "")
