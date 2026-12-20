@@ -1,0 +1,147 @@
+name: Image
+
+# The image a computer is started from (distro/iso/): built, started in a
+# virtual machine, and installed in one.
+#
+#   image             the image as it would be released is built; its size
+#                     and checksum are printed. The installer is checked
+#                     without a machine: what it asks, where its addresses
+#                     point, what its job writes.
+#   try and install   the image starts a machine from a USB stick under UEFI
+#                     and lands on the desktop; the installer opens from its
+#                     icon. Then, on another machine with an empty disk and
+#                     no network, it is installed with the disk encrypted;
+#                     that disk starts, asks for the passphrase, and reaches
+#                     the desktop.
+#
+# This takes about an hour, so it does not run for every change to the
+# distribution (that is distro.yml): only when the image's own files, the
+# module or the template change, every night for everything else that ends
+# up on the image, and by hand.
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "distro/iso/**"
+      - "distro/modules/**"
+      - "distro/template/**"
+      - "distro/tests/image.nix"
+      - "distro/tests/without-the-window/**"
+      - "distro/ci/**"
+      - "flake.nix"
+      - "flake.lock"
+      - ".github/workflows/image.yml"
+  push:
+    branches: [main]
+    paths:
+      - "distro/iso/**"
+      - "distro/modules/**"
+      - "distro/template/**"
+      - "distro/tests/image.nix"
+      - "distro/tests/without-the-window/**"
+      - "distro/ci/**"
+      - "flake.nix"
+      - "flake.lock"
+      - ".github/workflows/image.yml"
+  schedule:
+    - cron: "17 3 * * *"
+  workflow_dispatch: {}
+
+# On main the group is keyed per COMMIT: a newer merge must never cancel an
+# older commit's run (fleet templates/ci).
+concurrency:
+  group: image-${{ github.ref }}-${{ github.ref == 'refs/heads/main' && github.sha || 'branch' }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  image:
+    name: image (as released)
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install Nix, with room on the disk
+        run: bash distro/ci/install-nix.sh image
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+
+      - name: Check the installer without a machine
+        run: |
+          set -euo pipefail
+          nix build .#installer --no-link -L
+          nix build .#checks.x86_64-linux.installer -L -o installer-checked
+          # The configuration.nix its job wrote for the test's answers.
+          cat installer-checked
+
+      - name: Build the image
+        run: nix build .#iso -L -o result
+
+      # The numbers docs/install.md and the release quote, and the files a
+      # release would carry: cut into parts, checked, joined again.
+      - name: Its size, its checksum, and the files of a release
+        run: |
+          set -euo pipefail
+          bash distro/ci/image-files.sh result/iso/*.iso "$RUNNER_TEMP/release"
+          rm -rf "$RUNNER_TEMP/release"
+          df -h / | tail -1
+
+      # The command docs/install.md gives for writing the stick, with a file
+      # standing in for the stick; what was written is then read back.
+      - name: Write it to a stick that is a file
+        run: |
+          set -euo pipefail
+          iso="$(ls result/iso/*.iso)"
+          truncate -s 8G "$RUNNER_TEMP/stick.img"
+          stick="$(sudo losetup --find --show "$RUNNER_TEMP/stick.img")"
+          lsblk -o NAME,SIZE,MODEL,TRAN
+          sudo dd if="$iso" of="$stick" bs=4M conv=fsync status=progress
+          sudo cmp -n "$(stat -L -c %s "$iso")" "$iso" "$stick"
+          # A stick written like this has a partition table, and a partition
+          # firmware starts from.
+          sudo fdisk -l "$stick"
+          sudo fdisk -l "$stick" | grep -q 'EFI'
+          sudo losetup -d "$stick"
+          rm "$RUNNER_TEMP/stick.img"
+
+  try:
+    name: try and install (virtual machines)
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v7
+
+      # Opens /dev/kvm, so the machines run on the processor instead of
+      # being emulated (the script fails if it cannot), and makes room.
+      - name: Install Nix, with KVM and room on the disk
+        run: bash distro/ci/install-nix.sh image
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+
+      - name: "Try: start the image from a stick, look around, open the installer"
+        run: |
+          set -euo pipefail
+          nix build .#checks.x86_64-linux.live -L -o tried
+          df -h / | tail -1
+
+      # Runs even if the step before it failed: the two say different things.
+      - name: "Install: an empty disk, encrypted, no network; then start from it"
+        if: ${{ !cancelled() }}
+        run: |
+          set -euo pipefail
+          nix build .#checks.x86_64-linux.install -L -o installed
+          df -h / | tail -1
+
+      - name: Keep the pictures of the screens
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: image
+          path: |
+            tried/*.png
+            installed/*.png
+          if-no-files-found: ignore
+          retention-days: 30

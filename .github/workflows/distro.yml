@@ -92,6 +92,7 @@ jobs:
             ".#checks.${{ matrix.system }}.astro" \
             ".#checks.${{ matrix.system }}.options" \
             ".#checks.${{ matrix.system }}.ledger" \
+            ".#checks.${{ matrix.system }}.own-folders" \
             ".#checks.${{ matrix.system }}.worlds" \
             ".#checks.${{ matrix.system }}.desks" \
             ".#checks.${{ matrix.system }}.preview" --no-link
@@ -101,6 +102,8 @@ jobs:
           cat "$(nix build ".#checks.${{ matrix.system }}.astro" --no-link --print-out-paths)"
           cat "$(nix build ".#checks.${{ matrix.system }}.ledger" --no-link --print-out-paths)"
           cat "$(nix build ".#checks.${{ matrix.system }}.worlds" --no-link --print-out-paths)"
+          # Nothing of ours inside a folder of Plasma's own (that broke the lock screen once).
+          cat "$(nix build ".#checks.${{ matrix.system }}.own-folders" --no-link --print-out-paths)"
           # What the wallpaper wrote: three desktops measured, one too large to move, one with no graphics card.
           desks="$(nix build ".#checks.${{ matrix.system }}.desks" --no-link --print-out-paths)"
           grep -h "^Tlonix Sky: \|^DESKS [me]" "$desks/small" "$desks/large" "$desks/none" | grep -v "the shader is running"

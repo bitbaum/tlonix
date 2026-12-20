@@ -1,8 +1,15 @@
 # The Tlonix look, apart from the wallpaper itself:
 #   - the Tlonix Day and Tlonix Night colour schemes, derived here from
 #     Breeze and refused by the build if a text/background pair is too faint;
-#   - tlonix-look, which picks one of them by the sun;
-#   - the script Plasma runs once per user to make the sky the wallpaper.
+#   - tlonix-look, which picks one of them by the sun, and asks the running
+#     Plasma to make the sky the wallpaper of each desktop, once.
+#
+# Nothing here is installed into a folder that belongs to another package
+# (share/plasma/shells/org.kde.plasma.desktop, a look-and-feel of KDE's):
+# NixOS puts such a shared folder together out of links, and Plasma refuses
+# to load what a link leads out of. A script of ours in Plasma's shell
+# package once cost every Tlonix machine its lock screen. The check
+# `own-folders` and the `desktop` test keep it that way.
 {
   lib,
   stdenvNoCC,
@@ -39,8 +46,6 @@ stdenvNoCC.mkDerivation {
     runHook preInstall
 
     install -Dm644 -t $out/share/color-schemes schemes/TlonixDay.colors schemes/TlonixNight.colors
-    install -Dm644 ${./tlonix_sky_wallpaper.js} \
-      $out/share/plasma/shells/org.kde.plasma.desktop/contents/updates/tlonix_sky_wallpaper.js
     install -Dm644 ${./tlonix-look.py} $out/libexec/tlonix-look.py
 
     makeWrapper ${python3}/bin/python3 $out/bin/tlonix-look \

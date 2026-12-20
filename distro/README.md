@@ -13,10 +13,16 @@ first one somebody else can install. It is two things:
   you want, and the desktop changes while you watch. Keep writes it down,
   Undo puts it back. See "Virgil" below.
 
+And, as a preview of the version after it:
+
+- **An image** (`distro/iso/`). Written to a USB stick, it starts a computer
+  into the Tlonix desktop without touching its disk, and one icon installs
+  it: NixOS with the flake of `distro/template/`, the disk encrypted unless
+  you untick it. Started and installed in virtual machines only; no real
+  computer yet. See "The image" below.
+
 What it is not, yet:
 
-- There is **no installer image**. You install NixOS with NixOS's own
-  installer first, then add Tlonix to it.
 - Virgil knows **45 settings and installing apps**, and nothing else. He
   acts only on what you ask, and changes the system only after its password
   dialog.
@@ -88,6 +94,70 @@ kpackagetool6 --type Plasma/Wallpaper --install result/tlonix-sky-0.1.0.tar.gz
 
 No archive is published for download yet; it is built by the command above.
 
+## The image
+
+`nix build .#iso` gives one file, `result/iso/tlonix-0.2.0-preview-x86_64.iso`,
+of about 4.4 GiB (the `image` job prints its size and checksum).
+The page for somebody using it is [`docs/install.md`](../docs/install.md);
+this is how it is made.
+
+**The system on the stick** (`iso/live.nix`) is NixOS's graphical
+installation image without a desktop of its own, plus `tlonix.enable = true`.
+So what you try is what the module gives an installed machine, not something
+arranged for the stick. It differs in this:
+
+- It logs in by itself as the user `nixos`, who has no password and may do
+  anything, as on NixOS's own image. Nothing waits for the network, and no
+  SSH server runs.
+- Its time zone starts as London (a link in `/etc`, so System Settings can
+  change it), which gives the sky a place. The screen does not lock by itself.
+- One file on the desktop, "Install Tlonix".
+- The menu it starts with is GRUB's, drawn with a theme of our own
+  (`iso/art.nix`): the night's ground, the emblem over the logo, the choices
+  in grey and the chosen one in gold.
+- It carries what an installed machine is built from: NixOS's source and
+  this repository's, a machine as the installer leaves it
+  (`iso/installed.nix`), and everything Nix needs to build the parts that
+  depend on your answers (the computer's name, your user, language and time
+  zone). That is why installing needs no network.
+- It is laid out as NixOS's own image is. Under UEFI it is started from a
+  USB stick by `live` and from a disc by `install`. The same layout starts
+  under BIOS, which no check tries.
+
+**The installer** (`iso/installer/`) is Calamares, taken from NixOS's
+packages as it is, started by `tlonix-installer` with settings of our own:
+
+- The pages are welcome, place, keyboard, you, disk, summary. NixOS's pages
+  for choosing a desktop and for unfree software are left out.
+- The disk page opens with "Encrypt system" ticked, LUKS2, and with no
+  choice made: nothing is erased without a click.
+- No administrator password is set. The person installed for uses `sudo`.
+- The computer's name is asked for. NixOS's own installer hides that field
+  and calls every machine "nixos".
+- Its look is `branding/tlonix/`: the night's colours, the emblem, and plain
+  sentences while the disk is written.
+- The job that installs is NixOS's own (`calamares-nixos-extensions`), with
+  one change, `the-machine-is-a-flake.patch`: beside `configuration.nix` it
+  writes `flake.nix` (the file of `distro/template/`, unchanged) and a
+  `flake.lock` that names the NixOS and the Tlonix the image was built from,
+  and it installs that flake (`nixos-install --flake`). Logging in
+  automatically, if ticked, is set for the desktop and not for the text
+  console. Nix is told to keep copying from the stick's store when there is
+  no network (`--option substitute true`: with no network at all it stops
+  by itself), and to copy also the small parts that ask to be built on the
+  spot (`--option always-allow-substitutes true`: the stick has them, and
+  not the tools that make them). Without the two an install with no network
+  ends at once.
+- It starts through `pkexec` with an action of its own
+  (`io.github.bitbaum.tlonix.installer.run`). On the stick, where the user
+  may do anything, that asks nothing.
+
+**The lock** (`iso/lock.nix`) is written when the image is built. Built from
+a commit, it names that commit on GitHub, so a later rebuild of the
+installed machine finds it. An image built from a tree with changes that are
+in no commit names the folder it was built from instead, and is for trying
+only.
+
 ## Options
 
 | Option | Default | What it does |
@@ -113,8 +183,10 @@ No archive is published for download yet; it is built by the command above.
 The base:
 
 - Flakes and the `nix` command are switched on (`nix.settings.experimental-features`).
-- `/etc/os-release` says `VARIANT=Tlonix` and `VARIANT_ID=tlonix`. It is
-  still NixOS and says that too.
+- `/etc/os-release` says `NAME=Tlonix`, `VARIANT=Tlonix` and
+  `VARIANT_ID=tlonix`, and the menu the computer starts with names its
+  systems Tlonix (`system.nixos.distroName`). It is still NixOS and says
+  that too, where programs ask: `ID=nixos`.
 - The boot menu keeps the last 15 systems (`configurationLimit`, for
   systemd-boot and GRUB, whichever you use), so a small boot partition does
   not fill up. Your own number wins.
@@ -124,12 +196,14 @@ The look, unless `tlonix.look.enable = false`:
 - Plasma 6, the SDDM login screen on Wayland, and Plasma on Wayland as the
   session offered first.
 - Two packages in the system: the sky (`com.tlonix.sky`) and the look (the
-  colour schemes Tlonix Day and Tlonix Night, the program `tlonix-look`, and
-  a script Plasma runs once per person).
-- **The wallpaper, once per person.** The first time a person's Plasma
-  starts, every desktop that still shows Plasma's default picture gets the
-  sky. A wallpaper somebody chose is never replaced, and after that first time
-  Tlonix does not touch the wallpaper again.
+  colour schemes Tlonix Day and Tlonix Night, and the program
+  `tlonix-look`). Neither puts a file into a folder of Plasma's own: see
+  "Known limits" for why that matters.
+- **The wallpaper, once per desktop.** The first time `tlonix-look` meets a
+  desktop (when a person first logs in, when a screen is added), it asks the
+  running Plasma to give it the sky if it still shows Plasma's default
+  picture. A wallpaper somebody chose is never replaced, and no desktop is
+  offered the sky twice.
 - **The colours, every ten minutes.** A timer in each person's session runs
   `tlonix-look`: Tlonix Day while the Sun is more than 3 degrees above the
   horizon, Tlonix Night otherwise. It only acts while the colour scheme is one
@@ -269,6 +343,15 @@ connect to nothing but his service (its content security policy says
 That is the whole list. The Sun, the Moon, the stars and the place are
 computed on the machine. `tlonix-look` and the installer open no connection.
 Speech for Virgil is turned into text on the machine.
+
+The image's installer adds nothing to the list. It is Calamares with NixOS's
+settings for it, and three things those settings can do over the network are
+taken out: looking up where you are, checking that a server answers, and
+sending a log somewhere. Its job opens no connection of its own; the machine
+is built by Nix from what is on the stick, and Nix fetches only what is
+missing there (the `install` test has no network card, so for the machine it
+installs that is nothing). The addresses left in its settings are this
+project's pages, behind two buttons you may click (`installer` lists them).
 
 Two things Tlonix switches **off** that a plain NixOS with Plasma has on:
 
@@ -517,12 +600,31 @@ commands on the left are the ones to type on a machine that runs Tlonix; the
 | The archive installs with `kpackagetool6`, and with `nix run` | | `sky-install`, and `nix run .#install-sky` on Ubuntu |
 | On a Plasma without Tlonix, the installer installs, selects and removes the sky | | `desktop` |
 | A plain NixOS becomes Tlonix by the documented commands | | `becomes` |
+| The screen locks with Plasma's own lock screen, and the password opens it | `loginctl lock-session`, then `journalctl -b \| grep -e "built-in locker" -e "Path traversal"` prints nothing | `desktop` |
+| No Tlonix package installs into a folder that belongs to another package | `nix build github:bitbaum/tlonix#checks.x86_64-linux.own-folders && cat result` | `own-folders`, `desktop` |
 | Virgil runs as each person, opens once by himself, shows on Meta+Space (Toggle on D-Bus); a setting is tried live, undone exactly, kept in `~/.config/tlonix/settings.json` and listed in Recently | `systemctl --user status tlonix-guide`, `tlonix-guide try animationSpeed 0.5`, `tlonix-guide undo` | `becomes`, `desktop` |
 | Virgil changes a real sound output and the power mode and puts them back; a resolution nobody keeps goes back by itself after 15 seconds, one confirmed stays | `tlonix-guide try resolution 1024x768`, `tlonix-guide confirm` | `desktop` |
 | Virgil's addresses are this machine's, and a provider's only with your key | `nix build github:bitbaum/tlonix#checks.x86_64-linux.ledger && cat result` | `ledger` |
 | Earlier systems are listed, and one command goes back | `sudo nixos-rebuild list-generations` | `desktop`, `becomes` |
 | Leaving gives the desktop back; joining returns | `tlonix-look --leave`, `tlonix-look --join` | `desktop` |
 | It evaluates for 64-bit Intel/AMD and 64-bit ARM | `nix flake check --all-systems --no-build` | the `sky` jobs |
+
+The image's lines are run by
+[`.github/workflows/image.yml`](../.github/workflows/image.yml): when the
+image's files, the module or the template change, and every night.
+
+| Claim | Check it yourself | Checked by |
+| --- | --- | --- |
+| The image builds; its size and checksum; the files of a release give it back when joined | `nix build .#iso`, `bash distro/ci/image-files.sh result/iso/*.iso <an empty folder>` | the `image` job |
+| Written to a stick with `dd`, it has a partition table and a partition firmware starts from | | the `image` job (the stick is a file) |
+| A stick starts a computer under UEFI and lands on the Tlonix desktop, nobody asked for a password: the sky, the panel, Virgil | | `live` |
+| Trying mounts nothing of the computer's disk; no SSH server, no location service | | `live` |
+| One icon, "Install Tlonix", and it opens the installer | | `live` |
+| The installer asks few things, opens the disk page with encryption ticked (LUKS2), sets no administrator password, erases nothing by itself | `nix build .#checks.x86_64-linux.installer && cat result` | `installer` |
+| The installer looks nothing up on the network and its addresses are the project's own | the same | `installer` |
+| What it writes is the template's `flake.nix`, a `flake.lock` naming what the image was built from, and your answers in `configuration.nix` | the same | `installer`, `install` |
+| It installs on an empty disk with no network; the disk is encrypted; the machine starts from it, asks for the passphrase and reaches the desktop of the person it was installed for, with Virgil running, in their time zone, language and keyboard | | `install` |
+| On an older computer (BIOS) the stick's menu says installing is untried there | | `live` (reads the menu's file) |
 
 ## Known limits
 
@@ -567,6 +669,35 @@ commands on the left are the ones to type on a machine that runs Tlonix; the
   wallpaper has not been tried.
 - **Nix fetches the whole repository**, about 100 MB, nearly all of it the
   website that lives beside `distro/`. The Nix code is under 1 MB.
+- **The lock screen was broken until this version.** Tlonix used to put one
+  script into Plasma's own shell package
+  (`share/plasma/shells/org.kde.plasma.desktop`). On NixOS that turns the
+  package's folder into a folder of links, Plasma refuses to load the lock
+  screen through them ("Path traversal attempt detected") and falls back to
+  a plain locker that takes no password. Nothing of Tlonix's is installed
+  into another package's folder any more: the check `own-folders` reads our
+  packages for it, and the `desktop` test locks the screen, reads the
+  journal for both messages and unlocks with the password.
+- **The image has met no real computer.** It is started and installed in
+  virtual machines, under UEFI, with Secure Boot off. It is not signed, and
+  an installed system is not either, so Secure Boot has to stay off.
+- **The installer's window is not driven by a test.** `install` runs its job
+  with the answers its pages would have collected
+  (`tests/without-the-window/`), on a disk laid out by hand as the "Erase
+  disk" choice lays it out, and sets the password as its last step does.
+  The pages were looked at in the pictures `live` takes, up to the disk
+  page. Installing beside another system, into a chosen partition, or by
+  hand is Calamares's own and untried here.
+- **BIOS**: the image starts on such computers (it is laid out as NixOS's
+  own image is, and that layout is also what makes it start from a stick),
+  but installing there takes another path (GRUB) that no check has walked,
+  and what that path needs is not on the stick: it would be downloaded.
+- **An installed machine has not been rebuilt in a test.** The stick carries
+  everything the first build needs; a later `nixos-rebuild` asks GitHub for
+  Tlonix's source at the commit the image was built from, and the test
+  machines have no network.
+- **The stick's sky is London's** until a time zone is chosen: the stick
+  cannot know where it is and does not ask the network.
 
 ## Layout
 
@@ -584,15 +715,30 @@ distro/worlds/            the Worlds and the sky's own shader: a copy of the
 distro/pkgs/look/         the colour schemes (generated from Breeze by
                           make-schemes.py, contrast checked), tlonix-look.py,
                           and the script Plasma runs once per person
-distro/template/          what `nix flake init -t` writes
-distro/tests/             the checks
+distro/template/          what `nix flake init -t` writes, and what the
+                          image's installer writes
+distro/iso/               the image: live.nix is the system on the stick,
+                          installed.nix a machine as the installer leaves it
+                          (the stick carries what that is built from),
+                          lock.nix the flake.lock an installed machine starts
+                          with, art.nix the pictures (the emblem, and the
+                          name drawn as a logo), installer/ Calamares's
+                          settings, pages and look, and the change to NixOS's
+                          install job (the-machine-is-a-flake.patch)
+distro/tests/             the checks; image.nix is the image's, and
+                          without-the-window/ runs the installer's job with
+                          no window
 distro/ci/install-nix.sh  how the workflow installs Nix on a GitHub runner
+distro/ci/image-files.sh  the files of a release, made from the image and
+                          joined again
 ```
 
 Everything drawn is made in code, here or on the website: the sky, the Moon
 and the Worlds are shaders, the molecules are structures computed with RDKit
 (`contents/ui/molecules.js`, written by `worlds/sync.sh`), and the emblem
-(`art/emblem.svg`) is the project's own. No picture from anywhere else is
+(`art/emblem.svg`) is the project's own. The image's pictures are drawn when
+it is built, from the emblem and from the name set in Cormorant SC, an open
+typeface that comes with NixOS's packages. No picture from anywhere else is
 included.
 
 ## Run the checks
@@ -607,6 +753,10 @@ nix build .#checks.x86_64-linux.desks && cat result/small result/large result/no
 nix build .#checks.x86_64-linux.preview          # result/*.png: the sky, drawn
 nix build .#checks.x86_64-linux.desktop -L       # boots a machine; result/*.png
 nix build .#checks.x86_64-linux.becomes -L       # a plain NixOS becomes Tlonix
+nix build .#iso                                  # the image: result/iso/*.iso
+nix build .#checks.x86_64-linux.installer && cat result
+nix build .#checks.x86_64-linux.live -L          # starts the image; result/*.png
+nix build .#checks.x86_64-linux.install -L       # installs it, starts the disk
 ```
 
 `desks` takes five minutes: it watches three desktops, then one too large
@@ -616,8 +766,10 @@ several desktops on a real graphics card, copy an installed wallpaper's
 `contents` folder beside `tests/desks.qml` and run it with `qml`; its first
 lines say how.
 
-The others are `sky-install`, `look` and `options`. The two that boot a
-machine need KVM (`ls /dev/kvm`) and take a few minutes each.
+The others are `sky-install`, `look`, `options` and `own-folders`. The two that boot a
+machine need KVM (`ls /dev/kvm`) and take a few minutes each. The two that
+start the image need KVM as well, 6 GiB of memory for their machine and
+about 40 GiB of disk.
 
 `preview` draws a day, a night, a snowfall and a southern sky under the
 World of each of those days, then every World at dusk and at night, the sky

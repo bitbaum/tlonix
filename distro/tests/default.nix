@@ -184,7 +184,7 @@ in
         guide = "${packages.guide}/lib/node_modules/tlonix-guide";
       }
       ''
-        own="$sky/metadata.json $sky/contents/ui $sky/contents/config $sky/contents/art/emblem.svg $look/bin $look/libexec $look/share/plasma $installer/bin"
+        own="$sky/metadata.json $sky/contents/ui $sky/contents/config $sky/contents/art/emblem.svg $look/bin $look/libexec $look/share $installer/bin"
 
         # Every address written anywhere in it, cut down to its host.
         grep -rhoE "https?://[^\"[:space:]<>]+" $own | sed -E "s|^(https?://[^/?]+).*|\1|" | sort -u > hosts
@@ -528,8 +528,62 @@ in
         timeout 120 qml no-place.qml -- "$out/no-place.png" >log 2>&1 || { cat log; exit 1; }
         ok "$out/no-place.png"
       '';
+
+  # No package of ours installs into a folder that belongs to another
+  # package. Plasma's packages (its shell, a look-and-feel, a wallpaper) are
+  # folders; when two Nix packages install into one, NixOS puts the folder
+  # together out of links, and Plasma refuses to load a file that a link
+  # leads out of the folder. A script of ours in Plasma's shell package did
+  # that to the lock screen. So: nothing under share/plasma/shells at all,
+  # and every package of that kind we install carries our own name.
+  own-folders =
+    pkgs.runCommand "tlonix-own-folders"
+      {
+        ours = [
+          packages.sky
+          packages.look
+          packages.guide
+          packages.install-sky
+        ]
+        ++ lib.optional (packages ? installer) packages.installer;
+      }
+      ''
+        echo "Folders of Plasma's kind that Tlonix's packages install:" > $out
+        for package in $ours; do
+          if [ -e $package/share/plasma/shells ]; then
+            echo "$package installs into Plasma's shell: $(find $package/share/plasma/shells -type f | head -3)"
+            exit 1
+          fi
+          for kind in $package/share/plasma/* $package/share/kwin/* $package/share/kpackage/* $package/share/sddm/themes $package/share/ksplash/Themes; do
+            [ -d "$kind" ] || continue
+            for folder in "$kind"/*; do
+              case "$(basename "$folder")" in
+                com.tlonix.*) echo "  ''${folder#/nix/store/*-}" >> $out ;;
+                *)
+                  echo "$package installs into a folder that is not its own: $folder"
+                  exit 1
+                  ;;
+              esac
+            done
+          done
+        done
+        cat $out
+      '';
 }
 // lib.optionalAttrs (system == "x86_64-linux") {
   desktop = pkgs.testers.runNixOSTest (import ./desktop.nix { inherit module packages; });
   becomes = pkgs.testers.runNixOSTest (import ./becomes.nix { inherit nixpkgs self packages; });
 }
+# The image: `installer` needs no machine; `live` and `install` start the
+# image in one (image.nix).
+// lib.optionalAttrs (system == "x86_64-linux") (
+  import ./image.nix {
+    inherit
+      pkgs
+      lib
+      self
+      nixpkgs
+      system
+      ;
+  }
+)
