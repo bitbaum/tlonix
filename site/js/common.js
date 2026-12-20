@@ -168,6 +168,8 @@ const PLAYER = `<div class="player mini" data-player data-fc-avoid hidden>
     location.href = fallback;
     return false;
   };
+  // a "not open yet" that names a switch goes away when the switch is on (privacy.html)
+  onPage(() => $$("[data-until]").forEach((e) => { if (on(e.dataset.until)) e.remove(); }));
   // the guide's name, as the visitor called it (demos.js keeps it), wherever the page names it
   onPage(() => { let n = ""; try { n = (localStorage.getItem("tlonix-guide-name") || "").slice(0, 24); } catch { /* none */ } if (n) $$("[data-guide-name]").forEach((e) => { e.textContent = n; }); });
   if (on("ask")) {
@@ -235,6 +237,15 @@ const PLAYER = `<div class="player mini" data-player data-fc-avoid hidden>
   });
 })();
 
+// a table on a phone is a stack of cards (style.css): each cell carries its column's name, read from the page itself
+onPage(() => {
+  for (const tb of $$("table.ledger")) {
+    const names = [...(tb.tHead?.rows[0]?.cells || [])].map((th) => th.textContent.trim());
+    if (!names.length) continue;
+    for (const tr of [...tb.tBodies].flatMap((body) => [...body.rows])) [...tr.children].forEach((c, i) => { if (i && c.tagName === "TD" && names[i]) c.dataset.label = names[i]; });
+  }
+});
+
 /* ------------------------------------------------------------------ sky windows: on a long page, the sky shows again between sections */
 // Two at most, at a third and two thirds of the way down, each a strip of the real sky (sky.js mounts it like any other).
 onPage(() => {
@@ -284,7 +295,9 @@ onPage(function scrolling(signal) {
     const held = document.documentElement.classList.contains("menu-open") || header.contains(document.activeElement) || y < Math.max(innerHeight * 0.9, edge);
     if (held || up > 8) hide(false);
     else if (down > 14) hide(true);
-    index.classList.toggle("show", y > edge && sections.length > 2);
+    // the index steps aside where the footer comes up under it
+    const foot = $("body > footer")?.getBoundingClientRect().top ?? Infinity;
+    index.classList.toggle("show", y > edge && sections.length > 2 && foot > (innerHeight + index.offsetHeight) / 2 + 16);
     progress.style.transform = `scaleX(${max > 0 ? y / max : 0})`;
   }
   header.addEventListener("focusin", () => hide(false), { signal });

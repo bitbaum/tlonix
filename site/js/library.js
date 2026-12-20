@@ -26,7 +26,7 @@ onPage((signal) => {
       id: el.id,
       meta: el.querySelector(".lib-meta")?.textContent || "",
       tags: (el.dataset.tags || "").replace(/-/g, " "),
-      text: [...el.querySelectorAll("p:not(.lib-meta):not(.lib-read)")].map((p) => p.textContent).join(" "),
+      text: [...el.querySelectorAll(".lib-start-note, .lib-body p:not(.lib-read)")].map((p) => p.textContent).join(" "),
     };
   });
   const options = (key) => [...rail.querySelectorAll(`[data-f^="${key}:"]`)].map((b) => b.dataset.f.slice(key.length + 1));
@@ -38,6 +38,7 @@ onPage((signal) => {
       { key: "era", kind: "many", options: ERAS.map((e) => e[0]), value: (r) => r.era },
       { key: "rec", kind: "many", options: options("rec"), value: (r) => r.rec },
       { key: "author", kind: "many", options: options("author"), value: (r) => r.author },
+      { key: "start", kind: "many", options: ["ten"], value: (r) => (r.start == null ? null : "ten") }, // the Start here chip
     ],
     sorts: [
       { key: "shelf", by: [(r) => r.i] },
@@ -56,6 +57,8 @@ onPage((signal) => {
       { name: "text", get: (r) => r.text },
     ],
     prefix: "last",
+    // one typo from six letters, not four: in 422 entries "godel" one letter from "model" matched a quarter of them
+    typos: { oneTypoFrom: 6, twoTyposFrom: 9 },
   });
 
   const box = rail.querySelector("input[type=search]");
@@ -64,12 +67,40 @@ onPage((signal) => {
   const scrim = document.querySelector("[data-lib-scrim]");
   const showBtn = rail.querySelector("[data-lib-show]");
   const clearBtn = rail.querySelector("[data-lib-clear]");
+  const startBtn = rail.querySelector("[data-lib-start]");
+  const active = document.querySelector("[data-lib-active]");
+  const PREVIEW = 8; // unfiltered, a shelf shows its first eight and a way to the rest
+  const label = (key, v) => rail.querySelector(`[data-f="${key}:${v}"] .l`)?.textContent || v;
   let query = parseQuery(new URLSearchParams(location.search), spec);
 
+  let rank = null; // with words typed, the search's own order (title before tags before text); null without
   function place(on) {
+    if (query.sort === "shelf" && rank) {
+      flat.append(...[...on].sort((a, b) => rank.get(a) - rank.get(b)).map((r) => r.el));
+      flat.hidden = false;
+      for (const s of shelves) s.hidden = true;
+      return;
+    }
     if (query.sort === "shelf") {
       if (!flat.hidden) { for (const r of rows) r.home.append(r.el); flat.hidden = true; } // rows are in page order
-      for (const s of shelves) s.hidden = !s.querySelector(".lib-entry:not([hidden])");
+      const preview = !isNarrowed(query);
+      for (const s of shelves) {
+        s.hidden = !s.querySelector(".lib-entry:not([hidden])");
+        // a narrowed shelf says how many of its works are shown
+        const head = s.querySelector(".sh .t"), all = s.querySelectorAll(".lib-entry").length, shown = s.querySelectorAll(".lib-entry:not([hidden])").length;
+        let note = s.querySelector(".sh .lib-shown");
+        if (!note) { note = Object.assign(document.createElement("span"), { className: "t lib-shown" }); head.after(note); }
+        note.textContent = t("{shown} of {all} shown", { shown, all });
+        note.hidden = shown === all; head.hidden = shown !== all;
+        const list = [...s.querySelectorAll(".lib-entry")];
+        list.forEach((el, i) => el.classList.toggle("lib-cut", preview && i >= PREVIEW && !el.classList.contains("open")));
+        let more = s.querySelector("[data-lib-all]");
+        if (preview && list.length > PREVIEW) {
+          if (!more) { more = Object.assign(document.createElement("button"), { type: "button", className: "lib-all" }); more.dataset.libAll = s.dataset.shelf; s.append(more); }
+          more.textContent = t("All {n} on this shelf", { n: list.length });
+          more.hidden = false;
+        } else if (more) more.hidden = true;
+      }
       return;
     }
     const order = [...on].sort(compareBy(spec.sorts.find((s) => s.key === query.sort).by, query.dir));
@@ -78,12 +109,15 @@ onPage((signal) => {
     for (const s of shelves) s.hidden = true;
   }
   function render() {
-    const pool = query.q ? new Set(finder.search(query.q).map((h) => h.item)) : null;
+    const hits = query.q ? finder.search(query.q) : null;
+    rank = hits ? new Map(hits.map((h, i) => [h.item, i])) : null;
+    const pool = hits ? new Set(rank.keys()) : null;
     const base = pool ? rows.filter((r) => pool.has(r)) : rows;
     const q0 = { ...query, q: "" };
     const on = new Set(matches(base, spec, q0));
     const counts = facetCounts(base, spec, q0);
     for (const r of rows) r.el.hidden = !on.has(r);
+    if (isNarrowed(query) || query.sort !== "shelf") for (const r of rows) r.el.classList.remove("lib-cut");
     place(on);
     for (const b of rail.querySelectorAll("[data-f]")) {
       const [key, v] = b.dataset.f.split(":");
@@ -106,7 +140,25 @@ onPage((signal) => {
     const picked = Object.values(query.facets).reduce((a, v) => a + v.length, 0) + (query.q ? 1 : 0);
     clearBtn.hidden = !narrowed && query.sort === "shelf";
     count.textContent = !narrowed ? t("{all} works", { all: rows.length }) : on.size ? t("{shown} of {all} shown", { shown: on.size, all: rows.length }) : t("Nothing matches. Clear a filter or try other words.");
-    if (openBtn) openBtn.querySelector(".n").textContent = picked ? ` · ${picked}` : "";
+    const isStart = (query.facets.start || []).includes("ten");
+    startBtn?.setAttribute("aria-pressed", String(isStart));
+    document.querySelector(".lib-results")?.classList.toggle("is-start", isStart);
+    const chips = [];
+    for (const [key, vs] of Object.entries(query.facets)) for (const v of vs || []) chips.push([key, v, key === "start" ? startBtn.querySelector(".l").textContent : label(key, v)]);
+    if (query.q) chips.push(["q", query.q, `“${query.q}”`]);
+    active.replaceChildren(...chips.map(([key, v, name]) => {
+      const li = document.createElement("li"), b = document.createElement("button");
+      b.type = "button"; b.dataset.drop = `${key}:${v}`; b.setAttribute("aria-label", t("Remove {name}", { name }));
+      b.append(Object.assign(document.createElement("span"), { textContent: name }), Object.assign(document.createElement("span"), { className: "x", textContent: "×", ariaHidden: "true" }));
+      li.append(b); return li;
+    }));
+    if (chips.length > 1) {
+      const li = document.createElement("li");
+      li.append(Object.assign(document.createElement("button"), { type: "button", className: "lib-clear-all", textContent: t("Clear all") }));
+      li.firstChild.dataset.drop = "*";
+      active.append(li);
+    }
+    if (openBtn) openBtn.querySelector(".n").textContent = picked ? `· ${picked}` : "";
     if (showBtn) showBtn.textContent = t("Show {n}", { n: on.size });
     if (box.value.trim() !== query.q) box.value = query.q;
   }
@@ -132,6 +184,42 @@ onPage((signal) => {
     if (e.target.closest("[data-lib-clear]")) commit(emptyQuery(spec), true);
     if (e.target.closest("[data-lib-show], [data-lib-close]")) sheet(false);
   }, { signal });
+  startBtn?.addEventListener("click", () => {
+    const on = (query.facets.start || []).includes("ten");
+    commit({ ...query, facets: { ...query.facets, start: on ? [] : ["ten"] }, sort: on ? "shelf" : "start", dir: "asc" }, true);
+  }, { signal });
+  active.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-drop]");
+    if (!b) return;
+    const d = b.dataset.drop, i = d.indexOf(":"), key = d.slice(0, i), v = d.slice(i + 1);
+    if (d === "*") commit(emptyQuery(spec), true);
+    else if (key === "q") commit({ ...query, q: "" }, true);
+    else commit({ ...query, facets: { ...query.facets, [key]: (query.facets[key] || []).filter((x) => x !== v) }, ...(key === "start" ? { sort: "shelf" } : {}) }, true);
+  }, { signal });
+  const results = document.querySelector(".lib-results");
+  results.addEventListener("click", (e) => {
+    const all = e.target.closest("[data-lib-all]");
+    if (all) { commit({ ...query, facets: { ...query.facets, shelf: [all.dataset.libAll] } }, true); results.scrollIntoView({ block: "start" }); return; }
+    // a card opens in place: its title is the button, and the whole head answers a click
+    const card = e.target.closest(".lib-entry");
+    if (!card || e.target.closest(".lib-body")) return;
+    const open = !card.classList.contains("open");
+    card.classList.toggle("open", open);
+    card.querySelector(".lib-toggle").setAttribute("aria-expanded", String(open));
+  }, { signal });
+  // the authors' list can be searched
+  const find = rail.querySelector("[data-lib-find]");
+  find?.addEventListener("input", () => {
+    const q = find.value.trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+    for (const li of find.parentElement.querySelectorAll("li")) li.hidden = !!q && !li.textContent.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").includes(q);
+  }, { signal });
+  // "/" goes to the search box, from anywhere on the page that is not already a field
+  addEventListener("keydown", (e) => {
+    if (e.key !== "/" || e.metaKey || e.ctrlKey || e.altKey || e.target.closest?.("input, textarea, select, [contenteditable]")) return;
+    e.preventDefault();
+    if (!wide.matches) sheet(true);
+    box.focus();
+  }, { signal });
   let typing = 0;
   box.addEventListener("input", () => {
     clearTimeout(typing);
@@ -153,6 +241,15 @@ onPage((signal) => {
     else if (was) openBtn?.focus();
   }
   openBtn?.addEventListener("click", () => sheet(true), { signal });
+  // on a tablet the button steps away while the reader scrolls down and comes back on the way up (style.css)
+  const tablet = matchMedia("(min-width: 900px) and (max-width: 1099.98px)");
+  let lastY = scrollY;
+  addEventListener("scroll", () => {
+    const y = scrollY, dy = y - lastY;
+    if (Math.abs(dy) < 8) return;
+    openBtn?.classList.toggle("away", tablet.matches && dy > 0 && y > 400);
+    lastY = y;
+  }, { signal, passive: true });
   scrim.addEventListener("click", () => sheet(false), { signal });
   addEventListener("keydown", (e) => { if (e.key === "Escape" && rail.classList.contains("open")) sheet(false); }, { signal });
   wide.addEventListener("change", () => sheet(false), { signal });
@@ -160,6 +257,8 @@ onPage((signal) => {
   // a link to one entry (library.html#g09, or from the thesis) always shows it, whatever was filtered
   const reveal = () => {
     const el = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1)));
+    const card = el?.closest?.(".lib-entry");
+    if (card) { card.classList.add("open", "lib-linked"); card.classList.remove("lib-cut"); card.querySelector(".lib-toggle")?.setAttribute("aria-expanded", "true"); } // an entry someone linked to is shown whole
     if (el && el.closest(".lib-entry, .lib-shelf")?.hidden) { commit(emptyQuery(spec), false); el.scrollIntoView(); }
   };
   addEventListener("hashchange", reveal, { signal });
@@ -167,7 +266,13 @@ onPage((signal) => {
 
   document.documentElement.classList.add("lib-js");
   rail.hidden = false;
-  if (openBtn) openBtn.hidden = false;
+  if (openBtn) {
+    // the page's sections are stacking contexts (isolation: isolate), so a fixed button inside one would sit under
+    // the music bar, whatever its z-index: it lives at the top of the body while this page is shown
+    document.body.append(openBtn);
+    signal.addEventListener("abort", () => openBtn.remove());
+    openBtn.hidden = false;
+  }
   render();
   reveal();
 });

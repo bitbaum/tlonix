@@ -80,6 +80,7 @@
       <li><a href="pt-BR/manual.html#vendor">Verificar pacotes de fornecedores</a></li>
       <li><a href="pt-BR/manual.html#faq">Perguntas</a></li>
       <li><a href="pt-BR/manual.html#site">Este site</a></li>
+      <li><a href="pt-BR/manual.html#glossary">Glossário</a></li>
     </ol>
   </nav>
 
@@ -426,7 +427,7 @@ nix.extraOptions = "builders-use-substitutes = true";</pre>
         <details><summary>Em que hardware ele roda?</summary>
           <div><p>A máquina de referência é um Dell Latitude 5420. O alvo são laptops x86-64 comuns; ainda não existe uma lista de modelos testados, e não vamos publicar uma até que cada item tenha sido conferido. O <a href="https://github.com/NixOS/nixos-hardware">nixos-hardware</a> traz perfis ajustados para muitos modelos.</p></div></details>
         <details><summary>Quando eu posso instalar?</summary>
-          <div><p>Agora, no NixOS: <a href="pt-BR/install.html">versão 0.1</a> <span class="st st-today">funciona hoje</span>. Uma imagem de instalação para um computador vazio está <span class="st st-plan">planejada</span>, ainda sem data. Você pode deixar o seu e-mail para saber quando estiver pronta: uma mensagem a cada marco, cada uma com cancelamento em um clique. Ou simplesmente acompanhe o <a href="https://github.com/bitbaum/tlonix">repositório</a>.</p></div></details>
+          <div><p>Agora, no NixOS: <a href="pt-BR/install.html">versão 0.1</a> <span class="st st-today">funciona hoje</span>. Uma imagem de instalação para um computador vazio está <span class="st st-plan">planejada</span>, ainda sem data. Para saber quando estiver pronta, acompanhe o <a href="https://github.com/bitbaum/tlonix">repositório</a>.</p></div></details>
         </div>
       <div>
         <details><summary>Que IA ele usa? Ele envia os meus dados para algum lugar?</summary>
@@ -444,7 +445,7 @@ nix.extraOptions = "builders-use-substitutes = true";</pre>
         <details><summary>Por que “reencarnação”?</summary>
           <div><p>Porque um laptop é um corpo e a configuração é o resto. Perca o corpo, pegue um novo, e ele acorda sendo ele mesmo: a configuração vem do flake, os segredos criptografados e um backup criptografado dos seus arquivos, guardados onde você decidir. Reconstruir a partir do flake funciona hoje, em princípio; segredos e backup estão planejados.</p></div></details>
         <details><summary>De onde o site tira as fontes, o céu e a música?</summary>
-          <div><p>De si mesmo. Três fontes abertas, um script que calcula o céu a partir do seu relógio e do seu fuso horário, o tempo vindo do seu próprio servidor, e 74 gravações que só tocam se você apertar o play. Nenhuma requisição a terceiros, nenhum rastreador, nenhum cookie. O site pratica o que diz.</p></div></details>
+          <div><p>De si mesmo. Três fontes abertas, um script que calcula o céu a partir do seu relógio e do seu fuso horário, o tempo vindo do seu próprio servidor, e 73 gravações que só tocam se você apertar o play. Nenhuma requisição a terceiros, nenhum rastreador, nenhum cookie. O site pratica o que diz.</p></div></details>
         <details><summary>Quem está construindo isto?</summary>
           <div><p>Uma pessoa, com agentes de IA fazendo boa parte do trabalho no laptop de referência, exatamente do jeito que o guia vai fazer. Cada decisão fica escrita, com a data e com quem a tomou.</p></div></details>
       </div>
@@ -461,7 +462,7 @@ nix.extraOptions = "builders-use-substitutes = true";</pre>
     <dt>js/sky.js</dt><dd>o céu real, com figuras e moléculas nomeadas</dd>
     <dt>js/bio.js</dt><dd>os desenhos: osso, cromo e silício, desenhados no seu navegador</dd>
     <dt>js/demos.js</dt><dd>as gerações e o guia, simulados</dd>
-    <dt>js/music.js</dt><dd>74 gravações em quatro climas (Noite, Manhã, Chuva, Profundo), numa ordem diferente a cada dia, só quando pedido; créditos em <code>audio/CREDITS.txt</code></dd>
+    <dt>js/music.js</dt><dd>73 gravações em quatro climas (Noite, Manhã, Chuva, Profundo), numa ordem diferente a cada dia, só quando pedido; créditos em <code>audio/CREDITS.txt</code></dd>
     <dt>img/sky/</dt><dd>imagens estáticas renderizadas pela própria ferramenta de pré-visualização do papel de parede</dd>
     <dt>scripts/check-assets.mjs</dt><dd>falha se alguma página aponta para um arquivo ou uma âncora que não existe</dd>
   </dl>

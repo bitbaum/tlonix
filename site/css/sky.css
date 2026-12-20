@@ -22,6 +22,9 @@
   .sky-scrim { background: linear-gradient(to bottom, transparent 30%, rgba(var(--ground-rgb), 0.55) 52%, var(--color-ground) 96%); }
   [data-phase="day"] .sky-scrim { background: linear-gradient(to bottom, transparent 28%, rgba(var(--ground-rgb), 0.7) 50%, var(--color-ground) 94%); }
 }
+/* by day the page below is tinted by the hour (body::before, fixed): the sky fades into that tint rather than ending
+   in flat ground, so no line runs across the page where the hero stops */
+[data-phase="day"] :is(.hero, .band-top) > .sky { -webkit-mask-image: linear-gradient(to bottom, #000 72%, transparent); mask-image: linear-gradient(to bottom, #000 72%, transparent); }
 /* a figure's name: on a layer above the page, placed where the sky shows (sky.js) */
 .sky-label {
   position: fixed; z-index: 35; pointer-events: none; padding: 0.2rem 0.4rem; transform: translate(-50%, -50%); opacity: 0; transition: opacity 0.8s var(--ease);
@@ -63,6 +66,8 @@
 .band-top > .sky + .art canvas.bio { mix-blend-mode: screen; }
 [data-phase="day"] .band-top > .sky + .art canvas.bio { mix-blend-mode: multiply; }
 .paper-head-band { position: relative; isolation: isolate; overflow: hidden; }
+/* the white paper's sky fades into the page instead of ending on a straight edge under its button */
+.paper-head-band > .sky { -webkit-mask-image: linear-gradient(to bottom, black 62%, transparent); mask-image: linear-gradient(to bottom, black 62%, transparent); }
 
 /* the sky page: a large sky to move through, with a line about whatever is pointed at */
 .stage { position: relative; isolation: isolate; overflow: hidden; min-height: min(92svh, 980px); display: grid; grid-template-rows: auto 1fr auto; padding-block: 7rem 1.5rem; }
@@ -217,6 +222,8 @@
 @media (max-width: 640px) { .stage[data-film] .stage-btns .btn:not(.primary) { display: none; } .stage[data-film] { padding-top: 4.5rem; } }
 
 /* a window in a long page: a strip where the sky shows again, fading in and out of the ground */
+/* by day a window of pale cloud between sections reads as an empty picture: the windows are a night thing */
+[data-phase="day"] .sky-window { display: none; }
 .sky-window { position: relative; height: clamp(180px, 32vh, 340px); max-width: calc(var(--page) - 2 * var(--gutter, 1.5rem)); margin: var(--space-5, 4rem) auto; border-radius: var(--radius-card); isolation: isolate; overflow: hidden; }
 main > .sky-window { margin-inline: max(1rem, calc((100% - var(--page)) / 2 + 1.5rem)); }
 .sky-window::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: linear-gradient(to bottom, rgba(var(--ground-rgb), 0.5), transparent 35%, transparent 65%, rgba(var(--ground-rgb), 0.5)); box-shadow: inset 0 0 0 1px var(--color-line); border-radius: inherit; }
