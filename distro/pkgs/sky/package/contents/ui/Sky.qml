@@ -293,7 +293,8 @@ Item {
     readonly property string lookWhy: !choosing ? "as asked" : cardless ? "no graphics card" : held ? "the World came too slowly, twice" : resting ? "the World came too slowly; measured again in a minute" : "the World comes as often as it is asked for"
     // Still being looked for (the list of graphics cards comes a moment after the wallpaper): nothing is said of the look until then.
     readonly property bool cardSought: graphicsCard === null && card.status === Loader.Loading || (card.status === Loader.Ready && !card.item.known)
-    onCardSoughtChanged: sayLook()
+    // (Later: once every binding has followed. The look and its reason change together, and the line must carry both.)
+    onCardSoughtChanged: Qt.callLater(sayLook)
     function sayLook() {
         if (!begun || at || (choosing && cardSought)) return;
         Desks.shows(desk, lookNow, lookWhy);
@@ -302,8 +303,8 @@ Item {
         console.info("Tlonix Sky: the look is " + { full: "Full", calm: "Calm", still: "Still" }[lookNow] + " (" + (choosing ? "chosen here: " : "") + lookWhy + "; " + (entry ? entry.id : "no World") + " on " + Screen.name + ")");
     }
     property string said: ""
-    onLookNowChanged: { sayLook(); mark = null; bad = 0; redraw(); }
-    onLookWhyChanged: sayLook()
+    onLookNowChanged: { Qt.callLater(sayLook); mark = null; bad = 0; redraw(); }
+    onLookWhyChanged: Qt.callLater(sayLook)
     onLookChanged: { insisted = false; if (resting && !choosing) { again.stop(); resting = false; held = false; } newWorld(); }
     // Rain and snow hide fine detail and are drawn often: never at the full size then.
     readonly property int tier: quality >= 0 ? Math.min(2, quality) : Math.min(autoTier, fast ? Math.min(falling ? 1 : 2, fastTier) : 2)

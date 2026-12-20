@@ -273,7 +273,9 @@
       with subtest("the emblem is a door: it answers the pointer, and a click goes to the next World"):
           said = machine.succeed("journalctl -b --no-pager | grep 'Tlonix Sky: the emblem, the door to the next World, is at' | tail -1")
           print(said)
-          x, y, wide, high = map(int, re.search(r"is at (\d+),(\d+) of (\d+)x(\d+)", said).groups())
+          found = re.search(r"is at (\d+),(\d+) of (\d+)x(\d+)", said)
+          assert found, said
+          x, y, wide, high = map(int, found.groups())
           machine.succeed("logger the-door")
           # The pointer is laid on it and stays for five seconds; then a click.
           machine.succeed(f"(sleep 2; echo mouseto {x / wide:.4f} {y / high:.4f}; sleep 5; echo click left; sleep 2) | dotool >/dev/null 2>&1 &")
