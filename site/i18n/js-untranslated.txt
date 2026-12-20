@@ -10,10 +10,7 @@ js/compare.js: BitLocker key
 js/compare.js: Free software
 js/compare.js: Nix: distributed builds
 js/compare.js: Ubuntu certified
-js/compare.js: nix develop · ls /etc/profiles/per-user/g/bin
-js/compare.js: nix eval ~/nixos-config#nixosConfigurations.nixos.pkgs.code-cursor.meta.license.free
 js/compare.js: nix.dev: flakes
-js/compare.js: nixos-rebuild build --flake ~/nixos-config#nixos
 js/compare.js: nixos-rebuild switch --flake
 js/compare.js: sudo nixos-rebuild switch --rollback · Silverblue: rpm-ostree rollback
 js/demos.js: .stills-frame img

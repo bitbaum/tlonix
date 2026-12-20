@@ -1,20 +1,20 @@
-// The comparison: one source of truth, rendered as two sides (Tlonix and one other, picked) and a glyph-only overview.
+// The comparison: one source of truth, rendered as two sides (Tlonix and one other, picked) and an interactive overview.
 // v: yes | part | no | plan.  Columns in order of COLS.
 const COLS = [OS_NAME, t("NixOS (plain)"), "Fedora Silverblue", "Arch / Omarchy", "Ubuntu / Kubuntu", "macOS", "Windows"];
 const L = (t, u) => ({ t, u });
 const ROWS = [
   {
     k: t("Rebuild an identical machine on new hardware"),
-    check: t("{cmd}; flake.lock pins every input", { cmd: "nixos-rebuild build --flake ~/nixos-config#nixos" }),
-    src: [L("nix.dev: flakes", "https://nix.dev/concepts/flakes")],
+    check: t("{cmd}; flake.lock pins every input", { cmd: t("nixos-rebuild build --flake github:bitbaum/tlonix#tlonix") }),
+    src: [L("nix.dev: flakes", "https://nix.dev/concepts/flakes"), L("Tlonix CI", "https://github.com/bitbaum/tlonix/actions")],
     c: [
-      ["part", t("Partly: the configuration, from the flake; untested on a second machine.")],
+      ["part", t("Rebuilt from one pinned flake in automated NixOS VM tests on every commit; real-world testing across diverse laptops is still early.")],
       ["yes", t("Yes, once you have written the whole configuration yourself.")],
-      ["part", t("The OS image, yes. Your own changes, by hand.")],
-      ["part", t("Omarchy reinstalls its baseline; your tweaks by hand.")],
-      ["no", t("Reinstall, then redo everything by hand.")],
-      ["part", t("Migration Assistant and Time Machine get close, Mac to Mac.")],
-      ["part", t("OneDrive restores files and some settings; apps by hand.")],
+      ["part", t("The OS image is declarative; layered packages and user tweaks are reapplied by hand or script.")],
+      ["part", t("Omarchy reinstalls its baseline; personal changes are reapplied by hand.")],
+      ["no", t("Reinstall, then redo configuration and packages by hand.")],
+      ["part", t("Migration Assistant and Time Machine transfer most state, Mac to Mac.")],
+      ["part", t("OneDrive restores files and some settings; desktop apps are reinstalled by hand.")],
     ],
   },
   {
@@ -22,41 +22,41 @@ const ROWS = [
     check: "sudo nixos-rebuild switch --rollback · Silverblue: rpm-ostree rollback",
     src: [L("NixOS", "https://nixos.org/manual/nixos/stable/#sec-rollback"), L("Silverblue", "https://docs.fedoraproject.org/en-US/fedora-silverblue/updates-upgrades-rollbacks/"), L("Windows", "https://support.microsoft.com/en-us/windows/use-system-restore-a5ae3ed9-07c4-fd56-45ee-096777ecd14e")],
     c: [
-      ["yes", t("Yes: the system and declared user settings, while the generation is kept; not files or app data.")],
+      ["yes", t("Yes: the system and declared settings roll back in one command or from the boot menu, while earlier generations are kept; not personal files or app data.")],
       ["yes", t("Same mechanism, same limits.")],
-      ["yes", t("Yes: the system image and /etc; not layered user settings or /var.")],
-      ["part", t("Only with filesystem snapshots, if set up.")],
-      ["part", t("Only with Timeshift or snapshots you set up.")],
-      ["part", t("Time Machine restores files; an OS update can't be undone from Settings.")],
-      ["part", t("System Restore points; not every change is covered.")],
+      ["yes", t("Yes: the system image and /etc; not user home state or /var.")],
+      ["part", t("Only with filesystem snapshots (such as Btrfs + Snapper), if configured.")],
+      ["part", t("Only with Timeshift or filesystem snapshots you set up.")],
+      ["part", t("Time Machine restores files; an OS upgrade cannot be rolled back from Settings.")],
+      ["part", t("System Restore points cover selected system state; not every change is covered.")],
     ],
   },
   {
-    k: t("An AI agent can change the system, reversibly (as of 2026-12-18)"),
-    check: t("an agent's change is a diff to the flake; a bad one is the previous boot entry"),
-    src: [L("Omarchy", "https://omarchy.org/")],
+    k: t("An AI agent can change the system, reversibly (as of 2026-12-20)"),
+    check: t("Virgil (Meta+Space) applies 45 typed settings with Keep/Undo and run0 approval; full flake edits build before switching"),
+    src: [L(t("Tlonix guide"), "https://github.com/bitbaum/tlonix/tree/main/guide"), L("Omarchy", "https://omarchy.org/"), L("Apple Intelligence", "https://www.apple.com/apple-intelligence/")],
     c: [
-      ["part", t("The loop works by hand on one laptop; nothing but convention stops the agent today. The guide's window and its approval step are planned.")],
-      ["part", t("Any agent can edit the config and rollback catches it; nothing set up.")],
-      ["part", t("Image rollback helps; no agent tooling included.")],
-      ["part", t("Omarchy ships AI tools; system changes are not versioned.")],
-      ["plan", t("Announced: opt-in agentic workflows under snap confinement.")],
-      ["no", t("Apple Intelligence does not administer the system.")],
-      ["part", t("Preview: agents in a separate account and workspace; system changes are not versioned.")],
+      ["part", t("Virgil's window (Meta+Space) changes 45 typed settings with Keep/Undo and system password approval today; arbitrary NixOS module edits still go through the flake loop by hand.")],
+      ["part", t("Any agent can edit the Nix configuration and rollback catches mistakes, with no guide built in.")],
+      ["part", t("Image rollback helps recover from bad updates; no system agent is included.")],
+      ["part", t("Omarchy includes developer and AI tools; system edits are mutable unless snapshotted.")],
+      ["no", t("No reversible system-configuration agent ships by default.")],
+      ["no", t("Apple Intelligence focuses on apps and writing rather than declarative OS administration.")],
+      ["no", t("No declarative, reversible system-configuration agent ships by default.")],
     ],
   },
   {
     k: t("Privacy: you hold the keys"),
-    check: t("the network ledger lists the calls found so far; it is not yet complete"),
-    src: [L("BitLocker key", "https://support.microsoft.com/en-us/windows/finding-your-bitlocker-recovery-key-in-windows-6b71ad27-0b89-ea08-f143-056f5ab347d6"), L("FileVault", "https://support.apple.com/guide/mac-help/mh11785/mac")],
+    check: t("network calls are audited in the manual ledger; preview ISO enables LUKS2 encryption by default"),
+    src: [L("BitLocker key", "https://support.microsoft.com/en-us/windows/finding-your-bitlocker-recovery-key-in-windows-6b71ad27-0b89-ea08-f143-056f5ab347d6"), L("FileVault", "https://support.apple.com/guide/mac-help/mh11785/mac"), L("Tlonix ISO", "https://github.com/bitbaum/tlonix/tree/main/distro/iso")],
     c: [
-      ["yes", t("No account; our own code sends only the weather request. Disk encryption by default arrives with the installer (planned).")],
-      ["yes", t("No account; you decide everything.")],
+      ["yes", t("No account required; our own code sends only a coarse weather lookup (~11 km) when enabled. Preview installer ISO enables LUKS2 disk encryption by default.")],
+      ["yes", t("No account required; you control every service.")],
       ["yes", t("No account required.")],
-      ["yes", t("No account; you decide everything.")],
-      ["yes", t("Mostly; some opt-in reporting prompts.")],
-      ["part", t("Strong protections, but closed source and built around an Apple Account.")],
-      ["no", t("A Microsoft account is pushed at setup; the BitLocker key is often stored in it.")],
+      ["yes", t("No account required; you control every service.")],
+      ["yes", t("No account required; optional telemetry prompt at setup.")],
+      ["part", t("Strong local encryption, but closed source and centred on an Apple Account.")],
+      ["no", t("A Microsoft account is pushed at setup and BitLocker recovery keys are often backed up to it.")],
     ],
   },
   {
@@ -64,27 +64,27 @@ const ROWS = [
     check: t("install on new hardware, then {cmd}", { cmd: "nixos-rebuild switch --flake" }),
     src: [L("Activation Lock", "https://support.apple.com/en-us/102541"), L("Time Machine", "https://support.apple.com/en-us/104984")],
     c: [
-      ["part", t("The system comes back from the flake; encrypted secrets, backup and key revocation are planned.")],
-      ["part", t("The system comes back if you kept the config elsewhere; data is your job.")],
-      ["part", t("Reinstall, re-add apps; data is your job.")],
-      ["part", t("Reinstall the baseline; tweaks and data are your job.")],
-      ["no", t("Reinstall and redo; data is your job.")],
-      ["yes", t("Best today: Find My, Activation Lock, FileVault, restore from backup.")],
-      ["part", t("Find my device, BitLocker, OneDrive; apps by hand.")],
+      ["part", t("The system rebuilds from your flake and LUKS2 protects the disk; guided encrypted backups and key revocation are planned.")],
+      ["part", t("The system rebuilds if you kept your flake elsewhere; backups are up to you.")],
+      ["part", t("Reinstall and re-layer packages; backups are up to you.")],
+      ["part", t("Reinstall the baseline; tweaks and backups are up to you.")],
+      ["no", t("Reinstall and reconfigure; backups are up to you.")],
+      ["yes", t("Best today: Find My, Activation Lock, FileVault and full Time Machine restore.")],
+      ["part", t("Find my device, BitLocker and OneDrive; desktop apps are reinstalled by hand.")],
     ],
   },
   {
     k: t("Your laptop is weak"),
-    check: "nix.distributedBuilds = true; nix.buildMachines = [ … ];",
-    src: [L("Nix: distributed builds", "https://nix.dev/manual/nix/latest/advanced-topics/distributed-builds"), L("Windows 11", "https://www.microsoft.com/en-us/windows/windows-11-specifications")],
+    check: "tlonix.profile = \"light\"; · nix.distributedBuilds = true;",
+    src: [L("Tlonix Light + Looks", "https://github.com/bitbaum/tlonix/tree/main/distro"), L("Nix: distributed builds", "https://nix.dev/manual/nix/latest/advanced-topics/distributed-builds"), L("Windows 11", "https://www.microsoft.com/en-us/windows/windows-11-specifications")],
     c: [
-      ["plan", t("Planned: borrow power from your machines and Loki compute. Nix remote builds work by hand today.")],
-      ["yes", t("Remote builders, configured by hand.")],
-      ["part", t("Possible with your own scripts.")],
-      ["part", t("Possible with your own scripts; lean by default.")],
-      ["part", t("Possible with your own scripts.")],
-      ["no", t("No offloading; new macOS versions also drop older Macs.")],
-      ["no", t("No; Windows 11 requires TPM 2.0, which excludes many older laptops.")],
+      ["yes", t("Ships a Light profile with compressed zram swap (~0.96 GB RAM, ~1.5% CPU at rest in a 2-core 4 GB VM) plus Still and Calm sky looks (~0.7% and ~13.5% CPU without a GPU), and inherits Nix remote builds. Automatic Orbis compute borrowing is planned.")],
+      ["yes", t("Minimal installs run lean on old hardware, and Nix remote builders can be configured by hand.")],
+      ["part", t("Runs well on modest hardware; remote build offloading requires your own setup.")],
+      ["part", t("Lean by default on older hardware; build offloading requires your own setup.")],
+      ["part", t("Lighter flavours exist; remote build offloading requires your own setup.")],
+      ["no", t("No build offloading; newer macOS releases periodically drop older Macs.")],
+      ["no", t("No offloading; Windows 11 requires TPM 2.0 and newer CPUs, excluding many older laptops.")],
     ],
   },
   {
@@ -92,69 +92,69 @@ const ROWS = [
     check: "search.nixos.org/packages",
     src: [L("Repology", "https://repology.org/repositories/statistics"), L("nixpkgs", "https://search.nixos.org/packages")],
     c: [
-      ["part", t("A huge open-source catalogue; no native Adobe or Microsoft Office.")],
-      ["part", t("Same; some vendor binaries need repackaging.")],
-      ["part", t("Flathub, plus containers for the rest.")],
-      ["part", t("The AUR has almost everything open; same commercial gaps.")],
-      ["part", t("Most vendors ship Linux apps for Ubuntu first.")],
-      ["yes", t("Best for creative professional apps.")],
-      ["yes", t("Widest of all, especially games and enterprise tools.")],
+      ["part", t("Access to the full nixpkgs catalogue; no native Adobe Creative Cloud or Microsoft Office.")],
+      ["part", t("Same nixpkgs catalogue; some unpatched vendor binaries need packaging.")],
+      ["part", t("Flathub desktop apps plus Toolbox or Distrobox containers.")],
+      ["part", t("Arch repositories and the AUR cover most open software; same commercial gaps.")],
+      ["part", t("Most Linux commercial vendors target Ubuntu packages first.")],
+      ["yes", t("Strong commercial creative and productivity catalogue.")],
+      ["yes", t("Widest catalogue for PC games and Windows enterprise software.")],
     ],
   },
   {
     k: t("Hardware polish"),
-    check: t("the reference: {machine}", { machine: "Dell Latitude 5420, Plasma 6, Wayland" }),
-    src: [L("nixos-hardware", "https://github.com/NixOS/nixos-hardware"), L("Ubuntu certified", "https://ubuntu.com/certified")],
+    check: t("automated NixOS VM checks on every commit; model profiles via nixos-hardware"),
+    src: [L("nixos-hardware", "https://github.com/NixOS/nixos-hardware"), L("Ubuntu certified", "https://ubuntu.com/certified"), L("Tlonix CI", "https://github.com/bitbaum/tlonix/actions")],
     c: [
-      ["part", t("Good on common laptops; no list of tested models yet.")],
-      ["part", t("Same; nixos-hardware profiles help.")],
-      ["part", t("Good; recent kernels.")],
-      ["part", t("Good; newest kernels, more do-it-yourself.")],
-      ["yes", t("The best of Linux: vendor-certified laptops.")],
-      ["yes", t("Apple hardware only, and the most polished there is.")],
-      ["yes", t("The broadest hardware, with vendor drivers.")],
+      ["part", t("Works on standard x86-64 laptops and inherits nixos-hardware profiles; no certified hardware list yet.")],
+      ["part", t("Same Linux kernel support plus nixos-hardware profiles.")],
+      ["part", t("Recent Linux kernels and good laptop defaults.")],
+      ["part", t("Very recent kernels; more manual hardware tuning.")],
+      ["yes", t("Broad vendor-certified laptop list from Dell, Lenovo and HP.")],
+      ["yes", t("Tightly integrated with Apple hardware; no third-party PCs.")],
+      ["yes", t("Broadest OEM driver support across PC hardware.")],
     ],
   },
   {
     k: t("Battery"),
     check: "upower -i $(upower -e | grep BAT)",
-    src: [],
+    src: [L("power-profiles-daemon", "https://gitlab.freedesktop.org/upower/power-profiles-daemon"), L("TLP", "https://linrunner.de/tlp/"), L("UPower", "https://upower.freedesktop.org/")],
     c: [
-      ["part", t("Typical Linux battery life: below a Mac.")],
-      ["part", t("Typical Linux battery life.")],
-      ["part", t("Typical Linux battery life.")],
-      ["part", t("Typical Linux battery life; depends on your tuning.")],
-      ["part", t("Typical Linux; certified models fare best.")],
-      ["yes", t("The best there is, on Apple silicon.")],
-      ["part", t("Varies by vendor; usually tuned at the factory.")],
+      ["part", t("Standard Linux power management; no in-house battery benchmark published yet, and Linux laptops generally trail Apple Silicon Macs.")],
+      ["part", t("Standard Linux power management; depends on model and tuning.")],
+      ["part", t("Standard Linux power management with power-profiles-daemon.")],
+      ["part", t("Depends on your power-management setup and hardware.")],
+      ["part", t("Good on vendor-certified laptops; varies elsewhere.")],
+      ["yes", t("Strong battery life on Apple Silicon laptops.")],
+      ["part", t("Varies widely by laptop vendor and factory firmware tuning.")],
     ],
   },
   {
     k: t("Cost and openness"),
-    check: "nix eval ~/nixos-config#nixosConfigurations.nixos.pkgs.code-cursor.meta.license.free",
-    src: [L("Free software", "https://www.gnu.org/philosophy/free-sw.html")],
+    check: t("gh repo view bitbaum/tlonix --json url,licenseInfo"),
+    src: [L(t("Tlonix source"), "https://github.com/bitbaum/tlonix"), L("Free software", "https://www.gnu.org/philosophy/free-sw.html")],
     c: [
-      ["plan", t("Will be open source; licence not chosen yet. Some default apps are proprietary, and labelled.")],
+      ["plan", t("Source is public at github.com/bitbaum/tlonix and free to use; a formal open-source licence has not yet been picked. Version 0.1 ships no proprietary apps by default.")],
       ["yes", t("Free and open source.")],
       ["yes", t("Free and open source.")],
       ["yes", t("Free and open source.")],
       ["yes", t("Free and open source.")],
-      ["part", t("Included with a Mac; closed source.")],
-      ["no", t("A paid licence; closed source.")],
+      ["part", t("Included with Apple hardware; closed source.")],
+      ["no", t("Paid licence; closed source.")],
     ],
   },
   {
     k: t("Tools for builders"),
-    check: "nix develop · ls /etc/profiles/per-user/g/bin",
-    src: [L("nix-ros-overlay", "https://github.com/lopsided98/nix-ros-overlay"), L("REP 2000", "https://www.ros.org/reps/rep-2000.html")],
+    check: t("nix develop · nix profile list"),
+    src: [L("nix.dev", "https://nix.dev/"), L("nix-ros-overlay", "https://github.com/lopsided98/nix-ros-overlay"), L("REP 2000", "https://www.ros.org/reps/rep-2000.html")],
     c: [
-      ["yes", t("Coding agents preinstalled; per-project toolchains; ROS 2 via a community overlay.")],
-      ["yes", t("The same tools, assembled yourself.")],
-      ["part", t("Toolbox and distrobox containers.")],
-      ["yes", t("Omarchy's developer defaults are excellent.")],
-      ["yes", t("The reference platform for ROS 2.")],
-      ["part", t("Great Unix tools; ROS 2 support is limited.")],
-      ["part", t("Through WSL2.")],
+      ["yes", t("Per-project reproducible shells via nix develop, full nixpkgs toolchains, and ROS 2 via community overlays. Coding agents are not bundled in 0.1; any agent adds cleanly in one flake line.")],
+      ["yes", t("Same Nix developer tooling, assembled yourself.")],
+      ["part", t("Toolbox and Distrobox containers for development environments.")],
+      ["yes", t("Strong developer defaults out of the box.")],
+      ["yes", t("The upstream reference platform for ROS 2 and many SDKs.")],
+      ["part", t("Strong Unix developer tools; native ROS 2 support is limited.")],
+      ["part", t("Linux toolchains run through WSL2.")],
     ],
   },
 ];
@@ -188,9 +188,34 @@ onPage(() => {
   $$(".cmp-pick button", host).forEach((b) => b.addEventListener("click", () => { other = +b.dataset.i; draw(); }));
   draw();
 
-  // every system at a glance: glyphs only, for wide screens
+  // every system at a glance: every cell explains itself on hover and on click
   const glance = $("#compare-glance");
-  if (glance) glance.innerHTML = `<caption class="sr">${esc(t("Every system against every criterion: yes, partly, no or planned"))}</caption>
-    <thead><tr><th scope="col"><span class="sr">${esc(t("Criterion"))}</span></th>${COLS.map((c, i) => `<th scope="col"${i === 0 ? ' class="us"' : ""}>${esc(c)}</th>`).join("")}</tr></thead>
-    <tbody>${ROWS.map((r) => `<tr><th scope="row">${esc(r.k)}</th>${r.c.map(([v], i) => `<td${i === 0 ? ' class="us"' : ""}>${glyph(v)}</td>`).join("")}</tr>`).join("")}</tbody>`;
+  if (glance) {
+    // default open on row 5 (weak laptop) for Tlonix so explanations are immediately visible
+    let activeR = 5, activeC = 0;
+    glance.innerHTML = `<caption class="sr">${esc(t("Every system against every criterion: yes, partly, no or planned"))}</caption>
+      <thead><tr><th scope="col"><span class="sr">${esc(t("Criterion"))}</span></th>${COLS.map((c, i) => `<th scope="col"${i === 0 ? ' class="us"' : ""}>${esc(c)}</th>`).join("")}</tr></thead>
+      <tbody>${ROWS.map((r, ri) => `<tr><th scope="row">${esc(r.k)}</th>${r.c.map(([v, txt], ci) => `<td${ci === 0 ? ' class="us"' : ""}><button type="button" class="glance-cell" data-r="${ri}" data-c="${ci}" title="${esc(COLS[ci] + " — " + V_LABEL[v] + ": " + txt)}" aria-pressed="false">${glyph(v)}<span class="sr">${esc(COLS[ci] + ": " + V_LABEL[v])}</span></button></td>`).join("")}</tr>`).join("")}</tbody>`;
+    const note = document.createElement("div");
+    note.className = "glance-detail";
+    note.setAttribute("aria-live", "polite");
+    glance.insertAdjacentElement("afterend", note);
+    const renderDetail = () => {
+      const r = ROWS[activeR], [v, txt] = r.c[activeC];
+      $$(".glance-cell", glance).forEach((b) => b.setAttribute("aria-pressed", String(+b.dataset.r === activeR && +b.dataset.c === activeC)));
+      note.innerHTML = `
+        <p class="glance-detail-head">${glyph(v)}<strong>${esc(COLS[activeC])}</strong><span class="glance-detail-sep" aria-hidden="true">·</span><span>${esc(r.k)}</span><span class="glance-detail-hint">${esc(t("Select any cell to read its reason and sources."))}</span></p>
+        <p class="glance-detail-body">${esc(txt)}</p>
+        <div class="glance-detail-ev"><code class="check">${esc(r.check)}</code>${r.src.length ? `<p class="src">${r.src.map((s) => `<a href="${esc(s.u)}">${esc(s.t)}</a>`).join("")}</p>` : ""}</div>`;
+      const ck = $("code.check", note);
+      if (ck) { ck.tabIndex = 0; ck.title = t("Copy"); ck.addEventListener("click", () => navigator.clipboard?.writeText(ck.textContent.replace(/\s+#.*$/, "").trim())); }
+    };
+    $$(".glance-cell", glance).forEach((b) => b.addEventListener("click", () => {
+      activeR = +b.dataset.r;
+      activeC = +b.dataset.c;
+      if (activeC > 0 && activeC !== other) { other = activeC; draw(); }
+      renderDetail();
+    }));
+    renderDetail();
+  }
 });

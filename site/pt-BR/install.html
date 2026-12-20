@@ -71,14 +71,14 @@
         <h3>O que você recebe</h3>
         <ul class="inst-list">
           <li><span class="st st-today">funciona hoje</span><b>O <span data-os></span> inteiro, no NixOS.</b> Três linhas transformam um computador com NixOS no <span data-os></span>: a área de trabalho KDE Plasma 6, o céu como papel de parede, e cores claras de dia e escuras à noite, trocadas pelo sol.</li>
-          <li><span class="st st-today">funciona hoje</span><b>Virgil, o guia.</b> Meta+Space abre uma janela pequena: diga ou toque o que você quer, e a área de trabalho muda enquanto você olha. Ele muda as 32 configurações que conhece e instala apps, nada mais, e nada no sistema sem a sua senha. <a href="pt-BR/guide.html">O guia</a>.</li>
+          <li><span class="st st-today">works today</span><b>Virgil, the guide.</b> Meta+Space opens a small window: say or touch what you want, and the desktop changes while you watch. He changes the 45 settings he knows and installs apps, nothing else, and nothing to the system without your password. <a href="pt-BR/guide.html">The guide</a>.</li>
           <li><span class="st st-today">funciona hoje</span><b>O céu sozinho.</b> O papel de parede funciona em qualquer Linux com uma área de trabalho Plasma 6. Ele desenha o Sol, a Lua, as estrelas e o tempo sobre o lugar onde você está.</li>
         </ul>
       </div>
       <div>
         <h3>O que ainda não é</h3>
         <ul class="inst-list">
-          <li><span class="st st-plan">planejado</span><b>Sem imagem de instalação.</b> Você não consegue colocar o <span data-os></span> num pendrive e instalá-lo num computador vazio. Você instala o NixOS primeiro, com o próprio instalador do NixOS, e depois acrescenta o <span data-os></span>.</li>
+          <li><span class="st st-dev">preview</span><b>Preview installer image.</b> A Calamares ISO with LUKS2 encryption ticked by default exists in <code>distro/iso/</code> and passes CI VM install tests; for daily use today, installing on top of NixOS is still the tested path.</li>
           <li><b>Sem aplicativos extras.</b> Ela não traz nada além do que o Plasma traz.</li>
           <li><b>Ainda sem licença.</b> Ela está sendo decidida; até lá, o repositório não tem nenhuma.</li>
         </ul>
@@ -94,7 +94,7 @@
     <dl class="inst-req reveal">
       <div><dt>Sistema</dt><dd>NixOS, para o <span data-os></span> inteiro. Ou qualquer Linux com Plasma 6 e <a href="https://nixos.org/download/">Nix</a>, só para o céu.</dd></div>
       <div><dt>Processador</dt><dd>Intel ou AMD de 64 bits, ou ARM de 64 bits.</dd></div>
-      <div><dt>Placa de vídeo</dt><dd><b>Necessário: uma placa de vídeo com aceleração funcionando.</b> O céu é desenhado pela placa de vídeo. Sem ela, ele é desenhado pelo processador (renderização por software), e a nossa máquina de teste gastou então de 1,6 a 2,8 núcleos de processador com ele em 1280×800: demais para o uso diário. O seu custo numa placa de vídeo <b>ainda não foi medido</b>.</dd></div>
+      <div><dt>Placa de vídeo</dt><dd><b>Runs with or without a GPU.</b> With GPU acceleration (measured on Intel Iris Xe), the Full live sky runs smoothly. Without a GPU — or on older laptops — the Light profile and Still / Calm looks hold the sky still between updates (~0.7% CPU in Still mode, ~0.96 GB RAM in Light profile on a 2-core 4 GB VM).</dd></div>
       <div><dt>Disco</dt><dd>Cerca de 8 GiB livres. O sistema de teste tem 7,6 GiB, quase tudo Plasma, contra 1,0 GiB do NixOS puro a partir do qual ele foi trocado.</dd></div>
       <div><dt>Memória</dt><dd>4 GiB bastam para a área de trabalho: a máquina de teste tem isso.</dd></div>
       <div><dt>Versão</dt><dd>Testado no NixOS 26.11. Os comandos colocam a sua máquina no NixOS 26.11; a partir de um NixOS mais antigo, isso é uma atualização do sistema inteiro, e valem as notas de versão do NixOS.</dd></div>

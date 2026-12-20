@@ -21,7 +21,7 @@ const REPO = "https://github.com/bitbaum/tlonix";
 const FEEDBACK = { token: "", src: "https://loki.orangecat.ch/widget.js" };
 // Ask (the guide answers questions about the site) and early-access sign-up: off until their endpoints exist
 // on this site's server (/api/ask, /api/signup). Turning one on is one word here.
-const FLAGS = { ask: false, signup: false };
+const FLAGS = { ask: false, signup: false, issues: false }; // issues: the tracker has issues worth pointing at
 
 // A page's own scripts run once per page: at load, and again each time soft navigation brings the next page in.
 // onPage(fn) runs fn now and after every navigation, with an AbortSignal that ends with that page: pass it to
@@ -87,8 +87,8 @@ const WORDMARK = `<svg class="wordmark" aria-hidden="true" viewBox="-75 -877 490
 const EMBLEM = `<svg class="emblem" aria-hidden="true" viewBox="0 0 100 100" fill="currentColor"><path fill-rule="evenodd" d="M3.000 50.000a47.000 47.000 0 1 0 94.000 0a47.000 47.000 0 1 0 -94.000 0ZM19.382 45.223a37.600 37.600 0 1 0 75.200 0a37.600 37.600 0 1 0 -75.200 0ZM33.669 45.358a30.080 30.080 0 1 0 60.160 0a30.080 30.080 0 1 0 -60.160 0ZM44.028 48.592a24.064 24.064 0 1 0 48.128 0a24.064 24.064 0 1 0 -48.128 0ZM50.165 52.716a19.251 19.251 0 1 0 38.502 0a19.251 19.251 0 1 0 -38.502 0ZM52.961 56.017a15.401 15.401 0 1 0 30.802 0a15.401 15.401 0 1 0 -30.802 0ZM53.820 57.676a12.321 12.321 0 1 0 24.642 0a12.321 12.321 0 1 0 -24.642 0ZM54.067 57.724a9.857 9.857 0 1 0 19.713 0a9.857 9.857 0 1 0 -19.713 0ZM54.573 56.724a7.885 7.885 0 1 0 15.771 0a7.885 7.885 0 1 0 -15.771 0ZM55.660 55.392a6.308 6.308 0 1 0 12.616 0a6.308 6.308 0 1 0 -12.616 0ZM57.222 54.297a5.047 5.047 0 1 0 10.093 0a5.047 5.047 0 1 0 -10.093 0ZM58.936 53.724a4.037 4.037 0 1 0 8.075 0a4.037 4.037 0 1 0 -8.075 0Z"/><path fill="var(--star, currentColor)" d="M62.97 46.46 C64.43 52.27 64.43 52.27 70.24 53.72 C64.43 55.18 64.43 55.18 62.97 60.99 C61.52 55.18 61.52 55.18 55.71 53.72 C61.52 52.27 61.52 52.27 62.97 46.46Z"/></svg>`;
 const MARK = `<svg class="mark" aria-hidden="true" viewBox="0 0 100 100" fill="currentColor"><path fill-rule="evenodd" d="M3.000 50.000a47.000 47.000 0 1 0 94.000 0a47.000 47.000 0 1 0 -94.000 0ZM25.501 43.610a33.840 33.840 0 1 0 67.680 0a33.840 33.840 0 1 0 -67.680 0ZM43.084 44.423a24.365 24.365 0 1 0 48.730 0a24.365 24.365 0 1 0 -48.730 0ZM53.994 48.632a17.543 17.543 0 1 0 35.085 0a17.543 17.543 0 1 0 -35.085 0ZM59.204 52.846a12.631 12.631 0 1 0 25.261 0a12.631 12.631 0 1 0 -25.261 0ZM60.951 55.305a9.094 9.094 0 1 0 18.188 0a9.094 9.094 0 1 0 -18.188 0ZM61.371 55.829a6.548 6.548 0 1 0 13.096 0a6.548 6.548 0 1 0 -13.096 0ZM61.791 55.131a4.714 4.714 0 1 0 9.429 0a4.714 4.714 0 1 0 -9.429 0Z"/><path fill="var(--star, currentColor)" d="M66.51 46.64 C68.20 53.43 68.20 53.43 74.99 55.13 C68.20 56.83 68.20 56.83 66.51 63.62 C64.81 56.83 64.81 56.83 58.02 55.13 C64.81 53.43 64.81 53.43 66.51 46.64Z"/></svg>`;
 const PLAYER = `<div class="player mini" data-player data-fc-avoid hidden>
-  <button type="button" class="pl-play" aria-pressed="false"><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span><span class="pl-name">${t("Music")}</span></button>
-  <button type="button" class="pl-next">${t("next piece")}</button>
+  <button type="button" class="pl-play" aria-pressed="false"><svg class="pl-glyph" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3.5v9l7.5-4.5z"/></svg><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span><span class="pl-name">${t("Music")}</span></button>
+  <button type="button" class="pl-next" aria-label="${t("next piece")}" title="${t("next piece")}"><svg class="pl-glyph" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 3.5v9l7-4.5zM11.5 3.5h1.6v9h-1.6z"/></svg></button>
   <p class="pl-credit"></p>
 </div>`;
 
@@ -170,6 +170,8 @@ const PLAYER = `<div class="player mini" data-player data-fc-avoid hidden>
   };
   // a "not open yet" that names a switch goes away when the switch is on (privacy.html)
   onPage(() => $$("[data-until]").forEach((e) => { if (on(e.dataset.until)) e.remove(); }));
+  // and a link to something not there yet waits for its switch (contribute.html: the issues, while there are none)
+  onPage(() => $$("[data-when]").forEach((e) => { if (on(e.dataset.when)) e.hidden = false; else e.remove(); }));
   // the guide's name, as the visitor called it (demos.js keeps it), wherever the page names it
   onPage(() => { let n = ""; try { n = (localStorage.getItem("tlonix-guide-name") || "").slice(0, 24); } catch { /* none */ } if (n) $$("[data-guide-name]").forEach((e) => { e.textContent = n; }); });
   if (on("ask")) {
@@ -327,6 +329,19 @@ onPage(function reveal(signal) {
   $$(".line").forEach((el) => lineIO.observe(el));
   signal.addEventListener("abort", () => { io.disconnect(); lineIO.disconnect(); });
 });
+
+/* ------------------------------------------------------------------ an outbound link's arrow stays with its last word */
+onPage(() => $$('a[href^="http"]').forEach((a) => {
+  const last = a.lastChild;
+  if (!last || last.nodeType !== 3 || a.querySelector(".lw")) return;
+  const m = /(\S{1,8})\s*$/.exec(last.data); // the last few letters only: a long address still wraps before them
+  if (!m) return;
+  const span = document.createElement("span");
+  span.className = "lw";
+  span.textContent = m[1];
+  last.data = last.data.slice(0, m.index);
+  a.append(span);
+}));
 
 /* ------------------------------------------------------------------ a command is a control: click (or Enter) copies it */
 onPage(() => $$("code.check").forEach((el) => {

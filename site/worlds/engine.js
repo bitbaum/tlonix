@@ -347,15 +347,39 @@ export async function mount(canvas, opts = {}) {
 }
 
 // No WebGL2, or a shader that would not compile: show the World's preview picture instead, and say so.
+// The picture is painted at dusk; it is graded by the real sun, so the still keeps the hour too: by day
+// cooled and lifted towards a blue sky, after dark lowered into night.
 async function fallback(canvas, W, handle, why) {
-  Object.assign(handle, { mode: "fallback", error: why, setSky() {}, setTime() {}, setTier() {}, render() {}, stats: () => ({ tier: -1 }), tier: -1 });
+  let sunAlt = null;
+  Object.assign(handle, { mode: "fallback", error: why, setTime() {}, setTier() {}, render() {}, stats: () => ({ tier: -1 }), tier: -1 });
+  handle.setSky = (s) => { if (s && typeof s.sunAlt === "number" && s.sunAlt !== sunAlt) { sunAlt = s.sunAlt; paint(); } };
   handle.safe = () => W.manifest.composition?.[canvas.height > canvas.width ? "portrait" : "landscape"]?.safe || [[0.06, 0.12]];
   const img = new Image();
+  const clamp01 = (x) => Math.max(0, Math.min(1, x));
   const paint = () => {
     const cx = canvas.getContext("2d"); if (!cx || !img.naturalWidth) return;
     const w = (canvas.width = canvas.clientWidth || canvas.width), h = (canvas.height = canvas.clientHeight || canvas.height);
     const k = Math.max(w / img.naturalWidth, h / img.naturalHeight), iw = img.naturalWidth * k, ih = img.naturalHeight * k;
+    // 0 at dusk (the picture as painted), towards 1 by full day (sun 12 degrees up) or by full night (12 degrees down)
+    const day = sunAlt == null ? 0 : clamp01((sunAlt - 2) / 10), night = sunAlt == null ? 0 : clamp01((-sunAlt - 2) / 10);
+    cx.save();
+    cx.filter = `brightness(${(1 + 0.22 * day) * (1 - 0.55 * night)}) saturate(${1 - 0.45 * day - 0.4 * night})`;
     cx.drawImage(img, (w - iw) / 2, h - ih, iw, ih); // anchored to the ground
+    cx.filter = "none";
+    if (day > 0) { cx.globalCompositeOperation = "color"; cx.fillStyle = `rgba(128, 166, 214, ${0.55 * day})`; cx.fillRect(0, 0, w, h); }
+    if (night > 0) { cx.globalCompositeOperation = "multiply"; cx.fillStyle = `rgba(40, 52, 96, ${0.5 * night})`; cx.fillRect(0, 0, w, h); }
+    // by day and by night the painted dusk sky steps aside above the horizon: the real sky behind shows (its stars)
+    const open = Math.max(day, night);
+    if (open > 0) {
+      const c = W.manifest.composition?.[h > w ? "portrait" : "landscape"] || {}, y = h * (1 - (c.horizon ?? 0.34));
+      // a long soft fade, so what stands tall above the horizon thins into the sky like haze rather than being cut
+      const top = y - h * 0.5, g = cx.createLinearGradient(0, top, 0, y);
+      g.addColorStop(0, `rgba(0, 0, 0, ${0.92 * open})`); g.addColorStop(0.55, `rgba(0, 0, 0, ${0.5 * open})`); g.addColorStop(1, "rgba(0, 0, 0, 0)");
+      cx.globalCompositeOperation = "destination-out";
+      cx.fillStyle = `rgba(0, 0, 0, ${0.92 * open})`; cx.fillRect(0, 0, w, Math.max(0, top));
+      cx.fillStyle = g; cx.fillRect(0, top, w, y - top);
+    }
+    cx.restore();
   };
   handle.resize = paint;
   handle.destroy = () => { img.onload = null; };

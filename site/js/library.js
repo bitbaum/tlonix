@@ -1,4 +1,5 @@
-// The library's filters: shelves, levels, kinds, years, authors, whose shelf a work is also on, a search box and an order,
+// The library's filters: first the kind of work (tabs above the works: Books unless the reader has narrowed some other
+// way), then shelves, levels, years, authors, whose shelf a work is also on, a search box and an order,
 // all kept in the address (?shelf=k,l&level=research&q=godel&sort=year&dir=desc) so a filtered list can be shared
 // and the back button steps back through the choices. The decisions are the fleet's shared packages, vendored in
 // js/vendor/kits.js: listkit reads and writes the address, counts each option and compares rows; searchkit finds
@@ -18,6 +19,7 @@ onPage((signal) => {
       shelves: el.dataset.shelves.split(" "),
       level: el.dataset.level,
       kind: el.dataset.kind,
+      type: el.dataset.type,
       era: year == null ? null : ERAS.find(([, a, b]) => year >= a && year <= b)[0],
       rec: (el.dataset.rec || "").split(" ").filter(Boolean),
       author: (el.dataset.author || "").split(" ").filter(Boolean),
@@ -34,7 +36,6 @@ onPage((signal) => {
     facets: [
       { key: "shelf", kind: "many", options: options("shelf"), value: (r) => r.shelves },
       { key: "level", kind: "many", options: LEVELS, value: (r) => r.level },
-      { key: "kind", kind: "many", options: options("kind"), value: (r) => r.kind },
       { key: "era", kind: "many", options: ERAS.map((e) => e[0]), value: (r) => r.era },
       { key: "rec", kind: "many", options: options("rec"), value: (r) => r.rec },
       { key: "author", kind: "many", options: options("author"), value: (r) => r.author },
@@ -45,6 +46,7 @@ onPage((signal) => {
       // start here: the ten first, then the easiest, then the oldest
       { key: "start", by: [(r) => r.start, (r) => LEVELS.indexOf(r.level), (r) => r.year] },
       { key: "year", by: [(r) => r.year, (r) => r.i] },
+      { key: "title", by: [(r) => r.title.replace(/^(the|a|an|on|el|la|le|der|die|das)\s+/i, ""), (r) => r.i] },
     ],
     defaultSort: "shelf",
   };
@@ -70,11 +72,18 @@ onPage((signal) => {
   const startBtn = rail.querySelector("[data-lib-start]");
   const active = document.querySelector("[data-lib-active]");
   const PREVIEW = 8; // unfiltered, a shelf shows its first eight and a way to the rest
+  // the kind of work: chosen by a tab and kept in the address as ?type=; without a choice, Books, until the reader
+  // narrows some other way (a shelf, a search, Start here), which then looks across every kind
+  const typesRow = document.querySelector("[data-lib-types]"), orderRow = document.querySelector("[data-lib-order]");
+  const TYPES = [...typesRow.querySelectorAll("[data-type]")].map((b) => b.dataset.type);
+  const readType = () => { const v = new URLSearchParams(location.search).get("type"); return TYPES.includes(v) ? v : null; };
+  let chosenType = readType();
+  const typeNow = () => chosenType || (isNarrowed(query) ? "all" : "books");
   const label = (key, v) => rail.querySelector(`[data-f="${key}:${v}"] .l`)?.textContent || v;
   let query = parseQuery(new URLSearchParams(location.search), spec);
 
   let rank = null; // with words typed, the search's own order (title before tags before text); null without
-  function place(on) {
+  function place(on, type) {
     if (query.sort === "shelf" && rank) {
       flat.append(...[...on].sort((a, b) => rank.get(a) - rank.get(b)).map((r) => r.el));
       flat.hidden = false;
@@ -83,7 +92,7 @@ onPage((signal) => {
     }
     if (query.sort === "shelf") {
       if (!flat.hidden) { for (const r of rows) r.home.append(r.el); flat.hidden = true; } // rows are in page order
-      const preview = !isNarrowed(query);
+      const preview = !isNarrowed(query) && type === "books";
       for (const s of shelves) {
         s.hidden = !s.querySelector(".lib-entry:not([hidden])");
         // a narrowed shelf says how many of its works are shown
@@ -112,13 +121,23 @@ onPage((signal) => {
     const hits = query.q ? finder.search(query.q) : null;
     rank = hits ? new Map(hits.map((h, i) => [h.item, i])) : null;
     const pool = hits ? new Set(rank.keys()) : null;
-    const base = pool ? rows.filter((r) => pool.has(r)) : rows;
+    const type = typeNow();
+    const all = pool ? rows.filter((r) => pool.has(r)) : rows;
+    const base = type === "all" ? all : all.filter((r) => r.type === type);
     const q0 = { ...query, q: "" };
+    // each tab counts what it would show with everything else as it is
+    const across = matches(all, spec, q0);
+    for (const b of typesRow.querySelectorAll("[data-type]")) {
+      const k = b.dataset.type, n = k === "all" ? across.length : across.filter((r) => r.type === k).length;
+      b.setAttribute("aria-pressed", String(k === type));
+      b.querySelector(".n").textContent = String(n);
+      b.classList.toggle("none", !n && k !== type);
+    }
     const on = new Set(matches(base, spec, q0));
     const counts = facetCounts(base, spec, q0);
     for (const r of rows) r.el.hidden = !on.has(r);
     if (isNarrowed(query) || query.sort !== "shelf") for (const r of rows) r.el.classList.remove("lib-cut");
-    place(on);
+    place(on, type);
     for (const b of rail.querySelectorAll("[data-f]")) {
       const [key, v] = b.dataset.f.split(":");
       const picked = (query.facets[key] || []).includes(v);
@@ -135,11 +154,11 @@ onPage((signal) => {
       if (k) d.open = true;
     }
     const sortNow = query.sort === "year" ? `year:${query.dir}` : query.sort;
-    for (const b of rail.querySelectorAll("[data-sort]")) b.setAttribute("aria-pressed", String(b.dataset.sort === sortNow));
-    const narrowed = isNarrowed(query);
+    for (const b of orderRow.querySelectorAll("[data-sort]")) b.setAttribute("aria-pressed", String(b.dataset.sort === sortNow));
+    const narrowed = isNarrowed(query) || type !== "books";
     const picked = Object.values(query.facets).reduce((a, v) => a + v.length, 0) + (query.q ? 1 : 0);
     clearBtn.hidden = !narrowed && query.sort === "shelf";
-    count.textContent = !narrowed ? t("{all} works", { all: rows.length }) : on.size ? t("{shown} of {all} shown", { shown: on.size, all: rows.length }) : t("Nothing matches. Clear a filter or try other words.");
+    count.textContent = type === "all" && !isNarrowed(query) ? t("{all} works", { all: rows.length }) : on.size ? t("{shown} of {all} shown", { shown: on.size, all: rows.length }) : t("Nothing matches. Clear a filter or try other words.");
     const isStart = (query.facets.start || []).includes("ten");
     startBtn?.setAttribute("aria-pressed", String(isStart));
     document.querySelector(".lib-results")?.classList.toggle("is-start", isStart);
@@ -163,9 +182,11 @@ onPage((signal) => {
     if (box.value.trim() !== query.q) box.value = query.q;
   }
   // a choice is a step the back button can undo; typing replaces the step it is part of
-  function commit(next, push) {
+  function commit(next, push, type = chosenType) {
     const params = writeQuery(new URLSearchParams(location.search), next, spec, query);
-    query = next;
+    if (type) params.set("type", type); else params.delete("type");
+    params.delete("kind"); // an older address's kind filter: the tabs replaced it
+    query = next; chosenType = type;
     const url = `${location.pathname}${params.size ? `?${params}` : ""}${location.hash}`;
     history[push ? "pushState" : "replaceState"](history.state, "", url);
     render();
@@ -181,8 +202,18 @@ onPage((signal) => {
       const [sort, dir = "asc"] = o.dataset.sort.split(":");
       commit({ ...query, sort, dir }, true);
     }
-    if (e.target.closest("[data-lib-clear]")) commit(emptyQuery(spec), true);
+    if (e.target.closest("[data-lib-clear]")) commit(emptyQuery(spec), true, null);
     if (e.target.closest("[data-lib-show], [data-lib-close]")) sheet(false);
+  }, { signal });
+  typesRow.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-type]");
+    if (b) commit(query, true, b.dataset.type);
+  }, { signal });
+  orderRow.addEventListener("click", (e) => {
+    const o = e.target.closest("[data-sort]");
+    if (!o) return;
+    const [sort, dir = "asc"] = o.dataset.sort.split(":");
+    commit({ ...query, sort, dir }, true);
   }, { signal });
   startBtn?.addEventListener("click", () => {
     const on = (query.facets.start || []).includes("ten");
@@ -192,7 +223,7 @@ onPage((signal) => {
     const b = e.target.closest("[data-drop]");
     if (!b) return;
     const d = b.dataset.drop, i = d.indexOf(":"), key = d.slice(0, i), v = d.slice(i + 1);
-    if (d === "*") commit(emptyQuery(spec), true);
+    if (d === "*") commit(emptyQuery(spec), true, null);
     else if (key === "q") commit({ ...query, q: "" }, true);
     else commit({ ...query, facets: { ...query.facets, [key]: (query.facets[key] || []).filter((x) => x !== v) }, ...(key === "start" ? { sort: "shelf" } : {}) }, true);
   }, { signal });
@@ -226,7 +257,7 @@ onPage((signal) => {
     typing = setTimeout(() => commit({ ...query, q: box.value.trim() }, false), 150);
   }, { signal });
   rail.querySelector("form").addEventListener("submit", (e) => { e.preventDefault(); clearTimeout(typing); commit({ ...query, q: box.value.trim() }, false); sheet(false); }, { signal });
-  addEventListener("popstate", () => { query = parseQuery(new URLSearchParams(location.search), spec); render(); }, { signal });
+  addEventListener("popstate", () => { query = parseQuery(new URLSearchParams(location.search), spec); chosenType = readType(); render(); }, { signal });
 
   // on a phone the rail is a sheet, opened by one button
   const wide = matchMedia("(min-width: 1100px)");
@@ -259,13 +290,14 @@ onPage((signal) => {
     const el = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1)));
     const card = el?.closest?.(".lib-entry");
     if (card) { card.classList.add("open", "lib-linked"); card.classList.remove("lib-cut"); card.querySelector(".lib-toggle")?.setAttribute("aria-expanded", "true"); } // an entry someone linked to is shown whole
-    if (el && el.closest(".lib-entry, .lib-shelf")?.hidden) { commit(emptyQuery(spec), false); el.scrollIntoView(); }
+    if (el && (el.closest(".lib-entry")?.hidden || el.closest(".lib-shelf")?.hidden)) { commit(emptyQuery(spec), false, "all"); el.scrollIntoView(); }
   };
   addEventListener("hashchange", reveal, { signal });
   document.addEventListener("click", (e) => { if (e.target.closest('a[href^="#"]')) requestAnimationFrame(reveal); }, { signal });
 
   document.documentElement.classList.add("lib-js");
   rail.hidden = false;
+  typesRow.hidden = false; orderRow.hidden = false;
   if (openBtn) {
     // the page's sections are stacking contexts (isolation: isolate), so a fixed button inside one would sit under
     // the music bar, whatever its z-index: it lives at the top of the body while this page is shown

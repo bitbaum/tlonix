@@ -26,12 +26,14 @@ onPage(function figures(signal) {
   function setup(cv) {
     const kind = cv.dataset.fig, host = cv.closest("section,figure,.band-top") || cv.parentElement;
     const c = cv.getContext("2d");
-    let W = 0, H = 0, dpr = 1, ink = [200, 200, 210], gold = [232, 192, 122], shown = false, raf = 0, t0 = performance.now(), lastColour = 0;
+    let W = 0, H = 0, dpr = 1, boost = 1, ink = [200, 200, 210], gold = [232, 192, 122], shown = false, raf = 0, t0 = performance.now(), lastColour = 0;
     const ptr = { x: 0, y: 0, on: false };
     function colours() {
       const cs = getComputedStyle(cv);
       ink = rgbOf(cs.color, "#d8dae0");
       gold = rgbOf(cs.getPropertyValue("--accent").trim(), "#e8c07a");
+      // faint lines that glow on the night read as nothing on a pale sky: by day they are drawn darker and a little heavier
+      boost = document.documentElement.dataset.phase === "day" ? 2.2 : 1;
     }
     function size() {
       const r = cv.getBoundingClientRect();
@@ -44,10 +46,10 @@ onPage(function figures(signal) {
       const g = c.createRadialGradient(x, y, 0, x, y, r * 5);
       g.addColorStop(0, rgba(col, a * 0.35)); g.addColorStop(1, rgba(col, 0));
       c.fillStyle = g; c.beginPath(); c.arc(x, y, r * 5, 0, TAU); c.fill();
-      c.fillStyle = rgba(col, a); c.beginPath(); c.arc(x, y, r, 0, TAU); c.fill();
+      c.fillStyle = rgba(col, Math.min(1, a * boost)); c.beginPath(); c.arc(x, y, r * (boost > 1 ? 1.2 : 1), 0, TAU); c.fill();
     }
     function line(a, b, alpha, col = ink, w = 1) {
-      c.strokeStyle = rgba(col, alpha); c.lineWidth = w; c.beginPath(); c.moveTo(a.x, a.y); c.lineTo(b.x, b.y); c.stroke();
+      c.strokeStyle = rgba(col, Math.min(1, alpha * boost)); c.lineWidth = w * (boost > 1 ? 1.3 : 1); c.beginPath(); c.moveTo(a.x, a.y); c.lineTo(b.x, b.y); c.stroke();
     }
     const at = (a, b, f) => ({ x: a.x + (b.x - a.x) * f, y: a.y + (b.y - a.y) * f });
 

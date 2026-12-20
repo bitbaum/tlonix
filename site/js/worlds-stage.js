@@ -40,7 +40,9 @@ onPage((signal) => {
     const spots = players[front].safe(), spot = spots.find((s) => !hits(s)) || spots[0];
     // and never under the bar at the foot of the stage: a long caption on a short screen is lifted clear of it
     const foot = (bar ? bar.getBoundingClientRect().top - r.top : r.height) - 12;
-    intro.style.left = `${spot[0] * 100}%`; intro.style.top = `${Math.max(0, Math.min(spot[1] * r.height, foot - box.height))}px`;
+    // and never under the site's header at the top
+    const head = Math.max(0, ($(".top")?.getBoundingClientRect().bottom ?? 0) - r.top + 8);
+    intro.style.left = `${spot[0] * 100}%`; intro.style.top = `${Math.max(head, Math.min(spot[1] * r.height, foot - box.height))}px`;
   }
 
   function show(key, dir = 0) {

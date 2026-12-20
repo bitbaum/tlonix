@@ -88,7 +88,7 @@
     <h2 class="title reveal" id="ways-title">Acht Türen. <span class="soft">Jede öffnet sich auf ein Issue, das du jetzt schreiben kannst.</span></h2>
     <div class="doors">
       <a class="reveal" href="https://github.com/bitbaum/tlonix/issues/new?labels=enhancement"><span class="dn">Code</span><h3>Die Website und ihr Himmel</h3><p>Die Himmels-Engine berechnet die Sonne, den Mond, die fünf hellen Planeten, 9096 Katalogsterne mit allen 88 Sternbildern und die Milchstrasse in einem Canvas. Sie kann immer noch wahrer werden, und leichter. <span class="st st-today">funktioniert heute</span></p></a>
-      <a class="reveal" href="https://github.com/bitbaum/tlonix/issues/new?labels=enhancement&amp;title=Module%3A%20"><span class="dn">Nix</span><h3>Module und Standards</h3><p>Welche Standards soll jeder Rechner bekommen, und welche gehören einer Person? Jetzt Vorschläge; Pull Requests, sobald das gemeinsame Modul existiert. <span class="st st-plan">geplant</span></p></a>
+      <a class="reveal" href="https://github.com/bitbaum/tlonix/issues/new?labels=enhancement&amp;title=Module%3A%20"><span class="dn">Nix</span><h3>Module und Standards</h3><p>Which defaults should every machine get, and which belong to one person? Open a pull request against <code>distro/modules/tlonix.nix</code>. <span class="st st-today">works today</span></p></a>
       <a class="reveal" href="https://github.com/bitbaum/tlonix/issues/new?labels=enhancement&amp;title=World%3A%20"><span class="dn">Welten</span><h3>Gemalte Orte</h3><p>Eine Welt ist ein Gemälde, das der echte Himmel neu beleuchtet. Jede braucht ihr Bild, ihre Quelle und ihre Lizenz, daneben festgehalten. Nur deine eigene Arbeit. <span class="st st-dev">in Entwicklung</span></p></a>
       <a class="reveal" href="https://github.com/bitbaum/tlonix/issues/new?labels=enhancement&amp;title=Music%3A%20"><span class="dn">Musik</span><h3>Aufnahmen</h3><p>Aufführungen, die gemeinfrei sind oder unter einer offenen Lizenz stehen, mit dem Namen der Spielenden und der Quelle aufgeschrieben, wie in den Nachweisen der Website.</p></a>
       <a class="reveal" href="https://github.com/bitbaum/tlonix/issues/new?labels=enhancement&amp;title=Translation%3A%20"><span class="dn">Sprachen</span><h3>Übersetzungen</h3><p>Die Website gibt es auf Englisch, Deutsch, Französisch, Spanisch und brasilianischem Portugiesisch. Alle ausser der englischen Fassung wurden maschinell übersetzt und warten auf Muttersprachler: Wenn du eine davon liest, sag uns, wo sie falsch ist. Für eine weitere Sprache sag uns, welche, und wo sich das Englische schwer übertragen lässt.</p></a>
@@ -103,7 +103,7 @@
   <div class="wrap">
     <div class="sh reveal"><span class="n">03</span><span class="t">Gute erste Issues</span><span class="rule"></span></div>
     <h2 class="title reveal" id="first-title">Klein, echt und am ersten Tag nützlich.</h2>
-    <p class="intro reveal">Issues, die sich für einen ersten Beitrag eignen, tragen das Label <a href="https://github.com/bitbaum/tlonix/issues?q=is%3Aopen+label%3A%22good+first+issue%22">good first issue</a>. Bis sich diese Liste füllt, ist jedes der folgenden ein eigenes Issue wert und braucht nichts als einen Browser:</p>
+    <p class="intro reveal">Aufgaben, die sich für einen ersten Beitrag eignen, tragen das Label <i>good first issue</i>. Bis es solche gibt, ist jeder dieser Punkte ein eigenes Issue wert und braucht nichts weiter als einen Browser:</p>
     <ol class="flow reveal">
       <li><b>Schau heute Nacht nach oben.</b><span>Öffne die erste Seite bei Nacht und vergleiche ihre Sternbilder mit dem echten Himmel oder mit einer Sternkarte für deinen Ort. Sag uns, wo sie abweicht.</span></li>
       <li><b>Hör dir eine Seite an.</b><span>Lies eine Seite mit einem Screenreader oder nur mit der Tastatur. Notiere jede Stelle, an der du dich verirrt hast, mit dem Label <i>accessibility</i>.</span></li>
@@ -118,8 +118,8 @@
     <div class="sh reveal"><span class="n">04</span><span class="t">Wie eine Änderung ihren Weg geht</span><span class="rule"></span></div>
     <h2 class="title reveal" id="loop-title">Aufgeschrieben, geprüft, dann echt. <span class="soft">Dieselbe Schleife, die das System auf sich selbst anwendet.</span></h2>
     <div class="steps-3">
-      <article class="reveal"><span class="k">Aufschreiben</span><p>Ein Issue sagt, was sich ändern soll und warum. Dann forke das Repository, leg einen Branch an und ändere die Dateien. Für die Website stellt <code>npm start</code> sie unter <code>127.0.0.1:3000</code> bereit.</p></article>
-      <article class="reveal"><span class="k">Prüfen</span><p><code>npm run verify</code> führt dieselben Prüfungen aus wie der Pull Request: Jeder lokale Link muss auflösbar sein, und die Tests des Servers müssen bestehen. Sieh dir deine Änderung in einem Fenster in Telefongrösse und in einem breiten an, bei Tag und bei Nacht (<code>?at=</code> verstellt die Uhr).</p></article>
+      <article class="reveal"><span class="k">Aufschreiben</span><p>Ein Issue sagt, was sich ändern soll und warum. Dann forke das Repository, leg einen Branch an und ändere die Dateien. Für die Website stellt <code>pnpm dev</code> sie unter <code>127.0.0.1:3000</code> bereit.</p></article>
+      <article class="reveal"><span class="k">Prüfen</span><p><code>pnpm run verify</code> führt dieselben Prüfungen aus wie der Pull Request: Jeder lokale Link muss auflösbar sein, und die Tests des Servers müssen bestehen. Sieh dir deine Änderung in einem Fenster in Telefongrösse und in einem breiten an, bei Tag und bei Nacht (<code>?at=</code> verstellt die Uhr).</p></article>
       <article class="reveal"><span class="k">Echt machen</span><p>Öffne einen Pull Request. GitHub führt die Prüfungen aus, eine Maintainerin oder ein Maintainer liest ihn, und eine gemergte Änderung wird von selbst auf diese Website ausgerollt. Muss sie je rückgängig gemacht werden, bewahrt die Geschichte die Version davor.</p></article>
     </div>
   </div>
@@ -153,7 +153,7 @@
       <article class="reveal"><span class="k">Worte und Kunst</span><p class="small">Vorgeschlagen: <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>: Die Dokumentation, die Bilder, die Welten und die in Code gezeichnete Kunst dürften geteilt und verändert werden, mit Namensnennung.</p></article>
       <article class="reveal"><span class="k">Was wir nicht gemacht haben</span><p class="small">Behält seine eigene Lizenz: die Schriften unter der <a href="https://openfontlicense.org/">SIL Open Font License</a>, jede Aufnahme so, wie in <a href="audio/CREDITS.txt">audio/CREDITS.txt</a> angegeben.</p></article>
     </div>
-    <div class="cta reveal" data-gap="5"><a class="btn primary" href="https://github.com/bitbaum/tlonix/issues">Die Issues öffnen</a> <a class="btn" href="https://github.com/bitbaum/tlonix">Den Code lesen</a></div>
+    <div class="cta reveal" data-gap="5"><a class="btn primary" href="https://github.com/bitbaum/tlonix/issues" data-when="issues" hidden>Die Issues öffnen</a> <a class="btn" href="https://github.com/bitbaum/tlonix">Den Code lesen</a></div>
   </div>
 </section>
 

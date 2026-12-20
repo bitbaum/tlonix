@@ -183,32 +183,11 @@ home.packages = with pkgs; [
 
 <section id="flake" data-index="Flake" aria-labelledby="flake-title">
   <h2 id="flake-title"><span class="n">05 · <span class="st st-today">funciona hoy</span></span>El flake, archivo por archivo</h2>
-  <p class="lead">Toda la máquina de referencia, sistema y usuario, son cinco directorios y un archivo de bloqueo.</p>
-<div class="tree"><b>~/nixos-config/</b> ├── <b>flake.nix</b> <i>entradas: nixpkgs nixos-26.11, home-manager release-26.11; un sistema</i> ├── <b>flake.lock</b> <i>cada entrada fijada a un commit y un hash</i> ├── <b>hosts/latitude/</b> │ ├── configuration.nix <i>arranque, Plasma 6, sonido, firmware, ajustes de nix: el sistema</i> │ └── hardware-configuration.nix <i>generado para este portátil</i> ├── <b>home/</b> │ ├── g.nix <i>el usuario: paquetes, kitty + zellij, bash, git, gh</i> │ └── <b>look/</b> <i>el aspecto: <span data-brand></span> Sky, esquemas de color, el temporizador del tema</i> │ ├── default.nix <i>construye el plugin del fondo de pantalla y la herramienta loki-look</i> │ ├── lokisky/ <i>el fondo de pantalla de Plasma: QML, un fragment shader, catálogo de estrellas</i> │ ├── LokiDay.colors, LokiNight.colors │ ├── make-schemes.py <i>deriva ambos esquemas de Breeze, con el contraste comprobado</i> │ ├── make-world.py <i>convierte una pintura en un Mundo</i> │ ├── make-moon.py <i>pinta la luna</i> │ └── loki-look.py <i>cambia el esquema según el sol; renderiza imágenes fijas</i> └── <b>pkgs/</b> ├── default.nix <i>aplicaciones de fabricantes que solo existen como .deb, con hashes fijados</i> └── electron-deb.nix <i>reempaqueta un .deb así para NixOS</i></div>
-  <h3>flake.nix</h3>
-  <p>Dos entradas, y Home Manager sigue el nixpkgs del sistema para que los dos nunca puedan discrepar. Una salida: <code>nixosConfigurations.nixos</code>, construida a partir de la configuración del host más Home Manager como módulo de NixOS, así que la parte declarada de la configuración del usuario está en la misma generación que la del sistema. Los archivos mutables a los que enlaza, y los ajustes cambiados dentro de las aplicaciones, no lo están.</p>
-<pre>inputs = {
-  nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
-  home-manager = {
-    url = "github:nix-community/home-manager/release-26.11";
-    inputs.nixpkgs.follows = "nixpkgs";
-  };
-};
-<span class="c"># …</span>
-home-manager.useGlobalPkgs = true;
-home-manager.useUserPackages = true;
-home-manager.backupFileExtension = "hm-bak";</pre>
-  <h3>El sistema</h3>
-  <dl class="kv">
-    <dt>arranque</dt><dd>systemd-boot, quince generaciones en el menú</dd>
-    <dt>nix</dt><dd>flakes activados, store optimizado, recolección de basura semanal de las generaciones de más de 14 días; paquetes no libres permitidos (están etiquetados en este sitio)</dd>
-    <dt>escritorio</dt><dd>KDE Plasma 6 con SDDM, sobre Wayland; PipeWire para el sonido</dd>
-    <dt>hardware</dt><dd>fwupd para las actualizaciones de firmware, thermald para la temperatura de Intel, impresión con detección en red</dd>
-    <dt>aplicaciones</dt><dd>Flatpak (para que Discover funcione como en Kubuntu), AppImage, KDE Connect, Firefox, Thunderbird, Tailscale, nix-ld para binarios ajenos</dd>
-  </dl>
-  <code class="check">nix flake metadata ~/nixos-config</code>
-  <h3>El usuario</h3>
-  <p><code>home/g.nix</code> enumera los agentes de programación y las aplicaciones de IA de escritorio (ver <a href="es/technology.html#defaults">qué viene incluido</a>), lo básico de la línea de comandos (ripgrep, fd, jq, bat, eza, fzf, btop) y una terminal: kitty, donde cada ventana se abre en zellij. Importa <code>./look</code>, que es la parte que se convertirá primero en el módulo compartido de la distribución.</p>
+  <p class="lead">The public distribution flake at <a href="https://github.com/bitbaum/tlonix">github.com/bitbaum/tlonix</a> exposes the NixOS module, the sky wallpaper, eight Worlds, the Virgil guide and the preview ISO.</p>
+<div class="tree"><b>tlonix/</b> ├── <b>flake.nix</b> <i>inputs: nixpkgs nixos-26.11; outputs: nixosModules.tlonix, packages, checks</i> ├── <b>flake.lock</b> <i>every input pinned to a commit and a hash</i> ├── <b>distro/</b> │ ├── <b>modules/tlonix.nix</b> <i>the shared NixOS module: Plasma 6, sky, Full/Light profiles, guide</i> │ ├── <b>pkgs/sky/</b> <i>the Plasma wallpaper (<code>com.tlonix.sky</code>): QML, fragment shader, ephemeris</i> │ ├── <b>pkgs/look/</b> <i><code>TlonixDay</code>, <code>TlonixNight</code>, <code>tlonix-look.timer</code></i> │ ├── <b>worlds/</b> <i>eight painted Worlds rotating daily</i> │ ├── <b>iso/</b> <i>preview installer image (Calamares + LUKS2 encryption by default)</i> │ └── <b>tests/</b> <i>automated NixOS VM checks run in CI on every commit</i> └── <b>guide/</b> <i>Virgil: 45 typed settings, 43 moods, Keep/Undo, <code>run0</code> approval</i></div>
+  <h3>Using the module</h3>
+  <p>Import <code>tlonix.nixosModules.tlonix</code> in your system flake (or install from the preview ISO). System defaults stay minimal: Plasma 6 on Wayland, <code>systemd-boot</code> (fifteen generations kept), PipeWire, <code>com.tlonix.sky</code>, and Virgil. Telemetry-prone daemons like <code>fwupd</code> and <code>geoclue2</code> are off by default; extra browsers, editors and AI agents are optional and added cleanly in your own flake.</p>
+  <code class="check">nix flake show github:bitbaum/tlonix</code>
 </section>
 
 <section id="change-loop" data-index="Ciclo de cambio" aria-labelledby="loop-title">
@@ -261,24 +240,17 @@ home-manager.backupFileExtension = "hm-bak";</pre>
     <table class="ledger">
       <thead><tr><th scope="col">Quién</th><th scope="col">Adónde</th><th scope="col">Qué envía</th><th scope="col">Cuándo</th></tr></thead>
       <tbody>
-        <tr><th scope="row"><span data-brand></span> Sky</th><td><code>api.open-meteo.com</code></td><td>la latitud y la longitud redondeadas a dos decimales (alrededor de 1 km), y los cuatro valores que pide: temperatura, código del tiempo, nubosidad, viento</td><td>cada 15 minutos mientras el escritorio muestra el cielo en vivo</td></tr>
-        <tr><th scope="row">Actualizaciones de firmware (fwupd)</th><td>el Linux Vendor Firmware Service</td><td>una descarga de los metadatos actuales del firmware</td><td>con un temporizador de systemd</td></tr>
-        <tr><th scope="row">El notificador de actualizaciones de Plasma</th><td>las fuentes configuradas (Flathub, firmware)</td><td>comprobaciones de actualizaciones</td><td>periódicamente, mientras tienes la sesión iniciada</td></tr>
-        <tr><th scope="row">KDE Connect</th><td>solo tu red local</td><td>un anuncio de que este dispositivo existe, para emparejarlo con tu teléfono</td><td>mientras se ejecuta</td></tr>
-        <tr><th scope="row">Tailscale</th><td>sus servidores de coordinación</td><td>lo que necesita una VPN en malla para conectar tus dispositivos</td><td>mientras está activado: una elección propia del portátil de referencia, no un valor por defecto de la distribución</td></tr>
+        <tr><th scope="row"><span data-brand></span> Sky</th><td><code>api.open-meteo.com</code></td><td>latitude and longitude rounded to one decimal (about 11 km), and the four values it asks for: temperature, weather code, cloud cover, wind</td><td>cada 15 minutos mientras el escritorio muestra el cielo en vivo</td></tr>
         <tr><th scope="row">Sincronización horaria (systemd-timesyncd)</th><td><code>*.nixos.pool.ntp.org</code></td><td>una petición de hora</td><td>periódicamente; un valor por defecto de NixOS</td></tr>
-        <tr><th scope="row">Los registros del cliente de Tailscale</th><td><code>log.tailscale.com</code></td><td>los propios registros del cliente, que <a href="https://tailscale.com/kb/1011/log-mesh-traffic">Tailscale envía a su servidor de registros</a>; se está añadiendo su desactivación (<code>--no-logs-no-support</code>)</td><td>mientras Tailscale se ejecuta</td></tr>
-        <tr><th scope="row">Avahi</th><td>solo tu red local</td><td>anuncios y consultas mDNS</td><td>mientras se ejecuta</td></tr>
-        <tr><th scope="row">Firefox, Thunderbird, Brave</th><td>sus fabricantes</td><td>su propio tráfico de fondo (actualizaciones, listas de navegación segura y, en Firefox, telemetría, que ninguna política desactiva todavía); se están enumerando uno por uno</td><td>mientras se ejecutan</td></tr>
+        <tr><th scope="row">Firmware updates (fwupd) &amp; geoclue2</th><td>off by default in Tlonix 0.1</td><td>nothing sent unless you explicitly enable them in your flake</td><td>disabled by default</td></tr>
         <tr><th scope="row">El propio código del sistema</th><td>el servicio del tiempo de arriba, y ningún otro sitio</td><td>sin telemetría, sin cuenta</td><td>ver la primera fila</td></tr>
       </tbody>
     </table>
   </div>
-  <code class="check">grep -n "open-meteo" ~/nixos-config/home/look/lokisky/contents/ui/Sky.qml</code>
-<pre><span class="c">// Sky.qml, verbatim</span>
-"https://api.open-meteo.com/v1/forecast?latitude=" + lat.toFixed(2) + "&amp;longitude=" + lon.toFixed(2)
-  + "&amp;current=temperature_2m,weather_code,cloud_cover,wind_speed_10m"
-Timer { interval: 15 * 60 * 1000; … onTriggered: sky.fetchWeather() }</pre>
+  <code class="check">grep -n "open-meteo" distro/pkgs/sky/package/contents/ui/Sky.qml</code>
+<pre><span class="c">// Sky.qml (0.1° rounding, ~11 km cell)</span>
+"https://api.open-meteo.com/v1/forecast?latitude=" + lat.toFixed(1) + "&amp;longitude=" + lon.toFixed(1)
+  + "&amp;current=temperature_2m,weather_code,cloud_cover,wind_speed_10m"</pre>
   <h3>Porque lo pediste</h3>
   <div class="apps-wrap">
     <table class="ledger">
@@ -296,35 +268,30 @@ Timer { interval: 15 * 60 * 1000; … onTriggered: sky.fetchWeather() }</pre>
 
 <section id="sky" data-index="Cielo" aria-labelledby="sky-title">
   <h2 id="sky-title"><span class="n">09 · <span class="st st-today">funciona hoy</span></span>Dentro del cielo vivo</h2>
-  <p class="lead"><span data-brand></span> Sky es un plugin de fondo de pantalla de Plasma 6, <code>ch.orangecat.lokisky</code>: un poco de QML, un fragment shader y un catálogo de estrellas. Unas mil líneas en total.</p>
-<div class="tree"><b>lokisky/</b> ├── metadata.json <i>Plasma/Wallpaper, MIT, versión 0.1</i> ├── preview.qml <i>renderiza cualquier momento fuera de pantalla</i> └── <b>contents/</b> ├── config/main.xml <i>un ajuste: World (por defecto: auto)</i> ├── shaders/sky.frag <i>toda la imagen, en una pasada</i> └── <b>ui/</b> ├── main.qml <i>el envoltorio de Plasma; elige el Mundo de hoy</i> ├── Sky.qml <i>sol, luna, tiempo, paleta, proyección, relojes</i> ├── stars.js <i>estrellas brillantes (AR, Dec, magnitud), líneas de las figuras, el plano galáctico</i> ├── molecules.js <i>nueve fórmulas esqueléticas, en longitudes de enlace</i> ├── worlds.js <i>resuelve el nombre de un Mundo en una imagen</i> ├── Visitors.qml <i>un avión ocasional o unos pocos pájaros, sin aviso</i> └── config.qml</div>
-  <h3>El sol</h3>
-  <p>La aproximación de año fraccionario de la NOAA: a partir del día del año y la hora, la ecuación del tiempo y la declinación solar, y luego el ángulo horario para la longitud y la elevación para la latitud. El lugar está fijado hoy en Zúrich (un ajuste de lugar está planeado), e incluso allí la serie se desvía hasta medio grado en elevación, así que el crepúsculo es correcto con un margen de unos tres minutos.</p>
-<pre>g    = 2π/365 · (n − 1 + (h − 12)/24)
-decl = 0.006918 − 0.399912 cos g + 0.070257 sin g − …
-ha   = (60h + eqt + 4·lon) / 4 − 180</pre>
+  <p class="lead"><span data-brand></span> Sky is a Plasma 6 wallpaper plugin, <code>com.tlonix.sky</code>: QML, one fragment shader, a star catalogue, and eight Worlds.</p>
+<div class="tree"><b>distro/pkgs/sky/package/</b> ├── metadata.json <i>Plasma/Wallpaper, version 0.1</i> ├── preview.qml <i>renders any moment offscreen</i> └── <b>contents/</b> ├── config/main.xml <i>World, look (Full / Calm / Still), and place settings</i> ├── shaders/sky.frag <i>the whole picture, one pass</i> └── <b>ui/</b> ├── main.qml <i>the Plasma wrapper; picks today's World</i> ├── Sky.qml <i>sun, moon, weather, palette, projection, clocks</i> ├── astro.js <i>Astronomical Almanac &amp; Meeus ch. 47 parallax (&lt;0.03° vs PyEphem)</i> ├── stars.js <i>bright stars (RA, Dec, magnitude), figure lines, the galactic plane</i> ├── molecules.js <i>fifteen skeletal formulas, in bond lengths</i> ├── today.js <i>daily World rotation across the eight shipped Worlds</i> ├── Visitors.qml <i>a rare plane or a few birds, unannounced</i> └── config.qml</div>
+  <h3>The sun and moon</h3>
+  <p>The desktop sky uses low-precision Astronomical Almanac solar coordinates and Meeus ch. 47 lunar parallax (checked within 0.03° against PyEphem in CI), reading your place from your time zone or <code>tlonix.sky.location</code>. On machines without GPU acceleration, or when set to Calm or Still look, the shader redraws only when the sky changes (under 1% CPU in Still mode).</p>
   <h3>Las estrellas</h3>
   <p>La ascensión recta y la declinación de cada estrella se convierten en altura y acimut mediante el tiempo sidéreo local; el plano galáctico se traza del mismo modo a partir del polo norte galáctico (AR 192,859°, Dec 27,128°). El escritorio es un panorama orientado al sur, del acimut 70° al 290°, así que el este queda a la izquierda y el oeste a la derecha, como a través de una ventana orientada al sur.</p>
 <pre><span class="c">// stars.js: equatorial → horizontal</span>
 H   = lst − ra
 alt = asin(sin φ sin δ + cos φ cos δ cos H)
 az  = atan2(−sin H cos δ, cos φ sin δ − sin φ cos δ cos H)</pre>
-  <h3>La luna</h3>
-  <p>Su fase, a partir de una luna nueva de referencia (2000-01-06 18:14 UTC) y el mes sinódico de 29,530588853 días; la luna pintada se ilumina por el lado correcto.</p>
   <h3>El shader</h3>
   <p>Una pasada lo dibuja todo, a partir de unas pocas texturas (la luna pintada, la tierra pintada del Mundo y el cielo nocturno dibujado como capa propia) y un puñado de números que calcula el QML:</p>
 <pre>sunElev, sunPos, moonPos, moonPhase    <span class="c">// the sky</span>
 cloud, rain, snow, wind, fog           <span class="c">// the weather, 0..1</span>
 sidereal, latRad                       <span class="c">// the turning of the stars</span>
 world, fgAspect, motes                 <span class="c">// the World over it</span></pre>
-  <p>Se compila en tiempo de construcción de Nix con <code>qsb</code> para cada backend que Qt pueda usar (GLSL 100es, 120 y 150, HLSL 5.0, Metal 1.2), así que la traducción al lenguaje de shading de cada backend se hace en tiempo de construcción; tu controlador gráfico aún compila el resultado una vez. El reloj solo va rápido mientras cae algo; si no, avanza cinco veces por segundo, y con las animaciones desactivadas en la Configuración del sistema se queda quieto.</p>
+  <p>It is compiled at Nix build time with <code>qsb</code> (GLSL 300es and 150, HLSL 5.0, Metal 1.2) so translation happens at build time. The frame clock adapts between 2 and 30 fps while motion is active, and holds still in Still mode or when animations are reduced.</p>
   <h3>Día y noche, en todo lo demás</h3>
-  <p><code>loki-look</code> es un temporizador de usuario de systemd que se despierta cada diez minutos (y veinte segundos después de iniciar sesión), pregunta dónde está el sol y cambia entre los esquemas de color LokiDay y LokiNight, que <code>make-schemes.py</code> deriva de Breeze y comprueba en cuanto a contraste.</p>
-  <code class="check">systemctl --user list-timers loki-look.timer</code>
+  <p><code>tlonix-look</code> is a systemd user timer that wakes periodically, checks where the sun is, and switches between the <code>TlonixDay</code> and <code>TlonixNight</code> colour schemes, derived from Breeze and checked for contrast.</p>
+  <code class="check">systemctl --user list-timers tlonix-look.timer</code>
   <h3>Renderizar cualquier momento</h3>
-  <p>La propia herramienta de vista previa del plugin renderiza una imagen fija, fuera de pantalla, para cualquier hora y cualquier tiempo. Las imágenes fijas de la <a href="es/sky.html#desktop">página de Mundos</a> se hicieron así.</p>
-<pre><span class="c"># in home/look/lokisky, once: compile the shader</span>
-<span class="p">$ </span>qsb --glsl '100es,120,150' --hlsl 50 --msl 12 -o contents/shaders/sky.frag.qsb contents/shaders/sky.frag
+  <p>The plugin's own preview tool renders a still, offscreen, for any time and weather. The stills on the <a href="es/sky.html#desktop">Sky page</a> were made this way.</p>
+<pre><span class="c"># in distro/pkgs/sky/package, once: compile the shader</span>
+<span class="p">$ </span>qsb --glsl '300es,150' --hlsl 50 --msl 12 -o contents/shaders/sky.frag.qsb contents/shaders/sky.frag
 <span class="c"># then: out, ISO time, weather (clear|clouds|rain|snow|mist), width, height, [world.png|''], [plane|birds]</span>
 <span class="p">$ </span>xvfb-run -a qml preview.qml -- night.png 2026-07-15T23:30:00+02:00 clear 1920 1080</pre>
   <h3>El cielo de este sitio web</h3>
@@ -332,13 +299,13 @@ world, fgAspect, motes                 <span class="c">// the World over it</spa
 </section>
 
 <section id="worlds" data-index="Mundos" aria-labelledby="worlds-title">
-  <h2 id="worlds-title"><span class="n">10 · <span class="st st-dev">en desarrollo</span></span>Cómo una pintura se convierte en un Mundo</h2>
+  <h2 id="worlds-title"><span class="n">10 · <span class="st st-today">works today</span></span>How a painting becomes a World</h2>
   <p class="lead">Un Mundo es una pintura a la que se le ha quitado el cielo, para que se vea el real a través.</p>
   <ol>
     <li><strong>Pintar</strong> con el bloque de estilo compartido, con luz de día suave, con un cielo blanco liso (ver <a href="es/worlds.html#making">Hacer un Mundo</a>).</li>
     <li><strong>Recortar</strong> el cielo: <code>make-world.py</code> rellena por inundación la región casi blanca conectada con el borde superior, así que las cosas blancas dentro de la tierra (una luna, una ventana) se quedan; difumina el borde y elimina el reborde blanco para que no se vea un halo pálido contra un cielo nocturno; descarta una franja fina en la parte inferior donde firman los generadores. <pre><span class="p">$ </span>make-world.py painting.jpg world.png --crop-bottom 0.05 --mode white</pre></li>
     <li><strong>Volver a iluminar</strong>: el shader funde las luces de día, atardecer y noche del Mundo según el sol real, y pone encima la lluvia, la nieve y la niebla.</li>
-    <li><strong>Elegir</strong>: con el ajuste World en <code>auto</code>, el envoltorio elige cada día un Mundo distinto de los incluidos. Todavía no se incluye ningún Mundo, así que hoy recurre al cielo dibujado.</li>
+    <li><strong>Choose</strong>: with the World setting on <code>auto</code>, <code>today.js</code> rotates across the eight shipped Worlds each day, or you can pick one in wallpaper settings or ask Virgil to teleport.</li>
   </ol>
   <p>De dónde saldrán los Mundos a escala está abierto: un generador alojado a mano, un modelo local (FLUX.2-klein-4B mediante stable-diffusion.cpp, lento en la CPU de un portátil) o un modelo alojado, que es opcional. Cada Mundo incluido llevará su prompt, su modelo y su licencia junto a la imagen.</p>
 </section>

@@ -90,17 +90,17 @@
           <p>Voice or text, in a window one key away (Meta+Space). The settings it knows change while you watch, with Keep and Undo; apps and the time zone are built first and switched after your password. Any other change still goes through the loop by hand, within the limits set out below. <a href="guide.html">The guide, and its safety model</a>.</p>
         </li>
         <li data-n="03" data-layer="3" tabindex="0">
-          <div class="row"><h3><span data-brand></span> modules</h3><span class="legend-st"><span class="st st-today">look + defaults: works today</span><span class="st st-plan">shared module: planned</span></span></div>
-          <p>The look (<span data-brand></span> Sky), the default apps and settings, and the guide's wiring, written as NixOS and Home Manager modules. Today they live in one personal configuration; splitting out a shared distribution module is the next step.</p>
+          <div class="row"><h3><span data-brand></span> modules</h3><span class="st st-today">works today</span></div>
+          <p>The look (<span data-brand></span> Sky and eight Worlds), the Light and Full profiles, and the guide's wiring, published as a standalone NixOS module at <a href="https://github.com/bitbaum/tlonix">github.com/bitbaum/tlonix</a>.</p>
         </li>
         <li data-n="02" data-layer="2" tabindex="0">
           <div class="row"><h3>NixOS + Home Manager</h3><span class="st st-today">works today</span></div>
           <p>The whole machine, system and user, in one flake whose every input is pinned by <code>flake.lock</code>.</p>
-          <code class="check">nixos-rebuild build --flake ~/nixos-config#nixos</code>
+          <code class="check">nixos-rebuild build --flake github:bitbaum/tlonix#tlonix</code>
         </li>
         <li data-n="01" data-layer="1" tabindex="0">
-          <div class="row"><h3>Hardware</h3><span class="legend-st"><span class="st st-today">reference laptop: works today</span><span class="st st-plan">preinstalled machines: planned</span></span></div>
-          <p>Common x86-64 laptops. The reference machine is a Dell Latitude 5420 running KDE Plasma 6 on Wayland. <a href="hardware.html">The hardware track</a>.</p>
+          <div class="row"><h3>Hardware</h3><span class="legend-st"><span class="st st-today">x86-64 laptops: works today</span><span class="st st-plan">preinstalled machines: planned</span></span></div>
+          <p>Common x86-64 laptops running KDE Plasma 6 on Wayland, tested in automated NixOS VMs on every commit (including a 2-core, 4 GB Light profile). <a href="hardware.html">The hardware track</a>.</p>
           <code class="check">echo $XDG_SESSION_TYPE   # prints: wayland</code>
         </li>
       </ol>
@@ -150,8 +150,7 @@
         <p class="body">Everything the system contains lives in <code>/nix/store</code>, one directory per package, and each directory's name begins with a hash of everything that went into building it: the source, the compiler, the flags, every dependency, recursively.</p>
         <details class="how"><summary>How?</summary><div class="how-body"><p>Change any input and the name changes. Two packages built from the same inputs have the same name on every machine in the world.</p></div></details>
         <p class="body" data-gap="s">That one rule gives the system most of its properties.</p>
-        <details class="how"><summary>How?</summary><div class="how-body"><p>Versions never overwrite each other, so a generation can point at exactly the parts it was built with. A build can be checked on a second machine by comparing names and contents. And a result built elsewhere can be fetched instead of rebuilt, because its name says what it should have been built from, and the cache's signature vouches that it was.</p></div></details>
-    <details class="how reveal"><summary>How?</summary><div class="how-body"><p>The name is computed from the inputs before anything is built, so it is known in advance. If a machine somewhere has already built exactly those inputs, the result can be downloaded instead.</p><p class="eg"><span class="label">Example</span> change one build flag for Firefox, and its directory gets a new name. The old Firefox stays where it was, and the generation that used it still finds it.</p><p class="how-ask"><a href="glossary.html" class="ask-link" data-ask="What is the Nix store, and why does every package have a hash in its name?">Ask <span data-guide-name>Virgil</span> about this</a></p></div></details>
+        <details class="how"><summary>How?</summary><div class="how-body"><p>Versions never overwrite each other, so a generation can point at exactly the parts it was built with. A build can be checked on a second machine by comparing names and contents. And a result built elsewhere can be fetched instead of rebuilt, because its name says what it should have been built from, and the cache's signature vouches that it was.</p><p>The name is computed from the inputs before anything is built, so it is known in advance. If a machine somewhere has already built exactly those inputs, the result can be downloaded instead.</p><p class="eg"><span class="label">Example</span> change one build flag for Firefox, and its directory gets a new name. The old Firefox stays where it was, and the generation that used it still finds it.</p><p class="how-ask"><a href="glossary.html" class="ask-link" data-ask="What is the Nix store, and why does every package have a hash in its name?">Ask <span data-guide-name>Virgil</span> about this</a></p></div></details>
         <p class="body" data-gap="s">nixpkgs, the collection behind it, is among the largest there is (<a href="https://repology.org/repositories/statistics">Repology</a>).</p>
       </div>
       <figure class="storepath reveal" aria-label="Anatomy of a store path">
@@ -171,34 +170,26 @@
 <section id="defaults" aria-labelledby="defaults-title" data-index="Defaults">
   <div class="wrap">
     <div class="sh reveal"><span class="n">04</span><span class="t">What comes by default</span><span class="rule"></span><span class="st st-today">works today</span></div>
-    <h2 class="title reveal" id="defaults-title">Open the lid. It is all there.</h2>
-    <p class="intro reveal">The exact list on the reference laptop. Proprietary apps are marked: they are the vendors' products, your choice, and one line removes any of them. Licences are read from nixpkgs metadata, not from memory.</p>
+    <h2 class="title reveal" id="defaults-title">Clean by default. <span class="soft">Add anything in one line.</span></h2>
+    <p class="intro reveal">Version 0.1 ships only the base system, Plasma 6, Tlonix Sky with eight Worlds, and Virgil. No vendor AI apps or browsers are forced on you; every extra app is optional and declared in your flake.</p>
     <div class="apps-wrap reveal">
       <table class="apps">
-        <caption class="sr">Default apps with licence and source</caption>
-        <thead><tr><th scope="col">App</th><th scope="col">What</th><th scope="col">Licence</th><th scope="col" class="src">Source</th></tr></thead>
+        <caption class="sr">Included components and common optional apps with licence and source</caption>
+        <thead><tr><th scope="col">Component</th><th scope="col">What</th><th scope="col">Status</th><th scope="col" class="src">Source</th></tr></thead>
         <tbody>
-          <tr class="group"><th colspan="4" scope="colgroup">Foundation</th></tr>
-          <tr><th scope="row">NixOS + Home Manager</th><td data-k="What">the system and the user's setup, in one flake</td><td data-k="Licence" class="lic free">open source</td><td data-k="Source" class="src"><a href="https://nixos.org/">nixos.org</a> · <a href="https://github.com/nix-community/home-manager">home-manager</a></td></tr>
-          <tr><th scope="row">KDE Plasma 6, Wayland</th><td data-k="What">the desktop, with <span data-brand></span> Sky</td><td data-k="Licence" class="lic free">open source</td><td data-k="Source" class="src"><a href="https://kde.org/plasma-desktop/">kde.org</a></td></tr>
-          <tr class="group"><th colspan="4" scope="colgroup">Desktop apps</th></tr>
-          <tr><th scope="row">Claude Desktop</th><td data-k="What">assistant</td><td data-k="Licence" class="lic prop">proprietary</td><td data-k="Source" class="src">vendor .deb, repackaged; signature and hash verified</td></tr>
-          <tr><th scope="row">ChatGPT / Codex</th><td data-k="What">assistant</td><td data-k="Licence" class="lic prop">proprietary</td><td data-k="Source" class="src">nixpkgs <code>chatgpt</code></td></tr>
-          <tr><th scope="row">Grok Bot</th><td data-k="What">desktop agent</td><td data-k="Licence" class="lic prop">proprietary</td><td data-k="Source" class="src">vendor .deb, repackaged; verified</td></tr>
-          <tr><th scope="row">Cursor</th><td data-k="What">code editor</td><td data-k="Licence" class="lic prop">proprietary</td><td data-k="Source" class="src">nixpkgs <code>code-cursor</code></td></tr>
-          <tr><th scope="row">Antigravity</th><td data-k="What">code editor</td><td data-k="Licence" class="lic prop">proprietary</td><td data-k="Source" class="src">nixpkgs <code>antigravity</code></td></tr>
-          <tr><th scope="row">Brave</th><td data-k="What">browser</td><td data-k="Licence" class="lic free">MPL-2.0</td><td data-k="Source" class="src">nixpkgs <code>brave</code></td></tr>
-          <tr class="group"><th colspan="4" scope="colgroup">Agents in the terminal</th></tr>
-          <tr><th scope="row"><code>claude</code></th><td data-k="What">Claude Code</td><td data-k="Licence" class="lic prop">proprietary</td><td data-k="Source" class="src">nixpkgs <code>claude-code</code></td></tr>
-          <tr><th scope="row"><code>codex</code></th><td data-k="What">OpenAI Codex CLI</td><td data-k="Licence" class="lic free">Apache-2.0</td><td data-k="Source" class="src">nixpkgs <code>codex</code> · <a href="https://github.com/openai/codex">source</a></td></tr>
-          <tr><th scope="row"><code>grok</code></th><td data-k="What">Grok CLI</td><td data-k="Licence" class="lic free">MIT</td><td data-k="Source" class="src">nixpkgs <code>grok-cli</code> · <a href="https://github.com/superagent-ai/grok-cli">source</a></td></tr>
-          <tr><th scope="row"><code>cursor-agent</code></th><td data-k="What">Cursor's agent</td><td data-k="Licence" class="lic prop">proprietary</td><td data-k="Source" class="src">nixpkgs <code>cursor-cli</code></td></tr>
-          <tr><th scope="row"><code>agy</code></th><td data-k="What">Antigravity's agent</td><td data-k="Licence" class="lic prop">proprietary</td><td data-k="Source" class="src">nixpkgs <code>antigravity-cli</code></td></tr>
+          <tr class="group"><th colspan="4" scope="colgroup">Ships in Tlonix 0.1</th></tr>
+          <tr><th scope="row">NixOS</th><td data-k="What">declarative Linux system, pinned by <code>flake.lock</code></td><td data-k="Status" class="lic free">included</td><td data-k="Source" class="src"><a href="https://nixos.org/">nixos.org</a></td></tr>
+          <tr><th scope="row">KDE Plasma 6, Wayland</th><td data-k="What">the desktop, with <span data-brand></span> Sky and eight Worlds</td><td data-k="Status" class="lic free">included</td><td data-k="Source" class="src"><a href="https://kde.org/plasma-desktop/">kde.org</a> · <a href="https://github.com/bitbaum/tlonix/tree/main/distro">distro/</a></td></tr>
+          <tr><th scope="row"><span data-guide-name>Virgil</span></th><td data-k="What">model-agnostic system guide (45 settings, Keep/Undo)</td><td data-k="Status" class="lic free">included</td><td data-k="Source" class="src"><a href="https://github.com/bitbaum/tlonix/tree/main/guide">guide/</a></td></tr>
+          <tr><th scope="row">Full &amp; Light profiles</th><td data-k="What">zram swap and Full / Calm / Still looks for older machines</td><td data-k="Status" class="lic free">included</td><td data-k="Source" class="src"><a href="https://github.com/bitbaum/tlonix/tree/main/distro/modules">distro/modules/</a></td></tr>
+          <tr class="group"><th colspan="4" scope="colgroup">Optional apps (add in one flake line, not bundled in 0.1)</th></tr>
+          <tr><th scope="row">Brave / Firefox</th><td data-k="What">browsers from nixpkgs (open source)</td><td data-k="Status" class="lic free">optional</td><td data-k="Source" class="src"><a href="https://search.nixos.org/packages">nixpkgs</a></td></tr>
+          <tr><th scope="row">Local models (Ollama)</th><td data-k="What">offline inference on your own hardware</td><td data-k="Status" class="lic free">optional</td><td data-k="Source" class="src"><a href="https://ollama.com/">ollama.com</a></td></tr>
+          <tr><th scope="row">Coding &amp; desktop agents</th><td data-k="What">Claude, Codex, Gemini, Grok, Cursor — your choice of provider</td><td data-k="Status" class="lic prop">optional · mixed licences</td><td data-k="Source" class="src"><a href="https://search.nixos.org/packages">nixpkgs</a></td></tr>
         </tbody>
       </table>
     </div>
-    <code class="check reveal">ls /etc/profiles/per-user/g/bin</code>
-    <code class="check reveal">nix eval ~/nixos-config#nixosConfigurations.nixos.pkgs.code-cursor.meta.license.free   # false</code>
+    <code class="check reveal">nix flake show github:bitbaum/tlonix</code>
   </div>
 </section>
 
@@ -206,7 +197,7 @@
   <div class="wrap">
     <div class="sh reveal"><span class="n">05</span><span class="t">Compared, honestly</span><span class="rule"></span></div>
     <h2 class="title reveal" id="compare-title">Where it wins. <span class="soft">Where it doesn't.</span></h2>
-    <p class="intro reveal">Every system here is good at something. The rows say where each stands today, including where a Mac or Windows is simply better: apps, hardware polish, battery. The table is dated 2026-12-18. Pick a system to set beside it. Under each criterion, “Evidence” opens the command that checks it and the sources.</p>
+    <p class="intro reveal">Every system here is good at something. The rows say where each stands today, including where a Mac or Windows is simply better: commercial apps, OEM hardware polish, battery. The table is dated 2026-12-20. Pick a system to set beside it, or click any cell in the full table below to read the exact reason, verification command and primary sources.</p>
     <div class="compare-wrap reveal">
       <div class="legend" aria-hidden="true">
         <span><i class="v yes"></i>yes</span><span><i class="v part"></i>partly</span><span><i class="v no"></i>no</span><span><i class="v plan"></i>planned</span>

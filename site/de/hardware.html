@@ -73,9 +73,9 @@
         <p class="body" data-gap="s">Der Umzug auf einen gebrauchten Rechner soll sicher sein: Er wird gelöscht, das System wird aus seiner Beschreibung gebaut, und dein eigenes Setup kommt vollständig mit. Aufbereitete Rechner, die mit installiertem System über evig verkauft werden, kommen, sobald der Installer und dieser Umzug getestet sind. <span class="st st-plan">geplant</span></p>
       </div>
       <dl class="kv reveal">
-        <dt>Rechner</dt><dd>Dell Latitude 5420</dd>
+        <dt>Rechner</dt><dd>Dell Latitude 5420 (plus CI NixOS VMs, including a 2-core 4 GB Light profile)</dd>
         <dt>Desktop</dt><dd>KDE Plasma 6, Wayland</dd>
-        <dt>Firmware</dt><dd>fwupd, mit einem Aktualisierungs-Timer</dd>
+        <dt>Firmware</dt><dd>fwupd optional (off by default in 0.1)</dd>
         <dt>Profile</dt><dd><a href="https://github.com/NixOS/nixos-hardware">nixos-hardware</a>, eine Zeile pro Modell</dd>
       </dl>
     </div>
@@ -101,7 +101,7 @@
   <div class="wrap">
     <div class="sh reveal"><span class="n">03</span><span class="t">Wie <span data-os></span> sich finanziert</span><span class="rule"></span><span class="st st-plan">geplant</span></div>
     <h2 class="title reveal" id="pays-title">Das System ist frei. <span class="soft">Manche werden Hilfe beim Betrieb wollen.</span></h2>
-    <p class="intro reveal">Das Betriebssystem ist frei und quelloffen, ganz und gar, und braucht kein Konto. Was im Betrieb Geld kostet, wird als optionale Dienste angeboten. Noch wird nichts verkauft, und es gibt keine Preise.</p>
+    <p class="intro reveal">The system is free to use and its source is public at <a href="https://github.com/bitbaum/tlonix">github.com/bitbaum/tlonix</a> (formal open-source licence still to be chosen), and needs no account. What costs money to run is offered as optional services. Nothing is on sale yet, and there are no prices.</p>
     <div class="mission-lines hw-pay">
       <article class="reveal"><span class="k">Backup und Reinkarnation</span><p class="small">Deine Beschreibung und deine Dateien sicher aufbewahrt ausserhalb der Maschine, sodass ein verlorener Laptop nur den Laptop kostet.</p>
         <details class="how"><summary>Wie?</summary><div class="how-body"><p>Dateien und Geheimnisse werden verschlüsselt, bevor sie deine Maschine verlassen, und dort aufbewahrt, wo du willst: auf unserem Speicher oder auf deinem eigenen. Auf einer neuen Maschine baut die Beschreibung das System neu auf, und das Backup bringt den Rest zurück.</p></div></details></article>

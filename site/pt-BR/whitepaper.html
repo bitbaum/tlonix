@@ -131,7 +131,7 @@
     <li><strong>Isolamento.</strong> No Linux, os builds rodam num sandbox sem acesso à rede e com um sistema de arquivos limitado às suas entradas declaradas. As únicas derivações autorizadas a acessar a rede são as derivações de saída fixa, cujo resultado precisa bater com um hash declarado de antemão; é assim que as fontes são baixadas.</li>
     <li><strong>Comparabilidade.</strong> Duas máquinas construindo a mesma derivação deveriam produzir os mesmos bytes. Quando produzem, o resultado é <em>reproduzível</em>, e um terceiro pode conferir uma saída alegada reconstruindo-a (<code>nix build --rebuild</code>) e comparando. Uma grande parte do nixpkgs é reproduzível bit a bit, embora não tudo [6].</li>
   </ol>
-  <p>Resultados pré-construídos são baixados de caches binários em vez de reconstruídos. Um substituto só é aceito se tiver uma assinatura de uma chave listada em <code>trusted-public-keys</code>; por padrão, essa é a chave do cache do projeto NixOS. Esse é o único lugar em que bytes são aceitos sem que uma verificação local seja exercida; a seção 7 volta a esse ponto. As definições de pacotes e os hashes de fontes do nixpkgs também são confiados (seção 4). Mérito a quem merece: na revisão fixada, o nixpkgs faz o bootstrap do Linux x86-64 a partir de uma pequena semente (<code>stage0</code>/<code>hex0</code>), sem nenhum arquivo de toolchain pré-construído.</p>
+  <p>Prebuilt results are fetched from binary caches rather than rebuilt. A substitute is accepted only if it carries a signature from a key listed in <code>trusted-public-keys</code>; by default that is the NixOS project's cache key. This is the one place where bytes are accepted without local verification being exercised; section 7 returns to it. The package definitions, source hashes, and the upstream prebuilt <code>bootstrap-tools</code> seed in nixpkgs are trusted too (section 4; unlike GNU Guix, standard nixpkgs x86-64 Linux builds still begin from a prebuilt bootstrap archive).</p>
 </section>
 
 <section id="generations" data-index="Ciclo de mudança" aria-labelledby="loop-title">
@@ -334,7 +334,7 @@
     <li><span>Pacotes de fornecedores: assinatura conferida à mão, hash fixado</span><span class="st st-hand">funciona hoje, à mão</span></li>
     <li><span>O ciclo de mudança, rodado por um agente num terminal (em um laptop, desde 2026-12-18; hoje nada além de uma convenção detém o agente)</span><span class="st st-hand">funciona hoje, à mão</span></li>
     <li><span>Módulo de distribuição compartilhado (<a href="pt-BR/install.html">versão 0.1</a>), instalado sobre o NixOS</span><span class="st st-today">funciona hoje</span></li>
-    <li><span>Imagem do instalador</span><span class="st st-plan">planejado</span></li>
+    <li><span>Preview installer image (Calamares + LUKS2 encryption by default, CI-tested)</span><span class="st st-dev">preview</span></li>
     <li><span>A janela do guia, com aprovação pela caixa de diálogo de senha do sistema</span><span class="st st-today">funciona hoje</span></li>
     <li><span>O guia com o seu próprio id de usuário, política de pré-aprovação</span><span class="st st-plan">planejado</span></li>
     <li><span>Segredos criptografados, backup criptografado, teste de reencarnação</span><span class="st st-plan">planejado</span></li>
