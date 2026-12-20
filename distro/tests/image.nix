@@ -444,7 +444,7 @@ in
       stick = create_machine("${
         computer {
           memory = 6144;
-          more = stickAsDisc ++ disk;
+          more = stickAsUsb ++ disk;
         }
       }", name="stick")
       # So that the machine is switched off if anything below fails: the
