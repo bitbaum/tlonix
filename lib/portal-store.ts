@@ -1,11 +1,13 @@
 import { and, asc, count, eq } from "drizzle-orm";
 import { getDb, type Database } from "@/lib/db/client";
 import { librarySaved, profiles } from "@/lib/db/schema";
+import { DEFAULT_MACHINE_PREFS, normaliseMachinePrefs, type MachinePrefs } from "@/lib/profile";
 
 /** What the portal keeps for one person, beside the account itself. */
 export interface Profile {
   avatarInitial: string | null;
   languages: string[];
+  preferences: MachinePrefs;
 }
 
 export interface SavedWork {
@@ -22,7 +24,11 @@ export interface PortalStore {
   setSaved(userId: string, workId: string, saved: boolean): Promise<void>;
 }
 
-export const EMPTY_PROFILE: Profile = { avatarInitial: null, languages: [] };
+export const EMPTY_PROFILE: Profile = {
+  avatarInitial: null,
+  languages: [],
+  preferences: { ...DEFAULT_MACHINE_PREFS },
+};
 
 /**
  * The portal's rows in Postgres (drizzle/0001_portal.sql). Each table hangs
@@ -33,19 +39,28 @@ export function postgresPortalStore(db: () => Database = getDb): PortalStore {
   return {
     async profile(userId) {
       const [row] = await db()
-        .select({ avatarInitial: profiles.avatarInitial, languages: profiles.languages })
+        .select({
+          avatarInitial: profiles.avatarInitial,
+          languages: profiles.languages,
+          preferences: profiles.preferences,
+        })
         .from(profiles)
         .where(eq(profiles.userId, userId))
         .limit(1);
-      return row ?? EMPTY_PROFILE;
+      if (!row) return { ...EMPTY_PROFILE, preferences: { ...DEFAULT_MACHINE_PREFS } };
+      return {
+        avatarInitial: row.avatarInitial,
+        languages: row.languages,
+        preferences: normaliseMachinePrefs(row.preferences) ?? { ...DEFAULT_MACHINE_PREFS },
+      };
     },
-    async saveProfile(userId, { avatarInitial, languages }) {
+    async saveProfile(userId, { avatarInitial, languages, preferences }) {
       await db()
         .insert(profiles)
-        .values({ userId, avatarInitial, languages })
+        .values({ userId, avatarInitial, languages, preferences })
         .onConflictDoUpdate({
           target: profiles.userId,
-          set: { avatarInitial, languages, updatedAt: new Date() },
+          set: { avatarInitial, languages, preferences, updatedAt: new Date() },
         });
     },
     async saved(userId) {

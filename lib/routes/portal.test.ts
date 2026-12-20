@@ -3,12 +3,15 @@ import { createLimits } from "@/lib/limits";
 import { authEnv, portalMethods } from "@/lib/portal";
 import { EMPTY_PROFILE, type PortalStore, type Profile } from "@/lib/portal-store";
 import {
+  DEFAULT_MACHINE_PREFS,
   MAX_SAVED,
   avatarFor,
   isWorkId,
   normaliseInitial,
   normaliseLanguages,
+  normaliseMachinePrefs,
   normaliseName,
+  renderFlakeSnippet,
 } from "@/lib/profile";
 import {
   handleProfile,
@@ -117,7 +120,11 @@ describe("GET /api/account/summary", () => {
 
   it("gives the header a name and the chosen initial as a drawn avatar, never the address", async () => {
     const { deps, store } = setup();
-    store.profiles.set(ADA.id, { avatarInitial: "A", languages: ["en"] });
+    store.profiles.set(ADA.id, {
+      avatarInitial: "A",
+      languages: ["en"],
+      preferences: { ...DEFAULT_MACHINE_PREFS },
+    });
     const body = (await (await handleSummary(get("/api/account/summary"), deps)).json()) as {
       signedIn: boolean;
       user: { name: string; image: string };
@@ -142,7 +149,45 @@ describe("POST /api/account/profile", () => {
     );
     expect(res.status).toBe(200);
     expect(names).toEqual(["Ada L."]);
-    expect(store.profiles.get(ADA.id)).toEqual({ avatarInitial: "É", languages: ["en", "de"] });
+    expect(store.profiles.get(ADA.id)).toEqual({
+      avatarInitial: "É",
+      languages: ["en", "de"],
+      preferences: { ...DEFAULT_MACHINE_PREFS },
+    });
+  });
+
+  it("saves machine preferences without erasing profile identity fields", async () => {
+    const { deps, store } = setup();
+    store.profiles.set(ADA.id, {
+      avatarInitial: "A",
+      languages: ["en"],
+      preferences: { ...DEFAULT_MACHINE_PREFS },
+    });
+    const res = await handleProfile(
+      post("/api/account/profile", {
+        preferences: {
+          flakeUrl: "github:ada/my-tlonix",
+          hardwareProfile: "light",
+          skyLook: "still",
+          terminal: "kitty-zellij",
+          aiProvider: "openrouter",
+          backupBackend: "ipfs",
+          favoriteWorlds: ["foundry", "lake"],
+        },
+      }),
+      deps,
+    );
+    expect(res.status).toBe(200);
+    const saved = store.profiles.get(ADA.id)!;
+    expect(saved.avatarInitial).toBe("A");
+    expect(saved.languages).toEqual(["en"]);
+    expect(saved.preferences.terminal).toBe("kitty-zellij");
+    expect(saved.preferences.backupBackend).toBe("ipfs");
+    expect(saved.preferences.favoriteWorlds).toEqual(["lake", "foundry"]);
+    const snippet = renderFlakeSnippet(saved.preferences);
+    expect(snippet).toContain('tlonix.profile = "light";');
+    expect(snippet).toContain('tlonix.sky.look = "still";');
+    expect(snippet).toContain("kitty zellij starship");
   });
 
   it("does not rewrite an unchanged name", async () => {
@@ -159,6 +204,8 @@ describe("POST /api/account/profile", () => {
       { avatarInitial: "AB" },
       { languages: ["xx"] },
       { languages: "en" },
+      { preferences: { flakeUrl: "javascript:alert(1)" } },
+      { preferences: { terminal: "invalid-term" } },
     ]) {
       const res = await handleProfile(post("/api/account/profile", body), deps);
       expect(res.status).toBe(400);
@@ -233,6 +280,8 @@ describe("what a profile may hold", () => {
     ).toBeNull();
     expect(isWorkId("a01")).toBe(true);
     expect(isWorkId("a01/../x")).toBe(false);
+    expect(normaliseMachinePrefs(null)?.terminal).toBe("kitty-zellij");
+    expect(normaliseMachinePrefs({ flakeUrl: "ftp://bad" })).toBeNull();
   });
 
   it("draws an avatar that cannot carry markup", () => {

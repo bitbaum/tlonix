@@ -8,6 +8,7 @@ import {
   isWorkId,
   normaliseInitial,
   normaliseLanguages,
+  normaliseMachinePrefs,
   normaliseName,
 } from "@/lib/profile";
 
@@ -98,28 +99,46 @@ async function writer(
 export async function handleProfile(request: Request, deps: PortalDeps): Promise<Response> {
   const who = await writer(request, deps);
   if (who.response) return who.response;
-  const body = (await readJson(request, 2_048)) as {
+  const body = (await readJson(request, 4_096)) as {
     name?: unknown;
     avatarInitial?: unknown;
     languages?: unknown;
+    preferences?: unknown;
   } | null;
   if (!body || typeof body !== "object") return json({ error: "bad_request" }, 400);
-  const name = normaliseName(body.name ?? "");
-  if (name === null) return json({ error: "invalid_name" }, 400);
-  const avatarInitial = normaliseInitial(body.avatarInitial ?? null);
-  if (avatarInitial === undefined) return json({ error: "invalid_initial" }, 400);
-  const languages = normaliseLanguages(body.languages ?? []);
-  if (languages === null) return json({ error: "invalid_languages" }, 400);
 
+  const hasName = "name" in body;
+  const hasInitial = "avatarInitial" in body;
+  const hasLanguages = "languages" in body;
+  const hasPreferences = "preferences" in body;
+
+  const name = hasName ? normaliseName(body.name ?? "") : who.person.name;
+  if (name === null) return json({ error: "invalid_name" }, 400);
+  const nextInitial = hasInitial ? normaliseInitial(body.avatarInitial ?? null) : undefined;
+  if (hasInitial && nextInitial === undefined) return json({ error: "invalid_initial" }, 400);
+  const nextLanguages = hasLanguages ? normaliseLanguages(body.languages ?? []) : null;
+  if (hasLanguages && nextLanguages === null) return json({ error: "invalid_languages" }, 400);
+  const nextPrefs = hasPreferences ? normaliseMachinePrefs(body.preferences) : null;
+  if (hasPreferences && nextPrefs === null) return json({ error: "invalid_preferences" }, 400);
+
+  let avatarInitial: string | null;
+  let languages: string[];
+  let preferences;
   try {
-    if (name !== who.person.name && !(await deps.setName(request, name))) return unavailable();
-    await deps.store.saveProfile(who.person.id, { avatarInitial, languages });
+    const existing = await deps.store.profile(who.person.id);
+    avatarInitial = hasInitial ? (nextInitial ?? null) : existing.avatarInitial;
+    languages = hasLanguages ? (nextLanguages ?? []) : existing.languages;
+    preferences = hasPreferences ? nextPrefs! : existing.preferences;
+    if (hasName && name !== who.person.name && !(await deps.setName(request, name))) {
+      return unavailable();
+    }
+    await deps.store.saveProfile(who.person.id, { avatarInitial, languages, preferences });
   } catch (error) {
     logFailure("saving the profile", error);
     return unavailable();
   }
   console.info("[portal] profile saved");
-  return json({ ok: true, profile: { name, avatarInitial, languages } });
+  return json({ ok: true, profile: { name, avatarInitial, languages, preferences } });
 }
 
 export async function handleSavedList(request: Request, deps: PortalDeps): Promise<Response> {

@@ -16,4 +16,18 @@ describe("suggestTlonixScreens", () => {
     const install = res.find((s) => s.id === "install");
     expect(install?.href).toBe("/de/install.html");
   });
+
+  it("suggests apps, sovereignty, and music pages for relevant queries", () => {
+    const apps = suggestTlonixScreens("How do I run Photoshop or Kitty and Zellij?", "/index.html");
+    expect(apps.some((s) => s.id === "apps")).toBe(true);
+
+    const sov = suggestTlonixScreens(
+      "Where are my backups kept if my laptop is lost, and what about SimpleX or IPFS?",
+      "/index.html",
+    );
+    expect(sov.some((s) => s.id === "sovereignty")).toBe(true);
+
+    const music = suggestTlonixScreens("Where is the free music listening room?", "/index.html");
+    expect(music.some((s) => s.id === "music")).toBe(true);
+  });
 });

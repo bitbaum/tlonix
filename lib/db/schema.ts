@@ -1,6 +1,15 @@
 import { sql } from "drizzle-orm";
-import { customType, integer, pgTable, primaryKey, text, timestamp } from "drizzle-orm/pg-core";
+import {
+  customType,
+  integer,
+  jsonb,
+  pgTable,
+  primaryKey,
+  text,
+  timestamp,
+} from "drizzle-orm/pg-core";
 import { user } from "@bitbaum/accountkit/auth/schema";
+import type { MachinePrefs } from "@/lib/profile";
 
 /** Raw bytes (Postgres bytea). */
 const bytea = customType<{ data: Buffer; driverData: Buffer }>({ dataType: () => "bytea" });
@@ -55,6 +64,11 @@ export const profiles = pgTable("profiles", {
     .array()
     .notNull()
     .default(sql`'{}'::text[]`),
+  /** Optional Tlonix machine, terminal, AI, backup and World preferences. */
+  preferences: jsonb("preferences")
+    .$type<Partial<MachinePrefs>>()
+    .notNull()
+    .default(sql`'{}'::jsonb`),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
