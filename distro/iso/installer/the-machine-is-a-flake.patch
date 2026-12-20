@@ -10,7 +10,9 @@ here instead of installing something else.
      beside configuration.nix, and the three files are made readable.
   4. The system that is installed is that flake's, with the lock as written.
      Nix is told to keep copying from the stick's store when there is no
-     network: by itself it stops, and then it has nothing to build from.
+     network (by itself it stops, and then it has nothing to build from),
+     and to copy also the parts that ask to be built on the spot: the stick
+     has them, and not the tools that make them.
 
 --- a/main.py
 +++ b/main.py
@@ -68,7 +70,7 @@ here instead of installing something else.
      status = _("Installing NixOS")
      libcalamares.job.setprogress(INSTALL_PROGRESS_START)
  
-@@ -1062,6 +1080,17 @@
+@@ -1062,6 +1080,23 @@
          [
              "nixos-install",
              "--no-root-passwd",
@@ -77,11 +79,17 @@ here instead of installing something else.
 +            os.path.join(root_mount_point, "etc/nixos") + "#tlonix",
 +            # The lock the installer wrote is used as it is.
 +            "--no-update-lock-file",
-+            # With no network at all, Nix stops copying from other stores
-+            # unless it is told to go on; and everything this machine is
-+            # built from is copied from the store of the stick.
++            # Everything this machine is built from is copied from the
++            # store of the stick. With no network at all, Nix stops copying
++            # from other stores unless it is told to go on. And the many
++            # small parts that say "build me here, do not copy me" are
++            # copied all the same: the stick has them, and not the tools
++            # that make them.
 +            "--option",
 +            "substitute",
++            "true",
++            "--option",
++            "always-allow-substitutes",
 +            "true",
              "--root",
              root_mount_point,

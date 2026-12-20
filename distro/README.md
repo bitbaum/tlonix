@@ -140,8 +140,11 @@ packages as it is, started by `tlonix-installer` with settings of our own:
   and it installs that flake (`nixos-install --flake`). Logging in
   automatically, if ticked, is set for the desktop and not for the text
   console. Nix is told to keep copying from the stick's store when there is
-  no network (`--option substitute true`): with no network at all it stops
-  by itself, and an install would end at once.
+  no network (`--option substitute true`: with no network at all it stops
+  by itself), and to copy also the small parts that ask to be built on the
+  spot (`--option always-allow-substitutes true`: the stick has them, and
+  not the tools that make them). Without the two an install with no network
+  ends at once.
 - It starts through `pkexec` with an action of its own
   (`io.github.bitbaum.tlonix.installer.run`). On the stick, where the user
   may do anything, that asks nothing.

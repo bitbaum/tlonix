@@ -141,7 +141,7 @@ let
   password = "and a password";
 
   job = "${installer.settings}/lib/calamares/modules/nixos";
-  install = "nixos-install --no-root-passwd --no-channel-copy --flake /mnt/etc/nixos#tlonix --no-update-lock-file --option substitute true --root /mnt --option build-dir /nix/var/nix/builds";
+  install = "nixos-install --no-root-passwd --no-channel-copy --flake /mnt/etc/nixos#tlonix --no-update-lock-file --option substitute true --option always-allow-substitutes true --root /mnt --option build-dir /nix/var/nix/builds";
 in
 {
   # The installer, without a machine: what it asks and what it leaves out,
@@ -260,7 +260,7 @@ in
         grep -q -- '--no-root-passwd' install-command
         # Without this an install with no network stops at once (see the
         # patch): the `install` test is the one that shows it.
-        grep -q -- '--option substitute true' install-command
+        grep -q -- '--option substitute true --option always-allow-substitutes true' install-command
         cmp root/etc/nixos/flake.nix $template
         cmp root/etc/nixos/flake.lock $lock
         test "$(stat -c %a root/etc/nixos/configuration.nix)" = 644
