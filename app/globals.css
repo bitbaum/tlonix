@@ -537,3 +537,37 @@ body.tx:has(.tx-account-embed) {
   font-size: 0.78rem;
   color: var(--color-text-muted);
 }
+.tx-wb-grid {
+  display: grid;
+  gap: 1rem;
+}
+@media (min-width: 640px) {
+  .tx-wb-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.tx-snippet {
+  border: 1px solid var(--color-line-strong);
+  border-radius: var(--radius-small);
+  background: var(--color-ground);
+  overflow: hidden;
+}
+.tx-snippet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.45rem 0.85rem;
+  border-bottom: 1px solid var(--color-line);
+  font-size: 0.8125rem;
+  color: var(--color-text-muted);
+}
+.tx-snippet pre {
+  margin: 0;
+  padding: 0.85rem 1rem;
+  overflow-x: auto;
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  line-height: 1.55;
+  color: var(--color-text);
+}

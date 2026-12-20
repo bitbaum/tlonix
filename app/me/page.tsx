@@ -4,6 +4,7 @@ import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 import { PortalAccountPanel } from "@/components/portal/auth-screens";
+import { MachineWorkbench } from "@/components/portal/machine-workbench";
 import { MyLibrary, type SavedEntry } from "@/components/portal/my-library";
 import { ProfileForm } from "@/components/portal/profile-form";
 import { getAuth, getSession } from "@/lib/auth";
@@ -71,6 +72,11 @@ export default async function MePage() {
               languages: profile.languages,
             }}
           />
+        </section>
+
+        <section className="tx-section" id="machine" aria-labelledby="machine-title">
+          <h2 id="machine-title">My Tlonix machine</h2>
+          <MachineWorkbench initial={profile.preferences} />
         </section>
 
         <section className="tx-section" id="library" aria-labelledby="library-title">
