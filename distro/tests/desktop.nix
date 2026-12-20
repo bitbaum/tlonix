@@ -265,6 +265,10 @@
       with subtest("the desktop a new person starts with: one small panel, and pictures of it"):
           applets = "/home/alice/.config/plasma-org.kde.plasma.desktop-appletsrc"
           machine.succeed("${asAlice "kreadconfig6 --file kdeglobals --group KDE --key LookAndFeelPackage"} | grep -qx com.tlonix.desktop")
+          machine.succeed("${asAlice "kreadconfig6 --file kdeglobals --group Icons --key Theme"} | grep -qx tlonix")
+          machine.succeed("test -s /run/current-system/sw/share/icons/tlonix/places/scalable/folder.svg")
+          machine.succeed("test -s /run/current-system/sw/share/icons/tlonix/apps/scalable/tlonix-virgil.svg")
+          machine.succeed("test -s /run/current-system/sw/share/icons/tlonix/apps/scalable/tlonix-emblem.svg")
           machine.succeed(f"test $(grep -c '^plugin=org.kde.panel$' {applets}) = 1")
           for widget in ["kickoff", "icontasks", "systemtray", "digitalclock"]:
               machine.succeed(f"grep -q '^plugin=org.kde.plasma.{widget}$' {applets}")

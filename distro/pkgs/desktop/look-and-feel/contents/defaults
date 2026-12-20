@@ -2,7 +2,7 @@
 widgetStyle=Breeze
 
 [kdeglobals][Icons]
-Theme=breeze
+Theme=tlonix
 
 [plasmarc][Theme]
 name=breeze-dark

@@ -39,9 +39,10 @@ runCommand "tlonix-desktop-${sky.version}"
     passthru = {
       lookAndFeelId = "com.tlonix.desktop";
       loginTheme = "com.tlonix.login";
+      iconTheme = "tlonix";
     };
     meta = {
-      description = "The desktop Tlonix starts with: its panel, its login, what is shown while it starts";
+      description = "The desktop Tlonix starts with: its panel, its icons, its login, what is shown while it starts";
       homepage = sky.meta.homepage;
       platforms = lib.platforms.linux;
     };
@@ -56,6 +57,27 @@ runCommand "tlonix-desktop-${sky.version}"
     # The name as a logo: TLÖNIX, widely spaced, as the website sets it.
     magick -background none -fill "$ink" -font $font -pointsize 96 -kerning 34 label:'TLÖNIX' -trim +repage \
       $laf/contents/splash/images/wordmark.png
+
+    # Tlonix icon theme (own folder, inheriting breeze-dark and breeze):
+    # slate/moon-gold folders, the Tlonix emblem for the launcher, and Virgil's orb.
+    icons=$out/share/icons/tlonix
+    mkdir -p $icons/places/scalable $icons/apps/scalable $out/share/icons/hicolor/scalable/apps
+    cp ${./icons/index.theme} $icons/index.theme
+    cp ${./icons/places/scalable/folder.svg} $icons/places/scalable/folder.svg
+    for alias in inode-directory folder-home folder-documents folder-downloads folder-music folder-pictures folder-videos folder-desktop; do
+      ln -s folder.svg $icons/places/scalable/$alias.svg
+    done
+    cp ${./icons/apps/scalable/tlonix-virgil.svg} $icons/apps/scalable/tlonix-virgil.svg
+    cp ${./icons/apps/scalable/tlonix-virgil.svg} $out/share/icons/hicolor/scalable/apps/tlonix-virgil.svg
+    {
+      echo '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">'
+      echo '<circle cx="50" cy="50" r="48" fill="#0b0d12" stroke="#e8c07a" stroke-opacity="0.45" stroke-width="2.2"/>'
+      echo '<g transform="translate(12 12) scale(0.76)" fill="#ece8df">'
+      grep -o '<path[^>]*>' $emblem
+      echo '</g></svg>'
+    } > $icons/apps/scalable/tlonix-emblem.svg
+    grep -q '<path' $icons/apps/scalable/tlonix-emblem.svg
+    cp $icons/apps/scalable/tlonix-emblem.svg $out/share/icons/hicolor/scalable/apps/tlonix-emblem.svg
 
     login=$out/share/sddm/themes/com.tlonix.login
     mkdir -p $login

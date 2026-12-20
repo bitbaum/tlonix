@@ -79,7 +79,7 @@ let
     genericName = "Say what you want";
     comment = "Change your computer by saying or touching what you want";
     exec = "${lib.getExe guide} open";
-    icon = "preferences-desktop";
+    icon = "tlonix-virgil";
     categories = [
       "Settings"
       "System"
@@ -246,6 +246,7 @@ in
           type = lib.types.enum [
             "auto"
             "ollama"
+            "openai-compat"
             "api-key"
             "claude-cli"
             "none"
@@ -254,15 +255,23 @@ in
           description = ''
             Who answers wishes the window cannot place by itself. "auto" takes
             the first that is there: the local model (tlonix.ai.local.enable),
-            then your own API key in your keyring, then your own Claude Code
-            (with `command` set), and otherwise none, with a button to turn on
-            the local model. There is no paid default.
+            an OpenAI-compatible endpoint (OpenAI, OpenRouter, DeepSeek, Groq,
+            Gemini, or local llama.cpp/vLLM), your own Anthropic key in your
+            keyring, your own Claude Code (with `command` set), and otherwise
+            none, with a button to turn on the local model. There is no paid
+            default.
           '';
         };
         model = lib.mkOption {
           type = lib.types.nullOr lib.types.str;
           default = null;
-          description = "The model your own API key or Claude Code should use.";
+          description = "The model your own API key, OpenAI-compatible endpoint, or Claude Code should use.";
+        };
+        url = lib.mkOption {
+          type = lib.types.nullOr lib.types.str;
+          default = null;
+          example = "https://openrouter.ai/api/v1";
+          description = "Base URL for an OpenAI-compatible endpoint (OpenAI, OpenRouter, DeepSeek, Groq, Gemini, or local llama.cpp/vLLM).";
         };
         command = lib.mkOption {
           type = lib.types.nullOr lib.types.str;
@@ -468,8 +477,9 @@ in
 
         # Tlonix's desktop, as defaults (see tlonix.desktop.settings).
         tlonix.desktop.settings = {
-          # The Global Theme: the panel a new person gets, and the splash.
+          # The Global Theme: the panel a new person gets, the icons, and the splash.
           kdeglobals.KDE.LookAndFeelPackage = lib.mkDefault desktop.lookAndFeelId;
+          kdeglobals.Icons.Theme = lib.mkDefault desktop.iconTheme;
           ksplashrc.KSplash.Theme = lib.mkDefault desktop.lookAndFeelId;
           # The panel is dark by day as well.
           plasmarc.Theme.name = lib.mkDefault "breeze-dark";
@@ -581,6 +591,9 @@ in
           }
           // lib.optionalAttrs (cfg.guide.provider.model != null) {
             TLONIX_GUIDE_MODEL = cfg.guide.provider.model;
+          }
+          // lib.optionalAttrs (cfg.guide.provider.url != null) {
+            TLONIX_GUIDE_OPENAI_URL = cfg.guide.provider.url;
           }
           // lib.optionalAttrs (cfg.guide.provider.command != null) {
             TLONIX_GUIDE_CLAUDE = cfg.guide.provider.command;
