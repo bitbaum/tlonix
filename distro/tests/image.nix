@@ -498,7 +498,8 @@ in
               "grep -q 'boot.loader.systemd-boot.enable = true' /mnt/etc/nixos/configuration.nix",
               f"grep -q 'boot.initrd.luks.devices.\"{mapper}\"' /mnt/etc/nixos/hardware-configuration.nix",
           )
-          stick.succeed("test -e /mnt/nix/var/nix/profiles/system/sw/bin/tlonix-look")
+          # Asked inside the new system: its links point into its own store.
+          stick.succeed("nixos-enter --root /mnt -c 'test -x /nix/var/nix/profiles/system/sw/bin/tlonix-look'")
           # Nobody can log in as the administrator; "ada" uses sudo.
           stick.succeed("grep -q '^root:!' /mnt/etc/shadow")
 
