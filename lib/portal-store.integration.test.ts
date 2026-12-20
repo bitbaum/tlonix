@@ -2,6 +2,7 @@ import { sql } from "drizzle-orm";
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
 import { closeDb, getDb } from "@/lib/db/client";
 import { postgresPortalStore } from "@/lib/portal-store";
+import { DEFAULT_MACHINE_PREFS } from "@/lib/profile";
 
 /**
  * The portal's rows against a real Postgres holding the repo's migrations
@@ -36,10 +37,33 @@ const count = async (table: string, userId: string) =>
 describe("the portal in Postgres", () => {
   it("keeps a profile, and a second save replaces the first", async () => {
     await person("u1");
-    expect(await store.profile("u1")).toEqual({ avatarInitial: null, languages: [] });
-    await store.saveProfile("u1", { avatarInitial: "A", languages: ["en", "de"] });
-    await store.saveProfile("u1", { avatarInitial: null, languages: ["fr"] });
-    expect(await store.profile("u1")).toEqual({ avatarInitial: null, languages: ["fr"] });
+    expect(await store.profile("u1")).toEqual({
+      avatarInitial: null,
+      languages: [],
+      preferences: DEFAULT_MACHINE_PREFS,
+    });
+    const customPrefs = {
+      ...DEFAULT_MACHINE_PREFS,
+      hardwareProfile: "light" as const,
+      skyLook: "still" as const,
+      terminal: "ghostty" as const,
+      backupBackend: "ipfs" as const,
+    };
+    await store.saveProfile("u1", {
+      avatarInitial: "A",
+      languages: ["en", "de"],
+      preferences: customPrefs,
+    });
+    await store.saveProfile("u1", {
+      avatarInitial: null,
+      languages: ["fr"],
+      preferences: customPrefs,
+    });
+    expect(await store.profile("u1")).toEqual({
+      avatarInitial: null,
+      languages: ["fr"],
+      preferences: customPrefs,
+    });
   });
 
   it("saves a work once, however often, and removes it", async () => {
@@ -57,7 +81,11 @@ describe("the portal in Postgres", () => {
     await person("u1");
     await person("u2");
     for (const id of ["u1", "u2"]) {
-      await store.saveProfile(id, { avatarInitial: "X", languages: ["en"] });
+      await store.saveProfile(id, {
+        avatarInitial: "X",
+        languages: ["en"],
+        preferences: DEFAULT_MACHINE_PREFS,
+      });
       await store.setSaved(id, "a01", true);
       await getDb().execute(
         sql`insert into machine_backups (id, user_id, scheme, ciphertext, size_bytes)
