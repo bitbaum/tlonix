@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import type { NextConfig } from "next";
 import {
   CACHE_ASSET,
+  CACHE_CODE,
   CACHE_PAGE,
   CACHE_PERSONAL,
   EMBED_SECURITY_HEADERS,
@@ -34,6 +35,7 @@ function buildCommit(): string {
 const PAGE = "/:page([^/.]+)"; // /technology
 const HTML = "/:file(.+\\.html)"; // /technology.html
 const SITE_FILE = "/((?!_next/|api/|ask/embed|account/menu|signup/).*)";
+const CODE_FILE = "/((?!_next/|api/).*\\.(?:js|mjs|css|json|frag|glsl|xml|webmanifest))";
 // The portal's pages are one person's: never kept by any cache (lib/portal.ts).
 const PERSONAL = ["/me", "/sign-in", "/account/menu"];
 
@@ -86,6 +88,8 @@ const nextConfig: NextConfig = {
         headers: [{ key: "Content-Type", value: "application/atom+xml; charset=utf-8" }],
       },
       { source: SITE_FILE, headers: [{ key: "Cache-Control", value: CACHE_ASSET }] },
+      // After SITE_FILE, so it wins for code and data (lib/security.ts says why).
+      { source: CODE_FILE, headers: [{ key: "Cache-Control", value: CACHE_CODE }] },
       { source: "/", headers: [{ key: "Cache-Control", value: CACHE_PAGE }] },
       { source: PAGE, headers: [{ key: "Cache-Control", value: CACHE_PAGE }] },
       ...(LANG
