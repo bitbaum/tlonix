@@ -81,7 +81,7 @@ async function run() {
   expect("/index.html is 200", (await get("/index.html")).status === 200);
 
   // ---- code and data are revalidated on every visit, so a release shows at once
-  for (const path of ["/js/common.js", "/css/sky.css", "/log.xml"]) {
+  for (const path of ["/js/common.js", "/log.xml"]) {
     const res = await get(path);
     if (res.status !== 200) continue; // a file the site may not have; pages are checked elsewhere
     expect(
@@ -119,9 +119,15 @@ async function run() {
   const css = await get("/style.css");
   expect("/style.css is css", /^text\/css/.test(css.headers.get("content-type") ?? ""));
   expect(
-    "an asset is cached for an hour",
-    (css.headers.get("cache-control") ?? "").includes("max-age=3600"),
+    "a stylesheet is revalidated on every visit",
+    css.headers.get("cache-control") === "no-cache",
     css.headers.get("cache-control") ?? "none",
+  );
+  const media = await get("/fonts/cormorant-italic.woff2");
+  expect(
+    "media is cached for an hour",
+    (media.headers.get("cache-control") ?? "").includes("max-age=3600"),
+    media.headers.get("cache-control") ?? "none",
   );
   expect("an asset carries the security headers", css.headers.has("content-security-policy"));
   const etag = css.headers.get("etag");
