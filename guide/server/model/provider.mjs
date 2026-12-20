@@ -12,16 +12,20 @@
 // did (model/honest.mjs), whichever provider answered.
 //
 // "auto" picks, at each wish, the first that is there, local first and no
-// paid default:
+// paid default — and falls back to the next available provider if one fails
+// (for example, a weekly quota or rate limit):
 //   1. Ollama on this machine (tlonix.ai.local.enable), with its model pulled;
-//   2. your own key in the keyring, with the model you named;
-//   3. your own Claude Code, if the configuration names it;
-//   4. none: settings by name only, and one line offering to turn on the
+//   2. an OpenAI-compatible endpoint (OpenAI, OpenRouter, DeepSeek, Groq, Gemini,
+//      or a local llama.cpp / vLLM server);
+//   3. your own Anthropic key in the keyring, with the model you named;
+//   4. your own Claude Code, if the configuration names it;
+//   5. none: settings by name only, and one line offering to turn on the
 //      local model through the normal build and approval.
 
 import { AnthropicApi } from "./anthropic.mjs";
 import { ClaudeCli } from "./claude-cli.mjs";
 import { Ollama } from "./ollama.mjs";
+import { OpenAiCompat } from "./openai-compat.mjs";
 
 // The window shows the offer itself, with its button, under this answer.
 export const NOT_PLACED = "I find settings by their names, and could not place that one.";
@@ -73,9 +77,22 @@ class Auto {
       .catch(() => {});
   }
   async ask(text, onEvent) {
-    const [name, p] = await this.pick();
-    const r = await p.ask(text, onEvent);
-    return { ...r, provider: name };
+    const [firstName, firstP] = await this.pick();
+    const first = await firstP.ask(text, onEvent);
+    if (first.ok || first.stopped || firstName === "none") return { ...first, provider: firstName };
+    // Automatic failover across remaining available providers (e.g. quota / 429).
+    for (const [name, p] of this.candidates) {
+      if (name === firstName) continue;
+      if (!(await p.available().catch(() => false))) continue;
+      this.log(`model failover: ${firstName} -> ${name} (${first.error || "failed"})`);
+      const next = await p.ask(text, onEvent);
+      if (next.ok || next.stopped) {
+        this.chosen = [name, p];
+        this.at = Date.now();
+        return { ...next, provider: name };
+      }
+    }
+    return { ...first, provider: firstName };
   }
   stop() {
     this.chosen?.[1].stop();
@@ -105,12 +122,14 @@ class Fixed {
 }
 
 /**
- * opts: { systemPrompt, runTool, model, ollama: {url, model} | null, claude: {command, mcp, workDir} | null,
+ * opts: { systemPrompt, runTool, model, ollama: {url, model} | null,
+ *         openai: {url, model, envKey?} | null, claude: {command, mcp, workDir} | null,
  *         canOfferLocal, log }
  */
 export function makeProvider(kind, opts) {
   const log = opts.log || (() => {});
   const ollama = opts.ollama?.model ? new Ollama({ systemPrompt: opts.systemPrompt, runTool: opts.runTool, log, ...opts.ollama }) : null;
+  const openai = opts.openai?.model ? new OpenAiCompat({ systemPrompt: opts.systemPrompt, runTool: opts.runTool, log, ...opts.openai }) : null;
   const api = opts.model ? new AnthropicApi({ model: opts.model, systemPrompt: opts.systemPrompt, runTool: opts.runTool, log }) : null;
   const cli = opts.claude?.command ? new ClaudeCli({ ...opts.claude, model: opts.model, systemPrompt: opts.systemPrompt, log }) : null;
   const none = new NoModel({ offer: Boolean(opts.canOfferLocal) });
@@ -118,6 +137,7 @@ export function makeProvider(kind, opts) {
     case "auto": {
       const order = [];
       if (ollama) order.push(["ollama", ollama]);
+      if (openai) order.push(["openai-compat", openai]);
       if (api) order.push(["api-key", api]);
       if (cli) order.push(["claude-cli", { available: async () => true, warm: () => cli.warm(), ask: (t, e) => cli.ask(t, e), stop: () => cli.stop() }]);
       return new Auto(order, none, log);
@@ -125,6 +145,9 @@ export function makeProvider(kind, opts) {
     case "ollama":
       if (!ollama) throw new Error("the ollama provider needs a model (TLONIX_GUIDE_OLLAMA_MODEL)");
       return new Fixed("ollama", ollama);
+    case "openai-compat":
+      if (!openai) throw new Error("the openai-compat provider needs a model (TLONIX_GUIDE_OPENAI_MODEL)");
+      return new Fixed("openai-compat", openai);
     case "api-key":
       if (!api) throw new Error("the api-key provider needs a model (TLONIX_GUIDE_MODEL)");
       return new Fixed("api-key", api);
@@ -133,6 +156,6 @@ export function makeProvider(kind, opts) {
     case "none":
       return new Fixed("none", none);
     default:
-      throw new Error(`unknown provider "${kind}" (auto, ollama, api-key, claude-cli or none)`);
+      throw new Error(`unknown provider "${kind}" (auto, ollama, openai-compat, api-key, claude-cli or none)`);
   }
 }

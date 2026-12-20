@@ -73,6 +73,7 @@ function App() {
   const [hoverWorld, setHoverWorld] = useState<string | null>(null);
   const [groups, setGroups] = useState<Group[]>([]);
   const [discover, setDiscover] = useState(false);
+  const [tab, setTab] = useState<"quick" | "worlds" | "recent">("quick");
   const byId = useMemo(() => new Map(settings.map((s) => [s.id, s])), [settings]);
   const abort = useRef<AbortController | null>(null);
 
@@ -80,10 +81,10 @@ function App() {
   const hits = useMemo(() => (query.trim() ? match(settings, query, { limit: 5 }) : []), [settings, query]);
   const moodHits = useMemo(() => (query.trim() ? (matchMoods(moods, query, { limit: 2 }) as { mood: Mood; score: number }[]) : []), [moods, query]);
   const shownIds = useMemo(() => {
-    const ids = new Set<string>(hits.length || query.trim() ? hits.map((h) => h.setting.id) : [...common.map((s) => s.id), "world"]);
+    const ids = new Set<string>(hits.length || query.trim() ? hits.map((h) => h.setting.id) : [...common.map((s) => s.id), "world", ...(byId.has("skyLook") ? ["skyLook"] : [])]);
     for (const i of card.items) ids.add(i.id);
     return [...ids];
-  }, [hits, common, card, query]);
+  }, [hits, common, card, query, byId]);
 
   const loadValues = useCallback(async (ids: string[]) => {
     if (!ids.length) return;
@@ -329,7 +330,21 @@ function App() {
   const lead = hits[0]?.score ?? 0;
   const aimed = new Set(hits.filter((h) => h.score >= lead - 0.12).map((h) => h.setting.id));
   const world = byId.get("world");
+  const skyLook = byId.get("skyLook");
   const empty = !query.trim();
+  const providerLabel: Record<string, string> = {
+    ollama: "Ollama · local",
+    "openai-compat": "OpenAI-compat",
+    "api-key": "Anthropic",
+    "claude-cli": "Claude CLI",
+    none: "Settings only",
+  };
+  const quickChips = [
+    { label: "Bigger text", send: "bigger text" },
+    { label: "Warmer evening", send: "cosy evening" },
+    { label: "Lighter sky", send: "make the sky lighter" },
+    { label: "Dark mode", send: "dark mode" },
+  ];
 
   return (
     <div className="g-veil" onMouseDown={(e) => e.target === e.currentTarget && api("/api/hide", {})}>
@@ -337,9 +352,15 @@ function App() {
         <header className="g-head">
           <span className="g-mark" aria-hidden="true" />
           <span className="g-title">Virgil</span>
+          <span className={`g-pill ${model.name === "none" ? "muted" : "live"}`} title={`Active model provider: ${providerLabel[model.name] || model.name}`}>
+            {providerLabel[model.name] || model.name}
+          </span>
           <span className="g-spacer" />
           <button type="button" className="g-link" aria-expanded={discover} onClick={() => setDiscover((d) => !d)}>
-            {discover ? "Back" : "What can I say?"}
+            {discover ? "Back" : "All 45 settings"}
+          </button>
+          <button type="button" className="g-close" aria-label="Close" title="Close (Esc)" onClick={() => api("/api/hide", {})}>
+            ×
           </button>
         </header>
 
@@ -347,7 +368,7 @@ function App() {
           value={query}
           onValueChange={setQuery}
           onSend={onSend}
-          placeholder="Say what you want"
+          placeholder="Say what you want — or pick a tab below"
           ariaLabel="Say what you want"
           sending={sending}
           onStop={stop}
@@ -357,6 +378,22 @@ function App() {
           voice={{ transcribe }}
           labels={voice ? undefined : { dictation: { unavailable: "Speaking is coming: no speech model is installed yet." } as any }}
         />
+
+        {empty && !discover ? (
+          <nav className="g-tabs" aria-label="Virgil views">
+            <button type="button" aria-pressed={tab === "quick"} onClick={() => setTab("quick")}>
+              Quick
+            </button>
+            {world ? (
+              <button type="button" aria-pressed={tab === "worlds"} onClick={() => setTab("worlds")}>
+                Worlds
+              </button>
+            ) : null}
+            <button type="button" aria-pressed={tab === "recent"} onClick={() => setTab("recent")}>
+              Recent{recent.length ? ` (${Math.min(recent.length, 9)})` : ""}
+            </button>
+          </nav>
+        ) : null}
 
         {discover ? (
           <Discover
@@ -446,6 +483,14 @@ function App() {
 
           {messages.length || live ? (
             <div className="g-thread">
+              {messages.length && !live ? (
+                <div className="g-thread-bar">
+                  <span className="g-quiet">Conversation</span>
+                  <button type="button" className="g-link" onClick={() => setMessages([])}>
+                    Clear
+                  </button>
+                </div>
+              ) : null}
               <ChatThread messages={messages} live={live} onStop={stop} onRetry={() => {
                 const last = [...messages].reverse().find((m) => m.role === "user");
                 if (last) {
@@ -453,6 +498,16 @@ function App() {
                   ask(last.content);
                 }
               }} share={false} speaker={null} />
+            </div>
+          ) : null}
+
+          {empty && tab === "quick" && !messages.length ? (
+            <div className="g-quick-chips" role="group" aria-label="Try saying">
+              {quickChips.map((chip) => (
+                <button key={chip.label} type="button" className="g-ghost small" onClick={() => onSend(chip.send)}>
+                  {chip.label}
+                </button>
+              ))}
             </div>
           ) : null}
 
@@ -493,18 +548,18 @@ function App() {
             </div>
           ) : null}
 
-          {shown.length ? (
+          {shown.length && (!empty || tab === "quick") ? (
             <div className="g-group">
-              {empty ? <h2>Common</h2> : null}
+              {empty ? <h2>Common controls</h2> : null}
               {shown.map((s) => (
                 <Control key={s.id} s={s} v={values[s.id]} options={options[s.id]} onChange={change} onPropose={propose} suggestion={query.trim() && aimed.has(s.id) ? suggest(s, values[s.id]?.value, query, direction(query)) : null} />
               ))}
             </div>
           ) : null}
 
-          {empty && world ? (
+          {empty && world && tab === "worlds" ? (
             <div className="g-group">
-              <h2>Today's World</h2>
+              <h2>Worlds</h2>
               <div className="g-worlds" onMouseLeave={() => setHoverWorld(null)}>
                 {todaysSix(world.options!.filter((o) => o.value !== "auto" && o.value !== "drawn")).map((o) => (
                   <button key={String(o.value)} type="button" aria-pressed={values.world?.value === o.value} onMouseEnter={() => setHoverWorld(String(o.value))} onFocus={() => setHoverWorld(String(o.value))} onClick={() => change("world", o.value)}>
@@ -521,23 +576,32 @@ function App() {
                 ))}
                 {hoverWorld ? <span className="g-quiet">{world.options!.find((o) => o.value === hoverWorld)?.label}</span> : null}
               </div>
+              {skyLook ? (
+                <div className="g-look-row">
+                  <Control s={skyLook} v={values[skyLook.id]} options={options[skyLook.id]} onChange={change} onPropose={propose} suggestion={null} />
+                </div>
+              ) : null}
             </div>
           ) : null}
 
-          {empty && recent.length ? (
+          {empty && tab === "recent" ? (
             <div className="g-group g-recent">
-              <h2>Recently</h2>
-              {recent.slice(0, 5).map((r) => (
-                <div key={r.commit} className="g-recent-row">
-                  <span>{r.text}</span>
-                  <time>{ago(r.at)}</time>
-                  {r.undoable ? (
-                    <button type="button" className="g-ghost small" onClick={() => api("/api/undo-kept", { commit: r.commit }).then(() => { setValues({}); setNote(`Undone: ${r.text}`); }).catch((e) => setNote(e.message))}>
-                      Undo
-                    </button>
-                  ) : null}
-                </div>
-              ))}
+              <h2>Recently kept</h2>
+              {recent.length ? (
+                recent.slice(0, 8).map((r) => (
+                  <div key={r.commit} className="g-recent-row">
+                    <span>{r.text}</span>
+                    <time>{ago(r.at)}</time>
+                    {r.undoable ? (
+                      <button type="button" className="g-ghost small" onClick={() => api("/api/undo-kept", { commit: r.commit }).then(() => { setValues({}); setNote(`Undone: ${r.text}`); }).catch((e) => setNote(e.message))}>
+                        Undo
+                      </button>
+                    ) : null}
+                  </div>
+                ))
+              ) : (
+                <p className="g-quiet">Changes you keep appear here, each with one-click Undo.</p>
+              )}
             </div>
           ) : null}
         </section>

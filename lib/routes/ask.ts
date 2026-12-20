@@ -19,7 +19,7 @@ import {
   unknownAnswer,
 } from "@/lib/ask/prompt";
 import type { AskEvent, AskMode, Citations } from "@/lib/ask/protocol";
-import { search as defaultSearch, type Search } from "@/lib/ask/retrieve";
+import { passagesForRoute, search as defaultSearch, type Search } from "@/lib/ask/retrieve";
 import { forbidden, fromThisSite, json, readJson } from "@/lib/http";
 import { limits as defaultLimits, tooMany, type Limits } from "@/lib/limits";
 import { visitorKey } from "@/lib/visitor";
@@ -49,6 +49,7 @@ export const MAX_ANSWER_TOKENS = 700;
 
 const Body = z.object({
   question: z.string().trim().min(1).max(MAX_QUESTION),
+  route: z.string().max(200).optional(),
   history: z
     .array(z.object({ role: z.enum(["user", "assistant"]), content: z.string().max(8_000) }))
     .max(40)
@@ -87,12 +88,23 @@ export async function handleAsk(request: Request, deps: AskDeps): Promise<Respon
 
   const parsed = Body.safeParse(await readJson(request, 64_000));
   if (!parsed.success) return json({ error: "bad_request" }, 400);
-  const { question } = parsed.data;
+  const { question, route } = parsed.data;
   const history = trimHistory(parsed.data.history);
 
   // Finding the passages is free, so it happens before any allowance is
   // checked: whatever stops the model, the visitor still gets the pages.
-  const hits = deps.search(retrievalQuery(question, history), 5);
+  let hits = deps.search(retrievalQuery(question, history), 5);
+  if (hits.length === 0 && route) {
+    hits = passagesForRoute(route, 3);
+  } else if (hits.length > 0 && hits.length < 3 && route) {
+    const seenIds = new Set(hits.map((h) => h.id));
+    for (const extra of passagesForRoute(route, 2)) {
+      if (!seenIds.has(extra.id) && hits.length < 5) {
+        hits.push(extra);
+        seenIds.add(extra.id);
+      }
+    }
+  }
   const grounding = ground(hits);
 
   let mode: AskMode = "answer";
