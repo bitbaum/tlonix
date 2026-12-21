@@ -25,7 +25,7 @@ export interface SuggestedTlonixScreen {
   reason: string;
 }
 
-const LOCALE_PREFIX_RE = /^\/(de|fr|es|pt-BR)(?:\/|$)/;
+const LOCALE_PREFIX_RE = /^\/(ru|de|fr|es|pt-BR|ja|zh|ko|ar)(?:\/|$)/;
 
 export const TLONIX_SCREENS: readonly TlonixScreen[] = [
   {

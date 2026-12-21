@@ -184,7 +184,7 @@ export const search: Search = createRetriever(INDEX.chunks);
 export function passagesForRoute(route: string | null | undefined, limit = 3): Hit[] {
   if (!route) return [];
   const cleaned = route
-    .replace(/^\/(de|fr|es|pt-BR)(?:\/|$)/, "/")
+    .replace(/^\/(ru|de|fr|es|pt-BR|ja|zh|ko|ar)(?:\/|$)/, "/")
     .replace(/^\/+/, "")
     .split(/[?#]/)[0];
   const page = cleaned || "index.html";

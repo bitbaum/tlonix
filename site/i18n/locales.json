@@ -3,5 +3,5 @@
  {"code": "de", "name": "Deutsch", "dir": "ltr"},
  {"code": "fr", "name": "Français", "dir": "ltr"},
  {"code": "es", "name": "Español", "dir": "ltr"},
- {"code": "pt-BR", "name": "Português (Brasil)", "dir": "ltr"}
+ {"code": "pt-BR", "name": "Português", "dir": "ltr"}
 ]

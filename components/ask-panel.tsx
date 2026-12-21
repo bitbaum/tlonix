@@ -152,7 +152,7 @@ function pageKey(route: string | null): string {
   if (!route) return "";
   return (
     route
-      .replace(/^\/(de|fr|es|pt-BR)(?:\/|$)/, "/")
+      .replace(/^\/(ru|de|fr|es|pt-BR|ja|zh|ko|ar)(?:\/|$)/, "/")
       .replace(/^\/+/, "")
       .split(/[?#]/)[0] || "index.html"
   );

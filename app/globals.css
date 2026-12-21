@@ -295,12 +295,14 @@ body {
 /* --------------------------------------------------------------- the portal: sign-in and /me */
 .tx-page {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   min-height: 100dvh;
   justify-items: center;
   padding: var(--space-page);
 }
 .tx-page-card {
   width: 100%;
+  min-width: 0;
   max-width: var(--measure);
 }
 .tx-me .tx-page-card {
@@ -343,6 +345,7 @@ body {
   color: var(--danger);
 }
 .tx-section {
+  min-width: 0;
   padding: 2rem 0;
   border-top: 1px solid var(--color-line);
 }
@@ -488,11 +491,10 @@ body {
 }
 
 /* --------------------------------------------------------------- the header's account control, in its frame */
-/* Transparent, so the frame shows the site's header through it; the same
-   color-scheme as the frame element the loader makes, or the browser paints
-   an opaque ground behind it. */
+/* Transparent, so the frame shows the site's header through it; keeps the
+   active night/day color-scheme in step with the host page and iframe element
+   so Chromium never paints an opaque white canvas behind the pill. */
 html:has(.tx-account-embed) {
-  color-scheme: normal;
   background: transparent;
 }
 body.tx:has(.tx-account-embed) {
@@ -665,6 +667,7 @@ body.tx:has(.tx-account-embed) {
   }
 }
 .tx-ai-card {
+  min-width: 0;
   padding: 0.9rem 1rem;
   border-radius: var(--radius-small);
   border: 1px solid var(--color-line);
@@ -679,6 +682,7 @@ body.tx:has(.tx-account-embed) {
 .tx-code {
   margin: 1rem 0 0;
   padding: 1rem;
+  max-width: 100%;
   border-radius: var(--radius-small);
   border: 1px solid var(--color-line-strong);
   background: var(--color-ground);
