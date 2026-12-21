@@ -84,7 +84,7 @@ const here = location.pathname.split("/").pop() || "index.html";
 // The languages of the site (i18n/locales.json; tools/i18n/build.py --check keeps the two equal). English is the root;
 // every other language is a folder one level down whose pages carry <base href="../">, so shared files are found
 // from either. A link this script writes to a page is pointed into the reader's language with local().
-const LOCALES = [["en","English"],["de","Deutsch"],["fr","Français"],["es","Español"],["pt-BR","Português (Brasil)"]];
+const LOCALES = [["en","English"],["de","Deutsch"],["fr","Français"],["es","Español"],["pt-BR","Português"]];
 const LOC = document.documentElement.dataset.locale || "";
 const local = (href) => (LOC && /^[\w.-]+\.html(#.*)?$/.test(href) ? `${LOC}/${href}` : href);
 
@@ -140,7 +140,25 @@ const PLAYER = `<div class="player mini" data-player data-fc-avoid hidden>
   if (LOC) $$("body > .top a[href], body > footer a[href]").forEach((a) => a.setAttribute("href", local(a.getAttribute("href"))));
   if (LOCALES.length > 1) {
     const lang = LOC || "en";
-    $("footer .foot-small")?.insertAdjacentHTML("afterbegin", `<nav class="langs" aria-label="${esc(t("Language"))}">${LOCALES.map(([code, name]) => `<a href="${code === "en" ? "" : code + "/"}${here}" hreflang="${code}" lang="${code}"${code === lang ? ' aria-current="true"' : ""}>${esc(name)}</a>`).join(" · ")}</nav>`);
+    // Smart browser-locale detection: match navigator.languages against available site locales without forcing redirects.
+    const navLangs = [...(navigator.languages || [navigator.language || ""])].map((s) => String(s).toLowerCase());
+    let savedLang = "";
+    try { savedLang = localStorage.getItem("tlonix-lang") || ""; } catch { /* private */ }
+    const suggested = !savedLang ? (LOCALES.find(([code]) => {
+      const c = code.toLowerCase();
+      const base = c.split("-")[0];
+      return navLangs.some((n) => n === c || n.startsWith(base + "-") || n === base);
+    })?.[0] || "") : "";
+    const langHref = (code) => `${code === "en" ? "" : code + "/"}${here}`;
+    const langLink = ([code, name]) =>
+      `<a href="${langHref(code)}" hreflang="${code}" lang="${code}" data-pick-lang="${code}"${code === lang ? ' aria-current="true"' : ""}${suggested && code === suggested && code !== lang ? ' data-suggested="true"' : ""}>${esc(name)}</a>`;
+    // Put smart language switcher in both the menu drawer (1 tap on mobile/desktop) and the footer.
+    $("#menu > .wrap")?.insertAdjacentHTML("beforeend", `<nav class="mm-langs" aria-label="${esc(t("Language"))}"><span class="label">${esc(t("Language"))}</span>${LOCALES.map(langLink).join("")}</nav>`);
+    $("footer .foot-small")?.insertAdjacentHTML("afterbegin", `<nav class="langs" aria-label="${esc(t("Language"))}">${LOCALES.map(langLink).join(" · ")}</nav>`);
+    document.addEventListener("click", (e) => {
+      const a = e.target.closest?.("a[data-pick-lang]");
+      if (a) { try { localStorage.setItem("tlonix-lang", a.dataset.pickLang); } catch { /* private */ } }
+    });
   }
   // every language but English is a draft until a native speaker has read it, and says so (docs: I18N.md)
   if (LOC) $(".langs")?.insertAdjacentHTML("afterend", `<span class="mt-note">${esc(t("Translated by machine and not yet reviewed by a native speaker."))} <a href="${local("contribute.html")}#ways">${esc(t("Corrections welcome."))}</a></span>`);

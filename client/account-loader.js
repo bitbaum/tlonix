@@ -47,10 +47,15 @@
   // The star's words in the site's languages; English for any other.
   var WORDS = {
     en: ["Save to my library", "Saved in my library"],
+    ru: ["Сохранить в мою библиотеку", "Сохранено в моей библиотеке"],
     de: ["In meiner Bibliothek speichern", "In meiner Bibliothek gespeichert"],
     fr: ["Enregistrer dans ma bibliothèque", "Enregistré dans ma bibliothèque"],
     es: ["Guardar en mi biblioteca", "Guardado en mi biblioteca"],
     "pt-BR": ["Salvar na minha biblioteca", "Salvo na minha biblioteca"],
+    ja: ["マイライブラリに保存", "マイライブラリに保存済み"],
+    zh: ["保存到我的书架", "已保存到我的书架"],
+    ko: ["내 서재에 저장", "내 서재에 저장됨"],
+    ar: ["حفظ في مكتبتي", "محفوظ في مكتبتي"],
   };
 
   var slot = null;
@@ -65,7 +70,7 @@
     css.textContent =
       ":where(.tlx-account){position:relative;display:inline-block;flex:none;vertical-align:middle;width:2.75rem;height:2.75rem}" +
       ":where(.tlx-account iframe){position:absolute;top:0;inset-inline-end:0;width:100%;height:100%;border:0;" +
-      "background:transparent;color-scheme:normal;z-index:2147482000}" +
+      "background:transparent;color-scheme:inherit;z-index:2147482000}" +
       ":where(.tlx-save){display:inline-flex;align-items:center;justify-content:center;min-width:2.75rem;min-height:2.75rem;" +
       "margin-block:-0.5rem;margin-inline-start:0.25rem;padding:0;border:0;border-radius:999px;background:none;" +
       "color:var(--ink-3,#a4a4ae);font:inherit;font-size:1.25em;line-height:1;vertical-align:middle;cursor:pointer}" +
@@ -98,7 +103,9 @@
     frame.contentWindow.postMessage(message, ORIGIN);
   }
   function paint() {
-    post({ type: "theme", theme: theme(), tokens: tokens() });
+    var mode = theme();
+    if (frame) frame.style.colorScheme = mode === "day" ? "light" : "dark";
+    post({ type: "theme", theme: mode, tokens: tokens() });
   }
   function signInHere() {
     location.assign("/sign-in?next=" + encodeURIComponent(location.pathname + location.search));
@@ -155,6 +162,7 @@
     frame = document.createElement("iframe");
     frame.title = summary.signedIn ? "Your account" : "Sign in";
     frame.setAttribute("scrolling", "no");
+    frame.style.colorScheme = theme() === "day" ? "light" : "dark";
     var src = new URL(MENU);
     src.searchParams.set("theme", theme());
     src.searchParams.set("from", location.pathname + location.search);

@@ -6,26 +6,26 @@ import { SITE } from "@/lib/site";
  * here, before it reaches the database.
  */
 
-/** The languages /me offers, each in its own name. The site's five first. */
+/** The languages /me offers, each in its own name. The site's active ones first. */
 export const LANGUAGES: ReadonlyArray<readonly [tag: string, name: string]> = [
   ["en", "English"],
+  ["ru", "Русский"],
   ["de", "Deutsch"],
   ["fr", "Français"],
   ["es", "Español"],
-  ["pt-BR", "Português (Brasil)"],
+  ["pt-BR", "Português"],
+  ["ja", "日本語"],
+  ["zh", "中文"],
+  ["ko", "한국어"],
+  ["ar", "العربية"],
   ["it", "Italiano"],
   ["rm", "Rumantsch"],
   ["nl", "Nederlands"],
   ["pl", "Polski"],
-  ["ru", "Русский"],
   ["uk", "Українська"],
   ["tr", "Türkçe"],
-  ["ar", "العربية"],
   ["he", "עברית"],
   ["hi", "हिन्दी"],
-  ["zh", "中文"],
-  ["ja", "日本語"],
-  ["ko", "한국어"],
 ];
 const LANGUAGE_TAGS = new Set(LANGUAGES.map(([tag]) => tag));
 export const MAX_LANGUAGES = 8;

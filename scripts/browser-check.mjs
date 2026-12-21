@@ -316,6 +316,96 @@ async function run(origin, browser) {
   );
   await shot("confirm-390.png");
 
+  // ---- preventive multi-device mobile & portal layout gate (360px & 390px)
+  for (const [mw, mh] of [
+    [360, 780],
+    [390, 844],
+  ]) {
+    await size(mw, mh, true);
+    await go("/ai");
+    await until("/ai heading", 'Boolean(document.querySelector("h1"))');
+    const aiLayout = await evaluate(`({
+      vw: window.innerWidth,
+      sw: document.documentElement.scrollWidth,
+      h1: document.querySelector("h1")?.textContent?.trim() || "",
+    })`);
+    expect(
+      `/ai at ${mw}px keeps exact viewport width (no grid/pre blow-up)`,
+      aiLayout.vw === mw && aiLayout.sw <= mw,
+      `vw=${aiLayout.vw} sw=${aiLayout.sw}`,
+    );
+    if (mw === 390) await shot("ai-390.png");
+
+    await go("/");
+    await until("home mobile chrome", 'Boolean(document.querySelector(".menu-btn"))');
+    await sleep(300);
+    const homeMobile = await evaluate(`(() => {
+      const vw = window.innerWidth;
+      const sw = document.documentElement.scrollWidth;
+      const fab = document.querySelector(".ask-fab");
+      const kbd = fab?.querySelector("kbd");
+      const skyReal = document.querySelector(".sky-real");
+      const menuBtn = document.querySelector(".menu-btn");
+      const r = (el) => {
+        if (!el) return null;
+        const b = el.getBoundingClientRect();
+        return { l: b.left, t: b.top, r: b.right, b: b.bottom, w: b.width, h: b.height };
+      };
+      const overlaps = (a, b) =>
+        Boolean(a && b && a.w > 0 && b.w > 0 && !(a.r <= b.l || b.r <= a.l || a.b <= b.t || b.b <= a.t));
+      const rf = r(fab);
+      const rs = r(skyReal);
+      const rm = r(menuBtn);
+      return {
+        vw,
+        sw,
+        kbdWidth: kbd ? Math.round(kbd.getBoundingClientRect().width) : 0,
+        fabOverlapsSky: overlaps(rf, rs),
+        menuClipped: rm ? rm.r > vw + 1 : true,
+      };
+    })()`);
+    expect(
+      `home at ${mw}px has zero horizontal overflow`,
+      homeMobile.vw === mw && homeMobile.sw <= mw,
+      `vw=${homeMobile.vw} sw=${homeMobile.sw}`,
+    );
+    expect(
+      `home at ${mw}px hides desktop Ctrl+. kbd inside .ask-fab`,
+      homeMobile.kbdWidth === 0,
+      `kbdWidth=${homeMobile.kbdWidth}`,
+    );
+    expect(`home at ${mw}px keeps .ask-fab clear of .sky-real caption`, !homeMobile.fabOverlapsSky);
+    expect(`home at ${mw}px keeps Menu button inside viewport`, !homeMobile.menuClipped);
+
+    // Open mobile menu and verify top clearance below header + hidden .ask-fab
+    await evaluate('document.querySelector(".menu-btn")?.click(); true');
+    await until("mobile menu open", 'document.documentElement.classList.contains("menu-open")');
+    await sleep(250);
+    const menuCheck = await evaluate(`(() => {
+      const hdr = document.querySelector(".top > .wrap")?.getBoundingClientRect();
+      const firstLabel = document.querySelector("#menu .mm-col .label")?.getBoundingClientRect();
+      const fab = document.querySelector(".ask-fab");
+      const fabOpacity = fab ? parseFloat(getComputedStyle(fab).opacity) : 0;
+      return {
+        hdrBottom: hdr ? Math.round(hdr.bottom) : 0,
+        labelTop: firstLabel ? Math.round(firstLabel.top) : 0,
+        fabOpacity,
+      };
+    })()`);
+    expect(
+      `mobile menu at ${mw}px starts cleanly below the fixed header`,
+      menuCheck.labelTop >= menuCheck.hdrBottom,
+      `labelTop=${menuCheck.labelTop} hdrBottom=${menuCheck.hdrBottom}`,
+    );
+    expect(
+      `mobile menu at ${mw}px hides floating .ask-fab while open`,
+      menuCheck.fabOpacity < 0.05,
+      `fabOpacity=${menuCheck.fabOpacity}`,
+    );
+    if (mw === 390) await shot("menu-390.png");
+    await evaluate('document.querySelector(".menu-btn")?.click(); true');
+  }
+
   for (const note of notes) console.info(`note (not the app's): ${note.slice(0, 200)}`);
   for (const problem of problems) expect("no error in the browser's console", false, problem);
   expect("the app's own code logged no error", problems.length === 0);

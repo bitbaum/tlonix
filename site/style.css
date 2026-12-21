@@ -898,16 +898,21 @@ html:not(.can-ask) .how-ask { display: none; } /* only with the guide switched o
 #wx-menu button:hover { background: rgba(var(--fg-rgb), 0.06); color: var(--color-text); }
 #wx-menu button[aria-checked="true"] { color: var(--color-accent-text); }
 @media (max-width: 640px) {
-  .hero { padding-bottom: 11.5rem; }
+  .hero { padding-bottom: 13.5rem; }
+  .sky-real { bottom: calc(max(1.25rem, env(safe-area-inset-bottom)) + 7.6rem); }
   .dock { max-width: calc(100vw - 2 * var(--gutter)); }
   .dk-clock { padding-inline-end: 0.55rem; }
   .dk-sep { margin-inline: 0; }
   /* unfolded, the dock is two rows: the line about the sky moves up so it never sits on the controls */
-  .hero:has(.dock:not(.folded)) .sky-real { bottom: calc(max(1.25rem, env(safe-area-inset-bottom)) + 7.4rem); }
+  .hero:has(.dock:not(.folded)) .sky-real { bottom: calc(max(1.25rem, env(safe-area-inset-bottom)) + 10.4rem); }
   .dock { z-index: 4; }
   /* the weather menu opens towards the middle of the screen, inside it */
   #wx-menu { left: auto; right: 0; transform: none; }
   .dock:not(.folded) .dk-sep { display: none; }
+}
+@media (max-width: 500px) {
+  .top > .wrap { gap: 0.5rem; }
+  .menu-btn { padding-inline-start: 0.45rem; }
 }
 
 /* the ideas: one each, a picture or a thing to touch, and a way further in */
@@ -1778,8 +1783,8 @@ html.ask-open .mpill, html.ask-open .dock { visibility: hidden; }
     display: flex; justify-content: center; align-items: center; min-height: 3rem; margin-top: var(--space-3);
     border: 1px solid var(--color-line-strong); border-radius: var(--radius-pill); font-size: var(--step-0);
   }
-  /* the menu: its links sit low, where a thumb reaches */
-  .menu { display: flex; flex-direction: column; justify-content: flex-end; padding-bottom: max(2rem, env(safe-area-inset-bottom)); }
+  /* the menu: starts cleanly below the fixed header so top headings never collide with the brand */
+  .menu { display: block; padding-top: max(5.25rem, calc(env(safe-area-inset-top) + 4.5rem)); padding-bottom: max(3rem, env(safe-area-inset-bottom)); }
   .menu[hidden] { display: none; }
   .mm a { min-height: 3rem; }
   /* code scrolls inside itself, and says so */
@@ -1830,6 +1835,20 @@ html.ask-open .mpill, html.ask-open .dock { visibility: hidden; }
 :lang(ja) body *, :lang(zh) body *, :lang(ko) body *, :lang(ar) body *, :lang(fa) body *, :lang(he) body * { letter-spacing: 0 !important; }
 :lang(ja) :is(em, i, cite), :lang(zh) :is(em, i, cite), :lang(ko) :is(em, i, cite), :lang(ar) :is(em, i, cite), :lang(fa) :is(em, i, cite) { font-style: normal; }
 .langs a[aria-current] { color: var(--color-text); }
+.mm-langs {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 0.45rem 0.55rem;
+  margin-top: var(--space-4); padding-top: var(--space-3); border-top: 1px solid var(--color-line);
+}
+.mm-langs .label { margin-inline-end: 0.35rem; }
+.mm-langs a {
+  display: inline-flex; align-items: center; min-height: 2.25rem; padding: 0 0.75rem;
+  border-radius: var(--radius-pill); border: 1px solid var(--color-line);
+  font: 400 var(--step--1)/1 var(--font-sans); color: var(--color-text-muted); text-decoration: none;
+  transition: border-color 0.25s var(--ease), color 0.25s var(--ease);
+}
+.mm-langs a::after { content: none !important; }
+.mm-langs a:hover, .mm-langs a[data-suggested="true"] { border-color: var(--color-line-strong); color: var(--color-text); }
+.mm-langs a[aria-current="true"] { border-color: var(--color-accent); color: var(--color-accent-text); }
 
 /* ---------------------------------------------------------------- spirals (js/spirals.js)
    The emblem's construction as art: rare (one heading, one page), extremely slow, turning only on screen, still under
