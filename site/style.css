@@ -1203,6 +1203,10 @@ kbd { display: inline-block; min-width: 1.7em; padding: 0.15em 0.45em; border-ra
 }
 .sky-real i { font: italic 400 var(--step-0)/1 var(--font-serif); letter-spacing: 0; color: var(--ink-2); }
 .sky-real:hover i { color: var(--color-accent-text); }
+@media (max-width: 899px) {
+  .sky-real { bottom: calc(max(1.25rem, env(safe-area-inset-bottom)) + 7.9rem); }
+  .hero:has(.dock:not(.folded)) .sky-real { bottom: calc(max(1.25rem, env(safe-area-inset-bottom)) + 10.6rem); }
+}
 
 /* ------------------------------------------------------------------ the music pill, on every page once music has started */
 .mpill {
