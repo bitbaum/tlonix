@@ -329,7 +329,7 @@ describe("POST /api/ask", () => {
     expect(ok.status).toBe(200);
     await events(ok);
     expect(seen).toHaveLength(1);
-    expect(seen[0]?.chain[0]?.model).toBe("claude-sonnet-4-20250514");
+    expect(seen[0]?.chain?.[0]?.model).toBe("claude-sonnet-4-20250514");
     expect(seen[0]?.env).not.toBe(deps.env);
   });
 

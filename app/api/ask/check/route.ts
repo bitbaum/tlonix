@@ -1,4 +1,5 @@
-import { byokVendor, probeByokKey } from "@bitbaum/ai-kit";
+import { byokVendor } from "@bitbaum/ai-kit/byok";
+import { probeByokKey } from "@bitbaum/ai-kit/byok-probe";
 import { z } from "zod";
 import { forbidden, fromThisSite, json, readJson } from "@/lib/http";
 import { limits, tooMany } from "@/lib/limits";

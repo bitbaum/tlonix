@@ -2,14 +2,13 @@ import {
   ChainExhaustedError,
   SpendLimitError,
   StreamInterrupted,
-  byokChain,
   chainFrom,
   completeStream,
-  isByokConfig,
   type ChatMessage,
   type ContentPart,
   type Link,
 } from "@bitbaum/ai-kit";
+import { byokChain, isByokConfig } from "@bitbaum/ai-kit/byok";
 import { sseResponse } from "@bitbaum/ai-kit/sse";
 import { z } from "zod";
 import { AI_APP, aiCooldown, aiHealth, askLinks } from "@/lib/ai";
