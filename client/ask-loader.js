@@ -95,6 +95,20 @@
     }
     return root;
   }
+  function labelFab() {
+    if (!fab) return;
+    var who = guideName() || "Virgil";
+    var safe = who.replace(/[<>&"]/g, "");
+    fab.setAttribute("aria-label", "Ask " + who + " (Ctrl+.)");
+    fab.innerHTML =
+      '<span class="ask-fab-dot" aria-hidden="true"></span>' +
+      "<span>Ask " +
+      safe +
+      "</span>" +
+      '<kbd aria-hidden="true">Ctrl+.</kbd>';
+    if (panel) panel.setAttribute("aria-label", "Ask " + who);
+    if (frame) frame.title = "Ask " + who;
+  }
   function mountFab() {
     if (fab || !document.body) return;
     // Never mount a nested launcher inside the Ask iframe itself.
@@ -103,20 +117,23 @@
     fab = document.createElement("button");
     fab.type = "button";
     fab.className = "ask-fab";
-    var who = guideName() || "Virgil";
-    fab.setAttribute("aria-label", "Ask " + who + " (Ctrl+.)");
-    fab.innerHTML =
-      '<span class="ask-fab-dot" aria-hidden="true"></span>' +
-      "<span>Ask " +
-      who.replace(/[<>&"]/g, "") +
-      "</span>" +
-      '<kbd aria-hidden="true">Ctrl+.</kbd>';
+    labelFab();
     fab.addEventListener("click", function () {
       if (panel && !panel.hidden) close();
       else open();
     });
     root.appendChild(fab);
   }
+  window.addEventListener("storage", function (e) {
+    if (!e || !e.key || e.key === NAME_KEY) {
+      labelFab();
+      paint();
+    }
+  });
+  window.addEventListener("tlonix:guide-name", function () {
+    labelFab();
+    paint();
+  });
   function tokens() {
     var style = getComputedStyle(document.documentElement);
     var out = {};

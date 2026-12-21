@@ -105,7 +105,7 @@ describe("POST /api/ask", () => {
       },
       { type: "text", text: "Updates keep " },
       { type: "text", text: "the old version [F1]." },
-      { type: "done", mode: "answer" },
+      { type: "done", mode: "answer", model: "groq/test-model" },
     ]);
   });
 
@@ -275,6 +275,62 @@ describe("POST /api/ask", () => {
     const sixth = await handleAsk(ask({ question: QUESTION }, { from }), deps);
     expect(sixth.status).toBe(429);
     expect(Number(sixth.headers.get("retry-after"))).toBeGreaterThan(0);
+  });
+
+  it("accepts image and text attachments and forwards multimodal content to ai-kit", async () => {
+    const { deps, seen } = setup();
+    const res = await handleAsk(
+      ask({
+        question: "What does this screenshot say?",
+        attachments: [
+          { kind: "text", name: "flake.nix", content: "tlonix.enable = true;" },
+          {
+            kind: "image",
+            name: "bios.png",
+            mimeType: "image/png",
+            dataBase64: "iVBORw0KGgo=",
+          },
+        ],
+      }),
+      deps,
+    );
+    expect(res.status).toBe(200);
+    const out = await events(res);
+    expect(out.at(-1)).toEqual({ type: "done", mode: "answer", model: "groq/test-model" });
+    const userMsg = seen[0]?.messages.at(-1);
+    expect(Array.isArray(userMsg?.content)).toBe(true);
+    const parts = userMsg?.content as Array<{
+      type: string;
+      text?: string;
+      image_url?: { url: string };
+    }>;
+    expect(parts[0]?.text).toContain("flake.nix");
+    expect(parts[1]?.image_url?.url).toBe("data:image/png;base64,iVBORw0KGgo=");
+  });
+
+  it("uses the visitor's own BYOK config in an isolated chain and rejects invalid vendors", async () => {
+    const { deps, seen } = setup({ links: [] });
+    const bad = await handleAsk(
+      ask({
+        question: QUESTION,
+        byok: { vendor: "evil-ssrf", key: "sk-test", model: "foo" },
+      }),
+      deps,
+    );
+    expect(bad.status).toBe(400);
+
+    const ok = await handleAsk(
+      ask({
+        question: QUESTION,
+        byok: { vendor: "anthropic", key: "sk-ant-test-key", model: "claude-sonnet-4-20250514" },
+      }),
+      deps,
+    );
+    expect(ok.status).toBe(200);
+    await events(ok);
+    expect(seen).toHaveLength(1);
+    expect(seen[0]?.chain?.[0]?.model).toBe("claude-sonnet-4-20250514");
+    expect(seen[0]?.env).not.toBe(deps.env);
   });
 
   it("logs how a turn ended and never what was asked or answered", async () => {

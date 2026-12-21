@@ -182,10 +182,9 @@ const PLAYER = `<div class="player mini" data-player data-fc-avoid hidden>
   onPage(() => { let n = ""; try { n = (localStorage.getItem("tlonix-guide-name") || "").slice(0, 24); } catch { /* none */ } if (n) $$("[data-guide-name]").forEach((e) => { e.textContent = n; }); });
   if (on("ask")) {
     // the panel itself is the server's (/ask/loader.js): it defines window.tlonixAskPanel(question?) and .close(),
-    // mounts into #ask-root and sets html.ask-open; it survives soft navigation because this script does
+    // mounts the single floating Ask pill into #ask-root and sets html.ask-open; survives soft navigation
     document.head.append(Object.assign(document.createElement("script"), { src: "ask/loader.js", defer: true }));
     document.documentElement.classList.add("can-ask");
-    $(".top .wrap")?.insertAdjacentHTML("beforeend", '<button type="button" class="ask-btn" data-ask="">' + esc(t("Ask")) + '</button>');
     // "explain this": a term's link opens the panel with its question; without the panel it stays a link
     document.addEventListener("click", (e) => {
       const term = e.target.closest?.("[data-ask]");

@@ -2,10 +2,13 @@ import {
   ChainExhaustedError,
   SpendLimitError,
   StreamInterrupted,
+  chainFrom,
   completeStream,
   type ChatMessage,
+  type ContentPart,
   type Link,
 } from "@bitbaum/ai-kit";
+import { byokChain, isByokConfig } from "@bitbaum/ai-kit/byok";
 import { sseResponse } from "@bitbaum/ai-kit/sse";
 import { z } from "zod";
 import { AI_APP, aiCooldown, aiHealth, askLinks } from "@/lib/ai";
@@ -18,38 +21,68 @@ import {
   trimHistory,
   unknownAnswer,
 } from "@/lib/ask/prompt";
-import type { AskEvent, AskMode, Citations } from "@/lib/ask/protocol";
+import {
+  MAX_ATTACHMENTS,
+  MAX_IMAGE_DATA_BASE64,
+  MAX_TEXT_ATTACHMENT_CHARS,
+  type AskAttachment,
+  type AskEvent,
+  type AskMode,
+  type Citations,
+} from "@/lib/ask/protocol";
 import { passagesForRoute, search as defaultSearch, type Search } from "@/lib/ask/retrieve";
 import { forbidden, fromThisSite, json, readJson } from "@/lib/http";
 import { limits as defaultLimits, tooMany, type Limits } from "@/lib/limits";
+import { SITE } from "@/lib/site";
 import { visitorKey } from "@/lib/visitor";
 
 /**
  * POST /api/ask — a question for the guide, answered from the site's own pages.
  *
- *   {question, history?}  ->  a stream of events (text/event-stream):
+ *   {question, history?, route?, attachments?, model?, byok?}
+ *   ->  a stream of events (text/event-stream):
  *     {type:"meta", mode, citations}   once, before the first text
  *     {type:"text", text}              the answer, as it is written
- *     {type:"done", mode}              the end
+ *     {type:"done", mode, model?}      the end, naming the model that answered
  *     {type:"error", error}            instead of done, when it broke midway
  *
- * `mode` says who is speaking: "answer" (a model, reading the passages named
- * in `citations`), "unknown" (no page matches; nobody is asked to guess) or
- * "resting" (the day's allowance is spent or no model answered; the matching
- * pages are handed over instead). Only "answer" costs anything.
- *
- * With `Accept: application/json` the same comes back in one piece:
- * {mode, answer, citations}.
- *
- * Nothing is stored and nothing a visitor typed is logged: one line says how
- * the turn ended, and ai-kit's usage log says which model was called.
+ * Nothing is stored and nothing a visitor typed or attached is logged: one
+ * line says how the turn ended, and ai-kit's usage log says which model was
+ * called.
  */
 /** Enough for a full answer, and for a reasoning model's thinking before it. */
 export const MAX_ANSWER_TOKENS = 700;
 
+const TextAttachmentSchema = z.object({
+  kind: z.literal("text"),
+  name: z.string().min(1).max(160),
+  content: z.string().max(MAX_TEXT_ATTACHMENT_CHARS),
+});
+
+const ImageAttachmentSchema = z.object({
+  kind: z.literal("image"),
+  name: z.string().min(1).max(160),
+  mimeType: z.enum(["image/png", "image/jpeg", "image/webp", "image/gif"]),
+  dataBase64: z.string().min(1).max(MAX_IMAGE_DATA_BASE64),
+});
+
+const AttachmentSchema = z.discriminatedUnion("kind", [
+  TextAttachmentSchema,
+  ImageAttachmentSchema,
+]);
+
+const ByokSchema = z.object({
+  vendor: z.string().min(1).max(40),
+  key: z.string().min(1).max(400),
+  model: z.string().min(1).max(160),
+});
+
 const Body = z.object({
   question: z.string().trim().min(1).max(MAX_QUESTION),
   route: z.string().max(200).optional(),
+  model: z.string().trim().max(160).optional(),
+  byok: ByokSchema.optional(),
+  attachments: z.array(AttachmentSchema).max(MAX_ATTACHMENTS).optional(),
   history: z
     .array(z.object({ role: z.enum(["user", "assistant"]), content: z.string().max(8_000) }))
     .max(40)
@@ -80,15 +113,40 @@ const wantsJson = (request: Request) => {
   return accept.includes("application/json") && !accept.includes("text/event-stream");
 };
 
+function buildUserContent(
+  question: string,
+  attachments: readonly AskAttachment[] | undefined,
+): string | ContentPart[] {
+  if (!attachments || attachments.length === 0) return question;
+  const textBlocks: string[] = [question];
+  const images: ContentPart[] = [];
+  for (const att of attachments) {
+    if (att.kind === "text") {
+      textBlocks.push(`--- Attached file: ${att.name} ---\n${att.content}`);
+    } else {
+      images.push({
+        type: "image_url",
+        image_url: {
+          url: `data:${att.mimeType};base64,${att.dataBase64}`,
+          detail: "auto",
+        },
+      });
+    }
+  }
+  const combinedText = textBlocks.join("\n\n");
+  if (images.length === 0) return combinedText;
+  return [{ type: "text", text: combinedText }, ...images];
+}
+
 export async function handleAsk(request: Request, deps: AskDeps): Promise<Response> {
   if (!fromThisSite(request, deps.env)) return forbidden();
   const visitor = visitorKey(request);
   const burst = deps.limits.askBurst.check(`ask:${visitor}`);
   if (!burst.allowed) return tooMany(burst);
 
-  const parsed = Body.safeParse(await readJson(request, 64_000));
+  const parsed = Body.safeParse(await readJson(request, 6_000_000));
   if (!parsed.success) return json({ error: "bad_request" }, 400);
-  const { question, route } = parsed.data;
+  const { question, route, model: preferredModel, byok, attachments } = parsed.data;
   const history = trimHistory(parsed.data.history);
 
   // Finding the passages is free, so it happens before any allowance is
@@ -105,12 +163,32 @@ export async function handleAsk(request: Request, deps: AskDeps): Promise<Respon
       }
     }
   }
+  if (hits.length === 0 && attachments && attachments.length > 0) {
+    hits = deps.search("install hardware desktop virgil nixos", 3);
+  }
   const grounding = ground(hits);
 
+  // Resolve BYOK (reader's own vendor key, scoped strictly to this call) or
+  // the site's free chain (optionally starting at the reader's picked model).
+  let callChain: Link[] = deps.links;
+  let callEnv: Record<string, string | undefined> = deps.env;
+  let usingByok = false;
+
+  if (byok) {
+    const candidate = { vendor: byok.vendor, apiKey: byok.key, model: byok.model };
+    if (!isByokConfig(candidate)) return json({ error: "bad_byok" }, 400);
+    const resolved = byokChain(candidate, { url: SITE.url, title: SITE.name });
+    callChain = resolved.chain;
+    callEnv = resolved.env;
+    usingByok = true;
+  } else if (preferredModel) {
+    callChain = chainFrom(preferredModel, deps.links);
+  }
+
   let mode: AskMode = "answer";
-  if (hits.length === 0) mode = "unknown";
-  else if (deps.links.length === 0) mode = "resting";
-  else {
+  if (hits.length === 0 && (!attachments || attachments.length === 0)) mode = "unknown";
+  else if (callChain.length === 0) mode = "resting";
+  else if (!usingByok) {
     const daily = deps.limits.askDaily.check(`ask-day:${visitor}`);
     // One visitor's day is spent: they rest, the guide does not.
     if (!daily.allowed) mode = "resting";
@@ -120,7 +198,7 @@ export async function handleAsk(request: Request, deps: AskDeps): Promise<Respon
   const messages: ChatMessage[] = [
     { role: "system", content: systemPrompt(grounding) },
     ...history,
-    { role: "user", content: question },
+    { role: "user", content: buildUserContent(question, attachments) },
   ];
 
   async function run(emit: (event: AskEvent) => void, signal: AbortSignal): Promise<void> {
@@ -144,12 +222,13 @@ export async function handleAsk(request: Request, deps: AskDeps): Promise<Respon
     let written = false;
     try {
       let servedBy = "";
+      const activeChain = usingByok ? callChain : aiCooldown.filter(callChain);
       for await (const delta of deps.stream({
         messages,
-        chain: aiCooldown.filter(deps.links),
-        onLinkFailure: aiCooldown.record,
-        health: aiHealth,
-        env: deps.env,
+        chain: activeChain,
+        onLinkFailure: usingByok ? undefined : aiCooldown.record,
+        health: usingByok ? undefined : aiHealth,
+        env: callEnv,
         app: AI_APP,
         feature: "ask",
         maxTokens: MAX_ANSWER_TOKENS,
@@ -165,7 +244,7 @@ export async function handleAsk(request: Request, deps: AskDeps): Promise<Respon
         } else if (delta.type === "end") servedBy = delta.id;
       }
       if (!written) return rest();
-      emit({ type: "done", mode: "answer" });
+      emit({ type: "done", mode: "answer", ...(servedBy ? { model: servedBy } : {}) });
       console.info(`[ask] answered by ${servedBy || "a model"}`);
     } catch (error) {
       if (signal.aborted) return; // the visitor left or pressed Stop
@@ -183,6 +262,7 @@ export async function handleAsk(request: Request, deps: AskDeps): Promise<Respon
     let answer = "";
     let last: AskMode = mode;
     let citations: Citations = {};
+    let servedModel: string | undefined;
     let failed = false;
     try {
       await run((event) => {
@@ -191,13 +271,14 @@ export async function handleAsk(request: Request, deps: AskDeps): Promise<Respon
           citations = event.citations;
           answer = "";
         } else if (event.type === "text") answer += event.text;
+        else if (event.type === "done" && event.model) servedModel = event.model;
         else if (event.type === "error") failed = true;
       }, request.signal);
     } catch {
       failed = true;
     }
     if (failed) return json({ error: "failed" }, 502);
-    return json({ mode: last, answer, citations });
+    return json({ mode: last, answer, citations, ...(servedModel ? { model: servedModel } : {}) });
   }
 
   return sseResponse<AskEvent>(run, {
