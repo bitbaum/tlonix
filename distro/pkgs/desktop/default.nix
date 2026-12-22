@@ -52,8 +52,10 @@ runCommand "tlonix-desktop-${sky.version}"
     mkdir -p $laf
     cp -r ${./look-and-feel}/. $laf/
     chmod -R u+w $laf
-    mkdir -p $laf/contents/splash/images
+    mkdir -p $laf/contents/splash/images $laf/contents/lockscreen/images
     rsvg-convert -w 512 -h 512 $emblem -o $laf/contents/splash/images/emblem.png
+    cp $laf/contents/splash/images/emblem.png $laf/contents/lockscreen/images/emblem.png
+    test -s $laf/contents/lockscreen/LockScreen.qml
     # The name as a logo: TLÖNIX, widely spaced, as the website sets it.
     magick -background none -fill "$ink" -font $font -pointsize 96 -kerning 34 label:'TLÖNIX' -trim +repage \
       $laf/contents/splash/images/wordmark.png
@@ -69,6 +71,8 @@ runCommand "tlonix-desktop-${sky.version}"
     done
     cp ${./icons/apps/scalable/tlonix-virgil.svg} $icons/apps/scalable/tlonix-virgil.svg
     cp ${./icons/apps/scalable/tlonix-virgil.svg} $out/share/icons/hicolor/scalable/apps/tlonix-virgil.svg
+    cp ${./icons/apps/scalable/tlonix-music.svg} $icons/apps/scalable/tlonix-music.svg
+    cp ${./icons/apps/scalable/tlonix-music.svg} $out/share/icons/hicolor/scalable/apps/tlonix-music.svg
     {
       echo '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">'
       echo '<circle cx="50" cy="50" r="48" fill="#0b0d12" stroke="#e8c07a" stroke-opacity="0.45" stroke-width="2.2"/>'

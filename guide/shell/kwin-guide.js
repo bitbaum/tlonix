@@ -32,6 +32,13 @@ function adopt(w) {
 workspace.windowAdded.connect(adopt);
 workspace.windowList().forEach(adopt);
 
-registerShortcut("Tlonix Guide", "Virgil: say what you want", "@@SHORTCUT@@", function () {
+function toggleGuide() {
   callDBus("com.tlonix.Guide", "/com/tlonix/Guide", "com.tlonix.Guide", "Toggle");
-});
+}
+
+registerShortcut("Tlonix Guide", "Virgil: say what you want", "@@SHORTCUT@@", toggleGuide);
+
+var altShortcut = "@@ALT_SHORTCUT@@";
+if (altShortcut && altShortcut !== "@@SHORTCUT@@") {
+  registerShortcut("Tlonix Guide (Quick)", "Virgil: open from anywhere", altShortcut, toggleGuide);
+}

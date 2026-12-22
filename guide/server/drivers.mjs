@@ -11,7 +11,7 @@
 //   available(s)       does this machine have it at all (a battery, a second
 //                      screen)? A setting it does not have is not offered.
 
-import { execFile } from "node:child_process";
+import { execFile, spawn } from "node:child_process";
 import { readdir, readFile, stat } from "node:fs/promises";
 import { homedir } from "node:os";
 import { join } from "node:path";
@@ -418,7 +418,10 @@ const world = {
     const st = await wallpaperState();
     const sky = st.find((d) => s.params.plugins.includes(d.plugin));
     if (!sky) return null;
-    return sky.world || "auto";
+    const raw = (sky.world || "").trim();
+    if (!raw || raw === "today") return "auto";
+    if (raw === "none") return "drawn";
+    return raw;
   },
   snapshot: wallpaperState,
   async apply(s, v) {
@@ -734,6 +737,39 @@ const installApp = {
   },
 };
 
+const listeningRoom = {
+  async read() {
+    return null;
+  },
+  async apply() {
+    await new Promise((resolve, reject) => {
+      const child = spawn("tlonix-music", [], { detached: true, stdio: "ignore" });
+      child.once("error", () => reject(new Error("the Listening Room launcher (tlonix-music) is not installed")));
+      child.once("spawn", () => {
+        child.unref();
+        resolve();
+      });
+    });
+  },
+  async restore() {},
+};
+
+const TERMINAL_FROM_APP = {
+  kitty: "kitty-zellij",
+  ghostty: "ghostty",
+  alacritty: "alacritty",
+  wezterm: "wezterm",
+  konsole: "konsole",
+};
+
+const terminal = {
+  async read() {
+    const app = await kread("kdeglobals", "General", "TerminalApplication");
+    if (!app) return "kitty-zellij";
+    return TERMINAL_FROM_APP[app.trim()] || app.trim();
+  },
+};
+
 
 // ── Displays: modes, refresh rates, a second screen ────────────────────────
 // A wrong mode can leave a screen black, so these settings carry
@@ -999,6 +1035,8 @@ export const drivers = {
   keyboardLayouts,
   timeZone,
   installApp,
+  listeningRoom,
+  terminal,
   resolution,
   refreshRate,
   displayArrangement,

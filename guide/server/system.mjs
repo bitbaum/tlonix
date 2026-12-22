@@ -24,6 +24,9 @@ import { createHash, randomUUID } from "node:crypto";
 import { access, cp, mkdir, readdir, readFile, readlink, rm, writeFile, constants } from "node:fs/promises";
 import { dirname, join, relative } from "node:path";
 import { validate } from "./catalogue.mjs";
+import { CURATED_APPS, isValidNixpkgAttr, resolveAppAttr, searchApps } from "./apps.mjs";
+
+export { CURATED_APPS, isValidNixpkgAttr, resolveAppAttr, searchApps };
 
 const ZONE_LINE = /^(\s*time\.timeZone\s*=\s*)"([^"]*)"(\s*;.*)$/m;
 const sha256 = (text) => createHash("sha256").update(text).digest("hex");
@@ -135,6 +138,7 @@ export class SystemChanges {
     else if (kind === "localModel") edit = await this.proposeLocalModel();
     else if (kind === "language") edit = await this.proposeLanguage(value);
     else if (kind === "chargeLimit") edit = await this.proposeChargeLimit(value);
+    else if (kind === "terminal") edit = await this.proposeTerminal(value);
     else throw new Error(`unknown system change ${kind}`);
     const p = { id: randomUUID(), kind, source, status: "proposed", ...edit, file: relative(this.flakeDir, edit.path) };
     this.proposals.set(p.id, p);
@@ -143,7 +147,9 @@ export class SystemChanges {
   }
 
   async proposeInstall(value) {
-    const attr = validate(this.state.setting("installApp"), value);
+    const resolved = resolveAppAttr(value);
+    const attr = validate(this.state.setting("installApp"), resolved);
+    if (!isValidNixpkgAttr(attr)) throw new Error(`"${value}" is not a valid nixpkgs package name`);
     const sys = await this.systemSettings();
     const current = sys ? sys.data : await this.state.readSettings();
     if (current.packages.includes(attr)) throw new Error(`${attr} is already installed through Virgil`);
@@ -220,6 +226,16 @@ export class SystemChanges {
           ? "Let the battery charge to 100% again."
           : `Stop charging the battery at ${limit}%. A battery kept below full lasts more years; you can lift the limit before a long day away from power.`,
       commitMessage: `Charge limit ${limit}%`,
+    });
+  }
+
+  async proposeTerminal(value) {
+    const s = this.state.setting("terminal");
+    const term = validate(s, value);
+    const label = s.options.find((o) => o.value === term).label;
+    return this.settingsEdit("terminal", term, {
+      sentence: `Switch the default Tlonix terminal to ${label}: installs its packages, sets the desktop default, and updates the Terminal dock launcher.`,
+      commitMessage: `Terminal ${term}`,
     });
   }
 

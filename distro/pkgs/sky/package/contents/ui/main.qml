@@ -47,6 +47,23 @@ WallpaperItem {
         root.configuration.World = to + " "; root.configuration.writeConfig();
         root.configuration.World = to; root.configuration.writeConfig();
     }
+    // Lazily launch a Tlonix desktop command (Virgil, Listening Room) without
+    // adding a hard module dependency where Plasma 5 support is absent.
+    property QtObject runner: null
+    function launch(cmd) {
+        try {
+            if (!runner) {
+                runner = Qt.createQmlObject(
+                    'import org.kde.plasma.plasma5support as P5\nP5.DataSource { engine: "executable"; onNewData: function (src) { disconnectSource(src); } }',
+                    root,
+                    "TlonixRunner"
+                );
+            }
+            runner.connectSource(cmd);
+        } catch (e) {
+            console.info("Tlonix Sky: could not launch " + cmd + ": " + e);
+        }
+    }
     // In the menu of the desktop (right click), on every desktop at once.
     contextualActions: [
         PlasmaCore.Action {
@@ -54,6 +71,22 @@ WallpaperItem {
             icon.name: "preferences-desktop-wallpaper"
             visible: root.placed
             onTriggered: Desks.wish("next")
+        },
+        PlasmaCore.Action {
+            text: "Today\u2019s World"
+            icon.name: "view-calendar-day"
+            visible: root.placed && root.world !== "today" && root.world !== "auto"
+            onTriggered: Desks.wish("today")
+        },
+        PlasmaCore.Action {
+            text: "Open Virgil"
+            icon.name: "tlonix-virgil"
+            onTriggered: root.launch("tlonix-guide open")
+        },
+        PlasmaCore.Action {
+            text: "Open Listening Room"
+            icon.name: "tlonix-music"
+            onTriggered: root.launch("tlonix-music")
         }
     ]
 
