@@ -62,7 +62,9 @@ in
       description = ''
         The folder holding the machine's flake.nix. Updated and built as the
         folder's owner; if it is a git repository, the new flake.lock is
-        committed there.
+        committed there. Whoever can write to this folder decides what the
+        machine becomes, as with `nixos-rebuild`: keep it root's (the
+        default) unless its owner is the machine's administrator.
       '';
     };
 
@@ -167,15 +169,18 @@ in
           before=$(sha256sum "$dir/flake.lock" 2>/dev/null || true)
           as nix flake update --flake "$dir"
           after=$(sha256sum "$dir/flake.lock" 2>/dev/null || true)
-          if [ "$before" = "$after" ]; then echo "Up to date"; exit 0; fi
-
-          if as git -C "$dir" ls-files --error-unmatch flake.lock >/dev/null 2>&1; then
+          if [ "$before" != "$after" ] && as git -C "$dir" ls-files --error-unmatch flake.lock >/dev/null 2>&1; then
             as git -C "$dir" commit --only -m "chore(flake): update inputs (Tlonix updates)" -- flake.lock
           fi
 
+          # Built every time, not only when the inputs moved: a change made to
+          # the machine's own description (by its person, or by Virgil) is
+          # picked up the same way, and nobody has to remember to rebuild.
+          # With nothing changed this is Nix finding the same result again.
           out=$(as nix build "$dir#nixosConfigurations.${cfg.configuration}.config.system.build.toplevel" \
             --no-link --print-out-paths)
-          if [ "$out" = "$current" ]; then echo "Nothing new"; exit 0; fi
+          if [ "$out" = "$current" ]; then echo "Up to date"; exit 0; fi
+          if [ "$out" = "$(readlink -f /nix/var/nix/profiles/system)" ]; then echo "Already waiting for the next start: $out"; exit 0; fi
           nix-env -p /nix/var/nix/profiles/system --set "$out"
           "$out/bin/switch-to-configuration" ${cfg.operation}
 
@@ -225,12 +230,14 @@ in
         '';
       };
 
-      # Anyone sitting at the machine may say "Use it now": it switches to
-      # what the next start would use anyway.
+      # Anyone sitting at the machine may say "Use it now" (it switches to
+      # what the next start would use anyway) or "look for updates now" (it
+      # builds the machine's own description; it installs nothing but that).
       security.polkit.extraConfig = ''
         polkit.addRule(function (action, subject) {
           if (action.id == "org.freedesktop.systemd1.manage-units" &&
-              action.lookup("unit") == "tlonix-update-apply.service" &&
+              (action.lookup("unit") == "tlonix-update-apply.service" ||
+               action.lookup("unit") == "tlonix-update.service") &&
               action.lookup("verb") == "start" &&
               subject.local && subject.active) {
             return polkit.Result.YES;

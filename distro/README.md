@@ -225,9 +225,11 @@ The look, unless `tlonix.look.enable = false`:
   your configuration switches them on.
 - A warning at build time when the machine has no place to draw a sky for.
 - **Updates, every hour** (`tlonix-update.service`, unless
-  `tlonix.updates.enable = false`): `nix flake update` in `/etc/nixos`, and
-  when that moved NixOS or Tlonix's `stable` channel, a build of the machine
-  in the background, installed for the next start. Nothing changes under the
+  `tlonix.updates.enable = false`): `nix flake update` in `/etc/nixos`, then
+  a build of the machine in the background, installed for the next start
+  when anything changed: NixOS, Tlonix's `stable` channel, or the machine's
+  own description (so a change written there needs no `nixos-rebuild`).
+  `systemctl start tlonix-update` does it at once, without a password. Nothing changes under the
   person working: Virgil says once that an update is ready and what is in it,
   with "Use it now" (`tlonix-update-apply.service`, which anyone at the
   machine may start through polkit; it switches to what the next start would
