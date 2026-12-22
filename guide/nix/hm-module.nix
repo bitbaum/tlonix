@@ -123,7 +123,17 @@ in
   };
 
   config = mkIf cfg.enable {
-    home.packages = [ cfg.package ] ++ packages;
+    # Virgil's own icon comes with him: without it the launcher, the panel
+    # and the window list showed a generic settings icon wherever Virgil came
+    # from Home Manager and not from the NixOS module.
+    home.packages = [
+      cfg.package
+      (pkgs.runCommand "tlonix-virgil-icon" { } ''
+        install -Dm444 ${../../distro/pkgs/desktop/icons/apps/scalable/tlonix-virgil.svg} \
+          $out/share/icons/hicolor/scalable/apps/tlonix-virgil.svg
+      '')
+    ]
+    ++ packages;
 
     systemd.user.services.tlonix-guide = {
       Unit = {
@@ -155,12 +165,6 @@ in
       };
       Install.WantedBy = [ "graphical-session.target" ];
     };
-
-    # Virgil's own icon, here too: without it the launcher, the panel and the
-    # window list showed a generic settings icon wherever Virgil came from
-    # Home Manager and not from the NixOS module.
-    xdg.dataFile."icons/hicolor/scalable/apps/tlonix-virgil.svg".source =
-      ../../distro/pkgs/desktop/icons/apps/scalable/tlonix-virgil.svg;
 
     xdg.desktopEntries.tlonix-guide = {
       name = "Virgil";
