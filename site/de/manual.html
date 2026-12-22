@@ -97,7 +97,7 @@
   <p>Ab- und wieder anmelden.</p>
   <h3>Nur der Himmel, auf jedem Plasma-6-Desktop mit Nix</h3>
 <pre><span class="p">$ </span>nix run github:bitbaum/tlonix#install-sky</pre>
-  <p>Er macht einen einzigen Netzwerkaufruf: das Wetter, von <code>api.open-meteo.com</code>, für deinen Ort auf 0,1° gerundet; eine Einstellung schaltet ihn ab. Der Himmel braucht eine Grafikkarte mit Beschleunigung: Wird er stattdessen vom Prozessor gezeichnet, kostet er 1,6 bis 2,8 Prozessorkerne. Was er auf einer Grafikkarte kostet, ist noch nicht gemessen.</p>
+  <p>Er macht zwei Netzwerkaufrufe, jeden mit einer Einstellung zum Abschalten: seine stündlichen Updates und das Wetter, von <code>api.open-meteo.com</code>, für deinen Ort auf 0,1° gerundet. Der Himmel braucht eine Grafikkarte mit Beschleunigung: Wird er stattdessen vom Prozessor gezeichnet, kostet er 1,6 bis 2,8 Prozessorkerne. Was er auf einer Grafikkarte kostet, ist noch nicht gemessen.</p>
   <p>Wie du jede Behauptung prüfst und wie du sie rückgängig machst: <a href="https://github.com/bitbaum/tlonix/blob/main/docs/install.md">docs/install.md</a>.</p>
   <h3>Ändere irgendetwas, dann baue neu</h3>
 <pre><span class="c"># /etc/nixos/configuration.nix</span>

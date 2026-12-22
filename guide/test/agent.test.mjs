@@ -13,7 +13,7 @@ import { applyEdits, diffLines, listFiles, readConfig, redact, REDACTED, riskOf,
 import { listChanges, nixOption, optionSegments, searchPackages } from "../server/inspect.mjs";
 import { loadMoods } from "../server/moods.mjs";
 import { appOffer, offerSource, offersFrom } from "../server/offers.mjs";
-import { resolveAppAttr, searchApps, shelves } from "../server/apps.mjs";
+import { resolveAppAttr, searchApps, shelves, withChoices } from "../server/apps.mjs";
 import { State } from "../server/state.mjs";
 import { STAGED_SWITCH, SystemChanges } from "../server/system.mjs";
 import { asText, runTool, TOOLS } from "../server/model/tools.mjs";
@@ -344,15 +344,20 @@ test("offers: read from the machine's status by rules, at most three, quiet when
 test("apps: the everyday ones are found by the name people know, shelved first, and offered until one is here", () => {
   assert.equal(resolveAppAttr("WhatsApp"), "zapzap");
   assert.equal(resolveAppAttr("telegram"), "telegram-desktop");
-  assert.equal(searchApps("whatsapp", { limit: 3 })[0].name, "WhatsApp");
-  // Not made by WhatsApp, and the catalogue says so.
-  assert.match(searchApps("whatsapp")[0].summary, /independent/);
+  // WhatsApp's own web app first; ZapZap is not made by WhatsApp, and says so.
+  const wa = searchApps("whatsapp", { limit: 3 });
+  assert.equal(wa[0].name, "WhatsApp Web");
+  const zz = wa.find((a) => a.attr === "zapzap");
+  assert.match(zz.summary, /independent/);
+  assert.equal(zz.notMadeBy, "WhatsApp");
+  // One wish, the choices side by side: the web app, ZapZap and Signal.
+  assert.deepEqual(withChoices(searchApps("whatsapp", { limit: 1 })).map((a) => a.attr || a.id), ["whatsapp-web", "zapzap", "signal-desktop"]);
   const s = shelves(["telegram-desktop"]);
   assert.equal(s[0].title, "Everyday");
   assert.equal(s[0].apps.find((a) => a.attr === "telegram-desktop").installed, true);
   assert.equal(s[0].apps.find((a) => a.attr === "spotify").installed, false);
   // Every app is on exactly one shelf.
-  const seen = s.flatMap((x) => x.apps.map((a) => a.attr));
+  const seen = s.flatMap((x) => x.apps.map((a) => a.attr || a.id));
   assert.equal(new Set(seen).size, seen.length);
   assert.equal(appOffer([])[0].open, "apps");
   assert.deepEqual(appOffer(["blender", "spotify"]), []);

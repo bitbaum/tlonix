@@ -132,7 +132,7 @@ export class SystemChanges {
 
   async describePackage(attr) {
     const ref = `${this.flakeDir}#nixosConfigurations.${this.host}.pkgs.${attr}`;
-    const out = await exec("nix", ["eval", "--json", ref, "--apply", 'p: { name = p.pname or p.name or ""; version = p.version or ""; description = p.meta.description or ""; free = !(p.meta.unfree or false); }'], { timeout: 90000 });
+    const out = await exec("nix", ["eval", "--json", ref, "--apply", 'p: let m = p.meta or { }; l = if m ? license then (if builtins.isList m.license then m.license else [ m.license ]) else [ ]; in { name = p.pname or p.name or ""; version = p.version or ""; description = m.description or ""; free = !(m.unfree or false); homepage = m.homepage or ""; license = map (x: x.spdxId or x.shortName or x.fullName or "") l; }'], { timeout: 90000 });
     return JSON.parse(out);
   }
 

@@ -2,7 +2,8 @@
 // interface is three methods, so any model can stand behind the window:
 //
 //   warm()                      get ready (start a process, load a model)
-//   ask(text, onEvent) -> {ok, text, firstToken, ms, error?, offer?}
+//   ask(text, onEvent, attachments?) -> {ok, text, firstToken, ms, error?, offer?}
+//                               attachments: chatkit's wire shape (model/attachments.mjs)
 //                               onEvent({type:"text", text}) while streaming,
 //                               onEvent({type:"tool", name, input}) per tool call
 //   stop()                      stop the current answer
@@ -76,16 +77,16 @@ class Auto {
       .then(([, p]) => p.warm())
       .catch(() => {});
   }
-  async ask(text, onEvent) {
+  async ask(text, onEvent, attachments = []) {
     const [firstName, firstP] = await this.pick();
-    const first = await firstP.ask(text, onEvent);
+    const first = await firstP.ask(text, onEvent, attachments);
     if (first.ok || first.stopped || firstName === "none") return { ...first, provider: firstName };
     // Automatic failover across remaining available providers (e.g. quota / 429).
     for (const [name, p] of this.candidates) {
       if (name === firstName) continue;
       if (!(await p.available().catch(() => false))) continue;
       this.log(`model failover: ${firstName} -> ${name} (${first.error || "failed"})`);
-      const next = await p.ask(text, onEvent);
+      const next = await p.ask(text, onEvent, attachments);
       if (next.ok || next.stopped) {
         this.chosen = [name, p];
         this.at = Date.now();
@@ -110,8 +111,8 @@ class Fixed {
   warm() {
     this.p.warm();
   }
-  async ask(text, onEvent) {
-    return { ...(await this.p.ask(text, onEvent)), provider: this.name };
+  async ask(text, onEvent, attachments = []) {
+    return { ...(await this.p.ask(text, onEvent, attachments)), provider: this.name };
   }
   stop() {
     this.p.stop();
@@ -139,7 +140,7 @@ export function makeProvider(kind, opts) {
       if (ollama) order.push(["ollama", ollama]);
       if (openai) order.push(["openai-compat", openai]);
       if (api) order.push(["api-key", api]);
-      if (cli) order.push(["claude-cli", { available: async () => true, warm: () => cli.warm(), ask: (t, e) => cli.ask(t, e), stop: () => cli.stop() }]);
+      if (cli) order.push(["claude-cli", { available: async () => true, warm: () => cli.warm(), ask: (t, e, a) => cli.ask(t, e, a), stop: () => cli.stop() }]);
       return new Auto(order, none, log);
     }
     case "ollama":

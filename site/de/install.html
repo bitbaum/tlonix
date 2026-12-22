@@ -161,7 +161,7 @@ tlonix.enable = true;                         # in your configuration</code></pr
       <p>Alles optional; für jedes gibt es eine kommentierte Zeile in <code>flake.nix</code>.</p>
       <ul class="inst-opts">
         <li><code>tlonix.sky.location = { latitude = 38.7; longitude = -9.1; };</code> sagt, wo der Himmel ist. Ohne sie ist der Ort die Stadt, nach der deine Zeitzone benannt ist. Er wird auf 0,1 Grad gerundet verwendet, eine Zelle von etwa elf Kilometern Breite, egal wie genau du ihn schreibst.</li>
-        <li><code>tlonix.sky.weather.enable = false;</code> schaltet das Wetter ab, und damit den einzigen Netzwerkaufruf, den <span data-os></span> macht.</li>
+        <li><code>tlonix.sky.weather.enable = false;</code> schaltet das Wetter ab, einen der zwei Netzwerkaufrufe, die <span data-os></span> macht.</li>
         <li><code>tlonix.look.enable = false;</code> behält deinen eigenen Desktop und übernimmt nur die Grundeinstellungen.</li>
         <li><code>tlonix.ai.local.enable = true;</code> führt ein Sprachmodell auf deinem eigenen Rechner aus (Ollama), für Wünsche an Virgil in deinen eigenen Worten. Standardmässig aus; beim Einschalten wird das Modell, etwa ein Gigabyte, einmal heruntergeladen.</li>
         <li><code>tlonix.guide.enable = false;</code> entfernt Virgil.</li>
@@ -220,14 +220,14 @@ systemctl --user list-timers tlonix-look.timer</code></pre></div><p>Der erste gi
 
 <section id="network" aria-labelledby="network-title" data-index="Der eine Netzwerkaufruf">
   <div class="wrap">
-    <div class="sh reveal"><span class="n">08</span><span class="t">The one network call</span><span class="rule"></span></div>
-    <h2 class="title reveal" id="network-title">Das Wetter, <span class="soft">alle 15 Minuten, und sonst nichts.</span></h2>
-    <p class="intro">Solange der Himmel angezeigt wird, fragt er alle 15 Minuten bei <code>api.open-meteo.com</code> nach dem Wetter und schickt dabei deinen Ort, auf 0,1 Grad gerundet. Wie bei jeder Verbindung sieht dieser Server die Adresse, von der die Anfrage kommt. Das ist der einzige Netzwerkaufruf im eigenen Code von <span data-os></span> (dem Modul, dem Hintergrundbild, dem Farbumschalter und dem Installer); NixOS selbst stellt die Uhr weiterhin über das Netzwerk, Nix lädt herunter, was du es bauen lässt, und deine Programme bauen ihre eigenen Verbindungen auf. Sonne, Mond und Sterne werden auf deinem Rechner berechnet. Schalte das Wetter mit <code>tlonix.sky.weather.enable = false;</code> ab oder mit «Das echte Wetter zeigen» in den Einstellungen des Hintergrundbilds.</p>
+    <div class="sh reveal"><span class="n">08</span><span class="t">Network calls</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="network-title">Das Wetter und die Updates, <span class="soft">und sonst nichts.</span></h2>
+    <p class="intro">Solange der Himmel angezeigt wird, fragt er alle 15 Minuten bei <code>api.open-meteo.com</code> nach dem Wetter und schickt dabei deinen Ort, auf 0,1 Grad gerundet. Wie bei jeder Verbindung sieht dieser Server die Adresse, von der die Anfrage kommt. Außerdem hält sich die Maschine stündlich selbst aktuell: Sie fragt GitHub nach dem neuesten NixOS und Tlonix, lädt das Geänderte von cache.nixos.org, baut die neue Version im Hintergrund für den nächsten Start, oder für sofort, wenn du Virgil „Jetzt verwenden“ sagst (nur am Netzteil und ohne getaktete Verbindung; tlonix.updates.enable = false; stoppt das). Das sind die einzigen zwei Netzwerkaufrufe im eigenen Code von <span data-os></span> (dem Modul, dem Hintergrundbild, dem Farbumschalter und dem Installer); NixOS selbst stellt die Uhr weiterhin über das Netzwerk, Nix lädt herunter, was du es bauen lässt, und deine Programme bauen ihre eigenen Verbindungen auf. Sonne, Mond und Sterne werden auf deinem Rechner berechnet. Schalte das Wetter mit <code>tlonix.sky.weather.enable = false;</code> ab oder mit «Das echte Wetter zeigen» in den Einstellungen des Hintergrundbilds.</p>
     <p class="intro">Zwei Dinge, die ein reines NixOS mit Plasma einschaltet, bleiben aus, weil sie das Netzwerk benutzen, ohne jedes Mal gefragt zu werden: der Ortungsdienst (<code>services.geoclue2</code>) und das Firmware-Update-Programm (<code>services.fwupd</code>). Für Firmware-Updates aus dem System heraus füge <code>services.fwupd.enable = true;</code> hinzu.</p>
     <div class="cmd"><button type="button" class="cmd-copy">Kopieren</button><pre><code>nix build github:bitbaum/tlonix#<wbr>checks.x86_64-linux.ledger
 cat result
 systemctl list-unit-files | grep -E "geoclue|fwupd"</code></pre></div>
-    <p class="inst-note">Die ersten beiden listen jede Adresse im eigenen Code von <span data-os></span> auf und jede Stelle, die eine Verbindung öffnet: Es gibt eine. Der dritte gibt nichts aus.</p>
+    <p class="inst-note">Die ersten beiden listen jede Adresse im eigenen Code von <span data-os></span> auf und jede Stelle in seinen Programmen, die eine Verbindung öffnet: Es gibt eine, das Wetter. Die Updates sind der Systemdienst tlonix-update. Der dritte gibt nichts aus.</p>
   </div>
 </section>
 

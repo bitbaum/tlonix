@@ -103,6 +103,7 @@ WallpaperItem {
         look: root.configuration.Look
         emblemOn: root.configuration.Emblem
         hovered: door.hovered
+        covered: (x, y, s) => door.covers(x, y, s)
     }
     // The wallpaper lies under everything the desktop holds (its icons take
     // the pointer first), so the emblem could never feel the pointer. This
@@ -134,12 +135,14 @@ WallpaperItem {
             } catch (e) { }
             return false;
         }
-        function look() {
-            const x = sky.door.x, y = sky.door.y, s = sky.door.width;
-            taken = s > 0 && !!parent && (holds(x + s / 2, y + s / 2) || holds(x + s * 0.15, y + s * 0.15) || holds(x + s * 0.85, y + s * 0.15) || holds(x + s * 0.15, y + s * 0.85) || holds(x + s * 0.85, y + s * 0.85));
+        function covers(x, y, s) {
+            return s > 0 && !!parent && (holds(x + s / 2, y + s / 2) || holds(x + s * 0.15, y + s * 0.15) || holds(x + s * 0.85, y + s * 0.15) || holds(x + s * 0.15, y + s * 0.85) || holds(x + s * 0.85, y + s * 0.85));
         }
+        function look() { taken = covers(sky.door.x, sky.door.y, sky.door.width); }
         // Looked at every few seconds: icons come and go seldom, and the emblem wanders by a few pixels only.
-        Timer { interval: 4000; running: root.placed; repeat: true; triggeredOnStart: true; onTriggered: door.look() }
+        // An icon over the emblem's spot moves the emblem to the World's next free spot (sky.covered);
+        // only where every spot is covered does the emblem stay a picture.
+        Timer { interval: 4000; running: root.placed; repeat: true; triggeredOnStart: true; onTriggered: { sky.coveredTick++; door.look(); } }
         readonly property bool hovered: pointer.hovered && visible
         HoverHandler { id: pointer; cursorShape: Qt.PointingHandCursor }
         TapHandler { onTapped: Desks.wish("next") }

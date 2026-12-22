@@ -161,7 +161,7 @@ tlonix.enable = true;                         # in your configuration</code></pr
       <p>Todo opcional; cada cosa tiene una línea comentada en <code>flake.nix</code>.</p>
       <ul class="inst-opts">
         <li><code>tlonix.sky.location = { latitude = 38.7; longitude = -9.1; };</code> dice dónde está el cielo. Sin él, el lugar es la ciudad que da nombre a tu zona horaria. Se usa redondeado a 0,1 grados, una celda de unos once kilómetros de ancho, por exacto que lo escribas.</li>
-        <li><code>tlonix.sky.weather.enable = false;</code> desactiva el tiempo, y con él la única llamada de red que hace <span data-os></span>.</li>
+        <li><code>tlonix.sky.weather.enable = false;</code> desactiva el tiempo, una de las dos llamadas de red que hace <span data-os></span>.</li>
         <li><code>tlonix.look.enable = false;</code> conserva tu propio escritorio y toma solo los ajustes base.</li>
         <li><code>tlonix.ai.local.enable = true;</code> ejecuta un modelo de lenguaje en tu propia máquina (Ollama), para los deseos que le dices a Virgil con tus propias palabras. Desactivado por defecto; activarlo descarga el modelo, de alrededor de un gigabyte, una vez.</li>
         <li><code>tlonix.guide.enable = false;</code> quita a Virgil.</li>
@@ -220,14 +220,14 @@ systemctl --user list-timers tlonix-look.timer</code></pre></div><p>El primero i
 
 <section id="network" aria-labelledby="network-title" data-index="La única llamada de red">
   <div class="wrap">
-    <div class="sh reveal"><span class="n">08</span><span class="t">The one network call</span><span class="rule"></span></div>
-    <h2 class="title reveal" id="network-title">El tiempo, <span class="soft">cada 15 minutos, y nada más.</span></h2>
-    <p class="intro">Mientras se muestra el cielo, pide el tiempo a <code>api.open-meteo.com</code> cada 15 minutos, enviando tu lugar redondeado a 0,1 grados. Como con cualquier conexión, ese servidor ve la dirección desde la que llega la petición. Es la única llamada de red en el propio código de <span data-os></span> (el módulo, el fondo de pantalla, el cambiador de colores y el instalador); NixOS en sí sigue ajustando el reloj por la red, Nix descarga lo que le pidas que construya y tus programas hacen sus propias conexiones. El Sol, la Luna y las estrellas se calculan en tu máquina. Desactiva el tiempo con <code>tlonix.sky.weather.enable = false;</code> o con «Show the real weather» en los ajustes del fondo de pantalla.</p>
+    <div class="sh reveal"><span class="n">08</span><span class="t">Network calls</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="network-title">El tiempo y las actualizaciones, <span class="soft">y nada más.</span></h2>
+    <p class="intro">Mientras se muestra el cielo, pide el tiempo a <code>api.open-meteo.com</code> cada 15 minutos, enviando tu lugar redondeado a 0,1 grados. Como con cualquier conexión, ese servidor ve la dirección desde la que llega la petición. Además, cada hora la máquina se mantiene al día: pide a GitHub el NixOS y el Tlonix más recientes, descarga lo que cambió desde cache.nixos.org, construye la nueva versión en segundo plano para el próximo arranque, o para ya si le dices «Usar ahora» a Virgil (solo enchufada y sin conexión medida; tlonix.updates.enable = false; lo detiene). Son las dos únicas llamadas de red en el propio código de <span data-os></span> (el módulo, el fondo de pantalla, el cambiador de colores y el instalador); NixOS en sí sigue ajustando el reloj por la red, Nix descarga lo que le pidas que construya y tus programas hacen sus propias conexiones. El Sol, la Luna y las estrellas se calculan en tu máquina. Desactiva el tiempo con <code>tlonix.sky.weather.enable = false;</code> o con «Show the real weather» en los ajustes del fondo de pantalla.</p>
     <p class="intro">Dos cosas que un NixOS básico con Plasma activa se dejan desactivadas, porque usan la red sin preguntar cada vez: el servicio de ubicación (<code>services.geoclue2</code>) y el actualizador de firmware (<code>services.fwupd</code>). Para actualizaciones de firmware desde dentro del sistema, añade <code>services.fwupd.enable = true;</code>.</p>
     <div class="cmd"><button type="button" class="cmd-copy">Copiar</button><pre><code>nix build github:bitbaum/tlonix#<wbr>checks.x86_64-linux.ledger
 cat result
 systemctl list-unit-files | grep -E "geoclue|fwupd"</code></pre></div>
-    <p class="inst-note">Los dos primeros enumeran cada dirección en el propio código de <span data-os></span> y cada lugar que abre una conexión: hay uno. El tercero no imprime nada.</p>
+    <p class="inst-note">Los dos primeros enumeran cada dirección en el propio código de <span data-os></span> y cada lugar de sus programas que abre una conexión: hay uno, el tiempo. Las actualizaciones son el servicio del sistema tlonix-update. El tercero no imprime nada.</p>
   </div>
 </section>
 

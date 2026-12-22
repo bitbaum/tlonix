@@ -163,7 +163,7 @@ NixOS, with Tlonix switched on, described by four files in `/etc/nixos`:
   built from.
 
 From there it is a Tlonix like any other, and the rest of this page applies:
-"Check it", "The one network call", "Undo".
+"Check it", "Network calls", "Undo".
 
 ### Secure Boot
 
@@ -251,7 +251,7 @@ takes as long as your connection needs for a few gigabytes.
 Then log out and log in again, or restart. You arrive on the Tlonix desktop.
 
 If your machine already uses a flake, you do not need the template. Add the
-input `tlonix.url = "github:bitbaum/tlonix";`, add
+input `tlonix.url = "github:bitbaum/tlonix/stable";`, add
 `tlonix.nixosModules.tlonix` to your modules, and set `tlonix.enable = true;`.
 
 ### What you can set
@@ -262,8 +262,10 @@ All of these are optional, and each has a commented line in `flake.nix`.
   the sky is. Without it, the place is the city your time zone is named
   after. A place is used rounded to 0.1 degree, a cell about eleven
   kilometres wide, however exactly you write it.
-- `tlonix.sky.weather.enable = false;` switches the weather off, and with it
-  the only network call Tlonix makes.
+- `tlonix.sky.weather.enable = false;` switches the weather off.
+- `tlonix.updates.enable = false;` stops the machine keeping itself current
+  (every hour it updates NixOS and Tlonix and builds the result, used from
+  the next start or when you say "Use it now"; see "Network calls").
 - `tlonix.look.enable = false;` keeps your own desktop and takes only the
   base settings.
 - `tlonix.ai.local.enable = true;` runs a language model on your own
@@ -430,15 +432,28 @@ Earlier versions of your system are kept:
 sudo nixos-rebuild list-generations
 ```
 
-## The one network call
+## Network calls
 
-The sky asks `api.open-meteo.com` for the weather every 15 minutes while it
-is shown. It sends the place rounded to 0.1 degree and nothing else. As with
-any connection, that server sees the address the request comes from. This is
-the only network call made by Tlonix's own code. Switch it off with
-`tlonix.sky.weather.enable = false;`, or with "Show the real weather" in the
-wallpaper's settings. The Sun, the Moon and the stars are computed on your
-machine and need no network.
+Tlonix's own code makes two, and each has a switch.
+
+**The weather.** The sky asks `api.open-meteo.com` for the weather every 15
+minutes while it is shown. It sends the place rounded to 0.1 degree and
+nothing else. As with any connection, that server sees the address the
+request comes from. Switch it off with `tlonix.sky.weather.enable = false;`,
+or with "Show the real weather" in the wallpaper's settings. The Sun, the
+Moon and the stars are computed on your machine and need no network.
+
+**Updates.** Every hour the machine asks GitHub for the newest NixOS and
+Tlonix and, if either moved, downloads what changed from `cache.nixos.org`
+(and Claude Code from Anthropic, if you installed it) and builds the new
+version in the background. Nothing changes while you work: Virgil tells you
+once that an update is ready and what is in it, with "Use it now" and "At
+next restart". Tlonix comes from its `stable` channel, which only moves after
+Tlonix's own checks passed. It waits while the laptop is on battery or the
+connection is metered. A failed build changes nothing, and the version
+before is always in the boot menu. Switch it off with
+`tlonix.updates.enable = false;`; `journalctl -u tlonix-update` shows what
+it did.
 
 This is a statement about Tlonix's own code: the module, the wallpaper, the
 program that switches the colours, and the installer. It is not a statement

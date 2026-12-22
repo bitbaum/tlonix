@@ -239,7 +239,7 @@ in
         cmp $settings/share/tlonix-installer/flake.nix $template
         lock=$settings/share/tlonix-installer/flake.lock
         grep -q "nixpkgs.url = \"github:$(jq -r '.nodes.nixpkgs.original | "\(.owner)/\(.repo)/\(.ref)"' $lock)\";" $template
-        grep -q "tlonix.url = \"github:$(jq -r '.nodes.tlonix.original | "\(.owner)/\(.repo)"' $lock)\";" $template
+        grep -q "tlonix.url = \"github:$(jq -r '.nodes.tlonix.original | "\(.owner)/\(.repo)/\(.ref)"' $lock)\";" $template
         test "$(jq -r '.nodes.tlonix.inputs.nixpkgs[0]' $lock)" = nixpkgs
         grep -q 'tlonix.inputs.nixpkgs.follows = "nixpkgs";' $template
         jq -e '.nodes.nixpkgs.locked.narHash and .nodes.tlonix.locked.narHash' $lock > /dev/null

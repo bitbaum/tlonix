@@ -12,6 +12,7 @@
 import { spawn } from "node:child_process";
 import { mkdirSync } from "node:fs";
 import { createInterface } from "node:readline";
+import { anthropicContent } from "./attachments.mjs";
 import { TOOLS } from "./tools.mjs";
 
 const BUILTINS = ["Bash", "BashOutput", "KillShell", "Edit", "MultiEdit", "Write", "Read", "Glob", "Grep", "LS", "NotebookEdit", "NotebookRead", "WebFetch", "WebSearch", "Task", "Agent", "TodoWrite", "ExitPlanMode", "SlashCommand", "Skill", "PowerShell", "Monitor"];
@@ -94,7 +95,7 @@ export class ClaudeCli {
   }
 
   /** One turn. onEvent gets {type:"text"|"tool"}; resolves when the model is done. */
-  ask(text, onEvent) {
+  ask(text, onEvent, attachments = []) {
     if (this.turn) return Promise.reject(new Error("still answering"));
     if (this.turns >= this.maxTurns) this.stop();
     this.warm();
@@ -102,7 +103,7 @@ export class ClaudeCli {
     clearTimeout(this.idleTimer);
     return new Promise((resolve, reject) => {
       this.turn = { at: Date.now(), on: onEvent, resolve, reject, firstToken: null };
-      this.proc.stdin.write(JSON.stringify({ type: "user", message: { role: "user", content: [{ type: "text", text }] } }) + "\n");
+      this.proc.stdin.write(JSON.stringify({ type: "user", message: { role: "user", content: [anthropicContent(text, attachments)].flat().map((c) => (typeof c === "string" ? { type: "text", text: c } : c)) } }) + "\n");
     }).finally(() => {
       // A session left idle for long is let go; the next window warms a new one.
       this.idleTimer = setTimeout(() => this.stop(), 15 * 60 * 1000);

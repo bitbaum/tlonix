@@ -64,3 +64,32 @@ export function appOffer(installed = []) {
   if (installed.some((a) => FIRST_APPS.includes(a))) return [];
   return [{ id: "apps:everyday", text: "WhatsApp, Telegram, Spotify and more are one tap away.", ask: "", open: "apps" }];
 }
+
+// An update built in the background and installed for the next start
+// (distro/modules/updates.nix writes `pending`): offered once, with "Use it
+// now" and "At next restart". `pending` is that file's JSON, `current` the
+// system now running; nothing is waiting when they are the same.
+const NOTABLE = [/^claude-code$/, /^firefox/, /^linux-\d/, /^plasma-workspace$/, /^tlonix/];
+export function updateOffer(pending, current) {
+  if (!pending || typeof pending.system !== "string" || !pending.system || pending.system === current) return [];
+  const changes = (Array.isArray(pending.changes) ? pending.changes : [])
+    .map((l) => /^([\w.+-]+): (.+) → (.+)$/.exec(String(l).trim()))
+    .filter(Boolean)
+    .map(([, name, , to]) => ({ name, to: to.split(", ").pop() }));
+  const first = NOTABLE.map((r) => changes.find((c) => r.test(c.name))).find(Boolean) || changes[0];
+  const named = first ? `${first.name === "claude-code" ? "Claude Code" : first.name} ${first.to}` : "";
+  const rest = first ? changes.length - 1 : 0;
+  const text = named ? `An update is ready: ${named}${rest > 0 ? ` and ${rest} more` : ""}.` : "An update is ready.";
+  return [{ id: `update:${pending.system.split("/").pop()}`, text, ask: "", action: "update" }];
+}
+
+/** The update waiting now, read from the file the update service writes. */
+export function updateSource(readText, readCurrent) {
+  return async () => {
+    try {
+      return updateOffer(JSON.parse(await readText()), await readCurrent());
+    } catch {
+      return [];
+    }
+  };
+}
