@@ -85,7 +85,10 @@ runCommand "tlonix-desktop-${sky.version}"
 
     login=$out/share/sddm/themes/com.tlonix.login
     mkdir -p $login
-    cp ${./login/metadata.desktop} ${./login/Main.qml} ${./shared}/*.qml $login/
+    # (A single file from here arrives under a name with a hash before it.)
+    cp ${./login/metadata.desktop} $login/metadata.desktop
+    cp ${./login/Main.qml} $login/Main.qml
+    cp ${./shared}/*.qml $login/
     substitute ${./login/Background.qml} $login/Background.qml \
       --subst-var-by given ${if location == null then "false" else "true"} \
       --subst-var-by latitude ${if location == null then "0" else toString location.latitude} \

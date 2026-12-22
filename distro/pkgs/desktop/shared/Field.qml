@@ -5,7 +5,6 @@ import QtQuick
 Rectangle {
     id: field
     property alias text: input.text
-    property alias input: input
     property string placeholder: "Password"
     property bool secret: true
     property bool busy: false

@@ -295,7 +295,7 @@ button { font: inherit; color: inherit; }
 .g-app { display: flex; align-items: center; gap: 1rem; padding: 0.5rem 0; border-top: 1px solid var(--color-line); }
 .g-app:first-child { border-top: 0; }
 .g-app > div { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 0.1rem; }
-.g-app b { font-weight: 550; font-size: 0.98rem; color: var(--ink-1); }
+.g-app b { font-weight: 500; font-size: 0.98rem; color: var(--ink-1); }
 .g-app span { font-size: 0.86rem; color: var(--color-text-muted); }
 .g-app em { font-style: normal; font-size: 0.82rem; color: var(--color-text-faint); }
 .g-apps nav { display: flex; flex-wrap: wrap; gap: 0 1.1rem; margin: 0 0 0.6rem; font-size: 0.88rem; }
