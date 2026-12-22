@@ -43,7 +43,8 @@ import { makeServer, multipartPart, readBody, readJson, sse } from "./http.mjs";
 import { detectOpenAiEnv } from "./model/openai-compat.mjs";
 import { makeProvider } from "./model/provider.mjs";
 import { systemStatus } from "./inspect.mjs";
-import { offerSource } from "./offers.mjs";
+import { appOffer, offerSource } from "./offers.mjs";
+import { searchApps, shelves } from "./apps.mjs";
 import { applyMood, loadMoods, publicMoods } from "./moods.mjs";
 import { match } from "../shared/match.mjs";
 import { confidentMood, LEVEL_STEP, matchMoods } from "../shared/moods.mjs";
@@ -344,7 +345,15 @@ async function serve() {
       canTurnOnLocal: Boolean(env.TLONIX_GUIDE_SYSTEM_FILE && env.TLONIX_GUIDE_LOCAL_MODEL),
       welcome: !(await welcomed()),
     }),
-    "GET /api/offers": async () => ({ offers: await offers() }),
+    "GET /api/offers": async () => ({ offers: [...(await offers()), ...appOffer(await system.installed())] }),
+    // The shelves of apps, or with ?q= the few that the words name.
+    "GET /api/apps": async (req, res, u) => {
+      const installed = await system.installed();
+      const q = (u.searchParams.get("q") || "").slice(0, 80);
+      if (!q) return { shelves: shelves(installed) };
+      const have = new Set(installed);
+      return { apps: searchApps(q, { limit: 3 }).map((a) => ({ ...a, installed: have.has(a.attr) })) };
+    },
     "POST /api/welcome/dismiss": async () => {
       await mkdir(stateDir, { recursive: true });
       await writeFile(welcomeFile, `${new Date().toISOString()}\n`);

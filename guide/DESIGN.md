@@ -202,6 +202,23 @@ model reads, by rules and with no model: a unit that failed, a disk over
 90 %, a battery nearly empty. One quiet line in the idle window, with "Look
 into it" and "Not now". Never a pop-up, never more than one at a time.
 
+**Apps** (`server/apps.mjs`, `ui/apps.tsx`): the catalogue as shelves,
+"Everyday" first (WhatsApp, Telegram, Spotify, Discord, Slack, Zoom, a
+password manager, sending files to a phone). Saying "apps" opens them;
+typing an app's name shows it with Get, with no model; Get proposes the
+install and nothing is installed before "Do it". Until one everyday app is
+here Virgil offers the shelf himself, once. Where the program is not made by
+the service it opens (WhatsApp), its line says so.
+
+**The settings finder stays ours** (`shared/match.mjs`). `@bitbaum/searchkit`
+finds names with typos; this also reads which way a phrase wants a setting to
+move, in five languages, and gives the score that decides whether a model is
+asked at all. Forty assertions depend on that score. It is not a search box.
+
+**One brand, checked.** The window's colours and `distro/pkgs/desktop/shared/
+Brand.qml` (the locked screen and the login) are compared with the website's
+in `test/agent.test.mjs`; the three cannot drift apart again.
+
 **The brief** (the house design process, step 1):
 
 - Who looks at this, and when: anyone at their computer, in the middle of

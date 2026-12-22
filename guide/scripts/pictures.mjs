@@ -14,6 +14,7 @@ import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { searchApps, shelves } from "../server/apps.mjs";
 import { loadCatalogue, publicView } from "../server/catalogue.mjs";
 import { makeServer, readJson, sse } from "../server/http.mjs";
 import { loadMoods, publicMoods } from "../server/moods.mjs";
@@ -81,6 +82,10 @@ const listeners = new Set();
 const routes = {
   "GET /api/catalogue": () => ({ groups: catalogue.groups, settings: publicView(catalogue), moods: publicMoods(moods), voice: true, model: scenario.model, canTurnOnLocal: false, welcome: scenario.welcome }),
   "GET /api/offers": () => ({ offers: scenario.offers }),
+  "GET /api/apps": (req, res, u) => {
+    const q = u.searchParams.get("q");
+    return q ? { apps: searchApps(q, { limit: 3 }).map((a) => ({ ...a, installed: false })) } : { shelves: shelves(["telegram-desktop"]) };
+  },
   "GET /api/pending": () => scenario.card,
   "GET /api/system": () => ({ proposals: scenario.proposals }),
   "GET /api/recent": () => ({
@@ -191,6 +196,9 @@ const STATES = [
   { name: "10-worlds", do: [type("worlds"), enter], wait: 900 },
   { name: "11-recent", do: [type("recent"), enter] },
   { name: "11a-help", do: [type("help"), enter] },
+  { name: "11b-apps", do: [type("apps"), enter] },
+  { name: "11c-typing-an-app", do: [type("whatsapp")] },
+  { name: "11d-apps-offered", set: { offers: [{ id: "apps:everyday", text: "WhatsApp, Telegram, Spotify and more are one tap away.", ask: "", open: "apps" }] } },
   { name: "12-no-model", set: { model: "none" }, do: [type("make it feel like autumn")] },
 ];
 
@@ -210,7 +218,7 @@ try {
     await c.send("Page.navigate", { url: `http://127.0.0.1:${PORT}/#t=${TOKEN}` });
     for (let i = 0; i < 60 && !(await c.js(`Boolean(document.querySelector(".g-card .ck-composer textarea"))`).catch(() => false)); i++) await sleep(100);
     // What the window program does when it shows the window, and a desktop behind it.
-    await c.js(`sessionStorage.removeItem("offer:failed:cups.service"); document.documentElement.style.setProperty("--g-max", "${MAX - 48}px"); document.documentElement.style.background = "linear-gradient(160deg, #1d2433, #3a2c3f 55%, #7a5a4a)"; window.__guide && window.__guide.shown()`);
+    await c.js(`sessionStorage.clear(); localStorage.clear(); document.documentElement.style.setProperty("--g-max", "${MAX - 48}px"); document.documentElement.style.background = "linear-gradient(160deg, #1d2433, #3a2c3f 55%, #7a5a4a)"; window.__guide && window.__guide.shown()`);
     await sleep(500);
     for (const step of st.do || []) {
       await step(c);

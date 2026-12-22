@@ -510,6 +510,7 @@
           machine.sleep(20)
           said = machine.succeed("journalctl -b --no-pager | grep -e 'falling back to built-in locker' -e 'Path traversal attempt' -e 'Failed to load lockscreen' || true")
           assert said.strip() == "", said
+          machine.screenshot("lock-screen-resting")
           # A key first: the lock screen shows only the clock until then.
           machine.send_key("shift")
           machine.sleep(3)

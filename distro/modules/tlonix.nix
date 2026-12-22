@@ -671,7 +671,13 @@ in
             "xdg/zellij/config.kdl".text = zellijDefaultConf;
           };
 
-        # The login: Breeze's, in front of the sky. (900: stronger than
+        # The faces the locked screen, the login and Virgil are set in.
+        fonts.packages = [
+          pkgs.inter
+          pkgs.cormorant
+        ];
+
+        # The login: Tlonix's own, in front of the sky. (900: stronger than
         # Plasma's default "breeze", weaker than your own line.)
         services.displayManager.sddm.theme = lib.mkOverride 900 "${desktop}/share/sddm/themes/${desktop.loginTheme}";
 

@@ -12,8 +12,9 @@ import "./styles.css";
 import { confident, direction, match, normalise, typedNumber } from "../shared/match.mjs";
 import { confidentMood, LEVEL_STEP, matchMoods } from "../shared/moods.mjs";
 import { api, stream, transcribe } from "./api";
+import { AppRow, Apps } from "./apps";
 import { Control, fmt } from "./controls";
-import type { Card, CardItem, Mood, Offer, Option, Proposal, Recent, Setting, Value } from "./types";
+import type { App, Card, CardItem, Mood, Offer, Option, Proposal, Recent, Setting, Value } from "./types";
 
 // Six Worlds a day, a different six tomorrow: the picker stays small however
 // many Worlds there are.
@@ -94,11 +95,11 @@ function stepFor(name: string, input: any): ThinkingStep {
 }
 
 const PROVIDER: Record<string, string> = { ollama: "a model on this computer", "openai-compat": "your model", "api-key": "your Anthropic key", "claude-cli": "your Claude Code" };
-const EXAMPLES = ["bigger text", "install Blender", "why is it slow?"];
+const EXAMPLES = ["bigger text", "apps", "why is it slow?"];
 // What a person can ask for, in their words. The first row needs no model.
 const HELP: { what: string; say: string[]; model: boolean }[] = [
   { what: "Change how it looks and feels", say: ["bigger text", "darker", "a different World", "make it feel like autumn"], model: false },
-  { what: "Get or remove an app", say: ["install Blender", "I need something to edit photos"], model: true },
+  { what: "Get an app", say: ["apps", "whatsapp", "I need something to edit photos"], model: false },
   { what: "Fix something", say: ["why is it slow?", "the sound does not work"], model: true },
   { what: "Ask about this computer", say: ["what is filling the disk?", "what changed lately?"], model: true },
   { what: "Go back", say: ["undo the last change", "recent"], model: true },
@@ -127,7 +128,8 @@ function App() {
   const [offered, setOffered] = useState(false);
   const [note, setNote] = useState<string | null>(null);
   const [offers, setOffers] = useState<Offer[]>([]);
-  const [panel, setPanel] = useState<null | "worlds" | "recent" | "help">(null);
+  const [appHits, setAppHits] = useState<App[]>([]);
+  const [panel, setPanel] = useState<null | "worlds" | "recent" | "help" | "apps">(null);
   const byId = useMemo(() => new Map(settings.map((s) => [s.id, s])), [settings]);
   const abort = useRef<AbortController | null>(null);
   const cardRef = useRef<HTMLElement | null>(null);
@@ -208,6 +210,18 @@ function App() {
     tell();
     return () => ro.disconnect();
   }, []);
+
+  // An app the words name is offered while they are typed, with no model.
+  useEffect(() => {
+    const q = query.trim();
+    if (q.length < 3) return void setAppHits([]);
+    const t = setTimeout(() => {
+      api<{ apps: App[] }>(`/api/apps?q=${encodeURIComponent(q)}`)
+        .then((r) => setAppHits(r.apps.slice(0, 2)))
+        .catch(() => {});
+    }, 120);
+    return () => clearTimeout(t);
+  }, [query]);
 
   // The newest thing is in view: a word of the answer, a step, a card to approve.
   const openCount = Object.keys(proposals).length;
@@ -371,6 +385,7 @@ function App() {
       // Two words open what the window itself holds; everything else is a wish.
       if (/^(\?|help|what (else|can (you|i|virgil) (do|ask|say))|what do you do)\??$/i.test(t)) return void setPanel("help");
       if (/^(the )?worlds?$/i.test(t)) return void setPanel("worlds");
+      if (/^(the |my |more |get |show (me )?)?(apps?|programs?|software|app ?store)$/i.test(t)) return void setPanel("apps");
       if (/^(recent(ly)?|history|what (did i|have i) (change|keep|kept)d?)\??$/i.test(t)) return void setPanel("recent");
       // The fast path: words that clearly name one setting and a way to move it.
       const local = match(settings, t, { limit: 3 });
@@ -434,8 +449,13 @@ function App() {
   const skyLook = byId.get("wallpaperLook");
   const typing = Boolean(query.trim());
   const open = Object.values(proposals);
+  const getApp = (attr: string) => {
+    setQuery("");
+    setPanel(null);
+    propose("install", attr);
+  };
   const talking = messages.length > 0 || live !== null;
-  const offer = !typing && !talking && !card.items.length && !open.length && !panel ? offers.find((o) => !sessionStorage.getItem(`offer:${o.id}`)) : undefined;
+  const offer = !typing && !talking && !card.items.length && !open.length && !panel ? offers.find((o) => !sessionStorage.getItem(`offer:${o.id}`) && !localStorage.getItem(`offer:${o.id}`)) : undefined;
   const quiet = !typing && !talking && !card.items.length && !open.length && !panel && !note;
   const body = true;
 
@@ -561,7 +581,7 @@ function App() {
               </div>
             ) : null}
 
-            {typing && !hits.length && !moodHits.length ? (
+            {typing && !hits.length && !moodHits.length && !appHits.length ? (
               model.name === "none" && model.canTurnOnLocal ? null : (
                 <p className="g-quiet g-hint">Enter, and Virgil works it out.</p>
               )
@@ -600,6 +620,16 @@ function App() {
                 ) : null}
               </div>
             ) : null}
+
+            {typing && appHits.length ? (
+              <div className="g-group">
+                {appHits.map((a) => (
+                  <AppRow key={a.attr} app={a} onGet={getApp} />
+                ))}
+              </div>
+            ) : null}
+
+            {panel === "apps" ? <Apps onGet={getApp} /> : null}
 
             {panel === "help" ? (
               <dl className="g-help">
@@ -653,7 +683,11 @@ function App() {
             {offer ? (
               <p className="g-offer">
                 <span>{offer.text}</span>
-                {model.name !== "none" ? (
+                {offer.open ? (
+                  <button type="button" className="g-ghost small" onClick={() => setPanel(offer.open!)}>
+                    Show me
+                  </button>
+                ) : model.name !== "none" ? (
                   <button type="button" className="g-ghost small" onClick={() => onSend(offer.ask)}>
                     Look into it
                   </button>
@@ -663,6 +697,8 @@ function App() {
                   className="g-link"
                   onClick={() => {
                     sessionStorage.setItem(`offer:${offer.id}`, "1");
+                    // An offer of apps is made once, not once a session.
+                    if (offer.open) localStorage.setItem(`offer:${offer.id}`, "1");
                     setOffers((o) => [...o]);
                   }}
                 >
@@ -701,6 +737,9 @@ function App() {
               Worlds
             </button>
           ) : null}
+          <button type="button" className="g-link" aria-pressed={panel === "apps"} onClick={() => setPanel((p) => (p === "apps" ? null : "apps"))}>
+            Apps
+          </button>
           <button type="button" className="g-link" aria-pressed={panel === "recent"} onClick={() => setPanel((p) => (p === "recent" ? null : "recent"))}>
             Recent
           </button>

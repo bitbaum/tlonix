@@ -9,16 +9,16 @@
 #       who chooses another Global Theme in System Settings has chosen.
 #
 #   share/sddm/themes/com.tlonix.login
-#       the login screen: Breeze's own login (the list of people, the
-#       password, the session, the keyboard), copied when this is built, in
-#       front of the sky instead of a picture.
+#       the login screen, drawn here: the sky, the hour, who is logging in
+#       and their password; the desktop, the keyboard, restart and shut down
+#       at the lower right. It shares its pieces (./shared) with the locked
+#       screen, so the two are one shape.
 {
   lib,
   runCommand,
   librsvg,
   imagemagick,
   cormorant,
-  kdePackages,
   sky,
   # null: the place comes from the time zone, read when the login is shown.
   # Or { latitude; longitude; }.
@@ -33,8 +33,7 @@ runCommand "tlonix-desktop-${sky.version}"
     ];
     emblem = ../sky/package/contents/art/emblem.svg;
     font = "${cormorant}/share/fonts/opentype/CormorantSC-Regular.otf";
-    ink = "#ece8df";
-    breeze = "${kdePackages.plasma-desktop}/share/sddm/themes/breeze";
+    ink = "#ededf0";
     skyContents = "${sky}/share/plasma/wallpapers/${sky.pluginId}/contents";
     passthru = {
       lookAndFeelId = "com.tlonix.desktop";
@@ -55,6 +54,7 @@ runCommand "tlonix-desktop-${sky.version}"
     mkdir -p $laf/contents/splash/images $laf/contents/lockscreen/images
     rsvg-convert -w 512 -h 512 $emblem -o $laf/contents/splash/images/emblem.png
     cp $laf/contents/splash/images/emblem.png $laf/contents/lockscreen/images/emblem.png
+    cp ${./shared}/*.qml $laf/contents/lockscreen/
     test -s $laf/contents/lockscreen/LockScreen.qml
     # The name as a logo: TLÖNIX, widely spaced, as the website sets it.
     magick -background none -fill "$ink" -font $font -pointsize 96 -kerning 34 label:'TLÖNIX' -trim +repage \
@@ -75,8 +75,8 @@ runCommand "tlonix-desktop-${sky.version}"
     cp ${./icons/apps/scalable/tlonix-music.svg} $out/share/icons/hicolor/scalable/apps/tlonix-music.svg
     {
       echo '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">'
-      echo '<circle cx="50" cy="50" r="48" fill="#0b0d12" stroke="#e8c07a" stroke-opacity="0.45" stroke-width="2.2"/>'
-      echo '<g transform="translate(12 12) scale(0.76)" fill="#ece8df">'
+      echo '<circle cx="50" cy="50" r="48" fill="#0b0b0e" stroke="#e8c07a" stroke-opacity="0.45" stroke-width="2.2"/>'
+      echo '<g transform="translate(12 12) scale(0.76)" fill="#ededf0">'
       grep -o '<path[^>]*>' $emblem
       echo '</g></svg>'
     } > $icons/apps/scalable/tlonix-emblem.svg
@@ -85,18 +85,17 @@ runCommand "tlonix-desktop-${sky.version}"
 
     login=$out/share/sddm/themes/com.tlonix.login
     mkdir -p $login
-    cp -rL $breeze/. $login/
-    chmod -R u+w $login
-    rm -f $login/Background.qml $login/metadata.desktop $login/preview.png
-    cp ${./login/metadata.desktop} $login/metadata.desktop
+    cp ${./login/metadata.desktop} ${./login/Main.qml} ${./shared}/*.qml $login/
     substitute ${./login/Background.qml} $login/Background.qml \
       --subst-var-by given ${if location == null then "false" else "true"} \
       --subst-var-by latitude ${if location == null then "0" else toString location.latitude} \
       --subst-var-by longitude ${if location == null then "0" else toString location.longitude}
     mkdir $login/sky
     ln -s $skyContents $login/sky/contents
-    # Breeze's settings, minus the picture and the logo it does not show.
-    grep -v -e '^background=' -e '^logo=' $breeze/theme.conf > $login/theme.conf
     test -s $login/Main.qml
     grep -q 'Background {' $login/Main.qml
+    for piece in Brand Face Field; do
+      test -s $login/$piece.qml
+      test -s $laf/contents/lockscreen/$piece.qml
+    done
   ''

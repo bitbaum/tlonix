@@ -55,3 +55,12 @@ export function offerSource(readStatus, { every = 10 * 60 * 1000, now = Date.now
     return last;
   };
 }
+
+// What a person coming from another computer looks for first. Offered until
+// one of them is here, or until they say not now; `open` names the part of
+// the window that the offer leads to.
+const FIRST_APPS = ["zapzap", "telegram-desktop", "spotify", "discord", "slack", "zoom-us"];
+export function appOffer(installed = []) {
+  if (installed.some((a) => FIRST_APPS.includes(a))) return [];
+  return [{ id: "apps:everyday", text: "WhatsApp, Telegram, Spotify and more are one tap away.", ask: "", open: "apps" }];
+}

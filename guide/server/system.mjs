@@ -149,6 +149,13 @@ export class SystemChanges {
     return { file, text, data: { packages: [], ...data } };
   }
 
+  /** What Virgil has installed on this computer, by package name. */
+  async installed() {
+    const sys = await this.systemSettings().catch(() => null);
+    const current = sys ? sys.data : await this.state.readSettings().catch(() => ({}));
+    return current.packages || [];
+  }
+
   /** A proposal: a sentence, the exact new content of one file, and nothing applied yet. */
   async propose({ kind, value }, source = "window") {
     if (!this.flakeDir || !this.host) throw new Error("no flake is configured for system changes");
@@ -185,7 +192,11 @@ export class SystemChanges {
     }
     const packages = [...current.packages, attr].sort();
     const next = { ...current, packages };
-    const sentence = `Install ${info.name || attr}${info.version ? ` ${info.version}` : ""}${info.description ? `: ${info.description.replace(/\.$/, "")}` : ""}.${info.free ? "" : " It is not free software."}`;
+    // An app from the catalogue is said in the catalogue's words, which were written for people.
+    const known = CURATED_APPS.find((a) => a.attr === attr);
+    const sentence = known
+      ? `Install ${known.name}: ${known.summary.replace(/\.$/, "")}.${info.free ? "" : " It is not free software."}`
+      : `Install ${info.name || attr}${info.version ? ` ${info.version}` : ""}${info.description ? `: ${info.description.replace(/\.$/, "")}` : ""}.${info.free ? "" : " It is not free software."}`;
     const lines = [`  "packages": [`, ...packages.map((x) => `${x === attr ? "+" : " "}   "${x}",`), `  ]`].join("\n");
     if (sys) return { value: attr, sentence, lines, commitMessage: `Install ${attr}`, path: sys.file, before: sys.text, after: JSON.stringify(next, null, 2) + "\n" };
     const path = this.state.settingsFile;

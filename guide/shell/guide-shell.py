@@ -23,7 +23,7 @@ if not glob.glob("/dev/dri/renderD*"):
     os.environ["QTWEBENGINE_CHROMIUM_FLAGS"] = (os.environ.get("QTWEBENGINE_CHROMIUM_FLAGS", "") + " --disable-gpu").strip()
 
 from PyQt6.QtCore import QSocketNotifier, Qt, QTimer, QUrl
-from PyQt6.QtGui import QColor, QKeySequence, QShortcut
+from PyQt6.QtGui import QIcon, QColor, QKeySequence, QShortcut
 from PyQt6.QtWebEngineCore import QWebEnginePage, QWebEngineProfile, QWebEngineSettings
 from PyQt6.QtWebEngineWidgets import QWebEngineView
 from PyQt6.QtWidgets import QApplication, QWidget, QVBoxLayout
@@ -145,6 +145,8 @@ def main():
     QApplication.setDesktopFileName("tlonix-guide")
     app = QApplication(sys.argv[:1] + ["--name", "tlonix-guide"])
     app.setApplicationName("tlonix-guide")
+    # Virgil's own icon, wherever a window list or a switcher shows one.
+    app.setWindowIcon(QIcon.fromTheme("tlonix-virgil"))
     app.setQuitOnLastWindowClosed(False)
     state = os.path.join(os.environ.get("XDG_STATE_HOME", os.path.expanduser("~/.local/state")), "tlonix-guide", "web")
     profile = QWebEngineProfile("tlonix-guide")

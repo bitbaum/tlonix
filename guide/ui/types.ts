@@ -47,4 +47,6 @@ export type Recent = { commit: string; at: number; text: string; undoable: boole
 export type Group = { id: string; name: string };
 
 /** Something Virgil noticed and offers to look into: one line, and the words it would act on. */
-export type Offer = { id: string; text: string; ask: string };
+export type Offer = { id: string; text: string; ask: string; open?: "apps" };
+export type App = { attr: string; name: string; summary: string; installed: boolean };
+export type Shelf = { id: string; title: string; apps: App[] };

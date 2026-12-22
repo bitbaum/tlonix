@@ -12,7 +12,8 @@ import { loadCatalogue } from "../server/catalogue.mjs";
 import { applyEdits, diffLines, listFiles, readConfig, redact, REDACTED, riskOf, safePath } from "../server/flake.mjs";
 import { listChanges, nixOption, optionSegments, searchPackages } from "../server/inspect.mjs";
 import { loadMoods } from "../server/moods.mjs";
-import { offerSource, offersFrom } from "../server/offers.mjs";
+import { appOffer, offerSource, offersFrom } from "../server/offers.mjs";
+import { resolveAppAttr, searchApps, shelves } from "../server/apps.mjs";
 import { State } from "../server/state.mjs";
 import { STAGED_SWITCH, SystemChanges } from "../server/system.mjs";
 import { asText, runTool, TOOLS } from "../server/model/tools.mjs";
@@ -338,4 +339,38 @@ test("offers: read from the machine's status by rules, at most three, quiet when
   await src();
   assert.equal(reads, 2);
   assert.deepEqual(await offerSource(async () => Promise.reject(new Error("no")))(), []);
+});
+
+test("apps: the everyday ones are found by the name people know, shelved first, and offered until one is here", () => {
+  assert.equal(resolveAppAttr("WhatsApp"), "zapzap");
+  assert.equal(resolveAppAttr("telegram"), "telegram-desktop");
+  assert.equal(searchApps("whatsapp", { limit: 3 })[0].name, "WhatsApp");
+  // Not made by WhatsApp, and the catalogue says so.
+  assert.match(searchApps("whatsapp")[0].summary, /independent/);
+  const s = shelves(["telegram-desktop"]);
+  assert.equal(s[0].title, "Everyday");
+  assert.equal(s[0].apps.find((a) => a.attr === "telegram-desktop").installed, true);
+  assert.equal(s[0].apps.find((a) => a.attr === "spotify").installed, false);
+  // Every app is on exactly one shelf.
+  const seen = s.flatMap((x) => x.apps.map((a) => a.attr));
+  assert.equal(new Set(seen).size, seen.length);
+  assert.equal(appOffer([])[0].open, "apps");
+  assert.deepEqual(appOffer(["blender", "spotify"]), []);
+});
+
+test("one brand: Virgil's window and the screens drawn in QML use the website's colours", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const root = new URL("../../", import.meta.url);
+  const site = await readFile(new URL("site/style.css", root), "utf8");
+  const win = await readFile(new URL("guide/ui/styles.css", root), "utf8");
+  const qml = await readFile(new URL("distro/pkgs/desktop/shared/Brand.qml", root), "utf8");
+  // The first declaration of each is the night's, which is what all three are drawn in.
+  const css = (text, name) => text.match(new RegExp(`--${name}:\\s*(#[0-9a-fA-F]{6})`))?.[1].toLowerCase();
+  const q = (name) => qml.match(new RegExp(`color ${name}:\\s*"(#[0-9a-fA-F]{6})"`))?.[1].toLowerCase();
+  for (const [token, inQml] of [["ground", "ground"], ["surface-1", "surface"], ["ink-1", "ink"], ["ink-3", "inkSoft"], ["accent", "accent"]]) {
+    const want = css(site, token);
+    assert.ok(want, `the website declares --${token}`);
+    assert.equal(css(win, token), want, `Virgil's window: --${token}`);
+    assert.equal(q(inQml), want, `Brand.qml: ${inQml}`);
+  }
 });

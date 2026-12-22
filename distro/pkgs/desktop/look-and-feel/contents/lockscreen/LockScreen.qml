@@ -1,10 +1,12 @@
-// Tlonix Lock Screen: deep night slate, the subtle spiral emblem, Inter &
-// Cormorant clock and date, and a focused moon-gold unlock input.
-// Compatible with Plasma 6 kscreenlocker (`authenticator`, `root.notification`,
-// `root.viewVisible`, `kscreenlocker_userName`) with zero stock KDE chrome.
+// The locked screen: the sky, the hour large at the lower left, and under it
+// the one field that opens it. Brand, Face and Field are shared with the
+// login (pkgs/desktop/shared), so the two are one shape. It speaks Plasma 6's
+// kscreenlocker (`authenticator`, `notification`, `viewVisible`,
+// `kscreenlocker_userName`) and draws nothing of KDE's.
 import QtQuick
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
+import org.kde.plasma.private.keyboardindicator as KeyboardIndicator
 
 Item {
     id: root
@@ -56,7 +58,7 @@ Item {
 
     onClearPassword: {
         passwordInput.text = "";
-        passwordInput.forceActiveFocus();
+        passwordInput.take();
     }
 
     Timer {
@@ -80,7 +82,7 @@ Item {
         function onFailed(kind) {
             if (kind !== 0) return;
             root.busy = false;
-            root.handleMessage("Unlocking failed");
+            root.handleMessage("That password is not right. Try again.");
             root.clearPassword();
             root.auth.startAuthenticating();
             shakeAnim.restart();
@@ -107,7 +109,7 @@ Item {
 
         function onPromptForSecretChanged() {
             root.busy = false;
-            passwordInput.forceActiveFocus();
+            passwordInput.take();
         }
 
         function onPamTimeoutChanged() {
@@ -119,33 +121,30 @@ Item {
         }
     }
 
-    // Deep night slate veil: solid #040405 standalone, or translucent obsidian
-    // glass over the live Tlonix Sky wallpaper when kscreenlocker provides one.
+    Brand { id: brand }
+    KeyboardIndicator.KeyState {
+        id: capsLock
+        key: Qt.Key_CapsLock
+    }
+    readonly property bool calm: Kirigami.Units.longDuration <= 1
+
+    // Where no sky is drawn behind, the night's ground.
     Rectangle {
         anchors.fill: parent
-        color: "#040405"
-        opacity: root.hasWallpaper ? (lockScreenRoot.uiVisible ? 0.78 : 0.42) : 1.0
-        Behavior on opacity {
-            NumberAnimation {
-                duration: Kirigami.Units.longDuration > 1 ? 420 : 0
-                easing.type: Easing.InOutQuad
-            }
-        }
+        color: brand.ground
+        visible: !root.hasWallpaper
     }
-
-    // Soft radial moon-gold aura behind the centre column when active.
+    // The sky stays whole above; toward the lower edge it darkens into the
+    // ground, so the words sit on calm.
     Rectangle {
-        anchors.centerIn: centerColumn
-        width: 520
-        height: 520
-        radius: 260
-        color: Qt.rgba(232 / 255, 192 / 255, 122 / 255, 0.045)
-        opacity: lockScreenRoot.uiVisible ? 1 : 0.35
-        Behavior on opacity {
-            NumberAnimation {
-                duration: Kirigami.Units.longDuration > 1 ? 600 : 0
-                easing.type: Easing.InOutQuad
-            }
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.bottom: parent.bottom
+        height: parent.height * 0.7
+        gradient: Gradient {
+            GradientStop { position: 0.0; color: Qt.rgba(4 / 255, 4 / 255, 5 / 255, 0.0) }
+            GradientStop { position: 0.55; color: Qt.rgba(4 / 255, 4 / 255, 5 / 255, 0.55) }
+            GradientStop { position: 1.0; color: Qt.rgba(4 / 255, 4 / 255, 5 / 255, 0.9) }
         }
     }
 
@@ -160,7 +159,7 @@ Item {
 
         onPressed: {
             uiVisible = true;
-            passwordInput.forceActiveFocus();
+            passwordInput.take();
         }
         onPositionChanged: {
             if (seenMove) {
@@ -171,7 +170,7 @@ Item {
         onUiVisibleChanged: {
             if (uiVisible) {
                 if (Window.window) Window.window.requestActivate();
-                passwordInput.forceActiveFocus();
+                passwordInput.take();
                 idleTimer.restart();
                 if (root.auth) root.auth.startAuthenticating();
             } else {
@@ -188,7 +187,7 @@ Item {
             onTriggered: if (root.auth) root.auth.startAuthenticating()
         }
 
-        // Return calmly to the minimal clock if left untouched with empty input.
+        // Left alone with nothing typed, back to the hour alone.
         Timer {
             id: idleTimer
             interval: 15000
@@ -209,241 +208,113 @@ Item {
 
         Keys.onPressed: event => {
             uiVisible = true;
-            passwordInput.forceActiveFocus();
+            passwordInput.take();
             event.accepted = false;
         }
     }
 
-    ColumnLayout {
-        id: centerColumn
-        anchors.centerIn: parent
-        spacing: 14
-        width: Math.min(parent.width - 64, 380)
+    Column {
+        id: corner
+        anchors.left: parent.left
+        anchors.bottom: parent.bottom
+        anchors.leftMargin: Math.max(40, root.width * 0.07)
+        anchors.bottomMargin: Math.max(48, root.height * 0.1)
+        spacing: 0
 
-        // Subtle Tlonix spiral emblem.
-        Image {
-            id: emblem
-            Layout.alignment: Qt.AlignHCenter
-            Layout.bottomMargin: 8
-            readonly property real size: 68
-            width: size
-            height: size
-            sourceSize.width: size * 2
-            sourceSize.height: size * 2
-            source: "images/emblem.png"
-            smooth: true
-            mipmap: true
-            opacity: lockScreenRoot.uiVisible ? 0.68 : 0.38
-            Behavior on opacity {
-                NumberAnimation {
-                    duration: Kirigami.Units.longDuration > 1 ? 450 : 0
-                    easing.type: Easing.InOutQuad
-                }
-            }
-            RotationAnimator on rotation {
-                from: 0
-                to: 360
-                duration: 36000
-                loops: Animation.Infinite
-                running: Kirigami.Units.longDuration > 1
-            }
-        }
+        Face { unit: root.height }
 
-        // Minimal Inter clock.
-        Text {
-            Layout.alignment: Qt.AlignHCenter
-            text: Qt.formatTime(root.now, "HH:mm")
-            color: "#ece8df"
-            font.family: "Inter"
-            font.pixelSize: 72
-            font.weight: Font.Light
-            font.letterSpacing: 2.0
-            renderType: Text.NativeRendering
-        }
+        Item { width: 1; height: 26 }
 
-        // Poetic Cormorant date.
-        Text {
-            Layout.alignment: Qt.AlignHCenter
-            Layout.bottomMargin: 18
-            text: Qt.formatDate(root.now, "dddd, d MMMM")
-            color: "#b4afa5"
-            font.family: "Cormorant"
-            font.pixelSize: 22
-            font.letterSpacing: 1.4
-            renderType: Text.NativeRendering
-        }
-
-        // Focused moon-gold unlock card.
+        // One place, two states: what to do, or where to do it.
         Item {
-            id: unlockWrap
-            Layout.fillWidth: true
-            Layout.preferredHeight: unlockColumn.implicitHeight
-            opacity: lockScreenRoot.uiVisible ? 1.0 : 0.0
-            visible: opacity > 0.01
+            id: slot
+            width: 380
+            height: 96
 
-            Behavior on opacity {
-                NumberAnimation {
-                    duration: Kirigami.Units.longDuration > 1 ? 260 : 0
-                    easing.type: Easing.InOutQuad
-                }
+            Text {
+                anchors.left: parent.left
+                anchors.top: parent.top
+                anchors.topMargin: 14
+                text: "Press any key"
+                color: brand.inkFaint
+                font.family: brand.sans
+                font.pixelSize: 14
+                font.letterSpacing: 1.6
+                font.capitalization: Font.AllUppercase
+                opacity: lockScreenRoot.uiVisible ? 0 : 1
+                Behavior on opacity { NumberAnimation { duration: root.calm ? 0 : 260 } }
             }
 
-            SequentialAnimation {
-                id: shakeAnim
-                NumberAnimation { target: unlockColumn; property: "x"; to: -10; duration: 55; easing.type: Easing.InOutQuad }
-                NumberAnimation { target: unlockColumn; property: "x"; to: 10; duration: 55; easing.type: Easing.InOutQuad }
-                NumberAnimation { target: unlockColumn; property: "x"; to: -6; duration: 55; easing.type: Easing.InOutQuad }
-                NumberAnimation { target: unlockColumn; property: "x"; to: 6; duration: 55; easing.type: Easing.InOutQuad }
-                NumberAnimation { target: unlockColumn; property: "x"; to: 0; duration: 55; easing.type: Easing.InOutQuad }
-            }
-
-            ColumnLayout {
+            Column {
                 id: unlockColumn
                 width: parent.width
                 spacing: 10
+                opacity: lockScreenRoot.uiVisible ? 1 : 0
+                visible: opacity > 0.01
+                Behavior on opacity { NumberAnimation { duration: root.calm ? 0 : 260 } }
 
-                Text {
-                    visible: root.userName.length > 0
-                    Layout.alignment: Qt.AlignHCenter
-                    text: root.userName
-                    color: "#c8c2b6"
-                    font.family: "Inter"
-                    font.pixelSize: 13
-                    font.weight: Font.Medium
-                    font.letterSpacing: 1.2
-                    renderType: Text.NativeRendering
+                SequentialAnimation {
+                    id: shakeAnim
+                    NumberAnimation { target: unlockColumn; property: "x"; to: -10; duration: 55 }
+                    NumberAnimation { target: unlockColumn; property: "x"; to: 10; duration: 55 }
+                    NumberAnimation { target: unlockColumn; property: "x"; to: -6; duration: 55 }
+                    NumberAnimation { target: unlockColumn; property: "x"; to: 0; duration: 55 }
                 }
 
-                Rectangle {
-                    id: fieldShell
-                    Layout.fillWidth: true
-                    Layout.preferredHeight: 46
-                    radius: 12
-                    color: Qt.rgba(11 / 255, 13 / 255, 18 / 255, 0.90)
-                    border.width: 1
-                    border.color: passwordInput.activeFocus
-                        ? Qt.rgba(232 / 255, 192 / 255, 122 / 255, 0.78)
-                        : Qt.rgba(232 / 255, 192 / 255, 122 / 255, 0.28)
-
-                    RowLayout {
-                        anchors.fill: parent
-                        anchors.leftMargin: 16
-                        anchors.rightMargin: 6
-                        spacing: 8
-
-                        Item {
-                            Layout.fillWidth: true
-                            Layout.fillHeight: true
-
-                            Text {
-                                anchors.verticalCenter: parent.verticalCenter
-                                visible: passwordInput.text.length === 0
-                                text: "Password"
-                                color: "#6f6d74"
-                                font.family: "Inter"
-                                font.pixelSize: 14
-                                renderType: Text.NativeRendering
-                            }
-
-                            TextInput {
-                                id: passwordInput
-                                anchors.fill: parent
-                                verticalAlignment: TextInput.AlignVCenter
-                                focus: true
-                                enabled: !root.busy
-                                echoMode: TextInput.Password
-                                passwordCharacter: "\u2022"
-                                color: "#ece8df"
-                                selectionColor: Qt.rgba(232 / 255, 192 / 255, 122 / 255, 0.35)
-                                selectedTextColor: "#ece8df"
-                                font.family: "Inter"
-                                font.pixelSize: 14
-                                clip: true
-                                cursorVisible: activeFocus && lockScreenRoot.uiVisible
-
-                                onTextChanged: {
-                                    if (text.length > 0) {
-                                        lockScreenRoot.uiVisible = true;
-                                        idleTimer.restart();
-                                    }
-                                }
-                                onAccepted: {
-                                    if (lockScreenRoot.uiVisible) {
-                                        root.submitPassword();
-                                    } else {
-                                        lockScreenRoot.uiVisible = true;
-                                    }
-                                }
-                            }
+                Field {
+                    id: passwordInput
+                    width: Math.min(360, root.width - corner.anchors.leftMargin * 2)
+                    placeholder: root.userName.length > 0 ? root.userName + "’s password" : "Password"
+                    busy: root.busy
+                    onTextChanged: {
+                        if (text.length > 0) {
+                            lockScreenRoot.uiVisible = true;
+                            idleTimer.restart();
                         }
-
-                        Rectangle {
-                            id: unlockBtn
-                            Layout.preferredWidth: 34
-                            Layout.preferredHeight: 34
-                            radius: 9
-                            color: root.busy
-                                ? Qt.rgba(232 / 255, 192 / 255, 122 / 255, 0.45)
-                                : unlockMouse.pressed
-                                    ? "#d4aa62"
-                                    : unlockMouse.containsMouse
-                                        ? "#f1cf8d"
-                                        : "#e8c07a"
-
-                            Text {
-                                anchors.centerIn: parent
-                                text: "\u2192"
-                                color: "#040405"
-                                font.family: "Inter"
-                                font.pixelSize: 16
-                                font.weight: Font.DemiBold
-                                renderType: Text.NativeRendering
-                            }
-
-                            MouseArea {
-                                id: unlockMouse
-                                anchors.fill: parent
-                                hoverEnabled: true
-                                enabled: !root.busy
-                                cursorShape: Qt.PointingHandCursor
-                                onClicked: root.submitPassword()
-                            }
+                    }
+                    onSubmitted: {
+                        if (lockScreenRoot.uiVisible) {
+                            root.submitPassword();
+                        } else {
+                            lockScreenRoot.uiVisible = true;
                         }
                     }
                 }
 
                 Text {
-                    visible: root.notification.length > 0
-                    Layout.fillWidth: true
-                    horizontalAlignment: Text.AlignHCenter
+                    width: parent.width
                     wrapMode: Text.Wrap
-                    text: root.notification
-                    color: "#e8b47a"
-                    font.family: "Inter"
-                    font.pixelSize: 12
-                    renderType: Text.NativeRendering
+                    visible: text.length > 0
+                    text: root.notification.length > 0 ? root.notification : capsLock.locked ? "Caps Lock is on." : ""
+                    color: brand.warn
+                    font.family: brand.sans
+                    font.pixelSize: 13
+                    leftPadding: 20
                 }
             }
         }
     }
 
-    // Quiet prompt hint when resting on the clock alone.
-    Text {
-        anchors.horizontalCenter: parent.horizontalCenter
+    // The mark, turning as slowly as the sky does.
+    Image {
+        anchors.right: parent.right
         anchors.bottom: parent.bottom
-        anchors.bottomMargin: 36
-        text: "Press any key to unlock"
-        color: "#8e8a82"
-        font.family: "Inter"
-        font.pixelSize: 12
-        font.letterSpacing: 0.8
-        opacity: lockScreenRoot.uiVisible ? 0 : 0.65
-        Behavior on opacity {
-            NumberAnimation {
-                duration: Kirigami.Units.longDuration > 1 ? 300 : 0
-                easing.type: Easing.InOutQuad
-            }
+        anchors.rightMargin: Math.max(40, root.width * 0.07)
+        anchors.bottomMargin: Math.max(48, root.height * 0.1)
+        width: 44
+        height: 44
+        sourceSize.width: 88
+        sourceSize.height: 88
+        source: "images/emblem.png"
+        smooth: true
+        mipmap: true
+        opacity: 0.45
+        RotationAnimator on rotation {
+            from: 0
+            to: 360
+            duration: 90000
+            loops: Animation.Infinite
+            running: !root.calm
         }
-        renderType: Text.NativeRendering
     }
 }

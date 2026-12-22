@@ -9,6 +9,18 @@ export function isValidNixpkgAttr(value) {
 }
 
 export const CURATED_APPS = [
+  // Everyday: what most people look for on a new computer. Each summary says
+  // what it is to somebody who has never heard its name, and says so where
+  // the program is not made by the service it opens.
+  { attr: "zapzap", name: "WhatsApp", category: "everyday", summary: "Your WhatsApp chats in a window of their own (ZapZap, an independent app around WhatsApp Web)", aliases: ["whatsapp", "whats app", "zapzap", "wa"], tags: ["chat", "messaging", "messenger"] },
+  { attr: "telegram-desktop", name: "Telegram", category: "everyday", summary: "The Telegram messenger", aliases: ["telegram", "tg"], tags: ["chat", "messaging", "messenger"] },
+  { attr: "spotify", name: "Spotify", category: "everyday", summary: "Music and podcasts from Spotify", aliases: [], tags: ["music", "streaming", "podcasts", "audio"] },
+  { attr: "discord", name: "Discord", category: "everyday", summary: "Voice and text chat in communities", aliases: [], tags: ["chat", "messaging", "voice", "gaming"] },
+  { attr: "slack", name: "Slack", category: "everyday", summary: "Chat for work teams", aliases: [], tags: ["chat", "messaging", "work"] },
+  { attr: "zoom-us", name: "Zoom", category: "everyday", summary: "Video calls and meetings", aliases: ["zoom", "zoom.us"], tags: ["video", "calls", "meetings", "work"] },
+  { attr: "bitwarden-desktop", name: "Bitwarden", category: "everyday", summary: "A password manager that works on all your devices", aliases: ["bitwarden"], tags: ["passwords", "security"] },
+  { attr: "localsend", name: "LocalSend", category: "everyday", summary: "Send files to a phone or computer nearby, like AirDrop", aliases: ["airdrop", "local send"], tags: ["files", "share", "phone"] },
+
   // Browsers & Privacy
   { attr: "firefox", name: "Firefox", category: "browsers", summary: "Open-source web browser", aliases: ["mozilla firefox"], tags: ["browser", "web", "internet"] },
   { attr: "chromium", name: "Chromium", category: "browsers", summary: "Open-source Chromium web browser", aliases: ["chrome"], tags: ["browser", "web", "app mode"] },
@@ -94,6 +106,30 @@ export function resolveAppAttr(input) {
   const trimmed = input.trim();
   const hit = BY_ALIAS.get(trimmed.toLowerCase());
   return hit || trimmed;
+}
+
+/** What the window calls each shelf, in the order it shows them. */
+export const SHELVES = [
+  ["everyday", "Everyday"],
+  ["browsers", "The web"],
+  ["privacy", "Private and safe"],
+  ["office", "Writing and mail"],
+  ["creative", "Making things"],
+  ["media", "Watching and listening"],
+  ["gaming", "Games"],
+  ["editors", "Writing code"],
+  ["dev", "Tools for builders"],
+  ["terminals", "Terminals"],
+];
+
+/** The catalogue as shelves, each app marked if this computer already has it. */
+export function shelves(installed = []) {
+  const have = new Set(installed);
+  return SHELVES.map(([id, title]) => ({
+    id,
+    title,
+    apps: CURATED_APPS.filter((a) => a.category === id).map(({ attr, name, summary }) => ({ attr, name, summary, installed: have.has(attr) })),
+  })).filter((s) => s.apps.length);
 }
 
 /** Search the curated creator app catalogue by keyword and/or category. */
