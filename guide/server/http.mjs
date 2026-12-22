@@ -42,8 +42,8 @@ export async function readBody(req, limit = 1 << 20) {
   return Buffer.concat(chunks);
 }
 
-export async function readJson(req) {
-  const b = await readBody(req);
+export async function readJson(req, limit) {
+  const b = await readBody(req, limit);
   if (!b.length) return {};
   try {
     return JSON.parse(b.toString("utf8"));

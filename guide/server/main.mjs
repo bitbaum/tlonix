@@ -2,7 +2,8 @@
 // tlonix-guide: the service behind Virgil's window, and its command line.
 //
 //   tlonix-guide serve           run the service (a systemd user unit does this)
-//   tlonix-guide toggle          open or close the window
+//   tlonix-guide toggle          open or close the quick window (Meta+Space)
+//   tlonix-guide open            open Virgil as an app window (the menu, the panel)
 //   tlonix-guide apply FILE      make the desktop match a settings file now
 //                                (Home Manager activation calls this)
 //   tlonix-guide mcp             the MCP server the model talks to
@@ -48,6 +49,7 @@ import { searchApps, shelves } from "./apps.mjs";
 import { applyMood, loadMoods, publicMoods } from "./moods.mjs";
 import { match } from "../shared/match.mjs";
 import { confidentMood, LEVEL_STEP, matchMoods } from "../shared/moods.mjs";
+import { cleanAttachments } from "./model/attachments.mjs";
 import { honestReply } from "./model/honest.mjs";
 import { compactPrompt, hint, systemPrompt } from "./model/prompt.mjs";
 import { runTool } from "./model/tools.mjs";
@@ -82,7 +84,9 @@ async function viaSocket(path, body) {
 
 const cmd = process.argv[2];
 if (cmd === "toggle" || cmd === "open") {
-  await viaSocket("/api/toggle", { open: cmd === "open" }).catch((e) => {
+  // "open" is a click (the menu, the panel, the sky): Virgil as an app window,
+  // which a click elsewhere does not close. "toggle" is the shortcut.
+  await viaSocket("/api/toggle", cmd === "open" ? { open: true, mode: "app" } : { open: false }).catch((e) => {
     console.error(`The guide is not running (${e.message.split("\n")[0]}). Start it: systemctl --user start tlonix-guide`);
     process.exit(1);
   });
@@ -232,7 +236,8 @@ async function serve() {
     if (state.pending.size) await state.keep().catch((e) => log(`keep on close: ${e.message}`));
   }
 
-  async function toggle(open) {
+  // mode: "popup", the quick window of the shortcut; "app", a normal window.
+  async function toggle(open, mode = "popup") {
     if (!shell) startShell();
     if (visible && !open) {
       tell("hide");
@@ -240,9 +245,9 @@ async function serve() {
     }
     provider.warm();
     openedAt = Date.now();
-    tell("show");
+    tell(mode === "app" ? "window" : "show");
     visible = true;
-    return { visible: true };
+    return { visible: true, mode };
   }
 
   // ── KWin: the shortcuts and the window's place, as a script loaded at run time
@@ -276,7 +281,7 @@ async function serve() {
         toggle(false).catch((e) => log(e.message));
       }
       Open() {
-        toggle(true).catch((e) => log(e.message));
+        toggle(true, "app").catch((e) => log(e.message));
       }
     }
     GuideIface.configureMembers({ methods: { Toggle: { inSignature: "", outSignature: "" }, Open: { inSignature: "", outSignature: "" } } });
@@ -386,7 +391,12 @@ async function serve() {
     "GET /api/recent": async () => ({ recent: await state.recent() }),
     "POST /api/recent-list": async () => ({ recent: await state.recent() }),
     "POST /api/undo-kept": async (req) => state.undoKept(String((await readJson(req)).commit || "")),
-    "POST /api/toggle": async (req) => toggle(Boolean((await readJson(req)).open)),
+    "POST /api/toggle": async (req) => {
+      const { open, mode } = await readJson(req);
+      return toggle(Boolean(open), mode === "app" ? "app" : "popup");
+    },
+    // The quick window's "open as a window" button.
+    "POST /api/window": async () => toggle(true, "app"),
     "POST /api/hide": () => {
       tell("hide");
       return {};
@@ -408,19 +418,22 @@ async function serve() {
       return { results: await state.applyFile(data) };
     },
     "POST /api/ask": async (req, res) => {
-      const { text } = await readJson(req);
-      if (typeof text !== "string" || !text.trim() || text.length > 2000) return { error: "say something (up to 2000 characters)" };
+      // Pictures and files may come with the words (chatkit's paperclip, a
+      // pasted screenshot): up to four, shrunk in the window before they come.
+      const { text, attachments: raw } = await readJson(req, 16 << 20);
+      const attachments = cleanAttachments(raw);
+      if (typeof text !== "string" || (!text.trim() && !attachments.length) || text.length > 2000) return { error: "say something (up to 2000 characters)" };
       if (turnBusy) return { error: "still answering the last one" };
       turnBusy = true;
       const send = sse(res);
       const t0 = Date.now();
       try {
-        const wish = text.trim();
+        const wish = text.trim() || "Look at what I attached.";
         // A mood, or "a bit more/less" of the one being tried: no model needed.
         const more = /^\s*(?:(?:a\s+)?(?:bit|little|tad|touch)\s+|slightly\s+)?(more|less)(?:\s+please)?\s*[.!]*\s*$/i.exec(wish);
         const sh = match(catalogue.settings, wish, { limit: 3 });
         const mh = matchMoods(moods.list, wish);
-        if ((more && state.mood) || confidentMood(mh, sh)) {
+        if (!attachments.length && ((more && state.mood) || confidentMood(mh, sh))) {
           const id = more && state.mood ? state.mood.id : mh[0].mood.id;
           const level = more && state.mood ? state.mood.level + (more[1].toLowerCase() === "more" ? LEVEL_STEP : -LEVEL_STEP) : 1;
           const card = await applyMood(state, moods, id, level);
@@ -432,7 +445,7 @@ async function serve() {
         }
         // What this turn changed, from the state itself: whatever tool or mood did it.
         const was = new Map([...state.pending].map(([id, p]) => [id, p.value]));
-        const r = await provider.ask(wish, (ev) => send(ev.type, ev));
+        const r = await provider.ask(wish, (ev) => send(ev.type, ev), attachments);
         log(`model turn: first token ${r.firstToken ?? "-"} ms, total ${Date.now() - t0} ms`);
         const changes = [...state.pending]
           .filter(([id, p]) => !was.has(id) || was.get(id) !== p.value)
@@ -519,7 +532,7 @@ async function serve() {
       setTimeout(async () => {
         await mkdir(stateDir, { recursive: true });
         await writeFile(once, `${new Date().toISOString()}\n`);
-        toggle(true).catch((e) => log(e.message));
+        toggle(true, "app").catch((e) => log(e.message));
       }, 10_000);
     }
   }

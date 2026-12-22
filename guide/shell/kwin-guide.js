@@ -1,31 +1,58 @@
 // Loaded into KWin by the guide service at start (and unloaded when it
 // stops), so nothing in the person's KWin configuration is rewritten.
-// It gives Virgil a global shortcut and puts its window in its place:
-// centred, a fifth of the way down the screen the person is looking at (it
-// grows downward as it has more to show), above other windows, out of the
-// task bar and the window switcher.
+// It gives Virgil a global shortcut and puts its windows in their place.
+//
+// The quick window (title "Virgil (quick)", Meta+Space): centred, a fifth of
+// the way down the screen the person is looking at (it grows downward as it
+// has more to show), above other windows, out of the task bar and the window
+// switcher. Dragged somewhere else, it opens there from then on.
+// The app window (title "Virgil", the menu and the panel): a normal window,
+// framed, in the task bar, where the person puts it.
 
 function isGuide(w) {
   return w && (w.resourceClass === "tlonix-guide" || w.desktopFileName === "tlonix-guide");
 }
+
+function isApp(w) {
+  return w.caption === "Virgil";
+}
+
+// Where the person last dragged the quick window, for this login.
+var moved = null;
 
 function place(w) {
   var area = workspace.clientArea(KWin.MaximizeArea, workspace.activeScreen, workspace.currentDesktop);
   var g = w.frameGeometry;
   var x = Math.round(area.x + (area.width - g.width) / 2);
   var y = Math.round(area.y + area.height * 0.2);
+  if (moved) {
+    x = Math.max(area.x, Math.min(moved.x, area.x + area.width - g.width));
+    y = Math.max(area.y, Math.min(moved.y, area.y + area.height - 96));
+  }
   w.frameGeometry = { x: x, y: y, width: g.width, height: g.height };
 }
 
 function adopt(w) {
   if (!isGuide(w)) return;
-  w.keepAbove = true;
-  w.skipTaskbar = true;
-  w.skipSwitcher = true;
-  w.skipPager = true;
-  w.onAllDesktops = true;
-  w.noBorder = true;
-  place(w);
+  if (isApp(w)) {
+    w.keepAbove = false;
+    w.skipTaskbar = false;
+    w.skipSwitcher = false;
+    w.skipPager = false;
+    w.onAllDesktops = false;
+    w.noBorder = false;
+  } else {
+    w.keepAbove = true;
+    w.skipTaskbar = true;
+    w.skipSwitcher = true;
+    w.skipPager = true;
+    w.onAllDesktops = true;
+    w.noBorder = true;
+    place(w);
+    w.interactiveMoveResizeFinished.connect(function () {
+      if (!isApp(w)) moved = { x: w.frameGeometry.x, y: w.frameGeometry.y };
+    });
+  }
   workspace.activeWindow = w;
 }
 

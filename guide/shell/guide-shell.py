@@ -1,21 +1,26 @@
-"""Virgil's window: a frameless, translucent web view that stays loaded.
+"""Virgil's window: a web view that stays loaded, in one of two shapes.
 
 The guide service starts it once with the window's address and talks to it
-over stdin ("show", "hide", "pin", "unpin", "quit"); it answers on stdout
-("shown", "hidden"). Opening is therefore only showing a window that already
-holds the page, which is why the shortcut feels instant.
+over stdin ("show", "window", "hide", "pin", "unpin", "quit"); it answers on
+stdout ("shown", "hidden"). Opening is therefore only showing a window that
+already holds the page, which is why the shortcut feels instant.
 
-The window is as tall as what it shows: the page says its height in its
-title ("Virgil 212") and the window follows, up to most of the screen. So
-there is never an empty part of the window around the card.
+  "show"    the quick window (Meta+Space): frameless and translucent, as tall
+            as what it shows (the page says its height in its title, "Virgil
+            212"), moved by dragging Virgil's mark, gone on Escape or when
+            focus goes elsewhere (not in the first moments after it opens,
+            not while a file is being picked, not while pinned).
+  "window"  Virgil as an app (the "Virgil" entry in the menu and the panel):
+            a normal window with the desktop's own frame, moved and resized
+            like any other, in the task bar, open until it is closed.
 
-It hides on Escape and when it loses focus (unless pinned, while the system's
-own approval dialog is up). The microphone is granted to the guide's own page
-and to nothing else; the page cannot navigate away from it.
+The microphone is granted to the guide's own page and to nothing else; the
+page cannot navigate away from it.
 """
 import glob
 import os
 import sys
+import time
 
 # No render node (a virtual machine, a machine without a graphics driver):
 # Chromium's GPU process would only fail, so draw in software from the start.
@@ -34,6 +39,11 @@ WIDTH = int(os.environ.get("TLONIX_GUIDE_WIDTH", "720"))
 # The height before the page has said its own: the one line and its margin.
 START_HEIGHT = 128
 MIN_HEIGHT = 96
+# The app window's first size; after that it is the person's.
+APP_SIZE = (760, 680)
+# Focus can wobble while a window is being mapped and activated (a panel
+# click, Wayland's activation): the quick window ignores losing it this long.
+GRACE_MS = 700
 
 
 def ours(url):
@@ -41,8 +51,21 @@ def ours(url):
 
 
 class Page(QWebEnginePage):
+    def __init__(self, profile, parent, window):
+        super().__init__(profile, parent)
+        self.window = window
+
     def acceptNavigationRequest(self, url, kind, main_frame):
         return ours(url) or not main_frame
+
+    def chooseFiles(self, mode, old, accepted):
+        # The file picker takes the focus: the quick window stays while it is up.
+        self.window.picking = True
+        try:
+            return super().chooseFiles(mode, old, accepted)
+        finally:
+            self.window.picking = False
+            QTimer.singleShot(0, self.window.activateWindow)
 
     def javaScriptConsoleMessage(self, level, message, line, source):
         if level == QWebEnginePage.JavaScriptConsoleMessageLevel.ErrorMessageLevel:
@@ -53,14 +76,16 @@ class Window(QWidget):
     def __init__(self, profile):
         super().__init__()
         self.pinned = False
-        self.setWindowTitle("Virgil")
-        self.setWindowFlags(Qt.WindowType.FramelessWindowHint | Qt.WindowType.WindowStaysOnTopHint)
+        self.picking = False
+        self.shown_at = 0
+        self.mode = None
+        self.app_geometry = None
         self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground)
-        self.resize(WIDTH, START_HEIGHT)
+        self.shape("popup")
         lay = QVBoxLayout(self)
         lay.setContentsMargins(0, 0, 0, 0)
         self.view = QWebEngineView(self)
-        page = Page(profile, self.view)
+        page = Page(profile, self.view, self)
         page.setBackgroundColor(QColor(0, 0, 0, 0))
         s = page.settings()
         s.setAttribute(QWebEngineSettings.WebAttribute.ShowScrollBars, False)
@@ -73,7 +98,7 @@ class Window(QWidget):
         self.view.setPage(page)
         self.view.setUrl(QUrl(URL))
         lay.addWidget(self.view)
-        QShortcut(QKeySequence(Qt.Key.Key_Escape), self, activated=self.hide_and_say)
+        QShortcut(QKeySequence(Qt.Key.Key_Escape), self, activated=self.escape)
         QApplication.instance().applicationStateChanged.connect(self.on_state)
 
     def on_permission(self, permission):
@@ -95,7 +120,40 @@ class Window(QWidget):
         screen = self.screen() or QApplication.primaryScreen()
         return max(MIN_HEIGHT, int(screen.availableGeometry().height() * 0.72)) if screen else 640
 
+    def shape(self, mode):
+        """The quick window or the app window. KWin's script (kwin-guide.js)
+        tells them apart by the title: "Virgil" is the app."""
+        if mode == self.mode:
+            return
+        if self.mode == "app":
+            self.app_geometry = self.geometry()
+        was = self.isVisible()
+        if was:
+            self.hide()
+        self.mode = mode
+        if mode == "app":
+            self.setWindowFlags(Qt.WindowType.Window)
+            self.setWindowTitle("Virgil")
+            if self.app_geometry:
+                self.setGeometry(self.app_geometry)
+            else:
+                self.resize(*APP_SIZE)
+        else:
+            self.setWindowFlags(Qt.WindowType.FramelessWindowHint | Qt.WindowType.WindowStaysOnTopHint)
+            self.setWindowTitle("Virgil (quick)")
+            self.resize(WIDTH, START_HEIGHT)
+        if hasattr(self, "view"):
+            self.js(f"window.__guide && window.__guide.mode && window.__guide.mode('{mode}')")
+
     def on_title(self, title):
+        if title == "Virgil move":
+            # Virgil's mark was pressed in the quick window: the desktop moves it.
+            handle = self.windowHandle()
+            if handle and self.mode == "popup":
+                handle.startSystemMove()
+            return
+        if self.mode == "app":
+            return
         # "Virgil 212": the height the page needs, margin included.
         parts = title.rsplit(" ", 1)
         if len(parts) != 2 or not parts[1].isdigit():
@@ -107,13 +165,17 @@ class Window(QWidget):
     def js(self, code):
         self.view.page().runJavaScript(code)
 
-    def show_now(self):
+    def show_now(self, mode="popup"):
+        self.shape(mode)
+        self.shown_at = time.monotonic()
+        if self.isMinimized():
+            self.showNormal()
         self.show()
         self.raise_()
         self.activateWindow()
         self.view.setFocus()
         # The card may grow to what this screen allows, less the window's own margin.
-        self.js(f"document.documentElement.style.setProperty('--g-max', '{self.tallest() - 48}px'); window.__guide && window.__guide.shown()")
+        self.js(f"document.documentElement.style.setProperty('--g-max', '{self.tallest() - 48}px'); window.__guide && window.__guide.mode && window.__guide.mode('{self.mode}'); window.__guide && window.__guide.shown()")
         # Said once the event loop has mapped the window, so the service's
         # "shown in N ms" measures what a person waits for.
         QTimer.singleShot(0, lambda: say("shown"))
@@ -125,14 +187,26 @@ class Window(QWidget):
         self.hide()
         say("hidden")
 
+    def escape(self):
+        # Escape closes the quick window; the app window is closed like any other.
+        if self.mode == "popup":
+            self.hide_and_say()
+
+    def closeEvent(self, event):
+        # The window's own close button: put away, still loaded for next time.
+        event.ignore()
+        self.hide_and_say()
+
+    def keeps_open(self):
+        return self.mode == "app" or self.pinned or self.picking or (time.monotonic() - self.shown_at) * 1000 < GRACE_MS
+
     def on_state(self, st):
-        # Focus went elsewhere: close, as a menu would. A short grace period
-        # lets the window take focus after it is shown.
-        if st != Qt.ApplicationState.ApplicationActive and self.isVisible() and not self.pinned:
+        # Focus went elsewhere: the quick window closes, as a menu would.
+        if st != Qt.ApplicationState.ApplicationActive and self.isVisible() and not self.keeps_open():
             QTimer.singleShot(120, self.maybe_hide)
 
     def maybe_hide(self):
-        if QApplication.applicationState() != Qt.ApplicationState.ApplicationActive and not self.pinned:
+        if QApplication.applicationState() != Qt.ApplicationState.ApplicationActive and not self.keeps_open():
             self.hide_and_say()
 
 
@@ -161,7 +235,9 @@ def main():
             return
         word = line.strip()
         if word == "show":
-            win.show_now()
+            win.show_now("popup")
+        elif word == "window":
+            win.show_now("app")
         elif word == "hide":
             win.hide_and_say()
         elif word == "pin":

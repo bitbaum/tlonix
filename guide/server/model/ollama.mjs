@@ -14,6 +14,7 @@
 
 import { readdir, readFile } from "node:fs/promises";
 import { join } from "node:path";
+import { ollamaMessage } from "./attachments.mjs";
 import { asText, COMPACT_TOOLS } from "./tools.mjs";
 
 const NUDGE = "That changed nothing yet. Call preview now for my wish.";
@@ -105,7 +106,7 @@ export class Ollama {
     this.ctl?.abort();
   }
 
-  async ask(text, onEvent) {
+  async ask(text, onEvent, attachments = []) {
     const at = Date.now();
     let firstToken = null;
     let firstTool = null;
@@ -113,7 +114,7 @@ export class Ollama {
     let changed = false;
     let nudged = false;
     const extra = await this.hint(text).catch(() => "");
-    const messages = [{ role: "system", content: this.system }, ...this.history.slice(-6), { role: "user", content: text + extra }];
+    const messages = [{ role: "system", content: this.system }, ...this.history.slice(-6), ollamaMessage(text + extra, attachments)];
     const keep_alive = await this.keepAlive();
     this.ctl = new AbortController();
     try {
