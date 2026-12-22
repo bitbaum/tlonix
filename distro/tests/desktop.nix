@@ -41,9 +41,16 @@
       # weather request fails and the sky draws without it, as it does offline.
       time.timeZone = "Europe/Lisbon";
 
+      # The screen locks when the test says so, not after five minutes
+      # without a hand on it: a screen that locked by itself while the plain
+      # system ran kept Plasma's own lock screen up for the rest of the test,
+      # and the picture of "the lock screen" was a picture of that.
+      tlonix.desktop.settings.kscreenlockerrc.Daemon.Autolock = false;
+
       # The same machine with the look taken out again (Plasma kept), to
       # check that leaving is clean.
       specialisation.plain.configuration = {
+        environment.etc."xdg/kscreenlockerrc".text = "[Daemon]\nAutolock=false\n";
         tlonix.look.enable = lib.mkForce false;
         services.desktopManager.plasma6.enable = true;
         services.displayManager.sddm.enable = true;
@@ -515,6 +522,13 @@
           machine.sleep(20)
           said = machine.succeed("journalctl -b --no-pager | grep -e 'falling back to built-in locker' -e 'Path traversal attempt' -e 'Failed to load lockscreen' || true")
           assert said.strip() == "", said
+          # It is Tlonix's: the greeter was started here, for this lock, and
+          # read nothing out of Plasma's own shell.
+          greeter = machine.succeed("pgrep -u alice -f kscreenlocker_greet | head -1").strip()
+          stock = machine.succeed(f"journalctl -b --no-pager _PID={greeter} | grep -c 'shells/org.kde.plasma.desktop/contents/lockscreen' || true").strip()
+          assert stock == "0", f"the lock screen came from Plasma's shell ({stock} lines)"
+          machine.succeed(f"ls -l /proc/{greeter}/cwd >/dev/null")
+          print(machine.succeed(f"journalctl -b --no-pager _PID={greeter} | grep -i -e qml -e lockscreen | tail -20 | cut -c1-260 || true"))
           machine.screenshot("lock-screen-resting")
           # A key first: the lock screen shows only the clock until then.
           machine.send_key("shift")
