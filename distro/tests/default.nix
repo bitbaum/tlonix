@@ -304,7 +304,7 @@ in
             system.stateVersion = "26.11";
           }
         ];
-      }).config._module.args.pkgs.claude-code.version
+      }).pkgs.claude-code.version
       == (lib.importJSON ../pkgs/claude-code/manifest.json).version;
     assert bare.services.ollama.enable;
     # The local model, once on, is the one named, downloaded when the system switches.
