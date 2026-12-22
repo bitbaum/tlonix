@@ -162,7 +162,7 @@ tlonix.enable = true;                         # in your configuration</code></pr
       <p>All optional; each has a commented line in <code>flake.nix</code>.</p>
       <ul class="inst-opts">
         <li><code>tlonix.sky.location = { latitude = 38.7; longitude = -9.1; };</code> says where the sky is. Without it, the place is the city your time zone is named after. It is used rounded to 0.1 degree, a cell about eleven kilometres wide, however exactly you write it.</li>
-        <li><code>tlonix.sky.weather.enable = false;</code> switches the weather off, and with it the only network call <span data-os></span> makes.</li>
+        <li><code>tlonix.sky.weather.enable = false;</code> switches the weather off: one of the two network calls <span data-os></span> makes.</li>
         <li><code>tlonix.look.enable = false;</code> keeps your own desktop and takes only the base settings.</li>
         <li><code>tlonix.ai.local.enable = true;</code> runs a language model on your own machine (Ollama), for Virgil's wishes in your own words. Off by default; switching it on downloads the model, about a gigabyte, once.</li>
         <li><code>tlonix.guide.enable = false;</code> removes Virgil.</li>
@@ -219,16 +219,16 @@ systemctl --user list-timers tlonix-look.timer</code></pre></div><p>The first pr
   </div>
 </section>
 
-<section id="network" aria-labelledby="network-title" data-index="The one network call">
+<section id="network" aria-labelledby="network-title" data-index="Network calls">
   <div class="wrap">
-    <div class="sh reveal"><span class="n">08</span><span class="t">The one network call</span><span class="rule"></span></div>
-    <h2 class="title reveal" id="network-title">The weather, <span class="soft">every 15 minutes, and nothing else.</span></h2>
-    <p class="intro">While the sky is shown it asks <code>api.open-meteo.com</code> for the weather every 15 minutes, sending your place rounded to 0.1 degree. As with any connection, that server sees the address the request comes from. It is the only network call in <span data-os></span>'s own code (the module, the wallpaper, the colour switcher and the installer); NixOS itself still sets the clock over the network, Nix downloads what you ask it to build, and your programs make their own connections. The Sun, the Moon and the stars are computed on your machine. Switch the weather off with <code>tlonix.sky.weather.enable = false;</code> or with "Show the real weather" in the wallpaper's settings.</p>
+    <div class="sh reveal"><span class="n">08</span><span class="t">Network calls</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="network-title">The weather and the updates, <span class="soft">and nothing else.</span></h2>
+    <p class="intro">While the sky is shown it asks <code>api.open-meteo.com</code> for the weather every 15 minutes, sending your place rounded to 0.1 degree. As with any connection, that server sees the address the request comes from. Every hour the machine also keeps itself current: it asks GitHub for the newest NixOS and <span data-os></span>, downloads what changed from <code>cache.nixos.org</code>, builds itself and switches (on mains power and an unmetered connection only; <code>tlonix.updates.enable = false;</code> stops it). Those are the only two network calls in <span data-os></span>'s own code (the module, the wallpaper, the colour switcher and the installer); NixOS itself still sets the clock over the network, Nix downloads what you ask it to build, and your programs make their own connections. The Sun, the Moon and the stars are computed on your machine. Switch the weather off with <code>tlonix.sky.weather.enable = false;</code> or with "Show the real weather" in the wallpaper's settings.</p>
     <p class="intro">Two things a plain NixOS with Plasma switches on are left off, because they use the network without being asked each time: the location service (<code>services.geoclue2</code>) and the firmware updater (<code>services.fwupd</code>). For firmware updates from inside the system, add <code>services.fwupd.enable = true;</code>.</p>
     <div class="cmd"><button type="button" class="cmd-copy">Copy</button><pre><code>nix build github:bitbaum/tlonix#<wbr>checks.x86_64-linux.ledger
 cat result
 systemctl list-unit-files | grep -E "geoclue|fwupd"</code></pre></div>
-    <p class="inst-note">The first two list every address in <span data-os></span>'s own code and every place that opens a connection: there is one. The third prints nothing.</p>
+    <p class="inst-note">The first two list every address in <span data-os></span>'s own code and every place in its programs that opens a connection: there is one, the weather. The updates are the system service tlonix-update. The third prints nothing.</p>
   </div>
 </section>
 

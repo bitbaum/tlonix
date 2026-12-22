@@ -97,7 +97,7 @@
   <p>Saia da sessão e entre de novo.</p>
   <h3>Só o céu, em qualquer área de trabalho Plasma 6 com Nix</h3>
 <pre><span class="p">$ </span>nix run github:bitbaum/tlonix#install-sky</pre>
-  <p>Ele faz uma chamada de rede: o tempo, de <code>api.open-meteo.com</code>, para o seu lugar arredondado a 0,1°; uma configuração a desliga. O céu precisa de uma placa de vídeo com aceleração: desenhado pelo processador, ele custa de 1,6 a 2,8 núcleos de processador. O seu custo numa placa de vídeo ainda não foi medido.</p>
+  <p>Ele faz duas chamadas de rede, cada uma com uma configuração para desligar: suas atualizações a cada hora, e o tempo, de <code>api.open-meteo.com</code>, para o seu lugar arredondado a 0,1°. O céu precisa de uma placa de vídeo com aceleração: desenhado pelo processador, ele custa de 1,6 a 2,8 núcleos de processador. O seu custo numa placa de vídeo ainda não foi medido.</p>
   <p>Como conferir cada afirmação, e como desfazer: <a href="https://github.com/bitbaum/tlonix/blob/main/docs/install.md">docs/install.md</a>.</p>
   <h3>Mude qualquer coisa e depois reconstrua</h3>
 <pre><span class="c"># /etc/nixos/configuration.nix</span>
