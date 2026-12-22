@@ -156,12 +156,18 @@ in
       Install.WantedBy = [ "graphical-session.target" ];
     };
 
+    # Virgil's own icon, here too: without it the launcher, the panel and the
+    # window list showed a generic settings icon wherever Virgil came from
+    # Home Manager and not from the NixOS module.
+    xdg.dataFile."icons/hicolor/scalable/apps/tlonix-virgil.svg".source =
+      ../../distro/pkgs/desktop/icons/apps/scalable/tlonix-virgil.svg;
+
     xdg.desktopEntries.tlonix-guide = {
       name = "Virgil";
       genericName = "Say what you want";
       comment = "Change your computer by saying or touching what you want";
       exec = "${lib.getExe cfg.package} open";
-      icon = "preferences-desktop";
+      icon = "tlonix-virgil";
       categories = [
         "Settings"
         "System"
