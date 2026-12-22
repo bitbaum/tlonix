@@ -281,6 +281,15 @@ in
         longitude = -9.1;
       };
     assert !bare.services.desktopManager.plasma6.enable;
+    # It keeps itself current, from /etc/nixos#tlonix, and one line stops it.
+    assert plain.systemd.timers ? tlonix-update;
+    assert plain.systemd.timers.tlonix-update.timerConfig.OnCalendar == "hourly";
+    assert lib.hasInfix "/etc/nixos" plain.systemd.services.tlonix-update.script;
+    assert lib.hasInfix "nixosConfigurations.tlonix." plain.systemd.services.tlonix-update.script;
+    assert !((eval { tlonix.updates.enable = false; }).systemd.services ? tlonix-update);
+    # pkgs.claude-code is the release Tlonix carries, not the one in NixOS.
+    assert
+      plain._module.args.pkgs.claude-code.version == (lib.importJSON ../pkgs/claude-code/manifest.json).version;
     assert bare.services.ollama.enable;
     # The local model, once on, is the one named, downloaded when the system switches.
     assert bare.services.ollama.loadModels == [ bare.tlonix.ai.local.model ];

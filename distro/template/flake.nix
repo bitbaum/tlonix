@@ -42,9 +42,13 @@
             # tlonix.sky.location = { latitude = 38.7; longitude = -9.1; };
 
             # The sky asks api.open-meteo.com for the weather at that place
-            # every 15 minutes. It is the only network call Tlonix adds; this
-            # line switches it off.
+            # every 15 minutes. This line switches it off.
             # tlonix.sky.weather.enable = false;
+
+            # Every hour the machine updates NixOS and Tlonix, builds and
+            # switches (on mains power, not on a metered connection). This
+            # line stops it, and updating is then yours to do.
+            # tlonix.updates.enable = false;
 
             # Keep your own desktop and take only the base.
             # tlonix.look.enable = false;

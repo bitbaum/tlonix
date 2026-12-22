@@ -166,10 +166,15 @@ only.
 | `tlonix.enable` | `false` | The base, and the look unless switched off. |
 | `tlonix.look.enable` | `true` | Plasma 6 on Wayland behind SDDM, the sky, the two colour schemes and their timer, the dark panel. `false` keeps your own desktop. |
 | `tlonix.sky.location` | `null` | `{ latitude = 38.7; longitude = -9.1; }`, used rounded to 0.1 degree. `null`: the city your time zone is named after. |
-| `tlonix.sky.weather.enable` | `true` | The sky shows the real weather. This is the one network call; `false` makes none. |
+| `tlonix.sky.weather.enable` | `true` | The sky shows the real weather (see the ledger). `false` switches that call off. |
 | `tlonix.sky.look` | `"auto"` | How much of the wallpaper moves, where a person has not chosen: `"full"`, `"calm"`, `"still"`, or `"auto"` (the wallpaper measures the computer and chooses). See "Three looks". |
 | `tlonix.ai.local.enable` | `false` | Runs Ollama with `tlonix.ai.local.model`, for Virgil's wishes in your own words. The model is downloaded once, when the system switches. Virgil's "Turn on" sets it in `tlonix.json`. |
 | `tlonix.ai.local.model` | a 1.5B-parameter model that can call tools | For wishes neither a setting nor a mood catches. On a four-core laptop from 2021 under its everyday load: a change in 6 to 11 seconds, after reading Virgil's instructions once at start (most of a minute); about half such wishes found nothing to change. About a gigabyte on disk. It stays loaded while the computer is on mains power, and ten minutes after the last wish on battery. |
+| `tlonix.updates.enable` | `true` | Keeps the machine current by itself: every hour the flake's inputs are updated and, if anything changed, the machine is built and switched to. Skips a metered connection and a laptop on battery. `false` leaves updating to you. |
+| `tlonix.updates.flake` | `"/etc/nixos"` | The folder with the machine's `flake.nix`. Updated and built as its owner; in a git repository the new `flake.lock` is committed. |
+| `tlonix.updates.configuration` | `"tlonix"` | The name after `#` in `nixos-rebuild switch --flake .#<name>`. |
+| `tlonix.updates.operation` | `"switch"` | `switch` uses the new version at once, `boot` from the next start. |
+| `tlonix.updates.claudeCode` | `true` | `pkgs.claude-code` is Anthropic's newest release, which Tlonix carries and moves every two hours, not the older one in NixOS. Installed only if you install it. |
 | `tlonix.guide.enable` | `tlonix.look.enable` | Virgil. `false` removes him: no service, no window, no shortcut. |
 | `tlonix.guide.shortcut` | `"Meta+Space"` | The keys that open and close his window. |
 | `tlonix.guide.provider.kind` | `"auto"` | Who answers wishes he cannot place by name: the local model, else your own key, else your own Claude Code, else none (with a button to turn the local model on). Or name one: `ollama`, `api-key`, `claude-cli`, `none`. |
@@ -219,6 +224,12 @@ The look, unless `tlonix.look.enable = false`:
   ledger below): `services.geoclue2` and `services.fwupd`. One line each in
   your configuration switches them on.
 - A warning at build time when the machine has no place to draw a sky for.
+- **Updates, every hour** (`tlonix-update.service`, unless
+  `tlonix.updates.enable = false`): `nix flake update` in `/etc/nixos`, and
+  when that moved NixOS or Tlonix, a build of the machine and a switch to it.
+  A failed build changes nothing; every earlier version stays in the boot
+  menu. It waits while the connection is metered or the laptop is on battery.
+  `journalctl -u tlonix-update` says what it did.
 
 Virgil, unless `tlonix.guide.enable = false`:
 
@@ -378,6 +389,12 @@ connect to nothing but his service (its content security policy says
 | Virgil, with your own key | `https://api.anthropic.com/v1/messages` | Each wish he cannot place by name, only if a key is in your keyring and `tlonix.guide.provider.model` is set | What you typed or said (as text), and the names and values of the settings he reads or changes | Remove the key (`secret-tool clear service tlonix-guide provider anthropic`), or `tlonix.guide.provider.kind = "ollama"` or `"none"` |
 | Virgil, with an OpenAI-compatible key | `https://api.openai.com/v1`, `https://openrouter.ai/api/v1`, `https://api.groq.com/openai/v1`, `https://api.deepseek.com/v1`, `https://generativelanguage.googleapis.com/v1beta/openai`, or your configured `TLONIX_GUIDE_OPENAI_URL` | Each wish he cannot place by name, only if you supply a key (`secret-tool` provider `openai` or provider env var) or point at a local loopback server | What you typed or said (as text), and the names and values of the settings he reads or changes | Remove the key (`secret-tool clear service tlonix-guide provider openai`) / unset the env var, or set `tlonix.guide.provider.kind = "ollama"` or `"none"` |
 | Virgil, with your own Claude Code | whatever your Claude Code calls | As above, with `tlonix.guide.provider.command` set | As above, under your account | Leave `tlonix.guide.provider.command` unset |
+
+Keeping the machine current, unless `tlonix.updates.enable = false`:
+
+| Who | Calls | When | Sends | Off switch |
+| --- | --- | --- | --- | --- |
+| Updates (`tlonix-update.service`) | `github.com` / `api.github.com` (the newest commit of NixOS and of Tlonix), then `cache.nixos.org` and, for Claude Code if you installed it, `downloads.claude.ai` (the packages that changed) | Every hour, on mains power and an unmetered connection | Which commits and packages it asks for. Nothing about you or the machine beyond what any download shows. | `tlonix.updates.enable = false` |
 
 That is the whole list. The Sun, the Moon, the stars and the place are
 computed on the machine. `tlonix-look` and the installer open no connection.

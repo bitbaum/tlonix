@@ -253,6 +253,9 @@ let
     );
 in
 {
+  # Keeping the machine current: tlonix.updates.
+  imports = [ ./updates.nix ];
+
   options.tlonix = {
     enable = lib.mkEnableOption "Tlonix: the base and, unless switched off, the look";
 
@@ -323,8 +326,7 @@ in
       type = lib.types.bool;
       default = true;
       description = ''
-        Let the sky show the real weather. This is the one network call
-        Tlonix adds to a machine: every 15 minutes the wallpaper asks
+        Let the sky show the real weather. Every 15 minutes the wallpaper asks
         api.open-meteo.com for the weather at the place above, rounded to 0.1
         degree, and sends nothing else. `false` makes no call; the sun, the
         moon and the stars are computed on the machine either way.

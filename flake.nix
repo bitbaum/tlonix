@@ -38,6 +38,13 @@
           desktop = pkgs.callPackage ./distro/pkgs/desktop { inherit sky; };
           # Virgil, the guide: its service, window and command line.
           guide = pkgs.callPackage ./guide/nix/package.nix { };
+          # Claude Code, Anthropic's newest release (unfree: Anthropic's licence).
+          # A Tlonix machine's pkgs.claude-code is this one (tlonix.updates.claudeCode).
+          claude-code =
+            (import nixpkgs {
+              inherit system;
+              config.allowUnfreePredicate = p: lib.getName p == "claude-code";
+            }).callPackage ./distro/pkgs/claude-code { };
           default = sky;
         }
         # The image a computer is started from, and the installer on it.
