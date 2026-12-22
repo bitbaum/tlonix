@@ -111,7 +111,7 @@ export async function searchPackages({ flakeDir, query }, { exec = run } = {}) {
   const words = q
     .split(/\s+/)
     .slice(0, 4)
-    .map((w) => w.replace(/[.+]/g, "\\$&"));
+    .map((w) => w.replace(/[\\^$.*+?()[\]{}|]/g, "\\$&"));
   const out = await exec("nix", ["search", "--json", "--inputs-from", flakeDir, "nixpkgs", ...words], { timeout: 240000, maxBuffer: 64 << 20 });
   const hits = Object.entries(JSON.parse(out || "{}")).map(([attr, p]) => ({
     attr: attr.replace(/^legacyPackages\.[^.]+\./, ""),

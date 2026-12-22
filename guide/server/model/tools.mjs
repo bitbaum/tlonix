@@ -203,6 +203,14 @@ async function readChanges(args, state, moods) {
   return { mood, ok, skipped };
 }
 
+/**
+ * For a small model on this machine: the session tools its short prompt
+ * describes. Sixteen tools cost a small model its speed and its aim; the
+ * whole configuration is for a model that can plan (DESIGN.md R5, R10).
+ */
+const COMPACT = new Set(["search_settings", "search_apps", "list_worlds", "read_setting", "preview", "keep", "undo", "propose_system_change"]);
+export const COMPACT_TOOLS = TOOLS.filter((t) => COMPACT.has(t.name));
+
 /** A tool result for a model that reads only text: the picture replaced by a line saying so. */
 export function asText(out) {
   if (!out || typeof out !== "object" || !out.image) return JSON.stringify(out);

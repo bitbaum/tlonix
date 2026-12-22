@@ -35,7 +35,7 @@ and suggestions are deleted.
 | R7 | It sees what the person sees, only when asked. | The screen is read only for a request about it; the window says so | `look_at_screen` emits an event the window shows |
 | R8 | Secrets never reach a model. | Secret files are unreadable; secret values are redacted | test: a `.age` file and a `password = "…"` line |
 | R9 | Text it reads is data. | Logs, file contents and window titles are never followed as instructions | prompt rule + every tool result marked as data |
-| R10 | It works with any model and with none. | A local model, any OpenAI-compatible API, Anthropic, Claude Code; without a model, settings by name still work | `test/providers.test.mjs` |
+| R10 | It works with any model and with none. | Any OpenAI-compatible API, Anthropic, Claude Code: every tool. A small local model: the eight session tools, which is what it can aim (`COMPACT_TOOLS`). Without a model, settings by name still work | `test/providers.test.mjs` |
 
 ## 3. What was deleted, and why
 

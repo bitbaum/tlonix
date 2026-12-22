@@ -18,6 +18,7 @@ import { drivers } from "../server/drivers.mjs";
 import { State } from "../server/state.mjs";
 import { STAGED_SWITCH, SystemChanges } from "../server/system.mjs";
 import { loadCatalogue } from "../server/catalogue.mjs";
+import { TOOLS } from "../server/model/tools.mjs";
 
 function serve(handler) {
   return new Promise((resolve) => {
@@ -108,7 +109,7 @@ test("your own key: the API is called only with it, with the same tools", async 
   srv.close();
   assert.equal(r.text, "A softer evening.");
   assert.equal(calls[0].key, "k-123");
-  assert.equal(calls[0].body.tools.length, 8);
+  assert.equal(calls[0].body.tools.length, TOOLS.length);
   assert.equal(calls[1].body.messages.at(-1).content[0].type, "tool_result");
   assert.deepEqual(events[0], { type: "tool", name: "preview", input: { changes: [{ id: "nightLight", value: true }] } });
 });
@@ -142,7 +143,7 @@ test("OpenAiCompat: calls tools and answers via any OpenAI-compatible endpoint",
   assert.equal(r.ok, true);
   assert.equal(r.text, "Warmer evening light enabled.");
   assert.equal(calls[0].auth, "Bearer sk-test");
-  assert.equal(calls[0].body.tools.length, 8);
+  assert.equal(calls[0].body.tools.length, TOOLS.length);
   assert.equal(calls[1].body.messages.at(-1).role, "tool");
   assert.deepEqual(events[0], { type: "tool", name: "preview", input: { changes: [{ id: "nightLight", value: true }] } });
 });

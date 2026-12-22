@@ -4,7 +4,7 @@
 // Pure functions over text and paths; the change engine (system.mjs) does
 // the writing, the building and the switching.
 
-import { readdir, readFile, stat } from "node:fs/promises";
+import { open, readdir, stat } from "node:fs/promises";
 import { isAbsolute, join, normalize, relative, sep } from "node:path";
 
 const MAX_READ = 256 << 10;
@@ -63,10 +63,19 @@ export async function listFiles(flakeDir) {
 export async function readConfig(flakeDir, rel, { from = 1, lines = 400 } = {}) {
   const path = safePath(flakeDir, rel);
   const abs = join(flakeDir, path);
-  const s = await stat(abs).catch(() => null);
-  if (!s?.isFile()) throw new Error(`there is no file ${path} in the configuration`);
-  if (s.size > MAX_READ) throw new Error(`${path} is too large to read (${s.size} bytes)`);
-  const all = redact(await readFile(abs, "utf8")).split("\n");
+  // One handle for the check and the read: the file measured is the file read.
+  const fh = await open(abs, "r").catch(() => null);
+  if (!fh) throw new Error(`there is no file ${path} in the configuration`);
+  let raw;
+  try {
+    const s = await fh.stat();
+    if (!s.isFile()) throw new Error(`there is no file ${path} in the configuration`);
+    if (s.size > MAX_READ) throw new Error(`${path} is too large to read (${s.size} bytes)`);
+    raw = await fh.readFile("utf8");
+  } finally {
+    await fh.close();
+  }
+  const all = redact(raw).split("\n");
   const start = Math.max(1, Math.floor(Number(from) || 1));
   const count = Math.min(800, Math.max(1, Math.floor(Number(lines) || 400)));
   const slice = all.slice(start - 1, start - 1 + count);
