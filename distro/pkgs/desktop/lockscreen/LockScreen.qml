@@ -45,14 +45,43 @@ Item {
         notificationClearTimer.restart();
     }
 
+    // The password goes to the checker when the checker has asked for it. A
+    // person who types before that (waking the screen and typing at once) is
+    // not made to type again: what they typed is held and handed over when
+    // the question comes. Sent unasked, it would be dropped without a word.
+    property bool asked: false
+
     function submitPassword() {
-        const secret = passwordInput.text;
         if (!root.auth) return;
         root.busy = true;
-        if (root.auth.pamTimeout) {
-            root.pendingPassword = secret;
-        } else {
-            root.auth.respond(secret);
+        root.pendingPassword = passwordInput.text;
+        root.handOver();
+        if (root.pendingPassword.length > 0) {
+            root.auth.startAuthenticating();
+            patience.restart();
+        }
+    }
+
+    function handOver() {
+        if (!root.auth || root.pendingPassword.length === 0) return;
+        if (!root.asked || root.auth.pamTimeout) return;
+        const secret = root.pendingPassword;
+        root.pendingPassword = "";
+        root.asked = false;
+        patience.stop();
+        root.auth.respond(secret);
+    }
+
+    // Never stuck: if the checker has not asked within ten seconds, the field
+    // is given back and says so.
+    Timer {
+        id: patience
+        interval: 10000
+        onTriggered: {
+            root.pendingPassword = "";
+            root.busy = false;
+            root.handleMessage("That took too long. Please type your password again.");
+            root.clearPassword();
         }
     }
 
@@ -82,6 +111,8 @@ Item {
         function onFailed(kind) {
             if (kind !== 0) return;
             root.busy = false;
+            root.asked = false;
+            patience.stop();
             root.handleMessage("That password is not right. Try again.");
             root.clearPassword();
             root.auth.startAuthenticating();
@@ -90,6 +121,7 @@ Item {
 
         function onSucceeded() {
             root.busy = false;
+            patience.stop();
             root.auth.stopAuthenticating();
             Qt.quit();
         }
@@ -108,16 +140,19 @@ Item {
         }
 
         function onPromptForSecretChanged() {
-            root.busy = false;
-            passwordInput.take();
+            // (It also fires, with no question in it, when the checker is reset.)
+            root.asked = String(root.auth.promptForSecret || "").length > 0;
+            if (!root.asked) return;
+            if (root.pendingPassword.length > 0) {
+                root.handOver();
+            } else {
+                root.busy = false;
+                passwordInput.take();
+            }
         }
 
         function onPamTimeoutChanged() {
-            if (!root.auth.pamTimeout && root.pendingPassword.length > 0) {
-                const secret = root.pendingPassword;
-                root.pendingPassword = "";
-                root.auth.respond(secret);
-            }
+            root.handOver();
         }
     }
 
@@ -175,6 +210,7 @@ Item {
                 if (root.auth) root.auth.startAuthenticating();
             } else {
                 idleTimer.stop();
+                root.asked = false;
                 if (root.auth) root.auth.stopAuthenticating();
             }
         }
