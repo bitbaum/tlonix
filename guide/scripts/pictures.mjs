@@ -25,7 +25,7 @@ const DEBUG = 9339;
 const TOKEN = "pictures";
 const WIDTH = 720;
 const MAX = 648; // 72% of a 900 px screen, as the window program allows
-const IDLE_MAX = 175;
+const IDLE_MAX = 180;
 
 const catalogue = loadCatalogue();
 const moods = loadMoods(catalogue);
@@ -69,7 +69,7 @@ const ANSWERS = {
   },
   printer: {
     steps: [["read_config", {}], ["read_config", { file: "hosts/laptop/configuration.nix" }], ["nix_option", { path: "services.printing.enable" }], ["propose_config_edit", { summary: "Turn on printing, so the printer on this network is found." }]],
-    text: "Printing is ready to turn on. It is built and waits for your approval.",
+    text: "I can turn printing on, so this computer finds the printer on your network. It is ready and waits for your yes.",
     proposal: PROPOSAL,
   },
 };

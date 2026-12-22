@@ -279,12 +279,14 @@ button { font: inherit; color: inherit; }
 .g-proposal.failed .g-progress { color: var(--color-danger); }
 .g-try { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.15rem 1.1rem; margin: 0; font-size: 0.92rem; color: var(--color-text-faint); }
 .g-try > span { font-size: 0.72rem; letter-spacing: 0.12em; text-transform: uppercase; }
-.g-say { border: 0; background: none; padding: 0.3rem 0; font: inherit; color: var(--ink-2); cursor: pointer; text-decoration: underline; text-decoration-color: var(--color-line-strong); text-underline-offset: 0.28em; }
+.g-say { border: 0; background: none; padding: 0.12rem 0; font: inherit; color: var(--ink-2); cursor: pointer; text-decoration: underline; text-decoration-color: var(--color-line-strong); text-underline-offset: 0.28em; }
 .g-say:hover, .g-say:focus-visible { color: var(--color-accent); text-decoration-color: currentColor; }
 .g-say.more { color: var(--color-text-faint); margin-left: auto; }
 .g-help { margin: 0; display: grid; gap: 0; }
-.g-help > div { display: grid; grid-template-columns: 13.5rem 1fr; gap: 1rem; align-items: baseline; padding: 0.5rem 0; border-top: 1px solid var(--color-line); }
+.g-help > div { display: grid; grid-template-columns: 15.5rem 1fr; gap: 1rem; align-items: baseline; padding: 0.5rem 0; border-top: 1px solid var(--color-line); }
 .g-help > div:first-child { border-top: 0; padding-top: 0; }
 .g-help dt { font-size: 0.95rem; color: var(--ink-1); }
 .g-help dd { margin: 0; display: flex; flex-wrap: wrap; gap: 0 1.1rem; font-size: 0.92rem; }
 .g-help .g-quiet { margin: 0.6rem 0 0; }
+.g-mood { border: 0; background: none; padding: 0.15rem 0; }
+.g-mood:hover b, .g-mood:focus-visible b { text-decoration: underline; text-underline-offset: 0.25em; }

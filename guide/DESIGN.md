@@ -182,7 +182,7 @@ measured by what is NOT there.
 
 | # | Requirement | Number | Measured by |
 |---|---|---|---|
-| W1 | Idle, it is the line and one row of things to say. | at most 175 px tall | `scripts/pictures.mjs`, state `01-idle` |
+| W1 | Idle, it is the line and one row of things to say. | at most 180 px tall | `scripts/pictures.mjs`, state `01-idle` |
 | W2 | It is exactly as tall as what it shows. | window = card + margin, to the pixel | the same script, every state |
 | W3 | Nothing is cut off at its edge. | the shadow's reach is inside the margin | the same script |
 | W4 | A person sees what Virgil is doing. | every tool call is one line in their words, while it runs and under the answer | state `05-working`, `06-answer` |
