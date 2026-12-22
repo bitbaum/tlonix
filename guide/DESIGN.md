@@ -155,7 +155,27 @@ person always need an explicit yes.
 5. **Self-improvement**: when Virgil lacks a tool, it writes the module, the
    test VM proves it, and it is offered as a change to Tlonix itself.
 
-## 8. Open risks
+## 8. One face, three systems
+
+A person talks only to Virgil. What he does himself and what he hands on is
+decided by where the state lives (one source of truth each):
+
+| | Holds | Virgil's part |
+|---|---|---|
+| **This machine** | the configuration, programs, files, the screen | acts directly (§4) |
+| **OrangeCat, through Cat** | the person's calendar, tasks, messages, identity and money | asks Cat; never keeps a second calendar or to-do list |
+| **Loki** | long-running work: agents, builds, other machines, approvals of that work | hands the job over and reports its outcome |
+
+Nix's undo covers the first row only. A sent message or a payment cannot be
+rolled back, so anything in the second row that leaves the machine is drafted,
+shown, and sent only on the person's yes.
+
+Phase 6 (after the phases above): mail, calendar and to-dos in Virgil through
+OrangeCat's interfaces, with sign-in by the person's own OrangeCat identity.
+It needs an interface on the OrangeCat side that an agent on the desktop may
+call; that is designed there, not here.
+
+## 9. Open risks
 
 - A Nix edit can be valid and still wrong (it builds, the person approves,
   and something they rely on stops). Mitigation: the risk classes, the
