@@ -282,6 +282,7 @@ function App() {
       shown() {
         if (hiddenAt.current && Date.now() - hiddenAt.current > FORGET_AFTER) {
           setMessages([]);
+          setAppChoices([]);
           setNote(null);
         }
         setValues({});
