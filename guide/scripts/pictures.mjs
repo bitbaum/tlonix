@@ -168,7 +168,6 @@ const type = (text) => async (c) => {
 const enter = async (c) => {
   for (const kind of ["keyDown", "keyUp"]) await c.send("Input.dispatchKeyEvent", { type: kind, key: "Enter", code: "Enter", windowsVirtualKeyCode: 13, text: kind === "keyDown" ? "\r" : undefined });
 };
-const click = (label) => (c) => c.js(`[...document.querySelectorAll("button")].find((b) => b.textContent.trim() === ${JSON.stringify(label)}).click()`);
 
 const STATES = [
   { name: "01-idle", idle: true },
@@ -180,8 +179,8 @@ const STATES = [
   { name: "07-ready-to-approve", do: [type("get my printer working"), enter], wait: 1500 },
   { name: "08-careful", set: { proposals: [CAREFUL] } },
   { name: "09-changed", set: { card: CARD } },
-  { name: "10-worlds", do: [click("Worlds")], wait: 900 },
-  { name: "11-recent", do: [click("Recent")] },
+  { name: "10-worlds", do: [type("worlds"), enter], wait: 900 },
+  { name: "11-recent", do: [type("recent"), enter] },
   { name: "12-no-model", set: { model: "none" }, do: [type("make it feel like autumn")] },
 ];
 

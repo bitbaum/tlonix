@@ -190,7 +190,9 @@ measured by what is NOT there.
 | W6 | Leaving does not lose anything. | the conversation and open proposals are there on return; a build that finishes while away sends one notification | `hidden()` in `ui/main.tsx`; the `system` listener in `server/main.mjs` |
 
 Deleted from the window: the tabs, the list of every setting, the welcome
-card, the controls that were always on show, the model badge. Settings
+card, the controls that were always on show, the model badge, and, while idle,
+everything but the line itself ("worlds" and "recent" are words like any
+other). Settings
 appear as live controls only while the words being typed name them. The
 conversation, the steps and the suggested replies are `@bitbaum/chatkit`'s
 (`ChatThread`, `Composer`); nothing of a chat is written here.

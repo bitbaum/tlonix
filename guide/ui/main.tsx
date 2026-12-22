@@ -94,7 +94,7 @@ function stepFor(name: string, input: any): ThinkingStep {
 }
 
 const PROVIDER: Record<string, string> = { ollama: "a model on this computer", "openai-compat": "your model", "api-key": "your Anthropic key", "claude-cli": "your Claude Code", none: "no model: settings by name" };
-const EXAMPLES = ["install Blender", "why is it slow?", "a calmer look"];
+const EXAMPLES = ["install Blender", "why is it slow?", "a different World"];
 // A conversation left alone this long starts fresh the next time.
 const FORGET_AFTER = 30 * 60 * 1000;
 
@@ -120,6 +120,7 @@ function App() {
   const byId = useMemo(() => new Map(settings.map((s) => [s.id, s])), [settings]);
   const abort = useRef<AbortController | null>(null);
   const cardRef = useRef<HTMLElement | null>(null);
+  const bodyRef = useRef<HTMLElement | null>(null);
   const hiddenAt = useRef(0);
 
   const hits = useMemo(() => (query.trim() ? match(settings, query, { limit: 3 }) : []), [settings, query]);
@@ -196,6 +197,13 @@ function App() {
     tell();
     return () => ro.disconnect();
   }, []);
+
+  // The newest thing is in view: a word of the answer, a step, a card to approve.
+  const openCount = Object.keys(proposals).length;
+  useEffect(() => {
+    const el = bodyRef.current;
+    if (el) el.scrollTop = el.scrollHeight;
+  }, [messages, live, openCount, card.items.length]);
 
   // The service tells the window what changed elsewhere (the model's previews, builds).
   useEffect(() => {
@@ -349,6 +357,9 @@ function App() {
       if (!t) return false;
       used();
       setQuery("");
+      // Two words open what the window itself holds; everything else is a wish.
+      if (/^(the )?worlds?$/i.test(t)) return void setPanel("worlds");
+      if (/^(recent(ly)?|history|what (did i|have i) (change|keep|kept)d?)\??$/i.test(t)) return void setPanel("recent");
       // The fast path: words that clearly name one setting and a way to move it.
       const local = match(settings, t, { limit: 3 });
       if (confident(local)) {
@@ -438,7 +449,7 @@ function App() {
         </div>
 
         {body ? (
-          <section className="g-body" aria-live="polite">
+          <section className="g-body" aria-live="polite" ref={bodyRef}>
             {talking ? (
               <div className="g-thread">
                 <ChatThread
@@ -639,6 +650,7 @@ function App() {
           </section>
         ) : null}
 
+        {body ? (
         <footer className="g-foot">
           <span>Virgil is an AI · {PROVIDER[model.name] || model.name}</span>
           <span className="g-spacer" />
@@ -656,6 +668,7 @@ function App() {
             Recent
           </button>
         </footer>
+        ) : null}
       </main>
     </div>
   );

@@ -261,3 +261,6 @@ button { font: inherit; color: inherit; }
 .g-try { display: flex; flex-wrap: wrap; gap: 0.4rem; }
 /* What waits for approval: the sentence first, the lines one tap away. */
 .g-proposal details { margin: 0.6rem 0 0; }
+.g-risk { margin-bottom: 0.65rem; }
+/* One scroller: the window's body, not the thread inside it. */
+.g-thread .ck-thread { padding: 0; overflow: visible; }
