@@ -95,12 +95,12 @@ let
         machine.wait_until_succeeds(f"pgrep -u {user} plasmashell", timeout=900)
         machine.succeed(f"pgrep -u {user} kwin_wayland")
         machine.wait_until_succeeds(
-            f"grep -q '^wallpaperplugin=com.tlonix.sky$' /home/{user}/.config/plasma-org.kde.plasma.desktop-appletsrc",
+            f"grep -q '^wallpaperplugin=com.tlonix.sky$' /home/{user}/.config/plasma-com.tlonix.shell-appletsrc",
             timeout=300,
         )
         machine.wait_until_succeeds("journalctl -b --no-pager | grep -q 'Tlonix Sky: the shader is running'", timeout=300)
         machine.wait_until_succeeds(as_user(user, "systemctl --user is-active tlonix-guide.service"), timeout=120)
-        machine.wait_until_succeeds(f"grep -q plugin=org.kde.panel /home/{user}/.config/plasma-org.kde.plasma.desktop-appletsrc", timeout=120)
+        machine.wait_until_succeeds(f"grep -q plugin=org.kde.panel /home/{user}/.config/plasma-com.tlonix.shell-appletsrc", timeout=120)
   '';
 
   # What the installer's pages would have collected, for the test that runs

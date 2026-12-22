@@ -8,10 +8,18 @@
 #       It is made the default in /etc/xdg/kdeglobals by the module; a person
 #       who chooses another Global Theme in System Settings has chosen.
 #
+#   share/plasma/shells/com.tlonix.shell
+#       what Plasma calls a shell: Plasma's own desktop shell, copied when
+#       this is built, with Tlonix's locked screen in it. Plasma 6 takes the
+#       locked screen from the shell and from nowhere else, and nothing of
+#       ours may be put into Plasma's folder (see `own-folders`), so the
+#       shell has to be ours. The module names it in plasmashellrc.
+#
 #   share/sddm/themes/com.tlonix.login
-#       the login screen: Breeze's own login (the list of people, the
-#       password, the session, the keyboard), copied when this is built, in
-#       front of the sky instead of a picture.
+#       the login screen, drawn here: the sky, the hour, who is logging in
+#       and their password; the desktop, the keyboard, restart and shut down
+#       at the lower right. It shares its pieces (./shared) with the locked
+#       screen, so the two are one shape.
 {
   lib,
   runCommand,
@@ -33,11 +41,12 @@ runCommand "tlonix-desktop-${sky.version}"
     ];
     emblem = ../sky/package/contents/art/emblem.svg;
     font = "${cormorant}/share/fonts/opentype/CormorantSC-Regular.otf";
-    ink = "#ece8df";
-    breeze = "${kdePackages.plasma-desktop}/share/sddm/themes/breeze";
+    ink = "#ededf0";
+    stockShell = "${kdePackages.plasma-desktop}/share/plasma/shells/org.kde.plasma.desktop";
     skyContents = "${sky}/share/plasma/wallpapers/${sky.pluginId}/contents";
     passthru = {
       lookAndFeelId = "com.tlonix.desktop";
+      shellId = "com.tlonix.shell";
       loginTheme = "com.tlonix.login";
       iconTheme = "tlonix";
     };
@@ -52,8 +61,27 @@ runCommand "tlonix-desktop-${sky.version}"
     mkdir -p $laf
     cp -r ${./look-and-feel}/. $laf/
     chmod -R u+w $laf
+    # The first desktop is laid out the same whichever shell asks for it.
+    cp $laf/contents/layouts/com.tlonix.shell-layout.js $laf/contents/layouts/org.kde.plasma.desktop-layout.js
     mkdir -p $laf/contents/splash/images
     rsvg-convert -w 512 -h 512 $emblem -o $laf/contents/splash/images/emblem.png
+
+    # The shell: Plasma's, file for file (links followed: Plasma refuses a
+    # shell whose files lead out of its folder), under our name, with our
+    # locked screen in place of its own.
+    shell=$out/share/plasma/shells/com.tlonix.shell
+    mkdir -p $shell
+    cp -rL $stockShell/. $shell/
+    chmod -R u+w $shell
+    sed -i 's/"Id": "org.kde.plasma.desktop"/"Id": "com.tlonix.shell"/' $shell/metadata.json
+    grep -q '"Id": "com.tlonix.shell"' $shell/metadata.json
+    grep -q '"X-Plasma-APIVersion": "2"' $shell/metadata.json
+    test -s $shell/contents/lockscreen/LockScreen.qml
+    test -s $shell/contents/lockscreen/config.xml
+    cp ${./lockscreen/LockScreen.qml} $shell/contents/lockscreen/LockScreen.qml
+    cp ${./shared}/*.qml $shell/contents/lockscreen/
+    grep -q 'Face {' $shell/contents/lockscreen/LockScreen.qml
+    test -z "$(find $shell -type l)"
     # The name as a logo: TLÖNIX, widely spaced, as the website sets it.
     magick -background none -fill "$ink" -font $font -pointsize 96 -kerning 34 label:'TLÖNIX' -trim +repage \
       $laf/contents/splash/images/wordmark.png
@@ -69,10 +97,12 @@ runCommand "tlonix-desktop-${sky.version}"
     done
     cp ${./icons/apps/scalable/tlonix-virgil.svg} $icons/apps/scalable/tlonix-virgil.svg
     cp ${./icons/apps/scalable/tlonix-virgil.svg} $out/share/icons/hicolor/scalable/apps/tlonix-virgil.svg
+    cp ${./icons/apps/scalable/tlonix-music.svg} $icons/apps/scalable/tlonix-music.svg
+    cp ${./icons/apps/scalable/tlonix-music.svg} $out/share/icons/hicolor/scalable/apps/tlonix-music.svg
     {
       echo '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">'
-      echo '<circle cx="50" cy="50" r="48" fill="#0b0d12" stroke="#e8c07a" stroke-opacity="0.45" stroke-width="2.2"/>'
-      echo '<g transform="translate(12 12) scale(0.76)" fill="#ece8df">'
+      echo '<circle cx="50" cy="50" r="48" fill="#0b0b0e" stroke="#e8c07a" stroke-opacity="0.45" stroke-width="2.2"/>'
+      echo '<g transform="translate(12 12) scale(0.76)" fill="#ededf0">'
       grep -o '<path[^>]*>' $emblem
       echo '</g></svg>'
     } > $icons/apps/scalable/tlonix-emblem.svg
@@ -81,18 +111,20 @@ runCommand "tlonix-desktop-${sky.version}"
 
     login=$out/share/sddm/themes/com.tlonix.login
     mkdir -p $login
-    cp -rL $breeze/. $login/
-    chmod -R u+w $login
-    rm -f $login/Background.qml $login/metadata.desktop $login/preview.png
+    # (A single file from here arrives under a name with a hash before it.)
     cp ${./login/metadata.desktop} $login/metadata.desktop
+    cp ${./login/Main.qml} $login/Main.qml
+    cp ${./shared}/*.qml $login/
     substitute ${./login/Background.qml} $login/Background.qml \
       --subst-var-by given ${if location == null then "false" else "true"} \
       --subst-var-by latitude ${if location == null then "0" else toString location.latitude} \
       --subst-var-by longitude ${if location == null then "0" else toString location.longitude}
     mkdir $login/sky
     ln -s $skyContents $login/sky/contents
-    # Breeze's settings, minus the picture and the logo it does not show.
-    grep -v -e '^background=' -e '^logo=' $breeze/theme.conf > $login/theme.conf
     test -s $login/Main.qml
     grep -q 'Background {' $login/Main.qml
+    for piece in Brand Face Field; do
+      test -s $login/$piece.qml
+      test -s $shell/contents/lockscreen/$piece.qml
+    done
   ''

@@ -41,9 +41,16 @@
       # weather request fails and the sky draws without it, as it does offline.
       time.timeZone = "Europe/Lisbon";
 
+      # The screen locks when the test says so, not after five minutes
+      # without a hand on it: a screen that locked by itself while the plain
+      # system ran kept Plasma's own lock screen up for the rest of the test,
+      # and the picture of "the lock screen" was a picture of that.
+      tlonix.desktop.settings.kscreenlockerrc.Daemon.Autolock = false;
+
       # The same machine with the look taken out again (Plasma kept), to
       # check that leaving is clean.
       specialisation.plain.configuration = {
+        environment.etc."xdg/kscreenlockerrc".text = "[Daemon]\nAutolock=false\n";
         tlonix.look.enable = lib.mkForce false;
         services.desktopManager.plasma6.enable = true;
         services.displayManager.sddm.enable = true;
@@ -150,7 +157,7 @@
 
       with subtest("the sky is the wallpaper, and it is drawing"):
           machine.wait_until_succeeds(
-              "grep -q '^wallpaperplugin=${id}$' /home/alice/.config/plasma-org.kde.plasma.desktop-appletsrc",
+              "grep -q '^wallpaperplugin=${id}$' /home/alice/.config/plasma-com.tlonix.shell-appletsrc",
               timeout=300,
           )
           machine.wait_until_succeeds("journalctl -b --no-pager | grep -q 'Tlonix Sky: the shader is running'", timeout=300)
@@ -188,7 +195,7 @@
           machine.succeed("grep -qx 'NAME=Tlonix' /etc/os-release")
           assert machine.succeed("grep ^ID= /etc/os-release").strip() == "ID=nixos"
           machine.succeed("${asAlice "kpackagetool6 --type Plasma/Wallpaper --list --global | grep com.tlonix.sky"}")
-          machine.succeed("${asAlice "grep wallpaperplugin ~/.config/plasma-org.kde.plasma.desktop-appletsrc | grep com.tlonix.sky"}")
+          machine.succeed("${asAlice "grep wallpaperplugin ~/.config/plasma-com.tlonix.shell-appletsrc | grep com.tlonix.sky"}")
           machine.succeed("${asAlice "journalctl --user -b | grep -F \\\"Tlonix Sky: the shader is running\\\""}")
           machine.succeed("${asAlice "systemctl --user list-timers tlonix-look.timer | grep tlonix-look.service"}")
           machine.succeed("${asAlice "journalctl --user -b -u tlonix-look.service | grep -E \\\"Tlonix(Day|Night)\\\""}")
@@ -269,17 +276,22 @@
               print(f"only one resolution offered ({sizes}): nothing to try")
 
       with subtest("the desktop a new person starts with: one small panel, and pictures of it"):
-          applets = "/home/alice/.config/plasma-org.kde.plasma.desktop-appletsrc"
+          applets = "/home/alice/.config/plasma-com.tlonix.shell-appletsrc"
           machine.succeed("${asAlice "kreadconfig6 --file kdeglobals --group KDE --key LookAndFeelPackage"} | grep -qx com.tlonix.desktop")
           machine.succeed("${asAlice "kreadconfig6 --file kdeglobals --group Icons --key Theme"} | grep -qx tlonix")
           machine.succeed("test -s /run/current-system/sw/share/icons/tlonix/places/scalable/folder.svg")
           machine.succeed("test -s /run/current-system/sw/share/icons/tlonix/apps/scalable/tlonix-virgil.svg")
+          machine.succeed("test -s /run/current-system/sw/share/icons/tlonix/apps/scalable/tlonix-music.svg")
           machine.succeed("test -s /run/current-system/sw/share/icons/tlonix/apps/scalable/tlonix-emblem.svg")
+          machine.succeed("test -s /run/current-system/sw/share/plasma/shells/com.tlonix.shell/contents/lockscreen/Face.qml")
+          machine.succeed("${asAlice "kreadconfig6 --file plasmashellrc --group Shell --key ShellPackage"} | grep -qx com.tlonix.shell")
+          machine.succeed("command -v tlonix-music && test -s /run/current-system/sw/share/applications/tlonix-music.desktop")
           machine.succeed(f"test $(grep -c '^plugin=org.kde.panel$' {applets}) = 1")
           for widget in ["kickoff", "icontasks", "systemtray", "digitalclock"]:
               machine.succeed(f"grep -q '^plugin=org.kde.plasma.{widget}$' {applets}")
           machine.fail(f"grep -q '^plugin=org.kde.plasma.pager$' {applets}")
           machine.succeed(f"grep -q '^launchers=.*applications:tlonix-guide.desktop' {applets}")
+          machine.succeed(f"grep -q '^launchers=.*applications:tlonix-music.desktop' {applets}")
           machine.succeed("${asAlice "kreadconfig6 --file kwinrc --group org.kde.kdecoration2 --key ButtonsOnRight"} | grep -qx IAX")
           # By night, then by day; afterwards the real Sun decides again.
           print(machine.succeed("${asAlice "tlonix-look --at 2026-12-20T23:00"}"))
@@ -353,7 +365,7 @@
           # "Take me to another world": Virgil's mood, the next World after the one shown.
           machine.succeed("logger another-world")
           machine.succeed("${asAlice "tlonix-guide mood another-world"}")
-          machine.wait_until_succeeds(since("another-world", "Tlonix Sky: from babel to cathedral (a cross-fade"), timeout=120)
+          machine.wait_until_succeeds(since("another-world", "Tlonix Sky: from babel to brutalist (a cross-fade"), timeout=120)
           machine.sleep(3)
           # A World that is not one is refused, and says which there are.
           machine.fail("${asAlice "tlonix-sky world nowhere"}")
@@ -431,7 +443,7 @@
       with subtest("leaving: one command gives a person's desktop back to Plasma, then the look can go"):
           print(machine.succeed("${asAliceBlind "tlonix-look --leave"}"))
           machine.wait_until_succeeds(
-              "! grep -q '^wallpaperplugin=${id}$' /home/alice/.config/plasma-org.kde.plasma.desktop-appletsrc", timeout=60
+              "! grep -q '^wallpaperplugin=${id}$' /home/alice/.config/plasma-com.tlonix.shell-appletsrc", timeout=60
           )
           machine.wait_until_succeeds("grep -q '^ColorScheme=BreezeLight$' /home/alice/.config/kdeglobals", timeout=60)
           machine.wait_until_succeeds("grep -q '^name=default$' /home/alice/.config/plasmarc", timeout=60)
@@ -449,6 +461,7 @@
           machine.screenshot("after-leaving")
 
       with subtest("only the sky: on a Plasma without Tlonix's look, the installer installs, selects and removes it"):
+          # (This system has Plasma's own shell, so the panels are in its file.)
           home = "/home/alice/.local/share/plasma/wallpapers/${id}"
           print(machine.succeed("${asAlice "tlonix-install-sky"}"))
           machine.succeed(f"test -s {home}/metadata.json && test -s {home}/contents/shaders/sky.frag.qsb")
@@ -473,7 +486,7 @@
           machine.sleep(10)
           print(machine.succeed("${asAlice "tlonix-look --join"}"))
           machine.wait_until_succeeds(
-              "grep -q '^wallpaperplugin=${id}$' /home/alice/.config/plasma-org.kde.plasma.desktop-appletsrc", timeout=60
+              "grep -q '^wallpaperplugin=${id}$' /home/alice/.config/plasma-com.tlonix.shell-appletsrc", timeout=60
           )
           machine.wait_until_succeeds(f"grep -q '^ColorScheme={scheme}$' /home/alice/.config/kdeglobals", timeout=60)
 
@@ -486,6 +499,9 @@
           # from it: every file is inside the folder, links followed.
           shell = "/run/current-system/sw/share/plasma/shells/org.kde.plasma.desktop"
           machine.succeed(f"test -s {shell}/contents/lockscreen/LockScreen.qml")
+          # Ours is a folder of its own, of files alone.
+          ours = "/run/current-system/sw/share/plasma/shells/com.tlonix.shell"
+          assert machine.succeed(f"real=$(readlink -f {ours}); find -L {ours} -type f -exec readlink -f {{}} + | grep -v \"^$real/\" || true").strip() == ""
           outside = machine.succeed(
               f"real=$(readlink -f {shell}); find -L {shell} -type f -exec readlink -f {{}} + | grep -v \"^$real/\" || true"
           )
@@ -496,7 +512,7 @@
           )
           assert shared.strip() == "", shared
 
-      with subtest("the screen locks with Plasma's own lock screen, and alice's password opens it"):
+      with subtest("the screen locks with Tlonix's locked screen, and alice's password opens it"):
           session = machine.succeed("loginctl show-user alice -p Display --value").strip()
           assert session, "alice has no graphical session"
           machine.succeed(f"loginctl lock-session {session}")
@@ -506,6 +522,14 @@
           machine.sleep(20)
           said = machine.succeed("journalctl -b --no-pager | grep -e 'falling back to built-in locker' -e 'Path traversal attempt' -e 'Failed to load lockscreen' || true")
           assert said.strip() == "", said
+          # It is Tlonix's: the greeter was started here, for this lock, and
+          # read nothing out of Plasma's own shell.
+          greeter = machine.succeed("pgrep -u alice -f kscreenlocker_greet | head -1").strip()
+          stock = machine.succeed(f"journalctl -b --no-pager _PID={greeter} | grep -c 'shells/org.kde.plasma.desktop/contents/lockscreen' || true").strip()
+          assert stock == "0", f"the lock screen came from Plasma's shell ({stock} lines)"
+          machine.succeed(f"ls -l /proc/{greeter}/cwd >/dev/null")
+          print(machine.succeed(f"journalctl -b --no-pager _PID={greeter} | grep -i -e qml -e lockscreen | tail -20 | cut -c1-260 || true"))
+          machine.screenshot("lock-screen-resting")
           # A key first: the lock screen shows only the clock until then.
           machine.send_key("shift")
           machine.sleep(3)

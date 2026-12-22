@@ -23,10 +23,11 @@ kickoff.writeConfig("icon", "tlonix-emblem");
 const tasks = panel.addWidget("org.kde.plasma.icontasks");
 tasks.currentConfigGroup = ["General"];
 tasks.writeConfig("launchers", [
+    "applications:tlonix-guide.desktop",
     "preferred://browser",
     "preferred://filemanager",
     "applications:tlonix-terminal.desktop",
-    "applications:tlonix-guide.desktop",
+    "applications:tlonix-music.desktop",
 ]);
 
 panel.addWidget("org.kde.plasma.marginsseparator");

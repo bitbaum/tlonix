@@ -621,7 +621,7 @@ commands on the left are the ones to type on a machine that runs Tlonix; the
 | --- | --- | --- |
 | It is Tlonix | `grep VARIANT /etc/os-release` | `desktop`, `becomes` |
 | The sky is installed | `kpackagetool6 --type Plasma/Wallpaper --list --global \| grep com.tlonix.sky` | `desktop` |
-| The sky is your wallpaper | `grep wallpaperplugin ~/.config/plasma-org.kde.plasma.desktop-appletsrc` | `desktop`, `becomes` |
+| The sky is your wallpaper | `grep wallpaperplugin ~/.config/plasma-com.tlonix.shell-appletsrc` | `desktop`, `becomes` |
 | Its shader is running | `journalctl --user -b \| grep "Tlonix Sky"` | `desktop`, `becomes` |
 | The timer exists and ran | `systemctl --user list-timers tlonix-look.timer` | `desktop` |
 | What the sun decided, and why | `tlonix-look --dry-run`, `journalctl --user -b -u tlonix-look.service` | `desktop`, `look` |
@@ -751,6 +751,16 @@ image's files, the module or the template change, and every night.
   into another package's folder any more: the check `own-folders` reads our
   packages for it, and the `desktop` test locks the screen, reads the
   journal for both messages and unlocks with the password.
+- **The locked screen and the login are Tlonix's own, and the shell is a
+  copy.** Plasma 6 takes its locked screen from its shell package and from
+  nowhere else, so Tlonix installs `com.tlonix.shell`: Plasma's desktop
+  shell copied when the package is built, with our locked screen in it, and
+  names it in `plasmashellrc`. What follows from that: Plasma files a
+  person's panels under the shell's name
+  (`~/.config/plasma-com.tlonix.shell-appletsrc`), so theirs are copied
+  across once before the desktop starts; and the copy is of the Plasma this
+  system was built with, so it moves with every update. The login no longer
+  copies Breeze's and has no on-screen keyboard yet.
 - **The image has met no real computer.** It is started and installed in
   virtual machines, under UEFI, with Secure Boot off. It is not signed, and
   an installed system is not either, so Secure Boot has to stay off.

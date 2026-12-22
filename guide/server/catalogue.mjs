@@ -54,7 +54,8 @@ export function validate(s, value, options) {
     }
     case "choice": {
       const list = s.options || options || [];
-      const hit = list.find((o) => o.value === value || String(o.value) === String(value) || o.label?.toLowerCase?.() === String(value).toLowerCase());
+      const raw = typeof value === "string" && s.aliases?.[value.toLowerCase()] ? s.aliases[value.toLowerCase()] : value;
+      const hit = list.find((o) => o.value === raw || String(o.value) === String(raw) || o.label?.toLowerCase?.() === String(raw).toLowerCase());
       if (!hit) fail(`is one of: ${list.slice(0, 12).map((o) => o.label ?? o.value).join(", ")}`);
       return hit.value;
     }
@@ -69,7 +70,9 @@ export function validate(s, value, options) {
     case "info":
       return fail("can only be read");
     case "package": {
-      if (typeof value !== "string" || !new RegExp(s.pattern).test(value)) fail("is a package name from nixpkgs, like vlc");
+      if (typeof value !== "string" || !new RegExp(s.pattern).test(value) || value.includes("..") || value.endsWith(".")) {
+        fail("is a package name from nixpkgs, like vlc or kdePackages.kdenlive");
+      }
       return value;
     }
     default:

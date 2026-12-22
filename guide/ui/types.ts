@@ -30,7 +30,7 @@ export type Mood = { id: string; name: string; synonyms: string[]; say: string }
 
 export type Proposal = {
   id: string;
-  kind: "install" | "timezone" | "language" | "chargeLimit" | "localModel";
+  kind: "install" | "timezone" | "language" | "chargeLimit" | "terminal" | "localModel" | "edit" | "undo";
   value: string;
   status: "proposed" | "building" | "built" | "failed" | "switching" | "switched" | "refused" | "cancelled";
   sentence: string;
@@ -39,7 +39,14 @@ export type Proposal = {
   progress?: string;
   closure?: string[];
   otherChanges?: number;
+  files?: string[];
+  risk?: { level: "ordinary" | "careful" | "data"; why?: string };
 };
 
 export type Recent = { commit: string; at: number; text: string; undoable: boolean };
 export type Group = { id: string; name: string };
+
+/** Something Virgil noticed and offers to look into: one line, and the words it would act on. */
+export type Offer = { id: string; text: string; ask: string; open?: "apps" };
+export type App = { attr: string; name: string; summary: string; installed: boolean };
+export type Shelf = { id: string; title: string; apps: App[] };

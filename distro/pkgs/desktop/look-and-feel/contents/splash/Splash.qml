@@ -7,7 +7,7 @@ import org.kde.kirigami as Kirigami
 
 Rectangle {
     id: root
-    color: "#0b0d12"
+    color: "#0b0b0e"
 
     property int stage
     onStageChanged: {

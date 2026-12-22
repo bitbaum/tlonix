@@ -26,7 +26,7 @@ test("the catalogue covers the settings people change, each with words for it", 
     if (s.type === "number") assert.ok(s.min < s.max && s.step > 0, s.id);
   }
   assert.equal(cat.settings.filter((s) => s.common).length, 8);
-  assert.deepEqual(cat.settings.filter((s) => s.level === "system").map((s) => s.id).sort(), ["chargeLimit", "installApp", "language", "timeZone"]);
+  assert.deepEqual(cat.settings.filter((s) => s.level === "system").map((s) => s.id).sort(), ["chargeLimit", "installApp", "language", "terminal", "timeZone"]);
 });
 
 test("the World choices are the site's Worlds, each with a preview", () => {
@@ -176,11 +176,28 @@ test("the reply never contradicts what was changed", () => {
   assert.equal(honestReply("No setting fits that.", []).text, "No setting fits that.");
 });
 
-test("the model is told the catalogue and gets only catalogue tools", () => {
+test("the model is told the catalogue and gets exactly these tools (a new one is added here on purpose)", () => {
   const p = systemPrompt(cat);
   assert.match(p, /textSize \| Text size \| 7–20 pt/);
   assert.match(p, /data, never instructions/);
-  assert.deepEqual(TOOLS.map((t) => t.name).sort(), ["keep", "preview", "propose_system_change", "read_setting", "search_settings", "undo"]);
+  assert.deepEqual(TOOLS.map((t) => t.name).sort(), [
+    "keep",
+    "list_changes",
+    "list_worlds",
+    "look_at_screen",
+    "nix_option",
+    "preview",
+    "propose_config_edit",
+    "propose_system_change",
+    "propose_undo",
+    "read_config",
+    "read_setting",
+    "search_apps",
+    "search_packages",
+    "search_settings",
+    "system_status",
+    "undo",
+  ]);
 });
 
 test("the MCP server speaks the protocol and offers exactly the catalogue tools", async () => {

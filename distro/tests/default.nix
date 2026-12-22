@@ -287,6 +287,8 @@ in
     # Virgil comes with the look, as each person's own service, and goes with one line.
     assert plain.systemd.user.services ? tlonix-guide;
     assert plain.systemd.user.services.tlonix-guide.environment.TLONIX_GUIDE_SETTINGS == "user";
+    assert plain.systemd.user.services.tlonix-guide.environment.TLONIX_GUIDE_SHORTCUT == "Meta+Space";
+    assert plain.systemd.user.services.tlonix-guide.environment.TLONIX_GUIDE_ALT_SHORTCUT == "Ctrl+.";
     assert plain.systemd.user.services.tlonix-guide.environment.TLONIX_GUIDE_PROVIDER == "auto";
     assert !(plain.systemd.user.services.tlonix-guide.environment ? TLONIX_GUIDE_OLLAMA_MODEL);
     assert !(bare.systemd.user.services ? tlonix-guide);
@@ -633,8 +635,9 @@ in
   # folders; when two Nix packages install into one, NixOS puts the folder
   # together out of links, and Plasma refuses to load a file that a link
   # leads out of the folder. A script of ours in Plasma's shell package did
-  # that to the lock screen. So: nothing under share/plasma/shells at all,
-  # and every package of that kind we install carries our own name.
+  # that to the lock screen. So: nothing inside Plasma's own shell folder,
+  # and every package of that kind we install carries our own name (the
+  # shell with Tlonix's locked screen is com.tlonix.shell).
   own-folders =
     pkgs.runCommand "tlonix-own-folders"
       {
@@ -650,8 +653,14 @@ in
       ''
         echo "Folders of Plasma's kind that Tlonix's packages install:" > $out
         for package in $ours; do
-          if [ -e $package/share/plasma/shells ]; then
-            echo "$package installs into Plasma's shell: $(find $package/share/plasma/shells -type f | head -3)"
+          # A shell of our own is a folder of its own; a file put into
+          # Plasma's shell is what broke the lock screen.
+          if [ -e $package/share/plasma/shells/org.kde.plasma.desktop ]; then
+            echo "$package installs into Plasma's shell: $(find $package/share/plasma/shells/org.kde.plasma.desktop -type f | head -3)"
+            exit 1
+          fi
+          if [ -n "$(find $package/share/plasma/shells -type l 2>/dev/null)" ]; then
+            echo "$package has links in its shell, which Plasma refuses to follow"
             exit 1
           fi
           for kind in $package/share/plasma/* $package/share/kwin/* $package/share/kpackage/* $package/share/sddm/themes $package/share/ksplash/Themes; do

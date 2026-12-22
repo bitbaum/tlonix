@@ -54,7 +54,14 @@ rl.on("line", async (line) => {
       send({ jsonrpc: "2.0", id, result: { tools: TOOLS } });
     } else if (method === "tools/call") {
       const r = await callService(params.name, params.arguments || {});
-      send({ jsonrpc: "2.0", id, result: { content: [{ type: "text", text: JSON.stringify(r.result ?? { error: r.error }) }], isError: Boolean(r.error) } });
+      // A picture (look_at_screen) goes to the model as an image, the rest as text.
+      const out = r.result ?? { error: r.error };
+      const content = [];
+      if (out?.image) {
+        const { image, ...rest } = out;
+        content.push({ type: "image", data: image.data, mimeType: image.mimeType }, { type: "text", text: JSON.stringify(rest) });
+      } else content.push({ type: "text", text: JSON.stringify(out) });
+      send({ jsonrpc: "2.0", id, result: { content, isError: Boolean(r.error) } });
     } else if (method === "ping") {
       send({ jsonrpc: "2.0", id, result: {} });
     } else {

@@ -52,6 +52,18 @@ jobs:
         run: npm run typecheck
       - name: Build the window
         run: npm run build
+      # The window in every state it has, measured (one line when idle, exactly
+      # as tall as its content, the shadow never cut off) and photographed.
+      - name: Measure and photograph the window
+        run: npm run pictures
+      - name: Keep the pictures
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: window
+          path: guide/pictures/
+          if-no-files-found: ignore
+          retention-days: 14
 
   nix:
     runs-on: ubuntu-latest

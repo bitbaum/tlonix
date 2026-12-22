@@ -11,7 +11,7 @@
 // executes them and checks every reply (model/honest.mjs).
 
 import { keyringKey } from "./anthropic.mjs";
-import { TOOLS } from "./tools.mjs";
+import { asText, TOOLS } from "./tools.mjs";
 
 const LOOPBACK = /^https?:\/\/(127\.0\.0\.1|localhost|\[::1\])(?::\d+)?(\/|$)/i;
 
@@ -158,7 +158,7 @@ export class OpenAiCompat {
           } catch (e) {
             out = { error: e.message };
           }
-          messages.push({ role: "tool", tool_call_id: call.id, content: JSON.stringify(out) });
+          messages.push({ role: "tool", tool_call_id: call.id, content: asText(out) });
         }
       }
       this.history.push({ role: "user", content: text }, { role: "assistant", content: said || "Done." });

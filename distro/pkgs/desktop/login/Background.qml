@@ -15,7 +15,7 @@ FocusScope {
 
     Rectangle {
         anchors.fill: parent
-        color: "#0b0d12"
+        color: "#040405"
     }
     Place { id: place }
     Sky {

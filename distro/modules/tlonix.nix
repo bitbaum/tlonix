@@ -158,6 +158,39 @@ let
     ];
   };
 
+  musicLauncher = pkgs.writeShellScriptBin "tlonix-music" ''
+    url="https://tlonix.orangecat.ch/music.html"
+    for browser in chromium google-chrome brave vivaldi; do
+      if command -v "$browser" >/dev/null 2>&1; then
+        exec "$browser" --app="$url" "$@"
+      fi
+    done
+    exec ${pkgs.xdg-utils}/bin/xdg-open "$url"
+  '';
+
+  musicDesktopItem = pkgs.makeDesktopItem {
+    name = "tlonix-music";
+    desktopName = "Listening Room";
+    genericName = "Tlonix music";
+    comment = "Open the Tlonix Listening Room";
+    exec = lib.getExe musicLauncher;
+    icon = "tlonix-music";
+    categories = [
+      "AudioVideo"
+      "Audio"
+      "Music"
+    ];
+    keywords = [
+      "music"
+      "listening"
+      "room"
+      "audio"
+      "sound"
+      "radio"
+      "tlonix"
+    ];
+  };
+
   kittyDefaultConf = ''
     # Tlonix default Kitty configuration (/etc/xdg/kitty/kitty.conf).
     # Create ~/.config/kitty/kitty.conf to override any setting.
@@ -243,12 +276,14 @@ in
         "wezterm"
         "konsole"
       ];
-      default = "kitty-zellij";
+      default = systemSettings.terminal or "kitty-zellij";
+      defaultText = lib.literalExpression ''"kitty-zellij" (or whatever Virgil wrote to tlonix.json)'';
       description = ''
         The terminal pinned to the Tlonix dock and set as the desktop default.
         "kitty-zellij" installs Kitty, Zellij, and Starship with Tlonix dark
         moon-gold defaults under /etc/xdg (override in ~/.config). Switch to
-        "ghostty", "alacritty", "wezterm", or "konsole" in one line.
+        "ghostty", "alacritty", "wezterm", or "konsole" in one line or by
+        asking Virgil.
       '';
     };
 
@@ -362,7 +397,13 @@ in
       shortcut = lib.mkOption {
         type = lib.types.str;
         default = "Meta+Space";
-        description = "The keys that open and close Virgil's window.";
+        description = "The primary keys that open and close Virgil's window.";
+      };
+
+      altShortcut = lib.mkOption {
+        type = lib.types.str;
+        default = "Ctrl+.";
+        description = "A second global shortcut that opens and closes Virgil from anywhere, matching the web guide hotkey. Set to \"\" to disable.";
       };
 
       provider = {
@@ -591,13 +632,15 @@ in
           your zone (for example "Europe/Lisbon"), or tlonix.sky.location.
         '';
 
-        # The wallpaper, the colour schemes, the desktop, and the configured
-        # terminal; all found through /run/current-system/sw.
+        # The wallpaper, the colour schemes, the desktop, the Listening Room
+        # launcher, and the configured terminal; all found through /run/current-system/sw.
         environment.systemPackages = [
           sky
           look
           desktop
           terminalDesktopItem
+          musicLauncher
+          musicDesktopItem
         ]
         ++ terminalPackages;
 
@@ -614,6 +657,9 @@ in
           # buttons everybody looks for. Nothing on the left.
           kwinrc."org.kde.kdecoration2".ButtonsOnLeft = lib.mkDefault "";
           kwinrc."org.kde.kdecoration2".ButtonsOnRight = lib.mkDefault "IAX";
+          # Plasma takes its locked screen from its shell, so the shell is
+          # ours: Plasma's own, with Tlonix's locked screen in it.
+          plasmashellrc.Shell.ShellPackage = lib.mkDefault desktop.shellId;
           # The locked screen shows the sky too.
           kscreenlockerrc.Greeter.WallpaperPlugin = lib.mkDefault sky.pluginId;
         };
@@ -621,6 +667,17 @@ in
           lib.mapAttrs' (
             file: groups: lib.nameValuePair "xdg/${file}" { text = kconfig groups; }
           ) (lib.filterAttrs (_: groups: kconfig groups != "") cfg.desktop.settings)
+          // {
+            # Plasma keeps a person's panels in a file named after the shell.
+            # So that nobody's panels start over the day the shell becomes
+            # ours, theirs are carried across once, before the desktop starts.
+            "xdg/plasma-workspace/env/tlonix-shell.sh".text = ''
+              c="''${XDG_CONFIG_HOME:-$HOME/.config}"
+              if [ ! -e "$c/plasma-${desktop.shellId}-appletsrc" ] && [ -e "$c/plasma-org.kde.plasma.desktop-appletsrc" ]; then
+                cp "$c/plasma-org.kde.plasma.desktop-appletsrc" "$c/plasma-${desktop.shellId}-appletsrc"
+              fi
+            '';
+          }
           // lib.optionalAttrs (cfg.terminal == "kitty-zellij") {
             "xdg/kitty/kitty.conf".text = kittyDefaultConf;
           }
@@ -628,7 +685,13 @@ in
             "xdg/zellij/config.kdl".text = zellijDefaultConf;
           };
 
-        # The login: Breeze's, in front of the sky. (900: stronger than
+        # The faces the locked screen, the login and Virgil are set in.
+        fonts.packages = [
+          pkgs.inter
+          pkgs.cormorant
+        ];
+
+        # The login: Tlonix's own, in front of the sky. (900: stronger than
         # Plasma's default "breeze", weaker than your own line.)
         services.displayManager.sddm.theme = lib.mkOverride 900 "${desktop}/share/sddm/themes/${desktop.loginTheme}";
 
@@ -712,6 +775,7 @@ in
             TLONIX_GUIDE_HOST = cfg.guide.flake.host;
             TLONIX_GUIDE_SETTINGS = "user";
             TLONIX_GUIDE_SHORTCUT = cfg.guide.shortcut;
+            TLONIX_GUIDE_ALT_SHORTCUT = cfg.guide.altShortcut;
             TLONIX_GUIDE_PROVIDER = cfg.guide.provider.kind;
             TLONIX_GUIDE_LOCAL_MODEL = cfg.ai.local.model;
             TLONIX_GUIDE_WELCOME_ON_START = "1";

@@ -25,6 +25,7 @@
 //   TLONIX_GUIDE_PORT      default 7717
 //   TLONIX_GUIDE_SHELL     the window program (default: the bundled Qt shell)
 //   TLONIX_GUIDE_WHISPER_MODEL  a whisper.cpp model file; voice is off without it
+//   TLONIX_GUIDE_SCREEN    0: the model may never look at the screen (default: on request)
 
 import { EventEmitter } from "node:events";
 import { randomBytes } from "node:crypto";
@@ -41,6 +42,9 @@ import { call, sessionBus } from "./dbus.mjs";
 import { makeServer, multipartPart, readBody, readJson, sse } from "./http.mjs";
 import { detectOpenAiEnv } from "./model/openai-compat.mjs";
 import { makeProvider } from "./model/provider.mjs";
+import { systemStatus } from "./inspect.mjs";
+import { appOffer, offerSource } from "./offers.mjs";
+import { searchApps, shelves } from "./apps.mjs";
 import { applyMood, loadMoods, publicMoods } from "./moods.mjs";
 import { match } from "../shared/match.mjs";
 import { confidentMood, LEVEL_STEP, matchMoods } from "../shared/moods.mjs";
@@ -159,7 +163,7 @@ async function serve() {
   const provider = makeProvider(kind, {
     model: env.TLONIX_GUIDE_MODEL || undefined,
     systemPrompt: systemPrompt(catalogue, moods),
-    runTool: (name, args) => runTool(name, args || {}, { state, system, catalogue, moods }),
+    runTool: (name, args) => runTool(name, args || {}, toolCtx()),
     openai,
     ollama: env.TLONIX_GUIDE_OLLAMA_MODEL
       ? {
@@ -195,6 +199,7 @@ async function serve() {
   let shell = null;
   let visible = false;
   let pinned = false;
+  let shooting = false;
   let openedAt = 0;
   const shellCmd = env.TLONIX_GUIDE_SHELL || null;
   const url = `http://127.0.0.1:${PORT}/#t=${token}`;
@@ -221,6 +226,8 @@ async function serve() {
 
   async function onHidden() {
     visible = false;
+    // Out of the way for a screenshot is not closed: nothing is kept.
+    if (shooting) return;
     // What you see is what you keep: closing the window keeps the previews.
     if (state.pending.size) await state.keep().catch((e) => log(`keep on close: ${e.message}`));
   }
@@ -238,9 +245,13 @@ async function serve() {
     return { visible: true };
   }
 
-  // ── KWin: the shortcut and the window's place, as a script loaded at run time
+  // ── KWin: the shortcuts and the window's place, as a script loaded at run time
   async function loadKwinScript() {
-    const src = (await readFile(join(root, "shell/kwin-guide.js"), "utf8")).replace("@@SHORTCUT@@", env.TLONIX_GUIDE_SHORTCUT || "Meta+Space");
+    const primaryShortcut = env.TLONIX_GUIDE_SHORTCUT || "Meta+Space";
+    const altShortcut = env.TLONIX_GUIDE_ALT_SHORTCUT ?? "Ctrl+.";
+    const src = (await readFile(join(root, "shell/kwin-guide.js"), "utf8"))
+      .replaceAll("@@SHORTCUT@@", primaryShortcut)
+      .replaceAll("@@ALT_SHORTCUT@@", altShortcut);
     const file = join(runtimeDir, "kwin-guide.js");
     await writeFile(file, src);
     const S = ["org.kde.KWin", "/Scripting", "org.kde.kwin.Scripting"];
@@ -251,7 +262,7 @@ async function serve() {
       await call("org.kde.KWin", path, "org.kde.kwin.Script", "run").catch(() =>
         call("org.kde.KWin", "/Scripting", "org.kde.kwin.Scripting", "start"),
       );
-      log(`KWin script loaded (${env.TLONIX_GUIDE_SHORTCUT || "Meta+Space"})`);
+      log(`KWin script loaded (${[primaryShortcut, altShortcut].filter(Boolean).join(", ")})`);
     } catch (e) {
       log(`KWin script: ${e.message}`);
     }
@@ -273,6 +284,37 @@ async function serve() {
     await bus.requestName("com.tlonix.Guide", 0);
     bus.export("/com/tlonix/Guide", new GuideIface("com.tlonix.Guide"));
   }
+
+  // What the model may see of the screen: only on request, Virgil's own window
+  // out of the way for the moment of the shot, and the window told it happened.
+  const screen = {
+    enabled: env.TLONIX_GUIDE_SCREEN !== "0",
+    dir: join(runtimeDir, "screen"),
+    told: (what) => events.emit("looked", { what, at: Date.now() }),
+    hide: async () => {
+      if (!visible) return;
+      shooting = true;
+      tell("hide");
+    },
+    show: async () => {
+      if (!shooting) return;
+      tell("show");
+      visible = true;
+      setTimeout(() => (shooting = false), 500);
+    },
+  };
+  const toolCtx = () => ({ state, system, catalogue, moods, screen });
+  const offers = offerSource(() => systemStatus());
+
+  // A build that finishes while the window is away says so once, through the
+  // desktop's own notifications: the person asked, and should not have to watch.
+  const told = new Set();
+  events.on("system", (p) => {
+    if (p.status !== "built" || visible || told.has(p.id)) return;
+    told.add(p.id);
+    const how = env.TLONIX_GUIDE_SHORTCUT || "Meta+Space";
+    call("org.freedesktop.Notifications", "/org/freedesktop/Notifications", "org.freedesktop.Notifications", "Notify", "susssasa{sv}i", ["Virgil", 0, "tlonix-guide", "Ready for your approval", `${p.sentence} Press ${how}.`, [], {}, 12000]).catch((e) => log(`notification: ${e.message}`));
+  });
 
   // ── routes ──
   const values = async (ids) => {
@@ -303,6 +345,15 @@ async function serve() {
       canTurnOnLocal: Boolean(env.TLONIX_GUIDE_SYSTEM_FILE && env.TLONIX_GUIDE_LOCAL_MODEL),
       welcome: !(await welcomed()),
     }),
+    "GET /api/offers": async () => ({ offers: [...(await offers()), ...appOffer(await system.installed())] }),
+    // The shelves of apps, or with ?q= the few that the words name.
+    "GET /api/apps": async (req, res, u) => {
+      const installed = await system.installed();
+      const q = (u.searchParams.get("q") || "").slice(0, 80);
+      if (!q) return { shelves: shelves(installed) };
+      const have = new Set(installed);
+      return { apps: searchApps(q, { limit: 3 }).map((a) => ({ ...a, installed: have.has(a.attr) })) };
+    },
     "POST /api/welcome/dismiss": async () => {
       await mkdir(stateDir, { recursive: true });
       await writeFile(welcomeFile, `${new Date().toISOString()}\n`);
@@ -417,7 +468,7 @@ async function serve() {
     "POST /api/system/cancel": async (req) => system.cancel(String((await readJson(req)).id)),
     "GET /api/events": (req, res) => {
       const send = sse(res);
-      const fns = ["pending", "recent", "system", "values"].map((ev) => {
+      const fns = ["pending", "recent", "system", "values", "looked"].map((ev) => {
         const fn = (data) => send(ev, data);
         events.on(ev, fn);
         return [ev, fn];
@@ -440,7 +491,7 @@ async function serve() {
     "POST /mcp/call": async (req) => {
       const { name, args } = await readJson(req);
       try {
-        return { result: await runTool(name, args || {}, { state, system, catalogue, moods }) };
+        return { result: await runTool(name, args || {}, toolCtx()) };
       } catch (e) {
         return { error: e.message };
       }

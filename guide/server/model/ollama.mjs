@@ -14,7 +14,7 @@
 
 import { readdir, readFile } from "node:fs/promises";
 import { join } from "node:path";
-import { TOOLS } from "./tools.mjs";
+import { asText, COMPACT_TOOLS } from "./tools.mjs";
 
 const NUDGE = "That changed nothing yet. Call preview now for my wish.";
 // Only "no setting fits" is an answer; a small model's reflexive "I can't assist" is asked once more.
@@ -26,7 +26,7 @@ const CHANGES = new Set(["preview", "propose_system_change", "undo", "keep"]);
 // to ramble is cut off instead of keeping the processor busy for a minute.
 const OPTIONS = { temperature: 0, num_ctx: 4096, num_predict: 96 };
 
-const asFunctions = () => TOOLS.map((t) => ({ type: "function", function: { name: t.name, description: t.description, parameters: t.inputSchema } }));
+const asFunctions = () => COMPACT_TOOLS.map((t) => ({ type: "function", function: { name: t.name, description: t.description, parameters: t.inputSchema } }));
 
 /** On mains power (or a desktop with no battery): stay loaded. On battery: let go after ten minutes. */
 export async function onMains(dir = "/sys/class/power_supply") {
@@ -173,7 +173,7 @@ export class Ollama {
             failed = true;
             result = { error: e.message };
           }
-          messages.push({ role: "tool", content: JSON.stringify(result), tool_name: name });
+          messages.push({ role: "tool", content: asText(result), tool_name: name });
         }
         // The change is the answer; the window says exactly what it was.
         if (changed && !failed) break;

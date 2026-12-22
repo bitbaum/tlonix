@@ -18,6 +18,7 @@ import { drivers } from "../server/drivers.mjs";
 import { State } from "../server/state.mjs";
 import { STAGED_SWITCH, SystemChanges } from "../server/system.mjs";
 import { loadCatalogue } from "../server/catalogue.mjs";
+import { TOOLS } from "../server/model/tools.mjs";
 
 function serve(handler) {
   return new Promise((resolve) => {
@@ -57,8 +58,8 @@ test("Ollama: streams, calls the catalogue's tools, and is answered with their r
   assert.deepEqual(ran, [["preview", { changes: [{ id: "textSize", value: 12 }] }]]);
   assert.deepEqual(events[0], { type: "tool", name: "preview", input: { changes: [{ id: "textSize", value: 12 }] } });
   assert.ok(r.firstTool >= 0);
-  // The same six tools, no thinking, the system prompt first, the tool's result handed back.
-  assert.deepEqual(seen[0].tools.map((t) => t.function.name).sort(), ["keep", "preview", "propose_system_change", "read_setting", "search_settings", "undo"]);
+  // The same catalogue tools, no thinking, the system prompt first, the tool's result handed back.
+  assert.deepEqual(seen[0].tools.map((t) => t.function.name).sort(), ["keep", "list_worlds", "preview", "propose_system_change", "read_setting", "search_apps", "search_settings", "undo"]);
   assert.equal(seen[0].think, false);
   assert.equal(seen[0].messages[0].content, "SYSTEM");
   assert.equal(seen[0].keep_alive, -1, "on mains power the model stays loaded");
@@ -108,7 +109,7 @@ test("your own key: the API is called only with it, with the same tools", async 
   srv.close();
   assert.equal(r.text, "A softer evening.");
   assert.equal(calls[0].key, "k-123");
-  assert.equal(calls[0].body.tools.length, 6);
+  assert.equal(calls[0].body.tools.length, TOOLS.length);
   assert.equal(calls[1].body.messages.at(-1).content[0].type, "tool_result");
   assert.deepEqual(events[0], { type: "tool", name: "preview", input: { changes: [{ id: "nightLight", value: true }] } });
 });
@@ -142,7 +143,7 @@ test("OpenAiCompat: calls tools and answers via any OpenAI-compatible endpoint",
   assert.equal(r.ok, true);
   assert.equal(r.text, "Warmer evening light enabled.");
   assert.equal(calls[0].auth, "Bearer sk-test");
-  assert.equal(calls[0].body.tools.length, 6);
+  assert.equal(calls[0].body.tools.length, TOOLS.length);
   assert.equal(calls[1].body.messages.at(-1).role, "tool");
   assert.deepEqual(events[0], { type: "tool", name: "preview", input: { changes: [{ id: "nightLight", value: true }] } });
 });

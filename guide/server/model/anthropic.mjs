@@ -76,7 +76,10 @@ export class AnthropicApi {
             } catch (e) {
               out = { error: e.message };
             }
-            results.push({ type: "tool_result", tool_use_id: b.id, content: JSON.stringify(out) });
+            if (out?.image) {
+              const { image, ...rest } = out;
+              results.push({ type: "tool_result", tool_use_id: b.id, content: [{ type: "image", source: { type: "base64", media_type: image.mimeType, data: image.data } }, { type: "text", text: JSON.stringify(rest) }] });
+            } else results.push({ type: "tool_result", tool_use_id: b.id, content: JSON.stringify(out) });
           }
         }
         if (res.stop_reason !== "tool_use" || !results.length) break;

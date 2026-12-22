@@ -1,14 +1,12 @@
 [SddmGreeterTheme]
 Name=Tlonix
-Description=Breeze's login, in front of the Tlonix sky
-Author=Tlonix; the login itself by the KDE Visual Design Group
+Description=The Tlonix login: the sky, the hour, and one field
+Author=Tlonix
 License=CC-BY-SA
 Type=sddm-theme
 Version=0.1
 Website=https://github.com/bitbaum/tlonix
 MainScript=Main.qml
-ConfigFile=theme.conf
-TranslationsDirectory=translations
 Theme-Id=com.tlonix.login
 Theme-API=2.0
 QtVersion=6

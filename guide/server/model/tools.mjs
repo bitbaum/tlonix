@@ -1,9 +1,14 @@
-// The only things a model can do: the catalogue's tools. Shared by the MCP
-// server (for the Claude CLI) and any other provider. Every value goes
-// through the same validation as a slider in the window.
+// Everything a model can do, shared by the MCP server (for the Claude CLI)
+// and every other provider. Reading tools run fixed programs (inspect.mjs);
+// acting tools either preview a session setting (validated like a slider) or
+// propose a change to the configuration, which the window builds and the
+// person approves. No tool approves, switches or runs a command a model wrote.
 
 import { match, normalise } from "../../shared/match.mjs";
+import { CURATED_APPS, searchApps } from "../apps.mjs";
 import { say } from "../catalogue.mjs";
+import { listFiles, readConfig } from "../flake.mjs";
+import { listChanges, lookAtScreen, nixOption, searchPackages, systemStatus } from "../inspect.mjs";
 import { applyMood } from "../moods.mjs";
 
 export const TOOLS = [
@@ -13,13 +18,30 @@ export const TOOLS = [
     inputSchema: { type: "object", properties: { query: { type: "string" } }, required: ["query"], additionalProperties: false },
   },
   {
+    name: "search_apps",
+    description: "Search the curated creator app catalogue (browsers, editors/IDEs, Blender, GIMP, Inkscape, Krita, Kdenlive/DaVinci, OBS, Ardour, LibreOffice, Steam, Rust, Python, Go, Node, Docker/Podman, Tailscale, Tor Browser, SimpleX, terminals). Any valid nixpkgs package attribute can also be proposed directly with propose_system_change.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        query: { type: "string", description: "Keywords or app name, e.g. video editing, blender, privacy, browser, rust" },
+        category: { type: "string", description: "Optional category: browsers, privacy, editors, creative, media, office, gaming, dev, terminals" },
+      },
+      additionalProperties: false,
+    },
+  },
+  {
+    name: "list_worlds",
+    description: "List all Tlonix Worlds (plus today's rotating World and sky-only mode) along with the currently active World and desktop look.",
+    inputSchema: { type: "object", properties: {}, additionalProperties: false },
+  },
+  {
     name: "read_setting",
     description: "Read one setting: its current value and, for choices that come from the machine, the options.",
     inputSchema: { type: "object", properties: { id: { type: "string" } }, required: ["id"], additionalProperties: false },
   },
   {
     name: "preview",
-    description: "Apply user-level settings live, as a preview the person can keep or undo: a mood from the list by its id (mood), or the settings themselves (changes), or both. Call it once with everything a wish needs.",
+    description: "Apply user-level settings live, as a preview the person can keep or undo: a mood from the list by its id (mood), or the settings themselves (changes — including world, wallpaperLook, or listeningRoom), or both. Call it once with everything a wish needs.",
     inputSchema: {
       type: "object",
       properties: {
@@ -51,14 +73,83 @@ export const TOOLS = [
   },
   {
     name: "propose_system_change",
-    description: "Propose a system-level change: install an app (kind install, value = the nixpkgs package name, e.g. vlc), set the time zone (kind timezone, value = e.g. Europe/Zurich), the system language (kind language, value = e.g. de_CH.UTF-8) or the battery charge limit (kind chargeLimit, value = e.g. 80). The window builds it and asks the person to approve; nothing changes without them.",
+    description: "Propose a declarative, reversible system change: install any curated or nixpkgs app (kind install, value = nixpkgs attr or curated name, e.g. blender, obs-studio, kdePackages.kdenlive), switch default terminal (kind terminal, value = kitty-zellij | ghostty | alacritty | wezterm | konsole), set the time zone (kind timezone, value = e.g. Europe/Zurich), system language (kind language, value = e.g. de_CH.UTF-8) or battery charge limit (kind chargeLimit, value = e.g. 80). The window builds it first and asks the person to approve; nothing changes without them.",
     inputSchema: {
       type: "object",
-      properties: { kind: { type: "string", enum: ["install", "timezone", "language", "chargeLimit"] }, value: { type: "string" } },
+      properties: { kind: { type: "string", enum: ["install", "timezone", "language", "chargeLimit", "terminal"] }, value: { type: "string" } },
       required: ["kind", "value"],
       additionalProperties: false,
     },
   },
+  {
+    name: "system_status",
+    description: "The machine now: running generation, NixOS version, failed services, disk, memory, battery, and this boot's errors. Call it before answering anything about how the machine is doing or why something fails.",
+    inputSchema: { type: "object", properties: {}, additionalProperties: false },
+  },
+  {
+    name: "read_config",
+    description: "The machine's configuration (its flake). Without file: the list of files. With file: that file's text (secret values show as [redacted]), from a line, up to 400 lines.",
+    inputSchema: {
+      type: "object",
+      properties: { file: { type: "string", description: "Relative path, e.g. hosts/laptop/configuration.nix" }, from: { type: "number" }, lines: { type: "number" } },
+      additionalProperties: false,
+    },
+  },
+  {
+    name: "nix_option",
+    description: "A NixOS option on this machine: description, type, default and its value now; for a group (e.g. services.openssh), the names inside. Check an option here before proposing an edit that sets it.",
+    inputSchema: { type: "object", properties: { path: { type: "string", description: "e.g. services.printing.enable" } }, required: ["path"], additionalProperties: false },
+  },
+  {
+    name: "search_packages",
+    description: "Search this machine's own nixpkgs by name or description (slow the first time). Returns attribute names to install.",
+    inputSchema: { type: "object", properties: { query: { type: "string" } }, required: ["query"], additionalProperties: false },
+  },
+  {
+    name: "list_changes",
+    description: "Recent commits of the configuration (those made with Virgil are marked) and the system generations. Use it to find what to undo.",
+    inputSchema: { type: "object", properties: {}, additionalProperties: false },
+  },
+  {
+    name: "look_at_screen",
+    description: "A picture of the person's screen: the active window (default) or the whole screen. ONLY when their words are about what is on screen (\"this\", \"why does it look like that\", \"what is this error\").",
+    inputSchema: { type: "object", properties: { what: { type: "string", enum: ["window", "screen"] } }, additionalProperties: false },
+  },
+  {
+    name: "propose_config_edit",
+    description: "Propose any change to the machine's configuration as exact replacements in one to four existing files. Read the file first and quote old_text exactly (it must occur once). The window builds the new system and asks the person to approve; nothing changes before that. Prefer propose_system_change for its kinds.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        summary: { type: "string", description: "One plain sentence for the person: what changes for them, e.g. 'Turn on printing, so the printer on this network can be found.'" },
+        files: {
+          type: "array",
+          minItems: 1,
+          maxItems: 4,
+          items: {
+            type: "object",
+            properties: {
+              file: { type: "string" },
+              edits: {
+                type: "array",
+                minItems: 1,
+                items: { type: "object", properties: { old_text: { type: "string" }, new_text: { type: "string" } }, required: ["old_text", "new_text"], additionalProperties: false },
+              },
+            },
+            required: ["file", "edits"],
+            additionalProperties: false,
+          },
+        },
+      },
+      required: ["summary", "files"],
+      additionalProperties: false,
+    },
+  },
+  {
+    name: "propose_undo",
+    description: "Take back an earlier change: settings kept with Virgil go back at once; a configuration commit (from list_changes) is proposed in reverse, built (usually from the cache) and approved like any change.",
+    inputSchema: { type: "object", properties: { commit: { type: "string" } }, required: ["commit"], additionalProperties: false },
+  }
 ];
 
 function brief(s) {
@@ -75,7 +166,8 @@ function coerce(s, v) {
   if (s.type === "number" && typeof v === "string" && v.trim() !== "" && Number.isFinite(Number(v))) return Number(v);
   if (s.type === "toggle" && (v === "true" || v === "false")) return v === "true";
   if (s.options && typeof v !== "object") {
-    const o = s.options.find((x) => String(x.value) === String(v) || normalise(x.label) === normalise(String(v)));
+    const raw = typeof v === "string" && s.aliases?.[v.toLowerCase()] ? s.aliases[v.toLowerCase()] : v;
+    const o = s.options.find((x) => String(x.value) === String(raw) || normalise(x.label) === normalise(String(raw)));
     if (o) return o.value;
   }
   return v;
@@ -111,8 +203,62 @@ async function readChanges(args, state, moods) {
   return { mood, ok, skipped };
 }
 
-export async function runTool(name, args, { state, system, catalogue, moods }) {
+/**
+ * For a small model on this machine: the session tools its short prompt
+ * describes. Sixteen tools cost a small model its speed and its aim; the
+ * whole configuration is for a model that can plan (DESIGN.md R5, R10).
+ */
+const COMPACT = new Set(["search_settings", "search_apps", "list_worlds", "read_setting", "preview", "keep", "undo", "propose_system_change"]);
+export const COMPACT_TOOLS = TOOLS.filter((t) => COMPACT.has(t.name));
+
+/** A tool result for a model that reads only text: the picture replaced by a line saying so. */
+export function asText(out) {
+  if (!out || typeof out !== "object" || !out.image) return JSON.stringify(out);
+  const { image, ...rest } = out;
+  return JSON.stringify({ ...rest, image: "(a picture this model cannot see)" });
+}
+
+const flakeOf = (system) => {
+  if (!system?.flakeDir) throw new Error("this machine has no configuration set up for Virgil (TLONIX_GUIDE_FLAKE)");
+  return system.flakeDir;
+};
+
+export async function runTool(name, args, { state, system, catalogue, moods, screen }) {
   switch (name) {
+    case "system_status":
+      return await systemStatus();
+    case "read_config": {
+      const dir = flakeOf(system);
+      if (!args.file) return { files: await listFiles(dir) };
+      return await readConfig(dir, String(args.file), { from: args.from, lines: args.lines });
+    }
+    case "nix_option":
+      if (!system?.host) throw new Error("this machine's configuration name is not set (TLONIX_GUIDE_HOST)");
+      return await nixOption({ flakeDir: flakeOf(system), host: system.host, path: String(args.path || "") });
+    case "search_packages":
+      return await searchPackages({ flakeDir: flakeOf(system), query: args.query });
+    case "list_changes":
+      return await listChanges({ flakeDir: system?.flakeDir });
+    case "look_at_screen": {
+      if (!screen?.enabled) throw new Error("looking at the screen is switched off on this machine");
+      const what = args.what === "screen" ? "screen" : "window";
+      screen.told?.(what);
+      return await lookAtScreen({ what, dir: screen.dir, hide: screen.hide, show: screen.show });
+    }
+    case "propose_config_edit": {
+      const p = await system.propose({ kind: "edit", value: { summary: args.summary, files: args.files } }, "model");
+      system.build(p.id).catch(() => {});
+      return { proposed: p.sentence, risk: p.risk?.level, note: "The window is building it and will ask the person to approve. Do not say it is done." };
+    }
+    case "propose_undo": {
+      const commit = String(args.commit || "");
+      // A settings change kept with Virgil goes back live, at once.
+      const kept = (await state.recent(20).catch(() => [])).find((r) => r.undoable && commit && (r.commit.startsWith(commit) || commit.startsWith(r.commit)));
+      if (kept) return { undone: (await state.undoKept(kept.commit)).message };
+      const p = await system.propose({ kind: "undo", value: commit }, "model");
+      system.build(p.id).catch(() => {});
+      return { proposed: p.sentence, note: "The window is building it and will ask the person to approve." };
+    }
     case "search_settings": {
       const hits = match(catalogue.settings, String(args.query || ""), { min: 0.35, limit: 6 });
       const out = [];
@@ -122,6 +268,30 @@ export async function runTool(name, args, { state, system, catalogue, moods }) {
         out.push(b);
       }
       return out.length ? out : { none: "no setting matches; see the list in your instructions" };
+    }
+    case "search_apps": {
+      const apps = searchApps(args.query || "", { category: args.category || "", limit: 12 });
+      const categories = [...new Set(CURATED_APPS.map((a) => a.category))];
+      return {
+        apps,
+        categories,
+        note: "Propose any curated app or any valid nixpkgs attribute path with propose_system_change({ kind: 'install', value: '<attr>' }).",
+      };
+    }
+    case "list_worlds": {
+      const ws = catalogue.byId.get("world");
+      const ls = catalogue.byId.get("wallpaperLook");
+      const [currentWorld, currentLook] = await Promise.all([
+        ws ? state.read("world").catch(() => null) : null,
+        ls ? state.read("wallpaperLook").catch(() => null) : null,
+      ]);
+      return {
+        currentWorld,
+        currentLook,
+        worlds: (ws?.options || []).map((o) => ({ id: o.value, name: o.label })),
+        looks: (ls?.options || []).map((o) => ({ id: o.value, name: o.label })),
+        aliases: ws?.aliases || { today: "auto", none: "drawn" },
+      };
     }
     case "read_setting": {
       const s = state.setting(String(args.id));
