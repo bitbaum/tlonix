@@ -836,17 +836,17 @@ Item {
     readonly property real shortSide: Math.min(width, height)
     // Whether the desktop holds something of its own (an icon, a widget) over
     // a square of the screen: given by the desktop around the wallpaper, and
-    // asked again whenever `heldTick` moves. A spot under an icon is passed
+    // asked again whenever `coveredTick` moves. A spot under an icon is passed
     // over for the next, so the emblem stays a door wherever icons are.
-    property var held: null
-    property int heldTick: 0
+    property var covered: null
+    property int coveredTick: 0
     function free(i) {
         const s = comp.safe[i], cx = s[0] * width + emblem.size * 0.5, cy = s[1] * height + emblem.size * 0.5, keep = 0.13 * shortSide;
         const far = (p, up) => !up || Math.hypot(p.x * width - cx, p.y * height - cy) > keep;
-        const clear = !held || !held(s[0] * width, s[1] * height, emblem.size);
+        const clear = !covered || !covered(s[0] * width, s[1] * height, emblem.size);
         return clear && far(moonPos, moon.elev > -2) && far(sunPos, sun.elev > -2);
     }
-    readonly property int wantedSpot: { heldTick; for (let i = 0; i < comp.safe.length; i++) if (free(i)) return i; return -1; }
+    readonly property int wantedSpot: { coveredTick; for (let i = 0; i < comp.safe.length; i++) if (free(i)) return i; return -1; }
     property int spot: 0
     // (Not while the desktop is still finding its size: then it simply is where it belongs.)
     property bool ready: false
