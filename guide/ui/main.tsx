@@ -7,6 +7,7 @@
 import { StrictMode, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { ChatThread, Composer, type ChatMessageData, type ThinkingStep } from "@bitbaum/chatkit/react";
+import type { Attachment } from "@bitbaum/chatkit";
 import "@bitbaum/chatkit/styles/chat.css";
 import "./styles.css";
 import { confident, direction, match, normalise, typedNumber } from "../shared/match.mjs";
@@ -129,12 +130,20 @@ function App() {
   const [note, setNote] = useState<string | null>(null);
   const [offers, setOffers] = useState<Offer[]>([]);
   const [appHits, setAppHits] = useState<App[]>([]);
+  // The apps Virgil looked up while answering, shown under his answer as
+  // choices with Get, Add and Ask, so a wish for an app ends in a choice.
+  const [appChoices, setAppChoices] = useState<App[]>([]);
   const [panel, setPanel] = useState<null | "worlds" | "recent" | "help" | "apps">(null);
+  // The quick window of Meta+Space, or Virgil as an app window (shell/guide-shell.py).
+  const [mode, setMode] = useState<"popup" | "app">("popup");
+  const tellHeight = useRef<() => void>(() => {});
   const byId = useMemo(() => new Map(settings.map((s) => [s.id, s])), [settings]);
   const abort = useRef<AbortController | null>(null);
   const cardRef = useRef<HTMLElement | null>(null);
   const bodyRef = useRef<HTMLElement | null>(null);
   const hiddenAt = useRef(0);
+  // What each of the person's messages carried, so Retry sends it again.
+  const carried = useRef(new Map<string, Attachment[]>());
 
   const hits = useMemo(() => (query.trim() ? match(settings, query, { limit: 3 }) : []), [settings, query]);
   const moodHits = useMemo(() => (query.trim() ? (matchMoods(moods, query, { limit: 2 }) as { mood: Mood; score: number }[]) : []), [moods, query]);
@@ -205,6 +214,7 @@ function App() {
       const pad = parseFloat(getComputedStyle(el.parentElement!).paddingTop) + parseFloat(getComputedStyle(el.parentElement!).paddingBottom);
       document.title = `Virgil ${Math.ceil(el.getBoundingClientRect().height + pad)}`;
     };
+    tellHeight.current = tell;
     const ro = new ResizeObserver(tell);
     ro.observe(el);
     tell();
@@ -217,7 +227,7 @@ function App() {
     if (q.length < 3) return void setAppHits([]);
     const t = setTimeout(() => {
       api<{ apps: App[] }>(`/api/apps?q=${encodeURIComponent(q)}`)
-        .then((r) => setAppHits(r.apps.slice(0, 2)))
+        .then((r) => setAppHits(r.apps.slice(0, 4)))
         .catch(() => {});
     }, 120);
     return () => clearTimeout(t);
@@ -265,9 +275,14 @@ function App() {
   // Called by the window program when it is shown or hidden.
   useEffect(() => {
     (window as any).__guide = {
+      mode(m: "popup" | "app") {
+        document.documentElement.dataset.mode = m;
+        setMode(m);
+      },
       shown() {
         if (hiddenAt.current && Date.now() - hiddenAt.current > FORGET_AFTER) {
           setMessages([]);
+          setAppChoices([]);
           setNote(null);
         }
         setValues({});
@@ -332,10 +347,14 @@ function App() {
     api("/api/welcome/dismiss", {}).catch(() => {});
   }, [fresh]);
 
-  const ask = useCallback(async (text: string) => {
+  const ask = useCallback(async (text: string, attachments: Attachment[] = []) => {
     const id = `${Date.now()}`;
     const t0 = Date.now();
-    setMessages((m) => [...m, { id: `u${id}`, role: "user", content: text }]);
+    // The thread draws what went with the words: pictures small, files by name.
+    const shown = attachments.map((a) => (a.kind === "image" ? { kind: "image" as const, name: a.name, previewUrl: `data:${a.mimeType};base64,${a.dataBase64}` } : { kind: "text" as const, name: a.name }));
+    if (attachments.length) carried.current.set(`u${id}`, attachments);
+    setMessages((m) => [...m, { id: `u${id}`, role: "user", content: text, ...(shown.length ? { attachments: shown } : {}) }]);
+    setAppChoices([]);
     setSending(true);
     setPanel(null);
     setLive({ text: "", steps: [] });
@@ -347,13 +366,18 @@ function App() {
     try {
       await stream(
         "/api/ask",
-        { text },
+        { text, attachments },
         (ev, data) => {
           if (ev === "text") {
             acc += data.text;
             setLive({ text: acc, steps: [...steps] });
           } else if (ev === "tool") {
             steps.push(stepFor(String(data.name || ""), data.input));
+            if (data.name === "search_apps" && (data.input?.query || data.input?.category)) {
+              api<{ apps: App[] }>(`/api/apps?q=${encodeURIComponent(String(data.input.query || data.input.category))}`)
+                .then((r) => setAppChoices(r.apps.slice(0, 4)))
+                .catch(() => {});
+            }
             setLive({ text: acc, steps: [...steps] });
           } else if (ev === "error") failed = data.message;
           else if (ev === "done" && !data.ok && !data.stopped) failed = data.error || "The model could not answer.";
@@ -377,11 +401,13 @@ function App() {
   }, []);
 
   const onSend = useCallback(
-    (text: string) => {
+    (text: string, attachments: Attachment[] = []) => {
       const t = text.trim();
-      if (!t) return false;
+      if (!t && !attachments.length) return false;
       used();
       setQuery("");
+      // A picture or a file goes to the model with the words, whatever they say.
+      if (attachments.length) return void ask(t, attachments);
       // Two words open what the window itself holds; everything else is a wish.
       if (/^(\?|help|what (else|can (you|i|virgil) (do|ask|say))|what do you do)\??$/i.test(t)) return void setPanel("help");
       if (/^(the )?worlds?$/i.test(t)) return void setPanel("worlds");
@@ -454,16 +480,46 @@ function App() {
     setPanel(null);
     propose("install", attr);
   };
+  const webApp = async (id: string, remove: boolean) => {
+    try {
+      const r = await api<{ sentence: string }>("/api/webapp", { id, remove });
+      setNote(r.sentence);
+      const flip = (hits: App[]) => hits.map((h) => (h.id === id ? { ...h, installed: !remove } : h));
+      setAppHits(flip);
+      setAppChoices(flip);
+    } catch (e) {
+      setNote((e as Error).message);
+    }
+  };
+  // "Ask": the choice is talked through before anything is installed.
+  const askAbout = (app: App) => {
+    setQuery("");
+    setPanel(null);
+    used();
+    ask(`Tell me about ${app.name} before I choose: who makes it, what to watch out for, and what else would do the same.`);
+  };
+  const appActions = { onGet: getApp, onWeb: webApp, onAsk: askAbout };
   const talking = messages.length > 0 || live !== null;
   const offer = !typing && !talking && !card.items.length && !open.length && !panel ? offers.find((o) => !sessionStorage.getItem(`offer:${o.id}`) && !localStorage.getItem(`offer:${o.id}`)) : undefined;
   const quiet = !typing && !talking && !card.items.length && !open.length && !panel && !note;
   const body = true;
 
   return (
-    <div className="g-veil" onMouseDown={(e) => e.target === e.currentTarget && api("/api/hide", {})}>
+    <div className="g-veil" onMouseDown={(e) => mode === "popup" && e.target === e.currentTarget && api("/api/hide", {})}>
       <main className="g-card" aria-label="Virgil" ref={cardRef}>
         <div className="g-bar">
-          <svg className={sending || open.some((p) => p.status === "building" || p.status === "switching") ? "g-mark busy" : "g-mark"} viewBox="0 0 100 100" aria-hidden="true">
+          <svg
+            className={sending || open.some((p) => p.status === "building" || p.status === "switching") ? "g-mark busy" : "g-mark"}
+            viewBox="0 0 100 100"
+            aria-hidden="true"
+            // Dragging Virgil's mark moves the quick window (the desktop does the move).
+            onMouseDown={(e) => {
+              if (mode !== "popup" || e.button !== 0) return;
+              e.preventDefault();
+              document.title = "Virgil move";
+              setTimeout(() => tellHeight.current(), 60);
+            }}
+          >
             <path fillRule="evenodd" d={MARK} />
             <path className="g-star" d={STAR} />
           </svg>
@@ -478,9 +534,20 @@ function App() {
             density="compact"
             layout="inline"
             autoFocus
+            // Pictures, screenshots and text files, as chatkit reads and
+            // shrinks them; the service passes them to whichever model answers.
+            attach={{ maxFiles: 4, maxImageEdge: 1568 }}
+            attachmentOnlyText="Look at what I attached."
             voice={{ transcribe }}
             labels={voice ? undefined : { dictation: { unavailable: "Speaking is coming: no speech model is installed yet." } as any }}
           />
+          {mode === "popup" ? (
+            <button type="button" className="g-popout" title="Open as a window: it stays, and you can move and resize it" aria-label="Open as a window" onClick={() => api("/api/window", {}).catch(() => {})}>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M14 4h6v6M20 4l-8 8M18 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </button>
+          ) : null}
         </div>
 
         {body ? (
@@ -496,13 +563,22 @@ function App() {
                     const last = [...messages].reverse().find((m) => m.role === "user");
                     if (last) {
                       setMessages((m) => m.slice(0, -1));
-                      ask(last.content);
+                      ask(last.content, carried.current.get(last.id));
                     }
                   }}
                   share={false}
                   speaker={null}
                   labels={{ thinking: "Working", thought: "What Virgil did", thoughtFor: "What Virgil did in {time}" }}
                 />
+              </div>
+            ) : null}
+
+            {talking && appChoices.length && !typing ? (
+              <div className="g-group">
+                <h2>{appChoices.length > 1 ? "The choices" : "The app"}</h2>
+                {appChoices.map((a) => (
+                  <AppRow key={a.attr || a.id} app={a} {...appActions} />
+                ))}
               </div>
             ) : null}
 
@@ -623,13 +699,14 @@ function App() {
 
             {typing && appHits.length ? (
               <div className="g-group">
+                {appHits.length > 1 ? <h2>{appHits.length} ways to have it</h2> : null}
                 {appHits.map((a) => (
-                  <AppRow key={a.attr} app={a} onGet={getApp} />
+                  <AppRow key={a.attr || a.id} app={a} {...appActions} />
                 ))}
               </div>
             ) : null}
 
-            {panel === "apps" ? <Apps onGet={getApp} /> : null}
+            {panel === "apps" ? <Apps {...appActions} /> : null}
 
             {panel === "help" ? (
               <dl className="g-help">

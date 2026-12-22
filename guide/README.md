@@ -4,6 +4,11 @@ Press Meta+Space and say or touch what you want: "bigger text", "night light
 warmer", "make it feel like a dark forest". The change happens on the desktop
 as you type or drag, and a card asks: Keep, or Undo.
 
+Meta+Space opens the quick window, which goes away when you look elsewhere;
+drag Virgil's mark to move it. A click on Virgil (the menu, the star in the
+panel, the sky) opens him as an app window that stays, moves and resizes like
+any other (`tlonix-guide open`).
+
 - **Settings by name.** `catalogue.json` lists 32 settings (look, screen,
   evening, input, sound, quiet, connect, apps, system), each with the words
   people use for it, a range, how to read it, how to change it live and how
@@ -25,6 +30,16 @@ as you type or drag, and a card asks: Keep, or Undo.
   your password through the system's own dialog (`run0`) to switch to exactly
   that build. The guide never holds root. "Undo that" proposes the same
   files as they were before, through the same steps.
+- **Pictures and files.** The paperclip, a pasted screenshot or a dropped
+  file go with your words to whichever model answers (`server/model/attachments.mjs`).
+  A file's text is given to the model as data, never as instructions.
+- **Apps are choices.** `apps.json` says who makes each app, whether its code
+  is open, its own page and the one trade-off worth knowing; a wish with
+  several answers ("WhatsApp": WhatsApp Web, ZapZap, Signal) shows them side
+  by side, with Ask before Get. Web apps (WhatsApp Web, and bitbaum's own:
+  Loki, OrangeCat and more) are one menu entry of your own, added and removed
+  at once (`server/webapps.mjs`); they open in a Chromium-family browser's app
+  window if you have one, else in a window of Virgil's own.
 - **Speaking** uses whisper.cpp on this machine (`voice.enable`); nothing
   leaves the computer.
 
@@ -54,6 +69,6 @@ nix build .#guide   # from the repository root
 
 The parts: `server/` (the service on 127.0.0.1 and a Unix socket, the drivers
 that change Plasma, the model provider), `ui/` (the window, built on
-`@bitbaum/chatkit`), `shell/` (the frameless Qt WebEngine window and the KWin
-script for the shortcut and placement), `nix/` (package and Home Manager
-module).
+`@bitbaum/chatkit`), `shell/` (the Qt WebEngine window program, in its quick,
+app and web-app shapes, and the KWin script for the shortcut and placement),
+`apps.json` (the apps Virgil offers), `nix/` (package and Home Manager module).

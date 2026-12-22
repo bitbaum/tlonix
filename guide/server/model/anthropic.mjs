@@ -8,6 +8,7 @@
 // The model gets the same six catalogue tools; the guide service runs them.
 
 import { execFile } from "node:child_process";
+import { anthropicContent } from "./attachments.mjs";
 import { TOOLS } from "./tools.mjs";
 
 export function keyringKey(provider = "anthropic") {
@@ -39,14 +40,14 @@ export class AnthropicApi {
     this.ctl?.abort();
   }
 
-  async ask(text, onEvent) {
+  async ask(text, onEvent, attachments = []) {
     const at = Date.now();
     const key = await this.key();
     if (!key || !this.model) return { ok: false, error: "no API key in the keyring, or no model named" };
     let firstToken = null;
     let firstTool = null;
     let said = "";
-    const messages = [...this.history.slice(-8), { role: "user", content: text }];
+    const messages = [...this.history.slice(-8), { role: "user", content: anthropicContent(text, attachments) }];
     const tools = TOOLS.map((t) => ({ name: t.name, description: t.description, input_schema: t.inputSchema }));
     this.ctl = new AbortController();
     try {

@@ -48,5 +48,19 @@ export type Group = { id: string; name: string };
 
 /** Something Virgil noticed and offers to look into: one line, and the words it would act on. */
 export type Offer = { id: string; text: string; ask: string; open?: "apps" };
-export type App = { attr: string; name: string; summary: string; installed: boolean };
+export type App = {
+  /** A nixpkgs package (installed by a build), or a web app (`id` and `web`). */
+  attr?: string;
+  id?: string;
+  web?: string;
+  name: string;
+  summary: string;
+  maker?: string;
+  openSource?: boolean;
+  home?: string;
+  tradeoff?: string;
+  /** The service it opens, when it is not made by them (ZapZap: WhatsApp). */
+  notMadeBy?: string;
+  installed: boolean;
+};
 export type Shelf = { id: string; title: string; apps: App[] };

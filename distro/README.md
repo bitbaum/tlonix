@@ -386,9 +386,15 @@ connect to nothing but his service (its content security policy says
 
 | Who | Calls | When | Sends | Off switch |
 | --- | --- | --- | --- | --- |
-| Virgil, with your own key | `https://api.anthropic.com/v1/messages` | Each wish he cannot place by name, only if a key is in your keyring and `tlonix.guide.provider.model` is set | What you typed or said (as text), and the names and values of the settings he reads or changes | Remove the key (`secret-tool clear service tlonix-guide provider anthropic`), or `tlonix.guide.provider.kind = "ollama"` or `"none"` |
-| Virgil, with an OpenAI-compatible key | `https://api.openai.com/v1`, `https://openrouter.ai/api/v1`, `https://api.groq.com/openai/v1`, `https://api.deepseek.com/v1`, `https://generativelanguage.googleapis.com/v1beta/openai`, or your configured `TLONIX_GUIDE_OPENAI_URL` | Each wish he cannot place by name, only if you supply a key (`secret-tool` provider `openai` or provider env var) or point at a local loopback server | What you typed or said (as text), and the names and values of the settings he reads or changes | Remove the key (`secret-tool clear service tlonix-guide provider openai`) / unset the env var, or set `tlonix.guide.provider.kind = "ollama"` or `"none"` |
+| Virgil, with your own key | `https://api.anthropic.com/v1/messages` | Each wish he cannot place by name, only if a key is in your keyring and `tlonix.guide.provider.model` is set | What you typed or said (as text), any picture or file you attached to it, and the names and values of the settings he reads or changes | Remove the key (`secret-tool clear service tlonix-guide provider anthropic`), or `tlonix.guide.provider.kind = "ollama"` or `"none"` |
+| Virgil, with an OpenAI-compatible key | `https://api.openai.com/v1`, `https://openrouter.ai/api/v1`, `https://api.groq.com/openai/v1`, `https://api.deepseek.com/v1`, `https://generativelanguage.googleapis.com/v1beta/openai`, or your configured `TLONIX_GUIDE_OPENAI_URL` | Each wish he cannot place by name, only if you supply a key (`secret-tool` provider `openai` or provider env var) or point at a local loopback server | What you typed or said (as text), any picture or file you attached to it, and the names and values of the settings he reads or changes | Remove the key (`secret-tool clear service tlonix-guide provider openai`) / unset the env var, or set `tlonix.guide.provider.kind = "ollama"` or `"none"` |
 | Virgil, with your own Claude Code | whatever your Claude Code calls | As above, with `tlonix.guide.provider.command` set | As above, under your account | Leave `tlonix.guide.provider.command` unset |
+
+Virgil's list of apps (`guide/apps.json`) holds the addresses of each app's
+own page and of the web apps he can add (WhatsApp Web, and bitbaum's own).
+He never opens them himself: a page opens in your browser when you click its
+link, and a web app you added opens in a browser window, or a window of
+Virgil's own program, when you start it.
 
 Keeping the machine current, unless `tlonix.updates.enable = false`:
 

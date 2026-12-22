@@ -96,7 +96,20 @@ button { font: inherit; color: inherit; }
 
 /* One line: the mark, and where you say it. */
 .g-bar { display: flex; align-items: center; gap: 0.2rem; padding: 0.35rem 0.5rem 0.35rem 1.05rem; }
-.g-bar > :last-child { flex: 1; min-width: 0; }
+.g-bar > :not(.g-mark):not(.g-popout) { flex: 1; min-width: 0; }
+/* The quick window moves by its mark. */
+html[data-mode="popup"] .g-mark { cursor: grab; }
+html[data-mode="popup"] .g-mark:active { cursor: grabbing; }
+/* Open as a window: quiet until it is wanted. */
+.g-popout { flex: none; display: grid; place-items: center; width: 2rem; height: 2rem; padding: 0; border: 0; border-radius: var(--radius-pill); background: transparent; color: var(--color-text-ghost); cursor: pointer; transition: color 0.3s var(--ease), background 0.3s var(--ease); }
+.g-popout svg { width: 1.05rem; height: 1.05rem; }
+.g-popout:hover, .g-popout:focus-visible { color: var(--color-accent); background: var(--color-accent-soft); outline: none; }
+
+/* Virgil as an app window: the card is the whole window, the desktop draws
+   the frame, and the conversation takes the height it is given. */
+html[data-mode="app"] .g-veil { padding: 0; height: 100vh; background: var(--color-window); }
+html[data-mode="app"] .g-card { height: 100vh; max-height: none; border: 0; border-radius: 0; box-shadow: none; }
+html[data-mode="app"] .g-body { flex: 1 1 auto; }
 /* It moves only while something is happening. */
 @keyframes g-breathe { 50% { opacity: 0.3; transform: scale(0.8); } }
 
@@ -298,6 +311,15 @@ button { font: inherit; color: inherit; }
 .g-app b { font-weight: 500; font-size: 0.98rem; color: var(--ink-1); }
 .g-app span { font-size: 0.86rem; color: var(--color-text-muted); }
 .g-app em { font-style: normal; font-size: 0.82rem; color: var(--color-text-faint); }
+.g-app { align-items: flex-start; padding: 0.65rem 0; }
+.g-app b { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.2rem 0.5rem; }
+.g-tag { font-style: normal; font-weight: 400; font-size: 0.72rem; letter-spacing: 0.04em; padding: 0.05rem 0.5rem; border-radius: var(--radius-pill); border: 1px solid var(--color-line-strong); color: var(--color-text-muted); }
+.g-tag.warn { border-color: var(--color-accent-line); color: var(--color-accent); }
+.g-app-who { font-size: 0.8rem; color: var(--color-text-faint); }
+.g-app-who a { color: var(--color-text-muted); text-decoration: underline; text-decoration-color: var(--color-line-strong); text-underline-offset: 2px; }
+.g-app-who a:hover { color: var(--color-accent); }
+.g-app-why { font-size: 0.84rem; font-style: italic; color: var(--color-text-muted); line-height: 1.4; }
+.g-app-do { flex: none; display: flex; align-items: center; gap: 0.7rem; padding-top: 0.1rem; }
 .g-apps nav { display: flex; flex-wrap: wrap; gap: 0 1.1rem; margin: 0 0 0.6rem; font-size: 0.88rem; }
 .g-apps nav .g-say { text-decoration: none; color: var(--color-text-faint); }
 .g-apps nav .g-say[aria-pressed="true"] { color: var(--color-accent); }
