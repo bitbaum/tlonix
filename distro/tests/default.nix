@@ -289,7 +289,7 @@ in
     assert !((eval { tlonix.updates.enable = false; }).systemd.services ? tlonix-update);
     # It builds in the background and is used from the next start, or at
     # once when the person says so, which anyone at the machine may.
-    assert lib.hasInfix "switch-to-configuration boot" plain.systemd.services.tlonix-update.script;
+    assert lib.hasInfix "switch-to-configuration\" boot" plain.systemd.services.tlonix-update.script;
     assert plain.systemd.services ? tlonix-update-apply;
     assert lib.hasInfix "tlonix-update-apply.service" plain.security.polkit.extraConfig;
     # pkgs.claude-code is the release Tlonix carries, not the one in NixOS
