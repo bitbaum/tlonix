@@ -4,6 +4,7 @@
 //   tlonix-guide serve           run the service (a systemd user unit does this)
 //   tlonix-guide toggle          open or close the quick window (Meta+Space)
 //   tlonix-guide open            open Virgil as an app window (the menu, the panel)
+//   tlonix-guide web ID          open a web app from apps.json in a window of its own
 //   tlonix-guide apply FILE      make the desktop match a settings file now
 //                                (Home Manager activation calls this)
 //   tlonix-guide mcp             the MCP server the model talks to
@@ -45,7 +46,8 @@ import { detectOpenAiEnv } from "./model/openai-compat.mjs";
 import { makeProvider } from "./model/provider.mjs";
 import { systemStatus } from "./inspect.mjs";
 import { appOffer, offerSource } from "./offers.mjs";
-import { searchApps, shelves } from "./apps.mjs";
+import { searchApps, shelves, withChoices } from "./apps.mjs";
+import { addedWebApps, addWebApp, openWebApp, removeWebApp } from "./webapps.mjs";
 import { applyMood, loadMoods, publicMoods } from "./moods.mjs";
 import { match } from "../shared/match.mjs";
 import { confidentMood, LEVEL_STEP, matchMoods } from "../shared/moods.mjs";
@@ -92,6 +94,14 @@ if (cmd === "toggle" || cmd === "open") {
   });
   process.exit(0);
 }
+// A web app's menu entry runs this (server/webapps.mjs): no service needed.
+if (cmd === "web") {
+  await openWebApp(String(process.argv[3] || "")).catch((e) => {
+    console.error(e.message);
+    process.exit(1);
+  });
+  process.exit(0);
+}
 if (cmd === "apply") {
   const file = process.argv[3];
   const r = await viaSocket("/api/apply-file", { path: file }).catch(() => null);
@@ -123,7 +133,7 @@ if (cmd === "mcp") {
 } else if (cmd === "serve") {
   await serve();
 } else {
-  console.error("usage: tlonix-guide serve | toggle | open | apply FILE | get ID | try ID VALUE | mood ID [LEVEL] | undo | keep | confirm | recent | mcp");
+  console.error("usage: tlonix-guide serve | toggle | open | web ID | apply FILE | get ID | try ID VALUE | mood ID [LEVEL] | undo | keep | confirm | recent | mcp");
   process.exit(2);
 }
 
@@ -352,12 +362,19 @@ async function serve() {
     }),
     "GET /api/offers": async () => ({ offers: [...(await offers()), ...appOffer(await system.installed())] }),
     // The shelves of apps, or with ?q= the few that the words name.
+    // A name that has several answers (WhatsApp: its own web app, ZapZap,
+    // Signal) comes with all of them, so the person chooses.
     "GET /api/apps": async (req, res, u) => {
-      const installed = await system.installed();
+      const installed = [...(await system.installed()), ...(await addedWebApps())];
       const q = (u.searchParams.get("q") || "").slice(0, 80);
       if (!q) return { shelves: shelves(installed) };
       const have = new Set(installed);
-      return { apps: searchApps(q, { limit: 3 }).map((a) => ({ ...a, installed: have.has(a.attr) })) };
+      return { apps: withChoices(searchApps(q, { limit: 2 })).map((a) => ({ ...a, installed: have.has(a.attr || a.id) })) };
+    },
+    // A web app is added or removed at once: the tap is the yes, and it is one file.
+    "POST /api/webapp": async (req) => {
+      const { id, remove } = await readJson(req);
+      return remove ? removeWebApp(String(id || "")) : addWebApp(String(id || ""));
     },
     "POST /api/welcome/dismiss": async () => {
       await mkdir(stateDir, { recursive: true });

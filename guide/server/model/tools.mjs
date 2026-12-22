@@ -5,7 +5,7 @@
 // person approves. No tool approves, switches or runs a command a model wrote.
 
 import { match, normalise } from "../../shared/match.mjs";
-import { CURATED_APPS, searchApps } from "../apps.mjs";
+import { CURATED_APPS, searchApps, withChoices } from "../apps.mjs";
 import { say } from "../catalogue.mjs";
 import { listFiles, readConfig } from "../flake.mjs";
 import { listChanges, lookAtScreen, nixOption, searchPackages, systemStatus } from "../inspect.mjs";
@@ -19,7 +19,7 @@ export const TOOLS = [
   },
   {
     name: "search_apps",
-    description: "Search the curated creator app catalogue (browsers, editors/IDEs, Blender, GIMP, Inkscape, Krita, Kdenlive/DaVinci, OBS, Ardour, LibreOffice, Steam, Rust, Python, Go, Node, Docker/Podman, Tailscale, Tor Browser, SimpleX, terminals). Any valid nixpkgs package attribute can also be proposed directly with propose_system_change.",
+    description: "Search Virgil's app catalogue (everyday apps like WhatsApp, Telegram, Spotify; browsers, editors, creative tools, games, developer tools, terminals; web apps such as WhatsApp Web and bitbaum's own apps). Each app comes with who makes it, whether it is open source, its own page, and a trade-off; apps that answer the same wish come together. The window shows the results to the person as choices with Get, Add and Ask buttons. Any valid nixpkgs package attribute can also be proposed directly with propose_system_change.",
     inputSchema: {
       type: "object",
       properties: {
@@ -270,12 +270,12 @@ export async function runTool(name, args, { state, system, catalogue, moods, scr
       return out.length ? out : { none: "no setting matches; see the list in your instructions" };
     }
     case "search_apps": {
-      const apps = searchApps(args.query || "", { category: args.category || "", limit: 12 });
-      const categories = [...new Set(CURATED_APPS.map((a) => a.category))];
+      const apps = withChoices(searchApps(args.query || "", { category: args.category || "", limit: 6 }), 6);
+      const categories = [...new Set(CURATED_APPS.map((a) => a.category)), "bitbaum"];
       return {
         apps,
         categories,
-        note: "Propose any curated app or any valid nixpkgs attribute path with propose_system_change({ kind: 'install', value: '<attr>' }).",
+        note: "The window already shows these to the person as choices. When there is more than one, compare them in a sentence or two (who makes it, official or not, open or closed, the trade-off) and let the person choose or ask; do not propose an install until they have chosen. An app with attr is installed with propose_system_change({ kind: 'install', value: '<attr>' }); an app with web is added by the person with its Add button.",
       };
     }
     case "list_worlds": {

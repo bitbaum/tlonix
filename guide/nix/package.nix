@@ -34,6 +34,7 @@ let
     fileset = lib.fileset.unions [
       ../package.json
       ../package-lock.json
+      ../apps.json
       ../catalogue.json
       ../moods.json
       ../server

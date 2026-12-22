@@ -1,0 +1,1374 @@
+{
+ "about": "The apps Virgil offers by name (server/apps.mjs). An entry with attr is a nixpkgs package, built into the system after the person approves. An entry with web is a web app: Virgil adds a menu entry that opens it in a browser window of its own; he never opens these addresses himself. need groups the apps that answer the same wish, so one wish shows the choices side by side.",
+ "apps": [
+  {
+   "web": "https://web.whatsapp.com",
+   "id": "whatsapp-web",
+   "name": "WhatsApp Web",
+   "category": "everyday",
+   "summary": "WhatsApp's own web version, in a window of its own",
+   "maker": "WhatsApp (Meta)",
+   "openSource": false,
+   "home": "https://web.whatsapp.com",
+   "tradeoff": "Made by WhatsApp itself, so it keeps working; you link it once with your phone, and it opens in a browser window.",
+   "need": [
+    "whatsapp"
+   ],
+   "aliases": [
+    "whatsapp",
+    "whats app",
+    "whatsapp web",
+    "wa"
+   ],
+   "tags": [
+    "chat",
+    "messaging",
+    "messenger"
+   ]
+  },
+  {
+   "attr": "zapzap",
+   "name": "ZapZap",
+   "category": "everyday",
+   "summary": "WhatsApp in a window of its own, made by an independent developer around WhatsApp Web",
+   "maker": "Rafael Tosta, an independent developer",
+   "openSource": true,
+   "home": "https://github.com/rafatosta/zapzap",
+   "tradeoff": "Not made by WhatsApp: it shows WhatsApp Web in a window of its own. It works well, but a change at WhatsApp can break it until it is updated.",
+   "notMadeBy": "WhatsApp",
+   "need": [
+    "whatsapp"
+   ],
+   "aliases": [
+    "whatsapp",
+    "whats app",
+    "zapzap",
+    "wa"
+   ],
+   "tags": [
+    "chat",
+    "messaging",
+    "messenger"
+   ]
+  },
+  {
+   "attr": "telegram-desktop",
+   "name": "Telegram",
+   "category": "everyday",
+   "summary": "The Telegram messenger",
+   "maker": "Telegram",
+   "openSource": true,
+   "home": "https://desktop.telegram.org",
+   "need": [
+    "messenger"
+   ],
+   "aliases": [
+    "telegram",
+    "tg"
+   ],
+   "tags": [
+    "chat",
+    "messaging",
+    "messenger"
+   ]
+  },
+  {
+   "attr": "spotify",
+   "name": "Spotify",
+   "category": "everyday",
+   "summary": "Music and podcasts from Spotify",
+   "maker": "Spotify",
+   "openSource": false,
+   "home": "https://www.spotify.com",
+   "aliases": [],
+   "tags": [
+    "music",
+    "streaming",
+    "podcasts",
+    "audio"
+   ]
+  },
+  {
+   "attr": "discord",
+   "name": "Discord",
+   "category": "everyday",
+   "summary": "Voice and text chat in communities",
+   "maker": "Discord",
+   "openSource": false,
+   "home": "https://discord.com",
+   "aliases": [],
+   "tags": [
+    "chat",
+    "messaging",
+    "voice",
+    "gaming"
+   ]
+  },
+  {
+   "attr": "slack",
+   "name": "Slack",
+   "category": "everyday",
+   "summary": "Chat for work teams",
+   "maker": "Slack (Salesforce)",
+   "openSource": false,
+   "home": "https://slack.com",
+   "aliases": [],
+   "tags": [
+    "chat",
+    "messaging",
+    "work"
+   ]
+  },
+  {
+   "attr": "zoom-us",
+   "name": "Zoom",
+   "category": "everyday",
+   "summary": "Video calls and meetings",
+   "maker": "Zoom",
+   "openSource": false,
+   "home": "https://zoom.us",
+   "aliases": [
+    "zoom",
+    "zoom.us"
+   ],
+   "tags": [
+    "video",
+    "calls",
+    "meetings",
+    "work"
+   ]
+  },
+  {
+   "attr": "bitwarden-desktop",
+   "name": "Bitwarden",
+   "category": "everyday",
+   "summary": "A password manager that works on all your devices",
+   "maker": "Bitwarden",
+   "openSource": true,
+   "home": "https://bitwarden.com",
+   "tradeoff": "Your passwords on every device, kept in Bitwarden's cloud, encrypted.",
+   "need": [
+    "passwords"
+   ],
+   "aliases": [
+    "bitwarden"
+   ],
+   "tags": [
+    "passwords",
+    "security"
+   ]
+  },
+  {
+   "attr": "localsend",
+   "name": "LocalSend",
+   "category": "everyday",
+   "summary": "Send files to a phone or computer nearby, like AirDrop",
+   "maker": "LocalSend",
+   "openSource": true,
+   "home": "https://localsend.org",
+   "aliases": [
+    "airdrop",
+    "local send"
+   ],
+   "tags": [
+    "files",
+    "share",
+    "phone"
+   ]
+  },
+  {
+   "attr": "firefox",
+   "name": "Firefox",
+   "category": "browsers",
+   "summary": "Open-source web browser",
+   "maker": "Mozilla",
+   "openSource": true,
+   "home": "https://www.mozilla.org/firefox",
+   "need": [
+    "browser"
+   ],
+   "aliases": [
+    "mozilla firefox"
+   ],
+   "tags": [
+    "browser",
+    "web",
+    "internet"
+   ]
+  },
+  {
+   "attr": "chromium",
+   "name": "Chromium",
+   "category": "browsers",
+   "summary": "Open-source Chromium web browser",
+   "maker": "The Chromium project (Google)",
+   "openSource": true,
+   "home": "https://www.chromium.org",
+   "need": [
+    "browser"
+   ],
+   "aliases": [
+    "chrome"
+   ],
+   "tags": [
+    "browser",
+    "web",
+    "app mode"
+   ]
+  },
+  {
+   "attr": "brave",
+   "name": "Brave",
+   "category": "browsers",
+   "summary": "Privacy-focused Chromium browser with built-in ad blocker",
+   "maker": "Brave Software",
+   "openSource": true,
+   "home": "https://brave.com",
+   "tradeoff": "Blocks ads by itself; built on Chromium.",
+   "need": [
+    "browser"
+   ],
+   "aliases": [
+    "brave browser"
+   ],
+   "tags": [
+    "browser",
+    "web",
+    "privacy"
+   ]
+  },
+  {
+   "attr": "librewolf",
+   "name": "LibreWolf",
+   "category": "browsers",
+   "summary": "Privacy-hardened fork of Firefox",
+   "maker": "The LibreWolf community",
+   "openSource": true,
+   "home": "https://librewolf.net",
+   "tradeoff": "Firefox with the tracking taken out; some sites need a setting changed.",
+   "need": [
+    "browser"
+   ],
+   "aliases": [
+    "libre wolf"
+   ],
+   "tags": [
+    "browser",
+    "web",
+    "privacy"
+   ]
+  },
+  {
+   "attr": "tor-browser",
+   "name": "Tor Browser",
+   "category": "privacy",
+   "summary": "Anonymous web browsing over the Tor network",
+   "maker": "The Tor Project",
+   "openSource": true,
+   "home": "https://www.torproject.org",
+   "aliases": [
+    "tor",
+    "tor browser",
+    "torbrowser"
+   ],
+   "tags": [
+    "browser",
+    "privacy",
+    "anonymity",
+    "security"
+   ]
+  },
+  {
+   "attr": "simplex-chat-desktop",
+   "name": "SimpleX Chat",
+   "category": "privacy",
+   "summary": "Private messenger with zero user identifiers",
+   "maker": "SimpleX Chat",
+   "openSource": true,
+   "home": "https://simplex.chat",
+   "need": [
+    "messenger"
+   ],
+   "aliases": [
+    "simplex",
+    "simplex chat"
+   ],
+   "tags": [
+    "chat",
+    "messaging",
+    "privacy",
+    "encrypted"
+   ]
+  },
+  {
+   "attr": "signal-desktop",
+   "name": "Signal",
+   "category": "privacy",
+   "summary": "End-to-end encrypted messaging app",
+   "maker": "Signal",
+   "openSource": true,
+   "home": "https://signal.org",
+   "tradeoff": "A different messenger: private and open, but the people you write to need Signal too.",
+   "need": [
+    "whatsapp",
+    "messenger"
+   ],
+   "aliases": [
+    "signal"
+   ],
+   "tags": [
+    "chat",
+    "messaging",
+    "privacy",
+    "encrypted"
+   ]
+  },
+  {
+   "attr": "element-desktop",
+   "name": "Element",
+   "category": "privacy",
+   "summary": "Encrypted Matrix chat client",
+   "maker": "Element",
+   "openSource": true,
+   "home": "https://element.io",
+   "need": [
+    "messenger"
+   ],
+   "aliases": [
+    "element",
+    "matrix"
+   ],
+   "tags": [
+    "chat",
+    "messaging",
+    "privacy"
+   ]
+  },
+  {
+   "attr": "tailscale",
+   "name": "Tailscale",
+   "category": "privacy",
+   "summary": "Zero-config WireGuard mesh VPN",
+   "maker": "Tailscale",
+   "openSource": true,
+   "home": "https://tailscale.com",
+   "aliases": [
+    "tailscale vpn"
+   ],
+   "tags": [
+    "vpn",
+    "networking",
+    "mesh",
+    "wireguard",
+    "remote"
+   ]
+  },
+  {
+   "attr": "keepassxc",
+   "name": "KeePassXC",
+   "category": "privacy",
+   "summary": "Local offline password manager",
+   "maker": "The KeePassXC team",
+   "openSource": true,
+   "home": "https://keepassxc.org",
+   "tradeoff": "Your passwords in one file on this computer, nowhere else; you carry it to other devices yourself.",
+   "need": [
+    "passwords"
+   ],
+   "aliases": [
+    "keepass",
+    "password manager"
+   ],
+   "tags": [
+    "passwords",
+    "security",
+    "privacy"
+   ]
+  },
+  {
+   "attr": "vscode",
+   "name": "Visual Studio Code",
+   "category": "editors",
+   "summary": "Popular code editor with rich extension ecosystem",
+   "maker": "Microsoft",
+   "openSource": false,
+   "home": "https://code.visualstudio.com",
+   "tradeoff": "The most used code editor; this build is Microsoft's and sends it usage data.",
+   "need": [
+    "code"
+   ],
+   "aliases": [
+    "vs code",
+    "code",
+    "visual studio code"
+   ],
+   "tags": [
+    "editor",
+    "ide",
+    "coding",
+    "development"
+   ]
+  },
+  {
+   "attr": "vscodium",
+   "name": "VSCodium",
+   "category": "editors",
+   "summary": "Community-driven telemetry-free build of VS Code",
+   "maker": "The VSCodium community",
+   "openSource": true,
+   "home": "https://vscodium.com",
+   "tradeoff": "The same editor as VS Code, built from its open code without Microsoft's tracking; a few Microsoft extensions do not run.",
+   "need": [
+    "code"
+   ],
+   "aliases": [
+    "codium"
+   ],
+   "tags": [
+    "editor",
+    "ide",
+    "coding",
+    "open source"
+   ]
+  },
+  {
+   "attr": "zed-editor",
+   "name": "Zed",
+   "category": "editors",
+   "summary": "High-performance multiplayer code editor written in Rust",
+   "maker": "Zed Industries",
+   "openSource": true,
+   "home": "https://zed.dev",
+   "tradeoff": "Very fast, with AI built in; fewer extensions than VS Code.",
+   "need": [
+    "code"
+   ],
+   "aliases": [
+    "zed"
+   ],
+   "tags": [
+    "editor",
+    "ide",
+    "coding",
+    "fast"
+   ]
+  },
+  {
+   "attr": "neovim",
+   "name": "Neovim",
+   "category": "editors",
+   "summary": "Modern extensible Vim-based terminal editor",
+   "maker": "The Neovim project",
+   "openSource": true,
+   "home": "https://neovim.io",
+   "aliases": [
+    "nvim",
+    "vim"
+   ],
+   "tags": [
+    "editor",
+    "terminal",
+    "coding"
+   ]
+  },
+  {
+   "attr": "helix",
+   "name": "Helix",
+   "category": "editors",
+   "summary": "Post-modern modal text editor with built-in LSP",
+   "maker": "The Helix project",
+   "openSource": true,
+   "home": "https://helix-editor.com",
+   "aliases": [
+    "hx"
+   ],
+   "tags": [
+    "editor",
+    "terminal",
+    "coding"
+   ]
+  },
+  {
+   "attr": "emacs",
+   "name": "Emacs",
+   "category": "editors",
+   "summary": "Extensible customizable text editor and environment",
+   "maker": "The GNU project",
+   "openSource": true,
+   "home": "https://www.gnu.org/software/emacs",
+   "aliases": [
+    "gnu emacs"
+   ],
+   "tags": [
+    "editor",
+    "coding",
+    "writing"
+   ]
+  },
+  {
+   "attr": "obsidian",
+   "name": "Obsidian",
+   "category": "editors",
+   "summary": "Local-first Markdown knowledge base and note taking",
+   "maker": "Obsidian",
+   "openSource": false,
+   "home": "https://obsidian.md",
+   "aliases": [
+    "notes"
+   ],
+   "tags": [
+    "notes",
+    "markdown",
+    "writing",
+    "knowledge"
+   ]
+  },
+  {
+   "attr": "blender",
+   "name": "Blender",
+   "category": "creative",
+   "summary": "3D modeling, sculpting, animation, and rendering suite",
+   "maker": "The Blender Foundation",
+   "openSource": true,
+   "home": "https://www.blender.org",
+   "aliases": [
+    "3d"
+   ],
+   "tags": [
+    "3d",
+    "modeling",
+    "animation",
+    "rendering",
+    "vfx",
+    "creator"
+   ]
+  },
+  {
+   "attr": "gimp",
+   "name": "GIMP",
+   "category": "creative",
+   "summary": "Raster image editor and photo manipulation tool",
+   "maker": "The GIMP team",
+   "openSource": true,
+   "home": "https://www.gimp.org",
+   "tradeoff": "The classic free photo editor.",
+   "need": [
+    "photos"
+   ],
+   "aliases": [
+    "photoshop"
+   ],
+   "tags": [
+    "photo",
+    "image",
+    "graphics",
+    "design",
+    "creator"
+   ]
+  },
+  {
+   "attr": "inkscape",
+   "name": "Inkscape",
+   "category": "creative",
+   "summary": "Vector graphics and SVG illustration editor",
+   "maker": "The Inkscape project",
+   "openSource": true,
+   "home": "https://inkscape.org",
+   "aliases": [
+    "illustrator",
+    "svg"
+   ],
+   "tags": [
+    "vector",
+    "svg",
+    "design",
+    "illustration",
+    "creator"
+   ]
+  },
+  {
+   "attr": "krita",
+   "name": "Krita",
+   "category": "creative",
+   "summary": "Digital painting, concept art, and illustration studio",
+   "maker": "The Krita Foundation (KDE)",
+   "openSource": true,
+   "home": "https://krita.org",
+   "tradeoff": "Made for painting and drawing more than for photos.",
+   "need": [
+    "photos"
+   ],
+   "aliases": [
+    "painting"
+   ],
+   "tags": [
+    "painting",
+    "drawing",
+    "illustration",
+    "art",
+    "creator"
+   ]
+  },
+  {
+   "attr": "darktable",
+   "name": "darktable",
+   "category": "creative",
+   "summary": "RAW photography workflow and virtual lighttable",
+   "maker": "The darktable project",
+   "openSource": true,
+   "home": "https://www.darktable.org",
+   "tradeoff": "For photos straight from a camera (RAW), like Lightroom.",
+   "need": [
+    "photos"
+   ],
+   "aliases": [
+    "lightroom",
+    "raw"
+   ],
+   "tags": [
+    "photo",
+    "photography",
+    "raw",
+    "creator"
+   ]
+  },
+  {
+   "attr": "kdePackages.kdenlive",
+   "name": "Kdenlive",
+   "category": "creative",
+   "summary": "Free nonlinear multi-track video editor",
+   "maker": "KDE",
+   "openSource": true,
+   "home": "https://kdenlive.org",
+   "tradeoff": "Free and capable, made for this desktop.",
+   "need": [
+    "video"
+   ],
+   "aliases": [
+    "kdenlive",
+    "video editor"
+   ],
+   "tags": [
+    "video",
+    "editing",
+    "film",
+    "creator"
+   ]
+  },
+  {
+   "attr": "davinci-resolve",
+   "name": "DaVinci Resolve",
+   "category": "creative",
+   "summary": "Professional video editing, color grading, and post-production",
+   "maker": "Blackmagic Design",
+   "openSource": false,
+   "home": "https://www.blackmagicdesign.com/products/davinciresolve",
+   "tradeoff": "What professionals use; large, closed, and needs a strong graphics card.",
+   "need": [
+    "video"
+   ],
+   "aliases": [
+    "davinci",
+    "resolve",
+    "davinci resolve"
+   ],
+   "tags": [
+    "video",
+    "editing",
+    "color",
+    "film",
+    "creator"
+   ]
+  },
+  {
+   "attr": "obs-studio",
+   "name": "OBS Studio",
+   "category": "creative",
+   "summary": "Live streaming and screen recording studio",
+   "maker": "The OBS Project",
+   "openSource": true,
+   "home": "https://obsproject.com",
+   "aliases": [
+    "obs",
+    "screen recorder"
+   ],
+   "tags": [
+    "streaming",
+    "recording",
+    "video",
+    "broadcast",
+    "creator"
+   ]
+  },
+  {
+   "attr": "ardour",
+   "name": "Ardour",
+   "category": "creative",
+   "summary": "Digital audio workstation (DAW) for recording and mixing",
+   "maker": "The Ardour project",
+   "openSource": true,
+   "home": "https://ardour.org",
+   "aliases": [
+    "daw"
+   ],
+   "tags": [
+    "audio",
+    "music",
+    "daw",
+    "recording",
+    "mixing",
+    "creator"
+   ]
+  },
+  {
+   "attr": "audacity",
+   "name": "Audacity",
+   "category": "creative",
+   "summary": "Multi-track audio editor and recorder",
+   "maker": "Audacity (Muse Group)",
+   "openSource": true,
+   "home": "https://www.audacityteam.org",
+   "aliases": [
+    "audio editor"
+   ],
+   "tags": [
+    "audio",
+    "podcast",
+    "sound",
+    "editing",
+    "creator"
+   ]
+  },
+  {
+   "attr": "vlc",
+   "name": "VLC",
+   "category": "media",
+   "summary": "Versatile media player for almost any video or audio format",
+   "maker": "VideoLAN",
+   "openSource": true,
+   "home": "https://www.videolan.org",
+   "aliases": [
+    "vlc media player"
+   ],
+   "tags": [
+    "video",
+    "audio",
+    "media",
+    "player"
+   ]
+  },
+  {
+   "attr": "mpv",
+   "name": "mpv",
+   "category": "media",
+   "summary": "Minimalist high-quality video player",
+   "maker": "The mpv project",
+   "openSource": true,
+   "home": "https://mpv.io",
+   "aliases": [
+    "mpv player"
+   ],
+   "tags": [
+    "video",
+    "media",
+    "player"
+   ]
+  },
+  {
+   "attr": "libreoffice-qt6",
+   "name": "LibreOffice",
+   "category": "office",
+   "summary": "Complete office suite: Writer, Calc, Impress, Draw",
+   "maker": "The Document Foundation",
+   "openSource": true,
+   "home": "https://www.libreoffice.org",
+   "aliases": [
+    "libreoffice",
+    "office",
+    "word",
+    "excel"
+   ],
+   "tags": [
+    "documents",
+    "spreadsheets",
+    "slides",
+    "office",
+    "writing"
+   ]
+  },
+  {
+   "attr": "thunderbird",
+   "name": "Thunderbird",
+   "category": "office",
+   "summary": "Desktop email, calendar, and RSS client",
+   "maker": "Mozilla (MZLA Technologies)",
+   "openSource": true,
+   "home": "https://www.thunderbird.net",
+   "aliases": [
+    "email",
+    "mail"
+   ],
+   "tags": [
+    "email",
+    "calendar",
+    "office"
+   ]
+  },
+  {
+   "attr": "syncthing",
+   "name": "Syncthing",
+   "category": "office",
+   "summary": "Continuous peer-to-peer file synchronization without cloud servers",
+   "maker": "The Syncthing Foundation",
+   "openSource": true,
+   "home": "https://syncthing.net",
+   "aliases": [
+    "sync"
+   ],
+   "tags": [
+    "files",
+    "sync",
+    "privacy",
+    "p2p"
+   ]
+  },
+  {
+   "attr": "steam",
+   "name": "Steam",
+   "category": "gaming",
+   "summary": "PC gaming store, launcher, and Proton compatibility layer",
+   "maker": "Valve",
+   "openSource": false,
+   "home": "https://store.steampowered.com",
+   "aliases": [
+    "games"
+   ],
+   "tags": [
+    "gaming",
+    "games",
+    "proton"
+   ]
+  },
+  {
+   "attr": "lutris",
+   "name": "Lutris",
+   "category": "gaming",
+   "summary": "Open gaming platform for Linux and Windows games",
+   "maker": "The Lutris project",
+   "openSource": true,
+   "home": "https://lutris.net",
+   "aliases": [
+    "game launcher"
+   ],
+   "tags": [
+    "gaming",
+    "games"
+   ]
+  },
+  {
+   "attr": "rustup",
+   "name": "Rust (rustup)",
+   "category": "dev",
+   "summary": "Rust toolchain installer (rustc, cargo, clippy, rustfmt)",
+   "maker": "The Rust project",
+   "openSource": true,
+   "home": "https://rustup.rs",
+   "aliases": [
+    "rust",
+    "cargo",
+    "rustc"
+   ],
+   "tags": [
+    "programming",
+    "dev",
+    "language",
+    "compiler"
+   ]
+  },
+  {
+   "attr": "python3",
+   "name": "Python 3",
+   "category": "dev",
+   "summary": "Python 3 interpreter and standard library",
+   "maker": "The Python Software Foundation",
+   "openSource": true,
+   "home": "https://www.python.org",
+   "aliases": [
+    "python"
+   ],
+   "tags": [
+    "programming",
+    "dev",
+    "language",
+    "scripting",
+    "ai"
+   ]
+  },
+  {
+   "attr": "go",
+   "name": "Go",
+   "category": "dev",
+   "summary": "Go programming language compiler and tools",
+   "maker": "The Go team (Google)",
+   "openSource": true,
+   "home": "https://go.dev",
+   "aliases": [
+    "golang"
+   ],
+   "tags": [
+    "programming",
+    "dev",
+    "language",
+    "compiler"
+   ]
+  },
+  {
+   "attr": "nodejs",
+   "name": "Node.js",
+   "category": "dev",
+   "summary": "JavaScript runtime and npm package manager",
+   "maker": "The OpenJS Foundation",
+   "openSource": true,
+   "home": "https://nodejs.org",
+   "aliases": [
+    "node",
+    "node.js",
+    "npm"
+   ],
+   "tags": [
+    "programming",
+    "dev",
+    "javascript",
+    "typescript"
+   ]
+  },
+  {
+   "attr": "pnpm",
+   "name": "pnpm",
+   "category": "dev",
+   "summary": "Fast disk-space efficient JavaScript package manager",
+   "maker": "The pnpm project",
+   "openSource": true,
+   "home": "https://pnpm.io",
+   "aliases": [],
+   "tags": [
+    "dev",
+    "javascript",
+    "node"
+   ]
+  },
+  {
+   "attr": "git",
+   "name": "Git",
+   "category": "dev",
+   "summary": "Distributed version control system",
+   "maker": "The Git project",
+   "openSource": true,
+   "home": "https://git-scm.com",
+   "aliases": [],
+   "tags": [
+    "dev",
+    "vcs",
+    "source control"
+   ]
+  },
+  {
+   "attr": "gh",
+   "name": "GitHub CLI",
+   "category": "dev",
+   "summary": "Official GitHub command-line tool",
+   "maker": "GitHub",
+   "openSource": true,
+   "home": "https://cli.github.com",
+   "aliases": [
+    "github cli",
+    "github"
+   ],
+   "tags": [
+    "dev",
+    "git",
+    "cli"
+   ]
+  },
+  {
+   "attr": "docker",
+   "name": "Docker",
+   "category": "dev",
+   "summary": "Container platform CLI and tooling",
+   "maker": "Docker",
+   "openSource": true,
+   "home": "https://www.docker.com",
+   "aliases": [
+    "docker cli"
+   ],
+   "tags": [
+    "containers",
+    "dev",
+    "devops"
+   ]
+  },
+  {
+   "attr": "podman",
+   "name": "Podman",
+   "category": "dev",
+   "summary": "Daemonless, rootless OCI container engine",
+   "maker": "The Podman project (Red Hat)",
+   "openSource": true,
+   "home": "https://podman.io",
+   "aliases": [
+    "containers"
+   ],
+   "tags": [
+    "containers",
+    "dev",
+    "devops",
+    "rootless"
+   ]
+  },
+  {
+   "attr": "ripgrep",
+   "name": "ripgrep",
+   "category": "dev",
+   "summary": "Ultra-fast recursive code search tool (rg)",
+   "maker": "Andrew Gallant",
+   "openSource": true,
+   "home": "https://github.com/BurntSushi/ripgrep",
+   "aliases": [
+    "rg"
+   ],
+   "tags": [
+    "cli",
+    "search",
+    "dev"
+   ]
+  },
+  {
+   "attr": "fd",
+   "name": "fd",
+   "category": "dev",
+   "summary": "Simple, fast alternative to find",
+   "maker": "David Peter",
+   "openSource": true,
+   "home": "https://github.com/sharkdp/fd",
+   "aliases": [],
+   "tags": [
+    "cli",
+    "search",
+    "dev"
+   ]
+  },
+  {
+   "attr": "fzf",
+   "name": "fzf",
+   "category": "dev",
+   "summary": "Command-line fuzzy finder",
+   "maker": "Junegunn Choi",
+   "openSource": true,
+   "home": "https://github.com/junegunn/fzf",
+   "aliases": [],
+   "tags": [
+    "cli",
+    "search",
+    "dev"
+   ]
+  },
+  {
+   "attr": "jq",
+   "name": "jq",
+   "category": "dev",
+   "summary": "Lightweight command-line JSON processor",
+   "maker": "The jq project",
+   "openSource": true,
+   "home": "https://jqlang.org",
+   "aliases": [],
+   "tags": [
+    "cli",
+    "json",
+    "dev"
+   ]
+  },
+  {
+   "attr": "kitty",
+   "name": "Kitty",
+   "category": "terminals",
+   "summary": "GPU-accelerated modern terminal emulator",
+   "maker": "Kovid Goyal",
+   "openSource": true,
+   "home": "https://sw.kovidgoyal.net/kitty",
+   "aliases": [
+    "kitty terminal"
+   ],
+   "tags": [
+    "terminal",
+    "shell",
+    "gpu"
+   ]
+  },
+  {
+   "attr": "ghostty",
+   "name": "Ghostty",
+   "category": "terminals",
+   "summary": "Fast, feature-rich native terminal emulator",
+   "maker": "The Ghostty project",
+   "openSource": true,
+   "home": "https://ghostty.org",
+   "aliases": [
+    "ghostty terminal"
+   ],
+   "tags": [
+    "terminal",
+    "shell",
+    "gpu"
+   ]
+  },
+  {
+   "attr": "alacritty",
+   "name": "Alacritty",
+   "category": "terminals",
+   "summary": "Minimalist GPU-accelerated terminal emulator",
+   "maker": "The Alacritty project",
+   "openSource": true,
+   "home": "https://alacritty.org",
+   "aliases": [
+    "alacritty terminal"
+   ],
+   "tags": [
+    "terminal",
+    "shell",
+    "gpu"
+   ]
+  },
+  {
+   "attr": "wezterm",
+   "name": "WezTerm",
+   "category": "terminals",
+   "summary": "GPU-accelerated Lua-configurable terminal and multiplexer",
+   "maker": "Wez Furlong",
+   "openSource": true,
+   "home": "https://wezterm.org",
+   "aliases": [
+    "wezterm terminal"
+   ],
+   "tags": [
+    "terminal",
+    "shell",
+    "gpu",
+    "multiplexer"
+   ]
+  },
+  {
+   "attr": "zellij",
+   "name": "Zellij",
+   "category": "terminals",
+   "summary": "Modern terminal workspace and multiplexer",
+   "maker": "The Zellij project",
+   "openSource": true,
+   "home": "https://zellij.dev",
+   "aliases": [],
+   "tags": [
+    "terminal",
+    "multiplexer",
+    "panes"
+   ]
+  },
+  {
+   "attr": "tmux",
+   "name": "tmux",
+   "category": "terminals",
+   "summary": "Classic terminal multiplexer",
+   "maker": "The tmux project",
+   "openSource": true,
+   "home": "https://github.com/tmux/tmux",
+   "aliases": [],
+   "tags": [
+    "terminal",
+    "multiplexer",
+    "panes"
+   ]
+  },
+  {
+   "web": "https://loki.orangecat.ch",
+   "id": "loki",
+   "name": "Loki",
+   "category": "bitbaum",
+   "summary": "Say what you want built; AI agents build the site or app, put it online and keep improving it",
+   "maker": "bitbaum, who make Tlonix",
+   "openSource": false,
+   "home": "https://loki.orangecat.ch",
+   "aliases": [
+    "loki"
+   ],
+   "tags": [
+    "agents",
+    "assistant"
+   ]
+  },
+  {
+   "web": "https://orangecat.ch",
+   "id": "orangecat",
+   "name": "OrangeCat",
+   "category": "bitbaum",
+   "summary": "Turn who you are into income",
+   "maker": "bitbaum, who make Tlonix",
+   "openSource": false,
+   "home": "https://orangecat.ch",
+   "aliases": [
+    "orangecat"
+   ],
+   "tags": [
+    "income",
+    "creator"
+   ]
+  },
+  {
+   "web": "https://kivvi.orangecat.ch",
+   "id": "kivvi",
+   "name": "Kivvi",
+   "category": "bitbaum",
+   "summary": "Open-source shop software for second-hand shops, refurbishers and repair cafés",
+   "maker": "bitbaum, who make Tlonix",
+   "openSource": true,
+   "home": "https://kivvi.orangecat.ch",
+   "aliases": [
+    "kivvi"
+   ],
+   "tags": [
+    "repair",
+    "reuse"
+   ]
+  },
+  {
+   "web": "https://datacat.orangecat.ch",
+   "id": "datacat",
+   "name": "DataCat",
+   "category": "bitbaum",
+   "summary": "Forms built with AI",
+   "maker": "bitbaum, who make Tlonix",
+   "openSource": false,
+   "home": "https://datacat.orangecat.ch",
+   "aliases": [
+    "datacat"
+   ],
+   "tags": [
+    "forms"
+   ]
+  },
+  {
+   "web": "https://petvity.orangecat.ch",
+   "id": "petvity",
+   "name": "Petvity",
+   "category": "bitbaum",
+   "summary": "Your pet's health, vets, sitters and adoption in one place",
+   "maker": "bitbaum, who make Tlonix",
+   "openSource": false,
+   "home": "https://petvity.orangecat.ch",
+   "aliases": [
+    "petvity"
+   ],
+   "tags": [
+    "pets"
+   ]
+  },
+  {
+   "web": "https://diplodoctor.orangecat.ch",
+   "id": "diplodoctor",
+   "name": "Diplodoctor",
+   "category": "bitbaum",
+   "summary": "Understand your medical reports",
+   "maker": "bitbaum, who make Tlonix",
+   "openSource": false,
+   "home": "https://diplodoctor.orangecat.ch",
+   "aliases": [
+    "diplodoctor"
+   ],
+   "tags": [
+    "medical",
+    "health"
+   ]
+  },
+  {
+   "web": "https://fragheidi.ch",
+   "id": "heidi",
+   "name": "Heidi",
+   "category": "bitbaum",
+   "summary": "Understand Swiss German",
+   "maker": "bitbaum, who make Tlonix",
+   "openSource": false,
+   "home": "https://fragheidi.ch",
+   "aliases": [
+    "heidi"
+   ],
+   "tags": [
+    "swiss german",
+    "language"
+   ]
+  },
+  {
+   "web": "https://causius.orangecat.ch",
+   "id": "causius",
+   "name": "Causius",
+   "category": "bitbaum",
+   "summary": "Help resolving disputes",
+   "maker": "bitbaum, who make Tlonix",
+   "openSource": false,
+   "home": "https://causius.orangecat.ch",
+   "aliases": [
+    "causius"
+   ],
+   "tags": [
+    "disputes",
+    "legal"
+   ]
+  },
+  {
+   "web": "https://evig.orangecat.ch",
+   "id": "evig",
+   "name": "evig",
+   "category": "bitbaum",
+   "summary": "Used computers that do real work, repair, Linux and help nearby",
+   "maker": "bitbaum, who make Tlonix",
+   "openSource": false,
+   "home": "https://evig.orangecat.ch",
+   "aliases": [
+    "evig"
+   ],
+   "tags": [
+    "computers",
+    "repair"
+   ]
+  },
+  {
+   "web": "https://hirnli.orangecat.ch",
+   "id": "hirnli",
+   "name": "Hirnli",
+   "category": "bitbaum",
+   "summary": "A fundraising platform",
+   "maker": "bitbaum, who make Tlonix",
+   "openSource": false,
+   "home": "https://hirnli.orangecat.ch",
+   "aliases": [
+    "hirnli"
+   ],
+   "tags": [
+    "learning"
+   ]
+  },
+  {
+   "web": "https://substrata.orangecat.ch",
+   "id": "substrata",
+   "name": "Substrata",
+   "category": "bitbaum",
+   "summary": "The bottlenecks between here and much faster technology",
+   "maker": "bitbaum, who make Tlonix",
+   "openSource": false,
+   "home": "https://substrata.orangecat.ch",
+   "aliases": [
+    "substrata"
+   ],
+   "tags": [
+    "research",
+    "technology"
+   ]
+  }
+ ]
+}

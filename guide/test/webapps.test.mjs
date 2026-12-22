@@ -1,0 +1,52 @@
+// Web apps: one menu entry of the person's own, added and removed at once,
+// opened in a window of its own by whatever can do that on this machine.
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { chmod, mkdtemp, readFile, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { WEB_APPS } from "../server/apps.mjs";
+import { addedWebApps, addWebApp, desktopEntry, removeWebApp, webLaunch } from "../server/webapps.mjs";
+
+test("every web app has a page of its own and says who makes it", () => {
+  assert.ok(WEB_APPS.length >= 5);
+  for (const a of WEB_APPS) {
+    assert.match(a.id, /^[a-z0-9-]+$/, a.id);
+    assert.match(a.web, /^https:\/\//, a.id);
+    assert.ok(a.maker && a.summary, a.id);
+  }
+  for (const id of ["whatsapp-web", "loki", "orangecat"]) assert.ok(WEB_APPS.some((a) => a.id === id), id);
+});
+
+test("added, listed and removed as one desktop entry that names the command, not a store path", async () => {
+  const dir = await mkdtemp(join(tmpdir(), "webapps-"));
+  assert.deepEqual(await addedWebApps(dir), []);
+  const r = await addWebApp("loki", dir);
+  assert.match(r.sentence, /Loki/);
+  const text = await readFile(join(dir, "tlonix-web-loki.desktop"), "utf8");
+  assert.match(text, /^Exec=tlonix-guide web loki$/m);
+  assert.match(text, /^StartupWMClass=tlonix-web-loki$/m);
+  assert.doesNotMatch(text, /\/nix\/store/);
+  assert.deepEqual(await addedWebApps(dir), ["loki"]);
+  await removeWebApp("loki", dir);
+  assert.deepEqual(await addedWebApps(dir), []);
+  await assert.rejects(() => addWebApp("../../etc/passwd", dir));
+});
+
+test("a desktop entry cannot be broken by a line break in its words", () => {
+  const e = desktopEntry({ id: "x", name: "A\nExec=evil", summary: "s" });
+  assert.equal(e.split("\n").filter((l) => l.startsWith("Exec=")).length, 1);
+});
+
+test("opened as an app window by a Chromium-family browser, else Virgil's own window, else the browser", async () => {
+  const bin = await mkdtemp(join(tmpdir(), "bin-"));
+  const none = await webLaunch("loki", { PATH: bin, TLONIX_GUIDE_SHELL: "/x/tlonix-guide-shell" });
+  assert.equal(none.cmd, "/x/tlonix-guide-shell");
+  assert.deepEqual(none.args.slice(0, 3), ["--web", "https://loki.orangecat.ch", "tlonix-web-loki"]);
+  assert.equal((await webLaunch("loki", { PATH: bin })).cmd, "xdg-open");
+  await writeFile(join(bin, "chromium"), "#!/bin/sh\n");
+  await chmod(join(bin, "chromium"), 0o755);
+  const chromium = await webLaunch("loki", { PATH: bin });
+  assert.equal(chromium.cmd, join(bin, "chromium"));
+  assert.deepEqual(chromium.args, ["--app=https://loki.orangecat.ch", "--class=tlonix-web-loki"]);
+});

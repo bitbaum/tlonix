@@ -16,9 +16,14 @@ already holds the page, which is why the shortcut feels instant.
 
 The microphone is granted to the guide's own page and to nothing else; the
 page cannot navigate away from it.
+
+`--web URL APP_ID NAME` is a third shape, separate from Virgil: a web app
+from apps.json in a window of its own (see web_app), used by `tlonix-guide
+web ID` when no Chromium-family browser is installed.
 """
 import glob
 import os
+import re
 import sys
 import time
 
@@ -28,7 +33,7 @@ if not glob.glob("/dev/dri/renderD*"):
     os.environ["QTWEBENGINE_CHROMIUM_FLAGS"] = (os.environ.get("QTWEBENGINE_CHROMIUM_FLAGS", "") + " --disable-gpu").strip()
 
 from PyQt6.QtCore import QSocketNotifier, Qt, QTimer, QUrl
-from PyQt6.QtGui import QIcon, QColor, QKeySequence, QShortcut
+from PyQt6.QtGui import QColor, QDesktopServices, QIcon, QKeySequence, QShortcut
 from PyQt6.QtWebEngineCore import QWebEnginePage, QWebEngineProfile, QWebEngineSettings
 from PyQt6.QtWebEngineWidgets import QWebEngineView
 from PyQt6.QtWidgets import QApplication, QWidget, QVBoxLayout
@@ -57,6 +62,12 @@ class Page(QWebEnginePage):
 
     def acceptNavigationRequest(self, url, kind, main_frame):
         return ours(url) or not main_frame
+
+    def createWindow(self, kind):
+        # A link that opens elsewhere (an app's own page) goes to the browser.
+        page = QWebEnginePage(self.profile(), self)
+        page.urlChanged.connect(lambda url: (QDesktopServices.openUrl(url), page.deleteLater()))
+        return page
 
     def chooseFiles(self, mode, old, accepted):
         # The file picker takes the focus: the quick window stays while it is up.
@@ -215,7 +226,44 @@ def say(word):
     sys.stdout.flush()
 
 
+class WebAppPage(QWebEnginePage):
+    """A web app's page: it may go anywhere a sign-in takes it; a link that
+    asks for a new window opens in the person's browser instead."""
+
+    def createWindow(self, kind):
+        page = QWebEnginePage(self.profile(), self)
+        page.urlChanged.connect(lambda url: (QDesktopServices.openUrl(url), page.deleteLater()))
+        return page
+
+
+def web_app(url, app_id, name):
+    """A web app in a window of its own (`tlonix-guide web ID` without a
+    Chromium-family browser): its own profile, so a sign-in stays, and the
+    desktop file name its menu entry has, so the panel groups them."""
+    QApplication.setDesktopFileName(app_id)
+    app = QApplication(sys.argv[:1] + ["--name", app_id])
+    app.setApplicationName(app_id)
+    app.setWindowIcon(QIcon.fromTheme("applications-internet"))
+    state = os.path.join(os.environ.get("XDG_STATE_HOME", os.path.expanduser("~/.local/state")), "tlonix-guide", "web-apps", app_id)
+    profile = QWebEngineProfile(app_id)
+    profile.setPersistentStoragePath(state)
+    profile.setCachePath(os.path.join(state, "cache"))
+    profile.setPersistentCookiesPolicy(QWebEngineProfile.PersistentCookiesPolicy.ForcePersistentCookies)
+    # The engine is Chromium; some sites refuse a browser they do not know by name.
+    profile.setHttpUserAgent(re.sub(r"QtWebEngine/\S+ ", "", profile.httpUserAgent()))
+    view = QWebEngineView()
+    view.setPage(WebAppPage(profile, view))
+    view.setWindowTitle(name)
+    view.page().titleChanged.connect(lambda t: view.setWindowTitle(t or name))
+    view.resize(1100, 780)
+    view.setUrl(QUrl(url))
+    view.show()
+    sys.exit(app.exec())
+
+
 def main():
+    if len(sys.argv) >= 5 and sys.argv[1] == "--web":
+        return web_app(sys.argv[2], sys.argv[3], sys.argv[4])
     QApplication.setDesktopFileName("tlonix-guide")
     app = QApplication(sys.argv[:1] + ["--name", "tlonix-guide"])
     app.setApplicationName("tlonix-guide")
