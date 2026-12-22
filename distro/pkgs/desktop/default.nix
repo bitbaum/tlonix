@@ -80,8 +80,6 @@ runCommand "tlonix-desktop-${sky.version}"
     test -s $shell/contents/lockscreen/config.xml
     cp ${./lockscreen/LockScreen.qml} $shell/contents/lockscreen/LockScreen.qml
     cp ${./shared}/*.qml $shell/contents/lockscreen/
-    mkdir -p $shell/contents/lockscreen/images
-    cp $laf/contents/splash/images/emblem.png $shell/contents/lockscreen/images/emblem.png
     grep -q 'Face {' $shell/contents/lockscreen/LockScreen.qml
     test -z "$(find $shell -type l)"
     # The name as a logo: TLÖNIX, widely spaced, as the website sets it.

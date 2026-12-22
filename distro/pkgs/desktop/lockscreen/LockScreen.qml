@@ -156,6 +156,19 @@ Item {
         }
     }
 
+    // Any key at all, Shift alone included: the field has the keyboard, so
+    // a key it has no use for comes up to here.
+    Keys.onPressed: event => {
+        if (event.key === Qt.Key_Escape && lockScreenRoot.uiVisible) {
+            lockScreenRoot.uiVisible = false;
+            root.clearPassword();
+            root.notification = "";
+            return;
+        }
+        lockScreenRoot.uiVisible = true;
+        event.accepted = false;
+    }
+
     Brand { id: brand }
     KeyboardIndicator.KeyState {
         id: capsLock
@@ -328,29 +341,6 @@ Item {
                     leftPadding: 20
                 }
             }
-        }
-    }
-
-    // The mark, turning as slowly as the sky does.
-    Image {
-        anchors.right: parent.right
-        anchors.bottom: parent.bottom
-        anchors.rightMargin: Math.max(40, root.width * 0.07)
-        anchors.bottomMargin: Math.max(48, root.height * 0.1)
-        width: 44
-        height: 44
-        sourceSize.width: 88
-        sourceSize.height: 88
-        source: "images/emblem.png"
-        smooth: true
-        mipmap: true
-        opacity: 0.45
-        RotationAnimator on rotation {
-            from: 0
-            to: 360
-            duration: 90000
-            loops: Animation.Infinite
-            running: !root.calm
         }
     }
 }

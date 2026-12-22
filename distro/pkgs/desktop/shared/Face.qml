@@ -23,7 +23,8 @@ Column {
         font.weight: Font.Light
         font.pixelSize: Math.max(96, Math.min(200, face.unit * 0.17))
         font.letterSpacing: -1
-        lineHeight: 0.9
+        // The serif's figures reach below the line; they are given the room.
+        bottomPadding: font.pixelSize * 0.06
     }
     Text {
         text: Qt.formatDate(face.now, "dddd, d MMMM")
