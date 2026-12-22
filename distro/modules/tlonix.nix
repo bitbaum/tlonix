@@ -667,22 +667,23 @@ in
           lib.mapAttrs' (
             file: groups: lib.nameValuePair "xdg/${file}" { text = kconfig groups; }
           ) (lib.filterAttrs (_: groups: kconfig groups != "") cfg.desktop.settings)
+          // {
+            # Plasma keeps a person's panels in a file named after the shell.
+            # So that nobody's panels start over the day the shell becomes
+            # ours, theirs are carried across once, before the desktop starts.
+            "xdg/plasma-workspace/env/tlonix-shell.sh".text = ''
+              c="''${XDG_CONFIG_HOME:-$HOME/.config}"
+              if [ ! -e "$c/plasma-${desktop.shellId}-appletsrc" ] && [ -e "$c/plasma-org.kde.plasma.desktop-appletsrc" ]; then
+                cp "$c/plasma-org.kde.plasma.desktop-appletsrc" "$c/plasma-${desktop.shellId}-appletsrc"
+              fi
+            '';
+          }
           // lib.optionalAttrs (cfg.terminal == "kitty-zellij") {
             "xdg/kitty/kitty.conf".text = kittyDefaultConf;
           }
           // lib.optionalAttrs (cfg.terminal == "kitty-zellij" || cfg.terminal == "ghostty") {
             "xdg/zellij/config.kdl".text = zellijDefaultConf;
           };
-
-        # Plasma keeps a person's panels in a file named after the shell. So
-        # that nobody's panels start over the day the shell becomes ours,
-        # theirs are carried across once, before the desktop starts.
-        environment.etc."xdg/plasma-workspace/env/tlonix-shell.sh".text = ''
-          c="''${XDG_CONFIG_HOME:-$HOME/.config}"
-          if [ ! -e "$c/plasma-${desktop.shellId}-appletsrc" ] && [ -e "$c/plasma-org.kde.plasma.desktop-appletsrc" ]; then
-            cp "$c/plasma-org.kde.plasma.desktop-appletsrc" "$c/plasma-${desktop.shellId}-appletsrc"
-          fi
-        '';
 
         # The faces the locked screen, the login and Virgil are set in.
         fonts.packages = [
