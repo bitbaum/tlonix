@@ -121,14 +121,20 @@ for (const path of ["/api/warm", "/api/preview", "/api/keep", "/api/undo", "/api
 async function chrome() {
   const profile = await mkdtemp(join(tmpdir(), "guide-pictures-"));
   const bin = process.env.CHROME || "google-chrome";
-  const proc = spawn(bin, ["--headless=new", `--remote-debugging-port=${DEBUG}`, `--user-data-dir=${profile}`, "--no-sandbox", "--disable-gpu", "--hide-scrollbars", "--no-first-run", `--window-size=${WIDTH},900`, "about:blank"], { stdio: "ignore" });
+  // A runner under load can take Chrome longer than ten seconds to open its
+  // port, or lose the first start outright: wait thirty, then start once more.
+  let proc;
   let target;
-  for (let i = 0; i < 100 && !target; i++) {
-    await sleep(100);
-    target = await fetch(`http://127.0.0.1:${DEBUG}/json`)
-      .then((r) => r.json())
-      .then((l) => l.find((t) => t.type === "page"))
-      .catch(() => null);
+  for (let attempt = 0; attempt < 2 && !target; attempt++) {
+    proc?.kill();
+    proc = spawn(bin, ["--headless=new", `--remote-debugging-port=${DEBUG}`, `--user-data-dir=${profile}-${attempt}`, "--no-sandbox", "--disable-gpu", "--hide-scrollbars", "--no-first-run", `--window-size=${WIDTH},900`, "about:blank"], { stdio: "ignore" });
+    for (let i = 0; i < 300 && !target; i++) {
+      await sleep(100);
+      target = await fetch(`http://127.0.0.1:${DEBUG}/json`)
+        .then((r) => r.json())
+        .then((l) => l.find((t) => t.type === "page"))
+        .catch(() => null);
+    }
   }
   if (!target) throw new Error(`${bin} did not start with a DevTools port`);
   const ws = new WebSocket(target.webSocketDebuggerUrl);
@@ -155,7 +161,7 @@ async function chrome() {
     async close() {
       ws.close();
       proc.kill();
-      await rm(profile, { recursive: true, force: true }).catch(() => {});
+      for (const d of [profile, `${profile}-0`, `${profile}-1`]) await rm(d, { recursive: true, force: true }).catch(() => {});
     },
   };
 }
