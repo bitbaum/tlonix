@@ -1,0 +1,234 @@
+// The window's test stand: the built window (dist/), behind the guide's real
+// HTTP door, with a scripted service behind that. A headless Chrome is driven
+// through every state the window has; each is measured and photographed into
+// pictures/. Run after `npm run build`:
+//
+//   node scripts/pictures.mjs            # CHROME=/path/to/chrome if not on PATH
+//
+// It fails when a number in DESIGN.md §9 is missed: the idle window is one
+// line, the window is exactly as tall as the card and its margin, and no
+// state is taller than the screen allows. No dependencies: Chrome is spoken
+// to over its DevTools socket.
+import { spawn } from "node:child_process";
+import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { loadCatalogue, publicView } from "../server/catalogue.mjs";
+import { makeServer, readJson, sse } from "../server/http.mjs";
+import { loadMoods, publicMoods } from "../server/moods.mjs";
+
+const root = join(dirname(fileURLToPath(import.meta.url)), "..");
+const out = join(root, "pictures");
+const PORT = 7719;
+const DEBUG = 9339;
+const TOKEN = "pictures";
+const WIDTH = 720;
+const MAX = 648; // 72% of a 900 px screen, as the window program allows
+const IDLE_MAX = 140;
+
+const catalogue = loadCatalogue();
+const moods = loadMoods(catalogue);
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+// ── the scripted service ────────────────────────────────────────────────────
+const PROPOSAL = {
+  id: "p1",
+  kind: "edit",
+  source: "model",
+  status: "built",
+  value: "configuration.nix",
+  sentence: "Turn on printing, so the printer on this network is found.",
+  file: "hosts/laptop/configuration.nix",
+  files: ["hosts/laptop/configuration.nix"],
+  lines: "hosts/laptop/configuration.nix\n    services.thermald.enable = true;\n-   services.printing.enable = false;\n+   services.printing.enable = true;\n+   services.avahi = { enable = true; nssmdns4 = true; };",
+  risk: { level: "ordinary" },
+  progress: "Built. Nothing has changed yet.",
+  closure: ["cups: ∅ → 2.4.14, +18.2 MiB", "avahi: ∅ → 0.8, +2.1 MiB"],
+};
+const CAREFUL = {
+  ...PROPOSAL,
+  id: "p2",
+  sentence: "Let other computers reach this one over SSH, with keys only.",
+  lines: "hosts/laptop/configuration.nix\n+   services.openssh = { enable = true; settings.PasswordAuthentication = false; };\n+   networking.firewall.allowedTCPPorts = [ 22 ];",
+  risk: { level: "careful", why: "This touches how the machine starts, who may log in, or what reaches it from the network. If it goes wrong, pick the earlier entry in the boot menu." },
+  closure: [],
+};
+const CARD = {
+  sentence: "Text size 10 pt → 12 pt",
+  items: [
+    { id: "textSize", name: "Text size", from: "10 pt", to: "12 pt", value: 12, keep: true, source: "window" },
+    { id: "nightLight", name: "Night light", from: "off", to: "on", value: true, keep: true, source: "model" },
+  ],
+  mood: null,
+};
+const ANSWERS = {
+  slow: {
+    steps: [["system_status", {}], ["read_config", {}], ["read_config", { file: "hosts/laptop/configuration.nix" }]],
+    text: "Memory is nearly full: a browser with many tabs holds most of it, and there is no compressed swap. Turning that on would give it room. Shall I?",
+  },
+  printer: {
+    steps: [["read_config", {}], ["read_config", { file: "hosts/laptop/configuration.nix" }], ["nix_option", { path: "services.printing.enable" }], ["propose_config_edit", { summary: "Turn on printing, so the printer on this network is found." }]],
+    text: "Printing is ready to turn on. It is built and waits for your approval.",
+    proposal: PROPOSAL,
+  },
+};
+const VALUES = { brightness: 30, textSize: 10, nightLight: false, theme: "auto", world: "playa", wallpaperLook: "auto", volume: 40 };
+
+let scenario = { welcome: false, offers: [], card: { items: [], sentence: "" }, proposals: [], model: "claude-cli" };
+const listeners = new Set();
+
+const routes = {
+  "GET /api/catalogue": () => ({ groups: catalogue.groups, settings: publicView(catalogue), moods: publicMoods(moods), voice: true, model: scenario.model, canTurnOnLocal: false, welcome: scenario.welcome }),
+  "GET /api/offers": () => ({ offers: scenario.offers }),
+  "GET /api/pending": () => scenario.card,
+  "GET /api/system": () => ({ proposals: scenario.proposals }),
+  "GET /api/recent": () => ({
+    recent: [
+      { commit: "a1b2c3d", at: Date.now() - 4 * 60000, text: "Text size 10 pt → 12 pt", undoable: true },
+      { commit: "e4f5a6b", at: Date.now() - 3 * 3600000, text: "Install Blender", undoable: false },
+      { commit: "c7d8e9f", at: Date.now() - 26 * 3600000, text: "Night light off → on; warmer in the evening", undoable: true },
+    ],
+  }),
+  "GET /api/options": () => ({ options: [] }),
+  "POST /api/values": async (req) => {
+    const { ids = [] } = await readJson(req);
+    return { values: Object.fromEntries(ids.map((id) => [id, id in VALUES ? { value: VALUES[id], said: String(VALUES[id]) } : { error: "not on this computer" }])) };
+  },
+  "GET /api/events": (req, res) => {
+    const send = sse(res);
+    listeners.add(send);
+    req.on("close", () => listeners.delete(send));
+  },
+  "POST /api/ask": async (req, res) => {
+    const { text } = await readJson(req);
+    const a = /print/i.test(text) ? ANSWERS.printer : ANSWERS.slow;
+    const send = sse(res);
+    for (const [name, input] of a.steps) {
+      send("tool", { type: "tool", name, input });
+      await sleep(60);
+    }
+    if (scenario.holdLive) await sleep(scenario.holdLive);
+    for (const word of a.text.split(" ")) send("text", { type: "text", text: `${word} ` });
+    if (a.proposal) for (const l of listeners) l("system", a.proposal);
+    send("done", { ok: true, text: a.text, provider: "claude-cli" });
+    res.end();
+  },
+};
+for (const path of ["/api/warm", "/api/preview", "/api/keep", "/api/undo", "/api/hide", "/api/pin", "/api/stop", "/api/welcome/dismiss", "/api/system/cancel", "/api/system/approve"]) routes[`POST ${path}`] = () => ({});
+
+// ── Chrome, over its DevTools socket ────────────────────────────────────────
+async function chrome() {
+  const profile = await mkdtemp(join(tmpdir(), "guide-pictures-"));
+  const bin = process.env.CHROME || "google-chrome";
+  const proc = spawn(bin, ["--headless=new", `--remote-debugging-port=${DEBUG}`, `--user-data-dir=${profile}`, "--no-sandbox", "--disable-gpu", "--hide-scrollbars", "--no-first-run", `--window-size=${WIDTH},900`, "about:blank"], { stdio: "ignore" });
+  let target;
+  for (let i = 0; i < 100 && !target; i++) {
+    await sleep(100);
+    target = await fetch(`http://127.0.0.1:${DEBUG}/json`)
+      .then((r) => r.json())
+      .then((l) => l.find((t) => t.type === "page"))
+      .catch(() => null);
+  }
+  if (!target) throw new Error(`${bin} did not start with a DevTools port`);
+  const ws = new WebSocket(target.webSocketDebuggerUrl);
+  await new Promise((res, rej) => ((ws.onopen = res), (ws.onerror = () => rej(new Error("no DevTools socket")))));
+  let n = 0;
+  const waiting = new Map();
+  ws.onmessage = (m) => {
+    const d = JSON.parse(m.data);
+    if (d.id && waiting.has(d.id)) {
+      const { res, rej } = waiting.get(d.id);
+      waiting.delete(d.id);
+      d.error ? rej(new Error(d.error.message)) : res(d.result);
+    }
+  };
+  const send = (method, params = {}) => new Promise((res, rej) => (waiting.set(++n, { res, rej }), ws.send(JSON.stringify({ id: n, method, params }))));
+  const js = async (expression) => {
+    const r = await send("Runtime.evaluate", { expression, awaitPromise: true, returnByValue: true });
+    if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description || r.exceptionDetails.text);
+    return r.result.value;
+  };
+  return {
+    send,
+    js,
+    async close() {
+      ws.close();
+      proc.kill();
+      await rm(profile, { recursive: true, force: true }).catch(() => {});
+    },
+  };
+}
+
+// ── the states ──────────────────────────────────────────────────────────────
+const type = (text) => async (c) => {
+  await c.js(`document.querySelector(".ck-composer textarea").focus()`);
+  await c.send("Input.insertText", { text });
+};
+const enter = async (c) => {
+  for (const kind of ["keyDown", "keyUp"]) await c.send("Input.dispatchKeyEvent", { type: kind, key: "Enter", code: "Enter", windowsVirtualKeyCode: 13, text: kind === "keyDown" ? "\r" : undefined });
+};
+const click = (label) => (c) => c.js(`[...document.querySelectorAll("button")].find((b) => b.textContent.trim() === ${JSON.stringify(label)}).click()`);
+
+const STATES = [
+  { name: "01-idle", idle: true },
+  { name: "02-first-time", set: { welcome: true } },
+  { name: "03-offer", set: { offers: [{ id: "failed:cups.service", text: "cups failed to start.", ask: "The unit cups.service failed. Find out why and propose a fix." }] } },
+  { name: "04-typing", do: [type("brightness")] },
+  { name: "05-working", set: { holdLive: 4000 }, do: [type("why is it slow?"), enter], wait: 900 },
+  { name: "06-answer", do: [type("why is it slow?"), enter], wait: 1500 },
+  { name: "07-ready-to-approve", do: [type("get my printer working"), enter], wait: 1500 },
+  { name: "08-careful", set: { proposals: [CAREFUL] } },
+  { name: "09-changed", set: { card: CARD } },
+  { name: "10-worlds", do: [click("Worlds")], wait: 900 },
+  { name: "11-recent", do: [click("Recent")] },
+  { name: "12-no-model", set: { model: "none" }, do: [type("make it feel like autumn")] },
+];
+
+const server = makeServer({ routes, token: TOKEN, uiDir: join(root, "dist"), port: PORT, log: () => {} });
+await new Promise((res, rej) => server.once("error", rej).listen(PORT, "127.0.0.1", res));
+await rm(out, { recursive: true, force: true });
+await mkdir(out, { recursive: true });
+const c = await chrome();
+const report = [];
+const problems = [];
+try {
+  await c.send("Page.enable");
+  await c.send("Emulation.setDeviceMetricsOverride", { width: WIDTH, height: 900, deviceScaleFactor: 2, mobile: false });
+  for (const st of STATES) {
+    scenario = { welcome: false, offers: [], card: { items: [], sentence: "" }, proposals: [], model: "claude-cli", ...(st.set || {}) };
+    await c.send("Page.navigate", { url: "about:blank" });
+    await c.send("Page.navigate", { url: `http://127.0.0.1:${PORT}/#t=${TOKEN}` });
+    for (let i = 0; i < 60 && !(await c.js(`Boolean(document.querySelector(".g-card .ck-composer textarea"))`).catch(() => false)); i++) await sleep(100);
+    // What the window program does when it shows the window, and a desktop behind it.
+    await c.js(`sessionStorage.removeItem("offer:failed:cups.service"); document.documentElement.style.setProperty("--g-max", "${MAX - 48}px"); document.documentElement.style.background = "linear-gradient(160deg, #1d2433, #3a2c3f 55%, #7a5a4a)"; window.__guide && window.__guide.shown()`);
+    await sleep(500);
+    for (const step of st.do || []) {
+      await step(c);
+      await sleep(250);
+    }
+    await sleep(st.wait || 500);
+    const m = await c.js(`(() => { const card = document.querySelector(".g-card").getBoundingClientRect(); const veil = getComputedStyle(document.querySelector(".g-veil")); const shadow = getComputedStyle(document.querySelector(".g-card")).boxShadow; return { title: document.title, card: Math.ceil(card.height), top: parseFloat(veil.paddingTop), bottom: parseFloat(veil.paddingBottom), side: parseFloat(veil.paddingLeft), shadow, scroll: document.querySelector(".g-body") ? document.querySelector(".g-body").scrollHeight > document.querySelector(".g-body").clientHeight + 1 : false }; })()`);
+    const said = Number(m.title.split(" ").pop());
+    const height = Math.min(said, MAX);
+    report.push({ state: st.name, window: height, card: m.card, scrolls: m.scroll });
+    if (!Number.isFinite(said)) problems.push(`${st.name}: the page did not say its height (title "${m.title}")`);
+    if (Math.abs(said - (m.card + m.top + m.bottom)) > 1) problems.push(`${st.name}: the window would be ${said} px but the card and its margin are ${m.card + m.top + m.bottom} px`);
+    if (st.idle && said > IDLE_MAX) problems.push(`${st.name}: the idle window is ${said} px; one line is at most ${IDLE_MAX}`);
+    if (m.card > MAX - 48 + 1) problems.push(`${st.name}: the card (${m.card} px) is taller than the screen allows (${MAX - 48})`);
+    // The shadow's reach (offset + blur + spread of each layer) stays inside the margin.
+    const reach = Math.max(0, ...[...m.shadow.matchAll(/(-?[\d.]+)px (-?[\d.]+)px ([\d.]+)px (-?[\d.]+)px(?! inset)/g)].filter((x) => !/inset/.test(m.shadow.slice(x.index, x.index + x[0].length + 6))).map((x) => Number(x[2]) + Number(x[3]) + Number(x[4])));
+    if (reach > m.bottom) problems.push(`${st.name}: the shadow reaches ${reach} px below the card but the margin is ${m.bottom} px, so it would be cut off`);
+    const shot = await c.send("Page.captureScreenshot", { format: "png", clip: { x: 0, y: 0, width: WIDTH, height: Math.max(96, height), scale: 1 } });
+    await writeFile(join(out, `${st.name}.png`), Buffer.from(shot.data, "base64"));
+  }
+} finally {
+  await c.close();
+  server.close();
+}
+await writeFile(join(out, "report.json"), JSON.stringify(report, null, 2) + "\n");
+console.log(report.map((r) => `${r.state.padEnd(22)} window ${String(r.window).padStart(4)} px${r.scrolls ? "  (scrolls inside)" : ""}`).join("\n"));
+if (problems.length) {
+  console.error(`\n${problems.join("\n")}`);
+  process.exit(1);
+}

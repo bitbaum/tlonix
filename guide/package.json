@@ -10,6 +10,7 @@
   },
   "scripts": {
     "build": "node scripts/build-ui.mjs",
+    "pictures": "node scripts/pictures.mjs",
     "start": "node server/main.mjs serve",
     "test": "node --test test/*.test.mjs",
     "typecheck": "tsc -p ."

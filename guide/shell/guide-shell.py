@@ -5,6 +5,10 @@ over stdin ("show", "hide", "pin", "unpin", "quit"); it answers on stdout
 ("shown", "hidden"). Opening is therefore only showing a window that already
 holds the page, which is why the shortcut feels instant.
 
+The window is as tall as what it shows: the page says its height in its
+title ("Virgil 212") and the window follows, up to most of the screen. So
+there is never an empty part of the window around the card.
+
 It hides on Escape and when it loses focus (unless pinned, while the system's
 own approval dialog is up). The microphone is granted to the guide's own page
 and to nothing else; the page cannot navigate away from it.
@@ -26,7 +30,10 @@ from PyQt6.QtWidgets import QApplication, QWidget, QVBoxLayout
 
 URL = sys.argv[1]
 ORIGIN = QUrl(URL).adjusted(QUrl.UrlFormattingOption.RemovePath | QUrl.UrlFormattingOption.RemoveFragment | QUrl.UrlFormattingOption.RemoveQuery)
-WIDTH, HEIGHT = int(os.environ.get("TLONIX_GUIDE_WIDTH", "680")), int(os.environ.get("TLONIX_GUIDE_HEIGHT", "640"))
+WIDTH = int(os.environ.get("TLONIX_GUIDE_WIDTH", "720"))
+# The height before the page has said its own: the one line and its margin.
+START_HEIGHT = 128
+MIN_HEIGHT = 96
 
 
 def ours(url):
@@ -49,7 +56,7 @@ class Window(QWidget):
         self.setWindowTitle("Virgil")
         self.setWindowFlags(Qt.WindowType.FramelessWindowHint | Qt.WindowType.WindowStaysOnTopHint)
         self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground)
-        self.resize(WIDTH, HEIGHT)
+        self.resize(WIDTH, START_HEIGHT)
         lay = QVBoxLayout(self)
         lay.setContentsMargins(0, 0, 0, 0)
         self.view = QWebEngineView(self)
@@ -62,6 +69,7 @@ class Window(QWidget):
             page.permissionRequested.connect(self.on_permission)
         else:
             page.featurePermissionRequested.connect(self.on_feature)
+        page.titleChanged.connect(self.on_title)
         self.view.setPage(page)
         self.view.setUrl(QUrl(URL))
         lay.addWidget(self.view)
@@ -82,6 +90,20 @@ class Window(QWidget):
         ok = ours(url) and feature == QWebEnginePage.Feature.MediaAudioCapture
         page.setFeaturePermission(url, feature, QWebEnginePage.PermissionPolicy.PermissionGrantedByUser if ok else QWebEnginePage.PermissionPolicy.PermissionDeniedByUser)
 
+    def tallest(self):
+        """Most of the screen the window is on: the rest scrolls inside the card."""
+        screen = self.screen() or QApplication.primaryScreen()
+        return max(MIN_HEIGHT, int(screen.availableGeometry().height() * 0.72)) if screen else 640
+
+    def on_title(self, title):
+        # "Virgil 212": the height the page needs, margin included.
+        parts = title.rsplit(" ", 1)
+        if len(parts) != 2 or not parts[1].isdigit():
+            return
+        height = max(MIN_HEIGHT, min(int(parts[1]), self.tallest()))
+        if height != self.height():
+            self.resize(WIDTH, height)
+
     def js(self, code):
         self.view.page().runJavaScript(code)
 
@@ -90,7 +112,8 @@ class Window(QWidget):
         self.raise_()
         self.activateWindow()
         self.view.setFocus()
-        self.js("window.__guide && window.__guide.shown()")
+        # The card may grow to what this screen allows, less the window's own margin.
+        self.js(f"document.documentElement.style.setProperty('--g-max', '{self.tallest() - 48}px'); window.__guide && window.__guide.shown()")
         # Said once the event loop has mapped the window, so the service's
         # "shown in N ms" measures what a person waits for.
         QTimer.singleShot(0, lambda: say("shown"))

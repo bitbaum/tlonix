@@ -42,6 +42,8 @@ import { call, sessionBus } from "./dbus.mjs";
 import { makeServer, multipartPart, readBody, readJson, sse } from "./http.mjs";
 import { detectOpenAiEnv } from "./model/openai-compat.mjs";
 import { makeProvider } from "./model/provider.mjs";
+import { systemStatus } from "./inspect.mjs";
+import { offerSource } from "./offers.mjs";
 import { applyMood, loadMoods, publicMoods } from "./moods.mjs";
 import { match } from "../shared/match.mjs";
 import { confidentMood, LEVEL_STEP, matchMoods } from "../shared/moods.mjs";
@@ -301,6 +303,17 @@ async function serve() {
     },
   };
   const toolCtx = () => ({ state, system, catalogue, moods, screen });
+  const offers = offerSource(() => systemStatus());
+
+  // A build that finishes while the window is away says so once, through the
+  // desktop's own notifications: the person asked, and should not have to watch.
+  const told = new Set();
+  events.on("system", (p) => {
+    if (p.status !== "built" || visible || told.has(p.id)) return;
+    told.add(p.id);
+    const how = env.TLONIX_GUIDE_SHORTCUT || "Meta+Space";
+    call("org.freedesktop.Notifications", "/org/freedesktop/Notifications", "org.freedesktop.Notifications", "Notify", "susssasa{sv}i", ["Virgil", 0, "tlonix-guide", "Ready for your approval", `${p.sentence} Press ${how}.`, [], {}, 12000]).catch((e) => log(`notification: ${e.message}`));
+  });
 
   // ── routes ──
   const values = async (ids) => {
@@ -331,6 +344,7 @@ async function serve() {
       canTurnOnLocal: Boolean(env.TLONIX_GUIDE_SYSTEM_FILE && env.TLONIX_GUIDE_LOCAL_MODEL),
       welcome: !(await welcomed()),
     }),
+    "GET /api/offers": async () => ({ offers: await offers() }),
     "POST /api/welcome/dismiss": async () => {
       await mkdir(stateDir, { recursive: true });
       await writeFile(welcomeFile, `${new Date().toISOString()}\n`);

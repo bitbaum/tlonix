@@ -45,3 +45,6 @@ export type Proposal = {
 
 export type Recent = { commit: string; at: number; text: string; undoable: boolean };
 export type Group = { id: string; name: string };
+
+/** Something Virgil noticed and offers to look into: one line, and the words it would act on. */
+export type Offer = { id: string; text: string; ask: string };

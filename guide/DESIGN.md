@@ -175,7 +175,32 @@ OrangeCat's interfaces, with sign-in by the person's own OrangeCat identity.
 It needs an interface on the OrangeCat side that an agent on the desktop may
 call; that is designed there, not here.
 
-## 9. Open risks
+## 9. The window
+
+The requirement is "nothing between wanting and having", so the window is
+measured by what is NOT there.
+
+| # | Requirement | Number | Measured by |
+|---|---|---|---|
+| W1 | Idle, it is one line. | at most 140 px tall | `scripts/pictures.mjs`, state `01-idle` |
+| W2 | It is exactly as tall as what it shows. | window = card + margin, to the pixel | the same script, every state |
+| W3 | Nothing is cut off at its edge. | the shadow's reach is inside the margin | the same script |
+| W4 | A person sees what Virgil is doing. | every tool call is one line in their words, while it runs and under the answer | state `05-working`, `06-answer` |
+| W5 | A change to the system reads as a sentence. | the sentence, the risk if any and Approve are visible without opening anything; the lines are one tap away | state `07-ready-to-approve`, `08-careful` |
+| W6 | Leaving does not lose anything. | the conversation and open proposals are there on return; a build that finishes while away sends one notification | `hidden()` in `ui/main.tsx`; the `system` listener in `server/main.mjs` |
+
+Deleted from the window: the tabs, the list of every setting, the welcome
+card, the controls that were always on show, the model badge. Settings
+appear as live controls only while the words being typed name them. The
+conversation, the steps and the suggested replies are `@bitbaum/chatkit`'s
+(`ChatThread`, `Composer`); nothing of a chat is written here.
+
+**What Virgil offers unasked** (`server/offers.mjs`): from the same status a
+model reads, by rules and with no model: a unit that failed, a disk over
+90 %, a battery nearly empty. One quiet line in the idle window, with "Look
+into it" and "Not now". Never a pop-up, never more than one at a time.
+
+## 10. Open risks
 
 - A Nix edit can be valid and still wrong (it builds, the person approves,
   and something they rely on stops). Mitigation: the risk classes, the

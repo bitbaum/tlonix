@@ -1,8 +1,9 @@
 // Loaded into KWin by the guide service at start (and unloaded when it
 // stops), so nothing in the person's KWin configuration is rewritten.
 // It gives Virgil a global shortcut and puts its window in its place:
-// centred, low on the screen the person is looking at, above other windows,
-// out of the task bar and the window switcher.
+// centred, a fifth of the way down the screen the person is looking at (it
+// grows downward as it has more to show), above other windows, out of the
+// task bar and the window switcher.
 
 function isGuide(w) {
   return w && (w.resourceClass === "tlonix-guide" || w.desktopFileName === "tlonix-guide");
@@ -12,8 +13,7 @@ function place(w) {
   var area = workspace.clientArea(KWin.MaximizeArea, workspace.activeScreen, workspace.currentDesktop);
   var g = w.frameGeometry;
   var x = Math.round(area.x + (area.width - g.width) / 2);
-  var y = Math.round(area.y + area.height * 0.6 - g.height / 2);
-  y = Math.max(area.y + 24, Math.min(y, area.y + area.height - g.height - 16));
+  var y = Math.round(area.y + area.height * 0.2);
   w.frameGeometry = { x: x, y: y, width: g.width, height: g.height };
 }
 
