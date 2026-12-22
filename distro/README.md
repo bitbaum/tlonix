@@ -42,7 +42,7 @@ each claim is checked, and how the checks are run.
 ```nix
 {
   inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
-  inputs.tlonix.url = "github:bitbaum/tlonix";
+  inputs.tlonix.url = "github:bitbaum/tlonix/stable";
   inputs.tlonix.inputs.nixpkgs.follows = "nixpkgs";
 
   outputs = { nixpkgs, tlonix, ... }: {
@@ -170,10 +170,10 @@ only.
 | `tlonix.sky.look` | `"auto"` | How much of the wallpaper moves, where a person has not chosen: `"full"`, `"calm"`, `"still"`, or `"auto"` (the wallpaper measures the computer and chooses). See "Three looks". |
 | `tlonix.ai.local.enable` | `false` | Runs Ollama with `tlonix.ai.local.model`, for Virgil's wishes in your own words. The model is downloaded once, when the system switches. Virgil's "Turn on" sets it in `tlonix.json`. |
 | `tlonix.ai.local.model` | a 1.5B-parameter model that can call tools | For wishes neither a setting nor a mood catches. On a four-core laptop from 2021 under its everyday load: a change in 6 to 11 seconds, after reading Virgil's instructions once at start (most of a minute); about half such wishes found nothing to change. About a gigabyte on disk. It stays loaded while the computer is on mains power, and ten minutes after the last wish on battery. |
-| `tlonix.updates.enable` | `true` | Keeps the machine current by itself: every hour the flake's inputs are updated and, if anything changed, the machine is built and switched to. Skips a metered connection and a laptop on battery. `false` leaves updating to you. |
+| `tlonix.updates.enable` | `true` | Keeps the machine current by itself: every hour the flake's inputs are updated and, if anything changed, the machine is built in the background and used from the next start (or at once, with "Use it now" in Virgil). Skips a metered connection and a laptop on battery. `false` leaves updating to you. |
 | `tlonix.updates.flake` | `"/etc/nixos"` | The folder with the machine's `flake.nix`. Updated and built as its owner; in a git repository the new `flake.lock` is committed. |
 | `tlonix.updates.configuration` | `"tlonix"` | The name after `#` in `nixos-rebuild switch --flake .#<name>`. |
-| `tlonix.updates.operation` | `"switch"` | `switch` uses the new version at once, `boot` from the next start. |
+| `tlonix.updates.operation` | `"boot"` | `boot`: the update is used from the next start, or when the person says "Use it now". `switch`: at once, as soon as it is built (services restart under whoever is working). |
 | `tlonix.updates.claudeCode` | `true` | `pkgs.claude-code` is Anthropic's newest release, which Tlonix carries and moves every two hours, not the older one in NixOS. Installed only if you install it. |
 | `tlonix.guide.enable` | `tlonix.look.enable` | Virgil. `false` removes him: no service, no window, no shortcut. |
 | `tlonix.guide.shortcut` | `"Meta+Space"` | The keys that open and close his window. |
@@ -226,10 +226,19 @@ The look, unless `tlonix.look.enable = false`:
 - A warning at build time when the machine has no place to draw a sky for.
 - **Updates, every hour** (`tlonix-update.service`, unless
   `tlonix.updates.enable = false`): `nix flake update` in `/etc/nixos`, and
-  when that moved NixOS or Tlonix, a build of the machine and a switch to it.
-  A failed build changes nothing; every earlier version stays in the boot
-  menu. It waits while the connection is metered or the laptop is on battery.
-  `journalctl -u tlonix-update` says what it did.
+  when that moved NixOS or Tlonix's `stable` channel, a build of the machine
+  in the background, installed for the next start. Nothing changes under the
+  person working: Virgil says once that an update is ready and what is in it,
+  with "Use it now" (`tlonix-update-apply.service`, which anyone at the
+  machine may start through polkit; it switches to what the next start would
+  use anyway) and "At next restart". A failed build changes nothing; every
+  earlier version stays in the boot menu. It waits while the connection is
+  metered or the laptop is on battery. `journalctl -u tlonix-update` says
+  what it did.
+- **The `stable` channel.** The template follows the branch `stable`, which
+  only moves to a commit of `main` after the distro checks (the desktop in a
+  virtual machine among them) passed on it. A machine that wants every
+  change at once can follow `github:bitbaum/tlonix` instead.
 
 Virgil, unless `tlonix.guide.enable = false`:
 

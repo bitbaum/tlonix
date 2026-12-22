@@ -2,7 +2,8 @@ name: Claude Code
 
 # Keeps distro/pkgs/claude-code/manifest.json on Anthropic's newest release,
 # so every Tlonix machine gets it at its next hourly update
-# (distro/modules/updates.nix). Anthropic releases several times a week, and
+# (distro/modules/updates.nix), once the distro checks passed on it and
+# moved the `stable` channel (stable.yml). Anthropic releases several times a week, and
 # a new model is only offered by a new release.
 #
 # Every two hours: if Anthropic's latest is newer, take its manifest, build
@@ -20,6 +21,10 @@ concurrency:
 
 permissions:
   contents: write
+  # To start the distro checks on the new commit: a push made with this
+  # workflow's token starts no workflow by itself, and `stable` (what
+  # machines follow) moves only after those checks pass.
+  actions: write
 
 jobs:
   bump:
@@ -70,3 +75,9 @@ jobs:
           git commit -m "chore(claude-code): ${{ steps.check.outputs.current }} -> ${{ steps.check.outputs.latest }}"
           git pull --rebase origin main
           git push origin HEAD:main
+
+      - name: Check it as every commit is checked, so stable can move to it
+        if: steps.check.outputs.new == 'true'
+        run: gh workflow run distro.yml --ref main
+        env:
+          GH_TOKEN: ${{ github.token }}

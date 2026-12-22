@@ -32,7 +32,7 @@
 import { EventEmitter } from "node:events";
 import { randomBytes } from "node:crypto";
 import { spawn } from "node:child_process";
-import { chmod, mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import { chmod, mkdir, readFile, realpath, rm, writeFile } from "node:fs/promises";
 import { request } from "node:http";
 import { homedir } from "node:os";
 import { dirname, join } from "node:path";
@@ -45,7 +45,7 @@ import { makeServer, multipartPart, readBody, readJson, sse } from "./http.mjs";
 import { detectOpenAiEnv } from "./model/openai-compat.mjs";
 import { makeProvider } from "./model/provider.mjs";
 import { systemStatus } from "./inspect.mjs";
-import { appOffer, offerSource } from "./offers.mjs";
+import { appOffer, offerSource, updateSource } from "./offers.mjs";
 import { searchApps, shelves, withChoices } from "./apps.mjs";
 import { addedWebApps, addWebApp, openWebApp, removeWebApp } from "./webapps.mjs";
 import { applyMood, loadMoods, publicMoods } from "./moods.mjs";
@@ -320,6 +320,20 @@ async function serve() {
   };
   const toolCtx = () => ({ state, system, catalogue, moods, screen });
   const offers = offerSource(() => systemStatus());
+  // An update that is ready (tlonix.updates): said once through the desktop's
+  // notifications, then offered in the window until used or put off.
+  const UPDATE_FILE = env.TLONIX_GUIDE_UPDATE_FILE || "/var/lib/tlonix/update/pending.json";
+  const update = updateSource(() => readFile(UPDATE_FILE, "utf8"), () => realpath("/run/current-system"));
+  const toldUpdate = new Set();
+  const lookForUpdate = async () => {
+    const [u] = await update();
+    if (!u || toldUpdate.has(u.id)) return;
+    toldUpdate.add(u.id);
+    const how = env.TLONIX_GUIDE_SHORTCUT || "Meta+Space";
+    call("org.freedesktop.Notifications", "/org/freedesktop/Notifications", "org.freedesktop.Notifications", "Notify", "susssasa{sv}i", ["Virgil", 0, "tlonix-guide", u.text, `Use it now, or it is used at the next restart. Press ${how}.`, [], {}, 12000]).catch((e) => log(`notification: ${e.message}`));
+  };
+  setInterval(lookForUpdate, 10 * 60 * 1000).unref();
+  setTimeout(lookForUpdate, 60 * 1000).unref();
 
   // A build that finishes while the window is away says so once, through the
   // desktop's own notifications: the person asked, and should not have to watch.
@@ -360,7 +374,17 @@ async function serve() {
       canTurnOnLocal: Boolean(env.TLONIX_GUIDE_SYSTEM_FILE && env.TLONIX_GUIDE_LOCAL_MODEL),
       welcome: !(await welcomed()),
     }),
-    "GET /api/offers": async () => ({ offers: [...(await offers()), ...appOffer(await system.installed())] }),
+    "GET /api/offers": async () => ({ offers: [...(await update()), ...(await offers()), ...appOffer(await system.installed())] }),
+    // "Use it now": switch to the update already installed for the next
+    // start. polkit lets the person at the machine start this one unit.
+    "POST /api/update/apply": async () => {
+      await new Promise((resolve, reject) =>
+        spawn("systemctl", ["start", "--no-block", "tlonix-update-apply.service"], { stdio: "ignore" })
+          .on("error", reject)
+          .on("exit", (code) => (code === 0 ? resolve() : reject(new Error(`systemctl exited ${code}`)))),
+      );
+      return { ok: true };
+    },
     // The shelves of apps, or with ?q= the few that the words name.
     // A name that has several answers (WhatsApp: its own web app, ZapZap,
     // Signal) comes with all of them, so the person chooses.

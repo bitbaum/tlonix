@@ -1,24 +1,34 @@
-# Updates: a Tlonix machine keeps itself current without anyone asking.
+# Updates: a Tlonix machine keeps itself current without anyone asking, and
+# never changes under the person using it.
 #
-# Every hour it moves the machine's flake inputs (NixOS, Tlonix) to their
-# newest commits. If that changed anything, it builds the machine and
-# switches to it. A failed build changes nothing, and every earlier version
-# stays in the boot menu and in `nixos-rebuild switch --rollback`.
+# Every hour it moves the machine's flake inputs (NixOS, and Tlonix's stable
+# channel) to their newest commits. If that changed anything, it builds the
+# machine in the background and makes the result the version the next start
+# uses, as Fedora Atomic, ChromeOS and macOS do. Virgil then says once that an
+# update is ready, with "Use it now" (tlonix-update-apply.service, which any
+# person at the machine may start) and "At next restart". A failed build
+# changes nothing, and every earlier version stays in the boot menu.
 #
-# Why not NixOS's own system.autoUpgrade: it runs everything as root, and
-# git refuses a repository owned by someone else, so a machine described in
-# a person's own folder (~/nixos-config) could never update. Here the update
-# and the build run as whoever owns the folder; only the switch runs as root.
+# Tlonix's stable channel (the branch `stable`) only moves to a commit after
+# the distro checks, the desktop in a virtual machine among them, passed on
+# it (.github/workflows/stable.yml). NixOS's release branch is tested by
+# NixOS before it moves.
+#
+# Why not NixOS's own system.autoUpgrade: it runs everything as root, and git
+# refuses a repository owned by someone else, so a machine described in a
+# person's own folder (~/nixos-config) could never update; and it switches at
+# once. Here the update and the build run as whoever owns the folder; only
+# installing the result runs as root.
 #
 # Claude Code moves faster than NixOS: Anthropic releases it several times a
 # week, and a new model is only offered by a new release. So Tlonix carries
 # Anthropic's newest release itself (distro/pkgs/claude-code, moved by
 # .github/workflows/claude-code.yml), and `pkgs.claude-code` on a Tlonix
-# machine is that one. Running sessions keep their old version until they
-# are restarted.
+# machine is that one.
 {
   config,
   lib,
+  options,
   pkgs,
   ...
 }:
@@ -26,6 +36,8 @@
 let
   cfg = config.tlonix.updates;
   on = config.tlonix.enable && cfg.enable;
+  # What the person is told is waiting: read by Virgil, by everyone.
+  pending = "/var/lib/tlonix/update/pending.json";
 in
 {
   options.tlonix.updates = {
@@ -34,9 +46,10 @@ in
       default = true;
       description = ''
         Keep the machine current by itself: every hour, update the flake's
-        inputs and, if anything changed, build the machine and switch to it.
-        It reaches github.com (for the inputs), cache.nixos.org (for the
-        packages) and, for Claude Code, downloads.claude.ai. It skips a
+        inputs and, if anything changed, build the machine in the background
+        and install it for the next start (or at once, with "Use it now" in
+        Virgil). It reaches github.com (for the inputs), cache.nixos.org (for
+        the packages) and, for Claude Code, downloads.claude.ai. It skips a
         metered connection and a laptop on battery. Log:
         `journalctl -u tlonix-update`.
       '';
@@ -61,12 +74,14 @@ in
 
     operation = lib.mkOption {
       type = lib.types.enum [
-        "switch"
         "boot"
+        "switch"
       ];
-      default = "switch";
+      default = "boot";
       description = ''
-        `switch`: use the new version at once. `boot`: from the next start.
+        `boot`: the update is used from the next start, or at once when the
+        person says "Use it now". `switch`: used at once, as soon as it is
+        built (services restart under whoever is working).
       '';
     };
 
@@ -82,13 +97,14 @@ in
       description = ''
         Make `pkgs.claude-code` Anthropic's newest release, which Tlonix
         carries, instead of the one in NixOS. It is installed only if you
-        install it.
+        install it. Has no effect where the package set is given from outside
+        (`nixpkgs.pkgs`), as in NixOS's own tests.
       '';
     };
   };
 
   config = lib.mkMerge [
-    (lib.mkIf (config.tlonix.enable && cfg.claudeCode) {
+    (lib.mkIf (config.tlonix.enable && cfg.claudeCode && !options.nixpkgs.pkgs.isDefined) {
       nixpkgs.overlays = [
         (final: prev: {
           claude-code = prev.callPackage ../pkgs/claude-code { inherit (prev) claude-code; };
@@ -102,6 +118,8 @@ in
         after = [ "network-online.target" ];
         wants = [ "network-online.target" ];
         restartIfChanged = false;
+        # Whether or not the machine itself has switched them on.
+        environment.NIX_CONFIG = "extra-experimental-features = nix-command flakes";
         unitConfig = {
           X-StopOnRemoval = false;
           # A laptop on battery waits for the charger.
@@ -114,15 +132,24 @@ in
           pkgs.util-linux
           pkgs.systemd
           pkgs.getent
+          pkgs.gnused
+          pkgs.jq
         ];
         serviceConfig = {
           Type = "oneshot";
+          StateDirectory = "tlonix/update";
+          StateDirectoryMode = "0755";
           Nice = 19;
           IOSchedulingClass = "idle";
         };
         script = ''
           set -euo pipefail
           dir=${lib.escapeShellArg cfg.flake}
+          current=$(readlink -f /run/current-system)
+
+          # Started on what was waiting: nothing is waiting any more.
+          if [ -f ${pending} ] && [ "$(jq -r .system ${pending})" = "$current" ]; then rm -f ${pending}; fi
+
           [ -f "$dir/flake.nix" ] || { echo "No flake.nix in $dir: nothing to update"; exit 0; }
 
           # A metered connection (a phone's hotspot) waits for another.
@@ -148,10 +175,23 @@ in
 
           out=$(as nix build "$dir#nixosConfigurations.${cfg.configuration}.config.system.build.toplevel" \
             --no-link --print-out-paths)
-          if [ "$out" = "$(readlink -f /run/current-system)" ]; then echo "Nothing new to switch to"; exit 0; fi
+          if [ "$out" = "$current" ]; then echo "Nothing new"; exit 0; fi
           nix-env -p /nix/var/nix/profiles/system --set "$out"
           "$out/bin/switch-to-configuration" ${cfg.operation}
-          echo "Updated to $out"
+
+          ${lib.optionalString (cfg.operation == "boot") ''
+            # What changed, for Virgil's one line: "name: old → new" per package.
+            # (Every step reads to the end and none fails on no match.)
+            { nix store diff-closures "$current" "$out" 2>/dev/null || true; } \
+              | sed -E 's/\x1b\[[0-9;]*m//g; s/, [+-][0-9.]+ [KMG]iB$//' \
+              | jq -R . | jq -s --arg system "$out" --arg at "$(date -Is)" \
+                  '{system: $system, built: $at,
+                    changes: [.[] | select(contains(" → ") and (contains("∅") | not))][:200]}' \
+              > ${pending}.new
+            mv ${pending}.new ${pending}
+            echo "Ready for the next start: $out"
+          ''}
+          ${lib.optionalString (cfg.operation == "switch") ''echo "Updated to $out"''}
         '';
       };
 
@@ -164,6 +204,39 @@ in
           Persistent = true;
         };
       };
+
+      # "Use it now": switch to the version already built and installed for
+      # the next start. It builds nothing and takes nothing new from anyone.
+      systemd.services.tlonix-update-apply = {
+        description = "Use the Tlonix update that is ready now";
+        restartIfChanged = false;
+        unitConfig.X-StopOnRemoval = false;
+        path = [
+          pkgs.coreutils
+          pkgs.jq
+        ];
+        serviceConfig.Type = "oneshot";
+        script = ''
+          set -euo pipefail
+          next=$(readlink -f /nix/var/nix/profiles/system)
+          [ "$next" != "$(readlink -f /run/current-system)" ] || { rm -f ${pending}; exit 0; }
+          "$next/bin/switch-to-configuration" switch
+          rm -f ${pending}
+        '';
+      };
+
+      # Anyone sitting at the machine may say "Use it now": it switches to
+      # what the next start would use anyway.
+      security.polkit.extraConfig = ''
+        polkit.addRule(function (action, subject) {
+          if (action.id == "org.freedesktop.systemd1.manage-units" &&
+              action.lookup("unit") == "tlonix-update-apply.service" &&
+              action.lookup("verb") == "start" &&
+              subject.local && subject.active) {
+            return polkit.Result.YES;
+          }
+        });
+      '';
     })
   ];
 }

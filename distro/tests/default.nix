@@ -287,9 +287,25 @@ in
     assert lib.hasInfix "/etc/nixos" plain.systemd.services.tlonix-update.script;
     assert lib.hasInfix "nixosConfigurations.tlonix." plain.systemd.services.tlonix-update.script;
     assert !((eval { tlonix.updates.enable = false; }).systemd.services ? tlonix-update);
-    # pkgs.claude-code is the release Tlonix carries, not the one in NixOS.
+    # It builds in the background and is used from the next start, or at
+    # once when the person says so, which anyone at the machine may.
+    assert lib.hasInfix "switch-to-configuration boot" plain.systemd.services.tlonix-update.script;
+    assert plain.systemd.services ? tlonix-update-apply;
+    assert lib.hasInfix "tlonix-update-apply.service" plain.security.polkit.extraConfig;
+    # pkgs.claude-code is the release Tlonix carries, not the one in NixOS
+    # (where the package set is Tlonix's to make, not given from outside).
     assert
-      plain._module.args.pkgs.claude-code.version == (lib.importJSON ../pkgs/claude-code/manifest.json).version;
+      (import "${nixpkgs}/nixos/lib/eval-config.nix" {
+        inherit system;
+        modules = [
+          module
+          {
+            tlonix.enable = true;
+            system.stateVersion = "26.11";
+          }
+        ];
+      }).config._module.args.pkgs.claude-code.version
+      == (lib.importJSON ../pkgs/claude-code/manifest.json).version;
     assert bare.services.ollama.enable;
     # The local model, once on, is the one named, downloaded when the system switches.
     assert bare.services.ollama.loadModels == [ bare.tlonix.ai.local.model ];

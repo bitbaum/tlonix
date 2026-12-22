@@ -760,7 +760,20 @@ function App() {
             {offer ? (
               <p className="g-offer">
                 <span>{offer.text}</span>
-                {offer.open ? (
+                {offer.action === "update" ? (
+                  <button
+                    type="button"
+                    className="g-ghost small"
+                    onClick={() => {
+                      api("/api/update/apply", {}).catch(() => {});
+                      sessionStorage.setItem(`offer:${offer.id}`, "1");
+                      setOffers((o) => [...o]);
+                      setNote("Using the update now. Apps you have open keep running.");
+                    }}
+                  >
+                    Use it now
+                  </button>
+                ) : offer.open ? (
                   <button type="button" className="g-ghost small" onClick={() => setPanel(offer.open!)}>
                     Show me
                   </button>
@@ -779,7 +792,7 @@ function App() {
                     setOffers((o) => [...o]);
                   }}
                 >
-                  Not now
+                  {offer.action === "update" ? "At next restart" : "Not now"}
                 </button>
               </p>
             ) : null}

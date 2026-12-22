@@ -251,7 +251,7 @@ takes as long as your connection needs for a few gigabytes.
 Then log out and log in again, or restart. You arrive on the Tlonix desktop.
 
 If your machine already uses a flake, you do not need the template. Add the
-input `tlonix.url = "github:bitbaum/tlonix";`, add
+input `tlonix.url = "github:bitbaum/tlonix/stable";`, add
 `tlonix.nixosModules.tlonix` to your modules, and set `tlonix.enable = true;`.
 
 ### What you can set
@@ -264,8 +264,8 @@ All of these are optional, and each has a commented line in `flake.nix`.
   kilometres wide, however exactly you write it.
 - `tlonix.sky.weather.enable = false;` switches the weather off.
 - `tlonix.updates.enable = false;` stops the machine keeping itself current
-  (every hour it updates NixOS and Tlonix, builds and switches; see
-  "Network calls").
+  (every hour it updates NixOS and Tlonix and builds the result, used from
+  the next start or when you say "Use it now"; see "Network calls").
 - `tlonix.look.enable = false;` keeps your own desktop and takes only the
   base settings.
 - `tlonix.ai.local.enable = true;` runs a language model on your own
@@ -445,8 +445,11 @@ Moon and the stars are computed on your machine and need no network.
 
 **Updates.** Every hour the machine asks GitHub for the newest NixOS and
 Tlonix and, if either moved, downloads what changed from `cache.nixos.org`
-(and Claude Code from Anthropic, if you installed it), builds itself and
-switches to the result. It waits while the laptop is on battery or the
+(and Claude Code from Anthropic, if you installed it) and builds the new
+version in the background. Nothing changes while you work: Virgil tells you
+once that an update is ready and what is in it, with "Use it now" and "At
+next restart". Tlonix comes from its `stable` channel, which only moves after
+Tlonix's own checks passed. It waits while the laptop is on battery or the
 connection is metered. A failed build changes nothing, and the version
 before is always in the boot menu. Switch it off with
 `tlonix.updates.enable = false;`; `journalctl -u tlonix-update` shows what

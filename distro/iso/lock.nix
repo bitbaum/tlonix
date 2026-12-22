@@ -59,6 +59,7 @@ in
       locked = locked self tlonix;
       original = tlonix // {
         type = "github";
+        ref = "stable";
       };
     };
   };
