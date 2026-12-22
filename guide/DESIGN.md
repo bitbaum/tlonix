@@ -188,14 +188,37 @@ measured by what is NOT there.
 | W4 | A person sees what Virgil is doing. | every tool call is one line in their words, while it runs and under the answer | state `05-working`, `06-answer` |
 | W5 | A change to the system reads as a sentence. | the sentence, the risk if any and Approve are visible without opening anything; the lines are one tap away | state `07-ready-to-approve`, `08-careful` |
 | W6 | Leaving does not lose anything. | the conversation and open proposals are there on return; a build that finishes while away sends one notification | `hidden()` in `ui/main.tsx`; the `system` listener in `server/main.mjs` |
+| W7 | A click opens Virgil and he stays. | the menu, the panel's star, the sky and the welcome open the app window, which a click elsewhere does not close | `tlonix-guide open` in `server/main.mjs`; `"window"` in `shell/guide-shell.py` |
+| W8 | He goes where he is put. | the quick window moves by dragging Virgil's mark and opens there again; the app window moves and resizes like any other | `startSystemMove` in `shell/guide-shell.py`; `moved` in `shell/kwin-guide.js` |
+| W9 | Anything a chat takes, he takes. | pictures, screenshots (paste or drop) and text files go with the words to whichever model answers | chatkit's `attach` in `ui/main.tsx`; `server/model/attachments.mjs`; `test/attachments.test.mjs` |
+| W10 | An app is a choice, not a package. | a wish for an app shows every app that answers it, who makes each, open or closed, its page and the trade-off, with Ask before Get | `need` in `apps.json`; `withChoices` in `server/apps.mjs`; `test/agent.test.mjs` |
+
+**Two shapes, one window program.** Meta+Space opens the quick window:
+frameless, as tall as what it shows (W1, W2), gone on Escape or when focus
+goes elsewhere, as a menu would be. A click (the "Virgil" entry in the menu,
+the star in the panel, "Open Virgil" on the sky) opens Virgil as an app: a
+normal window with the desktop's frame, in the task bar, moved and resized
+like any other, open until closed. The quick window's arrow button turns it
+into the app window. Before W7, a panel click opened the quick window and the
+panel kept the focus, so it vanished at once; the quick window now also
+ignores losing focus in the moments after it opens and while a file is being
+picked.
+
+**Why not Electron.** The window program is Qt WebEngine, which is Chromium,
+from Python (`shell/guide-shell.py`, a few hundred lines). Electron would add
+a second copy of Chromium and Node (about 200 MB), a second runtime to keep
+patched, and nothing Virgil needs: the page, the microphone, files, a frame,
+a task-bar entry and a web-app window are all there already. KDE's own window
+manager places it (`shell/kwin-guide.js`).
 
 Deleted from the window: the tabs, the list of every setting, the welcome
 card, the controls that were always on show, the model badge, and, while idle,
 everything but the line itself ("worlds" and "recent" are words like any
 other). Settings
 appear as live controls only while the words being typed name them. The
-conversation, the steps and the suggested replies are `@bitbaum/chatkit`'s
-(`ChatThread`, `Composer`); nothing of a chat is written here.
+conversation, the steps, the suggested replies, the microphone and the
+paperclip are `@bitbaum/chatkit`'s (`ChatThread`, `Composer` with `attach`);
+nothing of a chat is written here, and a gap in it is fixed in chatkit.
 
 **What Virgil offers unasked** (`server/offers.mjs`): from the same status a
 model reads, by rules and with no model: a unit that failed, a disk over
