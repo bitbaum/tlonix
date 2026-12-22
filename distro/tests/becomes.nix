@@ -80,14 +80,14 @@ in
         fresh.succeed("systemctl start display-manager.service")
         fresh.wait_until_succeeds("pgrep -u alice plasmashell", timeout=600)
         fresh.wait_until_succeeds(
-            "grep -q '^wallpaperplugin=${id}$' /home/alice/.config/plasma-org.kde.plasma.desktop-appletsrc",
+            "grep -q '^wallpaperplugin=${id}$' /home/alice/.config/plasma-com.tlonix.shell-appletsrc",
             timeout=300,
         )
         fresh.wait_until_succeeds("journalctl -b --no-pager | grep -q 'Tlonix Sky: the shader is running'", timeout=300)
         fresh.wait_until_succeeds("grep -q '^ColorScheme=Tlonix' /home/alice/.config/kdeglobals", timeout=180)
         # The panel is the last thing Plasma puts up.
         fresh.wait_until_succeeds(
-            "grep -q '^plugin=org.kde.panel$' /home/alice/.config/plasma-org.kde.plasma.desktop-appletsrc", timeout=300
+            "grep -q '^plugin=org.kde.panel$' /home/alice/.config/plasma-com.tlonix.shell-appletsrc", timeout=300
         )
         fresh.sleep(45)
         fresh.screenshot("became")

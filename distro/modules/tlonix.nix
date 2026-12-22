@@ -657,6 +657,9 @@ in
           # buttons everybody looks for. Nothing on the left.
           kwinrc."org.kde.kdecoration2".ButtonsOnLeft = lib.mkDefault "";
           kwinrc."org.kde.kdecoration2".ButtonsOnRight = lib.mkDefault "IAX";
+          # Plasma takes its locked screen from its shell, so the shell is
+          # ours: Plasma's own, with Tlonix's locked screen in it.
+          plasmashellrc.Shell.ShellPackage = lib.mkDefault desktop.shellId;
           # The locked screen shows the sky too.
           kscreenlockerrc.Greeter.WallpaperPlugin = lib.mkDefault sky.pluginId;
         };
@@ -670,6 +673,16 @@ in
           // lib.optionalAttrs (cfg.terminal == "kitty-zellij" || cfg.terminal == "ghostty") {
             "xdg/zellij/config.kdl".text = zellijDefaultConf;
           };
+
+        # Plasma keeps a person's panels in a file named after the shell. So
+        # that nobody's panels start over the day the shell becomes ours,
+        # theirs are carried across once, before the desktop starts.
+        environment.etc."xdg/plasma-workspace/env/tlonix-shell.sh".text = ''
+          c="''${XDG_CONFIG_HOME:-$HOME/.config}"
+          if [ ! -e "$c/plasma-${desktop.shellId}-appletsrc" ] && [ -e "$c/plasma-org.kde.plasma.desktop-appletsrc" ]; then
+            cp "$c/plasma-org.kde.plasma.desktop-appletsrc" "$c/plasma-${desktop.shellId}-appletsrc"
+          fi
+        '';
 
         # The faces the locked screen, the login and Virgil are set in.
         fonts.packages = [

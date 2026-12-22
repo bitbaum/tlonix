@@ -150,7 +150,7 @@
 
       with subtest("the sky is the wallpaper, and it is drawing"):
           machine.wait_until_succeeds(
-              "grep -q '^wallpaperplugin=${id}$' /home/alice/.config/plasma-org.kde.plasma.desktop-appletsrc",
+              "grep -q '^wallpaperplugin=${id}$' /home/alice/.config/plasma-com.tlonix.shell-appletsrc",
               timeout=300,
           )
           machine.wait_until_succeeds("journalctl -b --no-pager | grep -q 'Tlonix Sky: the shader is running'", timeout=300)
@@ -188,7 +188,7 @@
           machine.succeed("grep -qx 'NAME=Tlonix' /etc/os-release")
           assert machine.succeed("grep ^ID= /etc/os-release").strip() == "ID=nixos"
           machine.succeed("${asAlice "kpackagetool6 --type Plasma/Wallpaper --list --global | grep com.tlonix.sky"}")
-          machine.succeed("${asAlice "grep wallpaperplugin ~/.config/plasma-org.kde.plasma.desktop-appletsrc | grep com.tlonix.sky"}")
+          machine.succeed("${asAlice "grep wallpaperplugin ~/.config/plasma-com.tlonix.shell-appletsrc | grep com.tlonix.sky"}")
           machine.succeed("${asAlice "journalctl --user -b | grep -F \\\"Tlonix Sky: the shader is running\\\""}")
           machine.succeed("${asAlice "systemctl --user list-timers tlonix-look.timer | grep tlonix-look.service"}")
           machine.succeed("${asAlice "journalctl --user -b -u tlonix-look.service | grep -E \\\"Tlonix(Day|Night)\\\""}")
@@ -269,14 +269,15 @@
               print(f"only one resolution offered ({sizes}): nothing to try")
 
       with subtest("the desktop a new person starts with: one small panel, and pictures of it"):
-          applets = "/home/alice/.config/plasma-org.kde.plasma.desktop-appletsrc"
+          applets = "/home/alice/.config/plasma-com.tlonix.shell-appletsrc"
           machine.succeed("${asAlice "kreadconfig6 --file kdeglobals --group KDE --key LookAndFeelPackage"} | grep -qx com.tlonix.desktop")
           machine.succeed("${asAlice "kreadconfig6 --file kdeglobals --group Icons --key Theme"} | grep -qx tlonix")
           machine.succeed("test -s /run/current-system/sw/share/icons/tlonix/places/scalable/folder.svg")
           machine.succeed("test -s /run/current-system/sw/share/icons/tlonix/apps/scalable/tlonix-virgil.svg")
           machine.succeed("test -s /run/current-system/sw/share/icons/tlonix/apps/scalable/tlonix-music.svg")
           machine.succeed("test -s /run/current-system/sw/share/icons/tlonix/apps/scalable/tlonix-emblem.svg")
-          machine.succeed("test -s /run/current-system/sw/share/plasma/look-and-feel/com.tlonix.desktop/contents/lockscreen/LockScreen.qml")
+          machine.succeed("test -s /run/current-system/sw/share/plasma/shells/com.tlonix.shell/contents/lockscreen/Face.qml")
+          machine.succeed("${asAlice "kreadconfig6 --file plasmashellrc --group Shell --key ShellPackage"} | grep -qx com.tlonix.shell")
           machine.succeed("command -v tlonix-music && test -s /run/current-system/sw/share/applications/tlonix-music.desktop")
           machine.succeed(f"test $(grep -c '^plugin=org.kde.panel$' {applets}) = 1")
           for widget in ["kickoff", "icontasks", "systemtray", "digitalclock"]:
@@ -435,7 +436,7 @@
       with subtest("leaving: one command gives a person's desktop back to Plasma, then the look can go"):
           print(machine.succeed("${asAliceBlind "tlonix-look --leave"}"))
           machine.wait_until_succeeds(
-              "! grep -q '^wallpaperplugin=${id}$' /home/alice/.config/plasma-org.kde.plasma.desktop-appletsrc", timeout=60
+              "! grep -q '^wallpaperplugin=${id}$' /home/alice/.config/plasma-com.tlonix.shell-appletsrc", timeout=60
           )
           machine.wait_until_succeeds("grep -q '^ColorScheme=BreezeLight$' /home/alice/.config/kdeglobals", timeout=60)
           machine.wait_until_succeeds("grep -q '^name=default$' /home/alice/.config/plasmarc", timeout=60)
@@ -459,7 +460,7 @@
           machine.succeed("logger only-the-sky")
           print(machine.succeed("${asAlice "tlonix-install-sky select"}"))
           machine.wait_until_succeeds(
-              "grep -q '^wallpaperplugin=${id}$' /home/alice/.config/plasma-org.kde.plasma.desktop-appletsrc", timeout=60
+              "grep -q '^wallpaperplugin=${id}$' /home/alice/.config/plasma-com.tlonix.shell-appletsrc", timeout=60
           )
           machine.wait_until_succeeds(since("only-the-sky", "Tlonix Sky: the shader is running"), timeout=120)
           machine.sleep(15)
@@ -467,7 +468,7 @@
           print(machine.succeed("${asAlice "tlonix-install-sky remove"}"))
           machine.fail(f"test -e {home}")
           machine.wait_until_succeeds(
-              "! grep -q '^wallpaperplugin=${id}$' /home/alice/.config/plasma-org.kde.plasma.desktop-appletsrc", timeout=60
+              "! grep -q '^wallpaperplugin=${id}$' /home/alice/.config/plasma-com.tlonix.shell-appletsrc", timeout=60
           )
 
       with subtest("and joining again brings the sky and the sun's colours back"):
@@ -477,7 +478,7 @@
           machine.sleep(10)
           print(machine.succeed("${asAlice "tlonix-look --join"}"))
           machine.wait_until_succeeds(
-              "grep -q '^wallpaperplugin=${id}$' /home/alice/.config/plasma-org.kde.plasma.desktop-appletsrc", timeout=60
+              "grep -q '^wallpaperplugin=${id}$' /home/alice/.config/plasma-com.tlonix.shell-appletsrc", timeout=60
           )
           machine.wait_until_succeeds(f"grep -q '^ColorScheme={scheme}$' /home/alice/.config/kdeglobals", timeout=60)
 
@@ -490,6 +491,9 @@
           # from it: every file is inside the folder, links followed.
           shell = "/run/current-system/sw/share/plasma/shells/org.kde.plasma.desktop"
           machine.succeed(f"test -s {shell}/contents/lockscreen/LockScreen.qml")
+          # Ours is a folder of its own, of files alone.
+          ours = "/run/current-system/sw/share/plasma/shells/com.tlonix.shell"
+          assert machine.succeed(f"real=$(readlink -f {ours}); find -L {ours} -type f -exec readlink -f {{}} + | grep -v \"^$real/\" || true").strip() == ""
           outside = machine.succeed(
               f"real=$(readlink -f {shell}); find -L {shell} -type f -exec readlink -f {{}} + | grep -v \"^$real/\" || true"
           )
@@ -500,7 +504,7 @@
           )
           assert shared.strip() == "", shared
 
-      with subtest("the screen locks with Plasma's own lock screen, and alice's password opens it"):
+      with subtest("the screen locks with Tlonix's locked screen, and alice's password opens it"):
           session = machine.succeed("loginctl show-user alice -p Display --value").strip()
           assert session, "alice has no graphical session"
           machine.succeed(f"loginctl lock-session {session}")

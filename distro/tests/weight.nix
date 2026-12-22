@@ -78,7 +78,7 @@ in
         machine.wait_for_unit("display-manager.service")
         machine.wait_until_succeeds("pgrep -u alice plasmashell", timeout=900)
         machine.wait_until_succeeds(
-            "grep -q '^wallpaperplugin=com.tlonix.sky$' /home/alice/.config/plasma-org.kde.plasma.desktop-appletsrc",
+            "grep -q '^wallpaperplugin=com.tlonix.sky$' /home/alice/.config/plasma-com.tlonix.shell-appletsrc",
             timeout=600,
         )
         # Let what starts once (the first login) finish.

@@ -8,6 +8,13 @@
 #       It is made the default in /etc/xdg/kdeglobals by the module; a person
 #       who chooses another Global Theme in System Settings has chosen.
 #
+#   share/plasma/shells/com.tlonix.shell
+#       what Plasma calls a shell: Plasma's own desktop shell, copied when
+#       this is built, with Tlonix's locked screen in it. Plasma 6 takes the
+#       locked screen from the shell and from nowhere else, and nothing of
+#       ours may be put into Plasma's folder (see `own-folders`), so the
+#       shell has to be ours. The module names it in plasmashellrc.
+#
 #   share/sddm/themes/com.tlonix.login
 #       the login screen, drawn here: the sky, the hour, who is logging in
 #       and their password; the desktop, the keyboard, restart and shut down
@@ -19,6 +26,7 @@
   librsvg,
   imagemagick,
   cormorant,
+  kdePackages,
   sky,
   # null: the place comes from the time zone, read when the login is shown.
   # Or { latitude; longitude; }.
@@ -34,9 +42,11 @@ runCommand "tlonix-desktop-${sky.version}"
     emblem = ../sky/package/contents/art/emblem.svg;
     font = "${cormorant}/share/fonts/opentype/CormorantSC-Regular.otf";
     ink = "#ededf0";
+    stockShell = "${kdePackages.plasma-desktop}/share/plasma/shells/org.kde.plasma.desktop";
     skyContents = "${sky}/share/plasma/wallpapers/${sky.pluginId}/contents";
     passthru = {
       lookAndFeelId = "com.tlonix.desktop";
+      shellId = "com.tlonix.shell";
       loginTheme = "com.tlonix.login";
       iconTheme = "tlonix";
     };
@@ -51,11 +61,29 @@ runCommand "tlonix-desktop-${sky.version}"
     mkdir -p $laf
     cp -r ${./look-and-feel}/. $laf/
     chmod -R u+w $laf
-    mkdir -p $laf/contents/splash/images $laf/contents/lockscreen/images
+    # The first desktop is laid out the same whichever shell asks for it.
+    cp $laf/contents/layouts/com.tlonix.shell-layout.js $laf/contents/layouts/org.kde.plasma.desktop-layout.js
+    mkdir -p $laf/contents/splash/images
     rsvg-convert -w 512 -h 512 $emblem -o $laf/contents/splash/images/emblem.png
-    cp $laf/contents/splash/images/emblem.png $laf/contents/lockscreen/images/emblem.png
-    cp ${./shared}/*.qml $laf/contents/lockscreen/
-    test -s $laf/contents/lockscreen/LockScreen.qml
+
+    # The shell: Plasma's, file for file (links followed: Plasma refuses a
+    # shell whose files lead out of its folder), under our name, with our
+    # locked screen in place of its own.
+    shell=$out/share/plasma/shells/com.tlonix.shell
+    mkdir -p $shell
+    cp -rL $stockShell/. $shell/
+    chmod -R u+w $shell
+    sed -i 's/"Id": "org.kde.plasma.desktop"/"Id": "com.tlonix.shell"/' $shell/metadata.json
+    grep -q '"Id": "com.tlonix.shell"' $shell/metadata.json
+    grep -q '"X-Plasma-APIVersion": "2"' $shell/metadata.json
+    test -s $shell/contents/lockscreen/LockScreen.qml
+    test -s $shell/contents/lockscreen/config.xml
+    cp ${./lockscreen/LockScreen.qml} $shell/contents/lockscreen/LockScreen.qml
+    cp ${./shared}/*.qml $shell/contents/lockscreen/
+    mkdir -p $shell/contents/lockscreen/images
+    cp $laf/contents/splash/images/emblem.png $shell/contents/lockscreen/images/emblem.png
+    grep -q 'Face {' $shell/contents/lockscreen/LockScreen.qml
+    test -z "$(find $shell -type l)"
     # The name as a logo: TLÖNIX, widely spaced, as the website sets it.
     magick -background none -fill "$ink" -font $font -pointsize 96 -kerning 34 label:'TLÖNIX' -trim +repage \
       $laf/contents/splash/images/wordmark.png
@@ -99,6 +127,6 @@ runCommand "tlonix-desktop-${sky.version}"
     grep -q 'Background {' $login/Main.qml
     for piece in Brand Face Field; do
       test -s $login/$piece.qml
-      test -s $laf/contents/lockscreen/$piece.qml
+      test -s $shell/contents/lockscreen/$piece.qml
     done
   ''

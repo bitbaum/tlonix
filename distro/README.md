@@ -621,7 +621,7 @@ commands on the left are the ones to type on a machine that runs Tlonix; the
 | --- | --- | --- |
 | It is Tlonix | `grep VARIANT /etc/os-release` | `desktop`, `becomes` |
 | The sky is installed | `kpackagetool6 --type Plasma/Wallpaper --list --global \| grep com.tlonix.sky` | `desktop` |
-| The sky is your wallpaper | `grep wallpaperplugin ~/.config/plasma-org.kde.plasma.desktop-appletsrc` | `desktop`, `becomes` |
+| The sky is your wallpaper | `grep wallpaperplugin ~/.config/plasma-com.tlonix.shell-appletsrc` | `desktop`, `becomes` |
 | Its shader is running | `journalctl --user -b \| grep "Tlonix Sky"` | `desktop`, `becomes` |
 | The timer exists and ran | `systemctl --user list-timers tlonix-look.timer` | `desktop` |
 | What the sun decided, and why | `tlonix-look --dry-run`, `journalctl --user -b -u tlonix-look.service` | `desktop`, `look` |
