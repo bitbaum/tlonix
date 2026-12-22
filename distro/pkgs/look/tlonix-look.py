@@ -236,6 +236,19 @@ def leave():
             done.append("the panel follows the colours again")
         else:
             failed.append("the panel's style (System Settings, Plasma Style)")
+    # Plasma files a person's panels under its shell's name, and Tlonix's
+    # shell has its own. So that the same panels are there under Plasma's own
+    # shell, should Tlonix go: file them there too, once the sky is out of them.
+    cfg = os.environ.get("XDG_CONFIG_HOME") or os.path.expanduser("~/.config")
+    ours = os.path.join(cfg, "plasma-com.tlonix.shell-appletsrc")
+    if os.path.exists(ours):
+        for _ in range(20):
+            with open(ours) as f:
+                clean = f"wallpaperplugin={SKY}" not in f.read()
+            if clean:
+                shutil.copyfile(ours, os.path.join(cfg, "plasma-org.kde.plasma.desktop-appletsrc"))
+                break
+            time.sleep(0.25)
     if done:
         print("Left: " + "; ".join(done) + ".")
     if failed:

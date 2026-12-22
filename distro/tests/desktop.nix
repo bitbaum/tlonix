@@ -454,13 +454,14 @@
           machine.screenshot("after-leaving")
 
       with subtest("only the sky: on a Plasma without Tlonix's look, the installer installs, selects and removes it"):
+          # (This system has Plasma's own shell, so the panels are in its file.)
           home = "/home/alice/.local/share/plasma/wallpapers/${id}"
           print(machine.succeed("${asAlice "tlonix-install-sky"}"))
           machine.succeed(f"test -s {home}/metadata.json && test -s {home}/contents/shaders/sky.frag.qsb")
           machine.succeed("logger only-the-sky")
           print(machine.succeed("${asAlice "tlonix-install-sky select"}"))
           machine.wait_until_succeeds(
-              "grep -q '^wallpaperplugin=${id}$' /home/alice/.config/plasma-com.tlonix.shell-appletsrc", timeout=60
+              "grep -q '^wallpaperplugin=${id}$' /home/alice/.config/plasma-org.kde.plasma.desktop-appletsrc", timeout=60
           )
           machine.wait_until_succeeds(since("only-the-sky", "Tlonix Sky: the shader is running"), timeout=120)
           machine.sleep(15)
@@ -468,7 +469,7 @@
           print(machine.succeed("${asAlice "tlonix-install-sky remove"}"))
           machine.fail(f"test -e {home}")
           machine.wait_until_succeeds(
-              "! grep -q '^wallpaperplugin=${id}$' /home/alice/.config/plasma-com.tlonix.shell-appletsrc", timeout=60
+              "! grep -q '^wallpaperplugin=${id}$' /home/alice/.config/plasma-org.kde.plasma.desktop-appletsrc", timeout=60
           )
 
       with subtest("and joining again brings the sky and the sun's colours back"):
