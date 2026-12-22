@@ -93,8 +93,19 @@ function stepFor(name: string, input: any): ThinkingStep {
   }
 }
 
-const PROVIDER: Record<string, string> = { ollama: "a model on this computer", "openai-compat": "your model", "api-key": "your Anthropic key", "claude-cli": "your Claude Code", none: "no model: settings by name" };
-const EXAMPLES = ["install Blender", "why is it slow?", "a different World"];
+const PROVIDER: Record<string, string> = { ollama: "a model on this computer", "openai-compat": "your model", "api-key": "your Anthropic key", "claude-cli": "your Claude Code" };
+const EXAMPLES = ["bigger text", "install Blender", "why is it slow?"];
+// What a person can ask for, in their words. The first row needs no model.
+const HELP: { what: string; say: string[]; model: boolean }[] = [
+  { what: "Change how it looks and feels", say: ["bigger text", "darker", "a different World", "make it feel like autumn"], model: false },
+  { what: "Get or remove an app", say: ["install Blender", "I need something to edit photos"], model: true },
+  { what: "Fix something", say: ["why is it slow?", "the sound does not work"], model: true },
+  { what: "Ask about this computer", say: ["what is filling the disk?", "what changed lately?"], model: true },
+  { what: "Go back", say: ["undo the last change", "recent"], model: true },
+];
+// The Tlonix mark (site/img/brand/mark.svg), drawn here so it takes the accent.
+const MARK = "M3.000 50.000a47.000 47.000 0 1 0 94.000 0a47.000 47.000 0 1 0 -94.000 0ZM25.501 43.610a33.840 33.840 0 1 0 67.680 0a33.840 33.840 0 1 0 -67.680 0ZM43.084 44.423a24.365 24.365 0 1 0 48.730 0a24.365 24.365 0 1 0 -48.730 0ZM53.994 48.632a17.543 17.543 0 1 0 35.085 0a17.543 17.543 0 1 0 -35.085 0ZM59.204 52.846a12.631 12.631 0 1 0 25.261 0a12.631 12.631 0 1 0 -25.261 0ZM60.951 55.305a9.094 9.094 0 1 0 18.188 0a9.094 9.094 0 1 0 -18.188 0ZM61.371 55.829a6.548 6.548 0 1 0 13.096 0a6.548 6.548 0 1 0 -13.096 0ZM61.791 55.131a4.714 4.714 0 1 0 9.429 0a4.714 4.714 0 1 0 -9.429 0Z";
+const STAR = "M66.51 46.64 C68.20 53.43 68.20 53.43 74.99 55.13 C68.20 56.83 68.20 56.83 66.51 63.62 C64.81 56.83 64.81 56.83 58.02 55.13 C64.81 53.43 64.81 53.43 66.51 46.64Z";
 // A conversation left alone this long starts fresh the next time.
 const FORGET_AFTER = 30 * 60 * 1000;
 
@@ -116,7 +127,7 @@ function App() {
   const [offered, setOffered] = useState(false);
   const [note, setNote] = useState<string | null>(null);
   const [offers, setOffers] = useState<Offer[]>([]);
-  const [panel, setPanel] = useState<null | "worlds" | "recent">(null);
+  const [panel, setPanel] = useState<null | "worlds" | "recent" | "help">(null);
   const byId = useMemo(() => new Map(settings.map((s) => [s.id, s])), [settings]);
   const abort = useRef<AbortController | null>(null);
   const cardRef = useRef<HTMLElement | null>(null);
@@ -358,6 +369,7 @@ function App() {
       used();
       setQuery("");
       // Two words open what the window itself holds; everything else is a wish.
+      if (/^(\?|help|what (else|can (you|i|virgil) (do|ask|say))|what do you do)\??$/i.test(t)) return void setPanel("help");
       if (/^(the )?worlds?$/i.test(t)) return void setPanel("worlds");
       if (/^(recent(ly)?|history|what (did i|have i) (change|keep|kept)d?)\??$/i.test(t)) return void setPanel("recent");
       // The fast path: words that clearly name one setting and a way to move it.
@@ -425,18 +437,21 @@ function App() {
   const talking = messages.length > 0 || live !== null;
   const offer = !typing && !talking && !card.items.length && !open.length && !panel ? offers.find((o) => !sessionStorage.getItem(`offer:${o.id}`)) : undefined;
   const quiet = !typing && !talking && !card.items.length && !open.length && !panel && !note;
-  const body = !quiet || Boolean(offer) || fresh;
+  const body = true;
 
   return (
     <div className="g-veil" onMouseDown={(e) => e.target === e.currentTarget && api("/api/hide", {})}>
       <main className="g-card" aria-label="Virgil" ref={cardRef}>
         <div className="g-bar">
-          <span className={sending || open.some((p) => p.status === "building" || p.status === "switching") ? "g-mark busy" : "g-mark"} aria-hidden="true" />
+          <svg className={sending || open.some((p) => p.status === "building" || p.status === "switching") ? "g-mark busy" : "g-mark"} viewBox="0 0 100 100" aria-hidden="true">
+            <path fillRule="evenodd" d={MARK} />
+            <path className="g-star" d={STAR} />
+          </svg>
           <Composer
             value={query}
             onValueChange={setQuery}
             onSend={onSend}
-            placeholder="Say what you want"
+            placeholder="Say what you want…"
             ariaLabel="Say what you want"
             sending={sending}
             onStop={stop}
@@ -514,7 +529,7 @@ function App() {
             ) : null}
 
             {open.map((p) => (
-              <ProposalCard key={p.id} p={p} />
+              <ProposalCard key={p.id} p={p} onAsk={onSend} />
             ))}
 
             {note ? <p className="g-note">{note}</p> : null}
@@ -586,6 +601,24 @@ function App() {
               </div>
             ) : null}
 
+            {panel === "help" ? (
+              <dl className="g-help">
+                {HELP.filter((h) => !h.model || model.name !== "none").map((h) => (
+                  <div key={h.what}>
+                    <dt>{h.what}</dt>
+                    <dd>
+                      {h.say.map((t) => (
+                        <button key={t} type="button" className="g-say" onClick={() => onSend(t)}>
+                          {t}
+                        </button>
+                      ))}
+                    </dd>
+                  </div>
+                ))}
+                {model.name === "none" ? <p className="g-quiet">Right now Virgil can change settings. For everything else he needs an AI model, which this computer does not have yet.</p> : null}
+              </dl>
+            ) : null}
+
             {panel === "recent" ? (
               <div className="g-group g-recent">
                 {recent.length ? (
@@ -638,25 +671,29 @@ function App() {
               </p>
             ) : null}
 
-            {fresh && quiet && !offer ? (
-              <div className="g-try" role="group" aria-label="Try saying">
+            {quiet && !offer ? (
+              <p className="g-try">
+                <span>Try</span>
                 {EXAMPLES.map((t) => (
-                  <button key={t} type="button" className="g-ghost small" onClick={() => onSend(t)}>
+                  <button key={t} type="button" className="g-say" onClick={() => onSend(t)}>
                     {t}
                   </button>
                 ))}
-              </div>
+                <button type="button" className="g-say more" onClick={() => setPanel("help")}>
+                  what else?
+                </button>
+              </p>
             ) : null}
           </section>
         ) : null}
 
-        {body ? (
+        {!quiet || offer ? (
         <footer className="g-foot">
-          <span>Virgil is an AI · {PROVIDER[model.name] || model.name}</span>
+          <span title={PROVIDER[model.name]}>{model.name === "none" ? "Settings only: no AI model yet" : "Virgil is an AI and can be wrong"}</span>
           <span className="g-spacer" />
           {talking && !sending ? (
             <button type="button" className="g-link" onClick={() => setMessages([])}>
-              New
+              Start over
             </button>
           ) : null}
           {world ? (
@@ -666,6 +703,9 @@ function App() {
           ) : null}
           <button type="button" className="g-link" aria-pressed={panel === "recent"} onClick={() => setPanel((p) => (p === "recent" ? null : "recent"))}>
             Recent
+          </button>
+          <button type="button" className="g-link" aria-pressed={panel === "help"} onClick={() => setPanel((p) => (p === "help" ? null : "help"))}>
+            Help
           </button>
         </footer>
         ) : null}
@@ -719,16 +759,27 @@ function ConfirmScreens({ items, onKeep, onBack }: { items: CardItem[]; onKeep: 
   );
 }
 
-// A change to the system, waiting for the person: what it does in one
-// sentence, what could go wrong if anything, and the lines one tap away.
-function ProposalCard({ p }: { p: Proposal }) {
-  const busy = p.status === "building" || p.status === "switching";
+// A change to the system, in a person's words: what it does, where it
+// stands, and the one thing to press. What the machine printed is one tap away.
+const STANDS: Record<Proposal["status"], string> = {
+  proposed: "Getting it ready. Nothing has changed.",
+  building: "Getting it ready. This can take a few minutes; you can close this window and Virgil will tell you.",
+  built: "Ready. Nothing has changed yet.",
+  switching: "Waiting for your password.",
+  switched: "Done.",
+  failed: "That did not work, so nothing changed.",
+  refused: "Not done: no password was given, so nothing changed.",
+  cancelled: "Left as it was.",
+};
+
+function ProposalCard({ p, onAsk }: { p: Proposal; onAsk: (text: string) => void }) {
+  const busy = p.status === "proposed" || p.status === "building" || p.status === "switching";
   const pin = (pinned: boolean) => api("/api/pin", { pinned }).catch(() => {});
   return (
     <div className={`g-proposal ${p.status}`}>
       <p className="g-sentence">{p.sentence}</p>
-      {p.risk && p.risk.level !== "ordinary" ? <p className={`g-risk ${p.risk.level}`}>{p.risk.why}</p> : null}
-      <p className={busy ? "g-progress busy" : "g-progress"}>{p.progress || "Proposed. Nothing has changed."}</p>
+      {p.risk && p.risk.level !== "ordinary" && p.status !== "switched" ? <p className={`g-risk ${p.risk.level}`}>{p.risk.why}</p> : null}
+      <p className={busy ? "g-progress busy" : "g-progress"}>{STANDS[p.status]}</p>
       <div className="g-actions">
         {p.status === "built" ? (
           <button
@@ -739,23 +790,34 @@ function ProposalCard({ p }: { p: Proposal }) {
               await api("/api/system/approve", { id: p.id }).catch(() => {});
             }}
           >
-            Approve…
+            Do it
           </button>
         ) : null}
-        {["proposed", "built", "failed"].includes(p.status) ? (
+        {p.status === "failed" ? (
+          <button type="button" className="g-primary" onClick={() => onAsk(`That change did not work: "${p.sentence}" Find out why and try another way.`)}>
+            Ask Virgil to fix it
+          </button>
+        ) : null}
+        {p.status === "switched" ? (
+          <button type="button" className="g-ghost" onClick={() => onAsk("Undo the last change to the system.")}>
+            Undo
+          </button>
+        ) : null}
+        {["proposed", "building", "built", "failed"].includes(p.status) ? (
           <button type="button" className="g-ghost" onClick={() => api("/api/system/cancel", { id: p.id }).catch(() => {})}>
-            Leave it
+            {p.status === "built" ? "Not now" : p.status === "failed" ? "Leave it" : "Stop"}
           </button>
         ) : null}
         {["switched", "refused", "cancelled"].includes(p.status) ? <PinOff pin={pin} /> : null}
+        {p.status === "built" ? <span className="g-after">You will be asked for your password.</span> : null}
       </div>
       <details>
-        <summary>The exact lines ({p.file})</summary>
+        <summary>See exactly what changes</summary>
+        {p.progress ? <p className="g-raw">{p.progress}</p> : null}
         <pre>{p.lines}</pre>
         {p.closure?.length ? <pre>{p.closure.join("\n")}</pre> : null}
+        {p.otherChanges ? <p className="g-raw">The configuration also has {p.otherChanges} other unsaved change(s); they are part of this.</p> : null}
       </details>
-      {p.otherChanges ? <small>The configuration also has {p.otherChanges} other unsaved change(s); they are part of this build.</small> : null}
-      {p.status === "built" ? <small>Approve opens the system's own password dialog. Virgil never holds the password.</small> : null}
     </div>
   );
 }

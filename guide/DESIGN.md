@@ -182,7 +182,7 @@ measured by what is NOT there.
 
 | # | Requirement | Number | Measured by |
 |---|---|---|---|
-| W1 | Idle, it is one line. | at most 140 px tall | `scripts/pictures.mjs`, state `01-idle` |
+| W1 | Idle, it is the line and one row of things to say. | at most 175 px tall | `scripts/pictures.mjs`, state `01-idle` |
 | W2 | It is exactly as tall as what it shows. | window = card + margin, to the pixel | the same script, every state |
 | W3 | Nothing is cut off at its edge. | the shadow's reach is inside the margin | the same script |
 | W4 | A person sees what Virgil is doing. | every tool call is one line in their words, while it runs and under the answer | state `05-working`, `06-answer` |
@@ -201,6 +201,25 @@ conversation, the steps and the suggested replies are `@bitbaum/chatkit`'s
 model reads, by rules and with no model: a unit that failed, a disk over
 90 %, a battery nearly empty. One quiet line in the idle window, with "Look
 into it" and "Not now". Never a pop-up, never more than one at a time.
+
+**The brief** (the house design process, step 1):
+
+- Who looks at this, and when: anyone at their computer, in the middle of
+  something else, who wants a thing changed or explained and may not know a
+  single technical word.
+- The one feeling: calm.
+- Direction: house. Tlonix's night ground, its mark, one gold accent, a
+  serif for what is said to the person.
+- The hero: the line; and when there is a decision, its sentence.
+- Left out: file paths and build output (one tap away, never in the way),
+  the name of the model, boxes inside the box, a gold button that is not
+  the decision.
+
+**Words.** A person never has to know what a build, a configuration or a
+generation is. The window says "Getting it ready", "Ready. Nothing has
+changed yet", "Do it", "Done", "That did not work, so nothing changed";
+what the machine printed sits under "See exactly what changes". "help",
+"?" or "what else?" lists what can be asked, as things to say.
 
 ## 10. Open risks
 

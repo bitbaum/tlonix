@@ -25,7 +25,7 @@ const DEBUG = 9339;
 const TOKEN = "pictures";
 const WIDTH = 720;
 const MAX = 648; // 72% of a 900 px screen, as the window program allows
-const IDLE_MAX = 140;
+const IDLE_MAX = 175;
 
 const catalogue = loadCatalogue();
 const moods = loadMoods(catalogue);
@@ -51,7 +51,7 @@ const CAREFUL = {
   id: "p2",
   sentence: "Let other computers reach this one over SSH, with keys only.",
   lines: "hosts/laptop/configuration.nix\n+   services.openssh = { enable = true; settings.PasswordAuthentication = false; };\n+   networking.firewall.allowedTCPPorts = [ 22 ];",
-  risk: { level: "careful", why: "This touches how the machine starts, who may log in, or what reaches it from the network. If it goes wrong, pick the earlier entry in the boot menu." },
+  risk: { level: "careful", why: "This changes how the computer starts, who can log in, or what can reach it from the network. If it goes wrong, restart and choose the earlier entry in the list that appears." },
   closure: [],
 };
 const CARD = {
@@ -178,9 +178,13 @@ const STATES = [
   { name: "06-answer", do: [type("why is it slow?"), enter], wait: 1500 },
   { name: "07-ready-to-approve", do: [type("get my printer working"), enter], wait: 1500 },
   { name: "08-careful", set: { proposals: [CAREFUL] } },
+  { name: "08a-getting-ready", set: { proposals: [{ ...PROPOSAL, status: "building", progress: "building '/nix/store/7k2…-cups-2.4.14.drv'" }] } },
+  { name: "08b-done", set: { proposals: [{ ...PROPOSAL, status: "switched", progress: "Done. The new system is running." }] } },
+  { name: "08c-did-not-work", set: { proposals: [{ ...PROPOSAL, status: "failed", progress: "The build failed, so nothing changed. error: attribute 'nssmdns5' missing" }] } },
   { name: "09-changed", set: { card: CARD } },
   { name: "10-worlds", do: [type("worlds"), enter], wait: 900 },
   { name: "11-recent", do: [type("recent"), enter] },
+  { name: "11a-help", do: [type("help"), enter] },
   { name: "12-no-model", set: { model: "none" }, do: [type("make it feel like autumn")] },
 ];
 

@@ -97,9 +97,7 @@ button { font: inherit; color: inherit; }
 /* One line: the mark, and where you say it. */
 .g-bar { display: flex; align-items: center; gap: 0.2rem; padding: 0.35rem 0.5rem 0.35rem 1.05rem; }
 .g-bar > :last-child { flex: 1; min-width: 0; }
-.g-mark { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--color-accent); box-shadow: 0 0 14px color-mix(in srgb, var(--accent) 70%, transparent); opacity: 0.8; }
 /* It moves only while something is happening. */
-.g-mark.busy { animation: g-breathe 2.4s ease-in-out infinite; }
 @keyframes g-breathe { 50% { opacity: 0.3; transform: scale(0.8); } }
 
 .g-card .ck-composer-wrap { padding: 0.3rem 0.4rem; }
@@ -173,7 +171,8 @@ button { font: inherit; color: inherit; }
 @keyframes g-shim { to { background-position: -200% 0; } }
 
 /* what changed: one card */
-.g-changed, .g-proposal { border: 1px solid var(--color-accent-line); background: linear-gradient(180deg, var(--color-accent-soft), transparent 140%); border-radius: 14px; padding: 0.85rem 1rem 0.75rem; animation: g-in 0.6s var(--ease) both; }
+.g-changed, .g-proposal { padding: 0.15rem 0 0.2rem; animation: g-in 0.6s var(--ease) both; }
+.g-changed + .g-proposal, .g-proposal + .g-proposal, .g-thread + .g-proposal, .g-thread + .g-changed { border-top: 1px solid var(--color-line); padding-top: 1rem; margin-top: 0.4rem; }
 .g-changed p, .g-proposal .g-sentence { margin: 0 0 0.65rem; font-size: 1rem; line-height: 1.45; }
 .g-changed small, .g-proposal small { display: block; margin-top: 0.55rem; color: var(--color-text-ghost); font-size: 0.78rem; }
 .g-items { list-style: none; margin: 0 0 0.7rem; padding: 0; display: grid; gap: 0.3rem; }
@@ -258,9 +257,34 @@ button { font: inherit; color: inherit; }
 .g-offer { display: flex; align-items: center; gap: 0.7rem; margin: 0; color: var(--ink-2); font-size: 0.92rem; }
 .g-offer span { flex: 1; }
 /* The first time only: three things to try. */
-.g-try { display: flex; flex-wrap: wrap; gap: 0.4rem; }
 /* What waits for approval: the sentence first, the lines one tap away. */
 .g-proposal details { margin: 0.6rem 0 0; }
 .g-risk { margin-bottom: 0.65rem; }
 /* One scroller: the window's body, not the thread inside it. */
 .g-thread .ck-thread { padding: 0; overflow: visible; }
+
+/* ── the house voice (DESIGN.md §9): the mark, a serif for what is said to you,
+   gold on the one thing to press ── */
+.g-mark { flex: none; width: 26px; height: 26px; transform-origin: 50% 50%; fill: var(--ink-3); --star: var(--color-accent); }
+.g-mark .g-star { fill: var(--color-accent); }
+.g-mark.busy { animation: g-turn 9s linear infinite; }
+@keyframes g-turn { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .g-mark.busy { animation: g-breathe 2.4s ease-in-out infinite; } }
+.g-bar { gap: 0.45rem; padding-left: 0.95rem; --ck-accent: var(--ink-1); --ck-on-accent: var(--ground); }
+.g-bar textarea::placeholder { font-family: var(--font-serif); font-style: italic; font-size: 1.22em; color: var(--color-text-faint); }
+.g-proposal .g-sentence, .g-changed .g-mood-line, .g-changed > p:first-child { font-family: var(--font-serif); font-style: italic; font-size: 1.42rem; line-height: 1.25; margin: 0 0 0.55rem; color: var(--ink-1); text-wrap: balance; }
+.g-progress { color: var(--color-text-muted); }
+.g-after { font-size: 0.82rem; color: var(--color-text-faint); margin-left: 0.35rem; }
+.g-raw { margin: 0.45rem 0 0; font-size: 0.8rem; color: var(--color-text-faint); overflow-wrap: anywhere; }
+.g-proposal.failed .g-progress { color: var(--color-danger); }
+.g-try { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.15rem 1.1rem; margin: 0; font-size: 0.92rem; color: var(--color-text-faint); }
+.g-try > span { font-size: 0.72rem; letter-spacing: 0.12em; text-transform: uppercase; }
+.g-say { border: 0; background: none; padding: 0.3rem 0; font: inherit; color: var(--ink-2); cursor: pointer; text-decoration: underline; text-decoration-color: var(--color-line-strong); text-underline-offset: 0.28em; }
+.g-say:hover, .g-say:focus-visible { color: var(--color-accent); text-decoration-color: currentColor; }
+.g-say.more { color: var(--color-text-faint); margin-left: auto; }
+.g-help { margin: 0; display: grid; gap: 0; }
+.g-help > div { display: grid; grid-template-columns: 13.5rem 1fr; gap: 1rem; align-items: baseline; padding: 0.5rem 0; border-top: 1px solid var(--color-line); }
+.g-help > div:first-child { border-top: 0; padding-top: 0; }
+.g-help dt { font-size: 0.95rem; color: var(--ink-1); }
+.g-help dd { margin: 0; display: flex; flex-wrap: wrap; gap: 0 1.1rem; font-size: 0.92rem; }
+.g-help .g-quiet { margin: 0.6rem 0 0; }

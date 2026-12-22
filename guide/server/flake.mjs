@@ -139,8 +139,8 @@ export function riskOf(lines) {
     .split("\n")
     .filter((l) => l.startsWith("- ") || l.startsWith("+ "))
     .join("\n");
-  if (DATA.some((r) => r.test(touched))) return { level: "data", why: "This touches disks or file systems. A mistake here can make data unreachable; read the lines before approving." };
+  if (DATA.some((r) => r.test(touched))) return { level: "data", why: "This changes disks or where files are kept. A mistake here can make files unreachable, so look at exactly what changes before you say yes." };
   const hit = CAREFUL.find((r) => r.test(touched));
-  if (hit) return { level: "careful", why: "This touches how the machine starts, who may log in, or what reaches it from the network. If it goes wrong, pick the earlier entry in the boot menu." };
+  if (hit) return { level: "careful", why: "This changes how the computer starts, who can log in, or what can reach it from the network. If it goes wrong, restart and choose the earlier entry in the list that appears." };
   return { level: "ordinary" };
 }
