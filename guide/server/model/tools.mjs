@@ -1,10 +1,14 @@
-// The only things a model can do: the catalogue's tools. Shared by the MCP
-// server (for the Claude CLI) and any other provider. Every value goes
-// through the same validation as a slider in the window.
+// Everything a model can do, shared by the MCP server (for the Claude CLI)
+// and every other provider. Reading tools run fixed programs (inspect.mjs);
+// acting tools either preview a session setting (validated like a slider) or
+// propose a change to the configuration, which the window builds and the
+// person approves. No tool approves, switches or runs a command a model wrote.
 
 import { match, normalise } from "../../shared/match.mjs";
 import { CURATED_APPS, searchApps } from "../apps.mjs";
 import { say } from "../catalogue.mjs";
+import { listFiles, readConfig } from "../flake.mjs";
+import { listChanges, lookAtScreen, nixOption, searchPackages, systemStatus } from "../inspect.mjs";
 import { applyMood } from "../moods.mjs";
 
 export const TOOLS = [
@@ -77,6 +81,75 @@ export const TOOLS = [
       additionalProperties: false,
     },
   },
+  {
+    name: "system_status",
+    description: "The machine now: running generation, NixOS version, failed services, disk, memory, battery, and this boot's errors. Call it before answering anything about how the machine is doing or why something fails.",
+    inputSchema: { type: "object", properties: {}, additionalProperties: false },
+  },
+  {
+    name: "read_config",
+    description: "The machine's configuration (its flake). Without file: the list of files. With file: that file's text (secret values show as [redacted]), from a line, up to 400 lines.",
+    inputSchema: {
+      type: "object",
+      properties: { file: { type: "string", description: "Relative path, e.g. hosts/laptop/configuration.nix" }, from: { type: "number" }, lines: { type: "number" } },
+      additionalProperties: false,
+    },
+  },
+  {
+    name: "nix_option",
+    description: "A NixOS option on this machine: description, type, default and its value now; for a group (e.g. services.openssh), the names inside. Check an option here before proposing an edit that sets it.",
+    inputSchema: { type: "object", properties: { path: { type: "string", description: "e.g. services.printing.enable" } }, required: ["path"], additionalProperties: false },
+  },
+  {
+    name: "search_packages",
+    description: "Search this machine's own nixpkgs by name or description (slow the first time). Returns attribute names to install.",
+    inputSchema: { type: "object", properties: { query: { type: "string" } }, required: ["query"], additionalProperties: false },
+  },
+  {
+    name: "list_changes",
+    description: "Recent commits of the configuration (those made with Virgil are marked) and the system generations. Use it to find what to undo.",
+    inputSchema: { type: "object", properties: {}, additionalProperties: false },
+  },
+  {
+    name: "look_at_screen",
+    description: "A picture of the person's screen: the active window (default) or the whole screen. ONLY when their words are about what is on screen (\"this\", \"why does it look like that\", \"what is this error\").",
+    inputSchema: { type: "object", properties: { what: { type: "string", enum: ["window", "screen"] } }, additionalProperties: false },
+  },
+  {
+    name: "propose_config_edit",
+    description: "Propose any change to the machine's configuration as exact replacements in one to four existing files. Read the file first and quote old_text exactly (it must occur once). The window builds the new system and asks the person to approve; nothing changes before that. Prefer propose_system_change for its kinds.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        summary: { type: "string", description: "One plain sentence for the person: what changes for them, e.g. 'Turn on printing, so the printer on this network can be found.'" },
+        files: {
+          type: "array",
+          minItems: 1,
+          maxItems: 4,
+          items: {
+            type: "object",
+            properties: {
+              file: { type: "string" },
+              edits: {
+                type: "array",
+                minItems: 1,
+                items: { type: "object", properties: { old_text: { type: "string" }, new_text: { type: "string" } }, required: ["old_text", "new_text"], additionalProperties: false },
+              },
+            },
+            required: ["file", "edits"],
+            additionalProperties: false,
+          },
+        },
+      },
+      required: ["summary", "files"],
+      additionalProperties: false,
+    },
+  },
+  {
+    name: "propose_undo",
+    description: "Take back an earlier change: settings kept with Virgil go back at once; a configuration commit (from list_changes) is proposed in reverse, built (usually from the cache) and approved like any change.",
+    inputSchema: { type: "object", properties: { commit: { type: "string" } }, required: ["commit"], additionalProperties: false },
+  }
 ];
 
 function brief(s) {
@@ -130,8 +203,54 @@ async function readChanges(args, state, moods) {
   return { mood, ok, skipped };
 }
 
-export async function runTool(name, args, { state, system, catalogue, moods }) {
+/** A tool result for a model that reads only text: the picture replaced by a line saying so. */
+export function asText(out) {
+  if (!out || typeof out !== "object" || !out.image) return JSON.stringify(out);
+  const { image, ...rest } = out;
+  return JSON.stringify({ ...rest, image: "(a picture this model cannot see)" });
+}
+
+const flakeOf = (system) => {
+  if (!system?.flakeDir) throw new Error("this machine has no configuration set up for Virgil (TLONIX_GUIDE_FLAKE)");
+  return system.flakeDir;
+};
+
+export async function runTool(name, args, { state, system, catalogue, moods, screen }) {
   switch (name) {
+    case "system_status":
+      return await systemStatus();
+    case "read_config": {
+      const dir = flakeOf(system);
+      if (!args.file) return { files: await listFiles(dir) };
+      return await readConfig(dir, String(args.file), { from: args.from, lines: args.lines });
+    }
+    case "nix_option":
+      if (!system?.host) throw new Error("this machine's configuration name is not set (TLONIX_GUIDE_HOST)");
+      return await nixOption({ flakeDir: flakeOf(system), host: system.host, path: String(args.path || "") });
+    case "search_packages":
+      return await searchPackages({ flakeDir: flakeOf(system), query: args.query });
+    case "list_changes":
+      return await listChanges({ flakeDir: system?.flakeDir });
+    case "look_at_screen": {
+      if (!screen?.enabled) throw new Error("looking at the screen is switched off on this machine");
+      const what = args.what === "screen" ? "screen" : "window";
+      screen.told?.(what);
+      return await lookAtScreen({ what, dir: screen.dir, hide: screen.hide, show: screen.show });
+    }
+    case "propose_config_edit": {
+      const p = await system.propose({ kind: "edit", value: { summary: args.summary, files: args.files } }, "model");
+      system.build(p.id).catch(() => {});
+      return { proposed: p.sentence, risk: p.risk?.level, note: "The window is building it and will ask the person to approve. Do not say it is done." };
+    }
+    case "propose_undo": {
+      const commit = String(args.commit || "");
+      // A settings change kept with Virgil goes back live, at once.
+      const kept = (await state.recent(20).catch(() => [])).find((r) => r.undoable && commit && (r.commit.startsWith(commit) || commit.startsWith(r.commit)));
+      if (kept) return { undone: (await state.undoKept(kept.commit)).message };
+      const p = await system.propose({ kind: "undo", value: commit }, "model");
+      system.build(p.id).catch(() => {});
+      return { proposed: p.sentence, note: "The window is building it and will ask the person to approve." };
+    }
     case "search_settings": {
       const hits = match(catalogue.settings, String(args.query || ""), { min: 0.35, limit: 6 });
       const out = [];

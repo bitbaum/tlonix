@@ -261,3 +261,16 @@ button { font: inherit; color: inherit; }
 .g-quick-chips { display: flex; flex-wrap: wrap; gap: 0.4rem; padding-top: 0.15rem; }
 .g-thread-bar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.25rem; }
 .g-look-row { margin-top: 0.6rem; border-top: 1px solid var(--color-line); padding-top: 0.35rem; }
+
+/* A proposal that touches start-up, access or disks says so above its lines. */
+.g-risk {
+  margin: 0.4rem 0 0;
+  padding: 0.45rem 0.6rem;
+  border-left: 2px solid var(--color-accent-line);
+  color: var(--color-text-muted);
+  font-size: 0.85em;
+}
+.g-risk.data {
+  border-left-color: var(--color-danger);
+  color: var(--color-text);
+}

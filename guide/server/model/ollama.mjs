@@ -14,7 +14,7 @@
 
 import { readdir, readFile } from "node:fs/promises";
 import { join } from "node:path";
-import { TOOLS } from "./tools.mjs";
+import { asText, TOOLS } from "./tools.mjs";
 
 const NUDGE = "That changed nothing yet. Call preview now for my wish.";
 // Only "no setting fits" is an answer; a small model's reflexive "I can't assist" is asked once more.
@@ -173,7 +173,7 @@ export class Ollama {
             failed = true;
             result = { error: e.message };
           }
-          messages.push({ role: "tool", content: JSON.stringify(result), tool_name: name });
+          messages.push({ role: "tool", content: asText(result), tool_name: name });
         }
         // The change is the answer; the window says exactly what it was.
         if (changed && !failed) break;

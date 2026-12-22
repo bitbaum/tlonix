@@ -18,12 +18,23 @@
 //            git checkout); a failed or refused switch leaves it as it was.
 //
 // The model can only reach `propose`. Build and approval are the window's.
+//
+// Two kinds reach the whole configuration (DESIGN.md §4.2, §4.3):
+//   edit     exact replacements in up to four existing files of the flake,
+//            each checked by flake.mjs (inside the flake, no secrets, the
+//            quoted text found exactly once), with the risk of the touched
+//            lines on the proposal.
+//   undo     the files of an earlier commit as they were before it, if they
+//            have not changed since. That system is usually still in the
+//            store, so the build is a cache hit.
+// Every other kind is a checked shortcut for one common change.
 
 import { execFile, spawn } from "node:child_process";
 import { createHash, randomUUID } from "node:crypto";
 import { access, cp, mkdir, readdir, readFile, readlink, rm, writeFile, constants } from "node:fs/promises";
 import { dirname, join, relative } from "node:path";
 import { validate } from "./catalogue.mjs";
+import { applyEdits, diffLines, riskOf, safePath } from "./flake.mjs";
 import { CURATED_APPS, isValidNixpkgAttr, resolveAppAttr, searchApps } from "./apps.mjs";
 
 export { CURATED_APPS, isValidNixpkgAttr, resolveAppAttr, searchApps };
@@ -60,14 +71,23 @@ const readOr = (f, fallback) => readFile(f, "utf8").catch((e) => (e.code === "EN
  */
 export const STAGED_SWITCH = [
   "set -eu",
-  'flake="$1"; rel="$2"; staged="$3"; sum="$4"; was="$5"; system="$6"',
-  'case "$rel" in ""|..|*/..|*/../*|../*|/*) echo "bad path" >&2; exit 2;; esac',
-  'test "$(sha256sum < "$staged" | cut -d" " -f1)" = "$sum" || { echo "the staged file changed after it was built" >&2; exit 3; }',
-  'if [ "$was" = absent ]; then test ! -e "$flake/$rel" || { echo "$rel appeared meanwhile" >&2; exit 4; }',
-  'else test "$(sha256sum < "$flake/$rel" | cut -d" " -f1)" = "$was" || { echo "$rel was changed meanwhile" >&2; exit 4; }; fi',
-  'install -m 0644 "$staged" "$flake/$rel"',
+  // flake rel staged sum was system [rel staged sum was]...: every file is
+  // checked before any is written, then all are put in place, then the switch.
+  'flake="$1"; system="$6"; r1="$2"; s1="$3"; h1="$4"; w1="$5"; shift 6',
+  'check() {',
+  '  case "$1" in ""|..|*/..|*/../*|../*|/*) echo "bad path" >&2; exit 2;; esac',
+  '  test "$(sha256sum < "$2" | cut -d" " -f1)" = "$3" || { echo "the staged file changed after it was built" >&2; exit 3; }',
+  '  if [ "$4" = absent ]; then test ! -e "$flake/$1" || { echo "$1 appeared meanwhile" >&2; exit 4; }',
+  '  else test "$(sha256sum < "$flake/$1" | cut -d" " -f1)" = "$4" || { echo "$1 was changed meanwhile" >&2; exit 4; }; fi',
+  '}',
+  'put() {',
+  '  install -D -m 0644 "$2" "$flake/$1"',
   // A flake in git sees only files git knows; a new file is added, not committed.
-  'if [ -d "$flake/.git" ] && command -v git >/dev/null; then git -C "$flake" add -- "$rel" || true; fi',
+  '  if [ -d "$flake/.git" ] && command -v git >/dev/null; then git -C "$flake" add -- "$1" || true; fi',
+  '}',
+  'each() { fn="$1"; shift; while [ $# -ge 4 ]; do "$fn" "$1" "$2" "$3" "$4"; shift 4; done; }',
+  'check "$r1" "$s1" "$h1" "$w1"; each check "$@"',
+  'put "$r1" "$s1" "$h1" "$w1"; each put "$@"',
   'nix-env -p /nix/var/nix/profiles/system --set "$system"',
   'exec "$system/bin/switch-to-configuration" switch',
 ].join("\n");
@@ -95,8 +115,8 @@ export class SystemChanges {
   }
 
   view(p) {
-    const { before, after, link, stage, ...rest } = p;
-    return rest;
+    const { before, after, link, stage, path, files, ...rest } = p;
+    return { ...rest, files: (files || []).map((f) => f.rel) };
   }
 
   /** Can this user write the flake? Otherwise it is staged and root puts the file in place. */
@@ -139,8 +159,12 @@ export class SystemChanges {
     else if (kind === "language") edit = await this.proposeLanguage(value);
     else if (kind === "chargeLimit") edit = await this.proposeChargeLimit(value);
     else if (kind === "terminal") edit = await this.proposeTerminal(value);
+    else if (kind === "edit") edit = await this.proposeEdit(value);
+    else if (kind === "undo") edit = await this.proposeUndo(value);
     else throw new Error(`unknown system change ${kind}`);
-    const p = { id: randomUUID(), kind, source, status: "proposed", ...edit, file: relative(this.flakeDir, edit.path) };
+    const files = edit.files || [{ path: edit.path, before: edit.before, after: edit.after }];
+    for (const f of files) f.rel = relative(this.flakeDir, f.path);
+    const p = { id: randomUUID(), kind, source, status: "proposed", risk: riskOf(edit.lines || ""), ...edit, files, file: files.map((f) => f.rel).join(", ") };
     this.proposals.set(p.id, p);
     this.emit(p);
     return this.view(p);
@@ -239,6 +263,57 @@ export class SystemChanges {
     });
   }
 
+  /**
+   * Any edit of the configuration: { summary, files: [{ file, edits: [{ old_text, new_text }] }] }
+   * (or one file: { summary, file, edits }). Existing files only: a new
+   * module is added by editing a file that exists.
+   */
+  async proposeEdit(value) {
+    const v = value && typeof value === "object" ? value : {};
+    const summary = String(v.summary || "").replace(/\s+/g, " ").trim();
+    if (summary.length < 8 || summary.length > 200) throw new Error("say in one sentence (8 to 200 characters) what the change does, for the person");
+    const list = Array.isArray(v.files) ? v.files : [{ file: v.file, edits: v.edits }];
+    if (!list.length || list.length > 4) throw new Error("an edit changes one to four files");
+    const files = [];
+    const seen = new Set();
+    for (const f of list) {
+      const rel = safePath(this.flakeDir, f?.file);
+      if (seen.has(rel)) throw new Error(`${rel} is named twice; put all its replacements in one entry`);
+      seen.add(rel);
+      const path = join(this.flakeDir, rel);
+      const before = await readOr(path, null);
+      if (before === null) throw new Error(`there is no file ${rel}; edit an existing file (for a new module, add it to one that exists)`);
+      files.push({ path, before, after: applyEdits(before, f.edits) });
+    }
+    const lines = files.map((f) => `${relative(this.flakeDir, f.path)}\n${diffLines(f.before, f.after)}`).join("\n\n");
+    return { value: files.map((f) => relative(this.flakeDir, f.path)).join(", "), sentence: summary, lines, commitMessage: summary.replace(/\.$/, ""), files };
+  }
+
+  /** The files of an earlier commit as they were before it, if nothing changed them since. */
+  async proposeUndo(commit) {
+    const c = String(commit || "").trim();
+    if (!/^[0-9a-f]{4,40}$/.test(c)) throw new Error("name the commit to undo (list_changes shows them)");
+    const git = (args) => exec("git", ["-C", this.flakeDir, ...args]);
+    const parents = (await git(["rev-list", "--parents", "-n", "1", c]).catch(() => "")).trim().split(" ");
+    if (parents.length !== 2) throw new Error(parents.length > 2 ? "that is a merge; undo its changes one by one" : `there is no commit ${c} with a parent in the configuration`);
+    const subject = (await git(["show", "-s", "--format=%s", c])).trim();
+    const changed = (await git(["diff-tree", "--no-commit-id", "--name-only", "-r", c])).split("\n").filter(Boolean);
+    if (!changed.length || changed.length > 4) throw new Error(changed.length ? "that commit changed more than four files; undo it by hand" : "that commit changed no files");
+    const files = [];
+    for (const rel of changed) {
+      safePath(this.flakeDir, rel);
+      const path = join(this.flakeDir, rel);
+      const now = await readOr(path, null);
+      const at = await git(["show", `${c}:${rel}`]).catch(() => null);
+      const was = await git(["show", `${c}^:${rel}`]).catch(() => null);
+      if (now !== at) throw new Error(`${rel} changed after that commit; undo the later change first`);
+      if (was === null || at === null) throw new Error(`that commit ${at === null ? "removed" : "created"} ${rel}; undo it by hand`);
+      files.push({ path, before: now, after: was });
+    }
+    const lines = files.map((f) => `${relative(this.flakeDir, f.path)}\n${diffLines(f.before, f.after)}`).join("\n\n");
+    return { value: c, sentence: `Undo "${subject}" (${c}): the configuration goes back to how it was before it.`, lines, commitMessage: `Undo: ${subject}`, files };
+  }
+
   async proposeLocalModel() {
     const sys = await this.systemSettings();
     if (!sys) throw new Error("a local model is turned on in the NixOS configuration: tlonix.ai.local.enable = true;");
@@ -269,18 +344,40 @@ export class SystemChanges {
     await mkdir(this.workDir, { recursive: true });
     p.inPlace = await this.writable();
     let flake = this.flakeDir;
+    // Before anything is written: nothing else is building on these files,
+    // and they are still what the proposal was made from.
+    const refuse = (why) => {
+      p.status = "failed";
+      p.progress = `Nothing changed: ${why}`;
+      this.emit(p);
+      return this.view(p);
+    };
+    for (const other of this.proposals.values()) {
+      if (other !== p && ["building", "built", "switching"].includes(other.status) && other.files.some((f) => p.files.some((g) => g.rel === f.rel))) {
+        return refuse(`${other.file} is already part of another change; approve or cancel that first.`);
+      }
+    }
+    for (const f of p.files) {
+      if ((await readOr(f.path, null)) !== f.before) return refuse(`${f.rel} changed since this was proposed; ask again.`);
+    }
     if (p.inPlace) {
       const dirty = await exec("git", ["-C", this.flakeDir, "status", "--porcelain"]).catch(() => "");
-      p.otherChanges = dirty.split("\n").filter(Boolean).filter((l) => !l.endsWith(p.file)).length;
-      await mkdir(dirname(p.path), { recursive: true });
-      await writeFile(p.path, p.after);
+      p.otherChanges = dirty.split("\n").filter(Boolean).filter((l) => !p.files.some((f) => l.endsWith(f.rel))).length;
+      for (const f of p.files) {
+        await mkdir(dirname(f.path), { recursive: true });
+        await writeFile(f.path, f.after);
+        // A flake in git sees only files git knows.
+        if (f.before === null) await exec("git", ["-C", this.flakeDir, "add", "--", f.rel]).catch(() => {});
+      }
     } else {
-      // A copy of the root-owned flake with the one edit: built, never written back by us.
+      // A copy of the root-owned flake with the edit: built, never written back by us.
       p.stage = join(this.workDir, `stage-${id.slice(0, 8)}`);
       await rm(p.stage, { recursive: true, force: true });
       await cp(this.flakeDir, p.stage, { recursive: true, filter: (src) => !/\/(result|\.git)$/.test(src) });
-      await mkdir(dirname(join(p.stage, p.file)), { recursive: true });
-      await writeFile(join(p.stage, p.file), p.after);
+      for (const f of p.files) {
+        await mkdir(dirname(join(p.stage, f.rel)), { recursive: true });
+        await writeFile(join(p.stage, f.rel), f.after);
+      }
       flake = p.stage;
     }
     p.status = "building";
@@ -329,8 +426,12 @@ export class SystemChanges {
   /** Undo the edit (in place) or drop the copy (staged). */
   async putBack(p) {
     if (p.inPlace) {
-      if (p.before === null) await rm(p.path, { force: true });
-      else await writeFile(p.path, p.before);
+      for (const f of p.files) {
+        if (f.before === null) {
+          await exec("git", ["-C", this.flakeDir, "rm", "-q", "--cached", "--force", "--", f.rel]).catch(() => {});
+          await rm(f.path, { force: true });
+        } else await writeFile(f.path, f.before);
+      }
     }
     if (p.stage) await rm(p.stage, { recursive: true, force: true });
   }
@@ -344,7 +445,11 @@ export class SystemChanges {
     this.emit(p);
     const args = p.inPlace
       ? ["/bin/sh", "-c", 'set -e; nix-env -p /nix/var/nix/profiles/system --set "$1"; exec "$1/bin/switch-to-configuration" switch', "switch", p.storePath]
-      : ["/bin/sh", "-c", STAGED_SWITCH, "switch", this.flakeDir, p.file, join(p.stage, p.file), sha256(p.after), p.before === null ? "absent" : sha256(p.before), p.storePath];
+      : (() => {
+          const quad = (f) => [f.rel, join(p.stage, f.rel), sha256(f.after), f.before === null ? "absent" : sha256(f.before)];
+          const [first, ...rest] = p.files;
+          return ["/bin/sh", "-c", STAGED_SWITCH, "switch", this.flakeDir, ...quad(first), p.storePath, ...rest.flatMap(quad)];
+        })();
     let warning = "";
     try {
       await exec("run0", ["--description=Tlonix guide: switch to the system you approved", ...args], { timeout: 30 * 60 * 1000 }).catch(async (e) => {
@@ -372,8 +477,9 @@ export class SystemChanges {
   /** What a switched change leaves behind: a commit in a checkout, a line in the history otherwise. */
   async record(p) {
     if (p.inPlace && (await this.state.inGit())) {
-      await exec("git", ["-C", this.flakeDir, "add", "--", p.file]);
-      await exec("git", ["-C", this.flakeDir, "commit", "--no-verify", "-q", "-m", `${p.commitMessage}\n\nChanged-with: Virgil (Tlonix guide)\nSystem: ${p.storePath}`, "--only", "--", p.file]).catch((e) => this.log(`commit: ${e.message}`));
+      const rels = p.files.map((f) => f.rel);
+      await exec("git", ["-C", this.flakeDir, "add", "--", ...rels]);
+      await exec("git", ["-C", this.flakeDir, "commit", "--no-verify", "-q", "-m", `${p.commitMessage}\n\nChanged-with: Virgil (Tlonix guide)\nSystem: ${p.storePath}`, "--only", "--", ...rels]).catch((e) => this.log(`commit: ${e.message}`));
     } else {
       await this.state.remember(p.commitMessage, null).catch((e) => this.log(`history: ${e.message}`));
     }

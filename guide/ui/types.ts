@@ -30,7 +30,7 @@ export type Mood = { id: string; name: string; synonyms: string[]; say: string }
 
 export type Proposal = {
   id: string;
-  kind: "install" | "timezone" | "language" | "chargeLimit" | "terminal" | "localModel";
+  kind: "install" | "timezone" | "language" | "chargeLimit" | "terminal" | "localModel" | "edit" | "undo";
   value: string;
   status: "proposed" | "building" | "built" | "failed" | "switching" | "switched" | "refused" | "cancelled";
   sentence: string;
@@ -39,6 +39,8 @@ export type Proposal = {
   progress?: string;
   closure?: string[];
   otherChanges?: number;
+  files?: string[];
+  risk?: { level: "ordinary" | "careful" | "data"; why?: string };
 };
 
 export type Recent = { commit: string; at: number; text: string; undoable: boolean };

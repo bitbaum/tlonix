@@ -8,18 +8,23 @@ as you type or drag, and a card asks: Keep, or Undo.
   evening, input, sound, quiet, connect, apps, system), each with the words
   people use for it, a range, how to read it, how to change it live and how
   to put it back. A matcher on this machine finds them as you type.
-- **A model for the rest.** What the matcher cannot place goes to a model
-  (Claude Code, signed in with your own account). It gets no shell and no
-  files, only six tools over the catalogue (`server/model/tools.mjs`), and
-  every value it picks is checked against the catalogue before anything runs.
+- **A model for everything else.** What the matcher cannot place goes to a
+  model (a local one, any OpenAI-compatible API, your own Anthropic key or
+  your own Claude Code). It can read the machine (its state, its
+  configuration with secrets redacted, NixOS options, and the screen when you
+  ask about it) and propose any change to the configuration as exact
+  replacements. It gets no shell, and it cannot approve or switch anything:
+  the tools are listed in `server/model/tools.mjs`, the design in
+  [DESIGN.md](DESIGN.md).
 - **Kept means written down.** Keep writes the setting to one file in your
   flake (`home/settings.json`) and commits it ("Text size 10 pt → 13 pt").
   Home Manager applies the file on every activation. Undo is a new commit;
   history is never rewritten.
-- **System changes are approved, not trusted.** Installing an app or changing
-  the time zone shows the exact lines, builds the system first, then asks for
+- **System changes are approved, not trusted.** Installing an app, turning on
+  a service or any other edit shows the exact lines, builds the system first, then asks for
   your password through the system's own dialog (`run0`) to switch to exactly
-  that build. The guide never holds root.
+  that build. The guide never holds root. "Undo that" proposes the same
+  files as they were before, through the same steps.
 - **Speaking** uses whisper.cpp on this machine (`voice.enable`); nothing
   leaves the computer.
 

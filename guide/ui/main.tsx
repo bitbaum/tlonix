@@ -606,7 +606,7 @@ function App() {
           ) : null}
         </section>
 
-        <footer className="g-foot">Virgil is an AI. It can only change the settings shown here, and every change can be kept or undone.</footer>
+        <footer className="g-foot">Virgil is an AI. Settings change as you watch; anything deeper is built first and waits for your approval. Every change can be undone.</footer>
       </main>
     </div>
   );
@@ -715,6 +715,7 @@ function ProposalCard({ p }: { p: Proposal }) {
   return (
     <div className={`g-proposal ${p.status}`}>
       <p className="g-sentence">{p.sentence}</p>
+      {p.risk && p.risk.level !== "ordinary" ? <p className={`g-risk ${p.risk.level}`}>{p.risk.why}</p> : null}
       <details open>
         <summary>The exact change ({p.file})</summary>
         <pre>{p.lines}</pre>

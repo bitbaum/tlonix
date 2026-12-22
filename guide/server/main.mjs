@@ -25,6 +25,7 @@
 //   TLONIX_GUIDE_PORT      default 7717
 //   TLONIX_GUIDE_SHELL     the window program (default: the bundled Qt shell)
 //   TLONIX_GUIDE_WHISPER_MODEL  a whisper.cpp model file; voice is off without it
+//   TLONIX_GUIDE_SCREEN    0: the model may never look at the screen (default: on request)
 
 import { EventEmitter } from "node:events";
 import { randomBytes } from "node:crypto";
@@ -159,7 +160,7 @@ async function serve() {
   const provider = makeProvider(kind, {
     model: env.TLONIX_GUIDE_MODEL || undefined,
     systemPrompt: systemPrompt(catalogue, moods),
-    runTool: (name, args) => runTool(name, args || {}, { state, system, catalogue, moods }),
+    runTool: (name, args) => runTool(name, args || {}, toolCtx()),
     openai,
     ollama: env.TLONIX_GUIDE_OLLAMA_MODEL
       ? {
@@ -195,6 +196,7 @@ async function serve() {
   let shell = null;
   let visible = false;
   let pinned = false;
+  let shooting = false;
   let openedAt = 0;
   const shellCmd = env.TLONIX_GUIDE_SHELL || null;
   const url = `http://127.0.0.1:${PORT}/#t=${token}`;
@@ -221,6 +223,8 @@ async function serve() {
 
   async function onHidden() {
     visible = false;
+    // Out of the way for a screenshot is not closed: nothing is kept.
+    if (shooting) return;
     // What you see is what you keep: closing the window keeps the previews.
     if (state.pending.size) await state.keep().catch((e) => log(`keep on close: ${e.message}`));
   }
@@ -277,6 +281,26 @@ async function serve() {
     await bus.requestName("com.tlonix.Guide", 0);
     bus.export("/com/tlonix/Guide", new GuideIface("com.tlonix.Guide"));
   }
+
+  // What the model may see of the screen: only on request, Virgil's own window
+  // out of the way for the moment of the shot, and the window told it happened.
+  const screen = {
+    enabled: env.TLONIX_GUIDE_SCREEN !== "0",
+    dir: join(runtimeDir, "screen"),
+    told: (what) => events.emit("looked", { what, at: Date.now() }),
+    hide: async () => {
+      if (!visible) return;
+      shooting = true;
+      tell("hide");
+    },
+    show: async () => {
+      if (!shooting) return;
+      tell("show");
+      visible = true;
+      setTimeout(() => (shooting = false), 500);
+    },
+  };
+  const toolCtx = () => ({ state, system, catalogue, moods, screen });
 
   // ── routes ──
   const values = async (ids) => {
@@ -421,7 +445,7 @@ async function serve() {
     "POST /api/system/cancel": async (req) => system.cancel(String((await readJson(req)).id)),
     "GET /api/events": (req, res) => {
       const send = sse(res);
-      const fns = ["pending", "recent", "system", "values"].map((ev) => {
+      const fns = ["pending", "recent", "system", "values", "looked"].map((ev) => {
         const fn = (data) => send(ev, data);
         events.on(ev, fn);
         return [ev, fn];
@@ -444,7 +468,7 @@ async function serve() {
     "POST /mcp/call": async (req) => {
       const { name, args } = await readJson(req);
       try {
-        return { result: await runTool(name, args || {}, { state, system, catalogue, moods }) };
+        return { result: await runTool(name, args || {}, toolCtx()) };
       } catch (e) {
         return { error: e.message };
       }
