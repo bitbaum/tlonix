@@ -238,9 +238,13 @@ async function serve() {
     return { visible: true };
   }
 
-  // ── KWin: the shortcut and the window's place, as a script loaded at run time
+  // ── KWin: the shortcuts and the window's place, as a script loaded at run time
   async function loadKwinScript() {
-    const src = (await readFile(join(root, "shell/kwin-guide.js"), "utf8")).replace("@@SHORTCUT@@", env.TLONIX_GUIDE_SHORTCUT || "Meta+Space");
+    const primaryShortcut = env.TLONIX_GUIDE_SHORTCUT || "Meta+Space";
+    const altShortcut = env.TLONIX_GUIDE_ALT_SHORTCUT ?? "Ctrl+.";
+    const src = (await readFile(join(root, "shell/kwin-guide.js"), "utf8"))
+      .replaceAll("@@SHORTCUT@@", primaryShortcut)
+      .replaceAll("@@ALT_SHORTCUT@@", altShortcut);
     const file = join(runtimeDir, "kwin-guide.js");
     await writeFile(file, src);
     const S = ["org.kde.KWin", "/Scripting", "org.kde.kwin.Scripting"];
@@ -251,7 +255,7 @@ async function serve() {
       await call("org.kde.KWin", path, "org.kde.kwin.Script", "run").catch(() =>
         call("org.kde.KWin", "/Scripting", "org.kde.kwin.Scripting", "start"),
       );
-      log(`KWin script loaded (${env.TLONIX_GUIDE_SHORTCUT || "Meta+Space"})`);
+      log(`KWin script loaded (${[primaryShortcut, altShortcut].filter(Boolean).join(", ")})`);
     } catch (e) {
       log(`KWin script: ${e.message}`);
     }

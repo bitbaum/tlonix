@@ -274,12 +274,16 @@
           machine.succeed("${asAlice "kreadconfig6 --file kdeglobals --group Icons --key Theme"} | grep -qx tlonix")
           machine.succeed("test -s /run/current-system/sw/share/icons/tlonix/places/scalable/folder.svg")
           machine.succeed("test -s /run/current-system/sw/share/icons/tlonix/apps/scalable/tlonix-virgil.svg")
+          machine.succeed("test -s /run/current-system/sw/share/icons/tlonix/apps/scalable/tlonix-music.svg")
           machine.succeed("test -s /run/current-system/sw/share/icons/tlonix/apps/scalable/tlonix-emblem.svg")
+          machine.succeed("test -s /run/current-system/sw/share/plasma/look-and-feel/com.tlonix.desktop/contents/lockscreen/LockScreen.qml")
+          machine.succeed("command -v tlonix-music && test -s /run/current-system/sw/share/applications/tlonix-music.desktop")
           machine.succeed(f"test $(grep -c '^plugin=org.kde.panel$' {applets}) = 1")
           for widget in ["kickoff", "icontasks", "systemtray", "digitalclock"]:
               machine.succeed(f"grep -q '^plugin=org.kde.plasma.{widget}$' {applets}")
           machine.fail(f"grep -q '^plugin=org.kde.plasma.pager$' {applets}")
           machine.succeed(f"grep -q '^launchers=.*applications:tlonix-guide.desktop' {applets}")
+          machine.succeed(f"grep -q '^launchers=.*applications:tlonix-music.desktop' {applets}")
           machine.succeed("${asAlice "kreadconfig6 --file kwinrc --group org.kde.kdecoration2 --key ButtonsOnRight"} | grep -qx IAX")
           # By night, then by day; afterwards the real Sun decides again.
           print(machine.succeed("${asAlice "tlonix-look --at 2026-12-20T23:00"}"))
@@ -353,7 +357,7 @@
           # "Take me to another world": Virgil's mood, the next World after the one shown.
           machine.succeed("logger another-world")
           machine.succeed("${asAlice "tlonix-guide mood another-world"}")
-          machine.wait_until_succeeds(since("another-world", "Tlonix Sky: from babel to cathedral (a cross-fade"), timeout=120)
+          machine.wait_until_succeeds(since("another-world", "Tlonix Sky: from babel to brutalist (a cross-fade"), timeout=120)
           machine.sleep(3)
           # A World that is not one is refused, and says which there are.
           machine.fail("${asAlice "tlonix-sky world nowhere"}")

@@ -158,6 +158,39 @@ let
     ];
   };
 
+  musicLauncher = pkgs.writeShellScriptBin "tlonix-music" ''
+    url="https://tlonix.orangecat.ch/music.html"
+    for browser in chromium google-chrome brave vivaldi; do
+      if command -v "$browser" >/dev/null 2>&1; then
+        exec "$browser" --app="$url" "$@"
+      fi
+    done
+    exec ${pkgs.xdg-utils}/bin/xdg-open "$url"
+  '';
+
+  musicDesktopItem = pkgs.makeDesktopItem {
+    name = "tlonix-music";
+    desktopName = "Listening Room";
+    genericName = "Tlonix music";
+    comment = "Open the Tlonix Listening Room";
+    exec = lib.getExe musicLauncher;
+    icon = "tlonix-music";
+    categories = [
+      "AudioVideo"
+      "Audio"
+      "Music"
+    ];
+    keywords = [
+      "music"
+      "listening"
+      "room"
+      "audio"
+      "sound"
+      "radio"
+      "tlonix"
+    ];
+  };
+
   kittyDefaultConf = ''
     # Tlonix default Kitty configuration (/etc/xdg/kitty/kitty.conf).
     # Create ~/.config/kitty/kitty.conf to override any setting.
@@ -243,12 +276,14 @@ in
         "wezterm"
         "konsole"
       ];
-      default = "kitty-zellij";
+      default = systemSettings.terminal or "kitty-zellij";
+      defaultText = lib.literalExpression ''"kitty-zellij" (or whatever Virgil wrote to tlonix.json)'';
       description = ''
         The terminal pinned to the Tlonix dock and set as the desktop default.
         "kitty-zellij" installs Kitty, Zellij, and Starship with Tlonix dark
         moon-gold defaults under /etc/xdg (override in ~/.config). Switch to
-        "ghostty", "alacritty", "wezterm", or "konsole" in one line.
+        "ghostty", "alacritty", "wezterm", or "konsole" in one line or by
+        asking Virgil.
       '';
     };
 
@@ -362,7 +397,13 @@ in
       shortcut = lib.mkOption {
         type = lib.types.str;
         default = "Meta+Space";
-        description = "The keys that open and close Virgil's window.";
+        description = "The primary keys that open and close Virgil's window.";
+      };
+
+      altShortcut = lib.mkOption {
+        type = lib.types.str;
+        default = "Ctrl+.";
+        description = "A second global shortcut that opens and closes Virgil from anywhere, matching the web guide hotkey. Set to \"\" to disable.";
       };
 
       provider = {
@@ -591,13 +632,15 @@ in
           your zone (for example "Europe/Lisbon"), or tlonix.sky.location.
         '';
 
-        # The wallpaper, the colour schemes, the desktop, and the configured
-        # terminal; all found through /run/current-system/sw.
+        # The wallpaper, the colour schemes, the desktop, the Listening Room
+        # launcher, and the configured terminal; all found through /run/current-system/sw.
         environment.systemPackages = [
           sky
           look
           desktop
           terminalDesktopItem
+          musicLauncher
+          musicDesktopItem
         ]
         ++ terminalPackages;
 
@@ -712,6 +755,7 @@ in
             TLONIX_GUIDE_HOST = cfg.guide.flake.host;
             TLONIX_GUIDE_SETTINGS = "user";
             TLONIX_GUIDE_SHORTCUT = cfg.guide.shortcut;
+            TLONIX_GUIDE_ALT_SHORTCUT = cfg.guide.altShortcut;
             TLONIX_GUIDE_PROVIDER = cfg.guide.provider.kind;
             TLONIX_GUIDE_LOCAL_MODEL = cfg.ai.local.model;
             TLONIX_GUIDE_WELCOME_ON_START = "1";

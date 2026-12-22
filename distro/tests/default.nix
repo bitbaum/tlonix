@@ -287,6 +287,8 @@ in
     # Virgil comes with the look, as each person's own service, and goes with one line.
     assert plain.systemd.user.services ? tlonix-guide;
     assert plain.systemd.user.services.tlonix-guide.environment.TLONIX_GUIDE_SETTINGS == "user";
+    assert plain.systemd.user.services.tlonix-guide.environment.TLONIX_GUIDE_SHORTCUT == "Meta+Space";
+    assert plain.systemd.user.services.tlonix-guide.environment.TLONIX_GUIDE_ALT_SHORTCUT == "Ctrl+.";
     assert plain.systemd.user.services.tlonix-guide.environment.TLONIX_GUIDE_PROVIDER == "auto";
     assert !(plain.systemd.user.services.tlonix-guide.environment ? TLONIX_GUIDE_OLLAMA_MODEL);
     assert !(bare.systemd.user.services ? tlonix-guide);

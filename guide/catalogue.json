@@ -202,7 +202,7 @@
       "id": "world",
       "name": "Today's World",
       "group": "look",
-      "synonyms": ["wallpaper", "background", "desktop picture", "world", "worlds", "scenery", "landscape", "backdrop", "change the wallpaper"],
+      "synonyms": ["wallpaper", "background", "desktop picture", "world", "worlds", "scenery", "landscape", "backdrop", "change the wallpaper", "rain quarter", "steam works", "hearth lane", "today's world", "only the sky"],
       "i18n": {
         "de": ["welt", "hintergrund", "hintergrundbild"],
         "fr": ["monde", "fond d ecran"],
@@ -210,16 +210,23 @@
         "pt": ["mundo", "papel de parede"]
       },
       "type": "choice",
+      "aliases": {
+        "today": "auto",
+        "none": "drawn"
+      },
       "options": [
         { "value": "auto", "label": "A new World each day" },
         { "value": "babel", "label": "The Library of Babel" },
+        { "value": "brutalist", "label": "Rain quarter" },
         { "value": "cathedral", "label": "Biomechanical cathedral" },
         { "value": "forking", "label": "The garden of forking paths" },
+        { "value": "foundry", "label": "The steam works" },
         { "value": "garden", "label": "Molecule garden" },
         { "value": "lake", "label": "Lake of stars" },
         { "value": "neurons", "label": "Neuron forest" },
         { "value": "playa", "label": "Uqbar" },
         { "value": "rotorelief", "label": "The wheel over the sea" },
+        { "value": "village", "label": "Hearth lane" },
         { "value": "drawn", "label": "Only the sky" }
       ],
       "driver": "world",
@@ -229,7 +236,7 @@
       "id": "wallpaperLook",
       "name": "How much the wallpaper moves",
       "group": "look",
-      "synonyms": ["wallpaper motion", "moving wallpaper", "live wallpaper", "wallpaper animation", "lighter wallpaper", "calm wallpaper", "wallpaper uses too much", "old computer"],
+      "synonyms": ["wallpaper motion", "moving wallpaper", "live wallpaper", "wallpaper animation", "lighter wallpaper", "calm wallpaper", "still wallpaper", "full wallpaper", "desktop look", "sky look", "wallpaper uses too much", "old computer"],
       "i18n": {
         "de": ["bewegter hintergrund", "ruhiger hintergrund", "alter computer"],
         "fr": ["fond d ecran anime", "fond d ecran calme", "vieil ordinateur"],
@@ -506,6 +513,24 @@
       "driver": "audioOutput"
     },
     {
+      "id": "listeningRoom",
+      "name": "Listening Room",
+      "group": "sound",
+      "keep": false,
+      "synonyms": ["listening room", "open listening room", "music", "open music", "play music", "tlonix music", "ambient music", "soundtrack", "radio"],
+      "i18n": {
+        "de": ["musik", "musik offnen", "horraum"],
+        "fr": ["musique", "ouvrir la musique", "salon d ecoute"],
+        "es": ["musica", "abrir musica", "sala de escucha"],
+        "pt": ["musica", "abrir musica", "sala de escuta"]
+      },
+      "type": "choice",
+      "options": [
+        { "value": "open", "label": "Open Listening Room" }
+      ],
+      "driver": "listeningRoom"
+    },
+    {
       "id": "doNotDisturb",
       "name": "Do not disturb",
       "group": "quiet",
@@ -652,6 +677,28 @@
       "type": "choice",
       "optionsFrom": "browsers",
       "driver": "browser"
+    },
+    {
+      "id": "terminal",
+      "name": "Default terminal",
+      "group": "apps",
+      "level": "system",
+      "synonyms": ["terminal", "default terminal", "switch terminal", "change terminal", "kitty", "zellij", "ghostty", "alacritty", "wezterm", "konsole", "shell emulator"],
+      "i18n": {
+        "de": ["terminal", "standardterminal", "terminal wechseln"],
+        "fr": ["terminal", "terminal par defaut", "changer de terminal"],
+        "es": ["terminal", "terminal predeterminada", "cambiar terminal"],
+        "pt": ["terminal", "terminal predefinido", "mudar terminal"]
+      },
+      "type": "choice",
+      "options": [
+        { "value": "kitty-zellij", "label": "Kitty + Zellij" },
+        { "value": "ghostty", "label": "Ghostty + Zellij" },
+        { "value": "alacritty", "label": "Alacritty + tmux" },
+        { "value": "wezterm", "label": "WezTerm" },
+        { "value": "konsole", "label": "Konsole" }
+      ],
+      "driver": "terminal"
     },
     {
       "id": "keyboardLayouts",
@@ -952,7 +999,7 @@
       "name": "Install an app",
       "group": "system",
       "level": "system",
-      "synonyms": ["install", "add a program", "get an app", "download app", "add software", "i need a program for", "install vlc", "app store"],
+      "synonyms": ["install", "add a program", "get an app", "download app", "add software", "i need a program for", "install vlc", "install blender", "install steam", "install obs", "app store", "creator apps"],
       "i18n": {
         "de": ["programm installieren", "app installieren"],
         "fr": ["installer un programme", "installer une application"],
@@ -960,7 +1007,7 @@
         "pt": ["instalar um programa", "instalar uma aplicacao"]
       },
       "type": "package",
-      "pattern": "^[A-Za-z0-9_][A-Za-z0-9_+.-]{0,79}$",
+      "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._+-]{0,63}$",
       "driver": "installApp"
     }
   ]

@@ -995,6 +995,7 @@ Item {
         wishedFor = wish;
         from = entry;
         changeSpot.stop(); quarterTurn.stop(); arriving.stop();
+        arrivalHud = false; arrivalHudTimer.stop();
         if (how === "fade" || !emblemOn || spot < 0) { leave(); return; }
         phase = "calling";
         calling.restart(); heard.restart();
@@ -1066,6 +1067,7 @@ Item {
         // day turned, sooner when somebody asked (who may want to go on, and has to find it again).
         spot = wantedSpot; rehome(); sayDoor();
         if (emblem.shown < 1) { arriving.duration = !moving ? 0 : wishedFor ? 1800 : 6000; arriving.restart(); }
+        if (!at && wishedFor) { arrivalHud = true; arrivalHudTimer.restart(); }
         travel();
     }
     NumberAnimation { id: arriving; target: emblem; property: "shown"; to: 1 }
@@ -1122,6 +1124,63 @@ Item {
             property vector2d pin: Qt.vector2d(sky.ringPin.x, sky.ringPin.y)
         }
     }
+    // ── active World HUD: minimal dark-glass pill with moon-gold dot ────
+    // Shown gently when hovering the emblem, and for 3.5 seconds as a calm
+    // arrival caption after teleporting to a new World (real desktop only,
+    // so static preview renders stay clean unless hovered).
+    readonly property string worldTitle: entry ? (entry.name || entry.title || entry.id) : "Only the sky"
+    property bool arrivalHud: false
+    readonly property bool hudVisible: (hovered || arrivalHud) && phase === "" && width > 200
+    Timer { id: arrivalHudTimer; interval: 3500; onTriggered: sky.arrivalHud = false }
+
+    Rectangle {
+        id: worldHud
+        z: 10
+        visible: opacity > 0.004
+        opacity: sky.hudVisible ? 1 : 0
+        Behavior on opacity { NumberAnimation { duration: sky.animate ? 420 : 0; easing.type: Easing.InOutSine } }
+        radius: height / 2
+        color: Qt.rgba(11 / 255, 13 / 255, 18 / 255, 0.78)
+        border.width: 1
+        border.color: Qt.rgba(232 / 255, 192 / 255, 122 / 255, 0.28)
+        width: hudRow.implicitWidth + 28
+        height: Math.max(30, hudRow.implicitHeight + 14)
+        readonly property bool besideEmblem: sky.emblemOn && sky.spot >= 0
+        readonly property real preferredX: besideEmblem
+            ? (emblem.x + emblem.size + 14 + width <= sky.width - 24
+               ? emblem.x + emblem.size + 14
+               : emblem.x - width - 14)
+            : (sky.width - width) / 2
+        readonly property real preferredY: besideEmblem
+            ? emblem.y + (emblem.size - height) / 2
+            : Math.max(24, sky.height * 0.06)
+        x: Math.max(20, Math.min(sky.width - width - 20, preferredX))
+        y: Math.max(20, Math.min(sky.height - height - 20, preferredY))
+
+        Row {
+            id: hudRow
+            anchors.centerIn: parent
+            spacing: 9
+            Rectangle {
+                width: 7
+                height: 7
+                radius: 3.5
+                anchors.verticalCenter: parent.verticalCenter
+                color: "#e8c07a"
+            }
+            Text {
+                anchors.verticalCenter: parent.verticalCenter
+                text: sky.worldTitle
+                color: "#ece8df"
+                font.family: "Inter"
+                font.pixelSize: 13
+                font.weight: Font.Medium
+                font.letterSpacing: 0.3
+                renderType: Text.NativeRendering
+            }
+        }
+    }
+
     // `life`: the emblem's seconds. They advance with the clock above, in the
     // same step, so the emblem never asks for a frame of its own.
     readonly property real life: wall - born

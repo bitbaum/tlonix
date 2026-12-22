@@ -3,6 +3,7 @@
 // through the same validation as a slider in the window.
 
 import { match, normalise } from "../../shared/match.mjs";
+import { CURATED_APPS, searchApps } from "../apps.mjs";
 import { say } from "../catalogue.mjs";
 import { applyMood } from "../moods.mjs";
 
@@ -13,13 +14,30 @@ export const TOOLS = [
     inputSchema: { type: "object", properties: { query: { type: "string" } }, required: ["query"], additionalProperties: false },
   },
   {
+    name: "search_apps",
+    description: "Search the curated creator app catalogue (browsers, editors/IDEs, Blender, GIMP, Inkscape, Krita, Kdenlive/DaVinci, OBS, Ardour, LibreOffice, Steam, Rust, Python, Go, Node, Docker/Podman, Tailscale, Tor Browser, SimpleX, terminals). Any valid nixpkgs package attribute can also be proposed directly with propose_system_change.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        query: { type: "string", description: "Keywords or app name, e.g. video editing, blender, privacy, browser, rust" },
+        category: { type: "string", description: "Optional category: browsers, privacy, editors, creative, media, office, gaming, dev, terminals" },
+      },
+      additionalProperties: false,
+    },
+  },
+  {
+    name: "list_worlds",
+    description: "List all Tlonix Worlds (plus today's rotating World and sky-only mode) along with the currently active World and desktop look.",
+    inputSchema: { type: "object", properties: {}, additionalProperties: false },
+  },
+  {
     name: "read_setting",
     description: "Read one setting: its current value and, for choices that come from the machine, the options.",
     inputSchema: { type: "object", properties: { id: { type: "string" } }, required: ["id"], additionalProperties: false },
   },
   {
     name: "preview",
-    description: "Apply user-level settings live, as a preview the person can keep or undo: a mood from the list by its id (mood), or the settings themselves (changes), or both. Call it once with everything a wish needs.",
+    description: "Apply user-level settings live, as a preview the person can keep or undo: a mood from the list by its id (mood), or the settings themselves (changes — including world, wallpaperLook, or listeningRoom), or both. Call it once with everything a wish needs.",
     inputSchema: {
       type: "object",
       properties: {
@@ -51,10 +69,10 @@ export const TOOLS = [
   },
   {
     name: "propose_system_change",
-    description: "Propose a system-level change: install an app (kind install, value = the nixpkgs package name, e.g. vlc), set the time zone (kind timezone, value = e.g. Europe/Zurich), the system language (kind language, value = e.g. de_CH.UTF-8) or the battery charge limit (kind chargeLimit, value = e.g. 80). The window builds it and asks the person to approve; nothing changes without them.",
+    description: "Propose a declarative, reversible system change: install any curated or nixpkgs app (kind install, value = nixpkgs attr or curated name, e.g. blender, obs-studio, kdePackages.kdenlive), switch default terminal (kind terminal, value = kitty-zellij | ghostty | alacritty | wezterm | konsole), set the time zone (kind timezone, value = e.g. Europe/Zurich), system language (kind language, value = e.g. de_CH.UTF-8) or battery charge limit (kind chargeLimit, value = e.g. 80). The window builds it first and asks the person to approve; nothing changes without them.",
     inputSchema: {
       type: "object",
-      properties: { kind: { type: "string", enum: ["install", "timezone", "language", "chargeLimit"] }, value: { type: "string" } },
+      properties: { kind: { type: "string", enum: ["install", "timezone", "language", "chargeLimit", "terminal"] }, value: { type: "string" } },
       required: ["kind", "value"],
       additionalProperties: false,
     },
@@ -75,7 +93,8 @@ function coerce(s, v) {
   if (s.type === "number" && typeof v === "string" && v.trim() !== "" && Number.isFinite(Number(v))) return Number(v);
   if (s.type === "toggle" && (v === "true" || v === "false")) return v === "true";
   if (s.options && typeof v !== "object") {
-    const o = s.options.find((x) => String(x.value) === String(v) || normalise(x.label) === normalise(String(v)));
+    const raw = typeof v === "string" && s.aliases?.[v.toLowerCase()] ? s.aliases[v.toLowerCase()] : v;
+    const o = s.options.find((x) => String(x.value) === String(raw) || normalise(x.label) === normalise(String(raw)));
     if (o) return o.value;
   }
   return v;
@@ -122,6 +141,30 @@ export async function runTool(name, args, { state, system, catalogue, moods }) {
         out.push(b);
       }
       return out.length ? out : { none: "no setting matches; see the list in your instructions" };
+    }
+    case "search_apps": {
+      const apps = searchApps(args.query || "", { category: args.category || "", limit: 12 });
+      const categories = [...new Set(CURATED_APPS.map((a) => a.category))];
+      return {
+        apps,
+        categories,
+        note: "Propose any curated app or any valid nixpkgs attribute path with propose_system_change({ kind: 'install', value: '<attr>' }).",
+      };
+    }
+    case "list_worlds": {
+      const ws = catalogue.byId.get("world");
+      const ls = catalogue.byId.get("wallpaperLook");
+      const [currentWorld, currentLook] = await Promise.all([
+        ws ? state.read("world").catch(() => null) : null,
+        ls ? state.read("wallpaperLook").catch(() => null) : null,
+      ]);
+      return {
+        currentWorld,
+        currentLook,
+        worlds: (ws?.options || []).map((o) => ({ id: o.value, name: o.label })),
+        looks: (ls?.options || []).map((o) => ({ id: o.value, name: o.label })),
+        aliases: ws?.aliases || { today: "auto", none: "drawn" },
+      };
     }
     case "read_setting": {
       const s = state.setting(String(args.id));

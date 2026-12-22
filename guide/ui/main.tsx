@@ -81,7 +81,7 @@ function App() {
   const hits = useMemo(() => (query.trim() ? match(settings, query, { limit: 5 }) : []), [settings, query]);
   const moodHits = useMemo(() => (query.trim() ? (matchMoods(moods, query, { limit: 2 }) as { mood: Mood; score: number }[]) : []), [moods, query]);
   const shownIds = useMemo(() => {
-    const ids = new Set<string>(hits.length || query.trim() ? hits.map((h) => h.setting.id) : [...common.map((s) => s.id), "world", ...(byId.has("skyLook") ? ["skyLook"] : [])]);
+    const ids = new Set<string>(hits.length || query.trim() ? hits.map((h) => h.setting.id) : [...common.map((s) => s.id), "world", ...(byId.has("wallpaperLook") ? ["wallpaperLook"] : [])]);
     for (const i of card.items) ids.add(i.id);
     return [...ids];
   }, [hits, common, card, query, byId]);
@@ -330,7 +330,7 @@ function App() {
   const lead = hits[0]?.score ?? 0;
   const aimed = new Set(hits.filter((h) => h.score >= lead - 0.12).map((h) => h.setting.id));
   const world = byId.get("world");
-  const skyLook = byId.get("skyLook");
+  const skyLook = byId.get("wallpaperLook");
   const empty = !query.trim();
   const providerLabel: Record<string, string> = {
     ollama: "Ollama · local",
