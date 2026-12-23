@@ -11,7 +11,7 @@
 #
 # Tlonix's stable channel (the branch `stable`) only moves to a commit after
 # the distro checks, the desktop in a virtual machine among them, passed on
-# it (the `stable` job of .github/workflows/distro.yml). NixOS's release branch is tested by
+# it (.github/workflows/checks.yml). NixOS's release branch is tested by
 # NixOS before it moves.
 #
 # Why not NixOS's own system.autoUpgrade: it runs everything as root, and git

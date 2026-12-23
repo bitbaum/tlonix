@@ -144,10 +144,11 @@ PlasmoidItem {
         onTriggered: KCMUtils.KCMLauncher.openSystemSettings("kcm_notifications")
     }
     function standAlone() {
-        const stock = "org.kde.plasma.notifications", tray = Plasmoid.containment ? Plasmoid.containment.configuration : null;
+        // (And Plasma's control for what plays: com.tlonix.playing is in the bar.)
+        const stock = ["org.kde.plasma.notifications", "org.kde.plasma.mediacontroller"], tray = Plasmoid.containment ? Plasmoid.containment.configuration : null;
         if (!tray || !tray.extraItems) return; // not in a tray
         const on = Array.from(tray.extraItems);
-        if (on.indexOf(stock) >= 0) tray.extraItems = on.filter(s => s !== stock);
+        if (on.some(s => stock.includes(s))) tray.extraItems = on.filter(s => !stock.includes(s));
     }
     // (Once the tray has finished putting itself together.)
     Timer { interval: 1500; running: true; onTriggered: root.standAlone() }

@@ -32,7 +32,7 @@ export type Mood = { id: string; name: string; synonyms: string[]; say: string }
 
 export type Proposal = {
   id: string;
-  kind: "install" | "timezone" | "language" | "chargeLimit" | "terminal" | "localModel" | "edit" | "undo";
+  kind: "install" | "timezone" | "language" | "chargeLimit" | "printing" | "terminal" | "localModel" | "edit" | "undo";
   value: string;
   status: "proposed" | "building" | "built" | "failed" | "switching" | "switched" | "refused" | "cancelled";
   sentence: string;
