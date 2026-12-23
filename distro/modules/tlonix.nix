@@ -162,7 +162,8 @@ let
 
   # Plasma's programs under names that say what they are ("Files", not
   # "Dolphin"), and what nobody asked for by name out of the menu: a second
-  # and third terminal, a viewer of crashes, a second text editor. All of it
+  # and third terminal, a viewer of crashes, a second text editor, the menu's
+  # own editor. All of it
   # still starts by its command.
   plainNames =
     let
@@ -180,13 +181,26 @@ let
           konsole
           khelpcenter
           drkonqi
+          kmenuedit
+          kwalletmanager
+          kinfocenter
         ]
+        ++ [ pkgs.cups ]
+        ++ lib.optional config.programs.kdeconnect.enable config.programs.kdeconnect.package
       );
       hide = [
         "org.kde.konsole"
         "org.kde.kwrite"
         "org.kde.khelpcenter"
         "org.kde.drkonqi.coredump.gui"
+        # Tools for the desktop itself, each also a page of System Settings or
+        # a right click; and a link to a printing service that may not be on.
+        "org.kde.kmenuedit"
+        "org.kde.kwalletmanager"
+        "org.kde.kinfocenter"
+        "cups"
+        "org.kde.kdeconnect.sms"
+        "org.kde.kdeconnect.nonplasma"
         "kitty"
         "dev.zellij.Zellij"
         "com.mitchellh.ghostty"

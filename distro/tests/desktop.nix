@@ -386,7 +386,8 @@
           machine.screenshot("start-star-closed")
           # Plasma's programs say what they are, and answer to both names.
           machine.succeed("grep -qx Name=Files /run/current-system/sw/share/applications/org.kde.dolphin.desktop")
-          machine.succeed("grep -qx NoDisplay=true /run/current-system/sw/share/applications/kitty.desktop")
+          for hidden in ["kitty", "org.kde.kmenuedit", "org.kde.kwalletmanager", "org.kde.kinfocenter", "cups"]:
+              machine.succeed(f"grep -qx NoDisplay=true /run/current-system/sw/share/applications/{hidden}.desktop")
           machine.succeed("${asAlice "xdg-mime query default video/mp4"} | grep -qx org.kde.haruna.desktop")
           machine.succeed("${asAlice "busctl --user call org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell activateLauncherMenu"}")
           machine.sleep(3)
@@ -404,6 +405,21 @@
           machine.succeed("pkill -u alice dolphin")
           machine.sleep(3)
           machine.screenshot("start-day")
+          # A file that was open stands on the launcher's first page; Down and Enter open it again.
+          resources = "busctl --user call org.kde.ActivityManager /ActivityManager/Resources org.kde.ActivityManager.Resources"
+          machine.succeed("echo 'Bread, milk, a new moon.' > /home/alice/Shopping.txt && chown alice /home/alice/Shopping.txt")
+          machine.succeed(f"${asAlice "{resources} RegisterResourceEvent susu org.kde.kate 0 /home/alice/Shopping.txt 0"}")
+          machine.succeed(f"${asAlice "{resources} RegisterResourceMimetype ss /home/alice/Shopping.txt text/plain"}")
+          machine.sleep(6)
+          machine.succeed("${asAlice "busctl --user call org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell activateLauncherMenu"}")
+          machine.sleep(5)
+          machine.send_key("down")
+          machine.sleep(1)
+          machine.screenshot("start-launcher-lately")
+          machine.send_key("ret")
+          machine.wait_until_succeeds("pgrep -u alice -f '[k]ate.*Shopping.txt'", timeout=60)
+          machine.succeed("pkill -u alice -f '[k]ate.*Shopping.txt'")
+          machine.sleep(2)
           print(machine.succeed("${asAlice "tlonix-look"}"))
           machine.sleep(5)
 

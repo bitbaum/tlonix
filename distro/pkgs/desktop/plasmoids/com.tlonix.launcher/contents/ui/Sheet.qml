@@ -46,15 +46,23 @@ FocusScope {
         return app;
     }
     readonly property string wish: lacking ? (lacking.web ? "Open " : "Get ") + lacking.name : ""
-    // The chosen thing: in "mine", "all" or "found"; "get" is the program that
+    // The chosen thing: in "mine", "lately", "all" or "found"; "get" is the program that
     // is not here yet, "virgil" the line that asks him.
     property string where: "all"
     property int at: 0
     // Once something is pointed at, the foot says what it is for.
     property bool pointing: false
-    readonly property string about: pointing && !finding ? String((where === "mine" ? mineView : allView).itemAt(at)?.about ?? "") : ""
+    readonly property string about: pointing && !finding ? String(part(where).view.itemAt(at)?.about ?? "") : ""
     readonly property int mineCount: mineView.count
+    readonly property int latelyCount: Math.min(across, latelyView.count)
     readonly property int allCount: allView.count
+    // The parts of the first page, from the top.
+    readonly property var parts: [
+        { name: "mine", view: mineView, model: mine, count: mineCount },
+        { name: "lately", view: latelyView, model: launcher.lately, count: latelyCount },
+        { name: "all", view: allView, model: all, count: allCount }
+    ]
+    function part(name) { return parts.find(p => p.name === name) ?? parts[2]; }
     readonly property int foundCount: finding ? foundView.count : 0
 
     function refresh() { all = launcher.programs.modelForRow(0); }
@@ -105,24 +113,24 @@ FocusScope {
             return;
         }
         pointing = true;
-        let to = at + dx + dy * across;
-        if (where === "mine") {
-            const last = Math.floor((mineCount - 1) / across), row = Math.floor(at / across);
-            if (to >= 0 && to < mineCount) at = to;
-            else if (dy > 0 && row < last) at = mineCount - 1;
-            else if ((dy > 0 || dx > 0) && allCount > 0) { where = "all"; at = dy > 0 ? Math.min(at % across, allCount - 1) : 0; }
-        } else {
-            if (to >= 0 && to < allCount) at = to;
-            else if (dy > 0) at = allCount - 1;
-            else if ((dy < 0 || dx < 0) && mineCount > 0) {
-                where = "mine";
-                const top = Math.floor((mineCount - 1) / across) * across;
-                at = dy < 0 ? Math.min(mineCount - 1, top + at % across) : mineCount - 1;
-            }
+        const some = parts.filter(p => p.count > 0);
+        const i = some.findIndex(p => p.name === where);
+        if (i < 0) return;
+        const to = at + dx + dy * across;
+        const row = Math.floor(at / across), last = Math.floor((some[i].count - 1) / across);
+        if (to >= 0 && to < some[i].count) at = to;
+        else if (dy > 0 && row < last) at = some[i].count - 1;
+        else if ((dy > 0 || dx > 0) && i < some.length - 1) {
+            where = some[i + 1].name;
+            at = dy > 0 ? Math.min(at % across, some[i + 1].count - 1) : 0;
+        } else if (dy > 0) at = some[i].count - 1;
+        else if ((dy < 0 || dx < 0) && i > 0) {
+            const up = some[i - 1];
+            where = up.name;
+            at = dy < 0 ? Math.min(up.count - 1, Math.floor((up.count - 1) / across) * across + at % across) : up.count - 1;
         }
         // Keep it in sight.
-        const view = where === "mine" ? mineView : allView;
-        const y = view.mapToItem(column, 0, Math.floor(at / across) * cellH).y;
+        const y = part(where).view.parent.mapToItem(column, 0, Math.floor(at / across) * cellH).y;
         if (y < page.contentY) page.contentY = Math.max(0, y - 30);
         else if (y + cellH > page.contentY + page.height) page.contentY = y + cellH - page.height;
     }
@@ -133,7 +141,7 @@ FocusScope {
         if (where === "virgil") launcher.virgil(line.text);
         else if (where === "get") launcher.virgil(wish);
         else if (where === "found") run(found, at);
-        else run(where === "mine" ? mine : all, at);
+        else run(part(where).model, at);
     }
 
     // ── the line ────────────────────────────────────────────────────────
@@ -263,6 +271,24 @@ FocusScope {
                         onPointed: { sheet.where = "mine"; sheet.at = index; sheet.pointing = true; }
                         onPicked: sheet.run(sheet.mine, index)
                         onMenu: more.open(this, sheet.mine, index, model)
+                    }
+                }
+            }
+            Title { text: "Lately"; visible: sheet.latelyCount > 0 }
+            Grid {
+                columns: sheet.across
+                Repeater {
+                    id: latelyView
+                    model: sheet.launcher.lately
+                    Tile {
+                        visible: index < sheet.across
+                        moved: sheet.moved
+                        width: sheet.cellW
+                        height: sheet.cellH
+                        chosen: sheet.where === "lately" && sheet.at === index
+                        onPointed: { sheet.where = "lately"; sheet.at = index; sheet.pointing = true; }
+                        onPicked: sheet.run(sheet.launcher.lately, index)
+                        onMenu: more.open(this, sheet.launcher.lately, index, model)
                     }
                 }
             }
