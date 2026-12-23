@@ -22,8 +22,9 @@ describe("what a change needs checked", () => {
   it("runs only what the files touch", () => {
     expect(parts("site/log.html", "docs/install.md")).toEqual(["site"]);
     expect(parts("guide/server/main.mjs")).toEqual(["distro", "guide"]);
-    expect(parts("distro/tests/desktop.nix")).toEqual(["distro"]);
-    expect(parts("distro/modules/tlonix.nix")).toEqual(["distro", "image"]);
+    expect(parts("distro/tests/desktop.nix")).toEqual(["distro", "guide"]);
+    expect(parts("distro/modules/tlonix.nix")).toEqual(["distro", "guide", "image"]);
+    expect(parts("site/worlds/registry.json")).toEqual(["site", "guide"]);
     expect(parts("site/js/music-mix.js")).toEqual(["site", "distro"]);
     expect(parts("site/js/other.js", "lib/package.json.ts")).toEqual(["site"]);
     expect(parts("pnpm-lock.yaml")).toEqual(["site", "audit"]);

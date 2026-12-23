@@ -2,7 +2,7 @@
 
 created_date: 2026-12-23
 last_modified_date: 2026-12-23
-last_modified_summary: First plan: what is done, what is left, why, and how heavy each item is.
+last_modified_summary: Guide checks now run when Worlds or the distro change, after main moved the checks into one workflow.
 
 This is the plan for Tlonix as it stands on 23 December 2026. Status is
 honest: **done** means a check in this repository runs it; **partial** means
