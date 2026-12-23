@@ -62,9 +62,10 @@ PlasmoidItem {
         shownItems: Kicker.RecentUsageModel.OnlyDocs
         ordering: 0 // the last one first
     }
-    readonly property Kicker.SystemModel endings: Kicker.SystemModel {
-        favoritesModel: root.programs.systemFavoritesModel
-    }
+    // Its favourites stay its own. Those of `programs` are not there before the
+    // first look at the menu, and Plasma then falls over them, with the whole
+    // desktop, as soon as logind says whether this person may shut down.
+    readonly property Kicker.SystemModel endings: Kicker.SystemModel {}
 
     // Virgil's own command; the words are one argument, quoted for the shell.
     P5Support.DataSource {
