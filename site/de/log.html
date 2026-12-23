@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Logbuch · Tlonix</title>
-<meta name="description" content="Das Tlonix-Logbuch: was sich wann geändert hat, neueste zuerst, mit einem Atom-Feed. Version 0.1, der echte Himmel, die Website.">
+<meta name="description" content="Das Tlonix-Logbuch: was sich wann geändert hat, neueste zuerst, mit einem Atom-Feed. Virgil, das Image, der echte Himmel, die Website.">
 <meta name="theme-color" content="#040405">
 <meta name="color-scheme" content="dark">
 <link rel="icon" href="img/brand/favicon.svg" type="image/svg+xml">
@@ -64,6 +64,22 @@
 <section aria-label="Einträge">
   <div class="wrap">
     <ol class="log-list">
+
+      <li><article class="log-entry" id="virgil-shows" aria-labelledby="virgil-shows-t">
+        <p class="log-meta"><time datetime="2026-12-23">23. Dezember 2026</time><span class="st st-today">funktioniert heute</span></p>
+        <h2 id="virgil-shows-t"><a href="de/log.html#virgil-shows">Virgil zeigt dir, wo, und Tlonix hält sich selbst aktuell</a></h2>
+        <p>Bitte Virgil um eine Änderung, und er macht sie und öffnet dann die Stelle, an der du sie von Hand ändern kannst, mit den Einstellungen, die dazugehören. Er kennt jetzt 55 Einstellungen, auch die des Touchpads. Wer mit ihm sprach, brachte bisher sein Fenster zum Absturz. Das ist behoben: Auf unserem Laptop schrieb er einen aufgenommenen Satz Wort für Wort mit, in etwa 4,5 Sekunden.</p>
+        <p>Die Leiste ist auf jedem Bildschirm, und ihre Ecke blendet alle Fenster aus. Jeder Tag hat seine eigene World; sie wechselt nicht mehr, wenn der Zeiger auf dem Emblem ruht, nur noch, wenn du klickst. Der Desktop lässt sich auch wie ein Mac oder wie Windows anordnen. Das ist eine erste Version: Die Leisten sind dort, wo du sie erwartest, die Menüs und Tastenkürzel fehlen noch.</p>
+        <p><span data-os></span> sucht jetzt stündlich nach Updates, baut sie im Hintergrund und benutzt sie ab dem nächsten Start, oder sofort, wenn du es sagst. Eine neue Version von uns geht erst hinaus, wenn ihr Desktop seine Tests in einer virtuellen Maschine bestanden hat, und frühere bleiben im Bootmenü. Was es getan hat: <code>journalctl -u tlonix-update</code>. Ausschalten: <code>tlonix.updates.enable = false</code>.</p>
+        <p>Das Image ist jetzt ein einziger Download, 4,6 GB, statt drei Teile. Es ist noch die Vorschau vom 20. Dezember, vor den Änderungen oben gebaut; ein neues ist noch nicht erschienen. <a href="de/install.html">Installieren</a>.</p>
+      </article></li>
+
+      <li><article class="log-entry" id="v0-2" aria-labelledby="v0-2-t">
+        <p class="log-meta"><time datetime="2026-12-20">20. Dezember 2026</time><span class="st st-today">funktioniert heute</span></p>
+        <h2 id="v0-2-t"><a href="de/log.html#v0-2">Version 0.2, eine Vorschau: vom USB-Stick starten</a></h2>
+        <p>Ein Image, das <span data-os></span> von einem USB-Stick startet: Du kannst den Desktop ausprobieren, ohne die Festplatte anzurühren, und ihn von dort installieren, wenn er dir gefällt. Virgil, der Guide, ist dabei.</p>
+        <p>Es ist eine Vorschau, nur in virtuellen Maschinen getestet; auf einem echten Computer haben wir sie noch nicht installiert. Sie braucht einen Computer, der mit UEFI startet, mit ausgeschaltetem Secure Boot. Was der Installer fragt und was er mit der Festplatte macht: <a href="de/install.html">Installieren</a>.</p>
+      </article></li>
 
       <li><article class="log-entry" id="v0-1" aria-labelledby="v0-1-t">
         <p class="log-meta"><time datetime="2026-12-19">19. Dezember 2026</time><span class="st st-today">funktioniert heute</span></p>
