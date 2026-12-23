@@ -47,6 +47,11 @@ test("Tlonix's bar, a Mac's and Windows' taskbar are on every screen, a dock on 
   }
 });
 
+test("the first screen's bar is sent there from another one, or Plasma takes it as there already", () => {
+  for (const s of STYLES) assert.match(deskScript(s), /if\(s===0&&screenCount>1\)p\.screen=1;p\.screen=s/);
+  for (const s of STYLES) assert.deepEqual(shell(deskScript(s)).made.map((p) => p.screen), s === "mac" ? [0, 1, 0] : [0, 1], s);
+});
+
 test("undo loads the panels of before and leaves the desktops alone", () => {
   const dump = `var plasma = getApiVersion(1);\nvar layout = {"desktops":[{"x":1}],"panels":[{"y":2}]};\nplasma.loadSerializedLayout(layout);\n`;
   const { removed, loaded } = shell(restoreScript(dump));
