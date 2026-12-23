@@ -210,7 +210,13 @@ jobs:
 
       - name: Boot the machine and run the test
         run: |
-          nix build ".#checks.x86_64-linux.${{ matrix.test }}" -L -o result
+          # The desktop's pictures are kept also when a part of it failed.
+          if [ "${{ matrix.test }}" = desktop ]; then
+            nix build .#checks.x86_64-linux.desktop.run -L -o result
+            nix build .#checks.x86_64-linux.desktop -L --no-link
+          else
+            nix build ".#checks.x86_64-linux.${{ matrix.test }}" -L -o result
+          fi
           # What each look of the sky cost in the machine (desktop only).
           cat result/looks.txt 2>/dev/null || true
 

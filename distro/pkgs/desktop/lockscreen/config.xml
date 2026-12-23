@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kcfg xmlns="http://www.kde.org/standards/kcfg/1.0">
+  <kcfgfile name=""/>
+  <group name="General">
+    <!-- (Read by nothing here; Plasma's own page in System Settings has switches for these three.) -->
+    <entry name="alwaysShowClock" type="Bool"><default>true</default></entry>
+    <entry name="hideClockWhenIdle" type="Bool"><default>false</default></entry>
+    <entry name="showMediaControls" type="Bool"><default>true</default></entry>
+    <!-- Left alone, the sky goes on to the next World after so many minutes. 0: it stays where it is. -->
+    <entry name="worldMinutes" type="Int"><default>5</default></entry>
+  </group>
+</kcfg>

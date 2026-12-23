@@ -15,6 +15,22 @@
 #       ours may be put into Plasma's folder (see `own-folders`), so the
 #       shell has to be ours. The module names it in plasmashellrc.
 #
+#       With it goes a script Plasma runs once per person (./updates): it puts
+#       the two widgets below where Plasma's own were.
+#
+#   share/plasma/plasmoids/com.tlonix.launcher
+#   share/plasma/plasmoids/com.tlonix.notices
+#       the programs behind the emblem, and what programs tell the person.
+#
+#   share/plasma/desktoptheme/com.tlonix.glass
+#       what Plasma calls a style: the surface of the panel and of everything
+#       that opens from it.
+#
+#   lib/tlonix-osd
+#       what is shown when a key changed the volume or the light. Plasma looks
+#       its own up by a module's name; the module puts this folder first, for
+#       plasmashell alone.
+#
 #   share/sddm/themes/com.tlonix.login
 #       the login screen, drawn here: the sky, the hour, who is logging in
 #       and their password; the desktop, the keyboard, restart and shut down
@@ -27,7 +43,9 @@
   imagemagick,
   cormorant,
   kdePackages,
+  python3,
   sky,
+  look,
   # null: the place comes from the time zone, read when the login is shown.
   # Or { latitude; longitude; }.
   location ? null,
@@ -38,6 +56,7 @@ runCommand "tlonix-desktop-${sky.version}"
     nativeBuildInputs = [
       librsvg
       imagemagick
+      python3
     ];
     emblem = ../sky/package/contents/art/emblem.svg;
     font = "${cormorant}/share/fonts/opentype/CormorantSC-Regular.otf";
@@ -49,6 +68,8 @@ runCommand "tlonix-desktop-${sky.version}"
       shellId = "com.tlonix.shell";
       loginTheme = "com.tlonix.login";
       iconTheme = "tlonix";
+      style = "com.tlonix.glass";
+      osd = "lib/tlonix-osd";
     };
     meta = {
       description = "The desktop Tlonix starts with: its panel, its icons, its login, what is shown while it starts";
@@ -79,9 +100,37 @@ runCommand "tlonix-desktop-${sky.version}"
     test -s $shell/contents/lockscreen/LockScreen.qml
     test -s $shell/contents/lockscreen/config.xml
     cp ${./lockscreen/LockScreen.qml} $shell/contents/lockscreen/LockScreen.qml
+    cp ${./lockscreen/config.xml} $shell/contents/lockscreen/config.xml
     cp ${./shared}/*.qml $shell/contents/lockscreen/
+    cp ${./updates}/*.js $shell/contents/updates/
     grep -q 'Face {' $shell/contents/lockscreen/LockScreen.qml
     test -z "$(find $shell -type l)"
+
+    # The launcher and the notices, each with the pieces they share with the
+    # locked screen beside them (Plasma lets a widget read only its own folder).
+    mkdir -p $out/share/plasma/plasmoids
+    cp -r ${./plasmoids}/. $out/share/plasma/plasmoids/
+    chmod -R u+w $out/share/plasma/plasmoids
+    cp ${./shared/Brand.qml} $out/share/plasma/plasmoids/com.tlonix.launcher/contents/ui/Brand.qml
+    cp ${./shared/Brand.qml} $out/share/plasma/plasmoids/com.tlonix.notices/contents/ui/Brand.qml
+    cp ${./shared/Moon.qml} $out/share/plasma/plasmoids/com.tlonix.notices/contents/ui/Moon.qml
+
+    # The on-screen displays.
+    osd=$out/lib/tlonix-osd/org/kde/plasma/workspace/osd
+    mkdir -p $osd
+    cp ${./osd}/* $osd/
+    for piece in Brand Moon Level; do cp ${./shared}/$piece.qml $osd/$piece.qml; done
+
+    # The style: its surfaces are made from Brand.qml, its colours are Tlonix Night's.
+    style=$out/share/plasma/desktoptheme/com.tlonix.glass
+    mkdir -p $style
+    cp ${./theme/metadata.json} $style/metadata.json
+    cp ${./theme/plasmarc} $style/plasmarc
+    cp ${look}/share/color-schemes/TlonixNight.colors $style/colors
+    python3 ${./theme/make-theme.py} ${./shared/Brand.qml} $style
+    test -s $style/dialogs/background.svg
+    grep -qx 'name=com.tlonix.glass' $laf/contents/defaults # what a new person's Plasma takes the style from
+
     # The name as a logo: TLÖNIX, widely spaced, as the website sets it.
     magick -background none -fill "$ink" -font $font -pointsize 96 -kerning 34 label:'TLÖNIX' -trim +repage \
       $laf/contents/splash/images/wordmark.png
@@ -92,7 +141,8 @@ runCommand "tlonix-desktop-${sky.version}"
     mkdir -p $icons/places/scalable $icons/apps/scalable $out/share/icons/hicolor/scalable/apps
     cp ${./icons/index.theme} $icons/index.theme
     cp ${./icons/places/scalable/folder.svg} $icons/places/scalable/folder.svg
-    for alias in inode-directory folder-home folder-documents folder-downloads folder-music folder-pictures folder-videos folder-desktop user-desktop; do
+    cp ${./icons/places/scalable/user-desktop.svg} $icons/places/scalable/user-desktop.svg
+    for alias in inode-directory folder-home folder-documents folder-downloads folder-music folder-pictures folder-videos folder-desktop system-file-manager org.kde.dolphin; do
       ln -s folder.svg $icons/places/scalable/$alias.svg
     done
     cp ${./icons/apps/scalable/tlonix-virgil.svg} $icons/apps/scalable/tlonix-virgil.svg

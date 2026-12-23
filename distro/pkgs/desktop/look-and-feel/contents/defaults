@@ -5,7 +5,7 @@ widgetStyle=Breeze
 Theme=tlonix
 
 [plasmarc][Theme]
-name=breeze-dark
+name=com.tlonix.glass
 
 [kcminputrc][Mouse]
 cursorTheme=breeze_cursors
