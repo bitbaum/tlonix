@@ -4,9 +4,9 @@ import type { ReactNode } from "react";
 
 const Windows = ({ left }: { left?: boolean }) => (
   <g>
-    <rect className="d-window" x="42" y="22" width="68" height="42" rx="3" />
+    <rect className="d-window" x="46" y="22" width="68" height="42" rx="3" />
     {[0, 1, 2].map((i) => (
-      <circle key={i} className={i === 0 && left ? "d-lit" : "d-dot"} cx={left ? 47 + i * 4.5 : 105 - i * 4.5} cy="26.5" r="1.3" />
+      <circle key={i} className={i === 0 && left ? "d-lit" : "d-dot"} cx={left ? 51 + i * 4.5 : 109 - i * 4.5} cy="26.5" r="1.3" />
     ))}
   </g>
 );
@@ -25,11 +25,11 @@ const DRAWN: Record<string, ReactNode> = {
   mac: (
     <>
       <rect className="d-bar" x="0" y="0" width="160" height="7" />
-      <circle className="d-lit" cx="5" cy="3.5" r="1.7" />
-      {[11, 21, 31, 41].map((x) => (
+      <circle className="d-lit" cx="11" cy="3.5" r="1.7" />
+      {[17, 27, 37, 47].map((x) => (
         <rect key={x} className="d-line" x={x} y="2.7" width="7" height="1.6" rx="0.8" />
       ))}
-      <rect className="d-line" x="138" y="2.7" width="18" height="1.6" rx="0.8" />
+      <rect className="d-line" x="132" y="2.7" width="18" height="1.6" rx="0.8" />
       <Windows left />
       <rect className="d-bar" x="48" y="74" width="64" height="12" rx="4" />
       {icons(52, 6, 76, 8, 9.6)}
