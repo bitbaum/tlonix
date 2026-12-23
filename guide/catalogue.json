@@ -301,7 +301,7 @@
       },
       "type": "choice",
       "options": [
-        { "value": "tlonix", "label": "Tlonix: one small dock" },
+        { "value": "tlonix", "label": "Tlonix: one bar along the bottom" },
         { "value": "mac", "label": "Like a Mac: a bar on top, a dock below" },
         { "value": "windows", "label": "Like Windows: a taskbar with a start menu" }
       ],
