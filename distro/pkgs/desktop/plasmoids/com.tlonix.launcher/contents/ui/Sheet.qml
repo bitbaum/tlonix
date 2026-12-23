@@ -45,6 +45,7 @@ FocusScope {
             if (String(foundView.itemAtIndex(i)?.title ?? "").toLowerCase() === app.name.toLowerCase()) return null;
         return app;
     }
+    readonly property string wish: lacking ? (lacking.web ? "Open " : "Get ") + lacking.name : ""
     // The chosen thing: in "mine", "all" or "found"; "get" is the program that
     // is not here yet, "virgil" the line that asks him.
     property string where: "all"
@@ -118,7 +119,7 @@ FocusScope {
     }
     function go() {
         if (where === "virgil") launcher.virgil(line.text);
-        else if (where === "get") launcher.virgil("get " + lacking.name);
+        else if (where === "get") launcher.virgil(wish);
         else if (where === "found") run(found, at);
         else run(where === "mine" ? mine : all, at);
     }
@@ -372,10 +373,10 @@ FocusScope {
         anchors.rightMargin: sheet.edge
         chosen: sheet.where === "get"
         picture: "tlonix-get"
-        title: "Get " + (sheet.lacking?.name ?? "")
+        title: sheet.wish
         note: sheet.lacking?.summary ?? ""
         onPointed: sheet.where = "get"
-        onPicked: sheet.launcher.virgil("get " + sheet.lacking.name)
+        onPicked: sheet.launcher.virgil(sheet.wish)
     }
     // Always in sight, whatever else was found.
     Row1 {
