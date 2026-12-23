@@ -63,9 +63,9 @@ function setup(overrides: Partial<PortalDeps> & { person?: PortalUser | null } =
   return { deps, store, names };
 }
 
-const get = (path: string) => new Request(`https://tlonix.orangecat.ch${path}`);
+const get = (path: string) => new Request(`https://tlonix.com${path}`);
 const post = (path: string, body: unknown, headers: Record<string, string> = {}) =>
-  new Request(`https://tlonix.orangecat.ch${path}`, {
+  new Request(`https://tlonix.com${path}`, {
     method: "POST",
     headers: { "content-type": "application/json", "sec-fetch-site": "same-origin", ...headers },
     body: JSON.stringify(body),
