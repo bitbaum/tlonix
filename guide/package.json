@@ -37,6 +37,7 @@
     "server",
     "shared",
     "shell",
+    "speech.json",
     "dist"
   ]
 }

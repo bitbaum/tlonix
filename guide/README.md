@@ -44,8 +44,10 @@ any other (`tlonix-guide open`).
   Loki, OrangeCat and more) are one menu entry of your own, added and removed
   at once (`server/webapps.mjs`); they open in a Chromium-family browser's app
   window if you have one, else in a window of Virgil's own.
-- **Speaking** uses whisper.cpp on this machine (`voice.enable`); nothing
-  leaves the computer.
+- **Speaking** is the person's choice, made at the first press of the
+  microphone: a model on this machine (`speech.json`, each with its size and
+  whether it fits), or online with their own key. Nothing is fetched before.
+  `server/speech.mjs` keeps the model warm; `server/ears.py` runs it on a pipe.
 
 ## Use it
 

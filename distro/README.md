@@ -181,10 +181,39 @@ only.
 | `tlonix.guide.provider.kind` | `"auto"` | Who answers wishes he cannot place by name: the local model, else your own key, else your own Claude Code, else none (with a button to turn the local model on). Or name one: `ollama`, `api-key`, `claude-cli`, `none`. |
 | `tlonix.guide.provider.model` | `null` | The model your own key or Claude Code should use. |
 | `tlonix.guide.provider.command` | `null` | Your own Claude Code (`"claude"`), if Virgil may use it. |
-| `tlonix.guide.voice.enable` | `false` | Speak to him. whisper.cpp turns speech into text on the machine; the speech model (148 MB) is downloaded once, at build time. |
+| `tlonix.guide.voice.enable` | `false` | Put whisper.cpp's speech model (148 MB) into the system, for a machine that must hear without a download later. Without it, the first press of the microphone in his window offers the choice (see "How Virgil hears"). |
 | `tlonix.guide.voice.language` | the system language's code (`"de"` for `de_CH.UTF-8`) | The language he listens for. `"en"` uses whisper.cpp's English model, anything else its multilingual one (also 148 MB); `"auto"` hears which language it is, a second or more slower and less sure on a short sentence. On the same laptop a German sentence of four seconds took 2.1 to 2.8 s with `"de"` and 3.6 to 5.1 s with `"auto"`, in 305 MB of memory. |
 | `tlonix.guide.flake.dir`, `.host` | `"/etc/nixos"`, `"tlonix"` | The machine's flake, for system changes. |
 | `tlonix.guide.systemSettings` | `null` (the template: `./tlonix.json`) | The file in the flake where Virgil writes, after approval, apps, the local model, the system language and the battery's charge limit. Read by the module: `packages` go into the system, `ai.local` sets `tlonix.ai.local.enable`, `language` sets `i18n.defaultLocale`, and `chargeLimit` becomes a service that writes the limit to the battery at every boot. |
+
+## How Virgil hears
+
+No speech model is in the image or the system. The first press of the
+microphone shows what there is, with the size of each and what suits this
+computer; "microphone", typed, opens the same page later.
+
+| Choice | Download | On the disk | Memory in use | Offered from |
+| --- | --- | --- | --- | --- |
+| English (Parakeet, 110M) | 104 MB | 132 MB | 0.45 GB | 2 GB of memory |
+| 25 European languages (Parakeet, 0.6B) | 488 MB | 672 MB | 1.3 GB | 6 GB of memory |
+| Nearly every language (whisper.cpp, base) | 148 MB | 148 MB | 0.3 GB | 2 GB of memory |
+| Online, your own key (Groq or OpenAI) | none | none | none | any computer |
+
+The first of the two Parakeet models also fetches the engine that runs them
+(82 MB, 376 MB on the disk), from nixpkgs' cache; removing the last one
+removes it. A download needs 2 GB to stay free, goes on from where it was cut
+short, and is checked against a sum in `guide/speech.json`. A model is read
+into memory when the microphone is pressed and put away after five minutes.
+If online speech fails, a model on the computer answers; what is said to a
+model on the computer never goes online.
+
+Measured on a four-core laptop from 2021, from the recording to the words:
+0.16 to 0.27 s for a two-second wish with the English model. The model for 25
+languages alone took 0.18 to 0.38 s on the quiet machine. Under heavy load
+from other programs, the median of 24 to 31 spoken wishes was 0.15 s (English)
+and 1.0 s (25 languages) for the model alone, and 3 to 9 s with whisper. The
+wishes were spoken by synthetic voices with noise added; 17 of 24 English ones
+came out word for word with the small model.
 
 ## Everything `tlonix.enable = true` changes
 
@@ -448,6 +477,8 @@ connect to nothing but his service (its content security policy says
 | Virgil, with an OpenAI-compatible key | `https://api.openai.com/v1`, `https://openrouter.ai/api/v1`, `https://api.groq.com/openai/v1`, `https://api.deepseek.com/v1`, `https://generativelanguage.googleapis.com/v1beta/openai`, or your configured `TLONIX_GUIDE_OPENAI_URL` | Each wish he cannot place by name, only if you supply a key (`secret-tool` provider `openai` or provider env var) or point at a local loopback server | What you typed or said (as text), any picture or file you attached to it, and the names and values of the settings he reads or changes | Remove the key (`secret-tool clear service tlonix-guide provider openai`) / unset the env var, or set `tlonix.guide.provider.kind = "ollama"` or `"none"` |
 | Virgil, with your own Claude Code | whatever your Claude Code calls | As above, with `tlonix.guide.provider.command` set | As above, under your account | Leave `tlonix.guide.provider.command` unset |
 | Virgil, with a key you gave him in his window | the company you chose there (OpenRouter, OpenAI, Anthropic, Google, Groq, Mistral, DeepSeek, xAI, Together or Cerebras), at the address `@bitbaum/ai-kit` lists for it | Once to check the key, then each wish he cannot place by name | As above. The key is kept in your keyring (`secret-tool`, provider `own-…`). | "Remove" in the same window |
+| Virgil, when you get a speech model in his window | `github.com` (the two quicker models) or `huggingface.co` (whisper), and `cache.nixos.org` (the engine for the quicker ones) | Once, when you press Get; again only if a download was cut short | Which file. Nothing you say: with a model on the computer, speech never leaves it. | Do not press Get; "Remove" gives the space back |
+| Virgil, with online speech chosen | `https://api.groq.com/openai/v1` or `https://api.openai.com/v1`, whichever you gave a key for | Once to check the key, then each time you use the microphone | The recording of what you said, and the language. The key is kept in your keyring (`secret-tool`, provider `speech-…`). | Use a model on the computer, or remove the key, in the same window |
 | Virgil, asked for music | `https://de1.api.radio-browser.info`, or `https://all.api.radio-browser.info` when that does not answer (a free directory of radio stations), then the station it finds | When you ask for music that is not in the Listening Room, or for another station | The kind of music you named; the station sees the address the request comes from, like any listener | Do not ask for it; "Stop" ends it |
 
 Virgil's list of apps (`guide/apps.json`) holds the addresses of each app's
@@ -472,7 +503,8 @@ on `127.0.0.1` to itself. A link to the website opens in your browser.
 
 That is the whole list. The Sun, the Moon, the stars and the place are
 computed on the machine. `tlonix-look` and the installer open no connection.
-Speech for Virgil is turned into text on the machine.
+Speech for Virgil is turned into text on the machine, unless you chose online
+speech in his window.
 
 The image's installer adds nothing to the list. It is Calamares with NixOS's
 settings for it, and three things those settings can do over the network are

@@ -327,7 +327,7 @@ html[data-mode="app"] .g-body { flex: 1 1 auto; }
 .g-app-who a { color: var(--color-text-muted); text-decoration: underline; text-decoration-color: var(--color-line-strong); text-underline-offset: 2px; }
 .g-app-who a:hover { color: var(--color-accent); }
 .g-app-why { font-size: 0.84rem; font-style: italic; color: var(--color-text-muted); line-height: 1.4; }
-.g-app-do { flex: none; display: flex; align-items: center; gap: 0.7rem; padding-top: 0.1rem; }
+.g-app > .g-app-do { flex: none; display: flex; flex-direction: row; align-items: center; gap: 0.7rem; padding-top: 0.1rem; }
 .g-apps nav { display: flex; flex-wrap: wrap; gap: 0 1.1rem; margin: 0 0 0.6rem; font-size: 0.88rem; }
 .g-apps nav .g-say { text-decoration: none; color: var(--color-text-faint); }
 .g-apps nav .g-say[aria-pressed="true"] { color: var(--color-accent); }
@@ -400,3 +400,10 @@ html[data-mode="popup"] .g-welcome { display: none; }
 .ck-model-chip.g-model:hover, .ck-model-chip.g-model:focus-visible { border-color: var(--color-line-strong); color: var(--color-text); }
 .ck-model-sheet .ck-model-label, .ck-model-sheet legend { letter-spacing: 0; text-transform: none; font-size: 0.875rem; }
 .ck-model-sheet .ck-model-id { font-size: 0.9375rem; }
+
+/* How Virgil hears (ui/speech.tsx). */
+.g-speech > .g-quiet { margin: 0 0 0.6rem; }
+.g-speech progress { width: 100%; height: 4px; margin: 0.35rem 0 0.2rem; border: 0; border-radius: var(--radius-pill); overflow: hidden; background: var(--color-line-strong); accent-color: var(--color-accent); }
+.g-speech progress::-webkit-progress-bar { background: var(--color-line-strong); }
+.g-speech progress::-webkit-progress-value { background: var(--color-accent); transition: width 0.35s var(--ease); }
+.g-speech .g-app-do button:disabled { opacity: 0.45; cursor: default; }

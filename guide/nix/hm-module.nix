@@ -72,7 +72,7 @@ in
       enable = mkOption {
         type = types.bool;
         default = false;
-        description = "Speech to text on this machine with whisper.cpp (nothing leaves the computer).";
+        description = "Put whisper.cpp's speech model into the system. Without it, the microphone in the window offers quicker models to download, or online speech.";
       };
       model = mkOption {
         type = types.path;
@@ -154,13 +154,13 @@ in
             "TLONIX_GUIDE_CLAUDE=${lib.getExe cfg.provider.claude}"
             "TLONIX_GUIDE_SHORTCUT=${cfg.hotkey}"
             "TLONIX_GUIDE_SETTINGS=${cfg.flake.settingsPath}"
+            "TLONIX_GUIDE_VOICE_LANGUAGE=${cfg.voice.language}"
           ]
           ++ lib.optional (cfg.provider.model != null) "TLONIX_GUIDE_MODEL=${cfg.provider.model}"
           ++ lib.optional (cfg.flake.dir != null) "TLONIX_GUIDE_FLAKE=${cfg.flake.dir}"
           ++ lib.optional (cfg.flake.host != null) "TLONIX_GUIDE_HOST=${cfg.flake.host}"
           ++ lib.optionals cfg.voice.enable [
             "TLONIX_GUIDE_WHISPER_MODEL=${cfg.voice.model}"
-            "TLONIX_GUIDE_VOICE_LANGUAGE=${cfg.voice.language}"
           ];
       };
       Install.WantedBy = [ "graphical-session.target" ];

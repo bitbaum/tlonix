@@ -28,7 +28,10 @@
 //   TLONIX_GUIDE_WELCOME_ON_START  1: on a new machine, open once at first login
 //   TLONIX_GUIDE_PORT      default 7717
 //   TLONIX_GUIDE_SHELL     the window program (default: the bundled Qt shell)
-//   TLONIX_GUIDE_WHISPER_MODEL  a whisper.cpp model file; voice is off without it
+//   TLONIX_GUIDE_WHISPER_MODEL  a whisper.cpp model file the configuration names (optional:
+//                          the person can pick a model in the window, speech.mjs)
+//   TLONIX_GUIDE_VOICE_LANGUAGE  the language spoken: "en", "de" … or "auto"
+//   TLONIX_GUIDE_SPEECH_ENGINE  python:sherpa-onnx:numpy, store paths fetched when a model is picked
 //   TLONIX_GUIDE_SCREEN    0: the model may never look at the screen (default: on request)
 
 import { EventEmitter } from "node:events";
@@ -47,7 +50,7 @@ import { makeServer, multipartPart, readBody, readJson, sse } from "./http.mjs";
 import { detectOpenAiEnv } from "./model/openai-compat.mjs";
 import { makeProvider } from "./model/provider.mjs";
 import { systemStatus } from "./inspect.mjs";
-import { appOffer, offerSource, updateSource } from "./offers.mjs";
+import { appOffer, offerSource, speechOffer, updateSource } from "./offers.mjs";
 import { isAppName, searchApps, shelves, withChoices } from "./apps.mjs";
 import { addedWebApps, addStandardApps, addWebApp, openWebApp, removeWebApp } from "./webapps.mjs";
 import { openScreen } from "./screens.mjs";
@@ -60,7 +63,7 @@ import { compactPrompt, hint, systemPrompt } from "./model/prompt.mjs";
 import { runTool } from "./model/tools.mjs";
 import { State } from "./state.mjs";
 import { SystemChanges } from "./system.mjs";
-import { transcribe } from "./voice.mjs";
+import { Engine, Speech } from "./speech.mjs";
 import { before, Chats } from "./chats.mjs";
 import { makeDoing } from "./doing.mjs";
 import { Radio } from "./radio.mjs";
@@ -236,6 +239,17 @@ async function serve() {
     base,
     shared: { recall, log, systemPrompt: systemPrompt(catalogue, moods), runTool: (name, args) => runTool(name, args || {}, toolCtx()) },
     claude,
+  }).load();
+  const speechDir = join(env.XDG_DATA_HOME || join(homedir(), ".local/share"), "tlonix-guide/speech");
+  const speech = await new Speech({
+    dir: speechDir,
+    file: join(stateDir, "speech.json"),
+    engine: new Engine({ paths: env.TLONIX_GUIDE_SPEECH_ENGINE, dir: speechDir }),
+    given: env.TLONIX_GUIDE_WHISPER_MODEL ? { model: env.TLONIX_GUIDE_WHISPER_MODEL, language: env.TLONIX_GUIDE_VOICE_LANGUAGE || "auto" } : null,
+    language: env.TLONIX_GUIDE_VOICE_LANGUAGE || (env.LANG || "en").slice(0, 2),
+    workDir: join(runtimeDir, "voice"),
+    events,
+    log,
   }).load();
   // The welcome card: shown the first time the window opens, gone for good with one tap.
   const welcomeFile = join(stateDir, "welcomed");
@@ -418,14 +432,14 @@ async function serve() {
       places: catalogue.places,
       settings: publicView(catalogue, await state.missing()),
       moods: publicMoods(moods),
-      voice: Boolean(env.TLONIX_GUIDE_WHISPER_MODEL),
+      speech: await speech.view(),
       model: provider.name,
       models: provider.view(),
       playing: radio.status(),
       canTurnOnLocal: Boolean(env.TLONIX_GUIDE_SYSTEM_FILE && env.TLONIX_GUIDE_LOCAL_MODEL),
       welcome: !(await welcomed()),
     }),
-    "GET /api/offers": async () => ({ offers: [...(await update()), ...(await offers()), ...appOffer(await system.installed())] }),
+    "GET /api/offers": async () => ({ offers: [...(await update()), ...(await offers()), ...speechOffer(await speech.view()), ...appOffer(await system.installed())] }),
     // "Use it now": switch to the update already installed for the next
     // start. polkit lets the person at the machine start this one unit.
     "POST /api/update/apply": async () => {
@@ -652,7 +666,7 @@ async function serve() {
     "POST /api/system/cancel": async (req) => system.cancel(String((await readJson(req)).id)),
     "GET /api/events": (req, res) => {
       const send = sse(res);
-      const fns = ["pending", "recent", "system", "values", "looked", "show", "playing", "said"].map((ev) => {
+      const fns = ["pending", "recent", "system", "values", "looked", "show", "playing", "speech", "said"].map((ev) => {
         const fn = (data) => send(ev, data);
         events.on(ev, fn);
         return [ev, fn];
@@ -669,9 +683,44 @@ async function serve() {
       const part = multipartPart(body, req.headers["content-type"], "audio");
       if (!part) throw Object.assign(new Error("no audio"), { status: 400 });
       const t = Date.now();
-      const text = await transcribe(part.data, { model: env.TLONIX_GUIDE_WHISPER_MODEL, workDir: join(runtimeDir, "voice") });
-      log(`transcribed in ${Date.now() - t} ms`);
+      const text = await speech.hear(part.data);
+      log(`heard in ${Date.now() - t} ms (${speech.now})`);
       return { text };
+    },
+    // How speech is heard: the choice, and fetching what was chosen.
+    "POST /api/speech/warm": () => {
+      speech.warm();
+      return {};
+    },
+    "POST /api/speech/get": async (req) => {
+      const { id } = await readJson(req);
+      speech.fetch(String(id)).catch((e) => log(`speech: ${e.message}`)); // told as it goes
+      return speech.view();
+    },
+    "POST /api/speech/stop": () => {
+      speech.stop();
+      return speech.view();
+    },
+    "POST /api/speech/pick": async (req) => {
+      await speech.pick(String((await readJson(req)).id ?? ""));
+      return speech.view();
+    },
+    "POST /api/speech/remove": async (req) => {
+      await speech.remove(String((await readJson(req)).id));
+      return speech.view();
+    },
+    "POST /api/speech/check": async (req) => {
+      const { vendor, key } = await readJson(req);
+      return speech.check(String(vendor), key);
+    },
+    "POST /api/speech/own": async (req) => {
+      const { vendor, key } = await readJson(req);
+      await speech.own(String(vendor), key);
+      return speech.view();
+    },
+    "POST /api/speech/forget": async () => {
+      await speech.forgetKey();
+      return speech.view();
     },
     "POST /mcp/call": async (req) => {
       const { name, args } = await readJson(req);

@@ -4,7 +4,7 @@
 // waits for approval, and, while typing, the settings the words name as live
 // controls. The window is exactly as tall as that content.
 
-import { StrictMode, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { StrictMode, useCallback, useEffect, useMemo, useRef, useState, type MouseEvent } from "react";
 import { createRoot } from "react-dom/client";
 import { ChatHistory, ChatThread, Composer, DEFAULT_CHAT_APP_LABELS, ModelChip, ModelSheet, type ChatMessageData, type ThinkingStep } from "@bitbaum/chatkit/react";
 import { newId, type ConversationSummary } from "@bitbaum/chatkit";
@@ -17,10 +17,11 @@ import { getWish, haltWish, makeWish, openWish, playWish } from "../shared/play.
 import { api, stream, transcribe } from "./api";
 import { Desks } from "./desks";
 import { AppRow, Apps } from "./apps";
+import { Speech } from "./speech";
 import { Control, fmt } from "./controls";
 import { NowPlaying } from "./playing";
 import { PlaceView } from "./place";
-import type { Models, Playing, Place, App, Card, CardItem, Mood, Offer, Option, Proposal, Recent, Setting, Value } from "./types";
+import type { Models, Playing, Place, App, Card, CardItem, Mood, Offer, Option, Proposal, Recent, Setting, SpeechView, Value } from "./types";
 
 // Six Worlds a day, a different six tomorrow: the picker stays small however
 // many Worlds there are.
@@ -125,6 +126,7 @@ const HELP: { what: string; say: string[]; model: boolean }[] = [
   { what: "Get an app", say: ["apps", "whatsapp", "I need something to edit photos"], model: false },
   { what: "Fix something", say: ["why is it slow?", "the sound does not work"], model: true },
   { what: "Ask about this computer", say: ["what is filling the disk?", "what changed lately?"], model: true },
+  { what: "Speak instead of typing", say: ["microphone"], model: false },
   { what: "Go back", say: ["undo the last change", "recent"], model: true },
 ];
 // The Tlonix mark (site/img/brand/mark.svg), drawn here so it takes the accent.
@@ -146,7 +148,7 @@ function App() {
   const [messages, setMessages] = useState<ChatMessageData[]>([]);
   const [live, setLive] = useState<{ text: string; steps: ThinkingStep[] } | null>(null);
   const [sending, setSending] = useState(false);
-  const [voice, setVoice] = useState(false);
+  const [speech, setSpeech] = useState<SpeechView | null>(null);
   const [fresh, setFresh] = useState(false);
   const [model, setModel] = useState<{ name: string; canTurnOnLocal: boolean }>({ name: "none", canTurnOnLocal: false });
   const [offered, setOffered] = useState(false);
@@ -156,7 +158,7 @@ function App() {
   // The apps Virgil looked up while answering, shown under his answer as
   // choices with Get, Add and Ask, so a wish for an app ends in a choice.
   const [appChoices, setAppChoices] = useState<App[]>([]);
-  const [panel, setPanel] = useState<null | "worlds" | "desktop" | "recent" | "help" | "apps" | "chats">(null);
+  const [panel, setPanel] = useState<null | "worlds" | "desktop" | "recent" | "help" | "apps" | "chats" | "speech">(null);
   // This conversation, and the ones before it (kept by the service, on this computer).
   const chatId = useRef(newId("c"));
   const [chats, setChats] = useState<{ list: ConversationSummary[]; state: "loading" | "ready" | "error" }>({ list: [], state: "loading" });
@@ -228,12 +230,12 @@ function App() {
   }, []);
 
   const loadInfo = useCallback(() => {
-    api<{ settings: Setting[]; places: Place[]; moods: Mood[]; voice: boolean; welcome: boolean; model: string; models: Models; playing: Playing; canTurnOnLocal: boolean }>("/api/catalogue")
+    api<{ settings: Setting[]; places: Place[]; moods: Mood[]; speech: SpeechView; welcome: boolean; model: string; models: Models; playing: Playing; canTurnOnLocal: boolean }>("/api/catalogue")
       .then((c) => {
         setSettings(c.settings);
         setPlaces(c.places || []);
         setMoods(c.moods || []);
-        setVoice(c.voice);
+        setSpeech(c.speech);
         setModels(c.models ?? null);
         setPlaying(c.playing ?? { playing: false });
         setFresh(c.welcome);
@@ -313,6 +315,7 @@ function App() {
                 return next;
               });
             } else if (ev === "playing") setPlaying(data);
+            else if (ev === "speech") setSpeech(data);
             else if (ev === "show") show(String(data.id));
             else if (ev === "said")
               api<{ text: string }>("/api/said", {})
@@ -533,6 +536,7 @@ function App() {
       if (/^(the )?worlds?$/i.test(t)) return void setPanel("worlds");
       if (/^(the |my )?(desktop|desktop (style|layout)|layout)$/i.test(t)) return void setPanel("desktop");
       if (/^(the |my |more |get |show (me )?)?(apps?|programs?|software|app ?store)$/i.test(t)) return void setPanel("apps");
+      if (/^(the |my )?(speech|speaking|voice|dictation|microphone)( (settings|model|input))?$/i.test(t)) return void setPanel("speech");
       if (/^(recent(ly)?|history|what (did i|have i) (change|keep|kept)d?)\??$/i.test(t)) return void setPanel("recent");
       // "Get Telegram": an app Virgil knows needs no model; the ways to have it
       // are shown as if its name had been typed. Any other name is a wish.
@@ -651,6 +655,15 @@ function App() {
   // A conversation reads like one: what was said above, where you say the
   // next thing at the bottom. The quick window, empty, stays one line.
   const chat = talking || mode === "app";
+  // The microphone, before chatkit hears of the press: with nothing to hear
+  // with, the choice opens instead; else the model is read while one speaks.
+  const onMic = (e: MouseEvent) => {
+    if (!speech || !(e.target as Element).closest?.(".ck-mic")) return;
+    if (speech.now) return void api("/api/speech/warm", {}).catch(() => {});
+    e.stopPropagation();
+    setPanel("speech");
+  };
+
   const composer = (
     <Composer
       value={query}
@@ -667,14 +680,13 @@ function App() {
       // shrinks them; the service passes them to whichever model answers.
       attach={{ maxFiles: 4, maxImageEdge: 1568 }}
       attachmentOnlyText="Look at what I attached."
-      voice={{ transcribe }}
-      labels={voice ? undefined : { dictation: { unavailable: "Speaking is coming: no speech model is installed yet." } as any }}
+      voice={{ transcribe, showServerDetail: true }}
     />
   );
 
   return (
     <div className="g-veil" onMouseDown={(e) => mode === "popup" && e.target === e.currentTarget && api("/api/hide", {})}>
-      <main className={chat ? "g-card is-chat" : "g-card"} aria-label="Virgil" ref={cardRef}>
+      <main className={chat ? "g-card is-chat" : "g-card"} aria-label="Virgil" ref={cardRef} onClickCapture={onMic}>
         <div className="g-bar">
           <svg
             className={sending || open.some((p) => p.status === "building" || p.status === "switching") ? "g-mark busy" : "g-mark"}
@@ -905,6 +917,8 @@ function App() {
             ) : null}
 
             {panel === "apps" ? <Apps {...appActions} /> : null}
+
+            {panel === "speech" && speech ? <Speech view={speech} onView={setSpeech} onTrouble={setNote} /> : null}
 
             {panel === "help" ? (
               <dl className="g-help">

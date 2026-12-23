@@ -18,6 +18,7 @@ import { searchApps, shelves } from "../server/apps.mjs";
 import { loadCatalogue, publicView } from "../server/catalogue.mjs";
 import { makeServer, readJson, sse } from "../server/http.mjs";
 import { loadMoods, publicMoods } from "../server/moods.mjs";
+import { SPEECH } from "../server/speech.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const out = join(root, "pictures");
@@ -80,6 +81,18 @@ const MODELS = {
   name: "claude-cli", pick: "", own: null, served: "claude-haiku-4-5-20251001", choices: ["claude:haiku", "claude:sonnet", "claude:opus"],
   vendors: [{ id: "openrouter", label: "OpenRouter", keyUrl: "https://openrouter.ai/keys", keyHint: "sk-or-…" }, { id: "openai", label: "OpenAI", keyUrl: "https://platform.openai.com/api-keys", keyHint: "sk-…" }],
 };
+// Two computers: one with room, one with nearly none.
+const speech = (more = {}) => ({
+  now: null, best: "english", free: 84e9, metered: false, given: false, job: null, trouble: null, vendor: null,
+  models: SPEECH.models.map((m) => ({ id: m.id, name: m.name, note: m.note, maker: m.maker, here: false, why: null, download: m.bytes + (m.engine === "sherpa" ? SPEECH.engine.bytes : 0), disk: m.disk + (m.engine === "sherpa" ? SPEECH.engine.disk : 0) })),
+  vendors: [{ id: "groq", label: "Groq", keyUrl: "https://console.groq.com/keys", keyHint: "gsk_…" }, { id: "openai", label: "OpenAI", keyUrl: "https://platform.openai.com/api-keys", keyHint: "sk-…" }],
+  ...more,
+});
+const FULL = speech({ best: "online", free: 1.1e9, metered: true });
+for (const m of FULL.models) m.why = `Too little space: it needs ${((m.download + m.disk + 2e9) / 1e9).toFixed(1)} GB free while it is set up, and 1.1 GB are.`;
+const GETTING = speech({ job: { id: "english", stage: "download", done: 61e6, total: 104337827 } });
+const HEARS = speech({ now: "english" });
+HEARS.models[0].here = true;
 const CHATS = [
   { id: "c1", title: "play some jazz", updatedAt: new Date(Date.now() - 9 * 60000).toISOString() },
   { id: "c2", title: "why is it slow?", updatedAt: new Date(Date.now() - 27 * 3600000).toISOString() },
@@ -91,7 +104,7 @@ let scenario = { welcome: false, offers: [], card: { items: [], sentence: "" }, 
 const listeners = new Set();
 
 const routes = {
-  "GET /api/catalogue": () => ({ groups: catalogue.groups, places: catalogue.places, settings: publicView(catalogue), moods: publicMoods(moods), voice: true, model: scenario.model, models: MODELS, playing: scenario.playing || { playing: false }, canTurnOnLocal: false, welcome: scenario.welcome }),
+  "GET /api/catalogue": () => ({ groups: catalogue.groups, places: catalogue.places, settings: publicView(catalogue), moods: publicMoods(moods), speech: scenario.speech || HEARS, model: scenario.model, models: MODELS, playing: scenario.playing || { playing: false }, canTurnOnLocal: false, welcome: scenario.welcome }),
   "GET /api/offers": () => ({ offers: scenario.offers }),
   "GET /api/apps": (req, res, u) => {
     const q = u.searchParams.get("q");
@@ -212,6 +225,11 @@ const STATES = [
   { name: "11b-apps", do: [type("apps"), enter] },
   { name: "11c-typing-an-app", do: [type("whatsapp")] },
   { name: "11d-apps-offered", set: { offers: [{ id: "apps:everyday", text: "WhatsApp, Telegram, Spotify and more are one tap away.", ask: "", open: "apps" }] } },
+  // The microphone, with nothing to hear with yet: the choice.
+  { name: "11e-mic-first-time", set: { speech: speech() }, do: [async (c) => c.js(`document.querySelector(".ck-mic").click()`)] },
+  { name: "11f-speech-getting", set: { speech: GETTING }, do: [type("microphone"), enter] },
+  { name: "11g-speech-full-disk", set: { speech: FULL }, do: [type("microphone"), enter] },
+  { name: "11h-speech-in-use", app: true, do: [type("microphone"), enter] },
   { name: "12-no-model", set: { model: "none" }, do: [type("make it feel like autumn")] },
   // The app window: the conversation, and the stage beside it.
   { name: "20-app-empty", app: true },
