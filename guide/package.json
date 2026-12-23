@@ -39,6 +39,7 @@
     "shared",
     "shell",
     "speech.json",
+    "models.json",
     "dist"
   ]
 }

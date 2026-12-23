@@ -145,6 +145,17 @@ buildNpmPackage {
       --suffix PATH : ${lib.makeBinPath runtime}
   '';
 
+  # What is installed is less than what is in the folder (package.json, files).
+  # The tests see the folder; this starts what is installed. Without a running
+  # guide it says so, after every one of its files was read.
+  doInstallCheck = true;
+  installCheckPhase = ''
+    runHook preInstallCheck
+    XDG_RUNTIME_DIR=$TMPDIR HOME=$TMPDIR $out/bin/tlonix-guide toggle 2>&1 | tee said || true
+    grep -q "The guide is not running" said
+    runHook postInstallCheck
+  '';
+
   passthru = { inherit shell speechEngine thinkEngine; };
 
   meta = {
