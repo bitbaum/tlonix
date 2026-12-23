@@ -387,7 +387,7 @@ FocusScope {
         anchors.leftMargin: sheet.edge
         anchors.rightMargin: sheet.edge
         chosen: sheet.where === "get"
-        picture: "tlonix-get"
+        picture: sheet.lacking?.web ? "applications-internet" : "tlonix-get"
         title: sheet.wish
         note: sheet.lacking?.summary ?? ""
         onPointed: sheet.where = "get"
