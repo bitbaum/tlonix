@@ -78,6 +78,9 @@
       '';
 
       # Where the windows are, one a line: class x y width height, and * on the one with the keyboard.
+      # A desktop that cannot start, to see the plain one come in its place.
+      environment.etc."tlonix-test/broken.conf".text = "[Service]\nExecStartPre=/run/current-system/sw/bin/false\n";
+
       environment.etc."tlonix-test/windows.sh".text = ''
         cat >"$XDG_RUNTIME_DIR/windows.js" <<JS
         for (const w of workspace.stackingOrder) if (w.normalWindow && !w.minimized) {
@@ -993,7 +996,7 @@
           panels = "/home/alice/.config/plasma-com.tlonix.shell-appletsrc"
           before = machine.succeed(f"sha256sum {panels}")
           # Broken on purpose: it cannot start, and falls three times.
-          machine.succeed("${asAlice "mkdir -p $XDG_RUNTIME_DIR/systemd/user/plasma-plasmashell.service.d && printf \"[Service]\\nExecStartPre=/run/current-system/sw/bin/false\\n\" > $XDG_RUNTIME_DIR/systemd/user/plasma-plasmashell.service.d/broken.conf && systemctl --user daemon-reload"}")
+          machine.succeed("${asAlice "mkdir -p $XDG_RUNTIME_DIR/systemd/user/plasma-plasmashell.service.d && cp /etc/tlonix-test/broken.conf $XDG_RUNTIME_DIR/systemd/user/plasma-plasmashell.service.d/ && systemctl --user daemon-reload"}")
           machine.succeed("${asAlice "systemctl --user reset-failed plasma-plasmashell.service; systemctl --user kill -s KILL plasma-plasmashell.service"}")
           machine.wait_until_succeeds("${asAlice "systemctl --user is-active tlonix-desktop-rescue.service"}", timeout=120)
           machine.succeed("pgrep -u alice -fa plasmashell | grep -q -- '--shell-plugin com.tlonix.rescue'")
