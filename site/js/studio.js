@@ -1,4 +1,4 @@
-// The studio: the Make view of the Listening Room (music.html). One sentence makes a whole track, from a recording or from a
+// The studio: the Make view of Klangy (music.html). One sentence makes a whole track, from a recording or from a
 // feeling; it is a project (plain data, @bitbaum/soundkit), so it can be changed by words, by a few big knobs, or taken apart
 // in the timeline below. Everything happens on this computer: the sounds are made in js/studio-worker.js, projects and
 // recordings of one's own are kept in this browser's IndexedDB, nothing is sent.

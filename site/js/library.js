@@ -37,7 +37,7 @@ onPage((signal) => {
     facets: [
       { key: "shelf", kind: "many", options: options("shelf"), value: (r) => r.shelves },
       { key: "level", kind: "many", options: LEVELS, value: (r) => r.level },
-      { key: "vibe", kind: "many", options: options("vibe"), value: (r) => r.vibe }, // stories, films, pictures and music; the same ten words as the listening room
+      { key: "vibe", kind: "many", options: options("vibe"), value: (r) => r.vibe }, // stories, films, pictures and music; the same ten words as Klangy
       { key: "era", kind: "many", options: ERAS.map((e) => e[0]), value: (r) => r.era },
       { key: "rec", kind: "many", options: options("rec"), value: (r) => r.rec },
       { key: "author", kind: "many", options: options("author"), value: (r) => r.author },

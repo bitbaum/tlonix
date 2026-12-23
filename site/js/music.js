@@ -254,7 +254,7 @@ const WORLD_MUSIC = {
       const items = cat.tracks.filter((tk) => tk.mood === m);
       return `<section><h3 class="label">${esc(word(m))}</h3><ul>${items.map((tk) => `<li><button type="button" data-track="${esc(tk.id)}"><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span><b>${esc(tk.title)}</b><small>${esc(tk.composer)}${tk.performer && tk.performer !== tk.composer ? ` · ${esc(tk.performer)}` : ""}</small></button></li>`).join("")}</ul></section>`;
     }).join("");
-    $(".ml-foot", lib).innerHTML = t("{n} recordings free to share, each with its source: {page} · {credits}. Keys: {m} play or pause, {next} next, {arrows} ten seconds.", { n: cat.tracks.length, page: `<a href="${esc(local("music.html"))}">${esc(t("Listening room"))}</a>`, credits: `<a href="audio/CREDITS.txt">${esc(t("credits"))}</a>`, m: "<kbd>M</kbd>", next: "<kbd>N</kbd>", arrows: "<kbd>←</kbd> <kbd>→</kbd>" });
+    $(".ml-foot", lib).innerHTML = t("{n} recordings free to share, each with its source: {page} · {credits}. Keys: {m} play or pause, {next} next, {arrows} ten seconds.", { n: cat.tracks.length, page: `<a href="${esc(local("music.html"))}">${esc(t("Klangy"))}</a>`, credits: `<a href="audio/CREDITS.txt">${esc(t("credits"))}</a>`, m: "<kbd>M</kbd>", next: "<kbd>N</kbd>", arrows: "<kbd>←</kbd> <kbd>→</kbd>" });
   }
   let resolveReady;
   window.TlonixSound = { ready: new Promise((r) => { resolveReady = r; }) };
@@ -266,16 +266,31 @@ const WORLD_MUSIC = {
     const now = () => { const n = performance.now(); if (!ctx || n - ctxAt > 1000) { ctx = context(); ctxAt = n; } return ctx; };
     const audio = new Audio();
     audio.crossOrigin = "anonymous";
+    // what this listener likes: learned from what is played, kept in this browser, sent nowhere
+    const taste = sk.tasteStore(local, "tlonix:taste"), rec = sk.recommender(cat.tracks);
+    let odds = null, oddsAt = -1;
+    const likes = (tk) => { const n = performance.now(); if (!odds || n - oddsAt > 1000) { const q = P?.queue(); odds = rec.odds(taste.all(), { liked: q?.liked, hidden: q?.hidden }); oddsAt = n; } return odds(tk); };
     P = sk.createPlayer({
       catalogue: cat, audio, key: "tlonix", session, local,
       src: (tk) => `audio/${tk.id}.mp3`,
       now: () => siteMoment().date,
-      weight: (tk) => weigh(tk, now()),
+      weight: (tk) => weigh(tk, now()) * likes(tk),
       reason: (tk) => reason(tk, now()),
       order: () => $$("[data-track]", lib).map((b) => b.dataset.track),
     });
     build();
-    resolveReady({ P, sk, cat, audio, word, rightsLabel, licence, credit, clock, seek });
+    resolveReady({ P, sk, cat, audio, word, rightsLabel, licence, credit, clock, seek, taste, rec, moment: (tk) => weigh(tk, now()) });
+    // a piece counts when it is left: how much of it was really heard, jumps not included
+    let on = null;
+    const listen = (e) => {
+      const tk = P.track(), at = P.position();
+      if (on && on.id !== tk.id) { if (!on.told) tell(); on = null; }
+      on ??= { id: tk.id, of: tk.seconds, heard: 0, at, chosen: P.queue().manual && !P.list().length };
+      if (e === "time") { const d = at - on.at; if (d > 0 && d < 1.5) on.heard += d; on.at = at; }
+    };
+    const tell = () => { taste.played(on.id, { heard: on.heard, of: on.of, chosen: on.chosen && on.heard >= 5, day: sk.dayNumber(siteMoment().date) }); on.told = true; };
+    addEventListener("pagehide", () => { if (on && !on.told && on.heard > 0.7 * on.of) tell(); });
+    P.subscribe(listen);
     P.subscribe((e) => {
       if (e === "time") { if (!dragging) paintTime(); }
       else if (e === "loading") pill.classList.add("loading");
