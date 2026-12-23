@@ -18,7 +18,8 @@ export function keyringKey(provider = "anthropic") {
 }
 
 export class AnthropicApi {
-  constructor({ model, systemPrompt, runTool, key = keyringKey, url = "https://api.anthropic.com", log = () => {}, fetch: f = fetch }) {
+  constructor({ model, systemPrompt, runTool, key = keyringKey, url = "https://api.anthropic.com", log = () => {}, fetch: f = fetch, recall = () => "" }) {
+    this.recall = recall;
     this.model = model;
     this.system = systemPrompt;
     this.runTool = runTool;
@@ -47,7 +48,7 @@ export class AnthropicApi {
     let firstToken = null;
     let firstTool = null;
     let said = "";
-    const messages = [...this.history.slice(-8), { role: "user", content: anthropicContent(text, attachments) }];
+    const messages = [...this.history.slice(-8), { role: "user", content: anthropicContent(this.recall(!this.history.length) + text, attachments) }];
     const tools = TOOLS.map((t) => ({ name: t.name, description: t.description, input_schema: t.inputSchema }));
     this.ctl = new AbortController();
     try {
@@ -87,7 +88,7 @@ export class AnthropicApi {
         messages.push({ role: "user", content: results });
       }
       this.history.push({ role: "user", content: text }, { role: "assistant", content: said || "Done." });
-      return { ok: true, text: said, firstToken, firstTool, ms: Date.now() - at };
+      return { ok: true, model: this.model, text: said, firstToken, firstTool, ms: Date.now() - at };
     } catch (e) {
       if (this.ctl.signal.aborted) return { ok: false, stopped: true };
       return { ok: false, error: e.message };

@@ -1,0 +1,97 @@
+// "Play some jazz" plays jazz, "open SoundCloud" opens it, and a conversation is remembered.
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { EventEmitter } from "node:events";
+import { mkdtemp, stat, readdir } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { PassThrough } from "node:stream";
+import { haltWish, openWish, playWish } from "../shared/play.mjs";
+import { Radio, rank } from "../server/radio.mjs";
+import { findToOpen, openThing } from "../server/open.mjs";
+import { before, Chats } from "../server/chats.mjs";
+
+test("the words", () => {
+  assert.equal(playWish("play some jazz"), "jazz");
+  assert.equal(playWish("Can you play me some smooth jazz please?"), "smooth jazz");
+  assert.equal(playWish("play music"), "");
+  assert.equal(playWish("play something calm"), "calm");
+  assert.equal(playWish("play BBC Radio 6"), "BBC Radio 6");
+  assert.equal(playWish("play the radio"), "");
+  assert.equal(playWish("play chess"), null);
+  assert.equal(playWish("display brightness"), null);
+  assert.equal(haltWish("stop the music"), "stop");
+  assert.equal(haltWish("next station"), "next");
+  assert.equal(haltWish("stop the build"), null);
+  assert.equal(openWish("open SoundCloud"), "SoundCloud");
+});
+
+const station = (name, tags, votes) => ({ stationuuid: name, name, tags, votes, clickcount: votes, url_resolved: "https://x/" + name, bitrate: 128 });
+
+test("jazz is jazz: not a Christmas station with thirty tags, nor one that only sounds alike", () => {
+  const many = Array.from({ length: 30 }, (_, i) => `tag${i}`).join(",") + ",jazz";
+  const got = rank([station("Christmas FM Non-stop!", many, 90000), station("101 Smooth Jazz", "jazz,smooth jazz", 9000), station("Jazzercise", "fitness", 99999), { ...station("Jazz file", "jazz", 1), url_resolved: "file:///etc/passwd" }], "jazz");
+  assert.deepEqual(got.map((s) => s.name), ["101 Smooth Jazz", "Christmas FM Non-stop!"]);
+});
+
+test("a silent station is skipped; playing means sound arrived; it says when it ends", async () => {
+  const started = [];
+  const start = (cmd, args) => {
+    const p = Object.assign(new EventEmitter(), { stdout: new PassThrough(), stdin: new PassThrough(), kill: () => {} });
+    if (cmd === "ffmpeg") {
+      const url = args[args.indexOf("-i") + 1];
+      started.push([url, p]);
+      if (url.endsWith("good")) setImmediate(() => p.stdout.write("sound"));
+    }
+    return p;
+  };
+  const events = new EventEmitter();
+  const said = [];
+  events.on("playing", (s) => said.push(s.playing));
+  const r = new Radio({ events, start, patience: 30, find: async (q) => (q === "nothing" ? [] : ["silent", "good"].map((n) => ({ name: n, url: "https://x/" + n, tags: [], country: "" }))) });
+  assert.equal((await r.play("jazz")).name, "good");
+  assert.match((await r.play("nothing")).none, /no radio station/);
+  started.at(-1)[1].emit("exit", 1);
+  assert.equal(r.status().playing, false);
+  assert.deepEqual(said, [true, false]);
+});
+
+test("open: an installed app by its name; a web service is added and opened; nothing else", async () => {
+  const dir = await mkdtemp(join(tmpdir(), "apps-"));
+  const ran = [];
+  const start = (cmd, args) => (ran.push(args), setImmediate(() => p.emit("exit", 0)), p);
+  const p = new EventEmitter();
+  const apps = [{ name: "Dolphin", also: "File Manager", file: "/x/org.kde.dolphin.desktop" }];
+  assert.equal((await openThing(await findToOpen("file manager", apps), { start })).opened, "Dolphin");
+  assert.deepEqual(ran[0].slice(-3), ["kioclient", "exec", "/x/org.kde.dolphin.desktop"]);
+  const cloud = await openThing(await findToOpen("soundcloud", apps), { start, dir });
+  assert.equal(cloud.opened, "SoundCloud");
+  assert.ok(cloud.added);
+  assert.ok((await readdir(dir)).includes("tlonix-web-soundcloud.desktop"));
+  assert.equal(await findToOpen("rm -rf", apps), null);
+});
+
+test("conversations are kept for this person alone, named by their first words, and can be deleted", async () => {
+  const dir = join(await mkdtemp(join(tmpdir(), "chats-")), "chats");
+  const c = new Chats(dir);
+  await Promise.all([c.add("a1", [{ role: "user", content: "play some jazz" }, { role: "assistant", content: "Playing." }]), c.add("a1", [{ role: "user", content: "louder" }])]);
+  assert.equal((await c.list())[0].title, "play some jazz");
+  assert.equal((await c.get("a1")).messages.length, 3);
+  assert.equal((await stat(join(dir, "a1.json"))).mode & 0o777, 0o600);
+  assert.match(before(await c.get("a1")), /Person: play some jazz\nYou: Playing\.\nPerson: louder/);
+  await assert.rejects(async () => c.get("../token"), /no such/);
+  await c.remove("a1");
+  assert.deepEqual(await c.list(), []);
+});
+
+test("a program kept out of the menu opens by its own name, after what the menu shows", async () => {
+  const apps = [
+    { name: "kitty", also: "Terminal emulator", hidden: true, file: "/a/kitty.desktop" },
+    { name: "Files", also: "Files", hidden: true, file: "/a/old.desktop" },
+    { name: "Files", also: "Dolphin", hidden: false, file: "/a/dolphin.desktop" },
+  ];
+  assert.equal((await findToOpen("kitty", apps)).file, "/a/kitty.desktop");
+  assert.equal((await findToOpen("files", apps)).file, "/a/dolphin.desktop");
+  assert.equal((await findToOpen("Dolphin", apps)).file, "/a/dolphin.desktop");
+  assert.equal(await findToOpen("Terminal emulator", apps), null);
+});

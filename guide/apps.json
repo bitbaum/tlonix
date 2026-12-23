@@ -775,6 +775,137 @@
    ]
   },
   {
+   "web": "https://soundcloud.com",
+   "id": "soundcloud",
+   "name": "SoundCloud",
+   "category": "media",
+   "summary": "Music and mixes that people upload themselves",
+   "maker": "SoundCloud",
+   "openSource": false,
+   "home": "https://soundcloud.com",
+   "tradeoff": "Its own website in a window of its own; free with adverts, an account is optional.",
+   "aliases": [
+    "sound cloud",
+    "souncloud",
+    "sondcloud"
+   ],
+   "tags": [
+    "music",
+    "streaming",
+    "mixes"
+   ]
+  },
+  {
+   "web": "https://www.youtube.com",
+   "id": "youtube",
+   "name": "YouTube",
+   "category": "media",
+   "summary": "Videos and live streams",
+   "maker": "Google",
+   "openSource": false,
+   "home": "https://www.youtube.com",
+   "tradeoff": "Its own website in a window of its own.",
+   "aliases": [
+    "you tube",
+    "yt"
+   ],
+   "tags": [
+    "video",
+    "streaming"
+   ]
+  },
+  {
+   "web": "https://music.youtube.com",
+   "id": "youtube-music",
+   "name": "YouTube Music",
+   "category": "media",
+   "summary": "Songs, albums and playlists",
+   "maker": "Google",
+   "openSource": false,
+   "home": "https://music.youtube.com",
+   "tradeoff": "Its own website in a window of its own; free with adverts.",
+   "aliases": [
+    "yt music",
+    "google music"
+   ],
+   "tags": [
+    "music",
+    "streaming",
+    "songs"
+   ]
+  },
+  {
+   "web": "https://open.spotify.com",
+   "id": "spotify-web",
+   "name": "Spotify Web",
+   "category": "media",
+   "summary": "Songs, albums and podcasts",
+   "maker": "Spotify",
+   "openSource": false,
+   "home": "https://open.spotify.com",
+   "tradeoff": "Its own website in a window of its own; it needs an account.",
+   "aliases": [
+    "spotify web player",
+    "spotify online"
+   ],
+   "tags": [
+    "music",
+    "streaming",
+    "podcasts"
+   ]
+  },
+  {
+   "web": "https://bandcamp.com",
+   "id": "bandcamp",
+   "name": "Bandcamp",
+   "category": "media",
+   "summary": "Music bought straight from the people who make it",
+   "maker": "Bandcamp",
+   "openSource": false,
+   "home": "https://bandcamp.com",
+   "tradeoff": "Its own website in a window of its own; what you buy is yours to keep.",
+   "aliases": [
+    "band camp"
+   ],
+   "tags": [
+    "music",
+    "albums"
+   ]
+  },
+  {
+   "web": "https://www.deezer.com",
+   "id": "deezer",
+   "name": "Deezer",
+   "category": "media",
+   "summary": "Songs, albums and radio",
+   "maker": "Deezer",
+   "openSource": false,
+   "home": "https://www.deezer.com",
+   "tradeoff": "Its own website in a window of its own; it needs an account.",
+   "aliases": [],
+   "tags": [
+    "music",
+    "streaming"
+   ]
+  },
+  {
+   "web": "https://www.netflix.com",
+   "id": "netflix",
+   "name": "Netflix",
+   "category": "media",
+   "summary": "Films and series",
+   "maker": "Netflix",
+   "openSource": false,
+   "home": "https://www.netflix.com",
+   "tradeoff": "Its own website in a window of its own; it needs a subscription.",
+   "aliases": [],
+   "tags": [
+    "video",
+    "films",
+    "series"
+   ]
+  },
+  {
    "attr": "libreoffice-qt6",
    "name": "LibreOffice",
    "category": "office",

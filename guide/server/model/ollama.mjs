@@ -50,7 +50,8 @@ export class Ollama {
    * url: Ollama's address; model: its tag; runTool(name, args) runs a
    * catalogue tool; hint(text) adds what the matcher knows to the wish.
    */
-  constructor({ url = "http://127.0.0.1:11434", model, systemPrompt, runTool, hint = async () => "", log = () => {}, fetch: f = fetch, mains = onMains }) {
+  constructor({ url = "http://127.0.0.1:11434", model, systemPrompt, runTool, hint = async () => "", log = () => {}, fetch: f = fetch, mains = onMains, recall = () => "" }) {
+    this.recall = recall;
     this.url = url.replace(/\/$/, "");
     this.model = model;
     this.system = systemPrompt;
@@ -114,7 +115,7 @@ export class Ollama {
     let changed = false;
     let nudged = false;
     const extra = await this.hint(text).catch(() => "");
-    const messages = [{ role: "system", content: this.system }, ...this.history.slice(-6), ollamaMessage(text + extra, attachments)];
+    const messages = [{ role: "system", content: this.system }, ...this.history.slice(-6), ollamaMessage(this.recall(!this.history.length) + text + extra, attachments)];
     const keep_alive = await this.keepAlive();
     this.ctl = new AbortController();
     try {
@@ -180,7 +181,7 @@ export class Ollama {
         if (changed && !failed) break;
       }
       this.history.push({ role: "user", content: text }, { role: "assistant", content: said });
-      return { ok: true, text: said, firstToken, firstTool, ms: Date.now() - at };
+      return { ok: true, model: this.model, text: said, firstToken, firstTool, ms: Date.now() - at };
     } catch (e) {
       if (this.ctl.signal.aborted) return { ok: false, stopped: true };
       return { ok: false, error: e.message };

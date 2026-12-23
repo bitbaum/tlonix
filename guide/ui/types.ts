@@ -18,6 +18,8 @@ export type Setting = {
   level: "user" | "system";
   common?: number;
   keep?: boolean;
+  /** Done, not set: opening something. */
+  action?: boolean;
   pattern?: string;
 };
 
@@ -65,4 +67,8 @@ export type App = {
   notMadeBy?: string;
   installed: boolean;
 };
+/** What is playing now, or was. */
+export type Playing = { playing: boolean; name?: string; country?: string; tags?: string[]; query?: string; last?: { name: string } };
+/** Which model answers: the choices, the pick ("" is automatic), and the person's own. */
+export type Models = { name: string; pick: string; own: { vendor: string; model: string; key: string } | null; served: string | null; choices: string[]; vendors: { id: string; label: string; keyUrl?: string; keyHint?: string; modelExample?: string }[] };
 export type Shelf = { id: string; title: string; apps: App[] };
