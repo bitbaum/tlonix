@@ -2,11 +2,11 @@
 // opened in a window of its own by whatever can do that on this machine.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { chmod, mkdtemp, readFile, writeFile } from "node:fs/promises";
+import { access, chmod, mkdtemp, readFile, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { WEB_APPS } from "../server/apps.mjs";
-import { addedWebApps, addWebApp, desktopEntry, removeWebApp, webLaunch } from "../server/webapps.mjs";
+import { addedWebApps, addStandardApps, addWebApp, desktopEntry, removeWebApp, webLaunch } from "../server/webapps.mjs";
 
 test("every web app has a page of its own and says who makes it", () => {
   assert.ok(WEB_APPS.length >= 5);
@@ -19,7 +19,7 @@ test("every web app has a page of its own and says who makes it", () => {
 });
 
 test("added, listed and removed as one desktop entry that names the command, not a store path", async () => {
-  const dir = await mkdtemp(join(tmpdir(), "webapps-"));
+  const dir = join(await mkdtemp(join(tmpdir(), "webapps-")), "applications");
   assert.deepEqual(await addedWebApps(dir), []);
   const r = await addWebApp("loki", dir);
   assert.match(r.sentence, /Loki/);
@@ -49,4 +49,18 @@ test("opened as an app window by a Chromium-family browser, else Virgil's own wi
   const chromium = await webLaunch("loki", { PATH: bin });
   assert.equal(chromium.cmd, join(bin, "chromium"));
   assert.deepEqual(chromium.args, ["--app=https://loki.orangecat.ch", "--class=tlonix-web-loki"]);
+});
+
+test("our own apps arrive once, with their own icons, and one that was removed stays removed", async () => {
+  const home = await mkdtemp(join(tmpdir(), "standard-"));
+  const dir = join(home, "applications");
+  const file = join(home, "state", "standard-apps");
+  const ours = WEB_APPS.filter((a) => a.category === "bitbaum").map((a) => a.id);
+  assert.deepEqual(await addStandardApps(file, dir), ours);
+  assert.deepEqual((await addedWebApps(dir)).sort(), [...ours].sort());
+  for (const id of ours) assert.match(await readFile(join(dir, `tlonix-web-${id}.desktop`), "utf8"), new RegExp(`^Icon=tlonix-web-${id}$`, "m"), `${id} has no icon in guide/icons`);
+  await removeWebApp("loki", dir);
+  await assert.rejects(access(join(home, "icons/hicolor/scalable/apps/tlonix-web-loki.svg")));
+  assert.deepEqual(await addStandardApps(file, dir), []);
+  assert.ok(!(await addedWebApps(dir)).includes("loki"));
 });

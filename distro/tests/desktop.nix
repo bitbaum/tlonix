@@ -71,6 +71,11 @@
       environment.systemPackages = [
         packages.install-sky
         pkgs.dotool
+        # The World shown was reached through the door on another day (the second one of 1970).
+        (pkgs.writeShellScriptBin "step-made-long-ago" ''
+          busctl --user call org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell evaluateScript s \
+            'desktops().forEach(function(d){d.currentConfigGroup=["Wallpaper",d.wallpaperPlugin,"General"];d.writeConfig("WorldDay",1)})'
+        '')
       ];
       boot.kernelModules = [ "uinput" ];
 
@@ -275,7 +280,7 @@
           else:
               print(f"only one resolution offered ({sizes}): nothing to try")
 
-      with subtest("the desktop a new person starts with: one small panel, and pictures of it"):
+      with subtest("the desktop a new person starts with: one panel, and pictures of it"):
           applets = "/home/alice/.config/plasma-com.tlonix.shell-appletsrc"
           machine.succeed("${asAlice "kreadconfig6 --file kdeglobals --group KDE --key LookAndFeelPackage"} | grep -qx com.tlonix.desktop")
           machine.succeed("${asAlice "kreadconfig6 --file kdeglobals --group Icons --key Theme"} | grep -qx tlonix")
@@ -287,7 +292,7 @@
           machine.succeed("${asAlice "kreadconfig6 --file plasmashellrc --group Shell --key ShellPackage"} | grep -qx com.tlonix.shell")
           machine.succeed("command -v tlonix-music && test -s /run/current-system/sw/share/applications/tlonix-music.desktop")
           machine.succeed(f"test $(grep -c '^plugin=org.kde.panel$' {applets}) = 1")
-          for widget in ["kickoff", "icontasks", "systemtray", "digitalclock"]:
+          for widget in ["kickoff", "icontasks", "systemtray", "digitalclock", "showdesktop"]:
               machine.succeed(f"grep -q '^plugin=org.kde.plasma.{widget}$' {applets}")
           machine.fail(f"grep -q '^plugin=org.kde.plasma.pager$' {applets}")
           machine.succeed(f"grep -q '^launchers=.*applications:tlonix-guide.desktop' {applets}")
@@ -332,10 +337,11 @@
           assert found, said
           x, y, wide, high = map(int, found.groups())
           machine.succeed("logger the-door")
-          # The pointer is laid on it and stays for five seconds; then a click.
-          machine.succeed(f"(sleep 2; echo mouseto {x / wide:.4f} {y / high:.4f}; sleep 5; echo click left; sleep 2) | dotool >/dev/null 2>&1 &")
-          machine.sleep(6)
+          # The pointer is laid on it and stays: that alone goes nowhere.
+          machine.succeed(f"(sleep 2; echo mouseto {x / wide:.4f} {y / high:.4f}; sleep 8) | dotool >/dev/null 2>&1")
           machine.screenshot("door-hover")
+          machine.fail(since("the-door", "Tlonix Sky: from "))
+          machine.succeed("(sleep 2; echo click left; sleep 2) | dotool >/dev/null 2>&1")
           # No graphics card, so the look is Still and the way there is the plain cross-fade.
           machine.wait_until_succeeds(since("the-door", "Tlonix Sky: from [a-z]* to [a-z]* (a cross-fade"), timeout=120)
           machine.sleep(3)
@@ -343,6 +349,13 @@
           # What was wished is what is written: this desktop's own setting.
           said = machine.succeed("${asAlice "tlonix-sky"}")
           assert "World today" not in said and "World next" not in said, said
+          # It was a step for that day. Made on an earlier one, it is over: the World of the day comes back.
+          machine.succeed("logger the-day-after")
+          machine.succeed("${asAlice "step-made-long-ago"}")
+          machine.wait_until_succeeds(since("the-day-after", "Tlonix Sky: from [a-z]* to [a-z]* (a cross-fade"), timeout=120)
+          machine.sleep(3)
+          said = machine.succeed("${asAlice "tlonix-sky"}")
+          assert "World today" in said, said
           # The pointer goes away again.
           machine.succeed("(sleep 2; echo mouseto 0.6 0.6; sleep 1) | dotool >/dev/null 2>&1")
 

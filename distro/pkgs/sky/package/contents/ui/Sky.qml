@@ -852,7 +852,11 @@ Item {
         return far(moonPos, moon.elev > -2) && far(sunPos, sun.elev > -2)
             && !(covered && covered(x - roam.x, y - roam.y, emblem.size + 2 * roam.x, emblem.size + 2 * roam.y));
     }
-    readonly property int wantedSpot: { coveredTick; return placesOf(comp).findIndex(free); }
+    readonly property int wantedSpot: {
+        coveredTick;
+        const places = placesOf(comp), mine = places.map(free);
+        return desk && emblemOn && width > 2 ? Desks.samePlace(desk, JSON.stringify(places), mine) : mine.indexOf(true);
+    }
     property int spot: 0
     // (Not while the desktop is still finding its size: then it simply is where it belongs.)
     property bool ready: false

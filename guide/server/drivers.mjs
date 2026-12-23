@@ -16,6 +16,7 @@ import { readdir, readFile, stat } from "node:fs/promises";
 import { homedir } from "node:os";
 import { join } from "node:path";
 import { call, getProp, setProp, signal, systemBus } from "./dbus.mjs";
+import { BUTTONS, deskScript, restoreScript } from "./desks.mjs";
 
 export function run(cmd, args, { timeout = 8000, input } = {}) {
   return new Promise((resolve, reject) => {
@@ -397,7 +398,7 @@ export function plasmaScript(js) {
 }
 
 async function wallpaperState() {
-  const out = await plasmaScript(`var r=[];desktops().forEach(function(d){var p=d.wallpaperPlugin;d.currentConfigGroup=["Wallpaper",p,"General"];r.push({id:d.id,plugin:p,world:d.readConfig("World",""),look:d.readConfig("Look",""),image:d.readConfig("Image","")})});print(JSON.stringify(r))`);
+  const out = await plasmaScript(`var r=[];desktops().forEach(function(d){var p=d.wallpaperPlugin;d.currentConfigGroup=["Wallpaper",p,"General"];r.push({id:d.id,plugin:p,world:d.readConfig("World",""),day:Number(d.readConfig("WorldDay",0))||0,look:d.readConfig("Look",""),image:d.readConfig("Image","")})});print(JSON.stringify(r))`);
   return JSON.parse(out);
 }
 
@@ -410,7 +411,7 @@ async function installedSky(plugins) {
 }
 
 async function setWallpapers(list) {
-  await plasmaScript(`var want=${JSON.stringify(list)};desktops().forEach(function(d){var w=want.filter(function(x){return x.id===d.id})[0]||want[0];if(!w)return;if(d.wallpaperPlugin!==w.plugin)d.wallpaperPlugin=w.plugin;d.currentConfigGroup=["Wallpaper",w.plugin,"General"];if(w.world!==undefined&&w.world!==null)d.writeConfig("World",w.world||"auto");if(w.look!==undefined&&w.look!==null)d.writeConfig("Look",w.look||"auto");if(w.image)d.writeConfig("Image",w.image);})`);
+  await plasmaScript(`var want=${JSON.stringify(list)};desktops().forEach(function(d){var w=want.filter(function(x){return x.id===d.id})[0]||want[0];if(!w)return;if(d.wallpaperPlugin!==w.plugin)d.wallpaperPlugin=w.plugin;d.currentConfigGroup=["Wallpaper",w.plugin,"General"];if(w.world!==undefined&&w.world!==null){d.writeConfig("World",w.world||"auto");d.writeConfig("WorldDay",w.day||0)}if(w.look!==undefined&&w.look!==null)d.writeConfig("Look",w.look||"auto");if(w.image)d.writeConfig("Image",w.image);})`);
 }
 
 const world = {
@@ -509,6 +510,46 @@ const panel = {
   },
   async restore(s, snap) {
     await plasmaScript(`var want=${JSON.stringify(snap)};panels().forEach(function(p){want.forEach(function(w){if(w.id===p.id)p[${JSON.stringify(s.params.prop)}]=w.v})})`);
+  },
+};
+
+// ── The desktop's shape: Tlonix's own, like a Mac, like Windows (desks.mjs)
+// The choice is written down, and read() answers with what is written: the
+// panels are the person's to change afterwards, and a start must not find a
+// moved widget "different" and build them again.
+const DECO = "org.kde.kdecoration2";
+const deskMark = (v) => kwrite("tlonixrc", ["Desktop"], "Style", v);
+async function setButtons({ left, right }) {
+  await kwrite("kwinrc", [DECO], "ButtonsOnLeft", left);
+  await kwrite("kwinrc", [DECO], "ButtonsOnRight", right);
+  await after(["kwin-reconfigure"]);
+}
+const touchpadScroll = { params: { devices: "touchpad", prop: "naturalScroll", kind: "bool" } };
+const deskStyle = {
+  async read() {
+    return (await kread("tlonixrc", ["Desktop"], "Style")) || "tlonix";
+  },
+  async snapshot() {
+    const [dump] = await call("org.kde.plasmashell", "/PlasmaShell", "org.kde.PlasmaShell", "dumpCurrentLayoutJS");
+    return {
+      style: await kread("tlonixrc", ["Desktop"], "Style"),
+      dump: typeof dump === "string" ? dump : Buffer.from(dump).toString("utf8"),
+      buttons: { left: await kread("kwinrc", [DECO], "ButtonsOnLeft"), right: await kread("kwinrc", [DECO], "ButtonsOnRight") },
+      scroll: await input.snapshot(touchpadScroll).catch(() => []),
+    };
+  },
+  async apply(s, v) {
+    await plasmaScript(deskScript(v));
+    await setButtons(BUTTONS[v]);
+    // A Mac's touchpad moves the page with the fingers. The others keep what the person has.
+    if (v === "mac") await input.apply(touchpadScroll, true).catch(() => {});
+    await deskMark(v);
+  },
+  async restore(s, snap) {
+    await plasmaScript(restoreScript(snap.dump));
+    await setButtons(snap.buttons);
+    await input.restore(touchpadScroll, snap.scroll);
+    await deskMark(snap.style);
   },
 };
 
@@ -1025,6 +1066,7 @@ export const drivers = {
   skyLook,
   stillWallpaper,
   panel,
+  deskStyle,
   input,
   volume,
   audioOutput,

@@ -289,6 +289,26 @@
       "params": { "prop": "height", "kind": "number" }
     },
     {
+      "id": "deskStyle",
+      "name": "How the desktop is laid out",
+      "group": "look",
+      "synonyms": ["like a mac", "like macos", "mac style", "apple style", "like windows", "windows style", "like windows 11", "desktop style", "desktop layout", "coming from mac", "coming from windows", "switched from mac", "switched from windows", "tlonix style"],
+      "i18n": {
+        "de": ["wie ein mac", "wie windows", "aussehen wie windows"],
+        "fr": ["comme un mac", "comme windows"],
+        "es": ["como un mac", "como windows"],
+        "pt": ["como um mac", "como o windows"]
+      },
+      "type": "choice",
+      "options": [
+        { "value": "tlonix", "label": "Tlonix: one bar along the bottom" },
+        { "value": "mac", "label": "Like a Mac: a bar on top, a dock below" },
+        { "value": "windows", "label": "Like Windows: a taskbar with a start menu" }
+      ],
+      "driver": "deskStyle",
+      "params": {}
+    },
+    {
       "id": "panelPosition",
       "name": "Panel position",
       "group": "look",

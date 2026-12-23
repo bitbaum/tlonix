@@ -176,6 +176,7 @@ only.
 | `tlonix.updates.operation` | `"boot"` | `boot`: the update is used from the next start, or when the person says "Use it now". `switch`: at once, as soon as it is built (services restart under whoever is working). |
 | `tlonix.updates.claudeCode` | `true` | `pkgs.claude-code` is Anthropic's newest release, which Tlonix carries and moves every two hours, not the older one in NixOS. Installed only if you install it. |
 | `tlonix.guide.enable` | `tlonix.look.enable` | Virgil. `false` removes him: no service, no window, no shortcut. |
+| `tlonix.guide.standardApps` | `true` | bitbaum's own apps (Loki, OrangeCat, Heidi and the others) in each person's menu, once. Web apps: nothing is downloaded until one is opened; one that is removed stays removed. |
 | `tlonix.guide.shortcut` | `"Meta+Space"` | The keys that open and close his window. |
 | `tlonix.guide.provider.kind` | `"auto"` | Who answers wishes he cannot place by name: the local model, else your own key, else your own Claude Code, else none (with a button to turn the local model on). Or name one: `ollama`, `api-key`, `claude-cli`, `none`. |
 | `tlonix.guide.provider.model` | `null` | The model your own key or Claude Code should use. |
@@ -332,7 +333,10 @@ Open-Meteo reports rain it is wet.
   "Another World"), "Another World" in the desktop's right-click menu,
   `tlonix-sky world next` or `tlonix-sky world babel` in a terminal, and a
   word to Virgil ("take me to another world", "the Library of Babel").
-  Every screen goes along. With animations switched off in System Settings,
+  Every screen goes along, and the emblem stands in the same place on each.
+  A World reached through the door is for that day: the next day brings its
+  own again. One chosen by name (in the settings, in a terminal, by a word to
+  Virgil) stays. Resting the pointer on the emblem goes nowhere. With animations switched off in System Settings,
   and in the look Still, it is a plain cross-fade. The emblem can be hidden
   in the wallpaper's settings; the other ways stay.
 - **The light is one model in two places.** The website computes a World's
