@@ -691,7 +691,13 @@
           machine.succeed("${asAlice "systemctl --user restart plasma-plasmashell.service"}")
           machine.wait_until_succeeds("pgrep -u alice plasmashell", timeout=120)
           machine.sleep(10)
-          print(machine.succeed("${asAlice "tlonix-look --join"}"))
+          joined = machine.succeed("${asAlice "tlonix-look --join"}")
+          print(joined)
+          # The sun may have risen or set since the test began: what counts is
+          # the scheme it calls for now.
+          now = re.search(r"Tlonix(?:Day|Night)", joined)
+          assert now, joined
+          scheme = now.group(0)
           machine.wait_until_succeeds(
               "grep -q '^wallpaperplugin=${id}$' /home/alice/.config/plasma-com.tlonix.shell-appletsrc", timeout=60
           )
