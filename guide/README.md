@@ -9,7 +9,11 @@ drag Virgil's mark to move it. A click on Virgil (the menu, the star in the
 panel, the sky) opens him as an app window that stays, moves and resizes like
 any other (`tlonix-guide open`).
 
-- **Settings by name.** `catalogue.json` lists 32 settings (look, screen,
+- **He shows you where.** After a change Virgil opens the place it lives in
+  beside the conversation: that setting, marked, and its neighbours, all live,
+  and a button for the same page of System Settings. "Touchpad settings" opens
+  one directly. The places are listed once, in `catalogue.json` (`places`).
+- **Settings by name.** `catalogue.json` lists some fifty settings (look, screen,
   evening, input, sound, quiet, connect, apps, system), each with the words
   people use for it, a range, how to read it, how to change it live and how
   to put it back. A matcher on this machine finds them as you type.

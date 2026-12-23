@@ -4,7 +4,8 @@
 // installed or patched, and the same script runs on every machine. Colours,
 // the sky and the emblem stay Tlonix's in all three.
 //
-//   tlonix   Plasma as people know it: one bar along the bottom, the menu and
+//   tlonix   Plasma as people know it: a bar along the bottom of every screen
+//            (a film may fill one of them), the menu and
 //            the programs on the left, status and the time on the right, and
 //            the corner that puts every window away and back
 //   mac      a bar along the top (menu, the open program's menus, status,
@@ -35,22 +36,27 @@ const WIDGETS = `
 function menu(p){var w=p.addWidget("org.kde.plasma.kickoff");w.currentConfigGroup=["General"];w.writeConfig("icon","tlonix-emblem");return w}
 function tasks(p){var w=p.addWidget("org.kde.plasma.icontasks");w.currentConfigGroup=["General"];w.writeConfig("launchers",LAUNCHERS);return w}
 function clock(p,date,beside){var w=p.addWidget("org.kde.plasma.digitalclock");w.currentConfigGroup=["Appearance"];w.writeConfig("showDate",date);if(beside)w.writeConfig("dateDisplayFormat",1);return w}
+function on(p,s){if(s===0&&screenCount>1)p.screen=1;p.screen=s}
 function spacer(p){return p.addWidget("org.kde.plasma.panelspacer")}
 `;
 
+// on(p, s): Plasma puts a new panel on the screen in use and writes down
+// screen 0, so "screen = 0" alone is taken as done already, and the first
+// screen is left without its bar. Sent to another screen first, it moves.
+// (Only in a running desktop; the first start is not affected. distro/tests/screens.sh)
 const LAYOUTS = {
   tlonix: `
-var p=new Panel;p.location="bottom";p.height=2*Math.ceil(gridUnit*2.5/2);p.floating=true;p.lengthMode="fill";p.hiding="none";p.opacity="adaptive";
-menu(p);tasks(p);p.addWidget("org.kde.plasma.marginsseparator");p.addWidget("org.kde.plasma.systemtray");clock(p,true);p.addWidget("org.kde.plasma.showdesktop");
+for(var s=0;s<screenCount;s++){var p=new Panel;on(p,s);p.location="bottom";p.height=2*Math.ceil(gridUnit*2.5/2);p.floating=true;p.lengthMode="fill";p.hiding="none";p.opacity="adaptive";
+menu(p);tasks(p);p.addWidget("org.kde.plasma.marginsseparator");p.addWidget("org.kde.plasma.systemtray");clock(p,true);p.addWidget("org.kde.plasma.showdesktop")}
 `,
   mac: `
-for(var s=0;s<screenCount;s++){var t=new Panel;t.screen=s;t.location="top";t.height=2*Math.ceil(gridUnit*1.6/2);t.floating=false;t.lengthMode="fill";t.hiding="none";t.opacity="adaptive";
+for(var s=0;s<screenCount;s++){var t=new Panel;on(t,s);t.location="top";t.height=2*Math.ceil(gridUnit*1.6/2);t.floating=false;t.lengthMode="fill";t.hiding="none";t.opacity="adaptive";
 menu(t);t.addWidget("org.kde.plasma.appmenu");spacer(t);t.addWidget("org.kde.plasma.systemtray");clock(t,true,true)}
-var d=new Panel;d.location="bottom";d.height=2*Math.ceil(gridUnit*3/2);d.floating=true;d.lengthMode="fit";d.alignment="center";d.hiding="none";d.opacity="translucent";
+var d=new Panel;on(d,0);d.location="bottom";d.height=2*Math.ceil(gridUnit*3/2);d.floating=true;d.lengthMode="fit";d.alignment="center";d.hiding="none";d.opacity="translucent";
 tasks(d);d.addWidget("org.kde.plasma.marginsseparator");d.addWidget("org.kde.plasma.trash");
 `,
   windows: `
-for(var s=0;s<screenCount;s++){var b=new Panel;b.screen=s;b.location="bottom";b.height=2*Math.ceil(gridUnit*2.6/2);b.floating=false;b.lengthMode="fill";b.hiding="none";b.opacity="adaptive";
+for(var s=0;s<screenCount;s++){var b=new Panel;on(b,s);b.location="bottom";b.height=2*Math.ceil(gridUnit*2.6/2);b.floating=false;b.lengthMode="fill";b.hiding="none";b.opacity="adaptive";
 spacer(b);menu(b);tasks(b);spacer(b);b.addWidget("org.kde.plasma.systemtray");clock(b,true);b.addWidget("org.kde.plasma.showdesktop")}
 `,
 };

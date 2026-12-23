@@ -146,6 +146,17 @@ class Window(QWidget):
         screen = self.screen() or QApplication.primaryScreen()
         return max(MIN_HEIGHT, int(screen.availableGeometry().height() * 0.72)) if screen else 640
 
+    def roomy(self):
+        """The app window's first size: APP_SIZE, or what a small screen has
+        room for. On Wayland a program is told the screen's size and not how
+        much of it panels take, so a sixth of the height is left to them and
+        to the title bar."""
+        screen = self.screen() or QApplication.primaryScreen()
+        if not screen:
+            return APP_SIZE
+        room = screen.geometry()
+        return min(APP_SIZE[0], int(room.width() * 0.92)), min(APP_SIZE[1], int(room.height() * 5 / 6))
+
     def shape(self, mode):
         """The quick window or the app window. KWin's script (kwin-guide.js)
         tells them apart by the title: "Virgil" is the app."""
@@ -163,7 +174,7 @@ class Window(QWidget):
             if self.app_geometry:
                 self.setGeometry(self.app_geometry)
             else:
-                self.resize(*APP_SIZE)
+                self.resize(*self.roomy())
         else:
             self.setWindowFlags(Qt.WindowType.FramelessWindowHint | Qt.WindowType.WindowStaysOnTopHint)
             self.setWindowTitle("Virgil (quick)")

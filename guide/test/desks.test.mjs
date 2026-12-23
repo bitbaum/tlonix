@@ -32,9 +32,11 @@ test("each choice in the catalogue is a layout, with window buttons on both or o
   assert.throws(() => deskScript("constructor"));
 });
 
-test("a Mac's bar and Windows' taskbar are on every screen, a dock on one; the old panels go", () => {
+test("Tlonix's bar, a Mac's and Windows' taskbar are on every screen, a dock on one; the old panels go", () => {
   const places = (s) => shell(deskScript(s)).made.map((p) => p.location);
-  assert.deepEqual(places("tlonix"), ["bottom"]);
+  assert.deepEqual(places("tlonix"), ["bottom", "bottom"]);
+  // Every window can be put away from any screen: a film may fill the first one.
+  for (const p of shell(deskScript("tlonix")).made) assert.ok(p.widgets.some((w) => w.name === "org.kde.plasma.showdesktop"));
   assert.deepEqual(places("mac"), ["top", "top", "bottom"]);
   assert.deepEqual(places("windows"), ["bottom", "bottom"]);
   for (const s of STYLES) {
@@ -43,6 +45,11 @@ test("a Mac's bar and Windows' taskbar are on every screen, a dock on one; the o
     const names = made.flatMap((p) => p.widgets.map((w) => w.name.split(".").pop()));
     for (const w of ["kickoff", "icontasks", "systemtray", "digitalclock"]) assert.ok(names.includes(w), `${s}: ${w}`);
   }
+});
+
+test("the first screen's bar is sent there from another one, or Plasma takes it as there already", () => {
+  for (const s of STYLES) assert.match(deskScript(s), /if\(s===0&&screenCount>1\)p\.screen=1;p\.screen=s/);
+  for (const s of STYLES) assert.deepEqual(shell(deskScript(s)).made.map((p) => p.screen), s === "mac" ? [0, 1, 0] : [0, 1], s);
 });
 
 test("undo loads the panels of before and leaves the desktops alone", () => {

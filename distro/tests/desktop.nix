@@ -64,6 +64,25 @@
         done
       '';
 
+      environment.etc."tlonix-test/two-screens.sh".text = ''
+        # With a home and a session of its own, beside alice's.
+        export HOME=$(mktemp -d) XDG_RUNTIME_DIR=$(mktemp -d) WAYLAND_DISPLAY=two-screens QT_QPA_PLATFORM=wayland QT_FORCE_STDERR_LOGGING=1
+        export XDG_CONFIG_HOME=$HOME/.config XDG_CACHE_HOME=$HOME/.cache XDG_DATA_HOME=$HOME/.local/share XDG_STATE_HOME=$HOME/.local/state
+        mkdir -p $XDG_CONFIG_HOME
+        exec ${pkgs.dbus}/bin/dbus-run-session -- ${pkgs.bash}/bin/bash /etc/tlonix-test/screens.sh /etc/tlonix-test/desks 2>&1
+      '';
+      # Two screens that are not there, and Virgil's three desktops as the scripts he runs.
+      environment.etc."tlonix-test/screens.sh".source = ./screens.sh;
+      environment.etc."tlonix-test/desks".source = pkgs.runCommand "tlonix-desks" { } ''
+        mkdir $out
+        cat > write.mjs <<'JS'
+        import { writeFileSync } from "node:fs";
+        const { STYLES, deskScript } = await import(process.argv[2]);
+        for (const s of STYLES) writeFileSync(process.env.out + "/" + s + ".js", deskScript(s));
+        JS
+        ${pkgs.nodejs}/bin/node write.mjs ${packages.guide}/lib/node_modules/tlonix-guide/server/desks.mjs
+      '';
+
       # The installer a person on another distribution gets with `nix run`;
       # here it is put on the machine, which has no network to fetch it.
       # And a hand for the test: dotool moves the pointer and clicks, as a
@@ -359,6 +378,20 @@
           # The pointer goes away again.
           machine.succeed("(sleep 2; echo mouseto 0.6 0.6; sleep 1) | dotool >/dev/null 2>&1")
 
+      with subtest("every page of System Settings that Virgil opens is there"):
+          for page in ${
+            builtins.toJSON (
+              lib.unique (
+                lib.concatMap (p: lib.optional (p ? screen) p.screen ++ lib.attrValues (p.screens or { }))
+                  (lib.importJSON ../../guide/catalogue.json).places
+              )
+            )
+          }:
+              # (This machine has no Wi-Fi and no Bluetooth; Plasma leaves their pages out, and Virgil their settings.)
+              if page in ["kcm_networkmanagement", "kcm_bluetooth"]:
+                  continue
+              machine.succeed(f"test -e /run/current-system/sw/share/applications/{page}.desktop")
+
       with subtest("so do Meta+Shift+W, tlonix-sky, and a word to Virgil"):
           machine.succeed("logger the-key")
           machine.send_key("meta_l-shift-w")
@@ -415,6 +448,9 @@
           machine.sleep(5)
           machine.fail("journalctl -b --no-pager | grep -E 'Tlonix Sky: the way to .* took too long'")
           machine.fail("journalctl -b --no-pager | grep -E '${id}.*(is not a type|is not installed|Cannot assign|ReferenceError|TypeError)'")
+
+      with subtest("two screens, the second in use: a bar on each, at the first start and in each of Virgil's desktops"):
+          print(machine.succeed("${asAlice "systemd-run --user --pipe --wait --collect sh /etc/tlonix-test/two-screens.sh"}", timeout=400))
 
       with subtest("a second generation can be listed, and rolled back from"):
           first = machine.succeed("readlink -f /run/current-system").strip()
