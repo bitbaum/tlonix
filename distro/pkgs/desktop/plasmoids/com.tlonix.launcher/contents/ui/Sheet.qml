@@ -5,6 +5,7 @@ import QtQuick.Layouts
 import QtQuick.Controls as Controls
 import org.kde.coreaddons as KCoreAddons
 import org.kde.kirigami as Kirigami
+import "shop.js" as Shop
 
 FocusScope {
     id: sheet
@@ -36,9 +37,22 @@ FocusScope {
     readonly property var mine: launcher.programs.favoritesModel
     property var all: null
     readonly property var found: launcher.finder.count > 0 ? launcher.finder.modelForRow(0) : null
-    // The chosen thing: in "mine", "all" or "found"; "virgil" is the line that asks him.
+    // A program that is not here, but that Virgil can get: by its name, or by
+    // the name people know it under ("whatsapp", "word", "photoshop").
+    readonly property var lacking: {
+        const app = finding ? Shop.named(line.text) : null;
+        for (let i = 0; app && i < foundCount; i++)
+            if (String(foundView.itemAtIndex(i)?.title ?? "").toLowerCase() === app.name.toLowerCase()) return null;
+        return app;
+    }
+    readonly property string wish: lacking ? (lacking.web ? "Open " : "Get ") + lacking.name : ""
+    // The chosen thing: in "mine", "all" or "found"; "get" is the program that
+    // is not here yet, "virgil" the line that asks him.
     property string where: "all"
     property int at: 0
+    // Once something is pointed at, the foot says what it is for.
+    property bool pointing: false
+    readonly property string about: pointing && !finding ? String((where === "mine" ? mineView : allView).itemAt(at)?.about ?? "") : ""
     readonly property int mineCount: mineView.count
     readonly property int allCount: allView.count
     readonly property int foundCount: finding ? foundView.count : 0
@@ -54,27 +68,43 @@ FocusScope {
     }
     Component.onCompleted: { launcher.programs.refresh(); refresh(); fresh(); }
 
+    // Only a hand that moves the pointer chooses. When rows come and go under
+    // one that lies still, they are told of a "move" as well, so where it
+    // lies in the window is what counts, not where in the row.
+    property point lay: Qt.point(-1, -1)
+    function moved(area, mouse) {
+        const p = area.mapToItem(null, mouse.x, mouse.y);
+        const did = lay.x >= 0 && Math.abs(p.x - lay.x) + Math.abs(p.y - lay.y) > 1;
+        if (did || lay.x < 0) lay = Qt.point(p.x, p.y);
+        return did;
+    }
+
     function fresh() {
+        lay = Qt.point(-1, -1);
         line.text = "";
         launcher.finder.query = "";
         page.contentY = 0;
+        pointing = false;
         first();
         line.forceActiveFocus();
     }
     function first() {
-        where = finding ? (foundCount > 0 ? "found" : "virgil") : mineCount > 0 ? "mine" : "all";
+        where = finding ? (foundCount > 0 ? "found" : lacking ? "get" : "virgil") : mineCount > 0 ? "mine" : "all";
         at = 0;
     }
     onFoundCountChanged: if (finding) first()
     onFindingChanged: first()
+    onLackingChanged: if (finding && where !== "found") first()
 
     function step(dx, dy) {
         if (finding) {
-            const to = (where === "virgil" ? foundCount : at) + (dy || dx);
-            if (to >= foundCount) where = "virgil";
+            const rest = lacking ? ["get", "virgil"] : ["virgil"];
+            const to = (where === "found" ? at : foundCount + rest.indexOf(where)) + (dy || dx);
+            if (to >= foundCount) where = rest[Math.min(rest.length - 1, to - foundCount)];
             else { where = "found"; at = Math.max(0, to); foundView.positionViewAtIndex(at, ListView.Contain); }
             return;
         }
+        pointing = true;
         let to = at + dx + dy * across;
         if (where === "mine") {
             const last = Math.floor((mineCount - 1) / across), row = Math.floor(at / across);
@@ -101,6 +131,7 @@ FocusScope {
     }
     function go() {
         if (where === "virgil") launcher.virgil(line.text);
+        else if (where === "get") launcher.virgil(wish);
         else if (where === "found") run(found, at);
         else run(where === "mine" ? mine : all, at);
     }
@@ -225,26 +256,51 @@ FocusScope {
                     id: mineView
                     model: sheet.mine
                     Tile {
+                        moved: sheet.moved
                         width: sheet.cellW
                         height: sheet.cellH
                         chosen: sheet.where === "mine" && sheet.at === index
-                        onPointed: { sheet.where = "mine"; sheet.at = index; }
+                        onPointed: { sheet.where = "mine"; sheet.at = index; sheet.pointing = true; }
                         onPicked: sheet.run(sheet.mine, index)
                         onMenu: more.open(this, sheet.mine, index, model)
                     }
                 }
             }
-            Title { text: "Everything" }
+            Item {
+                width: parent.width
+                height: everything.height
+                Title { id: everything; text: "Everything" }
+                Text {
+                    anchors.right: parent.right
+                    anchors.rightMargin: 24
+                    anchors.baseline: everything.baseline
+                    text: "Get more"
+                    color: moreArea.containsMouse ? brand.accent : brand.inkSoft
+                    font.family: brand.sans
+                    font.pixelSize: 13
+                    Accessible.role: Accessible.Button
+                    Accessible.name: "Get more programs"
+                    MouseArea {
+                        id: moreArea
+                        anchors.fill: parent
+                        anchors.margins: -8
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: sheet.launcher.virgil("apps")
+                    }
+                }
+            }
             Grid {
                 columns: sheet.across
                 Repeater {
                     id: allView
                     model: sheet.all
                     Tile {
+                        moved: sheet.moved
                         width: sheet.cellW
                         height: sheet.cellH
                         chosen: sheet.where === "all" && sheet.at === index
-                        onPointed: { sheet.where = "all"; sheet.at = index; }
+                        onPointed: { sheet.where = "all"; sheet.at = index; sheet.pointing = true; }
                         onPicked: sheet.run(sheet.all, index)
                         onMenu: more.open(this, sheet.all, index, model)
                     }
@@ -282,11 +338,12 @@ FocusScope {
             Text { width: parent.width; elide: Text.ElideRight; textFormat: Text.PlainText; text: row.note; visible: text.length > 0; color: row.look.inkSoft; font.family: row.look.sans; font.pixelSize: 12 }
         }
         MouseArea {
+            id: hand
             anchors.fill: parent
             hoverEnabled: true
             acceptedButtons: Qt.LeftButton | Qt.RightButton
             cursorShape: Qt.PointingHandCursor
-            onPositionChanged: row.pointed()
+            onPositionChanged: mouse => { if (sheet.moved(hand, mouse)) row.pointed(); }
             onClicked: mouse => mouse.button === Qt.RightButton ? row.menu() : row.picked()
         }
     }
@@ -295,8 +352,9 @@ FocusScope {
         visible: sheet.finding
         anchors.top: head.bottom
         anchors.topMargin: 10
-        anchors.bottom: ask.top
-        anchors.bottomMargin: 6
+        // As tall as what was found, so that the two lines below follow at once;
+        // with much found, as tall as leaves them in sight.
+        height: Math.min(contentHeight, foot.y - y - 8 - ask.height - (get.visible ? get.height + 2 : 0) - 6)
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.leftMargin: sheet.edge
@@ -317,12 +375,30 @@ FocusScope {
             onMenu: more.open(this, sheet.found, index, model)
         }
     }
+    // Not here yet. Virgil shows the ways to have it; nothing is installed
+    // before a yes.
+    Row1 {
+        id: get
+        visible: sheet.finding && sheet.lacking !== null
+        anchors.top: foundView.bottom
+        anchors.topMargin: foundView.count > 0 ? 6 : 0
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.leftMargin: sheet.edge
+        anchors.rightMargin: sheet.edge
+        chosen: sheet.where === "get"
+        picture: sheet.lacking?.web ? "applications-internet" : "tlonix-get"
+        title: sheet.wish
+        note: sheet.lacking?.summary ?? ""
+        onPointed: sheet.where = "get"
+        onPicked: sheet.launcher.virgil(sheet.wish)
+    }
     // Always in sight, whatever else was found.
     Row1 {
         id: ask
         visible: sheet.finding
-        anchors.bottom: foot.top
-        anchors.bottomMargin: 8
+        anchors.top: get.visible ? get.bottom : foundView.bottom
+        anchors.topMargin: get.visible ? 2 : foundView.count > 0 ? 6 : 0
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.leftMargin: sheet.edge
@@ -351,12 +427,26 @@ FocusScope {
             anchors.rightMargin: 16
             anchors.verticalCenter: parent.verticalCenter
             elide: Text.ElideRight
+            visible: sheet.about.length === 0
             text: person.fullName || person.loginName
             textFormat: Text.PlainText
             color: brand.inkSoft
             font.family: brand.serif
             font.italic: true
             font.pixelSize: 18
+        }
+        Text {
+            anchors.left: parent.left
+            anchors.leftMargin: 10
+            anchors.right: ways.left
+            anchors.rightMargin: 16
+            anchors.verticalCenter: parent.verticalCenter
+            elide: Text.ElideRight
+            text: sheet.about
+            textFormat: Text.PlainText
+            color: brand.inkSoft
+            font.family: brand.sans
+            font.pixelSize: 13
         }
         Row {
             id: ways

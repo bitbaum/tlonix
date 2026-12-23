@@ -6,7 +6,7 @@ import { mkdtemp, stat, readdir } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { PassThrough } from "node:stream";
-import { haltWish, openWish, playWish } from "../shared/play.mjs";
+import { getWish, haltWish, openWish, playWish } from "../shared/play.mjs";
 import { Radio, rank } from "../server/radio.mjs";
 import { findToOpen, openThing } from "../server/open.mjs";
 import { before, Chats } from "../server/chats.mjs";
@@ -24,6 +24,9 @@ test("the words", () => {
   assert.equal(haltWish("next station"), "next");
   assert.equal(haltWish("stop the build"), null);
   assert.equal(openWish("open SoundCloud"), "SoundCloud");
+  assert.equal(getWish("Get Telegram"), "Telegram");
+  assert.equal(getWish("can you install the Signal app please?"), "Signal");
+  assert.equal(getWish("together"), null);
 });
 
 const station = (name, tags, votes) => ({ stationuuid: name, name, tags, votes, clickcount: votes, url_resolved: "https://x/" + name, bitrate: 128 });

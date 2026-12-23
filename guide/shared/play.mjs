@@ -7,6 +7,7 @@ const OPEN = /^(?:please |can you |could you )*(?:open|start|launch)(?: up)?(?: 
 // A new piece, not one that exists: "make me something dark", "compose a sad piano piece".
 const MAKE = /^(?:please |can you |could you |hey virgil,? )*(?:make|write|compose|create)(?: me| us)?\s+(.+?)(?: please)?[.!?]*$/i;
 const PIECE = /\b(music|songs?|tunes?|tracks?|melod(?:y|ies)|beats?|piece of music|(?:piano|cello|violin|ambient) piece)\b/i;
+const GET = /^(?:please |can you |could you )*(?:get|install|download)(?: me)?(?: the)? (.+?)(?: app)?(?: please)?[.!?]*$/i;
 // "play chess", "play a video": not something to listen to.
 const NOT_SOUND = /\b(games?|chess|videos?|movies?|films?|with|against|solitaire|minesweeper)\b/i;
 
@@ -41,4 +42,9 @@ export function haltWish(text) {
 /** The name in "open NAME", or null. */
 export function openWish(text) {
   return OPEN.exec(String(text).trim())?.[1].trim() || null;
+}
+
+/** The name in "get NAME" or "install NAME", or null. Whether it is an app is for apps.mjs to say. */
+export function getWish(text) {
+  return GET.exec(String(text).trim())?.[1].trim() || null;
 }

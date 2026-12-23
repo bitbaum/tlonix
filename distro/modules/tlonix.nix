@@ -92,6 +92,8 @@ let
     ];
   };
 
+  uiFont = size: "Inter,${toString size},-1,5,400,0,0,0,0,0,0,0,0,0,0,1";
+
   terminalPackages =
     if cfg.terminal == "kitty-zellij" then
       [
@@ -128,7 +130,7 @@ let
 
   terminalExec =
     if cfg.terminal == "kitty-zellij" then
-      "${lib.getExe pkgs.kitty} -e ${lib.getExe pkgs.zellij}"
+      "${lib.getExe pkgs.kitty} --class tlonix-terminal -e ${lib.getExe pkgs.zellij}" # (its window belongs to the button that opened it)
     else if cfg.terminal == "ghostty" then
       "${lib.getExe pkgs.ghostty} -e ${lib.getExe pkgs.zellij}"
     else if cfg.terminal == "alacritty" then
@@ -157,6 +159,48 @@ let
       "command"
     ];
   };
+
+  # Plasma's programs under names that say what they are ("Files", not
+  # "Dolphin"), and what nobody asked for by name out of the menu: a second
+  # and third terminal, a viewer of crashes, a second text editor. All of it
+  # still starts by its command.
+  plainNames =
+    let
+      excluded = map lib.getName config.environment.plasma6.excludePackages;
+      kept = lib.filter (p: !(lib.elem (lib.getName p) excluded)) (
+        with pkgs.kdePackages;
+        [
+          dolphin
+          gwenview
+          okular
+          kate
+          elisa
+          ark
+          spectacle
+          konsole
+          khelpcenter
+          drkonqi
+        ]
+      );
+      hide = [
+        "org.kde.konsole"
+        "org.kde.kwrite"
+        "org.kde.khelpcenter"
+        "org.kde.drkonqi.coredump.gui"
+        "kitty"
+        "dev.zellij.Zellij"
+        "com.mitchellh.ghostty"
+        "Alacritty"
+        "org.wezfurlong.wezterm"
+      ];
+    in
+    lib.hiPrio (
+      pkgs.runCommand "tlonix-plain-names" { nativeBuildInputs = [ pkgs.python3 ]; } ''
+        python3 ${../pkgs/names/plain-names.py} $out/share/applications hide=${lib.concatStringsSep "," hide} \
+          ${lib.escapeShellArgs (kept ++ cfg.basics ++ terminalPackages)}
+        ls $out/share/applications/*.desktop > /dev/null
+      ''
+    );
 
   musicLauncher = pkgs.writeShellScriptBin "tlonix-music" ''
     url="https://tlonix.orangecat.ch/music.html"
@@ -287,6 +331,21 @@ in
         moon-gold defaults under /etc/xdg (override in ~/.config). Switch to
         "ghostty", "alacritty", "wezterm", or "konsole" in one line or by
         asking Virgil.
+      '';
+    };
+
+    basics = lib.mkOption {
+      type = lib.types.listOf lib.types.package;
+      default = [
+        pkgs.haruna
+        pkgs.kdePackages.kcalc
+      ];
+      defaultText = lib.literalExpression "[ pkgs.haruna pkgs.kdePackages.kcalc ]";
+      example = lib.literalExpression "[ pkgs.vlc ]";
+      description = ''
+        What anybody expects of a computer on its first day and Plasma does
+        not bring: something that plays a film, and a calculator. An empty
+        list leaves them out.
       '';
     };
 
@@ -653,8 +712,23 @@ in
           terminalDesktopItem
           musicLauncher
           musicDesktopItem
+          plainNames
         ]
+        ++ cfg.basics
         ++ terminalPackages;
+
+        # A film opens in the player, not in the browser or nowhere.
+        xdg.mime.defaultApplications = lib.mkIf (lib.elem pkgs.haruna cfg.basics) (
+          lib.genAttrs [
+            "video/mp4"
+            "video/x-matroska"
+            "video/webm"
+            "video/quicktime"
+            "video/x-msvideo"
+            "video/mpeg"
+            "video/ogg"
+          ] (_: lib.mkDefault "org.kde.haruna.desktop")
+        );
 
         # Tlonix's desktop, as defaults (see tlonix.desktop.settings).
         tlonix.desktop.settings = {
@@ -662,6 +736,14 @@ in
           kdeglobals.KDE.LookAndFeelPackage = lib.mkDefault desktop.lookAndFeelId;
           kdeglobals.Icons.Theme = lib.mkDefault desktop.iconTheme;
           kdeglobals.General.TerminalApplication = lib.mkDefault terminalApp;
+          # One typeface, from the bar to the last menu: the one the launcher,
+          # the notices and Virgil are set in. (Writing Inter does not have
+          # comes from Noto, as before. As Qt writes a font: family, size, …, weight.)
+          kdeglobals.General.font = lib.mkDefault (uiFont 10);
+          kdeglobals.General.menuFont = lib.mkDefault (uiFont 10);
+          kdeglobals.General.toolBarFont = lib.mkDefault (uiFont 10);
+          kdeglobals.General.smallestReadableFont = lib.mkDefault (uiFont 8);
+          kdeglobals.WM.activeFont = lib.mkDefault (uiFont 10);
           ksplashrc.KSplash.Theme = lib.mkDefault desktop.lookAndFeelId;
           # The panel and what opens from it: dark glass, by day as well.
           plasmarc.Theme.name = lib.mkDefault desktop.style;
