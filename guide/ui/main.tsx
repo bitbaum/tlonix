@@ -13,7 +13,7 @@ import "@bitbaum/chatkit/styles.css";
 import "./styles.css";
 import { confident, direction, match, normalise, typedNumber } from "../shared/match.mjs";
 import { confidentMood, LEVEL_STEP, matchMoods } from "../shared/moods.mjs";
-import { getWish, haltWish, openWish, playWish } from "../shared/play.mjs";
+import { getWish, haltWish, makeWish, openWish, playWish } from "../shared/play.mjs";
 import { api, stream, transcribe } from "./api";
 import { Desks } from "./desks";
 import { AppRow, Apps } from "./apps";
@@ -548,7 +548,7 @@ function App() {
       const there = places.find((p) => p.id === named || p.name.toLowerCase() === named);
       if (there) return void showFrom(there.settings.find((id) => byId.has(id)) ?? there.settings[0]!);
       // "play some jazz", "stop": the service does it at once.
-      if (playWish(t) !== null || (haltWish(t) && (playing.playing || playing.last))) return void ask(t);
+      if (makeWish(t) !== null || playWish(t) !== null || (haltWish(t) && (playing.playing || playing.last))) return void ask(t);
       // The fast path: words that clearly name one setting and a way to move it.
       const local = match(settings, t, { limit: 3 });
       if (openWish(t) && !confident(local)) return void ask(t);
