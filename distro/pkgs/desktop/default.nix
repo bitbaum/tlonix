@@ -129,6 +129,7 @@ runCommand "tlonix-desktop-${sky.version}"
     cp ${look}/share/color-schemes/TlonixNight.colors $style/colors
     python3 ${./theme/make-theme.py} ${./shared/Brand.qml} $style
     test -s $style/dialogs/background.svg
+    grep -qx 'name=com.tlonix.glass' $laf/contents/defaults # what a new person's Plasma takes the style from
 
     # The name as a logo: TLÖNIX, widely spaced, as the website sets it.
     magick -background none -fill "$ink" -font $font -pointsize 96 -kerning 34 label:'TLÖNIX' -trim +repage \

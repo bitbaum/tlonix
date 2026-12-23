@@ -711,7 +711,20 @@ in
       '';
 }
 // lib.optionalAttrs (system == "x86_64-linux") {
-  desktop = pkgs.testers.runNixOSTest (import ./desktop.nix { inherit module packages; });
+  # `desktop.run` goes through every part and keeps the pictures, also of what
+  # went wrong; this is the judgement on it.
+  desktop =
+    let
+      run = pkgs.testers.runNixOSTest (import ./desktop.nix { inherit module packages; });
+    in
+    pkgs.runCommand "tlonix-desktop-judged" { passthru = { inherit run; }; } ''
+      if [ -s ${run}/failed.txt ]; then
+        echo "These parts of the desktop test failed:"
+        cat ${run}/failed.txt
+        exit 1
+      fi
+      ln -s ${run} $out
+    '';
   weight = pkgs.testers.runNixOSTest (import ./weight.nix { inherit module; });
   becomes = pkgs.testers.runNixOSTest (import ./becomes.nix { inherit nixpkgs self packages; });
 }

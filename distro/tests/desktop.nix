@@ -146,6 +146,29 @@
       import os
       import re
 
+      from contextlib import contextmanager
+
+      # A part that fails is written down (failed.txt, beside the pictures) and
+      # the next one runs: one run tells everything that is wrong, and shows it.
+      # tests/default.nix judges. After six the machine is taken for broken.
+      failed: list[str] = []
+      one_subtest = subtest
+
+      @contextmanager
+      def every_subtest(name: str):
+          try:
+              with one_subtest(name):
+                  yield
+          except Exception as problem:
+              failed.append(name)
+              with open(os.path.join(os.environ.get("out", "."), "failed.txt"), "a") as f:
+                  f.write(f"{name}\n    {str(problem)[-600:]}\n")
+              if len(failed) >= 6:
+                  raise
+              machine.screenshot(f"failed-{len(failed)}")
+
+      subtest = every_subtest  # type: ignore
+
       machine.start()
 
       ${builtins.readFile ./weigh.py}
