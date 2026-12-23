@@ -12,6 +12,8 @@ Quick.Window {
     readonly property int away: 3
 
     flags: Qt.BypassWindowManagerHint | Qt.FramelessWindowHint | Qt.WindowTransparentForInput | Qt.WindowDoesNotAcceptFocus
+    // KWin's name for a line drawn around something: effects leave it alone.
+    property bool __kwin_outline: true
     transientParent: null // the script has no window of its own to belong to
     color: "transparent"
     visible: of !== null && of.normalWindow && of.managed && !of.minimized && !of.move && !fills && of.resourceClass !== "tlonix-guide"

@@ -83,7 +83,7 @@
 
       environment.etc."tlonix-test/windows.sh".text = ''
         cat >"$XDG_RUNTIME_DIR/windows.js" <<JS
-        for (const w of workspace.stackingOrder) if (w.normalWindow && !w.minimized) {
+        for (const w of workspace.stackingOrder) if (w.normalWindow && !w.minimized && w.resourceClass.length) { // (not the gold line, which KWin counts too)
           const g = w.frameGeometry;
           console.info("WINDOW $1 " + [w.resourceClass, Math.round(g.x), Math.round(g.y), Math.round(g.width), Math.round(g.height), w.active ? "*" : "-"].join(" "));
         }
@@ -624,11 +624,15 @@
           def apart(a, b):
               return a[0] + a[2] <= b[0] or b[0] + b[2] <= a[0] or a[1] + a[3] <= b[1] or b[1] + b[3] <= a[1]
 
+          # (The terminal the key above opened would be a third.)
+          machine.succeed("pkill -u alice -f 'kitty|zellij|tlonix-terminal' || true")
+          machine.wait_until_fails("pgrep -u alice -f 'kitty|zellij|tlonix-terminal'", timeout=30)
           machine.succeed("${asAlice "systemd-run --user --collect --unit=tile-one dolphin"}")
           machine.sleep(6)
           machine.succeed("${asAlice "systemd-run --user --collect --unit=tile-two konsole"}")
           machine.sleep(6)
           free = windows("free")
+          assert sorted(free) == ["dolphin", "konsole"], f"two windows were to be open: {free}"
           machine.send_key("meta_l-alt-t")
           machine.wait_until_succeeds("${asAlice "tlonix-tiles status"} | grep -qx on", timeout=20)
           machine.sleep(1)
