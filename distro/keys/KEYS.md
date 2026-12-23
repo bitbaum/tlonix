@@ -7,7 +7,7 @@ Verified against Plasma 6 sources on 2026-12-23.
 | Keys | Action |
 | --- | --- |
 | `Meta+Space` | Open Virgil to type, and close him |
-| `Meta+Alt+Space` | Speak: hold it, talk, let go. Or press, talk, press |
+| `Meta+Alt+Space` | Speak: hold it, talk, let go. Or tap it, and talk |
 | `Meta+K` | Show every key, as it is on this computer now |
 | `Meta+Return` | Terminal |
 | `Meta+Shift+Return` | Browser |

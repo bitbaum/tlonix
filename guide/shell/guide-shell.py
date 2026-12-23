@@ -101,6 +101,9 @@ class Window(QWidget):
         s = page.settings()
         s.setAttribute(QWebEngineSettings.WebAttribute.ShowScrollBars, False)
         s.setAttribute(QWebEngineSettings.WebAttribute.LocalStorageEnabled, True)
+        # The speaking key is not a click in the page. Without this the page may
+        # record but not hear how loud it is, so never when the talking stops.
+        s.setAttribute(QWebEngineSettings.WebAttribute.PlaybackRequiresUserGesture, False)
         if hasattr(page, "permissionRequested"):
             page.permissionRequested.connect(self.on_permission)
         else:
