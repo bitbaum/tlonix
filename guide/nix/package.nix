@@ -36,6 +36,7 @@ let
       ../package-lock.json
       ../apps.json
       ../catalogue.json
+      ../icons
       ../moods.json
       ../server
       ../shared

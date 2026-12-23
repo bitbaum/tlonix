@@ -287,7 +287,7 @@
           machine.succeed("${asAlice "kreadconfig6 --file plasmashellrc --group Shell --key ShellPackage"} | grep -qx com.tlonix.shell")
           machine.succeed("command -v tlonix-music && test -s /run/current-system/sw/share/applications/tlonix-music.desktop")
           machine.succeed(f"test $(grep -c '^plugin=org.kde.panel$' {applets}) = 1")
-          for widget in ["kickoff", "icontasks", "systemtray", "digitalclock"]:
+          for widget in ["kickoff", "icontasks", "systemtray", "digitalclock", "showdesktop"]:
               machine.succeed(f"grep -q '^plugin=org.kde.plasma.{widget}$' {applets}")
           machine.fail(f"grep -q '^plugin=org.kde.plasma.pager$' {applets}")
           machine.succeed(f"grep -q '^launchers=.*applications:tlonix-guide.desktop' {applets}")

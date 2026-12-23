@@ -1,0 +1,54 @@
+// The desktop's shapes: what the scripts for Plasma say, and that undoing
+// one puts back the panels and nothing else.
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { runInNewContext } from "node:vm";
+import { BUTTONS, deskScript, restoreScript, STYLES } from "../server/desks.mjs";
+import { loadCatalogue } from "../server/catalogue.mjs";
+
+/** A Plasma of two screens that writes down which panels a script makes. */
+function shell(script) {
+  const made = [];
+  let removed = 0;
+  class Panel {
+    widgets = [];
+    constructor() {
+      made.push(this);
+    }
+    addWidget(name) {
+      const w = { name, config: {}, writeConfig: (k, v) => (w.config[k] = v) };
+      this.widgets.push(w);
+      return w;
+    }
+  }
+  const loaded = [];
+  runInNewContext(script, { Panel, gridUnit: 18, screenCount: 2, print() {}, panels: () => [{ remove: () => removed++ }], getApiVersion: () => ({ loadSerializedLayout: (l) => loaded.push(l) }) });
+  return { made, removed, loaded };
+}
+
+test("each choice in the catalogue is a layout, with window buttons on both or one side", () => {
+  assert.deepEqual(loadCatalogue().byId.get("deskStyle").options.map((o) => o.value), STYLES);
+  for (const s of STYLES) assert.equal([...(BUTTONS[s].left + BUTTONS[s].right)].sort().join(""), "AIX", s);
+  assert.throws(() => deskScript("constructor"));
+});
+
+test("a Mac's bar and Windows' taskbar are on every screen, a dock on one; the old panels go", () => {
+  const places = (s) => shell(deskScript(s)).made.map((p) => p.location);
+  assert.deepEqual(places("tlonix"), ["bottom"]);
+  assert.deepEqual(places("mac"), ["top", "top", "bottom"]);
+  assert.deepEqual(places("windows"), ["bottom", "bottom"]);
+  for (const s of STYLES) {
+    const { made, removed } = shell(deskScript(s));
+    assert.equal(removed, 1);
+    const names = made.flatMap((p) => p.widgets.map((w) => w.name.split(".").pop()));
+    for (const w of ["kickoff", "icontasks", "systemtray", "digitalclock"]) assert.ok(names.includes(w), `${s}: ${w}`);
+  }
+});
+
+test("undo loads the panels of before and leaves the desktops alone", () => {
+  const dump = `var plasma = getApiVersion(1);\nvar layout = {"desktops":[{"x":1}],"panels":[{"y":2}]};\nplasma.loadSerializedLayout(layout);\n`;
+  const { removed, loaded } = shell(restoreScript(dump));
+  assert.equal(removed, 1);
+  assert.equal(JSON.stringify(loaded), JSON.stringify([{ desktops: [], panels: [{ y: 2 }] }]));
+  assert.throws(() => restoreScript("something else"));
+});

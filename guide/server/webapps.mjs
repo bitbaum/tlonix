@@ -5,10 +5,11 @@
 // addresses himself: `tlonix-guide web ID` hands them to a browser window.
 
 import { spawn } from "node:child_process";
-import { access, mkdir, readdir, rm, writeFile } from "node:fs/promises";
+import { access, copyFile, mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { homedir } from "node:os";
-import { delimiter, join } from "node:path";
-import { webApp } from "./apps.mjs";
+import { delimiter, dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { WEB_APPS, webApp } from "./apps.mjs";
 
 const PREFIX = "tlonix-web-";
 
@@ -18,9 +19,26 @@ export function applicationsDir(env = process.env) {
 
 const fileOf = (id, dir) => join(dir, `${PREFIX}${id}.desktop`);
 
+// An app's own icon, where the guide carries one (icons/<id>), is copied to
+// the person's icon folder: the menu entry names it, never a store path.
+const ICONS = fileURLToPath(new URL("../icons/", import.meta.url));
+const iconPlaces = (id, dir) => [
+  { from: join(ICONS, `${id}.svg`), to: join(dir, "../icons/hicolor/scalable/apps", `${PREFIX}${id}.svg`) },
+  { from: join(ICONS, `${id}.png`), to: join(dir, "../icons/hicolor/128x128/apps", `${PREFIX}${id}.png`) },
+];
+async function putIcon(id, dir) {
+  for (const { from, to } of iconPlaces(id, dir)) {
+    if (!(await access(from).then(() => true, () => false))) continue;
+    await mkdir(dirname(to), { recursive: true });
+    await copyFile(from, to);
+    return `${PREFIX}${id}`;
+  }
+  return undefined;
+}
+
 /** The desktop entry for one web app. Exec names the command, not a store
  *  path, so the entry keeps working after every update. */
-export function desktopEntry(app) {
+export function desktopEntry(app, icon = "applications-internet") {
   const clean = (s) => String(s).replace(/[\r\n]+/g, " ");
   return [
     "[Desktop Entry]",
@@ -28,7 +46,7 @@ export function desktopEntry(app) {
     `Name=${clean(app.name)}`,
     `Comment=${clean(app.summary)}`,
     `Exec=tlonix-guide web ${app.id}`,
-    "Icon=applications-internet",
+    `Icon=${icon}`,
     "Categories=Network;",
     `StartupWMClass=${PREFIX}${app.id}`,
     "X-Tlonix-Added-By=Virgil",
@@ -46,7 +64,7 @@ export async function addWebApp(id, dir = applicationsDir()) {
   const app = webApp(id);
   if (!app) throw new Error(`there is no web app called "${id}"`);
   await mkdir(dir, { recursive: true });
-  await writeFile(fileOf(id, dir), desktopEntry(app));
+  await writeFile(fileOf(id, dir), desktopEntry(app, await putIcon(id, dir)));
   return { added: id, sentence: `${app.name} is in your apps now. It opens in a window of its own.` };
 }
 
@@ -54,7 +72,21 @@ export async function removeWebApp(id, dir = applicationsDir()) {
   const app = webApp(id);
   if (!app) throw new Error(`there is no web app called "${id}"`);
   await rm(fileOf(id, dir), { force: true });
+  for (const { to } of iconPlaces(id, dir)) await rm(to, { force: true });
   return { removed: id, sentence: `${app.name} is gone from your apps.` };
+}
+
+/** The apps every Tlonix comes with: ours. Each is put in the menu once, and
+ *  `file` remembers which, so one that was removed stays removed and one that
+ *  joins the list later still arrives. Returns the ids added now. */
+export async function addStandardApps(file, dir = applicationsDir()) {
+  const given = new Set((await readFile(file, "utf8").catch(() => "")).split("\n").filter(Boolean));
+  const fresh = WEB_APPS.filter((a) => a.category === "bitbaum" && !given.has(a.id)).map((a) => a.id);
+  if (!fresh.length) return [];
+  for (const id of fresh) await addWebApp(id, dir);
+  await mkdir(dirname(file), { recursive: true });
+  await writeFile(file, [...given, ...fresh].join("\n") + "\n");
+  return fresh;
 }
 
 async function onPath(name, env = process.env) {

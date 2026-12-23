@@ -176,6 +176,7 @@ only.
 | `tlonix.updates.operation` | `"boot"` | `boot`: the update is used from the next start, or when the person says "Use it now". `switch`: at once, as soon as it is built (services restart under whoever is working). |
 | `tlonix.updates.claudeCode` | `true` | `pkgs.claude-code` is Anthropic's newest release, which Tlonix carries and moves every two hours, not the older one in NixOS. Installed only if you install it. |
 | `tlonix.guide.enable` | `tlonix.look.enable` | Virgil. `false` removes him: no service, no window, no shortcut. |
+| `tlonix.guide.standardApps` | `true` | bitbaum's own apps (Loki, OrangeCat, Heidi and the others) in each person's menu, once. Web apps: nothing is downloaded until one is opened; one that is removed stays removed. |
 | `tlonix.guide.shortcut` | `"Meta+Space"` | The keys that open and close his window. |
 | `tlonix.guide.provider.kind` | `"auto"` | Who answers wishes he cannot place by name: the local model, else your own key, else your own Claude Code, else none (with a button to turn the local model on). Or name one: `ollama`, `api-key`, `claude-cli`, `none`. |
 | `tlonix.guide.provider.model` | `null` | The model your own key or Claude Code should use. |

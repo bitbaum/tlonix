@@ -13,6 +13,7 @@ import "./styles.css";
 import { confident, direction, match, normalise, typedNumber } from "../shared/match.mjs";
 import { confidentMood, LEVEL_STEP, matchMoods } from "../shared/moods.mjs";
 import { api, stream, transcribe } from "./api";
+import { Desks } from "./desks";
 import { AppRow, Apps } from "./apps";
 import { Control, fmt } from "./controls";
 import type { App, Card, CardItem, Mood, Offer, Option, Proposal, Recent, Setting, Value } from "./types";
@@ -133,7 +134,7 @@ function App() {
   // The apps Virgil looked up while answering, shown under his answer as
   // choices with Get, Add and Ask, so a wish for an app ends in a choice.
   const [appChoices, setAppChoices] = useState<App[]>([]);
-  const [panel, setPanel] = useState<null | "worlds" | "recent" | "help" | "apps">(null);
+  const [panel, setPanel] = useState<null | "worlds" | "desktop" | "recent" | "help" | "apps">(null);
   // The quick window of Meta+Space, or Virgil as an app window (shell/guide-shell.py).
   const [mode, setMode] = useState<"popup" | "app">("popup");
   // Wide enough for the stage beside the conversation (styles.css, 860px).
@@ -159,6 +160,7 @@ function App() {
   const shownIds = useMemo(() => {
     const ids = new Set<string>(hits.map((h) => h.setting.id));
     if (panel === "worlds") for (const id of ["world", "wallpaperLook"]) if (byId.has(id)) ids.add(id);
+    if (byId.has("deskStyle")) ids.add("deskStyle");
     for (const i of card.items) ids.add(i.id);
     return [...ids];
   }, [hits, card, panel, byId]);
@@ -419,6 +421,7 @@ function App() {
       // Two words open what the window itself holds; everything else is a wish.
       if (/^(\?|help|what (else|can (you|i|virgil) (do|ask|say))|what do you do)\??$/i.test(t)) return void setPanel("help");
       if (/^(the )?worlds?$/i.test(t)) return void setPanel("worlds");
+      if (/^(the |my )?(desktop|desktop (style|layout)|layout)$/i.test(t)) return void setPanel("desktop");
       if (/^(the |my |more |get |show (me )?)?(apps?|programs?|software|app ?store)$/i.test(t)) return void setPanel("apps");
       if (/^(recent(ly)?|history|what (did i|have i) (change|keep|kept)d?)\??$/i.test(t)) return void setPanel("recent");
       // The fast path: words that clearly name one setting and a way to move it.
@@ -482,6 +485,7 @@ function App() {
   const world = byId.get("world");
   const skyLook = byId.get("wallpaperLook");
   const typing = Boolean(query.trim());
+  const deskStyle = byId.get("deskStyle");
   const open = Object.values(proposals);
   const getApp = (attr: string) => {
     setQuery("");
@@ -707,6 +711,11 @@ function App() {
               </p>
             ) : null}
 
+            {/* The first question a new computer asks: where are you coming from? */}
+            {deskStyle && (panel === "desktop" || (mode === "app" && fresh && !panel && !typing && !talking && !card.items.length && !open.length)) ? (
+              <Desks title={fresh ? "What are you used to?" : "How the desktop is laid out"} now={values.deskStyle?.value} onPick={(v) => change("deskStyle", v)} />
+            ) : null}
+
             {(panel === "worlds" || (mode === "app" && wide && !panel && !typing && !card.items.length && !open.length && !appChoices.length)) && world ? (
               <div className="g-group">
                 <div className="g-worlds">
@@ -860,6 +869,11 @@ function App() {
           {world ? (
             <button type="button" className="g-link" aria-pressed={panel === "worlds"} onClick={() => setPanel((p) => (p === "worlds" ? null : "worlds"))}>
               Worlds
+            </button>
+          ) : null}
+          {deskStyle ? (
+            <button type="button" className="g-link" aria-pressed={panel === "desktop"} onClick={() => setPanel((p) => (p === "desktop" ? null : "desktop"))}>
+              Desktop
             </button>
           ) : null}
           <button type="button" className="g-link" aria-pressed={panel === "apps"} onClick={() => setPanel((p) => (p === "apps" ? null : "apps"))}>

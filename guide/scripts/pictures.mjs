@@ -205,6 +205,9 @@ const STATES = [
   { name: "21-app-talking", app: true, do: [type("why is it slow?"), enter], wait: 1500 },
   { name: "22-app-to-approve", app: true, do: [type("get my printer working"), enter], wait: 1500 },
   { name: "23-app-changed", app: true, set: { card: CARD } },
+  { name: "26-app-first-time", app: true, set: { welcome: true } },
+  { name: "27-app-desktop", app: true, do: [type("desktop"), enter] },
+  { name: "28-quick-desktop", do: [type("desktop"), enter] },
   { name: "24-app-narrow", app: { width: 640, height: 700 }, do: [type("why is it slow?"), enter], wait: 1500 },
   // The quick window, once a conversation starts: where you type moves to the bottom.
   { name: "25-quick-talking", do: [type("why is it slow?"), enter], wait: 1500 },

@@ -402,6 +402,16 @@ in
         description = "The primary keys that open and close Virgil's window.";
       };
 
+      standardApps = lib.mkOption {
+        type = lib.types.bool;
+        default = true;
+        description = ''
+          Put bitbaum's own apps (Loki, OrangeCat, Heidi and the others) in the
+          menu of each person, once. They are web apps: nothing is downloaded
+          until one is opened, and one that is removed stays removed.
+        '';
+      };
+
       altShortcut = lib.mkOption {
         type = lib.types.str;
         default = "Ctrl+.";
@@ -781,6 +791,7 @@ in
             TLONIX_GUIDE_PROVIDER = cfg.guide.provider.kind;
             TLONIX_GUIDE_LOCAL_MODEL = cfg.ai.local.model;
             TLONIX_GUIDE_WELCOME_ON_START = "1";
+            TLONIX_GUIDE_STANDARD_APPS = if cfg.guide.standardApps then "1" else "0";
           }
           // lib.optionalAttrs (cfg.guide.systemSettings != null) {
             TLONIX_GUIDE_SYSTEM_FILE = baseNameOf (toString cfg.guide.systemSettings);

@@ -6,7 +6,9 @@
 // lower edge, standing free of the edge. The picture behind it stays whole
 // everywhere else. In it, from the left: the menu of programs, the programs
 // that are open (and four to start), what the computer has to report, the
-// time. No pager, no "show desktop" button: each is one more thing.
+// time, and the corner that puts every window away and back. No pager.
+// (Virgil can turn it into a Mac's or Windows' layout: guide/server/desks.mjs,
+// whose "tlonix" is this one.)
 const panel = new Panel;
 panel.location = "bottom";
 panel.height = 2 * Math.ceil(gridUnit * 2.5 / 2);
@@ -36,6 +38,8 @@ panel.addWidget("org.kde.plasma.systemtray");
 const clock = panel.addWidget("org.kde.plasma.digitalclock");
 clock.currentConfigGroup = ["Appearance"];
 clock.writeConfig("showDate", false);
+
+panel.addWidget("org.kde.plasma.showdesktop");
 
 // The sky, on every desktop there is at this moment. (A screen added later
 // gets it from tlonix-look.)

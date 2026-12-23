@@ -47,7 +47,7 @@ import { makeProvider } from "./model/provider.mjs";
 import { systemStatus } from "./inspect.mjs";
 import { appOffer, offerSource, updateSource } from "./offers.mjs";
 import { searchApps, shelves, withChoices } from "./apps.mjs";
-import { addedWebApps, addWebApp, openWebApp, removeWebApp } from "./webapps.mjs";
+import { addedWebApps, addStandardApps, addWebApp, openWebApp, removeWebApp } from "./webapps.mjs";
 import { applyMood, loadMoods, publicMoods } from "./moods.mjs";
 import { match } from "../shared/match.mjs";
 import { confidentMood, LEVEL_STEP, matchMoods } from "../shared/moods.mjs";
@@ -565,6 +565,13 @@ async function serve() {
   if (env.TLONIX_GUIDE_KWIN !== "0") await loadKwinScript();
   // The window waits, hidden, so the first Meta+Space is as quick as the rest.
   startShell();
+
+  // Our own apps are in the menu of every Tlonix, until the person takes one out.
+  if (env.TLONIX_GUIDE_STANDARD_APPS === "1") {
+    addStandardApps(join(stateDir, "standard-apps"))
+      .then((ids) => ids.length && log(`added to the menu: ${ids.join(", ")}`))
+      .catch((e) => log(`standard apps: ${e.message}`));
+  }
 
   // A new machine: Virgil says hello once, ten seconds after the first login.
   if (env.TLONIX_GUIDE_WELCOME_ON_START === "1" && !(await welcomed())) {
