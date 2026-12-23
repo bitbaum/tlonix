@@ -50,12 +50,10 @@ describe("the mail for an address that is listed already", () => {
 describe("publicOrigin", () => {
   it("is the configured address, or the site's own", () => {
     expect(publicOrigin({ APP_URL: "https://tlonix.example/" })).toBe("https://tlonix.example");
-    expect(publicOrigin({})).toBe("https://tlonix.orangecat.ch");
+    expect(publicOrigin({})).toBe("https://tlonix.com");
   });
   it("ignores a value that is not an origin", () => {
-    expect(publicOrigin({ APP_URL: "javascript:alert(1)" })).toBe("https://tlonix.orangecat.ch");
-    expect(publicOrigin({ APP_URL: "https://evil.example/path?x=1" })).toBe(
-      "https://tlonix.orangecat.ch",
-    );
+    expect(publicOrigin({ APP_URL: "javascript:alert(1)" })).toBe("https://tlonix.com");
+    expect(publicOrigin({ APP_URL: "https://evil.example/path?x=1" })).toBe("https://tlonix.com");
   });
 });

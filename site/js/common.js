@@ -63,6 +63,7 @@ const MENU = [
     { href: "spiral.html", label: t("The spiral"), line: t("Where the sign comes from"), g: "spiral" },
   ] },
   { name: t("Use it"), items: [
+    { href: "start.html", label: t("Getting started"), line: t("Download, try, install, first change, go back"), g: "road" },
     { href: "install.html", label: t("Install"), line: t("Try it, then install it"), g: "install" },
     { href: "apps.html", label: t("Apps & switching"), line: t("Kitty + Zellij, Photoshop, Office, games — free or paid"), g: "apps" },
     { href: "guide.html", label: t("Virgil, the guide"), line: t("Meta+Space: say it, keep it or undo it"), g: "guide" },
@@ -115,6 +116,8 @@ const PLAYER = `<div class="player mini" data-player data-fc-avoid hidden>
     <a class="brand" href="index.html"><span class="sr" data-os></span>${MARK}${WORDMARK}</a>
     <nav class="nav" aria-label="${esc(t("Sections"))}">${MENU.map((g, i) => `<button type="button" class="nav-g" data-open="${i}" aria-expanded="false" aria-controls="menu">${esc(g.name)}</button>`).join("")}</nav>
     <span data-account-slot></span>
+    <span class="top-links"><a href="${REPO}" rel="noopener">${esc(t("GitHub"))}</a><a href="log.xml" type="application/atom+xml">${esc(t("Feed"))}</a></span>
+    <details class="top-lang"><summary aria-label="${esc(t("Language"))}">${esc((LOC || "en").toUpperCase())}</summary></details>
     <button type="button" class="menu-btn" aria-expanded="false" aria-controls="menu"><span class="bars" aria-hidden="true"><i></i><i></i></span><span class="menu-label">${esc(t("Menu"))}</span></button>
   </div>
   <nav class="menu" id="menu" aria-label="${esc(t("All pages"))}" hidden><div class="wrap mm">${groups}</div></nav>
@@ -158,6 +161,7 @@ const PLAYER = `<div class="player mini" data-player data-fc-avoid hidden>
     const langLink = ([code, name]) =>
       `<a href="${langHref(code)}" hreflang="${code}" lang="${code}" data-pick-lang="${code}"${code === lang ? ' aria-current="true"' : ""}${suggested && code === suggested && code !== lang ? ' data-suggested="true"' : ""}>${esc(name)}</a>`;
     // Put smart language switcher in both the menu drawer (1 tap on mobile/desktop) and the footer.
+    $(".top-lang")?.insertAdjacentHTML("beforeend", `<nav class="top-lang-list" aria-label="${esc(t("Language"))}">${LOCALES.map(langLink).join("")}</nav>`);
     $("#menu > .wrap")?.insertAdjacentHTML("beforeend", `<nav class="mm-langs" aria-label="${esc(t("Language"))}"><span class="label">${esc(t("Language"))}</span>${LOCALES.map(langLink).join("")}</nav>`);
     $("footer .foot-small")?.insertAdjacentHTML("afterbegin", `<nav class="langs" aria-label="${esc(t("Language"))}">${LOCALES.map(langLink).join(" · ")}</nav>`);
     document.addEventListener("click", (e) => {
@@ -181,6 +185,11 @@ const PLAYER = `<div class="player mini" data-player data-fc-avoid hidden>
   }));
   addEventListener("keydown", (e) => { if (e.key === "Escape" && !menu.hidden) { setOpen(false); $(".menu-btn").offsetParent ? $(".menu-btn").focus() : $(".nav-g").focus(); } });
   menu.addEventListener("click", (e) => { if (e.target.closest("a")) setOpen(false); });
+  const langBox = $(".top-lang");
+  if (langBox) {
+    document.addEventListener("pointerdown", (e) => { if (langBox.open && !langBox.contains(e.target)) langBox.open = false; });
+    langBox.addEventListener("keydown", (e) => { if (e.key === "Escape" && langBox.open) { langBox.open = false; $("summary", langBox).focus(); } });
+  }
   document.addEventListener("pointerdown", (e) => { if (!menu.hidden && !header.contains(e.target)) setOpen(false); });
 })();
 

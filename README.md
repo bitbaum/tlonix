@@ -4,7 +4,7 @@ Tlonix is a Linux distribution built on NixOS. It is early: the ideas are
 further along than the code.
 
 This repository holds its website, served at
-[tlonix.orangecat.ch](https://tlonix.orangecat.ch), and the distribution
+[tlonix.com](https://tlonix.com), and the distribution
 itself as far as it exists: version 0.1, a NixOS module and the sky wallpaper
 ([`docs/install.md`](docs/install.md) to install it, [`distro/`](distro/README.md)
 for how it is built and checked).
@@ -104,7 +104,7 @@ answers 404, `/account/loader.js` does nothing, and `/api/health` stays 200
 and says `"portal": "off"` or `"unconfigured"` (`lib/portal.ts`). OrangeCat
 has its own switch, `TLONIX_ORANGECAT=on`, and needs Tlonix's own OrangeCat
 client (`ORANGECAT_OAUTH_CLIENT_ID` and `_SECRET`; callback
-`https://tlonix.orangecat.ch/api/auth/oauth2/callback/orangecat`). Another
+`https://tlonix.com/api/auth/oauth2/callback/orangecat`). Another
 app's client in the shared environment is never used.
 
 ### The back office

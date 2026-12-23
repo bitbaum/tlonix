@@ -6,7 +6,7 @@
 export const SITE = {
   name: "Tlonix",
   /** Where it is served. APP_URL in the box env overrides it (lib/http.ts). */
-  url: "https://tlonix.orangecat.ch",
+  url: "https://tlonix.com",
   /** The guide's name on the site; a visitor may call it something else. */
   guide: "Virgil",
   /** The one accent, night and day (site/style.css --accent, --accent-ink). */
