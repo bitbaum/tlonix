@@ -569,6 +569,7 @@ in
 
       time.sleep(60)
       installed.screenshot("2-installed-desktop")
+      installed.fail("journalctl -b --no-pager | grep -E \"KCrash: Application '.?(plasmashell|kwin_wayland)|plasma-plasmashell.service: Main process exited, code=dumped\"")
       installed.shutdown()
     '';
   };

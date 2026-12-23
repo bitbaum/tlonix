@@ -898,6 +898,36 @@ in
               exec ${pkgs.kdePackages.plasma-workspace}/bin/plasmashell --no-respawn
             '')
           ];
+          # Should it fall three times in a minute, systemd stops trying, and
+          # a person would sit in front of a black screen. Then a plain one.
+          unitConfig.OnFailure = "tlonix-desktop-rescue.service";
+        };
+        # The plain desktop: Plasma's own shell and widgets, none of ours, in
+        # a layout made new each time. It says what it is. The next login
+        # tries Tlonix's own again.
+        systemd.user.services.tlonix-desktop-rescue = {
+          description = "A plain desktop, when Tlonix's own did not start";
+          partOf = [ "graphical-session.target" ];
+          conflicts = [ "plasma-plasmashell.service" ];
+          enableDefaultPath = false;
+          serviceConfig = {
+            Type = "dbus";
+            BusName = "org.kde.plasmashell";
+            Slice = "session.slice";
+            TimeoutSec = "40sec";
+            ExecStartPre = "${pkgs.coreutils}/bin/rm -f %E/plasma-${desktop.rescueId}-appletsrc";
+            ExecStart = "${pkgs.kdePackages.plasma-workspace}/bin/plasmashell --no-respawn --shell-plugin ${desktop.rescueId}";
+            ExecStartPost = "-${pkgs.writeShellScript "tlonix-desktop-rescue-says" ''
+              echo "Tlonix's own desktop did not start; this is the plain one."
+              for _ in $(${pkgs.coreutils}/bin/seq 20); do
+                ${pkgs.systemd}/bin/busctl --user call org.freedesktop.Notifications /org/freedesktop/Notifications org.freedesktop.Notifications Notify susssasa{sv}i \
+                  Tlonix 0 dialog-warning "This is a plain desktop" \
+                  "Tlonix's own did not start, so here is a plain one to go on with. Logging out and in tries again. If it stays like this, pick the version before in the list when the computer starts." \
+                  0 0 0 >/dev/null 2>&1 && break
+                ${pkgs.coreutils}/bin/sleep 1
+              done
+            ''}";
+          };
         };
         environment.etc =
           lib.mapAttrs' (

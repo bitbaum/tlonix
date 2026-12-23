@@ -442,7 +442,7 @@ async function serve() {
   const UPDATE_FILE = env.TLONIX_GUIDE_UPDATE_FILE || "/var/lib/tlonix/update/pending.json";
   const update = updateSource(() => readFile(UPDATE_FILE, "utf8"), () => realpath("/run/current-system"));
   const HELD_FILE = env.TLONIX_GUIDE_HELD_FILE || "/var/lib/tlonix/update/held.json";
-  const held = async () => readFile(HELD_FILE, "utf8").then((t) => heldOffer(JSON.parse(t)), () => []).catch(() => []);
+  const heldBack = async () => readFile(HELD_FILE, "utf8").then((t) => heldOffer(JSON.parse(t)), () => []).catch(() => []);
   const startUnit = (unit) =>
     new Promise((resolve, reject) =>
       spawn("systemctl", ["start", "--no-block", unit], { stdio: "ignore" })
@@ -451,7 +451,7 @@ async function serve() {
     );
   const toldUpdate = new Set();
   const lookForUpdate = async () => {
-    const [u] = [...(await update()), ...(await held())];
+    const [u] = [...(await update()), ...(await heldBack())];
     if (!u || toldUpdate.has(u.id)) return;
     toldUpdate.add(u.id);
     const how = env.TLONIX_GUIDE_SHORTCUT || "Meta+Space";
@@ -503,7 +503,7 @@ async function serve() {
       canTurnOnLocal: Boolean(env.TLONIX_GUIDE_SYSTEM_FILE && env.TLONIX_GUIDE_LOCAL_MODEL),
       welcome: !(await welcomed()),
     }),
-    "GET /api/offers": async () => ({ offers: [...(await update()), ...(await held()), ...(await offers()), ...setupOffer((await setup()).items), ...speechOffer(await speech.view()), ...appOffer(await system.installed())] }),
+    "GET /api/offers": async () => ({ offers: [...(await update()), ...(await heldBack()), ...(await offers()), ...setupOffer((await setup()).items), ...speechOffer(await speech.view()), ...appOffer(await system.installed())] }),
     // "Use it now": switch to the update already installed for the next
     // start. polkit lets the person at the machine start this one unit.
     "POST /api/update/apply": async () => {

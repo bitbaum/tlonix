@@ -348,6 +348,12 @@ The look, unless `tlonix.look.enable = false`:
   script inside KWin (`distro/pkgs/tiles`), with our keys instead of its own
   and without its icon installer, which writes into the home folder. A line
   of gold (`Edge.qml`) shows which window has the keyboard.
+- **A plain desktop, should ours not start** (`tlonix-desktop-rescue.service`):
+  when Tlonix's desktop falls three times in a minute, systemd stops trying,
+  and the screen would stay black. Then Plasma's own shell starts under the
+  name `com.tlonix.rescue`, with Plasma's widgets only and a layout made new
+  each time, and a notice says what it is. The person's panels are not
+  touched; the next login tries Tlonix's own again.
 - A warning at build time when the machine has no place to draw a sky for.
 - **Updates, every hour** (`tlonix-update.service`, unless
   `tlonix.updates.enable = false`): `nix flake update` in `/etc/nixos`, then
@@ -832,6 +838,7 @@ commands on the left are the ones to type on a machine that runs Tlonix; the
 | The screen locks, and the password opens it | `loginctl lock-session`, then `journalctl -b \| grep -e "built-in locker" -e "Path traversal"` prints nothing | `desktop` |
 | No Tlonix package installs into a folder that belongs to another package | `nix build github:bitbaum/tlonix#checks.x86_64-linux.own-folders && cat result` | `own-folders`, `desktop` |
 | Virgil runs as each person, opens once by himself, shows on Meta+Space (Toggle on D-Bus); a setting is tried live, undone exactly, kept in `~/.config/tlonix/settings.json` and listed in Recently | `systemctl --user status tlonix-guide`, `tlonix-guide try animationSpeed 0.5`, `tlonix-guide undo` | `becomes`, `desktop` |
+| The desktop starts six times in a row and never crashes; broken on purpose, a plain one starts in its place, says so, and leaves the panels alone | `systemctl --user status tlonix-desktop-rescue` | `desktop`, `becomes`, `image` |
 | Tiles: two windows share the screen, swap places by keyboard, and are free again | `tlonix-tiles status` | `desktop` |
 | The keys have one definition, no duplicate, and no unintended Plasma clash; Meta+Return opens the terminal and Meta+K opens the sheet with Virgil stopped, and Ctrl+. does not start him | `tlonix-keys list` | `keys`, `desktop` |
 | Virgil changes a real sound output and the power mode and puts them back; a resolution nobody keeps goes back by itself after 15 seconds, one confirmed stays | `tlonix-guide try resolution 1024x768`, `tlonix-guide confirm` | `desktop` |

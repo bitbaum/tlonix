@@ -972,10 +972,43 @@
               print(machine.succeed("journalctl -b --no-pager | grep -i 'sddm' | tail -40 | cut -c1-260 || true"))
               machine.screenshot("login-did-not-go-through")
 
-      with subtest("the desktop never crashed, not at the first login and not at the second"):
+      with subtest("the desktop starts six times in a row and stays up each time"):
+          # What depends on which part answers first goes well once and badly
+          # the next time: one start proves little.
+          for n in range(6):
+              machine.succeed("${asAlice "systemctl --user reset-failed plasma-plasmashell.service; systemctl --user restart plasma-plasmashell.service"}")
+              machine.wait_until_succeeds("${asAlice "busctl --user status org.kde.plasmashell"} >/dev/null", timeout=60)
+              machine.sleep(6)
+              machine.succeed("${asAlice "systemctl --user is-active plasma-plasmashell.service"}")
+          machine.screenshot("started-six-times")
+
+      with subtest("the desktop never crashed, not at the first login and not at any later start"):
           print(machine.succeed("coredumpctl list --no-pager 2>/dev/null | tail -20 || true"))
-          machine.fail("journalctl -b --no-pager | grep -E \"KCrash: Application '.?plasmashell|plasma-plasmashell.service: (Main process exited, code=dumped|Start request repeated)\"")
+          machine.fail("journalctl -b --no-pager | grep -E \"KCrash: Application '.?(plasmashell|kwin_wayland)|plasma-plasmashell.service: (Main process exited, code=dumped|Start request repeated)\"")
+          machine.fail("${asAlice "systemctl --user is-active tlonix-desktop-rescue.service"}")
           # A race, so also the cause: Plasma's menu gives this only once it was looked at.
           machine.fail("grep -rq 'favoritesModel: root.programs.systemFavoritesModel' /run/current-system/sw/share/plasma/plasmoids/com.tlonix.launcher")
+
+      with subtest("should Tlonix's desktop not start, a plain one does, says so, and leaves the person's panels alone"):
+          panels = "/home/alice/.config/plasma-com.tlonix.shell-appletsrc"
+          before = machine.succeed(f"sha256sum {panels}")
+          # Broken on purpose: it cannot start, and falls three times.
+          machine.succeed("${asAlice "mkdir -p $XDG_RUNTIME_DIR/systemd/user/plasma-plasmashell.service.d && printf \"[Service]\\nExecStartPre=/run/current-system/sw/bin/false\\n\" > $XDG_RUNTIME_DIR/systemd/user/plasma-plasmashell.service.d/broken.conf && systemctl --user daemon-reload"}")
+          machine.succeed("${asAlice "systemctl --user reset-failed plasma-plasmashell.service; systemctl --user kill -s KILL plasma-plasmashell.service"}")
+          machine.wait_until_succeeds("${asAlice "systemctl --user is-active tlonix-desktop-rescue.service"}", timeout=120)
+          machine.succeed("pgrep -u alice -fa plasmashell | grep -q -- '--shell-plugin com.tlonix.rescue'")
+          machine.wait_until_succeeds("journalctl -b --no-pager | grep -q 'this is the plain one'", timeout=60)
+          machine.sleep(12)
+          machine.screenshot("plain-desktop")
+          machine.succeed("grep -q '^plugin=org.kde.plasma.kickoff$' /home/alice/.config/plasma-com.tlonix.rescue-appletsrc")
+          machine.fail("grep -q '^plugin=com.tlonix' /home/alice/.config/plasma-com.tlonix.rescue-appletsrc")
+          # Mended, Tlonix's own is back with every panel as it was.
+          machine.succeed("${asAlice "rm $XDG_RUNTIME_DIR/systemd/user/plasma-plasmashell.service.d/broken.conf && systemctl --user daemon-reload && systemctl --user reset-failed plasma-plasmashell.service; systemctl --user start plasma-plasmashell.service"}")
+          machine.wait_until_fails("${asAlice "systemctl --user is-active tlonix-desktop-rescue.service"}", timeout=60)
+          machine.succeed("${asAlice "systemctl --user is-active plasma-plasmashell.service"}")
+          machine.succeed("${asAlice "kreadconfig6 --file plasmashellrc --group Shell --key ShellPackage"} | grep -qx com.tlonix.shell")
+          machine.sleep(8)
+          assert before == machine.succeed(f"sha256sum {panels}"), "the person's panels changed"
+          machine.screenshot("own-desktop-again")
     '';
 }

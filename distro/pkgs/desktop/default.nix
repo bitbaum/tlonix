@@ -67,6 +67,7 @@ runCommand "tlonix-desktop-${sky.version}"
     passthru = {
       lookAndFeelId = "com.tlonix.desktop";
       shellId = "com.tlonix.shell";
+      rescueId = "com.tlonix.rescue";
       loginTheme = "com.tlonix.login";
       iconTheme = "tlonix";
       style = "com.tlonix.glass";
@@ -106,6 +107,18 @@ runCommand "tlonix-desktop-${sky.version}"
     cp ${./updates}/*.js $shell/contents/updates/
     grep -q 'Face {' $shell/contents/lockscreen/LockScreen.qml
     test -z "$(find $shell -type l)"
+
+    # A plain shell for the day ours does not start (the module starts it
+    # then): Plasma's, untouched, under a name of its own, so that it never
+    # reads the panels of ours, which may be what fell.
+    rescue=$out/share/plasma/shells/com.tlonix.rescue
+    mkdir -p $rescue
+    cp -rL $stockShell/. $rescue/
+    chmod -R u+w $rescue
+    sed -i 's/"Id": "org.kde.plasma.desktop"/"Id": "com.tlonix.rescue"/' $rescue/metadata.json
+    grep -q '"Id": "com.tlonix.rescue"' $rescue/metadata.json
+    test -z "$(find $rescue -type l)"
+    ! grep -q 'addWidget("com\.tlonix' $laf/contents/layouts/com.tlonix.rescue-layout.js
 
     # The launcher and the notices, each with the pieces they share with the
     # locked screen beside them (Plasma lets a widget read only its own folder).
