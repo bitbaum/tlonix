@@ -169,7 +169,8 @@ let
 
   # Plasma's programs under names that say what they are ("Files", not
   # "Dolphin"), and what nobody asked for by name out of the menu: a second
-  # and third terminal, a viewer of crashes, a second text editor. All of it
+  # and third terminal, a viewer of crashes, a second text editor, the menu's
+  # own editor. All of it
   # still starts by its command.
   plainNames =
     let
@@ -187,13 +188,26 @@ let
           konsole
           khelpcenter
           drkonqi
+          kmenuedit
+          kwalletmanager
+          kinfocenter
         ]
+        ++ [ pkgs.cups ]
+        ++ lib.optional config.programs.kdeconnect.enable config.programs.kdeconnect.package
       );
       hide = [
         "org.kde.konsole"
         "org.kde.kwrite"
         "org.kde.khelpcenter"
         "org.kde.drkonqi.coredump.gui"
+        # Tools for the desktop itself, each also a page of System Settings or
+        # a right click; and a link to a printing service that may not be on.
+        "org.kde.kmenuedit"
+        "org.kde.kwalletmanager"
+        "org.kde.kinfocenter"
+        "cups"
+        "org.kde.kdeconnect.sms"
+        "org.kde.kdeconnect.nonplasma"
         "kitty"
         "dev.zellij.Zellij"
         "com.mitchellh.ghostty"
@@ -411,6 +425,20 @@ in
         often as it is asked for, Calm where it does not, Still where there
         is no graphics card. Each person can change it in the wallpaper's
         settings, by `tlonix-sky look calm`, or by asking Virgil.
+      '';
+    };
+
+    printing.enable = lib.mkOption {
+      type = lib.types.bool;
+      default = systemSettings.printing or false;
+      defaultText = lib.literalExpression "true once Virgil's question about printers was approved";
+      description = ''
+        Print over the network. Off until somebody says yes, because finding
+        a printer means asking the local network which ones are there (mDNS).
+        Current printers need no driver. The computer itself announces
+        nothing and shares no printer. For a current printer on a USB cable
+        add `services.ipp-usb.enable = true;`: the computer then also
+        announces its name to the network.
       '';
     };
 
@@ -968,6 +996,27 @@ in
             TLONIX_GUIDE_VOICE_CLOUD_KEY_FILE = cfg.guide.voice.cloud.keyFile;
           };
         };
+      })
+
+      # ── printing, after a yes ───────────────────────────────────────────
+      (lib.mkIf cfg.printing.enable {
+        services.printing.enable = lib.mkDefault true;
+        # This one version finds a printer and cannot print on it. Their own fix,
+        # until NixOS has the next version; then this is nothing.
+        services.printing.package = lib.mkIf (pkgs.cups.version == "2.4.20") (
+          lib.mkDefault (
+            pkgs.cups.overrideAttrs (old: {
+              patches = (old.patches or [ ]) ++ [ ../patches/cups-2.4.20-temporary-queues.patch ];
+            })
+          )
+        );
+        # CUPS finds driverless printers itself when a program asks. The old
+        # helper that listens for them all day has had holes and stays off.
+        services.printing.browsed.enable = lib.mkDefault false;
+        services.avahi.enable = lib.mkDefault true;
+        services.avahi.nssmdns4 = lib.mkDefault true;
+        # Not services.ipp-usb, for current printers on a USB cable: with it
+        # the computer announces its name and address to the network.
       })
 
       # ── the battery's charge limit, chosen in Virgil and approved ───────

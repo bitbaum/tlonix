@@ -33,6 +33,8 @@ for (let screen = 0; screen < screenCount; screen++) {
     ]);
 
     panel.addWidget("org.kde.plasma.marginsseparator");
+    // What plays, with the hand on it; not there when nothing does.
+    panel.addWidget("com.tlonix.playing");
     // (Plasma's own notices are in every new tray unless the tray knows them
     // already. Ours are there instead: com.tlonix.notices.)
     const tray = panel.addWidget("org.kde.plasma.systemtray");

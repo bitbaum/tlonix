@@ -196,6 +196,7 @@ only.
 | `tlonix.sky.location` | `null` | `{ latitude = 38.7; longitude = -9.1; }`, used rounded to 0.1 degree. `null`: the city your time zone is named after. |
 | `tlonix.sky.weather.enable` | `true` | The sky shows the real weather (see the ledger). `false` switches that call off. |
 | `tlonix.sky.look` | `"auto"` | How much of the wallpaper moves, where a person has not chosen: `"full"`, `"calm"`, `"still"`, or `"auto"` (the wallpaper measures the computer and chooses). See "Three looks". |
+| `tlonix.printing.enable` | `false` | Print over the network, with no driver for current printers. (On a USB cable: add `services.ipp-usb.enable = true;`, with which the computer also announces its name to the network.) Off until a yes, because finding a printer asks the local network (see the ledger). Virgil asks when you say "print"; the yes is `"printing": true` in `tlonix.json`. |
 | `tlonix.ai.local.enable` | `false` | Runs Ollama with `tlonix.ai.local.model`, for Virgil's wishes in your own words. The model is downloaded once, when the system switches. Virgil's "Turn on" sets it in `tlonix.json`. |
 | `tlonix.ai.local.model` | a 1.5B-parameter model that can call tools | For wishes neither a setting nor a mood catches. On a four-core laptop from 2021 under its everyday load: a change in 6 to 11 seconds, after reading Virgil's instructions once at start (most of a minute); about half such wishes found nothing to change. About a gigabyte on disk. It stays loaded while the computer is on mains power, and ten minutes after the last wish on battery. |
 | `tlonix.updates.enable` | `true` | Keeps the machine current by itself: every hour the flake's inputs are updated and, if anything changed, the machine is built in the background and used from the next start (or at once, with "Use it now" in Virgil). Skips a metered connection and a laptop on battery. `false` leaves updating to you. |
@@ -256,6 +257,9 @@ The look, unless `tlonix.look.enable = false`:
   type in. Letters find programs, settings, recent files and sums; a sentence
   goes to Virgil (`tlonix-guide ask TEXT` does the same from a terminal).
   Nothing typed there is sent to a search engine.
+  What was open last stands on the first page as "Lately", up to six files;
+  Plasma keeps that list on this computer only, and System Settings, Recent
+  Files, stops or forgets it.
   An app that is not here but that Virgil knows (`guide/apps.json`: "telegram",
   "word", "photoshop") is offered as "Get …"; it opens his card with the ways
   to have it, with no AI model, and nothing is installed before a yes.
@@ -264,7 +268,8 @@ The look, unless `tlonix.look.enable = false`:
   other languages, the program's own translated kind. Dolphin, Gwenview and
   the rest are found by their own names too. Out of the menu, but still there
   as commands: Konsole, kitty and Zellij (Terminal is one of them), KWrite, the
-  crash viewer, KDE's help center. (`distro/pkgs/names/plain-names.py`)
+  crash viewer, KDE's help center, the menu's editor, the wallet manager, the
+  info center (System Settings, About this System). (`distro/pkgs/names/plain-names.py`)
 - **A film and a sum**: a video player (Haruna, which also opens video files)
   and a calculator (KCalc). `tlonix.basics = [ ];` leaves them out, or list
   others.
@@ -274,6 +279,12 @@ The look, unless `tlonix.look.enable = false`:
   the upper right, with their buttons and a line to answer in; kept in the
   tray afterwards; quiet for an hour, until morning, or until you say so. The
   rules per program are still in System Settings, Notifications.
+- **What plays** (`com.tlonix.playing`): its name in the bar, with pause beside
+  it; a click opens a small window with back, next, how far it is, and the way
+  to the program. It works for every program that tells the desktop what it
+  plays (MPRIS): a browser too. With nothing playing it is not there. It asks
+  nobody on the network for anything, so a cover that is only on the network
+  is not shown.
 - **The on-screen displays**: the volume, the light and the like on one line of
   glass, the Moon on it fuller the more there is.
 - **The idle screen**: after five minutes without a hand on the computer, the
@@ -499,6 +510,12 @@ The Listening Room, when you play something:
 
 Its window shows the website's music page from the machine's own disk, served
 on `127.0.0.1` to itself. A link to the website opens in your browser.
+
+Printing, after a yes (`tlonix.printing.enable`, off by default):
+
+| Who | Calls | When | Sends | Off switch |
+| --- | --- | --- | --- | --- |
+| CUPS and Avahi | The local network only (mDNS, `224.0.0.251` port 5353), then the printer you chose | When a program opens its print window or you look for printers; then when you print | "Which printers are here?", without a name; then the pages, to the printer | `tlonix.printing.enable = false`, or `"printing": false` in `tlonix.json` |
 
 That is the whole list. The Sun, the Moon, the stars and the place are
 computed on the machine. `tlonix-look` and the installer open no connection.
@@ -750,6 +767,7 @@ commands on the left are the ones to type on a machine that runs Tlonix; the
 | A scheme chosen by hand is left alone | choose one, then `tlonix-look` | `desktop` |
 | Nobody is trusted but root | `nix config show trusted-users` | `desktop`, `options` |
 | The location service and the firmware updater are not there | `systemctl list-unit-files \| grep -E "geoclue\|fwupd"` prints nothing | `desktop`, `options` |
+| After a yes a printer on the network is found and prints; the computer announces nothing; before the yes there is none of it | `lpstat -e` | `printing`, `options` |
 | One network call, to one address | `nix build github:bitbaum/tlonix#checks.x86_64-linux.ledger && cat result` | `ledger` |
 | A place is rounded to 0.1 degree; no place, no sky | | `options`, `look`, `preview` |
 | The Sun and the Moon are where an ephemeris says | `nix build github:bitbaum/tlonix#checks.x86_64-linux.astro && cat result` | `astro` |

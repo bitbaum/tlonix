@@ -132,8 +132,7 @@ Repo-only notes live below this line.
   the wallpaper's `molecules.js`. Change a World where it is written, sync,
   and let the `worlds` and `preview` checks judge.
 - **One push, one run.** `.github/workflows/checks.yml` calls every check;
-  never give another workflow a `pull_request` or `push` trigger (only
-  `deploy.yml` has one, for main; above 500
+  never give another workflow a `pull_request` or `push` trigger (above 500
   runs a day the whole organisation's Actions go off). Collect the work,
   commit locally, push once. Keep the pull request a draft while it changes:
   a draft gets the checks of a few minutes. `gh pr ready` starts the virtual
