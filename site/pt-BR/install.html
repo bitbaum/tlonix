@@ -161,7 +161,7 @@ tlonix.enable = true;                         # in your configuration</code></pr
       <p>Tudo opcional; cada um tem uma linha comentada em <code>flake.nix</code>.</p>
       <ul class="inst-opts">
         <li><code>tlonix.sky.location = { latitude = 38.7; longitude = -9.1; };</code> diz onde fica o céu. Sem isso, o lugar é a cidade que dá nome ao seu fuso horário. Ele é usado arredondado a 0,1 grau, uma célula de cerca de onze quilômetros de largura, por mais exato que você o escreva.</li>
-        <li><code>tlonix.sky.weather.enable = false;</code> desliga o tempo, uma das duas chamadas de rede que o <span data-os></span> faz.</li>
+        <li><code>tlonix.sky.weather.enable = false;</code> desliga o tempo: uma das duas chamadas de rede que <span data-os></span> faz.</li>
         <li><code>tlonix.look.enable = false;</code> mantém a sua própria área de trabalho e usa só as configurações básicas.</li>
         <li><code>tlonix.ai.local.enable = true;</code> roda um modelo de linguagem na sua própria máquina (Ollama), para os desejos que você diz ao Virgil com as suas próprias palavras. Desligado por padrão; ativar isso baixa o modelo, de cerca de um gigabyte, uma vez.</li>
         <li><code>tlonix.guide.enable = false;</code> remove o Virgil.</li>
@@ -218,16 +218,16 @@ systemctl --user list-timers tlonix-look.timer</code></pre></div><p>O primeiro i
   </div>
 </section>
 
-<section id="network" aria-labelledby="network-title" data-index="A única chamada de rede">
+<section id="network" aria-labelledby="network-title" data-index="Chamadas de rede">
   <div class="wrap">
-    <div class="sh reveal"><span class="n">08</span><span class="t">Network calls</span><span class="rule"></span></div>
-    <h2 class="title reveal" id="network-title">O tempo e as atualizações, <span class="soft">e nada mais.</span></h2>
-    <p class="intro">Enquanto o céu é mostrado, ele pede o tempo a <code>api.open-meteo.com</code> a cada 15 minutos, enviando o seu lugar arredondado a 0,1 grau. Como em qualquer conexão, esse servidor vê o endereço de onde vem a requisição. A cada hora a máquina também se mantém atualizada: pede ao GitHub o NixOS e o Tlonix mais recentes, baixa o que mudou de cache.nixos.org, constrói a nova versão em segundo plano para o próximo início, ou para já se você disser "Usar agora" ao Virgil (só na tomada e sem conexão limitada; tlonix.updates.enable = false; desliga isso). São as duas únicas chamadas de rede no próprio código do <span data-os></span> (o módulo, o papel de parede, o trocador de cores e o instalador); o próprio NixOS ainda acerta o relógio pela rede, o Nix baixa o que você pede para ele construir, e os seus programas fazem as suas próprias conexões. O Sol, a Lua e as estrelas são calculados na sua máquina. Desligue o tempo com <code>tlonix.sky.weather.enable = false;</code> ou com “Mostrar o tempo real” nas configurações do papel de parede.</p>
+    <div class="sh reveal"><span class="n">08</span><span class="t">Chamadas de rede</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="network-title">O tempo e as atualizações, <span class="soft">e mais nada.</span></h2>
+    <p class="intro">Enquanto o céu está à mostra, ele pede o tempo a <code>api.open-meteo.com</code> a cada 15 minutos, enviando o seu lugar arredondado a 0,1 grau. Como em qualquer conexão, esse servidor vê o endereço de onde vem o pedido. A cada hora a máquina também se mantém atual: pergunta ao GitHub pelo NixOS e pelo <span data-os></span> mais novos, baixa de <code>cache.nixos.org</code> o que mudou e constrói a nova versão em segundo plano para a próxima inicialização, ou para quando você disser “Use it now” ao Virgil (só na tomada e em conexão sem limite; <code>tlonix.updates.enable = false;</code> interrompe). São as únicas duas chamadas de rede no código próprio de <span data-os></span> (o módulo, o papel de parede, a troca de cores e o instalador); o NixOS continua acertando o relógio pela rede, o Nix baixa o que você pede para construir e os seus programas fazem as próprias conexões. O Sol, a Lua e as estrelas são calculados na sua máquina. Desligue o tempo com <code>tlonix.sky.weather.enable = false;</code> ou com “Show the real weather” nos ajustes do papel de parede. A Sala de escuta pede uma gravação ao nosso site na primeira vez que você a toca, e a guarda no seu disco.</p>
     <p class="intro">Duas coisas que um NixOS puro com Plasma liga ficam desligadas, porque usam a rede sem pedir a cada vez: o serviço de localização (<code>services.geoclue2</code>) e o atualizador de firmware (<code>services.fwupd</code>). Para atualizações de firmware de dentro do sistema, acrescente <code>services.fwupd.enable = true;</code>.</p>
     <div class="cmd"><button type="button" class="cmd-copy">Copiar</button><pre><code>nix build github:bitbaum/tlonix#<wbr>checks.x86_64-linux.ledger
 cat result
 systemctl list-unit-files | grep -E "geoclue|fwupd"</code></pre></div>
-    <p class="inst-note">Os dois primeiros listam cada endereço no próprio código do <span data-os></span> e cada lugar dos seus programas que abre uma conexão: há um, o tempo. As atualizações são o serviço de sistema tlonix-update. O terceiro não imprime nada.</p>
+    <p class="inst-note">As duas primeiras listam cada endereço no código próprio de <span data-os></span> e cada lugar dos seus programas que abre uma conexão: há um, o tempo. As atualizações são o serviço de sistema tlonix-update. A terceira não imprime nada.</p>
   </div>
 </section>
 

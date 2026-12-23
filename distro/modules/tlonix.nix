@@ -160,6 +160,9 @@ let
     ];
   };
 
+  # The Listening Room: a program with its own window, not a page in a browser.
+  music = pkgs.callPackage ../../music/nix/package.nix { };
+
   # Plasma's programs under names that say what they are ("Files", not
   # "Dolphin"), and what nobody asked for by name out of the menu: a second
   # and third terminal, a viewer of crashes, a second text editor. All of it
@@ -202,22 +205,12 @@ let
       ''
     );
 
-  musicLauncher = pkgs.writeShellScriptBin "tlonix-music" ''
-    url="https://tlonix.orangecat.ch/music.html"
-    for browser in chromium google-chrome brave vivaldi; do
-      if command -v "$browser" >/dev/null 2>&1; then
-        exec "$browser" --app="$url" "$@"
-      fi
-    done
-    exec ${pkgs.xdg-utils}/bin/xdg-open "$url"
-  '';
-
   musicDesktopItem = pkgs.makeDesktopItem {
     name = "tlonix-music";
     desktopName = "Listening Room";
     genericName = "Tlonix music";
-    comment = "Open the Tlonix Listening Room";
-    exec = lib.getExe musicLauncher;
+    comment = "Say what you feel and hear it";
+    exec = lib.getExe music;
     icon = "tlonix-music";
     categories = [
       "AudioVideo"
@@ -703,14 +696,14 @@ in
           your zone (for example "Europe/Lisbon"), or tlonix.sky.location.
         '';
 
-        # The wallpaper, the colour schemes, the desktop, the Listening Room
-        # launcher, and the configured terminal; all found through /run/current-system/sw.
+        # The wallpaper, the colour schemes, the desktop, the Listening Room,
+        # and the configured terminal; all found through /run/current-system/sw.
         environment.systemPackages = [
           sky
           look
           desktop
           terminalDesktopItem
-          musicLauncher
+          music
           musicDesktopItem
           plainNames
         ]

@@ -5,14 +5,27 @@
   "Morning",
   "Deep"
  ],
+ "vibes": [
+  "Passionate",
+  "Psychedelic",
+  "Dreamlike",
+  "Melancholic",
+  "Tender",
+  "Serene",
+  "Sacred",
+  "Vast",
+  "Dark",
+  "Playful"
+ ],
  "genres": [
   "Classical",
-  "Ambient",
   "Piano",
-  "Jazz",
-  "Electronic",
+  "Opera",
+  "Choral",
   "Early music",
-  "World"
+  "World",
+  "Ambient",
+  "Electronic"
  ],
  "regions": [
   "Europe",
@@ -40,7 +53,7 @@
   "Contemporary",
   "Traditional"
  ],
- "processing": "Every file here was changed in the same way: re-encoded to MP3 (LAME VBR, 44.1 kHz stereo; measured averages between 41 and 119 kb/s, most between 75 and 100), metadata removed, leading and trailing silence trimmed, loudness evened out (EBU R128, -20 LUFS, true peak at most -1.4 dBTP), a 1.5 s fade-in and a 3.5 s fade-out added.",
+ "processing": "Every file here was changed in the same way: re-encoded to MP3 (LAME VBR, 44.1 kHz stereo; measured averages between 41 and 119 kb/s, most between 75 and 100), metadata removed, leading and trailing silence trimmed (and applause after the music, where a credit says so), loudness evened out (EBU R128, -20 LUFS, true peak at most -1.4 dBTP), a 1.5 s fade-in and a 3.5 s fade-out added.",
  "tracks": [
   {
    "id": "bach-goldberg-aria",
@@ -56,6 +69,10 @@
    "checked": "2026-12-18",
    "seconds": 298,
    "mood": "Morning",
+   "vibes": [
+    "Serene",
+    "Tender"
+   ],
    "genres": [
     "Piano",
     "Classical"
@@ -90,6 +107,11 @@
    "checked": "2026-12-18",
    "seconds": 181,
    "mood": "Rain",
+   "vibes": [
+    "Serene",
+    "Melancholic",
+    "Dreamlike"
+   ],
    "genres": [
     "Piano",
     "Classical"
@@ -123,6 +145,10 @@
    "checked": "2026-12-18",
    "seconds": 270,
    "mood": "Night",
+   "vibes": [
+    "Tender",
+    "Dreamlike"
+   ],
    "genres": [
     "Piano",
     "Classical"
@@ -156,6 +182,10 @@
    "checked": "2026-12-18",
    "seconds": 303,
    "mood": "Night",
+   "vibes": [
+    "Dreamlike",
+    "Tender"
+   ],
    "genres": [
     "Piano",
     "Classical"
@@ -189,6 +219,9 @@
    "checked": "2026-12-18",
    "seconds": 162,
    "mood": "Morning",
+   "vibes": [
+    "Serene"
+   ],
    "genres": [
     "Piano",
     "Classical"
@@ -221,6 +254,11 @@
    "checked": "2026-12-18",
    "seconds": 218,
    "mood": "Night",
+   "vibes": [
+    "Melancholic",
+    "Psychedelic",
+    "Dreamlike"
+   ],
    "genres": [
     "Piano",
     "Classical"
@@ -253,6 +291,10 @@
    "checked": "2026-12-18",
    "seconds": 321,
    "mood": "Deep",
+   "vibes": [
+    "Melancholic",
+    "Sacred"
+   ],
    "genres": [
     "Piano",
     "Classical"
@@ -285,6 +327,10 @@
    "checked": "2026-12-18",
    "seconds": 291,
    "mood": "Morning",
+   "vibes": [
+    "Dreamlike",
+    "Playful"
+   ],
    "genres": [
     "Piano",
     "Classical"
@@ -318,6 +364,10 @@
    "checked": "2026-12-18",
    "seconds": 254,
    "mood": "Rain",
+   "vibes": [
+    "Tender",
+    "Serene"
+   ],
    "genres": [
     "Piano",
     "Classical"
@@ -351,6 +401,10 @@
    "checked": "2026-12-18",
    "seconds": 273,
    "mood": "Deep",
+   "vibes": [
+    "Melancholic",
+    "Dark"
+   ],
    "genres": [
     "Piano",
     "Classical"
@@ -384,6 +438,10 @@
    "checked": "2026-12-18",
    "seconds": 235,
    "mood": "Night",
+   "vibes": [
+    "Melancholic",
+    "Dark"
+   ],
    "genres": [
     "Piano",
     "Classical"
@@ -417,6 +475,11 @@
    "checked": "2026-12-18",
    "seconds": 238,
    "mood": "Night",
+   "vibes": [
+    "Melancholic",
+    "Passionate",
+    "Dark"
+   ],
    "genres": [
     "Piano",
     "Classical"
@@ -450,6 +513,10 @@
    "checked": "2026-12-18",
    "seconds": 270,
    "mood": "Night",
+   "vibes": [
+    "Melancholic",
+    "Passionate"
+   ],
    "genres": [
     "Piano",
     "Classical"
@@ -483,6 +550,11 @@
    "checked": "2026-12-18",
    "seconds": 345,
    "mood": "Deep",
+   "vibes": [
+    "Dark",
+    "Passionate",
+    "Dreamlike"
+   ],
    "genres": [
     "Piano",
     "Classical"
@@ -517,6 +589,10 @@
    "checked": "2026-12-18",
    "seconds": 222,
    "mood": "Rain",
+   "vibes": [
+    "Melancholic",
+    "Passionate"
+   ],
    "genres": [
     "Piano",
     "Classical"
@@ -549,6 +625,10 @@
    "checked": "2026-12-18",
    "seconds": 264,
    "mood": "Rain",
+   "vibes": [
+    "Melancholic",
+    "Dark"
+   ],
    "genres": [
     "Piano",
     "Classical"
@@ -582,6 +662,11 @@
    "checked": "2026-12-18",
    "seconds": 325,
    "mood": "Deep",
+   "vibes": [
+    "Dreamlike",
+    "Vast",
+    "Psychedelic"
+   ],
    "genres": [
     "Piano",
     "Classical"
@@ -616,6 +701,11 @@
    "checked": "2026-12-18",
    "seconds": 290,
    "mood": "Morning",
+   "vibes": [
+    "Dreamlike",
+    "Sacred",
+    "Serene"
+   ],
    "genres": [
     "Classical"
    ],
@@ -650,6 +740,10 @@
    "checked": "2026-12-18",
    "seconds": 228,
    "mood": "Morning",
+   "vibes": [
+    "Serene",
+    "Vast"
+   ],
    "genres": [
     "Classical"
    ],
@@ -683,6 +777,10 @@
    "checked": "2026-12-18",
    "seconds": 317,
    "mood": "Rain",
+   "vibes": [
+    "Melancholic",
+    "Tender"
+   ],
    "genres": [
     "Classical"
    ],
@@ -715,6 +813,10 @@
    "checked": "2026-12-18",
    "seconds": 289,
    "mood": "Morning",
+   "vibes": [
+    "Tender",
+    "Serene"
+   ],
    "genres": [
     "Piano",
     "Classical"
@@ -748,6 +850,11 @@
    "checked": "2026-12-18",
    "seconds": 405,
    "mood": "Deep",
+   "vibes": [
+    "Sacred",
+    "Passionate",
+    "Vast"
+   ],
    "genres": [
     "Classical"
    ],
@@ -779,6 +886,10 @@
    "checked": "2026-12-18",
    "seconds": 181,
    "mood": "Night",
+   "vibes": [
+    "Serene",
+    "Dreamlike"
+   ],
    "genres": [
     "Ambient"
    ],
@@ -811,6 +922,10 @@
    "checked": "2026-12-18",
    "seconds": 306,
    "mood": "Night",
+   "vibes": [
+    "Vast",
+    "Passionate"
+   ],
    "genres": [
     "Ambient"
    ],
@@ -843,6 +958,10 @@
    "checked": "2026-12-18",
    "seconds": 438,
    "mood": "Deep",
+   "vibes": [
+    "Dark",
+    "Vast"
+   ],
    "genres": [
     "Ambient"
    ],
@@ -875,6 +994,10 @@
    "checked": "2026-12-18",
    "seconds": 269,
    "mood": "Rain",
+   "vibes": [
+    "Tender",
+    "Dreamlike"
+   ],
    "genres": [
     "Ambient"
    ],
@@ -907,6 +1030,10 @@
    "checked": "2026-12-18",
    "seconds": 335,
    "mood": "Rain",
+   "vibes": [
+    "Melancholic",
+    "Vast"
+   ],
    "genres": [
     "Ambient"
    ],
@@ -939,6 +1066,10 @@
    "checked": "2026-12-18",
    "seconds": 389,
    "mood": "Morning",
+   "vibes": [
+    "Vast",
+    "Dreamlike"
+   ],
    "genres": [
     "Ambient"
    ],
@@ -971,6 +1102,10 @@
    "checked": "2026-12-18",
    "seconds": 417,
    "mood": "Morning",
+   "vibes": [
+    "Vast",
+    "Sacred"
+   ],
    "genres": [
     "Ambient"
    ],
@@ -1003,6 +1138,10 @@
    "checked": "2026-12-18",
    "seconds": 335,
    "mood": "Deep",
+   "vibes": [
+    "Dreamlike",
+    "Serene"
+   ],
    "genres": [
     "Ambient",
     "Electronic"
@@ -1035,6 +1174,10 @@
    "checked": "2026-12-18",
    "seconds": 174,
    "mood": "Night",
+   "vibes": [
+    "Dreamlike",
+    "Melancholic"
+   ],
    "genres": [
     "Ambient",
     "Electronic"
@@ -1067,6 +1210,10 @@
    "checked": "2026-12-18",
    "seconds": 177,
    "mood": "Deep",
+   "vibes": [
+    "Dreamlike",
+    "Vast"
+   ],
    "genres": [
     "Ambient",
     "Electronic"
@@ -1099,6 +1246,10 @@
    "checked": "2026-12-18",
    "seconds": 296,
    "mood": "Morning",
+   "vibes": [
+    "Dreamlike",
+    "Playful"
+   ],
    "genres": [
     "Electronic",
     "Ambient"
@@ -1131,6 +1282,10 @@
    "checked": "2026-12-18",
    "seconds": 240,
    "mood": "Rain",
+   "vibes": [
+    "Serene",
+    "Dreamlike"
+   ],
    "genres": [
     "Electronic",
     "Ambient"
@@ -1164,8 +1319,15 @@
    "checked": "2026-12-18",
    "seconds": 175,
    "mood": "Night",
+   "vibes": [
+    "Passionate",
+    "Sacred",
+    "Dark",
+    "Psychedelic"
+   ],
    "genres": [
-    "Early music"
+    "Early music",
+    "Choral"
    ],
    "region": "Europe",
    "era": "Renaissance",
@@ -1196,8 +1358,15 @@
    "checked": "2026-12-18",
    "seconds": 160,
    "mood": "Deep",
+   "vibes": [
+    "Passionate",
+    "Sacred",
+    "Dark",
+    "Psychedelic"
+   ],
    "genres": [
-    "Early music"
+    "Early music",
+    "Choral"
    ],
    "region": "Europe",
    "era": "Renaissance",
@@ -1228,8 +1397,15 @@
    "checked": "2026-12-18",
    "seconds": 120,
    "mood": "Rain",
+   "vibes": [
+    "Passionate",
+    "Sacred",
+    "Dark",
+    "Psychedelic"
+   ],
    "genres": [
-    "Early music"
+    "Early music",
+    "Choral"
    ],
    "region": "Europe",
    "era": "Renaissance",
@@ -1260,8 +1436,15 @@
    "checked": "2026-12-18",
    "seconds": 225,
    "mood": "Deep",
+   "vibes": [
+    "Passionate",
+    "Sacred",
+    "Dark",
+    "Psychedelic"
+   ],
    "genres": [
-    "Early music"
+    "Early music",
+    "Choral"
    ],
    "region": "Europe",
    "era": "Renaissance",
@@ -1279,39 +1462,6 @@
    ]
   },
   {
-   "id": "hildegard-o-frondens-virga",
-   "title": "O frondens virga",
-   "work": "\"O frondens virga\" (antiphon)",
-   "composer": "Hildegard von Bingen",
-   "performer": "Makemi",
-   "licence": {
-    "id": "CC BY-SA 3.0",
-    "url": "https://creativecommons.org/licenses/by-sa/3.0/"
-   },
-   "source": "https://commons.wikimedia.org/wiki/File:O_frondens.ogg",
-   "checked": "2026-12-18",
-   "seconds": 92,
-   "mood": "Morning",
-   "genres": [
-    "Early music"
-   ],
-   "region": "Europe",
-   "era": "Medieval",
-   "instruments": [
-    "voice"
-   ],
-   "vocals": true,
-   "loudness": {
-    "lufs": -19.9,
-    "truePeak": -1.7
-   },
-   "notes": [
-    "Sung live by Makemi (Wikimedia Commons user)",
-    "Licence: CC BY-SA 3.0 (performance; also GFDL); composition public domain",
-    "Note: the applause at the end of the recording was cut."
-   ]
-  },
-  {
    "id": "tallis-lamentations-1",
    "title": "Lamentations of Jeremiah I",
    "work": "Lamentations of Jeremiah I (\"Incipit lamentatio\")",
@@ -1325,8 +1475,14 @@
    "checked": "2026-12-18",
    "seconds": 532,
    "mood": "Deep",
+   "vibes": [
+    "Sacred",
+    "Melancholic",
+    "Vast"
+   ],
    "genres": [
-    "Early music"
+    "Early music",
+    "Choral"
    ],
    "region": "Europe",
    "era": "Renaissance",
@@ -1357,8 +1513,14 @@
    "checked": "2026-12-18",
    "seconds": 281,
    "mood": "Night",
+   "vibes": [
+    "Sacred",
+    "Melancholic",
+    "Passionate"
+   ],
    "genres": [
-    "Early music"
+    "Early music",
+    "Choral"
    ],
    "region": "Europe",
    "era": "Renaissance",
@@ -1388,6 +1550,11 @@
    "checked": "2026-12-18",
    "seconds": 163,
    "mood": "Night",
+   "vibes": [
+    "Melancholic",
+    "Psychedelic",
+    "Dreamlike"
+   ],
    "genres": [
     "Piano",
     "Classical"
@@ -1420,6 +1587,10 @@
    "checked": "2026-12-18",
    "seconds": 172,
    "mood": "Morning",
+   "vibes": [
+    "Playful",
+    "Dreamlike"
+   ],
    "genres": [
     "Piano",
     "Classical"
@@ -1452,6 +1623,11 @@
    "checked": "2026-12-18",
    "seconds": 139,
    "mood": "Rain",
+   "vibes": [
+    "Melancholic",
+    "Psychedelic",
+    "Dark"
+   ],
    "genres": [
     "Piano",
     "Classical"
@@ -1484,6 +1660,11 @@
    "checked": "2026-12-18",
    "seconds": 156,
    "mood": "Rain",
+   "vibes": [
+    "Serene",
+    "Melancholic",
+    "Dreamlike"
+   ],
    "genres": [
     "Piano",
     "Classical"
@@ -1517,6 +1698,10 @@
    "checked": "2026-12-18",
    "seconds": 326,
    "mood": "Rain",
+   "vibes": [
+    "Dreamlike",
+    "Psychedelic"
+   ],
    "genres": [
     "Piano",
     "Classical"
@@ -1551,6 +1736,11 @@
    "checked": "2026-12-18",
    "seconds": 214,
    "mood": "Night",
+   "vibes": [
+    "Melancholic",
+    "Dark",
+    "Psychedelic"
+   ],
    "genres": [
     "Piano",
     "Classical"
@@ -1584,6 +1774,10 @@
    "checked": "2026-12-18",
    "seconds": 283,
    "mood": "Deep",
+   "vibes": [
+    "Dreamlike",
+    "Vast"
+   ],
    "genres": [
     "Piano",
     "Classical"
@@ -1617,6 +1811,11 @@
    "checked": "2026-12-18",
    "seconds": 158,
    "mood": "Morning",
+   "vibes": [
+    "Dreamlike",
+    "Tender",
+    "Passionate"
+   ],
    "genres": [
     "Piano",
     "Classical"
@@ -1650,6 +1849,10 @@
    "checked": "2026-12-18",
    "seconds": 423,
    "mood": "Deep",
+   "vibes": [
+    "Dark",
+    "Psychedelic"
+   ],
    "genres": [
     "Piano",
     "Classical"
@@ -1670,38 +1873,6 @@
    ]
   },
   {
-   "id": "bach-cello-suite-3-sarabande",
-   "title": "Cello Suite No. 3, BWV 1009: Sarabande",
-   "work": "Cello Suite No. 3 in C major, BWV 1009: Sarabande",
-   "composer": "J. S. Bach",
-   "performer": "John Michel",
-   "licence": {
-    "id": "CC BY-SA 3.0",
-    "url": "https://creativecommons.org/licenses/by-sa/3.0/"
-   },
-   "source": "https://commons.wikimedia.org/wiki/File:JOHN_MICHEL_CELLO-J_S_BACH_CELLO_SUITE_3_in_C_Sarabande.ogg",
-   "checked": "2026-12-18",
-   "seconds": 184,
-   "mood": "Night",
-   "genres": [
-    "Classical"
-   ],
-   "region": "Europe",
-   "era": "Baroque",
-   "instruments": [
-    "cello"
-   ],
-   "vocals": false,
-   "loudness": {
-    "lufs": -20,
-    "truePeak": -3.8
-   },
-   "notes": [
-    "Performed by John Michel, cello",
-    "Licence: CC BY-SA 3.0 (performance); composition public domain"
-   ]
-  },
-  {
    "id": "bach-cello-suite-1-prelude",
    "title": "Cello Suite No. 1, BWV 1007: Prelude",
    "work": "Cello Suite No. 1 in G major, BWV 1007: Prelude",
@@ -1715,6 +1886,10 @@
    "checked": "2026-12-18",
    "seconds": 130,
    "mood": "Morning",
+   "vibes": [
+    "Serene",
+    "Vast"
+   ],
    "genres": [
     "Classical"
    ],
@@ -1727,38 +1902,6 @@
    "loudness": {
     "lufs": -20,
     "truePeak": -2.3
-   },
-   "notes": [
-    "Performed by John Michel, cello",
-    "Licence: CC BY-SA 3.0 (performance); composition public domain"
-   ]
-  },
-  {
-   "id": "bach-cello-suite-1-sarabande",
-   "title": "Cello Suite No. 1, BWV 1007: Sarabande",
-   "work": "Cello Suite No. 1 in G major, BWV 1007: Sarabande",
-   "composer": "J. S. Bach",
-   "performer": "John Michel",
-   "licence": {
-    "id": "CC BY-SA 3.0",
-    "url": "https://creativecommons.org/licenses/by-sa/3.0/"
-   },
-   "source": "https://commons.wikimedia.org/wiki/File:JOHN_MICHEL_CELLO-J_S_BACH_CELLO_SUITE_1_in_G_Sarabande.ogg",
-   "checked": "2026-12-18",
-   "seconds": 124,
-   "mood": "Rain",
-   "genres": [
-    "Classical"
-   ],
-   "region": "Europe",
-   "era": "Baroque",
-   "instruments": [
-    "cello"
-   ],
-   "vocals": false,
-   "loudness": {
-    "lufs": -20,
-    "truePeak": -4.7
    },
    "notes": [
     "Performed by John Michel, cello",
@@ -1780,6 +1923,10 @@
    "checked": "2026-12-18",
    "seconds": 290,
    "mood": "Morning",
+   "vibes": [
+    "Tender",
+    "Serene"
+   ],
    "genres": [
     "Classical"
    ],
@@ -1813,6 +1960,11 @@
    "checked": "2026-12-18",
    "seconds": 546,
    "mood": "Night",
+   "vibes": [
+    "Tender",
+    "Passionate",
+    "Dreamlike"
+   ],
    "genres": [
     "Classical"
    ],
@@ -1845,6 +1997,10 @@
    "checked": "2026-12-18",
    "seconds": 268,
    "mood": "Night",
+   "vibes": [
+    "Melancholic",
+    "Passionate"
+   ],
    "genres": [
     "World"
    ],
@@ -1864,69 +2020,6 @@
    ]
   },
   {
-   "id": "yu-da-ba-jiao",
-   "title": "Yu Da Ba Jiao (Rain on the Banana Leaves)",
-   "composer": "Cantonese folk tune, arr. Qiu Hechou",
-   "performer": "Zhang Peijian",
-   "licence": {
-    "id": "CC BY-SA 4.0",
-    "url": "https://creativecommons.org/licenses/by-sa/4.0/"
-   },
-   "source": "https://commons.wikimedia.org/wiki/File:%E9%9B%A8%E6%89%93%E8%8A%AD%E8%95%89.ogg",
-   "checked": "2026-12-18",
-   "seconds": 255,
-   "mood": "Rain",
-   "genres": [
-    "World"
-   ],
-   "region": "East Asia",
-   "era": "Traditional",
-   "instruments": [
-    "gaohu"
-   ],
-   "vocals": false,
-   "loudness": {
-    "lufs": -19.9,
-    "truePeak": -4.4
-   },
-   "notes": [
-    "Performed by Zhang Peijian; recorded by David290",
-    "Licence: CC BY-SA 4.0 (performance); composition public domain"
-   ]
-  },
-  {
-   "id": "fisk-swing-low-sweet-chariot",
-   "title": "Swing Low, Sweet Chariot",
-   "composer": "Traditional spiritual (Wallace Willis)",
-   "performer": "Fisk University Jubilee Singers",
-   "licence": {
-    "id": "Public domain",
-    "url": "https://creativecommons.org/publicdomain/mark/1.0/",
-    "basis": "recording published 1909; traditional song) Note: band-limited to 50 Hz - 5 kHz to soften the surface noise of the disc."
-   },
-   "source": "https://archive.org/details/loc-jukebox-128141-swing-low-sweet-chariot",
-   "checked": "2026-12-18",
-   "seconds": 180,
-   "mood": "Morning",
-   "genres": [
-    "World"
-   ],
-   "region": "North America",
-   "era": "Traditional",
-   "instruments": [
-    "choir"
-   ],
-   "vocals": true,
-   "loudness": {
-    "lufs": -19.9,
-    "truePeak": -5
-   },
-   "notes": [
-    "Sung by the Fisk University Jubilee Singers (Victor, matrix B-8420, recorded\n1909-12-01; Library of Congress National Jukebox)",
-    "Licence: public domain (recording published 1909; traditional song)\nNote: band-limited to 50 Hz - 5 kHz to soften the surface noise of the disc."
-   ]
-  },
-  {
    "id": "sergo-tel-duduk-improvisation",
    "title": "Duduk Improvisation 2",
    "work": "\"duduk-improvisation2\" (album \"April\", Jamendo, 2010)",
@@ -1939,6 +2032,10 @@
    "checked": "2026-12-18",
    "seconds": 177,
    "mood": "Deep",
+   "vibes": [
+    "Melancholic",
+    "Vast"
+   ],
    "genres": [
     "World"
    ],
@@ -1958,136 +2055,6 @@
    ]
   },
   {
-   "id": "scarborough-fair",
-   "title": "Scarborough Fair",
-   "composer": "Traditional (English)",
-   "performer": "Makemi",
-   "licence": {
-    "id": "CC BY-SA 3.0",
-    "url": "https://creativecommons.org/licenses/by-sa/3.0/"
-   },
-   "source": "https://commons.wikimedia.org/wiki/File:Scarborough_Fair.ogg",
-   "checked": "2026-12-18",
-   "seconds": 167,
-   "mood": "Rain",
-   "genres": [
-    "World"
-   ],
-   "region": "Europe",
-   "era": "Traditional",
-   "instruments": [
-    "voice",
-    "guitar"
-   ],
-   "vocals": true,
-   "loudness": {
-    "lufs": -19.9,
-    "truePeak": -6.4
-   },
-   "notes": [
-    "Sung by Makemi (Wikimedia Commons user), 2007",
-    "Licence: CC BY-SA 3.0 (performance; also GFDL); song traditional"
-   ]
-  },
-  {
-   "id": "whiteman-japanese-sandman",
-   "title": "The Japanese Sandman",
-   "composer": "Richard A. Whiting",
-   "performer": "Paul Whiteman and His Ambassador Orchestra",
-   "licence": {
-    "id": "Public domain",
-    "url": "https://creativecommons.org/publicdomain/mark/1.0/",
-    "basis": "recording published 1920; composer died 1938, lyricist 1952) Note: band-limited to 50 Hz - 5 kHz to soften the surface noise of the disc."
-   },
-   "source": "https://archive.org/details/loc-jukebox-37787-the-japanese-sandman",
-   "checked": "2026-12-18",
-   "seconds": 174,
-   "mood": "Night",
-   "genres": [
-    "Jazz"
-   ],
-   "region": "North America",
-   "era": "Modern",
-   "instruments": [
-    "dance orchestra"
-   ],
-   "vocals": false,
-   "loudness": {
-    "lufs": -20,
-    "truePeak": -4.1
-   },
-   "notes": [
-    "Played by Paul Whiteman and His Ambassador Orchestra (Victor, matrix B-24390,\nrecorded 1920-08-19; Library of Congress National Jukebox)",
-    "Licence: public domain (recording published 1920; composer died 1938, lyricist 1952)\nNote: band-limited to 50 Hz - 5 kHz to soften the surface noise of the disc."
-   ]
-  },
-  {
-   "id": "joseph-c-smith-rose-room",
-   "title": "Rose Room",
-   "composer": "Art Hickman",
-   "performer": "Joseph C. Smith's Orchestra",
-   "licence": {
-    "id": "Public domain",
-    "url": "https://creativecommons.org/publicdomain/mark/1.0/",
-    "basis": "recording published 1918; composer died 1930, lyricist 1922) Note: band-limited to 50 Hz - 5 kHz to soften the surface noise of the disc."
-   },
-   "source": "https://archive.org/details/loc-jukebox-29018-rose-room",
-   "checked": "2026-12-18",
-   "seconds": 163,
-   "mood": "Rain",
-   "genres": [
-    "Jazz"
-   ],
-   "region": "North America",
-   "era": "Modern",
-   "instruments": [
-    "dance orchestra"
-   ],
-   "vocals": false,
-   "loudness": {
-    "lufs": -20,
-    "truePeak": -7.1
-   },
-   "notes": [
-    "Played by Joseph C. Smith's Orchestra (Victor, matrix B-21882, recorded 1918-06-03;\nLibrary of Congress National Jukebox)",
-    "Licence: public domain (recording published 1918; composer died 1930, lyricist 1922)\nNote: band-limited to 50 Hz - 5 kHz to soften the surface noise of the disc."
-   ]
-  },
-  {
-   "id": "ferera-franchini-till-we-meet-again",
-   "title": "Till We Meet Again",
-   "composer": "Richard A. Whiting",
-   "performer": "Frank Ferera and Anthony Franchini",
-   "licence": {
-    "id": "Public domain",
-    "url": "https://creativecommons.org/publicdomain/mark/1.0/",
-    "basis": "recording published 1920; composer died 1938, lyricist 1952) Note: band-limited to 50 Hz - 5 kHz to soften the surface noise of the disc."
-   },
-   "source": "https://archive.org/details/loc-jukebox-663517-till-we-meet-again",
-   "checked": "2026-12-18",
-   "seconds": 184,
-   "mood": "Morning",
-   "genres": [
-    "Jazz",
-    "World"
-   ],
-   "region": "North America",
-   "era": "Modern",
-   "instruments": [
-    "hawaiian guitar",
-    "mandolin"
-   ],
-   "vocals": false,
-   "loudness": {
-    "lufs": -19.9,
-    "truePeak": -1.6
-   },
-   "notes": [
-    "Played by Frank Ferera and Anthony Franchini, Hawaiian guitars (Columbia, matrix\n79132, recorded 1920-04-20; Library of Congress National Jukebox)",
-    "Licence: public domain (recording published 1920; composer died 1938, lyricist 1952)\nNote: band-limited to 50 Hz - 5 kHz to soften the surface noise of the disc."
-   ]
-  },
-  {
    "id": "scott-buckley-cirrus",
    "title": "Cirrus",
    "work": "Cirrus (2023)",
@@ -2100,6 +2067,11 @@
    "checked": "2026-12-18",
    "seconds": 417,
    "mood": "Morning",
+   "vibes": [
+    "Serene",
+    "Dreamlike",
+    "Vast"
+   ],
    "genres": [
     "Ambient"
    ],
@@ -2132,6 +2104,11 @@
    "checked": "2026-12-18",
    "seconds": 615,
    "mood": "Deep",
+   "vibes": [
+    "Vast",
+    "Psychedelic",
+    "Dark"
+   ],
    "genres": [
     "Ambient"
    ],
@@ -2164,6 +2141,10 @@
    "checked": "2026-12-18",
    "seconds": 324,
    "mood": "Rain",
+   "vibes": [
+    "Melancholic",
+    "Tender"
+   ],
    "genres": [
     "Ambient"
    ],
@@ -2196,6 +2177,10 @@
    "checked": "2026-12-18",
    "seconds": 321,
    "mood": "Night",
+   "vibes": [
+    "Serene",
+    "Tender"
+   ],
    "genres": [
     "Ambient"
    ],
@@ -2228,6 +2213,10 @@
    "checked": "2026-12-18",
    "seconds": 303,
    "mood": "Rain",
+   "vibes": [
+    "Dreamlike",
+    "Psychedelic"
+   ],
    "genres": [
     "Ambient",
     "Electronic"
@@ -2260,6 +2249,10 @@
    "checked": "2026-12-18",
    "seconds": 299,
    "mood": "Night",
+   "vibes": [
+    "Playful",
+    "Dreamlike"
+   ],
    "genres": [
     "Ambient",
     "Electronic"
@@ -2292,6 +2285,10 @@
    "checked": "2026-12-18",
    "seconds": 228,
    "mood": "Deep",
+   "vibes": [
+    "Dreamlike",
+    "Vast"
+   ],
    "genres": [
     "Ambient",
     "Electronic"
@@ -2324,6 +2321,10 @@
    "checked": "2026-12-18",
    "seconds": 431,
    "mood": "Night",
+   "vibes": [
+    "Serene",
+    "Dreamlike"
+   ],
    "genres": [
     "Ambient",
     "Electronic"
@@ -2356,6 +2357,10 @@
    "checked": "2026-12-18",
    "seconds": 238,
    "mood": "Rain",
+   "vibes": [
+    "Melancholic",
+    "Dreamlike"
+   ],
    "genres": [
     "Ambient",
     "Electronic"
@@ -2388,6 +2393,10 @@
    "checked": "2026-12-18",
    "seconds": 278,
    "mood": "Night",
+   "vibes": [
+    "Dreamlike",
+    "Vast"
+   ],
    "genres": [
     "Ambient",
     "Electronic"
@@ -2406,6 +2415,1594 @@
     "Performed by Lee Rosevere",
     "Licence: CC BY 3.0"
    ]
+  },
+  {
+   "id": "dvorak-song-to-the-moon",
+   "title": "Rusalka: Song to the Moon",
+   "work": "Rusalka, Op. 114: \"Song to the Moon\" (Měsíčku na nebi hlubokém)",
+   "composer": "Antonín Dvořák",
+   "performer": "United States Navy Band; Susan Kavinski, soprano",
+   "licence": {
+    "id": "Public domain",
+    "url": "https://creativecommons.org/publicdomain/mark/1.0/",
+    "basis": "performance and recording: work of the United States Navy Band, a US government work; composition: PD-old"
+   },
+   "source": "https://commons.wikimedia.org/wiki/File:%22Song_to_the_Moon%22_from_Dvo%C5%99%C3%A1k%27s_Rusalka_-_United_States_Navy_Band.ogg",
+   "checked": "2026-12-23",
+   "seconds": 394,
+   "mood": "Night",
+   "vibes": [
+    "Passionate",
+    "Dreamlike",
+    "Tender"
+   ],
+   "genres": [
+    "Opera",
+    "Classical"
+   ],
+   "region": "Europe",
+   "era": "Romantic",
+   "instruments": [
+    "voice",
+    "wind band"
+   ],
+   "vocals": true,
+   "loudness": {
+    "lufs": -19.9,
+    "truePeak": -4
+   }
+  },
+  {
+   "id": "handel-ombra-mai-fu",
+   "title": "Serse: Ombra mai fu",
+   "work": "Serse, HWV 40: \"Ombra mai fu\"",
+   "composer": "George Frideric Handel",
+   "performer": "Les Arts Florissants; Lea Desandre, mezzo-soprano",
+   "licence": {
+    "id": "CC BY 3.0",
+    "url": "https://creativecommons.org/licenses/by/3.0/"
+   },
+   "source": "https://commons.wikimedia.org/wiki/File:Les_Arts_Florissants_-_Handel%27s_Serse,_HWV_40_-_Ombra_mai_fu.ogg",
+   "checked": "2026-12-23",
+   "seconds": 175,
+   "mood": "Deep",
+   "vibes": [
+    "Serene",
+    "Tender"
+   ],
+   "genres": [
+    "Opera",
+    "Early music"
+   ],
+   "region": "Europe",
+   "era": "Baroque",
+   "instruments": [
+    "voice",
+    "string orchestra"
+   ],
+   "vocals": true,
+   "loudness": {
+    "lufs": -20,
+    "truePeak": -1.9
+   }
+  },
+  {
+   "id": "mendelssohn-scottish-adagio",
+   "title": "Symphony No. 3 \"Scottish\": Adagio",
+   "work": "Symphony No. 3 in A minor, Op. 56 \"Scottish\": III. Adagio",
+   "composer": "Felix Mendelssohn",
+   "performer": "Musopen Symphony",
+   "licence": {
+    "id": "Public domain",
+    "url": "https://creativecommons.org/publicdomain/mark/1.0/",
+    "basis": "recording: PD-author, Musopen; composition: PD-old"
+   },
+   "source": "https://commons.wikimedia.org/wiki/File:Mendelssohn_-_Symphony_No._3_in_A_minor,_Op._56_%27Scottish%27_-_III._Adagio_(Musopen_Symphony).flac",
+   "checked": "2026-12-23",
+   "seconds": 567,
+   "mood": "Deep",
+   "vibes": [
+    "Vast",
+    "Passionate",
+    "Melancholic"
+   ],
+   "genres": [
+    "Classical"
+   ],
+   "region": "Europe",
+   "era": "Romantic",
+   "instruments": [
+    "orchestra"
+   ],
+   "vocals": false,
+   "loudness": {
+    "lufs": -20,
+    "truePeak": -1.8
+   }
+  },
+  {
+   "id": "dvorak-american-lento",
+   "title": "String Quartet No. 12 \"American\": Lento",
+   "work": "String Quartet No. 12 in F major, Op. 96 \"American\": II. Lento",
+   "composer": "Antonín Dvořák",
+   "performer": "Musopen String Quartet",
+   "licence": {
+    "id": "Public domain",
+    "url": "https://creativecommons.org/publicdomain/mark/1.0/",
+    "basis": "recording: PD-author, Musopen; composition: PD-old"
+   },
+   "source": "https://commons.wikimedia.org/wiki/File:Dvo%C5%99%C3%A1k_-_String_Quartet_No._12_in_F_major,_Op._96_%27American%27_-_II._Lento_(Musopen_String_Quartet).flac",
+   "checked": "2026-12-23",
+   "seconds": 469,
+   "mood": "Rain",
+   "vibes": [
+    "Melancholic",
+    "Passionate",
+    "Tender"
+   ],
+   "genres": [
+    "Classical"
+   ],
+   "region": "Europe",
+   "era": "Romantic",
+   "instruments": [
+    "string quartet"
+   ],
+   "vocals": false,
+   "loudness": {
+    "lufs": -20,
+    "truePeak": -1.8
+   }
+  },
+  {
+   "id": "mahler-ich-bin-der-welt",
+   "title": "Ich bin der Welt abhanden gekommen",
+   "work": "Rückert-Lieder: \"Ich bin der Welt abhanden gekommen\"",
+   "composer": "Gustav Mahler",
+   "performer": "United States Navy Band; Susan Kavinski, soprano",
+   "licence": {
+    "id": "Public domain",
+    "url": "https://creativecommons.org/publicdomain/mark/1.0/",
+    "basis": "performance and recording: work of the United States Navy Band, a US government work; composition: PD-old"
+   },
+   "source": "https://commons.wikimedia.org/wiki/File:%22Ich_bin_der_Welt_abhanden_gekommen%22_from_R%C3%BCckert-Lieder_-_United_States_Navy_Band.ogg",
+   "checked": "2026-12-23",
+   "seconds": 356,
+   "mood": "Deep",
+   "vibes": [
+    "Serene",
+    "Melancholic",
+    "Vast"
+   ],
+   "genres": [
+    "Classical"
+   ],
+   "region": "Europe",
+   "era": "Modern",
+   "instruments": [
+    "voice",
+    "wind band"
+   ],
+   "vocals": true,
+   "loudness": {
+    "lufs": -20,
+    "truePeak": -1.6
+   }
+  },
+  {
+   "id": "purcell-o-let-me-weep",
+   "title": "The Fairy Queen: O let me weep",
+   "work": "The Fairy Queen, Z. 629, Act V: \"O let me weep\" (The Plaint)",
+   "composer": "Henry Purcell",
+   "performer": "ESMUC early music choir and orchestra",
+   "licence": {
+    "id": "CC BY-SA 4.0",
+    "url": "https://creativecommons.org/licenses/by-sa/4.0/"
+   },
+   "source": "https://commons.wikimedia.org/wiki/File:Purcell_TheFairyQueen_ActV_OLetMeWeep_Z629_Esmuc.flac",
+   "checked": "2026-12-23",
+   "seconds": 383,
+   "mood": "Rain",
+   "vibes": [
+    "Melancholic",
+    "Passionate",
+    "Dark"
+   ],
+   "genres": [
+    "Opera",
+    "Early music"
+   ],
+   "region": "Europe",
+   "era": "Baroque",
+   "instruments": [
+    "voice",
+    "string orchestra"
+   ],
+   "vocals": true,
+   "loudness": {
+    "lufs": -20,
+    "truePeak": -1.9
+   },
+   "notes": [
+    "Recorded live"
+   ]
+  },
+  {
+   "id": "bach-air-usaf",
+   "title": "Orchestral Suite No. 3: Air",
+   "work": "Orchestral Suite No. 3 in D major, BWV 1068: II. Air",
+   "composer": "J. S. Bach",
+   "performer": "United States Air Force Strings",
+   "licence": {
+    "id": "Public domain",
+    "url": "https://creativecommons.org/publicdomain/mark/1.0/",
+    "basis": "performance and recording: work of the United States Air Force Band, a US government work; composition: PD-old"
+   },
+   "source": "https://commons.wikimedia.org/wiki/File:Air_-_Air_Force_Strings_-_United_States_Air_Force_Band.mp3",
+   "checked": "2026-12-23",
+   "seconds": 174,
+   "mood": "Deep",
+   "vibes": [
+    "Serene",
+    "Sacred"
+   ],
+   "genres": [
+    "Classical"
+   ],
+   "region": "Europe",
+   "era": "Baroque",
+   "instruments": [
+    "string orchestra"
+   ],
+   "vocals": false,
+   "loudness": {
+    "lufs": -20,
+    "truePeak": -7.2
+   }
+  },
+  {
+   "id": "haydn-87-adagio",
+   "title": "Symphony No. 87: Adagio",
+   "work": "Symphony No. 87 in A major, Hob. I:87: II. Adagio",
+   "composer": "Joseph Haydn",
+   "performer": "Les Arts Florissants",
+   "licence": {
+    "id": "CC BY 3.0",
+    "url": "https://creativecommons.org/licenses/by/3.0/"
+   },
+   "source": "https://commons.wikimedia.org/wiki/File:Les_Arts_Florissants_-_Haydn%27s_Symphony_No._87_in_A_major,_Hob.I-87_-_II._Adagio.ogg",
+   "checked": "2026-12-23",
+   "seconds": 394,
+   "mood": "Morning",
+   "vibes": [
+    "Serene",
+    "Playful"
+   ],
+   "genres": [
+    "Classical"
+   ],
+   "region": "Europe",
+   "era": "Classical",
+   "instruments": [
+    "orchestra"
+   ],
+   "vocals": false,
+   "loudness": {
+    "lufs": -20,
+    "truePeak": -1.6
+   }
+  },
+  {
+   "id": "brahms-3-poco-allegretto",
+   "title": "Symphony No. 3: Poco allegretto",
+   "work": "Symphony No. 3 in F major, Op. 90: III. Poco allegretto",
+   "composer": "Johannes Brahms",
+   "performer": "Musopen Symphony",
+   "licence": {
+    "id": "Public domain",
+    "url": "https://creativecommons.org/publicdomain/mark/1.0/",
+    "basis": "recording: PD-author, Musopen; composition: PD-old"
+   },
+   "source": "https://commons.wikimedia.org/wiki/File:Brahms_-_Symphony_No._3_in_F_major,_Op._90_-_III._Poco_allegretto_(Musopen_Symphony).flac",
+   "checked": "2026-12-23",
+   "seconds": 368,
+   "mood": "Rain",
+   "vibes": [
+    "Melancholic",
+    "Passionate"
+   ],
+   "genres": [
+    "Classical"
+   ],
+   "region": "Europe",
+   "era": "Romantic",
+   "instruments": [
+    "orchestra"
+   ],
+   "vocals": false,
+   "loudness": {
+    "lufs": -20,
+    "truePeak": -1.6
+   }
+  },
+  {
+   "id": "beethoven-pathetique-adagio",
+   "title": "Sonata \"Pathétique\": Adagio cantabile",
+   "work": "Piano Sonata No. 8 in C minor, Op. 13 \"Pathétique\": II. Adagio cantabile",
+   "composer": "Ludwig van Beethoven",
+   "performer": "Paul Pitman",
+   "licence": {
+    "id": "CC0",
+    "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+   },
+   "source": "https://commons.wikimedia.org/wiki/File:Beethoven,_Sonata_No._8_in_C_Minor_Pathetique,_Op._13_-_II._Adagio_cantabile.ogg",
+   "checked": "2026-12-23",
+   "seconds": 297,
+   "mood": "Night",
+   "vibes": [
+    "Tender",
+    "Serene",
+    "Passionate"
+   ],
+   "genres": [
+    "Piano",
+    "Classical"
+   ],
+   "region": "Europe",
+   "era": "Classical",
+   "instruments": [
+    "piano"
+   ],
+   "vocals": false,
+   "loudness": {
+    "lufs": -20,
+    "truePeak": -1.9
+   }
+  },
+  {
+   "id": "saint-saens-swan",
+   "title": "The Swan",
+   "work": "The Carnival of the Animals: XIII. The Swan",
+   "composer": "Camille Saint-Saëns",
+   "performer": "Alisa Weilerstein, cello; Jason Yoder, piano",
+   "licence": {
+    "id": "Public domain",
+    "url": "https://creativecommons.org/publicdomain/mark/1.0/",
+    "basis": "performance and recording: work of the United States White House, a US government work; composition: PD-old"
+   },
+   "source": "https://commons.wikimedia.org/wiki/File:20091104_Alisa_Weilerstein_and_Jason_Yoder_-_Saint_Sa%C3%ABns%27_The_Swan.ogg",
+   "checked": "2026-12-23",
+   "seconds": 152,
+   "mood": "Night",
+   "vibes": [
+    "Tender",
+    "Serene"
+   ],
+   "genres": [
+    "Classical"
+   ],
+   "region": "Europe",
+   "era": "Romantic",
+   "instruments": [
+    "cello",
+    "piano"
+   ],
+   "vocals": false,
+   "loudness": {
+    "lufs": -20,
+    "truePeak": -2
+   },
+   "notes": [
+    "Recorded live at the White House, 4 November 2009",
+    "Applause after the music cut"
+   ]
+  },
+  {
+   "id": "tchaikovsky-andante-cantabile",
+   "title": "Andante cantabile",
+   "work": "String Quartet No. 1, Op. 11: Andante cantabile, for cello and strings",
+   "composer": "Pyotr Ilyich Tchaikovsky",
+   "performer": "New York Classical Players; Madeline Fayette, cello",
+   "licence": {
+    "id": "CC BY 3.0",
+    "url": "https://creativecommons.org/licenses/by/3.0/"
+   },
+   "source": "https://commons.wikimedia.org/wiki/File:NYCP_Tchaikovsky_Andante_cantabile.webm",
+   "checked": "2026-12-23",
+   "seconds": 473,
+   "mood": "Night",
+   "vibes": [
+    "Tender",
+    "Melancholic"
+   ],
+   "genres": [
+    "Classical"
+   ],
+   "region": "Eastern Europe",
+   "era": "Romantic",
+   "instruments": [
+    "cello",
+    "string orchestra"
+   ],
+   "vocals": false,
+   "loudness": {
+    "lufs": -20,
+    "truePeak": -2
+   },
+   "notes": [
+    "Recorded live"
+   ]
+  },
+  {
+   "id": "rachmaninoff-vespers-fragments",
+   "title": "All-Night Vigil: two fragments",
+   "work": "All-Night Vigil, Op. 37: two fragments",
+   "composer": "Sergei Rachmaninoff",
+   "performer": "Romanian Radio Academic Choir; Dan Mihai Goia, conductor",
+   "licence": {
+    "id": "CC BY-SA 4.0",
+    "url": "https://creativecommons.org/licenses/by-sa/4.0/"
+   },
+   "source": "https://www.europeana.eu/item/937/Culturalia_b9476dbf_32e1_4cbd_844f_54a270421e93",
+   "checked": "2026-12-23",
+   "seconds": 258,
+   "mood": "Deep",
+   "vibes": [
+    "Sacred",
+    "Vast"
+   ],
+   "genres": [
+    "Choral",
+    "Classical"
+   ],
+   "region": "Eastern Europe",
+   "era": "Modern",
+   "instruments": [
+    "choir"
+   ],
+   "vocals": true,
+   "loudness": {
+    "lufs": -20,
+    "truePeak": -5.1
+   },
+   "notes": [
+    "Recording © Radio România (SRR), via Culturalia and Europeana",
+    "Applause after the music cut"
+   ]
+  },
+  {
+   "id": "tchaikovsky-cherubic-hymn",
+   "title": "Liturgy of St John Chrysostom: Cherubic Hymn",
+   "work": "Liturgy of St John Chrysostom, Op. 41: Cherubic Hymn",
+   "composer": "Pyotr Ilyich Tchaikovsky",
+   "performer": "Romanian Radio Academic Choir",
+   "licence": {
+    "id": "CC BY-SA 4.0",
+    "url": "https://creativecommons.org/licenses/by-sa/4.0/"
+   },
+   "source": "https://www.europeana.eu/item/937/Culturalia_6e86714c_761e_47d4_ab7c_3e1408104881",
+   "checked": "2026-12-23",
+   "seconds": 296,
+   "mood": "Deep",
+   "vibes": [
+    "Sacred",
+    "Serene"
+   ],
+   "genres": [
+    "Choral",
+    "Classical"
+   ],
+   "region": "Eastern Europe",
+   "era": "Romantic",
+   "instruments": [
+    "choir"
+   ],
+   "vocals": true,
+   "loudness": {
+    "lufs": -20,
+    "truePeak": -3
+   },
+   "notes": [
+    "Recording © Radio România (SRR), via Culturalia and Europeana",
+    "Applause after the music cut"
+   ]
+  },
+  {
+   "id": "bortniansky-cherubic-hymn",
+   "title": "Cherubic Hymn",
+   "composer": "Dmitry Bortniansky",
+   "performer": "Romanian Radio Academic Choir",
+   "licence": {
+    "id": "CC BY-SA 4.0",
+    "url": "https://creativecommons.org/licenses/by-sa/4.0/"
+   },
+   "source": "https://www.europeana.eu/item/937/Culturalia_4708fc3d_a0e3_440d_98ac_4fe560d04b77",
+   "checked": "2026-12-23",
+   "seconds": 218,
+   "mood": "Deep",
+   "vibes": [
+    "Sacred",
+    "Serene"
+   ],
+   "genres": [
+    "Choral",
+    "Classical"
+   ],
+   "region": "Eastern Europe",
+   "era": "Classical",
+   "instruments": [
+    "choir"
+   ],
+   "vocals": true,
+   "loudness": {
+    "lufs": -20.2,
+    "truePeak": -1.9
+   },
+   "notes": [
+    "Recording © Radio România (SRR), via Culturalia and Europeana",
+    "Applause after the music cut"
+   ]
+  },
+  {
+   "id": "lysenko-sadness",
+   "title": "Elegy \"Sadness\"",
+   "composer": "Mykola Lysenko",
+   "performer": "Julija Zavins'ka",
+   "licence": {
+    "id": "CC BY-SA 3.0",
+    "url": "https://creativecommons.org/licenses/by-sa/3.0/"
+   },
+   "source": "https://commons.wikimedia.org/wiki/File:Lysenko-Sadness_elegy_(piano).ogg",
+   "checked": "2026-12-23",
+   "seconds": 180,
+   "mood": "Rain",
+   "vibes": [
+    "Melancholic",
+    "Passionate"
+   ],
+   "genres": [
+    "Piano",
+    "Classical"
+   ],
+   "region": "Eastern Europe",
+   "era": "Romantic",
+   "instruments": [
+    "piano"
+   ],
+   "vocals": false,
+   "loudness": {
+    "lufs": -20,
+    "truePeak": -2.4
+   }
+  },
+  {
+   "id": "lysenko-lullaby",
+   "title": "By the Cradle (Lullaby)",
+   "composer": "Mykola Lysenko",
+   "performer": "Zenovija-Anna Danchak",
+   "licence": {
+    "id": "CC BY-SA 3.0",
+    "url": "https://creativecommons.org/licenses/by-sa/3.0/"
+   },
+   "source": "https://commons.wikimedia.org/wiki/File:Lysenko-Lullaby_(%C2%AB%D0%9F%D1%96%D1%81%D0%BD%D1%8F_%D0%BF%D1%80%D0%B8_%D0%BA%D0%BE%D0%BB%D0%B8%D1%81%D1%86%D1%96%C2%BB).ogg",
+   "checked": "2026-12-23",
+   "seconds": 300,
+   "mood": "Night",
+   "vibes": [
+    "Tender",
+    "Serene"
+   ],
+   "genres": [
+    "Piano",
+    "Classical"
+   ],
+   "region": "Eastern Europe",
+   "era": "Romantic",
+   "instruments": [
+    "piano"
+   ],
+   "vocals": false,
+   "loudness": {
+    "lufs": -20,
+    "truePeak": -2.7
+   }
+  },
+  {
+   "id": "rachmaninoff-vocalise-viola",
+   "title": "Vocalise",
+   "work": "Vocalise, Op. 34 No. 14, for viola and piano",
+   "composer": "Sergei Rachmaninoff",
+   "performer": "Iulia Adriana Cazacu, viola; Verona Maier, piano",
+   "licence": {
+    "id": "CC BY-SA 4.0",
+    "url": "https://creativecommons.org/licenses/by-sa/4.0/"
+   },
+   "source": "https://www.europeana.eu/item/937/Culturalia_e638ceb3_b31e_47db_8022_214e231012fb",
+   "checked": "2026-12-23",
+   "seconds": 257,
+   "mood": "Rain",
+   "vibes": [
+    "Melancholic",
+    "Passionate",
+    "Tender"
+   ],
+   "genres": [
+    "Classical"
+   ],
+   "region": "Eastern Europe",
+   "era": "Modern",
+   "instruments": [
+    "viola",
+    "piano"
+   ],
+   "vocals": false,
+   "loudness": {
+    "lufs": -20,
+    "truePeak": -2.1
+   },
+   "notes": [
+    "Recording © Radio România (SRR), via Culturalia and Europeana",
+    "Applause after the music cut"
+   ]
+  },
+  {
+   "id": "tchaikovsky-nocturne-cello",
+   "title": "Nocturne, Op. 19 No. 4",
+   "work": "Nocturne in C-sharp minor, Op. 19 No. 4, for cello and piano",
+   "composer": "Pyotr Ilyich Tchaikovsky",
+   "performer": "Ștefan Cazacu, cello; Steluța Radu, piano",
+   "licence": {
+    "id": "CC BY-SA 4.0",
+    "url": "https://creativecommons.org/licenses/by-sa/4.0/"
+   },
+   "source": "https://www.europeana.eu/item/937/Culturalia_4603b87b_1606_44a7_9713_58bf552fad87",
+   "checked": "2026-12-23",
+   "seconds": 217,
+   "mood": "Night",
+   "vibes": [
+    "Melancholic",
+    "Tender"
+   ],
+   "genres": [
+    "Classical"
+   ],
+   "region": "Eastern Europe",
+   "era": "Romantic",
+   "instruments": [
+    "cello",
+    "piano"
+   ],
+   "vocals": false,
+   "loudness": {
+    "lufs": -19.9,
+    "truePeak": -2.4
+   },
+   "notes": [
+    "Recording © Radio România (SRR), via Culturalia and Europeana"
+   ]
+  },
+  {
+   "id": "glinka-mozart-variations-harp",
+   "title": "Variations on a Theme of Mozart",
+   "composer": "Mikhail Glinka",
+   "performer": "Ion Ivan Roncea",
+   "licence": {
+    "id": "CC BY-SA 4.0",
+    "url": "https://creativecommons.org/licenses/by-sa/4.0/"
+   },
+   "source": "https://www.europeana.eu/item/937/Culturalia_1f631dec_fc43_42c2_9d55_ce1bbda62a76",
+   "checked": "2026-12-23",
+   "seconds": 305,
+   "mood": "Morning",
+   "vibes": [
+    "Playful",
+    "Dreamlike"
+   ],
+   "genres": [
+    "Classical"
+   ],
+   "region": "Eastern Europe",
+   "era": "Romantic",
+   "instruments": [
+    "harp"
+   ],
+   "vocals": false,
+   "loudness": {
+    "lufs": -20,
+    "truePeak": -3.3
+   },
+   "notes": [
+    "Recording © Radio România (SRR), via Culturalia and Europeana",
+    "Applause after the music cut"
+   ]
+  },
+  {
+   "id": "venu-alap-sashidhar",
+   "title": "Alap on the bamboo flute",
+   "work": "Carnatic alap for venu (excerpt of a concert)",
+   "composer": "Traditional (Carnatic)",
+   "performer": "T. Sashidhar, venu; V. V. Ravi, violin",
+   "licence": {
+    "id": "CC BY 4.0",
+    "url": "https://creativecommons.org/licenses/by/4.0/"
+   },
+   "source": "https://freesound.org/people/xserra/sounds/125852/",
+   "checked": "2026-12-23",
+   "seconds": 313,
+   "mood": "Night",
+   "vibes": [
+    "Tender",
+    "Serene"
+   ],
+   "genres": [
+    "World"
+   ],
+   "region": "South Asia",
+   "era": "Traditional",
+   "instruments": [
+    "bamboo flute",
+    "violin"
+   ],
+   "vocals": false,
+   "loudness": {
+    "lufs": -20,
+    "truePeak": -7.2
+   },
+   "notes": [
+    "Recorded by Xavier Serra"
+   ]
+  },
+  {
+   "id": "sarod-alap-chordia",
+   "title": "Alap on the sarod",
+   "work": "Hindustani alap for sarod (excerpt of a concert)",
+   "composer": "Traditional (Hindustani)",
+   "performer": "Parag Chordia",
+   "licence": {
+    "id": "CC BY 4.0",
+    "url": "https://creativecommons.org/licenses/by/4.0/"
+   },
+   "source": "https://freesound.org/people/xserra/sounds/126403/",
+   "checked": "2026-12-23",
+   "seconds": 172,
+   "mood": "Night",
+   "vibes": [
+    "Vast",
+    "Serene"
+   ],
+   "genres": [
+    "World"
+   ],
+   "region": "South Asia",
+   "era": "Traditional",
+   "instruments": [
+    "sarod"
+   ],
+   "vocals": false,
+   "loudness": {
+    "lufs": -20,
+    "truePeak": -2.1
+   },
+   "notes": [
+    "Recorded by Xavier Serra"
+   ]
+  },
+  {
+   "id": "sitar-alap-ganguly",
+   "title": "Alap on the sitar",
+   "work": "Hindustani alap for sitar (excerpt of a concert)",
+   "composer": "Traditional (Hindustani)",
+   "performer": "Sourav Ganguly",
+   "licence": {
+    "id": "CC BY 4.0",
+    "url": "https://creativecommons.org/licenses/by/4.0/"
+   },
+   "source": "https://freesound.org/people/xserra/sounds/125985/",
+   "checked": "2026-12-23",
+   "seconds": 164,
+   "mood": "Deep",
+   "vibes": [
+    "Psychedelic",
+    "Vast"
+   ],
+   "genres": [
+    "World"
+   ],
+   "region": "South Asia",
+   "era": "Traditional",
+   "instruments": [
+    "sitar"
+   ],
+   "vocals": false,
+   "loudness": {
+    "lufs": -20.1,
+    "truePeak": -2
+   },
+   "notes": [
+    "Recorded by Xavier Serra"
+   ]
+  },
+  {
+   "id": "veena-nilotpala",
+   "title": "Shri Nilotpala Nayike",
+   "work": "Shri Nilotpala Nayike, raga Ritigaula",
+   "composer": "Muthuswami Dikshitar",
+   "performer": "L. Ramakrishnan",
+   "licence": {
+    "id": "CC0",
+    "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+   },
+   "source": "https://archive.org/details/shrInilotpalanayike",
+   "checked": "2026-12-23",
+   "seconds": 507,
+   "mood": "Morning",
+   "vibes": [
+    "Sacred",
+    "Serene"
+   ],
+   "genres": [
+    "World"
+   ],
+   "region": "South Asia",
+   "era": "Traditional",
+   "instruments": [
+    "veena"
+   ],
+   "vocals": false,
+   "loudness": {
+    "lufs": -20.1,
+    "truePeak": -1.8
+   }
+  },
+  {
+   "id": "guqin-yangguan-sandie",
+   "title": "Yangguan Sandie (Three Refrains on the Yang Pass)",
+   "composer": "Traditional (Chinese)",
+   "performer": "Charlie Huang",
+   "licence": {
+    "id": "CC BY-SA 3.0",
+    "url": "https://creativecommons.org/licenses/by-sa/3.0/"
+   },
+   "source": "https://commons.wikimedia.org/wiki/File:Guqin-Yangguan_Sandie.ogg",
+   "checked": "2026-12-23",
+   "seconds": 343,
+   "mood": "Rain",
+   "vibes": [
+    "Melancholic",
+    "Serene"
+   ],
+   "genres": [
+    "World"
+   ],
+   "region": "East Asia",
+   "era": "Traditional",
+   "instruments": [
+    "guqin"
+   ],
+   "vocals": false,
+   "loudness": {
+    "lufs": -20,
+    "truePeak": -1.8
+   }
+  },
+  {
+   "id": "guqin-pei-lan",
+   "title": "Pei Lan (Admiring the Orchid)",
+   "work": "Pei Lan (Admiring the Orchid), on silk strings",
+   "composer": "Traditional (Chinese)",
+   "performer": "Charlie Huang",
+   "licence": {
+    "id": "CC BY 2.5",
+    "url": "https://creativecommons.org/licenses/by/2.5/"
+   },
+   "source": "https://commons.wikimedia.org/wiki/File:Pei_Lan.ogg",
+   "checked": "2026-12-23",
+   "seconds": 491,
+   "mood": "Night",
+   "vibes": [
+    "Serene",
+    "Dreamlike"
+   ],
+   "genres": [
+    "World"
+   ],
+   "region": "East Asia",
+   "era": "Traditional",
+   "instruments": [
+    "guqin"
+   ],
+   "vocals": false,
+   "loudness": {
+    "lufs": -20.4,
+    "truePeak": -4.6
+   }
+  },
+  {
+   "id": "gamelan-kraton-2",
+   "title": "Court gamelan of Yogyakarta",
+   "work": "Javanese court gamelan, excerpt 2",
+   "composer": "Traditional (Javanese)",
+   "performer": "Musicians of the Kraton Ngayogyakarta",
+   "licence": {
+    "id": "CC BY 4.0",
+    "url": "https://creativecommons.org/licenses/by/4.0/"
+   },
+   "source": "https://commons.wikimedia.org/wiki/File:Gamelan_angka_2_Kraton_Ngayogyakarta.ogg",
+   "checked": "2026-12-23",
+   "seconds": 235,
+   "mood": "Deep",
+   "vibes": [
+    "Psychedelic",
+    "Sacred",
+    "Vast"
+   ],
+   "genres": [
+    "World"
+   ],
+   "region": "Southeast Asia",
+   "era": "Traditional",
+   "instruments": [
+    "gamelan"
+   ],
+   "vocals": false,
+   "loudness": {
+    "lufs": -20,
+    "truePeak": -6
+   }
+  },
+  {
+   "id": "bali-xylophone",
+   "title": "Bali xylophone",
+   "composer": "Traditional (Balinese)",
+   "performer": "Two street musicians, Bali",
+   "licence": {
+    "id": "CC0",
+    "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+   },
+   "source": "https://commons.wikimedia.org/wiki/File:Bali_xylophone.ogg",
+   "checked": "2026-12-23",
+   "seconds": 153,
+   "mood": "Morning",
+   "vibes": [
+    "Playful",
+    "Psychedelic",
+    "Serene"
+   ],
+   "genres": [
+    "World"
+   ],
+   "region": "Southeast Asia",
+   "era": "Traditional",
+   "instruments": [
+    "bamboo xylophone"
+   ],
+   "vocals": false,
+   "loudness": {
+    "lufs": -20,
+    "truePeak": -3
+   },
+   "notes": [
+    "Recorded by thedialogueproject"
+   ]
+  },
+  {
+   "id": "setar-farrokhzadi",
+   "title": "Setar improvisation",
+   "composer": "Alireza Farrokhzadi",
+   "licence": {
+    "id": "CC BY 3.0",
+    "url": "https://creativecommons.org/licenses/by/3.0/"
+   },
+   "source": "https://freesound.org/people/sonsbcnintercultural/sounds/256120/",
+   "checked": "2026-12-23",
+   "seconds": 225,
+   "mood": "Rain",
+   "vibes": [
+    "Melancholic",
+    "Passionate",
+    "Psychedelic"
+   ],
+   "genres": [
+    "World"
+   ],
+   "region": "Middle East",
+   "era": "Traditional",
+   "instruments": [
+    "setar"
+   ],
+   "vocals": false,
+   "loudness": {
+    "lufs": -20,
+    "truePeak": -1.9
+   }
+  },
+  {
+   "id": "cheremisinov-crystal-echoes",
+   "title": "Crystal Echoes",
+   "work": "Crystal Echoes (from the album \"Sea & Night\")",
+   "composer": "Sergey Cheremisinov",
+   "licence": {
+    "id": "CC BY 4.0",
+    "url": "https://creativecommons.org/licenses/by/4.0/"
+   },
+   "source": "https://freemusicarchive.org/music/Sergey_Cheremisinov/Sea__Night/Sergey_Cheremisinov_-_Sea__Night_-_02_Crystal_Echoes/",
+   "checked": "2026-12-23",
+   "seconds": 215,
+   "mood": "Night",
+   "vibes": [
+    "Dreamlike",
+    "Vast"
+   ],
+   "genres": [
+    "Ambient"
+   ],
+   "region": "Eastern Europe",
+   "era": "Contemporary",
+   "instruments": [
+    "synthesizer"
+   ],
+   "vocals": false,
+   "loudness": {
+    "lufs": -20,
+    "truePeak": -7.2
+   }
+  },
+  {
+   "id": "cheremisinov-mindful-choice",
+   "title": "Mindful Choice",
+   "work": "Mindful Choice (from the album \"Metamorphoses\")",
+   "composer": "Sergey Cheremisinov",
+   "licence": {
+    "id": "CC BY 4.0",
+    "url": "https://creativecommons.org/licenses/by/4.0/"
+   },
+   "source": "https://freemusicarchive.org/music/Sergey_Cheremisinov/metamorphoses/mindful-choice/",
+   "checked": "2026-12-23",
+   "seconds": 320,
+   "mood": "Deep",
+   "vibes": [
+    "Vast",
+    "Dreamlike"
+   ],
+   "genres": [
+    "Ambient"
+   ],
+   "region": "Eastern Europe",
+   "era": "Contemporary",
+   "instruments": [
+    "synthesizer"
+   ],
+   "vocals": false,
+   "loudness": {
+    "lufs": -19.9,
+    "truePeak": -5.4
+   }
+  },
+  {
+   "id": "macleod-clean-soul",
+   "title": "Clean Soul",
+   "work": "Clean Soul (from the collection \"Calming\")",
+   "composer": "Kevin MacLeod",
+   "licence": {
+    "id": "CC BY 3.0",
+    "url": "https://creativecommons.org/licenses/by/3.0/"
+   },
+   "source": "https://freemusicarchive.org/music/Kevin_MacLeod/Calming/Clean_Soul_1388/",
+   "checked": "2026-12-23",
+   "seconds": 305,
+   "mood": "Rain",
+   "vibes": [
+    "Serene",
+    "Melancholic"
+   ],
+   "genres": [
+    "Piano",
+    "Ambient"
+   ],
+   "region": "North America",
+   "era": "Contemporary",
+   "instruments": [
+    "piano"
+   ],
+   "vocals": false,
+   "loudness": {
+    "lufs": -19.9,
+    "truePeak": -3.3
+   }
+  },
+  {
+   "id": "macleod-silver-blue-light",
+   "title": "Silver Blue Light",
+   "work": "Silver Blue Light (from the collection \"Calming\")",
+   "composer": "Kevin MacLeod",
+   "licence": {
+    "id": "CC BY 3.0",
+    "url": "https://creativecommons.org/licenses/by/3.0/"
+   },
+   "source": "https://freemusicarchive.org/music/Kevin_MacLeod/Calming/Silver_Blue_Light/",
+   "checked": "2026-12-23",
+   "seconds": 349,
+   "mood": "Night",
+   "vibes": [
+    "Dreamlike",
+    "Serene"
+   ],
+   "genres": [
+    "Ambient"
+   ],
+   "region": "North America",
+   "era": "Contemporary",
+   "instruments": [
+    "synthesizer"
+   ],
+   "vocals": false,
+   "loudness": {
+    "lufs": -20.1,
+    "truePeak": -2.1
+   }
+  },
+  {
+   "id": "ketsa-morning-stillness",
+   "title": "Morning Stillness",
+   "work": "Morning Stillness (from the album \"Modern Meditations\")",
+   "composer": "Ketsa",
+   "licence": {
+    "id": "CC BY 4.0",
+    "url": "https://creativecommons.org/licenses/by/4.0/"
+   },
+   "source": "https://freemusicarchive.org/music/Ketsa/modern-meditations/morning-stillness/",
+   "checked": "2026-12-23",
+   "seconds": 230,
+   "mood": "Morning",
+   "vibes": [
+    "Serene",
+    "Dreamlike"
+   ],
+   "genres": [
+    "Electronic",
+    "Ambient"
+   ],
+   "region": "Europe",
+   "era": "Contemporary",
+   "instruments": [
+    "synthesizer"
+   ],
+   "vocals": false,
+   "loudness": {
+    "lufs": -20,
+    "truePeak": -9.2
+   }
+  },
+  {
+   "id": "ketsa-meditation",
+   "title": "Meditation",
+   "work": "Meditation (from the album \"Modern Meditations\")",
+   "composer": "Ketsa",
+   "licence": {
+    "id": "CC BY 4.0",
+    "url": "https://creativecommons.org/licenses/by/4.0/"
+   },
+   "source": "https://freemusicarchive.org/music/Ketsa/modern-meditations/meditation-5/",
+   "checked": "2026-12-23",
+   "seconds": 272,
+   "mood": "Deep",
+   "vibes": [
+    "Serene",
+    "Psychedelic"
+   ],
+   "genres": [
+    "Electronic",
+    "Ambient"
+   ],
+   "region": "Europe",
+   "era": "Contemporary",
+   "instruments": [
+    "synthesizer"
+   ],
+   "vocals": false,
+   "loudness": {
+    "lufs": -20,
+    "truePeak": -9.4
+   }
+  },
+  {
+   "id": "axletree-fath-mo-bhuartha",
+   "title": "Fath Mo Bhuartha",
+   "work": "Fath Mo Bhuartha (from \"Meditations on a Low Whistle\"; a traditional Irish air)",
+   "composer": "Axletree",
+   "licence": {
+    "id": "CC BY 4.0",
+    "url": "https://creativecommons.org/licenses/by/4.0/"
+   },
+   "source": "https://freemusicarchive.org/music/Axletree/meditations-on-a-low-whistle-atmospheric-flute-ongoing-project/fath-mo-bhuartha-1/",
+   "checked": "2026-12-23",
+   "seconds": 255,
+   "mood": "Rain",
+   "vibes": [
+    "Melancholic",
+    "Vast"
+   ],
+   "genres": [
+    "Ambient",
+    "World"
+   ],
+   "region": "Europe",
+   "era": "Contemporary",
+   "instruments": [
+    "low whistle",
+    "synthesizer"
+   ],
+   "vocals": false,
+   "loudness": {
+    "lufs": -20,
+    "truePeak": -6.8
+   }
+  },
+  {
+   "id": "axletree-reservoir-sunset",
+   "title": "Reservoir Sunset",
+   "work": "Reservoir Sunset (from the album \"Erthe\")",
+   "composer": "Axletree",
+   "licence": {
+    "id": "CC BY 4.0",
+    "url": "https://creativecommons.org/licenses/by/4.0/"
+   },
+   "source": "https://freemusicarchive.org/music/Axletree/erthe/reservoir-sunset-remastered/",
+   "checked": "2026-12-23",
+   "seconds": 283,
+   "mood": "Morning",
+   "vibes": [
+    "Serene",
+    "Vast"
+   ],
+   "genres": [
+    "Ambient"
+   ],
+   "region": "Europe",
+   "era": "Contemporary",
+   "instruments": [
+    "synthesizer"
+   ],
+   "vocals": false,
+   "loudness": {
+    "lufs": -20,
+    "truePeak": -3.8
+   }
+  },
+  {
+   "id": "qin-hito-gyokudo",
+   "title": "Hito (Man's Nature)",
+   "composer": "Uragami Gyokudō",
+   "performer": "Stephen Addiss",
+   "licence": {
+    "id": "CC BY 3.0",
+    "url": "https://creativecommons.org/licenses/by/3.0/"
+   },
+   "source": "https://commons.wikimedia.org/wiki/File:Hito.ogg",
+   "checked": "2026-12-23",
+   "seconds": 147,
+   "mood": "Night",
+   "vibes": [
+    "Serene",
+    "Melancholic"
+   ],
+   "genres": [
+    "World"
+   ],
+   "region": "East Asia",
+   "era": "Traditional",
+   "instruments": [
+    "qin"
+   ],
+   "vocals": true,
+   "loudness": {
+    "lufs": -20,
+    "truePeak": -2
+   },
+   "notes": [
+    "Recorded live, 1987"
+   ]
+  },
+  {
+   "id": "marcello-shakuhachi-adagio",
+   "title": "Oboe Concerto: Adagio, on shakuhachi",
+   "work": "Oboe Concerto in D minor: II. Adagio, played on the shakuhachi",
+   "composer": "Alessandro Marcello",
+   "performer": "Robin Eve, shakuhachi; Miki Chamber Orchestra",
+   "licence": {
+    "id": "CC BY 3.0",
+    "url": "https://creativecommons.org/licenses/by/3.0/"
+   },
+   "source": "https://archive.org/details/MarcelloShakuhachiConcerto",
+   "checked": "2026-12-23",
+   "seconds": 254,
+   "mood": "Rain",
+   "vibes": [
+    "Melancholic",
+    "Passionate",
+    "Dreamlike"
+   ],
+   "genres": [
+    "World",
+    "Classical"
+   ],
+   "region": "East Asia",
+   "era": "Baroque",
+   "instruments": [
+    "shakuhachi",
+    "string orchestra"
+   ],
+   "vocals": false,
+   "loudness": {
+    "lufs": -20,
+    "truePeak": -5.5
+   },
+   "notes": [
+    "The slow movement, cut from a recording of the whole concerto"
+   ]
+  },
+  {
+   "id": "koto-hollowell",
+   "title": "Koto Scale Improv",
+   "composer": "David Hollowell",
+   "licence": {
+    "id": "CC BY 3.0",
+    "url": "https://creativecommons.org/licenses/by/3.0/"
+   },
+   "source": "https://archive.org/details/KotoScaleImprov",
+   "checked": "2026-12-23",
+   "seconds": 321,
+   "mood": "Deep",
+   "vibes": [
+    "Dreamlike",
+    "Psychedelic"
+   ],
+   "genres": [
+    "Ambient",
+    "World"
+   ],
+   "region": "North America",
+   "era": "Contemporary",
+   "vocals": false,
+   "loudness": {
+    "lufs": -20,
+    "truePeak": -2
+   }
+  },
+  {
+   "id": "gilliam-piano-koto",
+   "title": "Music for Piano, Koto and Tape",
+   "composer": "Luke Gilliam",
+   "licence": {
+    "id": "CC BY 4.0",
+    "url": "https://creativecommons.org/licenses/by/4.0/"
+   },
+   "source": "https://freemusicarchive.org/music/luke-gilliam/single/music-for-piano-koto-and-tape/",
+   "checked": "2026-12-23",
+   "seconds": 541,
+   "mood": "Deep",
+   "vibes": [
+    "Psychedelic",
+    "Dreamlike",
+    "Dark"
+   ],
+   "genres": [
+    "Ambient",
+    "World"
+   ],
+   "region": "North America",
+   "era": "Contemporary",
+   "instruments": [
+    "piano",
+    "koto"
+   ],
+   "vocals": false,
+   "loudness": {
+    "lufs": -20,
+    "truePeak": -2
+   }
+  },
+  {
+   "id": "kora-solo",
+   "title": "Solo kora",
+   "composer": "Ronan Malléjac",
+   "licence": {
+    "id": "CC0",
+    "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+   },
+   "source": "https://freesound.org/people/nome_diva/sounds/585284/",
+   "checked": "2026-12-23",
+   "seconds": 100,
+   "mood": "Morning",
+   "vibes": [
+    "Serene",
+    "Tender"
+   ],
+   "genres": [
+    "World"
+   ],
+   "region": "Sub-Saharan Africa",
+   "era": "Contemporary",
+   "instruments": [
+    "kora"
+   ],
+   "vocals": false,
+   "loudness": {
+    "lufs": -20.6,
+    "truePeak": -4.5
+   },
+   "notes": [
+    "Recorded by nome_diva"
+   ]
+  },
+  {
+   "id": "gesualdo-moro-lasso",
+   "title": "Moro, lasso, al mio duolo",
+   "work": "Madrigals, Book VI (1611): \"Moro, lasso, al mio duolo\", for five voices",
+   "composer": "Carlo Gesualdo",
+   "performer": "MIT Chamber Chorus; William Cutter, conductor",
+   "licence": {
+    "id": "CC BY-SA 2.0",
+    "url": "https://creativecommons.org/licenses/by-sa/2.0/"
+   },
+   "source": "https://commons.wikimedia.org/wiki/File:Gesualdo-moro_lasso_al_mio_duolo.ogg",
+   "checked": "2026-12-23",
+   "seconds": 151,
+   "mood": "Night",
+   "vibes": [
+    "Passionate",
+    "Psychedelic",
+    "Dark",
+    "Melancholic"
+   ],
+   "genres": [
+    "Early music",
+    "Choral"
+   ],
+   "region": "Europe",
+   "era": "Renaissance",
+   "instruments": [
+    "choir"
+   ],
+   "vocals": true,
+   "loudness": {
+    "lufs": -19.9,
+    "truePeak": -2.5
+   }
+  },
+  {
+   "id": "monteverdi-cor-mio-mentre-vi-miro",
+   "title": "Cor mio, mentre vi miro",
+   "work": "Madrigals, Book IV (1603): \"Cor mio, mentre vi miro\"",
+   "composer": "Claudio Monteverdi",
+   "performer": "MIT Chamber Chorus; William Cutter, conductor",
+   "licence": {
+    "id": "CC BY-SA 2.0",
+    "url": "https://creativecommons.org/licenses/by-sa/2.0/"
+   },
+   "source": "https://commons.wikimedia.org/wiki/File:Monteverdi-cor_mio_mentre_vi_miro.ogg",
+   "checked": "2026-12-23",
+   "seconds": 114,
+   "mood": "Night",
+   "vibes": [
+    "Passionate",
+    "Tender"
+   ],
+   "genres": [
+    "Early music",
+    "Choral"
+   ],
+   "region": "Europe",
+   "era": "Renaissance",
+   "instruments": [
+    "choir"
+   ],
+   "vocals": true,
+   "loudness": {
+    "lufs": -20,
+    "truePeak": -2
+   }
+  },
+  {
+   "id": "monteverdi-cruda-amarilli",
+   "title": "Cruda Amarilli",
+   "work": "Madrigals, Book V (1605): \"Cruda Amarilli\"",
+   "composer": "Claudio Monteverdi",
+   "performer": "MIT Chamber Chorus; William Cutter, conductor",
+   "licence": {
+    "id": "CC BY-SA 2.0",
+    "url": "https://creativecommons.org/licenses/by-sa/2.0/"
+   },
+   "source": "https://commons.wikimedia.org/wiki/File:Monteverdi_-_cruda_amarilli.ogg",
+   "checked": "2026-12-23",
+   "seconds": 146,
+   "mood": "Rain",
+   "vibes": [
+    "Passionate",
+    "Melancholic"
+   ],
+   "genres": [
+    "Early music",
+    "Choral"
+   ],
+   "region": "Europe",
+   "era": "Renaissance",
+   "instruments": [
+    "choir"
+   ],
+   "vocals": true,
+   "loudness": {
+    "lufs": -20,
+    "truePeak": -2
+   }
+  },
+  {
+   "id": "monteverdi-non-si-levava-ancor",
+   "title": "Non si levava ancor",
+   "work": "Madrigals, Book II (1590): \"Non si levava ancor l'alba novella\"",
+   "composer": "Claudio Monteverdi",
+   "performer": "MIT Chamber Chorus; William Cutter, conductor",
+   "licence": {
+    "id": "CC BY-SA 2.0",
+    "url": "https://creativecommons.org/licenses/by-sa/2.0/"
+   },
+   "source": "https://commons.wikimedia.org/wiki/File:Monteverdi_-_non_si_levav%27ancor.ogg",
+   "checked": "2026-12-23",
+   "seconds": 247,
+   "mood": "Morning",
+   "vibes": [
+    "Passionate",
+    "Tender"
+   ],
+   "genres": [
+    "Early music",
+    "Choral"
+   ],
+   "region": "Europe",
+   "era": "Renaissance",
+   "instruments": [
+    "choir"
+   ],
+   "vocals": true,
+   "loudness": {
+    "lufs": -20,
+    "truePeak": -1.9
+   }
+  },
+  {
+   "id": "purcell-hear-my-prayer",
+   "title": "Hear my prayer, O Lord",
+   "work": "\"Hear my prayer, O Lord\", Z. 15, for eight voices",
+   "composer": "Henry Purcell",
+   "performer": "MIT Chamber Chorus",
+   "licence": {
+    "id": "CC BY-SA 1.0",
+    "url": "https://creativecommons.org/licenses/by-sa/1.0/"
+   },
+   "source": "https://commons.wikimedia.org/wiki/File:Purcell_hear_my_prayer,_o_lord.ogg",
+   "checked": "2026-12-23",
+   "seconds": 126,
+   "mood": "Deep",
+   "vibes": [
+    "Sacred",
+    "Passionate",
+    "Dark",
+    "Psychedelic"
+   ],
+   "genres": [
+    "Early music",
+    "Choral"
+   ],
+   "region": "Europe",
+   "era": "Baroque",
+   "instruments": [
+    "choir"
+   ],
+   "vocals": true,
+   "loudness": {
+    "lufs": -20,
+    "truePeak": -1.9
+   }
   }
  ]
 }

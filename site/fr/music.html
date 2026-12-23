@@ -1,18 +1,18 @@
 <!DOCTYPE html>
-<html lang="fr" dir="ltr" data-locale="fr" class="no-js">
+<html lang="fr" dir="ltr" data-locale="fr" class="no-js" data-app="music">
 <head>
 <base href="../">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Music · Tlonix</title>
-<meta name="description" content="Free, legally hostable music to think, read and build to: public-domain and permissive classical, ambient, electronic, piano, early music and world recordings, powered by @bitbaum/soundkit.">
+<title>Salle d’écoute · Tlonix</title>
+<meta name="description" content="Dites ce que vous ressentez et entendez-le : des enregistrements libres de Gesualdo à l’ambient, des sets faits de vos mots, deux platines pour les mixer, une batterie d’un mot ou sur votre clavier, et la source de chaque morceau.">
 <meta name="theme-color" content="#040405">
 <meta name="color-scheme" content="dark">
 <link rel="icon" href="img/brand/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="img/brand/apple-touch-icon.png">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Music · Tlonix">
-<meta property="og:description" content="A curated listening room of free classical, ambient, electronic and world recordings — powered by @bitbaum/soundkit.">
+<meta property="og:title" content="Salle d’écoute · Tlonix">
+<meta property="og:description" content="Dites ce que vous ressentez et entendez-le : des enregistrements libres de Gesualdo à l’ambient, des sets faits de vos mots, deux platines pour les mixer, une batterie d’un mot ou sur votre clavier, et la source de chaque morceau.">
 <meta property="og:url" content="https://tlonix.orangecat.ch/fr/music.html">
 <!-- i18n: the same page in each language -->
 <link rel="alternate" hreflang="en" href="https://tlonix.orangecat.ch/music.html">
@@ -29,6 +29,8 @@
 <link rel="preload" href="fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="css/sky.css">
+<link rel="stylesheet" href="css/listen.css">
+<link rel="manifest" href="listen.webmanifest">
 <script src="brand.js"></script>
 <script src="js/tz-places.js"></script>
 <script src="js/astro.js"></script>
@@ -37,7 +39,6 @@
 <script src="js/vendor/langkit-format.js" defer></script>
 <script src="fr/messages.js" defer></script>
 <script src="js/common.js" defer></script>
-<script src="account/loader.js" defer></script>
 <script src="js/music.js" defer></script>
 <script src="js/sky-spec.js" defer></script>
 <script src="js/molecules-data.js" defer></script>
@@ -47,82 +48,212 @@
 <script src="js/sky.js" defer></script>
 <script src="js/music-page.js" defer></script>
 </head>
-<body>
-<noscript><nav class="wrap noscript-nav" aria-label="Pages"><a href="fr/index.html">Overview</a> · <a href="fr/sky.html">The sky</a> · <a href="fr/worlds.html">Worlds</a> · <a href="fr/spiral.html">The spiral</a> · <a href="fr/install.html">Install</a> · <a href="fr/apps.html">Apps &amp; switching</a> · <a href="fr/guide.html">Virgil, the guide</a> · <a href="fr/manual.html">Manual</a> · <a href="fr/hardware.html">Hardware</a> · <a href="fr/mission.html">Mission and roadmap</a> · <a href="fr/technology.html">How it works</a> · <a href="fr/sovereignty.html">Technologies of freedom</a> · <a href="fr/thesis.html">Where this is going</a> · <a href="fr/orbis.html">The Orbis</a> · <a href="fr/library.html">Library</a> · <a href="fr/whitepaper.html">White paper</a> · <a href="fr/contribute.html">Contribute</a> · <a href="fr/log.html">Log</a></nav></noscript>
+<body class="ma-body">
+<div class="ma" id="ma" data-now="listen">
+<nav class="ma-nav" aria-label="Salle d’écoute">
+  <a class="ma-home" href="fr/index.html" title="Tlonix"><img src="img/brand/favicon.svg" alt="Tlonix" width="28" height="28"><span>Salle d’écoute</span></a>
+  <div class="ma-tabs">
+    <button type="button" data-show="listen" aria-current="page"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13.5v3M8 9.5v9M12 5.5v13M16 9.5v9M20 13.5v3"/></svg><span>Écouter</span></button>
+    <button type="button" data-show="all"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h9"/></svg><span>Toute la musique</span></button>
+    <button type="button" data-show="decks"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="7.5" cy="12" r="4.5"/><circle cx="16.5" cy="12" r="4.5"/></svg><span>Mixer</span></button>
+    <button type="button" data-show="make"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4.5l1.7 5.8 5.8 1.7-5.8 1.7L12 19.5l-1.7-5.8L4.5 12l5.8-1.7z"/></svg><span>Créer</span></button>
+    <button type="button" data-show="about"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 11v5M12 8v.2"/></svg><span>À propos</span></button>
+  </div>
+  <div class="mkept" id="mkept" hidden><span class="mf-label">Sets gardés</span><div class="mkept-list" id="mkept-list"></div></div>
+</nav>
 
-<main id="main">
-
-<section class="band-top lib-top" aria-labelledby="page-title">
+<main id="main" class="ma-main">
+<section class="ma-view ma-listen" data-view="listen" aria-labelledby="page-title">
   <div class="sky" data-sky="band" data-mood="clear" aria-hidden="true"></div>
-  <div class="wrap">
-    <p class="eyebrow"><span>Listening room</span><span class="sep" aria-hidden="true"></span><span>Powered by @bitbaum/soundkit</span></p>
-    <h1 id="page-title">Free music to think and build to. <em>Zero paywalls, zero lock-in.</em></h1>
-    <p class="lede">Every recording here is in the public domain or permissively licensed for open hosting, served directly from this site with full performer and source records. Filter by genre, region, or mood, hide anything you dislike, and keep listening seamlessly as you read the rest of the site.</p>
+  <div class="ma-in">
+    <h1 id="page-title">Dites ce que vous ressentez. <em>Entendez-le.</em></h1>
+    <form class="ask" id="ask" hidden>
+      <label class="sr" for="ask-q">Que doit faire ressentir la musique ?</label>
+      <input id="ask-q" type="text" autocomplete="off" maxlength="200" placeholder="quelque chose de mélancolique pour une nuit de pluie">
+      <label class="sr" for="ask-min">Combien de temps</label>
+      <select id="ask-min"><option value="20">20 minutes</option><option value="45" selected>45 minutes</option><option value="90">90 minutes</option><option value="180">3 hours</option></select>
+      <button type="submit" class="btn primary">Jouer</button>
+    </form>
+    <div class="ask-vibes" id="ask-vibes" role="group" aria-label="Choisir un sentiment" hidden></div>
+    <section class="mset" id="mset" aria-labelledby="mset-title" hidden>
+      <div class="mset-head">
+        <h3 class="mset-title" id="mset-title" tabindex="-1">Votre set</h3>
+        <p class="mset-note" id="mset-note" aria-live="polite"></p>
+        <div class="mstage-actions">
+          <button type="button" class="btn small primary" id="mset-play">Lire</button>
+          <button type="button" class="btn small" id="mset-mix">Mixer</button>
+          <button type="button" class="btn small quiet" id="mset-again">Un autre</button>
+          <button type="button" class="btn small quiet" id="mset-save">Garder</button>
+          <button type="button" class="btn small quiet" id="mset-link">Copier le lien</button>
+          <button type="button" class="btn small quiet" id="mset-close">Fermer</button>
+        </div>
+      </div>
+      <ol class="mset-list" id="mset-list"></ol>
+    </section>
+    <div class="ma-like"><span class="mf-label">Va avec ce qui joue</span><div class="mf-chips" id="ms-like"></div></div>
   </div>
 </section>
 
-<section id="room" class="music-room" aria-labelledby="room-title" data-index="Listening room">
-  <div class="wrap">
-    <h2 id="room-title" class="sr">Music player and catalogue</h2>
-    <div class="mstage" id="music-stage" aria-live="polite">
-      <div class="mstage-main">
-        <button type="button" class="mstage-play" id="ms-play" aria-pressed="false" aria-label="Play or pause">
-          <svg class="ic i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5.8v12.4L18.5 12z"/></svg>
-          <svg class="ic i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 6v12M15.5 6v12"/></svg>
-        </button>
-        <div class="mstage-info">
-          <p class="mstage-eyebrow" id="ms-why">Ready to play</p>
-          <p class="mstage-title" id="ms-title">Loading catalogue…</p>
-          <p class="mstage-sub" id="ms-sub"></p>
-        </div>
-        <div class="mstage-actions">
-          <button type="button" class="btn small" id="ms-next">Morceau suivant</button>
-          <button type="button" class="btn small quiet" id="ms-surprise">Surprenez-moi</button>
-          <button type="button" class="btn small quiet" id="ms-hide">Not for me</button>
-        </div>
-      </div>
-      <canvas class="mstage-viz" id="ms-viz" width="640" height="44" aria-hidden="true"></canvas>
-      <div class="mstage-scrub">
-        <span class="mstage-time" id="ms-pos">0:00</span>
-        <div class="mstage-bar" id="ms-bar" role="slider" tabindex="0" aria-label="Position dans le morceau" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0"><i class="mstage-fill"></i></div>
-        <span class="mstage-time" id="ms-dur">0:00</span>
-      </div>
-      <p class="mstage-rights" id="ms-rights"></p>
-    </div>
-
-    <div class="music-layout">
+<section class="ma-view" data-view="all" aria-labelledby="all-title" hidden>
+  <div class="ma-in">
+    <h2 class="sr" id="all-title">Toute la musique</h2>
+    <div class="music-layout" id="all">
       <aside class="music-rail" aria-label="Filter music">
         <div class="music-search">
           <label for="ms-q">Rechercher</label>
-          <input id="ms-q" type="search" autocomplete="off" spellcheck="false" placeholder="Title, composer, instrument">
+          <input id="ms-q" type="search" autocomplete="off" spellcheck="false" placeholder="Nom, instrument">
         </div>
         <div id="ms-filters" class="music-filters"></div>
-        <button type="button" class="btn small quiet" id="ms-clear" hidden>Reset filters</button>
+        <button type="button" class="btn small quiet" id="ms-clear" hidden>Tout effacer</button>
       </aside>
       <div class="music-catalog">
+        <div class="mprofile" id="mprofile" hidden></div>
         <div class="music-catalog-head">
           <p class="music-count" id="ms-count" aria-live="polite"></p>
-          <a class="music-credits-link" href="audio/CREDITS.txt">Full provenance (CREDITS.txt)</a>
+          <button type="button" class="btn small" id="ms-playall">Lire ceux-ci</button>
+          <a class="music-credits-link" id="ms-read" href="fr/library.html" hidden>Livres et films qui donnent ce sentiment</a>
+          <a class="music-credits-link" href="audio/CREDITS.txt">Tous les crédits</a>
         </div>
         <ol class="music-list" id="ms-list"></ol>
+        <p class="mtrack-empty" id="ms-none" hidden>Rien ne correspond. Effacez un filtre ou essayez d'autres mots.</p>
       </div>
     </div>
   </div>
 </section>
 
-<section id="studio-future" aria-labelledby="studio-title" data-index="Next: Studio">
-  <div class="wrap">
-    <div class="sh reveal"><span class="n">02</span><span class="t">Built as a shared engine</span><span class="rule"></span><span class="st st-dev">in development</span></div>
-    <h2 class="title reveal" id="studio-title">From a listening room <span class="soft">to an open audio workstation.</span></h2>
-    <p class="intro reveal">This player is not throwaway website code. Its catalogue schema, rights verification, deterministic daily rotation, and audio controller live in our shared package <code>@bitbaum/soundkit</code> — the same engine Virgil will use on the desktop, and the foundation for <strong>Studio</strong> (<code>studio.orangecat.ch</code>, in development).</p>
-    <div class="mission-lines reveal">
-      <article><span class="k">Curated free repertoire</span><p class="small">Every recording is audited for audio quality and clear rights — public domain and permissive works from Europe, Asia, the Americas, Africa, and Eastern Europe, with no non-commercial traps.</p></article>
-      <article><span class="k">Modular Web Audio seam</span><p class="small">Designed to grow cleanly into dual DJ decks, live filters and effects, stem separation, and WebMIDI connections to hardware synthesizers, drum machines, and controllers.</p></article>
-      <article><span class="k">AI-augmented sound</span><p class="small">Because the catalogue is legally free to adapt, future Studio workflows can remix, re-orchestrate, and generate mood-driven sets from classical and world pieces without copyright rent-seeking.</p></article>
+<section class="ma-view" data-view="decks" aria-labelledby="decks-title" hidden>
+  <div class="ma-in">
+    <h2 class="sr" id="decks-title">Mixer</h2>
+    <section class="beats" id="beats" aria-labelledby="beats-title">
+      <div class="beats-head">
+        <h3 id="beats-title">Transformer</h3>
+        <form class="beats-ask" id="touch">
+          <input type="text" id="touch-q" autocomplete="off" spellcheck="false" maxlength="160" aria-labelledby="beats-title" placeholder="ajoute un beat drum and bass, avec écho">
+          <button type="submit" class="btn primary">Faire</button>
+        </form>
+        <p class="beats-say" id="touch-say" aria-live="polite"></p>
+      </div>
+      <div class="chips" id="grooves" role="group" aria-label="Beats"></div>
+      <div class="beats-row">
+        <button type="button" class="btn small" id="beat-on" aria-pressed="false">Beat</button>
+        <span class="beats-tempo"><button type="button" class="ma-ic" id="beat-less" aria-label="Plus lent">−</button><output id="beat-bpm">90</output><button type="button" class="ma-ic" id="beat-more" aria-label="Plus rapide">+</button></span>
+        <button type="button" class="btn small quiet" id="beat-tap">Taper le tempo</button>
+        <button type="button" class="btn small quiet" id="beat-one">Le premier temps est ici</button>
+        <button type="button" class="chip" id="beat-bass" aria-pressed="true">Basse</button>
+        <label class="beats-level">Volume <input type="range" id="beat-level" min="0" max="1" step="0.02" value="0.45"></label>
+      </div>
+      <div class="pads" id="pads" role="group" aria-label="Batterie"></div>
+      <div class="steps" id="steps" aria-hidden="true"></div>
+      <div class="beats-row">
+        <button type="button" class="btn small" id="beat-rec" aria-pressed="false">Garder ce que je joue</button>
+        <button type="button" class="btn small quiet" id="beat-undo">Annuler le dernier</button>
+        <button type="button" class="btn small quiet" id="beat-clear">Effacer le mien</button>
+        <p class="beats-hint">Jouez la batterie sur votre clavier : les lettres sont sur les pads. Ce que vous gardez tourne en mesure.</p>
+      </div>
+    </section>
+    <div class="decks" id="mix-decks">
+      <article class="deck" data-deck="0" aria-label="Platine A">
+        <div class="deck-head"><span class="deck-n" aria-hidden="true">A</span><p class="deck-now"><b class="deck-title">Vide</b><span class="deck-by">Choisissez un morceau ci-dessous</span></p><button type="button" class="mstage-play deck-play" aria-pressed="false" aria-label="Lire ou mettre en pause la platine A"><svg class="ic i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5.8v12.4L18.5 12z"/></svg><svg class="ic i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 6v12M15.5 6v12"/></svg></button></div>
+        <div class="wave deck-wave" role="slider" tabindex="0" aria-label="Position sur la platine A" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0"></div>
+        <p class="deck-facts"></p>
+        <div class="deck-knobs">
+          <label>Timbre <input type="range" class="deck-tone" min="-1" max="1" step="0.02" value="0"></label>
+          <label>Vitesse <input type="range" class="deck-rate" min="0.7" max="1.3" step="0.005" value="1"></label>
+          <label>Saturer <input type="range" class="deck-fx" data-fx="drive" min="0" max="1" step="0.02" value="0"></label>
+          <label>Écho <input type="range" class="deck-fx" data-fx="echo" min="0" max="1" step="0.02" value="0"></label>
+          <label>Espace <input type="range" class="deck-fx" data-fx="space" min="0" max="1" step="0.02" value="0"></label>
+        </div>
+        <div class="deck-find"><label for="deck-q0">Mettre sur cette platine</label><input type="search" id="deck-q0" class="deck-q" autocomplete="off" spellcheck="false" placeholder="Titre, compositeur, instrument"></div>
+        <ul class="deck-picks"></ul>
+      </article>
+      <article class="deck" data-deck="1" aria-label="Platine B">
+        <div class="deck-head"><span class="deck-n" aria-hidden="true">B</span><p class="deck-now"><b class="deck-title">Vide</b><span class="deck-by">Choisissez un morceau ci-dessous</span></p><button type="button" class="mstage-play deck-play" aria-pressed="false" aria-label="Lire ou mettre en pause la platine B"><svg class="ic i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5.8v12.4L18.5 12z"/></svg><svg class="ic i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 6v12M15.5 6v12"/></svg></button></div>
+        <div class="wave deck-wave" role="slider" tabindex="0" aria-label="Position sur la platine B" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0"></div>
+        <p class="deck-facts"></p>
+        <div class="deck-knobs">
+          <label>Timbre <input type="range" class="deck-tone" min="-1" max="1" step="0.02" value="0"></label>
+          <label>Vitesse <input type="range" class="deck-rate" min="0.7" max="1.3" step="0.005" value="1"></label>
+          <label>Saturer <input type="range" class="deck-fx" data-fx="drive" min="0" max="1" step="0.02" value="0"></label>
+          <label>Écho <input type="range" class="deck-fx" data-fx="echo" min="0" max="1" step="0.02" value="0"></label>
+          <label>Espace <input type="range" class="deck-fx" data-fx="space" min="0" max="1" step="0.02" value="0"></label>
+        </div>
+        <div class="deck-find"><label for="deck-q1">Mettre sur cette platine</label><input type="search" id="deck-q1" class="deck-q" autocomplete="off" spellcheck="false" placeholder="Titre, compositeur, instrument"></div>
+        <ul class="deck-picks"></ul>
+      </article>
+    </div>
+    <div class="mixbar">
+      <label class="mix-fade"><span>A</span><input type="range" id="mix-x" min="0" max="1" step="0.005" value="0" aria-label="Slide from deck A to deck B"><span>B</span></label>
+      <div class="mstage-actions">
+        <button type="button" class="btn small primary" id="mix-auto" aria-pressed="false">Laisser mixer</button>
+        <button type="button" class="btn small" id="mix-now">Fondre maintenant</button>
+        <button type="button" class="btn small quiet" id="mix-stop">Arrêter</button>
+      </div>
+      <p class="mix-say" id="mix-say" aria-live="polite"></p>
     </div>
   </div>
 </section>
 
+<section class="ma-view" data-view="make" aria-labelledby="make-title" hidden>
+  <div class="ma-in">
+    <h2 class="make-title" id="make-title">Une musique nouvelle à partir d’un sentiment</h2>
+    <form class="ask make-ask" id="mk">
+      <input id="mk-q" type="text" autocomplete="off" maxlength="200" aria-labelledby="make-title" placeholder="mélancolique, avec un beat trip hop">
+      <select id="mk-len" aria-label="Combien de temps"><option value="90">1½ minutes</option><option value="150" selected>2½ minutes</option><option value="240">4 minutes</option></select>
+      <button type="submit" class="btn primary" id="mk-go">Créer</button>
+    </form>
+    <div class="chips" id="mk-vibes" role="group" aria-label="Choisir un sentiment"></div>
+    <p class="make-say" id="mk-say" aria-live="polite"></p>
+    <progress id="mk-bar" max="1" value="0" hidden aria-labelledby="mk-say"></progress>
+    <article class="deck make-card" id="mk-card" hidden>
+      <div class="deck-head"><p class="deck-now"><b class="deck-title" id="mk-title"></b><span class="deck-by" id="mk-facts"></span></p><button type="button" class="mstage-play deck-play" id="mk-play" aria-pressed="false" aria-label="Play or pause"><svg class="ic i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5.8v12.4L18.5 12z"/></svg><svg class="ic i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 6v12M15.5 6v12"/></svg></button></div>
+      <div class="wave" id="mk-wave" role="slider" tabindex="0" aria-label="Position" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0"></div>
+      <div class="mstage-actions">
+        <button type="button" class="btn small" id="mk-again">Un autre</button>
+        <button type="button" class="btn small" id="mk-mix">Transformer</button>
+        <button type="button" class="btn small quiet" id="mk-save">Enregistrer le fichier</button>
+      </div>
+    </article>
+    <div class="mkept" id="mk-past" hidden><span class="mf-label">Déjà faits</span><div class="chips" id="mk-past-list"></div></div>
+    <p class="make-note">Fait sur cet ordinateur, par des règles et du hasard : pas de modèle d’IA, pas d’enregistrements, rien n’est envoyé. C’est à vous, pour tout usage. Une première version : elle écrit une petite pièce avec une idée qui revient, pas une chanson avec des paroles.</p>
+  </div>
+</section>
+
+<section class="ma-view" data-view="about" aria-labelledby="how-title" hidden>
+  <div class="ma-in ma-text">
+    <h2 class="mset-title" id="how-title">Elle connaît la musique. Elle ne vous connaît pas.</h2>
+    <div class="mission-lines">
+      <article><span class="k">Écouté par un programme</span><p class="small">Chaque enregistrement a été mesuré une fois : combien il s’y passe de choses, s’il est clair et large, sa couleur, les tonalités où il commence et finit, une pulsation quand il y en a une. C’est ainsi que se trouve ce qui va ensemble.</p></article>
+      <article><span class="k">Décrit à la main</span><p class="small">Les sentiments ont été attribués morceau par morceau d’après ce qu’on sait de chaque œuvre. Si l’un est faux, <a href="fr/contribute.html">dites-le-nous</a>. Vos mots sont lus par une simple liste de mots sur cette page : pas de compte, pas de serveur, pas de profil de vous.</p></article>
+      <article><span class="k">Libre de réutilisation</span><p class="small">Tout est dans le domaine public ou sous une licence qui permet de partager et de remixer, avec sa source à côté. Le lecteur, les sets et les platines sont open source : <a href="https://github.com/bitbaum/kits/tree/main/packages/soundkit">soundkit</a>.</p></article>
+      <article><span class="k">Ensuite</span><p class="small">Virgil qui compose des sets avec vous ; le téléphone. En développement.</p></article>
+    </div>
+    <p class="small" id="ma-langs"></p>
+    <p class="small"><a href="fr/index.html">Tlonix</a> · <a href="audio/CREDITS.txt">Tous les crédits</a> · Touches : <kbd>M</kbd> lecture ou pause, <kbd>N</kbd> suivant, <kbd>←</kbd> <kbd>→</kbd> dix secondes.</p>
+  </div>
+</section>
 </main>
+
+<section class="ma-bar mstage" id="music-stage" aria-label="Now playing">
+  <div class="ma-keys">
+    <button type="button" class="ma-ic" id="ms-prev" aria-label="Retour"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M17.5 6.5 10 12l7.5 5.5zM6.5 6.5v11"/></svg></button>
+    <button type="button" class="mstage-play" id="ms-play" aria-pressed="false" aria-label="Play or pause"><svg class="ic i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5.8v12.4L18.5 12z"/></svg><svg class="ic i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 6v12M15.5 6v12"/></svg></button>
+    <button type="button" class="ma-ic" id="ms-next" aria-label="Morceau suivant"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5 14 12l-7.5 5.5zM17.5 6.5v11"/></svg></button>
+  </div>
+  <div class="mstage-info">
+    <p class="mstage-title" id="ms-title">Chargement de la musique…</p>
+    <p class="mstage-sub" id="ms-sub"></p>
+  </div>
+  <div class="mstage-scrub">
+    <span class="mstage-time" id="ms-pos">0:00</span>
+    <div class="wave" id="ms-bar" role="slider" tabindex="0" aria-label="Position dans le morceau" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0"></div>
+    <span class="mstage-time" id="ms-dur">0:00</span>
+  </div>
+  <div class="ma-more">
+    <p class="mstage-eyebrow" id="ms-why"></p>
+    <button type="button" class="btn small quiet" id="ms-surprise">Surprenez-moi</button>
+    <button type="button" class="btn small quiet" id="ms-hide">Pas pour moi</button>
+  </div>
+</section>
+</div>
 </body>
 </html>
