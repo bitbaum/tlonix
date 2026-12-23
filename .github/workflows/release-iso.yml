@@ -42,8 +42,11 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
 
+      # From GitHub's address, not from the clone: the image names this commit
+      # and the hash of what an installed machine will download for it, and
+      # that is GitHub's archive, without the website (.gitattributes).
       - name: Build the image
-        run: nix build .#iso -L -o result
+        run: nix build "github:$GITHUB_REPOSITORY/$GITHUB_SHA#iso" -L -o result
 
       # Parts under GitHub's limit, their checksums, the checksum of the
       # whole; and the parts joined again, to see that they give the image.

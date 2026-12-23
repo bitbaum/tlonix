@@ -35,6 +35,7 @@ on:
       - "flake.nix"
       - "flake.lock"
       - ".github/workflows/distro.yml"
+      - ".gitattributes"
   push:
     branches: [main]
     paths:
@@ -46,6 +47,7 @@ on:
       - "flake.nix"
       - "flake.lock"
       - ".github/workflows/distro.yml"
+      - ".gitattributes"
   workflow_dispatch: {}
 
 # On main the group is keyed per COMMIT: a newer merge must never cancel an
@@ -85,6 +87,27 @@ jobs:
       # building it: a mistake in the module or a package stops here.
       - name: Evaluate the flake for both systems
         run: nix flake check --all-systems --no-build
+
+      # Every update of every machine downloads GitHub's archive of this
+      # repository. It was 204 MB, the website's music and pictures, until
+      # .gitattributes left them out. It stays small, and what is left out is
+      # not missed: the system built from it is the same.
+      - name: What a computer downloads
+        if: matrix.system == 'x86_64-linux'
+        run: |
+          set -euo pipefail
+          git archive --format=tar.gz HEAD -o "$RUNNER_TEMP/archive.tgz"
+          size="$(stat -c %s "$RUNNER_TEMP/archive.tgz")"
+          echo "The archive: $size bytes"
+          [ "$size" -lt 8000000 ] || { echo "Over 8 MB: leave what the system does not need out of it (.gitattributes)"; exit 1; }
+          mkdir "$RUNNER_TEMP/archive"
+          tar xzf "$RUNNER_TEMP/archive.tgz" -C "$RUNNER_TEMP/archive"
+          for package in sky look guide; do
+            here="$(nix eval --raw ".#$package.outPath")"
+            there="$(nix eval --raw "path:$RUNNER_TEMP/archive#$package.outPath")"
+            echo "$package: $here"
+            [ "$here" = "$there" ] || { echo "$package is another one from the archive: $there"; exit 1; }
+          done
 
       - name: Build the wallpaper, its archive, the installer and the look
         run: nix build .#sky .#sky-plasmoid .#install-sky .#look --no-link --print-out-paths -L
