@@ -39,7 +39,7 @@ let
   };
 
   # The desktop a new person starts with: the panel, the login, the splash.
-  desktop = pkgs.callPackage ../pkgs/desktop { inherit sky location; };
+  desktop = pkgs.callPackage ../pkgs/desktop { inherit sky look location; };
 
   # One of KDE's settings files, as text: [group] and key=value.
   kconfig =
@@ -663,8 +663,8 @@ in
           kdeglobals.Icons.Theme = lib.mkDefault desktop.iconTheme;
           kdeglobals.General.TerminalApplication = lib.mkDefault terminalApp;
           ksplashrc.KSplash.Theme = lib.mkDefault desktop.lookAndFeelId;
-          # The panel is dark by day as well.
-          plasmarc.Theme.name = lib.mkDefault "breeze-dark";
+          # The panel and what opens from it: dark glass, by day as well.
+          plasmarc.Theme.name = lib.mkDefault desktop.style;
           # A window's title bar: its name, and on the right the three
           # buttons everybody looks for. Nothing on the left.
           kwinrc."org.kde.kdecoration2".ButtonsOnLeft = lib.mkDefault "";
@@ -674,6 +674,31 @@ in
           plasmashellrc.Shell.ShellPackage = lib.mkDefault desktop.shellId;
           # The locked screen shows the sky too.
           kscreenlockerrc.Greeter.WallpaperPlugin = lib.mkDefault sky.pluginId;
+          # The idle screen is the locked screen left alone. After five
+          # minutes it comes; for its first minute any key or movement brings
+          # the desktop back without a password. (Locked by hand, it asks at once.)
+          kscreenlockerrc.Daemon.Timeout = lib.mkDefault 5;
+          kscreenlockerrc.Daemon.LockGrace = lib.mkDefault 60;
+          # Plugged in, the screen shows it for ten minutes before it goes
+          # dark (Plasma: one). On battery Plasma's one minute stays.
+          powerdevilrc."AC][Display".TurnOffDisplayIdleTimeoutWhenLockedSec = lib.mkDefault 600;
+        };
+
+        # The on-screen displays (the volume, the light, ...) are Tlonix's
+        # own. Plasma finds its by the name of a module, and looks in our
+        # folder first; only plasmashell is told. (Put in front of the paths
+        # the session already has: Plasma's shell needs those too. And not
+        # with QML_IMPORT_PATH, beside which Qt reads no QML2_IMPORT_PATH.)
+        systemd.user.services.plasma-plasmashell = {
+          overrideStrategy = "asDropin";
+          enableDefaultPath = false;
+          serviceConfig.ExecStart = [
+            "" # (an empty line first: instead of Plasma's own, not after it)
+            (pkgs.writeShellScript "tlonix-plasmashell" ''
+              export QML2_IMPORT_PATH="${desktop}/${desktop.osd}''${QML2_IMPORT_PATH:+:$QML2_IMPORT_PATH}"
+              exec ${pkgs.kdePackages.plasma-workspace}/bin/plasmashell --no-respawn
+            '')
+          ];
         };
         environment.etc =
           lib.mapAttrs' (

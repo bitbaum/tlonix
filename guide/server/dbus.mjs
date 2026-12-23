@@ -6,6 +6,9 @@ import dbus from "dbus-next";
 
 const { Message, MessageType, Variant } = dbus;
 
+/** A notice of Virgil's: said under his name, and kept among the notices. */
+export const asVirgil = () => ({ "desktop-entry": new Variant("s", "tlonix-guide") });
+
 let session = null;
 let system = null;
 

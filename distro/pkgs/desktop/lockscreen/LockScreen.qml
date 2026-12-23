@@ -1,6 +1,15 @@
 // The locked screen: the sky, the hour large at the lower left, and under it
 // the one field that opens it. Brand, Face and Field are shared with the
-// login (pkgs/desktop/shared), so the two are one shape. It speaks Plasma 6's
+// login (pkgs/desktop/shared), so the two are one shape.
+//
+// Left alone it is also the idle screen: the hour, the name of the World
+// behind it, and every few minutes the next World. It comes after five minutes
+// without a hand on the computer, and for the first minute any key or movement
+// brings the desktop straight back, without a password (Plasma's grace time,
+// set by the module). There is no program of its own for it: what guards the
+// screen and what is lovely about it are one thing.
+//
+// It speaks Plasma 6's
 // kscreenlocker (`authenticator`, `notification`, `viewVisible`,
 // `kscreenlocker_userName`) and draws nothing of KDE's.
 import QtQuick
@@ -169,6 +178,37 @@ Item {
         event.accepted = false;
     }
 
+    // Left alone: on to the next World.
+    readonly property int worldMinutes: {
+        const set = typeof config !== "undefined" && config ? Number(config.worldMinutes) : NaN;
+        return isNaN(set) ? 5 : set;
+    }
+    Timer {
+        interval: Math.max(1, root.worldMinutes) * 60000
+        running: root.worldMinutes > 0 && root.hasWallpaper && !lockScreenRoot.uiVisible
+        repeat: true
+        onTriggered: {
+            if (typeof wallpaper.wander !== "function") return;
+            wallpaper.wander();
+            console.info("Tlonix idle screen: on to the next World");
+        }
+    }
+    // Where Plasma puts the volume and the light while the screen is locked.
+    Level {
+        objectName: "onScreenDisplay"
+        z: 10
+        anchors.horizontalCenter: parent.horizontalCenter
+        anchors.bottom: parent.bottom
+        anchors.bottomMargin: Math.max(48, root.height * 0.1)
+        width: implicitWidth
+        height: implicitHeight
+        opacity: 0
+        visible: opacity > 0.01
+        Behavior on opacity { NumberAnimation { duration: root.calm ? 0 : 200 } }
+        function show() { opacity = 1; gone.restart(); }
+        Timer { id: gone; interval: parent.timeout; onTriggered: parent.opacity = 0 }
+    }
+
     Brand { id: brand }
     KeyboardIndicator.KeyState {
         id: capsLock
@@ -269,12 +309,21 @@ Item {
         anchors.leftMargin: Math.max(40, root.width * 0.07)
         anchors.bottomMargin: Math.max(48, root.height * 0.1)
         spacing: 0
+        // A few points to one side or the other each minute, so that the hour
+        // is not burnt into a screen it is shown on for long.
+        readonly property int minute: root.now.getHours() * 60 + root.now.getMinutes()
+        transform: Translate {
+            x: lockScreenRoot.uiVisible ? 0 : 12 * Math.sin(corner.minute * 0.9)
+            y: lockScreenRoot.uiVisible ? 0 : 10 * Math.sin(corner.minute * 0.55)
+            Behavior on x { NumberAnimation { duration: root.calm ? 0 : 1500; easing.type: Easing.InOutQuad } }
+            Behavior on y { NumberAnimation { duration: root.calm ? 0 : 1500; easing.type: Easing.InOutQuad } }
+        }
 
         Face { unit: root.height }
 
         Item { width: 1; height: 26 }
 
-        // One place, two states: what to do, or where to do it.
+        // One place, two states: the name of where one is looking, or the way in.
         Item {
             id: slot
             width: 380
@@ -284,12 +333,11 @@ Item {
                 anchors.left: parent.left
                 anchors.top: parent.top
                 anchors.topMargin: 14
-                text: "Press any key"
+                text: root.hasWallpaper && wallpaper.placeName ? String(wallpaper.placeName) : ""
+                textFormat: Text.PlainText
                 color: brand.inkFaint
-                font.family: brand.sans
-                font.pixelSize: 14
-                font.letterSpacing: 1.6
-                font.capitalization: Font.AllUppercase
+                font.family: brand.serif
+                font.pixelSize: 19
                 opacity: lockScreenRoot.uiVisible ? 0 : 1
                 Behavior on opacity { NumberAnimation { duration: root.calm ? 0 : 260 } }
             }
