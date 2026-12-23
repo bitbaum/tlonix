@@ -538,7 +538,10 @@ in
       installed.start()
 
       with subtest("the disk starts by itself and asks for the passphrase"):
-          installed.wait_for_console_text("passphrase for")
+          # The kernel writes to the same console and can land inside the
+          # question ("Please enter pas[ 1.7] ata2: ...sphrase"): any of the
+          # signs that it was asked will do.
+          installed.wait_for_console_text(r"passphrase for|disk root \(luks|Starting password query")
           time.sleep(2)
           installed.screenshot("1-asks-for-the-passphrase")
           installed.send_console("${passphrase}\n")
