@@ -3,6 +3,7 @@
 //
 //   tlonix-guide serve           run the service (a systemd user unit does this)
 //   tlonix-guide toggle          open or close the quick window (Meta+Space)
+//   tlonix-guide keys            show the keys (Meta+K)
 //   tlonix-guide listen          open the quick window listening (Meta+Alt+Space);
 //                                again: what was said is done
 //   tlonix-guide open            open Virgil as an app window (the menu, the panel)
@@ -48,7 +49,7 @@ import { fileURLToPath } from "node:url";
 import dbusPkg from "dbus-next";
 import { loadCatalogue, publicView, say } from "./catalogue.mjs";
 import { asVirgil, call, hearSignal, sessionBus } from "./dbus.mjs";
-import { HoldOrTap, keysNow, openKey, ours } from "./keys.mjs";
+import { heldBySystem, HoldOrTap, keysNow, openKey, ours } from "./keys.mjs";
 import { makeServer, multipartPart, readBody, readJson, sse } from "./http.mjs";
 import { detectOpenAiEnv } from "./model/openai-compat.mjs";
 import { makeProvider } from "./model/provider.mjs";
@@ -99,10 +100,10 @@ async function viaSocket(path, body) {
 }
 
 const cmd = process.argv[2];
-if (cmd === "toggle" || cmd === "open" || cmd === "listen") {
+if (cmd === "toggle" || cmd === "open" || cmd === "listen" || cmd === "keys") {
   // "open" is a click (the menu, the panel, the sky): Virgil as an app window,
   // which a click elsewhere does not close. "toggle" is the shortcut.
-  await viaSocket(cmd === "listen" ? "/api/listen" : "/api/toggle", cmd === "open" ? { open: true, mode: "app" } : { open: false }).catch((e) => {
+  await viaSocket(cmd === "listen" || cmd === "keys" ? `/api/${cmd}` : "/api/toggle", cmd === "open" ? { open: true, mode: "app" } : { open: false }).catch((e) => {
     console.error(`The guide is not running (${e.message.split("\n")[0]}). Start it: systemctl --user start tlonix-guide`);
     process.exit(1);
   });
@@ -327,9 +328,11 @@ async function serve() {
   }
   const speakKey = new HoldOrTap({ press: () => void listen().catch((e) => log(e.message)), release: () => events.emit("released", {}) });
 
-  /** A key of keys.json. One that cannot be done says why, never nothing. */
+  const held = heldBySystem(env);
+
+  /** A key of the list. One that cannot be done says why, never nothing. */
   async function key(id) {
-    if (id === "keys") {
+    if (id === "sheet") {
       said = "keys";
       await toggle(true, visible ? shape : "popup");
       return void events.emit("said", {});
@@ -343,13 +346,14 @@ async function serve() {
   // ── KWin: the shortcuts and the window's place, as a script loaded at run time
   async function loadKwinScript() {
     const primaryShortcut = env.TLONIX_GUIDE_SHORTCUT || "Meta+Space";
-    const altShortcut = env.TLONIX_GUIDE_ALT_SHORTCUT ?? "Ctrl+.";
+    const altShortcut = env.TLONIX_GUIDE_ALT_SHORTCUT ?? "";
     const listenShortcut = env.TLONIX_GUIDE_LISTEN_SHORTCUT ?? "Meta+Alt+Space";
     const src = (await readFile(join(root, "shell/kwin-guide.js"), "utf8"))
       .replaceAll("@@SHORTCUT@@", primaryShortcut)
       .replaceAll("@@ALT_SHORTCUT@@", altShortcut)
       .replaceAll("@@LISTEN_SHORTCUT@@", listenShortcut)
-      .replaceAll("@@KEYS@@", JSON.stringify(ours()));
+      .replaceAll("@@SHORTCUTS@@", held.virgil ? "declarative" : "kwin")
+      .replaceAll("@@KEYS@@", JSON.stringify(ours(held)));
     const file = join(runtimeDir, "kwin-guide.js");
     await writeFile(file, src);
     const S = ["org.kde.KWin", "/Scripting", "org.kde.kwin.Scripting"];
@@ -555,7 +559,8 @@ async function serve() {
       const { open, mode } = await readJson(req);
       return toggle(Boolean(open), mode === "app" ? "app" : "popup");
     },
-    "GET /api/keys": async () => ({ groups: await keysNow({ chosen: { "Tlonix Guide": env.TLONIX_GUIDE_SHORTCUT, "Tlonix Guide (Speak)": env.TLONIX_GUIDE_LISTEN_SHORTCUT } }) }),
+    "GET /api/keys": async () => ({ groups: await keysNow({ held, chosen: { virgil: env.TLONIX_GUIDE_SHORTCUT, virgilSpeak: env.TLONIX_GUIDE_LISTEN_SHORTCUT } }) }),
+    "POST /api/keys": () => key("sheet"),
     "POST /api/listen": () => listen(),
     "POST /api/listen/taken": () => {
       const wanted = listenWanted;

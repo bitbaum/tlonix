@@ -37,7 +37,6 @@ let
       ../apps.json
       ../catalogue.json
       ../icons
-      ../keys.json
       ../moods.json
       ../server
       ../shared
@@ -120,6 +119,9 @@ buildNpmPackage {
     TLONIX_GUIDE_FONT_SERIF = "${cormorant}/share/fonts/opentype/Cormorant-Italic.otf";
     TLONIX_GUIDE_WORLDS = "${worlds}";
   };
+
+  # The one list of keys, from where it is kept.
+  postPatch = "cp ${../../distro/keys/scheme.json} keys.json";
 
   npmBuildScript = "build";
   # dbus-next's optional usocket is a node-gyp build whose config keeps the

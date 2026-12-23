@@ -72,19 +72,24 @@ function listenGuide() {
   callDBus("com.tlonix.Guide", "/com/tlonix/Guide", "com.tlonix.Guide", "Listen");
 }
 
-registerShortcut("Tlonix Guide", "Virgil: say what you want", "@@SHORTCUT@@", toggleGuide);
+// On Tlonix this key and those that open things are Plasma's own shortcuts
+// (tlonix.keys), so they work without Virgil. Elsewhere they are registered here.
+if ("@@SHORTCUTS@@" !== "declarative") {
+  registerShortcut("Tlonix Guide", "Virgil: say what you want", "@@SHORTCUT@@", toggleGuide);
+}
 
 var altShortcut = "@@ALT_SHORTCUT@@";
 if (altShortcut && altShortcut !== "@@SHORTCUT@@") {
   registerShortcut("Tlonix Guide (Quick)", "Virgil: open from anywhere", altShortcut, toggleGuide);
 }
 
+// Always here: only a shortcut of KWin's tells when the key is let go.
 var listenShortcut = "@@LISTEN_SHORTCUT@@";
 if (listenShortcut && listenShortcut !== "@@SHORTCUT@@" && listenShortcut !== altShortcut) {
   registerShortcut("Tlonix Guide (Speak)", "Virgil: speak what you want", listenShortcut, listenGuide);
 }
 
-// The keys that open things (keys.json).
+// The keys that open things (server/keys.mjs).
 var keys = JSON.parse('@@KEYS@@');
 keys.forEach(function (k) {
   registerShortcut(k.name, k.text, k.key, function () {

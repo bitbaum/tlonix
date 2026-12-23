@@ -99,6 +99,7 @@ jobs:
             ".#checks.${{ matrix.system }}.look" \
             ".#checks.${{ matrix.system }}.astro" \
             ".#checks.${{ matrix.system }}.options" \
+            ".#checks.${{ matrix.system }}.keys" \
             ".#checks.${{ matrix.system }}.ledger" \
             ".#checks.${{ matrix.system }}.own-folders" \
             ".#checks.${{ matrix.system }}.worlds" \

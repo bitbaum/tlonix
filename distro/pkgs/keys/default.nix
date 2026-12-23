@@ -1,0 +1,94 @@
+# Tlonix keys: one definition, written as Plasma shortcuts that work whether
+# or not Virgil is running. The cheat sheet and the manuals read the same file.
+{
+  lib,
+  stdenvNoCC,
+  python3,
+  makeWrapper,
+  schemeJson,
+  resolvedJson,
+  skyExec,
+}:
+
+let
+  python = python3.withPackages (ps: [ ps.pyqt6 ]);
+in
+stdenvNoCC.mkDerivation {
+  pname = "tlonix-keys";
+  version = "0.1.0";
+  dontUnpack = true;
+  nativeBuildInputs = [
+    makeWrapper
+    python3
+  ];
+
+  buildPhase = ''
+    runHook preBuild
+    python3 ${../../keys/render.py} ${schemeJson} ${resolvedJson} generated
+    python3 ${../../keys/check.py} ${schemeJson} ${resolvedJson}
+    runHook postBuild
+  '';
+
+  installPhase = ''
+    runHook preInstall
+    mkdir -p $out/share/tlonix $out/share/kglobalaccel $out/bin $out/share/applications
+    cp generated/keys.json generated/KEYS.md generated/keys-rows.html $out/share/tlonix/
+    install -Dm755 ${./tlonix-keys.py} $out/libexec/tlonix-keys.py
+    makeWrapper ${python}/bin/python3 $out/bin/tlonix-keys \
+      --add-flags "$out/libexec/tlonix-keys.py" \
+      --set TLONIX_KEYS_JSON "$out/share/tlonix/keys.json" \
+      --prefix PATH : ${lib.makeBinPath [ python ]}
+
+    python3 - "$out" ${resolvedJson} ${schemeJson} "${skyExec}" <<'PY'
+    import json, os, sys
+    out, resolved_path, scheme_path, sky_exec = sys.argv[1], sys.argv[2], sys.argv[3], sys.argv[4]
+    scheme = json.load(open(scheme_path))
+    resolved = json.load(open(resolved_path))
+    execs = {
+      "virgil": f"{out}/bin/tlonix-keys run virgil",
+      "sheet": f"{out}/bin/tlonix-keys show",
+      "terminal": f"{out}/bin/tlonix-keys run terminal",
+      "browser": f"{out}/bin/tlonix-keys run browser",
+      "files": f"{out}/bin/tlonix-keys run files",
+      "music": f"{out}/bin/tlonix-keys run music",
+      "settings": f"{out}/bin/tlonix-keys run settings",
+      "world": sky_exec,
+    }
+    for name, meta in scheme["actions"].items():
+      key = resolved.get(name, meta["key"])
+      if not key or "desktop" not in meta: # Virgil's KWin script holds the others
+        continue
+      body = f"""[Desktop Entry]
+    Type=Application
+    Name={meta["name"]}
+    Comment={meta["comment"]}
+    Exec={execs[name]}
+    Icon={meta["icon"]}
+    StartupNotify=false
+    X-KDE-Shortcuts={key}
+    """
+      path = os.path.join(out, "share/kglobalaccel", meta["desktop"] + ".desktop")
+      open(path, "w").write(body)
+      os.chmod(path, 0o755)
+    PY
+
+    # The sheet is also a menu entry.
+    cat > $out/share/applications/tlonix-keys.desktop <<EOF
+    [Desktop Entry]
+    Type=Application
+    Name=Keys
+    Comment=Every key on this computer
+    Exec=$out/bin/tlonix-keys show
+    Icon=input-keyboard
+    Categories=Settings;
+    EOF
+
+    runHook postInstall
+  '';
+
+  meta = {
+    description = "Tlonix keys: Plasma shortcuts, the Meta+K sheet, and the table the manuals print";
+    mainProgram = "tlonix-keys";
+    platforms = lib.platforms.linux;
+  };
+}

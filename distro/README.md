@@ -10,8 +10,10 @@ first one somebody else can install. It is two things:
   the stars and the weather over your place, and under them a World: a place
   that does not exist, lit by that sky. For any distribution.
 - **Virgil, the guide.** Meta+Space opens a small window: say or touch what
-  you want, and the desktop changes while you watch. Keep writes it down,
-  Undo puts it back. See "Virgil" below.
+  you want, and the desktop changes while you watch. Meta+Alt+Space opens
+  him listening; a second press means done. Keep writes it down,
+  Undo puts it back. See "Virgil" below. The keys are `tlonix.keys`
+  ([`keys/scheme.json`](keys/scheme.json), [`keys/KEYS.md`](keys/KEYS.md)).
 
 And, as a preview of the version after it:
 
@@ -204,8 +206,10 @@ only.
 | `tlonix.updates.claudeCode` | `true` | `pkgs.claude-code` is Anthropic's newest release, which Tlonix carries and moves every two hours, not the older one in NixOS. Installed only if you install it. |
 | `tlonix.guide.enable` | `tlonix.look.enable` | Virgil. `false` removes him: no service, no window, no shortcut. |
 | `tlonix.guide.standardApps` | `true` | bitbaum's own apps (Loki, OrangeCat, Heidi and the others) in each person's menu, once. Web apps: nothing is downloaded until one is opened; one that is removed stays removed. |
-| `tlonix.guide.shortcut` | `"Meta+Space"` | The keys that open and close his window. |
-| `tlonix.guide.listenShortcut` | `"Meta+Alt+Space"` | The keys that open him already listening: hold them, talk, let go; or press them before and after. `""` for none. |
+| `tlonix.keys` | see `distro/keys/scheme.json` | The keys. One definition: Plasma shortcuts, the Meta+K sheet, and the manuals. `tlonix.keys.terminal = "Meta+Return";` rebinds; `null` unbinds. |
+| `tlonix.guide.shortcut` | `tlonix.keys.virgil` | The keys that open and close his window for typing. Same as `tlonix.keys.virgil`. |
+| `tlonix.guide.listenShortcut` | `tlonix.keys.virgilSpeak` | The keys that open Virgil already listening: hold them, talk, let go; or press them before and after. `null` in `tlonix.keys.virgilSpeak` for none. |
+| `tlonix.guide.altShortcut` | `""` | A second global shortcut for Virgil. Empty: Ctrl+. is not grabbed. |
 | `tlonix.guide.provider.kind` | `"auto"` | Who answers wishes he cannot place by name: the local model, else your own key, else your own Claude Code, else none (with a button to turn the local model on). Or name one: `ollama`, `api-key`, `claude-cli`, `none`. |
 | `tlonix.guide.provider.model` | `null` | The model your own key or Claude Code should use. |
 | `tlonix.guide.provider.command` | `null` | Your own Claude Code (`"claude"`), if Virgil may use it. |
@@ -816,6 +820,7 @@ commands on the left are the ones to type on a machine that runs Tlonix; the
 | The screen locks, and the password opens it | `loginctl lock-session`, then `journalctl -b \| grep -e "built-in locker" -e "Path traversal"` prints nothing | `desktop` |
 | No Tlonix package installs into a folder that belongs to another package | `nix build github:bitbaum/tlonix#checks.x86_64-linux.own-folders && cat result` | `own-folders`, `desktop` |
 | Virgil runs as each person, opens once by himself, shows on Meta+Space (Toggle on D-Bus); a setting is tried live, undone exactly, kept in `~/.config/tlonix/settings.json` and listed in Recently | `systemctl --user status tlonix-guide`, `tlonix-guide try animationSpeed 0.5`, `tlonix-guide undo` | `becomes`, `desktop` |
+| The keys have one definition, no duplicate, and no unintended Plasma clash; Meta+Return opens the terminal and Meta+K opens the sheet with Virgil stopped, and Ctrl+. does not start him | `tlonix-keys list` | `keys`, `desktop` |
 | Virgil changes a real sound output and the power mode and puts them back; a resolution nobody keeps goes back by itself after 15 seconds, one confirmed stays | `tlonix-guide try resolution 1024x768`, `tlonix-guide confirm` | `desktop` |
 | Virgil's addresses are this machine's, and a provider's only with your key | `nix build github:bitbaum/tlonix#checks.x86_64-linux.ledger && cat result` | `ledger` |
 | Earlier systems are listed, and one command goes back | `sudo nixos-rebuild list-generations` | `desktop`, `becomes` |
@@ -1034,7 +1039,7 @@ of the emblem under the pointer and of the rings at three points of the
 way. `tests/travel.qml` is the program, and its first lines say how to watch
 any other journey with it.
 
-The others are `sky-install`, `look`, `options` and `own-folders`. The two that boot a
+The others are `sky-install`, `look`, `options`, `keys` and `own-folders`. The two that boot a
 machine need KVM (`ls /dev/kvm`) and take a few minutes each. The two that
 start the image need KVM as well, 6 GiB of memory for their machine and
 about 40 GiB of disk.

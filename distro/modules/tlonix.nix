@@ -41,6 +41,19 @@ let
   # The desktop a new person starts with: the panel, the login, the splash.
   desktop = pkgs.callPackage ../pkgs/desktop { inherit sky look location; };
 
+  # The keys: one definition (distro/keys/scheme.json), rebound with tlonix.keys.
+  scheme = lib.importJSON ../keys/scheme.json;
+  keyType = lib.types.nullOr lib.types.str;
+  resolvedKeys = lib.mapAttrs (
+    name: meta:
+    if (meta.needsGuide or false) && !cfg.guide.enable then null else cfg.keys.${name} or meta.key
+  ) scheme.actions;
+  keysPackage = pkgs.callPackage ../pkgs/keys {
+    schemeJson = ../keys/scheme.json;
+    resolvedJson = pkgs.writeText "tlonix-keys.json" (builtins.toJSON resolvedKeys);
+    skyExec = "${sky}/bin/tlonix-sky world next";
+  };
+
   # One of KDE's settings files, as text: [group] and key=value.
   kconfig =
     groups:
@@ -483,8 +496,9 @@ in
 
       shortcut = lib.mkOption {
         type = lib.types.str;
-        default = "Meta+Space";
-        description = "The primary keys that open and close Virgil's window.";
+        default = if cfg.keys.virgil == null then "" else cfg.keys.virgil;
+        defaultText = lib.literalExpression "config.tlonix.keys.virgil";
+        description = "The keys that open and close Virgil's window. The same as tlonix.keys.virgil; set either.";
       };
 
       standardApps = lib.mkOption {
@@ -499,13 +513,18 @@ in
 
       altShortcut = lib.mkOption {
         type = lib.types.str;
-        default = "Ctrl+.";
-        description = "A second global shortcut that opens and closes Virgil from anywhere, matching the web guide hotkey. Set to \"\" to disable.";
+        default = "";
+        description = ''
+          A second global shortcut that opens and closes Virgil. Empty by
+          default: Ctrl+. stays inside the website guide and inside apps.
+          Set a key here only if you want a second global grab.
+        '';
       };
 
       listenShortcut = lib.mkOption {
         type = lib.types.str;
-        default = "Meta+Alt+Space";
+        default = if cfg.keys.virgilSpeak == null then "" else cfg.keys.virgilSpeak;
+        defaultText = lib.literalExpression "config.tlonix.keys.virgilSpeak";
         description = ''
           The keys that open Virgil already listening: hold them, talk, let
           go; or press them before and after. Set to "" to disable.
@@ -622,6 +641,12 @@ in
       '';
     };
 
+    keys = lib.mapAttrs (name: meta: lib.mkOption {
+      type = keyType;
+      default = meta.key;
+      description = "${meta.does}. Null unbinds it. Change it here or in System Settings, Shortcuts.";
+    }) scheme.actions;
+
     desktop.settings = lib.mkOption {
       type =
         with lib.types;
@@ -680,6 +705,7 @@ in
             guide
             desktop
             ;
+          keys = keysPackage;
         };
 
         # The system is one description in text, built with flakes.
@@ -753,6 +779,7 @@ in
         # The wallpaper, the colour schemes, the desktop, Klangy,
         # and the configured terminal; all found through /run/current-system/sw.
         environment.systemPackages = [
+          (lib.hiPrio keysPackage)
           sky
           look
           desktop
@@ -808,6 +835,9 @@ in
           # the desktop back without a password. (Locked by hand, it asks at once.)
           kscreenlockerrc.Daemon.Timeout = lib.mkDefault 5;
           kscreenlockerrc.Daemon.LockGrace = lib.mkDefault 60;
+          # Spectacle launches with Print and, as an alternative, Meta+Shift+S
+          # (spectacle desktop file). Settings takes Meta+Shift+S; Print stays.
+          kglobalshortcutsrc."services][org.kde.spectacle.desktop"._launch = lib.mkDefault "Print";
           # Plugged in, the screen shows it for ten minutes before it goes
           # dark (Plasma: one). On battery Plasma's one minute stays.
           powerdevilrc."AC][Display".TurnOffDisplayIdleTimeoutWhenLockedSec = lib.mkDefault 600;
@@ -940,9 +970,11 @@ in
             TLONIX_GUIDE_FLAKE = cfg.guide.flake.dir;
             TLONIX_GUIDE_HOST = cfg.guide.flake.host;
             TLONIX_GUIDE_SETTINGS = "user";
-            TLONIX_GUIDE_SHORTCUT = cfg.guide.shortcut;
+            TLONIX_GUIDE_SHORTCUT = if cfg.keys.virgil == null then "" else cfg.keys.virgil;
+            TLONIX_GUIDE_LISTEN_SHORTCUT = if cfg.keys.virgilSpeak == null then "" else cfg.keys.virgilSpeak;
             TLONIX_GUIDE_ALT_SHORTCUT = cfg.guide.altShortcut;
-            TLONIX_GUIDE_LISTEN_SHORTCUT = cfg.guide.listenShortcut;
+            TLONIX_GUIDE_SHORTCUTS = "declarative";
+            TLONIX_KEYS_JSON = "${keysPackage}/share/tlonix/keys.json";
             TLONIX_GUIDE_PROVIDER = cfg.guide.provider.kind;
             TLONIX_GUIDE_LOCAL_MODEL = cfg.ai.local.model;
             TLONIX_GUIDE_WELCOME_ON_START = "1";

@@ -1,0 +1,55 @@
+# Keys
+
+Generated from `distro/keys/scheme.json` and `tlonix.keys`. Do not edit by hand.
+
+Verified against Plasma 6 sources on 2026-12-23.
+
+| Keys | Action |
+| --- | --- |
+| `Meta+Space` | Open Virgil to type, and close him |
+| `Meta+Alt+Space` | Speak: hold it, talk, let go. Or press, talk, press |
+| `Meta+K` | Show every key, as it is on this computer now |
+| `Meta+Return` | Terminal |
+| `Meta+Shift+Return` | Browser |
+| `Meta+Shift+F` | Files |
+| `Meta+Shift+M` | Music |
+| `Meta+Shift+S` | Settings |
+| `Meta+Shift+W` | Another World |
+| `Meta` | Open the launcher; start typing to search |
+| `Alt+F1` | Open the launcher |
+| `Alt+Space` | KRunner |
+| `Alt+F2` | KRunner |
+| `Meta+1…0` | The apps pinned in the task bar |
+| `Meta+E` | Files, by Plasma's own key |
+| `Meta+I` | Settings, by Plasma's own key |
+| `Alt+Tab` | Next window |
+| `Meta+W` | Overview of every window and desktop |
+| `Meta+G` | Grid of desktops |
+| `Meta+Left` | Tile the window to the left half |
+| `Meta+Right` | Tile the window to the right half |
+| `Meta+Up` | Tile the window to the top half |
+| `Meta+Down` | Tile the window to the bottom half |
+| `Meta+PgUp` | Maximise |
+| `Meta+PgDown` | Minimise |
+| `Meta+T` | Edit the tiling layout |
+| `Meta+Shift+Left` | Move the window to the screen on the left |
+| `Meta+Shift+Right` | Move the window to the screen on the right |
+| `Alt+F4` | Close the window |
+| `Meta+D` | Show the desktop |
+| `Meta+Ctrl+Left` | Previous desktop |
+| `Meta+Ctrl+Right` | Next desktop |
+| `Meta+Ctrl+Up` | Desktop above |
+| `Meta+Ctrl+Down` | Desktop below |
+| `Meta+F1…F4` | Go to desktop 1 to 4 |
+| `Meta+Ctrl+Shift+Left` | Move the window to the previous desktop |
+| `Meta+Ctrl+Shift+Right` | Move the window to the next desktop |
+| `Meta+L` | Lock the screen |
+| `Print` | Screenshot |
+| `Meta+V` | Clipboard history |
+| `Meta+.` | Emoji picker |
+| `Meta+Alt+K` | Switch keyboard layout |
+| `Esc` | Close Virgil's quick window |
+
+Ctrl+. is not a global shortcut. It still opens the guide on the website.
+
+Spectacle still opens with Print. Meta+Shift+S opens Settings; Spectacle's alternative Meta+Shift+S is unbound so the two do not fight.
