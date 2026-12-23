@@ -3,6 +3,8 @@
 //
 //   tlonix-guide serve           run the service (a systemd user unit does this)
 //   tlonix-guide toggle          open or close the quick window (Meta+Space)
+//   tlonix-guide listen          open the quick window listening (Meta+Alt+Space);
+//                                again: what was said is done
 //   tlonix-guide open            open Virgil as an app window (the menu, the panel)
 //   tlonix-guide ask TEXT        open the quick window with this said to him
 //                                (the launcher's last line does it)
@@ -95,10 +97,10 @@ async function viaSocket(path, body) {
 }
 
 const cmd = process.argv[2];
-if (cmd === "toggle" || cmd === "open") {
+if (cmd === "toggle" || cmd === "open" || cmd === "listen") {
   // "open" is a click (the menu, the panel, the sky): Virgil as an app window,
   // which a click elsewhere does not close. "toggle" is the shortcut.
-  await viaSocket("/api/toggle", cmd === "open" ? { open: true, mode: "app" } : { open: false }).catch((e) => {
+  await viaSocket(cmd === "listen" ? "/api/listen" : "/api/toggle", cmd === "open" ? { open: true, mode: "app" } : { open: false }).catch((e) => {
     console.error(`The guide is not running (${e.message.split("\n")[0]}). Start it: systemctl --user start tlonix-guide`);
     process.exit(1);
   });
@@ -150,7 +152,7 @@ if (cmd === "mcp") {
 } else if (cmd === "serve") {
   await serve();
 } else {
-  console.error("usage: tlonix-guide serve | toggle | open | ask TEXT | web ID | apply FILE | get ID | try ID VALUE | mood ID [LEVEL] | undo | keep | confirm | recent | mcp");
+  console.error("usage: tlonix-guide serve | toggle | listen | open | ask TEXT | web ID | apply FILE | get ID | try ID VALUE | mood ID [LEVEL] | undo | keep | confirm | recent | mcp");
   process.exit(2);
 }
 
@@ -263,6 +265,8 @@ async function serve() {
   let shooting = false;
   let openedAt = 0;
   let said = ""; // what the launcher was told, until the window has fetched it
+  let shape = "popup"; // the window it was last opened as
+  let listenWanted = false; // the speaking shortcut was pressed, until the window has seen it
   const shellCmd = env.TLONIX_GUIDE_SHELL || null;
   const url = `http://127.0.0.1:${PORT}/#t=${token}`;
 
@@ -305,16 +309,30 @@ async function serve() {
     openedAt = Date.now();
     tell(mode === "app" ? "window" : "show");
     visible = true;
+    shape = mode;
     return { visible: true, mode };
+  }
+
+  // The speaking shortcut. The window takes the press once (/api/listen/taken),
+  // whichever way it hears of it: a window only now starting asks for itself.
+  async function listen() {
+    listenWanted = true;
+    // Already open, perhaps behind another window: brought forward as it is.
+    // A microphone is never open where nobody can see it.
+    await toggle(true, visible ? shape : "popup");
+    events.emit("listen", {});
+    return { visible: true };
   }
 
   // ── KWin: the shortcuts and the window's place, as a script loaded at run time
   async function loadKwinScript() {
     const primaryShortcut = env.TLONIX_GUIDE_SHORTCUT || "Meta+Space";
     const altShortcut = env.TLONIX_GUIDE_ALT_SHORTCUT ?? "Ctrl+.";
+    const listenShortcut = env.TLONIX_GUIDE_LISTEN_SHORTCUT ?? "Meta+Alt+Space";
     const src = (await readFile(join(root, "shell/kwin-guide.js"), "utf8"))
       .replaceAll("@@SHORTCUT@@", primaryShortcut)
-      .replaceAll("@@ALT_SHORTCUT@@", altShortcut);
+      .replaceAll("@@ALT_SHORTCUT@@", altShortcut)
+      .replaceAll("@@LISTEN_SHORTCUT@@", listenShortcut);
     const file = join(runtimeDir, "kwin-guide.js");
     await writeFile(file, src);
     const S = ["org.kde.KWin", "/Scripting", "org.kde.kwin.Scripting"];
@@ -325,7 +343,7 @@ async function serve() {
       await call("org.kde.KWin", path, "org.kde.kwin.Script", "run").catch(() =>
         call("org.kde.KWin", "/Scripting", "org.kde.kwin.Scripting", "start"),
       );
-      log(`KWin script loaded (${[primaryShortcut, altShortcut].filter(Boolean).join(", ")})`);
+      log(`KWin script loaded (${[primaryShortcut, altShortcut, listenShortcut].filter(Boolean).join(", ")})`);
     } catch (e) {
       log(`KWin script: ${e.message}`);
     }
@@ -355,8 +373,11 @@ async function serve() {
       Open() {
         toggle(true, "app").catch((e) => log(e.message));
       }
+      Listen() {
+        listen().catch((e) => log(e.message));
+      }
     }
-    GuideIface.configureMembers({ methods: { Toggle: { inSignature: "", outSignature: "" }, Open: { inSignature: "", outSignature: "" } } });
+    GuideIface.configureMembers({ methods: { Toggle: { inSignature: "", outSignature: "" }, Open: { inSignature: "", outSignature: "" }, Listen: { inSignature: "", outSignature: "" } } });
     const bus = sessionBus();
     await bus.requestName("com.tlonix.Guide", 0);
     bus.export("/com/tlonix/Guide", new GuideIface("com.tlonix.Guide"));
@@ -433,6 +454,7 @@ async function serve() {
       settings: publicView(catalogue, await state.missing()),
       moods: publicMoods(moods),
       speech: await speech.view(),
+      listenShortcut: env.TLONIX_GUIDE_LISTEN_SHORTCUT ?? "Meta+Alt+Space",
       model: provider.name,
       models: provider.view(),
       playing: radio.status(),
@@ -502,6 +524,12 @@ async function serve() {
     "POST /api/toggle": async (req) => {
       const { open, mode } = await readJson(req);
       return toggle(Boolean(open), mode === "app" ? "app" : "popup");
+    },
+    "POST /api/listen": () => listen(),
+    "POST /api/listen/taken": () => {
+      const wanted = listenWanted;
+      listenWanted = false;
+      return { listen: wanted };
     },
     // Something said outside the window (the launcher). The window fetches it
     // when it is ready, once: it may only just be starting.
@@ -666,12 +694,13 @@ async function serve() {
     "POST /api/system/cancel": async (req) => system.cancel(String((await readJson(req)).id)),
     "GET /api/events": (req, res) => {
       const send = sse(res);
-      const fns = ["pending", "recent", "system", "values", "looked", "show", "playing", "speech", "said"].map((ev) => {
+      const fns = ["pending", "recent", "system", "values", "looked", "show", "playing", "speech", "said", "listen"].map((ev) => {
         const fn = (data) => send(ev, data);
         events.on(ev, fn);
         return [ev, fn];
       });
       if (said) send("said", {});
+      if (listenWanted) send("listen", {});
       const ping = setInterval(() => res.write(": ping\n\n"), 20000);
       req.on("close", () => {
         clearInterval(ping);

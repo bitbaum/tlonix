@@ -13,6 +13,7 @@ declare module "*/shared/play.mjs" {
   export function haltWish(text: string): "stop" | "next" | "resume" | null;
   export function openWish(text: string): string | null;
   export function getWish(text: string): string | null;
+export function undoWish(text: string): boolean;
 }
 
 declare module "*.css";

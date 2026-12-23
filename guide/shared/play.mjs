@@ -48,3 +48,10 @@ export function openWish(text) {
 export function getWish(text) {
   return GET.exec(String(text).trim())?.[1].trim() || null;
 }
+
+const UNDO = /^(?:please |can you |could you )*(?:undo(?: (?:it|this|that|(?:the |my )?last(?: thing| change)?))?|take (?:it|that) back|put (?:it|that) back)(?: please)?[.!?]*$/i;
+
+/** True when the words ask to take back the last change. */
+export function undoWish(text) {
+  return UNDO.test(String(text || "").trim());
+}

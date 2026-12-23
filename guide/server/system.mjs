@@ -401,6 +401,7 @@ export class SystemChanges {
         // The out-link is a GC root: the approved path cannot be collected before the switch.
         const ref = `${flake}#nixosConfigurations.${this.host}.config.system.build.toplevel`;
         const child = spawn("nix", ["build", "--print-out-paths", "--out-link", out, ref, "--log-format", "bar-with-logs"], { cwd: this.workDir });
+        p.child = child;
         let tail = "";
         const onData = (b) => {
           tail = (tail + b.toString()).slice(-4000);
@@ -414,7 +415,12 @@ export class SystemChanges {
         child.stdout.on("data", onData);
         child.stderr.on("data", onData);
         child.on("error", reject);
-        child.on("close", (code) => (code === 0 ? resolve() : reject(new Error(tail.split("\n").filter((l) => /error/i.test(l)).slice(-4).join("\n") || `build failed (${code})`))));
+        child.on("close", (code) => {
+          p.child = null;
+          if (p.cancelled) reject(Object.assign(new Error("stopped"), { stopped: true }));
+          else if (code === 0) resolve();
+          else reject(new Error(tail.split("\n").filter((l) => /error/i.test(l)).slice(-4).join("\n") || `build failed (${code})`));
+        });
       });
       p.storePath = await readlink(out);
       const diff = await exec("nix", ["store", "diff-closures", "/run/current-system", p.storePath]).catch(() => "");
@@ -423,12 +429,21 @@ export class SystemChanges {
         .map((l) => l.replace(/\x1b\[[0-9;]*m/g, "").trim())
         .filter(Boolean)
         .slice(0, 12);
+      // Stopped in the moment between the build and this.
+      if (p.cancelled) throw Object.assign(new Error("stopped"), { stopped: true });
       p.status = "built";
       p.progress = "Built. Nothing has changed yet.";
     } catch (e) {
       await this.putBack(p);
-      p.status = "failed";
-      p.progress = `The build failed, so nothing changed. ${e.message}`.slice(0, 600);
+      if (e.stopped || p.cancelled) {
+        p.status = "cancelled";
+        p.progress = "Stopped. Nothing changed.";
+        if (p.link) await rm(p.link, { force: true });
+        this.proposals.delete(p.id);
+      } else {
+        p.status = "failed";
+        p.progress = `The build failed, so nothing changed. ${e.message}`.slice(0, 600);
+      }
     }
     this.emit(p);
     return this.view(p);
@@ -499,7 +514,14 @@ export class SystemChanges {
 
   async cancel(id) {
     const p = this.get(id);
-    if (p.status === "building" || p.status === "switching") throw new Error(`it is ${p.status}`);
+    if (p.status === "switching") throw new Error("the password dialog is the system's; dismiss it there");
+    if (p.status === "building") {
+      p.cancelled = true;
+      p.child?.kill("SIGTERM");
+      p.progress = "Stopping…";
+      this.emit(p);
+      return this.view(p);
+    }
     if (p.status === "built" || p.status === "failed") await this.putBack(p);
     if (p.link) await rm(p.link, { force: true });
     p.status = "cancelled";

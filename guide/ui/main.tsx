@@ -6,14 +6,14 @@
 
 import { StrictMode, useCallback, useEffect, useMemo, useRef, useState, type MouseEvent } from "react";
 import { createRoot } from "react-dom/client";
-import { ChatHistory, ChatThread, Composer, DEFAULT_CHAT_APP_LABELS, ModelChip, ModelSheet, type ChatMessageData, type ThinkingStep } from "@bitbaum/chatkit/react";
+import { ChatHistory, ChatThread, Composer, DEFAULT_CHAT_APP_LABELS, ModelChip, ModelSheet, useDictation, type ChatMessageData, type ThinkingStep } from "@bitbaum/chatkit/react";
 import { newId, type ConversationSummary } from "@bitbaum/chatkit";
 import type { Attachment } from "@bitbaum/chatkit";
 import "@bitbaum/chatkit/styles.css";
 import "./styles.css";
 import { confident, direction, match, normalise, typedNumber } from "../shared/match.mjs";
 import { confidentMood, LEVEL_STEP, matchMoods } from "../shared/moods.mjs";
-import { getWish, haltWish, makeWish, openWish, playWish } from "../shared/play.mjs";
+import { getWish, haltWish, makeWish, openWish, playWish, undoWish } from "../shared/play.mjs";
 import { api, stream, transcribe } from "./api";
 import { Desks } from "./desks";
 import { AppRow, Apps } from "./apps";
@@ -149,6 +149,10 @@ function App() {
   const [live, setLive] = useState<{ text: string; steps: ThinkingStep[] } | null>(null);
   const [sending, setSending] = useState(false);
   const [speech, setSpeech] = useState<SpeechView | null>(null);
+  const [listenKeys, setListenKeys] = useState("");
+  const [pressed, setPressed] = useState(0); // the speaking shortcut, each press
+  const undoLast = useRef<() => void>(() => {});
+  const cancelTake = useRef<() => boolean>(() => false);
   const [fresh, setFresh] = useState(false);
   const [model, setModel] = useState<{ name: string; canTurnOnLocal: boolean }>({ name: "none", canTurnOnLocal: false });
   const [offered, setOffered] = useState(false);
@@ -230,12 +234,13 @@ function App() {
   }, []);
 
   const loadInfo = useCallback(() => {
-    api<{ settings: Setting[]; places: Place[]; moods: Mood[]; speech: SpeechView; welcome: boolean; model: string; models: Models; playing: Playing; canTurnOnLocal: boolean }>("/api/catalogue")
+    api<{ settings: Setting[]; places: Place[]; moods: Mood[]; speech: SpeechView; listenShortcut: string; welcome: boolean; model: string; models: Models; playing: Playing; canTurnOnLocal: boolean }>("/api/catalogue")
       .then((c) => {
         setSettings(c.settings);
         setPlaces(c.places || []);
         setMoods(c.moods || []);
         setSpeech(c.speech);
+        setListenKeys(c.listenShortcut);
         setModels(c.models ?? null);
         setPlaying(c.playing ?? { playing: false });
         setFresh(c.welcome);
@@ -316,6 +321,7 @@ function App() {
               });
             } else if (ev === "playing") setPlaying(data);
             else if (ev === "speech") setSpeech(data);
+            else if (ev === "listen") takePress();
             else if (ev === "show") show(String(data.id));
             else if (ev === "said")
               api<{ text: string }>("/api/said", {})
@@ -353,11 +359,15 @@ function App() {
         loadInfo();
         loadRecent();
         api("/api/warm", {}).catch(() => {});
+        takePress();
         (document.querySelector(".ck-composer textarea") as HTMLTextAreaElement | null)?.focus();
       },
+      /** Escape: a take is thrown away first; only then does the window close. */
+      escape: () => cancelTake.current(),
       // The conversation stays: an answer or a build may finish while the
       // person is elsewhere, and is there when they come back.
       hidden() {
+        cancelTake.current(); // never a microphone left open behind a closed window
         hiddenAt.current = Date.now();
         setQuery("");
         setPanel(null);
@@ -366,6 +376,14 @@ function App() {
       },
     };
   }, [loadInfo, loadRecent]);
+
+  // The shortcut was pressed: taken from the service once, so that a press
+  // told twice (a window just starting, and its events) counts once.
+  function takePress() {
+    api<{ listen: boolean }>("/api/listen/taken", {})
+      .then((r) => r.listen && setPressed((n) => n + 1))
+      .catch(() => {});
+  }
 
   const change = useCallback(
     async (id: string, value: unknown) => {
@@ -537,6 +555,7 @@ function App() {
       if (/^(the |my )?(desktop|desktop (style|layout)|layout)$/i.test(t)) return void setPanel("desktop");
       if (/^(the |my |more |get |show (me )?)?(apps?|programs?|software|app ?store)$/i.test(t)) return void setPanel("apps");
       if (/^(the |my )?(speech|speaking|voice|dictation|microphone)( (settings|model|input))?$/i.test(t)) return void setPanel("speech");
+      if (undoWish(t)) return void undoLast.current();
       if (/^(recent(ly)?|history|what (did i|have i) (change|keep|kept)d?)\??$/i.test(t)) return void setPanel("recent");
       // "Get Telegram": an app Virgil knows needs no model; the ways to have it
       // are shown as if its name had been typed. Any other name is a wish.
@@ -583,6 +602,29 @@ function App() {
     onSend(said);
   }, [said, settings, onSend]);
 
+  // Speaking with the keys: one press listens, the next one is "I am done",
+  // and what was said is done without touching anything else.
+  const take = useDictation({ onText: (t) => void onSend(t), prefer: "server", transcribe, showServerDetail: true });
+  const listening = take.status === "listening";
+  cancelTake.current = () => {
+    if (take.status === "idle") return false;
+    take.cancel();
+    return true;
+  };
+  const answered = useRef(0);
+  useEffect(() => {
+    if (!speech || answered.current === pressed) return;
+    answered.current = pressed;
+    if (!speech.now) return setPanel("speech");
+    if (listening) return take.stop();
+    if (take.status !== "idle") return;
+    setPanel(null);
+    setNote(null);
+    take.clearProblem();
+    api("/api/speech/warm", {}).catch(() => {});
+    take.start();
+  }, [pressed, speech, listening, take]);
+
   const stop = useCallback(() => {
     abort.current?.abort();
     api("/api/stop", {}).catch(() => {});
@@ -590,7 +632,7 @@ function App() {
 
   const keep = async () => {
     const r = await api<{ kept: number; commit?: string }>("/api/keep", {}).catch((e) => setNote(e.message));
-    if (r && r.kept) setNote(r.commit ? `Kept, and written down (${r.commit}).` : "Kept.");
+    if (r && r.kept) setNote("Kept. “Undo that” takes it back.");
   };
   const confirmScreens = async () => {
     await api("/api/confirm", {}).catch((e) => setNote(e.message));
@@ -603,6 +645,20 @@ function App() {
   const undo = async () => {
     await api("/api/undo", {}).catch((e) => setNote(e.message));
     setValues({});
+  };
+  // "Undo that": what is waiting, else the last thing that was kept.
+  undoLast.current = async () => {
+    if (card.items.length) return void (await undo());
+    const last = recent.find((r) => r.undoable);
+    if (!last) return setNote("There is nothing to undo.");
+    try {
+      await api("/api/undo-kept", { commit: last.commit });
+      setNote("Put back as it was.");
+      setValues({});
+      loadRecent();
+    } catch (e) {
+      setNote((e as Error).message);
+    }
   };
   const nudgeCard = (dir: 1 | -1) => {
     if (card.mood) return applyMood(card.mood.id, card.mood.level + dir * LEVEL_STEP);
@@ -651,7 +707,8 @@ function App() {
   const appActions = { onGet: getApp, onWeb: webApp, onAsk: askAbout };
   const talking = messages.length > 0 || live !== null;
   const offer = !typing && !talking && !card.items.length && !open.length && !panel ? offers.find((o) => !sessionStorage.getItem(`offer:${o.id}`) && !localStorage.getItem(`offer:${o.id}`)) : undefined;
-  const quiet = !typing && !talking && !card.items.length && !open.length && !panel && !note;
+  const speaking = take.status !== "idle" || Boolean(take.problem);
+  const quiet = !speaking && !typing && !talking && !card.items.length && !open.length && !panel && !note;
   // A conversation reads like one: what was said above, where you say the
   // next thing at the bottom. The quick window, empty, stays one line.
   const chat = talking || mode === "app";
@@ -760,6 +817,31 @@ function App() {
             </section>
           ) : null}
           <section className="g-body g-stage" aria-label="What Virgil shows" aria-live="polite" ref={bodyRef}>
+            {speaking ? (
+              <div className="g-take">
+                <p className={listening ? "listening" : undefined}>
+                  {listening ? "Listening." : take.status === "transcribing" ? "Writing it down." : take.problem === "mic" ? "The microphone did not answer. Is one connected, and allowed?" : take.problem === "silence" ? "Nothing was heard." : take.problemDetail || "That could not be turned into words."}
+                  {listening ? <span>{listenKeys} again when you are done. Esc throws it away.</span> : null}
+                </p>
+                <div className="g-actions">
+                  {listening ? (
+                    <button type="button" className="g-primary" onClick={take.stop}>
+                      Done
+                    </button>
+                  ) : null}
+                  {take.problem && take.canRetry ? (
+                    <button type="button" className="g-primary" onClick={() => void take.retry()}>
+                      Try again
+                    </button>
+                  ) : null}
+                  {take.status !== "transcribing" ? (
+                    <button type="button" className="g-ghost" onClick={listening ? take.cancel : take.clearProblem}>
+                      {listening ? "Cancel" : "Close"}
+                    </button>
+                  ) : null}
+                </div>
+              </div>
+            ) : null}
 
             {talking && appChoices.length && !typing ? (
               <div className="g-group">
@@ -1028,6 +1110,8 @@ function App() {
                 </button>
               </p>
             ) : null}
+
+            {fresh && quiet && !offer && listenKeys ? <p className="g-keys">{listenKeys.replaceAll("+", " + ")} to speak instead.</p> : null}
 
             {quiet && !offer && !chat ? (
               <p className="g-try">

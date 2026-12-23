@@ -51,7 +51,7 @@ and suggestions are deleted.
 ## 4. Architecture
 
 ```
-words (voice or text)
+words (voice: Meta+Alt+Space, or text: Meta+Space)
   └─ matcher (this machine, ms) ── settings and moods: live preview, Keep / Undo
   └─ model (any provider) ── tools:
         read   system_status, read_config, nix_option, search_packages,

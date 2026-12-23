@@ -47,6 +47,7 @@ any other (`tlonix-guide open`).
 - **Speaking** is the person's choice, made at the first press of the
   microphone: a model on this machine (`speech.json`, each with its size and
   whether it fits), or online with their own key. Nothing is fetched before.
+  Meta+Alt+Space opens the window listening, and once more is "I am done".
   `server/speech.mjs` keeps the model warm; `server/ears.py` runs it on a pipe.
 
 ## Use it

@@ -407,3 +407,10 @@ html[data-mode="popup"] .g-welcome { display: none; }
 .g-speech progress::-webkit-progress-bar { background: var(--color-line-strong); }
 .g-speech progress::-webkit-progress-value { background: var(--color-accent); transition: width 0.35s var(--ease); }
 .g-speech .g-app-do button:disabled { opacity: 0.45; cursor: default; }
+
+/* Speaking with the keys: what is happening to what is said. */
+.g-take { display: flex; align-items: center; gap: 1rem; }
+.g-take p { flex: 1; margin: 0; }
+.g-take p.listening { color: var(--color-accent); }
+.g-take p span { display: block; color: var(--color-text-muted); font-size: 0.88rem; }
+.g-keys { margin: 0; color: var(--color-text-faint); font-size: 0.88rem; }

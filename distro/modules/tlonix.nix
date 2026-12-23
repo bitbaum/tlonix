@@ -474,6 +474,17 @@ in
         description = "A second global shortcut that opens and closes Virgil from anywhere, matching the web guide hotkey. Set to \"\" to disable.";
       };
 
+      listenShortcut = lib.mkOption {
+        type = lib.types.str;
+        default = "Meta+Alt+Space";
+        description = ''
+          The keys that open Virgil already listening. Pressed again, what was
+          said is done. (Holding Meta+Space cannot do this: a KWin shortcut
+          acts on the press and never learns of the release.) Set to "" to
+          disable.
+        '';
+      };
+
       provider = {
         kind = lib.mkOption {
           type = lib.types.enum [
@@ -903,6 +914,7 @@ in
             TLONIX_GUIDE_SETTINGS = "user";
             TLONIX_GUIDE_SHORTCUT = cfg.guide.shortcut;
             TLONIX_GUIDE_ALT_SHORTCUT = cfg.guide.altShortcut;
+            TLONIX_GUIDE_LISTEN_SHORTCUT = cfg.guide.listenShortcut;
             TLONIX_GUIDE_PROVIDER = cfg.guide.provider.kind;
             TLONIX_GUIDE_LOCAL_MODEL = cfg.ai.local.model;
             TLONIX_GUIDE_WELCOME_ON_START = "1";

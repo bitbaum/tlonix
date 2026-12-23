@@ -274,21 +274,23 @@ All of these are optional, and each has a commented line in `flake.nix`.
   own words. It is off by default. Switching it on downloads the model,
   about a gigabyte, once.
 - `tlonix.guide.enable = false;` removes Virgil.
-- `tlonix.guide.voice.enable = true;` lets you speak to Virgil. Speech is
-  turned into text on your machine; building it downloads the speech model
-  (148 MB) once. He listens in the system's language: English uses an
-  English-only model, any other language a multilingual one of the same
-  size. `tlonix.guide.voice.language = "de";` (or `"fr"`, or `"auto"` to
+- `tlonix.guide.voice.enable = true;` puts a speech model (148 MB) into the
+  system itself, for a machine that must hear without ever downloading
+  later. Otherwise the first press of the microphone in Virgil's window
+  shows what there is to choose from. That model listens in the system's
+  language: English uses an English-only one, any other language a
+  multilingual one of the same size. `tlonix.guide.voice.language = "de";` (or `"fr"`, or `"auto"` to
   hear which language it is) chooses another.
 
 ## Virgil
 
 Press **Meta+Space** (the Windows key and the space bar) on the Tlonix
-desktop. A small window opens. Type or say what you want, or touch one of
+desktop. A small window opens. **Meta+Alt+Space** opens it already
+listening; press it again when you have finished speaking. Type or say what you want, or touch one of
 the settings it shows: the change happens at once, so you see it before you
 decide. **Keep** writes it down, and so does closing the window; **Undo**
 puts it back exactly as it was, and **Recently** lists what was kept, each
-with its own Undo. The first time,
+with its own Undo; "undo that" takes back the last one. The first time,
 he says hello with three things to try; one tap and that card is gone for
 good.
 

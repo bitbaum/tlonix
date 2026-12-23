@@ -229,7 +229,16 @@ class Window(QWidget):
         say("hidden")
 
     def escape(self):
-        # Escape closes the quick window; the app window is closed like any other.
+        # Escape first asks the page to cancel listening, thinking or a build.
+        # If nothing is running, the quick window closes as a menu would.
+        self.view.page().runJavaScript(
+            "window.__guide && window.__guide.escape ? window.__guide.escape() : false",
+            self.escape_done,
+        )
+
+    def escape_done(self, handled):
+        if handled:
+            return
         if self.mode == "popup":
             self.hide_and_say()
 

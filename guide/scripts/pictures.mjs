@@ -104,7 +104,7 @@ let scenario = { welcome: false, offers: [], card: { items: [], sentence: "" }, 
 const listeners = new Set();
 
 const routes = {
-  "GET /api/catalogue": () => ({ groups: catalogue.groups, places: catalogue.places, settings: publicView(catalogue), moods: publicMoods(moods), speech: scenario.speech || HEARS, model: scenario.model, models: MODELS, playing: scenario.playing || { playing: false }, canTurnOnLocal: false, welcome: scenario.welcome }),
+  "GET /api/catalogue": () => ({ groups: catalogue.groups, places: catalogue.places, settings: publicView(catalogue), moods: publicMoods(moods), speech: scenario.speech || HEARS, model: scenario.model, models: MODELS, playing: scenario.playing || { playing: false }, canTurnOnLocal: false, welcome: scenario.welcome, listenShortcut: "Meta+Alt+Space" }),
   "GET /api/offers": () => ({ offers: scenario.offers }),
   "GET /api/apps": (req, res, u) => {
     const q = u.searchParams.get("q");
@@ -146,6 +146,18 @@ const routes = {
     res.end();
   },
 };
+// The speaking shortcut, as the service tells it: taken once.
+let press = false;
+routes["POST /api/listen/taken"] = () => {
+  const listen = press;
+  press = false;
+  return { listen };
+};
+routes["POST /api/transcribe"] = () => ({ text: "worlds" });
+const speakKeys = async () => {
+  press = true;
+  for (const l of listeners) l("listen", {});
+};
 for (const path of ["/api/warm", "/api/preview", "/api/keep", "/api/undo", "/api/hide", "/api/open-screen", "/api/window", "/api/pin", "/api/stop", "/api/welcome/dismiss", "/api/system/cancel", "/api/system/approve"]) routes[`POST ${path}`] = () => ({});
 
 // ── Chrome, over its DevTools socket ────────────────────────────────────────
@@ -158,7 +170,7 @@ async function chrome() {
   let target;
   for (let attempt = 0; attempt < 2 && !target; attempt++) {
     proc?.kill();
-    proc = spawn(bin, ["--headless=new", `--remote-debugging-port=${DEBUG}`, `--user-data-dir=${profile}-${attempt}`, "--no-sandbox", "--disable-gpu", "--hide-scrollbars", "--no-first-run", `--window-size=${WIDTH},900`, "about:blank"], { stdio: "ignore" });
+    proc = spawn(bin, ["--headless=new", `--remote-debugging-port=${DEBUG}`, `--user-data-dir=${profile}-${attempt}`, "--no-sandbox", "--disable-gpu", "--hide-scrollbars", "--no-first-run", "--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream", `--window-size=${WIDTH},900`, "about:blank"], { stdio: "ignore" });
     for (let i = 0; i < 300 && !target; i++) {
       await sleep(100);
       target = await fetch(`http://127.0.0.1:${DEBUG}/json`)
@@ -230,6 +242,9 @@ const STATES = [
   { name: "11f-speech-getting", set: { speech: GETTING }, do: [type("microphone"), enter] },
   { name: "11g-speech-full-disk", set: { speech: FULL }, do: [type("microphone"), enter] },
   { name: "11h-speech-in-use", app: true, do: [type("microphone"), enter] },
+  { name: "11i-listening", do: [speakKeys], wait: 900, has: "Listening." },
+  { name: "11j-said", do: [speakKeys, () => sleep(900), speakKeys], wait: 900, has: "Rain quarter", hasNot: "Listening." },
+  { name: "11k-keys-without-a-model", set: { speech: speech() }, do: [speakKeys], wait: 600, has: "Best for this computer" },
   { name: "12-no-model", set: { model: "none" }, do: [type("make it feel like autumn")] },
   // The app window: the conversation, and the stage beside it.
   { name: "20-app-empty", app: true },
@@ -275,6 +290,9 @@ try {
       await sleep(250);
     }
     await sleep(st.wait || 500);
+    const words = await c.js(`document.querySelector(".g-card").innerText`);
+    if (st.has && !words.includes(st.has)) problems.push(`${st.name}: "${st.has}" is not in the window: ${words.slice(0, 300)}`);
+    if (st.hasNot && words.includes(st.hasNot)) problems.push(`${st.name}: "${st.hasNot}" is still in the window`);
     const m = await c.js(`(() => { const card = document.querySelector(".g-card").getBoundingClientRect(); const veil = getComputedStyle(document.querySelector(".g-veil")); const shadow = getComputedStyle(document.querySelector(".g-card")).boxShadow; return { title: document.title, card: Math.ceil(card.height), top: parseFloat(veil.paddingTop), bottom: parseFloat(veil.paddingBottom), side: parseFloat(veil.paddingLeft), shadow, scroll: document.querySelector(".g-body") ? document.querySelector(".g-body").scrollHeight > document.querySelector(".g-body").clientHeight + 1 : false }; })()`);
     if (app) {
       // The app window is the size the desktop gives it: photographed whole.
