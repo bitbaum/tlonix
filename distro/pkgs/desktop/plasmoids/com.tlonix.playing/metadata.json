@@ -1,0 +1,17 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": {
+        "Authors": [{ "Name": "Tlonix" }],
+        "Category": "Multimedia",
+        "Description": "What is playing, and the hand on it, without opening its window",
+        "EnabledByDefault": true,
+        "FormFactors": ["desktop"],
+        "Icon": "media-playback-start",
+        "Id": "com.tlonix.playing",
+        "License": "MIT",
+        "Name": "Now Playing",
+        "Version": "0.3.0"
+    },
+    "X-Plasma-API-Minimum-Version": "6.0",
+    "X-Plasma-Provides": ["org.kde.plasma.multimediacontrols"]
+}
