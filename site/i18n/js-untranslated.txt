@@ -27,9 +27,15 @@ js/molecules-data.js: a turn of DNA
 js/molecules.js: main section
 js/music.js: .ml-list section
 js/music.js: Early music
+js/music.js: bamboo flute
+js/music.js: bamboo xylophone
 js/music.js: input, select, textarea
+js/music.js: low whistle
+js/music.js: string orchestra
+js/music.js: string quartet
+js/music.js: wind band
 js/sky.js: .sky-wx canvas
 js/sky.js: a, button, input, .dock
-js/sky.js: p, h1, h2, h3, h4, h5, h6, li, dt, dd, a, button, input, select, textarea, label, img, svg, video, p
+js/sky.js: p, h1, h2, h3, h4, h5, h6, li, dt, dd, a, button, summary, input, select, textarea, label, img, svg,
 js/worlds-stage.js: .sky-moon canvas
 js/worlds-stage.js: .wbar, a, button, input

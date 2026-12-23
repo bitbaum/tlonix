@@ -18,6 +18,7 @@ onPage((signal) => {
       el, i, home: el.parentElement, year,
       shelves: el.dataset.shelves.split(" "),
       level: el.dataset.level,
+      vibe: (el.dataset.vibe || "").split(" ").filter(Boolean),
       kind: el.dataset.kind,
       type: el.dataset.type,
       era: year == null ? null : ERAS.find(([, a, b]) => year >= a && year <= b)[0],
@@ -36,6 +37,7 @@ onPage((signal) => {
     facets: [
       { key: "shelf", kind: "many", options: options("shelf"), value: (r) => r.shelves },
       { key: "level", kind: "many", options: LEVELS, value: (r) => r.level },
+      { key: "vibe", kind: "many", options: options("vibe"), value: (r) => r.vibe }, // stories, films, pictures and music; the same ten words as the listening room
       { key: "era", kind: "many", options: ERAS.map((e) => e[0]), value: (r) => r.era },
       { key: "rec", kind: "many", options: options("rec"), value: (r) => r.rec },
       { key: "author", kind: "many", options: options("author"), value: (r) => r.author },
@@ -159,6 +161,8 @@ onPage((signal) => {
     const picked = Object.values(query.facets).reduce((a, v) => a + v.length, 0) + (query.q ? 1 : 0);
     clearBtn.hidden = !narrowed && query.sort === "shelf";
     count.textContent = type === "all" && !isNarrowed(query) ? t("{all} works", { all: rows.length }) : on.size ? t("{shown} of {all} shown", { shown: on.size, all: rows.length }) : t("Nothing matches. Clear a filter or try other words.");
+    const hear = document.querySelector("[data-lib-hear]"), vibes = query.facets.vibe || [];
+    hear.hidden = !vibes.length; hear.href = `music.html${vibes.length ? `?vibe=${vibes.join(",")}` : ""}`;
     const isStart = (query.facets.start || []).includes("ten");
     startBtn?.setAttribute("aria-pressed", String(isStart));
     document.querySelector(".lib-results")?.classList.toggle("is-start", isStart);

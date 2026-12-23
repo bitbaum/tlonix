@@ -97,7 +97,7 @@
   <p>Saia da sessão e entre de novo.</p>
   <h3>Só o céu, em qualquer área de trabalho Plasma 6 com Nix</h3>
 <pre><span class="p">$ </span>nix run github:bitbaum/tlonix#install-sky</pre>
-  <p>Ele faz duas chamadas de rede, cada uma com uma configuração para desligar: suas atualizações a cada hora, e o tempo, de <code>api.open-meteo.com</code>, para o seu lugar arredondado a 0,1°. O céu precisa de uma placa de vídeo com aceleração: desenhado pelo processador, ele custa de 1,6 a 2,8 núcleos de processador. O seu custo numa placa de vídeo ainda não foi medido.</p>
+  <p>Faz duas chamadas de rede, cada uma com um ajuste para desligar: as atualizações de hora em hora e o tempo, de <code>api.open-meteo.com</code>, para o seu lugar arredondado a 0,1°. O céu precisa de uma placa de vídeo com aceleração: desenhado pelo processador, custa de 1,6 a 2,8 núcleos. O custo em uma placa de vídeo ainda não foi medido.</p>
   <p>Como conferir cada afirmação, e como desfazer: <a href="https://github.com/bitbaum/tlonix/blob/main/docs/install.md">docs/install.md</a>.</p>
   <h3>Mude qualquer coisa e depois reconstrua</h3>
 <pre><span class="c"># /etc/nixos/configuration.nix</span>
@@ -414,7 +414,7 @@ nix.extraOptions = "builders-use-substitutes = true";</pre>
         <details><summary>Por que “reencarnação”?</summary>
           <div><p>Porque um laptop é um corpo e a configuração é o resto. Perca o corpo, pegue um novo, e ele acorda sendo ele mesmo: a configuração vem do flake, os segredos criptografados e um backup criptografado dos seus arquivos, guardados onde você decidir. Reconstruir a partir do flake funciona hoje, em princípio; segredos e backup estão planejados.</p></div></details>
         <details><summary>De onde o site tira as fontes, o céu e a música?</summary>
-          <div><p>De si mesmo. Três fontes abertas, um script que calcula o céu a partir do seu relógio e do seu fuso horário, o tempo vindo do seu próprio servidor, e 73 gravações que só tocam se você apertar o play. Nenhuma requisição a terceiros, nenhum rastreador, nenhum cookie. O site pratica o que diz.</p></div></details>
+          <div><p>De si mesmo. Três fontes abertas, um script que calcula o céu pelo seu relógio e fuso horário, o tempo do próprio servidor e 111 gravações que só tocam se você apertar play. Sem pedidos a terceiros, sem rastreadores, sem cookies. O site pratica o que diz.</p></div></details>
         <details><summary>Quem está construindo isto?</summary>
           <div><p>Uma pessoa, com agentes de IA fazendo boa parte do trabalho no laptop de referência, exatamente do jeito que o guia vai fazer. Cada decisão fica escrita, com a data e com quem a tomou.</p></div></details>
       </div>
@@ -431,7 +431,7 @@ nix.extraOptions = "builders-use-substitutes = true";</pre>
     <dt>js/sky.js</dt><dd>o céu real, com figuras e moléculas nomeadas</dd>
     <dt>js/bio.js</dt><dd>os desenhos: osso, cromo e silício, desenhados no seu navegador</dd>
     <dt>js/demos.js</dt><dd>as gerações e o guia, simulados</dd>
-    <dt>js/music.js</dt><dd>73 gravações em quatro climas (Noite, Manhã, Chuva, Profundo), numa ordem diferente a cada dia, só quando pedido; créditos em <code>audio/CREDITS.txt</code></dd>
+    <dt>js/music.js</dt><dd>111 gravações, por sentimento e clima, em ordem diferente a cada dia, só a pedido; créditos em <code>audio/CREDITS.txt</code></dd>
     <dt>img/sky/</dt><dd>imagens estáticas renderizadas pela própria ferramenta de pré-visualização do papel de parede</dd>
     <dt>scripts/check-assets.mjs</dt><dd>falha se alguma página aponta para um arquivo ou uma âncora que não existe</dd>
   </dl>
