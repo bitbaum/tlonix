@@ -15,6 +15,11 @@
          same on every Tlonix desktop and on the website. A World's id: always
          that one. "none": the sky alone. -->
     <entry name="World" type="String"><default>today</default></entry>
+    <!-- How long World holds. 0: until something else is chosen (it was chosen
+         in the settings, or asked of Virgil). A day (counted from 1970, UTC,
+         as the World of the day is): it was only a step through the door, and
+         when that day is over the World of the day comes back. -->
+    <entry name="WorldDay" type="Int"><default>0</default></entry>
     <!-- Not a setting but a way to say "the next World" from outside (the
          key, tlonix-sky): whoever wishes writes the moment of the wish here,
          and the wallpaper answers by writing World. What it holds when the

@@ -1,7 +1,7 @@
 #!@shell@
 # tlonix-sky: say a wish to the Tlonix Sky on every desktop of the running Plasma.
 #
-#   tlonix-sky world next              on to the next World, through the rings
+#   tlonix-sky world next              on to the next World, through the rings, for today
 #   tlonix-sky world today             back to the World of the day
 #   tlonix-sky world none              the sky alone
 #   tlonix-sky world <a World>         @worlds@
@@ -63,7 +63,7 @@ case "${1:-}" in
       sleep 0.5
       say ""
     else
-      say "d.writeConfig(\"World\",\"$want\");"
+      say "d.writeConfig(\"World\",\"$want\");d.writeConfig(\"WorldDay\",0);"
     fi
     ;;
   look)

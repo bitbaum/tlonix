@@ -1,6 +1,7 @@
 // The emblem keeps out of the way of icons, and is a door wherever it is drawn:
 //   qml emblem.qml
-// One desktop, and icons put on it as rectangles. After each step it says
+// Two desktops, and icons put on the first as rectangles: the second keeps its
+// emblem in the same place, though it has no icons. After each step it says
 // where the emblem went; "emblem: ok" at the end, or what was wrong.
 import QtQuick
 import QtQuick.Window
@@ -29,9 +30,16 @@ Window {
         lat: 51.5; lon: 0.0; weather: false; animate: false; world: "none"; graphicsCard: false
         covered: (x, y, w, h) => win.icons.some(r => win.meets(r, x, y, w, h))
     }
+    Plugin.Sky {
+        id: other
+        anchors.fill: parent
+        opacity: 0
+        lat: 51.5; lon: 0.0; weather: false; animate: false; world: "none"; graphicsCard: false
+    }
     function look() {
         const s = steps[step], d = sky.door, say = t => wrong = wrong.concat(s.name + ": " + t);
         console.info("emblem: " + s.name + ": place " + sky.spot + ", door " + Math.round(d.x) + "," + Math.round(d.y) + " " + Math.round(d.width) + " wide");
+        if (s.nowhere ? other.spot < 0 : other.spot !== sky.spot) say("the other desktop has it in place " + other.spot);
         if (s.nowhere) { if (sky.spot !== -1 || d.width > 0) say("there is no room, and it is still there"); return; }
         if (sky.spot < 0) return say("it is not drawn, though there is room");
         if (!(d.width > 0)) return say("it is drawn, and is no door");
@@ -52,7 +60,7 @@ Window {
             const s = win.steps[win.step], p = sky.placesOf(sky.comp)[Math.max(0, win.firstSpot)];
             // (beside: one pixel clear of the emblem at rest)
             win.icons = s.beside ? [Qt.rect(0, 0, 1920, p[1] * 1080 - 1)] : s.icons;
-            sky.coveredTick++;
+            sky.coveredTick++; other.coveredTick++; sky.coveredTick++;
         }
     }
 }

@@ -333,7 +333,10 @@ Open-Meteo reports rain it is wet.
   "Another World"), "Another World" in the desktop's right-click menu,
   `tlonix-sky world next` or `tlonix-sky world babel` in a terminal, and a
   word to Virgil ("take me to another world", "the Library of Babel").
-  Every screen goes along. With animations switched off in System Settings,
+  Every screen goes along, and the emblem stands in the same place on each.
+  A World reached through the door is for that day: the next day brings its
+  own again. One chosen by name (in the settings, in a terminal, by a word to
+  Virgil) stays. Resting the pointer on the emblem goes nowhere. With animations switched off in System Settings,
   and in the look Still, it is a plain cross-fade. The emblem can be hidden
   in the wallpaper's settings; the other ways stay.
 - **The light is one model in two places.** The website computes a World's
