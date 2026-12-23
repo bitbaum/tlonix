@@ -126,7 +126,7 @@ Repo-only notes live below this line.
   a draft gets the checks of a few minutes. `gh pr ready` starts the virtual
   machines; merge only when the job `complete` is green, never on a draft's
   run. Merge with main taken in, and main does not repeat the long parts.
-  To run the machines on a draft: `gh workflow run checks.yml --ref BRANCH
-  -f what=distro`.
+  To run the machines on a draft:
+  `gh workflow run checks.yml --ref BRANCH -f what=distro`.
 - This repository's pull requests are checked by GitHub Actions and merged
   once green; it has no forge mirror yet.
