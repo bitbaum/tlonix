@@ -10,7 +10,9 @@
 #     click on it, Meta+Shift+W, `tlonix-sky world` and Virgil each go to
 #     another World; the three looks can be asked for, and what each costs
 #     here is printed;
-#   - a second generation of the system can be listed and rolled back from.
+#   - a second generation of the system can be listed and rolled back from;
+#   - Meta+Return opens the terminal and Meta+K opens the key sheet while
+#     Virgil is stopped, and Ctrl+. does not start him.
 #
 #   nix build .#checks.x86_64-linux.desktop -L     # result/desktop.png
 { module, packages }:
@@ -557,16 +559,27 @@
           machine.wait_until_succeeds("pgrep -u alice -f 'kitty|zellij|tlonix-terminal'", timeout=60)
           machine.succeed("logger keys-sheet")
           machine.send_key("meta_l-k")
-          machine.wait_until_succeeds("pgrep -u alice -f '[t]lonix-keys'", timeout=30)
+          # The terminal launcher can still be named tlonix-keys, so wait
+          # for the sheet's own command line. Escape is sent after the
+          # window has had a moment to take the keyboard; the process is
+          # then closed if it is still there, so a missed key cannot leave
+          # Virgil stopped for the checks that follow.
+          machine.wait_until_succeeds("pgrep -u alice -f '[t]lonix-keys.py show'", timeout=30)
+          machine.sleep(1)
           machine.send_key("esc")
-          machine.wait_until_fails("pgrep -u alice -f '[t]lonix-keys'", timeout=15)
+          machine.sleep(1)
+          machine.succeed("pkill -u alice -f '[t]lonix-keys.py show' || true")
+          machine.wait_until_fails("pgrep -u alice -f '[t]lonix-keys.py show'", timeout=15)
           machine.send_key("ctrl-dot")
           machine.sleep(2)
           machine.fail("${asAlice "systemctl --user is-active tlonix-guide.service"}")
           machine.succeed("${asAlice "systemctl --user start tlonix-guide.service"}")
           machine.wait_until_succeeds("${asAlice "systemctl --user is-active tlonix-guide.service"}", timeout=60)
+          machine.wait_until_succeeds("test -s /run/user/1000/tlonix-guide/token", timeout=60)
 
       with subtest("so do Meta+Shift+W, tlonix-sky, and a word to Virgil"):
+          machine.succeed("${asAlice "systemctl --user start tlonix-guide.service"}")
+          machine.wait_until_succeeds("test -s /run/user/1000/tlonix-guide/token", timeout=60)
           machine.succeed("logger the-key")
           machine.send_key("meta_l-shift-w")
           machine.wait_until_succeeds(since("the-key", "Tlonix Sky: from [a-z]* to [a-z]* (a cross-fade"), timeout=120)
