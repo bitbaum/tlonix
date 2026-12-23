@@ -14,7 +14,7 @@ for page in pages:
             missing.append(f"{page}: {f}")
 for d, _, files in os.walk(f"{ui}/js"):
     for f in files:
-        for name in re.findall(r'["`](data/[\w.-]+|js/vendor/[\w.-]+)["`]', open(f"{d}/{f}", encoding="utf-8").read()):
+        for name in re.findall(r'["`](data/[\w.-]+|js/(?:vendor/)?[\w.-]+\.js)["`]', open(f"{d}/{f}", encoding="utf-8").read()):
             if not os.path.isfile(f"{ui}/{name}"):
                 missing.append(f"{f}: {name}")
 print("\n".join(missing) or f"{len(pages)} pages, every file is here")
