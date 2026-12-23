@@ -49,6 +49,11 @@ PlasmoidItem {
     readonly property Kicker.RunnerModel finder: Kicker.RunnerModel {
         appletInterface: root
         mergeResults: true
+        // Programs, settings, files used lately, sums and units, and the ways
+        // to leave. Not the web: a sentence no program answers to goes to
+        // Virgil, not to a search engine.
+        runners: ["krunner_services", "krunner_systemsettings", "krunner_recentdocuments", "krunner_placesrunner",
+                  "calculator", "unitconverter", "krunner_sessions", "krunner_powerdevil"]
         favoritesModel: root.programs.favoritesModel
     }
     readonly property Kicker.SystemModel endings: Kicker.SystemModel {

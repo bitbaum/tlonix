@@ -35,14 +35,15 @@ def pieces(prefix, r, at, fill, opacity, line):
     a, b, e = x + r, x + r + m, x + 2 * r + m
     c, d, f = y + r, y + r + m, y + 2 * r + m
     s = f'fill="{fill}" fill-opacity="{opacity}"'
-    # The hairline is drawn half a pixel inside, so that it stays one pixel.
-    h = f'fill="none" stroke="{LINE}" stroke-opacity="{LINE_A}" stroke-width="1"' if line else None
-    q = r - 0.5
+    # The hairline is a shape one pixel wide, not a stroke: a stroke makes the
+    # piece a little larger than it is, and Plasma then leaves a gap beside it.
+    h = f'fill="{LINE}" fill-opacity="{LINE_A}"' if line else None
+    q = r - 1
     corner = {
-        "topleft": (f"M{x} {c}A{r} {r} 0 0 1 {a} {y}V{c}Z", f"M{x + .5} {c}A{q} {q} 0 0 1 {a} {y + .5}"),
-        "topright": (f"M{b} {y}A{r} {r} 0 0 1 {e} {c}H{b}Z", f"M{b} {y + .5}A{q} {q} 0 0 1 {e - .5} {c}"),
-        "bottomright": (f"M{e} {d}A{r} {r} 0 0 1 {b} {f}V{d}Z", f"M{e - .5} {d}A{q} {q} 0 0 1 {b} {f - .5}"),
-        "bottomleft": (f"M{a} {f}A{r} {r} 0 0 1 {x} {d}H{a}Z", f"M{a} {f - .5}A{q} {q} 0 0 1 {x + .5} {d}"),
+        "topleft": (f"M{x} {c}A{r} {r} 0 0 1 {a} {y}V{c}Z", f"M{x} {c}A{r} {r} 0 0 1 {a} {y}V{y + 1}A{q} {q} 0 0 0 {x + 1} {c}Z"),
+        "topright": (f"M{b} {y}A{r} {r} 0 0 1 {e} {c}H{b}Z", f"M{b} {y}A{r} {r} 0 0 1 {e} {c}H{e - 1}A{q} {q} 0 0 0 {b} {y + 1}Z"),
+        "bottomright": (f"M{e} {d}A{r} {r} 0 0 1 {b} {f}V{d}Z", f"M{e} {d}A{r} {r} 0 0 1 {b} {f}V{f - 1}A{q} {q} 0 0 0 {e - 1} {d}Z"),
+        "bottomleft": (f"M{a} {f}A{r} {r} 0 0 1 {x} {d}H{a}Z", f"M{a} {f}A{r} {r} 0 0 1 {x} {d}H{x + 1}A{q} {q} 0 0 0 {a} {f - 1}Z"),
     }
     side = {
         "top": ((a, y, m, r), (a, y, m, 1)),

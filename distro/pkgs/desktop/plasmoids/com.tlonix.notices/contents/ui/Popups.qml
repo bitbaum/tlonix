@@ -16,6 +16,13 @@ PlasmaCore.Dialog {
     property var screenOf: null
 
     readonly property int gap: 20
+    // How tall the column is, from the cards themselves: a window that is not
+    // shown yet lays nothing out, and it is shown only when it has a height.
+    readonly property real tall: {
+        let sum = 0;
+        for (let i = 0; i < cards.count; i++) { const c = cards.itemAt(i); if (c) sum += (sum > 0 ? column.spacing : 0) + c.implicitHeight; }
+        return sum;
+    }
     readonly property bool still: Kirigami.Units.longDuration <= 1
     property int replying: 0
     property int grave: 0
@@ -37,7 +44,8 @@ PlasmaCore.Dialog {
     backgroundHints: PlasmaCore.Dialog.NoBackground
     hideOnWindowDeactivate: false
     flags: replying > 0 ? Qt.Widget : Qt.WindowDoesNotAcceptFocus
-    visible: cards.count > 0
+    // (Never a window without a size: Wayland ends the whole desktop for that.)
+    visible: tall > 1
     x: toLeft ? area.x + gap : toMiddle ? area.x + (area.width - width) / 2 : area.x + area.width - width - gap
     y: toBottom ? area.y + area.height - height - gap : area.y + gap
 
@@ -51,9 +59,12 @@ PlasmaCore.Dialog {
         return false;
     }
 
-    mainItem: Column {
+    mainItem: Item {
+      width: 380
+      height: Math.max(1, popups.tall)
+      Column {
         id: column
-        width: 380
+        width: parent.width
         spacing: 10
         move: Transition { enabled: !popups.still; NumberAnimation { properties: "y"; duration: 220; easing.type: Easing.OutCubic } }
 
@@ -74,7 +85,7 @@ PlasmaCore.Dialog {
                 now: popups.now
                 wide: false
                 canAnswer: true
-                visible: index === 0 || y + height < popups.area.height * 0.8
+                height: implicitHeight
                 // Its number, kept: when the card goes, the entry it showed is already gone.
                 property int said: 0
                 pressable: Boolean(model.hasDefaultAction) || Boolean(model.desktopEntry)
@@ -106,7 +117,7 @@ PlasmaCore.Dialog {
                 }
                 Timer {
                     interval: Math.max(1, card.stays)
-                    running: card.stays > 0 && popups.visible && card.visible && !card.hovered && !card.answering
+                    running: card.stays > 0 && popups.visible && !card.hovered && !card.answering
                     onTriggered: {
                         if (card.job && card.model.jobState !== Manager.Notifications.JobStateStopped) card.model.dismissed = true;
                         else if (card.model.resident || (card.actionable && !card.model.transient)) card.model.expired = true;
@@ -119,5 +130,6 @@ PlasmaCore.Dialog {
                 NumberAnimation on opacity { to: 1; duration: popups.still ? 0 : 240; easing.type: Easing.OutCubic }
             }
         }
+      }
     }
 }

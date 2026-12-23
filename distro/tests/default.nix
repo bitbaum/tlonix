@@ -180,11 +180,12 @@ in
       {
         sky = "${packages.sky}/share/plasma/wallpapers/${packages.sky.pluginId}";
         look = packages.look;
+        desktop = packages.desktop;
         installer = packages.install-sky;
         guide = "${packages.guide}/lib/node_modules/tlonix-guide";
       }
       ''
-        own="$sky/metadata.json $sky/contents/ui $sky/contents/config $sky/contents/art/emblem.svg $look/bin $look/libexec $look/share $installer/bin"
+        own="$sky/metadata.json $sky/contents/ui $sky/contents/config $sky/contents/art/emblem.svg $look/bin $look/libexec $look/share $desktop/share/plasma/plasmoids $desktop/share/plasma/desktoptheme $desktop/lib/tlonix-osd $installer/bin"
 
         # Every address written anywhere in it, cut down to its host.
         grep -rhoE "https?://[^\"[:space:]<>]+" $own | sed -E "s|^(https?://[^/?]+).*|\1|" | sort -u > hosts

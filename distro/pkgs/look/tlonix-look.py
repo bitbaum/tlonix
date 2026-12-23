@@ -192,11 +192,10 @@ if (knownWidgetTypes.indexOf(MENU) >= 0) panels().forEach(function (p) { p.widge
   if (MENUS.indexOf(w.type) >= 0 && w.type !== MENU) {
     var at = w.index; w.remove(); var k = p.addWidget(MENU); k.index = at;
   } else if (w.type === "org.kde.plasma.systemtray") {
-    w.currentConfigGroup = []; var t = desktopById(w.readConfig("SystrayContainmentId")); if (!t) return;
-    t.currentConfigGroup = ["General"];
-    t.writeConfig("knownItems", but(t.readConfig("knownItems", "")).concat(TOLD));
-    t.writeConfig("extraItems", but(t.readConfig("extraItems", "")).concat([TELLS]));
-    t.reloadConfig();
+    w.currentConfigGroup = ["General"];
+    w.writeConfig("knownItems", but(w.readConfig("knownItems", "")).concat(TOLD));
+    w.writeConfig("extraItems", but(w.readConfig("extraItems", "")).concat([TELLS]));
+    w.reloadConfig();
   }
 }); });
 """ % (json.dumps(pairs[0]), menu, json.dumps(pairs[1]), notices)
@@ -278,7 +277,8 @@ def leave():
     if os.path.exists(ours):
         for _ in range(20):
             with open(ours) as f:
-                clean = f"wallpaperplugin={SKY}" not in f.read()
+                text = f.read()
+                clean = f"wallpaperplugin={SKY}" not in text and "plugin=com.tlonix.launcher" not in text
             if clean:
                 shutil.copyfile(ours, os.path.join(cfg, "plasma-org.kde.plasma.desktop-appletsrc"))
                 break
@@ -295,9 +295,10 @@ def join():
     """The opposite of leave(): the sky wherever Plasma's default picture shows, and the sun's colours."""
     if os.path.exists(LEFT):
         os.remove(LEFT)
-    mark = os.path.join(STATE, "panel-style-set")
-    if os.path.exists(mark):
-        os.remove(mark)
+    for mark in ("panel-style-set", "panel-style-glass"):
+        if os.path.exists(os.path.join(STATE, mark)):
+            os.remove(os.path.join(STATE, mark))
+    plasma(TO_OUR_PARTS)
     plasma("for (const d of desktops()) { " + TO_THE_SKY + " }")
     return None  # and carry on: decide day or night now
 

@@ -118,6 +118,7 @@ function App() {
   const [values, setValues] = useState<Record<string, Value>>({});
   const [options, setOptions] = useState<Record<string, Option[]>>({});
   const [query, setQuery] = useState("");
+  const [said, setSaid] = useState(""); // said in the launcher, on its way here
   const [card, setCard] = useState<Card>({ items: [], sentence: "" });
   const [recent, setRecent] = useState<Recent[]>([]);
   const [proposals, setProposals] = useState<Record<string, Proposal>>({});
@@ -269,6 +270,10 @@ function App() {
                 return next;
               });
             } else if (ev === "recent") loadRecent();
+            else if (ev === "said")
+              api<{ text: string }>("/api/said", {})
+                .then((r) => r.text && setSaid(r.text))
+                .catch(() => {});
             else if (ev === "system") setProposals((p) => ({ ...p, [data.id]: data }));
           });
         } catch {
@@ -444,6 +449,13 @@ function App() {
     },
     [settings, moods, values, change, applyMood, ask, used],
   );
+
+  // Said in the launcher: the same as said here, once the settings are known.
+  useEffect(() => {
+    if (!said || !settings.length) return;
+    setSaid("");
+    onSend(said);
+  }, [said, settings, onSend]);
 
   const stop = useCallback(() => {
     abort.current?.abort();

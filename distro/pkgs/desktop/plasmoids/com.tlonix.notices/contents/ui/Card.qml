@@ -21,6 +21,10 @@ Rectangle {
     readonly property bool hovered: hover.hovered
     readonly property bool actionable: buttons.count > 0 || Boolean(model.hasDefaultAction)
     property bool answering: false
+    // (The window first takes the keyboard, then grows: both at once, and it keeps its old size.)
+    property bool open: false
+    onAnsweringChanged: if (answering) opening.start(); else open = false
+    Timer { id: opening; interval: 80; onTriggered: { card.open = true; answer.forceActiveFocus(); } }
     readonly property int keep: model.resident ? Manager.Notifications.None : Manager.Notifications.Close
     readonly property var at: source.index(index, 0)
     readonly property string picture: String(model.iconName ?? "")
@@ -212,7 +216,7 @@ Rectangle {
             width: parent.width
             topPadding: 5
             spacing: 20
-            visible: !card.answering && (buttons.count > 0 || pause.visible || stop.visible)
+            visible: !card.open && (buttons.count > 0 || pause.visible || stop.visible)
             Repeater {
                 id: buttons
                 model: {
@@ -228,7 +232,7 @@ Rectangle {
                     loud: index === 0
                     text: modelData.label
                     onClicked: {
-                        if (modelData.name === "inline-reply") { card.answering = true; answer.forceActiveFocus(); }
+                        if (modelData.name === "inline-reply") card.answering = true;
                         else card.source.invokeAction(card.at, modelData.name, card.keep);
                     }
                 }
@@ -253,7 +257,7 @@ Rectangle {
             width: parent.width
             height: 40
             radius: 20
-            visible: card.answering
+            visible: card.open
             color: brand.touch
             border.width: 1
             border.color: answer.activeFocus ? Qt.alpha(brand.accent, 0.8) : brand.line

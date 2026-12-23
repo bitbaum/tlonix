@@ -1,4 +1,5 @@
-// What was said, newest first, and how to have quiet.
+// What was said, newest first, and how to have quiet. (Its title is the
+// tray's own line above it.)
 import QtQuick
 import QtQuick.Layouts
 import QtQuick.Controls as Controls
@@ -20,8 +21,6 @@ FocusScope {
     Layout.minimumHeight: 260
     Brand { id: brand }
 
-    readonly property int others: source.expiredNotificationsCount + source.activeNotificationsCount
-
     component Word: Text {
         id: word
         signal clicked()
@@ -36,33 +35,9 @@ FocusScope {
         MouseArea { id: wordArea; anchors.fill: parent; anchors.margins: -7; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: word.clicked() }
     }
 
-    Item {
-        id: head
-        width: parent.width
-        height: 52
-        Text {
-            x: 18
-            anchors.verticalCenter: parent.verticalCenter
-            text: "Notices"
-            color: brand.ink
-            font.family: brand.serif
-            font.italic: true
-            font.pixelSize: 23
-        }
-        Word {
-            anchors.right: parent.right
-            anchors.rightMargin: 18
-            anchors.verticalCenter: parent.verticalCenter
-            visible: history.source.expiredNotificationsCount > 0
-            text: "Clear"
-            onClicked: history.source.clear(Manager.Notifications.ClearExpired)
-        }
-        Rectangle { anchors.bottom: parent.bottom; x: 18; width: parent.width - 36; height: 1; color: brand.line }
-    }
-
     ListView {
         id: list
-        anchors.top: head.bottom
+        anchors.top: parent.top
         anchors.bottom: foot.top
         width: parent.width
         clip: true
@@ -71,7 +46,7 @@ FocusScope {
         spacing: 2
         topMargin: 6
         bottomMargin: 6
-        Controls.ScrollBar.vertical: Controls.ScrollBar { id: bar; width: 6
+        Controls.ScrollBar.vertical: Controls.ScrollBar { id: bar; width: 5; background: null
             contentItem: Rectangle { radius: 3; color: brand.lineStrong; opacity: bar.active || bar.hovered ? 1 : 0.35 }
         }
         delegate: Card {
@@ -100,6 +75,14 @@ FocusScope {
         width: parent.width
         height: 46
         Rectangle { x: 18; width: parent.width - 36; height: 1; color: brand.line }
+        Word {
+            anchors.right: parent.right
+            anchors.rightMargin: 18
+            anchors.verticalCenter: parent.verticalCenter
+            visible: history.source.expiredNotificationsCount > 0
+            text: "Clear"
+            onClicked: history.source.clear(Manager.Notifications.ClearExpired)
+        }
         Row {
             x: 18
             anchors.verticalCenter: parent.verticalCenter

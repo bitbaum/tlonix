@@ -30,7 +30,12 @@ tasks.writeConfig("launchers", [
 ]);
 
 panel.addWidget("org.kde.plasma.marginsseparator");
-panel.addWidget("org.kde.plasma.systemtray");
+// (Plasma's own notices are in every new tray unless the tray knows them
+// already. Ours are there instead: com.tlonix.notices.)
+const tray = panel.addWidget("org.kde.plasma.systemtray");
+tray.currentConfigGroup = ["General"];
+tray.writeConfig("knownItems", ["org.kde.plasma.notifications"]);
+tray.reloadConfig();
 
 const clock = panel.addWidget("org.kde.plasma.digitalclock");
 clock.currentConfigGroup = ["Appearance"];

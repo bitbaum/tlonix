@@ -35,23 +35,24 @@ const WIDGETS = `
 function menu(p){var w=p.addWidget(knownWidgetTypes.indexOf("com.tlonix.launcher")>=0?"com.tlonix.launcher":"org.kde.plasma.kickoff");w.currentConfigGroup=["General"];w.writeConfig("icon","tlonix-emblem");return w}
 function tasks(p){var w=p.addWidget("org.kde.plasma.icontasks");w.currentConfigGroup=["General"];w.writeConfig("launchers",LAUNCHERS);return w}
 function clock(p,date,beside){var w=p.addWidget("org.kde.plasma.digitalclock");w.currentConfigGroup=["Appearance"];w.writeConfig("showDate",date);if(beside)w.writeConfig("dateDisplayFormat",1);return w}
+function tray(p){var w=p.addWidget("org.kde.plasma.systemtray");if(knownWidgetTypes.indexOf("com.tlonix.notices")>=0){w.currentConfigGroup=["General"];w.writeConfig("knownItems",["org.kde.plasma.notifications"]);w.reloadConfig()}return w}
 function spacer(p){return p.addWidget("org.kde.plasma.panelspacer")}
 `;
 
 const LAYOUTS = {
   tlonix: `
 var p=new Panel;p.location="bottom";p.height=2*Math.ceil(gridUnit*2.5/2);p.floating=true;p.lengthMode="fill";p.hiding="none";p.opacity="adaptive";
-menu(p);tasks(p);p.addWidget("org.kde.plasma.marginsseparator");p.addWidget("org.kde.plasma.systemtray");clock(p,true);p.addWidget("org.kde.plasma.showdesktop");
+menu(p);tasks(p);p.addWidget("org.kde.plasma.marginsseparator");tray(p);clock(p,true);p.addWidget("org.kde.plasma.showdesktop");
 `,
   mac: `
 for(var s=0;s<screenCount;s++){var t=new Panel;t.screen=s;t.location="top";t.height=2*Math.ceil(gridUnit*1.6/2);t.floating=false;t.lengthMode="fill";t.hiding="none";t.opacity="adaptive";
-menu(t);t.addWidget("org.kde.plasma.appmenu");spacer(t);t.addWidget("org.kde.plasma.systemtray");clock(t,true,true)}
+menu(t);t.addWidget("org.kde.plasma.appmenu");spacer(t);tray(t);clock(t,true,true)}
 var d=new Panel;d.location="bottom";d.height=2*Math.ceil(gridUnit*3/2);d.floating=true;d.lengthMode="fit";d.alignment="center";d.hiding="none";d.opacity="translucent";
 tasks(d);d.addWidget("org.kde.plasma.marginsseparator");d.addWidget("org.kde.plasma.trash");
 `,
   windows: `
 for(var s=0;s<screenCount;s++){var b=new Panel;b.screen=s;b.location="bottom";b.height=2*Math.ceil(gridUnit*2.6/2);b.floating=false;b.lengthMode="fill";b.hiding="none";b.opacity="adaptive";
-spacer(b);menu(b);tasks(b);spacer(b);b.addWidget("org.kde.plasma.systemtray");clock(b,true);b.addWidget("org.kde.plasma.showdesktop")}
+spacer(b);menu(b);tasks(b);spacer(b);tray(b);clock(b,true);b.addWidget("org.kde.plasma.showdesktop")}
 `,
 };
 

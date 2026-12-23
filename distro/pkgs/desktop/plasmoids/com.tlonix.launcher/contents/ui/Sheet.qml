@@ -164,7 +164,7 @@ FocusScope {
             Accessible.role: Accessible.Button
             Accessible.name: "Talk to Virgil"
             Rectangle { anchors.fill: parent; radius: 18; color: orbArea.containsMouse ? brand.touch : "transparent" }
-            Kirigami.Icon { anchors.centerIn: parent; width: 26; height: 26; source: "tlonix-virgil" }
+            Kirigami.Icon { anchors.centerIn: parent; width: 26; height: 26; source: "tlonix-virgil"; roundToIconSize: false }
             MouseArea {
                 id: orbArea
                 anchors.fill: parent
@@ -207,12 +207,12 @@ FocusScope {
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.leftMargin: sheet.edge
-        anchors.rightMargin: sheet.edge
+        anchors.rightMargin: sheet.edge - 12
         contentWidth: width
         contentHeight: column.implicitHeight + 12
         clip: true
         boundsBehavior: Flickable.StopAtBounds
-        Controls.ScrollBar.vertical: Controls.ScrollBar { id: bar; width: 6; policy: Controls.ScrollBar.AsNeeded
+        Controls.ScrollBar.vertical: Controls.ScrollBar { id: bar; width: 5; background: null; policy: Controls.ScrollBar.AsNeeded
             contentItem: Rectangle { radius: 3; color: brand.lineStrong; opacity: bar.active || bar.hovered ? 1 : 0.35 }
         }
         Column {
@@ -272,7 +272,7 @@ FocusScope {
         Accessible.role: Accessible.Button
         Accessible.name: title
         Accessible.onPressAction: picked()
-        Kirigami.Icon { x: 12; anchors.verticalCenter: parent.verticalCenter; width: 30; height: 30; source: row.picture; animated: false }
+        Kirigami.Icon { x: 12; anchors.verticalCenter: parent.verticalCenter; width: 30; height: 30; source: row.picture; animated: false; roundToIconSize: false }
         Column {
             anchors.verticalCenter: parent.verticalCenter
             x: 56
@@ -295,7 +295,8 @@ FocusScope {
         visible: sheet.finding
         anchors.top: head.bottom
         anchors.topMargin: 10
-        anchors.bottom: foot.top
+        anchors.bottom: ask.top
+        anchors.bottomMargin: 6
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.leftMargin: sheet.edge
@@ -315,14 +316,22 @@ FocusScope {
             onPicked: sheet.run(sheet.found, index)
             onMenu: more.open(this, sheet.found, index, model)
         }
-        footer: Row1 {
-            width: foundView.width
-            chosen: sheet.where === "virgil"
-            picture: "tlonix-virgil"
-            title: "Ask Virgil: “" + line.text.trim() + "”"
-            onPointed: sheet.where = "virgil"
-            onPicked: sheet.launcher.virgil(line.text)
-        }
+    }
+    // Always in sight, whatever else was found.
+    Row1 {
+        id: ask
+        visible: sheet.finding
+        anchors.bottom: foot.top
+        anchors.bottomMargin: 8
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.leftMargin: sheet.edge
+        anchors.rightMargin: sheet.edge
+        chosen: sheet.where === "virgil"
+        picture: "tlonix-virgil"
+        title: "Ask Virgil: “" + line.text.trim() + "”"
+        onPointed: sheet.where = "virgil"
+        onPicked: sheet.launcher.virgil(line.text)
     }
 
     // ── who, and the ways to leave ──────────────────────────────────────

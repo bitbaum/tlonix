@@ -33,6 +33,7 @@ Item {
         height: 44
         source: tile.model.decoration
         animated: false
+        roundToIconSize: false
     }
     Text {
         anchors.top: picture.bottom

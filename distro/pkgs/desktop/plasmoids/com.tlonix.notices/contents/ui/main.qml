@@ -12,7 +12,6 @@ import org.kde.notificationmanager as Manager
 import org.kde.plasma.core as PlasmaCore
 import org.kde.plasma.plasmoid
 import org.kde.kcmutils as KCMUtils
-import org.kde.plasma.workspace.dbus as DBus
 
 PlasmoidItem {
     id: root
@@ -23,6 +22,7 @@ PlasmoidItem {
 
     Plasmoid.icon: quiet || !working ? "notifications-disabled-symbolic" : unread > 0 ? "notification-active-symbolic" : "notification-inactive-symbolic"
     Plasmoid.status: unread > 0 || kept.activeJobsCount > 0 || quiet ? PlasmaCore.Types.ActiveStatus : PlasmaCore.Types.PassiveStatus
+    Plasmoid.title: "Notices"
     toolTipMainText: "Notices"
     toolTipSubText: !working ? "Another program receives them" : quiet ? "Quiet" : unread > 0 ? unread + " new" : "Nothing new"
 
@@ -68,7 +68,7 @@ PlasmoidItem {
     // ── as it happens ───────────────────────────────────────────────────
     Manager.Notifications {
         id: shown
-        limit: 6
+        limit: 4
         showExpired: false
         showDismissed: false
         showAddedDuringInhibition: false
@@ -107,7 +107,7 @@ PlasmoidItem {
         urgencies: Manager.Notifications.CriticalUrgency | Manager.Notifications.NormalUrgency
                  | (settings.lowPriorityHistory ? Manager.Notifications.LowUrgency : 0)
     }
-    onExpandedChanged: {
+    onExpandedChanged: expanded => {
         if (expanded) shown.hideInhibitionSummary();
         else kept.lastRead = undefined; // that is: now
     }
@@ -135,23 +135,11 @@ PlasmoidItem {
         icon.name: "configure"
         onTriggered: KCMUtils.KCMLauncher.openSystemSettings("kcm_notifications")
     }
-    readonly property string alone: `
-        panels().concat(desktops()).forEach(function (c) { c.widgets("org.kde.plasma.systemtray").forEach(function (w) {
-            w.currentConfigGroup = [];
-            var tray = desktopById(w.readConfig("SystrayContainmentId"));
-            if (!tray) return;
-            tray.currentConfigGroup = ["General"];
-            var stock = "org.kde.plasma.notifications";
-            var on = String(tray.readConfig("extraItems", "")).split(",");
-            if (on.indexOf(stock) < 0 || on.indexOf("com.tlonix.notices") < 0) return;
-            tray.writeConfig("extraItems", on.filter(function (s) { return s && s !== stock; }));
-            tray.reloadConfig();
-        }); });`
     function standAlone() {
-        DBus.SessionBus.asyncCall({
-            service: "org.kde.plasmashell", path: "/PlasmaShell", iface: "org.kde.PlasmaShell",
-            member: "evaluateScript", arguments: [new DBus.string(alone)], signature: "(s)"
-        });
+        const stock = "org.kde.plasma.notifications", tray = Plasmoid.containment ? Plasmoid.containment.configuration : null;
+        if (!tray || !tray.extraItems) return; // not in a tray
+        const on = Array.from(tray.extraItems);
+        if (on.indexOf(stock) >= 0) tray.extraItems = on.filter(s => s !== stock);
     }
     // (Once the tray has finished putting itself together.)
     Timer { interval: 1500; running: true; onTriggered: root.standAlone() }

@@ -100,6 +100,7 @@ runCommand "tlonix-desktop-${sky.version}"
     test -s $shell/contents/lockscreen/LockScreen.qml
     test -s $shell/contents/lockscreen/config.xml
     cp ${./lockscreen/LockScreen.qml} $shell/contents/lockscreen/LockScreen.qml
+    cp ${./lockscreen/config.xml} $shell/contents/lockscreen/config.xml
     cp ${./shared}/*.qml $shell/contents/lockscreen/
     cp ${./updates}/*.js $shell/contents/updates/
     grep -q 'Face {' $shell/contents/lockscreen/LockScreen.qml
@@ -139,7 +140,8 @@ runCommand "tlonix-desktop-${sky.version}"
     mkdir -p $icons/places/scalable $icons/apps/scalable $out/share/icons/hicolor/scalable/apps
     cp ${./icons/index.theme} $icons/index.theme
     cp ${./icons/places/scalable/folder.svg} $icons/places/scalable/folder.svg
-    for alias in inode-directory folder-home folder-documents folder-downloads folder-music folder-pictures folder-videos folder-desktop user-desktop system-file-manager org.kde.dolphin; do
+    cp ${./icons/places/scalable/user-desktop.svg} $icons/places/scalable/user-desktop.svg
+    for alias in inode-directory folder-home folder-documents folder-downloads folder-music folder-pictures folder-videos folder-desktop system-file-manager org.kde.dolphin; do
       ln -s folder.svg $icons/places/scalable/$alias.svg
     done
     cp ${./icons/apps/scalable/tlonix-virgil.svg} $icons/apps/scalable/tlonix-virgil.svg
