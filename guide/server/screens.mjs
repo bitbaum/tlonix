@@ -20,8 +20,13 @@ export async function openScreen(catalogue, id, { env = process.env, start = spa
   const place = catalogue.placeOf.get(id);
   if (!place) throw new Error(`no setting called ${id}`);
   if (!place.screen) throw new Error(`${place.name} has no page in System Settings; Virgil's window shows it`);
-  const child = start(await program(env), [place.screen], { detached: true, stdio: "ignore" });
+  await openPage(place.screen, { env, start });
+  return place;
+}
+
+/** A page of System Settings by its own name; the name is ours, never the person's or a model's words. */
+export async function openPage(page, { env = process.env, start = spawn } = {}) {
+  const child = start(await program(env), [page], { detached: true, stdio: "ignore" });
   child.on("error", () => {});
   child.unref();
-  return place;
 }

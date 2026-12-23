@@ -1,13 +1,17 @@
 # Virgil, the guide
 
-Press Meta+Space and say or touch what you want: "bigger text", "night light
-warmer", "make it feel like a dark forest". The change happens on the desktop
-as you type or drag, and a card asks: Keep, or Undo.
+Press Meta+Space and type what you want, or Meta+Alt+Space and speak it:
+"bigger text", "night light warmer", "download SoundCloud". The change happens
+on the desktop as you type or drag, and a card asks: Keep, or Undo. When a
+wish has more than one honest way, Virgil asks, with a few choices and
+"Something else". Stop, or Esc, cancels listening, thinking or a build.
 
-Meta+Space opens the quick window, which goes away when you look elsewhere;
-drag Virgil's mark to move it. A click on Virgil (the menu, the star in the
-panel, the sky) opens him as an app window that stays, moves and resizes like
-any other (`tlonix-guide open`).
+Meta+Space opens the quick window for typing. Meta+Alt+Space opens the same
+window already listening. Holding Meta+Space is not used: a desktop shortcut
+fires on press, and a hold cannot be told from a tap. A click on Virgil (the
+menu, the star in the panel, the sky) opens him as an app window that stays,
+moves and resizes like any other (`tlonix-guide open`, or `tlonix virgil`).
+`tlonix virgil listen` is the same as Meta+Alt+Space.
 
 - **He shows you where.** After a change Virgil opens the place it lives in
   beside the conversation: that setting, marked, and its neighbours, all live,
@@ -44,8 +48,9 @@ any other (`tlonix-guide open`).
   Loki, OrangeCat and more) are one menu entry of your own, added and removed
   at once (`server/webapps.mjs`); they open in a Chromium-family browser's app
   window if you have one, else in a window of Virgil's own.
-- **Speaking** uses whisper.cpp on this machine (`voice.enable`); nothing
-  leaves the computer.
+- **Speaking** uses whisper.cpp on this machine (`voice.enable`, on by
+  default); nothing leaves the computer. A cloud transcription service is
+  optional (`voice.cloud`), with your own key.
 
 ## Use it
 
@@ -58,7 +63,7 @@ tlonix.guide = {
   enable = true;
   settings = ./settings.json;   # starts as {"settings": {}, "packages": []}
   flake = { dir = "/path/to/your/flake"; host = "yourhost"; };
-  voice.enable = true;
+  voice.enable = true;          # on by default; Meta+Alt+Space speaks
 };
 ```
 

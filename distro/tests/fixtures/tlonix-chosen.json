@@ -1,5 +1,6 @@
 {
   "packages": [],
   "language": "de_CH.UTF-8",
-  "chargeLimit": 80
+  "chargeLimit": 80,
+  "printing": true
 }

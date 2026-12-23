@@ -68,9 +68,18 @@ function toggleGuide() {
   callDBus("com.tlonix.Guide", "/com/tlonix/Guide", "com.tlonix.Guide", "Toggle");
 }
 
+function listenGuide() {
+  callDBus("com.tlonix.Guide", "/com/tlonix/Guide", "com.tlonix.Guide", "Listen");
+}
+
 registerShortcut("Tlonix Guide", "Virgil: say what you want", "@@SHORTCUT@@", toggleGuide);
 
 var altShortcut = "@@ALT_SHORTCUT@@";
 if (altShortcut && altShortcut !== "@@SHORTCUT@@") {
   registerShortcut("Tlonix Guide (Quick)", "Virgil: open from anywhere", altShortcut, toggleGuide);
+}
+
+var listenShortcut = "@@LISTEN_SHORTCUT@@";
+if (listenShortcut && listenShortcut !== "@@SHORTCUT@@" && listenShortcut !== altShortcut) {
+  registerShortcut("Tlonix Guide (Speak)", "Virgil: speak what you want", listenShortcut, listenGuide);
 }

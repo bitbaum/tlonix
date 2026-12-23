@@ -13,8 +13,9 @@ import "@bitbaum/chatkit/styles.css";
 import "./styles.css";
 import { confident, direction, match, normalise, typedNumber } from "../shared/match.mjs";
 import { confidentMood, LEVEL_STEP, matchMoods } from "../shared/moods.mjs";
-import { getWish, haltWish, makeWish, openWish, playWish } from "../shared/play.mjs";
+import { getWish, haltWish, makeWish, openWish, playWish, printWish } from "../shared/play.mjs";
 import { api, stream, transcribe } from "./api";
+import { startListen, type ListenHandle } from "./listen";
 import { Desks } from "./desks";
 import { AppRow, Apps } from "./apps";
 import { Control, fmt } from "./controls";
@@ -108,6 +109,9 @@ function stepFor(name: string, input: any): ThinkingStep {
 
 const PROVIDER: Record<string, string> = { ollama: "a model on this computer", "openai-compat": "your model", "api-key": "your Anthropic key", "claude-cli": "your Claude Code" };
 const EXAMPLES = ["bigger text", "play some jazz", "why is it slow?"];
+type AskChoice = { id: string; label: string; say: string; kind: string };
+type Ask = { question: string; line: string; options: AskChoice[] };
+type Phase = "idle" | "listening" | "thinking" | "done";
 // What the choices of model are called, and what tells them apart.
 const MODEL_NAMES: Record<string, string> = { "claude:haiku": "Claude Haiku: quickest", "claude:sonnet": "Claude Sonnet: a balance", "claude:opus": "Claude Opus: thinks hardest" };
 /** "claude-haiku-4-5-20251001" is Haiku 4.5; other companies' ids are said without the lab. */
@@ -147,6 +151,15 @@ function App() {
   const [live, setLive] = useState<{ text: string; steps: ThinkingStep[] } | null>(null);
   const [sending, setSending] = useState(false);
   const [voice, setVoice] = useState(false);
+  const [phase, setPhase] = useState<Phase>("idle");
+  const [level, setLevel] = useState(0);
+  const [choice, setChoice] = useState<Ask | null>(null);
+  const [hints, setHints] = useState<string[]>([]);
+  const [shortcuts, setShortcuts] = useState({ type: "Meta+Space", listen: "Meta+Alt+Space" });
+  const listenRef = useRef<ListenHandle | null>(null);
+  const beginListenRef = useRef<() => void>(() => {});
+  const haltWorkRef = useRef<() => void>(() => {});
+  const busyRef = useRef(false);
   const [fresh, setFresh] = useState(false);
   const [model, setModel] = useState<{ name: string; canTurnOnLocal: boolean }>({ name: "none", canTurnOnLocal: false });
   const [offered, setOffered] = useState(false);
@@ -228,7 +241,7 @@ function App() {
   }, []);
 
   const loadInfo = useCallback(() => {
-    api<{ settings: Setting[]; places: Place[]; moods: Mood[]; voice: boolean; welcome: boolean; model: string; models: Models; playing: Playing; canTurnOnLocal: boolean }>("/api/catalogue")
+    api<{ settings: Setting[]; places: Place[]; moods: Mood[]; voice: boolean; welcome: boolean; model: string; models: Models; playing: Playing; canTurnOnLocal: boolean; hints?: string[]; listenShortcut?: string; typeShortcut?: string }>("/api/catalogue")
       .then((c) => {
         setSettings(c.settings);
         setPlaces(c.places || []);
@@ -238,6 +251,8 @@ function App() {
         setPlaying(c.playing ?? { playing: false });
         setFresh(c.welcome);
         setModel({ name: c.model, canTurnOnLocal: c.canTurnOnLocal });
+        setHints(c.hints || []);
+        setShortcuts({ type: c.typeShortcut || "Meta+Space", listen: c.listenShortcut || "Meta+Alt+Space" });
       })
       .catch(() => {});
     api<{ offers: Offer[] }>("/api/offers")
@@ -318,6 +333,8 @@ function App() {
               api<{ text: string }>("/api/said", {})
                 .then((r) => r.text && setSaid(r.text))
                 .catch(() => {});
+            else if (ev === "listen") beginListenRef.current();
+            else if (ev === "stop") haltWorkRef.current();
             else if (ev === "recent") loadRecent();
             else if (ev === "system") setProposals((p) => ({ ...p, [data.id]: data }));
           });
@@ -350,7 +367,16 @@ function App() {
         loadInfo();
         loadRecent();
         api("/api/warm", {}).catch(() => {});
-        (document.querySelector(".ck-composer textarea") as HTMLTextAreaElement | null)?.focus();
+        api<{ listen: boolean }>("/api/listen/taken", {})
+          .then((r) => (r.listen ? beginListenRef.current() : (document.querySelector(".ck-composer textarea") as HTMLTextAreaElement | null)?.focus()))
+          .catch(() => (document.querySelector(".ck-composer textarea") as HTMLTextAreaElement | null)?.focus());
+      },
+      escape() {
+        if (busyRef.current) {
+          haltWorkRef.current();
+          return true;
+        }
+        return false;
       },
       // The conversation stays: an answer or a build may finish while the
       // person is elsewhere, and is there when they come back.
@@ -403,6 +429,17 @@ function App() {
     }
   }, []);
 
+  const printing = useCallback(async () => {
+    setNote(null);
+    try {
+      const r = await api<{ opened?: string; proposal?: Proposal }>("/api/printing", {});
+      if (r.proposal) setProposals((x) => ({ ...x, [r.proposal!.id]: r.proposal! }));
+      else setNote("This computer can find printers. Their page in System Settings is open.");
+    } catch (e) {
+      setNote((e as Error).message);
+    }
+  }, []);
+
   const used = useCallback(() => {
     if (!fresh) return;
     setFresh(false);
@@ -418,6 +455,8 @@ function App() {
     setMessages((m) => [...m, { id: `u${id}`, role: "user", content: text, ...(shown.length ? { attachments: shown } : {}) }]);
     setAppChoices([]);
     setSending(true);
+    setPhase("thinking");
+    document.documentElement.dataset.busy = "1";
     setPanel(null);
     setLive({ text: "", steps: [] });
     let acc = "";
@@ -434,6 +473,8 @@ function App() {
           if (ev === "text") {
             acc += data.text;
             setLive({ text: acc, steps: [...steps] });
+          } else if (ev === "ask" && data.options) {
+            setChoice({ question: data.question || data.line, line: data.line, options: data.options });
           } else if (ev === "tool") {
             steps.push(stepFor(String(data.name || ""), data.input));
             if (data.name === "search_apps" && (data.input?.query || data.input?.category)) {
@@ -458,6 +499,8 @@ function App() {
     }
     setLive(null);
     setSending(false);
+    setPhase(failed ? "idle" : "done");
+    document.documentElement.dataset.busy = "";
     const did = steps.length ? { thinking: { steps, durationMs: Date.now() - t0 } } : {};
     const answer: ChatMessageData = failed ? { id: `a${id}`, role: "assistant", content: acc, failed: true, failure: { message: failed }, ...did } : { id: `a${id}`, role: "assistant", content: acc || "Done.", ...did };
     setMessages((m) => [...m, answer]);
@@ -526,6 +569,35 @@ function App() {
       if (!t && !attachments.length) return false;
       used();
       setQuery("");
+      setChoice(null);
+      setPhase("thinking");
+      if (!attachments.length) {
+        api<Ask & { kind: string; action?: string; line: string }>("/api/decide", { text: t })
+          .then((d) => {
+            if (d.kind === "ask" && d.options?.length) {
+              setChoice({ question: d.question || d.line, line: d.line, options: d.options });
+              setNote(d.line);
+              setPhase("done");
+              return;
+            }
+            if (d.kind === "act" && d.action === "undo") {
+              undoLastRef.current();
+              return;
+            }
+            runWish(t, attachments);
+          })
+          .catch(() => runWish(t, attachments));
+        return;
+      }
+      runWish(t, attachments);
+    },
+    [used],
+  );
+
+  const runWish = useCallback(
+    (text: string, attachments: Attachment[] = []) => {
+      const t = text.trim();
+      if (!t && !attachments.length) return false;
       // A picture or a file goes to the model with the words, whatever they say.
       if (attachments.length) return void ask(t, attachments);
       // Two words open what the window itself holds; everything else is a wish.
@@ -534,6 +606,9 @@ function App() {
       if (/^(the |my )?(desktop|desktop (style|layout)|layout)$/i.test(t)) return void setPanel("desktop");
       if (/^(the |my |more |get |show (me )?)?(apps?|programs?|software|app ?store)$/i.test(t)) return void setPanel("apps");
       if (/^(recent(ly)?|history|what (did i|have i) (change|keep|kept)d?)\??$/i.test(t)) return void setPanel("recent");
+      // "Print", "set up a printer": asked once, since finding printers speaks
+      // on the network; when that was allowed, the printers' own page opens.
+      if (printWish(t)) return void printing();
       // "Get Telegram": an app Virgil knows needs no model; the ways to have it
       // are shown as if its name had been typed. Any other name is a wish.
       const get = getWish(t);
@@ -584,9 +659,81 @@ function App() {
     api("/api/stop", {}).catch(() => {});
   }, []);
 
+  const undoLast = useCallback(async () => {
+    setPhase("thinking");
+    setNote("Putting the last change back.");
+    if (card.items.length) await undo();
+    else {
+      const last = recent.find((r) => r.undoable);
+      if (last) await api("/api/undo-kept", { commit: last.commit }).catch((e) => setNote(e.message));
+      else setNote("There was nothing to undo.");
+    }
+    setPhase("done");
+  }, [card.items.length, recent]);
+  const undoLastRef = useRef(undoLast);
+  undoLastRef.current = undoLast;
+
+  const haltWork = useCallback(() => {
+    listenRef.current?.cancel();
+    listenRef.current = null;
+    stop();
+    setPhase("idle");
+    setLevel(0);
+    setNote("Stopped.");
+    document.documentElement.dataset.busy = "";
+  }, [stop]);
+  haltWorkRef.current = haltWork;
+
+  const beginListen = useCallback(async () => {
+    if (!voice) {
+      setNote("Speaking is off until a speech model is on this computer. Type for now.");
+      return;
+    }
+    listenRef.current?.cancel();
+    listenRef.current = null;
+    setPhase("listening");
+    setNote("Listening. Speak, then pause. Stop or Esc cancels.");
+    document.documentElement.dataset.busy = "1";
+    listenRef.current = await startListen({
+      onLevel: setLevel,
+      onCancel: () => {
+        listenRef.current = null;
+        setPhase("idle");
+        setLevel(0);
+        document.documentElement.dataset.busy = "";
+      },
+      onError: (message) => {
+        setNote(message);
+        setPhase("idle");
+        document.documentElement.dataset.busy = "";
+      },
+      onDone: async (audio) => {
+        listenRef.current = null;
+        setPhase("thinking");
+        setNote("Turning speech into words, on this computer.");
+        try {
+          const said = await transcribe(audio);
+          if (!said) {
+            setNote("I did not catch that. Try again, or type.");
+            setPhase("idle");
+            return;
+          }
+          setNote(`Heard: ${said}`);
+          onSend(said);
+        } catch (e) {
+          setNote((e as Error).message);
+          setPhase("idle");
+        }
+      },
+    });
+  }, [voice, haltWork, onSend]);
+  beginListenRef.current = beginListen;
+
   const keep = async () => {
+    const summary = card.sentence || card.items.map((i) => `${i.name} ${i.from} → ${i.to}`).join("; ");
     const r = await api<{ kept: number; commit?: string }>("/api/keep", {}).catch((e) => setNote(e.message));
-    if (r && r.kept) setNote(r.commit ? `Kept, and written down (${r.commit}).` : "Kept.");
+    if (r && r.kept) setNote(`${summary ? `${summary}. ` : ""}Kept. Say “undo the last thing” to take it back.`);
+    setPhase("done");
   };
   const confirmScreens = async () => {
     await api("/api/confirm", {}).catch((e) => setNote(e.message));
@@ -646,6 +793,9 @@ function App() {
   };
   const appActions = { onGet: getApp, onWeb: webApp, onAsk: askAbout };
   const talking = messages.length > 0 || live !== null;
+  const busy = phase === "listening" || phase === "thinking" || sending || open.some((p) => p.status === "building");
+  busyRef.current = busy;
+  if (typeof document !== "undefined") document.documentElement.dataset.busy = busy ? "1" : "";
   const offer = !typing && !talking && !card.items.length && !open.length && !panel ? offers.find((o) => !sessionStorage.getItem(`offer:${o.id}`) && !localStorage.getItem(`offer:${o.id}`)) : undefined;
   const quiet = !typing && !talking && !card.items.length && !open.length && !panel && !note;
   // A conversation reads like one: what was said above, where you say the
@@ -659,7 +809,7 @@ function App() {
       placeholder="Say what you want…"
       ariaLabel="Say what you want"
       sending={sending}
-      onStop={stop}
+      onStop={haltWork}
       density="compact"
       layout="inline"
       autoFocus
@@ -692,6 +842,11 @@ function App() {
             <path className="g-star" d={STAR} />
           </svg>
           {chat ? <span className="g-title">Virgil</span> : composer}
+          {busy ? (
+            <button type="button" className="g-stop" onClick={haltWork}>
+              Stop
+            </button>
+          ) : null}
           {chat && models && (models.choices.length || model.name !== "none") ? (
             <ModelChip model={models.own?.model} label="Automatic" picked={models.pick} served={models.served} format={modelName} onOpen={openPicker} className="g-model" />
           ) : null}
@@ -713,7 +868,7 @@ function App() {
                 <ChatThread
                   messages={messages}
                   live={live}
-                  onStop={stop}
+                  onStop={haltWork}
                   onReply={onSend}
                   onRetry={() => {
                     const last = [...messages].reverse().find((m) => m.role === "user");
@@ -748,6 +903,42 @@ function App() {
             </section>
           ) : null}
           <section className="g-body g-stage" aria-label="What Virgil shows" aria-live="polite" ref={bodyRef}>
+
+            {phase === "listening" || phase === "thinking" ? (
+              <p className={`g-phase ${phase}`} aria-live="polite">
+                {phase === "listening" ? "Listening" : "Working"}
+                {phase === "listening" ? <span className="g-level" style={{ transform: `scaleX(${Math.max(0.08, level)})` }} /> : null}
+              </p>
+            ) : null}
+
+            {choice ? (
+              <div className="g-ask">
+                <p>{choice.question}</p>
+                <div className="g-actions">
+                  {choice.options.map((o) => (
+                    <button
+                      key={o.id}
+                      type="button"
+                      className={o.kind === "other" ? "g-ghost" : "g-primary"}
+                      onClick={() => {
+                        setChoice(null);
+                        if (o.kind === "other") {
+                          setQuery("");
+                          (document.querySelector(".ck-composer textarea") as HTMLTextAreaElement | null)?.focus();
+                          setNote("Say it in your own words.");
+                          return;
+                        }
+                        if (o.kind === "web") return void webApp(o.id, false);
+                        if (o.kind === "install") return void getApp(o.id);
+                        onSend(o.say);
+                      }}
+                    >
+                      {o.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            ) : null}
 
             {talking && appChoices.length && !typing ? (
               <div className="g-group">
@@ -1015,10 +1206,16 @@ function App() {
               </p>
             ) : null}
 
+            {fresh && quiet && !offer ? (
+              <p className="g-hint-line">
+                {shortcuts.type} to type. {shortcuts.listen} to speak.
+              </p>
+            ) : null}
+
             {quiet && !offer && !chat ? (
               <p className="g-try">
                 <span>Try</span>
-                {EXAMPLES.map((t) => (
+                {[...hints, ...EXAMPLES.filter((t) => !hints.includes(t))].slice(0, 4).map((t) => (
                   <button key={t} type="button" className="g-say" onClick={() => onSend(t)}>
                     {t}
                   </button>

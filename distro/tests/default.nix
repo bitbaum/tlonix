@@ -327,6 +327,8 @@ in
     assert plain.systemd.user.services.tlonix-guide.environment.TLONIX_GUIDE_SETTINGS == "user";
     assert plain.systemd.user.services.tlonix-guide.environment.TLONIX_GUIDE_SHORTCUT == "Meta+Space";
     assert plain.systemd.user.services.tlonix-guide.environment.TLONIX_GUIDE_ALT_SHORTCUT == "Ctrl+.";
+    assert plain.systemd.user.services.tlonix-guide.environment.TLONIX_GUIDE_LISTEN_SHORTCUT == "Meta+Alt+Space";
+    assert plain.systemd.user.services.tlonix-guide.environment ? TLONIX_GUIDE_WHISPER_MODEL;
     assert plain.systemd.user.services.tlonix-guide.environment.TLONIX_GUIDE_PROVIDER == "auto";
     assert !(plain.systemd.user.services.tlonix-guide.environment ? TLONIX_GUIDE_OLLAMA_MODEL);
     assert !(bare.systemd.user.services ? tlonix-guide);
@@ -338,13 +340,17 @@ in
     assert
       let
         chosen = eval {
-          # { "language": "de_CH.UTF-8", "chargeLimit": 80 }, as Virgil writes it.
+          # { "language": "de_CH.UTF-8", "chargeLimit": 80, "printing": true }, as Virgil writes it.
           tlonix.guide.systemSettings = ./fixtures/tlonix-chosen.json;
           tlonix.guide.voice.enable = true;
         };
         voice = chosen.systemd.user.services.tlonix-guide.environment;
       in
       chosen.i18n.defaultLocale == "de_CH.UTF-8"
+      && chosen.services.printing.enable
+      && chosen.services.avahi.enable
+      && !chosen.services.printing.browsed.enable
+      && chosen.services.avahi.settings.publish.disable-publishing
       && lib.hasInfix "charge_control_end_threshold" chosen.systemd.services.tlonix-charge-limit.script
       && voice.TLONIX_GUIDE_VOICE_LANGUAGE == "de"
       && lib.hasSuffix "ggml-base.bin" voice.TLONIX_GUIDE_WHISPER_MODEL;
@@ -361,6 +367,9 @@ in
     # network unasked stay off unless the configuration turns them on.
     assert !plain.services.geoclue2.enable;
     assert !plain.services.fwupd.enable;
+    # Nothing asks the network for printers before somebody said yes.
+    assert !plain.services.printing.enable;
+    assert !plain.services.avahi.enable;
     assert
       (eval {
         services.fwupd.enable = true;
@@ -737,6 +746,7 @@ in
       fi
       ln -s ${run} $out
     '';
+  printing = pkgs.testers.runNixOSTest (import ./printing.nix { inherit module; });
   # The `tlonix` command: it is installed with Tlonix and knows where the
   # machine's flake is; every level answers --help; status, generations, the
   # Worlds and Virgil say what the machine has; update and rollback print

@@ -20,6 +20,7 @@
 #
 #   share/plasma/plasmoids/com.tlonix.launcher
 #   share/plasma/plasmoids/com.tlonix.notices
+#   share/plasma/plasmoids/com.tlonix.playing
 #       the programs behind the emblem, and what programs tell the person.
 #
 #   share/plasma/desktoptheme/com.tlonix.glass
@@ -117,6 +118,8 @@ runCommand "tlonix-desktop-${sky.version}"
     rm $out/share/plasma/plasmoids/make-shop.py
     cp ${./shared/Brand.qml} $out/share/plasma/plasmoids/com.tlonix.notices/contents/ui/Brand.qml
     cp ${./shared/Moon.qml} $out/share/plasma/plasmoids/com.tlonix.notices/contents/ui/Moon.qml
+    cp ${./shared/Brand.qml} $out/share/plasma/plasmoids/com.tlonix.playing/contents/ui/Brand.qml
+    cp ${./shared/Moon.qml} $out/share/plasma/plasmoids/com.tlonix.playing/contents/ui/Moon.qml
 
     # The on-screen displays.
     osd=$out/lib/tlonix-osd/org/kde/plasma/workspace/osd
