@@ -16,7 +16,7 @@ paths() {
   touches() { if grep -qE "^($2)" <<<"$files"; then echo "$1=true"; else echo "$1=false"; fi; }
   # The website and the app around it; the other parts have their own checks.
   touches site "(site|scripts|app|client|components|lib|drizzle|docs)/|[^/]*\.(md|ts|mts|mjs|json)$|pnpm-(lock|workspace)\.yaml$|\.nvmrc$|\.prettier|\.env\.example$|\.github/|$SELF"
-  # The Listening Room is the site's music page, in a window.
+  # Klangy is the site's music page, in a window.
   touches distro "distro/|guide/|music/|site/music\.html$|site/js/music[^/]*\.js$|site/js/vendor/soundkit\.js$|\.gitattributes$|\.github/workflows/distro\.yml$|$SELF"
   touches guide "guide/|\.github/workflows/guide\.yml$|$SELF"
   touches image "distro/(iso|modules|template|ci)/|distro/tests/image\.nix$|distro/tests/without-the-window/|\.gitattributes$|\.github/workflows/image\.yml$|$SELF"

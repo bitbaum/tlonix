@@ -56,7 +56,7 @@ WallpaperItem {
         root.configuration.World = to + " "; root.configuration.WorldDay = -1; root.configuration.writeConfig();
         root.configuration.World = to; root.configuration.WorldDay = to === "today" ? 0 : sky.utcDay; root.configuration.writeConfig();
     }
-    // Lazily launch a Tlonix desktop command (Virgil, Listening Room) without
+    // Lazily launch a Tlonix desktop command (Virgil, Klangy) without
     // adding a hard module dependency where Plasma 5 support is absent.
     property QtObject runner: null
     function launch(cmd) {
@@ -93,7 +93,7 @@ WallpaperItem {
             onTriggered: root.launch("tlonix-guide open")
         },
         PlasmaCore.Action {
-            text: "Open Listening Room"
+            text: "Open Klangy"
             icon.name: "tlonix-music"
             onTriggered: root.launch("tlonix-music")
         }

@@ -1,5 +1,5 @@
 // Creator-wand capabilities: all 11 Worlds + today/none aliases, desktop look,
-// Listening Room, declarative terminal switching, curated searchable creator
+// Klangy, declarative terminal switching, curated searchable creator
 // app catalogue, strict nixpkgs validation, search_apps & list_worlds tools,
 // and dual global shortcuts (Meta+Space + Ctrl+.).
 import { test } from "node:test";
@@ -34,8 +34,9 @@ test("Worlds support all 11 Worlds plus today/none aliases and desktop look choi
   }
 });
 
-test("Listening Room and Terminal are first-class catalogue commands", () => {
+test("Klangy and Terminal are first-class catalogue commands", () => {
   assert.equal(match(cat.settings, "open listening room", { limit: 1 })[0]?.setting.id, "listeningRoom");
+  assert.equal(match(cat.settings, "open klangy", { limit: 1 })[0]?.setting.id, "listeningRoom");
   assert.equal(match(cat.settings, "play music", { limit: 1 })[0]?.setting.id, "listeningRoom");
   assert.equal(validate(cat.byId.get("listeningRoom"), "open"), "open");
   assert.equal(cat.byId.get("listeningRoom").keep, false);

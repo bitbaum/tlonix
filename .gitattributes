@@ -11,7 +11,7 @@
 /site/worlds/*/ -export-ignore
 /site/worlds/*/* export-ignore
 /site/worlds/*/preview.jpg -export-ignore
-# The Listening Room's window shows the website's own music page from this
+# Klangy's window shows the website's own music page from this
 # computer (music/nix/package.nix names the files). Not the recordings.
 /site/music.html -export-ignore
 /site/listen.webmanifest -export-ignore

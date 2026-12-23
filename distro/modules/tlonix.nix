@@ -160,7 +160,7 @@ let
     ];
   };
 
-  # The Listening Room: a program with its own window, not a page in a browser.
+  # Klangy: a program with its own window, not a page in a browser.
   music = pkgs.callPackage ../../music/nix/package.nix { };
 
   # tlonix: one command for the machine (status, update, rollback, generations,
@@ -211,7 +211,7 @@ let
 
   musicDesktopItem = pkgs.makeDesktopItem {
     name = "tlonix-music";
-    desktopName = "Listening Room";
+    desktopName = "Klangy";
     genericName = "Tlonix music";
     comment = "Say what you feel and hear it";
     exec = lib.getExe music;
@@ -223,6 +223,7 @@ let
     ];
     keywords = [
       "music"
+      "klangy"
       "listening"
       "room"
       "audio"
@@ -709,7 +710,7 @@ in
           your zone (for example "Europe/Lisbon"), or tlonix.sky.location.
         '';
 
-        # The wallpaper, the colour schemes, the desktop, the Listening Room,
+        # The wallpaper, the colour schemes, the desktop, Klangy,
         # and the configured terminal; all found through /run/current-system/sw.
         environment.systemPackages = [
           sky

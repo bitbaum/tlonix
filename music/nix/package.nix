@@ -1,4 +1,4 @@
-# The Listening Room as a program: its own window (Qt WebEngine, as Virgil's),
+# Klangy as a program: its own window (Qt WebEngine, as Virgil's),
 # the website's music page from this computer's disk, the recordings fetched
 # once each and kept (music/shell/music_server.py).
 {
@@ -103,7 +103,7 @@ stdenv.mkDerivation {
   '';
 
   meta = {
-    description = "Listening Room: say what you feel and hear it; free recordings, sets, two decks";
+    description = "Klangy: say what you feel and hear it; free recordings, sets, two decks";
     homepage = "https://github.com/bitbaum/tlonix";
     platforms = lib.platforms.linux;
     mainProgram = "tlonix-music";
