@@ -185,6 +185,9 @@ expect "world set without a name" 1 "usage: tlonix world set" -- "$tlonix" world
 rm -f "$work/log"
 expect "virgil" 0 "" -- "$tlonix" virgil
 if grep -qx "tlonix-guide open" "$work/log" 2>/dev/null; then pass "virgil runs tlonix-guide open"; else fail "virgil ran: $(cat "$work/log" 2>/dev/null)"; fi
+rm -f "$work/log"
+expect "virgil listen" 0 "" -- "$tlonix" virgil listen
+if grep -qx "tlonix-guide listen" "$work/log" 2>/dev/null; then pass "virgil listen runs tlonix-guide listen"; else fail "virgil listen ran: $(cat "$work/log" 2>/dev/null)"; fi
 
 # ── doctor ──────────────────────────────────────────────────────────────────
 expect "doctor: Tlonix" 0 "ok    this is Tlonix" -- "$tlonix" doctor

@@ -784,7 +784,11 @@
    "openSource": false,
    "home": "https://soundcloud.com",
    "tradeoff": "Its own website in a window of its own; free with adverts, an account is optional.",
+   "need": [
+    "soundcloud"
+   ],
    "aliases": [
+    "soundcloud",
     "sound cloud",
     "souncloud",
     "sondcloud"
@@ -793,6 +797,29 @@
     "music",
     "streaming",
     "mixes"
+   ]
+  },
+  {
+   "attr": "nuclear",
+   "name": "Nuclear",
+   "category": "media",
+   "summary": "A free streaming music player; SoundCloud is one of the places it can play from",
+   "maker": "Nuclear, an independent project",
+   "openSource": true,
+   "home": "https://nuclearplayer.com/",
+   "tradeoff": "Not made by SoundCloud. The package in NixOS is the older Nuclear (0.6), which can play SoundCloud among other sources. On a computer that is not 64-bit Intel or AMD it is not offered.",
+   "notMadeBy": "SoundCloud",
+   "need": [
+    "soundcloud"
+   ],
+   "aliases": [
+    "nuclear",
+    "nuclear player"
+   ],
+   "tags": [
+    "music",
+    "streaming",
+    "soundcloud"
    ]
   },
   {
