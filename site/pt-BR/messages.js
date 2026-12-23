@@ -1,5 +1,8 @@
 // Written by tools/i18n/build.py from i18n/pt-BR.json: the words scripts write, English -> this language.
 self.MSG = {
+"Download, try, install, first change, go back": "Baixar, experimentar, instalar, primeira mudança, voltar atrás",
+"Getting started": "Primeiros passos",
+"Feed": "Feed",
 "(optional)": "(opcional)",
 "3 to 6 minutes": "de 3 a 6 minutos",
 "A Microsoft account is pushed at setup and BitLocker recovery keys are often backed up to it.": "A Microsoft account is pushed at setup and BitLocker recovery keys are often backed up to it.",

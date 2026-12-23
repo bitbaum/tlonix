@@ -4,7 +4,7 @@ Tlonix is a Linux distribution built on NixOS. It is early: the ideas are
 further along than the code.
 
 This repository holds its website, served at
-[tlonix.orangecat.ch](https://tlonix.orangecat.ch), and the distribution
+[tlonix.com](https://tlonix.com), and the distribution
 itself as far as it exists: version 0.1, a NixOS module and the sky wallpaper
 ([`docs/install.md`](docs/install.md) to install it, [`distro/`](distro/README.md)
 for how it is built and checked).
@@ -88,6 +88,7 @@ first link makes the account), or with OrangeCat where that is switched on.
 | ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
 | `/sign-in`             | accountkit's sign-in, passkey first (`?next=/a/page` comes back there)                                                                          |
 | `/me`                  | the profile (name, the letter on the avatar, languages), "My library", and the account: passkeys, two-step codes, sign-out, deleting everything |
+| `/manage`              | the back office, for the people who run Tlonix; 404 for everybody else (below)                                                                  |
 | `/account/menu`        | the header's account control, made to be framed by the site                                                                                     |
 | `/account/loader.js`   | the one script the site includes: it mounts that control and the Library's save stars                                                           |
 | `/api/account/summary` | who is signed in, for the header (`{signedIn, user?, links}`)                                                                                   |
@@ -103,8 +104,18 @@ answers 404, `/account/loader.js` does nothing, and `/api/health` stays 200
 and says `"portal": "off"` or `"unconfigured"` (`lib/portal.ts`). OrangeCat
 has its own switch, `TLONIX_ORANGECAT=on`, and needs Tlonix's own OrangeCat
 client (`ORANGECAT_OAUTH_CLIENT_ID` and `_SECRET`; callback
-`https://tlonix.orangecat.ch/api/auth/oauth2/callback/orangecat`). Another
+`https://tlonix.com/api/auth/oauth2/callback/orangecat`). Another
 app's client in the shared environment is never used.
+
+### The back office
+
+`/manage` is `@bitbaum/adminkit`'s five screens: what needs doing, what people
+said they would run Tlonix on, who runs it, what works, and the counts. It
+shows no address of anybody who signed up (`lib/manage/data.ts`,
+`docs/privacy.md`). Who gets in is the role on the account. The first admin is
+the owner named by `OWNER_EMAILS` (a confirmed address) or `OWNER_ACTOR_IDS`
+in the box environment, once, on their first visit to `/manage`; everybody
+after that is invited from its People screen by a link that works once.
 
 ### What the site emits
 

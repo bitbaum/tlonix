@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en" class="no-js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Getting started · Tlonix</title>
+<meta name="description" content="Getting started with Tlonix in five steps: download the preview image, try it from a USB stick, install it, make a first change with Virgil, and go back. A preview, tested in virtual machines only so far.">
+<meta name="theme-color" content="#040405">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="img/brand/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="img/brand/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Getting started · Tlonix">
+<meta property="og:description" content="Getting started with Tlonix in five steps: download the preview image, try it from a USB stick, install it, make a first change with Virgil, and go back. A preview, tested in virtual machines only so far.">
+<meta property="og:url" content="https://tlonix.com/start.html">
+<link rel="canonical" href="https://tlonix.com/start.html">
+<!-- i18n: the same page in each language -->
+<link rel="alternate" hreflang="en" href="https://tlonix.com/start.html">
+<link rel="alternate" hreflang="de" href="https://tlonix.com/de/start.html">
+<link rel="alternate" hreflang="fr" href="https://tlonix.com/fr/start.html">
+<link rel="alternate" hreflang="es" href="https://tlonix.com/es/start.html">
+<link rel="alternate" hreflang="pt-BR" href="https://tlonix.com/pt-BR/start.html">
+<link rel="alternate" hreflang="x-default" href="https://tlonix.com/start.html">
+<meta property="og:image" content="https://tlonix.com/img/brand/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The Tlonix wordmark over a computed night sky">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="css/sky.css">
+<script src="brand.js"></script>
+<script src="js/tz-places.js"></script>
+<script src="js/astro.js"></script>
+<script src="js/theme.js"></script>
+<script>document.documentElement.classList.replace("no-js", "js")</script>
+<script src="js/vendor/langkit-format.js" defer></script>
+<script src="js/common.js" defer></script>
+<script src="account/loader.js" defer></script>
+<script src="js/music.js" defer></script>
+<script src="js/sky-spec.js" defer></script>
+<script src="js/molecules-data.js" defer></script>
+<script src="js/molecules.js" defer></script>
+<script src="js/place.js" defer></script>
+<script src="js/sky-data.js" defer></script>
+<script src="js/sky.js" defer></script>
+</head>
+<body>
+<noscript><nav class="wrap noscript-nav" aria-label="Pages"><a href="index.html">Overview</a> · <a href="sky.html">The sky</a> · <a href="worlds.html">Worlds</a> · <a href="music.html">Music</a> · <a href="spiral.html">The spiral</a> · <a href="install.html">Install</a> · <a href="apps.html">Apps &amp; switching</a> · <a href="guide.html">Virgil, the guide</a> · <a href="manual.html">Manual</a> · <a href="hardware.html">Hardware</a> · <a href="mission.html">Mission and roadmap</a> · <a href="technology.html">How it works</a> · <a href="sovereignty.html">Technologies of freedom</a> · <a href="thesis.html">Where this is going</a> · <a href="orbis.html">The Orbis</a> · <a href="library.html">Library</a> · <a href="whitepaper.html">White paper</a> · <a href="contribute.html">Contribute</a> · <a href="log.html">Log</a></nav></noscript>
+
+<main id="main">
+
+<section class="band-top" aria-labelledby="page-title">
+  <div class="sky" data-sky="band" data-mood="thin" aria-hidden="true"></div>
+  <div class="wrap">
+    <p class="eyebrow"><span>Getting started</span><span class="sep" aria-hidden="true"></span><span class="st st-dev">preview</span></p>
+    <h1 id="page-title">From download to your first change, <em>and back again.</em></h1>
+    <p class="lede">Five short steps. <span data-os></span> is early: the installer image is a preview, tested in virtual machines only so far, not yet on a real computer. Nothing here needs an account or an email.</p>
+  </div>
+</section>
+
+<section id="steps" aria-labelledby="steps-title" data-index="The five steps">
+  <div class="wrap">
+    <h2 class="sr" id="steps-title">The five steps</h2>
+    <div class="prose">
+
+      <h3 id="download"><span class="n">1</span> Download</h3>
+      <p>Get the preview image, <span data-os></span> 0.2.0-preview (4.6 GB). It needs a 64-bit (x86-64) computer that starts with UEFI, with Secure Boot turned off.</p>
+      <div class="cta">
+        <a class="btn primary" href="https://pub-8a40384eee3f4cf596e08b8fb93d57c9.r2.dev/v0.2.0-preview/tlonix-0.2.0-preview-x86_64.iso">Download Tlonix 0.2.0-preview ISO</a>
+        <a class="btn" href="install.html">Steps for Windows, Mac, Linux or NixOS</a>
+      </div>
+      <p>Check the download before you write it to a stick. Its SHA-256 is:</p>
+      <div class="cmd"><button type="button" class="cmd-copy">Copy</button><pre><code>4f5dccb703679aac8aecc48db5b340b440cfe4bc057ff4c4ffe34ea54d9144fe</code></pre></div>
+      <p>On Linux or Mac, <code>sha256sum</code> or <code>shasum -a 256</code> prints the fingerprint of your file; on Windows, <code>Get-FileHash</code>. It should match the line above. <a href="https://pub-8a40384eee3f4cf596e08b8fb93d57c9.r2.dev/v0.2.0-preview/tlonix-0.2.0-preview-x86_64.iso.sha256">The checksum file</a>.</p>
+
+      <h3 id="try"><span class="n">2</span> Try it first</h3>
+      <p>Write the image to a USB stick of 8 GB or more, then start the computer from the stick. <span data-os></span> runs from the stick, in memory. Nothing on your computer is changed: unplug the stick, restart, and your current system is back as it was. Look around, open the menu, try the sky.</p>
+
+      <h3 id="install"><span class="n">3</span> Install</h3>
+      <p>If you like it, start the installer from the live desktop. It asks a few questions and installs <span data-os></span> with full-disk encryption on by default. <b>Installing replaces what is on the disk you choose</b>, so back up anything you want to keep first, or install it on a spare computer. Already on NixOS? You can add <span data-os></span> in <a href="install.html#nixos">three lines</a> instead.</p>
+
+      <h3 id="virgil"><span class="n">4</span> Your first change, with Virgil</h3>
+      <p>Press <kbd>Meta</kbd>+<kbd>Space</kbd>. Virgil, the guide, opens. Say or type what you want, for example “bigger text” or “a warmer evening”. The desktop changes while you watch, and a card asks <b>Keep</b> or <b>Undo</b>. Keep writes the change down; Undo puts it back exactly as it was. A change to the whole system is built first and asks for your password. <a href="guide.html">More about Virgil</a>.</p>
+
+      <h3 id="rollback"><span class="n">5</span> Go back</h3>
+      <p>Every rebuild of the system makes a new generation, and the earlier ones stay. If something is wrong after a change, go back one generation:</p>
+      <div class="cmd"><button type="button" class="cmd-copy">Copy</button><pre><code>sudo nixos-rebuild switch --rollback --no-reexec</code></pre></div>
+      <p>Or pick an earlier generation in the boot menu when the computer starts. A rollback brings back the system, not your own files. <a href="install.html#undo">More about undo</a>.</p>
+
+    </div>
+    <div class="cta">
+      <a class="btn primary" href="install.html">Install in detail</a>
+      <a class="btn" href="manual.html">Manual</a>
+      <a class="btn quiet" href="contribute.html">Tell us what went wrong</a>
+    </div>
+  </div>
+</section>
+</main>
+</body>
+</html>

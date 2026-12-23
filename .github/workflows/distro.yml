@@ -23,13 +23,42 @@ name: Distro
 # actions. Packages come from the public NixOS cache. A store cache was left
 # out on purpose: restoring several gigabytes from GitHub's cache takes as
 # long as fetching them from cache.nixos.org.
-# Called by checks.yml, which says when. machines: also the virtual machines.
 on:
-  workflow_call:
-    inputs:
-      machines:
-        type: boolean
-        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - "distro/**"
+      - "guide/**"
+      - "music/**"
+      # the Listening Room is this page, in a window
+      - "site/music.html"
+      - "site/js/music*.js"
+      - "site/js/vendor/soundkit.js"
+      - "flake.nix"
+      - "flake.lock"
+      - ".github/workflows/distro.yml"
+      - ".gitattributes"
+  push:
+    branches: [main]
+    paths:
+      - "distro/**"
+      - "guide/**"
+      - "music/**"
+      # the Listening Room is this page, in a window
+      - "site/music.html"
+      - "site/js/music*.js"
+      - "site/js/vendor/soundkit.js"
+      - "flake.nix"
+      - "flake.lock"
+      - ".github/workflows/distro.yml"
+      - ".gitattributes"
+  workflow_dispatch: {}
+
+# On main the group is keyed per COMMIT: a newer merge must never cancel an
+# older commit's run (fleet templates/ci).
+concurrency:
+  group: distro-${{ github.ref }}-${{ github.ref == 'refs/heads/main' && github.sha || 'branch' }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
@@ -87,6 +116,10 @@ jobs:
       - name: Build the wallpaper, its archive, the installer and the look
         run: nix build .#sky .#sky-plasmoid .#install-sky .#look .#music --no-link --print-out-paths -L
 
+      - name: Check the `tlonix` command
+        if: matrix.system == 'x86_64-linux'
+        run: nix build .#checks.x86_64-linux.cli -L --print-out-paths | xargs cat
+
       - name: Check the installer, the sun, the options, the ledger and the drawing
         run: |
           set -euo pipefail
@@ -101,6 +134,9 @@ jobs:
             ".#checks.${{ matrix.system }}.desks" \
             ".#checks.${{ matrix.system }}.travel" \
             ".#checks.${{ matrix.system }}.preview" --no-link
+          # The `tlonix` command builds on both kinds of computer; its check is
+          # defined for x86_64-linux only, as the desktop tests are.
+          nix build .#cli -L --no-link
           nix build ".#checks.${{ matrix.system }}.preview" -o preview
           nix build ".#checks.${{ matrix.system }}.travel" -o travel
           nix build .#sky-plasmoid -o plasmoid
@@ -155,7 +191,6 @@ jobs:
           retention-days: 30
 
   desktop:
-    if: inputs.machines
     name: ${{ matrix.test }} (virtual machine)
     strategy:
       fail-fast: false
@@ -204,3 +239,41 @@ jobs:
             result/*.txt
           if-no-files-found: ignore
           retention-days: 30
+
+  # Moves the branch `stable` to this commit of main once the checks above
+  # passed on it. Every Tlonix machine made from the template follows
+  # `stable` (distro/template/flake.nix), so nothing reaches people untested.
+  # This used to be a workflow of its own (Stable), started by workflow_run
+  # after every Distro run on main: one more run each time. Here it is one
+  # more job in the same run.
+  #
+  # Only forward: a push that is not a fast-forward is refused, so an older
+  # commit's green run can never move `stable` back.
+  stable:
+    name: stable
+    needs: [sky, desktop]
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    concurrency:
+      group: stable
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Move stable forward to the checked commit
+        env:
+          SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          git fetch origin main stable 2>/dev/null || git fetch origin main
+          git merge-base --is-ancestor "$SHA" origin/main
+          if git rev-parse -q --verify origin/stable >/dev/null; then
+            if git merge-base --is-ancestor "$SHA" origin/stable; then echo "stable already has $SHA"; exit 0; fi
+            git merge-base --is-ancestor origin/stable "$SHA"
+          fi
+          git push origin "$SHA:refs/heads/stable"
+          echo "stable is now $SHA"
