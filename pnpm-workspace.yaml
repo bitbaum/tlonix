@@ -43,3 +43,7 @@ overrides:
   # on vitest (accountkit > @better-auth/passkey > better-auth > vitest > vite),
   # never served, but `pnpm audit --prod` fails on it.
   vite@8: ^8.3.7
+  # 2026-12-23: domutils <=4.0.2 (two high: a large document can keep the
+  # processor busy). Reached through ai-kit > linkedom > htmlparser2 10, which
+  # asks for 3.x; no 3.x is patched. linkedom's css-select already uses 4.
+  domutils: ^4.1.2
