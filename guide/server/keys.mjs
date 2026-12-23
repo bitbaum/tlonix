@@ -1,43 +1,56 @@
-// The keys: which there are (keys.json), which each one is now (a person may
+// The keys: which there are (one list), which each one is now (a person may
 // have changed it in System Settings), and what Virgil's own ones open.
 
 import { execFile } from "node:child_process";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { homedir } from "node:os";
 import { basename, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { launch, menuApps } from "./open.mjs";
 
-export const KEYS = JSON.parse(readFileSync(join(dirname(fileURLToPath(import.meta.url)), "../keys.json"), "utf8"));
-const all = KEYS.groups.flatMap((g) => g.keys);
+// One list for all of Tlonix: distro/keys/scheme.json. On Tlonix it comes with
+// the machine's own changes to it (tlonix.keys); in the package it is copied
+// beside the server; in the repository it is where it is.
+const here = dirname(fileURLToPath(import.meta.url));
+const listed = [process.env.TLONIX_KEYS_JSON, join(here, "../keys.json"), join(here, "../../distro/keys/scheme.json")].find((f) => f && existsSync(f));
+export const KEYS = JSON.parse(readFileSync(listed, "utf8"));
+const actions = Object.entries(KEYS.actions);
 
-/** The name KWin and System Settings know one of ours by. */
-const known = (k) => (k.open ? ["kwin", `Tlonix (${k.open})`] : k.is);
+/** Where Plasma keeps an action's key: Tlonix gives it a desktop file, else Virgil's KWin script registers it. */
+export function known(id, a, declarative) {
+  if (a.kwin) return ["kwin", a.kwin];
+  if (declarative || id === "world") return ["services", `${a.desktop}.desktop`, "_launch"];
+  return ["kwin", id === "virgil" ? "Tlonix Guide" : `Tlonix (${id})`];
+}
 
-/** What the KWin script registers. */
-export const ours = () => all.filter((k) => k.open).map((k) => ({ id: k.open, name: known(k)[1], text: k.open === "keys" ? "Virgil: show the keys" : `Tlonix: ${k.does}`, key: k.key }));
+/** What the KWin script registers besides Virgil's own two. On Tlonix: nothing. The sky brings the World's key itself. */
+export const ours = (declarative) =>
+  declarative ? [] : actions.filter(([id, a]) => a.key && !["virgil", "virgilSpeak", "world"].includes(id)).map(([id, a]) => ({ id, name: known(id, a)[1], text: id === "sheet" ? "Virgil: show the keys" : `Tlonix: ${a.does}`, key: a.key }));
 
 /** kglobalshortcutsrc: "[section][sub]" and "name=now,default,label". The key it has now, "" for none, undefined when it is not there. */
-export function keyNow(text, path) {
+export function keyNow(text, path, listed) {
   const section = path.slice(0, -1).map((p) => `[${p}]`).join("");
   let inside = false;
   for (const line of text.split("\n")) {
     if (line.startsWith("[")) inside = line.trim() === section;
     else if (inside && line.startsWith(`${path.at(-1)}=`)) {
-      const now = line.slice(path.at(-1).length + 1).split(",")[0].split("\\t")[0];
+      // Several keys for one thing: the one we list, if it is still among them.
+      const several = line.slice(path.at(-1).length + 1).split(",")[0].split("\\t");
+      const now = several.includes(listed) ? listed : several[0];
       return now === "none" ? "" : now;
     }
   }
   return undefined;
 }
 
-export async function keysNow({ file = join(process.env.XDG_CONFIG_HOME || join(homedir(), ".config"), "kglobalshortcutsrc"), chosen = {} } = {}) {
+export async function keysNow({ file = join(process.env.XDG_CONFIG_HOME || join(homedir(), ".config"), "kglobalshortcutsrc"), chosen = {}, declarative = false } = {}) {
   const text = await readFile(file, "utf8").catch(() => "");
-  return KEYS.groups.map((g) => ({
-    name: g.name,
-    keys: g.keys.map((k) => ({ does: k.does, key: keyNow(text, known(k)) ?? chosen[known(k).at(-1)] ?? k.key })).filter((k) => k.key),
-  }));
+  const rows = [
+    ...actions.map(([id, a]) => ({ group: a.group, does: a.does, key: a.key && (keyNow(text, known(id, a, declarative), a.key) ?? chosen[id] ?? a.key) })),
+    ...KEYS.kept.map((k) => ({ group: k.group, does: k.does, key: (k.is && keyNow(text, k.is, k.key)) ?? k.key })),
+  ].filter((r) => r.key);
+  return [...new Set(rows.map((r) => r.group))].map((name) => ({ name, keys: rows.filter((r) => r.group === name).map(({ does, key }) => ({ does, key })) }));
 }
 
 const ask = (cmd, args) => new Promise((resolve) => execFile(cmd, args, { timeout: 4000 }, (e, out) => resolve(e ? "" : String(out).trim())));
@@ -46,6 +59,8 @@ const ask = (cmd, args) => new Promise((resolve) => execFile(cmd, args, { timeou
 export async function openKey(id, { apps = menuApps, start, query = ask } = {}) {
   if (id === "music") return launch("tlonix-music", [], start);
   const want = {
+    files: ["org.kde.dolphin.desktop"],
+    settings: ["systemsettings.desktop"],
     terminal: ["tlonix-terminal.desktop", "org.kde.konsole.desktop", "kitty.desktop"],
     browser: [await (id === "browser" ? query("xdg-settings", ["get", "default-web-browser"]) : "")],
   }[id];

@@ -2,7 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { EventEmitter } from "node:events";
-import { HoldOrTap, KEYS, keyNow, keysNow, openKey, ours } from "../server/keys.mjs";
+import { HoldOrTap, KEYS, keyNow, keysNow, known, openKey, ours } from "../server/keys.mjs";
 
 test("held: talk and let go. Tapped: tap again. A key that repeats is one press", () => {
   let t = 0;
@@ -36,16 +36,23 @@ test("the page shows the key a person changed, and leaves out one they took away
   assert.equal(keyNow(rc, ["kwin", "Overview"]), "Meta+Tab");
   assert.equal(keyNow(rc, ["kwin", "Show Desktop"]), "");
   assert.equal(keyNow(rc, ["kwin", "Expose"]), "Ctrl+F9");
+  assert.equal(keyNow(rc, ["kwin", "Expose"], "Meta+F9"), "Meta+F9");
   assert.equal(keyNow(rc, ["services", "com.tlonix.sky.desktop", "_launch"]), "Meta+Shift+Y");
   assert.equal(keyNow(rc, ["kwin", "Window Close"]), undefined);
 });
 
-test("no two keys are the same, and none of ours is taken by Plasma", async () => {
-  const keys = KEYS.groups.flatMap((g) => g.keys.map((k) => k.key));
+test("one list: on Tlonix the keys are Plasma's own, elsewhere Virgil registers them", async () => {
+  const keys = [...Object.values(KEYS.actions), ...KEYS.kept].map((k) => k.key);
   assert.equal(new Set(keys).size, keys.length);
-  assert.deepEqual(ours().map((k) => k.id), ["keys", "terminal", "browser", "music"]);
-  assert.ok(!JSON.stringify(ours()).includes("'"), "the list goes into a script between single quotes");
-  assert.equal((await keysNow({ file: "/nonexistent", chosen: { "Tlonix Guide": "Meta+J" } }))[0].keys[0].key, "Meta+J");
+  assert.deepEqual(ours(true), []);
+  assert.deepEqual(ours(false).map((k) => k.id), ["sheet", "terminal", "browser", "files", "music", "settings"]);
+  assert.ok(!JSON.stringify(ours(false)).includes("'"), "the list goes into a script between single quotes");
+  assert.deepEqual(known("virgilSpeak", KEYS.actions.virgilSpeak, true), ["kwin", "Tlonix Guide (Speak)"]);
+  assert.deepEqual(known("virgil", KEYS.actions.virgil, true), ["services", "tlonix-virgil.desktop", "_launch"]);
+  assert.deepEqual(known("virgil", KEYS.actions.virgil, false), ["kwin", "Tlonix Guide"]);
+  const shown = await keysNow({ file: "/nonexistent", chosen: { virgil: "Meta+J" } });
+  assert.equal(shown[0].keys[0].key, "Meta+J");
+  assert.ok(shown.find((g) => g.name === "Windows").keys.length > 5);
 });
 
 test("a key opens the person's own browser, and says so when there is none", async () => {

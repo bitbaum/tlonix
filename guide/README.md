@@ -49,9 +49,10 @@ is the same as Meta+Alt+Space.
   desktop, a speech model, a small AI model, a charge limit. Fixed rules
   (`server/setup.mjs`), no model and no network; one card, one yes, one
   password. "set up" opens it again.
-- **Keys** are listed in `keys.json`: Meta+K shows them all as they are on this
-  computer now, Meta+Enter opens a terminal, Meta+Shift+Enter the browser,
-  Meta+Shift+M the music. System Settings changes any of them.
+- **Keys**: Meta+K shows them all as they are on this computer now. The list is
+  Tlonix's own, `distro/keys/scheme.json` (`tlonix.keys`); there they are
+  Plasma's shortcuts and work without Virgil, elsewhere he registers them. The
+  speaking key is always his: only he hears when it is let go.
 - **Speaking** is the person's choice, made at the first press of the
   microphone: a model on this machine (`speech.json`, each with its size and
   whether it fits), or online with their own key. Nothing is fetched before.
