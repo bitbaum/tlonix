@@ -218,10 +218,12 @@ in
           "http://127.0.0.1:" \
           "http://127.0.0.1:11434" \
           "http://localhost" \
+          "https://all.api.radio-browser.info" \
           "https://api.anthropic.com" \
           "https://api.deepseek.com" \
           "https://api.groq.com" \
           "https://api.openai.com" \
+          "https://de1.api.radio-browser.info" \
           "https://generativelanguage.googleapis.com" \
           "https://openrouter.ai" > guide-expected
         diff guide-expected guide-hosts

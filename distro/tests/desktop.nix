@@ -84,6 +84,8 @@
       '';
       # Two screens that are not there, and Virgil's three desktops as the scripts he runs.
       environment.etc."tlonix-test/screens.sh".source = ./screens.sh;
+      # A touchpad that is not there, and fingers on it.
+      environment.etc."tlonix-test/swipe".source = pkgs.writers.writePython3 "swipe" { libraries = [ pkgs.python3Packages.evdev ]; flakeIgnore = [ "E501" ]; } (builtins.readFile ./swipe.py);
       environment.etc."tlonix-test/desks".source = pkgs.runCommand "tlonix-desks" { } ''
         mkdir $out
         cat > write.mjs <<'JS'
@@ -526,6 +528,40 @@
 
       with subtest("two screens, the second in use: a bar on each, at the first start and in each of Virgil's desktops"):
           print(machine.succeed("${asAlice "systemd-run --user --pipe --wait --collect sh /etc/tlonix-test/two-screens.sh"}", timeout=400))
+
+      with subtest("three fingers down hide every window, again bring them back; the setting changes it; sideways changes desktop"):
+          vd = "busctl --user get-property org.kde.KWin /VirtualDesktopManager org.kde.KWin.VirtualDesktopManager"
+          hidden = "busctl --user get-property org.kde.KWin /KWin org.kde.KWin showingDesktop"
+          machine.succeed("journalctl -b --no-pager | grep -F 'touchpad swipes loaded'")
+          machine.succeed("systemd-run --unit=touchpad /etc/tlonix-test/swipe")
+          machine.wait_until_succeeds("test -p /run/swipe", timeout=30)
+          machine.sleep(3)
+          machine.succeed("${asAlice "systemd-run --user --unit=awindow kwrite"}")
+          machine.sleep(6)
+
+          def swipe(way):
+              machine.succeed(f"echo '3 {way}' > /run/swipe")
+              machine.sleep(3)
+
+          machine.succeed(f"${asAlice "{hidden}"} | grep -qx 'b false'")
+          swipe("down")
+          machine.succeed(f"${asAlice "{hidden}"} | grep -qx 'b true'")
+          machine.screenshot("swipe-down")
+          swipe("down")
+          machine.succeed(f"${asAlice "{hidden}"} | grep -qx 'b false'")
+          machine.succeed("${asAlice "kwriteconfig6 --file kwinrc --group Script-tlonix-swipes --key Down nothing"}")
+          machine.succeed("${asAlice "busctl --user call org.kde.KWin /KWin org.kde.KWin reconfigure"}")
+          machine.sleep(2)
+          swipe("down")
+          machine.succeed(f"${asAlice "{hidden}"} | grep -qx 'b false'")
+          machine.succeed("${asAlice "busctl --user call org.kde.KWin /VirtualDesktopManager org.kde.KWin.VirtualDesktopManager createDesktop us 1 two"}")
+          first = machine.succeed(f"${asAlice "{vd} current"}")
+          swipe("left")
+          assert machine.succeed(f"${asAlice "{vd} current"}") != first, "three fingers sideways did not change the desktop"
+          swipe("right")
+          assert machine.succeed(f"${asAlice "{vd} current"}") == first, "and back did not"
+          machine.succeed("${asAlice "systemctl --user stop awindow"}")
+          machine.succeed("systemctl stop touchpad")
 
       with subtest("a second generation can be listed, and rolled back from"):
           first = machine.succeed("readlink -f /run/current-system").strip()

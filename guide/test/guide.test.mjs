@@ -186,6 +186,8 @@ test("the model is told the catalogue and gets exactly these tools (a new one is
     "list_worlds",
     "look_at_screen",
     "nix_option",
+    "open_app",
+    "play_music",
     "preview",
     "propose_config_edit",
     "propose_system_change",

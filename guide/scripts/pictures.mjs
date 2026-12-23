@@ -63,24 +63,35 @@ const CARD = {
   ],
   mood: null,
 };
+const PLAYING = { playing: true, name: "101 Smooth Jazz", country: "The United States Of America", tags: ["jazz"], query: "jazz" };
 const ANSWERS = {
   slow: {
     steps: [["system_status", {}], ["read_config", {}], ["read_config", { file: "hosts/laptop/configuration.nix" }]],
     text: "Memory is nearly full: a browser with many tabs holds most of it, and there is no compressed swap. Turning that on would give it room. Shall I?",
   },
+  jazz: { steps: [["play_music", {}]], text: "Playing 101 Smooth Jazz, live radio.", playing: PLAYING },
   printer: {
     steps: [["read_config", {}], ["read_config", { file: "hosts/laptop/configuration.nix" }], ["nix_option", { path: "services.printing.enable" }], ["propose_config_edit", { summary: "Turn on printing, so the printer on this network is found." }]],
     text: "I can turn printing on, so this computer finds the printer on your network. It is ready and waits for your yes.",
     proposal: PROPOSAL,
   },
 };
+const MODELS = {
+  name: "claude-cli", pick: "", own: null, served: "claude-haiku-4-5-20251001", choices: ["claude:haiku", "claude:sonnet", "claude:opus"],
+  vendors: [{ id: "openrouter", label: "OpenRouter", keyUrl: "https://openrouter.ai/keys", keyHint: "sk-or-…" }, { id: "openai", label: "OpenAI", keyUrl: "https://platform.openai.com/api-keys", keyHint: "sk-…" }],
+};
+const CHATS = [
+  { id: "c1", title: "play some jazz", updatedAt: new Date(Date.now() - 9 * 60000).toISOString() },
+  { id: "c2", title: "why is it slow?", updatedAt: new Date(Date.now() - 27 * 3600000).toISOString() },
+  { id: "c3", title: "Find me something to edit photos with", updatedAt: new Date(Date.now() - 6 * 86400000).toISOString() },
+];
 const VALUES = { brightness: 30, textSize: 10, nightLight: false, theme: "auto", world: "playa", wallpaperLook: "auto", volume: 40, touchpadSpeed: 0.2, touchpadScrollSpeed: 1, naturalScroll: true, tapToClick: true, twoFingerClick: false, tapAndDrag: true, typingGuard: true, touchpadOffWithMouse: false };
 
 let scenario = { welcome: false, offers: [], card: { items: [], sentence: "" }, proposals: [], model: "claude-cli" };
 const listeners = new Set();
 
 const routes = {
-  "GET /api/catalogue": () => ({ groups: catalogue.groups, places: catalogue.places, settings: publicView(catalogue), moods: publicMoods(moods), voice: true, model: scenario.model, canTurnOnLocal: false, welcome: scenario.welcome }),
+  "GET /api/catalogue": () => ({ groups: catalogue.groups, places: catalogue.places, settings: publicView(catalogue), moods: publicMoods(moods), voice: true, model: scenario.model, models: MODELS, playing: scenario.playing || { playing: false }, canTurnOnLocal: false, welcome: scenario.welcome }),
   "GET /api/offers": () => ({ offers: scenario.offers }),
   "GET /api/apps": (req, res, u) => {
     const q = u.searchParams.get("q");
@@ -96,6 +107,7 @@ const routes = {
     ],
   }),
   "GET /api/options": () => ({ options: [] }),
+  "GET /api/chats": () => ({ chats: CHATS }),
   "POST /api/values": async (req) => {
     const { ids = [] } = await readJson(req);
     return { values: Object.fromEntries(ids.map((id) => [id, id in VALUES ? { value: VALUES[id], said: String(VALUES[id]) } : { error: "not on this computer" }])) };
@@ -107,7 +119,7 @@ const routes = {
   },
   "POST /api/ask": async (req, res) => {
     const { text } = await readJson(req);
-    const a = /print/i.test(text) ? ANSWERS.printer : ANSWERS.slow;
+    const a = /print/i.test(text) ? ANSWERS.printer : /jazz/i.test(text) ? ANSWERS.jazz : ANSWERS.slow;
     const send = sse(res);
     for (const [name, input] of a.steps) {
       send("tool", { type: "tool", name, input });
@@ -115,6 +127,7 @@ const routes = {
     }
     if (scenario.holdLive) await sleep(scenario.holdLive);
     for (const word of a.text.split(" ")) send("text", { type: "text", text: `${word} ` });
+    if (a.playing) for (const l of listeners) l("playing", a.playing);
     if (a.proposal) for (const l of listeners) l("system", a.proposal);
     send("done", { ok: true, text: a.text, provider: "claude-cli" });
     res.end();
@@ -209,6 +222,10 @@ const STATES = [
   { name: "27-app-desktop", app: true, do: [type("desktop"), enter] },
   { name: "28-quick-desktop", do: [type("desktop"), enter] },
   { name: "29-app-place", app: true, do: [type("touchpad settings"), enter], wait: 900 },
+  { name: "30-app-playing", app: true, do: [type("play some jazz"), enter], wait: 1500 },
+  { name: "31-app-chats", app: true, do: [async (c) => c.js(`[...document.querySelectorAll(".g-foot button")].find((b) => b.textContent.trim() === "Chats").click()`)], wait: 600 },
+  { name: "32-app-models", app: true, do: [async (c) => c.js(`document.querySelector(".g-model").click()`)], wait: 900 },
+  { name: "33-quick-playing", do: [type("play some jazz"), enter], wait: 1500 },
   { name: "24-app-narrow", app: { width: 640, height: 700 }, do: [type("why is it slow?"), enter], wait: 1500 },
   // The quick window, once a conversation starts: where you type moves to the bottom.
   { name: "25-quick-talking", do: [type("why is it slow?"), enter], wait: 1500 },

@@ -61,6 +61,10 @@ import { runTool } from "./model/tools.mjs";
 import { State } from "./state.mjs";
 import { SystemChanges } from "./system.mjs";
 import { transcribe } from "./voice.mjs";
+import { before, Chats } from "./chats.mjs";
+import { makeDoing } from "./doing.mjs";
+import { Radio } from "./radio.mjs";
+import { Chosen } from "./model/choice.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, "..");
@@ -184,7 +188,27 @@ async function serve() {
 
   const kind = env.TLONIX_GUIDE_PROVIDER || "auto";
   const openai = detectOpenAiEnv(env);
-  const provider = makeProvider(kind, {
+  const chats = new Chats(join(stateDir, "chats"));
+  const radio = new Radio({ events, log });
+  const doing = makeDoing({ radio });
+  // What the model answering now has not heard: the conversation so far, if it
+  // is new to it; else what was done since without asking it.
+  const heard = { chat: null, before: "", since: [] };
+  const recall = (blank) => {
+    const out = blank ? heard.before : before({ messages: heard.since }, 1500);
+    heard.since = [];
+    return out;
+  };
+  const claude =
+      env.TLONIX_GUIDE_CLAUDE || kind === "claude-cli"
+        ? {
+            command: env.TLONIX_GUIDE_CLAUDE || "claude",
+            mcp: { script: join(here, "mcp.mjs"), env: { TLONIX_GUIDE_SOCKET: SOCKET, TLONIX_GUIDE_TOKEN: token } },
+            workDir: join(stateDir, "model"),
+          }
+        : null;
+  const base = () => makeProvider(kind, {
+    recall,
     model: env.TLONIX_GUIDE_MODEL || undefined,
     systemPrompt: systemPrompt(catalogue, moods),
     runTool: (name, args) => runTool(name, args || {}, toolCtx()),
@@ -203,17 +227,16 @@ async function serve() {
           },
         }
       : null,
-    claude:
-      env.TLONIX_GUIDE_CLAUDE || kind === "claude-cli"
-        ? {
-            command: env.TLONIX_GUIDE_CLAUDE || "claude",
-            mcp: { script: join(here, "mcp.mjs"), env: { TLONIX_GUIDE_SOCKET: SOCKET, TLONIX_GUIDE_TOKEN: token } },
-            workDir: join(stateDir, "model"),
-          }
-        : null,
+    claude,
     canOfferLocal: Boolean(env.TLONIX_GUIDE_SYSTEM_FILE && env.TLONIX_GUIDE_LOCAL_MODEL),
     log,
   });
+  const provider = await new Chosen({
+    file: join(stateDir, "model.json"),
+    base,
+    shared: { recall, log, systemPrompt: systemPrompt(catalogue, moods), runTool: (name, args) => runTool(name, args || {}, toolCtx()) },
+    claude,
+  }).load();
   // The welcome card: shown the first time the window opens, gone for good with one tap.
   const welcomeFile = join(stateDir, "welcomed");
   const welcomed = async () => Boolean(await readFile(welcomeFile, "utf8").catch(() => ""));
@@ -294,6 +317,20 @@ async function serve() {
     }
   }
 
+  // Its swipes: a script of their own, because KWin offers swipes only to QML.
+  // Left running when the service stops: they do not need it.
+  async function loadSwipes() {
+    const S = ["org.kde.KWin", "/Scripting", "org.kde.kwin.Scripting"];
+    try {
+      await call(...S, "unloadScript", "s", ["tlonix-swipes"]).catch(() => {});
+      const [id] = await call(...S, "loadDeclarativeScript", "ss", [join(root, "shell/kwin-swipes.qml"), "tlonix-swipes"]);
+      await call("org.kde.KWin", `/Scripting/Script${id}`, "org.kde.kwin.Script", "run");
+      log("touchpad swipes loaded");
+    } catch (e) {
+      log(`touchpad swipes: ${e.message}`);
+    }
+  }
+
   // ── D-Bus: com.tlonix.Guide, so the shortcut can reach the service
   async function exportDbus() {
     const { Interface } = dbusPkg.interface;
@@ -329,7 +366,7 @@ async function serve() {
       setTimeout(() => (shooting = false), 500);
     },
   };
-  const toolCtx = () => ({ state, system, catalogue, moods, screen });
+  const toolCtx = () => ({ state, system, catalogue, moods, screen, doing });
   const offers = offerSource(() => systemStatus());
   // An update that is ready (tlonix.updates): said once through the desktop's
   // notifications, then offered in the window until used or put off.
@@ -383,6 +420,8 @@ async function serve() {
       moods: publicMoods(moods),
       voice: Boolean(env.TLONIX_GUIDE_WHISPER_MODEL),
       model: provider.name,
+      models: provider.view(),
+      playing: radio.status(),
       canTurnOnLocal: Boolean(env.TLONIX_GUIDE_SYSTEM_FILE && env.TLONIX_GUIDE_LOCAL_MODEL),
       welcome: !(await welcomed()),
     }),
@@ -488,7 +527,7 @@ async function serve() {
     "POST /api/ask": async (req, res) => {
       // Pictures and files may come with the words (chatkit's paperclip, a
       // pasted screenshot): up to four, shrunk in the window before they come.
-      const { text, attachments: raw } = await readJson(req, 16 << 20);
+      const { text, attachments: raw, chat } = await readJson(req, 16 << 20);
       const attachments = cleanAttachments(raw);
       if (typeof text !== "string" || (!text.trim() && !attachments.length) || text.length > 2000) return { error: "say something (up to 2000 characters)" };
       if (turnBusy) return { error: "still answering the last one" };
@@ -497,6 +536,30 @@ async function serve() {
       const t0 = Date.now();
       try {
         const wish = text.trim() || "Look at what I attached.";
+        if (chat && chat !== heard.chat) {
+          if (heard.chat) provider.fresh();
+          heard.chat = chat;
+          heard.since = [];
+        }
+        heard.before = chat ? before(await chats.get(chat)) : "";
+        const remember = async (answer) => {
+          if (!chat || !answer) return;
+          const at = Date.now();
+          await chats.add(chat, [
+            { id: `u${at}`, role: "user", content: wish, ...(attachments.length ? { attachments: attachments.map((a) => ({ kind: a.kind, name: a.name })) } : {}) },
+            { id: `a${at}`, role: "assistant", content: answer },
+          ]).catch((e) => log(`conversation not saved: ${e.message}`));
+        };
+        // "play some jazz", "open SoundCloud": done at once, no model needed.
+        const did = attachments.length ? null : await doing.atOnce(wish).catch((e) => void log(`at once: ${e.message}`));
+        if (did) {
+          send("tool", { name: did.tool });
+          send("done", { ok: true, text: did.text, ms: Date.now() - t0 });
+          log(`done at once in ${Date.now() - t0} ms`);
+          heard.since.push({ role: "user", content: wish }, { role: "assistant", content: did.text });
+          await remember(did.text);
+          return;
+        }
         // A mood, or "a bit more/less" of the one being tried: no model needed.
         const more = /^\s*(?:(?:a\s+)?(?:bit|little|tad|touch)\s+|slightly\s+)?(more|less)(?:\s+please)?\s*[.!]*\s*$/i.exec(wish);
         const sh = match(catalogue.settings, wish, { limit: 3 });
@@ -508,7 +571,10 @@ async function serve() {
           const ms = Date.now() - t0;
           log(`mood ${id} at ${card.mood?.level.toFixed(2)} in ${ms} ms`);
           const how = card.mood.level < 1 ? " (a bit less)" : card.mood.level > 1 ? " (a bit more)" : "";
-          send("done", { ok: true, text: `${card.mood.name}: ${card.mood.say}${how}.`, provider: "moods", firstTool: ms, ms });
+          const line = `${card.mood.name}: ${card.mood.say}${how}.`;
+          send("done", { ok: true, text: line, provider: "moods", firstTool: ms, ms });
+          heard.since.push({ role: "user", content: wish }, { role: "assistant", content: line });
+          await remember(line);
           return;
         }
         // What this turn changed, from the state itself: whatever tool or mood did it.
@@ -522,6 +588,7 @@ async function serve() {
         const honest = honestReply(r.text || (state.mood && changes.length ? `${state.mood.name}: ${state.mood.say}.` : ""), changes);
         for (const d of honest.dropped) log(`reply corrected (${d.why}): ${d.sentence}`);
         send("done", { ...r, text: honest.text, corrected: honest.dropped.length });
+        if (r.ok) await remember(honest.text || "Done.");
         if (r.provider) log(`answered by ${r.provider}${r.firstTool != null ? `, first change at ${r.firstTool} ms` : ""}`);
       } catch (e) {
         send("error", { message: e.message });
@@ -529,6 +596,42 @@ async function serve() {
         turnBusy = false;
         res.end();
       }
+    },
+    // Which model answers, and the person's own key.
+    "GET /api/models": () => provider.view(),
+    "POST /api/models/pick": async (req) => {
+      if (turnBusy) throw new Error("still answering the last one");
+      await provider.pick(String((await readJson(req)).id ?? ""));
+      return provider.view();
+    },
+    "POST /api/models/check": async (req) => {
+      const { vendor, key } = await readJson(req);
+      return await provider.check(String(vendor), key);
+    },
+    "POST /api/models/own": async (req) => {
+      if (turnBusy) throw new Error("still answering the last one");
+      await provider.own(await readJson(req));
+      return provider.view();
+    },
+    "POST /api/models/forget": async () => {
+      await provider.forgetKey();
+      return provider.view();
+    },
+    // Past conversations: on this computer only (server/chats.mjs).
+    "GET /api/chats": async () => ({ chats: await chats.list() }),
+    "GET /api/chat": async (req, res, u) => ({ chat: await chats.get(u.searchParams.get("id")) }),
+    "POST /api/chat/rename": async (req) => {
+      const { id, title } = await readJson(req);
+      await chats.name(id, title);
+      return { ok: true };
+    },
+    "POST /api/chat/remove": async (req) => {
+      await chats.remove((await readJson(req)).id);
+      return { ok: true };
+    },
+    "POST /api/play": async (req) => {
+      const r = await doing.halt(String((await readJson(req)).action));
+      return r.none ? { error: r.none } : r;
     },
     "POST /api/stop": () => {
       provider.stop();
@@ -549,7 +652,7 @@ async function serve() {
     "POST /api/system/cancel": async (req) => system.cancel(String((await readJson(req)).id)),
     "GET /api/events": (req, res) => {
       const send = sse(res);
-      const fns = ["pending", "recent", "system", "values", "looked", "show", "said"].map((ev) => {
+      const fns = ["pending", "recent", "system", "values", "looked", "show", "playing", "said"].map((ev) => {
         const fn = (data) => send(ev, data);
         events.on(ev, fn);
         return [ev, fn];
@@ -590,7 +693,10 @@ async function serve() {
   state.missing().catch(() => {});
 
   await exportDbus().catch((e) => log(`D-Bus name: ${e.message}`));
-  if (env.TLONIX_GUIDE_KWIN !== "0") await loadKwinScript();
+  if (env.TLONIX_GUIDE_KWIN !== "0") {
+    await loadKwinScript();
+    await loadSwipes();
+  }
   // The window waits, hidden, so the first Meta+Space is as quick as the rest.
   startShell();
 
@@ -622,6 +728,7 @@ async function serve() {
   }
 
   const bye = async () => {
+    radio.stop();
     provider.stop();
     await provider.close?.();
     shell?.kill();

@@ -6,18 +6,21 @@
 
 import { StrictMode, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
-import { ChatThread, Composer, type ChatMessageData, type ThinkingStep } from "@bitbaum/chatkit/react";
+import { ChatHistory, ChatThread, Composer, DEFAULT_CHAT_APP_LABELS, ModelChip, ModelSheet, type ChatMessageData, type ThinkingStep } from "@bitbaum/chatkit/react";
+import { newId, type ConversationSummary } from "@bitbaum/chatkit";
 import type { Attachment } from "@bitbaum/chatkit";
-import "@bitbaum/chatkit/styles/chat.css";
+import "@bitbaum/chatkit/styles.css";
 import "./styles.css";
 import { confident, direction, match, normalise, typedNumber } from "../shared/match.mjs";
 import { confidentMood, LEVEL_STEP, matchMoods } from "../shared/moods.mjs";
+import { haltWish, openWish, playWish } from "../shared/play.mjs";
 import { api, stream, transcribe } from "./api";
 import { Desks } from "./desks";
 import { AppRow, Apps } from "./apps";
 import { Control, fmt } from "./controls";
+import { NowPlaying } from "./playing";
 import { PlaceView } from "./place";
-import type { Place, App, Card, CardItem, Mood, Offer, Option, Proposal, Recent, Setting, Value } from "./types";
+import type { Models, Playing, Place, App, Card, CardItem, Mood, Offer, Option, Proposal, Recent, Setting, Value } from "./types";
 
 // Six Worlds a day, a different six tomorrow: the picker stays small however
 // many Worlds there are.
@@ -92,6 +95,10 @@ function stepFor(name: string, input: any): ThinkingStep {
       return { label: "Keeping it" };
     case "undo":
       return { label: "Putting it back" };
+    case "play_music":
+      return { label: "Music", detail: short(input?.what) };
+    case "open_app":
+      return { label: "Opening it", detail: short(input?.name) };
     case "list_worlds":
       return { label: "Looking at the Worlds" };
     default:
@@ -100,10 +107,21 @@ function stepFor(name: string, input: any): ThinkingStep {
 }
 
 const PROVIDER: Record<string, string> = { ollama: "a model on this computer", "openai-compat": "your model", "api-key": "your Anthropic key", "claude-cli": "your Claude Code" };
-const EXAMPLES = ["bigger text", "apps", "why is it slow?"];
+const EXAMPLES = ["bigger text", "play some jazz", "why is it slow?"];
+// What the choices of model are called, and what tells them apart.
+const MODEL_NAMES: Record<string, string> = { "claude:haiku": "Claude Haiku: quickest", "claude:sonnet": "Claude Sonnet: a balance", "claude:opus": "Claude Opus: thinks hardest" };
+/** "claude-haiku-4-5-20251001" is Haiku 4.5; other companies' ids are said without the lab. */
+const modelName = (id: string) => {
+  const m = /^claude-([a-z]+)-(\d+)(?:-(\d{1,2}))?(?:-\d{6,})?$/.exec(id);
+  if (m) return `${m[1]![0]!.toUpperCase()}${m[1]!.slice(1)} ${m[2]}${m[3] ? `.${m[3]}` : ""}`;
+  return MODEL_NAMES[id]?.split(":")[0] ?? id.split("/").at(-1)!;
+};
+const CHAT_LABELS = { ...DEFAULT_CHAT_APP_LABELS, noChats: "Nothing yet. What you say to Virgil is kept here, on this computer." };
+const NOBODY: ReadonlySet<string> = new Set();
 // What a person can ask for, in their words. The first row needs no model.
 const HELP: { what: string; say: string[]; model: boolean }[] = [
   { what: "Change how it looks and feels", say: ["bigger text", "darker", "a different World", "make it feel like autumn"], model: false },
+  { what: "Play something", say: ["play some jazz", "something calm", "stop the music"], model: false },
   { what: "Get an app", say: ["apps", "whatsapp", "I need something to edit photos"], model: false },
   { what: "Fix something", say: ["why is it slow?", "the sound does not work"], model: true },
   { what: "Ask about this computer", say: ["what is filling the disk?", "what changed lately?"], model: true },
@@ -138,7 +156,13 @@ function App() {
   // The apps Virgil looked up while answering, shown under his answer as
   // choices with Get, Add and Ask, so a wish for an app ends in a choice.
   const [appChoices, setAppChoices] = useState<App[]>([]);
-  const [panel, setPanel] = useState<null | "worlds" | "desktop" | "recent" | "help" | "apps">(null);
+  const [panel, setPanel] = useState<null | "worlds" | "desktop" | "recent" | "help" | "apps" | "chats">(null);
+  // This conversation, and the ones before it (kept by the service, on this computer).
+  const chatId = useRef(newId("c"));
+  const [chats, setChats] = useState<{ list: ConversationSummary[]; state: "loading" | "ready" | "error" }>({ list: [], state: "loading" });
+  const [playing, setPlaying] = useState<Playing>({ playing: false });
+  const [models, setModels] = useState<Models | null>(null);
+  const [picking, setPicking] = useState(false);
   // Where a setting lives, shown beside the conversation (place.tsx): the
   // setting it is about. Virgil's changes open it, and so do the person's.
   const [places, setPlaces] = useState<Place[]>([]);
@@ -204,12 +228,14 @@ function App() {
   }, []);
 
   const loadInfo = useCallback(() => {
-    api<{ settings: Setting[]; places: Place[]; moods: Mood[]; voice: boolean; welcome: boolean; model: string; canTurnOnLocal: boolean }>("/api/catalogue")
+    api<{ settings: Setting[]; places: Place[]; moods: Mood[]; voice: boolean; welcome: boolean; model: string; models: Models; playing: Playing; canTurnOnLocal: boolean }>("/api/catalogue")
       .then((c) => {
         setSettings(c.settings);
         setPlaces(c.places || []);
         setMoods(c.moods || []);
         setVoice(c.voice);
+        setModels(c.models ?? null);
+        setPlaying(c.playing ?? { playing: false });
         setFresh(c.welcome);
         setModel({ name: c.model, canTurnOnLocal: c.canTurnOnLocal });
       })
@@ -286,7 +312,8 @@ function App() {
                 for (const i of (data as Card).items) next[i.id] = { ...(next[i.id] || {}), value: i.value, said: i.to };
                 return next;
               });
-            } else if (ev === "show") show(String(data.id));
+            } else if (ev === "playing") setPlaying(data);
+            else if (ev === "show") show(String(data.id));
             else if (ev === "said")
               api<{ text: string }>("/api/said", {})
                 .then((r) => r.text && setSaid(r.text))
@@ -315,6 +342,7 @@ function App() {
       shown() {
         if (hiddenAt.current && Date.now() - hiddenAt.current > FORGET_AFTER) {
           setMessages([]);
+          chatId.current = newId("c");
           setAppChoices([]);
           setNote(null);
         }
@@ -400,8 +428,9 @@ function App() {
     try {
       await stream(
         "/api/ask",
-        { text, attachments },
+        { text, attachments, chat: chatId.current },
         (ev, data) => {
+          if (ev === "done" && data.model) setModels((m) => (m ? { ...m, served: data.model } : m));
           if (ev === "text") {
             acc += data.text;
             setLive({ text: acc, steps: [...steps] });
@@ -434,6 +463,63 @@ function App() {
     setMessages((m) => [...m, answer]);
   }, []);
 
+  // The quick window is one line and a card: the place opens in the app window.
+  const showFrom = useCallback(
+    (id: string) => {
+      show(id);
+      if (mode === "popup") api("/api/window", {}).catch(() => {});
+    },
+    [mode, show],
+  );
+
+  const loadChats = useCallback(() => {
+    api<{ chats: ConversationSummary[] }>("/api/chats")
+      .then((r) => setChats({ list: r.chats, state: "ready" }))
+      .catch(() => setChats((c) => ({ ...c, state: "error" })));
+  }, []);
+  const togglePanel = (p: typeof panel) => {
+    if (p === "chats") loadChats();
+    setPanel((now) => (now === p ? null : p));
+  };
+  // The picker is a page of its own, more than the quick window has room for.
+  const openPicker = () => {
+    setPicking(true);
+    if (mode === "popup") api("/api/window", {}).catch(() => {});
+  };
+  const newChat = () => {
+    if (sending) return;
+    chatId.current = newId("c");
+    setMessages([]);
+    setAppChoices([]);
+    setPanel(null);
+  };
+  const openChat = async (id: string) => {
+    if (sending) return;
+    try {
+      const { chat } = await api<{ chat: { messages: ChatMessageData[] } | null }>(`/api/chat?id=${encodeURIComponent(id)}`);
+      if (!chat) throw new Error("That conversation is gone.");
+      chatId.current = id;
+      setAppChoices([]);
+      setMessages(chat.messages);
+      setPanel(null);
+    } catch (e) {
+      setNote((e as Error).message);
+    }
+  };
+  // Shown at once; the list the service has is read again after.
+  const changeChat = (path: string, body: { id: string; title?: string }) =>
+    api(path, body)
+      .catch((e) => setNote(e.message))
+      .then(loadChats);
+  const useModels = (path: string, body: unknown) => {
+    api<Models>(path, body)
+      .then((m) => {
+        setModels(m);
+        setModel((x) => ({ ...x, name: m.name }));
+      })
+      .catch((e) => setNote(e.message));
+  };
+
   const onSend = useCallback(
     (text: string, attachments: Attachment[] = []) => {
       const t = text.trim();
@@ -451,9 +537,12 @@ function App() {
       // The name of a place ("touchpad", "sound settings") opens it.
       const named = t.toLowerCase().replace(/^(the |my |show (me )?(the |my )?)/, "").replace(/ (settings|options|preferences)$/, "");
       const there = places.find((p) => p.id === named || p.name.toLowerCase() === named);
-      if (there && mode === "app") return void show(there.settings.find((id) => byId.has(id)) ?? there.settings[0]!);
+      if (there) return void showFrom(there.settings.find((id) => byId.has(id)) ?? there.settings[0]!);
+      // "play some jazz", "stop": the service does it at once.
+      if (playWish(t) !== null || (haltWish(t) && (playing.playing || playing.last))) return void ask(t);
       // The fast path: words that clearly name one setting and a way to move it.
       const local = match(settings, t, { limit: 3 });
+      if (openWish(t) && !confident(local)) return void ask(t);
       if (confident(local)) {
         const s = local[0]!.setting;
         const sug = suggest(s, values[s.id]?.value, t, direction(t));
@@ -471,7 +560,7 @@ function App() {
       }
       ask(t);
     },
-    [settings, places, byId, mode, moods, values, change, applyMood, ask, used, show],
+    [settings, places, byId, mode, moods, values, change, applyMood, ask, used, show, playing, showFrom],
   );
 
   // Said in the launcher: the same as said here, once the settings are known.
@@ -511,12 +600,6 @@ function App() {
       const before = Number(values[s.id]?.value ?? only.value);
       change(s.id, Math.min(s.max!, Math.max(s.min!, before + dir * step * (s.invert ? -1 : 1))));
     } else ask(dir > 0 ? "A bit more." : "A bit less.");
-  };
-
-  // The quick window is one line and a card: the place opens in the app window.
-  const showFrom = (id: string) => {
-    show(id);
-    if (mode === "popup") api("/api/window", {}).catch(() => {});
   };
 
   // A card of screen changes only: its one question is "keep this display setup?".
@@ -600,6 +683,9 @@ function App() {
             <path className="g-star" d={STAR} />
           </svg>
           {chat ? <span className="g-title">Virgil</span> : composer}
+          {chat && models && (models.choices.length || model.name !== "none") ? (
+            <ModelChip model={models.own?.model} label="Automatic" picked={models.pick} served={models.served} format={modelName} onOpen={openPicker} className="g-model" />
+          ) : null}
           {mode === "popup" ? (
             <button type="button" className="g-popout" title="Open as a window: it stays, and you can move and resize it" aria-label="Open as a window" onClick={() => api("/api/window", {}).catch(() => {})}>
               <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -663,6 +749,8 @@ function App() {
               </div>
             ) : null}
 
+            <NowPlaying now={playing} onTrouble={setNote} onRoom={() => change("listeningRoom", "open")} />
+
             {card.items.length ? (
               <div className="g-changed">
                 {card.mood ? (
@@ -697,12 +785,16 @@ function App() {
                       Undo
                     </button>
                     <span className="g-spacer" />
-                    <button type="button" className="g-ghost small" onClick={() => nudgeCard(-1)}>
-                      a bit less
-                    </button>
-                    <button type="button" className="g-ghost small" onClick={() => nudgeCard(1)}>
-                      a bit more
-                    </button>
+                    {card.mood || (card.items.length === 1 && byId.get(card.items[0]!.id)?.type === "number") ? (
+                      <>
+                        <button type="button" className="g-ghost small" onClick={() => nudgeCard(-1)}>
+                          a bit less
+                        </button>
+                        <button type="button" className="g-ghost small" onClick={() => nudgeCard(1)}>
+                          a bit more
+                        </button>
+                      </>
+                    ) : null}
                   </div>
                 )}
                 {card.items.some((i) => i.confirmUntil) ? <ConfirmScreens items={card.items.filter((i) => i.confirmUntil)} onKeep={confirmScreens} onBack={putBack} /> : null}
@@ -823,6 +915,26 @@ function App() {
               </dl>
             ) : null}
 
+            {panel === "chats" ? (
+              <div className="g-chats">
+                <ChatHistory
+                  conversations={chats.list}
+                  state={chats.state}
+                  activeId={chatId.current}
+                  busyIds={sending ? new Set([chatId.current]) : NOBODY}
+                  onOpen={openChat}
+                  onNew={newChat}
+                  onRename={(id, title) => changeChat("/api/chat/rename", { id, title })}
+                  onRemove={(id) => {
+                    if (id === chatId.current) newChat();
+                    changeChat("/api/chat/remove", { id });
+                  }}
+                  onRetry={loadChats}
+                  labels={CHAT_LABELS}
+                />
+              </div>
+            ) : null}
+
             {panel === "recent" ? (
               <div className="g-group g-recent">
                 {recent.length ? (
@@ -915,10 +1027,13 @@ function App() {
           <span title={PROVIDER[model.name]}>{model.name === "none" ? "Settings only: no AI model yet" : "Virgil is an AI and can be wrong"}</span>
           <span className="g-spacer" />
           {talking && !sending ? (
-            <button type="button" className="g-link" onClick={() => setMessages([])}>
-              Start over
+            <button type="button" className="g-link" onClick={newChat}>
+              New chat
             </button>
           ) : null}
+          <button type="button" className="g-link" aria-pressed={panel === "chats"} onClick={() => togglePanel("chats")}>
+            Chats
+          </button>
           {world ? (
             <button type="button" className="g-link" aria-pressed={panel === "worlds"} onClick={() => setPanel((p) => (p === "worlds" ? null : "worlds"))}>
               Worlds
@@ -933,7 +1048,7 @@ function App() {
             Apps
           </button>
           <button type="button" className="g-link" aria-pressed={panel === "recent"} onClick={() => setPanel((p) => (p === "recent" ? null : "recent"))}>
-            Recent
+            Changes
           </button>
           <button type="button" className="g-link" aria-pressed={panel === "help"} onClick={() => setPanel((p) => (p === "help" ? null : "help"))}>
             Help
@@ -941,9 +1056,37 @@ function App() {
         </footer>
         ) : null}
       </main>
+      {models ? (
+        <ModelSheet
+          open={picking}
+          onClose={() => setPicking(false)}
+          vendors={models.vendors}
+          current={models.own}
+          check={(vendor, key) => api("/api/models/check", { vendor, key })}
+          onSave={(own) => useModels("/api/models/own", own)}
+          onClear={() => useModels("/api/models/forget", {})}
+          freeModels={models.choices}
+          freePick={models.pick}
+          onFreePick={(id) => useModels("/api/models/pick", { id })}
+          format={(id) => MODEL_NAMES[id] ?? modelName(id)}
+          labels={MODEL_LABELS}
+        />
+      ) : null}
     </div>
   );
 }
+
+const MODEL_LABELS = {
+  title: "Who answers",
+  lead: "Virgil thinks with the model you choose here. Music, opening apps and most settings need none.",
+  pickTitle: "Through your Claude",
+  pickHint: "Uses your own Claude account.",
+  auto: "Automatic",
+  autoHint: "What this computer is set up with",
+  ownTitle: "Or with a key of your own",
+  safetyTitle: "Where the key goes",
+  safetyBody: "Into the keyring of this computer. It is sent only to the company you choose, together with what you say to Virgil.",
+};
 
 function Items({ items, onShow }: { items: CardItem[]; onShow: (id: string) => void }) {
   return (
@@ -963,7 +1106,7 @@ function Items({ items, onShow }: { items: CardItem[]; onShow: (id: string) => v
 }
 
 // One rule, said the same way everywhere: closing keeps, Undo is one tap away.
-const KEEP_LINE = "Closing the window keeps it. Every kept change is written down, and Undo in Recent puts it back.";
+const KEEP_LINE = "Closing the window keeps it. Every kept change is written down, and Undo in Changes puts it back.";
 
 // A screen change that may leave a screen black: it goes back by itself
 // unless someone is there to say keep, like every system does.
