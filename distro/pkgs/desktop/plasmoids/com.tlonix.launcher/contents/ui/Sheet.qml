@@ -68,7 +68,19 @@ FocusScope {
     }
     Component.onCompleted: { launcher.programs.refresh(); refresh(); fresh(); }
 
+    // Only a hand that moves the pointer chooses. When rows come and go under
+    // one that lies still, they are told of a "move" as well, so where it
+    // lies in the window is what counts, not where in the row.
+    property point lay: Qt.point(-1, -1)
+    function moved(area, mouse) {
+        const p = area.mapToItem(null, mouse.x, mouse.y);
+        const did = lay.x >= 0 && Math.abs(p.x - lay.x) + Math.abs(p.y - lay.y) > 1;
+        if (did || lay.x < 0) lay = Qt.point(p.x, p.y);
+        return did;
+    }
+
     function fresh() {
+        lay = Qt.point(-1, -1);
         line.text = "";
         launcher.finder.query = "";
         page.contentY = 0;
@@ -244,6 +256,7 @@ FocusScope {
                     id: mineView
                     model: sheet.mine
                     Tile {
+                        moved: sheet.moved
                         width: sheet.cellW
                         height: sheet.cellH
                         chosen: sheet.where === "mine" && sheet.at === index
@@ -283,6 +296,7 @@ FocusScope {
                     id: allView
                     model: sheet.all
                     Tile {
+                        moved: sheet.moved
                         width: sheet.cellW
                         height: sheet.cellH
                         chosen: sheet.where === "all" && sheet.at === index
@@ -324,11 +338,12 @@ FocusScope {
             Text { width: parent.width; elide: Text.ElideRight; textFormat: Text.PlainText; text: row.note; visible: text.length > 0; color: row.look.inkSoft; font.family: row.look.sans; font.pixelSize: 12 }
         }
         MouseArea {
+            id: hand
             anchors.fill: parent
             hoverEnabled: true
             acceptedButtons: Qt.LeftButton | Qt.RightButton
             cursorShape: Qt.PointingHandCursor
-            onPositionChanged: row.pointed()
+            onPositionChanged: mouse => { if (sheet.moved(hand, mouse)) row.pointed(); }
             onClicked: mouse => mouse.button === Qt.RightButton ? row.menu() : row.picked()
         }
     }

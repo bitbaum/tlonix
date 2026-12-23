@@ -378,8 +378,10 @@
           machine.send_key("ret")
           machine.sleep(12)
           machine.screenshot("start-launcher-got")
-          machine.succeed("${asAlice "tlonix-guide toggle"}")
+          # His button stays in the bar while he is open, and closes him.
+          machine.send_key("meta_l-1")
           machine.sleep(3)
+          machine.screenshot("start-star-closed")
           # Plasma's programs say what they are, and answer to both names.
           machine.succeed("grep -qx Name=Files /run/current-system/sw/share/applications/org.kde.dolphin.desktop")
           machine.succeed("grep -qx NoDisplay=true /run/current-system/sw/share/applications/kitty.desktop")

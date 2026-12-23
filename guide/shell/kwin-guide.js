@@ -4,8 +4,10 @@
 //
 // The quick window (title "Virgil (quick)", Meta+Space): centred, a fifth of
 // the way down the screen the person is looking at (it grows downward as it
-// has more to show), above other windows, out of the task bar and the window
-// switcher. Dragged somewhere else, it opens there from then on.
+// has more to show), above other windows, out of the window switcher. In the
+// task bar it is his own button: Plasma takes a program's button away while a
+// window of it is open that the bar may not show. Pressing the button then
+// closes him, as the shortcut does. Dragged somewhere else, it opens there from then on.
 // The app window (title "Virgil", the menu and the panel): a normal window,
 // framed, in the task bar, where the person puts it.
 
@@ -43,12 +45,15 @@ function adopt(w) {
     w.noBorder = false;
   } else {
     w.keepAbove = true;
-    w.skipTaskbar = true;
+    w.skipTaskbar = false;
     w.skipSwitcher = true;
     w.skipPager = true;
     w.onAllDesktops = true;
     w.noBorder = true;
     place(w);
+    w.minimizedChanged.connect(function () {
+      if (w.minimized && !isApp(w)) toggleGuide();
+    });
     w.interactiveMoveResizeFinished.connect(function () {
       if (!isApp(w)) moved = { x: w.frameGeometry.x, y: w.frameGeometry.y };
     });
