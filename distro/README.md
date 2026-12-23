@@ -218,8 +218,37 @@ The look, unless `tlonix.look.enable = false`:
   of those two (or Plasma's untouched default). Choose any other scheme in
   System Settings and it leaves the colours alone until you choose a Tlonix
   one again.
-- **The panel, once per person**: Plasma's dark style (`breeze-dark`), so the
-  panel is dark by day as well. Yours to change afterwards.
+- **The surface of the panel and of what opens from it**: dark glass with a
+  hairline of light (`com.tlonix.glass`), by day as well. Yours to change
+  afterwards (System Settings, Plasma Style).
+- **The launcher** (`com.tlonix.launcher`, the emblem in the panel or the Meta
+  key): your own row of programs, everything else by name, and one line to
+  type in. Letters find programs, settings, recent files and sums; a sentence
+  goes to Virgil (`tlonix-guide ask TEXT` does the same from a terminal).
+  Nothing typed there is sent to a search engine.
+- **The notices** (`com.tlonix.notices`): what programs tell you, as cards at
+  the upper right, with their buttons and a line to answer in; kept in the
+  tray afterwards; quiet for an hour, until morning, or until you say so. The
+  rules per program are still in System Settings, Notifications.
+- **The on-screen displays**: the volume, the light and the like on one line of
+  glass, the Moon on it fuller the more there is.
+- **The idle screen**: after five minutes without a hand on the computer, the
+  hour in front of the sky, and every five minutes the next World. For its
+  first minute any key or movement brings the desktop back; after that it is
+  the locked screen and asks for the password. Plugged in, the display stays
+  on for it for ten minutes; on battery for one. To change it:
+
+  ```nix
+  tlonix.desktop.settings = {
+    kscreenlockerrc.Daemon.Timeout = 10;     # minutes until it comes
+    kscreenlockerrc.Daemon.LockGrace = 0;    # seconds without a password
+    kscreenlockerrc."Greeter][LnF][General".worldMinutes = 0;  # stay in one World
+  };
+  ```
+
+  A desktop from before these parts gets them once, in the places Plasma's
+  had; a menu you put there yourself is left alone. `tlonix-look --leave`
+  puts Plasma's own back.
 - Two services that NixOS's Plasma module would switch on are left off,
   because they use the network without being asked each time (see the
   ledger below): `services.geoclue2` and `services.fwupd`. One line each in
@@ -684,7 +713,7 @@ commands on the left are the ones to type on a machine that runs Tlonix; the
 | The archive installs with `kpackagetool6`, and with `nix run` | | `sky-install`, and `nix run .#install-sky` on Ubuntu |
 | On a Plasma without Tlonix, the installer installs, selects and removes the sky | | `desktop` |
 | A plain NixOS becomes Tlonix by the documented commands | | `becomes` |
-| The screen locks with Plasma's own lock screen, and the password opens it | `loginctl lock-session`, then `journalctl -b \| grep -e "built-in locker" -e "Path traversal"` prints nothing | `desktop` |
+| The screen locks, and the password opens it | `loginctl lock-session`, then `journalctl -b \| grep -e "built-in locker" -e "Path traversal"` prints nothing | `desktop` |
 | No Tlonix package installs into a folder that belongs to another package | `nix build github:bitbaum/tlonix#checks.x86_64-linux.own-folders && cat result` | `own-folders`, `desktop` |
 | Virgil runs as each person, opens once by himself, shows on Meta+Space (Toggle on D-Bus); a setting is tried live, undone exactly, kept in `~/.config/tlonix/settings.json` and listed in Recently | `systemctl --user status tlonix-guide`, `tlonix-guide try animationSpeed 0.5`, `tlonix-guide undo` | `becomes`, `desktop` |
 | Virgil changes a real sound output and the power mode and puts them back; a resolution nobody keeps goes back by itself after 15 seconds, one confirmed stays | `tlonix-guide try resolution 1024x768`, `tlonix-guide confirm` | `desktop` |

@@ -1,0 +1,19 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": {
+        "Authors": [{ "Name": "Tlonix" }],
+        "Category": "Tasks",
+        "Description": "What your programs tell you: as it happens, and afterwards",
+        "EnabledByDefault": true,
+        "FormFactors": ["desktop"],
+        "Icon": "preferences-desktop-notification-bell",
+        "Id": "com.tlonix.notices",
+        "License": "MIT",
+        "Name": "Tlonix Notices",
+        "Version": "0.3.0"
+    },
+    "X-Plasma-API-Minimum-Version": "6.0",
+    "X-Plasma-NotificationArea": "true",
+    "X-Plasma-NotificationAreaCategory": "SystemServices",
+    "X-Plasma-Provides": ["org.kde.plasma.notifications"]
+}

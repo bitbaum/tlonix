@@ -4,6 +4,8 @@
 //   tlonix-guide serve           run the service (a systemd user unit does this)
 //   tlonix-guide toggle          open or close the quick window (Meta+Space)
 //   tlonix-guide open            open Virgil as an app window (the menu, the panel)
+//   tlonix-guide ask TEXT        open the quick window with this said to him
+//                                (the launcher's last line does it)
 //   tlonix-guide web ID          open a web app from apps.json in a window of its own
 //   tlonix-guide apply FILE      make the desktop match a settings file now
 //                                (Home Manager activation calls this)
@@ -40,7 +42,7 @@ import { createInterface } from "node:readline";
 import { fileURLToPath } from "node:url";
 import dbusPkg from "dbus-next";
 import { loadCatalogue, publicView, say } from "./catalogue.mjs";
-import { call, sessionBus } from "./dbus.mjs";
+import { asVirgil, call, sessionBus } from "./dbus.mjs";
 import { makeServer, multipartPart, readBody, readJson, sse } from "./http.mjs";
 import { detectOpenAiEnv } from "./model/openai-compat.mjs";
 import { makeProvider } from "./model/provider.mjs";
@@ -99,6 +101,13 @@ if (cmd === "toggle" || cmd === "open") {
   });
   process.exit(0);
 }
+if (cmd === "ask") {
+  await viaSocket("/api/say", { text: process.argv.slice(3).join(" ") }).catch((e) => {
+    console.error(`The guide is not running (${e.message.split("\n")[0]}). Start it: systemctl --user start tlonix-guide`);
+    process.exit(1);
+  });
+  process.exit(0);
+}
 // A web app's menu entry runs this (server/webapps.mjs): no service needed.
 if (cmd === "web") {
   await openWebApp(String(process.argv[3] || "")).catch((e) => {
@@ -138,7 +147,7 @@ if (cmd === "mcp") {
 } else if (cmd === "serve") {
   await serve();
 } else {
-  console.error("usage: tlonix-guide serve | toggle | open | web ID | apply FILE | get ID | try ID VALUE | mood ID [LEVEL] | undo | keep | confirm | recent | mcp");
+  console.error("usage: tlonix-guide serve | toggle | open | ask TEXT | web ID | apply FILE | get ID | try ID VALUE | mood ID [LEVEL] | undo | keep | confirm | recent | mcp");
   process.exit(2);
 }
 
@@ -239,6 +248,7 @@ async function serve() {
   let pinned = false;
   let shooting = false;
   let openedAt = 0;
+  let said = ""; // what the launcher was told, until the window has fetched it
   const shellCmd = env.TLONIX_GUIDE_SHELL || null;
   const url = `http://127.0.0.1:${PORT}/#t=${token}`;
 
@@ -368,7 +378,7 @@ async function serve() {
     if (!u || toldUpdate.has(u.id)) return;
     toldUpdate.add(u.id);
     const how = env.TLONIX_GUIDE_SHORTCUT || "Meta+Space";
-    call("org.freedesktop.Notifications", "/org/freedesktop/Notifications", "org.freedesktop.Notifications", "Notify", "susssasa{sv}i", ["Virgil", 0, "tlonix-guide", u.text, `Use it now, or it is used at the next restart. Press ${how}.`, [], {}, 12000]).catch((e) => log(`notification: ${e.message}`));
+    call("org.freedesktop.Notifications", "/org/freedesktop/Notifications", "org.freedesktop.Notifications", "Notify", "susssasa{sv}i", ["Virgil", 0, "tlonix-guide", u.text, `Use it now, or it is used at the next restart. Press ${how}.`, [], asVirgil(), 12000]).catch((e) => log(`notification: ${e.message}`));
   };
   setInterval(lookForUpdate, 10 * 60 * 1000).unref();
   setTimeout(lookForUpdate, 60 * 1000).unref();
@@ -380,7 +390,7 @@ async function serve() {
     if (p.status !== "built" || visible || told.has(p.id)) return;
     told.add(p.id);
     const how = env.TLONIX_GUIDE_SHORTCUT || "Meta+Space";
-    call("org.freedesktop.Notifications", "/org/freedesktop/Notifications", "org.freedesktop.Notifications", "Notify", "susssasa{sv}i", ["Virgil", 0, "tlonix-guide", "Ready for your approval", `${p.sentence} Press ${how}.`, [], {}, 12000]).catch((e) => log(`notification: ${e.message}`));
+    call("org.freedesktop.Notifications", "/org/freedesktop/Notifications", "org.freedesktop.Notifications", "Notify", "susssasa{sv}i", ["Virgil", 0, "tlonix-guide", "Ready for your approval", `${p.sentence} Press ${how}.`, [], asVirgil(), 12000]).catch((e) => log(`notification: ${e.message}`));
   });
 
   // ── routes ──
@@ -478,6 +488,19 @@ async function serve() {
     "POST /api/toggle": async (req) => {
       const { open, mode } = await readJson(req);
       return toggle(Boolean(open), mode === "app" ? "app" : "popup");
+    },
+    // Something said outside the window (the launcher). The window fetches it
+    // when it is ready, once: it may only just be starting.
+    "POST /api/say": async (req) => {
+      said = String((await readJson(req)).text || "").trim().slice(0, 2000);
+      const r = await toggle(true);
+      if (said) events.emit("said", {});
+      return r;
+    },
+    "POST /api/said": () => {
+      const text = said;
+      said = "";
+      return { text };
     },
     // The quick window's "open as a window" button.
     "POST /api/window": async () => toggle(true, "app"),
@@ -629,11 +652,12 @@ async function serve() {
     "POST /api/system/cancel": async (req) => system.cancel(String((await readJson(req)).id)),
     "GET /api/events": (req, res) => {
       const send = sse(res);
-      const fns = ["pending", "recent", "system", "values", "looked", "show", "playing"].map((ev) => {
+      const fns = ["pending", "recent", "system", "values", "looked", "show", "playing", "said"].map((ev) => {
         const fn = (data) => send(ev, data);
         events.on(ev, fn);
         return [ev, fn];
       });
+      if (said) send("said", {});
       const ping = setInterval(() => res.write(": ping\n\n"), 20000);
       req.on("close", () => {
         clearInterval(ping);

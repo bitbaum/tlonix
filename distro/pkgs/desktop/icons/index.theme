@@ -2,6 +2,8 @@
 Name=Tlonix
 Comment=Tlonix slate and moon-gold icon overrides over Breeze
 Inherits=breeze-dark,breeze,hicolor
+# Breeze's line icons take the window's text colour: without it they stay white by day.
+FollowsColorScheme=true
 Directories=places/scalable,apps/scalable
 
 [places/scalable]

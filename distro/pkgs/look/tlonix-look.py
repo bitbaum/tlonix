@@ -46,6 +46,7 @@ ZONES = os.environ.get("TLONIX_ZONES", "")
 STATE = os.path.join(os.environ.get("XDG_STATE_HOME") or os.path.expanduser("~/.local/state"), "tlonix")
 LEFT = os.path.join(STATE, "left")  # exists: this person asked Tlonix to stay out of their desktop
 SKY = "com.tlonix.sky"
+GLASS = "com.tlonix.glass"  # the style of the panel and of what opens from it
 
 
 def elevation(now_utc, lat, lon):
@@ -149,11 +150,14 @@ def apply(tool, value):
 
 def panel_once():
     """The dark panel: applied once per user, then never touched again."""
-    mark = os.path.join(STATE, "panel-style-set")
+    old, mark = os.path.join(STATE, "panel-style-set"), os.path.join(STATE, "panel-style-glass")
     if os.path.exists(mark):
         return
-    if read("plasmarc", "Theme", "name") in ("", "default"):
-        if not apply("plasma-apply-desktoptheme", "breeze-dark"):
+    # Whoever got Plasma's dark style from here before gets the glass; a style
+    # chosen by hand is a choice.
+    ours = ("", "default", "breeze-dark") if os.path.exists(old) else ("", "default")
+    if read("plasmarc", "Theme", "name") in ours:
+        if not apply("plasma-apply-desktoptheme", GLASS):
             return  # not marked: the next run tries again
     os.makedirs(STATE, exist_ok=True)
     open(mark, "w").close()
@@ -176,6 +180,29 @@ def plasma(script, said=None):
 TO_THE_SKY = ('if (d.wallpaperPlugin === "org.kde.image") { '
               'd.currentConfigGroup = ["Wallpaper", "org.kde.image", "General"]; '
               f'if (d.readConfig("Image", "") === "") d.wallpaperPlugin = "{SKY}"; }}')
+
+
+def parts(menu, notices):
+    """Plasma's scripting that puts one pair of menu and notices where the other was."""
+    pairs = (("com.tlonix.launcher", "org.kde.plasma.kickoff"), ("com.tlonix.notices", "org.kde.plasma.notifications"))
+    return """
+var MENUS = %s, MENU = "%s", TOLD = %s, TELLS = "%s";
+var but = function (s) { return String(s || "").split(",").filter(function (x) { return x && TOLD.indexOf(x) < 0; }); };
+if (knownWidgetTypes.indexOf(MENU) >= 0) panels().forEach(function (p) { p.widgets().forEach(function (w) {
+  if (MENUS.indexOf(w.type) >= 0 && w.type !== MENU) {
+    var at = w.index; w.remove(); var k = p.addWidget(MENU); k.index = at;
+  } else if (w.type === "org.kde.plasma.systemtray") {
+    w.currentConfigGroup = ["General"];
+    w.writeConfig("knownItems", but(w.readConfig("knownItems", "")).concat(TOLD));
+    w.writeConfig("extraItems", but(w.readConfig("extraItems", "")).concat([TELLS]));
+    w.reloadConfig();
+  }
+}); });
+""" % (json.dumps(pairs[0]), menu, json.dumps(pairs[1]), notices)
+
+
+TO_PLASMAS_PARTS = parts("org.kde.plasma.kickoff", "org.kde.plasma.notifications")
+TO_OUR_PARTS = parts("com.tlonix.launcher", "com.tlonix.notices")
 
 
 def sky_once(wait=90):
@@ -226,12 +253,18 @@ def leave():
         done.append("the wallpaper is Plasma's own again wherever it was the sky")
     else:
         failed.append("the wallpaper (is Plasma running? Otherwise: right-click the desktop, Desktop and Wallpaper)")
+    # The launcher and the notices are Tlonix's own; without Tlonix they would be
+    # two holes in the panel. Plasma's stand in their places.
+    if plasma(TO_PLASMAS_PARTS):
+        done.append("the menu and the notifications are Plasma's again")
+    else:
+        failed.append("the menu and the notifications")
     if read("kdeglobals", "General", "ColorScheme") in (DAY, NIGHT):
         if apply("plasma-apply-colorscheme", "BreezeLight") and read("kdeglobals", "General", "ColorScheme") == "BreezeLight":
             done.append("the colours are Breeze Light")
         else:
             failed.append("the colours (System Settings, Colours)")
-    if os.path.exists(os.path.join(STATE, "panel-style-set")) and read("plasmarc", "Theme", "name") == "breeze-dark":
+    if read("plasmarc", "Theme", "name") == GLASS:
         if apply("plasma-apply-desktoptheme", "default") and read("plasmarc", "Theme", "name") == "default":
             done.append("the panel follows the colours again")
         else:
@@ -244,7 +277,8 @@ def leave():
     if os.path.exists(ours):
         for _ in range(20):
             with open(ours) as f:
-                clean = f"wallpaperplugin={SKY}" not in f.read()
+                text = f.read()
+                clean = f"wallpaperplugin={SKY}" not in text and "plugin=com.tlonix.launcher" not in text
             if clean:
                 shutil.copyfile(ours, os.path.join(cfg, "plasma-org.kde.plasma.desktop-appletsrc"))
                 break
@@ -261,9 +295,10 @@ def join():
     """The opposite of leave(): the sky wherever Plasma's default picture shows, and the sun's colours."""
     if os.path.exists(LEFT):
         os.remove(LEFT)
-    mark = os.path.join(STATE, "panel-style-set")
-    if os.path.exists(mark):
-        os.remove(mark)
+    for mark in ("panel-style-set", "panel-style-glass"):
+        if os.path.exists(os.path.join(STATE, mark)):
+            os.remove(os.path.join(STATE, mark))
+    plasma(TO_OUR_PARTS)
     plasma("for (const d of desktops()) { " + TO_THE_SKY + " }")
     return None  # and carry on: decide day or night now
 

@@ -7,7 +7,7 @@ import { BUTTONS, deskScript, restoreScript, STYLES } from "../server/desks.mjs"
 import { loadCatalogue } from "../server/catalogue.mjs";
 
 /** A Plasma of two screens that writes down which panels a script makes. */
-function shell(script) {
+function shell(script, knownWidgetTypes = ["com.tlonix.launcher", "com.tlonix.notices"]) {
   const made = [];
   let removed = 0;
   class Panel {
@@ -16,13 +16,13 @@ function shell(script) {
       made.push(this);
     }
     addWidget(name) {
-      const w = { name, config: {}, writeConfig: (k, v) => (w.config[k] = v) };
+      const w = { name, config: {}, writeConfig: (k, v) => (w.config[k] = v), reloadConfig() {} };
       this.widgets.push(w);
       return w;
     }
   }
   const loaded = [];
-  runInNewContext(script, { Panel, gridUnit: 18, screenCount: 2, print() {}, panels: () => [{ remove: () => removed++ }], getApiVersion: () => ({ loadSerializedLayout: (l) => loaded.push(l) }) });
+  runInNewContext(script, { Panel, gridUnit: 18, screenCount: 2, knownWidgetTypes, print() {}, panels: () => [{ remove: () => removed++ }], getApiVersion: () => ({ loadSerializedLayout: (l) => loaded.push(l) }) });
   return { made, removed, loaded };
 }
 
@@ -43,13 +43,18 @@ test("Tlonix's bar, a Mac's and Windows' taskbar are on every screen, a dock on 
     const { made, removed } = shell(deskScript(s));
     assert.equal(removed, 1);
     const names = made.flatMap((p) => p.widgets.map((w) => w.name.split(".").pop()));
-    for (const w of ["kickoff", "icontasks", "systemtray", "digitalclock"]) assert.ok(names.includes(w), `${s}: ${w}`);
+    for (const w of ["launcher", "icontasks", "systemtray", "digitalclock"]) assert.ok(names.includes(w), `${s}: ${w}`);
   }
 });
 
 test("the first screen's bar is sent there from another one, or Plasma takes it as there already", () => {
   for (const s of STYLES) assert.match(deskScript(s), /if\(s===0&&screenCount>1\)p\.screen=1;p\.screen=s/);
   for (const s of STYLES) assert.deepEqual(shell(deskScript(s)).made.map((p) => p.screen), s === "mac" ? [0, 1, 0] : [0, 1], s);
+});
+
+test("where Tlonix's launcher is not installed, the menu is Plasma's", () => {
+  const names = shell(deskScript("tlonix"), []).made.flatMap((p) => p.widgets.map((w) => w.name));
+  assert.ok(names.includes("org.kde.plasma.kickoff") && !names.includes("com.tlonix.launcher"));
 });
 
 test("undo loads the panels of before and leaves the desktops alone", () => {

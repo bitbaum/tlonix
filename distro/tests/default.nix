@@ -180,11 +180,12 @@ in
       {
         sky = "${packages.sky}/share/plasma/wallpapers/${packages.sky.pluginId}";
         look = packages.look;
+        desktop = packages.desktop;
         installer = packages.install-sky;
         guide = "${packages.guide}/lib/node_modules/tlonix-guide";
       }
       ''
-        own="$sky/metadata.json $sky/contents/ui $sky/contents/config $sky/contents/art/emblem.svg $look/bin $look/libexec $look/share $installer/bin"
+        own="$sky/metadata.json $sky/contents/ui $sky/contents/config $sky/contents/art/emblem.svg $look/bin $look/libexec $look/share $desktop/share/plasma/plasmoids $desktop/share/plasma/desktoptheme $desktop/lib/tlonix-osd $installer/bin"
 
         # Every address written anywhere in it, cut down to its host.
         grep -rhoE "https?://[^\"[:space:]<>]+" $own | sed -E "s|^(https?://[^/?]+).*|\1|" | sort -u > hosts
@@ -712,7 +713,20 @@ in
       '';
 }
 // lib.optionalAttrs (system == "x86_64-linux") {
-  desktop = pkgs.testers.runNixOSTest (import ./desktop.nix { inherit module packages; });
+  # `desktop.run` goes through every part and keeps the pictures, also of what
+  # went wrong; this is the judgement on it.
+  desktop =
+    let
+      run = pkgs.testers.runNixOSTest (import ./desktop.nix { inherit module packages; });
+    in
+    pkgs.runCommand "tlonix-desktop-judged" { passthru = { inherit run; }; } ''
+      if [ -s ${run}/failed.txt ]; then
+        echo "These parts of the desktop test failed:"
+        cat ${run}/failed.txt
+        exit 1
+      fi
+      ln -s ${run} $out
+    '';
   weight = pkgs.testers.runNixOSTest (import ./weight.nix { inherit module; });
   becomes = pkgs.testers.runNixOSTest (import ./becomes.nix { inherit nixpkgs self packages; });
 }

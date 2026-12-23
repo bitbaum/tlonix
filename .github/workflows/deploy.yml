@@ -1,13 +1,21 @@
 name: Deploy
 
-# Deploys run on the forge, not here: a merge to main is picked up by the
-# forge's deploy (bitbaum/forge-ops), which runs loki's deploy.sh for the
-# `tlonix` row in loki scripts/hetzner/apps.conf. This shim is the manual
-# fallback through loki's shared workflow, and it needs the repository secret
-# HETZNER_SSH_PRIVATE_KEY (loki docs/infrastructure/self-host-cd.md) before it
-# can run. Manual only, so a merge never starts a second deploy.
+# Deploys main through loki's shared workflow (deploy.sh for the `tlonix` row
+# in loki scripts/hetzner/apps.conf), with the repository secret
+# HETZNER_SSH_PRIVATE_KEY (loki docs/infrastructure/self-host-cd.md). It runs
+# by itself when CI finishes green on a push to main, and by hand.
 on:
   workflow_dispatch: {}
+  # The forge's hook used to start this, and stopped (tlonix.com sat at
+  # 2026-12-21 while 19 merges waited). GitHub is the deploy path again.
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+
+concurrency:
+  group: deploy-tlonix
+  cancel-in-progress: false
 
 permissions:
   contents: read
@@ -15,8 +23,10 @@ permissions:
 
 jobs:
   deploy:
+    if: github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
     uses: bitbaum/loki/.github/workflows/selfhost-deploy.yml@main
     with:
       app: tlonix
+      git-ref: ${{ github.event.workflow_run.head_sha || github.sha }}
     secrets:
       HETZNER_SSH_PRIVATE_KEY: ${{ secrets.HETZNER_SSH_PRIVATE_KEY }}

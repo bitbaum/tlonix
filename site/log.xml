@@ -18,6 +18,16 @@
         &lt;p&gt;Swipe down with three fingers and every window hides, on every screen; swipe down again and they come back. Swipe up to see the open windows. Both can be changed by hand, or by telling Virgil. And an update of ours is now a download of about 2 MB, not 204.&lt;/p&gt;</content>
   </entry>
   <entry>
+    <title>The rest of the desktop is ours now</title>
+    <link rel="alternate" type="text/html" href="https://tlonix.orangecat.ch/log.html#our-desktop"/>
+    <id>https://tlonix.orangecat.ch/log.html#our-desktop</id>
+    <published>2026-12-23T04:12:00Z</published>
+    <updated>2026-12-23T04:12:00Z</updated>
+    <content type="html">&lt;p&gt;The launcher is one line to type in, with your own row of programs. A sentence no program answers to goes to Virgil. Notices come as cards with their buttons, and can be quiet for an hour, until morning, or until you say so. Volume and brightness show as one line of glass.&lt;/p&gt;
+        &lt;p&gt;Leave the locked screen alone and it becomes the sky with the hour in front, with the next World every five minutes. For the first minute any key brings the desktop back without a password; after that it asks.&lt;/p&gt;
+        &lt;p&gt;All of this passed its tests in a virtual machine. It has not had days of use on a real computer yet. If you would rather have Plasma's own parts, &lt;code&gt;tlonix-look --leave&lt;/code&gt; puts them back.&lt;/p&gt;</content>
+  </entry>
+  <entry>
     <title>Virgil shows you where, and Tlonix keeps itself current</title>
     <link rel="alternate" type="text/html" href="https://tlonix.orangecat.ch/log.html#virgil-shows"/>
     <id>https://tlonix.orangecat.ch/log.html#virgil-shows</id>

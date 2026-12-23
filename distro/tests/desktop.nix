@@ -64,6 +64,17 @@
         done
       '';
 
+      # Programs with something to say; each stays for two minutes, or until it is answered.
+      environment.etc."tlonix-test/notice.sh".text = ''
+        what=$1
+        say() { exec notify-send -p -t 120000 "$@" >"/tmp/notice-$what"; }
+        case $what in
+          updates) say -h string:desktop-entry:tlonix-guide -a Virgil -i tlonix-virgil -A look=Look -A tonight=Tonight "Three updates are ready" "They were built and tried. Nothing changes until you say so." ;;
+          message) say -a Messages -i mail-message -A inline-reply=Reply "Ada" "Shall we walk along the lake at five?" ;;
+          battery) say -a Power -i battery-low -u critical "The battery is low" "About ten minutes are left." ;;
+        esac
+      '';
+
       environment.etc."tlonix-test/two-screens.sh".text = ''
         # With a home and a session of its own, beside alice's.
         export HOME=$(mktemp -d) XDG_RUNTIME_DIR=$(mktemp -d) WAYLAND_DISPLAY=two-screens QT_QPA_PLATFORM=wayland QT_FORCE_STDERR_LOGGING=1
@@ -92,6 +103,7 @@
       environment.systemPackages = [
         packages.install-sky
         pkgs.dotool
+        pkgs.libnotify # a program that has something to say, and waits for the answer
         # The World shown was reached through the door on another day (the second one of 1970).
         (pkgs.writeShellScriptBin "step-made-long-ago" ''
           busctl --user call org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell evaluateScript s \
@@ -135,6 +147,29 @@
     ''
       import os
       import re
+
+      from contextlib import contextmanager
+
+      # A part that fails is written down (failed.txt, beside the pictures) and
+      # the next one runs: one run tells everything that is wrong, and shows it.
+      # tests/default.nix judges. After six the machine is taken for broken.
+      failed: list[str] = []
+      one_subtest = subtest
+
+      @contextmanager
+      def every_subtest(name: str):
+          try:
+              with one_subtest(name):
+                  yield
+          except Exception as problem:
+              failed.append(name)
+              with open(os.path.join(os.environ.get("out", "."), "failed.txt"), "a") as f:
+                  f.write(f"{name}\n    {str(problem)[-600:]}\n")
+              if len(failed) >= 6:
+                  raise
+              machine.screenshot(f"failed-{len(failed)}")
+
+      subtest = every_subtest  # type: ignore
 
       machine.start()
 
@@ -210,9 +245,10 @@
           machine.succeed("test -s /run/current-system/sw/share/color-schemes/TlonixDay.colors")
           machine.succeed("test -s /run/current-system/sw/share/color-schemes/TlonixNight.colors")
 
-      with subtest("the panel is dark"):
+      with subtest("the panel is dark glass"):
           # A default of the machine's (/etc/xdg), not a line in alice's own file.
-          machine.succeed("${asAlice "kreadconfig6 --file plasmarc --group Theme --key name"} | grep -qx breeze-dark")
+          machine.succeed("${asAlice "kreadconfig6 --file plasmarc --group Theme --key name"} | grep -qx com.tlonix.glass")
+          machine.succeed("test -s /run/current-system/sw/share/plasma/desktoptheme/com.tlonix.glass/dialogs/background.svg")
           machine.fail("grep -q '^name=' /home/alice/.config/plasmarc")
 
       with subtest("the checks docs/install.md gives, typed as a person would type them"):
@@ -313,7 +349,12 @@
           machine.succeed("${asAlice "kreadconfig6 --file plasmashellrc --group Shell --key ShellPackage"} | grep -qx com.tlonix.shell")
           machine.succeed("command -v tlonix-music && test -s /run/current-system/sw/share/applications/tlonix-music.desktop")
           machine.succeed(f"test $(grep -c '^plugin=org.kde.panel$' {applets}) = 1")
-          for widget in ["kickoff", "icontasks", "systemtray", "digitalclock", "showdesktop"]:
+          # The launcher and the notices are Tlonix's own, and Plasma's are not beside them.
+          for widget in ["com.tlonix.launcher", "com.tlonix.notices"]:
+              machine.succeed(f"grep -q '^plugin={widget}$' {applets}")
+          for widget in ["kickoff", "notifications"]:
+              machine.fail(f"grep -q '^plugin=org.kde.plasma.{widget}$' {applets}")
+          for widget in ["icontasks", "systemtray", "digitalclock", "showdesktop"]:
               machine.succeed(f"grep -q '^plugin=org.kde.plasma.{widget}$' {applets}")
           machine.fail(f"grep -q '^plugin=org.kde.plasma.pager$' {applets}")
           machine.succeed(f"grep -q '^launchers=.*applications:tlonix-guide.desktop' {applets}")
@@ -326,20 +367,54 @@
           machine.send_key("meta_l")
           machine.sleep(6)
           machine.screenshot("start-launcher")
+          # What no program answers to is offered to Virgil.
+          machine.send_chars("make it cosy")
+          machine.sleep(5)
+          machine.screenshot("start-launcher-virgil")
           machine.send_key("esc")
-          machine.sleep(2)
-          machine.succeed("${asAlice "systemd-run --user --collect --unit=a-window dolphin"}")
+          machine.sleep(1)
+          # A few letters and Enter open a program.
+          machine.send_chars("dolph")
+          machine.sleep(5)
+          machine.screenshot("start-launcher-find")
+          machine.send_key("ret")
           machine.wait_until_succeeds("pgrep -u alice dolphin", timeout=60)
           machine.sleep(12)
           machine.screenshot("start-window-night")
           print(machine.succeed("${asAlice "tlonix-look --at 2026-12-20T12:00"}"))
           machine.sleep(8)
           machine.screenshot("start-window-day")
-          machine.succeed("${asAlice "systemctl --user stop a-window.service"}")
+          machine.succeed("pkill -u alice dolphin")
           machine.sleep(3)
           machine.screenshot("start-day")
           print(machine.succeed("${asAlice "tlonix-look"}"))
           machine.sleep(5)
+
+      with subtest("the notices: as they happen, answered by a hand, and kept"):
+          for what in ["updates", "message", "battery"]:
+              machine.succeed("${asAlice "systemd-run --user --collect --unit=notice-WHAT sh /etc/tlonix-test/notice.sh WHAT"}".replace("WHAT", what))
+              machine.sleep(1)
+          machine.sleep(4)
+          machine.screenshot("notices")
+          for what in ["message", "battery"]:
+              number = machine.succeed(f"head -1 /tmp/notice-{what}").strip()
+              machine.succeed("${asAlice "busctl --user call org.freedesktop.Notifications /org/freedesktop/Notifications org.freedesktop.Notifications CloseNotification u NUMBER"}".replace("NUMBER", number))
+          machine.sleep(3)
+          machine.screenshot("notices-one")
+          # "Look", the first word under the card that is left.
+          machine.succeed(f"(sleep 2; echo mouseto {913 / 1280:.4f} {139 / 800:.4f}; sleep 1; echo click left; sleep 1) | dotool >/dev/null 2>&1")
+          machine.wait_until_succeeds("grep -qx look /tmp/notice-updates", timeout=20)
+
+      with subtest("the on-screen displays: the volume, too loud, the light, and a word"):
+          for name, call in [("volume", "volumeChanged i 62"), ("volume-loud", "volumeChanged ii 130 150"), ("brightness", "brightnessChanged i 35"), ("words", "showText ss input-keyboard Deutsch")]:
+              machine.succeed("${asAlice "busctl --user call org.kde.plasmashell /org/kde/osdService org.kde.osdService CALL"}".replace("CALL", call))
+              machine.sleep(1)
+              machine.screenshot(f"osd-{name}")
+              machine.sleep(3)
+          # Plasma looked in Tlonix's folder first, and all of it loaded.
+          machine.succeed("tr '\\0' '\\n' </proc/$(pgrep -u alice plasmashell | head -1)/environ | grep -q '^QML2_IMPORT_PATH=.*/lib/tlonix-osd:'")
+          wrong = machine.succeed("journalctl -b --no-pager | grep -E '(com.tlonix.(launcher|notices|shell)|tlonix-osd).*(is not a type|is not installed|Cannot assign|Unable to assign|ReferenceError|TypeError)' || true")
+          assert wrong.strip() == "", wrong
 
       with subtest("with no graphics card the look is Still, and what that costs (printed, not judged)"):
           # The machine has no graphics card: the wallpaper sees that, says so, and shows one picture.
@@ -532,6 +607,9 @@
           )
           machine.wait_until_succeeds("grep -q '^ColorScheme=BreezeLight$' /home/alice/.config/kdeglobals", timeout=60)
           machine.wait_until_succeeds("grep -q '^name=default$' /home/alice/.config/plasmarc", timeout=60)
+          # The menu and the notifications are Plasma's own again.
+          machine.wait_until_succeeds("grep -q '^plugin=org.kde.plasma.kickoff$' /home/alice/.config/plasma-org.kde.plasma.desktop-appletsrc", timeout=60)
+          machine.fail("grep -q '^plugin=com.tlonix.launcher$' /home/alice/.config/plasma-org.kde.plasma.desktop-appletsrc")
           # It stays out: the timer's program now does nothing for this person.
           assert "nothing changed" in machine.succeed("${asAlice "tlonix-look"}")
           machine.succeed("grep -q '^ColorScheme=BreezeLight$' /home/alice/.config/kdeglobals")
@@ -574,6 +652,7 @@
               "grep -q '^wallpaperplugin=${id}$' /home/alice/.config/plasma-com.tlonix.shell-appletsrc", timeout=60
           )
           machine.wait_until_succeeds(f"grep -q '^ColorScheme={scheme}$' /home/alice/.config/kdeglobals", timeout=60)
+          machine.wait_until_succeeds("grep -q '^plugin=com.tlonix.launcher$' /home/alice/.config/plasma-com.tlonix.shell-appletsrc", timeout=60)
 
       # A folder of Plasma's that two packages install into is put together
       # out of links by NixOS, and Plasma refuses to load what a link leads
@@ -599,12 +678,21 @@
 
       with subtest("the screen locks with Tlonix's locked screen, and alice's password opens it"):
           session = machine.succeed("loginctl show-user alice -p Display --value").strip()
+          machine.succeed("${asAlice "kwriteconfig6 --file kscreenlockerrc --group Greeter --group LnF --group General --key worldMinutes 1"}")
           assert session, "alice has no graphical session"
           machine.succeed(f"loginctl lock-session {session}")
           machine.wait_until_succeeds(f"loginctl show-session {session} -p LockedHint --value | grep -qx yes", timeout=60)
           machine.wait_until_succeeds("pgrep -u alice -f kscreenlocker_greet", timeout=60)
           # Drawn without a graphics card, the lock screen takes a while.
           machine.sleep(20)
+          machine.screenshot("lock-screen-resting")
+          # Left alone, it goes on to the next World (here after one minute;
+          # five otherwise), and the desktop's own World is not touched.
+          before = machine.succeed("${asAlice "tlonix-sky"}")
+          machine.wait_until_succeeds("journalctl -b --no-pager | grep -q 'Tlonix idle screen: on to the next World'", timeout=150)
+          machine.sleep(8)
+          machine.screenshot("lock-screen-next-world")
+          assert machine.succeed("${asAlice "tlonix-sky"}") == before
           said = machine.succeed("journalctl -b --no-pager | grep -e 'falling back to built-in locker' -e 'Path traversal attempt' -e 'Failed to load lockscreen' || true")
           assert said.strip() == "", said
           # It is Tlonix's: the greeter was started here, for this lock, and
@@ -614,7 +702,6 @@
           assert stock == "0", f"the lock screen came from Plasma's shell ({stock} lines)"
           machine.succeed(f"ls -l /proc/{greeter}/cwd >/dev/null")
           print(machine.succeed(f"journalctl -b --no-pager _PID={greeter} | grep -i -e qml -e lockscreen | tail -20 | cut -c1-260 || true"))
-          machine.screenshot("lock-screen-resting")
           # A key first: the lock screen shows only the clock until then.
           machine.send_key("shift")
           machine.sleep(3)
@@ -624,6 +711,26 @@
           machine.wait_until_fails("pgrep -u alice -f kscreenlocker_greet", timeout=30)
           machine.sleep(3)
           machine.screenshot("unlocked")
+
+      with subtest("the idle screen comes by itself, and in its first minute any key brings the desktop back"):
+          # What the machine sets for everybody: after five minutes, with a minute's grace.
+          machine.succeed("${asAlice "kreadconfig6 --file kscreenlockerrc --group Daemon --key Timeout"} | grep -qx 5")
+          machine.succeed("${asAlice "kreadconfig6 --file kscreenlockerrc --group Daemon --key LockGrace"} | grep -qx 60")
+          machine.succeed("${asAlice "kreadconfig6 --file powerdevilrc --group AC --group Display --key TurnOffDisplayIdleTimeoutWhenLockedSec"} | grep -qx 600")
+          # For alice, here: after one minute.
+          def alice_locks(key, value, kind=""):
+              machine.succeed("${asAlice "kwriteconfig6 --file kscreenlockerrc --group Daemon --key KEY KIND VALUE"}".replace("KEY", key).replace("KIND", kind).replace("VALUE", value))
+              machine.succeed("${asAlice "busctl --user call org.kde.screensaver /ScreenSaver org.kde.screensaver configure"}")
+          alice_locks("Timeout", "1")
+          alice_locks("Autolock", "true", "--type bool")
+          machine.wait_until_succeeds("pgrep -u alice -f kscreenlocker_greet", timeout=150)
+          machine.sleep(15)
+          machine.screenshot("idle")
+          machine.send_key("shift")
+          machine.wait_until_fails("pgrep -u alice -f kscreenlocker_greet", timeout=15)
+          machine.sleep(2)
+          machine.screenshot("idle-back")
+          alice_locks("Autolock", "false", "--type bool")
 
       with subtest("the lock screen shows the sky, and offers no fingerprint where there is no reader"):
           machine.succeed("${asAlice "kreadconfig6 --file kscreenlockerrc --group Greeter --key WallpaperPlugin"} | grep -qx ${id}")

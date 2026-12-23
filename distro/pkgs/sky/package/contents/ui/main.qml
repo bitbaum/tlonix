@@ -28,6 +28,11 @@ WallpaperItem {
     // "Wish". Either way it is answered by writing the World after the one
     // shown, and that is what stays written.
     readonly property string world: String(root.configuration.World).trim()
+    // The locked screen, left alone, wanders from World to World. That is a
+    // visit, not a wish: nothing is written, and the desktop stays where it was.
+    property string visiting: ""
+    readonly property string placeName: sky.worldTitle
+    function wander() { if (root.placed) visiting = sky.next(); }
     readonly property string wish: root.configuration.Wish
     property bool up: false
     Component.onCompleted: { up = true; if (dayOver) Qt.callLater(go, "today"); }
@@ -102,7 +107,7 @@ WallpaperItem {
         lat: root.auto ? place.latitude : root.tenth(Math.max(-90, Math.min(90, root.configuration.Latitude)))
         lon: root.auto ? place.longitude : root.tenth(Math.max(-180, Math.min(180, root.configuration.Longitude)))
         weather: root.configuration.Weather && root.placed
-        world: root.world
+        world: root.visiting || root.world
         quality: root.configuration.Quality
         look: root.configuration.Look
         emblemOn: root.configuration.Emblem
