@@ -496,7 +496,7 @@ The Listening Room, when you play something:
 
 | Who | Calls | When | Sends | Off switch |
 | --- | --- | --- | --- | --- |
-| The Listening Room (`tlonix-music`) | `https://tlonix.com/audio/<recording>.mp3` | The first time a recording is played, or is next in a set; then it is kept in `~/.local/share/tlonix-music/recordings` | Which recording. Never what you typed or felt: words are read on the machine. | Do not open it. What is kept plays without a network. |
+| The Listening Room (`tlonix-music`) | `https://tlonix.com/audio/<recording>.mp3` | The first time a recording is played, or is next in a set; then it is kept in `~/.local/share/tlonix-music/recordings` | Which recording. Never what you typed or felt: words are read on the machine. | Do not open it. What is kept plays without a network. Tracks made there, your own files and what you record stay on the machine; what you save goes to Downloads. |
 
 Its window shows the website's music page from the machine's own disk, served
 on `127.0.0.1` to itself. A link to the website opens in your browser.

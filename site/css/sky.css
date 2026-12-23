@@ -198,6 +198,8 @@ html[data-world] body:has(.wstage) > .sky-label { display: none !important; }
 .wtools { display: flex; align-items: center; gap: 0.1rem; flex: none; margin-inline-start: 0.75rem; } /* "Now" never touches the eye */
 .wpill-slot { display: flex; }
 .wpill-slot .mpill { position: static; transform: none; margin: 0; box-shadow: none; border: 0; background: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+/* "Maintenant" is longer than "Now": the slider gives way, and its name is only read out */
+@media (max-width: 1520px) { .wtime input[type="range"] { width: 7rem; } .wtime label span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
 @media (max-width: 1180px) { .wtime .stage-when { display: none; } }
 
 /* ------------------------------------------------------------------ the phone: the World fills the screen; one sheet holds the rest */
