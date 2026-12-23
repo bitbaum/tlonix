@@ -14,6 +14,10 @@ const esc = (s) => String(s).replace(/[&<>"]/g, (ch) => ({ "&": "&amp;", "<": "&
 const LANG = document.documentElement.lang || "en";
 const t = langkit.createFormatter({ locale: LANG, messages: self.MSG });
 
+// music.html is an app, not a page of the site: <html data-app> has no header, menu, footer or Ask, and is entered and
+// left by a whole load. The desktop runs the same page in a window of its own (bitbaum/tlonix, music/).
+const APP = document.documentElement.dataset.app != null;
+
 const REPO = "https://github.com/bitbaum/tlonix";
 // Loki's feedback widget, off until a token is set here. Turning it on is the site's one request to another
 // origin, so the server's CSP must allow it first (script-src and connect-src https://loki.orangecat.ch,
@@ -100,6 +104,7 @@ const PLAYER = `<div class="player mini" data-player data-fc-avoid hidden>
 
 /* ------------------------------------------------------------------ the header, its menu, and the footer */
 (function chrome() {
+  if (APP) return;
   const cur = (href) => (href === here ? ' aria-current="page"' : "");
   const groups = MENU.map((g, i) => `<div class="mm-col" data-group="${i}"><span class="label">${esc(g.name)}</span><ul>${g.items.map((it) => `<li><a href="${it.href}"${cur(it.href)}><svg class="glyph" viewBox="0 0 20 20" aria-hidden="true">${GLYPH[it.g]}</svg><span><b>${esc(it.label)}</b><small>${esc(it.line)}</small></span></a></li>`).join("")}</ul></div>`).join("");
   document.body.insertAdjacentHTML("afterbegin", `
@@ -182,6 +187,7 @@ const PLAYER = `<div class="player mini" data-player data-fc-avoid hidden>
 /* ------------------------------------------------------------------ Ask and sign-up: mounted now, switched on when their endpoints exist */
 // FLAGS turns each on; ?preview=ask,signup shows them on one visit, for review.
 (function askAndSignup() {
+  if (APP) return;
   const preview = new URLSearchParams(location.search).get("preview")?.split(",") || [];
   const on = (k) => FLAGS[k] || preview.includes(k);
   document.body.insertAdjacentHTML("beforeend", '<div id="ask-root"></div>');
@@ -302,6 +308,7 @@ onPage(function quietImages() {
 
 /* ------------------------------------------------------------------ header, progress, section index */
 onPage(function scrolling(signal) {
+  if (APP) return;
   const header = $(".top"), progress = $(".progress"), index = $(".index");
   const sections = $$("main > section[data-index]");
   index.innerHTML = sections.map((s, i) => `<a href="#${s.id}"><span>${esc(s.dataset.index)}</span>${String(i + 1).padStart(2, "0")}</a>`).join("");
@@ -494,7 +501,7 @@ onPage(function film(signal) {
 // A same-site link fetches its page and swaps <main>, the title and the page's own scripts; the header, the footer,
 // the music and its controls are never torn down. Anything unexpected falls back to an ordinary page load.
 (function softNavigation() {
-  if (!window.fetch || !window.DOMParser || !history.pushState || location.protocol === "file:") return;
+  if (APP || !window.fetch || !window.DOMParser || !history.pushState || location.protocol === "file:") return;
   history.scrollRestoration = "manual";
   const live = document.createElement("p");
   live.className = "sr"; live.setAttribute("aria-live", "polite");
@@ -508,6 +515,7 @@ onPage(function film(signal) {
     if (!a || a.target && a.target !== "_self" || a.hasAttribute("download") || a.dataset.hard != null) return null;
     const u = new URL(a.href, location.href);
     if (u.origin !== location.origin || !/(\.html|\/)$/.test(u.pathname)) return null;
+    if (/\/music\.html$/.test(u.pathname)) return null; // the app has its own frame
     if (u.pathname === location.pathname && u.search === location.search) return null; // a jump within the page
     if (u.pathname.replace(/[^/]*$/, "") !== location.pathname.replace(/[^/]*$/, "")) return null; // another language
     return u;

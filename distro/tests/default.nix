@@ -183,6 +183,7 @@ in
         desktop = packages.desktop;
         installer = packages.install-sky;
         guide = "${packages.guide}/lib/node_modules/tlonix-guide";
+        music = "${packages.music}/share/tlonix-music";
       }
       ''
         own="$sky/metadata.json $sky/contents/ui $sky/contents/config $sky/contents/art/emblem.svg $look/bin $look/libexec $look/share $desktop/share/plasma/plasmoids $desktop/share/plasma/desktoptheme $desktop/lib/tlonix-osd $installer/bin"
@@ -232,6 +233,13 @@ in
         grep -q 'if (!key || !this.model) return' $guide/server/model/anthropic.mjs
         grep -q 'if (!this.model || (!key && !LOOPBACK.test(this.url)))' $guide/server/model/openai-compat.mjs
 
+        # The Listening Room: its own page on 127.0.0.1, and a recording from
+        # the website the first time it is played.
+        grep -rhoE "https?://[^\"[:space:]<>\`'{$]+" $music | sed -E "s|^(https?://[^/?]+).*|\1|" | LC_ALL=C sort -u > music-hosts
+        cat music-hosts
+        printf '%s\n' "http://127.0.0.1:" "https://tlonix.com" > music-expected
+        diff music-expected music-hosts
+
         {
           echo "Addresses written in what Tlonix installs of its own:"
           sed "s/^/  /" hosts
@@ -239,6 +247,8 @@ in
           cat calls
           echo "Addresses in Virgil, the guide (127.0.0.1 is this machine):"
           sed "s/^/  /" guide-hosts
+          echo "Addresses in the Listening Room:"
+          sed "s/^/  /" music-hosts
         } > $out
       '';
 

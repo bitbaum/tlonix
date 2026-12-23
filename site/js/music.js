@@ -3,12 +3,15 @@
 // the day, the filters and the player are @bitbaum/soundkit (js/vendor/soundkit.js). This file owns what a person
 // sees, and the odds: the hour, the weather over the visitor's sky, the season and the World on screen tilt the draw
 // toward a mood. Licences and sources: audio/CREDITS.txt (written from the catalogue) and every page's footer.
-// what a mood, a genre or a region is called on the page (the names in data/music.json are the data's)
+// what a mood, a feeling, a genre, a region or an instrument is called on the page (the names in data/music.json are the data's)
 const MUSIC_WORD = { Night: t("Night"), Rain: t("Rain"), Morning: t("Morning"), Deep: t("Deep"), Classical: t("Classical"), Ambient: t("Ambient"),
-  Piano: t("Piano"), Jazz: t("Jazz"), Electronic: t("Electronic"), "Early music": t("Early music"), World: t("World"),
+  Piano: t("Piano"), Opera: t("Opera"), Choral: t("Choral"), Electronic: t("Electronic"), "Early music": t("Early music"), World: t("World"),
   Europe: t("Europe"), "Eastern Europe": t("Eastern Europe"), Caucasus: t("Caucasus"), "Middle East": t("Middle East"), "North Africa": t("North Africa"),
   "Sub-Saharan Africa": t("Sub-Saharan Africa"), "Central Asia": t("Central Asia"), "South Asia": t("South Asia"), "East Asia": t("East Asia"),
-  "Southeast Asia": t("Southeast Asia"), "North America": t("North America"), "Latin America": t("Latin America"), Caribbean: t("Caribbean"), Oceania: t("Oceania") };
+  "Southeast Asia": t("Southeast Asia"), "North America": t("North America"), "Latin America": t("Latin America"), Caribbean: t("Caribbean"), Oceania: t("Oceania"),
+  Passionate: t("Passionate"), Psychedelic: t("Psychedelic"), Dreamlike: t("Dreamlike"), Melancholic: t("Melancholic"), Tender: t("Tender"), Serene: t("Serene"), Sacred: t("Sacred"), Vast: t("Vast"), Dark: t("Dark"), Playful: t("Playful"),
+  Medieval: t("Medieval"), Renaissance: t("Renaissance"), Baroque: t("Baroque"), Romantic: t("Romantic"), Modern: t("Modern"), Contemporary: t("Contemporary"), Traditional: t("Traditional"),
+  piano: t("piano"), synthesizer: t("synthesizer"), orchestra: t("orchestra"), choir: t("choir"), "string orchestra": t("string orchestra"), "string quartet": t("string quartet"), cello: t("cello"), voice: t("voice"), harp: t("harp"), "wind band": t("wind band"), guqin: t("guqin"), erhu: t("erhu"), duduk: t("duduk"), viola: t("viola"), "bamboo flute": t("bamboo flute"), violin: t("violin"), sarod: t("sarod"), sitar: t("sitar"), veena: t("veena"), gamelan: t("gamelan"), "bamboo xylophone": t("bamboo xylophone"), setar: t("setar"), "low whistle": t("low whistle"), qin: t("qin"), shakuhachi: t("shakuhachi"), koto: t("koto"), kora: t("kora") };
 // what each World asks of the music (after the "music" words in its manifest, worlds/<id>/manifest.json):
 // the moods it favours and the genres it favours
 const WORLD_MUSIC = {
@@ -126,7 +129,7 @@ const WORLD_MUSIC = {
   }
   // the listener's narrowing, in words: "Night, East Asia" or "Surprise me"
   function summary(sel) {
-    const parts = [...(sel.mood || []), ...(sel.region || []), ...(sel.genre || [])].map(word);
+    const parts = [...(sel.vibe || []), ...(sel.mood || []), ...(sel.region || []), ...(sel.genre || [])].map(word);
     if (sel.instrumental?.length) parts.push(t("Instrumental only"));
     return parts.length ? parts.join(", ") : t("Surprise me");
   }
@@ -245,7 +248,7 @@ const WORLD_MUSIC = {
     if (count) count.textContent = String(cat.tracks.length);
     if (list) list.innerHTML = cat.tracks.map((tk) => `<li>${esc(tk.title)}, ${esc(tk.composer)}${tk.performer ? `; ${esc(t("played by {name}", { name: tk.performer }))}` : ""}; ${licence(tk)}, <a href="${esc(tk.source)}">${esc(t("source"))}</a></li>`).join("");
     const group = (f, label, values) => values.length > 1 ? `<div class="ml-fgroup" role="group" aria-label="${esc(label)}"><span class="label">${esc(label)}</span>${values.map((v) => `<button type="button" class="chip" data-f="${f}" data-v="${esc(v)}" aria-pressed="false">${esc(word(v))}</button>`).join("")}</div>` : "";
-    filters.innerHTML = group("mood", t("Mood"), used.moods) + group("region", t("Region"), used.regions) + group("genre", t("Genre"), used.genres)
+    filters.innerHTML = group("vibe", t("Feeling"), used.vibes) + group("mood", t("Mood"), used.moods) + group("region", t("Region"), used.regions) + group("genre", t("Genre"), used.genres)
       + `<div class="ml-fgroup">${cat.tracks.some((x) => x.vocals) ? `<button type="button" class="chip" data-f="instrumental" data-v="1" aria-pressed="false">${esc(t("Instrumental only"))}</button>` : ""}<button type="button" class="chip ml-surprise" aria-pressed="false">${esc(t("Surprise me"))}</button></div>`;
     $(".ml-list", lib).innerHTML = used.moods.map((m) => {
       const items = cat.tracks.filter((tk) => tk.mood === m);
@@ -283,6 +286,7 @@ const WORLD_MUSIC = {
       navigator.mediaSession.setActionHandler("play", () => P.play());
       navigator.mediaSession.setActionHandler("pause", () => audio.pause());
       navigator.mediaSession.setActionHandler("nexttrack", () => P.next(true));
+      navigator.mediaSession.setActionHandler("previoustrack", () => P.previous());
       try { navigator.mediaSession.setActionHandler("seekto", (d) => seek(d.seekTime)); } catch { /* older browsers */ }
     }
     addEventListener("pagehide", () => P.save());
@@ -302,5 +306,7 @@ const WORLD_MUSIC = {
   Promise.all([
     import(new URL("js/vendor/soundkit.js", document.baseURI).href),
     fetch(new URL("data/music.json", document.baseURI)).then((r) => { if (!r.ok) throw new Error(`data/music.json: ${r.status}`); return r.json(); }),
-  ]).then(([kit, data]) => { sk = kit; cat = sk.defineCatalogue(data); start(); }).catch((e) => window.reportError?.(e));
+    // the measurements make sets and likeness better; the music plays without them
+    fetch(new URL("data/music-sound.json", document.baseURI)).then((r) => r.ok ? r.json() : null).catch(() => null),
+  ]).then(([kit, data, sound]) => { sk = kit; cat = sk.defineCatalogue(data); if (sound) cat = sk.withSound(cat, sound.tracks); start(); }).catch((e) => window.reportError?.(e));
 })();

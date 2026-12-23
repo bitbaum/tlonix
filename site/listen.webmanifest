@@ -1,0 +1,16 @@
+{
+  "name": "Listening Room",
+  "short_name": "Listening",
+  "description": "Say what you feel and hear it: free recordings, sets made from your words, two decks.",
+  "id": "music.html",
+  "start_url": "music.html",
+  "scope": ".",
+  "display": "standalone",
+  "background_color": "#040405",
+  "theme_color": "#040405",
+  "categories": ["music"],
+  "icons": [
+    { "src": "img/brand/favicon.svg", "sizes": "any", "type": "image/svg+xml" },
+    { "src": "img/brand/apple-touch-icon.png", "sizes": "180x180", "type": "image/png" }
+  ]
+}

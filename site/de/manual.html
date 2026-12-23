@@ -97,7 +97,7 @@
   <p>Ab- und wieder anmelden.</p>
   <h3>Nur der Himmel, auf jedem Plasma-6-Desktop mit Nix</h3>
 <pre><span class="p">$ </span>nix run github:bitbaum/tlonix#install-sky</pre>
-  <p>Er macht zwei Netzwerkaufrufe, jeden mit einer Einstellung zum Abschalten: seine stündlichen Updates und das Wetter, von <code>api.open-meteo.com</code>, für deinen Ort auf 0,1° gerundet. Der Himmel braucht eine Grafikkarte mit Beschleunigung: Wird er stattdessen vom Prozessor gezeichnet, kostet er 1,6 bis 2,8 Prozessorkerne. Was er auf einer Grafikkarte kostet, ist noch nicht gemessen.</p>
+  <p>Es macht zwei Netzaufrufe, jeder mit einer Einstellung zum Abschalten: die stündlichen Updates und das Wetter von <code>api.open-meteo.com</code>, für deinen Ort, auf 0,1° gerundet. Der Himmel braucht eine Grafikkarte mit Beschleunigung: Zeichnet ihn der Prozessor, kostet er 1,6 bis 2,8 Prozessorkerne. Was er auf einer Grafikkarte kostet, ist noch nicht gemessen.</p>
   <p>Wie du jede Behauptung prüfst und wie du sie rückgängig machst: <a href="https://github.com/bitbaum/tlonix/blob/main/docs/install.md">docs/install.md</a>.</p>
   <h3>Ändere irgendetwas, dann baue neu</h3>
 <pre><span class="c"># /etc/nixos/configuration.nix</span>
@@ -414,7 +414,7 @@ nix.extraOptions = "builders-use-substitutes = true";</pre>
         <details><summary>Warum «Reinkarnation»?</summary>
           <div><p>Weil ein Laptop ein Körper ist und die Konfiguration der Rest. Verlier den Körper, nimm einen neuen, und er wacht als er selbst auf: die Konfiguration aus dem flake, verschlüsselte Geheimnisse und ein verschlüsseltes Backup deiner Dateien, gespeichert, wo du entscheidest. Aus dem flake neu zu bauen funktioniert heute, im Prinzip; Geheimnisse und Backup sind geplant.</p></div></details>
         <details><summary>Woher hat die Website ihre Schriften, ihren Himmel und ihre Musik?</summary>
-          <div><p>Von sich selbst. Drei offene Schriften, ein Skript, das den Himmel aus deiner Uhr und deiner Zeitzone berechnet, das Wetter von ihrem eigenen Server und 73 Aufnahmen, die nur spielen, wenn du auf Play drückst. Keine Anfragen an Dritte, keine Tracker, keine Cookies. Die Website hält sich an das, was sie sagt.</p></div></details>
+          <div><p>Von sich selbst. Drei offene Schriften, ein Skript, das den Himmel aus deiner Uhr und Zeitzone berechnet, das Wetter vom eigenen Server und 111 Aufnahmen, die nur spielen, wenn du auf Abspielen drückst. Keine Anfragen an Dritte, keine Tracker, keine Cookies. Die Seite hält sich an das, was sie sagt.</p></div></details>
         <details><summary>Wer baut es?</summary>
           <div><p>Eine Person, wobei KI-Agenten einen Grossteil der Arbeit auf dem Referenz-Laptop machen, genau so, wie es der Guide tun wird. Jede Entscheidung ist mit Datum und Urheber aufgeschrieben.</p></div></details>
       </div>
@@ -431,7 +431,7 @@ nix.extraOptions = "builders-use-substitutes = true";</pre>
     <dt>js/sky.js</dt><dd>der echte Himmel, mit benannten Figuren und Molekülen</dd>
     <dt>js/bio.js</dt><dd>die Zeichnungen: Knochen, Chrom und Silizium, in deinem Browser gezeichnet</dd>
     <dt>js/demos.js</dt><dd>die Generationen und der Guide, simuliert</dd>
-    <dt>js/music.js</dt><dd>73 Aufnahmen in vier Stimmungen (Nacht, Morgen, Regen, Tief), jeden Tag in anderer Reihenfolge, nur auf Wunsch; Nachweise in <code>audio/CREDITS.txt</code></dd>
+    <dt>js/music.js</dt><dd>111 Aufnahmen, nach Gefühl und Stimmung, jeden Tag in anderer Reihenfolge, nur auf Wunsch; Nachweise in <code>audio/CREDITS.txt</code></dd>
     <dt>img/sky/</dt><dd>Standbilder, gerendert mit dem eigenen Vorschauwerkzeug des Hintergrundbilds</dd>
     <dt>scripts/check-assets.mjs</dt><dd>schlägt fehl, wenn irgendeine Seite auf eine Datei oder einen Anker zeigt, der nicht da ist</dd>
   </dl>
