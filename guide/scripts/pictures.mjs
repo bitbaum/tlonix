@@ -91,7 +91,7 @@ let scenario = { welcome: false, offers: [], card: { items: [], sentence: "" }, 
 const listeners = new Set();
 
 const routes = {
-  "GET /api/catalogue": () => ({ groups: catalogue.groups, places: catalogue.places, settings: publicView(catalogue), moods: publicMoods(moods), voice: true, model: scenario.model, models: MODELS, playing: scenario.playing || { playing: false }, canTurnOnLocal: false, welcome: scenario.welcome }),
+  "GET /api/catalogue": () => ({ groups: catalogue.groups, places: catalogue.places, settings: publicView(catalogue), moods: publicMoods(moods), voice: true, model: scenario.model, models: MODELS, playing: scenario.playing || { playing: false }, canTurnOnLocal: false, welcome: scenario.welcome, hints: [], listenShortcut: "Meta+Alt+Space", typeShortcut: "Meta+Space" }),
   "GET /api/offers": () => ({ offers: scenario.offers }),
   "GET /api/apps": (req, res, u) => {
     const q = u.searchParams.get("q");
@@ -133,7 +133,15 @@ const routes = {
     res.end();
   },
 };
-for (const path of ["/api/warm", "/api/preview", "/api/keep", "/api/undo", "/api/hide", "/api/open-screen", "/api/window", "/api/pin", "/api/stop", "/api/welcome/dismiss", "/api/system/cancel", "/api/system/approve"]) routes[`POST ${path}`] = () => ({});
+for (const path of ["/api/warm", "/api/preview", "/api/keep", "/api/undo", "/api/hide", "/api/open-screen", "/api/window", "/api/pin", "/api/stop", "/api/welcome/dismiss", "/api/system/cancel", "/api/system/approve", "/api/listen"]) routes[`POST ${path}`] = () => ({});
+routes["POST /api/listen/taken"] = () => ({ listen: false });
+routes["POST /api/decide"] = async (req) => {
+  const { text } = await readJson(req);
+  if (/soundcloud/i.test(text) && /download|get|install/i.test(text)) {
+    return { kind: "ask", line: "Asking how you want SoundCloud.", question: "SoundCloud can be had in more than one way. Which do you want?", options: [{ id: "soundcloud", label: "SoundCloud", say: "Add SoundCloud", kind: "web" }, { id: "nuclear", label: "Nuclear", say: "Install Nuclear", kind: "install" }, { id: "something-else", label: "Something else", say: "another way", kind: "other" }] };
+  }
+  return { kind: "pass", line: "" };
+};
 
 // ── Chrome, over its DevTools socket ────────────────────────────────────────
 async function chrome() {
@@ -195,6 +203,7 @@ const enter = async (c) => {
 
 const STATES = [
   { name: "01-idle", idle: true },
+  { name: "01b-ask-soundcloud", do: [type("download SoundCloud"), enter], wait: 600 },
   { name: "02-first-time", set: { welcome: true } },
   { name: "03-offer", set: { offers: [{ id: "failed:cups.service", text: "cups failed to start.", ask: "The unit cups.service failed. Find out why and propose a fix." }] } },
   { name: "04-typing", do: [type("brightness")] },

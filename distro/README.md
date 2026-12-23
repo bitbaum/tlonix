@@ -177,11 +177,13 @@ only.
 | `tlonix.updates.claudeCode` | `true` | `pkgs.claude-code` is Anthropic's newest release, which Tlonix carries and moves every two hours, not the older one in NixOS. Installed only if you install it. |
 | `tlonix.guide.enable` | `tlonix.look.enable` | Virgil. `false` removes him: no service, no window, no shortcut. |
 | `tlonix.guide.standardApps` | `true` | bitbaum's own apps (Loki, OrangeCat, Heidi and the others) in each person's menu, once. Web apps: nothing is downloaded until one is opened; one that is removed stays removed. |
-| `tlonix.guide.shortcut` | `"Meta+Space"` | The keys that open and close his window. |
+| `tlonix.guide.shortcut` | `"Meta+Space"` | The keys that open and close his window for typing. |
+| `tlonix.guide.listenShortcut` | `"Meta+Alt+Space"` | The keys that open Virgil already listening, so you can speak. |
 | `tlonix.guide.provider.kind` | `"auto"` | Who answers wishes he cannot place by name: the local model, else your own key, else your own Claude Code, else none (with a button to turn the local model on). Or name one: `ollama`, `api-key`, `claude-cli`, `none`. |
 | `tlonix.guide.provider.model` | `null` | The model your own key or Claude Code should use. |
 | `tlonix.guide.provider.command` | `null` | Your own Claude Code (`"claude"`), if Virgil may use it. |
-| `tlonix.guide.voice.enable` | `false` | Speak to him. whisper.cpp turns speech into text on the machine; the speech model (148 MB) is downloaded once, at build time. |
+| `tlonix.guide.voice.enable` | `true` | Speak to him. whisper.cpp turns speech into text on the machine; the speech model (148 MB) is downloaded once, at build time. `false` turns speaking off. |
+| `tlonix.guide.voice.cloud.enable` | `false` | Optional cloud transcription, with your own key in `voice.cloud.keyFile`. Off: nothing leaves the computer. |
 | `tlonix.guide.voice.language` | the system language's code (`"de"` for `de_CH.UTF-8`) | The language he listens for. `"en"` uses whisper.cpp's English model, anything else its multilingual one (also 148 MB); `"auto"` hears which language it is, a second or more slower and less sure on a short sentence. On the same laptop a German sentence of four seconds took 2.1 to 2.8 s with `"de"` and 3.6 to 5.1 s with `"auto"`, in 305 MB of memory. |
 | `tlonix.guide.flake.dir`, `.host` | `"/etc/nixos"`, `"tlonix"` | The machine's flake, for system changes. |
 | `tlonix.guide.systemSettings` | `null` (the template: `./tlonix.json`) | The file in the flake where Virgil writes, after approval, apps, the local model, the system language and the battery's charge limit. Read by the module: `packages` go into the system, `ai.local` sets `tlonix.ai.local.enable`, `language` sets `i18n.defaultLocale`, and `chargeLimit` becomes a service that writes the limit to the battery at every boot. |
