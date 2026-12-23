@@ -116,6 +116,10 @@ jobs:
       - name: Build the wallpaper, its archive, the installer and the look
         run: nix build .#sky .#sky-plasmoid .#install-sky .#look .#music --no-link --print-out-paths -L
 
+      - name: Check the `tlonix` command
+        if: matrix.system == 'x86_64-linux'
+        run: nix build .#checks.x86_64-linux.cli -L --print-out-paths | xargs cat
+
       - name: Check the installer, the sun, the options, the ledger and the drawing
         run: |
           set -euo pipefail
@@ -130,6 +134,9 @@ jobs:
             ".#checks.${{ matrix.system }}.desks" \
             ".#checks.${{ matrix.system }}.travel" \
             ".#checks.${{ matrix.system }}.preview" --no-link
+          # The `tlonix` command builds on both kinds of computer; its check is
+          # defined for x86_64-linux only, as the desktop tests are.
+          nix build .#cli -L --no-link
           nix build ".#checks.${{ matrix.system }}.preview" -o preview
           nix build ".#checks.${{ matrix.system }}.travel" -o travel
           nix build .#sky-plasmoid -o plasmoid
