@@ -4003,6 +4003,1032 @@
     "lufs": -20,
     "truePeak": -1.9
    }
+  },
+  {
+   "id": "beethoven-symphony-5-allegro",
+   "title": "Symphony No. 5: first movement (\"Fate\")",
+   "work": "Symphony No. 5 in C minor, Op. 67: I. Allegro con brio",
+   "composer": "Ludwig van Beethoven",
+   "performer": "Skidmore College Orchestra",
+   "licence": {
+    "id": "Public domain",
+    "url": "https://creativecommons.org/publicdomain/mark/1.0/",
+    "basis": "recording: PD-author, Musopen; composition: PD-old"
+   },
+   "source": "https://commons.wikimedia.org/wiki/File:Ludwig_van_Beethoven_-_symphony_no._5_in_c_minor,_op._67_-_i._allegro_con_brio.ogg",
+   "checked": "2026-12-23",
+   "seconds": 399,
+   "mood": "Deep",
+   "vibes": [
+    "Passionate",
+    "Dark",
+    "Vast"
+   ],
+   "genres": [
+    "Classical"
+   ],
+   "region": "Europe",
+   "era": "Classical",
+   "instruments": [
+    "orchestra"
+   ],
+   "vocals": false,
+   "loudness": {
+    "lufs": -20,
+    "truePeak": -2
+   },
+   "notes": [
+    "Performed by Skidmore College Orchestra",
+    "Licence: Public domain (recording: PD-author, Musopen; composition: PD-old)",
+    "Cut: the first playing of the exposition (0:00-1:42) is left out, so it starts at the composer's own repeat, with the same opening motif, and runs to the end",
+    "1.4 s of silence added in front, so the fade-in does not soften the opening motif"
+   ]
+  },
+  {
+   "id": "beethoven-moonlight-adagio",
+   "title": "Moonlight Sonata: first movement",
+   "work": "Piano Sonata No. 14 in C-sharp minor, Op. 27 No. 2 (\"Moonlight\"): I. Adagio sostenuto",
+   "composer": "Ludwig van Beethoven",
+   "performer": "Paul Pitman",
+   "licence": {
+    "id": "Public domain",
+    "url": "https://creativecommons.org/publicdomain/mark/1.0/",
+    "basis": "recording: PD-author, Musopen; composition: PD-old"
+   },
+   "source": "https://commons.wikimedia.org/wiki/File:Ludwig_van_Beethoven_-_sonata_no._14_in_c_sharp_minor_'moonlight',_op._27_no._2_-_i._adagio_sostenuto.ogg",
+   "checked": "2026-12-23",
+   "seconds": 331,
+   "mood": "Night",
+   "vibes": [
+    "Melancholic",
+    "Dreamlike",
+    "Dark"
+   ],
+   "genres": [
+    "Piano",
+    "Classical"
+   ],
+   "region": "Europe",
+   "era": "Classical",
+   "instruments": [
+    "piano"
+   ],
+   "vocals": false,
+   "loudness": {
+    "lufs": -20,
+    "truePeak": -2.1
+   },
+   "notes": [
+    "Performed by Paul Pitman",
+    "Licence: Public domain (recording: PD-author, Musopen; composition: PD-old)"
+   ]
+  },
+  {
+   "id": "beethoven-fur-elise",
+   "title": "Für Elise",
+   "work": "Bagatelle No. 25 in A minor, WoO 59 (\"Für Elise\")",
+   "composer": "Ludwig van Beethoven",
+   "performer": "eldüendesüarez",
+   "licence": {
+    "id": "CC BY-SA 4.0",
+    "url": "https://creativecommons.org/licenses/by-sa/4.0/"
+   },
+   "source": "https://commons.wikimedia.org/wiki/File:Beethoven_-_Fuer_Elise_(Piano_Performance_by_eldüendesüarez).wav",
+   "checked": "2026-12-23",
+   "seconds": 174,
+   "mood": "Night",
+   "vibes": [
+    "Melancholic",
+    "Tender"
+   ],
+   "genres": [
+    "Piano",
+    "Classical"
+   ],
+   "region": "Europe",
+   "era": "Classical",
+   "instruments": [
+    "piano"
+   ],
+   "vocals": false,
+   "loudness": {
+    "lufs": -20.1,
+    "truePeak": -2
+   },
+   "notes": [
+    "Performed by eldüendesüarez",
+    "Licence: CC BY-SA 4.0"
+   ]
+  },
+  {
+   "id": "beethoven-ode-to-joy",
+   "title": "Ode to Joy (Anthem of Europe)",
+   "work": "Symphony No. 9 in D minor, Op. 125: \"Ode to Joy\" theme, as the Anthem of Europe",
+   "composer": "Ludwig van Beethoven",
+   "performer": "United States Navy Band",
+   "licence": {
+    "id": "Public domain",
+    "url": "https://creativecommons.org/publicdomain/mark/1.0/",
+    "basis": "performance and recording: work of the United States Navy Band, a US government work; composition: PD-old"
+   },
+   "source": "https://commons.wikimedia.org/wiki/File:European_continental_anthem,_performed_by_the_United_States_Navy_Band.wav",
+   "checked": "2026-12-23",
+   "seconds": 115,
+   "mood": "Morning",
+   "vibes": [
+    "Vast",
+    "Serene"
+   ],
+   "genres": [
+    "Classical"
+   ],
+   "region": "Europe",
+   "era": "Classical",
+   "instruments": [
+    "wind band"
+   ],
+   "vocals": false,
+   "loudness": {
+    "lufs": -20,
+    "truePeak": -5
+   },
+   "notes": [
+    "Performed by United States Navy Band",
+    "Licence: Public domain (performance and recording: work of the United States Navy Band, a US government work; composition: PD-old)",
+    "Arrangement for band, long version with introduction; the arranger is not named on the page"
+   ]
+  },
+  {
+   "id": "bach-jesu-joy",
+   "title": "Jesu, Joy of Man's Desiring",
+   "work": "Cantata \"Herz und Mund und Tat und Leben\", BWV 147: chorale \"Jesus bleibet meine Freude\"",
+   "composer": "J. S. Bach",
+   "performer": "Orchestra Gli Armonici",
+   "licence": {
+    "id": "CC0",
+    "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+   },
+   "source": "https://commons.wikimedia.org/wiki/File:Bach,_BWV_147,_10._Jesus_bleibet_meine_Freude.ogg",
+   "checked": "2026-12-23",
+   "seconds": 191,
+   "mood": "Morning",
+   "vibes": [
+    "Serene",
+    "Sacred",
+    "Tender"
+   ],
+   "genres": [
+    "Classical",
+    "Choral"
+   ],
+   "region": "Europe",
+   "era": "Baroque",
+   "instruments": [
+    "choir",
+    "orchestra"
+   ],
+   "vocals": true,
+   "loudness": {
+    "lufs": -20,
+    "truePeak": -4.2
+   },
+   "notes": [
+    "Performed by Orchestra Gli Armonici",
+    "Licence: CC0",
+    "Applause after the music cut"
+   ]
+  },
+  {
+   "id": "bach-toccata-d-minor",
+   "title": "Toccata in D minor (organ)",
+   "work": "Toccata and Fugue in D minor, BWV 565: Toccata",
+   "composer": "J. S. Bach",
+   "performer": "Kevin MacLeod",
+   "licence": {
+    "id": "CC BY 4.0",
+    "url": "https://creativecommons.org/licenses/by/4.0/"
+   },
+   "source": "https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100350",
+   "checked": "2026-12-23",
+   "seconds": 144,
+   "mood": "Deep",
+   "vibes": [
+    "Dark",
+    "Vast",
+    "Sacred"
+   ],
+   "genres": [
+    "Classical"
+   ],
+   "region": "Europe",
+   "era": "Baroque",
+   "instruments": [
+    "organ"
+   ],
+   "vocals": false,
+   "loudness": {
+    "lufs": -20.2,
+    "truePeak": -3.8
+   },
+   "notes": [
+    "Performed by Kevin MacLeod",
+    "Licence: CC BY 4.0",
+    "The toccata only: cut at 2:22, where the fugue begins",
+    "1.4 s of silence added in front, so the fade-in does not soften the opening"
+   ]
+  },
+  {
+   "id": "pachelbel-canon",
+   "title": "Canon in D",
+   "work": "Canon in D major, P. 37",
+   "composer": "Johann Pachelbel",
+   "performer": "United States Air Force Band, Strolling Strings",
+   "licence": {
+    "id": "Public domain",
+    "url": "https://creativecommons.org/publicdomain/mark/1.0/",
+    "basis": "performance and recording: work of the United States Air Force Band, a US government work; arrangement (Frank Hudson) likewise; composition: PD-old"
+   },
+   "source": "https://commons.wikimedia.org/wiki/File:Canon_(2004)_-_Strolling_Strings_-_United_States_Air_Force_Band.mp3",
+   "checked": "2026-12-23",
+   "seconds": 222,
+   "mood": "Morning",
+   "vibes": [
+    "Serene",
+    "Tender"
+   ],
+   "genres": [
+    "Classical"
+   ],
+   "region": "Europe",
+   "era": "Baroque",
+   "instruments": [
+    "string orchestra"
+   ],
+   "vocals": false,
+   "loudness": {
+    "lufs": -20,
+    "truePeak": -7.3
+   },
+   "notes": [
+    "Performed by United States Air Force Band, Strolling Strings",
+    "Licence: Public domain (performance and recording: work of the United States Air Force Band, a US government work; arrangement (Frank Hudson) likewise; composition: PD-old)",
+    "Arrangement: Frank Hudson",
+    "From \"The Strolling Strings 50th Anniversary\", 2004"
+   ]
+  },
+  {
+   "id": "vivaldi-winter-allegro",
+   "title": "The Four Seasons, Winter: first movement",
+   "work": "Violin Concerto in F minor, RV 297 (\"Winter\"): I. Allegro non molto",
+   "composer": "Antonio Vivaldi",
+   "performer": "United States Air Force Band, Air Force Strings; Jessica Dan, violin",
+   "licence": {
+    "id": "Public domain",
+    "url": "https://creativecommons.org/publicdomain/mark/1.0/",
+    "basis": "performance and recording: work of the United States Air Force Band, a US government work; composition: PD-old"
+   },
+   "source": "https://commons.wikimedia.org/wiki/File:Vivaldi_-_Four_Seasons_4_Winter_Air_Force_Strings_-_United_States_Air_Force_Band.mp3",
+   "checked": "2026-12-23",
+   "seconds": 191,
+   "mood": "Rain",
+   "vibes": [
+    "Passionate",
+    "Dark"
+   ],
+   "genres": [
+    "Classical"
+   ],
+   "region": "Europe",
+   "era": "Baroque",
+   "instruments": [
+    "violin",
+    "string orchestra"
+   ],
+   "vocals": false,
+   "loudness": {
+    "lufs": -20,
+    "truePeak": -1.9
+   },
+   "notes": [
+    "Performed by United States Air Force Band, Air Force Strings; Jessica Dan, violin",
+    "Licence: Public domain (performance and recording: work of the United States Air Force Band, a US government work; composition: PD-old)",
+    "From \"Wintertime\", 1999"
+   ]
+  },
+  {
+   "id": "vivaldi-winter-largo",
+   "title": "The Four Seasons, Winter: Largo",
+   "work": "Violin Concerto in F minor, RV 297 (\"Winter\"): II. Largo",
+   "composer": "Antonio Vivaldi",
+   "performer": "John Harrison, violin; Wichita State University Chamber Players; Robert Turizziani, conductor",
+   "licence": {
+    "id": "CC BY-SA 4.0",
+    "url": "https://creativecommons.org/licenses/by-sa/4.0/"
+   },
+   "source": "https://commons.wikimedia.org/wiki/File:11_-_Vivaldi_Winter_mvt_2_Largo_-_John_Harrison_violin.ogg",
+   "checked": "2026-12-23",
+   "seconds": 128,
+   "mood": "Rain",
+   "vibes": [
+    "Tender",
+    "Serene"
+   ],
+   "genres": [
+    "Classical"
+   ],
+   "region": "Europe",
+   "era": "Baroque",
+   "instruments": [
+    "violin",
+    "string orchestra"
+   ],
+   "vocals": false,
+   "loudness": {
+    "lufs": -19.9,
+    "truePeak": -1.9
+   },
+   "notes": [
+    "Performed by John Harrison, violin; Wichita State University Chamber Players; Robert Turizziani, conductor",
+    "Licence: CC BY-SA 4.0",
+    "Live, 6 February 2000"
+   ]
+  },
+  {
+   "id": "bach-brandenburg-3-allegro",
+   "title": "Brandenburg Concerto No. 3: first movement",
+   "work": "Brandenburg Concerto No. 3 in G major, BWV 1048: I. [Allegro]",
+   "composer": "J. S. Bach",
+   "performer": "Advent Chamber Orchestra",
+   "licence": {
+    "id": "CC BY-SA 3.0",
+    "url": "https://creativecommons.org/licenses/by-sa/3.0/us/"
+   },
+   "source": "https://freemusicarchive.org/music/Advent_Chamber_Orchestra/Selections_from_the_December_2006_Concert/Advent_Chamber_Orchestra_-_03_-_Bach_-_Brandenburg_Concerto_No_3_allegro/",
+   "checked": "2026-12-23",
+   "seconds": 315,
+   "mood": "Morning",
+   "vibes": [
+    "Playful",
+    "Serene"
+   ],
+   "genres": [
+    "Classical"
+   ],
+   "region": "Europe",
+   "era": "Baroque",
+   "instruments": [
+    "string orchestra",
+    "harpsichord"
+   ],
+   "vocals": false,
+   "loudness": {
+    "lufs": -20.1,
+    "truePeak": -3.1
+   },
+   "notes": [
+    "Performed by Advent Chamber Orchestra",
+    "Licence: CC BY-SA 3.0",
+    "Licence: CC BY-SA 3.0 United States",
+    "Live, December 2006"
+   ]
+  },
+  {
+   "id": "mozart-symphony-40-allegro",
+   "title": "Symphony No. 40: first movement",
+   "work": "Symphony No. 40 in G minor, K. 550: I. Molto allegro",
+   "composer": "Wolfgang Amadeus Mozart",
+   "performer": "Musopen Symphony",
+   "licence": {
+    "id": "Public domain",
+    "url": "https://creativecommons.org/publicdomain/mark/1.0/",
+    "basis": "recording: PD-author, Musopen; composition: PD-old"
+   },
+   "source": "https://archive.org/details/MusopenCollectionAsFlac",
+   "checked": "2026-12-23",
+   "seconds": 358,
+   "mood": "Rain",
+   "vibes": [
+    "Passionate",
+    "Melancholic"
+   ],
+   "genres": [
+    "Classical"
+   ],
+   "region": "Europe",
+   "era": "Classical",
+   "instruments": [
+    "orchestra"
+   ],
+   "vocals": false,
+   "loudness": {
+    "lufs": -20,
+    "truePeak": -3.7
+   },
+   "notes": [
+    "Performed by Musopen Symphony",
+    "Licence: Public domain (recording: PD-author, Musopen; composition: PD-old)"
+   ]
+  },
+  {
+   "id": "mozart-figaro-overture",
+   "title": "The Marriage of Figaro: Overture",
+   "work": "Le nozze di Figaro, K. 492: Overture",
+   "composer": "Wolfgang Amadeus Mozart",
+   "performer": "Musopen Symphony",
+   "licence": {
+    "id": "Public domain",
+    "url": "https://creativecommons.org/publicdomain/mark/1.0/",
+    "basis": "recording: PD-author, Musopen; composition: PD-old"
+   },
+   "source": "https://archive.org/details/MusopenCollectionAsFlac",
+   "checked": "2026-12-23",
+   "seconds": 239,
+   "mood": "Morning",
+   "vibes": [
+    "Playful"
+   ],
+   "genres": [
+    "Classical",
+    "Opera"
+   ],
+   "region": "Europe",
+   "era": "Classical",
+   "instruments": [
+    "orchestra"
+   ],
+   "vocals": false,
+   "loudness": {
+    "lufs": -20.1,
+    "truePeak": -4.5
+   },
+   "notes": [
+    "Performed by Musopen Symphony",
+    "Licence: Public domain (recording: PD-author, Musopen; composition: PD-old)"
+   ]
+  },
+  {
+   "id": "mozart-rondo-alla-turca",
+   "title": "Rondo alla Turca (Turkish March)",
+   "work": "Piano Sonata No. 11 in A major, K. 331: III. Rondo alla Turca",
+   "composer": "Wolfgang Amadeus Mozart",
+   "performer": "Mugur G. Anghelache",
+   "licence": {
+    "id": "CC BY 4.0",
+    "url": "https://creativecommons.org/licenses/by/4.0/"
+   },
+   "source": "https://archive.org/details/pandacd-799-mozart-piano-sonatas",
+   "checked": "2026-12-23",
+   "seconds": 211,
+   "mood": "Morning",
+   "vibes": [
+    "Playful"
+   ],
+   "genres": [
+    "Piano",
+    "Classical"
+   ],
+   "region": "Europe",
+   "era": "Classical",
+   "instruments": [
+    "piano"
+   ],
+   "vocals": false,
+   "loudness": {
+    "lufs": -20,
+    "truePeak": -2.7
+   },
+   "notes": [
+    "Performed by Mugur G. Anghelache",
+    "Licence: CC BY 4.0"
+   ]
+  },
+  {
+   "id": "mozart-sonata-facile",
+   "title": "Sonata facile: first movement",
+   "work": "Piano Sonata No. 16 in C major, K. 545: I. Allegro",
+   "composer": "Wolfgang Amadeus Mozart",
+   "performer": "Mugur G. Anghelache",
+   "licence": {
+    "id": "CC BY 4.0",
+    "url": "https://creativecommons.org/licenses/by/4.0/"
+   },
+   "source": "https://archive.org/details/pandacd-799-mozart-piano-sonatas",
+   "checked": "2026-12-23",
+   "seconds": 262,
+   "mood": "Morning",
+   "vibes": [
+    "Playful",
+    "Serene"
+   ],
+   "genres": [
+    "Piano",
+    "Classical"
+   ],
+   "region": "Europe",
+   "era": "Classical",
+   "instruments": [
+    "piano"
+   ],
+   "vocals": false,
+   "loudness": {
+    "lufs": -20,
+    "truePeak": -2.2
+   },
+   "notes": [
+    "Performed by Mugur G. Anghelache",
+    "Licence: CC BY 4.0"
+   ]
+  },
+  {
+   "id": "grieg-mountain-king",
+   "title": "In the Hall of the Mountain King",
+   "work": "Peer Gynt Suite No. 1, Op. 46: IV. In the Hall of the Mountain King",
+   "composer": "Edvard Grieg",
+   "performer": "Musopen Symphony",
+   "licence": {
+    "id": "Public domain",
+    "url": "https://creativecommons.org/publicdomain/mark/1.0/",
+    "basis": "recording: PD-author, Musopen; composition: PD-old"
+   },
+   "source": "https://archive.org/details/MusopenCollectionAsFlac",
+   "checked": "2026-12-23",
+   "seconds": 152,
+   "mood": "Deep",
+   "vibes": [
+    "Playful",
+    "Dark",
+    "Psychedelic"
+   ],
+   "genres": [
+    "Classical"
+   ],
+   "region": "Europe",
+   "era": "Romantic",
+   "instruments": [
+    "orchestra"
+   ],
+   "vocals": false,
+   "loudness": {
+    "lufs": -20.1,
+    "truePeak": -6.7
+   },
+   "notes": [
+    "Performed by Musopen Symphony",
+    "Licence: Public domain (recording: PD-author, Musopen; composition: PD-old)"
+   ]
+  },
+  {
+   "id": "grieg-anitras-dance",
+   "title": "Anitra's Dance",
+   "work": "Peer Gynt Suite No. 1, Op. 46: III. Anitra's Dance",
+   "composer": "Edvard Grieg",
+   "performer": "Musopen Symphony",
+   "licence": {
+    "id": "Public domain",
+    "url": "https://creativecommons.org/publicdomain/mark/1.0/",
+    "basis": "recording: PD-author, Musopen; composition: PD-old"
+   },
+   "source": "https://archive.org/details/MusopenCollectionAsFlac",
+   "checked": "2026-12-23",
+   "seconds": 237,
+   "mood": "Night",
+   "vibes": [
+    "Playful",
+    "Dreamlike"
+   ],
+   "genres": [
+    "Classical"
+   ],
+   "region": "Europe",
+   "era": "Romantic",
+   "instruments": [
+    "string orchestra"
+   ],
+   "vocals": false,
+   "loudness": {
+    "lufs": -20,
+    "truePeak": -1.8
+   },
+   "notes": [
+    "Performed by Musopen Symphony",
+    "Licence: Public domain (recording: PD-author, Musopen; composition: PD-old)"
+   ]
+  },
+  {
+   "id": "tchaikovsky-waltz-of-the-flowers",
+   "title": "Waltz of the Flowers",
+   "work": "The Nutcracker, Op. 71a: Waltz of the Flowers",
+   "composer": "Pyotr Ilyich Tchaikovsky",
+   "performer": "United States Air Force Band, Concert Band",
+   "licence": {
+    "id": "Public domain",
+    "url": "https://creativecommons.org/publicdomain/mark/1.0/",
+    "basis": "performance and recording: work of the United States Air Force Band, a US government work; arrangement (Lawrence Odom) likewise; composition: PD-old"
+   },
+   "source": "https://commons.wikimedia.org/wiki/File:Waltz_of_the_Flowers_-_Concert_Band_-_United_States_Air_Force_Band.mp3",
+   "checked": "2026-12-23",
+   "seconds": 446,
+   "mood": "Morning",
+   "vibes": [
+    "Dreamlike",
+    "Playful"
+   ],
+   "genres": [
+    "Classical"
+   ],
+   "region": "Europe",
+   "era": "Romantic",
+   "instruments": [
+    "wind band",
+    "harp"
+   ],
+   "vocals": false,
+   "loudness": {
+    "lufs": -20.1,
+    "truePeak": -1.5
+   },
+   "notes": [
+    "Performed by United States Air Force Band, Concert Band",
+    "Licence: Public domain (performance and recording: work of the United States Air Force Band, a US government work; arrangement (Lawrence Odom) likewise; composition: PD-old)",
+    "Arrangement for wind band: Lawrence Odom",
+    "From \"Christmas on Stage and Screen\", 1996"
+   ]
+  },
+  {
+   "id": "tchaikovsky-sugar-plum-fairy",
+   "title": "Dance of the Sugar Plum Fairy",
+   "work": "The Nutcracker, Op. 71a: Dance of the Sugar Plum Fairy",
+   "composer": "Pyotr Ilyich Tchaikovsky",
+   "performer": "Kevin MacLeod",
+   "licence": {
+    "id": "CC BY 4.0",
+    "url": "https://creativecommons.org/licenses/by/4.0/"
+   },
+   "source": "https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100625",
+   "checked": "2026-12-23",
+   "seconds": 118,
+   "mood": "Night",
+   "vibes": [
+    "Playful",
+    "Dreamlike",
+    "Psychedelic"
+   ],
+   "genres": [
+    "Classical"
+   ],
+   "region": "Europe",
+   "era": "Romantic",
+   "instruments": [
+    "celesta",
+    "orchestra",
+    "synthesizer"
+   ],
+   "vocals": false,
+   "loudness": {
+    "lufs": -20.1,
+    "truePeak": -2
+   },
+   "notes": [
+    "Performed by Kevin MacLeod",
+    "Licence: CC BY 4.0",
+    "Slightly arranged by Kevin MacLeod (incompetech.com), \"for more punch and bass\""
+   ]
+  },
+  {
+   "id": "chopin-nocturne-op9-1",
+   "title": "Nocturne in B-flat minor, Op. 9 No. 1",
+   "work": "Nocturne in B-flat minor, Op. 9 No. 1",
+   "composer": "Frédéric Chopin",
+   "performer": "Olga Gurevich (Musopen)",
+   "licence": {
+    "id": "CC0",
+    "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+   },
+   "source": "https://archive.org/details/musopen-chopin",
+   "checked": "2026-12-23",
+   "seconds": 335,
+   "mood": "Night",
+   "vibes": [
+    "Melancholic",
+    "Dreamlike"
+   ],
+   "genres": [
+    "Piano",
+    "Classical"
+   ],
+   "region": "Europe",
+   "era": "Romantic",
+   "instruments": [
+    "piano"
+   ],
+   "vocals": false,
+   "loudness": {
+    "lufs": -20.1,
+    "truePeak": -1.9
+   },
+   "notes": [
+    "Performed by Olga Gurevich (Musopen)",
+    "Licence: CC0"
+   ]
+  },
+  {
+   "id": "chopin-waltz-op64-2",
+   "title": "Waltz in C-sharp minor, Op. 64 No. 2",
+   "work": "Waltz No. 7 in C-sharp minor, Op. 64 No. 2",
+   "composer": "Frédéric Chopin",
+   "performer": "Olga Gurevich (Musopen)",
+   "licence": {
+    "id": "CC0",
+    "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+   },
+   "source": "https://archive.org/details/musopen-chopin",
+   "checked": "2026-12-23",
+   "seconds": 227,
+   "mood": "Rain",
+   "vibes": [
+    "Melancholic",
+    "Playful"
+   ],
+   "genres": [
+    "Piano",
+    "Classical"
+   ],
+   "region": "Europe",
+   "era": "Romantic",
+   "instruments": [
+    "piano"
+   ],
+   "vocals": false,
+   "loudness": {
+    "lufs": -20,
+    "truePeak": -2.6
+   },
+   "notes": [
+    "Performed by Olga Gurevich (Musopen)",
+    "Licence: CC0"
+   ]
+  },
+  {
+   "id": "chopin-minute-waltz",
+   "title": "Minute Waltz",
+   "work": "Waltz No. 6 in D-flat major, Op. 64 No. 1 (\"Minute\")",
+   "composer": "Frédéric Chopin",
+   "performer": "Olga Gurevich (Musopen)",
+   "licence": {
+    "id": "CC0",
+    "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+   },
+   "source": "https://archive.org/details/musopen-chopin",
+   "checked": "2026-12-23",
+   "seconds": 105,
+   "mood": "Morning",
+   "vibes": [
+    "Playful"
+   ],
+   "genres": [
+    "Piano",
+    "Classical"
+   ],
+   "region": "Europe",
+   "era": "Romantic",
+   "instruments": [
+    "piano"
+   ],
+   "vocals": false,
+   "loudness": {
+    "lufs": -20,
+    "truePeak": -4
+   },
+   "notes": [
+    "Performed by Olga Gurevich (Musopen)",
+    "Licence: CC0"
+   ]
+  },
+  {
+   "id": "chopin-fantaisie-impromptu",
+   "title": "Fantaisie-Impromptu",
+   "work": "Impromptu No. 4 in C-sharp minor, Op. 66 (\"Fantaisie-Impromptu\")",
+   "composer": "Frédéric Chopin",
+   "performer": "Frank Lévy (Musopen)",
+   "licence": {
+    "id": "CC0",
+    "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+   },
+   "source": "https://archive.org/details/musopen-chopin",
+   "checked": "2026-12-23",
+   "seconds": 323,
+   "mood": "Rain",
+   "vibes": [
+    "Passionate",
+    "Dreamlike"
+   ],
+   "genres": [
+    "Piano",
+    "Classical"
+   ],
+   "region": "Europe",
+   "era": "Romantic",
+   "instruments": [
+    "piano"
+   ],
+   "vocals": false,
+   "loudness": {
+    "lufs": -19.9,
+    "truePeak": -5.2
+   },
+   "notes": [
+    "Performed by Frank Lévy (Musopen)",
+    "Licence: CC0"
+   ]
+  },
+  {
+   "id": "chopin-prelude-op28-4",
+   "title": "Prelude in E minor",
+   "work": "Prelude in E minor, Op. 28 No. 4",
+   "composer": "Frédéric Chopin",
+   "performer": "Ivan Ilić",
+   "licence": {
+    "id": "CC BY 3.0",
+    "url": "https://creativecommons.org/licenses/by/3.0/"
+   },
+   "source": "https://commons.wikimedia.org/wiki/File:Ivan_Ilić-Chopin_Prelude_Opus_28_n.4.ogg",
+   "checked": "2026-12-23",
+   "seconds": 108,
+   "mood": "Rain",
+   "vibes": [
+    "Melancholic",
+    "Tender"
+   ],
+   "genres": [
+    "Piano",
+    "Classical"
+   ],
+   "region": "Europe",
+   "era": "Romantic",
+   "instruments": [
+    "piano"
+   ],
+   "vocals": false,
+   "loudness": {
+    "lufs": -20.1,
+    "truePeak": -2
+   },
+   "notes": [
+    "Performed by Ivan Ilić",
+    "Licence: CC BY 3.0",
+    "Recorded in Paris, October 2005"
+   ]
+  },
+  {
+   "id": "schumann-traumerei",
+   "title": "Träumerei (Dreaming)",
+   "work": "Kinderszenen, Op. 15: VII. Träumerei",
+   "composer": "Robert Schumann",
+   "performer": "Musopen (pianist not named)",
+   "licence": {
+    "id": "Public domain",
+    "url": "https://creativecommons.org/publicdomain/mark/1.0/",
+    "basis": "recording: PD-author, Musopen; composition: PD-old"
+   },
+   "source": "https://commons.wikimedia.org/wiki/File:Robert_Schumann_-_scenes_from_childhood,_op._15_-_vii._dreaming.ogg",
+   "checked": "2026-12-23",
+   "seconds": 196,
+   "mood": "Night",
+   "vibes": [
+    "Dreamlike",
+    "Tender"
+   ],
+   "genres": [
+    "Piano",
+    "Classical"
+   ],
+   "region": "Europe",
+   "era": "Romantic",
+   "instruments": [
+    "piano"
+   ],
+   "vocals": false,
+   "loudness": {
+    "lufs": -20.1,
+    "truePeak": -3.5
+   },
+   "notes": [
+    "Performed by Musopen (pianist not named)",
+    "Licence: Public domain (recording: PD-author, Musopen; composition: PD-old)"
+   ]
+  },
+  {
+   "id": "rachmaninoff-prelude-c-sharp-minor",
+   "title": "Prelude in C-sharp minor",
+   "work": "Morceaux de fantaisie, Op. 3: No. 2, Prelude in C-sharp minor",
+   "composer": "Sergei Rachmaninoff",
+   "performer": "Martin Wörner",
+   "licence": {
+    "id": "CC BY-SA 4.0",
+    "url": "https://creativecommons.org/licenses/by-sa/4.0/"
+   },
+   "source": "https://commons.wikimedia.org/wiki/File:Sergei_Rachmaninoff_-_Morceaux_de_fantasie_op._3_No._2_c_sharp_minor.ogg",
+   "checked": "2026-12-23",
+   "seconds": 225,
+   "mood": "Deep",
+   "vibes": [
+    "Dark",
+    "Passionate"
+   ],
+   "genres": [
+    "Piano",
+    "Classical"
+   ],
+   "region": "Europe",
+   "era": "Romantic",
+   "instruments": [
+    "piano"
+   ],
+   "vocals": false,
+   "loudness": {
+    "lufs": -19.9,
+    "truePeak": -2
+   },
+   "notes": [
+    "Performed by Martin Wörner",
+    "Licence: CC BY-SA 4.0",
+    "Recording: Tobias Lohner, May 2005"
+   ]
+  },
+  {
+   "id": "elgar-salut-d-amour",
+   "title": "Salut d'amour",
+   "work": "Salut d'amour, Op. 12",
+   "composer": "Edward Elgar",
+   "performer": "Emanuel Salvador, violin; Pau Casan, piano",
+   "licence": {
+    "id": "CC BY 3.0",
+    "url": "https://creativecommons.org/licenses/by/3.0/"
+   },
+   "source": "https://commons.wikimedia.org/wiki/File:Edward_Elgar_-_Salut_d'amour,_Op._12_-_Emanuel_Salvador_and_Pau_Casan_(2011).ogg",
+   "checked": "2026-12-23",
+   "seconds": 150,
+   "mood": "Morning",
+   "vibes": [
+    "Tender"
+   ],
+   "genres": [
+    "Classical"
+   ],
+   "region": "Europe",
+   "era": "Romantic",
+   "instruments": [
+    "violin",
+    "piano"
+   ],
+   "vocals": false,
+   "loudness": {
+    "lufs": -20,
+    "truePeak": -3.9
+   },
+   "notes": [
+    "Performed by Emanuel Salvador, violin; Pau Casan, piano",
+    "Licence: CC BY 3.0"
+   ]
+  },
+  {
+   "id": "arirang-army-strings",
+   "title": "Arirang",
+   "work": "Arirang, Korean folk song",
+   "composer": "Traditional (Korean)",
+   "performer": "United States Army Strings, with tenor",
+   "licence": {
+    "id": "Public domain",
+    "url": "https://creativecommons.org/publicdomain/mark/1.0/",
+    "basis": "performance and recording: work of the United States Army Band, a US government work; composition: traditional"
+   },
+   "source": "https://commons.wikimedia.org/wiki/File:Arirang_(USAS).ogg",
+   "checked": "2026-12-23",
+   "seconds": 102,
+   "mood": "Night",
+   "vibes": [
+    "Tender",
+    "Melancholic"
+   ],
+   "genres": [
+    "World"
+   ],
+   "region": "East Asia",
+   "era": "Traditional",
+   "instruments": [
+    "voice",
+    "string orchestra"
+   ],
+   "vocals": true,
+   "loudness": {
+    "lufs": -20,
+    "truePeak": -8.4
+   },
+   "notes": [
+    "Performed by United States Army Strings, with tenor",
+    "Licence: Public domain (performance and recording: work of the United States Army Band, a US government work; composition: traditional)",
+    "From \"The United States Army Strings\", 2007"
+   ]
   }
  ]
 }

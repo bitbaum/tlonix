@@ -8,6 +8,16 @@
   <updated>2026-12-23T12:00:00Z</updated>
   <author><name>Tlonix</name><uri>https://tlonix.com/</uri></author>
   <entry>
+    <title>Say it, and it is a track: the studio in the Listening Room</title>
+    <link rel="alternate" type="text/html" href="https://tlonix.com/log.html#studio"/>
+    <id>https://tlonix.com/log.html#studio</id>
+    <published>2026-12-23T12:00:00Z</published>
+    <updated>2026-12-23T12:00:00Z</updated>
+    <content type="html">&lt;p&gt;Under Make, write “Moonlight as deep house”, and a whole track plays within seconds: the recording cut and put in time, with drums, a bass and chords written from its own harmony. There are thirteen manners, from faded tape to jungle. Name two pieces and they become one track. Name a feeling and the piece is new. Then change it by saying so: “no drums, slower, more echo on the bass”.&lt;/p&gt;
+        &lt;p&gt;Open it up, and every part lies there: a timeline to cut and move, steps for the drums, a grid for the notes, sixteen instruments, eight drum kits, nine effects for each part, undo for everything. Play on your keyboard or into the microphone and it is recorded into the piece. Save the file, every part by itself, or the whole project. A recording of your own works too, and stays on your computer. There is no AI model in it and nothing is sent.&lt;/p&gt;
+        &lt;p&gt;The room also knows better what goes together: it compares the notes a piece ends on with those the next begins with, its sound, its pace, and says why. Twenty-seven famous pieces are new, among them Beethoven's Fifth, the Moonlight Sonata, Für Elise and Vivaldi's Winter. A mix on the two decks can be recorded. It is a first version: very free playing can be heard with the wrong beat, a recording cannot be taken apart into its instruments, and no person has listened to all of it yet.&lt;/p&gt;</content>
+  </entry>
+  <entry>
     <title>The Listening Room is an app: say what you feel, and hear it</title>
     <link rel="alternate" type="text/html" href="https://tlonix.com/log.html#listening-room"/>
     <id>https://tlonix.com/log.html#listening-room</id>
@@ -22,8 +32,8 @@
     <title>What a first hour needs</title>
     <link rel="alternate" type="text/html" href="https://tlonix.com/log.html#first-hour"/>
     <id>https://tlonix.com/log.html#first-hour</id>
-    <published>2026-12-23T05:24:00Z</published>
-    <updated>2026-12-23T05:24:00Z</updated>
+    <published>2026-12-23T12:00:00Z</published>
+    <updated>2026-12-23T12:00:00Z</updated>
     <content type="html">&lt;p&gt;Type the name of an app you do not have, such as Telegram, and the launcher offers to get it. Nothing is installed before you say yes. A service that lives on the web, such as YouTube, is opened instead.&lt;/p&gt;
         &lt;p&gt;Programs have plain names now: Files, Pictures, Documents, Calculator, Videos. Their own names still find them. A video player and a calculator are there from the start, and dates and hours are written the way your country writes them.&lt;/p&gt;
         &lt;p&gt;Two annoyances are gone: a mouse that lies still no longer chooses in the launcher, and Virgil's button stays in the bar while he is open and closes him. All of this was tried in a virtual machine only.&lt;/p&gt;</content>
