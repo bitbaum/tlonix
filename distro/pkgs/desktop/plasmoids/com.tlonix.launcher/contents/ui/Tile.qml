@@ -8,12 +8,14 @@ Item {
     required property var model
     property bool chosen: false
     readonly property string title: String(model.display ?? "")
+    readonly property string about: String(model.description ?? "")
     signal picked()
     signal menu()
     signal pointed()
 
     Accessible.role: Accessible.Button
     Accessible.name: title
+    Accessible.description: about
     Accessible.onPressAction: picked()
 
     Brand { id: brand }

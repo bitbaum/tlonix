@@ -44,7 +44,7 @@ Rectangle {
         const then = new Date(t), mins = Math.floor((now.getTime() - then.getTime()) / 60000);
         if (isNaN(mins) || mins < 1) return "now";
         if (mins < 60) return mins + " min";
-        if (then.toDateString() === now.toDateString()) return Qt.formatTime(then, "HH:mm");
+        if (then.toDateString() === now.toDateString()) return then.toLocaleTimeString(Qt.locale(), Locale.ShortFormat);
         return Qt.formatDate(then, mins < 6 * 1440 ? "dddd" : "d MMMM");
     }
 

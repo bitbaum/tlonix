@@ -371,6 +371,21 @@
           machine.screenshot("start-launcher-virgil")
           machine.send_key("esc")
           machine.sleep(1)
+          # A program that is not here can be got; Virgil shows how, with no model.
+          machine.send_chars("telegr")
+          machine.sleep(5)
+          machine.screenshot("start-launcher-get")
+          machine.send_key("ret")
+          machine.sleep(12)
+          machine.screenshot("start-launcher-got")
+          machine.succeed("${asAlice "tlonix-guide toggle"}")
+          machine.sleep(3)
+          # Plasma's programs say what they are, and answer to both names.
+          machine.succeed("grep -qx Name=Files /run/current-system/sw/share/applications/org.kde.dolphin.desktop")
+          machine.succeed("grep -qx NoDisplay=true /run/current-system/sw/share/applications/kitty.desktop")
+          machine.succeed("${asAlice "xdg-mime query default video/mp4"} | grep -qx org.kde.haruna.desktop")
+          machine.succeed("${asAlice "busctl --user call org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell activateLauncherMenu"}")
+          machine.sleep(3)
           # A few letters and Enter open a program.
           machine.send_chars("dolph")
           machine.sleep(5)

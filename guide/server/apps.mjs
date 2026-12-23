@@ -102,6 +102,12 @@ export function shelves(installed = []) {
   })).filter((s) => s.apps.length);
 }
 
+/** Whether these words are the name of an app, or one people know it by. */
+export function isAppName(words) {
+  const q = String(words || "").trim().toLowerCase();
+  return Boolean(q) && ALL.some((a) => [a.name, a.attr, a.id, ...(a.aliases || [])].some((n) => n && n.toLowerCase() === q));
+}
+
 /** Search the curated creator app catalogue by keyword and/or category. */
 export function searchApps(query = "", { category = "", limit = 12 } = {}) {
   const q = String(query || "").trim().toLowerCase();

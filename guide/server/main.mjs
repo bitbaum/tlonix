@@ -48,7 +48,7 @@ import { detectOpenAiEnv } from "./model/openai-compat.mjs";
 import { makeProvider } from "./model/provider.mjs";
 import { systemStatus } from "./inspect.mjs";
 import { appOffer, offerSource, updateSource } from "./offers.mjs";
-import { searchApps, shelves, withChoices } from "./apps.mjs";
+import { isAppName, searchApps, shelves, withChoices } from "./apps.mjs";
 import { addedWebApps, addStandardApps, addWebApp, openWebApp, removeWebApp } from "./webapps.mjs";
 import { openScreen } from "./screens.mjs";
 import { applyMood, loadMoods, publicMoods } from "./moods.mjs";
@@ -405,7 +405,7 @@ async function serve() {
       const q = (u.searchParams.get("q") || "").slice(0, 80);
       if (!q) return { shelves: shelves(installed) };
       const have = new Set(installed);
-      return { apps: withChoices(searchApps(q, { limit: 2 })).map((a) => ({ ...a, installed: have.has(a.attr || a.id) })) };
+      return { named: isAppName(q), apps: withChoices(searchApps(q, { limit: 2 })).map((a) => ({ ...a, installed: have.has(a.attr || a.id) })) };
     },
     // A web app is added or removed at once: the tap is the yes, and it is one file.
     "POST /api/webapp": async (req) => {

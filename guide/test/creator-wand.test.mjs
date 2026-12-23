@@ -8,7 +8,7 @@ import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { match } from "../shared/match.mjs";
-import { CURATED_APPS, isValidNixpkgAttr, resolveAppAttr, searchApps } from "../server/apps.mjs";
+import { CURATED_APPS, isAppName, isValidNixpkgAttr, resolveAppAttr, searchApps } from "../server/apps.mjs";
 import { InvalidValue, loadCatalogue, validate } from "../server/catalogue.mjs";
 import { drivers } from "../server/drivers.mjs";
 import { loadMoods } from "../server/moods.mjs";
@@ -157,4 +157,9 @@ test("kwin-guide.js registers both primary and alternate global shortcuts", () =
   assert.match(js, /@@ALT_SHORTCUT@@/);
   const calls = js.match(/registerShortcut\(/g) || [];
   assert.equal(calls.length, 2);
+});
+
+test("an app is known by its name or by the name people use for it, and nothing else is one", () => {
+  for (const yes of ["Telegram", "telegram", "whatsapp", "photoshop", "word", "Tor Browser"]) assert.ok(isAppName(yes), yes);
+  for (const no of ["", "help", "me a coffee", "tele", "bigger text"]) assert.ok(!isAppName(no), no);
 });

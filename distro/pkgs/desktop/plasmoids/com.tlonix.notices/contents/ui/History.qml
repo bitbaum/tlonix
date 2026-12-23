@@ -88,7 +88,7 @@ FocusScope {
             anchors.verticalCenter: parent.verticalCenter
             spacing: 20
             Text {
-                text: !history.quiet ? "Quiet:" : history.until && history.until.getTime() - history.now.getTime() < 2 * 86400000 ? "Quiet until " + Qt.formatTime(history.until, "HH:mm") : "Quiet"
+                text: !history.quiet ? "Quiet:" : history.until && history.until.getTime() - history.now.getTime() < 2 * 86400000 ? "Quiet until " + history.until.toLocaleTimeString(Qt.locale(), Locale.ShortFormat) : "Quiet"
                 color: history.quiet ? brand.accent : brand.inkFaint
                 font.family: brand.sans
                 font.pixelSize: 13

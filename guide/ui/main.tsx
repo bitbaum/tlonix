@@ -448,6 +448,15 @@ function App() {
       if (/^(the |my )?(desktop|desktop (style|layout)|layout)$/i.test(t)) return void setPanel("desktop");
       if (/^(the |my |more |get |show (me )?)?(apps?|programs?|software|app ?store)$/i.test(t)) return void setPanel("apps");
       if (/^(recent(ly)?|history|what (did i|have i) (change|keep|kept)d?)\??$/i.test(t)) return void setPanel("recent");
+      // "Get Telegram": an app Virgil knows needs no model; the ways to have it
+      // are shown as if its name had been typed. Any other name is a wish.
+      const get = t.match(/^(?:please )?(?:get|install|download)(?: me)?(?: the)? (.+?)(?: app)?[.!]?$/i)?.[1];
+      if (get) {
+        api<{ named: boolean }>(`/api/apps?q=${encodeURIComponent(get)}`)
+          .then((r) => (r.named ? setQuery(get) : ask(t)))
+          .catch(() => ask(t));
+        return;
+      }
       // The name of a place ("touchpad", "sound settings") opens it.
       const named = t.toLowerCase().replace(/^(the |my |show (me )?(the |my )?)/, "").replace(/ (settings|options|preferences)$/, "");
       const there = places.find((p) => p.id === named || p.name.toLowerCase() === named);
