@@ -517,7 +517,7 @@ connect to nothing but his service (its content security policy says
 | Virgil, with a key you gave him in his window | the company you chose there (OpenRouter, OpenAI, Anthropic, Google, Groq, Mistral, DeepSeek, xAI, Together or Cerebras), at the address `@bitbaum/ai-kit` lists for it | Once to check the key, then each wish he cannot place by name | As above. The key is kept in your keyring (`secret-tool`, provider `own-…`). | "Remove" in the same window |
 | Virgil, when you get a speech model in his window | `github.com` (the two quicker models) or `huggingface.co` (whisper), and `cache.nixos.org` (the engine for the quicker ones) | Once, when you press Get; again only if a download was cut short | Which file. Nothing you say: with a model on the computer, speech never leaves it. | Do not press Get; "Remove" gives the space back |
 | Virgil, with online speech chosen | `https://api.groq.com/openai/v1` or `https://api.openai.com/v1`, whichever you gave a key for | Once to check the key, then each time you use the microphone | The recording of what you said, and the language. The key is kept in your keyring (`secret-tool`, provider `speech-…`). | Use a model on the computer, or remove the key, in the same window |
-| Virgil, asked for music | `https://de1.api.radio-browser.info`, or `https://all.api.radio-browser.info` when that does not answer (a free directory of radio stations), then the station it finds | When you ask for music that is not in the Listening Room, or for another station | The kind of music you named; the station sees the address the request comes from, like any listener | Do not ask for it; "Stop" ends it |
+| Virgil, asked for music | `https://de1.api.radio-browser.info`, or `https://all.api.radio-browser.info` when that does not answer (a free directory of radio stations), then the station it finds | When you ask for music that is not in Klangy, or for another station | The kind of music you named; the station sees the address the request comes from, like any listener | Do not ask for it; "Stop" ends it |
 
 Virgil's list of apps (`guide/apps.json`) holds the addresses of each app's
 own page and of the web apps he can add (WhatsApp Web, and bitbaum's own).
@@ -530,11 +530,11 @@ Keeping the machine current, unless `tlonix.updates.enable = false`:
 | --- | --- | --- | --- | --- |
 | Updates (`tlonix-update.service`) | `github.com` / `api.github.com` (the newest commit of NixOS and of Tlonix), then `cache.nixos.org` and, for Claude Code if you installed it, `downloads.claude.ai` (the packages that changed) | Every hour, on mains power and an unmetered connection | Which commits and packages it asks for. Nothing about you or the machine beyond what any download shows. | `tlonix.updates.enable = false` |
 
-The Listening Room, when you play something:
+Klangy, when you play something:
 
 | Who | Calls | When | Sends | Off switch |
 | --- | --- | --- | --- | --- |
-| The Listening Room (`tlonix-music`) | `https://tlonix.com/audio/<recording>.mp3` | The first time a recording is played, or is next in a set; then it is kept in `~/.local/share/tlonix-music/recordings` | Which recording. Never what you typed or felt: words are read on the machine. | Do not open it. What is kept plays without a network. Tracks made there, your own files and what you record stay on the machine; what you save goes to Downloads. |
+| Klangy (`tlonix-music`) | `https://tlonix.com/audio/<recording>.mp3` | The first time a recording is played, or is next in a set; then it is kept in `~/.local/share/tlonix-music/recordings` | Which recording. Never what you typed or felt: words are read on the machine. | Do not open it. What is kept plays without a network. Tracks made there, your own files and what you record stay on the machine; what you save goes to Downloads. |
 
 Its window shows the website's music page from the machine's own disk, served
 on `127.0.0.1` to itself. A link to the website opens in your browser.

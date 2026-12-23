@@ -1,4 +1,4 @@
-"""The Listening Room's own small server, on this computer only.
+"""Klangy's own small server, on this computer only.
 
 It gives the window its page from the disk, and the recordings from a folder
 on the disk; a recording that is not there yet is fetched from the website
