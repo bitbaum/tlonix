@@ -164,6 +164,7 @@ export class SystemChanges {
     else if (kind === "timezone") edit = await this.proposeZone(value);
     else if (kind === "localModel") edit = await this.proposeLocalModel();
     else if (kind === "language") edit = await this.proposeLanguage(value);
+    else if (kind === "setup") edit = await this.proposeSetup(value);
     else if (kind === "chargeLimit") edit = await this.proposeChargeLimit(value);
     else if (kind === "terminal") edit = await this.proposeTerminal(value);
     else if (kind === "edit") edit = await this.proposeEdit(value);
@@ -251,6 +252,38 @@ export class SystemChanges {
       sentence: `Make ${label} the system language: menus, messages and the login screen. It takes effect at the next login.`,
       commitMessage: `Language ${lang}`,
     });
+  }
+
+  /** What suits this computer (setup.mjs), as one change: one build, one password. */
+  async proposeSetup({ light, localModel, chargeLimit } = {}) {
+    const sys = await this.systemSettings();
+    if (!sys) throw new Error("this is set in the NixOS configuration; add tlonix.guide.systemSettings so Virgil can change it");
+    const add = {};
+    const said = [];
+    if (light === true && !sys.data.light) {
+      add.light = true;
+      said.push("use the lighter desktop");
+    }
+    if (localModel === true && !sys.data.ai?.local) {
+      if (!this.localModel) throw new Error("no local model is named in this configuration (tlonix.ai.local.model)");
+      add.ai = { ...(sys.data.ai || {}), local: true };
+      said.push(`run a small AI model here (${this.localModel}, downloaded once, about a gigabyte)`);
+    }
+    if (chargeLimit !== undefined && sys.data.chargeLimit === undefined) {
+      add.chargeLimit = validate(this.state.setting("chargeLimit"), chargeLimit);
+      said.push(`stop charging the battery at ${add.chargeLimit}%`);
+    }
+    if (!said.length) throw new Error("that is already the setup");
+    const all = said.length > 1 ? `${said.slice(0, -1).join(", ")} and ${said.at(-1)}` : said[0];
+    return {
+      value: Object.keys(add).join(", "),
+      sentence: `Set up this computer: ${all}.`,
+      lines: Object.entries(add).map(([k, v]) => `+  "${k}": ${JSON.stringify(v)}`).join("\n"),
+      commitMessage: "Set up for this computer",
+      path: sys.file,
+      before: sys.text,
+      after: JSON.stringify({ ...sys.data, ...add }, null, 2) + "\n",
+    };
   }
 
   async proposeChargeLimit(value) {

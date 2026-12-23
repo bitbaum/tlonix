@@ -27,6 +27,7 @@
 /site/data/* export-ignore
 /site/data/music.json -export-ignore
 /site/data/music-sound.json -export-ignore
+/site/data/heard -export-ignore
 /site/data/stars.bin -export-ignore
 /site/data/cities.json -export-ignore
 /site/de -export-ignore

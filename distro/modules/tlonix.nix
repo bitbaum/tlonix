@@ -583,7 +583,8 @@ in
 
     light.enable = lib.mkOption {
       type = lib.types.bool;
-      default = false;
+      default = systemSettings.light or false;
+      defaultText = lib.literalExpression "false, until Virgil's setup of a weak computer was approved";
       description = ''
         Tlonix for a computer with little memory or an old processor: memory
         is compressed before anything is written to the disk as swap (zram),

@@ -18,6 +18,7 @@ import { searchApps, shelves } from "../server/apps.mjs";
 import { loadCatalogue, publicView } from "../server/catalogue.mjs";
 import { makeServer, readJson, sse } from "../server/http.mjs";
 import { loadMoods, publicMoods } from "../server/moods.mjs";
+import { inWords, suggest } from "../server/setup.mjs";
 import { SPEECH } from "../server/speech.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -146,6 +147,13 @@ const routes = {
     res.end();
   },
 };
+// Two computers, through the real rules.
+const OLD = { memory: 3.9e9, threads: 2, free: 1.1e9, metered: false, chargeLimit: null };
+const LAPTOP = { memory: 16.1e9, threads: 8, free: 84e9, metered: false, chargeLimit: 100 };
+routes["GET /api/setup"] = () => {
+  const pc = scenario.pc || LAPTOP;
+  return { machine: inWords(pc), metered: pc.metered, items: suggest(pc, { speech: scenario.speech || HEARS, settings: {}, thinking: false }) };
+};
 // The speaking shortcut, as the service tells it: taken once.
 let press = false;
 routes["POST /api/listen/taken"] = () => {
@@ -242,6 +250,8 @@ const STATES = [
   { name: "11f-speech-getting", set: { speech: GETTING }, do: [type("microphone"), enter] },
   { name: "11g-speech-full-disk", set: { speech: FULL }, do: [type("microphone"), enter] },
   { name: "11h-speech-in-use", app: true, do: [type("microphone"), enter] },
+  { name: "11l-setup", set: { speech: speech() }, do: [type("set up"), enter], has: "Stop charging at 80%" },
+  { name: "11m-setup-old-computer", set: { speech: FULL, pc: OLD }, do: [type("set up"), enter], has: "The lighter desktop" },
   { name: "11i-listening", do: [speakKeys], wait: 900, has: "Listening." },
   { name: "11j-said", do: [speakKeys, () => sleep(900), speakKeys], wait: 900, has: "Rain quarter", hasNot: "Listening." },
   { name: "11k-keys-without-a-model", set: { speech: speech() }, do: [speakKeys], wait: 600, has: "Best for this computer" },

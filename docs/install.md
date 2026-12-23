@@ -294,6 +294,11 @@ with its own Undo; "undo that" takes back the last one. The first time,
 he says hello with three things to try; one tap and that card is gone for
 good.
 
+Virgil also looks at the computer itself and says what would suit it: a
+lighter desktop for an old one, a speech model that fits, a limit on
+charging. You tick what you want and press "Do it". Type "set up" to see it
+again. What he finds out stays on the computer.
+
 Settings of the desktop are yours alone: kept in
 `~/.config/tlonix/settings.json` and applied every time you log in, for
 whoever uses the computer. A change to the whole system, like an app, is

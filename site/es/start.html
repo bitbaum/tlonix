@@ -36,6 +36,7 @@
 <script src="js/theme.js"></script>
 <script>document.documentElement.classList.replace("no-js", "js")</script>
 <script src="js/vendor/langkit-format.js" defer></script>
+<script src="es/messages.js" defer></script>
 <script src="js/common.js" defer></script>
 <script src="account/loader.js" defer></script>
 <script src="js/music.js" defer></script>
@@ -47,7 +48,7 @@
 <script src="js/sky.js" defer></script>
 </head>
 <body>
-<noscript><nav class="wrap noscript-nav" aria-label="Páginas"><a href="es/index.html">Overview</a> · <a href="es/sky.html">The sky</a> · <a href="es/worlds.html">Worlds</a> · <a href="es/music.html">Music</a> · <a href="es/spiral.html">The spiral</a> · <a href="es/install.html">Install</a> · <a href="es/apps.html">Apps &amp; switching</a> · <a href="es/manual.html">Manual</a> · <a href="es/hardware.html">Hardware</a> · <a href="es/mission.html">Mission and roadmap</a> · <a href="es/technology.html">How it works</a> · <a href="es/sovereignty.html">Technologies of freedom</a> · <a href="es/thesis.html">Where this is going</a> · <a href="es/orbis.html">The Orbis</a> · <a href="es/library.html">Library</a> · <a href="es/whitepaper.html">White paper</a> · <a href="es/contribute.html">Contribute</a> · <a href="es/log.html">Log</a></nav></noscript>
+<noscript><nav class="wrap noscript-nav" aria-label="Páginas"><a href="es/index.html">Overview</a> · <a href="es/sky.html">The sky</a> · <a href="es/worlds.html">Worlds</a> · <a href="es/music.html">Music</a> · <a href="es/spiral.html">The spiral</a> · <a href="es/install.html">Install</a> · <a href="es/apps.html">Apps &amp; switching</a> · <a href="es/guide.html">Virgil, the guide</a> · <a href="es/manual.html">Manual</a> · <a href="es/hardware.html">Hardware</a> · <a href="es/mission.html">Mission and roadmap</a> · <a href="es/technology.html">How it works</a> · <a href="es/sovereignty.html">Technologies of freedom</a> · <a href="es/thesis.html">Where this is going</a> · <a href="es/orbis.html">The Orbis</a> · <a href="es/library.html">Library</a> · <a href="es/whitepaper.html">White paper</a> · <a href="es/contribute.html">Contribute</a> · <a href="es/log.html">Log</a></nav></noscript>
 
 <main id="main">
 
@@ -60,17 +61,14 @@
   </div>
 </section>
 
-<section id="steps" aria-labelledby="steps-title" data-index="The five steps">
+<section id="steps" aria-labelledby="steps-title" data-index="Los cinco pasos">
   <div class="wrap">
-    <h2 class="sr" id="steps-title">The five steps</h2>
+    <h2 class="sr" id="steps-title">Los cinco pasos</h2>
     <div class="prose">
 
       <h3 id="download"><span class="n">1</span> Descargar</h3>
       <p>Consigue la imagen de vista previa, <span data-os></span> 0.2.0-preview (4,6 GB). Necesita una computadora de 64 bits (x86-64) que arranque con UEFI, con Secure Boot desactivado.</p>
-      <div class="cta">
-        <a class="btn primary" href="https://pub-8a40384eee3f4cf596e08b8fb93d57c9.r2.dev/v0.2.0-preview/tlonix-0.2.0-preview-x86_64.iso">Descargar la ISO de Tlonix 0.2.0-preview</a>
-        <a class="btn" href="es/install.html">Pasos para Windows, Mac, Linux o NixOS</a>
-      </div>
+      <div class="cta"><a class="btn primary" href="https://pub-8a40384eee3f4cf596e08b8fb93d57c9.r2.dev/v0.2.0-preview/tlonix-0.2.0-preview-x86_64.iso">Descargar la ISO de Tlonix 0.2.0-preview</a> <a class="btn" href="es/install.html">Pasos para Windows, Mac, Linux o NixOS</a></div>
       <p>Comprueba la descarga antes de escribirla en una memoria. Su SHA-256 es:</p>
       <div class="cmd"><button type="button" class="cmd-copy">Copiar</button><pre><code>4f5dccb703679aac8aecc48db5b340b440cfe4bc057ff4c4ffe34ea54d9144fe</code></pre></div>
       <p>En Linux o Mac, <code>sha256sum</code> o <code>shasum -a 256</code> muestra la huella de tu archivo; en Windows, <code>Get-FileHash</code>. Debe coincidir con la línea de arriba. <a href="https://pub-8a40384eee3f4cf596e08b8fb93d57c9.r2.dev/v0.2.0-preview/tlonix-0.2.0-preview-x86_64.iso.sha256">El archivo de suma de comprobación</a>.</p>
@@ -90,11 +88,7 @@
       <p>O elige una generación anterior en el menú de arranque cuando se inicia la computadora. Volver atrás restaura el sistema, no tus propios archivos. <a href="es/install.html#undo">Más sobre deshacer</a>.</p>
 
     </div>
-    <div class="cta">
-      <a class="btn primary" href="es/install.html">Instalar en detalle</a>
-      <a class="btn" href="es/manual.html">Manual</a>
-      <a class="btn quiet" href="es/contribute.html">Cuéntanos qué salió mal</a>
-    </div>
+    <div class="cta"><a class="btn primary" href="es/install.html">Instalar en detalle</a> <a class="btn" href="es/manual.html">Manual</a> <a class="btn quiet" href="es/contribute.html">Cuéntanos qué salió mal</a></div>
   </div>
 </section>
 </main>

@@ -14,7 +14,18 @@
     <published>2026-12-23T14:00:00Z</published>
     <updated>2026-12-23T14:00:00Z</updated>
     <content type="html">&lt;p&gt;Press Meta+Alt+Space, speak, and press it again; or use the microphone in his window. On our laptop from 2021 the words are there about a quarter of a second after you stop; before, it took four or five seconds. That is with the small English model. A larger one hears 25 European languages and took about a second while the computer was busy; for most others there is the slower one from before.&lt;/p&gt;
-        &lt;p&gt;No speech model comes with the system. The first press of the microphone shows the choices, how much each one downloads and how much space it takes, and which suits your computer. If the disk is nearly full or the memory small, you can use a key of your own from Groq or OpenAI instead; then what you say is sent to them. With a model on your computer, it never leaves it. This was measured with recorded voices, not yet with many people.&lt;/p&gt;</content>
+        &lt;p&gt;No speech model comes with the system. The first press of the microphone shows the choices, how much each one downloads and how much space it takes, and which suits your computer. If the disk is nearly full or the memory small, you can use a key of your own from Groq or OpenAI instead; then what you say is sent to them. With a model on your computer, it never leaves it. This was measured with recorded voices, not yet with many people.&lt;/p&gt;
+        &lt;p&gt;Virgil also looks at the computer and says what would suit it: a lighter desktop for an old one, a speech model that fits, a small AI model, a limit on charging the battery. You tick what you want and press one button. Fixed rules decide, not an AI, and what they read stays on the computer.&lt;/p&gt;</content>
+  </entry>
+  <entry>
+    <title>Say it, and it is a track: the studio in the Listening Room</title>
+    <link rel="alternate" type="text/html" href="https://tlonix.com/log.html#studio"/>
+    <id>https://tlonix.com/log.html#studio</id>
+    <published>2026-12-23T12:00:00Z</published>
+    <updated>2026-12-23T12:00:00Z</updated>
+    <content type="html">&lt;p&gt;Under Make, write “Moonlight as deep house”, and a whole track plays within seconds: the recording cut and put in time, with drums, a bass and chords written from its own harmony. There are thirteen manners, from faded tape to jungle. Name two pieces and they become one track. Name a feeling and the piece is new. Then change it by saying so: “no drums, slower, more echo on the bass”.&lt;/p&gt;
+        &lt;p&gt;Open it up, and every part lies there: a timeline to cut and move, steps for the drums, a grid for the notes, sixteen instruments, eight drum kits, nine effects for each part, undo for everything. Play on your keyboard or into the microphone and it is recorded into the piece. Save the file, every part by itself, or the whole project. A recording of your own works too, and stays on your computer. There is no AI model in it and nothing is sent.&lt;/p&gt;
+        &lt;p&gt;The room also knows better what goes together: it compares the notes a piece ends on with those the next begins with, its sound, its pace, and says why. Twenty-seven famous pieces are new, among them Beethoven's Fifth, the Moonlight Sonata, Für Elise and Vivaldi's Winter. A mix on the two decks can be recorded. It is a first version: very free playing can be heard with the wrong beat, a recording cannot be taken apart into its instruments, and no person has listened to all of it yet.&lt;/p&gt;</content>
   </entry>
   <entry>
     <title>The Listening Room is an app: say what you feel, and hear it</title>
@@ -31,8 +42,8 @@
     <title>What a first hour needs</title>
     <link rel="alternate" type="text/html" href="https://tlonix.com/log.html#first-hour"/>
     <id>https://tlonix.com/log.html#first-hour</id>
-    <published>2026-12-23T05:24:00Z</published>
-    <updated>2026-12-23T05:24:00Z</updated>
+    <published>2026-12-23T12:00:00Z</published>
+    <updated>2026-12-23T12:00:00Z</updated>
     <content type="html">&lt;p&gt;Type the name of an app you do not have, such as Telegram, and the launcher offers to get it. Nothing is installed before you say yes. A service that lives on the web, such as YouTube, is opened instead.&lt;/p&gt;
         &lt;p&gt;Programs have plain names now: Files, Pictures, Documents, Calculator, Videos. Their own names still find them. A video player and a calculator are there from the start, and dates and hours are written the way your country writes them.&lt;/p&gt;
         &lt;p&gt;Two annoyances are gone: a mouse that lies still no longer chooses in the launcher, and Virgil's button stays in the bar while he is open and closes him. All of this was tried in a virtual machine only.&lt;/p&gt;</content>

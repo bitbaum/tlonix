@@ -17,6 +17,7 @@ import { getWish, haltWish, makeWish, openWish, playWish, undoWish } from "../sh
 import { api, stream, transcribe } from "./api";
 import { Desks } from "./desks";
 import { AppRow, Apps } from "./apps";
+import { Setup } from "./setup";
 import { Speech } from "./speech";
 import { Control, fmt } from "./controls";
 import { NowPlaying } from "./playing";
@@ -162,7 +163,7 @@ function App() {
   // The apps Virgil looked up while answering, shown under his answer as
   // choices with Get, Add and Ask, so a wish for an app ends in a choice.
   const [appChoices, setAppChoices] = useState<App[]>([]);
-  const [panel, setPanel] = useState<null | "worlds" | "desktop" | "recent" | "help" | "apps" | "chats" | "speech">(null);
+  const [panel, setPanel] = useState<null | "worlds" | "desktop" | "recent" | "help" | "apps" | "chats" | "speech" | "setup">(null);
   // This conversation, and the ones before it (kept by the service, on this computer).
   const chatId = useRef(newId("c"));
   const [chats, setChats] = useState<{ list: ConversationSummary[]; state: "loading" | "ready" | "error" }>({ list: [], state: "loading" });
@@ -556,6 +557,7 @@ function App() {
       if (/^(the |my |more |get |show (me )?)?(apps?|programs?|software|app ?store)$/i.test(t)) return void setPanel("apps");
       if (/^(the |my )?(speech|speaking|voice|dictation|microphone)( (settings|model|input))?$/i.test(t)) return void setPanel("speech");
       if (undoWish(t)) return void undoLast.current();
+      if (/^(set ?up( (this|my) computer)?|what suits (this|my) computer|(this|my) computer|best setup)\??$/i.test(t)) return void setPanel("setup");
       if (/^(recent(ly)?|history|what (did i|have i) (change|keep|kept)d?)\??$/i.test(t)) return void setPanel("recent");
       // "Get Telegram": an app Virgil knows needs no model; the ways to have it
       // are shown as if its name had been typed. Any other name is a wish.
@@ -1000,6 +1002,17 @@ function App() {
 
             {panel === "apps" ? <Apps {...appActions} /> : null}
 
+            {panel === "setup" ? (
+              <Setup
+                onTrouble={setNote}
+                onSpeech={() => setPanel("speech")}
+                onDone={(r) => {
+                  // The download shows itself on its own page, the build on its card.
+                  setPanel(r.speech ? "speech" : null);
+                  loadInfo();
+                }}
+              />
+            ) : null}
             {panel === "speech" && speech ? <Speech view={speech} onView={setSpeech} onTrouble={setNote} /> : null}
 
             {panel === "help" ? (

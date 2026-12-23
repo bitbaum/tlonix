@@ -45,6 +45,10 @@ is the same as Meta+Alt+Space.
   Loki, OrangeCat and more) are one menu entry of your own, added and removed
   at once (`server/webapps.mjs`); they open in a Chromium-family browser's app
   window if you have one, else in a window of Virgil's own.
+- **He looks at the computer** once and says what would suit it: the lighter
+  desktop, a speech model, a small AI model, a charge limit. Fixed rules
+  (`server/setup.mjs`), no model and no network; one card, one yes, one
+  password. "set up" opens it again.
 - **Speaking** is the person's choice, made at the first press of the
   microphone: a model on this machine (`speech.json`, each with its size and
   whether it fits), or online with their own key. Nothing is fetched before.

@@ -65,6 +65,7 @@ import { compactPrompt, hint, systemPrompt } from "./model/prompt.mjs";
 import { runTool } from "./model/tools.mjs";
 import { State } from "./state.mjs";
 import { SystemChanges } from "./system.mjs";
+import { facts, inWords, setupOffer, suggest, systemPart } from "./setup.mjs";
 import { Engine, Speech } from "./speech.mjs";
 import { before, Chats } from "./chats.mjs";
 import { makeDoing } from "./doing.mjs";
@@ -403,6 +404,14 @@ async function serve() {
   };
   const toolCtx = () => ({ state, system, catalogue, moods, screen, doing });
   const offers = offerSource(() => systemStatus());
+  // The setup that suits this computer: read anew each time, it takes milliseconds.
+  async function setup() {
+    const hears = await speech.view();
+    const pc = await facts({ dir: speech.dir });
+    const settings = await system.systemSettings().then((s) => s?.data ?? null, () => null);
+    const waiting = [...system.proposals.values()].some((p) => p.kind === "setup");
+    return { machine: inWords(pc), metered: pc.metered, items: suggest(pc, { speech: hears, settings: waiting ? null : settings, thinking: provider.name !== "none" }) };
+  }
   // An update that is ready (tlonix.updates): said once through the desktop's
   // notifications, then offered in the window until used or put off.
   const UPDATE_FILE = env.TLONIX_GUIDE_UPDATE_FILE || "/var/lib/tlonix/update/pending.json";
@@ -461,7 +470,7 @@ async function serve() {
       canTurnOnLocal: Boolean(env.TLONIX_GUIDE_SYSTEM_FILE && env.TLONIX_GUIDE_LOCAL_MODEL),
       welcome: !(await welcomed()),
     }),
-    "GET /api/offers": async () => ({ offers: [...(await update()), ...(await offers()), ...speechOffer(await speech.view()), ...appOffer(await system.installed())] }),
+    "GET /api/offers": async () => ({ offers: [...(await update()), ...(await offers()), ...setupOffer((await setup()).items), ...speechOffer(await speech.view()), ...appOffer(await system.installed())] }),
     // "Use it now": switch to the update already installed for the next
     // start. polkit lets the person at the machine start this one unit.
     "POST /api/update/apply": async () => {
@@ -685,6 +694,20 @@ async function serve() {
       const p = await system.propose({ kind: b.kind, value: b.value }, "window");
       system.build(p.id).catch((e) => log(`build: ${e.message}`));
       return p;
+    },
+    "GET /api/setup": () => setup(),
+    // One yes: the download starts, and the rest is one build and one password.
+    "POST /api/setup": async (req) => {
+      const { ids = [] } = await readJson(req);
+      const chosen = (await setup()).items.filter((i) => ids.includes(i.id));
+      const part = systemPart(chosen.map((i) => i.id));
+      if (part) {
+        const p = await system.propose({ kind: "setup", value: part }, "window");
+        system.build(p.id).catch((e) => log(`build: ${e.message}`));
+      }
+      const hears = chosen.find((i) => i.id === "speech");
+      if (hears) speech.fetch(hears.model).catch((e) => log(`speech: ${e.message}`)); // told as it goes
+      return { speech: Boolean(hears), system: Boolean(part) };
     },
     "POST /api/system/approve": async (req) => {
       const { id } = await readJson(req);
