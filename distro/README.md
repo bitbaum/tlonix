@@ -2,7 +2,7 @@
 
 created_date: 2026-12-18
 last_modified_date: 2026-12-23
-last_modified_summary: The becomes test locks the offline flake with the dates of the copies already in the store, then builds a time-zone change.
+last_modified_summary: The becomes test lets Virgil use the unsigned store paths already in the machine, then builds a time-zone change.
 
 Tlonix is a NixOS whose desktop follows the real sky. Version 0.1 is the
 first one somebody else can install. It is two things:
@@ -822,7 +822,9 @@ image's files, the module or the template change, and every night.
   stand-ins in his own tests (`guide/test`), not against a real vendor key.
   The `becomes` test writes a lock that names the copies already in the
   store, builds a time-zone change, checks that nothing switched yet, then
-  approves and types the password.
+  approves and types the password. Those store paths have no signatures, so
+  this machine turns the signature check off; a real machine gets signed
+  paths from the cache.
 - **The boot menu** is NixOS's own and is not part of our tests (the test
   machines start without one).
 - **One graphics card measured**, an integrated one, and neither processor

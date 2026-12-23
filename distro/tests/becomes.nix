@@ -92,10 +92,15 @@ in
 
   nodes.fresh = {
     imports = [ ./fresh-configuration.nix ];
+    # The store is filled from the host. Those paths have no signatures, and
+    # this machine has no cache. Root can still use them. Virgil builds as
+    # alice, and with the usual signature check Nix would rebuild the world.
+    nix.settings.require-sigs = false;
     virtualisation.additionalPaths = [
       target.config.system.build.toplevel
       nixpkgs.outPath
       self.outPath
+      offlineLockFile
     ];
   };
 
@@ -196,7 +201,7 @@ in
         # The lock keeps the dates of those copies, so this rebuild is the system already running.
         fresh.succeed("cp ${offlineLockFile} /etc/nixos/flake.lock && chmod 644 /etc/nixos/flake.lock")
         same = fresh.succeed(
-            "nix build --no-link --print-out-paths /etc/nixos#nixosConfigurations.tlonix.config.system.build.toplevel"
+            "${asAlice "nix build --no-link --print-out-paths /etc/nixos#nixosConfigurations.tlonix.config.system.build.toplevel"}"
         ).strip()
         assert same == fresh.succeed("readlink -f /run/current-system").strip(), same
         proposed = fresh.succeed("${asAlice "tlonix-guide propose timezone Europe/Madrid"}")

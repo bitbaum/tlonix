@@ -2,7 +2,7 @@
 
 created_date: 2026-12-18
 last_modified_date: 2026-12-23
-last_modified_summary: The becomes test locks the offline flake before Virgil builds a time-zone change.
+last_modified_summary: The becomes test lets Virgil build from the unsigned paths already in the machine store.
 
 There are two ways to get Tlonix, and this page gives both, with the exact
 commands, how to check each thing it claims, and how to undo it.
@@ -604,7 +604,8 @@ System Settings, and Tlonix leaves your choice alone.
   types them. The machine has no network, so the template and the packages
   are read from copies inside it instead of from GitHub. The same test then
   has Virgil build a time-zone change from those copies, and switch only
-  after the password.
+  after the password. The copies have no signatures, so that machine turns
+  the signature check off; a real machine gets signed paths from the cache.
 - The commands under "Check it", the trusted-users and unit-files checks,
   `tlonix-look --leave` and `tlonix-look --join`: by the test called
   `desktop`, as an ordinary user on a Tlonix machine.
