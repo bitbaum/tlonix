@@ -17,7 +17,11 @@ let
     # A commit, when this was built from one: the same lock `nix flake lock`
     # would write for it. From a tree with changes not yet committed there is
     # no commit to name, and the lock names the copy in the store instead.
-    if input ? rev then
+    # Neither can a whole clone: GitHub's archive of the same commit leaves the
+    # website out (.gitattributes), so its hash is another one, and a machine
+    # that fetched it would be told the hashes do not match. A released image
+    # is therefore built from GitHub's address (release-iso.yml).
+    if input ? rev && !builtins.pathExists (input.outPath + "/site/index.html") then
       github
       // {
         type = "github";
