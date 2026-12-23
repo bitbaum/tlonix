@@ -36,6 +36,8 @@ Item {
     Keys.onSpacePressed: bar.toggle()
     Keys.onRightPressed: bar.next()
     Keys.onLeftPressed: bar.back()
+    Keys.onReturnPressed: bar.open()
+    Keys.onEnterPressed: bar.open()
 
     Column {
         id: column
@@ -156,8 +158,7 @@ Item {
             Text {
                 id: open
                 anchors { right: parent.right; verticalCenter: parent.verticalCenter }
-                visible: panel.player !== null && panel.player.canRaise
-                width: visible ? implicitWidth : 0
+                visible: panel.bar.canOpen
                 text: "Open"
                 color: area.containsMouse ? brand.accent : brand.inkSoft
                 font.family: brand.sans
@@ -169,7 +170,7 @@ Item {
                     anchors { fill: parent; margins: -8 }
                     hoverEnabled: true
                     cursorShape: Qt.PointingHandCursor
-                    onClicked: { panel.player.Raise(); panel.bar.expanded = false; }
+                    onClicked: panel.bar.open()
                 }
             }
         }
@@ -186,6 +187,7 @@ Item {
                     id: one
                     required property int index
                     required property string identity
+                    required property string desktopEntry
                     required property bool isMultiplexer
                     readonly property bool on: panel.programs.currentIndex === index
                     width: Math.min(150, name.implicitWidth + 20); height: 26
@@ -196,7 +198,7 @@ Item {
                     Text {
                         id: name
                         anchors { left: parent.left; right: parent.right; margins: 10; verticalCenter: parent.verticalCenter }
-                        text: one.isMultiplexer ? "Whoever plays" : one.identity
+                        text: one.isMultiplexer ? "Whoever plays" : panel.bar.called(one.identity, one.desktopEntry, 0)
                         textFormat: Text.PlainText
                         elide: Text.ElideRight
                         color: one.on ? brand.ink : brand.inkSoft

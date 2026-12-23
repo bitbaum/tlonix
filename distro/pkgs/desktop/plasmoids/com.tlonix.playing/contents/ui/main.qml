@@ -8,6 +8,7 @@ import QtQuick.Layouts
 import org.kde.plasma.core as PlasmaCore
 import org.kde.plasma.plasmoid
 import org.kde.plasma.private.mpris as Mpris
+import org.kde.taskmanager as TaskManager
 
 PlasmoidItem {
     id: root
@@ -17,13 +18,41 @@ PlasmoidItem {
     readonly property bool playing: player !== null && player.playbackStatus === Mpris.PlaybackStatus.Playing
     readonly property string title: player ? player.track : ""
     readonly property string by: player ? player.artist : ""
-    readonly property string who: player ? player.identity : ""
+    readonly property string who: player ? called(player.identity, player.desktopEntry, player.instancePid) : ""
 
     function toggle() { if (player) player.PlayPause(); }
     function next() { if (player && player.canGoNext) player.Next(); }
     function back() { if (player && player.canGoPrevious) player.Previous(); }
 
     Mpris.Mpris2Model { id: players }
+
+    // The window of whoever plays. Not every program can be asked to come
+    // forward, and some give a name nobody knows them by ("tlonix-music");
+    // the desktop knows the window, and the name in the menu.
+    TaskManager.TasksModel { id: windows; groupMode: TaskManager.TasksModel.GroupDisabled }
+    function windowOf(identity, entry, pid) {
+        let same = -1;
+        for (let i = windows.count - 1; i >= 0; i--) {
+            const at = windows.index(i, 0);
+            if (!windows.data(at, TaskManager.AbstractTasksModel.IsWindow)) continue;
+            const app = String(windows.data(at, TaskManager.AbstractTasksModel.AppId)).replace(/\.desktop$/, "");
+            if (app.length > 0 && (app === entry || app === identity)) return i;
+            if (pid > 0 && windows.data(at, TaskManager.AbstractTasksModel.AppPid) === pid) same = i;
+        }
+        return same;
+    }
+    function called(identity, entry, pid) {
+        const i = windowOf(identity, entry, pid);
+        return i >= 0 && windows.data(windows.index(i, 0), TaskManager.AbstractTasksModel.AppName) || identity;
+    }
+    readonly property bool canOpen: player !== null && (player.canRaise || windowOf(player.identity, player.desktopEntry, player.instancePid) >= 0)
+    function open() {
+        if (!player) return;
+        const i = windowOf(player.identity, player.desktopEntry, player.instancePid);
+        if (player.canRaise) player.Raise();
+        else if (i >= 0) windows.requestActivate(windows.index(i, 0));
+        expanded = false;
+    }
 
     Plasmoid.icon: playing ? "media-playback-pause" : "media-playback-start"
     Plasmoid.title: "Now playing"
@@ -38,11 +67,12 @@ PlasmoidItem {
     compactRepresentation: Item {
         id: strip
         visible: root.there
-        readonly property real wide: root.there ? hand.width + Math.min(200, words.implicitWidth) + 18 : 0
+        readonly property real wide: root.there ? hand.width + Math.min(200, Math.ceil(full.advanceWidth)) + 18 : 0
         Layout.minimumWidth: wide
         Layout.preferredWidth: wide
         Layout.maximumWidth: wide
 
+        TextMetrics { id: full; font: words.font; text: words.text }
         Sign {
             id: hand
             anchors.verticalCenter: parent.verticalCenter

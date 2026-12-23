@@ -482,6 +482,23 @@
           machine.succeed("${asAlice "systemctl --user stop player"}")
           machine.sleep(3)
           machine.screenshot("playing-gone")
+          # One that cannot be asked to come forward, behind another window: Enter brings its window.
+          machine.succeed("${asAlice "systemd-run --user --collect --unit=behind dolphin"}")
+          machine.sleep(6)
+          machine.succeed("${asAlice "systemd-run --user --collect --unit=before konsole"}")
+          machine.sleep(6)
+          machine.succeed("${asAlice "systemd-run --user --collect --unit=player /etc/tlonix-test/player /tmp/player-heard org.kde.dolphin"}")
+          machine.sleep(4)
+          machine.succeed("${asAlice "sh /etc/tlonix-test/open-playing.sh"}")
+          machine.sleep(4)
+          machine.screenshot("playing-behind")
+          machine.send_key("ret")
+          machine.sleep(3)
+          machine.screenshot("playing-forward")
+          machine.send_key("ctrl-q") # quits the file window, and only if it is the one in front
+          machine.wait_until_fails("${asAlice "systemctl --user is-active --quiet behind"}", timeout=20)
+          machine.succeed("${asAlice "systemctl --user stop before player"}")
+          machine.sleep(3)
 
       with subtest("the on-screen displays: the volume, too loud, the light, and a word"):
           for name, call in [("volume", "volumeChanged i 62"), ("volume-loud", "volumeChanged ii 130 150"), ("brightness", "brightnessChanged i 35"), ("words", "showText ss input-keyboard Deutsch")]:

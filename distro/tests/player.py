@@ -1,7 +1,8 @@
 """A program that plays something, as the desktop sees one (MPRIS), without sound.
 
 Used by the desktop test. What it is told is written to the file given, one
-word a line: PlayPause, Next, Previous, Raise.
+word a line: PlayPause, Next, Previous, Raise. With a name as well it goes by
+that name and cannot be asked to come forward, like a program in a web engine.
 """
 import asyncio
 import sys
@@ -12,6 +13,9 @@ from dbus_next.service import ServiceInterface, dbus_property, method
 
 PIECES = [("Clair de lune", "Claude Debussy"), ("Gymnopedie No. 1", "Erik Satie"), ("Moro, lasso", "Carlo Gesualdo")]
 READ = PropertyAccess.READ
+
+
+NAME = sys.argv[2] if len(sys.argv) > 2 else ""
 
 
 def heard(word):
@@ -37,7 +41,7 @@ class Root(ServiceInterface):
 
     @dbus_property(access=READ)
     def CanRaise(self) -> "b":
-        return True
+        return not NAME
 
     @dbus_property(access=READ)
     def HasTrackList(self) -> "b":
@@ -45,7 +49,7 @@ class Root(ServiceInterface):
 
     @dbus_property(access=READ)
     def Identity(self) -> "s":
-        return "A player"
+        return NAME or "A player"
 
     @dbus_property(access=READ)
     def SupportedUriSchemes(self) -> "as":
