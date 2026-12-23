@@ -304,6 +304,12 @@ in
     # once when the person says so, which anyone at the machine may.
     assert lib.hasInfix "switch-to-configuration\" boot" plain.systemd.services.tlonix-update.script;
     assert plain.systemd.services ? tlonix-update-apply;
+    # What the person asks for waits for neither the charger nor another connection; the hourly look does.
+    assert plain.systemd.services.tlonix-update.unitConfig ? ConditionACPower;
+    assert !(plain.systemd.services.tlonix-update-now.unitConfig ? ConditionACPower);
+    assert plain.systemd.services.tlonix-update-now.environment ? TLONIX_UPDATE_ASKED;
+    assert !(plain.systemd.services.tlonix-update.environment ? TLONIX_UPDATE_ASKED);
+    assert lib.hasInfix "tlonix-update-now.service" plain.security.polkit.extraConfig;
     assert lib.hasInfix "tlonix-update-apply.service" plain.security.polkit.extraConfig;
     # pkgs.claude-code is the release Tlonix carries, not the one in NixOS
     # (where the package set is Tlonix's to make, not given from outside).
@@ -343,13 +349,17 @@ in
     assert
       let
         chosen = eval {
-          # { "language": "de_CH.UTF-8", "chargeLimit": 80 }, as Virgil writes it.
+          # { "language": "de_CH.UTF-8", "chargeLimit": 80, "printing": true }, as Virgil writes it.
           tlonix.guide.systemSettings = ./fixtures/tlonix-chosen.json;
           tlonix.guide.voice.enable = true;
         };
         voice = chosen.systemd.user.services.tlonix-guide.environment;
       in
       chosen.i18n.defaultLocale == "de_CH.UTF-8"
+      && chosen.services.printing.enable
+      && chosen.services.avahi.enable
+      && !chosen.services.printing.browsed.enable
+      && chosen.services.avahi.settings.publish.disable-publishing
       && lib.hasInfix "charge_control_end_threshold" chosen.systemd.services.tlonix-charge-limit.script
       && voice.TLONIX_GUIDE_VOICE_LANGUAGE == "de"
       && lib.hasSuffix "ggml-base.bin" voice.TLONIX_GUIDE_WHISPER_MODEL;
@@ -366,6 +376,9 @@ in
     # network unasked stay off unless the configuration turns them on.
     assert !plain.services.geoclue2.enable;
     assert !plain.services.fwupd.enable;
+    # Nothing asks the network for printers before somebody said yes.
+    assert !plain.services.printing.enable;
+    assert !plain.services.avahi.enable;
     assert
       (eval {
         services.fwupd.enable = true;
@@ -789,6 +802,7 @@ in
       fi
       ln -s ${run} $out
     '';
+  printing = pkgs.testers.runNixOSTest (import ./printing.nix { inherit module; });
   # The `tlonix` command: it is installed with Tlonix and knows where the
   # machine's flake is; every level answers --help; status, generations, the
   # Worlds and Virgil say what the machine has; update and rollback print

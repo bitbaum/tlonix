@@ -20,13 +20,13 @@ function parts(...files: string[]) {
 
 describe("what a change needs checked", () => {
   it("runs only what the files touch", () => {
-    expect(parts("site/log.html", "docs/install.md")).toEqual(["site"]);
+    expect(parts("site/log.html", "docs/install.md")).toEqual(["site", "deploy"]);
     expect(parts("guide/server/main.mjs")).toEqual(["distro", "guide"]);
     expect(parts("distro/tests/desktop.nix")).toEqual(["distro"]);
     expect(parts("distro/modules/tlonix.nix")).toEqual(["distro", "image"]);
-    expect(parts("site/js/music-mix.js")).toEqual(["site", "distro"]);
-    expect(parts("site/js/other.js", "lib/package.json.ts")).toEqual(["site"]);
-    expect(parts("pnpm-lock.yaml")).toEqual(["site", "audit"]);
+    expect(parts("site/js/music-mix.js")).toEqual(["site", "distro", "deploy"]);
+    expect(parts("site/js/other.js", "lib/package.json.ts")).toEqual(["site", "deploy"]);
+    expect(parts("pnpm-lock.yaml")).toEqual(["site", "deploy", "audit"]);
   });
   it("runs everything when the checks themselves change", () => {
     expect(parts("flake.lock")).toEqual(["site", "distro", "guide", "image", "audit"]);

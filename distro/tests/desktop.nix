@@ -88,6 +88,19 @@
         sleep 1
       '';
 
+      # A program that plays, as the desktop sees one, without sound; it writes down what it is told.
+      environment.etc."tlonix-test/player".source = pkgs.writers.writePython3 "player" { libraries = [ pkgs.python3Packages.dbus-next ]; doCheck = false; } (builtins.readFile ./player.py);
+
+      # Opens the small window of what plays, as a shortcut given to it would.
+      environment.etc."tlonix-test/open-playing.sh".text = ''
+        id=$(busctl --user call org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell evaluateScript s \
+          'panels().forEach(function(p){p.widgets().forEach(function(w){if(w.type==="com.tlonix.playing"){w.globalShortcut="Meta+Ctrl+Alt+M";print(w.id)}})})' | grep -oE '[0-9]+' | head -1)
+        keys="busctl --user call org.kde.kglobalaccel /component/plasmashell org.kde.kglobalaccel.Component"
+        for _ in $(seq 20); do $keys shortcutNames | grep -q "\"activate widget $id\"" && break; sleep 0.5; done
+        sleep 1
+        $keys invokeShortcut s "activate widget $id"
+      '';
+
       environment.etc."tlonix-test/two-screens.sh".text = ''
         # With a home and a session of its own, beside alice's.
         export HOME=$(mktemp -d) XDG_RUNTIME_DIR=$(mktemp -d) WAYLAND_DISPLAY=two-screens QT_QPA_PLATFORM=wayland QT_FORCE_STDERR_LOGGING=1
@@ -374,7 +387,7 @@
           machine.succeed("${asAlice "systemctl --user stop music"}")
           machine.wait_until_fails("pgrep -u alice -f '[m]usic-shell.py'", timeout=30)
           # The launcher and the notices are Tlonix's own, and Plasma's are not beside them.
-          for widget in ["com.tlonix.launcher", "com.tlonix.notices"]:
+          for widget in ["com.tlonix.launcher", "com.tlonix.notices", "com.tlonix.playing"]:
               machine.succeed(f"grep -q '^plugin={widget}$' {applets}")
           for widget in ["kickoff", "notifications"]:
               machine.fail(f"grep -q '^plugin=org.kde.plasma.{widget}$' {applets}")
@@ -410,7 +423,8 @@
           machine.screenshot("start-star-closed")
           # Plasma's programs say what they are, and answer to both names.
           machine.succeed("grep -qx Name=Files /run/current-system/sw/share/applications/org.kde.dolphin.desktop")
-          machine.succeed("grep -qx NoDisplay=true /run/current-system/sw/share/applications/kitty.desktop")
+          for hidden in ["kitty", "org.kde.kmenuedit", "org.kde.kwalletmanager", "org.kde.kinfocenter", "cups"]:
+              machine.succeed(f"grep -qx NoDisplay=true /run/current-system/sw/share/applications/{hidden}.desktop")
           machine.succeed("${asAlice "xdg-mime query default video/mp4"} | grep -qx org.kde.haruna.desktop")
           machine.succeed("${asAlice "busctl --user call org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell activateLauncherMenu"}")
           machine.sleep(3)
@@ -428,6 +442,21 @@
           machine.succeed("pkill -u alice dolphin")
           machine.sleep(3)
           machine.screenshot("start-day")
+          # A file that was open stands on the launcher's first page; Down and Enter open it again.
+          resources = "busctl --user call org.kde.ActivityManager /ActivityManager/Resources org.kde.ActivityManager.Resources"
+          machine.succeed("echo 'Bread, milk, a new moon.' > /home/alice/Shopping.txt && chown alice /home/alice/Shopping.txt")
+          machine.succeed(f"${asAlice "{resources} RegisterResourceEvent susu org.kde.kate 0 /home/alice/Shopping.txt 0"}")
+          machine.succeed(f"${asAlice "{resources} RegisterResourceMimetype ss /home/alice/Shopping.txt text/plain"}")
+          machine.sleep(6)
+          machine.succeed("${asAlice "busctl --user call org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell activateLauncherMenu"}")
+          machine.sleep(5)
+          machine.send_key("down")
+          machine.sleep(1)
+          machine.screenshot("start-launcher-lately")
+          machine.send_key("ret")
+          machine.wait_until_succeeds("pgrep -u alice -f '[k]ate.*Shopping.txt'", timeout=60)
+          machine.succeed("pkill -u alice -f '[k]ate.*Shopping.txt'")
+          machine.sleep(2)
           print(machine.succeed("${asAlice "tlonix-look"}"))
           machine.sleep(5)
 
@@ -446,6 +475,44 @@
           machine.succeed(f"(sleep 2; echo mouseto {913 / 1280:.4f} {139 / 800:.4f}; sleep 1; echo click left; sleep 1) | dotool >/dev/null 2>&1")
           machine.wait_until_succeeds("grep -qx look /tmp/notice-updates", timeout=20)
 
+      with subtest("what plays is in the bar, and answers the hand there; nothing plays, nothing is there"):
+          machine.screenshot("playing-nothing")
+          machine.succeed("${asAlice "systemd-run --user --collect --unit=player /etc/tlonix-test/player /tmp/player-heard"}")
+          machine.sleep(6)
+          machine.screenshot("playing-bar")
+          # Plasma's own control for the same did not come beside it.
+          machine.fail(f"grep -q '^plugin=org.kde.plasma.mediacontroller$' {applets}")
+          machine.succeed("${asAlice "sh /etc/tlonix-test/open-playing.sh"}")
+          machine.sleep(5)
+          machine.screenshot("playing-open")
+          machine.send_key("spc")
+          machine.wait_until_succeeds("grep -qx PlayPause /tmp/player-heard", timeout=20)
+          machine.send_key("right")
+          machine.wait_until_succeeds("grep -qx Next /tmp/player-heard", timeout=20)
+          machine.sleep(2)
+          machine.screenshot("playing-paused-next")
+          machine.send_key("esc")
+          machine.succeed("${asAlice "systemctl --user stop player"}")
+          machine.sleep(3)
+          machine.screenshot("playing-gone")
+          # One that cannot be asked to come forward, behind another window: Enter brings its window.
+          machine.succeed("${asAlice "systemd-run --user --collect --unit=behind dolphin"}")
+          machine.sleep(6)
+          machine.succeed("${asAlice "systemd-run --user --collect --unit=before konsole"}")
+          machine.sleep(6)
+          machine.succeed("${asAlice "systemd-run --user --collect --unit=player /etc/tlonix-test/player /tmp/player-heard org.kde.dolphin"}")
+          machine.sleep(4)
+          machine.succeed("${asAlice "sh /etc/tlonix-test/open-playing.sh"}")
+          machine.sleep(4)
+          machine.screenshot("playing-behind")
+          machine.send_key("ret")
+          machine.sleep(3)
+          machine.screenshot("playing-forward")
+          machine.send_key("ctrl-q") # quits the file window, and only if it is the one in front
+          machine.wait_until_fails("${asAlice "systemctl --user is-active --quiet behind"}", timeout=20)
+          machine.succeed("${asAlice "systemctl --user stop before player"}")
+          machine.sleep(3)
+
       with subtest("the on-screen displays: the volume, too loud, the light, and a word"):
           for name, call in [("volume", "volumeChanged i 62"), ("volume-loud", "volumeChanged ii 130 150"), ("brightness", "brightnessChanged i 35"), ("words", "showText ss input-keyboard Deutsch")]:
               machine.succeed("${asAlice "busctl --user call org.kde.plasmashell /org/kde/osdService org.kde.osdService CALL"}".replace("CALL", call))
@@ -454,7 +521,7 @@
               machine.sleep(3)
           # Plasma looked in Tlonix's folder first, and all of it loaded.
           machine.succeed("tr '\\0' '\\n' </proc/$(pgrep -u alice plasmashell | head -1)/environ | grep -q '^QML2_IMPORT_PATH=.*/lib/tlonix-osd:'")
-          wrong = machine.succeed("journalctl -b --no-pager | grep -E '(com.tlonix.(launcher|notices|shell)|tlonix-osd).*(is not a type|is not installed|Cannot assign|Unable to assign|ReferenceError|TypeError)' || true")
+          wrong = machine.succeed("journalctl -b --no-pager | grep -E '(com.tlonix.(launcher|notices|playing|shell)|tlonix-osd).*(is not a type|is not installed|Cannot assign|Unable to assign|ReferenceError|TypeError)' || true")
           assert wrong.strip() == "", wrong
 
       with subtest("with no graphics card the look is Still, and what that costs (printed, not judged)"):
@@ -774,7 +841,13 @@
           machine.succeed("${asAlice "systemctl --user restart plasma-plasmashell.service"}")
           machine.wait_until_succeeds("pgrep -u alice plasmashell", timeout=120)
           machine.sleep(10)
-          print(machine.succeed("${asAlice "tlonix-look --join"}"))
+          joined = machine.succeed("${asAlice "tlonix-look --join"}")
+          print(joined)
+          # The sun may have risen or set since the test began: what counts is
+          # the scheme it calls for now.
+          now = re.search(r"Tlonix(?:Day|Night)", joined)
+          assert now, joined
+          scheme = now.group(0)
           machine.wait_until_succeeds(
               "grep -q '^wallpaperplugin=${id}$' /home/alice/.config/plasma-com.tlonix.shell-appletsrc", timeout=60
           )

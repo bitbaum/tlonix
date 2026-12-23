@@ -32,7 +32,7 @@ export type Mood = { id: string; name: string; synonyms: string[]; say: string }
 
 export type Proposal = {
   id: string;
-  kind: "install" | "timezone" | "language" | "chargeLimit" | "terminal" | "localModel" | "edit" | "undo";
+  kind: "install" | "timezone" | "language" | "chargeLimit" | "printing" | "terminal" | "localModel" | "edit" | "undo";
   value: string;
   status: "proposed" | "building" | "built" | "failed" | "switching" | "switched" | "refused" | "cancelled";
   sentence: string;
@@ -51,7 +51,7 @@ export type Place = { id: string; name: string; screen?: string; settings: strin
 export type Group = { id: string; name: string };
 
 /** Something Virgil noticed and offers to look into: one line, and the words it would act on. */
-export type Offer = { id: string; text: string; ask: string; open?: "apps"; action?: "update" };
+export type Offer = { id: string; text: string; ask: string; open?: "apps"; action?: "update" | "fetch" };
 export type App = {
   /** A nixpkgs package (installed by a build), or a web app (`id` and `web`). */
   attr?: string;

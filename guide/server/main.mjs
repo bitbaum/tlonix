@@ -35,7 +35,7 @@
 import { EventEmitter } from "node:events";
 import { randomBytes } from "node:crypto";
 import { spawn } from "node:child_process";
-import { chmod, mkdir, readFile, realpath, rm, writeFile } from "node:fs/promises";
+import { access, chmod, mkdir, readFile, realpath, rm, writeFile } from "node:fs/promises";
 import { request } from "node:http";
 import { homedir } from "node:os";
 import { dirname, join } from "node:path";
@@ -48,10 +48,10 @@ import { makeServer, multipartPart, readBody, readJson, sse } from "./http.mjs";
 import { detectOpenAiEnv } from "./model/openai-compat.mjs";
 import { makeProvider } from "./model/provider.mjs";
 import { systemStatus } from "./inspect.mjs";
-import { appOffer, offerSource, updateSource } from "./offers.mjs";
+import { appOffer, offerSource, heldOffer, updateSource } from "./offers.mjs";
 import { isAppName, searchApps, shelves, withChoices } from "./apps.mjs";
 import { addedWebApps, addStandardApps, addWebApp, openWebApp, removeWebApp } from "./webapps.mjs";
-import { openScreen } from "./screens.mjs";
+import { openPage, openScreen } from "./screens.mjs";
 import { applyMood, loadMoods, publicMoods } from "./moods.mjs";
 import { match } from "../shared/match.mjs";
 import { getWish, openWish } from "../shared/play.mjs";
@@ -431,13 +431,21 @@ async function serve() {
   // notifications, then offered in the window until used or put off.
   const UPDATE_FILE = env.TLONIX_GUIDE_UPDATE_FILE || "/var/lib/tlonix/update/pending.json";
   const update = updateSource(() => readFile(UPDATE_FILE, "utf8"), () => realpath("/run/current-system"));
+  const HELD_FILE = env.TLONIX_GUIDE_HELD_FILE || "/var/lib/tlonix/update/held.json";
+  const held = async () => readFile(HELD_FILE, "utf8").then((t) => heldOffer(JSON.parse(t)), () => []).catch(() => []);
+  const startUnit = (unit) =>
+    new Promise((resolve, reject) =>
+      spawn("systemctl", ["start", "--no-block", unit], { stdio: "ignore" })
+        .on("error", reject)
+        .on("exit", (code) => (code === 0 ? resolve() : reject(new Error(`systemctl exited ${code}`)))),
+    );
   const toldUpdate = new Set();
   const lookForUpdate = async () => {
-    const [u] = await update();
+    const [u] = [...(await update()), ...(await held())];
     if (!u || toldUpdate.has(u.id)) return;
     toldUpdate.add(u.id);
     const how = env.TLONIX_GUIDE_SHORTCUT || "Meta+Space";
-    call("org.freedesktop.Notifications", "/org/freedesktop/Notifications", "org.freedesktop.Notifications", "Notify", "susssasa{sv}i", ["Virgil", 0, "tlonix-guide", u.text, `Use it now, or it is used at the next restart. Press ${how}.`, [], asVirgil(), 12000]).catch((e) => log(`notification: ${e.message}`));
+    call("org.freedesktop.Notifications", "/org/freedesktop/Notifications", "org.freedesktop.Notifications", "Notify", "susssasa{sv}i", ["Virgil", 0, "tlonix-guide", u.text, u.action === "fetch" ? `Getting them now can use a lot of data. Press ${how} to choose.` : `Use it now, or it is used at the next restart. Press ${how}.`, [], asVirgil(), 12000]).catch((e) => log(`notification: ${e.message}`));
   };
   setInterval(lookForUpdate, 10 * 60 * 1000).unref();
   setTimeout(lookForUpdate, 60 * 1000).unref();
@@ -487,15 +495,16 @@ async function serve() {
       welcome: !(await welcomed()),
       hints: await hintsFor(system),
     }),
-    "GET /api/offers": async () => ({ offers: [...(await update()), ...(await offers()), ...appOffer(await system.installed())] }),
+    "GET /api/offers": async () => ({ offers: [...(await update()), ...(await held()), ...(await offers()), ...appOffer(await system.installed())] }),
     // "Use it now": switch to the update already installed for the next
     // start. polkit lets the person at the machine start this one unit.
     "POST /api/update/apply": async () => {
-      await new Promise((resolve, reject) =>
-        spawn("systemctl", ["start", "--no-block", "tlonix-update-apply.service"], { stdio: "ignore" })
-          .on("error", reject)
-          .on("exit", (code) => (code === 0 ? resolve() : reject(new Error(`systemctl exited ${code}`)))),
-      );
+      await startUnit("tlonix-update-apply.service");
+      return { ok: true };
+    },
+    // "Get them now": over this connection, because the person said so.
+    "POST /api/update/now": async () => {
+      await startUnit("tlonix-update-now.service");
       return { ok: true };
     },
     // The shelves of apps, or with ?q= the few that the words name.
@@ -760,6 +769,16 @@ async function serve() {
       const p = await system.propose({ kind: b.kind, value: b.value }, "window");
       system.build(p.id).catch((e) => log(`build: ${e.message}`));
       return p;
+    },
+    // Printing: the printers' page when this computer may look for them, else the question.
+    "POST /api/printing": async () => {
+      if (await access("/run/cups/cups.sock").then(() => true, () => false)) {
+        await openPage("kcm_printer_manager");
+        return { opened: "Printers" };
+      }
+      const p = await system.propose({ kind: "printing", value: "on" }, "window");
+      system.build(p.id).catch((e) => log(`build: ${e.message}`));
+      return { proposal: p };
     },
     "POST /api/system/approve": async (req) => {
       const { id } = await readJson(req);

@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { updateOffer } from "../server/offers.mjs";
+import { heldOffer, updateOffer } from "../server/offers.mjs";
 
 const pending = {
   system: "/nix/store/abc-nixos-system-tlonix-26.11",
@@ -28,4 +28,15 @@ test("nothing is offered once the machine runs the update, or with no file", () 
 test("an update with no readable changes is still offered", () => {
   const [o] = updateOffer({ system: "/nix/store/x-sys", changes: [] }, "/nix/store/old");
   assert.equal(o.text, "An update is ready.");
+});
+
+test("updates held by a phone's connection are said after a day, not before, and never from a broken file", () => {
+  const since = "2026-12-22T10:00:00+01:00", at = (h) => Date.parse(since) + h * 3600000;
+  assert.deepEqual(heldOffer({ since }, at(23)), []);
+  assert.match(heldOffer({ since }, at(25))[0].text, /^No updates for a day:/);
+  const [o] = heldOffer({ since }, at(73));
+  assert.match(o.text, /^No updates for 3 days:/);
+  assert.equal(o.action, "fetch");
+  assert.equal(o.id, `held:${since}`);
+  for (const bad of [null, {}, { since: "soon" }]) assert.deepEqual(heldOffer(bad), []);
 });

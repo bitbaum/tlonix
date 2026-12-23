@@ -51,6 +51,7 @@ jobs:
     outputs:
       site: ${{ steps.scope.outputs.site }}
       audit: ${{ steps.scope.outputs.audit }}
+      deploy: ${{ steps.scope.outputs.deploy }}
       guide: ${{ steps.scope.outputs.guide }}
       distro: ${{ steps.scope.outputs.distro }}
       image: ${{ steps.scope.outputs.image }}
@@ -83,7 +84,7 @@ jobs:
                 git diff --name-only "$BEFORE" HEAD | bash scripts/ci/scope.sh paths | grep -vE '^(audit|site)='
                 all audit
               else
-                all audit guide distro image
+                all audit guide distro image deploy
               fi
               echo site=false
               echo machines=true
@@ -143,6 +144,17 @@ jobs:
     needs: scope
     if: needs.scope.outputs.image == 'true' && needs.scope.outputs.machines == 'true' && needs.scope.outputs.tested != 'true'
     uses: ./.github/workflows/image.yml
+
+  # The website, on a merge that changes it, once everything above that looks
+  # at it has passed. The pull request ran the site's own checks.
+  deploy:
+    needs: [scope, secrets, codeql, audit]
+    if: github.event_name == 'push' && needs.scope.outputs.deploy == 'true'
+    permissions:
+      contents: read
+      actions: read
+    uses: ./.github/workflows/deploy.yml
+    secrets: inherit
 
   # Green only when nothing was held back and nothing failed. A merge asks for
   # this job by its name (scripts/ci/scope.sh); on a draft it is skipped.

@@ -123,6 +123,9 @@ test("the language and the charge limit are each one edit of tlonix.json", async
   const limit = await sys.propose({ kind: "chargeLimit", value: 80 });
   assert.match(limit.sentence, /^Stop charging the battery at 80%/);
   assert.deepEqual(JSON.parse(sys.get(limit.id).after), { packages: [], chargeLimit: 80 });
+  const print = await sys.propose({ kind: "printing", value: "on" });
+  assert.match(print.sentence, /^Let this computer find the printers on your network/);
+  assert.deepEqual(JSON.parse(sys.get(print.id).after), { packages: [], printing: true });
   await assert.rejects(() => sys.propose({ kind: "language", value: "xx_XX.UTF-8" }));
 });
 

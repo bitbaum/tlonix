@@ -104,12 +104,13 @@ jobs:
             ".#checks.${{ matrix.system }}.own-folders" \
             ".#checks.${{ matrix.system }}.worlds" \
             ".#checks.${{ matrix.system }}.desks" \
-            ".#checks.${{ matrix.system }}.travel" \
             ".#checks.${{ matrix.system }}.preview" --no-link
           # The `tlonix` command builds on both kinds of computer; its check is
           # defined for x86_64-linux only, as the desktop tests are.
           nix build .#cli -L --no-link
           nix build ".#checks.${{ matrix.system }}.preview" -o preview
+          # On its own, after the others: it draws without a graphics card and
+          # against the clock, and next to other builds it once took too long.
           nix build ".#checks.${{ matrix.system }}.travel" -o travel
           nix build .#sky-plasmoid -o plasmoid
           # The measured numbers the README quotes.
@@ -172,7 +173,9 @@ jobs:
         # becomes: a plain NixOS is turned into Tlonix by the documented
         #          commands, and back.
         # weight:  memory and processor at rest, as Tlonix is and light.
-        test: [desktop, becomes, weight]
+        # printing: a computer that was told yes finds a printer on the network
+        #          and prints; it says nothing about itself.
+        test: [desktop, becomes, weight, printing]
     runs-on: ubuntu-latest
     timeout-minutes: 60
     concurrency:

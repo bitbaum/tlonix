@@ -2,7 +2,8 @@
 // What Virgil can get by name. The list is his own (guide/apps.json), put here
 // when this is built: `apps` is [{ name, summary, web, keys }], the keys in
 // small letters, the everyday programs first. A web app needs no installing:
-// it is opened in a window of its own, and kept among the programs.
+// it is opened in a window of its own, and kept among the programs. An entry
+// with a `wish` says that instead, under its own `picture`.
 var apps = [];
 
 function named(words) {

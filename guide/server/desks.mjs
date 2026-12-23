@@ -36,7 +36,7 @@ const WIDGETS = `
 function menu(p){var w=p.addWidget(knownWidgetTypes.indexOf("com.tlonix.launcher")>=0?"com.tlonix.launcher":"org.kde.plasma.kickoff");w.currentConfigGroup=["General"];w.writeConfig("icon","tlonix-emblem");return w}
 function tasks(p){var w=p.addWidget("org.kde.plasma.icontasks");w.currentConfigGroup=["General"];w.writeConfig("launchers",LAUNCHERS);return w}
 function clock(p,date,beside){var w=p.addWidget("org.kde.plasma.digitalclock");w.currentConfigGroup=["Appearance"];w.writeConfig("showDate",date);if(beside)w.writeConfig("dateDisplayFormat",1);return w}
-function tray(p){var w=p.addWidget("org.kde.plasma.systemtray");if(knownWidgetTypes.indexOf("com.tlonix.notices")>=0){w.currentConfigGroup=["General"];w.writeConfig("knownItems",["org.kde.plasma.notifications"]);w.reloadConfig()}return w}
+function tray(p){if(knownWidgetTypes.indexOf("com.tlonix.playing")>=0)p.addWidget("com.tlonix.playing");var w=p.addWidget("org.kde.plasma.systemtray");if(knownWidgetTypes.indexOf("com.tlonix.notices")>=0){w.currentConfigGroup=["General"];w.writeConfig("knownItems",["org.kde.plasma.notifications"]);w.reloadConfig()}return w}
 function on(p,s){if(s===0&&screenCount>1)p.screen=1;p.screen=s}
 function spacer(p){return p.addWidget("org.kde.plasma.panelspacer")}
 `;
