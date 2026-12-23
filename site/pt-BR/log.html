@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Registro · Tlonix</title>
-<meta name="description" content="O registro do Tlonix: o que mudou e quando, do mais novo para o mais antigo, com um feed Atom. Versão 0.1, o céu real, o site.">
+<meta name="description" content="O registro do Tlonix: o que mudou e quando, do mais novo para o mais antigo, com um feed Atom. Virgil, a imagem, o céu real, o site.">
 <meta name="theme-color" content="#040405">
 <meta name="color-scheme" content="dark">
 <link rel="icon" href="img/brand/favicon.svg" type="image/svg+xml">
@@ -64,6 +64,22 @@
 <section aria-label="Entradas">
   <div class="wrap">
     <ol class="log-list">
+
+      <li><article class="log-entry" id="virgil-shows" aria-labelledby="virgil-shows-t">
+        <p class="log-meta"><time datetime="2026-12-23">23 de dezembro de 2026</time><span class="st st-today">funciona hoje</span></p>
+        <h2 id="virgil-shows-t"><a href="pt-BR/log.html#virgil-shows">Virgil mostra onde, e o Tlonix se mantém atualizado sozinho</a></h2>
+        <p>Peça uma mudança ao Virgil e ele a faz; depois abre o lugar onde você pode mudá-la à mão, com as configurações que ficam ao lado. Ele agora conhece 55 configurações, entre elas as do touchpad. Falar com ele derrubava a janela. Isso está corrigido: no nosso laptop ele escreveu uma frase gravada palavra por palavra, em cerca de 4,5 segundos.</p>
+        <p>A barra está em todas as telas, e o canto dela esconde todas as janelas. Cada dia tem o seu próprio World; ele não muda mais quando o ponteiro descansa sobre o emblema, só quando você clica. A área de trabalho também pode ser organizada como um Mac ou como o Windows. É uma primeira versão: as barras estão onde você espera, os menus e atalhos ainda não.</p>
+        <p>O <span data-os></span> agora procura atualizações a cada hora, monta-as em segundo plano e as usa a partir da próxima inicialização, ou na hora, se você pedir. Uma versão nova nossa só sai depois que a sua área de trabalho passa nos testes em uma máquina virtual, e as anteriores continuam no menu de inicialização. Para ver o que ele fez: <code>journalctl -u tlonix-update</code>. Para desligar: <code>tlonix.updates.enable = false</code>.</p>
+        <p>A imagem agora é um único download, 4,6 GB, em vez de três partes. Ainda é a prévia de 20 de dezembro, feita antes das mudanças acima; uma nova ainda não saiu. <a href="pt-BR/install.html">Instalar</a>.</p>
+      </article></li>
+
+      <li><article class="log-entry" id="v0-2" aria-labelledby="v0-2-t">
+        <p class="log-meta"><time datetime="2026-12-20">20 de dezembro de 2026</time><span class="st st-today">funciona hoje</span></p>
+        <h2 id="v0-2-t"><a href="pt-BR/log.html#v0-2">Versão 0.2, uma prévia: inicie de um pendrive</a></h2>
+        <p>Uma imagem que inicia o <span data-os></span> de um pendrive, para você experimentar a área de trabalho sem tocar no disco e instalar dali, se gostar. O Virgil, o guia, vem junto.</p>
+        <p>É uma prévia, testada apenas em máquinas virtuais; ainda não a instalamos em um computador real. Precisa de um computador que inicie com UEFI, com o Secure Boot desligado. O que o instalador pergunta e o que ele faz com o disco: <a href="pt-BR/install.html">Instalar</a>.</p>
+      </article></li>
 
       <li><article class="log-entry" id="v0-1" aria-labelledby="v0-1-t">
         <p class="log-meta"><time datetime="2026-12-19">19 de dezembro de 2026</time><span class="st st-today">funciona hoje</span></p>

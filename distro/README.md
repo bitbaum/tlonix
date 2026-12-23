@@ -23,7 +23,7 @@ And, as a preview of the version after it:
 
 What it is not, yet:
 
-- Virgil knows **45 settings and installing apps**, and nothing else. He
+- Virgil knows **55 settings and installing apps**, and nothing else. He
   acts only on what you ask, and changes the system only after its password
   dialog.
 - It brings **no applications** beyond what Plasma brings, and no binary cache
