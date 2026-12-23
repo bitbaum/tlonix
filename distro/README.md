@@ -94,6 +94,32 @@ kpackagetool6 --type Plasma/Wallpaper --install result/tlonix-sky-0.1.0.tar.gz
 
 No archive is published for download yet; it is built by the command above.
 
+## The `tlonix` command
+
+Every machine with `tlonix.enable = true` has one command, `tlonix`, for the
+things a person does with the machine. Each level answers `--help`.
+
+| Command | What it does |
+| --- | --- |
+| `tlonix status` | this machine: whether it is Tlonix, the generation that runs, the NixOS version, the machine's flake and what its `flake.lock` pins, and the World each desktop shows |
+| `tlonix update` | updates the flake's inputs and switches to the new system; prints both commands first and asks before it runs them (`--yes` answers for you) |
+| `tlonix rollback` | switches back to the system before, the same way (`--yes` answers for you) |
+| `tlonix generations` | the earlier systems, and which one runs |
+| `tlonix world list` | the Worlds, and which one each desktop shows |
+| `tlonix world set <World>` | shows a World, or `next`, `today`, `none` |
+| `tlonix virgil` | opens Virgil, the guide (also Meta+Space) |
+| `tlonix doctor` | basic checks of this machine, each with ok, warn or FAIL |
+| `tlonix help [command]` | the help, or the help of one command |
+| `tlonix --version` | the version |
+
+`tlonix update` and `tlonix status` find the machine's flake through
+`/etc/tlonix/cli.conf`, which the module writes from `tlonix.updates.flake` and
+`tlonix.updates.configuration`. `TLONIX_FLAKE_DIR` and `TLONIX_CONFIGURATION`
+in the environment win over that file. Without a terminal, `update` and
+`rollback` change nothing unless they are given `--yes`.
+
+The command alone is `nix build github:bitbaum/tlonix#cli`.
+
 ## The image
 
 `nix build .#iso` gives one file, `result/iso/tlonix-0.2.0-preview-x86_64.iso`,
@@ -893,6 +919,8 @@ distro/worlds/            the Worlds and the sky's own shader: a copy of the
                           website's worlds/ folder (its shader library, its
                           build tool, the registered Worlds), refreshed by
                           sync.sh and never edited here
+distro/pkgs/cli/          the `tlonix` command: one command for the machine,
+                        with --help on every level
 distro/pkgs/look/         the colour schemes (generated from Breeze by
                           make-schemes.py, contrast checked), tlonix-look.py,
                           and the script Plasma runs once per person
@@ -927,6 +955,7 @@ included.
 ```sh
 nix flake check --all-systems --no-build         # everything evaluates
 nix build .#sky .#sky-plasmoid .#install-sky .#look
+nix build .#cli .#checks.x86_64-linux.cli && cat result   # the `tlonix` command
 nix build .#checks.x86_64-linux.astro && cat result
 nix build .#checks.x86_64-linux.ledger && cat result
 nix build .#checks.x86_64-linux.worlds && cat result

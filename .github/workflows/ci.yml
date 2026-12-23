@@ -10,6 +10,29 @@ name: CI
 on:
   pull_request:
     branches: [main]
+    # The website and the app around it. distro/, guide/ and music/ have their
+    # own workflows, so a change there alone does not start this one.
+    paths:
+      - "site/**"
+      - "scripts/**"
+      - "app/**"
+      - "client/**"
+      - "components/**"
+      - "lib/**"
+      - "drizzle/**"
+      - "docs/**"
+      - "*.md"
+      - "*.ts"
+      - "*.mts"
+      - "*.mjs"
+      - "*.json"
+      - "package.json"
+      - "pnpm-lock.yaml"
+      - "pnpm-workspace.yaml"
+      - ".nvmrc"
+      - ".prettier*"
+      - ".env.example"
+      - ".github/workflows/ci.yml"
   workflow_dispatch: {}
 
 # On main the group is keyed per COMMIT: a newer merge must never cancel an
