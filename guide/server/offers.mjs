@@ -83,6 +83,16 @@ export function updateOffer(pending, current) {
   return [{ id: `update:${pending.system.split("/").pop()}`, text, ask: "", action: "update" }];
 }
 
+/**
+ * Updates that wait because the connection counts as a phone's: said after a
+ * day, since until then nobody misses anything.
+ */
+export function heldOffer(held, now = Date.now()) {
+  const days = Math.floor((now - Date.parse(held?.since)) / 86400000);
+  if (!(days >= 1)) return [];
+  return [{ id: `held:${held.since}`, text: `No updates for ${days === 1 ? "a day" : `${days} days`}: they wait while you use a phone's connection.`, ask: "", action: "fetch" }];
+}
+
 /** The update waiting now, read from the file the update service writes. */
 export function updateSource(readText, readCurrent) {
   return async () => {

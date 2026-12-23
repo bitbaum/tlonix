@@ -304,6 +304,12 @@ in
     # once when the person says so, which anyone at the machine may.
     assert lib.hasInfix "switch-to-configuration\" boot" plain.systemd.services.tlonix-update.script;
     assert plain.systemd.services ? tlonix-update-apply;
+    # What the person asks for waits for neither the charger nor another connection; the hourly look does.
+    assert plain.systemd.services.tlonix-update.unitConfig ? ConditionACPower;
+    assert !(plain.systemd.services.tlonix-update-now.unitConfig ? ConditionACPower);
+    assert plain.systemd.services.tlonix-update-now.environment ? TLONIX_UPDATE_ASKED;
+    assert !(plain.systemd.services.tlonix-update.environment ? TLONIX_UPDATE_ASKED);
+    assert lib.hasInfix "tlonix-update-now.service" plain.security.polkit.extraConfig;
     assert lib.hasInfix "tlonix-update-apply.service" plain.security.polkit.extraConfig;
     # pkgs.claude-code is the release Tlonix carries, not the one in NixOS
     # (where the package set is Tlonix's to make, not given from outside).

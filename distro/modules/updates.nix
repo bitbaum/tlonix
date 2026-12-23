@@ -38,6 +38,115 @@ let
   on = config.tlonix.enable && cfg.enable;
   # What the person is told is waiting: read by Virgil, by everyone.
   pending = "/var/lib/tlonix/update/pending.json";
+
+  # What looking for updates is, whoever starts it.
+  looks = {
+    after = [ "network-online.target" ];
+    wants = [ "network-online.target" ];
+    restartIfChanged = false;
+    # Whether or not the machine itself has switched them on.
+    environment.NIX_CONFIG = "extra-experimental-features = nix-command flakes";
+    unitConfig = {
+      X-StopOnRemoval = false;
+    };
+    path = [
+      config.nix.package
+      pkgs.coreutils
+      pkgs.gitMinimal
+      pkgs.util-linux
+      pkgs.systemd
+      pkgs.getent
+      pkgs.gnused
+      pkgs.jq
+      pkgs.findutils
+    ];
+    serviceConfig = {
+      Type = "oneshot";
+      StateDirectory = "tlonix/update";
+      StateDirectoryMode = "0755";
+      Nice = 19;
+      IOSchedulingClass = "idle";
+    };
+    script = ''
+      set -euo pipefail
+      dir=${lib.escapeShellArg cfg.flake}
+      current=$(readlink -f /run/current-system)
+
+      # Started on what was waiting: nothing is waiting any more.
+      if [ -f ${pending} ] && [ "$(jq -r .system ${pending})" = "$current" ]; then rm -f ${pending}; fi
+
+      [ -f "$dir/flake.nix" ] || { echo "No flake.nix in $dir: nothing to update"; exit 0; }
+
+      exec 9>/var/lib/tlonix/update/lock
+      flock -n 9 || { echo "Already looking"; exit 0; }
+
+      # A metered connection (a phone's hotspot) waits for another, unless
+      # the person asked. Since when it waits is kept, for Virgil to say.
+      held=/var/lib/tlonix/update/held.json
+      metered=$(busctl get-property org.freedesktop.NetworkManager /org/freedesktop/NetworkManager \
+        org.freedesktop.NetworkManager Metered 2>/dev/null | cut -d' ' -f2 || echo 0)
+      if [ -z "''${TLONIX_UPDATE_ASKED:-}" ]; then
+        case "$metered" in
+          1|3)
+            [ -s "$held" ] || date -Is | jq -R '{since: ., why: "metered"}' > "$held"
+            echo "The connection is metered: not now"
+            exit 0
+            ;;
+        esac
+      fi
+      rm -f "$held"
+
+      owner=$(stat -c %U "$dir")
+      home=$(getent passwd "$owner" | cut -d: -f6)
+      as() {
+        if [ "$owner" = root ]; then "$@"
+        else runuser -u "$owner" -- env HOME="$home" "$@"; fi
+      }
+
+      before=$(sha256sum "$dir/flake.lock" 2>/dev/null || true)
+      as nix flake update --flake "$dir"
+      after=$(sha256sum "$dir/flake.lock" 2>/dev/null || true)
+      if [ "$before" != "$after" ] && as git -C "$dir" ls-files --error-unmatch flake.lock >/dev/null 2>&1; then
+        as git -C "$dir" commit --only -m "chore(flake): update inputs (Tlonix updates)" -- flake.lock
+      fi
+
+      # Built when anything in the folder changed since the last build:
+      # the inputs above, or the machine's own description (changed by
+      # its person, or by Virgil), so nobody has to remember to rebuild.
+      # An hour with no change costs reading a few small files; a
+      # description that failed to build is not tried again until it
+      # changes.
+      key=$(find "$dir" -path "$dir/.git" -prune -o -path "$dir/result" -prune -o -type f -print0 \
+        | sort -z | xargs -0 -r sha256sum | sha256sum | cut -d' ' -f1)
+      state=/var/lib/tlonix/update
+      for seen in built failed; do
+        if [ "$(cat "$state/$seen" 2>/dev/null)" = "$key" ]; then echo "Nothing changed since the last build ($seen)"; exit 0; fi
+      done
+      if ! out=$(as nix build "$dir#nixosConfigurations.${cfg.configuration}.config.system.build.toplevel" \
+        --no-link --print-out-paths); then
+        echo "$key" > "$state/failed"; echo "The build failed: nothing changes"; exit 1
+      fi
+      echo "$key" > "$state/built"
+      if [ "$out" = "$current" ]; then echo "Up to date"; exit 0; fi
+      if [ "$out" = "$(readlink -f /nix/var/nix/profiles/system)" ]; then echo "Already waiting for the next start: $out"; exit 0; fi
+      nix-env -p /nix/var/nix/profiles/system --set "$out"
+      "$out/bin/switch-to-configuration" ${cfg.operation}
+
+      ${lib.optionalString (cfg.operation == "boot") ''
+        # What changed, for Virgil's one line: "name: old → new" per package.
+        # (Every step reads to the end and none fails on no match.)
+        { nix store diff-closures "$current" "$out" 2>/dev/null || true; } \
+          | sed -E 's/\x1b\[[0-9;]*m//g; s/, [+-][0-9.]+ [KMG]iB$//' \
+          | jq -R . | jq -s --arg system "$out" --arg at "$(date -Is)" \
+              '{system: $system, built: $at,
+                changes: [.[] | select(contains(" → ") and (contains("∅") | not))][:200]}' \
+          > ${pending}.new
+        mv ${pending}.new ${pending}
+        echo "Ready for the next start: $out"
+      ''}
+      ${lib.optionalString (cfg.operation == "switch") ''echo "Updated to $out"''}
+    '';
+  };
 in
 {
   options.tlonix.updates = {
@@ -115,101 +224,21 @@ in
     })
 
     (lib.mkIf on {
-      systemd.services.tlonix-update = {
+      systemd.services.tlonix-update = looks // {
         description = "Keep Tlonix current";
-        after = [ "network-online.target" ];
-        wants = [ "network-online.target" ];
-        restartIfChanged = false;
-        # Whether or not the machine itself has switched them on.
-        environment.NIX_CONFIG = "extra-experimental-features = nix-command flakes";
-        unitConfig = {
-          X-StopOnRemoval = false;
-          # A laptop on battery waits for the charger.
+        # A laptop on battery waits for the charger.
+        unitConfig = looks.unitConfig // {
           ConditionACPower = true;
         };
-        path = [
-          config.nix.package
-          pkgs.coreutils
-          pkgs.gitMinimal
-          pkgs.util-linux
-          pkgs.systemd
-          pkgs.getent
-          pkgs.gnused
-          pkgs.jq
-          pkgs.findutils
-        ];
-        serviceConfig = {
-          Type = "oneshot";
-          StateDirectory = "tlonix/update";
-          StateDirectoryMode = "0755";
-          Nice = 19;
-          IOSchedulingClass = "idle";
+      };
+
+      # "Get them now": the same, asked for by the person at the machine, so
+      # it waits for neither another connection nor the charger.
+      systemd.services.tlonix-update-now = looks // {
+        description = "Get the Tlonix updates now, as asked";
+        environment = looks.environment // {
+          TLONIX_UPDATE_ASKED = "1";
         };
-        script = ''
-          set -euo pipefail
-          dir=${lib.escapeShellArg cfg.flake}
-          current=$(readlink -f /run/current-system)
-
-          # Started on what was waiting: nothing is waiting any more.
-          if [ -f ${pending} ] && [ "$(jq -r .system ${pending})" = "$current" ]; then rm -f ${pending}; fi
-
-          [ -f "$dir/flake.nix" ] || { echo "No flake.nix in $dir: nothing to update"; exit 0; }
-
-          # A metered connection (a phone's hotspot) waits for another.
-          metered=$(busctl get-property org.freedesktop.NetworkManager /org/freedesktop/NetworkManager \
-            org.freedesktop.NetworkManager Metered 2>/dev/null | cut -d' ' -f2 || echo 0)
-          case "$metered" in 1|3) echo "The connection is metered: not now"; exit 0 ;; esac
-
-          owner=$(stat -c %U "$dir")
-          home=$(getent passwd "$owner" | cut -d: -f6)
-          as() {
-            if [ "$owner" = root ]; then "$@"
-            else runuser -u "$owner" -- env HOME="$home" "$@"; fi
-          }
-
-          before=$(sha256sum "$dir/flake.lock" 2>/dev/null || true)
-          as nix flake update --flake "$dir"
-          after=$(sha256sum "$dir/flake.lock" 2>/dev/null || true)
-          if [ "$before" != "$after" ] && as git -C "$dir" ls-files --error-unmatch flake.lock >/dev/null 2>&1; then
-            as git -C "$dir" commit --only -m "chore(flake): update inputs (Tlonix updates)" -- flake.lock
-          fi
-
-          # Built when anything in the folder changed since the last build:
-          # the inputs above, or the machine's own description (changed by
-          # its person, or by Virgil), so nobody has to remember to rebuild.
-          # An hour with no change costs reading a few small files; a
-          # description that failed to build is not tried again until it
-          # changes.
-          key=$(find "$dir" -path "$dir/.git" -prune -o -path "$dir/result" -prune -o -type f -print0 \
-            | sort -z | xargs -0 -r sha256sum | sha256sum | cut -d' ' -f1)
-          state=/var/lib/tlonix/update
-          for seen in built failed; do
-            if [ "$(cat "$state/$seen" 2>/dev/null)" = "$key" ]; then echo "Nothing changed since the last build ($seen)"; exit 0; fi
-          done
-          if ! out=$(as nix build "$dir#nixosConfigurations.${cfg.configuration}.config.system.build.toplevel" \
-            --no-link --print-out-paths); then
-            echo "$key" > "$state/failed"; echo "The build failed: nothing changes"; exit 1
-          fi
-          echo "$key" > "$state/built"
-          if [ "$out" = "$current" ]; then echo "Up to date"; exit 0; fi
-          if [ "$out" = "$(readlink -f /nix/var/nix/profiles/system)" ]; then echo "Already waiting for the next start: $out"; exit 0; fi
-          nix-env -p /nix/var/nix/profiles/system --set "$out"
-          "$out/bin/switch-to-configuration" ${cfg.operation}
-
-          ${lib.optionalString (cfg.operation == "boot") ''
-            # What changed, for Virgil's one line: "name: old → new" per package.
-            # (Every step reads to the end and none fails on no match.)
-            { nix store diff-closures "$current" "$out" 2>/dev/null || true; } \
-              | sed -E 's/\x1b\[[0-9;]*m//g; s/, [+-][0-9.]+ [KMG]iB$//' \
-              | jq -R . | jq -s --arg system "$out" --arg at "$(date -Is)" \
-                  '{system: $system, built: $at,
-                    changes: [.[] | select(contains(" → ") and (contains("∅") | not))][:200]}' \
-              > ${pending}.new
-            mv ${pending}.new ${pending}
-            echo "Ready for the next start: $out"
-          ''}
-          ${lib.optionalString (cfg.operation == "switch") ''echo "Updated to $out"''}
-        '';
       };
 
       systemd.timers.tlonix-update = {
@@ -249,6 +278,7 @@ in
         polkit.addRule(function (action, subject) {
           if (action.id == "org.freedesktop.systemd1.manage-units" &&
               (action.lookup("unit") == "tlonix-update-apply.service" ||
+               action.lookup("unit") == "tlonix-update-now.service" ||
                action.lookup("unit") == "tlonix-update.service") &&
               action.lookup("verb") == "start" &&
               subject.local && subject.active) {

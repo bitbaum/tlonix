@@ -1182,6 +1182,22 @@ function App() {
                   >
                     Use it now
                   </button>
+                ) : offer.action === "fetch" ? (
+                  <button
+                    type="button"
+                    className="g-ghost small"
+                    onClick={() =>
+                      api("/api/update/now", {})
+                        .then(() => {
+                          sessionStorage.setItem(`offer:${offer.id}`, "1");
+                          setOffers((o) => [...o]);
+                          setNote("Getting the updates now. I say when they are ready.");
+                        })
+                        .catch(() => setNote("The updates could not be started."))
+                    }
+                  >
+                    Get them now
+                  </button>
                 ) : offer.open ? (
                   <button type="button" className="g-ghost small" onClick={() => setPanel(offer.open!)}>
                     Show me

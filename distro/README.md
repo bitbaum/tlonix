@@ -320,7 +320,9 @@ The look, unless `tlonix.look.enable = false`:
   machine may start through polkit; it switches to what the next start would
   use anyway) and "At next restart". A failed build changes nothing; every
   earlier version stays in the boot menu. It waits while the connection is
-  metered or the laptop is on battery. `journalctl -u tlonix-update` says
+  metered or the laptop is on battery. When a metered connection has held
+  them for a day, Virgil says so once and offers "Get them now"
+  (`tlonix-update-now.service`). `journalctl -u tlonix-update` says
   what it did.
 - **The `stable` channel.** The template follows the branch `stable`, which
   only moves to a commit of `main` after the distro checks (the desktop in a

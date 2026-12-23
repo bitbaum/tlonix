@@ -51,7 +51,7 @@ export type Place = { id: string; name: string; screen?: string; settings: strin
 export type Group = { id: string; name: string };
 
 /** Something Virgil noticed and offers to look into: one line, and the words it would act on. */
-export type Offer = { id: string; text: string; ask: string; open?: "apps"; action?: "update" };
+export type Offer = { id: string; text: string; ask: string; open?: "apps"; action?: "update" | "fetch" };
 export type App = {
   /** A nixpkgs package (installed by a build), or a web app (`id` and `web`). */
   attr?: string;
