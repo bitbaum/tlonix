@@ -497,6 +497,24 @@
                   continue
               machine.succeed(f"test -e /run/current-system/sw/share/applications/{page}.desktop")
 
+      with subtest("the keys are Plasma shortcuts, and work with Virgil stopped"):
+          machine.succeed("test -s /run/current-system/sw/share/tlonix/keys.json")
+          machine.succeed("grep -q 'Meta+Return' /run/current-system/sw/share/tlonix/KEYS.md")
+          machine.succeed("${asAlice "tlonix-keys list"} | grep -q 'Meta+Return'")
+          machine.succeed("${asAlice "systemctl --user stop tlonix-guide.service"}")
+          machine.succeed("logger keys-terminal")
+          machine.send_key("meta_l-ret")
+          machine.wait_until_succeeds("pgrep -u alice -f 'kitty|zellij|tlonix-terminal'", timeout=60)
+          machine.succeed("logger keys-sheet")
+          machine.send_key("meta_l-k")
+          machine.wait_until_succeeds("pgrep -u alice -f tlonix-keys", timeout=30)
+          machine.succeed("${asAlice "pkill -f tlonix-keys || true"}")
+          machine.send_key("ctrl-dot")
+          machine.sleep(2)
+          machine.fail("${asAlice "systemctl --user is-active tlonix-guide.service"}")
+          machine.succeed("${asAlice "systemctl --user start tlonix-guide.service"}")
+          machine.wait_until_succeeds("${asAlice "systemctl --user is-active tlonix-guide.service"}", timeout=60)
+
       with subtest("so do Meta+Shift+W, tlonix-sky, and a word to Virgil"):
           machine.succeed("logger the-key")
           machine.send_key("meta_l-shift-w")

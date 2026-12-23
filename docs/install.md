@@ -286,11 +286,12 @@ All of these are optional, and each has a commented line in `flake.nix`.
 Press **Meta+Space** (the Windows key and the space bar) on the Tlonix
 desktop. A small window opens. Type or say what you want, or touch one of
 the settings it shows: the change happens at once, so you see it before you
-decide. **Keep** writes it down, and so does closing the window; **Undo**
+decide. **Meta+Alt+Space** opens him listening; a second press means done.
+**Meta+K** shows every key. **Keep** writes it down, and so does closing the window; **Undo**
 puts it back exactly as it was, and **Recently** lists what was kept, each
 with its own Undo. The first time,
 he says hello with three things to try; one tap and that card is gone for
-good.
+good. The full list is [`distro/keys/KEYS.md`](../distro/keys/KEYS.md).
 
 Settings of the desktop are yours alone: kept in
 `~/.config/tlonix/settings.json` and applied every time you log in, for

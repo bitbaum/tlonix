@@ -92,10 +92,12 @@ async function viaSocket(path, body) {
 }
 
 const cmd = process.argv[2];
-if (cmd === "toggle" || cmd === "open") {
+if (cmd === "toggle" || cmd === "open" || cmd === "listen") {
   // "open" is a click (the menu, the panel, the sky): Virgil as an app window,
   // which a click elsewhere does not close. "toggle" is the shortcut.
-  await viaSocket("/api/toggle", cmd === "open" ? { open: true, mode: "app" } : { open: false }).catch((e) => {
+  // "listen" opens him speaking; a second press means done.
+  const body = cmd === "open" ? { open: true, mode: "app" } : cmd === "listen" ? { listen: true } : { open: false };
+  await viaSocket("/api/toggle", body).catch((e) => {
     console.error(`The guide is not running (${e.message.split("\n")[0]}). Start it: systemctl --user start tlonix-guide`);
     process.exit(1);
   });
@@ -147,7 +149,7 @@ if (cmd === "mcp") {
 } else if (cmd === "serve") {
   await serve();
 } else {
-  console.error("usage: tlonix-guide serve | toggle | open | ask TEXT | web ID | apply FILE | get ID | try ID VALUE | mood ID [LEVEL] | undo | keep | confirm | recent | mcp");
+  console.error("usage: tlonix-guide serve | toggle | listen | open | ask TEXT | web ID | apply FILE | get ID | try ID VALUE | mood ID [LEVEL] | undo | keep | confirm | recent | mcp");
   process.exit(2);
 }
 
@@ -245,6 +247,7 @@ async function serve() {
   const uiDir = env.TLONIX_GUIDE_UI || join(root, "dist");
   let shell = null;
   let visible = false;
+  let listening = false;
   let pinned = false;
   let shooting = false;
   let openedAt = 0;
@@ -278,29 +281,46 @@ async function serve() {
     if (shooting) return;
     // What you see is what you keep: closing the window keeps the previews.
     if (state.pending.size) await state.keep().catch((e) => log(`keep on close: ${e.message}`));
+    listening = false;
   }
 
   // mode: "popup", the quick window of the shortcut; "app", a normal window.
-  async function toggle(open, mode = "popup") {
+  async function toggle(open, mode = "popup", listen = false) {
     if (!shell) startShell();
+    if (listen) {
+      if (visible && listening) {
+        tell("listen-done");
+        listening = false;
+        return { visible: true, listening: false };
+      }
+      provider.warm();
+      openedAt = Date.now();
+      tell("listen");
+      visible = true;
+      listening = true;
+      return { visible: true, listening: true, mode: "popup" };
+    }
     if (visible && !open) {
       tell("hide");
+      listening = false;
       return { visible: false };
     }
     provider.warm();
     openedAt = Date.now();
     tell(mode === "app" ? "window" : "show");
     visible = true;
+    listening = false;
     return { visible: true, mode };
   }
 
   // ── KWin: the shortcuts and the window's place, as a script loaded at run time
   async function loadKwinScript() {
     const primaryShortcut = env.TLONIX_GUIDE_SHORTCUT || "Meta+Space";
-    const altShortcut = env.TLONIX_GUIDE_ALT_SHORTCUT ?? "Ctrl+.";
+    const altShortcut = env.TLONIX_GUIDE_ALT_SHORTCUT ?? "";
     const src = (await readFile(join(root, "shell/kwin-guide.js"), "utf8"))
       .replaceAll("@@SHORTCUT@@", primaryShortcut)
-      .replaceAll("@@ALT_SHORTCUT@@", altShortcut);
+      .replaceAll("@@ALT_SHORTCUT@@", altShortcut)
+      .replaceAll("@@SHORTCUTS@@", env.TLONIX_GUIDE_SHORTCUTS || "kwin");
     const file = join(runtimeDir, "kwin-guide.js");
     await writeFile(file, src);
     const S = ["org.kde.KWin", "/Scripting", "org.kde.kwin.Scripting"];
@@ -338,11 +358,20 @@ async function serve() {
       Toggle() {
         toggle(false).catch((e) => log(e.message));
       }
+      Listen() {
+        toggle(true, "popup", true).catch((e) => log(e.message));
+      }
       Open() {
         toggle(true, "app").catch((e) => log(e.message));
       }
     }
-    GuideIface.configureMembers({ methods: { Toggle: { inSignature: "", outSignature: "" }, Open: { inSignature: "", outSignature: "" } } });
+    GuideIface.configureMembers({
+      methods: {
+        Toggle: { inSignature: "", outSignature: "" },
+        Listen: { inSignature: "", outSignature: "" },
+        Open: { inSignature: "", outSignature: "" },
+      },
+    });
     const bus = sessionBus();
     await bus.requestName("com.tlonix.Guide", 0);
     bus.export("/com/tlonix/Guide", new GuideIface("com.tlonix.Guide"));
@@ -486,8 +515,8 @@ async function serve() {
     "POST /api/recent-list": async () => ({ recent: await state.recent() }),
     "POST /api/undo-kept": async (req) => state.undoKept(String((await readJson(req)).commit || "")),
     "POST /api/toggle": async (req) => {
-      const { open, mode } = await readJson(req);
-      return toggle(Boolean(open), mode === "app" ? "app" : "popup");
+      const { open, mode, listen } = await readJson(req);
+      return toggle(Boolean(open), mode === "app" ? "app" : "popup", Boolean(listen));
     },
     // Something said outside the window (the launcher). The window fetches it
     // when it is ready, once: it may only just be starting.

@@ -352,6 +352,14 @@ function App() {
         api("/api/warm", {}).catch(() => {});
         (document.querySelector(".ck-composer textarea") as HTMLTextAreaElement | null)?.focus();
       },
+      listen() {
+        const mic = document.querySelector(".ck-composer .ck-mic") as HTMLButtonElement | null;
+        if (mic && mic.getAttribute("aria-pressed") !== "true") mic.click();
+      },
+      listenDone() {
+        const mic = document.querySelector(".ck-composer .ck-mic") as HTMLButtonElement | null;
+        if (mic && mic.getAttribute("aria-pressed") === "true") mic.click();
+      },
       // The conversation stays: an answer or a build may finish while the
       // person is elsewhere, and is there when they come back.
       hidden() {

@@ -1,7 +1,7 @@
 // Creator-wand capabilities: all 11 Worlds + today/none aliases, desktop look,
 // Listening Room, declarative terminal switching, curated searchable creator
 // app catalogue, strict nixpkgs validation, search_apps & list_worlds tools,
-// and dual global shortcuts (Meta+Space + Ctrl+.).
+// and Virgil's keys (Meta+Space; Ctrl+. is not a global shortcut).
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
@@ -151,10 +151,11 @@ test("search_apps and list_worlds tools work end-to-end", async () => {
   assert.deepEqual(worlds.aliases, { today: "auto", none: "drawn" });
 });
 
-test("kwin-guide.js registers both primary and alternate global shortcuts", () => {
+test("kwin-guide.js registers shortcuts only when they are not declarative", () => {
   const js = readFileSync(new URL("../shell/kwin-guide.js", import.meta.url), "utf8");
   assert.match(js, /@@SHORTCUT@@/);
   assert.match(js, /@@ALT_SHORTCUT@@/);
+  assert.match(js, /@@SHORTCUTS@@/);
   const calls = js.match(/registerShortcut\(/g) || [];
   assert.equal(calls.length, 2);
 });

@@ -133,10 +133,19 @@ home.packages = with pkgs; [
 
 <section id="keys" data-index="Touches" aria-labelledby="keys-title">
   <h2 id="keys-title"><span class="n">03 · <span class="st st-today">fonctionne aujourd'hui</span></span>Touches</h2>
-  <p class="lead">Le bureau est KDE Plasma 6 avec ses raccourcis standard ; rien n'est réaffecté. Voici ceux qui valent la peine d'être appris en premier, relevés dans le fichier de raccourcis du portable de référence lui-même. <kbd>Meta</kbd> est la touche au logo Windows.</p>
+  <p class="lead">Meta ouvre le lanceur. Meta+Espace ouvre Virgil. Meta+K montre chaque touche. Les autres touches de Plasma restent. Ce tableau vient de <code>tlonix.keys</code> (<code>distro/keys/scheme.json</code>). <kbd>Meta</kbd> est la touche au logo Windows. Changez une touche dans Configuration du système, Raccourcis, ou dans la flake.</p>
   <h3>Le bureau</h3>
   <div class="apps-wrap"><table class="keys">
     <tbody>
+      <tr data-tlonix-key="virgil"><th scope="row"><kbd>Meta</kbd> <kbd>Space</kbd></th><td>ouvrir Virgil pour écrire, et le fermer</td></tr>
+      <tr data-tlonix-key="virgilSpeak"><th scope="row"><kbd>Meta</kbd> <kbd>Alt</kbd> <kbd>Space</kbd></th><td>ouvrir Virgil pour parler ; un second appui veut dire terminé</td></tr>
+      <tr data-tlonix-key="sheet"><th scope="row"><kbd>Meta</kbd> <kbd>K</kbd></th><td>montrer chaque touche, telle qu'elle est sur cet ordinateur</td></tr>
+      <tr data-tlonix-key="terminal"><th scope="row"><kbd>Meta</kbd> <kbd>Enter</kbd></th><td>terminal</td></tr>
+      <tr data-tlonix-key="browser"><th scope="row"><kbd>Meta</kbd> <kbd>Shift</kbd> <kbd>Enter</kbd></th><td>navigateur</td></tr>
+      <tr data-tlonix-key="files"><th scope="row"><kbd>Meta</kbd> <kbd>Shift</kbd> <kbd>F</kbd></th><td>fichiers (Meta+E reste)</td></tr>
+      <tr data-tlonix-key="music"><th scope="row"><kbd>Meta</kbd> <kbd>Shift</kbd> <kbd>M</kbd></th><td>musique</td></tr>
+      <tr data-tlonix-key="settings"><th scope="row"><kbd>Meta</kbd> <kbd>Shift</kbd> <kbd>S</kbd></th><td>réglages (Meta+I reste)</td></tr>
+      <tr data-tlonix-key="world"><th scope="row"><kbd>Meta</kbd> <kbd>Shift</kbd> <kbd>W</kbd></th><td>un autre Monde</td></tr>
       <tr><th scope="row"><kbd>Meta</kbd></th><td>ouvrir le lanceur d'applications ; commencez à taper pour chercher</td></tr>
       <tr><th scope="row"><kbd>Meta</kbd> <kbd>W</kbd></th><td>vue d'ensemble de toutes les fenêtres et de tous les bureaux</td></tr>
       <tr><th scope="row"><kbd>Alt</kbd> <kbd>Tab</kbd></th><td>passer d'une fenêtre à l'autre</td></tr>

@@ -326,7 +326,11 @@ in
     assert plain.systemd.user.services ? tlonix-guide;
     assert plain.systemd.user.services.tlonix-guide.environment.TLONIX_GUIDE_SETTINGS == "user";
     assert plain.systemd.user.services.tlonix-guide.environment.TLONIX_GUIDE_SHORTCUT == "Meta+Space";
-    assert plain.systemd.user.services.tlonix-guide.environment.TLONIX_GUIDE_ALT_SHORTCUT == "Ctrl+.";
+    assert plain.systemd.user.services.tlonix-guide.environment.TLONIX_GUIDE_LISTEN_SHORTCUT == "Meta+Alt+Space";
+    assert plain.systemd.user.services.tlonix-guide.environment.TLONIX_GUIDE_ALT_SHORTCUT == "";
+    assert plain.systemd.user.services.tlonix-guide.environment.TLONIX_GUIDE_SHORTCUTS == "declarative";
+    assert plain.tlonix.keys.terminal == "Meta+Return";
+    assert plain.tlonix.keys.settings == "Meta+Shift+S";
     assert plain.systemd.user.services.tlonix-guide.environment.TLONIX_GUIDE_PROVIDER == "auto";
     assert !(plain.systemd.user.services.tlonix-guide.environment ? TLONIX_GUIDE_OLLAMA_MODEL);
     assert !(bare.systemd.user.services ? tlonix-guide);
@@ -372,7 +376,7 @@ in
     assert !lib.any (lib.hasInfix "tlonix.sky.location") placed.warnings;
     assert !lib.any (lib.hasInfix "tlonix.sky.location") (eval { time.timeZone = "Asia/Tokyo"; }).warnings;
     assert lib.any (lib.hasInfix "tlonix.sky.location") (eval { time.timeZone = "UTC"; }).warnings;
-    pkgs.runCommand "tlonix-options-check" { } ''
+    pkgs.runCommand "tlonix-options-check" { nativeBuildInputs = [ pkgs.python3 ]; } ''
       grep -q 'name="AutoLocation" type="Bool"><default>true<' ${xml plain.tlonix.packages.sky}
       grep -q 'name="Weather" type="Bool"><default>true<' ${xml plain.tlonix.packages.sky}
       # Nothing chosen: today's World, at whatever detail this computer draws easily.
@@ -385,6 +389,12 @@ in
       # The program that says a wish to the wallpaper, and the key that says "the next World".
       test -x ${plain.tlonix.packages.sky}/bin/tlonix-sky
       grep -qx 'X-KDE-Shortcuts=Meta+Shift+W' ${plain.tlonix.packages.sky}/share/kglobalaccel/${plain.tlonix.packages.sky.pluginId}.desktop
+      grep -qx 'X-KDE-Shortcuts=Meta+Shift+W' ${plain.tlonix.packages.keys}/share/kglobalaccel/com.tlonix.sky.desktop
+      grep -qx 'X-KDE-Shortcuts=Meta+Return' ${plain.tlonix.packages.keys}/share/kglobalaccel/tlonix-terminal-key.desktop
+      grep -qx 'X-KDE-Shortcuts=Meta+K' ${plain.tlonix.packages.keys}/share/kglobalaccel/tlonix-keys.desktop
+      grep -qx 'X-KDE-Shortcuts=Meta+Space' ${plain.tlonix.packages.keys}/share/kglobalaccel/tlonix-virgil.desktop
+      ! grep -R 'Ctrl+\.' ${plain.tlonix.packages.keys}/share/kglobalaccel
+      python3 ${../keys/check.py} ${../keys/scheme.json} ${pkgs.writeText "resolved-keys.json" (builtins.toJSON plain.tlonix.keys)}
       grep -q "^Exec=${plain.tlonix.packages.sky}/bin/tlonix-sky world next$" ${plain.tlonix.packages.sky}/share/kglobalaccel/${plain.tlonix.packages.sky.pluginId}.desktop
       ${plain.tlonix.packages.sky}/bin/tlonix-sky --help | grep -q 'tlonix-sky look auto|full|calm|still'
       ! ${plain.tlonix.packages.sky}/bin/tlonix-sky world nowhere 2>$TMPDIR/said
@@ -780,6 +790,42 @@ in
         export HOME=$TMPDIR
         bash ${./cli.sh} | tee $out
       '';
+
+  # The keys have one definition, no two actions share a key, and no Tlonix
+  # key lands on a Plasma default unless the scheme names that override.
+  keys =
+    let
+      eval =
+        extra:
+        (pkgs.nixos {
+          imports = [
+            module
+            {
+              tlonix.enable = true;
+              system.stateVersion = "26.11";
+            }
+            extra
+          ];
+        }).config;
+      plain = eval { };
+      rebound = eval { tlonix.keys.terminal = "Meta+Shift+T"; };
+      unbound = eval { tlonix.keys.music = null; };
+    in
+    assert rebound.tlonix.keys.terminal == "Meta+Shift+T";
+    assert unbound.tlonix.keys.music == null;
+    pkgs.runCommand "tlonix-keys-check" { nativeBuildInputs = [ pkgs.python3 ]; } ''
+      python3 ${../keys/check.py} ${../keys/scheme.json} ${pkgs.writeText "resolved.json" (builtins.toJSON plain.tlonix.keys)}
+      grep -qx 'X-KDE-Shortcuts=Meta+Return' ${plain.tlonix.packages.keys}/share/kglobalaccel/tlonix-terminal-key.desktop
+      grep -qx 'X-KDE-Shortcuts=Meta+Shift+T' ${rebound.tlonix.packages.keys}/share/kglobalaccel/tlonix-terminal-key.desktop
+      ! test -e ${unbound.tlonix.packages.keys}/share/kglobalaccel/tlonix-music-key.desktop
+      grep -q 'Meta+K' ${plain.tlonix.packages.keys}/share/tlonix/KEYS.md
+      grep -q 'Meta+Shift+S' ${plain.tlonix.packages.keys}/share/tlonix/keys-rows.html
+      grep -q 'Ctrl+. is not a global shortcut' ${plain.tlonix.packages.keys}/share/tlonix/KEYS.md
+      grep -q 'data-tlonix-key="terminal"' ${../../site/manual.html}
+      grep -q 'Meta+K' ${../../site/manual.html}
+      grep -q 'tlonix.keys' ${../../distro/README.md}
+      touch $out
+    '';
 
   weight = pkgs.testers.runNixOSTest (import ./weight.nix { inherit module; });
   becomes = pkgs.testers.runNixOSTest (import ./becomes.nix { inherit nixpkgs self packages; });
