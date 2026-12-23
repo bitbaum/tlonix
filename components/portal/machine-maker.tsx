@@ -46,6 +46,18 @@ function subscribe(changed: () => void) {
     window.removeEventListener("storage", changed);
   };
 }
+/** A choice was made: kept in this browser where it keeps things, and told to every reader. */
+function choose(next: MachinePrefs) {
+  const raw = JSON.stringify(next);
+  try {
+    localStorage.setItem(KEY, raw);
+  } catch {
+    // Kept for this page only: stored() goes on returning what is set below.
+  }
+  seenRaw = raw;
+  seenPrefs = next;
+  window.dispatchEvent(new Event(CHANGED));
+}
 const nothingStored = () => null;
 
 /** What each look is, in the words of the option's own description (distro/modules/tlonix.nix). */
@@ -79,15 +91,7 @@ export function MachineMaker({
   const snippet = useMemo(() => renderFlakeSnippet(prefs), [prefs]);
 
   function patch(change: Partial<MachinePrefs>) {
-    const next = { ...prefs, ...change };
-    try {
-      localStorage.setItem(KEY, JSON.stringify(next));
-    } catch {
-      // Kept for this page only: seenPrefs below is what stored() then returns.
-    }
-    seenPrefs = next;
-    seenRaw = JSON.stringify(next);
-    window.dispatchEvent(new Event(CHANGED));
+    choose({ ...prefs, ...change });
     setKept("idle");
     setCopied(false);
   }
