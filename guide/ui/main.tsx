@@ -476,6 +476,11 @@ function App() {
     if (p === "chats") loadChats();
     setPanel((now) => (now === p ? null : p));
   };
+  // The picker is a page of its own, more than the quick window has room for.
+  const openPicker = () => {
+    setPicking(true);
+    if (mode === "popup") api("/api/window", {}).catch(() => {});
+  };
   const newChat = () => {
     if (sending) return;
     chatId.current = newId("c");
@@ -667,7 +672,7 @@ function App() {
           </svg>
           {chat ? <span className="g-title">Virgil</span> : composer}
           {chat && models && (models.choices.length || model.name !== "none") ? (
-            <ModelChip model={models.own?.model} label="Automatic" picked={models.pick} served={models.served} format={modelName} onOpen={() => setPicking(true)} className="g-model" />
+            <ModelChip model={models.own?.model} label="Automatic" picked={models.pick} served={models.served} format={modelName} onOpen={openPicker} className="g-model" />
           ) : null}
           {mode === "popup" ? (
             <button type="button" className="g-popout" title="Open as a window: it stays, and you can move and resize it" aria-label="Open as a window" onClick={() => api("/api/window", {}).catch(() => {})}>

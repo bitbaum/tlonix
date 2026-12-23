@@ -393,4 +393,10 @@ html[data-mode="popup"] .g-welcome { display: none; }
 .g-wave.on i:nth-child(3) { animation-delay: -1.2s; }
 @keyframes g-wave { to { height: 95%; } }
 @media (prefers-reduced-motion: reduce) { .g-wave.on i { animation: none; height: 60%; } }
-.g-model { margin-inline-start: auto; }
+
+/* ── Who answers: said quietly, in the window's own letters ───────────── */
+.g-model, .ck-model-sheet { --ck-mono: var(--font-sans); }
+.ck-model-chip.g-model { margin-inline-start: auto; min-height: 2rem; max-width: 14rem; padding: 0.2rem 0.75rem; border-color: transparent; background: none; color: var(--color-text-muted); font-size: 0.875rem; font-weight: 400; letter-spacing: 0; text-transform: none; }
+.ck-model-chip.g-model:hover, .ck-model-chip.g-model:focus-visible { border-color: var(--color-line-strong); color: var(--color-text); }
+.ck-model-sheet .ck-model-label, .ck-model-sheet legend { letter-spacing: 0; text-transform: none; font-size: 0.875rem; }
+.ck-model-sheet .ck-model-id { font-size: 0.9375rem; }
