@@ -1,0 +1,194 @@
+"""The Listening Room's window: a program of its own, not a page in a browser.
+
+    tlonix-music                    opens it, or brings the open one to the front
+    tlonix-music --play "WORDS"     plays what the words ask for: "calm, piano, no singing"
+    tlonix-music --change "WORDS"   changes what plays: "add drum and bass beats, with echo"
+    tlonix-music --pause            and --resume
+
+The words go to the window that is open, or to a new one: this is how Virgil
+plays music. They stay on this computer.
+
+The page is the website's own music page (site/music.html), which is an app
+in one window; it is on this computer, served by music_server.py, so it opens
+at once and without a network. Links to the world open in the browser.
+
+Closing the window ends the program, and the music with it. While it plays,
+the desktop's media keys and media controls work it.
+"""
+import argparse
+import glob
+import json
+import os
+import sys
+
+if not glob.glob("/dev/dri/renderD*"):  # no graphics driver: draw in software from the start, as Virgil's window does
+    os.environ["QTWEBENGINE_CHROMIUM_FLAGS"] = (os.environ.get("QTWEBENGINE_CHROMIUM_FLAGS", "") + " --disable-gpu").strip()
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
+from PyQt6.QtCore import QSettings, QTimer, QUrl
+from PyQt6.QtGui import QColor, QDesktopServices, QIcon
+from PyQt6.QtNetwork import QLocalServer, QLocalSocket
+from PyQt6.QtWebEngineCore import QWebEnginePage, QWebEngineProfile, QWebEngineSettings
+from PyQt6.QtWebEngineWidgets import QWebEngineView
+from PyQt6.QtWidgets import QApplication
+
+import music_server
+
+APP_ID = "tlonix-music"  # the same name as its menu entry, so the panel shows one icon for it
+NAME = "Listening Room"
+PORT = 7727
+GROUND = "#040405"
+
+
+def folder(variable, fallback):
+    return os.path.join(os.environ.get(variable) or os.path.expanduser(fallback), APP_ID)
+
+
+class Page(QWebEnginePage):
+    def __init__(self, profile, parent, home):
+        super().__init__(profile, parent)
+        self.home = home
+
+    def acceptNavigationRequest(self, url, kind, main_frame):
+        if not main_frame:
+            return True
+        ours = url.host() == self.home.host() and url.port() == self.home.port()
+        if ours and url.path().endswith("/music.html"):
+            return True
+        # anything else is the website, or the world: it belongs in the browser
+        if ours:
+            url = QUrl(music_server.SITE + url.path())
+        if url.scheme() in ("https", "http"):
+            QDesktopServices.openUrl(url)
+        return False
+
+    def createWindow(self, kind):
+        page = QWebEnginePage(self.profile(), self)
+        page.urlChanged.connect(lambda url: (QDesktopServices.openUrl(url), page.deleteLater()))
+        return page
+
+    def javaScriptConsoleMessage(self, level, message, line, source):
+        if level == QWebEnginePage.JavaScriptConsoleMessageLevel.ErrorMessageLevel:
+            sys.stderr.write(f"[window] {message}\n")
+
+
+class Window(QWebEngineView):
+    def __init__(self, profile, home):
+        super().__init__()
+        self.setWindowTitle(NAME)
+        self.setMinimumSize(360, 480)
+        self.kept = QSettings(os.path.join(folder("XDG_STATE_HOME", "~/.local/state"), "window.ini"), QSettings.Format.IniFormat)
+        if not self.restoreGeometry(self.kept.value("geometry") or b""):
+            self.resize(1200, 780)
+        page = Page(profile, self, home)
+        page.setBackgroundColor(QColor(GROUND))  # never a white flash
+        s = page.settings()
+        s.setAttribute(QWebEngineSettings.WebAttribute.PlaybackRequiresUserGesture, False)
+        s.setAttribute(QWebEngineSettings.WebAttribute.JavascriptCanAccessClipboard, True)  # Copy link
+        page.renderProcessTerminated.connect(lambda *_: QTimer.singleShot(300, self.reload))
+        self.setPage(page)
+        self.setUrl(home)
+
+    def contextMenuEvent(self, event):
+        event.accept()  # a browser's menu (Back, Reload, View source) has no place in an app
+
+    def ask(self, what):
+        """The page takes these from a list, so one that comes before it is ready waits there."""
+        if what:
+            self.page().runJavaScript(f"(window.roomAsks ||= []).push({json.dumps(what)})")
+
+    def front(self):
+        if self.isMinimized():
+            self.showNormal()
+        self.show()
+        self.raise_()
+        self.activateWindow()
+
+    def closeEvent(self, event):
+        self.kept.setValue("geometry", self.saveGeometry())
+        super().closeEvent(event)
+
+
+def wanted():
+    """What the command line asks for, as the page understands it."""
+    p = argparse.ArgumentParser(prog=APP_ID, description=f"The {NAME}: say what you feel and hear it.")
+    g = p.add_mutually_exclusive_group()
+    g.add_argument("--play", metavar="WORDS", help='play what the words ask for ("" = for this hour)')
+    g.add_argument("--change", metavar="WORDS", help='change what plays: "add drum and bass beats"')
+    g.add_argument("--pause", action="store_true")
+    g.add_argument("--resume", action="store_true")
+    a = p.parse_args()
+    if a.play is not None:
+        return {"do": "play", "words": a.play}
+    if a.change is not None:
+        return {"do": "change", "words": a.change}
+    return {"do": "pause"} if a.pause else {"do": "resume"} if a.resume else {}
+
+
+def already_open(ask):
+    s = QLocalSocket()
+    s.connectToServer(APP_ID)
+    if not s.waitForConnected(300):
+        return False
+    s.write(json.dumps(ask).encode() + b"\n")
+    s.waitForBytesWritten(300)
+    s.waitForDisconnected(1000)  # it has read it
+    return True
+
+
+def main():
+    first = wanted()
+    ui = os.environ.get("TLONIX_MUSIC_UI") or os.path.join(os.path.dirname(os.path.abspath(__file__)), "ui")
+    QApplication.setDesktopFileName(APP_ID)
+    app = QApplication(sys.argv[:1] + ["--name", APP_ID])
+    app.setApplicationName(APP_ID)
+    app.setApplicationDisplayName(NAME)
+    app.setWindowIcon(QIcon.fromTheme("tlonix-music"))
+    if already_open(first):
+        return 0
+    if first.get("do") == "pause":
+        return 0  # nothing is open, so nothing plays
+    QLocalServer.removeServer(APP_ID)
+    door = QLocalServer()
+    door.setSocketOptions(QLocalServer.SocketOption.UserAccessOption)
+    door.listen(APP_ID)
+
+    port = music_server.serve(ui, os.path.join(folder("XDG_DATA_HOME", "~/.local/share"), "recordings"), PORT)
+    state = folder("XDG_STATE_HOME", "~/.local/state")
+    profile = QWebEngineProfile(APP_ID)
+    profile.setPersistentStoragePath(os.path.join(state, "web"))
+    profile.setCachePath(os.path.join(state, "cache"))
+    win = Window(profile, QUrl(f"http://127.0.0.1:{port}/music.html"))
+
+    def knock():
+        s = door.nextPendingConnection()
+
+        def read():
+            if not s.canReadLine():
+                return
+            ask = json.loads(bytes(s.readLine()))
+            s.disconnectFromServer()
+            win.ask(ask)
+            if ask.get("do") != "pause":
+                win.front()
+
+        s.disconnected.connect(s.deleteLater)
+        s.readyRead.connect(read)
+        read()
+
+    door.newConnection.connect(knock)
+    if first:
+        def once(ok):
+            win.loadFinished.disconnect(once)
+            win.ask(first)
+
+        win.loadFinished.connect(once)
+    win.show()
+    code = app.exec()
+    win.setPage(None)  # before its profile, or Qt complains
+    return code
+
+
+if __name__ == "__main__":
+    sys.exit(main())

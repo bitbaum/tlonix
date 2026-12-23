@@ -45,6 +45,8 @@
               inherit system;
               config.allowUnfreePredicate = p: lib.getName p == "claude-code";
             }).callPackage ./distro/pkgs/claude-code { };
+          # The Listening Room: music in a window of its own.
+          music = pkgs.callPackage ./music/nix/package.nix { };
           default = sky;
         }
         # The image a computer is started from, and the installer on it.

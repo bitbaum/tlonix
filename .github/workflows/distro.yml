@@ -29,6 +29,9 @@ on:
     paths:
       - "distro/**"
       - "guide/**"
+      - "music/**"
+      - "site/music.html"
+      - "site/js/music*.js"
       - "flake.nix"
       - "flake.lock"
       - ".github/workflows/distro.yml"
@@ -37,6 +40,9 @@ on:
     paths:
       - "distro/**"
       - "guide/**"
+      - "music/**"
+      - "site/music.html"
+      - "site/js/music*.js"
       - "flake.nix"
       - "flake.lock"
       - ".github/workflows/distro.yml"
