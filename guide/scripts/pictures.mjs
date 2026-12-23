@@ -200,6 +200,14 @@ const STATES = [
   { name: "11c-typing-an-app", do: [type("whatsapp")] },
   { name: "11d-apps-offered", set: { offers: [{ id: "apps:everyday", text: "WhatsApp, Telegram, Spotify and more are one tap away.", ask: "", open: "apps" }] } },
   { name: "12-no-model", set: { model: "none" }, do: [type("make it feel like autumn")] },
+  // The app window: the conversation, and the stage beside it.
+  { name: "20-app-empty", app: true },
+  { name: "21-app-talking", app: true, do: [type("why is it slow?"), enter], wait: 1500 },
+  { name: "22-app-to-approve", app: true, do: [type("get my printer working"), enter], wait: 1500 },
+  { name: "23-app-changed", app: true, set: { card: CARD } },
+  { name: "24-app-narrow", app: { width: 640, height: 700 }, do: [type("why is it slow?"), enter], wait: 1500 },
+  // The quick window, once a conversation starts: where you type moves to the bottom.
+  { name: "25-quick-talking", do: [type("why is it slow?"), enter], wait: 1500 },
 ];
 
 const server = makeServer({ routes, token: TOKEN, uiDir: join(root, "dist"), port: PORT, log: () => {} });
@@ -214,11 +222,14 @@ try {
   await c.send("Emulation.setDeviceMetricsOverride", { width: WIDTH, height: 900, deviceScaleFactor: 2, mobile: false });
   for (const st of STATES) {
     scenario = { welcome: false, offers: [], card: { items: [], sentence: "" }, proposals: [], model: "claude-cli", ...(st.set || {}) };
+    const app = st.app ? { width: 1100, height: 740, ...(typeof st.app === "object" ? st.app : {}) } : null;
+    await c.send("Emulation.setDeviceMetricsOverride", { width: app ? app.width : WIDTH, height: app ? app.height : 900, deviceScaleFactor: 2, mobile: false });
     await c.send("Page.navigate", { url: "about:blank" });
     await c.send("Page.navigate", { url: `http://127.0.0.1:${PORT}/#t=${TOKEN}` });
     for (let i = 0; i < 60 && !(await c.js(`Boolean(document.querySelector(".g-card .ck-composer textarea"))`).catch(() => false)); i++) await sleep(100);
     // What the window program does when it shows the window, and a desktop behind it.
     await c.js(`sessionStorage.clear(); localStorage.clear(); document.documentElement.style.setProperty("--g-max", "${MAX - 48}px"); document.documentElement.style.background = "linear-gradient(160deg, #1d2433, #3a2c3f 55%, #7a5a4a)"; window.__guide && window.__guide.shown()`);
+    if (app) await c.js(`window.__guide.mode("app")`);
     await sleep(500);
     for (const step of st.do || []) {
       await step(c);
@@ -226,6 +237,14 @@ try {
     }
     await sleep(st.wait || 500);
     const m = await c.js(`(() => { const card = document.querySelector(".g-card").getBoundingClientRect(); const veil = getComputedStyle(document.querySelector(".g-veil")); const shadow = getComputedStyle(document.querySelector(".g-card")).boxShadow; return { title: document.title, card: Math.ceil(card.height), top: parseFloat(veil.paddingTop), bottom: parseFloat(veil.paddingBottom), side: parseFloat(veil.paddingLeft), shadow, scroll: document.querySelector(".g-body") ? document.querySelector(".g-body").scrollHeight > document.querySelector(".g-body").clientHeight + 1 : false }; })()`);
+    if (app) {
+      // The app window is the size the desktop gives it: photographed whole.
+      report.push({ state: st.name, window: app.height, card: m.card, scrolls: m.scroll });
+      if (m.card > app.height + 1) problems.push(`${st.name}: the app's card (${m.card} px) is taller than its window (${app.height})`);
+      const shot = await c.send("Page.captureScreenshot", { format: "png", clip: { x: 0, y: 0, width: app.width, height: app.height, scale: 1 } });
+      await writeFile(join(out, `${st.name}.png`), Buffer.from(shot.data, "base64"));
+      continue;
+    }
     const said = Number(m.title.split(" ").pop());
     const height = Math.min(said, MAX);
     report.push({ state: st.name, window: height, card: m.card, scrolls: m.scroll });
