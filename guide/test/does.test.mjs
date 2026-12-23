@@ -95,3 +95,20 @@ test("a program kept out of the menu opens by its own name, after what the menu 
   assert.equal((await findToOpen("Dolphin", apps)).file, "/a/dolphin.desktop");
   assert.equal(await findToOpen("Terminal emulator", apps), null);
 });
+
+test("a new piece is written from a feeling, and nothing else that is made", async () => {
+  const { makeWish } = await import("../shared/play.mjs");
+  const { makeDoing } = await import("../server/doing.mjs");
+  assert.equal(makeWish("make me something dark, with drum and bass beats"), "dark, with drum and bass beats");
+  assert.equal(makeWish("compose a sad piano piece"), "sad piano piece");
+  for (const no of ["make the text bigger", "make it darker", "write a letter", "make me a video with music", "make something bigger", "make me something to eat"]) assert.equal(makeWish(no), null, no);
+  const ran = [];
+  const start = (cmd, args) => (ran.push(args), { once: (ev, fn) => ev === "exit" && setImmediate(fn, 0) });
+  const radio = { stop() {}, status: () => ({ playing: false }) };
+  const has = (takesWords) => makeDoing({ radio, start, findRoom: async () => ({ path: "/x/tlonix-music", takesWords }) });
+  assert.match((await has(true).atOnce("make me something dark")).text, /^I asked the Listening Room/);
+  assert.deepEqual(ran.at(-1).slice(-3), ["/x/tlonix-music", "--make", "dark"]);
+  ran.length = 0;
+  assert.equal(await has(false).atOnce("make me something dark"), null);
+  assert.equal(ran.length, 0);
+});

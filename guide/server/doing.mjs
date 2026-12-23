@@ -4,7 +4,7 @@
 
 import { readFile } from "node:fs/promises";
 import { delimiter, join } from "node:path";
-import { haltWish, openWish, playWish } from "../shared/play.mjs";
+import { haltWish, makeWish, openWish, playWish } from "../shared/play.mjs";
 import { findToOpen, launch, openThing } from "./open.mjs";
 
 // What our own recordings have. Anything else is for a radio station.
@@ -27,7 +27,7 @@ export function makeDoing({ radio, start, dir, findRoom = room, sites = true }) 
     if (r.takesWords) radio.stop();
     await launch(r.path, r.takesWords ? ["--play", words] : [], start);
     ours = r.takesWords;
-    return r.takesWords ? { playing: "Listening Room", said: words ? `Playing ${words} in the Listening Room.` : "Playing music for this hour in the Listening Room." } : { opened: "Listening Room", said: "The Listening Room is open. Press play there to start." };
+    return r.takesWords ? { playing: "Listening Room", said: words ? `I asked the Listening Room to play ${words}.` : "I asked the Listening Room for music for this hour." } : { opened: "Listening Room", said: "The Listening Room is open. Press play there to start." };
   };
   const doing = {
     async play(words = "") {
@@ -40,6 +40,17 @@ export function makeDoing({ radio, start, dir, findRoom = room, sites = true }) 
       const now = await radio.play(what);
       if (now.none) return { none: now.none };
       return { playing: now.name, said: `Playing ${now.name}, live radio.` };
+    },
+    /** A new piece, written on this computer. The Listening Room shows it, and says so itself if it cannot. */
+    async make(words) {
+      const what = String(words || "").trim().slice(0, 200);
+      const r = await findRoom();
+      if (!r?.takesWords) return { none: "the Listening Room on this computer cannot write music yet" };
+      if (!what) return { none: "say a feeling, for example dark, tender or dreamlike" };
+      radio.stop();
+      await launch(r.path, ["--make", what], start);
+      ours = true;
+      return { asked: "Listening Room", said: `I asked the Listening Room to write something new: ${what}. It starts by itself when it is written, usually within a minute.` };
     },
     async halt(action) {
       if (ours) {
@@ -67,10 +78,12 @@ export function makeDoing({ radio, start, dir, findRoom = room, sites = true }) 
     /** The words are plain enough to act on: done, in one line. Else null, for a model. */
     async atOnce(text) {
       const halt = haltWish(text);
-      const what = halt ? null : playWish(text);
-      const name = halt || what !== null ? null : openWish(text);
+      const piece = halt ? null : makeWish(text);
+      const what = halt || piece !== null ? null : playWish(text);
+      const name = halt || piece !== null || what !== null ? null : openWish(text);
       let r = null;
       if (halt) r = await doing.halt(halt);
+      else if (piece !== null) r = await doing.make(piece);
       else if (what !== null) r = await doing.play(what);
       else if (name && sites && /^(https:\/\/)?([a-z0-9-]+\.)+[a-z]{2,}(\/\S*)?$/i.test(name)) {
         // An address the person typed themselves. A model cannot get here.
