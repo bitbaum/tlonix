@@ -83,3 +83,11 @@ var listenShortcut = "@@LISTEN_SHORTCUT@@";
 if (listenShortcut && listenShortcut !== "@@SHORTCUT@@" && listenShortcut !== altShortcut) {
   registerShortcut("Tlonix Guide (Speak)", "Virgil: speak what you want", listenShortcut, listenGuide);
 }
+
+// The keys that open things (keys.json).
+var keys = JSON.parse('@@KEYS@@');
+keys.forEach(function (k) {
+  registerShortcut(k.name, k.text, k.key, function () {
+    callDBus("com.tlonix.Guide", "/com/tlonix/Guide", "com.tlonix.Guide", "Key", k.id);
+  });
+});

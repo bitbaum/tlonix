@@ -3,7 +3,8 @@
 //
 //   tlonix-guide serve           run the service (a systemd user unit does this)
 //   tlonix-guide toggle          open or close the quick window (Meta+Space)
-//   tlonix-guide listen          open the quick window and start listening (Meta+Alt+Space)
+//   tlonix-guide listen          open the quick window listening (Meta+Alt+Space);
+//                                again: what was said is done
 //   tlonix-guide open            open Virgil as an app window (the menu, the panel)
 //   tlonix-guide ask TEXT        open the quick window with this said to him
 //                                (the launcher's last line does it)
@@ -29,7 +30,10 @@
 //   TLONIX_GUIDE_WELCOME_ON_START  1: on a new machine, open once at first login
 //   TLONIX_GUIDE_PORT      default 7717
 //   TLONIX_GUIDE_SHELL     the window program (default: the bundled Qt shell)
-//   TLONIX_GUIDE_WHISPER_MODEL  a whisper.cpp model file; voice is off without it
+//   TLONIX_GUIDE_WHISPER_MODEL  a whisper.cpp model file the configuration names (optional:
+//                          the person can pick a model in the window, speech.mjs)
+//   TLONIX_GUIDE_VOICE_LANGUAGE  the language spoken: "en", "de" … or "auto"
+//   TLONIX_GUIDE_SPEECH_ENGINE  python:sherpa-onnx:numpy, store paths fetched when a model is picked
 //   TLONIX_GUIDE_SCREEN    0: the model may never look at the screen (default: on request)
 
 import { EventEmitter } from "node:events";
@@ -43,18 +47,18 @@ import { createInterface } from "node:readline";
 import { fileURLToPath } from "node:url";
 import dbusPkg from "dbus-next";
 import { loadCatalogue, publicView, say } from "./catalogue.mjs";
-import { asVirgil, call, sessionBus } from "./dbus.mjs";
+import { asVirgil, call, hearSignal, sessionBus } from "./dbus.mjs";
+import { HoldOrTap, keysNow, openKey, ours } from "./keys.mjs";
 import { makeServer, multipartPart, readBody, readJson, sse } from "./http.mjs";
 import { detectOpenAiEnv } from "./model/openai-compat.mjs";
 import { makeProvider } from "./model/provider.mjs";
 import { systemStatus } from "./inspect.mjs";
-import { appOffer, offerSource, updateSource } from "./offers.mjs";
+import { appOffer, offerSource, speechOffer, updateSource } from "./offers.mjs";
 import { isAppName, searchApps, shelves, withChoices } from "./apps.mjs";
 import { addedWebApps, addStandardApps, addWebApp, openWebApp, removeWebApp } from "./webapps.mjs";
 import { openPage, openScreen } from "./screens.mjs";
 import { applyMood, loadMoods, publicMoods } from "./moods.mjs";
 import { match } from "../shared/match.mjs";
-import { getWish, openWish } from "../shared/play.mjs";
 import { confidentMood, LEVEL_STEP, matchMoods } from "../shared/moods.mjs";
 import { cleanAttachments } from "./model/attachments.mjs";
 import { honestReply } from "./model/honest.mjs";
@@ -62,8 +66,8 @@ import { compactPrompt, hint, systemPrompt } from "./model/prompt.mjs";
 import { runTool } from "./model/tools.mjs";
 import { State } from "./state.mjs";
 import { SystemChanges } from "./system.mjs";
-import { transcribe, voiceReady } from "./voice.mjs";
-import { choicesFromApps, decide } from "../shared/decide.mjs";
+import { facts, inWords, setupOffer, suggest, systemPart } from "./setup.mjs";
+import { Engine, Speech } from "./speech.mjs";
 import { before, Chats } from "./chats.mjs";
 import { makeDoing } from "./doing.mjs";
 import { Radio } from "./radio.mjs";
@@ -97,10 +101,8 @@ async function viaSocket(path, body) {
 const cmd = process.argv[2];
 if (cmd === "toggle" || cmd === "open" || cmd === "listen") {
   // "open" is a click (the menu, the panel, the sky): Virgil as an app window,
-  // which a click elsewhere does not close. "toggle" is the type shortcut.
-  // "listen" is the speak shortcut: the window opens already listening.
-  const body = cmd === "open" ? { open: true, mode: "app" } : cmd === "listen" ? { listen: true } : { open: false };
-  await viaSocket(cmd === "listen" ? "/api/listen" : "/api/toggle", body).catch((e) => {
+  // which a click elsewhere does not close. "toggle" is the shortcut.
+  await viaSocket(cmd === "listen" ? "/api/listen" : "/api/toggle", cmd === "open" ? { open: true, mode: "app" } : { open: false }).catch((e) => {
     console.error(`The guide is not running (${e.message.split("\n")[0]}). Start it: systemctl --user start tlonix-guide`);
     process.exit(1);
   });
@@ -242,6 +244,17 @@ async function serve() {
     shared: { recall, log, systemPrompt: systemPrompt(catalogue, moods), runTool: (name, args) => runTool(name, args || {}, toolCtx()) },
     claude,
   }).load();
+  const speechDir = join(env.XDG_DATA_HOME || join(homedir(), ".local/share"), "tlonix-guide/speech");
+  const speech = await new Speech({
+    dir: speechDir,
+    file: join(stateDir, "speech.json"),
+    engine: new Engine({ paths: env.TLONIX_GUIDE_SPEECH_ENGINE, dir: speechDir }),
+    given: env.TLONIX_GUIDE_WHISPER_MODEL ? { model: env.TLONIX_GUIDE_WHISPER_MODEL, language: env.TLONIX_GUIDE_VOICE_LANGUAGE || "auto" } : null,
+    language: env.TLONIX_GUIDE_VOICE_LANGUAGE || (env.LANG || "en").slice(0, 2),
+    workDir: join(runtimeDir, "voice"),
+    events,
+    log,
+  }).load();
   // The welcome card: shown the first time the window opens, gone for good with one tap.
   const welcomeFile = join(stateDir, "welcomed");
   const welcomed = async () => Boolean(await readFile(welcomeFile, "utf8").catch(() => ""));
@@ -254,8 +267,8 @@ async function serve() {
   let shooting = false;
   let openedAt = 0;
   let said = ""; // what the launcher was told, until the window has fetched it
-  let listenWanted = false; // the speak shortcut, until the window starts the microphone
-  let hear = null; // AbortController for the take being transcribed
+  let shape = "popup"; // the window it was last opened as
+  let listenWanted = false; // the speaking shortcut was pressed, until the window has seen it
   const shellCmd = env.TLONIX_GUIDE_SHELL || null;
   const url = `http://127.0.0.1:${PORT}/#t=${token}`;
 
@@ -298,14 +311,33 @@ async function serve() {
     openedAt = Date.now();
     tell(mode === "app" ? "window" : "show");
     visible = true;
+    shape = mode;
     return { visible: true, mode };
   }
 
+  // The speaking shortcut. The window takes the press once (/api/listen/taken),
+  // whichever way it hears of it: a window only now starting asks for itself.
   async function listen() {
     listenWanted = true;
-    const r = await toggle(true);
+    // Already open, perhaps behind another window: brought forward as it is.
+    // A microphone is never open where nobody can see it.
+    await toggle(true, visible ? shape : "popup");
     events.emit("listen", {});
-    return { ...r, listen: true };
+    return { visible: true };
+  }
+  const speakKey = new HoldOrTap({ press: () => void listen().catch((e) => log(e.message)), release: () => events.emit("released", {}) });
+
+  /** A key of keys.json. One that cannot be done says why, never nothing. */
+  async function key(id) {
+    if (id === "keys") {
+      said = "keys";
+      await toggle(true, visible ? shape : "popup");
+      return void events.emit("said", {});
+    }
+    await openKey(id).catch((e) => {
+      log(`key ${id}: ${e.message}`);
+      call("org.freedesktop.Notifications", "/org/freedesktop/Notifications", "org.freedesktop.Notifications", "Notify", "susssasa{sv}i", ["Virgil", 0, "tlonix-guide", "That key could not open anything", e.message, [], asVirgil(), 8000]).catch(() => {});
+    });
   }
 
   // ── KWin: the shortcuts and the window's place, as a script loaded at run time
@@ -316,7 +348,8 @@ async function serve() {
     const src = (await readFile(join(root, "shell/kwin-guide.js"), "utf8"))
       .replaceAll("@@SHORTCUT@@", primaryShortcut)
       .replaceAll("@@ALT_SHORTCUT@@", altShortcut)
-      .replaceAll("@@LISTEN_SHORTCUT@@", listenShortcut);
+      .replaceAll("@@LISTEN_SHORTCUT@@", listenShortcut)
+      .replaceAll("@@KEYS@@", JSON.stringify(ours()));
     const file = join(runtimeDir, "kwin-guide.js");
     await writeFile(file, src);
     const S = ["org.kde.KWin", "/Scripting", "org.kde.kwin.Scripting"];
@@ -358,13 +391,18 @@ async function serve() {
         toggle(true, "app").catch((e) => log(e.message));
       }
       Listen() {
-        listen().catch((e) => log(e.message));
+        speakKey.pressed();
+      }
+      Key(id) {
+        key(id).catch((e) => log(e.message));
       }
     }
-    GuideIface.configureMembers({ methods: { Toggle: { inSignature: "", outSignature: "" }, Open: { inSignature: "", outSignature: "" }, Listen: { inSignature: "", outSignature: "" } } });
+    GuideIface.configureMembers({ methods: { Toggle: { inSignature: "", outSignature: "" }, Open: { inSignature: "", outSignature: "" }, Listen: { inSignature: "", outSignature: "" }, Key: { inSignature: "s", outSignature: "" } } });
     const bus = sessionBus();
     await bus.requestName("com.tlonix.Guide", 0);
     bus.export("/com/tlonix/Guide", new GuideIface("com.tlonix.Guide"));
+    // KWin's scripts hear a key go down, never up; the desktop tells that itself.
+    await hearSignal("org.kde.kglobalaccel.Component", "globalShortcutReleased", (component, name) => component === "kwin" && name === "Tlonix Guide (Speak)" && speakKey.released()).catch((e) => log(`letting go of a key is not heard: ${e.message}`));
   }
 
   // What the model may see of the screen: only on request, Virgil's own window
@@ -387,13 +425,13 @@ async function serve() {
   };
   const toolCtx = () => ({ state, system, catalogue, moods, screen, doing });
   const offers = offerSource(() => systemStatus());
-  async function hintsFor(systemChanges) {
-    const installed = [...(await systemChanges.installed().catch(() => [])), ...(await addedWebApps().catch(() => []))];
-    const hints = [];
-    if (installed.includes("spotify") || installed.includes("spotify-web")) hints.push("play some jazz");
-    if (installed.includes("soundcloud")) hints.push("open SoundCloud");
-    if (installed.includes("telegram-desktop")) hints.push("open Telegram");
-    return hints.slice(0, 3);
+  // The setup that suits this computer: read anew each time, it takes milliseconds.
+  async function setup() {
+    const hears = await speech.view();
+    const pc = await facts({ dir: speech.dir });
+    const settings = await system.systemSettings().then((s) => s?.data ?? null, () => null);
+    const waiting = [...system.proposals.values()].some((p) => p.kind === "setup");
+    return { machine: inWords(pc), metered: pc.metered, items: suggest(pc, { speech: hears, settings: waiting ? null : settings, thinking: provider.name !== "none" }) };
   }
   // An update that is ready (tlonix.updates): said once through the desktop's
   // notifications, then offered in the window until used or put off.
@@ -445,17 +483,15 @@ async function serve() {
       places: catalogue.places,
       settings: publicView(catalogue, await state.missing()),
       moods: publicMoods(moods),
-      voice: voiceReady(env),
-      listenShortcut: env.TLONIX_GUIDE_LISTEN_SHORTCUT || "Meta+Alt+Space",
-      typeShortcut: env.TLONIX_GUIDE_SHORTCUT || "Meta+Space",
+      speech: await speech.view(),
+      listenShortcut: env.TLONIX_GUIDE_LISTEN_SHORTCUT ?? "Meta+Alt+Space",
       model: provider.name,
       models: provider.view(),
       playing: radio.status(),
       canTurnOnLocal: Boolean(env.TLONIX_GUIDE_SYSTEM_FILE && env.TLONIX_GUIDE_LOCAL_MODEL),
       welcome: !(await welcomed()),
-      hints: await hintsFor(system),
     }),
-    "GET /api/offers": async () => ({ offers: [...(await update()), ...(await offers()), ...appOffer(await system.installed())] }),
+    "GET /api/offers": async () => ({ offers: [...(await update()), ...(await offers()), ...setupOffer((await setup()).items), ...speechOffer(await speech.view()), ...appOffer(await system.installed())] }),
     // "Use it now": switch to the update already installed for the next
     // start. polkit lets the person at the machine start this one unit.
     "POST /api/update/apply": async () => {
@@ -519,24 +555,12 @@ async function serve() {
       const { open, mode } = await readJson(req);
       return toggle(Boolean(open), mode === "app" ? "app" : "popup");
     },
+    "GET /api/keys": async () => ({ groups: await keysNow({ chosen: { "Tlonix Guide": env.TLONIX_GUIDE_SHORTCUT, "Tlonix Guide (Speak)": env.TLONIX_GUIDE_LISTEN_SHORTCUT } }) }),
     "POST /api/listen": () => listen(),
     "POST /api/listen/taken": () => {
       const wanted = listenWanted;
       listenWanted = false;
       return { listen: wanted };
-    },
-    "POST /api/decide": async (req) => {
-      const text = String((await readJson(req)).text || "").trim().slice(0, 2000);
-      const name = getWish(text) || openWish(text);
-      let choices = [];
-      let here = false;
-      if (name) {
-        const installed = [...(await system.installed()), ...(await addedWebApps())];
-        const have = new Set(installed);
-        choices = choicesFromApps(withChoices(searchApps(name, { limit: 3 })).map((a) => ({ ...a, installed: have.has(a.attr || a.id) })));
-        here = choices.some((c) => installed.includes(c.id));
-      }
-      return decide(text, { choices, here });
     },
     // Something said outside the window (the launcher). The window fetches it
     // when it is ready, once: it may only just be starting.
@@ -599,34 +623,7 @@ async function serve() {
             { id: `a${at}`, role: "assistant", content: answer },
           ]).catch((e) => log(`conversation not saved: ${e.message}`));
         };
-        // Ask when there is more than one honest way; otherwise "play some
-        // jazz" and "open SoundCloud" are done at once, no model needed.
-        if (!attachments.length) {
-          const named = getWish(wish) || openWish(wish);
-          let choices = [];
-          let here = false;
-          if (named) {
-            const installed = [...(await system.installed()), ...(await addedWebApps())];
-            const have = new Set(installed);
-            choices = choicesFromApps(withChoices(searchApps(named, { limit: 3 })).map((a) => ({ ...a, installed: have.has(a.attr || a.id) })));
-            here = choices.some((c) => installed.includes(c.id));
-          }
-          const decision = decide(wish, { choices, here });
-          if (decision.kind === "ask") {
-            send("ask", decision);
-            send("done", { ok: true, text: decision.question, ms: Date.now() - t0 });
-            heard.since.push({ role: "user", content: wish }, { role: "assistant", content: decision.question });
-            await remember(decision.question);
-            return;
-          }
-          if (decision.kind === "act" && decision.action === "undo") {
-            const card = await state.undoPending().catch(() => null);
-            const line = card ? "Put back." : "There was nothing waiting to undo.";
-            send("done", { ok: true, text: line, ms: Date.now() - t0 });
-            await remember(line);
-            return;
-          }
-        }
+        // "play some jazz", "open SoundCloud": done at once, no model needed.
         const did = attachments.length ? null : await doing.atOnce(wish).catch((e) => void log(`at once: ${e.message}`));
         if (did) {
           send("tool", { name: did.tool });
@@ -709,18 +706,9 @@ async function serve() {
       const r = await doing.halt(String((await readJson(req)).action));
       return r.none ? { error: r.none } : r;
     },
-    "POST /api/stop": async () => {
+    "POST /api/stop": () => {
       provider.stop();
-      hear?.abort();
-      hear = null;
-      listenWanted = false;
-      for (const p of system.proposals.values()) {
-        if (p.status === "building" || p.status === "proposed" || p.status === "built" || p.status === "failed") {
-          await system.cancel(p.id).catch((e) => log(`stop: ${e.message}`));
-        }
-      }
-      events.emit("stop", {});
-      return { stopped: true };
+      return {};
     },
     "GET /api/system": () => ({ proposals: [...system.proposals.values()].map((p) => system.view(p)) }),
     "POST /api/system/propose": async (req) => {
@@ -728,6 +716,20 @@ async function serve() {
       const p = await system.propose({ kind: b.kind, value: b.value }, "window");
       system.build(p.id).catch((e) => log(`build: ${e.message}`));
       return p;
+    },
+    "GET /api/setup": () => setup(),
+    // One yes: the download starts, and the rest is one build and one password.
+    "POST /api/setup": async (req) => {
+      const { ids = [] } = await readJson(req);
+      const chosen = (await setup()).items.filter((i) => ids.includes(i.id));
+      const part = systemPart(chosen.map((i) => i.id));
+      if (part) {
+        const p = await system.propose({ kind: "setup", value: part }, "window");
+        system.build(p.id).catch((e) => log(`build: ${e.message}`));
+      }
+      const hears = chosen.find((i) => i.id === "speech");
+      if (hears) speech.fetch(hears.model).catch((e) => log(`speech: ${e.message}`)); // told as it goes
+      return { speech: Boolean(hears), system: Boolean(part) };
     },
     // Printing: the printers' page when this computer may look for them, else the question.
     "POST /api/printing": async () => {
@@ -747,7 +749,7 @@ async function serve() {
     "POST /api/system/cancel": async (req) => system.cancel(String((await readJson(req)).id)),
     "GET /api/events": (req, res) => {
       const send = sse(res);
-      const fns = ["pending", "recent", "system", "values", "looked", "show", "playing", "said", "listen", "stop"].map((ev) => {
+      const fns = ["pending", "recent", "system", "values", "looked", "show", "playing", "speech", "said", "listen", "released"].map((ev) => {
         const fn = (data) => send(ev, data);
         events.on(ev, fn);
         return [ev, fn];
@@ -765,13 +767,44 @@ async function serve() {
       const part = multipartPart(body, req.headers["content-type"], "audio");
       if (!part) throw Object.assign(new Error("no audio"), { status: 400 });
       const t = Date.now();
-      hear?.abort();
-      hear = new AbortController();
-      const text = await transcribe(part.data, { model: env.TLONIX_GUIDE_WHISPER_MODEL, workDir: join(runtimeDir, "voice"), signal: hear.signal }).finally(() => {
-        hear = null;
-      });
-      log(`transcribed in ${Date.now() - t} ms`);
+      const text = await speech.hear(part.data);
+      log(`heard in ${Date.now() - t} ms (${speech.now})`);
       return { text };
+    },
+    // How speech is heard: the choice, and fetching what was chosen.
+    "POST /api/speech/warm": () => {
+      speech.warm();
+      return {};
+    },
+    "POST /api/speech/get": async (req) => {
+      const { id } = await readJson(req);
+      speech.fetch(String(id)).catch((e) => log(`speech: ${e.message}`)); // told as it goes
+      return speech.view();
+    },
+    "POST /api/speech/stop": () => {
+      speech.stop();
+      return speech.view();
+    },
+    "POST /api/speech/pick": async (req) => {
+      await speech.pick(String((await readJson(req)).id ?? ""));
+      return speech.view();
+    },
+    "POST /api/speech/remove": async (req) => {
+      await speech.remove(String((await readJson(req)).id));
+      return speech.view();
+    },
+    "POST /api/speech/check": async (req) => {
+      const { vendor, key } = await readJson(req);
+      return speech.check(String(vendor), key);
+    },
+    "POST /api/speech/own": async (req) => {
+      const { vendor, key } = await readJson(req);
+      await speech.own(String(vendor), key);
+      return speech.view();
+    },
+    "POST /api/speech/forget": async () => {
+      await speech.forgetKey();
+      return speech.view();
     },
     "POST /mcp/call": async (req) => {
       const { name, args } = await readJson(req);

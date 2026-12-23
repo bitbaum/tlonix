@@ -51,7 +51,22 @@ export type Place = { id: string; name: string; screen?: string; settings: strin
 export type Group = { id: string; name: string };
 
 /** Something Virgil noticed and offers to look into: one line, and the words it would act on. */
-export type Offer = { id: string; text: string; ask: string; open?: "apps"; action?: "update" };
+/** What speech is heard with (server/speech.mjs). */
+export type SpeechModel = { id: string; name: string; note: string; maker: string; here: boolean; why: string | null; download: number; disk: number };
+export type SpeechView = {
+  /** A model's id, "online", "given" (the configuration's own), or null: not chosen yet. */
+  now: string | null;
+  best: string;
+  free: number;
+  metered: boolean;
+  given: boolean;
+  job: { id: string; stage: "download" | "engine"; done: number; total: number } | null;
+  trouble: { id: string; message: string } | null;
+  models: SpeechModel[];
+  vendor: string | null;
+  vendors: { id: string; label: string; keyUrl?: string; keyHint?: string }[];
+};
+export type Offer = { id: string; text: string; ask: string; open?: "apps" | "speech" | "setup"; action?: "update" };
 export type App = {
   /** A nixpkgs package (installed by a build), or a web app (`id` and `web`). */
   attr?: string;

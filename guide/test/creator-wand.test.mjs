@@ -159,7 +159,8 @@ test("kwin-guide.js registers typing, alternate and speak shortcuts", () => {
   assert.match(js, /@@LISTEN_SHORTCUT@@/);
   assert.match(js, /Listen/);
   const calls = js.match(/registerShortcut\(/g) || [];
-  assert.equal(calls.length, 3);
+  assert.equal(calls.length, 4);
+  assert.match(js, /@@KEYS@@/);
 });
 
 test("an app is known by its name or by the name people use for it, and nothing else is one", () => {
