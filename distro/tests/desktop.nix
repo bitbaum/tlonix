@@ -971,5 +971,11 @@
               print(f"the login part did not go through: {problem}")
               print(machine.succeed("journalctl -b --no-pager | grep -i 'sddm' | tail -40 | cut -c1-260 || true"))
               machine.screenshot("login-did-not-go-through")
+
+      with subtest("the desktop never crashed, not at the first login and not at the second"):
+          print(machine.succeed("coredumpctl list --no-pager 2>/dev/null | tail -20 || true"))
+          machine.fail("journalctl -b --no-pager | grep -E \"KCrash: Application '.?plasmashell|plasma-plasmashell.service: (Main process exited, code=dumped|Start request repeated)\"")
+          # A race, so also the cause: Plasma's menu gives this only once it was looked at.
+          machine.fail("grep -rq 'favoritesModel: root.programs.systemFavoritesModel' /run/current-system/sw/share/plasma/plasmoids/com.tlonix.launcher")
     '';
 }
