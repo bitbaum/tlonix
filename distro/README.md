@@ -489,7 +489,7 @@ connect to nothing but his service (its content security policy says
 | Virgil, with an OpenAI-compatible key | `https://api.openai.com/v1`, `https://openrouter.ai/api/v1`, `https://api.groq.com/openai/v1`, `https://api.deepseek.com/v1`, `https://generativelanguage.googleapis.com/v1beta/openai`, or your configured `TLONIX_GUIDE_OPENAI_URL` | Each wish he cannot place by name, only if you supply a key (`secret-tool` provider `openai` or provider env var) or point at a local loopback server | What you typed or said (as text), any picture or file you attached to it, and the names and values of the settings he reads or changes | Remove the key (`secret-tool clear service tlonix-guide provider openai`) / unset the env var, or set `tlonix.guide.provider.kind = "ollama"` or `"none"` |
 | Virgil, with your own Claude Code | whatever your Claude Code calls | As above, with `tlonix.guide.provider.command` set | As above, under your account | Leave `tlonix.guide.provider.command` unset |
 | Virgil, with a key you gave him in his window | the company you chose there (OpenRouter, OpenAI, Anthropic, Google, Groq, Mistral, DeepSeek, xAI, Together or Cerebras), at the address `@bitbaum/ai-kit` lists for it | Once to check the key, then each wish he cannot place by name | As above. The key is kept in your keyring (`secret-tool`, provider `own-…`). | "Remove" in the same window |
-| Virgil, asked for music | `https://de1.api.radio-browser.info`, or `https://all.api.radio-browser.info` when that does not answer (a free directory of radio stations), then the station it finds | When you ask for music that is not in the Listening Room, or for another station | The kind of music you named; the station sees the address the request comes from, like any listener | Do not ask for it; "Stop" ends it |
+| Virgil, asked for music | `https://de1.api.radio-browser.info`, or `https://all.api.radio-browser.info` when that does not answer (a free directory of radio stations), then the station it finds | When you ask for music that is not in Klangy, or for another station | The kind of music you named; the station sees the address the request comes from, like any listener | Do not ask for it; "Stop" ends it |
 
 Virgil's list of apps (`guide/apps.json`) holds the addresses of each app's
 own page and of the web apps he can add (WhatsApp Web, and bitbaum's own).
@@ -502,11 +502,11 @@ Keeping the machine current, unless `tlonix.updates.enable = false`:
 | --- | --- | --- | --- | --- |
 | Updates (`tlonix-update.service`) | `github.com` / `api.github.com` (the newest commit of NixOS and of Tlonix), then `cache.nixos.org` and, for Claude Code if you installed it, `downloads.claude.ai` (the packages that changed) | Every hour, on mains power and an unmetered connection | Which commits and packages it asks for. Nothing about you or the machine beyond what any download shows. | `tlonix.updates.enable = false` |
 
-The Listening Room, when you play something:
+Klangy, when you play something:
 
 | Who | Calls | When | Sends | Off switch |
 | --- | --- | --- | --- | --- |
-| The Listening Room (`tlonix-music`) | `https://tlonix.com/audio/<recording>.mp3` | The first time a recording is played, or is next in a set; then it is kept in `~/.local/share/tlonix-music/recordings` | Which recording. Never what you typed or felt: words are read on the machine. | Do not open it. What is kept plays without a network. Tracks made there, your own files and what you record stay on the machine; what you save goes to Downloads. |
+| Klangy (`tlonix-music`) | `https://tlonix.com/audio/<recording>.mp3` | The first time a recording is played, or is next in a set; then it is kept in `~/.local/share/tlonix-music/recordings` | Which recording. Never what you typed or felt: words are read on the machine. | Do not open it. What is kept plays without a network. Tracks made there, your own files and what you record stay on the machine; what you save goes to Downloads. |
 
 Its window shows the website's music page from the machine's own disk, served
 on `127.0.0.1` to itself. A link to the website opens in your browser.

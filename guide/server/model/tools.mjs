@@ -32,7 +32,7 @@ export const TOOLS = [
   },
   {
     name: "play_music",
-    description: "Play music or radio now, or stop, change or resume it. action make: the Listening Room writes a new piece from a feeling (dark, tender, dreamlike, playful, serene…, also with a groove); it takes up to a minute, so say it was asked, not that it plays. what: the person's own words for it (a genre, a mood, a station, an artist: \"jazz\", \"something calm for tonight\", \"BBC Radio 6\"); empty for any music. Calm, classical and piano come from the Listening Room, everything else from a live radio station. It cannot play one chosen song: for that, open_app a music service.",
+    description: "Play music or radio now, or stop, change or resume it. action make: Klangy writes a new piece from a feeling (dark, tender, dreamlike, playful, serene…, also with a groove); it takes up to a minute, so say it was asked, not that it plays. what: the person's own words for it (a genre, a mood, a station, an artist: \"jazz\", \"something calm for tonight\", \"BBC Radio 6\"); empty for any music. Calm, classical and piano come from Klangy, everything else from a live radio station. It cannot play one chosen song: for that, open_app a music service.",
     inputSchema: { type: "object", properties: { action: { type: "string", enum: ["play", "make", "stop", "next", "resume"] }, what: { type: "string" } }, required: ["action"], additionalProperties: false },
   },
   {

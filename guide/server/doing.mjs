@@ -8,9 +8,9 @@ import { haltWish, makeWish, openWish, playWish } from "../shared/play.mjs";
 import { findToOpen, launch, openThing } from "./open.mjs";
 
 // What our own recordings have. Anything else is for a radio station.
-const OURS = /\b(calm|quiet|sad|sleep|focus|piano|classical|baroque|bach|chopin|debussy|satie|ambient|melanchol\w*|gentle|strings?|cello|violin|orchestra\w*|rainy?|night|relax\w*|peaceful|listening room|tlonix)\b/i;
+const OURS = /\b(calm|quiet|sad|sleep|focus|piano|classical|baroque|bach|chopin|debussy|satie|ambient|melanchol\w*|gentle|strings?|cello|violin|orchestra\w*|rainy?|night|relax\w*|peaceful|klangy|listening room|tlonix)\b/i;
 
-/** The Listening Room: the app that takes words, the older page in a browser, or neither. */
+/** Klangy: the app that takes words, the older page in a browser, or neither. */
 async function room(env = process.env) {
   for (const dir of (env.PATH || "").split(delimiter)) {
     const path = join(dir, "tlonix-music");
@@ -22,12 +22,12 @@ async function room(env = process.env) {
 }
 
 export function makeDoing({ radio, start, dir, findRoom = room, sites = true }) {
-  let ours = false; // the Listening Room was the last to be started
+  let ours = false; // Klangy was the last to be started
   const openRoom = async (r, words) => {
     if (r.takesWords) radio.stop();
     await launch(r.path, r.takesWords ? ["--play", words] : [], start);
     ours = r.takesWords;
-    return r.takesWords ? { playing: "Listening Room", said: words ? `I asked the Listening Room to play ${words}.` : "I asked the Listening Room for music for this hour." } : { opened: "Listening Room", said: "The Listening Room is open. Press play there to start." };
+    return r.takesWords ? { playing: "Klangy", said: words ? `I asked Klangy to play ${words}.` : "I asked Klangy for music for this hour." } : { opened: "Klangy", said: "Klangy is open. Press play there to start." };
   };
   const doing = {
     async play(words = "") {
@@ -41,21 +41,21 @@ export function makeDoing({ radio, start, dir, findRoom = room, sites = true }) 
       if (now.none) return { none: now.none };
       return { playing: now.name, said: `Playing ${now.name}, live radio.` };
     },
-    /** A new piece, written on this computer. The Listening Room shows it, and says so itself if it cannot. */
+    /** A new piece, written on this computer. Klangy shows it, and says so itself if it cannot. */
     async make(words) {
       const what = String(words || "").trim().slice(0, 200);
       const r = await findRoom();
-      if (!r?.takesWords) return { none: "the Listening Room on this computer cannot write music yet" };
+      if (!r?.takesWords) return { none: "Klangy on this computer cannot write music yet" };
       if (!what) return { none: "say a feeling, for example dark, tender or dreamlike" };
       radio.stop();
       await launch(r.path, ["--make", what], start);
       ours = true;
-      return { asked: "Listening Room", said: `I asked the Listening Room to write something new: ${what}. It starts by itself when it is written, usually within a minute.` };
+      return { asked: "Klangy", said: `I asked Klangy to write something new: ${what}. It starts by itself when it is written, usually within a minute.` };
     },
     async halt(action) {
       if (ours) {
         const r = await findRoom();
-        if (action === "next") return { none: "the Listening Room chooses what comes next" };
+        if (action === "next") return { none: "Klangy chooses what comes next" };
         await launch(r.path, [action === "resume" ? "--resume" : "--pause"], start);
         return { said: action === "resume" ? "Playing again." : "Paused." };
       }

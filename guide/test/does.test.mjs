@@ -113,7 +113,7 @@ test("a new piece is written from a feeling, and nothing else that is made", asy
   const start = (cmd, args) => (ran.push(args), { once: (ev, fn) => ev === "exit" && setImmediate(fn, 0) });
   const radio = { stop() {}, status: () => ({ playing: false }) };
   const has = (takesWords) => makeDoing({ radio, start, findRoom: async () => ({ path: "/x/tlonix-music", takesWords }) });
-  assert.match((await has(true).atOnce("make me something dark")).text, /^I asked the Listening Room/);
+  assert.match((await has(true).atOnce("make me something dark")).text, /^I asked Klangy/);
   assert.deepEqual(ran.at(-1).slice(-3), ["/x/tlonix-music", "--make", "dark"]);
   ran.length = 0;
   assert.equal(await has(false).atOnce("make me something dark"), null);
