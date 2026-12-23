@@ -49,33 +49,34 @@ installing.
 
 ### 1. Download
 
-The image is attached to the release named `v0.2.0-preview` on
-[the releases page](https://github.com/bitbaum/tlonix/releases). If that page
-has no such release, the image has not been published yet; "Build the image
-yourself" below is then the way to get it.
+The image is one file of about 4.3 GiB (4.6 GB):
+[tlonix-0.2.0-preview-x86_64.iso](https://pub-8a40384eee3f4cf596e08b8fb93d57c9.r2.dev/v0.2.0-preview/tlonix-0.2.0-preview-x86_64.iso), with its checksum
+[tlonix-0.2.0-preview-x86_64.iso.sha256](https://pub-8a40384eee3f4cf596e08b8fb93d57c9.r2.dev/v0.2.0-preview/tlonix-0.2.0-preview-x86_64.iso.sha256). Download both into
+one folder.
 
-The image is about 4.4 GiB. GitHub takes no file of 2 GiB or more in a
-release, so it comes in three parts. Download every file of the release into
-one empty folder:
-
-- `tlonix-0.2.0-preview-x86_64.iso.part-aa`, `.part-ab` and so on: the image.
-- `tlonix-0.2.0-preview-x86_64.iso.parts.sha256`: the checksum of each part.
-- `tlonix-0.2.0-preview-x86_64.iso.sha256`: the checksum of the whole image.
-
-### 2. Put it together and check it
+### 2. Check it
 
 In a terminal, in that folder:
+
+```sh
+sha256sum -c tlonix-0.2.0-preview-x86_64.iso.sha256
+```
+
+It says `tlonix-0.2.0-preview-x86_64.iso: OK`: the image is, byte for byte,
+the one that was built. If it says `FAILED`, download the image again.
+(On a Mac: `shasum -a 256 -c …`. On Windows, `Get-FileHash` prints the hash
+to compare with the one in the `.sha256` file.)
+
+The same image is also attached to the release named `v0.2.0-preview` on
+[the releases page](https://github.com/bitbaum/tlonix/releases). GitHub takes
+no file of 2 GiB or more, so there it comes in parts: download every file of
+the release into one empty folder, then
 
 ```sh
 sha256sum -c tlonix-0.2.0-preview-x86_64.iso.parts.sha256
 cat tlonix-0.2.0-preview-x86_64.iso.part-* > tlonix-0.2.0-preview-x86_64.iso
 sha256sum -c tlonix-0.2.0-preview-x86_64.iso.sha256
 ```
-
-The first command says `OK` for every part: each arrived whole. The second
-joins them into the image. The third says
-`tlonix-0.2.0-preview-x86_64.iso: OK`: the image is, byte for byte, the one
-that was built. If any line says `FAILED`, download that file again.
 
 The checksum tells you the download is intact. It comes from the same place
 as the image, so it does not prove who made it. The image is not signed yet.
