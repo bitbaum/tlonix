@@ -13,7 +13,7 @@ import "@bitbaum/chatkit/styles.css";
 import "./styles.css";
 import { confident, direction, match, normalise, typedNumber } from "../shared/match.mjs";
 import { confidentMood, LEVEL_STEP, matchMoods } from "../shared/moods.mjs";
-import { haltWish, openWish, playWish } from "../shared/play.mjs";
+import { getWish, haltWish, openWish, playWish } from "../shared/play.mjs";
 import { api, stream, transcribe } from "./api";
 import { Desks } from "./desks";
 import { AppRow, Apps } from "./apps";
@@ -536,7 +536,7 @@ function App() {
       if (/^(recent(ly)?|history|what (did i|have i) (change|keep|kept)d?)\??$/i.test(t)) return void setPanel("recent");
       // "Get Telegram": an app Virgil knows needs no model; the ways to have it
       // are shown as if its name had been typed. Any other name is a wish.
-      const get = t.match(/^(?:please )?(?:get|install|download)(?: me)?(?: the)? (.+?)(?: app)?[.!]?$/i)?.[1];
+      const get = getWish(t);
       if (get) {
         api<{ named: boolean }>(`/api/apps?q=${encodeURIComponent(get)}`)
           .then((r) => (r.named ? setQuery(get) : ask(t)))

@@ -4,6 +4,7 @@
 const PLAY = /^(?:please |can you |could you |hey virgil,? )*(?:play|put on)(?: me)?(?: some| a bit of| a little)?\s+(.+?)(?: please)?[.!?]*$/i;
 const HALT = /^(?:please )?(stop|pause|quiet|resume|continue|next)(?: playing)?(?: (?:the |this )?(?:music|radio|song|station|playing|it))?(?: please)?[.!?]*$/i;
 const OPEN = /^(?:please |can you |could you )*(?:open|start|launch)(?: up)?(?: the| my)? (.+?)(?: app)?(?: please)?[.!?]*$/i;
+const GET = /^(?:please |can you |could you )*(?:get|install|download)(?: me)?(?: the)? (.+?)(?: app)?(?: please)?[.!?]*$/i;
 // "play chess", "play a video": not something to listen to.
 const NOT_SOUND = /\b(games?|chess|videos?|movies?|films?|with|against|solitaire|minesweeper)\b/i;
 
@@ -29,4 +30,9 @@ export function haltWish(text) {
 /** The name in "open NAME", or null. */
 export function openWish(text) {
   return OPEN.exec(String(text).trim())?.[1].trim() || null;
+}
+
+/** The name in "get NAME" or "install NAME", or null. Whether it is an app is for apps.mjs to say. */
+export function getWish(text) {
+  return GET.exec(String(text).trim())?.[1].trim() || null;
 }
