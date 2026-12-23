@@ -6,7 +6,7 @@ import { mkdtemp, stat, readdir } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { PassThrough } from "node:stream";
-import { getWish, haltWish, openWish, playWish, printWish } from "../shared/play.mjs";
+import { getWish, haltWish, makeWish, openWish, playWish, printWish } from "../shared/play.mjs";
 import { Radio, rank } from "../server/radio.mjs";
 import { findToOpen, openThing } from "../server/open.mjs";
 import { before, Chats } from "../server/chats.mjs";
@@ -28,7 +28,9 @@ test("the words", () => {
   assert.equal(getWish("can you install the Signal app please?"), "Signal");
   assert.equal(getWish("together"), null);
   for (const yes of ["print", "Set up a printer", "how do I print?", "add my printer", "printers", "Drucker", "imprimante", "I want to print something"]) assert.ok(printWish(yes), yes);
-  for (const no of ["printer paper", "print size", "blueprint", "a printing press wallpaper", "get Telegram"]) assert.ok(!printWish(no), no);
+  for (const no of ["printer paper", "print size", "blueprint", "a printing press wallpaper", "get Telegram", "make a print", "make me a sad piece"]) assert.ok(!printWish(no), no);
+  // A print is not a piece of music, whichever is asked first.
+  for (const t of ["make a print", "print something", "print", "make me a print"]) assert.equal(makeWish(t), null, t);
 });
 
 const station = (name, tags, votes) => ({ stationuuid: name, name, tags, votes, clickcount: votes, url_resolved: "https://x/" + name, bitrate: 128 });
@@ -99,4 +101,21 @@ test("a program kept out of the menu opens by its own name, after what the menu 
   assert.equal((await findToOpen("files", apps)).file, "/a/dolphin.desktop");
   assert.equal((await findToOpen("Dolphin", apps)).file, "/a/dolphin.desktop");
   assert.equal(await findToOpen("Terminal emulator", apps), null);
+});
+
+test("a new piece is written from a feeling, and nothing else that is made", async () => {
+  const { makeWish } = await import("../shared/play.mjs");
+  const { makeDoing } = await import("../server/doing.mjs");
+  assert.equal(makeWish("make me something dark, with drum and bass beats"), "dark, with drum and bass beats");
+  assert.equal(makeWish("compose a sad piano piece"), "sad piano piece");
+  for (const no of ["make the text bigger", "make it darker", "write a letter", "make me a video with music", "make something bigger", "make me something to eat"]) assert.equal(makeWish(no), null, no);
+  const ran = [];
+  const start = (cmd, args) => (ran.push(args), { once: (ev, fn) => ev === "exit" && setImmediate(fn, 0) });
+  const radio = { stop() {}, status: () => ({ playing: false }) };
+  const has = (takesWords) => makeDoing({ radio, start, findRoom: async () => ({ path: "/x/tlonix-music", takesWords }) });
+  assert.match((await has(true).atOnce("make me something dark")).text, /^I asked the Listening Room/);
+  assert.deepEqual(ran.at(-1).slice(-3), ["/x/tlonix-music", "--make", "dark"]);
+  ran.length = 0;
+  assert.equal(await has(false).atOnce("make me something dark"), null);
+  assert.equal(ran.length, 0);
 });

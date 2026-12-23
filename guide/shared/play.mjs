@@ -4,6 +4,9 @@
 const PLAY = /^(?:please |can you |could you |hey virgil,? )*(?:play|put on)(?: me)?(?: some| a bit of| a little)?\s+(.+?)(?: please)?[.!?]*$/i;
 const HALT = /^(?:please )?(stop|pause|quiet|resume|continue|next)(?: playing)?(?: (?:the |this )?(?:music|radio|song|station|playing|it))?(?: please)?[.!?]*$/i;
 const OPEN = /^(?:please |can you |could you )*(?:open|start|launch)(?: up)?(?: the| my)? (.+?)(?: app)?(?: please)?[.!?]*$/i;
+// A new piece, not one that exists: "make me something dark", "compose a sad piano piece".
+const MAKE = /^(?:please |can you |could you |hey virgil,? )*(?:make|write|compose|create)(?: me| us)?\s+(.+?)(?: please)?[.!?]*$/i;
+const PIECE = /\b(music|songs?|tunes?|tracks?|melod(?:y|ies)|beats?|piece of music|(?:piano|cello|violin|ambient) piece)\b/i;
 const GET = /^(?:please |can you |could you )*(?:get|install|download)(?: me)?(?: the)? (.+?)(?: app)?(?: please)?[.!?]*$/i;
 // "play chess", "play a video": not something to listen to.
 const NOT_SOUND = /\b(games?|chess|videos?|movies?|films?|with|against|solitaire|minesweeper)\b/i;
@@ -26,6 +29,15 @@ const PRINT = /^(?:please |can you |could you |how (?:do|can) i |i (?:want|need|
 /** Whether the words are about printing at all: finding a printer, not which paper. */
 export function printWish(text) {
   return PRINT.test(String(text).trim());
+}
+
+/** The feeling to write a new piece from, or null when the words are not that. */
+export function makeWish(text) {
+  const t = String(text).trim();
+  const m = MAKE.exec(t);
+  if (!m || NOT_SOUND.test(m[1].replace(/\bwith\b/gi, " "))) return null;
+  if (!PIECE.test(m[1]) && !/^(?:please |can you |could you |hey virgil,? )*(?:make|write|compose|create) (?:me|us) something\b(?! to\b)/i.test(t)) return null;
+  return m[1].replace(/^(?:(?:a|an|some|something|new) )+/i, "").trim();
 }
 
 /** "stop", "resume" or "next" when the words are about what is playing, else null. */
