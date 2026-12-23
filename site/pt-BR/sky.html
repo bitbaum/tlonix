@@ -107,7 +107,7 @@
       <li><b>A luz da página segue o Sol.</b><span>Acima de quatro graus é dia; até doze abaixo do horizonte, aurora ou crepúsculo; abaixo disso, noite. As cores deste site, e da área de trabalho, mudam no mesmo instante.</span></li>
     </ol>
     <p class="body reveal" data-gap="s">On the desktop, the same ephemeris runs in QML and a single fragment shader, at your screen's full resolution.</p>
-    <details class="how reveal"><summary>Como?</summary><div class="how-body"><p><code>astro.js</code> computes Sun and Moon parallax within 0.03° of PyEphem (checked in CI), reads your place from your time zone or <code>tlonix.sky.location</code>, and drives <code>Sky.qml</code> and <code>sky.frag</code> across eight painted Worlds. On weaker hardware, Calm and Still looks hold the shader still between sky updates. The <a href="pt-BR/manual.html#sky">manual</a> shows how to render any moment from it.</p></div></details>
+    <details class="how reveal"><summary>Como?</summary><div class="how-body"><p><code>astro.js</code> computes Sun and Moon parallax within 0.03° of PyEphem (checked in CI), reads your place from your time zone or <code>tlonix.sky.location</code>, and drives <code>Sky.qml</code> and <code>sky.frag</code> across eleven painted Worlds. On weaker hardware, Calm and Still looks hold the shader still between sky updates. The <a href="pt-BR/manual.html#sky">manual</a> shows how to render any moment from it.</p></div></details>
   </div>
 </section>
 

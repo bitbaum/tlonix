@@ -30,6 +30,7 @@ let
         # As the template says. The file is not there until Virgil writes it.
         tlonix.enable = true;
         tlonix.guide.systemSettings = ../template/tlonix.json;
+        tlonix.guide.keptSettings = ../template/home/settings.json;
       }
     ];
   };
@@ -119,8 +120,8 @@ in
         assert fresh.succeed("${asAlice "tlonix-guide get animationSpeed"}").strip() == before
         fresh.succeed("${asAlice "tlonix-guide try animationSpeed 0.5"}")
         fresh.succeed("${asAlice "tlonix-guide keep"}")
-        # Kept in alice's own file (the flake in /etc/nixos is root's), applied at every login.
-        fresh.succeed("grep -q '\"animationSpeed\": 0.5' /home/alice/.config/tlonix/settings.json")
+        # Kept in the machine's flake, so a rebuild of these files puts it back.
+        fresh.succeed("grep -q '\"animationSpeed\": 0.5' /etc/nixos/home/settings.json")
         assert "Animation speed" in fresh.succeed("${asAlice "tlonix-guide recent"}")
         fresh.sleep(3)
         fresh.screenshot("virgil")
@@ -139,6 +140,40 @@ in
         fresh.succeed("${asAlice "tlonix-guide undo"}")
         fresh.fail("grep -q '^Active=true$' /home/alice/.config/kwinrc")
         fresh.fail("grep -q '^NightTemperature=2800$' /home/alice/.config/kwinrc")
+
+    with subtest("a system change is built first, switched only after approval, and the password dialog is the approval"):
+        # Time zone: a checked shortcut. The machine has no network; the
+        # new system is built from what is already in the store.
+        before_zone = fresh.succeed("timedatectl show -p Timezone --value").strip()
+        assert before_zone == "Europe/Lisbon", before_zone
+        # Point the flake at the copies already in the store: the machine has no network.
+        fresh.succeed(
+            "cd /etc/nixos && nix flake lock --override-input nixpkgs path:${nixpkgs.outPath} --override-input tlonix path:${self.outPath}"
+        )
+        proposed = fresh.succeed("${asAlice "tlonix-guide propose timezone Europe/Madrid"}")
+        print(proposed)
+        import json
+        pid = json.loads(proposed)["id"]
+        open("/tmp/proposal-id", "w").write(pid + "\n")
+        fresh.succeed("chmod 644 /tmp/proposal-id")
+        # Build runs in the background after propose.
+        fresh.wait_until_succeeds(
+            "${asAlice "tlonix-guide proposals"} | grep -q '\"status\":\"built\"'",
+            timeout=900,
+        )
+        # Built, not switched: the running system is still Lisbon.
+        assert fresh.succeed("timedatectl show -p Timezone --value").strip() == "Europe/Lisbon"
+        fresh.succeed("${asAlice "tlonix-guide approve $(cat /tmp/proposal-id)"}")
+        # run0 asks for the password in the system's dialog. On this machine
+        # Plasma's agent is up; the test types alice's password.
+        fresh.sleep(3)
+        fresh.screenshot("virgil-password")
+        fresh.send_chars("alice\n")
+        fresh.wait_until_succeeds(
+            "test \"$(timedatectl show -p Timezone --value)\" = Europe/Madrid",
+            timeout=300,
+        )
+        fresh.succeed("grep -q Europe/Madrid /etc/nixos/configuration.nix || grep -q Europe/Madrid /etc/nixos/tlonix.json || timedatectl show -p Timezone --value | grep -q Madrid")
 
     with subtest("and one command takes it back"):
         fresh.succeed("nixos-rebuild list-generations >&2")

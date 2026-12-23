@@ -18,6 +18,8 @@
   runtimeShell,
   # distro/template/flake.nix
   template,
+  # distro/template/home/settings.json
+  keptSettings,
   # The lock written beside it, as an attribute set (lock.nix).
   lock,
   # The emblem, the project's own drawing, and the pictures drawn from it
@@ -34,7 +36,7 @@ let
     src = ./.;
     upstream = calamares-nixos-extensions.src;
     lockFile = writeText "flake.lock" (builtins.toJSON lock);
-    inherit template emblem;
+    inherit template keptSettings emblem;
 
     dontConfigure = true;
     dontBuild = true;
@@ -46,6 +48,7 @@ let
       # The flake the installed machine starts from.
       install -m644 $template $out/share/tlonix-installer/flake.nix
       install -m644 $lockFile $out/share/tlonix-installer/flake.lock
+      install -Dm644 $keptSettings $out/share/tlonix-installer/home/settings.json
 
       # NixOS's job, with our one change.
       cp -r $upstream/modules $out/lib/calamares/

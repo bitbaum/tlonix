@@ -2,12 +2,39 @@
 // Every path into a driver goes through validate(): the model and the window
 // can choose a value, never a command, a file or a key.
 
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 
 const here = new URL("../catalogue.json", import.meta.url);
 
+/** Worlds the wallpaper ships, from the site's registry or the distro copy. */
+export function worldsFromRegistry() {
+  const candidates = [
+    new URL("../../site/worlds/registry.json", import.meta.url),
+    new URL("../../distro/worlds/registry.json", import.meta.url),
+  ];
+  for (const url of candidates) {
+    if (!existsSync(url)) continue;
+    const data = JSON.parse(readFileSync(url, "utf8"));
+    const worlds = Array.isArray(data) ? data : data.worlds;
+    if (worlds?.length) return worlds;
+  }
+  return null;
+}
+
+/** Keep the World's choices in step with the registry, so a new World cannot be missed. */
+function applyWorlds(data) {
+  const worlds = worldsFromRegistry();
+  if (!worlds) return;
+  const setting = data.settings.find((s) => s.id === "world");
+  if (!setting) return;
+  const auto = setting.options?.find((o) => o.value === "auto") || { value: "auto", label: "A new World each day" };
+  const drawn = setting.options?.find((o) => o.value === "drawn") || { value: "drawn", label: "Only the sky" };
+  setting.options = [auto, ...worlds.map((w) => ({ value: w.id, label: w.name })), drawn];
+}
+
 export function loadCatalogue(path = here) {
   const data = JSON.parse(readFileSync(path, "utf8"));
+  applyWorlds(data);
   const byId = new Map();
   for (const s of data.settings) {
     if (byId.has(s.id)) throw new Error(`catalogue: ${s.id} twice`);

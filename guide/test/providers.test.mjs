@@ -160,6 +160,30 @@ test("auto: local first, then a key, then none with the offer to turn on the loc
   assert.equal(p.name, "none");
 });
 
+test("auto uses the local model with no cloud account, for a wish the matcher cannot place", async () => {
+  const seen = [];
+  const { srv, url } = await serve((req, res, body) => {
+    if (req.url === "/api/tags") return res.end(JSON.stringify({ models: [{ name: "small:4b" }] }));
+    seen.push({ url: req.url, body });
+    res.setHeader("content-type", "application/x-ndjson");
+    res.end(JSON.stringify({ message: { role: "assistant", content: "", tool_calls: [{ function: { name: "preview", arguments: { changes: [{ id: "nightLight", value: true }] } } }] }, done: true }) + "\n");
+  });
+  const ran = [];
+  const p = makeProvider("auto", {
+    systemPrompt: "S",
+    runTool: async (name, args) => (ran.push([name, args]), { applied: "Night light off → on" }),
+    ollama: { url, model: "small:4b" },
+    canOfferLocal: true,
+  });
+  const r = await p.ask("make it look like a submarine", () => {});
+  srv.close();
+  assert.equal(r.ok, true);
+  assert.equal(r.provider, "ollama");
+  assert.deepEqual(ran, [["preview", { changes: [{ id: "nightLight", value: true }] }]]);
+  assert.equal(seen.length, 1);
+  assert.equal(seen[0].url, "/api/chat");
+});
+
 function fakeCatalogue() {
   let live = { a: 10 };
   drivers.fake2 = { read: async (s) => live[s.params.key], apply: async (s, v) => void (live = { ...live, [s.params.key]: v }) };
@@ -168,12 +192,34 @@ function fakeCatalogue() {
   return { c, live: () => live };
 }
 
+test("flake file: Keep writes home/settings.json in the machine flake, and Undo puts it back", async () => {
+  const flake = mkdtempSync(join(tmpdir(), "guide-flake-settings-"));
+  mkdirSync(join(flake, "home"));
+  writeFileSync(join(flake, "home/settings.json"), JSON.stringify({ settings: {}, packages: [] }));
+  const { c, live } = fakeCatalogue();
+  const settingsFile = join(flake, "home/settings.json");
+  const st = new State({
+    catalogue: c,
+    flakeDir: flake,
+    settingsPath: "home/settings.json",
+    settingsFile,
+    historyFile: join(flake, "history.jsonl"),
+  });
+  await st.preview([{ id: "a", value: 13 }]);
+  await st.keep();
+  assert.deepEqual(JSON.parse(readFileSync(settingsFile, "utf8")).settings, { a: 13 });
+  const [r] = await st.recent();
+  await st.undoKept(r.commit);
+  assert.equal(live().a, 10);
+  assert.deepEqual(JSON.parse(readFileSync(settingsFile, "utf8")).settings, {});
+});
+
 test("per user: Keep writes ~/.config/tlonix/settings.json and a history line, and Undo uses it", async () => {
   const home = mkdtempSync(join(tmpdir(), "guide-user-"));
   const { c, live } = fakeCatalogue();
   const settingsFile = join(home, ".config/tlonix/settings.json");
   const st = new State({ catalogue: c, flakeDir: "/etc/nixos", settingsPath: "user", settingsFile, historyFile: join(home, ".local/state/tlonix-guide/history.jsonl") });
-  assert.equal(st.flakeDir, null, "the root-owned flake is never written");
+  assert.equal(st.settingsFile, settingsFile, "kept settings stay in the person's own file");
   await st.preview([{ id: "a", value: 13 }]);
   const kept = await st.keep();
   assert.match(kept.commit, /^[0-9a-f]{8}$/);

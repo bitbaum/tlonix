@@ -119,7 +119,7 @@ home.packages = with pkgs; [
   inkscape
 ];
 
-<span class="p">$ </span>sudo nixos-rebuild switch --flake ~/nixos-config#&lt;host&gt;</pre>
+<span class="p">$ </span>sudo nixos-rebuild switch --flake /etc/nixos#tlonix</pre>
   <p>Find the name of a package on <a href="https://search.nixos.org/packages">search.nixos.org</a>, or from the terminal:</p>
 <pre><span class="p">$ </span>nix search nixpkgs blender</pre>
   <h3>Try something once, without installing it</h3>
@@ -171,18 +171,18 @@ home.packages = with pkgs; [
 <section id="update" data-index="Updating" aria-labelledby="update-title">
   <h2 id="update-title"><span class="n">04 · <span class="st st-today">works today</span></span>Updating</h2>
   <p class="lead">An update is a change like any other: a new lock file, a test build, a switch, and a generation you can step back from.</p>
-<pre><span class="p">$ </span>cd ~/nixos-config
+<pre><span class="p">$ </span>cd /etc/nixos
 <span class="p">$ </span>nix flake update                                   <span class="c"># move every input to its newest commit</span>
-<span class="p">$ </span>nixos-rebuild build --flake .#&lt;host&gt;               <span class="c"># prove it builds</span>
+<span class="p">$ </span>nixos-rebuild build --flake .#tlonix               <span class="c"># prove it builds</span>
 <span class="p">$ </span>nix store diff-closures /run/current-system ./result   <span class="c"># see exactly what changes</span>
-<span class="p">$ </span>sudo nixos-rebuild switch --flake .#&lt;host&gt;
+<span class="p">$ </span>sudo nixos-rebuild switch --flake .#tlonix
 <span class="p">$ </span>git commit -am "update"                            <span class="c"># the lock file is history too</span></pre>
   <p>The reference laptop follows the stable channel, <code>nixos-26.11</code>, which receives security fixes without surprises. Firmware updates arrive separately, through fwupd and Discover.</p>
 </section>
 
 <section id="flake" data-index="Flake" aria-labelledby="flake-title">
   <h2 id="flake-title"><span class="n">05 · <span class="st st-today">works today</span></span>The flake, file by file</h2>
-  <p class="lead">The public distribution flake at <a href="https://github.com/bitbaum/tlonix">github.com/bitbaum/tlonix</a> exposes the NixOS module, the sky wallpaper, eight Worlds, the Virgil guide and the preview ISO.</p>
+  <p class="lead">The public distribution flake at <a href="https://github.com/bitbaum/tlonix">github.com/bitbaum/tlonix</a> exposes the NixOS module, the sky wallpaper, eleven Worlds, the Virgil guide and the preview ISO.</p>
 <div class="tree"><b>tlonix/</b>
 ├── <b>flake.nix</b>                 <i>inputs: nixpkgs nixos-26.11; outputs: nixosModules.tlonix, packages, checks</i>
 ├── <b>flake.lock</b>                <i>every input pinned to a commit and a hash</i>
@@ -190,10 +190,10 @@ home.packages = with pkgs; [
 │   ├── <b>modules/tlonix.nix</b>    <i>the shared NixOS module: Plasma 6, sky, Full/Light profiles, guide</i>
 │   ├── <b>pkgs/sky/</b>             <i>the Plasma wallpaper (<code>com.tlonix.sky</code>): QML, fragment shader, ephemeris</i>
 │   ├── <b>pkgs/look/</b>            <i><code>TlonixDay</code>, <code>TlonixNight</code>, <code>tlonix-look.timer</code></i>
-│   ├── <b>worlds/</b>               <i>eight painted Worlds rotating daily</i>
+│   ├── <b>worlds/</b>               <i>eleven painted Worlds rotating daily</i>
 │   ├── <b>iso/</b>                  <i>preview installer image (Calamares + LUKS2 encryption by default)</i>
 │   └── <b>tests/</b>                <i>automated NixOS VM checks run in CI on every commit</i>
-└── <b>guide/</b>                    <i>Virgil: 45 typed settings, 45 moods, Keep/Undo, <code>run0</code> approval</i></div>
+└── <b>guide/</b>                    <i>Virgil: 58 typed settings, 45 moods, Keep/Undo, <code>run0</code> approval</i></div>
   <h3>Using the module</h3>
   <p>Import <code>tlonix.nixosModules.tlonix</code> in your system flake (or install from the preview ISO). System defaults stay minimal: Plasma 6 on Wayland, <code>systemd-boot</code> (fifteen generations kept), PipeWire, <code>com.tlonix.sky</code>, and Virgil. Telemetry-prone daemons like <code>fwupd</code> and <code>geoclue2</code> are off by default; extra browsers, editors and AI agents are optional and added cleanly in your own flake.</p>
   <code class="check">nix flake show github:bitbaum/tlonix</code>
@@ -205,14 +205,14 @@ home.packages = with pkgs; [
   <ol>
     <li><strong>Intent.</strong> A sentence, by voice or text. Nothing runs.</li>
     <li><strong>Plan.</strong> An edit to the flake, and nothing else. The change is a diff a human can read.
-<pre><span class="p">$ </span>git -C ~/nixos-config diff</pre></li>
+<pre><span class="p">$ </span>git -C /etc/nixos diff</pre></li>
     <li><strong>Build.</strong> Build the new system without activating it. If evaluation or the build fails, the running system has not been touched. A build proves that the change builds, not that it works. Then compare the two closures, package by package.
-<pre><span class="p">$ </span>nixos-rebuild build --flake ~/nixos-config#nixos
+<pre><span class="p">$ </span>nixos-rebuild build --flake /etc/nixos#tlonix
 <span class="p">$ </span>nix store diff-closures /run/current-system ./result</pre></li>
     <li><strong>Explain.</strong> One or two plain sentences about what will change; the diff and the closure difference one click away.</li>
     <li><strong>Approve.</strong> Virgil: the person's password, asked by the system through <code>run0</code>; he never holds root. An agent in a terminal: <code>sudo</code>, typed by the person. <span class="st st-plan">planned</span>: the guide under its own user id, so that no process of his can answer the dialog, and a policy the person writes for small reversible changes.</li>
     <li><strong>Switch.</strong>
-<pre><span class="p">$ </span>sudo nixos-rebuild switch --flake ~/nixos-config#nixos</pre>
+<pre><span class="p">$ </span>sudo nixos-rebuild switch --flake /etc/nixos#tlonix</pre>
       It sets the boot default first and activates second, so if activation fails half-way the system is left partly switched; returning by itself is planned (a health check, and systemd's boot counting, not enabled on the reference laptop).</li>
     <li><strong>Check.</strong> On the reference laptop the agent then checks the result the way a person would: it looks at a screenshot.</li>
     <li><strong>Undo.</strong> One step, while the previous generation exists (the reference laptop keeps two weeks). It returns the system, not your files, app data or anything sent:
@@ -228,7 +228,7 @@ home.packages = with pkgs; [
   <p class="lead">Most problems on this system end the same way: step back one generation, then fix the description at leisure.</p>
   <dl class="faqlist">
     <dt>Something broke after a switch.</dt>
-    <dd>Go back first, think later: <code>sudo nixos-rebuild switch --rollback</code>, or choose the previous entry in the boot menu if the desktop will not start. Then read <code>git -C ~/nixos-config diff HEAD~1</code> to see what the change was.</dd>
+    <dd>Go back first, think later: <code>sudo nixos-rebuild switch --rollback</code>, or choose the previous entry in the boot menu if the desktop will not start. Then read <code>git -C /etc/nixos diff HEAD~1</code> to see what the change was.</dd>
     <dt>The new configuration does not build.</dt>
     <dd>Then nothing has changed: a failed build never touches the running system. Read the last lines of the error; for the full chain, add <code>--show-trace</code>.</dd>
     <dt>“path … does not exist” for a file you just made.</dt>
@@ -284,7 +284,7 @@ home.packages = with pkgs; [
 
 <section id="sky" data-index="Sky" aria-labelledby="sky-title">
   <h2 id="sky-title"><span class="n">09 · <span class="st st-today">works today</span></span>Inside the living sky</h2>
-  <p class="lead"><span data-brand></span> Sky is a Plasma 6 wallpaper plugin, <code>com.tlonix.sky</code>: QML, one fragment shader, a star catalogue, and eight Worlds.</p>
+  <p class="lead"><span data-brand></span> Sky is a Plasma 6 wallpaper plugin, <code>com.tlonix.sky</code>: QML, one fragment shader, a star catalogue, and eleven Worlds.</p>
 <div class="tree"><b>distro/pkgs/sky/package/</b>
 ├── metadata.json            <i>Plasma/Wallpaper, version 0.1</i>
 ├── preview.qml              <i>renders any moment offscreen</i>
@@ -297,7 +297,7 @@ home.packages = with pkgs; [
         ├── astro.js         <i>Astronomical Almanac &amp; Meeus ch. 47 parallax (&lt;0.03° vs PyEphem)</i>
         ├── stars.js         <i>bright stars (RA, Dec, magnitude), figure lines, the galactic plane</i>
         ├── molecules.js     <i>fifteen skeletal formulas, in bond lengths</i>
-        ├── today.js         <i>daily World rotation across the eight shipped Worlds</i>
+        ├── today.js         <i>daily World rotation across the eleven shipped Worlds</i>
         ├── Visitors.qml     <i>a rare plane or a few birds, unannounced</i>
         └── config.qml</div>
   <h3>The sun and moon</h3>
@@ -336,7 +336,7 @@ world, fgAspect, motes                 <span class="c">// the World over it</spa
     <li><strong>Key</strong> the sky out: <code>make-world.py</code> flood-fills the near-white region connected to the top edge, so white things inside the land (a moon, a window) stay; feathers the edge and removes the white fringe so no pale halo shows against a night sky; drops a thin strip at the bottom where generators sign.
 <pre><span class="p">$ </span>make-world.py painting.jpg world.png --crop-bottom 0.05 --mode white</pre></li>
     <li><strong>Relight</strong>: the shader crossfades the World's day, dusk and night lights by the real sun, and lays rain, snow and fog over it.</li>
-    <li><strong>Choose</strong>: with the World setting on <code>auto</code>, <code>today.js</code> rotates across the eight shipped Worlds each day, or you can pick one in wallpaper settings or ask Virgil to teleport.</li>
+    <li><strong>Choose</strong>: with the World setting on <code>auto</code>, <code>today.js</code> rotates across the eleven shipped Worlds each day, or you can pick one in wallpaper settings or ask Virgil to teleport.</li>
   </ol>
   <p>Where Worlds will come from at scale is open: a hosted generator by hand, a local model (FLUX.2-klein-4B through stable-diffusion.cpp, slow on a laptop CPU), or a hosted model, which is optional. Each shipped World will carry its prompt, model and licence next to the image.</p>
 </section>
@@ -435,11 +435,11 @@ nix.extraOptions = "builders-use-substitutes = true";</pre>
         <details><summary>Is it safe to give an AI real power over my computer?</summary>
           <div><p>That is the point of building on Nix. Not yet, and we say so. The design: the guide changes the system only by editing a text file, builds the change, explains it, and waits for your yes. Virgil switches only after the owner's password, asked by the system's own dialog; an agent in a terminal, after <code>sudo</code>. Running the guide under its own user id, so that nothing of his can answer that dialog, is planned, and the reference laptop's account has two other routes to root that must be closed first. A system change can be stepped back from while the earlier generation exists; files, messages and payments cannot, and need your explicit yes every time.</p></div></details>
         <details><summary>Is it free? Will it stay free?</summary>
-          <div><p>The system will be open source; its licence is not chosen yet. It is fully usable without paying. The proposed paid layer is services that cost money to run: inference, encrypted storage, compute, support. Five rules keep it honest, starting with: nothing in the system is crippled to sell them. Prices are not decided.</p></div></details>
+          <div><p>The system is open source under the MIT Licence. It is fully usable without paying. The proposed paid layer is services that cost money to run: inference, encrypted storage, compute, support. Five rules keep it honest, starting with: nothing in the system is crippled to sell them. Prices are not decided.</p></div></details>
         <details><summary>Why are there proprietary apps in a free system?</summary>
           <div><p>Because they are what many people use: Claude, ChatGPT, Cursor and others. Each is labelled, each is the vendor's product and your choice, and one line removes it. Whether a fully-free profile without them ships as an option is an open question.</p></div></details>
         <details><summary>What licence is the distribution under?</summary>
-          <div><p>Not decided yet: MIT, which matches nixpkgs, or GPL-3. It will be open source either way.</p></div></details>
+          <div><p>The MIT Licence. Read it, fork it, ship it, and keep the copyright notice.</p></div></details>
         <details><summary>Why “reincarnation”?</summary>
           <div><p>Because a laptop is a body and the configuration is the rest. Lose the body, take a new one, and it wakes up as itself: configuration from the flake, encrypted secrets, and an encrypted backup of your files, stored where you decide. Rebuilding from the flake works today, in principle; secrets and backup are planned.</p></div></details>
         <details><summary>Where does the website get its fonts, sky and music?</summary>
