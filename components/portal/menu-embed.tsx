@@ -28,7 +28,16 @@ function tell(message: Message) {
   window.parent.postMessage({ ...message, source: "tlonix-account" }, window.location.origin);
 }
 
-export function MenuEmbed({ user, signInHref }: { user: AccountUser | null; signInHref: string }) {
+export function MenuEmbed({
+  user,
+  signInHref,
+  manages = false,
+}: {
+  user: AccountUser | null;
+  signInHref: string;
+  /** They run Tlonix: the back office is in their menu. */
+  manages?: boolean;
+}) {
   const root = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -123,6 +132,7 @@ export function MenuEmbed({ user, signInHref }: { user: AccountUser | null; sign
               { id: "machine", label: "My machine", href: "/me#machine" },
               { id: "library", label: "My library", href: "/me#library" },
               { id: "ai", label: "AI & Models", href: "/ai" },
+              ...(manages ? [{ id: "manage", label: "Manage Tlonix", href: "/manage" }] : []),
             ],
           },
         ]}

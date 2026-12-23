@@ -33,7 +33,7 @@ if (!existsSync(join(SITE, "index.html"))) {
   process.exit(1);
 }
 // The app owns these paths; a site file there would be shadowed or would shadow.
-// The portal adds account/ (its loader and the header frame), /me and /sign-in.
+// The portal adds account/ (its loader and the header frame), /me and /sign-in; /manage is the back office.
 for (const taken of [
   "ask",
   "api",
@@ -42,6 +42,8 @@ for (const taken of [
   "account",
   "me",
   "me.html",
+  "manage",
+  "manage.html",
   "sign-in",
   "sign-in.html",
 ]) {

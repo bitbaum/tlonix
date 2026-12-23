@@ -58,7 +58,7 @@ Repo-only notes live below this line.
   (it is replaced wholesale from the design repository). Do not edit it here,
   and do not restyle it. Everything else is the app around it. The app claims
   names that may never exist in `site/`: `api/`, `ask/`, `signup/`, `_next/`,
-  `account/`, `me`, `sign-in` (`scripts/stage.mjs` fails the build if one
+  `account/`, `me`, `manage`, `sign-in` (`scripts/stage.mjs` fails the build if one
   does).
 - **The site is served as files.** `scripts/stage.mjs` copies `site/` into the
   generated `public/`; Next's file server serves it (byte ranges, ETag,

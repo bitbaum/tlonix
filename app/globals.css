@@ -1,5 +1,6 @@
 @import "@bitbaum/chatkit/styles/chat.css";
 @import "@bitbaum/accountkit/styles.css";
+@import "@bitbaum/adminkit/styles.css";
 
 /* ---------------------------------------------------------------
    Tokens for the pages this server renders itself: the Ask panel,
@@ -131,6 +132,23 @@
   --acct-radius: var(--radius-card);
   --acct-radius-sm: var(--radius-small);
   --acct-font: var(--font-sans);
+
+  /* the back office (@bitbaum/adminkit), mapped once */
+  --adk-bg: var(--color-ground);
+  --adk-raised: var(--color-surface-raised);
+  --adk-fg: var(--color-text);
+  --adk-fg-2: var(--ink-2);
+  --adk-fg-3: var(--color-text-muted);
+  --adk-line: var(--color-line);
+  --adk-line-strong: var(--color-line-strong);
+  --adk-action: var(--color-accent);
+  --adk-on-action: var(--color-on-accent);
+  --adk-link: var(--color-accent-text);
+  --adk-danger: var(--danger);
+  --adk-focus: var(--color-accent-text);
+  --adk-radius: var(--radius-small);
+  --adk-font: var(--font-sans);
+  --adk-font-mono: var(--font-mono);
 
   min-height: 100dvh;
   background: var(--color-ground);
@@ -307,6 +325,14 @@ body {
 }
 .tx-me .tx-page-card {
   max-width: 40rem;
+}
+/* The back office lays itself out (@bitbaum/adminkit): only its place on the
+   page is ours, so it is not a .tx-page, whose headings and links are. */
+.tx-manage {
+  min-height: 100dvh;
+  max-width: 48rem;
+  margin-inline: auto;
+  padding: var(--space-page);
 }
 .tx-notice-mark a {
   color: inherit;
