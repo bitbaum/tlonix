@@ -7,39 +7,9 @@ name: CI
 # the repo's own migration.
 #
 # Nothing here deploys. Deploys run on the forge (see deploy.yml).
+# Called by checks.yml, which says when.
 on:
-  pull_request:
-    branches: [main]
-    # The website and the app around it. distro/, guide/ and music/ have their
-    # own workflows, so a change there alone does not start this one.
-    paths:
-      - "site/**"
-      - "scripts/**"
-      - "app/**"
-      - "client/**"
-      - "components/**"
-      - "lib/**"
-      - "drizzle/**"
-      - "docs/**"
-      - "*.md"
-      - "*.ts"
-      - "*.mts"
-      - "*.mjs"
-      - "*.json"
-      - "package.json"
-      - "pnpm-lock.yaml"
-      - "pnpm-workspace.yaml"
-      - ".nvmrc"
-      - ".prettier*"
-      - ".env.example"
-      - ".github/workflows/ci.yml"
-  workflow_dispatch: {}
-
-# On main the group is keyed per COMMIT: a newer merge must never cancel an
-# older commit's run (fleet templates/ci).
-concurrency:
-  group: ci-${{ github.ref }}-${{ github.ref == 'refs/heads/main' && github.sha || 'branch' }}
-  cancel-in-progress: true
+  workflow_call: {}
 
 permissions:
   contents: read

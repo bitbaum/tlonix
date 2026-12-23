@@ -1,9 +1,7 @@
 name: Shared package composition
+# Called by checks.yml, which says when.
 on:
-  pull_request:
-concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  workflow_call: {}
 permissions:
   contents: read
 jobs:
