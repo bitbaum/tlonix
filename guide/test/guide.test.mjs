@@ -203,18 +203,26 @@ test("the model is told the catalogue and gets exactly these tools (a new one is
   ]);
 });
 
-test("the MCP server speaks the protocol and offers exactly the catalogue tools", async () => {
+test("the MCP server speaks the protocol and offers exactly the catalogue tools", { timeout: 20_000 }, async () => {
   const child = spawn(process.execPath, [new URL("../server/mcp.mjs", import.meta.url).pathname], { stdio: ["pipe", "pipe", "inherit"], env: { ...process.env, TLONIX_GUIDE_SOCKET: "/nonexistent", TLONIX_GUIDE_TOKEN: "x" } });
-  const lines = [];
-  child.stdout.on("data", (b) => lines.push(...b.toString().split("\n").filter(Boolean)));
+  let said = "";
+  const answers = () => said.split("\n").slice(0, -1).filter(Boolean);
+  // Three answers are due; how soon depends on how busy the computer is.
+  const all = new Promise((done) => {
+    child.stdout.on("data", (b) => {
+      said += b;
+      if (answers().length >= 3) done();
+    });
+    child.on("exit", done);
+  });
   const send = (m) => child.stdin.write(JSON.stringify(m) + "\n");
   send({ jsonrpc: "2.0", id: 1, method: "initialize", params: { protocolVersion: "2025-06-18" } });
   send({ jsonrpc: "2.0", method: "notifications/initialized" });
   send({ jsonrpc: "2.0", id: 2, method: "tools/list" });
   send({ jsonrpc: "2.0", id: 3, method: "tools/call", params: { name: "undo", arguments: {} } });
-  await new Promise((r) => setTimeout(r, 600));
+  await all;
   child.kill();
-  const byId = Object.fromEntries(lines.map((l) => JSON.parse(l)).map((m) => [m.id, m]));
+  const byId = Object.fromEntries(answers().map((l) => JSON.parse(l)).map((m) => [m.id, m]));
   assert.equal(byId[1].result.serverInfo.name, "virgil");
   assert.equal(byId[2].result.tools.length, TOOLS.length);
   assert.equal(byId[3].result.isError, true, "no service: the call fails visibly");
