@@ -35,23 +35,29 @@ def shortcut_files() -> list[Path]:
 
 def live_keys(data: dict) -> dict[str, str]:
     """Action -> key, with a person's own rebinding winning."""
-    by_desktop = {meta["desktop"] + ".desktop": name for name, meta in data["actions"].items()}
+    where = {
+        name: (("kwin", meta["kwin"]) if "kwin" in meta else (f"services][{meta['desktop']}.desktop", "_launch"))
+        for name, meta in data["actions"].items()
+    }
+    # Plasma's own, under the key they start with.
+    where |= {k["key"]: ("][".join(k["is"][:-1]), k["is"][-1]) for k in data["kept"] if "is" in k}
     found = {name: meta["key"] for name, meta in data["actions"].items() if meta.get("key")}
-    parser = configparser.ConfigParser(interpolation=None)
+    found |= {k["key"]: k["key"] for k in data["kept"]}
+    parser = configparser.ConfigParser(interpolation=None, delimiters=("=",), strict=False)
     parser.optionxform = str
     for path in shortcut_files():
         if not path.is_file():
             continue
         parser.read(path)
-        for section in parser.sections():
-            desktop = section.split("]")[-1].lstrip("[") if "]" in section else section
-            if desktop in by_desktop and parser.has_option(section, "_launch"):
-                raw = parser.get(section, "_launch").split(",")[0].split("\t")[0].strip()
-                action = by_desktop[desktop]
-                if raw and raw != "none":
-                    found[action] = raw
-                elif raw == "none":
-                    found.pop(action, None)
+        for name, (section, option) in where.items():
+            if name in found and parser.has_option(section, option):
+                # Several keys for one thing: the one we list, if it is still among them.
+                several = parser.get(section, option).split(",")[0].replace("\\t", "\t").split("\t")
+                raw = found[name] if found[name] in several else several[0].strip()
+                if raw == "none":
+                    found.pop(name)
+                elif raw:
+                    found[name] = raw
     return found
 
 
@@ -131,8 +137,9 @@ def table_lines(data: dict) -> list[tuple[str, str, str]]:
         key = live.get(name)
         if key:
             rows.append((meta["group"], key, meta["does"]))
-    for kept in data["kept"] + data["tiles"]:
-        rows.append((kept["group"], kept["key"], kept["does"]))
+    for kept in data["kept"]:
+        if kept["key"] in live:
+            rows.append((kept["group"], live[kept["key"]], kept["does"]))
     return rows
 
 
@@ -142,7 +149,20 @@ def list_text() -> None:
         print(f"{key:22} {does}")
 
 
+def virgil_shows() -> bool:
+    """Virgil's own page of the keys, when he is running; he is never started for it."""
+    up = subprocess.run(["systemctl", "--user", "--quiet", "is-active", "tlonix-guide.service"], check=False)
+    if up.returncode != 0:
+        return False
+    try:
+        return subprocess.run(["tlonix-guide", "keys"], check=False, timeout=5).returncode == 0
+    except (OSError, subprocess.TimeoutExpired):
+        return False
+
+
 def show() -> None:
+    if virgil_shows():
+        return
     data = load()
     try:
         from PyQt6.QtCore import Qt

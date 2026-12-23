@@ -233,7 +233,7 @@ in
         grep -q 'if (!key || !this.model) return' $guide/server/model/anthropic.mjs
         grep -q 'if (!this.model || (!key && !LOOPBACK.test(this.url)))' $guide/server/model/openai-compat.mjs
 
-        # The Listening Room: its own page on 127.0.0.1, and a recording from
+        # Klangy: its own page on 127.0.0.1, and a recording from
         # the website the first time it is played.
         grep -rhoE "https?://[^\"[:space:]<>\`'{$]+" $music | sed -E "s|^(https?://[^/?]+).*|\1|" | LC_ALL=C sort -u > music-hosts
         cat music-hosts
@@ -247,7 +247,7 @@ in
           cat calls
           echo "Addresses in Virgil, the guide (127.0.0.1 is this machine):"
           sed "s/^/  /" guide-hosts
-          echo "Addresses in the Listening Room:"
+          echo "Addresses in Klangy:"
           sed "s/^/  /" music-hosts
         } > $out
       '';
@@ -335,7 +335,6 @@ in
     assert plain.systemd.user.services.tlonix-guide.environment.TLONIX_GUIDE_LISTEN_SHORTCUT == "Meta+Alt+Space";
     assert plain.systemd.user.services.tlonix-guide.environment.TLONIX_GUIDE_ALT_SHORTCUT == "";
     assert plain.systemd.user.services.tlonix-guide.environment.TLONIX_GUIDE_SHORTCUTS == "declarative";
-    assert plain.systemd.user.services.tlonix-guide.environment ? TLONIX_GUIDE_WHISPER_MODEL;
     assert plain.tlonix.keys.terminal == "Meta+Return";
     assert plain.tlonix.keys.settings == "Meta+Shift+S";
     assert plain.systemd.user.services.tlonix-guide.environment.TLONIX_GUIDE_PROVIDER == "auto";
@@ -407,7 +406,7 @@ in
       grep -qx 'X-KDE-Shortcuts=Meta+Return' ${plain.tlonix.packages.keys}/share/kglobalaccel/tlonix-terminal-key.desktop
       grep -qx 'X-KDE-Shortcuts=Meta+K' ${plain.tlonix.packages.keys}/share/kglobalaccel/tlonix-keys.desktop
       grep -qx 'X-KDE-Shortcuts=Meta+Space' ${plain.tlonix.packages.keys}/share/kglobalaccel/tlonix-virgil.desktop
-      ! grep -R 'Ctrl+\.' ${plain.tlonix.packages.keys}/share/kglobalaccel
+      if grep -R 'Ctrl+\.' ${plain.tlonix.packages.keys}/share/kglobalaccel; then exit 1; fi
       python3 ${../keys/check.py} ${../keys/scheme.json} ${pkgs.writeText "resolved-keys.json" (builtins.toJSON plain.tlonix.keys)}
       grep -q "^Exec=${plain.tlonix.packages.sky}/bin/tlonix-sky world next$" ${plain.tlonix.packages.sky}/share/kglobalaccel/${plain.tlonix.packages.sky.pluginId}.desktop
       ${plain.tlonix.packages.sky}/bin/tlonix-sky --help | grep -q 'tlonix-sky look auto|full|calm|still'
@@ -775,14 +774,25 @@ in
       python3 ${../keys/check.py} ${../keys/scheme.json} ${pkgs.writeText "resolved.json" (builtins.toJSON plain.tlonix.keys)}
       grep -qx 'X-KDE-Shortcuts=Meta+Return' ${plain.tlonix.packages.keys}/share/kglobalaccel/tlonix-terminal-key.desktop
       grep -qx 'X-KDE-Shortcuts=Meta+Shift+T' ${rebound.tlonix.packages.keys}/share/kglobalaccel/tlonix-terminal-key.desktop
-      ! test -e ${unbound.tlonix.packages.keys}/share/kglobalaccel/tlonix-music-key.desktop
+      test ! -e ${unbound.tlonix.packages.keys}/share/kglobalaccel/tlonix-music-key.desktop
+      # Held to talk: only Virgil's KWin script hears the key let go, so no desktop file may take it.
+      if grep -R 'Meta+Alt+Space' ${plain.tlonix.packages.keys}/share/kglobalaccel; then exit 1; fi
+      # A key the person changed, or took away, is shown as it is.
+      mkdir -p rc && printf '[kwin]\nOverview=Meta+O,Meta+W,x\nShow Desktop=none,Meta+D,x\nTlonix Guide (Speak)=Meta+J,none,x\n\n[services][tlonix-terminal-key.desktop]\n_launch=Meta+Y\\tMeta+Z\n' > rc/kglobalshortcutsrc
+      XDG_CONFIG_HOME=$PWD/rc ${plain.tlonix.packages.keys}/bin/tlonix-keys list > list
+      grep -q '^Meta+O .*Overview' list
+      grep -q '^Meta+J .*Speak' list
+      grep -q '^Meta+Y .*Terminal' list
+      if grep '^Meta+D ' list; then exit 1; fi
       grep -q 'Meta+K' ${plain.tlonix.packages.keys}/share/tlonix/KEYS.md
-      grep -q 'Meta+Shift+S' ${plain.tlonix.packages.keys}/share/tlonix/keys-rows.html
+      grep -q 'data-tlonix-key="settings"' ${plain.tlonix.packages.keys}/share/tlonix/keys-rows.html
       grep -q 'Ctrl+. is not a global shortcut' ${plain.tlonix.packages.keys}/share/tlonix/KEYS.md
       grep -qx 'X-KDE-Shortcuts=Meta+Alt+T' ${plain.tlonix.packages.keys}/share/kglobalaccel/tlonix-tiles.desktop
       cmp ${plain.tlonix.packages.keys}/share/tlonix/KEYS.md ${../keys/KEYS.md}
-      grep -q 'data-tlonix-key="terminal"' ${../../site/manual.html}
-      grep -q 'Meta+K' ${../../site/manual.html}
+      # The manual, in each language, names every key as the list has it.
+      python3 ${../keys/manual.py} ${../keys/scheme.json} \
+        ${../../site/manual.html} ${../../site/de/manual.html} ${../../site/es/manual.html} \
+        ${../../site/fr/manual.html} ${../../site/pt-BR/manual.html}
       grep -q 'tlonix.keys' ${../../distro/README.md}
       touch $out
     '';

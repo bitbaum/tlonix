@@ -133,23 +133,28 @@ home.packages = with pkgs; [
 
 <section id="keys" data-index="Atalhos" aria-labelledby="keys-title">
   <h2 id="keys-title"><span class="n">03 · <span class="st st-today">funciona hoje</span></span>Atalhos</h2>
-  <p class="lead">Meta abre o lançador. Meta+Space abre o Virgil. Meta+K mostra cada tecla. Os outros atalhos do Plasma ficam. Esta tabela vem de <code>tlonix.keys</code> (<code>distro/keys/scheme.json</code>). <kbd>Meta</kbd> é a tecla com o logotipo do Windows. Mude uma tecla em Configurações do sistema, Atalhos, ou na flake.</p>
-  <h3>A área de trabalho</h3>
+  <p class="lead">Meta abre o lançador, Meta+Space abre o Virgil, e Meta+K mostra todas as teclas como estão no seu computador. As teclas do Plasma continuam iguais, menos uma: Meta+Shift+S abre as configurações, e Print Screen tira uma imagem da tela. <kbd>Meta</kbd> é a tecla com o logotipo do Windows. Você pode mudar qualquer tecla nas Configurações do Sistema, Atalhos.</p>
+  <h3>Virgil, e o que se abre sempre</h3>
   <div class="apps-wrap"><table class="keys">
     <tbody>
-      <tr data-tlonix-key="virgil"><th scope="row"><kbd>Meta</kbd> <kbd>Space</kbd></th><td>abrir o Virgil para digitar, e fechá-lo</td></tr>
-      <tr data-tlonix-key="virgilSpeak"><th scope="row"><kbd>Meta</kbd> <kbd>Alt</kbd> <kbd>Space</kbd></th><td>abrir o Virgil para falar; um segundo toque quer dizer pronto</td></tr>
-      <tr data-tlonix-key="sheet"><th scope="row"><kbd>Meta</kbd> <kbd>K</kbd></th><td>mostrar cada tecla, como ela está neste computador</td></tr>
-      <tr data-tlonix-key="terminal"><th scope="row"><kbd>Meta</kbd> <kbd>Enter</kbd></th><td>terminal</td></tr>
-      <tr data-tlonix-key="browser"><th scope="row"><kbd>Meta</kbd> <kbd>Shift</kbd> <kbd>Enter</kbd></th><td>navegador</td></tr>
-      <tr data-tlonix-key="files"><th scope="row"><kbd>Meta</kbd> <kbd>Shift</kbd> <kbd>F</kbd></th><td>arquivos (Meta+E continua)</td></tr>
-      <tr data-tlonix-key="music"><th scope="row"><kbd>Meta</kbd> <kbd>Shift</kbd> <kbd>M</kbd></th><td>música</td></tr>
-      <tr data-tlonix-key="settings"><th scope="row"><kbd>Meta</kbd> <kbd>Shift</kbd> <kbd>S</kbd></th><td>configurações (Meta+I continua)</td></tr>
+      <tr data-tlonix-key="virgil"><th scope="row"><kbd>Meta</kbd> <kbd>Space</kbd></th><td>abrir o Virgil, e fechá-lo</td></tr>
+      <tr data-tlonix-key="virgilSpeak"><th scope="row"><kbd>Meta</kbd> <kbd>Alt</kbd> <kbd>Space</kbd></th><td>falar com ele: segure as teclas, fale e solte; ou aperte antes e depois</td></tr>
+      <tr data-tlonix-key="sheet"><th scope="row"><kbd>Meta</kbd> <kbd>K</kbd></th><td>mostrar todas as teclas, como estão agora no seu computador</td></tr>
+      <tr data-tlonix-key="terminal"><th scope="row"><kbd>Meta</kbd> <kbd>Enter</kbd></th><td>um terminal</td></tr>
+      <tr data-tlonix-key="browser"><th scope="row"><kbd>Meta</kbd> <kbd>Shift</kbd> <kbd>Enter</kbd></th><td>o seu navegador</td></tr>
+      <tr data-tlonix-key="music"><th scope="row"><kbd>Meta</kbd> <kbd>Shift</kbd> <kbd>M</kbd></th><td>a música</td></tr>
+      <tr data-tlonix-key="files"><th scope="row"><kbd>Meta</kbd> <kbd>Shift</kbd> <kbd>F</kbd></th><td>os seus arquivos</td></tr>
+      <tr data-tlonix-key="settings"><th scope="row"><kbd>Meta</kbd> <kbd>Shift</kbd> <kbd>S</kbd></th><td>as configurações</td></tr>
       <tr data-tlonix-key="world"><th scope="row"><kbd>Meta</kbd> <kbd>Shift</kbd> <kbd>W</kbd></th><td>outro Mundo</td></tr>
       <tr data-tlonix-key="tiles"><th scope="row"><kbd>Meta</kbd> <kbd>Alt</kbd> <kbd>T</kbd></th><td>mosaico ligado e desligado: as janelas encontram seu lugar sozinhas</td></tr>
       <tr><th scope="row"><kbd>Meta</kbd> <kbd>Alt</kbd> <kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd></th><td>ir para a janela nessa direção</td></tr>
       <tr><th scope="row"><kbd>Meta</kbd> <kbd>Alt</kbd> <kbd>Shift</kbd> <kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd></th><td>mosaico: trocar de lugar com essa janela</td></tr>
       <tr><th scope="row"><kbd>Meta</kbd> <kbd>Ctrl</kbd> <kbd>Alt</kbd> <kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd></th><td>mosaico: deixar esta janela mais larga, estreita, alta ou baixa</td></tr>
+    </tbody>
+  </table></div>
+  <h3>A área de trabalho</h3>
+  <div class="apps-wrap"><table class="keys">
+    <tbody>
       <tr><th scope="row"><kbd>Meta</kbd></th><td>abrir o lançador de aplicativos; comece a digitar para buscar</td></tr>
       <tr><th scope="row"><kbd>Meta</kbd> <kbd>W</kbd></th><td>visão geral de todas as janelas e áreas de trabalho</td></tr>
       <tr><th scope="row"><kbd>Alt</kbd> <kbd>Tab</kbd></th><td>alternar janelas</td></tr>
@@ -273,7 +278,7 @@ home.packages = with pkgs; [
       <tbody>
         <tr><th scope="row">Nix</th><td>o cache binário do NixOS, e o GitHub para as entradas do flake</td><td>quando você reconstrói com pacotes novos, ou atualiza o arquivo de lock</td></tr>
         <tr><th scope="row">Os aplicativos de IA</th><td>os seus próprios fornecedores</td><td>quando você os usa; eles enviam o que você digita, como em qualquer sistema</td></tr>
-        <tr><th scope="row">Virgil, para música</th><td>Radio Browser, um diretório livre de estações de rádio, e a estação encontrada</td><td>quando você pede uma música que não está na Listening Room</td></tr>
+        <tr><th scope="row">Virgil, para música</th><td>Radio Browser, um diretório livre de estações de rádio, e a estação encontrada</td><td>quando você pede uma música que não está no Klangy</td></tr>
         <tr><th scope="row">Impressão</th><td>a rede ao redor do computador, depois a impressora que você escolheu</td><td>só depois do seu sim ao Virgil: quando você procura impressoras e quando imprime</td></tr>
         <tr><th scope="row">Flatpak, Discover</th><td>Flathub</td><td>quando você navega ou instala por lá</td></tr>
       </tbody>

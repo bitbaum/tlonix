@@ -709,11 +709,11 @@
     },
     {
       "id": "listeningRoom",
-      "name": "Listening Room",
+      "name": "Klangy",
       "group": "sound",
       "keep": false,
       "action": true,
-      "synonyms": ["listening room", "open listening room", "music", "open music", "play music", "tlonix music", "ambient music", "soundtrack", "radio"],
+      "synonyms": ["klangy", "open klangy", "listening room", "open listening room", "music", "open music", "play music", "tlonix music", "ambient music", "soundtrack", "radio"],
       "i18n": {
         "de": ["musik", "musik offnen", "horraum"],
         "fr": ["musique", "ouvrir la musique", "salon d ecoute"],
@@ -722,7 +722,7 @@
       },
       "type": "choice",
       "options": [
-        { "value": "open", "label": "Open Listening Room" }
+        { "value": "open", "label": "Open Klangy" }
       ],
       "driver": "listeningRoom"
     },

@@ -323,11 +323,6 @@ def main():
         word = line.strip()
         if word == "show":
             win.show_now("popup")
-        elif word == "listen":
-            win.show_now("popup")
-            win.js("window.__guide && window.__guide.listen && window.__guide.listen()")
-        elif word == "listen-done":
-            win.js("window.__guide && window.__guide.listenDone && window.__guide.listenDone()")
         elif word == "window":
             win.show_now("app")
         elif word == "hide":

@@ -33,7 +33,7 @@ def rows_html(scheme: dict, resolved: dict) -> str:
         if not key:
             continue
         lines.append(f'      <tr data-tlonix-key="{action}"><th scope="row">{kbd(key)}</th><td>{meta["does"]}</td></tr>')
-    for kept in scheme["kept"] + scheme["tiles"]:
+    for kept in scheme["kept"]:
         lines.append(f'      <tr><th scope="row">{kbd(kept["key"])}</th><td>{kept["does"]}</td></tr>')
     return "\n".join(lines)
 
@@ -53,7 +53,7 @@ def markdown(scheme: dict, resolved: dict) -> str:
         key = resolved.get(action, meta["key"])
         if key:
             out.append(f"| `{key}` | {meta['does']} |")
-    for kept in scheme["kept"] + scheme["tiles"]:
+    for kept in scheme["kept"]:
         out.append(f"| `{kept['key']}` | {kept['does']} |")
     out += [
         "",
@@ -76,7 +76,6 @@ def main() -> None:
             for name, meta in scheme["actions"].items()
         },
         "kept": scheme["kept"],
-        "tiles": scheme["tiles"],
         "overrides": scheme["overrides"],
         "removed": scheme["removed"],
         "verified": scheme["verified"],

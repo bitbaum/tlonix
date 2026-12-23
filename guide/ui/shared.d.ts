@@ -14,6 +14,7 @@ declare module "*/shared/play.mjs" {
   export function printWish(text: string): boolean;
   export function openWish(text: string): string | null;
   export function getWish(text: string): string | null;
+export function undoWish(text: string): boolean;
 }
 
 declare module "*.css";

@@ -46,6 +46,13 @@ export async function call(dest, path, iface, member, signature = "", body = [],
   return reply.body;
 }
 
+/** Hear a signal of the session bus, from whoever sends it and whenever they start. */
+export async function hearSignal(iface, member, fn) {
+  const bus = sessionBus();
+  bus.on("message", (m) => m.type === MessageType.SIGNAL && m.interface === iface && m.member === member && fn(...m.body));
+  await call("org.freedesktop.DBus", "/org/freedesktop/DBus", "org.freedesktop.DBus", "AddMatch", "s", [`type='signal',interface='${iface}',member='${member}'`], bus);
+}
+
 export function signal(path, iface, member, signature = "", body = []) {
   sessionBus().send(new Message({ type: MessageType.SIGNAL, path, interface: iface, member, signature, body }));
 }

@@ -60,6 +60,12 @@ export function offerSource(readStatus, { every = 10 * 60 * 1000, now = Date.now
 // one of them is here, or until they say not now; `open` names the part of
 // the window that the offer leads to.
 const FIRST_APPS = ["zapzap", "telegram-desktop", "spotify", "discord", "slack", "zoom-us"];
+/** Speech set up before there was a quicker way: said once. */
+export function speechOffer({ now, best, models }) {
+  const m = now === "given" && models.find((x) => x.id === best);
+  return m && m.id !== "world" ? [{ id: "speech:quicker", text: "Virgil can hear you much faster than he does now.", ask: "", open: "speech" }] : [];
+}
+
 export function appOffer(installed = []) {
   if (installed.some((a) => FIRST_APPS.includes(a))) return [];
   return [{ id: "apps:everyday", text: "WhatsApp, Telegram, Spotify and more are one tap away.", ask: "", open: "apps" }];

@@ -1,17 +1,14 @@
 # Virgil, the guide
 
-Press Meta+Space and type what you want, or Meta+Alt+Space and speak it:
-"bigger text", "night light warmer", "download SoundCloud". The change happens
-on the desktop as you type or drag, and a card asks: Keep, or Undo. When a
-wish has more than one honest way, Virgil asks, with a few choices and
-"Something else". Stop, or Esc, cancels listening, thinking or a build.
+Press Meta+Space and say or touch what you want: "bigger text", "night light
+warmer", "make it feel like a dark forest". The change happens on the desktop
+as you type or drag, and a card asks: Keep, or Undo.
 
-Meta+Space opens the quick window for typing. Meta+Alt+Space opens the same
-window already listening. Holding Meta+Space is not used: a desktop shortcut
-fires on press, and a hold cannot be told from a tap. A click on Virgil (the
-menu, the star in the panel, the sky) opens him as an app window that stays,
-moves and resizes like any other (`tlonix-guide open`, or `tlonix virgil`).
-`tlonix virgil listen` is the same as Meta+Alt+Space.
+Meta+Space opens the quick window, which goes away when you look elsewhere;
+drag Virgil's mark to move it. A click on Virgil (the menu, the star in the
+panel, the sky) opens him as an app window that stays, moves and resizes like
+any other (`tlonix-guide open`, or `tlonix virgil`). `tlonix virgil listen`
+is the same as Meta+Alt+Space.
 
 - **He shows you where.** After a change Virgil opens the place it lives in
   beside the conversation: that setting, marked, and its neighbours, all live,
@@ -48,9 +45,19 @@ moves and resizes like any other (`tlonix-guide open`, or `tlonix virgil`).
   Loki, OrangeCat and more) are one menu entry of your own, added and removed
   at once (`server/webapps.mjs`); they open in a Chromium-family browser's app
   window if you have one, else in a window of Virgil's own.
-- **Speaking** uses whisper.cpp on this machine (`voice.enable`, on by
-  default); nothing leaves the computer. A cloud transcription service is
-  optional (`voice.cloud`), with your own key.
+- **He looks at the computer** once and says what would suit it: the lighter
+  desktop, a speech model, a small AI model, a charge limit. Fixed rules
+  (`server/setup.mjs`), no model and no network; one card, one yes, one
+  password. "set up" opens it again.
+- **Keys**: Meta+K shows them all as they are on this computer now. The list is
+  Tlonix's own, `distro/keys/scheme.json` (`tlonix.keys`); there they are
+  Plasma's shortcuts and work without Virgil, elsewhere he registers them. The
+  speaking key is always his: only he hears when it is let go.
+- **Speaking** is the person's choice, made at the first press of the
+  microphone: a model on this machine (`speech.json`, each with its size and
+  whether it fits), or online with their own key. Nothing is fetched before.
+  Meta+Alt+Space is held while speaking, or pressed before and after.
+  `server/speech.mjs` keeps the model warm; `server/ears.py` runs it on a pipe.
 
 ## Use it
 
@@ -63,7 +70,7 @@ tlonix.guide = {
   enable = true;
   settings = ./settings.json;   # starts as {"settings": {}, "packages": []}
   flake = { dir = "/path/to/your/flake"; host = "yourhost"; };
-  voice.enable = true;          # on by default; Meta+Alt+Space speaks
+  voice.enable = true;
 };
 ```
 

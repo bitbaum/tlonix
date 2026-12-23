@@ -1,7 +1,7 @@
 // Creator-wand capabilities: all 11 Worlds + today/none aliases, desktop look,
-// Listening Room, declarative terminal switching, curated searchable creator
+// Klangy, declarative terminal switching, curated searchable creator
 // app catalogue, strict nixpkgs validation, search_apps & list_worlds tools,
-// and Virgil's keys (Meta+Space; Ctrl+. is not a global shortcut).
+// and dual global shortcuts (Meta+Space + Ctrl+.).
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
@@ -34,8 +34,9 @@ test("Worlds support all 11 Worlds plus today/none aliases and desktop look choi
   }
 });
 
-test("Listening Room and Terminal are first-class catalogue commands", () => {
+test("Klangy and Terminal are first-class catalogue commands", () => {
   assert.equal(match(cat.settings, "open listening room", { limit: 1 })[0]?.setting.id, "listeningRoom");
+  assert.equal(match(cat.settings, "open klangy", { limit: 1 })[0]?.setting.id, "listeningRoom");
   assert.equal(match(cat.settings, "play music", { limit: 1 })[0]?.setting.id, "listeningRoom");
   assert.equal(validate(cat.byId.get("listeningRoom"), "open"), "open");
   assert.equal(cat.byId.get("listeningRoom").keep, false);
@@ -151,15 +152,15 @@ test("search_apps and list_worlds tools work end-to-end", async () => {
   assert.deepEqual(worlds.aliases, { today: "auto", none: "drawn" });
 });
 
-test("kwin-guide.js registers typing, alternate and speak shortcuts unless they are declarative", () => {
+test("kwin-guide.js registers typing, alternate and speak shortcuts", () => {
   const js = readFileSync(new URL("../shell/kwin-guide.js", import.meta.url), "utf8");
   assert.match(js, /@@SHORTCUT@@/);
   assert.match(js, /@@ALT_SHORTCUT@@/);
   assert.match(js, /@@LISTEN_SHORTCUT@@/);
-  assert.match(js, /@@SHORTCUTS@@/);
   assert.match(js, /Listen/);
   const calls = js.match(/registerShortcut\(/g) || [];
-  assert.equal(calls.length, 3);
+  assert.equal(calls.length, 4);
+  assert.match(js, /@@KEYS@@/);
 });
 
 test("an app is known by its name or by the name people use for it, and nothing else is one", () => {

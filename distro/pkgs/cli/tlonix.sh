@@ -7,7 +7,6 @@
 #   tlonix world list             the Worlds, and which one each desktop shows
 #   tlonix world set <World>      show a World (or next, today, none)
 #   tlonix virgil                 open Virgil, the guide
-#   tlonix virgil listen          open Virgil already listening, so you can speak
 #   tlonix doctor                 basic checks, each with ok, warn or FAIL
 #   tlonix help [command]         this help, or the help of one command
 #
@@ -80,7 +79,7 @@ Commands:
   rollback      switch back to the system before (asks first)
   generations   the earlier systems, and which one runs
   world         list the Worlds, or show one: tlonix world list | set <World>
-  virgil        open Virgil, the guide (Meta+Space to type, Meta+Alt+Space to speak)
+  virgil        open Virgil, the guide (also Meta+Space)
   doctor        basic checks of this machine, each with ok, warn or FAIL
   help          this help
 
@@ -194,16 +193,12 @@ HELP
 help_virgil() {
   cat <<'HELP'
 Usage: tlonix virgil
-       tlonix virgil listen
 
 Opens Virgil, the guide, as an app window: say or touch what you want, and the
 desktop changes as you go. Keep writes it down, Undo puts it back.
 
-"tlonix virgil listen" opens him already listening, the same as Meta+Alt+Space.
-
-It runs "tlonix-guide open" or "tlonix-guide listen". If Virgil's service is
-not running, it is started first (systemctl --user start tlonix-guide).
-Meta+Space opens him for typing.
+It runs "tlonix-guide open". If Virgil's service is not running, it is started
+first (systemctl --user start tlonix-guide). Meta+Space opens him too.
 HELP
 }
 
@@ -484,24 +479,20 @@ cmd_world() {
 
 # ── virgil ──────────────────────────────────────────────────────────────────
 cmd_virgil() {
-  local a how=open
+  local a
   for a in "$@"; do is_help "$a" && { help_virgil; return 0; }; done
-  if [ $# -eq 1 ] && [ "$1" = listen ]; then
-    how=listen
-  elif [ $# -ne 0 ]; then
-    die "virgil takes no arguments, or listen (to tell him something, open him and say it)"
-  fi
+  [ $# -eq 0 ] || die "virgil takes no arguments (to tell him something, open him and say it)"
   have tlonix-guide || die "tlonix-guide is not here: Virgil is not installed (tlonix.guide.enable)"
-  if tlonix-guide "$how" 2>/dev/null; then
+  if tlonix-guide open 2>/dev/null; then
     return 0
   fi
   if have systemctl && systemctl --user start tlonix-guide 2>/dev/null; then
     for _ in 1 2 3 4 5 6 7 8 9 10; do
       sleep 0.5
-      if tlonix-guide "$how" 2>/dev/null; then return 0; fi
+      if tlonix-guide open 2>/dev/null; then return 0; fi
     done
   fi
-  tlonix-guide "$how"
+  tlonix-guide open
 }
 
 # ── doctor ──────────────────────────────────────────────────────────────────

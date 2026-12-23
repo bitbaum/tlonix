@@ -1,4 +1,4 @@
-/* The Listening Room as an app: one window, never a page that scrolls. A rail, the view, and what is playing below.
+/* Klangy as an app: one window, never a page that scrolls. A rail, the view, and what is playing below.
    Colours, type and the parts it shares with the site come from style.css. */
 html[data-app="music"], .ma-body { height: 100%; overflow: hidden; }
 .ma-body::before { display: none; }
@@ -28,6 +28,59 @@ html[data-app="music"], .ma-body { height: 100%; overflow: hidden; }
 .ma h1 { margin: 0; font-size: clamp(2rem, 1.4rem + 2.6vw, 3.6rem); line-height: 1.1; }
 .ma .ask { margin-top: 1.5rem; }
 .ma .mset { max-width: 54rem; background: rgba(var(--ground-rgb), 0.82); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+/* playlists: rows that can be taken in the hand */
+.ma input.mset-title { width: 100%; min-height: 2.75rem; margin: 0 0 0 -0.5rem; padding: 0 0.5rem; border: 1px solid transparent; border-radius: var(--radius-small); background: none; }
+.ma input.mset-title:hover { border-color: var(--color-line); }
+.ma input.mset-title:focus { border-color: var(--color-accent-line); }
+.mset-empty { margin: 1rem 0 0; color: var(--color-text-muted); font-size: var(--step--1); }
+.mset-item { background: none; }
+.mset-grip { flex: none; width: 2.75rem; min-height: 2.75rem; display: grid; place-items: center; border: 0; background: none; color: var(--color-text-faint); cursor: grab; touch-action: none; }
+.mset-grip .ic { width: 1.25rem; height: 1.25rem; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; }
+.mset-grip:hover, .mset-grip:focus-visible { color: var(--color-text); }
+.ma .mset-seam { padding-inline-start: 5.25rem; }
+.sorting .mset-item { transition: transform 0.16s var(--ease); }
+.sorting .mset-item.drag { position: relative; z-index: 2; transition: none; pointer-events: none; border-radius: var(--radius-small); background: var(--color-surface); box-shadow: 0 0 0 1px var(--color-accent-line), 0 10px 30px rgba(0, 0, 0, 0.25); }
+.dragging, .dragging * { cursor: grabbing !important; user-select: none; }
+.mghost { position: fixed; z-index: 60; left: 0; top: 0; max-width: 18rem; padding: 0.5rem 0.8rem; border: 1px solid var(--color-accent-line); border-radius: var(--radius-small); background: var(--color-surface); color: var(--color-text); font-size: var(--step--1); pointer-events: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dragging [data-kept], .dragging [data-newlist] { outline: 1px dashed var(--color-line-strong); outline-offset: -2px; }
+.ma .mkept .chip.drop { outline: 2px solid var(--color-accent); background: rgba(var(--fg-rgb), 0.07); color: var(--color-text); }
+.ma .mkept .chip { justify-content: space-between; width: 100%; min-width: 0; text-align: start; }
+.ma .mkept .chip[aria-current] { background: rgba(var(--fg-rgb), 0.07); color: var(--color-text); }
+.mkept-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mkept .n { color: var(--color-text-faint); font: 400 var(--step--2)/1 var(--font-mono); }
+.ma .mkept .mkept-new { justify-content: flex-start; color: var(--color-text-faint); }
+.ma .mkept-here { display: none; }
+.mset-more { position: relative; }
+.mset-more > summary { list-style: none; }
+.mset-more > summary::-webkit-details-marker { display: none; }
+.mmenu { display: grid; min-width: 12rem; padding: 0.35rem; border: 1px solid var(--color-line-strong); border-radius: var(--radius-small); background: var(--color-surface); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2); }
+.mset-more .mmenu { position: absolute; z-index: 20; top: calc(100% + 0.25rem); inset-inline-start: 0; }
+.mmenu button { min-height: 2.75rem; padding: 0 0.8rem; border: 0; border-radius: var(--radius-small); background: none; color: var(--color-text); font: 400 var(--step--1)/1.2 var(--font-sans); text-align: start; cursor: pointer; }
+.mmenu button:hover, .mmenu button:focus-visible { background: rgba(var(--fg-rgb), 0.07); }
+.mmenu button:disabled { opacity: 0.4; cursor: default; }
+.madd { position: fixed; z-index: 50; max-width: min(18rem, calc(100vw - 1rem)); max-height: 60vh; overflow-y: auto; }
+.madd[hidden], .msay[hidden] { display: none; }
+.madd .mf-label { margin: 0; padding: 0.4rem 0.8rem; }
+.msay { position: fixed; z-index: 55; left: 50%; bottom: 6.5rem; transform: translateX(-50%); display: flex; align-items: center; gap: 0.5rem; max-width: calc(100vw - 2rem); min-height: 2.75rem; padding: 0 0.5rem 0 1.1rem; border: 1px solid var(--color-line-strong); border-radius: var(--radius-card); background: var(--color-surface); color: var(--color-text); font-size: var(--step--1); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2); }
+.msay span { padding: 0.6rem 0.6rem 0.6rem 0; }
+/* what it offers, and why */
+.mfor { max-width: 54rem; margin: 2.25rem 0 0; padding: 0; border: 0; }
+.mfor-head { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem 0.75rem; }
+.mfor-head .mset-title, .mfor-head .mf-label { margin-inline-end: auto; }
+.mfor-adv { display: flex; align-items: center; gap: 0.75rem; max-width: 30rem; margin: 0.25rem 0 0.5rem; font-size: var(--step--2); color: var(--color-text-muted); }
+.mfor-adv input { flex: 1; min-width: 5rem; min-height: 2.75rem; accent-color: var(--color-accent); }
+.mfor-forget { min-height: 2.75rem; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-decoration: underline; text-underline-offset: 0.2em; cursor: pointer; }
+.moffers { list-style: none; margin: 0.35rem 0 0.75rem; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 23rem), 1fr)); gap: 0 1.5rem; }
+.moffer { display: flex; align-items: center; gap: 0.5rem; min-width: 0; min-height: 3.5rem; padding: 0.4rem 0; border-top: 1px solid var(--color-line); }
+.moffer .mtrack-body { flex: 1; }
+.moffer .mtrack-meta { white-space: normal; }
+.moffer-play { flex: none; width: 2.75rem; height: 2.75rem; display: grid; place-items: center; border: 0; background: none; color: var(--color-accent-text); cursor: pointer; }
+.moffer-play .ic { width: 1.25rem; height: 1.25rem; fill: currentColor; stroke: none; }
+.moffer-play .i-pause { display: none; }
+.mset-fit { margin-top: 1.25rem; }
+.ms-love .ic { fill: none; }
+.ms-love[aria-pressed="true"] { color: var(--color-accent-text); }
+.ms-love[aria-pressed="true"] .ic { fill: currentColor; }
 .ma-like { display: grid; gap: 0.5rem; margin-top: 2rem; max-width: 54rem; }
 .ma-like .chip { min-height: 2.35rem; padding: 0 0.8rem; font-size: var(--step--2); background: rgba(var(--ground-rgb), 0.7); }
 .ma .music-layout { margin-top: 0; }
@@ -148,7 +201,11 @@ html[data-app="music"], .ma-body { height: 100%; overflow: hidden; }
 @media (max-width: 760px) {
   .ma { grid-template: minmax(0, 1fr) auto auto / minmax(0, 1fr); grid-template-areas: "main" "bar" "nav"; }
   .ma-nav { flex-direction: row; padding: 0 0 env(safe-area-inset-bottom); border: 0; border-top: 1px solid var(--color-line); overflow: hidden; background: var(--color-surface); }
-  .ma-home, .ma .mkept { display: none; }
+  .ma-home, .ma-nav .mkept { display: none; }
+  .ma .mkept-here { display: grid; margin-top: 2rem; }
+  .msay { bottom: 11rem; left: 0.75rem; right: 0.75rem; transform: none; max-width: none; justify-content: space-between; }
+  .ma .mset { padding: 1rem 0.75rem; }
+  .ma .mset-seam { padding-inline-start: 4.75rem; }
   .ma-tabs { flex: 1; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0; }
   .ma-tabs button { flex-direction: column; justify-content: center; gap: 0.2rem; min-height: 3.5rem; padding: 0.3rem 0; font-size: 0.72rem; }
   .ma-tabs [aria-current] { background: none; }

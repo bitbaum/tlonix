@@ -43,6 +43,7 @@ let
       ../shell
       ../ui
       ../scripts
+      ../speech.json
       ../tsconfig.json
     ];
   };
@@ -51,6 +52,15 @@ let
     root = ../../site/worlds;
     fileset = lib.fileset.fileFilter (f: f.name == "preview.jpg") ../../site/worlds;
   };
+
+  # What runs the quicker speech models: fetched when a person picks one, not
+  # before (376 MB). The paths are named without being depended on, so they are
+  # not in the system; nixpkgs' cache holds them as they are.
+  speechEngine = lib.concatMapStringsSep ":" (p: builtins.unsafeDiscardStringContext p.outPath) [
+    python3
+    python3.pkgs.sherpa-onnx
+    python3.pkgs.numpy
+  ];
 
   python = python3.withPackages (ps: [
     ps.pyqt6
@@ -110,6 +120,9 @@ buildNpmPackage {
     TLONIX_GUIDE_WORLDS = "${worlds}";
   };
 
+  # The one list of keys, from where it is kept.
+  postPatch = "cp ${../../distro/keys/scheme.json} keys.json";
+
   npmBuildScript = "build";
   # dbus-next's optional usocket is a node-gyp build whose config keeps the
   # whole npm cache (276 MiB) alive; the session bus works over Node's own
@@ -120,12 +133,13 @@ buildNpmPackage {
     makeWrapper ${lib.getExe nodejs} $out/bin/tlonix-guide \
       --add-flags $out/lib/node_modules/tlonix-guide/server/main.mjs \
       --set-default TLONIX_GUIDE_SHELL ${lib.getExe shell} \
+      --set-default TLONIX_GUIDE_SPEECH_ENGINE ${speechEngine} \
       --set-default TLONIX_GUIDE_UI $out/lib/node_modules/tlonix-guide/dist \
       --prefix PATH : /run/current-system/sw/bin \
       --suffix PATH : ${lib.makeBinPath runtime}
   '';
 
-  passthru = { inherit shell; };
+  passthru = { inherit shell speechEngine; };
 
   meta = {
     description = "Virgil, the Tlonix guide: change the computer by saying or touching what you want";

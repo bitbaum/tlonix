@@ -7,7 +7,7 @@ Verified against Plasma 6 sources on 2026-12-23.
 | Keys | Action |
 | --- | --- |
 | `Meta+Space` | Open Virgil to type, and close him |
-| `Meta+Alt+Space` | Open Virgil to speak. A second press means done |
+| `Meta+Alt+Space` | Speak: hold it, talk, let go. Or press, talk, press |
 | `Meta+K` | Show every key, as it is on this computer now |
 | `Meta+Return` | Terminal |
 | `Meta+Shift+Return` | Browser |
@@ -20,18 +20,9 @@ Verified against Plasma 6 sources on 2026-12-23.
 | `Alt+F1` | Open the launcher |
 | `Alt+Space` | KRunner |
 | `Alt+F2` | KRunner |
-| `Meta+1` | Pinned app 1 in the task bar |
-| `Meta+2` | Pinned app 2 in the task bar |
-| `Meta+3` | Pinned app 3 in the task bar |
-| `Meta+4` | Pinned app 4 in the task bar |
-| `Meta+5` | Pinned app 5 in the task bar |
-| `Meta+6` | Pinned app 6 in the task bar |
-| `Meta+7` | Pinned app 7 in the task bar |
-| `Meta+8` | Pinned app 8 in the task bar |
-| `Meta+9` | Pinned app 9 in the task bar |
-| `Meta+0` | Pinned app 10 in the task bar |
-| `Meta+E` | Files (Plasma's own key; Meta+Shift+F also opens Files) |
-| `Meta+I` | System Settings (Plasma's own key; Meta+Shift+S also opens Settings) |
+| `Meta+1…0` | The apps pinned in the task bar |
+| `Meta+E` | Files, by Plasma's own key |
+| `Meta+I` | Settings, by Plasma's own key |
 | `Alt+Tab` | Next window |
 | `Meta+W` | Overview of every window and desktop |
 | `Meta+G` | Grid of desktops |
@@ -48,24 +39,6 @@ Verified against Plasma 6 sources on 2026-12-23.
 | `Meta+Alt+Right` | Go to the window on the right |
 | `Meta+Alt+Up` | Go to the window above |
 | `Meta+Alt+Down` | Go to the window below |
-| `Alt+F4` | Close the window |
-| `Meta+D` | Show the desktop |
-| `Meta+Ctrl+Left` | Previous desktop |
-| `Meta+Ctrl+Right` | Next desktop |
-| `Meta+Ctrl+Up` | Desktop above |
-| `Meta+Ctrl+Down` | Desktop below |
-| `Meta+F1` | Go to desktop 1 |
-| `Meta+F2` | Go to desktop 2 |
-| `Meta+F3` | Go to desktop 3 |
-| `Meta+F4` | Go to desktop 4 |
-| `Meta+Ctrl+Shift+Left` | Move the window to the previous desktop |
-| `Meta+Ctrl+Shift+Right` | Move the window to the next desktop |
-| `Meta+L` | Lock the screen |
-| `Print` | Screenshot |
-| `Meta+V` | Clipboard history |
-| `Meta+.` | Emoji picker |
-| `Meta+Alt+K` | Switch keyboard layout |
-| `Esc` | Close Virgil's quick window |
 | `Meta+Alt+Shift+Left` | Tiles: swap places with the window on the left |
 | `Meta+Alt+Shift+Right` | Tiles: swap places with the window on the right |
 | `Meta+Alt+Shift+Up` | Tiles: swap places with the window above |
@@ -77,6 +50,21 @@ Verified against Plasma 6 sources on 2026-12-23.
 | `Meta+Alt+Return` | Tiles: this window becomes the big one |
 | `Meta+Alt+F` | Tiles: let this window float, and back |
 | `Meta+Alt+N` | Tiles: the next arrangement (big and small, side by side, one at a time) |
+| `Alt+F4` | Close the window |
+| `Meta+D` | Show the desktop |
+| `Meta+Ctrl+Left` | Previous desktop |
+| `Meta+Ctrl+Right` | Next desktop |
+| `Meta+Ctrl+Up` | Desktop above |
+| `Meta+Ctrl+Down` | Desktop below |
+| `Meta+F1…F4` | Go to desktop 1 to 4 |
+| `Meta+Ctrl+Shift+Left` | Move the window to the previous desktop |
+| `Meta+Ctrl+Shift+Right` | Move the window to the next desktop |
+| `Meta+L` | Lock the screen |
+| `Print` | Screenshot |
+| `Meta+V` | Clipboard history |
+| `Meta+.` | Emoji picker |
+| `Meta+Alt+K` | Switch keyboard layout |
+| `Esc` | Close Virgil's quick window |
 
 Ctrl+. is not a global shortcut. It still opens the guide on the website.
 

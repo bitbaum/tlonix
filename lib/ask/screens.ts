@@ -112,12 +112,13 @@ export const TLONIX_SCREENS: readonly TlonixScreen[] = [
   },
   {
     id: "music",
-    label: "Music (listening room)",
+    label: "Klangy (music)",
     page: "music.html",
     whenToUse:
       "Free public-domain and permissive recordings to work to, powered by @bitbaum/soundkit",
     keywords: [
       "music",
+      "klangy",
       "audio",
       "soundkit",
       "listen",

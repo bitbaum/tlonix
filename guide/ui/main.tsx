@@ -4,24 +4,26 @@
 // waits for approval, and, while typing, the settings the words name as live
 // controls. The window is exactly as tall as that content.
 
-import { StrictMode, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { StrictMode, useCallback, useEffect, useMemo, useRef, useState, type MouseEvent } from "react";
 import { createRoot } from "react-dom/client";
-import { ChatHistory, ChatThread, Composer, DEFAULT_CHAT_APP_LABELS, ModelChip, ModelSheet, type ChatMessageData, type ThinkingStep } from "@bitbaum/chatkit/react";
+import { ChatHistory, ChatThread, Composer, DEFAULT_CHAT_APP_LABELS, ModelChip, ModelSheet, useDictation, type ChatMessageData, type ThinkingStep } from "@bitbaum/chatkit/react";
 import { newId, type ConversationSummary } from "@bitbaum/chatkit";
 import type { Attachment } from "@bitbaum/chatkit";
 import "@bitbaum/chatkit/styles.css";
 import "./styles.css";
 import { confident, direction, match, normalise, typedNumber } from "../shared/match.mjs";
 import { confidentMood, LEVEL_STEP, matchMoods } from "../shared/moods.mjs";
-import { getWish, haltWish, makeWish, openWish, playWish, printWish } from "../shared/play.mjs";
+import { getWish, haltWish, makeWish, openWish, playWish, printWish, undoWish } from "../shared/play.mjs";
 import { api, stream, transcribe } from "./api";
-import { startListen, type ListenHandle } from "./listen";
 import { Desks } from "./desks";
 import { AppRow, Apps } from "./apps";
+import { Keys } from "./keys";
+import { Setup } from "./setup";
+import { Speech } from "./speech";
 import { Control, fmt } from "./controls";
 import { NowPlaying } from "./playing";
 import { PlaceView } from "./place";
-import type { Models, Playing, Place, App, Card, CardItem, Mood, Offer, Option, Proposal, Recent, Setting, Value } from "./types";
+import type { Models, Playing, Place, App, Card, CardItem, Mood, Offer, Option, Proposal, Recent, Setting, SpeechView, Value } from "./types";
 
 // Six Worlds a day, a different six tomorrow: the picker stays small however
 // many Worlds there are.
@@ -109,9 +111,6 @@ function stepFor(name: string, input: any): ThinkingStep {
 
 const PROVIDER: Record<string, string> = { ollama: "a model on this computer", "openai-compat": "your model", "api-key": "your Anthropic key", "claude-cli": "your Claude Code" };
 const EXAMPLES = ["bigger text", "play some jazz", "why is it slow?"];
-type AskChoice = { id: string; label: string; say: string; kind: string };
-type Ask = { question: string; line: string; options: AskChoice[] };
-type Phase = "idle" | "listening" | "thinking" | "done";
 // What the choices of model are called, and what tells them apart.
 const MODEL_NAMES: Record<string, string> = { "claude:haiku": "Claude Haiku: quickest", "claude:sonnet": "Claude Sonnet: a balance", "claude:opus": "Claude Opus: thinks hardest" };
 /** "claude-haiku-4-5-20251001" is Haiku 4.5; other companies' ids are said without the lab. */
@@ -129,6 +128,7 @@ const HELP: { what: string; say: string[]; model: boolean }[] = [
   { what: "Get an app", say: ["apps", "whatsapp", "I need something to edit photos"], model: false },
   { what: "Fix something", say: ["why is it slow?", "the sound does not work"], model: true },
   { what: "Ask about this computer", say: ["what is filling the disk?", "what changed lately?"], model: true },
+  { what: "Speak, or use the keys", say: ["microphone", "keys"], model: false },
   { what: "Go back", say: ["undo the last change", "recent"], model: true },
 ];
 // The Tlonix mark (site/img/brand/mark.svg), drawn here so it takes the accent.
@@ -150,16 +150,12 @@ function App() {
   const [messages, setMessages] = useState<ChatMessageData[]>([]);
   const [live, setLive] = useState<{ text: string; steps: ThinkingStep[] } | null>(null);
   const [sending, setSending] = useState(false);
-  const [voice, setVoice] = useState(false);
-  const [phase, setPhase] = useState<Phase>("idle");
-  const [level, setLevel] = useState(0);
-  const [choice, setChoice] = useState<Ask | null>(null);
-  const [hints, setHints] = useState<string[]>([]);
-  const [shortcuts, setShortcuts] = useState({ type: "Meta+Space", listen: "Meta+Alt+Space" });
-  const listenRef = useRef<ListenHandle | null>(null);
-  const beginListenRef = useRef<() => void>(() => {});
-  const haltWorkRef = useRef<() => void>(() => {});
-  const busyRef = useRef(false);
+  const [speech, setSpeech] = useState<SpeechView | null>(null);
+  const [listenKeys, setListenKeys] = useState("");
+  const [pressed, setPressed] = useState(0); // the speaking shortcut, each press
+  const [released, setReleased] = useState(0); // and each time it was held and let go
+  const undoLast = useRef<() => void>(() => {});
+  const cancelTake = useRef<() => boolean>(() => false);
   const [fresh, setFresh] = useState(false);
   const [model, setModel] = useState<{ name: string; canTurnOnLocal: boolean }>({ name: "none", canTurnOnLocal: false });
   const [offered, setOffered] = useState(false);
@@ -169,7 +165,7 @@ function App() {
   // The apps Virgil looked up while answering, shown under his answer as
   // choices with Get, Add and Ask, so a wish for an app ends in a choice.
   const [appChoices, setAppChoices] = useState<App[]>([]);
-  const [panel, setPanel] = useState<null | "worlds" | "desktop" | "recent" | "help" | "apps" | "chats">(null);
+  const [panel, setPanel] = useState<null | "worlds" | "desktop" | "recent" | "help" | "apps" | "chats" | "speech" | "setup" | "keys">(null);
   // This conversation, and the ones before it (kept by the service, on this computer).
   const chatId = useRef(newId("c"));
   const [chats, setChats] = useState<{ list: ConversationSummary[]; state: "loading" | "ready" | "error" }>({ list: [], state: "loading" });
@@ -241,18 +237,17 @@ function App() {
   }, []);
 
   const loadInfo = useCallback(() => {
-    api<{ settings: Setting[]; places: Place[]; moods: Mood[]; voice: boolean; welcome: boolean; model: string; models: Models; playing: Playing; canTurnOnLocal: boolean; hints?: string[]; listenShortcut?: string; typeShortcut?: string }>("/api/catalogue")
+    api<{ settings: Setting[]; places: Place[]; moods: Mood[]; speech: SpeechView; listenShortcut: string; welcome: boolean; model: string; models: Models; playing: Playing; canTurnOnLocal: boolean }>("/api/catalogue")
       .then((c) => {
         setSettings(c.settings);
         setPlaces(c.places || []);
         setMoods(c.moods || []);
-        setVoice(c.voice);
+        setSpeech(c.speech);
+        setListenKeys(c.listenShortcut);
         setModels(c.models ?? null);
         setPlaying(c.playing ?? { playing: false });
         setFresh(c.welcome);
         setModel({ name: c.model, canTurnOnLocal: c.canTurnOnLocal });
-        setHints(c.hints || []);
-        setShortcuts({ type: c.typeShortcut || "Meta+Space", listen: c.listenShortcut || "Meta+Alt+Space" });
       })
       .catch(() => {});
     api<{ offers: Offer[] }>("/api/offers")
@@ -328,13 +323,14 @@ function App() {
                 return next;
               });
             } else if (ev === "playing") setPlaying(data);
+            else if (ev === "speech") setSpeech(data);
+            else if (ev === "listen") takePress();
+            else if (ev === "released") setReleased((n) => n + 1);
             else if (ev === "show") show(String(data.id));
             else if (ev === "said")
               api<{ text: string }>("/api/said", {})
                 .then((r) => r.text && setSaid(r.text))
                 .catch(() => {});
-            else if (ev === "listen") beginListenRef.current();
-            else if (ev === "stop") haltWorkRef.current();
             else if (ev === "recent") loadRecent();
             else if (ev === "system") setProposals((p) => ({ ...p, [data.id]: data }));
           });
@@ -367,28 +363,15 @@ function App() {
         loadInfo();
         loadRecent();
         api("/api/warm", {}).catch(() => {});
-        api<{ listen: boolean }>("/api/listen/taken", {})
-          .then((r) => (r.listen ? beginListenRef.current() : (document.querySelector(".ck-composer textarea") as HTMLTextAreaElement | null)?.focus()))
-          .catch(() => (document.querySelector(".ck-composer textarea") as HTMLTextAreaElement | null)?.focus());
+        takePress();
+        (document.querySelector(".ck-composer textarea") as HTMLTextAreaElement | null)?.focus();
       },
-      escape() {
-        if (busyRef.current) {
-          haltWorkRef.current();
-          return true;
-        }
-        return false;
-      },
-      listen() {
-        const mic = document.querySelector(".ck-composer .ck-mic") as HTMLButtonElement | null;
-        if (mic && mic.getAttribute("aria-pressed") !== "true") mic.click();
-      },
-      listenDone() {
-        const mic = document.querySelector(".ck-composer .ck-mic") as HTMLButtonElement | null;
-        if (mic && mic.getAttribute("aria-pressed") === "true") mic.click();
-      },
+      /** Escape: a take is thrown away first; only then does the window close. */
+      escape: () => cancelTake.current(),
       // The conversation stays: an answer or a build may finish while the
       // person is elsewhere, and is there when they come back.
       hidden() {
+        cancelTake.current(); // never a microphone left open behind a closed window
         hiddenAt.current = Date.now();
         setQuery("");
         setPanel(null);
@@ -397,6 +380,14 @@ function App() {
       },
     };
   }, [loadInfo, loadRecent]);
+
+  // The shortcut was pressed: taken from the service once, so that a press
+  // told twice (a window just starting, and its events) counts once.
+  function takePress() {
+    api<{ listen: boolean }>("/api/listen/taken", {})
+      .then((r) => r.listen && setPressed((n) => n + 1))
+      .catch(() => {});
+  }
 
   const change = useCallback(
     async (id: string, value: unknown) => {
@@ -463,8 +454,6 @@ function App() {
     setMessages((m) => [...m, { id: `u${id}`, role: "user", content: text, ...(shown.length ? { attachments: shown } : {}) }]);
     setAppChoices([]);
     setSending(true);
-    setPhase("thinking");
-    document.documentElement.dataset.busy = "1";
     setPanel(null);
     setLive({ text: "", steps: [] });
     let acc = "";
@@ -481,8 +470,6 @@ function App() {
           if (ev === "text") {
             acc += data.text;
             setLive({ text: acc, steps: [...steps] });
-          } else if (ev === "ask" && data.options) {
-            setChoice({ question: data.question || data.line, line: data.line, options: data.options });
           } else if (ev === "tool") {
             steps.push(stepFor(String(data.name || ""), data.input));
             if (data.name === "search_apps" && (data.input?.query || data.input?.category)) {
@@ -507,8 +494,6 @@ function App() {
     }
     setLive(null);
     setSending(false);
-    setPhase(failed ? "idle" : "done");
-    document.documentElement.dataset.busy = "";
     const did = steps.length ? { thinking: { steps, durationMs: Date.now() - t0 } } : {};
     const answer: ChatMessageData = failed ? { id: `a${id}`, role: "assistant", content: acc, failed: true, failure: { message: failed }, ...did } : { id: `a${id}`, role: "assistant", content: acc || "Done.", ...did };
     setMessages((m) => [...m, answer]);
@@ -577,35 +562,6 @@ function App() {
       if (!t && !attachments.length) return false;
       used();
       setQuery("");
-      setChoice(null);
-      setPhase("thinking");
-      if (!attachments.length) {
-        api<Ask & { kind: string; action?: string; line: string }>("/api/decide", { text: t })
-          .then((d) => {
-            if (d.kind === "ask" && d.options?.length) {
-              setChoice({ question: d.question || d.line, line: d.line, options: d.options });
-              setNote(d.line);
-              setPhase("done");
-              return;
-            }
-            if (d.kind === "act" && d.action === "undo") {
-              undoLastRef.current();
-              return;
-            }
-            runWish(t, attachments);
-          })
-          .catch(() => runWish(t, attachments));
-        return;
-      }
-      runWish(t, attachments);
-    },
-    [used],
-  );
-
-  const runWish = useCallback(
-    (text: string, attachments: Attachment[] = []) => {
-      const t = text.trim();
-      if (!t && !attachments.length) return false;
       // A picture or a file goes to the model with the words, whatever they say.
       if (attachments.length) return void ask(t, attachments);
       // Two words open what the window itself holds; everything else is a wish.
@@ -613,6 +569,10 @@ function App() {
       if (/^(the )?worlds?$/i.test(t)) return void setPanel("worlds");
       if (/^(the |my )?(desktop|desktop (style|layout)|layout)$/i.test(t)) return void setPanel("desktop");
       if (/^(the |my |more |get |show (me )?)?(apps?|programs?|software|app ?store)$/i.test(t)) return void setPanel("apps");
+      if (/^(the |my )?(speech|speaking|voice|dictation|microphone)( (settings|model|input))?$/i.test(t)) return void setPanel("speech");
+      if (undoWish(t)) return void undoLast.current();
+      if (/^((the |all |show (me )?(the |all )?)?(hot ?keys|keys|keyboard shortcuts|shortcuts|key ?bindings))\??$/i.test(t)) return void setPanel("keys");
+      if (/^(set ?up( (this|my) computer)?|what suits (this|my) computer|(this|my) computer|best setup)\??$/i.test(t)) return void setPanel("setup");
       if (/^(recent(ly)?|history|what (did i|have i) (change|keep|kept)d?)\??$/i.test(t)) return void setPanel("recent");
       // "Print", "set up a printer": asked once, since finding printers speaks
       // on the network; when that was allowed, the printers' own page opens.
@@ -662,86 +622,45 @@ function App() {
     onSend(said);
   }, [said, settings, onSend]);
 
+  // Speaking with the keys: one press listens, the next one is "I am done",
+  // and what was said is done without touching anything else.
+  const take = useDictation({ onText: (t) => void onSend(t), prefer: "server", transcribe, showServerDetail: true });
+  const listening = take.status === "listening";
+  cancelTake.current = () => {
+    if (take.status === "idle") return false;
+    take.cancel();
+    return true;
+  };
+  const answered = useRef(0);
+  const letGo = useRef(0);
+  useEffect(() => {
+    if (!speech || answered.current === pressed) return;
+    answered.current = pressed;
+    letGo.current = released; // an older letting go is not about this press
+    if (!speech.now) return setPanel("speech");
+    if (listening) return take.stop();
+    if (take.status !== "idle") return;
+    setPanel(null);
+    setNote(null);
+    take.clearProblem();
+    api("/api/speech/warm", {}).catch(() => {});
+    take.start();
+  }, [pressed, speech, listening, take]);
+  // Held and let go: done, as soon as the microphone was really open.
+  useEffect(() => {
+    if (!listening || letGo.current === released) return;
+    letGo.current = released;
+    take.stop();
+  }, [released, listening, take]);
+
   const stop = useCallback(() => {
     abort.current?.abort();
     api("/api/stop", {}).catch(() => {});
   }, []);
 
-  const undoLast = useCallback(async () => {
-    setPhase("thinking");
-    setNote("Putting the last change back.");
-    if (card.items.length) await undo();
-    else {
-      const last = recent.find((r) => r.undoable);
-      if (last) await api("/api/undo-kept", { commit: last.commit }).catch((e) => setNote(e.message));
-      else setNote("There was nothing to undo.");
-    }
-    setPhase("done");
-  }, [card.items.length, recent]);
-  const undoLastRef = useRef(undoLast);
-  undoLastRef.current = undoLast;
-
-  const haltWork = useCallback(() => {
-    listenRef.current?.cancel();
-    listenRef.current = null;
-    stop();
-    setPhase("idle");
-    setLevel(0);
-    setNote("Stopped.");
-    document.documentElement.dataset.busy = "";
-  }, [stop]);
-  haltWorkRef.current = haltWork;
-
-  const beginListen = useCallback(async () => {
-    if (!voice) {
-      setNote("Speaking is off until a speech model is on this computer. Type for now.");
-      return;
-    }
-    listenRef.current?.cancel();
-    listenRef.current = null;
-    setPhase("listening");
-    setNote("Listening. Speak, then pause. Stop or Esc cancels.");
-    document.documentElement.dataset.busy = "1";
-    listenRef.current = await startListen({
-      onLevel: setLevel,
-      onCancel: () => {
-        listenRef.current = null;
-        setPhase("idle");
-        setLevel(0);
-        document.documentElement.dataset.busy = "";
-      },
-      onError: (message) => {
-        setNote(message);
-        setPhase("idle");
-        document.documentElement.dataset.busy = "";
-      },
-      onDone: async (audio) => {
-        listenRef.current = null;
-        setPhase("thinking");
-        setNote("Turning speech into words, on this computer.");
-        try {
-          const said = await transcribe(audio);
-          if (!said) {
-            setNote("I did not catch that. Try again, or type.");
-            setPhase("idle");
-            return;
-          }
-          setNote(`Heard: ${said}`);
-          onSend(said);
-        } catch (e) {
-          setNote((e as Error).message);
-          setPhase("idle");
-        }
-      },
-    });
-  }, [voice, haltWork, onSend]);
-  beginListenRef.current = beginListen;
-
   const keep = async () => {
-    const summary = card.sentence || card.items.map((i) => `${i.name} ${i.from} → ${i.to}`).join("; ");
     const r = await api<{ kept: number; commit?: string }>("/api/keep", {}).catch((e) => setNote(e.message));
-    if (r && r.kept) setNote(`${summary ? `${summary}. ` : ""}Kept. Say “undo the last thing” to take it back.`);
-    setPhase("done");
+    if (r && r.kept) setNote("Kept. “Undo that” takes it back.");
   };
   const confirmScreens = async () => {
     await api("/api/confirm", {}).catch((e) => setNote(e.message));
@@ -754,6 +673,20 @@ function App() {
   const undo = async () => {
     await api("/api/undo", {}).catch((e) => setNote(e.message));
     setValues({});
+  };
+  // "Undo that": what is waiting, else the last thing that was kept.
+  undoLast.current = async () => {
+    if (card.items.length) return void (await undo());
+    const last = recent.find((r) => r.undoable);
+    if (!last) return setNote("There is nothing to undo.");
+    try {
+      await api("/api/undo-kept", { commit: last.commit });
+      setNote("Put back as it was.");
+      setValues({});
+      loadRecent();
+    } catch (e) {
+      setNote((e as Error).message);
+    }
   };
   const nudgeCard = (dir: 1 | -1) => {
     if (card.mood) return applyMood(card.mood.id, card.mood.level + dir * LEVEL_STEP);
@@ -801,14 +734,21 @@ function App() {
   };
   const appActions = { onGet: getApp, onWeb: webApp, onAsk: askAbout };
   const talking = messages.length > 0 || live !== null;
-  const busy = phase === "listening" || phase === "thinking" || sending || open.some((p) => p.status === "building");
-  busyRef.current = busy;
-  if (typeof document !== "undefined") document.documentElement.dataset.busy = busy ? "1" : "";
   const offer = !typing && !talking && !card.items.length && !open.length && !panel ? offers.find((o) => !sessionStorage.getItem(`offer:${o.id}`) && !localStorage.getItem(`offer:${o.id}`)) : undefined;
-  const quiet = !typing && !talking && !card.items.length && !open.length && !panel && !note;
+  const speaking = take.status !== "idle" || Boolean(take.problem);
+  const quiet = !speaking && !typing && !talking && !card.items.length && !open.length && !panel && !note;
   // A conversation reads like one: what was said above, where you say the
   // next thing at the bottom. The quick window, empty, stays one line.
   const chat = talking || mode === "app";
+  // The microphone, before chatkit hears of the press: with nothing to hear
+  // with, the choice opens instead; else the model is read while one speaks.
+  const onMic = (e: MouseEvent) => {
+    if (!speech || !(e.target as Element).closest?.(".ck-mic")) return;
+    if (speech.now) return void api("/api/speech/warm", {}).catch(() => {});
+    e.stopPropagation();
+    setPanel("speech");
+  };
+
   const composer = (
     <Composer
       value={query}
@@ -817,7 +757,7 @@ function App() {
       placeholder="Say what you want…"
       ariaLabel="Say what you want"
       sending={sending}
-      onStop={haltWork}
+      onStop={stop}
       density="compact"
       layout="inline"
       autoFocus
@@ -825,14 +765,13 @@ function App() {
       // shrinks them; the service passes them to whichever model answers.
       attach={{ maxFiles: 4, maxImageEdge: 1568 }}
       attachmentOnlyText="Look at what I attached."
-      voice={{ transcribe }}
-      labels={voice ? undefined : { dictation: { unavailable: "Speaking is coming: no speech model is installed yet." } as any }}
+      voice={{ transcribe, showServerDetail: true }}
     />
   );
 
   return (
     <div className="g-veil" onMouseDown={(e) => mode === "popup" && e.target === e.currentTarget && api("/api/hide", {})}>
-      <main className={chat ? "g-card is-chat" : "g-card"} aria-label="Virgil" ref={cardRef}>
+      <main className={chat ? "g-card is-chat" : "g-card"} aria-label="Virgil" ref={cardRef} onClickCapture={onMic}>
         <div className="g-bar">
           <svg
             className={sending || open.some((p) => p.status === "building" || p.status === "switching") ? "g-mark busy" : "g-mark"}
@@ -850,11 +789,6 @@ function App() {
             <path className="g-star" d={STAR} />
           </svg>
           {chat ? <span className="g-title">Virgil</span> : composer}
-          {busy ? (
-            <button type="button" className="g-stop" onClick={haltWork}>
-              Stop
-            </button>
-          ) : null}
           {chat && models && (models.choices.length || model.name !== "none") ? (
             <ModelChip model={models.own?.model} label="Automatic" picked={models.pick} served={models.served} format={modelName} onOpen={openPicker} className="g-model" />
           ) : null}
@@ -876,7 +810,7 @@ function App() {
                 <ChatThread
                   messages={messages}
                   live={live}
-                  onStop={haltWork}
+                  onStop={stop}
                   onReply={onSend}
                   onRetry={() => {
                     const last = [...messages].reverse().find((m) => m.role === "user");
@@ -911,39 +845,28 @@ function App() {
             </section>
           ) : null}
           <section className="g-body g-stage" aria-label="What Virgil shows" aria-live="polite" ref={bodyRef}>
-
-            {phase === "listening" || phase === "thinking" ? (
-              <p className={`g-phase ${phase}`} aria-live="polite">
-                {phase === "listening" ? "Listening" : "Working"}
-                {phase === "listening" ? <span className="g-level" style={{ transform: `scaleX(${Math.max(0.08, level)})` }} /> : null}
-              </p>
-            ) : null}
-
-            {choice ? (
-              <div className="g-ask">
-                <p>{choice.question}</p>
+            {speaking ? (
+              <div className="g-take">
+                <p className={listening ? "listening" : undefined}>
+                  {listening ? "Listening." : take.status === "transcribing" ? "Writing it down." : take.problem === "mic" ? "The microphone did not answer. Is one connected, and allowed?" : take.problem === "silence" ? "Nothing was heard." : take.problemDetail || "That could not be turned into words."}
+                  {listening ? <span>Let go, or press {listenKeys} again, when you are done. Esc throws it away.</span> : null}
+                </p>
                 <div className="g-actions">
-                  {choice.options.map((o) => (
-                    <button
-                      key={o.id}
-                      type="button"
-                      className={o.kind === "other" ? "g-ghost" : "g-primary"}
-                      onClick={() => {
-                        setChoice(null);
-                        if (o.kind === "other") {
-                          setQuery("");
-                          (document.querySelector(".ck-composer textarea") as HTMLTextAreaElement | null)?.focus();
-                          setNote("Say it in your own words.");
-                          return;
-                        }
-                        if (o.kind === "web") return void webApp(o.id, false);
-                        if (o.kind === "install") return void getApp(o.id);
-                        onSend(o.say);
-                      }}
-                    >
-                      {o.label}
+                  {listening ? (
+                    <button type="button" className="g-primary" onClick={take.stop}>
+                      Done
                     </button>
-                  ))}
+                  ) : null}
+                  {take.problem && take.canRetry ? (
+                    <button type="button" className="g-primary" onClick={() => void take.retry()}>
+                      Try again
+                    </button>
+                  ) : null}
+                  {take.status !== "transcribing" ? (
+                    <button type="button" className="g-ghost" onClick={listening ? take.cancel : take.clearProblem}>
+                      {listening ? "Cancel" : "Close"}
+                    </button>
+                  ) : null}
                 </div>
               </div>
             ) : null}
@@ -1105,6 +1028,20 @@ function App() {
 
             {panel === "apps" ? <Apps {...appActions} /> : null}
 
+            {panel === "keys" ? <Keys onTrouble={setNote} /> : null}
+            {panel === "setup" ? (
+              <Setup
+                onTrouble={setNote}
+                onSpeech={() => setPanel("speech")}
+                onDone={(r) => {
+                  // The download shows itself on its own page, the build on its card.
+                  setPanel(r.speech ? "speech" : null);
+                  loadInfo();
+                }}
+              />
+            ) : null}
+            {panel === "speech" && speech ? <Speech view={speech} onView={setSpeech} onTrouble={setNote} /> : null}
+
             {panel === "help" ? (
               <dl className="g-help">
                 {HELP.filter((h) => !h.model || model.name !== "none").map((h) => (
@@ -1230,16 +1167,12 @@ function App() {
               </p>
             ) : null}
 
-            {fresh && quiet && !offer ? (
-              <p className="g-hint-line">
-                {shortcuts.type} to type. {shortcuts.listen} to speak.
-              </p>
-            ) : null}
+            {fresh && quiet && !offer && listenKeys ? <p className="g-keys">{listenKeys.replaceAll("+", " + ")} to speak instead.</p> : null}
 
             {quiet && !offer && !chat ? (
               <p className="g-try">
                 <span>Try</span>
-                {[...hints, ...EXAMPLES.filter((t) => !hints.includes(t))].slice(0, 4).map((t) => (
+                {EXAMPLES.map((t) => (
                   <button key={t} type="button" className="g-say" onClick={() => onSend(t)}>
                     {t}
                   </button>

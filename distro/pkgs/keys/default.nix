@@ -47,7 +47,6 @@ stdenvNoCC.mkDerivation {
     resolved = json.load(open(resolved_path))
     execs = {
       "virgil": f"{out}/bin/tlonix-keys run virgil",
-      "virgilSpeak": f"{out}/bin/tlonix-keys run virgilSpeak",
       "sheet": f"{out}/bin/tlonix-keys show",
       "terminal": f"{out}/bin/tlonix-keys run terminal",
       "browser": f"{out}/bin/tlonix-keys run browser",
@@ -59,7 +58,7 @@ stdenvNoCC.mkDerivation {
     }
     for name, meta in scheme["actions"].items():
       key = resolved.get(name, meta["key"])
-      if not key:
+      if not key or "desktop" not in meta: # Virgil's KWin script holds the others
         continue
       body = f"""[Desktop Entry]
     Type=Application

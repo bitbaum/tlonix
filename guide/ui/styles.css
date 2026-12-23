@@ -96,7 +96,7 @@ button { font: inherit; color: inherit; }
 
 /* One line: the mark, and where you say it. */
 .g-bar { display: flex; align-items: center; gap: 0.2rem; padding: 0.35rem 0.5rem 0.35rem 1.05rem; }
-.g-bar > :not(.g-mark):not(.g-popout):not(.g-stop) { flex: 1; min-width: 0; }
+.g-bar > :not(.g-mark):not(.g-popout) { flex: 1; min-width: 0; }
 /* The quick window moves by its mark. */
 html[data-mode="popup"] .g-mark { cursor: grab; }
 html[data-mode="popup"] .g-mark:active { cursor: grabbing; }
@@ -104,13 +104,6 @@ html[data-mode="popup"] .g-mark:active { cursor: grabbing; }
 .g-popout { flex: none; display: grid; place-items: center; width: 2rem; height: 2rem; padding: 0; border: 0; border-radius: var(--radius-pill); background: transparent; color: var(--color-text-ghost); cursor: pointer; transition: color 0.3s var(--ease), background 0.3s var(--ease); }
 .g-popout svg { width: 1.05rem; height: 1.05rem; }
 .g-popout:hover, .g-popout:focus-visible { color: var(--color-accent); background: var(--color-accent-soft); outline: none; }
-.g-stop { flex: none; border: 1px solid var(--color-line-strong); background: transparent; color: var(--color-text); border-radius: var(--radius-pill); padding: 0.2rem 0.75rem; cursor: pointer; }
-.g-stop:hover, .g-stop:focus-visible { border-color: var(--color-accent-line); color: var(--color-accent); outline: none; }
-.g-phase { margin: 0; display: flex; align-items: center; gap: 0.7rem; color: var(--color-text-muted); font-size: 0.92rem; }
-.g-phase.listening { color: var(--color-accent); }
-.g-level { display: block; width: 4.5rem; height: 4px; border-radius: 4px; background: var(--color-accent); transform-origin: left center; }
-.g-ask p { margin: 0 0 0.6rem; }
-.g-hint-line { margin: 0; color: var(--color-text-faint); font-size: 0.88rem; }
 
 /* Virgil as an app window: the card is the whole window, the desktop draws
    the frame, and the conversation takes the height it is given. */
@@ -334,7 +327,7 @@ html[data-mode="app"] .g-body { flex: 1 1 auto; }
 .g-app-who a { color: var(--color-text-muted); text-decoration: underline; text-decoration-color: var(--color-line-strong); text-underline-offset: 2px; }
 .g-app-who a:hover { color: var(--color-accent); }
 .g-app-why { font-size: 0.84rem; font-style: italic; color: var(--color-text-muted); line-height: 1.4; }
-.g-app-do { flex: none; display: flex; align-items: center; gap: 0.7rem; padding-top: 0.1rem; }
+.g-app > .g-app-do { flex: none; display: flex; flex-direction: row; align-items: center; gap: 0.7rem; padding-top: 0.1rem; }
 .g-apps nav { display: flex; flex-wrap: wrap; gap: 0 1.1rem; margin: 0 0 0.6rem; font-size: 0.88rem; }
 .g-apps nav .g-say { text-decoration: none; color: var(--color-text-faint); }
 .g-apps nav .g-say[aria-pressed="true"] { color: var(--color-accent); }
@@ -407,3 +400,34 @@ html[data-mode="popup"] .g-welcome { display: none; }
 .ck-model-chip.g-model:hover, .ck-model-chip.g-model:focus-visible { border-color: var(--color-line-strong); color: var(--color-text); }
 .ck-model-sheet .ck-model-label, .ck-model-sheet legend { letter-spacing: 0; text-transform: none; font-size: 0.875rem; }
 .ck-model-sheet .ck-model-id { font-size: 0.9375rem; }
+
+/* How Virgil hears (ui/speech.tsx). */
+.g-speech > .g-quiet { margin: 0 0 0.6rem; }
+.g-speech progress { width: 100%; height: 4px; margin: 0.35rem 0 0.2rem; border: 0; border-radius: var(--radius-pill); overflow: hidden; background: var(--color-line-strong); accent-color: var(--color-accent); }
+.g-speech progress::-webkit-progress-bar { background: var(--color-line-strong); }
+.g-speech progress::-webkit-progress-value { background: var(--color-accent); transition: width 0.35s var(--ease); }
+.g-speech .g-app-do button:disabled { opacity: 0.45; cursor: default; }
+
+/* Speaking with the keys: what is happening to what is said. */
+.g-take { display: flex; align-items: center; gap: 1rem; }
+.g-take p { flex: 1; margin: 0; }
+.g-take p.listening { color: var(--color-accent); }
+.g-take p span { display: block; color: var(--color-text-muted); font-size: 0.88rem; }
+.g-keys { margin: 0; color: var(--color-text-faint); font-size: 0.88rem; }
+
+/* What suits this computer: a tick, what it does, and why here. */
+.g-setup { display: grid; gap: 0.75rem; }
+.g-setup > p { margin: 0; }
+.g-fit { display: flex; align-items: flex-start; gap: 0.8rem; padding-top: 0.75rem; border-top: 1px solid var(--color-line); }
+.g-fit input { flex: none; width: 1.15rem; height: 1.15rem; margin: 0.15rem 0 0; accent-color: var(--color-accent); }
+.g-fit > span { flex: 1; }
+.g-fit > span > span { display: block; color: var(--color-text-muted); font-size: 0.92rem; }
+.g-setup .g-actions { align-items: center; }
+
+/* The keys: what it does, and what to press. */
+.g-keylist { display: grid; gap: 1.1rem; }
+.g-keylist dl { margin: 0; }
+.g-keylist dl > div { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.35rem 0; border-top: 1px solid var(--color-line); }
+.g-keylist dd { margin: 0; display: flex; flex: none; gap: 0.3rem; }
+.g-keylist kbd { font: inherit; font-size: 0.82rem; padding: 0.1rem 0.5rem; border: 1px solid var(--color-line-strong); border-radius: 6px; color: var(--color-text); }
+html[data-mode="app"] .g-keylist { grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr)); }
