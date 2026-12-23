@@ -31,7 +31,7 @@
 
 import { execFile, spawn } from "node:child_process";
 import { createHash, randomUUID } from "node:crypto";
-import { access, cp, mkdir, readdir, readFile, readlink, rm, writeFile, constants } from "node:fs/promises";
+import { access, chmod, cp, mkdir, readdir, readFile, readlink, rm, stat, writeFile, constants } from "node:fs/promises";
 import { dirname, join, relative } from "node:path";
 import { validate } from "./catalogue.mjs";
 import { applyEdits, diffLines, riskOf, safePath } from "./flake.mjs";
@@ -63,6 +63,20 @@ function exec(cmd, args, opts = {}) {
 }
 
 const readOr = (f, fallback) => readFile(f, "utf8").catch((e) => (e.code === "ENOENT" ? fallback : Promise.reject(e)));
+
+/** A copy of a root-owned flake keeps the source modes; Nix store files are 444. Make the copy writable so the edit can be written. */
+async function makeWritable(dir) {
+  const here = await stat(dir);
+  await chmod(dir, here.mode | 0o700);
+  for (const e of await readdir(dir, { withFileTypes: true })) {
+    const p = join(dir, e.name);
+    if (e.isDirectory()) await makeWritable(p);
+    else {
+      const st = await stat(p);
+      await chmod(p, st.mode | 0o200);
+    }
+  }
+}
 
 /**
  * The root-run part of an approval for a root-owned flake: check the staged
@@ -385,6 +399,7 @@ export class SystemChanges {
       p.stage = join(this.workDir, `stage-${id.slice(0, 8)}`);
       await rm(p.stage, { recursive: true, force: true });
       await cp(this.flakeDir, p.stage, { recursive: true, filter: (src) => !/\/(result|\.git)$/.test(src) });
+      await makeWritable(p.stage);
       for (const f of p.files) {
         await mkdir(dirname(join(p.stage, f.rel)), { recursive: true });
         await writeFile(join(p.stage, f.rel), f.after);

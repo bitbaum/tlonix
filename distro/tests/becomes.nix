@@ -154,13 +154,16 @@ in
         print(proposed)
         import json
         pid = json.loads(proposed)["id"]
-        open("/tmp/proposal-id", "w").write(pid + "\n")
-        fresh.succeed("chmod 644 /tmp/proposal-id")
+        # Write the id inside the machine: the test driver's /tmp is not the guest's.
+        fresh.succeed("printf '%s\\n' " + pid + " > /tmp/proposal-id && chmod 644 /tmp/proposal-id")
         # Build runs in the background after propose.
         fresh.wait_until_succeeds(
-            "${asAlice "tlonix-guide proposals"} | grep -q '\"status\":\"built\"'",
+            "${asAlice "tlonix-guide proposals"} | grep -Eq '\"status\":\"(built|failed)\"'",
             timeout=900,
         )
+        proposals = fresh.succeed("${asAlice "tlonix-guide proposals"}")
+        print(proposals)
+        assert '"status":"built"' in proposals, proposals
         # Built, not switched: the running system is still Lisbon.
         assert fresh.succeed("timedatectl show -p Timezone --value").strip() == "Europe/Lisbon"
         fresh.succeed("${asAlice "tlonix-guide approve $(cat /tmp/proposal-id)"}")

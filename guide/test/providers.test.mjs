@@ -233,6 +233,48 @@ test("per user: Keep writes ~/.config/tlonix/settings.json and a history line, a
   assert.match((await st.recent())[0].text, /^Undo: Text size 13 pt → 10 pt/);
 });
 
+test("a staged copy of a read-only flake can still be edited for the build", async () => {
+  const dir = mkdtempSync(join(tmpdir(), "guide-ro-flake-"));
+  const flake = join(dir, "flake");
+  const bin = join(dir, "bin");
+  mkdirSync(flake);
+  mkdirSync(bin);
+  writeFileSync(join(flake, "flake.nix"), "{ outputs = _: { }; }\n");
+  writeFileSync(join(flake, "configuration.nix"), "{\n  time.timeZone = \"Europe/Lisbon\";\n}\n");
+  chmodSync(join(flake, "configuration.nix"), 0o444);
+  chmodSync(join(flake, "flake.nix"), 0o444);
+  chmodSync(flake, 0o555);
+  writeFileSync(
+    join(bin, "nix"),
+    `#!/bin/sh
+if [ "$1" = build ]; then
+  while [ $# -gt 0 ]; do [ "$1" = --out-link ] && out="$2"; shift; done
+  ln -sfn /nix/store/00000000000000000000000000000000-system "$out"; echo /nix/store/x; exit 0
+fi
+exit 0
+`,
+  );
+  chmodSync(join(bin, "nix"), 0o755);
+  writeFileSync(join(bin, "timedatectl"), "#!/bin/sh\necho Europe/Lisbon\necho Europe/Madrid\n");
+  chmodSync(join(bin, "timedatectl"), 0o755);
+  const pathWas = process.env.PATH;
+  process.env.PATH = `${bin}:${pathWas}`;
+  try {
+    const cat = loadCatalogue();
+    const state = new State({ catalogue: cat, settingsFile: join(dir, "unused.json") });
+    const sys = new SystemChanges({ state, flakeDir: flake, host: "tlonix", workDir: join(dir, "work") });
+    const p = await sys.propose({ kind: "timezone", value: "Europe/Madrid" });
+    const built = await sys.build(p.id);
+    assert.equal(built.status, "built", built.progress);
+    const staged = join(dir, "work", `stage-${p.id.slice(0, 8)}`, "configuration.nix");
+    assert.match(readFileSync(staged, "utf8"), /Europe\/Madrid/);
+    assert.equal(readFileSync(join(flake, "configuration.nix"), "utf8"), "{\n  time.timeZone = \"Europe/Lisbon\";\n}\n");
+  } finally {
+    process.env.PATH = pathWas;
+    chmodSync(flake, 0o755);
+  }
+});
+
 test("system settings: only into a flake that reads the file, and the local model as one typed edit", async () => {
   const flake = mkdtempSync(join(tmpdir(), "guide-flake-"));
   writeFileSync(join(flake, "flake.nix"), "{ outputs = _: { }; }\n");
