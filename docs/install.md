@@ -49,7 +49,7 @@ installing.
 
 ### 1. Download
 
-The image is one file of about 4.4 GiB:
+The image is one file of about 4.3 GiB (4.6 GB):
 [tlonix-0.2.0-preview-x86_64.iso](https://pub-8a40384eee3f4cf596e08b8fb93d57c9.r2.dev/v0.2.0-preview/tlonix-0.2.0-preview-x86_64.iso), with its checksum
 [tlonix-0.2.0-preview-x86_64.iso.sha256](https://pub-8a40384eee3f4cf596e08b8fb93d57c9.r2.dev/v0.2.0-preview/tlonix-0.2.0-preview-x86_64.iso.sha256). Download both into
 one folder.
