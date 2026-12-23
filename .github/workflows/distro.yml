@@ -30,8 +30,10 @@ on:
       - "distro/**"
       - "guide/**"
       - "music/**"
+      # the Listening Room is this page, in a window
       - "site/music.html"
       - "site/js/music*.js"
+      - "site/js/vendor/soundkit.js"
       - "flake.nix"
       - "flake.lock"
       - ".github/workflows/distro.yml"
@@ -42,8 +44,10 @@ on:
       - "distro/**"
       - "guide/**"
       - "music/**"
+      # the Listening Room is this page, in a window
       - "site/music.html"
       - "site/js/music*.js"
+      - "site/js/vendor/soundkit.js"
       - "flake.nix"
       - "flake.lock"
       - ".github/workflows/distro.yml"
@@ -102,7 +106,7 @@ jobs:
           [ "$size" -lt 8000000 ] || { echo "Over 8 MB: leave what the system does not need out of it (.gitattributes)"; exit 1; }
           mkdir "$RUNNER_TEMP/archive"
           tar xzf "$RUNNER_TEMP/archive.tgz" -C "$RUNNER_TEMP/archive"
-          for package in sky look guide; do
+          for package in sky look guide music; do
             here="$(nix eval --raw ".#$package.outPath")"
             there="$(nix eval --raw "path:$RUNNER_TEMP/archive#$package.outPath")"
             echo "$package: $here"
@@ -110,7 +114,7 @@ jobs:
           done
 
       - name: Build the wallpaper, its archive, the installer and the look
-        run: nix build .#sky .#sky-plasmoid .#install-sky .#look --no-link --print-out-paths -L
+        run: nix build .#sky .#sky-plasmoid .#install-sky .#look .#music --no-link --print-out-paths -L
 
       - name: Check the installer, the sun, the options, the ledger and the drawing
         run: |
