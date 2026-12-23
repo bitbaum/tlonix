@@ -1,8 +1,9 @@
 # What a computer running Tlonix downloads is GitHub's archive of this
 # repository (`github:bitbaum/tlonix`), at every update. The website's music
 # and pictures made that 204 MB, for about 2 MB of system. Left out of the
-# archive here; a clone still has everything. The system uses one thing from
-# the website: the Worlds' small preview pictures (guide/nix/package.nix).
+# archive here; a clone still has everything. The system uses two things from
+# the website: the Worlds' small preview pictures (guide/nix/package.nix) and
+# the music page (below).
 # Checked by "What a computer downloads" in .github/workflows/distro.yml.
 /site/* export-ignore
 /site/worlds -export-ignore
@@ -10,3 +11,31 @@
 /site/worlds/*/ -export-ignore
 /site/worlds/*/* export-ignore
 /site/worlds/*/preview.jpg -export-ignore
+# The Listening Room's window shows the website's own music page from this
+# computer (music/nix/package.nix names the files). Not the recordings.
+/site/music.html -export-ignore
+/site/listen.webmanifest -export-ignore
+/site/brand.js -export-ignore
+/site/style.css -export-ignore
+/site/css -export-ignore
+/site/fonts -export-ignore
+/site/js -export-ignore
+/site/img -export-ignore
+/site/img/* export-ignore
+/site/img/brand -export-ignore
+/site/data -export-ignore
+/site/data/* export-ignore
+/site/data/music.json -export-ignore
+/site/data/music-sound.json -export-ignore
+/site/data/stars.bin -export-ignore
+/site/data/cities.json -export-ignore
+/site/de -export-ignore
+/site/es -export-ignore
+/site/fr -export-ignore
+/site/pt-BR -export-ignore
+/site/de/* export-ignore
+/site/es/* export-ignore
+/site/fr/* export-ignore
+/site/pt-BR/* export-ignore
+/site/*/music.html -export-ignore
+/site/*/messages.js -export-ignore
