@@ -8,6 +8,10 @@
 //                               onEvent({type:"tool", name, input}) per tool call
 //   stop()                      stop the current answer
 //
+// opts.recall(blank) gives what the model has not heard and should: blank is
+// true when it knows nothing of this conversation (a new session). ok answers
+// name the `model` that wrote them.
+//
 // Tools are executed by the guide service (model/tools.mjs), never by the
 // provider itself, and the service checks every reply against what the tools
 // did (model/honest.mjs), whichever provider answered.
@@ -103,7 +107,7 @@ class Auto {
   }
 }
 
-class Fixed {
+export class Fixed {
   constructor(name, p) {
     this.name = name;
     this.p = p;
@@ -129,10 +133,10 @@ class Fixed {
  */
 export function makeProvider(kind, opts) {
   const log = opts.log || (() => {});
-  const ollama = opts.ollama?.model ? new Ollama({ systemPrompt: opts.systemPrompt, runTool: opts.runTool, log, ...opts.ollama }) : null;
-  const openai = opts.openai?.model ? new OpenAiCompat({ systemPrompt: opts.systemPrompt, runTool: opts.runTool, log, ...opts.openai }) : null;
-  const api = opts.model ? new AnthropicApi({ model: opts.model, systemPrompt: opts.systemPrompt, runTool: opts.runTool, log }) : null;
-  const cli = opts.claude?.command ? new ClaudeCli({ ...opts.claude, model: opts.model, systemPrompt: opts.systemPrompt, log }) : null;
+  const ollama = opts.ollama?.model ? new Ollama({ recall: opts.recall, systemPrompt: opts.systemPrompt, runTool: opts.runTool, log, ...opts.ollama }) : null;
+  const openai = opts.openai?.model ? new OpenAiCompat({ recall: opts.recall, systemPrompt: opts.systemPrompt, runTool: opts.runTool, log, ...opts.openai }) : null;
+  const api = opts.model ? new AnthropicApi({ recall: opts.recall, model: opts.model, systemPrompt: opts.systemPrompt, runTool: opts.runTool, log }) : null;
+  const cli = opts.claude?.command ? new ClaudeCli({ recall: opts.recall, ...opts.claude, model: opts.model, systemPrompt: opts.systemPrompt, log }) : null;
   const none = new NoModel({ offer: Boolean(opts.canOfferLocal) });
   switch (kind) {
     case "auto": {
@@ -153,7 +157,7 @@ export function makeProvider(kind, opts) {
       if (!api) throw new Error("the api-key provider needs a model (TLONIX_GUIDE_MODEL)");
       return new Fixed("api-key", api);
     case "claude-cli":
-      return new Fixed("claude-cli", cli || new ClaudeCli({ command: "claude", systemPrompt: opts.systemPrompt, log }));
+      return new Fixed("claude-cli", cli || new ClaudeCli({ recall: opts.recall, command: "claude", systemPrompt: opts.systemPrompt, log }));
     case "none":
       return new Fixed("none", none);
     default:

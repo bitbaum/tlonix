@@ -72,7 +72,9 @@ export class OpenAiCompat {
     envKey = null,
     log = () => {},
     fetch: f = fetch,
+    recall = () => "",
   }) {
+    this.recall = recall;
     this.model = model;
     this.url = url.replace(/\/$/, "");
     this.system = systemPrompt;
@@ -111,10 +113,11 @@ export class OpenAiCompat {
     let firstToken = null;
     let firstTool = null;
     let said = "";
+    let served = this.model;
     const messages = [
       { role: "system", content: this.system },
       ...this.history.slice(-8),
-      { role: "user", content: openAiContent(text, attachments) },
+      { role: "user", content: openAiContent(this.recall(!this.history.length) + text, attachments) },
     ];
     const tools = TOOLS.map((t) => ({
       type: "function",
@@ -133,6 +136,7 @@ export class OpenAiCompat {
         });
         if (!r.ok) throw new Error(`the provider answered ${r.status}: ${(await r.text()).slice(0, 200)}`);
         const res = await r.json();
+        served = res.model || served;
         const msg = res.choices?.[0]?.message;
         if (!msg) throw new Error("the provider returned an empty response");
         messages.push(msg);
@@ -163,7 +167,7 @@ export class OpenAiCompat {
         }
       }
       this.history.push({ role: "user", content: text }, { role: "assistant", content: said || "Done." });
-      return { ok: true, text: said, firstToken, firstTool, ms: Date.now() - at };
+      return { ok: true, model: served, text: said, firstToken, firstTool, ms: Date.now() - at };
     } catch (e) {
       if (this.ctl.signal.aborted) return { ok: false, stopped: true };
       return { ok: false, error: e.message };

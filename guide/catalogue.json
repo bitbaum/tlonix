@@ -712,6 +712,7 @@
       "name": "Listening Room",
       "group": "sound",
       "keep": false,
+      "action": true,
       "synonyms": ["listening room", "open listening room", "music", "open music", "play music", "tlonix music", "ambient music", "soundtrack", "radio"],
       "i18n": {
         "de": ["musik", "musik offnen", "horraum"],

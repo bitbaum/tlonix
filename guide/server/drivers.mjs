@@ -17,6 +17,7 @@ import { homedir } from "node:os";
 import { join } from "node:path";
 import { call, getProp, setProp, signal, systemBus } from "./dbus.mjs";
 import { BUTTONS, deskScript, restoreScript } from "./desks.mjs";
+import { launch } from "./open.mjs";
 
 export function run(cmd, args, { timeout = 8000, input } = {}) {
   return new Promise((resolve, reject) => {
@@ -812,14 +813,7 @@ const listeningRoom = {
     return null;
   },
   async apply() {
-    await new Promise((resolve, reject) => {
-      const child = spawn("tlonix-music", [], { detached: true, stdio: "ignore" });
-      child.once("error", () => reject(new Error("the Listening Room launcher (tlonix-music) is not installed")));
-      child.once("spawn", () => {
-        child.unref();
-        resolve();
-      });
-    });
+    await launch("tlonix-music", []);
   },
   async restore() {},
 };
