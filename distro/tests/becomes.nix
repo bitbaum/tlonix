@@ -40,6 +40,9 @@ let
     cmd:
     "su - alice -c 'export XDG_RUNTIME_DIR=/run/user/1000; export WAYLAND_DISPLAY=$(systemctl --user show-environment | sed -n s/^WAYLAND_DISPLAY=//p); ${cmd}'";
   overrides = "--override-input nixpkgs path:${nixpkgs.outPath} --override-input tlonix path:${self.outPath}";
+  # Written to the store, then copied in. The test script is Python, so the
+  # lock's JSON cannot be pasted into it.
+  offlineLockFile = builtins.toFile "flake.lock" offlineLock;
   # The same lock the installer writes for a tree that is not a release:
   # path inputs, with the hash and the date the first switch already used.
   # `nix flake lock` records those dates as 1970, and the machine then tries
@@ -191,7 +194,7 @@ in
         assert before_zone == "Europe/Lisbon", before_zone
         # Point the flake at the copies already in the store: the machine has no network.
         # The lock keeps the dates of those copies, so this rebuild is the system already running.
-        fresh.succeed("cat > /etc/nixos/flake.lock <<'EOF'\n${offlineLock}\nEOF")
+        fresh.succeed("cp ${offlineLockFile} /etc/nixos/flake.lock && chmod 644 /etc/nixos/flake.lock")
         same = fresh.succeed(
             "nix build --no-link --print-out-paths /etc/nixos#nixosConfigurations.tlonix.config.system.build.toplevel"
         ).strip()
