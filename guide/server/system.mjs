@@ -418,8 +418,11 @@ export class SystemChanges {
         const child = spawn("nix", ["build", "--print-out-paths", "--out-link", out, ref, "--log-format", "bar-with-logs"], { cwd: this.workDir });
         p.child = child;
         let tail = "";
+        let logText = "";
         const onData = (b) => {
-          tail = (tail + b.toString()).slice(-4000);
+          const chunk = b.toString();
+          logText += chunk;
+          tail = (tail + chunk).slice(-4000);
           const lines = tail.split(/[\r\n]/).map((l) => l.replace(/\x1b\[[0-9;]*[A-Za-z]/g, "").trim()).filter(Boolean);
           const last = lines.at(-1);
           if (last && last !== p.progress) {
@@ -432,9 +435,19 @@ export class SystemChanges {
         child.on("error", reject);
         child.on("close", (code) => {
           p.child = null;
+          p.buildLog = logText;
           if (p.cancelled) reject(Object.assign(new Error("stopped"), { stopped: true }));
           else if (code === 0) resolve();
-          else reject(new Error(tail.split("\n").filter((l) => /error/i.test(l)).slice(-4).join("\n") || `build failed (${code})`));
+          else {
+            // The last lines are only "Cannot build …". The reason is earlier.
+            const why = logText
+              .split("\n")
+              .map((l) => l.replace(/\x1b\[[0-9;]*[A-Za-z]/g, "").trim())
+              .filter((l) => /error|failed|unable|No space|cannot/i.test(l))
+              .slice(-12)
+              .join("\n");
+            reject(new Error(why || `build failed (${code})`));
+          }
         });
       });
       p.storePath = await readlink(out);
@@ -448,12 +461,13 @@ export class SystemChanges {
       p.progress = "Built. Nothing has changed yet.";
     } catch (e) {
       await this.putBack(p);
+      if (p.buildLog) await writeFile(join(this.workDir, `build-${id.slice(0, 8)}.log`), p.buildLog).catch(() => {});
       if (e.stopped || p.cancelled) {
         p.status = "cancelled";
         p.progress = "Stopped. Nothing changed.";
       } else {
         p.status = "failed";
-        p.progress = `The build failed, so nothing changed. ${e.message}`.slice(0, 600);
+        p.progress = `The build failed, so nothing changed. ${e.message}`.slice(0, 1200);
       }
     }
     this.emit(p);

@@ -40,6 +40,49 @@ let
     cmd:
     "su - alice -c 'export XDG_RUNTIME_DIR=/run/user/1000; export WAYLAND_DISPLAY=$(systemctl --user show-environment | sed -n s/^WAYLAND_DISPLAY=//p); ${cmd}'";
   overrides = "--override-input nixpkgs path:${nixpkgs.outPath} --override-input tlonix path:${self.outPath}";
+  # The same lock the installer writes for a tree that is not a release:
+  # path inputs, with the hash and the date the first switch already used.
+  # `nix flake lock` records those dates as 1970, and the machine then tries
+  # to rebuild the world, which it cannot do without a network.
+  offlineLock = builtins.toJSON {
+    version = 7;
+    root = "root";
+    nodes = {
+      root.inputs = {
+        nixpkgs = "nixpkgs";
+        tlonix = "tlonix";
+      };
+      nixpkgs = {
+        locked = {
+          type = "path";
+          path = nixpkgs.outPath;
+          inherit (nixpkgs) narHash;
+          lastModified = nixpkgs.lastModified or 0;
+        };
+        original = {
+          type = "github";
+          owner = "NixOS";
+          repo = "nixpkgs";
+          ref = "nixos-26.11";
+        };
+      };
+      tlonix = {
+        inputs.nixpkgs = [ "nixpkgs" ];
+        locked = {
+          type = "path";
+          path = self.outPath;
+          inherit (self) narHash;
+          lastModified = self.lastModified or 0;
+        };
+        original = {
+          type = "github";
+          owner = "bitbaum";
+          repo = "tlonix";
+          ref = "stable";
+        };
+      };
+    };
+  };
 in
 {
   name = "tlonix-becomes";
@@ -147,9 +190,12 @@ in
         before_zone = fresh.succeed("timedatectl show -p Timezone --value").strip()
         assert before_zone == "Europe/Lisbon", before_zone
         # Point the flake at the copies already in the store: the machine has no network.
-        fresh.succeed(
-            "cd /etc/nixos && nix flake lock --override-input nixpkgs path:${nixpkgs.outPath} --override-input tlonix path:${self.outPath}"
-        )
+        # The lock keeps the dates of those copies, so this rebuild is the system already running.
+        fresh.succeed("cat > /etc/nixos/flake.lock <<'EOF'\n${offlineLock}\nEOF")
+        same = fresh.succeed(
+            "nix build --no-link --print-out-paths /etc/nixos#nixosConfigurations.tlonix.config.system.build.toplevel"
+        ).strip()
+        assert same == fresh.succeed("readlink -f /run/current-system").strip(), same
         proposed = fresh.succeed("${asAlice "tlonix-guide propose timezone Europe/Madrid"}")
         print(proposed)
         import json
@@ -163,6 +209,8 @@ in
         )
         proposals = fresh.succeed("${asAlice "tlonix-guide proposals"}")
         print(proposals)
+        if '"status":"built"' not in proposals:
+            print(fresh.succeed("cat /home/alice/.local/state/tlonix-guide/builds/build-*.log"))
         assert '"status":"built"' in proposals, proposals
         # Built, not switched: the running system is still Lisbon.
         assert fresh.succeed("timedatectl show -p Timezone --value").strip() == "Europe/Lisbon"

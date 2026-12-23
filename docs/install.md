@@ -2,7 +2,7 @@
 
 created_date: 2026-12-18
 last_modified_date: 2026-12-23
-last_modified_summary: Eleven Worlds, the MIT licence, 58 settings, kept desktop settings in the flake, and which model providers the tests actually run.
+last_modified_summary: The becomes test locks the offline flake before Virgil builds a time-zone change.
 
 There are two ways to get Tlonix, and this page gives both, with the exact
 commands, how to check each thing it claims, and how to undo it.
@@ -602,7 +602,9 @@ System Settings, and Tlonix leaves your choice alone.
 - The three commands that turn a NixOS into Tlonix, and the rollback: by the
   test called `becomes`, which starts a plain NixOS in a virtual machine and
   types them. The machine has no network, so the template and the packages
-  are read from copies inside it instead of from GitHub.
+  are read from copies inside it instead of from GitHub. The same test then
+  has Virgil build a time-zone change from those copies, and switch only
+  after the password.
 - The commands under "Check it", the trusted-users and unit-files checks,
   `tlonix-look --leave` and `tlonix-look --join`: by the test called
   `desktop`, as an ordinary user on a Tlonix machine.
