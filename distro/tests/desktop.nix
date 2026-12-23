@@ -75,6 +75,19 @@
         esac
       '';
 
+      # A program that plays, as the desktop sees one, without sound; it writes down what it is told.
+      environment.etc."tlonix-test/player".source = pkgs.writers.writePython3 "player" { libraries = [ pkgs.python3Packages.dbus-next ]; doCheck = false; } (builtins.readFile ./player.py);
+
+      # Opens the small window of what plays, as a shortcut given to it would.
+      environment.etc."tlonix-test/open-playing.sh".text = ''
+        id=$(busctl --user call org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell evaluateScript s \
+          'panels().forEach(function(p){p.widgets().forEach(function(w){if(w.type==="com.tlonix.playing"){w.globalShortcut="Meta+Shift+M";print(w.id)}})})' | grep -oE '[0-9]+' | head -1)
+        keys="busctl --user call org.kde.kglobalaccel /component/plasmashell org.kde.kglobalaccel.Component"
+        for _ in $(seq 20); do $keys shortcutNames | grep -q "\"activate widget $id\"" && break; sleep 0.5; done
+        sleep 1
+        $keys invokeShortcut s "activate widget $id"
+      '';
+
       environment.etc."tlonix-test/two-screens.sh".text = ''
         # With a home and a session of its own, beside alice's.
         export HOME=$(mktemp -d) XDG_RUNTIME_DIR=$(mktemp -d) WAYLAND_DISPLAY=two-screens QT_QPA_PLATFORM=wayland QT_FORCE_STDERR_LOGGING=1
@@ -361,7 +374,7 @@
           machine.succeed("${asAlice "systemctl --user stop music"}")
           machine.wait_until_fails("pgrep -u alice -f '[m]usic-shell.py'", timeout=30)
           # The launcher and the notices are Tlonix's own, and Plasma's are not beside them.
-          for widget in ["com.tlonix.launcher", "com.tlonix.notices"]:
+          for widget in ["com.tlonix.launcher", "com.tlonix.notices", "com.tlonix.playing"]:
               machine.succeed(f"grep -q '^plugin={widget}$' {applets}")
           for widget in ["kickoff", "notifications"]:
               machine.fail(f"grep -q '^plugin=org.kde.plasma.{widget}$' {applets}")
@@ -449,6 +462,27 @@
           machine.succeed(f"(sleep 2; echo mouseto {913 / 1280:.4f} {139 / 800:.4f}; sleep 1; echo click left; sleep 1) | dotool >/dev/null 2>&1")
           machine.wait_until_succeeds("grep -qx look /tmp/notice-updates", timeout=20)
 
+      with subtest("what plays is in the bar, and answers the hand there; nothing plays, nothing is there"):
+          machine.screenshot("playing-nothing")
+          machine.succeed("${asAlice "systemd-run --user --collect --unit=player /etc/tlonix-test/player /tmp/player-heard"}")
+          machine.sleep(6)
+          machine.screenshot("playing-bar")
+          # Plasma's own control for the same did not come beside it.
+          machine.fail(f"grep -q '^plugin=org.kde.plasma.mediacontroller$' {applets}")
+          machine.succeed("${asAlice "sh /etc/tlonix-test/open-playing.sh"}")
+          machine.sleep(5)
+          machine.screenshot("playing-open")
+          machine.send_key("spc")
+          machine.wait_until_succeeds("grep -qx PlayPause /tmp/player-heard", timeout=20)
+          machine.send_key("right")
+          machine.wait_until_succeeds("grep -qx Next /tmp/player-heard", timeout=20)
+          machine.sleep(2)
+          machine.screenshot("playing-paused-next")
+          machine.send_key("esc")
+          machine.succeed("${asAlice "systemctl --user stop player"}")
+          machine.sleep(3)
+          machine.screenshot("playing-gone")
+
       with subtest("the on-screen displays: the volume, too loud, the light, and a word"):
           for name, call in [("volume", "volumeChanged i 62"), ("volume-loud", "volumeChanged ii 130 150"), ("brightness", "brightnessChanged i 35"), ("words", "showText ss input-keyboard Deutsch")]:
               machine.succeed("${asAlice "busctl --user call org.kde.plasmashell /org/kde/osdService org.kde.osdService CALL"}".replace("CALL", call))
@@ -457,7 +491,7 @@
               machine.sleep(3)
           # Plasma looked in Tlonix's folder first, and all of it loaded.
           machine.succeed("tr '\\0' '\\n' </proc/$(pgrep -u alice plasmashell | head -1)/environ | grep -q '^QML2_IMPORT_PATH=.*/lib/tlonix-osd:'")
-          wrong = machine.succeed("journalctl -b --no-pager | grep -E '(com.tlonix.(launcher|notices|shell)|tlonix-osd).*(is not a type|is not installed|Cannot assign|Unable to assign|ReferenceError|TypeError)' || true")
+          wrong = machine.succeed("journalctl -b --no-pager | grep -E '(com.tlonix.(launcher|notices|playing|shell)|tlonix-osd).*(is not a type|is not installed|Cannot assign|Unable to assign|ReferenceError|TypeError)' || true")
           assert wrong.strip() == "", wrong
 
       with subtest("with no graphics card the look is Still, and what that costs (printed, not judged)"):
