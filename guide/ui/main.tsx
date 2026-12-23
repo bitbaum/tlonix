@@ -6,7 +6,7 @@
 
 import { StrictMode, useCallback, useEffect, useMemo, useRef, useState, type MouseEvent } from "react";
 import { createRoot } from "react-dom/client";
-import { ChatHistory, ChatThread, Composer, DEFAULT_CHAT_APP_LABELS, ModelChip, ModelSheet, useDictation, type ChatMessageData, type ThinkingStep } from "@bitbaum/chatkit/react";
+import { ChatHistory, ChatThread, Composer, DEFAULT_CHAT_APP_LABELS, ModelChip, useDictation, type ChatMessageData, type ThinkingStep } from "@bitbaum/chatkit/react";
 import { newId, type ConversationSummary } from "@bitbaum/chatkit";
 import type { Attachment } from "@bitbaum/chatkit";
 import "@bitbaum/chatkit/styles.css";
@@ -18,12 +18,13 @@ import { api, stream, transcribe } from "./api";
 import { Desks } from "./desks";
 import { AppRow, Apps } from "./apps";
 import { Keys } from "./keys";
+import { modelName, Models as ModelsPage } from "./models";
 import { Setup } from "./setup";
 import { Speech } from "./speech";
 import { Control, fmt } from "./controls";
 import { NowPlaying } from "./playing";
 import { PlaceView } from "./place";
-import type { Models, Playing, Place, App, Card, CardItem, Mood, Offer, Option, Proposal, Recent, Setting, SpeechView, Value } from "./types";
+import type { Models, Playing, Place, App, Card, CardItem, Mood, Offer, Option, Proposal, Recent, Setting, SpeechView, ThinkView, Value } from "./types";
 
 // Six Worlds a day, a different six tomorrow: the picker stays small however
 // many Worlds there are.
@@ -109,16 +110,8 @@ function stepFor(name: string, input: any): ThinkingStep {
   }
 }
 
-const PROVIDER: Record<string, string> = { ollama: "a model on this computer", "openai-compat": "your model", "api-key": "your Anthropic key", "claude-cli": "your Claude Code" };
+const PROVIDER: Record<string, string> = { ollama: "a model on this computer", "openai-compat": "your model", local: "a model on this computer", "api-key": "your Anthropic key", "claude-cli": "your Claude Code" };
 const EXAMPLES = ["bigger text", "play some jazz", "why is it slow?"];
-// What the choices of model are called, and what tells them apart.
-const MODEL_NAMES: Record<string, string> = { "claude:haiku": "Claude Haiku: quickest", "claude:sonnet": "Claude Sonnet: a balance", "claude:opus": "Claude Opus: thinks hardest" };
-/** "claude-haiku-4-5-20251001" is Haiku 4.5; other companies' ids are said without the lab. */
-const modelName = (id: string) => {
-  const m = /^claude-([a-z]+)-(\d+)(?:-(\d{1,2}))?(?:-\d{6,})?$/.exec(id);
-  if (m) return `${m[1]![0]!.toUpperCase()}${m[1]!.slice(1)} ${m[2]}${m[3] ? `.${m[3]}` : ""}`;
-  return MODEL_NAMES[id]?.split(":")[0] ?? id.split("/").at(-1)!;
-};
 const CHAT_LABELS = { ...DEFAULT_CHAT_APP_LABELS, noChats: "Nothing yet. What you say to Virgil is kept here, on this computer." };
 const NOBODY: ReadonlySet<string> = new Set();
 // What a person can ask for, in their words. The first row needs no model.
@@ -128,7 +121,8 @@ const HELP: { what: string; say: string[]; model: boolean }[] = [
   { what: "Get an app", say: ["apps", "whatsapp", "I need something to edit photos"], model: false },
   { what: "Fix something", say: ["why is it slow?", "the sound does not work"], model: true },
   { what: "Ask about this computer", say: ["what is filling the disk?", "what changed lately?"], model: true },
-  { what: "Speak, or use the keys", say: ["microphone", "keys"], model: false },
+  { what: "Choose what Virgil thinks and hears with", say: ["models", "microphone"], model: false },
+  { what: "Speak, or use the keys", say: ["keys"], model: false },
   { what: "Go back", say: ["undo the last change", "recent"], model: true },
 ];
 // The Tlonix mark (site/img/brand/mark.svg), drawn here so it takes the accent.
@@ -160,7 +154,7 @@ function App() {
   const undoLast = useRef<() => void>(() => {});
   const cancelTake = useRef<() => boolean>(() => false);
   const [fresh, setFresh] = useState(false);
-  const [model, setModel] = useState<{ name: string; canTurnOnLocal: boolean }>({ name: "none", canTurnOnLocal: false });
+  const [model, setModel] = useState<{ name: string }>({ name: "none" });
   const [offered, setOffered] = useState(false);
   const [note, setNote] = useState<string | null>(null);
   const [offers, setOffers] = useState<Offer[]>([]);
@@ -168,13 +162,13 @@ function App() {
   // The apps Virgil looked up while answering, shown under his answer as
   // choices with Get, Add and Ask, so a wish for an app ends in a choice.
   const [appChoices, setAppChoices] = useState<App[]>([]);
-  const [panel, setPanel] = useState<null | "worlds" | "desktop" | "recent" | "help" | "apps" | "chats" | "speech" | "setup" | "keys">(null);
+  const [panel, setPanel] = useState<null | "worlds" | "desktop" | "recent" | "help" | "apps" | "chats" | "speech" | "setup" | "keys" | "models">(null);
   // This conversation, and the ones before it (kept by the service, on this computer).
   const chatId = useRef(newId("c"));
   const [chats, setChats] = useState<{ list: ConversationSummary[]; state: "loading" | "ready" | "error" }>({ list: [], state: "loading" });
   const [playing, setPlaying] = useState<Playing>({ playing: false });
   const [models, setModels] = useState<Models | null>(null);
-  const [picking, setPicking] = useState(false);
+  const [thinking, setThinking] = useState<ThinkView | null>(null);
   // Where a setting lives, shown beside the conversation (place.tsx): the
   // setting it is about. Virgil's changes open it, and so do the person's.
   const [places, setPlaces] = useState<Place[]>([]);
@@ -240,7 +234,7 @@ function App() {
   }, []);
 
   const loadInfo = useCallback(() => {
-    api<{ settings: Setting[]; places: Place[]; moods: Mood[]; speech: SpeechView; listenShortcut: string; welcome: boolean; model: string; models: Models; playing: Playing; canTurnOnLocal: boolean }>("/api/catalogue")
+    api<{ settings: Setting[]; places: Place[]; moods: Mood[]; speech: SpeechView; listenShortcut: string; welcome: boolean; model: string; models: Models; thinking: ThinkView; playing: Playing }>("/api/catalogue")
       .then((c) => {
         setSettings(c.settings);
         setPlaces(c.places || []);
@@ -248,9 +242,10 @@ function App() {
         setSpeech(c.speech);
         setListenKeys(c.listenShortcut);
         setModels(c.models ?? null);
+        setThinking(c.thinking ?? null);
         setPlaying(c.playing ?? { playing: false });
         setFresh(c.welcome);
-        setModel({ name: c.model, canTurnOnLocal: c.canTurnOnLocal });
+        setModel({ name: c.model });
       })
       .catch(() => {});
     api<{ offers: Offer[] }>("/api/offers")
@@ -302,10 +297,14 @@ function App() {
   }, [query]);
 
   // The newest thing is in view: a word of the answer, a step, a card to approve.
-  const openCount = Object.keys(proposals).length;
+  // What waits for a yes comes before everything else.
+  const stands = Object.values(proposals)
+    .map((p) => p.id + p.status)
+    .join();
   useEffect(() => {
     for (const el of [bodyRef.current, convoRef.current]) if (el) el.scrollTop = el.scrollHeight;
-  }, [messages, live, openCount, card.items.length]);
+    bodyRef.current?.querySelector(".g-proposal")?.scrollIntoView({ block: "nearest" });
+  }, [messages, live, stands, card.items.length]);
 
   // The service tells the window what changed elsewhere (the model's previews, builds).
   useEffect(() => {
@@ -327,6 +326,11 @@ function App() {
               });
             } else if (ev === "playing") setPlaying(data);
             else if (ev === "speech") setSpeech(data);
+            else if (ev === "thinking") setThinking(data);
+            else if (ev === "models") {
+              setModels(data);
+              setModel({ name: (data as Models).name });
+            }
             else if (ev === "listen") takePress();
             else if (ev === "released") setReleased((n) => n + 1);
             else if (ev === "tapped") setTapped(true);
@@ -336,7 +340,11 @@ function App() {
                 .then((r) => r.text && setSaid(r.text))
                 .catch(() => {});
             else if (ev === "recent") loadRecent();
-            else if (ev === "system") setProposals((p) => ({ ...p, [data.id]: data }));
+            else if (ev === "system") {
+              setProposals((p) => ({ ...p, [data.id]: data }));
+              // Open, but behind another window: the desktop says that it waits.
+              if (data.status === "built" && !document.hasFocus()) api("/api/system/unseen", { id: data.id }).catch(() => {});
+            }
           });
         } catch {
           /* the service restarted: try again */
@@ -363,6 +371,7 @@ function App() {
           setAppChoices([]);
           setNote(null);
         }
+        hiddenAt.current = 0; // becoming the app window is no new beginning
         setValues({});
         loadInfo();
         loadRecent();
@@ -480,11 +489,6 @@ function App() {
             setLive({ text: acc, steps: [...steps] });
           } else if (ev === "tool") {
             steps.push(stepFor(String(data.name || ""), data.input));
-            if (data.name === "search_apps" && (data.input?.query || data.input?.category)) {
-              api<{ apps: App[] }>(`/api/apps?q=${encodeURIComponent(String(data.input.query || data.input.category))}`)
-                .then((r) => setAppChoices(r.apps.slice(0, 4)))
-                .catch(() => {});
-            }
             setLive({ text: acc, steps: [...steps] });
           } else if (ev === "error") failed = data.message;
           else if (ev === "done" && !data.ok && !data.stopped) failed = data.error || "The model could not answer.";
@@ -493,6 +497,8 @@ function App() {
           else if (ev === "done" && typeof data.text === "string" && data.text) {
             acc = data.text;
             setOffered(data.offer === "localModel");
+            // The apps the answer talks about, as choices under it.
+            if (Array.isArray(data.apps)) setAppChoices(data.apps);
           }
         },
         ctl.signal,
@@ -525,10 +531,14 @@ function App() {
     if (p === "chats") loadChats();
     setPanel((now) => (now === p ? null : p));
   };
-  // The picker is a page of its own, more than the quick window has room for.
-  const openPicker = () => {
-    setPicking(true);
+  // The quick window closes when another one comes to the front (the browser,
+  // for a key): what must outlive that happens in the window that stays.
+  const stay = () => {
     if (mode === "popup") api("/api/window", {}).catch(() => {});
+  };
+  const openModels = () => {
+    setPanel("models");
+    stay();
   };
   const newChat = () => {
     if (sending) return;
@@ -559,7 +569,7 @@ function App() {
     api<Models>(path, body)
       .then((m) => {
         setModels(m);
-        setModel((x) => ({ ...x, name: m.name }));
+        setModel({ name: m.name });
       })
       .catch((e) => setNote(e.message));
   };
@@ -578,6 +588,7 @@ function App() {
       if (/^(the |my )?(desktop|desktop (style|layout)|layout)$/i.test(t)) return void setPanel("desktop");
       if (/^(the |my |more |get |show (me )?)?(apps?|programs?|software|app ?store)$/i.test(t)) return void setPanel("apps");
       if (/^(the |my )?(speech|speaking|voice|dictation|microphone)( (settings|model|input))?$/i.test(t)) return void setPanel("speech");
+      if (/^(the |my |show (me )?(the )?|choose (a )?|compare |change (the )?)?(ai )?(models?|brains?|llms?)( (settings|page))?$/i.test(t)) return void setPanel("models");
       if (undoWish(t)) return void undoLast.current();
       if (/^((the |all |show (me )?(the |all )?)?(hot ?keys|keys|keyboard shortcuts|shortcuts|key ?bindings))\??$/i.test(t)) return void setPanel("keys");
       if (/^(set ?up( (this|my) computer)?|what suits (this|my) computer|(this|my) computer|best setup)\??$/i.test(t)) return void setPanel("setup");
@@ -803,8 +814,8 @@ function App() {
             <path className="g-star" d={STAR} />
           </svg>
           {chat ? <span className="g-title">Virgil</span> : composer}
-          {chat && models && (models.choices.length || model.name !== "none") ? (
-            <ModelChip model={models.own?.model} label="Automatic" picked={models.pick} served={models.served} format={modelName} onOpen={openPicker} className="g-model" />
+          {chat && models ? (
+            <ModelChip model={models.own && modelName(models.own.model)} label={model.name === "none" ? "Choose a model" : "Automatic"} picked={models.pick} served={models.served} format={(id) => modelName(id, thinking)} onOpen={openModels} className="g-model" />
           ) : null}
           {mode === "popup" ? (
             <button type="button" className="g-popout" title="Open as a window: it stays, and you can move and resize it" aria-label="Open as a window" onClick={() => api("/api/window", {}).catch(() => {})}>
@@ -885,6 +896,10 @@ function App() {
               </div>
             ) : null}
 
+            {open.map((p) => (
+              <ProposalCard key={p.id} p={p} onAsk={onSend} />
+            ))}
+
             {talking && appChoices.length && !typing ? (
               <div className="g-group">
                 <h2>{appChoices.length > 1 ? "The choices" : "The app"}</h2>
@@ -949,10 +964,6 @@ function App() {
               </div>
             ) : null}
 
-            {open.map((p) => (
-              <ProposalCard key={p.id} p={p} onAsk={onSend} />
-            ))}
-
             {note ? <p className="g-note">{note}</p> : null}
 
             {typing && moodHits.length && moodHits[0]!.score >= (hits[0]?.score ?? 0) - 0.1 ? (
@@ -983,16 +994,23 @@ function App() {
             ) : null}
 
             {typing && !hits.length && !moodHits.length && !appHits.length ? (
-              model.name === "none" && model.canTurnOnLocal ? null : (
+              model.name === "none" ? null : (
                 <p className="g-quiet g-hint">Enter, and Virgil works it out.</p>
               )
             ) : null}
 
-            {model.name === "none" && model.canTurnOnLocal && (offered || (typing && !hits.length && !moodHits.length)) ? (
+            {model.name === "none" && !thinking?.job && panel !== "models" && (offered || (typing && !hits.length && !moodHits.length)) ? (
               <p className="g-turn-on">
-                For wishes in your own words, turn on a model on this computer.
-                <button type="button" className="g-ghost small" onClick={() => propose("localModel", "")}>
-                  Turn on
+                For wishes in your own words, Virgil needs a model: on this computer, or online.
+                <button
+                  type="button"
+                  className="g-ghost small"
+                  onClick={() => {
+                    setQuery("");
+                    setPanel("models");
+                  }}
+                >
+                  Choose one
                 </button>
               </p>
             ) : null}
@@ -1049,12 +1067,13 @@ function App() {
                 onSpeech={() => setPanel("speech")}
                 onDone={(r) => {
                   // The download shows itself on its own page, the build on its card.
-                  setPanel(r.speech ? "speech" : null);
+                  setPanel(r.models ? "models" : r.speech ? "speech" : null);
                   loadInfo();
                 }}
               />
             ) : null}
-            {panel === "speech" && speech ? <Speech view={speech} onView={setSpeech} onTrouble={setNote} /> : null}
+            {panel === "speech" && speech ? <Speech view={speech} onView={setSpeech} onTrouble={setNote} onStay={stay} /> : null}
+            {panel === "models" && models && thinking ? <ModelsPage models={models} thinking={thinking} speech={speech} onModels={useModels} onThinking={setThinking} onSpeech={setSpeech} onTrouble={setNote} onStay={stay} /> : null}
 
             {panel === "help" ? (
               <dl className="g-help">
@@ -1224,6 +1243,9 @@ function App() {
           <button type="button" className="g-link" aria-pressed={panel === "apps"} onClick={() => setPanel((p) => (p === "apps" ? null : "apps"))}>
             Apps
           </button>
+          <button type="button" className="g-link" aria-pressed={panel === "models"} onClick={() => togglePanel("models")}>
+            Models
+          </button>
           <button type="button" className="g-link" aria-pressed={panel === "recent"} onClick={() => setPanel((p) => (p === "recent" ? null : "recent"))}>
             Changes
           </button>
@@ -1233,37 +1255,9 @@ function App() {
         </footer>
         ) : null}
       </main>
-      {models ? (
-        <ModelSheet
-          open={picking}
-          onClose={() => setPicking(false)}
-          vendors={models.vendors}
-          current={models.own}
-          check={(vendor, key) => api("/api/models/check", { vendor, key })}
-          onSave={(own) => useModels("/api/models/own", own)}
-          onClear={() => useModels("/api/models/forget", {})}
-          freeModels={models.choices}
-          freePick={models.pick}
-          onFreePick={(id) => useModels("/api/models/pick", { id })}
-          format={(id) => MODEL_NAMES[id] ?? modelName(id)}
-          labels={MODEL_LABELS}
-        />
-      ) : null}
     </div>
   );
 }
-
-const MODEL_LABELS = {
-  title: "Who answers",
-  lead: "Virgil thinks with the model you choose here. Music, opening apps and most settings need none.",
-  pickTitle: "Through your Claude",
-  pickHint: "Uses your own Claude account.",
-  auto: "Automatic",
-  autoHint: "What this computer is set up with",
-  ownTitle: "Or with a key of your own",
-  safetyTitle: "Where the key goes",
-  safetyBody: "Into the keyring of this computer. It is sent only to the company you choose, together with what you say to Virgil.",
-};
 
 function Items({ items, onShow }: { items: CardItem[]; onShow: (id: string) => void }) {
   return (

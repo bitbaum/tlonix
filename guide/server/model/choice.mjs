@@ -1,5 +1,7 @@
 // Which model answers, as the person chose it in the window. "" is automatic:
-// what the machine's configuration says (provider.mjs). The vendors a key may
+// what the machine's configuration says (provider.mjs). "local:<id>" is a model
+// fetched to this computer (../think.mjs); if it fails, nothing is asked online
+// in its place. The vendors a key may
 // be for, their addresses and the check of a key are @bitbaum/ai-kit's; the
 // key itself is kept in the person's keyring and never written to a file.
 
@@ -10,6 +12,7 @@ import { BYOK_VENDORS, byokVendor, isByokConfig } from "@bitbaum/ai-kit/byok";
 import { probeByokKey } from "@bitbaum/ai-kit/byok-probe";
 import { AnthropicApi, keyringKey } from "./anthropic.mjs";
 import { ClaudeCli } from "./claude-cli.mjs";
+import { Ollama } from "./ollama.mjs";
 import { OpenAiCompat } from "./openai-compat.mjs";
 import { Fixed } from "./provider.mjs";
 
@@ -34,11 +37,14 @@ export const keyring = {
 
 /**
  * The provider the service talks to. `base()` makes the automatic one;
- * `shared` is what every provider needs (systemPrompt, runTool, recall, log).
+ * `shared` is what every provider needs (systemPrompt, runTool, recall, log);
+ * `local` the models on this computer (../think.mjs) and `small` what a small
+ * model is told instead (systemPrompt, hint); `given` what automatic means here,
+ * for the window: [{ kind, model }], in the order they are asked.
  */
 export class Chosen {
-  constructor({ file, base, shared, claude, keys = keyring, probe = probeByokKey }) {
-    Object.assign(this, { file, base, shared, claude, keys, probe });
+  constructor({ file, base, shared, claude, local = null, small = {}, given = [], keys = keyring, probe = probeByokKey }) {
+    Object.assign(this, { file, base, shared, claude, local, small, given, keys, probe });
     this.saved = { pick: "", own: null }; // own: { vendor, model }
     this.p = null;
     this.served = null;
@@ -52,16 +58,30 @@ export class Chosen {
     return this;
   }
   choices() {
-    return this.claude ? Object.keys(CLAUDE) : [];
+    return [...(this.claude ? Object.keys(CLAUDE) : []), ...(this.local?.ready ?? []).map((id) => `local:${id}`)];
+  }
+  /** The model on this computer that is picked, if one is. */
+  get localModel() {
+    const { pick } = this.saved;
+    return pick.startsWith("local:") ? this.local?.model(pick.slice(6)) : undefined;
+  }
+  /** The engine rests when nothing it holds is picked or on its way. */
+  settle() {
+    if (this.local && !this.localModel && !this.local.job) this.local.rest();
   }
   make() {
     this.p?.stop();
     this.p?.close?.();
+    this.settle();
     const { pick, own } = this.saved;
     if (pick === "own" && own) {
       const opts = { ...this.shared, model: own.model, key: () => this.keys.read(own.vendor) };
       const vendor = byokVendor(own.vendor);
       this.p = new Fixed(`own:${own.vendor}`, own.vendor === "anthropic" ? new AnthropicApi(opts) : new OpenAiCompat({ ...opts, url: vendor.baseUrl }));
+    } else if (this.localModel) {
+      const model = new Ollama({ ...this.shared, ...this.small, url: "http://local", model: this.localModel.tag, fetch: this.local.call });
+      model.close = async () => {}; // a new conversation keeps the model loaded; settle() ends it
+      this.p = new Fixed("local", model);
     } else if (CLAUDE[pick] && this.claude) this.p = new Fixed("claude-cli", new ClaudeCli({ ...this.shared, ...this.claude, model: CLAUDE[pick] }));
     else this.p = this.base();
   }
@@ -73,28 +93,44 @@ export class Chosen {
     this.make();
   }
   async pick(id) {
-    if (id !== "" && !this.choices().includes(id)) throw new Error("that model is not one of the choices");
+    if (!(id === "" || this.choices().includes(id) || (id === "own" && this.saved.own))) throw new Error("that model is not one of the choices");
     await this.save({ ...this.saved, pick: id });
   }
-  async check(vendor, key) {
+  /** The key as typed, or, for an empty field, the one in the keyring for that company. */
+  async key(vendor, typed) {
+    const key = String(typed || "") || (this.saved.own?.vendor === vendor && (await this.keys.read(vendor))) || "";
+    if (!key) throw new Error("the key is not in the keyring any more; paste it again");
+    return key;
+  }
+  async check(vendor, typed) {
     if (!byokVendor(vendor)) throw new Error("that company is not on the list");
-    const r = await this.probe(vendor, String(key || ""));
+    const r = await this.probe(vendor, await this.key(vendor, typed));
     return { ok: r.ok, models: r.models, suggested: r.suggested, message: r.message, reachable: r.status !== null };
   }
-  async own({ vendor, key, model }) {
+  async own({ vendor, key: typed, model }) {
+    if (!byokVendor(vendor)) throw new Error("that company is not on the list");
+    const key = await this.key(vendor, typed);
     if (!isByokConfig({ vendor, apiKey: key, model })) throw new Error("that does not look like a key");
-    await this.keys.store(vendor, key);
+    // Asked again here: what is saved is a key that works and a model it may use.
+    // With no answer at all (status null) it is saved as the person wants it.
+    const r = await this.probe(vendor, key);
+    if (!r.ok && r.status !== null) throw new Error(r.message || "that key was not accepted");
+    if (r.ok && r.models?.length && !r.models.includes(model)) throw new Error("this key cannot use that model");
+    if (typed) await this.keys.store(vendor, key);
+    if (this.saved.own && this.saved.own.vendor !== vendor) await this.keys.clear(this.saved.own.vendor);
     await this.save({ pick: "own", own: { vendor, model } });
   }
   async forgetKey() {
     if (this.saved.own) await this.keys.clear(this.saved.own.vendor);
-    await this.save({ pick: "", own: null });
+    await this.save({ pick: this.saved.pick === "own" ? "" : this.saved.pick, own: null });
   }
   view() {
     const { pick, own } = this.saved;
     return {
       name: this.name,
       pick: pick === "own" ? "" : pick,
+      kept: own,
+      given: this.given,
       // The key stays in the keyring; the window only learns there is one.
       own: pick === "own" && own ? { ...own, key: "" } : null,
       served: this.served,
@@ -122,5 +158,6 @@ export class Chosen {
   }
   async close() {
     await this.p.close?.();
+    this.local?.rest();
   }
 }

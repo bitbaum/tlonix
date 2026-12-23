@@ -1,0 +1,247 @@
+// The Models page behind the window: a model fetched to this computer without
+// a password, run, used and removed; a key that is kept and checked again; and
+// the price list, asked for once and only on request. Ollama is a small
+// stand-in with the same doors, started as the person's own process.
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { EventEmitter } from "node:events";
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { choicesUnder, namedIn } from "../server/apps.mjs";
+import { Compare, comparable } from "../server/compare.mjs";
+import { Chosen } from "../server/model/choice.mjs";
+import { Engine } from "../server/speech.mjs";
+import { MODELS, Thinking } from "../server/think.mjs";
+
+const GB = 1e9;
+const PC = { free: 200 * GB, memory: 16 * GB, metered: false };
+const LIST = {
+  engine: { bytes: 20, disk: 80 },
+  models: [
+    { id: "small", tag: "tiny:1b", name: "Small", note: "", maker: "X", right: 9, of: 20, seconds: 5, bytes: 1000, memory: 1 * GB, computer: 8 * GB },
+    { id: "large", tag: "big:4b", name: "Large", note: "", maker: "X", right: 15, of: 20, seconds: 9, bytes: 3000, memory: 4 * GB, computer: 16 * GB },
+  ],
+};
+const OLLAMA = `#!${process.execPath}
+const http = require("http"), fs = require("fs"), path = require("path");
+const [host, port] = process.env.OLLAMA_HOST.split(":");
+const at = (tag) => path.join(process.env.OLLAMA_MODELS, "manifests/registry.ollama.ai/library", ...tag.split(":"));
+fs.writeFileSync(path.join(process.env.HOME, "started"), process.pid + " " + host);
+http.createServer(async (req, res) => {
+  let b = ""; for await (const c of req) b += c;
+  const body = b ? JSON.parse(b) : {};
+  if (req.url === "/api/version") return res.end("{}");
+  if (req.url === "/api/pull") {
+    const say = (o) => res.write(JSON.stringify(o) + "\\n");
+    say({ status: "pulling manifest" });
+    say({ status: "pulling", digest: "a", total: 900, completed: 400 });
+    if (process.env.FAKE_SLOW) return;
+    if (process.env.FAKE_ERROR) { say({ error: process.env.FAKE_ERROR }); return res.end(); }
+    await new Promise((r) => setTimeout(r, 60));
+    say({ status: "pulling", digest: "a", total: 900, completed: 900 });
+    say({ status: "pulling", digest: "b", total: 100, completed: 100 });
+    fs.mkdirSync(path.dirname(at(body.model)), { recursive: true });
+    fs.writeFileSync(at(body.model), "{}");
+    say({ status: "success" });
+    return res.end();
+  }
+  if (req.url === "/api/delete") { fs.rmSync(at(body.model)); return res.end(); }
+  if (req.url === "/api/chat") return res.end(JSON.stringify({ message: { role: "assistant", content: "No setting fits." }, done: true }) + "\\n");
+  res.statusCode = 404; res.end();
+}).listen(+port, host);
+`;
+
+function make(over = {}) {
+  const dir = mkdtempSync(join(tmpdir(), "think-"));
+  // What nix-store --realise --add-root leaves: a link to the engine. Here, the engine itself.
+  const engine = new Engine({ paths: "/nix/store/x-ollama", dir, parts: 1 });
+  engine.fetched = 0;
+  engine.fetch = async () => {
+    engine.fetched++;
+    mkdirSync(join(dir, "engine/bin"), { recursive: true });
+    writeFileSync(join(dir, "engine/bin/ollama"), OLLAMA);
+    chmodSync(join(dir, "engine/bin/ollama"), 0o755);
+  };
+  engine.remove = async () => rmSync(join(dir, "engine"), { recursive: true, force: true });
+  const events = new EventEmitter();
+  const seen = [];
+  events.on("thinking", (v) => seen.push(v));
+  return Object.assign(new Thinking({ dir, engine, events, models: LIST, look: async () => PC, ...over }), { seen });
+}
+const alive = (t) => {
+  try {
+    process.kill(Number(readFileSync(join(t.dir, "started"), "utf8").split(" ")[0]), 0);
+    return true;
+  } catch {
+    return false;
+  }
+};
+const until = async (ok) => {
+  for (let i = 0; i < 100 && !ok(); i++) await new Promise((r) => setTimeout(r, 30));
+  assert.ok(ok());
+};
+async function chosen(local, over = {}) {
+  const kept = new Map();
+  const keys = { read: async (v) => kept.get(v) ?? null, store: async (v, k) => void kept.set(v, k), clear: async (v) => void kept.delete(v) };
+  const base = () => ({ name: "none", warm() {}, stop() {}, ask: async () => ({ ok: true, text: "base" }) });
+  const probe = async (vendor, key) => (key.startsWith("good") ? { ok: true, status: 200, models: ["m-1", "m-2"], suggested: "m-1" } : { ok: false, status: 401, message: "Incorrect key" });
+  const file = join(mkdtempSync(join(tmpdir(), "choice-")), "model.json");
+  const c = await new Chosen({ file, base, shared: { runTool: async () => ({}), recall: () => "", log() {} }, claude: null, local, small: { systemPrompt: "SMALL" }, keys, probe, ...over }).load();
+  return Object.assign(c, { kept });
+}
+
+test("every model on offer was measured, and says all a person is told", () => {
+  for (const m of MODELS.models) {
+    for (const k of ["id", "tag", "name", "note", "maker"]) assert.ok(m[k], `${m.id} ${k}`);
+    for (const k of ["right", "of", "seconds", "first", "bytes", "memory", "computer"]) assert.ok(m[k] > 0, `${m.id} ${k}`);
+    assert.ok(m.right <= m.of);
+  }
+  assert.ok(MODELS.engine.bytes > 0 && MODELS.engine.disk > 0);
+  assert.equal(new Set(MODELS.models.map((m) => m.id)).size, MODELS.models.length);
+});
+
+test("what fits: the most able the memory allows, and a reason for the rest", async () => {
+  const t = make();
+  assert.equal(t.best(PC), "large");
+  assert.equal(t.best({ ...PC, memory: 7.7 * GB }), "small", "8 GB is a little less after the hardware's share");
+  assert.equal(t.best({ ...PC, memory: 4 * GB }), null);
+  assert.match(t.why(t.model("large"), { ...PC, memory: 8 * GB }), /Too little memory: made for 16 GB/);
+  assert.match(t.why(t.model("small"), { ...PC, free: 1 * GB }), /Too little space/);
+  assert.equal(make({ engine: new Engine({ dir: "/nowhere", parts: 1 }) }).best(PC), null, "no engine to fetch: none is offered");
+});
+
+test("a model is fetched with its progress told, then answers, on 127.0.0.1 only; nothing runs before", async () => {
+  const t = make();
+  const c = await chosen(t);
+  assert.equal(existsSync(join(t.dir, "started")), false);
+  await assert.rejects(c.pick("local:small"), /not one of the choices/);
+  assert.equal(await t.fetch("small"), true);
+  assert.deepEqual([t.engine.fetched, t.job, t.trouble], [1, null, null]);
+  assert.ok(t.seen.some((v) => v.job?.stage === "engine"));
+  assert.ok(t.seen.some((v) => v.job?.stage === "download" && v.job.done > 0 && v.job.total === 1000));
+  await c.pick("local:small");
+  assert.equal(c.name, "local");
+  const r = await c.ask("hello", () => {});
+  assert.deepEqual([r.ok, r.text, r.model, r.provider], [true, "No setting fits.", "tiny:1b", "local"]);
+  assert.match(readFileSync(join(t.dir, "started"), "utf8"), / 127\.0\.0\.1$/);
+  c.fresh();
+  assert.ok(alive(t), "a new conversation keeps it running");
+  await c.pick("");
+  await until(() => !alive(t)); // another choice frees the memory
+});
+
+test("the pick outlives a restart, and falls back when the model is gone", async () => {
+  const t = make();
+  await t.fetch("small");
+  const c = await chosen(t);
+  await c.pick("local:small");
+  assert.equal((await chosen(t, { file: c.file })).view().pick, "local:small");
+  rmSync(t.manifest(t.model("small")));
+  assert.equal((await chosen(t, { file: c.file })).view().pick, "");
+  await c.close();
+});
+
+test("a model on this computer that fails is not answered for online", async () => {
+  const t = make();
+  await t.fetch("small");
+  const c = await chosen(t);
+  await c.pick("local:small");
+  t.rest();
+  writeFileSync(join(t.dir, "engine/bin/ollama"), "#!/bin/sh\nexit 1\n");
+  const r = await c.ask("hello", () => {});
+  assert.equal(r.ok, false);
+  assert.match(r.error, /did not start/);
+});
+
+test("stopping ends the download without a complaint; a cut one says what to do", async () => {
+  process.env.FAKE_SLOW = "1";
+  const t = make();
+  const going = t.fetch("small");
+  await until(() => t.job?.done > 0);
+  await assert.rejects(t.fetch("large"), /being fetched already/);
+  t.stop();
+  assert.equal(await going, false);
+  assert.deepEqual([t.job, t.trouble], [null, null]);
+  t.rest();
+  delete process.env.FAKE_SLOW;
+  for (const [error, says] of [["unexpected EOF", /goes on from where it was/], ["write: no space left on device", /disk is full/]]) {
+    process.env.FAKE_ERROR = error;
+    const f = make();
+    assert.equal(await f.fetch("small"), false);
+    assert.match(f.trouble.message, says);
+    f.rest();
+  }
+  delete process.env.FAKE_ERROR;
+});
+
+test("removing the last model gives all of the space back; the engine stays while another needs it", async () => {
+  const t = make();
+  await t.fetch("small");
+  await t.fetch("large");
+  await t.remove("small");
+  assert.deepEqual([t.ready, t.engine.here], [["large"], true]);
+  await t.remove("large");
+  assert.deepEqual([t.ready, t.engine.here, existsSync(join(t.dir, "models"))], [[], false, false]);
+  await until(() => !alive(t));
+});
+
+test("a key is checked again when it is saved, kept in the keyring, and never handed back", async () => {
+  const c = await chosen(null);
+  await assert.rejects(c.own({ vendor: "openai", key: "bad-key-123", model: "m-1" }), /Incorrect key/);
+  await assert.rejects(c.own({ vendor: "openai", key: "good-key-123", model: "other" }), /cannot use that model/);
+  assert.equal(c.kept.size, 0);
+  await c.own({ vendor: "openai", key: "good-key-123", model: "m-1" });
+  assert.ok(!JSON.stringify(c.view()).includes("good-key"));
+  assert.ok(!readFileSync(c.file, "utf8").includes("good-key"));
+  // An empty field is the key that is there: the model changes without pasting again.
+  assert.equal((await c.check("openai", "")).ok, true);
+  await c.own({ vendor: "openai", key: "", model: "m-2" });
+  assert.deepEqual(c.view().kept, { vendor: "openai", model: "m-2" });
+  // It is never tried at another company.
+  await assert.rejects(c.check("groq", ""), /paste it again/);
+  await c.pick("");
+  await c.pick("own");
+  assert.equal(c.view().own.model, "m-2");
+  await c.own({ vendor: "groq", key: "good-groq-123", model: "m-1" });
+  assert.deepEqual([...c.kept.keys()], ["groq"], "the key that is not used any more is not kept");
+  await c.forgetKey();
+  assert.deepEqual([c.kept.size, c.view().kept, c.view().pick], [0, null, ""]);
+});
+
+test("a company that cannot be reached does not make a key wrong", async () => {
+  const c = await chosen(null, { probe: async () => ({ ok: false, status: null, models: [] }) });
+  await c.own({ vendor: "openai", key: "good-key-123", model: "m-1" });
+  assert.equal(c.view().own.model, "m-1");
+});
+
+const row = (id, more = {}) => ({ id, name: "Lab: Name", created: 5, context_length: 200000, architecture: { input_modalities: ["text", "image"], output_modalities: ["text"] }, pricing: { prompt: "0.000002", completion: "0.00001" }, supported_parameters: ["tools"], ...more });
+test("the price list: dollars a million, only what Virgil can work with, and no price made up", () => {
+  const [m, ...rest] = comparable([row("lab/name"), row("lab/name:batch"), row("~lab/latest"), row("lab/no-tools", { supported_parameters: [] }), row("lab/pictures", { architecture: { output_modalities: ["image"] } }), row("lab/depends", { pricing: { prompt: "-1", completion: "-1" } }), row("lab/unsaid", { pricing: {} }), null]);
+  assert.deepEqual(rest, []);
+  assert.deepEqual(m, { id: "lab/name", name: "Name", maker: "Lab", reads: 200000, input: 2, output: 10, pictures: true, since: 5 });
+  assert.equal(comparable([row("lab/name:free", { pricing: { prompt: "0", completion: "0" } })])[0].input, 0);
+});
+
+test("the list is asked for once an hour, with nothing about the person, and a failure is said", async () => {
+  const asked = [];
+  let now = 0;
+  const c = new Compare({ now: () => now, get: async (url, init) => (asked.push([url, init]), Response.json({ data: [row("lab/name")] })) });
+  await c.list();
+  await c.list();
+  assert.equal(asked.length, 1);
+  assert.deepEqual([asked[0][0], asked[0][1].headers, asked[0][1].method, asked[0][1].body], ["https://openrouter.ai/api/v1/models", { accept: "application/json" }, undefined, undefined]);
+  now = 61 * 60_000;
+  await c.list();
+  assert.equal(asked.length, 2);
+  await assert.rejects(new Compare({ get: async () => Promise.reject(new Error("offline")) }).list(), /Is this computer online/);
+});
+
+test("the choices under an answer are the apps it names", () => {
+  const names = (l) => l.map((a) => a.name);
+  assert.deepEqual(names(namedIn("Most people take Telegram or Discord. For WhatsApp there is WhatsApp Web, or ZapZap. Element and SimpleX are open.")), ["Telegram", "Discord", "WhatsApp Web", "ZapZap", "Element", "SimpleX Chat"]);
+  assert.deepEqual(names(namedIn("WhatsApp has no app of its own here.")), ["WhatsApp Web"]);
+  assert.deepEqual(namedIn("no signal, and a bit of slack in a brave new element"), []);
+  const looked = [{ name: "Found" }];
+  assert.deepEqual(choicesUnder("Here are a few.", looked), looked);
+});

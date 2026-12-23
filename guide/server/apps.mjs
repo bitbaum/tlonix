@@ -88,6 +88,34 @@ export function withChoices(apps, limit = 4) {
   return out.slice(0, Math.max(limit, apps.length));
 }
 
+/**
+ * The apps an answer names, in the order it names them, so that the choices
+ * under it are the ones it talks about. A name counts as it is written
+ * ("Signal", not "signal"), whole or by its first word when people call it
+ * that ("WhatsApp" for WhatsApp Web, unless ZapZap's own name is meant).
+ */
+export function namedIn(text) {
+  const words = String(text || "");
+  const at = (name) => {
+    const m = new RegExp(`(?<![\\p{L}\\p{N}])${name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![\\p{L}\\p{N}])`, "u").exec(words);
+    return m ? m.index : -1;
+  };
+  const found = [];
+  for (const a of ALL) {
+    const first = a.name.split(" ")[0];
+    const spoken = first !== a.name && first.length > 4 && (a.aliases || []).some((x) => x.toLowerCase() === first.toLowerCase());
+    const i = Math.max(at(a.name), spoken ? at(first) : -1);
+    if (i >= 0) found.push([i, card(a)]);
+  }
+  return found.sort((x, y) => x[0] - y[0]).map(([, a]) => a);
+}
+
+/** What stands under an answer that looked for apps: those it names, else those it found. */
+export function choicesUnder(text, looked = []) {
+  const named = namedIn(text);
+  return (named.length ? named : looked).slice(0, 8);
+}
+
 export function webApp(id) {
   return WEB_APPS.find((a) => a.id === id) || null;
 }

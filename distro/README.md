@@ -197,8 +197,8 @@ only.
 | `tlonix.sky.weather.enable` | `true` | The sky shows the real weather (see the ledger). `false` switches that call off. |
 | `tlonix.sky.look` | `"auto"` | How much of the wallpaper moves, where a person has not chosen: `"full"`, `"calm"`, `"still"`, or `"auto"` (the wallpaper measures the computer and chooses). See "Three looks". |
 | `tlonix.printing.enable` | `false` | Print over the network, with no driver for current printers. (On a USB cable: add `services.ipp-usb.enable = true;`, with which the computer also announces its name to the network.) Off until a yes, because finding a printer asks the local network (see the ledger). Virgil asks when you say "print"; the yes is `"printing": true` in `tlonix.json`. |
-| `tlonix.ai.local.enable` | `false` | Runs Ollama with `tlonix.ai.local.model`, for Virgil's wishes in your own words. The model is downloaded once, when the system switches. Virgil's "Turn on" sets it in `tlonix.json`. |
-| `tlonix.ai.local.model` | a 1.5B-parameter model that can call tools | For wishes neither a setting nor a mood catches. On a four-core laptop from 2021 under its everyday load: a change in 6 to 11 seconds, after reading Virgil's instructions once at start (most of a minute); about half such wishes found nothing to change. About a gigabyte on disk. It stays loaded while the computer is on mains power, and ten minutes after the last wish on battery. |
+| `tlonix.ai.local.enable` | `false` | Runs Ollama with `tlonix.ai.local.model`, for Virgil's wishes in your own words. The model is downloaded once, when the system switches. The system's own way, for everyone on the computer; one person gets a model for themselves on Virgil's Models page, without a password (see "How Virgil thinks"). |
+| `tlonix.ai.local.model` | a 1.5B-parameter model that can call tools | For wishes neither a setting nor a mood catches. How well and how fast it does: "How Virgil thinks". About a gigabyte on disk. It stays loaded while the computer is on mains power, and ten minutes after the last wish on battery. |
 | `tlonix.updates.enable` | `true` | Keeps the machine current by itself: every hour the flake's inputs are updated and, if anything changed, the machine is built in the background and used from the next start (or at once, with "Use it now" in Virgil). Skips a metered connection and a laptop on battery. `false` leaves updating to you. |
 | `tlonix.updates.flake` | `"/etc/nixos"` | The folder with the machine's `flake.nix`. Updated and built as its owner; in a git repository the new `flake.lock` is committed. |
 | `tlonix.updates.configuration` | `"tlonix"` | The name after `#` in `nixos-rebuild switch --flake .#<name>`. |
@@ -211,13 +211,37 @@ only.
 | `tlonix.guide.shortcut` | `tlonix.keys.virgil` | The keys that open and close his window for typing. Same as `tlonix.keys.virgil`. |
 | `tlonix.guide.listenShortcut` | `tlonix.keys.virgilSpeak` | The keys that open Virgil already listening: hold them, talk, let go; or press them before and after. `null` in `tlonix.keys.virgilSpeak` for none. |
 | `tlonix.guide.altShortcut` | `""` | A second global shortcut for Virgil. Empty: Ctrl+. is not grabbed. |
-| `tlonix.guide.provider.kind` | `"auto"` | Who answers wishes he cannot place by name: the local model, else your own key, else your own Claude Code, else none (with a button to turn the local model on). Or name one: `ollama`, `api-key`, `claude-cli`, `none`. |
+| `tlonix.guide.provider.kind` | `"auto"` | Who answers wishes he cannot place by name: the local model, else your own key, else your own Claude Code, else none (with a button to choose one). What a person picks on his Models page comes first. Or name one: `ollama`, `api-key`, `claude-cli`, `none`. |
 | `tlonix.guide.provider.model` | `null` | The model your own key or Claude Code should use. |
 | `tlonix.guide.provider.command` | `null` | Your own Claude Code (`"claude"`), if Virgil may use it. |
 | `tlonix.guide.voice.enable` | `false` | Put whisper.cpp's speech model (148 MB) into the system, for a machine that must hear without a download later. Without it, the first press of the microphone in his window offers the choice (see "How Virgil hears"). |
 | `tlonix.guide.voice.language` | the system language's code (`"de"` for `de_CH.UTF-8`) | The language he listens for. `"en"` uses whisper.cpp's English model, anything else its multilingual one (also 148 MB); `"auto"` hears which language it is, a second or more slower and less sure on a short sentence. On the same laptop a German sentence of four seconds took 2.1 to 2.8 s with `"de"` and 3.6 to 5.1 s with `"auto"`, in 305 MB of memory. |
 | `tlonix.guide.flake.dir`, `.host` | `"/etc/nixos"`, `"tlonix"` | The machine's flake, for system changes. |
 | `tlonix.guide.systemSettings` | `null` (the template: `./tlonix.json`) | The file in the flake where Virgil writes, after approval, apps, the local model, the system language and the battery's charge limit. Read by the module: `packages` go into the system, `ai.local` sets `tlonix.ai.local.enable`, `language` sets `i18n.defaultLocale`, and `chargeLimit` becomes a service that writes the limit to the battery at every boot. |
+
+## How Virgil thinks
+
+Settings by name, moods, music and opening an app need no model. For the rest
+a person chooses on the Models page of his window: a model on this computer,
+their own Claude Code where the configuration names it, or a company with
+their own key. Nothing is chosen for them, and no model is in the image.
+
+| On this computer | Download | Memory in use | Offered from | Right | Each | First |
+| --- | --- | --- | --- | --- | --- | --- |
+| Small (Qwen 2.5 1.5B) | 986 MB | 1.2 GB | 8 GB of memory | 4 of 16 | 4 s | 30 s |
+| Able (Gemma 4 E2B) | 4.3 GB | 3.6 GB | 16 GB of memory | 11 of 16 | 7 s | 23 s |
+
+The first of them also fetches Ollama, which runs them (21 MB, 87 MB on the
+disk), from nixpkgs' cache; removing the last one removes it. A download needs
+2 GB to stay free and goes on from where it was cut short. Both live in
+`~/.local/share/tlonix-guide/thinking`.
+
+Measured with `guide/scripts/measure-model.mjs` on a four-core laptop from 2021
+(i5-1145G7, 16 GB) in everyday use: Virgil's own prompt and tools, sixteen
+wishes that need a model, once each; "each" is the median, "first" the reading
+of his instructions after a start. Tried and not offered, for being too slow
+there: LFM3 1.7B (3 of 16, 25 s), Granite 4.1 3B (7 of 16, 30 s), Qwen 3 4B
+(over 13 s) and Bonsai 2 4B (five minutes to read the instructions).
 
 ## How Virgil hears
 
@@ -536,7 +560,9 @@ connect to nothing but his service (its content security policy says
 | Virgil, with your own key | `https://api.anthropic.com/v1/messages` | Each wish he cannot place by name, only if a key is in your keyring and `tlonix.guide.provider.model` is set | What you typed or said (as text), any picture or file you attached to it, and the names and values of the settings he reads or changes | Remove the key (`secret-tool clear service tlonix-guide provider anthropic`), or `tlonix.guide.provider.kind = "ollama"` or `"none"` |
 | Virgil, with an OpenAI-compatible key | `https://api.openai.com/v1`, `https://openrouter.ai/api/v1`, `https://api.groq.com/openai/v1`, `https://api.deepseek.com/v1`, `https://generativelanguage.googleapis.com/v1beta/openai`, or your configured `TLONIX_GUIDE_OPENAI_URL` | Each wish he cannot place by name, only if you supply a key (`secret-tool` provider `openai` or provider env var) or point at a local loopback server | What you typed or said (as text), any picture or file you attached to it, and the names and values of the settings he reads or changes | Remove the key (`secret-tool clear service tlonix-guide provider openai`) / unset the env var, or set `tlonix.guide.provider.kind = "ollama"` or `"none"` |
 | Virgil, with your own Claude Code | whatever your Claude Code calls | As above, with `tlonix.guide.provider.command` set | As above, under your account | Leave `tlonix.guide.provider.command` unset |
-| Virgil, with a key you gave him in his window | the company you chose there (OpenRouter, OpenAI, Anthropic, Google, Groq, Mistral, DeepSeek, xAI, Together or Cerebras), at the address `@bitbaum/ai-kit` lists for it | Once to check the key, then each wish he cannot place by name | As above. The key is kept in your keyring (`secret-tool`, provider `own-…`). | "Remove" in the same window |
+| Virgil, with a key you gave him in his window | the company you chose there (OpenRouter, OpenAI, Anthropic, Google, Groq, Mistral, DeepSeek, xAI, Together or Cerebras), at the address `@bitbaum/ai-kit` lists for it | To check the key: when you paste it, when you save, and when you open its form again; then each wish he cannot place by name | As above. The key is kept in your keyring (`secret-tool`, provider `own-…`). | "Remove" in the same window |
+| Virgil, when you get a model that thinks on this computer | `registry.ollama.ai` and the storage it points to (the model), `cache.nixos.org` (Ollama, which runs it) | When you press Get on the Models page; again only if a download was cut short | Which model. Nothing you say: with a model on the computer, it never leaves it. | Do not get one; Remove on the same page |
+| Virgil, comparing online models | `https://openrouter.ai/api/v1/models`, a public list | When you press "Compare online models by price", at most once an hour | Nothing about you or the computer: the same request from everyone, without a key. OpenRouter sees the address it comes from. | Do not open the comparison |
 | Virgil, when you get a speech model in his window | `github.com` (the two quicker models) or `huggingface.co` (whisper), and `cache.nixos.org` (the engine for the quicker ones) | Once, when you press Get; again only if a download was cut short | Which file. Nothing you say: with a model on the computer, speech never leaves it. | Do not press Get; "Remove" gives the space back |
 | Virgil, with online speech chosen | `https://api.groq.com/openai/v1` or `https://api.openai.com/v1`, whichever you gave a key for | Once to check the key, then each time you use the microphone | The recording of what you said, and the language. The key is kept in your keyring (`secret-tool`, provider `speech-…`). | Use a model on the computer, or remove the key, in the same window |
 | Virgil, asked for music | `https://de1.api.radio-browser.info`, or `https://all.api.radio-browser.info` when that does not answer (a free directory of radio stations), then the station it finds | When you ask for music that is not in Klangy, or for another station | The kind of music you named; the station sees the address the request comes from, like any listener | Do not ask for it; "Stop" ends it |
@@ -595,7 +621,9 @@ Two things Tlonix switches **off** that a plain NixOS with Plasma has on:
 which is somebody else's program and not covered by this ledger. Switching
 it on downloads `tlonix.ai.local.model` from ollama.com once, when the
 system switches (`ollama-model-loader.service`); after that the model runs
-without the network.
+without the network. A model from Virgil's Models page is run by a separate
+Ollama, started as the person when it is needed, on `127.0.0.1`, with its
+cloud features switched off.
 
 ## Privileges
 

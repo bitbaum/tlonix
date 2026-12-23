@@ -395,18 +395,40 @@ html[data-mode="popup"] .g-welcome { display: none; }
 @media (prefers-reduced-motion: reduce) { .g-wave.on i { animation: none; height: 60%; } }
 
 /* ── Who answers: said quietly, in the window's own letters ───────────── */
-.g-model, .ck-model-sheet { --ck-mono: var(--font-sans); }
+.g-model, .ck-model-sheet, .g-key { --ck-mono: var(--font-sans); }
 .ck-model-chip.g-model { margin-inline-start: auto; min-height: 2rem; max-width: 14rem; padding: 0.2rem 0.75rem; border-color: transparent; background: none; color: var(--color-text-muted); font-size: 0.875rem; font-weight: 400; letter-spacing: 0; text-transform: none; }
 .ck-model-chip.g-model:hover, .ck-model-chip.g-model:focus-visible { border-color: var(--color-line-strong); color: var(--color-text); }
-.ck-model-sheet .ck-model-label, .ck-model-sheet legend { letter-spacing: 0; text-transform: none; font-size: 0.875rem; }
-.ck-model-sheet .ck-model-id { font-size: 0.9375rem; }
+.ck-model-sheet .ck-model-label, .ck-model-sheet legend, .g-key .ck-model-label, .g-key legend { letter-spacing: 0; text-transform: none; font-size: 0.875rem; }
+.ck-model-sheet .ck-model-id, .g-key .ck-model-id { font-size: 0.9375rem; }
+
+/* Models (ui/models.tsx): what thinks and what hears, on one page. */
+.g-models h2 { margin: 1.8rem 0 0.2rem; font-family: var(--font-serif); font-style: italic; font-weight: 400; font-size: 1.42rem; line-height: 1.25; color: var(--ink-1); }
+.g-models > h2:first-child { margin-top: 0; }
+.g-models h3 { margin: 1.3rem 0 0; font-size: 0.98rem; font-weight: 550; color: var(--ink-1); }
+.g-models > .g-quiet { margin: 0.15rem 0 0.35rem; }
+.g-key { margin: 0.2rem 0 0.8rem; padding: 1rem 1.1rem; border: 1px solid var(--color-line); border-radius: var(--radius-card); background: var(--color-surface); }
+.g-models > .g-quiet b { font-weight: 500; color: var(--color-accent); }
+.g-key .ck-model-notes h3 { font-size: 0.92rem; font-weight: 550; letter-spacing: 0; text-transform: none; }
+.g-models-more { margin: 0.5rem 0 0; font-size: 0.92rem; }
+.g-proposal { scroll-margin-top: 1.4rem; }
+.g-compare { margin-top: 0.7rem; padding-top: 0.8rem; border-top: 1px solid var(--color-line); }
+.g-compare-head { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 1rem; }
+.g-compare-head input { flex: 1 1 11rem; min-width: 0; padding: 0.4rem 0.8rem; border: 1px solid var(--color-line-strong); border-radius: var(--radius-pill); background: none; color: var(--color-text); font: inherit; font-size: 0.92rem; }
+.g-compare-head [role="group"] { display: flex; gap: 0.9rem; }
+.g-compare-head .g-say { text-decoration: none; color: var(--color-text-faint); font-size: 0.88rem; }
+.g-compare-head .g-say[aria-pressed="true"] { color: var(--color-accent); }
+.g-compare ul { list-style: none; margin: 0.6rem 0; padding: 0; }
+.g-compare li { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) auto; align-items: center; gap: 0.2rem 1rem; padding: 0.5rem 0; border-top: 1px solid var(--color-line); font-size: 0.92rem; color: var(--ink-2); }
+.g-compare li b { font-weight: 500; color: var(--ink-1); overflow-wrap: anywhere; }
+.g-compare li small { display: block; font-size: 0.8rem; color: var(--color-text-faint); }
+.g-compare li em { font-style: normal; font-size: 0.82rem; color: var(--color-text-faint); }
 
 /* How Virgil hears (ui/speech.tsx). */
 .g-speech > .g-quiet { margin: 0 0 0.6rem; }
-.g-speech progress { width: 100%; height: 4px; margin: 0.35rem 0 0.2rem; border: 0; border-radius: var(--radius-pill); overflow: hidden; background: var(--color-line-strong); accent-color: var(--color-accent); }
-.g-speech progress::-webkit-progress-bar { background: var(--color-line-strong); }
-.g-speech progress::-webkit-progress-value { background: var(--color-accent); transition: width 0.35s var(--ease); }
-.g-speech .g-app-do button:disabled { opacity: 0.45; cursor: default; }
+.g-speech progress, .g-models progress { width: 100%; height: 4px; margin: 0.35rem 0 0.2rem; border: 0; border-radius: var(--radius-pill); overflow: hidden; background: var(--color-line-strong); accent-color: var(--color-accent); }
+.g-speech progress::-webkit-progress-bar, .g-models progress::-webkit-progress-bar { background: var(--color-line-strong); }
+.g-speech progress::-webkit-progress-value, .g-models progress::-webkit-progress-value { background: var(--color-accent); transition: width 0.35s var(--ease); }
+.g-speech .g-app-do button:disabled, .g-models .g-app-do button:disabled { opacity: 0.45; cursor: default; }
 
 /* Speaking with the keys: what is happening to what is said. */
 .g-take { display: flex; align-items: center; gap: 1rem; }

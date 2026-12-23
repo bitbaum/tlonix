@@ -225,14 +225,14 @@
   <div class="wrap">
     <div class="sh reveal"><span class="n">07</span><span class="t">What it thinks with</span><span class="rule"></span></div>
     <h2 class="title reveal" id="models-title">Any model. <span class="soft">Including one that never leaves the machine.</span></h2>
-    <p class="intro reveal">Settings and moods need no model. For other wishes (<q>make it look like a submarine</q>) Virgil takes the first model that is there: one on this computer, your own key, or your own Claude Code. With none, the computer is complete without any AI at all.</p>
+    <p class="intro reveal">Settings and moods need no model. For other wishes (<q>make it look like a submarine</q>) you choose who thinks, on one page in Virgil's window: a model on this computer, a company with your own key, or your own Claude Code. With none, the computer is complete without any AI at all.</p>
     <details class="how reveal"><summary>How?</summary><div class="how-body"><p>The guide is one program among the others, not the floor they stand on. A local model runs on your own machine; a hosted one is called only if you add its key.</p><p class="eg"><span class="label">Example</span> turn the network off. The computer and its programs keep working, and so does a model on the computer, if you switched one on; only a hosted model needs the connection.</p><p class="how-ask"><a href="glossary.html" class="ask-link" data-ask="Which model does the guide use, and what works without one?">Ask <span data-guide-name>Virgil</span> about this</a></p></div></details>
     <div class="ai">
       <article class="reveal">
         <div class="top-row"><span class="label">Language, local</span><span class="st st-today">works today</span></div>
         <h3>A model on your own computer.</h3>
-        <p>Off by default; one line, <code>tlonix.ai.local.enable = true;</code>, brings Ollama with a small model, about a gigabyte, downloaded once.</p>
-        <details class="how"><summary>How?</summary><div class="how-body"><p>It is slow on a small machine: on a four-core laptop from 2021 it made a change in 6 to 11 seconds, and for about half of such wishes found nothing to change. Choosing the model by your hardware is planned.</p></div></details>
+        <p>None comes with the system. Open Models in Virgil's window, see what a model downloads and how much memory it takes, and press Get. It needs no password, and Remove gives the space back. For everyone on the computer there is one line: <code>tlonix.ai.local.enable = true;</code></p>
+        <details class="how"><summary>How?</summary><div class="how-body"><p>Two are on offer, measured on a four-core laptop from 2021 with sixteen wishes that need a model. The larger one, for computers with 16 GB of memory, got 11 right, in about 7 seconds each. The small one, for 8 GB, got 4 right, in about 4 seconds. The first answer after a start takes up to half a minute. Virgil says which one suits your computer.</p></div></details>
         <div class="facts"><span>Ollama</span><span>off by default</span><span>works offline</span></div>
         <div class="links"><a href="https://ollama.com/">Ollama</a><a href="https://github.com/ggml-org/llama.cpp">llama.cpp</a></div>
       </article>

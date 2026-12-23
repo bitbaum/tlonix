@@ -6,7 +6,7 @@ import { ModelSheet } from "@bitbaum/chatkit/react";
 import { api } from "./api";
 import type { SpeechModel, SpeechView } from "./types";
 
-export const size = (n: number) => (n >= 1e9 ? `${(n / 1e9).toFixed(1)} GB` : `${Math.round(n / 1e6)} MB`);
+export const size = (n: number) => (n >= 1e10 ? `${Math.round(n / 1e9)} GB` : n >= 1e9 ? `${(n / 1e9).toFixed(1)} GB` : `${Math.round(n / 1e6)} MB`);
 
 function line(m: SpeechModel, v: SpeechView) {
   if (v.trouble?.id === m.id) return v.trouble.message;
@@ -14,8 +14,13 @@ function line(m: SpeechModel, v: SpeechView) {
   return m.why ?? `${m.note} Downloads ${size(m.download)}, takes ${size(m.disk)} on the disk.`;
 }
 
-export function Speech({ view, onView, onTrouble }: { view: SpeechView; onView: (v: SpeechView) => void; onTrouble: (text: string) => void }) {
+/** onStay: a key is entered in the window that stays while the browser is in front (the quick one closes). */
+export function Speech({ view, onView, onTrouble, onStay }: { view: SpeechView; onView: (v: SpeechView) => void; onTrouble: (text: string) => void; onStay: () => void }) {
   const [keying, setKeying] = useState(false);
+  const key = () => {
+    setKeying(true);
+    onStay();
+  };
   const send = (path: string, body: unknown) =>
     api<SpeechView>(`/api/speech/${path}`, body)
       .then(onView)
@@ -91,7 +96,7 @@ export function Speech({ view, onView, onTrouble }: { view: SpeechView; onView: 
         </div>
         <div className="g-app-do">
           {vendor ? (
-            <button type="button" className="g-link" onClick={() => setKeying(true)}>
+            <button type="button" className="g-link" onClick={key}>
               Key
             </button>
           ) : null}
@@ -100,13 +105,14 @@ export function Speech({ view, onView, onTrouble }: { view: SpeechView; onView: 
           ) : vendor ? (
             use("online", "online speech")
           ) : (
-            <button type="button" className="g-ghost small" onClick={() => setKeying(true)}>
+            <button type="button" className="g-ghost small" onClick={key}>
               Add a key
             </button>
           )}
         </div>
       </div>
       <ModelSheet
+        idPrefix="hear"
         open={keying}
         onClose={() => setKeying(false)}
         vendors={view.vendors}

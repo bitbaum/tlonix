@@ -15,13 +15,14 @@ import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { searchApps, shelves } from "../server/apps.mjs";
+import { choicesUnder, searchApps, shelves } from "../server/apps.mjs";
 import { loadCatalogue, publicView } from "../server/catalogue.mjs";
 import { makeServer, readJson, sse } from "../server/http.mjs";
 import { loadMoods, publicMoods } from "../server/moods.mjs";
 import { keysNow } from "../server/keys.mjs";
 import { inWords, suggest } from "../server/setup.mjs";
-import { SPEECH } from "../server/speech.mjs";
+import { Engine, SPEECH } from "../server/speech.mjs";
+import { Thinking } from "../server/think.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const out = join(root, "pictures");
@@ -82,9 +83,25 @@ const ANSWERS = {
   },
 };
 const MODELS = {
-  name: "claude-cli", pick: "", own: null, served: "claude-haiku-4-5-20251001", choices: ["claude:haiku", "claude:sonnet", "claude:opus"],
+  name: "claude-cli", pick: "", own: null, kept: null, given: [{ kind: "claude-cli", model: "" }], served: "claude-haiku-4-5-20251001", choices: ["claude:haiku", "claude:sonnet", "claude:opus"],
   vendors: [{ id: "openrouter", label: "OpenRouter", keyUrl: "https://openrouter.ai/keys", keyHint: "sk-or-…" }, { id: "openai", label: "OpenAI", keyUrl: "https://platform.openai.com/api-keys", keyHint: "sk-…" }],
 };
+const NOTHING = { ...MODELS, name: "none", served: null, choices: [], given: [] };
+const WITH_KEY = { ...MODELS, name: "own:openrouter", served: null, own: { vendor: "openrouter", model: "anthropic/claude-sonnet-5.6", key: "" }, kept: { vendor: "openrouter", model: "anthropic/claude-sonnet-5.6" } };
+// The models for this computer, through the real rules (server/think.mjs).
+const thinking = async (pc, { here = [], ...more } = {}) => {
+  const t = new Thinking({ dir: "/nonexistent", engine: new Engine({ paths: "x", dir: "/nonexistent", parts: 1 }) });
+  const models = t.models.models.map((m) => ({ ...m, here: here.includes(m.id), why: here.includes(m.id) ? null : t.why(m, pc), ...t.needs(m) }));
+  return { best: t.best(pc), free: pc.free, metered: pc.metered, job: null, trouble: null, models, ...more };
+};
+const COMPARED = [
+  ["anthropic/claude-opus-5.6", "Claude Opus 5.6", "Anthropic", 1000000, 4, 20, true, 6],
+  ["anthropic/claude-sonnet-5.6", "Claude Sonnet 5.6", "Anthropic", 1000000, 2, 10, true, 5],
+  ["example/large", "A large one", "Example", 262144, 0.6, 2.4, false, 4],
+  ["example/small", "A small one", "Example", 131072, 0.04, 0.16, false, 3],
+  ["example/small:free", "A small one (free)", "Example", 131072, 0, 0, false, 2],
+].map(([id, name, maker, reads, input, output, pictures, since]) => ({ id, name, maker, reads, input, output, pictures, since }));
+const MESSENGERS = "Most people take Telegram or Signal. For WhatsApp there is WhatsApp Web, or ZapZap, which wraps it. Element and SimpleX are open, and Discord is for groups.";
 // Two computers: one with room, one with nearly none.
 const speech = (more = {}) => ({
   now: null, best: "english", free: 84e9, metered: false, given: false, job: null, trouble: null, vendor: null,
@@ -108,7 +125,7 @@ let scenario = { welcome: false, offers: [], card: { items: [], sentence: "" }, 
 const listeners = new Set();
 
 const routes = {
-  "GET /api/catalogue": () => ({ groups: catalogue.groups, places: catalogue.places, settings: publicView(catalogue), moods: publicMoods(moods), speech: scenario.speech || HEARS, model: scenario.model, models: MODELS, playing: scenario.playing || { playing: false }, canTurnOnLocal: false, welcome: scenario.welcome, listenShortcut: "Meta+Alt+Space" }),
+  "GET /api/catalogue": async () => ({ groups: catalogue.groups, places: catalogue.places, settings: publicView(catalogue), moods: publicMoods(moods), speech: scenario.speech || HEARS, model: scenario.model, models: scenario.models || MODELS, thinking: await thinking(scenario.pc || LAPTOP, scenario.thinking), playing: scenario.playing || { playing: false }, canTurnOnLocal: false, welcome: scenario.welcome, listenShortcut: "Meta+Alt+Space" }),
   "GET /api/offers": () => ({ offers: scenario.offers }),
   "GET /api/apps": (req, res, u) => {
     const q = u.searchParams.get("q");
@@ -136,7 +153,7 @@ const routes = {
   },
   "POST /api/ask": async (req, res) => {
     const { text } = await readJson(req);
-    const a = /print/i.test(text) ? ANSWERS.printer : /jazz/i.test(text) ? ANSWERS.jazz : ANSWERS.slow;
+    const a = /print/i.test(text) ? ANSWERS.printer : /messenger/i.test(text) ? ANSWERS.messengers : /jazz/i.test(text) ? ANSWERS.jazz : ANSWERS.slow;
     const send = sse(res);
     for (const [name, input] of a.steps) {
       send("tool", { type: "tool", name, input });
@@ -146,10 +163,14 @@ const routes = {
     for (const word of a.text.split(" ")) send("text", { type: "text", text: `${word} ` });
     if (a.playing) for (const l of listeners) l("playing", a.playing);
     if (a.proposal) for (const l of listeners) l("system", a.proposal);
-    send("done", { ok: true, text: a.text, provider: "claude-cli" });
+    send("done", { ok: true, text: a.text, provider: "claude-cli", ...(a.apps ? { apps: a.apps } : {}) });
     res.end();
   },
 };
+ANSWERS.messengers = { steps: [["search_apps", { query: "messenger" }]], text: MESSENGERS, apps: choicesUnder(MESSENGERS).map((a) => ({ ...a, installed: false })), proposal: { ...PROPOSAL, id: "telegram", sentence: "Install Telegram.", lines: "+ telegram-desktop" } };
+routes["GET /api/models/compare"] = () => ({ models: COMPARED });
+routes["POST /api/models/check"] = () => ({ ok: true, models: COMPARED.map((m) => m.id), suggested: COMPARED[0].id });
+routes["POST /api/window"] = () => ({});
 routes["GET /api/keys"] = async () => ({ groups: await keysNow({ file: "/nonexistent" }) });
 const letGo = async () => {
   for (const l of listeners) l("released", {});
@@ -173,9 +194,9 @@ const speaksThenStops = async (c) => {
 // Two computers, through the real rules.
 const OLD = { memory: 3.9e9, threads: 2, free: 1.1e9, metered: false, chargeLimit: null };
 const LAPTOP = { memory: 16.1e9, threads: 8, free: 84e9, metered: false, chargeLimit: 100 };
-routes["GET /api/setup"] = () => {
+routes["GET /api/setup"] = async () => {
   const pc = scenario.pc || LAPTOP;
-  return { machine: inWords(pc), metered: pc.metered, items: suggest(pc, { speech: scenario.speech || HEARS, settings: {}, thinking: false }) };
+  return { machine: inWords(pc), metered: pc.metered, items: suggest(pc, { speech: scenario.speech || HEARS, settings: {}, think: await thinking(pc), thinking: false }) };
 };
 // The speaking shortcut, as the service tells it: taken once.
 let press = false;
@@ -249,6 +270,9 @@ const enter = async (c) => {
   for (const kind of ["keyDown", "keyUp"]) await c.send("Input.dispatchKeyEvent", { type: kind, key: "Enter", code: "Enter", windowsVirtualKeyCode: 13, text: kind === "keyDown" ? "\r" : undefined });
 };
 
+const click = (css) => (c) => c.js(`document.querySelector(${JSON.stringify(css)}).click()`);
+const pressNamed = (words) => (c) => c.js(`(() => { const b = [...document.querySelectorAll(".g-models button")].find((b) => b.textContent.trim() === ${JSON.stringify(words)}); b.click(); setTimeout(() => b.scrollIntoView({ block: "start" }), 200); })()`);
+
 const STATES = [
   { name: "01-idle", idle: true },
   { name: "02-first-time", set: { welcome: true } },
@@ -295,7 +319,16 @@ const STATES = [
   { name: "29-app-place", app: true, do: [type("touchpad settings"), enter], wait: 900 },
   { name: "30-app-playing", app: true, do: [type("play some jazz"), enter], wait: 1500 },
   { name: "31-app-chats", app: true, do: [async (c) => c.js(`[...document.querySelectorAll(".g-foot button")].find((b) => b.textContent.trim() === "Chats").click()`)], wait: 600 },
-  { name: "32-app-models", app: true, do: [async (c) => c.js(`document.querySelector(".g-model").click()`)], wait: 900 },
+  { name: "32-app-models", app: true, do: [async (c) => c.js(`document.querySelector(".g-model").click()`)], wait: 900, has: "On this computer" },
+  { name: "32a-app-models-nothing-yet", app: true, set: { model: "none", models: NOTHING, speech: speech() }, do: [type("models"), enter], has: "Best for this computer" },
+  { name: "32b-app-models-getting", app: true, set: { model: "none", models: NOTHING, thinking: { job: { id: "able", stage: "download", done: 412e6, total: 4336359085 } } }, do: [type("show me the models"), enter], has: "Downloading: 412 MB" },
+  { name: "32c-app-models-in-use", app: true, set: { model: "local", models: { ...NOTHING, name: "local", pick: "local:able", choices: ["local:able"] }, thinking: { here: ["able"] } }, do: [click(".g-model")], has: "In use" },
+  { name: "32d-app-models-key", app: true, do: [click(".g-model"), pressNamed("Add a key")], has: "Get a key from" },
+  { name: "32e-app-models-key-kept", app: true, set: { models: WITH_KEY }, do: [click(".g-model"), pressNamed("Change")], wait: 1500, has: "Sonnet 5.6, through OpenRouter", then: ".g-key" },
+  { name: "32f-app-models-compare", app: true, set: { models: WITH_KEY }, do: [click(".g-model"), pressNamed("Compare online models by price")], wait: 900, has: "$0.04 in, $0.16 out", then: ".g-compare" },
+  { name: "34-quick-models", do: [type("models"), enter] },
+  { name: "34a-quick-models-old-computer", set: { model: "none", models: NOTHING, speech: FULL, pc: OLD }, do: [type("models"), enter], has: "Too little" },
+  { name: "35-app-choices-and-a-build", app: true, do: [type("get me messengers"), enter], wait: 1500, has: "WhatsApp Web" },
   { name: "33-quick-playing", do: [type("play some jazz"), enter], wait: 1500 },
   { name: "24-app-narrow", app: { width: 640, height: 700 }, do: [type("why is it slow?"), enter], wait: 1500 },
   // The quick window, once a conversation starts: where you type moves to the bottom.
@@ -328,6 +361,8 @@ try {
       await sleep(250);
     }
     await sleep(st.wait || 500);
+    if (st.then) await c.js(`document.querySelector(${JSON.stringify(st.then)}).scrollIntoView({ block: "start" })`);
+    if (st.then) await sleep(200);
     const words = await c.js(`document.querySelector(".g-card").innerText`);
     if (st.has && !words.includes(st.has)) problems.push(`${st.name}: "${st.has}" is not in the window: ${words.slice(0, 300)}`);
     if (st.hasNot && words.includes(st.hasNot)) problems.push(`${st.name}: "${st.hasNot}" is still in the window`);

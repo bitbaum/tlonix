@@ -1,0 +1,311 @@
+// Models: everything that thinks and hears for Virgil, on one page. Each row
+// says what it costs, where the words go and which one is in use; what is not
+// known is not said. Nothing is fetched and no list is asked for before a tap.
+import { useEffect, useMemo, useState } from "react";
+import { type ModelFacts, ModelPicker } from "@bitbaum/chatkit/react";
+import { api } from "./api";
+import { size, Speech } from "./speech";
+import type { Models as Choice, Priced, SpeechView, ThinkModel, ThinkView } from "./types";
+
+const CLAUDE: Record<string, { name: string; note: string }> = {
+  "claude:haiku": { name: "Claude Haiku", note: "The quickest." },
+  "claude:sonnet": { name: "Claude Sonnet", note: "A balance." },
+  "claude:opus": { name: "Claude Opus", note: "Thinks hardest, and takes longest." },
+};
+const GIVEN: Record<string, string> = { ollama: "a model on this computer", "openai-compat": "the endpoint it names", "api-key": "your Anthropic key", "claude-cli": "your Claude Code" };
+
+/** What a pick or a model that answered is called. */
+export function modelName(id: string, thinking?: ThinkView | null) {
+  if (CLAUDE[id]) return CLAUDE[id].name;
+  const local = id.startsWith("local:") && thinking?.models.find((m) => m.id === id.slice(6));
+  if (local) return local.name;
+  // "claude-haiku-4-5-20251001" is Haiku 4.5; other companies' ids are said without the lab.
+  const m = /(?:^|\/)claude-([a-z]+)-(\d+)(?:[-.](\d{1,2}))?(?:-\d{6,})?$/.exec(id);
+  if (m) return `${m[1]![0]!.toUpperCase()}${m[1]!.slice(1)} ${m[2]}${m[3] ? `.${m[3]}` : ""}`;
+  return id.split("/").at(-1)!;
+}
+
+const money = (n: number) => (n === 0 ? "$0" : n < 0.1 ? `$${Number(n.toFixed(3))}` : `$${n.toFixed(2).replace(/\.00$/, "")}`);
+const cost = (m: Priced) => (m.input === 0 && m.output === 0 ? "Free, with limits" : `${money(m.input)} in, ${money(m.output)} out`);
+// 1 048 576 and 200 000 as people say them.
+const reads = (n: number) => (n >= 1e6 ? `${Number((n / 1e6).toFixed(1))}M` : `${Math.round(n / 1000)}K`);
+
+export type ModelsProps = {
+  models: Choice;
+  thinking: ThinkView;
+  speech: SpeechView | null;
+  onModels: (path: string, body: unknown) => void;
+  onThinking: (v: ThinkView) => void;
+  onSpeech: (v: SpeechView) => void;
+  onTrouble: (text: string) => void;
+  /** Leaving for the browser closes the quick window: a key is entered in the one that stays. */
+  onStay: () => void;
+};
+
+export function Models({ models, thinking, speech, onModels, onThinking, onSpeech, onTrouble, onStay }: ModelsProps) {
+  const [keying, setKeying] = useState(false);
+  const [list, setList] = useState<Priced[] | null>(null);
+  const [comparing, setComparing] = useState(false);
+  const own = models.kept && models.vendors.find((v) => v.id === models.kept!.vendor);
+  const now = models.own ? "own" : models.pick;
+  // Which one it is, said first; "automatic" says who answered last.
+  const using = models.own ? `${modelName(models.own.model)}, through ${own ? own.label : models.own.vendor}` : models.pick ? modelName(models.pick, thinking) : models.name === "none" ? "" : models.served ? modelName(models.served, thinking) : "";
+  const claude = models.choices.filter((c) => c.startsWith("claude:"));
+  const pick = (id: string) => onModels("/api/models/pick", { id });
+  const priced = useMemo(() => new Map((list ?? []).map((m) => [m.id, m])), [list]);
+  // Prices are OpenRouter's own, so only beside its models, and only once the list is here.
+  const describe = (vendor: string, model: string): ModelFacts | undefined => {
+    const p = vendor === "openrouter" ? priced.get(model) : undefined;
+    if (p) return { name: p.name, facts: [cost(p), ...(p.reads ? [`reads ${reads(p.reads)}`] : [])] };
+    return vendor === "anthropic" ? { name: `Claude ${modelName(model)}` } : undefined;
+  };
+  const key = () => {
+    setKeying(true);
+    onStay();
+  };
+  const use = (id: string, name: string) =>
+    now === id ? (
+      <em>In use</em>
+    ) : (
+      <button type="button" className="g-ghost small" aria-label={`Think with ${name}`} onClick={() => pick(id)}>
+        Use
+      </button>
+    );
+
+  return (
+    <section className="g-models" aria-label="Models">
+      <h2>Thinking</h2>
+      <p className="g-quiet">
+        {using ? <b>Now: {using}. </b> : null}
+        For wishes in your own words. Settings by name, music and opening apps need no model.
+      </p>
+
+      {models.given.length ? (
+        <div className="g-app">
+          <div>
+            <b>What this computer was set up with</b>
+            <span>Asks {models.given.map((g) => `${GIVEN[g.kind]}${g.model ? ` (${g.model})` : ""}`).join(", then ")}.</span>
+          </div>
+          <div className="g-app-do">{use("", "what this computer was set up with")}</div>
+        </div>
+      ) : null}
+
+      <h3>On this computer</h3>
+      <p className="g-quiet">
+        Free. What you say never leaves it. {size(thinking.free)} are free here.
+        {thinking.metered ? " You are on a phone or a limited connection: a download may cost you." : ""}
+      </p>
+      {thinking.models.map((m) => (
+        <Local key={m.id} m={m} view={thinking} inUse={now === `local:${m.id}`} use={use(`local:${m.id}`, m.name)} send={(path, body) => api<ThinkView>(`/api/thinking/${path}`, body).then(onThinking, (e) => onTrouble(e.message))} />
+      ))}
+
+      {claude.length ? (
+        <>
+          <h3>Through your Claude</h3>
+          <p className="g-quiet">Counts towards your own Claude account. What you say is sent to Anthropic.</p>
+          {claude.map((id) => (
+            <div className="g-app" key={id}>
+              <div>
+                <b>{CLAUDE[id]?.name ?? id}</b>
+                <span>{CLAUDE[id]?.note}</span>
+              </div>
+              <div className="g-app-do">{use(id, CLAUDE[id]?.name ?? id)}</div>
+            </div>
+          ))}
+        </>
+      ) : null}
+
+      <h3>Online, with your own key</h3>
+      <p className="g-quiet">You pay the company you choose, for what you use. What you say to Virgil is sent to it.</p>
+      <div className="g-app">
+        <div>
+          <b>{own ? modelName(models.kept!.model) : "No key yet"}</b>
+          <span>{own ? `Through ${own.label}. The key is in this computer's keyring.` : "Takes no space, and works on any computer that is online."}</span>
+        </div>
+        <div className="g-app-do">
+          {own ? (
+            <>
+              <button type="button" className="g-link" aria-expanded={keying} onClick={() => (keying ? setKeying(false) : key())}>
+                {keying ? "Close" : "Change"}
+              </button>
+              {use("own", "your own key")}
+            </>
+          ) : (
+            <button type="button" className="g-ghost small" aria-expanded={keying} onClick={() => (keying ? setKeying(false) : key())}>
+              {keying ? "Close" : "Add a key"}
+            </button>
+          )}
+        </div>
+      </div>
+      {keying ? (
+        <div className="g-key">
+          <ModelPicker
+            vendors={models.vendors}
+            current={models.kept ? { ...models.kept, key: "" } : null}
+            keyKept
+            check={(vendor, k) => api("/api/models/check", { vendor, key: k })}
+            onSave={(o) => {
+              setKeying(false);
+              onModels("/api/models/own", o);
+            }}
+            onClear={() => onModels("/api/models/forget", {})}
+            describe={describe}
+            labels={LABELS}
+          />
+        </div>
+      ) : null}
+      {comparing ? (
+        <Compare list={list} onList={setList} onTrouble={onTrouble} now={models.own?.vendor === "openrouter" ? models.own.model : null} onUse={models.kept?.vendor === "openrouter" ? (id) => onModels("/api/models/own", { vendor: "openrouter", key: "", model: id }) : null} onClose={() => setComparing(false)} />
+      ) : (
+        <p className="g-models-more">
+          <button type="button" className="g-say" onClick={() => setComparing(true)}>
+            Compare online models by price
+          </button>
+        </p>
+      )}
+
+      {speech ? (
+        <>
+          <h2>Hearing</h2>
+          <Speech view={speech} onView={onSpeech} onTrouble={onTrouble} onStay={onStay} />
+        </>
+      ) : null}
+    </section>
+  );
+}
+
+function Local({ m, view, inUse, use, send }: { m: ThinkModel; view: ThinkView; inUse: boolean; use: React.ReactNode; send: (path: string, body: unknown) => void }) {
+  const job = view.job?.id === m.id ? view.job : null;
+  return (
+    <div className="g-app">
+      <div>
+        <b>
+          {m.name}
+          {view.best === m.id && !m.here ? <i className="g-tag">Best for this computer</i> : null}
+        </b>
+        {job ? (
+          <>
+            <span role="status">{job.stage === "download" ? `Downloading: ${size(job.done)} of ${size(job.total)}` : "Fetching what runs it…"}</span>
+            <progress max={job.total} value={job.stage === "download" ? job.done : undefined} aria-label={m.name} />
+          </>
+        ) : view.trouble?.id === m.id ? (
+          <span>{view.trouble.message}</span>
+        ) : (
+          <span>
+            {m.note} {m.here ? "Works without the network." : (m.why ?? `Downloads ${size(m.download)}, takes ${size(m.disk)} on the disk.`)}
+          </span>
+        )}
+        <small className="g-app-who">
+          {m.maker} · {m.right} of our {m.of} test wishes right, about {m.seconds} s each on a laptop, the first {m.first} s · {size(m.memory)} of memory {inUse ? "while loaded" : "when in use"}
+        </small>
+      </div>
+      <div className="g-app-do">
+        {job ? (
+          <button type="button" className="g-ghost small" onClick={() => send("stop", {})}>
+            Stop
+          </button>
+        ) : m.here ? (
+          <>
+            <button type="button" className="g-link" aria-label={`Remove ${m.name}`} onClick={() => send("remove", { id: m.id })}>
+              Remove
+            </button>
+            {use}
+          </>
+        ) : (
+          <button type="button" className="g-ghost small" disabled={Boolean(m.why || view.job)} aria-label={`Get ${m.name}`} onClick={() => send("get", { id: m.id })}>
+            Get
+          </button>
+        )}
+      </div>
+    </div>
+  );
+}
+
+const SORTS = { price: "Cheapest first", reads: "Reads the most", new: "Newest" } as const;
+const MANY = 12;
+
+function Compare({ list, onList, onTrouble, now, onUse, onClose }: { list: Priced[] | null; onList: (l: Priced[]) => void; onTrouble: (t: string) => void; now: string | null; onUse: ((id: string) => void) | null; onClose: () => void }) {
+  const [sort, setSort] = useState<keyof typeof SORTS>("new");
+  const [words, setWords] = useState("");
+  const [shown, setShown] = useState(MANY);
+  useEffect(() => {
+    if (list) return;
+    api<{ models: Priced[] }>("/api/models/compare")
+      .then((r) => onList(r.models))
+      .catch((e) => {
+        onTrouble(e.message);
+        onClose();
+      });
+    // Asked once, when the comparison opens.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  const rows = useMemo(() => {
+    const q = words.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    const hit = (list ?? []).filter((m) => q.every((w) => `${m.name} ${m.maker} ${m.id}`.toLowerCase().includes(w)));
+    const by = { price: (a: Priced, b: Priced) => a.input + a.output - (b.input + b.output), reads: (a: Priced, b: Priced) => (b.reads ?? 0) - (a.reads ?? 0), new: (a: Priced, b: Priced) => (b.since ?? 0) - (a.since ?? 0) }[sort];
+    return hit.sort((a, b) => by(a, b) || a.name.localeCompare(b.name));
+  }, [list, words, sort]);
+
+  return (
+    <div className="g-compare">
+      <div className="g-compare-head">
+        <input type="search" value={words} placeholder="A name or a maker" aria-label="Find a model" onChange={(e) => (setWords(e.target.value), setShown(MANY))} />
+        <div role="group" aria-label="Order">
+          {(Object.keys(SORTS) as (keyof typeof SORTS)[]).map((s) => (
+            <button key={s} type="button" className="g-say" aria-pressed={sort === s} onClick={() => setSort(s)}>
+              {SORTS[s]}
+            </button>
+          ))}
+        </div>
+        <button type="button" className="g-link" onClick={onClose}>
+          Close
+        </button>
+      </div>
+      <p className="g-quiet">
+        OpenRouter's public list, asked for just now. It is sent nothing about you; like any website it sees this computer's address. Prices are for a million tokens, about 750,000 words of English: in is what the model reads, out is what it writes.{" "}
+        {onUse ? "" : "One OpenRouter key reaches all of these. Most makers also sell a key of their own, at their own price."}
+      </p>
+      {list ? null : <p role="status">Getting the list…</p>}
+      {list && !rows.length ? <p>None by that name.</p> : null}
+      <ul>
+        {rows.slice(0, shown).map((m) => (
+          <li key={m.id}>
+            <span>
+              <b>{m.name}</b>
+              <small>{m.maker}</small>
+            </span>
+            <span>
+              {cost(m)}
+              <small>
+                {m.reads ? `Reads ${reads(m.reads)} tokens at once` : ""}
+                {m.reads && m.pictures ? " · " : ""}
+                {m.pictures ? "sees pictures" : ""}
+              </small>
+            </span>
+            {onUse ? (
+              now === m.id ? (
+                <em>In use</em>
+              ) : (
+                <button type="button" className="g-ghost small" aria-label={`Think with ${m.name}`} onClick={() => onUse(m.id)}>
+                  Use
+                </button>
+              )
+            ) : null}
+          </li>
+        ))}
+      </ul>
+      {rows.length > shown ? (
+        <button type="button" className="g-say" onClick={() => setShown((n) => n + 4 * MANY)}>
+          {rows.length - shown} more
+        </button>
+      ) : null}
+    </div>
+  );
+}
+
+const LABELS = {
+  vendor: "Which company",
+  safetyTitle: "Where the key goes",
+  safetyBody: "Into the keyring of this computer. It is sent only to the company you choose, together with what you say to Virgil.",
+  use: "Think with this model",
+};
