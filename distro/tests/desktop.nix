@@ -71,6 +71,11 @@
       environment.systemPackages = [
         packages.install-sky
         pkgs.dotool
+        # The World shown was reached through the door on another day (the second one of 1970).
+        (pkgs.writeShellScriptBin "step-made-long-ago" ''
+          busctl --user call org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell evaluateScript s \
+            'desktops().forEach(function(d){d.currentConfigGroup=["Wallpaper",d.wallpaperPlugin,"General"];d.writeConfig("WorldDay",1)})'
+        '')
       ];
       boot.kernelModules = [ "uinput" ];
 
@@ -346,14 +351,7 @@
           assert "World today" not in said and "World next" not in said, said
           # It was a step for that day. Made on an earlier one, it is over: the World of the day comes back.
           machine.succeed("logger the-day-after")
-          machine.succeed("${asAlice (
-            toString (
-              pkgs.writeShellScript "as-if-made-earlier" ''
-                busctl --user call org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell evaluateScript s \
-                  'desktops().forEach(function(d){d.currentConfigGroup=["Wallpaper",d.wallpaperPlugin,"General"];d.writeConfig("WorldDay",1)})'
-              ''
-            )
-          )}")
+          machine.succeed("${asAlice "step-made-long-ago"}")
           machine.wait_until_succeeds(since("the-day-after", "Tlonix Sky: from [a-z]* to [a-z]* (a cross-fade"), timeout=120)
           machine.sleep(3)
           said = machine.succeed("${asAlice "tlonix-sky"}")
