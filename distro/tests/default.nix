@@ -737,6 +737,50 @@ in
       fi
       ln -s ${run} $out
     '';
+  # The `tlonix` command: it is installed with Tlonix and knows where the
+  # machine's flake is; every level answers --help; status, generations, the
+  # Worlds and Virgil say what the machine has; update and rollback print
+  # what they will run and do nothing unless confirmed or given --yes; doctor
+  # fails when the flake is missing. Run against a made-up machine with
+  # stand-ins for nixos-rebuild, nix, sudo, tlonix-sky and tlonix-guide.
+  cli =
+    let
+      eval =
+        extra:
+        (pkgs.nixos {
+          imports = [
+            module
+            {
+              tlonix.enable = true;
+              system.stateVersion = "26.11";
+            }
+            extra
+          ];
+        }).config;
+      plain = eval { };
+      moved = eval {
+        tlonix.updates.flake = "/home/alice/nixos-config";
+        tlonix.updates.configuration = "mine";
+      };
+      hasCli = c: lib.any (p: (p.name or "") == "tlonix") c.environment.systemPackages;
+    in
+    assert hasCli plain;
+    assert plain.environment.etc."tlonix/cli.conf".text == "flake=/etc/nixos\nconfiguration=tlonix\n";
+    assert moved.environment.etc."tlonix/cli.conf".text == "flake=/home/alice/nixos-config\nconfiguration=mine\n";
+    pkgs.runCommand "tlonix-cli-check"
+      {
+        nativeBuildInputs = [
+          pkgs.util-linux
+          packages.sky
+        ];
+        cli = packages.cli;
+        conf = pkgs.writeText "cli.conf" plain.environment.etc."tlonix/cli.conf".text;
+      }
+      ''
+        export HOME=$TMPDIR
+        bash ${./cli.sh} | tee $out
+      '';
+
   weight = pkgs.testers.runNixOSTest (import ./weight.nix { inherit module; });
   becomes = pkgs.testers.runNixOSTest (import ./becomes.nix { inherit nixpkgs self packages; });
 }

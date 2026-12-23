@@ -263,6 +263,9 @@ async function run() {
     "/me",
     "/sign-in",
     "/account/menu",
+    "/manage",
+    "/manage/people",
+    "/manage/join",
     "/api/account/summary",
     "/api/library/saved",
   ]) {

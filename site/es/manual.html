@@ -13,15 +13,16 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="Manual · Tlonix">
 <meta property="og:description" content="El manual de Tlonix: instalar desde el flake, aplicaciones, atajos de teclado, actualizar, la configuración archivo por archivo, el ciclo de cambio como comandos, solución de problemas, el inventario de red, el funcionamiento interno del cielo y preguntas.">
-<meta property="og:url" content="https://tlonix.orangecat.ch/es/manual.html">
+<meta property="og:url" content="https://tlonix.com/es/manual.html">
+<link rel="canonical" href="https://tlonix.com/es/manual.html">
 <!-- i18n: the same page in each language -->
-<link rel="alternate" hreflang="en" href="https://tlonix.orangecat.ch/manual.html">
-<link rel="alternate" hreflang="de" href="https://tlonix.orangecat.ch/de/manual.html">
-<link rel="alternate" hreflang="fr" href="https://tlonix.orangecat.ch/fr/manual.html">
-<link rel="alternate" hreflang="es" href="https://tlonix.orangecat.ch/es/manual.html">
-<link rel="alternate" hreflang="pt-BR" href="https://tlonix.orangecat.ch/pt-BR/manual.html">
-<link rel="alternate" hreflang="x-default" href="https://tlonix.orangecat.ch/manual.html">
-<meta property="og:image" content="https://tlonix.orangecat.ch/img/brand/og.jpg">
+<link rel="alternate" hreflang="en" href="https://tlonix.com/manual.html">
+<link rel="alternate" hreflang="de" href="https://tlonix.com/de/manual.html">
+<link rel="alternate" hreflang="fr" href="https://tlonix.com/fr/manual.html">
+<link rel="alternate" hreflang="es" href="https://tlonix.com/es/manual.html">
+<link rel="alternate" hreflang="pt-BR" href="https://tlonix.com/pt-BR/manual.html">
+<link rel="alternate" hreflang="x-default" href="https://tlonix.com/manual.html">
+<meta property="og:image" content="https://tlonix.com/img/brand/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="El logotipo de Tlonix sobre un cielo nocturno calculado">
@@ -47,7 +48,7 @@
 <script src="js/sky.js" defer></script>
 </head>
 <body>
-<noscript><nav class="wrap noscript-nav" aria-label="Páginas"><a href="es/index.html">Overview</a> · <a href="es/sky.html">The sky</a> · <a href="es/worlds.html">Worlds</a> · <a href="es/music.html">Music</a> · <a href="es/spiral.html">The spiral</a> · <a href="es/install.html">Install</a> · <a href="es/apps.html">Apps &amp; switching</a> · <a href="es/guide.html">Virgil, the guide</a> · <a href="es/hardware.html">Hardware</a> · <a href="es/mission.html">Mission and roadmap</a> · <a href="es/technology.html">How it works</a> · <a href="es/sovereignty.html">Technologies of freedom</a> · <a href="es/thesis.html">Where this is going</a> · <a href="es/orbis.html">The Orbis</a> · <a href="es/library.html">Library</a> · <a href="es/whitepaper.html">White paper</a> · <a href="es/contribute.html">Contribute</a> · <a href="es/log.html">Log</a></nav></noscript>
+<noscript><nav class="wrap noscript-nav" aria-label="Páginas"><a href="es/index.html">Overview</a> · <a href="es/sky.html">The sky</a> · <a href="es/worlds.html">Worlds</a> · <a href="es/music.html">Music</a> · <a href="es/spiral.html">The spiral</a> · <a href="es/start.html">Primeros pasos</a> · <a href="es/install.html">Install</a> · <a href="es/apps.html">Apps &amp; switching</a> · <a href="es/guide.html">Virgil, the guide</a> · <a href="es/hardware.html">Hardware</a> · <a href="es/mission.html">Mission and roadmap</a> · <a href="es/technology.html">How it works</a> · <a href="es/sovereignty.html">Technologies of freedom</a> · <a href="es/thesis.html">Where this is going</a> · <a href="es/orbis.html">The Orbis</a> · <a href="es/library.html">Library</a> · <a href="es/whitepaper.html">White paper</a> · <a href="es/contribute.html">Contribute</a> · <a href="es/log.html">Log</a></nav></noscript>
 
 <main id="main">
 
@@ -88,7 +89,7 @@
 
 <section id="install" data-index="Instalar" aria-labelledby="install-title">
   <h2 id="install-title"><span class="n">01 · <span class="st st-today">funciona hoy, en NixOS</span></span>Instalar Tlonix 0.1</h2>
-  <p class="lead">La primera versión que cualquiera puede instalar. Es un aspecto, una base y Virgil, el guía, sobre NixOS: todavía no hay imagen de instalación. La página paso a paso es <a href="es/install.html">Instalar</a>.</p>
+  <p class="lead">La primera versión que cualquiera puede instalar. Es un aspecto, una base y Virgil, el guía, sobre NixOS. También hay una imagen de instalación en vista previa, <span data-os></span> 0.2.0-preview, probada hasta ahora solo en máquinas virtuales, todavía no en una computadora real. La página paso a paso es <a href="es/install.html">Instalar</a>; el camino corto es <a href="es/start.html">Primeros pasos</a>.</p>
   <h3>En NixOS</h3>
   <p>Instala NixOS 26.11 desde la <a href="https://nixos.org/download/">imagen oficial</a> y luego:</p>
 <pre><span class="p">$ </span>cd /etc/nixos
@@ -382,7 +383,7 @@ nix.extraOptions = "builders-use-substitutes = true";</pre>
   <div class="faq">
       <div>
         <details><summary>¿Necesito saber Nix?</summary>
-          <div><p>Para usarlo, no. Para instalar la versión 0.1, solo tres comandos en NixOS, copiados de <a href="es/install.html">Instalar</a>; hasta que exista la imagen de instalación, la puerta de entrada es NixOS. El guía se está construyendo precisamente para que nadie tenga que aprender Nix para cambiar su computadora.</p></div></details>
+          <div><p>Para usarlo, no. Para instalar la versión 0.1, solo tres comandos en NixOS, copiados de <a href="es/install.html">Instalar</a>. Para una computadora vacía está la imagen de instalación en vista previa, 0.2.0-preview, probada hasta ahora solo en máquinas virtuales (<a href="es/start.html">Primeros pasos</a>). El guía se está construyendo precisamente para que nadie tenga que aprender Nix para cambiar su computadora.</p></div></details>
         <details><summary>¿En qué se diferencia de NixOS a secas?</summary>
           <div><p>NixOS es la base y no te da nada terminado: lo escribes todo tú. Esto es un sistema terminado y con criterio propio encima: el escritorio, el aspecto, las aplicaciones, los agentes y la IA local ya decididos, con el guía y la reencarnación en camino. Todavía puedes leer y cambiar cada línea.</p></div></details>
         <details><summary>¿Y de Omarchy?</summary>
@@ -396,7 +397,7 @@ nix.extraOptions = "builders-use-substitutes = true";</pre>
         <details><summary>¿En qué hardware funciona?</summary>
           <div><p>La máquina de referencia es un Dell Latitude 5420. El objetivo son los portátiles x86-64 comunes; todavía no existe una lista de modelos probados, y no publicaremos una hasta que se haya comprobado cada entrada. <a href="https://github.com/NixOS/nixos-hardware">nixos-hardware</a> incluye perfiles ajustados para muchos modelos.</p></div></details>
         <details><summary>¿Cuándo puedo instalarlo?</summary>
-          <div><p>Ya, en NixOS: <a href="es/install.html">versión 0.1</a> <span class="st st-today">funciona hoy</span>. Una imagen de instalación para una computadora vacía está <span class="st st-plan">planeada</span>, todavía sin fecha. Para enterarte cuando esté lista, sigue el <a href="https://github.com/bitbaum/tlonix">repositorio</a>.</p></div></details>
+          <div><p>Ya, en NixOS: <a href="es/install.html">versión 0.1</a> <span class="st st-today">funciona hoy</span>. Para una computadora vacía está la imagen de instalación en vista previa, 0.2.0-preview <span class="st st-dev">vista previa</span>, probada hasta ahora solo en máquinas virtuales y todavía no en una computadora real: <a href="es/start.html">Primeros pasos</a>.</p></div></details>
         </div>
       <div>
         <details><summary>¿Qué IA usa? ¿Envía mis datos a alguna parte?</summary>
@@ -431,7 +432,7 @@ nix.extraOptions = "builders-use-substitutes = true";</pre>
     <dt>js/sky.js</dt><dd>el cielo real, con figuras y moléculas con nombre</dd>
     <dt>js/bio.js</dt><dd>los dibujos: hueso, cromo y silicio, dibujados en tu navegador</dd>
     <dt>js/demos.js</dt><dd>las generaciones y el guía, simulados</dd>
-    <dt>js/music.js</dt><dd>111 grabaciones, por sentimiento y ánimo, en un orden distinto cada día, solo a petición; créditos en <code>audio/CREDITS.txt</code></dd>
+    <dt>js/music.js</dt><dd>138 grabaciones, por sentimiento y ánimo, en un orden distinto cada día, solo a petición; créditos en <code>audio/CREDITS.txt</code></dd>
     <dt>img/sky/</dt><dd>imágenes fijas renderizadas con la propia herramienta de vista previa del fondo de pantalla</dd>
     <dt>scripts/check-assets.mjs</dt><dd>falla si alguna página apunta a un archivo o un ancla que no existe</dd>
   </dl>

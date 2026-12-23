@@ -13,15 +13,16 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="Installer · Tlonix">
 <meta property="og:description" content="Version 0.1 : trois commandes sur NixOS, ou une ligne pour le ciel sur n&#x27;importe quel bureau Plasma 6.">
-<meta property="og:url" content="https://tlonix.orangecat.ch/fr/install.html">
+<meta property="og:url" content="https://tlonix.com/fr/install.html">
+<link rel="canonical" href="https://tlonix.com/fr/install.html">
 <!-- i18n: the same page in each language -->
-<link rel="alternate" hreflang="en" href="https://tlonix.orangecat.ch/install.html">
-<link rel="alternate" hreflang="de" href="https://tlonix.orangecat.ch/de/install.html">
-<link rel="alternate" hreflang="fr" href="https://tlonix.orangecat.ch/fr/install.html">
-<link rel="alternate" hreflang="es" href="https://tlonix.orangecat.ch/es/install.html">
-<link rel="alternate" hreflang="pt-BR" href="https://tlonix.orangecat.ch/pt-BR/install.html">
-<link rel="alternate" hreflang="x-default" href="https://tlonix.orangecat.ch/install.html">
-<meta property="og:image" content="https://tlonix.orangecat.ch/img/brand/og.jpg">
+<link rel="alternate" hreflang="en" href="https://tlonix.com/install.html">
+<link rel="alternate" hreflang="de" href="https://tlonix.com/de/install.html">
+<link rel="alternate" hreflang="fr" href="https://tlonix.com/fr/install.html">
+<link rel="alternate" hreflang="es" href="https://tlonix.com/es/install.html">
+<link rel="alternate" hreflang="pt-BR" href="https://tlonix.com/pt-BR/install.html">
+<link rel="alternate" hreflang="x-default" href="https://tlonix.com/install.html">
+<meta property="og:image" content="https://tlonix.com/img/brand/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Le logotype Tlonix sur un ciel nocturne calculé">
@@ -48,7 +49,7 @@
 <script src="js/install-guide.js" defer></script>
 </head>
 <body>
-<noscript><nav class="wrap noscript-nav" aria-label="Pages"><a href="fr/index.html">Overview</a> · <a href="fr/sky.html">The sky</a> · <a href="fr/worlds.html">Worlds</a> · <a href="fr/music.html">Music</a> · <a href="fr/spiral.html">The spiral</a> · <a href="fr/apps.html">Apps &amp; switching</a> · <a href="fr/guide.html">Virgil, the guide</a> · <a href="fr/manual.html">Manual</a> · <a href="fr/hardware.html">Hardware</a> · <a href="fr/mission.html">Mission and roadmap</a> · <a href="fr/technology.html">How it works</a> · <a href="fr/sovereignty.html">Technologies of freedom</a> · <a href="fr/thesis.html">Where this is going</a> · <a href="fr/orbis.html">The Orbis</a> · <a href="fr/library.html">Library</a> · <a href="fr/whitepaper.html">White paper</a> · <a href="fr/contribute.html">Contribute</a> · <a href="fr/log.html">Log</a></nav></noscript>
+<noscript><nav class="wrap noscript-nav" aria-label="Pages"><a href="fr/index.html">Overview</a> · <a href="fr/sky.html">The sky</a> · <a href="fr/worlds.html">Worlds</a> · <a href="fr/music.html">Music</a> · <a href="fr/spiral.html">The spiral</a> · <a href="fr/start.html">Premiers pas</a> · <a href="fr/apps.html">Apps &amp; switching</a> · <a href="fr/guide.html">Virgil, the guide</a> · <a href="fr/manual.html">Manual</a> · <a href="fr/hardware.html">Hardware</a> · <a href="fr/mission.html">Mission and roadmap</a> · <a href="fr/technology.html">How it works</a> · <a href="fr/sovereignty.html">Technologies of freedom</a> · <a href="fr/thesis.html">Where this is going</a> · <a href="fr/orbis.html">The Orbis</a> · <a href="fr/library.html">Library</a> · <a href="fr/whitepaper.html">White paper</a> · <a href="fr/contribute.html">Contribute</a> · <a href="fr/log.html">Log</a></nav></noscript>
 
 <main id="main">
 
@@ -94,6 +95,11 @@
         <div class="inst-safe"><b>Safe to try — nothing on your computer is erased.</b> Booting from a USB stick runs <span data-os></span> in memory. Unplug the stick and restart, and your current system comes right back untouched.</div>
         <div class="cta"><a class="btn primary" href="https://pub-8a40384eee3f4cf596e08b8fb93d57c9.r2.dev/v0.2.0-preview/tlonix-0.2.0-preview-x86_64.iso">Download Tlonix 0.2.0-preview ISO</a> <a class="btn" href="https://github.com/bitbaum/tlonix/blob/main/docs/install.md">Full install guide</a></div>
         <p class="inst-note">Turn on JavaScript above for interactive Windows, Mac, Linux, and NixOS steps, or follow <a href="https://github.com/bitbaum/tlonix/blob/main/docs/install.md">docs/install.md</a> directly.</p>
+      </div>
+      <div class="inst-sha" id="sha256">
+        <p><b>Vérifiez le téléchargement : son SHA-256</b></p>
+        <div class="cmd"><button type="button" class="cmd-copy">Copier</button><pre><code>4f5dccb703679aac8aecc48db5b340b440cfe4bc057ff4c4ffe34ea54d9144fe</code></pre></div>
+        <p class="inst-note">Sous Linux ou Mac, <code>sha256sum</code> ou <code>shasum -a 256</code> affiche l'empreinte de votre fichier ; sous Windows, <code>Get-FileHash</code>. Elle doit correspondre à la ligne ci-dessus. <a href="https://pub-8a40384eee3f4cf596e08b8fb93d57c9.r2.dev/v0.2.0-preview/tlonix-0.2.0-preview-x86_64.iso.sha256">Le fichier de somme de contrôle</a>.</p>
       </div>
     </div>
   </div>

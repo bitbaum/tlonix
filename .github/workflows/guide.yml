@@ -7,26 +7,9 @@ name: Guide
 #   - the window's code type-checks and builds;
 #   - the Nix package builds (service, window, fonts, World previews) and the
 #     Home Manager module evaluates.
+# Called by checks.yml, which says when.
 on:
-  pull_request:
-    branches: [main]
-    paths:
-      - "guide/**"
-      - "flake.nix"
-      - "flake.lock"
-      - ".github/workflows/guide.yml"
-  push:
-    branches: [main]
-    paths:
-      - "guide/**"
-      - "flake.nix"
-      - "flake.lock"
-      - ".github/workflows/guide.yml"
-  workflow_dispatch: {}
-
-concurrency:
-  group: guide-${{ github.ref }}-${{ github.ref == 'refs/heads/main' && github.sha || 'branch' }}
-  cancel-in-progress: true
+  workflow_call: {}
 
 permissions:
   contents: read

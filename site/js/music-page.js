@@ -29,6 +29,14 @@ onPage((signal) => {
       ["era", t("Era"), used.eras], ["mood", t("Mood"), used.moods], ["length", t("Length"), sk.LENGTHS.slice()]];
     const LENGTH = { short: t("under 3 minutes"), medium: t("3 to 6 minutes"), long: t("over 6 minutes") };
     const say = (f, v) => f === "instrumental" ? t("No singing") : f === "length" ? LENGTH[v] : word(v);
+    // what goes well after what, and why: soundkit's matcher, which knows this catalogue
+    const match = sk.matcher(cat.tracks);
+    const why = (x, f) => {
+      if (f.different) return t("something different, but it begins with the notes this one ends on");
+      const say1 = { notes: () => t("it begins with the notes this one ends on"), step: () => t("a sound close to this one"), tags: () => { const both = (f.track.vibes || []).filter((v) => x.vibes?.includes(v)); return both.length ? t("also {what}", { what: both.map((v) => word(v).toLowerCase()).join(", ") }) : t("of the same kind"); }, pace: () => t("it moves at the same pace"), enters: () => t("it enters as this one leaves") };
+      return f.because.map((k) => say1[k]()).join(", ");
+    };
+    const goes = (x, n) => match.after(x, n).map((f) => ({ ...f, why: why(x, f) }));
     const minutes = (list) => Math.round(list.reduce((s, x) => s + x.seconds, 0) / 60);
     const artistLink = (name) => people.has(sk.slug(name)) ? `<a href="?artist=${sk.slug(name)}" data-go>${esc(name)}</a>` : esc(name);
     const pieceLink = (x) => `<a href="?piece=${esc(x.id)}" data-go>${esc(x.title)}</a>`;
@@ -77,7 +85,7 @@ onPage((signal) => {
       $("#ms-why").textContent = at >= 0 ? t("{n} of {all} in this set", { n: at + 1, all: list.length }) : q.manual ? "" : q.why ? t("Chosen {why}", { why: q.why }) : "";
       if (stage.dataset.like !== tk.id) {
         stage.dataset.like = tk.id;
-        $("#ms-like").innerHTML = sk.similarTracks(cat.tracks, tk, 5).map((x) => `<button type="button" class="chip" data-mpick="${esc(x.id)}">${esc(x.title)}</button>`).join("");
+        $("#ms-like").innerHTML = goes(tk, 5).map(({ track: x, why: w }) => `<button type="button" class="chip" data-mpick="${esc(x.id)}" title="${esc(w)}">${esc(x.title)}</button>`).join("");
       }
       bar.paint();
       $$("[data-row]").forEach((li) => {
@@ -153,7 +161,7 @@ onPage((signal) => {
     }
     // words are never put into the address: what somebody feels is theirs
     function make(words, take = 0) {
-      const made = sk.makeSet(cat, words, { minutes: Number($("#ask-min").value), day, take, lexicon, hidden: P.queue().hidden });
+      const made = sk.makeSet(cat, words, { minutes: Number($("#ask-min").value), day, take, lexicon, hidden: P.queue().hidden, cost: match.cost });
       show({ name: words.trim() || t("For this hour"), ids: made.tracks.map((x) => x.id), ask: words || " ", take, wish: made.wish, relaxed: made.relaxed }, true);
     }
     $("#ask").hidden = false;
@@ -247,8 +255,8 @@ onPage((signal) => {
         const s = x.sound, key = keyName(x.key || (s?.keyIn === s?.keyOut ? s?.keyIn : ""));
         profile.innerHTML = `<p class="mstage-eyebrow">${esc(t("Piece"))}</p><h3 class="mset-title" tabindex="-1">${esc(x.title)}</h3><p class="mstage-sub">${artistLink(x.composer)}${x.performer && x.performer !== x.composer ? `, ${t("played by {name}", { name: artistLink(x.performer) })}` : ""}</p>
           <dl class="mfacts">${fact(t("Work"), x.work ? `<span lang="mul">${esc(x.work)}</span>` : "")}${fact(t("Feeling"), (x.vibes || []).map((v) => esc(word(v))).join(", "))}${fact(t("Instrument"), (x.instruments || []).map((v) => esc(word(v))).join(", "))}${fact(t("Era"), esc(word(x.era || "")))}${fact(t("Region"), esc(word(x.region || "")))}${fact(t("Key"), esc(key))}${fact(t("Beat"), s?.bpm ? esc(t("{n} a minute", { n: Math.round(s.bpm) })) : "")}${fact(t("Length"), clock(x.seconds))}${fact(t("Licence"), `${licence(x)} · <a href="${esc(x.source)}">${esc(t("Source record"))}</a>`)}</dl>
-          <div class="mstage-actions"><button type="button" class="btn small primary" data-mpick="${esc(x.id)}">${esc(t("Play"))}</button><button type="button" class="btn small" data-from="${esc(x.id)}">${esc(t("Play a set like this"))}</button><a class="btn small quiet" href="?" data-go>${esc(t("Close"))}</a></div>
-          <p class="mf-label">${esc(t("Goes with"))}</p><div class="mf-chips">${sk.similarTracks(cat.tracks, x, 6).map((y) => `<a class="chip" href="?piece=${esc(y.id)}" data-go>${esc(y.title)}</a>`).join("")}</div>`;
+          <div class="mstage-actions"><button type="button" class="btn small primary" data-mpick="${esc(x.id)}">${esc(t("Play"))}</button><button type="button" class="btn small" data-remix="${esc(x.id)}">${esc(t("Remix it"))}</button><button type="button" class="btn small" data-from="${esc(x.id)}">${esc(t("Play a set like this"))}</button><a class="btn small quiet" href="?" data-go>${esc(t("Close"))}</a></div>
+          <p class="mf-label">${esc(t("Goes with"))}</p><ul class="mgoes">${goes(x, 6).map(({ track: y, why: w }) => `<li><a href="?piece=${esc(y.id)}" data-go>${esc(y.title)}</a> <span>${esc(w)}</span> <button type="button" class="btn small quiet" data-both="${esc(x.id)} ${esc(y.id)}">${esc(t("Both in one track"))}</button></li>`).join("")}</ul>`;
       } else if (a) {
         const all = [...a.wrote, ...a.plays], tally = (f) => { const n = new Map(); all.forEach((y) => (y[f] || []).forEach((v) => n.set(v, (n.get(v) || 0) + 1))); return [...n].sort((m, k) => k[1] - m[1]).slice(0, 4).map(([v]) => esc(word(v))).join(", "); };
         const near = new Map();
@@ -300,10 +308,12 @@ onPage((signal) => {
       if (!b || b.closest("#mset-list")) return;
       if (b.dataset.mpick) pick(b.dataset.mpick);
       else if (b.dataset.add) add(b.dataset.add);
+      else if (b.dataset.remix) studio.remixOf([b.dataset.remix]);
+      else if (b.dataset.both) studio.remixOf(b.dataset.both.split(" "), "deep house");
       else if (b.dataset.all != null) P.setList(visible.map((x) => x.id));
       else if (b.dataset.from) {
-        const x = byId.get(b.dataset.from), near = [x, ...sk.similarTracks(cat.tracks, x, 9)];
-        show({ name: t("Like {title}", x), ids: sk.orderSet(near, { from: x.id }).map((y) => y.id) }, true);
+        const x = byId.get(b.dataset.from), near = [x, ...match.after(x, 9).map((f) => f.track)];
+        show({ name: t("Like {title}", x), ids: sk.orderSet(near, { from: x.id, cost: match.cost }).map((y) => y.id) }, true);
       }
     });
 
@@ -320,12 +330,12 @@ onPage((signal) => {
         audio.forEach((a) => { a.crossOrigin = "anonymous"; a.preload = "auto"; });
         const music = ctx.createGain(); // both decks together: it makes room for each kick
         music.connect(safe);
-        window.__tlonixDecks = { ctx, audio, M: sk.createMixer({ audio, out: audio.map((a) => sk.webAudioDeck(ctx, a, music)), src: (x) => x.src || `audio/${x.id}.mp3` }), B: sk.createBeat({ ctx, to: safe, duck: music.gain }) };
+        window.__tlonixDecks = { ctx, safe, audio, M: sk.createMixer({ audio, out: audio.map((a) => sk.webAudioDeck(ctx, a, music)), src: (x) => x.src || `audio/${x.id}.mp3` }), B: sk.createBeat({ ctx, to: safe, duck: music.gain }) };
       }
       const { ctx, M } = D();
       if (ctx.state === "suspended") ctx.resume().catch(() => {});
       unbeat ??= D().B.subscribe((e) => (e === "step" ? paintSteps() : paintBeat()));
-      unmix ??= M.subscribe((e) => { if (e === "time") { waves.forEach((w) => w.paint()); mkWave.paint(); } else { paintDecks(); paintMade(); } if (e === "error") mixSay.textContent = t("That file would not play."); });
+      unmix ??= M.subscribe((e) => { if (e === "time") { waves.forEach((w) => w.paint()); } else paintDecks(); if (e === "error") mixSay.textContent = t("That file would not play."); });
       return M;
     }
     const state = (i) => D()?.M.deck(i) || { track: null, playing: false, position: 0, duration: 0, tone: 0, rate: 1, vinyl: false, effects: { drive: 0, echo: 0, space: 0 } };
@@ -335,7 +345,7 @@ onPage((signal) => {
       const el = $(".deck-picks", deckEls[i]), words = $(".deck-q", deckEls[i]).value.trim(), across = state(i ? 0 : 1).track;
       const here = new Set([state(0).track?.id, state(1).track?.id]);
       let list = sk.selectTracks(cat, {}, words).filter((x) => !here.has(x.id));
-      if (across) list = list.map((x) => [sk.mixCost(across, x), x]).sort((a, b) => a[0] - b[0]).map((x) => x[1]);
+      if (across) list = list.map((x) => [match.cost(across, x), x]).sort((a, b) => a[0] - b[0]).map((x) => x[1]);
       else if (!words) list = sk.orderSet(list.filter((x) => x.era === "Contemporary"), { seed: day + i, seconds: 1200 });
       el.innerHTML = list.slice(0, 4).map((x) => `<li><button type="button" class="chip" data-put="${esc(x.id)}">${esc(x.title)} <span class="n">${esc(wheel(x, "keyIn"))}</span></button></li>`).join("") || `<li>${esc(t("Nothing matches."))}</li>`;
     }
@@ -370,7 +380,7 @@ onPage((signal) => {
       } else mixSay.textContent = "";
     }
     /** The decks speak, so the page's player is quiet; and the other way round. */
-    const hush = () => { if (P.playing()) P.pause(); };
+    const hush = () => { if (P.playing()) P.pause(); studio.pause(); };
     deckEls.forEach((el, i) => {
       on($(".deck-picks", el), "click", (e) => {
         const b = e.target.closest("[data-put]");
@@ -448,6 +458,7 @@ onPage((signal) => {
     /** What is heard comes onto a deck, where it can be changed: the piece on air, else the player's, from the same second. */
     let handing = false;
     function onDeck() {
+      studio.pause();
       const M = decks(), air = M.onAir(), here = state(air);
       if (here.playing) return air;
       if (P.started() && (P.playing() || !here.track)) {
@@ -523,85 +534,51 @@ onPage((signal) => {
       strike(d);
     }, { signal, capture: true });
 
-    // ---- new music: soundkit writes a score from a feeling and a number, and plays it into a file here. It goes on a
-    // deck like any recording, so everything that changes a recording changes it too.
-    const mkQ = $("#mk-q"), mkSay = $("#mk-say"), mkBar = $("#mk-bar"), mkGo = $("#mk-go");
-    const PAST = "tlonix:made"; // [feeling, number, seconds, groove]: enough to make the same piece again
-    const VOICE = { felt: t("soft piano"), bell: t("bells"), glass: t("glass"), reed: t("bowed strings"), pluck: t("plucked strings") };
-    let made = null, making = false; // { track, score, file, ask }
-    const past = () => { try { return JSON.parse(localStorage.getItem(PAST) || "[]").filter((x) => sk.FEELINGS.includes(x[0])); } catch { return []; } };
-    const madeTitle = (feeling, seed) => t("{feeling} no. {n}", { feeling: word(feeling), n: seed });
-    const mkState = () => { const i = made ? [0, 1].find((d) => state(d).track?.id === made.track.id) : undefined; return i === undefined ? null : { i, ...state(i) }; };
-    const mkWave = wave($("#mk-wave"), { track: () => made?.track, position: () => mkState()?.position || 0, duration: () => made?.track.seconds || 0, seek: (s) => { const d = mkState(); if (d) decks().seek(d.i, s); } });
-    function paintMade() {
-      if (signal.aborted) return;
-      $("#mk-card").hidden = !made;
-      if (made) {
-        const s = made.score, playing = !!mkState()?.playing;
-        $("#mk-title").textContent = made.track.title;
-        $("#mk-facts").textContent = [keyName(s.key), t("{n} beats a minute", { n: s.bpm }), VOICE[s.voice], s.drums?.groove].filter(Boolean).join(" · ");
-        $("#mk-card").classList.toggle("playing", playing); $("#mk-play").setAttribute("aria-pressed", String(playing));
-        mkWave.paint();
-      }
-      const all = past().filter((x) => madeTitle(x[0], x[1]) !== made?.track.title);
-      $("#mk-past").hidden = !all.length;
-      $("#mk-past-list").innerHTML = all.map((x, i) => `<button type="button" class="chip" data-past="${esc(JSON.stringify(x))}">${esc(madeTitle(x[0], x[1]))}</button>`).join("");
-    }
-    async function create(feeling, seed, seconds, groove) {
-      if (making) return;
-      making = true; mkGo.disabled = true; mkBar.value = 0; mkBar.hidden = false;
-      mkSay.textContent = t("Writing {title}…", { title: madeTitle(feeling, seed) });
-      decks(); // while the press still counts as one: a browser gives sound only then
-      try {
-        const score = sk.compose(feeling, { seed, seconds, groove: groove ?? undefined });
-        const sound = await sk.renderScore(score, { progress: (p) => { mkBar.value = p; } });
-        if (signal.aborted) return;
+    // ---- the studio (js/studio.js): new music, remixes, and everything one can do to them
+    const studio = window.TlonixStudio({ signal, sk, cat, P, word, clock, lexicon, keyName, open,
+      quiet: () => { if (P.playing()) P.pause(); if (D()) { D().M.stop(); D().B.stop(); } },
+      // a finished piece goes on a deck like any recording, so it can be mixed into another; the effects of the last one stay behind
+      toDeck: (track, sound, bpm) => {
         const d = sound.getChannelData(0), n = Math.floor(d.length / 96);
-        const loud = Array.from({ length: 96 }, (_, i) => { let q = 0; for (let j = i * n; j < (i + 1) * n; j += 7) q += d[j] * d[j]; return Math.sqrt(q); }), top = Math.max(...loud);
-        const file = new Blob([sk.toWav(sound)], { type: "audio/" + "wav" });
-        const before = made, playing = mkState();
-        made = { score, file, ask: [feeling, seed, seconds, groove ?? null], track: { id: `made-${feeling}-${seed}-${seconds}-${groove ?? ""}`, title: madeTitle(feeling, seed), composer: t("Made here"), seconds: sound.duration, key: score.key, era: "Contemporary", mood: "Deep", genres: ["Electronic"], region: "Anywhere", vibes: [feeling], vocals: false, src: URL.createObjectURL(file), sound: { bpm: score.drums ? score.bpm : undefined, motion: score.drums ? 0.8 : 0.3, bright: score.bright, range: 0.5, timbre: Array(12).fill(0), wave: loud.map((v) => String.fromCharCode(97 + Math.round((v / top) * 25))).join("") } } };
-        const M = decks(), to = playing ? playing.i : M.onAir();
-        if (P.playing()) P.pause();
-        M.setAuto(false); D().B.stop(); M.load(to, made.track); M.setFader(to); M.play(to);
-        if (before) URL.revokeObjectURL(before.track.src);
-        try { localStorage.setItem(PAST, JSON.stringify([made.ask, ...past().filter((x) => String(x) !== String(made.ask))].slice(0, 12))); } catch { /* storage refused: it is only not remembered */ }
-        mkSay.textContent = "";
-      } catch (e) {
-        mkSay.textContent = t("That did not work. Try another one.");
-        window.reportError?.(e);
-      } finally { making = false; mkGo.disabled = false; mkBar.hidden = true; paintMade(); }
-    }
-    const anySeed = () => 1 + Math.floor(Math.random() * 999);
-    function invent(words) {
-      const { touch } = sk.readTouch(words, touchWords), wish = sk.readWish(words, cat, lexicon);
-      const feeling = Object.entries(wish.feel).filter(([v]) => sk.FEELINGS.includes(v)).sort((a, b) => b[1] - a[1])[0]?.[0];
-      const groove = typeof touch.beat === "string" ? touch.beat : touch.beat === false ? false : touch.beat ? sk.grooveFor(null) : null;
-      if (!feeling && !groove && words.trim()) { mkSay.textContent = t("Name a feeling, or press one below."); return; }
-      create(feeling || "Dreamlike", anySeed(), Number($("#mk-len").value), groove);
-    }
-    $("#mk-vibes").innerHTML = sk.FEELINGS.map((v) => `<button type="button" class="chip" data-make="${esc(v)}">${esc(word(v))}</button>`).join("");
-    on($("#mk"), "submit", (e) => { e.preventDefault(); invent(mkQ.value); });
-    on($("#mk-vibes"), "click", (e) => { const v = e.target.closest("[data-make]")?.dataset.make; if (v) { mkQ.value = word(v); create(v, anySeed(), Number($("#mk-len").value), null); } });
-    on($("#mk-again"), "click", () => create(made.ask[0], anySeed(), made.ask[2], made.ask[3]));
-    on($("#mk-past-list"), "click", (e) => { const b = e.target.closest("[data-past]"); if (b) create(...JSON.parse(b.dataset.past)); });
-    on($("#mk-play"), "click", () => {
-      const M = decks(), d = mkState();
-      if (d?.playing) return M.pause(d.i);
-      if (P.playing()) P.pause();
-      if (d) { M.setFader(d.i); M.play(d.i); } else { M.load(0, made.track); M.setFader(0); M.play(0); }
+        const loud = Array.from({ length: 96 }, (_, i) => { let q = 0; for (let j = i * n; j < (i + 1) * n; j += 7) q += d[j] * d[j]; return Math.sqrt(q); }), top = Math.max(...loud) || 1;
+        const M = decks(), to = M.onAir();
+        hush(); M.setAuto(false); D().B.stop();
+        for (const f of ["drive", "echo", "space"]) M.setEffect(to, f, 0);
+        M.load(to, { ...track, sound: { bpm: Math.round(bpm), keyIn: track.key, keyOut: track.key, motion: 0.5, bright: 0.5, range: 0.5, timbre: Array(12).fill(0), from: 0, to: sound.duration, wave: loud.map((v) => String.fromCharCode(97 + Math.round((25 * v) / top))).join("") } });
+        M.setFader(to); M.play(to); open("decks");
+      } });
+    on($("#ms-remix"), "click", () => studio.remixOf([P.track().id]));
+
+    // ---- a mix kept as a file: what the decks and the drums play, as it is heard
+    let taking = null;
+    on($("#mix-rec"), "click", () => {
+      const b = $("#mix-rec");
+      if (taking) { taking.stop(); return; }
+      decks();
+      const { ctx, safe } = D(), out = ctx.createMediaStreamDestination(), bits = [], names = new Set();
+      safe.connect(out);
+      const rec = new MediaRecorder(out.stream, { audioBitsPerSecond: 256000 }), note = () => [0, 1].forEach((i) => { const x = state(i); if (x.playing && x.track) names.add(x.track); });
+      const off = D().M.subscribe(note); note();
+      rec.ondataavailable = (e) => bits.push(e.data);
+      rec.onstop = () => {
+        taking = null; off(); safe.disconnect(out); b.setAttribute("aria-pressed", "false"); b.textContent = t("Record this mix");
+        const a = document.createElement("a"), at = `Mix ${new Date().toISOString().slice(0, 16).replace("T", " ").replace(":", ".")}`, save = (blob, name) => { a.href = URL.createObjectURL(blob); a.download = name; a.click(); };
+        save(new Blob(bits, { type: rec.mimeType }), `${at}.${/ogg/.test(rec.mimeType) ? "ogg" : /mp4/.test(rec.mimeType) ? "m4a" : "webm"}`);
+        const who = [...names].flatMap((x) => x.credits || (byId.has(x.id) ? sk.creditsFor(x) : []));
+        if (who.length) save(new Blob([[...new Set(who)].join("\n")], { type: "text/plain" }), `${at} CREDITS.txt`);
+      };
+      taking = rec; rec.start(1000); b.setAttribute("aria-pressed", "true"); b.textContent = t("Stop and save");
     });
-    on($("#mk-mix"), "click", () => open("decks"));
-    on($("#mk-save"), "click", () => { const a = document.createElement("a"); a.href = made.track.src; a.download = `${made.track.title}.wav`; a.click(); });
 
     // ---- asked from outside the page: the desktop's command and Virgil (bitbaum/tlonix, music/shell)
-    const ASKS = { play: (a) => { askQ.value = a.words; if (D()) { D().M.stop(); D().B.stop(); } make(a.words); }, make: (a) => { open("make"); mkQ.value = a.words; invent(a.words); }, change: (a) => { $("#touch-q").value = a.words; alter(a.words); }, pause: () => { if (D()) { D().M.stop(); D().B.stop(); } P.pause(); }, resume: () => { if (!P.playing()) P.toggle(); } };
+    const ASKS = { play: (a) => { askQ.value = a.words; if (D()) { D().M.stop(); D().B.stop(); } make(a.words); }, make: (a) => studio.wish(a.words), change: (a) => { if (studio.has() && (studio.playing() || app.dataset.now === "make")) return studio.change(a.words); $("#touch-q").value = a.words; alter(a.words); }, pause: () => { studio.pause(); if (D()) { D().M.stop(); D().B.stop(); } P.pause(); }, resume: () => { if (!P.playing()) P.toggle(); } };
     const asks = window.roomAsks || [];
     window.roomAsks = { push: (a) => ASKS[a?.do]?.(a) };
 
     const unsub = P.subscribe((ev) => {
       if (signal.aborted) return;
       if (ev === "time") return bar.paint();
+      if (P.playing()) studio.pause();
       if (!P.playing()) handing = false;
       else if (!handing && D() && (state(0).playing || state(1).playing)) { D().M.stop(); D().B.stop(); }
       paintStage();
@@ -621,7 +598,7 @@ onPage((signal) => {
     });
 
     if (!readAddress() && P.list().length) show({ name: t("Your set"), ids: P.list() }, false);
-    paintKept(); paintDecks(); paintBeat(); paintMade();
+    paintKept(); paintDecks(); paintBeat();
     asks.forEach((a) => window.roomAsks.push(a));
     $("#ma-langs").innerHTML = LOCALES.map(([code, name]) => `<a href="${code === "en" ? "" : `${code}/`}music.html" lang="${code}"${code === LANG ? ' aria-current="page"' : ""}>${name}</a>`).join(" · ");
   }).catch((e) => window.reportError?.(e));

@@ -6,7 +6,8 @@ import sizes from "./lib/site-files.generated.json";
  * Two answers the website's files owe a client and Next's file server does
  * not give by itself (it turns both into a 500):
  *
- *  - 405 for anything but GET and HEAD. Nothing outside /api/ takes a POST.
+ *  - 405 for anything but GET and HEAD. Nothing outside /api/ takes a POST,
+ *    except the back office's own forms (/manage), which check who is asking.
  *  - 416 for a byte range that starts past the end of the file.
  *
  * Everything else passes through untouched. Nothing here reads, logs or
@@ -15,7 +16,8 @@ import sizes from "./lib/site-files.generated.json";
 const SIZES: Record<string, number> = sizes;
 
 export default function proxy(request: NextRequest) {
-  if (request.method !== "GET" && request.method !== "HEAD") {
+  const form = request.method === "POST" && /^\/manage(\/|$)/.test(request.nextUrl.pathname);
+  if (request.method !== "GET" && request.method !== "HEAD" && !form) {
     return new NextResponse(null, { status: 405, headers: { Allow: "GET, HEAD" } });
   }
   const range = request.headers.get("range");

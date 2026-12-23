@@ -2,45 +2,55 @@
 <feed xmlns="http://www.w3.org/2005/Atom">
   <title>Tlonix: the log</title>
   <subtitle>What changed in Tlonix, and when.</subtitle>
-  <link rel="alternate" type="text/html" href="https://tlonix.orangecat.ch/log.html"/>
-  <link rel="self" type="application/atom+xml" href="https://tlonix.orangecat.ch/log.xml"/>
-  <id>https://tlonix.orangecat.ch/log.html</id>
+  <link rel="alternate" type="text/html" href="https://tlonix.com/log.html"/>
+  <link rel="self" type="application/atom+xml" href="https://tlonix.com/log.xml"/>
+  <id>https://tlonix.com/log.html</id>
   <updated>2026-12-23T14:00:00Z</updated>
-  <author><name>Tlonix</name><uri>https://tlonix.orangecat.ch/</uri></author>
+  <author><name>Tlonix</name><uri>https://tlonix.com/</uri></author>
   <entry>
     <title>Virgil hears you at once, and you choose with what</title>
-    <link rel="alternate" type="text/html" href="https://tlonix.orangecat.ch/log.html#virgil-hears"/>
-    <id>https://tlonix.orangecat.ch/log.html#virgil-hears</id>
+    <link rel="alternate" type="text/html" href="https://tlonix.com/log.html#virgil-hears"/>
+    <id>https://tlonix.com/log.html#virgil-hears</id>
     <published>2026-12-23T14:00:00Z</published>
     <updated>2026-12-23T14:00:00Z</updated>
     <content type="html">&lt;p&gt;Press the microphone and speak. On our laptop from 2021 the words are there about a quarter of a second after you stop; before, it took four or five seconds. That is with the small English model. A larger one hears 25 European languages and took about a second while the computer was busy; for most others there is the slower one from before.&lt;/p&gt;
         &lt;p&gt;No speech model comes with the system. The first press of the microphone shows the choices, how much each one downloads and how much space it takes, and which suits your computer. If the disk is nearly full or the memory small, you can use a key of your own from Groq or OpenAI instead; then what you say is sent to them. With a model on your computer, it never leaves it. This was measured with recorded voices, not yet with many people.&lt;/p&gt;</content>
   </entry>
   <entry>
-    <title>The Listening Room is an app: say what you feel, and hear it</title>
-    <link rel="alternate" type="text/html" href="https://tlonix.orangecat.ch/log.html#listening-room"/>
-    <id>https://tlonix.orangecat.ch/log.html#listening-room</id>
+    <title>Say it, and it is a track: the studio in the Listening Room</title>
+    <link rel="alternate" type="text/html" href="https://tlonix.com/log.html#studio"/>
+    <id>https://tlonix.com/log.html#studio</id>
     <published>2026-12-23T12:00:00Z</published>
     <updated>2026-12-23T12:00:00Z</updated>
-    <content type="html">&lt;p&gt;Music has its own window now. Write “something melancholic for a rainy night, no singing”, or press one of ten feelings, and a set is put together and starts. Keep it, change it, send it as a link. Every composer, player and piece has its own view, and shows what is close to it. On the Tlonix desktop it is a program like any other: it opens without a network, keeps what it has played, and answers the media keys. In a browser it is &lt;a href="https://tlonix.orangecat.ch/music.html"&gt;the same app&lt;/a&gt;.&lt;/p&gt;
+    <content type="html">&lt;p&gt;Under Make, write “Moonlight as deep house”, and a whole track plays within seconds: the recording cut and put in time, with drums, a bass and chords written from its own harmony. There are thirteen manners, from faded tape to jungle. Name two pieces and they become one track. Name a feeling and the piece is new. Then change it by saying so: “no drums, slower, more echo on the bass”.&lt;/p&gt;
+        &lt;p&gt;Open it up, and every part lies there: a timeline to cut and move, steps for the drums, a grid for the notes, sixteen instruments, eight drum kits, nine effects for each part, undo for everything. Play on your keyboard or into the microphone and it is recorded into the piece. Save the file, every part by itself, or the whole project. A recording of your own works too, and stays on your computer. There is no AI model in it and nothing is sent.&lt;/p&gt;
+        &lt;p&gt;The room also knows better what goes together: it compares the notes a piece ends on with those the next begins with, its sound, its pace, and says why. Twenty-seven famous pieces are new, among them Beethoven's Fifth, the Moonlight Sonata, Für Elise and Vivaldi's Winter. A mix on the two decks can be recorded. It is a first version: very free playing can be heard with the wrong beat, a recording cannot be taken apart into its instruments, and no person has listened to all of it yet.&lt;/p&gt;</content>
+  </entry>
+  <entry>
+    <title>The Listening Room is an app: say what you feel, and hear it</title>
+    <link rel="alternate" type="text/html" href="https://tlonix.com/log.html#listening-room"/>
+    <id>https://tlonix.com/log.html#listening-room</id>
+    <published>2026-12-23T12:00:00Z</published>
+    <updated>2026-12-23T12:00:00Z</updated>
+    <content type="html">&lt;p&gt;Music has its own window now. Write “something melancholic for a rainy night, no singing”, or press one of ten feelings, and a set is put together and starts. Keep it, change it, send it as a link. Every composer, player and piece has its own view, and shows what is close to it. On the Tlonix desktop it is a program like any other: it opens without a network, keeps what it has played, and answers the media keys. In a browser it is &lt;a href="https://tlonix.com/music.html"&gt;the same app&lt;/a&gt;.&lt;/p&gt;
         &lt;p&gt;While something plays, write “add drum and bass beats, with a little echo”, and it has them, with a bass in the piece's own key. There are nine beats; slower, faster, distorted, echo and space work the same way. Or play the drums yourself: eight letters on your keyboard are eight drums, and what you play goes round in time.&lt;/p&gt;
         &lt;p&gt;Make is new music: name a feeling, and in less than a minute there is a piece that did not exist before. It is written on your own computer by rules and chance, without an AI model, and it is yours. It is a first version: small pieces with an idea that comes back, no songs with words.&lt;/p&gt;
-        &lt;p&gt;Mix is a first version of two decks. Move the slider yourself, or let it mix: a composed piece is left to end, ambient pieces drift into each other when their keys agree. There are 111 recordings instead of 73, among them Gesualdo's “Moro, lasso”, more from Japan, India and Java, and a first one on the kora. No person has listened through all the new ones yet; each was measured, and applause and silence were cut. The feelings are also in &lt;a href="https://tlonix.orangecat.ch/library.html"&gt;the library&lt;/a&gt;, for stories, films and pictures.&lt;/p&gt;</content>
+        &lt;p&gt;Mix is a first version of two decks. Move the slider yourself, or let it mix: a composed piece is left to end, ambient pieces drift into each other when their keys agree. There are 111 recordings instead of 73, among them Gesualdo's “Moro, lasso”, more from Japan, India and Java, and a first one on the kora. No person has listened through all the new ones yet; each was measured, and applause and silence were cut. The feelings are also in &lt;a href="https://tlonix.com/library.html"&gt;the library&lt;/a&gt;, for stories, films and pictures.&lt;/p&gt;</content>
   </entry>
   <entry>
     <title>What a first hour needs</title>
-    <link rel="alternate" type="text/html" href="https://tlonix.orangecat.ch/log.html#first-hour"/>
-    <id>https://tlonix.orangecat.ch/log.html#first-hour</id>
-    <published>2026-12-23T05:24:00Z</published>
-    <updated>2026-12-23T05:24:00Z</updated>
+    <link rel="alternate" type="text/html" href="https://tlonix.com/log.html#first-hour"/>
+    <id>https://tlonix.com/log.html#first-hour</id>
+    <published>2026-12-23T12:00:00Z</published>
+    <updated>2026-12-23T12:00:00Z</updated>
     <content type="html">&lt;p&gt;Type the name of an app you do not have, such as Telegram, and the launcher offers to get it. Nothing is installed before you say yes. A service that lives on the web, such as YouTube, is opened instead.&lt;/p&gt;
         &lt;p&gt;Programs have plain names now: Files, Pictures, Documents, Calculator, Videos. Their own names still find them. A video player and a calculator are there from the start, and dates and hours are written the way your country writes them.&lt;/p&gt;
         &lt;p&gt;Two annoyances are gone: a mouse that lies still no longer chooses in the launcher, and Virgil's button stays in the bar while he is open and closes him. All of this was tried in a virtual machine only.&lt;/p&gt;</content>
   </entry>
   <entry>
     <title>Virgil does it, instead of explaining</title>
-    <link rel="alternate" type="text/html" href="https://tlonix.orangecat.ch/log.html#virgil-does"/>
-    <id>https://tlonix.orangecat.ch/log.html#virgil-does</id>
+    <link rel="alternate" type="text/html" href="https://tlonix.com/log.html#virgil-does"/>
+    <id>https://tlonix.com/log.html#virgil-does</id>
     <published>2026-12-23T12:00:00Z</published>
     <updated>2026-12-23T12:00:00Z</updated>
     <content type="html">&lt;p&gt;Say “play some jazz” and a radio station starts; in our trial it took 1.3 seconds. Say “SoundCloud” and it opens in a window of its own and joins your apps. Neither asks an AI model. The stations come from Radio Browser, a free directory; one chosen song still needs a music service.&lt;/p&gt;
@@ -49,8 +59,8 @@
   </entry>
   <entry>
     <title>The rest of the desktop is ours now</title>
-    <link rel="alternate" type="text/html" href="https://tlonix.orangecat.ch/log.html#our-desktop"/>
-    <id>https://tlonix.orangecat.ch/log.html#our-desktop</id>
+    <link rel="alternate" type="text/html" href="https://tlonix.com/log.html#our-desktop"/>
+    <id>https://tlonix.com/log.html#our-desktop</id>
     <published>2026-12-23T12:00:00Z</published>
     <updated>2026-12-23T12:00:00Z</updated>
     <content type="html">&lt;p&gt;The launcher is one line to type in, with your own row of programs. A sentence no program answers to goes to Virgil. Notices come as cards with their buttons, and can be quiet for an hour, until morning, or until you say so. Volume and brightness show as one line of glass.&lt;/p&gt;
@@ -59,28 +69,28 @@
   </entry>
   <entry>
     <title>Virgil shows you where, and Tlonix keeps itself current</title>
-    <link rel="alternate" type="text/html" href="https://tlonix.orangecat.ch/log.html#virgil-shows"/>
-    <id>https://tlonix.orangecat.ch/log.html#virgil-shows</id>
+    <link rel="alternate" type="text/html" href="https://tlonix.com/log.html#virgil-shows"/>
+    <id>https://tlonix.com/log.html#virgil-shows</id>
     <published>2026-12-23T12:00:00Z</published>
     <updated>2026-12-23T12:00:00Z</updated>
     <content type="html">&lt;p&gt;Ask Virgil for a change and he makes it, then opens the place where you can change it by hand, with the settings that belong beside it. He knows 55 settings now, the touchpad's among them. Speaking to him used to crash his window. That is fixed: on our laptop he wrote down a recorded sentence word for word, in about 4.5 seconds.&lt;/p&gt;
         &lt;p&gt;The bar is on every screen, and its corner hides all windows. Each day has its own World; it no longer changes when the pointer rests on the emblem, only when you click. The desktop can also be laid out like a Mac or like Windows. That is a first version: the bars are where you expect them, the menus and shortcuts are not there yet.&lt;/p&gt;
         &lt;p&gt;Tlonix now looks for updates every hour, builds them in the background and uses them from the next start, or at once if you say so. A new version of ours goes out only after its desktop has passed its tests in a virtual machine, and earlier ones stay in the boot menu. To see what it did: &lt;code&gt;journalctl -u tlonix-update&lt;/code&gt;. To switch it off: &lt;code&gt;tlonix.updates.enable = false&lt;/code&gt;.&lt;/p&gt;
-        &lt;p&gt;The image is one download now, 4.6 GB, instead of three parts. It is still the preview of 20 December, made before the changes above; a new one is not out yet. &lt;a href="https://tlonix.orangecat.ch/install.html"&gt;Install&lt;/a&gt;.&lt;/p&gt;</content>
+        &lt;p&gt;The image is one download now, 4.6 GB, instead of three parts. It is still the preview of 20 December, made before the changes above; a new one is not out yet. &lt;a href="https://tlonix.com/install.html"&gt;Install&lt;/a&gt;.&lt;/p&gt;</content>
   </entry>
   <entry>
     <title>Version 0.2, a preview: start it from a USB stick</title>
-    <link rel="alternate" type="text/html" href="https://tlonix.orangecat.ch/log.html#v0-2"/>
-    <id>https://tlonix.orangecat.ch/log.html#v0-2</id>
+    <link rel="alternate" type="text/html" href="https://tlonix.com/log.html#v0-2"/>
+    <id>https://tlonix.com/log.html#v0-2</id>
     <published>2026-12-20T12:00:00Z</published>
     <updated>2026-12-20T12:00:00Z</updated>
     <content type="html">&lt;p&gt;An image that starts Tlonix from a USB stick, so you can try the desktop without touching the disk, and install it from there if you like it. Virgil, the guide, is in it.&lt;/p&gt;
-        &lt;p&gt;It is a preview, tested in virtual machines only; we have not yet installed it on a real computer. It needs a computer that starts with UEFI, with Secure Boot off. What the installer asks and what it does to the disk: &lt;a href="https://tlonix.orangecat.ch/install.html"&gt;Install&lt;/a&gt;.&lt;/p&gt;</content>
+        &lt;p&gt;It is a preview, tested in virtual machines only; we have not yet installed it on a real computer. It needs a computer that starts with UEFI, with Secure Boot off. What the installer asks and what it does to the disk: &lt;a href="https://tlonix.com/install.html"&gt;Install&lt;/a&gt;.&lt;/p&gt;</content>
   </entry>
   <entry>
     <title>Version 0.1: the sky for any Plasma desktop, and Tlonix on NixOS</title>
-    <link rel="alternate" type="text/html" href="https://tlonix.orangecat.ch/log.html#v0-1"/>
-    <id>https://tlonix.orangecat.ch/log.html#v0-1</id>
+    <link rel="alternate" type="text/html" href="https://tlonix.com/log.html#v0-1"/>
+    <id>https://tlonix.com/log.html#v0-1</id>
     <published>2026-12-19T12:00:00Z</published>
     <updated>2026-12-19T12:00:00Z</updated>
     <content type="html">&lt;p&gt;The first version anyone can install. On a computer that runs NixOS 26.11, three commands turn it into Tlonix: the KDE Plasma 6 desktop, the sky as its wallpaper, and colours that are light by day and dark by night, switched by the sun. On any Linux with Plasma 6 and Nix, one command installs the sky alone.&lt;/p&gt;
@@ -88,21 +98,21 @@
 sudo nix --extra-experimental-features 'nix-command flakes' flake init -t github:bitbaum/tlonix
 sudo nixos-rebuild switch --flake /etc/nixos#tlonix&lt;/code&gt;&lt;/pre&gt;
         &lt;pre&gt;&lt;code&gt;nix run github:bitbaum/tlonix#install-sky&lt;/code&gt;&lt;/pre&gt;
-        &lt;p&gt;Not in it yet: an installer image (you install NixOS first), the guide, and a licence. The sky needs a graphics card with acceleration; drawn by the processor it costs 1.6 to 2.8 cores, and its cost on a graphics card is not yet measured. It makes one network call, the weather, which one setting turns off. Every claim has a command that checks it: &lt;a href="https://tlonix.orangecat.ch/install.html"&gt;Install&lt;/a&gt;.&lt;/p&gt;</content>
+        &lt;p&gt;Not in it yet: an installer image (you install NixOS first), the guide, and a licence. The sky needs a graphics card with acceleration; drawn by the processor it costs 1.6 to 2.8 cores, and its cost on a graphics card is not yet measured. It makes one network call, the weather, which one setting turns off. Every claim has a command that checks it: &lt;a href="https://tlonix.com/install.html"&gt;Install&lt;/a&gt;.&lt;/p&gt;</content>
   </entry>
   <entry>
     <title>The real sky</title>
-    <link rel="alternate" type="text/html" href="https://tlonix.orangecat.ch/log.html#real-sky"/>
-    <id>https://tlonix.orangecat.ch/log.html#real-sky</id>
+    <link rel="alternate" type="text/html" href="https://tlonix.com/log.html#real-sky"/>
+    <id>https://tlonix.com/log.html#real-sky</id>
     <published>2026-12-18T12:00:00Z</published>
     <updated>2026-12-18T12:00:00Z</updated>
-    <content type="html">&lt;p&gt;The sky above every page of this site is now the one over you: all 9,096 stars of the Yale Bright Star Catalogue, to about magnitude 6.5, each in its own colour and as bright as the eye sees it; the line figures of all 88 constellations and the Pleiades; and Mercury, Venus, Mars, Jupiter and Saturn where they stand tonight. Your place is guessed from your time zone; for real weather, only a cell about eleven kilometres wide leaves your browser (&lt;a href="https://tlonix.orangecat.ch/privacy.html#reading"&gt;Privacy&lt;/a&gt;).&lt;/p&gt;
-        &lt;p&gt;Before every change it is compared with PyEphem, for 24 moments from 2020 to 2032 at five places. Mean and worst error, in degrees: the Sun 0.004 and 0.007, the Moon 0.029 and 0.085, the planets 0.011 and 0.029 at most, the stars 0.006 and 0.017. The Moon is half a degree wide. The desktop wallpaper in version 0.1 is simpler: 66 bright stars, no planets. How it is computed: &lt;a href="https://tlonix.orangecat.ch/sky.html"&gt;The sky&lt;/a&gt;.&lt;/p&gt;</content>
+    <content type="html">&lt;p&gt;The sky above every page of this site is now the one over you: all 9,096 stars of the Yale Bright Star Catalogue, to about magnitude 6.5, each in its own colour and as bright as the eye sees it; the line figures of all 88 constellations and the Pleiades; and Mercury, Venus, Mars, Jupiter and Saturn where they stand tonight. Your place is guessed from your time zone; for real weather, only a cell about eleven kilometres wide leaves your browser (&lt;a href="https://tlonix.com/privacy.html#reading"&gt;Privacy&lt;/a&gt;).&lt;/p&gt;
+        &lt;p&gt;Before every change it is compared with PyEphem, for 24 moments from 2020 to 2032 at five places. Mean and worst error, in degrees: the Sun 0.004 and 0.007, the Moon 0.029 and 0.085, the planets 0.011 and 0.029 at most, the stars 0.006 and 0.017. The Moon is half a degree wide. The desktop wallpaper in version 0.1 is simpler: 66 bright stars, no planets. How it is computed: &lt;a href="https://tlonix.com/sky.html"&gt;The sky&lt;/a&gt;.&lt;/p&gt;</content>
   </entry>
   <entry>
     <title>The site is online</title>
-    <link rel="alternate" type="text/html" href="https://tlonix.orangecat.ch/log.html#online"/>
-    <id>https://tlonix.orangecat.ch/log.html#online</id>
+    <link rel="alternate" type="text/html" href="https://tlonix.com/log.html#online"/>
+    <id>https://tlonix.com/log.html#online</id>
     <published>2026-12-18T12:00:00Z</published>
     <updated>2026-12-18T12:00:00Z</updated>
     <content type="html">&lt;p&gt;What Tlonix is, what works today and what is only planned, each with its status word, and nothing claimed without a way to check it. Plain HTML, CSS and JavaScript, no trackers and no cookies; the fonts, pictures and music are served from here. The code is public: &lt;a href="https://github.com/bitbaum/tlonix"&gt;bitbaum/tlonix&lt;/a&gt;.&lt;/p&gt;</content>

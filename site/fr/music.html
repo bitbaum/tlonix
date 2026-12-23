@@ -5,23 +5,24 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Salle d’écoute · Tlonix</title>
-<meta name="description" content="Dites ce que vous ressentez et entendez-le : des enregistrements libres de Gesualdo à l’ambient, des sets faits de vos mots, deux platines pour les mixer, une batterie d’un mot ou sur votre clavier, et la source de chaque morceau.">
+<meta name="description" content="Dites ce que vous ressentez et écoutez-le : des enregistrements libres de Gesualdo à l’ambient, des sets faits de vos mots, deux platines pour les mixer, un studio qui remixe toute œuvre à partir d’une phrase, et la source de chaque morceau.">
 <meta name="theme-color" content="#040405">
 <meta name="color-scheme" content="dark">
 <link rel="icon" href="img/brand/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="img/brand/apple-touch-icon.png">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Salle d’écoute · Tlonix">
-<meta property="og:description" content="Dites ce que vous ressentez et entendez-le : des enregistrements libres de Gesualdo à l’ambient, des sets faits de vos mots, deux platines pour les mixer, une batterie d’un mot ou sur votre clavier, et la source de chaque morceau.">
-<meta property="og:url" content="https://tlonix.orangecat.ch/fr/music.html">
+<meta property="og:description" content="Dites ce que vous ressentez et écoutez-le : des enregistrements libres de Gesualdo à l’ambient, des sets faits de vos mots, deux platines pour les mixer, un studio qui remixe toute œuvre à partir d’une phrase, et la source de chaque morceau.">
+<meta property="og:url" content="https://tlonix.com/fr/music.html">
+<link rel="canonical" href="https://tlonix.com/fr/music.html">
 <!-- i18n: the same page in each language -->
-<link rel="alternate" hreflang="en" href="https://tlonix.orangecat.ch/music.html">
-<link rel="alternate" hreflang="de" href="https://tlonix.orangecat.ch/de/music.html">
-<link rel="alternate" hreflang="fr" href="https://tlonix.orangecat.ch/fr/music.html">
-<link rel="alternate" hreflang="es" href="https://tlonix.orangecat.ch/es/music.html">
-<link rel="alternate" hreflang="pt-BR" href="https://tlonix.orangecat.ch/pt-BR/music.html">
-<link rel="alternate" hreflang="x-default" href="https://tlonix.orangecat.ch/music.html">
-<meta property="og:image" content="https://tlonix.orangecat.ch/img/brand/og.jpg">
+<link rel="alternate" hreflang="en" href="https://tlonix.com/music.html">
+<link rel="alternate" hreflang="de" href="https://tlonix.com/de/music.html">
+<link rel="alternate" hreflang="fr" href="https://tlonix.com/fr/music.html">
+<link rel="alternate" hreflang="es" href="https://tlonix.com/es/music.html">
+<link rel="alternate" hreflang="pt-BR" href="https://tlonix.com/pt-BR/music.html">
+<link rel="alternate" hreflang="x-default" href="https://tlonix.com/music.html">
+<meta property="og:image" content="https://tlonix.com/img/brand/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Le logotype Tlonix sur un ciel nocturne calculé">
@@ -46,6 +47,7 @@
 <script src="js/place.js" defer></script>
 <script src="js/sky-data.js" defer></script>
 <script src="js/sky.js" defer></script>
+<script src="js/studio.js" defer></script>
 <script src="js/music-page.js" defer></script>
 </head>
 <body class="ma-body">
@@ -187,6 +189,7 @@
         <button type="button" class="btn small primary" id="mix-auto" aria-pressed="false">Laisser mixer</button>
         <button type="button" class="btn small" id="mix-now">Fondre maintenant</button>
         <button type="button" class="btn small quiet" id="mix-stop">Arrêter</button>
+        <button type="button" class="btn small quiet" id="mix-rec" aria-pressed="false">Enregistrer ce mix</button>
       </div>
       <p class="mix-say" id="mix-say" aria-live="polite"></p>
     </div>
@@ -195,26 +198,78 @@
 
 <section class="ma-view" data-view="make" aria-labelledby="make-title" hidden>
   <div class="ma-in">
-    <h2 class="make-title" id="make-title">Une musique nouvelle à partir d’un sentiment</h2>
-    <form class="ask make-ask" id="mk">
-      <input id="mk-q" type="text" autocomplete="off" maxlength="200" aria-labelledby="make-title" placeholder="mélancolique, avec un beat trip hop">
-      <select id="mk-len" aria-label="Combien de temps"><option value="90">1½ minutes</option><option value="150" selected>2½ minutes</option><option value="240">4 minutes</option></select>
-      <button type="submit" class="btn primary" id="mk-go">Créer</button>
+    <h2 class="make-title" id="make-title">Dites-le, et c’est un morceau.</h2>
+    <form class="ask make-ask" id="st-ask">
+      <input id="st-q" type="text" autocomplete="off" maxlength="200" aria-labelledby="make-title" placeholder="Clair de lune en deep house">
+      <button type="submit" class="btn primary" id="st-go">Créer</button>
     </form>
-    <div class="chips" id="mk-vibes" role="group" aria-label="Choisir un sentiment"></div>
-    <p class="make-say" id="mk-say" aria-live="polite"></p>
-    <progress id="mk-bar" max="1" value="0" hidden aria-labelledby="mk-say"></progress>
-    <article class="deck make-card" id="mk-card" hidden>
-      <div class="deck-head"><p class="deck-now"><b class="deck-title" id="mk-title"></b><span class="deck-by" id="mk-facts"></span></p><button type="button" class="mstage-play deck-play" id="mk-play" aria-pressed="false" aria-label="Play or pause"><svg class="ic i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5.8v12.4L18.5 12z"/></svg><svg class="ic i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 6v12M15.5 6v12"/></svg></button></div>
-      <div class="wave" id="mk-wave" role="slider" tabindex="0" aria-label="Position" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0"></div>
-      <div class="mstage-actions">
-        <button type="button" class="btn small" id="mk-again">Un autre</button>
-        <button type="button" class="btn small" id="mk-mix">Transformer</button>
-        <button type="button" class="btn small quiet" id="mk-save">Enregistrer le fichier</button>
+    <div class="st-try" id="st-try" role="group" aria-label="Idées"></div>
+    <label class="btn small quiet st-own">Utiliser un enregistrement à vous<input type="file" id="st-file" accept="audio/*" class="sr"></label>
+    <p class="make-say" id="st-say" aria-live="polite"></p>
+    <div class="mf-chips" id="st-mean" hidden></div>
+    <progress id="st-bar" max="1" value="0" hidden aria-labelledby="st-say"></progress>
+
+    <article class="deck st-card" id="st-card" aria-labelledby="st-title" hidden>
+      <div class="deck-head">
+        <button type="button" class="mstage-play deck-play" id="st-play" aria-pressed="false" aria-label="Play or pause"><svg class="ic i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5.8v12.4L18.5 12z"/></svg><svg class="ic i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 6v12M15.5 6v12"/></svg></button>
+        <p class="deck-now"><b class="deck-title" id="st-title"></b><span class="deck-by" id="st-facts"></span></p>
+        <span class="st-hist"><button type="button" class="ma-ic" id="st-undo" aria-label="Annuler"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 6 4.5 10l4 4M5 10h9a5 5 0 0 1 0 10h-3"/></svg></button><button type="button" class="ma-ic" id="st-redo" aria-label="Rétablir"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m15.5 6 4 4-4 4M19 10h-9a5 5 0 0 0 0 10h3"/></svg></button></span>
       </div>
+      <div class="st-map" id="st-map" role="slider" tabindex="0" aria-label="Position dans le morceau" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0"></div>
+      <div class="st-styles" id="st-styles" role="group" aria-label="Dans le style"></div>
+      <form class="beats-ask" id="st-change">
+        <input type="text" id="st-c" autocomplete="off" spellcheck="false" maxlength="160" aria-label="Changez-le en le disant" placeholder="no drums, slower, more echo on the bass">
+        <button type="submit" class="btn">Transformer</button>
+      </form>
+      <p class="beats-say" id="st-did" aria-live="polite"></p>
+      <div class="deck-knobs" id="st-macros"></div>
+      <div class="beats-row">
+        <span class="beats-tempo"><button type="button" class="ma-ic" id="st-slower" aria-label="Plus lent">−</button><output id="st-bpm">90</output><button type="button" class="ma-ic" id="st-faster" aria-label="Plus rapide">+</button></span>
+        <button type="button" class="btn small quiet" id="st-lower">Plus bas</button>
+        <button type="button" class="btn small quiet" id="st-higher">Plus haut</button>
+        <button type="button" class="btn small" id="st-again">Une autre version</button>
+        <button type="button" class="btn small" id="st-save">Enregistrer le fichier</button>
+        <button type="button" class="btn small quiet" id="st-deck">Mettre sur une platine</button>
+      </div>
+      <p class="st-credits" id="st-credits"></p>
     </article>
-    <div class="mkept" id="mk-past" hidden><span class="mf-label">Déjà faits</span><div class="chips" id="mk-past-list"></div></div>
-    <p class="make-note">Fait sur cet ordinateur, par des règles et du hasard : pas de modèle d’IA, pas d’enregistrements, rien n’est envoyé. C’est à vous, pour tout usage. Une première version : elle écrit une petite pièce avec une idée qui revient, pas une chanson avec des paroles.</p>
+    <button type="button" class="btn st-more" id="st-more" data-own-pop aria-expanded="false" aria-controls="st-pro" hidden>Ouvrir</button>
+
+    <section class="st-pro" id="st-pro" aria-label="Toutes ses parties" hidden>
+      <div class="beats-row pr-bar">
+        <button type="button" class="btn small primary" id="pr-play" aria-pressed="false">Lire</button>
+        <button type="button" class="btn small pr-rec" id="pr-rec" aria-pressed="false">Enregistrer</button>
+        <output class="pr-pos" id="pr-pos">1.1</output>
+        <button type="button" class="chip" id="pr-loop" aria-pressed="false">Répéter cette partie</button>
+        <button type="button" class="chip" id="pr-click" aria-pressed="false">Clic</button>
+        <label class="beats-level"><span>Grille</span> <select id="pr-snap"><option value="4">Bar</option><option value="1" selected>Beat</option><option value="0.5">1/8</option><option value="0.25">1/16</option><option value="0">Off</option></select></label>
+        <label class="beats-level"><span>Mettre au net ce que je joue</span> <select id="pr-grid-q"><option value="0.25" selected>1/16</option><option value="0.5">1/8</option><option value="0.3333333">1/12</option><option value="0">Off</option></select></label>
+        <span class="pr-zoom"><button type="button" class="ma-ic" id="pr-out-z" aria-label="Plus petit">−</button><button type="button" class="ma-ic" id="pr-in-z" aria-label="Plus grand">+</button></span>
+      </div>
+      <div class="pr-scroll" id="pr-scroll" tabindex="0" role="region" aria-label="Ligne de temps"><div class="pr-lanes" id="pr-lanes"></div></div>
+      <div class="beats-row">
+        <button type="button" class="btn small quiet" id="pr-cut">Couper en deux</button>
+        <button type="button" class="btn small quiet" id="pr-double">Doubler</button>
+        <button type="button" class="btn small quiet" id="pr-del">Supprimer</button>
+        <button type="button" class="btn small quiet" id="pr-twice">Jouer cette partie deux fois</button>
+        <button type="button" class="btn small quiet" id="pr-less">Enlever cette partie</button>
+      </div>
+      <div class="pr-edit" id="pr-edit" hidden></div>
+      <div class="deck pr-strip" id="pr-strip" hidden></div>
+      <div class="pr-hands" id="pr-hands"></div>
+      <div class="beats-row">
+        <label class="beats-level"><span>Ajouter</span> <select id="pr-add"><option value="">a part…</option><option value="drums">Drums</option><option value="bass">Bass</option><option value="chords">Chords</option><option value="lead">Tune</option></select></label>
+        <label class="beats-level">ou un enregistrement <input type="text" id="pr-piece" list="pr-pieces" autocomplete="off" placeholder="Title, composer"></label><datalist id="pr-pieces"></datalist>
+        <button type="button" class="btn small" id="pr-mic">Enregistrer le micro</button>
+      </div>
+      <div class="beats-row">
+        <button type="button" class="btn small quiet" id="pr-stems">Enregistrer chaque partie en fichier</button>
+        <button type="button" class="btn small quiet" id="pr-out">Enregistrer le projet</button>
+        <label class="btn small quiet">Ouvrir un projet<input type="file" id="pr-in" accept="application/json,.json" class="sr"></label>
+      </div>
+    </section>
+    <div class="mkept" id="st-past" hidden><span class="mf-label">Déjà faits</span><div class="mf-chips" id="st-past-list"></div></div>
+    <p class="make-note">Fait sur cet ordinateur, par des règles et le hasard : aucun modèle d’IA, rien n’est envoyé. Un remix garde la licence de son enregistrement, et le fichier enregistré porte ses crédits.</p>
   </div>
 </section>
 
@@ -222,10 +277,10 @@
   <div class="ma-in ma-text">
     <h2 class="mset-title" id="how-title">Elle connaît la musique. Elle ne vous connaît pas.</h2>
     <div class="mission-lines">
-      <article><span class="k">Écouté par un programme</span><p class="small">Chaque enregistrement a été mesuré une fois : combien il s’y passe de choses, s’il est clair et large, sa couleur, les tonalités où il commence et finit, une pulsation quand il y en a une. C’est ainsi que se trouve ce qui va ensemble.</p></article>
+      <article><span class="k">Écouté par un programme</span><p class="small">Chaque enregistrement a été mesuré une fois : ce qui s’y passe, sa clarté, son ampleur, sa couleur, les tonalités du début et de la fin, un tempo quand il y en a un. C’est ainsi qu’elle trouve ce qui va ensemble, et dit pourquoi.</p></article>
       <article><span class="k">Décrit à la main</span><p class="small">Les sentiments ont été attribués morceau par morceau d’après ce qu’on sait de chaque œuvre. Si l’un est faux, <a href="fr/contribute.html">dites-le-nous</a>. Vos mots sont lus par une simple liste de mots sur cette page : pas de compte, pas de serveur, pas de profil de vous.</p></article>
       <article><span class="k">Libre de réutilisation</span><p class="small">Tout est dans le domaine public ou sous une licence qui permet de partager et de remixer, avec sa source à côté. Le lecteur, les sets et les platines sont open source : <a href="https://github.com/bitbaum/kits/tree/main/packages/soundkit">soundkit</a>.</p></article>
-      <article><span class="k">Ensuite</span><p class="small">Virgil qui compose des sets avec vous ; le téléphone. En développement.</p></article>
+      <article><span class="k">Ensuite</span><p class="small">Virgil qui fait de la musique avec vous ; le téléphone. En développement.</p></article>
     </div>
     <p class="small" id="ma-langs"></p>
     <p class="small"><a href="fr/index.html">Tlonix</a> · <a href="audio/CREDITS.txt">Tous les crédits</a> · Touches : <kbd>M</kbd> lecture ou pause, <kbd>N</kbd> suivant, <kbd>←</kbd> <kbd>→</kbd> dix secondes.</p>
@@ -250,6 +305,7 @@
   </div>
   <div class="ma-more">
     <p class="mstage-eyebrow" id="ms-why"></p>
+    <button type="button" class="btn small quiet" id="ms-remix">Remixer</button>
     <button type="button" class="btn small quiet" id="ms-surprise">Surprenez-moi</button>
     <button type="button" class="btn small quiet" id="ms-hide">Pas pour moi</button>
   </div>
