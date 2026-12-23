@@ -112,6 +112,9 @@ runCommand "tlonix-desktop-${sky.version}"
     cp -r ${./plasmoids}/. $out/share/plasma/plasmoids/
     chmod -R u+w $out/share/plasma/plasmoids
     cp ${./shared/Brand.qml} $out/share/plasma/plasmoids/com.tlonix.launcher/contents/ui/Brand.qml
+    # What Virgil can get by name, for the launcher (shop.js).
+    python3 ${./plasmoids/make-shop.py} ${../../../guide/apps.json} $out/share/plasma/plasmoids/com.tlonix.launcher/contents/ui/shop.js
+    rm $out/share/plasma/plasmoids/make-shop.py
     cp ${./shared/Brand.qml} $out/share/plasma/plasmoids/com.tlonix.notices/contents/ui/Brand.qml
     cp ${./shared/Moon.qml} $out/share/plasma/plasmoids/com.tlonix.notices/contents/ui/Moon.qml
 
@@ -145,6 +148,8 @@ runCommand "tlonix-desktop-${sky.version}"
     for alias in inode-directory folder-home folder-documents folder-downloads folder-music folder-pictures folder-videos folder-desktop system-file-manager org.kde.dolphin; do
       ln -s folder.svg $icons/places/scalable/$alias.svg
     done
+    python3 ${./icons/make-icons.py} $icons/apps/scalable
+    cp $icons/apps/scalable/tlonix-get.svg $out/share/icons/hicolor/scalable/apps/tlonix-get.svg
     cp ${./icons/apps/scalable/tlonix-virgil.svg} $icons/apps/scalable/tlonix-virgil.svg
     cp ${./icons/apps/scalable/tlonix-virgil.svg} $out/share/icons/hicolor/scalable/apps/tlonix-virgil.svg
     cp ${./icons/apps/scalable/tlonix-music.svg} $icons/apps/scalable/tlonix-music.svg
