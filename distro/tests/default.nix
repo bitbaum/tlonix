@@ -732,6 +732,42 @@ in
         done
         cat $out
       '';
+
+  # The keys have one definition, no two actions share a key, and no Tlonix
+  # key lands on a Plasma default unless the scheme names that override.
+  keys =
+    let
+      eval =
+        extra:
+        (pkgs.nixos {
+          imports = [
+            module
+            {
+              tlonix.enable = true;
+              system.stateVersion = "26.11";
+            }
+            extra
+          ];
+        }).config;
+      plain = eval { };
+      rebound = eval { tlonix.keys.terminal = "Meta+Shift+T"; };
+      unbound = eval { tlonix.keys.music = null; };
+    in
+    assert rebound.tlonix.keys.terminal == "Meta+Shift+T";
+    assert unbound.tlonix.keys.music == null;
+    pkgs.runCommand "tlonix-keys-check" { nativeBuildInputs = [ pkgs.python3 ]; } ''
+      python3 ${../keys/check.py} ${../keys/scheme.json} ${pkgs.writeText "resolved.json" (builtins.toJSON plain.tlonix.keys)}
+      grep -qx 'X-KDE-Shortcuts=Meta+Return' ${plain.tlonix.packages.keys}/share/kglobalaccel/tlonix-terminal-key.desktop
+      grep -qx 'X-KDE-Shortcuts=Meta+Shift+T' ${rebound.tlonix.packages.keys}/share/kglobalaccel/tlonix-terminal-key.desktop
+      ! test -e ${unbound.tlonix.packages.keys}/share/kglobalaccel/tlonix-music-key.desktop
+      grep -q 'Meta+K' ${plain.tlonix.packages.keys}/share/tlonix/KEYS.md
+      grep -q 'Meta+Shift+S' ${plain.tlonix.packages.keys}/share/tlonix/keys-rows.html
+      grep -q 'Ctrl+. is not a global shortcut' ${plain.tlonix.packages.keys}/share/tlonix/KEYS.md
+      grep -q 'data-tlonix-key="terminal"' ${../../site/manual.html}
+      grep -q 'Meta+K' ${../../site/manual.html}
+      grep -q 'tlonix.keys' ${../../distro/README.md}
+      touch $out
+    '';
 }
 // lib.optionalAttrs (system == "x86_64-linux") {
   # `desktop.run` goes through every part and keeps the pictures, also of what
@@ -791,42 +827,6 @@ in
         export HOME=$TMPDIR
         bash ${./cli.sh} | tee $out
       '';
-
-  # The keys have one definition, no two actions share a key, and no Tlonix
-  # key lands on a Plasma default unless the scheme names that override.
-  keys =
-    let
-      eval =
-        extra:
-        (pkgs.nixos {
-          imports = [
-            module
-            {
-              tlonix.enable = true;
-              system.stateVersion = "26.11";
-            }
-            extra
-          ];
-        }).config;
-      plain = eval { };
-      rebound = eval { tlonix.keys.terminal = "Meta+Shift+T"; };
-      unbound = eval { tlonix.keys.music = null; };
-    in
-    assert rebound.tlonix.keys.terminal == "Meta+Shift+T";
-    assert unbound.tlonix.keys.music == null;
-    pkgs.runCommand "tlonix-keys-check" { nativeBuildInputs = [ pkgs.python3 ]; } ''
-      python3 ${../keys/check.py} ${../keys/scheme.json} ${pkgs.writeText "resolved.json" (builtins.toJSON plain.tlonix.keys)}
-      grep -qx 'X-KDE-Shortcuts=Meta+Return' ${plain.tlonix.packages.keys}/share/kglobalaccel/tlonix-terminal-key.desktop
-      grep -qx 'X-KDE-Shortcuts=Meta+Shift+T' ${rebound.tlonix.packages.keys}/share/kglobalaccel/tlonix-terminal-key.desktop
-      ! test -e ${unbound.tlonix.packages.keys}/share/kglobalaccel/tlonix-music-key.desktop
-      grep -q 'Meta+K' ${plain.tlonix.packages.keys}/share/tlonix/KEYS.md
-      grep -q 'Meta+Shift+S' ${plain.tlonix.packages.keys}/share/tlonix/keys-rows.html
-      grep -q 'Ctrl+. is not a global shortcut' ${plain.tlonix.packages.keys}/share/tlonix/KEYS.md
-      grep -q 'data-tlonix-key="terminal"' ${../../site/manual.html}
-      grep -q 'Meta+K' ${../../site/manual.html}
-      grep -q 'tlonix.keys' ${../../distro/README.md}
-      touch $out
-    '';
 
   weight = pkgs.testers.runNixOSTest (import ./weight.nix { inherit module; });
   becomes = pkgs.testers.runNixOSTest (import ./becomes.nix { inherit nixpkgs self packages; });
