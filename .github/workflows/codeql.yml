@@ -4,14 +4,13 @@ name: CodeQL
 # Results land in the Security tab.
 # GitHub offers code scanning free on PUBLIC repositories only; on a private
 # one the job is skipped rather than failing red forever.
-# Not on pull requests: one run per push adds up (23 Dec 2026 the
-# organisation passed its daily run limit). Every commit is scanned once it
-# is on main, and the whole repository once a day.
+# Not on pull requests or pushes: one run per push adds up (23 Dec 2026 the
+# organisation passed its daily run limit). The whole repository is scanned
+# once a day, and by hand.
 on:
-  push:
-    branches: [main]
   schedule:
     - cron: "41 4 * * *"
+  workflow_dispatch: {}
 
 permissions:
   contents: read
