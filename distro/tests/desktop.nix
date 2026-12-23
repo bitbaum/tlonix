@@ -667,8 +667,9 @@
           machine.sleep(2)
           # The line around the window takes no click: the files' own X closes them.
           at = windows("which-side")
-          machine.send_key("meta_l-alt-left" if at["dolphin"][0] < at["konsole"][0] else "meta_l-alt-right")
-          machine.sleep(2)
+          if not at["dolphin"][4]:
+              machine.send_key("meta_l-alt-left" if at["dolphin"][0] < at["konsole"][0] else "meta_l-alt-right")
+              machine.sleep(2)
           x, y, w, h, has = windows("to-click")["dolphin"]
           assert has, "the files do not have the keyboard"
           machine.succeed(f"(sleep 2; echo mouseto {(x + w - 14) / 1280:.4f} {(y + 14) / 800:.4f}; sleep 1; echo click left; sleep 1) | dotool >/dev/null 2>&1")
@@ -988,6 +989,13 @@
               machine.sleep(6)
               machine.succeed("${asAlice "systemctl --user is-active plasma-plasmashell.service"}")
           machine.screenshot("started-six-times")
+          # One fall alone is followed by Tlonix's own again, not by the plain one.
+          machine.succeed("${asAlice "systemctl --user reset-failed plasma-plasmashell.service; systemctl --user kill -s KILL plasma-plasmashell.service"}")
+          machine.sleep(3)
+          machine.wait_until_succeeds("${asAlice "busctl --user status org.kde.plasmashell"} >/dev/null", timeout=60)
+          machine.succeed("${asAlice "systemctl --user is-active plasma-plasmashell.service"}")
+          machine.fail("${asAlice "systemctl --user is-active tlonix-desktop-rescue.service"}")
+          machine.sleep(6)
 
       with subtest("the desktop never crashed, not at the first login and not at any later start"):
           print(machine.succeed("coredumpctl list --no-pager 2>/dev/null | tail -20 || true"))
@@ -1012,7 +1020,8 @@
           # Mended, Tlonix's own is back with every panel as it was.
           machine.succeed("${asAlice "rm $XDG_RUNTIME_DIR/systemd/user/plasma-plasmashell.service.d/broken.conf && systemctl --user daemon-reload && systemctl --user reset-failed plasma-plasmashell.service; systemctl --user start plasma-plasmashell.service"}")
           machine.wait_until_fails("${asAlice "systemctl --user is-active tlonix-desktop-rescue.service"}", timeout=60)
-          machine.succeed("${asAlice "systemctl --user is-active plasma-plasmashell.service"}")
+          machine.wait_until_succeeds("${asAlice "systemctl --user is-active plasma-plasmashell.service"}", timeout=60)
+          machine.fail("pgrep -u alice -fa plasmashell | grep -q -- '--shell-plugin com.tlonix.rescue'")
           machine.succeed("${asAlice "kreadconfig6 --file plasmashellrc --group Shell --key ShellPackage"} | grep -qx com.tlonix.shell")
           machine.sleep(8)
           assert before == machine.succeed(f"sha256sum {panels}"), "the person's panels changed"

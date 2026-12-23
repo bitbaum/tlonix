@@ -898,8 +898,11 @@ in
               exec ${pkgs.kdePackages.plasma-workspace}/bin/plasmashell --no-respawn
             '')
           ];
+          # Ours and the plain one are never there together.
+          serviceConfig.ExecStartPre = "-${pkgs.systemd}/bin/systemctl --user stop tlonix-desktop-rescue.service";
           # Should it fall three times in a minute, systemd stops trying, and
           # a person would sit in front of a black screen. Then a plain one.
+          # (systemd asks for it at every fall; it comes only at the last.)
           unitConfig.OnFailure = "tlonix-desktop-rescue.service";
         };
         # The plain desktop: Plasma's own shell and widgets, none of ours, in
@@ -908,13 +911,17 @@ in
         systemd.user.services.tlonix-desktop-rescue = {
           description = "A plain desktop, when Tlonix's own did not start";
           partOf = [ "graphical-session.target" ];
-          conflicts = [ "plasma-plasmashell.service" ];
           enableDefaultPath = false;
           serviceConfig = {
-            Type = "dbus";
-            BusName = "org.kde.plasmashell";
+            # (Not Type=dbus: systemd lets one unit only wait for a bus name,
+            # and that is the desktop's own.)
+            Type = "exec";
             Slice = "session.slice";
-            TimeoutSec = "40sec";
+            # Only when systemd has given up: one fall is followed by a new
+            # start of Tlonix's own, and that is better than this.
+            ExecCondition = pkgs.writeShellScript "tlonix-desktop-gave-up" ''
+              [ "$(${pkgs.systemd}/bin/systemctl --user show -p Result --value plasma-plasmashell.service)" = start-limit-hit ]
+            '';
             ExecStartPre = "${pkgs.coreutils}/bin/rm -f %E/plasma-${desktop.rescueId}-appletsrc";
             ExecStart = "${pkgs.kdePackages.plasma-workspace}/bin/plasmashell --no-respawn --shell-plugin ${desktop.rescueId}";
             ExecStartPost = "-${pkgs.writeShellScript "tlonix-desktop-rescue-says" ''
