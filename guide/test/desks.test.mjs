@@ -32,9 +32,11 @@ test("each choice in the catalogue is a layout, with window buttons on both or o
   assert.throws(() => deskScript("constructor"));
 });
 
-test("a Mac's bar and Windows' taskbar are on every screen, a dock on one; the old panels go", () => {
+test("Tlonix's bar, a Mac's and Windows' taskbar are on every screen, a dock on one; the old panels go", () => {
   const places = (s) => shell(deskScript(s)).made.map((p) => p.location);
-  assert.deepEqual(places("tlonix"), ["bottom"]);
+  assert.deepEqual(places("tlonix"), ["bottom", "bottom"]);
+  // Every window can be put away from any screen: a film may fill the first one.
+  for (const p of shell(deskScript("tlonix")).made) assert.ok(p.widgets.some((w) => w.name === "org.kde.plasma.showdesktop"));
   assert.deepEqual(places("mac"), ["top", "top", "bottom"]);
   assert.deepEqual(places("windows"), ["bottom", "bottom"]);
   for (const s of STYLES) {
