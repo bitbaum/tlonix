@@ -1,0 +1,91 @@
+#!/usr/bin/env python3
+"""Write the Plasma style com.tlonix.glass: the surface of the panel, of
+everything that opens from it, and of the small labels under the pointer.
+
+Plasma draws a surface out of nine pieces found by name in an SVG (the four
+corners, the four edges, the middle), once as it looks and once as a mask.
+Here all nine are cut from one rounded rectangle: near-black glass with a
+hairline of light for an edge, the same as the notices, the on-screen
+displays and Virgil's window. Everything this style does not name (buttons,
+sliders, ...) Plasma takes from its own, in the colours of ./colors.
+
+Run: python3 make-theme.py <Brand.qml> <outdir>
+"""
+import os, re, sys
+
+brand = open(sys.argv[1]).read()
+out = sys.argv[2]
+
+
+def colour(name):
+    """A colour of Brand.qml, as (#rrggbb, opacity)."""
+    v = re.search(rf'color {name}: "#([0-9a-f]+)"', brand).group(1)
+    return ("#" + v, 1.0) if len(v) == 6 else ("#" + v[2:], round(int(v[:2], 16) / 255, 3))
+
+
+SURFACE, _ = colour("surface")
+_, GLASS = colour("glass")
+LINE, LINE_A = colour("line")
+
+
+def pieces(prefix, r, at, fill, opacity, line):
+    """The nine pieces of a rounded rectangle of corner r, its upper left at `at`."""
+    x, y = at
+    m = 20          # the middle's size
+    a, b, e = x + r, x + r + m, x + 2 * r + m
+    c, d, f = y + r, y + r + m, y + 2 * r + m
+    s = f'fill="{fill}" fill-opacity="{opacity}"'
+    # The hairline is drawn half a pixel inside, so that it stays one pixel.
+    h = f'fill="none" stroke="{LINE}" stroke-opacity="{LINE_A}" stroke-width="1"' if line else None
+    q = r - 0.5
+    corner = {
+        "topleft": (f"M{x} {c}A{r} {r} 0 0 1 {a} {y}V{c}Z", f"M{x + .5} {c}A{q} {q} 0 0 1 {a} {y + .5}"),
+        "topright": (f"M{b} {y}A{r} {r} 0 0 1 {e} {c}H{b}Z", f"M{b} {y + .5}A{q} {q} 0 0 1 {e - .5} {c}"),
+        "bottomright": (f"M{e} {d}A{r} {r} 0 0 1 {b} {f}V{d}Z", f"M{e - .5} {d}A{q} {q} 0 0 1 {b} {f - .5}"),
+        "bottomleft": (f"M{a} {f}A{r} {r} 0 0 1 {x} {d}H{a}Z", f"M{a} {f - .5}A{q} {q} 0 0 1 {x + .5} {d}"),
+    }
+    side = {
+        "top": ((a, y, m, r), (a, y, m, 1)),
+        "bottom": ((a, d, m, r), (a, f - 1, m, 1)),
+        "left": ((x, c, r, m), (x, c, 1, m)),
+        "right": ((b, c, r, m), (e - 1, c, 1, m)),
+        "center": ((a, c, m, m), None),
+    }
+    svg = []
+    for name, (shape, edge) in corner.items():
+        svg.append(f'<g id="{prefix}{name}"><path d="{shape}" {s}/>' + (f'<path d="{edge}" {h}/>' if h else "") + "</g>")
+    for name, ((px, py, w, t), edge) in side.items():
+        svg.append(f'<g id="{prefix}{name}"><rect x="{px}" y="{py}" width="{w}" height="{t}" {s}/>'
+                   + (f'<rect x="{edge[0]}" y="{edge[1]}" width="{edge[2]}" height="{edge[3]}" fill="{LINE}" fill-opacity="{LINE_A}"/>' if h and edge else "") + "</g>")
+    return svg
+
+
+def hints(prefix, sizes, y):
+    """How far the content stays from each edge."""
+    top, side = sizes
+    svg, x = [], 0
+    for name, v in (("top", top), ("bottom", top), ("left", side), ("right", side)):
+        w, t = (4, v) if name in ("top", "bottom") else (v, 4)
+        svg.append(f'<rect id="{prefix}hint-{name}-margin" x="{x}" y="{y}" width="{w}" height="{t}" fill="#f0f"/>')
+        x += 24
+    return svg
+
+
+def surface(path, r, margins, opacity, thick=None):
+    svg = pieces("", r, (0, 0), SURFACE, opacity, True) + pieces("mask-", r, (80, 0), "#000000", 1, False) + hints("", margins, 80)
+    if thick:
+        svg += hints("thick-", thick, 110) + ['<rect id="thick-center" x="0" y="140" width="4" height="4" fill="#f0f"/>']
+    svg.append('<rect id="hint-stretch-borders" x="110" y="80" width="4" height="4" fill="#f0f"/>')
+    file = os.path.join(out, path + ".svg")
+    os.makedirs(os.path.dirname(file), exist_ok=True)
+    with open(file, "w") as f:
+        f.write('<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 160 160">\n' + "\n".join(svg) + "\n</svg>\n")
+
+
+# Plasma asks for "solid" where nothing can shine through or a window lies
+# against the panel, "translucent" where the picture is behind it.
+for folder, opacity in (("", GLASS), ("translucent/", 0.72), ("solid/", 0.97), ("opaque/", 1)):
+    surface(folder + "dialogs/background", 14, (6, 6), opacity)
+    surface(folder + "widgets/panel-background", 14, (4, 6), opacity, thick=(6, 8))
+    surface(folder + "widgets/background", 14, (10, 10), opacity)
+    surface(folder + "widgets/tooltip", 10, (6, 8), max(opacity, GLASS))

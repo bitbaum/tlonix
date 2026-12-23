@@ -30,7 +30,7 @@ export const BUTTONS = {
 };
 
 const WIDGETS = `
-function menu(p){var w=p.addWidget("org.kde.plasma.kickoff");w.currentConfigGroup=["General"];w.writeConfig("icon","tlonix-emblem");return w}
+function menu(p){var w=p.addWidget(knownWidgetTypes.indexOf("com.tlonix.launcher")>=0?"com.tlonix.launcher":"org.kde.plasma.kickoff");w.currentConfigGroup=["General"];w.writeConfig("icon","tlonix-emblem");return w}
 function tasks(p){var w=p.addWidget("org.kde.plasma.icontasks");w.currentConfigGroup=["General"];w.writeConfig("launchers",LAUNCHERS);return w}
 function clock(p,date,beside){var w=p.addWidget("org.kde.plasma.digitalclock");w.currentConfigGroup=["Appearance"];w.writeConfig("showDate",date);if(beside)w.writeConfig("dateDisplayFormat",1);return w}
 function spacer(p){return p.addWidget("org.kde.plasma.panelspacer")}

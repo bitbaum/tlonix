@@ -18,9 +18,7 @@ panel.alignment = "center";
 panel.hiding = "none";
 panel.opacity = "adaptive";
 
-const kickoff = panel.addWidget("org.kde.plasma.kickoff");
-kickoff.currentConfigGroup = ["General"];
-kickoff.writeConfig("icon", "tlonix-emblem");
+panel.addWidget("com.tlonix.launcher");
 
 const tasks = panel.addWidget("org.kde.plasma.icontasks");
 tasks.currentConfigGroup = ["General"];

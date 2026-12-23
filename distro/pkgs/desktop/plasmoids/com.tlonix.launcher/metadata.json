@@ -1,0 +1,15 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": {
+        "Authors": [{ "Name": "Tlonix" }],
+        "Category": "Application Launchers",
+        "Description": "Every program of this computer, and Virgil for the rest",
+        "Icon": "tlonix-emblem",
+        "Id": "com.tlonix.launcher",
+        "License": "MIT",
+        "Name": "Tlonix Launcher",
+        "Version": "0.3.0"
+    },
+    "X-Plasma-API-Minimum-Version": "6.0",
+    "X-Plasma-Provides": ["org.kde.plasma.launchermenu"]
+}

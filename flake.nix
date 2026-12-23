@@ -35,7 +35,7 @@
           # The colour schemes and the program that switches them by the sun.
           look = pkgs.callPackage ./distro/pkgs/look { inherit sky; };
           # The desktop a new person starts with: its panel, its login, its splash.
-          desktop = pkgs.callPackage ./distro/pkgs/desktop { inherit sky; };
+          desktop = pkgs.callPackage ./distro/pkgs/desktop { inherit sky look; };
           # Virgil, the guide: its service, window and command line.
           guide = pkgs.callPackage ./guide/nix/package.nix { };
           # Claude Code, Anthropic's newest release (unfree: Anthropic's licence).

@@ -1,0 +1,12 @@
+{
+    "KPlugin": {
+        "Authors": [{ "Name": "Tlonix" }],
+        "Description": "Dark glass with a hairline of light, by day and by night",
+        "EnabledByDefault": true,
+        "Id": "com.tlonix.glass",
+        "License": "MIT",
+        "Name": "Tlonix Glass",
+        "Version": "0.3.0"
+    },
+    "X-Plasma-API": "5.0"
+}
