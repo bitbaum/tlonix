@@ -77,7 +77,7 @@
           <p class="inst-prep">${esc(t("What you need: any 64-bit Windows PC (almost every PC from the last 12+ years), one spare USB stick (8 GB or larger — files on that stick will be erased), and about 15 minutes."))}</p>
           <ol class="inst-steps">
             ${stepCard("1", t("Download Tlonix"),
-              `<p>${esc(t("One file, about 4.4 GB. It goes to your Downloads folder."))}</p>
+              `<p>${esc(t("One file, about 4.6 GB. It goes to your Downloads folder."))}</p>
               <div class="cta"><a class="${BTN_PRI}" href="${ISO_URL}">${esc(t("Download Tlonix 0.2.0-preview"))}</a></div>`)}
             ${stepCard("2", t("Put Tlonix onto your USB stick (point and click)"),
               `<p>${esc(t("Download the free app balenaEtcher (or Rufus). Plug in your spare USB stick, pick the Tlonix file you downloaded, pick your USB stick, and click Flash."))}</p>
@@ -103,7 +103,7 @@
           ${safe}
           <ol class="inst-steps">
             ${stepCard("1", t("Download Tlonix"),
-              `<p>${esc(t("One file, about 4.4 GB. It goes to your Downloads folder."))}</p>
+              `<p>${esc(t("One file, about 4.6 GB. It goes to your Downloads folder."))}</p>
               <div class="cta"><a class="${BTN_PRI}" href="${ISO_URL}">${esc(t("Download Tlonix 0.2.0-preview"))}</a></div>`)}
             ${stepCard("2", t("Write Tlonix to an 8 GB+ USB stick"),
               `<p>${esc(t("Open balenaEtcher, select the Tlonix file in Downloads, pick your spare USB stick, and click Flash."))}</p>
@@ -122,7 +122,7 @@
         <p class="inst-prep">${esc(t("What you need: any 64-bit Intel or AMD machine, one spare USB stick (8 GB or larger), and about 15 minutes. Already on KDE Plasma 6 and only want the live sky? Jump to Only the sky below."))}</p>
         <ol class="inst-steps">
           ${stepCard("1", t("Download Tlonix"),
-            `<p>${esc(t("One file, about 4.4 GB, into ~/Downloads."))}</p>
+            `<p>${esc(t("One file, about 4.6 GB, into ~/Downloads."))}</p>
             <div class="cta"><a class="${BTN_PRI}" href="${ISO_URL}">${esc(t("Download Tlonix 0.2.0-preview"))}</a><a class="${BTN_QUIET}" href="#sky-only">${esc(t("Or try only the sky"))}</a></div>`)}
           ${stepCard("2", t("Flash to your USB stick (no dd needed)"),
             `<p>${esc(t("Use Fedora Media Writer, GNOME Disks (Restore Disk Image), or balenaEtcher to write the Tlonix file to your spare USB stick safely."))}</p>
@@ -152,7 +152,7 @@
       <div class="inst-tech">
         <p>${esc(t("Target: 64-bit x86-64 UEFI (Secure Boot off). Boots into a full live desktop; Calamares installs offline with LUKS2 full-disk encryption on by default and lets you choose Full or Light (compressed swap, Calm/Still sky)."))}</p>
         <div class="cta">
-          <a class="${BTN_PRI}" href="${ISO_URL}">${esc(t("Download the image (4.4 GB)"))}</a>
+          <a class="${BTN_PRI}" href="${ISO_URL}">${esc(t("Download the image (4.6 GB)"))}</a>
           <a class="btn" href="${SHA_URL}">${esc(t("Its SHA-256"))}</a>
           <a class="btn" href="${DOCS_URL}">${esc(t("Full install guide (docs/install.md)"))}</a>
         </div>
