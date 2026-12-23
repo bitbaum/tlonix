@@ -478,10 +478,8 @@ in
         type = lib.types.str;
         default = "Meta+Alt+Space";
         description = ''
-          The keys that open Virgil already listening. Pressed again, what was
-          said is done. (Holding Meta+Space cannot do this: a KWin shortcut
-          acts on the press and never learns of the release.) Set to "" to
-          disable.
+          The keys that open Virgil already listening: hold them, talk, let
+          go; or press them before and after. Set to "" to disable.
         '';
       };
 

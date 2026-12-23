@@ -47,7 +47,8 @@ import { createInterface } from "node:readline";
 import { fileURLToPath } from "node:url";
 import dbusPkg from "dbus-next";
 import { loadCatalogue, publicView, say } from "./catalogue.mjs";
-import { asVirgil, call, sessionBus } from "./dbus.mjs";
+import { asVirgil, call, hearSignal, sessionBus } from "./dbus.mjs";
+import { HoldOrTap, keysNow, openKey, ours } from "./keys.mjs";
 import { makeServer, multipartPart, readBody, readJson, sse } from "./http.mjs";
 import { detectOpenAiEnv } from "./model/openai-compat.mjs";
 import { makeProvider } from "./model/provider.mjs";
@@ -324,6 +325,20 @@ async function serve() {
     events.emit("listen", {});
     return { visible: true };
   }
+  const speakKey = new HoldOrTap({ press: () => void listen().catch((e) => log(e.message)), release: () => events.emit("released", {}) });
+
+  /** A key of keys.json. One that cannot be done says why, never nothing. */
+  async function key(id) {
+    if (id === "keys") {
+      said = "keys";
+      await toggle(true, visible ? shape : "popup");
+      return void events.emit("said", {});
+    }
+    await openKey(id).catch((e) => {
+      log(`key ${id}: ${e.message}`);
+      call("org.freedesktop.Notifications", "/org/freedesktop/Notifications", "org.freedesktop.Notifications", "Notify", "susssasa{sv}i", ["Virgil", 0, "tlonix-guide", "That key could not open anything", e.message, [], asVirgil(), 8000]).catch(() => {});
+    });
+  }
 
   // ── KWin: the shortcuts and the window's place, as a script loaded at run time
   async function loadKwinScript() {
@@ -333,7 +348,8 @@ async function serve() {
     const src = (await readFile(join(root, "shell/kwin-guide.js"), "utf8"))
       .replaceAll("@@SHORTCUT@@", primaryShortcut)
       .replaceAll("@@ALT_SHORTCUT@@", altShortcut)
-      .replaceAll("@@LISTEN_SHORTCUT@@", listenShortcut);
+      .replaceAll("@@LISTEN_SHORTCUT@@", listenShortcut)
+      .replaceAll("@@KEYS@@", JSON.stringify(ours()));
     const file = join(runtimeDir, "kwin-guide.js");
     await writeFile(file, src);
     const S = ["org.kde.KWin", "/Scripting", "org.kde.kwin.Scripting"];
@@ -375,13 +391,18 @@ async function serve() {
         toggle(true, "app").catch((e) => log(e.message));
       }
       Listen() {
-        listen().catch((e) => log(e.message));
+        speakKey.pressed();
+      }
+      Key(id) {
+        key(id).catch((e) => log(e.message));
       }
     }
-    GuideIface.configureMembers({ methods: { Toggle: { inSignature: "", outSignature: "" }, Open: { inSignature: "", outSignature: "" }, Listen: { inSignature: "", outSignature: "" } } });
+    GuideIface.configureMembers({ methods: { Toggle: { inSignature: "", outSignature: "" }, Open: { inSignature: "", outSignature: "" }, Listen: { inSignature: "", outSignature: "" }, Key: { inSignature: "s", outSignature: "" } } });
     const bus = sessionBus();
     await bus.requestName("com.tlonix.Guide", 0);
     bus.export("/com/tlonix/Guide", new GuideIface("com.tlonix.Guide"));
+    // KWin's scripts hear a key go down, never up; the desktop tells that itself.
+    await hearSignal("org.kde.kglobalaccel.Component", "globalShortcutReleased", (component, name) => component === "kwin" && name === "Tlonix Guide (Speak)" && speakKey.released()).catch((e) => log(`letting go of a key is not heard: ${e.message}`));
   }
 
   // What the model may see of the screen: only on request, Virgil's own window
@@ -534,6 +555,7 @@ async function serve() {
       const { open, mode } = await readJson(req);
       return toggle(Boolean(open), mode === "app" ? "app" : "popup");
     },
+    "GET /api/keys": async () => ({ groups: await keysNow({ chosen: { "Tlonix Guide": env.TLONIX_GUIDE_SHORTCUT, "Tlonix Guide (Speak)": env.TLONIX_GUIDE_LISTEN_SHORTCUT } }) }),
     "POST /api/listen": () => listen(),
     "POST /api/listen/taken": () => {
       const wanted = listenWanted;
@@ -717,7 +739,7 @@ async function serve() {
     "POST /api/system/cancel": async (req) => system.cancel(String((await readJson(req)).id)),
     "GET /api/events": (req, res) => {
       const send = sse(res);
-      const fns = ["pending", "recent", "system", "values", "looked", "show", "playing", "speech", "said", "listen"].map((ev) => {
+      const fns = ["pending", "recent", "system", "values", "looked", "show", "playing", "speech", "said", "listen", "released"].map((ev) => {
         const fn = (data) => send(ev, data);
         events.on(ev, fn);
         return [ev, fn];

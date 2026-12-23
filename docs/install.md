@@ -285,8 +285,9 @@ All of these are optional, and each has a commented line in `flake.nix`.
 ## Virgil
 
 Press **Meta+Space** (the Windows key and the space bar) on the Tlonix
-desktop. A small window opens. **Meta+Alt+Space** opens it already
-listening; press it again when you have finished speaking. Type or say what you want, or touch one of
+desktop. A small window opens. Hold **Meta+Alt+Space** and
+talk; let go, and he does what you said (or press it once before and once
+after). **Meta+K** shows every key. Type or say what you want, or touch one of
 the settings it shows: the change happens at once, so you see it before you
 decide. **Keep** writes it down, and so does closing the window; **Undo**
 puts it back exactly as it was, and **Recently** lists what was kept, each

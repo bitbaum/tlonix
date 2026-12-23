@@ -204,7 +204,7 @@ only.
 | `tlonix.guide.enable` | `tlonix.look.enable` | Virgil. `false` removes him: no service, no window, no shortcut. |
 | `tlonix.guide.standardApps` | `true` | bitbaum's own apps (Loki, OrangeCat, Heidi and the others) in each person's menu, once. Web apps: nothing is downloaded until one is opened; one that is removed stays removed. |
 | `tlonix.guide.shortcut` | `"Meta+Space"` | The keys that open and close his window. |
-| `tlonix.guide.listenShortcut` | `"Meta+Alt+Space"` | The keys that open him already listening; pressed again, what you said is done. `""` for none. |
+| `tlonix.guide.listenShortcut` | `"Meta+Alt+Space"` | The keys that open him already listening: hold them, talk, let go; or press them before and after. `""` for none. |
 | `tlonix.guide.provider.kind` | `"auto"` | Who answers wishes he cannot place by name: the local model, else your own key, else your own Claude Code, else none (with a button to turn the local model on). Or name one: `ollama`, `api-key`, `claude-cli`, `none`. |
 | `tlonix.guide.provider.model` | `null` | The model your own key or Claude Code should use. |
 | `tlonix.guide.provider.command` | `null` | Your own Claude Code (`"claude"`), if Virgil may use it. |

@@ -1,0 +1,44 @@
+{
+  "about": "The keys. `open` ones are registered by Virgil (shell/kwin-guide.js) and done by server/keys.mjs; `is` names a shortcut Plasma or Virgil has already, as kglobalshortcutsrc writes it, so the page shows the key it has now.",
+  "groups": [
+    {
+      "name": "Virgil",
+      "keys": [
+        { "does": "Open Virgil, and close him", "is": ["kwin", "Tlonix Guide"], "key": "Meta+Space" },
+        { "does": "Speak: hold it, talk, let go. Or press, talk, press", "is": ["kwin", "Tlonix Guide (Speak)"], "key": "Meta+Alt+Space" },
+        { "does": "Show these keys", "open": "keys", "key": "Meta+K" }
+      ]
+    },
+    {
+      "name": "Open",
+      "keys": [
+        { "does": "Terminal", "open": "terminal", "key": "Meta+Return" },
+        { "does": "Browser", "open": "browser", "key": "Meta+Shift+Return" },
+        { "does": "Files", "is": ["services", "org.kde.dolphin.desktop", "_launch"], "key": "Meta+E" },
+        { "does": "Music", "open": "music", "key": "Meta+Shift+M" },
+        { "does": "Settings", "is": ["services", "systemsettings.desktop", "_launch"], "key": "Meta+I" },
+        { "does": "Another World", "is": ["services", "com.tlonix.sky.desktop", "_launch"], "key": "Meta+Shift+W" }
+      ]
+    },
+    {
+      "name": "Windows",
+      "keys": [
+        { "does": "All windows at a glance", "is": ["kwin", "Overview"], "key": "Meta+W" },
+        { "does": "Next window", "is": ["kwin", "Walk Through Windows"], "key": "Alt+Tab" },
+        { "does": "Left half", "is": ["kwin", "Window Quick Tile Left"], "key": "Meta+Left" },
+        { "does": "Right half", "is": ["kwin", "Window Quick Tile Right"], "key": "Meta+Right" },
+        { "does": "Whole screen", "is": ["kwin", "Window Maximize"], "key": "Meta+PgUp" },
+        { "does": "Close the window", "is": ["kwin", "Window Close"], "key": "Alt+F4" },
+        { "does": "Show the desktop", "is": ["kwin", "Show Desktop"], "key": "Meta+D" }
+      ]
+    },
+    {
+      "name": "The computer",
+      "keys": [
+        { "does": "Take a picture of the screen", "is": ["services", "org.kde.spectacle.desktop", "_launch"], "key": "Print" },
+        { "does": "What you copied before", "is": ["plasmashell", "show-on-mouse-pos"], "key": "Meta+V" },
+        { "does": "Lock the screen", "is": ["ksmserver", "Lock Session"], "key": "Meta+L" }
+      ]
+    }
+  ]
+}

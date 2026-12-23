@@ -37,6 +37,7 @@ let
       ../apps.json
       ../catalogue.json
       ../icons
+      ../keys.json
       ../moods.json
       ../server
       ../shared

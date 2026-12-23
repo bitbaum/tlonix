@@ -18,6 +18,7 @@ import { searchApps, shelves } from "../server/apps.mjs";
 import { loadCatalogue, publicView } from "../server/catalogue.mjs";
 import { makeServer, readJson, sse } from "../server/http.mjs";
 import { loadMoods, publicMoods } from "../server/moods.mjs";
+import { keysNow } from "../server/keys.mjs";
 import { inWords, suggest } from "../server/setup.mjs";
 import { SPEECH } from "../server/speech.mjs";
 
@@ -147,6 +148,10 @@ const routes = {
     res.end();
   },
 };
+routes["GET /api/keys"] = async () => ({ groups: await keysNow({ file: "/nonexistent" }) });
+const letGo = async () => {
+  for (const l of listeners) l("released", {});
+};
 // Two computers, through the real rules.
 const OLD = { memory: 3.9e9, threads: 2, free: 1.1e9, metered: false, chargeLimit: null };
 const LAPTOP = { memory: 16.1e9, threads: 8, free: 84e9, metered: false, chargeLimit: 100 };
@@ -254,6 +259,8 @@ const STATES = [
   { name: "11m-setup-old-computer", set: { speech: FULL, pc: OLD }, do: [type("set up"), enter], has: "The lighter desktop" },
   { name: "11i-listening", do: [speakKeys], wait: 900, has: "Listening." },
   { name: "11j-said", do: [speakKeys, () => sleep(900), speakKeys], wait: 900, has: "Rain quarter", hasNot: "Listening." },
+  { name: "11n-held", do: [speakKeys, () => sleep(900), letGo], wait: 900, has: "Rain quarter", hasNot: "Listening." },
+  { name: "11o-keys", do: [type("keys"), enter], has: "Terminal" },
   { name: "11k-keys-without-a-model", set: { speech: speech() }, do: [speakKeys], wait: 600, has: "Best for this computer" },
   { name: "12-no-model", set: { model: "none" }, do: [type("make it feel like autumn")] },
   // The app window: the conversation, and the stage beside it.

@@ -45,7 +45,7 @@ in
     listenHotkey = mkOption {
       type = types.str;
       default = "Meta+Alt+Space";
-      description = "The global shortcut that opens the window already listening; pressed again, what was said is done.";
+      description = "The global shortcut that opens the window already listening: held while speaking, or pressed before and after.";
     };
 
     provider = {

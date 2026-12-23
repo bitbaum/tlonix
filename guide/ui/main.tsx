@@ -17,6 +17,7 @@ import { getWish, haltWish, makeWish, openWish, playWish, undoWish } from "../sh
 import { api, stream, transcribe } from "./api";
 import { Desks } from "./desks";
 import { AppRow, Apps } from "./apps";
+import { Keys } from "./keys";
 import { Setup } from "./setup";
 import { Speech } from "./speech";
 import { Control, fmt } from "./controls";
@@ -127,7 +128,7 @@ const HELP: { what: string; say: string[]; model: boolean }[] = [
   { what: "Get an app", say: ["apps", "whatsapp", "I need something to edit photos"], model: false },
   { what: "Fix something", say: ["why is it slow?", "the sound does not work"], model: true },
   { what: "Ask about this computer", say: ["what is filling the disk?", "what changed lately?"], model: true },
-  { what: "Speak instead of typing", say: ["microphone"], model: false },
+  { what: "Speak, or use the keys", say: ["microphone", "keys"], model: false },
   { what: "Go back", say: ["undo the last change", "recent"], model: true },
 ];
 // The Tlonix mark (site/img/brand/mark.svg), drawn here so it takes the accent.
@@ -152,6 +153,7 @@ function App() {
   const [speech, setSpeech] = useState<SpeechView | null>(null);
   const [listenKeys, setListenKeys] = useState("");
   const [pressed, setPressed] = useState(0); // the speaking shortcut, each press
+  const [released, setReleased] = useState(0); // and each time it was held and let go
   const undoLast = useRef<() => void>(() => {});
   const cancelTake = useRef<() => boolean>(() => false);
   const [fresh, setFresh] = useState(false);
@@ -163,7 +165,7 @@ function App() {
   // The apps Virgil looked up while answering, shown under his answer as
   // choices with Get, Add and Ask, so a wish for an app ends in a choice.
   const [appChoices, setAppChoices] = useState<App[]>([]);
-  const [panel, setPanel] = useState<null | "worlds" | "desktop" | "recent" | "help" | "apps" | "chats" | "speech" | "setup">(null);
+  const [panel, setPanel] = useState<null | "worlds" | "desktop" | "recent" | "help" | "apps" | "chats" | "speech" | "setup" | "keys">(null);
   // This conversation, and the ones before it (kept by the service, on this computer).
   const chatId = useRef(newId("c"));
   const [chats, setChats] = useState<{ list: ConversationSummary[]; state: "loading" | "ready" | "error" }>({ list: [], state: "loading" });
@@ -323,6 +325,7 @@ function App() {
             } else if (ev === "playing") setPlaying(data);
             else if (ev === "speech") setSpeech(data);
             else if (ev === "listen") takePress();
+            else if (ev === "released") setReleased((n) => n + 1);
             else if (ev === "show") show(String(data.id));
             else if (ev === "said")
               api<{ text: string }>("/api/said", {})
@@ -557,6 +560,7 @@ function App() {
       if (/^(the |my |more |get |show (me )?)?(apps?|programs?|software|app ?store)$/i.test(t)) return void setPanel("apps");
       if (/^(the |my )?(speech|speaking|voice|dictation|microphone)( (settings|model|input))?$/i.test(t)) return void setPanel("speech");
       if (undoWish(t)) return void undoLast.current();
+      if (/^((the |all |show (me )?(the |all )?)?(hot ?keys|keys|keyboard shortcuts|shortcuts|key ?bindings))\??$/i.test(t)) return void setPanel("keys");
       if (/^(set ?up( (this|my) computer)?|what suits (this|my) computer|(this|my) computer|best setup)\??$/i.test(t)) return void setPanel("setup");
       if (/^(recent(ly)?|history|what (did i|have i) (change|keep|kept)d?)\??$/i.test(t)) return void setPanel("recent");
       // "Get Telegram": an app Virgil knows needs no model; the ways to have it
@@ -614,9 +618,11 @@ function App() {
     return true;
   };
   const answered = useRef(0);
+  const letGo = useRef(0);
   useEffect(() => {
     if (!speech || answered.current === pressed) return;
     answered.current = pressed;
+    letGo.current = released; // an older letting go is not about this press
     if (!speech.now) return setPanel("speech");
     if (listening) return take.stop();
     if (take.status !== "idle") return;
@@ -626,6 +632,12 @@ function App() {
     api("/api/speech/warm", {}).catch(() => {});
     take.start();
   }, [pressed, speech, listening, take]);
+  // Held and let go: done, as soon as the microphone was really open.
+  useEffect(() => {
+    if (!listening || letGo.current === released) return;
+    letGo.current = released;
+    take.stop();
+  }, [released, listening, take]);
 
   const stop = useCallback(() => {
     abort.current?.abort();
@@ -823,7 +835,7 @@ function App() {
               <div className="g-take">
                 <p className={listening ? "listening" : undefined}>
                   {listening ? "Listening." : take.status === "transcribing" ? "Writing it down." : take.problem === "mic" ? "The microphone did not answer. Is one connected, and allowed?" : take.problem === "silence" ? "Nothing was heard." : take.problemDetail || "That could not be turned into words."}
-                  {listening ? <span>{listenKeys} again when you are done. Esc throws it away.</span> : null}
+                  {listening ? <span>Let go, or press {listenKeys} again, when you are done. Esc throws it away.</span> : null}
                 </p>
                 <div className="g-actions">
                   {listening ? (
@@ -1002,6 +1014,7 @@ function App() {
 
             {panel === "apps" ? <Apps {...appActions} /> : null}
 
+            {panel === "keys" ? <Keys onTrouble={setNote} /> : null}
             {panel === "setup" ? (
               <Setup
                 onTrouble={setNote}
