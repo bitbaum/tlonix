@@ -17,3 +17,4 @@ coverage/
 /lib/library-works.generated.json
 /lib/account-loader.generated.json
 /browser-check/
+__pycache__/
