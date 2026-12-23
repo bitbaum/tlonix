@@ -51,6 +51,14 @@ def main() -> None:
         if n in plasma and n not in overrides:
             errors.append(f"{action} takes {n}, which Plasma already uses")
 
+    # The keys inside the tiles are ours to give, so they may not be Plasma's either.
+    seen: set[str] = set()
+    for tile in (k for k in scheme["kept"] if k.get("only") == "tlonix"):
+        n = norm(tile["key"])
+        if n in seen or n in plasma:
+            errors.append(f"{tile['does']} takes {tile['key']}, which is already used")
+        seen.add(n)
+
     kept = {norm(k["key"]) for k in scheme["kept"]}
     for n, action in bound.items():
         if n in kept and n not in overrides:

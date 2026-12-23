@@ -4,7 +4,7 @@
   tlonix-keys                 the cheat sheet (Meta+K)
   tlonix-keys show
   tlonix-keys run ACTION      virgil, virgilSpeak, terminal, browser, files,
-                              music, settings, world, sheet
+                              music, settings, tiles, world, sheet
   tlonix-keys list            the table, as text
 """
 from __future__ import annotations
@@ -122,6 +122,8 @@ def run_action(name: str) -> None:
         desktop_exec("tlonix-music.desktop")
     if name == "settings":
         desktop_exec("systemsettings.desktop")
+    if name == "tiles":
+        os.execvp("tlonix-tiles", ["tlonix-tiles"])
     if name == "world":
         os.execvp("tlonix-sky", ["tlonix-sky", "world", "next"])
     sys.stderr.write(f"tlonix-keys: {name} did not start\n")

@@ -77,13 +77,29 @@
         esac
       '';
 
+      # Where the windows are, one a line: class x y width height, and * on the one with the keyboard.
+      # A desktop that cannot start, to see the plain one come in its place.
+      environment.etc."tlonix-test/broken.conf".text = "[Service]\nExecStartPre=/run/current-system/sw/bin/false\n";
+
+      environment.etc."tlonix-test/windows.sh".text = ''
+        cat >"$XDG_RUNTIME_DIR/windows.js" <<JS
+        for (const w of workspace.stackingOrder) if (w.normalWindow && !w.minimized && w.resourceClass.length) { // (not the gold line, which KWin counts too)
+          const g = w.frameGeometry;
+          console.info("WINDOW $1 " + [w.resourceClass, Math.round(g.x), Math.round(g.y), Math.round(g.width), Math.round(g.height), w.active ? "*" : "-"].join(" "));
+        }
+        JS
+        id=$(busctl --user call org.kde.KWin /Scripting org.kde.kwin.Scripting loadScript ss "$XDG_RUNTIME_DIR/windows.js" "windows-$1" | cut -d' ' -f2)
+        busctl --user call org.kde.KWin "/Scripting/Script$id" org.kde.kwin.Script run >/dev/null
+        sleep 1
+      '';
+
       # A program that plays, as the desktop sees one, without sound; it writes down what it is told.
       environment.etc."tlonix-test/player".source = pkgs.writers.writePython3 "player" { libraries = [ pkgs.python3Packages.dbus-next ]; doCheck = false; } (builtins.readFile ./player.py);
 
       # Opens the small window of what plays, as a shortcut given to it would.
       environment.etc."tlonix-test/open-playing.sh".text = ''
         id=$(busctl --user call org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell evaluateScript s \
-          'panels().forEach(function(p){p.widgets().forEach(function(w){if(w.type==="com.tlonix.playing"){w.globalShortcut="Meta+Shift+M";print(w.id)}})})' | grep -oE '[0-9]+' | head -1)
+          'panels().forEach(function(p){p.widgets().forEach(function(w){if(w.type==="com.tlonix.playing"){w.globalShortcut="Meta+Ctrl+Alt+M";print(w.id)}})})' | grep -oE '[0-9]+' | head -1)
         keys="busctl --user call org.kde.kglobalaccel /component/plasmashell org.kde.kglobalaccel.Component"
         for _ in $(seq 20); do $keys shortcutNames | grep -q "\"activate widget $id\"" && break; sleep 0.5; done
         sleep 1
@@ -484,6 +500,23 @@
           machine.succeed("${asAlice "systemctl --user stop player"}")
           machine.sleep(3)
           machine.screenshot("playing-gone")
+          # One that cannot be asked to come forward, behind another window: Enter brings its window.
+          machine.succeed("${asAlice "systemd-run --user --collect --unit=behind dolphin"}")
+          machine.sleep(6)
+          machine.succeed("${asAlice "systemd-run --user --collect --unit=before konsole"}")
+          machine.sleep(6)
+          machine.succeed("${asAlice "systemd-run --user --collect --unit=player /etc/tlonix-test/player /tmp/player-heard org.kde.dolphin"}")
+          machine.sleep(4)
+          machine.succeed("${asAlice "sh /etc/tlonix-test/open-playing.sh"}")
+          machine.sleep(4)
+          machine.screenshot("playing-behind")
+          machine.send_key("ret")
+          machine.sleep(3)
+          machine.screenshot("playing-forward")
+          machine.send_key("ctrl-q") # quits the file window, and only if it is the one in front
+          machine.wait_until_fails("${asAlice "systemctl --user is-active --quiet behind"}", timeout=20)
+          machine.succeed("${asAlice "systemctl --user stop before player"}")
+          machine.sleep(3)
 
       with subtest("the on-screen displays: the volume, too loud, the light, and a word"):
           for name, call in [("volume", "volumeChanged i 62"), ("volume-loud", "volumeChanged ii 130 150"), ("brightness", "brightnessChanged i 35"), ("words", "showText ss input-keyboard Deutsch")]:
@@ -576,6 +609,78 @@
           machine.succeed("${asAlice "systemctl --user start tlonix-guide.service"}")
           machine.wait_until_succeeds("${asAlice "systemctl --user is-active tlonix-guide.service"}", timeout=60)
           machine.wait_until_succeeds("test -s /run/user/1000/tlonix-guide/token", timeout=60)
+
+      with subtest("tiles: with one key the windows find their places, and the keys move among them"):
+          def windows(name):
+              machine.succeed("${asAlice "sh /etc/tlonix-test/windows.sh NAME"}".replace("NAME", name))
+              lines = machine.succeed(f"journalctl -b --no-pager -o cat | grep -o 'WINDOW {name} .*'").split("\n")
+              found = {}
+              for line in lines:
+                  if line.strip():
+                      _, _, kind, x, y, w, h, has = line.split()
+                      found[kind.split(".")[-1]] = (int(x), int(y), int(w), int(h), has == "*")
+              print(name, found)
+              return found
+          def apart(a, b):
+              return a[0] + a[2] <= b[0] or b[0] + b[2] <= a[0] or a[1] + a[3] <= b[1] or b[1] + b[3] <= a[1]
+
+          # (The terminal the key above opened would be a third.)
+          machine.succeed("pkill -u alice -f 'kitty|zellij|tlonix-terminal' || true")
+          machine.wait_until_fails("pgrep -u alice -f 'kitty|zellij|tlonix-terminal'", timeout=30)
+          machine.succeed("${asAlice "systemd-run --user --collect --unit=tile-one dolphin"}")
+          machine.sleep(6)
+          machine.succeed("${asAlice "systemd-run --user --collect --unit=tile-two konsole"}")
+          machine.sleep(6)
+          free = windows("free")
+          assert sorted(free) == ["dolphin", "konsole"], f"two windows were to be open: {free}"
+          machine.send_key("meta_l-alt-t")
+          machine.wait_until_succeeds("${asAlice "tlonix-tiles status"} | grep -qx on", timeout=20)
+          machine.sleep(1)
+          machine.screenshot("tiles-on")
+          machine.sleep(3)
+          on = windows("on")
+          assert apart(on["dolphin"], on["konsole"]), on
+          assert on["konsole"][4], on
+          to, back = ("left", "right") if on["konsole"][0] > on["dolphin"][0] else ("right", "left")
+          machine.send_key(f"meta_l-alt-{to}")
+          machine.sleep(2)
+          machine.screenshot("tiles-go")
+          assert windows("went")["dolphin"][4]
+          machine.send_key(f"meta_l-alt-shift-{back}")
+          machine.sleep(2)
+          machine.screenshot("tiles-swapped")
+          swapped = windows("swapped")
+          assert (swapped["dolphin"][0] > swapped["konsole"][0]) != (on["dolphin"][0] > on["konsole"][0]), swapped
+          assert apart(swapped["dolphin"], swapped["konsole"]), swapped
+          machine.send_key("meta_l-alt-ret") # not the terminal's key
+          machine.send_key("meta_l-alt-n")
+          machine.sleep(2)
+          machine.screenshot("tiles-next")
+          # Virgil's window is no tile: he opens over them and nothing moves.
+          before = windows("before-virgil")
+          machine.send_key("meta_l-spc")
+          machine.sleep(5)
+          machine.screenshot("tiles-virgil")
+          after = windows("with-virgil")
+          assert all(after[k][:4] == before[k][:4] for k in ("dolphin", "konsole")), (before, after)
+          machine.send_key("esc")
+          machine.sleep(2)
+          # The line around the window takes no click: the files' own X closes them.
+          at = windows("which-side")
+          if not at["dolphin"][4]:
+              machine.send_key("meta_l-alt-left" if at["dolphin"][0] < at["konsole"][0] else "meta_l-alt-right")
+              machine.sleep(2)
+          x, y, w, h, has = windows("to-click")["dolphin"]
+          assert has, "the files do not have the keyboard"
+          machine.succeed(f"(sleep 2; echo mouseto {(x + w - 14) / 1280:.4f} {(y + 14) / 800:.4f}; sleep 1; echo click left; sleep 1) | dotool >/dev/null 2>&1")
+          machine.wait_until_fails("${asAlice "systemctl --user is-active --quiet tile-one"}", timeout=20)
+          machine.sleep(1)
+          machine.screenshot("tiles-one-left")
+          machine.send_key("meta_l-alt-t")
+          machine.wait_until_succeeds("${asAlice "tlonix-tiles status"} | grep -qx off", timeout=20)
+          machine.sleep(2)
+          machine.succeed("${asAlice "systemctl --user stop tile-two"}")
+          machine.succeed("test ! -e /home/alice/.local/share/icons/hicolor/scalable/apps/krohnkite.svg")
 
       with subtest("so do Meta+Shift+W, tlonix-sky, and a word to Virgil"):
           machine.succeed("${asAlice "systemctl --user start tlonix-guide.service"}")
@@ -875,10 +980,51 @@
               print(machine.succeed("journalctl -b --no-pager | grep -i 'sddm' | tail -40 | cut -c1-260 || true"))
               machine.screenshot("login-did-not-go-through")
 
-      with subtest("the desktop never crashed, not at the first login and not at the second"):
+      with subtest("the desktop starts six times in a row and stays up each time"):
+          # What depends on which part answers first goes well once and badly
+          # the next time: one start proves little.
+          for n in range(6):
+              machine.succeed("${asAlice "systemctl --user reset-failed plasma-plasmashell.service; systemctl --user restart plasma-plasmashell.service"}")
+              machine.wait_until_succeeds("${asAlice "busctl --user status org.kde.plasmashell"} >/dev/null", timeout=60)
+              machine.sleep(6)
+              machine.succeed("${asAlice "systemctl --user is-active plasma-plasmashell.service"}")
+          machine.screenshot("started-six-times")
+          # One fall alone is followed by Tlonix's own again, not by the plain one.
+          machine.succeed("${asAlice "systemctl --user reset-failed plasma-plasmashell.service; systemctl --user kill -s KILL plasma-plasmashell.service"}")
+          machine.sleep(3)
+          machine.wait_until_succeeds("${asAlice "busctl --user status org.kde.plasmashell"} >/dev/null", timeout=60)
+          machine.succeed("${asAlice "systemctl --user is-active plasma-plasmashell.service"}")
+          machine.fail("${asAlice "systemctl --user is-active tlonix-desktop-rescue.service"}")
+          machine.sleep(6)
+
+      with subtest("the desktop never crashed, not at the first login and not at any later start"):
           print(machine.succeed("coredumpctl list --no-pager 2>/dev/null | tail -20 || true"))
-          machine.fail("journalctl -b --no-pager | grep -E \"KCrash: Application '.?plasmashell|plasma-plasmashell.service: (Main process exited, code=dumped|Start request repeated)\"")
+          machine.fail("journalctl -b --no-pager | grep -E \"KCrash: Application '.?(plasmashell|kwin_wayland)|plasma-plasmashell.service: (Main process exited, code=dumped|Start request repeated)\"")
+          machine.fail("${asAlice "systemctl --user is-active tlonix-desktop-rescue.service"}")
           # A race, so also the cause: Plasma's menu gives this only once it was looked at.
           machine.fail("grep -rq 'favoritesModel: root.programs.systemFavoritesModel' /run/current-system/sw/share/plasma/plasmoids/com.tlonix.launcher")
+
+      with subtest("should Tlonix's desktop not start, a plain one does, says so, and leaves the person's panels alone"):
+          panels = "/home/alice/.config/plasma-com.tlonix.shell-appletsrc"
+          before = machine.succeed(f"sha256sum {panels}")
+          # Broken on purpose: it cannot start, and falls three times.
+          machine.succeed("${asAlice "mkdir -p $XDG_RUNTIME_DIR/systemd/user/plasma-plasmashell.service.d && cp /etc/tlonix-test/broken.conf $XDG_RUNTIME_DIR/systemd/user/plasma-plasmashell.service.d/ && systemctl --user daemon-reload"}")
+          machine.succeed("${asAlice "systemctl --user reset-failed plasma-plasmashell.service; systemctl --user kill -s KILL plasma-plasmashell.service"}")
+          machine.wait_until_succeeds("${asAlice "systemctl --user is-active tlonix-desktop-rescue.service"}", timeout=120)
+          machine.succeed("pgrep -u alice -fa plasmashell | grep -q -- '--shell-plugin com.tlonix.rescue'")
+          machine.wait_until_succeeds("journalctl -b --no-pager | grep -q 'this is the plain one'", timeout=60)
+          machine.sleep(12)
+          machine.screenshot("plain-desktop")
+          machine.succeed("grep -q '^plugin=org.kde.plasma.kickoff$' /home/alice/.config/plasma-com.tlonix.rescue-appletsrc")
+          machine.fail("grep -q '^plugin=com.tlonix' /home/alice/.config/plasma-com.tlonix.rescue-appletsrc")
+          # Mended, Tlonix's own is back with every panel as it was.
+          machine.succeed("${asAlice "rm -f $XDG_RUNTIME_DIR/systemd/user/plasma-plasmashell.service.d/broken.conf && systemctl --user daemon-reload && systemctl --user reset-failed plasma-plasmashell.service; systemctl --user start plasma-plasmashell.service"}")
+          machine.wait_until_fails("${asAlice "systemctl --user is-active tlonix-desktop-rescue.service"}", timeout=60)
+          machine.wait_until_succeeds("${asAlice "systemctl --user is-active plasma-plasmashell.service"}", timeout=60)
+          machine.fail("pgrep -u alice -fa plasmashell | grep -q -- '--shell-plugin com.tlonix.rescue'")
+          machine.succeed("${asAlice "kreadconfig6 --file plasmashellrc --group Shell --key ShellPackage"} | grep -qx com.tlonix.shell")
+          machine.sleep(8)
+          assert before == machine.succeed(f"sha256sum {panels}"), "the person's panels changed"
+          machine.screenshot("own-desktop-again")
     '';
 }

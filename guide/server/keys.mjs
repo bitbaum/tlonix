@@ -36,7 +36,7 @@ export function known(id, a, held) {
 
 /** What the KWin script registers besides Virgil's own two. On Tlonix: nothing. The sky brings the World's key itself. */
 export const ours = (held) =>
-  held.apps ? [] : actions.filter(([id, a]) => a.key && !["virgil", "virgilSpeak", "world"].includes(id)).map(([id, a]) => ({ id, name: known(id, a, held)[1], text: id === "sheet" ? "Virgil: show the keys" : `Tlonix: ${a.does}`, key: a.key }));
+  held.apps ? [] : actions.filter(([id, a]) => a.key && !a.only && !["virgil", "virgilSpeak", "world"].includes(id)).map(([id, a]) => ({ id, name: known(id, a, held)[1], text: id === "sheet" ? "Virgil: show the keys" : `Tlonix: ${a.does}`, key: a.key }));
 
 /** kglobalshortcutsrc: "[section][sub]" and "name=now,default,label". The key it has now, "" for none, undefined when it is not there. */
 export function keyNow(text, path, listed) {
@@ -56,9 +56,10 @@ export function keyNow(text, path, listed) {
 
 export async function keysNow({ file = join(process.env.XDG_CONFIG_HOME || join(homedir(), ".config"), "kglobalshortcutsrc"), chosen = {}, held = { virgil: false, apps: false } } = {}) {
   const text = await readFile(file, "utf8").catch(() => "");
+  const here = (k) => held.apps || !k.only; // the tiles are Tlonix's own
   const rows = [
-    ...actions.map(([id, a]) => ({ group: a.group, does: a.does, key: a.key && (keyNow(text, known(id, a, held), a.key) ?? chosen[id] ?? a.key) })),
-    ...KEYS.kept.map((k) => ({ group: k.group, does: k.does, key: (k.is && keyNow(text, k.is, k.key)) ?? k.key })),
+    ...actions.filter(([, a]) => here(a)).map(([id, a]) => ({ group: a.group, does: a.does, key: a.key && (keyNow(text, known(id, a, held), a.key) ?? chosen[id] ?? a.key) })),
+    ...KEYS.kept.filter(here).map((k) => ({ group: k.group, does: k.does, key: (k.is && keyNow(text, k.is, k.key)) ?? k.key })),
   ].filter((r) => r.key);
   return [...new Set(rows.map((r) => r.group))].map((name) => ({ name, keys: rows.filter((r) => r.group === name).map(({ does, key }) => ({ does, key })) }));
 }

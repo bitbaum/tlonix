@@ -14,6 +14,7 @@ Verified against Plasma 6 sources on 2026-12-23.
 | `Meta+Shift+F` | Files |
 | `Meta+Shift+M` | Music |
 | `Meta+Shift+S` | Settings |
+| `Meta+Alt+T` | Tiles on, and off again: windows find their own places |
 | `Meta+Shift+W` | Another World |
 | `Meta` | Open the launcher; start typing to search |
 | `Alt+F1` | Open the launcher |
@@ -34,6 +35,21 @@ Verified against Plasma 6 sources on 2026-12-23.
 | `Meta+T` | Edit the tiling layout |
 | `Meta+Shift+Left` | Move the window to the screen on the left |
 | `Meta+Shift+Right` | Move the window to the screen on the right |
+| `Meta+Alt+Left` | Go to the window on the left |
+| `Meta+Alt+Right` | Go to the window on the right |
+| `Meta+Alt+Up` | Go to the window above |
+| `Meta+Alt+Down` | Go to the window below |
+| `Meta+Alt+Shift+Left` | Tiles: swap places with the window on the left |
+| `Meta+Alt+Shift+Right` | Tiles: swap places with the window on the right |
+| `Meta+Alt+Shift+Up` | Tiles: swap places with the window above |
+| `Meta+Alt+Shift+Down` | Tiles: swap places with the window below |
+| `Meta+Ctrl+Alt+Left` | Tiles: narrower |
+| `Meta+Ctrl+Alt+Right` | Tiles: wider |
+| `Meta+Ctrl+Alt+Up` | Tiles: shorter |
+| `Meta+Ctrl+Alt+Down` | Tiles: taller |
+| `Meta+Alt+Return` | Tiles: this window becomes the big one |
+| `Meta+Alt+F` | Tiles: let this window float, and back |
+| `Meta+Alt+N` | Tiles: the next arrangement (big and small, side by side, one at a time) |
 | `Alt+F4` | Close the window |
 | `Meta+D` | Show the desktop |
 | `Meta+Ctrl+Left` | Previous desktop |

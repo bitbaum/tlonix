@@ -60,6 +60,11 @@ test("one list: on Tlonix the keys are Plasma's own, elsewhere Virgil registers 
   const shown = await keysNow({ file: "/nonexistent", chosen: { virgil: "Meta+J" } });
   assert.equal(shown[0].keys[0].key, "Meta+J");
   assert.ok(shown.find((g) => g.name === "Windows").keys.length > 5);
+  // The tiles are a part of Tlonix: elsewhere their keys would do nothing.
+  assert.ok(!JSON.stringify(shown).includes("Tiles"));
+  const there = await keysNow({ file: "/nonexistent", held: { virgil: true, apps: true } });
+  assert.ok(there.find((g) => g.name === "Tiles").keys.some((k) => k.key === "Meta+Alt+N"));
+  assert.ok(there.find((g) => g.name === "Windows").keys.some((k) => k.key === "Meta+Alt+T"));
 });
 
 test("a key opens the person's own browser, and says so when there is none", async () => {

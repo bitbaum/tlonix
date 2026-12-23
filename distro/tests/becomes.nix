@@ -140,6 +140,9 @@ in
         fresh.fail("grep -q '^Active=true$' /home/alice/.config/kwinrc")
         fresh.fail("grep -q '^NightTemperature=2800$' /home/alice/.config/kwinrc")
 
+    with subtest("the desktop never crashed"):
+        fresh.fail("journalctl -b --no-pager | grep -E \"KCrash: Application '.?(plasmashell|kwin_wayland)|plasma-plasmashell.service: Main process exited, code=dumped\"")
+
     with subtest("and one command takes it back"):
         fresh.succeed("nixos-rebuild list-generations >&2")
         fresh.succeed("nixos-rebuild switch --rollback --no-reexec >&2")

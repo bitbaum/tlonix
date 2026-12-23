@@ -52,7 +52,11 @@ let
     schemeJson = ../keys/scheme.json;
     resolvedJson = pkgs.writeText "tlonix-keys.json" (builtins.toJSON resolvedKeys);
     skyExec = "${sky}/bin/tlonix-sky world next";
+    tilesExec = "${tiles}/bin/tlonix-tiles";
   };
+
+  # Windows that find their own places, on and off with one key.
+  tiles = pkgs.callPackage ../pkgs/tiles { };
 
   # One of KDE's settings files, as text: [group] and key=value.
   kconfig =
@@ -647,6 +651,16 @@ in
       description = "${meta.does}. Null unbinds it. Change it here or in System Settings, Shortcuts.";
     }) scheme.actions;
 
+    tiles.enable = lib.mkOption {
+      type = lib.types.bool;
+      default = false;
+      description = ''
+        Whether windows find their own places from the first login: one big,
+        the others beside it, none on top of another. Off or on, Meta+Alt+T
+        (`tlonix.keys.tiles`) changes it, and what a person chose last stays.
+      '';
+    };
+
     desktop.settings = lib.mkOption {
       type =
         with lib.types;
@@ -706,6 +720,7 @@ in
             desktop
             ;
           keys = keysPackage;
+          inherit tiles;
         };
 
         # The system is one description in text, built with flakes.
@@ -780,6 +795,7 @@ in
         # and the configured terminal; all found through /run/current-system/sw.
         environment.systemPackages = [
           (lib.hiPrio keysPackage)
+          tiles
           sky
           look
           desktop
@@ -835,6 +851,30 @@ in
           # the desktop back without a password. (Locked by hand, it asks at once.)
           kscreenlockerrc.Daemon.Timeout = lib.mkDefault 5;
           kscreenlockerrc.Daemon.LockGrace = lib.mkDefault 60;
+          # Tiles (Meta+Alt+T): a little room between the windows, and three
+          # arrangements, not twelve. Virgil's window stays where it is.
+          kwinrc.Plugins.krohnkiteEnabled = lib.mkDefault cfg.tiles.enable;
+          kwinrc."Script-krohnkite" =
+            lib.genAttrs [ "screenGapLeft" "screenGapRight" "screenGapTop" "screenGapBottom" "screenGapBetween" ] (
+              _: lib.mkDefault 10
+            )
+            // lib.genAttrs (map (l: "${l}LayoutEnabled") [
+              "threeColumn"
+              "spiral"
+              "quarter"
+              "stacked"
+              "spread"
+              "stair"
+              "binaryTree"
+              "cascade"
+              "floating"
+            ]) (_: lib.mkDefault false)
+            // {
+              tileLayoutOrder = lib.mkDefault 1;
+              columnsLayoutOrder = lib.mkDefault 2;
+              monocleLayoutOrder = lib.mkDefault 3;
+              ignoreClass = lib.mkDefault "tlonix-guide";
+            };
           # Spectacle launches with Print and, as an alternative, Meta+Shift+S
           # (spectacle desktop file). Settings takes Meta+Shift+S; Print stays.
           kglobalshortcutsrc."services][org.kde.spectacle.desktop"._launch = lib.mkDefault "Print";
@@ -858,6 +898,43 @@ in
               exec ${pkgs.kdePackages.plasma-workspace}/bin/plasmashell --no-respawn
             '')
           ];
+          # Ours and the plain one are never there together.
+          serviceConfig.ExecStartPre = "-${pkgs.systemd}/bin/systemctl --user stop tlonix-desktop-rescue.service";
+          # Should it fall three times in a minute, systemd stops trying, and
+          # a person would sit in front of a black screen. Then a plain one.
+          # (systemd asks for it at every fall; it comes only at the last.)
+          unitConfig.OnFailure = "tlonix-desktop-rescue.service";
+        };
+        # The plain desktop: Plasma's own shell and widgets, none of ours, in
+        # a layout made new each time. It says what it is. The next login
+        # tries Tlonix's own again.
+        systemd.user.services.tlonix-desktop-rescue = {
+          description = "A plain desktop, when Tlonix's own did not start";
+          partOf = [ "graphical-session.target" ];
+          enableDefaultPath = false;
+          serviceConfig = {
+            # (Not Type=dbus: systemd lets one unit only wait for a bus name,
+            # and that is the desktop's own.)
+            Type = "exec";
+            Slice = "session.slice";
+            # Only when systemd has given up: one fall is followed by a new
+            # start of Tlonix's own, and that is better than this.
+            ExecCondition = pkgs.writeShellScript "tlonix-desktop-gave-up" ''
+              [ "$(${pkgs.systemd}/bin/systemctl --user show -p Result --value plasma-plasmashell.service)" = start-limit-hit ]
+            '';
+            ExecStartPre = "${pkgs.coreutils}/bin/rm -f %E/plasma-${desktop.rescueId}-appletsrc";
+            ExecStart = "${pkgs.kdePackages.plasma-workspace}/bin/plasmashell --no-respawn --shell-plugin ${desktop.rescueId}";
+            ExecStartPost = "-${pkgs.writeShellScript "tlonix-desktop-rescue-says" ''
+              echo "Tlonix's own desktop did not start; this is the plain one."
+              for _ in $(${pkgs.coreutils}/bin/seq 20); do
+                ${pkgs.systemd}/bin/busctl --user call org.freedesktop.Notifications /org/freedesktop/Notifications org.freedesktop.Notifications Notify susssasa{sv}i \
+                  Tlonix 0 dialog-warning "This is a plain desktop" \
+                  "Tlonix's own did not start, so here is a plain one to go on with. Logging out and in tries again. If it stays like this, pick the version before in the list when the computer starts." \
+                  0 0 0 >/dev/null 2>&1 && break
+                ${pkgs.coreutils}/bin/sleep 1
+              done
+            ''}";
+          };
         };
         environment.etc =
           lib.mapAttrs' (

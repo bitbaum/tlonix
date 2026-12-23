@@ -304,6 +304,12 @@ in
     # once when the person says so, which anyone at the machine may.
     assert lib.hasInfix "switch-to-configuration\" boot" plain.systemd.services.tlonix-update.script;
     assert plain.systemd.services ? tlonix-update-apply;
+    # What the person asks for waits for neither the charger nor another connection; the hourly look does.
+    assert plain.systemd.services.tlonix-update.unitConfig ? ConditionACPower;
+    assert !(plain.systemd.services.tlonix-update-now.unitConfig ? ConditionACPower);
+    assert plain.systemd.services.tlonix-update-now.environment ? TLONIX_UPDATE_ASKED;
+    assert !(plain.systemd.services.tlonix-update.environment ? TLONIX_UPDATE_ASKED);
+    assert lib.hasInfix "tlonix-update-now.service" plain.security.polkit.extraConfig;
     assert lib.hasInfix "tlonix-update-apply.service" plain.security.polkit.extraConfig;
     # pkgs.claude-code is the release Tlonix carries, not the one in NixOS
     # (where the package set is Tlonix's to make, not given from outside).
@@ -761,6 +767,9 @@ in
     in
     assert rebound.tlonix.keys.terminal == "Meta+Shift+T";
     assert unbound.tlonix.keys.music == null;
+    # Tiles are there and off; one line starts with them.
+    assert !plain.tlonix.desktop.settings.kwinrc.Plugins.krohnkiteEnabled;
+    assert (eval { tlonix.tiles.enable = true; }).tlonix.desktop.settings.kwinrc.Plugins.krohnkiteEnabled;
     pkgs.runCommand "tlonix-keys-check" { nativeBuildInputs = [ pkgs.python3 ]; } ''
       python3 ${../keys/check.py} ${../keys/scheme.json} ${pkgs.writeText "resolved.json" (builtins.toJSON plain.tlonix.keys)}
       grep -qx 'X-KDE-Shortcuts=Meta+Return' ${plain.tlonix.packages.keys}/share/kglobalaccel/tlonix-terminal-key.desktop
@@ -778,6 +787,8 @@ in
       grep -q 'Meta+K' ${plain.tlonix.packages.keys}/share/tlonix/KEYS.md
       grep -q 'data-tlonix-key="settings"' ${plain.tlonix.packages.keys}/share/tlonix/keys-rows.html
       grep -q 'Ctrl+. is not a global shortcut' ${plain.tlonix.packages.keys}/share/tlonix/KEYS.md
+      grep -qx 'X-KDE-Shortcuts=Meta+Alt+T' ${plain.tlonix.packages.keys}/share/kglobalaccel/tlonix-tiles.desktop
+      cmp ${plain.tlonix.packages.keys}/share/tlonix/KEYS.md ${../keys/KEYS.md}
       # The manual, in each language, names every key as the list has it.
       python3 ${../keys/manual.py} ${../keys/scheme.json} \
         ${../../site/manual.html} ${../../site/de/manual.html} ${../../site/es/manual.html} \

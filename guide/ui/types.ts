@@ -66,7 +66,7 @@ export type SpeechView = {
   vendor: string | null;
   vendors: { id: string; label: string; keyUrl?: string; keyHint?: string }[];
 };
-export type Offer = { id: string; text: string; ask: string; open?: "apps" | "speech" | "setup"; action?: "update" };
+export type Offer = { id: string; text: string; ask: string; open?: "apps" | "speech" | "setup"; action?: "update" | "fetch" };
 export type App = {
   /** A nixpkgs package (installed by a build), or a web app (`id` and `web`). */
   attr?: string;
