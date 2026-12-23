@@ -4,7 +4,9 @@
 // installed or patched, and the same script runs on every machine. Colours,
 // the sky and the emblem stay Tlonix's in all three.
 //
-//   tlonix   one small dock in the middle of the lower edge, over the picture
+//   tlonix   Plasma as people know it: one bar along the bottom, the menu and
+//            the programs on the left, status and the time on the right, and
+//            the corner that puts every window away and back
 //   mac      a bar along the top (menu, the open program's menus, status,
 //            the date) and a dock below; window buttons on the left, the touchpad scrolling the way a Mac's does
 //   windows  one bar along the bottom: start and programs in the middle,
@@ -38,8 +40,8 @@ function spacer(p){return p.addWidget("org.kde.plasma.panelspacer")}
 
 const LAYOUTS = {
   tlonix: `
-var p=new Panel;p.location="bottom";p.height=2*Math.ceil(gridUnit*2.5/2);p.floating=true;p.lengthMode="fit";p.alignment="center";p.hiding="none";p.opacity="adaptive";
-menu(p);tasks(p);p.addWidget("org.kde.plasma.marginsseparator");p.addWidget("org.kde.plasma.systemtray");clock(p,false);p.addWidget("org.kde.plasma.showdesktop");
+var p=new Panel;p.location="bottom";p.height=2*Math.ceil(gridUnit*2.5/2);p.floating=true;p.lengthMode="fill";p.hiding="none";p.opacity="adaptive";
+menu(p);tasks(p);p.addWidget("org.kde.plasma.marginsseparator");p.addWidget("org.kde.plasma.systemtray");clock(p,true);p.addWidget("org.kde.plasma.showdesktop");
 `,
   mac: `
 for(var s=0;s<screenCount;s++){var t=new Panel;t.screen=s;t.location="top";t.height=2*Math.ceil(gridUnit*1.6/2);t.floating=false;t.lengthMode="fill";t.hiding="none";t.opacity="adaptive";

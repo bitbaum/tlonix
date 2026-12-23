@@ -17,9 +17,10 @@ const DRAWN: Record<string, ReactNode> = {
   tlonix: (
     <>
       <Windows />
-      <rect className="d-bar" x="46" y="77" width="68" height="9" rx="4.5" />
-      {icons(50, 5, 79, 5, 8)}
-      <rect className="d-line" x="95" y="80.7" width="14" height="1.6" rx="0.8" />
+      <rect className="d-bar" x="4" y="77" width="152" height="10" rx="3" />
+      {icons(8, 6, 79, 6, 8.4)}
+      <rect className="d-line" x="126" y="81.2" width="16" height="1.6" rx="0.8" />
+      <rect className="d-icon" x="147" y="79" width="5" height="6" rx="1" />
     </>
   ),
   mac: (
@@ -47,7 +48,7 @@ const DRAWN: Record<string, ReactNode> = {
 };
 
 const WORDS: Record<string, [string, string]> = {
-  tlonix: ["Tlonix", "One small dock. The sky stays whole."],
+  tlonix: ["Tlonix", "One bar along the bottom, everything on it."],
   mac: ["Like a Mac", "A bar on top, a dock below, buttons on the left."],
   windows: ["Like Windows", "A taskbar, a start menu, the desktop corner."],
 };

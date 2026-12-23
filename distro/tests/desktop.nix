@@ -275,7 +275,7 @@
           else:
               print(f"only one resolution offered ({sizes}): nothing to try")
 
-      with subtest("the desktop a new person starts with: one small panel, and pictures of it"):
+      with subtest("the desktop a new person starts with: one panel, and pictures of it"):
           applets = "/home/alice/.config/plasma-com.tlonix.shell-appletsrc"
           machine.succeed("${asAlice "kreadconfig6 --file kdeglobals --group KDE --key LookAndFeelPackage"} | grep -qx com.tlonix.desktop")
           machine.succeed("${asAlice "kreadconfig6 --file kdeglobals --group Icons --key Theme"} | grep -qx tlonix")
