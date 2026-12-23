@@ -152,12 +152,14 @@ test("search_apps and list_worlds tools work end-to-end", async () => {
   assert.deepEqual(worlds.aliases, { today: "auto", none: "drawn" });
 });
 
-test("kwin-guide.js registers both primary and alternate global shortcuts", () => {
+test("kwin-guide.js registers typing, alternate and speak shortcuts", () => {
   const js = readFileSync(new URL("../shell/kwin-guide.js", import.meta.url), "utf8");
   assert.match(js, /@@SHORTCUT@@/);
   assert.match(js, /@@ALT_SHORTCUT@@/);
+  assert.match(js, /@@LISTEN_SHORTCUT@@/);
+  assert.match(js, /Listen/);
   const calls = js.match(/registerShortcut\(/g) || [];
-  assert.equal(calls.length, 2);
+  assert.equal(calls.length, 3);
 });
 
 test("an app is known by its name or by the name people use for it, and nothing else is one", () => {

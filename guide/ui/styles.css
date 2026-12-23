@@ -96,7 +96,7 @@ button { font: inherit; color: inherit; }
 
 /* One line: the mark, and where you say it. */
 .g-bar { display: flex; align-items: center; gap: 0.2rem; padding: 0.35rem 0.5rem 0.35rem 1.05rem; }
-.g-bar > :not(.g-mark):not(.g-popout) { flex: 1; min-width: 0; }
+.g-bar > :not(.g-mark):not(.g-popout):not(.g-stop) { flex: 1; min-width: 0; }
 /* The quick window moves by its mark. */
 html[data-mode="popup"] .g-mark { cursor: grab; }
 html[data-mode="popup"] .g-mark:active { cursor: grabbing; }
@@ -104,6 +104,13 @@ html[data-mode="popup"] .g-mark:active { cursor: grabbing; }
 .g-popout { flex: none; display: grid; place-items: center; width: 2rem; height: 2rem; padding: 0; border: 0; border-radius: var(--radius-pill); background: transparent; color: var(--color-text-ghost); cursor: pointer; transition: color 0.3s var(--ease), background 0.3s var(--ease); }
 .g-popout svg { width: 1.05rem; height: 1.05rem; }
 .g-popout:hover, .g-popout:focus-visible { color: var(--color-accent); background: var(--color-accent-soft); outline: none; }
+.g-stop { flex: none; border: 1px solid var(--color-line-strong); background: transparent; color: var(--color-text); border-radius: var(--radius-pill); padding: 0.2rem 0.75rem; cursor: pointer; }
+.g-stop:hover, .g-stop:focus-visible { border-color: var(--color-accent-line); color: var(--color-accent); outline: none; }
+.g-phase { margin: 0; display: flex; align-items: center; gap: 0.7rem; color: var(--color-text-muted); font-size: 0.92rem; }
+.g-phase.listening { color: var(--color-accent); }
+.g-level { display: block; width: 4.5rem; height: 4px; border-radius: 4px; background: var(--color-accent); transform-origin: left center; }
+.g-ask p { margin: 0 0 0.6rem; }
+.g-hint-line { margin: 0; color: var(--color-text-faint); font-size: 0.88rem; }
 
 /* Virgil as an app window: the card is the whole window, the desktop draws
    the frame, and the conversation takes the height it is given. */

@@ -22,6 +22,10 @@
 
 let
   version = "0.2.0-preview";
+  # Both speech models: English is on an English machine already; a person
+  # who chooses another language at install needs the multilingual one, and
+  # installing has no network.
+  whisperModels = pkgs.callPackage ../../guide/nix/whisper-models.nix { };
 in
 {
   imports = [ (modulesPath + "/installer/cd-dvd/installation-cd-graphical-base.nix") ];
@@ -157,5 +161,7 @@ in
     # second.
     pkgs.libxslt.bin
     pkgs.lndir
+    whisperModels.en
+    whisperModels.multilingual
   ];
 }
