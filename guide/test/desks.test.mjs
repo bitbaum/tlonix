@@ -47,6 +47,11 @@ test("Tlonix's bar, a Mac's and Windows' taskbar are on every screen, a dock on 
   }
 });
 
+test("the first screen's bar is sent there from another one, or Plasma takes it as there already", () => {
+  for (const s of STYLES) assert.match(deskScript(s), /if\(s===0&&screenCount>1\)p\.screen=1;p\.screen=s/);
+  for (const s of STYLES) assert.deepEqual(shell(deskScript(s)).made.map((p) => p.screen), s === "mac" ? [0, 1, 0] : [0, 1], s);
+});
+
 test("where Tlonix's launcher is not installed, the menu is Plasma's", () => {
   const names = shell(deskScript("tlonix"), []).made.flatMap((p) => p.widgets.map((w) => w.name));
   assert.ok(names.includes("org.kde.plasma.kickoff") && !names.includes("com.tlonix.launcher"));
