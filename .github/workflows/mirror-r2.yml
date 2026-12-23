@@ -1,0 +1,56 @@
+name: Put a release's image in R2
+
+# Copies the image of a release that already exists into Cloudflare R2 as
+# one file, without building it again: it downloads the parts, puts them
+# together and checks them exactly as docs/install.md tells a person to, then
+# uploads the whole image (distro/ci/upload-r2.sh). release-iso does the same
+# for every new release; this is for one made before that.
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "The release's tag"
+        required: true
+        default: "v0.2.0-preview"
+
+concurrency:
+  group: mirror-r2-${{ inputs.tag }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  mirror:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Download the parts and put the image together
+        id: image
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          set -euo pipefail
+          dir="$RUNNER_TEMP/release"; mkdir -p "$dir"; cd "$dir"
+          gh release download "$TAG" -R "$GITHUB_REPOSITORY"
+          sum="$(ls *.iso.sha256)"; name="${sum%.sha256}"
+          if ls "$name".part-* >/dev/null 2>&1; then
+            sha256sum -c "$name.parts.sha256"
+            cat "$name".part-* > "$name"
+            rm "$name".part-*
+          fi
+          sha256sum -c "$sum"
+          echo "iso=$dir/$name" >> "$GITHUB_OUTPUT"
+          echo "sum=$dir/$sum" >> "$GITHUB_OUTPUT"
+
+      - name: Upload it to R2
+        env:
+          R2_ACCOUNT_ID: ${{ vars.R2_ACCOUNT_ID }}
+          R2_BUCKET: ${{ vars.R2_BUCKET }}
+          R2_PUBLIC_URL: ${{ vars.R2_PUBLIC_URL }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+        run: bash distro/ci/upload-r2.sh "${{ steps.image.outputs.iso }}" "${{ steps.image.outputs.sum }}" "${{ inputs.tag }}"

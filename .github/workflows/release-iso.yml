@@ -5,9 +5,10 @@ name: Release the image
 # the flake.lock the installer writes names the commit the image was built
 # from, and an installed machine must be able to find that commit later.
 #
-# GitHub takes no file over 2 GiB in a release, and the image is larger. It
-# is attached in parts, with the checksum of the whole and of each part;
-# docs/install.md says how to put them together and check the result.
+# GitHub takes no file over 2 GiB in a release, and the image is larger. So
+# the whole image goes to Cloudflare R2 as one file (distro/ci/upload-r2.sh),
+# where the website's Download button points; the release also carries it in
+# parts, with the checksum of the whole and of each part, as a second source.
 on:
   workflow_dispatch:
     inputs:
@@ -32,6 +33,10 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
+      # Before two hours of building: the site must already link this tag's image.
+      - name: The site's download links name this release
+        run: node scripts/download-links.mjs "${{ inputs.tag }}"
+
       - name: Install Nix, with room on the disk
         run: bash distro/ci/install-nix.sh image
         env:
@@ -52,11 +57,29 @@ jobs:
           echo "size=$(stat -L -c %s "$iso")" >> "$GITHUB_OUTPUT"
           echo "dir=$RUNNER_TEMP/release" >> "$GITHUB_OUTPUT"
 
+      # The whole image, as one file, where a person downloads it.
+      - name: Upload the whole image to R2
+        id: r2
+        env:
+          R2_ACCOUNT_ID: ${{ vars.R2_ACCOUNT_ID }}
+          R2_BUCKET: ${{ vars.R2_BUCKET }}
+          R2_PUBLIC_URL: ${{ vars.R2_PUBLIC_URL }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          TAG: ${{ inputs.tag }}
+          NAME: ${{ steps.files.outputs.name }}
+          DIR: ${{ steps.files.outputs.dir }}
+        run: |
+          set -euo pipefail
+          url="$(bash distro/ci/upload-r2.sh result/iso/"$NAME" "$DIR/$NAME.sha256" "$TAG" | tail -1 | cut -d' ' -f1)"
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+
       - name: Write what the release says
         env:
           NAME: ${{ steps.files.outputs.name }}
           SIZE: ${{ steps.files.outputs.size }}
           DIR: ${{ steps.files.outputs.dir }}
+          URL: ${{ steps.r2.outputs.url }}
         run: |
           set -euo pipefail
           {
@@ -65,6 +88,10 @@ jobs:
             echo "**Status.** Tested in virtual machines only (the checks \`live\` and \`install\` of this repository). Real hardware tried: none yet. For computers that start with UEFI; Secure Boot has to be off."
             echo
             echo "The image is $(numfmt --to=iec-i --suffix=B "$SIZE") ($SIZE bytes), built from commit $GITHUB_SHA."
+            echo
+            echo "**Download it as one file:** [$NAME]($URL) and its checksum [$NAME.sha256]($URL.sha256)."
+            echo
+            echo "The parts below are the same image, for when that address is unavailable."
             if ls "$DIR"/*.part-* >/dev/null 2>&1; then
               echo "GitHub takes no file over 2 GiB, so it is attached in parts. Download every part and the two \`.sha256\` files into one folder, then:"
               echo
