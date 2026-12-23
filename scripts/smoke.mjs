@@ -261,6 +261,7 @@ async function run() {
   expect("health says the portal is off", state.portal === "off", String(state.portal));
   for (const path of [
     "/me",
+    "/me/account",
     "/sign-in",
     "/account/menu",
     "/manage",

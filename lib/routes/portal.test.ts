@@ -188,6 +188,8 @@ describe("POST /api/account/profile", () => {
     expect(snippet).toContain("tlonix.light.enable = true;");
     expect(snippet).toContain('tlonix.sky.look = "still";');
     expect(snippet).toContain('tlonix.terminal = "kitty-zellij";');
+    // What no computer can build from is not written: a provider without its address, a backup nobody made.
+    expect(snippet).not.toMatch(/provider|backup|ipfs/i);
   });
 
   it("does not rewrite an unchanged name", async () => {
