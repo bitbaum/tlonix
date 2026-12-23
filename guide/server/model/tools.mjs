@@ -31,6 +31,16 @@ export const TOOLS = [
     },
   },
   {
+    name: "play_music",
+    description: "Play music or radio now, or stop, change or resume it. what: the person's own words for it (a genre, a mood, a station, an artist: \"jazz\", \"something calm for tonight\", \"BBC Radio 6\"); empty for any music. Calm, classical and piano come from the Listening Room, everything else from a live radio station. It cannot play one chosen song: for that, open_app a music service.",
+    inputSchema: { type: "object", properties: { action: { type: "string", enum: ["play", "stop", "next", "resume"] }, what: { type: "string" } }, required: ["action"], additionalProperties: false },
+  },
+  {
+    name: "open_app",
+    description: "Open an app for the person now, by name: one that is installed, or a service on the web Virgil knows (SoundCloud, YouTube, YouTube Music, Spotify Web, Bandcamp, Netflix, WhatsApp Web…), which is added to their apps on the way. Use it when they name one, also for \"can we download X\" when X is such a service. If it answers none, search_apps.",
+    inputSchema: { type: "object", properties: { name: { type: "string" } }, required: ["name"], additionalProperties: false },
+  },
+  {
     name: "list_worlds",
     description: "List all Tlonix Worlds (plus today's rotating World and sky-only mode) along with the currently active World and desktop look.",
     inputSchema: { type: "object", properties: {}, additionalProperties: false },
@@ -214,7 +224,7 @@ async function readChanges(args, state, moods) {
  * describes. Sixteen tools cost a small model its speed and its aim; the
  * whole configuration is for a model that can plan (DESIGN.md R5, R10).
  */
-const COMPACT = new Set(["search_settings", "search_apps", "list_worlds", "read_setting", "preview", "show_setting", "keep", "undo", "propose_system_change"]);
+const COMPACT = new Set(["play_music", "open_app", "search_settings", "search_apps", "list_worlds", "read_setting", "preview", "show_setting", "keep", "undo", "propose_system_change"]);
 export const COMPACT_TOOLS = TOOLS.filter((t) => COMPACT.has(t.name));
 
 /** A tool result for a model that reads only text: the picture replaced by a line saying so. */
@@ -229,8 +239,12 @@ const flakeOf = (system) => {
   return system.flakeDir;
 };
 
-export async function runTool(name, args, { state, system, catalogue, moods, screen }) {
+export async function runTool(name, args, { state, system, catalogue, moods, screen, doing }) {
   switch (name) {
+    case "play_music":
+      return args.action === "play" ? await doing.play(args.what) : await doing.halt(args.action);
+    case "open_app":
+      return await doing.open(String(args.name || ""));
     case "system_status":
       return await systemStatus();
     case "read_config": {
@@ -316,8 +330,8 @@ export async function runTool(name, args, { state, system, catalogue, moods, scr
       if (mood) card = await applyMood(state, moods, mood);
       if (ok.length) card = await state.preview(ok, "model");
       // One wish, one place: the window opens where it was changed. A mood is in many.
-      if (!mood && ok.length) state.events?.emit("show", { id: ok[0].id });
-      return { applied: card.sentence, ...(skipped.length ? { skipped } : {}), note: "Shown to the person with Keep and Undo, and the place where it lives beside it." };
+      if (!mood && ok.length && !state.setting(ok[0].id).action) state.events?.emit("show", { id: ok[0].id });
+      return { applied: card.sentence || "Opened.", ...(skipped.length ? { skipped } : {}), note: "Shown to the person with Keep and Undo, and the place where it lives beside it." };
     }
     case "show_setting": {
       const s = state.setting(String(args.id));

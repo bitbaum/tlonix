@@ -132,11 +132,18 @@ export class State {
    */
   async preview(changes, source = "window") {
     const todo = [];
+    let acted = false;
     for (const { id, value } of changes) {
       const s = this.setting(id);
       if (s.level !== "user") throw new Error(`${s.name} changes the system: it is proposed, built and approved, not previewed`);
-      todo.push([s, await this.check(id, value)]);
+      const v = await this.check(id, value);
+      // Opening something is done, not tried: there is nothing to keep or undo.
+      if (s.action) {
+        await driverFor(s).apply(s, v);
+        acted = true;
+      } else todo.push([s, v]);
     }
+    if (acted && !todo.length) return this.card();
     await Promise.all(
       todo
         .filter(([s]) => !this.pending.has(s.id))

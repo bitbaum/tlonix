@@ -16,7 +16,7 @@
     { "id": "system", "name": "System" }
   ],
   "places": [
-    {"id": "touchpad", "name": "Touchpad", "screen": "kcm_touchpad", "settings": ["touchpadSpeed", "touchpadScrollSpeed", "naturalScroll", "tapToClick", "twoFingerClick", "tapAndDrag", "typingGuard", "touchpadOffWithMouse"]},
+    {"id": "touchpad", "name": "Touchpad", "screen": "kcm_touchpad", "settings": ["touchpadSpeed", "touchpadScrollSpeed", "naturalScroll", "tapToClick", "twoFingerClick", "tapAndDrag", "typingGuard", "touchpadOffWithMouse", "swipeDown", "swipeUp", "desktops"], "screens": {"desktops": "kcm_kwin_virtualdesktops"}},
     {"id": "mouse", "name": "Mouse", "screen": "kcm_mouse", "settings": ["pointerSpeed", "cursorSize"], "screens": {"cursorSize": "kcm_cursortheme"}},
     {"id": "keyboard", "name": "Keyboard", "screen": "kcm_keyboard", "settings": ["keyboardLayouts", "repeatDelay", "repeatRate"]},
     {"id": "look", "name": "Colours and text", "screen": "kcm_lookandfeel", "settings": ["theme", "accent", "textSize", "animationSpeed"], "screens": {"accent": "kcm_colors", "textSize": "kcm_fonts", "animationSpeed": "kcm_animations"}},
@@ -595,6 +595,66 @@
       "params": { "devices": "touchpad", "prop": "disableEventsOnExternalMouse", "kind": "bool" }
     },
     {
+      "id": "swipeDown",
+      "name": "Three fingers down",
+      "group": "input",
+      "synonyms": ["three fingers down", "three finger swipe down", "swipe down", "swipe to hide windows", "swipe to minimize"],
+      "i18n": {
+        "de": ["drei finger nach unten", "nach unten wischen"],
+        "fr": ["trois doigts vers le bas", "glisser vers le bas"],
+        "es": ["tres dedos hacia abajo", "deslizar hacia abajo"],
+        "pt": ["tres dedos para baixo", "deslizar para baixo"]
+      },
+      "type": "choice",
+      "options": [
+        { "value": "hide", "label": "Hide all windows" },
+        { "value": "windows", "label": "Show all open windows" },
+        { "value": "virgil", "label": "Open Virgil" },
+        { "value": "nothing", "label": "Nothing" }
+      ],
+      "driver": "swipe",
+      "params": { "devices": "touchpad", "file": "kwinrc", "group": "Script-tlonix-swipes", "key": "Down", "kind": "string", "default": "hide", "after": ["kwin-reconfigure"] }
+    },
+    {
+      "id": "swipeUp",
+      "name": "Three fingers up",
+      "group": "input",
+      "synonyms": ["three fingers up", "three finger swipe up", "swipe up", "swipe to see all windows", "touchpad gestures", "touchpad swipes"],
+      "i18n": {
+        "de": ["drei finger nach oben", "nach oben wischen"],
+        "fr": ["trois doigts vers le haut", "glisser vers le haut"],
+        "es": ["tres dedos hacia arriba", "deslizar hacia arriba"],
+        "pt": ["tres dedos para cima", "deslizar para cima"]
+      },
+      "type": "choice",
+      "options": [
+        { "value": "hide", "label": "Hide all windows" },
+        { "value": "windows", "label": "Show all open windows" },
+        { "value": "virgil", "label": "Open Virgil" },
+        { "value": "nothing", "label": "Nothing" }
+      ],
+      "driver": "swipe",
+      "params": { "devices": "touchpad", "file": "kwinrc", "group": "Script-tlonix-swipes", "key": "Up", "kind": "string", "default": "windows", "after": ["kwin-reconfigure"] }
+    },
+    {
+      "id": "desktops",
+      "name": "Desktops side by side",
+      "group": "panel",
+      "synonyms": ["virtual desktops", "how many desktops", "more desktops", "workspaces", "second desktop", "add a desktop", "swipe between desktops", "swipe sideways"],
+      "i18n": {
+        "de": ["virtuelle arbeitsflachen", "mehr arbeitsflachen", "zweiter desktop"],
+        "fr": ["bureaux virtuels", "plus de bureaux"],
+        "es": ["escritorios virtuales", "mas escritorios"],
+        "pt": ["areas de trabalho virtuais", "mais areas de trabalho"]
+      },
+      "type": "number",
+      "min": 1,
+      "max": 10,
+      "step": 1,
+      "driver": "desktops",
+      "params": null
+    },
+    {
       "id": "pointerSpeed",
       "name": "Mouse speed",
       "group": "input",
@@ -652,6 +712,7 @@
       "name": "Listening Room",
       "group": "sound",
       "keep": false,
+      "action": true,
       "synonyms": ["listening room", "open listening room", "music", "open music", "play music", "tlonix music", "ambient music", "soundtrack", "radio"],
       "i18n": {
         "de": ["musik", "musik offnen", "horraum"],
