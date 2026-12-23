@@ -2,6 +2,7 @@
 
     tlonix-music                    opens it, or brings the open one to the front
     tlonix-music --play "WORDS"     plays what the words ask for: "calm, piano, no singing"
+    tlonix-music --make "WORDS"     writes a new piece: "dark, with drum and bass beats"
     tlonix-music --change "WORDS"   changes what plays: "add drum and bass beats, with echo"
     tlonix-music --pause            and --resume
 
@@ -26,7 +27,7 @@ if not glob.glob("/dev/dri/renderD*"):  # no graphics driver: draw in software f
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from PyQt6.QtCore import QSettings, QTimer, QUrl
+from PyQt6.QtCore import QLocale, QSettings, QTimer, QUrl
 from PyQt6.QtGui import QColor, QDesktopServices, QIcon
 from PyQt6.QtNetwork import QLocalServer, QLocalSocket
 from PyQt6.QtWebEngineCore import QWebEnginePage, QWebEngineProfile, QWebEngineSettings
@@ -110,17 +111,31 @@ class Window(QWebEngineView):
         super().closeEvent(event)
 
 
+def page_of(ui):
+    """The page in the person's language, when the site has it."""
+    for name in QLocale.system().uiLanguages():
+        for code in (name, name.split("-")[0]):
+            if os.path.isfile(os.path.join(ui, code, "music.html")):
+                return f"{code}/music.html"
+            if code == "en":
+                return "music.html"
+    return "music.html"
+
+
 def wanted():
     """What the command line asks for, as the page understands it."""
     p = argparse.ArgumentParser(prog=APP_ID, description=f"The {NAME}: say what you feel and hear it.")
     g = p.add_mutually_exclusive_group()
     g.add_argument("--play", metavar="WORDS", help='play what the words ask for ("" = for this hour)')
+    g.add_argument("--make", metavar="WORDS", help='write a new piece from a feeling: "dark, with drum and bass beats"')
     g.add_argument("--change", metavar="WORDS", help='change what plays: "add drum and bass beats"')
     g.add_argument("--pause", action="store_true")
     g.add_argument("--resume", action="store_true")
     a = p.parse_args()
     if a.play is not None:
         return {"do": "play", "words": a.play}
+    if a.make is not None:
+        return {"do": "make", "words": a.make}
     if a.change is not None:
         return {"do": "change", "words": a.change}
     return {"do": "pause"} if a.pause else {"do": "resume"} if a.resume else {}
@@ -159,7 +174,7 @@ def main():
     profile = QWebEngineProfile(APP_ID)
     profile.setPersistentStoragePath(os.path.join(state, "web"))
     profile.setCachePath(os.path.join(state, "cache"))
-    win = Window(profile, QUrl(f"http://127.0.0.1:{port}/music.html"))
+    win = Window(profile, QUrl(f"http://127.0.0.1:{port}/{page_of(ui)}"))
 
     def knock():
         s = door.nextPendingConnection()
