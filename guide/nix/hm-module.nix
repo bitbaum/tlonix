@@ -39,7 +39,13 @@ in
     hotkey = mkOption {
       type = types.str;
       default = "Meta+Space";
-      description = "The global shortcut that opens and closes the window.";
+      description = "The global shortcut that opens and closes the window for typing.";
+    };
+
+    listenHotkey = mkOption {
+      type = types.str;
+      default = "Meta+Alt+Space";
+      description = "The global shortcut that opens Virgil already listening, so you can speak.";
     };
 
     provider = {
@@ -71,7 +77,7 @@ in
     voice = {
       enable = mkOption {
         type = types.bool;
-        default = false;
+        default = true;
         description = "Speech to text on this machine with whisper.cpp (nothing leaves the computer).";
       };
       model = mkOption {
@@ -153,6 +159,7 @@ in
             "TLONIX_GUIDE_PROVIDER=${cfg.provider.kind}"
             "TLONIX_GUIDE_CLAUDE=${lib.getExe cfg.provider.claude}"
             "TLONIX_GUIDE_SHORTCUT=${cfg.hotkey}"
+            "TLONIX_GUIDE_LISTEN_SHORTCUT=${cfg.listenHotkey}"
             "TLONIX_GUIDE_SETTINGS=${cfg.flake.settingsPath}"
           ]
           ++ lib.optional (cfg.provider.model != null) "TLONIX_GUIDE_MODEL=${cfg.provider.model}"

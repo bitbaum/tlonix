@@ -196,8 +196,9 @@ today:
   it into Tlonix: the KDE Plasma 6 desktop, the sky as its wallpaper, and
   colours that are light by day and dark by night, switched by the sun.
 - **Virgil, the guide.** On Tlonix, Meta+Space opens a small window where
-  you say or touch what you want ("bigger text", "warmer in the evening"),
-  and the computer changes while you watch. See "Virgil" below.
+  you type what you want ("bigger text", "warmer in the evening"), and
+  Meta+Alt+Space opens the same window already listening. The computer
+  changes while you watch. See "Virgil" below.
 - **The sky by itself.** The wallpaper works on any Linux with a Plasma 6
   desktop. It draws the Sun, the Moon, the stars and the weather over the
   place you are in, and under them a World: a place that does not exist,
@@ -274,24 +275,30 @@ All of these are optional, and each has a commented line in `flake.nix`.
   own words. It is off by default. Switching it on downloads the model,
   about a gigabyte, once.
 - `tlonix.guide.enable = false;` removes Virgil.
-- `tlonix.guide.voice.enable = true;` lets you speak to Virgil. Speech is
-  turned into text on your machine; building it downloads the speech model
-  (148 MB) once. He listens in the system's language: English uses an
-  English-only model, any other language a multilingual one of the same
-  size. `tlonix.guide.voice.language = "de";` (or `"fr"`, or `"auto"` to
-  hear which language it is) chooses another.
+- Speaking to Virgil is on by default. Speech is turned into text on your
+  machine; building it downloads the speech model (148 MB) once.
+  `tlonix.guide.voice.enable = false;` turns speaking off. He listens in
+  the system's language: English uses an English-only model, any other
+  language a multilingual one of the same size.
+  `tlonix.guide.voice.language = "de";` (or `"fr"`, or `"auto"` to hear
+  which language it is) chooses another. A cloud transcription service is
+  optional (`tlonix.guide.voice.cloud.enable`); it stays off unless you
+  turn it on with your own key.
 
 ## Virgil
 
 Press **Meta+Space** (the Windows key and the space bar) on the Tlonix
-desktop. A small window opens. Type or say what you want, or touch one of
-the settings it shows: the change happens at once, so you see it before you
-decide. **Meta+Alt+Space** opens him listening; a second press means done.
-**Meta+K** shows every key. **Keep** writes it down, and so does closing the window; **Undo**
-puts it back exactly as it was, and **Recently** lists what was kept, each
-with its own Undo. The first time,
-he says hello with three things to try; one tap and that card is gone for
-good. The full list is [`distro/keys/KEYS.md`](../distro/keys/KEYS.md).
+desktop to type, or **Meta+Alt+Space** to speak. A second press of
+Meta+Alt+Space means done. **Meta+K** shows every key. A small window opens.
+Type or say what you want, or touch one of the settings it shows: the
+change happens at once, so you see it before you decide. When a wish has
+more than one honest way, he asks, with a few choices and "Something
+else". **Stop**, or Esc, cancels what he is doing. **Keep** writes it
+down, and so does closing the window; **Undo** puts it back exactly as it
+was, and **Recently** lists what was kept, each with its own Undo. A
+change to the system still waits for your password. The first time, he
+says which keys type and which keys speak. The full list is
+[`distro/keys/KEYS.md`](../distro/keys/KEYS.md).
 
 Settings of the desktop are yours alone: kept in
 `~/.config/tlonix/settings.json` and applied every time you log in, for

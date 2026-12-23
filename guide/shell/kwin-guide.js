@@ -68,6 +68,10 @@ function toggleGuide() {
   callDBus("com.tlonix.Guide", "/com/tlonix/Guide", "com.tlonix.Guide", "Toggle");
 }
 
+function listenGuide() {
+  callDBus("com.tlonix.Guide", "/com/tlonix/Guide", "com.tlonix.Guide", "Listen");
+}
+
 // On Tlonix the keys are Plasma shortcuts from tlonix.keys, so they work
 // when this script is not loaded. Home Manager, without that, still
 // registers them here.
@@ -78,5 +82,10 @@ if (!declarative) {
   var altShortcut = "@@ALT_SHORTCUT@@";
   if (altShortcut && altShortcut !== "@@SHORTCUT@@") {
     registerShortcut("Tlonix Guide (Quick)", "Virgil: open from anywhere", altShortcut, toggleGuide);
+  }
+
+  var listenShortcut = "@@LISTEN_SHORTCUT@@";
+  if (listenShortcut && listenShortcut !== "@@SHORTCUT@@" && listenShortcut !== altShortcut) {
+    registerShortcut("Tlonix Guide (Speak)", "Virgil: speak what you want", listenShortcut, listenGuide);
   }
 }

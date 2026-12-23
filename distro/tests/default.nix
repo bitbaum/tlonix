@@ -329,6 +329,7 @@ in
     assert plain.systemd.user.services.tlonix-guide.environment.TLONIX_GUIDE_LISTEN_SHORTCUT == "Meta+Alt+Space";
     assert plain.systemd.user.services.tlonix-guide.environment.TLONIX_GUIDE_ALT_SHORTCUT == "";
     assert plain.systemd.user.services.tlonix-guide.environment.TLONIX_GUIDE_SHORTCUTS == "declarative";
+    assert plain.systemd.user.services.tlonix-guide.environment ? TLONIX_GUIDE_WHISPER_MODEL;
     assert plain.tlonix.keys.terminal == "Meta+Return";
     assert plain.tlonix.keys.settings == "Meta+Shift+S";
     assert plain.systemd.user.services.tlonix-guide.environment.TLONIX_GUIDE_PROVIDER == "auto";

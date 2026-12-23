@@ -492,6 +492,19 @@ in
         '';
       };
 
+      listenShortcut = lib.mkOption {
+        type = lib.types.str;
+        default = if cfg.keys.virgilSpeak == null then "" else cfg.keys.virgilSpeak;
+        defaultText = lib.literalExpression "config.tlonix.keys.virgilSpeak";
+        description = ''
+          The keys that open Virgil already listening, so you can speak.
+          Meta+Space stays the typing shortcut. Holding Meta+Space is not
+          used: a KWin shortcut fires on press, and a hold cannot be told
+          from a tap without grabbing the key. Meta+Alt+Space keeps the
+          same Space bar and adds Alt for "speak". Set to "" to disable.
+        '';
+      };
+
       provider = {
         kind = lib.mkOption {
           type = lib.types.enum [
@@ -534,12 +547,31 @@ in
 
       voice.enable = lib.mkOption {
         type = lib.types.bool;
-        default = false;
+        default = true;
         description = ''
           Speak to Virgil: speech is turned into text on this machine by
-          whisper.cpp, and nothing leaves the computer. Building it downloads
-          the speech model (148 MB) from huggingface.co once.
+          whisper.cpp, and nothing leaves the computer. On by default.
+          Building it downloads the speech model (148 MB) from huggingface.co
+          once. `false` turns speaking off; typing still works.
         '';
+      };
+
+      voice.cloud = {
+        enable = lib.mkOption {
+          type = lib.types.bool;
+          default = false;
+          description = "Send speech to an OpenAI-compatible transcription service instead of, or if local speech fails. Off by default: nothing leaves the computer.";
+        };
+        url = lib.mkOption {
+          type = lib.types.str;
+          default = "https://api.openai.com/v1/audio/transcriptions";
+          description = "The transcription address, when voice.cloud.enable is true.";
+        };
+        keyFile = lib.mkOption {
+          type = lib.types.nullOr lib.types.str;
+          default = null;
+          description = "A file with the cloud speech key. The key is not stored in the Nix store.";
+        };
       };
 
       voice.language = lib.mkOption {
@@ -928,7 +960,7 @@ in
             TLONIX_GUIDE_FLAKE = cfg.guide.flake.dir;
             TLONIX_GUIDE_HOST = cfg.guide.flake.host;
             TLONIX_GUIDE_SETTINGS = "user";
-            TLONIX_GUIDE_SHORTCUT = cfg.keys.virgil;
+            TLONIX_GUIDE_SHORTCUT = if cfg.keys.virgil == null then "" else cfg.keys.virgil;
             TLONIX_GUIDE_LISTEN_SHORTCUT = if cfg.keys.virgilSpeak == null then "" else cfg.keys.virgilSpeak;
             TLONIX_GUIDE_ALT_SHORTCUT = cfg.guide.altShortcut;
             TLONIX_GUIDE_SHORTCUTS = "declarative";
@@ -959,6 +991,13 @@ in
               if cfg.guide.voice.language == "en" then whisperModels.en else whisperModels.multilingual
             }";
             TLONIX_GUIDE_VOICE_LANGUAGE = cfg.guide.voice.language;
+          }
+          // lib.optionalAttrs cfg.guide.voice.cloud.enable {
+            TLONIX_GUIDE_VOICE_PROVIDER = "cloud";
+            TLONIX_GUIDE_VOICE_CLOUD_URL = cfg.guide.voice.cloud.url;
+          }
+          // lib.optionalAttrs (cfg.guide.voice.cloud.enable && cfg.guide.voice.cloud.keyFile != null) {
+            TLONIX_GUIDE_VOICE_CLOUD_KEY_FILE = cfg.guide.voice.cloud.keyFile;
           };
         };
       })
