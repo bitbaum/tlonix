@@ -57,8 +57,21 @@ function listen(id, heard) { listeners[id] = heard; }
 function deaf(id) { delete listeners[id]; }
 function wish(what) { for (const id in listeners) listeners[id](what); }
 
+// The emblem stands in the same place on every screen: the first one that is
+// free on all of them. `mine` says which places are free here, `places` which
+// places are meant (between two Worlds, two desktops may mean different ones,
+// and then have nothing to agree on). Where no place is free on all, each
+// desktop takes the first of its own; -1 is none.
+var open = {};
+function samePlace(id, places, mine) {
+    open[id] = { places: places, free: mine };
+    const all = Object.values(open).filter(o => o.places === places);
+    const shared = mine.findIndex((_, i) => all.every(o => o.free[i]));
+    return shared >= 0 ? shared : mine.indexOf(true);
+}
+
 // Which look each desktop has now and why, for the settings page to say.
 var looks = {};
 function shows(id, look, why) { looks[id] = { look: look, why: why }; }
-function gone(id) { delete looks[id]; delete listeners[id]; }
+function gone(id) { delete looks[id]; delete open[id]; delete listeners[id]; }
 function shown() { const out = []; for (const id in looks) out.push(looks[id]); return out; }

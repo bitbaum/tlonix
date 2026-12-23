@@ -35,11 +35,15 @@ WallpaperItem {
     function wander() { if (root.placed) visiting = sky.next(); }
     readonly property string wish: root.configuration.Wish
     property bool up: false
-    Component.onCompleted: up = true
+    Component.onCompleted: { up = true; if (dayOver) Qt.callLater(go, "today"); }
     // (Later: not inside the script that is writing the wish.)
     onWishChanged: if (up && wish) Qt.callLater(go, "next")
     readonly property string desk: sky.desk
     onDeskChanged: if (desk) Desks.listen(desk, go)
+    // There is a new World every day. A step through the door is for the day
+    // it was made on; a World chosen in the settings or asked of Virgil stays.
+    readonly property bool dayOver: root.configuration.WorldDay > 0 && root.configuration.WorldDay !== sky.utcDay
+    onDayOverChanged: if (up && dayOver) Qt.callLater(go, "today")
     function go(where) {
         const to = where === "next" ? sky.next() : where;
         if (to === world) return;
@@ -49,8 +53,8 @@ WallpaperItem {
         // have written another World since without that being noticed: the
         // World wished for now could then stay unsaved, and the desktop come
         // back from a restart somewhere else.
-        root.configuration.World = to + " "; root.configuration.writeConfig();
-        root.configuration.World = to; root.configuration.writeConfig();
+        root.configuration.World = to + " "; root.configuration.WorldDay = -1; root.configuration.writeConfig();
+        root.configuration.World = to; root.configuration.WorldDay = to === "today" ? 0 : sky.utcDay; root.configuration.writeConfig();
     }
     // Lazily launch a Tlonix desktop command (Virgil, Listening Room) without
     // adding a hard module dependency where Plasma 5 support is absent.

@@ -22,6 +22,8 @@ Kirigami.FormLayout {
     property real cfg_Longitude
     property alias cfg_Weather: weather.checked
     property string cfg_World: "today"
+    // What is chosen here stays (0); see main.xml.
+    property int cfg_WorldDay: 0
     property int cfg_Quality: -1
     property string cfg_Look: "auto"
     property alias cfg_Emblem: emblem.checked
@@ -56,7 +58,7 @@ Kirigami.FormLayout {
                 implicitHeight: picture.height + caption.implicitHeight + Kirigami.Units.smallSpacing * 3
                 checkable: true
                 checked: chosen
-                onClicked: root.cfg_World = modelData.id
+                onClicked: { root.cfg_World = modelData.id; root.cfg_WorldDay = 0; }
                 Accessible.name: modelData.name + (modelData.note ? ", " + modelData.note : "")
                 background: Rectangle {
                     radius: Kirigami.Units.cornerRadius
