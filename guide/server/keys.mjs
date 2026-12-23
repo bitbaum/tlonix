@@ -17,16 +17,26 @@ const listed = [process.env.TLONIX_KEYS_JSON, join(here, "../keys.json"), join(h
 export const KEYS = JSON.parse(readFileSync(listed, "utf8"));
 const actions = Object.entries(KEYS.actions);
 
+/**
+ * Who holds the keys: { virgil, apps }, true for those that are Plasma's own
+ * shortcuts already. A Tlonix computer whose Virgil comes from Home Manager has
+ * the apps' keys and not his; two of us asking for one key would leave it to chance.
+ */
+export const heldBySystem = (env = process.env, system = "/run/current-system/sw/share/tlonix/keys.json") => {
+  const virgil = env.TLONIX_GUIDE_SHORTCUTS === "declarative";
+  return { virgil, apps: virgil || existsSync(system) };
+};
+
 /** Where Plasma keeps an action's key: Tlonix gives it a desktop file, else Virgil's KWin script registers it. */
-export function known(id, a, declarative) {
+export function known(id, a, held) {
   if (a.kwin) return ["kwin", a.kwin];
-  if (declarative || id === "world") return ["services", `${a.desktop}.desktop`, "_launch"];
+  if ((id === "virgil" ? held.virgil : held.apps) || id === "world") return ["services", `${a.desktop}.desktop`, "_launch"];
   return ["kwin", id === "virgil" ? "Tlonix Guide" : `Tlonix (${id})`];
 }
 
 /** What the KWin script registers besides Virgil's own two. On Tlonix: nothing. The sky brings the World's key itself. */
-export const ours = (declarative) =>
-  declarative ? [] : actions.filter(([id, a]) => a.key && !["virgil", "virgilSpeak", "world"].includes(id)).map(([id, a]) => ({ id, name: known(id, a)[1], text: id === "sheet" ? "Virgil: show the keys" : `Tlonix: ${a.does}`, key: a.key }));
+export const ours = (held) =>
+  held.apps ? [] : actions.filter(([id, a]) => a.key && !["virgil", "virgilSpeak", "world"].includes(id)).map(([id, a]) => ({ id, name: known(id, a, held)[1], text: id === "sheet" ? "Virgil: show the keys" : `Tlonix: ${a.does}`, key: a.key }));
 
 /** kglobalshortcutsrc: "[section][sub]" and "name=now,default,label". The key it has now, "" for none, undefined when it is not there. */
 export function keyNow(text, path, listed) {
@@ -44,10 +54,10 @@ export function keyNow(text, path, listed) {
   return undefined;
 }
 
-export async function keysNow({ file = join(process.env.XDG_CONFIG_HOME || join(homedir(), ".config"), "kglobalshortcutsrc"), chosen = {}, declarative = false } = {}) {
+export async function keysNow({ file = join(process.env.XDG_CONFIG_HOME || join(homedir(), ".config"), "kglobalshortcutsrc"), chosen = {}, held = { virgil: false, apps: false } } = {}) {
   const text = await readFile(file, "utf8").catch(() => "");
   const rows = [
-    ...actions.map(([id, a]) => ({ group: a.group, does: a.does, key: a.key && (keyNow(text, known(id, a, declarative), a.key) ?? chosen[id] ?? a.key) })),
+    ...actions.map(([id, a]) => ({ group: a.group, does: a.does, key: a.key && (keyNow(text, known(id, a, held), a.key) ?? chosen[id] ?? a.key) })),
     ...KEYS.kept.map((k) => ({ group: k.group, does: k.does, key: (k.is && keyNow(text, k.is, k.key)) ?? k.key })),
   ].filter((r) => r.key);
   return [...new Set(rows.map((r) => r.group))].map((name) => ({ name, keys: rows.filter((r) => r.group === name).map(({ does, key }) => ({ does, key })) }));
