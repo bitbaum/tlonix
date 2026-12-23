@@ -1,7 +1,7 @@
 Music on this site
 ==================
 
-111 recordings, each one hosted here under a licence that lets a site with paid
+138 recordings, each one hosted here under a licence that lets a site with paid
 services share it: public domain, CC0, CC BY or CC BY-SA, never NonCommercial or
 NoDerivatives. Each licence was read on the page named under Source on the date the
 catalogue records (data/music.json, field "checked"). The site plays them only when
@@ -15,7 +15,7 @@ metadata removed, leading and trailing silence trimmed (and applause after the
 music, where a credit says so), loudness evened out (EBU R128, -20 LUFS, true peak
 at most -1.4 dBTP), a 1.5 s fade-in and a 3.5 s fade-out added.
 
-The 31 CC BY-SA recordings are distributed here under their own licences;
+The 35 CC BY-SA recordings are distributed here under their own licences;
 re-encoding does not change that.
 
 bach-goldberg-aria.mp3
@@ -820,3 +820,210 @@ purcell-hear-my-prayer.mp3
   Licence: CC BY-SA 1.0
   https://creativecommons.org/licenses/by-sa/1.0/
   Source: https://commons.wikimedia.org/wiki/File:Purcell_hear_my_prayer,_o_lord.ogg
+
+beethoven-symphony-5-allegro.mp3
+  Ludwig van Beethoven, Symphony No. 5 in C minor, Op. 67: I. Allegro con brio
+  Performed by Skidmore College Orchestra
+  Licence: Public domain (recording: PD-author, Musopen; composition: PD-old)
+  https://creativecommons.org/publicdomain/mark/1.0/
+  Source: https://commons.wikimedia.org/wiki/File:Ludwig_van_Beethoven_-_symphony_no._5_in_c_minor,_op._67_-_i._allegro_con_brio.ogg
+  Cut: the first playing of the exposition (0:00-1:42) is left out, so it starts at the composer's own repeat, with the same opening motif, and runs to the end
+  1.4 s of silence added in front, so the fade-in does not soften the opening motif
+
+beethoven-moonlight-adagio.mp3
+  Ludwig van Beethoven, Piano Sonata No. 14 in C-sharp minor, Op. 27 No. 2 ("Moonlight"): I. Adagio sostenuto
+  Performed by Paul Pitman
+  Licence: Public domain (recording: PD-author, Musopen; composition: PD-old)
+  https://creativecommons.org/publicdomain/mark/1.0/
+  Source: https://commons.wikimedia.org/wiki/File:Ludwig_van_Beethoven_-_sonata_no._14_in_c_sharp_minor_'moonlight',_op._27_no._2_-_i._adagio_sostenuto.ogg
+
+beethoven-fur-elise.mp3
+  Ludwig van Beethoven, Bagatelle No. 25 in A minor, WoO 59 ("Für Elise")
+  Performed by eldüendesüarez
+  Licence: CC BY-SA 4.0
+  https://creativecommons.org/licenses/by-sa/4.0/
+  Source: https://commons.wikimedia.org/wiki/File:Beethoven_-_Fuer_Elise_(Piano_Performance_by_eldüendesüarez).wav
+
+beethoven-ode-to-joy.mp3
+  Ludwig van Beethoven, Symphony No. 9 in D minor, Op. 125: "Ode to Joy" theme, as the Anthem of Europe
+  Performed by United States Navy Band
+  Licence: Public domain (performance and recording: work of the United States Navy Band, a US government work; composition: PD-old)
+  https://creativecommons.org/publicdomain/mark/1.0/
+  Source: https://commons.wikimedia.org/wiki/File:European_continental_anthem,_performed_by_the_United_States_Navy_Band.wav
+  Arrangement for band, long version with introduction; the arranger is not named on the page
+
+bach-jesu-joy.mp3
+  J. S. Bach, Cantata "Herz und Mund und Tat und Leben", BWV 147: chorale "Jesus bleibet meine Freude"
+  Performed by Orchestra Gli Armonici
+  Licence: CC0
+  https://creativecommons.org/publicdomain/zero/1.0/
+  Source: https://commons.wikimedia.org/wiki/File:Bach,_BWV_147,_10._Jesus_bleibet_meine_Freude.ogg
+  Applause after the music cut
+
+bach-toccata-d-minor.mp3
+  J. S. Bach, Toccata and Fugue in D minor, BWV 565: Toccata
+  Performed by Kevin MacLeod
+  Licence: CC BY 4.0
+  https://creativecommons.org/licenses/by/4.0/
+  Source: https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100350
+  The toccata only: cut at 2:22, where the fugue begins
+  1.4 s of silence added in front, so the fade-in does not soften the opening
+
+pachelbel-canon.mp3
+  Johann Pachelbel, Canon in D major, P. 37
+  Performed by United States Air Force Band, Strolling Strings
+  Licence: Public domain (performance and recording: work of the United States Air Force Band, a US government work; arrangement (Frank Hudson) likewise; composition: PD-old)
+  https://creativecommons.org/publicdomain/mark/1.0/
+  Source: https://commons.wikimedia.org/wiki/File:Canon_(2004)_-_Strolling_Strings_-_United_States_Air_Force_Band.mp3
+  Arrangement: Frank Hudson
+  From "The Strolling Strings 50th Anniversary", 2004
+
+vivaldi-winter-allegro.mp3
+  Antonio Vivaldi, Violin Concerto in F minor, RV 297 ("Winter"): I. Allegro non molto
+  Performed by United States Air Force Band, Air Force Strings; Jessica Dan, violin
+  Licence: Public domain (performance and recording: work of the United States Air Force Band, a US government work; composition: PD-old)
+  https://creativecommons.org/publicdomain/mark/1.0/
+  Source: https://commons.wikimedia.org/wiki/File:Vivaldi_-_Four_Seasons_4_Winter_Air_Force_Strings_-_United_States_Air_Force_Band.mp3
+  From "Wintertime", 1999
+
+vivaldi-winter-largo.mp3
+  Antonio Vivaldi, Violin Concerto in F minor, RV 297 ("Winter"): II. Largo
+  Performed by John Harrison, violin; Wichita State University Chamber Players; Robert Turizziani, conductor
+  Licence: CC BY-SA 4.0
+  https://creativecommons.org/licenses/by-sa/4.0/
+  Source: https://commons.wikimedia.org/wiki/File:11_-_Vivaldi_Winter_mvt_2_Largo_-_John_Harrison_violin.ogg
+  Live, 6 February 2000
+
+bach-brandenburg-3-allegro.mp3
+  J. S. Bach, Brandenburg Concerto No. 3 in G major, BWV 1048: I. [Allegro]
+  Performed by Advent Chamber Orchestra
+  Licence: CC BY-SA 3.0
+  https://creativecommons.org/licenses/by-sa/3.0/us/
+  Source: https://freemusicarchive.org/music/Advent_Chamber_Orchestra/Selections_from_the_December_2006_Concert/Advent_Chamber_Orchestra_-_03_-_Bach_-_Brandenburg_Concerto_No_3_allegro/
+  Licence: CC BY-SA 3.0 United States
+  Live, December 2006
+
+mozart-symphony-40-allegro.mp3
+  Wolfgang Amadeus Mozart, Symphony No. 40 in G minor, K. 550: I. Molto allegro
+  Performed by Musopen Symphony
+  Licence: Public domain (recording: PD-author, Musopen; composition: PD-old)
+  https://creativecommons.org/publicdomain/mark/1.0/
+  Source: https://archive.org/details/MusopenCollectionAsFlac
+
+mozart-figaro-overture.mp3
+  Wolfgang Amadeus Mozart, Le nozze di Figaro, K. 492: Overture
+  Performed by Musopen Symphony
+  Licence: Public domain (recording: PD-author, Musopen; composition: PD-old)
+  https://creativecommons.org/publicdomain/mark/1.0/
+  Source: https://archive.org/details/MusopenCollectionAsFlac
+
+mozart-rondo-alla-turca.mp3
+  Wolfgang Amadeus Mozart, Piano Sonata No. 11 in A major, K. 331: III. Rondo alla Turca
+  Performed by Mugur G. Anghelache
+  Licence: CC BY 4.0
+  https://creativecommons.org/licenses/by/4.0/
+  Source: https://archive.org/details/pandacd-799-mozart-piano-sonatas
+
+mozart-sonata-facile.mp3
+  Wolfgang Amadeus Mozart, Piano Sonata No. 16 in C major, K. 545: I. Allegro
+  Performed by Mugur G. Anghelache
+  Licence: CC BY 4.0
+  https://creativecommons.org/licenses/by/4.0/
+  Source: https://archive.org/details/pandacd-799-mozart-piano-sonatas
+
+grieg-mountain-king.mp3
+  Edvard Grieg, Peer Gynt Suite No. 1, Op. 46: IV. In the Hall of the Mountain King
+  Performed by Musopen Symphony
+  Licence: Public domain (recording: PD-author, Musopen; composition: PD-old)
+  https://creativecommons.org/publicdomain/mark/1.0/
+  Source: https://archive.org/details/MusopenCollectionAsFlac
+
+grieg-anitras-dance.mp3
+  Edvard Grieg, Peer Gynt Suite No. 1, Op. 46: III. Anitra's Dance
+  Performed by Musopen Symphony
+  Licence: Public domain (recording: PD-author, Musopen; composition: PD-old)
+  https://creativecommons.org/publicdomain/mark/1.0/
+  Source: https://archive.org/details/MusopenCollectionAsFlac
+
+tchaikovsky-waltz-of-the-flowers.mp3
+  Pyotr Ilyich Tchaikovsky, The Nutcracker, Op. 71a: Waltz of the Flowers
+  Performed by United States Air Force Band, Concert Band
+  Licence: Public domain (performance and recording: work of the United States Air Force Band, a US government work; arrangement (Lawrence Odom) likewise; composition: PD-old)
+  https://creativecommons.org/publicdomain/mark/1.0/
+  Source: https://commons.wikimedia.org/wiki/File:Waltz_of_the_Flowers_-_Concert_Band_-_United_States_Air_Force_Band.mp3
+  Arrangement for wind band: Lawrence Odom
+  From "Christmas on Stage and Screen", 1996
+
+tchaikovsky-sugar-plum-fairy.mp3
+  Pyotr Ilyich Tchaikovsky, The Nutcracker, Op. 71a: Dance of the Sugar Plum Fairy
+  Performed by Kevin MacLeod
+  Licence: CC BY 4.0
+  https://creativecommons.org/licenses/by/4.0/
+  Source: https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100625
+  Slightly arranged by Kevin MacLeod (incompetech.com), "for more punch and bass"
+
+chopin-nocturne-op9-1.mp3
+  Frédéric Chopin, Nocturne in B-flat minor, Op. 9 No. 1
+  Performed by Olga Gurevich (Musopen)
+  Licence: CC0
+  https://creativecommons.org/publicdomain/zero/1.0/
+  Source: https://archive.org/details/musopen-chopin
+
+chopin-waltz-op64-2.mp3
+  Frédéric Chopin, Waltz No. 7 in C-sharp minor, Op. 64 No. 2
+  Performed by Olga Gurevich (Musopen)
+  Licence: CC0
+  https://creativecommons.org/publicdomain/zero/1.0/
+  Source: https://archive.org/details/musopen-chopin
+
+chopin-minute-waltz.mp3
+  Frédéric Chopin, Waltz No. 6 in D-flat major, Op. 64 No. 1 ("Minute")
+  Performed by Olga Gurevich (Musopen)
+  Licence: CC0
+  https://creativecommons.org/publicdomain/zero/1.0/
+  Source: https://archive.org/details/musopen-chopin
+
+chopin-fantaisie-impromptu.mp3
+  Frédéric Chopin, Impromptu No. 4 in C-sharp minor, Op. 66 ("Fantaisie-Impromptu")
+  Performed by Frank Lévy (Musopen)
+  Licence: CC0
+  https://creativecommons.org/publicdomain/zero/1.0/
+  Source: https://archive.org/details/musopen-chopin
+
+chopin-prelude-op28-4.mp3
+  Frédéric Chopin, Prelude in E minor, Op. 28 No. 4
+  Performed by Ivan Ilić
+  Licence: CC BY 3.0
+  https://creativecommons.org/licenses/by/3.0/
+  Source: https://commons.wikimedia.org/wiki/File:Ivan_Ilić-Chopin_Prelude_Opus_28_n.4.ogg
+  Recorded in Paris, October 2005
+
+schumann-traumerei.mp3
+  Robert Schumann, Kinderszenen, Op. 15: VII. Träumerei
+  Performed by Musopen (pianist not named)
+  Licence: Public domain (recording: PD-author, Musopen; composition: PD-old)
+  https://creativecommons.org/publicdomain/mark/1.0/
+  Source: https://commons.wikimedia.org/wiki/File:Robert_Schumann_-_scenes_from_childhood,_op._15_-_vii._dreaming.ogg
+
+rachmaninoff-prelude-c-sharp-minor.mp3
+  Sergei Rachmaninoff, Morceaux de fantaisie, Op. 3: No. 2, Prelude in C-sharp minor
+  Performed by Martin Wörner
+  Licence: CC BY-SA 4.0
+  https://creativecommons.org/licenses/by-sa/4.0/
+  Source: https://commons.wikimedia.org/wiki/File:Sergei_Rachmaninoff_-_Morceaux_de_fantasie_op._3_No._2_c_sharp_minor.ogg
+  Recording: Tobias Lohner, May 2005
+
+elgar-salut-d-amour.mp3
+  Edward Elgar, Salut d'amour, Op. 12
+  Performed by Emanuel Salvador, violin; Pau Casan, piano
+  Licence: CC BY 3.0
+  https://creativecommons.org/licenses/by/3.0/
+  Source: https://commons.wikimedia.org/wiki/File:Edward_Elgar_-_Salut_d'amour,_Op._12_-_Emanuel_Salvador_and_Pau_Casan_(2011).ogg
+
+arirang-army-strings.mp3
+  Traditional (Korean), Arirang, Korean folk song
+  Performed by United States Army Strings, with tenor
+  Licence: Public domain (performance and recording: work of the United States Army Band, a US government work; composition: traditional)
+  https://creativecommons.org/publicdomain/mark/1.0/
+  Source: https://commons.wikimedia.org/wiki/File:Arirang_(USAS).ogg
+  From "The United States Army Strings", 2007

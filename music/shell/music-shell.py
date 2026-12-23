@@ -2,7 +2,7 @@
 
     tlonix-music                    opens it, or brings the open one to the front
     tlonix-music --play "WORDS"     plays what the words ask for: "calm, piano, no singing"
-    tlonix-music --make "WORDS"     writes a new piece: "dark, with drum and bass beats"
+    tlonix-music --make "WORDS"     makes a track: "Moonlight as deep house", "something dark"
     tlonix-music --change "WORDS"   changes what plays: "add drum and bass beats, with echo"
     tlonix-music --pause            and --resume
 
@@ -12,6 +12,9 @@ plays music. They stay on this computer.
 The page is the website's own music page (site/music.html), which is an app
 in one window; it is on this computer, served by music_server.py, so it opens
 at once and without a network. Links to the world open in the browser.
+
+What is made there (a file, its parts, a project) is saved to Downloads. The
+microphone is given to this page only, and only when its button is pressed.
 
 Closing the window ends the program, and the music with it. While it plays,
 the desktop's media keys and media controls work it.
@@ -27,10 +30,10 @@ if not glob.glob("/dev/dri/renderD*"):  # no graphics driver: draw in software f
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from PyQt6.QtCore import QLocale, QSettings, QTimer, QUrl
+from PyQt6.QtCore import QLocale, QSettings, QStandardPaths, QTimer, QUrl
 from PyQt6.QtGui import QColor, QDesktopServices, QIcon
 from PyQt6.QtNetwork import QLocalServer, QLocalSocket
-from PyQt6.QtWebEngineCore import QWebEnginePage, QWebEngineProfile, QWebEngineSettings
+from PyQt6.QtWebEngineCore import QWebEnginePage, QWebEnginePermission, QWebEngineProfile, QWebEngineSettings
 from PyQt6.QtWebEngineWidgets import QWebEngineView
 from PyQt6.QtWidgets import QApplication
 
@@ -50,6 +53,16 @@ class Page(QWebEnginePage):
     def __init__(self, profile, parent, home):
         super().__init__(profile, parent)
         self.home = home
+        self.permissionRequested.connect(self.permit)
+
+    def permit(self, asked):
+        """Recording the microphone into a piece: the page asks when the person presses its button."""
+        at = asked.origin()
+        ours = at.host() == self.home.host() and at.port() == self.home.port()
+        if ours and asked.permissionType() == QWebEnginePermission.PermissionType.MediaAudioCapture:
+            asked.grant()
+        else:
+            asked.deny()
 
     def acceptNavigationRequest(self, url, kind, main_frame):
         if not main_frame:
@@ -127,7 +140,7 @@ def wanted():
     p = argparse.ArgumentParser(prog=APP_ID, description=f"The {NAME}: say what you feel and hear it.")
     g = p.add_mutually_exclusive_group()
     g.add_argument("--play", metavar="WORDS", help='play what the words ask for ("" = for this hour)')
-    g.add_argument("--make", metavar="WORDS", help='write a new piece from a feeling: "dark, with drum and bass beats"')
+    g.add_argument("--make", metavar="WORDS", help='make a track: "Moonlight as deep house", "something dark"')
     g.add_argument("--change", metavar="WORDS", help='change what plays: "add drum and bass beats"')
     g.add_argument("--pause", action="store_true")
     g.add_argument("--resume", action="store_true")
@@ -139,6 +152,14 @@ def wanted():
     if a.change is not None:
         return {"do": "change", "words": a.change}
     return {"do": "pause"} if a.pause else {"do": "resume"} if a.resume else {}
+
+
+def keep(download):
+    """A piece made here goes where downloads go; Qt numbers a name that is taken."""
+    where = QStandardPaths.writableLocation(QStandardPaths.StandardLocation.DownloadLocation)
+    os.makedirs(where, exist_ok=True)
+    download.setDownloadDirectory(where)
+    download.accept()
 
 
 def already_open(ask):
@@ -174,6 +195,7 @@ def main():
     profile = QWebEngineProfile(APP_ID)
     profile.setPersistentStoragePath(os.path.join(state, "web"))
     profile.setCachePath(os.path.join(state, "cache"))
+    profile.downloadRequested.connect(keep)
     win = Window(profile, QUrl(f"http://127.0.0.1:{port}/{page_of(ui)}"))
 
     def knock():
