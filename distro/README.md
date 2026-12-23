@@ -208,6 +208,7 @@ only.
 | `tlonix.guide.enable` | `tlonix.look.enable` | Virgil. `false` removes him: no service, no window, no shortcut. |
 | `tlonix.guide.standardApps` | `true` | bitbaum's own apps (Loki, OrangeCat, Heidi and the others) in each person's menu, once. Web apps: nothing is downloaded until one is opened; one that is removed stays removed. |
 | `tlonix.keys` | see `distro/keys/scheme.json` | The keys. One definition: Plasma shortcuts, the Meta+K sheet, and the manuals. `tlonix.keys.terminal = "Meta+Return";` rebinds; `null` unbinds. |
+| `tlonix.tiles.enable` | `false` | Tiles from the first login: windows find their own places. Off or on, Meta+Alt+T changes it, and a person's last choice stays. |
 | `tlonix.guide.shortcut` | `tlonix.keys.virgil` | The keys that open and close his window for typing. Same as `tlonix.keys.virgil`. |
 | `tlonix.guide.listenShortcut` | `tlonix.keys.virgilSpeak` | The keys that open Virgil already listening. A second press means done. |
 | `tlonix.guide.altShortcut` | `""` | A second global shortcut for Virgil. Empty: Ctrl+. is not grabbed. |
@@ -301,6 +302,15 @@ The look, unless `tlonix.look.enable = false`:
   because they use the network without being asked each time (see the
   ledger below): `services.geoclue2` and `services.fwupd`. One line each in
   your configuration switches them on.
+- **Tiles** (Meta+Alt+T, `tlonix-tiles on|off|toggle|status`): windows find
+  their own places, one big and the others beside it. Meta+Alt is for
+  windows: with the arrows, go to the one there; with Shift too, swap places;
+  with Ctrl too, wider and narrower. Meta+Alt+Return makes this one the big
+  one, Meta+Alt+F lets it float, Meta+Alt+N is the next arrangement. The
+  arranging is [Krohnkite](https://codeberg.org/anametologin/Krohnkite)'s, a
+  script inside KWin (`distro/pkgs/tiles`), with our keys instead of its own
+  and without its icon installer, which writes into the home folder. A line
+  of gold (`Edge.qml`) shows which window has the keyboard.
 - A warning at build time when the machine has no place to draw a sky for.
 - **Updates, every hour** (`tlonix-update.service`, unless
   `tlonix.updates.enable = false`): `nix flake update` in `/etc/nixos`, then
@@ -773,6 +783,7 @@ commands on the left are the ones to type on a machine that runs Tlonix; the
 | The screen locks, and the password opens it | `loginctl lock-session`, then `journalctl -b \| grep -e "built-in locker" -e "Path traversal"` prints nothing | `desktop` |
 | No Tlonix package installs into a folder that belongs to another package | `nix build github:bitbaum/tlonix#checks.x86_64-linux.own-folders && cat result` | `own-folders`, `desktop` |
 | Virgil runs as each person, opens once by himself, shows on Meta+Space (Toggle on D-Bus); a setting is tried live, undone exactly, kept in `~/.config/tlonix/settings.json` and listed in Recently | `systemctl --user status tlonix-guide`, `tlonix-guide try animationSpeed 0.5`, `tlonix-guide undo` | `becomes`, `desktop` |
+| Tiles: two windows share the screen, swap places by keyboard, and are free again | `tlonix-tiles status` | `desktop` |
 | The keys have one definition, no duplicate, and no unintended Plasma clash; Meta+Return still opens the terminal with Virgil stopped | `tlonix-keys list` | `keys`, `desktop` |
 | Virgil changes a real sound output and the power mode and puts them back; a resolution nobody keeps goes back by itself after 15 seconds, one confirmed stays | `tlonix-guide try resolution 1024x768`, `tlonix-guide confirm` | `desktop` |
 | Virgil's addresses are this machine's, and a provider's only with your key | `nix build github:bitbaum/tlonix#checks.x86_64-linux.ledger && cat result` | `ledger` |

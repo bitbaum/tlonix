@@ -52,7 +52,11 @@ let
     schemeJson = ../keys/scheme.json;
     resolvedJson = pkgs.writeText "tlonix-keys.json" (builtins.toJSON resolvedKeys);
     skyExec = "${sky}/bin/tlonix-sky world next";
+    tilesExec = "${tiles}/bin/tlonix-tiles";
   };
+
+  # Windows that find their own places, on and off with one key.
+  tiles = pkgs.callPackage ../pkgs/tiles { };
 
   # One of KDE's settings files, as text: [group] and key=value.
   kconfig =
@@ -637,6 +641,16 @@ in
       description = "${meta.does}. Null unbinds it. Change it here or in System Settings, Shortcuts.";
     }) scheme.actions;
 
+    tiles.enable = lib.mkOption {
+      type = lib.types.bool;
+      default = false;
+      description = ''
+        Whether windows find their own places from the first login: one big,
+        the others beside it, none on top of another. Off or on, Meta+Alt+T
+        (`tlonix.keys.tiles`) changes it, and what a person chose last stays.
+      '';
+    };
+
     desktop.settings = lib.mkOption {
       type =
         with lib.types;
@@ -696,6 +710,7 @@ in
             desktop
             ;
           keys = keysPackage;
+          inherit tiles;
         };
 
         # The system is one description in text, built with flakes.
@@ -770,6 +785,7 @@ in
         # and the configured terminal; all found through /run/current-system/sw.
         environment.systemPackages = [
           (lib.hiPrio keysPackage)
+          tiles
           sky
           look
           desktop
@@ -825,6 +841,30 @@ in
           # the desktop back without a password. (Locked by hand, it asks at once.)
           kscreenlockerrc.Daemon.Timeout = lib.mkDefault 5;
           kscreenlockerrc.Daemon.LockGrace = lib.mkDefault 60;
+          # Tiles (Meta+Alt+T): a little room between the windows, and three
+          # arrangements, not twelve. Virgil's window stays where it is.
+          kwinrc.Plugins.krohnkiteEnabled = lib.mkDefault cfg.tiles.enable;
+          kwinrc."Script-krohnkite" =
+            lib.genAttrs [ "screenGapLeft" "screenGapRight" "screenGapTop" "screenGapBottom" "screenGapBetween" ] (
+              _: lib.mkDefault 10
+            )
+            // lib.genAttrs (map (l: "${l}LayoutEnabled") [
+              "threeColumn"
+              "spiral"
+              "quarter"
+              "stacked"
+              "spread"
+              "stair"
+              "binaryTree"
+              "cascade"
+              "floating"
+            ]) (_: lib.mkDefault false)
+            // {
+              tileLayoutOrder = lib.mkDefault 1;
+              columnsLayoutOrder = lib.mkDefault 2;
+              monocleLayoutOrder = lib.mkDefault 3;
+              ignoreClass = lib.mkDefault "tlonix-guide";
+            };
           # Spectacle launches with Print and, as an alternative, Meta+Shift+S
           # (spectacle desktop file). Settings takes Meta+Shift+S; Print stays.
           kglobalshortcutsrc."services][org.kde.spectacle.desktop"._launch = lib.mkDefault "Print";

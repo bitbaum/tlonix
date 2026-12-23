@@ -8,6 +8,16 @@
   <updated>2026-12-23T12:00:00Z</updated>
   <author><name>Tlonix</name><uri>https://tlonix.com/</uri></author>
   <entry>
+    <title>Windows by keyboard</title>
+    <link rel="alternate" type="text/html" href="https://tlonix.com/log.html#tiles"/>
+    <id>https://tlonix.com/log.html#tiles</id>
+    <published>2026-12-23T12:00:00Z</published>
+    <updated>2026-12-23T12:00:00Z</updated>
+    <content type="html">&lt;p&gt;Press Meta+Alt+T and the windows find their own places: one big, the others beside it, none on top of another. Press it again and they are free. A line of gold shows which window has the keyboard.&lt;/p&gt;
+        &lt;p&gt;Meta+Alt is for windows. With an arrow you go to the window there. With Shift too, the two swap places. With Ctrl too, the window gets wider, narrower, taller or shorter. Meta+Alt+Return makes this one the big one, Meta+Alt+F lets it float, Meta+Alt+N is the next arrangement.&lt;/p&gt;
+        &lt;p&gt;The programs have keys too: Meta+Return is the terminal, Meta+Shift+Return the browser, and Meta+K shows every key on your computer. Change them in System Settings. The arranging is done by Krohnkite, a free program by others, with our keys. Tried in virtual machines only.&lt;/p&gt;</content>
+  </entry>
+  <entry>
     <title>Say it, and it is a track: the studio in the Listening Room</title>
     <link rel="alternate" type="text/html" href="https://tlonix.com/log.html#studio"/>
     <id>https://tlonix.com/log.html#studio</id>

@@ -8,6 +8,7 @@
   schemeJson,
   resolvedJson,
   skyExec,
+  tilesExec,
 }:
 
 let
@@ -39,9 +40,9 @@ stdenvNoCC.mkDerivation {
       --set TLONIX_KEYS_JSON "$out/share/tlonix/keys.json" \
       --prefix PATH : ${lib.makeBinPath [ python ]}
 
-    python3 - "$out" ${resolvedJson} ${schemeJson} "${skyExec}" <<'PY'
+    python3 - "$out" ${resolvedJson} ${schemeJson} "${skyExec}" "${tilesExec}" <<'PY'
     import json, os, sys
-    out, resolved_path, scheme_path, sky_exec = sys.argv[1], sys.argv[2], sys.argv[3], sys.argv[4]
+    out, resolved_path, scheme_path, sky_exec, tiles_exec = sys.argv[1:6]
     scheme = json.load(open(scheme_path))
     resolved = json.load(open(resolved_path))
     execs = {
@@ -53,6 +54,7 @@ stdenvNoCC.mkDerivation {
       "files": f"{out}/bin/tlonix-keys run files",
       "music": f"{out}/bin/tlonix-keys run music",
       "settings": f"{out}/bin/tlonix-keys run settings",
+      "tiles": tiles_exec,
       "world": sky_exec,
     }
     for name, meta in scheme["actions"].items():

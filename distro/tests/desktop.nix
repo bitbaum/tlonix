@@ -75,6 +75,19 @@
         esac
       '';
 
+      # Where the windows are, one a line: class x y width height, and * on the one with the keyboard.
+      environment.etc."tlonix-test/windows.sh".text = ''
+        cat >"$XDG_RUNTIME_DIR/windows.js" <<JS
+        for (const w of workspace.stackingOrder) if (w.normalWindow && !w.minimized) {
+          const g = w.frameGeometry;
+          console.info("WINDOW $1 " + [w.resourceClass, Math.round(g.x), Math.round(g.y), Math.round(g.width), Math.round(g.height), w.active ? "*" : "-"].join(" "));
+        }
+        JS
+        id=$(busctl --user call org.kde.KWin /Scripting org.kde.kwin.Scripting loadScript ss "$XDG_RUNTIME_DIR/windows.js" "windows-$1" | cut -d' ' -f2)
+        busctl --user call org.kde.KWin "/Scripting/Script$id" org.kde.kwin.Script run >/dev/null
+        sleep 1
+      '';
+
       environment.etc."tlonix-test/two-screens.sh".text = ''
         # With a home and a session of its own, beside alice's.
         export HOME=$(mktemp -d) XDG_RUNTIME_DIR=$(mktemp -d) WAYLAND_DISPLAY=two-screens QT_QPA_PLATFORM=wayland QT_FORCE_STDERR_LOGGING=1
@@ -515,6 +528,73 @@
           machine.fail("${asAlice "systemctl --user is-active tlonix-guide.service"}")
           machine.succeed("${asAlice "systemctl --user start tlonix-guide.service"}")
           machine.wait_until_succeeds("${asAlice "systemctl --user is-active tlonix-guide.service"}", timeout=60)
+
+      with subtest("tiles: with one key the windows find their places, and the keys move among them"):
+          def windows(name):
+              machine.succeed("${asAlice "sh /etc/tlonix-test/windows.sh NAME"}".replace("NAME", name))
+              lines = machine.succeed(f"journalctl -b --no-pager -o cat | grep -o 'WINDOW {name} .*'").split("\n")
+              found = {}
+              for line in lines:
+                  if line.strip():
+                      _, _, kind, x, y, w, h, has = line.split()
+                      found[kind.split(".")[-1]] = (int(x), int(y), int(w), int(h), has == "*")
+              print(name, found)
+              return found
+          def apart(a, b):
+              return a[0] + a[2] <= b[0] or b[0] + b[2] <= a[0] or a[1] + a[3] <= b[1] or b[1] + b[3] <= a[1]
+
+          machine.succeed("${asAlice "systemd-run --user --collect --unit=tile-one dolphin"}")
+          machine.sleep(6)
+          machine.succeed("${asAlice "systemd-run --user --collect --unit=tile-two konsole"}")
+          machine.sleep(6)
+          free = windows("free")
+          machine.send_key("meta_l-alt-t")
+          machine.wait_until_succeeds("${asAlice "tlonix-tiles status"} | grep -qx on", timeout=20)
+          machine.sleep(1)
+          machine.screenshot("tiles-on")
+          machine.sleep(3)
+          on = windows("on")
+          assert apart(on["dolphin"], on["konsole"]), on
+          assert on["konsole"][4], on
+          to, back = ("left", "right") if on["konsole"][0] > on["dolphin"][0] else ("right", "left")
+          machine.send_key(f"meta_l-alt-{to}")
+          machine.sleep(2)
+          machine.screenshot("tiles-go")
+          assert windows("went")["dolphin"][4]
+          machine.send_key(f"meta_l-alt-shift-{back}")
+          machine.sleep(2)
+          machine.screenshot("tiles-swapped")
+          swapped = windows("swapped")
+          assert (swapped["dolphin"][0] > swapped["konsole"][0]) != (on["dolphin"][0] > on["konsole"][0]), swapped
+          assert apart(swapped["dolphin"], swapped["konsole"]), swapped
+          machine.send_key("meta_l-alt-ret") # not the terminal's key
+          machine.send_key("meta_l-alt-n")
+          machine.sleep(2)
+          machine.screenshot("tiles-next")
+          # Virgil's window is no tile: he opens over them and nothing moves.
+          before = windows("before-virgil")
+          machine.send_key("meta_l-spc")
+          machine.sleep(5)
+          machine.screenshot("tiles-virgil")
+          after = windows("with-virgil")
+          assert all(after[k][:4] == before[k][:4] for k in ("dolphin", "konsole")), (before, after)
+          machine.send_key("esc")
+          machine.sleep(2)
+          # The line around the window takes no click: the files' own X closes them.
+          at = windows("which-side")
+          machine.send_key("meta_l-alt-left" if at["dolphin"][0] < at["konsole"][0] else "meta_l-alt-right")
+          machine.sleep(2)
+          x, y, w, h, has = windows("to-click")["dolphin"]
+          assert has, "the files do not have the keyboard"
+          machine.succeed(f"(sleep 2; echo mouseto {(x + w - 14) / 1280:.4f} {(y + 14) / 800:.4f}; sleep 1; echo click left; sleep 1) | dotool >/dev/null 2>&1")
+          machine.wait_until_fails("${asAlice "systemctl --user is-active --quiet tile-one"}", timeout=20)
+          machine.sleep(1)
+          machine.screenshot("tiles-one-left")
+          machine.send_key("meta_l-alt-t")
+          machine.wait_until_succeeds("${asAlice "tlonix-tiles status"} | grep -qx off", timeout=20)
+          machine.sleep(2)
+          machine.succeed("${asAlice "systemctl --user stop tile-two"}")
+          machine.succeed("test ! -e /home/alice/.local/share/icons/hicolor/scalable/apps/krohnkite.svg")
 
       with subtest("so do Meta+Shift+W, tlonix-sky, and a word to Virgil"):
           machine.succeed("logger the-key")

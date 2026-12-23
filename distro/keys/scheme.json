@@ -82,6 +82,16 @@
       "icon": "preferences-system",
       "needsGuide": false
     },
+    "tiles": {
+      "key": "Meta+Alt+T",
+      "does": "Tiles on, and off again: windows find their own places",
+      "group": "Windows",
+      "desktop": "tlonix-tiles",
+      "name": "Tiles",
+      "comment": "Windows find their own places; the same key switches it off",
+      "icon": "view-grid",
+      "needsGuide": false
+    },
     "world": {
       "key": "Meta+Shift+W",
       "does": "Another World",
@@ -122,6 +132,10 @@
     { "key": "Meta+T", "does": "Edit the tiling layout", "group": "Windows", "source": "kwin Edit Tiles=Meta+T" },
     { "key": "Meta+Shift+Left", "does": "Move the window to the screen on the left", "group": "Windows", "source": "kwin useractions.cpp" },
     { "key": "Meta+Shift+Right", "does": "Move the window to the screen on the right", "group": "Windows", "source": "kwin useractions.cpp" },
+    { "key": "Meta+Alt+Left", "does": "Go to the window on the left", "group": "Windows", "source": "kwin useractions.cpp Switch Window Left" },
+    { "key": "Meta+Alt+Right", "does": "Go to the window on the right", "group": "Windows", "source": "kwin useractions.cpp Switch Window Right" },
+    { "key": "Meta+Alt+Up", "does": "Go to the window above", "group": "Windows", "source": "kwin useractions.cpp Switch Window Up" },
+    { "key": "Meta+Alt+Down", "does": "Go to the window below", "group": "Windows", "source": "kwin useractions.cpp Switch Window Down" },
     { "key": "Alt+F4", "does": "Close the window", "group": "Windows", "source": "kwin useractions.cpp" },
     { "key": "Meta+D", "does": "Show the desktop", "group": "Windows", "source": "kwin useractions.cpp" },
     { "key": "Meta+Ctrl+Left", "does": "Previous desktop", "group": "Workspaces", "source": "kwin virtualdesktops.cpp" },
@@ -140,6 +154,19 @@
     { "key": "Meta+.", "does": "Emoji picker", "group": "System", "source": "kglobalacceld fixture and plasma-desktop emojier: Meta+." },
     { "key": "Meta+Alt+K", "does": "Switch keyboard layout", "group": "System", "source": "KDE Keyboard Layout Switcher: Meta+Alt+K" },
     { "key": "Esc", "does": "Close Virgil's quick window", "group": "Virgil", "source": "guide/shell/guide-shell.py" }
+  ],
+  "tiles": [
+    { "key": "Meta+Alt+Shift+Left", "does": "Tiles: swap places with the window on the left", "group": "Tiles", "kwin": "KrohnkiteShiftLeft" },
+    { "key": "Meta+Alt+Shift+Right", "does": "Tiles: swap places with the window on the right", "group": "Tiles", "kwin": "KrohnkiteShiftRight" },
+    { "key": "Meta+Alt+Shift+Up", "does": "Tiles: swap places with the window above", "group": "Tiles", "kwin": "KrohnkiteShiftUp" },
+    { "key": "Meta+Alt+Shift+Down", "does": "Tiles: swap places with the window below", "group": "Tiles", "kwin": "KrohnkiteShiftDown" },
+    { "key": "Meta+Ctrl+Alt+Left", "does": "Tiles: narrower", "group": "Tiles", "kwin": "KrohnkiteShrinkWidth" },
+    { "key": "Meta+Ctrl+Alt+Right", "does": "Tiles: wider", "group": "Tiles", "kwin": "KrohnkitegrowWidth" },
+    { "key": "Meta+Ctrl+Alt+Up", "does": "Tiles: shorter", "group": "Tiles", "kwin": "KrohnkiteShrinkHeight" },
+    { "key": "Meta+Ctrl+Alt+Down", "does": "Tiles: taller", "group": "Tiles", "kwin": "KrohnkiteGrowHeight" },
+    { "key": "Meta+Alt+Return", "does": "Tiles: this window becomes the big one", "group": "Tiles", "kwin": "KrohnkiteSetMaster" },
+    { "key": "Meta+Alt+F", "does": "Tiles: let this window float, and back", "group": "Tiles", "kwin": "KrohnkiteToggleFloat" },
+    { "key": "Meta+Alt+N", "does": "Tiles: the next arrangement (big and small, side by side, one at a time)", "group": "Tiles", "kwin": "KrohnkiteNextLayout" }
   ],
   "plasmaDefaults": [
     "Meta",

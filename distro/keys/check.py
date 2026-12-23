@@ -45,11 +45,20 @@ def main() -> None:
             errors.append(f"{action} and {bound[n]} share {key}")
         bound[n] = action
 
+    # The keys among tiles are fixed: nothing of ours or Plasma's may be on them.
     plasma = {norm(k) for k in scheme["plasmaDefaults"]}
     overrides = {norm(o["key"]) for o in scheme["overrides"]}
     for n, action in bound.items():
         if n in plasma and n not in overrides:
             errors.append(f"{action} takes {n}, which Plasma already uses")
+
+    for tile in scheme["tiles"]:
+        n = norm(tile["key"])
+        if n in bound:
+            errors.append(f"{tile['does']} and {bound[n]} share {tile['key']}")
+        if n in plasma:
+            errors.append(f"{tile['does']} takes {tile['key']}, which Plasma already uses")
+        bound[n] = tile["kwin"]
 
     kept = {norm(k["key"]) for k in scheme["kept"]}
     for n, action in bound.items():
