@@ -88,6 +88,10 @@
         echo "prompt=$STARSHIP_CONFIG"
         bind -X
       '';
+      # The same, in a terminal that can draw, as a window is.
+      environment.etc."tlonix-test/in-terminal.sh".text = ''
+        TERM=xterm-256color script -qec "bash -i /etc/tlonix-test/shell.sh" /dev/null </dev/null 2>/dev/null | tr -d '\r'
+      '';
 
       environment.etc."tlonix-test/windows.sh".text = ''
         cat >"$XDG_RUNTIME_DIR/windows.js" <<JS
@@ -181,6 +185,7 @@
         cmd:
         "su - alice -c 'export XDG_RUNTIME_DIR=/run/user/1000; export WAYLAND_DISPLAY=$(systemctl --user show-environment | sed -n s/^WAYLAND_DISPLAY=//p); ${cmd}'";
       # As from a console or over ssh: no display.
+      inTerminal = "sh /etc/tlonix-test/in-terminal.sh";
       asAliceBlind = cmd: "su - alice -c 'XDG_RUNTIME_DIR=/run/user/1000 ${cmd}'";
     in
     ''
@@ -999,13 +1004,15 @@
               machine.screenshot("login-did-not-go-through")
 
       with subtest("a terminal's shell has the history search, z, the prompt and direnv; plain has none"):
-          said = machine.succeed("${asAlice "bash -i /etc/tlonix-test/shell.sh 2>/dev/null"}")
+          # A real terminal, as a window has: the test's own line to the
+          # machine cannot draw, and on such a line the shell rightly adds nothing.
+          said = machine.succeed("${asAlice inTerminal}")
           assert "z=function" in said and "__fzf_history__" in said and "share/tlonix/starship.toml" in said and "direnv=function" in said, said
           machine.succeed("${asAlice "tlonix shell plain"}")
-          said = machine.succeed("${asAlice "bash -i /etc/tlonix-test/shell.sh 2>/dev/null"}")
+          said = machine.succeed("${asAlice inTerminal}")
           assert "z=function" not in said and "__fzf_history__" not in said and "starship" not in said, said
           machine.succeed("${asAlice "tlonix shell comfort"}")
-          assert "z=function" in machine.succeed("${asAlice "bash -i /etc/tlonix-test/shell.sh 2>/dev/null"}")
+          assert "z=function" in machine.succeed("${asAlice inTerminal}")
 
       with subtest("the desktop starts six times in a row and stays up each time"):
           # What depends on which part answers first goes well once and badly
