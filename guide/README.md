@@ -7,7 +7,8 @@ as you type or drag, and a card asks: Keep, or Undo.
 Meta+Space opens the quick window, which goes away when you look elsewhere;
 drag Virgil's mark to move it. A click on Virgil (the menu, the star in the
 panel, the sky) opens him as an app window that stays, moves and resizes like
-any other (`tlonix-guide open`).
+any other (`tlonix-guide open`, or `tlonix virgil`). `tlonix virgil listen`
+is the same as Meta+Alt+Space.
 
 - **He shows you where.** After a change Virgil opens the place it lives in
   beside the conversation: that setting, marked, and its neighbours, all live,
