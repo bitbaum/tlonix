@@ -233,7 +233,7 @@ in
         grep -q 'if (!key || !this.model) return' $guide/server/model/anthropic.mjs
         grep -q 'if (!this.model || (!key && !LOOPBACK.test(this.url)))' $guide/server/model/openai-compat.mjs
 
-        # The Listening Room: its own page on 127.0.0.1, and a recording from
+        # Klangy: its own page on 127.0.0.1, and a recording from
         # the website the first time it is played.
         grep -rhoE "https?://[^\"[:space:]<>\`'{$]+" $music | sed -E "s|^(https?://[^/?]+).*|\1|" | LC_ALL=C sort -u > music-hosts
         cat music-hosts
@@ -247,7 +247,7 @@ in
           cat calls
           echo "Addresses in Virgil, the guide (127.0.0.1 is this machine):"
           sed "s/^/  /" guide-hosts
-          echo "Addresses in the Listening Room:"
+          echo "Addresses in Klangy:"
           sed "s/^/  /" music-hosts
         } > $out
       '';
@@ -334,7 +334,6 @@ in
     assert plain.systemd.user.services.tlonix-guide.environment.TLONIX_GUIDE_SHORTCUT == "Meta+Space";
     assert plain.systemd.user.services.tlonix-guide.environment.TLONIX_GUIDE_ALT_SHORTCUT == "Ctrl+.";
     assert plain.systemd.user.services.tlonix-guide.environment.TLONIX_GUIDE_LISTEN_SHORTCUT == "Meta+Alt+Space";
-    assert plain.systemd.user.services.tlonix-guide.environment ? TLONIX_GUIDE_WHISPER_MODEL;
     assert plain.systemd.user.services.tlonix-guide.environment.TLONIX_GUIDE_PROVIDER == "auto";
     assert !(plain.systemd.user.services.tlonix-guide.environment ? TLONIX_GUIDE_OLLAMA_MODEL);
     assert !(bare.systemd.user.services ? tlonix-guide);

@@ -33,10 +33,12 @@
     "apps.json",
     "catalogue.json",
     "icons",
+    "keys.json",
     "moods.json",
     "server",
     "shared",
     "shell",
+    "speech.json",
     "dist"
   ]
 }

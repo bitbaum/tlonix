@@ -362,10 +362,10 @@
           machine.succeed("${asAlice "kreadconfig6 --file plasmashellrc --group Shell --key ShellPackage"} | grep -qx com.tlonix.shell")
           machine.succeed("command -v tlonix-music && test -s /run/current-system/sw/share/applications/tlonix-music.desktop")
           machine.succeed(f"test $(grep -c '^plugin=org.kde.panel$' {applets}) = 1")
-          # The Listening Room is a program of its own: a window under its own name, which a second start raises.
+          # Klangy is a program of its own: a window under its own name, which a second start raises.
           # There is no network here: its page comes from the machine's disk.
           machine.succeed("${asAlice "systemd-run --user --collect --unit=music tlonix-music"}")
-          machine.wait_until_succeeds("curl -fsS http://127.0.0.1:7727/music.html | grep -q 'Listening Room'", timeout=120)
+          machine.wait_until_succeeds("curl -fsS http://127.0.0.1:7727/music.html | grep -q 'Klangy'", timeout=120)
           machine.wait_until_succeeds("ls /home/alice/.local/state/tlonix-music/web", timeout=60)
           machine.sleep(12)
           machine.screenshot("listening-room")

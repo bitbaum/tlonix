@@ -30,7 +30,7 @@ export function NowPlaying({ now, onTrouble, onRoom }: { now: Playing; onTrouble
           Another station
         </button>
         <button type="button" className="g-ghost" onClick={onRoom}>
-          Listening Room
+          Klangy
         </button>
       </div>
     </div>

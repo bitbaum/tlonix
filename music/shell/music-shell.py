@@ -1,4 +1,4 @@
-"""The Listening Room's window: a program of its own, not a page in a browser.
+"""Klangy's window: a program of its own, not a page in a browser.
 
     tlonix-music                    opens it, or brings the open one to the front
     tlonix-music --play "WORDS"     plays what the words ask for: "calm, piano, no singing"
@@ -40,7 +40,7 @@ from PyQt6.QtWidgets import QApplication
 import music_server
 
 APP_ID = "tlonix-music"  # the same name as its menu entry, so the panel shows one icon for it
-NAME = "Listening Room"
+NAME = "Klangy"
 PORT = 7727
 GROUND = "#040405"
 

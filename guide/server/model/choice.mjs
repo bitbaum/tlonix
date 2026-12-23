@@ -14,7 +14,8 @@ import { OpenAiCompat } from "./openai-compat.mjs";
 import { Fixed } from "./provider.mjs";
 
 const CLAUDE = { "claude:haiku": "haiku", "claude:sonnet": "sonnet", "claude:opus": "opus" };
-const slot = (vendor) => `own-${vendor}`;
+// What a key is for: thinking ("own") or hearing ("speech", ../speech.mjs).
+const slot = (vendor, use = "own") => `${use}-${vendor}`;
 
 function secretTool(args, input) {
   return new Promise((resolve, reject) => {
@@ -26,9 +27,9 @@ function secretTool(args, input) {
   });
 }
 export const keyring = {
-  read: (vendor) => keyringKey(slot(vendor)),
-  store: (vendor, key) => secretTool(["store", `--label=Virgil: ${byokVendor(vendor).label} key`, "service", "tlonix-guide", "provider", slot(vendor)], key),
-  clear: (vendor) => secretTool(["clear", "service", "tlonix-guide", "provider", slot(vendor)]).catch(() => {}),
+  read: (vendor, use) => keyringKey(slot(vendor, use)),
+  store: (vendor, key, use) => secretTool(["store", `--label=Virgil: ${byokVendor(vendor).label} key`, "service", "tlonix-guide", "provider", slot(vendor, use)], key),
+  clear: (vendor, use) => secretTool(["clear", "service", "tlonix-guide", "provider", slot(vendor, use)]).catch(() => {}),
 };
 
 /**

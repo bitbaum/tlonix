@@ -45,7 +45,7 @@
               inherit system;
               config.allowUnfreePredicate = p: lib.getName p == "claude-code";
             }).callPackage ./distro/pkgs/claude-code { };
-          # The Listening Room: music in a window of its own.
+          # Klangy: music in a window of its own.
           music = pkgs.callPackage ./music/nix/package.nix { };
           # tlonix: one command for a Tlonix machine.
           cli = pkgs.callPackage ./distro/pkgs/cli { };

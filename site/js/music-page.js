@@ -1,4 +1,4 @@
-// The Listening Room (music.html), an app in one window: a set from words, the catalogue with its filters, profiles,
+// Klangy (music.html), an app in one window: a set from words, the catalogue with its filters, profiles,
 // and two decks. The desktop runs this same page in its own window (bitbaum/tlonix, music/), from its own disk.
 // What is heard here is the one player of js/music.js; only the decks are their own. What to play, in which order and how one piece gives way to the next is decided in
 // @bitbaum/soundkit; the measurements it uses are data/music-sound.json (tools/music/analyse.mjs).
@@ -19,18 +19,17 @@ onPage((signal) => {
   $$("[data-show]", app).forEach((b) => on(b, "click", () => open(b.dataset.show)));
   const icon = `<svg class="ic i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5.8v12.4L18.5 12z"/></svg><svg class="ic i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 6v12M15.5 6v12"/></svg>`;
 
-  window.TlonixSound.ready.then(({ P, sk, cat, audio, word, rightsLabel, licence, clock }) => {
+  window.TlonixSound.ready.then(({ P, sk, cat, audio, word, rightsLabel, licence, clock, taste, rec, moment }) => {
     if (signal.aborted) return;
     const byId = new Map(cat.tracks.map((x) => [x.id, x]));
     const used = sk.usedValues(cat), artists = sk.artistsOf(cat), people = new Map(artists.map((a) => [a.id, a]));
     const day = sk.dayNumber(siteMoment().date);
-    const kept = sk.playlistStore((() => { try { return localStorage; } catch { return null; } })(), "tlonix:sets");
     const FIELDS = [["vibe", t("Feeling"), used.vibes], ["genre", t("Genre"), used.genres], ["instrument", t("Instrument"), used.instruments], ["region", t("Region"), used.regions],
       ["era", t("Era"), used.eras], ["mood", t("Mood"), used.moods], ["length", t("Length"), sk.LENGTHS.slice()]];
     const LENGTH = { short: t("under 3 minutes"), medium: t("3 to 6 minutes"), long: t("over 6 minutes") };
     const say = (f, v) => f === "instrumental" ? t("No singing") : f === "length" ? LENGTH[v] : word(v);
     // what goes well after what, and why: soundkit's matcher, which knows this catalogue
-    const match = sk.matcher(cat.tracks);
+    const match = rec.matcher;
     const why = (x, f) => {
       if (f.different) return t("something different, but it begins with the notes this one ends on");
       const say1 = { notes: () => t("it begins with the notes this one ends on"), step: () => t("a sound close to this one"), tags: () => { const both = (f.track.vibes || []).filter((v) => x.vibes?.includes(v)); return both.length ? t("also {what}", { what: both.map((v) => word(v).toLowerCase()).join(", ") }) : t("of the same kind"); }, pace: () => t("it moves at the same pace"), enters: () => t("it enters as this one leaves") };
@@ -81,6 +80,7 @@ onPage((signal) => {
       $("#ms-play").setAttribute("aria-pressed", String(play));
       $("#ms-play").setAttribute("aria-label", play ? t("Pause (M): {title}", tk) : t("Play (M): {title}", tk));
       $("#ms-title").innerHTML = pieceLink(tk);
+      $("#ms-love").setAttribute("aria-pressed", String(q.liked.includes(tk.id)));
       $("#ms-sub").innerHTML = [artistLink(tk.composer), tk.performer && tk.performer !== tk.composer ? artistLink(tk.performer) : ""].filter(Boolean).join(" · ");
       $("#ms-why").textContent = at >= 0 ? t("{n} of {all} in this set", { n: at + 1, all: list.length }) : q.manual ? "" : q.why ? t("Chosen {why}", { why: q.why }) : "";
       if (stage.dataset.like !== tk.id) {
@@ -102,7 +102,8 @@ onPage((signal) => {
     on($("#ms-play"), "click", () => P.toggle());
     on($("#ms-prev"), "click", () => P.previous());
     on($("#ms-next"), "click", () => P.next());
-    on($("#ms-hide"), "click", () => P.hide());
+    on($("#ms-hide"), "click", () => { P.hide(); lists.paintFor(); });
+    on($("#ms-love"), "click", () => { P.like(); lists.paintKept(); lists.paintFor(); });
     on($("#ms-surprise"), "click", () => { P.surprise(); if (!P.playing()) { P.next(true); } });
 
     // ---- a set: from words, from a feeling, from the list, from a link
@@ -122,8 +123,7 @@ onPage((signal) => {
       L.skip.push(...t("something, some, music, for, a, an, the, and, with, to, my, me, very, please").split(",").map(plain));
       return L;
     })();
-    const askQ = $("#ask-q"), setEl = $("#mset");
-    let set = null; // { name, ids, ask?, take?, wish?, relaxed?, kept? }
+    const askQ = $("#ask-q");
     const tracksOf = (ids) => ids.map((id) => byId.get(id)).filter(Boolean);
     function understood(s) {
       if (!s.wish) return "";
@@ -135,35 +135,17 @@ onPage((signal) => {
       if (!heard.length && !w.like.length) out.push(t("So it chose for the hour."));
       return out.join(" ");
     }
-    function paintSet() {
-      setEl.hidden = !set;
-      if (!set) return;
-      const list = tracksOf(set.ids);
-      $("#mset-title").textContent = set.name || t("Your set");
-      $("#mset-note").textContent = [t("{n} pieces, {min} minutes.", { n: list.length, min: minutes(list) }), understood(set)].filter(Boolean).join(" ");
-      $("#mset-again").hidden = !set.ask;
-      $("#mset-save").textContent = set.kept ? t("Remove") : t("Keep");
-      $("#mset-list").innerHTML = list.map((x, i) => {
-        const n = list[i + 1], how = n && sk.transition(x, n);
-        const seam = !n ? "" : how.kind === "blend" ? t("they drift together, {s} seconds", { s: Math.round(how.seconds) }) : "";
-        return `<li class="mset-item" data-row="${esc(x.id)}"><button type="button" class="mset-btn" data-setpick="${esc(x.id)}" data-mpick="${esc(x.id)}"><span class="mset-n" aria-hidden="true">${i + 1}</span><span class="mtrack-body"><strong class="mtrack-title">${esc(x.title)}</strong><span class="mtrack-meta">${esc(x.composer)} · ${(x.vibes || []).map((v) => esc(word(v))).join(", ")}</span></span><span class="mtrack-right">${clock(x.seconds)}</span></button>
-          <button type="button" class="mset-x" data-setup="${i}" aria-label="${esc(t("Move {title} up", x))}"${i ? "" : " disabled"}>↑</button><button type="button" class="mset-x" data-setdrop="${i}" aria-label="${esc(t("Take {title} out", x))}">×</button>
-          ${seam ? `<span class="mset-seam">${esc(seam)}</span>` : ""}</li>`;
-      }).join("");
-      paintStage();
-    }
-    function show(s, play) {
-      open("listen");
-      set = s;
-      paintSet();
-      if (play && s.ids.length) P.setList(s.ids);
-      paintStage();
-    }
+    const lists = window.TlonixLists({ signal, sk, cat, P, taste, rec, day, moment, SITE, byId, word, open, minutes, understood, icon, repaint: () => paintStage() });
+    const { show } = lists;
     // words are never put into the address: what somebody feels is theirs
     function make(words, take = 0) {
-      const made = sk.makeSet(cat, words, { minutes: Number($("#ask-min").value), day, take, lexicon, hidden: P.queue().hidden, cost: match.cost });
+      const made = sk.makeSet(cat, words, { minutes: Number($("#ask-min").value), day, take, lexicon, hidden: P.queue().hidden, cost: match.cost, odds: rec.odds(taste.all(), { liked: P.queue().liked, hidden: P.queue().hidden }) });
       show({ name: words.trim() || t("For this hour"), ids: made.tracks.map((x) => x.id), ask: words || " ", take, wish: made.wish, relaxed: made.relaxed }, true);
     }
+    // the words of a menu are not in the page's messages
+    $$("option", $("#ask-min")).forEach((o) => { const m = Number(o.value); o.textContent = m > 90 ? t("{n} hours", { n: m / 60 }) : t("{n} minutes", { n: m }); });
+    const MENU_WORDS = { Bar: t("Bar"), Beat: t("Beat"), Off: t("Off"), "a part…": t("a part…"), Drums: t("Drums"), Bass: t("Bass"), Chords: t("Chords"), Tune: t("Tune") };
+    [$("#pr-snap"), $("#pr-grid-q"), $("#pr-add")].flatMap((el) => [...el.options]).forEach((o) => { const w = MENU_WORDS[o.textContent]; if (w) o.textContent = w; });
     $("#ask").hidden = false;
     $("#ask-vibes").hidden = false;
     $("#ask-vibes").innerHTML = used.vibes.map((v) => `<button type="button" class="chip" data-vibe="${esc(v)}">${esc(word(v))}</button>`).join("");
@@ -175,47 +157,7 @@ onPage((signal) => {
       make(askQ.value);
     });
     on($("#ask-vibes"), "click", (e) => { const b = e.target.closest("[data-vibe]"); if (b) { askQ.value = word(b.dataset.vibe); make(askQ.value); } });
-    // a changed set that is playing goes on playing as it now is
-    function change(ids) {
-      const playing = P.list().length > 0 && set.ids.includes(P.track().id);
-      set = { ...set, ids };
-      if (set.kept) kept.save({ id: set.kept, name: set.name, ids, ask: set.ask });
-      if (!ids.length) set = null;
-      if (playing) P.setList(ids, false);
-      paintSet();
-    }
-    on($("#mset-play"), "click", () => P.setList(set.ids));
-    on($("#mset-again"), "click", () => make(set.ask, (set.take || 0) + 1));
-    on($("#mset-close"), "click", () => { set = null; paintSet(); });
-    on($("#mset-save"), "click", () => {
-      if (set.kept) { kept.remove(set.kept); set.kept = null; } else set.kept = kept.save({ name: set.name || t("Your set"), ids: set.ids, ask: set.ask?.trim() }).id;
-      paintSet(); paintKept();
-    });
-    on($("#mset-link"), "click", async (e) => {
-      // the name of a set made from words may be private, so a link carries only the pieces
-      const u = new URL("music.html", SITE);
-      u.search = sk.setToParams({ name: "", ids: set.ids });
-      const b = e.currentTarget;
-      try { await navigator.clipboard.writeText(u.href); b.textContent = t("Copied"); } catch { b.textContent = t("Could not copy"); }
-      setTimeout(() => { b.textContent = t("Copy link"); }, 1800);
-    });
-    on($("#mset-list"), "click", (e) => {
-      const b = e.target.closest("button");
-      if (!b) return;
-      if (b.dataset.setpick) { if (P.track().id === b.dataset.setpick && P.started()) P.toggle(); else { P.setList(set.ids, false); P.pick(b.dataset.setpick); } }
-      else if (b.dataset.setdrop) change(set.ids.filter((_, i) => i !== Number(b.dataset.setdrop)));
-      else if (b.dataset.setup) change(sk.moveItem(set.ids, Number(b.dataset.setup), Number(b.dataset.setup) - 1));
-    });
-    function paintKept() {
-      const all = kept.all();
-      $("#mkept").hidden = !all.length;
-      $("#mkept-list").innerHTML = all.map((p) => `<button type="button" class="chip" data-kept="${esc(p.id)}">${esc(p.name)}</button>`).join("");
-    }
-    on($("#mkept-list"), "click", (e) => { const p = kept.get(e.target.closest("[data-kept]")?.dataset.kept); if (p) show({ name: p.name, ids: p.ids.filter((i) => byId.has(i)), ask: p.ask, kept: p.id }, false); });
-    function add(id) {
-      if (!set) { set = { name: t("Your set"), ids: [id] }; paintSet(); return; }
-      if (!set.ids.includes(id)) change([...set.ids, id]);
-    }
+    on($("#mset-again"), "click", () => { const set = lists.now(); make(set.ask, (set.take || 0) + 1); });
 
     // ---- the catalogue: its filters narrow this list, not what is playing; they are kept in the address
     const filtersEl = $("#ms-filters"), qEl = $("#ms-q"), listEl = $("#ms-list");
@@ -223,7 +165,7 @@ onPage((signal) => {
     let sel = {}, q = "", visible = cat.tracks;
     filtersEl.innerHTML = FIELDS.map(([f, label, values], i) => values.length < 2 ? "" : `<details class="mf-group" data-field="${f}"${i || !wide.matches ? "" : " open"}><summary class="mf-label">${esc(label)}<span class="mf-n"></span></summary><div class="mf-chips">${values.map((v) => `<button type="button" class="chip" data-mf="${f}" data-mv="${esc(v)}" aria-pressed="false">${esc(say(f, v))} <span class="n"></span></button>`).join("")}</div></details>`).join("")
       + `<button type="button" class="chip" data-mf="instrumental" data-mv="1" aria-pressed="false">${esc(t("No singing"))}</button>`;
-    listEl.innerHTML = cat.tracks.map((x) => `<li class="mtrack" data-row="${esc(x.id)}"><button type="button" class="mtrack-btn" data-mpick="${esc(x.id)}"><span class="mtrack-state">${icon}</span><span class="mtrack-body"><strong class="mtrack-title">${esc(x.title)}</strong><span class="mtrack-meta">${esc([x.composer, x.performer !== x.composer ? x.performer : ""].filter(Boolean).join(" · "))}</span></span><span class="mtrack-tags">${(x.vibes || []).map((v) => esc(word(v))).join(" · ")}</span><span class="mtrack-right">${clock(x.seconds)}</span></button><button type="button" class="mset-x" data-add="${esc(x.id)}" aria-label="${esc(t("Add {title} to the set", x))}">+</button><a class="mtrack-src" href="?piece=${esc(x.id)}" data-go aria-label="${esc(t("About {title}", x))}">${esc(t("About"))}</a></li>`).join("");
+    listEl.innerHTML = cat.tracks.map((x) => `<li class="mtrack" data-row="${esc(x.id)}"><button type="button" class="mtrack-btn" data-mpick="${esc(x.id)}"><span class="mtrack-state">${icon}</span><span class="mtrack-body"><strong class="mtrack-title">${esc(x.title)}</strong><span class="mtrack-meta">${esc([x.composer, x.performer !== x.composer ? x.performer : ""].filter(Boolean).join(" · "))}</span></span><span class="mtrack-tags">${(x.vibes || []).map((v) => esc(word(v))).join(" · ")}</span><span class="mtrack-right">${clock(x.seconds)}</span></button><button type="button" class="mset-x" data-add="${esc(x.id)}" aria-label="${esc(t("Add {title} to a playlist", x))}">+</button><a class="mtrack-src" href="?piece=${esc(x.id)}" data-go aria-label="${esc(t("About {title}", x))}">${esc(t("About"))}</a></li>`).join("");
     const rows = new Map($$("[data-row]", listEl).map((li) => [li.dataset.row, li]));
     function paintList() {
       const counts = sk.selectionCounts(cat, sel);
@@ -305,9 +247,9 @@ onPage((signal) => {
         return;
       }
       const b = e.target.closest("button");
-      if (!b || b.closest("#mset-list")) return;
+      if (!b || b.closest("#mset-list")) return; // js/playlists.js
       if (b.dataset.mpick) pick(b.dataset.mpick);
-      else if (b.dataset.add) add(b.dataset.add);
+      else if (b.dataset.add) lists.ask(b.dataset.add, b);
       else if (b.dataset.remix) studio.remixOf([b.dataset.remix]);
       else if (b.dataset.both) studio.remixOf(b.dataset.both.split(" "), "deep house");
       else if (b.dataset.all != null) P.setList(visible.map((x) => x.id));
@@ -399,9 +341,9 @@ onPage((signal) => {
     on(fade, "input", () => decks().setFader(Number(fade.value)));
     on($("#mix-now"), "click", () => { const M = decks(); hush(); if (!M.upcoming().length && !(state(0).track && state(1).track)) M.setPool(visible); M.blend(); });
     on($("#mix-stop"), "click", () => { if (D()) { D().M.stop(); D().B.stop(); } });
-    on(autoBtn, "click", () => { const M = decks(); if (M.auto()) return M.setAuto(false); hush(); if (set) M.setList(tracksOf(set.ids)); else M.setPool(visible.length ? visible : cat.tracks); M.setAuto(true); });
+    on(autoBtn, "click", () => { const M = decks(); if (M.auto()) return M.setAuto(false); hush(); const set = lists.now(); if (set?.ids.length) M.setList(tracksOf(set.ids)); else M.setPool(visible.length ? visible : cat.tracks); M.setAuto(true); });
     on($("#mset-mix"), "click", () => {
-      const M = decks(), list = tracksOf(set.ids);
+      const M = decks(), list = tracksOf(lists.now().ids);
       hush(); M.stop(); M.setFader(0); M.load(0, list[0]); M.setList(list); M.setAuto(true);
       open("decks");
     });
@@ -598,7 +540,7 @@ onPage((signal) => {
     });
 
     if (!readAddress() && P.list().length) show({ name: t("Your set"), ids: P.list() }, false);
-    paintKept(); paintDecks(); paintBeat();
+    lists.paintKept(); lists.paintFor(); paintDecks(); paintBeat();
     asks.forEach((a) => window.roomAsks.push(a));
     $("#ma-langs").innerHTML = LOCALES.map(([code, name]) => `<a href="${code === "en" ? "" : `${code}/`}music.html" lang="${code}"${code === LANG ? ' aria-current="page"' : ""}>${name}</a>`).join(" · ");
   }).catch((e) => window.reportError?.(e));

@@ -30,7 +30,7 @@ and suggestions are deleted.
 | R2 | Every change can be undone in one sentence. | 100 % of changes Virgil makes; an undo is a build from the cache | test: undo restores the file byte for byte |
 | R3 | Nothing switches without the person. | 0 paths from the model to `switch` | the model's tool list has no approve tool (test) |
 | R4 | A wrong edit cannot break the machine. | It must build before it can be approved | test: a failing build leaves the file as it was |
-| R5 | Simple requests are fast. | Session settings under 1 s from the end of speech | the service logs `first change at N ms` per turn |
+| R5 | Simple requests are fast. | Session settings under 1 s from the end of speech | the service logs `heard in N ms` and `first change at N ms` per turn |
 | R6 | It knows the machine. | Answers about state come from a tool reading it now, never from memory | prompt rule + `system_status` |
 | R7 | It sees what the person sees, only when asked. | The screen is read only for a request about it; the window says so | `look_at_screen` emits an event the window shows |
 | R8 | Secrets never reach a model. | Secret files are unreadable; secret values are redacted | test: a `.age` file and a `password = "…"` line |

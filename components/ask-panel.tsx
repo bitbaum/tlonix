@@ -95,7 +95,7 @@ const ROUTE_CONTEXT: Record<string, { label: string; starters: readonly string[]
   "music.html": {
     label: "Music",
     starters: [
-      "What kind of music is in the listening room?",
+      "What kind of music is in Klangy?",
       "What is @bitbaum/soundkit and Studio?",
       "Are all tracks legally free to share?",
       "How do the mood and region filters work?",

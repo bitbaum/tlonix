@@ -18,6 +18,9 @@ import { searchApps, shelves } from "../server/apps.mjs";
 import { loadCatalogue, publicView } from "../server/catalogue.mjs";
 import { makeServer, readJson, sse } from "../server/http.mjs";
 import { loadMoods, publicMoods } from "../server/moods.mjs";
+import { keysNow } from "../server/keys.mjs";
+import { inWords, suggest } from "../server/setup.mjs";
+import { SPEECH } from "../server/speech.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const out = join(root, "pictures");
@@ -80,6 +83,18 @@ const MODELS = {
   name: "claude-cli", pick: "", own: null, served: "claude-haiku-4-5-20251001", choices: ["claude:haiku", "claude:sonnet", "claude:opus"],
   vendors: [{ id: "openrouter", label: "OpenRouter", keyUrl: "https://openrouter.ai/keys", keyHint: "sk-or-…" }, { id: "openai", label: "OpenAI", keyUrl: "https://platform.openai.com/api-keys", keyHint: "sk-…" }],
 };
+// Two computers: one with room, one with nearly none.
+const speech = (more = {}) => ({
+  now: null, best: "english", free: 84e9, metered: false, given: false, job: null, trouble: null, vendor: null,
+  models: SPEECH.models.map((m) => ({ id: m.id, name: m.name, note: m.note, maker: m.maker, here: false, why: null, download: m.bytes + (m.engine === "sherpa" ? SPEECH.engine.bytes : 0), disk: m.disk + (m.engine === "sherpa" ? SPEECH.engine.disk : 0) })),
+  vendors: [{ id: "groq", label: "Groq", keyUrl: "https://console.groq.com/keys", keyHint: "gsk_…" }, { id: "openai", label: "OpenAI", keyUrl: "https://platform.openai.com/api-keys", keyHint: "sk-…" }],
+  ...more,
+});
+const FULL = speech({ best: "online", free: 1.1e9, metered: true });
+for (const m of FULL.models) m.why = `Too little space: it needs ${((m.download + m.disk + 2e9) / 1e9).toFixed(1)} GB free while it is set up, and 1.1 GB are.`;
+const GETTING = speech({ job: { id: "english", stage: "download", done: 61e6, total: 104337827 } });
+const HEARS = speech({ now: "english" });
+HEARS.models[0].here = true;
 const CHATS = [
   { id: "c1", title: "play some jazz", updatedAt: new Date(Date.now() - 9 * 60000).toISOString() },
   { id: "c2", title: "why is it slow?", updatedAt: new Date(Date.now() - 27 * 3600000).toISOString() },
@@ -91,7 +106,7 @@ let scenario = { welcome: false, offers: [], card: { items: [], sentence: "" }, 
 const listeners = new Set();
 
 const routes = {
-  "GET /api/catalogue": () => ({ groups: catalogue.groups, places: catalogue.places, settings: publicView(catalogue), moods: publicMoods(moods), voice: true, model: scenario.model, models: MODELS, playing: scenario.playing || { playing: false }, canTurnOnLocal: false, welcome: scenario.welcome, hints: [], listenShortcut: "Meta+Alt+Space", typeShortcut: "Meta+Space" }),
+  "GET /api/catalogue": () => ({ groups: catalogue.groups, places: catalogue.places, settings: publicView(catalogue), moods: publicMoods(moods), speech: scenario.speech || HEARS, model: scenario.model, models: MODELS, playing: scenario.playing || { playing: false }, canTurnOnLocal: false, welcome: scenario.welcome, listenShortcut: "Meta+Alt+Space" }),
   "GET /api/offers": () => ({ offers: scenario.offers }),
   "GET /api/apps": (req, res, u) => {
     const q = u.searchParams.get("q");
@@ -133,15 +148,30 @@ const routes = {
     res.end();
   },
 };
-for (const path of ["/api/warm", "/api/preview", "/api/keep", "/api/undo", "/api/hide", "/api/open-screen", "/api/window", "/api/pin", "/api/stop", "/api/welcome/dismiss", "/api/system/cancel", "/api/system/approve", "/api/listen"]) routes[`POST ${path}`] = () => ({});
-routes["POST /api/listen/taken"] = () => ({ listen: false });
-routes["POST /api/decide"] = async (req) => {
-  const { text } = await readJson(req);
-  if (/soundcloud/i.test(text) && /download|get|install/i.test(text)) {
-    return { kind: "ask", line: "Asking how you want SoundCloud.", question: "SoundCloud can be had in more than one way. Which do you want?", options: [{ id: "soundcloud", label: "SoundCloud", say: "Add SoundCloud", kind: "web" }, { id: "nuclear", label: "Nuclear", say: "Install Nuclear", kind: "install" }, { id: "something-else", label: "Something else", say: "another way", kind: "other" }] };
-  }
-  return { kind: "pass", line: "" };
+routes["GET /api/keys"] = async () => ({ groups: await keysNow({ file: "/nonexistent" }) });
+const letGo = async () => {
+  for (const l of listeners) l("released", {});
 };
+// Two computers, through the real rules.
+const OLD = { memory: 3.9e9, threads: 2, free: 1.1e9, metered: false, chargeLimit: null };
+const LAPTOP = { memory: 16.1e9, threads: 8, free: 84e9, metered: false, chargeLimit: 100 };
+routes["GET /api/setup"] = () => {
+  const pc = scenario.pc || LAPTOP;
+  return { machine: inWords(pc), metered: pc.metered, items: suggest(pc, { speech: scenario.speech || HEARS, settings: {}, thinking: false }) };
+};
+// The speaking shortcut, as the service tells it: taken once.
+let press = false;
+routes["POST /api/listen/taken"] = () => {
+  const listen = press;
+  press = false;
+  return { listen };
+};
+routes["POST /api/transcribe"] = () => ({ text: "worlds" });
+const speakKeys = async () => {
+  press = true;
+  for (const l of listeners) l("listen", {});
+};
+for (const path of ["/api/warm", "/api/preview", "/api/keep", "/api/undo", "/api/hide", "/api/open-screen", "/api/window", "/api/pin", "/api/stop", "/api/welcome/dismiss", "/api/system/cancel", "/api/system/approve"]) routes[`POST ${path}`] = () => ({});
 
 // ── Chrome, over its DevTools socket ────────────────────────────────────────
 async function chrome() {
@@ -153,7 +183,7 @@ async function chrome() {
   let target;
   for (let attempt = 0; attempt < 2 && !target; attempt++) {
     proc?.kill();
-    proc = spawn(bin, ["--headless=new", `--remote-debugging-port=${DEBUG}`, `--user-data-dir=${profile}-${attempt}`, "--no-sandbox", "--disable-gpu", "--hide-scrollbars", "--no-first-run", `--window-size=${WIDTH},900`, "about:blank"], { stdio: "ignore" });
+    proc = spawn(bin, ["--headless=new", `--remote-debugging-port=${DEBUG}`, `--user-data-dir=${profile}-${attempt}`, "--no-sandbox", "--disable-gpu", "--hide-scrollbars", "--no-first-run", "--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream", `--window-size=${WIDTH},900`, "about:blank"], { stdio: "ignore" });
     for (let i = 0; i < 300 && !target; i++) {
       await sleep(100);
       target = await fetch(`http://127.0.0.1:${DEBUG}/json`)
@@ -203,7 +233,6 @@ const enter = async (c) => {
 
 const STATES = [
   { name: "01-idle", idle: true },
-  { name: "01b-ask-soundcloud", do: [type("download SoundCloud"), enter], wait: 600 },
   { name: "02-first-time", set: { welcome: true } },
   { name: "03-offer", set: { offers: [{ id: "failed:cups.service", text: "cups failed to start.", ask: "The unit cups.service failed. Find out why and propose a fix." }] } },
   { name: "04-typing", do: [type("brightness")] },
@@ -221,6 +250,18 @@ const STATES = [
   { name: "11b-apps", do: [type("apps"), enter] },
   { name: "11c-typing-an-app", do: [type("whatsapp")] },
   { name: "11d-apps-offered", set: { offers: [{ id: "apps:everyday", text: "WhatsApp, Telegram, Spotify and more are one tap away.", ask: "", open: "apps" }] } },
+  // The microphone, with nothing to hear with yet: the choice.
+  { name: "11e-mic-first-time", set: { speech: speech() }, do: [async (c) => c.js(`document.querySelector(".ck-mic").click()`)] },
+  { name: "11f-speech-getting", set: { speech: GETTING }, do: [type("microphone"), enter] },
+  { name: "11g-speech-full-disk", set: { speech: FULL }, do: [type("microphone"), enter] },
+  { name: "11h-speech-in-use", app: true, do: [type("microphone"), enter] },
+  { name: "11l-setup", set: { speech: speech() }, do: [type("set up"), enter], has: "Stop charging at 80%" },
+  { name: "11m-setup-old-computer", set: { speech: FULL, pc: OLD }, do: [type("set up"), enter], has: "The lighter desktop" },
+  { name: "11i-listening", do: [speakKeys], wait: 900, has: "Listening." },
+  { name: "11j-said", do: [speakKeys, () => sleep(900), speakKeys], wait: 900, has: "Rain quarter", hasNot: "Listening." },
+  { name: "11n-held", do: [speakKeys, () => sleep(900), letGo], wait: 900, has: "Rain quarter", hasNot: "Listening." },
+  { name: "11o-keys", do: [type("keys"), enter], has: "Terminal" },
+  { name: "11k-keys-without-a-model", set: { speech: speech() }, do: [speakKeys], wait: 600, has: "Best for this computer" },
   { name: "12-no-model", set: { model: "none" }, do: [type("make it feel like autumn")] },
   // The app window: the conversation, and the stage beside it.
   { name: "20-app-empty", app: true },
@@ -266,6 +307,9 @@ try {
       await sleep(250);
     }
     await sleep(st.wait || 500);
+    const words = await c.js(`document.querySelector(".g-card").innerText`);
+    if (st.has && !words.includes(st.has)) problems.push(`${st.name}: "${st.has}" is not in the window: ${words.slice(0, 300)}`);
+    if (st.hasNot && words.includes(st.hasNot)) problems.push(`${st.name}: "${st.hasNot}" is still in the window`);
     const m = await c.js(`(() => { const card = document.querySelector(".g-card").getBoundingClientRect(); const veil = getComputedStyle(document.querySelector(".g-veil")); const shadow = getComputedStyle(document.querySelector(".g-card")).boxShadow; return { title: document.title, card: Math.ceil(card.height), top: parseFloat(veil.paddingTop), bottom: parseFloat(veil.paddingBottom), side: parseFloat(veil.paddingLeft), shadow, scroll: document.querySelector(".g-body") ? document.querySelector(".g-body").scrollHeight > document.querySelector(".g-body").clientHeight + 1 : false }; })()`);
     if (app) {
       // The app window is the size the desktop gives it: photographed whole.
