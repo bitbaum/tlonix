@@ -2,7 +2,7 @@
 // plain line, whether the words were clear enough to act at once (atOnce) or
 // a model called for it (model/tools.mjs).
 
-import { access, readFile } from "node:fs/promises";
+import { readFile } from "node:fs/promises";
 import { delimiter, join } from "node:path";
 import { haltWish, openWish, playWish } from "../shared/play.mjs";
 import { findToOpen, launch, openThing } from "./open.mjs";
@@ -14,10 +14,9 @@ const OURS = /\b(calm|quiet|sad|sleep|focus|piano|classical|baroque|bach|chopin|
 async function room(env = process.env) {
   for (const dir of (env.PATH || "").split(delimiter)) {
     const path = join(dir, "tlonix-music");
-    if (!(await access(path).then(() => true, () => false))) continue;
+    const launcher = await readFile(path, "utf8").catch(() => null);
     // The older launcher is a few lines that open a page, whatever it is told.
-    const page = (await readFile(path, "utf8").catch(() => "")).includes("music.html");
-    return { path, takesWords: !page };
+    if (launcher !== null) return { path, takesWords: !launcher.includes("music.html") };
   }
   return null;
 }
