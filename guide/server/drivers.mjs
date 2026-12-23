@@ -591,6 +591,32 @@ const input = {
   },
 };
 
+// ── Swipes ─────────────────────────────────────────────────────────────────
+// Three fingers down and up (guide/shell/kwin-swipes.qml reads what they do
+// from kwinrc at the moment of the swipe). Only where there is a touchpad.
+const swipe = { ...kconfig, available: input.available };
+
+// How many desktops lie side by side: three or four fingers sideways go from
+// one to the next, and with only one they go nowhere. Windows on a desktop
+// that is taken away move to one that stays (KWin does that).
+const VD = ["org.kde.KWin", "/VirtualDesktopManager", "org.kde.KWin.VirtualDesktopManager"];
+const desktops = {
+  async read() {
+    return await getProp(...VD, "count");
+  },
+  async snapshot() {
+    return await this.read();
+  },
+  async apply(_s, v) {
+    const have = await getProp(...VD, "desktops");
+    for (let n = have.length; n < v; n++) await call(...VD, "createDesktop", "us", [n, ""]);
+    for (const [, id] of have.slice(v).reverse()) await call(...VD, "removeDesktop", "s", [id]);
+  },
+  async restore(s, snap) {
+    await this.apply(s, snap);
+  },
+};
+
 // ── Sound ──────────────────────────────────────────────────────────────────
 const volume = {
   async read() {
@@ -1071,6 +1097,8 @@ export const drivers = {
   panel,
   deskStyle,
   input,
+  swipe,
+  desktops,
   volume,
   audioOutput,
   doNotDisturb,

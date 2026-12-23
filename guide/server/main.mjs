@@ -284,6 +284,20 @@ async function serve() {
     }
   }
 
+  // Its swipes: a script of their own, because KWin offers swipes only to QML.
+  // Left running when the service stops: they do not need it.
+  async function loadSwipes() {
+    const S = ["org.kde.KWin", "/Scripting", "org.kde.kwin.Scripting"];
+    try {
+      await call(...S, "unloadScript", "s", ["tlonix-swipes"]).catch(() => {});
+      const [id] = await call(...S, "loadDeclarativeScript", "ss", [join(root, "shell/kwin-swipes.qml"), "tlonix-swipes"]);
+      await call("org.kde.KWin", `/Scripting/Script${id}`, "org.kde.kwin.Script", "run");
+      log("touchpad swipes loaded");
+    } catch (e) {
+      log(`touchpad swipes: ${e.message}`);
+    }
+  }
+
   // ── D-Bus: com.tlonix.Guide, so the shortcut can reach the service
   async function exportDbus() {
     const { Interface } = dbusPkg.interface;
@@ -566,7 +580,10 @@ async function serve() {
   state.missing().catch(() => {});
 
   await exportDbus().catch((e) => log(`D-Bus name: ${e.message}`));
-  if (env.TLONIX_GUIDE_KWIN !== "0") await loadKwinScript();
+  if (env.TLONIX_GUIDE_KWIN !== "0") {
+    await loadKwinScript();
+    await loadSwipes();
+  }
   // The window waits, hidden, so the first Meta+Space is as quick as the rest.
   startShell();
 
