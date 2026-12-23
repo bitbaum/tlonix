@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Log · Tlonix</title>
-<meta name="description" content="The Tlonix log: what changed and when, newest first, with an Atom feed. Version 0.1, the real sky, the site.">
+<meta name="description" content="The Tlonix log: what changed and when, newest first, with an Atom feed. Virgil, the image, the real sky, the site.">
 <meta name="theme-color" content="#040405">
 <meta name="color-scheme" content="dark">
 <link rel="icon" href="img/brand/favicon.svg" type="image/svg+xml">
@@ -62,6 +62,22 @@
 <section aria-label="Entries">
   <div class="wrap">
     <ol class="log-list">
+
+      <li><article class="log-entry" id="virgil-shows" aria-labelledby="virgil-shows-t">
+        <p class="log-meta"><time datetime="2026-12-23">23 December 2026</time><span class="st st-today">works today</span></p>
+        <h2 id="virgil-shows-t"><a href="log.html#virgil-shows">Virgil shows you where, and Tlonix keeps itself current</a></h2>
+        <p>Ask Virgil for a change and he makes it, then opens the place where you can change it by hand, with the settings that belong beside it. He knows 55 settings now, the touchpad's among them. Speaking to him used to crash his window. That is fixed: on our laptop he wrote down a recorded sentence word for word, in about 4.5 seconds.</p>
+        <p>The bar is on every screen, and its corner hides all windows. Each day has its own World; it no longer changes when the pointer rests on the emblem, only when you click. The desktop can also be laid out like a Mac or like Windows. That is a first version: the bars are where you expect them, the menus and shortcuts are not there yet.</p>
+        <p><span data-os></span> now looks for updates every hour, builds them in the background and uses them from the next start, or at once if you say so. A new version of ours goes out only after its desktop has passed its tests in a virtual machine, and earlier ones stay in the boot menu. To see what it did: <code>journalctl -u tlonix-update</code>. To switch it off: <code>tlonix.updates.enable = false</code>.</p>
+        <p>The image is one download now, 4.6 GB, instead of three parts. It is still the preview of 20 December, made before the changes above; a new one is not out yet. <a href="install.html">Install</a>.</p>
+      </article></li>
+
+      <li><article class="log-entry" id="v0-2" aria-labelledby="v0-2-t">
+        <p class="log-meta"><time datetime="2026-12-20">20 December 2026</time><span class="st st-today">works today</span></p>
+        <h2 id="v0-2-t"><a href="log.html#v0-2">Version 0.2, a preview: start it from a USB stick</a></h2>
+        <p>An image that starts <span data-os></span> from a USB stick, so you can try the desktop without touching the disk, and install it from there if you like it. Virgil, the guide, is in it.</p>
+        <p>It is a preview, tested in virtual machines only; we have not yet installed it on a real computer. It needs a computer that starts with UEFI, with Secure Boot off. What the installer asks and what it does to the disk: <a href="install.html">Install</a>.</p>
+      </article></li>
 
       <li><article class="log-entry" id="v0-1" aria-labelledby="v0-1-t">
         <p class="log-meta"><time datetime="2026-12-19">19 December 2026</time><span class="st st-today">works today</span></p>

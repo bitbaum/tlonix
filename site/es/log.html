@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Registro · Tlonix</title>
-<meta name="description" content="El registro de Tlonix: qué cambió y cuándo, lo más reciente primero, con un feed Atom. La versión 0.1, el cielo real, el sitio.">
+<meta name="description" content="El registro de Tlonix: qué cambió y cuándo, lo más reciente primero, con un feed Atom. Virgil, la imagen, el cielo real, el sitio.">
 <meta name="theme-color" content="#040405">
 <meta name="color-scheme" content="dark">
 <link rel="icon" href="img/brand/favicon.svg" type="image/svg+xml">
@@ -64,6 +64,22 @@
 <section aria-label="Entradas">
   <div class="wrap">
     <ol class="log-list">
+
+      <li><article class="log-entry" id="virgil-shows" aria-labelledby="virgil-shows-t">
+        <p class="log-meta"><time datetime="2026-12-23">23 de diciembre de 2026</time><span class="st st-today">funciona hoy</span></p>
+        <h2 id="virgil-shows-t"><a href="es/log.html#virgil-shows">Virgil te muestra dónde, y Tlonix se mantiene al día solo</a></h2>
+        <p>Pídele un cambio a Virgil y lo hace; después abre el lugar donde puedes cambiarlo a mano, con los ajustes que van al lado. Ahora conoce 55 ajustes, entre ellos los del panel táctil. Hablarle hacía que su ventana se cerrara de golpe. Está corregido: en nuestro portátil escribió una frase grabada palabra por palabra, en unos 4,5 segundos.</p>
+        <p>La barra está en todas las pantallas, y su esquina oculta todas las ventanas. Cada día tiene su propio World; ya no cambia cuando el puntero descansa sobre el emblema, solo cuando haces clic. El escritorio también puede disponerse como un Mac o como Windows. Es una primera versión: las barras están donde las esperas, los menús y los atajos todavía no.</p>
+        <p><span data-os></span> busca ahora actualizaciones cada hora, las construye en segundo plano y las usa desde el próximo arranque, o al momento si lo pides. Una versión nueva nuestra sale solo cuando su escritorio ha pasado sus pruebas en una máquina virtual, y las anteriores siguen en el menú de arranque. Para ver qué hizo: <code>journalctl -u tlonix-update</code>. Para desactivarlo: <code>tlonix.updates.enable = false</code>.</p>
+        <p>La imagen es ahora una sola descarga, 4,6 GB, en lugar de tres partes. Sigue siendo la versión preliminar del 20 de diciembre, hecha antes de los cambios de arriba; todavía no hay una nueva. <a href="es/install.html">Instalar</a>.</p>
+      </article></li>
+
+      <li><article class="log-entry" id="v0-2" aria-labelledby="v0-2-t">
+        <p class="log-meta"><time datetime="2026-12-20">20 de diciembre de 2026</time><span class="st st-today">funciona hoy</span></p>
+        <h2 id="v0-2-t"><a href="es/log.html#v0-2">Versión 0.2, preliminar: arráncala desde una memoria USB</a></h2>
+        <p>Una imagen que arranca <span data-os></span> desde una memoria USB, para probar el escritorio sin tocar el disco e instalarlo desde ahí si te gusta. Virgil, el guía, viene incluido.</p>
+        <p>Es una versión preliminar, probada solo en máquinas virtuales; todavía no la hemos instalado en un ordenador real. Necesita un ordenador que arranque con UEFI, con Secure Boot desactivado. Qué pregunta el instalador y qué hace con el disco: <a href="es/install.html">Instalar</a>.</p>
+      </article></li>
 
       <li><article class="log-entry" id="v0-1" aria-labelledby="v0-1-t">
         <p class="log-meta"><time datetime="2026-12-19">19 de diciembre de 2026</time><span class="st st-today">funciona hoy</span></p>
