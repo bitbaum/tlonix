@@ -420,6 +420,9 @@
               )
             )
           }:
+              # (This machine has no Wi-Fi and no Bluetooth; Plasma leaves their pages out, and Virgil their settings.)
+              if page in ["kcm_networkmanagement", "kcm_bluetooth"]:
+                  continue
               machine.succeed(f"test -e /run/current-system/sw/share/applications/{page}.desktop")
 
       with subtest("so do Meta+Shift+W, tlonix-sky, and a word to Virgil"):

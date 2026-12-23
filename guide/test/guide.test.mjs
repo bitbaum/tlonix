@@ -195,6 +195,7 @@ test("the model is told the catalogue and gets exactly these tools (a new one is
     "search_apps",
     "search_packages",
     "search_settings",
+    "show_setting",
     "system_status",
     "undo",
   ]);
