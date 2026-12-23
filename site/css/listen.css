@@ -1,0 +1,87 @@
+/* The Listening Room as an app: one window, never a page that scrolls. A rail, the view, and what is playing below.
+   Colours, type and the parts it shares with the site come from style.css. */
+html[data-app="music"], .ma-body { height: 100%; overflow: hidden; }
+.ma-body::before { display: none; }
+.mpill, .mlib { display: none !important; } /* the site's small player: here the bar below is the player */
+.ma { position: fixed; inset: 0; display: grid; grid-template: minmax(0, 1fr) auto / 13.5rem minmax(0, 1fr); grid-template-areas: "nav main" "bar bar"; background: var(--color-ground); }
+.ma [hidden] { display: none !important; }
+.ma-nav { grid-area: nav; min-width: 0; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 1.5rem; padding: 1.25rem 0.75rem; border-inline-end: 1px solid var(--color-line); }
+.ma-home { display: flex; align-items: center; gap: 0.65rem; padding: 0 0.6rem; color: var(--color-text); text-decoration: none; font: 400 var(--step-0)/1.2 var(--font-serif); font-style: italic; }
+.ma-home img { width: 1.75rem; height: 1.75rem; }
+.ma-tabs { display: grid; gap: 0.15rem; }
+.ma-tabs button { display: flex; align-items: center; gap: 0.75rem; min-height: 2.75rem; padding: 0 0.7rem; border: 0; border-radius: var(--radius-small); background: none; color: var(--color-text-muted); font: 400 var(--step--1)/1.2 var(--font-sans); text-align: start; cursor: pointer; }
+.ma-tabs .ic, .ma-ic .ic { width: 1.35rem; height: 1.35rem; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.ma-tabs button:hover { color: var(--color-text); }
+.ma-tabs [aria-current] { background: rgba(var(--fg-rgb), 0.07); color: var(--color-text); }
+.ma-tabs [aria-current] .ic { color: var(--color-accent-text); }
+.ma .mkept { display: grid; gap: 0.3rem; margin: 0; align-items: start; }
+.ma .mkept .mf-label { padding: 0 0.7rem; }
+.mkept-list { display: grid; }
+.ma .mkept .chip { min-height: 2.5rem; border: 0; border-radius: var(--radius-small); padding: 0 0.7rem; font-size: var(--step--1); }
+.ma-main { grid-area: main; position: relative; min-width: 0; min-height: 0; margin: 0; padding: 0; overflow: hidden auto; overscroll-behavior: contain; }
+.ma-view { position: relative; min-height: 100%; margin: 0; padding: 0; border: 0; isolation: isolate; }
+.ma-in { width: min(100%, 72rem); margin: 0 auto; padding: 2rem clamp(1rem, 3vw, 2.5rem) 3rem; }
+.ma-listen { overflow: clip; }
+.ma-listen > .sky { position: absolute; height: 100%; }
+.ma-listen .ma-in { padding-top: clamp(2.5rem, 13vh, 8rem); }
+.ma h1 em { font-family: var(--font-serif); font-size: 1.12em; }
+.ma h1 { margin: 0; font-size: clamp(2rem, 1.4rem + 2.6vw, 3.6rem); line-height: 1.1; }
+.ma .ask { margin-top: 1.5rem; }
+.ma .mset { max-width: 54rem; background: rgba(var(--ground-rgb), 0.82); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+.ma-like { display: grid; gap: 0.5rem; margin-top: 2rem; max-width: 54rem; }
+.ma-like .chip { min-height: 2.35rem; padding: 0 0.8rem; font-size: var(--step--2); background: rgba(var(--ground-rgb), 0.7); }
+.ma .music-layout { margin-top: 0; }
+.ma .decks { margin-top: 0; }
+.make-title { margin: 0; font: 400 clamp(1.7rem, 1.2rem + 1.8vw, 2.6rem)/1.15 var(--font-serif); }
+#mk-vibes, #mk-past-list { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.9rem; }
+.make-say { min-height: 1.5em; margin: 1rem 0 0.4rem; color: var(--color-text-muted); }
+#mk-bar { width: min(100%, 34rem); height: 0.3rem; accent-color: var(--color-accent); }
+.make-card { max-width: 54rem; margin-top: 0.5rem; }
+.ma #mk-past { margin-top: 1.5rem; }
+.ma #mk-past .mf-label { padding: 0; }
+.make-note { max-width: 44rem; margin-top: 2rem; font-size: var(--step--1); color: var(--color-text-muted); }
+.ma-text { max-width: 60rem; }
+.ma-text .mission-lines { margin: 1.5rem 0; }
+.ma-body .sky-label { z-index: 1; }
+/* what is playing */
+.ma-bar.mstage { grid-area: bar; display: grid; grid-template-columns: auto minmax(10rem, 1fr) minmax(12rem, 2fr) auto; align-items: center; gap: 1.25rem; padding: 0.6rem 1.25rem; border: 0; border-top: 1px solid var(--color-line-strong); border-radius: 0; background: var(--color-surface); }
+.ma-keys { display: flex; align-items: center; gap: 0.35rem; }
+.ma-ic { width: 2.75rem; height: 2.75rem; display: grid; place-items: center; border: 0; background: none; color: var(--color-text-muted); cursor: pointer; }
+.ma-ic:hover { color: var(--color-text); }
+.ma-bar .mstage-play { width: 3rem; height: 3rem; }
+.ma-bar .mstage-title { font-size: var(--step-0); margin: 0; }
+.ma-bar .mstage-title, .ma-bar .mstage-sub { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ma-bar .mstage-title a, .ma-bar .mstage-sub a { text-decoration: none; }
+.ma-bar .mstage-title a:hover, .ma-bar .mstage-sub a:hover { text-decoration: underline; }
+.ma-bar .mstage-sub { font-size: var(--step--2); }
+.ma-bar .wave { height: 2.5rem; }
+.ma-more { display: flex; align-items: center; gap: 0.25rem; }
+.ma-more .mstage-eyebrow { color: var(--color-text-faint); text-transform: none; letter-spacing: 0; max-width: 12rem; margin-inline-end: 0.5rem; }
+@media (max-width: 1150px) { .ma-more .mstage-eyebrow { display: none; } }
+@media (max-width: 760px) {
+  .ma { grid-template: minmax(0, 1fr) auto auto / minmax(0, 1fr); grid-template-areas: "main" "bar" "nav"; }
+  .ma-nav { flex-direction: row; padding: 0 0 env(safe-area-inset-bottom); border: 0; border-top: 1px solid var(--color-line); overflow: hidden; background: var(--color-surface); }
+  .ma-home, .ma .mkept { display: none; }
+  .ma-tabs { flex: 1; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0; }
+  .ma-tabs button { flex-direction: column; justify-content: center; gap: 0.2rem; min-height: 3.5rem; padding: 0.3rem 0; font-size: 0.72rem; }
+  .ma-tabs [aria-current] { background: none; }
+  .ma-in { padding: 1.25rem 1rem 2rem; }
+  .ma-listen .ma-in { padding-top: 3.5rem; }
+  /* the filters are one row of words, so the music is near */
+  .ma .music-layout { gap: 1rem; }
+  .ma .music-rail { padding: 0; border: 0; background: none; gap: 0.6rem; }
+  .ma .music-search label { display: none; }
+  .ma .music-filters { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+  .ma .mf-group { width: auto; }
+  .ma .mf-group[open] { width: 100%; }
+  .ma summary.mf-label { gap: 0.4rem; width: fit-content; min-height: 2.35rem; padding: 0 0.7rem; border: 1px solid var(--color-line-strong); border-radius: var(--radius-pill); font: 400 var(--step--2)/1 var(--font-sans); letter-spacing: 0; text-transform: none; }
+  .ma .mf-group[open] summary { margin-bottom: 0.45rem; color: var(--color-text); }
+  .ma .mf-n { margin: 0; }
+  .ma .music-filters > .chip { min-height: 2.35rem; padding: 0 0.7rem; font-size: var(--step--2); }
+  .ma-bar.mstage { grid-template-columns: minmax(0, 1fr) auto; gap: 0.4rem 0.75rem; padding: 0.55rem 0.75rem; }
+  .ma-bar .mstage-info { order: 1; }
+  .ma-bar .ma-keys { order: 2; gap: 0; }
+  .ma-bar .mstage-scrub { order: 3; grid-column: 1 / -1; }
+  .ma-bar .wave { height: 1.75rem; }
+  .ma-bar .ma-more { display: none; }
+}

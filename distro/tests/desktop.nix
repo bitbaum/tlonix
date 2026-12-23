@@ -349,6 +349,17 @@
           machine.succeed("${asAlice "kreadconfig6 --file plasmashellrc --group Shell --key ShellPackage"} | grep -qx com.tlonix.shell")
           machine.succeed("command -v tlonix-music && test -s /run/current-system/sw/share/applications/tlonix-music.desktop")
           machine.succeed(f"test $(grep -c '^plugin=org.kde.panel$' {applets}) = 1")
+          # The Listening Room is a program of its own: a window under its own name, which a second start raises.
+          # There is no network here: its page comes from the machine's disk.
+          machine.succeed("${asAlice "systemd-run --user --collect --unit=music tlonix-music"}")
+          machine.wait_until_succeeds("curl -fsS http://127.0.0.1:7727/music.html | grep -q 'Listening Room'", timeout=120)
+          machine.wait_until_succeeds("ls /home/alice/.local/state/tlonix-music/web", timeout=60)
+          machine.sleep(12)
+          machine.screenshot("listening-room")
+          machine.succeed("${asAlice "timeout 20 tlonix-music"}")
+          machine.succeed("test $(pgrep -u alice -fc '[m]usic-shell.py') -ge 1")
+          machine.succeed("${asAlice "systemctl --user stop music"}")
+          machine.wait_until_fails("pgrep -u alice -f '[m]usic-shell.py'", timeout=30)
           # The launcher and the notices are Tlonix's own, and Plasma's are not beside them.
           for widget in ["com.tlonix.launcher", "com.tlonix.notices"]:
               machine.succeed(f"grep -q '^plugin={widget}$' {applets}")

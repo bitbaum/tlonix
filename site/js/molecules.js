@@ -188,7 +188,7 @@ onPage((signal) => {
   if (secs.length) slots.push(secs[Math.min(1, secs.length - 1)]);
   if (secs.length > 3) slots.push(secs[Math.min(secs.length - 1, Math.max(3, Math.floor(secs.length * 0.7)))]);
   const foot = $("footer");
-  $(".mol-drift", foot)?.remove(); // the footer's molecule changes with the page
+  if (foot) $(".mol-drift", foot)?.remove(); // the footer's molecule changes with the page
   if (foot) slots.push(foot);
   const made = slots.filter(() => (Math.random() < 0.3 ? Math.random() : rnd()) < SKY.mol.marginOdds).map((host, k) => {
     const key = molPick(rnd), el = document.createElement("span");
