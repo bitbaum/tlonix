@@ -103,29 +103,26 @@ WallpaperItem {
         look: root.configuration.Look
         emblemOn: root.configuration.Emblem
         hovered: door.hovered
-        covered: (x, y, s) => door.covers(x, y, s)
+        covered: (x, y, w, h) => door.covers(x, y, w, h)
     }
     // The wallpaper lies under everything the desktop holds (its icons take
     // the pointer first), so the emblem could never feel the pointer. This
     // small, empty thing can: it is as big as the emblem, lies over it, and is
-    // handed to the desktop itself to keep on top. What is under it does not
-    // get the pointer or a left click there, so it steps aside where the
-    // desktop has put something of its own: an icon, a widget. (Then the
-    // emblem is only a picture; the key, the menu and Virgil remain.)
+    // handed to the desktop itself to keep on top. It never lies over an icon
+    // or a widget: the sky keeps the emblem out of their way (sky.covered),
+    // and that is the only place where it is decided.
     Item {
         id: door
         parent: root.parent
         z: 999
         x: sky.door.x; y: sky.door.y; width: sky.door.width; height: sky.door.height
-        visible: root.placed && width > 0 && !taken
-        property bool taken: false
-        onTakenChanged: console.info("Tlonix Sky: the door " + (taken ? "is under something of the desktop's, so it is only a picture" : "opens again"))
+        visible: root.placed && width > 0 && !arranging
+        // Widgets are being moved about: the desktop is not to be clicked through.
+        readonly property bool arranging: { try { return Boolean(root.parent.appletsLayout.editMode); } catch (e) { return false; } }
         // Is something of the desktop's at this point? Asked of Plasma's own desktop (its Folder View and its
         // widgets); a desktop that is built otherwise is taken to be empty here.
         function holds(x, y) {
             const desktop = root.parent;
-            // Widgets are being moved about: the desktop is not to be clicked through.
-            try { if (desktop.appletsLayout.editMode) return true; } catch (e) { }
             try {
                 const grid = desktop.folderViewLayer.view.view, at = grid.mapFromItem(desktop, x, y), icon = grid.itemAt(at.x + grid.contentX, at.y + grid.contentY);
                 if (icon && !icon.blank) return true;
@@ -136,14 +133,12 @@ WallpaperItem {
             } catch (e) { }
             return false;
         }
-        function covers(x, y, s) {
-            return s > 0 && !!parent && (holds(x + s / 2, y + s / 2) || holds(x + s * 0.15, y + s * 0.15) || holds(x + s * 0.85, y + s * 0.15) || holds(x + s * 0.15, y + s * 0.85) || holds(x + s * 0.85, y + s * 0.85));
+        // Nine points of the rectangle: an icon's cell is larger than the gaps between them.
+        function covers(x, y, w, h) {
+            return !!parent && [0, 0.5, 1].some(i => [0, 0.5, 1].some(j => holds(x + w * i, y + h * j)));
         }
-        function look() { taken = covers(sky.door.x, sky.door.y, sky.door.width); }
-        // Looked at every few seconds: icons come and go seldom, and the emblem wanders by a few pixels only.
-        // An icon over the emblem's spot moves the emblem to the World's next free spot (sky.covered);
-        // only where every spot is covered does the emblem stay a picture.
-        Timer { interval: 4000; running: root.placed; repeat: true; triggeredOnStart: true; onTriggered: { sky.coveredTick++; door.look(); } }
+        // Looked at every few seconds: icons come and go seldom.
+        Timer { interval: 4000; running: root.placed; repeat: true; triggeredOnStart: true; onTriggered: sky.coveredTick++ }
         readonly property bool hovered: pointer.hovered && visible
         HoverHandler { id: pointer; cursorShape: Qt.PointingHandCursor }
         TapHandler { onTapped: Desks.wish("next") }

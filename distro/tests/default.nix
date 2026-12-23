@@ -610,6 +610,7 @@ in
         cp ${../pkgs/sky/preview.qml} work/preview.qml
         cp ${./settings-page.qml} work/settings-page.qml
         cp ${./no-place.qml} work/no-place.qml
+        cp ${./emblem.qml} work/emblem.qml
         cd work
 
         Xvfb :7 -screen 0 1280x800x24 -nolisten tcp >$TMPDIR/xvfb.log 2>&1 &
@@ -653,6 +654,10 @@ in
         ok "$out/settings.png"
         timeout 120 qml no-place.qml -- "$out/no-place.png" >log 2>&1 || { cat log; exit 1; }
         ok "$out/no-place.png"
+        # The emblem: out of the icons' way, and a door wherever it is drawn.
+        timeout 120 qml emblem.qml >$out/emblem.log 2>&1 || { cat $out/emblem.log; exit 1; }
+        cp $out/emblem.log log; ok "$out/emblem.log"
+        grep -q 'emblem: ok' "$out/emblem.log"
       '';
 
   # No package of ours installs into a folder that belongs to another
