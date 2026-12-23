@@ -8,6 +8,15 @@
   <updated>2026-12-24T01:00:00Z</updated>
   <author><name>Tlonix</name><uri>https://tlonix.com/</uri></author>
   <entry>
+    <title>Music is always one touch away</title>
+    <link rel="alternate" type="text/html" href="https://tlonix.com/log.html#music-one-touch"/>
+    <id>https://tlonix.com/log.html#music-one-touch</id>
+    <published>2026-12-23T23:30:00Z</published>
+    <updated>2026-12-23T23:30:00Z</updated>
+    <content type="html">&lt;p&gt;The bar now always has a small play sign. Nothing plays: one touch starts music for this hour. Something plays: its name is there with pause, and a touch on the name gives back, next and the place in the piece.&lt;/p&gt;
+        &lt;p&gt;It is there on computers that have Klangy, Tlonix's own player. Without it, the sign appears only while something plays.&lt;/p&gt;</content>
+  </entry>
+  <entry>
     <title>The terminal, ready for building</title>
     <link rel="alternate" type="text/html" href="https://tlonix.com/log.html#terminal-ready"/>
     <id>https://tlonix.com/log.html#terminal-ready</id>

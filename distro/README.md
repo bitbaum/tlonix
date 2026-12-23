@@ -316,7 +316,7 @@ The look, unless `tlonix.look.enable = false`:
 - **What plays** (`com.tlonix.playing`): its name in the bar, with pause beside
   it; a click opens a small window with back, next, how far it is, and the way
   to the program. It works for every program that tells the desktop what it
-  plays (MPRIS): a browser too. With nothing playing it is not there. It asks
+  plays (MPRIS): a browser too. With nothing playing it is one quiet play sign, and a touch starts music for this hour (`tlonix-music --play ''`; without Klangy it is not there). It asks
   nobody on the network for anything, so a cover that is only on the network
   is not shown.
 - **The on-screen displays**: the volume, the light and the like on one line of

@@ -488,8 +488,18 @@
           machine.succeed(f"(sleep 2; echo mouseto {913 / 1280:.4f} {139 / 800:.4f}; sleep 1; echo click left; sleep 1) | dotool >/dev/null 2>&1")
           machine.wait_until_succeeds("grep -qx look /tmp/notice-updates", timeout=20)
 
-      with subtest("what plays is in the bar, and answers the hand there; nothing plays, nothing is there"):
+      with subtest("nothing plays: one sign in the bar, and it starts music for this hour"):
           machine.screenshot("playing-nothing")
+          machine.fail("curl -fsS -m 3 http://127.0.0.1:7727/music.html")
+          machine.succeed("${asAlice "sh /etc/tlonix-test/open-playing.sh"}")
+          machine.wait_until_succeeds("curl -fsS -m 3 http://127.0.0.1:7727/music.html | grep -q Klangy", timeout=120)
+          machine.sleep(5)
+          machine.screenshot("playing-started")
+          machine.succeed("pkill -u alice -f tlonix-music || true")
+          machine.wait_until_fails("curl -fsS -m 3 http://127.0.0.1:7727/music.html", timeout=30)
+          machine.sleep(3)
+
+      with subtest("what plays is in the bar, and answers the hand there"):
           machine.succeed("${asAlice "systemd-run --user --collect --unit=player /etc/tlonix-test/player /tmp/player-heard"}")
           machine.sleep(6)
           machine.screenshot("playing-bar")
