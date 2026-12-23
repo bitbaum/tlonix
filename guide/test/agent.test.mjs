@@ -68,6 +68,40 @@ exit 0
   return { dir, flake, g, fail, state, sys, read: (f) => readFileSync(join(flake, f), "utf8") };
 }
 
+test("a change that waited through an update is built again before the switch", async () => {
+  const { dir, flake, sys } = scratch();
+  // Counts the builds, and stands in for the system dialog: it runs nothing.
+  const bin = join(dir, "bin");
+  const real = readFileSync(join(bin, "nix"), "utf8");
+  writeFileSync(join(bin, "nix"), real.replace("#!/bin/sh\n", `#!/bin/sh\n[ "$1" = build ] && echo x >> "${dir}/builds"\n`));
+  writeFileSync(join(bin, "run0"), `#!/bin/sh\necho x >> "${dir}/asked"\nexit 1\n`);
+  chmodSync(join(bin, "run0"), 0o755);
+  writeFileSync(join(flake, "flake.lock"), '{ "nodes": { "tlonix": { "rev": "old" } } }\n');
+  const builds = () => readFileSync(join(dir, "builds"), "utf8").trim().split("\n").length;
+
+  const p = await sys.propose({ kind: "edit", value: { summary: "Turn on printing.", files: [{ file: "configuration.nix", edits: [{ old_text: "services.printing.enable = false;", new_text: "services.printing.enable = true;" }] }] } });
+  assert.equal((await sys.build(p.id)).status, "built");
+  assert.equal(builds(), 1);
+  // The hourly update moves the inputs while the change waits for its yes.
+  writeFileSync(join(flake, "flake.lock"), '{ "nodes": { "tlonix": { "rev": "new" } } }\n');
+  await sys.approve(p.id);
+  assert.equal(builds(), 2, "built again on the new inputs, before the dialog");
+  assert.equal(readFileSync(join(dir, "asked"), "utf8").trim(), "x");
+});
+
+test("a change that did not wait through an update is switched as built", async () => {
+  const { dir, flake, sys } = scratch();
+  const bin = join(dir, "bin");
+  writeFileSync(join(bin, "nix"), readFileSync(join(bin, "nix"), "utf8").replace("#!/bin/sh\n", `#!/bin/sh\n[ "$1" = build ] && echo x >> "${dir}/builds"\n`));
+  writeFileSync(join(bin, "run0"), "#!/bin/sh\nexit 1\n");
+  chmodSync(join(bin, "run0"), 0o755);
+  writeFileSync(join(flake, "flake.lock"), "{}\n");
+  const p = await sys.propose({ kind: "edit", value: { summary: "Turn on printing.", files: [{ file: "configuration.nix", edits: [{ old_text: "services.printing.enable = false;", new_text: "services.printing.enable = true;" }] }] } });
+  await sys.build(p.id);
+  await sys.approve(p.id);
+  assert.equal(readFileSync(join(dir, "builds"), "utf8").trim(), "x");
+});
+
 test("paths: inside the configuration, never a secret, never git's own", () => {
   assert.equal(safePath("/f", "./hosts/a.nix"), "hosts/a.nix");
   for (const bad of ["../etc/passwd", "/etc/passwd", "a/../../b", ".git/config", "secrets/wifi.age", "keys/host.key", ".env", "sops/x.yaml", "home/id_ed25519", ""]) {

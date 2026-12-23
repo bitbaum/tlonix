@@ -8,6 +8,15 @@
   <updated>2026-12-24T01:00:00Z</updated>
   <author><name>Tlonix</name><uri>https://tlonix.com/</uri></author>
   <entry>
+    <title>An update could be put back by a change of your own, repaired</title>
+    <link rel="alternate" type="text/html" href="https://tlonix.com/log.html#update-kept"/>
+    <id>https://tlonix.com/log.html#update-kept</id>
+    <published>2026-12-23T22:00:00Z</published>
+    <updated>2026-12-23T22:00:00Z</updated>
+    <content type="html">&lt;p&gt;On 23 December an update arrived while a change made through Virgil (a program to install) was waiting for its yes. Saying yes then brought the program, and put the system from before the update back. The updater believed all was current, so the update stayed away.&lt;/p&gt;
+        &lt;p&gt;Now Virgil looks before the switch: if the computer was updated meanwhile, he builds your change again on the new system first. And after every change of his, the updater looks again within the hour. Nothing to do on your side: the next update brings what was missed.&lt;/p&gt;</content>
+  </entry>
+  <entry>
     <title>A black screen after logging in, repaired</title>
     <link rel="alternate" type="text/html" href="https://tlonix.com/log.html#black-screen"/>
     <id>https://tlonix.com/log.html#black-screen</id>

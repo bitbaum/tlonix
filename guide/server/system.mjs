@@ -64,6 +64,8 @@ function exec(cmd, args, opts = {}) {
 
 const readOr = (f, fallback) => readFile(f, "utf8").catch((e) => (e.code === "ENOENT" ? fallback : Promise.reject(e)));
 
+const FORGET_BUILT = "rm -f /var/lib/tlonix/update/built 2>/dev/null || true";
+
 /**
  * The root-run part of an approval for a root-owned flake: check the staged
  * file is the one that was built and the original is unchanged, put it in
@@ -88,6 +90,9 @@ export const STAGED_SWITCH = [
   'each() { fn="$1"; shift; while [ $# -ge 4 ]; do "$fn" "$1" "$2" "$3" "$4"; shift 4; done; }',
   'check "$r1" "$s1" "$h1" "$w1"; each check "$@"',
   'put "$r1" "$s1" "$h1" "$w1"; each put "$@"',
+  // The hourly update builds again from what is written now, so what
+  // runs and what is described cannot stay apart.
+  FORGET_BUILT,
   'nix-env -p /nix/var/nix/profiles/system --set "$system"',
   'exec "$system/bin/switch-to-configuration" switch',
 ].join("\n");
@@ -443,38 +448,7 @@ export class SystemChanges {
     const out = join(this.workDir, `result-${id.slice(0, 8)}`);
     p.link = out;
     try {
-      await new Promise((resolve, reject) => {
-        // The out-link is a GC root: the approved path cannot be collected before the switch.
-        const ref = `${flake}#nixosConfigurations.${this.host}.config.system.build.toplevel`;
-        const child = spawn("nix", ["build", "--print-out-paths", "--out-link", out, ref, "--log-format", "bar-with-logs"], { cwd: this.workDir });
-        p.child = child;
-        let tail = "";
-        const onData = (b) => {
-          tail = (tail + b.toString()).slice(-4000);
-          const lines = tail.split(/[\r\n]/).map((l) => l.replace(/\x1b\[[0-9;]*[A-Za-z]/g, "").trim()).filter(Boolean);
-          const last = lines.at(-1);
-          if (last && last !== p.progress) {
-            p.progress = last.slice(0, 160);
-            this.emit(p);
-          }
-        };
-        child.stdout.on("data", onData);
-        child.stderr.on("data", onData);
-        child.on("error", reject);
-        child.on("close", (code) => {
-          p.child = null;
-          if (p.cancelled) reject(Object.assign(new Error("stopped"), { stopped: true }));
-          else if (code === 0) resolve();
-          else reject(new Error(tail.split("\n").filter((l) => /error/i.test(l)).slice(-4).join("\n") || `build failed (${code})`));
-        });
-      });
-      p.storePath = await readlink(out);
-      const diff = await exec("nix", ["store", "diff-closures", "/run/current-system", p.storePath]).catch(() => "");
-      p.closure = diff
-        .split("\n")
-        .map((l) => l.replace(/\x1b\[[0-9;]*m/g, "").trim())
-        .filter(Boolean)
-        .slice(0, 12);
+      await this.compile(p, flake);
       // Stopped in the moment between the build and this.
       if (p.cancelled) throw Object.assign(new Error("stopped"), { stopped: true });
       p.status = "built";
@@ -495,6 +469,51 @@ export class SystemChanges {
     return this.view(p);
   }
 
+  /**
+   * Build the system the files in `flake` describe, and remember which
+   * inputs (flake.lock) it was built on: the hourly update may move them
+   * while a built change waits for its yes.
+   */
+  async compile(p, flake) {
+    p.lock = await this.lockSum();
+    await new Promise((resolve, reject) => {
+      // The out-link is a GC root: the approved path cannot be collected before the switch.
+      const ref = `${flake}#nixosConfigurations.${this.host}.config.system.build.toplevel`;
+      const child = spawn("nix", ["build", "--print-out-paths", "--out-link", p.link, ref, "--log-format", "bar-with-logs"], { cwd: this.workDir });
+      p.child = child;
+      let tail = "";
+      const onData = (b) => {
+        tail = (tail + b.toString()).slice(-4000);
+        const lines = tail.split(/[\r\n]/).map((l) => l.replace(/\x1b\[[0-9;]*[A-Za-z]/g, "").trim()).filter(Boolean);
+        const last = lines.at(-1);
+        if (last && last !== p.progress) {
+          p.progress = last.slice(0, 160);
+          this.emit(p);
+        }
+      };
+      child.stdout.on("data", onData);
+      child.stderr.on("data", onData);
+      child.on("error", reject);
+      child.on("close", (code) => {
+        p.child = null;
+        if (p.cancelled) reject(Object.assign(new Error("stopped"), { stopped: true }));
+        else if (code === 0) resolve();
+        else reject(new Error(tail.split("\n").filter((l) => /error/i.test(l)).slice(-4).join("\n") || `build failed (${code})`));
+      });
+    });
+    p.storePath = await readlink(p.link);
+    const diff = await exec("nix", ["store", "diff-closures", "/run/current-system", p.storePath]).catch(() => "");
+    p.closure = diff
+      .split("\n")
+      .map((l) => l.replace(/\x1b\[[0-9;]*m/g, "").trim())
+      .filter(Boolean)
+      .slice(0, 12);
+  }
+
+  lockSum() {
+    return readOr(join(this.flakeDir, "flake.lock"), "").then(sha256);
+  }
+
   /** Undo the edit (in place) or drop the copy (staged). */
   async putBack(p) {
     if (p.inPlace) {
@@ -512,11 +531,29 @@ export class SystemChanges {
   async approve(id) {
     const p = this.get(id);
     if (p.status !== "built" || !p.storePath?.startsWith("/nix/store/")) throw new Error("build it first");
+    // The update came in while this waited: switching to what was built
+    // would put the older system back (seen 2026-12-23). Built again first.
+    if (p.lock !== (await this.lockSum())) {
+      p.status = "building";
+      p.progress = "This computer was updated meanwhile. Building your change on the new one…";
+      this.emit(p);
+      try {
+        if (p.stage) await cp(join(this.flakeDir, "flake.lock"), join(p.stage, "flake.lock"));
+        await this.compile(p, p.stage || this.flakeDir);
+      } catch (e) {
+        await this.putBack(p);
+        p.status = "failed";
+        p.progress = `The build failed, so nothing changed. ${e.message}`.slice(0, 600);
+        await rm(p.link, { force: true });
+        this.emit(p);
+        return this.view(p);
+      }
+    }
     p.status = "switching";
     p.progress = "Waiting for your password in the system dialog…";
     this.emit(p);
     const args = p.inPlace
-      ? ["/bin/sh", "-c", 'set -e; nix-env -p /nix/var/nix/profiles/system --set "$1"; exec "$1/bin/switch-to-configuration" switch', "switch", p.storePath]
+      ? ["/bin/sh", "-c", `set -e; ${FORGET_BUILT}; nix-env -p /nix/var/nix/profiles/system --set "$1"; exec "$1/bin/switch-to-configuration" switch`, "switch", p.storePath]
       : (() => {
           const quad = (f) => [f.rel, join(p.stage, f.rel), sha256(f.after), f.before === null ? "absent" : sha256(f.before)];
           const [first, ...rest] = p.files;
