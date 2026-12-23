@@ -7,6 +7,8 @@
 #   tlonix world list             the Worlds, and which one each desktop shows
 #   tlonix world set <World>      show a World (or next, today, none)
 #   tlonix virgil                 open Virgil, the guide
+#   tlonix code [helper]          your coding helper, in this folder
+#   tlonix shell plain|comfort    the terminal with nothing added, or with it
 #   tlonix doctor                 basic checks, each with ok, warn or FAIL
 #   tlonix help [command]         this help, or the help of one command
 #
@@ -80,6 +82,8 @@ Commands:
   generations   the earlier systems, and which one runs
   world         list the Worlds, or show one: tlonix world list | set <World>
   virgil        open Virgil, the guide (also Meta+Space)
+  code          your coding helper (Claude Code, Codex, ...) in this folder
+  shell         the terminal with nothing added, or with it: plain | comfort
   doctor        basic checks of this machine, each with ok, warn or FAIL
   help          this help
 
@@ -226,7 +230,7 @@ help_help() {
 Usage: tlonix help [command]
 
 Shows the help of tlonix, or of one command (status, update, rollback,
-generations, world, virgil, doctor).
+generations, world, virgil, code, shell, doctor).
 HELP
 }
 
@@ -495,6 +499,91 @@ cmd_virgil() {
   tlonix-guide open
 }
 
+# ── code ────────────────────────────────────────────────────────────────────
+# The helpers looked for, in this order, by the name of their command.
+code_helpers="claude codex opencode gemini aider goose"
+
+help_code() {
+  cat <<HELP
+Usage: tlonix code [helper] [-- arguments for it]
+       tlonix code --list
+
+Starts your coding helper in the folder you are in. With no name it is the
+one in TLONIX_CODE, or the first of these that is installed:
+
+  $code_helpers
+
+--list shows which are here. None of them is installed by Tlonix without
+your yes: ask Virgil for one by name, or add it to your configuration.
+HELP
+}
+
+cmd_code() {
+  local want="" h
+  while [ $# -gt 0 ]; do
+    case "$1" in
+      --list)
+        for h in $code_helpers; do
+          if have "$h"; then printf '  here   %s\n' "$h"; else printf '  -      %s\n' "$h"; fi
+        done
+        return 0
+        ;;
+      --) shift; break ;;
+      -*) if is_help "$1"; then help_code; return 0; fi; die "code: unknown option '$1'" ;;
+      *) [ -z "$want" ] || die "code takes one helper (arguments for it come after --)"; want=$1; shift ;;
+    esac
+  done
+  want=${want:-${TLONIX_CODE:-}}
+  if [ -n "$want" ]; then
+    have "$want" || die "'$want' is not installed (see: tlonix code --list)"
+    exec "$want" "$@"
+  fi
+  for h in $code_helpers; do
+    if have "$h"; then exec "$h" "$@"; fi
+  done
+  die "no coding helper is installed. Ask Virgil for one by name (Claude Code, Codex, ...), then: tlonix code"
+}
+
+# ── shell ───────────────────────────────────────────────────────────────────
+help_shell() {
+  cat <<'HELP'
+Usage: tlonix shell [plain | comfort | status]
+
+In a terminal Tlonix adds a few things to the shell: Ctrl+R searches
+everything you typed, Alt+C and z go to a folder by a few letters, and the
+prompt shows the folder, the branch and what is not saved.
+
+  plain     new terminals have none of it: the shell as it comes
+  comfort   new terminals have it again
+  status    which of the two it is (the default)
+
+It is your own choice, kept in ~/.config/tlonix/plain-shell; nobody else's
+terminal changes. One terminal only: TLONIX_PLAIN=1 bash
+HELP
+}
+
+cmd_shell() {
+  local mark="${XDG_CONFIG_HOME:-$HOME/.config}/tlonix/plain-shell"
+  case "${1:-status}" in
+    plain)
+      mkdir -p "$(dirname "$mark")"
+      : >"$mark"
+      echo "New terminals are plain from now on. (Back: tlonix shell comfort)"
+      ;;
+    comfort)
+      rm -f "$mark"
+      echo "New terminals have Tlonix's comfort again."
+      ;;
+    status)
+      if [ -e "$mark" ]; then echo "plain"; else echo "comfort"; fi
+      ;;
+    *)
+      if is_help "$1"; then help_shell; return 0; fi
+      die "shell: plain, comfort or status"
+      ;;
+  esac
+}
+
 # ── doctor ──────────────────────────────────────────────────────────────────
 fails=0
 ok() { printf '  ok    %s\n' "$*"; }
@@ -612,6 +701,8 @@ main() {
     generations) cmd_generations "$@" ;;
     world | worlds) cmd_world "$@" ;;
     virgil | guide) cmd_virgil "$@" ;;
+    code) cmd_code "$@" ;;
+    shell) cmd_shell "$@" ;;
     doctor) cmd_doctor "$@" ;;
     help)
       if [ $# -eq 0 ]; then
@@ -624,6 +715,8 @@ main() {
           generations) help_generations ;;
           world) help_world ;;
           virgil | guide) help_virgil ;;
+          code) help_code ;;
+          shell) help_shell ;;
           doctor) help_doctor ;;
           help) help_help ;;
           *) die "no command '$1' (see: tlonix help)" ;;

@@ -110,6 +110,8 @@ things a person does with the machine. Each level answers `--help`.
 | `tlonix world list` | the Worlds, and which one each desktop shows |
 | `tlonix world set <World>` | shows a World, or `next`, `today`, `none` |
 | `tlonix virgil` | opens Virgil, the guide (also Meta+Space) |
+| `tlonix code [helper]` | starts your coding helper (Claude Code, Codex, OpenCode, Gemini, Aider, Goose: the first that is installed, or the one in `TLONIX_CODE`) in the folder you are in; `--list` shows which are here |
+| `tlonix shell plain` | new terminals have nothing added (`comfort` gives it back); your own choice, nobody else's |
 | `tlonix doctor` | basic checks of this machine, each with ok, warn or FAIL |
 | `tlonix help [command]` | the help, or the help of one command |
 | `tlonix --version` | the version |
@@ -207,6 +209,7 @@ only.
 | `tlonix.guide.enable` | `tlonix.look.enable` | Virgil. `false` removes him: no service, no window, no shortcut. |
 | `tlonix.guide.standardApps` | `true` | bitbaum's own apps (Loki, OrangeCat, Heidi and the others) in each person's menu, once. Web apps: nothing is downloaded until one is opened; one that is removed stays removed. |
 | `tlonix.keys` | see `distro/keys/scheme.json` | The keys. One definition: Plasma shortcuts, the Meta+K sheet, and the manuals. `tlonix.keys.terminal = "Meta+Return";` rebinds; `null` unbinds. |
+| `tlonix.shell.comfort` | `true` | The terminal, for every terminal program: Ctrl+R searches everything typed, Alt+C and `z` go to a folder by a few letters, the prompt shows the folder, the branch and what is not saved, a project's tools appear in its folder (direnv). A person's `~/.bashrc` wins; `tlonix shell plain` is one person's own off. |
 | `tlonix.tiles.enable` | `false` | Tiles from the first login: windows find their own places. Off or on, Meta+Alt+T changes it, and a person's last choice stays. |
 | `tlonix.guide.shortcut` | `tlonix.keys.virgil` | The keys that open and close his window for typing. Same as `tlonix.keys.virgil`. |
 | `tlonix.guide.listenShortcut` | `tlonix.keys.virgilSpeak` | The keys that open Virgil already listening: hold them, talk, let go; or press them before and after. `null` in `tlonix.keys.virgilSpeak` for none. |
@@ -839,6 +842,7 @@ commands on the left are the ones to type on a machine that runs Tlonix; the
 | No Tlonix package installs into a folder that belongs to another package | `nix build github:bitbaum/tlonix#checks.x86_64-linux.own-folders && cat result` | `own-folders`, `desktop` |
 | Virgil runs as each person, opens once by himself, shows on Meta+Space (Toggle on D-Bus); a setting is tried live, undone exactly, kept in `~/.config/tlonix/settings.json` and listed in Recently | `systemctl --user status tlonix-guide`, `tlonix-guide try animationSpeed 0.5`, `tlonix-guide undo` | `becomes`, `desktop` |
 | The desktop starts six times in a row and never crashes; broken on purpose, a plain one starts in its place, says so, and leaves the panels alone | `systemctl --user status tlonix-desktop-rescue` | `desktop`, `becomes`, `image` |
+| The terminal: history search, folders by a few letters and the prompt are there in a real interactive shell; a person's own settings win; plain means none of it | `tlonix shell status` | `shell` |
 | Tiles: two windows share the screen, swap places by keyboard, and are free again | `tlonix-tiles status` | `desktop` |
 | The keys have one definition, no duplicate, and no unintended Plasma clash; Meta+Return opens the terminal and Meta+K opens the sheet with Virgil stopped, and Ctrl+. does not start him | `tlonix-keys list` | `keys`, `desktop` |
 | Virgil changes a real sound output and the power mode and puts them back; a resolution nobody keeps goes back by itself after 15 seconds, one confirmed stays | `tlonix-guide try resolution 1024x768`, `tlonix-guide confirm` | `desktop` |
@@ -995,6 +999,8 @@ distro/worlds/            the Worlds and the sky's own shader: a copy of the
                           sync.sh and never edited here
 distro/pkgs/cli/          the `tlonix` command: one command for the machine,
                         with --help on every level
+distro/pkgs/shell/        what the shell in a terminal gets: history search,
+                          folders by a few letters, the prompt
 distro/pkgs/look/         the colour schemes (generated from Breeze by
                           make-schemes.py, contrast checked), tlonix-look.py,
                           and the script Plasma runs once per person

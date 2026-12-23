@@ -81,6 +81,14 @@
       # A desktop that cannot start, to see the plain one come in its place.
       environment.etc."tlonix-test/broken.conf".text = "[Service]\nExecStartPre=/run/current-system/sw/bin/false\n";
 
+      # What an interactive shell has, said in words a test can read.
+      environment.etc."tlonix-test/shell.sh".text = ''
+        echo "z=$(type -t z)"
+        echo "direnv=$(type -t _direnv_hook)"
+        echo "prompt=$STARSHIP_CONFIG"
+        bind -X
+      '';
+
       environment.etc."tlonix-test/windows.sh".text = ''
         cat >"$XDG_RUNTIME_DIR/windows.js" <<JS
         for (const w of workspace.stackingOrder) if (w.normalWindow && !w.minimized && w.resourceClass.length) { // (not the gold line, which KWin counts too)
@@ -979,6 +987,15 @@
               print(f"the login part did not go through: {problem}")
               print(machine.succeed("journalctl -b --no-pager | grep -i 'sddm' | tail -40 | cut -c1-260 || true"))
               machine.screenshot("login-did-not-go-through")
+
+      with subtest("a terminal's shell has the history search, z, the prompt and direnv; plain has none"):
+          said = machine.succeed("${asAlice "bash -i /etc/tlonix-test/shell.sh 2>/dev/null"}")
+          assert "z=function" in said and "__fzf_history__" in said and "share/tlonix/starship.toml" in said and "direnv=function" in said, said
+          machine.succeed("${asAlice "tlonix shell plain"}")
+          said = machine.succeed("${asAlice "bash -i /etc/tlonix-test/shell.sh 2>/dev/null"}")
+          assert "z=function" not in said and "__fzf_history__" not in said and "starship" not in said, said
+          machine.succeed("${asAlice "tlonix shell comfort"}")
+          assert "z=function" in machine.succeed("${asAlice "bash -i /etc/tlonix-test/shell.sh 2>/dev/null"}")
 
       with subtest("the desktop starts six times in a row and stays up each time"):
           # What depends on which part answers first goes well once and badly

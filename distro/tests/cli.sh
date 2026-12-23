@@ -186,6 +186,37 @@ rm -f "$work/log"
 expect "virgil" 0 "" -- "$tlonix" virgil
 if grep -qx "tlonix-guide open" "$work/log" 2>/dev/null; then pass "virgil runs tlonix-guide open"; else fail "virgil ran: $(cat "$work/log" 2>/dev/null)"; fi
 
+# code: the person's coding helper, in the folder they are in.
+expect "code --help" 0 "Usage: tlonix code" -- "$tlonix" code --help
+expect "code: none installed says how to get one" 1 "no coding helper is installed" -- "$tlonix" code
+expect "code --list: none here" 0 "  -      claude" -- "$tlonix" code --list
+for h in codex claude; do
+  printf '#!/bin/sh\necho "%s in $PWD: $*" >>"%s/log"\n' "$h" "$work" >"$work/bin/$h"
+  chmod +x "$work/bin/$h"
+done
+rm -f "$work/log"
+(cd "$work/flake" && "$tlonix" code </dev/null >/dev/null 2>&1)
+if grep -qx "claude in $work/flake: " "$work/log"; then pass "code starts the first helper that is here, in this folder"; else fail "code ran: $(cat "$work/log" 2>/dev/null)"; fi
+rm -f "$work/log"
+"$tlonix" code codex -- --resume </dev/null >/dev/null 2>&1
+if grep -q "^codex in .*: --resume$" "$work/log"; then pass "code <helper> -- passes the rest on"; else fail "code codex ran: $(cat "$work/log" 2>/dev/null)"; fi
+rm -f "$work/log"
+TLONIX_CODE=codex "$tlonix" code </dev/null >/dev/null 2>&1
+if grep -q "^codex in " "$work/log"; then pass "code: TLONIX_CODE names the helper"; else fail "TLONIX_CODE ran: $(cat "$work/log" 2>/dev/null)"; fi
+expect "code --list: what is here" 0 "  here   claude" -- "$tlonix" code --list
+expect "code: a helper that is not installed" 1 "'aider' is not installed" -- "$tlonix" code aider
+rm -f "$work/bin/codex" "$work/bin/claude"
+
+# shell: plain or comfort is the person's own mark.
+expect "shell --help" 0 "Usage: tlonix shell" -- "$tlonix" shell --help
+expect "shell: comfort until told" 0 "comfort" -- "$tlonix" shell
+expect "shell plain" 0 "plain from now on" -- "$tlonix" shell plain
+if [ -e "$HOME/.config/tlonix/plain-shell" ]; then pass "shell plain leaves its mark"; else fail "no mark in $HOME/.config/tlonix"; fi
+expect "shell status: plain" 0 "plain" -- "$tlonix" shell status
+expect "shell comfort" 0 "comfort again" -- "$tlonix" shell comfort
+if [ ! -e "$HOME/.config/tlonix/plain-shell" ]; then pass "shell comfort takes the mark away"; else fail "the mark is still there"; fi
+expect "shell: anything else is refused" 1 "plain, comfort or status" -- "$tlonix" shell loud
+
 # ── doctor ──────────────────────────────────────────────────────────────────
 expect "doctor: Tlonix" 0 "ok    this is Tlonix" -- "$tlonix" doctor
 expect "doctor: the flake" 0 "ok    the machine's flake: $work/flake#tlonix" -- "$tlonix" doctor

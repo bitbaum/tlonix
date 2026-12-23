@@ -116,7 +116,6 @@ let
       [
         pkgs.kitty
         pkgs.zellij
-        pkgs.starship
       ]
     else if cfg.terminal == "ghostty" then
       [
@@ -183,6 +182,9 @@ let
   # tlonix: one command for the machine (status, update, rollback, generations,
   # the Worlds, Virgil, doctor), with --help on every level.
   cli = pkgs.callPackage ../pkgs/cli { };
+
+  # What the shell in a terminal gets (tlonix.shell.comfort).
+  shell = pkgs.callPackage ../pkgs/shell { };
 
   # Plasma's programs under names that say what they are ("Files", not
   # "Dolphin"), and what nobody asked for by name out of the menu: a second
@@ -356,10 +358,24 @@ in
       defaultText = lib.literalExpression ''"kitty-zellij" (or whatever Virgil wrote to tlonix.json)'';
       description = ''
         The terminal pinned to the Tlonix dock and set as the desktop default.
-        "kitty-zellij" installs Kitty, Zellij, and Starship with Tlonix dark
+        "kitty-zellij" installs Kitty and Zellij with Tlonix dark
         moon-gold defaults under /etc/xdg (override in ~/.config). Switch to
         "ghostty", "alacritty", "wezterm", or "konsole" in one line or by
         asking Virgil.
+      '';
+    };
+
+    shell.comfort = lib.mkOption {
+      type = lib.types.bool;
+      default = true;
+      description = ''
+        What a builder reaches for in a terminal, already there in every
+        one of them: Ctrl+R searches everything ever typed, Alt+C and `z`
+        go to a folder by a few letters, the prompt shows the folder, the
+        branch and what is not saved, and a project's own tools appear on
+        entering its folder (direnv). It adds and takes nothing away; a
+        person's own ~/.bashrc is read after it and wins. One person has
+        none of it with `tlonix shell plain`; false leaves it out for all.
       '';
     };
 
@@ -744,6 +760,14 @@ in
         boot.loader.grub.configurationLimit = lib.mkDefault 15;
 
         environment.systemPackages = [ cli ];
+
+        # The terminal: read by every interactive bash, before ~/.bashrc.
+        programs.bash.interactiveShellInit = lib.mkIf cfg.shell.comfort ''
+          . ${shell}/share/tlonix/shell.bash
+        '';
+        # A project's own tools on entering its folder (and nix-direnv, so
+        # a flake's shell is kept and not built again at every `cd`).
+        programs.direnv.enable = lib.mkIf cfg.shell.comfort (lib.mkDefault true);
 
         # Where the machine's flake is, for `tlonix update` and `tlonix status`:
         # the same folder and configuration the automatic updates use.
