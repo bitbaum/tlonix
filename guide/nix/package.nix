@@ -115,7 +115,7 @@ buildNpmPackage {
   version = "0.1.0";
   inherit src nodejs;
 
-  npmDepsHash = "sha256-caHd/WpZLOUndmeyBIi92mwWy9+wsRa0Lt87UD0Ws6s=";
+  npmDepsHash = "sha256-QssNw5L/EtX+EooMkQeh37XFG/mId8W12h+VtF3qbjY=";
 
   nativeBuildInputs = [ makeWrapper ];
 
