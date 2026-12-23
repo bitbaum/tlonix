@@ -766,6 +766,51 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://tlonix.com/spiral.html"/>
   </url>
   <url>
+    <loc>https://tlonix.com/start.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://tlonix.com/start.html"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://tlonix.com/de/start.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://tlonix.com/fr/start.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://tlonix.com/es/start.html"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://tlonix.com/pt-BR/start.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tlonix.com/start.html"/>
+  </url>
+  <url>
+    <loc>https://tlonix.com/de/start.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://tlonix.com/start.html"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://tlonix.com/de/start.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://tlonix.com/fr/start.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://tlonix.com/es/start.html"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://tlonix.com/pt-BR/start.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tlonix.com/start.html"/>
+  </url>
+  <url>
+    <loc>https://tlonix.com/fr/start.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://tlonix.com/start.html"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://tlonix.com/de/start.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://tlonix.com/fr/start.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://tlonix.com/es/start.html"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://tlonix.com/pt-BR/start.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tlonix.com/start.html"/>
+  </url>
+  <url>
+    <loc>https://tlonix.com/es/start.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://tlonix.com/start.html"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://tlonix.com/de/start.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://tlonix.com/fr/start.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://tlonix.com/es/start.html"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://tlonix.com/pt-BR/start.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tlonix.com/start.html"/>
+  </url>
+  <url>
+    <loc>https://tlonix.com/pt-BR/start.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://tlonix.com/start.html"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://tlonix.com/de/start.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://tlonix.com/fr/start.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://tlonix.com/es/start.html"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://tlonix.com/pt-BR/start.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tlonix.com/start.html"/>
+  </url>
+  <url>
     <loc>https://tlonix.com/tech-energy.html</loc>
     <xhtml:link rel="alternate" hreflang="en" href="https://tlonix.com/tech-energy.html"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://tlonix.com/de/tech-energy.html"/>

@@ -89,7 +89,7 @@
 
 <section id="install" data-index="Instalar" aria-labelledby="install-title">
   <h2 id="install-title"><span class="n">01 · <span class="st st-today">funciona hoje, no NixOS</span></span>Instalar o Tlonix 0.1</h2>
-  <p class="lead">A primeira versão que qualquer pessoa pode instalar. É um visual, uma base e o Virgil, o guia, sobre o NixOS: ainda não há imagem de instalação. A página passo a passo é <a href="pt-BR/install.html">Instalar</a>.</p>
+  <p class="lead">A primeira versão que qualquer pessoa pode instalar. É um visual, uma base e o Virgil, o guia, sobre o NixOS. Há também uma imagem de instalação em prévia, <span data-os></span> 0.2.0-preview, testada até agora só em máquinas virtuais, ainda não em um computador real. A página passo a passo é <a href="pt-BR/install.html">Instalar</a>; o caminho curto é <a href="pt-BR/start.html">Primeiros passos</a>.</p>
   <h3>No NixOS</h3>
   <p>Instale o NixOS 26.11 a partir da <a href="https://nixos.org/download/">imagem oficial</a> e então:</p>
 <pre><span class="p">$ </span>cd /etc/nixos
@@ -383,7 +383,7 @@ nix.extraOptions = "builders-use-substitutes = true";</pre>
   <div class="faq">
       <div>
         <details><summary>Eu preciso saber Nix?</summary>
-          <div><p>Para usar, não. Para instalar a versão 0.1, só três comandos no NixOS, copiados de <a href="pt-BR/install.html">Instalar</a>; enquanto a imagem de instalação não existir, a porta de entrada é o NixOS. O guia está sendo construído justamente para que ninguém precise aprender Nix para mudar o próprio computador.</p></div></details>
+          <div><p>Para usar, não. Para instalar a versão 0.1, só três comandos no NixOS, copiados de <a href="pt-BR/install.html">Instalar</a>. Para um computador vazio, há a imagem de instalação em prévia, 0.2.0-preview, testada até agora só em máquinas virtuais (<a href="pt-BR/start.html">Primeiros passos</a>). O guia está sendo construído justamente para que ninguém precise aprender Nix para mudar o próprio computador.</p></div></details>
         <details><summary>Qual a diferença em relação ao NixOS puro?</summary>
           <div><p>O NixOS é a base e não entrega nada pronto: você escreve tudo sozinho. Isto é um sistema pronto e com opinião própria por cima dele: área de trabalho, visual, aplicativos, agentes e IA local já decididos, com o guia e a reencarnação a caminho. Você continua podendo ler e mudar cada linha.</p></div></details>
         <details><summary>E em relação ao Omarchy?</summary>
@@ -397,7 +397,7 @@ nix.extraOptions = "builders-use-substitutes = true";</pre>
         <details><summary>Em que hardware ele roda?</summary>
           <div><p>A máquina de referência é um Dell Latitude 5420. O alvo são laptops x86-64 comuns; ainda não existe uma lista de modelos testados, e não vamos publicar uma até que cada item tenha sido conferido. O <a href="https://github.com/NixOS/nixos-hardware">nixos-hardware</a> traz perfis ajustados para muitos modelos.</p></div></details>
         <details><summary>Quando eu posso instalar?</summary>
-          <div><p>Agora, no NixOS: <a href="pt-BR/install.html">versão 0.1</a> <span class="st st-today">funciona hoje</span>. Uma imagem de instalação para um computador vazio está <span class="st st-plan">planejada</span>, ainda sem data. Para saber quando estiver pronta, acompanhe o <a href="https://github.com/bitbaum/tlonix">repositório</a>.</p></div></details>
+          <div><p>Agora, no NixOS: <a href="pt-BR/install.html">versão 0.1</a> <span class="st st-today">funciona hoje</span>. Para um computador vazio, há a imagem de instalação em prévia, 0.2.0-preview <span class="st st-dev">prévia</span>, testada até agora só em máquinas virtuais e ainda não em um computador real: <a href="pt-BR/start.html">Primeiros passos</a>.</p></div></details>
         </div>
       <div>
         <details><summary>Que IA ele usa? Ele envia os meus dados para algum lugar?</summary>
