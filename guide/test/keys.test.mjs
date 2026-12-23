@@ -2,7 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { EventEmitter } from "node:events";
-import { HoldOrTap, KEYS, keyNow, keysNow, known, openKey, ours } from "../server/keys.mjs";
+import { heldBySystem, HoldOrTap, KEYS, keyNow, keysNow, known, openKey, ours } from "../server/keys.mjs";
 
 test("held: talk and let go. Tapped: tap again. A key that repeats is one press", () => {
   let t = 0;
@@ -44,18 +44,25 @@ test("the page shows the key a person changed, and leaves out one they took away
 test("one list: on Tlonix the keys are Plasma's own, elsewhere Virgil registers them", async () => {
   const keys = [...Object.values(KEYS.actions), ...KEYS.kept].map((k) => k.key);
   assert.equal(new Set(keys).size, keys.length);
-  assert.deepEqual(ours(true), []);
-  assert.deepEqual(ours(false).map((k) => k.id), ["sheet", "terminal", "browser", "files", "music", "settings"]);
-  assert.ok(!JSON.stringify(ours(false)).includes("'"), "the list goes into a script between single quotes");
-  assert.deepEqual(known("virgilSpeak", KEYS.actions.virgilSpeak, true), ["kwin", "Tlonix Guide (Speak)"]);
-  assert.deepEqual(known("virgil", KEYS.actions.virgil, true), ["services", "tlonix-virgil.desktop", "_launch"]);
-  assert.deepEqual(known("virgil", KEYS.actions.virgil, false), ["kwin", "Tlonix Guide"]);
+  const none = heldBySystem({}, "/nonexistent");
+  const all = heldBySystem({ TLONIX_GUIDE_SHORTCUTS: "declarative" }, "/nonexistent");
+  // Tlonix, with Virgil from Home Manager: the apps' keys are there, his are not.
+  const mixed = heldBySystem({}, "/");
+  assert.deepEqual(ours(mixed), []);
+  assert.deepEqual(known("virgil", KEYS.actions.virgil, mixed), ["kwin", "Tlonix Guide"]);
+  assert.deepEqual(known("terminal", KEYS.actions.terminal, mixed), ["services", "tlonix-terminal-key.desktop", "_launch"]);
+  assert.deepEqual(ours(all), []);
+  assert.deepEqual(ours(none).map((k) => k.id), ["sheet", "terminal", "browser", "files", "music", "settings"]);
+  assert.ok(!JSON.stringify(ours(none)).includes("'"), "the list goes into a script between single quotes");
+  assert.deepEqual(known("virgilSpeak", KEYS.actions.virgilSpeak, all), ["kwin", "Tlonix Guide (Speak)"]);
+  assert.deepEqual(known("virgil", KEYS.actions.virgil, all), ["services", "tlonix-virgil.desktop", "_launch"]);
+  assert.deepEqual(known("virgil", KEYS.actions.virgil, none), ["kwin", "Tlonix Guide"]);
   const shown = await keysNow({ file: "/nonexistent", chosen: { virgil: "Meta+J" } });
   assert.equal(shown[0].keys[0].key, "Meta+J");
   assert.ok(shown.find((g) => g.name === "Windows").keys.length > 5);
   // The tiles are a part of Tlonix: elsewhere their keys would do nothing.
   assert.ok(!JSON.stringify(shown).includes("Tiles"));
-  const there = await keysNow({ file: "/nonexistent", declarative: true });
+  const there = await keysNow({ file: "/nonexistent", held: { virgil: true, apps: true } });
   assert.ok(there.find((g) => g.name === "Tiles").keys.some((k) => k.key === "Meta+Alt+N"));
   assert.ok(there.find((g) => g.name === "Windows").keys.some((k) => k.key === "Meta+Alt+T"));
 });

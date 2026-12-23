@@ -49,7 +49,7 @@ import { fileURLToPath } from "node:url";
 import dbusPkg from "dbus-next";
 import { loadCatalogue, publicView, say } from "./catalogue.mjs";
 import { asVirgil, call, hearSignal, sessionBus } from "./dbus.mjs";
-import { HoldOrTap, keysNow, openKey, ours } from "./keys.mjs";
+import { heldBySystem, HoldOrTap, keysNow, openKey, ours } from "./keys.mjs";
 import { makeServer, multipartPart, readBody, readJson, sse } from "./http.mjs";
 import { detectOpenAiEnv } from "./model/openai-compat.mjs";
 import { makeProvider } from "./model/provider.mjs";
@@ -328,8 +328,7 @@ async function serve() {
   }
   const speakKey = new HoldOrTap({ press: () => void listen().catch((e) => log(e.message)), release: () => events.emit("released", {}) });
 
-  // Tlonix has made the keys Plasma's own shortcuts (distro/pkgs/keys).
-  const declarative = env.TLONIX_GUIDE_SHORTCUTS === "declarative";
+  const held = heldBySystem(env);
 
   /** A key of the list. One that cannot be done says why, never nothing. */
   async function key(id) {
@@ -353,8 +352,8 @@ async function serve() {
       .replaceAll("@@SHORTCUT@@", primaryShortcut)
       .replaceAll("@@ALT_SHORTCUT@@", altShortcut)
       .replaceAll("@@LISTEN_SHORTCUT@@", listenShortcut)
-      .replaceAll("@@SHORTCUTS@@", declarative ? "declarative" : "kwin")
-      .replaceAll("@@KEYS@@", JSON.stringify(ours(declarative)));
+      .replaceAll("@@SHORTCUTS@@", held.virgil ? "declarative" : "kwin")
+      .replaceAll("@@KEYS@@", JSON.stringify(ours(held)));
     const file = join(runtimeDir, "kwin-guide.js");
     await writeFile(file, src);
     const S = ["org.kde.KWin", "/Scripting", "org.kde.kwin.Scripting"];
@@ -569,7 +568,7 @@ async function serve() {
       const { open, mode } = await readJson(req);
       return toggle(Boolean(open), mode === "app" ? "app" : "popup");
     },
-    "GET /api/keys": async () => ({ groups: await keysNow({ declarative, chosen: { virgil: env.TLONIX_GUIDE_SHORTCUT, virgilSpeak: env.TLONIX_GUIDE_LISTEN_SHORTCUT } }) }),
+    "GET /api/keys": async () => ({ groups: await keysNow({ held, chosen: { virgil: env.TLONIX_GUIDE_SHORTCUT, virgilSpeak: env.TLONIX_GUIDE_LISTEN_SHORTCUT } }) }),
     "POST /api/keys": () => key("sheet"),
     "POST /api/listen": () => listen(),
     "POST /api/listen/taken": () => {
