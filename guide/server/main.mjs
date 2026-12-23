@@ -35,7 +35,7 @@
 import { EventEmitter } from "node:events";
 import { randomBytes } from "node:crypto";
 import { spawn } from "node:child_process";
-import { chmod, mkdir, readFile, realpath, rm, writeFile } from "node:fs/promises";
+import { access, chmod, mkdir, readFile, realpath, rm, writeFile } from "node:fs/promises";
 import { request } from "node:http";
 import { homedir } from "node:os";
 import { dirname, join } from "node:path";
@@ -51,7 +51,7 @@ import { systemStatus } from "./inspect.mjs";
 import { appOffer, offerSource, updateSource } from "./offers.mjs";
 import { isAppName, searchApps, shelves, withChoices } from "./apps.mjs";
 import { addedWebApps, addStandardApps, addWebApp, openWebApp, removeWebApp } from "./webapps.mjs";
-import { openScreen } from "./screens.mjs";
+import { openPage, openScreen } from "./screens.mjs";
 import { applyMood, loadMoods, publicMoods } from "./moods.mjs";
 import { match } from "../shared/match.mjs";
 import { getWish, openWish } from "../shared/play.mjs";
@@ -728,6 +728,16 @@ async function serve() {
       const p = await system.propose({ kind: b.kind, value: b.value }, "window");
       system.build(p.id).catch((e) => log(`build: ${e.message}`));
       return p;
+    },
+    // Printing: the printers' page when this computer may look for them, else the question.
+    "POST /api/printing": async () => {
+      if (await access("/run/cups/cups.sock").then(() => true, () => false)) {
+        await openPage("kcm_printer_manager");
+        return { opened: "Printers" };
+      }
+      const p = await system.propose({ kind: "printing", value: "on" }, "window");
+      system.build(p.id).catch((e) => log(`build: ${e.message}`));
+      return { proposal: p };
     },
     "POST /api/system/approve": async (req) => {
       const { id } = await readJson(req);

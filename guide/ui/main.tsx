@@ -13,7 +13,7 @@ import "@bitbaum/chatkit/styles.css";
 import "./styles.css";
 import { confident, direction, match, normalise, typedNumber } from "../shared/match.mjs";
 import { confidentMood, LEVEL_STEP, matchMoods } from "../shared/moods.mjs";
-import { getWish, haltWish, makeWish, openWish, playWish } from "../shared/play.mjs";
+import { getWish, haltWish, makeWish, openWish, playWish, printWish } from "../shared/play.mjs";
 import { api, stream, transcribe } from "./api";
 import { startListen, type ListenHandle } from "./listen";
 import { Desks } from "./desks";
@@ -429,6 +429,17 @@ function App() {
     }
   }, []);
 
+  const printing = useCallback(async () => {
+    setNote(null);
+    try {
+      const r = await api<{ opened?: string; proposal?: Proposal }>("/api/printing", {});
+      if (r.proposal) setProposals((x) => ({ ...x, [r.proposal!.id]: r.proposal! }));
+      else setNote("This computer can find printers. Their page in System Settings is open.");
+    } catch (e) {
+      setNote((e as Error).message);
+    }
+  }, []);
+
   const used = useCallback(() => {
     if (!fresh) return;
     setFresh(false);
@@ -595,6 +606,9 @@ function App() {
       if (/^(the |my )?(desktop|desktop (style|layout)|layout)$/i.test(t)) return void setPanel("desktop");
       if (/^(the |my |more |get |show (me )?)?(apps?|programs?|software|app ?store)$/i.test(t)) return void setPanel("apps");
       if (/^(recent(ly)?|history|what (did i|have i) (change|keep|kept)d?)\??$/i.test(t)) return void setPanel("recent");
+      // "Print", "set up a printer": asked once, since finding printers speaks
+      // on the network; when that was allowed, the printers' own page opens.
+      if (printWish(t)) return void printing();
       // "Get Telegram": an app Virgil knows needs no model; the ways to have it
       // are shown as if its name had been typed. Any other name is a wish.
       const get = getWish(t);

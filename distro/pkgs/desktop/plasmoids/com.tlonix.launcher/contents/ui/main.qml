@@ -56,6 +56,12 @@ PlasmoidItem {
                   "calculator", "unitconverter", "krunner_sessions", "krunner_powerdevil"]
         favoritesModel: root.programs.favoritesModel
     }
+    // What was open last, on the first page. Kept by Plasma on this computer
+    // only; System Settings, "Recent Files", stops or forgets it.
+    readonly property Kicker.RecentUsageModel lately: Kicker.RecentUsageModel {
+        shownItems: Kicker.RecentUsageModel.OnlyDocs
+        ordering: 0 // the last one first
+    }
     readonly property Kicker.SystemModel endings: Kicker.SystemModel {
         favoritesModel: root.programs.systemFavoritesModel
     }

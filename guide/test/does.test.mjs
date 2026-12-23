@@ -6,7 +6,7 @@ import { mkdtemp, stat, readdir } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { PassThrough } from "node:stream";
-import { getWish, haltWish, openWish, playWish } from "../shared/play.mjs";
+import { getWish, haltWish, makeWish, openWish, playWish, printWish } from "../shared/play.mjs";
 import { Radio, rank } from "../server/radio.mjs";
 import { findToOpen, openThing } from "../server/open.mjs";
 import { before, Chats } from "../server/chats.mjs";
@@ -27,6 +27,10 @@ test("the words", () => {
   assert.equal(getWish("Get Telegram"), "Telegram");
   assert.equal(getWish("can you install the Signal app please?"), "Signal");
   assert.equal(getWish("together"), null);
+  for (const yes of ["print", "Set up a printer", "how do I print?", "add my printer", "printers", "Drucker", "imprimante", "I want to print something"]) assert.ok(printWish(yes), yes);
+  for (const no of ["printer paper", "print size", "blueprint", "a printing press wallpaper", "get Telegram", "make a print", "make me a sad piece"]) assert.ok(!printWish(no), no);
+  // A print is not a piece of music, whichever is asked first.
+  for (const t of ["make a print", "print something", "print", "make me a print"]) assert.equal(makeWish(t), null, t);
 });
 
 const station = (name, tags, votes) => ({ stationuuid: name, name, tags, votes, clickcount: votes, url_resolved: "https://x/" + name, bitrate: 128 });
