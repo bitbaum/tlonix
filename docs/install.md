@@ -286,8 +286,8 @@ All of these are optional, and each has a commented line in `flake.nix`.
 
 Press **Meta+Space** (the Windows key and the space bar) on the Tlonix
 desktop. A small window opens. Hold **Meta+Alt+Space** and
-talk; let go, and he does what you said (or press it once before and once
-after). **Meta+K** shows every key; the list is in
+talk; let go, and he does what you said (or tap it and talk: he notices when
+you stop). **Meta+K** shows every key; the list is in
 [`distro/keys/KEYS.md`](../distro/keys/KEYS.md). Type or say what you want, or touch one of
 the settings it shows: the change happens at once, so you see it before you
 decide. **Keep** writes it down, and so does closing the window; **Undo**

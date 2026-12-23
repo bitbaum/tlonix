@@ -88,8 +88,8 @@ export async function openKey(id, { apps = menuApps, start, query = ask } = {}) 
  * say so, until it has been quiet for a second).
  */
 export class HoldOrTap {
-  constructor({ press, release, now = Date.now, hold = 500 }) {
-    Object.assign(this, { press, release, now, hold, down: false, first: 0, last: 0 });
+  constructor({ press, release, tap = () => {}, now = Date.now, hold = 500 }) {
+    Object.assign(this, { press, release, tap, now, hold, down: false, first: 0, last: 0 });
   }
   pressed() {
     const t = this.now();
@@ -104,5 +104,6 @@ export class HoldOrTap {
     if (!this.down) return;
     this.down = false;
     if (this.now() - this.first >= this.hold) this.release();
+    else this.tap();
   }
 }

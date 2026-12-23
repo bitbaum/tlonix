@@ -7,7 +7,7 @@ import { heldBySystem, HoldOrTap, KEYS, keyNow, keysNow, known, openKey, ours } 
 test("held: talk and let go. Tapped: tap again. A key that repeats is one press", () => {
   let t = 0;
   const did = [];
-  const k = new HoldOrTap({ press: () => did.push("press"), release: () => did.push("release"), now: () => t });
+  const k = new HoldOrTap({ press: () => did.push("press"), release: () => did.push("release"), tap: () => did.push("tap"), now: () => t });
   k.pressed();
   for (t = 400; t < 3000; t += 40) k.pressed(); // the keyboard repeating
   k.released();
@@ -21,7 +21,7 @@ test("held: talk and let go. Tapped: tap again. A key that repeats is one press"
   k.pressed();
   t += 90;
   k.released();
-  assert.deepEqual(did, ["press", "press"]);
+  assert.deepEqual(did, ["press", "tap", "press", "tap"]);
   // A desktop that never says a key was let go: the next press still counts.
   did.length = 0;
   t += 5000;

@@ -136,6 +136,8 @@ const MARK = "M3.000 50.000a47.000 47.000 0 1 0 94.000 0a47.000 47.000 0 1 0 -94
 const STAR = "M66.51 46.64 C68.20 53.43 68.20 53.43 74.99 55.13 C68.20 56.83 68.20 56.83 66.51 63.62 C64.81 56.83 64.81 56.83 58.02 55.13 C64.81 53.43 64.81 53.43 66.51 46.64Z";
 // A conversation left alone this long starts fresh the next time.
 const FORGET_AFTER = 30 * 60 * 1000;
+// Quiet for this long after speaking means the person is done.
+const DONE_AFTER_MS = 2000;
 
 function App() {
   const [settings, setSettings] = useState<Setting[]>([]);
@@ -154,6 +156,7 @@ function App() {
   const [listenKeys, setListenKeys] = useState("");
   const [pressed, setPressed] = useState(0); // the speaking shortcut, each press
   const [released, setReleased] = useState(0); // and each time it was held and let go
+  const [tapped, setTapped] = useState(false); // or only tapped: the take ends when the talking does
   const undoLast = useRef<() => void>(() => {});
   const cancelTake = useRef<() => boolean>(() => false);
   const [fresh, setFresh] = useState(false);
@@ -326,6 +329,7 @@ function App() {
             else if (ev === "speech") setSpeech(data);
             else if (ev === "listen") takePress();
             else if (ev === "released") setReleased((n) => n + 1);
+            else if (ev === "tapped") setTapped(true);
             else if (ev === "show") show(String(data.id));
             else if (ev === "said")
               api<{ text: string }>("/api/said", {})
@@ -384,8 +388,12 @@ function App() {
   // The shortcut was pressed: taken from the service once, so that a press
   // told twice (a window just starting, and its events) counts once.
   function takePress() {
-    api<{ listen: boolean }>("/api/listen/taken", {})
-      .then((r) => r.listen && setPressed((n) => n + 1))
+    api<{ listen: boolean; tapped?: boolean }>("/api/listen/taken", {})
+      .then((r) => {
+        if (!r.listen) return;
+        if (r.tapped) setTapped(true); // told before this window was there
+        setPressed((n) => n + 1);
+      })
       .catch(() => {});
   }
 
@@ -624,7 +632,8 @@ function App() {
 
   // Speaking with the keys: one press listens, the next one is "I am done",
   // and what was said is done without touching anything else.
-  const take = useDictation({ onText: (t) => void onSend(t), prefer: "server", transcribe, showServerDetail: true });
+  // Held down, a pause is only a pause; tapped, it means "I am done".
+  const take = useDictation({ onText: (t) => void onSend(t), prefer: "server", transcribe, showServerDetail: true, endAfterPauseMs: tapped ? DONE_AFTER_MS : null });
   const listening = take.status === "listening";
   cancelTake.current = () => {
     if (take.status === "idle") return false;
@@ -646,6 +655,11 @@ function App() {
     api("/api/speech/warm", {}).catch(() => {});
     take.start();
   }, [pressed, speech, listening, take]);
+  // The next press may be a hold again.
+  const busyTaking = take.status !== "idle";
+  useEffect(() => {
+    if (busyTaking) return () => setTapped(false);
+  }, [busyTaking]);
   // Held and let go: done, as soon as the microphone was really open.
   useEffect(() => {
     if (!listening || letGo.current === released) return;
@@ -765,7 +779,7 @@ function App() {
       // shrinks them; the service passes them to whichever model answers.
       attach={{ maxFiles: 4, maxImageEdge: 1568 }}
       attachmentOnlyText="Look at what I attached."
-      voice={{ transcribe, showServerDetail: true }}
+      voice={{ transcribe, showServerDetail: true, endAfterPauseMs: DONE_AFTER_MS }}
     />
   );
 
@@ -849,7 +863,7 @@ function App() {
               <div className="g-take">
                 <p className={listening ? "listening" : undefined}>
                   {listening ? "Listening." : take.status === "transcribing" ? "Writing it down." : take.problem === "mic" ? "The microphone did not answer. Is one connected, and allowed?" : take.problem === "silence" ? "Nothing was heard." : take.problemDetail || "That could not be turned into words."}
-                  {listening ? <span>Let go, or press {listenKeys} again, when you are done. Esc throws it away.</span> : null}
+                  {listening ? <span>{tapped ? `Stop talking when you are done, or press ${listenKeys} again.` : `Let go, or press ${listenKeys} again, when you are done.`} Esc throws it away.</span> : null}
                 </p>
                 <div className="g-actions">
                   {listening ? (

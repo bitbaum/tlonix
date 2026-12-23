@@ -14,7 +14,7 @@
     },
     "virgilSpeak": {
       "key": "Meta+Alt+Space",
-      "does": "Speak: hold it, talk, let go. Or press, talk, press",
+      "does": "Speak: hold it, talk, let go. Or tap it, and talk",
       "group": "Virgil",
       "kwin": "Tlonix Guide (Speak)",
       "name": "Virgil, speak",
