@@ -226,6 +226,20 @@ The look, unless `tlonix.look.enable = false`:
   type in. Letters find programs, settings, recent files and sums; a sentence
   goes to Virgil (`tlonix-guide ask TEXT` does the same from a terminal).
   Nothing typed there is sent to a search engine.
+  An app that is not here but that Virgil knows (`guide/apps.json`: "telegram",
+  "word", "photoshop") is offered as "Get …"; it opens his card with the ways
+  to have it, with no AI model, and nothing is installed before a yes.
+- **Plain names.** Plasma's programs are called what they are: Files, Pictures,
+  Documents, Text Editor, Music, Archives, Screenshot, Calculator, Videos; in
+  other languages, the program's own translated kind. Dolphin, Gwenview and
+  the rest are found by their own names too. Out of the menu, but still there
+  as commands: Konsole, kitty and Zellij (Terminal is one of them), KWrite, the
+  crash viewer, KDE's help center. (`distro/pkgs/names/plain-names.py`)
+- **A film and a sum**: a video player (Haruna, which also opens video files)
+  and a calculator (KCalc). `tlonix.basics = [ ];` leaves them out, or list
+  others.
+- **One family of icons** for all of these (`icons/make-icons.py`), and one
+  typeface, Inter, in the bar, the menus and the windows.
 - **The notices** (`com.tlonix.notices`): what programs tell you, as cards at
   the upper right, with their buttons and a line to answer in; kept in the
   tray afterwards; quiet for an hour, until morning, or until you say so. The

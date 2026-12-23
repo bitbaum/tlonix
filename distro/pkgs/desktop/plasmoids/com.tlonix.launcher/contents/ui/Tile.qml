@@ -7,13 +7,16 @@ Item {
     required property int index
     required property var model
     property bool chosen: false
+    required property var moved // the sheet's: whether a hand moved the pointer
     readonly property string title: String(model.display ?? "")
+    readonly property string about: String(model.description ?? "")
     signal picked()
     signal menu()
     signal pointed()
 
     Accessible.role: Accessible.Button
     Accessible.name: title
+    Accessible.description: about
     Accessible.onPressAction: picked()
 
     Brand { id: brand }
@@ -52,12 +55,12 @@ Item {
         font.pixelSize: 12
     }
     MouseArea {
+        id: hand
         anchors.fill: parent
         hoverEnabled: true
         acceptedButtons: Qt.LeftButton | Qt.RightButton
         cursorShape: Qt.PointingHandCursor
-        // (Only a pointer that moves chooses: one that merely lies there while the sheet opens does not.)
-        onPositionChanged: tile.pointed()
+        onPositionChanged: mouse => { if (tile.moved(hand, mouse)) tile.pointed(); }
         onClicked: mouse => mouse.button === Qt.RightButton ? tile.menu() : tile.picked()
     }
 }
