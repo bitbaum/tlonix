@@ -1,6 +1,7 @@
 @import "@bitbaum/chatkit/styles/chat.css";
 @import "@bitbaum/accountkit/styles.css";
 @import "@bitbaum/adminkit/styles.css";
+@import "@bitbaum/chartkit/styles.css";
 
 /* ---------------------------------------------------------------
    Tokens for the pages this server renders itself: the Ask panel,

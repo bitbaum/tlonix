@@ -52,8 +52,9 @@ to this site; it is set when you sign in and removed when you sign out. A
 signed-out visitor gets no cookie. We do not record your IP address or
 which browser you use, and we keep no history of what you read.
 
-The people who run Tlonix see how many accounts and sign-ups there are, and
-what people said they would run it on, without the addresses. If you are
+The people who run Tlonix see how many accounts and sign-ups there are, how
+many were signed in lately, how many works were saved, and what people said
+they would run it on: numbers, never names or addresses. If you are
 invited to help run it, the others who do see your name and address, and the
 record of who was let in or removed keeps your account's number, which means
 nothing to anybody else once the account is deleted.
