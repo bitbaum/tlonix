@@ -107,7 +107,7 @@ things a person does with the machine. Each level answers `--help`.
 | `tlonix generations` | the earlier systems, and which one runs |
 | `tlonix world list` | the Worlds, and which one each desktop shows |
 | `tlonix world set <World>` | shows a World, or `next`, `today`, `none` |
-| `tlonix virgil` | opens Virgil, the guide (also Meta+Space) |
+| `tlonix virgil` | opens Virgil, the guide (also Meta+Space). `tlonix virgil listen` opens him already listening (also Meta+Alt+Space). |
 | `tlonix doctor` | basic checks of this machine, each with ok, warn or FAIL |
 | `tlonix help [command]` | the help, or the help of one command |
 | `tlonix --version` | the version |
@@ -146,7 +146,9 @@ arranged for the stick. It differs in this:
   this repository's, a machine as the installer leaves it
   (`iso/installed.nix`), and everything Nix needs to build the parts that
   depend on your answers (the computer's name, your user, language and time
-  zone). That is why installing needs no network.
+  zone). Both speech models are on the stick too, so a language other than
+  English can still install with speaking on and no network. That is why
+  installing needs no network.
 - It is laid out as NixOS's own image is. Under UEFI it is started from a
   USB stick by `live` and from a disc by `install`. The same layout starts
   under BIOS, which no check tries.

@@ -10,7 +10,8 @@ Meta+Space opens the quick window for typing. Meta+Alt+Space opens the same
 window already listening. Holding Meta+Space is not used: a desktop shortcut
 fires on press, and a hold cannot be told from a tap. A click on Virgil (the
 menu, the star in the panel, the sky) opens him as an app window that stays,
-moves and resizes like any other (`tlonix-guide open`).
+moves and resizes like any other (`tlonix-guide open`, or `tlonix virgil`).
+`tlonix virgil listen` is the same as Meta+Alt+Space.
 
 - **He shows you where.** After a change Virgil opens the place it lives in
   beside the conversation: that setting, marked, and its neighbours, all live,
