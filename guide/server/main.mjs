@@ -50,6 +50,7 @@ import { systemStatus } from "./inspect.mjs";
 import { appOffer, offerSource, updateSource } from "./offers.mjs";
 import { searchApps, shelves, withChoices } from "./apps.mjs";
 import { addedWebApps, addStandardApps, addWebApp, openWebApp, removeWebApp } from "./webapps.mjs";
+import { openScreen } from "./screens.mjs";
 import { applyMood, loadMoods, publicMoods } from "./moods.mjs";
 import { match } from "../shared/match.mjs";
 import { confidentMood, LEVEL_STEP, matchMoods } from "../shared/moods.mjs";
@@ -377,6 +378,7 @@ async function serve() {
   const routes = {
     "GET /api/catalogue": async () => ({
       groups: catalogue.groups,
+      places: catalogue.places,
       settings: publicView(catalogue, await state.missing()),
       moods: publicMoods(moods),
       voice: Boolean(env.TLONIX_GUIDE_WHISPER_MODEL),
@@ -423,6 +425,8 @@ async function serve() {
       const card = await state.preview(b.changes || [{ id: b.id, value: b.value }], b.source === "local" ? "window" : "window");
       return { card, ms: Date.now() - t };
     },
+    // The page of System Settings a setting is on.
+    "POST /api/open-screen": async (req) => ({ opened: (await openScreen(catalogue, String((await readJson(req)).id || ""))).name }),
     "POST /api/keep": () => state.keep(),
     "POST /api/confirm": () => state.confirm(),
     "POST /api/put-back": async (req) => {
@@ -545,7 +549,7 @@ async function serve() {
     "POST /api/system/cancel": async (req) => system.cancel(String((await readJson(req)).id)),
     "GET /api/events": (req, res) => {
       const send = sse(res);
-      const fns = ["pending", "recent", "system", "values", "looked", "said"].map((ev) => {
+      const fns = ["pending", "recent", "system", "values", "looked", "show", "said"].map((ev) => {
         const fn = (data) => send(ev, data);
         events.on(ev, fn);
         return [ev, fn];

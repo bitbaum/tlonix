@@ -72,11 +72,12 @@ PlasmaCore.Dialog {
             id: cards
             model: popups.source
             onItemAdded: index => {
+                if (!popups.source) return;
                 const at = popups.source.index(index, 0);
                 popups.source.stopTimeout(at); // the time is kept here from now on
                 popups.source.playSoundHint(at);
             }
-            onItemRemoved: (index, item) => { if (!item.job && item.said > 0) popups.source.startTimeout(item.said); }
+            onItemRemoved: (index, item) => { if (popups.source && !item.job && item.said > 0) popups.source.startTimeout(item.said); }
 
             Card {
                 id: card

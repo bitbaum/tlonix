@@ -15,6 +15,22 @@
     { "id": "apps", "name": "Apps" },
     { "id": "system", "name": "System" }
   ],
+  "places": [
+    {"id": "touchpad", "name": "Touchpad", "screen": "kcm_touchpad", "settings": ["touchpadSpeed", "touchpadScrollSpeed", "naturalScroll", "tapToClick", "twoFingerClick", "tapAndDrag", "typingGuard", "touchpadOffWithMouse"]},
+    {"id": "mouse", "name": "Mouse", "screen": "kcm_mouse", "settings": ["pointerSpeed", "cursorSize"], "screens": {"cursorSize": "kcm_cursortheme"}},
+    {"id": "keyboard", "name": "Keyboard", "screen": "kcm_keyboard", "settings": ["keyboardLayouts", "repeatDelay", "repeatRate"]},
+    {"id": "look", "name": "Colours and text", "screen": "kcm_lookandfeel", "settings": ["theme", "accent", "textSize", "animationSpeed"], "screens": {"accent": "kcm_colors", "textSize": "kcm_fonts", "animationSpeed": "kcm_animations"}},
+    {"id": "wallpaper", "name": "Wallpaper", "screen": "kcm_wallpaper", "settings": ["world", "wallpaperLook", "wallpaperStill"]},
+    {"id": "desktop", "name": "Desktop and panel", "settings": ["deskStyle", "panelSize", "panelPosition", "panelHiding"]},
+    {"id": "night", "name": "Night light", "screen": "kcm_nightlight", "settings": ["nightLight", "nightLightWarmth", "nightLightSchedule"]},
+    {"id": "displays", "name": "Displays", "screen": "kcm_kscreen", "settings": ["brightness", "externalBrightness", "scale", "resolution", "refreshRate", "displayArrangement"]},
+    {"id": "sound", "name": "Sound", "screen": "kcm_pulseaudio", "settings": ["volume", "audioOutput", "listeningRoom"]},
+    {"id": "quiet", "name": "Notifications", "screen": "kcm_notifications", "settings": ["doNotDisturb"]},
+    {"id": "power", "name": "Power and battery", "screen": "kcm_powerdevilprofilesconfig", "settings": ["battery", "powerProfile", "chargeLimit", "screenOff", "sleepAfter", "lockAfter"], "screens": {"lockAfter": "kcm_screenlocker"}},
+    {"id": "connections", "name": "Connections", "screen": "kcm_networkmanagement", "settings": ["wifi", "bluetooth"], "screens": {"bluetooth": "kcm_bluetooth"}},
+    {"id": "region", "name": "Language and region", "screen": "kcm_regionandlang", "settings": ["language", "formats", "dateFormat", "numberFormat", "units", "paperSize", "timeZone"], "screens": {"timeZone": "kcm_clock"}},
+    {"id": "apps", "name": "Apps", "screen": "kcm_componentchooser", "settings": ["defaultBrowser", "terminal", "installApp"]}
+  ],
   "settings": [
     {
       "id": "theme",
@@ -480,10 +496,109 @@
       "params": { "devices": "touchpad", "prop": "naturalScroll", "kind": "bool" }
     },
     {
+      "id": "touchpadSpeed",
+      "name": "Touchpad speed",
+      "group": "input",
+      "synonyms": ["touchpad speed", "trackpad speed", "touchpad sensitivity", "touchpad too slow", "touchpad too fast"],
+      "i18n": {
+        "de": ["touchpad geschwindigkeit"],
+        "fr": ["vitesse du pave tactile"],
+        "es": ["velocidad del panel tactil"],
+        "pt": ["velocidade do touchpad"]
+      },
+      "type": "number",
+      "min": -1,
+      "max": 1,
+      "step": 0.05,
+      "default": 0,
+      "driver": "input",
+      "params": { "devices": "touchpad", "prop": "pointerAcceleration", "kind": "double" }
+    },
+    {
+      "id": "touchpadScrollSpeed",
+      "name": "Touchpad scrolling speed",
+      "group": "input",
+      "synonyms": ["scroll speed", "scrolling speed", "touchpad scrolls too fast", "touchpad scrolls too slow", "two finger scrolling speed"],
+      "i18n": {
+        "de": ["scrollgeschwindigkeit"],
+        "fr": ["vitesse de defilement"],
+        "es": ["velocidad de desplazamiento"],
+        "pt": ["velocidade de deslocamento"]
+      },
+      "type": "number",
+      "min": 0.1,
+      "max": 3,
+      "step": 0.1,
+      "default": 1,
+      "unit": "×",
+      "driver": "input",
+      "params": { "devices": "touchpad", "prop": "scrollFactor", "kind": "double" }
+    },
+    {
+      "id": "twoFingerClick",
+      "name": "Press with two fingers to right-click",
+      "group": "input",
+      "synonyms": ["two finger click", "right click with two fingers", "touchpad right click", "mac right click"],
+      "i18n": {
+        "de": ["rechtsklick mit zwei fingern"],
+        "fr": ["clic droit a deux doigts"],
+        "es": ["clic derecho con dos dedos"],
+        "pt": ["clique direito com dois dedos"]
+      },
+      "type": "toggle",
+      "driver": "input",
+      "params": { "devices": "touchpad", "prop": "clickMethodClickfinger", "kind": "bool" }
+    },
+    {
+      "id": "tapAndDrag",
+      "name": "Tap and drag",
+      "group": "input",
+      "synonyms": ["tap and drag", "drag by tapping", "double tap to drag"],
+      "i18n": {
+        "de": ["tippen und ziehen"],
+        "fr": ["toucher et glisser"],
+        "es": ["tocar y arrastrar"],
+        "pt": ["tocar e arrastar"]
+      },
+      "type": "toggle",
+      "driver": "input",
+      "params": { "devices": "touchpad", "prop": "tapAndDrag", "kind": "bool" }
+    },
+    {
+      "id": "typingGuard",
+      "name": "Touchpad rests while typing",
+      "group": "input",
+      "synonyms": ["disable touchpad while typing", "touchpad while typing", "palm rejection", "cursor jumps while typing"],
+      "i18n": {
+        "de": ["touchpad beim tippen"],
+        "fr": ["pave tactile pendant la frappe"],
+        "es": ["panel tactil al escribir"],
+        "pt": ["touchpad ao digitar"]
+      },
+      "type": "toggle",
+      "driver": "input",
+      "params": { "devices": "touchpad", "prop": "disableWhileTyping", "kind": "bool" }
+    },
+    {
+      "id": "touchpadOffWithMouse",
+      "name": "Touchpad off when a mouse is connected",
+      "group": "input",
+      "synonyms": ["disable touchpad with mouse", "touchpad off with mouse", "turn off touchpad when mouse is plugged in"],
+      "i18n": {
+        "de": ["touchpad aus mit maus"],
+        "fr": ["pave tactile desactive avec souris"],
+        "es": ["panel tactil apagado con raton"],
+        "pt": ["touchpad desligado com rato"]
+      },
+      "type": "toggle",
+      "driver": "input",
+      "params": { "devices": "touchpad", "prop": "disableEventsOnExternalMouse", "kind": "bool" }
+    },
+    {
       "id": "pointerSpeed",
       "name": "Mouse speed",
       "group": "input",
-      "synonyms": ["mouse speed", "pointer speed", "mouse sensitivity", "cursor speed", "mouse too slow", "mouse too fast", "touchpad speed", "acceleration"],
+      "synonyms": ["mouse speed", "pointer speed", "mouse sensitivity", "cursor speed", "mouse too slow", "mouse too fast", "acceleration"],
       "i18n": {
         "de": ["zeigergeschwindigkeit", "maus schneller", "maus langsamer"],
         "fr": ["vitesse du pointeur", "souris plus rapide"],

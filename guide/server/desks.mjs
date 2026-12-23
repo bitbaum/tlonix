@@ -4,7 +4,8 @@
 // installed or patched, and the same script runs on every machine. Colours,
 // the sky and the emblem stay Tlonix's in all three.
 //
-//   tlonix   Plasma as people know it: one bar along the bottom, the menu and
+//   tlonix   Plasma as people know it: a bar along the bottom of every screen
+//            (a film may fill one of them), the menu and
 //            the programs on the left, status and the time on the right, and
 //            the corner that puts every window away and back
 //   mac      a bar along the top (menu, the open program's menus, status,
@@ -41,8 +42,8 @@ function spacer(p){return p.addWidget("org.kde.plasma.panelspacer")}
 
 const LAYOUTS = {
   tlonix: `
-var p=new Panel;p.location="bottom";p.height=2*Math.ceil(gridUnit*2.5/2);p.floating=true;p.lengthMode="fill";p.hiding="none";p.opacity="adaptive";
-menu(p);tasks(p);p.addWidget("org.kde.plasma.marginsseparator");tray(p);clock(p,true);p.addWidget("org.kde.plasma.showdesktop");
+for(var s=0;s<screenCount;s++){var p=new Panel;p.screen=s;p.location="bottom";p.height=2*Math.ceil(gridUnit*2.5/2);p.floating=true;p.lengthMode="fill";p.hiding="none";p.opacity="adaptive";
+menu(p);tasks(p);p.addWidget("org.kde.plasma.marginsseparator");tray(p);clock(p,true);p.addWidget("org.kde.plasma.showdesktop")}
 `,
   mac: `
 for(var s=0;s<screenCount;s++){var t=new Panel;t.screen=s;t.location="top";t.height=2*Math.ceil(gridUnit*1.6/2);t.floating=false;t.lengthMode="fill";t.hiding="none";t.opacity="adaptive";

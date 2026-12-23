@@ -411,6 +411,17 @@
           # The pointer goes away again.
           machine.succeed("(sleep 2; echo mouseto 0.6 0.6; sleep 1) | dotool >/dev/null 2>&1")
 
+      with subtest("every page of System Settings that Virgil opens is there"):
+          for page in ${
+            builtins.toJSON (
+              lib.unique (
+                lib.concatMap (p: lib.optional (p ? screen) p.screen ++ lib.attrValues (p.screens or { }))
+                  (lib.importJSON ../../guide/catalogue.json).places
+              )
+            )
+          }:
+              machine.succeed(f"test -e /run/current-system/sw/share/applications/{page}.desktop")
+
       with subtest("so do Meta+Shift+W, tlonix-sky, and a word to Virgil"):
           machine.succeed("logger the-key")
           machine.send_key("meta_l-shift-w")

@@ -12,9 +12,17 @@ import org.kde.notificationmanager as Manager
 import org.kde.plasma.core as PlasmaCore
 import org.kde.plasma.plasmoid
 import org.kde.kcmutils as KCMUtils
+import "voice.js" as Voice
 
 PlasmoidItem {
     id: root
+
+    // Is this the one that shows them as they happen? (voice.js)
+    property bool speaks: false
+    property var voice: null
+    readonly property int screen: Plasmoid.containment ? Plasmoid.containment.screen : 0
+    onScreenChanged: if (voice) Voice.elect()
+    Component.onDestruction: if (voice) Voice.leave(voice)
 
     readonly property bool working: Manager.Server.valid
     readonly property int unread: Math.min(99, kept.unreadNotificationsCount)
@@ -39,7 +47,7 @@ PlasmoidItem {
         quiet = shouldBeQuiet;
         // The service first, so that the summary is not itself held back.
         Manager.Server.inhibited = quiet;
-        if (!quiet)
+        if (!quiet && speaks)
             shown.showInhibitionSummary(settings.lowPriorityHistory ? Manager.Notifications.LowUrgency : Manager.Notifications.NormalUrgency,
                                         settings.historyBlacklistedApplications, settings.historyBlacklistedServices);
     }
@@ -83,11 +91,11 @@ PlasmoidItem {
         urgencies: (!root.quiet || settings.criticalPopupsInDoNotDisturbMode ? Manager.Notifications.CriticalUrgency : 0)
                  | (!root.quiet ? Manager.Notifications.NormalUrgency : 0)
                  | (!root.quiet && settings.lowPriorityPopups ? Manager.Notifications.LowUrgency : 0)
-        onShowNotificationsRequested: root.expanded = true
+        onShowNotificationsRequested: if (root.speaks) root.expanded = true
     }
     Popups {
         id: popups
-        source: shown
+        source: root.speaks ? shown : null
         rules: settings
         now: root.now
         screenOf: Plasmoid
@@ -145,6 +153,7 @@ PlasmoidItem {
     Timer { interval: 1500; running: true; onTriggered: root.standAlone() }
     Component.onCompleted: {
         Plasmoid.setInternalAction("configure", configure);
+        voice = Voice.join(() => root.screen < 0 ? 99 : root.screen, yes => { root.speaks = yes; });
         hush();
     }
 }

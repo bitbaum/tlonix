@@ -16,7 +16,8 @@ import { api, stream, transcribe } from "./api";
 import { Desks } from "./desks";
 import { AppRow, Apps } from "./apps";
 import { Control, fmt } from "./controls";
-import type { App, Card, CardItem, Mood, Offer, Option, Proposal, Recent, Setting, Value } from "./types";
+import { PlaceView } from "./place";
+import type { Place, App, Card, CardItem, Mood, Offer, Option, Proposal, Recent, Setting, Value } from "./types";
 
 // Six Worlds a day, a different six tomorrow: the picker stays small however
 // many Worlds there are.
@@ -85,6 +86,8 @@ function stepFor(name: string, input: any): ThinkingStep {
       return { label: "Taking it back" };
     case "preview":
       return { label: "Applying it" };
+    case "show_setting":
+      return { label: "Showing you where it is" };
     case "keep":
       return { label: "Keeping it" };
     case "undo":
@@ -136,6 +139,10 @@ function App() {
   // choices with Get, Add and Ask, so a wish for an app ends in a choice.
   const [appChoices, setAppChoices] = useState<App[]>([]);
   const [panel, setPanel] = useState<null | "worlds" | "desktop" | "recent" | "help" | "apps">(null);
+  // Where a setting lives, shown beside the conversation (place.tsx): the
+  // setting it is about. Virgil's changes open it, and so do the person's.
+  const [places, setPlaces] = useState<Place[]>([]);
+  const [shownSetting, setShownSetting] = useState<string | null>(null);
   // The quick window of Meta+Space, or Virgil as an app window (shell/guide-shell.py).
   const [mode, setMode] = useState<"popup" | "app">("popup");
   // Wide enough for the stage beside the conversation (styles.css, 860px).
@@ -158,13 +165,20 @@ function App() {
 
   const hits = useMemo(() => (query.trim() ? match(settings, query, { limit: 3 }) : []), [settings, query]);
   const moodHits = useMemo(() => (query.trim() ? (matchMoods(moods, query, { limit: 2 }) as { mood: Mood; score: number }[]) : []), [moods, query]);
+  const place = mode === "app" && shownSetting ? places.find((p) => p.settings.includes(shownSetting)) : undefined;
+  const placeSettings = useMemo(() => (place ? place.settings.flatMap((id) => byId.get(id) ?? []) : []), [place, byId]);
+  const show = useCallback((id: string) => {
+    setPanel(null);
+    setShownSetting(id);
+  }, []);
   const shownIds = useMemo(() => {
     const ids = new Set<string>(hits.map((h) => h.setting.id));
     if (panel === "worlds") for (const id of ["world", "wallpaperLook"]) if (byId.has(id)) ids.add(id);
     if (byId.has("deskStyle")) ids.add("deskStyle");
     for (const i of card.items) ids.add(i.id);
+    for (const s of placeSettings) ids.add(s.id);
     return [...ids];
-  }, [hits, card, panel, byId]);
+  }, [hits, card, panel, byId, placeSettings]);
 
   const loadValues = useCallback(async (ids: string[]) => {
     if (!ids.length) return;
@@ -182,15 +196,18 @@ function App() {
     [byId, options],
   );
 
+  const refreshPlace = useCallback(() => void loadValues(placeSettings.map((s) => s.id)), [loadValues, placeSettings]);
+
   const loadRecent = useCallback(async () => {
     const r = await api<{ recent: Recent[] }>("/api/recent").catch(() => null);
     if (r) setRecent(r.recent);
   }, []);
 
   const loadInfo = useCallback(() => {
-    api<{ settings: Setting[]; moods: Mood[]; voice: boolean; welcome: boolean; model: string; canTurnOnLocal: boolean }>("/api/catalogue")
+    api<{ settings: Setting[]; places: Place[]; moods: Mood[]; voice: boolean; welcome: boolean; model: string; canTurnOnLocal: boolean }>("/api/catalogue")
       .then((c) => {
         setSettings(c.settings);
+        setPlaces(c.places || []);
         setMoods(c.moods || []);
         setVoice(c.voice);
         setFresh(c.welcome);
@@ -269,11 +286,12 @@ function App() {
                 for (const i of (data as Card).items) next[i.id] = { ...(next[i.id] || {}), value: i.value, said: i.to };
                 return next;
               });
-            } else if (ev === "recent") loadRecent();
+            } else if (ev === "show") show(String(data.id));
             else if (ev === "said")
               api<{ text: string }>("/api/said", {})
                 .then((r) => r.text && setSaid(r.text))
                 .catch(() => {});
+            else if (ev === "recent") loadRecent();
             else if (ev === "system") setProposals((p) => ({ ...p, [data.id]: data }));
           });
         } catch {
@@ -285,7 +303,7 @@ function App() {
     return () => {
       stop = true;
     };
-  }, [loadRecent]);
+  }, [loadRecent, show]);
 
   // Called by the window program when it is shown or hidden.
   useEffect(() => {
@@ -312,6 +330,7 @@ function App() {
         hiddenAt.current = Date.now();
         setQuery("");
         setPanel(null);
+        setShownSetting(null);
         setProposals((p) => Object.fromEntries(Object.entries(p).filter(([, x]) => ["proposed", "building", "built", "switching"].includes(x.status))));
       },
     };
@@ -429,6 +448,10 @@ function App() {
       if (/^(the |my )?(desktop|desktop (style|layout)|layout)$/i.test(t)) return void setPanel("desktop");
       if (/^(the |my |more |get |show (me )?)?(apps?|programs?|software|app ?store)$/i.test(t)) return void setPanel("apps");
       if (/^(recent(ly)?|history|what (did i|have i) (change|keep|kept)d?)\??$/i.test(t)) return void setPanel("recent");
+      // The name of a place ("touchpad", "sound settings") opens it.
+      const named = t.toLowerCase().replace(/^(the |my |show (me )?(the |my )?)/, "").replace(/ (settings|options|preferences)$/, "");
+      const there = places.find((p) => p.id === named || p.name.toLowerCase() === named);
+      if (there && mode === "app") return void show(there.settings.find((id) => byId.has(id)) ?? there.settings[0]!);
       // The fast path: words that clearly name one setting and a way to move it.
       const local = match(settings, t, { limit: 3 });
       if (confident(local)) {
@@ -436,6 +459,7 @@ function App() {
         const sug = suggest(s, values[s.id]?.value, t, direction(t));
         if (sug) {
           change(s.id, sug.value);
+          show(s.id);
           return;
         }
       }
@@ -447,7 +471,7 @@ function App() {
       }
       ask(t);
     },
-    [settings, moods, values, change, applyMood, ask, used],
+    [settings, places, byId, mode, moods, values, change, applyMood, ask, used, show],
   );
 
   // Said in the launcher: the same as said here, once the settings are known.
@@ -487,6 +511,12 @@ function App() {
       const before = Number(values[s.id]?.value ?? only.value);
       change(s.id, Math.min(s.max!, Math.max(s.min!, before + dir * step * (s.invert ? -1 : 1))));
     } else ask(dir > 0 ? "A bit more." : "A bit less.");
+  };
+
+  // The quick window is one line and a card: the place opens in the app window.
+  const showFrom = (id: string) => {
+    show(id);
+    if (mode === "popup") api("/api/window", {}).catch(() => {});
   };
 
   // A card of screen changes only: its one question is "keep this display setup?".
@@ -644,12 +674,19 @@ function App() {
                 {card.mood ? (
                   <details className="g-mood-detail">
                     <summary>Exactly</summary>
-                    <Items items={card.items} />
+                    <Items items={card.items} onShow={showFrom} />
                   </details>
                 ) : card.items.length === 1 ? (
-                  <p>{card.sentence}</p>
+                  <p>
+                    {card.sentence}
+                    {place?.settings.includes(card.items[0]!.id) ? null : (
+                      <button type="button" className="g-link g-where" onClick={() => showFrom(card.items[0]!.id)}>
+                        Show me where
+                      </button>
+                    )}
+                  </p>
                 ) : (
-                  <Items items={card.items} />
+                  <Items items={card.items} onShow={showFrom} />
                 )}
                 {onlyScreens ? null : (
                   <div className="g-actions">
@@ -723,12 +760,16 @@ function App() {
               </p>
             ) : null}
 
+            {place && !panel && !typing ? (
+              <PlaceView place={place} focus={shownSetting!} settings={placeSettings} values={values} options={options} onChange={change} onPropose={propose} onRefresh={refreshPlace} onClose={() => setShownSetting(null)} onTrouble={setNote} />
+            ) : null}
+
             {/* The first question a new computer asks: where are you coming from? */}
-            {deskStyle && (panel === "desktop" || (mode === "app" && fresh && !panel && !typing && !talking && !card.items.length && !open.length)) ? (
+            {deskStyle && (panel === "desktop" || (mode === "app" && fresh && !panel && !place && !typing && !talking && !card.items.length && !open.length)) ? (
               <Desks title={fresh ? "What are you used to?" : "How the desktop is laid out"} now={values.deskStyle?.value} onPick={(v) => change("deskStyle", v)} />
             ) : null}
 
-            {(panel === "worlds" || (mode === "app" && wide && !panel && !typing && !card.items.length && !open.length && !appChoices.length)) && world ? (
+            {(panel === "worlds" || (mode === "app" && wide && !panel && !place && !typing && !card.items.length && !open.length && !appChoices.length)) && world ? (
               <div className="g-group">
                 <div className="g-worlds">
                   {todaysSix(world.options!.filter((o) => o.value !== "auto" && o.value !== "drawn")).map((o) => (
@@ -904,12 +945,14 @@ function App() {
   );
 }
 
-function Items({ items }: { items: CardItem[] }) {
+function Items({ items, onShow }: { items: CardItem[]; onShow: (id: string) => void }) {
   return (
     <ul className="g-items">
       {items.map((i) => (
         <li key={i.id}>
-          <span>{i.name}</span>
+          <button type="button" className="g-link" title="Show me where this is" onClick={() => onShow(i.id)}>
+            {i.name}
+          </button>
           <em>
             {i.from} → <b>{i.to}</b>
           </em>

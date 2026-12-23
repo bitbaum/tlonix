@@ -568,6 +568,9 @@ async function devices(kind) {
 
 const SIG = { bool: "b", double: "d" };
 const input = {
+  async available(s) {
+    return (await devices(s.params.devices)).length > 0;
+  },
   async read(s) {
     const [d] = await devices(s.params.devices);
     if (!d) return null;
