@@ -256,7 +256,7 @@ describe("POST /api/ask", () => {
     const here: Record<string, string>[] = [
       { "sec-fetch-site": "same-origin", origin: "https://tlonix.example" },
       { origin: "https://tlonix.example", host: "tlonix.example" },
-      { origin: "https://tlonix.orangecat.ch", host: "127.0.0.1:4045" },
+      { origin: "https://tlonix.com", host: "127.0.0.1:4045" },
     ];
     for (const headers of here) {
       const res = await handleAsk(ask({ question: QUESTION }, { headers, json: true }), deps);
