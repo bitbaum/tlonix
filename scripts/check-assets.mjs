@@ -69,6 +69,23 @@ for (const f of files) {
   }
 }
 
+// What the pages say Virgil knows is counted, not remembered: "32 settings" stayed on the site
+// until he knew 55. Every number before these words must be the catalogue's own.
+const counted = (file, key) => {
+  const list = JSON.parse(readFileSync(join(ROOT, "..", "guide", file), "utf8"));
+  return (Array.isArray(list) ? list : list[key]).length;
+};
+const COUNTS = [
+  [/\b(\d+) (?:settings|Einstellungen|ajustes|réglages|configurações)\b/g, counted("catalogue.json", "settings")],
+  [/\b(\d+) (?:moods|Stimmungen|ambientes|ambiances|climas)\b/g, counted("moods.json", "moods")],
+];
+for (const f of files.filter((f) => f.endsWith(".html") && !f.endsWith("log.html"))) {
+  const text = readFileSync(f, "utf8");
+  for (const [words, n] of COUNTS)
+    for (const m of text.matchAll(words))
+      if (Number(m[1]) !== n) problems.push(`${rel(f)}: says "${m[0]}", Virgil knows ${n}`);
+}
+
 if (problems.length) {
   console.error(`check-assets: ${problems.length} problem(s)\n  ` + problems.join("\n  "));
   process.exit(1);
