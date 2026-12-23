@@ -4,20 +4,12 @@ name: Dependency audit
 # high or critical severity. Runs when the lockfile changes and on main.
 # Dependabot (.github/dependabot.yml) opens the fix for a new advisory; this
 # makes sure nobody merges past it.
+# Called by checks.yml, which says when.
 on:
-  push:
-    branches: [main]
-  pull_request:
-    branches: [main]
-    paths: ["pnpm-lock.yaml", "package.json"]
-  workflow_dispatch: {}
+  workflow_call: {}
 
 permissions:
   contents: read
-
-concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}-${{ github.ref_name == github.event.repository.default_branch && github.sha || 'branch' }}
-  cancel-in-progress: true
 
 jobs:
   audit:

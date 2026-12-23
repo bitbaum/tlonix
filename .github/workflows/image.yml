@@ -18,42 +18,12 @@ name: Image
 # distribution (that is distro.yml): only when the image's own files, the
 # module or the template change, every night for everything else that ends
 # up on the image, and by hand.
+# Called by checks.yml, which says when; and every night.
 on:
-  pull_request:
-    branches: [main]
-    paths:
-      - "distro/iso/**"
-      - "distro/modules/**"
-      - "distro/template/**"
-      - "distro/tests/image.nix"
-      - "distro/tests/without-the-window/**"
-      - "distro/ci/**"
-      - "flake.nix"
-      - "flake.lock"
-      - ".github/workflows/image.yml"
-      - ".gitattributes"
-  push:
-    branches: [main]
-    paths:
-      - "distro/iso/**"
-      - "distro/modules/**"
-      - "distro/template/**"
-      - "distro/tests/image.nix"
-      - "distro/tests/without-the-window/**"
-      - "distro/ci/**"
-      - "flake.nix"
-      - "flake.lock"
-      - ".github/workflows/image.yml"
-      - ".gitattributes"
+  workflow_call: {}
   schedule:
     - cron: "17 3 * * *"
   workflow_dispatch: {}
-
-# On main the group is keyed per COMMIT: a newer merge must never cancel an
-# older commit's run (fleet templates/ci).
-concurrency:
-  group: image-${{ github.ref }}-${{ github.ref == 'refs/heads/main' && github.sha || 'branch' }}
-  cancel-in-progress: true
 
 permissions:
   contents: read

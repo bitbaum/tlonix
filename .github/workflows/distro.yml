@@ -23,42 +23,13 @@ name: Distro
 # actions. Packages come from the public NixOS cache. A store cache was left
 # out on purpose: restoring several gigabytes from GitHub's cache takes as
 # long as fetching them from cache.nixos.org.
+# Called by checks.yml, which says when. machines: also the virtual machines.
 on:
-  pull_request:
-    branches: [main]
-    paths:
-      - "distro/**"
-      - "guide/**"
-      - "music/**"
-      # the Listening Room is this page, in a window
-      - "site/music.html"
-      - "site/js/music*.js"
-      - "site/js/vendor/soundkit.js"
-      - "flake.nix"
-      - "flake.lock"
-      - ".github/workflows/distro.yml"
-      - ".gitattributes"
-  push:
-    branches: [main]
-    paths:
-      - "distro/**"
-      - "guide/**"
-      - "music/**"
-      # the Listening Room is this page, in a window
-      - "site/music.html"
-      - "site/js/music*.js"
-      - "site/js/vendor/soundkit.js"
-      - "flake.nix"
-      - "flake.lock"
-      - ".github/workflows/distro.yml"
-      - ".gitattributes"
-  workflow_dispatch: {}
-
-# On main the group is keyed per COMMIT: a newer merge must never cancel an
-# older commit's run (fleet templates/ci).
-concurrency:
-  group: distro-${{ github.ref }}-${{ github.ref == 'refs/heads/main' && github.sha || 'branch' }}
-  cancel-in-progress: true
+  workflow_call:
+    inputs:
+      machines:
+        type: boolean
+        default: true
 
 permissions:
   contents: read
@@ -184,6 +155,7 @@ jobs:
           retention-days: 30
 
   desktop:
+    if: inputs.machines
     name: ${{ matrix.test }} (virtual machine)
     strategy:
       fail-fast: false

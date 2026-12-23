@@ -4,20 +4,14 @@ name: CodeQL
 # Results land in the Security tab.
 # GitHub offers code scanning free on PUBLIC repositories only; on a private
 # one the job is skipped rather than failing red forever.
+# Called by checks.yml, which says when.
 on:
-  push:
-    branches: [main]
-  pull_request:
-    branches: [main]
+  workflow_call: {}
 
 permissions:
   contents: read
   security-events: write
   actions: read
-
-concurrency:
-  group: codeql-${{ github.ref }}
-  cancel-in-progress: true
 
 jobs:
   analyze:

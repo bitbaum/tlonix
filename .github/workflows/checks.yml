@@ -1,0 +1,191 @@
+name: Checks
+
+# Every check of this repository, in ONE run per push. Until 2026-12-23 a push
+# to a pull request started up to seven runs and a merge up to six more; at
+# 500 runs a day the whole organisation's Actions are switched off.
+#
+#   a draft pull request     everything that takes a few minutes
+#   ready for review         that, and the virtual machines (up to 25 minutes)
+#   main                     what the pull request has not tested: nothing of
+#                            the long parts when the merge is exactly the tree
+#                            that passed (scripts/ci/scope.sh tested), all of
+#                            it otherwise. Then `stable` moves.
+#   by hand                  gh workflow run checks.yml --ref BRANCH [-f what=distro]
+#
+# The checks themselves are in the files named below. Only what touches a part
+# runs its checks (scripts/ci/scope.sh paths).
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, reopened, synchronize, ready_for_review]
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      what:
+        description: "What to check"
+        type: choice
+        options: [everything, distro]
+        default: everything
+
+# On main the group is keyed per COMMIT: a newer merge must never cancel an
+# older commit's run (fleet templates/ci).
+concurrency:
+  group: checks-${{ github.ref }}-${{ github.ref == 'refs/heads/main' && github.sha || 'branch' }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  scope:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
+      pull-requests: read
+    outputs:
+      site: ${{ steps.scope.outputs.site }}
+      audit: ${{ steps.scope.outputs.audit }}
+      guide: ${{ steps.scope.outputs.guide }}
+      distro: ${{ steps.scope.outputs.distro }}
+      image: ${{ steps.scope.outputs.image }}
+      machines: ${{ steps.scope.outputs.machines }}
+      tested: ${{ steps.scope.outputs.tested }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: What this change needs
+        id: scope
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT: ${{ github.event_name }}
+          WHAT: ${{ inputs.what }}
+          DRAFT: ${{ github.event.pull_request.draft }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          set -euo pipefail
+          all() { for part in "$@"; do echo "$part=true"; done; }
+          case "$EVENT" in
+            pull_request)
+              # The checkout is the merge with main; its first parent is main.
+              git diff --name-only HEAD^1 HEAD | bash scripts/ci/scope.sh paths
+              all site
+              if [ "$DRAFT" = true ]; then echo machines=false; else echo machines=true; fi
+              echo tested=false
+              ;;
+            push)
+              if git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
+                git diff --name-only "$BEFORE" HEAD | bash scripts/ci/scope.sh paths | grep -v '^audit='
+                all audit
+              else
+                all audit guide distro image
+              fi
+              echo site=false
+              echo machines=true
+              bash scripts/ci/scope.sh tested "$GITHUB_REPOSITORY" "$GITHUB_SHA"
+              ;;
+            *)
+              all distro machines
+              if [ "$WHAT" = everything ]; then all site audit guide image; fi
+              echo tested=false
+              ;;
+          esac > scope.txt
+          cat scope.txt
+          cat scope.txt >> "$GITHUB_OUTPUT"
+
+  site:
+    needs: scope
+    if: needs.scope.outputs.site == 'true'
+    uses: ./.github/workflows/ci.yml
+
+  composition:
+    needs: scope
+    if: needs.scope.outputs.site == 'true'
+    uses: ./.github/workflows/composition.yml
+
+  secrets:
+    if: inputs.what != 'distro'
+    uses: ./.github/workflows/secret-scan.yml
+
+  codeql:
+    if: inputs.what != 'distro'
+    permissions:
+      contents: read
+      security-events: write
+      actions: read
+    uses: ./.github/workflows/codeql.yml
+
+  audit:
+    needs: scope
+    if: needs.scope.outputs.audit == 'true'
+    uses: ./.github/workflows/dependency-audit.yml
+
+  guide:
+    needs: scope
+    if: needs.scope.outputs.guide == 'true' && needs.scope.outputs.tested != 'true'
+    uses: ./.github/workflows/guide.yml
+
+  distro:
+    needs: scope
+    if: needs.scope.outputs.distro == 'true' && needs.scope.outputs.tested != 'true'
+    uses: ./.github/workflows/distro.yml
+    with:
+      machines: ${{ needs.scope.outputs.machines == 'true' }}
+
+  image:
+    needs: scope
+    if: needs.scope.outputs.image == 'true' && needs.scope.outputs.machines == 'true' && needs.scope.outputs.tested != 'true'
+    uses: ./.github/workflows/image.yml
+
+  # Green only when nothing was held back and nothing failed. A merge asks for
+  # this job by its name (scripts/ci/scope.sh); on a draft it is skipped.
+  complete:
+    needs: [scope, site, composition, secrets, codeql, audit, guide, distro, image]
+    if: ${{ !cancelled() && needs.scope.outputs.machines == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Did every part pass?
+        env:
+          BAD: ${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') }}
+        run: |
+          [ "$BAD" = false ] || { echo "A part failed or was cancelled."; exit 1; }
+
+  # Moves the branch `stable` to a commit of main once the distro checks
+  # passed on it, here or as the pull request. Every Tlonix machine made from
+  # the template follows `stable` (distro/template/flake.nix), so nothing
+  # reaches people untested. Only forward: a push that is not a fast-forward
+  # is refused, so an older commit's run can never move it back.
+  stable:
+    needs: [scope, distro]
+    if: >-
+      ${{ !cancelled() && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+      && (needs.distro.result == 'success'
+      || (needs.scope.outputs.distro == 'true' && needs.scope.outputs.tested == 'true')) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    concurrency:
+      group: stable
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Move stable forward to the checked commit
+        env:
+          SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          git fetch origin main stable 2>/dev/null || git fetch origin main
+          git merge-base --is-ancestor "$SHA" origin/main
+          if git rev-parse -q --verify origin/stable >/dev/null; then
+            if git merge-base --is-ancestor "$SHA" origin/stable; then echo "stable already has $SHA"; exit 0; fi
+            git merge-base --is-ancestor origin/stable "$SHA"
+          fi
+          git push origin "$SHA:refs/heads/stable"
+          echo "stable is now $SHA"

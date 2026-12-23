@@ -1,0 +1,48 @@
+#!/usr/bin/env bash
+# What a change needs checked (used by .github/workflows/checks.yml).
+#
+#   git diff --name-only A B | scope.sh paths      which parts the files touch
+#   scope.sh tested OWNER/REPO SHA                 whether exactly this tree has
+#                                                  passed everything already, as
+#                                                  a pull request
+#
+# Each prints name=true|false lines for $GITHUB_OUTPUT.
+set -euo pipefail
+
+SELF='\.github/workflows/checks\.yml|scripts/ci/scope\.sh|flake\.nix|flake\.lock'
+
+paths() {
+  local files; files=$(cat)
+  touches() { if grep -qE "^($2)" <<<"$files"; then echo "$1=true"; else echo "$1=false"; fi; }
+  # The Listening Room is the site's music page, in a window.
+  touches distro "distro/|guide/|music/|site/music\.html$|site/js/music[^/]*\.js$|site/js/vendor/soundkit\.js$|\.gitattributes$|\.github/workflows/distro\.yml$|$SELF"
+  touches guide "guide/|\.github/workflows/guide\.yml$|$SELF"
+  touches image "distro/(iso|modules|template|ci)/|distro/tests/image\.nix$|distro/tests/without-the-window/|\.gitattributes$|\.github/workflows/image\.yml$|$SELF"
+  touches audit "pnpm-lock\.yaml$|package\.json$|\.github/workflows/dependency-audit\.yml$|$SELF"
+}
+
+# A merge of a branch that had main in it changes no file: the pull request's
+# run tested this very tree. Any doubt (another tree, a run that is not whole,
+# an answer that does not come) means: not tested, so everything runs.
+tested() {
+  local repo=$1 sha=$2 tree head run
+  tree=$(gh api "repos/$repo/git/commits/$sha" --jq .tree.sha) || { echo tested=false; return; }
+  for head in $(gh api "repos/$repo/commits/$sha/pulls" --jq '.[] | select(.merged_at) | .head.sha' || true); do
+    [ "$(gh api "repos/$repo/git/commits/$head" --jq .tree.sha || true)" = "$tree" ] || continue
+    for run in $(gh api "repos/$repo/actions/workflows/checks.yml/runs?head_sha=$head&event=pull_request&status=success" --jq '.workflow_runs[].id' || true); do
+      # `complete` runs only when nothing was held back and nothing failed.
+      if [ "$(gh api "repos/$repo/actions/runs/$run/jobs?per_page=100" --jq '[.jobs[] | select(.name == "complete" and .conclusion == "success")] | length' || echo 0)" = 1 ]; then
+        echo "tested as run $run of $head" >&2
+        echo tested=true
+        return
+      fi
+    done
+  done
+  echo tested=false
+}
+
+case "${1:-}" in
+  paths) paths ;;
+  tested) tested "$2" "$3" ;;
+  *) echo "usage: scope.sh paths | tested OWNER/REPO SHA" >&2; exit 2 ;;
+esac
