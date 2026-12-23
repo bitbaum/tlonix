@@ -7,10 +7,12 @@
 //   in the person's flake (a Home Manager setup with a git checkout): each
 //     Keep is a commit with a plain message, undone by a new commit, never by
 //     rewriting history; only the settings file is ever added or committed.
-//   in ~/.config/tlonix/settings.json (Tlonix from its NixOS module, whose
-//     flake in /etc/nixos only root may write): the user service applies it
-//     at every login, and kept changes are listed in a history file next to
-//     the service's state, with the values to go back to.
+//   in the machine's flake (home/settings.json on a template install, once
+//     that file is writable by the person): Keep writes it there, so a
+//     rebuild of the same files puts the desktop back. Undo writes the
+//     earlier values. If the flake file is not writable, the fallback is
+//     ~/.config/tlonix/settings.json, applied at every login, with history
+//     next to the service's state.
 
 import { execFile } from "node:child_process";
 import { randomBytes } from "node:crypto";
@@ -45,9 +47,16 @@ export function lane(s) {
 export class State {
   constructor({ catalogue, flakeDir, settingsPath, settingsFile, historyFile, events, log = () => {} }) {
     this.cat = catalogue;
-    // settingsFile given: the person's own file, outside any flake.
-    this.flakeDir = settingsFile ? null : flakeDir;
-    this.settingsFile = settingsFile || (flakeDir && settingsPath ? join(flakeDir, settingsPath) : null);
+    // flakeDir stays even when settings live in a file of their own: system
+    // changes still build from it, and Keep commits when the file is inside it.
+    this.flakeDir = flakeDir || null;
+    this.settingsFile =
+      settingsFile ||
+      (flakeDir && settingsPath && settingsPath !== "user"
+        ? settingsPath.startsWith("/")
+          ? settingsPath
+          : join(flakeDir, settingsPath)
+        : null);
     this.historyFile = historyFile || null;
     this.events = events;
     this.log = log;
@@ -296,7 +305,9 @@ export class State {
   }
 
   async inGit() {
-    if (!this.flakeDir) return false;
+    if (!this.flakeDir || !this.settingsFile) return false;
+    const rel = relative(this.flakeDir, this.settingsFile);
+    if (!rel || rel.startsWith("..")) return false;
     try {
       await git(this.flakeDir, ["rev-parse", "--is-inside-work-tree"]);
       return true;

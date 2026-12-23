@@ -31,7 +31,7 @@
 
 import { execFile, spawn } from "node:child_process";
 import { createHash, randomUUID } from "node:crypto";
-import { access, cp, mkdir, readdir, readFile, readlink, rm, writeFile, constants } from "node:fs/promises";
+import { access, chmod, cp, mkdir, readdir, readFile, readlink, rm, stat, writeFile, constants } from "node:fs/promises";
 import { dirname, join, relative } from "node:path";
 import { validate } from "./catalogue.mjs";
 import { applyEdits, diffLines, riskOf, safePath } from "./flake.mjs";
@@ -63,6 +63,20 @@ function exec(cmd, args, opts = {}) {
 }
 
 const readOr = (f, fallback) => readFile(f, "utf8").catch((e) => (e.code === "ENOENT" ? fallback : Promise.reject(e)));
+
+/** A copy of a root-owned flake keeps the source modes; Nix store files are 444. Make the copy writable so the edit can be written. */
+async function makeWritable(dir) {
+  const here = await stat(dir);
+  await chmod(dir, here.mode | 0o700);
+  for (const e of await readdir(dir, { withFileTypes: true })) {
+    const p = join(dir, e.name);
+    if (e.isDirectory()) await makeWritable(p);
+    else {
+      const st = await stat(p);
+      await chmod(p, st.mode | 0o200);
+    }
+  }
+}
 
 /**
  * The root-run part of an approval for a root-owned flake: check the staged
@@ -385,6 +399,7 @@ export class SystemChanges {
       p.stage = join(this.workDir, `stage-${id.slice(0, 8)}`);
       await rm(p.stage, { recursive: true, force: true });
       await cp(this.flakeDir, p.stage, { recursive: true, filter: (src) => !/\/(result|\.git)$/.test(src) });
+      await makeWritable(p.stage);
       for (const f of p.files) {
         await mkdir(dirname(join(p.stage, f.rel)), { recursive: true });
         await writeFile(join(p.stage, f.rel), f.after);
@@ -403,8 +418,11 @@ export class SystemChanges {
         const child = spawn("nix", ["build", "--print-out-paths", "--out-link", out, ref, "--log-format", "bar-with-logs"], { cwd: this.workDir });
         p.child = child;
         let tail = "";
+        let logText = "";
         const onData = (b) => {
-          tail = (tail + b.toString()).slice(-4000);
+          const chunk = b.toString();
+          logText += chunk;
+          tail = (tail + chunk).slice(-4000);
           const lines = tail.split(/[\r\n]/).map((l) => l.replace(/\x1b\[[0-9;]*[A-Za-z]/g, "").trim()).filter(Boolean);
           const last = lines.at(-1);
           if (last && last !== p.progress) {
@@ -417,9 +435,19 @@ export class SystemChanges {
         child.on("error", reject);
         child.on("close", (code) => {
           p.child = null;
+          p.buildLog = logText;
           if (p.cancelled) reject(Object.assign(new Error("stopped"), { stopped: true }));
           else if (code === 0) resolve();
-          else reject(new Error(tail.split("\n").filter((l) => /error/i.test(l)).slice(-4).join("\n") || `build failed (${code})`));
+          else {
+            // The last lines are only "Cannot build …". The reason is earlier.
+            const why = logText
+              .split("\n")
+              .map((l) => l.replace(/\x1b\[[0-9;]*[A-Za-z]/g, "").trim())
+              .filter((l) => /error|failed|unable|No space|cannot/i.test(l))
+              .slice(-12)
+              .join("\n");
+            reject(new Error(why || `build failed (${code})`));
+          }
         });
       });
       p.storePath = await readlink(out);
@@ -433,12 +461,13 @@ export class SystemChanges {
       p.progress = "Built. Nothing has changed yet.";
     } catch (e) {
       await this.putBack(p);
+      if (p.buildLog) await writeFile(join(this.workDir, `build-${id.slice(0, 8)}.log`), p.buildLog).catch(() => {});
       if (e.stopped || p.cancelled) {
         p.status = "cancelled";
         p.progress = "Stopped. Nothing changed.";
       } else {
         p.status = "failed";
-        p.progress = `The build failed, so nothing changed. ${e.message}`.slice(0, 600);
+        p.progress = `The build failed, so nothing changed. ${e.message}`.slice(0, 1200);
       }
     }
     this.emit(p);

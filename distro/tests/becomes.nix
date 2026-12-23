@@ -30,6 +30,7 @@ let
         # As the template says. The file is not there until Virgil writes it.
         tlonix.enable = true;
         tlonix.guide.systemSettings = ../template/tlonix.json;
+        tlonix.guide.keptSettings = ../template/home/settings.json;
       }
     ];
   };
@@ -39,6 +40,52 @@ let
     cmd:
     "su - alice -c 'export XDG_RUNTIME_DIR=/run/user/1000; export WAYLAND_DISPLAY=$(systemctl --user show-environment | sed -n s/^WAYLAND_DISPLAY=//p); ${cmd}'";
   overrides = "--override-input nixpkgs path:${nixpkgs.outPath} --override-input tlonix path:${self.outPath}";
+  # Written to the store, then copied in. The test script is Python, so the
+  # lock's JSON cannot be pasted into it.
+  offlineLockFile = builtins.toFile "flake.lock" offlineLock;
+  # The same lock the installer writes for a tree that is not a release:
+  # path inputs, with the hash and the date the first switch already used.
+  # `nix flake lock` records those dates as 1970, and the machine then tries
+  # to rebuild the world, which it cannot do without a network.
+  offlineLock = builtins.toJSON {
+    version = 7;
+    root = "root";
+    nodes = {
+      root.inputs = {
+        nixpkgs = "nixpkgs";
+        tlonix = "tlonix";
+      };
+      nixpkgs = {
+        locked = {
+          type = "path";
+          path = nixpkgs.outPath;
+          inherit (nixpkgs) narHash;
+          lastModified = nixpkgs.lastModified or 0;
+        };
+        original = {
+          type = "github";
+          owner = "NixOS";
+          repo = "nixpkgs";
+          ref = "nixos-26.11";
+        };
+      };
+      tlonix = {
+        inputs.nixpkgs = [ "nixpkgs" ];
+        locked = {
+          type = "path";
+          path = self.outPath;
+          inherit (self) narHash;
+          lastModified = self.lastModified or 0;
+        };
+        original = {
+          type = "github";
+          owner = "bitbaum";
+          repo = "tlonix";
+          ref = "stable";
+        };
+      };
+    };
+  };
 in
 {
   name = "tlonix-becomes";
@@ -119,8 +166,8 @@ in
         assert fresh.succeed("${asAlice "tlonix-guide get animationSpeed"}").strip() == before
         fresh.succeed("${asAlice "tlonix-guide try animationSpeed 0.5"}")
         fresh.succeed("${asAlice "tlonix-guide keep"}")
-        # Kept in alice's own file (the flake in /etc/nixos is root's), applied at every login.
-        fresh.succeed("grep -q '\"animationSpeed\": 0.5' /home/alice/.config/tlonix/settings.json")
+        # Kept in the machine's flake, so a rebuild of these files puts it back.
+        fresh.succeed("grep -q '\"animationSpeed\": 0.5' /etc/nixos/home/settings.json")
         assert "Animation speed" in fresh.succeed("${asAlice "tlonix-guide recent"}")
         fresh.sleep(3)
         fresh.screenshot("virgil")
@@ -139,6 +186,48 @@ in
         fresh.succeed("${asAlice "tlonix-guide undo"}")
         fresh.fail("grep -q '^Active=true$' /home/alice/.config/kwinrc")
         fresh.fail("grep -q '^NightTemperature=2800$' /home/alice/.config/kwinrc")
+
+    with subtest("a system change is built first, switched only after approval, and the password dialog is the approval"):
+        # Time zone: a checked shortcut. The machine has no network; the
+        # new system is built from what is already in the store.
+        before_zone = fresh.succeed("timedatectl show -p Timezone --value").strip()
+        assert before_zone == "Europe/Lisbon", before_zone
+        # Point the flake at the copies already in the store: the machine has no network.
+        # The lock keeps the dates of those copies, so this rebuild is the system already running.
+        fresh.succeed("cp ${offlineLockFile} /etc/nixos/flake.lock && chmod 644 /etc/nixos/flake.lock")
+        same = fresh.succeed(
+            "nix build --no-link --print-out-paths /etc/nixos#nixosConfigurations.tlonix.config.system.build.toplevel"
+        ).strip()
+        assert same == fresh.succeed("readlink -f /run/current-system").strip(), same
+        proposed = fresh.succeed("${asAlice "tlonix-guide propose timezone Europe/Madrid"}")
+        print(proposed)
+        import json
+        pid = json.loads(proposed)["id"]
+        # Write the id inside the machine: the test driver's /tmp is not the guest's.
+        fresh.succeed("printf '%s\\n' " + pid + " > /tmp/proposal-id && chmod 644 /tmp/proposal-id")
+        # Build runs in the background after propose.
+        fresh.wait_until_succeeds(
+            "${asAlice "tlonix-guide proposals"} | grep -Eq '\"status\":\"(built|failed)\"'",
+            timeout=900,
+        )
+        proposals = fresh.succeed("${asAlice "tlonix-guide proposals"}")
+        print(proposals)
+        if '"status":"built"' not in proposals:
+            print(fresh.succeed("cat /home/alice/.local/state/tlonix-guide/builds/build-*.log"))
+        assert '"status":"built"' in proposals, proposals
+        # Built, not switched: the running system is still Lisbon.
+        assert fresh.succeed("timedatectl show -p Timezone --value").strip() == "Europe/Lisbon"
+        fresh.succeed("${asAlice "tlonix-guide approve $(cat /tmp/proposal-id)"}")
+        # run0 asks for the password in the system's dialog. On this machine
+        # Plasma's agent is up; the test types alice's password.
+        fresh.sleep(3)
+        fresh.screenshot("virgil-password")
+        fresh.send_chars("alice\n")
+        fresh.wait_until_succeeds(
+            "test \"$(timedatectl show -p Timezone --value)\" = Europe/Madrid",
+            timeout=300,
+        )
+        fresh.succeed("grep -q Europe/Madrid /etc/nixos/configuration.nix || grep -q Europe/Madrid /etc/nixos/tlonix.json || timedatectl show -p Timezone --value | grep -q Madrid")
 
     with subtest("and one command takes it back"):
         fresh.succeed("nixos-rebuild list-generations >&2")

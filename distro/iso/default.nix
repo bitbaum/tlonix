@@ -25,6 +25,7 @@ let
   installer = pkgs.callPackage ./installer {
     inherit art;
     template = ../template/flake.nix;
+    keptSettings = ../template/home/settings.json;
     lock = import ./lock.nix { inherit self nixpkgs; };
     emblem = ../pkgs/sky/package/contents/art/emblem.svg;
   };

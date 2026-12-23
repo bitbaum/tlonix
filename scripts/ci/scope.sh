@@ -18,7 +18,9 @@ paths() {
   touches site "(site|scripts|app|client|components|lib|drizzle|docs)/|[^/]*\.(md|ts|mts|mjs|json)$|pnpm-(lock|workspace)\.yaml$|\.nvmrc$|\.prettier|\.env\.example$|\.github/|$SELF"
   # The Listening Room is the site's music page, in a window.
   touches distro "distro/|guide/|music/|site/music\.html$|site/js/music[^/]*\.js$|site/js/vendor/soundkit\.js$|\.gitattributes$|\.github/workflows/distro\.yml$|$SELF"
-  touches guide "guide/|\.github/workflows/guide\.yml$|$SELF"
+  # Worlds live in site/worlds and distro/worlds; the module that starts
+  # Virgil lives in distro/. A change there used to skip the guide checks.
+  touches guide "guide/|distro/|site/worlds/|\.github/workflows/guide\.yml$|$SELF"
   touches image "distro/(iso|modules|template|ci)/|distro/tests/image\.nix$|distro/tests/without-the-window/|\.gitattributes$|\.github/workflows/image\.yml$|$SELF"
   touches audit "pnpm-lock\.yaml$|package\.json$|\.github/workflows/dependency-audit\.yml$|$SELF"
 }

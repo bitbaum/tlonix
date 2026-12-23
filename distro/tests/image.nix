@@ -263,6 +263,7 @@ in
         grep -q -- '--option substitute true --option always-allow-substitutes true' install-command
         cmp root/etc/nixos/flake.nix $template
         cmp root/etc/nixos/flake.lock $lock
+        cmp root/etc/nixos/home/settings.json ${../template/home/settings.json}
         test "$(stat -c %a root/etc/nixos/configuration.nix)" = 644
         cat root/etc/nixos/configuration.nix
         HOME=$PWD NIX_STATE_DIR=$PWD/state NIX_STORE_DIR=$PWD/store nix-instantiate --parse root/etc/nixos/configuration.nix > /dev/null

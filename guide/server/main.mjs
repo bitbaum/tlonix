@@ -13,12 +13,11 @@
 //   tlonix-guide mcp             the MCP server the model talks to
 //
 // Configuration comes from the environment (the Home Manager module sets it):
-//   TLONIX_GUIDE_FLAKE     the machine's flake, e.g. ~/nixos-config or /etc/nixos
+//   TLONIX_GUIDE_FLAKE     the machine's flake, e.g. /etc/nixos
 //   TLONIX_GUIDE_HOST      its nixosConfigurations name
 //   TLONIX_GUIDE_SETTINGS  where kept settings go: a path inside the flake
-//                          (default home/settings.json, a Home Manager setup),
-//                          or "user" for ~/.config/tlonix/settings.json (the
-//                          NixOS module sets this: /etc/nixos is root's)
+//                          (default home/settings.json), an absolute path to
+//                          that file, or "user" for ~/.config/tlonix/settings.json
 //   TLONIX_GUIDE_SYSTEM_FILE  the flake's JSON file the NixOS module reads for
 //                          apps and the local model (e.g. tlonix.json)
 //   TLONIX_GUIDE_PROVIDER  auto (default), ollama, api-key, claude-cli or none
@@ -35,7 +34,7 @@
 import { EventEmitter } from "node:events";
 import { randomBytes } from "node:crypto";
 import { spawn } from "node:child_process";
-import { chmod, mkdir, readFile, realpath, rm, writeFile } from "node:fs/promises";
+import { access, chmod, mkdir, readFile, realpath, rm, writeFile, constants } from "node:fs/promises";
 import { request } from "node:http";
 import { homedir } from "node:os";
 import { dirname, join } from "node:path";
@@ -81,16 +80,16 @@ const PORT = Number(env.TLONIX_GUIDE_PORT || 7717);
 const log = (m) => console.error(`[guide] ${m}`);
 
 // ── the command line ──────────────────────────────────────────────────────
-async function viaSocket(path, body) {
+async function viaSocket(path, body, method = "POST") {
   const token = (await readFile(TOKEN_FILE, "utf8")).trim();
   return new Promise((resolve, reject) => {
-    const req = request({ socketPath: SOCKET, path, method: "POST", headers: { "x-guide-token": token, "content-type": "application/json", host: "localhost" } }, (res) => {
+    const req = request({ socketPath: SOCKET, path, method, headers: { "x-guide-token": token, "content-type": "application/json", host: "localhost" } }, (res) => {
       let d = "";
       res.on("data", (c) => (d += c));
       res.on("end", () => (res.statusCode < 300 ? resolve(JSON.parse(d || "{}")) : reject(new Error(d))));
     });
     req.on("error", reject);
-    req.end(JSON.stringify(body || {}));
+    req.end(method === "GET" ? undefined : JSON.stringify(body || {}));
   });
 }
 
@@ -129,6 +128,31 @@ if (cmd === "apply") {
   process.exit(0);
 }
 // Scripting and tests: the same doors as the window, through the socket.
+if (cmd === "propose") {
+  const [kind, value] = process.argv.slice(3);
+  const r = await viaSocket("/api/system/propose", { kind, value }).catch((e) => {
+    console.error(e.message.split("\n")[0]);
+    process.exit(1);
+  });
+  console.log(JSON.stringify(r));
+  process.exit(0);
+}
+if (cmd === "proposals") {
+  const r = await viaSocket("/api/system", {}, "GET").catch((e) => {
+    console.error(e.message.split("\n")[0]);
+    process.exit(1);
+  });
+  console.log(JSON.stringify(r));
+  process.exit(0);
+}
+if (cmd === "approve") {
+  const r = await viaSocket("/api/system/approve", { id: process.argv[3] }).catch((e) => {
+    console.error(e.message.split("\n")[0]);
+    process.exit(1);
+  });
+  console.log(JSON.stringify(r));
+  process.exit(0);
+}
 if (["get", "try", "mood", "undo", "keep", "confirm", "recent"].includes(cmd)) {
   const [id, raw] = process.argv.slice(3);
   const value = raw === undefined ? undefined : /^-?\d+(\.\d+)?$/.test(raw) ? Number(raw) : raw === "true" ? true : raw === "false" ? false : raw;
@@ -152,7 +176,7 @@ if (cmd === "mcp") {
 } else if (cmd === "serve") {
   await serve();
 } else {
-  console.error("usage: tlonix-guide serve | toggle | listen | open | ask TEXT | web ID | apply FILE | get ID | try ID VALUE | mood ID [LEVEL] | undo | keep | confirm | recent | mcp");
+  console.error("usage: tlonix-guide serve | toggle | listen | open | ask TEXT | web ID | apply FILE | get ID | try ID VALUE | mood ID [LEVEL] | undo | keep | confirm | recent | propose KIND [VALUE] | proposals | approve ID | mcp");
   process.exit(2);
 }
 
@@ -165,12 +189,32 @@ async function serve() {
   const flakeDir = env.TLONIX_GUIDE_FLAKE || null;
   const settingsPath = env.TLONIX_GUIDE_SETTINGS || "home/settings.json";
   const configDir = join(env.XDG_CONFIG_HOME || join(homedir(), ".config"), "tlonix");
-  const perUser = settingsPath === "user" || !flakeDir;
+  const userFile = join(configDir, "settings.json");
+  // Prefer the flake file when this person can write it, so Keep lands in the
+  // machine's description. Fall back to ~/.config when the flake is root's
+  // and the file has not been made writable yet.
+  let settingsFile = userFile;
+  if (settingsPath !== "user" && flakeDir) {
+    const candidate = settingsPath.startsWith("/") ? settingsPath : join(flakeDir, settingsPath);
+    try {
+      await mkdir(dirname(candidate), { recursive: true });
+      await access(dirname(candidate), constants.W_OK);
+      settingsFile = candidate;
+      const kept = await readFile(candidate, "utf8").catch(() => "");
+      const previous = await readFile(userFile, "utf8").catch(() => "");
+      if ((!kept || kept.includes('"settings": {}')) && previous && !previous.includes('"settings": {}')) {
+        await writeFile(candidate, previous);
+        log(`copied kept settings from ${userFile} into ${candidate}`);
+      }
+    } catch {
+      log(`kept settings stay in ${userFile}: ${candidate} is not writable`);
+    }
+  }
   const state = new State({
     catalogue,
     flakeDir,
     settingsPath,
-    settingsFile: perUser ? join(configDir, "settings.json") : undefined,
+    settingsFile,
     historyFile: join(stateDir, "history.jsonl"),
     events,
     log,

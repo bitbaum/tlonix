@@ -593,8 +593,19 @@ in
           The file in the machine's flake where Virgil writes, after you
           approve: apps you install, the local model, the system language and
           the battery's charge limit. The template points here.
-          Settings of the desktop are each person's own, in
-          ~/.config/tlonix/settings.json, applied at every login.
+        '';
+      };
+
+      keptSettings = lib.mkOption {
+        type = lib.types.nullOr lib.types.path;
+        default = null;
+        example = lib.literalExpression "./home/settings.json";
+        description = ''
+          The file in the machine's flake where Virgil writes desktop
+          settings a person Keeps. The template points at home/settings.json.
+          The file is made writable by the users group so Keep needs no
+          password; a rebuild reads it as part of the machine. Without this
+          option, kept settings stay in ~/.config/tlonix/settings.json.
         '';
       };
     };
@@ -908,6 +919,34 @@ in
         ]
         ++ guideApps;
 
+        # The flake file Keep writes: present, and writable by people on this
+        # machine, so a desktop setting does not need a password.
+        systemd.services.tlonix-kept-settings = lib.mkIf (cfg.guide.keptSettings != null) {
+          description = "The flake file Virgil keeps desktop settings in";
+          wantedBy = [ "multi-user.target" ];
+          serviceConfig = {
+            Type = "oneshot";
+            RemainAfterExit = true;
+          };
+          script = ''
+            dir="${cfg.guide.flake.dir}/home"
+            file="$dir/settings.json"
+            mkdir -p "$dir"
+            if [ ! -f "$file" ]; then
+              cat > "$file" <<'EOF'
+{
+  "about": "Settings kept with Virgil, the Tlonix guide, applied every time you log in. Edit by hand or by asking.",
+  "settings": {},
+  "packages": []
+}
+EOF
+            fi
+            chgrp users "$dir" "$file" || true
+            chmod 0775 "$dir"
+            chmod 0664 "$file"
+          '';
+        };
+
         # A language chosen in Virgil, and approved, wins over the template's.
         i18n.defaultLocale = lib.mkIf (systemSettings ? language) (lib.mkOverride 90 systemSettings.language);
 
@@ -929,7 +968,8 @@ in
           environment = {
             TLONIX_GUIDE_FLAKE = cfg.guide.flake.dir;
             TLONIX_GUIDE_HOST = cfg.guide.flake.host;
-            TLONIX_GUIDE_SETTINGS = "user";
+            TLONIX_GUIDE_SETTINGS =
+              if cfg.guide.keptSettings != null then "${cfg.guide.flake.dir}/home/settings.json" else "user";
             TLONIX_GUIDE_SHORTCUT = cfg.guide.shortcut;
             TLONIX_GUIDE_ALT_SHORTCUT = cfg.guide.altShortcut;
             TLONIX_GUIDE_LISTEN_SHORTCUT = cfg.guide.listenShortcut;

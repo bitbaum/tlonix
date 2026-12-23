@@ -1,5 +1,9 @@
 # Install Tlonix
 
+created_date: 2026-12-18
+last_modified_date: 2026-12-23
+last_modified_summary: The becomes test locks the offline flake before Virgil builds a time-zone change.
+
 There are two ways to get Tlonix, and this page gives both, with the exact
 commands, how to check each thing it claims, and how to undo it.
 
@@ -202,19 +206,19 @@ today:
 - **The sky by itself.** The wallpaper works on any Linux with a Plasma 6
   desktop. It draws the Sun, the Moon, the stars and the weather over the
   place you are in, and under them a World: a place that does not exist,
-  lit by your sky. There are eight, and each day has its own.
+  lit by your sky. There are eleven, and each day has its own.
 
 ## What 0.1 is not
 
 - It is not the image. 0.1 is added to a NixOS that is already installed;
   the image above, which installs Tlonix on an empty computer, is a preview
   of the version after it.
-- Virgil changes the settings he knows (45 of them, from text size to the
+- Virgil changes the settings he knows (58 of them, from text size to the
   World, the battery and a second screen) and installs apps, and nothing
   else. He does nothing you did not
   ask for, and nothing to the system without your password.
 - It brings no applications beyond what Plasma brings.
-- The licence is being decided. Until it is, the repository carries none.
+- The licence is the MIT Licence. See LICENSE in the repository.
 
 ## Before you start
 
@@ -299,12 +303,20 @@ change to the system still waits for your password. The first time, he
 says which keys type and which keys speak.
 
 Settings of the desktop are yours alone: kept in
-`~/.config/tlonix/settings.json` and applied every time you log in, for
-whoever uses the computer. A change to the whole system, like an app, is
-built first and switched only after the system asks for your password. It is
-written to `/etc/nixos/tlonix.json`, which the template's `flake.nix` reads,
-so it is part of your configuration like anything else and stays after a
-rebuild.
+`/etc/nixos/home/settings.json`, inside the machine's flake, and applied
+every time you log in. A rebuild of the same files puts them back. Keep and
+Undo write that file; neither needs a password. A change to the whole
+system, like an app, is built first and switched only after the system asks
+for your password. It is written to `/etc/nixos/tlonix.json`, which the
+template's `flake.nix` reads, so it is part of your configuration like
+anything else and stays after a rebuild.
+
+What Virgil has been tried with, in this repository's tests: settings and
+moods by name, with no model; a local model through Ollama's protocol, with
+a stand-in in the tests and, on a four-core laptop from 2021, a real small
+model; an Anthropic-shaped API and an OpenAI-compatible API, each with a
+stand-in. A real Anthropic, OpenAI, Groq, Gemini or DeepSeek key has not
+been tried in those tests.
 
 He finds the settings by their everyday names on his own, and about forty
 moods: "autumn", "cosy evening", "focus", "movie night", "rainy day", "night
@@ -590,7 +602,9 @@ System Settings, and Tlonix leaves your choice alone.
 - The three commands that turn a NixOS into Tlonix, and the rollback: by the
   test called `becomes`, which starts a plain NixOS in a virtual machine and
   types them. The machine has no network, so the template and the packages
-  are read from copies inside it instead of from GitHub.
+  are read from copies inside it instead of from GitHub. The same test then
+  has Virgil build a time-zone change from those copies, and switch only
+  after the password.
 - The commands under "Check it", the trusted-users and unit-files checks,
   `tlonix-look --leave` and `tlonix-look --join`: by the test called
   `desktop`, as an ordinary user on a Tlonix machine.
