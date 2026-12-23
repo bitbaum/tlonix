@@ -16,7 +16,16 @@ export function loadCatalogue(path = here) {
     if (s.i18n) s.synonyms = [...(s.synonyms || []), ...Object.values(s.i18n).flat()];
     byId.set(s.id, s);
   }
-  return { ...data, byId };
+  // Where each setting lives: a place in Virgil's window (it and its
+  // neighbours) and, where there is one, the page of System Settings.
+  const placeOf = new Map();
+  for (const place of data.places)
+    for (const id of place.settings) {
+      if (!byId.has(id)) throw new Error(`catalogue: the place ${place.id} names ${id}, which is no setting`);
+      if (placeOf.has(id)) throw new Error(`catalogue: ${id} is in two places`);
+      placeOf.set(id, { id: place.id, name: place.name, screen: place.screens?.[id] ?? place.screen ?? null });
+    }
+  return { ...data, byId, placeOf };
 }
 
 export class InvalidValue extends Error {}

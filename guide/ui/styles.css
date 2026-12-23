@@ -132,6 +132,12 @@ html[data-mode="app"] .g-body { flex: 1 1 auto; }
 .g-suggest { border: 1px solid var(--color-accent-line); background: var(--color-accent-soft); color: var(--color-accent); border-radius: var(--radius-pill); padding: 0.25rem 0.8rem; font-size: 0.88rem; cursor: pointer; transition: background 0.3s var(--ease); }
 .g-suggest:hover { background: color-mix(in srgb, var(--accent) 18%, transparent); }
 
+/* a place: a setting among its neighbours, the one it is about marked */
+.g-place header { display: flex; align-items: center; gap: 0.8rem; margin-bottom: 0.3rem; }
+.g-place h2 { flex: 1; margin: 0; font-family: var(--font-serif); font-style: italic; font-weight: 400; font-size: 1.35rem; color: var(--color-text); }
+.g-place .g-here { margin: 0.2rem -0.8rem; padding: 0 0.8rem; border-radius: var(--radius-card); background: var(--color-accent-soft); box-shadow: inset 2px 0 0 var(--color-accent); }
+.g-place .g-here .g-row { border-bottom: 0; }
+
 /* slider: a hairline that fills with gold */
 .g-slider { display: flex; align-items: center; gap: 0.9rem; margin-top: 0.35rem; }
 .g-slider output { min-width: 4.6rem; text-align: right; font-variant-numeric: tabular-nums; color: var(--ink-2); font-size: 0.92rem; }
@@ -191,6 +197,8 @@ html[data-mode="app"] .g-body { flex: 1 1 auto; }
 .g-items { list-style: none; margin: 0 0 0.7rem; padding: 0; display: grid; gap: 0.3rem; }
 .g-items li { display: flex; gap: 0.75rem; align-items: baseline; font-size: 0.95rem; }
 .g-items span { flex: 1; color: var(--color-text); }
+.g-items .g-link { flex: 1; text-align: left; font-size: inherit; color: var(--color-text); }
+.g-where { margin-left: 0.6rem; }
 .g-items em { font-style: normal; color: var(--color-text-muted); font-variant-numeric: tabular-nums; }
 .g-items b { font-weight: 500; color: var(--color-accent); }
 .g-mood-line b { font-family: var(--font-serif); font-style: italic; font-weight: 400; font-size: 1.12rem; color: var(--color-accent); }

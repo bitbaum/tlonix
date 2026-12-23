@@ -44,6 +44,8 @@ export type Proposal = {
 };
 
 export type Recent = { commit: string; at: number; text: string; undoable: boolean };
+/** Settings that belong together, and their page (or pages) of System Settings. */
+export type Place = { id: string; name: string; screen?: string; settings: string[]; screens?: Record<string, string> };
 export type Group = { id: string; name: string };
 
 /** Something Virgil noticed and offers to look into: one line, and the words it would act on. */

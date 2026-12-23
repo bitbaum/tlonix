@@ -10,6 +10,7 @@ import { say } from "../catalogue.mjs";
 import { listFiles, readConfig } from "../flake.mjs";
 import { listChanges, lookAtScreen, nixOption, searchPackages, systemStatus } from "../inspect.mjs";
 import { applyMood } from "../moods.mjs";
+import { openScreen } from "../screens.mjs";
 
 export const TOOLS = [
   {
@@ -60,6 +61,11 @@ export const TOOLS = [
       },
       additionalProperties: false,
     },
+  },
+  {
+    name: "show_setting",
+    description: "Show the person where a setting lives, so they can change it and its neighbours by hand: Virgil's window opens its place with live controls. With system_settings true, the desktop's own System Settings opens at that page too. Use it when they ask where something is, how to change it themselves, or what else there is. After a preview the window already shows the place.",
+    inputSchema: { type: "object", properties: { id: { type: "string" }, system_settings: { type: "boolean" } }, required: ["id"], additionalProperties: false },
   },
   {
     name: "keep",
@@ -208,7 +214,7 @@ async function readChanges(args, state, moods) {
  * describes. Sixteen tools cost a small model its speed and its aim; the
  * whole configuration is for a model that can plan (DESIGN.md R5, R10).
  */
-const COMPACT = new Set(["search_settings", "search_apps", "list_worlds", "read_setting", "preview", "keep", "undo", "propose_system_change"]);
+const COMPACT = new Set(["search_settings", "search_apps", "list_worlds", "read_setting", "preview", "show_setting", "keep", "undo", "propose_system_change"]);
 export const COMPACT_TOOLS = TOOLS.filter((t) => COMPACT.has(t.name));
 
 /** A tool result for a model that reads only text: the picture replaced by a line saying so. */
@@ -309,7 +315,17 @@ export async function runTool(name, args, { state, system, catalogue, moods, scr
       let card = null;
       if (mood) card = await applyMood(state, moods, mood);
       if (ok.length) card = await state.preview(ok, "model");
-      return { applied: card.sentence, ...(skipped.length ? { skipped } : {}), note: "Shown to the person with Keep and Undo." };
+      // One wish, one place: the window opens where it was changed. A mood is in many.
+      if (!mood && ok.length) state.events?.emit("show", { id: ok[0].id });
+      return { applied: card.sentence, ...(skipped.length ? { skipped } : {}), note: "Shown to the person with Keep and Undo, and the place where it lives beside it." };
+    }
+    case "show_setting": {
+      const s = state.setting(String(args.id));
+      const place = catalogue.placeOf.get(s.id);
+      const { settings } = catalogue.places.find((p) => p.id === place.id);
+      state.events?.emit("show", { id: s.id });
+      if (args.system_settings) await openScreen(catalogue, s.id);
+      return { shown: place.name, also_there: settings.filter((id) => id !== s.id).map((id) => catalogue.byId.get(id).name), ...(args.system_settings ? { opened: "System Settings" } : {}) };
     }
     case "keep":
       return await state.keep();

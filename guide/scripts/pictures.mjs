@@ -74,13 +74,13 @@ const ANSWERS = {
     proposal: PROPOSAL,
   },
 };
-const VALUES = { brightness: 30, textSize: 10, nightLight: false, theme: "auto", world: "playa", wallpaperLook: "auto", volume: 40 };
+const VALUES = { brightness: 30, textSize: 10, nightLight: false, theme: "auto", world: "playa", wallpaperLook: "auto", volume: 40, touchpadSpeed: 0.2, touchpadScrollSpeed: 1, naturalScroll: true, tapToClick: true, twoFingerClick: false, tapAndDrag: true, typingGuard: true, touchpadOffWithMouse: false };
 
 let scenario = { welcome: false, offers: [], card: { items: [], sentence: "" }, proposals: [], model: "claude-cli" };
 const listeners = new Set();
 
 const routes = {
-  "GET /api/catalogue": () => ({ groups: catalogue.groups, settings: publicView(catalogue), moods: publicMoods(moods), voice: true, model: scenario.model, canTurnOnLocal: false, welcome: scenario.welcome }),
+  "GET /api/catalogue": () => ({ groups: catalogue.groups, places: catalogue.places, settings: publicView(catalogue), moods: publicMoods(moods), voice: true, model: scenario.model, canTurnOnLocal: false, welcome: scenario.welcome }),
   "GET /api/offers": () => ({ offers: scenario.offers }),
   "GET /api/apps": (req, res, u) => {
     const q = u.searchParams.get("q");
@@ -120,7 +120,7 @@ const routes = {
     res.end();
   },
 };
-for (const path of ["/api/warm", "/api/preview", "/api/keep", "/api/undo", "/api/hide", "/api/pin", "/api/stop", "/api/welcome/dismiss", "/api/system/cancel", "/api/system/approve"]) routes[`POST ${path}`] = () => ({});
+for (const path of ["/api/warm", "/api/preview", "/api/keep", "/api/undo", "/api/hide", "/api/open-screen", "/api/window", "/api/pin", "/api/stop", "/api/welcome/dismiss", "/api/system/cancel", "/api/system/approve"]) routes[`POST ${path}`] = () => ({});
 
 // ── Chrome, over its DevTools socket ────────────────────────────────────────
 async function chrome() {
@@ -208,6 +208,7 @@ const STATES = [
   { name: "26-app-first-time", app: true, set: { welcome: true } },
   { name: "27-app-desktop", app: true, do: [type("desktop"), enter] },
   { name: "28-quick-desktop", do: [type("desktop"), enter] },
+  { name: "29-app-place", app: true, do: [type("touchpad settings"), enter], wait: 900 },
   { name: "24-app-narrow", app: { width: 640, height: 700 }, do: [type("why is it slow?"), enter], wait: 1500 },
   // The quick window, once a conversation starts: where you type moves to the bottom.
   { name: "25-quick-talking", do: [type("why is it slow?"), enter], wait: 1500 },
