@@ -1018,7 +1018,7 @@
           machine.succeed("grep -q '^plugin=org.kde.plasma.kickoff$' /home/alice/.config/plasma-com.tlonix.rescue-appletsrc")
           machine.fail("grep -q '^plugin=com.tlonix' /home/alice/.config/plasma-com.tlonix.rescue-appletsrc")
           # Mended, Tlonix's own is back with every panel as it was.
-          machine.succeed("${asAlice "rm $XDG_RUNTIME_DIR/systemd/user/plasma-plasmashell.service.d/broken.conf && systemctl --user daemon-reload && systemctl --user reset-failed plasma-plasmashell.service; systemctl --user start plasma-plasmashell.service"}")
+          machine.succeed("${asAlice "rm -f $XDG_RUNTIME_DIR/systemd/user/plasma-plasmashell.service.d/broken.conf && systemctl --user daemon-reload && systemctl --user reset-failed plasma-plasmashell.service; systemctl --user start plasma-plasmashell.service"}")
           machine.wait_until_fails("${asAlice "systemctl --user is-active tlonix-desktop-rescue.service"}", timeout=60)
           machine.wait_until_succeeds("${asAlice "systemctl --user is-active plasma-plasmashell.service"}", timeout=60)
           machine.fail("pgrep -u alice -fa plasmashell | grep -q -- '--shell-plugin com.tlonix.rescue'")
