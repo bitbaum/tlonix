@@ -192,7 +192,9 @@ jobs:
         # becomes: a plain NixOS is turned into Tlonix by the documented
         #          commands, and back.
         # weight:  memory and processor at rest, as Tlonix is and light.
-        test: [desktop, becomes, weight]
+        # printing: a computer that was told yes finds a printer on the network
+        #          and prints; it says nothing about itself.
+        test: [desktop, becomes, weight, printing]
     runs-on: ubuntu-latest
     timeout-minutes: 60
     concurrency:

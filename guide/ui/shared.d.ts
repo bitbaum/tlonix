@@ -10,6 +10,7 @@ declare module "*/shared/match.mjs" {
 declare module "*/shared/play.mjs" {
   export function playWish(text: string): string | null;
   export function haltWish(text: string): "stop" | "next" | "resume" | null;
+  export function printWish(text: string): boolean;
   export function openWish(text: string): string | null;
   export function getWish(text: string): string | null;
 }

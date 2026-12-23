@@ -45,7 +45,7 @@ FocusScope {
             if (String(foundView.itemAtIndex(i)?.title ?? "").toLowerCase() === app.name.toLowerCase()) return null;
         return app;
     }
-    readonly property string wish: lacking ? (lacking.web ? "Open " : "Get ") + lacking.name : ""
+    readonly property string wish: lacking ? lacking.wish ?? (lacking.web ? "Open " : "Get ") + lacking.name : ""
     // The chosen thing: in "mine", "lately", "all" or "found"; "get" is the program that
     // is not here yet, "virgil" the line that asks him.
     property string where: "all"
@@ -413,7 +413,7 @@ FocusScope {
         anchors.leftMargin: sheet.edge
         anchors.rightMargin: sheet.edge
         chosen: sheet.where === "get"
-        picture: sheet.lacking?.web ? "applications-internet" : "tlonix-get"
+        picture: sheet.lacking?.picture ?? (sheet.lacking?.web ? "applications-internet" : "tlonix-get")
         title: sheet.wish
         note: sheet.lacking?.summary ?? ""
         onPointed: sheet.where = "get"

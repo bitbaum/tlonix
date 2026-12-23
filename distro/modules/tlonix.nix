@@ -424,6 +424,20 @@ in
       '';
     };
 
+    printing.enable = lib.mkOption {
+      type = lib.types.bool;
+      default = systemSettings.printing or false;
+      defaultText = lib.literalExpression "true once Virgil's question about printers was approved";
+      description = ''
+        Print over the network. Off until somebody says yes, because finding
+        a printer means asking the local network which ones are there (mDNS).
+        Current printers need no driver. The computer itself announces
+        nothing and shares no printer. For a current printer on a USB cable
+        add `services.ipp-usb.enable = true;`: the computer then also
+        announces its name to the network.
+      '';
+    };
+
     ai.local.enable = lib.mkOption {
       type = lib.types.bool;
       default = systemSettings.ai.local or false;
@@ -930,6 +944,18 @@ in
             TLONIX_GUIDE_VOICE_LANGUAGE = cfg.guide.voice.language;
           };
         };
+      })
+
+      # ── printing, after a yes ───────────────────────────────────────────
+      (lib.mkIf cfg.printing.enable {
+        services.printing.enable = lib.mkDefault true;
+        # CUPS finds driverless printers itself when a program asks. The old
+        # helper that listens for them all day has had holes and stays off.
+        services.printing.browsed.enable = lib.mkDefault false;
+        services.avahi.enable = lib.mkDefault true;
+        services.avahi.nssmdns4 = lib.mkDefault true;
+        # Not services.ipp-usb, for current printers on a USB cable: with it
+        # the computer announces its name and address to the network.
       })
 
       # ── the battery's charge limit, chosen in Virgil and approved ───────

@@ -20,6 +20,14 @@ export function playWish(text) {
   return what;
 }
 
+// "print", "set up a printer", "my printer", and the same in the languages Virgil knows settings in.
+const PRINT = /^(?:please |can you |could you |how (?:do|can) i |i (?:want|need|would like) to )*(?:print(?: (?:this|it|something|a (?:page|document|file|letter)))?|(?:(?:set ?up|add|find|connect|install|get|use) )?(?:a |an |the |my |new )*print(?:ers?|ing)|drucker(?: einrichten)?|drucken|(?:une )?imprimante|imprimer|(?:una )?impresora|(?:uma )?impressora|imprimir)(?: please)?[.!?]*$/i;
+
+/** Whether the words are about printing at all: finding a printer, not which paper. */
+export function printWish(text) {
+  return PRINT.test(String(text).trim());
+}
+
 /** "stop", "resume" or "next" when the words are about what is playing, else null. */
 export function haltWish(text) {
   const w = HALT.exec(String(text).trim())?.[1].toLowerCase();

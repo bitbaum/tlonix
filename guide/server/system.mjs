@@ -165,6 +165,7 @@ export class SystemChanges {
     else if (kind === "localModel") edit = await this.proposeLocalModel();
     else if (kind === "language") edit = await this.proposeLanguage(value);
     else if (kind === "chargeLimit") edit = await this.proposeChargeLimit(value);
+    else if (kind === "printing") edit = await this.proposePrinting(value);
     else if (kind === "terminal") edit = await this.proposeTerminal(value);
     else if (kind === "edit") edit = await this.proposeEdit(value);
     else if (kind === "undo") edit = await this.proposeUndo(value);
@@ -261,6 +262,18 @@ export class SystemChanges {
           ? "Let the battery charge to 100% again."
           : `Stop charging the battery at ${limit}%. A battery kept below full lasts more years; you can lift the limit before a long day away from power.`,
       commitMessage: `Charge limit ${limit}%`,
+    });
+  }
+
+  /** Finding a printer speaks on the network around the computer, so it waits for a yes. */
+  async proposePrinting(value = "on") {
+    const on = !/^(off|false|no)$/i.test(String(value ?? ""));
+    if (!(await this.systemSettings())) throw new Error(`Printing is off on this computer. Its configuration switches it on: tlonix.printing.enable = true;`);
+    return this.settingsEdit("printing", on, {
+      sentence: on
+        ? "Let this computer find the printers on your network. To find them it asks the network around it which printers are there; nothing goes further than that. Afterwards they show up wherever you press Print."
+        : "Stop finding printers. Printing is off afterwards.",
+      commitMessage: on ? "Find printers" : "Printing off",
     });
   }
 

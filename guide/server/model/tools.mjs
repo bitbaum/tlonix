@@ -89,10 +89,10 @@ export const TOOLS = [
   },
   {
     name: "propose_system_change",
-    description: "Propose a declarative, reversible system change: install any curated or nixpkgs app (kind install, value = nixpkgs attr or curated name, e.g. blender, obs-studio, kdePackages.kdenlive), switch default terminal (kind terminal, value = kitty-zellij | ghostty | alacritty | wezterm | konsole), set the time zone (kind timezone, value = e.g. Europe/Zurich), system language (kind language, value = e.g. de_CH.UTF-8) or battery charge limit (kind chargeLimit, value = e.g. 80). The window builds it first and asks the person to approve; nothing changes without them.",
+    description: "Propose a declarative, reversible system change: install any curated or nixpkgs app (kind install, value = nixpkgs attr or curated name, e.g. blender, obs-studio, kdePackages.kdenlive), switch default terminal (kind terminal, value = kitty-zellij | ghostty | alacritty | wezterm | konsole), set the time zone (kind timezone, value = e.g. Europe/Zurich), system language (kind language, value = e.g. de_CH.UTF-8) or battery charge limit (kind chargeLimit, value = e.g. 80), or let the computer find printers (kind printing, value = on | off). The window builds it first and asks the person to approve; nothing changes without them.",
     inputSchema: {
       type: "object",
-      properties: { kind: { type: "string", enum: ["install", "timezone", "language", "chargeLimit", "terminal"] }, value: { type: "string" } },
+      properties: { kind: { type: "string", enum: ["install", "timezone", "language", "chargeLimit", "printing", "terminal"] }, value: { type: "string" } },
       required: ["kind", "value"],
       additionalProperties: false,
     },
