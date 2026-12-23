@@ -36,6 +36,7 @@ let
         "js/music-page.js"
         "js/music.js"
         "js/place.js"
+        "js/playlists.js"
         "js/studio-worker.js"
         "js/studio.js"
         "js/sky-data.js"
