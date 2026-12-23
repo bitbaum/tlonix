@@ -8,6 +8,15 @@
   <updated>2026-12-24T01:00:00Z</updated>
   <author><name>Tlonix</name><uri>https://tlonix.com/</uri></author>
   <entry>
+    <title>A black screen after logging in, repaired</title>
+    <link rel="alternate" type="text/html" href="https://tlonix.com/log.html#black-screen"/>
+    <id>https://tlonix.com/log.html#black-screen</id>
+    <published>2026-12-23T12:00:00Z</published>
+    <updated>2026-12-23T12:00:00Z</updated>
+    <content type="html">&lt;p&gt;With the first versions of 23 December the desktop could stay black after the password. Our launcher asked for something that was not there yet, and the whole desktop fell over it. It depended on which part was quicker, so it could go well once and badly the next time. It is repaired, and the check that every version passes now fails if the desktop crashes even once.&lt;/p&gt;
+        &lt;p&gt;If you see it: press Ctrl+Alt+Delete, log out and log in again. Your files were never touched. The update comes by itself.&lt;/p&gt;</content>
+  </entry>
+  <entry>
     <title>Ask once, then print</title>
     <link rel="alternate" type="text/html" href="https://tlonix.com/log.html#print"/>
     <id>https://tlonix.com/log.html#print</id>
