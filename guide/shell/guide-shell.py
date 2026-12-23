@@ -34,7 +34,7 @@ if not glob.glob("/dev/dri/renderD*"):
 
 from PyQt6.QtCore import QSocketNotifier, Qt, QTimer, QUrl
 from PyQt6.QtGui import QColor, QDesktopServices, QIcon, QKeySequence, QShortcut
-from PyQt6.QtWebEngineCore import QWebEnginePage, QWebEngineProfile, QWebEngineSettings
+from PyQt6.QtWebEngineCore import QWebEnginePage, QWebEngineProfile, QWebEngineScript, QWebEngineSettings
 from PyQt6.QtWebEngineWidgets import QWebEngineView
 from PyQt6.QtWidgets import QApplication, QWidget, QVBoxLayout
 
@@ -45,7 +45,7 @@ WIDTH = int(os.environ.get("TLONIX_GUIDE_WIDTH", "720"))
 START_HEIGHT = 128
 MIN_HEIGHT = 96
 # The app window's first size; after that it is the person's.
-APP_SIZE = (760, 680)
+APP_SIZE = (1100, 740)  # room for the conversation and the stage beside it
 # Focus can wobble while a window is being mapped and activated (a panel
 # click, Wayland's activation): the quick window ignores losing it this long.
 GRACE_MS = 700
@@ -106,6 +106,21 @@ class Window(QWidget):
         else:
             page.featurePermissionRequested.connect(self.on_feature)
         page.titleChanged.connect(self.on_title)
+        # Qt WebEngine names the browser's speech recogniser but carries none:
+        # the first use kills the page ("No binder found for interface
+        # media.mojom.SpeechRecognizer") and the window goes empty. Say so to
+        # the page before it runs, so the microphone records and Virgil's own
+        # speech model writes it down.
+        no_recogniser = QWebEngineScript()
+        no_recogniser.setName("no-speech-recogniser")
+        no_recogniser.setInjectionPoint(QWebEngineScript.InjectionPoint.DocumentCreation)
+        no_recogniser.setWorldId(QWebEngineScript.ScriptWorldId.MainWorld)
+        no_recogniser.setSourceCode("delete window.SpeechRecognition; delete window.webkitSpeechRecognition;"
+                                    "window.SpeechRecognition = undefined; window.webkitSpeechRecognition = undefined;")
+        page.scripts().insert(no_recogniser)
+        # Whatever else ends the page, it comes back rather than leaving a
+        # transparent window.
+        page.renderProcessTerminated.connect(self.on_page_ended)
         self.view.setPage(page)
         self.view.setUrl(QUrl(URL))
         lay.addWidget(self.view)
@@ -155,6 +170,10 @@ class Window(QWidget):
             self.resize(WIDTH, START_HEIGHT)
         if hasattr(self, "view"):
             self.js(f"window.__guide && window.__guide.mode && window.__guide.mode('{mode}')")
+
+    def on_page_ended(self, status, code):
+        sys.stderr.write(f"[window] the page ended ({status}, {code}); loading it again\n")
+        QTimer.singleShot(300, lambda: self.view.setUrl(QUrl(URL)))
 
     def on_title(self, title):
         if title == "Virgil move":

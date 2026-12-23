@@ -829,24 +829,30 @@ Item {
     }
 
     // ── the emblem: the Tlonix rotorelief, small, faint, turning slowly ──
-    // It keeps to the places a World leaves free for words (its manifest's
-    // `safe` spots, best first), takes the first that neither the Moon nor the
-    // Sun stands in, and comes and goes like a thought. It never crosses the
-    // Moon, and never the thing a World is about.
+    // One question decides where it is, whether it is drawn and whether it is
+    // a door: which is the first of its places with nothing in the way? A
+    // place is a square big enough for all the emblem wanders in it, so what
+    // is true of the place is true wherever in it the emblem is. Drawn means
+    // it can be clicked: there is no emblem that is only a picture.
     readonly property real shortSide: Math.min(width, height)
-    // Whether the desktop holds something of its own (an icon, a widget) over
-    // a square of the screen: given by the desktop around the wallpaper, and
-    // asked again whenever `coveredTick` moves. A spot under an icon is passed
-    // over for the next, so the emblem stays a door wherever icons are.
+    readonly property point roam: Qt.point(0.012 * shortSide, 0.010 * shortSide)
+    // The World's own places first (its manifest's `safe` spots, best first:
+    // never on the thing it is about); then, for a desktop full of icons, the
+    // edges of the screen.
+    readonly property var edges: [[0.9, 0.1], [0.9, 0.72], [0.7, 0.1], [0.9, 0.42], [0.06, 0.72], [0.45, 0.72], [0.5, 0.1], [0.3, 0.72]]
+    function placesOf(composition) { return composition.safe.concat(edges); }
+    // Whether the desktop holds something of its own (an icon, a widget) in a
+    // rectangle of the screen: given by the desktop around the wallpaper, and
+    // asked again whenever `coveredTick` moves.
     property var covered: null
     property int coveredTick: 0
-    function free(i) {
-        const s = comp.safe[i], cx = s[0] * width + emblem.size * 0.5, cy = s[1] * height + emblem.size * 0.5, keep = 0.13 * shortSide;
+    function free(place) {
+        const x = place[0] * width, y = place[1] * height, cx = x + emblem.size / 2, cy = y + emblem.size / 2, keep = 0.13 * shortSide;
         const far = (p, up) => !up || Math.hypot(p.x * width - cx, p.y * height - cy) > keep;
-        const clear = !covered || !covered(s[0] * width, s[1] * height, emblem.size);
-        return clear && far(moonPos, moon.elev > -2) && far(sunPos, sun.elev > -2);
+        return far(moonPos, moon.elev > -2) && far(sunPos, sun.elev > -2)
+            && !(covered && covered(x - roam.x, y - roam.y, emblem.size + 2 * roam.x, emblem.size + 2 * roam.y));
     }
-    readonly property int wantedSpot: { coveredTick; for (let i = 0; i < comp.safe.length; i++) if (free(i)) return i; return -1; }
+    readonly property int wantedSpot: { coveredTick; return placesOf(comp).findIndex(free); }
     property int spot: 0
     // (Not while the desktop is still finding its size: then it simply is where it belongs.)
     property bool ready: false
@@ -857,21 +863,22 @@ Item {
         console.info("Tlonix Sky: the emblem, the door to the next World, is at " + Math.round(emblem.x + emblem.size / 2) + "," + Math.round(emblem.y + emblem.size / 2) + " of " + Math.round(width) + "x" + Math.round(height) + ", " + Math.round(emblem.size) + " wide (on " + Screen.name + ")");
     }
     onWantedSpotChanged: if (phase !== "") return; else if (ready) changeSpot.restart(); else spot = wantedSpot
-    function rehome() { const safe = compThere.safe; emblem.home = safe[Math.max(0, Math.min(safe.length - 1, spot))]; }
+    function rehome() { emblem.home = placesOf(compThere)[Math.max(0, spot)]; }
     onSpotChanged: if (phase === "") rehome()
     onCompThereChanged: if (phase === "") rehome()
     // Out, across, in: it is never seen travelling.
     SequentialAnimation {
         id: changeSpot
         NumberAnimation { target: emblem; property: "shown"; to: 0; duration: sky.moving ? 4000 : 0 }
-        ScriptAction { script: sky.spot = sky.wantedSpot }
+        ScriptAction { script: { sky.spot = sky.wantedSpot; sky.sayDoor(); } }
         NumberAnimation { target: emblem; property: "shown"; to: 1; duration: sky.moving ? 6000 : 0 }
     }
     // It is also the door to the other Worlds. When the pointer rests on it, it
     // answers, quietly: it grows clearer, turns a quarter of the way round, and
     // a little moon gold gathers behind it. A click goes through (travel, below).
-    // Where it is and how big, for whoever watches the pointer.
-    readonly property rect door: emblemOn && spot >= 0 && phase === "" ? Qt.rect(emblem.x, emblem.y, emblem.size, emblem.size) : Qt.rect(0, 0, 0, 0)
+    // Where it is and how big, for whoever watches the pointer. Shut while the emblem is on its way to another
+    // place: what was put in its way has the pointer at once.
+    readonly property rect door: emblemOn && spot >= 0 && spot === wantedSpot && phase === "" ? Qt.rect(emblem.x, emblem.y, emblem.size, emblem.size) : Qt.rect(0, 0, 0, 0)
     property real warmth: (hovered && phase === "") || phase === "calling" ? 1 : 0
     Behavior on warmth { NumberAnimation { duration: sky.animate ? 900 : 0; easing.type: Easing.InOutSine } }
     // And when it is called (a click, the key, a word): at once, a little brighter still, so the wish is seen to be heard.
@@ -915,8 +922,8 @@ Item {
         readonly property real faint: 0.16 + 0.09 * Math.sin(c * 0.0029) * Math.sin(c * 0.00091 + 1.3)
         width: size; height: size
         visible: sky.emblemOn && sky.spot >= 0 && opacity > 0.004 && sky.phase !== "rings" && !(sky.phase === "arriving" && sky.how !== "fade")    // (from then on the rings draw it)
-        x: home[0] * sky.width + 0.012 * sky.shortSide * Math.sin(c * 0.0021 + 1.0)
-        y: home[1] * sky.height + 0.010 * sky.shortSide * Math.sin(c * 0.0013 + 2.0)
+        x: home[0] * sky.width + sky.roam.x * Math.sin(c * 0.0021 + 1.0)
+        y: home[1] * sky.height + sky.roam.y * Math.sin(c * 0.0013 + 2.0)
         opacity: shown * Math.min(0.9, faint + (0.62 - faint) * sky.warmth + 0.3 * sky.called)
         Image {
             anchors.fill: parent

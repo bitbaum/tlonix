@@ -324,3 +324,36 @@ html[data-mode="app"] .g-body { flex: 1 1 auto; }
 .g-apps nav .g-say { text-decoration: none; color: var(--color-text-faint); }
 .g-apps nav .g-say[aria-pressed="true"] { color: var(--color-accent); }
 .g-apps .g-quiet { margin: 0.7rem 0 0; }
+
+/* ── A conversation ───────────────────────────────────────────────────────
+   What was said reads top to bottom, and the next thing is said at the
+   bottom, as in every chat. The bar keeps the mark and the name. In the app
+   window, wide enough, the stage stands beside the conversation: what Virgil
+   shows (a change to keep, a build, apps to choose, the Worlds); narrower,
+   it sits between the conversation and where you type. */
+.g-title { flex: 1; font-family: var(--font-serif); font-style: italic; font-size: 1.05rem; color: var(--color-text-faint); padding: 0.45rem 0; }
+.g-split { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; }
+.g-card:not(.is-chat) .g-split { flex: 0 1 auto; }
+.is-chat .g-convo { display: contents; }
+.is-chat .g-convo-scroll { order: 1; flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 0.9rem 1.15rem; border-top: 1px solid var(--color-line); scrollbar-width: thin; scrollbar-color: var(--color-line-strong) transparent; }
+.is-chat .g-stage { order: 2; flex: 0 1 auto; max-height: 45%; }
+.is-chat .g-dock { order: 3; padding: 0.45rem 0.6rem 0.55rem; border-top: 1px solid var(--color-line); }
+.g-dock .ck-composer { background: var(--color-surface-raised); border: 1px solid var(--color-line); border-radius: var(--radius-card); }
+.g-stage:empty { display: none; }
+html[data-mode="popup"] .is-chat .g-convo-scroll { max-height: calc(var(--g-max, 640px) - 9rem); }
+
+.g-welcome { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.9rem; min-height: 100%; text-align: center; padding: 1.5rem 0; }
+.g-welcome-mark { width: 3.2rem; height: 3.2rem; fill: var(--color-text-faint); opacity: 0.8; }
+.g-welcome-mark .g-star { fill: var(--color-accent); }
+.g-welcome p { margin: 0; font-family: var(--font-serif); font-style: italic; font-size: 1.6rem; color: var(--color-text); }
+.g-welcome .g-try { justify-content: center; }
+html[data-mode="popup"] .g-welcome { display: none; }
+
+@media (min-width: 860px) {
+  html[data-mode="app"] .g-split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(320px, 0.85fr); }
+  html[data-mode="app"] .g-convo { display: flex; flex-direction: column; min-height: 0; border-right: 1px solid var(--color-line); }
+  html[data-mode="app"] .g-convo-scroll { flex: 1 1 auto; }
+  html[data-mode="app"] .g-stage { max-height: none; height: 100%; border-top: 1px solid var(--color-line); }
+  html[data-mode="app"] .g-stage:empty { display: flex; }
+  html[data-mode="app"] .g-convo-scroll, html[data-mode="app"] .g-stage { padding: 1.2rem 1.4rem; }
+}

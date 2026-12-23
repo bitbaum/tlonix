@@ -136,11 +136,20 @@ function App() {
   const [panel, setPanel] = useState<null | "worlds" | "recent" | "help" | "apps">(null);
   // The quick window of Meta+Space, or Virgil as an app window (shell/guide-shell.py).
   const [mode, setMode] = useState<"popup" | "app">("popup");
+  // Wide enough for the stage beside the conversation (styles.css, 860px).
+  const [wide, setWide] = useState(() => window.matchMedia("(min-width: 860px)").matches);
+  useEffect(() => {
+    const q = window.matchMedia("(min-width: 860px)");
+    const on = () => setWide(q.matches);
+    q.addEventListener("change", on);
+    return () => q.removeEventListener("change", on);
+  }, []);
   const tellHeight = useRef<() => void>(() => {});
   const byId = useMemo(() => new Map(settings.map((s) => [s.id, s])), [settings]);
   const abort = useRef<AbortController | null>(null);
   const cardRef = useRef<HTMLElement | null>(null);
   const bodyRef = useRef<HTMLElement | null>(null);
+  const convoRef = useRef<HTMLDivElement | null>(null);
   const hiddenAt = useRef(0);
   // What each of the person's messages carried, so Retry sends it again.
   const carried = useRef(new Map<string, Attachment[]>());
@@ -236,8 +245,7 @@ function App() {
   // The newest thing is in view: a word of the answer, a step, a card to approve.
   const openCount = Object.keys(proposals).length;
   useEffect(() => {
-    const el = bodyRef.current;
-    if (el) el.scrollTop = el.scrollHeight;
+    for (const el of [bodyRef.current, convoRef.current]) if (el) el.scrollTop = el.scrollHeight;
   }, [messages, live, openCount, card.items.length]);
 
   // The service tells the window what changed elsewhere (the model's previews, builds).
@@ -502,11 +510,33 @@ function App() {
   const talking = messages.length > 0 || live !== null;
   const offer = !typing && !talking && !card.items.length && !open.length && !panel ? offers.find((o) => !sessionStorage.getItem(`offer:${o.id}`) && !localStorage.getItem(`offer:${o.id}`)) : undefined;
   const quiet = !typing && !talking && !card.items.length && !open.length && !panel && !note;
-  const body = true;
+  // A conversation reads like one: what was said above, where you say the
+  // next thing at the bottom. The quick window, empty, stays one line.
+  const chat = talking || mode === "app";
+  const composer = (
+    <Composer
+      value={query}
+      onValueChange={setQuery}
+      onSend={onSend}
+      placeholder="Say what you want…"
+      ariaLabel="Say what you want"
+      sending={sending}
+      onStop={stop}
+      density="compact"
+      layout="inline"
+      autoFocus
+      // Pictures, screenshots and text files, as chatkit reads and
+      // shrinks them; the service passes them to whichever model answers.
+      attach={{ maxFiles: 4, maxImageEdge: 1568 }}
+      attachmentOnlyText="Look at what I attached."
+      voice={{ transcribe }}
+      labels={voice ? undefined : { dictation: { unavailable: "Speaking is coming: no speech model is installed yet." } as any }}
+    />
+  );
 
   return (
     <div className="g-veil" onMouseDown={(e) => mode === "popup" && e.target === e.currentTarget && api("/api/hide", {})}>
-      <main className="g-card" aria-label="Virgil" ref={cardRef}>
+      <main className={chat ? "g-card is-chat" : "g-card"} aria-label="Virgil" ref={cardRef}>
         <div className="g-bar">
           <svg
             className={sending || open.some((p) => p.status === "building" || p.status === "switching") ? "g-mark busy" : "g-mark"}
@@ -523,24 +553,7 @@ function App() {
             <path fillRule="evenodd" d={MARK} />
             <path className="g-star" d={STAR} />
           </svg>
-          <Composer
-            value={query}
-            onValueChange={setQuery}
-            onSend={onSend}
-            placeholder="Say what you want…"
-            ariaLabel="Say what you want"
-            sending={sending}
-            onStop={stop}
-            density="compact"
-            layout="inline"
-            autoFocus
-            // Pictures, screenshots and text files, as chatkit reads and
-            // shrinks them; the service passes them to whichever model answers.
-            attach={{ maxFiles: 4, maxImageEdge: 1568 }}
-            attachmentOnlyText="Look at what I attached."
-            voice={{ transcribe }}
-            labels={voice ? undefined : { dictation: { unavailable: "Speaking is coming: no speech model is installed yet." } as any }}
-          />
+          {chat ? <span className="g-title">Virgil</span> : composer}
           {mode === "popup" ? (
             <button type="button" className="g-popout" title="Open as a window: it stays, and you can move and resize it" aria-label="Open as a window" onClick={() => api("/api/window", {}).catch(() => {})}>
               <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -550,8 +563,10 @@ function App() {
           ) : null}
         </div>
 
-        {body ? (
-          <section className="g-body" aria-live="polite" ref={bodyRef}>
+        <div className="g-split">
+          {chat ? (
+            <section className="g-convo" aria-label="Conversation">
+              <div className="g-convo-scroll" ref={convoRef} aria-live="polite">
             {talking ? (
               <div className="g-thread">
                 <ChatThread
@@ -571,7 +586,27 @@ function App() {
                   labels={{ thinking: "Working", thought: "What Virgil did", thoughtFor: "What Virgil did in {time}" }}
                 />
               </div>
-            ) : null}
+            ) : (
+              <div className="g-welcome">
+                <svg className="g-welcome-mark" viewBox="0 0 100 100" aria-hidden="true">
+                  <path fillRule="evenodd" d={MARK} />
+                  <path className="g-star" d={STAR} />
+                </svg>
+                <p>What would you like?</p>
+                <div className="g-try">
+                  {EXAMPLES.map((t) => (
+                    <button key={t} type="button" className="g-say" onClick={() => onSend(t)}>
+                      {t}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+              </div>
+              <div className="g-dock">{composer}</div>
+            </section>
+          ) : null}
+          <section className="g-body g-stage" aria-label="What Virgil shows" aria-live="polite" ref={bodyRef}>
 
             {talking && appChoices.length && !typing ? (
               <div className="g-group">
@@ -672,7 +707,7 @@ function App() {
               </p>
             ) : null}
 
-            {panel === "worlds" && world ? (
+            {(panel === "worlds" || (mode === "app" && wide && !panel && !typing && !card.items.length && !open.length && !appChoices.length)) && world ? (
               <div className="g-group">
                 <div className="g-worlds">
                   {todaysSix(world.options!.filter((o) => o.value !== "auto" && o.value !== "drawn")).map((o) => (
@@ -797,7 +832,7 @@ function App() {
               </p>
             ) : null}
 
-            {quiet && !offer ? (
+            {quiet && !offer && !chat ? (
               <p className="g-try">
                 <span>Try</span>
                 {EXAMPLES.map((t) => (
@@ -811,9 +846,9 @@ function App() {
               </p>
             ) : null}
           </section>
-        ) : null}
+        </div>
 
-        {!quiet || offer ? (
+        {!quiet || offer || chat ? (
         <footer className="g-foot">
           <span title={PROVIDER[model.name]}>{model.name === "none" ? "Settings only: no AI model yet" : "Virgil is an AI and can be wrong"}</span>
           <span className="g-spacer" />
