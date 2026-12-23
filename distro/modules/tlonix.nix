@@ -163,6 +163,10 @@ let
   # The Listening Room: a program with its own window, not a page in a browser.
   music = pkgs.callPackage ../../music/nix/package.nix { };
 
+  # tlonix: one command for the machine (status, update, rollback, generations,
+  # the Worlds, Virgil, doctor), with --help on every level.
+  cli = pkgs.callPackage ../pkgs/cli { };
+
   # Plasma's programs under names that say what they are ("Files", not
   # "Dolphin"), and what nobody asked for by name out of the menu: a second
   # and third terminal, a viewer of crashes, a second text editor, the menu's
@@ -684,6 +688,15 @@ in
         # partition from filling up. Only the boot loader in use reads these.
         boot.loader.systemd-boot.configurationLimit = lib.mkDefault 15;
         boot.loader.grub.configurationLimit = lib.mkDefault 15;
+
+        environment.systemPackages = [ cli ];
+
+        # Where the machine's flake is, for `tlonix update` and `tlonix status`:
+        # the same folder and configuration the automatic updates use.
+        environment.etc."tlonix/cli.conf".text = ''
+          flake=${config.tlonix.updates.flake}
+          configuration=${config.tlonix.updates.configuration}
+        '';
       }
 
       # ── the look ────────────────────────────────────────────────────────

@@ -4,6 +4,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { MenuEmbed } from "@/components/portal/menu-embed";
 import { getSession } from "@/lib/auth";
+import { access } from "@/lib/manage/access";
 import { portalOpen } from "@/lib/portal";
 import { postgresPortalStore } from "@/lib/portal-store";
 import { avatarFor } from "@/lib/profile";
@@ -38,5 +39,11 @@ export default async function AccountMenuPage({ searchParams }: { searchParams: 
       image: avatarFor(profile?.avatarInitial ?? null),
     };
   }
-  return <MenuEmbed user={user} signInHref={`/sign-in?next=${encodeURIComponent(from)}`} />;
+  return (
+    <MenuEmbed
+      user={user}
+      signInHref={`/sign-in?next=${encodeURIComponent(from)}`}
+      manages={access.managerOf(session?.user) !== null}
+    />
+  );
 }

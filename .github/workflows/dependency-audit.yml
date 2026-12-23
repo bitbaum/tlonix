@@ -1,7 +1,7 @@
 name: Dependency audit
 
 # Known vulnerabilities in what this app SHIPS (production dependencies), at
-# high or critical severity. Runs when the lockfile changes and on main.
+# high or critical severity. Runs when the lockfile changes, on main, and once a day.
 # Dependabot (.github/dependabot.yml) opens the fix for a new advisory; this
 # makes sure nobody merges past it.
 # Called by checks.yml, which says when.

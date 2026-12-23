@@ -13,15 +13,16 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="Manuel · Tlonix">
 <meta property="og:description" content="Le manuel de Tlonix : installer depuis le flake, les applications, les touches, la mise à jour, la configuration fichier par fichier, la boucle de modification en commandes, le dépannage, le registre réseau, les rouages du ciel, et des questions.">
-<meta property="og:url" content="https://tlonix.orangecat.ch/fr/manual.html">
+<meta property="og:url" content="https://tlonix.com/fr/manual.html">
+<link rel="canonical" href="https://tlonix.com/fr/manual.html">
 <!-- i18n: the same page in each language -->
-<link rel="alternate" hreflang="en" href="https://tlonix.orangecat.ch/manual.html">
-<link rel="alternate" hreflang="de" href="https://tlonix.orangecat.ch/de/manual.html">
-<link rel="alternate" hreflang="fr" href="https://tlonix.orangecat.ch/fr/manual.html">
-<link rel="alternate" hreflang="es" href="https://tlonix.orangecat.ch/es/manual.html">
-<link rel="alternate" hreflang="pt-BR" href="https://tlonix.orangecat.ch/pt-BR/manual.html">
-<link rel="alternate" hreflang="x-default" href="https://tlonix.orangecat.ch/manual.html">
-<meta property="og:image" content="https://tlonix.orangecat.ch/img/brand/og.jpg">
+<link rel="alternate" hreflang="en" href="https://tlonix.com/manual.html">
+<link rel="alternate" hreflang="de" href="https://tlonix.com/de/manual.html">
+<link rel="alternate" hreflang="fr" href="https://tlonix.com/fr/manual.html">
+<link rel="alternate" hreflang="es" href="https://tlonix.com/es/manual.html">
+<link rel="alternate" hreflang="pt-BR" href="https://tlonix.com/pt-BR/manual.html">
+<link rel="alternate" hreflang="x-default" href="https://tlonix.com/manual.html">
+<meta property="og:image" content="https://tlonix.com/img/brand/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Le logotype Tlonix sur un ciel nocturne calculé">
@@ -88,7 +89,7 @@
 
 <section id="install" data-index="Installation" aria-labelledby="install-title">
   <h2 id="install-title"><span class="n">01 · <span class="st st-today">fonctionne aujourd'hui, sur NixOS</span></span>Installer Tlonix 0.1</h2>
-  <p class="lead">La première version que tout le monde peut installer. C'est une apparence, une base et Virgil, le guide, par-dessus NixOS : il n'y a pas encore d'image d'installation. La page pas à pas est <a href="fr/install.html">Installer</a>.</p>
+  <p class="lead">La première version que tout le monde peut installer. C'est une apparence, une base et Virgil, le guide, par-dessus NixOS. Il existe aussi une image d'installation en aperçu, <span data-os></span> 0.2.0-preview, testée seulement dans des machines virtuelles pour l'instant, pas encore sur un vrai ordinateur. La page pas à pas est <a href="fr/install.html">Installer</a> ; le chemin court est <a href="fr/start.html">Premiers pas</a>.</p>
   <h3>Sur NixOS</h3>
   <p>Installez NixOS 26.11 depuis l’<a href="https://nixos.org/download/">image officielle</a>, puis :</p>
 <pre><span class="p">$ </span>cd /etc/nixos
@@ -383,7 +384,7 @@ nix.extraOptions = "builders-use-substitutes = true";</pre>
   <div class="faq">
       <div>
         <details><summary>Dois-je connaître Nix ?</summary>
-          <div><p>Pour l'utiliser, non. Pour installer la version 0.1, seulement trois commandes sur NixOS, copiées depuis <a href="fr/install.html">Installer</a> ; tant que l'image d'installation n'existe pas, la porte d'entrée est NixOS. Le guide est construit précisément pour que personne n'ait à apprendre Nix pour modifier son ordinateur.</p></div></details>
+          <div><p>Pour l'utiliser, non. Pour installer la version 0.1, seulement trois commandes sur NixOS, copiées depuis <a href="fr/install.html">Installer</a>. Pour un ordinateur vierge, il y a l'image d'installation en aperçu, 0.2.0-preview, testée seulement dans des machines virtuelles pour l'instant (<a href="fr/start.html">Premiers pas</a>). Le guide est construit précisément pour que personne n'ait à apprendre Nix pour modifier son ordinateur.</p></div></details>
         <details><summary>En quoi est-ce différent de NixOS tout court ?</summary>
           <div><p>NixOS est la fondation et ne vous donne rien de fini : vous écrivez tout vous-même. Ceci est un système fini et assumé par-dessus : bureau, apparence, applications, agents et IA locale déjà décidés, avec le guide et la réincarnation en chemin. Vous pouvez toujours lire et modifier chaque ligne.</p></div></details>
         <details><summary>Et d'Omarchy ?</summary>
@@ -397,7 +398,7 @@ nix.extraOptions = "builders-use-substitutes = true";</pre>
         <details><summary>Sur quel matériel fonctionne-t-il ?</summary>
           <div><p>La machine de référence est un Dell Latitude 5420. Les portables x86-64 courants sont la cible ; aucune liste de modèles testés n'existe encore, et nous n'en publierons pas tant que chaque entrée n'aura pas été vérifiée. <a href="https://github.com/NixOS/nixos-hardware">nixos-hardware</a> contient des profils ajustés pour de nombreux modèles.</p></div></details>
         <details><summary>Quand pourrai-je l'installer ?</summary>
-          <div><p>Dès maintenant, sur NixOS : <a href="fr/install.html">version 0.1</a> <span class="st st-today">fonctionne aujourd'hui</span>. Une image d'installation pour un ordinateur vierge est <span class="st st-plan">prévue</span>, sans date pour l'instant. Pour savoir quand elle sera prête, suivez le <a href="https://github.com/bitbaum/tlonix">dépôt</a>.</p></div></details>
+          <div><p>Dès maintenant, sur NixOS : <a href="fr/install.html">version 0.1</a> <span class="st st-today">fonctionne aujourd'hui</span>. Pour un ordinateur vierge, il y a l'image d'installation en aperçu, 0.2.0-preview <span class="st st-dev">aperçu</span>, testée seulement dans des machines virtuelles pour l'instant et pas encore sur un vrai ordinateur : <a href="fr/start.html">Premiers pas</a>.</p></div></details>
         </div>
       <div>
         <details><summary>Quelle IA utilise-t-il ? Envoie-t-il mes données quelque part ?</summary>

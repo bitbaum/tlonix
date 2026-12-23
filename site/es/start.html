@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="es" dir="ltr" data-locale="es" class="no-js">
+<head>
+<base href="../">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Primeros pasos · Tlonix</title>
+<meta name="description" content="Primeros pasos con Tlonix en cinco pasos: descargar la imagen de vista previa, probarla desde una memoria USB, instalarla, hacer un primer cambio con Virgil y volver atrás. Una vista previa, probada hasta ahora solo en máquinas virtuales.">
+<meta name="theme-color" content="#040405">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="img/brand/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="img/brand/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Primeros pasos · Tlonix">
+<meta property="og:description" content="Primeros pasos con Tlonix en cinco pasos: descargar la imagen de vista previa, probarla desde una memoria USB, instalarla, hacer un primer cambio con Virgil y volver atrás. Una vista previa, probada hasta ahora solo en máquinas virtuales.">
+<meta property="og:url" content="https://tlonix.com/es/start.html">
+<link rel="canonical" href="https://tlonix.com/es/start.html">
+<!-- i18n: the same page in each language -->
+<link rel="alternate" hreflang="en" href="https://tlonix.com/start.html">
+<link rel="alternate" hreflang="de" href="https://tlonix.com/de/start.html">
+<link rel="alternate" hreflang="fr" href="https://tlonix.com/fr/start.html">
+<link rel="alternate" hreflang="es" href="https://tlonix.com/es/start.html">
+<link rel="alternate" hreflang="pt-BR" href="https://tlonix.com/pt-BR/start.html">
+<link rel="alternate" hreflang="x-default" href="https://tlonix.com/start.html">
+<meta property="og:image" content="https://tlonix.com/img/brand/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="El logotipo de Tlonix sobre un cielo nocturno calculado">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="css/sky.css">
+<script src="brand.js"></script>
+<script src="js/tz-places.js"></script>
+<script src="js/astro.js"></script>
+<script src="js/theme.js"></script>
+<script>document.documentElement.classList.replace("no-js", "js")</script>
+<script src="js/vendor/langkit-format.js" defer></script>
+<script src="js/common.js" defer></script>
+<script src="account/loader.js" defer></script>
+<script src="js/music.js" defer></script>
+<script src="js/sky-spec.js" defer></script>
+<script src="js/molecules-data.js" defer></script>
+<script src="js/molecules.js" defer></script>
+<script src="js/place.js" defer></script>
+<script src="js/sky-data.js" defer></script>
+<script src="js/sky.js" defer></script>
+</head>
+<body>
+<noscript><nav class="wrap noscript-nav" aria-label="Páginas"><a href="es/index.html">Overview</a> · <a href="es/sky.html">The sky</a> · <a href="es/worlds.html">Worlds</a> · <a href="es/music.html">Music</a> · <a href="es/spiral.html">The spiral</a> · <a href="es/install.html">Install</a> · <a href="es/apps.html">Apps &amp; switching</a> · <a href="es/manual.html">Manual</a> · <a href="es/hardware.html">Hardware</a> · <a href="es/mission.html">Mission and roadmap</a> · <a href="es/technology.html">How it works</a> · <a href="es/sovereignty.html">Technologies of freedom</a> · <a href="es/thesis.html">Where this is going</a> · <a href="es/orbis.html">The Orbis</a> · <a href="es/library.html">Library</a> · <a href="es/whitepaper.html">White paper</a> · <a href="es/contribute.html">Contribute</a> · <a href="es/log.html">Log</a></nav></noscript>
+
+<main id="main">
+
+<section class="band-top" aria-labelledby="page-title">
+  <div class="sky" data-sky="band" data-mood="thin" aria-hidden="true"></div>
+  <div class="wrap">
+    <p class="eyebrow"><span>Primeros pasos</span><span class="sep" aria-hidden="true"></span><span class="st st-dev">vista previa</span></p>
+    <h1 id="page-title">De la descarga a tu primer cambio, <em>y de vuelta.</em></h1>
+    <p class="lede">Cinco pasos cortos. <span data-os></span> está en sus comienzos: la imagen de instalación es una vista previa, probada hasta ahora solo en máquinas virtuales, todavía no en una computadora real. Nada de esto necesita una cuenta ni un correo.</p>
+  </div>
+</section>
+
+<section id="steps" aria-labelledby="steps-title" data-index="The five steps">
+  <div class="wrap">
+    <h2 class="sr" id="steps-title">The five steps</h2>
+    <div class="prose">
+
+      <h3 id="download"><span class="n">1</span> Descargar</h3>
+      <p>Consigue la imagen de vista previa, <span data-os></span> 0.2.0-preview (4,6 GB). Necesita una computadora de 64 bits (x86-64) que arranque con UEFI, con Secure Boot desactivado.</p>
+      <div class="cta">
+        <a class="btn primary" href="https://pub-8a40384eee3f4cf596e08b8fb93d57c9.r2.dev/v0.2.0-preview/tlonix-0.2.0-preview-x86_64.iso">Descargar la ISO de Tlonix 0.2.0-preview</a>
+        <a class="btn" href="es/install.html">Pasos para Windows, Mac, Linux o NixOS</a>
+      </div>
+      <p>Comprueba la descarga antes de escribirla en una memoria. Su SHA-256 es:</p>
+      <div class="cmd"><button type="button" class="cmd-copy">Copiar</button><pre><code>4f5dccb703679aac8aecc48db5b340b440cfe4bc057ff4c4ffe34ea54d9144fe</code></pre></div>
+      <p>En Linux o Mac, <code>sha256sum</code> o <code>shasum -a 256</code> muestra la huella de tu archivo; en Windows, <code>Get-FileHash</code>. Debe coincidir con la línea de arriba. <a href="https://pub-8a40384eee3f4cf596e08b8fb93d57c9.r2.dev/v0.2.0-preview/tlonix-0.2.0-preview-x86_64.iso.sha256">El archivo de suma de comprobación</a>.</p>
+
+      <h3 id="try"><span class="n">2</span> Probar primero</h3>
+      <p>Escribe la imagen en una memoria USB de 8 GB o más y arranca la computadora desde ella. <span data-os></span> se ejecuta desde la memoria, en RAM. No se cambia nada en tu computadora: saca la memoria, reinicia, y tu sistema actual vuelve tal como estaba. Mira alrededor, abre el menú, prueba el cielo.</p>
+
+      <h3 id="install"><span class="n">3</span> Instalar</h3>
+      <p>Si te gusta, inicia el instalador desde el escritorio en vivo. Hace unas pocas preguntas e instala <span data-os></span>, con el cifrado de disco completo activado por defecto. <b>Instalar reemplaza lo que hay en el disco que elijas</b>, así que haz antes una copia de lo que quieras conservar, o instálalo en una computadora de repuesto. ¿Ya usas NixOS? Puedes añadir <span data-os></span> en <a href="es/install.html#nixos">tres líneas</a>.</p>
+
+      <h3 id="virgil"><span class="n">4</span> Tu primer cambio, con Virgil</h3>
+      <p>Pulsa <kbd>Meta</kbd>+<kbd>Space</kbd>. Se abre Virgil, el guía. Di o escribe lo que quieres, por ejemplo «texto más grande» o «un atardecer más cálido». El escritorio cambia mientras miras, y una tarjeta pregunta <b>Keep</b> o <b>Undo</b>. Keep guarda el cambio; Undo lo deja exactamente como estaba. Un cambio en todo el sistema se construye primero y pide tu contraseña. <a href="es/guide.html">Más sobre Virgil</a>.</p>
+
+      <h3 id="rollback"><span class="n">5</span> Volver atrás</h3>
+      <p>Cada reconstrucción del sistema crea una generación nueva, y las anteriores se conservan. Si algo va mal después de un cambio, vuelve una generación atrás:</p>
+      <div class="cmd"><button type="button" class="cmd-copy">Copiar</button><pre><code>sudo nixos-rebuild switch --rollback --no-reexec</code></pre></div>
+      <p>O elige una generación anterior en el menú de arranque cuando se inicia la computadora. Volver atrás restaura el sistema, no tus propios archivos. <a href="es/install.html#undo">Más sobre deshacer</a>.</p>
+
+    </div>
+    <div class="cta">
+      <a class="btn primary" href="es/install.html">Instalar en detalle</a>
+      <a class="btn" href="es/manual.html">Manual</a>
+      <a class="btn quiet" href="es/contribute.html">Cuéntanos qué salió mal</a>
+    </div>
+  </div>
+</section>
+</main>
+</body>
+</html>

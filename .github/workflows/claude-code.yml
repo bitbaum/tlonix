@@ -3,7 +3,7 @@ name: Claude Code
 # Keeps distro/pkgs/claude-code/manifest.json on Anthropic's newest release,
 # so every Tlonix machine gets it at its next hourly update
 # (distro/modules/updates.nix), once the distro checks passed on it and
-# moved the `stable` channel (stable.yml). Anthropic releases several times a week, and
+# moved the `stable` channel (checks.yml). Anthropic releases several times a week, and
 # a new model is only offered by a new release.
 #
 # Every two hours: if Anthropic's latest is newer, take its manifest, build

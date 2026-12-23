@@ -20,8 +20,11 @@ importers:
         specifier: ^1.7.31
         version: 1.7.31(@better-auth/core@1.7.31(@better-auth/utils@0.5.3)(@better-fetch/fetch@1.3.3)(better-call@1.4.6(zod@4.6.7))(jose@6.3.1)(kysely@0.29.10)(nanostores@1.5.5))(@better-auth/utils@0.5.3)(@better-fetch/fetch@1.3.3)(better-auth@1.7.31(drizzle-kit@0.31.11)(drizzle-orm@0.45.4(@types/pg@8.23.1)(kysely@0.29.10)(pg@8.23.1))(next@16.5.1(@babel/core@7.29.20)(@types/node@26.6.12)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(pg@8.23.1)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(vitest@4.1.12(@types/node@26.6.12)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.23.16))))(better-call@1.4.6(zod@4.6.7))(nanostores@1.5.5)
       '@bitbaum/accountkit':
-        specifier: ^0.36.0
-        version: 0.36.0(d6b5a1e6d4f958ec84b61b2dea33e282)
+        specifier: ^0.37.0
+        version: 0.37.0(d6b5a1e6d4f958ec84b61b2dea33e282)
+      '@bitbaum/adminkit':
+        specifier: ^0.6.0
+        version: 0.6.0(react@19.3.0)
       '@bitbaum/ai-kit':
         specifier: ^1.38.0
         version: 1.38.0(react@19.3.0)
@@ -248,8 +251,8 @@ packages:
   '@better-fetch/fetch@1.3.3':
     resolution: {integrity: sha512-U6SlDt/GUWtK2JAxS/NhdoYTEim+EL1G5byz2TUj83KjLZBUpYzb5SmX0aXaCnbGkAjFKnV/o/0+cyXMbEcqqg==}
 
-  '@bitbaum/accountkit@0.36.0':
-    resolution: {integrity: sha512-ZEFtDC5I1LlUbyUi+F/ugNqz+i9XTPn6cQM5k6jYjZfaePG5PQP+fpnfdfzKHQGa85yrKcPpBQoOrEuiRyvPBw==}
+  '@bitbaum/accountkit@0.37.0':
+    resolution: {integrity: sha512-N+oJ8qZ2eIeGBDQdkFRZi1sajCJTiB/Mp6UhRQEz0eOPvRMm96tU1eCv3RHIu5VQpNUThEJiEgxIN6H3M5FTQw==}
     engines: {node: '>=20'}
     hasBin: true
     peerDependencies:
@@ -270,6 +273,12 @@ packages:
         optional: true
       next:
         optional: true
+
+  '@bitbaum/adminkit@0.6.0':
+    resolution: {integrity: sha512-nGzMKOXu898Yqh042FyAHvoJbQEA2yuqb/+tJdC5uhYyfwt5n0y1Oon2dxH00T1pSf6Aml0QZmJ27O6tm8wesw==}
+    engines: {node: '>=20'}
+    peerDependencies:
+      react: '>=18'
 
   '@bitbaum/ai-kit@1.38.0':
     resolution: {integrity: sha512-udDI4L9P7Sl52/RAEVZlKN8vh0Dfz1fDiITvJDwDM00OtlDpsQnVVnt9cxYGjvujOD5t80RbLj+cMdcvV0S19w==}
@@ -3426,7 +3435,7 @@ snapshots:
 
   '@better-fetch/fetch@1.3.3': {}
 
-  '@bitbaum/accountkit@0.36.0(d6b5a1e6d4f958ec84b61b2dea33e282)':
+  '@bitbaum/accountkit@0.37.0(d6b5a1e6d4f958ec84b61b2dea33e282)':
     dependencies:
       '@noble/curves': 2.5.1
       '@scure/base': 2.5.1
@@ -3440,6 +3449,10 @@ snapshots:
       better-auth: 1.7.31(drizzle-kit@0.31.11)(drizzle-orm@0.45.4(@types/pg@8.23.1)(kysely@0.29.10)(pg@8.23.1))(next@16.5.1(@babel/core@7.29.20)(@types/node@26.6.12)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(pg@8.23.1)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(vitest@4.1.12(@types/node@26.6.12)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.23.16)))
       drizzle-orm: 0.45.4(@types/pg@8.23.1)(kysely@0.29.10)(pg@8.23.1)
       next: 16.5.1(@babel/core@7.29.20)(@types/node@26.6.12)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
+
+  '@bitbaum/adminkit@0.6.0(react@19.3.0)':
+    dependencies:
+      react: 19.3.0
 
   '@bitbaum/ai-kit@1.38.0(react@19.3.0)':
     dependencies:

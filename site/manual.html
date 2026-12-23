@@ -12,15 +12,16 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="Manual · Tlonix">
 <meta property="og:description" content="The Tlonix manual: install from the flake, apps, keys, updating, the configuration file by file, the change loop as commands, troubleshooting, the network ledger, the sky's internals, and questions.">
-<meta property="og:url" content="https://tlonix.orangecat.ch/manual.html">
+<meta property="og:url" content="https://tlonix.com/manual.html">
+<link rel="canonical" href="https://tlonix.com/manual.html">
 <!-- i18n: the same page in each language -->
-<link rel="alternate" hreflang="en" href="https://tlonix.orangecat.ch/manual.html">
-<link rel="alternate" hreflang="de" href="https://tlonix.orangecat.ch/de/manual.html">
-<link rel="alternate" hreflang="fr" href="https://tlonix.orangecat.ch/fr/manual.html">
-<link rel="alternate" hreflang="es" href="https://tlonix.orangecat.ch/es/manual.html">
-<link rel="alternate" hreflang="pt-BR" href="https://tlonix.orangecat.ch/pt-BR/manual.html">
-<link rel="alternate" hreflang="x-default" href="https://tlonix.orangecat.ch/manual.html">
-<meta property="og:image" content="https://tlonix.orangecat.ch/img/brand/og.jpg">
+<link rel="alternate" hreflang="en" href="https://tlonix.com/manual.html">
+<link rel="alternate" hreflang="de" href="https://tlonix.com/de/manual.html">
+<link rel="alternate" hreflang="fr" href="https://tlonix.com/fr/manual.html">
+<link rel="alternate" hreflang="es" href="https://tlonix.com/es/manual.html">
+<link rel="alternate" hreflang="pt-BR" href="https://tlonix.com/pt-BR/manual.html">
+<link rel="alternate" hreflang="x-default" href="https://tlonix.com/manual.html">
+<meta property="og:image" content="https://tlonix.com/img/brand/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="The Tlonix wordmark over a computed night sky">
@@ -86,7 +87,7 @@
 
 <section id="install" data-index="Install" aria-labelledby="install-title">
   <h2 id="install-title"><span class="n">01 · <span class="st st-today">works today, on NixOS</span></span>Install Tlonix 0.1</h2>
-  <p class="lead">The first version anyone can install. It is a look, a base and Virgil, the guide, on top of NixOS: there is no installer image yet. The step-by-step page is <a href="install.html">Install</a>.</p>
+  <p class="lead">The first version anyone can install. It is a look, a base and Virgil, the guide, on top of NixOS. There is also a preview installer image, <span data-os></span> 0.2.0-preview, tested in virtual machines only so far, not yet on a real computer. The step-by-step page is <a href="install.html">Install</a>; the short path is <a href="start.html">Getting started</a>.</p>
   <h3>On NixOS</h3>
   <p>Install NixOS 26.11 from the <a href="https://nixos.org/download/">official image</a>, then:</p>
 <pre><span class="p">$ </span>cd /etc/nixos
@@ -411,7 +412,7 @@ nix.extraOptions = "builders-use-substitutes = true";</pre>
   <div class="faq">
       <div>
         <details><summary>Do I need to know Nix?</summary>
-          <div><p>To use it, no. To install version 0.1, only three commands on NixOS, copied from <a href="install.html">Install</a>; until the installer image exists, the way in is NixOS. The guide is being built precisely so that nobody has to learn Nix to change their computer.</p></div></details>
+          <div><p>To use it, no. To install version 0.1, only three commands on NixOS, copied from <a href="install.html">Install</a>. For an empty computer there is the preview installer image, 0.2.0-preview, tested in virtual machines only so far (<a href="start.html">Getting started</a>). The guide is being built precisely so that nobody has to learn Nix to change their computer.</p></div></details>
         <details><summary>How is this different from plain NixOS?</summary>
           <div><p>NixOS is the foundation and gives you nothing finished: you write everything yourself. This is a finished, opinionated system on top of it: desktop, look, apps, agents and local AI decided, with the guide and reincarnation on the way. You can still read and change every line.</p></div></details>
         <details><summary>And from Omarchy?</summary>
@@ -425,7 +426,7 @@ nix.extraOptions = "builders-use-substitutes = true";</pre>
         <details><summary>Which hardware does it run on?</summary>
           <div><p>The reference machine is a Dell Latitude 5420. Common x86-64 laptops are the target; no list of tested models exists yet, and we won't publish one until each entry has been checked. <a href="https://github.com/NixOS/nixos-hardware">nixos-hardware</a> carries tuned profiles for many models.</p></div></details>
         <details><summary>When can I install it?</summary>
-          <div><p>Now, on NixOS: <a href="install.html">version 0.1</a> <span class="st st-today">works today</span>. An installer image for an empty computer is <span class="st st-plan">planned</span>, with no date yet. To hear when it is ready, watch the <a href="https://github.com/bitbaum/tlonix">repository</a>.</p></div></details>
+          <div><p>Now, on NixOS: <a href="install.html">version 0.1</a> <span class="st st-today">works today</span>. For an empty computer there is the preview installer image, 0.2.0-preview <span class="st st-dev">preview</span>, tested in virtual machines only so far and not yet on a real computer: <a href="start.html">Getting started</a>.</p></div></details>
         </div>
       <div>
         <details><summary>Which AI does it use? Does it send my data anywhere?</summary>
