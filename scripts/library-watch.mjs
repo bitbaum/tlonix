@@ -280,7 +280,7 @@ export function issueBody({ now, results, held, failed }) {
   const from = new Date(now.getTime() - NEW_DAYS * DAY).toISOString().slice(0, 10);
   const year = new Date(now.getTime() - CITED_DAYS * DAY).toISOString().slice(0, 10);
   const lines = [
-    `Candidates for the [Library](https://tlonix.orangecat.ch/library.html), found ${now.toISOString().slice(0, 10)} by \`scripts/library-watch.mjs\` in arXiv and OpenAlex. **Newest**: submitted or published since ${from}. **Most cited**: published since ${year}, by OpenAlex's citation count on the day. ${held.entries} Library entries were checked; anything already on a shelf is left out.`,
+    `Candidates for the [Library](https://tlonix.com/library.html), found ${now.toISOString().slice(0, 10)} by \`scripts/library-watch.mjs\` in arXiv and OpenAlex. **Newest**: submitted or published since ${from}. **Most cited**: published since ${year}, by OpenAlex's citation count on the day. ${held.entries} Library entries were checked; anything already on a shelf is left out.`,
     "",
     "Nothing here is on the site. To add one: check it against its publisher, write the entry in `site/library.html` (and the translations), and tick it here. A preprint has not been peer reviewed.",
     "",

@@ -8,7 +8,7 @@ import {
   text,
   timestamp,
 } from "drizzle-orm/pg-core";
-import { user } from "@bitbaum/accountkit/auth/schema";
+import { createManagerTables, user } from "@bitbaum/accountkit/auth/schema";
 import type { MachinePrefs } from "@/lib/profile";
 
 /** Raw bytes (Postgres bytea). */
@@ -47,6 +47,14 @@ export const signups = pgTable("signups", {
  * database's own statement, whatever the app does or forgets afterwards.
  */
 export * from "@bitbaum/accountkit/auth/schema";
+
+/**
+ * The back office (/manage): open and used invitations to run the site, and
+ * the history of who was let in or removed. Only people who run Tlonix appear
+ * here, by account id and never by name or address; the history outlives the
+ * account it names, so no foreign key.
+ */
+export const { adminInvites, adminEvents } = createManagerTables();
 
 /**
  * What a person chose to show about themselves, beyond the display name

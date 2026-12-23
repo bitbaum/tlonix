@@ -1,0 +1,643 @@
+# tlonix: one command for a Tlonix machine.
+#
+#   tlonix status                 this machine: generation, NixOS, flake, World
+#   tlonix update [--yes]         update the flake's inputs and switch to the new system
+#   tlonix rollback [--yes]       switch back to the system before
+#   tlonix generations            the earlier systems, and which one runs
+#   tlonix world list             the Worlds, and which one each desktop shows
+#   tlonix world set <World>      show a World (or next, today, none)
+#   tlonix virgil                 open Virgil, the guide
+#   tlonix doctor                 basic checks, each with ok, warn or FAIL
+#   tlonix help [command]         this help, or the help of one command
+#
+# Where the machine's flake is, and the name of its configuration in it, come
+# from /etc/tlonix/cli.conf (written by the Tlonix module from
+# tlonix.updates.flake and tlonix.updates.configuration). TLONIX_FLAKE_DIR and
+# TLONIX_CONFIGURATION in the environment win over that file.
+
+set -uo pipefail
+
+version="0.2.0-preview"
+profile="${TLONIX_PROFILE:-/nix/var/nix/profiles/system}"
+current="${TLONIX_CURRENT_SYSTEM:-/run/current-system}"
+booted="${TLONIX_BOOTED_SYSTEM:-/run/booted-system}"
+osrelease="${TLONIX_OS_RELEASE:-/etc/os-release}"
+conf="${TLONIX_CLI_CONF:-/etc/tlonix/cli.conf}"
+pending="${TLONIX_PENDING:-/var/lib/tlonix/update/pending.json}"
+
+conf_value() {
+  [ -r "$conf" ] || return 0
+  sed -n "s/^$1=//p" "$conf" | tail -1
+}
+flake_dir="${TLONIX_FLAKE_DIR:-$(conf_value flake)}"
+flake_dir="${flake_dir:-/etc/nixos}"
+host="${TLONIX_CONFIGURATION:-$(conf_value configuration)}"
+host="${host:-tlonix}"
+
+die() {
+  echo "tlonix: $*" >&2
+  exit 1
+}
+
+have() { command -v "$1" >/dev/null 2>&1; }
+
+is_help() {
+  case "${1:-}" in -h | --help) return 0 ;; esac
+  return 1
+}
+
+# The generation number a system profile link names: system-42-link -> 42.
+gen_of() {
+  local link
+  link=$(readlink "$1" 2>/dev/null) || return 1
+  link=${link##*/}
+  case "$link" in
+    system-*-link)
+      link=${link#system-}
+      echo "${link%-link}"
+      ;;
+    *) return 1 ;;
+  esac
+}
+
+os_field() {
+  [ -r "$osrelease" ] || return 0
+  sed -n "s/^$1=//p" "$osrelease" | tail -1 | sed 's/^"//; s/"$//'
+}
+
+# ── help ────────────────────────────────────────────────────────────────────
+help_main() {
+  cat <<HELP
+tlonix $version: one command for a Tlonix machine
+
+Usage: tlonix <command> [options]
+       tlonix <command> --help      what one command does
+
+Commands:
+  status        this machine: the generation that runs, NixOS, the flake, the World
+  update        update the flake's inputs and switch to the new system (asks first)
+  rollback      switch back to the system before (asks first)
+  generations   the earlier systems, and which one runs
+  world         list the Worlds, or show one: tlonix world list | set <World>
+  virgil        open Virgil, the guide (also Meta+Space)
+  doctor        basic checks of this machine, each with ok, warn or FAIL
+  help          this help
+
+Options:
+  -h, --help    show help
+  --version     show the version
+HELP
+}
+
+help_status() {
+  cat <<'HELP'
+Usage: tlonix status
+
+Shows this machine: whether it is Tlonix, the generation in use (and the one
+installed for the next start, if it differs), the NixOS version, the machine's
+flake and the commits its flake.lock pins (NixOS, Tlonix), the update that is
+ready, if there is one, and the World each desktop shows.
+
+Nothing is changed.
+HELP
+}
+
+help_update() {
+  cat <<HELP
+Usage: tlonix update [--yes]
+
+Updates the machine's flake and switches to the system built from it:
+
+  nix flake update --flake $flake_dir
+  sudo nixos-rebuild switch --flake $flake_dir#$host
+
+Both commands are printed before they run, and nothing runs until you answer
+y. --yes answers for you. The inputs are moved as the owner of the flake's
+folder, as the automatic update does.
+
+The flake is $flake_dir and the configuration $host, from $conf
+(tlonix.updates.flake, tlonix.updates.configuration); TLONIX_FLAKE_DIR and
+TLONIX_CONFIGURATION in the environment win over that file.
+HELP
+}
+
+help_rollback() {
+  cat <<'HELP'
+Usage: tlonix rollback [--yes]
+
+Switches back to the system before the last change:
+
+  sudo nixos-rebuild switch --rollback --no-reexec
+
+The command is printed before it runs, and nothing runs until you answer y.
+--yes answers for you. Earlier systems are also in the boot menu, and
+"tlonix generations" lists them.
+
+A person's own desktop (wallpaper, colours) lives in their home folder and is
+not changed by a rollback.
+HELP
+}
+
+help_generations() {
+  cat <<'HELP'
+Usage: tlonix generations
+
+Lists the earlier systems NixOS kept, as "nixos-rebuild list-generations"
+does: number, date, NixOS version, kernel, and (current) for the one in use.
+
+Nothing is changed.
+HELP
+}
+
+help_world() {
+  cat <<'HELP'
+Usage: tlonix world [list]
+       tlonix world set <World>
+
+The Worlds are the landscapes under the sky on the Tlonix desktop.
+
+  list          the Worlds there are, and which one each desktop shows now
+  set <World>   show a World on every desktop; also next (the next one),
+                today (the World of the day) and none (the sky alone)
+
+"tlonix world" alone is "tlonix world list".
+HELP
+}
+
+help_world_list() {
+  cat <<'HELP'
+Usage: tlonix world list
+
+Lists the Worlds this machine's wallpaper holds, and what each desktop shows
+now (through tlonix-sky, which needs the Plasma desktop running).
+
+Nothing is changed.
+HELP
+}
+
+help_world_set() {
+  cat <<'HELP'
+Usage: tlonix world set <World>
+
+Shows a World on every desktop that shows the Tlonix Sky, for today.
+Besides the Worlds "tlonix world list" names:
+
+  next    on to the next World
+  today   back to the World of the day
+  none    the sky alone
+
+It runs "tlonix-sky world <World>".
+HELP
+}
+
+help_virgil() {
+  cat <<'HELP'
+Usage: tlonix virgil
+
+Opens Virgil, the guide, as an app window: say or touch what you want, and the
+desktop changes as you go. Keep writes it down, Undo puts it back.
+
+It runs "tlonix-guide open". If Virgil's service is not running, it is started
+first (systemctl --user start tlonix-guide). Meta+Space opens him too.
+HELP
+}
+
+help_doctor() {
+  cat <<'HELP'
+Usage: tlonix doctor
+
+Basic checks of this machine, each printed with ok, warn or FAIL:
+
+  - this is Tlonix (/etc/os-release)
+  - the system that runs, and whether a newer one waits for the next start
+  - the machine's flake is there and readable
+  - nix, with flakes switched on
+  - failed systemd services
+  - free space on /nix/store and /boot
+  - the automatic updates (tlonix-update.timer), if installed
+  - the wallpaper's command (tlonix-sky) and Virgil (tlonix-guide)
+
+Exits with 1 when a check says FAIL. Nothing is changed.
+HELP
+}
+
+help_help() {
+  cat <<'HELP'
+Usage: tlonix help [command]
+
+Shows the help of tlonix, or of one command (status, update, rollback,
+generations, world, virgil, doctor).
+HELP
+}
+
+# ── status ──────────────────────────────────────────────────────────────────
+cmd_status() {
+  local a
+  for a in "$@"; do is_help "$a" && { help_status; return 0; }; done
+  [ $# -eq 0 ] || die "status takes no arguments (see: tlonix status --help)"
+
+  local name variant gen
+  name=$(os_field PRETTY_NAME)
+  variant=$(os_field VARIANT_ID)
+  if [ "$variant" = tlonix ]; then
+    echo "System:       ${name:-Tlonix}"
+  else
+    echo "System:       ${name:-unknown} (not Tlonix: VARIANT_ID is '${variant:-unset}')"
+  fi
+
+  if gen=$(gen_of "$profile"); then
+    echo "Generation:   $gen"
+  else
+    echo "Generation:   unknown (no $profile)"
+  fi
+  if [ -e "$current" ]; then
+    echo "Running:      $(readlink -f "$current")"
+  fi
+  if [ -r "$current/nixos-version" ]; then
+    echo "NixOS:        $(cat "$current/nixos-version")"
+  elif have nixos-version; then
+    echo "NixOS:        $(nixos-version 2>/dev/null)"
+  fi
+  if [ -e "$profile" ] && [ -e "$current" ] && [ "$(readlink -f "$profile")" != "$(readlink -f "$current")" ]; then
+    echo "Next start:   $(readlink -f "$profile") (installed, used from the next start)"
+  fi
+  if [ -e "$booted" ] && [ -e "$current" ] && [ "$(readlink -f "$booted")" != "$(readlink -f "$current")" ]; then
+    echo "Started:      $(readlink -f "$booted") (the running system changed since start)"
+  fi
+  if [ -r "$pending" ] && have jq; then
+    echo "Update ready: $(jq -r '.at // "yes"' "$pending" 2>/dev/null) (use it now: Virgil, or systemctl start tlonix-update-apply)"
+  fi
+
+  if [ -f "$flake_dir/flake.nix" ]; then
+    local owner
+    owner=$(stat -c %U "$flake_dir" 2>/dev/null || echo '?')
+    echo "Flake:        $flake_dir#$host (owner $owner)"
+    if [ -r "$flake_dir/flake.lock" ] && have jq; then
+      jq -r '
+        .nodes as $n | .nodes.root.inputs | to_entries[]
+        | select(.value | type == "string")
+        | .key as $k | $n[.value].locked // empty
+        | "    \($k): \(.rev // .narHash // "?")"
+          + (if .lastModified then " (\(.lastModified | strftime("%Y-%m-%d")))" else "" end)
+      ' "$flake_dir/flake.lock" 2>/dev/null | sed '1i\  pinned in flake.lock:'
+    elif [ -f "$flake_dir/flake.lock" ]; then
+      echo "  flake.lock: not readable by $(id -un)"
+    fi
+    if have git && git -C "$flake_dir" rev-parse --git-dir >/dev/null 2>&1; then
+      local rev dirty
+      rev=$(git -C "$flake_dir" log -1 --format='%h %cs' 2>/dev/null || true)
+      dirty=$(git -C "$flake_dir" status --porcelain 2>/dev/null | grep -c . || true)
+      [ -n "$rev" ] && echo "  last commit: $rev, $dirty changed file(s) not committed"
+    fi
+  else
+    echo "Flake:        none at $flake_dir (set TLONIX_FLAKE_DIR if it is elsewhere)"
+  fi
+
+  if have tlonix-sky; then
+    local sky
+    sky=$(tlonix-sky 2>/dev/null || true)
+    if [[ "$sky" == *World* ]]; then
+      echo "$sky" | sed '1s/^/Desktop:      /; 1!s/^/              /'
+    else
+      echo "Desktop:      the wallpaper did not answer (is Plasma running?)"
+    fi
+  fi
+  return 0
+}
+
+# ── update and rollback ─────────────────────────────────────────────────────
+# Asks, unless --yes; refuses when there is no terminal to ask on.
+confirm() {
+  local yes=$1 answer=""
+  [ "$yes" = yes ] && return 0
+  if [ ! -t 0 ]; then
+    echo "tlonix: nothing was changed. Pass --yes to run this without asking." >&2
+    exit 1
+  fi
+  printf 'Run this? [y/N] '
+  read -r answer || answer=""
+  case "$answer" in
+    y | Y | yes | YES | Yes) return 0 ;;
+    *)
+      echo "Nothing was changed."
+      exit 1
+      ;;
+  esac
+}
+
+show_cmd() {
+  printf '  '
+  printf '%q ' "$@"
+  echo
+}
+
+cmd_update() {
+  local yes=no a
+  for a in "$@"; do
+    case "$a" in
+      -h | --help) help_update; return 0 ;;
+      -y | --yes) yes=yes ;;
+      *) die "update: unknown option '$a' (see: tlonix update --help)" ;;
+    esac
+  done
+  [ -f "$flake_dir/flake.nix" ] || die "no flake.nix in $flake_dir (set TLONIX_FLAKE_DIR to the folder of this machine's flake)"
+  have nix || die "nix is not here"
+  have nixos-rebuild || die "nixos-rebuild is not here (this is not a NixOS machine?)"
+
+  # The inputs are moved as the folder's owner, as the automatic update does:
+  # git and nix refuse a repository that belongs to someone else.
+  local owner me update_cmd rebuild_cmd
+  owner=$(stat -c %U "$flake_dir" 2>/dev/null || echo root)
+  me=$(id -un)
+  update_cmd=(nix flake update --flake "$flake_dir")
+  if [ "$owner" != "$me" ]; then
+    if [ "$owner" = root ]; then
+      update_cmd=(sudo nix flake update --flake "$flake_dir")
+    else
+      update_cmd=(sudo -u "$owner" -H nix flake update --flake "$flake_dir")
+    fi
+  fi
+  rebuild_cmd=(nixos-rebuild switch --flake "$flake_dir#$host")
+  [ "$(id -u)" -eq 0 ] || rebuild_cmd=(sudo "${rebuild_cmd[@]}")
+
+  echo "This will run:"
+  show_cmd "${update_cmd[@]}"
+  show_cmd "${rebuild_cmd[@]}"
+  confirm "$yes"
+
+  "${update_cmd[@]}" || die "updating the flake's inputs failed; the system was not changed"
+  "${rebuild_cmd[@]}" || die "nixos-rebuild failed; the system that runs is unchanged"
+}
+
+cmd_rollback() {
+  local yes=no a
+  for a in "$@"; do
+    case "$a" in
+      -h | --help) help_rollback; return 0 ;;
+      -y | --yes) yes=yes ;;
+      *) die "rollback: unknown option '$a' (see: tlonix rollback --help)" ;;
+    esac
+  done
+  have nixos-rebuild || die "nixos-rebuild is not here (this is not a NixOS machine?)"
+  local cmd=(nixos-rebuild switch --rollback --no-reexec)
+  [ "$(id -u)" -eq 0 ] || cmd=(sudo "${cmd[@]}")
+  echo "This will run:"
+  show_cmd "${cmd[@]}"
+  confirm "$yes"
+  "${cmd[@]}" || die "the rollback failed"
+}
+
+cmd_generations() {
+  local a
+  for a in "$@"; do is_help "$a" && { help_generations; return 0; }; done
+  [ $# -eq 0 ] || die "generations takes no arguments (see: tlonix generations --help)"
+  if have nixos-rebuild; then
+    nixos-rebuild list-generations
+  elif have nix-env && [ -e "$profile" ]; then
+    nix-env --list-generations -p "$profile"
+  else
+    die "no system generations here (no nixos-rebuild, no $profile)"
+  fi
+}
+
+# ── worlds ──────────────────────────────────────────────────────────────────
+# The Worlds the installed wallpaper holds. First from the registry the
+# wallpaper's build writes beside it (contents/ui/registry.js, in the system
+# profile, the system, or the user's own Plasma folder); then from the list
+# written into the installed tlonix-sky script (worlds="..."); last, from
+# tlonix-sky's help line.
+registry_ids() {
+  local f sky reg
+  sky=$(command -v tlonix-sky 2>/dev/null) && sky=$(readlink -f "$sky")
+  for f in \
+    /run/current-system/sw/share/plasma/wallpapers/com.tlonix.sky/contents/ui/registry.js \
+    ${sky:+"${sky%/bin/tlonix-sky}/share/plasma/wallpapers/com.tlonix.sky/contents/ui/registry.js"} \
+    "${XDG_DATA_HOME:-$HOME/.local/share}/plasma/wallpapers/com.tlonix.sky/contents/ui/registry.js"; do
+    [ -r "$f" ] || continue
+    reg=$(sed '1,/^var REGISTRY = /d' "$f" | sed '$ s/;[[:space:]]*$//')
+    jq -r '.worlds[].id' <<<"$reg" 2>/dev/null | tr '\n' ' ' | sed 's/ $//'
+    return 0
+  done
+  return 1
+}
+
+script_ids() {
+  local sky
+  sky=$(command -v tlonix-sky 2>/dev/null) || return 1
+  sky=$(readlink -f "$sky")
+  [ -r "$sky" ] || return 1
+  sed -n 's/^worlds="\(.*\)"$/\1/p' "$sky" | head -1
+}
+
+world_ids() {
+  local ids
+  ids=$(registry_ids || true)
+  [ -n "$ids" ] || ids=$(script_ids || true)
+  [ -n "$ids" ] || ids=$(tlonix-sky --help 2>/dev/null | sed -n 's/^ *tlonix-sky world <a World> *//p' | head -1)
+  echo "$ids"
+}
+
+cmd_world_list() {
+  local a
+  for a in "$@"; do is_help "$a" && { help_world_list; return 0; }; done
+  [ $# -eq 0 ] || die "world list takes no arguments"
+  have tlonix-sky || die "tlonix-sky is not here: the Tlonix wallpaper is not installed (tlonix.look.enable)"
+  local ids sky
+  ids=$(world_ids)
+  echo "Worlds: ${ids:-unknown}"
+  echo "Also:   next (the next one), today (the World of the day), none (the sky alone)"
+  sky=$(tlonix-sky 2>/dev/null || true)
+  if [[ "$sky" == *World* ]]; then
+    while IFS= read -r line; do echo "Now:    $line"; done <<<"$sky"
+  else
+    echo "Now:    the wallpaper did not answer (is Plasma running?)"
+  fi
+}
+
+cmd_world_set() {
+  local a
+  for a in "$@"; do is_help "$a" && { help_world_set; return 0; }; done
+  [ $# -eq 1 ] || die "usage: tlonix world set <World> (see: tlonix world list)"
+  have tlonix-sky || die "tlonix-sky is not here: the Tlonix wallpaper is not installed (tlonix.look.enable)"
+  tlonix-sky world "$1"
+}
+
+cmd_world() {
+  local sub=${1:-list}
+  if [ $# -gt 0 ]; then shift; fi
+  case "$sub" in
+    -h | --help | help) help_world ;;
+    list) cmd_world_list "$@" ;;
+    set) cmd_world_set "$@" ;;
+    *)
+      echo "tlonix world: unknown '$sub' (list or set)" >&2
+      help_world >&2
+      exit 2
+      ;;
+  esac
+}
+
+# ── virgil ──────────────────────────────────────────────────────────────────
+cmd_virgil() {
+  local a
+  for a in "$@"; do is_help "$a" && { help_virgil; return 0; }; done
+  [ $# -eq 0 ] || die "virgil takes no arguments (to tell him something, open him and say it)"
+  have tlonix-guide || die "tlonix-guide is not here: Virgil is not installed (tlonix.guide.enable)"
+  if tlonix-guide open 2>/dev/null; then
+    return 0
+  fi
+  if have systemctl && systemctl --user start tlonix-guide 2>/dev/null; then
+    for _ in 1 2 3 4 5 6 7 8 9 10; do
+      sleep 0.5
+      if tlonix-guide open 2>/dev/null; then return 0; fi
+    done
+  fi
+  tlonix-guide open
+}
+
+# ── doctor ──────────────────────────────────────────────────────────────────
+fails=0
+ok() { printf '  ok    %s\n' "$*"; }
+warn() { printf '  warn  %s\n' "$*"; }
+bad() {
+  printf '  FAIL  %s\n' "$*"
+  fails=$((fails + 1))
+}
+
+free_gib() {
+  df -Pk "$1" 2>/dev/null | awk 'NR == 2 { printf "%.1f", $4 / 1048576 }'
+}
+
+cmd_doctor() {
+  local a
+  for a in "$@"; do is_help "$a" && { help_doctor; return 0; }; done
+  [ $# -eq 0 ] || die "doctor takes no arguments (see: tlonix doctor --help)"
+  echo "tlonix doctor"
+
+  local variant gen
+  variant=$(os_field VARIANT_ID)
+  if [ "$variant" = tlonix ]; then ok "this is Tlonix ($(os_field PRETTY_NAME))"; else warn "this is not Tlonix (VARIANT_ID is '${variant:-unset}')"; fi
+
+  if [ -e "$current" ]; then
+    gen=$(gen_of "$profile" || true)
+    ok "a system runs${gen:+ (generation $gen)}: $(readlink -f "$current")"
+    if [ -e "$profile" ] && [ "$(readlink -f "$profile")" != "$(readlink -f "$current")" ]; then
+      warn "a newer system is installed for the next start: $(readlink -f "$profile")"
+    fi
+  else
+    warn "no $current (not a NixOS machine?)"
+  fi
+
+  if [ ! -e "$flake_dir/flake.nix" ]; then
+    bad "no flake.nix in $flake_dir: the machine cannot be rebuilt from its description (TLONIX_FLAKE_DIR?)"
+  elif [ ! -r "$flake_dir/flake.nix" ]; then
+    warn "$flake_dir/flake.nix is not readable by $(id -un)"
+  else
+    ok "the machine's flake: $flake_dir#$host"
+    if [ -f "$flake_dir/flake.lock" ] && [ ! -r "$flake_dir/flake.lock" ]; then
+      warn "$flake_dir/flake.lock is not readable by $(id -un)"
+    fi
+    if ! grep -Eq "nixosConfigurations\.(\"$host\"|$host)([^A-Za-z0-9_-]|$)" "$flake_dir/flake.nix" 2>/dev/null; then
+      warn "$flake_dir/flake.nix does not seem to name nixosConfigurations.$host"
+    fi
+  fi
+
+  if ! have nix; then
+    bad "nix is not here"
+  elif nix flake --help >/dev/null 2>&1; then
+    ok "$(nix --version 2>/dev/null), flakes switched on"
+  else
+    bad "nix is here, but flakes are not switched on (nix.settings.experimental-features)"
+  fi
+
+  if have systemctl && systemctl --failed --no-legend --plain >/dev/null 2>&1; then
+    local failed names
+    names=$(systemctl --failed --no-legend --plain 2>/dev/null | awk '{ print $1 }' | tr '\n' ' ' || true)
+    failed=$(printf '%s' "$names" | wc -w | tr -d ' ')
+    if [ "${failed:-0}" -eq 0 ]; then
+      ok "no failed systemd services"
+    else
+      warn "$failed failed systemd service(s): ${names}(systemctl --failed)"
+    fi
+  fi
+
+  local d g
+  for d in /nix/store /boot; do
+    [ -d "$d" ] || continue
+    g=$(free_gib "$d")
+    [ -n "$g" ] || continue
+    if awk -v g="$g" 'BEGIN { exit !(g < 1) }'; then
+      if [ "$d" = /boot ]; then warn "$d has $g GiB free"; else bad "$d has only $g GiB free (nix store gc)"; fi
+    elif awk -v g="$g" 'BEGIN { exit !(g < 5) }'; then
+      warn "$d has $g GiB free"
+    else
+      ok "$d has $g GiB free"
+    fi
+  done
+
+  if have systemctl && systemctl cat tlonix-update.timer >/dev/null 2>&1; then
+    if systemctl is-enabled -q tlonix-update.timer 2>/dev/null; then
+      ok "automatic updates are on (tlonix-update.timer)"
+    else
+      warn "automatic updates are off (tlonix-update.timer is not enabled)"
+    fi
+  fi
+
+  if have tlonix-sky; then ok "the wallpaper's command is here (tlonix-sky)"; else warn "tlonix-sky is not here (the Tlonix look is off?)"; fi
+  if have tlonix-guide; then
+    if have systemctl && systemctl --user is-active -q tlonix-guide 2>/dev/null; then
+      ok "Virgil is running (tlonix-guide)"
+    else
+      ok "Virgil is installed (tlonix-guide); his service is not running now"
+    fi
+  else
+    warn "tlonix-guide is not here (Virgil is off?)"
+  fi
+
+  if [ "$fails" -gt 0 ]; then
+    echo "$fails check(s) failed."
+    exit 1
+  fi
+  return 0
+}
+
+# ── dispatch ────────────────────────────────────────────────────────────────
+main() {
+  local command=${1:-help}
+  if [ $# -gt 0 ]; then shift; fi
+  case "$command" in
+    status) cmd_status "$@" ;;
+    update) cmd_update "$@" ;;
+    rollback) cmd_rollback "$@" ;;
+    generations) cmd_generations "$@" ;;
+    world | worlds) cmd_world "$@" ;;
+    virgil | guide) cmd_virgil "$@" ;;
+    doctor) cmd_doctor "$@" ;;
+    help)
+      if [ $# -eq 0 ]; then
+        help_main
+      else
+        case "$1" in
+          status) help_status ;;
+          update) help_update ;;
+          rollback) help_rollback ;;
+          generations) help_generations ;;
+          world) help_world ;;
+          virgil | guide) help_virgil ;;
+          doctor) help_doctor ;;
+          help) help_help ;;
+          *) die "no command '$1' (see: tlonix help)" ;;
+        esac
+      fi
+      ;;
+    -h | --help) help_main ;;
+    --version | version) echo "tlonix $version" ;;
+    *)
+      echo "tlonix: unknown command '$command'." >&2
+      help_main >&2
+      exit 2
+      ;;
+  esac
+}
+
+main "$@"

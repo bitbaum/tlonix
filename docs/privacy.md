@@ -38,9 +38,6 @@ arrives carries the link.
 
 ## An account, if you make one
 
-Accounts are not open yet: until they are, the site has no sign-in. When they
-open, this is what holds.
-
 An account is optional and needs no password. You sign in with a passkey (your
 device's fingerprint, face or PIN), with a link we email you, or with
 OrangeCat if you use it. An account keeps your email address, the name you
@@ -55,7 +52,13 @@ to this site; it is set when you sign in and removed when you sign out. A
 signed-out visitor gets no cookie. We do not record your IP address or
 which browser you use, and we keep no history of what you read.
 
-None of it is shown to anybody else, sold, shared or used for anything but
+The people who run Tlonix see how many accounts and sign-ups there are, and
+what people said they would run it on, without the addresses. If you are
+invited to help run it, the others who do see your name and address, and the
+record of who was let in or removed keeps your account's number, which means
+nothing to anybody else once the account is deleted.
+
+Beyond that, none of it is shown to anybody else, sold, shared or used for anything but
 showing it back to you. On your page (`/me`) you can change any of it, and
 "Delete account" deletes all of it at once, sign-in methods included. That
 removes the rows: they are not kept or marked as deleted. The early-access
