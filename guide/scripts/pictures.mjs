@@ -4,6 +4,7 @@
 // pictures/. Run after `npm run build`:
 //
 //   node scripts/pictures.mjs            # CHROME=/path/to/chrome if not on PATH
+//   node scripts/pictures.mjs 2/3        # the second third; the parts may run side by side
 //
 // It fails when a number in DESIGN.md §9 is missed: the idle window is one
 // line, the window is exactly as tall as the card and its margin, and no
@@ -24,8 +25,9 @@ import { SPEECH } from "../server/speech.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const out = join(root, "pictures");
-const PORT = 7719;
-const DEBUG = 9339;
+const [PART, PARTS] = (process.argv[2] || "1/1").split("/").map(Number);
+const PORT = 7718 + PART;
+const DEBUG = 9338 + PART;
 const TOKEN = "pictures";
 const WIDTH = 720;
 const MAX = 648; // 72% of a 900 px screen, as the window program allows
@@ -152,6 +154,22 @@ routes["GET /api/keys"] = async () => ({ groups: await keysNow({ file: "/nonexis
 const letGo = async () => {
   for (const l of listeners) l("released", {});
 };
+const tapped = async () => {
+  for (const l of listeners) l("tapped", {});
+};
+// The microphone is really open, however busy the machine.
+const heard = async (c) => {
+  for (let i = 0; i < 50 && !(await c.js(`document.querySelector(".g-card").innerText.includes("Listening.")`)); i++) await sleep(100);
+};
+// A microphone with a voice in it for a moment, then quiet.
+const speaksThenStops = async (c) => {
+  await c.js(`navigator.mediaDevices.getUserMedia = async () => {
+    const ctx = new AudioContext(), tone = ctx.createOscillator(), gain = ctx.createGain(), out = ctx.createMediaStreamDestination();
+    tone.connect(gain).connect(out); gain.gain.value = 0.3; tone.start();
+    setTimeout(() => (gain.gain.value = 0), 1000);
+    return out.stream;
+  }`);
+};
 // Two computers, through the real rules.
 const OLD = { memory: 3.9e9, threads: 2, free: 1.1e9, metered: false, chargeLimit: null };
 const LAPTOP = { memory: 16.1e9, threads: 8, free: 84e9, metered: false, chargeLimit: 100 };
@@ -183,7 +201,7 @@ async function chrome() {
   let target;
   for (let attempt = 0; attempt < 2 && !target; attempt++) {
     proc?.kill();
-    proc = spawn(bin, ["--headless=new", `--remote-debugging-port=${DEBUG}`, `--user-data-dir=${profile}-${attempt}`, "--no-sandbox", "--disable-gpu", "--hide-scrollbars", "--no-first-run", "--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream", `--window-size=${WIDTH},900`, "about:blank"], { stdio: "ignore" });
+    proc = spawn(bin, ["--headless=new", `--remote-debugging-port=${DEBUG}`, `--user-data-dir=${profile}-${attempt}`, "--no-sandbox", "--disable-gpu", "--hide-scrollbars", "--no-first-run", "--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream", "--autoplay-policy=no-user-gesture-required", `--window-size=${WIDTH},900`, "about:blank"], { stdio: "ignore" });
     for (let i = 0; i < 300 && !target; i++) {
       await sleep(100);
       target = await fetch(`http://127.0.0.1:${DEBUG}/json`)
@@ -258,8 +276,11 @@ const STATES = [
   { name: "11l-setup", set: { speech: speech() }, do: [type("set up"), enter], has: "Stop charging at 80%" },
   { name: "11m-setup-old-computer", set: { speech: FULL, pc: OLD }, do: [type("set up"), enter], has: "The lighter desktop" },
   { name: "11i-listening", do: [speakKeys], wait: 900, has: "Listening." },
-  { name: "11j-said", do: [speakKeys, () => sleep(900), speakKeys], wait: 900, has: "Rain quarter", hasNot: "Listening." },
-  { name: "11n-held", do: [speakKeys, () => sleep(900), letGo], wait: 900, has: "Rain quarter", hasNot: "Listening." },
+  { name: "11j-said", do: [speakKeys, heard, speakKeys], wait: 900, has: "Rain quarter", hasNot: "Listening." },
+  { name: "11n-held", do: [speakKeys, heard, letGo], wait: 900, has: "Rain quarter", hasNot: "Listening." },
+  { name: "11p-tapped", do: [speakKeys, tapped], wait: 700, has: "Stop talking when you are done" },
+  { name: "11q-stopped-talking", do: [speaksThenStops, speakKeys, tapped], wait: 4500, has: "Rain quarter", hasNot: "Listening." },
+  { name: "11r-held-through-a-pause", do: [speaksThenStops, speakKeys], wait: 4500, has: "Listening." },
   { name: "11o-keys", do: [type("keys"), enter], has: "Terminal" },
   { name: "11k-keys-without-a-model", set: { speech: speech() }, do: [speakKeys], wait: 600, has: "Best for this computer" },
   { name: "12-no-model", set: { model: "none" }, do: [type("make it feel like autumn")] },
@@ -283,7 +304,7 @@ const STATES = [
 
 const server = makeServer({ routes, token: TOKEN, uiDir: join(root, "dist"), port: PORT, log: () => {} });
 await new Promise((res, rej) => server.once("error", rej).listen(PORT, "127.0.0.1", res));
-await rm(out, { recursive: true, force: true });
+if (PARTS === 1) await rm(out, { recursive: true, force: true });
 await mkdir(out, { recursive: true });
 const c = await chrome();
 const report = [];
@@ -291,7 +312,7 @@ const problems = [];
 try {
   await c.send("Page.enable");
   await c.send("Emulation.setDeviceMetricsOverride", { width: WIDTH, height: 900, deviceScaleFactor: 2, mobile: false });
-  for (const st of STATES) {
+  for (const st of STATES.filter((_, i) => i % PARTS === PART - 1)) {
     scenario = { welcome: false, offers: [], card: { items: [], sentence: "" }, proposals: [], model: "claude-cli", ...(st.set || {}) };
     const app = st.app ? { width: 1100, height: 740, ...(typeof st.app === "object" ? st.app : {}) } : null;
     await c.send("Emulation.setDeviceMetricsOverride", { width: app ? app.width : WIDTH, height: app ? app.height : 900, deviceScaleFactor: 2, mobile: false });
@@ -336,7 +357,7 @@ try {
   await c.close();
   server.close();
 }
-await writeFile(join(out, "report.json"), JSON.stringify(report, null, 2) + "\n");
+await writeFile(join(out, PARTS === 1 ? "report.json" : `report-${PART}.json`), JSON.stringify(report, null, 2) + "\n");
 console.log(report.map((r) => `${r.state.padEnd(22)} window ${String(r.window).padStart(4)} px${r.scrolls ? "  (scrolls inside)" : ""}`).join("\n"));
 if (problems.length) {
   console.error(`\n${problems.join("\n")}`);

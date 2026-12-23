@@ -52,7 +52,8 @@ is the same as Meta+Alt+Space.
 - **Keys**: Meta+K shows them all as they are on this computer now. The list is
   Tlonix's own, `distro/keys/scheme.json` (`tlonix.keys`); there they are
   Plasma's shortcuts and work without Virgil, elsewhere he registers them. The
-  speaking key is always his: only he hears when it is let go.
+  speaking key is always his: only he hears when it is let go. Held, a pause
+  is only a pause; tapped, two quiet seconds after speaking end the take.
 - **Speaking** is the person's choice, made at the first press of the
   microphone: a model on this machine (`speech.json`, each with its size and
   whether it fits), or online with their own key. Nothing is fetched before.

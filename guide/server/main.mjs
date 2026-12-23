@@ -270,6 +270,7 @@ async function serve() {
   let said = ""; // what the launcher was told, until the window has fetched it
   let shape = "popup"; // the window it was last opened as
   let listenWanted = false; // the speaking shortcut was pressed, until the window has seen it
+  let tapped = false; // that press was a tap, not a hold
   const shellCmd = env.TLONIX_GUIDE_SHELL || null;
   const url = `http://127.0.0.1:${PORT}/#t=${token}`;
 
@@ -318,15 +319,21 @@ async function serve() {
 
   // The speaking shortcut. The window takes the press once (/api/listen/taken),
   // whichever way it hears of it: a window only now starting asks for itself.
-  async function listen() {
+  async function listen(byKey = false) {
     listenWanted = true;
+    tapped = !byKey;
     // Already open, perhaps behind another window: brought forward as it is.
     // A microphone is never open where nobody can see it.
     await toggle(true, visible ? shape : "popup");
     events.emit("listen", {});
     return { visible: true };
   }
-  const speakKey = new HoldOrTap({ press: () => void listen().catch((e) => log(e.message)), release: () => events.emit("released", {}) });
+  // Not held: the take may end by itself when the person stops talking.
+  function tap() {
+    tapped = true;
+    events.emit("tapped", {});
+  }
+  const speakKey = new HoldOrTap({ press: () => void listen(true).catch((e) => log(e.message)), release: () => events.emit("released", {}), tap });
 
   const held = heldBySystem(env);
 
@@ -574,7 +581,7 @@ async function serve() {
     "POST /api/listen/taken": () => {
       const wanted = listenWanted;
       listenWanted = false;
-      return { listen: wanted };
+      return { listen: wanted, tapped };
     },
     // Something said outside the window (the launcher). The window fetches it
     // when it is ready, once: it may only just be starting.
@@ -763,7 +770,7 @@ async function serve() {
     "POST /api/system/cancel": async (req) => system.cancel(String((await readJson(req)).id)),
     "GET /api/events": (req, res) => {
       const send = sse(res);
-      const fns = ["pending", "recent", "system", "values", "looked", "show", "playing", "speech", "said", "listen", "released"].map((ev) => {
+      const fns = ["pending", "recent", "system", "values", "looked", "show", "playing", "speech", "said", "listen", "released", "tapped"].map((ev) => {
         const fn = (data) => send(ev, data);
         events.on(ev, fn);
         return [ev, fn];
