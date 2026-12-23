@@ -119,6 +119,7 @@ WallpaperItem {
         x: sky.door.x; y: sky.door.y; width: sky.door.width; height: sky.door.height
         visible: root.placed && width > 0 && !taken
         property bool taken: false
+        onTakenChanged: console.info("Tlonix Sky: the door " + (taken ? "is under something of the desktop's, so it is only a picture" : "opens again"))
         // Is something of the desktop's at this point? Asked of Plasma's own desktop (its Folder View and its
         // widgets); a desktop that is built otherwise is taken to be empty here.
         function holds(x, y) {

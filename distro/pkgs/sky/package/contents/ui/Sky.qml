@@ -646,7 +646,7 @@ Item {
             for (let i = 1; i < n; i++) out.push([l[0][0] + (l[1][0] - l[0][0]) * i / n, l[0][1] + (l[1][1] - l[0][1]) * i / n, 8]);
         }
         if (moon.elev > -2) out.push([moonPos.x * width, moonPos.y * height, shortSide * 0.035 + 30]);
-        if (spot >= 0) out.push([emblem.home[0] * width + emblem.size / 2, emblem.home[1] * height + emblem.size / 2, emblem.size]);
+        if (spot >= 0 || freeElsewhere) out.push([emblem.home[0] * width + emblem.size / 2, emblem.home[1] * height + emblem.size / 2, emblem.size]);
         return out;
     }
 
@@ -847,17 +847,33 @@ Item {
         return clear && far(moonPos, moon.elev > -2) && far(sunPos, sun.elev > -2);
     }
     readonly property int wantedSpot: { coveredTick; for (let i = 0; i < comp.safe.length; i++) if (free(i)) return i; return -1; }
+    // Where a desktop is full of icons, every spot the World offers can be
+    // under one. Then the emblem goes to the first clear place on the edges
+    // of the screen instead, so the door is a door on every screen.
+    readonly property var freeElsewhere: {
+        coveredTick;
+        if (wantedSpot >= 0 || width < 2) return null;
+        const tries = [[0.9, 0.1], [0.9, 0.72], [0.7, 0.1], [0.9, 0.42], [0.06, 0.72], [0.45, 0.72], [0.5, 0.1], [0.3, 0.72]];
+        for (const t of tries) {
+            const x = Math.min(t[0] * width, width - emblem.size * 1.2), y = Math.min(t[1] * height, height - emblem.size * 1.2);
+            const cx = x + emblem.size * 0.5, cy = y + emblem.size * 0.5, keep = 0.13 * shortSide;
+            const far = (p, up) => !up || Math.hypot(p.x * width - cx, p.y * height - cy) > keep;
+            if ((!covered || !covered(x, y, emblem.size)) && far(moonPos, moon.elev > -2) && far(sunPos, sun.elev > -2)) return [x / width, y / height];
+        }
+        return null;
+    }
+    onFreeElsewhereChanged: if (phase === "" && spot < 0) rehome()
     property int spot: 0
     // (Not while the desktop is still finding its size: then it simply is where it belongs.)
     property bool ready: false
     Timer { interval: 2000; running: true; onTriggered: { sky.ready = true; sky.sayDoor(); } }
     // Where the door is, for the journal (and for whoever has to find it without eyes: the checks).
     function sayDoor() {
-        if (at || !emblemOn || spot < 0 || width < 2) return;
+        if (at || !emblemOn || width < 2) return;
         console.info("Tlonix Sky: the emblem, the door to the next World, is at " + Math.round(emblem.x + emblem.size / 2) + "," + Math.round(emblem.y + emblem.size / 2) + " of " + Math.round(width) + "x" + Math.round(height) + ", " + Math.round(emblem.size) + " wide (on " + Screen.name + ")");
     }
     onWantedSpotChanged: if (phase !== "") return; else if (ready) changeSpot.restart(); else spot = wantedSpot
-    function rehome() { const safe = compThere.safe; emblem.home = safe[Math.max(0, Math.min(safe.length - 1, spot))]; }
+    function rehome() { const safe = compThere.safe; emblem.home = spot < 0 && freeElsewhere ? freeElsewhere : safe[Math.max(0, Math.min(safe.length - 1, spot))]; }
     onSpotChanged: if (phase === "") rehome()
     onCompThereChanged: if (phase === "") rehome()
     // Out, across, in: it is never seen travelling.
