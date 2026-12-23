@@ -79,7 +79,8 @@ export class Chosen {
       const vendor = byokVendor(own.vendor);
       this.p = new Fixed(`own:${own.vendor}`, own.vendor === "anthropic" ? new AnthropicApi(opts) : new OpenAiCompat({ ...opts, url: vendor.baseUrl }));
     } else if (this.localModel) {
-      const model = new Ollama({ ...this.shared, ...this.small, url: "http://local", model: this.localModel.tag, fetch: this.local.call });
+      // `call` starts the engine and asks it on the port it got, whatever the address says.
+      const model = new Ollama({ ...this.shared, ...this.small, model: this.localModel.tag, fetch: this.local.call });
       model.close = async () => {}; // a new conversation keeps the model loaded; settle() ends it
       this.p = new Fixed("local", model);
     } else if (CLAUDE[pick] && this.claude) this.p = new Fixed("claude-cli", new ClaudeCli({ ...this.shared, ...this.claude, model: CLAUDE[pick] }));
