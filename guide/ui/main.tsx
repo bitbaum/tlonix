@@ -136,6 +136,14 @@ function App() {
   const [panel, setPanel] = useState<null | "worlds" | "recent" | "help" | "apps">(null);
   // The quick window of Meta+Space, or Virgil as an app window (shell/guide-shell.py).
   const [mode, setMode] = useState<"popup" | "app">("popup");
+  // Wide enough for the stage beside the conversation (styles.css, 860px).
+  const [wide, setWide] = useState(() => window.matchMedia("(min-width: 860px)").matches);
+  useEffect(() => {
+    const q = window.matchMedia("(min-width: 860px)");
+    const on = () => setWide(q.matches);
+    q.addEventListener("change", on);
+    return () => q.removeEventListener("change", on);
+  }, []);
   const tellHeight = useRef<() => void>(() => {});
   const byId = useMemo(() => new Map(settings.map((s) => [s.id, s])), [settings]);
   const abort = useRef<AbortController | null>(null);
@@ -699,7 +707,7 @@ function App() {
               </p>
             ) : null}
 
-            {(panel === "worlds" || (mode === "app" && !panel && !typing && !card.items.length && !open.length && !appChoices.length)) && world ? (
+            {(panel === "worlds" || (mode === "app" && wide && !panel && !typing && !card.items.length && !open.length && !appChoices.length)) && world ? (
               <div className="g-group">
                 <div className="g-worlds">
                   {todaysSix(world.options!.filter((o) => o.value !== "auto" && o.value !== "drawn")).map((o) => (
