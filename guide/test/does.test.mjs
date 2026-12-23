@@ -83,3 +83,15 @@ test("conversations are kept for this person alone, named by their first words, 
   await c.remove("a1");
   assert.deepEqual(await c.list(), []);
 });
+
+test("a program kept out of the menu opens by its own name, after what the menu shows", async () => {
+  const apps = [
+    { name: "kitty", also: "Terminal emulator", hidden: true, file: "/a/kitty.desktop" },
+    { name: "Files", also: "Files", hidden: true, file: "/a/old.desktop" },
+    { name: "Files", also: "Dolphin", hidden: false, file: "/a/dolphin.desktop" },
+  ];
+  assert.equal((await findToOpen("kitty", apps)).file, "/a/kitty.desktop");
+  assert.equal((await findToOpen("files", apps)).file, "/a/dolphin.desktop");
+  assert.equal((await findToOpen("Dolphin", apps)).file, "/a/dolphin.desktop");
+  assert.equal(await findToOpen("Terminal emulator", apps), null);
+});
