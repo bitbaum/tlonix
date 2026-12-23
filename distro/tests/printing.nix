@@ -20,10 +20,16 @@ in
     untouched = computer false;
     # A printer as they are sold today: IPP Everywhere, announced on the network.
     printer =
-      { pkgs, ... }:
+      { config, pkgs, ... }:
       {
+        # ippeveprinter looks its own name up, and wants both kinds of address.
+        networking.extraHosts = ''
+          ${config.networking.primaryIPAddress} printer.local
+          ${config.networking.primaryIPv6Address} printer.local
+        '';
         services.avahi = {
           enable = true;
+          settings.server.allow-interfaces = [ "eth1" ]; # the network the machines share
           settings.publish.disable-publishing = false;
           settings.publish.disable-user-service-publishing = false;
           settings.publish.publish-addresses = true;
@@ -37,16 +43,15 @@ in
           requires = [ "avahi-daemon.service" ];
           serviceConfig.Restart = "on-failure";
           script = ''
-            mkdir -p /var/press
-            exec ${pkgs.cups}/bin/ippeveprinter -k -d /var/press -n printer.local -p 8631 -M Tlonix -m Press "Moon Press"
+            mkdir -p /var/press /var/press-keys
+            exec ${pkgs.cups}/bin/ippeveprinter -k -K /var/press-keys -d /var/press -n printer.local -p 8631 -M Tlonix -m Press "Moon Press"
           '';
         };
       };
   };
   testScript = ''
     start_all()
-    printer.wait_for_unit("press.service")
-    printer.wait_for_open_port(8631)
+    printer.wait_for_open_port(8631, addr="printer.local", timeout=120)
     computer.wait_for_unit("multi-user.target")
     untouched.wait_for_unit("multi-user.target")
 

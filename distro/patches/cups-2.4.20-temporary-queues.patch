@@ -1,0 +1,37 @@
+CUPS 2.4.20 finds a printer on the network and then cannot print on it:
+"Bad device URI "://"" (https://github.com/OpenPrinting/cups/issues/1751).
+Their two commits on the branch 2.4.x, 67dcee9f6 and e11ff1a9e, without the
+lines for the change log. In 2.4.21.
+
+diff --git a/scheduler/ipp.c b/scheduler/ipp.c
+index 9098844ac..f0ff27b54 100644
+--- a/scheduler/ipp.c
++++ b/scheduler/ipp.c
+@@ -5796,11 +5796,11 @@ create_local_printer(
+ 
+   if (nameptr)
+   {
+-    size_t host_len,
+-        server_name_len;
++    size_t	host_len,		/* Length of hostname */
++		server_name_len;	/* Length of server name */
+ 
+     /* Get host name of device URI */
+-    httpSeparateURI(HTTP_URI_CODING_ALL, ptr,
++    httpSeparateURI(HTTP_URI_CODING_ALL, device_uri_ptr,
+ 		    scheme, sizeof(scheme), userpass, sizeof(userpass), host,
+ 		    sizeof(host), &port, resource, sizeof(resource));
+ 
+diff --git a/scheduler/ipp.c b/scheduler/ipp.c
+index f0ff27b54..a923b2245 100644
+--- a/scheduler/ipp.c
++++ b/scheduler/ipp.c
+@@ -5832,7 +5832,7 @@ create_local_printer(
+     cupsdSetDeviceURI(printer, uri);
+   }
+   else
+-    cupsdSetDeviceURI(printer, ptr);
++    cupsdSetDeviceURI(printer, device_uri_ptr);
+ 
+   if (printer_geo_location)
+     cupsdSetString(&printer->geo_location, ippGetString(printer_geo_location, 0, NULL));

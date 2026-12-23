@@ -962,6 +962,15 @@ in
       # ── printing, after a yes ───────────────────────────────────────────
       (lib.mkIf cfg.printing.enable {
         services.printing.enable = lib.mkDefault true;
+        # This one version finds a printer and cannot print on it. Their own fix,
+        # until NixOS has the next version; then this is nothing.
+        services.printing.package = lib.mkIf (pkgs.cups.version == "2.4.20") (
+          lib.mkDefault (
+            pkgs.cups.overrideAttrs (old: {
+              patches = (old.patches or [ ]) ++ [ ../patches/cups-2.4.20-temporary-queues.patch ];
+            })
+          )
+        );
         # CUPS finds driverless printers itself when a program asks. The old
         # helper that listens for them all day has had holes and stays off.
         services.printing.browsed.enable = lib.mkDefault false;
