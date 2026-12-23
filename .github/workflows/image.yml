@@ -31,6 +31,7 @@ on:
       - "flake.nix"
       - "flake.lock"
       - ".github/workflows/image.yml"
+      - ".gitattributes"
   push:
     branches: [main]
     paths:
@@ -43,6 +44,7 @@ on:
       - "flake.nix"
       - "flake.lock"
       - ".github/workflows/image.yml"
+      - ".gitattributes"
   schedule:
     - cron: "17 3 * * *"
   workflow_dispatch: {}
@@ -55,6 +57,11 @@ concurrency:
 
 permissions:
   contents: read
+
+# What a released image is built from, and what an installed machine downloads:
+# GitHub's archive of this commit, not the clone (distro/iso/lock.nix).
+env:
+  FLAKE: github:${{ github.repository }}/${{ github.sha }}
 
 jobs:
   image:
@@ -72,13 +79,13 @@ jobs:
       - name: Check the installer without a machine
         run: |
           set -euo pipefail
-          nix build .#installer --no-link -L
-          nix build .#checks.x86_64-linux.installer -L -o installer-checked
+          nix build "$FLAKE#installer" --no-link -L
+          nix build "$FLAKE#checks.x86_64-linux.installer" -L -o installer-checked
           # The configuration.nix its job wrote for the test's answers.
           cat installer-checked
 
       - name: Build the image
-        run: nix build .#iso -L -o result
+        run: nix build "$FLAKE#iso" -L -o result
 
       # The numbers docs/install.md and the release quote, and the files a
       # release would carry: cut into parts, checked, joined again.
@@ -124,7 +131,7 @@ jobs:
       - name: "Try: start the image from a stick, look around, open the installer"
         run: |
           set -euo pipefail
-          nix build .#checks.x86_64-linux.live -L -o tried
+          nix build "$FLAKE#checks.x86_64-linux.live" -L -o tried
           df -h / | tail -1
 
       # Runs even if the step before it failed: the two say different things.
@@ -132,7 +139,7 @@ jobs:
         if: ${{ !cancelled() }}
         run: |
           set -euo pipefail
-          nix build .#checks.x86_64-linux.install -L -o installed
+          nix build "$FLAKE#checks.x86_64-linux.install" -L -o installed
           df -h / | tail -1
 
       - name: Keep the pictures of the screens
