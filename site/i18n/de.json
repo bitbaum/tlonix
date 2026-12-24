@@ -240,7 +240,7 @@
  "0950a23ba8": "Diese Datei ließ sich nicht abspielen.",
  "095449e986": "<0>01</0><1>These 1</1><2></2>",
  "095a86d2ac": "Juergen Schmidhuber · 2003 · <0>Forschung</0>",
- "095bf9ed80": "<0>Keep oder Undo</0><1>Keep schreibt die Änderung fest, und das Schliessen des Fensters ebenso; sie wird bei jeder Anmeldung angewendet. Undo stellt alles genau so zurück, wie es war, und Changes listet auf, was behalten wurde, jedes mit seinem eigenen Undo.</1>",
+ "e1ffdcb276": "<0>Keep oder Undo</0><1>Was Sie sagen oder tippen, ist sofort getan und behalten; «rückgängig» nimmt das Neueste zurück, dann das davor. Was Sie berühren oder ziehen, wartet auf Keep, und das Schliessen des Fensters behält es auch. Behaltene Einstellungen gelten bei jeder Anmeldung, und Changes listet sie auf, jede mit ihrem eigenen Undo.</1>",
  "095cf1bc7e": "<0>Für Tlonix</0> Dieselbe Sorge wie Bainbridges «Ironies of automation» (<1>J02</1>), für ein allgemeines Publikum geschrieben: Wenn der Guide den Rechner betreibt, kann der Mensch ihn dann noch prüfen?",
  "096055bfc8": "Steuerung ausblenden · H",
  "096108e865": "Startet direkt vom USB-Stick: Folge den vier Schritten unten.",
@@ -6318,5 +6318,10 @@
  "ffe6eaa4f6": "<0>Nature</0> 529(7587), S. 484–489, 27. Januar 2016",
  "ffe9554569": "<0>Sagt</0> Erzeugt ein 3D-Modell aus einem Text-Prompt, indem ein vortrainiertes 2D-Bilddiffusionsmodell als Anleitung dient, ohne dass 3D-Trainingsdaten nötig sind.",
  "fff35597ea": "Daraus folgen drei Eigenschaften, und der Rest des Entwurfs stützt sich auf sie:",
- "fffe9fa12b": "<0>G18</0> <1>Mechanistic Interpretability for AI Safety: A Review</1>"
+ "fffe9fa12b": "<0>G18</0> <1>Mechanistic Interpretability for AI Safety: A Review</1>",
+ "564d9b2672": "Sagen Sie es, und es ist getan",
+ "78c4eb444e": "«Dunkler, die Schrift etwas grösser und ein Timer für zwanzig Minuten.» Virgil macht jetzt alles drei auf einmal, ohne KI-Modell und ohne Internet. Er schiebt auch das Fenster hinter seinem eigenen nach links oder rechts, macht es gross oder klein, öffnet Ihre Programme und schaltet den Ton aus. Die einfachen Sätze gehen auf Englisch, Deutsch, Französisch, Spanisch und Portugiesisch.",
+ "6136733b20": "Was Sie sagen oder tippen, ist sofort getan und behalten, und er antwortet mit dem, was jetzt gilt. «Rückgängig» nimmt das Neueste zurück, was es auch war; noch einmal gesagt, das davor. Den Bildschirm sperren oder ein Fenster schliessen lässt sich nicht zurücknehmen, und er sagt es. Was kein einfacher Wunsch ist, geht weiterhin an das Modell, das Sie gewählt haben, falls Sie eines gewählt haben. Eine Frage ändert nichts.",
+ "87e49600f2": "Zwei Reparaturen kamen mit. Virgils Fenster beschäftigt den Prozessor nicht mehr, während Sie in einem anderen arbeiten. Und den Schlüssel, mit dem seine Teile miteinander sprechen, können andere mit einem Konto auf demselben Computer nicht mehr lesen. Das alles wurde mit Tests geprüft, das Sprechen mit einem Ersatz für das Mikrofon; im Alltag ist noch nichts davon.",
+ "48423ba7a0": "Zum Sprechen braucht es kein Fenster mehr. Halten Sie Meta+Alt+Leertaste, sagen Sie es und lassen Sie los: Ihre Worte stehen gross auf dem Bildschirm, weiss, solange sie nur gehört sind, golden, sobald es getan ist, mit einer Zeile darüber, was sich geändert hat. Dann gehen sie. Tippen Sie die Tasten nur an, merkt er, wann Sie aufhören. Der Ton bleibt im Arbeitsspeicher und wird auf keine Festplatte geschrieben; haben Sie eine Firma online gewählt, geht er dorthin. Er braucht zuerst ein Sprachmodell und bietet eines an."
 }

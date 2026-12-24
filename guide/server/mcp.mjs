@@ -4,12 +4,15 @@
 // own: each call is passed to the running guide service over its private
 // socket ($XDG_RUNTIME_DIR, mode 0600), which validates it like any other.
 
+import { readFileSync } from "node:fs";
 import { request } from "node:http";
 import { createInterface } from "node:readline";
 import { TOOLS } from "./model/tools.mjs";
 
 const SOCKET = process.env.TLONIX_GUIDE_SOCKET;
-const TOKEN = process.env.TLONIX_GUIDE_TOKEN;
+// Read from its file (mode 0600): what is said to Claude Code about this server
+// stands on a command line, and those can be read by everyone on the computer.
+const TOKEN = readFileSync(process.env.TLONIX_GUIDE_TOKEN_FILE, "utf8").trim();
 
 function send(msg) {
   process.stdout.write(JSON.stringify(msg) + "\n");

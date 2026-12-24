@@ -27,6 +27,12 @@ is the same as Meta+Alt+Space.
   replacements. It gets no shell, and it cannot approve or switch anything:
   the tools are listed in `server/model/tools.mjs`, the design in
   [DESIGN.md](DESIGN.md).
+- **Said is done.** Plain words ("text size 14 and a timer for twenty
+  minutes") are read by code, not by a model (`server/reader.mjs`), done, read
+  back from the computer and kept. The line that answers is written by code
+  from what was read back (`server/takes.mjs`). "Undo" takes back the newest
+  thing of any kind (`server/acts.mjs`); what has no way back says so. What is
+  not plain goes to the model.
 - **Kept means written down.** Keep writes the setting to one file in your
   flake (`home/settings.json`) and commits it ("Text size 10 pt → 13 pt").
   Home Manager applies the file on every activation. Undo is a new commit;

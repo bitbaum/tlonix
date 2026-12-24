@@ -240,7 +240,7 @@
  "0950a23ba8": "Ese archivo no se pudo reproducir.",
  "095449e986": "<0>01</0><1>Tesis 1</1><2></2>",
  "095a86d2ac": "Juergen Schmidhuber · 2003 · <0>investigación</0>",
- "095bf9ed80": "<0>Keep o Undo</0><1>Keep anota el cambio, y cerrar la ventana también; se aplica cada vez que inicias sesión. Undo lo deja exactamente como estaba, y Changes enumera lo que se conservó, cada cosa con su propio Undo.</1>",
+ "e1ffdcb276": "<0>Keep o Undo</0><1>Lo que dices o escribes queda hecho y guardado al momento; «deshacer» quita lo más reciente y luego lo anterior. Lo que tocas o arrastras espera a Keep, y cerrar la ventana también lo conserva. Los ajustes conservados se aplican cada vez que inicias sesión, y Changes los enumera, cada uno con su propio Undo.</1>",
  "095cf1bc7e": "<0>Para Tlonix</0> La misma preocupación que «Ironies of automation» de Bainbridge (<1>J02</1>), escrita para un lector general: si el guía maneja la máquina, ¿puede la persona seguir comprobándolo?",
  "096055bfc8": "Ocultar los controles · H",
  "096108e865": "Arranca directamente desde una memoria USB: sigue los cuatro pasos de abajo.",
@@ -6318,5 +6318,10 @@
  "ffe6eaa4f6": "<0>Nature</0> 529(7587), pp. 484–489, 27 de enero de 2016",
  "ffe9554569": "<0>Dice</0> Crea un modelo 3D a partir de un texto usando un modelo de difusión de imágenes 2D preentrenado como guía, sin necesidad de datos de entrenamiento 3D.",
  "fff35597ea": "De ahí se siguen tres propiedades, y el resto del diseño se apoya en ellas:",
- "fffe9fa12b": "<0>G18</0> <1>Mechanistic Interpretability for AI Safety: A Review</1>"
+ "fffe9fa12b": "<0>G18</0> <1>Mechanistic Interpretability for AI Safety: A Review</1>",
+ "564d9b2672": "Dilo, y está hecho",
+ "78c4eb444e": "«Más oscuro, el texto un poco más grande y un temporizador de veinte minutos.» Virgil hace ahora las tres cosas a la vez, sin modelo de IA y sin internet. También mueve la ventana que está detrás de la suya a la izquierda o a la derecha, la hace grande o pequeña, abre tus programas y quita el sonido. Las frases sencillas funcionan en inglés, alemán, francés, español y portugués.",
+ "6136733b20": "Lo que dices o escribes queda hecho y guardado al momento, y él responde con lo que ahora es así. «Deshacer» quita lo más reciente, sea lo que sea; dilo otra vez para lo anterior. Bloquear la pantalla o cerrar una ventana no se puede deshacer, y él lo dice. Lo que no es un deseo sencillo sigue yendo al modelo que elegiste, si elegiste uno. Una pregunta no cambia nada.",
+ "87e49600f2": "Con esto llegaron dos arreglos. La ventana de Virgil ya no ocupa el procesador mientras trabajas en otra. Y la clave con la que sus partes hablan entre sí ya no la pueden leer otras personas con una cuenta en el mismo ordenador. Todo se ha comprobado con pruebas, el habla con un sustituto del micrófono; nada está todavía en el uso diario.",
+ "48423ba7a0": "Para hablar ya no hace falta ninguna ventana. Mantén pulsado Meta+Alt+Espacio, dilo y suelta: tus palabras aparecen en letras grandes, blancas mientras solo se han oído, doradas cuando está hecho, con una línea sobre lo que cambió. Luego se van. Si solo tocas las teclas, él nota cuándo terminas. El sonido se queda en la memoria y no se escribe en ningún disco; si elegiste una empresa en línea para que te oiga, va a ella. Primero necesita un modelo de voz, y te ofrece uno."
 }
