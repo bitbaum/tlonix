@@ -109,6 +109,16 @@ is the same as Meta+Alt+Space.
   Models online are given the whole conversation (`PAST` in
   `server/model/limits.mjs`), a small one here only its end. Formulas are drawn
   with KaTeX; code, editing and versions are `@bitbaum/chatkit`'s.
+- **What he knows about you**: "Remember that I'm vegetarian" is kept at once,
+  word for word, without a model. A model may keep something too, but only by
+  pointing at words the person really said (`server/memory.mjs`, `quoted`), and
+  never in an answer that read the web. Each time the answer begins with
+  "Remembered: …" and has an Undo. The page (Settings, Virgil and models, or
+  "what do you know about me?") shows every line, with Forget, "Only on this
+  computer" (then only a model fetched to this computer is told) and a switch.
+  At most 2,000 letters, in `~/.local/share/tlonix-guide/memory.json`; no
+  passwords, no long numbers. Once a line was told to a model, links on web
+  pages he reads are no longer opened in that conversation (`server/web.mjs`).
 - **A World from a sentence**: "make me a lighthouse on a frozen sea".
   `server/model/world.md` tells the model how it is done; `server/maker.mjs`
   checks the shader against the Worlds' own rules (`distro/worlds/tools`),

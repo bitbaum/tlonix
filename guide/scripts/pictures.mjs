@@ -201,7 +201,7 @@ const routes = {
   "POST /api/ask": async (req, res) => {
     const { text, chat, id, after, again } = await readJson(req);
     if (scenario.refuse) return { error: scenario.refuse };
-    const a = /pendulum/i.test(text) ? ANSWERS.rich : /print/i.test(text) ? ANSWERS.printer : /messenger/i.test(text) ? ANSWERS.messengers : /jazz/i.test(text) ? ANSWERS.jazz : ANSWERS.slow;
+    const a = /basel/i.test(text) ? ANSWERS.basel : /pendulum/i.test(text) ? ANSWERS.rich : /print/i.test(text) ? ANSWERS.printer : /messenger/i.test(text) ? ANSWERS.messengers : /jazz/i.test(text) ? ANSWERS.jazz : ANSWERS.slow;
     const send = sse(res);
     for (const [name, input] of a.steps) {
       send("tool", { type: "tool", name, input });
@@ -213,7 +213,7 @@ const routes = {
     if (a.proposal) for (const l of listeners) l("system", a.proposal);
     const said = { id: `a${id}`, role: "assistant", content: a.text };
     await (again ? kept.add(chat, [said], again) : kept.add(chat, [{ id: `u${id}`, role: "user", content: text }, said], after));
-    send("done", { ok: true, text: a.text, provider: "claude-cli", ...(a.apps ? { apps: a.apps } : {}) });
+    send("done", { ok: true, text: a.text, provider: "claude-cli", ...(a.undo ? { undo: true } : {}), ...(a.apps ? { apps: a.apps } : {}) });
     res.end();
   },
 };
@@ -232,6 +232,29 @@ ANSWERS.rich = {
 routes["GET /api/models/compare"] = () => ({ models: COMPARED });
 routes["POST /api/models/check"] = () => ({ ok: true, models: COMPARED.map((m) => m.id), suggested: COMPARED[0].id });
 routes["POST /api/window"] = () => ({});
+const KNOWN = [
+  ["k1", "I'm vegetarian", "2026-12-02", false],
+  ["k2", "I work in centimetres, never in inches", "2026-12-11", false],
+  ["k3", "my left knee is bad, so no long walks", "2026-12-19", true],
+].map(([id, text, day, here]) => ({ id, text, at: Date.parse(day), here }));
+const mind = () => (scenario.memory ??= { on: true, items: KNOWN });
+routes["GET /api/memory"] = () => mind();
+routes["POST /api/memory"] = async (req) => (scenario.memory = { ...mind(), on: (await readJson(req)).on });
+routes["POST /api/memory/here"] = async (req) => {
+  const { id, here } = await readJson(req);
+  return (scenario.memory = { ...mind(), items: mind().items.map((i) => (i.id === id ? { ...i, here } : i)) });
+};
+routes["POST /api/memory/forget"] = async (req) => {
+  const { id } = await readJson(req);
+  const gone = mind().items.filter((i) => id === undefined || i.id === id);
+  scenario.memory = { ...mind(), items: mind().items.filter((i) => !gone.includes(i)) };
+  return { text: gone.length > 1 ? `Forgotten: all ${gone.length} things you told me about yourself.` : `Forgotten: “${gone[0].text}”`, ...scenario.memory };
+};
+ANSWERS.basel = {
+  steps: [["remember", { words: "I'm moving to Basel in May" }]],
+  text: "Remembered: “I'm moving to Basel in May”\n\nPack for warm days and cool evenings, and keep the papers for the residents' office in your hand luggage: you register within two weeks of arriving.",
+  undo: true,
+};
 routes["GET /api/desk"] = () => scenario.desk ?? { on: false };
 routes["GET /api/account"] = () => ({ signedIn: false, name: "", asking: false, asks: [], ...scenario.account });
 routes["GET /api/keys"] = async () => ({ groups: await keysNow({ file: "/nonexistent" }) });
@@ -483,6 +506,12 @@ const STATES = [
   },
   // Another chat is read while he answers, and the answer is there on coming back.
   { name: "40f-another-chat-meanwhile", app: true, set: { holdLive: 6000 }, do: [type("why is it slow?"), enter, pause(700), clickNamed("New chat"), pause(300), type("hello there"), enter], wait: 700, has: "Sends when the answer in your other chat is done", hasNot: "Reading the configuration" },
+  { name: "41a-what-he-knows", app: true, do: [page("Settings"), door("Virgil and models"), door("What he knows about you")], wait: 700, sees: ".g-memory-line", has: "not told to online models" },
+  { name: "41b-asked-by-name", app: true, do: [type("What do you know about me?"), enter], wait: 700, sees: ".g-memory-line", has: "I'm vegetarian" },
+  { name: "41c-forgotten", app: true, do: [type("What do you know about me?"), enter, pause(500), click('[aria-label="Forget: I\'m vegetarian"]')], wait: 700, sees: ".g-memory-gone button", has: "Forgotten: “I'm vegetarian”" },
+  { name: "41d-remembered-on-the-way", app: true, do: [type("I'm moving to Basel in May, what should I pack?"), enter], wait: 1500, has: "Remembered: “I'm moving to Basel in May”", yes: (c) => c.js(`[...document.querySelectorAll("button")].some((b) => b.textContent.trim() === "Undo")`) },
+  { name: "41e-what-he-knows-narrow", app: { width: 420, height: 740 }, do: [type("What do you know about me?"), enter], wait: 700, sees: ".g-memory-line", has: "Only on this computer", yes: (c) => c.js(`document.querySelector(".g-page-name").getBoundingClientRect().height < 40`) },
+  { name: "41f-nothing-yet", app: true, set: { memory: { on: false, items: [] } }, do: [type("What do you know about me?"), enter], wait: 700, has: "Nothing yet." },
   { name: "40g-back-to-the-answer", app: true, set: { holdLive: 4000 }, do: [type("how long does a pendulum take?"), enter, pause(700), clickNamed("New chat"), pause(300), click(".ck-history-open")], wait: 5000, has: "Four times as long" },
   { name: "40e-found-inside", app: true, do: [typeIn(".ck-history-search input", "tabs")], wait: 900, sees: ".ck-history", has: "Yesterday", hasNot: "Earlier" },
   { name: "40d-while-he-answers", app: true, set: { holdLive: 6000 }, do: [type("why is it slow?"), enter, pause(500), type("and what can I do about it?"), enter], wait: 700, has: "Sends when this answer is done" },

@@ -56,7 +56,8 @@ export type Recent = { commit: string; at: number; text: string; undoable: boole
 /** Settings that belong together, and their page (or pages) of System Settings. */
 export type Place = { id: string; name: string; screen?: string; settings: string[]; screens?: Record<string, string> };
 /** A page of Virgil's window that stands behind an area of Settings. */
-export type AreaPage = "worlds" | "desktop" | "keys" | "apps" | "models" | "speech" | "setup" | "recent";
+export type MemoryView = { on: boolean; items: { id: string; text: string; at: number; here: boolean }[] };
+export type AreaPage = "memory" | "worlds" | "desktop" | "keys" | "apps" | "models" | "speech" | "setup" | "recent";
 /** One of the eight doors of Settings (catalogue.json): `says` are the settings whose values it shows. */
 export type Area = { id: string; name: string; about: string; places: string[]; pages: AreaPage[]; says: string[] };
 /** A page of KDE's System Settings on this computer (server/pages.mjs). */

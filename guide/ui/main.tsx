@@ -25,9 +25,10 @@ import { Speech } from "./speech";
 import { Control, fmt } from "./controls";
 import { NowPlaying } from "./playing";
 import { PlaceView } from "./place";
+import { MemoryPage } from "./memory";
 import { Account, BEHIND, findPages, Privacy, SettingsArea, SettingsHome, SystemPages, ThisComputer, type Asked } from "./settings";
 import { Pages, Rail, RailButton, type Page } from "./rail";
-import type { AccountView, Area, AreaPage, Ask, DeskView, Draft, SystemPage, Models, Playing, Place, App, Card, CardItem, Mood, Offer, Option, Proposal, Recent, Setting, SpeechView, ThinkView, Value } from "./types";
+import type { AccountView, MemoryView, Area, AreaPage, Ask, DeskView, Draft, SystemPage, Models, Playing, Place, App, Card, CardItem, Mood, Offer, Option, Proposal, Recent, Setting, SpeechView, ThinkView, Value } from "./types";
 
 type Said = { text: string; attachments: Attachment[] };
 /** An attachment as the file the paperclip would have read. */
@@ -112,6 +113,10 @@ function stepFor(name: string, input: any): ThinkingStep {
     case "my_products":
     case "use_product":
       return { label: "Looking into your account", detail: short(String(input?.name || "").replace(/^(orangecat|loki)_/, "").replaceAll("_", " ")) };
+    case "remember":
+      return { label: "Remembering", detail: short(input?.words) };
+    case "forget":
+      return { label: "Forgetting" };
     case "read_page":
       return { label: "Reading", detail: short(String(input?.url || "").replace(/^https?:\/\/(www\.)?/, "")) };
     case "write_report":
@@ -195,6 +200,7 @@ function App() {
   const [asks, setAsks] = useState<Record<string, Ask>>({}); // in the person's name, waiting for their yes
   const [draft, setDraft] = useState<Draft>(null);
   const [desk, setDesk] = useState<DeskView>({ on: false });
+  const [memory, setMemory] = useState<MemoryView | null>(null);
   const [account, setAccount] = useState<AccountView | null>(null);
   const [proposals, setProposals] = useState<Record<string, Proposal>>({});
   const [messages, setMessages] = useState<ChatMessageData[]>([]);
@@ -219,7 +225,7 @@ function App() {
   // The apps Virgil looked up while answering, shown under his answer as
   // choices with Get, Add and Ask, so a wish for an app ends in a choice.
   const [appChoices, setAppChoices] = useState<App[]>([]);
-  const [panel, setPanel] = useState<null | "worlds" | "desktop" | "recent" | "help" | "apps" | "chats" | "speech" | "setup" | "keys" | "models" | "settings">(null);
+  const [panel, setPanel] = useState<null | "worlds" | "desktop" | "recent" | "help" | "apps" | "chats" | "memory" | "speech" | "setup" | "keys" | "models" | "settings">(null);
   // Settings (settings.tsx): which door is open, and KDE's own pages behind it all.
   const [areas, setAreas] = useState<Area[]>([]);
   const [areaId, setAreaId] = useState<string | null>(null);
@@ -366,6 +372,7 @@ function App() {
     loadInfo();
     api<Card>("/api/pending").then(setCard).catch(() => {});
     api<DeskView>("/api/desk").then(setDesk).catch(() => {});
+    api<MemoryView>("/api/memory").then(setMemory).catch(() => {});
     api<AccountView & { asks: Ask[] }>("/api/account")
       .then(({ asks, ...a }) => (setAccount(a), setAsks(Object.fromEntries(asks.map((x) => [x.id, x])))))
       .catch(() => {});
@@ -478,7 +485,8 @@ function App() {
                 for (const i of (data as Card).items) next[i.id] = { ...(next[i.id] || {}), value: i.value, said: i.to };
                 return next;
               });
-            } else if (ev === "account") setAccount(data);
+            } else if (ev === "memory") setMemory(data);
+            else if (ev === "account") setAccount(data);
             else if (ev === "account-trouble") setNote(data.message);
             else if (ev === "desk") setDesk(data);
             else if (ev === "draft") {
@@ -701,6 +709,8 @@ function App() {
             setOffered(data.offer === "localModel");
             // The apps the answer talks about, as choices under it.
             if (Array.isArray(data.apps)) setAppChoices(data.apps);
+            // He kept or forgot something about the person: one press takes it back.
+            if (data.undo) setUndoable(`a${id}`);
           }
         },
         ctl.signal,
@@ -1296,7 +1306,7 @@ function App() {
             <Rail mark={mark} onFold={foldRail}>
               {history(
                 <Pages
-                  now={panel && panel !== "settings" && ["desktop", "keys", "speech", "setup"].includes(panel) ? "settings" : panel}
+                  now={panel && panel !== "settings" && ["desktop", "keys", "speech", "memory", "setup"].includes(panel) ? "settings" : panel}
                   without={without}
                   onPick={(p) => {
                     setAside(false);
@@ -1571,6 +1581,7 @@ function App() {
               />
             ) : null}
             {panel === "speech" && speech ? <Speech view={speech} onView={setSpeech} onTrouble={setNote} onStay={stay} /> : null}
+            {panel === "memory" && memory ? <MemoryPage view={memory} onView={setMemory} onTrouble={setNote} /> : null}
             {panel === "models" && models && thinking ? <ModelsPage models={models} thinking={thinking} speech={speech} onModels={useModels} onThinking={setThinking} onSpeech={setSpeech} onTrouble={setNote} onStay={stay} /> : null}
 
             {panel === "help" ? (

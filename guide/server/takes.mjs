@@ -12,6 +12,7 @@ import { clockHand } from "./clock.mjs";
 import { call } from "./dbus.mjs";
 import { run } from "./drivers.mjs";
 import { settingHand } from "./hands.mjs";
+import { aboutMemory } from "./memory.mjs";
 import { frontWindow, windowHand } from "./kwin.mjs";
 import { findToOpen, launch, menuApps } from "./open.mjs";
 import { openHand, radioHand, soundHand } from "./programs.mjs";
@@ -114,6 +115,17 @@ export class Takes {
     return { removed: id, sentence: this.says(act.parts[0]) };
   }
 
+  /**
+   * What he keeps about the person (memory.mjs), or forgets, so that "undo"
+   * takes it back. items: from fresh(), or lines that are there. The sentence.
+   */
+  async mind(items, to, how = {}) {
+    const act = await this.record.do({ ...how, parts: items.map((i) => ({ hand: "memory", do: { ...i, to } })) });
+    const failed = act.parts.find((p) => p.state === "failed");
+    if (failed) throw new Error(failed.error);
+    return items.length > 1 ? `Forgotten: all ${items.length} things you told me about yourself.` : this.says(act.parts[0]);
+  }
+
   /** Settings go into the history the window shows, with the values to go back to. */
   async write(act, now) {
     const parts = act.parts.filter((p) => p.hand === "set" && p.state === now && this.catalogue.byId.get(p.do.id)?.keep !== false);
@@ -175,6 +187,8 @@ export class Takes {
         return `Done: ${d.title}.`;
       case "web":
         return d.to ? `${d.name} is in your apps now.` : `${d.name} is gone from your apps.`;
+      case "memory":
+        return `${d.to ? "Remembered" : "Forgotten"}: “${d.text}”`;
     }
   }
 
@@ -182,7 +196,7 @@ export class Takes {
   names(p) {
     const d = p.do;
     if (p.hand === "set") return this.catalogue.byId.get(d.id).name;
-    return { timer: () => `the timer for ${lasting(d.seconds)}`, alarm: () => `the alarm at ${d.at}`, window: () => "the window", open: () => d.name, sound: () => "the sound", music: () => "the music", product: () => `“${[d.title, d.args?.title].filter(Boolean).join(": ")}”`, web: () => (d.to ? `adding ${d.name}` : `removing ${d.name}`), session: () => "that" }[p.hand]();
+    return { timer: () => `the timer for ${lasting(d.seconds)}`, alarm: () => `the alarm at ${d.at}`, window: () => "the window", open: () => d.name, sound: () => "the sound", music: () => "the music", product: () => `“${[d.title, d.args?.title].filter(Boolean).join(": ")}”`, web: () => (d.to ? `adding ${d.name}` : `removing ${d.name}`), session: () => "that", memory: () => (d.text ? `“${d.text}”` : d.to ? "what you had me remember" : "what you had me forget") }[p.hand]();
   }
 
   done(act) {
@@ -226,7 +240,7 @@ export class Takes {
     const now = all.map((c) => normalise(c.text));
     const { before } = live;
     live.before = now;
-    if (HOLDS.test(normalise(words)) || live.done.some((c, i) => c !== now[i])) live.off = true;
+    if (HOLDS.test(normalise(words)) || aboutMemory(words) || live.done.some((c, i) => c !== now[i])) live.off = true;
     for (let i = live.done.length; !live.off && i < all.length && all[i].closed && now[i] === before[i]; i++) {
       const r = await this.reader.early(all[i].text, { take, front, nth: i });
       if (r.did) live.done.push(now[i]);

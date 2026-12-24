@@ -120,6 +120,16 @@ export const TOOLS = [
     inputSchema: { type: "object", properties: { title: { type: "string" }, text: { type: "string" }, sources: { type: "array", items: { type: "string" } } }, required: ["title", "text", "sources"], additionalProperties: false },
   },
   {
+    name: "remember",
+    description: "Keep something the person said about themselves for later conversations. Only their own words, copied exactly from one sentence of theirs in this conversation, and short; code checks it. The window tells them what was kept, with Undo.",
+    inputSchema: { type: "object", properties: { words: { type: "string", description: "Their words, copied: \"I'm moving to Basel in May\"" } }, required: ["words"], additionalProperties: false },
+  },
+  {
+    name: "forget",
+    description: "Forget one of the things the person told you about themselves, when they ask or say that it is no longer so. Undo brings it back.",
+    inputSchema: { type: "object", properties: { id: { type: "string", description: "The letters in [ ] before it" } }, required: ["id"], additionalProperties: false },
+  },
+  {
     name: "world_guide",
     description: "Read this before you write a new World (the living place on their desktop) from what the person describes: how it is done, the rules, the library, an example. With id: also the text of a World made here before, to change it.",
     inputSchema: { type: "object", properties: { id: { type: "string", description: "my-…, from list_worlds" } }, additionalProperties: false },
@@ -324,9 +334,13 @@ const flakeOf = (system) => {
   return system.flakeDir;
 };
 
-export async function runTool(name, args, { state, system, catalogue, moods, screen, doing, namesStay, reading, report, products, desk, ask, maker, stopped, outside, confirm }) {
+export async function runTool(name, args, { state, system, catalogue, moods, screen, doing, namesStay, reading, report, products, desk, ask, maker, stopped, outside, confirm, mind }) {
   reading?.gate(name);
   switch (name) {
+    case "remember":
+      return await mind.remember(String(args.words ?? ""));
+    case "forget":
+      return await mind.forget(String(args.id ?? ""));
     case "installed_apps":
       return await installedApps({ about: String(args.about || "") });
     case "search_web":
