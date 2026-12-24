@@ -2,6 +2,7 @@ package main
 
 import (
 	"errors"
+	"fmt"
 	"strconv"
 )
 
@@ -11,6 +12,8 @@ type machine struct {
 	Cores    int    // of this computer
 	MemoryMB int    // of this computer
 	Image    string
+	Wide     int // the room for a window here, 0 when that is not known
+	High     int
 	Sound    string // how QEMU reaches the speakers; "" when there are none
 }
 
@@ -36,9 +39,20 @@ func (m machine) cores() int {
 	return max(2, min(4, m.Cores/2))
 }
 
+// screen is what fits into a window here, with its frame and menu; no larger
+// than what the processor draws well.
+func (m machine) screen() (int, int) {
+	if m.Wide == 0 || m.High == 0 {
+		return 1280, 800
+	}
+	fit := func(room, least, most int) int { return max(least, min(most, room)) / 8 * 8 }
+	return fit(m.Wide-40, 800, 1600), fit(m.High-80, 560, 1000)
+}
+
 // args start the image as a disc. No disk is given to it: there is nothing it
 // could write to, and closing the window ends it without a trace.
 func (m machine) args() []string {
+	wide, high := m.screen()
 	a := []string{
 		"-name", "Tlonix",
 		"-accel", m.Accel,
@@ -48,7 +62,7 @@ func (m machine) args() []string {
 		"-cdrom", m.Image,
 		"-boot", "d",
 		"-vga", "none",
-		"-device", "VGA,vgamem_mb=64",
+		"-device", fmt.Sprintf("VGA,vgamem_mb=64,edid=on,xres=%d,yres=%d", wide, high),
 		// The pointer goes in and out of the window by itself.
 		"-device", "qemu-xhci", "-device", "usb-tablet",
 		"-nic", "user,model=virtio-net-pci",

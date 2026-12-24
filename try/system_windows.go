@@ -71,6 +71,13 @@ func elevated(program, args string) error {
 	return nil
 }
 
+func (windows) room() (int, int) {
+	ask := syscall.NewLazyDLL("user32.dll").NewProc("GetSystemMetrics")
+	wide, _, _ := ask.Call(16) // SM_CXFULLSCREEN: inside a maximised window,
+	high, _, _ := ask.Call(17) // SM_CYFULLSCREEN: over the task bar
+	return int(wide), int(high)
+}
+
 func (windows) sound() string {
 	n, _, _ := syscall.NewLazyDLL("winmm.dll").NewProc("waveOutGetNumDevs").Call()
 	if n == 0 {

@@ -65,6 +65,7 @@ type system interface {
 	accel() string
 	memoryMB() int
 	sound() string
+	room() (wide, high int) // for a window
 	open(url string) error
 }
 
@@ -122,13 +123,19 @@ func (a *app) fetch() {
 	}()
 }
 
+func machineOn(s system, image string) machine {
+	m := machine{Accel: s.accel(), Cores: runtime.NumCPU(), MemoryMB: s.memoryMB(), Image: image, Sound: s.sound()}
+	m.Wide, m.High = s.room()
+	return m
+}
+
 func (a *app) start() error {
 	a.mu.Lock()
 	defer a.mu.Unlock()
 	if a.state.Running || !a.state.Ready {
 		return nil
 	}
-	m := machine{Accel: a.system.accel(), Cores: runtime.NumCPU(), MemoryMB: a.system.memoryMB(), Image: a.file, Sound: a.system.sound()}
+	m := machineOn(a.system, a.file)
 	if err := m.enough(); err != nil {
 		return err
 	}
@@ -251,7 +258,7 @@ func main() {
 	flag.Parse()
 	s := thisSystem()
 	if *how != "" {
-		m := machine{Accel: s.accel(), Cores: runtime.NumCPU(), MemoryMB: s.memoryMB(), Image: *how, Sound: s.sound()}
+		m := machineOn(s, *how)
 		fmt.Println(strings.Join(append([]string{s.qemu()}, m.args()...), "\n"))
 		return
 	}

@@ -85,6 +85,7 @@ func (p *pretend) fix(w string) error     { p.fixed = w; return nil }
 func (p *pretend) qemu() string           { return "false" }
 func (p *pretend) accel() string          { return "kvm" }
 func (p *pretend) memoryMB() int          { return 16000 }
+func (p *pretend) room() (int, int)       { return 0, 0 }
 func (p *pretend) sound() string          { return "" }
 func (p *pretend) open(string) error      { return nil }
 
@@ -151,6 +152,14 @@ func TestMachine(t *testing.T) {
 	}
 	if (machine{MemoryMB: 6000}).enough() == nil {
 		t.Error("6 GB is not enough")
+	}
+}
+
+func TestFitsTheScreen(t *testing.T) {
+	for _, c := range [][4]int{{0, 0, 1280, 800}, {1024, 700, 984, 616}, {1366, 700, 1320, 616}, {1920, 1017, 1600, 936}, {3840, 2100, 1600, 1000}} {
+		if w, h := (machine{Wide: c[0], High: c[1]}).screen(); w != c[2] || h != c[3] {
+			t.Errorf("room for %dx%d: %dx%d", c[0], c[1], w, h)
+		}
 	}
 }
 
