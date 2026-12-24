@@ -391,16 +391,21 @@ HELP
 
 help_ask() {
   cat <<'HELP'
-Usage: tlonix ask WHAT YOU WANT TO KNOW [--json]
+Usage: tlonix ask [--about FILE]… WHAT YOU WANT TO KNOW [--json]
 
 Asks Virgil and prints his answer here. What comes through a pipe goes along:
 
   journalctl -b -p err | tlonix ask is any of this serious
 
-Your words, and the pipe, go to the model you chose in Virgil, on this
+--about sends a file along, up to four: a text, the text of a PDF, a picture,
+or the names of what is in a folder.
+
+  tlonix ask --about letter.pdf what do they want from me
+
+Your words, and what goes along, go to the model you chose in Virgil, on this
 computer or online, and to no other; it says which before the answer comes.
-What looks like a password or a key is taken out of the pipe first, as well as
-a program can tell. A change to the system waits for your yes in his window.
+What looks like a password or a key is taken out of a text first, as well as a
+program can tell; not out of a picture. A change to the system waits for your yes in his window.
 
 Ends with 3 when he is busy, 4 when he is not running, 130 when stopped with Ctrl+C.
 HELP

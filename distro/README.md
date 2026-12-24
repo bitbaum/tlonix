@@ -112,7 +112,7 @@ things a person does with the machine. Each level answers `--help`.
 | `tlonix world list` | the Worlds, and which one each desktop shows |
 | `tlonix world set <World>` | shows a World, or `next`, `today`, `none` |
 | `tlonix virgil` | opens Virgil, the guide (also Meta+Space) |
-| `tlonix ask WORDS` | asks Virgil from the terminal; what another command says can be sent along (`journalctl -b -p err \| tlonix ask what is wrong`). Says who it goes to; what he would change waits for your yes in his window |
+| `tlonix ask WORDS` | asks Virgil from the terminal; what another command says can be sent along (`journalctl -b -p err \| tlonix ask what is wrong`). `--about FILE` sends a file: a text, a PDF's text, a picture, or the names in a folder. Says who it goes to; what he would change waits for your yes in his window |
 | `tlonix explain` | why the last command failed; `tlonix explain crash` for a program that crashed. Shows everything it would send, and asks first |
 | `tlonix settings`, `programs`, `keys`, `playing` | what Virgil can change and how it stands, what is in the menu, the keys, what plays |
 | `tlonix new NAME [kind]` | starts a project: a folder with git, and with its own tools if you name a kind; shows what it makes and asks first |

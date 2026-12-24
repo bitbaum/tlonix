@@ -1044,6 +1044,16 @@ body.tx:has(.tx-account-embed) {
 .tx-computers .tx-steer .tx-option-what {
   margin: 0;
 }
+/* On a phone each row is filled, and the word stands over its buttons. */
+@media (max-width: 30rem) {
+  .tx-steer-row .tx-btn {
+    flex: 1 1 auto;
+    padding-inline: 0.5rem;
+  }
+  .tx-steer-row > .tx-option-what {
+    flex-basis: 100%;
+  }
+}
 /* The answer comes into a place that is there already, so nothing jumps. */
 .tx-steer [role="status"] {
   min-height: 1.5em;

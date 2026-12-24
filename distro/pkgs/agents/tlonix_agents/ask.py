@@ -1,6 +1,7 @@
 """Asking Virgil from the terminal, only when asked to.
 
     tlonix ask WHAT YOU WANT TO KNOW        a pipe goes along: journalctl -b -p err | tlonix ask what is wrong
+    tlonix ask --about FILE …               a file goes along: a text, a PDF, a picture, or what is in a folder
     tlonix explain                          the last command that failed in this terminal
     tlonix explain crash [PROGRAM]          the last program that crashed
 
@@ -9,7 +10,9 @@ sent is said (ask) or shown whole and waits for a yes (explain). Nothing is
 changed from here: a change waits in Virgil's window for the person's yes.
 """
 
+import base64
 import json
+import mimetypes
 import os
 import re
 import subprocess
@@ -17,6 +20,9 @@ import sys
 
 from . import virgil
 
+FILES = 4  # at once (the same place)
+PICTURE = 4_500_000  # bytes, before it is packed for the way
+PICTURES = {"image/png", "image/jpeg", "image/webp", "image/gif"}
 MOST = 100_000  # what he takes in one file (guide/server/model/attachments.mjs)
 BUSY, NO_VIRGIL, NO_MODEL = 3, 4, 5
 
@@ -142,17 +148,84 @@ def _piped(most=1 << 20):
     return end.decode("utf-8", "replace")
 
 
+class Not(Exception):
+    """This file cannot go along, and why."""
+
+
+def _folder(path):
+    lines = []
+    for e in sorted(os.scandir(path), key=lambda e: e.name)[:500]:
+        try:
+            lines.append(f"{e.name}/" if e.is_dir() else f"{e.name}  {e.stat().st_size:,} bytes")
+        except OSError:  # (a link to nothing)
+            lines.append(e.name)
+    return "What is in this folder, by name:\n" + "\n".join(lines) + "\n"
+
+
+def from_disk(path):
+    """A file as he takes it, and what to say about it. Only read, and never a device or a pipe."""
+    name = os.path.basename(os.path.abspath(path)) or "/"
+    try:
+        if os.path.isdir(path):
+            return _file(name, _folder(path))
+        if not os.path.isfile(path):
+            raise Not(f"{path} is not a file or a folder.")
+        kind, size = mimetypes.guess_type(path)[0], os.path.getsize(path)
+        if kind in PICTURES:
+            if size > PICTURE:
+                raise Not(f"{name} is a large picture ({size / 1e6:.0f} MB); 4.5 MB can go along.")
+            with open(path, "rb") as f:
+                return {"kind": "image", "name": name, "mimeType": kind, "dataBase64": base64.b64encode(f.read()).decode()}, []
+        if kind == "application/pdf":
+            try:
+                r = subprocess.run(["pdftotext", "-q", "-l", "200", "--", os.path.abspath(path), "-"], capture_output=True, timeout=60)
+            except (OSError, subprocess.TimeoutExpired):
+                raise Not(f"The text of {name} cannot be read here.")
+            text = r.stdout.decode("utf-8", "replace")
+            if not text.strip():
+                raise Not(f"{name} has no text in it that can be read: it may be a scan, or locked.")
+            return _file(name, text)
+        with open(path, "rb") as f:
+            start = f.read(8192)
+            if b"\0" in start:
+                raise Not(f"{name} is neither a text nor a picture he can look at.")
+            if size > 2 * MOST * 4:
+                f.seek(-2 * MOST * 4, os.SEEK_END)
+                start = b""
+            return _file(name, (start + f.read()).decode("utf-8", "replace"))
+    except OSError as e:
+        raise Not(f"{name} cannot be read: {e.strerror}.")
+
+
 def ask(words, as_json=False):
+    about = []
+    while words[:1] == ["--about"]:
+        if len(words) < 2:
+            say("Which file?   tlonix ask --about letter.pdf what do they want from me")
+            return 2
+        about.append(words[1])
+        words = words[2:]
     words = " ".join(words).strip()
-    piped = _piped()
-    if not words and not piped.strip():
+    piped = "" if about else _piped()
+    if len(about) > FILES:
+        say(f"At most {FILES} files at once.")
+        return 1
+    if not words and not about and not piped.strip():
         say("What do you want to know?   tlonix ask why is the fan so loud")
         return 1
     if len(words) > 2000:
         say("That is long for a question (2000 characters at most). Send the long part through a pipe: tlonix ask what is this < file")
         return 1
     model = who(virgil.call("GET", "/api/catalogue")["models"])
-    files, sent = [], "your question"
+    files, sent = [], "your question" if words else "“What is this?”"
+    try:
+        for path in about:
+            f, notes = from_disk(path)
+            files.append(f)
+            sent += f", {f['name']}" + "".join(f" ({n})" for n in notes)
+    except Not as e:
+        say(f"{e} Nothing was sent.")
+        return 1
     if piped.strip():
         f, notes = _file("standard input", piped)
         files = [f]
