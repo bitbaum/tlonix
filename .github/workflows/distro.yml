@@ -98,12 +98,15 @@ jobs:
             ".#checks.${{ matrix.system }}.sky-install" \
             ".#checks.${{ matrix.system }}.look" \
             ".#checks.${{ matrix.system }}.astro" \
+            ".#checks.${{ matrix.system }}.clock" \
             ".#checks.${{ matrix.system }}.options" \
             ".#checks.${{ matrix.system }}.keys" \
             ".#checks.${{ matrix.system }}.ledger" \
             ".#checks.${{ matrix.system }}.own-folders" \
             ".#checks.${{ matrix.system }}.worlds" \
             ".#checks.${{ matrix.system }}.desks" \
+            ".#checks.${{ matrix.system }}.words" \
+            ".#checks.${{ matrix.system }}.any-screen" \
             ".#checks.${{ matrix.system }}.preview" --no-link
           # The `tlonix` command builds on both kinds of computer; its check is
           # defined for x86_64-linux only, as the desktop tests are.
@@ -169,7 +172,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # desktop: Tlonix boots, shows the sky, follows the sun, rolls back.
+        # desktop-hand, desktop-look: the desktop in two halves (tests/desktop.nix).
+        # login:   from switched on to logged in, with and without a touch screen.
         # becomes: a plain NixOS is turned into Tlonix by the documented
         #          commands, and back.
         # weight:  memory and processor at rest, as Tlonix is and light.
@@ -177,7 +181,9 @@ jobs:
         #          and prints; it says nothing about itself.
         # updates: an update that does not start is given up by the start menu,
         #          the version before runs again, and the next one goes through.
-        test: [desktop, becomes, weight, printing, updates]
+        # steady:  the desktop goes first on an overloaded computer, and a hard
+        #          power-off leaves notes the next start can read.
+        test: [desktop-hand, desktop-look, login, becomes, weight, printing, steady, updates]
     runs-on: ubuntu-latest
     timeout-minutes: 60
     concurrency:
@@ -196,12 +202,12 @@ jobs:
       - name: Boot the machine and run the test
         run: |
           # The desktop's pictures are kept also when a part of it failed.
-          if [ "${{ matrix.test }}" = desktop ]; then
-            nix build .#checks.x86_64-linux.desktop.run -L -o result
-            nix build .#checks.x86_64-linux.desktop -L --no-link
-          else
-            nix build ".#checks.x86_64-linux.${{ matrix.test }}" -L -o result
-          fi
+          case "${{ matrix.test }}" in
+            desktop-*)
+              nix build ".#checks.x86_64-linux.${{ matrix.test }}.run" -L -o result
+              nix build ".#checks.x86_64-linux.${{ matrix.test }}" -L --no-link ;;
+            *) nix build ".#checks.x86_64-linux.${{ matrix.test }}" -L -o result ;;
+          esac
           # What each look of the sky cost in the machine (desktop only).
           cat result/looks.txt 2>/dev/null || true
 

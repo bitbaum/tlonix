@@ -14,7 +14,7 @@ shop = [
     {"name": a["name"], "summary": a["summary"], "web": "web" in a, "keys": sorted({a["name"].lower(), *(x.lower() for x in a.get("aliases", []))})}
     for a in apps
 ]
-# Not an app, but looked for in the same line; Virgil asks before anything is found.
+# Not an app (its words are in shared/words.json), but looked for in the same line; Virgil asks before anything is found.
 shop.insert(0, {
     "name": "Printers", "summary": "Find a printer, and print", "web": False, "wish": "Set up a printer", "picture": "printer",
     "keys": ["print", "printer", "printers", "printing", "drucker", "drucken", "imprimante", "imprimer", "impresora", "impressora", "imprimir"],

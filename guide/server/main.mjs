@@ -44,7 +44,7 @@ import { spawn } from "node:child_process";
 import { access, chmod, mkdir, readFile, realpath, rm, writeFile } from "node:fs/promises";
 import { request } from "node:http";
 import { homedir } from "node:os";
-import { dirname, join } from "node:path";
+import { basename, dirname, join } from "node:path";
 import { createInterface } from "node:readline";
 import { fileURLToPath } from "node:url";
 import dbusPkg from "dbus-next";
@@ -59,8 +59,13 @@ import { appOffer, heldOffer, offerSource, speechOffer, updateSource } from "./o
 import { choicesUnder, isAppName, searchApps, shelves, withChoices } from "./apps.mjs";
 import { addedWebApps, addStandardApps, addWebApp, openWebApp, removeWebApp } from "./webapps.mjs";
 import { openPage, openScreen } from "./screens.mjs";
+import { computer, healthWords } from "./computer.mjs";
+import { menuApps } from "./open.mjs";
+import { struggleSays } from "./struggle.mjs";
+import { openSystemPage, systemPages } from "./pages.mjs";
+import { besideWords, cleanWhere } from "./where.mjs";
 import { applyMood, loadMoods, publicMoods } from "./moods.mjs";
-import { match } from "../shared/match.mjs";
+import { asks, match } from "../shared/match.mjs";
 import { confidentMood, LEVEL_STEP, matchMoods } from "../shared/moods.mjs";
 import { cleanAttachments } from "./model/attachments.mjs";
 import { honestReply } from "./model/honest.mjs";
@@ -455,7 +460,7 @@ async function serve() {
       setTimeout(() => (shooting = false), 500);
     },
   };
-  const toolCtx = () => ({ state, system, catalogue, moods, screen, doing });
+  const toolCtx = () => ({ state, system, catalogue, moods, screen, doing, namesStay: () => namesStay });
   const offers = offerSource(() => systemStatus());
   // The setup that suits this computer: read anew each time, it takes milliseconds.
   async function setup() {
@@ -487,6 +492,23 @@ async function serve() {
   };
   setInterval(lookForUpdate, 10 * 60 * 1000).unref();
   setTimeout(lookForUpdate, 60 * 1000).unref();
+
+  // After a freeze: said once, when the computer is back (server/struggle.mjs).
+  const struggleFile = join(stateDir, "struggle-told");
+  const lookForStruggle = async () => {
+    const toldAt = Number(await readFile(struggleFile, "utf8").catch(() => 0)) || 0;
+    const { struggles } = await computer();
+    if (!struggles?.length) return;
+    const apps = await menuApps();
+    const s = struggleSays(struggles, toldAt, undefined, (id) => apps.find((a) => basename(a.file, ".desktop") === id)?.name);
+    if (!s) return;
+    await mkdir(stateDir, { recursive: true });
+    await writeFile(struggleFile, String(s.at));
+    await call("org.freedesktop.Notifications", "/org/freedesktop/Notifications", "org.freedesktop.Notifications", "Notify", "susssasa{sv}i", ["Virgil", 0, "tlonix-guide", s.title, `${s.body} To look into it, open my window: Settings, then “This computer”.`, [], asVirgil(), s.stays ? 0 : 12000]);
+  };
+  const struggled = () => lookForStruggle().catch((e) => log(`freeze notes: ${e.message}`));
+  setTimeout(struggled, 30 * 1000).unref();
+  setInterval(struggled, 2 * 60 * 1000).unref();
 
   // A build that finishes while nobody looks at the window says so once, through
   // the desktop's own notifications, and stays there until it is read: it waits
@@ -528,6 +550,8 @@ async function serve() {
   };
 
   let turnBusy = false;
+  let namesStay = false; // this turn is a question from a page: names stay here
+  const dropped = new Set(); // conversations removed while they were being answered
   /** Fetches a model to this computer and has Virgil think with it; told as it goes. */
   const getModel = (id) =>
     thinking
@@ -543,6 +567,7 @@ async function serve() {
     "GET /api/catalogue": async () => ({
       groups: catalogue.groups,
       places: catalogue.places,
+      areas: catalogue.areas,
       settings: publicView(catalogue, await state.missing()),
       moods: publicMoods(moods),
       speech: await speech.view(),
@@ -594,6 +619,9 @@ async function serve() {
     },
     // The page of System Settings a setting is on.
     "POST /api/open-screen": async (req) => ({ opened: (await openScreen(catalogue, String((await readJson(req)).id || ""))).name }),
+    "GET /api/pages": async () => ({ pages: await systemPages() }),
+    "POST /api/pages/open": async (req) => ({ opened: (await openSystemPage(String((await readJson(req)).id || ""))).name }),
+    "GET /api/computer": () => computer(),
     "POST /api/keep": () => state.keep(),
     "POST /api/confirm": () => state.confirm(),
     "POST /api/put-back": async (req) => {
@@ -663,7 +691,7 @@ async function serve() {
     "POST /api/ask": async (req, res) => {
       // Pictures and files may come with the words (chatkit's paperclip, a
       // pasted screenshot): up to four, shrunk in the window before they come.
-      const { text, attachments: raw, chat } = await readJson(req, 16 << 20);
+      const { text, attachments: raw, chat, on } = await readJson(req, 16 << 20);
       const attachments = cleanAttachments(raw);
       if (typeof text !== "string" || (!text.trim() && !attachments.length) || text.length > 2000) return { error: "say something (up to 2000 characters)" };
       if (turnBusy) return { error: "still answering the last one" };
@@ -679,7 +707,7 @@ async function serve() {
         }
         heard.before = chat ? before(await chats.get(chat)) : "";
         const remember = async (answer) => {
-          if (!chat || !answer) return;
+          if (!chat || !answer || dropped.delete(chat)) return;
           const at = Date.now();
           await chats.add(chat, [
             { id: `u${at}`, role: "user", content: wish, ...(attachments.length ? { attachments: attachments.map((a) => ({ kind: a.kind, name: a.name })) } : {}) },
@@ -700,7 +728,7 @@ async function serve() {
         const more = /^\s*(?:(?:a\s+)?(?:bit|little|tad|touch)\s+|slightly\s+)?(more|less)(?:\s+please)?\s*[.!]*\s*$/i.exec(wish);
         const sh = match(catalogue.settings, wish, { limit: 3 });
         const mh = matchMoods(moods.list, wish);
-        if (!attachments.length && ((more && state.mood) || confidentMood(mh, sh))) {
+        if (!attachments.length && !asks(wish) && ((more && state.mood) || confidentMood(mh, sh))) {
           const id = more && state.mood ? state.mood.id : mh[0].mood.id;
           const level = more && state.mood ? state.mood.level + (more[1].toLowerCase() === "more" ? LEVEL_STEP : -LEVEL_STEP) : 1;
           const card = await applyMood(state, moods, id, level);
@@ -716,6 +744,11 @@ async function serve() {
         // What this turn changed, from the state itself: whatever tool or mood did it.
         const was = new Map([...state.pending].map(([id, p]) => [id, p.value]));
         const looked = new Map(); // the apps he found, whichever words he looked with
+        const where = cleanWhere(catalogue, on);
+        const beside = where ? await besideWords(catalogue, where, { read: values, health: () => computer().then(healthWords) }) : "";
+        // Asked from a page, a question changes nothing: the names of networks,
+        // devices and pictures stay here.
+        namesStay = Boolean(where) && asks(wish);
         const r = await provider.ask(
           wish,
           (ev) => {
@@ -724,6 +757,7 @@ async function serve() {
             send(ev.type, ev);
           },
           attachments,
+          beside,
         );
         log(`model turn: first token ${r.firstToken ?? "-"} ms, total ${Date.now() - t0} ms`);
         const changes = [...state.pending]
@@ -739,6 +773,7 @@ async function serve() {
         send("error", { message: e.message });
       } finally {
         turnBusy = false;
+        namesStay = false;
         res.end();
       }
     },
@@ -793,7 +828,9 @@ async function serve() {
       return { ok: true };
     },
     "POST /api/chat/remove": async (req) => {
-      await chats.remove((await readJson(req)).id);
+      const { id } = await readJson(req);
+      if (turnBusy && id === heard.chat) dropped.add(id); // what is being answered in it goes with it
+      await chats.remove(id);
       return { ok: true };
     },
     "POST /api/play": async (req) => {
@@ -956,7 +993,7 @@ async function serve() {
   // The settings written down win at start: a fresh machine looks like the flake says.
   if (state.settingsFile && env.TLONIX_GUIDE_APPLY_ON_START !== "0") {
     const data = await state.readSettings();
-    const r = await state.applyFile(data);
+    const r = await state.applyFile(data, { start: true });
     const changed = r.filter((x) => x.status !== "same");
     if (changed.length) log(`applied at start: ${changed.map((x) => `${x.id} ${x.status}`).join(", ")}`);
   }

@@ -66,6 +66,30 @@
   <div class="wrap">
     <ol class="log-list">
 
+      <li><article class="log-entry" id="projects-and-helpers" aria-labelledby="projects-and-helpers-t">
+        <p class="log-meta"><time datetime="2026-12-24">24 de dezembro de 2026</time><span class="st st-today">funciona hoje</span></p>
+        <h2 id="projects-and-helpers-t"><a href="pt-BR/log.html#projects-and-helpers">Cada projeto ganha suas próprias ferramentas, e os ajudantes de código conhecem este computador</a></h2>
+        <p>Digite <code>tlonix env</code> na pasta de um projeto. Ele olha o que há ali (Node, Python, Rust, Go e outros) e escreve dois arquivos pequenos, que você vê antes. Permita a pasta uma vez, e as ferramentas dela estão lá quando você entra e somem quando você sai. <code>tlonix new</code> começa um projeto, e <code>tlonix git</code> configura o git com algumas perguntas.</p>
+        <p>Claude Code, Codex e opencode sabem desde o início que isto é o Tlonix, como adicionar um programa e no que não mexer. Depois de <code>tlonix agents add</code>, uma mudança que um deles queira fazer no sistema pode ser entregue ao Virgil, onde espera o seu sim.</p>
+        <p><code>tlonix code</code> abre o ajudante que você escolheu e guarda a pasta como estava; <code>tlonix code --undo</code> a deixa como antes. O que uma compilação gera, arquivos com mais de 20 MB e projetos dentro da pasta não são guardados. Quando um comando falha, <code>tlonix explain</code> pergunta o motivo ao modelo que você escolheu, depois de mostrar tudo o que enviaria.</p>
+      </article></li>
+
+      <li><article class="log-entry" id="updates-say-why" aria-labelledby="updates-say-why-t">
+        <p class="log-meta"><time datetime="2026-12-24">24 de dezembro de 2026</time><span class="st st-today">funciona hoje</span></p>
+        <h2 id="updates-say-why-t"><a href="pt-BR/log.html#updates-say-why">Quando uma atualização não dá certo, o computador diz por quê</a></h2>
+        <p>O Tlonix se atualiza sozinho, em segundo plano. Se isso falhar por um dia, você fica sabendo uma vez, e <code>tlonix status</code> dá o motivo em palavras simples: sem rede, pouco espaço, um notebook na bateria, um aplicativo que o NixOS não tem mais. Esse aplicativo fica de fora e é citado, e o resto segue.</p>
+        <p>Em computadores que iniciam com systemd-boot, uma versão nova que não chega à tela de entrada em três inícios é posta de lado, e a anterior volta. Versões antigas são limpas uma vez por semana; ficam as três mais novas e tudo o que tem menos de duas semanas.</p>
+        <p><code>tlonix doctor</code> diz qual é a sua placa de vídeo e o driver dela. Se a única placa é uma que os drivers da NVIDIA ainda aceitam, ele mostra as linhas que ligam o driver próprio da NVIDIA. Ainda não testamos esse driver em uma placa real.</p>
+      </article></li>
+
+      <li><article class="log-entry" id="desk-any-screen" aria-labelledby="desk-any-screen-t">
+        <p class="log-meta"><time datetime="2026-12-24">24 de dezembro de 2026</time><span class="st st-today">funciona hoje</span></p>
+        <h2 id="desk-any-screen-t"><a href="pt-BR/log.html#desk-any-screen">A área de trabalho cabe na sua tela e fala a sua língua</a></h2>
+        <p>A tela de entrada, a tela bloqueada, o lançador, os avisos e o player agora medem a tela em que estão e o tamanho das suas letras. Testamos cada um em treze tamanhos ou mais, de um notebook pequeno e antigo a um monitor 4K largo. Um aviso longo abre com “Mais”, e o que você está lendo fica.</p>
+        <p>Conecte uma segunda tela e ela também ganha o céu e uma barra. Em um computador com tela de toque, a entrada tem teclas para tocar. Enquanto o computador inicia, você vê uma única imagem calma, e a pergunta pela senha do disco faz parte dela.</p>
+        <p>Tudo isso, e os ajustes do céu, agora fala alemão, espanhol, francês e português do Brasil, além do inglês. Segue a língua do sistema. A janela do Virgil e o que o Tlonix escreve no terminal continuam em inglês.</p>
+      </article></li>
+
       <li><article class="log-entry" id="keys-by-number" aria-labelledby="keys-by-number-t">
         <p class="log-meta"><time datetime="2026-12-24">24 de dezembro de 2026</time><span class="st st-today">funciona hoje</span></p>
         <h2 id="keys-by-number-t"><a href="pt-BR/log.html#keys-by-number">Mais da área de trabalho pelo teclado</a></h2>
@@ -74,12 +98,44 @@
         <p>Print tira uma imagem da tela, e “Extrair o texto” agora lê as palavras que há nela. Esse botão já existia e não conseguia ler uma única letra. Meta+K mostra todas as teclas. Se você já tinha o Tlonix, o seu número de áreas fica como estava: peça quatro ao Virgil.</p>
       </article></li>
 
-      <li><article class="log-entry" id="first-hour" aria-labelledby="first-hour-t">
+      <li><article class="log-entry" id="builders-first-hour" aria-labelledby="builders-first-hour-t">
         <p class="log-meta"><time datetime="2026-12-24">24 de dezembro de 2026</time><span class="st st-today">funciona hoje</span></p>
-        <h2 id="first-hour-t"><a href="pt-BR/log.html#first-hour">A primeira hora de construir algo</a></h2>
+        <h2 id="builders-first-hour-t"><a href="pt-BR/log.html#builders-first-hour">A primeira hora de construir algo</a></h2>
         <p>Algumas coisas que se procuram primeiro ao construir terminavam aqui em erro. Não mais. Claude Code, Codex e OpenCode estão na lista do Virgil. Um programa que não é software livre, como o Visual Studio Code ou o Spotify, agora se instala com um sim: Virgil diz de quem é a licença que vale, e o sim permite esse programa e nenhum outro. Antes ele os oferecia, e a construção falhava.</p>
         <p>Programas feitos para qualquer Linux abrem: um download, um AppImage, o que um editor ou o npm trazem. O Git está lá. Uma placa num cabo USB, um Arduino ou um ESP32, pertence a quem está diante da tela, sem precisar entrar em grupo nenhum. O Bluetooth está lá se o computador tiver. Uma chave com senha pergunta uma vez por login.</p>
         <p>Digite um comando que não está neste computador, e o terminal diz onde ele está: uma vez com nix shell, ou para ficar com tlonix virgil install e o nome. E o z, que volta a uma pasta com poucas letras, funciona: desde ontem ele não encontrava o próprio programa.</p>
+      </article></li>
+
+      <li><article class="log-entry" id="clock" aria-labelledby="clock-t">
+        <p class="log-meta"><time datetime="2026-12-24">24 de dezembro de 2026</time><span class="st st-today">funciona hoje</span></p>
+        <h2 id="clock-t"><a href="pt-BR/log.html#clock">Um relógio com mais por trás: mês, tempo, alarmes, timers</a></h2>
+        <p>Clique na hora na barra e um painel se abre: o mês, a previsão do tempo para hoje e os próximos quatro dias, alarmes, timers e a hora em outras cidades. Um alarme toca também com o painel fechado. Ele não toca enquanto o computador está suspenso ou desligado; se era para tocar durante a suspensão, toca assim que o computador acorda. Enquanto um timer corre, o computador não se suspende sozinho.</p>
+        <p>A previsão vem do Open-Meteo. Ela só é pedida quando você abre o painel. É a da cidade que dá nome ao seu fuso horário, até você definir a sua, e o lugar é enviado com precisão de uns dez quilômetros. “Turn off” fica logo ao lado. Não há notícias no painel, a não ser que você queira: você digita o endereço de um jornal ou do feed dele, e nada mais é lido.</p>
+        <p>Os alarmes e os timers foram testados com o serviço que os faz tocar, e tocaram. O painel foi testado em uma tela virtual, ainda não no dia a dia.</p>
+      </article></li>
+
+      <li><article class="log-entry" id="steady" aria-labelledby="steady-t">
+        <p class="log-meta"><time datetime="2026-12-24">24 de dezembro de 2026</time><span class="st st-today">funciona hoje</span></p>
+        <h2 id="steady-t"><a href="pt-BR/log.html#steady">A área de trabalho responde, por mais ocupado que esteja o computador</a></h2>
+        <p>O nosso próprio notebook travou. Muitos programas trabalhavam ao mesmo tempo, a área de trabalho esperava na mesma fila que todos eles, e só o botão de ligar ajudou. Agora a área de trabalho vem primeiro, depois os programas, depois as atualizações preparadas em segundo plano. Se a memória acabar, um programa é fechado, e não a área de trabalho, e o Virgil diz qual.</p>
+        <p>O Tlonix também guarda anotações desses momentos: quanto a área de trabalho teve que esperar e o que estava mais ocupado. Elas são gravadas no disco na hora, então ainda estão lá depois do botão de ligar. “tlonix-steady report” mostra as anotações a quem administra o computador; o Virgil mostra a última nas configurações, em This computer. Quando o computador volta, o Virgil diz uma vez, em uma frase, o que aconteceu. As anotações ficam no seu computador; só se você apertar “Look into it” a causa e os programas mais ocupados vão para o modelo que você escolheu.</p>
+        <p>Isso foi testado em um computador virtual sobrecarregado e depois desligado de repente, ainda não no dia a dia.</p>
+      </article></li>
+
+      <li><article class="log-entry" id="settings" aria-labelledby="settings-t">
+        <p class="log-meta"><time datetime="2026-12-24">24 de dezembro de 2026</time><span class="st st-today">funciona hoje</span></p>
+        <h2 id="settings-t"><a href="pt-BR/log.html#settings">Configurações em que você não se perde</a></h2>
+        <p>A janela do Virgil tem uma página para as configurações. Ela tem oito portas: aparência, telas e som, teclado, mouse e touchpad, conexões, aplicativos, Virgil e os modelos, privacidade, e este computador. Várias dizem o que está definido agora. O caminho de volta fica sempre no topo. Os nomes na janela ainda estão em inglês.</p>
+        <p>A linha do Virgil fica no pé de cada página. Enquanto você digita, ela encontra a configuração, mesmo quando é uma das do KDE. Se preferir perguntar, escreva uma pergunta e aperte Enter: a resposta aparece na página em que você está. Para perguntar é preciso um modelo de IA, escolhido em Models. O Virgil recebe os valores que essa página mostra, então basta “isto está claro demais?”. Os nomes das suas redes e dos seus dispositivos não vão junto. Um pequeno ponto de interrogação ao lado de cada configuração pergunta o que ela faz.</p>
+        <p>Este computador diz quanto espaço e quanta memória estão livres, se algo não iniciou e a quantas versões anteriores você pode voltar. Privacidade diz o que sai do computador e para onde vai, e tem um só interruptor para toda a previsão do tempo que vem da internet. Isso foi testado com testes e imagens, ainda não no dia a dia.</p>
+      </article></li>
+
+      <li><article class="log-entry" id="window-chat" aria-labelledby="window-chat-t">
+        <p class="log-meta"><time datetime="2026-12-24">24 de dezembro de 2026</time><span class="st st-today">funciona hoje</span></p>
+        <h2 id="window-chat-t"><a href="pt-BR/log.html#window-chat">A janela do Virgil se lê como um chat</a></h2>
+        <p>Aberto como janela, o Virgil agora tem a cara de um chat como os que você conhece. À esquerda há uma barra lateral: um chat novo, uma busca nos nomes dos seus chats, as páginas (Settings, Worlds, Apps, Models, Changes, Help) e os chats de antes. Eles ficam neste computador. A barra se recolhe com um toque.</p>
+        <p>Todo o resto é uma coluna no meio. O que o Virgil encontra ou quer mudar, um aplicativo para escolher ou um sim que ele espera, fica embaixo das palavras a que pertence, e não mais em uma segunda metade da janela. A sua pergunta fica no topo enquanto uma resposta longa cresce embaixo.</p>
+        <p>Meta+Space continua abrindo a janela pequena com a sua única linha. Isso foi testado com testes e imagens, ainda não no dia a dia.</p>
       </article></li>
 
       <li><article class="log-entry" id="any-screen" aria-labelledby="any-screen-t">
@@ -104,6 +160,8 @@
         <p>A conta em tlonix.com era uma página longa, e partes dela não eram verdade. Oferecia backups e Mundos favoritos que nada lia, e imprimia para o seu próprio modelo um ajuste que o sistema não tem; um computador com aquelas linhas não teria sido construído.</p>
         <p>Agora há quatro telas: Você, Máquina, Modelos e Conta. No telefone elas ficam numa barra embaixo, como num aplicativo. Máquina e Modelos não precisam de conta. Máquina escreve só linhas que o sistema tem, e só as que você escolheu, e um teste agora falha se o site imprimir um ajuste que falta ao sistema.</p>
         <p>Modelos agora diz para onde vai a sua chave. Ela fica no seu navegador, e a cada pergunta passa pelo nosso servidor até o provedor; o servidor não guarda cópia. A página antiga dizia que ia direto, e isso estava errado.</p>
+      </article></li>
+
       <li><article class="log-entry" id="models" aria-labelledby="models-t">
         <p class="log-meta"><time datetime="2026-12-23">23 de dezembro de 2026</time><span class="st st-today">funciona hoje</span></p>
         <h2 id="models-t"><a href="pt-BR/log.html#models">Uma só página para tudo com que o Virgil pensa e ouve</a></h2>

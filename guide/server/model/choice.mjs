@@ -92,6 +92,7 @@ export class Chosen {
     await writeFile(this.file, JSON.stringify(next) + "\n", { mode: 0o600 });
     this.served = null;
     this.make();
+    await this.p.pick?.(); // which one automatic means now, before anyone asks its name
   }
   async pick(id) {
     if (!(id === "" || this.choices().includes(id) || (id === "own" && this.saved.own))) throw new Error("that model is not one of the choices");
