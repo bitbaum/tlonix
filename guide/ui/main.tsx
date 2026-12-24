@@ -4,17 +4,17 @@
 // waits for approval, and, while typing, the settings the words name as live
 // controls. The window is exactly as tall as that content.
 
-import { StrictMode, useCallback, useEffect, useMemo, useRef, useState, type MouseEvent } from "react";
+import { StrictMode, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type MouseEvent, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
-import { ChatHistory, ChatThread, Composer, DEFAULT_CHAT_APP_LABELS, ModelChip, useDictation, type ChatMessageData, type ThinkingStep } from "@bitbaum/chatkit/react";
+import { ChatHistory, ChatMessage, ChatThread, Composer, DEFAULT_CHAT_APP_LABELS, DEFAULT_THREAD_LABELS, ModelChip, ThinkingRow, useDictation, type ChatMessageData, type ThinkingStep } from "@bitbaum/chatkit/react";
 import { newId, type ConversationSummary } from "@bitbaum/chatkit";
 import type { Attachment } from "@bitbaum/chatkit";
 import "@bitbaum/chatkit/styles.css";
 import "./styles.css";
-import { confident, direction, match, normalise, typedNumber } from "../shared/match.mjs";
+import { OFF, ON, asks, confident, direction, match, normalise, typedNumber } from "../shared/match.mjs";
 import { confidentMood, LEVEL_STEP, matchMoods } from "../shared/moods.mjs";
 import { getWish, haltWish, makeWish, openWish, playWish, printWish, undoWish } from "../shared/play.mjs";
-import { api, stream, transcribe } from "./api";
+import { ago, api, stream, transcribe } from "./api";
 import { Desks } from "./desks";
 import { AppRow, Apps } from "./apps";
 import { Keys } from "./keys";
@@ -24,7 +24,9 @@ import { Speech } from "./speech";
 import { Control, fmt } from "./controls";
 import { NowPlaying } from "./playing";
 import { PlaceView } from "./place";
-import type { Models, Playing, Place, App, Card, CardItem, Mood, Offer, Option, Proposal, Recent, Setting, SpeechView, ThinkView, Value } from "./types";
+import { BEHIND, findPages, Privacy, SettingsArea, SettingsHome, SystemPages, ThisComputer, type Asked } from "./settings";
+import { Pages, Rail, RailButton, type Page } from "./rail";
+import type { Area, AreaPage, SystemPage, Models, Playing, Place, App, Card, CardItem, Mood, Offer, Option, Proposal, Recent, Setting, SpeechView, ThinkView, Value } from "./types";
 
 // Six Worlds a day, a different six tomorrow: the picker stays small however
 // many Worlds there are.
@@ -33,6 +35,9 @@ function todaysSix<T>(all: T[]): T[] {
   const day = Math.floor(Date.now() / 86400000);
   return Array.from({ length: 6 }, (_, i) => all[(day + i) % all.length]!);
 }
+
+/** The words say which way: only then does Enter flip a switch. Its bare name opens its place. */
+const saysWhich = (s: Setting, text: string) => s.type !== "toggle" || OFF.test(normalise(text)) || ON.test(normalise(text));
 
 type Suggestion = { value: unknown; label: string } | null;
 
@@ -53,10 +58,9 @@ function suggest(s: Setting, cur: unknown, query: string, nudge: number): Sugges
     return { value: target, label: `→ ${fmt(s, target)}` };
   }
   if (s.type === "toggle") {
-    if (/\b(on|enable|start)\b/.test(q) && cur !== true) return { value: true, label: "Turn on" };
-    if (/\b(off|disable|stop|no)\b/.test(q) && cur !== false) return { value: false, label: "Turn off" };
-    if (!/\b(on|off)\b/.test(q)) return { value: !cur, label: cur ? "Turn off" : "Turn on" };
-    return null;
+    if (ON.test(q)) return cur !== true ? { value: true, label: "Turn on" } : null;
+    if (OFF.test(q)) return cur !== false ? { value: false, label: "Turn off" } : null;
+    return { value: !cur, label: cur ? "Turn off" : "Turn on" };
   }
   if ((s.type === "choice" || s.type === "color") && s.options) {
     const hit = s.options.find((o) => o.value !== cur && (q.includes(normalise(o.label)) || q.split(" ").includes(normalise(String(o.value)))));
@@ -113,6 +117,7 @@ function stepFor(name: string, input: any): ThinkingStep {
 const PROVIDER: Record<string, string> = { ollama: "a model on this computer", "openai-compat": "your model", local: "a model on this computer", "api-key": "your Anthropic key", "claude-cli": "your Claude Code" };
 const EXAMPLES = ["bigger text", "play some jazz", "why is it slow?"];
 const CHAT_LABELS = { ...DEFAULT_CHAT_APP_LABELS, noChats: "Nothing yet. What you say to Virgil is kept here, on this computer." };
+const THREAD_LABELS = { ...DEFAULT_THREAD_LABELS, thinking: "Working", thought: "What Virgil did", thoughtFor: "What Virgil did in {time}" };
 const NOBODY: ReadonlySet<string> = new Set();
 // What a person can ask for, in their words. The first row needs no model.
 const HELP: { what: string; say: string[]; model: boolean }[] = [
@@ -162,20 +167,27 @@ function App() {
   // The apps Virgil looked up while answering, shown under his answer as
   // choices with Get, Add and Ask, so a wish for an app ends in a choice.
   const [appChoices, setAppChoices] = useState<App[]>([]);
-  const [panel, setPanel] = useState<null | "worlds" | "desktop" | "recent" | "help" | "apps" | "chats" | "speech" | "setup" | "keys" | "models">(null);
+  const [panel, setPanel] = useState<null | "worlds" | "desktop" | "recent" | "help" | "apps" | "chats" | "speech" | "setup" | "keys" | "models" | "settings">(null);
+  // Settings (settings.tsx): which door is open, and KDE's own pages behind it all.
+  const [areas, setAreas] = useState<Area[]>([]);
+  const [areaId, setAreaId] = useState<string | null>(null);
+  const [systemPages, setSystemPages] = useState<SystemPage[]>([]);
+  // Asked from a page: the answer stands above the line, and the page stays.
+  const [aside, setAside] = useState(false);
   // This conversation, and the ones before it (kept by the service, on this computer).
   const chatId = useRef(newId("c"));
   const [chats, setChats] = useState<{ list: ConversationSummary[]; state: "loading" | "ready" | "error" }>({ list: [], state: "loading" });
   const [playing, setPlaying] = useState<Playing>({ playing: false });
   const [models, setModels] = useState<Models | null>(null);
   const [thinking, setThinking] = useState<ThinkView | null>(null);
-  // Where a setting lives, shown beside the conversation (place.tsx): the
+  // Where a setting lives, shown under the conversation (place.tsx): the
   // setting it is about. Virgil's changes open it, and so do the person's.
   const [places, setPlaces] = useState<Place[]>([]);
   const [shownSetting, setShownSetting] = useState<string | null>(null);
   // The quick window of Meta+Space, or Virgil as an app window (shell/guide-shell.py).
   const [mode, setMode] = useState<"popup" | "app">("popup");
-  // Wide enough for the stage beside the conversation (styles.css, 860px).
+  // Wide enough for the side bar to stand beside the conversation; narrower,
+  // it lies over it and closes once something is chosen (styles.css, 860px).
   const [wide, setWide] = useState(() => window.matchMedia("(min-width: 860px)").matches);
   useEffect(() => {
     const q = window.matchMedia("(min-width: 860px)");
@@ -183,32 +195,61 @@ function App() {
     q.addEventListener("change", on);
     return () => q.removeEventListener("change", on);
   }, []);
+  const [folded, setFolded] = useState(() => localStorage.getItem("rail") === "folded");
+  const [over, setOver] = useState(false);
   const tellHeight = useRef<() => void>(() => {});
   const byId = useMemo(() => new Map(settings.map((s) => [s.id, s])), [settings]);
   const abort = useRef<AbortController | null>(null);
   const cardRef = useRef<HTMLElement | null>(null);
   const bodyRef = useRef<HTMLElement | null>(null);
   const convoRef = useRef<HTMLDivElement | null>(null);
+  const splitRef = useRef<HTMLDivElement | null>(null);
+  const dockRef = useRef<HTMLDivElement | null>(null);
+  const asideRef = useRef<HTMLDivElement | null>(null);
   const hiddenAt = useRef(0);
   // What each of the person's messages carried, so Retry sends it again.
   const carried = useRef(new Map<string, Attachment[]>());
 
-  const hits = useMemo(() => (query.trim() ? match(settings, query, { limit: 3 }) : []), [settings, query]);
+  const hits = useMemo(() => (query.trim() ? match(settings, query, { limit: panel === "settings" ? 6 : 3 }) : []), [settings, query, panel]);
   const moodHits = useMemo(() => (query.trim() ? (matchMoods(moods, query, { limit: 2 }) as { mood: Mood; score: number }[]) : []), [moods, query]);
   const place = mode === "app" && shownSetting ? places.find((p) => p.settings.includes(shownSetting)) : undefined;
+  const typing = Boolean(query.trim());
+  const talking = messages.length > 0 || live !== null;
+  const app = mode === "app";
+  // The app window shows one thing at a time: the conversation, or a page.
+  const page = app && Boolean((panel && panel !== "chats") || (place && !talking));
   const placeSettings = useMemo(() => (place ? place.settings.flatMap((id) => byId.get(id) ?? []) : []), [place, byId]);
-  const show = useCallback((id: string) => {
-    setPanel(null);
-    setShownSetting(id);
-  }, []);
+  const area = panel === "settings" ? areas.find((a) => a.id === areaId) : undefined;
+  const areaSettings = useMemo(() => (area ? places.filter((p) => area.places.includes(p.id)).flatMap((p) => p.settings.flatMap((id) => byId.get(id) ?? [])) : []), [area, places, byId]);
+  // In a conversation a setting's place stands under the words; from anywhere
+  // else it is a page of Settings, with the way back in view.
+  const askedFrom = useRef<string | null>(null);
+  const inSettings = useRef(true);
+  inSettings.current = mode === "app" && (panel === "settings" || (messages.length === 0 && live === null));
+  const show = useCallback(
+    (id: string) => {
+      const at = places.find((p) => p.settings.includes(id));
+      // An answer asked for from a page stays on it: marked there, or not at all.
+      if (askedFrom.current) return void (at && askedFrom.current === areas.find((a) => a.places.includes(at.id))?.id && setShownSetting(id));
+      const behind = inSettings.current && at ? areas.find((a) => a.places.includes(at.id)) : undefined;
+      setPanel(behind ? "settings" : null);
+      setAreaId(behind?.id ?? null);
+      setShownSetting(id);
+    },
+    [places, areas],
+  );
+  const showNow = useRef(show);
+  showNow.current = show;
   const shownIds = useMemo(() => {
     const ids = new Set<string>(hits.map((h) => h.setting.id));
     if (panel === "worlds") for (const id of ["world", "wallpaperLook"]) if (byId.has(id)) ids.add(id);
     if (byId.has("deskStyle")) ids.add("deskStyle");
     for (const i of card.items) ids.add(i.id);
     for (const s of placeSettings) ids.add(s.id);
+    for (const s of areaSettings) ids.add(s.id);
+    if (panel === "settings" && !areaId) for (const a of areas) for (const id of a.says) if (byId.has(id)) ids.add(id);
     return [...ids];
-  }, [hits, card, panel, byId, placeSettings]);
+  }, [hits, card, panel, byId, placeSettings, areaSettings, areas, areaId]);
 
   const loadValues = useCallback(async (ids: string[]) => {
     if (!ids.length) return;
@@ -228,16 +269,19 @@ function App() {
 
   const refreshPlace = useCallback(() => void loadValues(placeSettings.map((s) => s.id)), [loadValues, placeSettings]);
 
+  const refreshArea = useCallback(() => void loadValues(areaSettings.map((s) => s.id)), [loadValues, areaSettings]);
+
   const loadRecent = useCallback(async () => {
     const r = await api<{ recent: Recent[] }>("/api/recent").catch(() => null);
     if (r) setRecent(r.recent);
   }, []);
 
   const loadInfo = useCallback(() => {
-    api<{ settings: Setting[]; places: Place[]; moods: Mood[]; speech: SpeechView; listenShortcut: string; welcome: boolean; model: string; models: Models; thinking: ThinkView; playing: Playing }>("/api/catalogue")
+    api<{ settings: Setting[]; places: Place[]; areas: Area[]; moods: Mood[]; speech: SpeechView; listenShortcut: string; welcome: boolean; model: string; models: Models; thinking: ThinkView; playing: Playing }>("/api/catalogue")
       .then((c) => {
         setSettings(c.settings);
         setPlaces(c.places || []);
+        setAreas(c.areas || []);
         setMoods(c.moods || []);
         setSpeech(c.speech);
         setListenKeys(c.listenShortcut);
@@ -302,15 +346,55 @@ function App() {
     .map((p) => p.id + p.status)
     .join();
   useEffect(() => {
+    if (app) return; // one column that scrolls: chatkit's thread follows the question
     for (const el of [bodyRef.current, convoRef.current]) if (el) el.scrollTop = el.scrollHeight;
     bodyRef.current?.querySelector(".g-proposal")?.scrollIntoView({ block: "nearest" });
   }, [messages, live, stands, card.items.length]);
+  // In the one column: what now waits for a yes comes into view, once.
+  // (On a page it stands above the line, which is always in view.)
+  useEffect(() => {
+    if (page) dockRef.current?.querySelector(".g-proposal:last-of-type, .g-note")?.scrollIntoView({ block: "nearest" });
+    else if (app) bodyRef.current?.querySelector(".g-proposal, .g-changed")?.scrollIntoView({ block: "nearest" });
+  }, [stands, card.items.length, note]);
+  // The answer beside a page follows its own end, never the page.
+  useEffect(() => {
+    if (asideRef.current) asideRef.current.scrollTop = asideRef.current.scrollHeight;
+  }, [messages, live]);
+  // Another page begins at its top; the conversation, and a page left for a
+  // moment of typing, are where they were.
+  const spot = app ? `${page ? `${panel ?? place?.id}/${areaId ?? ""}` : "chat"}${page && typing ? "?" : ""}` : "";
+  const spots = useRef(new Map<string, number>());
+  const lastSpot = useRef(spot);
+  useLayoutEffect(() => {
+    const el = splitRef.current;
+    if (!el || lastSpot.current === spot) return;
+    const back = spot === "chat" || lastSpot.current === `${spot}?`;
+    lastSpot.current = spot;
+    el.scrollTop = back ? (spots.current.get(spot) ?? 0) : 0;
+  }, [spot]);
+  // A letter typed anywhere goes to the line; Escape first closes the side bar lying over the page.
+  const overNow = useRef(false);
+  overNow.current = app && !wide && over;
+  useEffect(() => {
+    const on = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && overNow.current) {
+        e.preventDefault();
+        e.stopPropagation();
+        return setOver(false);
+      }
+      const at = e.target as HTMLElement;
+      if (e.key.length !== 1 || e.key === " " || e.ctrlKey || e.altKey || e.metaKey || at.closest?.("input:not([type=range]), textarea, select, [contenteditable]")) return;
+      (document.querySelector(".ck-composer textarea") as HTMLTextAreaElement | null)?.focus();
+    };
+    window.addEventListener("keydown", on, true);
+    return () => window.removeEventListener("keydown", on, true);
+  }, []);
 
   // The service tells the window what changed elsewhere (the model's previews, builds).
   useEffect(() => {
-    let stop = false;
+    const over = new AbortController();
     (async () => {
-      while (!stop) {
+      while (!over.signal.aborted) {
         try {
           await stream("/api/events", undefined, (ev, data) => {
             if (ev === "pending") {
@@ -334,7 +418,7 @@ function App() {
             else if (ev === "listen") takePress();
             else if (ev === "released") setReleased((n) => n + 1);
             else if (ev === "tapped") setTapped(true);
-            else if (ev === "show") show(String(data.id));
+            else if (ev === "show") showNow.current(String(data.id));
             else if (ev === "said")
               api<{ text: string }>("/api/said", {})
                 .then((r) => r.text && setSaid(r.text))
@@ -345,17 +429,15 @@ function App() {
               // Open, but behind another window: the desktop says that it waits.
               if (data.status === "built" && !document.hasFocus()) api("/api/system/unseen", { id: data.id }).catch(() => {});
             }
-          });
+          }, over.signal);
         } catch {
           /* the service restarted: try again */
         }
-        await new Promise((r) => setTimeout(r, 1000));
+        if (!over.signal.aborted) await new Promise((r) => setTimeout(r, 1000));
       }
     })();
-    return () => {
-      stop = true;
-    };
-  }, [loadRecent, show]);
+    return () => over.abort();
+  }, [loadRecent]);
 
   // Called by the window program when it is shown or hidden.
   useEffect(() => {
@@ -389,6 +471,7 @@ function App() {
         setQuery("");
         setPanel(null);
         setShownSetting(null);
+        setAside(false);
         setProposals((p) => Object.fromEntries(Object.entries(p).filter(([, x]) => ["proposed", "building", "built", "switching"].includes(x.status))));
       },
     };
@@ -462,7 +545,17 @@ function App() {
     api("/api/welcome/dismiss", {}).catch(() => {});
   }, [fresh]);
 
-  const ask = useCallback(async (text: string, attachments: Attachment[] = []) => {
+  const busy = useRef(false);
+  const ask = useCallback(async (text: string, attachments: Attachment[] = [], on?: Asked) => {
+    // One answer at a time. The words are not lost: they stand in the line again.
+    if (busy.current) {
+      setNote("Still answering the last one. Stop it, or wait a moment.");
+      return void setQuery((q) => q || text);
+    }
+    busy.current = true;
+    askedFrom.current = on ? (on.area ?? "") : null;
+    const mine = chatId.current;
+    setNote(null);
     const id = `${Date.now()}`;
     const t0 = Date.now();
     // The thread draws what went with the words: pictures small, files by name.
@@ -471,7 +564,8 @@ function App() {
     setMessages((m) => [...m, { id: `u${id}`, role: "user", content: text, ...(shown.length ? { attachments: shown } : {}) }]);
     setAppChoices([]);
     setSending(true);
-    setPanel(null);
+    setAside(Boolean(on));
+    if (!on) setPanel(null);
     setLive({ text: "", steps: [] });
     let acc = "";
     const steps: ThinkingStep[] = [];
@@ -481,7 +575,7 @@ function App() {
     try {
       await stream(
         "/api/ask",
-        { text, attachments, chat: chatId.current },
+        { text, attachments, chat: chatId.current, ...(on ? { on } : {}) },
         (ev, data) => {
           if (ev === "done" && data.model) setModels((m) => (m ? { ...m, served: data.model } : m));
           if (ev === "text") {
@@ -506,10 +600,13 @@ function App() {
     } catch (e) {
       if (!ctl.signal.aborted) failed = (e as Error).message;
     }
+    busy.current = false;
+    askedFrom.current = null;
     setLive(null);
     setSending(false);
+    if (chatId.current !== mine) return; // another conversation is open by now
     const did = steps.length ? { thinking: { steps, durationMs: Date.now() - t0 } } : {};
-    const answer: ChatMessageData = failed ? { id: `a${id}`, role: "assistant", content: acc, failed: true, failure: { message: failed }, ...did } : { id: `a${id}`, role: "assistant", content: acc || "Done.", ...did };
+    const answer: ChatMessageData = failed ? { id: `a${id}`, role: "assistant", content: acc, failed: true, failure: { message: failed }, ...did } : { id: `a${id}`, role: "assistant", content: acc || (ctl.signal.aborted ? "Stopped." : "Done."), ...did };
     setMessages((m) => [...m, answer]);
   }, []);
 
@@ -527,6 +624,10 @@ function App() {
       .then((r) => setChats({ list: r.chats, state: "ready" }))
       .catch(() => setChats((c) => ({ ...c, state: "error" })));
   }, []);
+  // In the app window the chats are always in view, so the list follows them.
+  useEffect(() => {
+    if (mode === "app" && !sending) loadChats();
+  }, [mode, sending, loadChats]);
   const togglePanel = (p: typeof panel) => {
     if (p === "chats") loadChats();
     setPanel((now) => (now === p ? null : p));
@@ -537,25 +638,35 @@ function App() {
     if (mode === "popup") api("/api/window", {}).catch(() => {});
   };
   const openModels = () => {
+    setAside(false);
     setPanel("models");
     stay();
   };
   const newChat = () => {
-    if (sending) return;
+    if (sending) stop();
     chatId.current = newId("c");
     setMessages([]);
     setAppChoices([]);
+    toChat();
+    setNote(null);
+  };
+  /** From a page back to the conversation. */
+  const toChat = () => {
     setPanel(null);
+    setShownSetting(null);
+    setAside(false);
+    setOver(false);
   };
   const openChat = async (id: string) => {
-    if (sending) return;
+    if (id === chatId.current && talking) return toChat();
+    if (sending) return setNote("Still answering. Stop it, or wait a moment.");
     try {
       const { chat } = await api<{ chat: { messages: ChatMessageData[] } | null }>(`/api/chat?id=${encodeURIComponent(id)}`);
       if (!chat) throw new Error("That conversation is gone.");
       chatId.current = id;
       setAppChoices([]);
       setMessages(chat.messages);
-      setPanel(null);
+      toChat();
     } catch (e) {
       setNote((e as Error).message);
     }
@@ -574,6 +685,23 @@ function App() {
       .catch((e) => setNote(e.message));
   };
 
+  const openSettings = useCallback(
+    (id: string | null) => {
+      setPanel("settings");
+      setAreaId(id);
+      setShownSetting(null);
+      setAside(false);
+      setQuery("");
+      api<{ pages: SystemPage[] }>("/api/pages").then((r) => setSystemPages(r.pages)).catch(() => {});
+      if (mode === "popup") api("/api/window", {}).catch(() => {});
+    },
+    [mode],
+  );
+  // Where a question is asked from. A page of the app window keeps its place;
+  // the quick window and the help page's examples lead to the conversation.
+  const here = useRef<Asked | undefined>(undefined);
+  here.current = mode !== "app" || !panel || panel === "help" || panel === "chats" ? undefined : panel === "settings" ? { ...(areaId ? { area: areaId } : {}), ...(shownSetting ? { setting: shownSetting } : {}) } : { area: areas.find((a) => a.pages.includes(panel as AreaPage))?.id };
+
   const onSend = useCallback(
     (text: string, attachments: Attachment[] = []) => {
       const t = text.trim();
@@ -581,7 +709,8 @@ function App() {
       used();
       setQuery("");
       // A picture or a file goes to the model with the words, whatever they say.
-      if (attachments.length) return void ask(t, attachments);
+      const at = here.current;
+      if (attachments.length) return void ask(t, attachments, at);
       // Two words open what the window itself holds; everything else is a wish.
       if (/^(\?|help|what (else|can (you|i|virgil) (do|ask|say))|what do you do)\??$/i.test(t)) return void setPanel("help");
       if (/^(the )?worlds?$/i.test(t)) return void setPanel("worlds");
@@ -591,7 +720,7 @@ function App() {
       if (/^(the |my |show (me )?(the )?|choose (a )?|compare |change (the )?)?(ai )?(models?|brains?|llms?)( (settings|page))?$/i.test(t)) return void setPanel("models");
       if (undoWish(t)) return void undoLast.current();
       if (/^((the |all |show (me )?(the |all )?)?(hot ?keys|keys|keyboard shortcuts|shortcuts|key ?bindings))\??$/i.test(t)) return void setPanel("keys");
-      if (/^(set ?up( (this|my) computer)?|what suits (this|my) computer|(this|my) computer|best setup)\??$/i.test(t)) return void setPanel("setup");
+      if (/^(set ?up( (this|my) computer)?|what suits (this|my) computer|best setup)\??$/i.test(t)) return void setPanel("setup");
       if (/^(recent(ly)?|history|what (did i|have i) (change|keep|kept)d?)\??$/i.test(t)) return void setPanel("recent");
       // "Print", "set up a printer": asked once, since finding printers speaks
       // on the network; when that was allowed, the printers' own page opens.
@@ -601,37 +730,46 @@ function App() {
       const get = getWish(t);
       if (get) {
         api<{ named: boolean }>(`/api/apps?q=${encodeURIComponent(get)}`)
-          .then((r) => (r.named ? setQuery(get) : ask(t)))
-          .catch(() => ask(t));
+          .then((r) => (r.named ? setQuery(get) : ask(t, [], at)))
+          .catch(() => ask(t, [], at));
         return;
       }
+      if (/^(the |my |open |show (me )?)*(settings|options|preferences|einstellungen|einstellige|réglages|paramètres|ajustes|configurações)$/i.test(t)) return void openSettings(null);
       // The name of a place ("touchpad", "sound settings") opens it.
       const named = t.toLowerCase().replace(/^(the |my |show (me )?(the |my )?)/, "").replace(/ (settings|options|preferences)$/, "");
       const there = places.find((p) => p.id === named || p.name.toLowerCase() === named);
+      const door = areas.find((a) => a.name.toLowerCase() === named);
+      if (door) return void openSettings(door.id);
       if (there) return void showFrom(there.settings.find((id) => byId.has(id)) ?? there.settings[0]!);
       // "play some jazz", "stop": the service does it at once.
-      if (makeWish(t) !== null || playWish(t) !== null || (haltWish(t) && (playing.playing || playing.last))) return void ask(t);
+      if (makeWish(t) !== null || playWish(t) !== null || (haltWish(t) && (playing.playing || playing.last))) return void ask(t, [], at);
+      // A question is answered. Only a wish changes something.
+      const question = asks(t);
+      if (question && model.name !== "none") return void ask(t, [], at);
       // The fast path: words that clearly name one setting and a way to move it.
       const local = match(settings, t, { limit: 3 });
-      if (openWish(t) && !confident(local)) return void ask(t);
+      if (openWish(t) && !confident(local)) return void ask(t, [], at);
       if (confident(local)) {
         const s = local[0]!.setting;
-        const sug = suggest(s, values[s.id]?.value, t, direction(t));
-        if (sug) {
+        const sug = question ? null : suggest(s, values[s.id]?.value, t, direction(t));
+        if (sug && saysWhich(s, t)) {
           change(s.id, sug.value);
           show(s.id);
           return;
         }
+        // Its name alone, or a question nobody is there to answer: this is where it is.
+        if (question || sug || normalise(t) === normalise(s.name)) return void showFrom(s.id);
       }
       // A mood ("autumn", "cosy evening"): several settings at once, no model.
       const mh = matchMoods(moods, t, { limit: 2 }) as { mood: Mood; score: number }[];
-      if (confidentMood(mh, local)) {
+      if (!question && confidentMood(mh, local)) {
         applyMood(mh[0]!.mood.id);
+        if (mode === "popup") setPanel(null);
         return;
       }
-      ask(t);
+      ask(t, [], at);
     },
-    [settings, places, byId, mode, moods, values, change, applyMood, ask, used, show, playing, showFrom],
+    [settings, areas, openSettings, places, byId, mode, moods, values, change, applyMood, ask, used, show, playing, showFrom, model.name],
   );
 
   // Said in the launcher: the same as said here, once the settings are known.
@@ -721,7 +859,7 @@ function App() {
       const step = s.id === "textSize" ? s.step! : Math.max(s.step!, Math.round((s.max! - s.min!) / 20 / s.step!) * s.step!);
       const before = Number(values[s.id]?.value ?? only.value);
       change(s.id, Math.min(s.max!, Math.max(s.min!, before + dir * step * (s.invert ? -1 : 1))));
-    } else ask(dir > 0 ? "A bit more." : "A bit less.");
+    } else ask(dir > 0 ? "A bit more." : "A bit less.", [], here.current);
   };
 
   // A card of screen changes only: its one question is "keep this display setup?".
@@ -731,7 +869,6 @@ function App() {
   const aimed = new Set(hits.filter((h) => h.score >= lead - 0.12).map((h) => h.setting.id));
   const world = byId.get("world");
   const skyLook = byId.get("wallpaperLook");
-  const typing = Boolean(query.trim());
   const deskStyle = byId.get("deskStyle");
   const open = Object.values(proposals);
   const getApp = (attr: string) => {
@@ -758,13 +895,19 @@ function App() {
     ask(`Tell me about ${app.name} before I choose: who makes it, what to watch out for, and what else would do the same.`);
   };
   const appActions = { onGet: getApp, onWeb: webApp, onAsk: askAbout };
-  const talking = messages.length > 0 || live !== null;
   const offer = !typing && !talking && !card.items.length && !open.length && !panel ? offers.find((o) => !sessionStorage.getItem(`offer:${o.id}`) && !localStorage.getItem(`offer:${o.id}`)) : undefined;
   const speaking = take.status !== "idle" || Boolean(take.problem);
   const quiet = !speaking && !typing && !talking && !card.items.length && !open.length && !panel && !note;
   // A conversation reads like one: what was said above, where you say the
   // next thing at the bottom. The quick window, empty, stays one line.
   const chat = talking || mode === "app";
+  const empty = app && !talking && !page;
+  const railShown = app && (wide ? !folded : over);
+  const foldRail = () => {
+    if (!wide) return setOver(!over);
+    localStorage.setItem("rail", folded ? "open" : "folded");
+    setFolded(!folded);
+  };
   // The microphone, before chatkit hears of the press: with nothing to hear
   // with, the choice opens instead; else the model is read while one speaks.
   const onMic = (e: MouseEvent) => {
@@ -779,7 +922,7 @@ function App() {
       value={query}
       onValueChange={setQuery}
       onSend={onSend}
-      placeholder="Say what you want…"
+      placeholder={panel === "settings" ? "Find a setting, or ask…" : page ? "Ask about this page, or anything…" : "Say what you want…"}
       ariaLabel="Say what you want"
       sending={sending}
       onStop={stop}
@@ -794,113 +937,101 @@ function App() {
     />
   );
 
-  return (
-    <div className="g-veil" onMouseDown={(e) => mode === "popup" && e.target === e.currentTarget && api("/api/hide", {})}>
-      <main className={chat ? "g-card is-chat" : "g-card"} aria-label="Virgil" ref={cardRef} onClickCapture={onMic}>
-        <div className="g-bar">
-          <svg
-            className={sending || open.some((p) => p.status === "building" || p.status === "switching") ? "g-mark busy" : "g-mark"}
-            viewBox="0 0 100 100"
-            aria-hidden="true"
-            // Dragging Virgil's mark moves the quick window (the desktop does the move).
-            onMouseDown={(e) => {
-              if (mode !== "popup" || e.button !== 0) return;
-              e.preventDefault();
-              document.title = "Virgil move";
-              setTimeout(() => tellHeight.current(), 60);
-            }}
-          >
-            <path fillRule="evenodd" d={MARK} />
-            <path className="g-star" d={STAR} />
-          </svg>
-          {chat ? <span className="g-title">Virgil</span> : composer}
-          {chat && models ? (
-            <ModelChip model={models.own && modelName(models.own.model)} label={model.name === "none" ? "Choose a model" : "Automatic"} picked={models.pick} served={models.served} format={(id) => modelName(id, thinking)} onOpen={openModels} className="g-model" />
-          ) : null}
-          {mode === "popup" ? (
-            <button type="button" className="g-popout" title="Open as a window: it stays, and you can move and resize it" aria-label="Open as a window" onClick={() => api("/api/window", {}).catch(() => {})}>
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M14 4h6v6M20 4l-8 8M18 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
-            </button>
-          ) : null}
-        </div>
+  const mark = (
+    <svg
+      className={sending || open.some((p) => p.status === "building" || p.status === "switching") ? "g-mark busy" : "g-mark"}
+      viewBox="0 0 100 100"
+      aria-hidden="true"
+      // Dragging Virgil's mark moves the quick window (the desktop does the move).
+      onMouseDown={(e) => {
+        if (mode !== "popup" || e.button !== 0) return;
+        e.preventDefault();
+        document.title = "Virgil move";
+        setTimeout(() => tellHeight.current(), 60);
+      }}
+    >
+      <path fillRule="evenodd" d={MARK} />
+      <path className="g-star" d={STAR} />
+    </svg>
+  );
+  const history = (slot?: ReactNode) => (
+    <ChatHistory
+      conversations={chats.list}
+      state={chats.state}
+      activeId={page ? null : chatId.current}
+      busyIds={sending ? new Set([chatId.current]) : NOBODY}
+      onOpen={openChat}
+      onNew={newChat}
+      onRename={(id, title) => changeChat("/api/chat/rename", { id, title })}
+      onRemove={(id) => {
+        if (id === chatId.current) newChat();
+        changeChat("/api/chat/remove", { id });
+      }}
+      onRetry={loadChats}
+      labels={CHAT_LABELS}
+      slot={slot}
+    />
+  );
+  const truth = model.name === "none" ? "Settings only: no AI model yet" : "Virgil is an AI and can be wrong";
+  const without: Page[] = world ? [] : ["worlds"];
+  // The way here, each step a way back: Settings › Look › Worlds.
+  const behind = page && panel && panel in BEHIND ? areas.find((a) => a.pages.includes(panel as AreaPage)) : undefined;
+  const crumbs: { name: string; go?: () => void }[] =
+    panel === "settings" || behind
+      ? [{ name: "Settings", ...(area || behind ? { go: () => openSettings(null) } : {}) }, ...(area ? [{ name: area.name }] : []), ...(behind ? [{ name: behind.name, go: () => openSettings(behind.id) }, { name: BEHIND[panel as AreaPage].name }] : [])]
+      : panel === "help" ? [{ name: "Help" }] : [];
+  // On the settings page: KDE's own pages the words find. One that is named so
+  // stands first, before settings that only resemble the words.
+  const pageHits = typing && panel === "settings" ? findPages(systemPages, query) : [];
+  const pagesNamed = pageHits.some((p) => p.name.toLowerCase().startsWith(query.trim().toLowerCase()));
+  const foundPages = pageHits.length ? (
+    <div className="g-group">
+      <h2>In System Settings</h2>
+      <SystemPages pages={pageHits} onTrouble={setNote} />
+    </div>
+  ) : null;
+  const retry = () => {
+    const last = [...messages].reverse().find((m) => m.role === "user");
+    if (!last || busy.current) return;
+    // Both go: asking puts the question back.
+    setMessages((m) => m.slice(0, m.findIndex((x) => x.id === last.id)));
+    ask(last.content, carried.current.get(last.id), here.current);
+  };
+  const settingsCtx = {
+    areas,
+    places,
+    byId,
+    values,
+    options,
+    onChange: change,
+    onPropose: propose,
+    onTrouble: setNote,
+    onAsk: (words: string, on: Asked) => {
+      if (model.name !== "none") return void ask(words, [], on);
+      openModels();
+      setNote("To explain that, Virgil needs a model. Choose one here; everything else works without.");
+    },
+    onArea: openSettings,
+    onPage: (id: AreaPage) => {
+      setShownSetting(null);
+      setAside(false);
+      setPanel(id);
+    },
+  };
 
-        <div className="g-split">
-          {chat ? (
-            <section className="g-convo" aria-label="Conversation">
-              <div className="g-convo-scroll" ref={convoRef} aria-live="polite">
-            {talking ? (
-              <div className="g-thread">
-                <ChatThread
-                  messages={messages}
-                  live={live}
-                  onStop={stop}
-                  onReply={onSend}
-                  onRetry={() => {
-                    const last = [...messages].reverse().find((m) => m.role === "user");
-                    if (last) {
-                      setMessages((m) => m.slice(0, -1));
-                      ask(last.content, carried.current.get(last.id));
-                    }
-                  }}
-                  share={false}
-                  speaker={null}
-                  labels={{ thinking: "Working", thought: "What Virgil did", thoughtFor: "What Virgil did in {time}" }}
-                />
-              </div>
-            ) : (
-              <div className="g-welcome">
-                <svg className="g-welcome-mark" viewBox="0 0 100 100" aria-hidden="true">
-                  <path fillRule="evenodd" d={MARK} />
-                  <path className="g-star" d={STAR} />
-                </svg>
-                <p>What would you like?</p>
-                <div className="g-try">
-                  {EXAMPLES.map((t) => (
-                    <button key={t} type="button" className="g-say" onClick={() => onSend(t)}>
-                      {t}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            )}
-              </div>
-              <div className="g-dock">{composer}</div>
-            </section>
-          ) : null}
-          <section className="g-body g-stage" aria-label="What Virgil shows" aria-live="polite" ref={bodyRef}>
-            {speaking ? (
-              <div className="g-take">
-                <p className={listening ? "listening" : undefined}>
-                  {listening ? "Listening." : take.status === "transcribing" ? "Writing it down." : take.problem === "mic" ? "The microphone did not answer. Is one connected, and allowed?" : take.problem === "silence" ? "Nothing was heard." : take.problemDetail || "That could not be turned into words."}
-                  {listening ? <span>{tapped ? `Stop talking when you are done, or press ${listenKeys} again.` : `Let go, or press ${listenKeys} again, when you are done.`} Esc throws it away.</span> : null}
-                </p>
-                <div className="g-actions">
-                  {listening ? (
-                    <button type="button" className="g-primary" onClick={take.stop}>
-                      Done
-                    </button>
-                  ) : null}
-                  {take.problem && take.canRetry ? (
-                    <button type="button" className="g-primary" onClick={() => void take.retry()}>
-                      Try again
-                    </button>
-                  ) : null}
-                  {take.status !== "transcribing" ? (
-                    <button type="button" className="g-ghost" onClick={listening ? take.cancel : take.clearProblem}>
-                      {listening ? "Cancel" : "Close"}
-                    </button>
-                  ) : null}
-                </div>
-              </div>
-            ) : null}
-
+  // What waits for a yes, what was changed and what went wrong. In the
+  // conversation they stand under it; on a page above the line, where they are
+  // seen wherever the page is scrolled to.
+  const waits = (
+    <>
             {open.map((p) => (
               <ProposalCard key={p.id} p={p} onAsk={onSend} />
             ))}
-
-            {talking && appChoices.length && !typing ? (
+    </>
+  );
+  const choices = (
+    <>
+            {talking && (!page || aside) && appChoices.length && !typing ? (
               <div className="g-group">
                 <h2>{appChoices.length > 1 ? "The choices" : "The app"}</h2>
                 {appChoices.map((a) => (
@@ -908,9 +1039,10 @@ function App() {
                 ))}
               </div>
             ) : null}
-
-            <NowPlaying now={playing} onTrouble={setNote} onRoom={() => change("listeningRoom", "open")} />
-
+    </>
+  );
+  const changed = (
+    <>
             {card.items.length ? (
               <div className="g-changed">
                 {card.mood ? (
@@ -965,6 +1097,171 @@ function App() {
             ) : null}
 
             {note ? <p className="g-note">{note}</p> : null}
+    </>
+  );
+  const lastAsked = [...messages].reverse().find((m) => m.role === "user");
+  const lastSaid = live ? null : messages[messages.length - 1];
+  const beside = page && aside && talking;
+
+  return (
+    <div className="g-veil" onMouseDown={(e) => mode === "popup" && e.target === e.currentTarget && api("/api/hide", {})}>
+      <main className={["g-card", chat && "is-chat", empty && "is-empty", page && "is-page"].filter(Boolean).join(" ")} aria-label="Virgil" ref={cardRef} onClickCapture={onMic}>
+        {railShown ? (
+          <>
+            {wide ? null : <button type="button" className="g-rail-back" aria-label="Close the side bar" onClick={() => setOver(false)} />}
+            <Rail mark={mark} onFold={foldRail}>
+              {history(
+                <Pages
+                  now={panel && panel !== "settings" && ["desktop", "keys", "speech", "setup"].includes(panel) ? "settings" : panel}
+                  without={without}
+                  onPick={(p) => {
+                    setAside(false);
+                    if (p === "settings") {
+                      setOver(false);
+                      return openSettings(null);
+                    }
+                    setShownSetting(null);
+                    setPanel(p);
+                    setOver(false);
+                  }}
+                />,
+              )}
+            </Rail>
+          </>
+        ) : null}
+        <div className="g-main">
+        <div className="g-bar">
+          {app ? railShown ? null : <RailButton open={false} onClick={foldRail} /> : mark}
+          {app ? null : chat ? <span className="g-title">Virgil</span> : composer}
+          {chat && models ? (
+            <ModelChip model={models.own && modelName(models.own.model)} label={model.name === "none" ? "Choose a model" : "Automatic"} picked={models.pick} served={models.served} format={(id) => modelName(id, thinking)} onOpen={openModels} className="g-model" />
+          ) : null}
+          {page && panel ? (
+            <>
+              <nav className="g-page-name" aria-label="Where you are">
+                {crumbs.map((c, i) => (
+                  <span key={c.name + i}>
+                    {i ? <i aria-hidden="true">›</i> : null}
+                    {c.go ? (
+                      <button type="button" className="g-link" onClick={c.go}>
+                        {c.name}
+                      </button>
+                    ) : (
+                      <b aria-current="page">{c.name}</b>
+                    )}
+                  </span>
+                ))}
+              </nav>
+              <button type="button" className="g-ghost small" onClick={toChat}>
+                Back to the chat
+              </button>
+            </>
+          ) : null}
+          {mode === "popup" ? (
+            <button type="button" className="g-popout" title="Open as a window: it stays, and you can move and resize it" aria-label="Open as a window" onClick={() => api("/api/window", {}).catch(() => {})}>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M14 4h6v6M20 4l-8 8M18 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </button>
+          ) : null}
+        </div>
+
+        <div className="g-split" ref={splitRef} onScroll={(e) => spots.current.set(spot, e.currentTarget.scrollTop)}>
+          {chat ? (
+            <section className="g-convo" aria-label="Conversation">
+              <div className="g-convo-scroll" ref={convoRef} aria-live="polite">
+            {talking ? (
+              <div className="g-thread">
+                <ChatThread
+                  messages={messages}
+                  live={live}
+                  onStop={stop}
+                  onReply={onSend}
+                  onRetry={retry}
+                  share={false}
+                  readFromQuestion={app}
+                  speaker={null}
+                  labels={THREAD_LABELS}
+                />
+              </div>
+            ) : (
+              <div className="g-welcome">
+                <svg className="g-welcome-mark" viewBox="0 0 100 100" aria-hidden="true">
+                  <path fillRule="evenodd" d={MARK} />
+                  <path className="g-star" d={STAR} />
+                </svg>
+                <p>What would you like?</p>
+              </div>
+            )}
+              </div>
+              <div className="g-dock" ref={dockRef}>
+                {page && (beside || open.length || card.items.length || note) ? (
+                  <div className="g-standing">
+                    {beside ? (
+                      <section className="g-aside" aria-label="Virgil's answer" aria-live="polite" ref={asideRef}>
+                        {lastAsked ? <ChatMessage message={lastAsked} share={false} speaker={null} labels={THREAD_LABELS} /> : null}
+                        {live ? (
+                          <>
+                            {live.steps.length ? <ThinkingRow thinking={{ steps: live.steps }} live labels={THREAD_LABELS} /> : live.text ? null : <p className="g-quiet">Working…</p>}
+                            {live.text ? <ChatMessage message={{ id: "live", role: "assistant", content: live.text }} share={false} speaker={null} labels={THREAD_LABELS} /> : null}
+                          </>
+                        ) : lastSaid && lastSaid.role !== "user" ? (
+                          <ChatMessage message={lastSaid} last onReply={onSend} onRetry={retry} share={false} speaker={null} labels={THREAD_LABELS} />
+                        ) : null}
+                        <p>
+                          <button type="button" className="g-link" onClick={toChat}>
+                            Go on in the chat
+                          </button>
+                          <button type="button" className="g-link" onClick={() => setAside(false)}>
+                            Close
+                          </button>
+                        </p>
+                      </section>
+                    ) : null}
+                    {waits}
+                    {choices}
+                    {changed}
+                  </div>
+                ) : null}
+                {composer}
+              </div>
+            </section>
+          ) : null}
+          <section className="g-body g-stage" aria-label="What Virgil shows" aria-live="polite" ref={bodyRef}>
+            {speaking ? (
+              <div className="g-take">
+                <p className={listening ? "listening" : undefined}>
+                  {listening ? "Listening." : take.status === "transcribing" ? "Writing it down." : take.problem === "mic" ? "The microphone did not answer. Is one connected, and allowed?" : take.problem === "silence" ? "Nothing was heard." : take.problemDetail || "That could not be turned into words."}
+                  {listening ? <span>{tapped ? `Stop talking when you are done, or press ${listenKeys} again.` : `Let go, or press ${listenKeys} again, when you are done.`} Esc throws it away.</span> : null}
+                </p>
+                <div className="g-actions">
+                  {listening ? (
+                    <button type="button" className="g-primary" onClick={take.stop}>
+                      Done
+                    </button>
+                  ) : null}
+                  {take.problem && take.canRetry ? (
+                    <button type="button" className="g-primary" onClick={() => void take.retry()}>
+                      Try again
+                    </button>
+                  ) : null}
+                  {take.status !== "transcribing" ? (
+                    <button type="button" className="g-ghost" onClick={listening ? take.cancel : take.clearProblem}>
+                      {listening ? "Cancel" : "Close"}
+                    </button>
+                  ) : null}
+                </div>
+              </div>
+            ) : null}
+
+            {page ? null : waits}
+            {page ? null : choices}
+
+            <NowPlaying now={playing} onTrouble={setNote} onRoom={() => change("listeningRoom", "open")} />
+
+            {page ? null : changed}
+
+            {pagesNamed ? foundPages : null}
 
             {typing && moodHits.length && moodHits[0]!.score >= (hits[0]?.score ?? 0) - 0.1 ? (
               <div className="g-group">
@@ -987,11 +1284,13 @@ function App() {
 
             {typing && hits.length ? (
               <div className="g-group">
-                {hits.map(({ setting: s }) => (
+                {(panel === "settings" ? hits.filter((h) => !values[h.setting.id]?.error && (!pagesNamed || h.score >= 0.9)) : hits).map(({ setting: s }) => (
                   <Control key={s.id} s={s} v={values[s.id]} options={options[s.id]} onChange={change} onPropose={propose} suggestion={aimed.has(s.id) ? suggest(s, values[s.id]?.value, query, direction(query)) : null} />
                 ))}
               </div>
             ) : null}
+
+            {pagesNamed ? null : foundPages}
 
             {typing && !hits.length && !moodHits.length && !appHits.length ? (
               model.name === "none" ? null : (
@@ -1019,12 +1318,23 @@ function App() {
               <PlaceView place={place} focus={shownSetting!} settings={placeSettings} values={values} options={options} onChange={change} onPropose={propose} onRefresh={refreshPlace} onClose={() => setShownSetting(null)} onTrouble={setNote} />
             ) : null}
 
+            {panel === "settings" && !typing ? (
+              area ? (
+                <SettingsArea area={area} focus={shownSetting} ctx={settingsCtx} onRefresh={refreshArea}>
+                  {area.id === "computer" ? <ThisComputer onAsk={settingsCtx.onAsk} onTrouble={setNote} /> : null}
+                  {area.id === "privacy" ? <Privacy models={models} speech={speech} onPage={settingsCtx.onPage} /> : null}
+                </SettingsArea>
+              ) : (
+                <SettingsHome ctx={settingsCtx} recent={card.items.length ? [] : recent} pages={systemPages} onUndo={(r) => api("/api/undo-kept", { commit: r.commit }).then(() => (setValues({}), setNote(`Undone: ${r.text}`))).catch((e) => setNote(e.message))} />
+              )
+            ) : null}
+
             {/* The first question a new computer asks: where are you coming from? */}
             {deskStyle && (panel === "desktop" || (mode === "app" && fresh && !panel && !place && !typing && !talking && !card.items.length && !open.length)) ? (
               <Desks title={fresh ? "What are you used to?" : "How the desktop is laid out"} now={values.deskStyle?.value} onPick={(v) => change("deskStyle", v)} />
             ) : null}
 
-            {(panel === "worlds" || (mode === "app" && wide && !panel && !place && !typing && !card.items.length && !open.length && !appChoices.length)) && world ? (
+            {panel === "worlds" && world ? (
               <div className="g-group">
                 <div className="g-worlds">
                   {todaysSix(world.options!.filter((o) => o.value !== "auto" && o.value !== "drawn")).map((o) => (
@@ -1093,25 +1403,7 @@ function App() {
               </dl>
             ) : null}
 
-            {panel === "chats" ? (
-              <div className="g-chats">
-                <ChatHistory
-                  conversations={chats.list}
-                  state={chats.state}
-                  activeId={chatId.current}
-                  busyIds={sending ? new Set([chatId.current]) : NOBODY}
-                  onOpen={openChat}
-                  onNew={newChat}
-                  onRename={(id, title) => changeChat("/api/chat/rename", { id, title })}
-                  onRemove={(id) => {
-                    if (id === chatId.current) newChat();
-                    changeChat("/api/chat/remove", { id });
-                  }}
-                  onRetry={loadChats}
-                  labels={CHAT_LABELS}
-                />
-              </div>
-            ) : null}
+            {panel === "chats" && !app ? <div className="g-chats">{history()}</div> : null}
 
             {panel === "recent" ? (
               <div className="g-group g-recent">
@@ -1202,7 +1494,7 @@ function App() {
 
             {fresh && quiet && !offer && listenKeys ? <p className="g-keys">{listenKeys.replaceAll("+", " + ")} to speak instead.</p> : null}
 
-            {quiet && !offer && !chat ? (
+            {(quiet && !offer && !chat) || (empty && !typing && !card.items.length && !open.length && !speaking) ? (
               <p className="g-try">
                 <span>Try</span>
                 {EXAMPLES.map((t) => (
@@ -1218,9 +1510,14 @@ function App() {
           </section>
         </div>
 
-        {!quiet || offer || chat ? (
+        {app ? (
+          <p className="g-truth" title={PROVIDER[model.name]}>
+            {truth}
+          </p>
+        ) : null}
+        {!app && (!quiet || offer || chat) ? (
         <footer className="g-foot">
-          <span title={PROVIDER[model.name]}>{model.name === "none" ? "Settings only: no AI model yet" : "Virgil is an AI and can be wrong"}</span>
+          <span title={PROVIDER[model.name]}>{truth}</span>
           <span className="g-spacer" />
           {talking && !sending ? (
             <button type="button" className="g-link" onClick={newChat}>
@@ -1254,6 +1551,7 @@ function App() {
           </button>
         </footer>
         ) : null}
+        </div>
       </main>
     </div>
   );
@@ -1376,15 +1674,15 @@ function PinOff({ pin }: { pin: (b: boolean) => void }) {
   return null;
 }
 
-function ago(t: number) {
-  const s = (Date.now() - t) / 1000;
-  if (s < 60) return "just now";
-  if (s < 3600) return `${Math.round(s / 60)} min ago`;
-  if (s < 86400) return `${Math.round(s / 3600)} h ago`;
-  return new Date(t).toLocaleDateString();
-}
 
-createRoot(document.getElementById("root")!).render(
+// Whatever breaks while drawing leaves no blank window behind: it starts anew, once a minute at most.
+const anew = () => {
+  const last = Number(sessionStorage.getItem("anew") || 0);
+  if (Date.now() - last < 60_000) return;
+  sessionStorage.setItem("anew", String(Date.now()));
+  location.reload();
+};
+createRoot(document.getElementById("root")!, { onUncaughtError: (e) => (console.error(e), anew()) }).render(
   <StrictMode>
     <App />
   </StrictMode>,

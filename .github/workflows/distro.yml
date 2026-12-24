@@ -98,12 +98,15 @@ jobs:
             ".#checks.${{ matrix.system }}.sky-install" \
             ".#checks.${{ matrix.system }}.look" \
             ".#checks.${{ matrix.system }}.astro" \
+            ".#checks.${{ matrix.system }}.clock" \
             ".#checks.${{ matrix.system }}.options" \
             ".#checks.${{ matrix.system }}.keys" \
             ".#checks.${{ matrix.system }}.ledger" \
             ".#checks.${{ matrix.system }}.own-folders" \
             ".#checks.${{ matrix.system }}.worlds" \
             ".#checks.${{ matrix.system }}.desks" \
+            ".#checks.${{ matrix.system }}.words" \
+            ".#checks.${{ matrix.system }}.any-screen" \
             ".#checks.${{ matrix.system }}.preview" --no-link
           # The `tlonix` command builds on both kinds of computer; its check is
           # defined for x86_64-linux only, as the desktop tests are.
@@ -170,6 +173,7 @@ jobs:
       fail-fast: false
       matrix:
         # desktop: Tlonix boots, shows the sky, follows the sun, rolls back.
+        # login:   from switched on to logged in, with and without a touch screen.
         # becomes: a plain NixOS is turned into Tlonix by the documented
         #          commands, and back.
         # weight:  memory and processor at rest, as Tlonix is and light.
@@ -177,7 +181,9 @@ jobs:
         #          and prints; it says nothing about itself.
         # updates: an update that does not start is given up by the start menu,
         #          the version before runs again, and the next one goes through.
-        test: [desktop, becomes, weight, printing, updates]
+        # steady:  the desktop goes first on an overloaded computer, and a hard
+        #          power-off leaves notes the next start can read.
+        test: [desktop, login, becomes, weight, printing, steady, updates]
     runs-on: ubuntu-latest
     timeout-minutes: 60
     concurrency:

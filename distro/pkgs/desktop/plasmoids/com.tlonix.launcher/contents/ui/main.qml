@@ -12,12 +12,13 @@ import org.kde.plasma.core as PlasmaCore
 import org.kde.plasma.plasmoid
 import org.kde.plasma.plasma5support as P5Support
 import org.kde.plasma.private.kicker as Kicker
+import "words.js" as Words
 
 PlasmoidItem {
     id: root
 
     Plasmoid.icon: Plasmoid.configuration.icon
-    toolTipMainText: "Programs"
+    toolTipMainText: Words.t("Programs")
     toolTipSubText: ""
     preferredRepresentation: compactRepresentation
     Component.onCompleted: Plasmoid.activationTogglesExpanded = true
@@ -67,6 +68,12 @@ PlasmoidItem {
     // desktop, as soon as logind says whether this person may shut down.
     readonly property Kicker.SystemModel endings: Kicker.SystemModel {}
 
+    // What the bars leave free of this screen: the sheet stays inside it.
+    readonly property rect room: {
+        const free = Plasmoid.containment ? Plasmoid.containment.availableScreenRect : null;
+        return free && free.width > 0 ? free : Qt.rect(0, 0, Screen.width, Screen.height);
+    }
+
     // Virgil's own command; the words are one argument, quoted for the shell.
     P5Support.DataSource {
         id: shell
@@ -86,7 +93,7 @@ PlasmoidItem {
         Layout.minimumWidth: upright ? 0 : height
         Layout.minimumHeight: upright ? width : 0
         hoverEnabled: true
-        Accessible.name: "Programs"
+        Accessible.name: Words.t("Programs")
         Accessible.role: Accessible.Button
         onPressed: wasOpen = root.expanded
         onClicked: root.expanded = !wasOpen

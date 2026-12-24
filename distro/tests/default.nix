@@ -172,9 +172,74 @@ in
         grep -v '^$' measured > $out
       '';
 
+  # The clock panel: what it works out by itself, and its alarms and timers
+  # against KClock's own service, which keeps and rings them: started by the bus
+  # with a clock that says 7:29:45, rung, killed, and once living in Tokyo.
+  clock =
+    pkgs.runCommand "tlonix-clock-check"
+      {
+        nativeBuildInputs = [
+          pkgs.kdePackages.qtdeclarative # qml
+          pkgs.dbus
+          pkgs.procps
+        ];
+        QT_QPA_PLATFORM = "offscreen";
+        LC_ALL = "C.UTF-8";
+        TZDIR = "${pkgs.tzdata}/share/zoneinfo";
+        QT_FORCE_STDERR_LOGGING = "1";
+        # It rings, and nobody hears it.
+        PULSE_SERVER = "unix:/nonexistent";
+        PIPEWIRE_REMOTE = "none";
+        ALSA_CONFIG_PATH = "/dev/null";
+        dontWrapQtApps = true;
+      }
+      ''
+        export HOME=$TMPDIR
+        mkdir -p work/shared
+        ui=${packages.desktop}/share/plasma/plasmoids/com.tlonix.clock/contents/ui
+        cp $ui/clock.js $ui/places.js $ui/zones.js work/
+        cp $ui/shared/Alarms.qml work/shared/
+        echo "Alarms Alarms.qml" > work/shared/qmldir
+        cp ${./clock.qml} work/clock.qml
+        cp ${./alarms.qml} work/alarms.qml
+        cd work
+
+        export QML_IMPORT_PATH=${pkgs.kdePackages.plasma-workspace}/lib/qt-6/qml:${pkgs.kdePackages.qtdeclarative}/lib/qt-6/qml
+
+        # Each prints "ok" for what holds and leaves with an error otherwise.
+        qml --apptype core clock.qml 2>&1 | tee said
+        # In Cairo the night the clocks go forward has no midnight.
+        TZ=Africa/Cairo qml --apptype core clock.qml -- midnight 2>&1 | tee -a said
+
+        with() { # <name> <how the service is started> [what alarms.qml is told]
+          export HOME=$TMPDIR/$1 XDG_RUNTIME_DIR=$TMPDIR/$1/run XDG_DATA_DIRS=$TMPDIR/$1/share
+          mkdir -p $XDG_DATA_DIRS/dbus-1/services
+          mkdir -m 700 $XDG_RUNTIME_DIR
+          printf '[D-BUS Service]\nName=org.kde.kclockd\nExec=${pkgs.coreutils}/bin/env %s ${pkgs.kdePackages.kclock}/bin/kclockd\n' "$2" \
+            > $XDG_DATA_DIRS/dbus-1/services/org.kde.kclockd.service
+          timeout 150 dbus-run-session --config-file=${pkgs.dbus}/share/dbus-1/session.conf -- \
+            bash ${pkgs.writeText "alarms.sh" ''
+              set -o pipefail
+              qml --apptype core alarms.qml -- "$@" 2>&1 | while read -r line; do
+                echo "$line"
+                case $line in *KILL) pkill -KILL -f bin/kclockd ;; esac
+              done
+            ''} $3 > $1.said 2>&1 < /dev/null || { cat $1.said; exit 1; }
+          pkill -KILL -f bin/kclockd || true
+          cat $1.said | tee -a said
+        }
+        export TZ=Europe/Zurich
+        off=$(( $(date -d "today 07:29:45" +%s) - $(date +%s) ))
+        with rings "LD_PRELOAD=${pkgs.libfaketime}/lib/libfaketime.so.1 FAKETIME=$(printf %+d $off) FAKETIME_DONT_FAKE_MONOTONIC=1"
+        with elsewhere TZ=Asia/Tokyo elsewhere
+        grep "ok " said > $out
+        test "$(wc -l < $out)" -ge 40
+      '';
+
   # The network ledger in the README is the whole of it: in everything Tlonix
-  # installs of its own, one piece of code opens a connection, and it is to
-  # one address. The list it found is the result: cat result
+  # installs of its own, three pieces of code open a connection: the sky's and
+  # the clock's weather, to one address, and the news somebody chose. The list
+  # it found is the result: cat result
   ledger =
     pkgs.runCommand "tlonix-network-ledger"
       {
@@ -205,8 +270,15 @@ in
         grep -rhoE "XMLHttpRequest\(|WebSocket|QtNetwork|QtWebSockets|QtWebEngine|urllib|http\.client|import socket|import requests|\b(curl|wget|nc|ssh)\b" $own | sort | uniq -c > calls || true
         cat calls
         test "$(cat calls | wc -l)" = 1
-        grep -qE "^ *1 XMLHttpRequest\($" calls
-        # And that one is the weather, behind the switch.
+        grep -qE "^ *2 XMLHttpRequest\($" calls
+        # The clock's one, for two things: the weather behind its switch, and
+        # the news only from addresses the person gave; there are none to begin with.
+        clock=$desktop/share/plasma/plasmoids/com.tlonix.clock/contents
+        test "$(grep -c "XMLHttpRequest(" $clock/ui/shared/Shared.qml)" = 1
+        grep -q "if (!wantsWeather || " $clock/ui/shared/Shared.qml
+        grep -q "if (!sources.length) return" $clock/ui/shared/Shared.qml
+        grep -q '<entry name="news" type="StringList"><default></default>' $clock/config/main.xml
+        # And the third is the sky's, behind the same kind of switch.
         grep -q "if (!weather) return" $sky/contents/ui/Sky.qml
         grep -q "api.open-meteo.com/v1/forecast" $sky/contents/ui/Sky.qml
 
@@ -750,10 +822,123 @@ in
         ok "$out/settings.png"
         timeout 120 qml no-place.qml -- "$out/no-place.png" >log 2>&1 || { cat log; exit 1; }
         ok "$out/no-place.png"
+        # And in another language.
+        LANG=de_DE.UTF-8 timeout 120 qml settings-page.qml -- "$out/settings-de.png" >log 2>&1 || { cat log; exit 1; }
+        ok "$out/settings-de.png"
+        if cmp -s "$out/settings.png" "$out/settings-de.png"; then echo "the settings page is English in German"; exit 1; fi
+        LANG=de_DE.UTF-8 timeout 120 qml no-place.qml -- "$out/no-place-de.png" >log 2>&1 || { cat log; exit 1; }
+        ok "$out/no-place-de.png"
         # The emblem: out of the icons' way, and a door wherever it is drawn.
         timeout 120 qml emblem.qml >$out/emblem.log 2>&1 || { cat $out/emblem.log; exit 1; }
         cp $out/emblem.log log; ok "$out/emblem.log"
         grep -q 'emblem: ok' "$out/emblem.log"
+      '';
+
+  # The desktop speaks the person's language: every sentence it says is in
+  # words.json in each of them, and words.js chooses and counts rightly.
+  words =
+    pkgs.runCommand "tlonix-words"
+      {
+        nativeBuildInputs = [
+          pkgs.python3
+          pkgs.nodejs
+        ];
+      }
+      ''
+        mkdir -p distro
+        cp -r ${../pkgs} distro/pkgs
+        cp -r ${../keys} distro/keys
+        cp -r ${../modules} distro/modules
+        cp -r ${../iso} distro/iso
+        mkdir distro/worlds && cp ${../worlds/registry.json} distro/worlds/registry.json
+        python3 ${./words.py} distro
+        node ${./words.mjs} ${../pkgs/desktop/shared/words.js}
+        touch $out
+      '';
+
+  # What somebody has to read or press stays whole at every size of screen,
+  # at the letters Tlonix starts with (10 points) and at letters twice as
+  # large; and in German, whose words are long, at 14. Each stand
+  # (tests/<name>.qml) draws a real part of the desktop at one size after
+  # another and asks tests/fits.js what is wrong with it. The three run side by
+  # side. result/<name>-<points>/: a few pictures, those of every fault, the log.
+  any-screen =
+    pkgs.runCommand "tlonix-any-screen"
+      (
+        inSoftware
+        // {
+          # The faces the desktop is set in, and no others.
+          FONTCONFIG_FILE = pkgs.makeFontsConf {
+            fontDirectories = [
+              pkgs.inter
+              pkgs.cormorant
+            ];
+          };
+          # Words and boxes only: Qt's own painter is enough, and quicker.
+          QT_QUICK_BACKEND = "software";
+          # So that Qt takes the letters' size from kdeglobals, as in Plasma.
+          XDG_CURRENT_DESKTOP = "KDE";
+          KDE_SESSION_VERSION = "6";
+          nativeBuildInputs = inSoftware.nativeBuildInputs ++ [ pkgs.python3 ];
+          buildInputs = inSoftware.buildInputs ++ [
+            pkgs.kdePackages.kcoreaddons
+            pkgs.kdePackages.kdeclarative
+            pkgs.kdePackages.libplasma
+            pkgs.kdePackages.plasma-workspace # the notices' and the players' models
+          ];
+          desktop = ../pkgs/desktop;
+          apps = ../../guide/apps.json;
+          tests = ./.;
+        }
+      )
+      ''
+        export HOME=$TMPDIR XDG_RUNTIME_DIR=$TMPDIR/run
+        mkdir -p $XDG_RUNTIME_DIR $out
+
+        Xvfb :11 -screen 0 3840x2160x24 -nolisten tcp >$TMPDIR/xvfb.log 2>&1 &
+        export DISPLAY=:11
+        for _ in $(seq 50); do test -e /tmp/.X11-unix/X11 && break; sleep 0.2; done
+
+        for points in 10 14 20; do
+          mkdir config-$points
+          printf '[General]\nfont=Inter,%s,-1,5,400,0,0,0,0,0,0,0,0,0,0,1\n' $points > config-$points/kdeglobals
+        done
+        # round <name> <points> <language>
+        round() {
+          pictures=$out/$1-$2
+          mkdir -p $pictures
+          (cd work-$1 && LANG=$3 XDG_CONFIG_HOME=$NIX_BUILD_TOP/config-$2 timeout 900 qml $1.qml -- $pictures) >$pictures/log 2>&1 \
+            || { cat $pictures/log $TMPDIR/xvfb.log; echo "$1 does not fit at $2 points (above)"; return 1; }
+          cat $pictures/log
+          grep -Eq "^$1: [1-9][0-9]* (screens|rounds), 0 faults" $pictures/log || return 1
+          if grep -Eq 'is not a type|is not installed|ReferenceError|TypeError|Cannot assign|Unable to assign' $pictures/log; then return 1; fi
+        }
+        # stand <name> <the files it draws...>
+        stand() {
+          name=$1; shift
+          mkdir work-$name
+          cp "$@" $tests/$name.qml $tests/fits.js work-$name/
+          chmod u+w work-$name/*
+          # (A widget's own main.qml wants the panel around it; the stand draws what opens.)
+          if [ $name != login ]; then rm work-$name/main.qml; fi
+          if [ $name = launcher ]; then python3 $desktop/plasmoids/make-shop.py $apps work-$name/shop.js; fi
+          # The sky has its own checks; here a plain evening is behind it.
+          echo 'import QtQuick; Rectangle { color: "#1b2433" }' > work-$name/Background.qml
+          python3 $desktop/shared/words.py qml work-$name
+          rounds=
+          for how in "10 en_US.UTF-8" "20 en_US.UTF-8" "14 de_DE.UTF-8"; do
+            round $name $how & rounds="$rounds $!"
+          done
+          for one in $rounds; do wait $one || exit 1; done
+          # Larger letters did arrive: no picture is the same at both sizes.
+          for picture in $out/$name-10/*.png; do
+            if cmp -s $picture $out/$name-20/$(basename $picture); then echo "$picture is the same at 20 points"; exit 1; fi
+          done
+        }
+        stand login $desktop/login/Main.qml $desktop/shared/*.qml
+        for widget in launcher notices playing; do
+          stand $widget $desktop/plasmoids/com.tlonix.$widget/contents/ui/* $desktop/shared/{Brand,Moon,Quiet}.qml
+        done
       '';
 
   # No package of ours installs into a folder that belongs to another
@@ -851,6 +1036,28 @@ in
       grep -q '^Meta+J .*Speak' list
       grep -q '^Meta+Y .*Terminal' list
       if grep '^Meta+D ' list; then exit 1; fi
+      # In the person's language, on the sheet and in the menu.
+      sheet() { env "$@" XDG_CONFIG_HOME=$PWD/rc ${plain.tlonix.packages.keys}/bin/tlonix-keys list > said; }
+      sheet LANG=de_DE.UTF-8
+      grep -q '^Meta+Shift+F .*Dateien' said
+      grep -q '^Meta+O .*Übersicht über alle Fenster' said
+      sheet LANGUAGE=ja:pt_BR:en LANG=de_DE.UTF-8
+      grep -q '^Meta+Shift+F .*Arquivos' said
+      sheet LANGUAGE=en_GB:de LANG=de_DE.UTF-8
+      grep -q '^Meta+Shift+F .*Files' said
+      # And as a window, where the keys are not cut short.
+      for language in en_US de_DE; do
+        LANG=$language.UTF-8 HOME=$PWD XDG_CONFIG_HOME=$PWD/rc QT_QPA_PLATFORM=offscreen \
+          FONTCONFIG_FILE=${pkgs.makeFontsConf { fontDirectories = [ pkgs.inter ]; }} \
+          ${pkgs.python3.withPackages (ps: [ ps.pyqt6 ])}/bin/python3 -B ${./keys-sheet.py} ${plain.tlonix.packages.keys}/libexec/tlonix-keys.py
+      done
+      grep -qx 'Name\[de\]=Tasten' ${plain.tlonix.packages.keys}/share/applications/tlonix-keys.desktop
+      grep -qx 'Name\[pt_BR\]=Navegador' ${plain.tlonix.packages.keys}/share/kglobalaccel/tlonix-browser-key.desktop
+      # The login speaks before anybody has: it has the system's language from
+      # the services' environment and from the one that PAM gives a session.
+      grep -qx 'LANG=de_DE.UTF-8' ${german.environment.etc."locale.conf".source}
+      grep -q '^LANG .*de_DE.UTF-8' ${german.environment.etc."pam/environment".source}
+      grep -q 'pam_env.so.*/etc/pam/environment' ${pkgs.writeText "greeter" german.security.pam.services.sddm-greeter.text}
       grep -q 'Meta+K' ${plain.tlonix.packages.keys}/share/tlonix/KEYS.md
       grep -q 'data-tlonix-key="settings"' ${plain.tlonix.packages.keys}/share/tlonix/keys-rows.html
       grep -q 'Ctrl+. is not a global shortcut' ${plain.tlonix.packages.keys}/share/tlonix/KEYS.md
@@ -918,6 +1125,14 @@ in
       hasCli = c: lib.any (p: (p.name or "") == "tlonix") c.environment.systemPackages;
     in
     assert hasCli plain;
+    # A timer that comes with the desktop stands outside timers.target.
+    assert lib.all (t: t.unitConfig.DefaultDependencies or true == false) (
+      lib.attrValues (
+        lib.filterAttrs (
+          n: t: lib.hasPrefix "tlonix" n && lib.elem "graphical-session.target" t.wantedBy
+        ) plain.systemd.user.timers
+      )
+    );
     assert plain.environment.etc."tlonix/cli.conf".text == "flake=/etc/nixos\nconfiguration=tlonix\n";
     assert moved.environment.etc."tlonix/cli.conf".text == "flake=/home/alice/nixos-config\nconfiguration=mine\n";
     pkgs.runCommand "tlonix-cli-check"
@@ -1189,6 +1404,7 @@ in
         bash ${./zellij.sh} | tee -a $out
       '';
 
+  login = pkgs.testers.runNixOSTest (import ./login.nix { inherit module; });
   # The first hour of somebody who builds things (modules/builders.nix).
   # Evaluated only: no closed program is fetched to prove that it may be.
   builders =
@@ -1341,6 +1557,7 @@ in
 
   weight = pkgs.testers.runNixOSTest (import ./weight.nix { inherit module; });
   updates = pkgs.testers.runNixOSTest (import ./updates.nix { inherit module; });
+  steady = pkgs.testers.runNixOSTest (import ./steady.nix { inherit module; });
   becomes = pkgs.testers.runNixOSTest (import ./becomes.nix { inherit nixpkgs self packages; });
 }
 # The image: `installer` needs no machine; `live` and `install` start the
