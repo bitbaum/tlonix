@@ -7,6 +7,7 @@
 #   a prompt that shows the folder, the branch and what is not saved yet
 #   a project's own tools appear when you enter its folder (direnv)
 #   a command that is not here says where to get it
+#   tlonix explain: why the last command failed, when you ask
 #
 # It adds; it takes nothing away, and what your own ~/.bashrc says wins,
 # because that is read after this. For a terminal with none of it:
@@ -41,6 +42,35 @@ if ! declare -F command_not_found_handle >/dev/null; then
     return 127
   }
 fi
+
+# The last command that failed stays in this shell's own memory, for `tlonix
+# explain`: not on the disk, and not given to any other program. Ctrl+C (130)
+# and Ctrl+Z (148) are not failures.
+__tlonix_ended() {
+  local code=$? last
+  # (Before the first prompt nothing was typed: what ended was a start file.)
+  if [ -z "${__tlonix_began:-}" ]; then
+    __tlonix_began=1
+    return $code
+  fi
+  case $code in 0 | 130 | 148) return $code ;; esac
+  last=$(HISTTIMEFORMAT='' history 1)
+  last=${last#"${last%%[![:space:]]*}"}
+  last=${last#*[[:space:]]}
+  last=${last#"${last%%[![:space:]]*}"}
+  case $last in 'tlonix explain'*) return $code ;; esac
+  __tlonix_failed=("$last" $code "$PWD")
+  return $code
+}
+PROMPT_COMMAND=(__tlonix_ended "${PROMPT_COMMAND[@]}")
+tlonix() {
+  if [ "${1:-}" = explain ] && [ -n "${__tlonix_failed:-}" ]; then
+    TLONIX_FAILED_COMMAND=${__tlonix_failed[0]} TLONIX_FAILED_CODE=${__tlonix_failed[1]} \
+      TLONIX_FAILED_FOLDER=${__tlonix_failed[2]} command tlonix "$@"
+  else
+    command tlonix "$@"
+  fi
+}
 
 # A terminal that cannot draw (a serial line, an editor's dumb pane) gets
 # the settings above and nothing that paints.

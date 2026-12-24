@@ -60,13 +60,43 @@ if grep -q "now in $HOME/work/deep/thing" <<<"$out" && ! grep -q "not found\|is 
 fi
 
 # A command that is not here: where to get it, and the usual exit code.
-has "a missing command names its package" 'nix shell nixpkgs#gnumake' 'make; true'
-has "and how to keep it" 'tlonix virgil install gnumake' 'make; true'
-has "and ends as it always did" 'code=127' 'make; echo code=$?'
+# (node: make itself is there wherever this check is built.)
+has "a missing command names its package" 'nix shell nixpkgs#nodejs' 'node; true'
+has "and how to keep it" 'tlonix virgil install nodejs' 'node; true'
+has "and ends as it always did" 'code=127' 'node; echo code=$?'
 lacks "a closed program is not offered for once" 'nix shell' 'claude; true'
 has "but can be asked for" 'tlonix virgil install claude-code' 'claude; true'
 has "an unknown one goes to Virgil" 'tlonix virgil install nosuchthing' 'nosuchthing; true'
 lacks "an unknown one is not said to be a package" 'nix shell' 'nosuchthing; true'
+
+# tlonix explain gets the last command that failed, how it ended and where; from
+# the shell's memory, so nothing is on the disk and no other program sees it.
+mkdir -p "$work/bin"
+cat >"$work/bin/tlonix" <<'STUB'
+#!/bin/sh
+echo "tlonix $*: [${TLONIX_FAILED_COMMAND-none}] [${TLONIX_FAILED_CODE-none}] [${TLONIX_FAILED_FOLDER-none}]"
+STUB
+chmod +x "$work/bin/tlonix"
+typed() { # typed <TERM> <lines to type>...
+  local term=$1
+  shift
+  printf '%s\n' "$@" exit | PATH="$work/bin:$PATH" TERM=$term script -qec "bash --noprofile --rcfile $work/rc -i" /dev/null 2>&1 | tr -d '\r'
+}
+fails="sh -c 'exit 7' made up"
+for t in xterm-256color dumb; do
+  out=$(typed $t "cd $HOME/work" "$fails" 'true' 'cd /' 'tlonix explain' 'tlonix status' 'echo told $(env | grep -c ^TLONIX_FAILED)')
+  if grep -qF "tlonix explain: [$fails] [7] [$HOME/work]" <<<"$out"; then pass "explain is told the command that failed, its end and its folder ($t)"; else
+    fail "explain ($t)"
+    sed 's/^/      | /' <<<"$out"
+  fi
+  if grep -qF "tlonix status: [none] [none] [none]" <<<"$out" && grep -q "told 0$" <<<"$out"; then pass "and nothing else is told ($t)"; else
+    fail "another command was told"
+    sed 's/^/      | /' <<<"$out"
+  fi
+done
+out=$(typed dumb 'sh -c "exit 130"' 'tlonix explain')
+if grep -qF "tlonix explain: [none]" <<<"$out"; then pass "Ctrl+C is not a failure"; else fail "Ctrl+C: $out"; fi
+if grep -rqF "exit 7" "$HOME" --exclude=.bash_history; then fail "the failed command was written down"; else pass "nothing is written down for it"; fi
 
 # The prompt itself: it draws, with the folder, and without an error.
 mkdir -p "$HOME/work/thing"
