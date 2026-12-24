@@ -322,19 +322,97 @@ async function run(origin, browser) {
     [390, 844],
   ]) {
     await size(mw, mh, true);
-    await go("/ai");
-    await until("/ai heading", 'Boolean(document.querySelector("h1"))');
-    const aiLayout = await evaluate(`({
-      vw: window.innerWidth,
-      sw: document.documentElement.scrollWidth,
-      h1: document.querySelector("h1")?.textContent?.trim() || "",
-    })`);
+    // A person's own screens (components/portal/shell.tsx): on a phone they are
+    // an app. Nothing scrolls sideways, the screens are a bar at the bottom
+    // under the thumb, and every choice is big enough for a finger.
+    for (const [path, title] of [
+      ["/ai", "Models"],
+      ["/machine", "Machine"],
+    ]) {
+      await go(path);
+      await until(`${path} heading`, 'Boolean(document.querySelector(".tx-app-title"))');
+      await sleep(300);
+      const screen = await evaluate(`(() => {
+        const tabs = document.querySelector(".tx-app-tabs");
+        const box = tabs?.getBoundingClientRect();
+        const touch = [...document.querySelectorAll(".tx-app-tab, .tx-option, .tx-switch, .tx-btn, .tx-links a")];
+        return {
+          vw: window.innerWidth,
+          vh: window.innerHeight,
+          sw: document.documentElement.scrollWidth,
+          h1: document.querySelector(".tx-app-title")?.textContent?.trim() || "",
+          tabsFixed: tabs ? getComputedStyle(tabs).position === "fixed" : false,
+          tabsBottom: box ? Math.round(box.bottom) : -1,
+          current: document.querySelector('.tx-app-tab[aria-current="page"]')?.textContent?.trim() || "",
+          small: touch.filter((el) => el.getBoundingClientRect().height < 44).map((el) => el.textContent.trim().slice(0, 30)),
+          text: document.body.innerText,
+        };
+      })()`);
+      expect(`${path} at ${mw}px is the ${title} screen`, screen.h1 === title, screen.h1);
+      expect(
+        `${path} at ${mw}px does not scroll sideways`,
+        screen.vw === mw && screen.sw <= mw,
+        `vw=${screen.vw} sw=${screen.sw}`,
+      );
+      expect(
+        `${path} at ${mw}px has its screens in a bar at the bottom`,
+        screen.tabsFixed && Math.abs(screen.tabsBottom - screen.vh) <= 1,
+        `fixed=${screen.tabsFixed} bottom=${screen.tabsBottom} of ${screen.vh}`,
+      );
+      expect(
+        `${path} at ${mw}px marks ${title} in the bar`,
+        screen.current === title,
+        screen.current,
+      );
+      expect(
+        `${path} at ${mw}px: everything to touch is 44px or more`,
+        screen.small.length === 0,
+        screen.small.join(", "),
+      );
+      expect(
+        `${path} names no option the system lacks`,
+        !/baseUrl|backup|sent directly/i.test(screen.text),
+      );
+      if (mw === 390) await shot(`${title.toLowerCase()}-390.png`);
+    }
+
+    // On /machine a choice changes the lines at once.
+    await go("/machine");
+    await until("/machine lines", 'Boolean(document.querySelector("[data-testid=machine-lines]"))');
+    const lines = () =>
+      evaluate('document.querySelector("[data-testid=machine-lines]").textContent');
+    const before = await lines();
     expect(
-      `/ai at ${mw}px keeps exact viewport width (no grid/pre blow-up)`,
-      aiLayout.vw === mw && aiLayout.sw <= mw,
-      `vw=${aiLayout.vw} sw=${aiLayout.sw}`,
+      "the lines start with what Tlonix needs",
+      before.includes("tlonix.enable = true;"),
+      before,
     );
-    if (mw === 390) await shot("ai-390.png");
+    expect(
+      "nothing is written that was not chosen",
+      !/sky\.look|light|ai\.local/.test(before),
+      before,
+    );
+    await evaluate(`(() => {
+      for (const label of document.querySelectorAll(".tx-option, .tx-switch")) {
+        if (/^Still|A model on this computer/.test(label.textContent.trim())) label.querySelector("input").click();
+      }
+    })()`);
+    await sleep(200);
+    const after = await lines();
+    expect("choosing Still writes the look", after.includes('tlonix.sky.look = "still";'), after);
+    expect(
+      "choosing a local model writes it",
+      after.includes("tlonix.ai.local.enable = true;"),
+      after,
+    );
+    if (mw === 390) {
+      await evaluate(
+        'document.querySelector("[data-testid=machine-lines]").scrollIntoView({ block: "center" })',
+      );
+      await sleep(200);
+      await shot("machine-lines-390.png");
+    }
+    await evaluate('localStorage.removeItem("tlonix-machine-v1")');
 
     await go("/");
     await until("home mobile chrome", 'Boolean(document.querySelector(".menu-btn"))');
@@ -404,6 +482,31 @@ async function run(origin, browser) {
     );
     if (mw === 390) await shot("menu-390.png");
     await evaluate('document.querySelector(".menu-btn")?.click(); true');
+  }
+
+  // ---- the same screens on a computer: the site's links in the bar, the
+  // screens as tabs under it, and no bar at the bottom.
+  await size(1280, 800, false);
+  for (const [path, title] of [
+    ["/ai", "Models"],
+    ["/machine", "Machine"],
+  ]) {
+    await go(path);
+    await until(`${path} heading, wide`, 'Boolean(document.querySelector(".tx-app-title"))');
+    await sleep(300);
+    const wide = await evaluate(`({
+      tabs: getComputedStyle(document.querySelector(".tx-app-tabs")).position,
+      site: getComputedStyle(document.querySelector(".tx-app-site")).display,
+      sw: document.documentElement.scrollWidth,
+    })`);
+    expect(
+      `${path} on a computer has its screens as tabs in the page`,
+      wide.tabs === "static",
+      wide.tabs,
+    );
+    expect(`${path} on a computer shows the site's links`, wide.site === "flex", wide.site);
+    expect(`${path} on a computer does not scroll sideways`, wide.sw <= 1280, String(wide.sw));
+    await shot(`${title.toLowerCase()}-1280.png`);
   }
 
   for (const note of notes) console.info(`note (not the app's): ${note.slice(0, 200)}`);
