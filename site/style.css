@@ -600,7 +600,7 @@ footer { padding-block: var(--space-6) var(--space-4); border-top: 1px solid var
 
 
 /* --------------------------------------------------------------- the top of an inner page: a picture, and the page's words */
-.band-top { position: relative; min-height: clamp(560px, 86svh, 980px); display: grid; align-items: end; padding-block: 8rem clamp(3.5rem, 9vh, 6rem); overflow: hidden; isolation: isolate; }
+.band-top { position: relative; min-height: clamp(560px, 86svh, 980px); display: grid; grid-template-columns: minmax(0, 1fr); align-items: end; padding-block: 8rem clamp(3.5rem, 9vh, 6rem); overflow: hidden; isolation: isolate; }
 .band-top > .art { position: absolute; inset: 0; z-index: -2; }
 .band-top > .art canvas.bio, .band-top > .art canvas.fig { width: 100%; height: 100%; display: block; }
 /* the art never sits under the headline or the lede: beside them on a wide screen, above them on anything narrower */
@@ -798,8 +798,8 @@ html:not(.can-ask) .how-ask { display: none; } /* only with the guide switched o
 }
 .menu-btn:hover, .menu-btn[aria-expanded="true"] { color: var(--color-text); }
 .menu-btn .bars { display: grid; gap: 5px; width: 18px; flex: none; }
-.menu-btn { min-width: 0; }
-.menu-label { min-width: 0; overflow-wrap: anywhere; text-align: end; line-height: 1.2; } /* a long word for Menu wraps, never widens the page */
+.menu-btn { flex: none; }
+.menu-label { white-space: nowrap; } /* the word is whole or it is not shown: see the header's budget on a phone, below */
 .menu-btn .bars i { display: block; height: 1px; background: currentColor; transition: transform 0.5s var(--ease); }
 .menu-btn[aria-expanded="true"] .bars i:first-child { transform: translateY(3px) rotate(45deg); }
 .menu-btn[aria-expanded="true"] .bars i:last-child { transform: translateY(-3px) rotate(-45deg); }
@@ -832,7 +832,7 @@ html:not(.can-ask) .how-ask { display: none; } /* only with the guide switched o
 /* ===============================================================
    The first page: the sky, the name, and the dock
    =============================================================== */
-.hero { position: relative; min-height: min(100svh, 1100px); display: grid; align-items: end; overflow: hidden; isolation: isolate; padding-block: 7rem 9.5rem; }
+.hero { position: relative; min-height: min(100svh, 1100px); display: grid; grid-template-columns: minmax(0, 1fr); align-items: end; overflow: hidden; isolation: isolate; padding-block: 7rem 9.5rem; }
 .hero-words { position: relative; }
 .hero h1 { margin: 0; line-height: 0; color: var(--ink-1); }
 .hero-mark { --hm: clamp(15rem, 9rem + 24vw, 34rem); width: var(--hm); height: auto; display: block; overflow: visible; margin-block-start: calc(var(--hm) * -0.0361); } /* the umlaut's dots rise into the space above */
@@ -912,7 +912,6 @@ html:not(.can-ask) .how-ask { display: none; } /* only with the guide switched o
 }
 @media (max-width: 500px) {
   .top > .wrap { gap: 0.5rem; }
-  .menu-btn { padding-inline-start: 0.45rem; }
 }
 
 /* the ideas: one each, a picture or a thing to touch, and a way further in */
@@ -2160,4 +2159,14 @@ summary.mf-label::-webkit-details-marker { display: none; }
 .inst-sha { margin-top: var(--space-3); }
 .inst-sha .cmd code { overflow-wrap: anywhere; white-space: normal; }
 @media (max-width: 899px) { .top-links a[href$="log.xml"] { display: none; } }
-@media (max-width: 420px) { .top-links a { padding: 0 0.35rem; } }
+/* The header's budget on a phone. The row holds the emblem and the name, Sign in, the language and the menu.
+   What does not fit leaves whole, never squeezed: GitHub under 600 (it is in the menu, under Join, and in the
+   footer), the word Menu under 480 (the bars stay, and the name for a screen reader), the name beside the
+   emblem under 360. At 280 that is 30 + 70 + 44 + 44 and three gaps: 212 of the 240 there are. */
+.top-lang > summary { white-space: nowrap; justify-content: center; min-width: 2.75rem; }
+@media (max-width: 599.98px) { .top-links { display: none; } .top > .wrap { justify-content: flex-end; } .top > .wrap > .brand { margin-inline-end: auto; } }
+@media (max-width: 479.98px) {
+  .menu-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .menu-btn { min-width: 2.75rem; padding-inline: 0; justify-content: center; }
+}
+@media (max-width: 359.98px) { .top .wordmark { display: none; } }
