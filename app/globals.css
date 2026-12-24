@@ -971,7 +971,11 @@ body.tx:has(.tx-account-embed) {
   align-items: center;
   gap: 0.625rem;
 }
+/* A name is whatever its owner typed: one long word breaks, the version stays. */
 .tx-computer-head .tx-option-name {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
   font-weight: 500;
 }
 /* One small sign for how the computer is: gold when it is as it should be. */
@@ -994,7 +998,7 @@ body.tx:has(.tx-account-embed) {
   background: var(--danger);
 }
 .tx-computer-version {
-  margin-left: auto;
+  flex: none;
   color: var(--ink-3);
   font-size: 0.8125rem;
 }
