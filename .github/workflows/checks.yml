@@ -56,6 +56,7 @@ jobs:
       guide: ${{ steps.scope.outputs.guide }}
       distro: ${{ steps.scope.outputs.distro }}
       image: ${{ steps.scope.outputs.image }}
+      try: ${{ steps.scope.outputs.try }}
       machines: ${{ steps.scope.outputs.machines }}
       tested: ${{ steps.scope.outputs.tested }}
     steps:
@@ -85,7 +86,7 @@ jobs:
                 git diff --name-only "$BEFORE" HEAD | bash scripts/ci/scope.sh paths | grep -vE '^(audit|site)='
                 all audit
               else
-                all audit guide distro image deploy
+                all audit guide distro image try deploy
               fi
               echo site=false
               echo machines=true
@@ -96,7 +97,7 @@ jobs:
               ;;
             *)
               all distro machines
-              if [ "$WHAT" = everything ]; then all site audit guide image; fi
+              if [ "$WHAT" = everything ]; then all site audit guide image try; fi
               echo tested=false
               ;;
           esac > scope.txt
@@ -146,6 +147,11 @@ jobs:
     if: needs.scope.outputs.image == 'true' && needs.scope.outputs.machines == 'true' && needs.scope.outputs.tested != 'true'
     uses: ./.github/workflows/image.yml
 
+  try:
+    needs: scope
+    if: needs.scope.outputs.try == 'true' && needs.scope.outputs.tested != 'true'
+    uses: ./.github/workflows/try.yml
+
   # The website, on a merge that changes it, once everything above that looks
   # at it has passed. The pull request ran the site's own checks.
   deploy:
@@ -160,7 +166,7 @@ jobs:
   # Green only when nothing was held back and nothing failed. A merge asks for
   # this job by its name (scripts/ci/scope.sh); on a draft it is skipped.
   complete:
-    needs: [scope, site, composition, secrets, codeql, audit, guide, distro, image]
+    needs: [scope, site, composition, secrets, codeql, audit, guide, distro, image, try]
     if: ${{ !cancelled() && needs.scope.outputs.machines == 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 5

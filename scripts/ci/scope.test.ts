@@ -28,6 +28,7 @@ describe("what a change needs checked", () => {
     expect(parts("distro/modules/other.nix")).toEqual(["distro", "image"]);
     expect(parts("site/js/music-mix.js")).toEqual(["site", "distro", "deploy"]);
     expect(parts("site/js/other.js", "lib/package.json.ts")).toEqual(["site", "deploy"]);
+    expect(parts("try/page.html")).toEqual(["try"]);
     expect(parts("pnpm-lock.yaml")).toEqual(["site", "deploy", "audit"]);
   });
   it("runs everything when the checks themselves change", () => {
