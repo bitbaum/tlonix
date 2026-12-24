@@ -270,7 +270,7 @@ home.packages = with pkgs; [
 
 <section id="ledger" data-index="Registre" aria-labelledby="ledger-title">
   <h2 id="ledger-title"><span class="n">08</span>Le registre réseau</h2>
-  <p class="lead">Il n'y a pas de compte. Notre propre code fait de lui-même deux sortes de requêtes : la météo et, chaque heure, la recherche de mises à jour. Ce qui passe d'autre sur le réseau, pour autant que nous l'ayons trouvé, est recensé ici, réparti selon que vous l'avez demandé ou non. La liste n'est pas encore complète, et un test qui capture le trafic réel est prévu.</p>
+  <p class="lead">Aucun compte n'est nécessaire. Notre propre code fait de lui-même deux sortes de requêtes : la météo et, chaque heure, la recherche de mises à jour. Ce qui passe d'autre sur le réseau, pour autant que nous l'ayons trouvé, est recensé ici, réparti selon que vous l'avez demandé ou non. La liste n'est pas encore complète, et un test qui capture le trafic réel est prévu.</p>
   <h3>De lui-même</h3>
   <div class="apps-wrap">
     <table class="ledger">
@@ -281,7 +281,7 @@ home.packages = with pkgs; [
         <tr><th scope="row">Synchronisation de l'heure (systemd-timesyncd)</th><td><code>*.nixos.pool.ntp.org</code></td><td>une requête d'heure</td><td>périodiquement ; un réglage par défaut de NixOS</td></tr>
         <tr><th scope="row">Firmware updates (fwupd) &amp; geoclue2</th><td>off by default in Tlonix 0.1</td><td>nothing sent unless you explicitly enable them in your flake</td><td>disabled by default</td></tr>
         <tr><th scope="row">Mises à jour</th><td><code>github.com</code>, <code>cache.nixos.org</code>, <code>registry.npmjs.org</code></td><td>une demande des dernières versions de NixOS et de Tlonix ; puis <code>cache.nixos.org</code> pour les paquets modifiés</td><td>chaque heure, sauf si vous les désactivez ; jamais sur une connexion limitée ni sur batterie</td></tr>
-        <tr><th scope="row">Le propre code du système</th><td>le service météo, les mises à jour et les flux ci-dessus, et nulle part ailleurs</td><td>pas de télémétrie, pas de compte</td><td>voir la première ligne</td></tr>
+        <tr><th scope="row">Le propre code du système</th><td>le service météo, les mises à jour et les flux ci-dessus, et nulle part ailleurs</td><td>pas de télémétrie, et aucun compte nécessaire</td><td>voir la première ligne</td></tr>
       </tbody>
     </table>
   </div>
@@ -298,6 +298,7 @@ home.packages = with pkgs; [
         <tr><th scope="row">Les applications d'IA</th><td>leurs propres fournisseurs</td><td>quand vous les utilisez ; elles envoient ce que vous tapez, comme sur n'importe quel système</td></tr>
         <tr><th scope="row">Virgil, pour les modèles</th><td>la bibliothèque d'Ollama, pour un modèle sur cet ordinateur ; la liste publique des prix d'OpenRouter ; l'entreprise dont vous avez donné la clé</td><td>quand vous appuyez sur Get ; quand vous ouvrez la comparaison ; quand la clé est vérifiée et quand Virgil réfléchit avec elle</td></tr>
         <tr><th scope="row">Virgil, pour la musique</th><td>Radio Browser, un annuaire libre de stations de radio, et la station trouvée</td><td>quand vous lui demandez une musique absente de Klangy</td></tr>
+        <tr><th scope="row">Votre compte sur ce site, si vous y liez l'ordinateur</th><td><code>tlonix.com</code></td><td>une fois par heure tant que votre session est ouverte : la version de Tlonix, où en sont ses mises à jour et depuis quand elle tourne ; et votre configuration, chiffrée, quand vous l'y conservez</td></tr>
         <tr><th scope="row">Impression</th><td>le réseau autour de l'ordinateur, puis l'imprimante choisie</td><td>seulement après votre oui à Virgil : quand vous cherchez des imprimantes et quand vous imprimez</td></tr>
         <tr><th scope="row">Flatpak, Discover (désactivés par défaut)</th><td>Flathub</td><td>quand vous y naviguez ou y installez quelque chose</td></tr>
       </tbody>
