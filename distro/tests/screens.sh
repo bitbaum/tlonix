@@ -1,6 +1,6 @@
 # A Plasma of its own on two screens that are not there, with a person who is
 # working on the second one. After the first start, and after each of Virgil's
-# desktops, every screen must have its bar. Asked of KWin, which knows where a
+# desktops, twice, every screen must have its bar. Asked of KWin, which knows where a
 # window is: Plasma's own scripting said "screen 0" of a bar that stood on
 # another screen, and a real desktop was without one.
 #
@@ -41,7 +41,8 @@ busctl --user call org.kde.KWin /KWin org.kde.KWin activeOutputName | grep -q Vi
 plasmashell --no-respawn >"$HOME/shell.log" 2>&1 &
 shell=$!
 expect first-start
-for style in windows mac tlonix; do
+# Twice round: a change that takes longer each time (it once took 7, 17 and then 104 seconds) fails here.
+for style in windows mac tlonix mac windows tlonix; do
   busctl --user call org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell evaluateScript s "$(cat "$desks/$style.js")" >/dev/null
   expect $style
 done
