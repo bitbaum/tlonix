@@ -144,7 +144,7 @@ const routes = {
   "GET /api/options": () => ({ options: [] }),
   "GET /api/chats": () => ({ chats: CHATS }),
   "GET /api/pages": () => ({ pages: ["Printers", "Users", "Firewall", "Shortcuts", "Window Rules", "Screen Edges", "Autostart", "File Search"].map((name) => ({ id: `kcm_${name.toLowerCase().replace(" ", "")}`, name, about: "", words: name === "Printers" ? ["cups", "print"] : [] })) }),
-  "GET /api/computer": () => ({ memory: { total: 16.1e9, free: 1.2e9 }, disk: { total: 250e9, free: 122e9 }, battery: { percent: 81, status: "Discharging" }, version: "26.11.20261220", failed: 0, versions: 12, struggles: [{ kind: "stopped", at: Math.round(Date.now() / 1000) - 5400, cause: "processor", busiest: ["app-browser.scope"], button: true }] }),
+  "GET /api/computer": () => ({ memory: { total: 16.1e9, free: 1.2e9 }, disk: { total: 250e9, free: 122e9 }, battery: { percent: 81, status: "Discharging" }, version: "26.11.20261220", failed: [], earlier: 11, struggles: [{ kind: "stopped", at: Math.round(Date.now() / 1000) - 5400, cause: "processor", busiest: ["app-browser.scope"], button: true }] }),
   "POST /api/values": async (req) => {
     const { ids = [] } = await readJson(req);
     return { values: Object.fromEntries(ids.map((id) => [id, id in VALUES ? { value: VALUES[id], said: String(VALUES[id]) } : { error: "not on this computer" }])) };

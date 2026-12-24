@@ -98,6 +98,25 @@ test("Ollama: a line that changed nothing is asked once more, for the change", a
   assert.equal(r.text, "", "the line from before the change is dropped");
 });
 
+test("Ollama: a question is answered, not turned into a change; what the window adds is not taken for the person's words", async () => {
+  const seen = [];
+  const { srv, url } = await serve((req, res, body) => {
+    seen.push(body);
+    res.end(JSON.stringify({ message: { role: "assistant", content: "How bright the screen is." }, done: true }) + "\n");
+  });
+  const hinted = [];
+  const o = new Ollama({ url, model: "small:4b", systemPrompt: "S", runTool: async () => ({}), hint: async (t) => (hinted.push(t), "") });
+  const r = await o.ask("What does it do, and what would suit me?", () => {}, [], "\n(Asked from the setting Brightness.)");
+  await o.ask("And at night?", () => {});
+  srv.close();
+  assert.equal(r.text, "How bright the screen is.");
+  assert.equal(seen.length, 2, "asked once each");
+  assert.ok(seen[0].options.num_predict > 200, "room for a few sentences");
+  assert.match(seen[0].messages.at(-1).content, /suit me\?\n\(Asked from/);
+  assert.deepEqual(hinted, ["What does it do, and what would suit me?", "And at night?"]);
+  assert.equal(seen[1].messages.at(-3).content, "What does it do, and what would suit me?", "the history holds what was said");
+});
+
 test("Ollama without its model is not available, so auto falls through", async () => {
   const { srv, url } = await serve((req, res) => res.end(JSON.stringify({ models: [{ name: "something-else" }] })));
   const o = new Ollama({ url, model: "small:4b", systemPrompt: "", runTool: async () => ({}) });

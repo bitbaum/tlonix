@@ -200,7 +200,7 @@ export function ThisComputer({ onAsk, onTrouble }: { onAsk: Ctx["onAsk"]; onTrou
       </header>
       <Fact name="Space" say={c.disk ? `${size(c.disk.free)} free of ${size(c.disk.total)}` : "not known"} fix={tight ? () => onAsk("The disk is nearly full. What takes the room, and what can safely go?", on) : null} />
       <Fact name="Memory" say={`${size(c.memory.free)} free of ${size(c.memory.total)}`} fix={slow ? () => onAsk("Memory is nearly full. What uses it?", on) : null} />
-      <Fact name="Running" say={c.failed ? `${c.failed} service${c.failed > 1 ? "s" : ""} did not start` : "Everything started"} fix={c.failed ? () => onAsk("Something failed to start. Find out why and propose a fix.", on) : null} />
+      <Fact name="Running" say={!c.failed ? "not known" : c.failed.length ? `Did not start: ${c.failed.slice(0, 3).join(", ")}${c.failed.length > 3 ? ` and ${c.failed.length - 3} more` : ""}` : "Everything started"} fix={c.failed?.length ? () => onAsk("Why did something not start, and what would fix it?", on) : null} />
       {c.struggles ? (
         <Fact
           name="Freezes"
@@ -208,7 +208,7 @@ export function ThisComputer({ onAsk, onTrouble }: { onAsk: Ctx["onAsk"]; onTrou
           fix={struck ? () => onAsk(`This computer ${struck.kind === "stopped" ? "stopped without shutting down" : "struggled"}. The notes say: cause ${struck.cause}; busiest: ${struck.busiest.join(", ") || "nothing named"}. What happened, and what would prevent it?`, on) : null}
         />
       ) : null}
-      {c.version ? <Fact name="Version" say={`${c.version}${c.versions > 1 ? `. You can go back to ${c.versions - 1} earlier one${c.versions > 2 ? "s" : ""}.` : ""}`} fix={null} /> : null}
+      {c.version ? <Fact name="Version" say={`${c.version}${c.earlier ? `. The start menu can go back to ${c.earlier} earlier one${c.earlier > 1 ? "s" : ""}.` : ""}`} fix={null} /> : null}
     </section>
   );
 }

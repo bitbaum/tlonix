@@ -1088,6 +1088,12 @@ in
             TLONIX_GUIDE_WELCOME_ON_START = "1";
             TLONIX_GUIDE_VOICE_LANGUAGE = cfg.guide.voice.language;
             TLONIX_GUIDE_STANDARD_APPS = if cfg.guide.standardApps then "1" else "0";
+            # How many versions the start menu holds; 0: all there are.
+            TLONIX_GUIDE_VERSIONS =
+              let
+                menu = if config.boot.loader.grub.enable then config.boot.loader.grub else config.boot.loader.systemd-boot;
+              in
+              toString (if menu.configurationLimit == null then 0 else menu.configurationLimit);
           }
           // lib.optionalAttrs (cfg.guide.systemSettings != null) {
             TLONIX_GUIDE_SYSTEM_FILE = baseNameOf (toString cfg.guide.systemSettings);

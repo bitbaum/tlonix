@@ -10,6 +10,7 @@ say what happened in the last minutes. They stay on this computer.
 """
 
 import argparse
+import contextlib
 import json
 import os
 import pathlib
@@ -80,10 +81,14 @@ def memory_free():
 
 
 def to_disk(path, text, mode):
-    with open(path, mode) as file:
+    # A whole file appears whole or not at all, also when the power goes.
+    into = path if mode == "a" else path.with_suffix(".new")
+    with open(into, mode) as file:
         file.write(text)
         file.flush()
         os.fsync(file.fileno())
+    if into != path:
+        into.replace(path)
 
 
 def lines_of(boot):
@@ -99,9 +104,15 @@ def lines_of(boot):
     return lines
 
 
-def judge(lines):
+def last_spell(lines):
+    """The slow lines at the very end. After a calm one (a minute without
+    waiting) nothing earlier can have stopped the computer."""
+    calm = [n for n, one in enumerate(lines) if not one["slow"]]
+    return lines[calm[-1] + 1:] if calm else lines
+
+
+def judge(slow):
     """The likeliest cause, only as far as the notes carry it."""
-    slow = [one for one in lines if one["slow"]]
     if not slow:
         return "unknown", []
     worst = {what: sum(one["waits"][what] for one in slow) for what in ("cpu", "memory", "io")}
@@ -120,11 +131,10 @@ def judge(lines):
     return cause, names[:3]
 
 
-def write_report(kind, lines, **more):
-    cause, names = judge(lines)
+def write_report(kind, at, slow, **more):
+    cause, names = judge(slow)
     folder = HOME / "reports"
     folder.mkdir(exist_ok=True)
-    at = lines[-1]["at"] if lines else int(time.time())
     report = {"kind": kind, "at": at, "cause": cause, "busiest": names, **more}
     to_disk(folder / f"{at}-{kind}.json", json.dumps(report) + "\n", "w")
     for old in sorted(folder.glob("*.json"))[:-KEEP_REPORTS]:
@@ -144,6 +154,15 @@ def button_pressed(boot, last):
     return any(at > last - 180 for at in pressed)
 
 
+def write_down(line):
+    notes = HOME / "notes"
+    # A full disk costs this line, not all that come after it.
+    with contextlib.suppress(OSError):
+        if notes.exists() and notes.stat().st_size > KEEP_BYTES:
+            notes.replace(HOME / "notes.1")
+        to_disk(notes, json.dumps(line) + "\n", "a")
+
+
 def look_back(boot):
     """At the start: did the last session end without a goodbye?"""
     before = read(HOME / "running").strip()
@@ -151,8 +170,8 @@ def look_back(boot):
         return
     lines = lines_of(before)
     last = lines[-1]["at"] if lines else int(time.time())
-    write_report("stopped", [one for one in lines if one["at"] > last - 600],
-                 button=button_pressed(before, last))
+    write_report("stopped", last, last_spell(lines),
+                 back=int(time.time()), button=button_pressed(before, last))
 
 
 def record():
@@ -166,26 +185,27 @@ def record():
         sys.exit(0)
 
     signal.signal(signal.SIGTERM, goodbye)
-    before, when, written, spell = units(), time.monotonic(), 0.0, []
+    before, when, written = units(), time.monotonic(), 0.0
+    spell, since, until = [], 0.0, 0.0
     while True:
         time.sleep(EVERY)
+        # This clock stands still while the computer sleeps, and nobody sets it.
         now, waits = time.monotonic(), desktop_waits()
         slow = max(waits.values()) >= WAITS
         if slow or now - written >= QUIET:
             after = units()
             line = {"boot": boot, "at": int(time.time()), "slow": slow, "waits": waits,
                     "free_mb": memory_free(), "top": busiest(before, after, now - when)}
-            notes = HOME / "notes"
-            if notes.exists() and notes.stat().st_size > KEEP_BYTES:
-                notes.replace(HOME / "notes.1")
-            to_disk(notes, json.dumps(line) + "\n", "a")
             before, when, written = after, now, now
+            write_down(line)
             if slow:
+                since, until = (since if spell else now), now
                 spell.append(line)
         if spell and not slow:
             # A minute of waiting is worth telling; a hiccup is not.
-            if spell[-1]["at"] - spell[0]["at"] >= 60:
-                write_report("slow", spell, seconds=spell[-1]["at"] - spell[0]["at"])
+            if until - since >= 60:
+                with contextlib.suppress(OSError):
+                    write_report("slow", spell[-1]["at"], spell, seconds=round(until - since))
             spell = []
 
 
@@ -195,6 +215,16 @@ CAUSES = {
     "disk": "the disk could not keep up",
     "unknown": "the notes show no overload before it",
 }
+
+
+def reports():
+    """Newest first. One that was never finished is not a report."""
+    for name in sorted(os.listdir(HOME / "reports"), reverse=True):
+        if name.endswith(".json"):
+            try:
+                yield json.loads(read(HOME / "reports" / name))
+            except ValueError:
+                continue
 
 
 def say(report):
@@ -216,16 +246,15 @@ def main():
     if asked.do == "record":
         return record()
     try:
-        files = sorted(os.listdir(HOME / "reports"), reverse=True)
+        noticed = list(reports())
     except FileNotFoundError:
-        files = []
+        noticed = []
     except PermissionError:
         sys.exit("Only an administrator of this computer can read these notes.")
-    reports = [json.loads(read(HOME / "reports" / name)) for name in files if name.endswith(".json")]
     if asked.json:
-        print(json.dumps(reports))
+        print(json.dumps(noticed))
     else:
-        print("\n".join(map(say, reports)) or "Nothing noticed: no freeze, and no stop without a shutdown.")
+        print("\n".join(map(say, noticed)) or "Nothing noticed: no freeze, and no stop without a shutdown.")
 
 
 if __name__ == "__main__":

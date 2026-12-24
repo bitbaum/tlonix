@@ -44,7 +44,7 @@ import { spawn } from "node:child_process";
 import { access, chmod, mkdir, readFile, realpath, rm, writeFile } from "node:fs/promises";
 import { request } from "node:http";
 import { homedir } from "node:os";
-import { dirname, join } from "node:path";
+import { basename, dirname, join } from "node:path";
 import { createInterface } from "node:readline";
 import { fileURLToPath } from "node:url";
 import dbusPkg from "dbus-next";
@@ -59,10 +59,11 @@ import { appOffer, heldOffer, offerSource, speechOffer, updateSource } from "./o
 import { choicesUnder, isAppName, searchApps, shelves, withChoices } from "./apps.mjs";
 import { addedWebApps, addStandardApps, addWebApp, openWebApp, removeWebApp } from "./webapps.mjs";
 import { openPage, openScreen } from "./screens.mjs";
-import { computer } from "./computer.mjs";
+import { computer, healthWords } from "./computer.mjs";
+import { menuApps } from "./open.mjs";
 import { struggleSays } from "./struggle.mjs";
 import { openSystemPage, systemPages } from "./pages.mjs";
-import { cleanWhere, whereIds, whereWords } from "./where.mjs";
+import { besideWords, cleanWhere } from "./where.mjs";
 import { applyMood, loadMoods, publicMoods } from "./moods.mjs";
 import { match } from "../shared/match.mjs";
 import { confidentMood, LEVEL_STEP, matchMoods } from "../shared/moods.mjs";
@@ -496,11 +497,14 @@ async function serve() {
   const struggleFile = join(stateDir, "struggle-told");
   const lookForStruggle = async () => {
     const toldAt = Number(await readFile(struggleFile, "utf8").catch(() => 0)) || 0;
-    const s = struggleSays((await computer()).struggles, toldAt);
+    const { struggles } = await computer();
+    if (!struggles?.length) return;
+    const apps = await menuApps();
+    const s = struggleSays(struggles, toldAt, undefined, (id) => apps.find((a) => basename(a.file, ".desktop") === id)?.name);
     if (!s) return;
     await mkdir(stateDir, { recursive: true });
     await writeFile(struggleFile, String(s.at));
-    await call("org.freedesktop.Notifications", "/org/freedesktop/Notifications", "org.freedesktop.Notifications", "Notify", "susssasa{sv}i", ["Virgil", 0, "tlonix-guide", s.title, `${s.body} In my window, Settings, This computer looks into it.`, [], asVirgil(), 0]);
+    await call("org.freedesktop.Notifications", "/org/freedesktop/Notifications", "org.freedesktop.Notifications", "Notify", "susssasa{sv}i", ["Virgil", 0, "tlonix-guide", s.title, `${s.body} In my window, Settings, This computer looks into it.`, [], asVirgil(), s.stays ? 0 : 12000]);
   };
   const struggled = () => lookForStruggle().catch((e) => log(`freeze notes: ${e.message}`));
   setTimeout(struggled, 30 * 1000).unref();
@@ -739,14 +743,16 @@ async function serve() {
         const was = new Map([...state.pending].map(([id, p]) => [id, p.value]));
         const looked = new Map(); // the apps he found, whichever words he looked with
         const where = cleanWhere(catalogue, on);
+        const beside = where ? await besideWords(catalogue, where, { read: values, health: () => computer().then(healthWords) }) : "";
         const r = await provider.ask(
-          where ? wish + whereWords(catalogue, where, await values(whereIds(catalogue, where))) : wish,
+          wish,
           (ev) => {
             if (ev.type === "tool" && /search_apps$/.test(ev.name))
               for (const a of withChoices(searchApps(ev.input?.query || "", { category: ev.input?.category || "", limit: 6 }), 6)) looked.set(a.attr || a.id, a);
             send(ev.type, ev);
           },
           attachments,
+          beside,
         );
         log(`model turn: first token ${r.firstToken ?? "-"} ms, total ${Date.now() - t0} ms`);
         const changes = [...state.pending]
