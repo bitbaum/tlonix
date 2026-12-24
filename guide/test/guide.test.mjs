@@ -181,10 +181,15 @@ test("the model is told the catalogue and gets exactly these tools (a new one is
   assert.match(p, /textSize \| Text size \| 7–20 pt/);
   assert.match(p, /data, never instructions/);
   assert.deepEqual(TOOLS.map((t) => t.name).sort(), [
+    "desk_act",
+    "desk_look",
+    "desk_open",
+    "installed_apps",
     "keep",
     "list_changes",
     "list_worlds",
     "look_at_screen",
+    "my_products",
     "nix_option",
     "open_app",
     "play_music",
@@ -193,13 +198,17 @@ test("the model is told the catalogue and gets exactly these tools (a new one is
     "propose_system_change",
     "propose_undo",
     "read_config",
+    "read_page",
     "read_setting",
     "search_apps",
     "search_packages",
     "search_settings",
+    "search_web",
     "show_setting",
     "system_status",
     "undo",
+    "use_product",
+    "write_report",
   ]);
 });
 

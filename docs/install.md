@@ -417,6 +417,23 @@ language model, and he takes the first of these that is there:
 3. **Your own Claude Code**, if you set `tlonix.guide.provider.command`.
    The same goes to Anthropic, under your own account.
 
+With 2 or 3 he can also look things up on the web and write a report into
+your Documents, in the folder Virgil. His search words go to the company of
+the model (with your own Anthropic key a search costs a cent), or to Wikipedia
+and the GDELT news archive; your computer opens the pages itself, signed in
+nowhere.
+
+Pages that must be used, not only read, he opens in a browser on a desktop of
+his own. You see it in his window and can stop it; your mouse and your
+programs stay yours, and he is signed in nowhere there. Pictures of that
+desktop go to the model that answers you. This needs Firefox installed.
+
+If you have an OrangeCat account, you can sign Virgil in (Settings, Virgil and
+models). He then knows your calendar and to-dos, gives work to your bots, and
+sees your projects and websites in Loki. What he reads there goes on to the
+model that answers you. Anything that reaches others waits for your yes. You
+can sign out there, or remove this computer in OrangeCat's settings.
+
 There is no paid default and no account: with none of these, he still
 changes everything he knows by name, and nothing leaves the computer.
 
@@ -561,7 +578,9 @@ systemctl list-unit-files | grep -E "geoclue|fwupd"
 The first two list every address written in Tlonix's own code and every
 place that opens a connection: the sky's weather, the clock's weather, the news
 feeds you add to the clock, and Virgil's, which are this
-computer (`127.0.0.1`) and, only with your own key, the provider's. The
+computer (`127.0.0.1`), the provider's only with your own key, and
+OrangeCat's and Loki's only when you signed in. The web pages he looks up
+when you ask are in no list, because they depend on the question. The
 third prints nothing.
 
 ## Who is allowed what

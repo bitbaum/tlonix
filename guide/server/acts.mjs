@@ -45,10 +45,14 @@ export function fileStore(path) {
       if (text && !text.endsWith("\n")) await appendFile(path, "\n"); // or the next line would be lost with it
       const list = [...acts.values()].slice(-KEEP);
       if (lines > KEEP * 5) {
-        await writeFile(`${path}.new`, list.map((a) => JSON.stringify(a) + "\n").join(""), { mode: 0o600 });
-        await rename(`${path}.new`, path);
+        await this.rewrite(list);
       }
       return list;
+    },
+    async rewrite(list) {
+      await mkdir(dirname(path), { recursive: true });
+      await writeFile(`${path}.new`, list.map((a) => JSON.stringify(a) + "\n").join(""), { mode: 0o600 });
+      await rename(`${path}.new`, path);
     },
     async write(act) {
       await mkdir(dirname(path), { recursive: true });
@@ -82,8 +86,24 @@ export class Acts {
     return aim === undefined || same(is, aim) || Boolean(this.hand(p).close?.(p, is, aim));
   }
 
-  write(act) {
+  sealed(act) {
     const line = structuredClone(act);
+    for (const p of line.parts) this.hands[p.hand]?.seal?.(p);
+    return line;
+  }
+  /** The file anew, without what stood in it before. */
+  rewrite() {
+    const w = this.writing.then(() => this.store.rewrite?.(this.list.map((a) => this.sealed(a))));
+    this.writing = w.catch((e) => this.log(`the record was not written anew: ${e.message}`));
+    return this.writing;
+  }
+  /** Everything one hand did is forgotten but its name: there is no way back any more. */
+  forget(hand) {
+    for (const a of this.list) for (const p of a.parts) if (p.hand === hand) [p.back, p.do.undo, p.do.args] = ["none", undefined, { title: p.do.args?.title }];
+    return this.rewrite();
+  }
+  write(act) {
+    const line = this.sealed(act);
     const w = this.writing.then(() => this.store.write(line));
     this.writing = w.catch(() => {});
     return w;
@@ -226,6 +246,7 @@ export class Acts {
       }
       await this.write(act);
     }
+    if (act.parts.some((p) => this.hands[p.hand]?.seal)) await this.rewrite();
     this.changed(act);
     return { act, left };
   }

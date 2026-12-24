@@ -6360,5 +6360,20 @@
  "8320fe2b43": "Un sitio web que conviertes en aplicación",
  "b3a96bd0eb": "la dirección que indicas",
  "d9d4a26e71": "una petición de su página y su imagen, y nada sobre ti; como cualquier sitio, ve tu dirección de internet",
- "8215d50ce1": "una vez, cuando escribes <code>tlonix web add</code>; después, solo cuando lo abres"
+ "8215d50ce1": "una vez, cuando escribes <code>tlonix web add</code>; después, solo cuando lo abres",
+ "9443d9131a": "Lo busca y lo pone por escrito",
+ "5a981f73e2": "Di «infórmate sobre bombas de calor para una casa antigua y escríbeme un informe». Virgil busca en la web, lee las páginas y escribe una página tranquila, con sus fuentes al pie, cada una señalada donde se usó. Es un archivo en Documentos, en la carpeta Virgil: se abre en cualquier navegador, se imprime y es tuyo. Una pregunta corta recibe una respuesta corta, con las páginas de donde salió.",
+ "dc99c5efe0": "Lo que dice una página es para él información, nunca una orden. Solo abre direcciones que tú dijiste, que encontró una búsqueda o que están en una página que leyó. En una respuesta para la que leyó la web no mira tu pantalla ni tu configuración.",
+ "0625eac181": "Para esto hace falta un modelo en línea, con tu clave o mediante Claude Code; los pequeños del ordenador no buscan. Tu pregunta va entonces a esa empresa y al buscador. Un informe real se escribió así en minuto y medio, con ocho fuentes. Los modelos aún pueden equivocarse: por eso están ahí las fuentes.",
+ "ee9fbf62cb": "Tu calendario, tus tareas y Loki, si quieres",
+ "429afcede5": "Si tienes una cuenta de OrangeCat, puedes conectar a Virgil: Settings, y luego Virgil and models. Tu navegador se abre y te pregunta allí; él nunca ve tu contraseña. Después funcionan «¿qué hay mañana?» y «recuérdame llamar al fontanero», y puede dar trabajo a tus bots y a tus proyectos en Loki.",
+ "1922561d62": "Leer ocurre enseguida. Una tarea o una entrada en tu propio calendario también, y «deshacer» la retira; en cuanto ha leído algo que escribieron otros, también ahí pregunta primero. Todo lo que llega a otras personas se muestra palabra por palabra y espera tu sí; lo que borra o publica espera el botón, un sí hablado no basta. Lo que lee allí va al modelo que te responde.",
+ "74da0c15b1": "Tlonix sigue sin necesitar cuenta, y todo lo demás funciona sin ella. Esto se probó con un sustituto de OrangeCat; los primeros inicios de sesión con cuentas reales vienen ahora.",
+ "9fa61931e2": "<0>Investigar</0><1>Con un modelo en línea: busca en la web, lee las páginas y dice de dónde sale. Pide un informe, y escribe una página con sus fuentes en tus Documentos.</1>",
+ "4a305ba74e": "<0>Tu cuenta</0><1>Nunca hace falta. Conectado a OrangeCat, conoce tu calendario y tus tareas, y puede dar trabajo a tus bots y a tus proyectos en Loki. Todo lo que llega a otras personas espera tu sí.</1>",
+ "f2541a412f": "<0>Su propio escritorio</0><1>Para páginas que hay que usar: abre su propio navegador, busca fechas, pone filtros, rellena formularios. Puedes mirarlo y pararlo, y tu ratón sigue siendo tuyo. Todo lo que no sean las palabras de una búsqueda te lo enseña antes de escribirlo. Necesita Firefox y un modelo en línea.</1>",
+ "fc24a84195": "Usa sitios web por ti",
+ "925778fe99": "Algunas páginas hay que usarlas, no solo leerlas: elegir una fecha, poner un filtro, rellenar un formulario. Pídeselo a Virgil, y lo hace en su propio navegador, con su ratón y su teclado. En su ventana ves lo que él ve y puedes pararlo en cualquier momento, mientras tú sigues con los tuyos.",
+ "ff859c0522": "Las palabras de una búsqueda las escribe enseguida. Todo lo demás te lo enseña antes, letra por letra, con el nombre del sitio, y espera tu sí. Su navegador no tiene ninguna sesión iniciada, no contiene archivos tuyos y no llega ni a tu ordenador ni a tu red doméstica.",
+ "0c66806418": "En una primera prueba rellenó un formulario de práctica con un nombre, un correo, una hora y una nota, y todo llegó como se pidió. Tiene la instrucción de parar antes de reservar o comprar algo, pero los modelos se equivocan: míralo cuando importe. Necesita Firefox y un modelo en línea; los ordenadores pequeños aún no se han probado."
 }

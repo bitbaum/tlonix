@@ -289,6 +289,7 @@ in
           | sed -E "s|^(https?://[^/?]+).*|\1|" | LC_ALL=C sort -u > guide-hosts
         cat guide-hosts
         printf '%s\n' \
+          "http://127.0.0.1" \
           "http://127.0.0.1:" \
           "http://127.0.0.1:11434" \
           "http://localhost" \
@@ -299,9 +300,16 @@ in
           "https://api.openai.com" \
           "https://de1.api.radio-browser.info" \
           "https://generativelanguage.googleapis.com" \
-          "https://openrouter.ai" > guide-expected
+          "https://loki.orangecat.ch" \
+          "https://openrouter.ai" \
+          "https://orangecat.ch" > guide-expected
         diff guide-expected guide-hosts
         grep -q "connect-src 'self'" $guide/server/http.mjs
+        # The account is used only after a sign-in. What a model looks up goes
+        # through ai-kit, and his own desktop has one door: the public web.
+        grep -q 'isPrivateAddress' $guide/server/door.mjs
+        grep -q -- '--unshare-all' $guide/server/desk.mjs
+        if grep -q -- '--share-net' $guide/server/desk.mjs; then exit 1; fi
         # Remote providers are used only with a key from the keyring or env.
         grep -q 'if (!key || !this.model) return' $guide/server/model/anthropic.mjs
         grep -q 'if (!this.model || (!key && !LOOPBACK.test(this.url)))' $guide/server/model/openai-compat.mjs
@@ -340,6 +348,7 @@ in
           cat calls
           echo "Addresses in Virgil, the guide (127.0.0.1 is this machine):"
           sed "s/^/  /" guide-hosts
+          echo "  and the pages he looks up when you ask, with a model online"
           echo "Addresses in Klangy:"
           sed "s/^/  /" music-hosts
           echo "The account, once a person linked the computer:"

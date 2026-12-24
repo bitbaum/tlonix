@@ -63,12 +63,12 @@ const HOLDS = /\b(but|only|except|if|unless|until|when|not|aber|nur|ausser|wenn|
 const upper = (t) => t.charAt(0).toUpperCase() + t.slice(1);
 
 export class Takes {
-  constructor({ catalogue, moods, state, radio, doing, dir, events, log = () => {}, first = "en", hands, front = frontWindow, apps = menuApps }) {
+  constructor({ catalogue, moods, state, radio, doing, dir, events, log = () => {}, first = "en", hands, more = {}, front = frontWindow, apps = menuApps }) {
     Object.assign(this, { catalogue, moods, state, events, log, apps });
     this.known = [];
     this.gone = new Set(); // kept changes from elsewhere that were taken back already
     this.record = new Acts({
-      hands: hands ?? { set: settingHand(state), window: windowHand(), timer: clockHand("timer"), alarm: clockHand("alarm"), open: openHand(), sound: soundHand(run), music: radioHand(radio), session: sessionHand(), web: webHand() },
+      hands: hands ?? { set: settingHand(state), window: windowHand(), timer: clockHand("timer"), alarm: clockHand("alarm"), open: openHand(), sound: soundHand(run), music: radioHand(radio), session: sessionHand(), web: webHand(), ...more },
       store: fileStore(join(dir, "acts.jsonl")),
       log,
     });
@@ -171,6 +171,8 @@ export class Takes {
         return d.to === "off" ? "The sound is off." : "The sound is on.";
       case "music":
         return p.now ? `Playing ${p.now}, live radio.` : "Stopped.";
+      case "product":
+        return `Done: ${d.title}.`;
       case "web":
         return d.to ? `${d.name} is in your apps now.` : `${d.name} is gone from your apps.`;
     }
@@ -180,7 +182,7 @@ export class Takes {
   names(p) {
     const d = p.do;
     if (p.hand === "set") return this.catalogue.byId.get(d.id).name;
-    return { timer: () => `the timer for ${lasting(d.seconds)}`, alarm: () => `the alarm at ${d.at}`, window: () => "the window", open: () => d.name, sound: () => "the sound", music: () => "the music", web: () => (d.to ? `adding ${d.name}` : `removing ${d.name}`), session: () => "that" }[p.hand]();
+    return { timer: () => `the timer for ${lasting(d.seconds)}`, alarm: () => `the alarm at ${d.at}`, window: () => "the window", open: () => d.name, sound: () => "the sound", music: () => "the music", product: () => `“${[d.title, d.args?.title].filter(Boolean).join(": ")}”`, web: () => (d.to ? `adding ${d.name}` : `removing ${d.name}`), session: () => "that" }[p.hand]();
   }
 
   done(act) {

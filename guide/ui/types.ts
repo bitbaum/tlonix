@@ -30,6 +30,11 @@ export type MoodOnCard = { id: string; name: string; say: string; level: number 
 export type Card = { items: CardItem[]; sentence: string; mood?: MoodOnCard | null; failed?: { id: string; name: string; error: string }[]; reverted?: string[] };
 export type Mood = { id: string; name: string; synonyms: string[]; say: string };
 
+/** Something in the person's name that waits for their yes (server/products.mjs). */
+export type Ask = { id: string; product: string; title: string; lines: string[]; hard: boolean; status: "waits" | "doing" | "done" | "failed" | "no"; said?: string; over?: boolean };
+/** His own desktop, as he sees it now (server/desk.mjs). */
+export type DeskView = { on: boolean; png?: string; at?: number };
+export type AccountView = { signedIn: boolean; name: string; asking: boolean; shut?: boolean };
 export type Proposal = {
   id: string;
   kind: "install" | "timezone" | "language" | "chargeLimit" | "printing" | "terminal" | "localModel" | "edit" | "undo";

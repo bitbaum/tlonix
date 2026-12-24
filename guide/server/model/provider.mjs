@@ -53,6 +53,8 @@ class NoModel {
   stop() {}
 }
 
+const ONCE = /(use_product|write_report)$/;
+
 class Auto {
   constructor(candidates, fallback, log) {
     this.candidates = candidates; // [[name, provider]], in order
@@ -85,8 +87,11 @@ class Auto {
   }
   async ask(...wish) {
     const [firstName, firstP] = await this.pick();
-    const first = await firstP.ask(...wish);
-    if (first.ok || first.stopped || firstName === "none") return { ...first, provider: firstName };
+    // What was done in somebody's name is not done again by the next model.
+    let done = false;
+    const [text, onEvent, ...rest] = wish;
+    const first = await firstP.ask(text, (ev) => ((done ||= ev.type === "tool" && ONCE.test(ev.name)), onEvent?.(ev)), ...rest);
+    if (first.ok || first.stopped || done || firstName === "none") return { ...first, provider: firstName };
     // Automatic failover across remaining available providers (e.g. quota / 429).
     for (const [name, p] of this.candidates) {
       if (name === firstName) continue;
