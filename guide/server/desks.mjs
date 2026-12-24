@@ -141,7 +141,10 @@ function arrange(want, PARTS, LAUNCHERS) {
       line.push(w);
     });
     have.forEach(function (w) { if (used.indexOf(w.id) < 0 && ours.indexOf(w.type) >= 0) w.remove(); });
-    for (var n = 0; n < line.length; n++) if (line[n].index !== n) line[n].index = n;
+    // On a panel made just now the parts stand in the order they were made, and
+    // Plasma does not know their places yet: asked to move one, it put a dock's
+    // gap before its programs. So only a panel that was there is put in order.
+    if (have.length) for (var n = 0; n < line.length; n++) if (line[n].index !== n) line[n].index = n;
   }
 
   function shapeOf(p, shape) {
