@@ -1,0 +1,29 @@
+// Talking with Virgil aloud: how a conversation ends, and what a model is told
+// about words that were spoken and not typed.
+
+import { normalise } from "../shared/match.mjs";
+
+// Said alone, or after the last wish: "darker, that is all".
+const ALL = "thats all|that is all|thats it|that will be all|thatll be all|stop listening|goodbye|good bye|das wars|das war s|das war alles|das ist alles|hor auf zuzuhoren|auf wiedersehen|cest tout|c est tout|ce sera tout|au revoir|arrete decouter|eso es todo|nada mas|deja de escuchar|e tudo|isso e tudo|e so isso|para de ouvir";
+// Only alone: in a longer sentence it is politeness.
+const ALONE = "thanks|thank you|bye|bye bye|im done|danke|danke schon|vielen dank|tschuss|ich bin fertig|merci|gracias|muchas gracias|adios|obrigado|obrigada|tchau";
+const AROUND = "(?:(?:ok|okay|no|nein|non|nao|alright|thanks|thank you|danke|merci|gracias|obrigado|obrigada|virgil|for now|for today|fur heute|pour aujourdhui|por hoy|por hoje|please|bitte) ?)*";
+const WHOLE = new RegExp(`^${AROUND}(?:${ALL}|${ALONE}) ?${AROUND}$`);
+const PART = new RegExp(`^${AROUND}(?:${ALL}) ?${AROUND}$`);
+const plain = (t) => normalise(t).replace(/[.-]/g, " ").replace(/\s+/g, " ").trim();
+
+/** Whether these words end the conversation, and what is left to do of them. */
+export function farewell(words) {
+  if (WHOLE.test(plain(words))) return { over: true, words: "" };
+  const m = /^(.*\S)\s*[,.;!]\s*([^,.;!]+)[.!]*\s*$/s.exec(words);
+  if (m && PART.test(plain(m[2]))) return { over: true, words: m[1] };
+  return { over: false, words };
+}
+
+/** Beside every spoken wish, for the model. */
+export const SPOKEN = `
+
+(Said aloud, in a conversation without a window. Your answer stands on one line of the screen: one or two short sentences, at most 200 characters, no lists, no markup, no links. What you change stays without a Keep button; "undo" takes it back. Choices of apps and changes that wait for a yes open the window by themselves. The words were heard by a machine: read a wrong word kindly, and ask when two things could be meant. If the words were clearly not said to you, but by people to each other or by a film, call no tool and answer with a single "-".)`;
+
+/** The model's sign for words that were not meant for him. */
+export const isAside = (text) => /^\s*["“]?[-–—]["”]?\.?\s*$/.test(text || "");

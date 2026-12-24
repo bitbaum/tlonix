@@ -261,6 +261,26 @@ test("a closed app: the yes that installs it allows that one program, by the nam
   assert.doesNotMatch(gimp.sentence, /not free/);
 });
 
+test("removing: only what Virgil installed, with the licence that was accepted for it", async () => {
+  const flake = mkdtempSync(join(tmpdir(), "guide-remove-"));
+  writeFileSync(join(flake, "flake.nix"), "{ tlonix.guide.systemSettings = ./tlonix.json; }\n");
+  writeFileSync(join(flake, "tlonix.json"), JSON.stringify({ language: "de_CH.UTF-8", packages: ["kdePackages.kdenlive", "steam", "vlc", "zoom-us"], unfree: ["obsidian", "steam", "steam-unwrapped", "zoom"] }));
+  const state = new State({ catalogue: loadCatalogue(), settingsFile: join(flake, "unused.json") });
+  const sys = new SystemChanges({ state, flakeDir: flake, host: "tlonix", workDir: join(flake, ".w"), systemFile: "tlonix.json" });
+  sys.describePackage = async (a) => ({ name: a === "zoom-us" ? "zoom" : a, free: false });
+  const remove = async (value) => {
+    const p = await sys.propose({ kind: "remove", value });
+    return { ...JSON.parse(sys.get(p.id).after), sentence: p.sentence };
+  };
+  const steam = await remove("Steam");
+  assert.deepEqual([steam.packages, steam.unfree, steam.language], [["kdePackages.kdenlive", "vlc", "zoom-us"], ["obsidian", "zoom"], "de_CH.UTF-8"]);
+  assert.match(steam.sentence, /^Remove Steam\. The files you made with it stay/);
+  assert.deepEqual((await remove("zoom-us")).unfree, ["obsidian", "steam", "steam-unwrapped"]);
+  assert.deepEqual((await remove("kdenlive")).packages, ["steam", "vlc", "zoom-us"]);
+  await assert.rejects(() => remove("firefox"), /was not installed through Virgil/);
+  assert.match(readFileSync(join(flake, "tlonix.json"), "utf8"), /steam/, "nothing changes before the yes");
+});
+
 test("staged switch: root puts the file in place only if it is the one built and the original is unchanged", () => {
   const dir = mkdtempSync(join(tmpdir(), "guide-staged-"));
   const flake = join(dir, "etc-nixos");

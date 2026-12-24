@@ -90,10 +90,10 @@ export const TOOLS = [
   },
   {
     name: "propose_system_change",
-    description: "Propose a declarative, reversible system change: install any curated or nixpkgs app (kind install, value = nixpkgs attr or curated name, e.g. blender, obs-studio, kdePackages.kdenlive), switch default terminal (kind terminal, value = kitty-zellij | ghostty | alacritty | wezterm | konsole), set the time zone (kind timezone, value = e.g. Europe/Zurich), system language (kind language, value = e.g. de_CH.UTF-8) or battery charge limit (kind chargeLimit, value = e.g. 80), or let the computer find printers (kind printing, value = on | off). The window builds it first and asks the person to approve; nothing changes without them.",
+    description: "Propose a declarative, reversible system change: install any curated or nixpkgs app (kind install, value = nixpkgs attr or curated name, e.g. blender, obs-studio, kdePackages.kdenlive), remove a program that was installed through Virgil (kind remove, value = its name; the person's files stay; a web app is gone at once and can be added again), switch default terminal (kind terminal, value = kitty-zellij | ghostty | alacritty | wezterm | konsole), set the time zone (kind timezone, value = e.g. Europe/Zurich), system language (kind language, value = e.g. de_CH.UTF-8) or battery charge limit (kind chargeLimit, value = e.g. 80), or let the computer find printers (kind printing, value = on | off). The window builds it first and asks the person to approve; nothing changes without them.",
     inputSchema: {
       type: "object",
-      properties: { kind: { type: "string", enum: ["install", "timezone", "language", "chargeLimit", "printing", "terminal"] }, value: { type: "string" } },
+      properties: { kind: { type: "string", enum: ["install", "remove", "timezone", "language", "chargeLimit", "printing", "terminal"] }, value: { type: "string" } },
       required: ["kind", "value"],
       additionalProperties: false,
     },
@@ -352,6 +352,11 @@ export async function runTool(name, args, { state, system, catalogue, moods, scr
     case "undo":
       return await state.undoPending();
     case "propose_system_change": {
+      if (args.kind === "remove") {
+        // A web app is one file in the menu: taken out at once, as in the window.
+        const web = await doing?.unadd?.(String(args.value ?? ""));
+        if (web) return { removed: web.sentence, note: "Done at once. It can be added again." };
+      }
       const p = await system.propose({ kind: args.kind, value: args.value }, "model");
       system.build(p.id).catch(() => {});
       return { proposed: p.sentence, note: "The window is building it and will ask the person to approve." };

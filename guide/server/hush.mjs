@@ -38,9 +38,11 @@ export class Hush {
   volume = async (id) => Number(/Volume:\s*([\d.]+)/.exec(await this.run("wpctl", ["get-volume", String(id)]))?.[1]);
   set = (id, v) => this.run("wpctl", ["set-volume", String(id), v.toFixed(4)]);
 
+  /** May be called again while it is down: only what began to play since is turned down. */
   down() {
     return this.next(async () => {
-      const list = playing(await this.dump());
+      const already = (await readFile(this.file, "utf8").then(JSON.parse, () => null)) ?? [];
+      const list = playing(await this.dump())?.filter((n) => !already.some((a) => a.serial === n.serial));
       if (!list?.length) return;
       const was = [];
       for (const n of list) {
@@ -48,7 +50,7 @@ export class Hush {
         if (v > 0) was.push({ ...n, v, to: v * TO });
       }
       if (!was.length) return;
-      await writeFile(this.file, JSON.stringify(was), { mode: 0o600 });
+      await writeFile(this.file, JSON.stringify([...already, ...was]), { mode: 0o600 });
       await Promise.all(was.map((n) => this.set(n.id, n.to)));
     });
   }

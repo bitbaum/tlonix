@@ -5,7 +5,9 @@
 import { readFile } from "node:fs/promises";
 import { delimiter, join } from "node:path";
 import { haltWish, makeWish, openWish, playWish } from "../shared/play.mjs";
+import { webApp } from "./apps.mjs";
 import { findToOpen, launch, openThing } from "./open.mjs";
+import { addedWebApps, removeWebApp } from "./webapps.mjs";
 
 // What our own recordings have. Anything else is for a radio station.
 const OURS = /\b(calm|quiet|sad|sleep|focus|piano|classical|baroque|bach|chopin|debussy|satie|ambient|melanchol\w*|gentle|strings?|cello|violin|orchestra\w*|rainy?|night|relax\w*|peaceful|klangy|listening room|tlonix)\b/i;
@@ -30,6 +32,12 @@ export function makeDoing({ radio, start, dir, findRoom = room, sites = true }) 
     return r.takesWords ? { playing: "Klangy", said: words ? `I asked Klangy to play ${words}.` : "I asked Klangy for music for this hour." } : { opened: "Klangy", said: "Klangy is open. Press play there to start." };
   };
   const doing = {
+    /** Takes a web app out of the menu, or null when there is none of that name. */
+    async unadd(name) {
+      const wanted = name.trim().toLowerCase();
+      const id = (await addedWebApps(dir)).find((id) => [id, webApp(id)?.name.toLowerCase()].includes(wanted));
+      return id ? await removeWebApp(id, dir) : null;
+    },
     async play(words = "") {
       const what = String(words).trim().slice(0, 120);
       const r = await findRoom();

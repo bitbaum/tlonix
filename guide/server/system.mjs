@@ -166,6 +166,7 @@ export class SystemChanges {
     if (!this.flakeDir || !this.host) throw new Error("no flake is configured for system changes");
     let edit;
     if (kind === "install") edit = await this.proposeInstall(value);
+    else if (kind === "remove") edit = await this.proposeRemove(value);
     else if (kind === "timezone") edit = await this.proposeZone(value);
     else if (kind === "localModel") edit = await this.proposeLocalModel();
     else if (kind === "language") edit = await this.proposeLanguage(value);
@@ -215,6 +216,34 @@ export class SystemChanges {
     if (sys) return { value: attr, sentence, lines, commitMessage: `Install ${attr}`, path: sys.file, before: sys.text, after: JSON.stringify(next, null, 2) + "\n" };
     const path = this.state.settingsFile;
     return { value: attr, sentence, lines, commitMessage: `Install ${attr}`, path, before: await readOr(path, null), after: this.state.serialise(next) };
+  }
+
+  /** Only what was installed through Virgil: the rest belongs to the system or to its owner's own files. */
+  async proposeRemove(value) {
+    const sys = await this.systemSettings();
+    const current = sys ? sys.data : await this.state.readSettings();
+    const said = String(value ?? "").trim();
+    const named = CURATED_APPS.find((a) => a.name.toLowerCase() === said.toLowerCase())?.attr ?? resolveAppAttr(said);
+    const has = current.packages.filter((x) => x === named || x.split(".").at(-1).toLowerCase() === String(named).toLowerCase());
+    if (has.length !== 1) throw new Error(has.length ? `"${said}" could be ${has.join(" or ")}; say which` : `"${said}" was not installed through Virgil. Installed through him: ${current.packages.join(", ") || "nothing"}`);
+    const [attr] = has;
+    const known = CURATED_APPS.find((a) => a.attr === attr);
+    const packages = current.packages.filter((x) => x !== attr);
+    const next = { ...current, packages };
+    // The licence that was accepted for it goes with it, unless another one needs it.
+    const lets = known?.closed || [attr, (await this.describePackage(attr).catch(() => null))?.name];
+    const needed = new Set(packages.flatMap((x) => CURATED_APPS.find((a) => a.attr === x)?.closed || [x]));
+    const gone = (current.unfree || []).filter((x) => lets.includes(x) && !needed.has(x));
+    if (gone.length) next.unfree = current.unfree.filter((x) => !gone.includes(x));
+    const edit = {
+      value: attr,
+      sentence: `Remove ${known?.name || attr}. The files you made with it stay, and so do its own settings.`,
+      lines: [`-   "packages": "${attr}"`, ...gone.map((x) => `-   "unfree": "${x}"`)].join("\n"),
+      commitMessage: `Remove ${attr}`,
+    };
+    if (sys) return { ...edit, path: sys.file, before: sys.text, after: JSON.stringify(next, null, 2) + "\n" };
+    const path = this.state.settingsFile;
+    return { ...edit, path, before: await readOr(path, null), after: this.state.serialise(next) };
   }
 
   async proposeZone(value) {

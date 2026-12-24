@@ -50,7 +50,8 @@ import { fileURLToPath } from "node:url";
 import dbusPkg from "dbus-next";
 import { loadCatalogue, publicView, say } from "./catalogue.mjs";
 import { Hush } from "./hush.mjs";
-import { Line, linePicture } from "./line.mjs";
+import { Line, linePicture, SHORT } from "./line.mjs";
+import { isAside, SPOKEN } from "./talk.mjs";
 import { frontWindow } from "./kwin.mjs";
 import { asVirgil, call, hearSignal, sessionBus } from "./dbus.mjs";
 import { heldBySystem, HoldOrTap, keysNow, openKey, ours } from "./keys.mjs";
@@ -373,6 +374,7 @@ async function serve() {
   const picture = env.TLONIX_GUIDE_LINE ? linePicture(env.TLONIX_GUIDE_LINE, { cancel: () => line.cancel(), log }) : null;
   const hush = new Hush({ file: join(runtimeDir, "hush.json"), log });
   void hush.up();
+  const aloud = {}; // a conversation on the line: filled in below, where models are asked
   const line =
     picture &&
     new Line({
@@ -386,18 +388,21 @@ async function serve() {
         return { take, along: (words, { front }) => takes.along(words, { take, front }), drop: () => takes.drop(take) };
       },
       hear: (sound) => speech.hear(sound),
-      take: (words, { front, take }) => takeIn(words, { how: "spoken", front, take }),
+      take: (words, { front, take }) => takeIn(words, { how: "spoken", front, take, chat: line.talk ? aloud.chat() : undefined }),
       hand: async (words) => {
         said = words;
-        await toggle(true);
-        events.emit("said", {});
+        await toggle(true, visible ? shape : "popup");
+        if (words) events.emit("said", {});
       },
+      ask: (words) => aloud.ask(words),
+      quit: () => aloud.quit(),
+      talk: (on) => aloud.talk(on),
       log,
     });
   let onLine = false; // where the press went, so that letting go goes there too
   const speakKey = new HoldOrTap({
     press: () => {
-      onLine = Boolean(line && (line.rec || (speech.now && !visible)));
+      onLine = Boolean(line && (line.rec || line.talk || (speech.now && !visible)));
       if (onLine) line.press();
       else void listen(true).catch((e) => log(e.message));
     },
@@ -633,6 +638,132 @@ async function serve() {
         events.emit("models", provider.view());
       })
       .catch((e) => log(`model: ${e.message}`));
+  /**
+   * One wish answered by a model; `send` is told as it goes. Asked by the
+   * window (/api/ask) and by the line in a conversation, one at a time.
+   */
+  async function turn(wish, { attachments = [], chat, on, send = () => {}, spoken = "" }) {
+    turnBusy = true;
+    const t0 = Date.now();
+    try {
+      if (chat && chat !== heard.chat) {
+        if (heard.chat) provider.fresh();
+        heard.chat = chat;
+        heard.since = [];
+      }
+      heard.before = chat ? before(await chats.get(chat)) : "";
+      // "play some jazz", "open SoundCloud": done at once, no model needed.
+      const did = attachments.length ? null : await doing.atOnce(wish).catch((e) => void log(`at once: ${e.message}`));
+      if (did) {
+        send("tool", { name: did.tool });
+        send("done", { ok: true, text: did.text, ms: Date.now() - t0 });
+        log(`done at once in ${Date.now() - t0} ms`);
+        heard.since.push({ role: "user", content: wish }, { role: "assistant", content: did.text });
+        await remember(chat, wish, did.text, attachments);
+        return { ok: true, text: did.text, changed: true };
+      }
+      // A mood, or "a bit more/less" of the one being tried: no model needed.
+      const more = /^\s*(?:(?:a\s+)?(?:bit|little|tad|touch)\s+|slightly\s+)?(more|less)(?:\s+please)?\s*[.!]*\s*$/i.exec(wish);
+      const sh = match(catalogue.settings, wish, { limit: 3 });
+      const mh = matchMoods(moods.list, wish);
+      if (!attachments.length && !asks(wish) && ((more && state.mood) || confidentMood(mh, sh))) {
+        const id = more && state.mood ? state.mood.id : mh[0].mood.id;
+        const level = more && state.mood ? state.mood.level + (more[1].toLowerCase() === "more" ? LEVEL_STEP : -LEVEL_STEP) : 1;
+        const card = await applyMood(state, moods, id, level);
+        const ms = Date.now() - t0;
+        log(`mood ${id} at ${card.mood?.level.toFixed(2)} in ${ms} ms`);
+        const how = card.mood.level < 1 ? " (a bit less)" : card.mood.level > 1 ? " (a bit more)" : "";
+        const line = `${card.mood.name}: ${card.mood.say}${how}.`;
+        send("done", { ok: true, text: line, provider: "moods", firstTool: ms, ms });
+        heard.since.push({ role: "user", content: wish }, { role: "assistant", content: line });
+        await remember(chat, wish, line, attachments);
+        return { ok: true, text: line, changed: true };
+      }
+      // What this turn changed, from the state itself: whatever tool or mood did it.
+      const was = new Map([...state.pending].map(([id, p]) => [id, p.value]));
+      const looked = new Map(); // the apps he found, whichever words he looked with
+      const where = cleanWhere(catalogue, on);
+      const beside = spoken + (where ? await besideWords(catalogue, where, { read: values, health: () => computer().then(healthWords) }) : "");
+      // Asked from a page, a question changes nothing: the names of networks,
+      // devices and pictures stay here.
+      namesStay = Boolean(where) && asks(wish);
+      const r = await provider.ask(
+        wish,
+        (ev) => {
+          if (ev.type === "tool" && /search_apps$/.test(ev.name))
+            for (const a of withChoices(searchApps(ev.input?.query || "", { category: ev.input?.category || "", limit: 6 }), 6)) looked.set(a.attr || a.id, a);
+          send(ev.type, ev);
+        },
+        attachments,
+        beside,
+      );
+      log(`model turn: first token ${r.firstToken ?? "-"} ms, total ${Date.now() - t0} ms`);
+      const changes = [...state.pending]
+        .filter(([id, p]) => !was.has(id) || was.get(id) !== p.value)
+        .map(([id, p]) => ({ setting: catalogue.byId.get(id), from: p.before, to: p.value }));
+      // A mood the model chose is named, as when it is typed.
+      const honest = honestReply(r.text || (state.mood && changes.length ? `${state.mood.name}: ${state.mood.say}.` : ""), changes);
+      for (const d of honest.dropped) log(`reply corrected (${d.why}): ${d.sentence}`);
+      const apps = looked.size ? await marked(choicesUnder(honest.text, [...looked.values()])) : [];
+      send("done", { ...r, text: honest.text, corrected: honest.dropped.length, ...(looked.size ? { apps } : {}) });
+      if (r.ok && !(spoken && isAside(honest.text))) await remember(chat, wish, honest.text, attachments);
+      if (r.provider) log(`answered by ${r.provider}${r.firstTool != null ? `, first change at ${r.firstTool} ms` : ""}`);
+      return { ok: r.ok, stopped: r.stopped, error: r.error, provider: r.provider, text: honest.text, changed: changes.length > 0, apps };
+    } catch (e) {
+      send("error", { message: e.message });
+      return { ok: false, error: e.message };
+    } finally {
+      turnBusy = false;
+      namesStay = false;
+    }
+  }
+
+  // ── a conversation on the line ──
+  // The same conversation the window would have: it is kept with the others
+  // and can be opened there. A new one begins ten minutes after the last.
+  const TALK_AGAIN = 10 * 60_000;
+  let talkChat = null;
+  let talkEnded = 0;
+  let toOpen = null; // a conversation the window should show, until it has seen it
+  Object.assign(aloud, {
+    talk(on) {
+      if (!on) return void (talkEnded = Date.now());
+      provider.warm();
+      if (!talkChat || Date.now() - talkEnded > TALK_AGAIN) talkChat = `s${randomBytes(9).toString("hex")}`;
+    },
+    chat: () => talkChat,
+    quit: () => provider.stop(),
+    async ask(words) {
+      if (turnBusy) return { text: "I am still answering in the window. Say that again in a moment." };
+      let waits = false; // a change that needs a yes
+      const seen = (p) => (waits ||= ["proposed", "building", "built"].includes(p.status));
+      events.on("system", seen);
+      const r = await turn(words, { chat: talkChat, spoken: SPOKEN }).finally(() => events.off("system", seen));
+      if (r.stopped) return { text: "" };
+      if (r.provider === "none") {
+        await aloud.show();
+        return { text: "For that I need an AI. The window shows which ones there are." };
+      }
+      if (!r.ok) return { text: `The AI did not answer. ${String(r.error || "").slice(0, 160)}`.trim() };
+      if (isAside(r.text)) return { aside: true };
+      // Without a window there is no Keep button: what was changed stays, and
+      // "undo" takes it back. A screen change still waits for its own yes.
+      if (state.pending.size && !visible) await state.keep().catch((e) => log(`keep: ${e.message}`));
+      if (r.apps?.length || waits || r.text.length > SHORT || state.confirming.size) await aloud.show(r.apps);
+      return { text: r.text || "Done.", changed: r.changed };
+    },
+    async show(apps = []) {
+      toOpen = { id: talkChat, apps };
+      await toggle(true, visible ? shape : "app");
+      events.emit("chat", {});
+    },
+    /** The window asks which conversation it should show, once. */
+    opened() {
+      const now = toOpen ?? { id: null, apps: [] };
+      toOpen = null;
+      return now;
+    },
+  });
   const routes = {
     "GET /api/catalogue": async () => ({
       groups: catalogue.groups,
@@ -736,6 +867,8 @@ async function serve() {
       said = "";
       return { text };
     },
+    // A conversation that was held aloud, and has something to look at.
+    "POST /api/chat/shown": () => aloud.opened(),
     // The quick window's "open as a window" button.
     "POST /api/window": async () => toggle(true, "app"),
     "POST /api/hide": () => {
@@ -777,79 +910,8 @@ async function serve() {
       const attachments = cleanAttachments(raw);
       if (typeof text !== "string" || (!text.trim() && !attachments.length) || text.length > 2000) return { error: "say something (up to 2000 characters)" };
       if (turnBusy) return { error: "still answering the last one" };
-      turnBusy = true;
-      const send = sse(res);
-      const t0 = Date.now();
-      try {
-        const wish = text.trim() || "Look at what I attached.";
-        if (chat && chat !== heard.chat) {
-          if (heard.chat) provider.fresh();
-          heard.chat = chat;
-          heard.since = [];
-        }
-        heard.before = chat ? before(await chats.get(chat)) : "";
-        // "play some jazz", "open SoundCloud": done at once, no model needed.
-        const did = attachments.length ? null : await doing.atOnce(wish).catch((e) => void log(`at once: ${e.message}`));
-        if (did) {
-          send("tool", { name: did.tool });
-          send("done", { ok: true, text: did.text, ms: Date.now() - t0 });
-          log(`done at once in ${Date.now() - t0} ms`);
-          heard.since.push({ role: "user", content: wish }, { role: "assistant", content: did.text });
-          await remember(chat, wish, did.text, attachments);
-          return;
-        }
-        // A mood, or "a bit more/less" of the one being tried: no model needed.
-        const more = /^\s*(?:(?:a\s+)?(?:bit|little|tad|touch)\s+|slightly\s+)?(more|less)(?:\s+please)?\s*[.!]*\s*$/i.exec(wish);
-        const sh = match(catalogue.settings, wish, { limit: 3 });
-        const mh = matchMoods(moods.list, wish);
-        if (!attachments.length && !asks(wish) && ((more && state.mood) || confidentMood(mh, sh))) {
-          const id = more && state.mood ? state.mood.id : mh[0].mood.id;
-          const level = more && state.mood ? state.mood.level + (more[1].toLowerCase() === "more" ? LEVEL_STEP : -LEVEL_STEP) : 1;
-          const card = await applyMood(state, moods, id, level);
-          const ms = Date.now() - t0;
-          log(`mood ${id} at ${card.mood?.level.toFixed(2)} in ${ms} ms`);
-          const how = card.mood.level < 1 ? " (a bit less)" : card.mood.level > 1 ? " (a bit more)" : "";
-          const line = `${card.mood.name}: ${card.mood.say}${how}.`;
-          send("done", { ok: true, text: line, provider: "moods", firstTool: ms, ms });
-          heard.since.push({ role: "user", content: wish }, { role: "assistant", content: line });
-          await remember(chat, wish, line, attachments);
-          return;
-        }
-        // What this turn changed, from the state itself: whatever tool or mood did it.
-        const was = new Map([...state.pending].map(([id, p]) => [id, p.value]));
-        const looked = new Map(); // the apps he found, whichever words he looked with
-        const where = cleanWhere(catalogue, on);
-        const beside = where ? await besideWords(catalogue, where, { read: values, health: () => computer().then(healthWords) }) : "";
-        // Asked from a page, a question changes nothing: the names of networks,
-        // devices and pictures stay here.
-        namesStay = Boolean(where) && asks(wish);
-        const r = await provider.ask(
-          wish,
-          (ev) => {
-            if (ev.type === "tool" && /search_apps$/.test(ev.name))
-              for (const a of withChoices(searchApps(ev.input?.query || "", { category: ev.input?.category || "", limit: 6 }), 6)) looked.set(a.attr || a.id, a);
-            send(ev.type, ev);
-          },
-          attachments,
-          beside,
-        );
-        log(`model turn: first token ${r.firstToken ?? "-"} ms, total ${Date.now() - t0} ms`);
-        const changes = [...state.pending]
-          .filter(([id, p]) => !was.has(id) || was.get(id) !== p.value)
-          .map(([id, p]) => ({ setting: catalogue.byId.get(id), from: p.before, to: p.value }));
-        // A mood the model chose is named, as when it is typed.
-        const honest = honestReply(r.text || (state.mood && changes.length ? `${state.mood.name}: ${state.mood.say}.` : ""), changes);
-        for (const d of honest.dropped) log(`reply corrected (${d.why}): ${d.sentence}`);
-        send("done", { ...r, text: honest.text, corrected: honest.dropped.length, ...(looked.size ? { apps: await marked(choicesUnder(honest.text, [...looked.values()])) } : {}) });
-        if (r.ok) await remember(chat, wish, honest.text, attachments);
-        if (r.provider) log(`answered by ${r.provider}${r.firstTool != null ? `, first change at ${r.firstTool} ms` : ""}`);
-      } catch (e) {
-        send("error", { message: e.message });
-      } finally {
-        turnBusy = false;
-        namesStay = false;
-        res.end();
-      }
+      await turn(text.trim() || "Look at what I attached.", { attachments, chat, on, send: sse(res) });
+      res.end();
     },
     // Which model answers, and the person's own key.
     "GET /api/models": () => provider.view(),
@@ -961,12 +1023,13 @@ async function serve() {
     "POST /api/system/cancel": async (req) => system.cancel(String((await readJson(req)).id)),
     "GET /api/events": (req, res) => {
       const send = sse(res);
-      const fns = ["pending", "recent", "system", "values", "looked", "show", "playing", "speech", "thinking", "models", "said", "listen", "released", "tapped"].map((ev) => {
+      const fns = ["pending", "recent", "system", "values", "looked", "show", "playing", "speech", "thinking", "models", "said", "chat", "listen", "released", "tapped"].map((ev) => {
         const fn = (data) => send(ev, data);
         events.on(ev, fn);
         return [ev, fn];
       });
       if (said) send("said", {});
+      if (toOpen) send("chat", {});
       if (listenWanted) send("listen", {});
       const ping = setInterval(() => res.write(": ping\n\n"), 20000);
       req.on("close", () => {

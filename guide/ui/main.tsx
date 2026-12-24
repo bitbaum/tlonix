@@ -173,6 +173,7 @@ function App() {
   const [aside, setAside] = useState(false);
   // This conversation, and the ones before it (kept by the service, on this computer).
   const chatId = useRef(newId("c"));
+  const openTalk = useRef<(id: string, apps: App[]) => void>(() => {}); // a conversation held aloud, to be seen here
   const [chats, setChats] = useState<{ list: ConversationSummary[]; state: "loading" | "ready" | "error" }>({ list: [], state: "loading" });
   const [playing, setPlaying] = useState<Playing>({ playing: false });
   const [models, setModels] = useState<Models | null>(null);
@@ -422,6 +423,10 @@ function App() {
             else if (ev === "said")
               api<{ text: string }>("/api/said", {})
                 .then((r) => r.text && setSaid(r.text))
+                .catch(() => {});
+            else if (ev === "chat")
+              api<{ id: string | null; apps: App[] }>("/api/chat/shown", {})
+                .then((r) => r.id && openTalk.current(r.id, r.apps))
                 .catch(() => {});
             else if (ev === "recent") loadRecent();
             else if (ev === "system") {
@@ -681,6 +686,11 @@ function App() {
       setNote((e as Error).message);
     }
   };
+  openTalk.current = async (id, apps) => {
+    if (id === chatId.current) chatId.current = ""; // read again: more was said since
+    await openChat(id);
+    setAppChoices(apps);
+  };
   // Shown at once; the list the service has is read again after.
   const changeChat = (path: string, body: { id: string; title?: string }) =>
     api(path, body)
@@ -845,6 +855,11 @@ function App() {
     setPanel(null);
     propose("install", attr);
   };
+  const removeApp = (attr: string) => {
+    setQuery("");
+    setPanel(null);
+    propose("remove", attr);
+  };
   const webApp = async (id: string, remove: boolean) => {
     try {
       const r = await api<{ sentence: string }>("/api/webapp", { id, remove });
@@ -863,7 +878,7 @@ function App() {
     used();
     ask(`Tell me about ${app.name} before I choose: who makes it, what to watch out for, and what else would do the same.`);
   };
-  const appActions = { onGet: getApp, onWeb: webApp, onAsk: askAbout };
+  const appActions = { onGet: getApp, onRemove: removeApp, onWeb: webApp, onAsk: askAbout };
   const offer = !typing && !talking && !card.items.length && !open.length && !panel ? offers.find((o) => !sessionStorage.getItem(`offer:${o.id}`) && !localStorage.getItem(`offer:${o.id}`)) : undefined;
   const speaking = take.status !== "idle" || Boolean(take.problem);
   const quiet = !speaking && !typing && !talking && !card.items.length && !open.length && !panel && !note;
