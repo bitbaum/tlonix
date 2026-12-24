@@ -1,7 +1,7 @@
 # Every claim has a command that checks it. These are the commands:
 #
 #   nix flake check                                 all of them, for this machine's kind
-#   nix build .#checks.x86_64-linux.desktop -L      one of them, with its log
+#   nix build .#checks.x86_64-linux.desktop-look -L      one of them, with its log
 #
 # `desktop` and `becomes` boot a virtual machine and need KVM; they are
 # defined for x86_64-linux only, where they are run on every change.
@@ -1086,20 +1086,28 @@ in
     '';
 }
 // lib.optionalAttrs (system == "x86_64-linux") {
-  # `desktop.run` goes through every part and keeps the pictures, also of what
-  # went wrong; this is the judgement on it.
-  desktop =
+  # `desktop-hand.run` and `desktop-look.run` go through every part and keep the
+  # pictures, also of what went wrong; these are the judgements on them.
+}
+// lib.optionalAttrs (system == "x86_64-linux") (
+  lib.genAttrs' [ "hand" "look" ] (
+    part:
     let
-      run = pkgs.testers.runNixOSTest (import ./desktop.nix { inherit module packages; });
+      run = pkgs.testers.runNixOSTest (import ./desktop.nix { inherit module packages part; });
     in
-    pkgs.runCommand "tlonix-desktop-judged" { passthru = { inherit run; }; } ''
-      if [ -s ${run}/failed.txt ]; then
-        echo "These parts of the desktop test failed:"
-        cat ${run}/failed.txt
-        exit 1
-      fi
-      ln -s ${run} $out
-    '';
+    lib.nameValuePair "desktop-${part}" (
+      pkgs.runCommand "tlonix-desktop-${part}-judged" { passthru = { inherit run; }; } ''
+        if [ -s ${run}/failed.txt ]; then
+          echo "These parts of the desktop test failed:"
+          cat ${run}/failed.txt
+          exit 1
+        fi
+        ln -s ${run} $out
+      ''
+    )
+  )
+)
+// lib.optionalAttrs (system == "x86_64-linux") {
   printing = pkgs.testers.runNixOSTest (import ./printing.nix { inherit module; });
   # The `tlonix` command: it is installed with Tlonix and knows where the
   # machine's flake is; every level answers --help; status, generations, the

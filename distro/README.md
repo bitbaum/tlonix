@@ -1254,7 +1254,7 @@ nix build .#checks.x86_64-linux.travel && cat result/log   # result/*.png: the r
 nix build .#checks.x86_64-linux.preview          # result/*.png: the sky, drawn
 nix build .#checks.x86_64-linux.any-screen       # result/*/: login, launcher, notices, player, clock at every size
 nix build .#checks.x86_64-linux.words            # every sentence, in every language
-nix build .#checks.x86_64-linux.desktop -L       # boots a machine; result/*.png
+nix build .#checks.x86_64-linux.desktop-look -L  # boots a machine; result/*.png
 nix build .#checks.x86_64-linux.becomes -L       # a plain NixOS becomes Tlonix
 nix build .#iso                                  # the image: result/iso/*.iso
 nix build .#checks.x86_64-linux.installer && cat result
