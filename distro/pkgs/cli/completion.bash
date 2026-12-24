@@ -34,7 +34,8 @@ _tlonix() {
         ;;
       shell) words="plain comfort status --help" ;;
       help) words="@words@" ;;
-      status | generations | doctor) words="--help" ;;
+      doctor) words="--json --report --help" ;;
+      status | generations) words="--help" ;;
     esac
   fi
   mapfile -t COMPREPLY < <(compgen -W "$words" -- "$cur")

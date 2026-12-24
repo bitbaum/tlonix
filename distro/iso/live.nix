@@ -13,8 +13,10 @@
   self,
   nixpkgs,
   installer,
-  # A machine as the installer leaves it (installed.nix), evaluated.
+  # A machine as the installer leaves it (installed.nix), evaluated; and the
+  # same with the newest Linux, as it is left from the menu's second line.
   installed,
+  installedNewest,
   # The emblem and the logo, drawn (art.nix).
   art,
   ...
@@ -22,6 +24,43 @@
 
 let
   version = "0.2.0-preview";
+
+  # Everything such a machine is built from.
+  builtFrom =
+    machine:
+    [
+      # The machine, whole: every program on it is on the stick already.
+      machine.system.build.toplevel
+      # And what is put together anew for each computer, because it holds that
+      # computer's names and hardware: the system itself, its /etc, the first
+      # thing the kernel starts (which unlocks the disk), the kernel modules
+      # that go with it, and the languages you chose.
+      machine.system.build.toplevel.inputDerivation
+      machine.system.build.etc.inputDerivation
+      machine.system.build.initialRamdisk.inputDerivation
+      machine.system.build.modulesClosure.inputDerivation
+      machine.i18n.glibcLocales.inputDerivation
+      # The programs it offers, gathered in one place (the languages are among
+      # them, so this differs too).
+      machine.system.path.inputDerivation
+      # Two tools those steps use one level further down: the message bus's
+      # settings are put together with the first, folders of units with the
+      # second.
+      pkgs.libxslt.bin
+      pkgs.lndir
+    ]
+    # And every one of those programs by itself. One whose files all give way
+    # to another's leaves no trace in the finished machine, and yet the place
+    # is not put together without it: Plasma's own screenshot program, which
+    # ours stands in front of.
+    ++ lib.concatMap (
+      program:
+      map (part: program.${part}) (
+        lib.intersectLists (program.outputs or [ ]) (
+          (program.meta.outputsToInstall or [ "out" ]) ++ machine.environment.extraOutputsToInstall
+        )
+      )
+    ) machine.environment.systemPackages;
 in
 {
   imports = [ (modulesPath + "/installer/cd-dvd/installation-cd-graphical-base.nix") ];
@@ -50,6 +89,30 @@ in
   # the screen is the one an installed machine has (pkgs/start).
   isoImage.grubTheme = "${art}/start-menu";
   isoImage.efiSplashImage = "${art}/start-menu.png";
+
+  # Two more lines in that menu, for a computer the first one does not suit.
+  # NixOS's own "Options" stay below them.
+  specialisation = {
+    # (About 300 MB of the image: its kernel, modules and two first starts.)
+    # A computer younger than the Linux NixOS stays with for a year. The
+    # installer started from here writes the newest Linux into the machine it
+    # installs (NixOS's job reads the file below for that).
+    newest-linux.configuration = {
+      boot.kernelPackages = pkgs.linuxPackages_latest;
+      boot.supportedFilesystems.zfs = lib.mkForce false; # it follows later
+      environment.etc."nixos-generate-config.conf".text = ''
+        [Defaults]
+        Kernel=latest
+      '';
+      isoImage.appendToMenuLabel = lib.mkForce " (newest Linux, for a computer from this year)";
+    };
+    # The screen stays as the firmware left it and the processor draws: slow,
+    # and there is a picture. Only for trying and installing.
+    plain-graphics.configuration = {
+      boot.kernelParams = [ "nomodeset" ];
+      isoImage.appendToMenuLabel = lib.mkForce " (plain graphics, if the screen stayed black)";
+    };
+  };
 
   # The image is laid out as NixOS lays its own out, which is what makes it
   # start from a USB stick: without the part for older computers (BIOS) it
@@ -145,37 +208,9 @@ in
   system.extraDependencies = [
     nixpkgs.outPath
     self.outPath
-
-    # Such a machine, whole: every program on it is on the stick already.
-    installed.system.build.toplevel
-    # And what is put together anew for each computer, because it holds that
-    # computer's names and hardware: the system itself, its /etc, the first
-    # thing the kernel starts (which unlocks the disk), the kernel modules
-    # that go with it, and the languages you chose.
-    installed.system.build.toplevel.inputDerivation
-    installed.system.build.etc.inputDerivation
-    installed.system.build.initialRamdisk.inputDerivation
-    installed.system.build.modulesClosure.inputDerivation
-    installed.i18n.glibcLocales.inputDerivation
-    # The programs it offers, gathered in one place (the languages are among
-    # them, so this differs too).
-    installed.system.path.inputDerivation
-    # Two tools those steps use one level further down: the message bus's
-    # settings are put together with the first, folders of units with the
-    # second.
-    pkgs.libxslt.bin
-    pkgs.lndir
   ]
-  # And every one of those programs by itself. One whose files all give way
-  # to another's leaves no trace in the finished machine, and yet the place
-  # is not put together without it: Plasma's own screenshot program, which
-  # ours stands in front of.
-  ++ lib.concatMap (
-    program:
-    map (part: program.${part}) (
-      lib.intersectLists (program.outputs or [ ]) (
-        (program.meta.outputsToInstall or [ "out" ]) ++ installed.environment.extraOutputsToInstall
-      )
-    )
-  ) installed.environment.systemPackages;
+  ++ lib.concatMap builtFrom [
+    installed
+    installedNewest
+  ];
 }

@@ -1133,6 +1133,8 @@ in
         # Linux Vendor Firmware Service once a day). Tlonix leaves both off
         # until the configuration says otherwise, in one line each:
         #   services.fwupd.enable = true;      services.geoclue2.enable = true;
+        # (tlonix.firmware.enable, in machine.nix, is the updater without its
+        # daily look.)
         # (900: stronger than Plasma's default, weaker than your own line.)
         services.geoclue2.enable = lib.mkOverride 900 false;
         services.fwupd.enable = lib.mkOverride 900 false;

@@ -17,6 +17,7 @@
   git,
   findutils,
   hwdata,
+  libfprint,
   restic,
   runCommand,
   util-linux,
@@ -40,6 +41,17 @@ let
     $out/bin/restic version
   '';
 
+  # Every fingerprint reader the library knows, "vendor:product yes|no": what it
+  # can use, and what it knows it cannot. (Read when this is built; only the
+  # list comes along, not the library.)
+  fingerprints = runCommand "fingerprint-readers" { } ''
+    awk '/^#/ { can = /Supported by/ ? "yes" : /unsupported/ ? "no" : can }
+      match($0, /^usb:v[0-9A-F]{4}p[0-9A-F]{4}/) { print tolower(substr($0, 6, 4) ":" substr($0, 11, 4)), can }' \
+      ${libfprint}/lib/udev/hwdb.d/*-libfprint-*.hwdb > $out
+    test "$(grep -c ' yes$' $out)" -gt 100
+    test "$(grep -c ' no$' $out)" -gt 10
+  '';
+
   command = writeShellApplication {
     name = "tlonix";
     runtimeInputs = [
@@ -54,6 +66,7 @@ let
     ];
     # The names of graphics cards, for `tlonix doctor`.
     runtimeEnv.TLONIX_PCI_IDS = "${hwdata}/share/hwdata/pci.ids";
+    runtimeEnv.TLONIX_FINGERPRINT_IDS = "${fingerprints}";
     # shellcheck runs on the script as part of the build.
     text =
       builtins.replaceStrings
@@ -61,6 +74,7 @@ let
           "# include env.sh\n"
           "# include git.sh\n"
           "# include backup.sh\n"
+          "# include hardware.sh\n"
           "@helpers@"
         ]
         [
@@ -94,6 +108,7 @@ let
             ]
             (builtins.readFile ./backup.sh)
           )
+          (builtins.readFile ./hardware.sh)
           helpers
         ]
         (builtins.readFile ./tlonix.sh);

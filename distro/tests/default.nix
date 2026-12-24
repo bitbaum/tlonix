@@ -1630,6 +1630,8 @@ in
         tlonix.guide.systemSettings = ./fixtures/tlonix-containers.json;
         tlonix.boards.enable = true;
       };
+      firmware = eval { tlonix.guide.systemSettings = ./fixtures/tlonix-firmware.json; };
+      has = name: c: lib.any (p: lib.getName p == name) c.environment.systemPackages;
       beside = eval {
         tlonix.containers.enable = true;
         virtualisation.docker.enable = true;
@@ -1671,7 +1673,27 @@ in
     # The locked screen takes a finger; sudo and the login do not.
     assert plain.services.fprintd.enable && plain.security.pam.services.kde-fingerprint.fprintAuth;
     assert !plain.security.pam.services.sudo.fprintAuth && !plain.security.pam.services.login.fprintAuth;
-    pkgs.runCommand "tlonix-machine-check" { } "touch $out";
+    # Firmware: after a yes the updater is there, and looks for nothing by
+    # itself; no app store comes with it. Your own line for fwupd stays yours.
+    assert !plain.services.fwupd.enable;
+    assert firmware.services.fwupd.enable && firmware.systemd.timers.fwupd-refresh.wantedBy == [ ];
+    assert whole firmware && !(has "discover" firmware);
+    assert !(eval { tlonix.firmware.enable = true; services.fwupd.enable = false; }).services.fwupd.enable;
+    # Sound has precedence; films are decoded by Intel's chips, and the full
+    # driver may stand beside the free one.
+    assert plain.security.rtkit.enable && !(eval { security.rtkit.enable = false; }).security.rtkit.enable;
+    assert lib.any (p: lib.getName p == "intel-media-driver") plain.hardware.graphics.extraPackages;
+    assert lib.all (p: p.meta.priority > lib.meta.defaultPriority) plain.hardware.graphics.extraPackages;
+    pkgs.runCommand "tlonix-machine-check" { } ''
+      # The updater asks the address the ledger names, and sends no report by itself.
+      remotes=${pkgs.fwupd}/etc/fwupd/remotes.d
+      grep -q '^MetadataURI=https://cdn.fwupd.org/' $remotes/lvfs.conf
+      grep -q '^ReportURI=https://fwupd.org/' $remotes/lvfs.conf
+      test "$(grep -hoE '^(Metadata|Firmware|Report)[A-Za-z]*URI[A-Za-z]*=https?://[^/]+' $(grep -l '^Enabled=true' $remotes/*.conf) | sed 's/^[^=]*=//' | sort -u | paste -sd' ')" = "https://cdn.fwupd.org https://fwupd.org"
+      if grep -qE '^Automatic[A-Za-z]*=true' $remotes/*.conf; then exit 1; fi
+      test -e ${pkgs.intel-media-driver-free}/lib/dri/iHD_drv_video.so
+      touch $out
+    '';
 
   weight = pkgs.testers.runNixOSTest (import ./weight.nix { inherit module; });
   updates = pkgs.testers.runNixOSTest (import ./updates.nix { inherit module; });

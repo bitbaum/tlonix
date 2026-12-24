@@ -31,14 +31,20 @@ let
 
   # A machine as the installer leaves it (installed.nix). The stick carries
   # it, and what its parts are built from (live.nix).
-  installed =
+  machine =
+    extra:
     (nixpkgs.lib.nixosSystem {
       inherit system;
       modules = [
         self.nixosModules.tlonix
         ./installed.nix
+        extra
       ];
     }).config;
+  installed = machine { };
+  # Installed from the menu's line with the newest Linux: this line is what
+  # NixOS's job adds to configuration.nix then.
+  installedNewest = machine { boot.kernelPackages = pkgs.linuxPackages_latest; };
 
   # The image as a NixOS system; `extra` is for the tests, which add the
   # test driver's back door and pack the stick faster.
@@ -52,6 +58,7 @@ let
           nixpkgs
           installer
           installed
+          installedNewest
           art
           ;
       };

@@ -30,6 +30,11 @@ The image is a preview, and this is what has and has not been done with it:
   looked at in pictures of the screen, and the test stops before the button
   that installs.
 
+- One way of installing has been tried: "Erase disk", which gives Tlonix the
+  whole disk. Beside Windows or another system, in place of one partition, or
+  by hand are the installer's own choices, and nobody has tried them with
+  Tlonix.
+
 Install it on a computer whose disk you can afford to lose, or try it without
 installing.
 
@@ -38,8 +43,8 @@ installing.
 - A computer with a 64-bit Intel or AMD processor that starts with UEFI. That
   is nearly every one made since about 2012. Installing on an older computer
   that starts with BIOS is untried: the stick starts there and says so.
-- Secure Boot switched off in the computer's firmware settings. See "Secure
-  Boot" below.
+- Secure Boot switched off in the computer's firmware settings. If Windows is
+  on this computer, read "Secure Boot" below before you change it.
 - A USB stick of 8 GB or more. Everything on it is erased.
 - To install: a disk with 20 GiB or more, and 3 GiB of memory. The installer
   checks both. The test machines have 6 GiB of memory while installing and 4
@@ -105,8 +110,25 @@ is does the same. We have tried none of them.
 Leave the stick in and restart. Most computers start from their own disk
 unless told otherwise: press the key the computer shows while starting (often
 F12, F9, Esc or F2) and choose the stick. A menu appears, and the first line
-starts Tlonix. If the computer refuses the stick, Secure Boot is probably
-still on.
+starts Tlonix.
+
+**If it does not start:**
+
+- _The stick is not in the list._ Switch the computer off, plug the stick into
+  another USB port and try again. If it is still missing, write it once more.
+- _It says "Security Violation", or Windows starts instead._ Secure Boot is
+  still on. See "Secure Boot" below, before you change it.
+- _The menu comes, then the screen stays black._ Start again and choose the
+  line that says "plain graphics": the processor draws the picture, slowly,
+  without the graphics card's own driver. It is for trying and installing.
+- _It starts, but Wi-Fi, sound or the touchpad is missing, on a computer from
+  this year._ Choose the line that says "newest Linux". What you install from
+  there keeps the newest Linux. The first line uses the one NixOS looks after
+  for longer.
+- _An installed Tlonix stops and asks for a passphrase._ That is the one you
+  chose for the disk, not your password.
+
+If your menu does not have those two lines, your image is older than they are.
 
 ### 5. Try it
 
@@ -122,6 +144,15 @@ Two things differ from an installed Tlonix:
   installed machine's sky follows it.
 - What you change is gone when you shut down.
 
+**What works on this computer?** Open a terminal and type `tlonix doctor`. Under
+"This computer" it says what it found (Wi-Fi, sound, graphics, camera,
+fingerprint reader, sleep and more) and what it could not find.
+`tlonix doctor --report` writes the same into a text file in your home folder,
+without serial numbers, addresses or names, and sends nothing. Read it, and if
+you like, put it into an [issue](https://github.com/bitbaum/tlonix/issues): it
+helps the next person with the same computer. (On the stick, copy the file
+somewhere else before you shut down.)
+
 ### 6. Install it
 
 Open "Install Tlonix", the one icon on the desktop. It asks five things, one page each, and
@@ -134,8 +165,12 @@ changes nothing before the last:
 4. **You**: your name, a name for the computer, and one password. The name
    you log in with and the computer's name are suggested from your name.
    There is no separate administrator account: you use your own password
-   for changes to the system.
-5. **The disk.** Choose "Erase disk" to give Tlonix the whole disk.
+   for changes to the system. If you tick "log in automatically", that
+   happens only on an encrypted disk, whose passphrase was asked just before.
+5. **The disk.** A page first says what has been tried. If it sees a disk
+   locked with BitLocker, it says so: Tlonix cannot be put beside a Windows on
+   it, and to keep that you stop there. Then choose "Erase disk" to give
+   Tlonix the whole disk; everything on it is deleted.
    "Encrypt system" is already ticked. Choose a passphrase and type it
    twice.
 
@@ -170,8 +205,16 @@ From there it is a Tlonix like any other, and the rest of this page applies:
 
 Secure Boot is a setting of the computer's firmware that only starts systems
 signed with a key it knows. The image and the installed system are not
-signed, so it has to be off, both to start the stick and afterwards. Signing
-the installed system with your own keys (the NixOS project for that is
+signed, so it has to be off, both to start the stick and afterwards.
+
+**If Windows is on this computer**, do one of these two things before you
+switch Secure Boot off: find your BitLocker recovery key (Windows usually
+keeps it in the Microsoft account of whoever set the computer up), or switch
+device encryption off in Windows and wait until it has finished. Otherwise
+Windows may ask for that key and not start without it. Switch Secure Boot on
+again before you start Windows.
+
+Signing the installed system with your own keys (the NixOS project for that is
 called lanzaboote) is planned and is not in this preview.
 
 ### Build the image yourself
@@ -488,8 +531,11 @@ Two things that a plain NixOS with Plasma switches on are left off by
 Tlonix, because they use the network without being asked each time: the
 location service (`services.geoclue2`) and the firmware updater
 (`services.fwupd`), which fetches a list of firmware once a day. If you want
-firmware updates from inside the system, add `services.fwupd.enable = true;`
-to your configuration.
+updates for the computer's own firmware, add `tlonix.firmware.enable = true;`
+to your configuration. Nothing is fetched by itself then either:
+`fwupdmgr refresh` asks `cdn.fwupd.org` for the list, `fwupdmgr get-updates`
+shows what there is for this computer, and `fwupdmgr update` installs it after
+your yes. Keep the charger plugged in for that.
 
 To check it:
 
@@ -507,8 +553,10 @@ third prints nothing.
 
 ## Who is allowed what
 
-Tlonix creates no user, adds nobody to any group and gives nobody new
-rights. In particular it does not make your account trusted by Nix, and it
+Tlonix creates no person's account, adds nobody to any group and gives nobody
+new rights. (One service, `rtkit`, runs under an account of its own: it lets
+the sound go first, so that it does not stutter when the computer is busy.) In
+particular it does not make your account trusted by Nix, and it
 does not switch Docker on. Either of those would make an ordinary account
 equal to root: a trusted user can have Nix run anything as root, and a
 member of the `docker` group can give a container the whole disk. A desktop
