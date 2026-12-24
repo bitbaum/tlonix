@@ -139,7 +139,7 @@ export const HEADER_SCREENS = [
  */
 export function siteScreens(root) {
   const site = join(root, "site");
-  const address = (dir, file) => `${dir}/${file === "index.html" ? "" : file}`;
+  const address = (dir, file) => (file === "index.html" ? dir || "/" : `${dir}/${file}`);
   const pages = readdirSync(site).filter((file) => file.endsWith(".html"));
   const languages = JSON.parse(readFileSync(join(site, "i18n", "locales.json"), "utf8"))
     .map((l) => l.code)
