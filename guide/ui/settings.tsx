@@ -246,9 +246,9 @@ export function Privacy({ models, speech, onPage }: { models: Models | null; spe
   const mind = models?.name ?? "none";
   const says =
     mind === "none" ? "Nowhere: no AI model is chosen."
-    : mind === "local" ? "They stay on this computer."
+    : mind === "local" ? "It stays on this computer."
     // The system's own local model has a stand-in when an online one was set up too.
-    : mind === "ollama" ? (models!.given.some((g) => g.kind !== "ollama") ? "They stay on this computer, unless its model fails: then to the online one it was set up with." : "They stay on this computer.")
+    : mind === "ollama" ? (models!.given.some((g) => g.kind !== "ollama") ? "It stays on this computer, unless its model fails: then to the online one it was set up with." : "It stays on this computer.")
     : models?.own ? `To ${models.vendors.find((v) => v.id === models.own!.vendor)?.label ?? models.own.vendor}, with your key.`
     : mind.startsWith("claude") ? "To Anthropic, through your Claude."
     : "To the online model this computer was set up with.";
@@ -274,7 +274,7 @@ export function Privacy({ models, speech, onPage }: { models: Models | null; spe
       </div>
       <Fact name="Weather" say="The place, rounded to about ten kilometres, goes to Open-Meteo: while the wallpaper shows, and when you open the clock. The switch below stops both." fix={null} />
       <Fact name="News" say="The clock reads the feeds you added to it, when you open it. There are none to begin with." fix={null} />
-      <Fact name="Music" say="Asked for music, Virgil looks up your word at radio-browser.info, and the station plays from its own address." fix={null} />
+      <Fact name="Music" say="Klangy fetches a recording from tlonix.com the first time it plays. For other music Virgil looks up your word at radio-browser.info, and the station plays from its own address." fix={null} />
       <Fact name="Printers" say="Looked for on your own network, and only once you allowed it." fix={null} />
       <Fact name="Models you fetch" say="They come once, from ollama.com; those that hear you from GitHub, Hugging Face and NixOS. What you ask them stays here." fix={null} />
       <Fact name="Updates" say="This computer asks GitHub and NixOS for new versions. Nothing about you goes with it." fix={null} />

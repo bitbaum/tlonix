@@ -379,7 +379,7 @@ const STATES = [
   { name: "37h-escape-closes-the-side-bar", app: { width: 640, height: 700 }, do: [click(".g-icon-button"), key("Escape")], wait: 400, hasNot: "New chat" },
   { name: "37i-asked-without-a-model", app: true, set: { model: "none", models: NOTHING }, do: [page("Settings"), door("Screens and sound"), click('[data-id="volume"] .g-ask')], wait: 700, has: "Virgil needs a model", sees: ".g-standing" },
   { name: "37j-nothing-to-connect", app: true, do: [page("Settings"), door("Connections")], wait: 700, has: "No Wi-Fi or Bluetooth was found" },
-  { name: "37k-privacy-with-a-model-here", app: true, set: { model: "local", models: { ...NOTHING, name: "local", pick: "local:able", choices: ["local:able"] } }, do: [page("Settings"), door("Privacy")], wait: 700, has: "They stay on this computer.", hasNot: "To the online model" },
+  { name: "37k-privacy-with-a-model-here", app: true, set: { model: "local", models: { ...NOTHING, name: "local", pick: "local:able", choices: ["local:able"] } }, do: [page("Settings"), door("Privacy")], wait: 700, has: "It stays on this computer.", hasNot: "To the online model" },
   { name: "33-quick-playing", do: [type("play some jazz"), enter], wait: 1500 },
   { name: "24-app-narrow", app: { width: 640, height: 700 }, do: [type("why is it slow?"), enter], wait: 1500 },
   // The quick window, once a conversation starts: where you type moves to the bottom.
