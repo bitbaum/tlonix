@@ -1509,7 +1509,7 @@ in
     # An app NixOS dropped does not stop the updates: it is left out, and named.
     assert lib.any (p: lib.getName p == "hello") file.environment.systemPackages;
     assert
-      lib.importJSON (pkgs.writeText "missing" file.environment.etc."tlonix/apps-missing.json".text) == [
+      builtins.fromJSON file.environment.etc."tlonix/apps-missing.json".text == [
         "no-longer-in-nixos"
         "python2Packages.gone"
       ];
