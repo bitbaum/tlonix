@@ -310,7 +310,9 @@ async function serve() {
   let pinned = false;
   let shooting = false;
   let openedAt = 0;
-  let said = ""; // what the launcher was told, until the window has fetched it
+  // What the launcher was told, or a file "Ask Virgil" was picked for, until the window has fetched it.
+  let said = { text: "", attachments: [] };
+  const bring = (text, attachments = []) => (said = { text, attachments });
   let shape = "popup"; // the window it was last opened as
   let listenWanted = false; // the speaking shortcut was pressed, until the window has seen it
   let tapped = false; // that press was a tap, not a hold
@@ -401,7 +403,7 @@ async function serve() {
       hear: (sound) => speech.hear(sound),
       take: (words, { front, take, over }) => takeIn(words, { how: "spoken", front, take, over, chat: line.talk ? aloud.chat() : undefined }),
       hand: async (words) => {
-        said = words;
+        bring(words);
         await toggle(true, visible ? shape : "popup");
         if (words) events.emit("said", {});
       },
@@ -426,7 +428,7 @@ async function serve() {
   /** A key of the list. One that cannot be done says why, never nothing. */
   async function key(id) {
     if (id === "sheet") {
-      said = "keys";
+      bring("keys");
       await toggle(true, visible ? shape : "popup");
       return void events.emit("said", {});
     }
@@ -1014,15 +1016,18 @@ async function serve() {
     // Something said outside the window (the launcher). The window fetches it
     // when it is ready, once: it may only just be starting.
     "POST /api/say": async (req) => {
-      said = String((await readJson(req)).text || "").trim().slice(0, 2000);
+      // Words are sent at once, files with them. Files alone wait in the
+      // window's field, for the person to write what they want to know.
+      const { text, attachments } = await readJson(req, 16 << 20);
+      const { text: words, attachments: files } = bring(String(text || "").trim().slice(0, 2000), cleanAttachments(attachments));
       const r = await toggle(true);
-      if (said) events.emit("said", {});
+      if (words || files.length) events.emit("said", {});
       return r;
     },
     "POST /api/said": () => {
-      const text = said;
-      said = "";
-      return { text };
+      const now = said;
+      bring("");
+      return now;
     },
     // A conversation that was held aloud, and has something to look at.
     "POST /api/chat/shown": () => aloud.opened(),

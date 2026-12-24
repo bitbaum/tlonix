@@ -9,6 +9,7 @@ import { createRoot } from "react-dom/client";
 import { ChatHistory, ChatMessage, ChatThread, Composer, DEFAULT_CHAT_APP_LABELS, DEFAULT_THREAD_LABELS, ModelChip, ThinkingRow, useDictation, type ChatMessageData, type ThinkingStep } from "@bitbaum/chatkit/react";
 import { newId, type ConversationSummary } from "@bitbaum/chatkit";
 import type { Attachment } from "@bitbaum/chatkit";
+import type { ComposerHandle } from "@bitbaum/chatkit/react";
 import "@bitbaum/chatkit/styles.css";
 import "./styles.css";
 import { OFF, ON, direction, match, normalise, typedNumber } from "../shared/match.mjs";
@@ -26,6 +27,13 @@ import { PlaceView } from "./place";
 import { Account, BEHIND, findPages, Privacy, SettingsArea, SettingsHome, SystemPages, ThisComputer, type Asked } from "./settings";
 import { Pages, Rail, RailButton, type Page } from "./rail";
 import type { AccountView, Area, AreaPage, Ask, DeskView, Draft, SystemPage, Models, Playing, Place, App, Card, CardItem, Mood, Offer, Option, Proposal, Recent, Setting, SpeechView, ThinkView, Value } from "./types";
+
+type Said = { text: string; attachments: Attachment[] };
+/** An attachment as the file the paperclip would have read. */
+const asFile = (a: Attachment) =>
+  a.kind === "image"
+    ? new File([Uint8Array.from(atob(a.dataBase64), (c) => c.charCodeAt(0))], a.name, { type: a.mimeType })
+    : new File([a.content], a.name, { type: "text/plain" });
 
 // Six Worlds a day, a different six tomorrow: the picker stays small however
 // many Worlds there are.
@@ -161,7 +169,8 @@ function App() {
   const [values, setValues] = useState<Record<string, Value>>({});
   const [options, setOptions] = useState<Record<string, Option[]>>({});
   const [query, setQuery] = useState("");
-  const [said, setSaid] = useState(""); // said in the launcher, on its way here
+  const [said, setSaid] = useState<Said | null>(null); // said in the launcher, or a file's "Ask Virgil", on its way here
+  const box = useRef<ComposerHandle>(null);
   const [card, setCard] = useState<Card>({ items: [], sentence: "" });
   const [recent, setRecent] = useState<Recent[]>([]);
   const [asks, setAsks] = useState<Record<string, Ask>>({}); // in the person's name, waiting for their yes
@@ -459,8 +468,8 @@ function App() {
             else if (ev === "tapped") setTapped(true);
             else if (ev === "show") showNow.current(String(data.id));
             else if (ev === "said")
-              api<{ text: string }>("/api/said", {})
-                .then((r) => r.text && setSaid(r.text))
+              api<Said>("/api/said", {})
+                .then((r) => (r.text || r.attachments.length) && setSaid(r))
                 .catch(() => {});
             else if (ev === "chat")
               api<{ id: string | null; apps: App[] }>("/api/chat/shown", {})
@@ -813,8 +822,18 @@ function App() {
   // Said in the launcher: the same as said here, once the settings are known.
   useEffect(() => {
     if (!said || !settings.length) return;
-    setSaid("");
-    onSend(said, [], "spoken", true);
+    const { text, attachments } = said;
+    // Files without a word wait in the field for the question. So do files that
+    // come while Virgil still answers: nothing of them is lost.
+    if (attachments.length && (!text || busy.current)) {
+      if (!box.current) return; // not drawn yet: at the next turn
+      setSaid(null);
+      box.current.addFiles(attachments.map(asFile));
+      if (text) setQuery((q) => q || text);
+      return box.current.focus();
+    }
+    setSaid(null);
+    onSend(text, attachments, "spoken", true);
   }, [said, settings, onSend]);
 
   // Speaking with the keys: one press listens, the next one is "I am done",
@@ -956,6 +975,7 @@ function App() {
 
   const composer = (
     <Composer
+      handleRef={box}
       value={query}
       onValueChange={setQuery}
       onSend={onSend}

@@ -41,11 +41,16 @@ test("the token is on no command line, and what needs it still gets it", { timeo
   const socketPath = join(run, "tlonix-guide", "guide.sock");
   await until("the service", () => existsSync(socketPath));
   const token = readFileSync(join(run, "tlonix-guide", "token"), "utf8").trim();
-  await new Promise((done, fail) => {
-    const req = request({ socketPath, path: "/api/toggle", method: "POST", headers: { host: "localhost", "content-type": "application/json", "x-guide-token": token } }, (res) => res.resume().on("end", done));
-    req.on("error", fail);
-    req.end(JSON.stringify({ open: true }));
-  });
+  const post = (path, body) =>
+    new Promise((done, fail) => {
+      const req = request({ socketPath, path, method: "POST", headers: { host: "localhost", "content-type": "application/json", "x-guide-token": token } }, (res) => {
+        let all = "";
+        res.on("data", (d) => (all += d)).on("end", () => done(all));
+      });
+      req.on("error", fail);
+      req.end(JSON.stringify(body));
+    });
+  await post("/api/toggle", { open: true });
   const called = async (file) => {
     await until(file, () => existsSync(`${file}.called`) && readFileSync(`${file}.called`, "utf8"));
     return JSON.parse(readFileSync(`${file}.called`, "utf8"));
@@ -56,4 +61,12 @@ test("the token is on no command line, and what needs it still gets it", { timeo
   assert.ok(w.url.endsWith(`#t=${token}`), "the window is told its address");
   const mcp = JSON.parse(c.argv[c.argv.indexOf("--mcp-config") + 1]).mcpServers.virgil;
   assert.equal(readFileSync(mcp.env.TLONIX_GUIDE_TOKEN_FILE, "utf8").trim(), token, "the tools find the token in its file");
+
+  // "Ask Virgil" on a file: the window fetches it once, and only what is well formed.
+  const file = { kind: "text", name: "rent.txt", content: "1480 francs" };
+  await post("/api/say", { attachments: [file, { kind: "program", name: "x" }] });
+  assert.deepEqual(JSON.parse(await post("/api/said", {})), { text: "", attachments: [file] });
+  assert.deepEqual(JSON.parse(await post("/api/said", {})), { text: "", attachments: [] });
+  await post("/api/say", { text: " what is the rent? ", attachments: [file] });
+  assert.deepEqual(JSON.parse(await post("/api/said", {})), { text: "what is the rent?", attachments: [file] });
 });

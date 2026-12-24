@@ -159,8 +159,14 @@ const routes = {
     const send = sse(res);
     listeners.add(send);
     if (scenario.draft) send("draft", scenario.draft);
+    if (scenario.said) send("said", {});
     if (press) send("listen", {}); // as the service does for a window that was only starting
     req.on("close", () => listeners.delete(send));
+  },
+  "POST /api/said": () => {
+    const now = scenario.said ?? { text: "", attachments: [] };
+    scenario.said = null;
+    return now;
   },
   "POST /api/preview": async (req) => (previews.push(await readJson(req)), {}),
   // The real reader over a computer that only writes down what it was told.
@@ -414,6 +420,9 @@ const STATES = [
   { name: "38b-account-signed-in", app: true, set: { account: { signedIn: true, name: "Anna" } }, do: [page("Settings"), door("Virgil and models")], wait: 700, has: "As Anna." },
   { name: "38c-in-your-name", app: true, set: { account: { signedIn: true, name: "Anna", asks: [ASK] } }, wait: 600, sees: ".g-proposal .g-primary", has: "Nothing is sent before your yes." },
   { name: "38d-in-your-name-small", set: { account: { signedIn: true, name: "Anna", asks: [ASK] } }, wait: 600, sees: ".g-proposal .g-primary", has: "Send work to a project" },
+  // "Ask Virgil" on a file in the file manager: alone it waits for the question, with words it is sent.
+  { name: "39c-a-file-waits", app: true, wait: 900, has: "rent-2027.txt", set: { said: { text: "", attachments: [{ kind: "text", name: "rent-2027.txt", content: "The rent rises to 1480 francs on 1 April 2027." }, { kind: "image", name: "world.png", mimeType: "image/png", dataBase64: WORLD.replace(/^data:[^,]*,/, "") }] } } },
+  { name: "39d-a-file-with-words", app: true, wait: 1500, has: "What changes", set: { said: { text: "What changes, and when?", attachments: [{ kind: "text", name: "rent-2027.txt", content: "The rent rises to 1480 francs on 1 April 2027." }] } } },
   { name: "39b-a-new-world", app: true, wait: 900, sees: ".g-desk img", has: "dusk, noon, night, snow", set: { draft: { id: "my-the-winter-light", name: "The winter light", png: WORLD } } },
   { name: "39a-his-desktop", app: true, set: { desk: { on: true, png: DESK }, account: { asks: [TYPES] } }, wait: 600, sees: ".g-desk img", has: "may he type this there, and send it?" },
   { name: "37k-privacy-with-a-model-here", app: true, set: { model: "local", models: { ...NOTHING, name: "local", pick: "local:able", choices: ["local:able"] } }, do: [page("Settings"), door("Privacy")], wait: 700, has: "It stays on this computer.", hasNot: "To the online model" },
