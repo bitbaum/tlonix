@@ -32,7 +32,7 @@
 
 set -uo pipefail
 
-version="0.2.0-preview"
+version="0.3.0-preview"
 profile="${TLONIX_PROFILE:-/nix/var/nix/profiles/system}"
 current="${TLONIX_CURRENT_SYSTEM:-/run/current-system}"
 booted="${TLONIX_BOOTED_SYSTEM:-/run/booted-system}"

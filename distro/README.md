@@ -230,10 +230,17 @@ that has none of it, from the binary cache's own numbers
 
 ## The image
 
-`nix build .#iso` gives one file, `result/iso/tlonix-0.2.0-preview-x86_64.iso`,
+`nix build .#iso` gives one file, `result/iso/tlonix-0.3.0-preview-x86_64.iso`,
 of about 4.4 GiB (the `image` job prints its size and checksum).
 The page for somebody using it is [`docs/install.md`](../docs/install.md);
 this is how it is made.
+
+A new image for people: (1) a new version in `iso/live.nix`, `iso/installer`
+and `pkgs/cli/tlonix.sh`; (2) once that is in main, `gh workflow run
+release-iso.yml -f tag=v<version>`, only with the owner's yes; (3) the links,
+the checksum and the sizes on the website, in `docs/install.md` and in
+`try/image.go`. Step 3 starts the image from its public address on a real
+Windows before the website offers it. The image before stays where it is.
 
 **The system on the stick** (`iso/live.nix`) is NixOS's graphical
 installation image without a desktop of its own, plus `tlonix.enable = true`.

@@ -365,7 +365,7 @@ in
           # Two more lines, in plain words, for a computer the first does not suit.
           choices = stick.succeed("sed -n \"s/^ *menuentry '\\(Tlonix[^']*\\)'.*/\\1/p\" /iso/EFI/BOOT/grub.cfg").splitlines()
           assert [c.split("(")[1] for c in choices[:3]] == [
-              "0.2.0-preview: try it, or install it)",
+              "0.3.0-preview: try it, or install it)",
               "newest Linux, for a computer from this year)",
               "plain graphics, if the screen stayed black)",
           ], choices

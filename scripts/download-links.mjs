@@ -1,7 +1,8 @@
 // Every place that links the one-file image (site pages, the install guide,
-// docs/install.md) must name the same address, so a release cannot ship with
-// one page still pointing at the last version. `node scripts/download-links.mjs <tag>`
-// also fails unless that address is for <tag>; release-iso runs it first.
+// docs/install.md) must name the same address, so no page still points at the
+// last version. `node scripts/download-links.mjs --new <tag>` also fails when
+// that address is <tag>'s: release-iso would write over the image people are
+// downloading, and the checksum on the page would be another one's.
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 
@@ -27,7 +28,7 @@ export function downloadLinks(root = ".") {
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
-  const tag = process.argv[2];
+  const tag = process.argv[2] === "--new" ? process.argv[3] : undefined;
   const links = downloadLinks();
   const urls = [...new Set(links.map((l) => l.url))];
   if (links.length === 0) throw new Error("no download link found in site/ or docs/install.md");
@@ -35,10 +36,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     console.error(links.map((l) => `${l.file}: ${l.url}`).join("\n"));
     throw new Error(`download links disagree: ${urls.length} different addresses`);
   }
-  if (tag && links[0].tag !== tag) {
-    throw new Error(
-      `the site downloads ${links[0].tag}, but this release is ${tag}: update the links first`,
-    );
-  }
+  if (links[0].tag === tag)
+    throw new Error(`the site offers ${tag}: give the new image a new version (distro/iso/live.nix)`);
   console.log(`${links.length} download links, all ${urls[0]}`);
 }

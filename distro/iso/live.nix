@@ -23,7 +23,7 @@
 }:
 
 let
-  version = "0.2.0-preview";
+  version = "0.3.0-preview";
 
   # Everything such a machine is built from.
   builtFrom =
@@ -81,7 +81,7 @@ in
   # ── The file ────────────────────────────────────────────────────────────
   image.baseName = lib.mkForce "tlonix-${version}-x86_64";
   isoImage.volumeID = "tlonix-${version}";
-  # The menu reads: Tlonix <the NixOS it is built from> (0.2.0-preview: …).
+  # The menu reads: Tlonix <the NixOS it is built from> (0.3.0-preview: …).
   isoImage.appendToMenuLabel = " (${version}: try it, or install it)";
   # The menu the stick starts with is ours: the night's ground, the emblem
   # and the logo, the choices in gold and grey (art.nix). The same ground
