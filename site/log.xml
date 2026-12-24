@@ -8,6 +8,15 @@
   <updated>2026-12-24T09:00:00Z</updated>
   <author><name>Tlonix</name><uri>https://tlonix.com/</uri></author>
   <entry>
+    <title>Your computers on your account, and your setup on the next one</title>
+    <link rel="alternate" type="text/html" href="https://tlonix.com/log.html#your-computers"/>
+    <id>https://tlonix.com/log.html#your-computers</id>
+    <published>2026-12-24T12:00:00Z</published>
+    <updated>2026-12-24T12:00:00Z</updated>
+    <content type="html">&lt;p&gt;Type &lt;code&gt;tlonix account link&lt;/code&gt;, and the code it shows on tlonix.com, and your account says which version that computer runs and how its updates are going. Nothing is sent before you link it, you see what is sent, and you can unlink it at any time. Nobody needs an account for Tlonix.&lt;/p&gt;
+        &lt;p&gt;&lt;code&gt;tlonix setup save&lt;/code&gt; puts the apps you added with Virgil, your look and the keys you changed into one small file you can read. Another Tlonix computer takes them over from it, after showing you what would change. On your account it is kept encrypted, and only your phrase opens it.&lt;/p&gt;</content>
+  </entry>
+  <entry>
     <title>Every project gets its own tools, and coding helpers know this computer</title>
     <link rel="alternate" type="text/html" href="https://tlonix.com/log.html#projects-and-helpers"/>
     <id>https://tlonix.com/log.html#projects-and-helpers</id>
