@@ -21,6 +21,18 @@ jobs:
   verify:
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    # Only for the browser step: verify runs without a database, and must.
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: app
+          POSTGRES_PASSWORD: app
+          POSTGRES_DB: app_screens
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U app -d app_screens"
+          --health-interval 5s --health-timeout 5s --health-retries 10
     steps:
       - uses: actions/checkout@v7
 
@@ -48,8 +60,12 @@ jobs:
         run: pnpm run verify
 
       # The one thing verify cannot see: a page of the site opening the Ask
-      # panel and getting an answer through it, in Chrome, at phone width.
-      - name: The chat, in a real browser
+      # panel and getting an answer through it, in Chrome, at phone width. Then
+      # every page from 280 to 3440 pixels wide, with the portal off and on
+      # (scripts/any-screen.mjs makes and drops its own database).
+      - name: The chat, and every page on every screen, in a real browser
+        env:
+          DATABASE_URL: postgres://app:app@localhost:5432/app_screens
         run: pnpm run check:browser
 
       - name: Keep the screenshots
