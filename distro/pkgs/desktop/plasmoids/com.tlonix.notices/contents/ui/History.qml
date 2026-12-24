@@ -15,24 +15,16 @@ FocusScope {
     signal quietFor(real hours)
     signal leave()
 
-    Layout.preferredWidth: 420
-    Layout.preferredHeight: 480
-    Layout.minimumWidth: 340
-    Layout.minimumHeight: 260
+    Layout.preferredWidth: Math.min(brand.px(420), Screen.width - 48)
+    Layout.preferredHeight: Math.min(brand.px(480), Screen.height * 0.7)
+    Layout.minimumWidth: Math.min(brand.px(340), Screen.width - 48)
+    Layout.minimumHeight: Math.min(brand.px(260), Screen.height * 0.5)
     Brand { id: brand }
 
-    component Word: Text {
-        id: word
-        signal clicked()
-        property bool lit: false
+    component Word: Quiet {
         readonly property Brand look: Brand {}
-        color: lit ? look.accent : wordArea.containsMouse ? look.ink : look.inkSoft
-        font.family: look.sans
-        font.pixelSize: 13
-        Accessible.role: Accessible.Button
-        Accessible.name: text
-        Accessible.onPressAction: clicked()
-        MouseArea { id: wordArea; anchors.fill: parent; anchors.margins: -7; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: word.clicked() }
+        size: 13
+        reach: look.px(10)
     }
 
     ListView {
@@ -43,55 +35,69 @@ FocusScope {
         clip: true
         boundsBehavior: Flickable.StopAtBounds
         model: history.source
+        // With the keyboard: the arrows choose, Enter does what a press does, Delete closes.
+        focus: true
+        activeFocusOnTab: true
+        currentIndex: -1
+        Keys.onReturnPressed: if (currentItem && currentItem.pressable) currentItem.pressed()
+        Keys.onEnterPressed: if (currentItem && currentItem.pressable) currentItem.pressed()
+        Keys.onDeletePressed: if (currentItem && currentItem.model.closable) source.close(source.index(currentIndex, 0))
         spacing: 2
         topMargin: 6
         bottomMargin: 6
-        Controls.ScrollBar.vertical: Controls.ScrollBar { id: bar; width: 5; background: null
+        Controls.ScrollBar.vertical: Controls.ScrollBar { id: bar; width: 12; padding: 0; leftPadding: 7; background: null
             contentItem: Rectangle { radius: 3; color: brand.lineStrong; opacity: bar.active || bar.hovered ? 1 : 0.35 }
         }
         delegate: Card {
             width: list.width
             source: history.source
             now: history.now
+            current: ListView.isCurrentItem && list.activeFocus
             onPressed: { source.invokeDefaultAction(source.index(index, 0), keep); history.leave(); }
         }
     }
     Text {
         anchors.centerIn: list
         visible: list.count === 0
-        width: list.width - 60
+        width: list.width - brand.px(60)
         horizontalAlignment: Text.AlignHCenter
         wrapMode: Text.Wrap
         text: history.working ? "Nothing to tell." : "Another program receives the notices."
         color: brand.inkFaint
         font.family: brand.serif
         font.italic: true
-        font.pixelSize: 20
+        font.pixelSize: brand.px(20)
     }
 
     Item {
         id: foot
         anchors.bottom: parent.bottom
         width: parent.width
-        height: 46
-        Rectangle { x: 18; width: parent.width - 36; height: 1; color: brand.line }
+        height: Math.max(46, words.height + 2)
+        Rectangle { x: brand.px(18); width: parent.width - 2 * x; height: 1; color: brand.line }
         Word {
+            id: clear
             anchors.right: parent.right
-            anchors.rightMargin: 18
+            anchors.rightMargin: brand.px(18) - reach
             anchors.verticalCenter: parent.verticalCenter
             visible: history.source.expiredNotificationsCount > 0
             text: "Clear"
             onClicked: history.source.clear(Manager.Notifications.ClearExpired)
         }
-        Row {
-            x: 18
+        // One line of words; two where one is too short for them.
+        Flow {
+            id: words
+            x: brand.px(18)
+            width: parent.width - x - (clear.visible ? clear.width : 0) - brand.px(8)
             anchors.verticalCenter: parent.verticalCenter
-            spacing: 20
             Text {
+                height: Math.max(brand.finger, implicitHeight)
+                verticalAlignment: Text.AlignVCenter
+                rightPadding: brand.px(10)
                 text: !history.quiet ? "Quiet:" : history.until && history.until.getTime() - history.now.getTime() < 2 * 86400000 ? "Quiet until " + history.until.toLocaleTimeString(Qt.locale(), Locale.ShortFormat) : "Quiet"
                 color: history.quiet ? brand.accent : brand.inkFaint
                 font.family: brand.sans
-                font.pixelSize: 13
+                font.pixelSize: brand.px(13)
             }
             Word { visible: !history.quiet; text: "an hour"; onClicked: history.quietFor(1) }
             Word {

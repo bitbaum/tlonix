@@ -53,6 +53,12 @@ PlasmoidItem {
     Timer { id: patience; interval: 20000; onTriggered: root.starting = false }
     onExpandedChanged: if (expanded && !there) { expanded = false; start(); }
 
+    // What the bars leave free of this screen: the small window stays inside it.
+    readonly property rect room: {
+        const free = Plasmoid.containment ? Plasmoid.containment.availableScreenRect : null;
+        return free && free.width > 0 ? free : Qt.rect(0, 0, Screen.width, Screen.height);
+    }
+
     // The window of whoever plays. Not every program can be asked to come
     // forward, and some give a name nobody knows them by ("tlonix-music");
     // the desktop knows the window, and the name in the menu.
@@ -94,16 +100,25 @@ PlasmoidItem {
     compactRepresentation: Item {
         id: strip
         visible: root.shown
-        readonly property real wide: root.there ? hand.width + Math.min(200, Math.ceil(full.advanceWidth)) + 18 : root.canStart ? hand.width + 4 : 0
-        Layout.minimumWidth: wide
-        Layout.preferredWidth: wide
-        Layout.maximumWidth: wide
+        readonly property real wide: talks ? hand.width + Math.min(brand.px(200), Math.ceil(full.advanceWidth)) + 18 : root.shown ? hand.width + 4 : 0
+        // A bar at the side has no room for a title: there the Moon stands for it, under the sign.
+        readonly property bool upright: Plasmoid.formFactor === PlasmaCore.Types.Vertical
+        readonly property bool talks: root.there && !upright
+        // In a full bar the title gives way first; enough of it stays to be pressed.
+        Layout.minimumWidth: upright ? 0 : Math.min(wide, hand.width + (root.there ? brand.px(40) : 4))
+        Layout.preferredWidth: upright ? -1 : wide
+        Layout.maximumWidth: upright ? Infinity : wide
+        readonly property real high: root.there ? width * 2 : root.shown ? width : 0
+        Layout.minimumHeight: upright ? high : 0
+        Layout.maximumHeight: upright ? high : Infinity
 
         TextMetrics { id: full; font: words.font; text: words.text }
         Sign {
             id: hand
             anchors.verticalCenter: parent.verticalCenter
-            width: Math.min(32, strip.height)
+            anchors.verticalCenterOffset: strip.upright && root.there ? -strip.height / 4 : 0
+            x: strip.upright ? (strip.width - width) / 2 : 0
+            width: Math.min(brand.px(32), strip.upright ? strip.width : strip.height)
             height: width
             sign: root.playing ? "pause" : "play"
             light: root.there ? brand.accent : brand.inkSoft
@@ -112,7 +127,7 @@ PlasmoidItem {
             onPressed: root.there ? root.toggle() : root.start()
         }
         MouseArea {
-            anchors { left: hand.right; right: parent.right; top: parent.top; bottom: parent.bottom }
+            anchors { left: strip.upright ? parent.left : hand.right; right: parent.right; top: parent.top; bottom: parent.bottom; topMargin: strip.upright ? strip.height / 2 : 0 }
             visible: root.there
             hoverEnabled: true
             acceptedButtons: Qt.LeftButton | Qt.MiddleButton
@@ -121,8 +136,10 @@ PlasmoidItem {
             Accessible.name: "Now playing: " + root.title
             Accessible.onPressAction: root.expanded = !root.expanded
             onClicked: mouse => { if (mouse.button === Qt.MiddleButton) root.toggle(); else root.expanded = !root.expanded; }
+            Moon { visible: strip.upright; anchors.centerIn: parent; width: brand.px(18); height: width; lit: 0.5 }
             Text {
                 id: words
+                visible: strip.talks
                 anchors { left: parent.left; right: parent.right; leftMargin: 6; rightMargin: 8; verticalCenter: parent.verticalCenter }
                 text: root.title || root.who
                 textFormat: Text.PlainText
@@ -130,7 +147,7 @@ PlasmoidItem {
                 maximumLineCount: 1
                 color: parent.containsMouse || root.expanded ? brand.ink : brand.inkSoft
                 font.family: brand.sans
-                font.pixelSize: 13
+                font.pixelSize: brand.px(13)
             }
         }
     }
