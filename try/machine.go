@@ -39,14 +39,15 @@ func (m machine) cores() int {
 	return max(2, min(4, m.Cores/2))
 }
 
-// screen is what fits into a window here, with its frame and menu; no larger
+// screen is what fits into a window here, with its frame and menu, and as far
+// from the corner as Windows opens it; no larger
 // than what the processor draws well.
 func (m machine) screen() (int, int) {
 	if m.Wide == 0 || m.High == 0 {
 		return 1280, 800
 	}
 	fit := func(room, least, most int) int { return max(least, min(most, room)) / 8 * 8 }
-	return fit(m.Wide-40, 800, 1600), fit(m.High-80, 560, 1000)
+	return fit(m.Wide-90, 800, 1600), fit(m.High-130, 560, 1000)
 }
 
 // args start the image as a disc. No disk is given to it: there is nothing it

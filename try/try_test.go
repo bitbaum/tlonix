@@ -156,7 +156,7 @@ func TestMachine(t *testing.T) {
 }
 
 func TestFitsTheScreen(t *testing.T) {
-	for _, c := range [][4]int{{0, 0, 1280, 800}, {1024, 700, 984, 616}, {1366, 700, 1320, 616}, {1920, 1017, 1600, 936}, {3840, 2100, 1600, 1000}} {
+	for _, c := range [][4]int{{0, 0, 1280, 800}, {1024, 700, 928, 568}, {1366, 700, 1272, 568}, {1920, 1017, 1600, 880}, {3840, 2100, 1600, 1000}} {
 		if w, h := (machine{Wide: c[0], High: c[1]}).screen(); w != c[2] || h != c[3] {
 			t.Errorf("room for %dx%d: %dx%d", c[0], c[1], w, h)
 		}
