@@ -13,6 +13,7 @@
   python3,
   git,
   age,
+  poppler-utils,
   systemd,
 }:
 
@@ -49,6 +50,7 @@ let
         os.environ["PATH"] = os.environ.get("PATH", "/run/current-system/sw/bin") + ":${
           lib.makeBinPath [
             git
+            poppler-utils # the text of a PDF (ask.py)
             systemd
           ]
         }"
