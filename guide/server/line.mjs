@@ -39,10 +39,11 @@ export class Line {
    * hear(sound)     sound to words
    * take(words, o)  words to { text, done, page, get, print, rest } (takes.mjs)
    * hand(words)     what needs the window goes there
+   * hush            what else plays goes down, and comes back (hush.mjs)
    * front()         the window in front when the key went down
    */
-  constructor({ draw, hear, take, hand, front = async () => null, warm = () => {}, log = () => {}, record = (o) => new Recording(o) }) {
-    Object.assign(this, { draw, hear, take, hand, front, warm, log, record });
+  constructor({ draw, hear, take, hand, front = async () => null, warm = () => {}, hush = { down() {}, up() {} }, log = () => {}, record = (o) => new Recording(o) }) {
+    Object.assign(this, { draw, hear, take, hand, front, warm, hush, log, record });
     this.rec = null;
     this.no = 0; // counts the takes: a late answer never draws over a newer one
   }
@@ -55,6 +56,8 @@ export class Line {
     this.warm();
     this.rec = this.record({ level: (l) => this.draw({ level: Math.min(1, l * 8) }), ended: () => void this.finish() });
     this.draw({ show: true, words: "", tone: "wait", note: "", level: 0, hold: false });
+    // A tap is over before this, and a short dip would be worse than none.
+    this.lower = setTimeout(() => this.rec && no === this.no && this.hush.down(), 350);
     this.where = Promise.resolve(this.front()).catch(() => null);
     // The keyboard is held only while the key is, or its repeats would be
     // typed into the program in front. Never over a full screen: a film would
@@ -74,8 +77,14 @@ export class Line {
   cancel() {
     this.rec?.stop();
     this.rec = null;
+    this.louder();
     this.no++;
     this.draw({ show: false, hold: false });
+  }
+
+  louder() {
+    clearTimeout(this.lower);
+    this.hush.up();
   }
 
   async finish() {
@@ -83,6 +92,7 @@ export class Line {
     if (!rec) return;
     this.rec = null;
     const sound = rec.stop();
+    this.louder();
     this.draw({ hold: false, level: 0, note: "" });
     const end = (words, tone, note = "") => {
       if (no !== this.no) return;

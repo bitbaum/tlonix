@@ -24,13 +24,14 @@ function stand({ heard = "darker", took = { text: "Colours: light → dark.", do
   const mic = microphone();
   const now = {};
   const seen = [];
-  const s = { mic, now, seen, handed: [], sounds: [] };
+  const s = { mic, now, seen, handed: [], other: [], sounds: [] };
   s.line = new Line({
     draw: (d) => (Object.assign(now, d), seen.push(d)),
     hear: async (sound) => (s.sounds.push(sound), typeof heard === "function" ? heard() : heard),
     take: async (words, o) => ((s.took = [words, o]), took),
     hand: async (w) => void s.handed.push(w),
     front: async () => where,
+    hush: { down: () => s.other.push("down"), up: () => s.other.push("up") },
     record: (o) => new Recording({ ...o, start: mic.start, now: mic.now }),
   });
   s.settle = () => new Promise((r) => setTimeout(r, 20));
@@ -105,6 +106,18 @@ test("what is not plain goes to the window; a full screen keeps its keyboard", a
   await s.settle();
   assert.deepEqual([s.now.tone, s.handed], ["white", ["who was Virgil"]]);
   s.line.cancel();
+});
+
+test("other sound goes down for a real take, not for a short press, and always comes back", async () => {
+  const s = stand();
+  s.line.press();
+  s.line.release();
+  await new Promise((r) => setTimeout(r, 400));
+  assert.deepEqual(s.other, ["up"]);
+  s.line.press();
+  await new Promise((r) => setTimeout(r, 400));
+  s.line.cancel();
+  assert.deepEqual(s.other, ["up", "down", "up"]);
 });
 
 test("what could not be done is told, and is not gold", async () => {

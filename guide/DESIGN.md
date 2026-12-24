@@ -114,8 +114,12 @@ than a minute; the sound stays in memory. Its surface takes no click and no
 key. While the key is held, one invisible pixel has the keyboard, or its
 repeats would be typed into the program in front; not over a full screen. With
 his window open, or without a speech model, the window listens as before. Not
-there yet: acting while the person is still speaking, writing on the line, and
-turning down other sound meanwhile.
+there yet: acting while the person is still speaking, and writing on the line.
+
+What else plays goes to a quarter while the key is held, and comes back
+(`server/hush.mjs`): each program by itself, never the computer's volume, and
+nothing at all while another program records. The old volumes are written to
+`/run/user` first, so they come back after a crash too.
 
 ### 4.4 Knowing the machine
 

@@ -49,6 +49,7 @@ import { createInterface } from "node:readline";
 import { fileURLToPath } from "node:url";
 import dbusPkg from "dbus-next";
 import { loadCatalogue, publicView, say } from "./catalogue.mjs";
+import { Hush } from "./hush.mjs";
 import { Line, linePicture } from "./line.mjs";
 import { frontWindow } from "./kwin.mjs";
 import { asVirgil, call, hearSignal, sessionBus } from "./dbus.mjs";
@@ -370,12 +371,15 @@ async function serve() {
   // the screen (line.mjs). With his window open, or without ears yet, the
   // window listens, or shows how he can come to hear.
   const picture = env.TLONIX_GUIDE_LINE ? linePicture(env.TLONIX_GUIDE_LINE, { cancel: () => line.cancel(), log }) : null;
+  const hush = new Hush({ file: join(runtimeDir, "hush.json"), log });
+  void hush.up();
   const line =
     picture &&
     new Line({
       draw: picture.draw,
       front: frontWindow,
       warm: () => speech.warm(),
+      hush,
       hear: (sound) => speech.hear(sound),
       take: (words, { front }) => takeIn(words, { how: "spoken", front }),
       hand: async (words) => {
@@ -1070,6 +1074,7 @@ async function serve() {
     await provider.close?.();
     shell?.kill();
     line?.cancel();
+    await hush.up();
     picture?.stop();
     await call("org.kde.KWin", "/Scripting", "org.kde.kwin.Scripting", "unloadScript", "s", ["tlonix-guide"]).catch(() => {});
     await rm(SOCKET, { force: true });

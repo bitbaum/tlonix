@@ -6,6 +6,7 @@ import { spawn } from "node:child_process";
 import { finishedSpeaking, hearLevel, levelOf, PAUSE_START } from "../shared/pause.mjs";
 
 const RATE = 16_000;
+export const OURS = "virgil-take"; // how the take is called among all that sounds (hush.mjs)
 const LONGEST = 60_000;
 export const DONE_AFTER_MS = 2000; // the same as in the window
 
@@ -30,7 +31,7 @@ export function wav(pcm) {
 /** How loud a piece of sound is, 0 to 1. */
 export const loudness = (pcm) => levelOf(Array.from({ length: pcm.length >> 1 }, (_, i) => pcm.readInt16LE(i * 2) / 32768));
 
-const record = () => spawn("pw-record", ["--raw", "--rate", String(RATE), "--channels", "1", "--format", "s16", "--latency", "20ms", "--media-role", "Communication", "-"], { stdio: ["ignore", "pipe", "ignore"] });
+const record = () => spawn("pw-record", ["--raw", "--rate", String(RATE), "--channels", "1", "--format", "s16", "--latency", "20ms", "--media-role", "Communication", "-P", `{ node.name = "${OURS}" }`, "-"], { stdio: ["ignore", "pipe", "ignore"] });
 
 /**
  * Starts at once. level(0..1) is told about ten times a second, from the first
