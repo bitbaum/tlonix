@@ -48,8 +48,8 @@
   function notStarting() {
     const lines = [
       [t("The stick is not in the list:"), t("switch the computer off, plug the stick into another USB port, and try again. If it is still missing, write the stick once more.")],
+      [t("If Windows is on this computer, before you change Secure Boot:"), t("find your BitLocker recovery key, or switch device encryption off in Windows and wait until it has finished. Otherwise Windows may ask for that key and not start without it. Switch Secure Boot on again before you start Windows.")],
       [t("It says 'Security Violation', or Windows starts instead:"), t("Secure Boot is on, and the preview is not signed. Restart, tap the setup key (usually F2, F10 or Del), switch Secure Boot off under Security or Boot, save, and restart.")],
-      [t("Before you change that on a computer with Windows:"), t("find your BitLocker recovery key, or switch device encryption off in Windows and wait until it has finished. Otherwise Windows may ask for that key and not start without it. Switch Secure Boot on again before you start Windows.")],
       [t("The menu comes, then the screen stays black:"), t("start again and choose the line with 'plain graphics', if the menu has it. For a computer from this year, try the one with 'newest Linux'.")],
     ];
     return `<details class="how"><summary>${esc(t("If it does not start"))}</summary><div class="how-body">

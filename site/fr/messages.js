@@ -44,7 +44,7 @@ self.MSG = {
 "Battery": "Batterie",
 "Beat": "Beat",
 "Beat on": "Beat en marche",
-"Before you change that on a computer with Windows:": "Avant de changer cela sur un ordinateur avec Windows :",
+"If Windows is on this computer, before you change Secure Boot:": "Si Windows est sur cet ordinateur, avant de changer Secure Boot :",
 "Best today: Find My, Activation Lock, FileVault and full Time Machine restore.": "Best today: Find My, Activation Lock, FileVault and full Time Machine restore.",
 "Biomechanical cathedral": "Cathédrale biomécanique",
 "Blender is in nixpkgs. I'll add it to your packages.": "Blender est dans nixpkgs. Je vais l'ajouter à vos paquets.",

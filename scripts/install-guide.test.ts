@@ -15,6 +15,7 @@ describe("the install guide", () => {
   it("speaks of BitLocker before Secure Boot is changed, and of switching it on again", () => {
     expect(block).toContain("find your BitLocker recovery key");
     expect(block).toContain("Switch Secure Boot on again before you start Windows");
+    expect(block.indexOf("BitLocker")).toBeLessThan(block.indexOf("switch Secure Boot off"));
     expect(guide).not.toContain("turn it back on anytime");
   });
 
