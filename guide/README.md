@@ -107,7 +107,7 @@ is the same as Meta+Alt+Space.
   checks the shader against the Worlds' own rules (`distro/worlds/tools`),
   compiles it, and draws it at dusk, noon, night and in snow with the
   wallpaper's own sky (`shell/draw.qml`). That happens in software, in a
-  bubblewrap box without network, files or graphics card, for a minute at most,
+  bubblewrap box without network, files or graphics card, for two minutes at most,
   and is timed beside our heaviest World: what costs more is refused. The
   person sees every draft, and the desktop changes only with the preview, which
   Undo takes back. They are kept in `~/.local/share/tlonix-guide/worlds`.

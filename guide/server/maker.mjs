@@ -145,7 +145,7 @@ export class Maker {
     return new Promise((done) => {
       const r = { done: false, late: false, said: "" };
       const p = spawn("nice", ["-n", "15", cmd, ...args], { stdio: ["ignore", "ignore", "pipe"] });
-      const t = setTimeout(() => ((r.late = true), p.kill("SIGKILL")), 60_000);
+      const t = setTimeout(() => ((r.late = true), p.kill("SIGKILL")), 120_000) /* a small computer needs a minute for a good one */;
       let text = "";
       p.stderr.on("data", (d) => (text = (text + d).slice(-20_000)));
       p.on("error", (e) => (clearTimeout(t), done({ ...r, said: e.message })));
