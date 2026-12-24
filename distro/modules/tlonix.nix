@@ -932,7 +932,11 @@ in
             '')
           ];
           # Ours and the plain one are never there together.
-          serviceConfig.ExecStartPre = "-${pkgs.systemd}/bin/systemctl --user stop tlonix-desktop-rescue.service";
+          # (Stopped in its first moment it would count as failed: forgotten.)
+          serviceConfig.ExecStartPre = [
+            "-${pkgs.systemd}/bin/systemctl --user stop tlonix-desktop-rescue.service"
+            "-${pkgs.systemd}/bin/systemctl --user reset-failed tlonix-desktop-rescue.service"
+          ];
           # Should it fall three times in a minute, systemd stops trying, and
           # a person would sit in front of a black screen. Then a plain one.
           # (systemd asks for it at every fall; it comes only at the last.)
