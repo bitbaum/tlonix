@@ -1439,7 +1439,11 @@ in
           wantedBy = [ "graphical-session.target" ];
           partOf = [ "graphical-session.target" ];
           after = [ "graphical-session.target" ];
-          unitConfig.ConditionPathExists = "%E/tlonix/backup.json";
+          # Not part of timers.target, like the look's: or logging out goes in a circle.
+          unitConfig = {
+            DefaultDependencies = false;
+            ConditionPathExists = "%E/tlonix/backup.json";
+          };
           timerConfig = {
             OnActiveSec = "3min";
             OnCalendar = "*:0/15";
