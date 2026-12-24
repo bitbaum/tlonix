@@ -7,7 +7,7 @@ import json
 import os
 import sys
 
-from . import account, ask, helpers, kept, look, mcp, setups, virgil, webs
+from . import account, ask, helpers, here, kept, look, mcp, ports, setups, virgil, webs
 
 
 def main(argv):
@@ -23,7 +23,7 @@ def main(argv):
     rest = args.index("--") if "--" in args else len(args)
     # What follows -- is words. Before it, only the options a command knows are options.
     own, words = args[:rest], args[rest + 1 :]
-    takes = {"explain": ("--json", "--yes", "-y"), "agents": ("--json", "--yes", "-y"), "code-undo": ("--yes", "-y"), "mcp": (), "account": ("--json", "--hourly"), "setup": ("--account",)}.get(command, ("--json",))
+    takes = {"explain": ("--json", "--yes", "-y"), "agents": ("--json", "--yes", "-y"), "code-undo": ("--yes", "-y"), "mcp": (), "account": ("--json", "--hourly"), "setup": ("--account",), "ports": ("--json", "--all", "--yes", "-y")}.get(command, ("--json",))
     flags = {a for a in own if a in takes}
     words = [a for a in own if a not in flags] + words
     as_json, yes = "--json" in flags, bool(flags & {"--yes", "-y"})
@@ -38,6 +38,15 @@ def main(argv):
         else:
             for line in look.show(command, found):
                 print(virgil.plain(line))
+        return 0
+    if command == "ports":
+        if words[:1] == ["stop"] and len(words) == 2:
+            return ports.stop(words[1], yes)
+        if words:
+            print("tlonix ports [--all] [--json] | stop PORT [--yes]", file=sys.stderr)
+            return 1
+        found = ports.listing("--all" in flags)
+        print(json.dumps(found, ensure_ascii=False) if as_json else "\n".join(virgil.plain(line) for line in ports.show(found)))
         return 0
     if command == "explain":
         return ask.explain(words, yes, as_json)
@@ -54,6 +63,8 @@ def main(argv):
         return 0
     if command == "code-back":
         return 0 if helpers.back(*words) else 1
+    if command == "code-here":
+        return here.main(*words)
     if command == "code-undo":
         return kept.undo(words[0], yes)
     print("This is a part of tlonix; see: tlonix help", file=sys.stderr)

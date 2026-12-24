@@ -264,7 +264,7 @@ json "status --json" "d['tlonix'] is True and d['nixos'] == '26.11.20261201.abcd
 json "generations --json" "isinstance(d, dict)" "$tlonix" generations --json
 json "world list --json" "'babel' in json.dumps(d)" "$tlonix" world list --json
 json "doctor --json" "d['failed'] == 0" "$tlonix" doctor --json
-for command in ask explain agents mcp settings programs keys playing colour web; do
+for command in ask explain agents mcp settings programs keys playing ports colour web; do
   expect "$command --help" 0 "Usage: tlonix $command" -- "$tlonix" $command --help
 done
 expect "settings, when Virgil is not running, says how to start him" 4 "tlonix-guide" -- env XDG_RUNTIME_DIR="$work/none" "$tlonix" settings

@@ -13,8 +13,10 @@ import os
 import pty
 import re
 import signal
+import socket
 import socketserver
 import subprocess
+import sys
 import tempfile
 import threading
 import time
@@ -693,13 +695,165 @@ class Helpers(Case):
             os.close(it)
 
 
+class Ports(Case):
+    """tlonix ports: what runs on which port, and stopping it."""
+
+    def serve(self, host="127.0.0.1"):
+        os.makedirs(f"{self.home}/shop", exist_ok=True)
+        for port in range(21000, 21400):  # (below those the system picks)
+            try:
+                socket.create_server((host, port)).close()
+                break
+            except OSError:
+                continue
+        p = subprocess.Popen([sys.executable, "-m", "http.server", str(port), "--bind", host, "--directory=--password=hunter2"], cwd=f"{self.home}/shop", env=self.env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        self.addCleanup(p.wait)
+        self.addCleanup(p.kill)
+        for _ in range(100):
+            try:
+                socket.create_connection(("127.0.0.1", port), 1).close()
+                break
+            except OSError:
+                time.sleep(0.05)
+        return p, port
+
+    def test_a_server_is_named_with_its_folder_and_stopped_only_after_a_yes(self):
+        p, port = self.serve()
+        row = next(r for r in json.loads(self.tlonix("ports", "--json").stdout)["ports"] if r["port"] == port)
+        self.assertEqual((row["pid"], row["folder"], row["othersCanReachIt"]), (p.pid, f"{self.home}/shop", False))
+        self.assertIn("http.server", row["command"])
+        self.assertNotIn("hunter2", row["command"])
+        r = self.tlonix("ports", "stop", str(port))
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("Nothing was stopped", r.stderr)
+        code, said = self.typed("n", "ports", "stop", str(port))
+        self.assertEqual((code, p.poll()), (1, None), said)
+        code, said = self.typed("y", "ports", "stop", str(port))
+        self.assertEqual(code, 0, said)
+        self.assertIn(f"Port {port} is free", said)
+        self.assertIsNotNone(p.wait(5))
+        self.assertIn("None of your programs answers on port", self.tlonix("ports", "stop", str(port), "--yes").stderr)
+
+    def test_one_that_others_can_reach_says_so(self):
+        _, port = self.serve("0.0.0.0")
+        said = self.tlonix("ports").stdout
+        self.assertIn(f"  {port} ", said)
+        self.assertIn("OTHER COMPUTERS", said)
+
+
+class Ollama(http.server.ThreadingHTTPServer):
+    daemon_threads = True
+
+    def __init__(self, models):
+        self.models, self.made = models, []
+        super().__init__(("127.0.0.1", 0), OllamaAnswers)
+        threading.Thread(target=self.serve_forever, daemon=True).start()
+
+
+class OllamaAnswers(http.server.BaseHTTPRequestHandler):
+    def log_message(self, *a):
+        pass
+
+    def answer(self, body):
+        data = json.dumps(body).encode()
+        self.send_response(200)
+        self.send_header("content-length", str(len(data)))
+        self.end_headers()
+        self.wfile.write(data)
+
+    def do_GET(self):
+        self.answer({"models": [{"name": n, "size": m["size"], **({"remote_host": "https://ollama.com"} if m.get("cloud") else {})} for n, m in self.server.models.items()]})
+
+    def do_POST(self):
+        body = json.loads(self.rfile.read(int(self.headers["content-length"])))
+        if self.path == "/api/create":
+            self.server.made.append(body)
+            return self.answer({"status": "success"})
+        m = self.server.models[body["model"]]
+        self.answer({"capabilities": ["completion", *m.get("can", ["tools"])], "model_info": {"any.context_length": m.get("holds", 262144)}})
+
+
+class Here(Case):
+    """tlonix code --here: a helper with a model on this computer."""
+
+    GB = 10**9
+
+    def ollama(self, memory, **models):
+        o = Ollama({n.replace("__", ":").replace("_", "."): m for n, m in models.items()})
+        self.addCleanup(o.server_close)
+        self.addCleanup(o.shutdown)
+        with open(f"{self.home}/meminfo", "w") as f:
+            f.write(f"MemTotal:       {memory * self.GB // 1024} kB\nMemFree: 1 kB\n")
+        self.env |= {"OLLAMA_HOST": f"127.0.0.1:{o.server_port}", "TLONIX_MEMINFO": f"{self.home}/meminfo", "TLONIX_CODE_KEEP": "0"}
+        for h in ("opencode", "codex", "claude"):
+            self.program(h, f'env > "{self.home}/{h}.env"; for a in "$@"; do echo "$a"; done')
+        self.base = f"http://127.0.0.1:{o.server_port}"
+        return o
+
+    def had(self, helper):
+        with open(f"{self.home}/{helper}.env") as f:
+            return dict(line.rstrip("\n").split("=", 1) for line in f if "=" in line)
+
+    def test_the_largest_that_fits_and_can_work_with_files_with_the_memory_it_needs(self):
+        o = self.ollama(32, big__70b={"size": 40 * self.GB}, blind__20b={"size": 20 * self.GB, "can": []}, forgets__14b={"size": 15 * self.GB, "holds": 8192},
+                        faraway__1t={"size": 5 * self.GB, "cloud": True}, good__20b={"size": 14 * self.GB}, small__1b={"size": self.GB})
+        r = self.tlonix("code", "--here", "codex", "--", "fix the test")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual(o.made, [{"model": "tlonix-good-20b:latest", "from": "good:20b", "parameters": {"num_ctx": 65536}, "stream": False}])
+        self.assertEqual(r.stdout.splitlines(), ["--oss", "--local-provider", "ollama", "-m", "tlonix-good-20b:latest", "-c", 'web_search="disabled"', "-c", "model_context_window=65536", "fix the test"])
+        self.assertEqual(self.had("codex")["CODEX_OSS_BASE_URL"], f"{self.base}/v1")
+        self.assertIn("codex with good:20b, on this computer", r.stderr)
+
+    def test_each_helper_is_told_when_it_starts_and_its_own_settings_stay(self):
+        self.ollama(32, good__20b={"size": 14 * self.GB})
+        r = self.tlonix("code", "--here", "claude")
+        self.assertEqual(r.stdout.splitlines(), ["--model", "tlonix-good-20b:latest"], r.stderr)
+        had = self.had("claude")
+        self.assertEqual((had["ANTHROPIC_BASE_URL"], had["ANTHROPIC_API_KEY"], had["ANTHROPIC_DEFAULT_HAIKU_MODEL"]), (self.base, "", "tlonix-good-20b:latest"))
+        self.assertEqual(had["CLAUDE_CODE_MAX_CONTEXT_TOKENS"], "65536")
+        r = self.tlonix("code", "--here")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        own = json.loads(self.had("opencode")["OPENCODE_CONFIG_CONTENT"])
+        self.assertEqual((own["model"], own["share"]), ("ollama/tlonix-good-20b:latest", "disabled"))
+        self.assertEqual(own["provider"]["ollama"]["models"]["tlonix-good-20b:latest"]["limit"]["context"], 65536)
+        self.assertEqual(own["provider"]["ollama"]["options"]["baseURL"], f"{self.base}/v1")
+        self.assertFalse([d for d in (".claude", ".codex", ".config/opencode") if os.path.exists(f"{self.home}/{d}")])
+
+    def test_no_model_good_enough_one_that_fits_is_offered_and_fetched_only_after_a_yes(self):
+        o = self.ollama(32, small__1b={"size": self.GB})
+        self.program("ollama", f'echo "$*" >> "{self.home}/pulled"')
+        r = self.tlonix("code", "--here")
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("ollama pull gpt-oss:20b", r.stderr)
+        code, said = self.typed("n", "code", "--here")
+        self.assertEqual(code, 1, said)
+        self.assertIn("13.8 GB to download", said)
+        self.assertFalse(os.path.exists(f"{self.home}/pulled"))
+        o.models["gpt-oss:20b"] = {"size": 14 * self.GB}
+        o.models.pop("small:1b")
+        self.assertEqual(self.tlonix("code", "--here").returncode, 0)
+
+    def test_what_cannot_work_is_said_in_plain_words(self):
+        o = self.ollama(8, small__1b={"size": self.GB}, blind__4b={"size": 4 * self.GB, "can": []})
+        for args, why in ((["--here"], "This computer has 8.0 GB of memory"), (["--here", "--model", "blind:4b"], "cannot use tools"), (["--here", "--model", "none"], "is not on this computer"),
+                          (["--here", "aider"], "aider"), (["--model", "small:1b"], "tlonix code --here --model small:1b")):
+            r = self.tlonix("code", *args)
+            self.assertEqual(r.returncode, 1, args)
+            self.assertIn(why, r.stderr)
+            self.assertNotIn("Traceback", r.stderr)
+        self.assertEqual(self.tlonix("code", "--here", "--model", "small:1b").returncode, 0)
+        o.shutdown()
+        o.server_close()
+        self.assertIn("tlonix.ai.local.enable = true;", self.tlonix("code", "--here").stderr)
+
+
 class Text(Case):
     def test_every_command_it_names_answers_in_json_and_changes_nothing(self):
         self.start()
         with open(f"{ABOUT}/AGENTS.md") as f:
             text = f.read()
         named = re.findall(r"^- `tlonix (\w+) --json`", text, re.M)
-        self.assertGreaterEqual(set(named), {"status", "doctor", "generations", "settings", "programs", "keys", "playing"})
+        self.assertGreaterEqual(set(named), {"status", "doctor", "generations", "settings", "programs", "keys", "playing", "ports"})
         self.assertFalse(set(named) & {"ask", "explain", "mcp", "update", "rollback"})
         for name in named:
             r = self.tlonix(name, "--json")
