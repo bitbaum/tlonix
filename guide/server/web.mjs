@@ -29,7 +29,7 @@ const key = (raw) => {
   }
 };
 const BARE = /(?:https?:\/\/[^\s<>"'`]+|\b(?:[a-z0-9-]+\.)+[a-z]{2,}(?:\/[^\s<>"'`]*)?)/gi;
-/** The addresses in a text; `said`: also without https://, as people write them. */
+/** The addresses in a text; `said`: also without the https, as people write them. */
 export function addresses(text, { said = false } = {}) {
   const out = [];
   for (const [m] of String(text ?? "").matchAll(BARE)) {
@@ -82,7 +82,7 @@ export class Reading {
   async look(query, { news = false } = {}) {
     const q = String(query ?? "").replace(/\s+/g, " ").trim().slice(0, 200);
     if (q.length < 2) throw new Error("say what to look for");
-    const all = withKeylessFallback(this.env, { userAgent: "Tlonix-Virgil/0.1 (https://tlonix.com)", wikipediaLang: this.lang });
+    const all = withKeylessFallback(this.env, { userAgent: "Tlonix-Virgil/0.1 (tlonix.com)", wikipediaLang: this.lang });
     // Without a key the open web is out of reach; an encyclopedia answers most
     // questions sooner than a news archive that must be asked slowly.
     const rank = (p) => (p.name === "gdelt" ? (news ? 0 : 2) : p.name === "wikipedia" ? 1 : news ? 0 : -1);

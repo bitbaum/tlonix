@@ -2,7 +2,7 @@
 his eyes. Runs inside the box that server/desk.mjs builds. One JSON line in is
 one thing to do, one JSON line out is its answer:
 
-  {"open": "https://…"}      shows an address
+  {"open": address}          shows an address
   {"do": [["move",x,y], …]}  mouse and keyboard, as hands.c reads them
   {"look": true}             a picture, once nothing moves any more
 """

@@ -532,7 +532,9 @@ systemctl list-unit-files | grep -E "geoclue|fwupd"
 The first two list every address written in Tlonix's own code and every
 place that opens a connection: the sky's weather, the clock's weather, the news
 feeds you add to the clock, and Virgil's, which are this
-computer (`127.0.0.1`) and, only with your own key, the provider's. The
+computer (`127.0.0.1`), the provider's only with your own key, and
+OrangeCat's and Loki's only when you signed in. The web pages he looks up
+when you ask are in no list, because they depend on the question. The
 third prints nothing.
 
 ## Who is allowed what
