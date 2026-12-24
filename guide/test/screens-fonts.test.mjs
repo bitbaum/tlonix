@@ -23,7 +23,8 @@ program(
 if (args[0] === "-j") { console.log(JSON.stringify(s)); process.exit(); }
 const first = () => s.outputs.filter((o) => o.enabled).sort((a, b) => a.priority - b.priority);
 for (const a of args) {
-  const [, name, what, ...rest] = a.split("."), v = rest.join("."), o = s.outputs.find((o) => o.name === name);
+  const [, name, what, ...rest] = a.split("."), v = rest.join("."), o = s.outputs.find((o) => o.name === name && o.connected);
+  if (!o) process.exit(); // one it does not know: nothing at all is done, and it ends as if all were well (so does the real one)
   if (what === "enable") { if (!o.enabled) { o.priority = first().length + 1; o.enabled = true; } }
   else if (what === "disable") { o.enabled = false; first().forEach((x, i) => (x.priority = i + 1)); }
   else if (what === "scale") o.scale = Number(v);
@@ -155,6 +156,70 @@ test("the size and the arrangement tried together are undone in either order", a
   await drivers.scale.apply(s, 1.5);
   await D.restore(arrangement, snap);
   assert.deepEqual(at(), { "eDP-1": "0,0", "DP-1": "1280,0" });
+});
+
+test("scale and resolution tried together, and undone one after the other", async () => {
+  const s = cat.byId.get("scale"), r = cat.byId.get("resolution");
+  for (const order of [["r", "s"], ["s", "r"]]) {
+    put(screen("eDP-1", 0, 0, { priority: 1 }), screen("DP-1", 1920, 0));
+    const before = all(), snap = { s: await drivers.scale.snapshot(s), r: await drivers.resolution.snapshot(r) };
+    await drivers.scale.apply(s, 2);
+    await drivers.resolution.apply(r, "1280x720");
+    assert.deepEqual(at(), { "eDP-1": "0,0", "DP-1": "640,0" });
+    for (const o of order) await (o === "s" ? drivers.scale.restore(s, snap.s) : drivers.resolution.restore(r, snap.r));
+    assert.deepEqual(all(), before, order.join(" then "));
+  }
+});
+
+test("a slider that passes many sizes ends where one step would, and undo finds the way back", async () => {
+  const s = cat.byId.get("scale");
+  const desk = () => put(screen("eDP-1", 0, 0, { priority: 1 }), screen("DP-1", 1920, 900));
+  desk();
+  await drivers.scale.apply(s, 3);
+  const once = at();
+  desk();
+  const before = all(), snap = await drivers.scale.snapshot(s);
+  for (const v of [1.5, 2, 2.5, 3]) await drivers.scale.apply(s, v);
+  assert.deepEqual(at(), once);
+  await drivers.scale.restore(s, snap);
+  assert.deepEqual(all(), before);
+});
+
+test("the size is put back on whichever screen it was tried", async () => {
+  const s = cat.byId.get("scale");
+  put(screen("eDP-1", 0, 0, { priority: 1 }), screen("DP-1", 1920, 0));
+  const before = all(), scale = await drivers.scale.snapshot(s), arr = await D.snapshot(arrangement);
+  await D.apply(arrangement, "external");
+  await drivers.scale.apply(s, 1.5);
+  assert.equal(all().outputs.find((o) => o.name === "DP-1").scale, 1.5);
+  await drivers.scale.restore(s, scale);
+  await D.restore(arrangement, arr);
+  assert.deepEqual(all(), before);
+});
+
+test("undo goes on without a screen that has been unplugged since", async () => {
+  const s = cat.byId.get("scale");
+  const unplug = (name) => {
+    const now = all();
+    Object.assign(now.outputs.find((o) => o.name === name), { connected: false, enabled: false });
+    writeFileSync(screensFile, JSON.stringify(now));
+  };
+  put(screen("eDP-1", 0, 0, { priority: 1 }), screen("DP-1", 1920, 0));
+  const scale = await drivers.scale.snapshot(s), arr = await D.snapshot(arrangement);
+  await drivers.scale.apply(s, 1.5);
+  await D.apply(arrangement, "left");
+  unplug("DP-1");
+  await D.restore(arrangement, arr);
+  await drivers.scale.restore(s, scale);
+  const laptop = all().outputs.find((o) => o.name === "eDP-1");
+  assert.deepEqual([laptop.enabled, laptop.scale, laptop.pos], [true, 1, { x: 0, y: 0 }]);
+  // Only the external one was on: with it gone, the laptop's own is not switched off again.
+  put(screen("eDP-1", 0, 0, { enabled: false }), screen("DP-1", 0, 0, { priority: 1 }));
+  const only = await D.snapshot(arrangement);
+  await D.apply(arrangement, "right");
+  unplug("DP-1");
+  await D.restore(arrangement, only);
+  assert.equal(all().outputs.find((o) => o.name === "eDP-1").enabled, true);
 });
 
 test("the scale goes as far as Plasma's own", () => {

@@ -362,23 +362,45 @@ export function resized(list, name, { w, h }) {
   return tries.find((t) => !overlap(t)) || tries[0];
 }
 
+const samePlaces = (a, b) =>
+  a.length === b.length &&
+  a.every((p) => b.some((q) => q.name === p.name && q.x === p.x && q.y === p.y && Math.abs(q.w - p.w) <= 1 && Math.abs(q.h - p.h) <= 1));
+
+// Where the screens lay before one began to change its size, and where that
+// put them. A slider passes many sizes, and each is reckoned from the start:
+// a neighbour that lies lower is passed by a screen that shrinks, and going
+// from step to step it would not find its way back.
+let began = null;
+
 /** Change one screen's scale or mode, its neighbours staying beside it. */
-async function resize(outs, o, setting, change) {
+async function resize(outs, o, setting, change, from) {
   const now = places(outs);
-  const then = resized(now, o.name, logical(o, change));
+  from ??= began?.name === o.name && samePlaces(began.laid, now) ? began.places : now;
+  const then = resized(from, o.name, logical(o, change));
   await run("kscreen-doctor", [`output.${o.name}.${setting}`, ...(then === now || now.length < 2 ? [] : placeArgs(then))]);
+  began = { name: o.name, places: from, laid: then };
 }
 
-const samePlaces = (a, b) => a.length === b.length && a.every((p) => b.some((q) => q.name === p.name && q.x === p.x && q.y === p.y));
+/** Every screen's scale and mode: which one comes first, and so is changed, can change while a change is tried. */
+async function screenSizes() {
+  const outs = await connected();
+  return { screens: outs.map((o) => ({ name: o.name, scale: o.scale, mode: o.currentModeId })), places: places(outs) };
+}
 
-// Back to the size it was. Every screen goes back to its exact place, unless
+// Back to the size it was, and the others to where they lay with it, unless
 // they have been arranged anew since: then that arrangement stays, closed up.
-async function unresize(snap, setting) {
-  const now = places(await connected());
-  const before = snap.places.find((p) => p.name === snap.name);
-  const here = now.find((p) => p.name === snap.name);
-  const back = !before || !here || samePlaces(resized(snap.places, snap.name, here), now) ? snap.places : resized(now, snap.name, before);
-  await run("kscreen-doctor", [`output.${snap.name}.${setting}`, ...(back.length < 2 ? [] : placeArgs(back))]);
+// (A screen that has been unplugged since has nothing to put back.)
+async function unresize(snap, what) {
+  for (const was of snap.screens) {
+    const outs = await connected();
+    const o = outs.find((x) => x.name === was.name);
+    if (!o || (what === "scale" ? o.scale === was.scale : o.currentModeId === was.mode)) continue;
+    const now = places(outs);
+    const here = now.find((p) => p.name === o.name);
+    const from = here && samePlaces(resized(snap.places, o.name, here), now) ? snap.places : undefined;
+    if (what === "scale") await resize(outs, o, `scale.${was.scale}`, { scale: was.scale }, from);
+    else await resize(outs, o, `mode.${was.mode}`, { mode: o.modes.find((m) => m.id === was.mode) }, from);
+  }
 }
 
 // One change of the screens at a time: each reads where they all are first.
@@ -393,10 +415,7 @@ const scale = {
   async read() {
     return Number((await mainOutput()).scale);
   },
-  async snapshot() {
-    const o = await mainOutput();
-    return { name: o.name, scale: Number(o.scale), places: places(await connected()) };
-  },
+  snapshot: screenSizes,
   apply(s, v) {
     return inTurn(async () => {
       const o = await mainOutput();
@@ -404,7 +423,7 @@ const scale = {
     });
   },
   restore(s, snap) {
-    return inTurn(() => unresize(snap, `scale.${snap.scale}`));
+    return inTurn(() => unresize(snap, "scale"));
   },
 };
 
@@ -938,21 +957,20 @@ const resolution = {
   async read() {
     return sizeOf(currentMode(await mainOutput()));
   },
-  async snapshot() {
-    const o = await mainOutput();
-    return { name: o.name, mode: o.currentModeId, places: places(await connected()) };
-  },
-  async apply(s, v) {
-    const o = await mainOutput();
-    const rate = currentMode(o).refreshRate;
-    const fits = o.modes.filter((m) => sizeOf(m) === v);
-    if (!fits.length) throw new Error(`this screen has no ${v} mode`);
-    // The same refresh rate if it has one, else the highest.
-    fits.sort((a, b) => Math.abs(a.refreshRate - rate) - Math.abs(b.refreshRate - rate) || b.refreshRate - a.refreshRate);
-    await inTurn(async () => resize(await connected(), o, `mode.${fits[0].id}`, { mode: fits[0] }));
+  snapshot: screenSizes,
+  apply(s, v) {
+    return inTurn(async () => {
+      const o = await mainOutput();
+      const rate = currentMode(o).refreshRate;
+      const fits = o.modes.filter((m) => sizeOf(m) === v);
+      if (!fits.length) throw new Error(`this screen has no ${v} mode`);
+      // The same refresh rate if it has one, else the highest.
+      fits.sort((a, b) => Math.abs(a.refreshRate - rate) - Math.abs(b.refreshRate - rate) || b.refreshRate - a.refreshRate);
+      await resize(await connected(), o, `mode.${fits[0].id}`, { mode: fits[0] });
+    });
   },
   restore(s, snap) {
-    return inTurn(() => unresize(snap, `mode.${snap.mode}`));
+    return inTurn(() => unresize(snap, "mode"));
   },
   async options() {
     const o = await mainOutput();
@@ -971,12 +989,14 @@ const refreshRate = {
   },
   snapshot: resolution.snapshot,
   restore: resolution.restore,
-  async apply(s, v) {
-    const o = await mainOutput();
-    const size = sizeOf(currentMode(o));
-    const hit = o.modes.filter((m) => sizeOf(m) === size).find((m) => Math.round(m.refreshRate) === Number(v));
-    if (!hit) throw new Error(`this screen has no ${v} Hz at ${size}`);
-    await run("kscreen-doctor", [`output.${o.name}.mode.${hit.id}`]); // (the same size: nobody beside it moves)
+  apply(s, v) {
+    return inTurn(async () => {
+      const o = await mainOutput();
+      const size = sizeOf(currentMode(o));
+      const hit = o.modes.filter((m) => sizeOf(m) === size).find((m) => Math.round(m.refreshRate) === Number(v));
+      if (!hit) throw new Error(`this screen has no ${v} Hz at ${size}`);
+      await run("kscreen-doctor", [`output.${o.name}.mode.${hit.id}`]); // (the same size: nobody beside it moves)
+    });
   },
   async options() {
     const o = await mainOutput();
@@ -1044,14 +1064,19 @@ const displayArrangement = {
   },
   restore(s, snap) {
     return inTurn(async () => {
+      const outs = await connected();
+      // A screen unplugged since is left out; if none that was on is still there, what is on now stays on.
+      snap = snap.filter((o) => outs.some((x) => x.name === o.name));
+      if (!snap.some((o) => o.enabled)) return;
+      const given = (o) => (snap.some((x) => x.name === o.mirror) ? o.mirror : "none");
       // A screen that has changed its size since (the scale, tried beside this) keeps it, and its neighbours make room.
-      const now = places(await connected());
+      const now = places(outs);
       const apart = (o) => o.enabled && !o.mirror;
       let back = snap.filter(apart);
       for (const p of now) back = resized(back, p.name, p);
       back = [...back, ...snap.filter((o) => !apart(o))]; // (off, or another's picture: only remembered)
       const args = snap.map((o) => `output.${o.name}.${o.enabled ? "enable" : "disable"}`);
-      args.push(...snap.map((o) => `output.${o.name}.mirror.${o.mirror || "none"}`), ...placeArgs(back));
+      args.push(...snap.map((o) => `output.${o.name}.mirror.${given(o)}`), ...placeArgs(back));
       // Which screen comes first (the bar, the login): one that was off comes back last. In order, each takes its place.
       snap.filter((o) => o.enabled).forEach((o, i) => args.push(`output.${o.name}.priority.${i + 1}`));
       await run("kscreen-doctor", args);
