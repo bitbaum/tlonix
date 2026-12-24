@@ -1073,6 +1073,10 @@ in
         tlonix.guide.systemSettings = ./fixtures/tlonix-containers.json;
         tlonix.boards.enable = true;
       };
+      beside = eval {
+        tlonix.containers.enable = true;
+        virtualisation.docker.enable = true;
+      };
     in
     assert !plain.virtualisation.podman.enable && !plain.hardware.nvidia.enabled && !plain.services.ollama.enable;
     assert !(plain.environment.etc ? "tlonix/apps-missing.json");
@@ -1093,6 +1097,11 @@ in
     assert !(plain.services.ollama.environmentVariables ? OLLAMA_VULKAN);
     # Containers: Podman under Docker's name; no Docker, nobody in a group.
     assert whole file && file.virtualisation.podman.enable && file.virtualisation.podman.dockerCompat;
+    assert file.virtualisation.containers.registries.settings.unqualified-search-registries == [ "docker.io" ];
+    assert file.systemd.sockets.podman.wantedBy == [ ] && file.systemd.user.sockets.podman.wantedBy == [ "sockets.target" ];
+    assert lib.hasInfix "podman/podman.sock" file.environment.extraInit;
+    # Beside Docker itself, `docker` stays Docker and programs go on finding it.
+    assert !(lib.hasInfix "podman/podman.sock" beside.environment.extraInit) && !beside.virtualisation.podman.dockerCompat;
     assert !file.virtualisation.docker.enable && file.users.groups.podman.members == [ ];
     assert lib.any (p: lib.getName p == "docker-compose") file.environment.systemPackages;
     # An app NixOS dropped does not stop the updates: it is left out, and named.

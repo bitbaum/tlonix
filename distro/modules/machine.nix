@@ -118,8 +118,13 @@ in
           pkgs.docker-compose
           pkgs.distrobox
         ];
+        # The socket of root's own Podman is not opened, unless you ask for it.
+        systemd.sockets.podman.wantedBy = lib.mkIf (!config.virtualisation.podman.dockerSocket.enable) (
+          lib.mkForce [ ]
+        );
         # Podman's module starts each person's own socket when it is called.
-        environment.extraInit = ''
+        # (Beside Docker itself, programs go on finding Docker.)
+        environment.extraInit = lib.mkIf config.virtualisation.podman.dockerCompat ''
           if [ -z "''${DOCKER_HOST:-}" ] && [ -n "''${XDG_RUNTIME_DIR:-}" ]; then
             export DOCKER_HOST="unix://$XDG_RUNTIME_DIR/podman/podman.sock"
           fi
