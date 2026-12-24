@@ -1,4 +1,5 @@
 import type { Computer } from "@/lib/computer-store";
+import type { UpdateState } from "@/lib/computers";
 
 /**
  * What the You screen says about a computer, in words. Made on the server
@@ -12,8 +13,8 @@ export interface ComputerLine {
   version: string;
   /** How its last update went, in a sentence. */
   state: string;
-  /** current | ready | failed | silent: for the sign beside the name. */
-  mood: "current" | "ready" | "failed" | "silent";
+  /** For the sign beside the name: gold is as it should be. */
+  mood: UpdateState | "silent";
   /** "Heard from 2 hours ago." */
   heard: string;
 }
@@ -40,7 +41,7 @@ export function ago(iso: string, now: Date): string {
   return "long ago";
 }
 
-/** A computer reports every hour while it runs; after a month of silence it is said plainly. */
+/** A computer reports every hour while somebody is logged in; after a month of silence it is said plainly. */
 const QUIET_DAYS = 30;
 
 export function computerLine(computer: Computer, now: Date): ComputerLine {
@@ -50,18 +51,22 @@ export function computerLine(computer: Computer, now: Date): ComputerLine {
       id,
       name,
       version: "",
-      state: "It has not said anything yet. It reports within the hour while it is on.",
+      state:
+        "It has not said anything yet. It does so within the hour while you are logged in there.",
       mood: "silent",
       heard: `Linked ${ago(linkedAt, now)}.`,
     };
   }
-  const since = report.updatedAt ? `, since ${ago(report.updatedAt, now)}` : "";
-  const state =
-    report.update === "failed"
-      ? "Its last update did not build. It keeps running the system it has."
-      : report.update === "ready"
-        ? "An update is built and waits for a restart."
-        : `Up to date${since}.`;
+  const changed = report.updatedAt ? ` Its version was put in ${ago(report.updatedAt, now)}.` : "";
+  const state = {
+    current: `Up to date.${changed}`,
+    ready: "An update is built and waits for a restart.",
+    waiting:
+      "Its updates wait: for power, for a connection that is not a phone's, or for their first look.",
+    failed:
+      "Its last update did not go through. It keeps running the version it has, and tries again by itself.",
+    off: "It does not update by itself: that is switched off there.",
+  }[report.update];
   const quiet = now.getTime() - Date.parse(seenAt) > QUIET_DAYS * 86_400_000;
   return {
     id,

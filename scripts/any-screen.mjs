@@ -113,6 +113,23 @@ async function openPortal(databaseUrl) {
           work,
         ]);
       }
+      // One computer in each state, with the longest name there is.
+      const states = ["current", "ready", "waiting", "failed", "off"];
+      for (const [i, update] of states.entries()) {
+        await db.query(
+          "INSERT INTO computers (id, user_id, name, token_hash, report, seen_at) VALUES ($1, $2, $3, $1, $4, now())",
+          [
+            `screen${i}`,
+            person.id,
+            i ? `Laptop ${i}` : "W".repeat(40),
+            JSON.stringify({ version: "26.11", update, updatedAt: new Date().toISOString() }),
+          ],
+        );
+      }
+      await db.query(
+        "INSERT INTO machine_backups (id, user_id, scheme, ciphertext, size_bytes) VALUES ('screens', $1, 'age-scrypt-v1', 'x', 1)",
+        [person.id],
+      );
       // A sign-in link nobody mailed: the server itself then makes the session.
       await db.query(
         "INSERT INTO verifications (id, identifier, value, expires_at) VALUES ($1, $2, $3, now() + interval '5 minutes')",

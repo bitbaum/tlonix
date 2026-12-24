@@ -11,10 +11,8 @@ const laptop = (over: Partial<Computer> = {}): Computer => ({
   seenAt: before(20),
   report: {
     version: "26.11",
-    commit: "4b1752c",
     update: "current",
     updatedAt: before(60 * 5),
-    world: "",
   },
   ...over,
 });
@@ -38,7 +36,7 @@ describe("what is said about a computer", () => {
   it("says the version and that it is up to date, and since when", () => {
     expect(computerLine(laptop(), NOW)).toMatchObject({
       version: "Tlonix 26.11",
-      state: "Up to date, since 5 hours ago.",
+      state: "Up to date. Its version was put in 5 hours ago.",
       mood: "current",
       heard: "Heard from 20 minutes ago.",
     });
@@ -51,7 +49,12 @@ describe("what is said about a computer", () => {
     );
     const failed = computerLine(laptop({ report: { ...report, update: "failed" } }), NOW);
     expect(failed.mood).toBe("failed");
-    expect(failed.state).toContain("did not build");
+    expect(failed.state).toContain("did not go through");
+    for (const update of ["waiting", "off"] as const) {
+      const line = computerLine(laptop({ report: { ...report, update } }), NOW);
+      expect(line.mood).toBe(update);
+      expect(line.state).not.toContain("Up to date");
+    }
   });
   it("does not call a computer up to date that has been silent for a month", () => {
     const quiet = computerLine(laptop({ seenAt: before(60 * 24 * 40) }), NOW);

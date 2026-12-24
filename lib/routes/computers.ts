@@ -29,7 +29,7 @@ import { notFound } from "@/lib/portal";
  *   POST   /api/computers/link/claim    {secret} -> {state: "waiting"} | {state: "linked", key, name}
  *
  *   The computer, with its key (Authorization: Bearer tlx_...):
- *   POST   /api/computers/report        {version, commit, update, updatedAt, world}
+ *   POST   /api/computers/report        {version, update, updatedAt}
  *   GET    /api/computers/setup         -> {setups: [{id, scheme, ciphertext, createdAt}]}
  *   PUT    /api/computers/setup         {scheme, ciphertext}
  *   DELETE /api/computers/self          the computer unlinks itself

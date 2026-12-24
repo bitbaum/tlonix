@@ -1,8 +1,11 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import type { Claim, Computer, ComputerStore, StoredSetup } from "@/lib/computer-store";
 import {
   MAX_COMPUTERS,
   MAX_SETUPS,
+  SETUP_SCHEMES,
+  UPDATE_STATES,
   fingerprint,
   normaliseCode,
   normaliseComputerName,
@@ -149,10 +152,8 @@ const withKey = (key: string) => ({ authorization: `Bearer ${key}` });
 
 const REPORT: ComputerReport = {
   version: "26.11",
-  commit: "4b1752c",
   update: "current",
   updatedAt: "2026-12-24T00:25:00.000Z",
-  world: "rain-quarter",
 };
 /** What age writes first; the rest is bytes nobody here can read. */
 const SEALED = Buffer.concat([
@@ -389,9 +390,9 @@ describe("what a linked computer may do", () => {
     for (const extra of [
       { ...REPORT, hostname: "cato-thinkpad" },
       { ...REPORT, address: "203.0.113.7" },
-      { ...REPORT, world: "../../etc" },
+      { ...REPORT, world: "lake" },
       { ...REPORT, update: "whatever" },
-      { ...REPORT, commit: "not hex" },
+      { ...REPORT, update: "fine" },
       { ...REPORT, updatedAt: "2031-01-01T00:00:00Z" },
       "a string",
       [REPORT],
@@ -522,8 +523,18 @@ describe("the rules for codes, names and reports", () => {
     expect(readReport({})).toBeNull();
     expect(readReport({ version: "26.11", somethingOld: true })).toBeNull();
     expect(readReport(REPORT)).toEqual(REPORT);
-    expect(normaliseReport({ ...REPORT, updatedAt: null, commit: "", world: "" })).toMatchObject({
+    expect(normaliseReport({ ...REPORT, updatedAt: null, update: "off" })).toMatchObject({
       updatedAt: null,
     });
+  });
+  it("takes exactly what the computer says", () => {
+    const account = readFileSync("distro/pkgs/agents/tlonix_agents/account.py", "utf8");
+    const words = /^WORDS = \{\n([\s\S]*?)^\}/m.exec(account)?.[1] ?? "";
+    const said = [...words.matchAll(/^ {4}"(\w+)":/gm)].map((m) => m[1]);
+    expect(said.sort()).toEqual(Object.keys(REPORT).sort());
+    const states = /current, ready, waiting, failed or off/.exec(words)?.[0].split(/, | or /);
+    expect(states).toEqual([...UPDATE_STATES]);
+    const setups = readFileSync("distro/pkgs/agents/tlonix_agents/setups.py", "utf8");
+    for (const scheme of SETUP_SCHEMES) expect(setups).toContain(`"scheme": "${scheme}"`);
   });
 });

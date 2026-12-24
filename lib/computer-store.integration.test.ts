@@ -16,10 +16,8 @@ const SOON = new Date("2026-12-24T10:10:00Z");
 const LATER = new Date("2026-12-24T10:11:00Z");
 const REPORT: ComputerReport = {
   version: "26.11",
-  commit: "4b1752c",
   update: "ready",
   updatedAt: "2026-12-24T00:25:00.000Z",
-  world: "rain-quarter",
 };
 
 async function person(id: string) {

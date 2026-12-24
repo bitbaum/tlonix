@@ -60,7 +60,7 @@ export function normaliseComputerName(value: unknown): string | null {
   return name;
 }
 
-export const UPDATE_STATES = ["current", "ready", "failed"] as const;
+export const UPDATE_STATES = ["current", "ready", "waiting", "failed", "off"] as const;
 export type UpdateState = (typeof UPDATE_STATES)[number];
 
 /**
@@ -71,29 +71,27 @@ export type UpdateState = (typeof UPDATE_STATES)[number];
 export interface ComputerReport {
   /** The release, as /etc/os-release has it: "26.11". */
   version: string;
-  /** The commit of Tlonix it was built from, or "" if it does not know. */
-  commit: string;
-  /** current: on the newest it knows. ready: an update is built and waits for a restart. failed: the last update did not build. */
+  /**
+   * current: on the newest it knows. ready: an update is built and waits for a
+   * restart. waiting: for power, a connection, or the first look. failed: the
+   * last one did not go through. off: nobody updates it by itself.
+   */
   update: UpdateState;
   /** When the system it runs was put in place, or null. */
   updatedAt: string | null;
-  /** The World on its desktop, by its id, or "". */
-  world: string;
 }
 
-const REPORT_KEYS = ["version", "commit", "update", "updatedAt", "world"];
+const REPORT_KEYS = ["version", "update", "updatedAt"];
 
 export function normaliseReport(value: unknown): ComputerReport | null {
   if (typeof value !== "object" || value === null || Array.isArray(value)) return null;
   const raw = value as Record<string, unknown>;
   for (const key of Object.keys(raw)) if (!REPORT_KEYS.includes(key)) return null;
 
-  const { version, commit, update, updatedAt, world } = raw;
+  const { version, update, updatedAt } = raw;
   if (typeof version !== "string" || !/^[0-9A-Za-z][0-9A-Za-z._-]{0,23}$/.test(version))
     return null;
-  if (typeof commit !== "string" || !/^([0-9a-f]{7,40})?$/.test(commit)) return null;
   if (!UPDATE_STATES.includes(update as UpdateState)) return null;
-  if (typeof world !== "string" || !/^([a-z0-9][a-z0-9-]{0,39})?$/.test(world)) return null;
   let at: string | null = null;
   if (updatedAt !== null && updatedAt !== undefined) {
     if (typeof updatedAt !== "string" || updatedAt.length > 40) return null;
@@ -103,7 +101,7 @@ export function normaliseReport(value: unknown): ComputerReport | null {
       return null;
     at = new Date(time).toISOString();
   }
-  return { version, commit, update: update as UpdateState, updatedAt: at, world };
+  return { version, update: update as UpdateState, updatedAt: at };
 }
 
 /** A stored report, read back: the same rules, so an old row in an old shape shows as nothing. */

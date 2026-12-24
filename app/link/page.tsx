@@ -35,12 +35,12 @@ export default async function LinkPage() {
         <ul className="tx-plain">
           <li>The name you give it here.</li>
           <li>Its version of Tlonix.</li>
-          <li>How its last update went, and when.</li>
-          <li>Which World is on its desktop.</li>
+          <li>How its updates are going, and when its version was put in.</li>
         </ul>
         <p className="tx-card-note">
-          That is all, once an hour while it is on. No address, no list of your programs or files.
-          It gets a key of its own that cannot sign in as you, and Unlink takes the key away.
+          That is all, once an hour while you are logged in there. Not where it is, and no list of
+          your programs or files. It gets a key of its own that cannot sign in as you, and Unlink
+          takes the key away.
         </p>
       </Group>
     </AccountShell>
