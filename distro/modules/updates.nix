@@ -39,6 +39,14 @@ let
   # What the person is told is waiting: read by Virgil, by everyone.
   pending = "/var/lib/tlonix/update/pending.json";
 
+  programs = pkgs.callPackage ../pkgs/updates { };
+  cli = pkgs.callPackage ../pkgs/cli { };
+
+  loader = config.boot.loader.systemd-boot;
+  # Whether a start "got as far as the login" can be told: see started.sh.
+  counts = on && loader.enable && config.tlonix.look.enable && config.services.displayManager.sddm.enable;
+  menu = if loader.xbootldrMountPoint != null then loader.xbootldrMountPoint else config.boot.loader.efi.efiSysMountPoint;
+
   # What looking for updates is, whoever starts it.
   looks = {
     after = [ "network-online.target" ];
@@ -59,6 +67,7 @@ let
       pkgs.gnused
       pkgs.jq
       pkgs.findutils
+      programs
     ];
     serviceConfig = {
       Type = "oneshot";
@@ -80,6 +89,35 @@ let
       exec 9>/var/lib/tlonix/update/lock
       flock -n 9 || { echo "Already looking"; exit 0; }
 
+      # How it went is written down on every way out of here (pkgs/updates/
+      # note.sh): for `tlonix status`, `tlonix doctor` and the one notice.
+      offline() { # no network at all, as far as NetworkManager knows
+        local s
+        s=$(busctl get-property org.freedesktop.NetworkManager /org/freedesktop/NetworkManager \
+          org.freedesktop.NetworkManager State 2>/dev/null | cut -d' ' -f2) || return 1
+        [ -n "$s" ] && [ "$s" -lt 60 ]
+      }
+      step="" seen="" locked=""
+      finish() {
+        local code=$?
+        trap - EXIT
+        set +e
+        # The newest inputs stay written down only when they were built: the
+        # folder always describes a machine that can be made.
+        if [ -n "$locked" ]; then
+          as cp "$locked" "$dir/flake.lock"
+          rm -f "$locked"
+        fi
+        case "$step" in
+          "" | stopped) ;;
+          compare) if [ "$seen" = failed ]; then tlonix-update-note failed build; else tlonix-update-note same; fi ;;
+          *) if [ "$code" = 0 ]; then tlonix-update-note ok; else tlonix-update-note failed "$step"; fi ;;
+        esac
+        exit "$code"
+      }
+      trap finish EXIT
+      trap 'step=stopped; exit 143' TERM INT
+
       # A metered connection (a phone's hotspot) waits for another, unless
       # the person asked. Since when it waits is kept, for Virgil to say.
       held=/var/lib/tlonix/update/held.json
@@ -89,10 +127,19 @@ let
         case "$metered" in
           1|3)
             [ -s "$held" ] || date -Is | jq -R '{since: ., why: "metered"}' > "$held"
+            tlonix-update-note waiting metered
             echo "The connection is metered: not now"
             exit 0
             ;;
         esac
+        if ! systemd-ac-power; then
+          tlonix-update-note waiting battery
+          echo "On battery: not now"
+          exit 0
+        fi
+      else
+        # Asked for: one that could not be built is tried again.
+        rm -f /var/lib/tlonix/update/failed
       fi
       rm -f "$held"
 
@@ -104,11 +151,16 @@ let
       }
 
       before=$(sha256sum "$dir/flake.lock" 2>/dev/null || true)
-      as nix flake update --flake "$dir"
-      after=$(sha256sum "$dir/flake.lock" 2>/dev/null || true)
-      if [ "$before" != "$after" ] && as git -C "$dir" ls-files --error-unmatch flake.lock >/dev/null 2>&1; then
-        as git -C "$dir" commit --only -m "chore(flake): update inputs (Tlonix updates)" -- flake.lock
+      if [ -n "$before" ]; then
+        locked=$(mktemp)
+        cat "$dir/flake.lock" > "$locked"
+        chmod 644 "$locked"
       fi
+      if ! as nix flake update --flake "$dir"; then
+        if offline; then tlonix-update-note waiting network; echo "No network: later"; exit 0; fi
+        step=look; exit 1
+      fi
+      step=compare
 
       # Built when anything in the folder changed since the last build:
       # the inputs above, or the machine's own description (changed by
@@ -122,15 +174,53 @@ let
       for seen in built failed; do
         if [ "$(cat "$state/$seen" 2>/dev/null)" = "$key" ]; then echo "Nothing changed since the last build ($seen)"; exit 0; fi
       done
+      step=build
       if ! out=$(as nix build "$dir#nixosConfigurations.${cfg.configuration}.config.system.build.toplevel" \
         --no-link --print-out-paths); then
-        echo "$key" > "$state/failed"; echo "The build failed: nothing changes"; exit 1
+        # A full disk or a lost network says nothing about the description:
+        # that one is tried again in an hour.
+        if offline; then step=network
+        elif [ "$(df --output=avail -k /nix/store | tail -1)" -lt 2097152 ]; then step=space
+        else echo "$key" > "$state/failed"; fi
+        echo "The build failed ($step): nothing changes"; exit 1
       fi
+      # It can be built: now the new inputs are the machine's.
+      rm -f "$locked"; locked=""
+      after=$(sha256sum "$dir/flake.lock" 2>/dev/null || true)
+      if [ "$before" != "$after" ] && as git -C "$dir" ls-files --error-unmatch flake.lock >/dev/null 2>&1; then
+        as git -C "$dir" commit --only -m "chore(flake): update inputs (Tlonix updates)" -- flake.lock
+      fi
+      step=install
+      profile=/nix/var/nix/profiles/system
+      if [ "$out" = "$(readlink -f "$profile")" ]; then
+        echo "$key" > "$state/built"
+        if [ "$out" = "$current" ]; then echo "Up to date"; else echo "Already waiting for the next start: $out"; fi
+        exit 0
+      fi
+      was=$(readlink "$profile" | sed -nE 's/^system-([0-9]+)-link$/\1/p')
+      nix-env -p "$profile" --set "$out"
+      ${lib.optionalString (cfg.operation == "boot") ''
+        if ! "$out/bin/switch-to-configuration" boot; then
+          # It is not in the start menu, so it is not the next start's either.
+          # (Built it is; only this is tried again in an hour.)
+          if [ -n "$was" ]; then
+            new=$(readlink "$profile" | sed -nE 's/^system-([0-9]+)-link$/\1/p')
+            nix-env -p "$profile" --switch-generation "$was"
+            nix-env -p "$profile" --delete-generations "$new"
+          fi
+          echo "The new version could not be put in the start menu"; exit 1
+        fi
+        # One that waited until now and was never started makes room in the
+        # menu for the ones that were: those are the way back.
+        old=$(readlink -f "$profile-$was-link" 2>/dev/null || true)
+        if [ -n "$was" ] && [ -s ${pending} ] && [ "$(jq -r .system ${pending})" = "$old" ] \
+          && [ "$old" != "$current" ] && [ "$old" != "$(readlink -f /run/booted-system)" ]; then
+          nix-env -p "$profile" --delete-generations "$was"
+          "$out/bin/switch-to-configuration" boot
+        fi
+      ''}
+      ${lib.optionalString (cfg.operation == "switch") ''"$out/bin/switch-to-configuration" switch''}
       echo "$key" > "$state/built"
-      if [ "$out" = "$current" ]; then echo "Up to date"; exit 0; fi
-      if [ "$out" = "$(readlink -f /nix/var/nix/profiles/system)" ]; then echo "Already waiting for the next start: $out"; exit 0; fi
-      nix-env -p /nix/var/nix/profiles/system --set "$out"
-      "$out/bin/switch-to-configuration" ${cfg.operation}
 
       ${lib.optionalString (cfg.operation == "boot") ''
         # What changed, for Virgil's one line: "name: old → new" per package.
@@ -158,9 +248,13 @@ in
         inputs and, if anything changed, build the machine in the background
         and install it for the next start (or at once, with "Use it now" in
         Virgil). It reaches github.com (for the inputs), cache.nixos.org (for
-        the packages) and, for Claude Code, downloads.claude.ai. It skips a
-        metered connection and a laptop on battery. Log:
-        `journalctl -u tlonix-update`.
+        the packages), registry.npmjs.org (for the parts of Virgil, when he
+        himself changed) and, for Claude Code, downloads.claude.ai. It waits
+        on a metered connection and on battery. How it is going:
+        `tlonix status`. Log: `journalctl -u tlonix-update`.
+
+        With systemd-boot, a new version that three times does not get as far
+        as the login is given up by the start menu, and the one before runs.
       '';
     };
 
@@ -226,10 +320,6 @@ in
     (lib.mkIf on {
       systemd.services.tlonix-update = looks // {
         description = "Keep Tlonix current";
-        # A laptop on battery waits for the charger.
-        unitConfig = looks.unitConfig // {
-          ConditionACPower = true;
-        };
       };
 
       # "Get them now": the same, asked for by the person at the machine, so
@@ -248,6 +338,26 @@ in
           OnBootSec = "10min";
           RandomizedDelaySec = "10min";
           Persistent = true;
+        };
+      };
+
+      # Said once by a notice, and calmly: what went wrong when it has for a
+      # day, what waits when it has for three (tlonix.sh, "the updates in words").
+      systemd.user.services.tlonix-update-notice = {
+        description = "Say once why the updates are not going on";
+        path = [ pkgs.systemd ];
+        serviceConfig = {
+          Type = "oneshot";
+          ExecStart = "${lib.getExe cli} _notice${lib.optionalString config.tlonix.guide.enable " --virgil"}";
+        };
+      };
+      systemd.user.timers.tlonix-update-notice = {
+        wantedBy = [ "graphical-session.target" ];
+        partOf = [ "graphical-session.target" ];
+        after = [ "graphical-session.target" ];
+        timerConfig = {
+          OnActiveSec = "2min";
+          OnUnitActiveSec = "1h";
         };
       };
 
@@ -286,6 +396,63 @@ in
           }
         });
       '';
+    })
+
+    # A new version that does not start goes back by itself: systemd-boot
+    # counts, and after three starts that did not get as far as the login it
+    # takes the one before. (GRUB does not count; there the way back is the
+    # menu, by hand.)
+    (lib.mkIf counts {
+      boot.loader.systemd-boot.bootCounting.enable = lib.mkDefault true;
+    })
+    (lib.mkIf (counts && loader.bootCounting.enable) {
+      systemd.services.tlonix-started = {
+        description = "The login or the desktop is there";
+        requiredBy = [ "boot-complete.target" ];
+        before = [ "boot-complete.target" ];
+        after = [ "display-manager.service" ];
+        restartIfChanged = false;
+        serviceConfig = {
+          Type = "oneshot";
+          RemainAfterExit = true;
+          ExecStart = "${programs}/bin/tlonix-started";
+        };
+      };
+      systemd.services.tlonix-fell-back = {
+        description = "Write down that an update did not start";
+        wantedBy = [ "multi-user.target" ];
+        after = [ "local-fs.target" ];
+        before = [ "tlonix-update.service" ];
+        restartIfChanged = false;
+        serviceConfig = {
+          Type = "oneshot";
+          StateDirectory = "tlonix/update";
+          StateDirectoryMode = "0755";
+          ExecStart = "${programs}/bin/tlonix-fell-back ${menu}/loader/entries";
+        };
+      };
+    })
+
+    # The disk does not fill with earlier systems. NixOS's own weekly sweep,
+    # after ours has said which systems stay (pkgs/updates/tidy.sh). What a
+    # person built and still has a link to is never swept.
+    # `nix.gc.automatic = false;` leaves it to you.
+    (lib.mkIf config.tlonix.enable {
+      nix.gc.automatic = lib.mkDefault true;
+      nix.gc.dates = lib.mkDefault "weekly";
+      nix.gc.randomizedDelaySec = lib.mkDefault "45min";
+      nix.optimise.automatic = lib.mkDefault true;
+      nix.optimise.dates = lib.mkDefault "weekly";
+      # A build that would fill the disk makes room first.
+      nix.settings.min-free = lib.mkDefault (2 * 1024 * 1024 * 1024);
+      nix.settings.max-free = lib.mkDefault (8 * 1024 * 1024 * 1024);
+      systemd.services.nix-gc = {
+        preStart = "${programs}/bin/tlonix-tidy";
+        serviceConfig = {
+          Nice = 19;
+          IOSchedulingClass = "idle";
+        };
+      };
     })
   ];
 }

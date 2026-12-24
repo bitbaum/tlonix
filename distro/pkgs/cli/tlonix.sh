@@ -1,7 +1,7 @@
 # tlonix: one command for a Tlonix machine.
 #
 #   tlonix status                 this machine: generation, NixOS, flake, World
-#   tlonix update [--yes]         update the flake's inputs and switch to the new system
+#   tlonix update [--yes]         get the newest versions now, and use them
 #   tlonix rollback [--yes]       switch back to the system before
 #   tlonix generations            the earlier systems, and which one runs
 #   tlonix world list             the Worlds, and which one each desktop shows
@@ -26,6 +26,9 @@ booted="${TLONIX_BOOTED_SYSTEM:-/run/booted-system}"
 osrelease="${TLONIX_OS_RELEASE:-/etc/os-release}"
 conf="${TLONIX_CLI_CONF:-/etc/tlonix/cli.conf}"
 pending="${TLONIX_PENDING:-/var/lib/tlonix/update/pending.json}"
+update_state="${TLONIX_UPDATE_STATE:-/var/lib/tlonix/update/state.json}"
+missing_apps="${TLONIX_MISSING_APPS:-/etc/tlonix/apps-missing.json}"
+pci="${TLONIX_PCI:-/sys/bus/pci/devices}"
 
 conf_value() {
   [ -r "$conf" ] || return 0
@@ -77,7 +80,7 @@ Usage: tlonix <command> [options]
 
 Commands:
   status        this machine: the generation that runs, NixOS, the flake, the World
-  update        update the flake's inputs and switch to the new system (asks first)
+  update        get the newest versions now, and use them (asks first)
   rollback      switch back to the system before (asks first)
   generations   the earlier systems, and which one runs
   world         list the Worlds, or show one: tlonix world list | set <World>
@@ -99,8 +102,9 @@ Usage: tlonix status
 
 Shows this machine: whether it is Tlonix, the generation in use (and the one
 installed for the next start, if it differs), the NixOS version, the machine's
-flake and the commits its flake.lock pins (NixOS, Tlonix), the update that is
-ready, if there is one, and the World each desktop shows.
+flake and the commits its flake.lock pins (NixOS, Tlonix), how the automatic
+updates are going, the update that is ready, if there is one, and the World
+each desktop shows.
 
 Nothing is changed.
 HELP
@@ -110,14 +114,20 @@ help_update() {
   cat <<HELP
 Usage: tlonix update [--yes]
 
-Updates the machine's flake and switches to the system built from it:
+Gets the newest versions now instead of at the next hourly look, also on
+battery or a phone's connection. It asks before it begins, builds them in the
+background service (tlonix-update-now.service), says what changed and asks
+once more before they are used. "No" there is fine: the next start uses them.
+
+--yes answers both for you.
+
+Where the automatic updates are switched off (tlonix.updates.enable = false),
+it does the same by hand, prints both commands first, and asks once:
 
   nix flake update --flake $flake_dir
   sudo nixos-rebuild switch --flake $flake_dir#$host
 
-Both commands are printed before they run, and nothing runs until you answer
-y. --yes answers for you. The inputs are moved as the owner of the flake's
-folder, as the automatic update does.
+There the inputs are moved as the owner of the flake's folder.
 
 The flake is $flake_dir and the configuration $host, from $conf
 (tlonix.updates.flake, tlonix.updates.configuration); TLONIX_FLAKE_DIR and
@@ -220,9 +230,12 @@ Basic checks of this machine, each printed with ok, warn or FAIL:
   - the system that runs, and whether a newer one waits for the next start
   - the machine's flake is there and readable
   - nix, with flakes switched on
-  - failed systemd services
-  - free space on /nix/store and /boot
-  - the automatic updates (tlonix-update.timer), if installed
+  - failed systemd services, the system's and yours
+  - free space on /nix/store, and room for new versions on /boot
+  - the automatic updates: on or off, and when they last went well
+  - apps that were left out, because NixOS no longer has them
+  - the graphics card, the driver it runs with, and the line for a better one
+  - containers without root (podman, docker), if switched on
   - the wallpaper's command (tlonix-sky) and Virgil (tlonix-guide)
 
 Exits with 1 when a check says FAIL. Nothing is changed.
@@ -236,6 +249,99 @@ Usage: tlonix help [command]
 Shows the help of tlonix, or of one command (status, update, rollback,
 generations, world, virgil, code, shell, doctor).
 HELP
+}
+
+# ── the updates in words ────────────────────────────────────────────────────
+# From the two files the update service writes (distro/modules/updates.nix):
+# pending.json, the version that waits, and state.json, how it went.
+moment() { date -d "$1" '+%Y-%m-%d %H:%M' 2>/dev/null || echo "$1"; }
+state_of() { jq -r ".$1 // \"\"" "$update_state" 2>/dev/null; }
+# Whole days since then; nothing when there is no then.
+days_since() {
+  local at
+  { [ -n "$1" ] && at=$(date -d "$1" +%s 2>/dev/null); } || return 1
+  echo $((($(date +%s) - at) / 86400))
+}
+
+# "built 2026-12-22 14:02, 3 programs changed", unless that version already runs.
+update_ready() {
+  [ -r "$pending" ] && have jq || return 1
+  local system built n
+  system=$(jq -r '.system // ""' "$pending" 2>/dev/null)
+  if [ -z "$system" ] || [ "$system" = "$(readlink -f "$current")" ]; then return 1; fi
+  built=$(jq -r '.built // ""' "$pending")
+  n=$(jq -r '.changes // [] | length' "$pending")
+  echo "built $(moment "$built")$([ "$n" = 0 ] || echo ", $n program$([ "$n" = 1 ] || echo s) changed")"
+}
+
+# Why the updates do not go on, for a person. (What each word means is said
+# in distro/pkgs/updates/note.sh.)
+why_in_words() {
+  case "$(state_of why)" in
+    battery) echo "they wait until the computer is plugged in" ;;
+    metered) echo "they wait while the connection counts as a phone's" ;;
+    network) echo "there was no network" ;;
+    look) echo "the newest versions could not be looked up" ;;
+    space) echo "the disk is almost full" ;;
+    build) echo "the new version could not be built" ;;
+    install) echo "the new version could not be put in the start menu" ;;
+    boot) echo "the new version did not start three times, so the one before runs again" ;;
+    *) echo "the reason is not known" ;;
+  esac
+}
+
+updates_in_words() {
+  local good
+  case "$(state_of result)" in
+    ok) echo "up to date, last looked $(moment "$(state_of tried)")" ;;
+    waiting) echo "waiting since $(moment "$(state_of since)"): $(why_in_words)" ;;
+    failed)
+      good=$(state_of good)
+      echo "not going on since $(moment "$(state_of since)"): $(why_in_words)$([ -z "$good" ] || echo " (last good: $(moment "$good"))")"
+      ;;
+    *) echo "not known" ;;
+  esac
+}
+
+# Run every hour in a person's session: a notice, once for each trouble. What
+# failed is said after a day, since most of it is gone by the next try; what
+# waits, after three; a version that went back by itself, at once. (Virgil
+# says himself that a phone's connection holds them, and has a button for it.)
+notify() {
+  busctl --user call org.freedesktop.Notifications /org/freedesktop/Notifications org.freedesktop.Notifications Notify \
+    'susssasa{sv}i' Tlonix 0 dialog-information "$1" "$2" 0 0 12000 >/dev/null
+}
+once() { # an id, a title, a text
+  local told="${XDG_STATE_HOME:-$HOME/.local/state}/tlonix/told"
+  if grep -qxF -- "$1" "$told" 2>/dev/null; then return 0; fi
+  notify "$2" "$3" || return 0
+  mkdir -p "$(dirname "$told")"
+  echo "$1" >>"$told"
+}
+cmd_notice() {
+  local result why since days gone
+  if [ -r "$missing_apps" ] && gone=$(jq -r 'join(", ")' "$missing_apps" 2>/dev/null) && [ -n "$gone" ]; then
+    once "missing $gone" "Left out of the update: $gone" "NixOS has no app of that name any more. Everything else is up to date."
+  fi
+  [ -r "$update_state" ] || return 0
+  result=$(state_of result) why=$(state_of why) since=$(state_of since)
+  days=$(days_since "$since") || return 0
+  case "$result:$why" in
+    failed:boot)
+      once "$since boot" "An update went back by itself" \
+        "It did not start three times, so the version before runs again. Nothing of yours changed. A newer one is tried when it is there."
+      ;;
+    failed:*)
+      [ "$days" -ge 1 ] || return 0
+      once "$since failed" "Updates are not going on" \
+        "For a day now: $(why_in_words). Your computer goes on as it is, and it is tried again by itself. More: tlonix doctor"
+      ;;
+    waiting:metered) if [ "${1:-}" = --virgil ]; then return 0; fi ;;&
+    waiting:*)
+      [ "$days" -ge 3 ] || return 0
+      once "$since waiting" "No updates for $days days" "$(why_in_words | sed 's/^./\u&/'). To get them now: tlonix update"
+      ;;
+  esac
 }
 
 # ── status ──────────────────────────────────────────────────────────────────
@@ -272,9 +378,11 @@ cmd_status() {
   if [ -e "$booted" ] && [ -e "$current" ] && [ "$(readlink -f "$booted")" != "$(readlink -f "$current")" ]; then
     echo "Started:      $(readlink -f "$booted") (the running system changed since start)"
   fi
-  if [ -r "$pending" ] && have jq; then
-    echo "Update ready: $(jq -r '.at // "yes"' "$pending" 2>/dev/null) (use it now: Virgil, or systemctl start tlonix-update-apply)"
+  local ready
+  if ready=$(update_ready); then
+    echo "Update ready: $ready (use it now: systemctl start tlonix-update-apply)"
   fi
+  if [ -r "$update_state" ]; then echo "Updates:      $(updates_in_words)"; fi
 
   if [ -f "$flake_dir/flake.nix" ]; then
     local owner
@@ -339,6 +447,44 @@ show_cmd() {
   echo
 }
 
+# The machine has an updater already: that one is asked, so that there is one
+# way to update and one place that says how it went.
+update_by_service() {
+  local yes=$1 unit=tlonix-update-now.service began log="" ready
+  echo "This gets the newest versions of NixOS and Tlonix and builds them, as the hourly"
+  echo "look does. Nothing changes while it does. It can take a while and a lot of data."
+  confirm "$yes"
+  # One that is under way is followed, not started a second time.
+  if [ "$(systemctl show -p ActiveState --value tlonix-update.service 2>/dev/null)" = activating ]; then
+    unit=tlonix-update.service
+    echo "The hourly look is at it already."
+  fi
+  began=$(date -Is)
+  if have journalctl; then
+    journalctl -f -n 0 -o cat -u "$unit" 2>/dev/null &
+    log=$!
+  fi
+  if systemctl start "$unit"; then began=""; fi
+  if [ -n "$log" ]; then
+    sleep 1
+    kill "$log" 2>/dev/null || true
+    wait "$log" 2>/dev/null || true
+  fi
+  if [ -n "$began" ]; then
+    die "it did not go through$([ ! -r "$update_state" ] || echo ": $(why_in_words)"). Nothing changed. More: journalctl -u $unit"
+  fi
+  if ! ready=$(update_ready); then
+    echo "Updates: $(updates_in_words)"
+    return 0
+  fi
+  echo "Ready: $ready"
+  jq -r '.changes // [] | .[:20][] | "  " + .' "$pending"
+  echo "Use it now? Services restart under what is open. Otherwise the next start uses it."
+  (confirm "$yes") || return 0
+  systemctl start tlonix-update-apply.service || die "it could not be used now; the next start uses it"
+  echo "In use."
+}
+
 cmd_update() {
   local yes=no a
   for a in "$@"; do
@@ -349,6 +495,10 @@ cmd_update() {
     esac
   done
   [ -f "$flake_dir/flake.nix" ] || die "no flake.nix in $flake_dir (set TLONIX_FLAKE_DIR to the folder of this machine's flake)"
+  if [ -z "${TLONIX_FLAKE_DIR:-}${TLONIX_CONFIGURATION:-}" ] && have systemctl && systemctl cat tlonix-update-now.service >/dev/null 2>&1; then
+    update_by_service "$yes"
+    return
+  fi
   have nix || die "nix is not here"
   have nixos-rebuild || die "nixos-rebuild is not here (this is not a NixOS machine?)"
 
@@ -603,6 +753,110 @@ free_gib() {
   df -Pk "$1" 2>/dev/null | awk 'NR == 2 { printf "%.1f", $4 / 1048576 }'
 }
 
+# /boot is small on purpose, and holds one kernel and one start image for each
+# version in the start menu: what counts is how many more fit.
+doctor_boot() {
+  local dir="${TLONIX_BOOT:-/boot}" free one fit
+  [ -d "$dir" ] || return 0
+  free=$(df -Pk "$dir" 2>/dev/null | awk 'NR == 2 { print $4 }')
+  one=$(stat -Lc %s "$current/kernel" "$current/initrd" 2>/dev/null | awk '{ s += $1 } END { print int(s / 1024) }')
+  [ -n "$free" ] && [ "${one:-0}" -gt 0 ] || return 0
+  fit=$((free / one))
+  if [ "$fit" -ge 2 ]; then
+    ok "$dir has room for $([ "$fit" -gt 20 ] && echo "many more versions" || echo "$fit more versions") ($((free / 1024)) MiB free)"
+  else
+    warn "$dir has room for $([ "$fit" = 0 ] && echo "no new version" || echo "one new version only") ($((free / 1024)) MiB free): fewer in the start menu make room (boot.loader.systemd-boot.configurationLimit)"
+  fi
+}
+
+doctor_updates() {
+  local days
+  if [ ! -r "$update_state" ]; then
+    ok "automatic updates are on; they have not looked yet"
+    return 0
+  fi
+  case "$(state_of result)" in
+    ok) ok "automatic updates: $(updates_in_words)" ;;
+    waiting)
+      days=$(days_since "$(state_of since)") || days=0
+      if [ "$days" -ge 7 ]; then warn "automatic updates: $(updates_in_words)"; else ok "automatic updates: $(updates_in_words)"; fi
+      ;;
+    *) warn "automatic updates: $(updates_in_words). Nothing changed. (journalctl -u tlonix-update; again now: tlonix update)" ;;
+  esac
+}
+
+# ── the graphics card ───────────────────────────────────────────────────────
+# Which of NVIDIA's drivers a card needs, by its number on the PCI bus. The
+# families have ranges of their own: Maxwell, Pascal and Volta (GTX 750, 900,
+# 10, Titan V) end where Turing (RTX 20, GTX 16) begins. distro/tests/cards.sh
+# holds this against the public list of every card.
+nvidia_kind() {
+  local id=$((16#${1#0x}))
+  if [ "$id" -ge $((16#1e00)) ]; then echo current
+  elif [ "$id" -ge $((16#1340)) ]; then echo older
+  else echo none; fi
+}
+
+# "GeForce RTX 3060", from the list of names; else the number.
+card_name() {
+  local maker=${1#0x} id=${2#0x} name=""
+  if [ -r "${TLONIX_PCI_IDS:-}" ]; then
+    name=$(awk -v m="$maker" -v d="$id" '
+      /^[0-9a-f]/ { in_maker = ($1 == m) }
+      in_maker && /^\t[0-9a-f]/ && $1 == d { sub(/^\t[0-9a-f]+ +/, ""); print; exit }' "$TLONIX_PCI_IDS")
+    # "AD107M [GeForce RTX 4060 Max-Q / Mobile]": the name on the box is in the brackets.
+    case "$name" in *\[*\]*) name=${name#*\[} name=${name%\]*} ;; esac
+  fi
+  echo "${name:-number $id}"
+}
+
+doctor_graphics() {
+  local d maker id driver name kind wanted="" cards=0 others=0 nvidia=0
+  for d in "$pci"/*; do
+    # 0x03…: a display. (A card's sound and its USB port are other devices.)
+    case "$(cat "$d/class" 2>/dev/null)" in 0x03*) ;; *) continue ;; esac
+    maker=$(cat "$d/vendor") id=$(cat "$d/device")
+    driver=""
+    [ ! -e "$d/driver" ] || driver=$(basename "$(readlink "$d/driver")")
+    cards=$((cards + 1))
+    case "$maker" in
+      0x8086) name="Intel $(card_name "$maker" "$id")" ;;
+      0x1002) name="AMD $(card_name "$maker" "$id")" ;;
+      0x10de) name="NVIDIA $(card_name "$maker" "$id")" nvidia=$((nvidia + 1)) ;;
+      *) name="$(card_name "$maker" "$id")" ;;
+    esac
+    [ "$maker" = 0x10de ] || others=$((others + 1))
+    kind=none
+    [ "$maker" != 0x10de ] || kind=$(nvidia_kind "$id")
+    if [ "$driver" = nvidia ]; then
+      ok "graphics: $name, with NVIDIA's own driver"
+    elif [ -z "$driver" ]; then
+      warn "graphics: $name, and no driver took it"
+      [ "$kind" = none ] || wanted=$kind
+    else
+      ok "graphics: $name, with the free driver $driver"
+      [ "$kind" = none ] || wanted=$kind
+    fi
+  done
+  [ -n "$wanted" ] || return 0
+  if [ "$nvidia" -gt 0 ] && [ "$others" -gt 0 ]; then
+    echo "        This computer has two graphics chips. Tlonix does not set NVIDIA's driver up"
+    echo "        for that yet; NixOS can, with hardware.nvidia.prime."
+    return 0
+  fi
+  local names='"nvidia-x11" "nvidia-settings"'
+  [ "$wanted" = current ] || names="$names \"nvidia-kernel-modules\""
+  cat <<LINES
+        NVIDIA's own driver is quicker, and local models use the card with it. It is
+        not free software: these lines in $flake_dir/flake.nix, beside
+        tlonix.enable, accept its licence and choose the one for this card:
+          tlonix.graphics.nvidia = "$wanted";
+          nixpkgs.config.allowUnfreePackages = [ $names ];
+        Then: sudo nixos-rebuild boot --flake $flake_dir#$host, and restart. If the
+        screen stays black, pick the version before in the start menu.
+LINES
+}
+
 cmd_doctor() {
   local a
   for a in "$@"; do is_help "$a" && { help_doctor; return 0; }; done
@@ -617,7 +871,7 @@ cmd_doctor() {
     gen=$(gen_of "$profile" || true)
     ok "a system runs${gen:+ (generation $gen)}: $(readlink -f "$current")"
     if [ -e "$profile" ] && [ "$(readlink -f "$profile")" != "$(readlink -f "$current")" ]; then
-      warn "a newer system is installed for the next start: $(readlink -f "$profile")"
+      ok "the next start uses another version: $(readlink -f "$profile")"
     fi
   else
     warn "no $current (not a NixOS machine?)"
@@ -656,25 +910,41 @@ cmd_doctor() {
     fi
   fi
 
-  local d g
-  for d in /nix/store /boot; do
-    [ -d "$d" ] || continue
-    g=$(free_gib "$d")
-    [ -n "$g" ] || continue
+  # (Asked only where there is a session to ask in.)
+  if have systemctl && names=$(systemctl --user --failed --no-legend --plain 2>/dev/null) && [ -n "$names" ]; then
+    names=$(awk '{ print $1 }' <<<"$names" | tr '\n' ' ')
+    warn "of your own services these failed: ${names}(systemctl --user --failed)"
+  fi
+
+  local g
+  if [ -d /nix/store ] && g=$(free_gib /nix/store) && [ -n "$g" ]; then
     if awk -v g="$g" 'BEGIN { exit !(g < 1) }'; then
-      if [ "$d" = /boot ]; then warn "$d has $g GiB free"; else bad "$d has only $g GiB free (nix store gc)"; fi
+      bad "/nix/store has only $g GiB free (nix store gc)"
     elif awk -v g="$g" 'BEGIN { exit !(g < 5) }'; then
-      warn "$d has $g GiB free"
+      warn "/nix/store has $g GiB free"
     else
-      ok "$d has $g GiB free"
+      ok "/nix/store has $g GiB free"
     fi
-  done
+  fi
+  doctor_boot
 
   if have systemctl && systemctl cat tlonix-update.timer >/dev/null 2>&1; then
     if systemctl is-enabled -q tlonix-update.timer 2>/dev/null; then
-      ok "automatic updates are on (tlonix-update.timer)"
+      doctor_updates
     else
       warn "automatic updates are off (tlonix-update.timer is not enabled)"
+    fi
+  fi
+  if [ -r "$missing_apps" ]; then
+    warn "left out, because NixOS has no app of that name any more: $(jq -r 'join(", ")' "$missing_apps" 2>/dev/null)"
+  fi
+
+  doctor_graphics
+  if have podman; then
+    if grep -qs "^$(id -un):" /etc/subuid; then
+      ok "containers run without root (podman$(! have docker || echo ", also as docker"))"
+    else
+      warn "containers: $(id -un) has no numbers of their own for them in /etc/subuid (users.users.<name>.autoSubUidGidRange)"
     fi
   fi
 
@@ -710,6 +980,7 @@ main() {
     code) cmd_code "$@" ;;
     shell) cmd_shell "$@" ;;
     doctor) cmd_doctor "$@" ;;
+    _notice) cmd_notice "$@" ;; # (run by tlonix-update-notice.timer)
     help)
       if [ $# -eq 0 ]; then
         help_main
