@@ -975,6 +975,10 @@ in
             # Plasma keeps a person's panels in a file named after the shell.
             # So that nobody's panels start over the day the shell becomes
             # ours, theirs are carried across once, before the desktop starts.
+            # A running timer is seen in the clock's panel; KClock's own card for
+            # it stays in the notices all the time, and removing the timer while
+            # the card is there can bring its service down.
+            "xdg/kclockrc".text = "[Global]\ntimerNotification=Never\n";
             "xdg/plasma-workspace/env/tlonix-shell.sh".text = ''
               c="''${XDG_CONFIG_HOME:-$HOME/.config}"
               if [ ! -e "$c/plasma-${desktop.shellId}-appletsrc" ] && [ -e "$c/plasma-org.kde.plasma.desktop-appletsrc" ]; then

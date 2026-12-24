@@ -64,7 +64,7 @@ export type Computer = {
   failed: string[] | null;
   /** Versions from before this one that the start menu offers. */
   earlier: number;
-  struggles: { kind: "stopped" | "slow"; at: number; cause: string; busiest: string[] }[] | null;
+  struggles: { kind: "stopped" | "slow" | "closed"; at: number; cause: string; busiest: string[] }[] | null;
 };
 export type Group = { id: string; name: string };
 

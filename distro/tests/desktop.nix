@@ -128,6 +128,16 @@
         $keys invokeShortcut s "activate widget $id"
       '';
 
+      # A second bar with a clock; then the first clock is given a city. "away": the bar goes.
+      environment.etc."tlonix-test/two-clocks.sh".text = ''
+        does() { busctl --user call org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell evaluateScript s "$1"; }
+        clocks='var all = []; panels().forEach(function (p) { p.widgets().forEach(function (w) { if (w.type === "com.tlonix.clock") all.push([p, w]); }); });'
+        if [ "$1" = away ]; then does "$clocks all[1][0].remove();"; exit; fi
+        does 'var p = new Panel; p.location = "left"; p.addWidget("com.tlonix.clock");'
+        sleep 4
+        does "$clocks var w = all[0][1]; w.currentConfigGroup = [\"General\"]; w.writeConfig(\"cities\", [\"Asia/Tokyo\"]); w.reloadConfig();"
+      '';
+
       # The bars as Plasma has them: "screen place [part#id …]", the parts in their order.
       environment.etc."tlonix-test/bars.js".text = ''
         print(panels().map(function (p) {
@@ -567,8 +577,23 @@
           machine.sleep(5)
           machine.screenshot("clock-open")
           machine.succeed("${asAlice "busctl --user tree org.kde.kclockd --list"} | grep -qx /Alarms")
+          # A computer nobody touches sleeps after a while, and a sleeping one rings nothing.
+          awake = "${asAlice "busctl --user call org.freedesktop.PowerManagement /org/freedesktop/PowerManagement/Inhibit org.freedesktop.PowerManagement.Inhibit HasInhibit"} | grep -q "
+          machine.succeed(awake + "false")
+          machine.succeed("${asAlice "busctl --user call org.kde.kclockd /Timers org.kde.kclock.TimerModel addTimer isbsb 600 '' false '' true"}")
+          machine.wait_until_succeeds(awake + "true", timeout=20)
+          machine.sleep(2)
+          machine.screenshot("clock-timer")
+          timer = machine.succeed("${asAlice "busctl --user tree org.kde.kclockd --list"} | grep -oE '^/Timers/.+'").strip()
+          machine.succeed("${asAlice "busctl --user call org.kde.kclockd TIMER org.kde.kclock.Timer toggleRunning"}".replace("TIMER", timer))
+          machine.wait_until_succeeds(awake + "false", timeout=20)
           machine.send_key("esc")
           machine.sleep(2)
+
+      with subtest("two clocks are one: what is set in one is set in the other, by hand or by a script"):
+          machine.succeed("${asAlice "sh /etc/tlonix-test/two-clocks.sh"}")
+          machine.wait_until_succeeds("test $(grep -c '^cities=Asia/Tokyo$' /home/alice/.config/plasma-com.tlonix.shell-appletsrc) = 2", timeout=30)
+          machine.succeed("${asAlice "sh /etc/tlonix-test/two-clocks.sh away"}")
 
       with subtest("the on-screen displays: the volume, too loud, the light, and a word"):
           for name, call in [("volume", "volumeChanged i 62"), ("volume-loud", "volumeChanged ii 130 150"), ("brightness", "brightnessChanged i 35"), ("words", "showText ss input-keyboard Deutsch")]:
@@ -921,7 +946,8 @@
           machine.wait_until_succeeds("grep -q '^name=default$' /home/alice/.config/plasmarc", timeout=60)
           # The menu and the notifications are Plasma's own again.
           machine.wait_until_succeeds("grep -q '^plugin=org.kde.plasma.kickoff$' /home/alice/.config/plasma-org.kde.plasma.desktop-appletsrc", timeout=60)
-          machine.fail("grep -q '^plugin=com.tlonix.launcher$' /home/alice/.config/plasma-org.kde.plasma.desktop-appletsrc")
+          machine.fail("grep -q '^plugin=com.tlonix\\.' /home/alice/.config/plasma-org.kde.plasma.desktop-appletsrc")
+          machine.succeed("grep -q '^plugin=org.kde.plasma.digitalclock$' /home/alice/.config/plasma-org.kde.plasma.desktop-appletsrc")
           # It stays out: the timer's program now does nothing for this person.
           assert "nothing changed" in machine.succeed("${asAlice "tlonix-look"}")
           machine.succeed("grep -q '^ColorScheme=BreezeLight$' /home/alice/.config/kdeglobals")

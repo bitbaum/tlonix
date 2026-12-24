@@ -149,7 +149,16 @@ in
         systemd.user.services.plasma-powerdevil = ofTheDesktop { };
         systemd.user.services.plasma-polkit-agent = ofTheDesktop { };
         systemd.user.services.plasma-kaccess = ofTheDesktop { };
-        systemd.user.services.plasma-kwin_wayland = ofTheDesktop { MemoryLow = "256M"; };
+        systemd.user.services.plasma-kwin_wayland = ofTheDesktop {
+          MemoryLow = "256M";
+          OOMScoreAdjust = 100;
+        };
+        # Where the kernel itself has to choose, the panel is worth more than
+        # a program of its size (those have 200; lower than 100 is refused).
+        systemd.user.services.plasma-plasmashell = dropin {
+          enableDefaultPath = false;
+          serviceConfig.OOMScoreAdjust = 100;
+        };
 
         # "Shut down?" is a program of its own, started by its name on the bus,
         # and would be one among all the others. The first file with the name wins.

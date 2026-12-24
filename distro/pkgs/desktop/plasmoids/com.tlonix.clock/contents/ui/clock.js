@@ -1,14 +1,20 @@
 // What the clock panel works out, with nothing drawn: tried on its own by
-// distro/tests/clock.qml.
+// distro/tests/clock.qml. (Qt's JavaScript has no flatMap.)
 .pragma library
 
+// ── days ────────────────────────────────────────────────────────────────────
+// Days are held at noon: where the clocks change at midnight, that day has none.
+function dayOf(d) { return new Date(d.getFullYear(), d.getMonth(), d.getDate(), 12); }
 /** Six weeks around a month, from the first day of the week here (0: Sunday). */
 function month(year, m, first) {
-    const lead = (new Date(year, m, 1).getDay() - first + 7) % 7, out = [];
-    for (let i = 0; i < 42; i++) out.push(new Date(year, m, 1 - lead + i));
+    const lead = (new Date(year, m, 1, 12).getDay() - first + 7) % 7, out = [];
+    for (let i = 0; i < 42; i++) out.push(new Date(year, m, 1 - lead + i, 12));
     return out;
 }
 function sameDay(a, b) { return a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate(); }
+/** Whole days from one day to another. */
+function away(from, to) { return Math.round((Date.UTC(to.getFullYear(), to.getMonth(), to.getDate()) - Date.UTC(from.getFullYear(), from.getMonth(), from.getDate())) / 86400000); }
+function awayWords(n) { return n === 0 ? "today" : n === 1 ? "tomorrow" : n === -1 ? "yesterday" : n > 0 ? "in " + n + " days" : -n + " days ago"; }
 
 /** ISO 8601: the week that holds this day's Thursday. */
 function week(d) {
@@ -17,6 +23,7 @@ function week(d) {
     return Math.ceil(((t - Date.UTC(t.getUTCFullYear(), 0, 1)) / 86400000 + 1) / 7);
 }
 
+// ── the weather ─────────────────────────────────────────────────────────────
 function sky(code) {
     if (code === 0) return ["Clear", "weather-clear"];
     if (code === 1) return ["Mostly clear", "weather-few-clouds"];
@@ -36,102 +43,184 @@ function icon(code, day) {
     const name = sky(code)[1];
     return !day && ["weather-clear", "weather-few-clouds", "weather-clouds"].indexOf(name) >= 0 ? name + "-night" : name;
 }
-/** The forecast's answer, or null where it is not one. */
+/** The forecast's answer, in degrees Celsius, or null where it is not one. */
 function weather(text) {
     try {
         const o = JSON.parse(text), c = o.current, d = o.daily;
         if (typeof c.temperature_2m !== "number") return null;
-        return { temp: Math.round(c.temperature_2m), code: c.weather_code, day: c.is_day === 1,
-                 days: d.time.map((t, i) => ({ date: new Date(t + "T12:00"), code: d.weather_code[i], high: Math.round(d.temperature_2m_max[i]), low: Math.round(d.temperature_2m_min[i]) })) };
+        return { temp: c.temperature_2m, code: c.weather_code, day: c.is_day === 1,
+                 days: d.time.map((t, i) => ({ date: new Date(t + "T12:00"), code: d.weather_code[i], high: d.temperature_2m_max[i], low: d.temperature_2m_min[i] })) };
     } catch (e) { return null; }
 }
+function degrees(celsius, fahrenheit) { return Math.round(fahrenheit ? celsius * 9 / 5 + 32 : celsius); }
+/** Fahrenheit is for the United States. A computer set to American English in
+ * Zurich has American measures too, so the place has to say so as well. */
+const STATES = ["Adak", "Anchorage", "Boise", "Chicago", "Denver", "Detroit", "Indiana", "Juneau", "Kentucky", "Los_Angeles", "Menominee", "Metlakatla", "New_York", "Nome", "North_Dakota", "Phoenix", "Sitka", "Yakutat"];
+function fahrenheit(units, zone, american) {
+    if (units) return units === "f";
+    const at = String(zone).split("/");
+    return american && (zone === "Pacific/Honolulu" || (at[0] === "America" && STATES.indexOf(at[1]) >= 0));
+}
 
-// The clock service (KClock's), asked over the session bus. Every command is
-// put together here from numbers and from names the service itself gave.
-const BUS = "busctl --user --json=short ";
-const SERVICE = "org.kde.kclockd ";
-function id(path) { const m = /^\/(Alarms|Timers)\/([0-9a-f]{32})$/.exec(path); return m ? m : null; }
-function whole(n, low, high) { n = Math.round(Number(n)); if (!(n >= low && n <= high)) throw new Error("out of range"); return n; }
-/** The name as the service keeps it. Without the braces it does nothing, and says nothing. */
-function dashed(u) { return u.replace(/^(.{8})(.{4})(.{4})(.{4})(.{12})$/, "'{$1-$2-$3-$4-$5}'"); }
-
-const LIST = "busctl --user tree " + SERVICE + "--list";
-function read(path) {
-    const m = id(path);
-    if (!m) throw new Error("no such object");
-    const all = BUS + "call " + SERVICE + path + " org.freedesktop.DBus.Properties GetAll s org.kde.kclock.";
-    // A timer's own "timeCompleted" is when it was started; how long it has run is asked for by name.
-    return m[1] === "Alarms" ? all + "Alarm" : all + "Timer && " + BUS + "call " + SERVICE + path + " org.kde.kclock.Timer elapsed";
+// ── alarms and timers, as KClock's service keeps them ───────────────────────
+/** The names of what is under a path, from the service's own description of it. */
+function below(xml) {
+    const out = [], node = /<node name="([0-9a-f]{32})"/g;
+    let m;
+    while ((m = node.exec(String(xml)))) out.push(m[1]);
+    return out;
 }
-/** days: bit 0 is Monday; 0 rings once. */
-function addAlarm(hours, minutes, days) {
-    return BUS + "call " + SERVICE + "/Alarms org.kde.kclock.AlarmModel addAlarm siiisii '' " + whole(hours, 0, 23) + " " + whole(minutes, 0, 59) + " " + whole(days, 0, 127) + " '' 5 5";
-}
-function addTimer(minutes) {
-    return BUS + "call " + SERVICE + "/Timers org.kde.kclock.TimerModel addTimer isbsb " + whole(minutes, 1, 1439) * 60 + " '' false '' true";
-}
-function remove(path) {
-    const m = id(path);
-    if (!m) throw new Error("no such object");
-    return BUS + "call " + SERVICE + "/" + m[1] + " org.kde.kclock." + (m[1] === "Alarms" ? "AlarmModel removeAlarm" : "TimerModel removeTimer") + " s " + dashed(m[2]);
-}
-function setAlarm(path, on) {
-    const m = id(path);
-    if (!m || m[1] !== "Alarms") throw new Error("no such alarm");
-    return BUS + "set-property " + SERVICE + path + " org.kde.kclock.Alarm enabled b " + (on ? "true" : "false");
-}
-/** Runs it, or stops it. The service forgets how far a stopped timer was (it
- * quits when nothing runs), so the panel offers this only to start one. */
-function turnTimer(path) {
-    const m = id(path);
-    if (!m || m[1] !== "Timers") throw new Error("no such timer");
-    return BUS + "call " + SERVICE + path + " org.kde.kclock.Timer toggleRunning";
-}
-/** The answer to read(), as plain values; a timer's has the seconds it ran in `elapsed`. */
-function values(text) {
-    try {
-        const lines = String(text).trim().split("\n"), all = JSON.parse(lines[0]).data[0], out = {};
-        for (const k in all) out[k] = all[k].data;
-        if (lines.length > 1) out.elapsed = JSON.parse(lines[1]).data[0];
-        return out;
-    } catch (e) { return null; }
+/** The name as the service wants it back. Without the braces it does nothing, and says nothing. */
+function braced(id) { return "{" + id.replace(/^(.{8})(.{4})(.{4})(.{4})(.{12})$/, "$1-$2-$3-$4-$5") + "}"; }
+/** An answer's values, out of the wrappers the bus puts around numbers and words. */
+function plain(map) {
+    const out = {};
+    for (const k in map) { const v = map[k]; out[k] = v !== null && typeof v === "object" && "value" in v ? v.value : v; }
+    return out;
 }
 function remains(timer, now) { return timer.length - timer.elapsed - (timer.running ? (now - timer.seen) / 1000 : 0); }
-function paths(text) { return String(text).split("\n").map(l => l.trim()).filter(l => id(l)); }
 
 const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
-function repeats(days) {
-    if (days === 0) return "Once";
+/** When it rings: the days it repeats on, or the day of the one time. */
+function repeats(alarm, now) {
+    const days = alarm.daysOfWeek;
     if (days === 127) return "Every day";
     if (days === 31) return "Weekdays";
     if (days === 96) return "Weekends";
-    return DAYS.filter((d, i) => days & (1 << i)).join(", ");
+    if (days) return DAYS.filter((d, i) => days & (1 << i)).join(", ");
+    if (!alarm.enabled || !alarm.nextRingTime) return "Once";
+    const n = away(now, new Date(alarm.nextRingTime * 1000));
+    return n === 0 ? "Once, today" : n === 1 ? "Once, tomorrow" : "Once, in " + n + " days";
+}
+/** "7:30", "7", "19.30", "7 pm": [hours, minutes], or null. */
+function hour(text) {
+    const m = /^\s*(\d{1,2})(?:\s*[:.h]\s*(\d{2}))?\s*([ap]\.?m\.?)?\s*$/i.exec(text) || /^\s*(\d{1,2})(\d{2})\s*([ap]\.?m\.?)?\s*$/i.exec(text);
+    if (!m) return null;
+    let h = Number(m[1]);
+    const min = Number(m[2] || 0);
+    if (m[3]) { if (h < 1 || h > 12) return null; h = h % 12 + (/^p/i.test(m[3]) ? 12 : 0); }
+    return h > 23 || min > 59 ? null : [h, min];
 }
 function two(n) { return (n < 10 ? "0" : "") + n; }
 function left(seconds) {
     const s = Math.max(0, Math.round(seconds)), h = Math.floor(s / 3600);
     return (h ? h + ":" + two(Math.floor(s / 60) % 60) : Math.floor(s / 60)) + ":" + two(s % 60);
 }
+/** What a timer is called: how long it is. */
+function long(seconds) {
+    const m = Math.round(seconds / 60);
+    return seconds < 60 ? seconds + " s" : m % 60 || m < 60 ? m + " min" : m / 60 + " h";
+}
+
+// ── other cities ────────────────────────────────────────────────────────────
+// A city is kept as "Zone" or "Zone|Name": Munich has no zone of its own.
+function zoneOf(city) { return String(city).split("|")[0]; }
+function cityOf(city) { const p = String(city).split("|"); return p[1] || p[0].split("/").pop().replace(/_/g, " "); }
+/** Words as they are compared: no accents, no case, no signs. */
+function bare(t) { return String(t).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/ß/g, "ss").replace(/ø/g, "o").replace(/ł/g, "l").replace(/[^a-z0-9]+/g, " ").trim(); }
+/** Up to four cities whose name begins so, those with a zone of their own first. */
+function find(words, zones, more, have) {
+    const q = bare(words);
+    if (q.length < 2) return [];
+    const taken = {}, whole = [], begin = [], within = [];
+    for (const c of have) taken[bare(cityOf(c))] = true;
+    function look(name, city) {
+        const n = bare(name);
+        if (taken[n]) return;
+        const to = n === q ? whole : n.startsWith(q) ? begin : (" " + n).indexOf(" " + q) >= 0 ? within : null;
+        if (to) { taken[n] = true; to.push(city); }
+    }
+    for (const z of zones) if (z.indexOf("/") > 0) look(cityOf(z), z);
+    for (const z in more) for (const name of more[z]) look(name, z + "|" + name);
+    return whole.concat(begin, within).slice(0, 4);
+}
 
 // ── news: only from addresses the person gave ───────────────────────────────
+const MOST = 8;             // lines shown, shared by all sources
+const LARGEST = 2000000;    // characters; a feed has a tenth of that
 function source(text) {
-    const t = String(text).trim(), url = /^https?:\/\//i.test(t) ? t : "https://" + t;
+    const t = String(text).trim().replace(/^(feed:)?(http:\/\/)?/i, ""), url = /^https:\/\//i.test(t) ? t : "https://" + t;
     return /^https:\/\/[a-z0-9.-]+\.[a-z]{2,}(:\d+)?(\/[^\s"'<>\\]*)?$/i.test(url) ? url : "";
 }
-function plain(t) {
-    return String(t).replace(/<[^>]*>/g, "").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#0?39;|&apos;/g, "'").replace(/&amp;/g, "&").replace(/\s+/g, " ").trim();
+function host(url) { return (/^https?:\/\/(?:www\.)?([^/:]+)/i.exec(url) || ["", ""])[1]; }
+
+const NAMED = (function () {
+    const out = { amp: 38, lt: 60, gt: 62, quot: 34, apos: 39, ndash: 8211, mdash: 8212, lsquo: 8216, rsquo: 8217, sbquo: 8218, ldquo: 8220, rdquo: 8221, bdquo: 8222, hellip: 8230, bull: 8226, euro: 8364, trade: 8482, lsaquo: 8249, rsaquo: 8250, OElig: 338, oelig: 339, Scaron: 352, scaron: 353 };
+    "nbsp iexcl cent pound curren yen brvbar sect uml copy ordf laquo not shy reg macr deg plusmn sup2 sup3 acute micro para middot cedil sup1 ordm raquo frac14 frac12 frac34 iquest Agrave Aacute Acirc Atilde Auml Aring AElig Ccedil Egrave Eacute Ecirc Euml Igrave Iacute Icirc Iuml ETH Ntilde Ograve Oacute Ocirc Otilde Ouml times Oslash Ugrave Uacute Ucirc Uuml Yacute THORN szlig agrave aacute acirc atilde auml aring aelig ccedil egrave eacute ecirc euml igrave iacute icirc iuml eth ntilde ograve oacute ocirc otilde ouml divide oslash ugrave uacute ucirc uuml yacute thorn yuml"
+        .split(" ").forEach((name, i) => { out[name] = 160 + i; });
+    return out;
+})();
+function signs(t) {
+    return t.replace(/&(#x[0-9a-f]{1,6}|#[0-9]{1,7}|[a-z][a-z0-9]{1,7});/gi, (all, s) => {
+        const n = s[0] !== "#" ? NAMED[s] : /^#x/i.test(s) ? parseInt(s.slice(2), 16) : Number(s.slice(1));
+        return n > 31 && n <= 0x10ffff && !(n >= 0xd800 && n < 0xe000) ? String.fromCodePoint(n) : n === undefined ? all : " ";
+    });
 }
-/** RSS or Atom: the newest few, as words and an https address. */
-function headlines(xml, from, most) {
-    const out = [], entry = /<(item|entry)[\s>]([\s\S]*?)<\/\1>/g;
-    let m;
-    while ((m = entry.exec(xml)) && out.length < most) {
-        const title = /<title[^>]*>([\s\S]*?)<\/title>/.exec(m[2]);
-        const link = /<link[^>]*>\s*(?:<!\[CDATA\[)?\s*(https?:[^<\]\s]+)/.exec(m[2]) || /<link[^>]*href=["'](https?:[^"']+)/.exec(m[2]);
-        const words = title ? plain(title[1].replace(/<!\[CDATA\[|\]\]>/g, "")) : "";
-        const at = link ? plain(link[1]) : "";
-        if (words && /^https?:\/\/[^\s]+$/.test(at)) out.push({ words: words.slice(0, 200), at: at, from: from });
+/** A title as words. Most are HTML packed into XML, so signs are read twice. */
+function words(t) {
+    const bared = signs(t.split("<![CDATA[").join("").split("]]>").join(""));
+    return signs(bared.replace(/<\/?[a-z][^<>]*>/gi, "")).replace(/\s+/g, " ").trim().slice(0, 200);
+}
+/** What stands in the first <name …>…</name>, and the tag itself. Found by looking
+ * for words, not by a pattern: a feed made to hang a pattern would hang the desktop. */
+function between(xml, name, from) {
+    for (let at = xml.indexOf("<" + name, from); at >= 0; at = xml.indexOf("<" + name, at + 1)) {
+        if (!/[\s/>]/.test(xml[at + name.length + 1] || "")) continue;
+        const open = xml.indexOf(">", at);
+        if (open < 0) return null;
+        const tag = xml.slice(at, open + 1);
+        if (tag.endsWith("/>")) return { tag: tag, inside: "", end: open + 1 };
+        const close = xml.indexOf("</" + name, open);
+        if (close < 0) return null;
+        return { tag: tag, inside: xml.slice(open + 1, close), end: close + name.length + 3 };
+    }
+    return null;
+}
+function attribute(tag, name) { const m = new RegExp("[\\s\"']" + name + "\\s*=\\s*(?:\"([^\"]*)\"|'([^']*)')", "i").exec(tag); return m ? signs(m[1] || m[2] || "") : ""; }
+function web(url) { const t = signs(String(url).split("<![CDATA[").join("").split("]]>").join("")).trim(); return /^https?:\/\/[^\s"'<>\\]+$/i.test(t) ? t : ""; }
+/** The page an entry leads to: Atom's "alternate" before its other links. */
+function leads(xml) {
+    let other = "";
+    for (let at = 0, n = 0, l; n < 20 && (l = between(xml, "link", at)); n++, at = l.end) {
+        const to = web(attribute(l.tag, "href") || l.inside), rel = attribute(l.tag, "rel");
+        if (to && (!rel || rel === "alternate")) return to;
+        if (to && !other && rel !== "self" && rel !== "enclosure") other = to;
+    }
+    const guid = other ? null : between(xml, "guid", 0);
+    return other || (guid && attribute(guid.tag, "isPermaLink") !== "false" ? web(guid.inside) : "");
+}
+/** RSS or Atom: the newest few, as words and a web address; null where it is neither. */
+function headlines(xml, url, most) {
+    const head = xml.slice(0, 3000);
+    const name = /<(rss|rdf:RDF)[\s>]/i.test(head) ? "item" : /<feed[\s>]/i.test(head) ? "entry" : "";
+    if (!name) return null;
+    const out = [];
+    for (let at = 0, n = 0, e; n < 200 && out.length < most && (e = between(xml, name, at)); at = e.end, n++) {
+        const entry = e.inside.slice(0, 50000), title = between(entry, "title", 0), to = leads(entry);
+        const said = title ? words(title.inside.slice(0, 2000)) : "";
+        if (said && to) out.push({ words: said, at: to, from: host(url), url: url });
     }
     return out;
 }
-function host(url) { return (/^https?:\/\/(?:www\.)?([^/:]+)/.exec(url) || ["", ""])[1]; }
+/** Somebody gives the address of the paper, not of its feed: the page says where that is. */
+function feedOf(html, page) {
+    const head = html.slice(0, 300000);
+    for (let at = head.indexOf("<link"), n = 0, end; at >= 0 && n < 200 && (end = head.indexOf(">", at)) > 0; at = head.indexOf("<link", end), n++) {
+        const tag = head.slice(at, end + 1);
+        if (!/application\/(rss|atom)\+xml/i.test(attribute(tag, "type"))) continue;
+        const to = attribute(tag, "href").trim(), root = (/^https:\/\/[^/]+/i.exec(page) || [""])[0];
+        const url = /^https?:\/\//i.test(to) ? to : /^\/\//.test(to) ? "https:" + to : to[0] === "/" ? root + to : root + "/" + to;
+        if (to && source(url)) return source(url);
+    }
+    return "";
+}
+/** The lines there are, shared: one from each source in turn, then each source's together. */
+function share(lists, most) {
+    const take = lists.map(() => 0);
+    let n = 0;
+    for (let more = true; more && n < most;) {
+        more = false;
+        for (let i = 0; i < lists.length && n < most; i++) if (take[i] < lists[i].length) { take[i]++; n++; more = true; }
+    }
+    return lists.reduce((all, list, i) => all.concat(list.slice(0, take[i])), []);
+}

@@ -105,6 +105,10 @@ test("after a freeze Virgil says what happened: once, in plain words, and only w
   assert.equal(struggleSays([{ ...stopped, at: now - 3 * 86400 }], 0, now), null, "long ago");
   assert.ok(struggleSays([{ ...stopped, at: now - 3 * 86400, back: now - 60 }], 0, now), "a weekend later, when it is back");
   for (const none of [null, [], [{}]]) assert.equal(struggleSays(none, 0, now), null);
+  assert.deepEqual(struggleSays([{ kind: "closed", at: now - 60, cause: "memory", busiest: ["kitty-7415-0.scope"] }], 0, now), {
+    at: now - 60, title: "kitty was closed", body: "Memory ran out, and it held the computer up. Everything else goes on.", stays: true,
+  });
+  assert.equal(programName("run-p354673-i354674.service"), "");
   assert.match(struggleSays([{ ...stopped, cause: "unknown", busiest: [] }], 0, now).body, /no overload/);
   assert.equal(struggleSays([{ ...stopped, kind: "slow", cause: "memory", busiest: [] }], 0, now).body, "Memory ran short.");
   const names = ["app-firefox-4242.scope", "app-flatpak-org.mozilla.Thunderbird-77.scope", "app-gnome\\x2dcalc@x.service", "app-org.telegram.desktop@1.service", "app-org.kde.kdeconnect.daemon@autostart.service", "kitty-7415-0.scope", "docker-0123456789abcdef.scope", "app-M\\xc3\\xbcsli@1.service"];

@@ -154,13 +154,38 @@ def button_pressed(boot, last):
     return any(at > last - 180 for at in pressed)
 
 
+def closings():
+    """Follows systemd-oomd, which closes a program without a word to anyone.
+    Gives a function: the units it closed since it was last asked."""
+    try:
+        log = subprocess.Popen(
+            ["journalctl", "-f", "-n", "0", "-o", "cat", "-u", "systemd-oomd"],
+            stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
+        )
+    except OSError:
+        return lambda: []
+    os.set_blocking(log.stdout.fileno(), False)
+    rest = b""
+
+    def since():
+        nonlocal rest
+        with contextlib.suppress(OSError):
+            rest += log.stdout.read() or b""
+        *lines, rest = rest.split(b"\n")
+        found = [re.match(r"Marked (\S+) for killing", line.decode(errors="replace")) for line in lines]
+        return [os.path.basename(one[1]) for one in found if one]
+    return since
+
+
 def write_down(line):
     notes = HOME / "notes"
     # A full disk costs this line, not all that come after it.
     with contextlib.suppress(OSError):
         if notes.exists() and notes.stat().st_size > KEEP_BYTES:
             notes.replace(HOME / "notes.1")
-        to_disk(notes, json.dumps(line) + "\n", "a")
+        # A line the power button cut short has no end: this one starts anew.
+        whole = read(notes)[-1:] in ("", "\n")
+        to_disk(notes, ("" if whole else "\n") + json.dumps(line) + "\n", "a")
 
 
 def look_back(boot):
@@ -187,6 +212,7 @@ def record():
     signal.signal(signal.SIGTERM, goodbye)
     before, when, written = units(), time.monotonic(), 0.0
     spell, since, until = [], 0.0, 0.0
+    closed = closings()
     while True:
         time.sleep(EVERY)
         # This clock stands still while the computer sleeps, and nobody sets it.
@@ -201,6 +227,9 @@ def record():
             if slow:
                 since, until = (since if spell else now), now
                 spell.append(line)
+        for unit in closed():
+            with contextlib.suppress(OSError):
+                write_report("closed", int(time.time()), [], cause="memory", busiest=[unit])
         if spell and not slow:
             # A minute of waiting is worth telling; a hiccup is not.
             if until - since >= 60:
@@ -229,6 +258,8 @@ def reports():
 
 def say(report):
     at = time.strftime("%d %b, %H:%M", time.localtime(report["at"]))
+    if report["kind"] == "closed":
+        return f"{at}  Memory ran short, so a program was closed: {report['busiest'][0]}."
     if report["kind"] == "stopped":
         what = "The computer stopped without shutting down"
         what += ", after the power button was pressed" if report.get("button") else ""

@@ -76,6 +76,8 @@ in
         assert "app.slice/stuck.service" in said, said
         for name in ("desk", "calm"):
             alice(f"systemctl --user is-active {name}")
+        machine.wait_until_succeeds("grep -q stuck.service /var/lib/tlonix/steady/reports/*-closed.json", timeout=30)
+        assert "a program was closed: stuck.service" in alice("tlonix-steady report")
 
     with subtest("out of memory at once: the program that takes it is closed, the desktop is not"):
         alice("systemd-run --user --slice=session.slice --unit=window sleep infinity")
@@ -137,7 +139,7 @@ in
         machine.crash()
         machine.wait_for_unit("tlonix-steady.service")
         machine.wait_until_succeeds("ls /var/lib/tlonix/steady/reports/*-stopped.json", timeout=60)
-        report = json.loads(alice("tlonix-steady report --json"))[0]
+        report = next(r for r in json.loads(alice("tlonix-steady report --json")) if r["kind"] == "stopped")
         print(alice("tlonix-steady report"))
         assert report["kind"] == "stopped" and report["cause"] == "processor", report
         assert any(name.startswith(("hog", "desk")) for name in report["busiest"]), report
@@ -147,6 +149,6 @@ in
         machine.start()
         machine.wait_for_unit("tlonix-steady.service")
         machine.sleep(4)
-        assert len(json.loads(alice("tlonix-steady report --json"))) == 1
+        assert sum(r["kind"] == "stopped" for r in json.loads(alice("tlonix-steady report --json"))) == 1
   '';
 }

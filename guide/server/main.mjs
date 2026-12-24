@@ -508,7 +508,7 @@ async function serve() {
   };
   const struggled = () => lookForStruggle().catch((e) => log(`freeze notes: ${e.message}`));
   setTimeout(struggled, 30 * 1000).unref();
-  setInterval(struggled, 10 * 60 * 1000).unref();
+  setInterval(struggled, 2 * 60 * 1000).unref();
 
   // A build that finishes while nobody looks at the window says so once, through
   // the desktop's own notifications, and stays there until it is read: it waits

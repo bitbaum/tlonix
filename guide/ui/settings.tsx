@@ -190,6 +190,7 @@ export function ThisComputer({ onAsk, onTrouble }: { onAsk: Ctx["onAsk"]; onTrou
   const tight = c.disk && c.disk.free < c.disk.total * 0.1;
   const slow = c.memory.free < c.memory.total * 0.1;
   const struck = c.struggles?.[0];
+  const how = struck && { stopped: "stopped without shutting down", slow: "struggled", closed: "ran out of memory and closed a program" }[struck.kind];
   return (
     <section className="g-place g-facts" aria-label="Health">
       <header>
@@ -204,8 +205,8 @@ export function ThisComputer({ onAsk, onTrouble }: { onAsk: Ctx["onAsk"]; onTrou
       {c.struggles ? (
         <Fact
           name="Freezes"
-          say={struck ? `${struck.kind === "stopped" ? "Stopped without shutting down" : "Struggled"}, ${ago(struck.at * 1000)}` : "None noticed"}
-          fix={struck ? () => onAsk(`This computer ${struck.kind === "stopped" ? "stopped without shutting down" : "struggled"}. The notes say: cause ${struck.cause}; busiest: ${struck.busiest.join(", ") || "nothing named"}. What happened, and what would prevent it?`, on) : null}
+          say={struck ? `${how![0].toUpperCase()}${how!.slice(1)}, ${ago(struck.at * 1000)}` : "None noticed"}
+          fix={struck ? () => onAsk(`This computer ${how}. The notes say: cause ${struck.cause}; busiest: ${struck.busiest.join(", ") || "nothing named"}. What happened, and what would prevent it?`, on) : null}
         />
       ) : null}
       {c.version ? <Fact name="Version" say={`${c.version}${c.earlier ? `. The start menu can go back to ${c.earlier} earlier one${c.earlier > 1 ? "s" : ""}.` : ""}`} fix={null} /> : null}
