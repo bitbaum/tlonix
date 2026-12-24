@@ -1,5 +1,5 @@
 {
- "about": "The apps Virgil offers by name (server/apps.mjs). An entry with attr is a nixpkgs package, built into the system after the person approves. An entry with web is a web app: Virgil adds a menu entry that opens it in a browser window of its own; he never opens these addresses himself. closed names every closed package an app is made of, where that is more than its own (the yes to the app allows these and no other). command is what a coding helper is started with (tlonix code reads it here). need groups the apps that answer the same wish, so one wish shows the choices side by side.",
+ "about": "The apps Virgil offers by name (server/apps.mjs). An entry with attr is a nixpkgs package, built into the system after the person approves. An entry with web is a web app: Virgil adds a menu entry that opens it in a browser window of its own; he never opens these addresses himself. closed names every closed package an app is made of, where that is more than its own (the yes to the app allows these and no other). command is what a coding helper is started with (tlonix code reads it here). need groups the apps that answer the same wish, so one wish shows the choices side by side. An app that needs more than its package (a service, an open port, a part of the kernel) tells of it in its summary, which is what the person says yes to; distro/modules/app-needs.nix switches it on. Sizes are what an app adds to a Tlonix computer's disk, measured with distro/ci/app-size.py.",
  "apps": [
   {
    "web": "https://web.whatsapp.com",
@@ -163,7 +163,7 @@
    "attr": "localsend",
    "name": "LocalSend",
    "category": "everyday",
-   "summary": "Send files to a phone or computer nearby, like AirDrop",
+   "summary": "Sends files to a phone or computer nearby, like AirDrop. It opens port 53317, so that devices on your network can reach it",
    "maker": "LocalSend",
    "openSource": true,
    "home": "https://localsend.org",
@@ -349,10 +349,11 @@
    "attr": "tailscale",
    "name": "Tailscale",
    "category": "privacy",
-   "summary": "Zero-config WireGuard mesh VPN",
+   "summary": "Joins your own computers into one private network. It adds a service that runs whenever the computer does",
    "maker": "Tailscale",
    "openSource": true,
    "home": "https://tailscale.com",
+   "tradeoff": "To sign in, once, in a terminal: sudo tailscale up. Tailscale's own servers, which are not open source, introduce your computers to each other. Its reports to its maker are switched off here, so their support cannot look into them.",
    "aliases": [
     "tailscale vpn"
    ],
@@ -685,7 +686,7 @@
    "attr": "obs-studio",
    "name": "OBS Studio",
    "category": "creative",
-   "summary": "Live streaming and screen recording studio",
+   "summary": "Records the screen and streams live. It adds a virtual camera for video calls, a part of the kernel (v4l2loopback), there after a restart",
    "maker": "The OBS Project",
    "openSource": true,
    "home": "https://obsproject.com",
@@ -705,10 +706,11 @@
    "attr": "ardour",
    "name": "Ardour",
    "category": "creative",
-   "summary": "Digital audio workstation (DAW) for recording and mixing",
+   "summary": "Records and mixes music, many tracks at once. With it comes qpwgraph, which shows and changes where each sound goes",
    "maker": "The Ardour project",
    "openSource": true,
    "home": "https://ardour.org",
+   "tradeoff": "Opened from the menu it has JACK, from the sound system that is here already, and asks for a delay of about 5 milliseconds while it runs.",
    "aliases": [
     "daw"
    ],
@@ -738,6 +740,148 @@
     "sound",
     "editing",
     "creator"
+   ]
+  },
+  {
+   "attr": "kicad-small",
+   "name": "KiCad",
+   "category": "creative",
+   "summary": "Draws circuits and circuit boards, up to the files a factory needs. About 1.8 GB",
+   "maker": "The KiCad project",
+   "openSource": true,
+   "home": "https://www.kicad.org",
+   "tradeoff": "Without the 3D models of the parts; the larger one has them.",
+   "need": [
+    "circuits"
+   ],
+   "aliases": [
+    "kicad",
+    "eda"
+   ],
+   "tags": [
+    "electronics",
+    "circuit",
+    "pcb",
+    "board",
+    "schematic",
+    "maker"
+   ]
+  },
+  {
+   "attr": "kicad",
+   "name": "KiCad with 3D models",
+   "category": "creative",
+   "summary": "KiCad, with 3D models of the parts, to look at the finished board. About 2.3 GB",
+   "maker": "The KiCad project",
+   "openSource": true,
+   "home": "https://www.kicad.org",
+   "tradeoff": "More than twice the download of KiCad without them.",
+   "need": [
+    "circuits"
+   ],
+   "aliases": [
+    "kicad 3d"
+   ],
+   "tags": [
+    "electronics",
+    "circuit",
+    "pcb",
+    "board",
+    "schematic",
+    "maker"
+   ]
+  },
+  {
+   "attr": "freecad",
+   "name": "FreeCAD",
+   "category": "creative",
+   "summary": "Builds parts and machines in 3D, from measurements you can change later. About 4.1 GB",
+   "maker": "The FreeCAD project",
+   "openSource": true,
+   "home": "https://www.freecad.org",
+   "tradeoff": "Made for parts that have to fit; for shapes and pictures Blender is the better tool.",
+   "need": [
+    "cad"
+   ],
+   "aliases": [
+    "cad"
+   ],
+   "tags": [
+    "3d",
+    "design",
+    "engineering",
+    "3d printing",
+    "maker"
+   ]
+  },
+  {
+   "attr": "openscad",
+   "name": "OpenSCAD",
+   "category": "creative",
+   "summary": "Describes a 3D part as a short program. About 40 MB",
+   "maker": "The OpenSCAD project",
+   "openSource": true,
+   "home": "https://openscad.org",
+   "tradeoff": "The last finished version is from 2021. The newer one goes by the name openscad-unstable.",
+   "need": [
+    "cad"
+   ],
+   "aliases": [
+    "scad"
+   ],
+   "tags": [
+    "3d",
+    "design",
+    "code",
+    "3d printing",
+    "maker"
+   ]
+  },
+  {
+   "attr": "prusa-slicer",
+   "name": "PrusaSlicer",
+   "category": "creative",
+   "summary": "Turns a 3D model into the steps a 3D printer takes. About 0.8 GB",
+   "maker": "Prusa Research",
+   "openSource": true,
+   "home": "https://www.prusa3d.com/prusaslicer/",
+   "tradeoff": "Made by Prusa for its own printers, and has profiles for many others.",
+   "need": [
+    "3d printing"
+   ],
+   "aliases": [
+    "prusaslicer",
+    "slicer"
+   ],
+   "tags": [
+    "3d",
+    "printer",
+    "slicer",
+    "maker"
+   ]
+  },
+  {
+   "attr": "orca-slicer",
+   "name": "OrcaSlicer",
+   "category": "creative",
+   "summary": "Turns a 3D model into the steps a 3D printer takes: Bambu, Prusa, Voron, Creality and more. About 1 GB",
+   "maker": "The OrcaSlicer project",
+   "openSource": true,
+   "home": "https://github.com/OrcaSlicer/OrcaSlicer",
+   "tradeoff": "Grew out of the programs of Bambu and Prusa, and belongs to neither.",
+   "need": [
+    "3d printing"
+   ],
+   "aliases": [
+    "orcaslicer",
+    "orca"
+   ],
+   "tags": [
+    "3d",
+    "printer",
+    "slicer",
+    "bambu",
+    "maker"
    ]
   },
   {
@@ -977,10 +1121,11 @@
    "attr": "syncthing",
    "name": "Syncthing",
    "category": "office",
-   "summary": "Continuous peer-to-peer file synchronization without cloud servers",
+   "summary": "Keeps folders the same on your own devices, without a cloud. It starts when you log in, and opens ports 22000 and 21027 for your other devices",
    "maker": "The Syncthing Foundation",
    "openSource": true,
    "home": "https://syncthing.net",
+   "tradeoff": "Unless you change it, it asks the project's public servers where your devices are, and goes through their relays, encrypted, when there is no direct way.",
    "aliases": [
     "sync"
    ],
@@ -995,7 +1140,7 @@
    "attr": "steam",
    "name": "Steam",
    "category": "gaming",
-   "summary": "PC gaming store, launcher, and Proton compatibility layer",
+   "summary": "Valve's store and launcher for games, also many made for Windows. It adds 32-bit graphics drivers and the rules for game controllers",
    "maker": "Valve",
    "openSource": false,
    "closed": ["steam", "steam-unwrapped"],
@@ -1013,7 +1158,7 @@
    "attr": "lutris",
    "name": "Lutris",
    "category": "gaming",
-   "summary": "Open gaming platform for Linux and Windows games",
+   "summary": "Starts games for Linux and for Windows, from many stores. It adds 32-bit graphics drivers",
    "maker": "The Lutris project",
    "openSource": true,
    "home": "https://lutris.net",
@@ -1465,6 +1610,188 @@
     "cli",
     "json",
     "dev"
+   ]
+  },
+  {
+   "attr": "arduino-ide",
+   "name": "Arduino IDE",
+   "category": "dev",
+   "summary": "Writes programs for Arduino and other small boards, and puts them on the board. About 0.6 GB",
+   "maker": "Arduino",
+   "openSource": true,
+   "home": "https://www.arduino.cc/en/software",
+   "tradeoff": "A board on a USB cable works at once. The tools for each kind of board are fetched from its maker when you choose it.",
+   "need": [
+    "boards"
+   ],
+   "aliases": [
+    "arduino"
+   ],
+   "tags": [
+    "electronics",
+    "microcontroller",
+    "esp32",
+    "maker"
+   ]
+  },
+  {
+   "attr": "platformio-core",
+   "name": "PlatformIO and tools for boards",
+   "category": "dev",
+   "summary": "Programs for small boards (ESP32, Arduino, Raspberry Pi Pico, STM32) from the terminal: PlatformIO, arduino-cli, esptool, OpenOCD and others, with their probes. About 0.2 GB",
+   "maker": "PlatformIO, Arduino, Espressif and others",
+   "openSource": true,
+   "home": "https://platformio.org",
+   "tradeoff": "For the terminal; the Arduino IDE has windows. PlatformIO's reports to its maker are switched off here.",
+   "need": [
+    "boards"
+   ],
+   "aliases": [
+    "platformio",
+    "pio",
+    "arduino-cli",
+    "esptool",
+    "openocd",
+    "esp32"
+   ],
+   "tags": [
+    "electronics",
+    "microcontroller",
+    "embedded",
+    "stm32",
+    "pico",
+    "maker"
+   ]
+  },
+  {
+   "attr": "pulseview",
+   "name": "PulseView",
+   "category": "dev",
+   "summary": "Shows what a logic analyser measures. It adds the rules that make the instrument yours to use. About 25 MB",
+   "maker": "The sigrok project",
+   "openSource": true,
+   "home": "https://sigrok.org/wiki/PulseView",
+   "aliases": [
+    "logic analyser",
+    "logic analyzer",
+    "sigrok"
+   ],
+   "tags": [
+    "electronics",
+    "measure",
+    "signal",
+    "maker"
+   ]
+  },
+  {
+   "attr": "gqrx",
+   "name": "Gqrx",
+   "category": "dev",
+   "summary": "Listens to radio with a receiver on USB. An RTL-SDR stick will then no longer be a television receiver on this computer. About 2.5 GB",
+   "maker": "Alexandru Csete and others",
+   "openSource": true,
+   "home": "https://www.gqrx.dk",
+   "need": [
+    "radio receiver"
+   ],
+   "aliases": [
+    "sdr",
+    "rtl-sdr"
+   ],
+   "tags": [
+    "radio",
+    "receiver",
+    "spectrum",
+    "maker"
+   ]
+  },
+  {
+   "attr": "sdrpp",
+   "name": "SDR++",
+   "category": "dev",
+   "summary": "Listens to radio with a receiver on USB, and shows the whole band. An RTL-SDR stick will then no longer be a television receiver on this computer. About 1.5 GB",
+   "maker": "Alexandre Rouma",
+   "openSource": true,
+   "home": "https://www.sdrpp.org",
+   "need": [
+    "radio receiver"
+   ],
+   "aliases": [
+    "sdr++",
+    "sdrplusplus"
+   ],
+   "tags": [
+    "radio",
+    "receiver",
+    "spectrum",
+    "maker"
+   ]
+  },
+  {
+   "attr": "android-tools",
+   "name": "Android tools",
+   "category": "dev",
+   "summary": "adb and fastboot, to work on an Android phone over its cable. About 40 MB",
+   "maker": "Google",
+   "openSource": true,
+   "home": "https://developer.android.com/tools/releases/platform-tools",
+   "tradeoff": "For the terminal. The phone asks on its own screen before it lets the computer in.",
+   "aliases": [
+    "adb",
+    "fastboot"
+   ],
+   "tags": [
+    "android",
+    "phone",
+    "maker"
+   ]
+  },
+  {
+   "attr": "quickgui",
+   "name": "Quickemu",
+   "category": "dev",
+   "summary": "Runs Windows or another Linux in a window: you choose one, and it fetches and starts it. About 1.2 GB, and what you choose comes on top",
+   "maker": "The Quickemu project",
+   "openSource": true,
+   "home": "https://github.com/quickemu-project/quickgui",
+   "tradeoff": "The quick way, with little to set. Windows comes from Microsoft and is under its licence.",
+   "need": [
+    "virtual machine"
+   ],
+   "aliases": [
+    "quickemu",
+    "quickgui",
+    "windows",
+    "virtual machine"
+   ],
+   "tags": [
+    "vm",
+    "windows",
+    "linux",
+    "emulator"
+   ]
+  },
+  {
+   "attr": "virt-manager",
+   "name": "Virtual Machine Manager",
+   "category": "dev",
+   "summary": "Runs other systems in windows, with everything about them to set. It adds a service that runs them as root, and it asks for your password. About 1.3 GB",
+   "maker": "The virt-manager project (Red Hat)",
+   "openSource": true,
+   "home": "https://virt-manager.org",
+   "need": [
+    "virtual machine"
+   ],
+   "aliases": [
+    "virt manager",
+    "libvirt"
+   ],
+   "tags": [
+    "vm",
+    "windows",
+    "linux",
+    "qemu",
+    "kvm"
    ]
   },
   {

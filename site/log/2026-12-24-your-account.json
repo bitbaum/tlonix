@@ -1,0 +1,47 @@
+{
+  "id": "your-account",
+  "at": "2026-12-24T12:21:00Z",
+  "works": true,
+  "words": {
+    "en": {
+      "title": "Your calendar, your to-dos and Loki, if you like",
+      "body": [
+        "<p>If you have an OrangeCat account, you can sign Virgil in: Settings, then Virgil and models. Your browser opens and asks you there; he never sees your password. Then “what is on tomorrow?” and “remind me to call the plumber” work, and he can give work to your bots and to your projects in Loki.</p>",
+        "<p>Reading happens at once. A to-do or an entry in your own calendar too, and “undo” takes it back; once he has read something others wrote, he asks first there as well. Anything that reaches others is shown word for word and waits for your yes; what deletes or publishes waits for the button, a spoken yes is not enough. What he reads there goes to the model that answers you.</p>",
+        "<p>Tlonix still needs no account, and everything else works without one. This was tried against a stand-in for OrangeCat; the first sign-ins with real accounts come next.</p>"
+      ]
+    },
+    "de": {
+      "title": "Ihr Kalender, Ihre Aufgaben und Loki, wenn Sie möchten",
+      "body": [
+        "<p>Wenn Sie ein Konto bei OrangeCat haben, können Sie Virgil anmelden: Settings, dann Virgil and models. Ihr Browser öffnet sich und fragt Sie dort; Ihr Passwort sieht er nie. Danach gehen «Was steht morgen an?» und «Erinnere mich daran, den Klempner anzurufen», und er kann Ihren Bots und Ihren Projekten in Loki Arbeit geben.</p>",
+        "<p>Lesen geschieht sofort. Eine Aufgabe oder ein Eintrag im eigenen Kalender ebenso, und «rückgängig» nimmt es zurück; hat er etwas gelesen, das andere geschrieben haben, fragt er auch dort zuerst. Alles, was andere erreicht, wird Wort für Wort gezeigt und wartet auf Ihr Ja; was löscht oder veröffentlicht, wartet auf den Knopf, ein gesprochenes Ja genügt nicht. Was er dort liest, geht an das Modell, das Ihnen antwortet.</p>",
+        "<p>Tlonix braucht weiterhin kein Konto, und alles andere geht ohne. Das wurde mit einem Ersatz für OrangeCat geprüft; die ersten Anmeldungen mit echten Konten kommen als Nächstes.</p>"
+      ]
+    },
+    "es": {
+      "title": "Tu calendario, tus tareas y Loki, si quieres",
+      "body": [
+        "<p>Si tienes una cuenta de OrangeCat, puedes conectar a Virgil: Settings, y luego Virgil and models. Tu navegador se abre y te pregunta allí; él nunca ve tu contraseña. Después funcionan «¿qué hay mañana?» y «recuérdame llamar al fontanero», y puede dar trabajo a tus bots y a tus proyectos en Loki.</p>",
+        "<p>Leer ocurre enseguida. Una tarea o una entrada en tu propio calendario también, y «deshacer» la retira; en cuanto ha leído algo que escribieron otros, también ahí pregunta primero. Todo lo que llega a otras personas se muestra palabra por palabra y espera tu sí; lo que borra o publica espera el botón, un sí hablado no basta. Lo que lee allí va al modelo que te responde.</p>",
+        "<p>Tlonix sigue sin necesitar cuenta, y todo lo demás funciona sin ella. Esto se probó con un sustituto de OrangeCat; los primeros inicios de sesión con cuentas reales vienen ahora.</p>"
+      ]
+    },
+    "fr": {
+      "title": "Votre agenda, vos tâches et Loki, si vous voulez",
+      "body": [
+        "<p>Si vous avez un compte OrangeCat, vous pouvez y connecter Virgil : Settings, puis Virgil and models. Votre navigateur s'ouvre et vous pose la question ; il ne voit jamais votre mot de passe. Ensuite « qu'est-ce qui est prévu demain ? » et « rappelle-moi d'appeler le plombier » fonctionnent, et il peut confier du travail à vos bots et à vos projets dans Loki.</p>",
+        "<p>Lire se fait tout de suite. Une tâche ou une entrée dans votre propre agenda aussi, et « annule » la reprend ; dès qu'il a lu quelque chose que d'autres ont écrit, il demande d'abord là aussi. Tout ce qui touche d'autres personnes est montré mot pour mot et attend votre oui ; ce qui supprime ou publie attend le bouton, un oui parlé ne suffit pas. Ce qu'il lit là va au modèle qui vous répond.</p>",
+        "<p>Tlonix ne demande toujours pas de compte, et tout le reste marche sans. Cela a été vérifié avec un substitut d'OrangeCat ; les premières connexions avec de vrais comptes viennent ensuite.</p>"
+      ]
+    },
+    "pt-BR": {
+      "title": "A sua agenda, as suas tarefas e o Loki, se quiser",
+      "body": [
+        "<p>Se você tem uma conta no OrangeCat, pode conectar o Virgil: Settings, depois Virgil and models. O seu navegador abre e pergunta ali; ele nunca vê a sua senha. Depois “o que tem amanhã?” e “me lembre de ligar para o encanador” funcionam, e ele pode passar trabalho para os seus bots e para os seus projetos no Loki.</p>",
+        "<p>Ler acontece na hora. Uma tarefa ou um item na sua própria agenda também, e “desfazer” tira de volta; depois de ler algo que outros escreveram, ele também ali pergunta primeiro. Tudo o que chega a outras pessoas é mostrado palavra por palavra e espera o seu sim; o que apaga ou publica espera o botão, um sim falado não basta. O que ele lê ali vai para o modelo que responde a você.</p>",
+        "<p>O Tlonix continua sem precisar de conta, e todo o resto funciona sem ela. Isso foi testado com um substituto do OrangeCat; os primeiros acessos com contas reais vêm a seguir.</p>"
+      ]
+    }
+  }
+}

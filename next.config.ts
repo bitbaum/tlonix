@@ -38,6 +38,7 @@ const SITE_FILE = "/((?!_next/|api/|ask/embed|account/menu|signup/).*)";
 const CODE_FILE = "/((?!_next/|api/).*\\.(?:js|mjs|css|json|frag|glsl|xml|webmanifest))";
 // The portal's pages are one person's: never kept by any cache (lib/portal.ts).
 const PERSONAL = [
+  "/link",
   "/me",
   "/me/:path*",
   "/machine",

@@ -3,10 +3,13 @@ import { isDeliverable } from "@bitbaum/accountkit/auth";
 import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { notFound, redirect } from "next/navigation";
+import { MyComputers } from "@/components/portal/my-computers";
 import { MyLibrary, type SavedEntry } from "@/components/portal/my-library";
 import { ProfileForm } from "@/components/portal/profile-form";
 import { AccountShell, Group } from "@/components/portal/shell";
 import { sessionFor } from "@/lib/auth";
+import { postgresComputerStore } from "@/lib/computer-store";
+import { computerLine } from "@/lib/computer-words";
 import { workTitle } from "@/lib/library-works";
 import { portalOpen } from "@/lib/portal";
 import { EMPTY_PROFILE, postgresPortalStore, type Profile } from "@/lib/portal-store";
@@ -30,10 +33,14 @@ export default async function MePage() {
   const user = session.user;
 
   const store = postgresPortalStore();
-  const [profile, saved] = await Promise.all([
+  const machines = postgresComputerStore();
+  const [profile, saved, computers, setups] = await Promise.all([
     store.profile(user.id).catch((): Profile => EMPTY_PROFILE),
     store.saved(user.id).catch(() => null),
+    machines.list(user.id).catch(() => null),
+    machines.countSetups(user.id).catch(() => 0),
   ]);
+  const now = new Date();
   const library: SavedEntry[] | null =
     saved && saved.map((s) => ({ ...s, title: workTitle(s.workId) }));
   const email = isDeliverable(user.email) ? user.email : null;
@@ -60,6 +67,16 @@ export default async function MePage() {
 
       <Group title="Your name here">
         <ProfileForm initial={{ name: user.name ?? "", avatarInitial: profile.avatarInitial }} />
+      </Group>
+
+      <Group title="Your computers" id="computers">
+        {computers ? (
+          <MyComputers initial={computers.map((c) => computerLine(c, now))} setups={setups} />
+        ) : (
+          <p className="tx-hint">
+            Your computers could not be read just now. They are still linked; try again in a minute.
+          </p>
+        )}
       </Group>
 
       <Group title="Saved from the Library" id="library">

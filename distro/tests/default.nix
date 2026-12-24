@@ -1,7 +1,7 @@
 # Every claim has a command that checks it. These are the commands:
 #
 #   nix flake check                                 all of them, for this machine's kind
-#   nix build .#checks.x86_64-linux.desktop -L      one of them, with its log
+#   nix build .#checks.x86_64-linux.desktop-look -L      one of them, with its log
 #
 # `desktop` and `becomes` boot a virtual machine and need KVM; they are
 # defined for x86_64-linux only, where they are run on every change.
@@ -318,11 +318,19 @@ in
         # as the ledger says, and nothing else.
         grep -oE '"resolved": "https?://[^/"]+' ${../../guide/package-lock.json} | sort -u > npm-hosts
         diff <(echo '"resolved": "https://registry.npmjs.org') npm-hosts
-        # The part of `tlonix` for coding agents names no address and opens no
+        # A linked computer speaks to the website, and one file does it.
+        test "$(grep -rl "HTTPSConnection" $agents --include='*.py')" = "$agents/lib/tlonix_agents/account.py"
+        grep -hoE "https?://[a-z][^\"[:space:]]*" $agents/lib/tlonix_agents/account.py | sort -u > account-hosts
+        diff <(echo "https://tlonix.com") account-hosts
+        # The rest of `tlonix` for coding agents names no address and opens no
         # connection but to Virgil's socket on this machine; `tlonix mcp` listens
-        # to nothing but its own input.
-        if grep -rhE "https?://" $agents --include='*.py' | grep -vE 'opencode.ai/config.json|modelcontextprotocol.io/specification'; then exit 1; fi
-        if grep -rnE "AF_INET|HTTPSConnection|urllib|\.bind\(|\.listen\(|create_connection|\b(curl|wget|nc|ssh)\b" $agents --include='*.py'; then exit 1; fi
+        # to nothing but its own input. One file more asks a website, the one
+        # whose address a person typed: `tlonix web add`.
+        test "$(grep -rl "urllib.request" $agents --include='*.py')" = "$agents/lib/tlonix_agents/webs.py"
+        test "$(grep -c "urlopen(" $agents/lib/tlonix_agents/webs.py)" = 1
+        if grep -oE "https?://[a-z]" $agents/lib/tlonix_agents/webs.py; then exit 1; fi
+        if grep -rhE "https?://" $agents --include='*.py' --exclude=account.py --exclude=webs.py | grep -vE 'opencode.ai/config.json|modelcontextprotocol.io/specification'; then exit 1; fi
+        if grep -rnE "AF_INET|HTTPSConnection|urllib|\.bind\(|\.listen\(|create_connection|\b(curl|wget|nc|ssh)\b" $agents --include='*.py' --exclude=account.py --exclude=webs.py; then exit 1; fi
         test "$(grep -rlE "socket\.socket\(" $agents --include='*.py' | wc -l)" = 1
         grep -rq "socket.AF_UNIX" $agents --include=virgil.py
 
@@ -343,6 +351,8 @@ in
           echo "  and the pages he looks up when you ask, with a model online"
           echo "Addresses in Klangy:"
           sed "s/^/  /" music-hosts
+          echo "The account, once a person linked the computer:"
+          sed "s/^/  /" account-hosts
         } > $out
       '';
 
@@ -1028,6 +1038,13 @@ in
     assert rebound.tlonix.keys.terminal == "Meta+Shift+T";
     assert unbound.tlonix.keys.music == null;
     assert plain.tlonix.desktop.settings.kwinrc.Desktops.Number == 4;
+    # Virgil's window is always dark, so its title bar is; without Virgil there is no rule.
+    assert
+      let
+        rules = plain.tlonix.desktop.settings.kwinrulesrc;
+      in
+      rules.${rules.General.rules}.wmclass == "tlonix-guide" && rules.${rules.General.rules}.decocolor == "TlonixNight";
+    assert !((eval { tlonix.guide.enable = false; }).tlonix.desktop.settings.kwinrulesrc or { } ? tlonix-virgil);
     # The same screenshot program in every language, or an installation without
     # the internet would have to build it; only what it reads first differs.
     assert german.tlonix.packages.screenshots == plain.tlonix.packages.screenshots;
@@ -1095,20 +1112,28 @@ in
     '';
 }
 // lib.optionalAttrs (system == "x86_64-linux") {
-  # `desktop.run` goes through every part and keeps the pictures, also of what
-  # went wrong; this is the judgement on it.
-  desktop =
+  # `desktop-hand.run` and `desktop-look.run` go through every part and keep the
+  # pictures, also of what went wrong; these are the judgements on them.
+}
+// lib.optionalAttrs (system == "x86_64-linux") (
+  lib.genAttrs' [ "hand" "look" ] (
+    part:
     let
-      run = pkgs.testers.runNixOSTest (import ./desktop.nix { inherit module packages; });
+      run = pkgs.testers.runNixOSTest (import ./desktop.nix { inherit module packages part; });
     in
-    pkgs.runCommand "tlonix-desktop-judged" { passthru = { inherit run; }; } ''
-      if [ -s ${run}/failed.txt ]; then
-        echo "These parts of the desktop test failed:"
-        cat ${run}/failed.txt
-        exit 1
-      fi
-      ln -s ${run} $out
-    '';
+    lib.nameValuePair "desktop-${part}" (
+      pkgs.runCommand "tlonix-desktop-${part}-judged" { passthru = { inherit run; }; } ''
+        if [ -s ${run}/failed.txt ]; then
+          echo "These parts of the desktop test failed:"
+          cat ${run}/failed.txt
+          exit 1
+        fi
+        ln -s ${run} $out
+      ''
+    )
+  )
+)
+// lib.optionalAttrs (system == "x86_64-linux") {
   printing = pkgs.testers.runNixOSTest (import ./printing.nix { inherit module; });
   # The `tlonix` command: it is installed with Tlonix and knows where the
   # machine's flake is; every level answers --help; status, generations, the
@@ -1146,8 +1171,8 @@ in
         ) plain.systemd.user.timers
       )
     );
-    assert plain.environment.etc."tlonix/cli.conf".text == "flake=/etc/nixos\nconfiguration=tlonix\n";
-    assert moved.environment.etc."tlonix/cli.conf".text == "flake=/home/alice/nixos-config\nconfiguration=mine\n";
+    assert lib.hasPrefix "flake=/etc/nixos\nconfiguration=tlonix\nweb_window=/nix/store/" plain.environment.etc."tlonix/cli.conf".text;
+    assert lib.hasPrefix "flake=/home/alice/nixos-config\nconfiguration=mine\n" moved.environment.etc."tlonix/cli.conf".text;
     pkgs.runCommand "tlonix-cli-check"
       {
         nativeBuildInputs = [
@@ -1249,8 +1274,7 @@ in
     assert lib.all (
       app:
       app.command == all.${app.attr}.meta.mainProgram
-      && app.openSource == !(all.${app.attr}.meta.unfree or false)
-      || throw "apps.json: ${app.name}'s command or licence is not what its package says"
+      || throw "apps.json: ${app.name}'s command is not what its package says"
     ) helpers;
     pkgs.runCommand "tlonix-projects-check"
       {
@@ -1270,6 +1294,153 @@ in
       ''
         export HOME=$TMPDIR
         bash ${./projects.sh} | tee $out
+      '';
+
+  # Every app Virgil offers can be had: its package is in this NixOS, is not
+  # broken, runs on this kind of computer, and is as free as the shop says.
+  # And one that needs more than its package gets it, says so in the sentence
+  # a person says yes to, and brings nothing else (modules/app-needs.nix).
+  apps =
+    let
+      all = import nixpkgs {
+        inherit system;
+        # (Broken and unsafe ones are looked at here, not refused by Nix.)
+        config = {
+          allowUnfree = true;
+          allowBroken = true;
+          allowInsecurePredicate = _: true;
+        };
+      };
+      shop = lib.filter (a: a ? attr) (lib.importJSON ../../guide/apps.json).apps;
+      sold = app: lib.attrByPath (lib.splitString "." app.attr) null all;
+      wrong =
+        app:
+        let
+          p = sold app;
+        in
+        if p == null then
+          "NixOS has no package of that name"
+        else if p.meta.broken or false then
+          "its package is broken"
+        else if p.meta.insecure or false then
+          "its package has known holes"
+        else if !(lib.meta.availableOn { inherit system; } p) then
+          "its package does not run on ${system}"
+        else if app.openSource != !(p.meta.unfree or false) then
+          "its licence is not what the shop says"
+        else
+          null;
+
+      machine =
+        settings:
+        (import "${nixpkgs}/nixos/lib/eval-config.nix" {
+          inherit system;
+          modules = [
+            module
+            {
+              tlonix.enable = true;
+              tlonix.guide.systemSettings = settings;
+              system.stateVersion = "26.11";
+              time.timeZone = "Europe/Lisbon";
+              fileSystems."/" = {
+                device = "/dev/disk/by-label/nixos";
+                fsType = "ext4";
+              };
+              boot.loader.systemd-boot.enable = true;
+            }
+          ];
+        }).config;
+      plain = machine null;
+      needs = plain.tlonix.apps.needs;
+      # (Files of the repository: one written while Nix reads is not there yet.)
+      every = machine ./fixtures/tlonix-every-need.json;
+      one = machine ./fixtures/tlonix-one-need.json;
+      asked = lib.importJSON ./fixtures/tlonix-every-need.json;
+      has = c: name: lib.filter (p: lib.getName p == name) c.environment.systemPackages;
+      ports = c: lib.naturalSort (map toString (c.networking.firewall.allowedTCPPorts ++ c.networking.firewall.allowedUDPPorts));
+      camera = lib.elem "v4l2loopback";
+      television = lib.elem "dvb_usb_rtl28xxu";
+    in
+    assert lib.all (app: wrong app == null || throw "apps.json: ${app.name}: ${wrong app}") shop;
+    assert lib.allUnique (map (a: a.attr) shop);
+    assert lib.all (
+      name:
+      lib.any (a: a.attr == name && lib.hasInfix needs.${name}.says a.summary) shop
+      || throw "app-needs.nix: the shop's sentence for ${name} does not say \"${needs.${name}.says}\""
+    ) (lib.attrNames needs);
+    # "Every one" is every one, with the names of what is not open source.
+    assert lib.naturalSort asked.packages == lib.naturalSort (lib.attrNames needs) || throw "fixtures/tlonix-every-need.json: the table has ${toString (lib.attrNames needs)}";
+    assert lib.naturalSort asked.unfree == lib.naturalSort (lib.concatMap (a: lib.optionals (needs ? ${a.attr}) (a.closed or [ ])) shop);
+    # Nobody asked: nothing of it is there.
+    assert !(camera plain.boot.kernelModules) && !(television plain.boot.blacklistedKernelModules);
+    assert !plain.services.tailscale.enable && !plain.virtualisation.libvirtd.enable && !plain.programs.steam.enable;
+    assert !plain.tlonix.containers.enable && !plain.tlonix.boards.enable;
+    assert ports plain == [ ];
+    # All of them at once are a whole system, each with what it needs.
+    assert lib.isString (builtins.unsafeDiscardStringContext every.system.build.toplevel.drvPath);
+    assert lib.all (name: lib.elem name [ "docker" "podman" ] || lib.any (p: lib.hasInfix (lib.getName (sold { attr = name; })) (lib.getName p)) every.environment.systemPackages || throw "${name} itself is not installed") (lib.attrNames needs);
+    assert camera every.boot.kernelModules && every.boot.extraModulePackages != [ ];
+    # (The bare OBS would find neither the camera nor a plugin.)
+    assert map (p: p.outPath) (lib.filter (p: lib.hasInfix "obs-studio" (lib.getName p)) every.environment.systemPackages) == [ every.programs.obs-studio.finalPackage.outPath ];
+    assert every.programs.steam.enable && every.hardware.steam-hardware.enable && every.hardware.graphics.enable32Bit;
+    assert every.services.tailscale.enable && every.services.tailscale.disableUpstreamLogging;
+    assert every.virtualisation.libvirtd.enable && every.tlonix.containers.enable && every.tlonix.boards.enable;
+    assert every.environment.sessionVariables.PLATFORMIO_SETTING_ENABLE_TELEMETRY == "no";
+    assert every.systemd.user.services.syncthing.wantedBy == [ "graphical-session.target" ];
+    assert lib.any (p: lib.getName p == "libsigrok") every.services.udev.packages;
+    # The ports the sentences name, and no other; nobody is put into a group.
+    assert ports every == [ "21027" "22000" "22000" "53317" "53317" ] || throw "open: ${toString (ports every)}";
+    assert lib.all (g: g.members == [ ]) (map (n: every.users.groups.${n}) [ "podman" "plugdev" "libvirtd" ]);
+    # JACK for Ardour, and for nothing that did not ask.
+    assert every.security.rtkit.enable && !every.services.pipewire.jack.enable;
+    assert !(every.environment.sessionVariables ? LD_LIBRARY_PATH);
+    # One alone brings its own need and no other's.
+    assert television one.boot.blacklistedKernelModules && !(camera one.boot.kernelModules) && ports one == [ ];
+    assert !one.tlonix.containers.enable && !one.services.tailscale.enable;
+    pkgs.runCommand "tlonix-apps-check" { ardour = lib.head (has every "ardour-with-jack"); } ''
+      grep -h '^Exec=' $ardour/share/applications/*.desktop | tee exec
+      grep -qE '^Exec=env PIPEWIRE_LATENCY=256/48000 /nix/store/[^ ]*/bin/pw-jack ardour[0-9]+$' exec
+      test -x "$(grep -oE '/nix/store/[^ ]*/pw-jack' exec | head -1)"
+      echo "${toString (lib.length shop)} apps, ${toString (lib.length (lib.attrNames needs))} of them with needs of their own" > $out
+    '';
+
+  # A person's files, as the disaster: a second, empty computer with only the
+  # drive and the phrase; and everything that goes wrong before (backup.py).
+  backup =
+    let
+      c =
+        (pkgs.nixos {
+          imports = [
+            module
+            {
+              tlonix.enable = true;
+              system.stateVersion = "26.11";
+            }
+          ];
+        }).config;
+      timer = c.systemd.user.timers.tlonix-backup;
+      service = c.systemd.user.services.tlonix-backup;
+    in
+    # Nothing of it starts before a person has set it up.
+    assert timer.unitConfig.ConditionPathExists == "%E/tlonix/backup.json";
+    assert service.unitConfig.ConditionPathExists == "%E/tlonix/backup.json" && service.wantedBy == [ ];
+    assert lib.hasSuffix "/bin/tlonix backup --by-itself" service.serviceConfig.ExecStart;
+    pkgs.runCommand "tlonix-backup-check"
+      {
+        nativeBuildInputs = [
+          pkgs.python3
+          pkgs.util-linux
+        ];
+        CLI = packages.cli;
+        RESTIC = pkgs.restic;
+      }
+      ''
+        # (Its words: 2048, all different, none like another in its first four letters.)
+        words=${../pkgs/cli/words.txt}
+        test "$(sort -u $words | wc -l)" = 2048
+        test "$(cut -c1-4 $words | sort -u | wc -l)" = 2048
+        test "$(sha256sum < $words | cut -c1-16)" = 2f5eed53a4727b4b
+        python3 -B ${./backup.py} 2>&1 | tee $out
       '';
 
   # Coding agents: the text they are told (made from this very system, and
@@ -1328,6 +1499,51 @@ in
         grep -q '^- `tlonix.agents.instructions` ' $ABOUT/options.md
         python3 -B ${./agents.py} 2>&1 | tee $out
       '';
+
+  # This computer on a person's account, and their setup in a file: against a
+  # stand-in for the website, Virgil, Plasma's keys and Nix (tests/account.py).
+  # The hourly report is a person's own service, and starts nothing before
+  # they linked the computer.
+  account =
+    let
+      units =
+        (pkgs.nixos {
+          imports = [
+            module
+            {
+              tlonix.enable = true;
+              system.stateVersion = "26.11";
+            }
+          ];
+        }).config.systemd;
+      says = units.user.services.tlonix-account-report;
+    in
+    assert says.unitConfig.ConditionPathExists == "%S/tlonix/account.json";
+    assert units.user.timers.tlonix-account-report.timerConfig.OnCalendar == "hourly";
+    assert !(units.services ? tlonix-account-report);
+    pkgs.runCommand "tlonix-account-check"
+      {
+        nativeBuildInputs = [
+          pkgs.python3
+          pkgs.git
+        ];
+        CLI = packages.cli;
+        GUIDE = ../../guide/server;
+        CATALOGUE = ../../guide/catalogue.json;
+        SETUPS = ../pkgs/agents/tlonix_agents/setups.py;
+        ABOUT = "/none";
+      }
+      ''
+        export HOME=$TMPDIR
+        cp ${./agents.py} agents.py
+        cp ${./account.py} account.py
+        python3 -B account.py 2>&1 | tee $out
+      '';
+
+  # Any website as an app (`tlonix web`), against a small site of the test's own.
+  webs = pkgs.runCommand "tlonix-webs-check" { CLI = packages.cli; } ''
+    ${lib.getExe pkgs.python3} -B ${./webs.py} 2>&1 | tee $out
+  '';
 
   # Tlonix in the terminal (distro/pkgs/shell), in a real interactive bash.
   shell =
@@ -1432,6 +1648,96 @@ in
       '';
 
   login = pkgs.testers.runNixOSTest (import ./login.nix { inherit module; });
+  # One look: the terminals, the prompt, zellij and the line around the window
+  # in use have the desktop's light or dark and its accent (tests/colours.sh);
+  # and what does the same for the programs of GTK and Qt 5 is there.
+  colours =
+    let
+      eval =
+        extra:
+        (nixpkgs.lib.nixosSystem {
+          inherit system;
+          modules = [
+            module
+            {
+              tlonix.enable = true;
+              system.stateVersion = "26.11";
+            }
+            extra
+          ];
+        }).config;
+      plain = eval { };
+      has = c: name: lib.findFirst (p: lib.getName p == name) null c.environment.systemPackages;
+      etc = c: name: pkgs.writeText (baseNameOf name) c.environment.etc.${name}.text;
+      unit = plain.systemd.user.paths.tlonix-colours;
+    in
+    # As it comes, always dark; one line, or a person, says otherwise.
+    assert lib.hasInfix "Colours=dark" plain.environment.etc."xdg/tlonixrc".text;
+    assert lib.hasInfix "Colours=desktop" (eval { tlonix.terminalColours = "desktop"; })
+    .environment.etc."xdg/tlonixrc".text;
+    assert lib.elem "%E/kdeglobals" unit.pathConfig.PathChanged;
+    assert lib.elem "%E/tlonixrc" unit.pathConfig.PathChanged;
+    assert lib.elem "graphical-session.target" plain.systemd.user.services.tlonix-colours.wantedBy;
+    assert lib.elem "graphical-session.target" plain.systemd.user.services.tlonix-colours.after;
+    # Plasma's own part: GTK's colours are written from the desktop's, and Qt 5
+    # programs ask Plasma, as Qt 6 ones do.
+    assert has plain "kde-gtk-config" != null && has plain "breeze-gtk" != null;
+    assert plain.services.desktopManager.plasma6.enableQt5Integration;
+    assert plain.xdg.portal.enable;
+    pkgs.runCommand "tlonix-colours-check"
+      (
+        inSoftware
+        // {
+          nativeBuildInputs = inSoftware.nativeBuildInputs ++ [
+            packages.look
+            pkgs.kdePackages.kconfig
+            pkgs.kitty
+            pkgs.zellij
+            pkgs.lua5_4
+            pkgs.python3
+            pkgs.imagemagick
+          ];
+          QML_IMPORT_PATH = lib.makeSearchPath "lib/qt-6/qml" [
+            pkgs.kdePackages.qtdeclarative
+            pkgs.kdePackages.kirigami.unwrapped
+          ];
+          look = packages.look;
+          inherit (packages.look) colours;
+          kittyConf = etc plain "xdg/kitty/kitty.conf";
+          zellijConf = etc plain "zellij/config.kdl";
+          alacrittyConf = etc (eval { tlonix.terminal = "alacritty"; }) "alacritty/alacritty.toml";
+          weztermConf = etc (eval { tlonix.terminal = "wezterm"; }) "xdg/wezterm/wezterm.lua";
+          konsole = has plain "tlonix-konsole";
+          ghostty = pkgs.callPackage ../pkgs/ghostty {
+            inherit (packages.look) colours;
+            ghostty = pkgs.runCommand "ghostty" { meta.mainProgram = "ghostty"; } ''
+              mkdir -p $out/bin $out/share/dbus-1/services
+              printf '#!${pkgs.runtimeShell}\necho "$@"\n' > $out/bin/ghostty
+              chmod +x $out/bin/ghostty
+              echo "Exec=$out/bin/ghostty --initial-window=false" > $out/share/dbus-1/services/com.mitchellh.ghostty.service
+            '';
+          };
+        }
+      )
+      ''
+        export LC_ALL=C.UTF-8
+        mkdir -p stub/org/kde/kwin
+        bash ${./colours.sh} | tee $out
+
+        printf 'module org.kde.kwin\nsingleton Workspace 1.0 Workspace.qml\n' > stub/org/kde/kwin/qmldir
+        cat > stub/org/kde/kwin/Workspace.qml <<'QML'
+        pragma Singleton
+        import QtQuick
+        QtObject {
+            property var activeWindow: ({ frameGeometry: Qt.rect(20, 20, 200, 100), fullScreen: false, maximizeMode: 0,
+                normalWindow: true, managed: true, minimized: false, move: false, resourceClass: "kitty" })
+        }
+        QML
+        HOME=$TMPDIR QT_QPA_PLATFORM=offscreen QT_FORCE_STDERR_LOGGING=1 timeout 60 qml -I $PWD/stub ${./edge.qml} -- \
+          ${packages.tiles or (pkgs.callPackage ../pkgs/tiles { })}/share/kwin/scripts/krohnkite/contents/ui 2>&1 | tee edge
+        grep -q 'EDGE true true true true$' edge
+      '';
+
   # The first hour of somebody who builds things (modules/builders.nix).
   # Evaluated only: no closed program is fetched to prove that it may be.
   builders =
@@ -1539,6 +1845,8 @@ in
         tlonix.guide.systemSettings = ./fixtures/tlonix-containers.json;
         tlonix.boards.enable = true;
       };
+      firmware = eval { tlonix.guide.systemSettings = ./fixtures/tlonix-firmware.json; };
+      has = name: c: lib.any (p: lib.getName p == name) c.environment.systemPackages;
       beside = eval {
         tlonix.containers.enable = true;
         virtualisation.docker.enable = true;
@@ -1580,7 +1888,27 @@ in
     # The locked screen takes a finger; sudo and the login do not.
     assert plain.services.fprintd.enable && plain.security.pam.services.kde-fingerprint.fprintAuth;
     assert !plain.security.pam.services.sudo.fprintAuth && !plain.security.pam.services.login.fprintAuth;
-    pkgs.runCommand "tlonix-machine-check" { } "touch $out";
+    # Firmware: after a yes the updater is there, and looks for nothing by
+    # itself; no app store comes with it. Your own line for fwupd stays yours.
+    assert !plain.services.fwupd.enable;
+    assert firmware.services.fwupd.enable && firmware.systemd.timers.fwupd-refresh.wantedBy == [ ];
+    assert whole firmware && !(has "discover" firmware);
+    assert !(eval { tlonix.firmware.enable = true; services.fwupd.enable = false; }).services.fwupd.enable;
+    # Sound has precedence; films are decoded by Intel's chips, and the full
+    # driver may stand beside the free one.
+    assert plain.security.rtkit.enable && !(eval { security.rtkit.enable = false; }).security.rtkit.enable;
+    assert lib.any (p: lib.getName p == "intel-media-driver") plain.hardware.graphics.extraPackages;
+    assert lib.all (p: p.meta.priority > lib.meta.defaultPriority) plain.hardware.graphics.extraPackages;
+    pkgs.runCommand "tlonix-machine-check" { } ''
+      # The updater asks the address the ledger names, and sends no report by itself.
+      remotes=${pkgs.fwupd}/etc/fwupd/remotes.d
+      grep -q '^MetadataURI=https://cdn.fwupd.org/' $remotes/lvfs.conf
+      grep -q '^ReportURI=https://fwupd.org/' $remotes/lvfs.conf
+      test "$(grep -hoE '^(Metadata|Firmware|Report)[A-Za-z]*URI[A-Za-z]*=https?://[^/]+' $(grep -l '^Enabled=true' $remotes/*.conf) | sed 's/^[^=]*=//' | sort -u | paste -sd' ')" = "https://cdn.fwupd.org https://fwupd.org"
+      if grep -qE '^Automatic[A-Za-z]*=true' $remotes/*.conf; then exit 1; fi
+      test -e ${pkgs.intel-media-driver-free}/lib/dri/iHD_drv_video.so
+      touch $out
+    '';
 
   weight = pkgs.testers.runNixOSTest (import ./weight.nix { inherit module; });
   updates = pkgs.testers.runNixOSTest (import ./updates.nix { inherit module; });

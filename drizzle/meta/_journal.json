@@ -29,6 +29,20 @@
       "when": 1798016555862,
       "tag": "0003_back_office",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1798072556117,
+      "tag": "0004_computers",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1798119053888,
+      "tag": "0005_steer",
+      "breakpoints": true
     }
   ]
 }

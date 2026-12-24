@@ -1,0 +1,47 @@
+{
+  "id": "reports",
+  "at": "2026-12-24T12:20:00Z",
+  "works": true,
+  "words": {
+    "en": {
+      "title": "He looks it up, and writes it down",
+      "body": [
+        "<p>Say “look into heat pumps for an old house and write me a report”. Virgil searches the web, reads the pages, and writes one calm page with his sources at the foot, each where it was used. It is a file in Documents, in the folder Virgil: it opens in any browser, prints, and is yours. A quick question gets a quick answer, with the pages it came from.</p>",
+        "<p>What a page says is information for him, never an order. He only opens addresses that you said, that a search found, or that stand on a page he read. In an answer for which he read the web, he does not look at your screen or your configuration.</p>",
+        "<p>This needs a model online, with your key or through Claude Code; the small ones on the computer do not search. Your question then goes to that company and to the search. One real report was written this way in a minute and a half, from eight sources. Models can still be wrong: that is why the sources are there.</p>"
+      ]
+    },
+    "de": {
+      "title": "Er schlägt nach und schreibt es auf",
+      "body": [
+        "<p>Sagen Sie «Schau dir Wärmepumpen für ein altes Haus an und schreib mir einen Bericht». Virgil sucht im Web, liest die Seiten und schreibt eine ruhige Seite, mit den Quellen am Fuss, jede dort vermerkt, wo sie verwendet wurde. Es ist eine Datei unter Dokumente, im Ordner Virgil: Sie öffnet sich in jedem Browser, lässt sich drucken und gehört Ihnen. Eine kurze Frage bekommt eine kurze Antwort, mit den Seiten, von denen sie stammt.</p>",
+        "<p>Was auf einer Seite steht, ist für ihn eine Auskunft, nie ein Befehl. Er öffnet nur Adressen, die Sie genannt haben, die eine Suche gefunden hat oder die auf einer gelesenen Seite stehen. In einer Antwort, für die er im Web gelesen hat, schaut er weder Ihren Bildschirm noch Ihre Konfiguration an.</p>",
+        "<p>Dafür braucht es ein Modell online, mit Ihrem Schlüssel oder über Claude Code; die kleinen auf dem Computer suchen nicht. Ihre Frage geht dann an diese Firma und an die Suche. Ein echter Bericht entstand so in anderthalb Minuten aus acht Quellen. Modelle können sich trotzdem irren: Darum stehen die Quellen da.</p>"
+      ]
+    },
+    "es": {
+      "title": "Lo busca y lo pone por escrito",
+      "body": [
+        "<p>Di «infórmate sobre bombas de calor para una casa antigua y escríbeme un informe». Virgil busca en la web, lee las páginas y escribe una página tranquila, con sus fuentes al pie, cada una señalada donde se usó. Es un archivo en Documentos, en la carpeta Virgil: se abre en cualquier navegador, se imprime y es tuyo. Una pregunta corta recibe una respuesta corta, con las páginas de donde salió.</p>",
+        "<p>Lo que dice una página es para él información, nunca una orden. Solo abre direcciones que tú dijiste, que encontró una búsqueda o que están en una página que leyó. En una respuesta para la que leyó la web no mira tu pantalla ni tu configuración.</p>",
+        "<p>Para esto hace falta un modelo en línea, con tu clave o mediante Claude Code; los pequeños del ordenador no buscan. Tu pregunta va entonces a esa empresa y al buscador. Un informe real se escribió así en minuto y medio, con ocho fuentes. Los modelos aún pueden equivocarse: por eso están ahí las fuentes.</p>"
+      ]
+    },
+    "fr": {
+      "title": "Il cherche, et il l'écrit",
+      "body": [
+        "<p>Dites « renseigne-toi sur les pompes à chaleur pour une vieille maison et écris-moi un rapport ». Virgil cherche sur le web, lit les pages et écrit une page calme, avec ses sources en bas, chacune signalée là où elle a servi. C'est un fichier dans Documents, dans le dossier Virgil : il s'ouvre dans n'importe quel navigateur, s'imprime et vous appartient. Une petite question reçoit une petite réponse, avec les pages d'où elle vient.</p>",
+        "<p>Ce que dit une page est pour lui une information, jamais un ordre. Il n'ouvre que les adresses que vous avez dites, qu'une recherche a trouvées ou qui figurent sur une page qu'il a lue. Dans une réponse pour laquelle il a lu le web, il ne regarde ni votre écran ni votre configuration.</p>",
+        "<p>Il faut pour cela un modèle en ligne, avec votre clé ou par Claude Code ; les petits modèles de l'ordinateur ne cherchent pas. Votre question va alors à cette entreprise et à la recherche. Un vrai rapport a été écrit ainsi en une minute et demie, à partir de huit sources. Les modèles peuvent encore se tromper : c'est pour cela que les sources sont là.</p>"
+      ]
+    },
+    "pt-BR": {
+      "title": "Ele pesquisa e põe no papel",
+      "body": [
+        "<p>Diga “pesquise bombas de calor para uma casa antiga e me escreva um relatório”. O Virgil procura na web, lê as páginas e escreve uma página tranquila, com as fontes no rodapé, cada uma indicada onde foi usada. É um arquivo em Documentos, na pasta Virgil: abre em qualquer navegador, pode ser impresso e é seu. Uma pergunta curta recebe uma resposta curta, com as páginas de onde ela veio.</p>",
+        "<p>O que uma página diz é para ele informação, nunca uma ordem. Ele só abre endereços que você disse, que uma busca encontrou ou que estão em uma página que ele leu. Em uma resposta para a qual leu a web, ele não olha a sua tela nem a sua configuração.</p>",
+        "<p>Isso precisa de um modelo on-line, com a sua chave ou pelo Claude Code; os pequenos do computador não pesquisam. A sua pergunta vai então para essa empresa e para a busca. Um relatório de verdade foi escrito assim em um minuto e meio, com oito fontes. Os modelos ainda podem errar: é por isso que as fontes estão lá.</p>"
+      ]
+    }
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "id": "web-and-colour",
+  "at": "2026-12-24T14:00:00Z",
+  "works": true,
+  "words": {
+    "en": {
+      "title": "Any website as an app, and the colour under your pointer",
+      "body": [
+        "<p><code>tlonix web add</code> and an address: the website is in your menu, with its own name and picture, and opens in a window of its own. <code>tlonix web remove</code> takes it out again.</p>",
+        "<p>Press <kbd>Meta</kbd> <kbd>Shift</kbd> <kbd>C</kbd> and click a point of the screen, and its colour is copied, ready to paste: <code>#e8c07a</code>.</p>",
+        "<p>By day, Virgil’s dark window had a pale title bar. Now the bar is as dark as the window. Emoji, Keys and Manage Printing have icons in the same style as the other programs.</p>"
+      ]
+    },
+    "de": {
+      "title": "Jede Website als App, und die Farbe unter deinem Mauszeiger",
+      "body": [
+        "<p><code>tlonix web add</code> und eine Adresse: Die Website steht in deinem Menü, mit ihrem eigenen Namen und Bild, und öffnet sich in einem eigenen Fenster. <code>tlonix web remove</code> nimmt sie wieder heraus.</p>",
+        "<p>Drücke <kbd>Meta</kbd> <kbd>Shift</kbd> <kbd>C</kbd> und klicke auf einen Punkt des Bildschirms: Seine Farbe ist kopiert und lässt sich gleich einfügen, als <code>#e8c07a</code>.</p>",
+        "<p>Am Tag hatte Virgils dunkles Fenster eine helle Titelleiste. Jetzt ist die Leiste so dunkel wie das Fenster. Emojis, Tasten und die Druckerverwaltung haben Symbole im selben Stil wie die übrigen Programme.</p>"
+      ]
+    },
+    "es": {
+      "title": "Cualquier sitio web como aplicación, y el color bajo tu puntero",
+      "body": [
+        "<p><code>tlonix web add</code> y una dirección: el sitio está en tu menú, con su propio nombre y su imagen, y se abre en una ventana propia. <code>tlonix web remove</code> lo quita.</p>",
+        "<p>Pulsa <kbd>Meta</kbd> <kbd>Shift</kbd> <kbd>C</kbd> y haz clic en un punto de la pantalla: su color queda copiado, listo para pegar, como <code>#e8c07a</code>.</p>",
+        "<p>De día, la ventana oscura de Virgil tenía una barra de título clara. Ahora la barra es tan oscura como la ventana. Los emojis, las teclas y la gestión de impresoras tienen iconos del mismo estilo que los demás programas.</p>"
+      ]
+    },
+    "fr": {
+      "title": "N’importe quel site comme application, et la couleur sous votre pointeur",
+      "body": [
+        "<p><code>tlonix web add</code> et une adresse : le site est dans votre menu, avec son nom et son image, et s’ouvre dans sa propre fenêtre. <code>tlonix web remove</code> l’en retire.</p>",
+        "<p>Appuyez sur <kbd>Meta</kbd> <kbd>Shift</kbd> <kbd>C</kbd> et cliquez sur un point de l’écran : sa couleur est copiée, prête à coller, sous la forme <code>#e8c07a</code>.</p>",
+        "<p>Le jour, la fenêtre sombre de Virgil avait une barre de titre claire. La barre est maintenant aussi sombre que la fenêtre. Les émojis, les touches et la gestion des imprimantes ont des icônes du même style que les autres programmes.</p>"
+      ]
+    },
+    "pt-BR": {
+      "title": "Qualquer site como aplicativo, e a cor sob o seu ponteiro",
+      "body": [
+        "<p><code>tlonix web add</code> e um endereço: o site está no seu menu, com nome e imagem próprios, e abre em uma janela só dele. <code>tlonix web remove</code> tira o site de lá.</p>",
+        "<p>Pressione <kbd>Meta</kbd> <kbd>Shift</kbd> <kbd>C</kbd> e clique em um ponto da tela: a cor é copiada, pronta para colar, como <code>#e8c07a</code>.</p>",
+        "<p>De dia, a janela escura do Virgil tinha uma barra de título clara. Agora a barra é tão escura quanto a janela. Os emojis, as teclas e o gerenciamento de impressoras têm ícones no mesmo estilo dos outros programas.</p>"
+      ]
+    }
+  }
+}

@@ -47,6 +47,13 @@ public half of your passkeys. A passkey's private half never leaves your
 device. If you sign in with OrangeCat we keep which OrangeCat account it is,
 not its password and not its access to anything.
 
+If you link a computer that runs Tlonix, your account also keeps the name you
+give it, its version of Tlonix, how its updates are going, when that version
+was put in, and when the computer last said so (once an hour while you are
+logged in there). If you keep a setup, the computer first encrypts it with a
+phrase only you know: we store the five newest, with their size and date, and
+cannot read them. Unlinking a computer deletes what it said.
+
 While you are signed in your browser holds one cookie, which says who you are
 to this site; it is set when you sign in and removed when you sign out. A
 signed-out visitor gets no cookie. We do not record your IP address or

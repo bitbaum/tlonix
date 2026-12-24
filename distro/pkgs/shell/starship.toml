@@ -1,31 +1,38 @@
 # Tlonix's prompt: the folder, the branch, what is not saved, and how long
-# the last command took when it took long. One accent. Your own
-# ~/.config/starship.toml replaces all of it.
+# the last command took when it took long. One accent. The colours are the
+# terminal's own, by name, so that the prompt can be read on a light ground as
+# on a dark one. Your own ~/.config/starship.toml replaces all of it.
 add_newline = true
 format = "$directory$git_branch$git_status$nix_shell$cmd_duration$line_break$character"
+palette = "tlonix"
+
+[palettes.tlonix]
+# The accent: colour 179 in the terminals Tlonix brings, and a gold in others;
+# where 179 is not the accent, shell.bash takes the terminal's yellow.
+accent = "179"
 
 [directory]
-style = "bold #f2efe8"
+style = "bold"
 truncation_length = 3
 truncate_to_repo = true
 
 [git_branch]
 format = "[$branch]($style) "
-style = "#e8c07a"
+style = "accent"
 
 [git_status]
 format = "([$all_status$ahead_behind]($style) )"
-style = "#8a8a96"
+style = "bright-black"
 
 [nix_shell]
 format = "[$name]($style) "
-style = "#8a8a96"
+style = "bright-black"
 
 [cmd_duration]
 min_time = 3000
 format = "[$duration]($style) "
-style = "#8a8a96"
+style = "bright-black"
 
 [character]
-success_symbol = "[›](#e8c07a)"
-error_symbol = "[›](#d9705f)"
+success_symbol = "[›](accent)"
+error_symbol = "[›](red)"

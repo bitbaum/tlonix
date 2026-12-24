@@ -14,11 +14,15 @@
 #   - Meta+Return opens the terminal and Meta+K opens the key sheet while
 #     Virgil is stopped, and Ctrl+. does not start him.
 #
-#   nix build .#checks.x86_64-linux.desktop -L     # result/desktop.png
-{ module, packages }:
+#   nix build .#checks.x86_64-linux.desktop-look -L     # result/desktop.png
+# In two halves, side by side, so that nobody waits half an hour for it:
+#   hand   what a person does: notices, what plays, the clock, keys, tiles
+#   look   how it looks and starts: Worlds and looks, screens, leaving, locking
+# Both begin with the desktop a new person starts with.
+{ module, packages, part }:
 { lib, ... }:
 {
-  name = "tlonix-desktop";
+  name = "tlonix-desktop-${part}";
 
   nodes.machine =
     { pkgs, lib, ... }:
@@ -122,10 +126,21 @@
       '';
       # A keyboard of another country, as System Settings would set it.
       environment.etc."tlonix-test/keyboard.sh".text = ''
+        # Asked again when the desktop did not hear it: left on the French
+        # keyboard, every key after it is another one.
         kwriteconfig6 --notify --file kxkbrc --group Layout --key LayoutList "$1"
         kwriteconfig6 --notify --file kxkbrc --group Layout --key Use --type bool true
-        sleep 2
-        busctl --user call org.kde.keyboard /Layouts org.kde.KeyboardLayouts getLayoutsList
+        for _ in 1 2 3 4 5; do
+          sleep 2
+          now=$(busctl --user call org.kde.keyboard /Layouts org.kde.KeyboardLayouts getLayoutsList)
+          case "$now" in *"\"$1\""*) echo "$now"; exit 0 ;; esac
+          # (Only a change is told: off and on again.)
+          kwriteconfig6 --notify --file kxkbrc --group Layout --key Use --type bool false
+          kwriteconfig6 --notify --file kxkbrc --group Layout --key Use --type bool true
+          busctl --user emit /Layouts org.kde.keyboard reloadConfig
+        done
+        echo "still: $now"
+        exit 1
       '';
       # A program with words on the screen, which writes down that Ctrl+C reached it.
       environment.etc."tlonix-test/words.sh".text = ''
@@ -301,7 +316,7 @@
       import json
       import os
       import re
-
+      ${lib.optionalString (part == "look") "import time\n"}
       from contextlib import contextmanager
 
       # A part that fails is written down (failed.txt, beside the pictures) and
@@ -376,6 +391,8 @@
           machine.succeed("printf '#!/bin/bash\necho here\n' > /tmp/script && chmod +x /tmp/script && /tmp/script | grep -qx here")
           machine.succeed("command -v git rg fd jq unzip")
           machine.succeed("systemctl cat bluetooth.service")
+          # PipeWire asked for precedence, and got it.
+          machine.wait_until_succeeds("journalctl -b -u rtkit-daemon --no-pager | grep -q 'Successfully made thread'", timeout=60)
           machine.succeed("${asAlice "SSH_AUTH_SOCK=/run/user/1000/ssh-agent ssh-add -l 2>&1 || true"} | grep -q 'no identities'")
 
       with subtest("the sky is the wallpaper, and it is drawing"):
@@ -597,6 +614,34 @@
           print(machine.succeed("${asAlice "tlonix-look"}"))
           machine.sleep(5)
 
+      seen = 0
+      def look():
+          # The desktops and windows as they are now. (Asked again when nothing
+          # came: KWin answers late just after the tiles went on or off.)
+          global seen
+          for _ in range(10):
+              seen += 1
+              machine.succeed(f"${asAlice "sh /etc/tlonix-test/desktops.sh {seen}"}")
+              line = machine.execute(f"journalctl -b --no-pager -o cat | grep -o 'DESKTOPS {seen} .*' | tail -1")[1]
+              if line.strip():
+                  print(line)
+                  return json.loads(line.split(" ", 2)[2])
+          raise AssertionError("KWin did not say where the windows are")
+      def window(now, title):
+          return next(w for w in now["windows"] if title in w["title"])
+      def opened(title):
+          # The window is there and has the keyboard; then a moment to draw.
+          for _ in range(20):
+              if any(title in w["title"] and w["active"] for w in look()["windows"]):
+                  machine.sleep(2)
+                  return
+              machine.sleep(1)
+          raise AssertionError(f"no window {title} with the keyboard")
+      def press(key):
+          machine.send_key(key)
+          machine.sleep(2)
+    ''
+    + lib.optionalString (part == "hand") ''
       with subtest("the notices: as they happen, answered by a hand, and kept"):
           for what in ["updates", "message", "battery"]:
               machine.succeed("${asAlice "systemd-run --user --collect --unit=notice-WHAT sh /etc/tlonix-test/notice.sh WHAT"}".replace("WHAT", what))
@@ -847,33 +892,6 @@
           machine.succeed("${asAlice "systemctl --user stop tile-two"}")
           machine.succeed("test ! -e /home/alice/.local/share/icons/hicolor/scalable/apps/krohnkite.svg")
 
-      seen = 0
-      def look():
-          # The desktops and windows as they are now. (Asked again when nothing
-          # came: KWin answers late just after the tiles went on or off.)
-          global seen
-          for _ in range(10):
-              seen += 1
-              machine.succeed(f"${asAlice "sh /etc/tlonix-test/desktops.sh {seen}"}")
-              line = machine.execute(f"journalctl -b --no-pager -o cat | grep -o 'DESKTOPS {seen} .*' | tail -1")[1]
-              if line.strip():
-                  print(line)
-                  return json.loads(line.split(" ", 2)[2])
-          raise AssertionError("KWin did not say where the windows are")
-      def window(now, title):
-          return next(w for w in now["windows"] if title in w["title"])
-      def opened(title):
-          # The window is there and has the keyboard; then a moment to draw.
-          for _ in range(20):
-              if any(title in w["title"] and w["active"] for w in look()["windows"]):
-                  machine.sleep(2)
-                  return
-              machine.sleep(1)
-          raise AssertionError(f"no window {title} with the keyboard")
-      def press(key):
-          machine.send_key(key)
-          machine.sleep(2)
-
       with subtest("four desktops in one row: a key goes to one, a key sends the window there, on a German and a French keyboard too"):
           machine.succeed("${asAlice "systemd-run --user --collect --unit=sent kitty --title sent-window sleep 900"}")
           opened("sent-window")
@@ -987,6 +1005,15 @@
           press("ctrl-c")
           machine.succeed("grep -qx stopped /tmp/words-said")
 
+      with subtest("Meta+Shift+C and a click: the colour there is copied"):
+          machine.succeed("${asAlice "echo -n old | wl-copy >/dev/null 2>&1"}")
+          press("meta_l-shift-c")
+          # The bar's dark ground, and not its edge.
+          machine.succeed(f"(sleep 2; echo mouseto {500 / 1280:.4f} {772 / 800:.4f}; sleep 1; echo click left; sleep 1) | dotool >/dev/null 2>&1")
+          machine.wait_until_succeeds("${asAlice "wl-paste -n"} | grep -qxE '#[0-9a-f]{6}'", timeout=30)
+          colour = machine.succeed("${asAlice "wl-paste -n"}").strip()
+          assert max(int(colour[i : i + 2], 16) for i in (1, 3, 5)) < 90, f"the bar is dark, and this is {colour}"
+
       with subtest("the text in a picture is read, with the program started by its key and by D-Bus"):
           def read_words():
               machine.succeed("${asAlice "echo -n old | wl-copy >/dev/null 2>&1"}")
@@ -1051,6 +1078,25 @@
           # A World that is not one is refused, and says which there are.
           machine.fail("${asAlice "tlonix-sky world nowhere"}")
 
+      with subtest("a setup from a file gives a key to something else, after a yes, and is the same setup when it is shown again"):
+          machine.succeed(r"""printf 'printf "y\\n" | script -qec "tlonix setup restore $1" /dev/null\n' > /tmp/bring.sh""")
+          for name, key in (("there", "Meta+Alt+J"), ("back", "Meta+Alt+O")):
+              with open("setup.json", "w") as f:
+                  json.dump({"tlonixSetup": 1, "keys": {"pin": [key]}}, f)
+              machine.copy_from_host(os.path.abspath("setup.json"), f"/tmp/{name}.json")
+              machine.succeed(f"${asAlice "sh /tmp/bring.sh /tmp/{name}.json"}")
+              # (Asked of Plasma itself, which leaves a key out that somebody else has.)
+              shown, _ = json.JSONDecoder().raw_decode(machine.succeed("${asAlice "tlonix setup show"}"))
+              assert shown["keys"].get("pin") == ([key] if name == "there" else None), shown
+
+      with subtest("the desktop never crashed, not at the first login and not at any later start"):
+          print(machine.succeed("coredumpctl list --no-pager 2>/dev/null | tail -20 || true"))
+          machine.fail("journalctl -b --no-pager | grep -E \"KCrash: Application '.?(plasmashell|kwin_wayland)|plasma-plasmashell.service: (Main process exited, code=dumped|Start request repeated)\"")
+          machine.fail("${asAlice "systemctl --user is-active tlonix-desktop-rescue.service"}")
+          # A race, so also the cause: Plasma's menu gives this only once it was looked at.
+          machine.fail("grep -rq 'favoritesModel: root.programs.systemFavoritesModel' /run/current-system/sw/share/plasma/plasmoids/com.tlonix.launcher")
+    ''
+    + lib.optionalString (part == "look") ''
       with subtest("the looks Calm and Full can be asked for; what each costs here (printed, not judged)"):
           machine.succeed("logger look-calm")
           assert "look calm" in machine.succeed("${asAlice "tlonix-sky look calm"}")
@@ -1085,7 +1131,6 @@
           machine.fail("journalctl -b --no-pager | grep -E '${id}.*(is not a type|is not installed|Cannot assign|ReferenceError|TypeError)'")
 
       with subtest("the desktop's three shapes, through Virgil: quick, in place, the same Tlonix on the way back, and Undo"):
-          import re, time
           def bars():
               return machine.succeed("${asAlice "sh /etc/tlonix-test/bars.sh"}").strip()
           def parts(b):
@@ -1375,12 +1420,25 @@
           # A real terminal, as a window has: the test's own line to the
           # machine cannot draw, and on such a line the shell rightly adds nothing.
           said = machine.succeed("${asAlice inTerminal}")
-          assert "z=function" in said and "__fzf_history__" in said and "share/tlonix/starship.toml" in said and "direnv=function" in said, said
+          assert "z=function" in said and "__fzf_history__" in said and "share/tlonix/starship-" in said and "direnv=function" in said, said
           machine.succeed("${asAlice "tlonix shell plain"}")
           said = machine.succeed("${asAlice inTerminal}")
           assert "z=function" not in said and "__fzf_history__" not in said and "starship" not in said, said
           machine.succeed("${asAlice "tlonix shell comfort"}")
           assert "z=function" in machine.succeed("${asAlice inTerminal}")
+
+      with subtest("the terminals take a new accent by themselves, and their ground when asked"):
+          theirs = "/home/alice/.local/state/tlonix/terminal/kitty.conf"
+          machine.wait_until_succeeds(f"grep -qx 'background #080a0f' {theirs}", timeout=60)
+          machine.succeed("${asAlice "systemctl --user is-active tlonix-colours.path"}")
+          machine.succeed("${asAlice "kwriteconfig6 --file kdeglobals --group General --key AccentColor 61,174,233"}")
+          machine.wait_until_succeeds(f"grep -qx 'color179 #3daee9' {theirs}", timeout=30)
+          machine.succeed("${asAlice "kwriteconfig6 --file kdeglobals --group General --key AccentColor --delete x"}")
+          machine.wait_until_succeeds(f"grep -qx 'color179 #e8c07a' {theirs}", timeout=30)
+          assert "with the desktop" in machine.succeed("${asAlice "tlonix shell colours desktop"}")
+          assert machine.succeed("${asAlice "tlonix shell colours"}").strip() == "desktop"
+          machine.succeed("${asAlice "tlonix shell colours dark"}")
+          machine.succeed(f"grep -qx 'background #080a0f' {theirs}")
 
       with subtest("the desktop starts six times in a row and stays up each time"):
           # What depends on which part answers first goes well once and badly
@@ -1428,5 +1486,39 @@
           machine.sleep(8)
           assert before == machine.succeed(f"sha256sum {panels}"), "the person's panels changed"
           machine.screenshot("own-desktop-again")
+
+      # Last, because a virtual machine that does not wake ends everything
+      # after it. What closing a lid does to the programs: the screen locks,
+      # every program is stopped, and the kernel wakes them itself after five
+      # seconds (its own trial, pm_test). The devices are not put to sleep: the
+      # folder QEMU shares with this machine (virtio-fs) refuses, and no
+      # computer of a person has one.
+      with subtest("asleep and awake again: locked, the desktop and Virgil still there, the network as before"):
+          session = machine.succeed("loginctl show-user alice -p Display --value").strip()
+          network = "ip -br addr | sort; systemctl is-active NetworkManager.service || true"
+          before = machine.succeed(network)
+          desktop = machine.succeed("systemctl show user@1000.service -p MainPID --value; pgrep -u alice -o plasmashell").split()
+          machine.succeed("grep -q s2idle /sys/power/mem_sleep && echo s2idle > /sys/power/mem_sleep")
+          machine.succeed("echo freezer > /sys/power/pm_test && grep -qF '[freezer]' /sys/power/pm_test")
+          slept = int(machine.succeed("cat /sys/power/suspend_stats/success"))
+          # From beside the test's own line, which sleeps along.
+          machine.succeed("systemd-run --on-active=2 systemctl suspend")
+          time.sleep(20)  # not machine.sleep: that one would sleep along
+          machine.wait_until_succeeds(f"test $(cat /sys/power/suspend_stats/success) -gt {slept}", timeout=120)
+          machine.wait_until_succeeds(f"loginctl show-session {session} -p LockedHint --value | grep -qx yes", timeout=30)
+          machine.succeed("${asAlice "systemctl --user is-active plasma-plasmashell.service tlonix-guide.service"}")
+          after = machine.succeed("systemctl show user@1000.service -p MainPID --value; pgrep -u alice -o plasmashell").split()
+          assert after == desktop, f"started anew: {desktop} became {after}"
+          for _ in range(30):
+              if machine.succeed(network) == before:
+                  break
+              machine.sleep(2)
+          assert machine.succeed(network) == before, machine.succeed(network)
+          machine.sleep(10)
+          machine.send_key("shift")
+          machine.sleep(3)
+          machine.screenshot("awake-again")
+          machine.send_chars("alice\n")
+          machine.wait_until_succeeds(f"loginctl show-session {session} -p LockedHint --value | grep -qx no", timeout=60)
     '';
 }

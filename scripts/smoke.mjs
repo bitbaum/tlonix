@@ -261,6 +261,7 @@ async function run() {
   expect("health says the portal is off", state.portal === "off", String(state.portal));
   for (const path of [
     "/me",
+    "/link",
     "/me/account",
     "/sign-in",
     "/account/menu",
@@ -268,6 +269,8 @@ async function run() {
     "/manage/people",
     "/manage/join",
     "/api/account/summary",
+    "/api/account/computers",
+    "/api/computers/setup",
     "/api/library/saved",
   ]) {
     const res = await get(path);

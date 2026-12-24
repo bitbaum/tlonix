@@ -9,6 +9,7 @@ import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseHTML } from "linkedom";
+import { logPage, readEntries } from "./lib/log.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -209,8 +210,12 @@ export function buildIndex(root = ROOT) {
   const pages = readdirSync(site)
     .filter((f) => f.endsWith(".html") && f !== "404.html")
     .sort();
-  for (const page of pages)
-    chunks.push(...pageChunks(readFileSync(join(site, page), "utf8"), page));
+  for (const page of pages) {
+    const html = readFileSync(join(site, page), "utf8");
+    chunks.push(
+      ...pageChunks(page === "log.html" ? logPage(page, html, readEntries(site)) : html, page),
+    );
+  }
   const docsDir = join(root, "docs");
   const docs = existsSync(docsDir)
     ? readdirSync(docsDir)

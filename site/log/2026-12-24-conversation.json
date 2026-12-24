@@ -1,0 +1,57 @@
+{
+  "id": "conversation",
+  "at": "2026-12-24T11:58:00Z",
+  "works": true,
+  "words": {
+    "en": {
+      "title": "A conversation, without a window",
+      "body": [
+        "<p>Tap Meta+Alt+Space and talk with Virgil. He answers on the screen in large letters and listens again, so you can go on: “Which video editor suits a beginner?”, “Get that one”, “And make the evening a bit cosier.” Say “that is all” or press the keys again, and it is over. Holding the keys still means one wish.</p>",
+        "<p>For questions he needs an AI model: one on your computer, a company online with your key, or Claude Code if you have it. Without one he still does the plain things. Choices of apps, and changes that need your yes, open his window. The conversation is kept there with your others, on this computer.</p>",
+        "<p>The microphone is open only while his star stands on the screen. It closes by itself when nobody speaks for half a minute, or when three things in a row were not meant for him. While it is open, he hears everyone in the room, and with a company online the words go there.</p>",
+        "<p>He can also remove programs that were installed through him: say “remove Kdenlive” or press Remove in Apps. As with installing, nothing happens before your yes, and your files stay.</p>",
+        "<p>This was tried with real keys and with one real AI model, but with a stand-in for the voice. Nobody uses it daily yet.</p>"
+      ]
+    },
+    "de": {
+      "title": "Ein Gespräch, ganz ohne Fenster",
+      "body": [
+        "<p>Tippen Sie auf Meta+Alt+Leertaste und sprechen Sie mit Virgil. Er antwortet auf dem Bildschirm in grosser Schrift und hört wieder zu, Sie können also weiterreden: «Welches Videoprogramm passt für Anfänger?», «Hol das», «Und mach den Abend etwas gemütlicher.» Sagen Sie «das ist alles» oder drücken Sie die Tasten noch einmal, dann ist es vorbei. Halten Sie die Tasten, bleibt es bei einem Wunsch.</p>",
+        "<p>Für Fragen braucht er ein KI-Modell: eines auf Ihrem Computer, eine Firma online mit Ihrem Schlüssel oder Claude Code, wenn Sie es haben. Ohne Modell tut er weiterhin die einfachen Dinge. Für die Auswahl von Programmen und für Änderungen, die Ihr Ja brauchen, öffnet sich sein Fenster. Dort liegt das Gespräch bei Ihren anderen, auf diesem Computer.</p>",
+        "<p>Das Mikrofon ist nur offen, solange sein Stern auf dem Bildschirm steht. Es schliesst von selbst, wenn eine halbe Minute niemand spricht oder wenn dreimal hintereinander nicht er gemeint war. Solange es offen ist, hört er alle im Raum, und bei einer Firma online gehen die Worte dorthin.</p>",
+        "<p>Er kann auch Programme entfernen, die über ihn installiert wurden: Sagen Sie «remove Kdenlive» oder drücken Sie in seinem Fenster unter Apps auf «Remove». Wie beim Installieren geschieht nichts vor Ihrem Ja, und Ihre Dateien bleiben.</p>",
+        "<p>Das wurde mit echten Tasten und einem echten KI-Modell geprüft, aber mit einem Ersatz für die Stimme. Im Alltag benutzt es noch niemand.</p>"
+      ]
+    },
+    "es": {
+      "title": "Una conversación, sin ventana",
+      "body": [
+        "<p>Pulsa un momento Meta+Alt+Espacio y habla con Virgil. Responde en la pantalla con letras grandes y vuelve a escuchar, así que puedes seguir: «¿Qué editor de vídeo va bien para principiantes?», «Consigue ese», «Y haz la tarde un poco más acogedora.» Di «eso es todo» o pulsa las teclas otra vez, y se acabó. Mantener las teclas sigue siendo un solo deseo.</p>",
+        "<p>Para las preguntas necesita un modelo de IA: uno en tu ordenador, una empresa en línea con tu clave, o Claude Code si lo tienes. Sin modelo sigue haciendo las cosas sencillas. La elección de aplicaciones y los cambios que necesitan tu sí abren su ventana. La conversación se guarda allí con las demás, en este ordenador.</p>",
+        "<p>El micrófono solo está abierto mientras su estrella está en la pantalla. Se cierra solo cuando nadie habla durante medio minuto, o cuando tres veces seguidas no se hablaba con él. Mientras está abierto oye a todos en la habitación, y con una empresa en línea las palabras van allí.</p>",
+        "<p>También puede quitar programas que se instalaron a través de él: di «remove Kdenlive» o pulsa «Remove» en Apps. Como al instalar, no pasa nada antes de tu sí, y tus archivos se quedan.</p>",
+        "<p>Se ha probado con teclas de verdad y con un modelo de IA de verdad, pero con un sustituto de la voz. Nadie lo usa aún a diario.</p>"
+      ]
+    },
+    "fr": {
+      "title": "Une conversation, sans fenêtre",
+      "body": [
+        "<p>Appuyez brièvement sur Meta+Alt+Espace et parlez avec Virgil. Il répond à l'écran en grandes lettres et écoute de nouveau, vous pouvez donc continuer : « Quel logiciel de montage convient à un débutant ? », « Prends celui-là », « Et rends la soirée un peu plus douce. » Dites « c'est tout » ou appuyez encore une fois, et c'est fini. Maintenir les touches reste un seul souhait.</p>",
+        "<p>Pour les questions, il lui faut un modèle d'IA : un modèle sur votre ordinateur, une entreprise en ligne avec votre clé, ou Claude Code si vous l'avez. Sans modèle, il fait toujours les choses simples. Le choix d'applications et les changements qui demandent votre oui ouvrent sa fenêtre. La conversation y est gardée avec les autres, sur cet ordinateur.</p>",
+        "<p>Le microphone n'est ouvert que tant que son étoile est à l'écran. Il se ferme de lui-même quand personne ne parle pendant une demi-minute, ou quand trois fois de suite on ne s'adressait pas à lui. Tant qu'il est ouvert, il entend tout le monde dans la pièce, et avec une entreprise en ligne les mots vont chez elle.</p>",
+        "<p>Il peut aussi retirer les programmes installés par lui : dites « remove Kdenlive » ou appuyez sur « Remove » dans Apps. Comme pour l'installation, rien ne se fait avant votre oui, et vos fichiers restent.</p>",
+        "<p>Cela a été essayé avec de vraies touches et un vrai modèle d'IA, mais avec un substitut de la voix. Personne ne s'en sert encore au quotidien.</p>"
+      ]
+    },
+    "pt-BR": {
+      "title": "Uma conversa, sem janela",
+      "body": [
+        "<p>Toque em Meta+Alt+Espaço e converse com o Virgil. Ele responde na tela em letras grandes e volta a ouvir, então você pode continuar: “Qual editor de vídeo serve para iniciantes?”, “Pega esse”, “E deixa a noite um pouco mais aconchegante.” Diga “é tudo” ou aperte as teclas de novo, e acabou. Segurar as teclas continua sendo um só pedido.</p>",
+        "<p>Para perguntas ele precisa de um modelo de IA: um no seu computador, uma empresa on-line com a sua chave, ou o Claude Code, se você tiver. Sem modelo ele continua fazendo as coisas simples. A escolha de aplicativos e as mudanças que precisam do seu sim abrem a janela dele. A conversa fica guardada ali com as outras, neste computador.</p>",
+        "<p>O microfone só fica aberto enquanto a estrela dele está na tela. Ele se fecha sozinho quando ninguém fala por meio minuto, ou quando três vezes seguidas não era com ele. Enquanto está aberto, ele ouve todos na sala, e com uma empresa on-line as palavras vão para lá.</p>",
+        "<p>Ele também pode remover programas instalados por ele: diga “remove Kdenlive” ou aperte “Remove” em Apps. Como na instalação, nada acontece antes do seu sim, e os seus arquivos ficam.</p>",
+        "<p>Isso foi testado com teclas de verdade e com um modelo de IA de verdade, mas com um substituto da voz. Ninguém usa no dia a dia ainda.</p>"
+      ]
+    }
+  }
+}

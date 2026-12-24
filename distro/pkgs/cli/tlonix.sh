@@ -13,11 +13,16 @@
 #   tlonix new NAME [kind]        start a project: a folder, git, its own tools
 #   tlonix env [kind]             give the project in this folder its own tools
 #   tlonix git                    set git up: your name, your address, a key
+#   tlonix backup                 your files, encrypted, on a drive you plug in
 #   tlonix code [helper]          your coding helper, in this folder
 #   tlonix agents                 what the coding helpers know of this computer
 #   tlonix mcp                    this computer for a coding helper (MCP, on stdin)
 #   tlonix shell plain|comfort    the terminal with nothing added, or with it
+#   tlonix shell colours desktop|dark   terminals light and dark with the desktop, or always dark
+#   tlonix account                this computer on your tlonix.com account, if you want
+#   tlonix setup                  your apps, look and keys, to take to another computer
 #   tlonix doctor                 basic checks, each with ok, warn or FAIL
+#   tlonix doctor --report        what this computer is and what works, in a file
 #   tlonix help [command]         this help, or the help of one command
 #
 # Where the machine's flake is, and the name of its configuration in it, come
@@ -36,7 +41,9 @@ conf="${TLONIX_CLI_CONF:-/etc/tlonix/cli.conf}"
 pending="${TLONIX_PENDING:-/var/lib/tlonix/update/pending.json}"
 update_state="${TLONIX_UPDATE_STATE:-/var/lib/tlonix/update/state.json}"
 missing_apps="${TLONIX_MISSING_APPS:-/etc/tlonix/apps-missing.json}"
-pci="${TLONIX_PCI:-/sys/bus/pci/devices}"
+sys="${TLONIX_SYS:-/sys}"
+proc="${TLONIX_PROC:-/proc}"
+pci="${TLONIX_PCI:-$sys/bus/pci/devices}"
 
 conf_value() {
   [ -r "$conf" ] || return 0
@@ -124,16 +131,21 @@ Commands:
   programs      the programs in the menu, and what was added with Virgil
   keys          every key of this desktop, and what it does
   playing       what plays now
+  colour        pick a colour on the screen; it is copied, as #e8c07a
+  web           any website as an app, in a window of its own: add | list | remove
   virgil        open Virgil, the guide (also Meta+Space)
   ask           ask Virgil a question here; a pipe goes along with it
   explain       why the last command in this terminal failed
   new           start a project: a folder with git and its own tools
   env           give the project in this folder its own tools
   git           set git up: your name, your address, a key
+  backup        your files, encrypted, on a drive you plug in; and back again
   code          your coding helper (Claude Code, Codex, ...) in this folder
   agents        what the coding helpers know of this computer, and give them more
   mcp           this computer for a coding helper (it starts this by itself)
   shell         the terminal with nothing added, or with it: plain | comfort
+  account       this computer on your tlonix.com account, if you want one: link | unlink
+  setup         your apps, look and keys, to take to another computer: save | restore
   doctor        basic checks of this machine, each with ok, warn or FAIL
   help          this help
 
@@ -271,6 +283,7 @@ HELP
 help_doctor() {
   cat <<'HELP'
 Usage: tlonix doctor [--json]
+       tlonix doctor --report [FILE]
 
 Basic checks of this machine, each printed with ok, warn or FAIL:
 
@@ -284,10 +297,18 @@ Basic checks of this machine, each printed with ok, warn or FAIL:
   - apps that were left out, because NixOS no longer has them
   - the graphics card, the driver it runs with, and the line for a better one
   - containers without root (podman, docker), if switched on
+  - your files: when they were last backed up (tlonix backup)
   - the wallpaper's command (tlonix-sky) and Virgil (tlonix-guide)
   - for building, only what is here: git, programs made for other Linuxes,
     your coding helper, this folder's own tools, a board on a cable,
     containers, the local model, and the closed programs you agreed to
+  - this computer: its model, how it starts, who draws the desktop, Wi-Fi,
+    Bluetooth, sound, camera, fingerprint reader, battery, sleep, and
+    firmware that is missing
+
+--report writes the part about this computer into a text file in your home
+folder (or into FILE), to keep or to post: without serial numbers, network
+addresses or names. It sends nothing.
 
 Exits with 1 when a check says FAIL. Nothing is changed.
 HELP
@@ -299,7 +320,7 @@ Usage: tlonix help [command]
 
 Shows the help of tlonix, or of one command (status, update, rollback,
 generations, world, settings, programs, keys, playing, virgil, ask, explain,
-new, env, git, code, agents, mcp, shell, doctor).
+new, env, git, backup, code, agents, mcp, shell, account, setup, doctor).
 HELP
 }
 
@@ -339,6 +360,32 @@ help_playing() {
 Usage: tlonix playing [--json]
 
 What plays now: the player, the title, and by whom. Nothing is changed.
+HELP
+}
+
+help_colour() {
+  cat <<'HELP'
+Usage: tlonix colour
+
+The pointer becomes a crosshair: click a point of the screen, and its colour is
+copied and printed, as #e8c07a. Esc, or the other button, picks nothing.
+The same as Meta+Shift+C.
+HELP
+}
+
+help_web() {
+  cat <<'HELP'
+Usage: tlonix web add ADDRESS [NAME]
+       tlonix web list [--json]
+       tlonix web remove NAME
+
+Any website as an app: in the menu, with its own picture, and in a window of
+its own. The site is asked once, for its name and its picture; after that only
+when you open it. "remove" takes the entry away; what the site keeps in the
+browser (that you are signed in) stays there.
+
+  tlonix web add mail.example.com
+  tlonix web add news.example.com/today "The news"
 HELP
 }
 
@@ -406,6 +453,56 @@ builds and shows you; only you can say yes.
 HELP
 }
 
+help_account() {
+  cat <<'HELP'
+Usage: tlonix account [status] [--json]
+       tlonix account link
+       tlonix account report
+       tlonix account steer [on | off]
+       tlonix account unlink
+
+This computer on your account at tlonix.com, so that you see it from anywhere.
+Nothing needs an account, and nothing is sent before you link the computer.
+
+  link      shows a short code; you type it at tlonix.com/link, signed in, on
+            any device, and give the computer a name there. No password is
+            typed here. What it will say is shown first, and it asks.
+  status    whether it is linked, and what it said last (the default)
+  report    shows what it says, and says it now: its version, how its updates
+            are going, and since when. It does so once an hour by itself.
+  steer     whether your page may ask a few things of this computer: put an app
+            forward (you say yes here), music, volume, another World, lock it,
+            say where it is. Off until you switch it on, here.
+  unlink    gives the key back. Unlink on your page does the same from there.
+
+The key is in ~/.local/state/tlonix/account.json, which only you can read. It
+can say how this computer is, keep your setup and, with "steer on", ask what
+you want of this computer; it cannot sign in as you.
+HELP
+}
+
+help_setup() {
+  cat <<'HELP'
+Usage: tlonix setup [show [FILE | --account]]
+       tlonix setup save [FILE]
+       tlonix setup restore [FILE]
+
+Your setup, for another computer: the apps you added with Virgil, the look,
+and the keys you changed. One small file that you can read. Your own files,
+passwords and what belongs to one computer alone are not in it.
+
+  show      this computer's setup, or the one in FILE or on your account
+  save      into FILE; without FILE, on the account this computer is linked to.
+            There it is encrypted with a phrase only you know, after you saw
+            it and said yes. The five newest are kept; restore asks which.
+  restore   shows how the setup differs from this computer, and asks. The look
+            and the keys change at once. The apps are a change to the system:
+            Virgil builds it and asks you in his window. Nothing is removed.
+
+No account is needed for a FILE.
+HELP
+}
+
 # ── the updates in words ────────────────────────────────────────────────────
 # From the two files the update service writes (distro/modules/updates.nix):
 # pending.json, the version that waits, and state.json, how it went.
@@ -461,6 +558,24 @@ updates_in_words() {
       ;;
     *) echo "not known" ;;
   esac
+}
+
+# What a linked computer says to its owner's account (tlonix_agents/account.py
+# shows it first, and lib/computers.ts on the website takes nothing else).
+report_json() {
+  local how=off at="" link
+  if update_ready >/dev/null; then
+    how=ready
+  elif [ -n "${TLONIX_UPDATE_STATE:-}" ] || { have systemctl && systemctl is-enabled -q tlonix-update.timer 2>/dev/null; }; then
+    case "$(state_of result)" in ok) how=current ;; failed) how=failed ;; *) how=waiting ;; esac
+  fi
+  # When the version that runs was put in place: its place in the list, not the store's 1970.
+  for link in "${profile%/*}"/system-*-link; do
+    if [ -e "$link" ] && [ "$(readlink -f "$link")" = "$(readlink -f "$current")" ]; then at=$(stat -c %Y "$link"); fi
+  done
+  # (A place made while the clock was wrong has no date worth telling, and the website takes none like it.)
+  jq -n --arg version "$(os_field VERSION_ID)" --arg how "$how" --arg at "$at" \
+    '($at | tonumber? // 0) as $at | {version: $version, update: $how, updatedAt: (if $at > 1735689600 and $at < now + 3600 then ($at | todate) else null end)}'
 }
 
 # Run every hour in a person's session: a notice, once for each trouble. What
@@ -878,6 +993,25 @@ cmd_virgil() {
   tlonix-guide "${say[@]}"
 }
 
+# ── colour ──────────────────────────────────────────────────────────────────
+cmd_colour() {
+  local a answer number
+  for a in "$@"; do is_help "$a" && { help_colour; return 0; }; done
+  [ $# -eq 0 ] || die "colour takes nothing (see: tlonix colour --help)"
+  have busctl || die "this needs the desktop"
+  # KWin's own picker: it answers "(u) 4293443706", the colour as one number.
+  answer=$(busctl --user --timeout=300 call org.kde.KWin /ColorPicker org.kde.kwin.ColorPicker pick 2>/dev/null) || die "nothing was picked"
+  number=${answer##* }
+  [[ $number =~ ^[0-9]+$ ]] || die "nothing was picked"
+  answer=$(printf '#%06x' $((number & 0xffffff)))
+  echo "$answer"
+  if busctl --user call org.kde.klipper /klipper org.kde.klipper.klipper setClipboardContents s "$answer" >/dev/null 2>&1; then
+    [ -t 1 ] || notify "$answer" "This colour is copied." || true
+  else
+    echo "tlonix: the colour could not be copied" >&2
+  fi
+}
+
 # ── code ────────────────────────────────────────────────────────────────────
 # The helpers looked for, in this order: "command=package", from the list of
 # apps Virgil offers (guide/apps.json, need "coding helper").
@@ -1043,10 +1177,12 @@ cmd_code() {
 
 # include env.sh
 # include git.sh
+# include backup.sh
 # ── shell ───────────────────────────────────────────────────────────────────
 help_shell() {
   cat <<'HELP'
 Usage: tlonix shell [plain | comfort | status]
+       tlonix shell colours [desktop | dark]
 
 In a terminal Tlonix adds a few things to the shell: Ctrl+R searches
 everything you typed, Alt+C and z go to a folder by a few letters, and the
@@ -1056,8 +1192,14 @@ prompt shows the folder, the branch and what is not saved.
   comfort   new terminals have it again
   status    which of the two it is (the default)
 
-It is your own choice, kept in ~/.config/tlonix/plain-shell; nobody else's
-terminal changes. One terminal only: TLONIX_PLAIN=1 bash
+  colours desktop   terminals are light while the desktop is light, and dark
+                    while it is dark, also the ones that are open
+  colours dark      terminals are always dark, as they come
+  colours           which of the two it is
+
+It is your own choice, kept in ~/.config/tlonix/plain-shell and
+~/.config/tlonixrc; nobody else's terminal changes, and a settings file you
+wrote for your terminal stays in charge. One terminal only: TLONIX_PLAIN=1 bash
 HELP
 }
 
@@ -1076,18 +1218,32 @@ cmd_shell() {
     status)
       if [ -e "$mark" ]; then echo "plain"; else echo "comfort"; fi
       ;;
+    colours | colors)
+      case "${2:-}" in
+        "" | desktop | dark) ;;
+        *) die "shell colours: desktop or dark" ;;
+      esac
+      have tlonix-colours || die "tlonix-colours is not here: the Tlonix look is not installed (tlonix.look.enable)"
+      if [ -z "${2:-}" ]; then tlonix-colours terminal; return; fi
+      tlonix-colours terminal "$2" >/dev/null || die "the choice could not be written"
+      if [ "$2" = desktop ]; then
+        echo "Terminals are light and dark with the desktop from now on. (Back: tlonix shell colours dark)"
+      else
+        echo "Terminals are always dark from now on. (Back: tlonix shell colours desktop)"
+      fi
+      ;;
     *)
       if is_help "$1"; then help_shell; return 0; fi
-      die "shell: plain, comfort or status"
+      die "shell: plain, comfort, status or colours"
       ;;
   esac
 }
 
 # ── doctor ──────────────────────────────────────────────────────────────────
 fails=0
-doctor_json=no
+doctor_form=text # text, json, or report (a file: only what was found, no advice)
 found() { # found <ok|warn|fail> <text>
-  if [ "$doctor_json" = yes ]; then
+  if [ "$doctor_form" = json ]; then
     jq -cn --arg is "$1" --arg says "$2" '{is: $is, says: $says}'
   elif [ "$1" = fail ]; then
     printf '  FAIL  %s\n' "$2"
@@ -1191,8 +1347,8 @@ doctor_graphics() {
       [ "$kind" = none ] || wanted=$kind
     fi
   done
-  # (With --json only what was found, not the advice.)
-  [ -n "$wanted" ] && [ "$doctor_json" = no ] || return 0
+  # (With --json and --report only what was found, not the advice.)
+  [ -n "$wanted" ] && [ "$doctor_form" = text ] || return 0
   if [ "$nvidia" -gt 0 ] && [ "$others" -gt 0 ]; then
     echo "        This computer has two graphics chips. Tlonix does not set NVIDIA's driver up"
     echo "        for that yet; NixOS can, with hardware.nvidia.prime."
@@ -1211,6 +1367,7 @@ doctor_graphics() {
 LINES
 }
 
+# include hardware.sh
 # For whoever builds. What is not here is not mentioned, and only a thing that
 # was switched on or chosen can be a warning.
 doctor_builders() {
@@ -1268,12 +1425,16 @@ cmd_doctor() {
   local a
   for a in "$@"; do is_help "$a" && { help_doctor; return 0; }; done
   if [ "$*" = --json ]; then
-    doctor_json=yes
+    doctor_form=json
     local code=0
     doctor_checks | jq -s '{checks: ., failed: (map(select(.is == "fail")) | length)}' || code=1
     return $code
   fi
-  [ $# -eq 0 ] || die "doctor takes no arguments (see: tlonix doctor --help)"
+  if [ "${1:-}" = --report ] && [ $# -le 2 ]; then
+    doctor_report "${2:-}"
+    return 0
+  fi
+  [ $# -eq 0 ] || die "doctor takes --json or --report (see: tlonix doctor --help)"
   echo "tlonix doctor"
   if ! doctor_checks; then
     echo "$fails check(s) failed."
@@ -1379,6 +1540,10 @@ doctor_checks() {
   fi
 
   doctor_builders
+  doctor_backup
+
+  [ "$doctor_form" = json ] || echo "This computer:"
+  doctor_computer
 
   [ "$fails" -eq 0 ]
 }
@@ -1403,16 +1568,19 @@ main() {
     generations) cmd_generations "$@" ;;
     world | worlds) cmd_world "$@" ;;
     virgil | guide) cmd_virgil "$@" ;;
+    colour | color) cmd_colour "$@" ;;
     new) cmd_new "$@" ;;
     env) cmd_env "$@" ;;
     git) cmd_git "$@" ;;
+    backup) cmd_backup "$@" ;;
     code) cmd_code "$@" ;;
-    settings | programs | keys | playing | ask | explain | agents | mcp)
+    settings | programs | keys | playing | ask | explain | agents | mcp | account | setup | web)
       if is_help "${1:-}"; then "help_$command"; else agents "$command" "$@"; fi
       ;;
     shell) cmd_shell "$@" ;;
     doctor) cmd_doctor "$@" ;;
     _notice) cmd_notice "$@" ;; # (run by tlonix-update-notice.timer)
+    __report) report_json ;;
     __names) cmd_names "$@" ;;
     help)
       if [ $# -eq 0 ]; then
@@ -1425,11 +1593,13 @@ main() {
           generations) help_generations ;;
           world) help_world ;;
           virgil | guide) help_virgil ;;
+          colour | color) help_colour ;;
           new) help_new ;;
           env) help_env ;;
           git) help_git ;;
+          backup) help_backup ;;
           code) help_code ;;
-          settings | programs | keys | playing | ask | explain | agents | mcp) "help_$1" ;;
+          settings | programs | keys | playing | ask | explain | agents | mcp | account | setup | web) "help_$1" ;;
           shell) help_shell ;;
           doctor) help_doctor ;;
           help) help_help ;;

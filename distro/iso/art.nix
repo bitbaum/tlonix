@@ -40,11 +40,12 @@ runCommand "tlonix-image-art"
     magick -size 1920x1080 xc:'#0b0d12' PNG24:$out/start-menu.png
     magick -size 800x600 xc:'#eef2f7' PNG24:$out/start-menu-bios.png
 
-    # The menu. GRUB names a typeface by what is written inside the file, so
+    # The menu: room for its eight lines from 768 pixels of height on, under
+    # the logo. GRUB names a typeface by what is written inside the file, so
     # the names are read back from the files and put into the theme.
     menu=$out/start-menu
     mkdir -p $menu
-    magick $out/lockup.png -background '#0b0d12' -flatten -resize 300x PNG24:$menu/logo.png
+    magick $out/lockup.png -background '#0b0d12' -flatten -resize 260x PNG24:$menu/logo.png
     grub-mkfont --size 26 --output $menu/choices.pf2 $text
     grub-mkfont --size 20 --output $menu/notes.pf2 $text
     # GRUB's own letters, of even width, for the lines it writes itself
@@ -66,24 +67,24 @@ runCommand "tlonix-image-art"
     message-color: "#a4a4ae"
 
     + image {
-      left = 50%-150
-      top = 8%
-      width = 300
+      left = 50%-130
+      top = 7%
+      width = 260
       height = $(magick identify -format %h $menu/logo.png)
       file = "logo.png"
     }
 
     + boot_menu {
-      left = 50%-380
-      top = 62%
-      width = 760
-      height = 30%
+      left = 50%-400
+      top = 51%
+      width = 800
+      height = 40%
       item_font = "$choices"
       item_color = "#a4a4ae"
       selected_item_color = "#e8c07a"
-      item_height = 30
+      item_height = 34
       item_padding = 0
-      item_spacing = 6
+      item_spacing = 4
       icon_width = 0
       icon_height = 0
       item_icon_space = 0

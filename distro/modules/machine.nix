@@ -30,8 +30,8 @@ in
   options.tlonix = {
     containers.enable = lib.mkOption {
       type = lib.types.bool;
-      default = asked.containers or (lib.any (p: lib.elem p [ "docker" "podman" ]) (asked.packages or [ ]));
-      defaultText = lib.literalExpression "true once Docker or Podman was installed through Virgil";
+      default = asked.containers or false;
+      defaultText = lib.literalExpression "false, until Docker or Podman was installed through Virgil (app-needs.nix)";
       description = ''
         Containers, without giving any program the whole computer. They are
         run by Podman, as the person who starts them; `docker` and `docker
@@ -47,7 +47,7 @@ in
     boards.enable = lib.mkOption {
       type = lib.types.bool;
       default = asked.boards or false;
-      defaultText = lib.literalExpression "false";
+      defaultText = lib.literalExpression "false, until PlatformIO was installed through Virgil (app-needs.nix)";
       description = ''
         Tools for small boards (Arduino, ESP32, Raspberry Pi Pico, STM32):
         arduino-cli, PlatformIO, esptool, picotool, probe-rs, OpenOCD, stlink
@@ -83,6 +83,20 @@ in
         `"unfree"`. It is downloaded from download.nvidia.com. Laptops with two graphics
         chips need NixOS's `hardware.nvidia.prime` as well; Tlonix does not
         set that up yet.
+      '';
+    };
+
+    firmware.enable = lib.mkOption {
+      type = lib.types.bool;
+      default = asked.firmware or false;
+      defaultText = lib.literalExpression "false";
+      description = ''
+        Update the firmware of this computer and of what is plugged into it
+        (fwupd), when you ask: `fwupdmgr refresh` gets the list of what there
+        is, `fwupdmgr get-updates` shows what is offered, `fwupdmgr update`
+        asks before each one. Nothing is fetched or offered by itself: NixOS's
+        daily look for the list is taken out. It asks fwupd.org, the Linux
+        Vendor Firmware Service, where the makers put their updates.
       '';
     };
 
@@ -142,6 +156,8 @@ in
           pkgs.openocd
           pkgs.stlink
         ];
+        # PlatformIO tells its maker how it is used unless it is told not to.
+        environment.sessionVariables.PLATFORMIO_SETTING_ENABLE_TELEMETRY = lib.mkDefault "no";
         # Their probes belong to the person at the screen. (Not stlink's own
         # rules, which give them to everybody; these two name the same ones.)
         services.udev.packages = [
@@ -179,6 +195,29 @@ in
           config.hardware.graphics.package
         ]
         ++ config.hardware.graphics.extraPackages;
+      })
+
+      (lib.mkIf cfg.firmware.enable {
+        # (890: before the look's "off", which is 900; after a line of yours.)
+        services.fwupd.enable = lib.mkOverride 890 true;
+        systemd.timers.fwupd-refresh.wantedBy = lib.mkForce [ ];
+        # With fwupd, Plasma would bring its app store too, whose helper looks
+        # for updates by itself after every login.
+        environment.plasma6.excludePackages = lib.mkIf (!config.services.flatpak.enable) [
+          pkgs.kdePackages.discover
+        ];
+      })
+
+      (lib.mkIf cfg.look.enable {
+        # Sound is moved on time also while the processor is busy: PipeWire may
+        # ask for precedence. (NixOS's other desktops have this on, Plasma's not.)
+        security.rtkit.enable = lib.mkDefault true;
+        # Films are decoded by an Intel chip, where there is one, and not by
+        # the processor. The free build; the full one (intel-media-driver, which
+        # also encodes more) wins over it when you add it yourself.
+        hardware.graphics.extraPackages = lib.mkIf pkgs.stdenv.hostPlatform.isx86_64 [
+          (lib.lowPrio pkgs.intel-media-driver-free)
+        ];
       })
 
       (lib.mkIf cfg.ai.local.gpu {

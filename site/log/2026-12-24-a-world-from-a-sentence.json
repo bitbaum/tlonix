@@ -1,0 +1,47 @@
+{
+  "id": "a-world-from-a-sentence",
+  "at": "2026-12-24T15:30:00Z",
+  "works": true,
+  "words": {
+    "en": {
+      "title": "A new World from one sentence",
+      "body": [
+        "<p>Describe a place to Virgil, and he makes it a World for your desktop. We asked for a small tram stop in the rain, at the edge of a wheat field, waiting for a tram that never comes. Four minutes later there was a lit shelter, a red suitcase on the bench, and rails running off to where nothing is coming.</p>",
+        "<p>He draws each draft at dusk, at noon, at night and in snow, looks at it, and improves it. You see the drafts in his window. Your desktop changes only when you want it to, and undo brings back the World before.</p>",
+        "<p>A new World is drawn first in a closed box, without the network and without your graphics card, and timed beside the heaviest of ours. One that costs much more is refused. It needs a strong model online, and not every place succeeds at the first attempt.</p>"
+      ]
+    },
+    "de": {
+      "title": "Eine neue Welt aus einem Satz",
+      "body": [
+        "<p>Beschreiben Sie Virgil einen Ort, und er macht daraus eine Welt für Ihren Desktop. Wir baten um eine kleine Tramhaltestelle im Regen, am Rand eines Weizenfelds, die auf ein Tram wartet, das nie kommt. Vier Minuten später standen da ein beleuchtetes Wartehäuschen, ein roter Koffer auf der Bank und Schienen, auf denen nichts kommt.</p>",
+        "<p>Er zeichnet jeden Entwurf in der Dämmerung, am Mittag, in der Nacht und im Schnee, schaut ihn an und verbessert ihn. Sie sehen die Entwürfe in seinem Fenster. Ihr Desktop ändert sich nur, wenn Sie es wollen, und Rückgängig holt die vorige Welt zurück.</p>",
+        "<p>Eine neue Welt wird zuerst in einer geschlossenen Kiste gezeichnet, ohne Netz und ohne Ihre Grafikkarte, und neben der schwersten von unseren gemessen. Kostet sie viel mehr, wird sie abgelehnt. Es braucht ein starkes Modell online, und nicht jeder Ort gelingt beim ersten Versuch.</p>"
+      ]
+    },
+    "es": {
+      "title": "Un mundo nuevo con una frase",
+      "body": [
+        "<p>Describe un lugar a Virgil y él lo convierte en un mundo para tu escritorio. Le pedimos una pequeña parada de tranvía bajo la lluvia, al borde de un trigal, esperando un tranvía que nunca llega. Cuatro minutos después había una marquesina iluminada, una maleta roja en el banco y unas vías por las que no viene nada.</p>",
+        "<p>Dibuja cada borrador al anochecer, a mediodía, de noche y con nieve, lo mira y lo mejora. Tú ves los borradores en su ventana. Tu escritorio cambia solo cuando tú quieres, y deshacer trae de vuelta el mundo anterior.</p>",
+        "<p>Un mundo nuevo se dibuja primero en una caja cerrada, sin red y sin tu tarjeta gráfica, y se mide junto al más pesado de los nuestros. Si cuesta mucho más, se rechaza. Hace falta un modelo potente en línea, y no todos los lugares salen bien al primer intento.</p>"
+      ]
+    },
+    "fr": {
+      "title": "Un nouveau monde en une phrase",
+      "body": [
+        "<p>Décrivez un lieu à Virgil, et il en fait un monde pour votre bureau. Nous avons demandé un petit arrêt de tram sous la pluie, au bord d'un champ de blé, qui attend un tram qui ne vient jamais. Quatre minutes plus tard, il y avait un abri éclairé, une valise rouge sur le banc et des rails sur lesquels rien n'arrive.</p>",
+        "<p>Il dessine chaque ébauche au crépuscule, à midi, la nuit et sous la neige, la regarde et l'améliore. Vous voyez les ébauches dans sa fenêtre. Votre bureau ne change que si vous le voulez, et annuler ramène le monde précédent.</p>",
+        "<p>Un nouveau monde est d'abord dessiné dans une boîte fermée, sans réseau et sans votre carte graphique, et mesuré à côté du plus lourd des nôtres. S'il coûte beaucoup plus, il est refusé. Il faut un modèle puissant en ligne, et tous les lieux ne réussissent pas du premier coup.</p>"
+      ]
+    },
+    "pt-BR": {
+      "title": "Um mundo novo com uma frase",
+      "body": [
+        "<p>Descreva um lugar ao Virgil, e ele faz dele um mundo para a sua área de trabalho. Pedimos um pequeno ponto de bonde na chuva, à beira de um trigal, à espera de um bonde que nunca vem. Quatro minutos depois havia um abrigo iluminado, uma mala vermelha no banco e trilhos por onde nada chega.</p>",
+        "<p>Ele desenha cada rascunho ao anoitecer, ao meio-dia, à noite e com neve, olha e melhora. Você vê os rascunhos na janela dele. Sua área de trabalho só muda quando você quer, e desfazer traz de volta o mundo anterior.</p>",
+        "<p>Um mundo novo é desenhado primeiro em uma caixa fechada, sem rede e sem a sua placa de vídeo, e medido ao lado do mais pesado dos nossos. Se custar muito mais, é recusado. É preciso um modelo potente on-line, e nem todo lugar dá certo na primeira tentativa.</p>"
+      ]
+    }
+  }
+}

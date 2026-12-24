@@ -81,13 +81,20 @@ tlonix() {
 case ${TERM:-dumb} in dumb | linux) return 0 ;; esac
 
 case ":$PATH:" in *":@out@/bin:"*) ;; *) PATH="$PATH:@out@/bin" ;; esac
+# The colours are the terminal's own, so they can be read by day and by night.
+# In the terminals Tlonix brings, colour 179 is the desktop's accent; in others
+# it is a pale gold, lost on a light ground, and their yellow (3) is safer.
+case $TERM:${TERM_PROGRAM:-} in xterm-kitty:* | xterm-ghostty:* | alacritty:* | *:WezTerm) __tlonix_accent=179 ;; *) __tlonix_accent=3 ;; esac
+
 eval "$(@fzf@ --bash)"
-export FZF_DEFAULT_OPTS="${FZF_DEFAULT_OPTS:---height=40% --layout=reverse --border=rounded --color=bg+:#1b1b22,fg+:#f2efe8,hl:#e8c07a,hl+:#e8c07a,pointer:#e8c07a,prompt:#e8c07a,border:#33333d,info:#8a8a96}"
+# (Numbers, 8 is the grey: a project may bring an older fzf, which knows no names.)
+export FZF_DEFAULT_OPTS="${FZF_DEFAULT_OPTS:---height=40% --layout=reverse --border=rounded --color=16,fg:-1,bg:-1,gutter:8:dim,fg+:-1:bold,bg+:-1,hl:$__tlonix_accent,hl+:$__tlonix_accent:bold,pointer:$__tlonix_accent,prompt:$__tlonix_accent,marker:$__tlonix_accent,spinner:$__tlonix_accent,border:8,info:8,header:8}"
 
 eval "$(@zoxide@ init bash)"
 
 # The prompt: yours if you have one (~/.config/starship.toml), else Tlonix's.
 if [ -z "${STARSHIP_CONFIG:-}" ] && [ ! -e "${XDG_CONFIG_HOME:-$HOME/.config}/starship.toml" ]; then
-  export STARSHIP_CONFIG=@out@/share/tlonix/starship.toml
+  export STARSHIP_CONFIG=@out@/share/tlonix/starship-$__tlonix_accent.toml
 fi
+unset __tlonix_accent
 eval "$(@starship@ init bash)"

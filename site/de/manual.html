@@ -147,6 +147,7 @@ home.packages = with pkgs; [
       <tr data-tlonix-key="files"><th scope="row"><kbd>Meta</kbd> <kbd>Shift</kbd> <kbd>F</kbd></th><td>deine Dateien</td></tr>
       <tr data-tlonix-key="settings"><th scope="row"><kbd>Meta</kbd> <kbd>Shift</kbd> <kbd>S</kbd></th><td>die Einstellungen</td></tr>
       <tr data-tlonix-key="world"><th scope="row"><kbd>Meta</kbd> <kbd>Shift</kbd> <kbd>W</kbd></th><td>eine andere Welt</td></tr>
+      <tr data-tlonix-key="colour"><th scope="row"><kbd>Meta</kbd> <kbd>Shift</kbd> <kbd>C</kbd></th><td>eine Farbe auf dem Bildschirm aufnehmen und kopieren</td></tr>
       <tr data-tlonix-key="tiles"><th scope="row"><kbd>Meta</kbd> <kbd>Alt</kbd> <kbd>T</kbd></th><td>Kacheln an und aus: Fenster finden ihren Platz selbst</td></tr>
       <tr data-tlonix-key="fullScreen"><th scope="row"><kbd>Meta</kbd> <kbd>Alt</kbd> <kbd>M</kbd></th><td>Vollbild, und zurück</td></tr>
       <tr data-tlonix-key="pin"><th scope="row"><kbd>Meta</kbd> <kbd>Alt</kbd> <kbd>O</kbd></th><td>das Fenster bleibt im Vordergrund und auf jeder Arbeitsfläche; dieselben Tasten beenden das</td></tr>
@@ -270,7 +271,7 @@ home.packages = with pkgs; [
 
 <section id="ledger" data-index="Verzeichnis" aria-labelledby="ledger-title">
   <h2 id="ledger-title"><span class="n">08</span>Das Netzwerkverzeichnis</h2>
-  <p class="lead">Es gibt kein Konto. Unser eigener Code stellt von sich aus zwei Arten von Anfragen: das Wetter und stündlich die Suche nach Updates. Was sonst noch über das Netzwerk geht, soweit wir es gefunden haben, ist hier aufgeführt, getrennt danach, ob du darum gebeten hast. Die Liste ist noch nicht vollständig, und ein Test, der den tatsächlichen Verkehr mitschneidet, ist geplant.</p>
+  <p class="lead">Ein Konto braucht es nicht. Unser eigener Code stellt von sich aus zwei Arten von Anfragen: das Wetter und stündlich die Suche nach Updates. Was sonst noch über das Netzwerk geht, soweit wir es gefunden haben, ist hier aufgeführt, getrennt danach, ob du darum gebeten hast. Die Liste ist noch nicht vollständig, und ein Test, der den tatsächlichen Verkehr mitschneidet, ist geplant.</p>
   <h3>Von selbst</h3>
   <div class="apps-wrap">
     <table class="ledger">
@@ -281,7 +282,7 @@ home.packages = with pkgs; [
         <tr><th scope="row">Zeitsynchronisation (systemd-timesyncd)</th><td><code>*.nixos.pool.ntp.org</code></td><td>eine Zeitanfrage</td><td>regelmässig; ein NixOS-Standard</td></tr>
         <tr><th scope="row">Firmware updates (fwupd) &amp; geoclue2</th><td>off by default in Tlonix 0.1</td><td>nothing sent unless you explicitly enable them in your flake</td><td>disabled by default</td></tr>
         <tr><th scope="row">Updates</th><td><code>github.com</code>, <code>cache.nixos.org</code>, <code>registry.npmjs.org</code></td><td>eine Anfrage nach den neuesten Versionen von NixOS und Tlonix; dann <code>cache.nixos.org</code> für die geänderten Pakete</td><td>stündlich, wenn du es nicht ausschaltest; nicht über eine getaktete Verbindung und nicht im Akkubetrieb</td></tr>
-        <tr><th scope="row">Der eigene Code des Systems</th><td>der Wetterdienst, die Updates und die Feeds oben, sonst nirgendwohin</td><td>keine Telemetrie, kein Konto</td><td>siehe die erste Zeile</td></tr>
+        <tr><th scope="row">Der eigene Code des Systems</th><td>der Wetterdienst, die Updates und die Feeds oben, sonst nirgendwohin</td><td>keine Telemetrie, und es braucht kein Konto</td><td>siehe die erste Zeile</td></tr>
       </tbody>
     </table>
   </div>
@@ -298,6 +299,9 @@ home.packages = with pkgs; [
         <tr><th scope="row">Die KI-Apps</th><td>ihre eigenen Hersteller</td><td>wenn du sie benutzt; sie senden, was du eintippst, wie auf jedem System</td></tr>
         <tr><th scope="row">Virgil, für Modelle</th><td>Ollamas Bibliothek, für ein Modell auf diesem Computer; die öffentliche Preisliste von OpenRouter; das Unternehmen, dessen Key du eingegeben hast</td><td>wenn du Get drückst; wenn du den Vergleich öffnest; wenn der Key geprüft wird und wenn Virgil damit denkt</td></tr>
         <tr><th scope="row">Virgil, für Musik</th><td>Radio Browser, ein freies Verzeichnis von Radiosendern, und der gefundene Sender</td><td>wenn du ihn um Musik bittest, die es in Klangy nicht gibt</td></tr>
+        <tr><th scope="row">Dein Konto auf dieser Website, wenn du den Computer damit verknüpfst</th><td><code>tlonix.com</code></td><td>einmal pro Stunde, solange du angemeldet bist: die Version von Tlonix, wie es um die Updates steht und seit wann sie läuft; und deine Einrichtung, verschlüsselt, wenn du sie dort aufbewahrst</td></tr>
+        <tr><th scope="row">Deine Seite auf dieser Website, wenn du es am Computer erlaubst</th><td><code>tlonix.com</code></td><td>dass er an ist und welche von ein paar Dingen du erlaubt hast; und was aus dem wurde, worum du auf deiner Seite gebeten hast</td><td>jede halbe Minute, solange du angemeldet bist, nur nach <code>tlonix account steer on</code></td></tr>
+        <tr><th scope="row">Eine Website, die du zur App machst</th><td>die Adresse, die du angibst</td><td>eine Anfrage nach ihrer Seite und ihrem Bild, und nichts über dich; wie jede Website sieht sie deine Internetadresse</td><td>einmal, wenn du <code>tlonix web add</code> eingibst; danach nur, wenn du sie öffnest</td></tr>
         <tr><th scope="row">Drucken</th><td>das Netzwerk um den Computer herum, dann der gewählte Drucker</td><td>nur nach deinem Ja zu Virgil: wenn du Drucker suchst und wenn du druckst</td></tr>
         <tr><th scope="row">Flatpak, Discover (standardmässig aus)</th><td>Flathub</td><td>wenn du dort stöberst oder installierst</td></tr>
       </tbody>
