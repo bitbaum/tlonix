@@ -83,7 +83,7 @@ in
         greeter(touch)
         touch.succeed("grep -qsx E:ID_INPUT_TOUCHSCREEN=1 /run/udev/data/c13:*")
         touch.wait_until_succeeds("pgrep -u sddm -f '[p]lasma-keyboard'", timeout=60)
-        touch.succeed("tr '\\0' '\\n' < /proc/$(pgrep -f '[s]ddm-greeter' | tail -1)/environ | grep -x LANG=de_DE.UTF-8")
+        touch.succeed("tr '\\0' '\\n' < /proc/$(pgrep -u sddm -f '[s]ddm-greeter' | tail -1)/environ | grep -x LANG=de_DE.UTF-8")
         # A finger on the line for the password; the picture shows the keys.
         finger(touch, 270, 666)
         touch.sleep(8)
