@@ -204,7 +204,9 @@ test("the model is told the catalogue and gets exactly these tools (a new one is
 });
 
 test("the MCP server speaks the protocol and offers exactly the catalogue tools", { timeout: 20_000 }, async () => {
-  const child = spawn(process.execPath, [new URL("../server/mcp.mjs", import.meta.url).pathname], { stdio: ["pipe", "pipe", "inherit"], env: { ...process.env, TLONIX_GUIDE_SOCKET: "/nonexistent", TLONIX_GUIDE_TOKEN: "x" } });
+  const tokenFile = join(mkdtempSync(join(tmpdir(), "guide-token-")), "token");
+  writeFileSync(tokenFile, "x\n");
+  const child = spawn(process.execPath, [new URL("../server/mcp.mjs", import.meta.url).pathname], { stdio: ["pipe", "pipe", "inherit"], env: { ...process.env, TLONIX_GUIDE_SOCKET: "/nonexistent", TLONIX_GUIDE_TOKEN_FILE: tokenFile } });
   let said = "";
   const answers = () => said.split("\n").slice(0, -1).filter(Boolean);
   // Three answers are due; how soon depends on how busy the computer is.
