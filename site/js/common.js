@@ -117,7 +117,7 @@ const PLAYER = `<div class="player mini" data-player data-fc-avoid hidden>
     <nav class="nav" aria-label="${esc(t("Sections"))}">${MENU.map((g, i) => `<button type="button" class="nav-g" data-open="${i}" aria-expanded="false" aria-controls="menu">${esc(g.name)}</button>`).join("")}</nav>
     <span data-account-slot></span>
     <span class="top-links"><a href="${REPO}" rel="noopener">${esc(t("GitHub"))}</a><a href="log.xml" type="application/atom+xml">${esc(t("Feed"))}</a></span>
-    <details class="top-lang"><summary aria-label="${esc(t("Language"))}">${esc((LOC || "en").toUpperCase())}</summary></details>
+    <details class="top-lang"><summary aria-label="${esc(t("Language"))}">${esc((LOC || "en").slice(0, 2).toUpperCase())}</summary></details>
     <button type="button" class="menu-btn" aria-expanded="false" aria-controls="menu"><span class="bars" aria-hidden="true"><i></i><i></i></span><span class="menu-label">${esc(t("Menu"))}</span></button>
   </div>
   <nav class="menu" id="menu" aria-label="${esc(t("All pages"))}" hidden><div class="wrap mm">${groups}</div></nav>
@@ -138,6 +138,7 @@ const PLAYER = `<div class="player mini" data-player data-fc-avoid hidden>
       <span>${esc(t("Drawings and the night sky: made by this page, in your browser. Desktop stills: rendered by the wallpaper's own preview tool."))}</span>
       <details class="foot-music"><summary><span>${t("Music: {count} recordings, free to share", { count: "<span data-music-count>34</span>" })}</span></summary><ul data-music-credits></ul><p>${t("Details in {file}.", { file: '<a href="audio/CREDITS.txt">audio/CREDITS.txt</a>' })}</p></details>
       <span>${t("{privacy}: reading this site stores nothing about you.", { privacy: `<a href="privacy.html">${esc(t("Privacy"))}</a>` })}</span>
+      <span><a href="glossary.html">${esc(t("Glossary"))}</a></span>
       <span class="quiet">${esc(t("Privacy is necessary for an open society in the electronic age."))}</span>
       <span class="quiet">height 0 · 2009-01-03 18:15:05 UTC</span>
     </div>

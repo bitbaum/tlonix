@@ -1,4 +1,5 @@
-@import "@bitbaum/chatkit/styles/chat.css";
+/* The full sheet: the model button and the sheet it opens are not in styles/chat.css. */
+@import "@bitbaum/chatkit/styles.css";
 @import "@bitbaum/accountkit/styles.css";
 @import "@bitbaum/adminkit/styles.css";
 @import "@bitbaum/chartkit/styles.css";
@@ -168,25 +169,30 @@
 html {
   -webkit-text-size-adjust: 100%;
 }
+/* One focus ring for everything of ours. It weighs nothing, so a package's own rule wins. */
+:where(.tx :is(a, button, input, select, textarea, summary, [tabindex]):focus-visible) {
+  outline: 2px solid var(--color-accent-text);
+  outline-offset: 2px;
+}
 body {
   margin: 0;
   background: transparent;
 }
 
 /* --------------------------------------------------------------- the Ask panel */
+/* One row, and what gives way in it is decided here: first the page's label,
+   then the model's name. The guide's name, New and Close are always whole. The
+   two groups are no boxes of their own, or each would give way as one. */
 .tx-ask-bar {
   display: flex;
   flex: 1;
   min-width: 0;
   align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
+  gap: 0.35rem;
 }
-.tx-ask-brand {
-  display: inline-flex;
-  min-width: 0;
-  align-items: center;
-  gap: 0.5rem;
+.tx-ask-brand,
+.tx-ask-actions {
+  display: contents;
 }
 .tx-ask-dot {
   flex: 0 0 auto;
@@ -197,7 +203,10 @@ body {
   box-shadow: 0 0 12px color-mix(in srgb, var(--color-accent) 70%, transparent);
 }
 .tx-ask-name {
-  min-width: 0;
+  flex: none;
+  /* A long name a visitor gave: what the dot, the smallest model button, New and Close leave. */
+  max-width: calc(100vw - 14rem);
+  margin-inline: 0.15rem;
   overflow: hidden;
   color: var(--color-text);
   font-family: var(--font-serif);
@@ -208,25 +217,24 @@ body {
   white-space: nowrap;
 }
 .tx-ask-ctx {
-  flex: 0 0 auto;
+  flex: 0 1000 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   padding: 0.16rem 0.5rem;
   border: 1px solid var(--color-line-strong);
   border-radius: var(--radius-pill);
   color: var(--color-text-muted);
   font-family: var(--font-mono);
-  font-size: 0.7rem;
+  font-size: 0.75rem;
   letter-spacing: 0.04em;
   line-height: 1.2;
-}
-.tx-ask-actions {
-  display: inline-flex;
-  flex: 0 0 auto;
-  align-items: center;
-  gap: 0.35rem;
 }
 .tx-ask-btn,
 .tx-ask-close {
   display: inline-flex;
+  flex: none;
   align-items: center;
   justify-content: center;
   min-height: 1.9rem;
@@ -234,16 +242,47 @@ body {
   color: var(--color-text-muted);
   font: inherit;
   font-size: 0.82rem;
+  text-decoration: none;
   cursor: pointer;
 }
 .tx-ask-btn:hover,
 .tx-ask-close:hover {
   color: var(--color-text);
 }
-.tx-ask-btn:focus-visible,
-.tx-ask-close:focus-visible {
-  outline: 2px solid var(--color-accent-text);
-  outline-offset: 2px;
+@media (any-pointer: coarse) {
+  .tx-ask-btn,
+  .tx-ask-close {
+    min-height: 2.75rem;
+  }
+}
+.tx-ask .ck-screen-footnote a {
+  color: var(--color-text-muted);
+}
+/* Where the first questions are taller than the room, their beginning stays in reach. */
+.tx-ask .ck-screen-body > .ck-starters {
+  justify-content: safe center;
+}
+/* A phone: the starters already say which page is being read. */
+@media (max-width: 26rem) {
+  .tx-ask-ctx {
+    display: none;
+  }
+}
+/* A phone on its side, or one with the keyboard up: the height goes to the words. */
+@media (max-height: 26rem) {
+  .tx-ask .ck-screen-footnote {
+    display: none;
+  }
+  .tx-ask .ck-screen-header {
+    padding-bottom: 0.25rem;
+  }
+  .tx-ask .ck-screen-header-row {
+    min-height: 2.75rem;
+    padding-block: 0.125rem;
+  }
+  .tx-ask .ck-screen-dock {
+    padding-top: 0.5rem;
+  }
 }
 
 /* --------------------------------------------------------------- a page that says one thing */
@@ -277,12 +316,16 @@ body {
 }
 .tx-notice-actions {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  /* Side by side where both fit on one line each, else one under the other. */
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr));
   gap: 0.75rem;
   margin: 0;
 }
 .tx-notice-actions > :only-child {
   grid-column: 1 / -1;
+}
+.tx-notice-actions > form {
+  display: contents;
 }
 .tx-button {
   display: inline-flex;
@@ -305,10 +348,6 @@ body {
   background: var(--color-accent);
   color: var(--color-on-accent);
   font-weight: 500;
-}
-.tx-button:focus-visible {
-  outline: 2px solid var(--color-accent-text);
-  outline-offset: 2px;
 }
 
 /* --------------------------------------------------------------- the portal: sign-in and /me */
@@ -335,7 +374,12 @@ body {
   margin-inline: auto;
   padding: var(--space-page);
 }
+/* As big as a finger, and no taller on the page than the word. */
 .tx-notice-mark a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  margin-block: -0.675rem;
   color: inherit;
   text-decoration: none;
 }
@@ -381,6 +425,11 @@ body {
 .tx-me-head h1 {
   margin: 0;
 }
+/* The name and the address: a long one breaks, it does not widen the page. */
+.tx-me-head > :last-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
 .tx-avatar {
   display: inline-grid;
   flex: none;
@@ -419,7 +468,10 @@ body {
   border-bottom: 1px solid var(--color-line);
 }
 .tx-saved a {
+  flex: 1;
+  align-content: center;
   min-width: 0;
+  min-height: 2.75rem;
   color: var(--color-text);
   text-decoration: none;
 }
@@ -452,9 +504,6 @@ body.tx:has(.tx-account-embed) {
   display: flex;
   flex-direction: column;
   gap: 0.45rem;
-  margin: 0.25rem auto 0.75rem;
-  width: min(var(--measure), 100%);
-  padding: 0 1rem;
 }
 .tx-screen-card {
   display: flex;
@@ -502,12 +551,17 @@ body.tx:has(.tx-account-embed) {
   border-color: var(--color-accent);
   color: var(--color-accent-text);
 }
+/* The first of the row's buttons: it takes the free room before it. */
 .tx-ask-model-chip {
+  flex: 0 1 auto;
+  min-width: 2.75rem;
   max-width: 11.5rem;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  margin-inline-start: auto;
+  color: var(--color-text);
+  font-family: inherit;
   font-size: 0.78rem;
+  letter-spacing: normal;
+  text-transform: none;
 }
 
 .tx-btn {
@@ -559,6 +613,13 @@ body.tx:has(.tx-account-embed) {
   backdrop-filter: blur(14px);
   border-bottom: 1px solid rgba(var(--fg-rgb), 0.08);
 }
+/* Past the common widths the bar keeps to the site's page (--page, 78rem), and
+   its two ends do not drift to the far edges. */
+@media (min-width: 1921px) {
+  .tx-app-bar {
+    padding-inline: calc((100% - 78rem) / 2);
+  }
+}
 .tx-app-mark {
   font-family: var(--font-serif);
   font-style: italic;
@@ -582,6 +643,12 @@ body.tx:has(.tx-account-embed) {
   min-height: 2.75rem;
   display: inline-flex;
   align-items: center;
+}
+@media (any-pointer: coarse) {
+  .tx-app-site a {
+    justify-content: center;
+    min-width: 2.75rem;
+  }
 }
 .tx-app-site a:hover,
 .tx-app-signin:hover {
@@ -616,7 +683,7 @@ body.tx:has(.tx-account-embed) {
   gap: 0.2rem;
   color: var(--ink-5);
   text-decoration: none;
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   letter-spacing: 0.01em;
   border-radius: var(--radius-small);
   -webkit-tap-highlight-color: transparent;
@@ -784,12 +851,6 @@ body.tx:has(.tx-account-embed) {
   transform: translateX(1.125rem);
   background: var(--on-accent);
 }
-.tx-option input:focus-visible,
-.tx-switch input:focus-visible,
-.tx-row-input:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-}
 .tx-row {
   grid-template-columns: minmax(6rem, auto) 1fr;
   cursor: text;
@@ -871,6 +932,61 @@ body.tx:has(.tx-account-embed) {
 .tx-card > .acct-panel,
 .tx-card > [class^="acct-"] {
   padding: 0.875rem;
+}
+/* A jump to a group, or a field coming into view, stops clear of the bar. */
+html:has(.tx-app) {
+  scroll-padding-top: calc(4rem + env(safe-area-inset-top));
+}
+@media (max-width: 30rem) {
+  /* The account's sections are cards already: on a phone no card around them. */
+  .tx-card:has(> .acct-auth-stack) {
+    border: 0;
+    border-radius: 0;
+    background: none;
+  }
+  .tx-card > .acct-auth-stack {
+    padding: 0;
+  }
+  .acct-auth-stack > .acct-auth-section {
+    padding: 0.875rem;
+    background: var(--surface-2);
+  }
+  /* Remove is the small thing in the row, the title the large one. */
+  .tx-saved .tx-button-quiet {
+    padding-inline: 0.625rem;
+    font-size: 0.875rem;
+  }
+}
+@media (max-width: 759.98px) {
+  html:has(.tx-app) {
+    scroll-padding-bottom: calc(4.5rem + env(safe-area-inset-bottom));
+  }
+}
+/* Something is being typed and the keyboard makes the page this short: the bar
+   would ride on it. Put away, the bar is back, though the field keeps the focus. */
+@media (max-width: 759.98px) and (max-height: 36rem) {
+  .tx-app:has(:is(input:not([type="radio"], [type="checkbox"]), textarea, select):focus)
+    .tx-app-tabs {
+    display: none;
+  }
+}
+/* A short screen, a phone on its side: the bars scroll away with the page. */
+@media (max-height: 30rem) {
+  html:has(.tx-app) {
+    scroll-padding-block: 0.75rem;
+  }
+  .tx-app-bar {
+    position: static;
+  }
+}
+@media (max-height: 30rem) and (max-width: 759.98px) {
+  .tx-app-tabs {
+    position: static;
+    order: 1;
+  }
+  .tx-app-main {
+    padding-bottom: 1.25rem;
+  }
 }
 @media (min-width: 760px) {
   .tx-app-site {

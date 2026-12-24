@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState, useSyncExternalStore } from "react";
+import { useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { Group } from "@/components/portal/shell";
 import {
   DEFAULT_MACHINE_PREFS,
@@ -86,22 +86,25 @@ export function MachineMaker({
 }) {
   const chosen = useSyncExternalStore(subscribe, stored, nothingStored);
   const prefs = chosen ?? initial ?? DEFAULT_MACHINE_PREFS;
-  const [copied, setCopied] = useState(false);
+  const [copied, setCopied] = useState<"no" | "yes" | "refused">("no");
+  const lines = useRef<HTMLPreElement>(null);
   const [kept, setKept] = useState<"idle" | "busy" | "saved" | "failed">("idle");
   const snippet = useMemo(() => renderFlakeSnippet(prefs), [prefs]);
 
   function patch(change: Partial<MachinePrefs>) {
     choose({ ...prefs, ...change });
     setKept("idle");
-    setCopied(false);
+    setCopied("no");
   }
 
   async function copy() {
     try {
       await navigator.clipboard.writeText(snippet);
-      setCopied(true);
+      setCopied("yes");
     } catch {
-      setCopied(false);
+      // An app's built-in browser may refuse: the lines are left selected.
+      if (lines.current) window.getSelection()?.selectAllChildren(lines.current);
+      setCopied("refused");
     }
   }
 
@@ -187,7 +190,7 @@ export function MachineMaker({
       </Group>
 
       <Group title="Your lines">
-        <pre className="tx-lines" data-testid="machine-lines">
+        <pre className="tx-lines" data-testid="machine-lines" ref={lines}>
           <code>{snippet}</code>
         </pre>
         <p className="tx-card-note">
@@ -196,7 +199,7 @@ export function MachineMaker({
         </p>
         <div className="tx-card-actions">
           <button type="button" className="tx-btn primary" onClick={copy}>
-            {copied ? "Copied" : "Copy"}
+            {copied === "yes" ? "Copied" : "Copy"}
           </button>
           {signedIn ? (
             <button type="button" className="tx-btn" onClick={keep} disabled={kept === "busy"}>
@@ -208,6 +211,11 @@ export function MachineMaker({
             </button>
           ) : null}
         </div>
+        {copied === "refused" ? (
+          <p className="tx-error" role="alert">
+            This browser did not allow the copy. The lines are selected: copy them by hand.
+          </p>
+        ) : null}
         {kept === "failed" ? (
           <p className="tx-error" role="alert">
             That was not kept. Nothing changed; try again.
