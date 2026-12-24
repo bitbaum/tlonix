@@ -100,6 +100,7 @@ LUA
 check "WezTerm too, and it watches the file" [ "$(weztermConf=$weztermConf lua "$HOME/wezterm.lua")" = "$(printf '#fbfaf7\t#8c5f1a\t8\t8\t%s/wezterm.lua' "$ours")" ]
 check "Ghostty is told where the colours are" says "$("$ghostty/bin/ghostty" -e true)" "--config-file=?$ours/ghostty.conf -e true"
 check "Ghostty's file is the day's" grep -qx 'palette = 179=#8c5f1a' "$ours/ghostty.conf"
+check "and so when the desktop starts it over D-Bus" grep -qx "Exec=$ghostty/bin/ghostty --initial-window=false" "$ghostty/share/dbus-1/services/com.mitchellh.ghostty.service"
 scheme TlonixNight
 check "the desktop goes dark: so do they" says "$(tlonix-colours)" "terminals: night"
 check "and Konsole's file is gone again" gone "$HOME/.local/share/konsole/Tlonix.colorscheme"
@@ -129,7 +130,32 @@ for s in TlonixDay TlonixNight; do
 done
 check "a person's own Ghostty settings are not talked over" silent "$("$ghostty/bin/ghostty")" "--config-file"
 check "none of their files was touched" [ "$before" = "$(find "$HOME/.config/kitty" "$HOME/.config/ghostty" "$HOME/.local/share/konsole" -type f -exec sha256sum {} +)" ]
+printf '[General]\nDescription=Gr\374n\n' >"$HOME/.local/share/konsole/Tlonix.colorscheme" # not UTF-8
+check "one in an old alphabet stops nothing" tlonix-colours
 rm "$HOME/.config/kitty/kitty.conf"
+
+# ── when it goes wrong ──────────────────────────────────────────────────────
+# A choice made by hand also wakes the path unit: several write at once.
+several() {
+  local p all=()
+  for i in 1 2 3 4 5 6; do
+    if [ $((i % 2)) = 0 ]; then scheme TlonixDay; else scheme TlonixNight; fi
+    tlonix-colours >/dev/null 2>>"$HOME/several" & all+=($!)
+  done
+  for p in "${all[@]}"; do wait "$p" || return 1; done
+  [ ! -s "$HOME/several" ]
+}
+check "several at once do not trip over each other" several
+chmod 400 "$HOME/.config/tlonixrc"; chmod 500 "$HOME/.config"
+said=$(tlonix-colours terminal dark 2>&1)
+check "a choice that cannot be written is an error" [ $? = 1 ]
+check "said in a line" [ "$(wc -l <<<"$said")" -le 2 ]
+check "and without the program's insides" silent "$said" Traceback
+chmod 700 "$HOME/.config"; chmod 600 "$HOME/.config/tlonixrc"
+# On a full disk kwriteconfig6 writes nothing and reports success.
+printf '#!/bin/sh\n' >"$HOME/bin/kwriteconfig6" && chmod +x "$HOME/bin/kwriteconfig6"
+said=$(TLONIX_TERMINAL=$colours PATH=$HOME/bin:$PATH python3 "$look/libexec/tlonix-colours.py" terminal dark 2>&1)
+check "nor is one a full disk swallowed taken for done" says "$said" "was not kept"
 
 # ── a window that is open while it changes, drawn without a graphics card ───
 Xvfb :7 -screen 0 300x200x24 -nolisten tcp >/dev/null 2>&1 &

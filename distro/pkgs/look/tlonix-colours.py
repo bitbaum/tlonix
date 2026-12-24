@@ -20,6 +20,7 @@ It runs at login and whenever the desktop's colours change (a systemd path
 unit looks at kdeglobals and tlonixrc), and then ends.
 """
 import colorsys
+import fcntl
 import json
 import os
 import signal
@@ -67,7 +68,7 @@ def readable(colour, palette):
 
 
 def read(file, group, key):
-    r = subprocess.run(["kreadconfig6", "--file", file, "--group", group, "--key", key], capture_output=True, text=True)
+    r = subprocess.run(["kreadconfig6", "--file", file, "--group", group, "--key", key], capture_output=True, encoding="utf-8", errors="replace")
     return r.stdout.strip()
 
 
@@ -106,7 +107,7 @@ def put(path, text):
 
 def konsole(text, comes_with):
     try:
-        with open(KONSOLE, encoding="utf-8") as f:
+        with open(KONSOLE, encoding="utf-8", errors="replace") as f:
             if not f.read().startswith(MARK):
                 return  # somebody's own of the same name
     except FileNotFoundError:
@@ -183,13 +184,13 @@ def write():
     for name, comment in (("kitty.conf", "# "), ("ghostty.conf", "# "), ("alacritty.toml", "# "), ("wezterm.lua", "-- ")):
         if put(os.path.join(OUT, name), comment + MARK[2:] + filled(hue, name, accent)):
             changed.add(name)
-    konsole(filled(hue, "Tlonix.colorscheme", accent), filled("night", "Tlonix.colorscheme", palettes["night"]["accent"]))
     # Alacritty and WezTerm look at the file themselves.
     if "kitty.conf" in changed:
         tell("kitty", signal.SIGUSR1)
     if "ghostty.conf" in changed:
         tell("ghostty", signal.SIGUSR2)
     look_again()
+    konsole(filled(hue, "Tlonix.colorscheme", accent), filled("night", "Tlonix.colorscheme", palettes["night"]["accent"]))
     print(f"terminals: {hue}, accent {accent}" + ("" if changed else " (as before)"))
 
 
@@ -237,11 +238,17 @@ def main(args):
         return 0
     if len(args) == 2 and args[0] == "terminal" and args[1] in ("desktop", "dark"):
         subprocess.run(["kwriteconfig6", "--file", "tlonixrc", "--group", "Terminal", "--key", "Colours", args[1]], check=True)
+        if choice() != args[1]:  # (on a full disk it writes nothing and says nothing)
+            sys.exit("tlonix-colours: the choice was not kept; is the disk full?")
         args = []
     if args:
         asked = args[0] in ("-h", "--help")
         print(__doc__.strip(), file=sys.stdout if asked else sys.stderr)
         return 0 if asked else 2
+    # One at a time: a choice made by hand also wakes the path unit.
+    os.makedirs(OUT, exist_ok=True)
+    alone = os.open(OUT, os.O_RDONLY)
+    fcntl.flock(alone, fcntl.LOCK_EX)
     # An accent is written in two steps, and systemd does not look while this
     # runs: if a file is another one by the end, once more.
     for _ in range(5):
@@ -253,4 +260,7 @@ def main(args):
 
 
 if __name__ == "__main__":
-    sys.exit(main(sys.argv[1:]))
+    try:
+        sys.exit(main(sys.argv[1:]))
+    except (OSError, subprocess.CalledProcessError) as e:  # a full disk, a home that cannot be written
+        sys.exit(f"tlonix-colours: {e}")

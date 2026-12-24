@@ -368,7 +368,8 @@ The look, unless `tlonix.look.enable = false`:
   opened, and it has no place for the accent. After a change kitty's text is
   back at the size in its settings. zellij, the prompt and fzf take the
   terminal's colours, so they change with it. Every colour is checked at
-  4.5:1 against its ground when Tlonix is built (`distro/pkgs/look/terminal.json`).
+  4.5:1 against its ground when Tlonix is built (`distro/pkgs/look/terminal.json`),
+  except the night's black, which is a ground itself.
   A terminal's settings file of your own wins and is never written to;
   Ghostty, Alacritty and WezTerm then take nothing of ours.
 - **Everything else, in the same colours.** Programs of KDE and Qt, and those

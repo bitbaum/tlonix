@@ -83,11 +83,12 @@ case ${TERM:-dumb} in dumb | linux) return 0 ;; esac
 case ":$PATH:" in *":@out@/bin:"*) ;; *) PATH="$PATH:@out@/bin" ;; esac
 # The colours are the terminal's own, so they can be read by day and by night.
 # In the terminals Tlonix brings, colour 179 is the desktop's accent; in others
-# it is a pale gold, lost on a light ground, and their yellow is safer.
-case $TERM:${TERM_PROGRAM:-} in xterm-kitty:* | xterm-ghostty:* | alacritty:* | *:WezTerm) __tlonix_accent=179 ;; *) __tlonix_accent=yellow ;; esac
+# it is a pale gold, lost on a light ground, and their yellow (3) is safer.
+case $TERM:${TERM_PROGRAM:-} in xterm-kitty:* | xterm-ghostty:* | alacritty:* | *:WezTerm) __tlonix_accent=179 ;; *) __tlonix_accent=3 ;; esac
 
 eval "$(@fzf@ --bash)"
-export FZF_DEFAULT_OPTS="${FZF_DEFAULT_OPTS:---height=40% --layout=reverse --border=rounded --color=16,fg:-1,bg:-1,gutter:bright-black,fg+:-1:bold,bg+:-1,hl:$__tlonix_accent,hl+:$__tlonix_accent:bold,pointer:$__tlonix_accent,prompt:$__tlonix_accent,marker:$__tlonix_accent,spinner:$__tlonix_accent,border:bright-black,info:bright-black,header:bright-black}"
+# (Numbers, 8 is the grey: a project may bring an older fzf, which knows no names.)
+export FZF_DEFAULT_OPTS="${FZF_DEFAULT_OPTS:---height=40% --layout=reverse --border=rounded --color=16,fg:-1,bg:-1,gutter:8:dim,fg+:-1:bold,bg+:-1,hl:$__tlonix_accent,hl+:$__tlonix_accent:bold,pointer:$__tlonix_accent,prompt:$__tlonix_accent,marker:$__tlonix_accent,spinner:$__tlonix_accent,border:8,info:8,header:8}"
 
 eval "$(@zoxide@ init bash)"
 

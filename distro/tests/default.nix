@@ -1173,6 +1173,7 @@ in
     assert lib.elem "%E/kdeglobals" unit.pathConfig.PathChanged;
     assert lib.elem "%E/tlonixrc" unit.pathConfig.PathChanged;
     assert lib.elem "graphical-session.target" plain.systemd.user.services.tlonix-colours.wantedBy;
+    assert lib.elem "graphical-session.target" plain.systemd.user.services.tlonix-colours.after;
     # Plasma's own part: GTK's colours are written from the desktop's, and Qt 5
     # programs ask Plasma, as Qt 6 ones do.
     assert has plain "kde-gtk-config" != null && has plain "breeze-gtk" != null;
@@ -1204,7 +1205,12 @@ in
           konsole = has plain "tlonix-konsole";
           ghostty = pkgs.callPackage ../pkgs/ghostty {
             inherit (packages.look) colours;
-            ghostty = pkgs.writeShellScriptBin "ghostty" ''echo "$@"'';
+            ghostty = pkgs.runCommand "ghostty" { meta.mainProgram = "ghostty"; } ''
+              mkdir -p $out/bin $out/share/dbus-1/services
+              printf '#!${pkgs.runtimeShell}\necho "$@"\n' > $out/bin/ghostty
+              chmod +x $out/bin/ghostty
+              echo "Exec=$out/bin/ghostty --initial-window=false" > $out/share/dbus-1/services/com.mitchellh.ghostty.service
+            '';
           };
         }
       )

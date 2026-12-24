@@ -1249,6 +1249,7 @@ in
         systemd.user.services.tlonix-colours = {
           description = "The terminals in the desktop's colours";
           wantedBy = [ "graphical-session.target" ];
+          after = [ "graphical-session.target" ]; # the login does not wait for it
           # A slider in System Settings writes many times in a second.
           startLimitIntervalSec = 0;
           serviceConfig = {
