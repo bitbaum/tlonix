@@ -103,8 +103,8 @@ things a person does with the machine. Each level answers `--help`.
 
 | Command | What it does |
 | --- | --- |
-| `tlonix status` | this machine: whether it is Tlonix, the generation that runs, the NixOS version, the machine's flake and what its `flake.lock` pins, and the World each desktop shows |
-| `tlonix update` | updates the flake's inputs and switches to the new system; prints both commands first and asks before it runs them (`--yes` answers for you) |
+| `tlonix status` | this machine: whether it is Tlonix, the generation that runs, the NixOS version, the machine's flake and what its `flake.lock` pins, how the automatic updates are going, and the World each desktop shows |
+| `tlonix update` | gets the newest versions now, through the same service as the hourly look, says what changed and asks before using them (`--yes` answers for you). With `tlonix.updates.enable = false` it runs the two commands by hand, printed first |
 | `tlonix rollback` | switches back to the system before, the same way (`--yes` answers for you) |
 | `tlonix generations` | the earlier systems, and which one runs |
 | `tlonix world list` | the Worlds, and which one each desktop shows |
@@ -112,7 +112,7 @@ things a person does with the machine. Each level answers `--help`.
 | `tlonix virgil` | opens Virgil, the guide (also Meta+Space) |
 | `tlonix code [helper]` | starts your coding helper (Claude Code, Codex, OpenCode, Gemini, Aider, Goose: the first that is installed, or the one in `TLONIX_CODE`) in the folder you are in; `--list` shows which are here |
 | `tlonix shell plain` | new terminals have nothing added (`comfort` gives it back); your own choice, nobody else's |
-| `tlonix doctor` | basic checks of this machine, each with ok, warn or FAIL |
+| `tlonix doctor` | basic checks of this machine, each with ok, warn or FAIL: among them the updates, room on `/boot`, and the graphics card with the line for a better driver |
 | `tlonix help [command]` | the help, or the help of one command |
 | `tlonix --version` | the version |
 
@@ -201,6 +201,10 @@ only.
 | `tlonix.printing.enable` | `false` | Print over the network, with no driver for current printers. (On a USB cable: add `services.ipp-usb.enable = true;`, with which the computer also announces its name to the network.) Off until a yes, because finding a printer asks the local network (see the ledger). Virgil asks when you say "print"; the yes is `"printing": true` in `tlonix.json`. |
 | `tlonix.ai.local.enable` | `false` | Runs Ollama with `tlonix.ai.local.model`, for Virgil's wishes in your own words. The model is downloaded once, when the system switches. The system's own way, for everyone on the computer; one person gets a model for themselves on Virgil's Models page, without a password (see "How Virgil thinks"). |
 | `tlonix.ai.local.model` | a 1.5B-parameter model that can call tools | For wishes neither a setting nor a mood catches. How well and how fast it does: "How Virgil thinks". About a gigabyte on disk. It stays loaded while the computer is on mains power, and ten minutes after the last wish on battery. |
+| `tlonix.containers.enable` | `false` | Containers without root: Podman, also as `docker`, with `docker compose` and distrobox. No service runs as root for it and nobody joins a group. On by itself once Docker or Podman is installed through Virgil. |
+| `tlonix.boards.enable` | `false` | Tools for Arduino, ESP32, Pico and STM32 boards, and their probes without root. A board's serial port on a USB cable works without it. |
+| `tlonix.graphics.nvidia` | `null` | NVIDIA's own driver: `"current"` (GTX 16, RTX 20 and newer) or `"older"` (GTX 750, 900, 10). `tlonix doctor` says which, and the line that accepts its licence. `null`: the free driver. |
+| `tlonix.ai.local.gpu` | `true` with `tlonix.graphics.nvidia` | The local model uses the graphics card, through Vulkan. Also for AMD and Intel cards, when you say so. |
 | `tlonix.updates.enable` | `true` | Keeps the machine current by itself: every hour the flake's inputs are updated and, if anything changed, the machine is built in the background and used from the next start (or at once, with "Use it now" in Virgil). Skips a metered connection and a laptop on battery. `false` leaves updating to you. |
 | `tlonix.updates.flake` | `"/etc/nixos"` | The folder with the machine's `flake.nix`. Updated and built as its owner; in a git repository the new `flake.lock` is committed. |
 | `tlonix.updates.configuration` | `"tlonix"` | The name after `#` in `nixos-rebuild switch --flake .#<name>`. |
@@ -430,12 +434,25 @@ The look, unless `tlonix.look.enable = false`:
   person working: Virgil says once that an update is ready and what is in it,
   with "Use it now" (`tlonix-update-apply.service`, which anyone at the
   machine may start through polkit; it switches to what the next start would
-  use anyway) and "At next restart". A failed build changes nothing; every
-  earlier version stays in the boot menu. It waits while the connection is
+  use anyway) and "At next restart". A failed build changes nothing.
+  It waits while the connection is
   metered or the laptop is on battery. When a metered connection has held
   them for a day, Virgil says so once and offers "Get them now"
   (`tlonix-update-now.service`). `journalctl -u tlonix-update` says
   what it did.
+- **An update that does not go on says so.** `tlonix status` and `tlonix
+  doctor` give the reason in plain words. A notice says it once: a failure
+  after a day, waiting after three.
+- **A new version that does not start goes back by itself**, with
+  systemd-boot: after three starts that did not get as far as the login, the
+  start menu takes the one before, and a notice says so. Switching the
+  computer off three times at the passphrase counts as well. GRUB does not
+  count; there you choose the earlier entry yourself.
+- **Earlier versions are swept once a week** (NixOS's `nix-gc`). The one that
+  runs, the newest three and everything younger than two weeks stay.
+  `nix.gc.automatic = false;` leaves the sweeping to you.
+- **A fingerprint reader** unlocks the locked screen, once a finger is added
+  in System Settings. The login and `sudo` still ask for the password.
 - **The `stable` channel.** The template follows the branch `stable`, which
   only moves to a commit of `main` after the distro checks (the desktop in a
   virtual machine among them) passed on it. A machine that wants every
@@ -618,7 +635,10 @@ Keeping the machine current, unless `tlonix.updates.enable = false`:
 
 | Who | Calls | When | Sends | Off switch |
 | --- | --- | --- | --- | --- |
-| Updates (`tlonix-update.service`) | `github.com` / `api.github.com` (the newest commit of NixOS and of Tlonix), then `cache.nixos.org` and, for Claude Code if you installed it, `downloads.claude.ai` (the packages that changed) | Every hour, on mains power and an unmetered connection | Which commits and packages it asks for. Nothing about you or the machine beyond what any download shows. | `tlonix.updates.enable = false` |
+| Updates (`tlonix-update.service`) | `github.com` / `api.github.com` (the newest commit of NixOS and of Tlonix), then `cache.nixos.org` `registry.npmjs.org` (the parts of Virgil, when he changed), with `tlonix.graphics.nvidia` `download.nvidia.com` (the driver) and, for Claude Code if you installed it, `downloads.claude.ai` (the packages that changed) | Every hour, on mains power and an unmetered connection | Which commits and packages it asks for. Nothing about you or the machine beyond what any download shows. | `tlonix.updates.enable = false` |
+
+Containers, after a yes (`tlonix.containers.enable`, off by default): Podman
+fetches the images you name, from `docker.io` when you name no other place.
 
 Klangy, when you play something:
 
@@ -676,8 +696,9 @@ Tlonix does not make anybody root by another name.
   user can make Nix run anything as root, so being one is the same as being
   root; a desktop does not need it.
 - It does not switch Docker on. Membership of the `docker` group is also the
-  same as being root (a container can be given the whole disk), so that
-  choice is left to you.
+  same as being root (a container can be given the whole disk).
+  `tlonix.containers.enable` gives the same commands without that: containers
+  run as the person who starts them.
 
 ## The sky: what is computed and how close it is
 
@@ -958,8 +979,12 @@ image's files, the module or the template change, and every night.
   For Virgil the same: the local model and a provider are exercised against
   stand-ins in his own tests (`guide/test`), not for real, and a system
   change (build, password, switch) is not run in a test machine.
-- **The boot menu** is NixOS's own and is not part of our tests (the test
-  machines start without one).
+- **The boot menu** is NixOS's own. The `updates` test starts with
+  systemd-boot; the other test machines start without a menu, and GRUB is
+  not tried.
+- **NVIDIA's driver was never tried on a card.** The checks show that the
+  system can be put together with it (`machine`), not that a screen lights
+  up. Laptops with two graphics chips are not set up.
 - **One graphics card measured**, an integrated one, and neither processor
   use nor battery life on it (see "What it costs"). The stepping down to
   fewer pixels and a slower pace is tried on that card and, in the `desks`

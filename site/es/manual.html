@@ -279,7 +279,7 @@ home.packages = with pkgs; [
         <tr><th scope="row"><span data-brand></span> Sky</th><td><code>api.open-meteo.com</code></td><td>latitude and longitude rounded to one decimal (about 11 km), and the four values it asks for: temperature, weather code, cloud cover, wind</td><td>cada 15 minutos mientras el escritorio muestra el cielo en vivo</td></tr>
         <tr><th scope="row">Sincronización horaria (systemd-timesyncd)</th><td><code>*.nixos.pool.ntp.org</code></td><td>una petición de hora</td><td>periódicamente; un valor por defecto de NixOS</td></tr>
         <tr><th scope="row">Firmware updates (fwupd) &amp; geoclue2</th><td>off by default in Tlonix 0.1</td><td>nothing sent unless you explicitly enable them in your flake</td><td>disabled by default</td></tr>
-        <tr><th scope="row">Actualizaciones</th><td><code>github.com</code>, <code>cache.nixos.org</code></td><td>una petición de las versiones más nuevas de NixOS y Tlonix; después <code>cache.nixos.org</code> para los paquetes que cambiaron</td><td>cada hora, salvo que lo desactives; no con una conexión de uso medido ni con batería</td></tr>
+        <tr><th scope="row">Actualizaciones</th><td><code>github.com</code>, <code>cache.nixos.org</code>, <code>registry.npmjs.org</code></td><td>una petición de las versiones más nuevas de NixOS y Tlonix; después <code>cache.nixos.org</code> para los paquetes que cambiaron</td><td>cada hora, salvo que lo desactives; no con una conexión de uso medido ni con batería</td></tr>
         <tr><th scope="row">El propio código del sistema</th><td>el servicio del tiempo y las actualizaciones de arriba, y ningún otro sitio</td><td>sin telemetría, sin cuenta</td><td>ver la primera fila</td></tr>
       </tbody>
     </table>
