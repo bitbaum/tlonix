@@ -165,6 +165,21 @@ in
   };
 
   # Nobody has a password here, so a locked screen would only be in the way.
+  # The installer is dark by day too, and so is its title bar, as Virgil's is
+  # (distro/modules/tlonix.nix).
+  tlonix.desktop.settings.kwinrulesrc = {
+    General = {
+      count = 2;
+      rules = "tlonix-virgil,tlonix-installer";
+    };
+    tlonix-installer = {
+      Description = "The installer: a dark title bar";
+      wmclass = "calamares";
+      wmclassmatch = 2; # a part of it
+      decocolor = "TlonixNight";
+      decocolorrule = 2;
+    };
+  };
   tlonix.desktop.settings.kscreenlockerrc.Daemon = {
     Autolock = false;
     LockOnResume = false;
