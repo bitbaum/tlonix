@@ -647,6 +647,9 @@ Open-Meteo reports rain it is wet.
   if they ever name different Worlds.
 - **In the wallpaper's settings** you choose "Today's World", one World for
   good, or "No World": the sky alone.
+- **Worlds made on this computer** (ask Virgil: "make me a lighthouse on a
+  frozen sea") stand in the wallpaper's settings beside ours. They can be
+  chosen, and are never the World of the day.
 - **The emblem is the door.** The small turning figure in a quiet corner of
   the desktop answers the pointer (its rings turn a quarter further, slowly,
   and a faint gold comes up behind it), and a click on it goes to the next

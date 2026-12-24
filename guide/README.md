@@ -102,6 +102,15 @@ is the same as Meta+Alt+Space.
   book or buy is something the code cannot see: there he is told to stop and
   say what is ready. The window shows what he sees, with a Stop. Needs Firefox
   and a graphics device; without them he says so.
+- **A World from a sentence**: "make me a lighthouse on a frozen sea".
+  `server/model/world.md` tells the model how it is done; `server/maker.mjs`
+  checks the shader against the Worlds' own rules (`distro/worlds/tools`),
+  compiles it, and draws it at dusk, noon, night and in snow with the
+  wallpaper's own sky (`shell/draw.qml`). That happens in software, in a
+  bubblewrap box without network, files or graphics card, for a minute at most,
+  and is timed beside our heaviest World: what costs more is refused. The
+  person sees every draft, and the desktop changes only with the preview, which
+  Undo takes back. They are kept in `~/.local/share/tlonix-guide/worlds`.
 - **OrangeCat and Loki**: one sign-in in the person's browser
   (`server/account.mjs`: OAuth with PKCE, the answer comes to 127.0.0.1, the
   refresh token stays in the keyring). What can be done there the products say
