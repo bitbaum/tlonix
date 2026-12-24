@@ -26,10 +26,10 @@ const here = dirname(fileURLToPath(import.meta.url));
 export const SPEECH = JSON.parse(readFileSync(join(here, "../speech.json"), "utf8"));
 const EARS = join(here, "ears.py");
 const REST = 5 * 60_000; // a model nobody speaks to is put away
-const SPARE = 2e9; // what a download always leaves free on the disk
+export const SPARE = 2e9; // what a download always leaves free on the disk
 
-const fail = (message, status = 500) => Object.assign(new Error(message), { status });
-const gb = (n) => (n >= 1e9 ? `${(n / 1e9).toFixed(1)} GB` : `${Math.round(n / 1e6)} MB`);
+export const fail = (message, status = 500) => Object.assign(new Error(message), { status });
+export const gb = (n) => (n >= 1e9 ? `${(n / 1e9).toFixed(1)} GB` : `${Math.round(n / 1e6)} MB`);
 const run = (cmd, args, timeout = 0) =>
   new Promise((resolve, reject) => execFile(cmd, args, { timeout, maxBuffer: 1 << 20 }, (e, out, err) => (e ? reject(new Error(String(err || e.message).trim().split("\n").pop())) : resolve(String(out)))));
 
@@ -42,14 +42,18 @@ export async function machine(dir) {
   return { free: fs.bavail * fs.bsize, memory: totalmem(), metered: await metered };
 }
 
-/** The engine as Nix has it: python, sherpa-onnx, numpy; fetched, never built. */
+/**
+ * An engine as Nix has it, fetched and never built. Speech is three parts
+ * (python, sherpa-onnx, numpy); thinking is one (Ollama, think.mjs).
+ */
 export class Engine {
-  constructor({ paths = "", dir }) {
+  constructor({ paths = "", dir, parts = 3 }) {
     this.paths = paths.split(":").filter(Boolean);
     this.dir = dir;
+    this.parts = [...Array(parts).keys()];
   }
   get possible() {
-    return this.paths.length === 3;
+    return this.paths.length === this.parts.length;
   }
   // The links hold it: an engine from before a system update works on until
   // the next one is here.
@@ -57,15 +61,15 @@ export class Engine {
     return join(this.dir, n ? `engine-${n + 1}` : "engine");
   }
   get here() {
-    return [0, 1, 2].every((n) => existsSync(this.at(n)));
+    return this.parts.every((n) => existsSync(this.at(n)));
   }
   async fetch() {
-    if (!this.possible) throw fail("This copy of Virgil cannot fetch the speech engine. Online speech works.");
+    if (!this.possible) throw fail("This copy of Virgil cannot fetch what runs a model here. Online works.");
     await mkdir(this.dir, { recursive: true });
     await run("nix-store", ["--realise", ...this.paths, "--add-root", this.at(0), "--max-jobs", "0"], 30 * 60_000);
   }
   async remove() {
-    for (const n of [0, 1, 2]) await rm(this.at(n), { force: true });
+    for (const n of this.parts) await rm(this.at(n), { force: true });
   }
   command() {
     const site = (n) => {

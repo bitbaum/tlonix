@@ -19,6 +19,7 @@
   git,
   ffmpeg-headless,
   whisper-cpp,
+  ollama,
   kdePackages,
   wireplumber,
   pipewire,
@@ -43,6 +44,7 @@ let
       ../shell
       ../ui
       ../scripts
+      ../models.json
       ../speech.json
       ../tsconfig.json
     ];
@@ -61,6 +63,9 @@ let
     python3.pkgs.sherpa-onnx
     python3.pkgs.numpy
   ];
+
+  # What runs a model on this computer, in the same way: named, not depended on.
+  thinkEngine = builtins.unsafeDiscardStringContext ollama.outPath;
 
   python = python3.withPackages (ps: [
     ps.pyqt6
@@ -110,7 +115,7 @@ buildNpmPackage {
   version = "0.1.0";
   inherit src nodejs;
 
-  npmDepsHash = "sha256-caHd/WpZLOUndmeyBIi92mwWy9+wsRa0Lt87UD0Ws6s=";
+  npmDepsHash = "sha256-QssNw5L/EtX+EooMkQeh37XFG/mId8W12h+VtF3qbjY=";
 
   nativeBuildInputs = [ makeWrapper ];
 
@@ -134,12 +139,24 @@ buildNpmPackage {
       --add-flags $out/lib/node_modules/tlonix-guide/server/main.mjs \
       --set-default TLONIX_GUIDE_SHELL ${lib.getExe shell} \
       --set-default TLONIX_GUIDE_SPEECH_ENGINE ${speechEngine} \
+      --set-default TLONIX_GUIDE_THINK_ENGINE ${thinkEngine} \
       --set-default TLONIX_GUIDE_UI $out/lib/node_modules/tlonix-guide/dist \
       --prefix PATH : /run/current-system/sw/bin \
       --suffix PATH : ${lib.makeBinPath runtime}
   '';
 
-  passthru = { inherit shell speechEngine; };
+  # What is installed is less than what is in the folder (package.json, files).
+  # The tests see the folder; this starts what is installed. Without a running
+  # guide it says so, after every one of its files was read.
+  doInstallCheck = true;
+  installCheckPhase = ''
+    runHook preInstallCheck
+    XDG_RUNTIME_DIR=$TMPDIR HOME=$TMPDIR $out/bin/tlonix-guide toggle 2>&1 | tee said || true
+    grep -q "The guide is not running" said
+    runHook postInstallCheck
+  '';
+
+  passthru = { inherit shell speechEngine thinkEngine; };
 
   meta = {
     description = "Virgil, the Tlonix guide: change the computer by saying or touching what you want";

@@ -35,6 +35,7 @@
 //                          the person can pick a model in the window, speech.mjs)
 //   TLONIX_GUIDE_VOICE_LANGUAGE  the language spoken: "en", "de" … or "auto"
 //   TLONIX_GUIDE_SPEECH_ENGINE  python:sherpa-onnx:numpy, store paths fetched when a model is picked
+//   TLONIX_GUIDE_THINK_ENGINE  ollama's store path, fetched when a model for this computer is picked
 //   TLONIX_GUIDE_SCREEN    0: the model may never look at the screen (default: on request)
 
 import { EventEmitter } from "node:events";
@@ -55,7 +56,7 @@ import { detectOpenAiEnv } from "./model/openai-compat.mjs";
 import { makeProvider } from "./model/provider.mjs";
 import { systemStatus } from "./inspect.mjs";
 import { appOffer, heldOffer, offerSource, speechOffer, updateSource } from "./offers.mjs";
-import { isAppName, searchApps, shelves, withChoices } from "./apps.mjs";
+import { choicesUnder, isAppName, searchApps, shelves, withChoices } from "./apps.mjs";
 import { addedWebApps, addStandardApps, addWebApp, openWebApp, removeWebApp } from "./webapps.mjs";
 import { openPage, openScreen } from "./screens.mjs";
 import { applyMood, loadMoods, publicMoods } from "./moods.mjs";
@@ -69,6 +70,8 @@ import { State } from "./state.mjs";
 import { SystemChanges } from "./system.mjs";
 import { facts, inWords, setupOffer, suggest, systemPart } from "./setup.mjs";
 import { Engine, Speech } from "./speech.mjs";
+import { Thinking } from "./think.mjs";
+import { Compare } from "./compare.mjs";
 import { before, Chats } from "./chats.mjs";
 import { makeDoing } from "./doing.mjs";
 import { Radio } from "./radio.mjs";
@@ -215,6 +218,18 @@ async function serve() {
             workDir: join(stateDir, "model"),
           }
         : null;
+  // What a small model on this computer is told, whoever runs it: a short
+  // prompt, and what the matcher knows with the values now, so it needs no
+  // round to read them.
+  const small = {
+    systemPrompt: compactPrompt(catalogue, moods),
+    hint: async (text) => {
+      const sh = match(catalogue.settings, text, { limit: 3, min: 0.5 }).filter((h) => h.setting.level !== "system");
+      const values = {};
+      for (const { setting } of sh) values[setting.id] = await state.read(setting.id).catch(() => null);
+      return hint(sh, matchMoods(moods.list, text, { min: 0.5, limit: 2 }), values);
+    },
+  };
   const base = () => makeProvider(kind, {
     recall,
     model: env.TLONIX_GUIDE_MODEL || undefined,
@@ -225,21 +240,27 @@ async function serve() {
       ? {
           url: env.TLONIX_GUIDE_OLLAMA_URL || "http://127.0.0.1:11434",
           model: env.TLONIX_GUIDE_OLLAMA_MODEL,
-          systemPrompt: compactPrompt(catalogue, moods),
-          // What the matcher knows, with the values now: the small model needs no round to read them.
-          hint: async (text) => {
-            const sh = match(catalogue.settings, text, { limit: 3, min: 0.5 }).filter((h) => h.setting.level !== "system");
-            const values = {};
-            for (const { setting } of sh) values[setting.id] = await state.read(setting.id).catch(() => null);
-            return hint(sh, matchMoods(moods.list, text, { min: 0.5, limit: 2 }), values);
-          },
+          ...small,
         }
       : null,
     claude,
-    canOfferLocal: Boolean(env.TLONIX_GUIDE_SYSTEM_FILE && env.TLONIX_GUIDE_LOCAL_MODEL),
+    canOfferLocal: true, // the window leads to the Models page, which has one for every computer
     log,
   });
+  const thinkDir = join(env.XDG_DATA_HOME || join(homedir(), ".local/share"), "tlonix-guide/thinking");
+  const thinking = new Thinking({ dir: thinkDir, engine: new Engine({ paths: env.TLONIX_GUIDE_THINK_ENGINE, dir: thinkDir, parts: 1 }), events, log });
+  const compare = new Compare();
+  // What "automatic" asks, in order, said in the window (provider.mjs, "auto").
+  const given = [
+    env.TLONIX_GUIDE_OLLAMA_MODEL && { kind: "ollama", model: env.TLONIX_GUIDE_OLLAMA_MODEL },
+    openai?.model && { kind: "openai-compat", model: openai.model },
+    env.TLONIX_GUIDE_MODEL && { kind: "api-key", model: env.TLONIX_GUIDE_MODEL },
+    claude && { kind: "claude-cli", model: "" },
+  ].filter((g) => g && (kind === "auto" || kind === g.kind));
   const provider = await new Chosen({
+    local: thinking,
+    small,
+    given,
     file: join(stateDir, "model.json"),
     base,
     shared: { recall, log, systemPrompt: systemPrompt(catalogue, moods), runTool: (name, args) => runTool(name, args || {}, toolCtx()) },
@@ -442,7 +463,7 @@ async function serve() {
     const pc = await facts({ dir: speech.dir });
     const settings = await system.systemSettings().then((s) => s?.data ?? null, () => null);
     const waiting = [...system.proposals.values()].some((p) => p.kind === "setup");
-    return { machine: inWords(pc), metered: pc.metered, items: suggest(pc, { speech: hears, settings: waiting ? null : settings, thinking: provider.name !== "none" }) };
+    return { machine: inWords(pc), metered: pc.metered, items: suggest(pc, { speech: hears, settings: waiting ? null : settings, think: await thinking.view(), thinking: provider.name !== "none" }) };
   }
   // An update that is ready (tlonix.updates): said once through the desktop's
   // notifications, then offered in the window until used or put off.
@@ -467,15 +488,20 @@ async function serve() {
   setInterval(lookForUpdate, 10 * 60 * 1000).unref();
   setTimeout(lookForUpdate, 60 * 1000).unref();
 
-  // A build that finishes while the window is away says so once, through the
-  // desktop's own notifications: the person asked, and should not have to watch.
+  // A build that finishes while nobody looks at the window says so once, through
+  // the desktop's own notifications, and stays there until it is read: it waits
+  // for the person's yes. An open window that is behind another says so itself
+  // (/api/system/unseen).
   const told = new Set();
   events.on("system", (p) => {
-    if (p.status !== "built" || visible || told.has(p.id)) return;
+    if (p.status === "built" && !visible) tellReady(p);
+  });
+  function tellReady(p) {
+    if (told.has(p.id)) return;
     told.add(p.id);
     const how = env.TLONIX_GUIDE_SHORTCUT || "Meta+Space";
-    call("org.freedesktop.Notifications", "/org/freedesktop/Notifications", "org.freedesktop.Notifications", "Notify", "susssasa{sv}i", ["Virgil", 0, "tlonix-guide", "Ready for your approval", `${p.sentence} Press ${how}.`, [], asVirgil(), 12000]).catch((e) => log(`notification: ${e.message}`));
-  });
+    call("org.freedesktop.Notifications", "/org/freedesktop/Notifications", "org.freedesktop.Notifications", "Notify", "susssasa{sv}i", ["Virgil", 0, "tlonix-guide", "Ready for your approval", `${p.sentence} Press ${how}.`, [], asVirgil(), 0]).catch((e) => log(`notification: ${e.message}`));
+  }
 
   // ── routes ──
   const values = async (ids) => {
@@ -495,7 +521,24 @@ async function serve() {
     return out;
   };
 
+  /** Apps, each with whether this computer has it. */
+  const marked = async (apps) => {
+    const have = new Set([...(await system.installed()), ...(await addedWebApps())]);
+    return apps.map((a) => ({ ...a, installed: have.has(a.attr || a.id) }));
+  };
+
   let turnBusy = false;
+  /** Fetches a model to this computer and has Virgil think with it; told as it goes. */
+  const getModel = (id) =>
+    thinking
+      .fetch(id)
+      .then(async (here) => {
+        while (turnBusy) await new Promise((r) => setTimeout(r, 300)); // an answer is not cut off
+        if (here) await provider.pick(`local:${id}`).then(() => provider.warm());
+        else provider.settle();
+        events.emit("models", provider.view());
+      })
+      .catch((e) => log(`model: ${e.message}`));
   const routes = {
     "GET /api/catalogue": async () => ({
       groups: catalogue.groups,
@@ -506,8 +549,8 @@ async function serve() {
       listenShortcut: env.TLONIX_GUIDE_LISTEN_SHORTCUT ?? "Meta+Alt+Space",
       model: provider.name,
       models: provider.view(),
+      thinking: await thinking.view(),
       playing: radio.status(),
-      canTurnOnLocal: Boolean(env.TLONIX_GUIDE_SYSTEM_FILE && env.TLONIX_GUIDE_LOCAL_MODEL),
       welcome: !(await welcomed()),
     }),
     "GET /api/offers": async () => ({ offers: [...(await update()), ...(await heldBack()), ...(await offers()), ...setupOffer((await setup()).items), ...speechOffer(await speech.view()), ...appOffer(await system.installed())] }),
@@ -529,8 +572,7 @@ async function serve() {
       const installed = [...(await system.installed()), ...(await addedWebApps())];
       const q = (u.searchParams.get("q") || "").slice(0, 80);
       if (!q) return { shelves: shelves(installed) };
-      const have = new Set(installed);
-      return { named: isAppName(q), apps: withChoices(searchApps(q, { limit: 2 })).map((a) => ({ ...a, installed: have.has(a.attr || a.id) })) };
+      return { named: isAppName(q), apps: await marked(withChoices(searchApps(q, { limit: 2 }))) };
     },
     // A web app is added or removed at once: the tap is the yes, and it is one file.
     "POST /api/webapp": async (req) => {
@@ -673,7 +715,16 @@ async function serve() {
         }
         // What this turn changed, from the state itself: whatever tool or mood did it.
         const was = new Map([...state.pending].map(([id, p]) => [id, p.value]));
-        const r = await provider.ask(wish, (ev) => send(ev.type, ev), attachments);
+        const looked = new Map(); // the apps he found, whichever words he looked with
+        const r = await provider.ask(
+          wish,
+          (ev) => {
+            if (ev.type === "tool" && /search_apps$/.test(ev.name))
+              for (const a of withChoices(searchApps(ev.input?.query || "", { category: ev.input?.category || "", limit: 6 }), 6)) looked.set(a.attr || a.id, a);
+            send(ev.type, ev);
+          },
+          attachments,
+        );
         log(`model turn: first token ${r.firstToken ?? "-"} ms, total ${Date.now() - t0} ms`);
         const changes = [...state.pending]
           .filter(([id, p]) => !was.has(id) || was.get(id) !== p.value)
@@ -681,7 +732,7 @@ async function serve() {
         // A mood the model chose is named, as when it is typed.
         const honest = honestReply(r.text || (state.mood && changes.length ? `${state.mood.name}: ${state.mood.say}.` : ""), changes);
         for (const d of honest.dropped) log(`reply corrected (${d.why}): ${d.sentence}`);
-        send("done", { ...r, text: honest.text, corrected: honest.dropped.length });
+        send("done", { ...r, text: honest.text, corrected: honest.dropped.length, ...(looked.size ? { apps: await marked(choicesUnder(honest.text, [...looked.values()])) } : {}) });
         if (r.ok) await remember(honest.text || "Done.");
         if (r.provider) log(`answered by ${r.provider}${r.firstTool != null ? `, first change at ${r.firstTool} ms` : ""}`);
       } catch (e) {
@@ -711,6 +762,28 @@ async function serve() {
       await provider.forgetKey();
       return provider.view();
     },
+    // A model on this computer: fetched, then used at once; told as it goes.
+    "POST /api/thinking/get": async (req) => {
+      getModel(String((await readJson(req)).id));
+      return thinking.view();
+    },
+    "POST /api/thinking/stop": () => {
+      thinking.stop();
+      return thinking.view();
+    },
+    "POST /api/thinking/remove": async (req) => {
+      if (turnBusy) throw new Error("still answering the last one");
+      const id = String((await readJson(req)).id);
+      if (thinking.job) throw new Error("Another one is being fetched. Stop that first.");
+      if (provider.saved.pick === `local:${id}`) await provider.pick("");
+      await thinking.remove(id);
+      provider.settle();
+      events.emit("models", provider.view());
+      return thinking.view();
+    },
+    // What online models cost: OpenRouter's public list, asked for when the
+    // person opens the comparison and at no other time (server/compare.mjs).
+    "GET /api/models/compare": () => compare.list(),
     // Past conversations: on this computer only (server/chats.mjs).
     "GET /api/chats": async () => ({ chats: await chats.list() }),
     "GET /api/chat": async (req, res, u) => ({ chat: await chats.get(u.searchParams.get("id")) }),
@@ -750,7 +823,9 @@ async function serve() {
       }
       const hears = chosen.find((i) => i.id === "speech");
       if (hears) speech.fetch(hears.model).catch((e) => log(`speech: ${e.message}`)); // told as it goes
-      return { speech: Boolean(hears), system: Boolean(part) };
+      const thinks = chosen.find((i) => i.id === "think");
+      if (thinks) getModel(thinks.model);
+      return { speech: Boolean(hears), models: Boolean(thinks), system: Boolean(part) };
     },
     // Printing: the printers' page when this computer may look for them, else the question.
     "POST /api/printing": async () => {
@@ -762,6 +837,11 @@ async function serve() {
       system.build(p.id).catch((e) => log(`build: ${e.message}`));
       return { proposal: p };
     },
+    "POST /api/system/unseen": async (req) => {
+      const p = system.proposals.get(String((await readJson(req)).id));
+      if (p?.status === "built") tellReady(p);
+      return {};
+    },
     "POST /api/system/approve": async (req) => {
       const { id } = await readJson(req);
       system.approve(id).catch((e) => log(`approve: ${e.message}`));
@@ -770,7 +850,7 @@ async function serve() {
     "POST /api/system/cancel": async (req) => system.cancel(String((await readJson(req)).id)),
     "GET /api/events": (req, res) => {
       const send = sse(res);
-      const fns = ["pending", "recent", "system", "values", "looked", "show", "playing", "speech", "said", "listen", "released", "tapped"].map((ev) => {
+      const fns = ["pending", "recent", "system", "values", "looked", "show", "playing", "speech", "thinking", "models", "said", "listen", "released", "tapped"].map((ev) => {
         const fn = (data) => send(ev, data);
         events.on(ev, fn);
         return [ev, fn];

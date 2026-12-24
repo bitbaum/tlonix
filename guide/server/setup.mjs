@@ -12,7 +12,6 @@ const GB = 1e9;
 const size = (n) => (n >= GB ? `${(n / GB).toFixed(1)} GB` : `${Math.round(n / 1e6)} MB`);
 // Memory as it is sold: a computer with 16 GB reports a little less.
 const sold = (n) => [2, 3, 4, 6, 8, 12, 16, 20, 24, 32, 40, 48, 64, 96, 128].find((x) => n <= x * 2 ** 30) ?? Math.round(n / 2 ** 30);
-const LOCAL_MODEL = 1.1e9; // tlonix.ai.local.model, about a gigabyte
 
 /** A battery whose charging can be limited: the limit now, or null when there is none to set. */
 async function chargeLimit(sysfs = "/sys/class/power_supply") {
@@ -36,10 +35,11 @@ export function inWords(pc) {
 
 /**
  * What suits it. `have`: speech (Speech.view()), settings (tlonix.json, or null
- * where Virgil cannot change the system) and thinking (is there a model already).
+ * where Virgil cannot change the system), think (Thinking.view()) and thinking
+ * (is there a model that answers already).
  * Each: what it does, why here, and whether it is ticked to begin with.
  */
-export function suggest(pc, { speech, settings, thinking }) {
+export function suggest(pc, { speech, settings, think, thinking }) {
   const out = [];
   if (settings && !settings.light && (pc.memory < 4.5 * GB || pc.threads <= 2)) {
     out.push({ id: "light", name: "The lighter desktop", why: `No animations and no background indexing: ${pc.memory < 4.5 * GB ? "this computer has little memory" : "this processor is a small one"}.`, on: true });
@@ -49,8 +49,9 @@ export function suggest(pc, { speech, settings, thinking }) {
     if (m) out.push({ id: "speech", model: m.id, name: `Speak to Virgil: ${m.name}`, why: `The best of the three for this computer. Downloads ${size(m.download)}, takes ${size(m.disk)}. What you say stays here.`, on: !pc.metered });
     else out.push({ id: "online", name: "Speak to Virgil online", why: "The speech models do not fit this computer. A key of your own takes no space, and sends what you say to that company.", on: false, open: "speech" });
   }
-  if (settings && !settings.ai?.local && !thinking && pc.memory > 7 * GB && pc.threads >= 4 && pc.free > LOCAL_MODEL + 10 * GB) {
-    out.push({ id: "localModel", name: "Understand your own words", why: `A small AI model on this computer, for wishes Virgil does not know by name. Downloads about ${size(LOCAL_MODEL)}. Good for simple things; harder ones need an online model.`, on: !pc.metered });
+  const mind = !thinking && think && !think.job && pc.threads >= 4 ? think.models.find((x) => x.id === think.best) : null;
+  if (mind && !mind.here && pc.free > mind.disk + 10 * GB) {
+    out.push({ id: "think", model: mind.id, name: "Understand your own words", why: `A small AI model on this computer, for wishes Virgil does not know by name. Downloads ${size(mind.download)}, takes ${size(mind.disk)}. In our test it got ${mind.right} of ${mind.of} right; harder ones need an online model.`, on: !pc.metered && mind.right * 2 > mind.of }); // one that is mostly wrong is there to be ticked, not ticked
   }
   if (settings && settings.chargeLimit === undefined && pc.chargeLimit !== null && pc.chargeLimit > 90) {
     out.push({ id: "chargeLimit", name: "Stop charging at 80%", why: "A battery that is not kept full lasts more years. Lift it before a long day away from power.", on: true });

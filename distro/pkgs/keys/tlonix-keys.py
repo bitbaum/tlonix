@@ -28,9 +28,9 @@ def load() -> dict:
     return json.loads(KEYS_JSON.read_text())
 
 
-def shortcut_files() -> list[Path]:
-    home = Path(os.environ.get("XDG_CONFIG_HOME", Path.home() / ".config"))
-    return [Path("/etc/xdg/kglobalshortcutsrc"), home / "kglobalshortcutsrc"]
+def shortcut_file() -> Path:
+    """The person's own; Plasma reads no other (a copy in /etc/xdg does nothing)."""
+    return Path(os.environ.get("XDG_CONFIG_HOME", Path.home() / ".config")) / "kglobalshortcutsrc"
 
 
 def live_keys(data: dict) -> dict[str, str]:
@@ -45,19 +45,18 @@ def live_keys(data: dict) -> dict[str, str]:
     found |= {k["key"]: k["key"] for k in data["kept"]}
     parser = configparser.ConfigParser(interpolation=None, delimiters=("=",), strict=False)
     parser.optionxform = str
-    for path in shortcut_files():
-        if not path.is_file():
-            continue
-        parser.read(path)
-        for name, (section, option) in where.items():
-            if name in found and parser.has_option(section, option):
-                # Several keys for one thing: the one we list, if it is still among them.
-                several = parser.get(section, option).split(",")[0].replace("\\t", "\t").split("\t")
-                raw = found[name] if found[name] in several else several[0].strip()
-                if raw == "none":
-                    found.pop(name)
-                elif raw:
-                    found[name] = raw
+    parser.read(shortcut_file())
+    for name, (section, option) in where.items():
+        if name in found and parser.has_option(section, option):
+            # Several keys for one thing: the one we list, if it is still among them.
+            several = parser.get(section, option).split(",")[0].replace("\\t", "\t").split("\t")
+            raw = found[name] if found[name] in several else several[0].strip()
+            if raw == "none":
+                found.pop(name)
+            elif raw:
+                # "Meta+Ctrl+1…4" is kept as one key for each number; the first speaks for them.
+                front, dots, last = found[name].partition("1…")
+                found[name] = raw + dots[1:] + last if dots and raw.endswith("+1") else raw
     return found
 
 

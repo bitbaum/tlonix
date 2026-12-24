@@ -30,6 +30,15 @@ in
   # NixOS's image calls itself "installer"; this one is Tlonix, tried.
   system.nixos.variant_id = "tlonix";
 
+  # The stick is not a machine to keep current: it has no description of its own.
+  tlonix.updates.enable = false;
+
+  # Nothing is swept off the stick: its store is in memory, never two
+  # gigabytes free, and what the installer builds from has to stay.
+  nix.gc.automatic = false;
+  nix.optimise.automatic = false;
+  nix.settings.min-free = 0;
+
   # ── The file ────────────────────────────────────────────────────────────
   image.baseName = lib.mkForce "tlonix-${version}-x86_64";
   isoImage.volumeID = "tlonix-${version}";
@@ -157,5 +166,17 @@ in
     # second.
     pkgs.libxslt.bin
     pkgs.lndir
-  ];
+  ]
+  # And every one of those programs by itself. One whose files all give way
+  # to another's leaves no trace in the finished machine, and yet the place
+  # is not put together without it: Plasma's own screenshot program, which
+  # ours stands in front of.
+  ++ lib.concatMap (
+    program:
+    map (part: program.${part}) (
+      lib.intersectLists (program.outputs or [ ]) (
+        (program.meta.outputsToInstall or [ "out" ]) ++ installed.environment.extraOutputsToInstall
+      )
+    )
+  ) installed.environment.systemPackages;
 }

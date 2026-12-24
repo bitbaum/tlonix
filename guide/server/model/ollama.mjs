@@ -20,6 +20,11 @@ import { asText, COMPACT_TOOLS } from "./tools.mjs";
 const NUDGE = "That changed nothing yet. Call preview now for my wish.";
 // Only "no setting fits" is an answer; a small model's reflexive "I can't assist" is asked once more.
 const REFUSAL = /\bno (setting|mood)\b/i;
+const ANSWERS = {
+  play_music: (r) => r?.said,
+  open_app: (r) => r?.said,
+  search_apps: (r) => r?.apps?.length && "These would do it. Ask me about any of them.",
+};
 const CHANGES = new Set(["preview", "propose_system_change", "undo", "keep"]);
 
 // Room for the instructions, the tools and four rounds of tool results.
@@ -171,6 +176,13 @@ export class Ollama {
           try {
             result = await this.runTool(name, args);
             if (CHANGES.has(name)) changed = true;
+            // Music that plays, an app that is open and apps to choose from are
+            // the answer too; asked again, a small model does something else.
+            const done = ANSWERS[name]?.(result);
+            if (done) {
+              changed = true;
+              said = done;
+            }
           } catch (e) {
             failed = true;
             result = { error: e.message };

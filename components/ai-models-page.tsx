@@ -114,8 +114,10 @@ export function AiModelsClient({ initialFreeModels }: { initialFreeModels: strin
 
       <Group title="On a Tlonix computer">
         <p className="tx-card-note tx-card-note-first">
-          This page is about the website. On the desktop, {SITE.guide} can use a model that runs on
-          the computer itself, with no network:
+          This page is about the website. On the desktop you choose in {SITE.guide}&apos;s own
+          window, under Models: a model on the computer, your own Claude, or your own key. The same
+          can be written into the configuration. A model that runs on the computer itself, with no
+          network:
         </p>
         <pre className="tx-lines">
           <code>tlonix.ai.local.enable = true;</code>

@@ -65,6 +65,20 @@ test("Ollama: streams, calls the catalogue's tools, and is answered with their r
   assert.equal(seen[0].keep_alive, -1, "on mains power the model stays loaded");
 });
 
+test("Ollama: music that plays, or an app that opens, is the answer: no second round", async () => {
+  let asked = 0;
+  const { srv, url } = await serve((req, res) => {
+    asked++;
+    res.end(JSON.stringify({ message: { role: "assistant", content: "", tool_calls: [{ function: { name: "play_music", arguments: { action: "play", what: "piano" } } }] }, done: true }) + "\n");
+  });
+  const make = (result) => new Ollama({ url, model: "small:4b", systemPrompt: "S", mains: async () => true, runTool: async () => result });
+  const r = await make({ playing: "X", said: "Playing X, live radio." }).ask("some piano", () => {});
+  assert.deepEqual([r.ok, r.text, asked], [true, "Playing X, live radio.", 1]);
+  await make({ none: "no station found" }).ask("some piano", () => {});
+  assert.ok(asked > 2, "nothing played: it goes on");
+  srv.close();
+});
+
 test("Ollama: a line that changed nothing is asked once more, for the change", async () => {
   const { srv, url } = await serve((req, res, body) => {
     const last = body.messages.at(-1);
@@ -201,6 +215,31 @@ test("system settings: only into a flake that reads the file, and the local mode
   assert.deepEqual(JSON.parse(sys.get(p.id).after), { packages: [], ai: { local: true } });
   assert.equal(sys.get(p.id).before, null, "the file does not exist until approved");
   assert.equal("after" in p, false, "the window gets the sentence and the lines, not internals");
+});
+
+test("a closed app: the yes that installs it allows that one program, by the name nixpkgs checks", async () => {
+  const flake = mkdtempSync(join(tmpdir(), "guide-closed-"));
+  writeFileSync(join(flake, "flake.nix"), "{ tlonix.guide.systemSettings = ./tlonix.json; }\n");
+  writeFileSync(join(flake, "tlonix.json"), JSON.stringify({ packages: ["vlc"], unfree: ["obsidian"] }));
+  const state = new State({ catalogue: loadCatalogue(), settingsFile: join(flake, "unused.json") });
+  const sys = new SystemChanges({ state, flakeDir: flake, host: "tlonix", workDir: join(flake, ".w"), systemFile: "tlonix.json" });
+  const after = async (value, info) => {
+    sys.describePackage = async () => ({ version: "1", description: "", ...info });
+    const p = await sys.propose({ kind: "install", value });
+    return { ...JSON.parse(sys.get(p.id).after), sentence: p.sentence, lines: p.lines };
+  };
+  // The attribute is zoom-us, and the package calls itself zoom.
+  const zoom = await after("zoom-us", { name: "zoom", free: false });
+  assert.deepEqual(zoom.packages, ["vlc", "zoom-us"]);
+  assert.deepEqual(zoom.unfree, ["obsidian", "zoom"]);
+  assert.match(zoom.sentence, /not free software: the licence of Zoom applies, and your yes allows this one only\.$/);
+  assert.match(zoom.lines, /"unfree": \[\n {4}"obsidian",\n\+ {3}"zoom",/);
+  // Made of two closed packages: the catalogue names both.
+  assert.deepEqual((await after("steam", { name: "steam", free: false })).unfree, ["obsidian", "steam", "steam-unwrapped"]);
+  // Free software touches the list not at all.
+  const gimp = await after("gimp", { name: "gimp", free: true });
+  assert.deepEqual(gimp.unfree, ["obsidian"]);
+  assert.doesNotMatch(gimp.sentence, /not free/);
 });
 
 test("staged switch: root puts the file in place only if it is the one built and the original is unchanged", () => {

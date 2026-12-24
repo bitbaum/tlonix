@@ -10,11 +10,16 @@ Verified against Plasma 6 sources on 2026-12-23.
 | `Meta+Alt+Space` | Speak: hold it, talk, let go. Or tap it, and talk |
 | `Meta+K` | Show every key, as it is on this computer now |
 | `Meta+Return` | Terminal |
+| `Meta+Ctrl+Return` | A terminal that drops down over everything, and goes again; what runs in it goes on |
 | `Meta+Shift+Return` | Browser |
 | `Meta+Shift+F` | Files |
 | `Meta+Shift+M` | Music |
 | `Meta+Shift+S` | Settings |
 | `Meta+Alt+T` | Tiles on, and off again: windows find their own places |
+| `Meta+Alt+M` | Full screen, and back |
+| `Meta+Alt+O` | Keep the window on top and on every desktop, and back |
+| `Meta+Ctrl+1…4` | Go to the desktop with that number |
+| `Meta+Alt+1…4` | Send the window to the desktop with that number |
 | `Meta+Shift+W` | Another World |
 | `Meta` | Open the launcher; start typing to search |
 | `Alt+F1` | Open the launcher |
@@ -60,7 +65,14 @@ Verified against Plasma 6 sources on 2026-12-23.
 | `Meta+Ctrl+Shift+Left` | Move the window to the previous desktop |
 | `Meta+Ctrl+Shift+Right` | Move the window to the next desktop |
 | `Meta+L` | Lock the screen |
-| `Print` | Screenshot |
+| `Print` | Take a picture: draw around a part, or choose; copy the text in it, too |
+| `Meta+Shift+Print` | A picture of the part you draw around |
+| `Meta+Print` | A picture of this window |
+| `Meta+Ctrl+Print` | A picture of the window under the pointer |
+| `Shift+Print` | A picture of every screen |
+| `Meta+R` | Film the part you draw around; again to stop |
+| `Meta+Ctrl+R` | Film a window; again to stop |
+| `Meta+Alt+R` | Film a screen; again to stop |
 | `Meta+V` | Clipboard history |
 | `Meta+.` | Emoji picker |
 | `Meta+Alt+K` | Switch keyboard layout |
@@ -68,7 +80,9 @@ Verified against Plasma 6 sources on 2026-12-23.
 | `Ctrl+R` | Search everything you typed |
 | `Alt+C` | Go to a folder below this one |
 | `Ctrl+T` | Put a file's path on the line |
+| `Ctrl+C` | Copy, if something is marked with Shift and the mouse; stop what runs, if not. Marked without Shift, it is copied already |
+| `Ctrl+Shift+V` | Paste |
 
 Ctrl+. is not a global shortcut. It still opens the guide on the website.
 
-Spectacle still opens with Print. Meta+Shift+S opens Settings; Spectacle's alternative Meta+Shift+S is unbound so the two do not fight.
+Spectacle still opens with Print. Meta+Shift+S opens Settings; its own second key, Meta+Shift+S, is taken out so the two do not fight.

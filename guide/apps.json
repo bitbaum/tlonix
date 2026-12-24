@@ -1,5 +1,5 @@
 {
- "about": "The apps Virgil offers by name (server/apps.mjs). An entry with attr is a nixpkgs package, built into the system after the person approves. An entry with web is a web app: Virgil adds a menu entry that opens it in a browser window of its own; he never opens these addresses himself. need groups the apps that answer the same wish, so one wish shows the choices side by side.",
+ "about": "The apps Virgil offers by name (server/apps.mjs). An entry with attr is a nixpkgs package, built into the system after the person approves. An entry with web is a web app: Virgil adds a menu entry that opens it in a browser window of its own; he never opens these addresses himself. closed names every closed package an app is made of, where that is more than its own (the yes to the app allows these and no other). command is what a coding helper is started with (tlonix code reads it here). need groups the apps that answer the same wish, so one wish shows the choices side by side.",
  "apps": [
   {
    "web": "https://web.whatsapp.com",
@@ -95,6 +95,7 @@
    "summary": "Voice and text chat in communities",
    "maker": "Discord",
    "openSource": false,
+   "closed": ["discord", "discord-unwrapped"],
    "home": "https://discord.com",
    "aliases": [],
    "tags": [
@@ -997,6 +998,7 @@
    "summary": "PC gaming store, launcher, and Proton compatibility layer",
    "maker": "Valve",
    "openSource": false,
+   "closed": ["steam", "steam-unwrapped"],
    "home": "https://store.steampowered.com",
    "aliases": [
     "games"
@@ -1021,6 +1023,226 @@
    "tags": [
     "gaming",
     "games"
+   ]
+  },
+  {
+   "attr": "claude-code",
+   "command": "claude",
+   "name": "Claude Code",
+   "category": "dev",
+   "summary": "A coding helper in the terminal: say what to build, and it works in your project's folder",
+   "maker": "Anthropic",
+   "openSource": false,
+   "home": "https://claude.com/product/claude-code",
+   "tradeoff": "You sign in with Anthropic, and what it reads of your project goes to them. Tlonix carries its newest release.",
+   "need": [
+    "coding helper"
+   ],
+   "aliases": [
+    "claude",
+    "claude code"
+   ],
+   "tags": [
+    "ai",
+    "agent",
+    "coding",
+    "development",
+    "terminal"
+   ]
+  },
+  {
+   "attr": "codex",
+   "command": "codex",
+   "name": "Codex",
+   "category": "dev",
+   "summary": "A coding helper in the terminal, from the makers of ChatGPT",
+   "maker": "OpenAI",
+   "openSource": true,
+   "home": "https://github.com/openai/codex",
+   "tradeoff": "You sign in with OpenAI, and what it reads of your project goes to them.",
+   "need": [
+    "coding helper"
+   ],
+   "aliases": [
+    "openai codex",
+    "codex cli"
+   ],
+   "tags": [
+    "ai",
+    "agent",
+    "coding",
+    "development",
+    "terminal"
+   ]
+  },
+  {
+   "attr": "opencode",
+   "command": "opencode",
+   "name": "OpenCode",
+   "category": "dev",
+   "summary": "A coding helper in the terminal that works with the model you choose",
+   "maker": "The OpenCode project",
+   "openSource": true,
+   "home": "https://opencode.ai",
+   "tradeoff": "Works with many companies' models and with one on this computer; which one it asks is yours to set.",
+   "need": [
+    "coding helper"
+   ],
+   "aliases": [
+    "open code"
+   ],
+   "tags": [
+    "ai",
+    "agent",
+    "coding",
+    "development",
+    "terminal"
+   ]
+  },
+  {
+   "attr": "antigravity-cli",
+   "command": "agy",
+   "name": "Antigravity CLI",
+   "category": "dev",
+   "summary": "Google's coding helper in the terminal",
+   "maker": "Google",
+   "openSource": false,
+   "home": "https://antigravity.google",
+   "tradeoff": "You sign in with Google, and what it reads of your project goes to them.",
+   "need": [
+    "coding helper"
+   ],
+   "aliases": [
+    "antigravity",
+    "agy"
+   ],
+   "tags": [
+    "ai",
+    "agent",
+    "coding",
+    "development",
+    "terminal"
+   ]
+  },
+  {
+   "attr": "gemini-cli",
+   "command": "gemini",
+   "name": "Gemini CLI",
+   "category": "dev",
+   "summary": "Google's earlier coding helper in the terminal, for organisations and paid keys",
+   "maker": "Google",
+   "openSource": true,
+   "home": "https://github.com/google-gemini/gemini-cli",
+   "tradeoff": "Needs a company's Gemini Code Assist licence or a paid key: Google moved personal accounts to Antigravity CLI. What it reads of your project goes to Google.",
+   "need": [
+    "coding helper"
+   ],
+   "aliases": [
+    "gemini cli"
+   ],
+   "tags": [
+    "ai",
+    "agent",
+    "coding",
+    "development",
+    "terminal"
+   ]
+  },
+  {
+   "attr": "aider-chat",
+   "command": "aider",
+   "name": "Aider",
+   "category": "dev",
+   "summary": "A coding helper in the terminal that saves each change in git",
+   "maker": "The Aider project",
+   "openSource": true,
+   "home": "https://github.com/Aider-AI/aider",
+   "tradeoff": "You bring a key for a company's model, or a model on this computer; what it reads goes to the one you choose.",
+   "need": [
+    "coding helper"
+   ],
+   "aliases": [
+    "aider chat"
+   ],
+   "tags": [
+    "ai",
+    "agent",
+    "coding",
+    "development",
+    "terminal"
+   ]
+  },
+  {
+   "attr": "goose-cli",
+   "command": "goose",
+   "name": "Goose",
+   "category": "dev",
+   "summary": "A helper in the terminal that writes code and runs tasks",
+   "maker": "The Agentic AI Foundation (Linux Foundation)",
+   "openSource": true,
+   "home": "https://github.com/aaif-goose/goose",
+   "tradeoff": "Works with many companies' models and with one on this computer; what it reads goes to the one you choose.",
+   "need": [
+    "coding helper"
+   ],
+   "aliases": [
+    "goose cli"
+   ],
+   "tags": [
+    "ai",
+    "agent",
+    "coding",
+    "development",
+    "terminal"
+   ]
+  },
+  {
+   "attr": "qwen-code",
+   "command": "qwen",
+   "name": "Qwen Code",
+   "category": "dev",
+   "summary": "A coding helper in the terminal, from the makers of the Qwen models",
+   "maker": "The Qwen team",
+   "openSource": true,
+   "home": "https://github.com/QwenLM/qwen-code",
+   "tradeoff": "You sign in with a Qwen subscription, or bring a key or a model on this computer; what it reads goes to the one you choose.",
+   "need": [
+    "coding helper"
+   ],
+   "aliases": [
+    "qwen"
+   ],
+   "tags": [
+    "ai",
+    "agent",
+    "coding",
+    "development",
+    "terminal"
+   ]
+  },
+  {
+   "attr": "github-copilot-cli",
+   "command": "copilot",
+   "name": "GitHub Copilot CLI",
+   "category": "dev",
+   "summary": "GitHub's coding helper in the terminal",
+   "maker": "GitHub (Microsoft)",
+   "openSource": false,
+   "home": "https://github.com/github/copilot-cli",
+   "tradeoff": "You sign in with GitHub and need a Copilot plan; what it reads of your project goes to them.",
+   "need": [
+    "coding helper"
+   ],
+   "aliases": [
+    "copilot",
+    "github copilot"
+   ],
+   "tags": [
+    "ai",
+    "agent",
+    "coding",
+    "development",
+    "terminal"
    ]
   },
   {
@@ -1152,7 +1374,7 @@
    "attr": "docker",
    "name": "Docker",
    "category": "dev",
-   "summary": "Container platform CLI and tooling",
+   "summary": "Runs containers. Here Podman does it, under the same docker commands and without root",
    "maker": "Docker",
    "openSource": true,
    "home": "https://www.docker.com",
@@ -1169,7 +1391,7 @@
    "attr": "podman",
    "name": "Podman",
    "category": "dev",
-   "summary": "Daemonless, rootless OCI container engine",
+   "summary": "Runs containers without root; docker and docker compose work too",
    "maker": "The Podman project (Red Hat)",
    "openSource": true,
    "home": "https://podman.io",

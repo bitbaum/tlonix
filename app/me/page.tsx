@@ -1,12 +1,13 @@
 import { initialsFor } from "@bitbaum/accountkit";
 import { isDeliverable } from "@bitbaum/accountkit/auth";
 import type { Metadata } from "next";
+import { headers } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 import { MyComputers } from "@/components/portal/my-computers";
 import { MyLibrary, type SavedEntry } from "@/components/portal/my-library";
 import { ProfileForm } from "@/components/portal/profile-form";
 import { AccountShell, Group } from "@/components/portal/shell";
-import { getSession } from "@/lib/auth";
+import { sessionFor } from "@/lib/auth";
 import { postgresComputerStore } from "@/lib/computer-store";
 import { computerLine } from "@/lib/computer-words";
 import { workTitle } from "@/lib/library-works";
@@ -25,7 +26,9 @@ export const dynamic = "force-dynamic";
  */
 export default async function MePage() {
   if (!portalOpen()) notFound();
-  const session = await getSession();
+  // Not getSession: that answers "nobody" when the database does not, and a
+  // person who is signed in would be asked to sign in (app/error.tsx says it).
+  const session = await sessionFor(await headers());
   if (!session) redirect("/sign-in?next=%2Fme");
   const user = session.user;
 
@@ -33,12 +36,13 @@ export default async function MePage() {
   const machines = postgresComputerStore();
   const [profile, saved, computers, setups] = await Promise.all([
     store.profile(user.id).catch((): Profile => EMPTY_PROFILE),
-    store.saved(user.id).catch(() => []),
-    machines.list(user.id).catch(() => []),
+    store.saved(user.id).catch(() => null),
+    machines.list(user.id).catch(() => null),
     machines.countSetups(user.id).catch(() => 0),
   ]);
   const now = new Date();
-  const library: SavedEntry[] = saved.map((s) => ({ ...s, title: workTitle(s.workId) }));
+  const library: SavedEntry[] | null =
+    saved && saved.map((s) => ({ ...s, title: workTitle(s.workId) }));
   const email = isDeliverable(user.email) ? user.email : null;
   const avatar = avatarFor(profile.avatarInitial);
   const initials = initialsFor({ name: user.name });
@@ -66,11 +70,23 @@ export default async function MePage() {
       </Group>
 
       <Group title="Your computers" id="computers">
-        <MyComputers initial={computers.map((c) => computerLine(c, now))} setups={setups} />
+        {computers ? (
+          <MyComputers initial={computers.map((c) => computerLine(c, now))} setups={setups} />
+        ) : (
+          <p className="tx-hint">
+            Your computers could not be read just now. They are still linked; try again in a minute.
+          </p>
+        )}
       </Group>
 
       <Group title="Saved from the Library" id="library">
-        <MyLibrary initial={library} />
+        {library ? (
+          <MyLibrary initial={library} />
+        ) : (
+          <p className="tx-hint">
+            Your saved works could not be read just now. They are still kept; try again in a minute.
+          </p>
+        )}
       </Group>
     </AccountShell>
   );

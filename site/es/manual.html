@@ -48,7 +48,7 @@
 <script src="js/sky.js" defer></script>
 </head>
 <body>
-<noscript><nav class="wrap noscript-nav" aria-label="Páginas"><a href="es/index.html">Overview</a> · <a href="es/sky.html">The sky</a> · <a href="es/worlds.html">Worlds</a> · <a href="es/music.html">Music</a> · <a href="es/spiral.html">The spiral</a> · <a href="es/start.html">Primeros pasos</a> · <a href="es/install.html">Install</a> · <a href="es/apps.html">Apps &amp; switching</a> · <a href="es/guide.html">Virgil, the guide</a> · <a href="es/hardware.html">Hardware</a> · <a href="es/mission.html">Mission and roadmap</a> · <a href="es/technology.html">How it works</a> · <a href="es/sovereignty.html">Technologies of freedom</a> · <a href="es/thesis.html">Where this is going</a> · <a href="es/orbis.html">The Orbis</a> · <a href="es/library.html">Library</a> · <a href="es/whitepaper.html">White paper</a> · <a href="es/contribute.html">Contribute</a> · <a href="es/log.html">Log</a></nav></noscript>
+<noscript><nav class="wrap noscript-nav" aria-label="Páginas"><a href="es/index.html">Overview</a> · <a href="es/sky.html">The sky</a> · <a href="es/worlds.html">Worlds</a> · <a href="es/music.html">Music</a> · <a href="es/spiral.html">The spiral</a> · <a href="es/start.html">Primeros pasos</a> · <a href="es/install.html">Install</a> · <a href="es/apps.html">Apps &amp; switching</a> · <a href="es/guide.html">Virgil, the guide</a> · <a href="es/hardware.html">Hardware</a> · <a href="es/mission.html">Mission and roadmap</a> · <a href="es/technology.html">How it works</a> · <a href="es/sovereignty.html">Technologies of freedom</a> · <a href="es/thesis.html">Where this is going</a> · <a href="es/orbis.html">The Orbis</a> · <a href="es/library.html">Library</a> · <a href="es/whitepaper.html">White paper</a> · <a href="es/contribute.html">Contribute</a> · <a href="es/log.html">Log</a> · <a href="es/glossary.html">Glosario</a> · <a href="es/privacy.html">Privacidad</a></nav></noscript>
 
 <main id="main">
 
@@ -128,7 +128,7 @@ home.packages = with pkgs; [
 <pre><span class="p">$ </span>nix shell nixpkgs#cowsay -c cowsay hello</pre>
   <p>Se descarga al store, se ejecuta y desaparece de tu entorno cuando se cierra la shell; la siguiente recolección de basura lo quita del disco.</p>
   <h3>Flatpak, AppImage y programas de la web</h3>
-  <p>Discover instala Flatpaks desde Flathub, como en cualquier escritorio Plasma. Las AppImages se ejecutan directamente: el portátil de referencia activa <code>programs.appimage</code> con binfmt. Los binarios de Linux corrientes descargados de la web esperan las bibliotecas del sistema en lugares fijos; también activa <code>nix-ld</code>, así que la mayoría simplemente funcionan.</p>
+  <p>Flatpak viene desactivado; una línea en tu flake lo activa, y Discover viene con él. Las AppImages se ejecutan directamente: Tlonix activa <code>programs.appimage</code> con binfmt. Los binarios de Linux corrientes descargados de la web esperan las bibliotecas del sistema en lugares fijos; también activa <code>nix-ld</code>, así que la mayoría simplemente funcionan.</p>
 </section>
 
 <section id="keys" data-index="Atajos" aria-labelledby="keys-title">
@@ -141,15 +141,32 @@ home.packages = with pkgs; [
       <tr data-tlonix-key="virgilSpeak"><th scope="row"><kbd>Meta</kbd> <kbd>Alt</kbd> <kbd>Space</kbd></th><td>hablarle: mantén las teclas, habla y suelta; o púlsalas una vez, habla y calla</td></tr>
       <tr data-tlonix-key="sheet"><th scope="row"><kbd>Meta</kbd> <kbd>K</kbd></th><td>mostrar todas las teclas, tal como están ahora en tu ordenador</td></tr>
       <tr data-tlonix-key="terminal"><th scope="row"><kbd>Meta</kbd> <kbd>Enter</kbd></th><td>una terminal</td></tr>
+      <tr data-tlonix-key="dropDown"><th scope="row"><kbd>Meta</kbd> <kbd>Ctrl</kbd> <kbd>Enter</kbd></th><td>una terminal que baja por encima de todo; las mismas teclas la esconden, y lo que corre en ella sigue</td></tr>
       <tr data-tlonix-key="browser"><th scope="row"><kbd>Meta</kbd> <kbd>Shift</kbd> <kbd>Enter</kbd></th><td>tu navegador</td></tr>
       <tr data-tlonix-key="music"><th scope="row"><kbd>Meta</kbd> <kbd>Shift</kbd> <kbd>M</kbd></th><td>la música</td></tr>
       <tr data-tlonix-key="files"><th scope="row"><kbd>Meta</kbd> <kbd>Shift</kbd> <kbd>F</kbd></th><td>tus archivos</td></tr>
       <tr data-tlonix-key="settings"><th scope="row"><kbd>Meta</kbd> <kbd>Shift</kbd> <kbd>S</kbd></th><td>las preferencias</td></tr>
       <tr data-tlonix-key="world"><th scope="row"><kbd>Meta</kbd> <kbd>Shift</kbd> <kbd>W</kbd></th><td>otro Mundo</td></tr>
       <tr data-tlonix-key="tiles"><th scope="row"><kbd>Meta</kbd> <kbd>Alt</kbd> <kbd>T</kbd></th><td>mosaico activado y desactivado: las ventanas encuentran su sitio solas</td></tr>
+      <tr data-tlonix-key="fullScreen"><th scope="row"><kbd>Meta</kbd> <kbd>Alt</kbd> <kbd>M</kbd></th><td>pantalla completa, y volver</td></tr>
+      <tr data-tlonix-key="pin"><th scope="row"><kbd>Meta</kbd> <kbd>Alt</kbd> <kbd>O</kbd></th><td>mantener la ventana encima y en todos los escritorios; las mismas teclas lo terminan</td></tr>
+      <tr data-tlonix-key="desktopGo"><th scope="row"><kbd>Meta</kbd> <kbd>Ctrl</kbd> <kbd>1…4</kbd></th><td>ir al escritorio 1, 2, 3 o 4</td></tr>
+      <tr data-tlonix-key="desktopSend"><th scope="row"><kbd>Meta</kbd> <kbd>Alt</kbd> <kbd>1…4</kbd></th><td>enviar la ventana a ese escritorio, y quedarte aquí</td></tr>
       <tr><th scope="row"><kbd>Meta</kbd> <kbd>Alt</kbd> <kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd></th><td>ir a la ventana en esa dirección</td></tr>
       <tr><th scope="row"><kbd>Meta</kbd> <kbd>Alt</kbd> <kbd>Shift</kbd> <kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd></th><td>mosaico: cambiar de sitio con esa ventana</td></tr>
       <tr><th scope="row"><kbd>Meta</kbd> <kbd>Ctrl</kbd> <kbd>Alt</kbd> <kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd></th><td>mosaico: hacer esta ventana más ancha, estrecha, alta o baja</td></tr>
+    </tbody>
+  </table></div>
+  <p>Al principio hay cuatro escritorios en una fila. Si añades uno en las Preferencias del sistema, o se lo pides a Virgil, recibe el número siguiente. Donde los números necesitan Shift, como en un teclado francés, mantén también Shift.</p>
+  <h3>Imágenes y grabaciones de la pantalla</h3>
+  <div class="apps-wrap"><table class="keys">
+    <tbody>
+      <tr><th scope="row"><kbd>Print</kbd></th><td>tomar una imagen: rodea una parte, o elige; «Extraer texto» copia las palabras que contiene</td></tr>
+      <tr><th scope="row"><kbd>Meta</kbd> <kbd>Shift</kbd> <kbd>Print</kbd></th><td>una imagen de la parte que rodeas</td></tr>
+      <tr><th scope="row"><kbd>Meta</kbd> <kbd>Print</kbd></th><td>una imagen de esta ventana</td></tr>
+      <tr><th scope="row"><kbd>Meta</kbd> <kbd>R</kbd></th><td>grabar la parte que rodeas; las mismas teclas lo detienen</td></tr>
+      <tr><th scope="row"><kbd>Meta</kbd> <kbd>Ctrl</kbd> <kbd>R</kbd></th><td>grabar una ventana; las mismas teclas lo detienen</td></tr>
+      <tr><th scope="row"><kbd>Meta</kbd> <kbd>Alt</kbd> <kbd>R</kbd></th><td>grabar toda la pantalla; las mismas teclas lo detienen</td></tr>
     </tbody>
   </table></div>
   <h3>El escritorio</h3>
@@ -185,7 +202,7 @@ home.packages = with pkgs; [
       <tr><th scope="row"><kbd>Ctrl</kbd> <kbd>G</kbd></th><td>bloquear los atajos de zellij, para que un programa de dentro los reciba todos</td></tr>
     </tbody>
   </table></div>
-  <p>Seleccionar texto en la terminal lo copia.</p>
+  <p>Seleccionar texto en la terminal lo copia. Seleccionado con Shift pulsada, lo copia <kbd>Ctrl</kbd> <kbd>C</kbd>; si no hay nada seleccionado así, <kbd>Ctrl</kbd> <kbd>C</kbd> detiene lo que está corriendo, como siempre. <kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>V</kbd> pega.</p>
 </section>
 
 <section id="update" data-index="Actualizar" aria-labelledby="update-title">
@@ -203,7 +220,7 @@ home.packages = with pkgs; [
 <section id="flake" data-index="Flake" aria-labelledby="flake-title">
   <h2 id="flake-title"><span class="n">05 · <span class="st st-today">funciona hoy</span></span>El flake, archivo por archivo</h2>
   <p class="lead">The public distribution flake at <a href="https://github.com/bitbaum/tlonix">github.com/bitbaum/tlonix</a> exposes the NixOS module, the sky wallpaper, eight Worlds, the Virgil guide and the preview ISO.</p>
-<div class="tree"><b>tlonix/</b> ├── <b>flake.nix</b> <i>inputs: nixpkgs nixos-26.11; outputs: nixosModules.tlonix, packages, checks</i> ├── <b>flake.lock</b> <i>every input pinned to a commit and a hash</i> ├── <b>distro/</b> │ ├── <b>modules/tlonix.nix</b> <i>the shared NixOS module: Plasma 6, sky, Full/Light profiles, guide</i> │ ├── <b>pkgs/sky/</b> <i>the Plasma wallpaper (<code>com.tlonix.sky</code>): QML, fragment shader, ephemeris</i> │ ├── <b>pkgs/look/</b> <i><code>TlonixDay</code>, <code>TlonixNight</code>, <code>tlonix-look.timer</code></i> │ ├── <b>worlds/</b> <i>eight painted Worlds rotating daily</i> │ ├── <b>iso/</b> <i>preview installer image (Calamares + LUKS2 encryption by default)</i> │ └── <b>tests/</b> <i>automated NixOS VM checks run in CI on every commit</i> └── <b>guide/</b> <i>Virgil: 45 typed settings, 45 moods, Keep/Undo, <code>run0</code> approval</i></div>
+<div class="tree"><b>tlonix/</b> ├── <b>flake.nix</b> <i>inputs: nixpkgs nixos-26.11; outputs: nixosModules.tlonix, packages, checks</i> ├── <b>flake.lock</b> <i>every input pinned to a commit and a hash</i> ├── <b>distro/</b> │ ├── <b>modules/tlonix.nix</b> <i>the shared NixOS module: Plasma 6, sky, Full/Light profiles, guide</i> │ ├── <b>pkgs/sky/</b> <i>the Plasma wallpaper (<code>com.tlonix.sky</code>): QML, fragment shader, ephemeris</i> │ ├── <b>pkgs/look/</b> <i><code>TlonixDay</code>, <code>TlonixNight</code>, <code>tlonix-look.timer</code></i> │ ├── <b>worlds/</b> <i>eight painted Worlds rotating daily</i> │ ├── <b>iso/</b> <i>preview installer image (Calamares + LUKS2 encryption by default)</i> │ └── <b>tests/</b> <i>automated NixOS VM checks run in CI on every commit</i> └── <b>guide/</b> <i>Virgil: 58 settings, 45 moods, Keep/Undo, <code>run0</code> approval</i></div>
   <h3>Using the module</h3>
   <p>Import <code>tlonix.nixosModules.tlonix</code> in your system flake (or install from the preview ISO). System defaults stay minimal: Plasma 6 on Wayland, <code>systemd-boot</code> (fifteen generations kept), PipeWire, <code>com.tlonix.sky</code>, and Virgil. Telemetry-prone daemons like <code>fwupd</code> and <code>geoclue2</code> are off by default; extra browsers, editors and AI agents are optional and added cleanly in your own flake.</p>
   <code class="check">nix flake show github:bitbaum/tlonix</code>
@@ -211,7 +228,7 @@ home.packages = with pkgs; [
 
 <section id="change-loop" data-index="Ciclo de cambio" aria-labelledby="loop-title">
   <h2 id="loop-title"><span class="n">06 · <span class="st st-hand">funciona hoy, a mano</span></span>El ciclo de cambio, como comandos</h2>
-  <p class="lead">Virgil ejecuta estos pasos para las aplicaciones y la zona horaria. Para cualquier otro cambio, los ejecuta un agente en una terminal en el portátil de referencia. Estos son los pasos y lo que ejecuta cada uno.</p>
+  <p class="lead">Virgil ejecuta estos pasos para las aplicaciones y la zona horaria y, con un modelo que tú elijas, para cualquier otro cambio que proponga. Estos son los pasos y lo que ejecuta cada uno.</p>
   <ol>
     <li><strong>Intención.</strong> Una frase, por voz o por texto. No se ejecuta nada.</li>
     <li><strong>Plan.</strong> Una edición del flake, y nada más. El cambio es un diff que una persona puede leer. <pre><span class="p">$ </span>git -C ~/nixos-config diff</pre></li>
@@ -262,7 +279,7 @@ home.packages = with pkgs; [
         <tr><th scope="row"><span data-brand></span> Sky</th><td><code>api.open-meteo.com</code></td><td>latitude and longitude rounded to one decimal (about 11 km), and the four values it asks for: temperature, weather code, cloud cover, wind</td><td>cada 15 minutos mientras el escritorio muestra el cielo en vivo</td></tr>
         <tr><th scope="row">Sincronización horaria (systemd-timesyncd)</th><td><code>*.nixos.pool.ntp.org</code></td><td>una petición de hora</td><td>periódicamente; un valor por defecto de NixOS</td></tr>
         <tr><th scope="row">Firmware updates (fwupd) &amp; geoclue2</th><td>off by default in Tlonix 0.1</td><td>nothing sent unless you explicitly enable them in your flake</td><td>disabled by default</td></tr>
-        <tr><th scope="row">Actualizaciones</th><td><code>github.com</code>, <code>cache.nixos.org</code></td><td>una petición de las versiones más nuevas de NixOS y Tlonix; después <code>cache.nixos.org</code> para los paquetes que cambiaron</td><td>cada hora, salvo que lo desactives; no con una conexión de uso medido ni con batería</td></tr>
+        <tr><th scope="row">Actualizaciones</th><td><code>github.com</code>, <code>cache.nixos.org</code>, <code>registry.npmjs.org</code></td><td>una petición de las versiones más nuevas de NixOS y Tlonix; después <code>cache.nixos.org</code> para los paquetes que cambiaron</td><td>cada hora, salvo que lo desactives; no con una conexión de uso medido ni con batería</td></tr>
         <tr><th scope="row">El propio código del sistema</th><td>el servicio del tiempo y las actualizaciones de arriba, y ningún otro sitio</td><td>sin telemetría, sin cuenta</td><td>ver la primera fila</td></tr>
       </tbody>
     </table>
@@ -278,9 +295,10 @@ home.packages = with pkgs; [
       <tbody>
         <tr><th scope="row">Nix</th><td>la caché binaria de NixOS, y GitHub para las entradas del flake</td><td>cuando reconstruyes con paquetes nuevos, o actualizas el archivo de bloqueo</td></tr>
         <tr><th scope="row">Las aplicaciones de IA</th><td>sus propios fabricantes</td><td>cuando las usas; envían lo que escribes, como en cualquier sistema</td></tr>
+        <tr><th scope="row">Virgil, para los modelos</th><td>la biblioteca de Ollama, para un modelo en esta computadora; la lista pública de precios de OpenRouter; la empresa cuya clave diste</td><td>cuando pulsas Get; cuando abres la comparación; cuando se comprueba la clave y cuando Virgil piensa con ella</td></tr>
         <tr><th scope="row">Virgil, para la música</th><td>Radio Browser, un directorio libre de emisoras de radio, y la emisora que encuentra</td><td>cuando le pides música que no está en Klangy</td></tr>
         <tr><th scope="row">Impresión</th><td>la red que rodea la computadora, y después la impresora que elegiste</td><td>solo después de tu sí a Virgil: cuando buscas impresoras y cuando imprimes</td></tr>
-        <tr><th scope="row">Flatpak, Discover</th><td>Flathub</td><td>cuando navegas o instalas allí</td></tr>
+        <tr><th scope="row">Flatpak, Discover (desactivados)</th><td>Flathub</td><td>cuando navegas o instalas allí</td></tr>
       </tbody>
     </table>
   </div>
@@ -372,7 +390,7 @@ nix.extraOptions = "builders-use-substitutes = true";</pre>
     <dt>pierdes o te roban el portátil</dt><dd>El disco está cifrado y sus claves se pueden revocar desde otro sitio; cualquier portátil nuevo se convierte en la misma máquina a partir del flake, con los secretos y los archivos de copias de seguridad cifradas de extremo a extremo guardadas donde elijas. <span class="st st-today">cifrado de disco: funciona hoy</span> <span class="st st-plan">secretos, copia de seguridad, revocación: planeado</span></dd>
     <dt>el portátil es modesto</dt><dd>El trabajo pesado va a tus máquinas más grandes mediante los constructores remotos de Nix (<a href="es/manual.html#compute">abajo</a>). <span class="st st-plan">guiado: planeado</span></dd>
     <dt>no eres técnico</dt><dd>Pulsa Meta+Space y pídeselo a Virgil con palabras sencillas; el ajuste cambia mientras miras, y Undo lo devuelve a como estaba. Un cambio del sistema también se puede deshacer (tus archivos y los datos de las aplicaciones no forman parte de eso). <span class="st st-today">funciona hoy</span></dd>
-    <dt>desarrollas software</dt><dd>Todos los agentes de programación importantes preinstalados; <code>nix develop</code> da a cada proyecto su toolchain exacta; tu máquina es un repositorio que puedes comparar, revisar y compartir. <span class="st st-today">funciona hoy</span></dd>
+    <dt>desarrollas software</dt><dd>Claude Code, Codex u OpenCode con un sí a Virgil, y luego <code>tlonix code</code> en tu proyecto; <code>nix develop</code> da a cada proyecto su toolchain exacta; tu máquina es un repositorio que puedes comparar, revisar y compartir. <span class="st st-today">funciona hoy</span></dd>
     <dt>construyes robots</dt><dd>ROS 2 mediante <a href="https://github.com/lopsided98/nix-ros-overlay">nix-ros-overlay</a>, fijado y reproducido como el portátil. ROS 2 apunta primero a Ubuntu (<a href="https://www.ros.org/reps/rep-2000.html">REP 2000</a>). <span class="st st-plan">perfil: planeado</span></dd>
     <dt>tienes bitcoin</dt><dd>Las claves nunca salen de una máquina que controlas, y nada envía datos a casa. <a href="https://bitcoincore.org/">Bitcoin Core</a> se puede declarar hoy en el flake; un perfil listo de nodo y monedero es una <span class="st st-idea">idea</span>.</dd>
   </dl>

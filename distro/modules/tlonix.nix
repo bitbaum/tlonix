@@ -8,6 +8,7 @@
 # that person can change, and nothing proprietary is switched on.
 {
   config,
+  options,
   lib,
   pkgs,
   ...
@@ -46,14 +47,44 @@ let
   keyType = lib.types.nullOr lib.types.str;
   resolvedKeys = lib.mapAttrs (
     name: meta:
-    if (meta.needsGuide or false) && !cfg.guide.enable then null else cfg.keys.${name} or meta.key
+    if (meta.needsGuide or false) && !cfg.guide.enable then
+      null
+    # The drop-down is a thing of kitty's; another terminal is not made to have one.
+    else if (meta.terminal or cfg.terminal) != cfg.terminal then
+      null
+    else
+      cfg.keys.${name} or meta.key
   ) scheme.actions;
+  zellij = pkgs.callPackage ../pkgs/zellij { };
+
   keysPackage = pkgs.callPackage ../pkgs/keys {
     schemeJson = ../keys/scheme.json;
     resolvedJson = pkgs.writeText "tlonix-keys.json" (builtins.toJSON resolvedKeys);
     skyExec = "${sky}/bin/tlonix-sky world next";
     tilesExec = "${tiles}/bin/tlonix-tiles";
+    # A session of its own in zellij.
+    dropDownExec = "${pkgs.kitty}/bin/kitten quick-access-terminal ${pkgs.writeShellScript "tlonix-drop-down" ''
+      exec ${lib.getExe zellij} attach --create drop-down
+    ''}";
   };
+
+  # The languages the screenshot program reads at first: the system's, and
+  # English. (The system's first: tesseract leans on the first one, and read "schön"
+  # as "schén" with English before German.)
+  readable =
+    lib.attrValues (
+      lib.filterAttrs (l: _: lib.hasPrefix l config.i18n.defaultLocale) {
+        de = "deu";
+        es = "spa";
+        fr = "fra";
+        it = "ita";
+        pt = "por";
+      }
+    )
+    ++ [ "eng" ];
+  screenshots = pkgs.callPackage ../pkgs/spectacle { };
+  wantsScreenshots =
+    !(lib.elem "spectacle" (map lib.getName config.environment.plasma6.excludePackages));
 
   # Windows that find their own places, on and off with one key.
   tiles = pkgs.callPackage ../pkgs/tiles { };
@@ -89,7 +120,24 @@ let
     else
       { };
   whisperModels = pkgs.callPackage ../../guide/nix/whisper-models.nix { };
-  guideApps = map (name: lib.getAttrFromPath (lib.splitString "." name) pkgs) (systemSettings.packages or [ ]);
+  # Docker and Podman stand for a setup, not for a program (machine.nix).
+  guideNames = lib.subtractLists [ "docker" "podman" ] (systemSettings.packages or [ ]);
+  # An app that NixOS no longer has under its name is left out and named
+  # (/etc/tlonix/apps-missing.json), so that one app cannot stop every update.
+  # Only a missing name: one that NixOS refuses to build still says so.
+  guideApp =
+    name:
+    let
+      found = builtins.tryEval (
+        let
+          p = lib.attrByPath (lib.splitString "." name) null pkgs;
+        in
+        builtins.seq p p
+      );
+    in
+    if found.success then found.value else null;
+  guideApps = lib.filter (p: p != null) (map guideApp guideNames);
+  missingApps = lib.filter (name: guideApp name == null) guideNames;
   guideDesktopItem = pkgs.makeDesktopItem {
     name = "tlonix-guide";
     desktopName = "Virgil";
@@ -115,12 +163,12 @@ let
     if cfg.terminal == "kitty-zellij" then
       [
         pkgs.kitty
-        pkgs.zellij
+        zellij
       ]
     else if cfg.terminal == "ghostty" then
       [
         pkgs.ghostty
-        pkgs.zellij
+        zellij
       ]
     else if cfg.terminal == "alacritty" then
       [
@@ -146,9 +194,9 @@ let
 
   terminalExec =
     if cfg.terminal == "kitty-zellij" then
-      "${lib.getExe pkgs.kitty} --class tlonix-terminal -e ${lib.getExe pkgs.zellij}" # (its window belongs to the button that opened it)
+      "${lib.getExe pkgs.kitty} --class tlonix-terminal -e ${lib.getExe zellij}" # (its window belongs to the button that opened it)
     else if cfg.terminal == "ghostty" then
-      "${lib.getExe pkgs.ghostty} -e ${lib.getExe pkgs.zellij}"
+      "${lib.getExe pkgs.ghostty} -e ${lib.getExe zellij}"
     else if cfg.terminal == "alacritty" then
       lib.getExe pkgs.alacritty
     else if cfg.terminal == "wezterm" then
@@ -181,7 +229,51 @@ let
 
   # tlonix: one command for the machine (status, update, rollback, generations,
   # the Worlds, Virgil, doctor), with --help on every level.
-  cli = pkgs.callPackage ../pkgs/cli { };
+  agents = pkgs.callPackage ../pkgs/agents { };
+  cli = pkgs.callPackage ../pkgs/cli { inherit agents; };
+
+  # "Find out why" on the notice that a program crashed (com.tlonix.notices):
+  # the terminal that shows what would be sent, asks, and stays open to be read.
+  whyCrash = pkgs.writeShellApplication {
+    name = "tlonix-why-crash";
+    text = ''
+      if [ "''${1:-}" != here ]; then
+        exec ${
+          {
+            kitty = "${lib.getExe pkgs.kitty} --class tlonix-terminal -e";
+            ghostty = "${lib.getExe pkgs.ghostty} -e";
+            alacritty = "${lib.getExe pkgs.alacritty} -e";
+            wezterm = "${lib.getExe pkgs.wezterm} start --";
+            konsole = "konsole -e";
+          }
+          .${terminalApp}
+        } "$0" here
+      fi
+      ${cli}/bin/tlonix explain crash || true
+      printf '\nEnter closes this window. '
+      read -r _ || true
+    '';
+  };
+
+  # What coding agents are told about this computer, written from what it is:
+  # the commands it has, the options it knows, where its description lies.
+  agentFacts = {
+    inherit (config.tlonix.updates) flake configuration;
+    systemSettings =
+      if cfg.guide.enable && cfg.guide.systemSettings != null then
+        baseNameOf (toString cfg.guide.systemSettings)
+      else
+        null;
+    direnv = config.programs.direnv.enable;
+    nixLd = config.programs.nix-ld.enable;
+    guide = cfg.guide.enable;
+    noGuide = !cfg.guide.enable;
+  };
+  aboutForAgents = agents.about {
+    inherit cli;
+    facts = agentFacts;
+    options = { inherit (options) tlonix; };
+  };
 
   # What the shell in a terminal gets (tlonix.shell.comfort).
   shell = pkgs.callPackage ../pkgs/shell { };
@@ -203,7 +295,7 @@ let
           kate
           elisa
           ark
-          spectacle
+          screenshots
           konsole
           khelpcenter
           drkonqi
@@ -282,27 +374,147 @@ let
     font_size 11.5
     enable_audio_bell no
     confirm_os_window_close 0
+    # Ctrl+C copies what is marked and takes the mark away, so the next one
+    # stops what runs, as it does when nothing is marked.
+    # (Inside zellij the mouse marks for zellij, which copies at once; with
+    # Shift it marks for kitty. Ctrl+V stays the program's own: editors and
+    # coding helpers use it. Ctrl+Shift+V pastes.)
+    map ctrl+c copy_and_clear_or_interrupt
+  '';
+
+  # The terminal that drops down over everything (tlonix.keys.dropDown).
+  dropDownConf = ''
+    # Tlonix default for kitty's quick access terminal.
+    # Create ~/.config/kitty/quick-access-terminal.conf to override any setting.
+    lines 22
+    background_opacity 0.97
+    # A click on a window behind it goes there; the terminal stays.
+    focus_policy on-demand
   '';
 
   zellijDefaultConf = ''
-    // Tlonix default Zellij configuration (/etc/xdg/zellij/config.kdl).
+    // Tlonix default Zellij configuration (/etc/zellij/config.kdl).
     // Create ~/.config/zellij/config.kdl to override any setting.
     simplified_ui false
     pane_frames true
+    show_startup_tips false
+    show_release_notes false
+    // One accent: gold is what is in use, everything else is quiet.
     theme "tlonix"
     themes {
         tlonix {
-            fg "#ece8df"
-            bg "#080a0f"
-            black "#0b0d12"
-            red "#e06c75"
-            green "#98c379"
-            yellow "#e8c07a"
-            blue "#7aa2f7"
-            magenta "#bb9af7"
-            cyan "#7dcfff"
-            white "#ece8df"
-            orange "#e8c07a"
+            text_unselected {
+                base "#ece8df"
+                background "#080a0f"
+                emphasis_0 "#e8c07a"
+                emphasis_1 "#e8c07a"
+                emphasis_2 "#ece8df"
+                emphasis_3 "#e06c75"
+            }
+            text_selected {
+                base "#ece8df"
+                background "#1a1d26"
+                emphasis_0 "#e8c07a"
+                emphasis_1 "#e8c07a"
+                emphasis_2 "#ece8df"
+                emphasis_3 "#e06c75"
+            }
+            ribbon_selected {
+                base "#080a0f"
+                background "#e8c07a"
+                emphasis_0 "#080a0f"
+                emphasis_1 "#080a0f"
+                emphasis_2 "#080a0f"
+                emphasis_3 "#080a0f"
+            }
+            ribbon_unselected {
+                base "#b9b6ae"
+                background "#1a1d26"
+                emphasis_0 "#e8c07a"
+                emphasis_1 "#e8c07a"
+                emphasis_2 "#ece8df"
+                emphasis_3 "#e06c75"
+            }
+            table_title {
+                base "#e8c07a"
+                background "#080a0f"
+                emphasis_0 "#e8c07a"
+                emphasis_1 "#e8c07a"
+                emphasis_2 "#ece8df"
+                emphasis_3 "#e06c75"
+            }
+            table_cell_unselected {
+                base "#ece8df"
+                background "#080a0f"
+                emphasis_0 "#e8c07a"
+                emphasis_1 "#e8c07a"
+                emphasis_2 "#ece8df"
+                emphasis_3 "#e06c75"
+            }
+            table_cell_selected {
+                base "#ece8df"
+                background "#1a1d26"
+                emphasis_0 "#e8c07a"
+                emphasis_1 "#e8c07a"
+                emphasis_2 "#ece8df"
+                emphasis_3 "#e06c75"
+            }
+            list_unselected {
+                base "#ece8df"
+                background "#080a0f"
+                emphasis_0 "#e8c07a"
+                emphasis_1 "#e8c07a"
+                emphasis_2 "#ece8df"
+                emphasis_3 "#e06c75"
+            }
+            list_selected {
+                base "#ece8df"
+                background "#1a1d26"
+                emphasis_0 "#e8c07a"
+                emphasis_1 "#e8c07a"
+                emphasis_2 "#ece8df"
+                emphasis_3 "#e06c75"
+            }
+            frame_unselected {
+                base "#74767f"
+                background "#080a0f"
+                emphasis_0 "#e8c07a"
+                emphasis_1 "#e8c07a"
+                emphasis_2 "#ece8df"
+                emphasis_3 "#e06c75"
+            }
+            frame_selected {
+                base "#e8c07a"
+                background "#080a0f"
+                emphasis_0 "#e8c07a"
+                emphasis_1 "#e8c07a"
+                emphasis_2 "#ece8df"
+                emphasis_3 "#e06c75"
+            }
+            frame_highlight {
+                base "#ece8df"
+                background "#080a0f"
+                emphasis_0 "#e8c07a"
+                emphasis_1 "#e8c07a"
+                emphasis_2 "#ece8df"
+                emphasis_3 "#e06c75"
+            }
+            exit_code_success {
+                base "#b9b6ae"
+                background "#080a0f"
+                emphasis_0 "#e8c07a"
+                emphasis_1 "#e8c07a"
+                emphasis_2 "#ece8df"
+                emphasis_3 "#e06c75"
+            }
+            exit_code_error {
+                base "#e06c75"
+                background "#080a0f"
+                emphasis_0 "#e8c07a"
+                emphasis_1 "#e8c07a"
+                emphasis_2 "#ece8df"
+                emphasis_3 "#e06c75"
+            }
         }
     }
   '';
@@ -328,8 +540,14 @@ let
     );
 in
 {
-  # Keeping the machine current: tlonix.updates.
-  imports = [ ./updates.nix ];
+  imports = [
+    # Keeping the machine current: tlonix.updates.
+    ./updates.nix
+    # What somebody who builds things expects to be there: tlonix.shell.tools.
+    ./builders.nix
+    # Containers, the graphics card, a local model on it, boards.
+    ./machine.nix
+  ];
 
   options.tlonix = {
     enable = lib.mkEnableOption "Tlonix: the base and, unless switched off, the look";
@@ -487,6 +705,19 @@ in
         from ollama.com, when the system switches; afterwards it works without
         the network. Virgil's "Turn on" sets this through the normal build and
         approval.
+      '';
+    };
+
+    agents.instructions = lib.mkOption {
+      type = lib.types.bool;
+      default = true;
+      description = ''
+        Tell coding agents how this computer works: what is declared where,
+        how to add a program, what never to do, how to go back. It is one
+        short text, /etc/tlonix/AGENTS.md, made from the system itself, and it
+        is placed where Claude Code, Codex and opencode read instructions for
+        a whole machine. They get no new right by it. A person cannot leave
+        out a machine's text from their own folder, so `false` here does.
       '';
     };
 
@@ -736,7 +967,7 @@ in
             desktop
             ;
           keys = keysPackage;
-          inherit tiles;
+          inherit tiles screenshots;
         };
 
         # The system is one description in text, built with flakes.
@@ -775,7 +1006,29 @@ in
           flake=${config.tlonix.updates.flake}
           configuration=${config.tlonix.updates.configuration}
         '';
+
+        # The same page for a person, for `tlonix agents add` and `tlonix mcp`.
+        environment.etc."tlonix/AGENTS.md".source = "${aboutForAgents}/AGENTS.md";
+        environment.etc."tlonix/options.md".source = "${aboutForAgents}/options.md";
+        environment.etc."tlonix/skill".source = "${aboutForAgents}/skill";
+        environment.etc."tlonix/facts.json".text = builtins.toJSON agentFacts;
       }
+
+      # Where each agent looks for a machine's own instructions. (Checked with
+      # the programs themselves: distro/tests/agents-read.py. A file of your
+      # own in one of these places wins.)
+      (lib.mkIf cfg.agents.instructions {
+        environment.etc = {
+          "claude-code/CLAUDE.md".source = lib.mkDefault "${aboutForAgents}/AGENTS.md";
+          "codex/skills/tlonix".source = lib.mkDefault "${aboutForAgents}/skill/tlonix";
+          "opencode/opencode.json".text = lib.mkDefault (
+            builtins.toJSON {
+              "$schema" = "https://opencode.ai/config.json";
+              instructions = [ "/etc/tlonix/AGENTS.md" ];
+            }
+          );
+        };
+      })
 
       # ── the look ────────────────────────────────────────────────────────
       (lib.mkIf cfg.look.enable {
@@ -828,6 +1081,7 @@ in
           musicDesktopItem
           plainNames
         ]
+        ++ lib.optional wantsScreenshots screenshots
         ++ cfg.basics
         ++ terminalPackages;
 
@@ -856,6 +1110,8 @@ in
           kdeglobals.General.font = lib.mkDefault (uiFont 10);
           kdeglobals.General.menuFont = lib.mkDefault (uiFont 10);
           kdeglobals.General.toolBarFont = lib.mkDefault (uiFont 10);
+          # Code, and everything that has to stand in columns.
+          kdeglobals.General.fixed = lib.mkDefault "JetBrains Mono,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1";
           kdeglobals.General.smallestReadableFont = lib.mkDefault (uiFont 8);
           kdeglobals.WM.activeFont = lib.mkDefault (uiFont 10);
           ksplashrc.KSplash.Theme = lib.mkDefault desktop.lookAndFeelId;
@@ -875,6 +1131,10 @@ in
           # the desktop back without a password. (Locked by hand, it asks at once.)
           kscreenlockerrc.Daemon.Timeout = lib.mkDefault 5;
           kscreenlockerrc.Daemon.LockGrace = lib.mkDefault 60;
+          # Four desktops in one row, for Meta+Ctrl+1 to 4. (Virgil and System
+          # Settings change how many; what a person has already stays.)
+          kwinrc.Desktops.Number = lib.mkDefault 4;
+          kwinrc.Desktops.Rows = lib.mkDefault 1;
           # Tiles (Meta+Alt+T): a little room between the windows, and three
           # arrangements, not twelve. Virgil's window stays where it is.
           kwinrc.Plugins.krohnkiteEnabled = lib.mkDefault cfg.tiles.enable;
@@ -899,9 +1159,8 @@ in
               monocleLayoutOrder = lib.mkDefault 3;
               ignoreClass = lib.mkDefault "tlonix-guide";
             };
-          # Spectacle launches with Print and, as an alternative, Meta+Shift+S
-          # (spectacle desktop file). Settings takes Meta+Shift+S; Print stays.
-          kglobalshortcutsrc."services][org.kde.spectacle.desktop"._launch = lib.mkDefault "Print";
+          # It reads text in these languages from the first picture on.
+          spectaclerc.General.ocrLanguages = lib.mkDefault (lib.concatStringsSep "," readable);
           # Plugged in, the screen shows it for ten minutes before it goes
           # dark (Plasma: one). On battery Plasma's one minute stays.
           powerdevilrc."AC][Display".TurnOffDisplayIdleTimeoutWhenLockedSec = lib.mkDefault 600;
@@ -977,20 +1236,37 @@ in
           }
           // lib.optionalAttrs (cfg.terminal == "kitty-zellij") {
             "xdg/kitty/kitty.conf".text = kittyDefaultConf;
+            "xdg/kitty/quick-access-terminal.conf".text = dropDownConf;
           }
           // lib.optionalAttrs (cfg.terminal == "kitty-zellij" || cfg.terminal == "ghostty") {
-            "xdg/zellij/config.kdl".text = zellijDefaultConf;
+            # (Zellij looks in ~/.config/zellij, then here, and not in /etc/xdg.)
+            "zellij/config.kdl".text = zellijDefaultConf;
           };
 
         # The faces the locked screen, the login and Virgil are set in.
         fonts.packages = [
           pkgs.inter
           pkgs.cormorant
+          # The face for code, and the small pictures (folders, branches) that
+          # tools in a terminal draw. Two small packages: the picture font
+          # fills in for any face, so no patched copy of each is needed.
+          pkgs.jetbrains-mono
+          pkgs.nerd-fonts.symbols-only
         ];
+        # What a program gets that asks only for "monospace": the terminal, the
+        # editors. Before Plasma's own choice (Hack), and after a line of yours
+        # with lib.mkBefore.
+        fonts.fontconfig.defaultFonts.monospace = lib.mkOrder 900 [ "JetBrains Mono" ];
 
         # The login: Tlonix's own, in front of the sky. (900: stronger than
         # Plasma's default "breeze", weaker than your own line.)
         services.displayManager.sddm.theme = lib.mkOverride 900 "${desktop}/share/sddm/themes/${desktop.loginTheme}";
+
+        # A fingerprint reader unlocks the screen, once a finger is added in
+        # System Settings (Users). The service runs only when it is asked, and
+        # nothing else takes a finger for a password: not sudo, not the login.
+        services.fprintd.enable = lib.mkDefault true;
+        services.fprintd.enablePam = lib.mkDefault false;
 
         # Plasma's locked screen offers a fingerprint whenever it is not told
         # that there is none. Without the fingerprint service there is none,
@@ -1046,8 +1322,17 @@ in
         environment.systemPackages = [
           guide
           guideDesktopItem
+          whyCrash
         ]
         ++ guideApps;
+
+        environment.etc."tlonix/apps-missing.json" = lib.mkIf (missingApps != [ ]) {
+          text = builtins.toJSON missingApps;
+        };
+        warnings = lib.optional (missingApps != [ ]) ''
+          Tlonix: left out, because NixOS has no package of that name any more: ${lib.concatStringsSep ", " missingApps}.
+          (${baseNameOf (toString cfg.guide.systemSettings)}, "packages")
+        '';
 
         # A language chosen in Virgil, and approved, wins over the template's.
         i18n.defaultLocale = lib.mkIf (systemSettings ? language) (lib.mkOverride 90 systemSettings.language);

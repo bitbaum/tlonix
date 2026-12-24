@@ -197,14 +197,21 @@ export class SystemChanges {
     } catch {
       throw new Error(`There is no package called "${attr}" in this system's nixpkgs`);
     }
-    const packages = [...current.packages, attr].sort();
-    const next = { ...current, packages };
     // An app from the catalogue is said in the catalogue's words, which were written for people.
     const known = CURATED_APPS.find((a) => a.attr === attr);
+    const packages = [...current.packages, attr].sort();
+    const next = { ...current, packages };
+    // A closed program is allowed by name, in the same yes that installs it,
+    // and no other with it (distro/modules/builders.nix). Some are made of
+    // several closed packages, and then the catalogue names them all.
+    const closed = !info.free && sys ? known?.closed || [info.name || attr] : [];
+    if (closed.length) next.unfree = [...new Set([...(current.unfree || []), ...closed])].sort();
+    // Said before the yes, because the yes covers it.
+    const notFree = info.free ? "" : ` It is not free software: ${known?.maker ? `the licence of ${known.maker}` : "its maker's licence"} applies, and your yes allows this one only.`;
     const sentence = known
-      ? `Install ${known.name}: ${known.summary.replace(/\.$/, "")}.${info.free ? "" : " It is not free software."}`
-      : `Install ${info.name || attr}${info.version ? ` ${info.version}` : ""}${info.description ? `: ${info.description.replace(/\.$/, "")}` : ""}.${info.free ? "" : " It is not free software."}`;
-    const lines = [`  "packages": [`, ...packages.map((x) => `${x === attr ? "+" : " "}   "${x}",`), `  ]`].join("\n");
+      ? `Install ${known.name}: ${known.summary.replace(/\.$/, "")}.${notFree}`
+      : `Install ${info.name || attr}${info.version ? ` ${info.version}` : ""}${info.description ? `: ${info.description.replace(/\.$/, "")}` : ""}.${notFree}`;
+    const lines = [`  "packages": [`, ...packages.map((x) => `${x === attr ? "+" : " "}   "${x}",`), `  ]`, ...(closed.length ? [`  "unfree": [`, ...next.unfree.map((x) => `${(current.unfree || []).includes(x) ? " " : "+"}   "${x}",`), `  ]`] : [])].join("\n");
     if (sys) return { value: attr, sentence, lines, commitMessage: `Install ${attr}`, path: sys.file, before: sys.text, after: JSON.stringify(next, null, 2) + "\n" };
     const path = this.state.settingsFile;
     return { value: attr, sentence, lines, commitMessage: `Install ${attr}`, path, before: await readOr(path, null), after: this.state.serialise(next) };

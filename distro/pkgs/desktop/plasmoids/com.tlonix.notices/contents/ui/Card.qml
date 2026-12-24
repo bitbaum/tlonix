@@ -4,6 +4,7 @@ import QtQuick
 import org.kde.kirigami as Kirigami
 import org.kde.kquickcontrolsaddons as Extra
 import org.kde.notificationmanager as Manager
+import org.kde.plasma.plasma5support as P5Support
 
 Rectangle {
     id: card
@@ -28,6 +29,23 @@ Rectangle {
     readonly property int keep: model.resident ? Manager.Notifications.None : Manager.Notifications.Close
     readonly property var at: source.index(index, 0)
     readonly property string picture: String(model.iconName ?? "")
+
+    // KDE's crash handler says that a program crashed; this says why, when
+    // asked: in a terminal, which first shows what would be sent, and to whom.
+    readonly property bool crash: model.notifyRcName === "drkonqi-coredump-launcher" && !model.expired
+    property bool canExplain: false
+    Loader {
+        id: explainer
+        active: card.crash
+        sourceComponent: P5Support.DataSource {
+            engine: "executable"
+            connectedSources: ["command -v tlonix-why-crash"]
+            onNewData: (source, data) => {
+                if (source.startsWith("command -v")) card.canExplain = data["exit code"] === 0;
+                disconnectSource(source);
+            }
+        }
+    }
 
     Brand { id: brand }
     implicitHeight: body.implicitHeight + 28
@@ -216,7 +234,7 @@ Rectangle {
             width: parent.width
             topPadding: 5
             spacing: 20
-            visible: !card.open && (buttons.count > 0 || pause.visible || stop.visible)
+            visible: !card.open && (buttons.count > 0 || (card.crash && card.canExplain) || pause.visible || stop.visible)
             Repeater {
                 id: buttons
                 model: {
@@ -236,6 +254,12 @@ Rectangle {
                         else card.source.invokeAction(card.at, modelData.name, card.keep);
                     }
                 }
+            }
+            Quiet {
+                id: why
+                visible: card.crash && card.canExplain
+                text: "Find out why"
+                onClicked: explainer.item.connectSource("systemd-run --user --collect --quiet tlonix-why-crash")
             }
             Quiet {
                 id: pause
