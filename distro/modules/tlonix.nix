@@ -126,8 +126,11 @@ let
     else
       { };
   whisperModels = pkgs.callPackage ../../guide/nix/whisper-models.nix { };
-  # Docker and Podman stand for a setup, not for a program (machine.nix).
-  guideNames = lib.subtractLists [ "docker" "podman" ] (systemSettings.packages or [ ]);
+  # Those that a module installs, with what they need, are not installed a
+  # second time as a bare package (app-needs.nix).
+  guideNames = lib.subtractLists (lib.attrNames (
+    lib.filterAttrs (_: need: need.brings or false) cfg.apps.needs
+  )) (systemSettings.packages or [ ]);
   # An app that NixOS no longer has under its name is left out and named
   # (/etc/tlonix/apps-missing.json), so that one app cannot stop every update.
   # Only a missing name: one that NixOS refuses to build still says so.
@@ -612,6 +615,8 @@ in
     ./builders.nix
     # Containers, the graphics card, a local model on it, boards.
     ./machine.nix
+    # What an app needs besides its package: app-needs.nix.
+    ./apps.nix
   ];
 
   options.tlonix = {
@@ -1035,7 +1040,7 @@ in
             desktop
             ;
           keys = keysPackage;
-          inherit tiles screenshots;
+          inherit tiles screenshots cli;
         };
 
         # The system is one description in text, built with flakes.
@@ -1423,6 +1428,38 @@ in
           };
         };
       })
+
+      # ── a person's files, on a drive of theirs ──────────────────────────
+      # Nothing of it starts before `tlonix backup setup` has written its file.
+      # Then it looks for the drive every quarter of an hour, and backs up once
+      # a day when it is there.
+      {
+        systemd.user.timers.tlonix-backup = {
+          description = "Look for the drive with your backup";
+          wantedBy = [ "graphical-session.target" ];
+          partOf = [ "graphical-session.target" ];
+          after = [ "graphical-session.target" ];
+          # Not part of timers.target, like the look's: or logging out goes in a circle.
+          unitConfig = {
+            DefaultDependencies = false;
+            ConditionPathExists = "%E/tlonix/backup.json";
+          };
+          timerConfig = {
+            OnActiveSec = "3min";
+            OnCalendar = "*:0/15";
+          };
+        };
+        systemd.user.services.tlonix-backup = {
+          description = "Your files, encrypted, onto your drive";
+          unitConfig.ConditionPathExists = "%E/tlonix/backup.json";
+          serviceConfig = {
+            Type = "oneshot";
+            ExecStart = "${cli}/bin/tlonix backup --by-itself";
+            Nice = 10;
+            IOSchedulingClass = "idle";
+          };
+        };
+      }
 
       # ── a light machine ─────────────────────────────────────────────────
       (lib.mkIf cfg.light.enable {

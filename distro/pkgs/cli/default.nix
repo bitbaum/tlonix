@@ -17,6 +17,11 @@
   git,
   findutils,
   hwdata,
+  restic,
+  runCommand,
+  util-linux,
+  udisks2,
+  libsecret,
   callPackage,
   agents ? callPackage ../agents { },
 }:
@@ -26,7 +31,14 @@ let
   helpers = lib.concatMapStringsSep " " (app: "${app.command}=${app.attr}") (
     lib.filter (app: lib.elem "coding helper" (app.need or [ ])) (lib.importJSON ../../../guide/apps.json).apps
   );
-  words = "status update rollback generations world settings programs keys playing virgil ask explain new env git code agents shell doctor help";
+  words = "status update rollback generations world settings programs keys playing virgil ask explain new env git backup code agents shell doctor help";
+
+  # restic by itself: its package brings two programs for backups over the
+  # network (rclone alone is 100 MB), and `tlonix backup` writes to a drive.
+  resticAlone = runCommand "restic-alone-${restic.version}" { } ''
+    install -D ${restic}/bin/.restic-wrapped $out/bin/restic
+    $out/bin/restic version
+  '';
 
   command = writeShellApplication {
     name = "tlonix";
@@ -48,6 +60,7 @@ let
         [
           "# include env.sh\n"
           "# include git.sh\n"
+          "# include backup.sh\n"
           "@helpers@"
         ]
         [
@@ -63,6 +76,24 @@ let
             (builtins.readFile ./env.sh)
           )
           (builtins.readFile ./git.sh)
+          (builtins.replaceStrings
+            [
+              "@backup_tools@"
+              "@backup_words@"
+            ]
+            [
+              (lib.makeBinPath [
+                resticAlone
+                util-linux
+                udisks2
+                libsecret
+              ])
+              # BIP 39's English list (MIT): 2048 plain words, no two of
+              # which begin with the same four letters.
+              "${./words.txt}"
+            ]
+            (builtins.readFile ./backup.sh)
+          )
           helpers
         ]
         (builtins.readFile ./tlonix.sh);
@@ -82,7 +113,7 @@ symlinkJoin {
     completion
   ];
   meta = {
-    description = "tlonix: one command for a Tlonix machine (status, update, rollback, generations, world, virgil, ask, new, env, git, code, doctor)";
+    description = "tlonix: one command for a Tlonix machine (status, update, rollback, generations, world, virgil, ask, new, env, git, backup, code, doctor)";
     homepage = "https://github.com/bitbaum/tlonix";
     license = lib.licenses.mit;
     platforms = lib.platforms.linux;

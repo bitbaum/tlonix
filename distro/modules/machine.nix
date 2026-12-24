@@ -30,8 +30,8 @@ in
   options.tlonix = {
     containers.enable = lib.mkOption {
       type = lib.types.bool;
-      default = asked.containers or (lib.any (p: lib.elem p [ "docker" "podman" ]) (asked.packages or [ ]));
-      defaultText = lib.literalExpression "true once Docker or Podman was installed through Virgil";
+      default = asked.containers or false;
+      defaultText = lib.literalExpression "false, until Docker or Podman was installed through Virgil (app-needs.nix)";
       description = ''
         Containers, without giving any program the whole computer. They are
         run by Podman, as the person who starts them; `docker` and `docker
@@ -47,7 +47,7 @@ in
     boards.enable = lib.mkOption {
       type = lib.types.bool;
       default = asked.boards or false;
-      defaultText = lib.literalExpression "false";
+      defaultText = lib.literalExpression "false, until PlatformIO was installed through Virgil (app-needs.nix)";
       description = ''
         Tools for small boards (Arduino, ESP32, Raspberry Pi Pico, STM32):
         arduino-cli, PlatformIO, esptool, picotool, probe-rs, OpenOCD, stlink
@@ -142,6 +142,8 @@ in
           pkgs.openocd
           pkgs.stlink
         ];
+        # PlatformIO tells its maker how it is used unless it is told not to.
+        environment.sessionVariables.PLATFORMIO_SETTING_ENABLE_TELEMETRY = lib.mkDefault "no";
         # Their probes belong to the person at the screen. (Not stlink's own
         # rules, which give them to everybody; these two name the same ones.)
         services.udev.packages = [
