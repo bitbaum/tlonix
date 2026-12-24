@@ -118,7 +118,7 @@ a[href^="http"]::after, a[href^="http"] .lw::after { content: "\2197"; display: 
 a[href^="http"]:has(> .lw)::after { content: none; }
 a[href^="http"] .lw { white-space: nowrap; }
 /* where a link carries no arrow (buttons, the index, the menu, the doors) its last word carries none either */
-:is(.index a, .brand, .mm a, .btn, .doors a, .wbtn, .dk-btn) .lw::after { content: none !important; }
+:is(.index a, .brand, .mm a, .top-links a, .btn, .doors a, .wbtn, .dk-btn) .lw::after { content: none !important; }
 a[href^="http"]:hover::after, a[href^="http"]:hover .lw::after { color: var(--color-accent-text); transform: translate(0.08em, -0.2em); }
 :focus-visible { outline: 1px solid var(--color-accent); outline-offset: 4px; border-radius: 4px; }
 code, kbd, pre { font-family: var(--font-mono); font-size: 0.86em; }
@@ -555,8 +555,10 @@ footer { padding-block: var(--space-6) var(--space-4); border-top: 1px solid var
 .foot-name { margin-top: var(--space-2); font-size: var(--step--1); color: var(--color-text-muted); }
 .foot-name a { display: inline-block; padding-block: 0.7rem; }
 .foot-line { font: italic 400 var(--step-3)/1.05 var(--font-serif); letter-spacing: -0.01em; max-width: 16ch; color: var(--ink-2); }
-.foot-cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-3); font-size: var(--step--1); }
-@media (max-width: 540px) { .foot-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3) var(--space-2); } }
+/* four groups: side by side where a column holds its longest word, else two and two, never three and one */
+.foot-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3) var(--space-2); font-size: var(--step--1); }
+@media (min-width: 600px) and (max-width: 899.98px) { .foot-cols { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (min-width: 1100px) { .foot-top { grid-template-columns: 1fr 1.3fr; } .foot-cols { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-3); } }
 .foot-cols ul { list-style: none; display: grid; gap: 0.45rem; }
 .foot-cols a { color: var(--color-text-muted); text-decoration: none; overflow-wrap: break-word; }
 .foot-cols a:hover { color: var(--color-text); }
@@ -799,7 +801,7 @@ html:not(.can-ask) .how-ask { display: none; } /* only with the guide switched o
 .menu-btn:hover, .menu-btn[aria-expanded="true"] { color: var(--color-text); }
 .menu-btn .bars { display: grid; gap: 5px; width: 18px; flex: none; }
 .menu-btn { flex: none; }
-.menu-label { white-space: nowrap; } /* the word is whole or it is not shown: see the header's budget on a phone, below */
+.menu-label, .nav-g { white-space: nowrap; } /* a word is whole or it is not shown: see the header's budget, below */
 .menu-btn .bars i { display: block; height: 1px; background: currentColor; transition: transform 0.5s var(--ease); }
 .menu-btn[aria-expanded="true"] .bars i:first-child { transform: translateY(3px) rotate(45deg); }
 .menu-btn[aria-expanded="true"] .bars i:last-child { transform: translateY(-3px) rotate(-45deg); }
@@ -823,10 +825,20 @@ html:not(.can-ask) .how-ask { display: none; } /* only with the guide switched o
 @media (min-width: 900px) {
   .nav { display: flex; }
   .menu-btn { display: none; }
-  .menu { position: absolute; inset: 100% 0 auto 0; padding: var(--space-4) 0 var(--space-4); overflow: visible; background: rgba(var(--ground-rgb), 0.9); border-bottom: 1px solid var(--color-line); box-shadow: 0 30px 60px -30px rgba(0, 0, 0, 0.5); }
+  .menu { position: absolute; inset: 100% 0 auto 0; padding: var(--space-4) 0 var(--space-4); max-height: calc(100dvh - 4rem); overscroll-behavior: contain; background: rgba(var(--ground-rgb), 0.9); border-bottom: 1px solid var(--color-line); box-shadow: 0 30px 60px -30px rgba(0, 0, 0, 0.5); }
   .menu-open .top { background: rgba(var(--ground-rgb), 0.9); }
   .mm { grid-template-columns: repeat(4, 1fr); gap: var(--space-4); }
   .mm b { font-size: 1rem; font-weight: 500; }
+  .mm > .mm-langs { grid-column: 1 / -1; margin-top: 0; }
+}
+/* the shelf hangs from a header that never scrolls, so it has to fit the window: closer rows on a low screen, and on
+   a lower one the names without their descriptions. Lower still, it scrolls. */
+@media (min-width: 900px) and (max-height: 1000px) { .mm a { padding-block: 0.5rem; } }
+@media (min-width: 900px) and (max-height: 860px) {
+  .menu { padding-block: var(--space-3); }
+  .mm a { padding-block: 0.45rem; align-items: center; }
+  .mm small { display: none; }
+  .mm .glyph { margin-top: 0; }
 }
 
 /* ===============================================================
@@ -839,6 +851,7 @@ html:not(.can-ask) .how-ask { display: none; } /* only with the guide switched o
 .hero-line { margin-top: var(--space-3); font: 300 var(--step-2)/1.2 var(--font-sans); letter-spacing: -0.02em; color: var(--ink-1); max-width: 30ch; text-wrap: balance; }
 .hero-world { display: inline-flex; align-items: center; min-height: 44px; margin-top: var(--space-2); font: 400 var(--step--2)/1.2 var(--font-mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-3); text-decoration: none; }
 .hero-world i { margin-inline-start: 0.6em; font: italic 400 var(--step-0)/1.2 var(--font-serif); letter-spacing: 0; text-transform: none; color: var(--ink-2); }
+.hero-world[hidden] { display: none; } /* until the script has named it */
 .hero-world:hover i { color: var(--ink-1); }
 @media (min-width: 900px) { .hero-world { position: absolute; inset-inline-end: 0; bottom: 0.2rem; margin: 0; } }
 .hero-sub { margin-top: 0.6rem; font: italic 400 var(--step-1)/1.4 var(--font-serif); color: var(--color-text-muted); max-width: 34ch; }
@@ -2159,14 +2172,18 @@ summary.mf-label::-webkit-details-marker { display: none; }
 .inst-sha { margin-top: var(--space-3); }
 .inst-sha .cmd code { overflow-wrap: anywhere; white-space: normal; }
 @media (max-width: 899px) { .top-links a[href$="log.xml"] { display: none; } }
-/* The header's budget on a phone. The row holds the emblem and the name, Sign in, the language and the menu.
-   What does not fit leaves whole, never squeezed: GitHub under 600 (it is in the menu, under Join, and in the
-   footer), the word Menu under 480 (the bars stay, and the name for a screen reader), the name beside the
-   emblem under 360. At 280 that is 30 + 70 + 44 + 44 and three gaps: 212 of the 240 there are. */
+/* The header's budget. The row holds the emblem and the name, Sign in (the account's loader puts it there, 112 px
+   at first), the language and the menu. What does not fit leaves whole, never squeezed: GitHub under 600 and beside
+   the four menu names up to 1100 (it is in the menu, under Join), the word Menu under 480 (the bars stay, and the
+   word for a screen reader), the name beside the emblem under 390 with Sign in, under 320 without. The language
+   never leaves. At 320 with Sign in that is 30 + 112 + 44 + 44 and three gaps: 254 of the 280 there are. */
+.top-lang { flex: none; }
 .top-lang > summary { white-space: nowrap; justify-content: center; min-width: 2.75rem; }
+@media (min-width: 900px) and (max-width: 1099.98px) { .top-links { display: none; } }
 @media (max-width: 599.98px) { .top-links { display: none; } .top > .wrap { justify-content: flex-end; } .top > .wrap > .brand { margin-inline-end: auto; } }
 @media (max-width: 479.98px) {
   .menu-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .menu-btn { min-width: 2.75rem; padding-inline: 0; justify-content: center; }
 }
-@media (max-width: 359.98px) { .top .wordmark { display: none; } }
+@media (max-width: 389.98px) { .top > .wrap:has(> .tlx-account) .wordmark { display: none; } }
+@media (max-width: 319.98px) { .top .wordmark { display: none; } }
