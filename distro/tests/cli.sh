@@ -389,7 +389,17 @@ if [ -e "$HOME/.config/tlonix/plain-shell" ]; then pass "shell plain leaves its 
 expect "shell status: plain" 0 "plain" -- "$tlonix" shell status
 expect "shell comfort" 0 "comfort again" -- "$tlonix" shell comfort
 if [ ! -e "$HOME/.config/tlonix/plain-shell" ]; then pass "shell comfort takes the mark away"; else fail "the mark is still there"; fi
-expect "shell: anything else is refused" 1 "plain, comfort or status" -- "$tlonix" shell loud
+expect "shell: anything else is refused" 1 "plain, comfort, status or colours" -- "$tlonix" shell loud
+
+# shell colours: the person's choice goes to tlonix-colours (tests/colours.sh tries that).
+expect "shell colours without the look" 1 "tlonix-colours is not here" -- "$tlonix" shell colours
+printf '#!/bin/sh\necho "$*" >>"%s/colours-asked"\n[ $# -gt 1 ] || echo dark\n' "$work" >"$work/bin/tlonix-colours"
+chmod +x "$work/bin/tlonix-colours"
+expect "shell colours: which it is" 0 "dark" -- "$tlonix" shell colours
+expect "shell colours desktop" 0 "light and dark with the desktop" -- "$tlonix" shell colours desktop
+if grep -qx "terminal desktop" "$work/colours-asked"; then pass "the choice is passed on"; else fail "tlonix-colours was not asked"; fi
+expect "shell colours: anything else is refused" 1 "desktop or dark" -- "$tlonix" shell colours pink
+rm "$work/bin/tlonix-colours"
 
 # ── doctor ──────────────────────────────────────────────────────────────────
 expect "doctor: Tlonix" 0 "ok    this is Tlonix" -- "$tlonix" doctor

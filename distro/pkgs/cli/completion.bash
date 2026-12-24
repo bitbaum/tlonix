@@ -19,7 +19,7 @@ _tlonix() {
       env) words="$(tlonix __names kinds 2>/dev/null) --list --yes --help" ;;
       new) [ "$COMP_CWORD" -eq 2 ] || words="$(tlonix __names kinds 2>/dev/null) --yes" ;;
       git) words="key --help" ;;
-      shell) words="plain comfort status --help" ;;
+      shell) words="plain comfort colours status --help" ;;
       help) words="@words@" ;;
       status | generations | doctor) words="--help" ;;
     esac
