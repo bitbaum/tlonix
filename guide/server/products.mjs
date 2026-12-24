@@ -21,6 +21,9 @@ export function kindOf(tool, args = {}) {
   return tool.annotations?.readOnlyHint === true ? "read" : "ask";
 }
 
+/** Needs the button; a spoken yes is not enough. Known by name too, whatever the product says of itself. */
+export const serious = (tool) => tool.annotations?.destructiveHint !== false || /(^|_)(publish|post|decide|delete|remove|pay|send|book)(_|$)/.test(tool.name);
+
 const words = (k) => k.replace(/_id$/, "").replaceAll("_", " ");
 /** Each argument on a line of its own, whole: what is not shown cannot be agreed to. */
 export function linesOf(args) {
@@ -78,7 +81,7 @@ export class Products {
       if (p.state === "failed") throw new Error(p.error);
       return { done: true, answer: cut(this.answers.get(p) ?? ""), note: p.back === "now" ? "Undo takes it back." : "There is no undo for it." };
     }
-    const ask = { id: randomBytes(9).toString("hex"), server, product: this.account.servers[server].name, tool: name, title: tool.title || name, args: structuredClone(args), lines: linesOf(args), hard: tool.annotations?.destructiveHint !== false, status: "waits", until: this.now() + WAITS };
+    const ask = { id: randomBytes(9).toString("hex"), server, product: this.account.servers[server].name, tool: name, title: tool.title || name, args: structuredClone(args), lines: linesOf(args), hard: serious(tool), status: "waits", until: this.now() + WAITS };
     for (const [id, a] of this.asks) if (a.until < this.now()) this.asks.delete(id);
     this.asks.set(ask.id, ask);
     this.changed(this.view(ask));

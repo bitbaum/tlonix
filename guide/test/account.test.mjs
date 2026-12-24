@@ -6,7 +6,7 @@ import { createHash } from "node:crypto";
 import { createServer } from "node:http";
 import { Account } from "../server/account.mjs";
 import { Acts } from "../server/acts.mjs";
-import { kindOf, linesOf, Products } from "../server/products.mjs";
+import { kindOf, linesOf, Products, serious } from "../server/products.mjs";
 
 const TOOLS = {
   orangecat: [
@@ -140,5 +140,8 @@ test("giving a to-do to a bot is no longer one's own affair", () => {
   assert.equal(kindOf({ name: "orangecat_update_todo" }, { id: "1", done: true }), "own");
   assert.equal(kindOf({ name: "orangecat_update_todo" }, { id: "1", bot_id: "b" }), "ask");
   assert.equal(kindOf({ name: "orangecat_agenda" }), "ask", "not said is not harmless");
+  const mild = { destructiveHint: false };
+  assert.equal(serious({ name: "loki_publish_site", annotations: mild }), true, "publishing needs the button");
+  assert.equal(serious({ name: "loki_dispatch", annotations: mild }), false);
   assert.deepEqual(linesOf({ bot_id: "b", with: ["a"], x: "" }), ["bot: b", 'with: ["a"]']);
 });

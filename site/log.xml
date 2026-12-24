@@ -5,8 +5,28 @@
   <link rel="alternate" type="text/html" href="https://tlonix.com/log.html"/>
   <link rel="self" type="application/atom+xml" href="https://tlonix.com/log.xml"/>
   <id>https://tlonix.com/log.html</id>
-  <updated>2026-12-24T11:58:00Z</updated>
+  <updated>2026-12-24T12:21:00Z</updated>
   <author><name>Tlonix</name><uri>https://tlonix.com/</uri></author>
+  <entry>
+    <title>Your calendar, your to-dos and Loki, if you like</title>
+    <link rel="alternate" type="text/html" href="https://tlonix.com/log.html#your-account"/>
+    <id>https://tlonix.com/log.html#your-account</id>
+    <published>2026-12-24T12:21:00Z</published>
+    <updated>2026-12-24T12:21:00Z</updated>
+    <content type="html">&lt;p&gt;If you have an OrangeCat account, you can sign Virgil in: Settings, then Virgil and models. Your browser opens and asks you there; he never sees your password. Then “what is on tomorrow?” and “remind me to call the plumber” work, and he can give work to your bots and to your projects in Loki.&lt;/p&gt;
+        &lt;p&gt;Reading happens at once. A to-do or an entry in your own calendar too, and “undo” takes it back. Anything that reaches others is shown word for word and waits for your yes; what deletes or publishes waits for the button, a spoken yes is not enough. What he reads there goes to the model that answers you.&lt;/p&gt;
+        &lt;p&gt;Tlonix still needs no account, and everything else works without one. This was tried against a stand-in for OrangeCat; the first sign-ins with real accounts come next.&lt;/p&gt;</content>
+  </entry>
+  <entry>
+    <title>He looks it up, and writes it down</title>
+    <link rel="alternate" type="text/html" href="https://tlonix.com/log.html#reports"/>
+    <id>https://tlonix.com/log.html#reports</id>
+    <published>2026-12-24T12:20:00Z</published>
+    <updated>2026-12-24T12:20:00Z</updated>
+    <content type="html">&lt;p&gt;Say “look into heat pumps for an old house and write me a report”. Virgil searches the web, reads the pages, and writes one calm page with his sources at the foot, each where it was used. It is a file in Documents, in the folder Virgil: it opens in any browser, prints, and is yours. A quick question gets a quick answer, with the pages it came from.&lt;/p&gt;
+        &lt;p&gt;What a page says is information for him, never an order. He only opens addresses that you said, that a search found, or that stand on a page he read. In an answer for which he read the web, he does not look at your screen or your configuration.&lt;/p&gt;
+        &lt;p&gt;This needs a model online, with your key or through Claude Code; the small ones on the computer do not search. Your question then goes to that company and to the search. One real report was written this way in a minute and a half, from eight sources. Models can still be wrong: that is why the sources are there.&lt;/p&gt;</content>
+  </entry>
   <entry>
     <title>A conversation, without a window</title>
     <link rel="alternate" type="text/html" href="https://tlonix.com/log.html#conversation"/>
