@@ -8,6 +8,7 @@
 # that person can change, and nothing proprietary is switched on.
 {
   config,
+  options,
   lib,
   pkgs,
   ...
@@ -108,6 +109,34 @@ let
       "voice"
     ];
   };
+
+  # The black screen while the computer starts: the emblem, the name, and the
+  # question for the disk's passphrase.
+  start = pkgs.callPackage ../pkgs/start { };
+
+  # What draws the login is started by NixOS's own command. Where there is a
+  # touch screen (udev knows), the same command is told of Plasma's keys to
+  # tap; anywhere else, and whenever that cannot be found out, it is the plain
+  # one, so that nobody is left without a login for want of a keyboard.
+  loginScreen =
+    let
+      plain = options.services.displayManager.sddm.wayland.compositorCommand.default;
+      # Nobody is logged in there who has chosen colours: the night's.
+      night = pkgs.runCommandLocal "tlonix-login-colours" { } ''
+        mkdir $out
+        cp ${look}/share/color-schemes/TlonixNight.colors $out/kdeglobals
+      '';
+      keys = pkgs.writeShellScript "tlonix-login-keys" ''
+        export XDG_CONFIG_DIRS=${night}:/etc/xdg XDG_CURRENT_DESKTOP=KDE KDE_SESSION_VERSION=6
+        exec ${lib.getExe' pkgs.kdePackages.plasma-keyboard "plasma-keyboard"}
+      '';
+    in
+    pkgs.writeShellScript "tlonix-login-screen" ''
+      if [ -x ${keys} ] && ${lib.getExe pkgs.gnugrep} -qsx E:ID_INPUT_TOUCHSCREEN=1 /run/udev/data/c13:*; then
+        exec ${plain} --inputmethod ${keys}
+      fi
+      exec ${plain}
+    '';
 
   uiFont = size: "Inter,${toString size},-1,5,400,0,0,0,0,0,0,0,0,0,0,1";
 
@@ -280,12 +309,29 @@ let
     inactive_tab_background #12151e
     window_padding_width 10
     font_size 11.5
+    # What programs write in colour (the colours as in Zellij below).
+    color0 #12151e
+    color1 #e06c75
+    color2 #98c379
+    color3 #e8c07a
+    color4 #7aa2f7
+    color5 #bb9af7
+    color6 #7dcfff
+    color7 #c8c5be
+    color8 #7c7c88
+    color9 #f08c94
+    color10 #b1d694
+    color11 #f4d59c
+    color12 #9dbafa
+    color13 #cfb6fa
+    color14 #a6dfff
+    color15 #ece8df
     enable_audio_bell no
     confirm_os_window_close 0
   '';
 
   zellijDefaultConf = ''
-    // Tlonix default Zellij configuration (/etc/xdg/zellij/config.kdl).
+    // Tlonix default Zellij configuration (/etc/zellij/config.kdl).
     // Create ~/.config/zellij/config.kdl to override any setting.
     simplified_ui false
     pane_frames true
@@ -359,7 +405,7 @@ in
       description = ''
         The terminal pinned to the Tlonix dock and set as the desktop default.
         "kitty-zellij" installs Kitty and Zellij with Tlonix dark
-        moon-gold defaults under /etc/xdg (override in ~/.config). Switch to
+        moon-gold defaults under /etc (override in ~/.config). Switch to
         "ghostty", "alacritty", "wezterm", or "konsole" in one line or by
         asking Virgil.
       '';
@@ -784,6 +830,22 @@ in
         services.displayManager.sddm.wayland.enable = lib.mkDefault true;
         services.displayManager.defaultSession = lib.mkDefault "plasma"; # Plasma on Wayland
 
+        # From the first second it is Tlonix: the emblem on black instead of
+        # lines of text, and the disk's passphrase asked there (Esc shows the
+        # text). The list of versions to go back to waits two seconds.
+        # `boot.plymouth.enable = false;` brings the text back.
+        boot.plymouth.enable = lib.mkDefault true;
+        boot.plymouth.theme = lib.mkDefault "tlonix";
+        boot.plymouth.themePackages = [ start ];
+        boot.plymouth.font = lib.mkDefault "${pkgs.inter}/share/fonts/truetype/InterVariable.ttf";
+        boot.kernelParams = lib.mkIf config.boot.plymouth.enable [ "quiet" ];
+        boot.consoleLogLevel = lib.mkIf config.boot.plymouth.enable (lib.mkDefault 3);
+        boot.loader.timeout = lib.mkDefault 2;
+
+        # A tablet, or a laptop folded over: the picture turns with it. The
+        # service starts only where there is a sensor for it.
+        hardware.sensor.iio.enable = lib.mkDefault true;
+
         # NixOS's Plasma module starts two services that use the network
         # without being asked each time: the location service (it sends the
         # Wi-Fi networks in range to a server to learn where the machine is)
@@ -865,6 +927,8 @@ in
           # buttons everybody looks for. Nothing on the left.
           kwinrc."org.kde.kdecoration2".ButtonsOnLeft = lib.mkDefault "";
           kwinrc."org.kde.kdecoration2".ButtonsOnRight = lib.mkDefault "IAX";
+          # A screen plugged in later gets the sky and a bar at once (pkgs/look/screens).
+          kwinrc.Plugins."com.tlonix.screensEnabled" = lib.mkDefault true;
           # Plasma takes its locked screen from its shell, so the shell is
           # ours: Plasma's own, with Tlonix's locked screen in it.
           plasmashellrc.Shell.ShellPackage = lib.mkDefault desktop.shellId;
@@ -979,7 +1043,8 @@ in
             "xdg/kitty/kitty.conf".text = kittyDefaultConf;
           }
           // lib.optionalAttrs (cfg.terminal == "kitty-zellij" || cfg.terminal == "ghostty") {
-            "xdg/zellij/config.kdl".text = zellijDefaultConf;
+            # (Zellij looks in ~/.config/zellij, then here, and not in /etc/xdg.)
+            "zellij/config.kdl".text = zellijDefaultConf;
           };
 
         # The faces the locked screen, the login and Virgil are set in.
@@ -991,6 +1056,16 @@ in
         # The login: Tlonix's own, in front of the sky. (900: stronger than
         # Plasma's default "breeze", weaker than your own line.)
         services.displayManager.sddm.theme = lib.mkOverride 900 "${desktop}/share/sddm/themes/${desktop.loginTheme}";
+        # Its letters and its pointer, as on the desktop (NixOS says which
+        # only for Plasma's own login).
+        services.displayManager.sddm.settings.Theme = {
+          Font = lib.mkDefault (uiFont 10);
+          CursorTheme = lib.mkDefault "breeze_cursors";
+          CursorSize = lib.mkDefault 24;
+        };
+        services.displayManager.sddm.wayland.compositorCommand = lib.mkIf (
+          config.services.displayManager.sddm.wayland.compositor == "kwin"
+        ) (lib.mkDefault "${loginScreen}");
 
         # Plasma's locked screen offers a fingerprint whenever it is not told
         # that there is none. Without the fingerprint service there is none,
@@ -1005,6 +1080,16 @@ in
           serviceConfig = {
             Type = "oneshot";
             ExecStart = lib.getExe look;
+          };
+        };
+        # The screens changed (KWin says so): the sky and a bar for a new one.
+        # Its own service, because the one above stops with its timer when a
+        # person has chosen to stay in day or night.
+        systemd.user.services.tlonix-screens = {
+          description = "Tlonix look: the sky and a bar on a new screen";
+          serviceConfig = {
+            Type = "oneshot";
+            ExecStart = "${lib.getExe look} --screens";
           };
         };
         systemd.user.timers.tlonix-look = {

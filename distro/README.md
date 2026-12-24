@@ -307,6 +307,17 @@ The look, unless `tlonix.look.enable = false`:
   of those two (or Plasma's untouched default). Choose any other scheme in
   System Settings and it leaves the colours alone until you choose a Tlonix
   one again.
+- **The start**: the emblem on black in place of lines of text, the disk's
+  passphrase asked there, and two seconds for the list of earlier versions
+  (Plymouth, the kernel's word `quiet`; `boot.plymouth.enable = false;` leaves
+  both out). (`distro/pkgs/start`)
+- **A screen plugged in later** gets the sky, and a bar like the one that is
+  there, once per screen (`tlonix-look --screens`, started by a script inside
+  KWin, `distro/pkgs/look/screens`). A bar you take away stays away.
+- **Where there is a touch screen, keys to tap**: Plasma's own on-screen
+  keyboard, at the login and, set once per person, on the desktop and the
+  locked screen. A computer without a touch screen does not start them. The
+  picture turns with the device where it has a sensor for that.
 - **The surface of the panel and of what opens from it**: dark glass with a
   hairline of light (`com.tlonix.glass`), by day as well. Yours to change
   afterwards (System Settings, Plasma Style).
@@ -442,7 +453,7 @@ Virgil, unless `tlonix.guide.enable = false`:
   removes it for good.
 
 Nothing else. In particular: no user, no group, no password, no sudo rule,
-no firewall rule, no kernel setting, and no package that is not free software
+no firewall rule, and no package that is not free software
 (the test machines are built with unfree packages refused, which is NixOS's
 default, so one in the closure would stop the build).
 
@@ -867,6 +878,7 @@ commands on the left are the ones to type on a machine that runs Tlonix; the
 | On a Plasma without Tlonix, the installer installs, selects and removes the sky | | `desktop` |
 | A plain NixOS becomes Tlonix by the documented commands | | `becomes` |
 | The screen locks, and the password opens it | `loginctl lock-session`, then `journalctl -b \| grep -e "built-in locker" -e "Path traversal"` prints nothing | `desktop` |
+| The login fits every screen from 800x480 to 3840x2160, also standing upright and with letters twice as large | `nix build github:bitbaum/tlonix#checks.x86_64-linux.any-screen` | `any-screen` |
 | No Tlonix package installs into a folder that belongs to another package | `nix build github:bitbaum/tlonix#checks.x86_64-linux.own-folders && cat result` | `own-folders`, `desktop` |
 | Virgil runs as each person, opens once by himself, shows on Meta+Space (Toggle on D-Bus); a setting is tried live, undone exactly, kept in `~/.config/tlonix/settings.json` and listed in Recently | `systemctl --user status tlonix-guide`, `tlonix-guide try animationSpeed 0.5`, `tlonix-guide undo` | `becomes`, `desktop` |
 | The desktop starts six times in a row and never crashes; broken on purpose, a plain one starts in its place, says so, and leaves the panels alone | `systemctl --user status tlonix-desktop-rescue` | `desktop`, `becomes`, `image` |
@@ -917,8 +929,8 @@ image's files, the module or the template change, and every night.
   For Virgil the same: the local model and a provider are exercised against
   stand-ins in his own tests (`guide/test`), not for real, and a system
   change (build, password, switch) is not run in a test machine.
-- **The boot menu** is NixOS's own and is not part of our tests (the test
-  machines start without one).
+- **The boot menu** is NixOS's own, waits two seconds here, and is not part
+  of our tests (the test machines start without one).
 - **One graphics card measured**, an integrated one, and neither processor
   use nor battery life on it (see "What it costs"). The stepping down to
   fewer pixels and a slower pace is tried on that card and, in the `desks`
@@ -984,8 +996,17 @@ image's files, the module or the template change, and every night.
   person's panels under the shell's name
   (`~/.config/plasma-com.tlonix.shell-appletsrc`), so theirs are copied
   across once before the desktop starts; and the copy is of the Plasma this
-  system was built with, so it moves with every update. The login no longer
-  copies Breeze's and has no on-screen keyboard yet.
+  system was built with, so it moves with every update.
+- **Keys to tap have met no login on a real touch screen.** Where udev lists
+  a touch screen, the login's screen is started with Plasma's on-screen
+  keyboard, and each person's desktop is given it once; a computer without
+  one starts neither. A touch screen that is found only after the login is
+  drawn gets its keys at the next one. The disk's passphrase is asked
+  before all of this and still needs a real keyboard.
+- **The screen while the computer starts** (the emblem, and the question for
+  the disk's passphrase) is the same from the stick and on an installed
+  machine; Esc shows the text behind it, and `boot.plymouth.enable = false;`
+  leaves it out.
 - **The image has met no real computer.** It is started and installed in
   virtual machines, under UEFI, with Secure Boot off. It is not signed, and
   an installed system is not either, so Secure Boot has to stay off.
@@ -1070,6 +1091,7 @@ nix build .#checks.x86_64-linux.worlds && cat result
 nix build .#checks.x86_64-linux.desks && cat result/small result/large result/none
 nix build .#checks.x86_64-linux.travel && cat result/log   # result/*.png: the rings
 nix build .#checks.x86_64-linux.preview          # result/*.png: the sky, drawn
+nix build .#checks.x86_64-linux.any-screen       # result/*/: the login at 75 sizes
 nix build .#checks.x86_64-linux.desktop -L       # boots a machine; result/*.png
 nix build .#checks.x86_64-linux.becomes -L       # a plain NixOS becomes Tlonix
 nix build .#iso                                  # the image: result/iso/*.iso

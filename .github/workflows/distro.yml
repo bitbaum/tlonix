@@ -104,6 +104,7 @@ jobs:
             ".#checks.${{ matrix.system }}.own-folders" \
             ".#checks.${{ matrix.system }}.worlds" \
             ".#checks.${{ matrix.system }}.desks" \
+            ".#checks.${{ matrix.system }}.any-screen" \
             ".#checks.${{ matrix.system }}.preview" --no-link
           # The `tlonix` command builds on both kinds of computer; its check is
           # defined for x86_64-linux only, as the desktop tests are.

@@ -2,7 +2,9 @@
 #   - the Tlonix Day and Tlonix Night colour schemes, derived here from
 #     Breeze and refused by the build if a text/background pair is too faint;
 #   - tlonix-look, which picks one of them by the sun, and asks the running
-#     Plasma to make the sky the wallpaper of each desktop, once.
+#     Plasma to make the sky the wallpaper of each desktop, once;
+#   - a script inside KWin (./screens) that has it look again the moment a
+#     screen is plugged in.
 #
 # Nothing here is installed into a folder that belongs to another package
 # (share/plasma/shells/org.kde.plasma.desktop, a look-and-feel of KDE's):
@@ -46,6 +48,8 @@ stdenvNoCC.mkDerivation {
     runHook preInstall
 
     install -Dm644 -t $out/share/color-schemes schemes/TlonixDay.colors schemes/TlonixNight.colors
+    mkdir -p $out/share/kwin/scripts
+    cp -r ${./screens} $out/share/kwin/scripts/com.tlonix.screens
     install -Dm644 ${./tlonix-look.py} $out/libexec/tlonix-look.py
 
     makeWrapper ${python3}/bin/python3 $out/bin/tlonix-look \
@@ -58,6 +62,7 @@ stdenvNoCC.mkDerivation {
         lib.makeBinPath [
           kdePackages.kconfig
           kdePackages.plasma-workspace
+          kdePackages.libkscreen # kscreen-doctor, for the names of the screens
           systemd # busctl, to ask the running Plasma for a wallpaper
         ]
       } \
