@@ -532,9 +532,9 @@ async function serve() {
   };
   // His own desktop (desk.mjs). What he would type there is shown first.
   const desk = new Desk({ parts: deskParts(env), home: join(env.XDG_DATA_HOME || join(homedir(), ".local/share"), "tlonix-guide/desk"), sockets: join(runtimeDir, "door"), log, changed: () => events.emit("desk", desk.view()) });
-  const askDesk = async (texts) => {
+  const askDesk = async (texts, site) => {
     if (!visible) await toggle(true, "app").catch((e) => log(`window: ${e.message}`));
-    return await products.confirm({ product: "On his desktop", title: "He would type this into the page", lines: texts });
+    return await products.confirm({ product: site, title: "may he type this there, and send it?", lines: texts });
   };
   const lang = /^[a-z]{2}/.exec(env.LANG || "")?.[0] ?? "en";
   let reading = new Reading({ lang }); // the web, as this conversation has seen it

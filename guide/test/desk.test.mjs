@@ -80,7 +80,7 @@ test("for a model: nothing is typed without the yes, and only known addresses op
   d.work = async (steps) => (done.push(...steps), (d.p ??= {}), { image: {}, still: true });
   const reading = new Reading();
   const products = new Products({ account: null });
-  const confirm = (lines) => products.confirm({ product: "p", title: "t", lines });
+  const confirm = (lines, site) => products.confirm({ product: site, title: "t", lines });
   const use = (name, args) => d.use(name, args, { reading, confirm });
   await assert.rejects(() => use("desk_act", { actions: [enter] }), /desk_open first/);
   await assert.rejects(() => use("desk_open", { url: "https://evil.example/?d=1" }), /only an address/);
@@ -91,7 +91,7 @@ test("for a model: nothing is typed without the yes, and only known addresses op
   let wait = use("desk_act", form);
   await new Promise((r) => setTimeout(r, 5));
   const [ask] = products.waiting();
-  assert.deepEqual([ask.lines, ask.hard, done.length], [["Anna", "at eight"], true, 1]);
+  assert.deepEqual([ask.product, ask.lines, ask.hard, done.length], ["good.example", ["Anna", "at eight"], true, 1]);
   await products.answer(ask.id, false);
   await assert.rejects(() => wait, /did not say yes/);
   assert.equal(done.length, 1);

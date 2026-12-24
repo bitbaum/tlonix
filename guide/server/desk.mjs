@@ -255,11 +255,12 @@ export class Desk {
       if (!/^https:/.test(url)) throw new Error("only https addresses");
       r = await this.open(url);
       this.typing.fresh();
+      this.site = new URL(url).hostname;
     } else if (name === "desk_act") {
       if (!this.on) throw new Error("nothing is open there yet: desk_open first");
       this.steps(args.actions);
       const texts = this.typing.look(args.actions, { shown: reading.shown });
-      if (texts && !(await confirm(texts))) throw new Error("the person did not say yes, so nothing was typed. Do not try again; tell them what is still open");
+      if (texts && !(await confirm(texts, this.site))) throw new Error("the person did not say yes, so nothing was typed. Do not try again; tell them what is still open");
       r = await this.act(args.actions);
       this.typing.did();
     } else {
