@@ -228,6 +228,7 @@ only.
 | `tlonix.containers.enable` | `false` | Containers without root: Podman, also as `docker`, with `docker compose` and distrobox. No service runs as root for it and nobody joins a group. On by itself once Docker or Podman is installed through Virgil. |
 | `tlonix.boards.enable` | `false` | Tools for Arduino, ESP32, Pico and STM32 boards, and their probes without root. A board's serial port on a USB cable works without it. |
 | `tlonix.graphics.nvidia` | `null` | NVIDIA's own driver: `"current"` (GTX 16, RTX 20 and newer) or `"older"` (GTX 750, 900, 10). `tlonix doctor` says which, and the line that accepts its licence. `null`: the free driver. |
+| `tlonix.firmware.enable` | `false` | Update the firmware of the computer and of what is plugged into it, when you ask: `fwupdmgr refresh`, `fwupdmgr get-updates`, `fwupdmgr update`. Nothing is looked for by itself. In the file Virgil writes: `"firmware": true`. |
 | `tlonix.ai.local.gpu` | `true` with `tlonix.graphics.nvidia` | The local model uses the graphics card, through Vulkan. Also for AMD and Intel cards, when you say so. |
 | `tlonix.updates.enable` | `true` | Keeps the machine current by itself: every hour the flake's inputs are updated and, if anything changed, the machine is built in the background and used from the next start (or at once, with "Use it now" in Virgil). Skips a metered connection and a laptop on battery. `false` leaves updating to you. |
 | `tlonix.updates.flake` | `"/etc/nixos"` | The folder with the machine's `flake.nix`. Updated and built as its owner; in a git repository the new `flake.lock` is committed. |
@@ -413,6 +414,9 @@ The look, unless `tlonix.look.enable = false`:
   A desktop from before these parts gets them once, in the places Plasma's
   had; a menu you put there yourself is left alone. `tlonix-look --leave`
   puts Plasma's own back.
+- Sound is moved on time while the processor is busy (`security.rtkit`), and
+  films are decoded by an Intel graphics chip where there is one
+  (`intel-media-driver-free`; nothing happens without such a chip).
 - Two services that NixOS's Plasma module would switch on are left off,
   because they use the network without being asked each time (see the
   ledger below): `services.geoclue2` and `services.fwupd`. One line each in
@@ -695,6 +699,12 @@ Printing, after a yes (`tlonix.printing.enable`, off by default):
 | --- | --- | --- | --- | --- |
 | CUPS and Avahi | The local network only (mDNS, `224.0.0.251` port 5353), then the printer you chose | When a program opens its print window or you look for printers; then when you print | "Which printers are here?", without a name; then the pages, to the printer | `tlonix.printing.enable = false`, or `"printing": false` in `tlonix.json` |
 
+Firmware, after a yes (`tlonix.firmware.enable`, off by default):
+
+| Who | Calls | When | Sends | Off switch |
+| --- | --- | --- | --- | --- |
+| fwupd | `https://cdn.fwupd.org` (the list) and `https://fwupd.org` (the files): the Linux Vendor Firmware Service | When you type `fwupdmgr refresh` or `fwupdmgr update`; never by itself | Which list or file. After an update it asks whether to send a report of how it went to `fwupd.org`; answer no and nothing is sent. | `tlonix.firmware.enable = false`, or `"firmware": false` in `tlonix.json` |
+
 That is the whole list. The Sun, the Moon, the stars and the place are
 computed on the machine. `tlonix-look` and the installer open no connection.
 Speech for Virgil is turned into text on the machine, unless you chose online
@@ -716,8 +726,8 @@ Two things Tlonix switches **off** that a plain NixOS with Plasma has on:
   takes its place from the time zone instead.
 - `services.fwupd`, the firmware updater, which fetches the list of firmware
   from the Linux Vendor Firmware Service once a day. If you want firmware
-  updates from inside the system, `services.fwupd.enable = true;` brings it
-  back.
+  updates from inside the system, `tlonix.firmware.enable = true;` brings it
+  back without that daily fetch.
 
 `tlonix.ai.local.enable` is off by default; switched on, it runs Ollama,
 which is somebody else's program and not covered by this ledger. Switching
@@ -731,7 +741,10 @@ cloud features switched off.
 
 Tlonix does not make anybody root by another name.
 
-- It creates no user and adds nobody to any group.
+- It creates no person's account and adds nobody to any group. One service has
+  an account of its own, which nobody can log in to: `rtkit`, which gives the
+  sound precedence over other work. (`fwupd-refresh`, too, with
+  `tlonix.firmware.enable`.)
 - `nix.settings.trusted-users` stays as NixOS ships it: `root` only. A trusted
   user can make Nix run anything as root, so being one is the same as being
   root; a desktop does not need it.

@@ -86,6 +86,20 @@ in
       '';
     };
 
+    firmware.enable = lib.mkOption {
+      type = lib.types.bool;
+      default = asked.firmware or false;
+      defaultText = lib.literalExpression "false";
+      description = ''
+        Update the firmware of this computer and of what is plugged into it
+        (fwupd), when you ask: `fwupdmgr refresh` gets the list of what there
+        is, `fwupdmgr get-updates` shows what is offered, `fwupdmgr update`
+        asks before each one. Nothing is fetched or offered by itself: NixOS's
+        daily look for the list is taken out. It asks fwupd.org, the Linux
+        Vendor Firmware Service, where the makers put their updates.
+      '';
+    };
+
     ai.local.gpu = lib.mkOption {
       type = lib.types.bool;
       default = asked.ai.gpu or (nvidia != null);
@@ -179,6 +193,29 @@ in
           config.hardware.graphics.package
         ]
         ++ config.hardware.graphics.extraPackages;
+      })
+
+      (lib.mkIf cfg.firmware.enable {
+        # (890: before the look's "off", which is 900; after a line of yours.)
+        services.fwupd.enable = lib.mkOverride 890 true;
+        systemd.timers.fwupd-refresh.wantedBy = lib.mkForce [ ];
+        # With fwupd, Plasma would bring its app store too, whose helper looks
+        # for updates by itself after every login.
+        environment.plasma6.excludePackages = lib.mkIf (!config.services.flatpak.enable) [
+          pkgs.kdePackages.discover
+        ];
+      })
+
+      (lib.mkIf cfg.look.enable {
+        # Sound is moved on time also while the processor is busy: PipeWire may
+        # ask for precedence. (NixOS's other desktops have this on, Plasma's not.)
+        security.rtkit.enable = lib.mkDefault true;
+        # Films are decoded by an Intel chip, where there is one, and not by
+        # the processor. The free build; the full one (intel-media-driver, which
+        # also encodes more) wins over it when you add it yourself.
+        hardware.graphics.extraPackages = lib.mkIf pkgs.stdenv.hostPlatform.isx86_64 [
+          (lib.lowPrio pkgs.intel-media-driver-free)
+        ];
       })
 
       (lib.mkIf cfg.ai.local.gpu {

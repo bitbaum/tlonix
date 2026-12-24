@@ -336,6 +336,8 @@
           machine.succeed("printf '#!/bin/bash\necho here\n' > /tmp/script && chmod +x /tmp/script && /tmp/script | grep -qx here")
           machine.succeed("command -v git rg fd jq unzip")
           machine.succeed("systemctl cat bluetooth.service")
+          # PipeWire asked for precedence, and got it.
+          machine.wait_until_succeeds("journalctl -b -u rtkit-daemon --no-pager | grep -q 'Successfully made thread'", timeout=60)
           machine.succeed("${asAlice "SSH_AUTH_SOCK=/run/user/1000/ssh-agent ssh-add -l 2>&1 || true"} | grep -q 'no identities'")
 
       with subtest("the sky is the wallpaper, and it is drawing"):
