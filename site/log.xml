@@ -8,6 +8,15 @@
   <updated>2026-12-24T09:00:00Z</updated>
   <author><name>Tlonix</name><uri>https://tlonix.com/</uri></author>
   <entry>
+    <title>The terminal follows the colour you chose</title>
+    <link rel="alternate" type="text/html" href="https://tlonix.com/log.html#one-look"/>
+    <id>https://tlonix.com/log.html#one-look</id>
+    <published>2026-12-24T12:00:00Z</published>
+    <updated>2026-12-24T12:00:00Z</updated>
+    <content type="html">&lt;p&gt;Choose an accent colour for the desktop, and the terminal takes it too, with its prompt and the line around the window in use. If you like, terminals are light by day and dark by night: &lt;code&gt;tlonix shell colours desktop&lt;/code&gt;. If you do nothing, they stay dark.&lt;/p&gt;
+        &lt;p&gt;The other colours in the terminal are calmer now, and each one is checked to be readable on its ground. If you have a settings file of your own for a terminal, it stays in charge and is never changed. In Konsole, a change shows in the next window you open.&lt;/p&gt;</content>
+  </entry>
+  <entry>
     <title>Every project gets its own tools, and coding helpers know this computer</title>
     <link rel="alternate" type="text/html" href="https://tlonix.com/log.html#projects-and-helpers"/>
     <id>https://tlonix.com/log.html#projects-and-helpers</id>
