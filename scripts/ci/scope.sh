@@ -22,6 +22,8 @@ paths() {
   touches distro "distro/|guide/|music/|site/music\.html$|site/js/music[^/]*\.js$|site/js/vendor/soundkit\.js$|\.gitattributes$|\.github/workflows/distro\.yml$|$SELF"
   touches guide "guide/|\.github/workflows/guide\.yml$|$SELF"
   touches image "distro/(iso|modules|template|ci)/|distro/tests/image\.nix$|distro/tests/without-the-window/|\.gitattributes$|\.github/workflows/image\.yml$|$SELF"
+  # Tlonix in a window, on Windows; it fetches the image the website offers.
+  touches try "try/|site/install\.html$|\.github/workflows/try\.yml$"
   # What tlonix.com serves can have changed. Not $SELF: that ships nothing.
   touches deploy "(site|scripts|app|client|components|lib|drizzle)/|(proxy|next\.config)\.ts$|package\.json$|pnpm-(lock|workspace)\.yaml$|\.nvmrc$|\.github/workflows/deploy\.yml$"
   touches audit "pnpm-lock\.yaml$|package\.json$|\.github/workflows/dependency-audit\.yml$|$SELF"

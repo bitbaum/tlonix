@@ -439,7 +439,8 @@
           machine.succeed("${asAlice "grep wallpaperplugin ~/.config/plasma-com.tlonix.shell-appletsrc | grep com.tlonix.sky"}")
           machine.succeed("${asAlice "journalctl --user -b | grep -F \\\"Tlonix Sky: the shader is running\\\""}")
           machine.succeed("${asAlice "systemctl --user list-timers tlonix-look.timer | grep tlonix-look.service"}")
-          machine.succeed("${asAlice "journalctl --user -b -u tlonix-look.service | grep -E \\\"Tlonix(Day|Night)\\\""}")
+          # It changes the colours first and writes its line when it is done.
+          machine.wait_until_succeeds("${asAlice "journalctl --user -b -u tlonix-look.service | grep -E \\\"Tlonix(Day|Night)\\\""}", timeout=60)
           machine.succeed("${asAlice "kreadconfig6 --file kdeglobals --group General --key ColorScheme | grep -E \\\"^Tlonix(Day|Night)\\\""}")
           machine.succeed("${asAlice "nix config show trusted-users | grep -x root"}")
           machine.fail("${asAlice "systemctl list-unit-files | grep -E \\\"geoclue|fwupd\\\""}")
@@ -596,6 +597,11 @@
           machine.succeed("pkill -u alice dolphin")
           machine.sleep(3)
           machine.screenshot("start-day")
+          # "Ask Virgil about this" is where KDE looks for it, and what it runs opens his window with the file.
+          menu = "/run/current-system/sw/share/kio/servicemenus/tlonix-ask.desktop"
+          machine.succeed(f"test -x {menu}")
+          machine.succeed(f"grep -qx 'Name\\[de\\]=Virgil danach fragen' {menu}")
+          machine.succeed(f"grep -qx 'Exec=tlonix ask --window %F' {menu}")
           # A file that was open stands on the launcher's first page; Down and Enter open it again.
           resources = "busctl --user call org.kde.ActivityManager /ActivityManager/Resources org.kde.ActivityManager.Resources"
           machine.succeed("echo 'Bread, milk, a new moon.' > /home/alice/Shopping.txt && chown alice /home/alice/Shopping.txt")

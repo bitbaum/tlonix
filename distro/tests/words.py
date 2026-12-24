@@ -50,7 +50,7 @@ for sentence, where in said.items():
 # What is written as a value in these, and nowhere else.
 written = "\n".join((distro / f).read_text() for f in (
     "modules/tlonix.nix", "iso/installer/default.nix", "pkgs/keys/default.nix", "pkgs/tiles/default.nix",
-    "pkgs/desktop/login/metadata.desktop", "pkgs/desktop/plasmoids/make-shop.py"))
+    "pkgs/desktop/login/metadata.desktop", "pkgs/agents/ask.desktop", "pkgs/desktop/plasmoids/make-shop.py"))
 for sentence in table:
     if sentence not in said and f'"{sentence}"' not in written and f"={sentence}\n" not in written:
         wrong.append(f"nobody says “{sentence}” any more")

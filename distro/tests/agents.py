@@ -90,6 +90,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
             "/api/system": lambda: {"proposals": v.proposals},
             "/api/pending": lambda: {"items": [], "sentence": v.pending},
             "/api/stop": lambda: {},
+            "/api/say": lambda: {"open": True},
             "/mcp/call": lambda: self.called(body),
         }[self.path]())
 
@@ -272,7 +273,7 @@ class Mcp(Case):
         self.assertNotIn("remove", ours)
         self.assertEqual(sorted(ours), sorted([*(k for k in kinds if k != "remove"), "edit"]))
         self.assertIn('name: "propose_config_edit"', tools)
-        for door in ("GET /api/catalogue", "POST /api/values", "GET /api/keys", "GET /api/system", "GET /api/pending", "POST /api/ask", "POST /api/stop", "POST /mcp/call"):
+        for door in ("GET /api/catalogue", "POST /api/values", "GET /api/keys", "GET /api/system", "GET /api/pending", "POST /api/ask", "POST /api/say", "POST /api/stop", "POST /mcp/call"):
             self.assertIn(f'"{door}"', main)
         self.assertIn("still answering the last one", main)
 
@@ -345,6 +346,55 @@ class Ask(Case):
         self.assertEqual(len(v.got("/api/stop")), 1)
 
     FAILED = {"TLONIX_FAILED_COMMAND": "make --token abc123secret all", "TLONIX_FAILED_CODE": "2", "TLONIX_FAILED_FOLDER": "/somewhere"}
+
+    def test_ask_about_a_file(self):
+        v = self.start()
+        def put(name, data):
+            p = os.path.join(self.home, name)
+            with open(p, "wb") as f:
+                f.write(data)
+            return p
+        def last():
+            return v.got("/api/ask")[-1]
+        letter, picture = put("letter.txt", b"password=hunter2hunter2\nHello\n"), put("moon.png", b"\x89PNG\0\0moon")
+        r = self.tlonix("ask", "--about", letter, "--about", picture, "what", "is", "--about", "this")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual(last()["text"], "what is --about this")
+        text, image = last()["attachments"]
+        self.assertEqual((text["kind"], text["name"]), ("text", "letter.txt"))
+        self.assertIn("Hello", text["content"])
+        self.assertNotIn("hunter2", text["content"])
+        self.assertEqual((image["kind"], image["mimeType"], image["dataBase64"]), ("image", "image/png", "iVBORwAAbW9vbg=="))
+        self.assertIn("letter.txt", r.stderr)
+        # A folder is its names, and without words he is asked what it is.
+        os.mkdir(os.path.join(self.home, "things"))
+        put("things/a.txt", b"never sent")
+        self.assertEqual(self.tlonix("ask", "--about", os.path.join(self.home, "things")).returncode, 0)
+        self.assertIn("a.txt  10 bytes", last()["attachments"][0]["content"])
+        self.assertNotIn("never sent", last()["attachments"][0]["content"])
+        self.assertTrue(last()["text"])
+        # What he cannot look at is said, and then nothing goes at all.
+        n = len(v.got("/api/ask"))
+        for bad in (put("x.bin", b"a\0b"), "/dev/zero", os.path.join(self.home, "not-there"), put("big.jpg", b"x" * 4_600_000)):
+            r = self.tlonix("ask", "--about", letter, "--about", bad, "what is this")
+            self.assertEqual(r.returncode, 1, bad)
+            self.assertIn("Nothing was sent", r.stderr)
+        self.assertEqual(len(v.got("/api/ask")), n)
+
+    def test_a_file_from_the_file_manager_waits_in_the_window(self):
+        v = self.start()
+        self.program("notify-send", f'printf "%s\\n" "$@" > {self.home}/told')
+        for name, data in (("a b.txt", b"Hello"), ("x.bin", b"a\0b")):
+            with open(os.path.join(self.home, name), "wb") as f:
+                f.write(data)
+        r = self.tlonix("ask", "--window", os.path.join(self.home, "a b.txt"))
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual(v.got("/api/say"), [{"attachments": [{"kind": "text", "name": "a b.txt", "content": "Hello"}]}])
+        self.assertEqual(v.got("/api/ask"), [])  # the person writes the question
+        self.assertEqual(self.tlonix("ask", "--window", os.path.join(self.home, "x.bin")).returncode, 1)
+        with open(os.path.join(self.home, "told")) as f:
+            self.assertIn("neither a text nor a picture", f.read())
+        self.assertEqual(len(v.got("/api/say")), 1)
 
     def test_explain_shows_everything_and_asks_first(self):
         v = self.start()

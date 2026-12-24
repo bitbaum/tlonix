@@ -147,7 +147,7 @@ expect "tlonix world set --help" 0 "Usage: tlonix world set <World>" -- "$tlonix
 expect "tlonix virgil --help" 0 "Usage: tlonix virgil" -- "$tlonix" virgil --help
 expect "tlonix doctor --help" 0 "Usage: tlonix doctor" -- "$tlonix" doctor --help
 expect "tlonix help rollback" 0 "Usage: tlonix rollback" -- "$tlonix" help rollback
-expect "tlonix --version" 0 "tlonix 0.2.0-preview" -- "$tlonix" --version
+expect "tlonix --version" 0 "tlonix 0.3.0-preview" -- "$tlonix" --version
 expect "an unknown command fails" 2 "unknown command 'frobnicate'" -- "$tlonix" frobnicate
 expect "an unknown world subcommand fails" 2 "unknown 'paint'" -- "$tlonix" world paint
 

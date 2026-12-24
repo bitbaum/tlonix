@@ -8,10 +8,12 @@
 {
   lib,
   runCommand,
+  desktop-file-utils,
   writeText,
   python3,
   git,
   age,
+  poppler-utils,
   systemd,
 }:
 
@@ -21,6 +23,7 @@ let
   program =
     runCommand "tlonix-agents"
       {
+        nativeBuildInputs = [ desktop-file-utils ];
         meta = {
           description = "Tlonix for coding agents: an MCP server, questions from the terminal, a folder as it was";
           homepage = "https://github.com/bitbaum/tlonix";
@@ -47,6 +50,7 @@ let
         os.environ["PATH"] = os.environ.get("PATH", "/run/current-system/sw/bin") + ":${
           lib.makeBinPath [
             git
+            poppler-utils # the text of a PDF (ask.py)
             systemd
           ]
         }"
@@ -56,6 +60,12 @@ let
         EOF
         sed -i 's/^        //' $out/bin/tlonix-agents
         chmod +x $out/bin/tlonix-agents
+        # "Ask Virgil" where files are pressed with the right button. (KDE runs
+        # such a file only when it may be executed.)
+        menu=$out/share/kio/servicemenus/tlonix-ask.desktop
+        install -Dm755 ${./ask.desktop} $menu
+        ${python3}/bin/python3 ${(import ../desktop/shared/words.nix { inherit lib; }).tool}/words.py entries $menu
+        desktop-file-validate --no-hints $menu || true
       '';
 
   # The text, for one system: `facts` is what it is built with, `options` its

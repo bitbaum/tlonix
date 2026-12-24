@@ -35,7 +35,7 @@ let
 
   settings = stdenv.mkDerivation {
     pname = "tlonix-installer-settings";
-    version = "0.2.0";
+    version = "0.3.0";
 
     src = ./.;
     upstream = calamares-nixos-extensions.src;

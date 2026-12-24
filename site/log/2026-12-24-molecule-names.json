@@ -1,0 +1,42 @@
+{
+  "id": "molecule-names",
+  "at": "2026-12-24T18:30:00Z",
+  "works": true,
+  "words": {
+    "en": {
+      "title": "The molecules among the stars now say their names",
+      "body": [
+        "<p>On a clear night a molecule drifts among the constellations now and then, on the desktop and on this site. Until now you had to point at one to learn its name, and on the desktop even that did not work. Now the name stands under it, as quiet as the figure itself.</p>",
+        "<p>There are sixteen, each drawn from its real structure, and everyone has a turn. Serotonin, oxytocin, dopamine and the others of the body go by their own names. Liana, Birota, Porta, Foramen and a few more go by names that you either know or look up.</p>"
+      ]
+    },
+    "de": {
+      "title": "Die Moleküle zwischen den Sternen nennen jetzt ihren Namen",
+      "body": [
+        "<p>In klaren Nächten zieht ab und zu ein Molekül zwischen den Sternbildern vorbei, auf dem Desktop und auf dieser Seite. Bisher musstest du darauf zeigen, um den Namen zu erfahren, und auf dem Desktop ging nicht einmal das. Jetzt steht der Name darunter, so leise wie die Figur selbst.</p>",
+        "<p>Es sind sechzehn, jedes nach seiner wirklichen Struktur gezeichnet, und alle kommen an die Reihe. Serotonin, Oxytocin, Dopamin und die anderen des Körpers tragen ihren eigenen Namen. Liana, Birota, Porta, Foramen und ein paar weitere tragen Namen, die du kennst oder nachschlägst.</p>"
+      ]
+    },
+    "es": {
+      "title": "Las moléculas entre las estrellas ya dicen su nombre",
+      "body": [
+        "<p>En las noches claras, de vez en cuando una molécula pasa entre las constelaciones, en el escritorio y en este sitio. Hasta ahora tenías que señalarla para saber su nombre, y en el escritorio ni siquiera eso funcionaba. Ahora el nombre está debajo, tan discreto como la propia figura.</p>",
+        "<p>Son dieciséis, cada una dibujada según su estructura real, y a todas les llega el turno. La serotonina, la oxitocina, la dopamina y las demás del cuerpo llevan su propio nombre. Liana, Birota, Porta, Foramen y algunas más llevan nombres que conoces o que tendrás que buscar.</p>"
+      ]
+    },
+    "fr": {
+      "title": "Les molécules parmi les étoiles disent maintenant leur nom",
+      "body": [
+        "<p>Par nuit claire, une molécule passe de temps en temps entre les constellations, sur le bureau et sur ce site. Jusqu’ici, il fallait la pointer pour connaître son nom, et sur le bureau même cela ne marchait pas. Le nom est maintenant écrit dessous, aussi discret que la figure elle-même.</p>",
+        "<p>Elles sont seize, chacune dessinée d’après sa structure réelle, et chacune a son tour. La sérotonine, l’ocytocine, la dopamine et les autres du corps portent leur propre nom. Liana, Birota, Porta, Foramen et quelques autres portent des noms que vous connaissez, ou que vous chercherez.</p>"
+      ]
+    },
+    "pt-BR": {
+      "title": "As moléculas entre as estrelas agora dizem seu nome",
+      "body": [
+        "<p>Em noites claras, de vez em quando uma molécula passa entre as constelações, na área de trabalho e neste site. Até agora você precisava apontar para ela para saber o nome, e na área de trabalho nem isso funcionava. Agora o nome fica embaixo, tão discreto quanto a própria figura.</p>",
+        "<p>São dezesseis, cada uma desenhada a partir da estrutura real, e todas têm sua vez. Serotonina, ocitocina, dopamina e as outras do corpo levam o próprio nome. Liana, Birota, Porta, Foramen e mais algumas levam nomes que você conhece ou vai procurar.</p>"
+      ]
+    }
+  }
+}

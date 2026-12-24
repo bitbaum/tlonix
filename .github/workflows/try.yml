@@ -1,0 +1,103 @@
+name: Try Tlonix (Windows)
+# Called by checks.yml, which says when. The program of try/, built and used on
+# a real Windows: QEMU comes as the program gets it, the image from the address
+# the website offers, and a picture shows what a person would see.
+on:
+  workflow_call: {}
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: try
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v6
+        with:
+          go-version: stable
+          cache: false
+      - name: Its tests
+        run: go test ./...
+      - name: Build it
+        run: |
+          go build -trimpath -o look.exe .
+          go build -trimpath -ldflags "-s -w -H windowsgui" -o TryTlonix.exe .
+      - uses: actions/upload-artifact@v7
+        with:
+          name: try-tlonix-windows
+          path: try/TryTlonix.exe
+          retention-days: 30
+      - name: QEMU, as the program gets it
+        run: |
+          winget install --id SoftwareFreedomConservancy.QEMU --exact --source winget --silent --accept-package-agreements --accept-source-agreements --disable-interactivity
+          ./look.exe -check
+          Write-Host "answers $LASTEXITCODE"
+          exit 0
+      - name: Start Tlonix and take pictures
+        run: |
+          $image = "$env:RUNNER_TEMP\tlonix.iso"
+          $url = (Select-String -Path image.go -Pattern 'URL:\s+"(.+?)"').Matches[0].Groups[1].Value
+          curl.exe -sSfL --retry 3 -o $image $url
+          $how = @(./look.exe -how $image)
+          $program = $how[0]
+          if (-not $program) { throw "QEMU is not where the program looks" }
+          & $program --version | Select-Object -First 1
+          $rest = $how[1..($how.Length - 1)] + @("-display", "none", "-monitor", "tcp:127.0.0.1:4444,server,nowait")
+          Write-Host ($rest -join " ")
+          $run = Start-Process $program -ArgumentList $rest -PassThru -RedirectStandardError said.txt
+          New-Item -ItemType Directory pictures | Out-Null
+          foreach ($n in 1..10) {
+            Start-Sleep 30
+            if ($run.HasExited) { Get-Content said.txt; throw "It ended after $($n * 30) seconds" }
+            $c = [Net.Sockets.TcpClient]::new("127.0.0.1", 4444)
+            $w = [IO.StreamWriter]::new($c.GetStream()); $w.AutoFlush = $true
+            $w.WriteLine("screendump pictures/$($n * 30).png -f png")
+            Start-Sleep 2
+            $c.Close()
+          }
+          Get-Content said.txt
+          Stop-Process $run
+          Get-ChildItem pictures | Format-Table Name, Length
+      # As a person does it: the program, its page, the buttons.
+      - name: Press the page's own buttons
+        run: |
+          $folder = "$env:RUNNER_TEMP\kept"
+          New-Item -ItemType Directory $folder | Out-Null
+          $url = (Select-String -Path image.go -Pattern 'URL:\s+"(.+?)"').Matches[0].Groups[1].Value
+          # All but the end is here already, as after a download that broke off.
+          $part = "$folder\$(Split-Path $url -Leaf).part"
+          Move-Item "$env:RUNNER_TEMP\tlonix.iso" $part
+          $f = [IO.File]::OpenWrite($part); $f.SetLength($f.Length - 50MB); $f.Close()
+          $app = Start-Process ./look.exe -ArgumentList "-folder", $folder -PassThru -RedirectStandardOutput out.txt
+          Start-Sleep 5
+          $page = [uri](Select-String -Path out.txt -Pattern 'http://\S+').Matches[0].Value
+          $base = "http://$($page.Authority)"
+          $key = @{ "x-key" = $page.Query -replace '^\?key=', '' }
+          function Look { Invoke-RestMethod "$base/state" -Headers $key }
+          Invoke-RestMethod -Method Post "$base/do/fetch" -Headers $key
+          foreach ($n in 1..60) { $s = Look; if ($s.ready -or $s.trouble) { break }; Start-Sleep 2 }
+          $s | ConvertTo-Json -Compress
+          if (-not $s.ready) { throw "The download did not end well" }
+          Invoke-RestMethod -Method Post "$base/do/start" -Headers $key
+          Start-Sleep 100
+          Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+          $b = [Windows.Forms.SystemInformation]::VirtualScreen
+          $picture = [Drawing.Bitmap]::new($b.Width, $b.Height)
+          [Drawing.Graphics]::FromImage($picture).CopyFromScreen($b.Location, [Drawing.Point]::Empty, $b.Size)
+          $picture.Save("$PWD/pictures/windows-screen.png")
+          $s = Look
+          $s | ConvertTo-Json -Compress
+          if (-not $s.running) { throw "Tlonix is not running" }
+          Get-Process qemu* | Stop-Process
+          Stop-Process $app
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: try-tlonix-pictures
+          path: try/pictures/*.png
+          if-no-files-found: ignore
+          retention-days: 14

@@ -23,8 +23,8 @@ function molShape(key) {
   for (let i = 0; i < n; i++) ext = Math.max(ext, Math.hypot(xyz[i * 3], xyz[i * 3 + 1], xyz[i * 3 + 2]));
   const index = Object.fromEntries(ids.map((id, i) => [id, i]));
   const el = ids.map(atomOf);
-  // carbon is a magnitude-4.2 star, other atoms magnitude 3, the heavy ones (P, S, Br) a touch brighter
-  const mag = el.map((e) => (e === "C" ? 4.2 : e === "P" || e === "S" || e === "Br" ? 2.6 : 3));
+  // carbon is a magnitude-4.2 star, other atoms magnitude 3, the heavy ones (P, S, Cl, Br) a touch brighter
+  const mag = el.map((e) => (e === "C" ? 4.2 : e === "P" || e === "S" || e === "Cl" || e === "Br" ? 2.6 : 3));
   const s = { key, name: molName(key, m), n, xyz, ext, el, mag, bonds: m.bonds.map(([a, b, o]) => [index[a], index[b], o || 1]), vib: ids.map(() => [Math.random() * 6.3, Math.random() * 6.3, 1.3 + Math.random() * 1.6]) };
   molShapes.set(key, s);
   return s;
@@ -90,6 +90,9 @@ function paintMolecule(g, shape, R, { x, y, unit, alpha = 1, line, star, t, stil
     g.fillStyle = `rgba(${star[0]},${star[1]},${star[2]},${a * flick * depth(P[i * 3 + 2])})`;
     g.beginPath(); g.arc(P[i * 3], P[i * 3 + 1], sky ? SKY.stars.radius(sm) : SKY.mol.atomRadius(mag[i]), 0, 6.2832); g.fill();
   }
+  let low = -Infinity;
+  for (let i = 0; i < n; i++) low = Math.max(low, P[i * 3 + 1]);
+  return low; // its lowest star: the name goes under it
 }
 
 // ------------------------------------------------------------------ choosing: which one next, never one already in view, rarely one just seen
@@ -106,7 +109,7 @@ function molPick(rnd) {
   const pool = fresh.length ? fresh : keys;
   // the hour's seed proposes, chance disposes: a seeded pick, swapped one time in three for a truly random one
   const k = pool[Math.floor((Math.random() < 0.33 ? Math.random() : rnd()) * pool.length)];
-  molRecent.push(k); if (molRecent.length > 6) molRecent.shift();
+  molRecent.push(k); if (molRecent.length > Object.keys(MOLECULES).length - 4) molRecent.shift(); // everyone has a turn before anyone has a second
   return k;
 }
 
@@ -121,7 +124,7 @@ function moleculeVisitors({ salt = 0, zone, clear, unit, moon = () => Infinity }
   const now = () => performance.now() / 1000;
 
   function start(lane, t, age = 0) {
-    const key = molPick(rnd), shape = molShape(key), z = zone(), u = Math.min(unit(), (Math.min(z.x1 - z.x0, z.y1 - z.y0) * 0.42) / shape.ext);
+    const key = molPick(rnd), shape = molShape(key), z = zone(), u = Math.min(unit() * (shape.ext < M.smallExt ? M.small : 1), (Math.min(z.x1 - z.x0, z.y1 - z.y0) * 0.42) / shape.ext);
     const r = shape.ext * u * 1.1, dur = between(M.visitSeconds), len = between(M.travel) * Math.max(80, z.x1 - z.x0);
     // the best of a dozen paths: the one that keeps farthest from everything along its way
     let best = null;
@@ -130,13 +133,16 @@ function moleculeVisitors({ salt = 0, zone, clear, unit, moon = () => Infinity }
       const sy = z.y0 + r + (Math.random() * 0.3 + rnd() * 0.7) * Math.max(1, z.y1 - z.y0 - 2 * r);
       const th = rnd() * 6.2832, ex = Math.min(z.x1 - r, Math.max(z.x0 + r, sx + Math.cos(th) * len)), ey = Math.min(z.y1 - r, Math.max(z.y0 + r, sy + Math.sin(th) * len * 0.5));
       let c = Infinity, m = Infinity;
+      // the one already there: its whole way, the name included, is left to it
+      for (const o of live) for (let k = 0; k <= 4; k++) for (let j = 0; j <= 4; j++)
+        m = Math.min(m, Math.hypot(o.sx + ((o.ex - o.sx) * j) / 4 - sx - ((ex - sx) * k) / 4, o.sy + ((o.ey - o.sy) * j) / 4 - sy - ((ey - sy) * k) / 4) - o.r - r - M.apart);
       for (let k = 0; k <= 4; k++) {
         const px = sx + ((ex - sx) * k) / 4, py = sy + ((ey - sy) * k) / 4;
         c = Math.min(c, clear(px, py, r * 0.8)); m = Math.min(m, moon(px, py, r));
       }
       if (m >= 0 && (!best || c > best.c)) best = { sx, sy, ex, ey, c };
     }
-    if (!best) { lanes[lane] = { next: t + between(M.gapSeconds) }; return; } // only paths across the Moon: wait
+    if (!best) { molRecent.splice(molRecent.lastIndexOf(key), 1); lanes[lane] = { next: t + between(M.gapSeconds) }; return; } // only paths across the Moon or the other one: wait, and keep its turn
     const v = { lane, key, shape, name: shape.name, u, r, t0: t - age * dur, dur, ...best, spin: molSpin(rnd, reduceMotion), x: best.sx, y: best.sy, a: 0 };
     molOnScreen.add(key); live.push(v); lanes[lane] = { v };
   }
@@ -170,7 +176,13 @@ function moleculeVisitors({ salt = 0, zone, clear, unit, moon = () => Infinity }
     paint(g, { lineA, starA, hotLine, line, star, hot, t }) {
       for (const v of live) {
         const h = v.name === hot;
-        paintMolecule(g, v.shape, v.spin.R, { x: v.x, y: v.y, unit: v.u, line, star, t, still: reduceMotion, sky: { lineA: (h ? Math.max(lineA, hotLine) : lineA) * v.a, starA: (h ? Math.max(starA, 0.9) : starA) * v.a } });
+        const low = paintMolecule(g, v.shape, v.spin.R, { x: v.x, y: v.y, unit: v.u, line, star, t, still: reduceMotion, sky: { lineA: (h ? Math.max(lineA, hotLine) : lineA * M.lineGain) * v.a, starA: (h ? Math.max(starA, 0.9) : starA) * v.a } });
+        if (h) continue; // pointed at, it has the label every figure gets
+        g.save();
+        g.font = 'italic 400 15px "Site Serif", Georgia, serif'; g.textAlign = "center"; g.textBaseline = "top"; g.letterSpacing = "1.2px";
+        g.fillStyle = `rgba(${(star ?? line).join(",")},${(M.nameAlpha * Math.min(1, starA) * v.a).toFixed(3)})`;
+        g.fillText(v.name, v.x, low + 14);
+        g.restore();
       }
     },
     // when the frame changes size, the ones in flight keep their share of it
