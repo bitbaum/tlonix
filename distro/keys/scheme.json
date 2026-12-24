@@ -1,5 +1,5 @@
 {
-  "about": "Tlonix keys. One definition: the flake option tlonix.keys, the Meta+K sheet, the manuals, and the conflict check all read this file. A key set to null is unbound. Plasma's own keys are listed under kept; they are not rebound; `is` names one as kglobalshortcutsrc writes it, so the sheet shows the key a person gave it. An action with `kwin` instead of `desktop` is registered by Virgil's KWin script, because only there can letting go of the key be heard.",
+  "about": "Tlonix keys. One definition: the flake option tlonix.keys, the Meta+K sheet, the manuals, and the conflict check all read this file. A key set to null is unbound. Plasma's own keys are listed under kept; they are not rebound; `is` names one as kglobalshortcutsrc writes it, so the sheet shows the key a person gave it. An action with `kwin` instead of `desktop` is registered inside KWin: `virgilSpeak` by Virgil's script, because only there can letting go of the key be heard, the others by distro/pkgs/keys/windows.js. A key that ends in 1…4 is one idea with a number: the first four desktops, and one more key for every desktop more.",
   "verified": "2026-12-23",
   "actions": {
     "virgil": {
@@ -41,6 +41,18 @@
       "comment": "Open the terminal",
       "icon": "utilities-terminal",
       "needsGuide": false
+    },
+    "dropDown": {
+      "key": "Meta+Ctrl+Return",
+      "does": "A terminal that drops down over everything, and goes again; what runs in it goes on",
+      "group": "Apps",
+      "desktop": "tlonix-drop-down-key",
+      "name": "Drop-down terminal",
+      "comment": "A terminal over everything; the same key hides it, and what runs in it goes on",
+      "icon": "utilities-terminal",
+      "needsGuide": false,
+      "only": "tlonix",
+      "terminal": "kitty-zellij"
     },
     "browser": {
       "key": "Meta+Shift+Return",
@@ -90,6 +102,50 @@
       "name": "Tiles",
       "comment": "Windows find their own places; the same key switches it off",
       "icon": "view-grid",
+      "needsGuide": false,
+      "only": "tlonix"
+    },
+    "fullScreen": {
+      "key": "Meta+Alt+M",
+      "does": "Full screen, and back",
+      "group": "Windows",
+      "kwin": "Tlonix full screen",
+      "name": "Full screen",
+      "comment": "The window fills the whole screen; the same key brings it back",
+      "icon": "view-fullscreen",
+      "needsGuide": false,
+      "only": "tlonix"
+    },
+    "pin": {
+      "key": "Meta+Alt+O",
+      "does": "Keep the window on top and on every desktop, and back",
+      "group": "Windows",
+      "kwin": "Tlonix keep on top",
+      "name": "Keep on top, on every desktop",
+      "comment": "The window stays above the others and comes along to every desktop; the same key ends it",
+      "icon": "window-pin",
+      "needsGuide": false,
+      "only": "tlonix"
+    },
+    "desktopGo": {
+      "key": "Meta+Ctrl+1…4",
+      "does": "Go to the desktop with that number",
+      "group": "Workspaces",
+      "kwin": "Tlonix go to desktop 1",
+      "name": "Go to desktop",
+      "comment": "Go to the desktop with that number",
+      "icon": "virtual-desktops",
+      "needsGuide": false,
+      "only": "tlonix"
+    },
+    "desktopSend": {
+      "key": "Meta+Alt+1…4",
+      "does": "Send the window to the desktop with that number",
+      "group": "Workspaces",
+      "kwin": "Tlonix send to desktop 1",
+      "name": "Send the window to desktop",
+      "comment": "Send the window to the desktop with that number, and stay here",
+      "icon": "virtual-desktops",
       "needsGuide": false,
       "only": "tlonix"
     },
@@ -149,14 +205,23 @@
     { "key": "Meta+Ctrl+Shift+Left", "is": ["kwin", "Window One Desktop to the Left"], "does": "Move the window to the previous desktop", "group": "Workspaces", "source": "kwin useractions.cpp" },
     { "key": "Meta+Ctrl+Shift+Right", "is": ["kwin", "Window One Desktop to the Right"], "does": "Move the window to the next desktop", "group": "Workspaces", "source": "kwin useractions.cpp" },
     { "key": "Meta+L", "is": ["ksmserver", "Lock Session"], "does": "Lock the screen", "group": "System", "source": "ksmserver Lock Session" },
-    { "key": "Print", "is": ["services", "org.kde.spectacle.desktop", "_launch"], "does": "Screenshot", "group": "System", "source": "spectacle desktop/org.kde.spectacle.desktop.cmake: X-KDE-Shortcuts=Print,Meta+Shift+S" },
+    { "key": "Print", "is": ["services", "org.kde.spectacle.desktop", "_launch"], "does": "Take a picture: draw around a part, or choose; copy the text in it, too", "group": "Capture", "source": "spectacle org.kde.spectacle.desktop" },
+    { "key": "Meta+Shift+Print", "is": ["services", "org.kde.spectacle.desktop", "RectangularRegionScreenShot"], "does": "A picture of the part you draw around", "group": "Capture", "source": "spectacle org.kde.spectacle.desktop" },
+    { "key": "Meta+Print", "is": ["services", "org.kde.spectacle.desktop", "ActiveWindowScreenShot"], "does": "A picture of this window", "group": "Capture", "source": "spectacle org.kde.spectacle.desktop" },
+    { "key": "Meta+Ctrl+Print", "is": ["services", "org.kde.spectacle.desktop", "WindowUnderCursorScreenShot"], "does": "A picture of the window under the pointer", "group": "Capture", "source": "spectacle org.kde.spectacle.desktop" },
+    { "key": "Shift+Print", "is": ["services", "org.kde.spectacle.desktop", "FullScreenScreenShot"], "does": "A picture of every screen", "group": "Capture", "source": "spectacle org.kde.spectacle.desktop" },
+    { "key": "Meta+R", "is": ["services", "org.kde.spectacle.desktop", "RecordRegion"], "does": "Film the part you draw around; again to stop", "group": "Capture", "source": "spectacle org.kde.spectacle.desktop" },
+    { "key": "Meta+Ctrl+R", "is": ["services", "org.kde.spectacle.desktop", "RecordWindow"], "does": "Film a window; again to stop", "group": "Capture", "source": "spectacle org.kde.spectacle.desktop" },
+    { "key": "Meta+Alt+R", "is": ["services", "org.kde.spectacle.desktop", "RecordScreen"], "does": "Film a screen; again to stop", "group": "Capture", "source": "spectacle org.kde.spectacle.desktop" },
     { "key": "Meta+V", "is": ["plasmashell", "show-on-mouse-pos"], "does": "Clipboard history", "group": "System", "source": "plasma-workspace klipper/klipper.cpp: Qt::META | Qt::Key_V" },
     { "key": "Meta+.", "is": ["services", "org.kde.plasma.emojier.desktop", "_launch"], "does": "Emoji picker", "group": "System", "source": "kglobalacceld fixture and plasma-desktop emojier: Meta+." },
     { "key": "Meta+Alt+K", "is": ["KDE Keyboard Layout Switcher", "Switch to Next Keyboard Layout"], "does": "Switch keyboard layout", "group": "System", "source": "KDE Keyboard Layout Switcher: Meta+Alt+K" },
     { "key": "Esc", "does": "Close Virgil's quick window", "group": "Virgil", "source": "guide/shell/guide-shell.py" },
     { "key": "Ctrl+R", "does": "Search everything you typed", "group": "In the terminal", "source": "distro/pkgs/shell/shell.bash" },
     { "key": "Alt+C", "does": "Go to a folder below this one", "group": "In the terminal", "source": "distro/pkgs/shell/shell.bash" },
-    { "key": "Ctrl+T", "does": "Put a file's path on the line", "group": "In the terminal", "source": "distro/pkgs/shell/shell.bash" }
+    { "key": "Ctrl+T", "does": "Put a file's path on the line", "group": "In the terminal", "source": "distro/pkgs/shell/shell.bash" },
+    { "key": "Ctrl+C", "does": "Copy, if something is marked with Shift and the mouse; stop what runs, if not. Marked without Shift, it is copied already", "group": "In the terminal", "source": "distro/modules/tlonix.nix kittyDefaultConf", "only": "tlonix" },
+    { "key": "Ctrl+Shift+V", "does": "Paste", "group": "In the terminal", "source": "kitty options/definition.py: paste_from_clipboard" }
   ],
   "plasmaDefaults": [
     "Meta",
@@ -234,7 +299,11 @@
     "Meta+Alt+Up",
     "Meta+Alt+Down",
     "Meta+Tab",
-    "Meta+Shift+Tab"
+    "Meta+Shift+Tab",
+    "Meta+`",
+    "Alt+`",
+    "Meta+~",
+    "Alt+~"
   ],
   "overrides": [
     {

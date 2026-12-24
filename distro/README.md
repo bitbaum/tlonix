@@ -213,6 +213,7 @@ only.
 | `tlonix.guide.standardApps` | `true` | bitbaum's own apps (Loki, OrangeCat, Heidi and the others) in each person's menu, once. Web apps: nothing is downloaded until one is opened; one that is removed stays removed. |
 | `tlonix.keys` | see `distro/keys/scheme.json` | The keys. One definition: Plasma shortcuts, the Meta+K sheet, and the manuals. `tlonix.keys.terminal = "Meta+Return";` rebinds; `null` unbinds. |
 | `tlonix.shell.comfort` | `true` | The terminal, for every terminal program: Ctrl+R searches everything typed, Alt+C and `z` go to a folder by a few letters, the prompt shows the folder, the branch and what is not saved, a project's tools appear in its folder (direnv). A person's `~/.bashrc` wins; `tlonix shell plain` is one person's own off. |
+| `tlonix.shell.tools` | ripgrep, fd, jq, unzip | The small tools projects and coding helpers expect, beside git. An empty list leaves them out. |
 | `tlonix.tiles.enable` | `false` | Tiles from the first login: windows find their own places. Off or on, Meta+Alt+T changes it, and a person's last choice stays. |
 | `tlonix.guide.shortcut` | `tlonix.keys.virgil` | The keys that open and close his window for typing. Same as `tlonix.keys.virgil`. |
 | `tlonix.guide.listenShortcut` | `tlonix.keys.virgilSpeak` | The keys that open Virgil already listening: hold them, talk, let go; or press them before and after. `null` in `tlonix.keys.virgilSpeak` for none. |
@@ -324,9 +325,27 @@ The base:
 - The boot menu keeps the last 15 systems (`configurationLimit`, for
   systemd-boot and GRUB, whichever you use), so a small boot partition does
   not fill up. Your own number wins.
+- Git (`programs.git.enable`) and the tools in `tlonix.shell.tools`;
+  `~/.local/bin` is on `PATH`; an SSH key with a passphrase asks once per
+  login (`programs.ssh.startAgent`, and `AddKeysToAgent` for every host,
+  last in the file so that a person's own block wins).
+- A program that is not free software is allowed only if its name is in the
+  list `unfree` of the file Virgil writes (`tlonix.guide.systemSettings`),
+  which he does in the same step, and with the same yes, as installing it.
+  The list starts empty.
 
 The look, unless `tlonix.look.enable = false`:
 
+- Programs built for any Linux start: `programs.nix-ld` with the libraries
+  AppImages may count on, AppImages themselves (`programs.appimage`, by
+  opening the file), and `/bin/bash` for scripts that name it. A program
+  from elsewhere is as trustworthy as where it came from; NixOS refused it
+  for a missing file, not for safety.
+- Bluetooth's service (`hardware.bluetooth.enable`), which does nothing on a
+  computer without it.
+- A serial port on a USB cable (`ttyUSB*`, `ttyACM*`: Arduino, ESP32) belongs
+  to the person at the screen, by systemd's own rule for cameras. No group.
+- Carlito and Caladea, which have the widths of Calibri and Cambria.
 - Plasma 6, the SDDM login screen on Wayland, and Plasma on Wayland as the
   session offered first.
 - Two packages in the system: the sky (`com.tlonix.sky`) and the look (the
@@ -344,15 +363,35 @@ The look, unless `tlonix.look.enable = false`:
   of those two (or Plasma's untouched default). Choose any other scheme in
   System Settings and it leaves the colours alone until you choose a Tlonix
   one again.
+- **The start**: the emblem on black in place of lines of text, the disk's
+  passphrase asked there, and two seconds for the list of earlier versions
+  (Plymouth, the kernel's word `quiet`; `boot.plymouth.enable = false;` leaves
+  both out). (`distro/pkgs/start`)
+- **A screen plugged in later** gets the sky, and a bar like the one that is
+  there, once per screen (`tlonix-look --screens`, started by a script inside
+  KWin, `distro/pkgs/look/screens`). A bar you take away stays away.
+- **Where there is a touch screen, keys to tap**: Plasma's own on-screen
+  keyboard, at the login and, set once per person, on the desktop and the
+  locked screen. A computer without a touch screen does not start them. The
+  picture turns with the device where it has a sensor for that.
 - **The surface of the panel and of what opens from it**: dark glass with a
   hairline of light (`com.tlonix.glass`), by day as well. Yours to change
   afterwards (System Settings, Plasma Style).
+- **The person's language**: Tlonix's own login, locked screen, launcher,
+  notices, player, settings page, sheet of keys (`tlonix-keys`) and menu entries speak English,
+  German, Spanish, French and Brazilian Portuguese, whichever comes first in
+  the system's or the person's settings. The login takes the system's
+  (`i18n.defaultLocale`). In any other language they are English. The one table
+  is `distro/pkgs/desktop/shared/words.json`. Virgil's own window is English, and
+  so are his page of the keys, which Meta+K opens while he is running, the line
+  the launcher says about a program that is not here yet, and the `tlonix`
+  command.
 - **The launcher** (`com.tlonix.launcher`, the emblem in the panel or the Meta
   key): your own row of programs, everything else by name, and one line to
   type in. Letters find programs, settings, recent files and sums; a sentence
   goes to Virgil (`tlonix-guide ask TEXT` does the same from a terminal).
   Nothing typed there is sent to a search engine.
-  What was open last stands on the first page as "Lately", up to six files;
+  What was open last stands on the first page as "Lately", one row of files;
   Plasma keeps that list on this computer only, and System Settings, Recent
   Files, stops or forgets it.
   An app that is not here but that Virgil knows (`guide/apps.json`: "telegram",
@@ -420,6 +459,31 @@ The look, unless `tlonix.look.enable = false`:
   script inside KWin (`distro/pkgs/tiles`), with our keys instead of its own
   and without its icon installer, which writes into the home folder. A line
   of gold (`Edge.qml`) shows which window has the keyboard.
+- **Desktops and windows by key** (`distro/pkgs/keys/windows.js`, a script
+  inside KWin). Four desktops in one row from the start
+  (`tlonix.desktop.settings.kwinrc.Desktops.Number`; who has desktops already
+  keeps them). Meta+Ctrl+1 to 4 goes to one, Meta+Alt+1 to 4 sends the window
+  there; a fifth desktop gets the fifth key. KWin compares the character a key
+  gives, not its place: on a German keyboard the numbers are as they are, on a
+  French one, where they need Shift, so do these keys (as Plasma's own Meta+1
+  does). Meta+Alt+M is full screen. Meta+Alt+O keeps a window on top and on
+  every desktop, out of the tiles, until it is pressed again.
+- **A terminal over everything** (Meta+Ctrl+Return): kitty's quick access
+  terminal, with a zellij session of its own, `drop-down`; the key hides it
+  and what runs in it goes on. It stays on the screen it first came on. Only
+  with `tlonix.terminal = "kitty-zellij"`; other terminals leave the key free.
+- **zellij in Tlonix's colours at every start** (`distro/pkgs/zellij`): by
+  itself it writes a settings file into the home folder at its first start and
+  reads only that one from then on. Ours is told which file to read, so it
+  writes none; a file you write yourself is used instead of ours.
+- **Pictures that can be read** (`distro/pkgs/spectacle`): the button "Extract
+  Text" in Plasma's screenshot program reads English, German, Spanish,
+  French, Italian and Portuguese, and starts with English and the language of
+  `i18n.defaultLocale`. NixOS builds the program without a language; ours is a
+  copy with the languages put in, not a new build, and the same one on every
+  computer, so that an installation without the internet has it. For three minutes after a text was read the program
+  waits behind its notice, and in the next picture the first drawing of a part
+  does not take: draw it again (Spectacle 6.8.4, not ours).
 - **A plain desktop, should ours not start** (`tlonix-desktop-rescue.service`):
   when Tlonix's desktop falls three times in a minute, systemd stops trying,
   and the screen would stay black. Then Plasma's own shell starts under the
@@ -495,8 +559,8 @@ Virgil, unless `tlonix.guide.enable = false`:
   removes it for good.
 
 Nothing else. In particular: no user, no group, no password, no sudo rule,
-no firewall rule, no kernel setting but the two
-of the freeze protection (`vm.swappiness`, `kernel.panic`), and no package that is not free software
+no firewall rule, no kernel setting but the two of the freeze protection
+(`vm.swappiness`, `kernel.panic`), and no package that is not free software
 (the test machines are built with unfree packages refused, which is NixOS's
 default, so one in the closure would stop the build).
 
@@ -954,11 +1018,14 @@ commands on the left are the ones to type on a machine that runs Tlonix; the
 | On a Plasma without Tlonix, the installer installs, selects and removes the sky | | `desktop` |
 | A plain NixOS becomes Tlonix by the documented commands | | `becomes` |
 | The screen locks, and the password opens it | `loginctl lock-session`, then `journalctl -b \| grep -e "built-in locker" -e "Path traversal"` prints nothing | `desktop` |
+| The login, the launcher, the notices and the player fit every screen from 800x480 up (the login to 3840x2160, the others to 3440x1440), also standing upright, with letters twice as large, and in German | `nix build github:bitbaum/tlonix#checks.x86_64-linux.any-screen` | `any-screen` |
 | No Tlonix package installs into a folder that belongs to another package | `nix build github:bitbaum/tlonix#checks.x86_64-linux.own-folders && cat result` | `own-folders`, `desktop` |
 | Virgil runs as each person, opens once by himself, shows on Meta+Space (Toggle on D-Bus); a setting is tried live, undone exactly, kept in `~/.config/tlonix/settings.json` and listed in Recently | `systemctl --user status tlonix-guide`, `tlonix-guide try animationSpeed 0.5`, `tlonix-guide undo` | `becomes`, `desktop` |
 | The desktop starts six times in a row and never crashes; broken on purpose, a plain one starts in its place, says so, and leaves the panels alone | `systemctl --user status tlonix-desktop-rescue` | `desktop`, `becomes`, `image` |
+| One yes allows one closed program and no other; every closed app Virgil offers names all it is made of; Bluetooth, git, the loader for foreign programs and the rule for boards are on, and a line of yours turns each off | `nix build .#checks.x86_64-linux.builders` | `builders` |
 | The terminal: history search, folders by a few letters and the prompt are there in a real interactive shell; a person's own settings win; plain means none of it | `tlonix shell status` | `shell` |
 | Tiles: two windows share the screen, swap places by keyboard, and are free again | `tlonix-tiles status` | `desktop` |
+| Four desktops; a window sent to the third is there; full screen and back; on top and on every desktop and back, in the tiles too; the terminal over everything comes, hides and still has its text; Ctrl+C copies or stops; the text in a picture is read | `tlonix-keys list` | `desktop` |
 | The keys have one definition, no duplicate, and no unintended Plasma clash; Meta+Return opens the terminal and Meta+K opens the sheet with Virgil stopped, and Ctrl+. does not start him | `tlonix-keys list` | `keys`, `desktop` |
 | Virgil changes a real sound output and the power mode and puts them back; a resolution nobody keeps goes back by itself after 15 seconds, one confirmed stays | `tlonix-guide try resolution 1024x768`, `tlonix-guide confirm` | `desktop` |
 | Virgil's addresses are this machine's, and a provider's only with your key | `nix build github:bitbaum/tlonix#checks.x86_64-linux.ledger && cat result` | `ledger` |
@@ -1005,8 +1072,8 @@ image's files, the module or the template change, and every night.
   For Virgil the same: the local model and a provider are exercised against
   stand-ins in his own tests (`guide/test`), not for real, and a system
   change (build, password, switch) is not run in a test machine.
-- **The boot menu** is NixOS's own and is not part of our tests (the test
-  machines start without one).
+- **The boot menu** is NixOS's own, waits two seconds here, and is not part
+  of our tests (the test machines start without one).
 - **One graphics card measured**, an integrated one, and neither processor
   use nor battery life on it (see "What it costs"). The stepping down to
   fewer pixels and a slower pace is tried on that card and, in the `desks`
@@ -1072,8 +1139,17 @@ image's files, the module or the template change, and every night.
   person's panels under the shell's name
   (`~/.config/plasma-com.tlonix.shell-appletsrc`), so theirs are copied
   across once before the desktop starts; and the copy is of the Plasma this
-  system was built with, so it moves with every update. The login no longer
-  copies Breeze's and has no on-screen keyboard yet.
+  system was built with, so it moves with every update.
+- **Keys to tap have met no login on a real touch screen.** Where udev lists
+  a touch screen, the login's screen is started with Plasma's on-screen
+  keyboard, and each person's desktop is given it once; a computer without
+  one starts neither. A touch screen that is found only after the login is
+  drawn gets its keys at the next one. The disk's passphrase is asked
+  before all of this and still needs a real keyboard.
+- **The screen while the computer starts** (the emblem, and the question for
+  the disk's passphrase) is the same from the stick and on an installed
+  machine; Esc shows the text behind it, and `boot.plymouth.enable = false;`
+  leaves it out.
 - **The image has met no real computer.** It is started and installed in
   virtual machines, under UEFI, with Secure Boot off. It is not signed, and
   an installed system is not either, so Secure Boot has to stay off.
@@ -1162,6 +1238,8 @@ nix build .#checks.x86_64-linux.worlds && cat result
 nix build .#checks.x86_64-linux.desks && cat result/small result/large result/none
 nix build .#checks.x86_64-linux.travel && cat result/log   # result/*.png: the rings
 nix build .#checks.x86_64-linux.preview          # result/*.png: the sky, drawn
+nix build .#checks.x86_64-linux.any-screen       # result/*/: login, launcher, notices, player at every size
+nix build .#checks.x86_64-linux.words            # every sentence, in every language
 nix build .#checks.x86_64-linux.desktop -L       # boots a machine; result/*.png
 nix build .#checks.x86_64-linux.becomes -L       # a plain NixOS becomes Tlonix
 nix build .#iso                                  # the image: result/iso/*.iso

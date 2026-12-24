@@ -762,10 +762,123 @@ in
         ok "$out/settings.png"
         timeout 120 qml no-place.qml -- "$out/no-place.png" >log 2>&1 || { cat log; exit 1; }
         ok "$out/no-place.png"
+        # And in another language.
+        LANG=de_DE.UTF-8 timeout 120 qml settings-page.qml -- "$out/settings-de.png" >log 2>&1 || { cat log; exit 1; }
+        ok "$out/settings-de.png"
+        if cmp -s "$out/settings.png" "$out/settings-de.png"; then echo "the settings page is English in German"; exit 1; fi
+        LANG=de_DE.UTF-8 timeout 120 qml no-place.qml -- "$out/no-place-de.png" >log 2>&1 || { cat log; exit 1; }
+        ok "$out/no-place-de.png"
         # The emblem: out of the icons' way, and a door wherever it is drawn.
         timeout 120 qml emblem.qml >$out/emblem.log 2>&1 || { cat $out/emblem.log; exit 1; }
         cp $out/emblem.log log; ok "$out/emblem.log"
         grep -q 'emblem: ok' "$out/emblem.log"
+      '';
+
+  # The desktop speaks the person's language: every sentence it says is in
+  # words.json in each of them, and words.js chooses and counts rightly.
+  words =
+    pkgs.runCommand "tlonix-words"
+      {
+        nativeBuildInputs = [
+          pkgs.python3
+          pkgs.nodejs
+        ];
+      }
+      ''
+        mkdir -p distro
+        cp -r ${../pkgs} distro/pkgs
+        cp -r ${../keys} distro/keys
+        cp -r ${../modules} distro/modules
+        cp -r ${../iso} distro/iso
+        mkdir distro/worlds && cp ${../worlds/registry.json} distro/worlds/registry.json
+        python3 ${./words.py} distro
+        node ${./words.mjs} ${../pkgs/desktop/shared/words.js}
+        touch $out
+      '';
+
+  # What somebody has to read or press stays whole at every size of screen,
+  # at the letters Tlonix starts with (10 points) and at letters twice as
+  # large; and in German, whose words are long, at 14. Each stand
+  # (tests/<name>.qml) draws a real part of the desktop at one size after
+  # another and asks tests/fits.js what is wrong with it. The three run side by
+  # side. result/<name>-<points>/: a few pictures, those of every fault, the log.
+  any-screen =
+    pkgs.runCommand "tlonix-any-screen"
+      (
+        inSoftware
+        // {
+          # The faces the desktop is set in, and no others.
+          FONTCONFIG_FILE = pkgs.makeFontsConf {
+            fontDirectories = [
+              pkgs.inter
+              pkgs.cormorant
+            ];
+          };
+          # Words and boxes only: Qt's own painter is enough, and quicker.
+          QT_QUICK_BACKEND = "software";
+          # So that Qt takes the letters' size from kdeglobals, as in Plasma.
+          XDG_CURRENT_DESKTOP = "KDE";
+          KDE_SESSION_VERSION = "6";
+          nativeBuildInputs = inSoftware.nativeBuildInputs ++ [ pkgs.python3 ];
+          buildInputs = inSoftware.buildInputs ++ [
+            pkgs.kdePackages.kcoreaddons
+            pkgs.kdePackages.kdeclarative
+            pkgs.kdePackages.libplasma
+            pkgs.kdePackages.plasma-workspace # the notices' and the players' models
+          ];
+          desktop = ../pkgs/desktop;
+          apps = ../../guide/apps.json;
+          tests = ./.;
+        }
+      )
+      ''
+        export HOME=$TMPDIR XDG_RUNTIME_DIR=$TMPDIR/run
+        mkdir -p $XDG_RUNTIME_DIR $out
+
+        Xvfb :11 -screen 0 3840x2160x24 -nolisten tcp >$TMPDIR/xvfb.log 2>&1 &
+        export DISPLAY=:11
+        for _ in $(seq 50); do test -e /tmp/.X11-unix/X11 && break; sleep 0.2; done
+
+        for points in 10 14 20; do
+          mkdir config-$points
+          printf '[General]\nfont=Inter,%s,-1,5,400,0,0,0,0,0,0,0,0,0,0,1\n' $points > config-$points/kdeglobals
+        done
+        # round <name> <points> <language>
+        round() {
+          pictures=$out/$1-$2
+          mkdir -p $pictures
+          (cd work-$1 && LANG=$3 XDG_CONFIG_HOME=$NIX_BUILD_TOP/config-$2 timeout 900 qml $1.qml -- $pictures) >$pictures/log 2>&1 \
+            || { cat $pictures/log $TMPDIR/xvfb.log; echo "$1 does not fit at $2 points (above)"; return 1; }
+          cat $pictures/log
+          grep -Eq "^$1: [1-9][0-9]* (screens|rounds), 0 faults" $pictures/log || return 1
+          if grep -Eq 'is not a type|is not installed|ReferenceError|TypeError|Cannot assign|Unable to assign' $pictures/log; then return 1; fi
+        }
+        # stand <name> <the files it draws...>
+        stand() {
+          name=$1; shift
+          mkdir work-$name
+          cp "$@" $tests/$name.qml $tests/fits.js work-$name/
+          chmod u+w work-$name/*
+          # (A widget's own main.qml wants the panel around it; the stand draws what opens.)
+          if [ $name != login ]; then rm work-$name/main.qml; fi
+          if [ $name = launcher ]; then python3 $desktop/plasmoids/make-shop.py $apps work-$name/shop.js; fi
+          # The sky has its own checks; here a plain evening is behind it.
+          echo 'import QtQuick; Rectangle { color: "#1b2433" }' > work-$name/Background.qml
+          python3 $desktop/shared/words.py qml work-$name
+          rounds=
+          for how in "10 en_US.UTF-8" "20 en_US.UTF-8" "14 de_DE.UTF-8"; do
+            round $name $how & rounds="$rounds $!"
+          done
+          for one in $rounds; do wait $one || exit 1; done
+          # Larger letters did arrive: no picture is the same at both sizes.
+          for picture in $out/$name-10/*.png; do
+            if cmp -s $picture $out/$name-20/$(basename $picture); then echo "$picture is the same at 20 points"; exit 1; fi
+          done
+        }
+        stand login $desktop/login/Main.qml $desktop/shared/*.qml
+        for widget in launcher notices playing; do
+          stand $widget $desktop/plasmoids/com.tlonix.$widget/contents/ui/* $desktop/shared/{Brand,Moon,Quiet}.qml
+        done
       '';
 
   # No package of ours installs into a folder that belongs to another
@@ -836,9 +949,16 @@ in
       plain = eval { };
       rebound = eval { tlonix.keys.terminal = "Meta+Shift+T"; };
       unbound = eval { tlonix.keys.music = null; };
+      ghostty = eval { tlonix.terminal = "ghostty"; };
+      german = eval { i18n.defaultLocale = "de_DE.UTF-8"; };
     in
     assert rebound.tlonix.keys.terminal == "Meta+Shift+T";
     assert unbound.tlonix.keys.music == null;
+    assert plain.tlonix.desktop.settings.kwinrc.Desktops.Number == 4;
+    # The same screenshot program in every language, or an installation without
+    # the internet would have to build it; only what it reads first differs.
+    assert german.tlonix.packages.screenshots == plain.tlonix.packages.screenshots;
+    assert german.tlonix.desktop.settings.spectaclerc.General.ocrLanguages == "deu,eng";
     # Tiles are there and off; one line starts with them.
     assert !plain.tlonix.desktop.settings.kwinrc.Plugins.krohnkiteEnabled;
     assert (eval { tlonix.tiles.enable = true; }).tlonix.desktop.settings.kwinrc.Plugins.krohnkiteEnabled;
@@ -856,10 +976,42 @@ in
       grep -q '^Meta+J .*Speak' list
       grep -q '^Meta+Y .*Terminal' list
       if grep '^Meta+D ' list; then exit 1; fi
+      # In the person's language, on the sheet and in the menu.
+      sheet() { env "$@" XDG_CONFIG_HOME=$PWD/rc ${plain.tlonix.packages.keys}/bin/tlonix-keys list > said; }
+      sheet LANG=de_DE.UTF-8
+      grep -q '^Meta+Shift+F .*Dateien' said
+      grep -q '^Meta+O .*Übersicht über alle Fenster' said
+      sheet LANGUAGE=ja:pt_BR:en LANG=de_DE.UTF-8
+      grep -q '^Meta+Shift+F .*Arquivos' said
+      sheet LANGUAGE=en_GB:de LANG=de_DE.UTF-8
+      grep -q '^Meta+Shift+F .*Files' said
+      # And as a window, where the keys are not cut short.
+      for language in en_US de_DE; do
+        LANG=$language.UTF-8 HOME=$PWD XDG_CONFIG_HOME=$PWD/rc QT_QPA_PLATFORM=offscreen \
+          FONTCONFIG_FILE=${pkgs.makeFontsConf { fontDirectories = [ pkgs.inter ]; }} \
+          ${pkgs.python3.withPackages (ps: [ ps.pyqt6 ])}/bin/python3 -B ${./keys-sheet.py} ${plain.tlonix.packages.keys}/libexec/tlonix-keys.py
+      done
+      grep -qx 'Name\[de\]=Tasten' ${plain.tlonix.packages.keys}/share/applications/tlonix-keys.desktop
+      grep -qx 'Name\[pt_BR\]=Navegador' ${plain.tlonix.packages.keys}/share/kglobalaccel/tlonix-browser-key.desktop
+      # The login speaks before anybody has: it has the system's language from
+      # the services' environment and from the one that PAM gives a session.
+      grep -qx 'LANG=de_DE.UTF-8' ${german.environment.etc."locale.conf".source}
+      grep -q '^LANG .*de_DE.UTF-8' ${german.environment.etc."pam/environment".source}
+      grep -q 'pam_env.so.*/etc/pam/environment' ${pkgs.writeText "greeter" german.security.pam.services.sddm-greeter.text}
       grep -q 'Meta+K' ${plain.tlonix.packages.keys}/share/tlonix/KEYS.md
       grep -q 'data-tlonix-key="settings"' ${plain.tlonix.packages.keys}/share/tlonix/keys-rows.html
       grep -q 'Ctrl+. is not a global shortcut' ${plain.tlonix.packages.keys}/share/tlonix/KEYS.md
       grep -qx 'X-KDE-Shortcuts=Meta+Alt+T' ${plain.tlonix.packages.keys}/share/kglobalaccel/tlonix-tiles.desktop
+      # The terminal over everything is kitty's: with another terminal its key is free.
+      grep -qx 'X-KDE-Shortcuts=Meta+Ctrl+Return' ${plain.tlonix.packages.keys}/share/kglobalaccel/tlonix-drop-down-key.desktop
+      test ! -e ${ghostty.tlonix.packages.keys}/share/kglobalaccel/tlonix-drop-down-key.desktop
+      # The keys that KWin's own script holds are written into it.
+      windows=share/kwin/scripts/tlonix-windows/contents/code/main.js
+      grep -q '"Meta+Ctrl+1…4"' ${plain.tlonix.packages.keys}/$windows
+      grep -q '"Meta+Alt+O"' ${plain.tlonix.packages.keys}/$windows
+      if grep -q '@@' ${plain.tlonix.packages.keys}/$windows; then exit 1; fi
+      # The settings' key is not the screenshot program's second one.
+      grep -qx 'X-KDE-Shortcuts=Print' ${plain.tlonix.packages.screenshots}/share/kglobalaccel/org.kde.spectacle.desktop
       cmp ${plain.tlonix.packages.keys}/share/tlonix/KEYS.md ${../keys/KEYS.md}
       # The manual, in each language, names every key as the list has it.
       python3 ${../keys/manual.py} ${../keys/scheme.json} \
@@ -913,6 +1065,14 @@ in
       hasCli = c: lib.any (p: (p.name or "") == "tlonix") c.environment.systemPackages;
     in
     assert hasCli plain;
+    # A timer that comes with the desktop stands outside timers.target.
+    assert lib.all (t: t.unitConfig.DefaultDependencies or true == false) (
+      lib.attrValues (
+        lib.filterAttrs (
+          n: t: lib.hasPrefix "tlonix" n && lib.elem "graphical-session.target" t.wantedBy
+        ) plain.systemd.user.timers
+      )
+    );
     assert plain.environment.etc."tlonix/cli.conf".text == "flake=/etc/nixos\nconfiguration=tlonix\n";
     assert moved.environment.etc."tlonix/cli.conf".text == "flake=/home/alice/nixos-config\nconfiguration=mine\n";
     pkgs.runCommand "tlonix-cli-check"
@@ -947,12 +1107,19 @@ in
         }).config;
       plain = eval { };
       without = eval { tlonix.shell.comfort = false; };
+      commands = lib.importJSON ../pkgs/shell/commands.json;
+      settings = pkgs.writeText "config.kdl" plain.environment.etc."zellij/config.kdl".text;
     in
     assert plain.tlonix.shell.comfort;
     assert lib.hasInfix "share/tlonix/shell.bash" plain.programs.bash.interactiveShellInit;
     assert plain.programs.direnv.enable;
     assert !without.programs.direnv.enable;
     assert !(lib.hasInfix "tlonix/shell.bash" without.programs.bash.interactiveShellInit);
+    # Every command it answers for is in a package that exists, and exactly
+    # the closed ones are marked so (nix shell would refuse those).
+    assert lib.all (
+      name: (pkgs.${name}.meta.unfree or false) == lib.elem name commands.closed
+    ) (lib.attrValues commands.commands);
     pkgs.runCommand "tlonix-shell-check"
       {
         nativeBuildInputs = [
@@ -961,9 +1128,13 @@ in
           pkgs.git
         ];
         shell = packages.shell;
+        zellij = pkgs.callPackage ../pkgs/zellij { inherit settings; };
+        plain = pkgs.zellij;
+        inherit settings;
       }
       ''
         bash ${./shell.sh} | tee $out
+        bash ${./zellij.sh} | tee -a $out
       '';
 
   # This computer on a Loki account: off, there is none of it; on, the agent is
@@ -1019,6 +1190,63 @@ in
       ''
         node ${./loki.mjs} | tee $out
       '';
+
+  login = pkgs.testers.runNixOSTest (import ./login.nix { inherit module; });
+  # The first hour of somebody who builds things (modules/builders.nix).
+  # Evaluated only: no closed program is fetched to prove that it may be.
+  builders =
+    let
+      machine =
+        extra:
+        nixpkgs.lib.nixosSystem {
+          inherit system;
+          modules = [
+            module
+            {
+              tlonix.enable = true;
+              system.stateVersion = "26.11";
+            }
+            extra
+          ];
+        };
+      plain = (machine { }).config;
+      # The names Virgil writes for each closed app (guide/server/system.mjs).
+      names =
+        app: app.closed or [ (lib.getName (machine { nixpkgs.config.allowUnfree = true; }).pkgs.${app.attr}) ];
+      starts = pkg: (builtins.tryEval pkg.drvPath).success;
+      apps = lib.filter (a: a ? attr && !a.openSource) (lib.importJSON ../../guide/apps.json).apps;
+      # His file after one yes, to nixpkgs' own example of a closed program
+      # (hello-unfree, which calls itself example-unfree-package).
+      one = machine { tlonix.guide.systemSettings = ./fixtures/tlonix-closed.json; };
+      rules = lib.findFirst (p: (p.name or "") == "tlonix-serial-rules") null plain.services.udev.packages;
+    in
+    # One yes, one program: the one agreed to is allowed, any other is not.
+    assert starts one.pkgs.hello-unfree;
+    assert !(starts one.pkgs.obsidian);
+    assert !(starts (machine { }).pkgs.hello-unfree);
+    assert lib.elem "example-unfree-package" (map lib.getName one.config.environment.systemPackages);
+    assert lib.all (
+      app: starts (machine { nixpkgs.config.allowUnfreePackages = names app; }).pkgs.${app.attr} || throw "${app.name}: apps.json does not name every closed package in it"
+    ) apps;
+    # A person's own rule keeps working beside it.
+    assert starts
+      (machine {
+        tlonix.guide.systemSettings = ./fixtures/tlonix-closed.json;
+        nixpkgs.config.allowUnfreePredicate = p: lib.getName p == "obsidian";
+      }).pkgs.obsidian;
+    assert plain.hardware.bluetooth.enable;
+    assert !(machine { hardware.bluetooth.enable = false; }).config.hardware.bluetooth.enable;
+    assert plain.programs.nix-ld.enable && plain.programs.appimage.binfmt;
+    assert plain.programs.git.enable && plain.programs.ssh.startAgent;
+    # Another keeper of keys is left alone.
+    assert !(machine { programs.gnupg.agent = { enable = true; enableSSHSupport = true; }; }).config.programs.ssh.startAgent;
+    assert lib.any (p: lib.getName p == "carlito") plain.fonts.packages;
+    assert rules != null;
+    pkgs.runCommand "tlonix-builders-check" { } ''
+      grep -q 'TAG+="uaccess"' ${rules}/lib/udev/rules.d/70-tlonix-serial.rules
+      grep -q '^AddKeysToAgent yes\|^  AddKeysToAgent yes' ${pkgs.writeText "ssh_config" plain.environment.etc."ssh/ssh_config".text}
+      touch $out
+    '';
 
   weight = pkgs.testers.runNixOSTest (import ./weight.nix { inherit module; });
   steady = pkgs.testers.runNixOSTest (import ./steady.nix { inherit module; });

@@ -8,6 +8,7 @@
 # that person can change, and nothing proprietary is switched on.
 {
   config,
+  options,
   lib,
   pkgs,
   ...
@@ -49,14 +50,44 @@ let
   keyType = lib.types.nullOr lib.types.str;
   resolvedKeys = lib.mapAttrs (
     name: meta:
-    if (meta.needsGuide or false) && !cfg.guide.enable then null else cfg.keys.${name} or meta.key
+    if (meta.needsGuide or false) && !cfg.guide.enable then
+      null
+    # The drop-down is a thing of kitty's; another terminal is not made to have one.
+    else if (meta.terminal or cfg.terminal) != cfg.terminal then
+      null
+    else
+      cfg.keys.${name} or meta.key
   ) scheme.actions;
+  zellij = pkgs.callPackage ../pkgs/zellij { };
+
   keysPackage = pkgs.callPackage ../pkgs/keys {
     schemeJson = ../keys/scheme.json;
     resolvedJson = pkgs.writeText "tlonix-keys.json" (builtins.toJSON resolvedKeys);
     skyExec = "${sky}/bin/tlonix-sky world next";
     tilesExec = "${tiles}/bin/tlonix-tiles";
+    # A session of its own in zellij.
+    dropDownExec = "${pkgs.kitty}/bin/kitten quick-access-terminal ${pkgs.writeShellScript "tlonix-drop-down" ''
+      exec ${lib.getExe zellij} attach --create drop-down
+    ''}";
   };
+
+  # The languages the screenshot program reads at first: the system's, and
+  # English. (The system's first: tesseract leans on the first one, and read "schön"
+  # as "schén" with English before German.)
+  readable =
+    lib.attrValues (
+      lib.filterAttrs (l: _: lib.hasPrefix l config.i18n.defaultLocale) {
+        de = "deu";
+        es = "spa";
+        fr = "fra";
+        it = "ita";
+        pt = "por";
+      }
+    )
+    ++ [ "eng" ];
+  screenshots = pkgs.callPackage ../pkgs/spectacle { };
+  wantsScreenshots =
+    !(lib.elem "spectacle" (map lib.getName config.environment.plasma6.excludePackages));
 
   # Windows that find their own places, on and off with one key.
   tiles = pkgs.callPackage ../pkgs/tiles { };
@@ -81,6 +112,9 @@ let
         )
       ) groups
     );
+
+  # The menu entries in the person's language (the words: pkgs/desktop/shared/words.json).
+  inherit (import ../pkgs/desktop/shared/words.nix { inherit lib; }) entries;
 
   # Virgil, the guide: Meta+Space, say or touch what you want.
   guide = pkgs.callPackage ../../guide/nix/package.nix { };
@@ -110,7 +144,39 @@ let
       "guide"
       "voice"
     ];
+    extraConfig = entries {
+      GenericName = "Say what you want";
+      Comment = "Change your computer by saying or touching what you want";
+    };
   };
+
+  # The black screen while the computer starts: the emblem, the name, and the
+  # question for the disk's passphrase.
+  start = pkgs.callPackage ../pkgs/start { };
+
+  # What draws the login is started by NixOS's own command. Where there is a
+  # touch screen (udev knows), the same command is told of Plasma's keys to
+  # tap; anywhere else, and whenever that cannot be found out, it is the plain
+  # one, so that nobody is left without a login for want of a keyboard.
+  loginScreen =
+    let
+      plain = options.services.displayManager.sddm.wayland.compositorCommand.default;
+      # Nobody is logged in there who has chosen colours: the night's.
+      night = pkgs.runCommandLocal "tlonix-login-colours" { } ''
+        mkdir $out
+        cp ${look}/share/color-schemes/TlonixNight.colors $out/kdeglobals
+      '';
+      keys = pkgs.writeShellScript "tlonix-login-keys" ''
+        export XDG_CONFIG_DIRS=${night}:/etc/xdg XDG_CURRENT_DESKTOP=KDE KDE_SESSION_VERSION=6
+        exec ${lib.getExe' pkgs.kdePackages.plasma-keyboard "plasma-keyboard"}
+      '';
+    in
+    pkgs.writeShellScript "tlonix-login-screen" ''
+      if [ -x ${keys} ] && ${lib.getExe pkgs.gnugrep} -qsx E:ID_INPUT_TOUCHSCREEN=1 /run/udev/data/c13:*; then
+        exec ${plain} --inputmethod ${keys}
+      fi
+      exec ${plain}
+    '';
 
   uiFont = size: "Inter,${toString size},-1,5,400,0,0,0,0,0,0,0,0,0,0,1";
 
@@ -118,12 +184,12 @@ let
     if cfg.terminal == "kitty-zellij" then
       [
         pkgs.kitty
-        pkgs.zellij
+        zellij
       ]
     else if cfg.terminal == "ghostty" then
       [
         pkgs.ghostty
-        pkgs.zellij
+        zellij
       ]
     else if cfg.terminal == "alacritty" then
       [
@@ -149,9 +215,9 @@ let
 
   terminalExec =
     if cfg.terminal == "kitty-zellij" then
-      "${lib.getExe pkgs.kitty} --class tlonix-terminal -e ${lib.getExe pkgs.zellij}" # (its window belongs to the button that opened it)
+      "${lib.getExe pkgs.kitty} --class tlonix-terminal -e ${lib.getExe zellij}" # (its window belongs to the button that opened it)
     else if cfg.terminal == "ghostty" then
-      "${lib.getExe pkgs.ghostty} -e ${lib.getExe pkgs.zellij}"
+      "${lib.getExe pkgs.ghostty} -e ${lib.getExe zellij}"
     else if cfg.terminal == "alacritty" then
       lib.getExe pkgs.alacritty
     else if cfg.terminal == "wezterm" then
@@ -177,6 +243,10 @@ let
       "zellij"
       "command"
     ];
+    extraConfig = entries {
+      GenericName = "Tlonix terminal";
+      Comment = "Open your configured Tlonix terminal";
+    };
   };
 
   # Klangy: a program with its own window, not a page in a browser.
@@ -206,7 +276,7 @@ let
           kate
           elisa
           ark
-          spectacle
+          screenshots
           konsole
           khelpcenter
           drkonqi
@@ -267,6 +337,10 @@ let
       "radio"
       "tlonix"
     ];
+    extraConfig = entries {
+      GenericName = "Tlonix music";
+      Comment = "Say what you feel and hear it";
+    };
   };
 
   kittyDefaultConf = ''
@@ -283,29 +357,166 @@ let
     inactive_tab_background #12151e
     window_padding_width 10
     font_size 11.5
+    # What programs write in colour (the colours as in Zellij below).
+    color0 #12151e
+    color1 #e06c75
+    color2 #98c379
+    color3 #e8c07a
+    color4 #7aa2f7
+    color5 #bb9af7
+    color6 #7dcfff
+    color7 #c8c5be
+    color8 #7c7c88
+    color9 #f08c94
+    color10 #b1d694
+    color11 #f4d59c
+    color12 #9dbafa
+    color13 #cfb6fa
+    color14 #a6dfff
+    color15 #ece8df
     enable_audio_bell no
     confirm_os_window_close 0
+    # Ctrl+C copies what is marked and takes the mark away, so the next one
+    # stops what runs, as it does when nothing is marked.
+    # (Inside zellij the mouse marks for zellij, which copies at once; with
+    # Shift it marks for kitty. Ctrl+V stays the program's own: editors and
+    # coding helpers use it. Ctrl+Shift+V pastes.)
+    map ctrl+c copy_and_clear_or_interrupt
+  '';
+
+  # The terminal that drops down over everything (tlonix.keys.dropDown).
+  dropDownConf = ''
+    # Tlonix default for kitty's quick access terminal.
+    # Create ~/.config/kitty/quick-access-terminal.conf to override any setting.
+    lines 22
+    background_opacity 0.97
+    # A click on a window behind it goes there; the terminal stays.
+    focus_policy on-demand
   '';
 
   zellijDefaultConf = ''
-    // Tlonix default Zellij configuration (/etc/xdg/zellij/config.kdl).
+    // Tlonix default Zellij configuration (/etc/zellij/config.kdl).
     // Create ~/.config/zellij/config.kdl to override any setting.
     simplified_ui false
     pane_frames true
+    show_startup_tips false
+    show_release_notes false
+    // One accent: gold is what is in use, everything else is quiet.
     theme "tlonix"
     themes {
         tlonix {
-            fg "#ece8df"
-            bg "#080a0f"
-            black "#0b0d12"
-            red "#e06c75"
-            green "#98c379"
-            yellow "#e8c07a"
-            blue "#7aa2f7"
-            magenta "#bb9af7"
-            cyan "#7dcfff"
-            white "#ece8df"
-            orange "#e8c07a"
+            text_unselected {
+                base "#ece8df"
+                background "#080a0f"
+                emphasis_0 "#e8c07a"
+                emphasis_1 "#e8c07a"
+                emphasis_2 "#ece8df"
+                emphasis_3 "#e06c75"
+            }
+            text_selected {
+                base "#ece8df"
+                background "#1a1d26"
+                emphasis_0 "#e8c07a"
+                emphasis_1 "#e8c07a"
+                emphasis_2 "#ece8df"
+                emphasis_3 "#e06c75"
+            }
+            ribbon_selected {
+                base "#080a0f"
+                background "#e8c07a"
+                emphasis_0 "#080a0f"
+                emphasis_1 "#080a0f"
+                emphasis_2 "#080a0f"
+                emphasis_3 "#080a0f"
+            }
+            ribbon_unselected {
+                base "#b9b6ae"
+                background "#1a1d26"
+                emphasis_0 "#e8c07a"
+                emphasis_1 "#e8c07a"
+                emphasis_2 "#ece8df"
+                emphasis_3 "#e06c75"
+            }
+            table_title {
+                base "#e8c07a"
+                background "#080a0f"
+                emphasis_0 "#e8c07a"
+                emphasis_1 "#e8c07a"
+                emphasis_2 "#ece8df"
+                emphasis_3 "#e06c75"
+            }
+            table_cell_unselected {
+                base "#ece8df"
+                background "#080a0f"
+                emphasis_0 "#e8c07a"
+                emphasis_1 "#e8c07a"
+                emphasis_2 "#ece8df"
+                emphasis_3 "#e06c75"
+            }
+            table_cell_selected {
+                base "#ece8df"
+                background "#1a1d26"
+                emphasis_0 "#e8c07a"
+                emphasis_1 "#e8c07a"
+                emphasis_2 "#ece8df"
+                emphasis_3 "#e06c75"
+            }
+            list_unselected {
+                base "#ece8df"
+                background "#080a0f"
+                emphasis_0 "#e8c07a"
+                emphasis_1 "#e8c07a"
+                emphasis_2 "#ece8df"
+                emphasis_3 "#e06c75"
+            }
+            list_selected {
+                base "#ece8df"
+                background "#1a1d26"
+                emphasis_0 "#e8c07a"
+                emphasis_1 "#e8c07a"
+                emphasis_2 "#ece8df"
+                emphasis_3 "#e06c75"
+            }
+            frame_unselected {
+                base "#74767f"
+                background "#080a0f"
+                emphasis_0 "#e8c07a"
+                emphasis_1 "#e8c07a"
+                emphasis_2 "#ece8df"
+                emphasis_3 "#e06c75"
+            }
+            frame_selected {
+                base "#e8c07a"
+                background "#080a0f"
+                emphasis_0 "#e8c07a"
+                emphasis_1 "#e8c07a"
+                emphasis_2 "#ece8df"
+                emphasis_3 "#e06c75"
+            }
+            frame_highlight {
+                base "#ece8df"
+                background "#080a0f"
+                emphasis_0 "#e8c07a"
+                emphasis_1 "#e8c07a"
+                emphasis_2 "#ece8df"
+                emphasis_3 "#e06c75"
+            }
+            exit_code_success {
+                base "#b9b6ae"
+                background "#080a0f"
+                emphasis_0 "#e8c07a"
+                emphasis_1 "#e8c07a"
+                emphasis_2 "#ece8df"
+                emphasis_3 "#e06c75"
+            }
+            exit_code_error {
+                base "#e06c75"
+                background "#080a0f"
+                emphasis_0 "#e8c07a"
+                emphasis_1 "#e8c07a"
+                emphasis_2 "#ece8df"
+                emphasis_3 "#e06c75"
+            }
         }
     }
   '';
@@ -331,11 +542,15 @@ let
     );
 in
 {
-  # Keeping the machine current: tlonix.updates.
   imports = [
+    # This computer on a person's Loki account: tlonix.loki.
     ./loki.nix
+    # The desktop goes first on a busy computer: tlonix.steady.
     ./steady.nix
+    # Keeping the machine current: tlonix.updates.
     ./updates.nix
+    # What somebody who builds things expects to be there: tlonix.shell.tools.
+    ./builders.nix
   ];
 
   options.tlonix = {
@@ -366,7 +581,7 @@ in
       description = ''
         The terminal pinned to the Tlonix dock and set as the desktop default.
         "kitty-zellij" installs Kitty and Zellij with Tlonix dark
-        moon-gold defaults under /etc/xdg (override in ~/.config). Switch to
+        moon-gold defaults under /etc (override in ~/.config). Switch to
         "ghostty", "alacritty", "wezterm", or "konsole" in one line or by
         asking Virgil.
       '';
@@ -746,7 +961,7 @@ in
             desktop
             ;
           keys = keysPackage;
-          inherit tiles;
+          inherit tiles screenshots;
         };
 
         # The system is one description in text, built with flakes.
@@ -794,6 +1009,22 @@ in
         services.displayManager.sddm.wayland.enable = lib.mkDefault true;
         services.displayManager.defaultSession = lib.mkDefault "plasma"; # Plasma on Wayland
 
+        # From the first second it is Tlonix: the emblem on black instead of
+        # lines of text, and the disk's passphrase asked there (Esc shows the
+        # text). The list of versions to go back to waits two seconds.
+        # `boot.plymouth.enable = false;` brings the text back.
+        boot.plymouth.enable = lib.mkDefault true;
+        boot.plymouth.theme = lib.mkDefault "tlonix";
+        boot.plymouth.themePackages = [ start ];
+        boot.plymouth.font = lib.mkDefault "${pkgs.inter}/share/fonts/truetype/InterVariable.ttf";
+        boot.kernelParams = lib.mkIf config.boot.plymouth.enable [ "quiet" ];
+        boot.consoleLogLevel = lib.mkIf config.boot.plymouth.enable (lib.mkDefault 3);
+        boot.loader.timeout = lib.mkDefault 2;
+
+        # A tablet, or a laptop folded over: the picture turns with it. The
+        # service starts only where there is a sensor for it.
+        hardware.sensor.iio.enable = lib.mkDefault true;
+
         # NixOS's Plasma module starts two services that use the network
         # without being asked each time: the location service (it sends the
         # Wi-Fi networks in range to a server to learn where the machine is)
@@ -838,6 +1069,7 @@ in
           musicDesktopItem
           plainNames
         ]
+        ++ lib.optional wantsScreenshots screenshots
         ++ cfg.basics
         ++ terminalPackages;
 
@@ -875,6 +1107,8 @@ in
           # buttons everybody looks for. Nothing on the left.
           kwinrc."org.kde.kdecoration2".ButtonsOnLeft = lib.mkDefault "";
           kwinrc."org.kde.kdecoration2".ButtonsOnRight = lib.mkDefault "IAX";
+          # A screen plugged in later gets the sky and a bar at once (pkgs/look/screens).
+          kwinrc.Plugins."com.tlonix.screensEnabled" = lib.mkDefault true;
           # Plasma takes its locked screen from its shell, so the shell is
           # ours: Plasma's own, with Tlonix's locked screen in it.
           plasmashellrc.Shell.ShellPackage = lib.mkDefault desktop.shellId;
@@ -885,6 +1119,10 @@ in
           # the desktop back without a password. (Locked by hand, it asks at once.)
           kscreenlockerrc.Daemon.Timeout = lib.mkDefault 5;
           kscreenlockerrc.Daemon.LockGrace = lib.mkDefault 60;
+          # Four desktops in one row, for Meta+Ctrl+1 to 4. (Virgil and System
+          # Settings change how many; what a person has already stays.)
+          kwinrc.Desktops.Number = lib.mkDefault 4;
+          kwinrc.Desktops.Rows = lib.mkDefault 1;
           # Tiles (Meta+Alt+T): a little room between the windows, and three
           # arrangements, not twelve. Virgil's window stays where it is.
           kwinrc.Plugins.krohnkiteEnabled = lib.mkDefault cfg.tiles.enable;
@@ -909,9 +1147,8 @@ in
               monocleLayoutOrder = lib.mkDefault 3;
               ignoreClass = lib.mkDefault "tlonix-guide";
             };
-          # Spectacle launches with Print and, as an alternative, Meta+Shift+S
-          # (spectacle desktop file). Settings takes Meta+Shift+S; Print stays.
-          kglobalshortcutsrc."services][org.kde.spectacle.desktop"._launch = lib.mkDefault "Print";
+          # It reads text in these languages from the first picture on.
+          spectaclerc.General.ocrLanguages = lib.mkDefault (lib.concatStringsSep "," readable);
           # Plugged in, the screen shows it for ten minutes before it goes
           # dark (Plasma: one). On battery Plasma's one minute stays.
           powerdevilrc."AC][Display".TurnOffDisplayIdleTimeoutWhenLockedSec = lib.mkDefault 600;
@@ -1006,9 +1243,11 @@ in
           }
           // lib.optionalAttrs (cfg.terminal == "kitty-zellij") {
             "xdg/kitty/kitty.conf".text = kittyDefaultConf;
+            "xdg/kitty/quick-access-terminal.conf".text = dropDownConf;
           }
           // lib.optionalAttrs (cfg.terminal == "kitty-zellij" || cfg.terminal == "ghostty") {
-            "xdg/zellij/config.kdl".text = zellijDefaultConf;
+            # (Zellij looks in ~/.config/zellij, then here, and not in /etc/xdg.)
+            "zellij/config.kdl".text = zellijDefaultConf;
           };
 
         # The faces the locked screen, the login and Virgil are set in.
@@ -1020,6 +1259,16 @@ in
         # The login: Tlonix's own, in front of the sky. (900: stronger than
         # Plasma's default "breeze", weaker than your own line.)
         services.displayManager.sddm.theme = lib.mkOverride 900 "${desktop}/share/sddm/themes/${desktop.loginTheme}";
+        # Its letters and its pointer, as on the desktop (NixOS says which
+        # only for Plasma's own login).
+        services.displayManager.sddm.settings.Theme = {
+          Font = lib.mkDefault (uiFont 10);
+          CursorTheme = lib.mkDefault "breeze_cursors";
+          CursorSize = lib.mkDefault 24;
+        };
+        services.displayManager.sddm.wayland.compositorCommand = lib.mkIf (
+          config.services.displayManager.sddm.wayland.compositor == "kwin"
+        ) (lib.mkDefault "${loginScreen}");
 
         # Plasma's locked screen offers a fingerprint whenever it is not told
         # that there is none. Without the fingerprint service there is none,
@@ -1036,11 +1285,25 @@ in
             ExecStart = lib.getExe look;
           };
         };
+        # The screens changed (KWin says so): the sky and a bar for a new one.
+        # Its own service, because the one above stops with its timer when a
+        # person has chosen to stay in day or night.
+        systemd.user.services.tlonix-screens = {
+          description = "Tlonix look: the sky and a bar on a new screen";
+          serviceConfig = {
+            Type = "oneshot";
+            ExecStart = "${lib.getExe look} --screens";
+          };
+        };
         systemd.user.timers.tlonix-look = {
           description = "Look at the sun every ten minutes";
           wantedBy = [ "graphical-session.target" ];
           partOf = [ "graphical-session.target" ];
           after = [ "graphical-session.target" ];
+          # Not part of timers.target, which is up before anybody's desktop:
+          # with KDE's own timers that made a circle, and to get out of it
+          # systemd left something running at every logout.
+          unitConfig.DefaultDependencies = false;
           timerConfig = {
             OnActiveSec = "5s";
             OnCalendar = "*:0/10";

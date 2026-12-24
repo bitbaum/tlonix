@@ -53,6 +53,16 @@
             # is then yours to do.
             # tlonix.updates.enable = false;
 
+            # An NVIDIA card, with NVIDIA's own driver. It is not free
+            # software, and the first line allows that for it alone. These
+            # three are for cards since the GTX 16 and RTX 20 series.
+            # nixpkgs.config.allowUnfreePredicate = p: nixpkgs.lib.hasPrefix "nvidia" (nixpkgs.lib.getName p);
+            # services.xserver.videoDrivers = [ "nvidia" ];
+            # hardware.nvidia.open = true;
+            # NVIDIA's present driver leaves older cards out. For the GTX 900
+            # and 10 series write false in the line above, and use this one too.
+            # hardware.nvidia.branch = "legacy_580";
+
             # Keep your own desktop and take only the base.
             # tlonix.look.enable = false;
 

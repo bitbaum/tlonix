@@ -87,9 +87,9 @@ jobs:
       - name: Build the wallpaper, its archive, the installer and the look
         run: nix build .#sky .#sky-plasmoid .#install-sky .#look .#music --no-link --print-out-paths -L
 
-      - name: Check the `tlonix` command
+      - name: Check the `tlonix` command, the shell and what a builder expects
         if: matrix.system == 'x86_64-linux'
-        run: nix build .#checks.x86_64-linux.cli .#checks.x86_64-linux.shell -L --print-out-paths | xargs cat
+        run: nix build .#checks.x86_64-linux.cli .#checks.x86_64-linux.shell .#checks.x86_64-linux.builders -L --print-out-paths | xargs cat
 
       - name: Check that a computer joins Loki, and what it sends
         if: matrix.system == 'x86_64-linux'
@@ -109,6 +109,8 @@ jobs:
             ".#checks.${{ matrix.system }}.own-folders" \
             ".#checks.${{ matrix.system }}.worlds" \
             ".#checks.${{ matrix.system }}.desks" \
+            ".#checks.${{ matrix.system }}.words" \
+            ".#checks.${{ matrix.system }}.any-screen" \
             ".#checks.${{ matrix.system }}.preview" --no-link
           # The `tlonix` command builds on both kinds of computer; its check is
           # defined for x86_64-linux only, as the desktop tests are.
@@ -175,6 +177,7 @@ jobs:
       fail-fast: false
       matrix:
         # desktop: Tlonix boots, shows the sky, follows the sun, rolls back.
+        # login:   from switched on to logged in, with and without a touch screen.
         # becomes: a plain NixOS is turned into Tlonix by the documented
         #          commands, and back.
         # weight:  memory and processor at rest, as Tlonix is and light.
@@ -182,7 +185,7 @@ jobs:
         #          and prints; it says nothing about itself.
         # steady:  the desktop goes first on an overloaded computer, and a hard
         #          power-off leaves notes the next start can read.
-        test: [desktop, becomes, weight, printing, steady]
+        test: [desktop, login, becomes, weight, printing, steady]
     runs-on: ubuntu-latest
     timeout-minutes: 60
     concurrency:
