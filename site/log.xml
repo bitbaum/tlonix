@@ -5,8 +5,18 @@
   <link rel="alternate" type="text/html" href="https://tlonix.com/log.html"/>
   <link rel="self" type="application/atom+xml" href="https://tlonix.com/log.xml"/>
   <id>https://tlonix.com/log.html</id>
-  <updated>2026-12-24T10:00:00Z</updated>
+  <updated>2026-12-24T11:00:00Z</updated>
   <author><name>Tlonix</name><uri>https://tlonix.com/</uri></author>
+  <entry>
+    <title>It happens while you are still speaking</title>
+    <link rel="alternate" type="text/html" href="https://tlonix.com/log.html#while-you-speak"/>
+    <id>https://tlonix.com/log.html#while-you-speak</id>
+    <published>2026-12-24T11:00:00Z</published>
+    <updated>2026-12-24T11:00:00Z</updated>
+    <content type="html">&lt;p&gt;Hold Meta+Alt+Space and speak: your words now appear as you say them, grey while they may still change. A finished part of the sentence is done at once and turns gold, while you are already saying the next. If the whole sentence turns out differently in the end, he takes it all back and does what you really said. After “but”, “only” or “if” he waits until you let go, and so does everything that cannot be taken back.&lt;/p&gt;
+        &lt;p&gt;Music and other sound go down to a quarter while you talk and come back when you let go. During a call or a recording nothing is touched. All this needs a speech model on the computer itself; a company online hears you once, at the end. A slow computer also reads only at the end.&lt;/p&gt;
+        &lt;p&gt;This was tried with tests and with stand-ins for the microphone and the ears, not yet with a real voice.&lt;/p&gt;</content>
+  </entry>
   <entry>
     <title>Say it, and it is done</title>
     <link rel="alternate" type="text/html" href="https://tlonix.com/log.html#said"/>

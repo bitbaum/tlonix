@@ -288,7 +288,9 @@ Press **Meta+Space** (the Windows key and the space bar) on the Tlonix
 desktop. A small window opens. Hold **Meta+Alt+Space** and
 talk; let go, and he does what you said (or tap it and talk: he notices when
 you stop). No window opens for that: your words stand on the screen, white
-while they are only heard, gold once it is done. Esc throws them away. What
+while they are only heard, gold once it is done. With a speech model on this
+computer that happens while you are still speaking. Esc throws the words away
+and takes back what they did. What
 needs a model, or a page, opens his window. **Meta+K** shows every key; the list is in
 [`distro/keys/KEYS.md`](../distro/keys/KEYS.md). Type or say what you want ("darker, and a timer for twenty minutes"): it is
 done and kept at once, and he answers with what is now so. "Undo" takes back

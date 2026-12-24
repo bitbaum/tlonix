@@ -44,7 +44,7 @@ export function lasting(seconds) {
 const WINDOW = { left: "The window is on the left.", right: "The window is on the right.", maximise: "The window is as large as the screen.", minimise: "The window is out of the way.", fullscreen: "The window fills the screen.", screen: "The window is on the other screen.", close: "The window was asked to close." };
 const SESSION = { lock: "Locked.", sleep: "Good night.", screenshot: "The screenshot tool is open.", desktop: "Here is the desktop.", overview: "Here are your windows." };
 // After these a clause may mean the opposite, or not yet: nothing happens before the end.
-const HOLDS = /\b(but|only|except|if|unless|until|when|not|aber|nur|ausser|wenn|falls|bis|nicht|mais|seulement|sauf|si|jusqua|quand|pas|pero|solo|excepto|hasta|cuando|mas|apenas|exceto|se|ate|quando|nao)\b/;
+const HOLDS = /\b(but|only|except|if|unless|until|when|not|aber|nur|ausser|wenn|falls|bis|nicht|mais|seulement|sauf|si|jusqua|quand|pas|pero|solo|excepto|hasta|cuando|mas|so|apenas|exceto|se|ate|quando|nao)\b/;
 const upper = (t) => t.charAt(0).toUpperCase() + t.slice(1);
 
 export class Takes {

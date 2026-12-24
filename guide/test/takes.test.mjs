@@ -111,7 +111,7 @@ test("heard differently in the end: back, and only the last reading is done", as
 
 test("but, only, if: nothing early; closing waits; Esc takes back what was early", async (t) => {
   const s = await stand(t);
-  for (const w of ["text size 14 and only if", "text size 14 and only if I say"]) assert.equal(await s.takes.along(w, { take: "x" }), 0);
+  for (const w of ["text size 14 and only if", "text size 14 and only if I say", "text size 14 e só", "text size 14 e só agora"]) assert.equal(await s.takes.along(w, { take: "x" }), 0);
   assert.equal(s.is.textSize, 10);
   for (const w of ["close this window and volume", "close this window and volume 60"]) await s.takes.along(w, { take: "y" });
   assert.deepEqual(s.did, []);

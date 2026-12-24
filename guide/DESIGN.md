@@ -114,7 +114,16 @@ than a minute; the sound stays in memory. Its surface takes no click and no
 key. While the key is held, one invisible pixel has the keyboard, or its
 repeats would be typed into the program in front; not over a full screen. With
 his window open, or without a speech model, the window listens as before. Not
-there yet: acting while the person is still speaking, and writing on the line.
+there yet: writing on the line.
+
+With ears on this computer the sound is read again and again while it is
+recorded (`Line.follow`). A clause happens early (`Takes.along`) when it is
+over, two readings in a row agree on it, and it can be taken back at once:
+settings, moods, windows, sound. Everything else waits for the end, in order.
+After "but", "only", "if" and their like nothing happens early. If the last
+reading differs from what was done, all of it goes back and the last reading
+is done as a whole. A computer that needs longer than 1.2 seconds for a
+reading, twice, reads only at the end.
 
 What else plays goes to a quarter while the key is held, and comes back
 (`server/hush.mjs`): each program by itself, never the computer's volume, and
