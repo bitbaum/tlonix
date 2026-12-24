@@ -2159,5 +2159,11 @@
     "es": "Haz clic en un punto de la pantalla; su color se copia, como #e8c07a",
     "fr": "Cliquez sur un point de l’écran ; sa couleur est copiée, sous la forme #e8c07a",
     "pt-BR": "Clique em um ponto da tela; a cor é copiada, como #e8c07a"
+  },
+  "Ask Virgil about this": {
+    "de": "Virgil danach fragen",
+    "es": "Preguntar a Virgil por esto",
+    "fr": "Demander à Virgil",
+    "pt-BR": "Perguntar ao Virgil sobre isto"
   }
 }

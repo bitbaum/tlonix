@@ -90,6 +90,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
             "/api/system": lambda: {"proposals": v.proposals},
             "/api/pending": lambda: {"items": [], "sentence": v.pending},
             "/api/stop": lambda: {},
+            "/api/say": lambda: {"open": True},
             "/mcp/call": lambda: self.called(body),
         }[self.path]())
 
@@ -272,7 +273,7 @@ class Mcp(Case):
         self.assertNotIn("remove", ours)
         self.assertEqual(sorted(ours), sorted([*(k for k in kinds if k != "remove"), "edit"]))
         self.assertIn('name: "propose_config_edit"', tools)
-        for door in ("GET /api/catalogue", "POST /api/values", "GET /api/keys", "GET /api/system", "GET /api/pending", "POST /api/ask", "POST /api/stop", "POST /mcp/call"):
+        for door in ("GET /api/catalogue", "POST /api/values", "GET /api/keys", "GET /api/system", "GET /api/pending", "POST /api/ask", "POST /api/say", "POST /api/stop", "POST /mcp/call"):
             self.assertIn(f'"{door}"', main)
         self.assertIn("still answering the last one", main)
 
@@ -379,6 +380,21 @@ class Ask(Case):
             self.assertEqual(r.returncode, 1, bad)
             self.assertIn("Nothing was sent", r.stderr)
         self.assertEqual(len(v.got("/api/ask")), n)
+
+    def test_a_file_from_the_file_manager_waits_in_the_window(self):
+        v = self.start()
+        self.program("notify-send", f'printf "%s\\n" "$@" > {self.home}/told')
+        for name, data in (("a b.txt", b"Hello"), ("x.bin", b"a\0b")):
+            with open(os.path.join(self.home, name), "wb") as f:
+                f.write(data)
+        r = self.tlonix("ask", "--window", os.path.join(self.home, "a b.txt"))
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual(v.got("/api/say"), [{"attachments": [{"kind": "text", "name": "a b.txt", "content": "Hello"}]}])
+        self.assertEqual(v.got("/api/ask"), [])  # the person writes the question
+        self.assertEqual(self.tlonix("ask", "--window", os.path.join(self.home, "x.bin")).returncode, 1)
+        with open(os.path.join(self.home, "told")) as f:
+            self.assertIn("neither a text nor a picture", f.read())
+        self.assertEqual(len(v.got("/api/say")), 1)
 
     def test_explain_shows_everything_and_asks_first(self):
         v = self.start()

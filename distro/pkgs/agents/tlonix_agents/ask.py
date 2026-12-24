@@ -197,7 +197,30 @@ def from_disk(path):
         raise Not(f"{name} cannot be read: {e.strerror}.")
 
 
+def window(paths):
+    """The files in Virgil's window, with the question still to be written. Nothing is sent yet."""
+    try:
+        if not paths:
+            raise Not("Which file?")
+        if len(paths) > FILES:
+            raise Not(f"At most {FILES} files at once.")
+        virgil.call("POST", "/api/say", {"attachments": [from_disk(p)[0] for p in paths]})
+        return 0
+    except Not as e:
+        said, code = str(e), 1
+    except virgil.NotRunning:
+        said, code = "Virgil is not running.", NO_VIRGIL
+    say(said)
+    try:  # (from the file manager there is no terminal to say it in)
+        subprocess.run(["notify-send", "--app-name=Tlonix", "--icon=tlonix-virgil", "Virgil cannot look at that", said], timeout=5, stderr=subprocess.DEVNULL)
+    except (OSError, subprocess.TimeoutExpired):
+        pass
+    return code
+
+
 def ask(words, as_json=False):
+    if words[:1] == ["--window"]:
+        return window(words[1:])
     about = []
     while words[:1] == ["--about"]:
         if len(words) < 2:
