@@ -1376,12 +1376,11 @@ html { scrollbar-width: thin; scrollbar-color: rgba(var(--fg-rgb), 0.22) transpa
 .mol-drift:hover, .mol-drift.named { opacity: 0.85; }
 [data-phase="day"] .mol-drift { opacity: 0.16; }
 [data-phase="day"] .mol-drift:hover, [data-phase="day"] .mol-drift.named { opacity: 0.72; }
+/* its name under it, always there, as quiet as the figure itself */
 .mol-name {
-  position: absolute; left: 50%; bottom: -0.4rem; transform: translateX(-50%); white-space: nowrap; opacity: 0; transition: opacity 0.25s var(--ease);
-  padding: 0.28rem 0.65rem; border-radius: 999px; border: 1px solid var(--color-line-strong); background: rgba(var(--ground-rgb), 0.78);
-  font: 400 var(--step--2)/1 var(--font-mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--color-text);
+  position: absolute; left: 50%; bottom: -0.6rem; transform: translateX(-50%); white-space: nowrap;
+  font: italic 400 1.0625rem/1 var(--font-serif); letter-spacing: 0.08em; color: var(--color-text);
 }
-.mol-drift.named .mol-name, .mol-drift:hover .mol-name { opacity: 1; }
 /* where the page leaves no margin, it waits behind the words, fainter still; anything on top of it keeps its taps */
 @media (max-width: 1499.98px) {
   .mol-drift { opacity: 0.16; }

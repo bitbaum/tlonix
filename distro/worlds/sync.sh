@@ -46,15 +46,24 @@ done
 
 molecules="$src/../js/molecules-data.js"
 if test -f "$molecules"; then
-  node --no-warnings - "$molecules" > "$here/../pkgs/sky/package/contents/ui/molecules.js" <<'JS'
+  node --no-warnings - "$molecules" "$src/../i18n" > "$here/../pkgs/sky/package/contents/ui/molecules.js" <<'JS'
 const fs = require("node:fs");
 const M = new Function(fs.readFileSync(process.argv[2], "utf8") + "; return MOLECULES;")();
+const called = (en) => {
+  const key = require("node:crypto").createHash("sha1").update(en).digest("hex").slice(0, 10), out = {};
+  for (const l of ["de", "es", "fr", "pt-BR"]) {
+    const w = JSON.parse(fs.readFileSync(`${process.argv[3]}/${l}.json`, "utf8"))[key];
+    if (w && w !== en) out[l] = w;
+  }
+  return out;
+};
 const r2 = (v) => Math.round(v * 100) / 100;
 const out = [".pragma library",
-  "// The molecules that drift among the stars: real structures, each under its Latin name.",
+  "// The molecules that drift among the stars: real structures, each under its name.",
   "// Made by distro/worlds/sync.sh from the website's js/molecules-data.js (generated there with RDKit).",
   "// Do not edit by hand. el: each atom's element; xyz: the atoms in three dimensions, in bond lengths,",
-  "// about their centre; ext: the farthest atom from it; bonds: [atom, atom, order].",
+  "// about their centre; ext: the farthest atom from it; bonds: [atom, atom, order];",
+  "// names: what it is called in the site's other languages, where that differs.",
   "var MOLECULES = {"];
 for (const m of Object.values(M)) {
   const ids = Object.keys(m.atoms), n = ids.length, index = Object.fromEntries(ids.map((id, i) => [id, i]));
@@ -63,7 +72,8 @@ for (const m of Object.values(M)) {
   const ext = r2(Math.max(...xyz.map((p) => Math.hypot(...p))));
   const el = ids.map((id) => id.match(/^[A-Z][a-z]?/)[0]);
   const bonds = m.bonds.map(([a, b, o]) => [index[a], index[b], o || 1]);
-  out.push(`    ${JSON.stringify(m.name)}: { ext: ${ext}, el: ${JSON.stringify(el)},`,
+  const names = called(m.name);
+  out.push(`    ${JSON.stringify(m.name)}: { ${Object.keys(names).length ? `names: ${JSON.stringify(names)}, ` : ""}ext: ${ext}, el: ${JSON.stringify(el)},`,
     `        xyz: ${JSON.stringify(xyz)},`, `        bonds: ${JSON.stringify(bonds)} },`);
 }
 out.push("};");

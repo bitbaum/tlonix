@@ -597,6 +597,11 @@
           machine.succeed("pkill -u alice dolphin")
           machine.sleep(3)
           machine.screenshot("start-day")
+          # "Ask Virgil about this" is where KDE looks for it, and what it runs opens his window with the file.
+          menu = "/run/current-system/sw/share/kio/servicemenus/tlonix-ask.desktop"
+          machine.succeed(f"test -x {menu}")
+          machine.succeed(f"grep -qx 'Name\\[de\\]=Virgil danach fragen' {menu}")
+          machine.succeed(f"grep -qx 'Exec=tlonix ask --window %F' {menu}")
           # A file that was open stands on the launcher's first page; Down and Enter open it again.
           resources = "busctl --user call org.kde.ActivityManager /ActivityManager/Resources org.kde.ActivityManager.Resources"
           machine.succeed("echo 'Bread, milk, a new moon.' > /home/alice/Shopping.txt && chown alice /home/alice/Shopping.txt")

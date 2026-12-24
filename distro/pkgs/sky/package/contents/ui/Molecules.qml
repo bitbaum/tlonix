@@ -4,9 +4,11 @@
 // in three dimensions about an axis that itself wanders, and fades out.
 // Atoms are drawn exactly as faint stars are, on the curve the named stars
 // follow (carbon as a star of magnitude 4.2, other atoms 3, the heavy ones
-// 2.6), bonds as hairlines no brighter than a constellation's lines. Nothing
-// names one, unless the pointer rests on it: then its Latin name shows
-// beneath it.
+// 2.6), bonds as hairlines no brighter than a constellation's lines. Beneath
+// it stands its name (the body's own molecules by their real ones, in the
+// language of the computer; the others by the name they go by here), as faint as the figure, and coming and going with
+// it; under a pointer it is plain. (On Plasma's desktop no pointer reaches the
+// wallpaper, so a name that waited for one was never seen.)
 //
 // The same thing as on the website: its js/molecules.js, with the numbers of
 // its sky-spec.js (`mol` for the coming and going, `stars` for the brightness).
@@ -32,7 +34,10 @@ Item {
     readonly property int count: visible ? (lanes[0] ? 1 : 0) + (lanes[1] ? 1 : 0) : 0
 
     // ── the numbers (the website's sky-spec.js, `mol`) ──────────────────
-    readonly property real bondAlpha: 0.1
+    readonly property real bondAlpha: 0.15
+    readonly property real small: 1.35                 // a small one is drawn a third larger, or it is a speck
+    readonly property real apart: 44                   // pixels kept free between two of them, the names included
+    readonly property real nameAlpha: 0.38             // the name, when nobody points at it
     readonly property real hotAlpha: 2                 // under the pointer: twice as bright
     readonly property real twinkle: 0.12
     readonly property real tremor: 0.35
@@ -42,13 +47,18 @@ Item {
     readonly property var visitSeconds: [150, 420]
     readonly property real fade: 0.14
     readonly property var travel: [0.18, 0.45]
-    readonly property var gapSeconds: [25, 180]
-    readonly property var firstOdds: [0.65, 0.12]
+    readonly property var gapSeconds: [12, 60]
+    readonly property var firstOdds: [0.9, 0.2]
     // a star's size and brightness by magnitude: magnitude 1 plainly bright, 3 easily seen, 4 to 5 faint
     function atomRadius(mag) { return Math.max(0.7, 2.1 - 0.36 * mag); }
     function atomAlpha(mag) { return Math.max(0.15, Math.min(1, 1 - (mag - 1) * 0.155)); }
-    function magOf(el) { return el === "C" ? 4.2 : el === "P" || el === "S" || el === "Br" ? 2.6 : 3; }
+    function magOf(el) { return el === "C" ? 4.2 : el === "P" || el === "S" || el === "Cl" || el === "Br" ? 2.6 : 3; }
     readonly property real unit: Math.max(11, Math.min(20, Math.min(width, height) * 0.022))   // a bond, in pixels
+
+    function called(v) {
+        const n = v.m.names, l = Qt.locale().name;
+        return n ? n[l.replace("_", "-")] || n[l.slice(0, 2)] || (l.slice(0, 2) === "pt" ? n["pt-BR"] : "") || v.name : v.name;
+    }
 
     // ── chance ──────────────────────────────────────────────────────────
     property var rnd: null
@@ -73,7 +83,7 @@ Item {
         const fresh = names.filter(k => recent.indexOf(k) < 0), pool = fresh.length ? fresh : names;
         const k = pool[Math.floor((chance() < 0.33 ? chance() : rnd()) * pool.length)];
         recent.push(k);
-        if (recent.length > 6) recent.shift();
+        if (recent.length > Object.keys(Mol.MOLECULES).length - 4) recent.shift();   // everyone has a turn before anyone has a second
         return k;
     }
     // How far a figure of radius r at x, y stays from everything it must not cross (negative: on top of one).
@@ -103,7 +113,7 @@ Item {
     }
     function start(lane, t, age) {
         const name = pick(), m = Mol.MOLECULES[name], z = zone;
-        const u = Math.min(unit, Math.min(z.width, z.height) * 0.42 / m.ext);
+        const u = Math.min(unit * (m.ext < 6 ? small : 1), Math.min(z.width, z.height) * 0.42 / m.ext);
         const r = m.ext * u * 1.1, dur = between(visitSeconds), len = between(travel) * Math.max(80, z.width);
         // the best of a dozen paths: the one that keeps farthest from everything along its way
         let best = null;
@@ -113,11 +123,15 @@ Item {
             const th = rnd() * 6.2832;
             const ex = Math.min(z.x + z.width - r, Math.max(z.x + r, sx + Math.cos(th) * len));
             const ey = Math.min(z.y + z.height - r, Math.max(z.y + r, sy + Math.sin(th) * len * 0.5));
-            let c = 1e9;
+            let c = 1e9, o = lanes[1 - lane], free = true;
+            // the one already there: its whole way, the name included, is left to it
+            if (o) for (let k = 0; k <= 4; k++) for (let j = 0; j <= 4; j++)
+                if (Math.hypot(o.sx + (o.ex - o.sx) * j / 4 - sx - (ex - sx) * k / 4, o.sy + (o.ey - o.sy) * j / 4 - sy - (ey - sy) * k / 4) < o.r + r + apart) free = false;
+            if (!free) continue;
             for (let k = 0; k <= 4; k++) c = Math.min(c, clear(sx + (ex - sx) * k / 4, sy + (ey - sy) * k / 4, r * 0.8));
             if (!best || c > best.c) best = { sx: sx, sy: sy, ex: ex, ey: ey, c: c };
         }
-        if (best.c < -r * 0.3) { waits[lane] = t + between(gapSeconds); return; }       // no clear sky for it now: wait
+        if (!best || best.c < -r * 0.3) { recent.splice(recent.lastIndexOf(name), 1); waits[lane] = t + between(gapSeconds); return; }       // no clear sky for it now: wait, and keep its turn
         const vib = [];
         for (let i = 0; i < m.el.length; i++) vib.push([rnd() * 6.3, rnd() * 6.3, 1.3 + rnd() * 1.6]);
         const v = { name: name, m: m, u: u, r: r, t0: t - age * dur, dur: dur, sx: best.sx, sy: best.sy, ex: best.ex, ey: best.ey,
@@ -174,13 +188,15 @@ Item {
             readonly property real side: v ? Math.ceil(2 * (v.r + 6)) : 0
             visible: v !== null
             width: side; height: side
-            function place() { if (v) { x = v.x - side / 2; y = v.y - side / 2; picture.requestPaint(); } }
+            property real there: 0                     // how far it has come out: 0 away, 1 all of it
+            function place() { there = v ? v.a : 0; if (v) { x = v.x - side / 2; y = v.y - side / 2; picture.requestPaint(); } }
             onVChanged: place()
             Connections { target: mols; function onStepped() { lane.place(); } }
 
             HoverHandler { id: pointer }
             readonly property bool hot: pointer.hovered
 
+            property real low: side / 2                // where its lowest star is: the name goes under it
             Canvas {
                 id: picture
                 anchors.fill: parent
@@ -198,6 +214,7 @@ Item {
                         P.push([c + (R[0] * a + R[1] * b + R[2] * d) * k + tr * Math.sin(t * f + p),
                                 c - (R[3] * a + R[4] * b + R[5] * d) * k + tr * Math.sin(t * f * 1.13 + q), Z]);    // Z: -1 far .. 1 near
                     }
+                    lane.low = P.reduce((a, p) => Math.max(a, p[1]), 0);
                     const depth = Z => 1 - mols.depthDim * (1 - Z) / 2;
                     g.lineCap = "round"; g.lineWidth = 0.7;
                     const gap = Math.min(3.8, v.u * 0.22), off = Math.min(1.7, v.u * 0.1);
@@ -225,14 +242,14 @@ Item {
             onHotChanged: picture.requestPaint()
             Text {
                 anchors.horizontalCenter: parent.horizontalCenter
-                anchors.top: parent.bottom
-                text: lane.v ? lane.v.name : ""
+                y: lane.low + 12
+                text: lane.v ? mols.called(lane.v) : ""
                 color: "#d6def5"
-                font.pixelSize: Math.round(12 * mols.letters)
+                font.family: "Cormorant"               // the serif of the clock and the mark
+                font.pixelSize: Math.round(16 * mols.letters)
                 font.italic: true
                 font.letterSpacing: 1.2
-                opacity: lane.hot ? 0.85 : 0
-                Behavior on opacity { NumberAnimation { duration: 600 } }
+                opacity: lane.there * (lane.hot ? 0.85 : mols.nameAlpha)
             }
         }
     }

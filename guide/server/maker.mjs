@@ -124,7 +124,12 @@ export class Maker {
     const c = await run(this.parts.qsb, ["--glsl", "300es,150", "--hlsl", "50", "--msl", "12", "-o", join(built, "world.frag.qsb"), join(work, "world.frag")], { timeout: 30_000 });
     if (!c.ok || !existsSync(join(built, "world.frag.qsb"))) return { errors: [c.late ? "compiling took longer than half a minute: make it simpler" : wrong(c.text, source)], note: "It does not compile. Correct this and send the whole shader again." };
 
-    const seen = await this.draw({ built, out, manifest });
+    let seen = await this.draw({ built, out, manifest });
+    // A computer that is busy just then makes any World look heavy: a near miss is measured once more, and the better counts.
+    if (seen.done && seen.cost > seen.known * HEAVY && seen.cost <= seen.known * 2 && !stopped()) {
+      const again = await this.draw({ built, out, manifest });
+      if (again.done && again.cost / again.known < seen.cost / seen.known) seen = again;
+    }
     if (stopped()) throw new Error("the person stopped this answer: do nothing more");
     if (!seen.done) return { errors: [seen.late ? "drawing it took too long: far too heavy. Fewer and shorter loops" : `it could not be drawn: ${seen.said}`], note: "Correct this and send the whole shader again." };
     if (!(seen.cost <= Math.max(seen.known * HEAVY, 1))) return { errors: [`too heavy: one frame costs ${seen.cost} ms, and the heaviest World of ours ${seen.known} ms on the same measure`], note: "Make it lighter and send the whole shader again." };

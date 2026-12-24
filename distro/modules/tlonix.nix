@@ -1525,6 +1525,7 @@ in
           guide
           guideDesktopItem
           whyCrash
+          agents # "Ask Virgil about this" in the menu of a file
         ]
         ++ guideApps;
 

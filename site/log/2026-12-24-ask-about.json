@@ -1,0 +1,42 @@
+{
+  "id": "ask-about",
+  "at": "2026-12-24T18:00:00Z",
+  "works": true,
+  "words": {
+    "en": {
+      "title": "Press a file with the right button, and ask Virgil about it",
+      "body": [
+        "<p>In Files, a text, a PDF, a picture or a folder now has “Ask Virgil about this” in its menu. His window opens with the file beside the empty field, and nothing is sent until you write your question. Of a folder he gets the names of what is in it, not the files.</p>",
+        "<p>The terminal has the same: <code>tlonix ask --about letter.pdf what do they want from me</code>. What looks like a password or a key is taken out of a text first, as well as a program can tell.</p>"
+      ]
+    },
+    "de": {
+      "title": "Rechtsklick auf eine Datei, und Virgil danach fragen",
+      "body": [
+        "<p>In Dateien hat ein Text, ein PDF, ein Bild oder ein Ordner jetzt „Virgil danach fragen“ im Menü. Sein Fenster öffnet sich mit der Datei neben dem leeren Feld, und nichts wird gesendet, bis du deine Frage schreibst. Von einem Ordner bekommt er die Namen dessen, was darin ist, nicht die Dateien.</p>",
+        "<p>Im Terminal geht dasselbe: <code>tlonix ask --about brief.pdf was wollen die von mir</code>. Was nach einem Passwort oder Schlüssel aussieht, wird vorher aus einem Text genommen, so gut ein Programm das erkennen kann.</p>"
+      ]
+    },
+    "es": {
+      "title": "Haz clic derecho en un archivo y pregúntale a Virgil",
+      "body": [
+        "<p>En Archivos, un texto, un PDF, una imagen o una carpeta tiene ahora «Preguntar a Virgil por esto» en su menú. Su ventana se abre con el archivo junto al campo vacío, y no se envía nada hasta que escribes tu pregunta. De una carpeta recibe los nombres de lo que contiene, no los archivos.</p>",
+        "<p>La terminal tiene lo mismo: <code>tlonix ask --about carta.pdf qué quieren de mí</code>. Lo que parece una contraseña o una clave se quita antes de un texto, hasta donde un programa puede reconocerlo.</p>"
+      ]
+    },
+    "fr": {
+      "title": "Clic droit sur un fichier, et demandez à Virgil",
+      "body": [
+        "<p>Dans Fichiers, un texte, un PDF, une image ou un dossier a maintenant « Demander à Virgil » dans son menu. Sa fenêtre s’ouvre avec le fichier à côté du champ vide, et rien n’est envoyé avant que vous écriviez votre question. D’un dossier, il reçoit les noms de ce qu’il contient, pas les fichiers.</p>",
+        "<p>Le terminal fait de même : <code>tlonix ask --about lettre.pdf que me veulent-ils</code>. Ce qui ressemble à un mot de passe ou à une clé est d’abord retiré d’un texte, autant qu’un programme peut le reconnaître.</p>"
+      ]
+    },
+    "pt-BR": {
+      "title": "Clique com o botão direito em um arquivo e pergunte ao Virgil",
+      "body": [
+        "<p>Em Arquivos, um texto, um PDF, uma imagem ou uma pasta agora tem “Perguntar ao Virgil sobre isto” no menu. A janela dele abre com o arquivo ao lado do campo vazio, e nada é enviado até você escrever sua pergunta. De uma pasta ele recebe os nomes do que há nela, não os arquivos.</p>",
+        "<p>O terminal tem o mesmo: <code>tlonix ask --about carta.pdf o que eles querem de mim</code>. O que parece senha ou chave é retirado antes de um texto, até onde um programa consegue reconhecer.</p>"
+      ]
+    }
+  }
+}

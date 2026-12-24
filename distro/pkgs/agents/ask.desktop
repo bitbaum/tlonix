@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Service
+MimeType=text/plain;application/json;application/xml;application/pdf;image/png;image/jpeg;image/webp;image/gif;inode/directory;
+X-KDE-MaxNumberOfUrls=4
+X-KDE-Priority=TopLevel
+Actions=ask
+
+[Desktop Action ask]
+Name=Ask Virgil about this
+Icon=tlonix-virgil
+Exec=tlonix ask --window %F

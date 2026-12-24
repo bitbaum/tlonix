@@ -112,7 +112,7 @@ things a person does with the machine. Each level answers `--help`.
 | `tlonix world list` | the Worlds, and which one each desktop shows |
 | `tlonix world set <World>` | shows a World, or `next`, `today`, `none` |
 | `tlonix virgil` | opens Virgil, the guide (also Meta+Space) |
-| `tlonix ask WORDS` | asks Virgil from the terminal; what another command says can be sent along (`journalctl -b -p err \| tlonix ask what is wrong`). Says who it goes to; what he would change waits for your yes in his window |
+| `tlonix ask WORDS` | asks Virgil from the terminal; what another command says can be sent along (`journalctl -b -p err \| tlonix ask what is wrong`). `--about FILE` sends a file: a text, a PDF's text, a picture, or the names in a folder. Says who it goes to; what he would change waits for your yes in his window |
 | `tlonix explain` | why the last command failed; `tlonix explain crash` for a program that crashed. Shows everything it would send, and asks first |
 | `tlonix settings`, `programs`, `keys`, `playing` | what Virgil can change and how it stands, what is in the menu, the keys, what plays |
 | `tlonix new NAME [kind]` | starts a project: a folder with git, and with its own tools if you name a kind; shows what it makes and asks first |
@@ -230,10 +230,17 @@ that has none of it, from the binary cache's own numbers
 
 ## The image
 
-`nix build .#iso` gives one file, `result/iso/tlonix-0.2.0-preview-x86_64.iso`,
+`nix build .#iso` gives one file, `result/iso/tlonix-0.3.0-preview-x86_64.iso`,
 of about 4.4 GiB (the `image` job prints its size and checksum).
 The page for somebody using it is [`docs/install.md`](../docs/install.md);
 this is how it is made.
+
+A new image for people: (1) a new version in `iso/live.nix`, `iso/installer`
+and `pkgs/cli/tlonix.sh`; (2) once that is in main, `gh workflow run
+release-iso.yml -f tag=v<version>`, only with the owner's yes; (3) the links,
+the checksum and the sizes on the website, in `docs/install.md` and in
+`try/image.go`. Step 3 starts the image from its public address on a real
+Windows before the website offers it. The image before stays where it is.
 
 **The system on the stick** (`iso/live.nix`) is NixOS's graphical
 installation image without a desktop of its own, plus `tlonix.enable = true`.
@@ -786,9 +793,10 @@ Open-Meteo reports rain it is wet.
 - **The light is one model in two places.** The website computes a World's
   light in a browser, the wallpaper in Qt's own engine; the `worlds` check
   gives both the same 200 random skies and compares every number.
-- **Among the stars, now and then, a molecule**: fifteen real structures,
+- **Among the stars, now and then, a molecule**: sixteen real structures,
   drawn as faint constellations, turning slowly for a few minutes and fading.
-  Each has a Latin name, shown only while the pointer rests on it.
+  Its name stands under it, as faint as the figure: the body's and science's
+  own by their real names, the others by the name they are known by here.
 
 How often it draws, because a wallpaper is on all day: in calm weather a
 World is drawn as seldom as its own slow motion allows, between 2 and 12
@@ -1325,12 +1333,12 @@ inside); at night it is packed as it is released (`.#iso`).
   that we have not measured. On a system without `/sys/class/drm` the
   wallpaper finds no card and its look is Still; a look chosen by hand
   moves it.
-- **The pointer's rest on a molecule** shows its name in the wallpaper drawn
-  by itself. On Plasma's desktop it does not yet: the desktop's own layer
-  (its icons) takes the pointer everywhere, and a wallpaper under it gets
-  none. The emblem feels the pointer because a small empty item of the
-  wallpaper's, as big as the emblem, is handed to the desktop to keep on
-  top; the molecules have no such item yet.
+- **A pointer's rest on a molecule** makes it and its name plain in the
+  wallpaper drawn by itself. On Plasma's desktop it does not: the desktop's
+  own layer (its icons) takes the pointer everywhere, and a wallpaper under
+  it gets none. So the name is there without one. The emblem feels the
+  pointer because a small empty item of the wallpaper's, as big as the
+  emblem, is handed to the desktop to keep on top.
 - **The emblem is a door on Plasma's own desktop** (Folder View). Where an
   icon or a widget lies over it, and while widgets are being moved, it steps
   aside and is only a picture; the key, the menu, `tlonix-sky` and Virgil
