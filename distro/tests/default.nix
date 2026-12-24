@@ -1095,6 +1095,54 @@ in
         python3 -B ${./agents.py} 2>&1 | tee $out
       '';
 
+  # Tlonix in the terminal (distro/pkgs/shell), in a real interactive bash.
+  shell =
+    let
+      eval =
+        extra:
+        (nixpkgs.lib.nixosSystem {
+          inherit system;
+          modules = [
+            module
+            {
+              tlonix.enable = true;
+              system.stateVersion = "26.11";
+            }
+            extra
+          ];
+        }).config;
+      plain = eval { };
+      without = eval { tlonix.shell.comfort = false; };
+      commands = lib.importJSON ../pkgs/shell/commands.json;
+      settings = pkgs.writeText "config.kdl" plain.environment.etc."zellij/config.kdl".text;
+    in
+    assert plain.tlonix.shell.comfort;
+    assert lib.hasInfix "share/tlonix/shell.bash" plain.programs.bash.interactiveShellInit;
+    assert plain.programs.direnv.enable;
+    assert !without.programs.direnv.enable;
+    assert !(lib.hasInfix "tlonix/shell.bash" without.programs.bash.interactiveShellInit);
+    # Every command it answers for is in a package that exists, and exactly
+    # the closed ones are marked so (nix shell would refuse those).
+    assert lib.all (
+      name: (pkgs.${name}.meta.unfree or false) == lib.elem name commands.closed
+    ) (lib.attrValues commands.commands);
+    pkgs.runCommand "tlonix-shell-check"
+      {
+        nativeBuildInputs = [
+          pkgs.util-linux
+          pkgs.bashInteractive
+          pkgs.git
+        ];
+        shell = packages.shell;
+        zellij = pkgs.callPackage ../pkgs/zellij { inherit settings; };
+        plain = pkgs.zellij;
+        inherit settings;
+      }
+      ''
+        bash ${./shell.sh} | tee $out
+        bash ${./zellij.sh} | tee -a $out
+      '';
+
   # The first hour of somebody who builds things (modules/builders.nix).
   # Evaluated only: no closed program is fetched to prove that it may be.
   builders =
