@@ -928,7 +928,7 @@ in
       apps = lib.filter (a: a ? attr && !a.openSource) (lib.importJSON ../../guide/apps.json).apps;
       one = told {
         packages = [ "hello-unfree" ];
-        unfree = [ "hello-unfree" ];
+        unfree = [ "example-unfree-package" ]; # what hello-unfree calls itself
       };
       rules = lib.findFirst (p: (p.name or "") == "tlonix-serial-rules") null plain.services.udev.packages;
     in
@@ -936,14 +936,14 @@ in
     assert starts one.pkgs.hello-unfree;
     assert !(starts one.pkgs.obsidian);
     assert !(starts (machine { }).pkgs.hello-unfree);
-    assert lib.elem "hello-unfree" (map lib.getName one.config.environment.systemPackages);
+    assert lib.elem "example-unfree-package" (map lib.getName one.config.environment.systemPackages);
     assert lib.all (
       app: starts (told (file app)).pkgs.${app.attr} || throw "${app.name}: apps.json does not name every closed package in it"
     ) apps;
     # A person's own rule keeps working beside it.
     assert starts
       (machine {
-        tlonix.guide.systemSettings = builtins.toFile "tlonix.json" (builtins.toJSON { unfree = [ "hello-unfree" ]; });
+        tlonix.guide.systemSettings = builtins.toFile "tlonix.json" (builtins.toJSON { unfree = [ "example-unfree-package" ]; # what hello-unfree calls itself });
         nixpkgs.config.allowUnfreePredicate = p: lib.getName p == "obsidian";
       }).pkgs.obsidian;
     assert plain.hardware.bluetooth.enable;
