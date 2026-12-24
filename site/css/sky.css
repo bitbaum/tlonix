@@ -52,7 +52,7 @@
 .sky-time input[type="range"]:focus-visible { outline: 1px solid var(--accent, #e8c07a); outline-offset: 2px; }
 #sky-now, #sky-mode { min-height: 44px; }
 #sky-now[hidden] { display: none; }
-@media (max-width: 640px) { .sky-time { flex-wrap: wrap; } .sky-time input[type="range"] { flex: 1 1 12rem; } }
+@media (max-width: 639.98px) { .sky-time { flex-wrap: wrap; } .sky-time input[type="range"] { flex: 1 1 12rem; } }
 
 @media print { .sky { display: none; } }
 /* weather: clouds cover the stars and their names, as they do; mist leaves the brightest */
@@ -91,7 +91,7 @@
 .stage-ctl input[type="range"] { width: 100%; min-height: 2.75rem; accent-color: var(--color-accent); background: none; }
 .stage-btns { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 0.4rem; }
 .stage-btns [disabled] { opacity: 0.45; cursor: default; }
-@media (max-width: 640px) { .stage-ctl { grid-template-columns: 1fr; } .sky-lore { bottom: 19rem; } .stage { padding-top: 5.5rem; } }
+@media (max-width: 639.98px) { .stage-ctl { grid-template-columns: 1fr; } .sky-lore { bottom: 19rem; } .stage { padding-top: 5.5rem; } }
 .stage .sky-scrim, [data-phase="day"] .stage .sky-scrim {
   background:
     radial-gradient(ellipse 55% 42% at 26% 22%, rgba(var(--ground-rgb), 0.66), transparent 72%),
@@ -150,7 +150,7 @@ html[data-world] body:has(.wstage) > .sky-label { display: none !important; }
   -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
 }
 .wstage.idle .wtag, .wstage.bare .wtag { opacity: 1; }
-@media (max-width: 899px) { .wtag { opacity: 1; } }
+@media (max-width: 899.98px), (hover: none) and (pointer: coarse) { .wtag { opacity: 1; } }
 
 /* one slim bar */
 .wbar {
@@ -160,6 +160,8 @@ html[data-world] body:has(.wstage) > .sky-label { display: none !important; }
   background: rgba(var(--ground-rgb), 0.58); -webkit-backdrop-filter: blur(18px) saturate(1.2); backdrop-filter: blur(18px) saturate(1.2);
   transition: opacity 0.6s var(--ease), transform 0.6s var(--ease);
 }
+/* Ask Virgil stands above the bar, never on its buttons */
+body:has(.wstage) .ask-fab { bottom: calc(6.25rem + env(safe-area-inset-bottom)); }
 .wstage.idle .wbar, .wstage.bare .wbar { opacity: 0; transform: translate(-50%, 0.6rem); pointer-events: none; }
 .wstage.idle .wbar:focus-within { opacity: 1; transform: translateX(-50%); pointer-events: auto; }
 /* hidden on purpose, the eye stays findable: a faint glyph in the corner, for the pointer and the keyboard */
@@ -199,18 +201,22 @@ html[data-world] body:has(.wstage) > .sky-label { display: none !important; }
 .wpill-slot { display: flex; }
 .wpill-slot .mpill { position: static; transform: none; margin: 0; box-shadow: none; border: 0; background: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
 /* "Maintenant" is longer than "Now": the slider gives way, and its name is only read out */
-@media (max-width: 1520px) { .wtime input[type="range"] { width: 7rem; } .wtime label span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
-@media (max-width: 1180px) { .wtime .stage-when { display: none; } }
+@media (max-width: 1519.98px) { .wtime input[type="range"] { width: 7rem; } .wtime label span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
+@media (max-width: 1179.98px) { .wtime .stage-when { display: none; } }
 
-/* ------------------------------------------------------------------ the phone: the World fills the screen; one sheet holds the rest */
-@media (max-width: 899px) {
+/* a phone on its side: the stage is the screen, so its bar is on it */
+@media (max-height: 520px) { .wstage { min-height: 0; } }
+
+/* ------------------------------------------------------------------ the phone, and any screen worked by finger: the World fills the screen; one sheet holds the rest */
+@media (max-width: 899.98px), (hover: none) and (pointer: coarse) {
   .wbar {
     left: 0; right: 0; bottom: 0; transform: none; width: auto; flex-wrap: wrap; border-radius: 20px 20px 0 0; border-bottom: 0;
     padding: 0 max(0.6rem, env(safe-area-inset-right)) max(0.5rem, env(safe-area-inset-bottom)) max(0.6rem, env(safe-area-inset-left));
   }
   .wstage.idle .wbar, .wstage.bare .wbar { transform: translateY(1rem); }
   .wstage.idle .wbar:focus-within { transform: none; }
-  .wgrip { display: grid; place-items: center; width: 100%; height: 26px; border: 0; background: none; cursor: grab; touch-action: none; }
+  .wgrip::before { content: ""; position: absolute; inset: -18px 0 0; } /* 44 px for a finger, the bar no taller */
+  .wgrip { position: relative; display: grid; place-items: center; width: 100%; height: 26px; border: 0; background: none; cursor: grab; touch-action: none; }
   .wgrip span { width: 40px; height: 4px; border-radius: 2px; background: var(--ink-4); }
   .wmore { order: 1; display: none; width: 100%; flex-direction: column; align-items: stretch; gap: 0.75rem; padding: 0.25rem 0.25rem 0.75rem; max-height: 62dvh; overflow-y: auto; }
   .wbar.open .wmore { display: flex; }
@@ -225,7 +231,7 @@ html[data-world] body:has(.wstage) > .sky-label { display: none !important; }
   .wtime .stage-when { display: block; }
   .wtime label { flex: 1 1 100%; }
   .wtime input[type="range"] { flex: 1; width: auto; }
-  .wlist { display: grid; gap: 0.4rem; list-style: none; margin: 0; padding: 0; }
+  .wlist { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr)); gap: 0.4rem; list-style: none; margin: 0; padding: 0; }
   .wrow {
     width: 100%; display: grid; gap: 0.15rem; text-align: start; padding: 0.75rem 0.9rem; min-height: 44px; border-radius: 14px; cursor: pointer;
     border: 1px solid var(--color-line); background: rgba(var(--fg-rgb), 0.03); color: var(--color-text); font: inherit;
@@ -238,14 +244,20 @@ html[data-world] body:has(.wstage) > .sky-label { display: none !important; }
   .wbtn::after { display: none; }
   .wtag { bottom: calc(5.5rem + env(safe-area-inset-bottom)); }
   .wstage.idle .wtag, .wstage.bare .wtag { bottom: max(1rem, env(safe-area-inset-bottom)); }
-  .wintro { margin-inline-start: 0; max-width: calc(100% - 2.5rem); padding: 0.9rem 1rem 0.7rem; }
+  .wintro { margin-inline: 0; right: 0.75rem; max-width: calc(100% - 2.5rem); padding: 0.9rem 1rem 0.7rem; }
   .wintro h1 { font-size: var(--step-1); }
+  body:has(.wstage) .ask-fab { right: max(1rem, env(safe-area-inset-right)); }
+  /* and makes room for the open sheet */
+  body:has(.wbar.open) .ask-fab { opacity: 0; pointer-events: none; }
 }
+@media (min-width: 600px) { .wintro { max-width: 30rem; } } /* wider than a phone, a card and not a banner */
+/* on its side there is room for the name and one line, not for the whole introduction */
+@media (min-width: 600px) and (max-height: 500px) { .wwhy { display: none; } .wstage:not(.idle, .bare) .wtag { opacity: 0; } } /* the bar says the World's name */
 .still { margin-top: var(--space-4); }
 .still img { width: 100%; height: auto; border-radius: var(--radius-card); display: block; }
 
-@media (max-width: 640px) { .stage { padding-bottom: calc(4.5rem + env(safe-area-inset-bottom)); } } /* the music pill's own room below the controls */
-@media (max-width: 640px) { .stage[data-film] .stage-btns .btn:not(.primary) { display: none; } .stage[data-film] { padding-top: 4.5rem; } }
+@media (max-width: 639.98px) { .stage { padding-bottom: calc(4.5rem + env(safe-area-inset-bottom)); } } /* the music pill's own room below the controls */
+@media (max-width: 639.98px) { .stage[data-film] .stage-btns .btn:not(.primary) { display: none; } .stage[data-film] { padding-top: 4.5rem; } }
 
 /* a window in a long page: a strip where the sky shows again, fading in and out of the ground */
 /* by day a window of pale cloud between sections reads as an empty picture: the windows are a night thing */
@@ -254,10 +266,10 @@ html[data-world] body:has(.wstage) > .sky-label { display: none !important; }
 .sky-window { position: relative; height: clamp(180px, 32vh, 340px); width: min(100% - 2 * var(--gutter), var(--page)); margin: var(--space-section) auto 0; border-radius: var(--radius-card); isolation: isolate; overflow: hidden; }
 .sky-window::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: linear-gradient(to bottom, rgba(var(--ground-rgb), 0.5), transparent 35%, transparent 65%, rgba(var(--ground-rgb), 0.5)); box-shadow: inset 0 0 0 1px var(--color-line); border-radius: inherit; }
 
-/* sky.html on a phone: the first screen is the sky alone, with one small line and a way down; the words wait below it,
+/* sky.html on a phone, upright or on its side: the first screen is the sky alone, with one small line and a way down; the words wait below it,
    and the time controls fold behind one button. Chrome may hide; it never covers the Moon (sky.js chooses the view). */
 .stage-foot { display: none; }
-@media (max-width: 599px) {
+@media (max-width: 599.98px), (max-height: 500px) {
   .stage, .stage[data-film] { display: block; min-height: 0; padding: 0 0 calc(2rem + env(safe-area-inset-bottom)); }
   .stage > .sky { inset: 0 0 auto; height: 100svh; overflow: hidden; }
   .stage .sky-scrim, [data-phase="day"] .stage .sky-scrim { background: linear-gradient(to bottom, transparent 75%, var(--color-ground)); }
@@ -281,8 +293,17 @@ html[data-world] body:has(.wstage) > .sky-label { display: none !important; }
   [data-film].idle .stage-ctl:not(:focus-within) { opacity: 1; pointer-events: auto; }
   .stage.ctl-open .stage-cue { visibility: hidden; }
   .sky-lore { bottom: auto; top: calc(100svh - 14rem); }
+  /* Ask Virgil stands above the Time button, never on it, and makes room for the open controls */
+  body:has(.stage-foot) .ask-fab { bottom: calc(7.25rem + env(safe-area-inset-bottom)); }
+  body:has(.stage.ctl-open) .ask-fab { opacity: 0; pointer-events: none; }
 }
-@media (max-width: 599px) and (prefers-reduced-motion: no-preference) {
+/* on its side: the hour and the place share a line, so the open controls end below the header */
+@media (min-width: 600px) and (max-height: 500px) {
+  .stage-when { grid-column: 1; align-self: center; margin: 0; }
+  .stage-place { grid-column: 2; grid-row: 1; justify-self: end; }
+  .stage .stage-ctl { gap: 0.3rem 1.2rem; padding: 0.4rem 1.1rem 0.6rem; }
+}
+@media (max-width: 599.98px) and (prefers-reduced-motion: no-preference), (max-height: 500px) and (prefers-reduced-motion: no-preference) {
   .stage-cue .ic { animation: cue 2.4s var(--ease) infinite; }
 }
 @keyframes cue { 0%, 60%, 100% { transform: translateY(0); } 30% { transform: translateY(3px); } }

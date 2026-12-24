@@ -174,6 +174,7 @@ self.MSG = {
 "Get balenaEtcher": "Get balenaEtcher",
 "Getting started": "Erste Schritte",
 "GitHub": "GitHub",
+"Glossary": "Glossar",
 "Goes with": "Passt zu",
 "Good on vendor-certified laptops; varies elsewhere.": "Good on vendor-certified laptops; varies elsewhere.",
 "Hardware": "Hardware",
