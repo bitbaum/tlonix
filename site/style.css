@@ -1213,7 +1213,6 @@ kbd { display: inline-block; min-width: 1.7em; padding: 0.15em 0.45em; border-ra
 .bd-set { fill: none; stroke: var(--color-accent); stroke-width: 1.6; }
 .bd-hand { stroke: var(--ink-1); stroke-width: 1.6; stroke-linecap: round; transition: transform 0.2s var(--ease); }
 .bd-knob { fill: var(--color-accent); stroke: rgba(var(--ground-rgb), 0.9); stroke-width: 2; transition: transform 0.2s var(--ease); }
-.bd-hub { fill: var(--ink-1); }
 .bd-time { fill: var(--color-text); font: 300 22px var(--font-sans); letter-spacing: -0.02em; }
 .bd-phase { fill: var(--color-text-muted); font: 400 12px var(--font-mono); letter-spacing: 0.06em; text-transform: uppercase; }
 .tp-sun { color: var(--color-text-muted); letter-spacing: 0.04em; line-height: 1.5; }
