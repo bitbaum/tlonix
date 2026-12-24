@@ -126,7 +126,24 @@ let
     else
       { };
   whisperModels = pkgs.callPackage ../../guide/nix/whisper-models.nix { };
-  guideApps = map (name: lib.getAttrFromPath (lib.splitString "." name) pkgs) (systemSettings.packages or [ ]);
+  # Docker and Podman stand for a setup, not for a program (machine.nix).
+  guideNames = lib.subtractLists [ "docker" "podman" ] (systemSettings.packages or [ ]);
+  # An app that NixOS no longer has under its name is left out and named
+  # (/etc/tlonix/apps-missing.json), so that one app cannot stop every update.
+  # Only a missing name: one that NixOS refuses to build still says so.
+  guideApp =
+    name:
+    let
+      found = builtins.tryEval (
+        let
+          p = lib.attrByPath (lib.splitString "." name) null pkgs;
+        in
+        builtins.seq p p
+      );
+    in
+    if found.success then found.value else null;
+  guideApps = lib.filter (p: p != null) (map guideApp guideNames);
+  missingApps = lib.filter (name: guideApp name == null) guideNames;
   guideDesktopItem = pkgs.makeDesktopItem {
     name = "tlonix-guide";
     desktopName = "Virgil";
@@ -254,7 +271,51 @@ let
 
   # tlonix: one command for the machine (status, update, rollback, generations,
   # the Worlds, Virgil, doctor), with --help on every level.
-  cli = pkgs.callPackage ../pkgs/cli { };
+  agents = pkgs.callPackage ../pkgs/agents { };
+  cli = pkgs.callPackage ../pkgs/cli { inherit agents; };
+
+  # "Find out why" on the notice that a program crashed (com.tlonix.notices):
+  # the terminal that shows what would be sent, asks, and stays open to be read.
+  whyCrash = pkgs.writeShellApplication {
+    name = "tlonix-why-crash";
+    text = ''
+      if [ "''${1:-}" != here ]; then
+        exec ${
+          {
+            kitty = "${lib.getExe pkgs.kitty} --class tlonix-terminal -e";
+            ghostty = "${lib.getExe pkgs.ghostty} -e";
+            alacritty = "${lib.getExe pkgs.alacritty} -e";
+            wezterm = "${lib.getExe pkgs.wezterm} start --";
+            konsole = "konsole -e";
+          }
+          .${terminalApp}
+        } "$0" here
+      fi
+      ${cli}/bin/tlonix explain crash || true
+      printf '\nEnter closes this window. '
+      read -r _ || true
+    '';
+  };
+
+  # What coding agents are told about this computer, written from what it is:
+  # the commands it has, the options it knows, where its description lies.
+  agentFacts = {
+    inherit (config.tlonix.updates) flake configuration;
+    systemSettings =
+      if cfg.guide.enable && cfg.guide.systemSettings != null then
+        baseNameOf (toString cfg.guide.systemSettings)
+      else
+        null;
+    direnv = config.programs.direnv.enable;
+    nixLd = config.programs.nix-ld.enable;
+    guide = cfg.guide.enable;
+    noGuide = !cfg.guide.enable;
+  };
+  aboutForAgents = agents.about {
+    inherit cli;
+    facts = agentFacts;
+    options = { inherit (options) tlonix; };
+  };
 
   # What the shell in a terminal gets (tlonix.shell.comfort).
   shell = pkgs.callPackage ../pkgs/shell { };
@@ -543,12 +604,16 @@ let
 in
 {
   imports = [
+    # This computer on a person's Loki account: tlonix.loki.
+    ./loki.nix
     # The desktop goes first on a busy computer: tlonix.steady.
     ./steady.nix
     # Keeping the machine current: tlonix.updates.
     ./updates.nix
     # What somebody who builds things expects to be there: tlonix.shell.tools.
     ./builders.nix
+    # Containers, the graphics card, a local model on it, boards.
+    ./machine.nix
   ];
 
   options.tlonix = {
@@ -710,6 +775,19 @@ in
         from ollama.com, when the system switches; afterwards it works without
         the network. Virgil's "Turn on" sets this through the normal build and
         approval.
+      '';
+    };
+
+    agents.instructions = lib.mkOption {
+      type = lib.types.bool;
+      default = true;
+      description = ''
+        Tell coding agents how this computer works: what is declared where,
+        how to add a program, what never to do, how to go back. It is one
+        short text, /etc/tlonix/AGENTS.md, made from the system itself, and it
+        is placed where Claude Code, Codex and opencode read instructions for
+        a whole machine. They get no new right by it. A person cannot leave
+        out a machine's text from their own folder, so `false` here does.
       '';
     };
 
@@ -998,7 +1076,29 @@ in
           flake=${config.tlonix.updates.flake}
           configuration=${config.tlonix.updates.configuration}
         '';
+
+        # The same page for a person, for `tlonix agents add` and `tlonix mcp`.
+        environment.etc."tlonix/AGENTS.md".source = "${aboutForAgents}/AGENTS.md";
+        environment.etc."tlonix/options.md".source = "${aboutForAgents}/options.md";
+        environment.etc."tlonix/skill".source = "${aboutForAgents}/skill";
+        environment.etc."tlonix/facts.json".text = builtins.toJSON agentFacts;
       }
+
+      # Where each agent looks for a machine's own instructions. (Checked with
+      # the programs themselves: distro/tests/agents-read.py. A file of your
+      # own in one of these places wins.)
+      (lib.mkIf cfg.agents.instructions {
+        environment.etc = {
+          "claude-code/CLAUDE.md".source = lib.mkDefault "${aboutForAgents}/AGENTS.md";
+          "codex/skills/tlonix".source = lib.mkDefault "${aboutForAgents}/skill/tlonix";
+          "opencode/opencode.json".text = lib.mkDefault (
+            builtins.toJSON {
+              "$schema" = "https://opencode.ai/config.json";
+              instructions = [ "/etc/tlonix/AGENTS.md" ];
+            }
+          );
+        };
+      })
 
       # ── the look ────────────────────────────────────────────────────────
       (lib.mkIf cfg.look.enable {
@@ -1096,6 +1196,8 @@ in
           kdeglobals.General.font = lib.mkDefault (uiFont 10);
           kdeglobals.General.menuFont = lib.mkDefault (uiFont 10);
           kdeglobals.General.toolBarFont = lib.mkDefault (uiFont 10);
+          # Code, and everything that has to stand in columns.
+          kdeglobals.General.fixed = lib.mkDefault "JetBrains Mono,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1";
           kdeglobals.General.smallestReadableFont = lib.mkDefault (uiFont 8);
           kdeglobals.WM.activeFont = lib.mkDefault (uiFont 10);
           ksplashrc.KSplash.Theme = lib.mkDefault desktop.lookAndFeelId;
@@ -1252,7 +1354,16 @@ in
         fonts.packages = [
           pkgs.inter
           pkgs.cormorant
+          # The face for code, and the small pictures (folders, branches) that
+          # tools in a terminal draw. Two small packages: the picture font
+          # fills in for any face, so no patched copy of each is needed.
+          pkgs.jetbrains-mono
+          pkgs.nerd-fonts.symbols-only
         ];
+        # What a program gets that asks only for "monospace": the terminal, the
+        # editors. Before Plasma's own choice (Hack), and after a line of yours
+        # with lib.mkBefore.
+        fonts.fontconfig.defaultFonts.monospace = lib.mkOrder 900 [ "JetBrains Mono" ];
 
         # The login: Tlonix's own, in front of the sky. (900: stronger than
         # Plasma's default "breeze", weaker than your own line.)
@@ -1267,6 +1378,12 @@ in
         services.displayManager.sddm.wayland.compositorCommand = lib.mkIf (
           config.services.displayManager.sddm.wayland.compositor == "kwin"
         ) (lib.mkDefault "${loginScreen}");
+
+        # A fingerprint reader unlocks the screen, once a finger is added in
+        # System Settings (Users). The service runs only when it is asked, and
+        # nothing else takes a finger for a password: not sudo, not the login.
+        services.fprintd.enable = lib.mkDefault true;
+        services.fprintd.enablePam = lib.mkDefault false;
 
         # Plasma's locked screen offers a fingerprint whenever it is not told
         # that there is none. Without the fingerprint service there is none,
@@ -1336,8 +1453,17 @@ in
         environment.systemPackages = [
           guide
           guideDesktopItem
+          whyCrash
         ]
         ++ guideApps;
+
+        environment.etc."tlonix/apps-missing.json" = lib.mkIf (missingApps != [ ]) {
+          text = builtins.toJSON missingApps;
+        };
+        warnings = lib.optional (missingApps != [ ]) ''
+          Tlonix: left out, because NixOS has no package of that name any more: ${lib.concatStringsSep ", " missingApps}.
+          (${baseNameOf (toString cfg.guide.systemSettings)}, "packages")
+        '';
 
         # A language chosen in Virgil, and approved, wins over the template's.
         i18n.defaultLocale = lib.mkIf (systemSettings ? language) (lib.mkOverride 90 systemSettings.language);

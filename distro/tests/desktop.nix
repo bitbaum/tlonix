@@ -1309,7 +1309,9 @@
 
       with subtest("the lock screen shows the sky, and offers no fingerprint where there is no reader"):
           machine.succeed("${asAlice "kreadconfig6 --file kscreenlockerrc --group Greeter --key WallpaperPlugin"} | grep -qx ${id}")
-          machine.succeed("grep -q 'pam_debug.so auth=authinfo_unavail' /etc/pam.d/kde-fingerprint")
+          machine.succeed("grep -q pam_fprintd.so /etc/pam.d/kde-fingerprint")
+          # A finger opens the locked screen and nothing else.
+          machine.succeed("! grep -l pam_fprintd.so /etc/pam.d/sudo /etc/pam.d/login /etc/pam.d/sddm /etc/pam.d/polkit-1")
 
       with subtest("logging out leads to the login in front of the sky; logging in again shows the emblem, then the desktop"):
           machine.succeed("grep -q 'com.tlonix.login' /etc/sddm.conf.d/00-nixos.conf")

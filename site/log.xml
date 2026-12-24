@@ -5,14 +5,14 @@
   <link rel="alternate" type="text/html" href="https://tlonix.com/log.html"/>
   <link rel="self" type="application/atom+xml" href="https://tlonix.com/log.xml"/>
   <id>https://tlonix.com/log.html</id>
-  <updated>2026-12-24T14:00:00Z</updated>
+  <updated>2026-12-24T11:58:00Z</updated>
   <author><name>Tlonix</name><uri>https://tlonix.com/</uri></author>
   <entry>
     <title>A conversation, without a window</title>
     <link rel="alternate" type="text/html" href="https://tlonix.com/log.html#conversation"/>
     <id>https://tlonix.com/log.html#conversation</id>
-    <published>2026-12-24T14:00:00Z</published>
-    <updated>2026-12-24T14:00:00Z</updated>
+    <published>2026-12-24T11:58:00Z</published>
+    <updated>2026-12-24T11:58:00Z</updated>
     <content type="html">&lt;p&gt;Tap Meta+Alt+Space and talk with Virgil. He answers on the screen in large letters and listens again, so you can go on: “Which video editor suits a beginner?”, “Get that one”, “And make the evening a bit cosier.” Say “that is all” or press the keys again, and it is over. Holding the keys still means one wish.&lt;/p&gt;
         &lt;p&gt;For questions he needs an AI model: one on your computer, a company online with your key, or Claude Code if you have it. Without one he still does the plain things. Choices of apps, and changes that need your yes, open his window. The conversation is kept there with your others, on this computer.&lt;/p&gt;
         &lt;p&gt;The microphone is open only while his star stands on the screen. It closes by itself when nobody speaks for half a minute, or when three things in a row were not meant for him. While it is open, he hears everyone in the room, and with a company online the words go there.&lt;/p&gt;
@@ -28,6 +28,36 @@
     <content type="html">&lt;p&gt;Hold Meta+Alt+Space and speak: your words now appear as you say them, grey while they may still change. A finished part of the sentence is done at once and turns gold, while you are already saying the next. If the whole sentence turns out differently in the end, he takes it all back and does what you really said. After “but”, “only” or “if” he waits until you let go, and so does everything that cannot be taken back.&lt;/p&gt;
         &lt;p&gt;Music and other sound go down to a quarter while you talk and come back when you let go. During a call or a recording nothing is touched. All this needs a speech model on the computer itself; a company online hears you once, at the end. A slow computer also reads only at the end.&lt;/p&gt;
         &lt;p&gt;This was tried with tests and with stand-ins for the microphone and the ears, not yet with a real voice.&lt;/p&gt;</content>
+  </entry>
+  <entry>
+    <title>Every project gets its own tools, and coding helpers know this computer</title>
+    <link rel="alternate" type="text/html" href="https://tlonix.com/log.html#projects-and-helpers"/>
+    <id>https://tlonix.com/log.html#projects-and-helpers</id>
+    <published>2026-12-24T09:00:00Z</published>
+    <updated>2026-12-24T09:00:00Z</updated>
+    <content type="html">&lt;p&gt;Type &lt;code&gt;tlonix env&lt;/code&gt; in a project’s folder. It looks at what is there (Node, Python, Rust, Go and others) and writes two small files, which you see first. Allow the folder once, and its tools are there when you enter it and gone when you leave. &lt;code&gt;tlonix new&lt;/code&gt; starts a project, and &lt;code&gt;tlonix git&lt;/code&gt; sets git up with a few questions.&lt;/p&gt;
+        &lt;p&gt;Claude Code, Codex and opencode are told from the start that this is Tlonix, how to add a program and what to leave alone. After &lt;code&gt;tlonix agents add&lt;/code&gt;, a change one of them wants to make to the system can be handed to Virgil, where it waits for your yes.&lt;/p&gt;
+        &lt;p&gt;&lt;code&gt;tlonix code&lt;/code&gt; opens the helper you chose and keeps the folder as it was; &lt;code&gt;tlonix code --undo&lt;/code&gt; puts it back. Build output, files over 20 MB and projects inside the folder are not kept. When a command fails, &lt;code&gt;tlonix explain&lt;/code&gt; asks the model you chose why, after showing you everything it would send.&lt;/p&gt;</content>
+  </entry>
+  <entry>
+    <title>When an update does not go through, the computer says why</title>
+    <link rel="alternate" type="text/html" href="https://tlonix.com/log.html#updates-say-why"/>
+    <id>https://tlonix.com/log.html#updates-say-why</id>
+    <published>2026-12-24T09:00:00Z</published>
+    <updated>2026-12-24T09:00:00Z</updated>
+    <content type="html">&lt;p&gt;Tlonix updates itself in the background. If that has not worked for a day, you are told once, and &lt;code&gt;tlonix status&lt;/code&gt; gives the reason in plain words: no network, not enough room, a laptop on battery, an app NixOS no longer has. An app that is gone is left out and named, and the rest goes on.&lt;/p&gt;
+        &lt;p&gt;On computers that start with systemd-boot, a new version that does not reach the login in three starts is set aside, and the one before runs again. Old versions are cleared once a week; the newest three, and everything younger than two weeks, stay.&lt;/p&gt;
+        &lt;p&gt;&lt;code&gt;tlonix doctor&lt;/code&gt; names your graphics card and its driver. For a computer whose only graphics card is one that NVIDIA’s drivers still support, it prints the lines that switch on NVIDIA’s own driver. We have not tried that driver on a real card yet.&lt;/p&gt;</content>
+  </entry>
+  <entry>
+    <title>Your computer can work for you in Loki</title>
+    <link rel="alternate" type="text/html" href="https://tlonix.com/log.html#loki"/>
+    <id>https://tlonix.com/log.html#loki</id>
+    <published>2026-12-24T10:00:00Z</published>
+    <updated>2026-12-24T10:00:00Z</updated>
+    <content type="html">&lt;p&gt;Loki is where you say what you want built and AI agents do the work. A Tlonix computer can now be one of the computers they work on. Switch on “tlonix.loki.enable”, type “tlonix-loki sign-in” once and paste the key Loki gives you. The computer then appears on Loki's Compute page, with its AI tools and its NVIDIA graphics cards, for as long as you are logged in.&lt;/p&gt;
+        &lt;p&gt;It does only the work you send to this computer, with your files and your tools, and your desktop goes first. Without the sign-in nothing runs and nothing is sent. The key stays in one file that only you can read. “tlonix-loki sign-out” takes the computer off again.&lt;/p&gt;
+        &lt;p&gt;This was tried with Loki's real agent against a stand-in for Loki, not yet in daily use.&lt;/p&gt;</content>
   </entry>
   <entry>
     <title>Say it, and it is done</title>

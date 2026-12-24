@@ -128,7 +128,7 @@ home.packages = with pkgs; [
 <pre><span class="p">$ </span>nix shell nixpkgs#cowsay -c cowsay hello</pre>
   <p>Ele é baixado para o store, roda e some do seu ambiente quando o shell fecha; a próxima coleta de lixo o remove do disco.</p>
   <h3>Flatpak, AppImage e programas da web</h3>
-  <p>O Discover instala Flatpaks do Flathub, como em qualquer área de trabalho Plasma. AppImages rodam diretamente: o laptop de referência ativa o <code>programs.appimage</code> com binfmt. Binários Linux comuns baixados da web esperam bibliotecas do sistema em lugares fixos; ele também ativa o <code>nix-ld</code>, então a maioria deles simplesmente roda.</p>
+  <p>O Flatpak vem desligado; uma linha no seu flake o liga, e o Discover vem junto. AppImages rodam diretamente: o Tlonix ativa o <code>programs.appimage</code> com binfmt. Binários Linux comuns baixados da web esperam bibliotecas do sistema em lugares fixos; ele também ativa o <code>nix-ld</code>, então a maioria deles simplesmente roda.</p>
 </section>
 
 <section id="keys" data-index="Atalhos" aria-labelledby="keys-title">
@@ -220,7 +220,7 @@ home.packages = with pkgs; [
 <section id="flake" data-index="Flake" aria-labelledby="flake-title">
   <h2 id="flake-title"><span class="n">05 · <span class="st st-today">funciona hoje</span></span>O flake, arquivo por arquivo</h2>
   <p class="lead">The public distribution flake at <a href="https://github.com/bitbaum/tlonix">github.com/bitbaum/tlonix</a> exposes the NixOS module, the sky wallpaper, eight Worlds, the Virgil guide and the preview ISO.</p>
-<div class="tree"><b>tlonix/</b> ├── <b>flake.nix</b> <i>inputs: nixpkgs nixos-26.11; outputs: nixosModules.tlonix, packages, checks</i> ├── <b>flake.lock</b> <i>every input pinned to a commit and a hash</i> ├── <b>distro/</b> │ ├── <b>modules/tlonix.nix</b> <i>the shared NixOS module: Plasma 6, sky, Full/Light profiles, guide</i> │ ├── <b>pkgs/sky/</b> <i>the Plasma wallpaper (<code>com.tlonix.sky</code>): QML, fragment shader, ephemeris</i> │ ├── <b>pkgs/look/</b> <i><code>TlonixDay</code>, <code>TlonixNight</code>, <code>tlonix-look.timer</code></i> │ ├── <b>worlds/</b> <i>eight painted Worlds rotating daily</i> │ ├── <b>iso/</b> <i>preview installer image (Calamares + LUKS2 encryption by default)</i> │ └── <b>tests/</b> <i>automated NixOS VM checks run in CI on every commit</i> └── <b>guide/</b> <i>Virgil: 59 typed settings, 45 moods, Keep/Undo, <code>run0</code> approval</i></div>
+<div class="tree"><b>tlonix/</b> ├── <b>flake.nix</b> <i>inputs: nixpkgs nixos-26.11; outputs: nixosModules.tlonix, packages, checks</i> ├── <b>flake.lock</b> <i>every input pinned to a commit and a hash</i> ├── <b>distro/</b> │ ├── <b>modules/tlonix.nix</b> <i>the shared NixOS module: Plasma 6, sky, Full/Light profiles, guide</i> │ ├── <b>pkgs/sky/</b> <i>the Plasma wallpaper (<code>com.tlonix.sky</code>): QML, fragment shader, ephemeris</i> │ ├── <b>pkgs/look/</b> <i><code>TlonixDay</code>, <code>TlonixNight</code>, <code>tlonix-look.timer</code></i> │ ├── <b>worlds/</b> <i>eight painted Worlds rotating daily</i> │ ├── <b>iso/</b> <i>preview installer image (Calamares + LUKS2 encryption by default)</i> │ └── <b>tests/</b> <i>automated NixOS VM checks run in CI on every commit</i> └── <b>guide/</b> <i>Virgil: 59 settings, 45 moods, Keep/Undo, <code>run0</code> approval</i></div>
   <h3>Using the module</h3>
   <p>Import <code>tlonix.nixosModules.tlonix</code> in your system flake (or install from the preview ISO). System defaults stay minimal: Plasma 6 on Wayland, <code>systemd-boot</code> (fifteen generations kept), PipeWire, <code>com.tlonix.sky</code>, and Virgil. Telemetry-prone daemons like <code>fwupd</code> and <code>geoclue2</code> are off by default; extra browsers, editors and AI agents are optional and added cleanly in your own flake.</p>
   <code class="check">nix flake show github:bitbaum/tlonix</code>
@@ -228,7 +228,7 @@ home.packages = with pkgs; [
 
 <section id="change-loop" data-index="Ciclo de mudança" aria-labelledby="loop-title">
   <h2 id="loop-title"><span class="n">06 · <span class="st st-hand">funciona hoje, à mão</span></span>O ciclo de mudança, em comandos</h2>
-  <p class="lead">O Virgil executa estes passos para apps e para o fuso horário. Para qualquer outra mudança, um agente num terminal os executa no laptop de referência. Estes são os passos, e o que cada um roda.</p>
+  <p class="lead">O Virgil executa estes passos para apps e para o fuso horário e, com um modelo que você escolheu, para qualquer outra mudança que ele propõe. Estes são os passos, e o que cada um roda.</p>
   <ol>
     <li><strong>Intenção.</strong> Uma frase, por voz ou texto. Nada roda.</li>
     <li><strong>Plano.</strong> Uma edição no flake, e nada mais. A mudança é um diff que um ser humano consegue ler. <pre><span class="p">$ </span>git -C ~/nixos-config diff</pre></li>
@@ -280,7 +280,7 @@ home.packages = with pkgs; [
         <tr><th scope="row">O relógio da barra</th><td><code>api.open-meteo.com</code>, e os feeds de notícias que você adiciona a ele (no começo, nenhum)</td><td>latitude e longitude arredondadas a uma casa decimal, e quais valores quer; a um feed, só a requisição</td><td>quando você o abre: o tempo, no máximo a cada 15 minutos; os feeds, a cada 30</td></tr>
         <tr><th scope="row">Sincronização de horário (systemd-timesyncd)</th><td><code>*.nixos.pool.ntp.org</code></td><td>uma requisição de horário</td><td>periodicamente; um padrão do NixOS</td></tr>
         <tr><th scope="row">Firmware updates (fwupd) &amp; geoclue2</th><td>off by default in Tlonix 0.1</td><td>nothing sent unless you explicitly enable them in your flake</td><td>disabled by default</td></tr>
-        <tr><th scope="row">Atualizações</th><td><code>github.com</code>, <code>cache.nixos.org</code></td><td>um pedido das versões mais novas do NixOS e do Tlonix; depois <code>cache.nixos.org</code> para os pacotes que mudaram</td><td>a cada hora, a menos que você desative; não em conexão limitada nem na bateria</td></tr>
+        <tr><th scope="row">Atualizações</th><td><code>github.com</code>, <code>cache.nixos.org</code>, <code>registry.npmjs.org</code></td><td>um pedido das versões mais novas do NixOS e do Tlonix; depois <code>cache.nixos.org</code> para os pacotes que mudaram</td><td>a cada hora, a menos que você desative; não em conexão limitada nem na bateria</td></tr>
         <tr><th scope="row">O próprio código do sistema</th><td>o serviço de tempo, as atualizações e os feeds acima, e nenhum outro lugar</td><td>nenhuma telemetria, nenhuma conta</td><td>veja a primeira linha</td></tr>
       </tbody>
     </table>
@@ -299,7 +299,7 @@ home.packages = with pkgs; [
         <tr><th scope="row">Virgil, para os modelos</th><td>a biblioteca do Ollama, para um modelo neste computador; a lista pública de preços do OpenRouter; a empresa cuja chave você deu</td><td>quando você aperta Get; quando abre a comparação; quando a chave é verificada e quando o Virgil pensa com ela</td></tr>
         <tr><th scope="row">Virgil, para música</th><td>Radio Browser, um diretório livre de estações de rádio, e a estação encontrada</td><td>quando você pede uma música que não está no Klangy</td></tr>
         <tr><th scope="row">Impressão</th><td>a rede ao redor do computador, depois a impressora que você escolheu</td><td>só depois do seu sim ao Virgil: quando você procura impressoras e quando imprime</td></tr>
-        <tr><th scope="row">Flatpak, Discover</th><td>Flathub</td><td>quando você navega ou instala por lá</td></tr>
+        <tr><th scope="row">Flatpak, Discover (desligados por padrão)</th><td>Flathub</td><td>quando você navega ou instala por lá</td></tr>
       </tbody>
     </table>
   </div>

@@ -1,0 +1,18 @@
+
+    # The project's own database, for you alone: no network, its data in
+    # .postgres here. db start, db stop, and db to talk to it.
+    (writeShellScriptBin "db" ''
+      case "''${1:-}" in
+        start)
+          mkdir -p -m 700 "$PGHOST"
+          [ -d "$PGDATA" ] || initdb --auth=peer --encoding=UTF8 --locale=C.UTF-8 >/dev/null || exit 1
+          pg_ctl status >/dev/null ||
+            pg_ctl start --wait --silent --log="$PGDATA/log" \
+              --options="-c listen_addresses= -c unix_socket_directories='$PGHOST'" || exit 1
+          echo "It runs. Its address: postgresql:///postgres?host=$PGHOST"
+          ;;
+        stop) pg_ctl stop --silent && echo "It is stopped; the data stays." ;;
+        "") exec psql ;;
+        *) echo "db start, db stop, or db" >&2; exit 2 ;;
+      esac
+    '')

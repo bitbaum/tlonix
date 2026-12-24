@@ -7,6 +7,7 @@
 #   a prompt that shows the folder, the branch and what is not saved yet
 #   a project's own tools appear when you enter its folder (direnv)
 #   a command that is not here says where to get it
+#   tlonix explain: why the last command failed, when you ask
 #
 # It adds; it takes nothing away, and what your own ~/.bashrc says wins,
 # because that is read after this. For a terminal with none of it:
@@ -21,7 +22,9 @@ TLONIX_SHELL_LOADED=1
 
 # What you typed stays: from every window, with its time, once.
 shopt -s histappend cmdhist checkwinsize
-HISTCONTROL=ignoreboth:erasedups
+# (Not ignoreboth: that is this and "ignoredups", which would hide from tlonix
+# explain that the same command was run again. erasedups keeps it once anyway.)
+HISTCONTROL=ignorespace:erasedups
 HISTSIZE=100000
 HISTFILESIZE=200000
 HISTTIMEFORMAT='%F %T  '
@@ -41,6 +44,37 @@ if ! declare -F command_not_found_handle >/dev/null; then
     return 127
   }
 fi
+
+# The last command that failed stays in this shell's own memory, for `tlonix
+# explain`: not on the disk, and not given to any other program. Ctrl+C (130)
+# and Ctrl+Z (148) are not failures. A command typed after a space is not in
+# the history, so it is not known here either: the last line of the history is
+# the one from before, and is not taken for it.
+__tlonix_ended() {
+  local code=$? last seen=${__tlonix_seen-first}
+  last=$(HISTTIMEFORMAT='%s ' history 1)
+  __tlonix_seen=$last
+  # (Before the first prompt nothing was typed: what ended was a start file.)
+  if [ "$seen" = first ] || [ "$last" = "$seen" ]; then return $code; fi
+  case $code in 0 | 130 | 148) return $code ;; esac
+  # "  501  1766561234 make all": without its number and its time.
+  last=${last#"${last%%[![:space:]]*}"}
+  last=${last#*[[:space:]]}
+  last=${last#"${last%%[![:space:]]*}"}
+  last=${last#* }
+  case $last in 'tlonix explain'*) return $code ;; esac
+  __tlonix_failed=("$last" $code "$PWD")
+  return $code
+}
+PROMPT_COMMAND=(__tlonix_ended "${PROMPT_COMMAND[@]}")
+tlonix() {
+  if [ "${1:-}" = explain ] && [ -n "${__tlonix_failed:-}" ]; then
+    TLONIX_FAILED_COMMAND=${__tlonix_failed[0]} TLONIX_FAILED_CODE=${__tlonix_failed[1]} \
+      TLONIX_FAILED_FOLDER=${__tlonix_failed[2]} command tlonix "$@"
+  else
+    command tlonix "$@"
+  fi
+}
 
 # A terminal that cannot draw (a serial line, an editor's dumb pane) gets
 # the settings above and nothing that paints.

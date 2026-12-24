@@ -49,8 +49,12 @@
           music = pkgs.callPackage ./music/nix/package.nix { };
           # tlonix: one command for a Tlonix machine.
           cli = pkgs.callPackage ./distro/pkgs/cli { };
+          # What coding agents get: an MCP server, and the text that tells them of this computer.
+          agents = pkgs.callPackage ./distro/pkgs/agents { };
           # Tlonix in the terminal: history search, folders by a few letters, a prompt.
           shell = pkgs.callPackage ./distro/pkgs/shell { };
+          # Loki's agent without a window (tlonix.loki.enable).
+          loki-agent = pkgs.callPackage ./distro/pkgs/loki { };
           default = sky;
         }
         # The image a computer is started from, and the installer on it.

@@ -4,6 +4,7 @@ import QtQuick
 import org.kde.kirigami as Kirigami
 import org.kde.kquickcontrolsaddons as Extra
 import org.kde.notificationmanager as Manager
+import org.kde.plasma.plasma5support as P5Support
 import "words.js" as Words
 
 Rectangle {
@@ -36,6 +37,23 @@ Rectangle {
     readonly property int keep: model.resident ? Manager.Notifications.None : Manager.Notifications.Close
     readonly property var at: source.index(index, 0)
     readonly property string picture: String(model.iconName ?? "")
+
+    // KDE's crash handler says that a program crashed; this says why, when
+    // asked: in a terminal, which first shows what would be sent, and to whom.
+    readonly property bool crash: model.notifyRcName === "drkonqi-coredump-launcher" && !model.expired
+    property bool canExplain: false
+    Loader {
+        id: explainer
+        active: card.crash
+        sourceComponent: P5Support.DataSource {
+            engine: "executable"
+            connectedSources: ["command -v tlonix-why-crash"]
+            onNewData: (source, data) => {
+                if (source.startsWith("command -v")) card.canExplain = data["exit code"] === 0;
+                disconnectSource(source);
+            }
+        }
+    }
 
     Brand { id: brand }
     implicitHeight: body.implicitHeight + brand.px(28)
@@ -235,7 +253,7 @@ Rectangle {
             // finger needs reaches into the card's own edge.
             readonly property real air: (brand.finger - brand.px(16)) / 2
             height: ways.height + ways.y - air
-            visible: !card.open && (buttons.count > 0 || pause.can || stop.can || rest.can)
+            visible: !card.open && (buttons.count > 0 || (card.crash && card.canExplain) || pause.can || stop.can || rest.can)
             Flow {
                 id: ways
                 x: -brand.px(10)
@@ -261,6 +279,12 @@ Rectangle {
                             else card.source.invokeAction(card.at, modelData.name, card.keep);
                         }
                     }
+                }
+                Word {
+                    id: why
+                    visible: card.crash && card.canExplain
+                    text: Words.t("Find out why")
+                    onClicked: explainer.item.connectSource("systemd-run --user --collect --quiet tlonix-why-crash")
                 }
                 Word {
                     id: pause
