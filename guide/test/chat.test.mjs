@@ -178,6 +178,10 @@ test("the service: words come one by one, all is remembered, and asking again le
   assert.equal((await shown()).length, 4);
   await ask({ text: "How tall were they", id: "5" });
   assert.deepEqual(got[4], ["Tell me about lighthouses", "Answer 1.", "And who lived there", "Answer 3.", "How tall were they"]);
+  // The first answer failed and nothing was kept: tried twice, the question is there once.
+  await ask({ text: "And what do they cost", id: "7", again: "u6" });
+  await ask({ text: "And what do they cost", id: "8", again: "u6" });
+  assert.deepEqual((await shown()).slice(-2), [["u6", "And what do they cost"], ["a8", "Answer 7.", 2]]);
 });
 
 test("a conversation is found by what was said in it", async () => {

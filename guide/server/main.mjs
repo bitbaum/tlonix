@@ -735,10 +735,10 @@ async function serve() {
   }
   /** Two lines into a conversation: what was said, and the answer. */
   // `where`: { id, after, again } as the window asked it (see /api/ask).
-  const remember = async (chat, wish, answer, attachments = [], { id = String(Date.now()), after, again } = {}) => {
+  const remember = async (chat, wish, answer, attachments = [], { id = String(Date.now()), after, again, lost } = {}) => {
     if (!chat || !answer || dropped.delete(chat)) return;
     const said = { id: `a${id}`, role: "assistant", content: answer };
-    const asked = { id: `u${id}`, role: "user", content: wish, ...(attachments.length ? { attachments: attachments.map((a) => ({ kind: a.kind, name: a.name })) } : {}) };
+    const asked = { id: lost || `u${id}`, role: "user", content: wish, ...(attachments.length ? { attachments: attachments.map((a) => ({ kind: a.kind, name: a.name })) } : {}) };
     await (again ? chats.add(chat, [said], again) : chats.add(chat, [asked, said], after)).catch((e) => log(`conversation not saved: ${e.message}`));
   };
   /** Fetches a model to this computer and has Virgil think with it; told as it goes. */
@@ -787,7 +787,9 @@ async function serve() {
       // that keeps its own memory begins anew, from the way that leads here.
       const c = chat ? await chats.get(chat) : null;
       const asked = again && c?.messages.find((m) => m.id === again && m.role === "user");
-      if (!asked) again = undefined; // it was never kept: a new question
+      // Never kept (the first answer failed): a new question, under the name the window has for it.
+      const lost = !asked && MESSAGE.test(String(again ?? "").slice(1)) && String(again)[0] === "u" ? again : undefined;
+      if (!asked) again = undefined;
       const from = asked ? asked.parent : after === null || c?.messages.some((m) => m.id === after) ? after : c?.head;
       if (c && (asked || from !== c.head)) {
         provider.fresh();
@@ -796,7 +798,7 @@ async function serve() {
       }
       heard.way = chat ? way(c, from) : null;
       heard.before = before(heard.way, 60_000, 8000);
-      const spot = { id, after: from, again };
+      const spot = { id, after: from, again, lost };
       // "play some jazz", "open SoundCloud": done at once, no model needed.
       const did = attachments.length ? null : await doing.atOnce(wish).catch((e) => void log(`at once: ${e.message}`));
       if (did) {
