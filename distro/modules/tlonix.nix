@@ -329,7 +329,10 @@ let
 in
 {
   # Keeping the machine current: tlonix.updates.
-  imports = [ ./updates.nix ];
+  imports = [
+    ./steady.nix
+    ./updates.nix
+  ];
 
   options.tlonix = {
     enable = lib.mkEnableOption "Tlonix: the base and, unless switched off, the look";
