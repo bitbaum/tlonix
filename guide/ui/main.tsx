@@ -1049,13 +1049,13 @@ function App() {
   // seen wherever the page is scrolled to.
   const waits = (
     <>
-            {desk.on && desk.png ? <DeskPicture d={desk} onTrouble={setNote} /> : null}
             {Object.values(asks).map((a) => (
               <AskCard key={a.id} a={a} onTrouble={setNote} onGone={() => setAsks(({ [a.id]: _, ...rest }) => rest)} />
             ))}
             {open.map((p) => (
               <ProposalCard key={p.id} p={p} onAsk={onSend} />
             ))}
+            {desk.on && desk.png ? <DeskPicture d={desk} onTrouble={setNote} /> : null}
     </>
   );
   const choices = (
