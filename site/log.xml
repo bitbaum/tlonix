@@ -27,6 +27,7 @@
         &lt;p&gt;On computers that start with systemd-boot, a new version that does not reach the login in three starts is set aside, and the one before runs again. Old versions are cleared once a week; the newest three, and everything younger than two weeks, stay.&lt;/p&gt;
         &lt;p&gt;&lt;code&gt;tlonix doctor&lt;/code&gt; names your graphics card and its driver. For a computer whose only graphics card is one that NVIDIA’s drivers still support, it prints the lines that switch on NVIDIA’s own driver. We have not tried that driver on a real card yet.&lt;/p&gt;</content>
   </entry>
+  <entry>
     <title>Say it, and it is done</title>
     <link rel="alternate" type="text/html" href="https://tlonix.com/log.html#said"/>
     <id>https://tlonix.com/log.html#said</id>
@@ -45,7 +46,7 @@
     <updated>2026-12-24T09:00:00Z</updated>
     <content type="html">&lt;p&gt;The login, the locked screen, the launcher, the notices and the player now measure the screen they are on and the size of your letters. We tried each at thirteen sizes or more, from a small old laptop to a wide 4K monitor. A long notice opens with More, and a notice you are reading stays.&lt;/p&gt;
         &lt;p&gt;Plug in a second screen and it gets the sky and a bar too. On a computer with a touch screen, the login has keys to tap. While the computer starts you see one calm picture, and the question for the disk’s passphrase is part of it.&lt;/p&gt;
-        &lt;p&gt;These parts, and the settings of the sky, now speak German, Spanish, French and Brazilian Portuguese as well as English. They follow the language of the system. Virgil’s own window, and what Tlonix prints in the terminal, are still in English.&lt;/p&gt;</content>
+        &lt;p&gt;These parts, and the settings of the sky, now speak German, Spanish, French and Brazilian Portuguese as well as English. They follow the language of the system. Virgil’s own window, the panel behind the clock, and what Tlonix prints in the terminal, are still in English.&lt;/p&gt;</content>
   </entry>
   <entry>
     <title>More of the desktop from the keyboard</title>
