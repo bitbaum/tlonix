@@ -9,6 +9,8 @@ const laptop = (over: Partial<Computer> = {}): Computer => ({
   name: "Laptop",
   linkedAt: before(60 * 24 * 3),
   seenAt: before(20),
+  allows: [],
+  listeningAt: null,
   report: {
     version: "26.11",
     update: "current",

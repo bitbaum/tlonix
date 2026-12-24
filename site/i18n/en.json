@@ -6360,5 +6360,9 @@
  "8320fe2b43": "A website you turn into an app",
  "b3a96bd0eb": "the address you give",
  "d9d4a26e71": "a request for its page and its picture, and nothing about you; like any website, it sees your internet address",
- "8215d50ce1": "once, when you type <code>tlonix web add</code>; afterwards only when you open it"
+ "8215d50ce1": "once, when you type <code>tlonix web add</code>; afterwards only when you open it",
+ "0a46674d09": "If you allow it at the computer (<code>tlonix account steer on</code>), you can ask a few things of it from your page here: put an app forward, music, volume, another World, lock it, say where it is. Your account then also keeps which of these you allowed and when the computer last listened, which is every half minute while you are logged in there, and what you asked with what came of it. What was asked goes after a day, the next time you ask something, or when you unlink the computer. We cannot run a command on it, read its files or see its screen.",
+ "b52d04c0e6": "Your page on this website, if you allow it at the computer",
+ "ac7703394d": "that it is on, and which of a few things you allowed; and what came of what you asked from your page",
+ "0090922d95": "every half minute while you are logged in, only after <code>tlonix account steer on</code>"
 }

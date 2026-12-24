@@ -904,6 +904,7 @@ Your account, after `tlonix account link` (nothing before it, and no account is 
 | --- | --- | --- | --- | --- |
 | `tlonix account link` | `https://tlonix.com/api/computers/link` | When you type it and say yes; then every 3 seconds until you typed the code, for at most ten minutes | Nothing about you or the computer: it asks for a code, and whether the code was answered | Ctrl+C |
 | The hourly report (`tlonix-account-report.timer`, in your own session) | `https://tlonix.com/api/computers/report` | Once an hour while you are logged in, and when you type `tlonix account report` | The version of Tlonix, how its updates are going (one word), and since when that version is in use. No name of the computer or of you, no list of programs. | `tlonix account unlink`, or Unlink on your page |
+| `tlonix account steer on` (`tlonix-account-listen.service`, in your own session) | `https://tlonix.com/api/computers/listen` | From then on while you are logged in: a question held open for 25 seconds, and the next. Nothing connects to the computer. | Which of the six things you allowed, and what came of what you asked, in one word | `tlonix account steer off` |
 | `tlonix setup save` and `restore` without a file | `https://tlonix.com/api/computers/setup` | When you type it; `save` after it showed the setup and you said yes | The setup, encrypted on this computer with your phrase | Give it a FILE instead |
 
 Printing, after a yes (`tlonix.printing.enable`, off by default):

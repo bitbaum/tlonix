@@ -61,6 +61,10 @@ export interface Limits {
   /** What one linked computer may send: it reports hourly and keeps a setup now and then. */
   computerReport: Limiter;
   computerSetup: Limiter;
+  /** A listening computer asks again every 25 seconds, and at once after a wish. */
+  computerListen: Limiter;
+  /** What a person may ask of their computers. */
+  computerWish: Limiter;
 }
 
 export function createLimits(env: Env = process.env): Limits {
@@ -90,6 +94,8 @@ export function createLimits(env: Env = process.env): Limits {
     linkApprove: slidingWindow({ limit: 10, windowMs: 10 * MINUTE }),
     computerReport: slidingWindow({ limit: 30, windowMs: HOUR }),
     computerSetup: slidingWindow({ limit: 40, windowMs: DAY }),
+    computerListen: slidingWindow({ limit: 60, windowMs: 5 * MINUTE }),
+    computerWish: slidingWindow({ limit: 40, windowMs: 5 * MINUTE }),
   };
 }
 

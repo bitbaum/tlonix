@@ -1,6 +1,7 @@
 import { sql } from "drizzle-orm";
 import {
   customType,
+  index,
   integer,
   jsonb,
   pgTable,
@@ -141,7 +142,36 @@ export const computers = pgTable("computers", {
   linkedAt: timestamp("linked_at", { withTimezone: true }).notNull().defaultNow(),
   /** When it last reported; null until it has. */
   seenAt: timestamp("seen_at", { withTimezone: true }),
+  /** What its owner may ask of it from here (lib/wishes.ts), as said at the computer; empty until then. */
+  allows: jsonb("allows")
+    .$type<string[]>()
+    .notNull()
+    .default(sql`'[]'::jsonb`),
+  /** When it last listened for a wish. */
+  listeningAt: timestamp("listening_at", { withTimezone: true }),
 });
+
+/**
+ * What a person asked of one of their computers from the website: one of the
+ * few things lib/wishes.ts names. A wish not fetched within a minute is
+ * dropped; an answered one goes a day later.
+ */
+export const computerWishes = pgTable(
+  "computer_wishes",
+  {
+    id: text("id").primaryKey(),
+    computerId: text("computer_id")
+      .notNull()
+      .references(() => computers.id, { onDelete: "cascade" }),
+    what: text("what").notNull(),
+    value: text("value").notNull(),
+    askedAt: timestamp("asked_at", { withTimezone: true }).notNull(),
+    takenAt: timestamp("taken_at", { withTimezone: true }),
+    /** "done", "asking", "refused" or "failed"; null until the computer said. */
+    answer: text("answer"),
+  },
+  (table) => [index("computer_wishes_computer_idx").on(table.computerId, table.askedAt)],
+);
 
 /**
  * A link being made: the computer showed a code, and waits for its owner to

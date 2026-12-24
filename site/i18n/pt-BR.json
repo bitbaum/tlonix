@@ -6360,5 +6360,9 @@
  "8320fe2b43": "Um site que você transforma em aplicativo",
  "b3a96bd0eb": "o endereço que você informa",
  "d9d4a26e71": "um pedido da página e da imagem dele, e nada sobre você; como qualquer site, ele vê o seu endereço de internet",
- "8215d50ce1": "uma vez, quando você digita <code>tlonix web add</code>; depois, só quando você o abre"
+ "8215d50ce1": "uma vez, quando você digita <code>tlonix web add</code>; depois, só quando você o abre",
+ "0a46674d09": "Se você permitir no próprio computador (<code>tlonix account steer on</code>), pode pedir algumas coisas a ele pela sua página aqui: propor um aplicativo, música, volume, outro Mundo, bloquear a tela, dizer onde ele está. Sua conta então também guarda quais delas você permitiu, quando o computador escutou pela última vez, o que acontece a cada meio minuto enquanto você está com a sessão aberta nele, e o que você pediu com o resultado. Os pedidos são apagados depois de um dia, na próxima vez que você pedir algo, ou ao desvincular o computador. Não podemos executar comandos nele, ler seus arquivos nem ver sua tela.",
+ "b52d04c0e6": "Sua página neste site, se você permitir no computador",
+ "ac7703394d": "que ele está ligado e quais de algumas coisas você permitiu; e o resultado do que você pediu pela sua página",
+ "0090922d95": "a cada meio minuto enquanto sua sessão está aberta, só depois de <code>tlonix account steer on</code>"
 }
