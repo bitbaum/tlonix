@@ -376,6 +376,12 @@ the model (with your own Anthropic key a search costs a cent), or to Wikipedia
 and the GDELT news archive; your computer opens the pages itself, signed in
 nowhere.
 
+If you have an OrangeCat account, you can sign Virgil in (Settings, Virgil and
+models). He then knows your calendar and to-dos, gives work to your bots, and
+sees your projects and websites in Loki. What he reads there goes on to the
+model that answers you. Anything that reaches others waits for your yes. You
+can sign out there, or remove this computer in OrangeCat's settings.
+
 There is no paid default and no account: with none of these, he still
 changes everything he knows by name, and nothing leaves the computer.
 
