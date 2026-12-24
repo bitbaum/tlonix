@@ -62,6 +62,38 @@ jobs:
           Get-Content said.txt
           Stop-Process $run
           Get-ChildItem pictures | Format-Table Name, Length
+      # As a person does it: the program, its page, the buttons.
+      - name: Press the page's own buttons
+        run: |
+          $folder = "$env:RUNNER_TEMP\kept"
+          New-Item -ItemType Directory $folder | Out-Null
+          $url = (Select-String -Path image.go -Pattern 'URL:\s+"(.+?)"').Matches[0].Groups[1].Value
+          # All but the end is here already, as after a download that broke off.
+          $part = "$folder\$(Split-Path $url -Leaf).part"
+          Move-Item "$env:RUNNER_TEMP\tlonix.iso" $part
+          $f = [IO.File]::OpenWrite($part); $f.SetLength($f.Length - 50MB); $f.Close()
+          $app = Start-Process ./look.exe -ArgumentList "-folder", $folder -PassThru -RedirectStandardOutput out.txt
+          Start-Sleep 5
+          $page = [uri](Select-String -Path out.txt -Pattern 'http://\S+').Matches[0].Value
+          $base = "http://$($page.Authority)"
+          $key = @{ "x-key" = $page.Query -replace '^\?key=', '' }
+          function Look { Invoke-RestMethod "$base/state" -Headers $key }
+          Invoke-RestMethod -Method Post "$base/do/fetch" -Headers $key
+          foreach ($n in 1..60) { $s = Look; if ($s.ready -or $s.trouble) { break }; Start-Sleep 2 }
+          $s | ConvertTo-Json -Compress
+          if (-not $s.ready) { throw "The download did not end well" }
+          Invoke-RestMethod -Method Post "$base/do/start" -Headers $key
+          Start-Sleep 100
+          Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+          $b = [Windows.Forms.SystemInformation]::VirtualScreen
+          $picture = [Drawing.Bitmap]::new($b.Width, $b.Height)
+          [Drawing.Graphics]::FromImage($picture).CopyFromScreen($b.Location, [Drawing.Point]::Empty, $b.Size)
+          $picture.Save("$PWD/pictures/windows-screen.png")
+          $s = Look
+          $s | ConvertTo-Json -Compress
+          if (-not $s.running) { throw "Tlonix is not running" }
+          Get-Process qemu* | Stop-Process
+          Stop-Process $app
       - uses: actions/upload-artifact@v7
         if: always()
         with:

@@ -52,8 +52,12 @@ func (m machine) args() []string {
 		"-device", "qemu-xhci", "-device", "usb-tablet",
 		"-nic", "user,model=virtio-net-pci",
 	}
+	// Sound, the way this system has it; heard, not listened to.
+	sound := "dsound"
 	if m.Accel == "kvm" {
+		sound = "pa"
 		a = append(a, "-cpu", "host")
 	}
+	a = append(a, "-audiodev", sound+",id=sound", "-device", "ich9-intel-hda", "-device", "hda-output,audiodev=sound")
 	return a
 }
