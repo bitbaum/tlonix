@@ -961,6 +961,11 @@ in
     # Another keeper of keys is left alone.
     assert !(machine { programs.gnupg.agent = { enable = true; enableSSHSupport = true; }; }).config.programs.ssh.startAgent;
     assert lib.any (p: lib.getName p == "carlito") plain.fonts.packages;
+    # Code has a face of its own, before Plasma's; a line of yours comes first.
+    assert lib.head plain.fonts.fontconfig.defaultFonts.monospace == "JetBrains Mono";
+    assert lib.head (machine { fonts.fontconfig.defaultFonts.monospace = lib.mkBefore [ "Hack" ]; }).config.fonts.fontconfig.defaultFonts.monospace == "Hack";
+    assert lib.hasPrefix "JetBrains Mono," plain.tlonix.desktop.settings.kdeglobals.General.fixed;
+    assert lib.all (name: lib.any (p: lib.getName p == name) plain.fonts.packages) [ "jetbrains-mono" "nerd-fonts-symbols-only" ];
     assert rules != null;
     pkgs.runCommand "tlonix-builders-check" { } ''
       grep -q 'TAG+="uaccess"' ${rules}/lib/udev/rules.d/70-tlonix-serial.rules

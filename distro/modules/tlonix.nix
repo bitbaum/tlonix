@@ -913,6 +913,8 @@ in
           kdeglobals.General.font = lib.mkDefault (uiFont 10);
           kdeglobals.General.menuFont = lib.mkDefault (uiFont 10);
           kdeglobals.General.toolBarFont = lib.mkDefault (uiFont 10);
+          # Code, and everything that has to stand in columns.
+          kdeglobals.General.fixed = lib.mkDefault "JetBrains Mono,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1";
           kdeglobals.General.smallestReadableFont = lib.mkDefault (uiFont 8);
           kdeglobals.WM.activeFont = lib.mkDefault (uiFont 10);
           ksplashrc.KSplash.Theme = lib.mkDefault desktop.lookAndFeelId;
@@ -1047,7 +1049,16 @@ in
         fonts.packages = [
           pkgs.inter
           pkgs.cormorant
+          # The face for code, and the small pictures (folders, branches) that
+          # tools in a terminal draw. Two small packages: the picture font
+          # fills in for any face, so no patched copy of each is needed.
+          pkgs.jetbrains-mono
+          pkgs.nerd-fonts.symbols-only
         ];
+        # What a program gets that asks only for "monospace": the terminal, the
+        # editors. Before Plasma's own choice (Hack), and after a line of yours
+        # with lib.mkBefore.
+        fonts.fontconfig.defaultFonts.monospace = lib.mkOrder 900 [ "JetBrains Mono" ];
 
         # The login: Tlonix's own, in front of the sky. (900: stronger than
         # Plasma's default "breeze", weaker than your own line.)

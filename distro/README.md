@@ -309,6 +309,9 @@ The look, unless `tlonix.look.enable = false`:
 - A serial port on a USB cable (`ttyUSB*`, `ttyACM*`: Arduino, ESP32) belongs
   to the person at the screen, by systemd's own rule for cameras. No group.
 - Carlito and Caladea, which have the widths of Calibri and Cambria.
+- JetBrains Mono for code (`fonts.fontconfig.defaultFonts.monospace`, and the
+  fixed font in System Settings), and Nerd Fonts' symbols for the pictures
+  that tools in a terminal draw.
 - Plasma 6, the SDDM login screen on Wayland, and Plasma on Wayland as the
   session offered first.
 - Two packages in the system: the sky (`com.tlonix.sky`) and the look (the
