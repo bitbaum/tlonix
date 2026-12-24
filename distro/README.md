@@ -201,6 +201,7 @@ only.
 | `tlonix.printing.enable` | `false` | Print over the network, with no driver for current printers. (On a USB cable: add `services.ipp-usb.enable = true;`, with which the computer also announces its name to the network.) Off until a yes, because finding a printer asks the local network (see the ledger). Virgil asks when you say "print"; the yes is `"printing": true` in `tlonix.json`. |
 | `tlonix.ai.local.enable` | `false` | Runs Ollama with `tlonix.ai.local.model`, for Virgil's wishes in your own words. The model is downloaded once, when the system switches. The system's own way, for everyone on the computer; one person gets a model for themselves on Virgil's Models page, without a password (see "How Virgil thinks"). |
 | `tlonix.ai.local.model` | a 1.5B-parameter model that can call tools | For wishes neither a setting nor a mood catches. How well and how fast it does: "How Virgil thinks". About a gigabyte on disk. It stays loaded while the computer is on mains power, and ten minutes after the last wish on battery. |
+| `tlonix.steady.enable` | `true` | The desktop comes before programs, and programs before background builds; memory is kept for it. Out of memory, a program is closed and not the desktop; a computer that has stopped completely restarts by itself after two minutes, if its hardware has the clock for it. Notes about freezes are kept for `tlonix-steady report`. |
 | `tlonix.updates.enable` | `true` | Keeps the machine current by itself: every hour the flake's inputs are updated and, if anything changed, the machine is built in the background and used from the next start (or at once, with "Use it now" in Virgil). Skips a metered connection and a laptop on battery. `false` leaves updating to you. |
 | `tlonix.updates.flake` | `"/etc/nixos"` | The folder with the machine's `flake.nix`. Updated and built as its owner; in a git repository the new `flake.lock` is committed. |
 | `tlonix.updates.configuration` | `"tlonix"` | The name after `#` in `nixos-rebuild switch --flake .#<name>`. |
@@ -802,6 +803,19 @@ desktop rests, is measured again a minute later, and only then is its look
 Calm. A third run leaves the wallpaper to look for itself: it finds no
 graphics card and its look is Still, without measuring anything.
 
+## When the computer struggles
+
+`tlonix-steady` looks every ten seconds at how long the desktop itself had to
+wait (the kernel's pressure numbers for its slice). A quiet computer gets one
+line a minute, a struggling one a line every ten seconds with the busiest
+services and apps, written to the disk at once: a frozen computer is switched
+off by its button, and an ordinary log loses its last minutes to that. At the
+next start it says whether the last session ended without a shutdown, whether
+the button was pressed, and the likeliest cause, only as far as the notes
+carry it. They are in `/var/lib/tlonix/steady`, readable by the computer's
+administrators, at most 2 MB, and are never sent anywhere. Virgil shows the
+last one in Settings, This computer.
+
 ## Undo
 
 - **Back to the system before.** `sudo nixos-rebuild switch --rollback --no-reexec`
@@ -876,6 +890,7 @@ commands on the left are the ones to type on a machine that runs Tlonix; the
 | Virgil changes a real sound output and the power mode and puts them back; a resolution nobody keeps goes back by itself after 15 seconds, one confirmed stays | `tlonix-guide try resolution 1024x768`, `tlonix-guide confirm` | `desktop` |
 | Virgil's addresses are this machine's, and a provider's only with your key | `nix build github:bitbaum/tlonix#checks.x86_64-linux.ledger && cat result` | `ledger` |
 | Earlier systems are listed, and one command goes back | `sudo nixos-rebuild list-generations` | `desktop`, `becomes` |
+| On two processors with fourteen programs wanting all of them, the desktop's own work gets over five times what the programs get; after a power-off without a shutdown the next start says so and names the busiest; an ordinary restart leaves no report | `tlonix-steady report` | `steady` |
 | Leaving gives the desktop back; joining returns | `tlonix-look --leave`, `tlonix-look --join` | `desktop` |
 | It evaluates for 64-bit Intel/AMD and 64-bit ARM | `nix flake check --all-systems --no-build` | the `sky` jobs |
 

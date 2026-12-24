@@ -56,6 +56,15 @@
         for path in (f"{slices}/session.slice", slices, "/sys/fs/cgroup/user.slice"):
             assert machine.succeed(f"cat {path}/memory.low").strip() == str(512 * 2**20), path
 
+    with subtest("out of memory: the program that takes it is closed, the desktop is not"):
+        alice("systemd-run --user --slice=app.slice --unit=eater tail /dev/zero")
+        machine.wait_until_fails("su - alice -c 'XDG_RUNTIME_DIR=/run/user/1000 systemctl --user is-active eater'", timeout=120)
+        alice("systemctl --user is-active desk0")
+        alice("systemctl --user is-active desk1")
+
+    with subtest("a computer that stopped completely restarts by itself"):
+        assert "2min" in machine.succeed("systemctl show -p RuntimeWatchdogUSec")
+
     with subtest("others cannot read which programs ran"):
         machine.fail("su nobody -s /bin/sh -c 'ls /var/lib/tlonix/steady'")
 

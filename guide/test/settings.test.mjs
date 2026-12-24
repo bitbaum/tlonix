@@ -40,8 +40,10 @@ test("System Settings: its pages are found, and only those open", async () => {
 });
 
 test("this computer: facts, also where a program is missing", async () => {
-  const c = await computer({ exec: async (cmd) => { if (cmd === "nixos-version") return "26.11.1 (X)\n"; if (cmd === "systemctl") return "a.service failed\n"; throw new Error("not here"); } });
-  assert.equal(c.version, "26.11.1");
+  const system = await mkdtemp(join(tmpdir(), "system-"));
+  await writeFile(join(system, "nixos-version"), "26.11.20261220.1fbe61b");
+  const c = await computer({ system, exec: async (cmd) => { if (cmd === "systemctl") return "a.service failed\n"; throw new Error("not here"); } });
+  assert.equal(c.version, "26.11.20261220");
   assert.equal(c.failed, 2);
   assert.equal(c.struggles, null);
   assert.ok(c.memory.total > c.memory.free && c.disk.total > c.disk.free);
