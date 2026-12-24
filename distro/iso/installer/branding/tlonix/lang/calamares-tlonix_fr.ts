@@ -4,8 +4,8 @@
 <context>
     <name>BeforeTheDisk</name>
     <message>
-        <source>Windows is on this computer, locked with BitLocker. Tlonix cannot be put beside it. To keep Windows, stop here: "Erase disk" deletes it.</source>
-        <translation>Windows est sur cet ordinateur, verrouillé par BitLocker. Tlonix ne peut pas être installé à côté. Pour garder Windows, arrêtez-vous ici : « Effacer le disque » le supprime.</translation>
+        <source>A disk here is locked with BitLocker, so Windows is probably on it. Tlonix cannot be put beside it. To keep what is on that disk, stop here: "Erase disk" deletes it.</source>
+        <translation>Un disque de cet ordinateur est verrouillé par BitLocker : il contient donc probablement Windows. Tlonix ne peut pas être installé à côté. Pour garder ce que contient ce disque, arrêtez-vous ici : « Effacer le disque » le supprime.</translation>
     </message>
     <message>
         <source>On the next page, choose "Erase disk". It gives Tlonix the whole disk and deletes everything on it, and it is the only way that has been tried.</source>

@@ -71,7 +71,7 @@ let
       substituteInPlace $out/etc/calamares/settings.conf --replace-fail @out@ $out
       substituteInPlace $out/etc/calamares/modules/locale.conf --replace-fail @glibcLocales@ ${glibcLocales}
 
-      # The same, for a computer with a Windows locked by BitLocker: the page
+      # The same, for a computer with a disk locked by BitLocker: the page
       # before the disk page says so.
       mkdir -p $out/share/tlonix-installer/locked/calamares/modules
       sed 's/^qmlFilename: BeforeTheDisk$/qmlFilename: BeforeTheDiskLocked/' modules/disk.conf \

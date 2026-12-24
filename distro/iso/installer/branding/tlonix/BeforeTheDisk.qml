@@ -1,6 +1,6 @@
 // The page before the disk page, which is Calamares's own and offers more than
 // anybody has tried: what is known, in three sentences. `locked` is set by
-// BeforeTheDiskLocked.qml, which is shown instead when a Windows locked with
+// BeforeTheDiskLocked.qml, which is shown instead when a disk locked with
 // BitLocker was seen (../../default.nix looks, as the installer starts).
 import QtQuick 2.15
 import io.calamares.core 1.0
@@ -47,7 +47,7 @@ Rectangle {
                     id: warning
                     x: 16; y: 16
                     width: parent.width - 32
-                    text: page.activatedInCalamares ? qsTr("Windows is on this computer, locked with BitLocker. Tlonix cannot be put beside it. To keep Windows, stop here: \"Erase disk\" deletes it.") : ""
+                    text: page.activatedInCalamares ? qsTr("A disk here is locked with BitLocker, so Windows is probably on it. Tlonix cannot be put beside it. To keep what is on that disk, stop here: \"Erase disk\" deletes it.") : ""
                 }
             }
 

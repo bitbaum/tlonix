@@ -4,8 +4,8 @@
 <context>
     <name>BeforeTheDisk</name>
     <message>
-        <source>Windows is on this computer, locked with BitLocker. Tlonix cannot be put beside it. To keep Windows, stop here: "Erase disk" deletes it.</source>
-        <translation>Auf diesem Computer ist Windows, mit BitLocker verschlüsselt. Tlonix lässt sich nicht daneben installieren. Wer Windows behalten will, hört hier auf: „Festplatte löschen“ löscht es.</translation>
+        <source>A disk here is locked with BitLocker, so Windows is probably on it. Tlonix cannot be put beside it. To keep what is on that disk, stop here: "Erase disk" deletes it.</source>
+        <translation>Eine Festplatte hier ist mit BitLocker verschlüsselt, also ist darauf wahrscheinlich Windows. Tlonix lässt sich nicht daneben installieren. Wer behalten will, was darauf ist, hört hier auf: „Festplatte löschen“ löscht es.</translation>
     </message>
     <message>
         <source>On the next page, choose "Erase disk". It gives Tlonix the whole disk and deletes everything on it, and it is the only way that has been tried.</source>
