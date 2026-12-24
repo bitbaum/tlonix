@@ -1,0 +1,42 @@
+{
+  "id": "knows-this-computer",
+  "at": "2026-12-24T12:00:00Z",
+  "works": true,
+  "words": {
+    "en": {
+      "title": "Tlonix says what works on your computer",
+      "body": [
+        "<p><code>tlonix doctor</code> says which parts of this computer Linux recognised. <code>tlonix doctor --report</code> writes that into a text file you can read and share, without serial numbers, network addresses or names. It sends nothing. Firmware updates are there for whoever asks for them, and off before that.</p>",
+        "<p>Images made from now on have two more lines in the menu of the USB stick: the newest Linux, for a very new computer, and plain graphics, for a screen that stays black. Before the disk is chosen, the installer says that only erasing a whole disk has been tried, and it warns when it sees a disk locked with BitLocker. Nobody has tried the plain graphics on a real computer yet.</p>"
+      ]
+    },
+    "de": {
+      "title": "Tlonix sagt, was auf deinem Computer funktioniert",
+      "body": [
+        "<p><code>tlonix doctor</code> sagt, welche Teile dieses Computers Linux erkannt hat. <code>tlonix doctor --report</code> schreibt das in eine Textdatei, die du lesen und weitergeben kannst, ohne Seriennummern, Netzwerkadressen oder Namen. Es sendet nichts. Firmware-Updates gibt es für alle, die sie wollen; bis dahin sind sie aus.</p>",
+        "<p>Abbilder, die ab jetzt entstehen, haben im Menü des USB-Sticks zwei Zeilen mehr: das neueste Linux für einen sehr neuen Computer und einfache Grafik für einen Bildschirm, der schwarz bleibt. Bevor du die Festplatte wählst, sagt das Installationsprogramm, dass nur das Löschen einer ganzen Festplatte ausprobiert ist, und es warnt, wenn es eine mit BitLocker gesperrte Festplatte sieht. Die einfache Grafik hat noch niemand auf einem echten Computer ausprobiert.</p>"
+      ]
+    },
+    "es": {
+      "title": "Tlonix dice qué funciona en tu ordenador",
+      "body": [
+        "<p><code>tlonix doctor</code> dice qué partes de este ordenador ha reconocido Linux. <code>tlonix doctor --report</code> lo escribe en un archivo de texto que puedes leer y compartir, sin números de serie, direcciones de red ni nombres. No envía nada. Las actualizaciones de firmware están ahí para quien las pida, y hasta entonces apagadas.</p>",
+        "<p>Las imágenes hechas a partir de ahora tienen dos líneas más en el menú de la memoria USB: el Linux más nuevo, para un ordenador muy reciente, y gráficos sencillos, para una pantalla que se queda negra. Antes de elegir el disco, el instalador dice que solo se ha probado borrar un disco entero, y avisa si ve un disco bloqueado con BitLocker. Nadie ha probado todavía los gráficos sencillos en un ordenador real.</p>"
+      ]
+    },
+    "fr": {
+      "title": "Tlonix dit ce qui marche sur votre ordinateur",
+      "body": [
+        "<p><code>tlonix doctor</code> dit quelles parties de cet ordinateur Linux a reconnues. <code>tlonix doctor --report</code> l’écrit dans un fichier texte que vous pouvez lire et partager, sans numéros de série, adresses réseau ni noms. Rien n’est envoyé. Les mises à jour du micrologiciel sont là pour qui les demande, et désactivées avant cela.</p>",
+        "<p>Les images créées à partir de maintenant ont deux lignes de plus dans le menu de la clé USB : le Linux le plus récent, pour un ordinateur très récent, et un affichage simple, pour un écran qui reste noir. Avant le choix du disque, l’installateur dit que seul l’effacement d’un disque entier a été essayé, et il prévient s’il voit un disque verrouillé par BitLocker. Personne n’a encore essayé l’affichage simple sur un vrai ordinateur.</p>"
+      ]
+    },
+    "pt-BR": {
+      "title": "O Tlonix diz o que funciona no seu computador",
+      "body": [
+        "<p><code>tlonix doctor</code> diz quais partes deste computador o Linux reconheceu. <code>tlonix doctor --report</code> escreve isso em um arquivo de texto que você pode ler e compartilhar, sem números de série, endereços de rede nem nomes. Nada é enviado. As atualizações de firmware estão ali para quem pedir, e desligadas até lá.</p>",
+        "<p>As imagens feitas a partir de agora têm duas linhas a mais no menu do pendrive: o Linux mais novo, para um computador muito recente, e gráficos simples, para uma tela que fica preta. Antes da escolha do disco, o instalador diz que só foi testado apagar um disco inteiro, e avisa quando vê um disco bloqueado com BitLocker. Ninguém testou ainda os gráficos simples em um computador real.</p>"
+      ]
+    }
+  }
+}

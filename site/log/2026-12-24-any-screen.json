@@ -1,0 +1,47 @@
+{
+  "id": "any-screen",
+  "at": "2026-12-24T07:20:00Z",
+  "works": true,
+  "words": {
+    "en": {
+      "title": "The site fits the screen you have",
+      "body": [
+        "<p>Every page of this site now fits a small phone, a phone held sideways, a tablet, a laptop and a very wide monitor. On wide screens the pictures stay beside the words instead of drifting to the edge, and lines stay short enough to read.</p>",
+        "<p>The menu opens without scrolling, the language is always one tap away, and touch screens of any size can choose a World. Virgil keeps clear of the buttons around it, and a tap beside his panel closes it.</p>",
+        "<p>If your account cannot be read for a moment, the site says so and offers to try again. It used to send you to sign in again.</p>"
+      ]
+    },
+    "de": {
+      "title": "Die Website passt auf deinen Bildschirm",
+      "body": [
+        "<p>Jede Seite dieser Website passt jetzt auf ein kleines Telefon, ein quer gehaltenes Telefon, ein Tablet, einen Laptop und einen sehr breiten Monitor. Auf breiten Bildschirmen bleiben die Bilder neben dem Text, statt an den Rand zu wandern, und die Zeilen bleiben kurz genug zum Lesen.</p>",
+        "<p>Das Menü öffnet sich, ohne dass du scrollen musst, die Sprache ist immer einen Fingertipp entfernt, und auf Touchscreens jeder Größe kannst du eine Welt wählen. Virgil verdeckt die Knöpfe um sich herum nicht mehr, und ein Tipp neben sein Fenster schließt es.</p>",
+        "<p>Wenn sich dein Konto einen Moment lang nicht lesen lässt, sagt die Website das und bietet an, es noch einmal zu versuchen. Früher solltest du dich dann neu anmelden.</p>"
+      ]
+    },
+    "es": {
+      "title": "El sitio cabe en la pantalla que tienes",
+      "body": [
+        "<p>Todas las páginas de este sitio caben ahora en un teléfono pequeño, un teléfono en horizontal, una tableta, un portátil y un monitor muy ancho. En las pantallas anchas las imágenes se quedan junto al texto en vez de irse al borde, y las líneas siguen siendo lo bastante cortas para leerlas.</p>",
+        "<p>El menú se abre sin tener que desplazarte, el idioma está siempre a un toque, y en las pantallas táctiles de cualquier tamaño puedes elegir un Mundo. Virgil ya no tapa los botones que tiene alrededor, y un toque junto a su panel lo cierra.</p>",
+        "<p>Si tu cuenta no se puede leer por un momento, el sitio lo dice y te ofrece intentarlo de nuevo. Antes te pedía que volvieras a iniciar sesión.</p>"
+      ]
+    },
+    "fr": {
+      "title": "Le site s’adapte à votre écran",
+      "body": [
+        "<p>Chaque page de ce site s’affiche maintenant bien sur un petit téléphone, un téléphone tenu à l’horizontale, une tablette, un portable et un écran très large. Sur les écrans larges, les images restent à côté du texte au lieu de partir vers le bord, et les lignes restent assez courtes pour être lues.</p>",
+        "<p>Le menu s’ouvre sans qu’il faille le faire défiler, la langue est toujours à portée de doigt, et les écrans tactiles de toute taille permettent de choisir un Monde. Virgil ne cache plus les boutons autour de lui, et toucher la page à côté de son panneau le ferme.</p>",
+        "<p>Si votre compte ne peut pas être lu pendant un instant, le site le dit et propose de réessayer. Avant, il vous demandait de vous reconnecter.</p>"
+      ]
+    },
+    "pt-BR": {
+      "title": "O site cabe na tela que você tem",
+      "body": [
+        "<p>Todas as páginas deste site agora cabem em um celular pequeno, um celular deitado, um tablet, um notebook e um monitor muito largo. Nas telas largas as imagens ficam ao lado do texto em vez de irem para a borda, e as linhas continuam curtas o bastante para ler.</p>",
+        "<p>O menu abre sem precisar rolar, o idioma está sempre a um toque, e em telas de toque de qualquer tamanho dá para escolher um Mundo. O Virgil não cobre mais os botões ao redor, e um toque ao lado do painel dele o fecha.</p>",
+        "<p>Se a sua conta não puder ser lida por um momento, o site avisa e oferece tentar de novo. Antes, ele pedia para você entrar outra vez.</p>"
+      ]
+    }
+  }
+}

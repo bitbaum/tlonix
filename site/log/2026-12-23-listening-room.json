@@ -1,0 +1,52 @@
+{
+  "id": "listening-room",
+  "at": "2026-12-23T12:00:00Z",
+  "works": true,
+  "words": {
+    "en": {
+      "title": "The Listening Room is an app: say what you feel, and hear it",
+      "body": [
+        "<p>Music has its own window now. Write “something melancholic for a rainy night, no singing”, or press one of ten feelings, and a set is put together and starts. Keep it, change it, send it as a link. Every composer, player and piece has its own view, and shows what is close to it. On the <span data-os></span> desktop it is a program like any other: it opens without a network, keeps what it has played, and answers the media keys. In a browser it is <a href=\"music.html\">the same app</a>.</p>",
+        "<p>While something plays, write “add drum and bass beats, with a little echo”, and it has them, with a bass in the piece's own key. There are nine beats; slower, faster, distorted, echo and space work the same way. Or play the drums yourself: eight letters on your keyboard are eight drums, and what you play goes round in time.</p>",
+        "<p>Make is new music: name a feeling, and in less than a minute there is a piece that did not exist before. It is written on your own computer by rules and chance, without an AI model, and it is yours. It is a first version: small pieces with an idea that comes back, no songs with words.</p>",
+        "<p>Mix is a first version of two decks. Move the slider yourself, or let it mix: a composed piece is left to end, ambient pieces drift into each other when their keys agree. There are 111 recordings instead of 73, among them Gesualdo's “Moro, lasso”, more from Japan, India and Java, and a first one on the kora. No person has listened through all the new ones yet; each was measured, and applause and silence were cut. The feelings are also in <a href=\"library.html\">the library</a>, for stories, films and pictures.</p>"
+      ]
+    },
+    "de": {
+      "title": "Der Hörraum ist eine App: Sag, was du fühlst, und hör es",
+      "body": [
+        "<p>Musik hat jetzt ihr eigenes Fenster. Schreib „etwas Melancholisches für eine Regennacht“ oder drück eines von zehn Gefühlen, und ein Set wird zusammengestellt und beginnt. Behalte es, ändere es, verschick es als Link. Jeder Komponist, jeder Musiker und jedes Stück hat eine eigene Ansicht und zeigt, was ihm nahe ist. Auf dem Desktop von <span data-os></span> ist es ein Programm wie jedes andere: Es öffnet ohne Netz, behält, was es gespielt hat, und gehorcht den Medientasten. Im Browser ist es <a href=\"de/music.html\">dieselbe App</a>.</p>",
+        "<p>Während etwas läuft, schreib „Drum and Bass Beats dazu, mit Echo“, und das Stück hat sie, mit einem Bass in seiner eigenen Tonart. Es gibt neun Beats; langsamer, schneller, verzerrt, Echo und Raum gehen genauso. Oder spiel das Schlagzeug selbst: Acht Buchstaben deiner Tastatur sind acht Trommeln, und was du spielst, läuft im Takt weiter.</p>",
+        "<p>Erfinden macht neue Musik: Nenne ein Gefühl, und in weniger als einer Minute gibt es ein Stück, das vorher nicht da war. Es entsteht auf deinem eigenen Computer aus Regeln und Zufall, ohne KI-Modell, und gehört dir. Es ist eine erste Version: kleine Stücke mit einer Idee, die wiederkehrt, keine Lieder mit Worten.</p>",
+        "<p>Mixen ist eine erste Version mit zwei Decks. Bewege den Regler selbst oder lass es von selbst mixen: Ein komponiertes Stück darf ausklingen, Ambient-Stücke gleiten ineinander, wenn ihre Tonarten passen. Es gibt 111 Aufnahmen statt 73, darunter Gesualdos „Moro, lasso“, mehr aus Japan, Indien und Java und eine erste mit der Kora. Noch hat kein Mensch alle neuen durchgehört; jede wurde gemessen, Applaus und Stille wurden weggeschnitten. Die Gefühle gibt es auch in <a href=\"de/library.html\">der Bibliothek</a>, für Geschichten, Filme und Bilder.</p>"
+      ]
+    },
+    "es": {
+      "title": "La Sala de escucha es una aplicación: di lo que sientes y escúchalo",
+      "body": [
+        "<p>La música tiene ahora su propia ventana. Escribe «algo melancólico para una noche de lluvia», o pulsa uno de los diez sentimientos, y se arma un set y empieza. Guárdalo, cámbialo, envíalo como enlace. Cada compositor, intérprete y pieza tiene su propia vista, y muestra lo que le es cercano. En el escritorio de <span data-os></span> es un programa como cualquier otro: se abre sin red, guarda lo que ha sonado y responde a las teclas multimedia. En un navegador es <a href=\"es/music.html\">la misma aplicación</a>.</p>",
+        "<p>Mientras suena algo, escribe «añade un beat drum and bass, con eco», y lo tiene, con un bajo en la tonalidad de la pieza. Hay nueve beats; más lento, más rápido, distorsionado, eco y espacio funcionan igual. O toca tú la batería: ocho letras de tu teclado son ocho tambores, y lo que tocas da vueltas a tiempo.</p>",
+        "<p>Crear es música nueva: nombra un sentimiento y en menos de un minuto hay una pieza que antes no existía. Se escribe en tu propio ordenador con reglas y azar, sin modelo de IA, y es tuya. Es una primera versión: piezas pequeñas con una idea que vuelve, no canciones con letra.</p>",
+        "<p>Mezclar es una primera versión con dos platos. Mueve tú el control o deja que mezcle solo: una pieza compuesta se deja terminar, las piezas ambient se funden cuando sus tonalidades concuerdan. Hay 111 grabaciones en lugar de 73, entre ellas «Moro, lasso» de Gesualdo, más de Japón, la India y Java, y una primera con la kora. Nadie ha escuchado aún todas las nuevas de principio a fin; cada una se midió, y se cortaron los aplausos y los silencios. Los sentimientos están también en <a href=\"es/library.html\">la biblioteca</a>, para historias, películas e imágenes.</p>"
+      ]
+    },
+    "fr": {
+      "title": "La Salle d’écoute est une application : dites ce que vous ressentez, et entendez-le",
+      "body": [
+        "<p>La musique a maintenant sa propre fenêtre. Écrivez « quelque chose de mélancolique pour une nuit de pluie », ou touchez l’un des dix sentiments, et un set se compose et commence. Gardez-le, changez-le, envoyez-le par un lien. Chaque compositeur, interprète et morceau a sa propre vue, qui montre ce qui lui est proche. Sur le bureau de <span data-os></span>, c’est un programme comme un autre : il s’ouvre sans réseau, garde ce qu’il a joué et répond aux touches multimédia. Dans un navigateur, c’est <a href=\"fr/music.html\">la même application</a>.</p>",
+        "<p>Pendant qu’un morceau joue, écrivez « ajoute un beat drum and bass, avec écho », et il l’a, avec une basse dans sa propre tonalité. Il y a neuf beats ; plus lent, plus rapide, saturé, écho et espace marchent de la même façon. Ou jouez la batterie vous-même : huit lettres de votre clavier sont huit percussions, et ce que vous jouez tourne en mesure.</p>",
+        "<p>Créer, c’est de la musique nouvelle : nommez un sentiment, et en moins d’une minute existe un morceau qui n’existait pas. Il est écrit sur votre propre ordinateur par des règles et du hasard, sans modèle d’IA, et il est à vous. C’est une première version : de petites pièces avec une idée qui revient, pas de chansons avec des paroles.</p>",
+        "<p>Mixer est une première version à deux platines. Déplacez vous-même le curseur, ou laissez mixer : une œuvre composée va jusqu’à sa fin, les morceaux ambient glissent l’un dans l’autre quand leurs tonalités s’accordent. Il y a 111 enregistrements au lieu de 73, dont « Moro, lasso » de Gesualdo, davantage du Japon, d’Inde et de Java, et un premier à la kora. Personne n’a encore écouté tous les nouveaux en entier ; chacun a été mesuré, les applaudissements et les silences ont été coupés. Les sentiments sont aussi dans <a href=\"fr/library.html\">la bibliothèque</a>, pour les histoires, les films et les images.</p>"
+      ]
+    },
+    "pt-BR": {
+      "title": "A Sala de escuta é um aplicativo: diga o que sente e ouça",
+      "body": [
+        "<p>A música agora tem a própria janela. Escreva “algo melancólico para uma noite de chuva”, ou aperte um dos dez sentimentos, e um set é montado e começa. Guarde, mude, envie como link. Cada compositor, intérprete e peça tem a própria vista, que mostra o que lhe é próximo. Na área de trabalho do <span data-os></span> é um programa como qualquer outro: abre sem rede, guarda o que já tocou e responde às teclas de mídia. No navegador é <a href=\"pt-BR/music.html\">o mesmo aplicativo</a>.</p>",
+        "<p>Enquanto algo toca, escreva “adicione um beat drum and bass, com eco”, e a peça ganha um, com um baixo no próprio tom. São nove beats; mais lento, mais rápido, distorcido, eco e espaço funcionam do mesmo jeito. Ou toque a bateria você mesmo: oito letras do seu teclado são oito tambores, e o que você toca fica girando no tempo.</p>",
+        "<p>Criar é música nova: diga um sentimento e em menos de um minuto existe uma peça que não existia. Ela é escrita no seu próprio computador com regras e acaso, sem modelo de IA, e é sua. É uma primeira versão: peças pequenas com uma ideia que volta, não canções com letra.</p>",
+        "<p>Mixar é uma primeira versão com dois decks. Mova o controle você mesmo ou deixe mixar: uma peça composta vai até o fim, peças ambient se fundem quando os tons combinam. São 111 gravações em vez de 73, entre elas “Moro, lasso”, de Gesualdo, mais do Japão, da Índia e de Java, e uma primeira com a corá. Ninguém ouviu ainda todas as novas até o fim; cada uma foi medida, e aplausos e silêncios foram cortados. Os sentimentos também estão na <a href=\"pt-BR/library.html\">biblioteca</a>, para histórias, filmes e imagens.</p>"
+      ]
+    }
+  }
+}

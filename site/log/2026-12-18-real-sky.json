@@ -1,0 +1,42 @@
+{
+  "id": "real-sky",
+  "at": "2026-12-18T12:00:00Z",
+  "works": true,
+  "words": {
+    "en": {
+      "title": "The real sky",
+      "body": [
+        "<p>The sky above every page of this site is now the one over you: all 9,096 stars of the Yale Bright Star Catalogue, to about magnitude 6.5, each in its own colour and as bright as the eye sees it; the line figures of all 88 constellations and the Pleiades; and Mercury, Venus, Mars, Jupiter and Saturn where they stand tonight. Your place is guessed from your time zone; for real weather, only a cell about eleven kilometres wide leaves your browser (<a href=\"privacy.html#reading\">Privacy</a>).</p>",
+        "<p>Before every change it is compared with PyEphem, for 24 moments from 2020 to 2032 at five places. Mean and worst error, in degrees: the Sun 0.004 and 0.007, the Moon 0.029 and 0.085, the planets 0.011 and 0.029 at most, the stars 0.006 and 0.017. The Moon is half a degree wide. The desktop wallpaper in version 0.1 is simpler: 66 bright stars, no planets. How it is computed: <a href=\"sky.html\">The sky</a>.</p>"
+      ]
+    },
+    "de": {
+      "title": "Der echte Himmel",
+      "body": [
+        "<p>Der Himmel über jeder Seite dieser Website ist jetzt der über dir: alle 9096 Sterne des Yale Bright Star Catalogue, bis etwa zur Grössenklasse 6,5, jeder in seiner eigenen Farbe und so hell, wie das Auge ihn sieht; die Linienfiguren aller 88 Sternbilder und die Plejaden; und Merkur, Venus, Mars, Jupiter und Saturn dort, wo sie heute Nacht stehen. Dein Ort wird aus deiner Zeitzone geschätzt; für echtes Wetter verlässt nur eine Zelle von etwa elf Kilometern Breite deinen Browser (<a href=\"de/privacy.html#reading\">Datenschutz</a>).</p>",
+        "<p>Vor jeder Änderung wird er mit PyEphem verglichen, für 24 Zeitpunkte von 2020 bis 2032 an fünf Orten. Mittlerer und grösster Fehler, in Grad: die Sonne 0,004 und 0,007, der Mond 0,029 und 0,085, die Planeten höchstens 0,011 und 0,029, die Sterne 0,006 und 0,017. Der Mond ist ein halbes Grad breit. Das Desktop-Hintergrundbild in Version 0.1 ist einfacher: 66 helle Sterne, keine Planeten. Wie er berechnet wird: <a href=\"de/sky.html\">Der Himmel</a>.</p>"
+      ]
+    },
+    "es": {
+      "title": "El cielo real",
+      "body": [
+        "<p>El cielo sobre cada página de este sitio es ahora el que está sobre ti: las 9096 estrellas del Yale Bright Star Catalogue, hasta una magnitud de unos 6,5, cada una con su propio color y tan brillante como la ve el ojo; las figuras lineales de las 88 constelaciones y las Pléyades; y Mercurio, Venus, Marte, Júpiter y Saturno donde están esta noche. Tu lugar se deduce de tu zona horaria; para el tiempo real, solo una celda de unos once kilómetros de ancho sale de tu navegador (<a href=\"es/privacy.html#reading\">Privacidad</a>).</p>",
+        "<p>Antes de cada cambio se compara con PyEphem, en 24 momentos de 2020 a 2032 en cinco lugares. Error medio y máximo, en grados: el Sol, 0,004 y 0,007; la Luna, 0,029 y 0,085; los planetas, 0,011 y 0,029 como mucho; las estrellas, 0,006 y 0,017. La Luna mide medio grado de ancho. El fondo de pantalla del escritorio en la versión 0.1 es más sencillo: 66 estrellas brillantes, sin planetas. Cómo se calcula: <a href=\"es/sky.html\">El cielo</a>.</p>"
+      ]
+    },
+    "fr": {
+      "title": "Le vrai ciel",
+      "body": [
+        "<p>Le ciel au-dessus de chaque page de ce site est désormais celui qui est au-dessus de vous : les 9 096 étoiles du Yale Bright Star Catalogue, jusqu'à la magnitude 6,5 environ, chacune dans sa couleur et aussi brillante que l'œil la voit ; les figures des 88 constellations et les Pléiades ; et Mercure, Vénus, Mars, Jupiter et Saturne là où elles se trouvent ce soir. Votre lieu est déduit de votre fuseau horaire ; pour la vraie météo, seule une maille d'environ onze kilomètres de large quitte votre navigateur (<a href=\"fr/privacy.html#reading\">Confidentialité</a>).</p>",
+        "<p>Avant chaque modification, il est comparé à PyEphem, pour 24 instants de 2020 à 2032 en cinq lieux. Erreur moyenne et erreur maximale, en degrés : le Soleil 0,004 et 0,007, la Lune 0,029 et 0,085, les planètes 0,011 et 0,029 au plus, les étoiles 0,006 et 0,017. La Lune fait un demi-degré de large. Le fond d'écran du bureau de la version 0.1 est plus simple : 66 étoiles brillantes, pas de planètes. Comment il est calculé : <a href=\"fr/sky.html\">Le ciel</a>.</p>"
+      ]
+    },
+    "pt-BR": {
+      "title": "O céu real",
+      "body": [
+        "<p>O céu acima de cada página deste site agora é o que está sobre você: todas as 9.096 estrelas do Yale Bright Star Catalogue, até cerca da magnitude 6,5, cada uma com a sua cor e tão brilhante quanto o olho a vê; as figuras de linhas de todas as 88 constelações e as Plêiades; e Mercúrio, Vênus, Marte, Júpiter e Saturno onde estão hoje à noite. O seu lugar é estimado a partir do seu fuso horário; para o tempo real, só uma célula de cerca de onze quilômetros de largura sai do seu navegador (<a href=\"pt-BR/privacy.html#reading\">Privacidade</a>).</p>",
+        "<p>Antes de cada mudança, ele é comparado com o PyEphem, em 24 momentos de 2020 a 2032 e em cinco lugares. Erro médio e máximo, em graus: o Sol 0,004 e 0,007, a Lua 0,029 e 0,085, os planetas no máximo 0,011 e 0,029, as estrelas 0,006 e 0,017. A Lua tem meio grau de largura. O papel de parede da área de trabalho na versão 0.1 é mais simples: 66 estrelas brilhantes, sem planetas. Como é calculado: <a href=\"pt-BR/sky.html\">O céu</a>.</p>"
+      ]
+    }
+  }
+}

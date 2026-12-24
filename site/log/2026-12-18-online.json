@@ -1,0 +1,37 @@
+{
+  "id": "online",
+  "at": "2026-12-18T12:00:00Z",
+  "works": false,
+  "words": {
+    "en": {
+      "title": "The site is online",
+      "body": [
+        "<p>What <span data-os></span> is, what works today and what is only planned, each with its status word, and nothing claimed without a way to check it. Plain HTML, CSS and JavaScript, no trackers and no cookies; the fonts, pictures and music are served from here. The code is public: <a href=\"https://github.com/bitbaum/tlonix\">bitbaum/tlonix</a>.</p>"
+      ]
+    },
+    "de": {
+      "title": "Die Website ist online",
+      "body": [
+        "<p>Was <span data-os></span> ist, was heute funktioniert und was nur geplant ist, jedes mit seinem Statuswort, und nichts behauptet ohne einen Weg, es zu prüfen. Schlichtes HTML, CSS und JavaScript, keine Tracker und keine Cookies; die Schriften, Bilder und Musik werden von hier ausgeliefert. Der Code ist öffentlich: <a href=\"https://github.com/bitbaum/tlonix\">bitbaum/tlonix</a>.</p>"
+      ]
+    },
+    "es": {
+      "title": "El sitio está en línea",
+      "body": [
+        "<p>Qué es <span data-os></span>, qué funciona hoy y qué solo está planeado, cada cosa con su palabra de estado, y nada afirmado sin una forma de comprobarlo. HTML, CSS y JavaScript sin más, sin rastreadores y sin cookies; las fuentes, las imágenes y la música se sirven desde aquí. El código es público: <a href=\"https://github.com/bitbaum/tlonix\">bitbaum/tlonix</a>.</p>"
+      ]
+    },
+    "fr": {
+      "title": "Le site est en ligne",
+      "body": [
+        "<p>Ce qu'est <span data-os></span>, ce qui fonctionne aujourd'hui et ce qui n'est que prévu, chacun avec son mot d'état, et rien d'affirmé sans moyen de le vérifier. Du HTML, du CSS et du JavaScript simples, aucun traceur et aucun cookie ; les polices, les images et la musique sont servies d'ici. Le code est public : <a href=\"https://github.com/bitbaum/tlonix\">bitbaum/tlonix</a>.</p>"
+      ]
+    },
+    "pt-BR": {
+      "title": "O site está no ar",
+      "body": [
+        "<p>O que o <span data-os></span> é, o que funciona hoje e o que está só planejado, cada um com a sua palavra de situação, e nada afirmado sem um jeito de conferir. HTML, CSS e JavaScript puros, sem rastreadores e sem cookies; as fontes, as imagens e a música são servidas daqui. O código é público: <a href=\"https://github.com/bitbaum/tlonix\">bitbaum/tlonix</a>.</p>"
+      ]
+    }
+  }
+}

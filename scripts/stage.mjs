@@ -23,6 +23,7 @@ import {
 import { createHash } from "node:crypto";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { LOG_PAGES, logFeed, logPage, readEntries } from "./lib/log.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const SITE = join(ROOT, "site");
@@ -56,9 +57,17 @@ for (const taken of [
 rmSync(PUBLIC, { recursive: true, force: true });
 cpSync(SITE, PUBLIC, {
   recursive: true,
-  // No dotfiles: nothing hidden in site/ is meant to be served.
-  filter: (src) => !src.split(/[\\/]/).pop().startsWith("."),
+  // No dotfiles: nothing hidden in site/ is meant to be served. And not the
+  // log's entries: the pages below are made of them.
+  filter: (src) => !src.split(/[\\/]/).pop().startsWith(".") && src !== join(SITE, "log"),
 });
+const entries = readEntries(SITE);
+for (const page of LOG_PAGES)
+  writeFileSync(join(PUBLIC, page), logPage(page, readFileSync(join(SITE, page), "utf8"), entries));
+writeFileSync(
+  join(PUBLIC, "log.xml"),
+  logFeed(readFileSync(join(SITE, "log.xml"), "utf8"), entries),
+);
 mkdirSync(join(PUBLIC, "ask"), { recursive: true });
 cpSync(join(ROOT, "client", "ask-loader.js"), join(PUBLIC, "ask", "loader.js"));
 // The account loader is not a file in public/: app/account/loader.js/route.ts serves

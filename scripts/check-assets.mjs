@@ -5,6 +5,7 @@
 import { readFileSync, existsSync, readdirSync, statSync } from "node:fs";
 import { join, resolve, dirname, relative, extname } from "node:path";
 import { fileURLToPath } from "node:url";
+import { logPage, readEntries } from "./lib/log.mjs";
 
 // The website lives in site/.
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "site");
@@ -22,13 +23,17 @@ const files = [];
   }
 })(ROOT);
 
+// The log's pages as they are served: with their entries (site/log/).
+const entries = readEntries(ROOT);
+const page = (f) => logPage(relative(ROOT, f).split("\\").join("/"), readFileSync(f, "utf8"), entries);
+
 const problems = [];
 const rel = (p) => relative(ROOT, p);
 const external = (u) => /^(?:[a-z][a-z0-9+.-]*:|\/\/)/i.test(u);
 const ids = new Map(); // page -> Set of ids, including ids that scripts write into every page
 const scriptIds = new Set();
 for (const f of files.filter((f) => f.endsWith(".js"))) for (const m of readFileSync(f, "utf8").matchAll(/\bid="([^"$]+)"/g)) scriptIds.add(m[1]);
-for (const f of files.filter((f) => f.endsWith(".html"))) ids.set(rel(f), new Set([...readFileSync(f, "utf8").matchAll(/\bid="([^"]+)"/g)].map((m) => m[1])));
+for (const f of files.filter((f) => f.endsWith(".html"))) ids.set(rel(f), new Set([...page(f).matchAll(/\bid="([^"]+)"/g)].map((m) => m[1])));
 
 function check(from, url, base) {
   if (!url || external(url) || url.startsWith("data:") || url.startsWith("%23") || url.includes("${") || url.includes("<")) return;
@@ -45,7 +50,7 @@ function check(from, url, base) {
 }
 
 for (const f of files) {
-  const text = readFileSync(f, "utf8");
+  const text = page(f);
   const ext = extname(f);
   if (ext === ".html") {
     const noComments = text.replace(/<!--[\s\S]*?-->/g, "");

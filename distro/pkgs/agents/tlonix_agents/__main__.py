@@ -7,7 +7,7 @@ import json
 import os
 import sys
 
-from . import account, ask, helpers, kept, look, mcp, setups, virgil
+from . import account, ask, helpers, kept, look, mcp, setups, virgil, webs
 
 
 def main(argv):
@@ -47,6 +47,8 @@ def main(argv):
         return agents(words, as_json, yes)
     if command in ("account", "setup"):
         return (account if command == "account" else setups).main(flags, words)
+    if command == "web":
+        return webs.main(as_json, words)
     if command == "code-before":  # (tlonix code, before it starts a helper)
         kept.before(words[0])
         return 0

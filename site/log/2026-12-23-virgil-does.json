@@ -1,0 +1,47 @@
+{
+  "id": "virgil-does",
+  "at": "2026-12-23T12:00:00Z",
+  "works": true,
+  "words": {
+    "en": {
+      "title": "Virgil does it, instead of explaining",
+      "body": [
+        "<p>Say “play some jazz” and a radio station starts; in our trial it took 1.3 seconds. Say “SoundCloud” and it opens in a window of its own and joins your apps. Neither asks an AI model. The stations come from Radio Browser, a free directory; one chosen song still needs a music service.</p>",
+        "<p>Your conversations with Virgil are kept, on your computer only, and you can open, rename or delete them. The chat names the model that answers, and you can change it there: Claude Haiku, Sonnet or Opus through your own Claude Code, or a key of your own from ten companies, which goes into your keyring.</p>",
+        "<p>Swipe down with three fingers and every window hides, on every screen; swipe down again and they come back. Swipe up to see the open windows. Both can be changed by hand, or by telling Virgil. And an update of ours is now a download of about 2 MB, not 204.</p>"
+      ]
+    },
+    "de": {
+      "title": "Virgil macht es, statt es zu erklären",
+      "body": [
+        "<p>Sag „play some jazz“, und ein Radiosender beginnt; in unserem Versuch nach 1,3 Sekunden. Sag „SoundCloud“, und es öffnet sich in einem eigenen Fenster und steht bei deinen Apps. Beides kommt ohne KI-Modell aus. Die Sender stammen von Radio Browser, einem freien Verzeichnis; für ein bestimmtes Lied braucht es weiterhin einen Musikdienst.</p>",
+        "<p>Deine Gespräche mit Virgil bleiben erhalten, nur auf deinem Computer, und du kannst sie öffnen, umbenennen oder löschen. Der Chat nennt das Modell, das antwortet, und dort lässt es sich wechseln: Claude Haiku, Sonnet oder Opus über dein eigenes Claude Code, oder ein eigener Schlüssel von zehn Firmen, der in deinem Schlüsselbund liegt.</p>",
+        "<p>Wische mit drei Fingern nach unten, und alle Fenster verschwinden, auf jedem Bildschirm; noch einmal, und sie sind zurück. Nach oben zeigt die offenen Fenster. Beides kannst du von Hand ändern oder Virgil sagen. Und ein Update von uns lädt jetzt etwa 2 MB, nicht mehr 204.</p>"
+      ]
+    },
+    "es": {
+      "title": "Virgil lo hace, en vez de explicarlo",
+      "body": [
+        "<p>Di «play some jazz» y empieza una emisora de radio; en nuestra prueba tardó 1,3 segundos. Di «SoundCloud» y se abre en su propia ventana y queda entre tus aplicaciones. Ninguna de las dos cosas usa un modelo de IA. Las emisoras vienen de Radio Browser, un directorio libre; para una canción concreta sigue haciendo falta un servicio de música.</p>",
+        "<p>Tus conversaciones con Virgil se guardan, solo en tu ordenador, y puedes abrirlas, renombrarlas o borrarlas. El chat dice qué modelo responde y ahí mismo puedes cambiarlo: Claude Haiku, Sonnet u Opus con tu propio Claude Code, o una clave tuya de diez empresas, que se guarda en tu llavero.</p>",
+        "<p>Desliza tres dedos hacia abajo y todas las ventanas se ocultan, en todas las pantallas; otra vez, y vuelven. Hacia arriba ves las ventanas abiertas. Puedes cambiar ambos gestos a mano o diciéndoselo a Virgil. Y una actualización nuestra descarga ahora unos 2 MB, no 204.</p>"
+      ]
+    },
+    "fr": {
+      "title": "Virgil le fait, au lieu d'expliquer",
+      "body": [
+        "<p>Dites « play some jazz » et une station de radio démarre ; lors de notre essai, en 1,3 seconde. Dites « SoundCloud » : il s'ouvre dans sa propre fenêtre et rejoint vos applications. Aucun des deux ne fait appel à un modèle d'IA. Les stations viennent de Radio Browser, un annuaire libre ; pour une chanson précise, il faut toujours un service de musique.</p>",
+        "<p>Vos conversations avec Virgil sont conservées, sur votre ordinateur seulement ; vous pouvez les ouvrir, les renommer ou les supprimer. Le chat nomme le modèle qui répond, et on le change au même endroit : Claude Haiku, Sonnet ou Opus par votre propre Claude Code, ou une clé à vous parmi dix entreprises, rangée dans votre trousseau.</p>",
+        "<p>Glissez trois doigts vers le bas et toutes les fenêtres se cachent, sur chaque écran ; recommencez et elles reviennent. Vers le haut, vous voyez les fenêtres ouvertes. Les deux gestes se changent à la main ou en le disant à Virgil. Et une mise à jour de notre part télécharge maintenant environ 2 Mo, au lieu de 204.</p>"
+      ]
+    },
+    "pt-BR": {
+      "title": "Virgil faz, em vez de explicar",
+      "body": [
+        "<p>Diga “play some jazz” e uma estação de rádio começa; no nosso teste levou 1,3 segundo. Diga “SoundCloud” e ele abre em uma janela própria e entra nos seus aplicativos. Nenhum dos dois usa um modelo de IA. As estações vêm do Radio Browser, um diretório livre; para uma música específica ainda é preciso um serviço de música.</p>",
+        "<p>Suas conversas com Virgil ficam guardadas, só no seu computador, e você pode abri-las, renomeá-las ou apagá-las. O chat diz qual modelo responde, e ali mesmo você pode trocá-lo: Claude Haiku, Sonnet ou Opus pelo seu próprio Claude Code, ou uma chave sua de dez empresas, que fica no seu chaveiro.</p>",
+        "<p>Deslize três dedos para baixo e todas as janelas se escondem, em todas as telas; de novo, e elas voltam. Para cima, você vê as janelas abertas. Os dois gestos podem ser mudados à mão ou dizendo ao Virgil. E uma atualização nossa agora baixa cerca de 2 MB, não 204.</p>"
+      ]
+    }
+  }
+}

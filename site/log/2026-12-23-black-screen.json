@@ -1,0 +1,47 @@
+{
+  "id": "black-screen",
+  "at": "2026-12-23T12:00:00Z",
+  "works": true,
+  "words": {
+    "en": {
+      "title": "A black screen after logging in, repaired",
+      "body": [
+        "<p>With the first versions of 23 December the desktop could stay black after the password. Our launcher asked for something that was not there yet, and the whole desktop fell over it. It depended on which part was quicker, so it could go well once and badly the next time. It is repaired, and the check that every version passes now fails if the desktop crashes even once.</p>",
+        "<p>If you see it: press Ctrl+Alt+Delete, log out and log in again. Your files were never touched. The update comes by itself.</p>",
+        "<p>And should Tlonix's desktop ever fail to start again, a plain one now starts in its place and says so. The screen does not stay black.</p>"
+      ]
+    },
+    "de": {
+      "title": "Schwarzer Bildschirm nach dem Anmelden, behoben",
+      "body": [
+        "<p>Mit den ersten Versionen vom 23. Dezember konnte der Bildschirm nach dem Passwort schwarz bleiben. Unser Starter fragte nach etwas, das noch nicht da war, und der ganze Schreibtisch stürzte darüber ab. Es hing davon ab, welcher Teil schneller war, also konnte es einmal gut gehen und das nächste Mal nicht. Es ist behoben, und die Prüfung, die jede Version bestehen muss, schlägt jetzt fehl, wenn der Schreibtisch auch nur einmal abstürzt.</p>",
+        "<p>Falls du es siehst: Drück Strg+Alt+Entf, melde dich ab und wieder an. Deine Dateien waren nie betroffen. Die Aktualisierung kommt von selbst.</p>",
+        "<p>Und sollte der Schreibtisch von Tlonix je wieder nicht starten, startet jetzt an seiner Stelle ein schlichter und sagt es. Der Bildschirm bleibt nicht schwarz.</p>"
+      ]
+    },
+    "es": {
+      "title": "Pantalla negra al iniciar sesión, reparada",
+      "body": [
+        "<p>Con las primeras versiones del 23 de diciembre, el escritorio podía quedarse en negro después de la contraseña. Nuestro lanzador pedía algo que todavía no estaba, y todo el escritorio se caía. Dependía de qué parte fuera más rápida, así que podía ir bien una vez y mal la siguiente. Está reparado, y la prueba que pasa cada versión ahora falla si el escritorio se cae aunque sea una vez.</p>",
+        "<p>Si lo ves: pulsa Ctrl+Alt+Supr, cierra la sesión y vuelve a entrar. Tus archivos nunca se vieron afectados. La actualización llega sola.</p>",
+        "<p>Y si el escritorio de Tlonix volviera a no arrancar, ahora arranca en su lugar uno sencillo, y lo dice. La pantalla no se queda en negro.</p>"
+      ]
+    },
+    "fr": {
+      "title": "Écran noir après la connexion, réparé",
+      "body": [
+        "<p>Avec les premières versions du 23 décembre, le bureau pouvait rester noir après le mot de passe. Notre lanceur demandait quelque chose qui n’était pas encore là, et tout le bureau tombait. Cela dépendait de la partie la plus rapide : une fois tout allait bien, la fois suivante non. C’est réparé, et le test que passe chaque version échoue maintenant si le bureau tombe ne serait-ce qu’une fois.</p>",
+        "<p>Si vous le voyez : appuyez sur Ctrl+Alt+Suppr, fermez la session et reconnectez-vous. Vos fichiers n’ont jamais été touchés. La mise à jour arrive toute seule.</p>",
+        "<p>Et si le bureau de Tlonix ne démarrait pas une autre fois, un bureau simple démarre maintenant à sa place, et le dit. L’écran ne reste pas noir.</p>"
+      ]
+    },
+    "pt-BR": {
+      "title": "Tela preta depois de entrar, consertada",
+      "body": [
+        "<p>Com as primeiras versões de 23 de dezembro, a área de trabalho podia ficar preta depois da senha. Nosso lançador pedia algo que ainda não estava lá, e a área de trabalho inteira caía. Dependia de qual parte era mais rápida, então podia dar certo uma vez e errado na seguinte. Está consertado, e o teste por que passa cada versão agora falha se a área de trabalho cair uma única vez.</p>",
+        "<p>Se você vir isso: aperte Ctrl+Alt+Del, saia e entre de novo. Seus arquivos nunca foram afetados. A atualização chega sozinha.</p>",
+        "<p>E, se a área de trabalho do Tlonix voltar a não iniciar, agora uma simples inicia no lugar dela, e avisa. A tela não fica preta.</p>"
+      ]
+    }
+  }
+}

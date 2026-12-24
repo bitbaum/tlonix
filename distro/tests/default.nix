@@ -1025,6 +1025,13 @@ in
     assert rebound.tlonix.keys.terminal == "Meta+Shift+T";
     assert unbound.tlonix.keys.music == null;
     assert plain.tlonix.desktop.settings.kwinrc.Desktops.Number == 4;
+    # Virgil's window is always dark, so its title bar is; without Virgil there is no rule.
+    assert
+      let
+        rules = plain.tlonix.desktop.settings.kwinrulesrc;
+      in
+      rules.${rules.General.rules}.wmclass == "tlonix-guide" && rules.${rules.General.rules}.decocolor == "TlonixNight";
+    assert !((eval { tlonix.guide.enable = false; }).tlonix.desktop.settings.kwinrulesrc or { } ? tlonix-virgil);
     # The same screenshot program in every language, or an installation without
     # the internet would have to build it; only what it reads first differs.
     assert german.tlonix.packages.screenshots == plain.tlonix.packages.screenshots;
@@ -1151,8 +1158,8 @@ in
         ) plain.systemd.user.timers
       )
     );
-    assert plain.environment.etc."tlonix/cli.conf".text == "flake=/etc/nixos\nconfiguration=tlonix\n";
-    assert moved.environment.etc."tlonix/cli.conf".text == "flake=/home/alice/nixos-config\nconfiguration=mine\n";
+    assert lib.hasPrefix "flake=/etc/nixos\nconfiguration=tlonix\nweb_window=/nix/store/" plain.environment.etc."tlonix/cli.conf".text;
+    assert lib.hasPrefix "flake=/home/alice/nixos-config\nconfiguration=mine\n" moved.environment.etc."tlonix/cli.conf".text;
     pkgs.runCommand "tlonix-cli-check"
       {
         nativeBuildInputs = [
@@ -1519,6 +1526,11 @@ in
         cp ${./account.py} account.py
         python3 -B account.py 2>&1 | tee $out
       '';
+
+  # Any website as an app (`tlonix web`), against a small site of the test's own.
+  webs = pkgs.runCommand "tlonix-webs-check" { CLI = packages.cli; } ''
+    ${lib.getExe pkgs.python3} -B ${./webs.py} 2>&1 | tee $out
+  '';
 
   # Tlonix in the terminal (distro/pkgs/shell), in a real interactive bash.
   shell =

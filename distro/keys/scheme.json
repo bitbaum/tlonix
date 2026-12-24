@@ -149,6 +149,17 @@
       "needsGuide": false,
       "only": "tlonix"
     },
+    "colour": {
+      "key": "Meta+Shift+C",
+      "does": "Pick a colour on the screen, and copy it",
+      "group": "Capture",
+      "desktop": "tlonix-colour",
+      "name": "Pick a colour",
+      "comment": "Click a point of the screen; its colour is copied, as #e8c07a",
+      "icon": "color-picker",
+      "needsGuide": false,
+      "only": "tlonix"
+    },
     "world": {
       "key": "Meta+Shift+W",
       "does": "Another World",

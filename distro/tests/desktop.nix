@@ -985,6 +985,15 @@
           press("ctrl-c")
           machine.succeed("grep -qx stopped /tmp/words-said")
 
+      with subtest("Meta+Shift+C and a click: the colour there is copied"):
+          machine.succeed("${asAlice "echo -n old | wl-copy >/dev/null 2>&1"}")
+          press("meta_l-shift-c")
+          # The bar's dark ground, and not its edge.
+          machine.succeed(f"(sleep 2; echo mouseto {500 / 1280:.4f} {772 / 800:.4f}; sleep 1; echo click left; sleep 1) | dotool >/dev/null 2>&1")
+          machine.wait_until_succeeds("${asAlice "wl-paste -n"} | grep -qxE '#[0-9a-f]{6}'", timeout=30)
+          colour = machine.succeed("${asAlice "wl-paste -n"}").strip()
+          assert max(int(colour[i : i + 2], 16) for i in (1, 3, 5)) < 90, f"the bar is dark, and this is {colour}"
+
       with subtest("the text in a picture is read, with the program started by its key and by D-Bus"):
           def read_words():
               machine.succeed("${asAlice "echo -n old | wl-copy >/dev/null 2>&1"}")

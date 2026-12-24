@@ -1,0 +1,47 @@
+{
+  "id": "steady",
+  "at": "2026-12-24T03:10:00Z",
+  "works": true,
+  "words": {
+    "en": {
+      "title": "The desktop answers, however busy the computer is",
+      "body": [
+        "<p>Our own laptop froze. Many programs worked at once, the desktop had to wait in the same queue as all of them, and only the power button helped. Now the desktop comes first, then programs, then updates being built in the background. If memory runs out, a program is closed and not the desktop, and Virgil tells you which one.</p>",
+        "<p>Tlonix also keeps notes about such moments: how long the desktop had to wait and what was busiest. They are written to the disk at once, so they are still there after the power button. “tlonix-steady report” shows them to the computer's administrators; Virgil shows them the last one under Settings, This computer. When the computer is back, Virgil says once what happened, in one sentence. The notes stay on your computer; only if you press “Look into it” do the cause and the busiest programs go to the model you chose.</p>",
+        "<p>This was tried in a virtual computer that was overloaded and then cut off, not yet in daily use.</p>"
+      ]
+    },
+    "de": {
+      "title": "Der Desktop antwortet, egal wie beschäftigt der Computer ist",
+      "body": [
+        "<p>Unser eigener Laptop ist eingefroren. Viele Programme arbeiteten gleichzeitig, der Desktop stand in derselben Schlange wie sie alle, und nur der Einschaltknopf half. Jetzt kommt zuerst der Desktop, dann die Programme, dann Updates, die im Hintergrund gebaut werden. Geht der Arbeitsspeicher aus, wird ein Programm geschlossen und nicht der Desktop, und Virgil sagt dir, welches.</p>",
+        "<p>Tlonix macht sich über solche Momente auch Notizen: wie lange der Desktop warten musste und was am meisten beschäftigt war. Sie werden sofort auf die Festplatte geschrieben und sind darum auch nach dem Einschaltknopf noch da. “tlonix-steady report” zeigt sie den Verwaltern des Computers; Virgil zeigt ihnen die letzte in den Einstellungen unter This computer. Ist der Computer wieder da, sagt Virgil einmal in einem Satz, was passiert ist. Die Notizen bleiben auf deinem Computer; nur wenn du “Look into it” drückst, gehen die Ursache und die am meisten beschäftigten Programme an das Modell, das du gewählt hast.</p>",
+        "<p>Geprüft ist das in einem virtuellen Computer, der überlastet und dann ausgeschaltet wurde, noch nicht im Alltag.</p>"
+      ]
+    },
+    "es": {
+      "title": "El escritorio responde, por muy ocupada que esté la computadora",
+      "body": [
+        "<p>Nuestra propia laptop se congeló. Muchos programas trabajaban a la vez, el escritorio esperaba en la misma fila que todos ellos, y solo ayudó el botón de encendido. Ahora primero va el escritorio, luego los programas y luego las actualizaciones que se preparan en segundo plano. Si se acaba la memoria, se cierra un programa y no el escritorio, y Virgil te dice cuál.</p>",
+        "<p>Tlonix también guarda notas de esos momentos: cuánto tuvo que esperar el escritorio y qué estaba más ocupado. Se escriben en el disco al instante, así que siguen ahí después del botón de encendido. “tlonix-steady report” las muestra a quienes administran la computadora; Virgil les muestra la última en los ajustes, bajo This computer. Cuando la computadora vuelve, Virgil dice una vez, en una frase, qué pasó. Las notas se quedan en tu computadora; solo si pulsas “Look into it”, la causa y los programas más ocupados van al modelo que elegiste.</p>",
+        "<p>Esto se probó en una computadora virtual sobrecargada y luego apagada de golpe, todavía no en el uso diario.</p>"
+      ]
+    },
+    "fr": {
+      "title": "Le bureau répond, même quand l'ordinateur est très occupé",
+      "body": [
+        "<p>Notre propre ordinateur portable s'est figé. Beaucoup de programmes travaillaient en même temps, le bureau attendait dans la même file qu'eux tous, et seul le bouton d'alimentation a aidé. Maintenant le bureau passe d'abord, puis les programmes, puis les mises à jour construites en arrière-plan. Si la mémoire vient à manquer, c'est un programme qui est fermé et non le bureau, et Virgil vous dit lequel.</p>",
+        "<p>Tlonix garde aussi des notes sur ces moments : combien de temps le bureau a dû attendre et ce qui était le plus occupé. Elles sont écrites aussitôt sur le disque, elles sont donc encore là après le bouton d'alimentation. “tlonix-steady report” les montre aux administrateurs de l'ordinateur ; Virgil leur montre la dernière dans les réglages, sous This computer. Quand l'ordinateur est revenu, Virgil dit une fois, en une phrase, ce qui s'est passé. Les notes restent sur votre ordinateur ; seulement si vous appuyez sur “Look into it”, la cause et les programmes les plus occupés vont au modèle que vous avez choisi.</p>",
+        "<p>Cela a été essayé dans un ordinateur virtuel surchargé puis coupé, pas encore au quotidien.</p>"
+      ]
+    },
+    "pt-BR": {
+      "title": "A área de trabalho responde, por mais ocupado que esteja o computador",
+      "body": [
+        "<p>O nosso próprio notebook travou. Muitos programas trabalhavam ao mesmo tempo, a área de trabalho esperava na mesma fila que todos eles, e só o botão de ligar ajudou. Agora a área de trabalho vem primeiro, depois os programas, depois as atualizações preparadas em segundo plano. Se a memória acabar, um programa é fechado, e não a área de trabalho, e o Virgil diz qual.</p>",
+        "<p>O Tlonix também guarda anotações desses momentos: quanto a área de trabalho teve que esperar e o que estava mais ocupado. Elas são gravadas no disco na hora, então ainda estão lá depois do botão de ligar. “tlonix-steady report” mostra as anotações a quem administra o computador; o Virgil mostra a última nas configurações, em This computer. Quando o computador volta, o Virgil diz uma vez, em uma frase, o que aconteceu. As anotações ficam no seu computador; só se você apertar “Look into it” a causa e os programas mais ocupados vão para o modelo que você escolheu.</p>",
+        "<p>Isso foi testado em um computador virtual sobrecarregado e depois desligado de repente, ainda não no dia a dia.</p>"
+      ]
+    }
+  }
+}

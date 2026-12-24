@@ -1,0 +1,47 @@
+{
+  "id": "terminal-ready",
+  "at": "2026-12-23T23:00:00Z",
+  "works": true,
+  "words": {
+    "en": {
+      "title": "The terminal, ready for building",
+      "body": [
+        "<p>Every terminal on Tlonix now starts with what a builder reaches for. Ctrl+R searches everything you ever typed. Alt+C goes to a folder below, and z to one you were in before, by a few letters. The prompt shows the folder, the branch and what is not saved. A project's own tools appear when you enter its folder.</p>",
+        "<p>One command starts your coding helper where you are: tlonix code. It takes Claude Code, Codex, OpenCode, Gemini, Aider or Goose, whichever you installed.</p>",
+        "<p>It adds and takes nothing away, and your own settings win. For a terminal with nothing added: tlonix shell plain.</p>"
+      ]
+    },
+    "de": {
+      "title": "Das Terminal, bereit zum Bauen",
+      "body": [
+        "<p>Jedes Terminal auf Tlonix beginnt jetzt mit dem, wonach man beim Bauen greift. Strg+R durchsucht alles, was du je getippt hast. Alt+C geht in einen Ordner darunter, und z in einen, in dem du schon warst, mit ein paar Buchstaben. Die Eingabezeile zeigt den Ordner, den Zweig und was nicht gesichert ist. Die eigenen Werkzeuge eines Projekts sind da, sobald du seinen Ordner betrittst.</p>",
+        "<p>Ein Befehl startet deinen Programmierhelfer dort, wo du bist: tlonix code. Er nimmt Claude Code, Codex, OpenCode, Gemini, Aider oder Goose, je nachdem, was du installiert hast.</p>",
+        "<p>Es kommt etwas dazu und nichts weg, und deine eigenen Einstellungen gelten. Für ein Terminal ohne alles: tlonix shell plain.</p>"
+      ]
+    },
+    "es": {
+      "title": "El terminal, listo para construir",
+      "body": [
+        "<p>Cada terminal de Tlonix empieza ahora con lo que se necesita para construir. Ctrl+R busca en todo lo que has escrito. Alt+C va a una carpeta de más abajo, y z a una en la que ya estuviste, con unas pocas letras. La línea de entrada muestra la carpeta, la rama y lo que no está guardado. Las herramientas propias de un proyecto aparecen al entrar en su carpeta.</p>",
+        "<p>Una orden abre tu ayudante de programación donde estás: tlonix code. Usa Claude Code, Codex, OpenCode, Gemini, Aider o Goose, el que tengas instalado.</p>",
+        "<p>Añade y no quita nada, y tus propios ajustes mandan. Para un terminal sin nada añadido: tlonix shell plain.</p>"
+      ]
+    },
+    "fr": {
+      "title": "Le terminal, prêt pour construire",
+      "body": [
+        "<p>Chaque terminal de Tlonix commence maintenant avec ce qu’il faut pour construire. Ctrl+R cherche dans tout ce que vous avez tapé. Alt+C va dans un dossier plus bas, et z dans un dossier où vous êtes déjà allé, en quelques lettres. L’invite montre le dossier, la branche et ce qui n’est pas enregistré. Les outils propres à un projet apparaissent quand vous entrez dans son dossier.</p>",
+        "<p>Une commande lance votre assistant de programmation là où vous êtes : tlonix code. Elle prend Claude Code, Codex, OpenCode, Gemini, Aider ou Goose, celui que vous avez installé.</p>",
+        "<p>Cela ajoute et n’enlève rien, et vos propres réglages l’emportent. Pour un terminal sans rien d’ajouté : tlonix shell plain.</p>"
+      ]
+    },
+    "pt-BR": {
+      "title": "O terminal, pronto para construir",
+      "body": [
+        "<p>Todo terminal do Tlonix agora começa com o que se usa para construir. Ctrl+R procura em tudo o que você já digitou. Alt+C vai para uma pasta abaixo, e z para uma em que você já esteve, com poucas letras. A linha de entrada mostra a pasta, o ramo e o que não foi salvo. As ferramentas próprias de um projeto aparecem quando você entra na pasta dele.</p>",
+        "<p>Um comando abre seu ajudante de programação onde você está: tlonix code. Ele usa Claude Code, Codex, OpenCode, Gemini, Aider ou Goose, o que você tiver instalado.</p>",
+        "<p>Ele acrescenta e não tira nada, e seus próprios ajustes valem. Para um terminal sem nada a mais: tlonix shell plain.</p>"
+      ]
+    }
+  }
+}

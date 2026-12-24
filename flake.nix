@@ -58,9 +58,11 @@
           default = sky;
         }
         # The image a computer is started from, and the installer on it.
-        # nix build .#iso
+        # nix build .#iso         as it is released
+        # nix build .#iso-quick   the same, packed fast, for the checks
         // lib.optionalAttrs (system == "x86_64-linux") {
           inherit (import ./distro/iso { inherit self nixpkgs system; }) iso installer;
+          iso-quick = (import ./distro/iso { inherit self nixpkgs system; }).isoQuick;
         }
       );
 

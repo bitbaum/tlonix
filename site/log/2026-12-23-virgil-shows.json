@@ -1,0 +1,52 @@
+{
+  "id": "virgil-shows",
+  "at": "2026-12-23T12:00:00Z",
+  "works": true,
+  "words": {
+    "en": {
+      "title": "Virgil shows you where, and Tlonix keeps itself current",
+      "body": [
+        "<p>Ask Virgil for a change and he makes it, then opens the place where you can change it by hand, with the settings that belong beside it. He knows 55 settings now, the touchpad's among them. Speaking to him used to crash his window. That is fixed: on our laptop he wrote down a recorded sentence word for word, in about 4.5 seconds.</p>",
+        "<p>The bar is on every screen, and its corner hides all windows. Each day has its own World; it no longer changes when the pointer rests on the emblem, only when you click. The desktop can also be laid out like a Mac or like Windows. That is a first version: the bars are where you expect them, the menus and shortcuts are not there yet.</p>",
+        "<p><span data-os></span> now looks for updates every hour, builds them in the background and uses them from the next start, or at once if you say so. A new version of ours goes out only after its desktop has passed its tests in a virtual machine, and earlier ones stay in the boot menu. To see what it did: <code>journalctl -u tlonix-update</code>. To switch it off: <code>tlonix.updates.enable = false</code>.</p>",
+        "<p>The image is one download now, 4.6 GB, instead of three parts. It is still the preview of 20 December, made before the changes above; a new one is not out yet. <a href=\"install.html\">Install</a>.</p>"
+      ]
+    },
+    "de": {
+      "title": "Virgil zeigt dir, wo, und Tlonix hält sich selbst aktuell",
+      "body": [
+        "<p>Bitte Virgil um eine Änderung, und er macht sie und öffnet dann die Stelle, an der du sie von Hand ändern kannst, mit den Einstellungen, die dazugehören. Er kennt jetzt 55 Einstellungen, auch die des Touchpads. Wer mit ihm sprach, brachte bisher sein Fenster zum Absturz. Das ist behoben: Auf unserem Laptop schrieb er einen aufgenommenen Satz Wort für Wort mit, in etwa 4,5 Sekunden.</p>",
+        "<p>Die Leiste ist auf jedem Bildschirm, und ihre Ecke blendet alle Fenster aus. Jeder Tag hat seine eigene World; sie wechselt nicht mehr, wenn der Zeiger auf dem Emblem ruht, nur noch, wenn du klickst. Der Desktop lässt sich auch wie ein Mac oder wie Windows anordnen. Das ist eine erste Version: Die Leisten sind dort, wo du sie erwartest, die Menüs und Tastenkürzel fehlen noch.</p>",
+        "<p><span data-os></span> sucht jetzt jede Stunde nach Updates, baut sie im Hintergrund und nutzt sie ab dem nächsten Start, oder sofort, wenn du es sagst. Eine neue Version von uns geht erst hinaus, wenn ihr Desktop seine Tests in einer virtuellen Maschine bestanden hat, und frühere bleiben im Startmenü. Um zu sehen, was geschah: <code>journalctl -u tlonix-update</code>. Zum Abschalten: <code>tlonix.updates.enable = false</code>.</p>",
+        "<p>Das Image ist jetzt ein einziger Download, 4,6 GB, statt drei Teile. Es ist noch die Vorschau vom 20. Dezember, vor den Änderungen oben gebaut; ein neues ist noch nicht erschienen. <a href=\"de/install.html\">Installieren</a>.</p>"
+      ]
+    },
+    "es": {
+      "title": "Virgil te muestra dónde, y Tlonix se mantiene al día solo",
+      "body": [
+        "<p>Pídele un cambio a Virgil y lo hace; después abre el lugar donde puedes cambiarlo a mano, con los ajustes que van al lado. Ahora conoce 55 ajustes, entre ellos los del panel táctil. Hablarle hacía que su ventana se cerrara de golpe. Está corregido: en nuestro portátil escribió una frase grabada palabra por palabra, en unos 4,5 segundos.</p>",
+        "<p>La barra está en todas las pantallas, y su esquina oculta todas las ventanas. Cada día tiene su propio World; ya no cambia cuando el puntero descansa sobre el emblema, solo cuando haces clic. El escritorio también puede disponerse como un Mac o como Windows. Es una primera versión: las barras están donde las esperas, los menús y los atajos todavía no.</p>",
+        "<p><span data-os></span> busca ahora actualizaciones cada hora, las construye en segundo plano y las usa desde el próximo arranque, o al momento si lo dices. Una versión nueva nuestra solo sale después de que su escritorio haya pasado sus pruebas en una máquina virtual, y las anteriores quedan en el menú de arranque. Para ver lo que hizo: <code>journalctl -u tlonix-update</code>. Para apagarlo: <code>tlonix.updates.enable = false</code>.</p>",
+        "<p>La imagen es ahora una sola descarga, 4,6 GB, en lugar de tres partes. Sigue siendo la versión preliminar del 20 de diciembre, hecha antes de los cambios de arriba; todavía no hay una nueva. <a href=\"es/install.html\">Instalar</a>.</p>"
+      ]
+    },
+    "fr": {
+      "title": "Virgil vous montre où, et Tlonix se tient à jour tout seul",
+      "body": [
+        "<p>Demandez un changement à Virgil : il le fait, puis ouvre l'endroit où vous pouvez le modifier à la main, avec les réglages qui vont avec. Il connaît maintenant 55 réglages, dont ceux du pavé tactile. Lui parler faisait planter sa fenêtre. C'est corrigé : sur notre portable, il a noté une phrase enregistrée mot pour mot, en 4,5 secondes environ.</p>",
+        "<p>La barre est sur chaque écran, et son coin masque toutes les fenêtres. Chaque jour a son propre World ; il ne change plus quand le pointeur se pose sur l'emblème, seulement quand vous cliquez. Le bureau peut aussi être disposé comme un Mac ou comme Windows. C'est une première version : les barres sont là où vous les attendez, les menus et les raccourcis n'y sont pas encore.</p>",
+        "<p><span data-os></span> cherche maintenant des mises à jour toutes les heures, les construit en arrière-plan et les utilise au prochain démarrage, ou tout de suite si vous le dites. Une nouvelle version de notre part ne sort qu’après que son bureau a passé ses tests dans une machine virtuelle, et les précédentes restent dans le menu de démarrage. Pour voir ce qu’il a fait : <code>journalctl -u tlonix-update</code>. Pour le couper : <code>tlonix.updates.enable = false</code>.</p>",
+        "<p>L'image est désormais un seul téléchargement, 4,6 Go, au lieu de trois parties. C'est encore la préversion du 20 décembre, faite avant les changements ci-dessus ; une nouvelle n'est pas encore sortie. <a href=\"fr/install.html\">Installer</a>.</p>"
+      ]
+    },
+    "pt-BR": {
+      "title": "Virgil mostra onde, e o Tlonix se mantém atualizado sozinho",
+      "body": [
+        "<p>Peça uma mudança ao Virgil e ele a faz; depois abre o lugar onde você pode mudá-la à mão, com as configurações que ficam ao lado. Ele agora conhece 55 configurações, entre elas as do touchpad. Falar com ele derrubava a janela. Isso está corrigido: no nosso laptop ele escreveu uma frase gravada palavra por palavra, em cerca de 4,5 segundos.</p>",
+        "<p>A barra está em todas as telas, e o canto dela esconde todas as janelas. Cada dia tem o seu próprio World; ele não muda mais quando o ponteiro descansa sobre o emblema, só quando você clica. A área de trabalho também pode ser organizada como um Mac ou como o Windows. É uma primeira versão: as barras estão onde você espera, os menus e atalhos ainda não.</p>",
+        "<p><span data-os></span> agora procura atualizações a cada hora, constrói em segundo plano e usa a partir da próxima inicialização, ou na hora se você disser. Uma versão nova nossa só sai depois que a área de trabalho passou nos testes em uma máquina virtual, e as anteriores ficam no menu de inicialização. Para ver o que ele fez: <code>journalctl -u tlonix-update</code>. Para desligar: <code>tlonix.updates.enable = false</code>.</p>",
+        "<p>A imagem agora é um único download, 4,6 GB, em vez de três partes. Ainda é a prévia de 20 de dezembro, feita antes das mudanças acima; uma nova ainda não saiu. <a href=\"pt-BR/install.html\">Instalar</a>.</p>"
+      ]
+    }
+  }
+}

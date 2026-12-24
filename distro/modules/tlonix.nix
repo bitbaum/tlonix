@@ -1019,7 +1019,9 @@ in
         environment.etc."tlonix/cli.conf".text = ''
           flake=${config.tlonix.updates.flake}
           configuration=${config.tlonix.updates.configuration}
-        '';
+        ''
+        # What `tlonix web` opens a website with, where no browser can do it.
+        + lib.optionalString cfg.guide.enable "web_window=${lib.getExe guide.shell}\n";
 
         # A computer its owner linked to their account says once an hour how it
         # is (`tlonix account`). Until then the file is not there and nothing is
@@ -1182,6 +1184,18 @@ in
           # buttons everybody looks for. Nothing on the left.
           kwinrc."org.kde.kdecoration2".ButtonsOnLeft = lib.mkDefault "";
           kwinrc."org.kde.kdecoration2".ButtonsOnRight = lib.mkDefault "IAX";
+          # Virgil's window is dark by day too, so its title bar is as well.
+          # (2: always. A person's own window rules, once there are any, are
+          # shown and kept in System Settings beside this one.)
+          kwinrulesrc.General.count = lib.mkIf cfg.guide.enable (lib.mkDefault 1);
+          kwinrulesrc.General.rules = lib.mkIf cfg.guide.enable (lib.mkDefault "tlonix-virgil");
+          kwinrulesrc.tlonix-virgil = lib.mkIf cfg.guide.enable {
+            Description = lib.mkDefault "Virgil: a dark title bar";
+            wmclass = lib.mkDefault "tlonix-guide";
+            wmclassmatch = lib.mkDefault 1;
+            decocolor = lib.mkDefault "TlonixNight";
+            decocolorrule = lib.mkDefault 2;
+          };
           # A screen plugged in later gets the sky and a bar at once (pkgs/look/screens).
           kwinrc.Plugins."com.tlonix.screensEnabled" = lib.mkDefault true;
           # Plasma takes its locked screen from its shell, so the shell is

@@ -131,6 +131,8 @@ Commands:
   programs      the programs in the menu, and what was added with Virgil
   keys          every key of this desktop, and what it does
   playing       what plays now
+  colour        pick a colour on the screen; it is copied, as #e8c07a
+  web           any website as an app, in a window of its own: add | list | remove
   virgil        open Virgil, the guide (also Meta+Space)
   ask           ask Virgil a question here; a pipe goes along with it
   explain       why the last command in this terminal failed
@@ -358,6 +360,32 @@ help_playing() {
 Usage: tlonix playing [--json]
 
 What plays now: the player, the title, and by whom. Nothing is changed.
+HELP
+}
+
+help_colour() {
+  cat <<'HELP'
+Usage: tlonix colour
+
+The pointer becomes a crosshair: click a point of the screen, and its colour is
+copied and printed, as #e8c07a. Esc, or the other button, picks nothing.
+The same as Meta+Shift+C.
+HELP
+}
+
+help_web() {
+  cat <<'HELP'
+Usage: tlonix web add ADDRESS [NAME]
+       tlonix web list [--json]
+       tlonix web remove NAME
+
+Any website as an app: in the menu, with its own picture, and in a window of
+its own. The site is asked once, for its name and its picture; after that only
+when you open it. "remove" takes the entry away; what the site keeps in the
+browser (that you are signed in) stays there.
+
+  tlonix web add mail.example.com
+  tlonix web add news.example.com/today "The news"
 HELP
 }
 
@@ -960,6 +988,25 @@ cmd_virgil() {
   tlonix-guide "${say[@]}"
 }
 
+# ── colour ──────────────────────────────────────────────────────────────────
+cmd_colour() {
+  local a answer number
+  for a in "$@"; do is_help "$a" && { help_colour; return 0; }; done
+  [ $# -eq 0 ] || die "colour takes nothing (see: tlonix colour --help)"
+  have busctl || die "this needs the desktop"
+  # KWin's own picker: it answers "(u) 4293443706", the colour as one number.
+  answer=$(busctl --user --timeout=300 call org.kde.KWin /ColorPicker org.kde.kwin.ColorPicker pick 2>/dev/null) || die "nothing was picked"
+  number=${answer##* }
+  [[ $number =~ ^[0-9]+$ ]] || die "nothing was picked"
+  answer=$(printf '#%06x' $((number & 0xffffff)))
+  echo "$answer"
+  if busctl --user call org.kde.klipper /klipper org.kde.klipper.klipper setClipboardContents s "$answer" >/dev/null 2>&1; then
+    [ -t 1 ] || notify "$answer" "This colour is copied." || true
+  else
+    echo "tlonix: the colour could not be copied" >&2
+  fi
+}
+
 # ── code ────────────────────────────────────────────────────────────────────
 # The helpers looked for, in this order: "command=package", from the list of
 # apps Virgil offers (guide/apps.json, need "coding helper").
@@ -1516,12 +1563,13 @@ main() {
     generations) cmd_generations "$@" ;;
     world | worlds) cmd_world "$@" ;;
     virgil | guide) cmd_virgil "$@" ;;
+    colour | color) cmd_colour "$@" ;;
     new) cmd_new "$@" ;;
     env) cmd_env "$@" ;;
     git) cmd_git "$@" ;;
     backup) cmd_backup "$@" ;;
     code) cmd_code "$@" ;;
-    settings | programs | keys | playing | ask | explain | agents | mcp | account | setup)
+    settings | programs | keys | playing | ask | explain | agents | mcp | account | setup | web)
       if is_help "${1:-}"; then "help_$command"; else agents "$command" "$@"; fi
       ;;
     shell) cmd_shell "$@" ;;
@@ -1540,12 +1588,13 @@ main() {
           generations) help_generations ;;
           world) help_world ;;
           virgil | guide) help_virgil ;;
+          colour | color) help_colour ;;
           new) help_new ;;
           env) help_env ;;
           git) help_git ;;
           backup) help_backup ;;
           code) help_code ;;
-          settings | programs | keys | playing | ask | explain | agents | mcp | account | setup) "help_$1" ;;
+          settings | programs | keys | playing | ask | explain | agents | mcp | account | setup | web) "help_$1" ;;
           shell) help_shell ;;
           doctor) help_doctor ;;
           help) help_help ;;
