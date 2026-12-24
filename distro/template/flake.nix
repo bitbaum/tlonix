@@ -53,6 +53,15 @@
             # is then yours to do.
             # tlonix.updates.enable = false;
 
+            # An NVIDIA card, with NVIDIA's own driver. It is not free
+            # software, and the first line allows that for it alone. The last
+            # is for cards since the GTX 16 and RTX 20 series; write false for
+            # an older one. The oldest need an older driver as well
+            # (hardware.nvidia.package).
+            # nixpkgs.config.allowUnfreePredicate = p: nixpkgs.lib.hasPrefix "nvidia" (nixpkgs.lib.getName p);
+            # services.xserver.videoDrivers = [ "nvidia" ];
+            # hardware.nvidia.open = true;
+
             # Keep your own desktop and take only the base.
             # tlonix.look.enable = false;
 
