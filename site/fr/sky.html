@@ -48,7 +48,7 @@
 <script src="js/sky.js" defer></script>
 </head>
 <body class="sky-page">
-<noscript><nav class="wrap noscript-nav" aria-label="Pages"><a href="fr/index.html">Overview</a> · <a href="fr/worlds.html">Worlds</a> · <a href="fr/music.html">Music</a> · <a href="fr/spiral.html">The spiral</a> · <a href="fr/start.html">Premiers pas</a> · <a href="fr/install.html">Install</a> · <a href="fr/apps.html">Apps &amp; switching</a> · <a href="fr/guide.html">Virgil, the guide</a> · <a href="fr/manual.html">Manual</a> · <a href="fr/hardware.html">Hardware</a> · <a href="fr/mission.html">Mission and roadmap</a> · <a href="fr/technology.html">How it works</a> · <a href="fr/sovereignty.html">Technologies of freedom</a> · <a href="fr/thesis.html">Where this is going</a> · <a href="fr/orbis.html">The Orbis</a> · <a href="fr/library.html">Library</a> · <a href="fr/whitepaper.html">White paper</a> · <a href="fr/contribute.html">Contribute</a> · <a href="fr/log.html">Log</a> · <a href="fr/glossary.html">Glossaire</a> · <a href="fr/privacy.html">Confidentialité</a></nav></noscript>
+<noscript><nav class="wrap noscript-nav" aria-label="Pages"><a href="fr/index.html">Vue d'ensemble</a> · <a href="fr/worlds.html">Mondes</a> · <a href="fr/music.html">Musique</a> · <a href="fr/spiral.html">La spirale</a> · <a href="fr/start.html">Premiers pas</a> · <a href="fr/install.html">Installation</a> · <a href="fr/apps.html">Applications et transition</a> · <a href="fr/guide.html">Virgil, le guide</a> · <a href="fr/manual.html">Manuel</a> · <a href="fr/hardware.html">Matériel</a> · <a href="fr/mission.html">Mission et feuille de route</a> · <a href="fr/technology.html">Comment ça marche</a> · <a href="fr/sovereignty.html">Technologies de la liberté</a> · <a href="fr/thesis.html">Où cela mène</a> · <a href="fr/orbis.html">L'Orbis</a> · <a href="fr/library.html">Bibliothèque</a> · <a href="fr/whitepaper.html">Livre blanc</a> · <a href="fr/contribute.html">Contribuer</a> · <a href="fr/log.html">Journal</a> · <a href="fr/glossary.html">Glossaire</a> · <a href="fr/privacy.html">Confidentialité</a></nav></noscript>
 
 <main id="main">
 
@@ -106,8 +106,8 @@
       <li><b>La Voie lactée à partir des coordonnées galactiques.</b><span>Tous les quelques pixels, la page calcule la latitude et la longitude galactiques, rend la bande plus brillante près du plan et vers le centre dans le Sagittaire, et ajoute du bruit pour ses nuées et ses poussières. Le grain de ses étoiles non résolues est illustratif : des points semés dans la bande, plus pâles que toute étoile réelle dessinée.</span></li>
       <li><b>La lumière de la page suit le Soleil.</b><span>Au-dessus de quatre degrés, c'est le jour ; jusqu'à douze degrés sous l'horizon, l'aube ou le crépuscule ; en dessous, la nuit. Les couleurs de ce site, et celles du bureau, changent au même moment.</span></li>
     </ol>
-    <p class="body reveal" data-gap="s">On the desktop, the same ephemeris runs in QML and a single fragment shader, at your screen's full resolution.</p>
-    <details class="how reveal"><summary>Comment ?</summary><div class="how-body"><p><code>astro.js</code> computes Sun and Moon parallax within 0.03° of PyEphem (checked in CI), reads your place from your time zone or <code>tlonix.sky.location</code>, and drives <code>Sky.qml</code> and <code>sky.frag</code> across eight painted Worlds. On weaker hardware, Calm and Still looks hold the shader still between sky updates. The <a href="fr/manual.html#sky">manual</a> shows how to render any moment from it.</p></div></details>
+    <p class="body reveal" data-gap="s">Sur le bureau, les mêmes éphémérides tournent en QML et dans un seul fragment shader, à la pleine résolution de votre écran.</p>
+    <details class="how reveal"><summary>Comment ?</summary><div class="how-body"><p><code>astro.js</code> calcule la parallaxe du Soleil et de la Lune à 0,03° près de PyEphem (vérifié en CI), lit votre lieu d'après votre fuseau horaire ou <code>tlonix.sky.location</code>, et pilote <code>Sky.qml</code> et <code>sky.frag</code> dans huit Mondes peints. Sur du matériel plus modeste, les apparences Calm et Still gardent le shader fixe entre les mises à jour du ciel. Le <a href="fr/manual.html#sky">manuel</a> montre comment en rendre n'importe quel instant.</p></div></details>
   </div>
 </section>
 
@@ -120,7 +120,7 @@
         <li><b>Rien pour les étoiles.</b> Le ciel est calculé dans votre navigateur ; aucune requête n'est faite pour lui.</li>
         <li><b>Pour la météo, une maille d'environ 11 km.</b> La page envoie la latitude et la longitude déduites, arrondies à une décimale, au propre serveur de ce site à <code>/api/weather</code>.</li>
         <li><b>C'est notre serveur qui interroge le service de prévisions, pas votre navigateur.</b> Il n'envoie que la maille arrondie à <a href="https://open-meteo.com/">Open-Meteo</a>, garde la réponse dix minutes pour toutes les personnes de cette maille, et ne journalise rien sur qui a demandé.</li>
-        <li><b>The desktop asks for itself.</b> The wallpaper calls Open-Meteo every fifteen minutes with coordinates rounded to one decimal (about 11 km); that is its only network request. Without a network it keeps its own clock and astronomy.</li>
+        <li><b>Le bureau demande pour lui-même.</b> Le fond d'écran interroge Open-Meteo toutes les quinze minutes avec des coordonnées arrondies à une décimale (environ 11 km) ; c'est sa seule requête réseau. Sans réseau, il garde sa propre horloge et sa propre astronomie.</li>
       </ul>
       <div class="reveal">
         <p class="body">Vous pouvez tout vérifier : ouvrez le panneau réseau de votre navigateur sur cette page. Vous y verrez les propres fichiers du site, un appel à <code>/api/weather</code>, et rien d'autre.</p>
@@ -131,9 +131,9 @@
 
 <section id="desktop" aria-labelledby="desktop-title" data-index="Bureau">
   <div class="wrap">
-    <div class="sh reveal"><span class="n">04</span><span class="t">On your desktop</span><span class="rule"></span><span class="st st-today">works today</span></div>
+    <div class="sh reveal"><span class="n">04</span><span class="t">Sur votre bureau</span><span class="rule"></span><span class="st st-today">fonctionne aujourd'hui</span></div>
     <h2 class="title reveal" id="desktop-title">Obtenir le ciel.</h2>
-    <p class="intro reveal">The desktop sky ships as a standalone wallpaper plugin for KDE Plasma 6, installable without the rest of <span data-os></span>.</p>
+    <p class="intro reveal">Le ciel du bureau est livré comme extension de fond d'écran autonome pour KDE Plasma 6, installable sans le reste de <span data-os></span>.</p>
     <div class="get-sky reveal" id="get-sky">
       <code class="check">nix run github:bitbaum/tlonix#install-sky</code>
     </div>
