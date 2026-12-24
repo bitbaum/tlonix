@@ -30,8 +30,8 @@ import { Thinking } from "../server/think.mjs";
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const out = join(root, "pictures");
 const [PART, PARTS] = (process.argv[2] || "1/1").split("/").map(Number);
-const PORT = 7718 + PART;
-const DEBUG = 9338 + PART;
+const PORT = Number(process.env.PICTURES_PORT) || 7718 + PART; // its own, to take several at once
+const DEBUG = PORT + 1620; // and its own browser
 const TOKEN = "pictures";
 const WIDTH = 720;
 const MAX = 648; // 72% of a 900 px screen, as the window program allows
@@ -479,6 +479,9 @@ const STATES = [
     has: "1 / 2",
     hasNot: "And since when?",
   },
+  // Another chat is read while he answers, and the answer is there on coming back.
+  { name: "40f-another-chat-meanwhile", app: true, set: { holdLive: 6000 }, do: [type("why is it slow?"), enter, pause(700), clickNamed("New chat"), pause(300), type("hello there"), enter], wait: 700, has: "Sends when the answer in your other chat is done", hasNot: "Reading the configuration" },
+  { name: "40g-back-to-the-answer", app: true, set: { holdLive: 4000 }, do: [type("how long does a pendulum take?"), enter, pause(700), clickNamed("New chat"), pause(300), click(".ck-history-open")], wait: 5000, has: "Four times as long" },
   { name: "40e-found-inside", app: true, do: [typeIn(".ck-history-search input", "tabs")], wait: 900, sees: ".ck-history", has: "Yesterday", hasNot: "Earlier" },
   { name: "40d-while-he-answers", app: true, set: { holdLive: 6000 }, do: [type("why is it slow?"), enter, pause(500), type("and what can I do about it?"), enter], wait: 700, has: "Sends when this answer is done" },
   { name: "39b-a-new-world", app: true, wait: 900, sees: ".g-desk img", has: "dusk, noon, night, snow", set: { draft: { id: "my-the-winter-light", name: "The winter light", png: WORLD } } },

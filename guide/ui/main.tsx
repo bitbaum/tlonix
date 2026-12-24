@@ -183,7 +183,7 @@ function App() {
   const [query, setQuery] = useState("");
   const [said, setSaid] = useState<Said | null>(null); // said in the launcher, or a file's "Ask Virgil", on its way here
   const box = useRef<ComposerHandle>(null);
-  const [waiting, setWaiting] = useState<{ id: string; text: string; attachments: Attachment[]; how: "typed" | "spoken" }[]>([]); // written while he answers
+  const [waiting, setWaiting] = useState<{ id: string; text: string; attachments: Attachment[]; on?: Asked; chat: string }[]>([]); // written while he answers
   const [card, setCard] = useState<Card>({ items: [], sentence: "" });
   const [recent, setRecent] = useState<Recent[]>([]);
   const [asks, setAsks] = useState<Record<string, Ask>>({}); // in the person's name, waiting for their yes
@@ -192,7 +192,9 @@ function App() {
   const [account, setAccount] = useState<AccountView | null>(null);
   const [proposals, setProposals] = useState<Record<string, Proposal>>({});
   const [messages, setMessages] = useState<ChatMessageData[]>([]);
-  const [live, setLive] = useState<{ text: string; steps: ThinkingStep[] } | null>(null);
+  // The answer being given, and in which conversation: it goes on there while
+  // another one is read.
+  const [running, setLive] = useState<{ chat: string; asked: string; text: string; steps: ThinkingStep[] } | null>(null);
   const [sending, setSending] = useState(false);
   const [speech, setSpeech] = useState<SpeechView | null>(null);
   const [listenKeys, setListenKeys] = useState("");
@@ -260,6 +262,15 @@ function App() {
   const moodHits = useMemo(() => (query.trim() ? (matchMoods(moods, query, { limit: 2 }) as { mood: Mood; score: number }[]) : []), [moods, query]);
   const place = mode === "app" && shownSetting ? places.find((p) => p.settings.includes(shownSetting)) : undefined;
   const typing = Boolean(query.trim());
+  const live = running?.chat === chatId.current ? running : null;
+  // The conversation he answers in, as it stood when another one was opened.
+  const busy = useRef<string | null>(null);
+  const thread = useRef(messages);
+  thread.current = messages;
+  const left = useRef<{ chat: string; messages: ChatMessageData[] } | null>(null);
+  const leave = useCallback(() => {
+    if (busy.current === chatId.current) left.current = { chat: chatId.current, messages: thread.current };
+  }, []);
   const talking = messages.length > 0 || live !== null;
   const app = mode === "app";
   // The app window shows one thing at a time: the conversation, or a page.
@@ -537,6 +548,7 @@ function App() {
       },
       shown() {
         if (hiddenAt.current && Date.now() - hiddenAt.current > FORGET_AFTER) {
+          leave();
           setMessages([]);
           chatId.current = newId("c");
           setAppChoices([]);
@@ -634,18 +646,14 @@ function App() {
     api("/api/welcome/dismiss", {}).catch(() => {});
   }, [fresh]);
 
-  const busy = useRef(false);
   // `where`: asked in other words, after this message (null: the first), or
   // this question again. Without it, at the end of the conversation.
   const ask = useCallback(async (text: string, attachments: Attachment[] = [], on?: Asked, where: { after?: string | null; again?: string } = {}) => {
-    // One answer at a time. The words are not lost: they stand in the line again.
-    if (busy.current) {
-      setNote("Still answering the last one. Stop it, or wait a moment.");
-      return void setQuery((q) => q || text);
-    }
-    busy.current = true;
+    // One answer at a time: the next question waits its turn, in sight. (What
+    // is plain never comes here: "brighter" is done while he still answers.)
+    if (busy.current) return setWaiting((w) => [...w, { id: newId("w"), text, attachments, on, chat: chatId.current }]);
+    const mine = (busy.current = chatId.current);
     askedFrom.current = on ? (on.area ?? "") : null;
-    const mine = chatId.current;
     setNote(null);
     const id = `${Date.now()}`;
     const t0 = Date.now();
@@ -659,7 +667,7 @@ function App() {
     setSending(true);
     setAside(Boolean(on));
     if (!on) setPanel(null);
-    setLive({ text: "", steps: [] });
+    setLive({ chat: mine, asked: text, text: "", steps: [] });
     let acc = "";
     const steps: ThinkingStep[] = [];
     const ctl = new AbortController();
@@ -673,16 +681,17 @@ function App() {
           if (ev === "done" && data.model) setModels((m) => (m ? { ...m, served: data.model } : m));
           if (ev === "text") {
             acc += data.text;
-            setLive({ text: acc, steps: [...steps] });
+            setLive({ chat: mine, asked: text, text: acc, steps: [...steps] });
           } else if (ev === "tool") {
             steps.push(stepFor(String(data.name || ""), data.input));
-            setLive({ text: acc, steps: [...steps] });
+            setLive({ chat: mine, asked: text, text: acc, steps: [...steps] });
           } else if (ev === "error") failed = data.message;
           else if (ev === "done" && !data.ok && !data.stopped) failed = data.error || "The model could not answer.";
           // The final words come from the service: the model's line, checked
           // against what was really changed, and the changes themselves.
           else if (ev === "done" && typeof data.text === "string" && data.text) {
             acc = data.text;
+            if (chatId.current !== mine) return;
             setOffered(data.offer === "localModel");
             // The apps the answer talks about, as choices under it.
             if (Array.isArray(data.apps)) setAppChoices(data.apps);
@@ -693,7 +702,8 @@ function App() {
     } catch (e) {
       if (!ctl.signal.aborted) failed = (e as Error).message;
     }
-    busy.current = false;
+    busy.current = null;
+    left.current = null;
     askedFrom.current = null;
     setLive(null);
     setSending(false);
@@ -763,8 +773,7 @@ function App() {
     stay();
   };
   const newChat = () => {
-    setWaiting([]);
-    if (sending) stop();
+    leave();
     chatId.current = newId("c");
     setMessages([]);
     setAppChoices([]);
@@ -780,7 +789,13 @@ function App() {
   };
   const openChat = async (id: string) => {
     if (id === chatId.current && talking) return toChat();
-    if (sending) return setNote("Still answering. Stop it, or wait a moment.");
+    leave();
+    if (left.current?.chat === id) {
+      chatId.current = id;
+      setAppChoices([]);
+      setMessages(left.current.messages);
+      return toChat();
+    }
     try {
       const { chat } = await api<{ chat: { messages: ChatMessageData[] } | null }>(`/api/chat?id=${encodeURIComponent(id)}`);
       if (!chat) throw new Error("That conversation is gone.");
@@ -794,6 +809,7 @@ function App() {
   };
   openTalk.current = async (id, apps) => {
     hiddenAt.current = 0; // the window coming up must not begin a new one over it
+    leave();
     if (id === chatId.current) chatId.current = ""; // read again: more was said since
     await openChat(id);
     setAppChoices(apps);
@@ -833,12 +849,6 @@ function App() {
     (text: string, attachments: Attachment[] = [], how: "typed" | "spoken" = "typed", aloud = false) => {
       const t = text.trim();
       if (!t && !attachments.length) return false;
-      // While he answers, the next thought waits its turn, in sight.
-      if (busy.current) {
-        setWaiting((w) => [...w, { id: newId("w"), text: t, attachments, how }]);
-        if (!aloud) setQuery("");
-        return;
-      }
       used();
       if (!aloud) setQuery(""); // said to the line: what stands half written here stays
       // A picture or a file goes to the model with the words, whatever they say.
@@ -873,11 +883,12 @@ function App() {
 
   // What was written while he answered goes out when he is done, one by one.
   useEffect(() => {
-    if (sending || busy.current || !waiting.length) return;
-    const [next, ...rest] = waiting;
-    setWaiting(rest);
-    onSend(next!.text, next!.attachments, next!.how, true);
-  }, [sending, waiting, onSend]);
+    if (sending || busy.current) return;
+    const next = waiting.find((w) => w.chat === chatId.current); // of another one: when it is open again
+    if (!next) return;
+    setWaiting((all) => all.filter((w) => w !== next));
+    ask(next.text, next.attachments, next.on);
+  }, [sending, waiting, messages, ask]);
 
   // Said in the launcher: the same as said here, once the settings are known.
   useEffect(() => {
@@ -1033,13 +1044,13 @@ function App() {
 
   const composer = (
     <>
-      {waiting.length ? (
+      {waiting.some((w) => w.chat === chatId.current) ? (
         <ul className="ck-app-queue" aria-label={CHAT_LABELS.queued}>
-          {waiting.map((w) => (
+          {waiting.filter((w) => w.chat === chatId.current).map((w) => (
             <li key={w.id}>
               <span className="ck-app-queue-text">
                 <span className="ck-truncate">{[w.text, ...w.attachments.map((a) => a.name)].filter(Boolean).join(" · ")}</span>
-                <small>{CHAT_LABELS.queued}</small>
+                <small>{sending && !live ? "Sends when the answer in your other chat is done" : CHAT_LABELS.queued}</small>
               </span>
               <button type="button" className="ck-icon-btn" onClick={() => setWaiting((all) => all.filter((x) => x.id !== w.id))} aria-label={CHAT_LABELS.unqueue(w.text)} title={CHAT_LABELS.unqueue(w.text)}>
                 ×
@@ -1055,7 +1066,7 @@ function App() {
       onSend={onSend}
       placeholder={panel === "settings" ? "Find a setting, or ask…" : page ? "Ask about this page, or anything…" : "Say what you want…"}
       ariaLabel="Say what you want"
-      sending={sending}
+      sending={sending && live !== null}
       onStop={stop}
       queue
       density="compact"
@@ -1089,16 +1100,18 @@ function App() {
   );
   const history = (slot?: ReactNode) => (
     <ChatHistory
-      conversations={chats.list}
+      conversations={running && !chats.list.some((c) => c.id === running.chat) ? [{ id: running.chat, title: running.asked || "New chat", updatedAt: new Date().toISOString() }, ...chats.list] : chats.list}
       state={chats.state}
       activeId={page ? null : chatId.current}
-      busyIds={sending ? new Set([chatId.current]) : NOBODY}
+      busyIds={running ? new Set([running.chat]) : NOBODY}
       search={searchChats}
       onOpen={openChat}
       onNew={newChat}
       onRename={(id, title) => changeChat("/api/chat/rename", { id, title })}
       onRemove={(id) => {
         if (id === chatId.current) newChat();
+        if (id === busy.current) stop();
+        setWaiting((all) => all.filter((w) => w.chat !== id));
         changeChat("/api/chat/remove", { id });
       }}
       onRetry={loadChats}
@@ -1126,19 +1139,19 @@ function App() {
   ) : null;
   /** An answer anew: this one, or the last. The first stays, as a version. */
   const retry = (answer?: ChatMessageData) => {
-    if (busy.current) return;
+    if (busy.current) return setNote("Still answering in your other chat. Stop it there, or wait a moment.");
     const upTo = answer ? messages.findIndex((m) => m.id === answer.id) : messages.length;
     const question = messages.slice(0, upTo).findLast((m) => m.role === "user");
     if (question) ask(question.content, carried.current.get(question.id), here.current, { again: question.id });
   };
   /** One of the person's own messages in other words; asked anew from there. */
   const edit = (message: ChatMessageData, text: string) => {
-    if (busy.current) return;
+    if (busy.current) return setNote("Still answering in your other chat. Stop it there, or wait a moment.");
     const at = messages.findIndex((m) => m.id === message.id);
     ask(text, carried.current.get(message.id), here.current, { after: messages[at - 1]?.id ?? null });
   };
   const showVersion = async (message: string) => {
-    if (busy.current) return;
+    if (busy.current) return setNote("Still answering in your other chat. Stop it there, or wait a moment.");
     const open = chatId.current;
     try {
       const { chat } = await api<{ chat: { messages: ChatMessageData[] } }>("/api/chat/version", { id: open, message });
@@ -1203,7 +1216,7 @@ function App() {
   );
   const changed = (
     <>
-            {undoable && !sending && messages.at(-1)?.id === undoable && !typing ? (
+            {undoable && !live && messages.at(-1)?.id === undoable && !typing ? (
               <p>
                 <button type="button" className="g-ghost small" onClick={() => void takeBack()}>
                   Undo
