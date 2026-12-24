@@ -11,6 +11,7 @@ type machine struct {
 	Cores    int    // of this computer
 	MemoryMB int    // of this computer
 	Image    string
+	Sound    string // how QEMU reaches the speakers; "" when there are none
 }
 
 const (
@@ -53,11 +54,12 @@ func (m machine) args() []string {
 		"-nic", "user,model=virtio-net-pci",
 	}
 	// Sound, the way this system has it; heard, not listened to.
-	sound := "dsound"
+	// (QEMU does not start at all when asked for sound where there is none.)
+	if m.Sound != "" {
+		a = append(a, "-audiodev", m.Sound+",id=sound", "-device", "ich9-intel-hda", "-device", "hda-output,audiodev=sound")
+	}
 	if m.Accel == "kvm" {
-		sound = "pa"
 		a = append(a, "-cpu", "host")
 	}
-	a = append(a, "-audiodev", sound+",id=sound", "-device", "ich9-intel-hda", "-device", "hda-output,audiodev=sound")
 	return a
 }

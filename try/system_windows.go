@@ -71,6 +71,14 @@ func elevated(program, args string) error {
 	return nil
 }
 
+func (windows) sound() string {
+	n, _, _ := syscall.NewLazyDLL("winmm.dll").NewProc("waveOutGetNumDevs").Call()
+	if n == 0 {
+		return ""
+	}
+	return "dsound"
+}
+
 func (windows) memoryMB() int {
 	m := struct {
 		length, load                                       uint32

@@ -64,6 +64,7 @@ type system interface {
 	qemu() string
 	accel() string
 	memoryMB() int
+	sound() string
 	open(url string) error
 }
 
@@ -127,7 +128,7 @@ func (a *app) start() error {
 	if a.state.Running || !a.state.Ready {
 		return nil
 	}
-	m := machine{Accel: a.system.accel(), Cores: runtime.NumCPU(), MemoryMB: a.system.memoryMB(), Image: a.file}
+	m := machine{Accel: a.system.accel(), Cores: runtime.NumCPU(), MemoryMB: a.system.memoryMB(), Image: a.file, Sound: a.system.sound()}
 	if err := m.enough(); err != nil {
 		return err
 	}
@@ -250,7 +251,7 @@ func main() {
 	flag.Parse()
 	s := thisSystem()
 	if *how != "" {
-		m := machine{Accel: s.accel(), Cores: runtime.NumCPU(), MemoryMB: s.memoryMB(), Image: *how}
+		m := machine{Accel: s.accel(), Cores: runtime.NumCPU(), MemoryMB: s.memoryMB(), Image: *how, Sound: s.sound()}
 		fmt.Println(strings.Join(append([]string{s.qemu()}, m.args()...), "\n"))
 		return
 	}

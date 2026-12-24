@@ -32,6 +32,13 @@ func (l linux) look() (string, string) {
 
 func (linux) fix(string) error { return errors.New("not on Linux") }
 
+func (linux) sound() string {
+	if _, err := os.Stat(os.Getenv("XDG_RUNTIME_DIR") + "/pulse/native"); err != nil {
+		return ""
+	}
+	return "pa"
+}
+
 func (linux) memoryMB() int {
 	text, _ := os.ReadFile("/proc/meminfo")
 	for _, line := range strings.Split(string(text), "\n") {

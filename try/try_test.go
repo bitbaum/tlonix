@@ -85,6 +85,7 @@ func (p *pretend) fix(w string) error     { p.fixed = w; return nil }
 func (p *pretend) qemu() string           { return "false" }
 func (p *pretend) accel() string          { return "kvm" }
 func (p *pretend) memoryMB() int          { return 16000 }
+func (p *pretend) sound() string          { return "" }
 func (p *pretend) open(string) error      { return nil }
 
 func TestOnlyItsOwnPage(t *testing.T) {
@@ -137,6 +138,12 @@ func TestMachine(t *testing.T) {
 		m := machine{Accel: "whpx", MemoryMB: c.have, Cores: c.cores, Image: "i.iso"}
 		if m.enough() != nil || m.memory() != c.mb || m.cores() != c.n {
 			t.Errorf("%+v: %d MB, %d cores", c, m.memory(), m.cores())
+		}
+		if strings.Contains(strings.Join(m.args(), " "), "audio") {
+			t.Error("it asks for sound where there is none")
+		}
+		if m.Sound = "dsound"; !strings.Contains(strings.Join(m.args(), " "), "-audiodev dsound,") {
+			t.Error("no sound")
 		}
 		if strings.Contains(strings.Join(m.args(), " "), "-drive") {
 			t.Error("it is given a disk")
