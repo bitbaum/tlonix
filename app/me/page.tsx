@@ -29,9 +29,10 @@ export default async function MePage() {
   const store = postgresPortalStore();
   const [profile, saved] = await Promise.all([
     store.profile(user.id).catch((): Profile => EMPTY_PROFILE),
-    store.saved(user.id).catch(() => []),
+    store.saved(user.id).catch(() => null),
   ]);
-  const library: SavedEntry[] = saved.map((s) => ({ ...s, title: workTitle(s.workId) }));
+  const library: SavedEntry[] | null =
+    saved && saved.map((s) => ({ ...s, title: workTitle(s.workId) }));
   const email = isDeliverable(user.email) ? user.email : null;
   const avatar = avatarFor(profile.avatarInitial);
   const initials = initialsFor({ name: user.name });
@@ -59,7 +60,13 @@ export default async function MePage() {
       </Group>
 
       <Group title="Saved from the Library" id="library">
-        <MyLibrary initial={library} />
+        {library ? (
+          <MyLibrary initial={library} />
+        ) : (
+          <p className="tx-hint">
+            Your saved works could not be read just now. They are still kept; try again in a minute.
+          </p>
+        )}
       </Group>
     </AccountShell>
   );

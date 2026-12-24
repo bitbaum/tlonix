@@ -186,7 +186,7 @@ const FAILURES = {
 
 const never = () => () => {};
 const isFramed = () => window.parent !== window;
-const notFramed = () => false;
+const notKnownYet = () => null;
 
 function toAskAttachments(list: readonly Attachment[] | undefined): AskAttachment[] {
   if (!list || list.length === 0) return [];
@@ -232,7 +232,7 @@ export function AskPanel({
   const [live, setLive] = useState<LiveTurn | null>(null);
   const [stopped, setStopped] = useState(false);
   const [modelSheetOpen, setModelSheetOpen] = useState(false);
-  const framed = useSyncExternalStore(never, isFramed, notFramed);
+  const framed = useSyncExternalStore<boolean | null>(never, isFramed, notKnownYet);
 
   const modelPrefs = useAskModel();
   const modelPrefsRef = useRef(modelPrefs);
@@ -510,6 +510,12 @@ export function AskPanel({
                 >
                   Close
                 </button>
+              ) : framed === false ? (
+                // A page of its own: nothing to close, and an installed app
+                // has no Back button to leave it by.
+                <a className="ck-glass tx-ask-close" href="/ai">
+                  Back
+                </a>
               ) : null}
             </span>
           </div>
