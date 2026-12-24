@@ -32,6 +32,8 @@ export type Mood = { id: string; name: string; synonyms: string[]; say: string }
 
 /** Something in the person's name that waits for their yes (server/products.mjs). */
 export type Ask = { id: string; product: string; title: string; lines: string[]; hard: boolean; status: "waits" | "doing" | "done" | "failed" | "no"; said?: string; over?: boolean };
+/** A World he is writing: its picture at dusk, noon, night and in snow. */
+export type Draft = { id: string; name: string; png: string } | null;
 /** His own desktop, as he sees it now (server/desk.mjs). */
 export type DeskView = { on: boolean; png?: string; at?: number };
 export type AccountView = { signedIn: boolean; name: string; asking: boolean; shut?: boolean };

@@ -120,6 +120,28 @@ export const TOOLS = [
     inputSchema: { type: "object", properties: { title: { type: "string" }, text: { type: "string" }, sources: { type: "array", items: { type: "string" } } }, required: ["title", "text", "sources"], additionalProperties: false },
   },
   {
+    name: "world_guide",
+    description: "Read this before you write a new World (the living place on their desktop) from what the person describes: how it is done, the rules, the library, an example. With id: also the text of a World made here before, to change it.",
+    inputSchema: { type: "object", properties: { id: { type: "string", description: "my-…, from list_worlds" } }, additionalProperties: false },
+  },
+  {
+    name: "make_world",
+    description: "Draw a World you wrote. It is checked and drawn at dusk, noon, night and in snow; you get the picture and improve it. Nothing changes on the desktop until you preview it. Only when they ask for a new or a changed World; to choose one there is, list_worlds and preview.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        name: { type: "string", description: "Two to four words, in their language. The same name: the next draft of it." },
+        sentence: { type: "string", description: "What they asked for, in their words" },
+        description: { type: "string", description: "One sentence: what one sees" },
+        horizon: { type: "number", description: "0.15 to 0.5, from the bottom" },
+        fov: { type: "number", description: "0.3 to 0.7; smaller is nearer" },
+        shader: { type: "string", description: "The whole GLSL, under 12,000 characters" },
+      },
+      required: ["name", "sentence", "horizon", "fov", "shader"],
+      additionalProperties: false,
+    },
+  },
+  {
     name: "desk_open",
     description: "Open a page in a browser on a desktop of your own, which the person can watch. For pages that must be used, not only read (choose a date, filter a list, fill in a form); to read, read_page is quicker. Nobody is signed in there. Returns a picture.",
     inputSchema: { type: "object", properties: { url: { type: "string" } }, required: ["url"], additionalProperties: false },
@@ -302,7 +324,7 @@ const flakeOf = (system) => {
   return system.flakeDir;
 };
 
-export async function runTool(name, args, { state, system, catalogue, moods, screen, doing, namesStay, reading, report, products, desk, ask }) {
+export async function runTool(name, args, { state, system, catalogue, moods, screen, doing, namesStay, reading, report, products, desk, ask, maker, stopped }) {
   reading?.gate(name);
   switch (name) {
     case "installed_apps":
@@ -313,6 +335,12 @@ export async function runTool(name, args, { state, system, catalogue, moods, scr
       return await products.list(args.product === "loki" ? "loki" : "orangecat");
     case "use_product":
       return await products.use(String(args.name ?? ""), args.input ?? {}, reading);
+    case "world_guide": {
+      const text = await maker.guide();
+      return args.id ? { text, before: await maker.source(String(args.id)) } : { text };
+    }
+    case "make_world":
+      return await maker.make(args, stopped);
     case "desk_open":
     case "desk_act":
     case "desk_look":

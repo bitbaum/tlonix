@@ -52,12 +52,13 @@ import { loadCatalogue, publicView, say, sayChange } from "./catalogue.mjs";
 import { Hush } from "./hush.mjs";
 import { Line, linePicture, SHORT } from "./line.mjs";
 import { reportsDir, writeReport } from "./report.mjs";
-import { run } from "./drivers.mjs";
+import { ownWorlds, run } from "./drivers.mjs";
 import { isAside, isQuestion, shortAnswer, SPOKEN, stepLine } from "./talk.mjs";
 import { Reading } from "./web.mjs";
 import { Account } from "./account.mjs";
 import { askLine, Products } from "./products.mjs";
 import { Desk, deskParts } from "./desk.mjs";
+import { ID as OWN_WORLD, Maker, makerParts } from "./maker.mjs";
 import { frontWindow } from "./kwin.mjs";
 import { asVirgil, call, hearSignal, sessionBus, systemBus } from "./dbus.mjs";
 import { heldBySystem, HoldOrTap, keysNow, openKey, ours } from "./keys.mjs";
@@ -530,6 +531,20 @@ async function serve() {
     if (unwanted) throw new Error("the person stopped this answer: do nothing more");
     return await runTool(name, args || {}, toolCtx());
   };
+  // Worlds from a sentence (maker.mjs). They join the choices of the catalogue.
+  const worldSetting = catalogue.byId.get("world");
+  const shipped = worldSetting?.options ?? [];
+  const maker = new Maker({
+    parts: makerParts(env),
+    home: join(env.XDG_DATA_HOME || join(homedir(), ".local/share"), "tlonix-guide/worlds"),
+    log,
+    changed: (draft) => void joinWorlds().then(() => events.emit("draft", draft)),
+  });
+  ownWorlds.list = () => maker.list();
+  const joinWorlds = async () => {
+    if (worldSetting) worldSetting.options = [...shipped, ...(await maker.list()).map((w) => ({ value: w.id, label: w.name }))];
+  };
+  await joinWorlds();
   // His own desktop (desk.mjs). What he would type there is shown first.
   const desk = new Desk({ parts: deskParts(env), home: join(env.XDG_DATA_HOME || join(homedir(), ".local/share"), "tlonix-guide/desk"), sockets: join(runtimeDir, "door"), log, changed: () => events.emit("desk", desk.view()) });
   const askDesk = async (texts, site) => {
@@ -545,7 +560,7 @@ async function serve() {
     const opened = await launch("xdg-open", [file]).then(() => true, (e) => void log(`report: ${e.message}`));
     return { file, name: basename(file), opened: Boolean(opened) };
   };
-  const toolCtx = () => ({ state, system, catalogue, moods, screen, doing, namesStay: () => namesStay, reading, report, products, desk, ask: askDesk });
+  const toolCtx = () => ({ state, system, catalogue, moods, screen, doing, namesStay: () => namesStay, reading, report, products, desk, ask: askDesk, maker, stopped: () => unwanted });
   const offers = offerSource(() => systemStatus());
   // The setup that suits this computer: read anew each time, it takes milliseconds.
   async function setup() {
@@ -738,6 +753,7 @@ async function serve() {
   async function turn(wish, { attachments = [], chat, on, send = () => {}, spoken = "" }) {
     turnBusy = true;
     unwanted = false;
+    events.emit("draft", null);
     lastly = null; // a "yes" said from now on is no answer to what was asked before
     const doneBefore = products.did.length;
     const proposals = new Set(system.proposals.keys());
@@ -1188,7 +1204,7 @@ async function serve() {
     "POST /api/system/cancel": async (req) => system.cancel(String((await readJson(req)).id)),
     "GET /api/events": (req, res) => {
       const send = sse(res);
-      const fns = ["pending", "recent", "system", "values", "looked", "show", "playing", "speech", "thinking", "models", "said", "chat", "listen", "released", "tapped", "account", "account-trouble", "ask", "desk"].map((ev) => {
+      const fns = ["pending", "recent", "system", "values", "looked", "show", "playing", "speech", "thinking", "models", "said", "chat", "listen", "released", "tapped", "account", "account-trouble", "ask", "desk", "draft"].map((ev) => {
         const fn = (data) => send(ev, data);
         events.on(ev, fn);
         return [ev, fn];
@@ -1258,9 +1274,13 @@ async function serve() {
     },
   };
 
-  const web = makeServer({ routes, token, uiDir, port: PORT, log });
+  const pictures = (rel) => {
+    const id = /^worlds\/([a-z0-9-]+)\.jpg$/.exec(rel)?.[1];
+    return id && OWN_WORLD.test(id) ? join(maker.built(id), "preview.jpg") : null;
+  };
+  const web = makeServer({ routes, token, uiDir, port: PORT, log, own: pictures });
   await new Promise((resolve, reject) => web.once("error", reject).listen(PORT, "127.0.0.1", resolve));
-  const local = makeServer({ routes, token, uiDir, port: PORT, log });
+  const local = makeServer({ routes, token, uiDir, port: PORT, log, own: pictures });
   await rm(SOCKET, { force: true });
   await new Promise((resolve) => local.listen(SOCKET, resolve));
   await chmod(SOCKET, 0o600);

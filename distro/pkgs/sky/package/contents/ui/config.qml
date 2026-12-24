@@ -27,6 +27,7 @@ Kirigami.FormLayout {
     property int cfg_WorldDay: 0
     property int cfg_Quality: -1
     property string cfg_Look: "auto"
+    property string cfg_OwnWorlds: ""
     property alias cfg_Emblem: emblem.checked
 
     Place { id: place }
@@ -37,10 +38,13 @@ Kirigami.FormLayout {
 
     // ── the World ───────────────────────────────────────────────────────
     readonly property var worlds: Registry.REGISTRY.worlds
+    // Made on this computer, by Virgil (config/main.xml, OwnWorlds).
+    readonly property var made: { try { return JSON.parse(cfg_OwnWorlds || "[]").filter(w => /^my-[a-z0-9-]{1,40}$/.test(w.id) && /^\/[^?#%]+$/.test(w.folder)); } catch (e) { return []; } }
     readonly property var todays: Today.worldOfDay(new Date(), worlds)
     // What can be chosen: today's (whichever it is), each World, or none.
     readonly property var choices: [{ id: "today", name: Words.t("Today’s World"), picture: todays.id, note: Words.of(todays.name) }]
         .concat(worlds.map(w => ({ id: w.id, name: Words.of(w.name), picture: w.id, note: "" })))
+        .concat(made.map(w => ({ id: w.id, name: w.name, picture: w.id, from: w.folder, note: "" })))
         .concat([{ id: "none", name: Words.t("No World"), picture: "", note: Words.t("the sky alone") }])
 
     GridLayout {
@@ -86,7 +90,7 @@ Kirigami.FormLayout {
                         Image {
                             anchors.fill: parent
                             visible: tile.modelData.picture !== ""
-                            source: tile.modelData.picture ? "../worlds/" + tile.modelData.picture + ".jpg" : ""
+                            source: tile.modelData.from ? "file://" + encodeURI(tile.modelData.from) + "/preview.jpg" : tile.modelData.picture ? "../worlds/" + tile.modelData.picture + ".jpg" : ""
                             sourceSize: Qt.size(320, 180)
                             fillMode: Image.PreserveAspectCrop
                             asynchronous: true

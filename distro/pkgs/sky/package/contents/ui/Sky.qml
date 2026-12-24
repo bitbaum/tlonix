@@ -85,7 +85,17 @@ Item {
 
     // ── the World, and how the frame is composed for it ─────────────────
     readonly property var worlds: Registry.REGISTRY.worlds
-    function byId(id) { for (let i = 0; i < worlds.length; i++) if (worlds[i].id === id) return worlds[i]; return null; }
+    function byId(id) { for (const w of worlds.concat(made)) if (w.id === id) return w; return null; }
+    // The Worlds made on this computer (config/main.xml, OwnWorlds). One that
+    // is not whole is not there, and the World of the day stands instead.
+    property string own: ""
+    readonly property var made: {
+        try {
+            return JSON.parse(own || "[]").filter(w => /^my-[a-z0-9-]{1,40}$/.test(w.id) && /^\/[^?#%]+$/.test(w.folder) && w.composition && w.composition.landscape && w.composition.portrait)
+                .map(w => Object.assign({}, w, { bake: null, tier: Math.max(0, Math.min(2, Number(w.tier) || 0)), calmFps: Math.max(0.2, Math.min(12, Number(w.calmFps) || 2)) }));
+        } catch (e) { return []; }
+    }
+    function shaderOf(w) { return w.folder ? "file://" + encodeURI(w.folder) + "/world.frag.qsb" : Qt.resolvedUrl("../worlds/" + w.id + ".frag.qsb"); }
     readonly property int utcDay: Math.floor(now.getTime() / 86400000)
     readonly property var todays: Today.worldOfDay(new Date(utcDay * 86400000), worlds)
     // The World that is wanted, and the World that stands: between the two
@@ -600,7 +610,7 @@ Item {
         sourceComponent: WorldEffect {
             visible: false
             width: sky.width; height: sky.height
-            fragmentShader: Qt.resolvedUrl("../worlds/" + sky.entry.id + ".frag.qsb")
+            fragmentShader: sky.shaderOf(sky.entry)
             uResolution: Qt.vector2d(probeOut.textureSize.width, probeOut.textureSize.height)
             uTime: sky.worldTime + 1800; uTier: sky.asking; uSkyTex: 1
             uSky: skyOut; uBake: bakeFx.item ? bakeOut : none
@@ -770,7 +780,7 @@ Item {
         active: sky.entry !== null
         onLoaded: { item.apply(sky.u); sky.redraw(); }
         sourceComponent: WorldEffect {
-            fragmentShader: Qt.resolvedUrl("../worlds/" + sky.entry.id + ".frag.qsb")
+            fragmentShader: sky.shaderOf(sky.entry)
             uResolution: Qt.vector2d(worldOut.textureSize.width, worldOut.textureSize.height)
             uTime: sky.worldTime; uTier: sky.tier; uSkyTex: 1
             uSky: skyOut; uBake: bakeFx.item ? bakeOut : none

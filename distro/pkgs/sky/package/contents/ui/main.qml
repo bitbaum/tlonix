@@ -114,6 +114,7 @@ WallpaperItem {
         world: root.visiting || root.world
         quality: root.configuration.Quality
         look: root.configuration.Look
+        own: root.configuration.OwnWorlds
         emblemOn: root.configuration.Emblem
         hovered: door.hovered
         letters: root.letters
