@@ -33,10 +33,10 @@ const ROWS = [
   },
   {
     k: t("An AI agent can change the system, reversibly (as of 2026-12-20)"),
-    check: t("Virgil (Meta+Space) applies 45 typed settings with Keep/Undo and run0 approval; full flake edits build before switching"),
+    check: t("Virgil (Meta+Space) applies 59 typed settings with Keep/Undo and run0 approval; full flake edits build before switching"),
     src: [L(t("Tlonix guide"), "https://github.com/bitbaum/tlonix/tree/main/guide"), L("Omarchy", "https://omarchy.org/"), L("Apple Intelligence", "https://www.apple.com/apple-intelligence/")],
     c: [
-      ["part", t("Virgil's window (Meta+Space) changes 45 typed settings with Keep/Undo and system password approval today; arbitrary NixOS module edits still go through the flake loop by hand.")],
+      ["part", t("Virgil's window (Meta+Space) changes 59 typed settings with Keep/Undo and system password approval today; arbitrary NixOS module edits still go through the flake loop by hand.")],
       ["part", t("Any agent can edit the Nix configuration and rollback catches mistakes, with no guide built in.")],
       ["part", t("Image rollback helps recover from bad updates; no system agent is included.")],
       ["part", t("Omarchy includes developer and AI tools; system edits are mutable unless snapshotted.")],

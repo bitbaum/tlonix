@@ -8,7 +8,7 @@ import { runInNewContext } from "node:vm";
 import { ARRANGEMENTS, BUTTONS, deskScript, firstLayout, LAUNCHERS, PARTS, restoreScript, STYLES } from "../server/desks.mjs";
 import { loadCatalogue } from "../server/catalogue.mjs";
 
-const OURS = ["com.tlonix.launcher", "com.tlonix.notices", "com.tlonix.playing"];
+const OURS = ["com.tlonix.launcher", "com.tlonix.notices", "com.tlonix.playing", "com.tlonix.clock"];
 const KDE = Object.values(PARTS).flatMap((p) => [p.plugin, p.or]).filter((n) => n && !n.startsWith("com.tlonix."));
 
 /** A Plasma that keeps its panels between scripts, as the real one does, and counts what is made and what goes. */
@@ -100,13 +100,13 @@ test("from nothing: Tlonix's bar, a Mac's and Windows' taskbar on every screen, 
   assert.deepEqual(places("tlonix"), ["0 bottom", "1 bottom"]);
   assert.deepEqual(places("mac"), ["0 top", "1 top", "0 bottom"]);
   assert.deepEqual(places("windows"), ["0 bottom", "1 bottom"]);
-  assert.deepEqual(desktop({ screens: 1 }).go("tlonix").panels[0].list.map((w) => short(w.type)), ["launcher", "icontasks", "marginsseparator", "playing", "systemtray", "digitalclock", "showdesktop"]);
+  assert.deepEqual(desktop({ screens: 1 }).go("tlonix").panels[0].list.map((w) => short(w.type)), ["launcher", "icontasks", "marginsseparator", "playing", "systemtray", "clock", "showdesktop"]);
 });
 
 test("every shape has the menu, what plays, the programs, the status corner and the time", () => {
   for (const s of STYLES) {
     const names = desktop({ screens: 1 }).go(s).panels.flatMap((p) => p.list.map((w) => short(w.type)));
-    for (const w of ["launcher", "playing", "icontasks", "systemtray", "digitalclock"]) assert.equal(names.filter((n) => n === w).length, 1, `${s}: ${w}`);
+    for (const w of ["launcher", "playing", "icontasks", "systemtray", "clock"]) assert.equal(names.filter((n) => n === w).length, 1, `${s}: ${w}`);
   }
   // Every window can be put away from any screen: a film may fill the first one.
   for (const p of desktop().go("tlonix").panels) assert.ok(p.list.some((w) => w.type === "org.kde.plasma.showdesktop"));
@@ -119,12 +119,25 @@ test("a change is made in place: the status corner is never made again, and no b
   const bars = d.state.panels.map((p) => p.id);
   for (const s of ["mac", "windows", "tlonix", "windows", "mac", "mac", "tlonix"]) {
     const { made, gone } = d.go(s);
-    for (const kept of ["systemtray", "launcher", "playing", "digitalclock"]) {
+    for (const kept of ["systemtray", "launcher", "playing", "clock"]) {
       assert.ok(!made.widgets.map(short).includes(kept), `${s}: ${kept} was made again`);
       assert.ok(!gone.widgets.map(short).includes(kept), `${s}: ${kept} went`);
     }
     assert.deepEqual(find(d.state, "org.kde.plasma.systemtray").map((w) => w.id), trays, s);
     assert.deepEqual(d.state.panels.filter((p) => p.config.TlonixRole === "bar").map((p) => p.id), bars, s);
+  }
+});
+
+test("Plasma's own clock, taken back, stays with its cities", () => {
+  const d = desktop({ screens: 1 });
+  d.go("tlonix");
+  const bar = d.state.panels[0];
+  find(d.state, "com.tlonix.clock")[0].remove();
+  const own = bar.addWidget("org.kde.plasma.digitalclock");
+  for (const s of ["mac", "windows", "tlonix"]) {
+    d.go(s);
+    assert.deepEqual(find(d.state, "org.kde.plasma.digitalclock").map((w) => w.id), [own.id], s);
+    assert.equal(find(d.state, "com.tlonix.clock").length, 0, s);
   }
 });
 
@@ -186,11 +199,11 @@ test("a dock put back by Undo, without its role, still goes with the Mac", () =>
   assert.deepEqual(drawn(d.state), drawn(desktop({ screens: 1 }).go("tlonix")));
 });
 
-test("the date is under the time in a tall bar and beside it, in a line of text, in a thin one", () => {
-  const clock = (s) => find(desktop({ screens: 1 }).go(s), "org.kde.plasma.digitalclock")[0].config;
+test("with Plasma's clock, the date is under the time in a tall bar and beside it, in a line of text, in a thin one", () => {
+  const clock = (s) => find(desktop({ screens: 1, known: KDE }).go(s), "org.kde.plasma.digitalclock")[0].config;
   assert.deepEqual([clock("mac").dateDisplayFormat, clock("mac").autoFontAndSize], [1, false]);
   assert.deepEqual([clock("tlonix").dateDisplayFormat, clock("tlonix").autoFontAndSize], [0, true]);
-  const d = desktop({ screens: 1 });
+  const d = desktop({ screens: 1, known: KDE });
   d.go("mac");
   assert.equal(find(d.go("windows"), "org.kde.plasma.digitalclock")[0].config.autoFontAndSize, true);
 });

@@ -25,10 +25,10 @@ And, as a preview of the version after it:
 
 What it is not, yet:
 
-- Virgil knows **55 settings and installing apps**, and nothing else. He
+- Virgil knows **59 settings and installing apps**, and nothing else. He
   acts only on what you ask, and changes the system only after its password
   dialog.
-- It brings **no applications** beyond what Plasma brings, and no binary cache
+- It brings **few applications** beyond what Plasma brings (a video player, a calculator and a clock), and no binary cache
   of its own: its small packages are built on your machine, everything
   else comes from the public NixOS cache.
 - The **licence is being decided**. Until it is, this repository carries none.
@@ -196,12 +196,13 @@ only.
 | `tlonix.enable` | `false` | The base, and the look unless switched off. |
 | `tlonix.look.enable` | `true` | Plasma 6 on Wayland behind SDDM, the sky, the two colour schemes and their timer, the dark panel. `false` keeps your own desktop. |
 | `tlonix.sky.location` | `null` | `{ latitude = 38.7; longitude = -9.1; }`, used rounded to 0.1 degree. `null`: the city your time zone is named after. |
-| `tlonix.sky.weather.enable` | `true` | The sky shows the real weather (see the ledger). `false` switches that call off. |
+| `tlonix.sky.weather.enable` | `true` | The sky shows the real weather, and the clock in the bar starts with it (see the ledger). `false` switches both off for whoever has not chosen in Virgil's Settings, the wallpaper or the clock. |
 | `tlonix.sky.look` | `"auto"` | How much of the wallpaper moves, where a person has not chosen: `"full"`, `"calm"`, `"still"`, or `"auto"` (the wallpaper measures the computer and chooses). See "Three looks". |
 | `tlonix.printing.enable` | `false` | Print over the network, with no driver for current printers. (On a USB cable: add `services.ipp-usb.enable = true;`, with which the computer also announces its name to the network.) Off until a yes, because finding a printer asks the local network (see the ledger). Virgil asks when you say "print"; the yes is `"printing": true` in `tlonix.json`. |
 | `tlonix.ai.local.enable` | `false` | Runs Ollama with `tlonix.ai.local.model`, for Virgil's wishes in your own words. The model is downloaded once, when the system switches. The system's own way, for everyone on the computer; one person gets a model for themselves on Virgil's Models page, without a password (see "How Virgil thinks"). |
 | `tlonix.ai.local.model` | a 1.5B-parameter model that can call tools | For wishes neither a setting nor a mood catches. How well and how fast it does: "How Virgil thinks". About a gigabyte on disk. It stays loaded while the computer is on mains power, and ten minutes after the last wish on battery. |
-| `tlonix.updates.enable` | `true` | Keeps the machine current by itself: every hour the flake's inputs are updated and, if anything changed, the machine is built in the background and used from the next start (or at once, with "Use it now" in Virgil). Skips a metered connection and a laptop on battery. `false` leaves updating to you. |
+| `tlonix.steady.enable` | `true` | The desktop comes before programs, and programs before background builds; memory is kept for it. Out of memory, a program is closed and not the desktop, and Virgil says which. Notes about freezes are kept for `tlonix-steady report`. |
+| `tlonix.updates.enable` | `true` | Keeps the machine current by itself: every hour the flake's inputs are updated and, if anything changed, the machine is built in the background and used from the next start (or at once, with "Use it now" in Virgil). Skips a metered connection and a laptop on battery. A build that failed is tried again after a day. `false` leaves updating to you. |
 | `tlonix.updates.flake` | `"/etc/nixos"` | The folder with the machine's `flake.nix`. Updated and built as its owner; in a git repository the new `flake.lock` is committed. |
 | `tlonix.updates.configuration` | `"tlonix"` | The name after `#` in `nixos-rebuild switch --flake .#<name>`. |
 | `tlonix.updates.operation` | `"boot"` | `boot`: the update is used from the next start, or when the person says "Use it now". `switch`: at once, as soon as it is built (services restart under whoever is working). |
@@ -328,9 +329,10 @@ The look, unless `tlonix.look.enable = false`:
   as commands: Konsole, kitty and Zellij (Terminal is one of them), KWrite, the
   crash viewer, KDE's help center, the menu's editor, the wallet manager, the
   info center (System Settings, About this System). (`distro/pkgs/names/plain-names.py`)
-- **A film and a sum**: a video player (Haruna, which also opens video files)
-  and a calculator (KCalc). `tlonix.basics = [ ];` leaves them out, or list
-  others.
+- **A film, a sum and an alarm**: a video player (Haruna, which also opens
+  video files), a calculator (KCalc), and KClock, whose service rings the
+  alarms and timers of the clock in the bar. `tlonix.basics = [ ];` leaves
+  them out, or list others; a list of your own replaces all three.
 - **One family of icons** for all of these (`icons/make-icons.py`), and one
   typeface, Inter, in the bar, the menus and the windows.
 - **The notices** (`com.tlonix.notices`): what programs tell you, as cards at
@@ -343,6 +345,13 @@ The look, unless `tlonix.look.enable = false`:
   plays (MPRIS): a browser too. With nothing playing it is one quiet play sign, and a touch starts music for this hour (`tlonix-music --play ''`; without Klangy it is not there). It asks
   nobody on the network for anything, so a cover that is only on the network
   is not shown.
+- **The clock** (`com.tlonix.clock`): the time and the date in the bar; a click
+  opens the month, the weather for today and the next four days, alarms,
+  timers, other cities, and news. Alarms and timers are kept and rung by
+  KClock's own service, so they ring with the panel closed (not with the
+  computer asleep or off). There is no news before somebody adds the address
+  of a feed. Without KClock (`tlonix.basics`) the alarms are not there and the
+  rest is. `checks.<system>.clock` gives every command to the real service.
 - **The on-screen displays**: the volume, the light and the like on one line of
   glass, the Moon on it fuller the more there is.
 - **The idle screen**: after five minutes without a hand on the computer, the
@@ -381,6 +390,13 @@ The look, unless `tlonix.look.enable = false`:
   name `com.tlonix.rescue`, with Plasma's widgets only and a layout made new
   each time, and a notice says what it is. The person's panels are not
   touched; the next login tries Tlonix's own again.
+- **When the computer struggles** (`tlonix.steady.enable`): the desktop's place
+  in the queue before programs and builds, memory kept for it, compressed
+  memory (zram), systemd-oomd for programs (at half of the time spent waiting
+  for memory; builds at 40 %), a disk queue that knows who comes first, a
+  restart 20 seconds after the kernel itself has crashed (`kernel.panic`), and
+  the service `tlonix-steady`, which looks every ten seconds. See "When the
+  computer struggles".
 - A warning at build time when the machine has no place to draw a sky for.
 - **Updates, every hour** (`tlonix-update.service`, unless
   `tlonix.updates.enable = false`): `nix flake update` in `/etc/nixos`, then
@@ -391,7 +407,8 @@ The look, unless `tlonix.look.enable = false`:
   person working: Virgil says once that an update is ready and what is in it,
   with "Use it now" (`tlonix-update-apply.service`, which anyone at the
   machine may start through polkit; it switches to what the next start would
-  use anyway) and "At next restart". A failed build changes nothing; every
+  use anyway) and "At next restart". A failed build changes nothing and is tried
+  again after a day, or when something newer is there; every
   earlier version stays in the boot menu. It waits while the connection is
   metered or the laptop is on battery. When a metered connection has held
   them for a day, Virgil says so once and offers "Get them now"
@@ -426,8 +443,8 @@ Virgil, unless `tlonix.guide.enable = false`:
   seconds unless "Keep this display setup?" is answered. A setting the
   machine lacks (no battery, no second screen, no Wi-Fi radio, no Bluetooth
   controller) is not offered.
-- **What can I say?** in the window lists every setting and mood the
-  machine has, by group, with words for each, and searches them.
+- **Settings**, in the side bar of the window, has every setting the machine
+  has in eight areas, and searches them and KDE's own pages.
 - **Desktop settings are each person's own**: Keep (or closing the window) writes
   `~/.config/tlonix/settings.json`, and the service applies it at every
   login. Undo of a kept change is one more line in
@@ -442,7 +459,8 @@ Virgil, unless `tlonix.guide.enable = false`:
   removes it for good.
 
 Nothing else. In particular: no user, no group, no password, no sudo rule,
-no firewall rule, no kernel setting, and no package that is not free software
+no firewall rule, no kernel setting but the two
+of the freeze protection (`vm.swappiness`, `kernel.panic`), and no package that is not free software
 (the test machines are built with unfree packages refused, which is NixOS's
 default, so one in the closure would stop the build).
 
@@ -551,7 +569,9 @@ the projects that make them.
 
 | Who | Calls | When | Sends | Off switch |
 | --- | --- | --- | --- | --- |
-| The wallpaper | `https://api.open-meteo.com/v1/forecast` | Every 15 minutes while it is shown, and 2 seconds after its place changes | The place rounded to 0.1 degree, and the names of four values it wants back (temperature, weather code, cloud cover, wind). As with any connection, the server sees the address the request comes from. | `tlonix.sky.weather.enable = false`, or "Show the real weather" in the wallpaper's settings |
+| The wallpaper | `https://api.open-meteo.com/v1/forecast` | Every 15 minutes while it is shown, and 2 seconds after its place changes | The place rounded to 0.1 degree, and the names of four values it wants back (temperature, weather code, cloud cover, wind). As with any connection, the server sees the address the request comes from. | `tlonix.sky.weather.enable = false`, or "Weather from the internet" on Virgil's Privacy page (sky and clock at once), or "Show the real weather" in the wallpaper's settings |
+| The clock in the bar | `https://api.open-meteo.com/v1/forecast` | When its panel is opened, at most every 15 minutes | The place rounded to 0.1 degree, and the names of the values it wants back. The server sees the address the request comes from. | "Turn off" in the panel, "Weather from the internet" on Virgil's Privacy page (sky and clock at once), or `tlonix.sky.weather.enable = false` for whoever has not chosen |
+| The clock, with news you added | the addresses you typed in; when one is a paper's own page, the feed that page names; none to begin with | When its panel is opened, at most every 30 minutes | Nothing but the request; each site sees the address it comes from | Remove the feed in the panel |
 
 Virgil connects to his own service on `127.0.0.1` and, with the local model
 on, to Ollama on `127.0.0.1`: neither leaves the machine. His window may
@@ -560,8 +580,8 @@ connect to nothing but his service (its content security policy says
 
 | Who | Calls | When | Sends | Off switch |
 | --- | --- | --- | --- | --- |
-| Virgil, with your own key | `https://api.anthropic.com/v1/messages` | Each wish he cannot place by name, only if a key is in your keyring and `tlonix.guide.provider.model` is set | What you typed or said (as text), any picture or file you attached to it, and the names and values of the settings he reads or changes | Remove the key (`secret-tool clear service tlonix-guide provider anthropic`), or `tlonix.guide.provider.kind = "ollama"` or `"none"` |
-| Virgil, with an OpenAI-compatible key | `https://api.openai.com/v1`, `https://openrouter.ai/api/v1`, `https://api.groq.com/openai/v1`, `https://api.deepseek.com/v1`, `https://generativelanguage.googleapis.com/v1beta/openai`, or your configured `TLONIX_GUIDE_OPENAI_URL` | Each wish he cannot place by name, only if you supply a key (`secret-tool` provider `openai` or provider env var) or point at a local loopback server | What you typed or said (as text), any picture or file you attached to it, and the names and values of the settings he reads or changes | Remove the key (`secret-tool clear service tlonix-guide provider openai`) / unset the env var, or set `tlonix.guide.provider.kind = "ollama"` or `"none"` |
+| Virgil, with your own key | `https://api.anthropic.com/v1/messages` | Each wish he cannot place by name, only if a key is in your keyring and `tlonix.guide.provider.model` is set | What you typed or said (as text), any picture or file you attached to it, the names and values of the settings he reads or changes, what the page of Settings you ask from shows, and what he reads to answer: how the computer is doing with the last 25 error lines of its journal, the configuration (secret values taken out) with its list of changes, and a picture of the window or screen when your words are about what is on it | Remove the key (`secret-tool clear service tlonix-guide provider anthropic`), or `tlonix.guide.provider.kind = "ollama"` or `"none"` |
+| Virgil, with an OpenAI-compatible key | `https://api.openai.com/v1`, `https://openrouter.ai/api/v1`, `https://api.groq.com/openai/v1`, `https://api.deepseek.com/v1`, `https://generativelanguage.googleapis.com/v1beta/openai`, or your configured `TLONIX_GUIDE_OPENAI_URL` | Each wish he cannot place by name, only if you supply a key (`secret-tool` provider `openai` or provider env var) or point at a local loopback server | What you typed or said (as text), any picture or file you attached to it, the names and values of the settings he reads or changes, what the page of Settings you ask from shows, and what he reads to answer: how the computer is doing with the last 25 error lines of its journal, the configuration (secret values taken out) with its list of changes, and a picture of the window or screen when your words are about what is on it | Remove the key (`secret-tool clear service tlonix-guide provider openai`) / unset the env var, or set `tlonix.guide.provider.kind = "ollama"` or `"none"` |
 | Virgil, with your own Claude Code | whatever your Claude Code calls | As above, with `tlonix.guide.provider.command` set | As above, under your account | Leave `tlonix.guide.provider.command` unset |
 | Virgil, with a key you gave him in his window | the company you chose there (OpenRouter, OpenAI, Anthropic, Google, Groq, Mistral, DeepSeek, xAI, Together or Cerebras), at the address `@bitbaum/ai-kit` lists for it | To check the key: when you paste it, when you save, and when you open its form again; then each wish he cannot place by name | As above. The key is kept in your keyring (`secret-tool`, provider `own-…`). | "Remove" in the same window |
 | Virgil, when you get a model that thinks on this computer | `registry.ollama.ai` and the storage it points to (the model), `cache.nixos.org` (Ollama, which runs it) | When you press Get on the Models page; again only if a download was cut short | Which model. Nothing you say: with a model on the computer, it never leaves it. | Do not get one; Remove on the same page |
@@ -802,6 +822,28 @@ desktop rests, is measured again a minute later, and only then is its look
 Calm. A third run leaves the wallpaper to look for itself: it finds no
 graphics card and its look is Still, without measuring anything.
 
+## When the computer struggles
+
+`tlonix-steady` looks every ten seconds at how long the desktop itself had to
+wait (the kernel's pressure numbers for its slice). A quiet computer gets one
+line a minute, a struggling one a line every ten seconds with the busiest
+services and apps, written to the disk at once: a frozen computer is switched
+off by its button, and an ordinary log loses its last minutes to that. At the
+next start it says whether the last session ended without a shutdown, whether
+the button was pressed, and the likeliest cause, only as far as the notes
+carry it. They are in `/var/lib/tlonix/steady`, readable by the computer's
+administrators, at most 2 MB, and are sent nowhere, unless you press "Look
+into it": then the cause and the busiest programs go with the question to the
+model you chose. Virgil shows the last one in Settings, This computer.
+
+A program that keeps memory so tight that half of the time is spent waiting
+for it is closed by systemd-oomd, a background build already at 40 %. Virgil
+says which one it was; `tlonix-steady` notes it too.
+
+When the computer is back, Virgil says once, in a notice of one or two
+sentences, what the newest note carries (`guide/server/struggle.mjs`), and
+Settings › This computer looks into it, if you press the button.
+
 ## Undo
 
 - **Back to the system before.** `sudo nixos-rebuild switch --rollback --no-reexec`
@@ -850,7 +892,7 @@ commands on the left are the ones to type on a machine that runs Tlonix; the
 | Nobody is trusted but root | `nix config show trusted-users` | `desktop`, `options` |
 | The location service and the firmware updater are not there | `systemctl list-unit-files \| grep -E "geoclue\|fwupd"` prints nothing | `desktop`, `options` |
 | After a yes a printer on the network is found and prints; the computer announces nothing; before the yes there is none of it | `lpstat -e` | `printing`, `options` |
-| One network call, to one address | `nix build github:bitbaum/tlonix#checks.x86_64-linux.ledger && cat result` | `ledger` |
+| Three places open a connection: the sky's and the clock's weather, to one address, and the news feeds you add to the clock | `nix build github:bitbaum/tlonix#checks.x86_64-linux.ledger && cat result` | `ledger` |
 | A place is rounded to 0.1 degree; no place, no sky | | `options`, `look`, `preview` |
 | The Sun and the Moon are where an ephemeris says | `nix build github:bitbaum/tlonix#checks.x86_64-linux.astro && cat result` | `astro` |
 | The shaders are compiled from source and draw: the sky, and every World at dusk and at night | | `sky`, `preview` |
@@ -876,6 +918,7 @@ commands on the left are the ones to type on a machine that runs Tlonix; the
 | Virgil changes a real sound output and the power mode and puts them back; a resolution nobody keeps goes back by itself after 15 seconds, one confirmed stays | `tlonix-guide try resolution 1024x768`, `tlonix-guide confirm` | `desktop` |
 | Virgil's addresses are this machine's, and a provider's only with your key | `nix build github:bitbaum/tlonix#checks.x86_64-linux.ledger && cat result` | `ledger` |
 | Earlier systems are listed, and one command goes back | `sudo nixos-rebuild list-generations` | `desktop`, `becomes` |
+| On two processors with fourteen programs wanting all of them, the desktop's own work gets over five times what the programs get; after a power-off without a shutdown the next start says so and names the busiest; an ordinary restart leaves no report | `tlonix-steady report` | `steady` |
 | Leaving gives the desktop back; joining returns | `tlonix-look --leave`, `tlonix-look --join` | `desktop` |
 | It evaluates for 64-bit Intel/AMD and 64-bit ARM | `nix flake check --all-systems --no-build` | the `sky` jobs |
 

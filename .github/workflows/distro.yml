@@ -98,6 +98,7 @@ jobs:
             ".#checks.${{ matrix.system }}.sky-install" \
             ".#checks.${{ matrix.system }}.look" \
             ".#checks.${{ matrix.system }}.astro" \
+            ".#checks.${{ matrix.system }}.clock" \
             ".#checks.${{ matrix.system }}.options" \
             ".#checks.${{ matrix.system }}.keys" \
             ".#checks.${{ matrix.system }}.ledger" \
@@ -175,7 +176,9 @@ jobs:
         # weight:  memory and processor at rest, as Tlonix is and light.
         # printing: a computer that was told yes finds a printer on the network
         #          and prints; it says nothing about itself.
-        test: [desktop, becomes, weight, printing]
+        # steady:  the desktop goes first on an overloaded computer, and a hard
+        #          power-off leaves notes the next start can read.
+        test: [desktop, becomes, weight, printing, steady]
     runs-on: ubuntu-latest
     timeout-minutes: 60
     concurrency:

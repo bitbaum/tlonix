@@ -7,11 +7,12 @@ as you type or drag, and a card asks: Keep, or Undo.
 Meta+Space opens the quick window, which goes away when you look elsewhere;
 drag Virgil's mark to move it. A click on Virgil (the menu, the star in the
 panel, the sky) opens him as an app window that stays, moves and resizes like
-any other (`tlonix-guide open`, or `tlonix virgil`). `tlonix virgil listen`
+any other (`tlonix-guide open`, or `tlonix virgil`): the conversation in one
+column, and a side bar with the pages and the earlier chats (`ui/rail.tsx`). `tlonix virgil listen`
 is the same as Meta+Alt+Space.
 
 - **He shows you where.** After a change Virgil opens the place it lives in
-  beside the conversation: that setting, marked, and its neighbours, all live,
+  under the conversation: that setting, marked, and its neighbours, all live,
   and a button for the same page of System Settings. "Touchpad settings" opens
   one directly. The places are listed once, in `catalogue.json` (`places`).
 - **Settings by name.** `catalogue.json` lists some fifty settings (look, screen,
@@ -54,8 +55,13 @@ is the same as Meta+Alt+Space.
   Plasma's shortcuts and work without Virgil, elsewhere he registers them. The
   speaking key is always his: only he hears when it is let go. Held, a pause
   is only a pause; tapped, two quiet seconds after speaking end the take.
-- **Models** is a page of the window (its footer, the model's name in the app
-  window, or "models", typed or said): what thinks and what hears, on this
+- **Settings** is a page of the window (its side bar, or "settings", typed or
+  said): eight areas with live controls, a search that also finds the pages of
+  KDE's System Settings, and Virgil's line on every page. An answer asked for
+  there comes above the line, the page stays; the values the page shows go with the question, the
+  names of networks and devices do not (`server/where.mjs`).
+- **Models** is a page of the window (its side bar, the model's name at the top
+  of the app window, or "models", typed or said): what thinks and what hears, on this
   computer, through the person's Claude, or online with their own key. Each
   says what it costs, where the words go and which is in use.
   `server/think.mjs` fetches Ollama and a model from `models.json` without a

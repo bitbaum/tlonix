@@ -41,14 +41,14 @@ export class AnthropicApi {
     this.ctl?.abort();
   }
 
-  async ask(text, onEvent, attachments = []) {
+  async ask(text, onEvent, attachments = [], beside = "") {
     const at = Date.now();
     const key = await this.key();
     if (!key || !this.model) return { ok: false, error: "no API key in the keyring, or no model named" };
     let firstToken = null;
     let firstTool = null;
     let said = "";
-    const messages = [...this.history.slice(-8), { role: "user", content: anthropicContent(this.recall(!this.history.length) + text, attachments) }];
+    const messages = [...this.history.slice(-8), { role: "user", content: anthropicContent(this.recall(!this.history.length) + text + beside, attachments) }];
     const tools = TOOLS.map((t) => ({ name: t.name, description: t.description, input_schema: t.inputSchema }));
     this.ctl = new AbortController();
     try {

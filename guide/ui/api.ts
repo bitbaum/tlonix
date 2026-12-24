@@ -29,7 +29,11 @@ export async function stream(path: string, body: unknown, onEvent: (event: strin
     body: body === undefined ? undefined : JSON.stringify(body),
     signal,
   });
-  if (!res.ok || !res.body) throw new Error(`HTTP ${res.status}`);
+  // A refusal ("still answering the last one") comes as one answer, not as a stream.
+  if (!res.ok || !res.body || !res.headers.get("content-type")?.startsWith("text/event-stream")) {
+    const said = await res.json().catch(() => null);
+    throw new Error(said?.error || `HTTP ${res.status}`);
+  }
   const reader = res.body.getReader();
   const dec = new TextDecoder();
   let carry = "";
@@ -58,4 +62,13 @@ export async function transcribe(audio: Blob, locale?: string): Promise<string> 
   if (locale) form.append("locale", locale);
   const r = await api<{ text: string }>("/api/transcribe", form);
   return r.text;
+}
+
+/** How long ago, in words. */
+export function ago(t: number) {
+  const s = (Date.now() - t) / 1000;
+  if (s < 60) return "just now";
+  if (s < 3600) return `${Math.round(s / 60)} min ago`;
+  if (s < 86400) return `${Math.round(s / 3600)} h ago`;
+  return new Date(t).toLocaleDateString();
 }

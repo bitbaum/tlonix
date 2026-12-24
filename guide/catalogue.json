@@ -15,6 +15,16 @@
     { "id": "apps", "name": "Apps" },
     { "id": "system", "name": "System" }
   ],
+  "areas": [
+    {"id": "look", "name": "Look", "about": "Colours, wallpaper, the desktop's layout, evenings", "places": ["look", "wallpaper", "desktop", "night"], "pages": ["worlds", "desktop"], "says": ["theme", "accent", "textSize"]},
+    {"id": "screens", "name": "Screens and sound", "about": "Size, brightness, second screens, volume, notifications", "places": ["displays", "sound", "quiet"], "pages": [], "says": ["brightness", "volume", "doNotDisturb"]},
+    {"id": "input", "name": "Keyboard, mouse and touchpad", "about": "Layouts, speed, swipes, shortcuts", "places": ["touchpad", "mouse", "keyboard"], "pages": ["keys"], "says": ["keyboardLayouts"]},
+    {"id": "connect", "name": "Connections", "about": "Wi-Fi and Bluetooth", "places": ["connections"], "pages": [], "says": []},
+    {"id": "apps", "name": "Apps", "about": "Get apps, and which one opens what", "places": ["apps"], "pages": ["apps"], "says": ["defaultBrowser"]},
+    {"id": "virgil", "name": "Virgil and models", "about": "Which AI answers, and how you speak to it", "places": [], "pages": ["models", "speech"], "says": []},
+    {"id": "privacy", "name": "Privacy", "about": "What leaves this computer, and what never does", "places": ["weather"], "pages": [], "says": []},
+    {"id": "computer", "name": "This computer", "about": "Health, space, battery, language, earlier versions", "places": ["power", "region"], "pages": ["setup", "recent"], "says": ["battery", "language"]}
+  ],
   "places": [
     {"id": "touchpad", "name": "Touchpad", "screen": "kcm_touchpad", "settings": ["touchpadSpeed", "touchpadScrollSpeed", "naturalScroll", "tapToClick", "twoFingerClick", "tapAndDrag", "typingGuard", "touchpadOffWithMouse", "swipeDown", "swipeUp", "desktops"], "screens": {"desktops": "kcm_kwin_virtualdesktops"}},
     {"id": "mouse", "name": "Mouse", "screen": "kcm_mouse", "settings": ["pointerSpeed", "cursorSize"], "screens": {"cursorSize": "kcm_cursortheme"}},
@@ -29,6 +39,7 @@
     {"id": "power", "name": "Power and battery", "screen": "kcm_powerdevilprofilesconfig", "settings": ["battery", "powerProfile", "chargeLimit", "screenOff", "sleepAfter", "lockAfter"], "screens": {"lockAfter": "kcm_screenlocker"}},
     {"id": "connections", "name": "Connections", "screen": "kcm_networkmanagement", "settings": ["wifi", "bluetooth"], "screens": {"bluetooth": "kcm_bluetooth"}},
     {"id": "region", "name": "Language and region", "screen": "kcm_regionandlang", "settings": ["language", "formats", "dateFormat", "numberFormat", "units", "paperSize", "timeZone"], "screens": {"timeZone": "kcm_clock"}},
+    {"id": "weather", "name": "Weather", "settings": ["weather"]},
     {"id": "apps", "name": "Apps", "screen": "kcm_componentchooser", "settings": ["defaultBrowser", "terminal", "installApp"]}
   ],
   "settings": [
@@ -127,6 +138,7 @@
     },
     {
       "id": "brightness",
+      "atStart": false,
       "name": "Screen brightness",
       "group": "screen",
       "common": 3,
@@ -268,6 +280,21 @@
       ],
       "driver": "skyLook",
       "params": { "plugins": ["com.tlonix.sky"], "key": "Look" }
+    },
+    {
+      "id": "weather",
+      "name": "Weather from the internet",
+      "group": "look",
+      "synonyms": ["real weather", "weather in the sky", "weather in the clock", "fetch the weather", "ask for the weather", "open-meteo"],
+      "i18n": {
+        "de": ["wetter aus dem internet", "wetter abfragen"],
+        "fr": ["meteo depuis internet", "demander la meteo"],
+        "es": ["tiempo desde internet", "consultar el tiempo"],
+        "pt": ["tempo pela internet", "consultar o tempo"]
+      },
+      "type": "toggle",
+      "driver": "weather",
+      "params": { "plugins": ["com.tlonix.sky"], "clock": "com.tlonix.clock" }
     },
     {
       "id": "wallpaperStill",
@@ -675,6 +702,7 @@
     },
     {
       "id": "volume",
+      "atStart": false,
       "name": "Volume",
       "group": "sound",
       "common": 5,
@@ -728,6 +756,7 @@
     },
     {
       "id": "doNotDisturb",
+      "atStart": false,
       "name": "Do not disturb",
       "group": "quiet",
       "common": 8,
@@ -847,6 +876,7 @@
     },
     {
       "id": "bluetooth",
+      "atStart": false,
       "name": "Bluetooth",
       "group": "connect",
       "synonyms": ["bluetooth on", "bluetooth off", "bt", "wireless headphones", "pair"],

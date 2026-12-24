@@ -5,6 +5,9 @@ declare module "*/shared/match.mjs" {
   export function direction(text: string): number;
   export function typedNumber(text: string): number | null;
   export function normalise(text: string): string;
+  export function asks(text: string): boolean;
+  export const OFF: RegExp;
+  export const ON: RegExp;
 }
 
 declare module "*/shared/play.mjs" {

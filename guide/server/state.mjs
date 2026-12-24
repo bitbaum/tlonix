@@ -419,12 +419,14 @@ export class State {
   }
 
   /** Make the machine match a settings file (start-up, Home Manager activation). */
-  async applyFile(data, { only } = {}) {
+  async applyFile(data, { only, start = false } = {}) {
     const results = [];
     for (const [id, raw] of Object.entries(data.settings || {})) {
       if (only && !only.includes(id)) continue;
       const s = this.cat.byId.get(id);
       if (!s || s.level !== "user" || s.keep === false) continue;
+      // What the keys on the keyboard change all day stays as it was left.
+      if (start && s.atStart === false) continue;
       try {
         const v = await this.check(id, raw);
         const d = driverFor(s);
