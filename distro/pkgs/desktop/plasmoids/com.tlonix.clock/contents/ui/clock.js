@@ -1,6 +1,10 @@
 // What the clock panel works out, with nothing drawn: tried on its own by
 // distro/tests/clock.qml. (Qt's JavaScript has no flatMap.)
+//
+// What it has to say it gives back in English, marked, with the values that
+// belong in it: [sentence, { n: 3 }]. Who shows it says it (Words.t(...what)).
 .pragma library
+.import "words.js" as Words
 
 // ── days ────────────────────────────────────────────────────────────────────
 // Days are held at noon: where the clocks change at midnight, that day has none.
@@ -14,7 +18,12 @@ function month(year, m, first) {
 function sameDay(a, b) { return a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate(); }
 /** Whole days from one day to another. */
 function away(from, to) { return Math.round((Date.UTC(to.getFullYear(), to.getMonth(), to.getDate()) - Date.UTC(from.getFullYear(), from.getMonth(), from.getDate())) / 86400000); }
-function awayWords(n) { return n === 0 ? "today" : n === 1 ? "tomorrow" : n === -1 ? "yesterday" : n > 0 ? "in " + n + " days" : -n + " days ago"; }
+/** A day, and how far away it is; {date} is written by who shows it. */
+function awayWords(n) {
+    const says = n === 0 ? "{date}" : n === 1 ? Words.mark("{date}, tomorrow") : n === -1 ? Words.mark("{date}, yesterday")
+        : n > 0 ? Words.mark("{date}, in {n} days") : Words.mark("{date}, {n} days ago");
+    return [says, { n: Math.abs(n) }];
+}
 
 /** ISO 8601: the week that holds this day's Thursday. */
 function week(d) {
@@ -25,17 +34,17 @@ function week(d) {
 
 // ── the weather ─────────────────────────────────────────────────────────────
 function sky(code) {
-    if (code === 0) return ["Clear", "weather-clear"];
-    if (code === 1) return ["Mostly clear", "weather-few-clouds"];
-    if (code === 2) return ["Some clouds", "weather-clouds"];
-    if (code === 3) return ["Overcast", "weather-many-clouds"];
-    if (code === 45 || code === 48) return ["Fog", "weather-fog"];
-    if (code === 56 || code === 57 || code === 66 || code === 67) return ["Freezing rain", "weather-freezing-rain"];
-    if (code >= 51 && code <= 55) return ["Drizzle", "weather-showers-scattered"];
-    if (code >= 61 && code <= 65) return ["Rain", "weather-showers"];
-    if (code >= 80 && code <= 82) return ["Showers", "weather-showers"];
-    if ((code >= 71 && code <= 77) || code === 85 || code === 86) return ["Snow", "weather-snow"];
-    if (code >= 95) return ["Thunderstorm", "weather-storm"];
+    if (code === 0) return [Words.mark("Clear sky"), "weather-clear"];
+    if (code === 1) return [Words.mark("Mostly clear"), "weather-few-clouds"];
+    if (code === 2) return [Words.mark("Some clouds"), "weather-clouds"];
+    if (code === 3) return [Words.mark("Overcast"), "weather-many-clouds"];
+    if (code === 45 || code === 48) return [Words.mark("Fog"), "weather-fog"];
+    if (code === 56 || code === 57 || code === 66 || code === 67) return [Words.mark("Freezing rain"), "weather-freezing-rain"];
+    if (code >= 51 && code <= 55) return [Words.mark("Drizzle"), "weather-showers-scattered"];
+    if (code >= 61 && code <= 65) return [Words.mark("Rain"), "weather-showers"];
+    if (code >= 80 && code <= 82) return [Words.mark("Showers"), "weather-showers"];
+    if ((code >= 71 && code <= 77) || code === 85 || code === 86) return [Words.mark("Snow"), "weather-snow"];
+    if (code >= 95) return [Words.mark("Thunderstorm"), "weather-storm"];
     return ["", "weather-none-available"];
 }
 /** Some of these have a night of their own; the others look the same in the dark. */
@@ -52,7 +61,7 @@ function weather(text) {
                  days: d.time.map((t, i) => ({ date: new Date(t + "T12:00"), code: d.weather_code[i], high: d.temperature_2m_max[i], low: d.temperature_2m_min[i] })) };
     } catch (e) { return null; }
 }
-function degrees(celsius, fahrenheit) { return Math.round(fahrenheit ? celsius * 9 / 5 + 32 : celsius); }
+function degrees(celsius, fahrenheit) { return Math.round(fahrenheit ? celsius * 9 / 5 + 32 : celsius) || 0; } // (never -0)
 /** Fahrenheit is for the United States. A computer set to American English in
  * Zurich has American measures too, so the place has to say so as well. */
 const STATES = ["Adak", "Anchorage", "Boise", "Chicago", "Denver", "Detroit", "Indiana", "Juneau", "Kentucky", "Los_Angeles", "Menominee", "Metlakatla", "New_York", "Nome", "North_Dakota", "Phoenix", "Sitka", "Yakutat"];
@@ -80,21 +89,23 @@ function plain(map) {
 }
 function remains(timer, now) { return timer.length - timer.elapsed - (timer.running ? (now - timer.seen) / 1000 : 0); }
 
-const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
-/** When it rings: the days it repeats on, or the day of the one time. */
+/** When it rings: on which days, or the day of the one time. */
 function repeats(alarm, now) {
     const days = alarm.daysOfWeek;
-    if (days === 127) return "Every day";
-    if (days === 31) return "Weekdays";
-    if (days === 96) return "Weekends";
-    if (days) return DAYS.filter((d, i) => days & (1 << i)).join(", ");
-    if (!alarm.enabled || !alarm.nextRingTime) return "Once";
+    if (days === 127) return [Words.mark("Every day"), {}];
+    if (days === 31) return [Words.mark("Weekdays"), {}];
+    if (days === 96) return [Words.mark("Weekends"), {}];
+    // Some days: their numbers (0 is Sunday), for who has the region's names for them.
+    if (days) return ["{days}", { days: [1, 2, 3, 4, 5, 6, 0].filter((d, i) => days & (1 << i)) }];
+    if (!alarm.enabled || !alarm.nextRingTime) return [Words.mark("Once"), {}];
     const n = away(now, new Date(alarm.nextRingTime * 1000));
-    return n === 0 ? "Once, today" : n === 1 ? "Once, tomorrow" : "Once, in " + n + " days";
+    return [n === 0 ? Words.mark("Once, today") : n === 1 ? Words.mark("Once, tomorrow") : Words.mark("Once, in {n} days"), { n: n }];
 }
-/** "7:30", "7", "19.30", "7 pm": [hours, minutes], or null. */
+/** "7:30", "7", "19.30", "7 pm", and as others write it: "7 Uhr 30", "7.30 Uhr", "19h", "7 h 30", "7:30 p. m.".
+ * [hours, minutes], or null. */
 function hour(text) {
-    const m = /^\s*(\d{1,2})(?:\s*[:.h]\s*(\d{2}))?\s*([ap]\.?m\.?)?\s*$/i.exec(text) || /^\s*(\d{1,2})(\d{2})\s*([ap]\.?m\.?)?\s*$/i.exec(text);
+    const t = String(text).trim().replace(/(\d)\s*(uhr|h)$/i, "$1").replace(/([ap])\.?\s?m\.?$/i, "$1m");
+    const m = /^(\d{1,2})(?:\s*(?:[:.h]|uhr)\s*(\d{2}))?\s*([ap]m)?$/i.exec(t) || /^(\d{1,2})(\d{2})\s*([ap]m)?$/i.exec(t);
     if (!m) return null;
     let h = Number(m[1]);
     const min = Number(m[2] || 0);
@@ -109,7 +120,7 @@ function left(seconds) {
 /** What a timer is called: how long it is. */
 function long(seconds) {
     const m = Math.round(seconds / 60);
-    return seconds < 60 ? seconds + " s" : m % 60 || m < 60 ? m + " min" : m / 60 + " h";
+    return seconds < 60 ? [Words.mark("{n} s"), { n: seconds }] : m % 60 || m < 60 ? [Words.mark("{n} min"), { n: m }] : [Words.mark("{n} h"), { n: m / 60 }];
 }
 
 // ── other cities ────────────────────────────────────────────────────────────
@@ -118,20 +129,22 @@ function zoneOf(city) { return String(city).split("|")[0]; }
 function cityOf(city) { const p = String(city).split("|"); return p[1] || p[0].split("/").pop().replace(/_/g, " "); }
 /** Words as they are compared: no accents, no case, no signs. */
 function bare(t) { return String(t).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/ß/g, "ss").replace(/ø/g, "o").replace(/ł/g, "l").replace(/[^a-z0-9]+/g, " ").trim(); }
-/** Up to four cities whose name begins so, those with a zone of their own first. */
-function find(words, zones, more, have) {
+/** Up to four cities whose name begins so, those with a zone of their own first.
+ * `named` gives a zone's city as the person's language has it, where the system knows. */
+function find(words, zones, more, have, named) {
     const q = bare(words);
     if (q.length < 2) return [];
     const taken = {}, whole = [], begin = [], within = [];
-    for (const c of have) taken[bare(cityOf(c))] = true;
-    function look(name, city) {
-        const n = bare(name);
-        if (taken[n]) return;
-        const to = n === q ? whole : n.startsWith(q) ? begin : (" " + n).indexOf(" " + q) >= 0 ? within : null;
-        if (to) { taken[n] = true; to.push(city); }
+    const both = city => named && city.indexOf("|") < 0 ? [bare(named(city)), bare(cityOf(city))] : [bare(cityOf(city))];
+    for (const c of have) for (const n of both(c)) taken[n] = true;
+    function look(city) {
+        const names = both(city);
+        if (names.some(n => taken[n])) return;
+        const to = names.indexOf(q) >= 0 ? whole : names.some(n => n.startsWith(q)) ? begin : names.some(n => (" " + n).indexOf(" " + q) >= 0) ? within : null;
+        if (to) { for (const n of names) taken[n] = true; to.push(city); }
     }
-    for (const z of zones) if (z.indexOf("/") > 0) look(cityOf(z), z);
-    for (const z in more) for (const name of more[z]) look(name, z + "|" + name);
+    for (const z of zones) if (z.indexOf("/") > 0) look(z);
+    for (const z in more) for (const name of more[z]) look(z + "|" + name);
     return whole.concat(begin, within).slice(0, 4);
 }
 

@@ -32,11 +32,11 @@ const ROWS = [
     ],
   },
   {
-    k: t("An AI agent can change the system, reversibly (as of 2026-12-20)"),
-    check: t("Virgil (Meta+Space) applies 59 typed settings with Keep/Undo and run0 approval; full flake edits build before switching"),
+    k: t("An AI agent can change the system, reversibly (as of 2026-12-24)"),
+    check: t("Virgil (Meta+Space) changes 59 settings with Keep and Undo; a change to the system is built first and switched with your password (run0)"),
     src: [L(t("Tlonix guide"), "https://github.com/bitbaum/tlonix/tree/main/guide"), L("Omarchy", "https://omarchy.org/"), L("Apple Intelligence", "https://www.apple.com/apple-intelligence/")],
     c: [
-      ["part", t("Virgil's window (Meta+Space) changes 59 typed settings with Keep/Undo and system password approval today; arbitrary NixOS module edits still go through the flake loop by hand.")],
+      ["part", t("Virgil (Meta+Space) changes 59 settings with Keep and Undo. He can propose any other change to the system: it is built first, switched with your password, and earlier versions stay in the start menu. Not personal files.")],
       ["part", t("Any agent can edit the Nix configuration and rollback catches mistakes, with no guide built in.")],
       ["part", t("Image rollback helps recover from bad updates; no system agent is included.")],
       ["part", t("Omarchy includes developer and AI tools; system edits are mutable unless snapshotted.")],
@@ -148,7 +148,7 @@ const ROWS = [
     check: t("nix develop · nix profile list"),
     src: [L("nix.dev", "https://nix.dev/"), L("nix-ros-overlay", "https://github.com/lopsided98/nix-ros-overlay"), L("REP 2000", "https://www.ros.org/reps/rep-2000.html")],
     c: [
-      ["yes", t("Per-project reproducible shells via nix develop, full nixpkgs toolchains, and ROS 2 via community overlays. Coding agents are not bundled in 0.1; any agent adds cleanly in one flake line.")],
+      ["yes", t("Per-project reproducible shells via nix develop, full nixpkgs toolchains, and ROS 2 via community overlays. Claude Code, Codex or OpenCode come after one yes to Virgil.")],
       ["yes", t("Same Nix developer tooling, assembled yourself.")],
       ["part", t("Toolbox and Distrobox containers for development environments.")],
       ["yes", t("Strong developer defaults out of the box.")],

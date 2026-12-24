@@ -7,12 +7,12 @@ FocusScope {
     id: view
     required property date now
     required property int first     // the first day of a week here; 0 is Sunday
-    property real cellHeight: 32
+    property real cellHeight: brand.px(32)
     property int year: now.getFullYear()
     property int month: now.getMonth()
     property date chosen: Logic.dayOf(now)
 
-    implicitHeight: 22 + 6 * cellHeight
+    implicitHeight: brand.px(22) + 6 * cellHeight
     Brand { id: brand }
 
     function show(d) { chosen = d; year = d.getFullYear(); month = d.getMonth(); }
@@ -46,12 +46,12 @@ FocusScope {
             Text {
                 required property int index
                 width: view.width / 7
-                height: 22
+                height: brand.px(22)
                 horizontalAlignment: Text.AlignHCenter
                 text: Qt.locale().standaloneDayName((view.first + index) % 7, Locale.ShortFormat)
                 color: brand.inkFaint
                 font.family: brand.sans
-                font.pixelSize: 11
+                font.pixelSize: brand.px(11)
             }
         }
         Repeater {
@@ -71,7 +71,7 @@ FocusScope {
                 onClicked: { view.chosen = modelData; view.forceActiveFocus(); }
                 Rectangle {
                     anchors.centerIn: parent
-                    width: view.cellHeight - 2
+                    width: Math.min(view.cellHeight - 2, brand.px(32))
                     height: width
                     radius: width / 2
                     color: cell.isToday ? brand.accent : cell.containsMouse ? brand.touch : "transparent"
@@ -83,7 +83,7 @@ FocusScope {
                     text: cell.modelData.getDate()
                     color: cell.isToday ? brand.ground : cell.modelData.getMonth() === view.month ? brand.ink : brand.inkFaint
                     font.family: brand.sans
-                    font.pixelSize: 13
+                    font.pixelSize: brand.px(13)
                 }
             }
         }

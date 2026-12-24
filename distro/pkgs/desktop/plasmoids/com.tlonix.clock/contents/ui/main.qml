@@ -9,6 +9,7 @@ import org.kde.plasma.core as PlasmaCore
 import org.kde.plasma.plasma5support as P5Support
 import org.kde.plasma.plasmoid
 import "shared"
+import "words.js" as Words
 
 PlasmoidItem {
     id: root
@@ -33,16 +34,16 @@ PlasmoidItem {
     }
 
     onExpandedChanged: { Shared.open = root.expanded; if (root.expanded) Shared.opened(); }
-    // The room a panel has on this screen, above or beside the bar.
-    readonly property real room: {
-        const r = Plasmoid.containment ? Plasmoid.containment.availableScreenRect : null;
-        return r && r.height > 0 ? r.height - 32 : 700;
+    // What the bars leave free of this screen: the panel stays inside it.
+    readonly property rect room: {
+        const free = Plasmoid.containment ? Plasmoid.containment.availableScreenRect : null;
+        return free && free.height > 0 ? free : Qt.rect(0, 0, Screen.width, Screen.height);
     }
 
     Plasmoid.icon: "preferences-system-time"
-    Plasmoid.title: "Clock"
+    Plasmoid.title: Words.t("Clock")
     toolTipMainText: now.toLocaleDateString(Qt.locale(), Locale.LongFormat)
-    toolTipSubText: zone.replace(/_/g, " ")
+    toolTipSubText: Shared.cityOf(zone)
 
     Brand { id: brand }
 
@@ -65,7 +66,7 @@ PlasmoidItem {
         hoverEnabled: true
         cursorShape: Qt.PointingHandCursor
         Accessible.role: Accessible.Button
-        Accessible.name: "Clock: " + time.text + ", " + date.text + (Shared.alarms.rings ? ", an alarm rings" : "")
+        Accessible.name: Shared.alarms.rings ? Words.t("Clock: {time}, {date}, an alarm rings", { time: time.text, date: date.text }) : Words.t("Clock: {time}, {date}", { time: time.text, date: date.text })
         Accessible.onPressAction: root.expanded = !root.expanded
         onClicked: root.expanded = !root.expanded
         Grid {
@@ -92,7 +93,7 @@ PlasmoidItem {
                 id: date
                 width: face.upright ? face.width - 6 : implicitWidth
                 horizontalAlignment: Text.AlignHCenter
-                text: root.now.toLocaleDateString(Qt.locale(), face.upright ? "d MMM" : Qt.locale().dateFormat(Locale.ShortFormat))
+                text: root.now.toLocaleDateString(Qt.locale(), face.upright ? Words.t("d MMM") : Qt.locale().dateFormat(Locale.ShortFormat))
                 color: face.ink
                 opacity: face.containsMouse || root.expanded ? 1 : 0.72
                 font.family: brand.sans
@@ -111,13 +112,13 @@ PlasmoidItem {
     function openApp() { shell.connectSource("systemd-run --user --collect --quiet kclock"); expanded = false; }
     Plasmoid.contextualActions: [
         PlasmaCore.Action {
-            text: "24-hour time"
+            text: Words.t("24-hour time")
             checkable: true
             checked: Shared.twentyFour
             onTriggered: Shared.set("hours", Shared.twentyFour ? "12" : "24")
         },
         PlasmaCore.Action {
-            text: "Open the clock app"
+            text: Words.t("Open the clock app")
             icon.name: "org.kde.kclock"
             visible: Shared.alarms.there
             onTriggered: root.openApp()

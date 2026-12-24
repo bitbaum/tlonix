@@ -84,6 +84,30 @@
         <p>Se ha comprobado con pruebas y con sustitutos del micrófono y del oído, todavía no con una voz real.</p>
       </article></li>
 
+      <li><article class="log-entry" id="projects-and-helpers" aria-labelledby="projects-and-helpers-t">
+        <p class="log-meta"><time datetime="2026-12-24">24 de diciembre de 2026</time><span class="st st-today">funciona hoy</span></p>
+        <h2 id="projects-and-helpers-t"><a href="es/log.html#projects-and-helpers">Cada proyecto tiene sus propias herramientas, y los ayudantes de código conocen este ordenador</a></h2>
+        <p>Escribe <code>tlonix env</code> en la carpeta de un proyecto. Mira lo que hay (Node, Python, Rust, Go y otros) y escribe dos archivos pequeños, que ves antes. Permite la carpeta una vez, y sus herramientas están ahí cuando entras y desaparecen cuando sales. <code>tlonix new</code> empieza un proyecto, y <code>tlonix git</code> prepara git con unas pocas preguntas.</p>
+        <p>Claude Code, Codex y opencode saben desde el principio que esto es Tlonix, cómo añadir un programa y qué no tocar. Después de <code>tlonix agents add</code>, un cambio que uno de ellos quiera hacer en el sistema puede pasar a Virgil, donde espera tu sí.</p>
+        <p><code>tlonix code</code> abre el ayudante que elegiste y guarda la carpeta como estaba; <code>tlonix code --undo</code> la deja como antes. No se guarda lo que produce una compilación, ni los archivos de más de 20 MB, ni los proyectos dentro de la carpeta. Cuando una orden falla, <code>tlonix explain</code> pregunta el motivo al modelo que elegiste, después de mostrarte todo lo que enviaría.</p>
+      </article></li>
+
+      <li><article class="log-entry" id="updates-say-why" aria-labelledby="updates-say-why-t">
+        <p class="log-meta"><time datetime="2026-12-24">24 de diciembre de 2026</time><span class="st st-today">funciona hoy</span></p>
+        <h2 id="updates-say-why-t"><a href="es/log.html#updates-say-why">Cuando una actualización no sale bien, el ordenador dice por qué</a></h2>
+        <p>Tlonix se actualiza solo, en segundo plano. Si durante un día no lo consigue, te lo dice una vez, y <code>tlonix status</code> da el motivo en palabras sencillas: sin red, poco espacio, un portátil con batería, una aplicación que NixOS ya no tiene. Esa aplicación se deja fuera y se nombra, y lo demás sigue adelante.</p>
+        <p>En los ordenadores que arrancan con systemd-boot, una versión nueva que en tres arranques no llega al inicio de sesión se aparta, y vuelve la anterior. Las versiones viejas se limpian una vez por semana; quedan las tres más nuevas y todo lo que tenga menos de dos semanas.</p>
+        <p><code>tlonix doctor</code> nombra tu tarjeta gráfica y su controlador. Si la única tarjeta es una que los controladores de NVIDIA todavía admiten, imprime las líneas que activan el controlador propio de NVIDIA. Aún no hemos probado ese controlador en una tarjeta real.</p>
+      </article></li>
+
+      <li><article class="log-entry" id="loki" aria-labelledby="loki-t">
+        <p class="log-meta"><time datetime="2026-12-24">24 de diciembre de 2026</time><span class="st st-today">funciona hoy</span></p>
+        <h2 id="loki-t"><a href="es/log.html#loki">Tu computadora puede trabajar para ti en Loki</a></h2>
+        <p>En Loki dices qué quieres construir y unos agentes de IA hacen el trabajo. Una computadora con Tlonix ya puede ser una de las que usan para trabajar. Activa “tlonix.loki.enable”, escribe una vez “tlonix-loki sign-in” y pega la clave que te da Loki. La computadora aparece entonces en la página Compute de Loki, con sus herramientas de IA y sus tarjetas gráficas NVIDIA, mientras tengas la sesión abierta.</p>
+        <p>Solo hace el trabajo que envías a esta computadora, con tus archivos y tus herramientas, y tu escritorio va primero. Sin esa conexión no corre nada ni se envía nada. La clave se queda en un solo archivo que solo tú puedes leer. “tlonix-loki sign-out” quita la computadora.</p>
+        <p>Esto se probó con el agente real de Loki y un sustituto de Loki, todavía no en el uso diario.</p>
+      </article></li>
+
       <li><article class="log-entry" id="said" aria-labelledby="said-t">
         <p class="log-meta"><time datetime="2026-12-24">24 de diciembre de 2026</time><span class="st st-today">funciona hoy</span></p>
         <h2 id="said-t"><a href="es/log.html#said">Dilo, y está hecho</a></h2>
@@ -98,7 +122,7 @@
         <h2 id="desk-any-screen-t"><a href="es/log.html#desk-any-screen">El escritorio cabe en tu pantalla y habla tu idioma</a></h2>
         <p>El inicio de sesión, la pantalla bloqueada, el lanzador, los avisos y el reproductor miden ahora la pantalla en la que están y el tamaño de tu letra. Probamos cada uno en trece tamaños o más, desde un portátil pequeño y antiguo hasta un monitor 4K ancho. Un aviso largo se abre con «Más», y el que estás leyendo se queda.</p>
         <p>Conecta una segunda pantalla y también tendrá el cielo y una barra. En un ordenador con pantalla táctil, el inicio de sesión tiene teclas para tocar. Mientras el ordenador arranca ves una sola imagen tranquila, y la pregunta por la contraseña del disco forma parte de ella.</p>
-        <p>Todo esto, y los ajustes del cielo, habla ahora alemán, español, francés y portugués de Brasil, además de inglés. Sigue el idioma del sistema. La ventana de Virgil, el panel detrás del reloj y lo que Tlonix escribe en la terminal siguen en inglés.</p>
+        <p>Todo esto, y los ajustes del cielo, habla ahora alemán, español, francés y portugués de Brasil, además de inglés. Sigue el idioma del sistema. La ventana de Virgil y lo que Tlonix escribe en la terminal siguen en inglés.</p>
       </article></li>
 
       <li><article class="log-entry" id="keys-by-number" aria-labelledby="keys-by-number-t">

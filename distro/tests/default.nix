@@ -197,8 +197,8 @@ in
         export HOME=$TMPDIR
         mkdir -p work/shared
         ui=${packages.desktop}/share/plasma/plasmoids/com.tlonix.clock/contents/ui
-        cp $ui/clock.js $ui/places.js $ui/zones.js work/
-        cp $ui/shared/Alarms.qml work/shared/
+        cp $ui/clock.js $ui/words.js $ui/places.js $ui/zones.js work/
+        cp $ui/shared/Alarms.qml $ui/shared/words.js work/shared/
         echo "Alarms Alarms.qml" > work/shared/qmldir
         cp ${./clock.qml} work/clock.qml
         cp ${./alarms.qml} work/alarms.qml
@@ -249,6 +249,7 @@ in
         installer = packages.install-sky;
         guide = "${packages.guide}/lib/node_modules/tlonix-guide";
         music = "${packages.music}/share/tlonix-music";
+        agents = "${packages.agents}";
       }
       ''
         own="$sky/metadata.json $sky/contents/ui $sky/contents/config $sky/contents/art/emblem.svg $look/bin $look/libexec $look/share $desktop/share/plasma/plasmoids $desktop/share/plasma/desktoptheme $desktop/lib/tlonix-osd $installer/bin"
@@ -304,6 +305,18 @@ in
         # Remote providers are used only with a key from the keyring or env.
         grep -q 'if (!key || !this.model) return' $guide/server/model/anthropic.mjs
         grep -q 'if (!this.model || (!key && !LOOPBACK.test(this.url)))' $guide/server/model/openai-compat.mjs
+
+        # What an update may have to fetch to build Virgil: npm's registry,
+        # as the ledger says, and nothing else.
+        grep -oE '"resolved": "https?://[^/"]+' ${../../guide/package-lock.json} | sort -u > npm-hosts
+        diff <(echo '"resolved": "https://registry.npmjs.org') npm-hosts
+        # The part of `tlonix` for coding agents names no address and opens no
+        # connection but to Virgil's socket on this machine; `tlonix mcp` listens
+        # to nothing but its own input.
+        if grep -rhE "https?://" $agents --include='*.py' | grep -vE 'opencode.ai/config.json|modelcontextprotocol.io/specification'; then exit 1; fi
+        if grep -rnE "AF_INET|HTTPSConnection|urllib|\.bind\(|\.listen\(|create_connection|\b(curl|wget|nc|ssh)\b" $agents --include='*.py'; then exit 1; fi
+        test "$(grep -rlE "socket\.socket\(" $agents --include='*.py' | wc -l)" = 1
+        grep -rq "socket.AF_UNIX" $agents --include=virgil.py
 
         # Klangy: its own page on 127.0.0.1, and a recording from
         # the website the first time it is played.
@@ -376,9 +389,10 @@ in
     # once when the person says so, which anyone at the machine may.
     assert lib.hasInfix "switch-to-configuration\" boot" plain.systemd.services.tlonix-update.script;
     assert plain.systemd.services ? tlonix-update-apply;
-    # What the person asks for waits for neither the charger nor another connection; the hourly look does.
-    assert plain.systemd.services.tlonix-update.unitConfig ? ConditionACPower;
-    assert !(plain.systemd.services.tlonix-update-now.unitConfig ? ConditionACPower);
+    # What the person asks for waits for neither the charger nor another
+    # connection; the hourly look does, and says so (tests/updates.sh), which
+    # a condition of systemd's would not.
+    assert !(plain.systemd.services.tlonix-update.unitConfig ? ConditionACPower);
     assert plain.systemd.services.tlonix-update-now.environment ? TLONIX_UPDATE_ASKED;
     assert !(plain.systemd.services.tlonix-update.environment ? TLONIX_UPDATE_ASKED);
     assert lib.hasInfix "tlonix-update-now.service" plain.security.polkit.extraConfig;
@@ -631,6 +645,46 @@ in
       test "$frames" -le 1
     '';
 
+  # "Find out why" is on the notice that a program crashed, on no other and
+  # not once it is over; pressed, it opens the terminal that explains it, on
+  # its own. Without that command there is no such button.
+  crash-card =
+    let
+      crashCardParts = with pkgs.kdePackages; [
+        qtbase
+        qtsvg
+        qtdeclarative
+        kirigami
+        kdeclarative
+        plasma-workspace
+        plasma5support
+      ];
+    in
+    pkgs.runCommand "tlonix-crash-card"
+      (
+        inSoftware
+        // {
+          QML_IMPORT_PATH = lib.makeSearchPath "lib/qt-6/qml" crashCardParts;
+          QT_PLUGIN_PATH = lib.makeSearchPath "lib/qt-6/plugins" crashCardParts;
+          QT_QPA_PLATFORM = "offscreen";
+        }
+      )
+      ''
+        export HOME=$TMPDIR XDG_RUNTIME_DIR=$TMPDIR/run LC_ALL=C.UTF-8 QT_FORCE_STDERR_LOGGING=1
+        mkdir -p $XDG_RUNTIME_DIR bin
+        printf '#!/bin/sh\necho "$*" >> %s/ran\n' "$TMPDIR" > bin/systemd-run
+        chmod +x bin/systemd-run
+        ui=${packages.desktop}/share/plasma/plasmoids/com.tlonix.notices/contents/ui
+        see() { timeout 60 qml ${./crash-card.qml} -- $ui 2>&1 | tee -a $out; }
+        PATH=$PWD/bin:$PATH see | tee log
+        grep -q 'CARD false false false$' log
+        cp bin/systemd-run bin/tlonix-why-crash
+        PATH=$PWD/bin:$PATH see | tee log
+        grep -q 'CARD true false false$' log
+        test "$(cat $TMPDIR/ran)" = "--user --collect --quiet tlonix-why-crash"
+        if grep -Eq 'did not load|is not a type|ReferenceError|TypeError|Unable to assign|Cannot assign' $out; then exit 1; fi
+      '';
+
   # The way to another World, each of its three ways, drawn without a
   # graphics card (tests/travel.qml): through the rings with the sky kept
   # (the look Full), through the rings onto the whole new frame (Calm), and
@@ -801,7 +855,7 @@ in
   # large; and in German, whose words are long, at 14. Each stand
   # (tests/<name>.qml) draws a real part of the desktop at one size after
   # another and asks tests/fits.js what is wrong with it. The three run side by
-  # side. result/<name>-<points>/: a few pictures, those of every fault, the log.
+  # side. result/<name>-<points>-<language>/: a few pictures, those of every fault, the log.
   any-screen =
     pkgs.runCommand "tlonix-any-screen"
       (
@@ -824,10 +878,12 @@ in
             pkgs.kdePackages.kcoreaddons
             pkgs.kdePackages.kdeclarative
             pkgs.kdePackages.libplasma
-            pkgs.kdePackages.plasma-workspace # the notices' and the players' models
+            pkgs.kdePackages.plasma5support # a crash's notice starts what looks into it
+            pkgs.kdePackages.plasma-workspace # the notices' and the players' models, the clock's time zones
           ];
           desktop = ../pkgs/desktop;
           apps = ../../guide/apps.json;
+          zones = "${packages.sky}/share/plasma/wallpapers/${packages.sky.pluginId}/contents/ui/zones.js";
           tests = ./.;
         }
       )
@@ -845,7 +901,7 @@ in
         done
         # round <name> <points> <language>
         round() {
-          pictures=$out/$1-$2
+          pictures=$out/$1-$2-''${3%%_*}
           mkdir -p $pictures
           (cd work-$1 && LANG=$3 XDG_CONFIG_HOME=$NIX_BUILD_TOP/config-$2 timeout 900 qml $1.qml -- $pictures) >$pictures/log 2>&1 \
             || { cat $pictures/log $TMPDIR/xvfb.log; echo "$1 does not fit at $2 points (above)"; return 1; }
@@ -853,32 +909,40 @@ in
           grep -Eq "^$1: [1-9][0-9]* (screens|rounds), 0 faults" $pictures/log || return 1
           if grep -Eq 'is not a type|is not installed|ReferenceError|TypeError|Cannot assign|Unable to assign' $pictures/log; then return 1; fi
         }
-        # stand <name> <the files it draws...>
+        # stand <name> <the files it draws...>      (more="<points> <language>": one round more)
         stand() {
           name=$1; shift
           mkdir work-$name
-          cp "$@" $tests/$name.qml $tests/fits.js work-$name/
-          chmod u+w work-$name/*
+          cp -r "$@" $tests/$name.qml $tests/fits.js work-$name/
+          chmod -R u+w work-$name
           # (A widget's own main.qml wants the panel around it; the stand draws what opens.)
           if [ $name != login ]; then rm work-$name/main.qml; fi
           if [ $name = launcher ]; then python3 $desktop/plasmoids/make-shop.py $apps work-$name/shop.js; fi
           # The sky has its own checks; here a plain evening is behind it.
           echo 'import QtQuick; Rectangle { color: "#1b2433" }' > work-$name/Background.qml
+          # The clock keeps what all clocks share in a folder of its own; and the place is the time zone's city.
+          if [ $name = clock-panel ]; then
+            cp $zones work-$name/zones.js
+            sed -i 's/@given@/false/; s/@latitude@/0/; s/@longitude@/0/' work-$name/shared/Shared.qml
+            python3 $desktop/shared/words.py qml work-$name/shared
+          fi
           python3 $desktop/shared/words.py qml work-$name
           rounds=
-          for how in "10 en_US.UTF-8" "20 en_US.UTF-8" "14 de_DE.UTF-8"; do
+          for how in "10 en_US.UTF-8" "20 en_US.UTF-8" "14 de_DE.UTF-8" ''${more:+"$more"}; do
             round $name $how & rounds="$rounds $!"
           done
           for one in $rounds; do wait $one || exit 1; done
           # Larger letters did arrive: no picture is the same at both sizes.
-          for picture in $out/$name-10/*.png; do
-            if cmp -s $picture $out/$name-20/$(basename $picture); then echo "$picture is the same at 20 points"; exit 1; fi
+          for picture in $out/$name-10-en/*.png; do
+            if cmp -s $picture $out/$name-20-en/$(basename $picture); then echo "$picture is the same at 20 points"; exit 1; fi
           done
         }
         stand login $desktop/login/Main.qml $desktop/shared/*.qml
         for widget in launcher notices playing; do
           stand $widget $desktop/plasmoids/com.tlonix.$widget/contents/ui/* $desktop/shared/{Brand,Moon,Quiet}.qml
         done
+        # In Spanish the row for a new alarm takes two lines at the smallest letters already.
+        more="10 es_ES.UTF-8" stand clock-panel $desktop/plasmoids/com.tlonix.clock/contents/ui/* $desktop/shared/Brand.qml
       '';
 
   # No package of ours installs into a folder that belongs to another
@@ -1079,6 +1143,8 @@ in
       {
         nativeBuildInputs = [
           pkgs.util-linux
+          pkgs.jq
+          pkgs.python3
           packages.sky
         ];
         cli = packages.cli;
@@ -1087,6 +1153,171 @@ in
       ''
         export HOME=$TMPDIR
         bash ${./cli.sh} | tee $out
+      '';
+
+  # The updater, run for real in every way it can end: waiting, a build that
+  # fails, a full start menu, switched off in the middle, a version that does
+  # not start; and which earlier systems stay (tests/updates.sh).
+  updater =
+    let
+      machine =
+        extra:
+        (pkgs.nixos {
+          imports = [
+            module
+            {
+              tlonix.enable = true;
+              system.stateVersion = "26.11";
+            }
+            extra
+          ];
+        }).config;
+      plain = machine { };
+      efi = machine { boot.loader.systemd-boot.enable = true; };
+      counting = c: c.boot.loader.systemd-boot.bootCounting.enable;
+    in
+    # A version that does not start is given up where the start menu can
+    # count, and where the login that says "it started" is one we know.
+    assert counting efi;
+    assert efi.systemd.services.tlonix-started.requiredBy == [ "boot-complete.target" ];
+    assert lib.hasSuffix "tlonix-fell-back /boot/loader/entries" efi.systemd.services.tlonix-fell-back.serviceConfig.ExecStart;
+    assert !(counting plain) && !(plain.systemd.services ? tlonix-started);
+    assert
+      !(counting (machine {
+        boot.loader.systemd-boot.enable = true;
+        services.displayManager.sddm.enable = false;
+      }));
+    # Swept once a week, by NixOS's own service, after ours said what stays.
+    assert plain.nix.gc.automatic && plain.nix.gc.options == "";
+    assert lib.hasSuffix "/bin/tlonix-tidy" plain.systemd.services.nix-gc.preStart;
+    assert plain.systemd.user.timers ? tlonix-update-notice;
+    pkgs.runCommand "tlonix-updater-check"
+      {
+        nativeBuildInputs = [
+          pkgs.getent
+          pkgs.gitMinimal
+          pkgs.jq
+          pkgs.nix
+          pkgs.util-linux
+        ];
+        updater = pkgs.writeText "tlonix-update" efi.systemd.services.tlonix-update.script;
+        programs = pkgs.callPackage ../pkgs/updates { };
+      }
+      ''
+        bash ${./updates.sh} | tee $out
+      '';
+
+  # From an idea to a running project: `tlonix new`, `env`, `git`, the coding
+  # helper a person chose, and Tab (projects.sh). What `env` writes is read by
+  # the real Nix; every package it names exists here and is free software;
+  # every coding helper on Virgil's list is started by its real name.
+  projects =
+    let
+      free = import nixpkgs { inherit system; };
+      all = import nixpkgs {
+        inherit system;
+        config.allowUnfree = true;
+      };
+      kinds = (lib.importJSON ../pkgs/cli/kinds.json).kinds;
+      # Beside the kinds: what is added for a lock file or a build file (env.sh).
+      named = lib.unique (
+        lib.concatMap (k: k.packages) (lib.attrValues kinds)
+        ++ [
+          "yarn"
+          "rustup"
+          "meson"
+          "ninja"
+          "gradle"
+        ]
+      );
+      helpers = lib.filter (a: lib.elem "coding helper" (a.need or [ ])) (lib.importJSON ../../guide/apps.json).apps;
+    in
+    assert lib.all (
+      name:
+      (builtins.tryEval (lib.getAttrFromPath (lib.splitString "." name) free).drvPath).success
+      || throw "kinds.json: ${name} is not here, or not free"
+    ) named;
+    assert lib.all (
+      app:
+      app.command == all.${app.attr}.meta.mainProgram
+      && app.openSource == !(all.${app.attr}.meta.unfree or false)
+      || throw "apps.json: ${app.name}'s command or licence is not what its package says"
+    ) helpers;
+    pkgs.runCommand "tlonix-projects-check"
+      {
+        nativeBuildInputs = [
+          pkgs.util-linux
+          pkgs.bashInteractive
+          pkgs.direnv
+          pkgs.git
+          pkgs.nix
+          pkgs.openssh
+          packages.cli
+        ];
+        cli = packages.cli;
+        inherit nixpkgs system;
+        lock = ../../flake.lock;
+      }
+      ''
+        export HOME=$TMPDIR
+        bash ${./projects.sh} | tee $out
+      '';
+
+  # Coding agents: the text they are told (made from this very system, and
+  # placed where each really looks), `tlonix mcp` spoken to by a scripted
+  # client, `tlonix ask` and `explain` against a stand-in for Virgil, and a
+  # folder put back as it was (tests/agents.py).
+  agents =
+    let
+      eval =
+        extra:
+        (pkgs.nixos {
+          imports = [
+            module
+            {
+              tlonix.enable = true;
+              system.stateVersion = "26.11";
+            }
+            extra
+          ];
+        }).config.environment.etc;
+      plain = eval { };
+      without = eval { tlonix.agents.instructions = false; };
+      own = eval { environment.etc."claude-code/CLAUDE.md".text = "mine"; };
+      told = eval { tlonix.updates.flake = "/home/alice/nixos-config"; };
+      places = [
+        "claude-code/CLAUDE.md"
+        "codex/skills/tlonix"
+        "opencode/opencode.json"
+      ];
+    in
+    assert lib.all (p: plain ? ${p}) places;
+    assert !(lib.any (p: without ? ${p}) places);
+    assert without ? "tlonix/AGENTS.md";
+    assert own."claude-code/CLAUDE.md".text == "mine";
+    # (This one would take every other MCP server away from the person.)
+    assert !(plain ? "claude-code/managed-mcp.json");
+    assert
+      (builtins.fromJSON plain."opencode/opencode.json".text).instructions == [ "/etc/tlonix/AGENTS.md" ];
+    pkgs.runCommand "tlonix-agents-check"
+      {
+        nativeBuildInputs = [
+          pkgs.python3
+          pkgs.git
+          pkgs.util-linux
+        ];
+        CLI = packages.cli;
+        GUIDE = ../../guide/server;
+        ABOUT = dirOf plain."tlonix/AGENTS.md".source;
+      }
+      ''
+        export HOME=$TMPDIR
+        cmp ${plain."claude-code/CLAUDE.md".source} $ABOUT/AGENTS.md
+        test -s ${plain."codex/skills/tlonix".source}/SKILL.md
+        grep -q '`/etc/nixos/flake.nix`' $ABOUT/AGENTS.md
+        grep -q '`/home/alice/nixos-config/flake.nix`' ${told."tlonix/AGENTS.md".source}
+        grep -q '^- `tlonix.agents.instructions` ' $ABOUT/options.md
+        python3 -B ${./agents.py} 2>&1 | tee $out
       '';
 
   # Tlonix in the terminal (distro/pkgs/shell), in a real interactive bash.
@@ -1135,6 +1366,60 @@ in
       ''
         bash ${./shell.sh} | tee $out
         bash ${./zellij.sh} | tee -a $out
+      '';
+
+  # This computer on a Loki account: off, there is none of it; on, the agent is
+  # the person's own service, starts only once they signed in, and the
+  # configuration holds no key. Then sign-in and the real agent, against a
+  # stand-in for Loki (loki.mjs).
+  loki =
+    let
+      eval =
+        extra:
+        (pkgs.nixos {
+          imports = [
+            module
+            {
+              tlonix.enable = true;
+              system.stateVersion = "26.11";
+            }
+            extra
+          ];
+        }).config;
+      hasCli = c: lib.any (p: (p.name or "") == "tlonix-loki") c.environment.systemPackages;
+      off = eval { };
+      on = eval { tlonix.loki.enable = true; };
+      url = "http://127.0.0.1:8799";
+      other = eval {
+        tlonix.loki.enable = true;
+        tlonix.loki.url = url;
+      };
+      unit = on.systemd.user.services.loki-agent;
+    in
+    assert !(off.systemd.user.services ? loki-agent) && !hasCli off;
+    assert hasCli on;
+    assert !(on.systemd.services ? loki-agent);
+    assert unit.wantedBy == [ "default.target" ];
+    assert unit.unitConfig.ConditionPathExists == "%h/.config/loki/fleet-runner-token";
+    assert unit.serviceConfig.Restart == "on-failure";
+    assert unit.environment.LOKI_RUNNER_AS == "server";
+    assert unit.environment.LOKI_WEB_URL == "https://loki.orangecat.ch";
+    # It never tidies the folder a person works in (see loki.nix).
+    assert !(unit.environment ? LOKI_BOX_PREPARE);
+    assert other.systemd.user.services.loki-agent.environment.LOKI_WEB_URL == url;
+    pkgs.runCommand "tlonix-loki-check"
+      {
+        nativeBuildInputs = [
+          pkgs.nodejs
+          pkgs.git
+          pkgs.procps
+        ];
+        agent = lib.getExe packages.loki-agent;
+        shell = pkgs.runtimeShell;
+        cli = lib.getExe (pkgs.callPackage ../pkgs/loki/cli.nix { inherit url; });
+      }
+      ''
+        node ${./loki.mjs} | tee $out
       '';
 
   login = pkgs.testers.runNixOSTest (import ./login.nix { inherit module; });
@@ -1187,6 +1472,11 @@ in
     # Another keeper of keys is left alone.
     assert !(machine { programs.gnupg.agent = { enable = true; enableSSHSupport = true; }; }).config.programs.ssh.startAgent;
     assert lib.any (p: lib.getName p == "carlito") plain.fonts.packages;
+    # Code has a face of its own, before Plasma's; a line of yours comes first.
+    assert lib.head plain.fonts.fontconfig.defaultFonts.monospace == "JetBrains Mono";
+    assert lib.head (machine { fonts.fontconfig.defaultFonts.monospace = lib.mkBefore [ "Hack" ]; }).config.fonts.fontconfig.defaultFonts.monospace == "Hack";
+    assert lib.hasPrefix "JetBrains Mono," plain.tlonix.desktop.settings.kdeglobals.General.fixed;
+    assert lib.all (name: lib.any (p: lib.getName p == name) plain.fonts.packages) [ "jetbrains-mono" "nerd-fonts-symbols-only" ];
     assert rules != null;
     pkgs.runCommand "tlonix-builders-check" { } ''
       grep -q 'TAG+="uaccess"' ${rules}/lib/udev/rules.d/70-tlonix-serial.rules
@@ -1194,7 +1484,97 @@ in
       touch $out
     '';
 
+  # The machine under the builder (modules/machine.nix): each option gives
+  # what its description says, as a whole system that evaluates, and nothing
+  # of it is there until somebody asks.
+  machine =
+    let
+      eval =
+        extra:
+        (import "${nixpkgs}/nixos/lib/eval-config.nix" {
+          inherit system;
+          modules = [
+            module
+            {
+              tlonix.enable = true;
+              system.stateVersion = "26.11";
+              time.timeZone = "Europe/Lisbon";
+              fileSystems."/" = {
+                device = "/dev/disk/by-label/nixos";
+                fsType = "ext4";
+              };
+              boot.loader.systemd-boot.enable = true;
+            }
+            extra
+          ];
+        }).config;
+      whole = c: lib.isString (builtins.unsafeDiscardStringContext c.system.build.toplevel.drvPath);
+      fails = c: !(builtins.tryEval c.system.build.toplevel.drvPath).success;
+      open = [
+        "nvidia-x11"
+        "nvidia-settings"
+      ];
+      plain = eval { };
+      current = eval {
+        tlonix.graphics.nvidia = "current";
+        tlonix.containers.enable = true;
+        tlonix.ai.local.enable = true;
+        nixpkgs.config.allowUnfreePackages = open;
+      };
+      older = eval {
+        tlonix.graphics.nvidia = "older";
+        nixpkgs.config.allowUnfreePackages = open ++ [ "nvidia-kernel-modules" ];
+      };
+      # As Virgil's file says it, with two apps NixOS does not have (any more).
+      file = eval {
+        tlonix.guide.systemSettings = ./fixtures/tlonix-containers.json;
+        tlonix.boards.enable = true;
+      };
+      beside = eval {
+        tlonix.containers.enable = true;
+        virtualisation.docker.enable = true;
+      };
+    in
+    assert !plain.virtualisation.podman.enable && !plain.hardware.nvidia.enabled && !plain.services.ollama.enable;
+    assert !(plain.environment.etc ? "tlonix/apps-missing.json");
+    # NVIDIA: the driver for the card, and only after its licence was accepted by name.
+    assert whole current && current.hardware.nvidia.open;
+    assert whole older && !older.hardware.nvidia.open;
+    assert lib.hasPrefix "580." older.hardware.nvidia.package.version;
+    assert lib.versionAtLeast current.hardware.nvidia.package.version "590";
+    assert fails (eval { tlonix.graphics.nvidia = "current"; });
+    assert fails (eval {
+      tlonix.graphics.nvidia = "older";
+      nixpkgs.config.allowUnfreePackages = open;
+    });
+    assert current.hardware.nvidia-container-toolkit.enable;
+    # The local model uses the card, with the engine NixOS's cache has built.
+    assert current.services.ollama.package.outPath == pkgs.ollama-vulkan.outPath;
+    assert current.services.ollama.environmentVariables.OLLAMA_VULKAN == "1";
+    assert !(plain.services.ollama.environmentVariables ? OLLAMA_VULKAN);
+    # Containers: Podman under Docker's name; no Docker, nobody in a group.
+    assert whole file && file.virtualisation.podman.enable && file.virtualisation.podman.dockerCompat;
+    assert file.virtualisation.containers.registries.settings.unqualified-search-registries == [ "docker.io" ];
+    assert file.systemd.sockets.podman.wantedBy == [ ] && file.systemd.user.sockets.podman.wantedBy == [ "sockets.target" ];
+    assert lib.hasInfix "podman/podman.sock" file.environment.extraInit;
+    # Beside Docker itself, `docker` stays Docker and programs go on finding it.
+    assert !(lib.hasInfix "podman/podman.sock" beside.environment.extraInit) && !beside.virtualisation.podman.dockerCompat;
+    assert !file.virtualisation.docker.enable && file.users.groups.podman.members == [ ];
+    assert lib.any (p: lib.getName p == "docker-compose") file.environment.systemPackages;
+    # An app NixOS dropped does not stop the updates: it is left out, and named.
+    assert lib.any (p: lib.getName p == "hello") file.environment.systemPackages;
+    assert
+      builtins.fromJSON file.environment.etc."tlonix/apps-missing.json".text == [
+        "no-longer-in-nixos"
+        "python2Packages.gone"
+      ];
+    # The locked screen takes a finger; sudo and the login do not.
+    assert plain.services.fprintd.enable && plain.security.pam.services.kde-fingerprint.fprintAuth;
+    assert !plain.security.pam.services.sudo.fprintAuth && !plain.security.pam.services.login.fprintAuth;
+    pkgs.runCommand "tlonix-machine-check" { } "touch $out";
+
   weight = pkgs.testers.runNixOSTest (import ./weight.nix { inherit module; });
+  updates = pkgs.testers.runNixOSTest (import ./updates.nix { inherit module; });
   steady = pkgs.testers.runNixOSTest (import ./steady.nix { inherit module; });
   becomes = pkgs.testers.runNixOSTest (import ./becomes.nix { inherit nixpkgs self packages; });
 }
