@@ -40,7 +40,10 @@ let
   };
 
   # The desktop a new person starts with: the panel, the login, the splash.
-  desktop = pkgs.callPackage ../pkgs/desktop { inherit sky look location; };
+  desktop = pkgs.callPackage ../pkgs/desktop {
+    inherit sky look location;
+    defaultWeather = cfg.sky.weather.enable;
+  };
 
   # The keys: one definition (distro/keys/scheme.json), rebound with tlonix.keys.
   scheme = lib.importJSON ../keys/scheme.json;
@@ -110,6 +113,9 @@ let
       ) groups
     );
 
+  # The menu entries in the person's language (the words: pkgs/desktop/shared/words.json).
+  inherit (import ../pkgs/desktop/shared/words.nix { inherit lib; }) entries;
+
   # Virgil, the guide: Meta+Space, say or touch what you want.
   guide = pkgs.callPackage ../../guide/nix/package.nix { };
   # What Virgil wrote into the machine's flake (apps, the local model), read
@@ -155,7 +161,39 @@ let
       "guide"
       "voice"
     ];
+    extraConfig = entries {
+      GenericName = "Say what you want";
+      Comment = "Change your computer by saying or touching what you want";
+    };
   };
+
+  # The black screen while the computer starts: the emblem, the name, and the
+  # question for the disk's passphrase.
+  start = pkgs.callPackage ../pkgs/start { };
+
+  # What draws the login is started by NixOS's own command. Where there is a
+  # touch screen (udev knows), the same command is told of Plasma's keys to
+  # tap; anywhere else, and whenever that cannot be found out, it is the plain
+  # one, so that nobody is left without a login for want of a keyboard.
+  loginScreen =
+    let
+      plain = options.services.displayManager.sddm.wayland.compositorCommand.default;
+      # Nobody is logged in there who has chosen colours: the night's.
+      night = pkgs.runCommandLocal "tlonix-login-colours" { } ''
+        mkdir $out
+        cp ${look}/share/color-schemes/TlonixNight.colors $out/kdeglobals
+      '';
+      keys = pkgs.writeShellScript "tlonix-login-keys" ''
+        export XDG_CONFIG_DIRS=${night}:/etc/xdg XDG_CURRENT_DESKTOP=KDE KDE_SESSION_VERSION=6
+        exec ${lib.getExe' pkgs.kdePackages.plasma-keyboard "plasma-keyboard"}
+      '';
+    in
+    pkgs.writeShellScript "tlonix-login-screen" ''
+      if [ -x ${keys} ] && ${lib.getExe pkgs.gnugrep} -qsx E:ID_INPUT_TOUCHSCREEN=1 /run/udev/data/c13:*; then
+        exec ${plain} --inputmethod ${keys}
+      fi
+      exec ${plain}
+    '';
 
   uiFont = size: "Inter,${toString size},-1,5,400,0,0,0,0,0,0,0,0,0,0,1";
 
@@ -222,6 +260,10 @@ let
       "zellij"
       "command"
     ];
+    extraConfig = entries {
+      GenericName = "Tlonix terminal";
+      Comment = "Open your configured Tlonix terminal";
+    };
   };
 
   # Klangy: a program with its own window, not a page in a browser.
@@ -356,6 +398,10 @@ let
       "radio"
       "tlonix"
     ];
+    extraConfig = entries {
+      GenericName = "Tlonix music";
+      Comment = "Say what you feel and hear it";
+    };
   };
 
   kittyDefaultConf = ''
@@ -372,6 +418,23 @@ let
     inactive_tab_background #12151e
     window_padding_width 10
     font_size 11.5
+    # What programs write in colour (the colours as in Zellij below).
+    color0 #12151e
+    color1 #e06c75
+    color2 #98c379
+    color3 #e8c07a
+    color4 #7aa2f7
+    color5 #bb9af7
+    color6 #7dcfff
+    color7 #c8c5be
+    color8 #7c7c88
+    color9 #f08c94
+    color10 #b1d694
+    color11 #f4d59c
+    color12 #9dbafa
+    color13 #cfb6fa
+    color14 #a6dfff
+    color15 #ece8df
     enable_audio_bell no
     confirm_os_window_close 0
     # Ctrl+C copies what is marked and takes the mark away, so the next one
@@ -541,6 +604,8 @@ let
 in
 {
   imports = [
+    # The desktop goes first on a busy computer: tlonix.steady.
+    ./steady.nix
     # Keeping the machine current: tlonix.updates.
     ./updates.nix
     # What somebody who builds things expects to be there: tlonix.shell.tools.
@@ -577,7 +642,7 @@ in
       description = ''
         The terminal pinned to the Tlonix dock and set as the desktop default.
         "kitty-zellij" installs Kitty and Zellij with Tlonix dark
-        moon-gold defaults under /etc/xdg (override in ~/.config). Switch to
+        moon-gold defaults under /etc (override in ~/.config). Switch to
         "ghostty", "alacritty", "wezterm", or "konsole" in one line or by
         asking Virgil.
       '';
@@ -602,13 +667,15 @@ in
       default = [
         pkgs.haruna
         pkgs.kdePackages.kcalc
+        pkgs.kdePackages.kclock
       ];
-      defaultText = lib.literalExpression "[ pkgs.haruna pkgs.kdePackages.kcalc ]";
+      defaultText = lib.literalExpression "[ pkgs.haruna pkgs.kdePackages.kcalc pkgs.kdePackages.kclock ]";
       example = lib.literalExpression "[ pkgs.vlc ]";
       description = ''
         What anybody expects of a computer on its first day and Plasma does
-        not bring: something that plays a film, and a calculator. An empty
-        list leaves them out.
+        not bring: something that plays a film, a calculator, and the clock app
+        that rings the alarms and timers of the clock in the bar. A list of
+        your own replaces all three; an empty one leaves them out.
       '';
     };
 
@@ -651,7 +718,8 @@ in
         Let the sky show the real weather. Every 15 minutes the wallpaper asks
         api.open-meteo.com for the weather at the place above, rounded to 0.1
         degree, and sends nothing else. `false` makes no call; the sun, the
-        moon and the stars are computed on the machine either way.
+        moon and the stars are computed on the machine either way. It is also
+        what the clock in the bar starts with, for whoever has not chosen.
       '';
     };
 
@@ -1037,6 +1105,22 @@ in
         services.displayManager.sddm.wayland.enable = lib.mkDefault true;
         services.displayManager.defaultSession = lib.mkDefault "plasma"; # Plasma on Wayland
 
+        # From the first second it is Tlonix: the emblem on black instead of
+        # lines of text, and the disk's passphrase asked there (Esc shows the
+        # text). The list of versions to go back to waits two seconds.
+        # `boot.plymouth.enable = false;` brings the text back.
+        boot.plymouth.enable = lib.mkDefault true;
+        boot.plymouth.theme = lib.mkDefault "tlonix";
+        boot.plymouth.themePackages = [ start ];
+        boot.plymouth.font = lib.mkDefault "${pkgs.inter}/share/fonts/truetype/InterVariable.ttf";
+        boot.kernelParams = lib.mkIf config.boot.plymouth.enable [ "quiet" ];
+        boot.consoleLogLevel = lib.mkIf config.boot.plymouth.enable (lib.mkDefault 3);
+        boot.loader.timeout = lib.mkDefault 2;
+
+        # A tablet, or a laptop folded over: the picture turns with it. The
+        # service starts only where there is a sensor for it.
+        hardware.sensor.iio.enable = lib.mkDefault true;
+
         # NixOS's Plasma module starts two services that use the network
         # without being asked each time: the location service (it sends the
         # Wi-Fi networks in range to a server to learn where the machine is)
@@ -1123,6 +1207,8 @@ in
           # buttons everybody looks for. Nothing on the left.
           kwinrc."org.kde.kdecoration2".ButtonsOnLeft = lib.mkDefault "";
           kwinrc."org.kde.kdecoration2".ButtonsOnRight = lib.mkDefault "IAX";
+          # A screen plugged in later gets the sky and a bar at once (pkgs/look/screens).
+          kwinrc.Plugins."com.tlonix.screensEnabled" = lib.mkDefault true;
           # Plasma takes its locked screen from its shell, so the shell is
           # ours: Plasma's own, with Tlonix's locked screen in it.
           plasmashellrc.Shell.ShellPackage = lib.mkDefault desktop.shellId;
@@ -1184,7 +1270,11 @@ in
             '')
           ];
           # Ours and the plain one are never there together.
-          serviceConfig.ExecStartPre = "-${pkgs.systemd}/bin/systemctl --user stop tlonix-desktop-rescue.service";
+          # (Stopped in its first moment it would count as failed: forgotten.)
+          serviceConfig.ExecStartPre = [
+            "-${pkgs.systemd}/bin/systemctl --user stop tlonix-desktop-rescue.service"
+            "-${pkgs.systemd}/bin/systemctl --user reset-failed tlonix-desktop-rescue.service"
+          ];
           # Should it fall three times in a minute, systemd stops trying, and
           # a person would sit in front of a black screen. Then a plain one.
           # (systemd asks for it at every fall; it comes only at the last.)
@@ -1203,9 +1293,20 @@ in
             Type = "exec";
             Slice = "session.slice";
             # Only when systemd has given up: one fall is followed by a new
-            # start of Tlonix's own, and that is better than this.
+            # start of Tlonix's own, and that is better than this. It waits for
+            # the outcome: asked while this is still looking, systemd does not
+            # ask again, and after quick falls nobody would come at all.
             ExecCondition = pkgs.writeShellScript "tlonix-desktop-gave-up" ''
-              [ "$(${pkgs.systemd}/bin/systemctl --user show -p Result --value plasma-plasmashell.service)" = start-limit-hit ]
+              trap 'exit 0' TERM # stopped, because Tlonix's own starts again: that is no failure
+              for _ in $(${pkgs.coreutils}/bin/seq 300); do
+                now=$(${pkgs.systemd}/bin/systemctl --user show -p Result -p ActiveState plasma-plasmashell.service)
+                case "$now" in
+                  *Result=start-limit-hit*) exit 0 ;;
+                  *ActiveState=active*) exit 1 ;;
+                esac
+                ${pkgs.coreutils}/bin/sleep 0.2
+              done
+              exit 1
             '';
             ExecStartPre = "${pkgs.coreutils}/bin/rm -f %E/plasma-${desktop.rescueId}-appletsrc";
             ExecStart = "${pkgs.kdePackages.plasma-workspace}/bin/plasmashell --no-respawn --shell-plugin ${desktop.rescueId}";
@@ -1229,6 +1330,10 @@ in
             # Plasma keeps a person's panels in a file named after the shell.
             # So that nobody's panels start over the day the shell becomes
             # ours, theirs are carried across once, before the desktop starts.
+            # A running timer is seen in the clock's panel; KClock's own card for
+            # it stays in the notices all the time, and removing the timer while
+            # the card is there can bring its service down.
+            "xdg/kclockrc".text = "[Global]\ntimerNotification=Never\n";
             "xdg/plasma-workspace/env/tlonix-shell.sh".text = ''
               c="''${XDG_CONFIG_HOME:-$HOME/.config}"
               if [ ! -e "$c/plasma-${desktop.shellId}-appletsrc" ] && [ -e "$c/plasma-org.kde.plasma.desktop-appletsrc" ]; then
@@ -1263,6 +1368,16 @@ in
         # The login: Tlonix's own, in front of the sky. (900: stronger than
         # Plasma's default "breeze", weaker than your own line.)
         services.displayManager.sddm.theme = lib.mkOverride 900 "${desktop}/share/sddm/themes/${desktop.loginTheme}";
+        # Its letters and its pointer, as on the desktop (NixOS says which
+        # only for Plasma's own login).
+        services.displayManager.sddm.settings.Theme = {
+          Font = lib.mkDefault (uiFont 10);
+          CursorTheme = lib.mkDefault "breeze_cursors";
+          CursorSize = lib.mkDefault 24;
+        };
+        services.displayManager.sddm.wayland.compositorCommand = lib.mkIf (
+          config.services.displayManager.sddm.wayland.compositor == "kwin"
+        ) (lib.mkDefault "${loginScreen}");
 
         # A fingerprint reader unlocks the screen, once a finger is added in
         # System Settings (Users). The service runs only when it is asked, and
@@ -1285,11 +1400,25 @@ in
             ExecStart = lib.getExe look;
           };
         };
+        # The screens changed (KWin says so): the sky and a bar for a new one.
+        # Its own service, because the one above stops with its timer when a
+        # person has chosen to stay in day or night.
+        systemd.user.services.tlonix-screens = {
+          description = "Tlonix look: the sky and a bar on a new screen";
+          serviceConfig = {
+            Type = "oneshot";
+            ExecStart = "${lib.getExe look} --screens";
+          };
+        };
         systemd.user.timers.tlonix-look = {
           description = "Look at the sun every ten minutes";
           wantedBy = [ "graphical-session.target" ];
           partOf = [ "graphical-session.target" ];
           after = [ "graphical-session.target" ];
+          # Not part of timers.target, which is up before anybody's desktop:
+          # with KDE's own timers that made a circle, and to get out of it
+          # systemd left something running at every logout.
+          unitConfig.DefaultDependencies = false;
           timerConfig = {
             OnActiveSec = "5s";
             OnCalendar = "*:0/10";
@@ -1358,6 +1487,7 @@ in
             TLONIX_GUIDE_FLAKE = cfg.guide.flake.dir;
             TLONIX_GUIDE_HOST = cfg.guide.flake.host;
             TLONIX_GUIDE_SETTINGS = "user";
+            TLONIX_WEATHER = if cfg.sky.weather.enable then "1" else "0";
             TLONIX_GUIDE_SHORTCUT = if cfg.keys.virgil == null then "" else cfg.keys.virgil;
             TLONIX_GUIDE_LISTEN_SHORTCUT = if cfg.keys.virgilSpeak == null then "" else cfg.keys.virgilSpeak;
             TLONIX_GUIDE_ALT_SHORTCUT = cfg.guide.altShortcut;
@@ -1368,6 +1498,12 @@ in
             TLONIX_GUIDE_WELCOME_ON_START = "1";
             TLONIX_GUIDE_VOICE_LANGUAGE = cfg.guide.voice.language;
             TLONIX_GUIDE_STANDARD_APPS = if cfg.guide.standardApps then "1" else "0";
+            # How many versions the start menu holds; 0: all there are.
+            TLONIX_GUIDE_VERSIONS =
+              let
+                menu = if config.boot.loader.grub.enable then config.boot.loader.grub else config.boot.loader.systemd-boot;
+              in
+              toString (if menu.configurationLimit == null then 0 else menu.configurationLimit);
           }
           // lib.optionalAttrs (cfg.guide.systemSettings != null) {
             TLONIX_GUIDE_SYSTEM_FILE = baseNameOf (toString cfg.guide.systemSettings);

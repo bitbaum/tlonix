@@ -5,8 +5,38 @@
   <link rel="alternate" type="text/html" href="https://tlonix.com/log.html"/>
   <link rel="self" type="application/atom+xml" href="https://tlonix.com/log.xml"/>
   <id>https://tlonix.com/log.html</id>
-  <updated>2026-12-24T07:40:00Z</updated>
+  <updated>2026-12-24T09:00:00Z</updated>
   <author><name>Tlonix</name><uri>https://tlonix.com/</uri></author>
+  <entry>
+    <title>Every project gets its own tools, and coding helpers know this computer</title>
+    <link rel="alternate" type="text/html" href="https://tlonix.com/log.html#projects-and-helpers"/>
+    <id>https://tlonix.com/log.html#projects-and-helpers</id>
+    <published>2026-12-24T09:00:00Z</published>
+    <updated>2026-12-24T09:00:00Z</updated>
+    <content type="html">&lt;p&gt;Type &lt;code&gt;tlonix env&lt;/code&gt; in a project’s folder. It looks at what is there (Node, Python, Rust, Go and others) and writes two small files, which you see first. Allow the folder once, and its tools are there when you enter it and gone when you leave. &lt;code&gt;tlonix new&lt;/code&gt; starts a project, and &lt;code&gt;tlonix git&lt;/code&gt; sets git up with a few questions.&lt;/p&gt;
+        &lt;p&gt;Claude Code, Codex and opencode are told from the start that this is Tlonix, how to add a program and what to leave alone. After &lt;code&gt;tlonix agents add&lt;/code&gt;, a change one of them wants to make to the system can be handed to Virgil, where it waits for your yes.&lt;/p&gt;
+        &lt;p&gt;&lt;code&gt;tlonix code&lt;/code&gt; opens the helper you chose and keeps the folder as it was; &lt;code&gt;tlonix code --undo&lt;/code&gt; puts it back. Build output, files over 20 MB and projects inside the folder are not kept. When a command fails, &lt;code&gt;tlonix explain&lt;/code&gt; asks the model you chose why, after showing you everything it would send.&lt;/p&gt;</content>
+  </entry>
+  <entry>
+    <title>When an update does not go through, the computer says why</title>
+    <link rel="alternate" type="text/html" href="https://tlonix.com/log.html#updates-say-why"/>
+    <id>https://tlonix.com/log.html#updates-say-why</id>
+    <published>2026-12-24T09:00:00Z</published>
+    <updated>2026-12-24T09:00:00Z</updated>
+    <content type="html">&lt;p&gt;Tlonix updates itself in the background. If that has not worked for a day, you are told once, and &lt;code&gt;tlonix status&lt;/code&gt; gives the reason in plain words: no network, not enough room, a laptop on battery, an app NixOS no longer has. An app that is gone is left out and named, and the rest goes on.&lt;/p&gt;
+        &lt;p&gt;On computers that start with systemd-boot, a new version that does not reach the login in three starts is set aside, and the one before runs again. Old versions are cleared once a week; the newest three, and everything younger than two weeks, stay.&lt;/p&gt;
+        &lt;p&gt;&lt;code&gt;tlonix doctor&lt;/code&gt; names your graphics card and its driver. For a computer whose only graphics card is one that NVIDIA’s drivers still support, it prints the lines that switch on NVIDIA’s own driver. We have not tried that driver on a real card yet.&lt;/p&gt;</content>
+  </entry>
+  <entry>
+    <title>The desktop fits the screen you have, and speaks your language</title>
+    <link rel="alternate" type="text/html" href="https://tlonix.com/log.html#desk-any-screen"/>
+    <id>https://tlonix.com/log.html#desk-any-screen</id>
+    <published>2026-12-24T09:00:00Z</published>
+    <updated>2026-12-24T09:00:00Z</updated>
+    <content type="html">&lt;p&gt;The login, the locked screen, the launcher, the notices and the player now measure the screen they are on and the size of your letters. We tried each at thirteen sizes or more, from a small old laptop to a wide 4K monitor. A long notice opens with More, and a notice you are reading stays.&lt;/p&gt;
+        &lt;p&gt;Plug in a second screen and it gets the sky and a bar too. On a computer with a touch screen, the login has keys to tap. While the computer starts you see one calm picture, and the question for the disk’s passphrase is part of it.&lt;/p&gt;
+        &lt;p&gt;These parts, and the settings of the sky, now speak German, Spanish, French and Brazilian Portuguese as well as English. They follow the language of the system. Virgil’s own window, and what Tlonix prints in the terminal, are still in English.&lt;/p&gt;</content>
+  </entry>
   <entry>
     <title>More of the desktop from the keyboard</title>
     <link rel="alternate" type="text/html" href="https://tlonix.com/log.html#keys-by-number"/>
@@ -19,13 +49,53 @@
   </entry>
   <entry>
     <title>The first hour of building something</title>
-    <link rel="alternate" type="text/html" href="https://tlonix.com/log.html#first-hour"/>
-    <id>https://tlonix.com/log.html#first-hour</id>
+    <link rel="alternate" type="text/html" href="https://tlonix.com/log.html#builders-first-hour"/>
+    <id>https://tlonix.com/log.html#builders-first-hour</id>
     <published>2026-12-24T07:30:00Z</published>
     <updated>2026-12-24T07:30:00Z</updated>
     <content type="html">&lt;p&gt;Some things a builder reaches for first ended in an error here. They no longer do. Claude Code, Codex and OpenCode are in Virgil's list. A program that is not free software, such as Visual Studio Code or Spotify, now installs after one yes: Virgil says whose licence applies, and the yes allows that one program and no other. Before, he offered them and the build failed.&lt;/p&gt;
         &lt;p&gt;Programs made for any Linux start: a download, an AppImage, what an editor or npm brings along. Git is there. A board on a USB cable, an Arduino or an ESP32, belongs to whoever sits at the screen, with no group to join. Bluetooth is there on a computer that has it. A key with a passphrase asks once per login.&lt;/p&gt;
         &lt;p&gt;Type a command that is not on this computer, and the terminal says where it is: once with nix shell, or for good with tlonix virgil install and its name. And z, which goes back to a folder by a few letters, works: since yesterday it could not find its own program.&lt;/p&gt;</content>
+  </entry>
+  <entry>
+    <title>A clock with more behind it: month, weather, alarms, timers</title>
+    <link rel="alternate" type="text/html" href="https://tlonix.com/log.html#clock"/>
+    <id>https://tlonix.com/log.html#clock</id>
+    <published>2026-12-24T03:20:00Z</published>
+    <updated>2026-12-24T03:20:00Z</updated>
+    <content type="html">&lt;p&gt;Click the time in the bar and a panel opens: the month, the weather for today and the next four days, alarms, timers, and the time in other cities. An alarm also rings with the panel closed. It does not ring while the computer is asleep or off; one that was due while it slept rings as soon as it wakes. While a timer runs, the computer does not go to sleep by itself.&lt;/p&gt;
+        &lt;p&gt;The weather comes from Open-Meteo, asked only when you open the panel. It is for the city your time zone is named after, until you set your own, and the place is sent to about ten kilometres. “Turn off” is right beside it. There is no news in the panel unless you want some: you type the address of a paper or of its feed, and nothing else is read.&lt;/p&gt;
+        &lt;p&gt;Alarms and timers were tested with the service that rings them, and rang. The panel was tried on a virtual screen, not yet in daily use.&lt;/p&gt;</content>
+  </entry>
+  <entry>
+    <title>The desktop answers, however busy the computer is</title>
+    <link rel="alternate" type="text/html" href="https://tlonix.com/log.html#steady"/>
+    <id>https://tlonix.com/log.html#steady</id>
+    <published>2026-12-24T03:10:00Z</published>
+    <updated>2026-12-24T03:10:00Z</updated>
+    <content type="html">&lt;p&gt;Our own laptop froze. Many programs worked at once, the desktop had to wait in the same queue as all of them, and only the power button helped. Now the desktop comes first, then programs, then updates being built in the background. If memory runs out, a program is closed and not the desktop, and Virgil tells you which one.&lt;/p&gt;
+        &lt;p&gt;Tlonix also keeps notes about such moments: how long the desktop had to wait and what was busiest. They are written to the disk at once, so they are still there after the power button. “tlonix-steady report” shows them to the computer's administrators; Virgil shows them the last one under Settings, This computer. When the computer is back, Virgil says once what happened, in one sentence. The notes stay on your computer; only if you press “Look into it” do the cause and the busiest programs go to the model you chose.&lt;/p&gt;
+        &lt;p&gt;This was tried in a virtual computer that was overloaded and then cut off, not yet in daily use.&lt;/p&gt;</content>
+  </entry>
+  <entry>
+    <title>Settings you cannot get lost in</title>
+    <link rel="alternate" type="text/html" href="https://tlonix.com/log.html#settings"/>
+    <id>https://tlonix.com/log.html#settings</id>
+    <published>2026-12-24T03:00:00Z</published>
+    <updated>2026-12-24T03:00:00Z</updated>
+    <content type="html">&lt;p&gt;Virgil's window has a page for settings. It has eight doors: Look, Screens and sound, Keyboard, mouse and touchpad, Connections, Apps, Virgil and models, Privacy, and This computer. Several of them say what is set now. The way back always stands at the top.&lt;/p&gt;
+        &lt;p&gt;Virgil's line is at the foot of every page. As you type, it finds the setting, also when it is one of KDE's own. If you would rather ask, write a question and press Enter: the answer appears on the page you are on. Asking needs an AI model, chosen under Models. Virgil gets the values that page shows, so “is this too bright?” is enough. The names of your networks and devices do not go along. A small question mark beside each setting asks what it does.&lt;/p&gt;
+        &lt;p&gt;This computer says how much space and memory is free, whether something did not start, and how many earlier versions you can go back to. Privacy says what leaves the computer and where it goes, and has one switch for all weather from the internet. This was tried with tests and pictures, not yet in daily use.&lt;/p&gt;</content>
+  </entry>
+  <entry>
+    <title>Virgil's window reads like a chat</title>
+    <link rel="alternate" type="text/html" href="https://tlonix.com/log.html#window-chat"/>
+    <id>https://tlonix.com/log.html#window-chat</id>
+    <published>2026-12-24T09:00:00Z</published>
+    <updated>2026-12-24T09:00:00Z</updated>
+    <content type="html">&lt;p&gt;Opened as a window, Virgil now looks the way you know a chat to look. On the left is a side bar: a new chat, a search through the names of your chats, the pages (Settings, Worlds, Apps, Models, Changes, Help), and the chats you had before. They are kept on this computer. The side bar folds away with one press.&lt;/p&gt;
+        &lt;p&gt;Everything else is one column in the middle. What Virgil finds or wants to change, an app to choose or a yes he waits for, stands under the words it belongs to, no longer in a second half of the window. Your question stays at the top while a long answer grows under it.&lt;/p&gt;
+        &lt;p&gt;Meta+Space still opens the small window with its one line. This was tried with tests and pictures, not yet in daily use.&lt;/p&gt;</content>
   </entry>
   <entry>
     <title>The site fits the screen you have</title>
@@ -56,6 +126,8 @@
     <content type="html">&lt;p&gt;The account on tlonix.com was one long page, and parts of it were not true. It offered backups and favourite Worlds that nothing read, and it printed a setting for your own model that the system does not have, so a computer given those lines would not build.&lt;/p&gt;
         &lt;p&gt;Now there are four screens: You, Machine, Models and Account. On a phone they sit in a bar at the bottom, as in an app. Machine and Models need no account. Machine writes only lines the system has, and only the ones you chose, and a test now fails if the website ever prints a setting the system lacks.&lt;/p&gt;
         &lt;p&gt;Models now says where your key goes. It is kept in your browser, and with each question it passes through our server to the provider, which keeps no copy. The old page said it went directly, and that was wrong.&lt;/p&gt;</content>
+  </entry>
+  <entry>
     <title>One page for what Virgil thinks and hears with</title>
     <link rel="alternate" type="text/html" href="https://tlonix.com/log.html#models"/>
     <id>https://tlonix.com/log.html#models</id>

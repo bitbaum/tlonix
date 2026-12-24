@@ -17,6 +17,8 @@ Item {
     Accessible.role: Accessible.Button
     Accessible.name: title
     Accessible.description: about
+    Accessible.selectable: true
+    Accessible.selected: chosen
     Accessible.onPressAction: picked()
 
     Brand { id: brand }
@@ -31,16 +33,23 @@ Item {
     Kirigami.Icon {
         id: picture
         anchors.horizontalCenter: parent.horizontalCenter
-        y: 13
-        width: 44
-        height: 44
+        y: brand.px(13)
+        width: brand.px(44)
+        height: width
         source: tile.model.decoration
         animated: false
         roundToIconSize: false
     }
+    // A long word (German has them) is set a little smaller before it is broken.
+    TextMetrics {
+        id: longest
+        font.family: brand.sans
+        font.pixelSize: brand.px(12)
+        text: tile.title.split(/[\s-]+/).reduce((a, b) => b.length > a.length ? b : a, "")
+    }
     Text {
         anchors.top: picture.bottom
-        anchors.topMargin: 7
+        anchors.topMargin: brand.px(7)
         anchors.horizontalCenter: parent.horizontalCenter
         width: parent.width - 14
         horizontalAlignment: Text.AlignHCenter
@@ -52,7 +61,7 @@ Item {
         lineHeight: 0.95
         color: tile.chosen ? brand.ink : brand.inkSoft
         font.family: brand.sans
-        font.pixelSize: 12
+        font.pixelSize: Math.max(brand.px(10), Math.min(brand.px(12), Math.floor(brand.px(12) * width / Math.max(1, longest.advanceWidth))))
     }
     MouseArea {
         id: hand
@@ -62,5 +71,6 @@ Item {
         cursorShape: Qt.PointingHandCursor
         onPositionChanged: mouse => { if (tile.moved(hand, mouse)) tile.pointed(); }
         onClicked: mouse => mouse.button === Qt.RightButton ? tile.menu() : tile.picked()
+        onPressAndHold: tile.menu() // a finger has no right button
     }
 }

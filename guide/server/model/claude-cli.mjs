@@ -97,11 +97,11 @@ export class ClaudeCli {
   }
 
   /** One turn. onEvent gets {type:"text"|"tool"}; resolves when the model is done. */
-  ask(text, onEvent, attachments = []) {
+  ask(text, onEvent, attachments = [], beside = "") {
     if (this.turn) return Promise.reject(new Error("still answering"));
     if (this.turns >= this.maxTurns) this.stop();
     this.warm();
-    const said = this.recall(this.turns === 0) + text;
+    const said = this.recall(this.turns === 0) + text + beside;
     this.turns++;
     clearTimeout(this.idleTimer);
     return new Promise((resolve, reject) => {

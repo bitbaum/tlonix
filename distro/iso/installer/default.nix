@@ -16,6 +16,7 @@
   glibcLocales,
   writeText,
   runtimeShell,
+  python3,
   # For its lrelease, which packs the translations of our own page; and lsblk.
   qt6,
   util-linux,
@@ -30,6 +31,8 @@
 }:
 
 let
+  words = (import ../../pkgs/desktop/shared/words.nix { inherit lib; }).tool;
+
   settings = stdenv.mkDerivation {
     pname = "tlonix-installer-settings";
     version = "0.2.0";
@@ -114,6 +117,7 @@ in
 stdenv.mkDerivation {
   pname = "tlonix-installer";
   inherit (settings) version;
+  nativeBuildInputs = [ python3 ];
 
   dontUnpack = true;
   dontConfigure = true;
@@ -151,6 +155,7 @@ stdenv.mkDerivation {
     Categories=Qt;System;
     Keywords=install;installer;disk;
     EOF
+    python3 ${words}/words.py entries $out/share/applications/tlonix-installer.desktop
 
     cat > $out/share/polkit-1/actions/${action}.policy <<EOF
     <?xml version="1.0" encoding="UTF-8"?>

@@ -10,6 +10,7 @@ import org.kde.plasma.plasmoid
 import org.kde.plasma.core as PlasmaCore
 import org.kde.kirigami as Kirigami
 import "desks.js" as Desks
+import "words.js" as Words
 
 WallpaperItem {
     id: root
@@ -19,6 +20,9 @@ WallpaperItem {
     // A place given in the settings always counts; one taken from the time
     // zone only if that zone names a city.
     readonly property bool placed: !auto || place.known
+    // Somebody who reads larger letters gets the sky's few words larger too (the bounds are the login's, shared/Brand.qml).
+    readonly property real points: Kirigami.Theme.defaultFont.pointSize
+    readonly property real letters: points > 0 ? Math.max(0.9, Math.min(2, points / 10)) : 1
     function tenth(v) { return Math.round(v * 10) / 10; }
 
     // ── another World ───────────────────────────────────────────────────
@@ -76,24 +80,24 @@ WallpaperItem {
     // In the menu of the desktop (right click), on every desktop at once.
     contextualActions: [
         PlasmaCore.Action {
-            text: "Another World"
+            text: Words.t("Another World")
             icon.name: "preferences-desktop-wallpaper"
             visible: root.placed
             onTriggered: Desks.wish("next")
         },
         PlasmaCore.Action {
-            text: "Today\u2019s World"
+            text: Words.t("Today’s World")
             icon.name: "view-calendar-day"
             visible: root.placed && root.world !== "today" && root.world !== "auto"
             onTriggered: Desks.wish("today")
         },
         PlasmaCore.Action {
-            text: "Open Virgil"
+            text: Words.t("Open Virgil")
             icon.name: "tlonix-virgil"
             onTriggered: root.launch("tlonix-guide open")
         },
         PlasmaCore.Action {
-            text: "Open Klangy"
+            text: Words.t("Open {name}", { name: "Klangy" })
             icon.name: "tlonix-music"
             onTriggered: root.launch("tlonix-music")
         }
@@ -112,11 +116,12 @@ WallpaperItem {
         look: root.configuration.Look
         emblemOn: root.configuration.Emblem
         hovered: door.hovered
+        letters: root.letters
         covered: (x, y, w, h) => door.covers(x, y, w, h)
     }
     // The wallpaper lies under everything the desktop holds (its icons take
     // the pointer first), so the emblem could never feel the pointer. This
-    // small, empty thing can: it is as big as the emblem, lies over it, and is
+    // small, empty thing can: it is as big as the emblem (or a finger), lies over it, and is
     // handed to the desktop itself to keep on top. It never lies over an icon
     // or a widget: the sky keeps the emblem out of their way (sky.covered),
     // and that is the only place where it is decided.
@@ -156,5 +161,6 @@ WallpaperItem {
         anchors.fill: parent
         visible: !root.placed
         zone: place.zone
+        letters: root.letters
     }
 }

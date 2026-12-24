@@ -2,8 +2,10 @@
 // interface is three methods, so any model can stand behind the window:
 //
 //   warm()                      get ready (start a process, load a model)
-//   ask(text, onEvent, attachments?) -> {ok, text, firstToken, ms, error?, offer?}
+//   ask(text, onEvent, attachments?, beside?) -> {ok, text, firstToken, ms, error?, offer?}
+//                               text: the person's own words
 //                               attachments: chatkit's wire shape (model/attachments.mjs)
+//                               beside: what the window adds to them (where.mjs)
 //                               onEvent({type:"text", text}) while streaming,
 //                               onEvent({type:"tool", name, input}) per tool call
 //   stop()                      stop the current answer
@@ -81,16 +83,16 @@ class Auto {
       .then(([, p]) => p.warm())
       .catch(() => {});
   }
-  async ask(text, onEvent, attachments = []) {
+  async ask(...wish) {
     const [firstName, firstP] = await this.pick();
-    const first = await firstP.ask(text, onEvent, attachments);
+    const first = await firstP.ask(...wish);
     if (first.ok || first.stopped || firstName === "none") return { ...first, provider: firstName };
     // Automatic failover across remaining available providers (e.g. quota / 429).
     for (const [name, p] of this.candidates) {
       if (name === firstName) continue;
       if (!(await p.available().catch(() => false))) continue;
       this.log(`model failover: ${firstName} -> ${name} (${first.error || "failed"})`);
-      const next = await p.ask(text, onEvent, attachments);
+      const next = await p.ask(...wish);
       if (next.ok || next.stopped) {
         this.chosen = [name, p];
         this.at = Date.now();
@@ -115,8 +117,8 @@ export class Fixed {
   warm() {
     this.p.warm();
   }
-  async ask(text, onEvent, attachments = []) {
-    return { ...(await this.p.ask(text, onEvent, attachments)), provider: this.name };
+  async ask(...wish) {
+    return { ...(await this.p.ask(...wish)), provider: this.name };
   }
   stop() {
     this.p.stop();
@@ -144,7 +146,7 @@ export function makeProvider(kind, opts) {
       if (ollama) order.push(["ollama", ollama]);
       if (openai) order.push(["openai-compat", openai]);
       if (api) order.push(["api-key", api]);
-      if (cli) order.push(["claude-cli", { available: async () => true, warm: () => cli.warm(), ask: (t, e, a) => cli.ask(t, e, a), stop: () => cli.stop() }]);
+      if (cli) order.push(["claude-cli", { available: async () => true, warm: () => cli.warm(), ask: (...wish) => cli.ask(...wish), stop: () => cli.stop() }]);
       return new Auto(order, none, log);
     }
     case "ollama":

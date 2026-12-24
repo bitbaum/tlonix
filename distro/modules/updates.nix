@@ -174,11 +174,12 @@ let
       # the inputs above, or the machine's own description (changed by
       # its person, or by Virgil), so nobody has to remember to rebuild.
       # An hour with no change costs reading a few small files; a
-      # description that failed to build is not tried again until it
-      # changes.
+      # description that failed to build is tried again when it changes,
+      # or a day later: it may have been the connection, or a full disk.
       key=$(find "$dir" -path "$dir/.git" -prune -o -path "$dir/result" -prune -o -type f -print0 \
         | sort -z | xargs -0 -r sha256sum | sha256sum | cut -d' ' -f1)
       state=/var/lib/tlonix/update
+      find "$state/failed" -mmin +1440 -delete 2>/dev/null || true
       for seen in built failed; do
         if [ "$(cat "$state/$seen" 2>/dev/null)" = "$key" ]; then echo "Nothing changed since the last build ($seen)"; exit 0; fi
       done
@@ -363,6 +364,7 @@ in
         wantedBy = [ "graphical-session.target" ];
         partOf = [ "graphical-session.target" ];
         after = [ "graphical-session.target" ];
+        unitConfig.DefaultDependencies = false; # (why: tlonix-look's timer)
         timerConfig = {
           OnActiveSec = "2min";
           OnUnitActiveSec = "1h";

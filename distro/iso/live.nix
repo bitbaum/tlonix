@@ -85,11 +85,10 @@ in
   isoImage.appendToMenuLabel = " (${version}: try it, or install it)";
   # The menu the stick starts with is ours: the night's ground, the emblem
   # and the logo, the choices in gold and grey (art.nix). The same ground
-  # stands behind GRUB if it cannot draw the theme, and while the system
-  # starts the screen is black with the emblem and the logo on it.
+  # stands behind GRUB if it cannot draw the theme. While the system starts
+  # the screen is the one an installed machine has (pkgs/start).
   isoImage.grubTheme = "${art}/start-menu";
   isoImage.efiSplashImage = "${art}/start-menu.png";
-  boot.plymouth.logo = "${art}/lockup.png";
 
   # Two more lines in that menu, for a computer the first one does not suit.
   # NixOS's own "Options" stay below them.
