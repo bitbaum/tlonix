@@ -8,6 +8,36 @@
   <updated>2026-12-24T07:40:00Z</updated>
   <author><name>Tlonix</name><uri>https://tlonix.com/</uri></author>
   <entry>
+    <title>Every project gets its own tools, and coding helpers know this computer</title>
+    <link rel="alternate" type="text/html" href="https://tlonix.com/log.html#projects-and-helpers"/>
+    <id>https://tlonix.com/log.html#projects-and-helpers</id>
+    <published>2026-12-24T09:00:00Z</published>
+    <updated>2026-12-24T09:00:00Z</updated>
+    <content type="html">&lt;p&gt;Type &lt;code&gt;tlonix env&lt;/code&gt; in a project’s folder. It looks at what is there (Node, Python, Rust, Go and others) and writes two small files, which you see first. Allow the folder once, and its tools are there when you enter it and gone when you leave. &lt;code&gt;tlonix new&lt;/code&gt; starts a project, and &lt;code&gt;tlonix git&lt;/code&gt; sets git up with a few questions.&lt;/p&gt;
+        &lt;p&gt;Claude Code, Codex and opencode are told from the start that this is Tlonix, how to add a program and what to leave alone. After &lt;code&gt;tlonix agents add&lt;/code&gt;, a change one of them wants to make to the system can be handed to Virgil, where it waits for your yes.&lt;/p&gt;
+        &lt;p&gt;&lt;code&gt;tlonix code&lt;/code&gt; opens the helper you chose and keeps the folder as it was; &lt;code&gt;tlonix code --undo&lt;/code&gt; puts it back. Build output, files over 20 MB and projects inside the folder are not kept. When a command fails, &lt;code&gt;tlonix explain&lt;/code&gt; asks the model you chose why, after showing you everything it would send.&lt;/p&gt;</content>
+  </entry>
+  <entry>
+    <title>When an update does not go through, the computer says why</title>
+    <link rel="alternate" type="text/html" href="https://tlonix.com/log.html#updates-say-why"/>
+    <id>https://tlonix.com/log.html#updates-say-why</id>
+    <published>2026-12-24T09:00:00Z</published>
+    <updated>2026-12-24T09:00:00Z</updated>
+    <content type="html">&lt;p&gt;Tlonix updates itself in the background. If that has not worked for a day, you are told once, and &lt;code&gt;tlonix status&lt;/code&gt; gives the reason in plain words: no network, not enough room, a laptop on battery, an app NixOS no longer has. An app that is gone is left out and named, and the rest goes on.&lt;/p&gt;
+        &lt;p&gt;On computers that start with systemd-boot, a new version that does not reach the login in three starts is set aside, and the one before runs again. Old versions are cleared once a week; the newest three, and everything younger than two weeks, stay.&lt;/p&gt;
+        &lt;p&gt;&lt;code&gt;tlonix doctor&lt;/code&gt; names your graphics card and its driver. For a computer whose only graphics card is one that NVIDIA’s drivers still support, it prints the lines that switch on NVIDIA’s own driver. We have not tried that driver on a real card yet.&lt;/p&gt;</content>
+  </entry>
+  <entry>
+    <title>The desktop fits the screen you have, and speaks your language</title>
+    <link rel="alternate" type="text/html" href="https://tlonix.com/log.html#desk-any-screen"/>
+    <id>https://tlonix.com/log.html#desk-any-screen</id>
+    <published>2026-12-24T09:00:00Z</published>
+    <updated>2026-12-24T09:00:00Z</updated>
+    <content type="html">&lt;p&gt;The login, the locked screen, the launcher, the notices and the player now measure the screen they are on and the size of your letters. We tried each at thirteen sizes or more, from a small old laptop to a wide 4K monitor. A long notice opens with More, and a notice you are reading stays.&lt;/p&gt;
+        &lt;p&gt;Plug in a second screen and it gets the sky and a bar too. On a computer with a touch screen, the login has keys to tap. While the computer starts you see one calm picture, and the question for the disk’s passphrase is part of it.&lt;/p&gt;
+        &lt;p&gt;These parts, and the settings of the sky, now speak German, Spanish, French and Brazilian Portuguese as well as English. They follow the language of the system. Virgil’s own window, and what Tlonix prints in the terminal, are still in English.&lt;/p&gt;</content>
+  </entry>
+  <entry>
     <title>More of the desktop from the keyboard</title>
     <link rel="alternate" type="text/html" href="https://tlonix.com/log.html#keys-by-number"/>
     <id>https://tlonix.com/log.html#keys-by-number</id>

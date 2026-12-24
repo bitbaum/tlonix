@@ -8,6 +8,7 @@ import org.kde.kirigami as Kirigami
 import "today.js" as Today
 import "registry.js" as Registry
 import "desks.js" as Desks
+import "words.js" as Words
 
 Kirigami.FormLayout {
     id: root
@@ -29,17 +30,21 @@ Kirigami.FormLayout {
     property alias cfg_Emblem: emblem.checked
 
     Place { id: place }
+    // 47,4° where a comma is written. Only the comma: a minus sign or digits of
+    // another script would not be read back, and the place would become 0.
+    function tenths(degrees, locale) { return Number(degrees).toFixed(1).replace(".", locale.decimalPoint) + "°"; }
+    function typed(text, locale) { return Math.round(parseFloat(text.replace(locale.decimalPoint, ".").replace(",", ".")) * 10) || 0; }
 
     // ── the World ───────────────────────────────────────────────────────
     readonly property var worlds: Registry.REGISTRY.worlds
     readonly property var todays: Today.worldOfDay(new Date(), worlds)
     // What can be chosen: today's (whichever it is), each World, or none.
-    readonly property var choices: [{ id: "today", name: "Today’s World", picture: todays.id, note: todays.name }]
-        .concat(worlds.map(w => ({ id: w.id, name: w.name, picture: w.id, note: "" })))
-        .concat([{ id: "none", name: "No World", picture: "", note: "the sky alone" }])
+    readonly property var choices: [{ id: "today", name: Words.t("Today’s World"), picture: todays.id, note: Words.of(todays.name) }]
+        .concat(worlds.map(w => ({ id: w.id, name: Words.of(w.name), picture: w.id, note: "" })))
+        .concat([{ id: "none", name: Words.t("No World"), picture: "", note: Words.t("the sky alone") }])
 
     GridLayout {
-        Kirigami.FormData.label: "World:"
+        Kirigami.FormData.label: Words.t("World:")
         Kirigami.FormData.labelAlignment: Qt.AlignTop
         // Five across: today's and four Worlds, then four Worlds and none.
         columns: 5
@@ -92,9 +97,9 @@ Kirigami.FormLayout {
                         anchors { left: picture.left; right: picture.right; top: picture.bottom; topMargin: Kirigami.Units.smallSpacing }
                         font: Kirigami.Theme.smallFont
                         elide: Text.ElideRight
-                        maximumLineCount: 2
+                        maximumLineCount: 3
                         wrapMode: Text.Wrap
-                        text: tile.modelData.name + (tile.modelData.note ? "\n" + tile.modelData.note : "\n")
+                        text: tile.modelData.name + (tile.modelData.note ? "\n" + tile.modelData.note : "")
                     }
                 }
             }
@@ -106,12 +111,12 @@ Kirigami.FormLayout {
         wrapMode: Text.Wrap
         font: Kirigami.Theme.smallFont
         opacity: 0.75
-        text: "A World is the place under the sky, lit by this sky and wet by this weather. Today’s World is drawn by lot from the day’s date: every Tlonix desktop has the same one, and it changes at midnight, Greenwich time."
+        text: Words.t("A World is the place under the sky, lit by this sky and wet by this weather. Today’s World is drawn by lot from the day’s date: every Tlonix desktop has the same one, and it changes at midnight, Greenwich time.")
     }
     QQC2.CheckBox {
         id: emblem
-        Kirigami.FormData.label: "Emblem:"
-        text: "Show the emblem"
+        Kirigami.FormData.label: Words.t("Emblem:")
+        text: Words.t("Show the emblem")
     }
     QQC2.Label {
         Layout.fillWidth: true
@@ -119,7 +124,7 @@ Kirigami.FormLayout {
         wrapMode: Text.Wrap
         font: Kirigami.Theme.smallFont
         opacity: 0.75
-        text: "The small turning figure on the desktop is also the door: a click on it goes to the next World. So do Meta+Shift+W, “Another World” in the desktop’s menu, and a word to Virgil."
+        text: Words.t("The small turning figure on the desktop is also the door: a click on it goes to the next World. So do Meta+Shift+W, “Another World” in the desktop’s menu, and a word to Virgil.")
     }
     Item { Kirigami.FormData.isSection: true }
 
@@ -129,15 +134,15 @@ Kirigami.FormLayout {
     readonly property string chosen: {
         const seen = [];
         for (const d of Desks.shown()) {
-            const said = ({ full: "Full", calm: "Calm", still: "Still" })[d.look] + " (" + d.why + ")";
+            const said = ({ full: Words.t("Full"), calm: Words.t("Calm"), still: Words.t("Still") })[d.look] + " (" + Words.of(d.why) + ")";
             if (seen.indexOf(said) < 0) seen.push(said);
         }
         return seen.join(", ");
     }
     QQC2.ComboBox {
         id: look
-        Kirigami.FormData.label: "Look:"
-        model: ["Automatic", "Full", "Calm", "Still"]
+        Kirigami.FormData.label: Words.t("Look:")
+        model: [Words.t("Automatic"), Words.t("Full"), Words.t("Calm"), Words.t("Still")]
         currentIndex: Math.max(0, root.looks.indexOf(root.cfg_Look))
         onActivated: index => root.cfg_Look = root.looks[index]
     }
@@ -147,13 +152,13 @@ Kirigami.FormLayout {
         wrapMode: Text.Wrap
         font: Kirigami.Theme.smallFont
         opacity: 0.75
-        text: "Full: the World and the sky move. Calm: the World is a picture, drawn again when the sky has changed, and the sky over it goes on, slowly; for a computer that is not fast, or a battery that should last. Still: one picture, made again every five minutes; it costs next to nothing. Automatic measures this computer and chooses: Full where the World comes easily, Calm where it does not, Still where there is no graphics card."
-              + (root.chosen ? " Now: " + root.chosen + "." : "")
+        text: Words.t("Full: the World and the sky move. Calm: the World is a picture, drawn again when the sky has changed, and the sky over it goes on, slowly; for a computer that is not fast, or a battery that should last. Still: one picture, made again every five minutes; it costs next to nothing. Automatic measures this computer and chooses: Full where the World comes easily, Calm where it does not, Still where there is no graphics card.")
+              + (root.chosen ? " " + Words.t("Now: {looks}.", { looks: root.chosen }) : "")
     }
     QQC2.ComboBox {
         id: quality
-        Kirigami.FormData.label: "Detail:"
-        model: ["Automatic", "Low", "Medium", "High"]
+        Kirigami.FormData.label: Words.t("Detail:")
+        model: [Words.t("Automatic"), Words.t("Low"), Words.t("Medium"), Words.t("High")]
         currentIndex: Math.max(-1, Math.min(2, root.cfg_Quality)) + 1
         onActivated: index => root.cfg_Quality = index - 1
     }
@@ -163,14 +168,14 @@ Kirigami.FormLayout {
         wrapMode: Text.Wrap
         font: Kirigami.Theme.smallFont
         opacity: 0.75
-        text: "How finely the World is drawn. Automatic measures how fast this computer draws it and chooses the finest it draws easily."
+        text: Words.t("How finely the World is drawn. Automatic measures how fast this computer draws it and chooses the finest it draws easily.")
     }
     Item { Kirigami.FormData.isSection: true }
 
     QQC2.CheckBox {
         id: auto
-        Kirigami.FormData.label: "Place:"
-        text: "From the time zone"
+        Kirigami.FormData.label: Words.t("Place:")
+        text: Words.t("From the time zone")
     }
     QQC2.Label {
         Layout.fillWidth: true
@@ -178,36 +183,37 @@ Kirigami.FormLayout {
         wrapMode: Text.Wrap
         font: Kirigami.Theme.smallFont
         opacity: 0.75
-        text: (place.known
-               ? "Your time zone is " + place.zone + ": the sky is drawn for " + place.latitude.toFixed(1) + "°, " + place.longitude.toFixed(1) + "°, the city it is named after."
-               : (place.zone ? "Your time zone (" + place.zone + ") names no city" : "This desktop does not say which time zone it is in") + ", so there is no place to take from it.")
-              + " Untick this to give a place yourself; it is used rounded to 0.1°."
+        readonly property var given: ({ zone: place.zone, latitude: root.tenths(place.latitude, Qt.locale()), longitude: root.tenths(place.longitude, Qt.locale()) })
+        text: (place.known ? Words.t("Your time zone is {zone}: the sky is drawn for {latitude}, {longitude}, the city it is named after.", given)
+               : place.zone ? Words.t("Your time zone ({zone}) names no city, so there is no place to take from it.", given)
+               : Words.t("This desktop does not say which time zone it is in, so there is no place to take from it."))
+              + " " + Words.t("Untick this to give a place yourself; it is used rounded to 0.1°.")
     }
     // Tenths of a degree, so the field cannot hold more precision than is used.
     QQC2.SpinBox {
         id: latitude
-        Kirigami.FormData.label: "Latitude:"
+        Kirigami.FormData.label: Words.t("Latitude:")
         enabled: !auto.checked
         from: -900; to: 900; stepSize: 1; editable: true
         value: Math.round(root.cfg_Latitude * 10)
         onValueModified: root.cfg_Latitude = value / 10
-        textFromValue: (v, locale) => (v / 10).toFixed(1) + "°"
-        valueFromText: (text, locale) => Math.round(parseFloat(text.replace(",", ".")) * 10) || 0
+        textFromValue: (v, locale) => root.tenths(v / 10, locale)
+        valueFromText: (text, locale) => root.typed(text, locale)
     }
     QQC2.SpinBox {
         id: longitude
-        Kirigami.FormData.label: "Longitude:"
+        Kirigami.FormData.label: Words.t("Longitude:")
         enabled: !auto.checked
         from: -1800; to: 1800; stepSize: 1; editable: true
         value: Math.round(root.cfg_Longitude * 10)
         onValueModified: root.cfg_Longitude = value / 10
-        textFromValue: (v, locale) => (v / 10).toFixed(1) + "°"
-        valueFromText: (text, locale) => Math.round(parseFloat(text.replace(",", ".")) * 10) || 0
+        textFromValue: (v, locale) => root.tenths(v / 10, locale)
+        valueFromText: (text, locale) => root.typed(text, locale)
     }
     QQC2.CheckBox {
         id: weather
-        Kirigami.FormData.label: "Weather:"
-        text: "Show the real weather"
+        Kirigami.FormData.label: Words.t("Weather:")
+        text: Words.t("Show the real weather")
     }
     QQC2.Label {
         Layout.fillWidth: true
@@ -215,6 +221,6 @@ Kirigami.FormLayout {
         wrapMode: Text.Wrap
         font: Kirigami.Theme.smallFont
         opacity: 0.75
-        text: "When ticked, the wallpaper asks api.open-meteo.com every 15 minutes for the weather at this place, rounded to 0.1° (about eleven kilometres). That request is the only one it makes. Unticked, it makes none: the sun, the moon and the stars are computed on this computer either way."
+        text: Words.t("When ticked, the wallpaper asks api.open-meteo.com every 15 minutes for the weather at this place, rounded to 0.1° (about eleven kilometres). That request is the only one it makes. Unticked, it makes none: the sun, the moon and the stars are computed on this computer either way.")
     }
 }

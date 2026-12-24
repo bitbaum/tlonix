@@ -1,0 +1,11 @@
+{
+  "KPlugin": {
+    "Id": "com.tlonix.screens",
+    "Name": "Tlonix: a screen plugged in later",
+    "Description": "Has the sky and the bar put on a screen the moment it is there",
+    "License": "MIT"
+  },
+  "KPackageStructure": "KWin/Script",
+  "X-Plasma-API": "javascript",
+  "X-Plasma-MainScript": "code/main.js"
+}
