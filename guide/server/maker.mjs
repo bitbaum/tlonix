@@ -88,7 +88,11 @@ export class Maker {
 
   /** One draft: checked, compiled, drawn, measured. Answers the picture, or says what is wrong. */
   make(args, stopped) {
-    const r = this.turn.then(() => this.one(args, stopped));
+    const r = this.turn.then(async () => {
+      const out = await this.one(args, stopped);
+      if (out.errors) this.log(`a World was not taken: ${out.errors.join("; ").slice(0, 300)}`);
+      return out;
+    });
     this.turn = r.catch(() => {});
     return r;
   }
