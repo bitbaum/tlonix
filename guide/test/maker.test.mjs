@@ -70,6 +70,15 @@ test("too heavy, too slow or stopped: it never becomes a choice", async (t) => {
   assert.deepEqual(await maker.list(), []);
 });
 
+test("a near miss is measured once more, for the computer may have been busy", async (t) => {
+  const costs = [12, 10];
+  const { maker, drawn } = trial(t, { known: 10, get cost() { return costs[Math.min(drawn.length, 2) - 1]; } });
+  assert.equal((await maker.make(ask())).errors, undefined);
+  assert.equal(drawn.length, 2);
+  const busy = trial(t, { known: 10, cost: 12 });
+  assert.match((await busy.maker.make(ask())).errors.join(), /too heavy/);
+});
+
 test("names of any alphabet get an id the wallpaper takes", () => {
   for (const n of ["The winter light", "Überfahrt ins Licht!", "東京の雨", "a".repeat(200), "../../x", "-- --"]) assert.match(idOf(n), ID, n);
   assert.notEqual(idOf("東京の雨"), idOf("京都の雪"));
