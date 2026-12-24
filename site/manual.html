@@ -126,7 +126,7 @@ home.packages = with pkgs; [
 <pre><span class="p">$ </span>nix shell nixpkgs#cowsay -c cowsay hello</pre>
   <p>It is fetched into the store, runs, and is gone from your environment when the shell closes; the next garbage collection removes it from the disk.</p>
   <h3>Flatpak, AppImage, and programs from the web</h3>
-  <p>Discover installs Flatpaks from Flathub, as on any Plasma desktop. AppImages run directly: the reference laptop enables <code>programs.appimage</code> with binfmt. Ordinary Linux binaries downloaded from the web expect system libraries in fixed places; it also enables <code>nix-ld</code>, so most of them simply run.</p>
+  <p>Flatpak is off by default; one line in your flake turns it on, and Discover comes with it. AppImages run directly: Tlonix enables <code>programs.appimage</code> with binfmt. Ordinary Linux binaries downloaded from the web expect system libraries in fixed places; it also enables <code>nix-ld</code>, so most of them simply run.</p>
 </section>
 
 <section id="keys" data-index="Keys" aria-labelledby="keys-title">
@@ -228,7 +228,7 @@ home.packages = with pkgs; [
 │   ├── <b>worlds/</b>               <i>eight painted Worlds rotating daily</i>
 │   ├── <b>iso/</b>                  <i>preview installer image (Calamares + LUKS2 encryption by default)</i>
 │   └── <b>tests/</b>                <i>automated NixOS VM checks run in CI on every commit</i>
-└── <b>guide/</b>                    <i>Virgil: 45 typed settings, 45 moods, Keep/Undo, <code>run0</code> approval</i></div>
+└── <b>guide/</b>                    <i>Virgil: 58 settings, 45 moods, Keep/Undo, <code>run0</code> approval</i></div>
   <h3>Using the module</h3>
   <p>Import <code>tlonix.nixosModules.tlonix</code> in your system flake (or install from the preview ISO). System defaults stay minimal: Plasma 6 on Wayland, <code>systemd-boot</code> (fifteen generations kept), PipeWire, <code>com.tlonix.sky</code>, and Virgil. Telemetry-prone daemons like <code>fwupd</code> and <code>geoclue2</code> are off by default; extra browsers, editors and AI agents are optional and added cleanly in your own flake.</p>
   <code class="check">nix flake show github:bitbaum/tlonix</code>
@@ -236,7 +236,7 @@ home.packages = with pkgs; [
 
 <section id="change-loop" data-index="Change loop" aria-labelledby="loop-title">
   <h2 id="loop-title"><span class="n">06 · <span class="st st-hand">works today, by hand</span></span>The change loop, as commands</h2>
-  <p class="lead">Virgil runs these steps for apps and the time zone. For any other change, an agent in a terminal runs them on the reference laptop. These are the steps, and what each runs.</p>
+  <p class="lead">Virgil runs these steps for apps and the time zone and, with a model you chose, for any other change he proposes. These are the steps, and what each runs.</p>
   <ol>
     <li><strong>Intent.</strong> A sentence, by voice or text. Nothing runs.</li>
     <li><strong>Plan.</strong> An edit to the flake, and nothing else. The change is a diff a human can read.
@@ -311,7 +311,7 @@ home.packages = with pkgs; [
         <tr><th scope="row">Virgil, for models</th><td>Ollama's library, for a model on this computer; OpenRouter's public price list; the company whose key you gave</td><td>when you press Get; when you open the comparison; when the key is checked and when Virgil thinks with it</td></tr>
         <tr><th scope="row">Virgil, for music</th><td>Radio Browser, a free directory of radio stations, and the station it finds</td><td>when you ask him for music that is not in Klangy</td></tr>
         <tr><th scope="row">Printing</th><td>the network around the computer, then the printer you chose</td><td>only after your yes to Virgil: when you look for printers, and when you print</td></tr>
-        <tr><th scope="row">Flatpak, Discover</th><td>Flathub</td><td>when you browse or install there</td></tr>
+        <tr><th scope="row">Flatpak, Discover (off by default)</th><td>Flathub</td><td>when you browse or install there</td></tr>
       </tbody>
     </table>
   </div>

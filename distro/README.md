@@ -25,9 +25,10 @@ And, as a preview of the version after it:
 
 What it is not, yet:
 
-- Virgil knows **55 settings and installing apps**, and nothing else. He
-  acts only on what you ask, and changes the system only after its password
-  dialog.
+- Virgil knows **58 settings** by name, and how to install apps. For any other
+  change to the system he needs a model you chose, and proposes it: it is
+  built first, and used only after the system's password dialog. He acts only
+  on what you ask.
 - It brings **no applications** beyond what Plasma brings, and no binary cache
   of its own: its small packages are built on your machine, everything
   else comes from the public NixOS cache.
@@ -110,10 +111,15 @@ things a person does with the machine. Each level answers `--help`.
 | `tlonix world list` | the Worlds, and which one each desktop shows |
 | `tlonix world set <World>` | shows a World, or `next`, `today`, `none` |
 | `tlonix virgil` | opens Virgil, the guide (also Meta+Space) |
+| `tlonix ask WORDS` | asks Virgil from the terminal; what another command says can be sent along (`journalctl -b -p err \| tlonix ask what is wrong`). Says who it goes to; what he would change waits for your yes in his window |
+| `tlonix explain` | why the last command failed; `tlonix explain crash` for a program that crashed. Shows everything it would send, and asks first |
+| `tlonix settings`, `programs`, `keys`, `playing` | what Virgil can change and how it stands, what is in the menu, the keys, what plays |
 | `tlonix new NAME [kind]` | starts a project: a folder with git, and with its own tools if you name a kind; shows what it makes and asks first |
 | `tlonix env [kind]` | gives the project in this folder its own tools (`shell.nix` and `.envrc`), chosen by what the folder holds or by name; shows both and asks, and never writes over a file; `--list` names the kinds |
 | `tlonix git` | sets git up with a few questions: your name, your address, a key for this computer if you want one; nothing is sent. `tlonix git key` prints the public half |
-| `tlonix code [helper]` | starts your coding helper in the folder you are in, with the project's own tools once you allowed them; `--list` shows which are here, `--default` chooses the one that opens (else the first that is installed; `TLONIX_CODE` wins) |
+| `tlonix code [helper]` | starts your coding helper in the folder you are in, with the project's own tools once you allowed them; `--list` shows which are here and which are at work, `--default` chooses the one that opens (else the first that is installed; `TLONIX_CODE` wins). The folder is kept as it was before (all but what a build leaves, files over 20 MB and projects inside it), and `tlonix code --undo` puts it back |
+| `tlonix agents` | the coding helpers here, and what each knows of this computer; `add` gives one the tools of `tlonix mcp`, `remove` takes them back. Both show what they would write, and ask |
+| `tlonix mcp` | those tools, for a helper to start: reading how the computer is, and proposing a change that waits for your yes in Virgil |
 | `tlonix shell plain` | new terminals have nothing added (`comfort` gives it back); your own choice, nobody else's |
 | `tlonix doctor` | basic checks of this machine, each with ok, warn or FAIL: among them the updates, room on `/boot`, and the graphics card with the line for a better driver |
 | `tlonix help [command]` | the help, or the help of one command |
@@ -133,6 +139,11 @@ flake's whole folder is copied. The tools themselves come from
 `tlonix.updates.configuration`. `TLONIX_FLAKE_DIR` and `TLONIX_CONFIGURATION`
 in the environment win over that file. Without a terminal, `update` and
 `rollback` change nothing unless they are given `--yes`.
+
+`status`, `doctor`, `generations`, `world list`, `settings`, `programs`, `keys`
+and `playing` answer programs too, with `--json`. `tlonix ask` and `tlonix
+explain` send what they send through Virgil, to the model you chose for him and
+to nobody else (see the ledger below).
 
 The command alone is `nix build github:bitbaum/tlonix#cli`.
 
@@ -227,6 +238,7 @@ only.
 | `tlonix.keys` | see `distro/keys/scheme.json` | The keys. One definition: Plasma shortcuts, the Meta+K sheet, and the manuals. `tlonix.keys.terminal = "Meta+Return";` rebinds; `null` unbinds. |
 | `tlonix.shell.comfort` | `true` | The terminal, for every terminal program: Ctrl+R searches everything typed, Alt+C and `z` go to a folder by a few letters, the prompt shows the folder, the branch and what is not saved, a project's tools appear in its folder (direnv). A person's `~/.bashrc` wins; `tlonix shell plain` is one person's own off. |
 | `tlonix.shell.tools` | ripgrep, fd, jq, unzip | The small tools projects and coding helpers expect, beside git. An empty list leaves them out. |
+| `tlonix.agents.instructions` | `true` | One short text for coding agents, `/etc/tlonix/AGENTS.md`: what is declared where, how to add a program, what never to do, how to go back. It is made from the system itself and placed where Claude Code, Codex and opencode read instructions for a whole machine. It gives them no right they did not have; `false` leaves it out of those places. |
 | `tlonix.tiles.enable` | `false` | Tiles from the first login: windows find their own places. Off or on, Meta+Alt+T changes it, and a person's last choice stays. |
 | `tlonix.guide.shortcut` | `tlonix.keys.virgil` | The keys that open and close his window for typing. Same as `tlonix.keys.virgil`. |
 | `tlonix.guide.listenShortcut` | `tlonix.keys.virgilSpeak` | The keys that open Virgil already listening: hold them, talk, let go; or press them before and after. `null` in `tlonix.keys.virgilSpeak` for none. |

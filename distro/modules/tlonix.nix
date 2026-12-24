@@ -8,6 +8,7 @@
 # that person can change, and nothing proprietary is switched on.
 {
   config,
+  options,
   lib,
   pkgs,
   ...
@@ -228,7 +229,51 @@ let
 
   # tlonix: one command for the machine (status, update, rollback, generations,
   # the Worlds, Virgil, doctor), with --help on every level.
-  cli = pkgs.callPackage ../pkgs/cli { };
+  agents = pkgs.callPackage ../pkgs/agents { };
+  cli = pkgs.callPackage ../pkgs/cli { inherit agents; };
+
+  # "Find out why" on the notice that a program crashed (com.tlonix.notices):
+  # the terminal that shows what would be sent, asks, and stays open to be read.
+  whyCrash = pkgs.writeShellApplication {
+    name = "tlonix-why-crash";
+    text = ''
+      if [ "''${1:-}" != here ]; then
+        exec ${
+          {
+            kitty = "${lib.getExe pkgs.kitty} --class tlonix-terminal -e";
+            ghostty = "${lib.getExe pkgs.ghostty} -e";
+            alacritty = "${lib.getExe pkgs.alacritty} -e";
+            wezterm = "${lib.getExe pkgs.wezterm} start --";
+            konsole = "konsole -e";
+          }
+          .${terminalApp}
+        } "$0" here
+      fi
+      ${cli}/bin/tlonix explain crash || true
+      printf '\nEnter closes this window. '
+      read -r _ || true
+    '';
+  };
+
+  # What coding agents are told about this computer, written from what it is:
+  # the commands it has, the options it knows, where its description lies.
+  agentFacts = {
+    inherit (config.tlonix.updates) flake configuration;
+    systemSettings =
+      if cfg.guide.enable && cfg.guide.systemSettings != null then
+        baseNameOf (toString cfg.guide.systemSettings)
+      else
+        null;
+    direnv = config.programs.direnv.enable;
+    nixLd = config.programs.nix-ld.enable;
+    guide = cfg.guide.enable;
+    noGuide = !cfg.guide.enable;
+  };
+  aboutForAgents = agents.about {
+    inherit cli;
+    facts = agentFacts;
+    options = { inherit (options) tlonix; };
+  };
 
   # What the shell in a terminal gets (tlonix.shell.comfort).
   shell = pkgs.callPackage ../pkgs/shell { };
@@ -663,6 +708,19 @@ in
       '';
     };
 
+    agents.instructions = lib.mkOption {
+      type = lib.types.bool;
+      default = true;
+      description = ''
+        Tell coding agents how this computer works: what is declared where,
+        how to add a program, what never to do, how to go back. It is one
+        short text, /etc/tlonix/AGENTS.md, made from the system itself, and it
+        is placed where Claude Code, Codex and opencode read instructions for
+        a whole machine. They get no new right by it. A person cannot leave
+        out a machine's text from their own folder, so `false` here does.
+      '';
+    };
+
     ai.local.model = lib.mkOption {
       type = lib.types.str;
       default = "qwen2.5:1.5b";
@@ -948,7 +1006,29 @@ in
           flake=${config.tlonix.updates.flake}
           configuration=${config.tlonix.updates.configuration}
         '';
+
+        # The same page for a person, for `tlonix agents add` and `tlonix mcp`.
+        environment.etc."tlonix/AGENTS.md".source = "${aboutForAgents}/AGENTS.md";
+        environment.etc."tlonix/options.md".source = "${aboutForAgents}/options.md";
+        environment.etc."tlonix/skill".source = "${aboutForAgents}/skill";
+        environment.etc."tlonix/facts.json".text = builtins.toJSON agentFacts;
       }
+
+      # Where each agent looks for a machine's own instructions. (Checked with
+      # the programs themselves: distro/tests/agents-read.py. A file of your
+      # own in one of these places wins.)
+      (lib.mkIf cfg.agents.instructions {
+        environment.etc = {
+          "claude-code/CLAUDE.md".source = lib.mkDefault "${aboutForAgents}/AGENTS.md";
+          "codex/skills/tlonix".source = lib.mkDefault "${aboutForAgents}/skill/tlonix";
+          "opencode/opencode.json".text = lib.mkDefault (
+            builtins.toJSON {
+              "$schema" = "https://opencode.ai/config.json";
+              instructions = [ "/etc/tlonix/AGENTS.md" ];
+            }
+          );
+        };
+      })
 
       # ── the look ────────────────────────────────────────────────────────
       (lib.mkIf cfg.look.enable {
@@ -1242,6 +1322,7 @@ in
         environment.systemPackages = [
           guide
           guideDesktopItem
+          whyCrash
         ]
         ++ guideApps;
 

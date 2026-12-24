@@ -7,10 +7,15 @@
 #   tlonix world list             the Worlds, and which one each desktop shows
 #   tlonix world set <World>      show a World (or next, today, none)
 #   tlonix virgil                 open Virgil, the guide
+#   tlonix ask WORDS              ask Virgil from here; a pipe goes along
+#   tlonix explain                why the last command here failed
+#   tlonix settings|programs|keys|playing   how this computer is, in words or --json
 #   tlonix new NAME [kind]        start a project: a folder, git, its own tools
 #   tlonix env [kind]             give the project in this folder its own tools
 #   tlonix git                    set git up: your name, your address, a key
 #   tlonix code [helper]          your coding helper, in this folder
+#   tlonix agents                 what the coding helpers know of this computer
+#   tlonix mcp                    this computer for a coding helper (MCP, on stdin)
 #   tlonix shell plain|comfort    the terminal with nothing added, or with it
 #   tlonix doctor                 basic checks, each with ok, warn or FAIL
 #   tlonix help [command]         this help, or the help of one command
@@ -94,6 +99,13 @@ os_field() {
   sed -n "s/^$1=//p" "$osrelease" | tail -1 | sed 's/^"//; s/"$//'
 }
 
+# The part that speaks with Virgil and with coding helpers (distro/pkgs/agents).
+# It asks this same command for what it reads, so there is one answer.
+agents() {
+  have tlonix-agents || die "this part of tlonix is not here (tlonix-agents)"
+  TLONIX_CLI="$0" tlonix-agents "$@"
+}
+
 # ── help ────────────────────────────────────────────────────────────────────
 help_main() {
   cat <<HELP
@@ -108,11 +120,19 @@ Commands:
   rollback      switch back to the system before (asks first)
   generations   the earlier systems, and which one runs
   world         list the Worlds, or show one: tlonix world list | set <World>
+  settings      the desktop's settings, as they are now
+  programs      the programs in the menu, and what was added with Virgil
+  keys          every key of this desktop, and what it does
+  playing       what plays now
   virgil        open Virgil, the guide (also Meta+Space)
+  ask           ask Virgil a question here; a pipe goes along with it
+  explain       why the last command in this terminal failed
   new           start a project: a folder with git and its own tools
   env           give the project in this folder its own tools
   git           set git up: your name, your address, a key
   code          your coding helper (Claude Code, Codex, ...) in this folder
+  agents        what the coding helpers know of this computer, and give them more
+  mcp           this computer for a coding helper (it starts this by itself)
   shell         the terminal with nothing added, or with it: plain | comfort
   doctor        basic checks of this machine, each with ok, warn or FAIL
   help          this help
@@ -125,7 +145,7 @@ HELP
 
 help_status() {
   cat <<'HELP'
-Usage: tlonix status
+Usage: tlonix status [--json]
 
 Shows this machine: whether it is Tlonix, the generation in use (and the one
 installed for the next start, if it differs), the NixOS version, the machine's
@@ -181,7 +201,7 @@ HELP
 
 help_generations() {
   cat <<'HELP'
-Usage: tlonix generations
+Usage: tlonix generations [--json]
 
 Lists the earlier systems NixOS kept, as "nixos-rebuild list-generations"
 does: number, date, NixOS version, kernel, and (current) for the one in use.
@@ -192,7 +212,7 @@ HELP
 
 help_world() {
   cat <<'HELP'
-Usage: tlonix world [list]
+Usage: tlonix world [list] [--json]
        tlonix world set <World>
 
 The Worlds are the landscapes under the sky on the Tlonix desktop.
@@ -207,7 +227,7 @@ HELP
 
 help_world_list() {
   cat <<'HELP'
-Usage: tlonix world list
+Usage: tlonix world list [--json]
 
 Lists the Worlds this machine's wallpaper holds, and what each desktop shows
 now (through tlonix-sky, which needs the Plasma desktop running).
@@ -239,6 +259,7 @@ Opens Virgil, the guide, as an app window: say or touch what you want, and the
 desktop changes as you go. Keep writes it down, Undo puts it back.
 
 With words, he is told them:   tlonix virgil install ripgrep
+"tlonix virgil listen" opens him listening, as Meta+Alt+Space does.
 A change to the system is shown first and waits for your yes.
 
 It runs "tlonix-guide open", with words "tlonix-guide ask". If Virgil's service
@@ -249,7 +270,7 @@ HELP
 
 help_doctor() {
   cat <<'HELP'
-Usage: tlonix doctor
+Usage: tlonix doctor [--json]
 
 Basic checks of this machine, each printed with ok, warn or FAIL:
 
@@ -277,7 +298,111 @@ help_help() {
 Usage: tlonix help [command]
 
 Shows the help of tlonix, or of one command (status, update, rollback,
-generations, world, virgil, new, env, git, code, shell, doctor).
+generations, world, settings, programs, keys, playing, virgil, ask, explain,
+new, env, git, code, agents, mcp, shell, doctor).
+HELP
+}
+
+help_settings() {
+  cat <<'HELP'
+Usage: tlonix settings [WORDS] [--json]
+
+The settings of the desktop Virgil knows, with their values now; with words,
+only those that have them:   tlonix settings touchpad
+
+Virgil has to be running. Nothing is changed; to change one, tell him.
+HELP
+}
+
+help_programs() {
+  cat <<'HELP'
+Usage: tlonix programs [WORDS] [--json]
+
+The programs in the menu, and the packages added with Virgil; with words, only
+those that have them:   tlonix programs browser
+
+Nothing is changed. To get one: tlonix virgil install <name>
+HELP
+}
+
+help_keys() {
+  cat <<'HELP'
+Usage: tlonix keys [--json]
+
+Every key of this desktop and what it does, as it is on this computer now.
+(Meta+K shows them in a window.) Nothing is changed.
+HELP
+}
+
+help_playing() {
+  cat <<'HELP'
+Usage: tlonix playing [--json]
+
+What plays now: the player, the title, and by whom. Nothing is changed.
+HELP
+}
+
+help_ask() {
+  cat <<'HELP'
+Usage: tlonix ask WHAT YOU WANT TO KNOW [--json]
+
+Asks Virgil and prints his answer here. What comes through a pipe goes along:
+
+  journalctl -b -p err | tlonix ask is any of this serious
+
+Your words, and the pipe, go to the model you chose in Virgil, on this
+computer or online, and to no other; it says which before the answer comes.
+What looks like a password or a key is taken out of the pipe first, as well as
+a program can tell. A change to the system waits for your yes in his window.
+
+Ends with 3 when he is busy, 4 when he is not running, 130 when stopped with Ctrl+C.
+HELP
+}
+
+help_explain() {
+  cat <<'HELP'
+Usage: tlonix explain [--yes]
+       tlonix explain crash [PROGRAM] [--yes]
+
+Why the last command in this terminal failed, in plain words, and what to type.
+"crash" is about the last program that crashed instead.
+
+It shows everything it would send, and to which model, and sends it only after
+your y. That is the command, how it ended, the folder and, in the Tlonix
+terminal, what the command said. Nothing is sent before you ask, and nothing
+is written down: the terminal itself remembers the command until it closes.
+HELP
+}
+
+help_agents() {
+  cat <<'HELP'
+Usage: tlonix agents [list | running] [--json]
+       tlonix agents add <helper> [--yes]
+       tlonix agents remove <helper> [--yes]
+
+What the coding helpers on this computer know of it. Claude Code, Codex and
+opencode read by themselves how a Tlonix computer works: /etc/tlonix/AGENTS.md
+(tlonix.agents.instructions = false; in the configuration leaves it out).
+
+  running   the helpers at work now: where, and since when
+  add       lets a helper read how this computer is, and propose changes that
+            wait for your yes in Virgil. It shows what it would write in your
+            own files, and asks first.
+  remove    takes the same out again
+HELP
+}
+
+help_mcp() {
+  cat <<'HELP'
+Usage: tlonix mcp
+
+This computer for a coding helper, over the Model Context Protocol. The helper
+starts it by itself after "tlonix agents add <helper>"; it speaks on standard
+input and output and opens no port.
+
+The helper can read what tlonix says with --json: status, doctor, settings,
+programs, keys and playing. It can propose a change to the system, which Virgil
+builds and shows you; only you can say yes.
 HELP
 }
 
@@ -381,9 +506,45 @@ cmd_notice() {
 }
 
 # ── status ──────────────────────────────────────────────────────────────────
+# The same, for a program: what is not known is null.
+status_json() {
+  local folder=no owner="" rev="" dirty="" lock='{}' next="" sky=""
+  [ -e "$profile" ] && [ "$(readlink -f "$profile")" != "$(readlink -f "$current")" ] && next=$(readlink -f "$profile")
+  if [ -f "$flake_dir/flake.nix" ]; then
+    folder=yes
+    owner=$(stat -c %U "$flake_dir" 2>/dev/null || true)
+    if [ -r "$flake_dir/flake.lock" ]; then
+      lock=$(jq -c '.nodes as $n | [.nodes.root.inputs | to_entries[] | select(.value | type == "string")
+        | {key, value: ($n[.value].locked // {} | {rev: (.rev // .narHash), date: (.lastModified // null | if . then strftime("%Y-%m-%d") else . end)})}]
+        | from_entries' "$flake_dir/flake.lock" 2>/dev/null || echo '{}')
+    fi
+    if git -C "$flake_dir" rev-parse --git-dir >/dev/null 2>&1; then
+      rev=$(git -C "$flake_dir" log -1 --format=%h 2>/dev/null || true)
+      dirty=$(git -C "$flake_dir" status --porcelain 2>/dev/null | grep -c . || true)
+    fi
+  fi
+  if have tlonix-sky; then sky=$(tlonix-sky 2>/dev/null | grep World || true); fi
+  jq -n \
+    --arg name "$(os_field PRETTY_NAME)" --arg variant "$(os_field VARIANT_ID)" \
+    --arg generation "$(gen_of "$profile")" --arg running "$(readlink -f "$current")" \
+    --arg nixos "$(cat "$current/nixos-version" 2>/dev/null)" --arg next "$next" \
+    --arg ready "$(jq -r '.at // "yes"' "$pending" 2>/dev/null)" \
+    --arg dir "$flake_dir" --arg host "$host" --arg there "$folder" --arg owner "$owner" \
+    --arg rev "$rev" --arg dirty "$dirty" --argjson inputs "$lock" --arg sky "$sky" '
+    def known: if . == "" then null else . end;
+    { system: ($name | known), tlonix: ($variant == "tlonix"),
+      generation: ($generation | known | if . then tonumber else . end),
+      running: ($running | known), nixos: ($nixos | known),
+      nextStart: ($next | known), updateReady: ($ready | known),
+      flake: { folder: $dir, configuration: $host, there: ($there == "yes"), owner: ($owner | known), inputs: $inputs,
+        lastCommit: ($rev | known), uncommittedFiles: ($dirty | known | if . then tonumber else . end) },
+      desktop: ($sky | split("\n") | map(select(. != ""))) }'
+}
+
 cmd_status() {
   local a
   for a in "$@"; do is_help "$a" && { help_status; return 0; }; done
+  [ "$*" != --json ] || { status_json; return; }
   [ $# -eq 0 ] || die "status takes no arguments (see: tlonix status --help)"
 
   local name variant gen
@@ -589,6 +750,16 @@ cmd_rollback() {
 cmd_generations() {
   local a
   for a in "$@"; do is_help "$a" && { help_generations; return 0; }; done
+  if [ "$*" = --json ]; then
+    local link gen at
+    for link in "${profile%/*}"/system-*-link; do
+      gen=$(gen_of "$link") || continue
+      at=$(stat -c %Y "$link" 2>/dev/null) || continue
+      jq -n --argjson n "$gen" --argjson at "$at" --arg v "$(cat "$link/nixos-version" 2>/dev/null)" --arg now "$(gen_of "$profile")" \
+        '{generation: $n, made: ($at | todate), nixos: (if $v == "" then null else $v end), current: ($now == ($n | tostring))}'
+    done | jq -s '{generations: sort_by(-.generation)}'
+    return
+  fi
   [ $# -eq 0 ] || die "generations takes no arguments (see: tlonix generations --help)"
   if have nixos-rebuild; then
     nixos-rebuild list-generations
@@ -639,6 +810,12 @@ world_ids() {
 cmd_world_list() {
   local a
   for a in "$@"; do is_help "$a" && { help_world_list; return 0; }; done
+  if [ "$*" = --json ]; then
+    have tlonix-sky || die "tlonix-sky is not here: the Tlonix wallpaper is not installed (tlonix.look.enable)"
+    jq -n --arg ids "$(world_ids)" --arg now "$(tlonix-sky 2>/dev/null | grep World)" \
+      '{worlds: ($ids | split(" ") | map(select(. != ""))), also: ["next", "today", "none"], now: ($now | split("\n") | map(select(. != "")))}'
+    return
+  fi
   [ $# -eq 0 ] || die "world list takes no arguments"
   have tlonix-sky || die "tlonix-sky is not here: the Tlonix wallpaper is not installed (tlonix.look.enable)"
   local ids sky
@@ -667,6 +844,7 @@ cmd_world() {
   case "$sub" in
     -h | --help | help) help_world ;;
     list) cmd_world_list "$@" ;;
+    --json) cmd_world_list --json ;;
     set) cmd_world_set "$@" ;;
     *)
       echo "tlonix world: unknown '$sub' (list or set)" >&2
@@ -681,8 +859,12 @@ cmd_virgil() {
   local a
   for a in "$@"; do is_help "$a" && { help_virgil; return 0; }; done
   have tlonix-guide || die "tlonix-guide is not here: Virgil is not installed (tlonix.guide.enable)"
-  # With words he is told them, without he is opened.
+  # With words he is told them, without he is opened; "listen" is his key held.
   local -a say=(open)
+  if [ "$*" = listen ]; then
+    tlonix-guide listen
+    return
+  fi
   [ $# -eq 0 ] || say=(ask "$*")
   if tlonix-guide "${say[@]}" 2>/dev/null; then
     return 0
@@ -726,6 +908,7 @@ help_code() {
 Usage: tlonix code [helper] [-- arguments for it]
        tlonix code --list
        tlonix code --default [helper | none]
+       tlonix code --undo [--yes]
 
 Starts your coding helper in the folder you are in, with the project's own
 tools if the folder has them (tlonix env) and you allowed them. With no name
@@ -734,9 +917,20 @@ installed:
 
 $(code_helpers | paste -sd' ' | fold -s -w 72 | sed 's/^/  /')
 
---list shows which are here. --default says which one opens, or sets it;
-none goes back to the first that is here. It is your own choice, kept in
-~/.config/tlonix/coding-helper, and TLONIX_CODE in the environment wins.
+Before it starts, the folder is kept as it is, with the files git ignores, in
+~/.local/state/tlonix/before, which only you can read; the last twenty times
+stay. --undo shows what has changed since, asks, and puts it back; again, and
+it takes that back. (TLONIX_CODE_KEEP=0 keeps nothing.) Not kept, and left as it
+is: what can be made again, such as node_modules, files over 20 MB, projects
+inside this one, and folders over 1 GB.
+
+Where a helper is already at work in this folder in another session of the
+terminal, it offers to go to it.
+
+--list shows which are here, and which are at work. --default says which one
+opens, or sets it; none goes back to the first that is here. It is your own
+choice, kept in ~/.config/tlonix/coding-helper, and TLONIX_CODE in the
+environment wins.
 
 None of them is installed without your yes: tlonix virgil install codex
 HELP
@@ -771,10 +965,17 @@ code_set_default() {
   esac
 }
 
+# Goes to the one at work here already, or keeps the folder and starts one.
 # Starts it with the project's tools, when the folder has them, the person
 # allowed them, and this shell has not brought them already. The first time
 # they are downloaded, which can take minutes: what direnv and Nix say is seen.
 code_start() {
+  local helper=$1
+  if have tlonix-agents; then
+    if [ $# -eq 1 ] && agents code-back -- "$PWD" "$helper"; then exit 0; fi
+    # (Never in the way, but Ctrl+C is meant.)
+    agents code-before -- "$PWD" || [ $? -ne 130 ] || exit 130
+  fi
   if [ -z "${DIRENV_DIR:-}" ]; then
     case "$(folder_tools)" in
       allowed)
@@ -804,12 +1005,25 @@ cmd_code() {
             printf '  here   %s\n' "$h"
           fi
         done
+        if have tlonix-agents; then
+          echo "At work:"
+          agents agents running
+        fi
         return 0
         ;;
       --default)
         [ $# -le 2 ] || die "code --default takes one helper"
         code_set_default "${2:-}"
         return 0
+        ;;
+      --undo)
+        shift
+        case "${*:-}" in
+          "" | -y | --yes) agents code-undo "$@" -- "$PWD" ;;
+          -h | --help) help_code ;;
+          *) die "code --undo is for the folder you are in, and takes only --yes" ;;
+        esac
+        return
         ;;
       --) shift; break ;;
       -*) if is_help "$1"; then help_code; return 0; fi; die "code: unknown option '$1'" ;;
@@ -871,10 +1085,20 @@ cmd_shell() {
 
 # ── doctor ──────────────────────────────────────────────────────────────────
 fails=0
-ok() { printf '  ok    %s\n' "$*"; }
-warn() { printf '  warn  %s\n' "$*"; }
+doctor_json=no
+found() { # found <ok|warn|fail> <text>
+  if [ "$doctor_json" = yes ]; then
+    jq -cn --arg is "$1" --arg says "$2" '{is: $is, says: $says}'
+  elif [ "$1" = fail ]; then
+    printf '  FAIL  %s\n' "$2"
+  else
+    printf '  %-4s  %s\n' "$1" "$2"
+  fi
+}
+ok() { found ok "$*"; }
+warn() { found warn "$*"; }
 bad() {
-  printf '  FAIL  %s\n' "$*"
+  found fail "$*"
   fails=$((fails + 1))
 }
 
@@ -967,7 +1191,8 @@ doctor_graphics() {
       [ "$kind" = none ] || wanted=$kind
     fi
   done
-  [ -n "$wanted" ] || return 0
+  # (With --json only what was found, not the advice.)
+  [ -n "$wanted" ] && [ "$doctor_json" = no ] || return 0
   if [ "$nvidia" -gt 0 ] && [ "$others" -gt 0 ]; then
     echo "        This computer has two graphics chips. Tlonix does not set NVIDIA's driver up"
     echo "        for that yet; NixOS can, with hardware.nvidia.prime."
@@ -1042,9 +1267,21 @@ doctor_builders() {
 cmd_doctor() {
   local a
   for a in "$@"; do is_help "$a" && { help_doctor; return 0; }; done
+  if [ "$*" = --json ]; then
+    doctor_json=yes
+    local code=0
+    doctor_checks | jq -s '{checks: ., failed: (map(select(.is == "fail")) | length)}' || code=1
+    return $code
+  fi
   [ $# -eq 0 ] || die "doctor takes no arguments (see: tlonix doctor --help)"
   echo "tlonix doctor"
+  if ! doctor_checks; then
+    echo "$fails check(s) failed."
+    exit 1
+  fi
+}
 
+doctor_checks() {
   local variant gen
   variant=$(os_field VARIANT_ID)
   if [ "$variant" = tlonix ]; then ok "this is Tlonix ($(os_field PRETTY_NAME))"; else warn "this is not Tlonix (VARIANT_ID is '${variant:-unset}')"; fi
@@ -1143,11 +1380,7 @@ cmd_doctor() {
 
   doctor_builders
 
-  if [ "$fails" -gt 0 ]; then
-    echo "$fails check(s) failed."
-    exit 1
-  fi
-  return 0
+  [ "$fails" -eq 0 ]
 }
 
 # What Tab offers (completion.bash asks for it).
@@ -1174,6 +1407,9 @@ main() {
     env) cmd_env "$@" ;;
     git) cmd_git "$@" ;;
     code) cmd_code "$@" ;;
+    settings | programs | keys | playing | ask | explain | agents | mcp)
+      if is_help "${1:-}"; then "help_$command"; else agents "$command" "$@"; fi
+      ;;
     shell) cmd_shell "$@" ;;
     doctor) cmd_doctor "$@" ;;
     _notice) cmd_notice "$@" ;; # (run by tlonix-update-notice.timer)
@@ -1193,6 +1429,7 @@ main() {
           env) help_env ;;
           git) help_git ;;
           code) help_code ;;
+          settings | programs | keys | playing | ask | explain | agents | mcp) "help_$1" ;;
           shell) help_shell ;;
           doctor) help_doctor ;;
           help) help_help ;;

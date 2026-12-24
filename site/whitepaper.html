@@ -208,7 +208,7 @@
 
 <section id="safety" data-index="Safety" aria-labelledby="safety-title">
   <h2 id="safety-title"><span class="n">5</span>The guide's safety model <span class="st st-plan">planned</span></h2>
-  <p>Today Virgil runs the loop for apps and the time zone, in the person's own account, and switches through <code>run0</code>, which asks for the person's password in the system's dialog. Any other change is run by an agent in a terminal on the reference machine, with <code>sudo</code> typed by the person. The design below is planned.</p>
+  <p>Today Virgil runs the loop for apps, the time zone and, with a model, any other change he proposes, in the person's own account, and switches through <code>run0</code>, which asks for the person's password in the system's dialog. An agent in a terminal can also change the system, with <code>sudo</code> typed by the person. The design below is planned.</p>
   <h3>Privilege separation</h3>
   <p>Written first as an unprivileged process in the person's session, the guide would have that account's authority, and a process with the same user id can replace or drive the person's authentication agent, or draw a look-alike dialog. So the design is: the guide will run under its own user id, with no access to the person's session bus, input or autostart files. A root helper activates one store path, named in the request; the dialog is drawn on that helper's side and shows the closure difference computed from that path, so the flake cannot change between approval and activation. Whether a same-session process can still answer the dialog is an experiment that has not been run. Today none of this exists: Virgil and the agent run as the owner's account (section 8).</p>
   <h3>Pre-approval policy</h3>

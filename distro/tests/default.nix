@@ -184,6 +184,7 @@ in
         installer = packages.install-sky;
         guide = "${packages.guide}/lib/node_modules/tlonix-guide";
         music = "${packages.music}/share/tlonix-music";
+        agents = "${packages.agents}";
       }
       ''
         own="$sky/metadata.json $sky/contents/ui $sky/contents/config $sky/contents/art/emblem.svg $look/bin $look/libexec $look/share $desktop/share/plasma/plasmoids $desktop/share/plasma/desktoptheme $desktop/lib/tlonix-osd $installer/bin"
@@ -237,6 +238,13 @@ in
         # as the ledger says, and nothing else.
         grep -oE '"resolved": "https?://[^/"]+' ${../../guide/package-lock.json} | sort -u > npm-hosts
         diff <(echo '"resolved": "https://registry.npmjs.org') npm-hosts
+        # The part of `tlonix` for coding agents names no address and opens no
+        # connection but to Virgil's socket on this machine; `tlonix mcp` listens
+        # to nothing but its own input.
+        if grep -rhE "https?://" $agents --include='*.py' | grep -vE 'opencode.ai/config.json|modelcontextprotocol.io/specification'; then exit 1; fi
+        if grep -rnE "AF_INET|HTTPSConnection|urllib|\.bind\(|\.listen\(|create_connection|\b(curl|wget|nc|ssh)\b" $agents --include='*.py'; then exit 1; fi
+        test "$(grep -rlE "socket\.socket\(" $agents --include='*.py' | wc -l)" = 1
+        grep -rq "socket.AF_UNIX" $agents --include=virgil.py
 
         # Klangy: its own page on 127.0.0.1, and a recording from
         # the website the first time it is played.
@@ -565,6 +573,46 @@ in
       test "$frames" -le 1
     '';
 
+  # "Find out why" is on the notice that a program crashed, on no other and
+  # not once it is over; pressed, it opens the terminal that explains it, on
+  # its own. Without that command there is no such button.
+  crash-card =
+    let
+      crashCardParts = with pkgs.kdePackages; [
+        qtbase
+        qtsvg
+        qtdeclarative
+        kirigami
+        kdeclarative
+        plasma-workspace
+        plasma5support
+      ];
+    in
+    pkgs.runCommand "tlonix-crash-card"
+      (
+        inSoftware
+        // {
+          QML_IMPORT_PATH = lib.makeSearchPath "lib/qt-6/qml" crashCardParts;
+          QT_PLUGIN_PATH = lib.makeSearchPath "lib/qt-6/plugins" crashCardParts;
+          QT_QPA_PLATFORM = "offscreen";
+        }
+      )
+      ''
+        export HOME=$TMPDIR XDG_RUNTIME_DIR=$TMPDIR/run LC_ALL=C.UTF-8 QT_FORCE_STDERR_LOGGING=1
+        mkdir -p $XDG_RUNTIME_DIR bin
+        printf '#!/bin/sh\necho "$*" >> %s/ran\n' "$TMPDIR" > bin/systemd-run
+        chmod +x bin/systemd-run
+        ui=${packages.desktop}/share/plasma/plasmoids/com.tlonix.notices/contents/ui
+        see() { timeout 60 qml ${./crash-card.qml} -- $ui 2>&1 | tee -a $out; }
+        PATH=$PWD/bin:$PATH see | tee log
+        grep -q 'CARD false false false$' log
+        cp bin/systemd-run bin/tlonix-why-crash
+        PATH=$PWD/bin:$PATH see | tee log
+        grep -q 'CARD true false false$' log
+        test "$(cat $TMPDIR/ran)" = "--user --collect --quiet tlonix-why-crash"
+        if grep -Eq 'did not load|is not a type|ReferenceError|TypeError|Unable to assign|Cannot assign' $out; then exit 1; fi
+      '';
+
   # The way to another World, each of its three ways, drawn without a
   # graphics card (tests/travel.qml): through the rings with the sky kept
   # (the look Full), through the rings onto the whole new frame (Calm), and
@@ -871,6 +919,7 @@ in
         nativeBuildInputs = [
           pkgs.util-linux
           pkgs.jq
+          pkgs.python3
           packages.sky
         ];
         cli = packages.cli;
@@ -989,14 +1038,16 @@ in
         bash ${./projects.sh} | tee $out
       '';
 
-  # Tlonix in the terminal (distro/pkgs/shell), in a real interactive bash.
-  shell =
+  # Coding agents: the text they are told (made from this very system, and
+  # placed where each really looks), `tlonix mcp` spoken to by a scripted
+  # client, `tlonix ask` and `explain` against a stand-in for Virgil, and a
+  # folder put back as it was (tests/agents.py).
+  agents =
     let
       eval =
         extra:
-        (nixpkgs.lib.nixosSystem {
-          inherit system;
-          modules = [
+        (pkgs.nixos {
+          imports = [
             module
             {
               tlonix.enable = true;
@@ -1004,37 +1055,44 @@ in
             }
             extra
           ];
-        }).config;
+        }).config.environment.etc;
       plain = eval { };
-      without = eval { tlonix.shell.comfort = false; };
-      commands = lib.importJSON ../pkgs/shell/commands.json;
-      settings = pkgs.writeText "config.kdl" plain.environment.etc."zellij/config.kdl".text;
+      without = eval { tlonix.agents.instructions = false; };
+      own = eval { environment.etc."claude-code/CLAUDE.md".text = "mine"; };
+      told = eval { tlonix.updates.flake = "/home/alice/nixos-config"; };
+      places = [
+        "claude-code/CLAUDE.md"
+        "codex/skills/tlonix"
+        "opencode/opencode.json"
+      ];
     in
-    assert plain.tlonix.shell.comfort;
-    assert lib.hasInfix "share/tlonix/shell.bash" plain.programs.bash.interactiveShellInit;
-    assert plain.programs.direnv.enable;
-    assert !without.programs.direnv.enable;
-    assert !(lib.hasInfix "tlonix/shell.bash" without.programs.bash.interactiveShellInit);
-    # Every command it answers for is in a package that exists, and exactly
-    # the closed ones are marked so (nix shell would refuse those).
-    assert lib.all (
-      name: (pkgs.${name}.meta.unfree or false) == lib.elem name commands.closed
-    ) (lib.attrValues commands.commands);
-    pkgs.runCommand "tlonix-shell-check"
+    assert lib.all (p: plain ? ${p}) places;
+    assert !(lib.any (p: without ? ${p}) places);
+    assert without ? "tlonix/AGENTS.md";
+    assert own."claude-code/CLAUDE.md".text == "mine";
+    # (This one would take every other MCP server away from the person.)
+    assert !(plain ? "claude-code/managed-mcp.json");
+    assert
+      (builtins.fromJSON plain."opencode/opencode.json".text).instructions == [ "/etc/tlonix/AGENTS.md" ];
+    pkgs.runCommand "tlonix-agents-check"
       {
         nativeBuildInputs = [
-          pkgs.util-linux
-          pkgs.bashInteractive
+          pkgs.python3
           pkgs.git
+          pkgs.util-linux
         ];
-        shell = packages.shell;
-        zellij = pkgs.callPackage ../pkgs/zellij { inherit settings; };
-        plain = pkgs.zellij;
-        inherit settings;
+        CLI = packages.cli;
+        GUIDE = ../../guide/server;
+        ABOUT = dirOf plain."tlonix/AGENTS.md".source;
       }
       ''
-        bash ${./shell.sh} | tee $out
-        bash ${./zellij.sh} | tee -a $out
+        export HOME=$TMPDIR
+        cmp ${plain."claude-code/CLAUDE.md".source} $ABOUT/AGENTS.md
+        test -s ${plain."codex/skills/tlonix".source}/SKILL.md
+        grep -q '`/etc/nixos/flake.nix`' $ABOUT/AGENTS.md
+        grep -q '`/home/alice/nixos-config/flake.nix`' ${told."tlonix/AGENTS.md".source}
+        grep -q '^- `tlonix.agents.instructions` ' $ABOUT/options.md
+        python3 -B ${./agents.py} 2>&1 | tee $out
       '';
 
   # The first hour of somebody who builds things (modules/builders.nix).
