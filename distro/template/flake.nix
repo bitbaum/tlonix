@@ -71,6 +71,10 @@
             # Virgil leaves the computer.
             # tlonix.ai.local.enable = true;
 
+            # Put this computer on your Loki account, so that you can send it
+            # work from anywhere: this line, then "tlonix-loki sign-in" once.
+            # tlonix.loki.enable = true;
+
             # Virgil, the guide on Meta+Space. This line removes him.
             # tlonix.guide.enable = false;
           }

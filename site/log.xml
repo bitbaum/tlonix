@@ -8,6 +8,16 @@
   <updated>2026-12-24T10:00:00Z</updated>
   <author><name>Tlonix</name><uri>https://tlonix.com/</uri></author>
   <entry>
+    <title>Your computer can work for you in Loki</title>
+    <link rel="alternate" type="text/html" href="https://tlonix.com/log.html#loki"/>
+    <id>https://tlonix.com/log.html#loki</id>
+    <published>2026-12-24T10:00:00Z</published>
+    <updated>2026-12-24T10:00:00Z</updated>
+    <content type="html">&lt;p&gt;Loki is where you say what you want built and AI agents do the work. A Tlonix computer can now be one of the computers they work on. Switch on “tlonix.loki.enable”, type “tlonix-loki sign-in” once and paste the key Loki gives you. The computer then appears on Loki's Compute page, with its AI tools and its NVIDIA graphics cards, for as long as you are logged in.&lt;/p&gt;
+        &lt;p&gt;It does only the work you send to this computer, with your files and your tools, and your desktop goes first. Without the sign-in nothing runs and nothing is sent. The key stays in one file that only you can read. “tlonix-loki sign-out” takes the computer off again.&lt;/p&gt;
+        &lt;p&gt;This was tried with Loki's real agent against a stand-in for Loki, not yet in daily use.&lt;/p&gt;</content>
+  </entry>
+  <entry>
     <title>Say it, and it is done</title>
     <link rel="alternate" type="text/html" href="https://tlonix.com/log.html#said"/>
     <id>https://tlonix.com/log.html#said</id>

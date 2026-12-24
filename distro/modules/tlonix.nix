@@ -543,6 +543,8 @@ let
 in
 {
   imports = [
+    # This computer on a person's Loki account: tlonix.loki.
+    ./loki.nix
     # The desktop goes first on a busy computer: tlonix.steady.
     ./steady.nix
     # Keeping the machine current: tlonix.updates.
