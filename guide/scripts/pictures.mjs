@@ -21,6 +21,7 @@ import { loadCatalogue, publicView } from "../server/catalogue.mjs";
 import { makeServer, readJson, sse } from "../server/http.mjs";
 import { loadMoods, publicMoods } from "../server/moods.mjs";
 import { keysNow } from "../server/keys.mjs";
+import { Reader } from "../server/reader.mjs";
 import { inWords, suggest } from "../server/setup.mjs";
 import { Engine, SPEECH } from "../server/speech.mjs";
 import { Thinking } from "../server/think.mjs";
@@ -157,6 +158,25 @@ const routes = {
     req.on("close", () => listeners.delete(send));
   },
   "POST /api/preview": async (req) => (previews.push(await readJson(req)), {}),
+  // The real reader over a computer that only writes down what it was told.
+  "POST /api/take": async (req) => {
+    const { text } = await readJson(req);
+    const did = [];
+    const acts = {
+      undo: async () => ({}),
+      do: async ({ parts }) => {
+        for (const p of parts) {
+          if (p.hand === "set") previews.push({ id: p.do.id, value: p.do.to });
+          if (p.hand === "music") for (const l of listeners) l("playing", ANSWERS.jazz.playing);
+          did.push(p.hand === "set" ? `${catalogue.byId.get(p.do.id).name}: ${p.do.to}.` : ANSWERS.jazz.text);
+        }
+        return { id: "a", parts: parts.map((p) => ({ ...p, state: "done" })) };
+      },
+    };
+    const reader = new Reader({ catalogue, moods, acts, read: async (id) => VALUES[id] });
+    const r = await reader.take(text);
+    return { text: did.join(" "), changed: r.acts.flatMap((a) => a.parts).filter((p) => p.hand === "set").map((p) => p.do.id), undo: did.length > 0, tried: false, page: r.page, get: r.get, print: r.print, rest: r.rest };
+  },
   "POST /api/ask": async (req, res) => {
     const { text } = await readJson(req);
     if (scenario.refuse) return { error: scenario.refuse };
@@ -375,7 +395,7 @@ const STATES = [
   // What went wrong once, held down: each is looked at, and checked by what the window did.
   { name: "37a-page-waits-for-a-yes", app: { width: 1100, height: 620 }, set: { card: CARD, proposals: [PROPOSAL] }, do: [page("Settings"), door("Look"), toEnd], wait: 600, sees: ".g-standing", has: "Turn on printing" },
   { name: "37b-a-name-changes-nothing", app: true, do: [type("bluetooth"), enter, pause(400), type("do not disturb"), enter, pause(400), type("is bluetooth on?"), enter], wait: 900, yes: () => previews.length === 0 },
-  { name: "37c-a-wish-does", app: true, do: [type("turn on night light"), enter], wait: 600, yes: () => previews.some((x) => x.id === "nightLight" && x.value === true) },
+  { name: "37c-a-wish-does", app: true, do: [type("turn on night light"), enter], wait: 600, has: "Night light: true.", sees: ".g-aside", yes: () => previews.some((x) => x.id === "nightLight" && x.value === true) },
   { name: "37d-one-ear", app: true, do: [(c) => c.js("for (let i = 0; i < 10; i++) window.__guide.shown()")], wait: 1500, yes: () => listeners.size === 1 },
   { name: "37e-still-answering", app: true, set: { refuse: "still answering the last one" }, do: [type("why is it slow?"), enter], wait: 700, has: "still answering", hasNot: "Done." },
   { name: "37f-each-page-from-its-top", app: { width: 1100, height: 480 }, do: [page("Settings"), door("Look"), toEnd, pause(200), clickNamed("Settings"), door("This computer")], wait: 600, yes: (c) => c.js(`document.querySelector(".g-split").scrollTop === 0`) },

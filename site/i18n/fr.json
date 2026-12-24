@@ -237,7 +237,7 @@
  "0950a23ba8": "Ce fichier n’a pas pu être lu.",
  "095449e986": "<0>01</0><1>Thèse 1</1><2></2>",
  "095a86d2ac": "Juergen Schmidhuber · 2003 · <0>recherche</0>",
- "095bf9ed80": "<0>Keep ou Undo</0><1>Keep enregistre la modification, et fermer la fenêtre aussi ; elle est appliquée à chaque connexion. Undo remet tout exactement comme avant, et Changes liste ce qui a été gardé, chaque élément avec son propre Undo.</1>",
+ "e1ffdcb276": "<0>Keep ou Undo</0><1>Ce que vous dites ou tapez est fait et gardé aussitôt ; « annule » reprend la dernière chose, puis celle d'avant. Ce que vous touchez ou faites glisser attend Keep, et fermer la fenêtre le garde aussi. Les réglages gardés sont appliqués à chaque connexion, et Changes les liste, chacun avec son propre Undo.</1>",
  "095cf1bc7e": "<0>Pour Tlonix</0> La même inquiétude que les « Ironies of automation » de Bainbridge (<1>J02</1>), écrite pour un lecteur non spécialiste : si le guide fait tourner la machine, la personne peut-elle encore la vérifier ?",
  "096055bfc8": "Masquer les commandes · H",
  "096108e865": "Démarre directement depuis une clé USB : suivez les quatre étapes ci-dessous.",
@@ -6282,5 +6282,9 @@
  "ffe6eaa4f6": "<0>Nature</0> 529(7587), p. 484–489, 27 janvier 2016",
  "ffe9554569": "<0>Dit</0> Produit un modèle 3D à partir d'un texte en utilisant un modèle de diffusion d'images 2D préentraîné comme guide, sans aucune donnée d'entraînement 3D.",
  "fff35597ea": "Trois propriétés en découlent, et le reste de la conception s'appuie sur elles :",
- "fffe9fa12b": "<0>G18</0> <1>Mechanistic Interpretability for AI Safety: A Review</1>"
+ "fffe9fa12b": "<0>G18</0> <1>Mechanistic Interpretability for AI Safety: A Review</1>",
+ "564d9b2672": "Dites-le, et c'est fait",
+ "78c4eb444e": "« Plus sombre, le texte un peu plus grand, et un minuteur de vingt minutes. » Virgil fait maintenant les trois d'un coup, sans modèle d'IA et sans internet. Il déplace aussi la fenêtre derrière la sienne à gauche ou à droite, l'agrandit ou la réduit, ouvre vos programmes et coupe le son. Les phrases simples fonctionnent en anglais, allemand, français, espagnol et portugais.",
+ "6136733b20": "Ce que vous dites ou tapez est fait et gardé aussitôt, et il répond par ce qui est vrai maintenant. « Annule » reprend la dernière chose, quelle qu'elle soit ; redites-le pour celle d'avant. Verrouiller l'écran ou fermer une fenêtre ne se reprend pas, et il le dit. Ce qui n'est pas un souhait simple va toujours au modèle que vous avez choisi, si vous en avez choisi un. Une question ne change rien.",
+ "e25a68db73": "Deux réparations sont venues avec. La fenêtre de Virgil n'occupe plus le processeur pendant que vous travaillez dans une autre. Et la clé avec laquelle ses parties se parlent ne peut plus être lue par d'autres personnes ayant un compte sur le même ordinateur. Tout cela a été vérifié par des tests, pas encore au quotidien."
 }

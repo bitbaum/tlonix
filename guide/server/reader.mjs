@@ -6,6 +6,7 @@
 //   acts   what was done, as the record has it
 //   undone what was taken back: { act, left } | { cannot, before } | {}
 //   later  what waits until the person lets go: closing, sleeping, locking
+//   tries  screen settings, which ask "keep this?" and go back by themselves
 //   page   a page of the window to open, with a place in it
 //   get    an app to offer, by name
 //   print  finding a printer was asked for
@@ -20,7 +21,7 @@ import { moved, unfold } from "../shared/reflex.mjs";
 // Not while the person is still speaking: it cannot be taken back.
 const waits = (a) => a.act === "session" || a.act === "screenshot" || (a.act === "window" && a.to === "close");
 const leave = (out, words) => void (out.rest = [out.rest, words].filter(Boolean).join(", "));
-const nothing = () => ({ acts: [], undone: [], later: [], said: [], rest: "" });
+const nothing = () => ({ acts: [], undone: [], later: [], said: [], tries: [], rest: "" });
 
 export class Reader {
   /**
@@ -78,7 +79,7 @@ export class Reader {
   }
 
   async do(parts, { clause, take, how, out }, last = null) {
-    const act = await this.acts.do({ take, text: clause, how, parts });
+    const act = await this.acts.do({ take, text: clause, how, parts, by: last?.mood ? `mood:${last.mood}` : "words" });
     out.acts.push(act);
     this.last = act.parts.some((p) => p.state === "done" || p.state === "same") ? (last ?? { act: act.id }) : this.last;
     return act;
@@ -109,6 +110,7 @@ export class Reader {
       case "mute":
         return one("sound", { to: a.to ? "off" : "on" });
       case "window": {
+        if (a.to === "desktop" || a.to === "overview") return one("session", { to: a.to });
         const w = on.front ?? (await this.window());
         return one("window", { to: a.to, ...(w?.id ? { id: w.id } : {}) });
       }
@@ -154,6 +156,8 @@ export class Reader {
     // A change of the system is proposed, built and approved: not from here.
     if (!s || s.level !== "user") return leave(on.out, on.clause);
     const to = a.by ? moved(s, await this.read(s.id), a.by, a.much) : a.to;
+    // One that may leave the screen black has its own way back, and opening something is not a value.
+    if (s.confirm || s.action) return void on.out.tries.push({ id: s.id, value: to });
     return this.do([{ hand: "set", do: { id: s.id, to } }], on, a.by ? { id: s.id, by: way, much: a.much } : null);
   }
 
@@ -179,7 +183,10 @@ export class Reader {
       // Its name alone shows where it is, also when there is an "off" in the name.
       if (normalise(text) === normalise(s.name)) return Boolean((out.page = { page: "settings", setting: s.id }));
       const to = valueSaid(s, await this.read(s.id).catch(() => undefined), text);
-      if (to !== undefined) return Boolean(await this.do([{ hand: "set", do: { id: s.id, to } }], on));
+      if (to !== undefined) {
+        await this.set({ id: s.id, to }, on);
+        return true;
+      }
       // A switch by one of its other names, without on or off: here it is.
       if (s.type === "toggle") return Boolean((out.page = { page: "settings", setting: s.id }));
     }

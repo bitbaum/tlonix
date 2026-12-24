@@ -79,6 +79,21 @@ const LOOK = `
 /** The window in front, or the one with this id: { id, title, app, at, big, small, full, screen }. */
 export const windowNow = (id = null, ask = askKwin) => ask(FIND + LOOK, { id });
 
+// Virgil's own window is never the one that is meant.
+const FRONT = `
+  var all = workspace.stackingOrder;
+  for (var i = all.length - 1; i >= 0; i--) {
+    var w = all[i];
+    if (!w.normalWindow || w.minimized || String(w.desktopFileName) === "tlonix-guide") continue;
+    if (!w.onAllDesktops && w.desktops.indexOf(workspace.currentDesktop) < 0) continue;
+    return { id: String(w.internalId), title: String(w.caption), app: String(w.desktopFileName || w.resourceClass) };
+  }
+  return null;
+`;
+
+/** The window the person means by "this window": the one in front, behind Virgil's own. */
+export const frontWindow = (ask = askKwin) => ask(FRONT);
+
 const MOVES = {
   left: `w.fullScreen = false; w.setMaximize(false, false); workspace.activeWindow = w; workspace.slotWindowQuickTileLeft();`,
   right: `w.fullScreen = false; w.setMaximize(false, false); workspace.activeWindow = w; workspace.slotWindowQuickTileRight();`,

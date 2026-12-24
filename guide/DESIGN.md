@@ -97,6 +97,15 @@ the Nix store, the build is a cache hit and the undo takes seconds. Should the
 machine not boot, the boot menu lists every earlier generation; that is
 NixOS's own net and needs no Virgil.
 
+Plain words have a shorter way (`POST /api/take`). `reader.mjs` splits a
+sentence into parts and hands each to a hand: settings, windows, timers,
+alarms, programs, sound, music, the session. `acts.mjs` writes an act down
+before it is done, does it, reads the computer back, and keeps the way back on
+disk, so "undo" also works after a restart. Undo takes the newest thing:
+first what is still being tried in the window, then the newer of the last act
+and the last kept change. Screen settings keep their own timed question. A
+question changes nothing.
+
 ### 4.4 Knowing the machine
 
 `system_status` returns, from fixed commands with fixed arguments: the running

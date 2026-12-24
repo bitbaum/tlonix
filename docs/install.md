@@ -288,11 +288,12 @@ Press **Meta+Space** (the Windows key and the space bar) on the Tlonix
 desktop. A small window opens. Hold **Meta+Alt+Space** and
 talk; let go, and he does what you said (or tap it and talk: he notices when
 you stop). **Meta+K** shows every key; the list is in
-[`distro/keys/KEYS.md`](../distro/keys/KEYS.md). Type or say what you want, or touch one of
-the settings it shows: the change happens at once, so you see it before you
-decide. **Keep** writes it down, and so does closing the window; **Undo**
-puts it back exactly as it was, and **Changes** lists what was kept, each
-with its own Undo; "undo that" takes back the last one. The first time,
+[`distro/keys/KEYS.md`](../distro/keys/KEYS.md). Type or say what you want ("darker, and a timer for twenty minutes"): it is
+done and kept at once, and he answers with what is now so. "Undo" takes back
+the newest thing, then the one before. Or touch one of the settings the
+window shows: the change happens at once, **Keep** writes it down, and so
+does closing the window; **Undo** puts it back exactly as it was. **Changes**
+lists what was kept, each with its own Undo. The first time,
 he says hello with three things to try; one tap and that card is gone for
 good.
 
@@ -312,9 +313,10 @@ rebuild.
 He finds the settings by their everyday names on his own, and about forty
 moods: "autumn", "cosy evening", "focus", "movie night", "rainy day", "night
 owl", "my eyes are tired" and more, each a few settings at once (the accent,
-the World, the night light, the brightness). A mood shows as one card,
-"Autumn: moon gold accent, The garden of forking paths, warm evening light",
-with Keep, Undo, "a bit less" and "a bit more". Moods also answer in German,
+the World, the night light, the brightness). Said, a mood is kept and told in
+one line; touched in the list, it shows as one card, "Autumn: moon gold
+accent, The garden of forking paths, warm evening light", with Keep, Undo,
+"a bit less" and "a bit more". Moods also answer in German,
 French, Spanish and Portuguese ("herbst", "noche de cine"), and so do the
 settings ("Schrift größer", "mode sombre"). Settings and moods need no
 model and change within a fraction of a second. **Settings**, in the
