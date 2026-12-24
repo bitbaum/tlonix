@@ -1229,7 +1229,7 @@
    "maker": "GitHub (Microsoft)",
    "openSource": false,
    "home": "https://github.com/github/copilot-cli",
-   "tradeoff": "You sign in with GitHub, and what it reads of your project goes to them.",
+   "tradeoff": "You sign in with GitHub and need a Copilot plan; what it reads of your project goes to them.",
    "need": [
     "coding helper"
    ],
