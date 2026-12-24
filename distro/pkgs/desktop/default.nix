@@ -120,19 +120,19 @@ runCommand "tlonix-desktop-${sky.version}"
     test -z "$(find $rescue -type l)"
     ! grep -q 'addWidget("com\.tlonix' $laf/contents/layouts/com.tlonix.rescue-layout.js
 
-    # The launcher and the notices, each with the pieces they share with the
+    # The launcher, the notices and what plays, each with the pieces they share with the
     # locked screen beside them (Plasma lets a widget read only its own folder).
     mkdir -p $out/share/plasma/plasmoids
     cp -r ${./plasmoids}/. $out/share/plasma/plasmoids/
     chmod -R u+w $out/share/plasma/plasmoids
-    cp ${./shared/Brand.qml} $out/share/plasma/plasmoids/com.tlonix.launcher/contents/ui/Brand.qml
+    for widget in launcher notices playing; do
+      for piece in Brand Moon Quiet; do
+        cp ${./shared}/$piece.qml $out/share/plasma/plasmoids/com.tlonix.$widget/contents/ui/$piece.qml
+      done
+    done
     # What Virgil can get by name, for the launcher (shop.js).
     python3 ${./plasmoids/make-shop.py} ${../../../guide/apps.json} $out/share/plasma/plasmoids/com.tlonix.launcher/contents/ui/shop.js
     rm $out/share/plasma/plasmoids/make-shop.py
-    cp ${./shared/Brand.qml} $out/share/plasma/plasmoids/com.tlonix.notices/contents/ui/Brand.qml
-    cp ${./shared/Moon.qml} $out/share/plasma/plasmoids/com.tlonix.notices/contents/ui/Moon.qml
-    cp ${./shared/Brand.qml} $out/share/plasma/plasmoids/com.tlonix.playing/contents/ui/Brand.qml
-    cp ${./shared/Moon.qml} $out/share/plasma/plasmoids/com.tlonix.playing/contents/ui/Moon.qml
 
     # The on-screen displays.
     osd=$out/lib/tlonix-osd/org/kde/plasma/workspace/osd
