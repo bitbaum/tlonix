@@ -943,7 +943,7 @@ in
     # A person's own rule keeps working beside it.
     assert starts
       (machine {
-        tlonix.guide.systemSettings = builtins.toFile "tlonix.json" (builtins.toJSON { unfree = [ "example-unfree-package" ]; # what hello-unfree calls itself });
+        tlonix.guide.systemSettings = builtins.toFile "tlonix.json" (builtins.toJSON { unfree = [ "example-unfree-package" ]; });
         nixpkgs.config.allowUnfreePredicate = p: lib.getName p == "obsidian";
       }).pkgs.obsidian;
     assert plain.hardware.bluetooth.enable;
