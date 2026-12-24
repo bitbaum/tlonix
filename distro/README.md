@@ -911,6 +911,7 @@ Firmware, after a yes (`tlonix.firmware.enable`, off by default):
 | Who | Calls | When | Sends | Off switch |
 | --- | --- | --- | --- | --- |
 | fwupd | `https://cdn.fwupd.org` (the list) and `https://fwupd.org` (the files): the Linux Vendor Firmware Service | When you type `fwupdmgr refresh` or `fwupdmgr update`; never by itself | Which list or file. After an update it asks whether to send a report of how it went to `fwupd.org`; answer no and nothing is sent. | `tlonix.firmware.enable = false`, or `"firmware": false` in `tlonix.json` |
+
 On your Loki account (`tlonix.loki.enable`, off by default), after you signed
 in:
 
