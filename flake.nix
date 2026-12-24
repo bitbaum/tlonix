@@ -49,6 +49,8 @@
           music = pkgs.callPackage ./music/nix/package.nix { };
           # tlonix: one command for a Tlonix machine.
           cli = pkgs.callPackage ./distro/pkgs/cli { };
+          # Tlonix in the terminal: history search, folders by a few letters, a prompt.
+          shell = pkgs.callPackage ./distro/pkgs/shell { };
           default = sky;
         }
         # The image a computer is started from, and the installer on it.

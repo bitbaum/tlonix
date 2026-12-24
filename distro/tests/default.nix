@@ -857,6 +857,43 @@ in
         bash ${./cli.sh} | tee $out
       '';
 
+  # Tlonix in the terminal (distro/pkgs/shell), in a real interactive bash.
+  shell =
+    let
+      eval =
+        extra:
+        (nixpkgs.lib.nixosSystem {
+          inherit system;
+          modules = [
+            module
+            {
+              tlonix.enable = true;
+              system.stateVersion = "26.11";
+            }
+            extra
+          ];
+        }).config;
+      plain = eval { };
+      without = eval { tlonix.shell.comfort = false; };
+    in
+    assert plain.tlonix.shell.comfort;
+    assert lib.hasInfix "share/tlonix/shell.bash" plain.programs.bash.interactiveShellInit;
+    assert plain.programs.direnv.enable;
+    assert !without.programs.direnv.enable;
+    assert !(lib.hasInfix "tlonix/shell.bash" without.programs.bash.interactiveShellInit);
+    pkgs.runCommand "tlonix-shell-check"
+      {
+        nativeBuildInputs = [
+          pkgs.util-linux
+          pkgs.bashInteractive
+          pkgs.git
+        ];
+        shell = packages.shell;
+      }
+      ''
+        bash ${./shell.sh} | tee $out
+      '';
+
   weight = pkgs.testers.runNixOSTest (import ./weight.nix { inherit module; });
   becomes = pkgs.testers.runNixOSTest (import ./becomes.nix { inherit nixpkgs self packages; });
 }
