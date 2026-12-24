@@ -436,6 +436,23 @@ export function AskPanel({
     return () => window.removeEventListener("keydown", onKey);
   }, [framed, modelSheetOpen, toHost]);
 
+  // The links chatkit writes itself (the manual under a failed answer, the
+  // model sheet's comparison) would open in the frame, and those pages refuse
+  // to be framed: the panel would be lost, with Close and the conversation.
+  useEffect(() => {
+    if (!framed) return;
+    const follow = (event: MouseEvent) => {
+      const link = (event.target as Element | null)?.closest?.<HTMLAnchorElement>("a[href]");
+      if (!link || link.target || link.download || event.button !== 0) return;
+      if (event.metaKey || event.ctrlKey || event.shiftKey) return;
+      if (link.origin !== window.location.origin) return;
+      event.preventDefault();
+      toHost({ type: "navigate", href: link.pathname + link.search + link.hash });
+    };
+    document.addEventListener("click", follow, true);
+    return () => document.removeEventListener("click", follow, true);
+  }, [framed, toHost]);
+
   const clear = useCallback(() => {
     running.current?.abort();
     running.current = null;
@@ -577,30 +594,31 @@ export function AskPanel({
               onPick={(prompt) => ask(prompt)}
             />
           }
-        />
-        {suggestedScreens.length > 0 ? (
-          <div className="tx-screen-suggestions" role="group" aria-label="Suggested pages">
-            {suggestedScreens.map((screen) => (
-              <a
-                key={screen.id}
-                href={screen.href}
-                target={framed ? "_top" : undefined}
-                className="tx-screen-card"
-                onClick={(event) => {
-                  if (!framed || event.metaKey || event.ctrlKey || event.shiftKey) return;
-                  event.preventDefault();
-                  toHost({ type: "navigate", href: screen.href });
-                }}
-              >
-                <span className="tx-screen-card-head">
-                  <span>{screen.label}</span>
-                  <span aria-hidden="true">→</span>
-                </span>
-                <span className="tx-screen-card-reason">{screen.reason}</span>
-              </a>
-            ))}
-          </div>
-        ) : null}
+        >
+          {suggestedScreens.length > 0 ? (
+            <div className="tx-screen-suggestions" role="group" aria-label="Suggested pages">
+              {suggestedScreens.map((screen) => (
+                <a
+                  key={screen.id}
+                  href={screen.href}
+                  target={framed ? "_top" : undefined}
+                  className="tx-screen-card"
+                  onClick={(event) => {
+                    if (!framed || event.metaKey || event.ctrlKey || event.shiftKey) return;
+                    event.preventDefault();
+                    toHost({ type: "navigate", href: screen.href });
+                  }}
+                >
+                  <span className="tx-screen-card-head">
+                    <span>{screen.label}</span>
+                    <span aria-hidden="true">→</span>
+                  </span>
+                  <span className="tx-screen-card-reason">{screen.reason}</span>
+                </a>
+              ))}
+            </div>
+          ) : null}
+        </ChatThread>
       </ChatScreen>
       <ModelSheet
         open={modelSheetOpen}

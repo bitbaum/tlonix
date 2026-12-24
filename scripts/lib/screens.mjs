@@ -52,8 +52,8 @@ export const APP_SCREENS = [
     state: "a name being typed",
     as: "person",
     act: "document.querySelector('.tx-row-input').focus()",
-    // A phone's keyboard is up: the tabs must not ride on it.
-    also: `innerWidth < 760 && getComputedStyle(document.querySelector(".tx-app-tabs")).position === "fixed" && document.querySelector(".tx-app-tabs").checkVisibility() ? ["the tab bar stays while a name is typed, so it rides on the keyboard"] : []`,
+    // As short as a phone with its keyboard up: the tabs must not ride on it.
+    also: `innerWidth < 760 && innerHeight <= 576 && getComputedStyle(document.querySelector(".tx-app-tabs")).position === "fixed" && document.querySelector(".tx-app-tabs").checkVisibility() ? ["the tab bar stays while a name is typed, so it rides on the keyboard"] : []`,
   },
   { path: "/me/account", as: "person" },
   { path: "/ai", as: "person" },
@@ -81,7 +81,7 @@ export const HEADER_SCREENS = [
       if (window.asked) return;
       window.asked = true;
       localStorage.setItem("tlonix-model-v1", JSON.stringify({ freePick: "maker/a-model-with-a-very-long-name-of-its-own" }));
-      window.tlonixAskPanel("What is Tlonix?");
+      window.tlonixAskPanel("How do I install Tlonix?");
     })()`,
     ready: `[...(${VIRGIL}?.querySelectorAll(".tx-ask-btn") ?? [])].some((b) => b.textContent === "New")`,
     also: `(() => {
@@ -97,8 +97,11 @@ export const HEADER_SCREENS = [
       if (row.at(-1).right > panel.width) said.push("Virgil's Close leaves the screen");
       const room = d.querySelector(".ck-screen-dock").getBoundingClientRect().top - d.querySelector(".ck-screen-header").getBoundingClientRect().bottom;
       if (room < 120) said.push("Virgil's answer has only " + Math.round(room) + "px of height");
-      const cards = d.querySelector(".tx-screen-suggestions");
-      if (cards?.checkVisibility() && cards.getBoundingClientRect().bottom > d.querySelector(".ck-composer").getBoundingClientRect().top) said.push("the pages Virgil suggests lie under the box to type in");
+      const thread = d.querySelector(".ck-thread");
+      thread.scrollTop = thread.scrollHeight;
+      const card = [...d.querySelectorAll(".tx-screen-card")].at(-1);
+      if (!card) said.push("Virgil suggests no page after an answer");
+      else if (card.getBoundingClientRect().bottom > d.querySelector(".ck-composer").getBoundingClientRect().top) said.push("the pages Virgil suggests lie under the box to type in");
       return said;
     })()`,
   },

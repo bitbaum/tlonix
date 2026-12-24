@@ -98,8 +98,10 @@
         SMALL +
         "{:where(.ask-panel){inset:0;width:100%;height:100dvh;border:0;border-radius:0}}" +
         // Said over the site's own sheet, which leaves the page showing above
-        // the panel: a short screen has no height to give away.
-        "@media (max-height:480px){.ask-panel.ask-panel{padding-top:0;border:0;border-radius:0}}";
+        // the panel: a short screen has no height to give away. The sides stay
+        // clear of a phone's notch, which the page in the frame is not told of.
+        "@media (max-height:480px){.ask-panel.ask-panel{border:0;border-radius:0;" +
+        "padding:0 env(safe-area-inset-right) 0 env(safe-area-inset-left)}}";
       root.appendChild(css);
     }
     return root;
@@ -201,6 +203,11 @@
     frame.src = src.href;
     panel.appendChild(frame);
     root.appendChild(panel);
+    // On a phone the page shows above the sheet, and a tap on it is on the
+    // panel's own empty edge: it puts the sheet away.
+    panel.addEventListener("click", function (event) {
+      if (event.target === panel) close();
+    });
 
     // The page turns with the hour (site/js/theme.js); the panel turns with it.
     new MutationObserver(paint).observe(document.documentElement, {

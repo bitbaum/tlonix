@@ -165,6 +165,14 @@ async function run(origin, browser) {
     await evaluate('!document.documentElement.classList.contains("ask-open")'),
   );
 
+  // ---- so does a tap on the page that shows above the sheet
+  await evaluate("window.tlonixAskPanel(); true");
+  await evaluate("document.elementFromPoint(195, 20).click(); true");
+  expect(
+    "a tap above the sheet puts it away",
+    await evaluate('document.querySelector(".ask-panel").hidden'),
+  );
+
   // ---- at desktop width it is a panel in the corner, and it kept the conversation
   await size(1280, 800, false);
   await evaluate("window.tlonixAskPanel(); true");
@@ -184,6 +192,26 @@ async function run(origin, browser) {
   );
   expect("reopening keeps the conversation", wide.kept);
   await shot("ask-1280.png");
+
+  // ---- a link the chat package writes itself is handed to the page too: those
+  // pages refuse to be framed, and the panel would be lost
+  const handed = await evaluate(`new Promise((resolve) => {
+    const said = (event) => {
+      event.stopImmediatePropagation();
+      resolve(event.data.href);
+    };
+    window.addEventListener("message", said, { capture: true, once: true });
+    setTimeout(() => {
+      window.removeEventListener("message", said, true);
+      resolve("nothing");
+    }, 3000);
+    const link = (${FRAME}).createElement("a");
+    link.href = "/manual.html";
+    (${FRAME}).body.append(link);
+    link.click();
+    link.remove();
+  })`);
+  expect("a plain link in the panel is for the page", handed === "/manual.html", String(handed));
 
   // ---- a link in the answer opens in the page, not in the frame
   const href = seen.links.find((link) => /^\/[a-z-]+\.html#/.test(link));
