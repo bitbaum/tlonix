@@ -42,7 +42,14 @@ lacks() {
 has "Ctrl+R searches what was typed" 'fzf' 'bind -X | grep -F "\\C-r"'
 has "Alt+C goes to a folder below" 'fzf' 'bind -S | grep -F "\\ec" ; bind -X | grep -F "\\ec"; bind -p | grep -F "\"\\ec\""'
 has "z is there" 'function' 'type -t z'
-has "the prompt is Tlonix's" "$shell/share/tlonix/starship.toml" 'echo $STARSHIP_CONFIG; echo $PROMPT_COMMAND'
+has "the prompt is Tlonix's" "$shell/share/tlonix/starship-yellow.toml" 'echo $STARSHIP_CONFIG; echo $PROMPT_COMMAND'
+term=xterm-kitty
+has "in a terminal Tlonix brings, its accent is the desktop's" "$shell/share/tlonix/starship-179.toml" 'echo $STARSHIP_CONFIG'
+has "and fzf's" 'pointer:179' 'echo $FZF_DEFAULT_OPTS'
+unset term
+has "in another it is that terminal's yellow" 'pointer:yellow' 'echo $FZF_DEFAULT_OPTS'
+lacks "no colour is fixed that a light ground would swallow" '#' 'echo $FZF_DEFAULT_OPTS'
+if grep -h "^[^#]*[\"(]#[0-9a-f]\{6\}" "$shell"/share/tlonix/starship-*.toml; then fail "the prompt has a fixed colour"; else pass "nor in the prompt"; fi
 has "the prompt is drawn by starship" 'starship' 'echo "${PROMPT_COMMAND[*]}"; declare -f | grep -m1 starship'
 has "what was typed is kept, with its time" '100000 %F' 'echo $HISTSIZE $HISTTIMEFORMAT; shopt -q histappend && echo appended'
 has "what was typed is added, not written over" 'appended' 'shopt -q histappend && echo appended'
@@ -106,7 +113,7 @@ if grep -rqF "exit 7" "$HOME" --exclude=.bash_history; then fail "the failed com
 
 # The prompt itself: it draws, with the folder, and without an error.
 mkdir -p "$HOME/work/thing"
-out=$(cd "$HOME/work/thing" && STARSHIP_CONFIG="$shell/share/tlonix/starship.toml" "$(sed -n 's/^eval "\$(\(.*starship\) init bash)"$/\1/p' "$rc")" prompt 2>&1)
+out=$(cd "$HOME/work/thing" && STARSHIP_CONFIG="$shell/share/tlonix/starship-179.toml" "$(sed -n 's/^eval "\$(\(.*starship\) init bash)"$/\1/p' "$rc")" prompt 2>&1)
 if grep -q "thing" <<<"$out" && ! grep -qi "error\|warn" <<<"$out"; then pass "the prompt names the folder and has no complaint"; else
   fail "the prompt"
   sed 's/^/      | /' <<<"$out"

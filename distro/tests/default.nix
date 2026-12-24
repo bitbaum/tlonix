@@ -1143,6 +1143,90 @@ in
         bash ${./zellij.sh} | tee -a $out
       '';
 
+  # One look: the terminals, the prompt, zellij and the line around the window
+  # in use have the desktop's light or dark and its accent (tests/colours.sh);
+  # and what does the same for the programs of GTK and Qt 5 is there.
+  colours =
+    let
+      eval =
+        extra:
+        (nixpkgs.lib.nixosSystem {
+          inherit system;
+          modules = [
+            module
+            {
+              tlonix.enable = true;
+              system.stateVersion = "26.11";
+            }
+            extra
+          ];
+        }).config;
+      plain = eval { };
+      has = c: name: lib.findFirst (p: lib.getName p == name) null c.environment.systemPackages;
+      etc = c: name: pkgs.writeText (baseNameOf name) c.environment.etc.${name}.text;
+      unit = plain.systemd.user.paths.tlonix-colours;
+    in
+    # As it comes, always dark; one line, or a person, says otherwise.
+    assert lib.hasInfix "Colours=dark" plain.environment.etc."xdg/tlonixrc".text;
+    assert lib.hasInfix "Colours=desktop" (eval { tlonix.terminalColours = "desktop"; })
+    .environment.etc."xdg/tlonixrc".text;
+    assert lib.elem "%E/kdeglobals" unit.pathConfig.PathChanged;
+    assert lib.elem "%E/tlonixrc" unit.pathConfig.PathChanged;
+    assert lib.elem "graphical-session.target" plain.systemd.user.services.tlonix-colours.wantedBy;
+    # Plasma's own part: GTK's colours are written from the desktop's, and Qt 5
+    # programs ask Plasma, as Qt 6 ones do.
+    assert has plain "kde-gtk-config" != null && has plain "breeze-gtk" != null;
+    assert plain.services.desktopManager.plasma6.enableQt5Integration;
+    assert plain.xdg.portal.enable;
+    pkgs.runCommand "tlonix-colours-check"
+      (
+        inSoftware
+        // {
+          nativeBuildInputs = inSoftware.nativeBuildInputs ++ [
+            packages.look
+            pkgs.kdePackages.kconfig
+            pkgs.kitty
+            pkgs.zellij
+            pkgs.lua5_4
+            pkgs.python3
+            pkgs.imagemagick
+          ];
+          QML_IMPORT_PATH = lib.makeSearchPath "lib/qt-6/qml" [
+            pkgs.kdePackages.qtdeclarative
+            pkgs.kdePackages.kirigami.unwrapped
+          ];
+          look = packages.look;
+          inherit (packages.look) colours;
+          kittyConf = etc plain "xdg/kitty/kitty.conf";
+          zellijConf = etc plain "zellij/config.kdl";
+          alacrittyConf = etc (eval { tlonix.terminal = "alacritty"; }) "alacritty/alacritty.toml";
+          weztermConf = etc (eval { tlonix.terminal = "wezterm"; }) "xdg/wezterm/wezterm.lua";
+          konsole = has plain "tlonix-konsole";
+          ghostty = pkgs.callPackage ../pkgs/ghostty {
+            inherit (packages.look) colours;
+            ghostty = pkgs.writeShellScriptBin "ghostty" ''echo "$@"'';
+          };
+        }
+      )
+      ''
+        export LC_ALL=C.UTF-8
+        mkdir -p stub/org/kde/kwin
+        bash ${./colours.sh} | tee $out
+
+        printf 'module org.kde.kwin\nsingleton Workspace 1.0 Workspace.qml\n' > stub/org/kde/kwin/qmldir
+        cat > stub/org/kde/kwin/Workspace.qml <<'QML'
+        pragma Singleton
+        import QtQuick
+        QtObject {
+            property var activeWindow: ({ frameGeometry: Qt.rect(20, 20, 200, 100), fullScreen: false, maximizeMode: 0,
+                normalWindow: true, managed: true, minimized: false, move: false, resourceClass: "kitty" })
+        }
+        QML
+        HOME=$TMPDIR QT_QPA_PLATFORM=offscreen QT_FORCE_STDERR_LOGGING=1 timeout 60 qml -I $PWD/stub ${./edge.qml} -- \
+          ${packages.tiles or (pkgs.callPackage ../pkgs/tiles { })}/share/kwin/scripts/krohnkite/contents/ui 2>&1 | tee edge
+        grep -q 'EDGE true true true true$' edge
+      '';
+
   # The first hour of somebody who builds things (modules/builders.nix).
   # Evaluated only: no closed program is fetched to prove that it may be.
   builders =
