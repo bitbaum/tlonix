@@ -738,7 +738,7 @@ class Ports(Case):
         _, port = self.serve("0.0.0.0")
         said = self.tlonix("ports").stdout
         self.assertIn(f"  {port} ", said)
-        self.assertIn("OTHER COMPUTERS", said)
+        self.assertIn("other computers on the network", said)
 
 
 class Ollama(http.server.ThreadingHTTPServer):

@@ -86,7 +86,7 @@ def _where(folder):
 def show(found):
     for r in found["ports"]:
         yield f"  {r['port']:<6} {r['command'][:56]}"
-        reach = "; OTHER COMPUTERS ON THE NETWORK CAN ASK IT, unless the firewall is in the way" if r["othersCanReachIt"] else ""
+        reach = "; other computers on the network can ask it too, unless the firewall is in the way" if r["othersCanReachIt"] else ""
         yield f"         in {_where(r['folder'])}, since {helpers.when(r['since'])}{reach}"
     if not found["ports"]:
         yield "None of your programs answers on a port now."
