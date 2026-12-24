@@ -10,18 +10,15 @@
 // no key, so the answer is the guide resting, which is the whole path short
 // of a model. Screenshots at phone and desktop width land in browser-check/.
 //
-// Chrome is driven over its own debugging protocol (a WebSocket; Node has the
-// client built in), so this needs no dependency.
-import { spawn } from "node:child_process";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+// Whether every page fits every screen is any-screen.mjs, the other half of
+// `pnpm run check:browser`.
+import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { ROOT, startBuiltServer } from "./lib/built-server.mjs";
+import { openTab, sleep, startChrome } from "./lib/chrome.mjs";
 
-const CHROME = process.env.CHROME_BIN || "google-chrome";
 const OUT = join(ROOT, "browser-check");
 const QUESTION = "What happens when an update breaks something?";
-const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 const failures = [];
 let checks = 0;
@@ -30,78 +27,15 @@ function expect(what, ok, detail = "") {
   if (!ok) failures.push(detail ? `${what}: ${detail}` : what);
 }
 
-function launchChrome(profile) {
-  const child = spawn(
-    CHROME,
-    [
-      "--headless=new",
-      "--no-sandbox",
-      "--disable-gpu",
-      "--disable-dev-shm-usage",
-      "--hide-scrollbars",
-      "--remote-debugging-port=0",
-      `--user-data-dir=${profile}`,
-      "about:blank",
-    ],
-    { stdio: ["ignore", "ignore", "pipe"] },
-  );
-  const endpoint = new Promise((resolve, reject) => {
-    let seen = "";
-    const timer = setTimeout(() => reject(new Error(`Chrome did not start\n${seen}`)), 20_000);
-    child.once("error", (error) => reject(new Error(`cannot run ${CHROME}: ${error.message}`)));
-    child.stderr.on("data", (chunk) => {
-      seen += chunk;
-      const match = /DevTools listening on (ws:\/\/\S+)/.exec(seen);
-      if (match) {
-        clearTimeout(timer);
-        resolve(match[1]);
-      }
-    });
-  });
-  return { child, endpoint };
-}
-
-async function connect(url) {
-  const socket = new WebSocket(url);
-  const waiting = new Map();
-  const listeners = [];
-  let next = 0;
-  socket.addEventListener("message", (message) => {
-    const data = JSON.parse(message.data);
-    if (data.id) {
-      const call = waiting.get(data.id);
-      waiting.delete(data.id);
-      if (data.error) call?.reject(new Error(data.error.message));
-      else call?.resolve(data.result);
-    } else for (const listener of listeners) listener(data);
-  });
-  await new Promise((resolve, reject) => {
-    socket.addEventListener("open", resolve);
-    socket.addEventListener("error", () => reject(new Error("cannot reach the browser")));
-  });
-  return {
-    send(method, params = {}, sessionId) {
-      const id = ++next;
-      socket.send(JSON.stringify({ id, method, params, sessionId }));
-      return new Promise((resolve, reject) => waiting.set(id, { resolve, reject }));
-    },
-    on: (listener) => listeners.push(listener),
-    close: () => socket.close(),
-  };
-}
-
 // Only what the app's own code says: the site's pages are not this check's.
 const OURS = /\/ask\/|\/_next\/|\/api\/|Content Security Policy|Permissions policy/i;
 
 async function run(origin, browser) {
-  const { targetId } = await browser.send("Target.createTarget", { url: "about:blank" });
-  const { sessionId } = await browser.send("Target.attachToTarget", { targetId, flatten: true });
-  const page = (method, params) => browser.send(method, params, sessionId);
+  const { send: page, evaluate, until, on } = await openTab(browser);
 
   const problems = [];
   const notes = [];
-  browser.on((event) => {
-    if (event.sessionId !== sessionId) return;
+  on((event) => {
     let said = null;
     if (event.method === "Runtime.exceptionThrown") {
       const details = event.params.exceptionDetails;
@@ -118,26 +52,6 @@ async function run(origin, browser) {
   await page("Runtime.enable");
   await page("Log.enable");
 
-  async function evaluate(expression) {
-    const { result, exceptionDetails } = await page("Runtime.evaluate", {
-      expression,
-      awaitPromise: true,
-      returnByValue: true,
-    });
-    if (exceptionDetails) {
-      throw new Error(exceptionDetails.exception?.description ?? exceptionDetails.text);
-    }
-    return result.value;
-  }
-  async function until(what, expression, ms = 20_000) {
-    const end = Date.now() + ms;
-    for (;;) {
-      const value = await evaluate(expression).catch(() => null);
-      if (value) return value;
-      if (Date.now() > end) throw new Error(`timed out waiting for ${what}`);
-      await sleep(200);
-    }
-  }
   const size = (width, height, mobile) =>
     page("Emulation.setDeviceMetricsOverride", {
       width,
@@ -515,24 +429,18 @@ async function run(origin, browser) {
 }
 
 mkdirSync(OUT, { recursive: true });
-const profile = mkdtempSync(join(tmpdir(), "tlonix-chrome-"));
 let server = null;
 let chrome = null;
-let browser = null;
 let error = null;
 try {
   server = await startBuiltServer();
-  chrome = launchChrome(profile);
-  browser = await connect(await chrome.endpoint);
-  await run(server.origin, browser);
+  chrome = await startChrome();
+  await run(server.origin, chrome.browser);
 } catch (caught) {
   error = caught;
 } finally {
-  browser?.close();
-  chrome?.child.kill("SIGKILL");
+  await chrome?.stop();
   server?.stop();
-  await sleep(200);
-  rmSync(profile, { recursive: true, force: true });
 }
 
 if (error || failures.length) {

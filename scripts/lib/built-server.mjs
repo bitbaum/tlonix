@@ -1,7 +1,8 @@
 // Starts the built server the way the box does: the standalone server.js with
 // the static chunks and public/ beside it (what loki's deploy.sh ships), on a
-// free port, with no database and no keys. Shared by the checks that need the
-// real thing running (smoke.mjs, browser-check.mjs).
+// free port, with no database and no keys unless the caller gives them. Shared
+// by the checks that need the real thing running (smoke.mjs, browser-check.mjs,
+// any-screen.mjs).
 import { spawn } from "node:child_process";
 import { cpSync, existsSync, rmSync } from "node:fs";
 import { createServer } from "node:net";
@@ -21,7 +22,10 @@ const freePort = () =>
     });
   });
 
-export async function startBuiltServer() {
+// Once, however many servers are started: the first is already serving them.
+let laidOut = false;
+function layOut() {
+  if (laidOut) return;
   if (!existsSync(join(STANDALONE, "server.js"))) {
     throw new Error("no .next/standalone/server.js (run the build first)");
   }
@@ -32,10 +36,15 @@ export async function startBuiltServer() {
     rmSync(to, { recursive: true, force: true });
     cpSync(from, to, { recursive: true });
   }
+  laidOut = true;
+}
 
+export async function startBuiltServer({ env = {} } = {}) {
+  layOut();
   const port = await freePort();
   const origin = `http://127.0.0.1:${port}`;
-  // A clean environment: the server must serve the site with none of its own.
+  // A clean environment: the server must serve the site with none of its own,
+  // and what a check adds is written in that check.
   const child = spawn(process.execPath, ["server.js"], {
     cwd: STANDALONE,
     env: {
@@ -44,6 +53,7 @@ export async function startBuiltServer() {
       NODE_ENV: "production",
       PORT: String(port),
       HOSTNAME: "127.0.0.1",
+      ...env,
     },
     stdio: ["ignore", "pipe", "pipe"],
   });
