@@ -192,7 +192,7 @@ packages as it is, started by `tlonix-installer` with settings of our own:
 - The disk page opens with "Encrypt system" ticked, LUKS2, and with no
   choice made: nothing is erased without a click.
 - The page before the disk is ours (`BeforeTheDisk.qml`): "Erase disk" is the
-  one way that was tried. `tlonix-installer` looks with `lsblk` for a Windows
+  one way that was tried. `tlonix-installer` looks with `lsblk` for a disk
   locked with BitLocker, and then the page says that Tlonix cannot be put
   beside it. Calamares does not offer that by itself, and does not say why.
 - No swap for hibernation is offered: nobody has tried waking from it.
@@ -1117,9 +1117,10 @@ image's files, the module or the template change, and every night.
   across once before the desktop starts; and the copy is of the Plasma this
   system was built with, so it moves with every update. The login no longer
   copies Breeze's and has no on-screen keyboard yet.
-- **Sleep has met no real laptop.** The `desktop` test puts its virtual machine
-  to sleep, its clock wakes it, and the screen is locked, the desktop and
-  Virgil are the ones from before. How long a laptop sleeps on its battery,
+- **Sleep has met no real laptop.** In the `desktop` test the kernel puts every
+  device of the virtual machine to sleep and wakes it after five seconds (its
+  own trial, `pm_test`): then the screen is locked, and the desktop and Virgil
+  are the ones from before. What wakes a real one, a lid or a key, is untried. How long a laptop sleeps on its battery,
   and whether each one wakes, no virtual machine can say.
 - **The image has met no real computer.** It is started and installed in
   virtual machines, under UEFI, with Secure Boot off. It is not signed, and
@@ -1130,7 +1131,8 @@ image's files, the module or the template change, and every night.
   disk" choice lays it out, and sets the password as its last step does.
   The pages were looked at in the pictures `live` takes, up to the disk
   page. The newest Linux is installed too, and started; the menu's lines
-  themselves are read, not chosen. Installing beside another system, into a chosen partition, or by
+  themselves are read, not chosen, so nobody has seen the desktop come up with
+  plain graphics yet. Installing beside another system, into a chosen partition, or by
   hand is Calamares's own and untried here.
 - **BIOS**: the image starts on such computers (it is laid out as NixOS's
   own image is, and that layout is also what makes it start from a stick),

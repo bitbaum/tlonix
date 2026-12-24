@@ -167,9 +167,9 @@ changes nothing before the last:
    There is no separate administrator account: you use your own password
    for changes to the system. If you tick "log in automatically", that
    happens only on an encrypted disk, whose passphrase was asked just before.
-5. **The disk.** A page first says what has been tried. If it sees a Windows
-   locked with BitLocker, it says so: Tlonix cannot be put beside that one,
-   and to keep Windows you stop there. Then choose "Erase disk" to give
+5. **The disk.** A page first says what has been tried. If it sees a disk
+   locked with BitLocker, it says so: Tlonix cannot be put beside a Windows on
+   it, and to keep that you stop there. Then choose "Erase disk" to give
    Tlonix the whole disk; everything on it is deleted.
    "Encrypt system" is already ticked. Choose a passphrase and type it
    twice.
@@ -214,8 +214,7 @@ device encryption off in Windows and wait until it has finished. Otherwise
 Windows may ask for that key and not start without it. Switch Secure Boot on
 again before you start Windows.
 
-Signing
-the installed system with your own keys (the NixOS project for that is
+Signing the installed system with your own keys (the NixOS project for that is
 called lanzaboote) is planned and is not in this preview.
 
 ### Build the image yourself
