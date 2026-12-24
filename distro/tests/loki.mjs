@@ -39,6 +39,8 @@ const shownToOthers = () =>
 
 let shown = false;
 let known = true;
+let pairing = "over"; // what Loki answers about the code
+let claims = 0;
 const seen = [];
 const server = http.createServer(async (req, res) => {
   let text = "";
@@ -49,6 +51,15 @@ const server = http.createServer(async (req, res) => {
     res.writeHead(status, { "content-type": "application/json" });
     res.end(JSON.stringify(value));
   };
+  if (url.pathname === "/api/agent/pair") {
+    assert.ok(JSON.parse(text).name, "it says which computer asks");
+    return json(200, { code: "BCDF-2345", secret: "pair_x", everySeconds: 0.2, forSeconds: 20 });
+  }
+  if (url.pathname === "/api/agent/pair/claim") {
+    assert.deepEqual(JSON.parse(text), { secret: "pair_x" });
+    if (++claims % 2) return json(200, { state: "waiting" });
+    return json(200, pairing === "added" ? { state: "added", token: KEY } : { state: "over" });
+  }
   if (!known || req.headers.authorization !== `Bearer ${KEY}`) return json(401, {});
   if (url.pathname === "/api/agent/register") return json(200, { ok: true, user: { name: "Anna" } });
   seen.push({ path: url.pathname, query: url.searchParams, body: text ? JSON.parse(text) : {} });
@@ -79,14 +90,28 @@ try {
     ["hello\n", /not a key/],
     ["ck_unknown\n", /does not know this key/],
   ]) {
-    r = await loki(["sign-in"], bad);
+    r = await loki(["sign-in", "--key"], bad);
     assert.equal(r.code, 1, r.out);
     assert.match(r.out, why);
     assert.ok(!fs.existsSync(keyFile), "a refused key is not kept");
   }
   ok("a wrong key is refused and not kept");
 
-  r = await loki(["sign-in"], `  ${KEY}\n`);
+  r = await loki(["sign-in"]);
+  assert.equal(r.code, 1, r.out);
+  assert.match(r.out, /BCDF-2345[\s\S]*add=code[\s\S]*code is over/);
+  assert.ok(!fs.existsSync(keyFile));
+  pairing = "added";
+  r = await loki(["sign-in"]);
+  assert.equal(r.code, 0, r.out);
+  assert.match(r.out, /Signed in as Anna/);
+  assert.ok(!/ck_|pair_/.test(r.out), "neither the key nor the secret is shown");
+  assert.equal(fs.readFileSync(keyFile, "utf8"), KEY);
+  assert.equal(fs.statSync(keyFile).mode & 0o777, 0o600);
+  fs.rmSync(keyFile);
+  ok("a code typed in Loki signs this computer in, and one nobody answers changes nothing");
+
+  r = await loki(["sign-in", "--key"], `  ${KEY}\n`);
   assert.equal(r.code, 0, r.out);
   assert.match(r.out, /Signed in as Anna/);
   assert.ok(!r.out.includes(KEY), "the key is not repeated on the screen");

@@ -318,7 +318,7 @@ All of these are optional, and each has a commented line in `flake.nix`.
   about a gigabyte, once.
 - `tlonix.loki.enable = true;` lets you put this computer on your
   [Loki](https://loki.orangecat.ch) account: run `tlonix-loki sign-in` once
-  and paste the key Loki shows you. Work you send to this computer then runs
+  and type the code it shows in Loki. Work you send to this computer then runs
   here, as you, while you are logged in. `tlonix-loki sign-out` takes it off.
 - `tlonix.guide.enable = false;` removes Virgil.
 - `tlonix.guide.voice.enable = true;` puts a speech model (148 MB) into the
