@@ -1,11 +1,12 @@
 import { initialsFor } from "@bitbaum/accountkit";
 import { isDeliverable } from "@bitbaum/accountkit/auth";
 import type { Metadata } from "next";
+import { headers } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 import { MyLibrary, type SavedEntry } from "@/components/portal/my-library";
 import { ProfileForm } from "@/components/portal/profile-form";
 import { AccountShell, Group } from "@/components/portal/shell";
-import { getSession } from "@/lib/auth";
+import { sessionFor } from "@/lib/auth";
 import { workTitle } from "@/lib/library-works";
 import { portalOpen } from "@/lib/portal";
 import { EMPTY_PROFILE, postgresPortalStore, type Profile } from "@/lib/portal-store";
@@ -22,7 +23,9 @@ export const dynamic = "force-dynamic";
  */
 export default async function MePage() {
   if (!portalOpen()) notFound();
-  const session = await getSession();
+  // Not getSession: that answers "nobody" when the database does not, and a
+  // person who is signed in would be asked to sign in (app/error.tsx says it).
+  const session = await sessionFor(await headers());
   if (!session) redirect("/sign-in?next=%2Fme");
   const user = session.user;
 

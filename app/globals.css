@@ -504,22 +504,6 @@ body.tx:has(.tx-account-embed) {
   display: flex;
   flex-direction: column;
   gap: 0.45rem;
-  /* Above the composer, which floats over the end of the screen. */
-  margin: 0.25rem auto var(--ck-bottom-inset, 0.75rem);
-  width: min(var(--measure), 100%);
-  padding: 0 1rem;
-}
-.ck-screen-body:has(> .tx-screen-suggestions) .ck-thread {
-  padding-bottom: 0.75rem;
-}
-/* A short screen, or the keyboard up: the room is the answer's. */
-@media (max-height: 40rem) {
-  .tx-screen-suggestions {
-    display: none;
-  }
-  .ck-screen-body:has(> .tx-screen-suggestions) .ck-thread {
-    padding-bottom: calc(var(--ck-bottom-inset, 0px) + 0.75rem);
-  }
 }
 .tx-screen-card {
   display: flex;
@@ -977,7 +961,10 @@ html:has(.tx-app) {
   html:has(.tx-app) {
     scroll-padding-bottom: calc(4.5rem + env(safe-area-inset-bottom));
   }
-  /* While something is typed the keyboard is up, and the bar would ride on it. */
+}
+/* Something is being typed and the keyboard makes the page this short: the bar
+   would ride on it. Put away, the bar is back, though the field keeps the focus. */
+@media (max-width: 759.98px) and (max-height: 36rem) {
   .tx-app:has(:is(input:not([type="radio"], [type="checkbox"]), textarea, select):focus)
     .tx-app-tabs {
     display: none;
