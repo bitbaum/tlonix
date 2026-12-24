@@ -20,6 +20,15 @@ _tlonix() {
       new) [ "$COMP_CWORD" -eq 2 ] || words="$(tlonix __names kinds 2>/dev/null) --yes" ;;
       git) words="key --help" ;;
       shell) words="plain comfort status --help" ;;
+      account) [ "$COMP_CWORD" -ne 2 ] || words="link status report unlink --help" ;;
+      setup)
+        if [ "$COMP_CWORD" -eq 2 ]; then
+          words="save show restore --help"
+        else
+          mapfile -t COMPREPLY < <(compgen -f -- "$cur")
+          return
+        fi
+        ;;
       help) words="@words@" ;;
       status | generations | doctor) words="--help" ;;
     esac

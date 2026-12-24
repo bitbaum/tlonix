@@ -1007,6 +1007,30 @@ in
           configuration=${config.tlonix.updates.configuration}
         '';
 
+        # A computer its owner linked to their account says once an hour how it
+        # is (`tlonix account`). Until then the file is not there and nothing is
+        # started. By the clock, because an hour counted from the last start
+        # would never begin where the file was missing the first time.
+        systemd.user.services.tlonix-account-report = {
+          description = "Tell your tlonix.com account how this computer is";
+          unitConfig.ConditionPathExists = "%S/tlonix/account.json";
+          path = [ pkgs.systemd ];
+          serviceConfig = {
+            Type = "oneshot";
+            ExecStart = "${lib.getExe cli} account report --hourly";
+          };
+        };
+        systemd.user.timers.tlonix-account-report = {
+          description = "Tell your tlonix.com account how this computer is, every hour";
+          wantedBy = [ "graphical-session.target" ];
+          partOf = [ "graphical-session.target" ];
+          after = [ "graphical-session.target" ];
+          timerConfig = {
+            OnCalendar = "hourly";
+            RandomizedDelaySec = "10min";
+          };
+        };
+
         # The same page for a person, for `tlonix agents add` and `tlonix mcp`.
         environment.etc."tlonix/AGENTS.md".source = "${aboutForAgents}/AGENTS.md";
         environment.etc."tlonix/options.md".source = "${aboutForAgents}/options.md";

@@ -26,7 +26,7 @@ let
   helpers = lib.concatMapStringsSep " " (app: "${app.command}=${app.attr}") (
     lib.filter (app: lib.elem "coding helper" (app.need or [ ])) (lib.importJSON ../../../guide/apps.json).apps
   );
-  words = "status update rollback generations world settings programs keys playing virgil ask explain new env git code agents shell doctor help";
+  words = "status update rollback generations world settings programs keys playing virgil ask explain new env git code agents shell account setup doctor help";
 
   command = writeShellApplication {
     name = "tlonix";
@@ -82,7 +82,7 @@ symlinkJoin {
     completion
   ];
   meta = {
-    description = "tlonix: one command for a Tlonix machine (status, update, rollback, generations, world, virgil, ask, new, env, git, code, doctor)";
+    description = "tlonix: one command for a Tlonix machine (status, update, rollback, generations, world, virgil, ask, new, env, git, code, account, setup, doctor)";
     homepage = "https://github.com/bitbaum/tlonix";
     license = lib.licenses.mit;
     platforms = lib.platforms.linux;

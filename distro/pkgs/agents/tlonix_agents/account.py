@@ -1,0 +1,302 @@
+"""This computer on your tlonix.com account, if you want that: `tlonix account`.
+
+    link      a code to type on the website; no password is ever typed here
+    status    whether it is linked, and what it said last
+    report    says now what it says every hour, and shows it first
+    unlink    gives the key back
+
+The one part of `tlonix` for a person that opens a connection, and to one
+address. It never does before the person linked the computer. The key it gets
+can do three things (say how the computer is, keep an encrypted setup, fetch
+them) and cannot sign in as the person. It lies in a file only they can read,
+and is never an argument of a program or part of a message.
+"""
+
+import datetime
+import http.client
+import json
+import os
+import re
+import subprocess
+import sys
+import time
+import urllib.parse
+
+from . import virgil
+
+HOME = "https://tlonix.com"
+# (A stand-in for the tests, on this machine only: no other address is taken.)
+AT = os.environ.get("TLONIX_ACCOUNT_URL", "")
+if not re.fullmatch(r"http://127\.0\.0\.1:\d+", AT):
+    AT = HOME
+MOST = 4 << 20
+WORDS = {
+    "version": "the version of Tlonix",
+    "update": "how its updates are going: current, ready, waiting, failed or off",
+    "updatedAt": "since when it runs the system it runs",
+}
+PAUSE = float(os.environ.get("TLONIX_ACCOUNT_PAUSE", "3")) if AT != HOME else 3
+
+
+class Trouble(Exception):
+    """Something the person is told, in words."""
+
+
+class Unlinked(Trouble):
+    """The website no longer knows this computer's key."""
+
+
+def ask(method, path, body=None, key=None):
+    """One question to the website: (status, answer). A redirect is not followed, so the key goes nowhere else."""
+    to = urllib.parse.urlsplit(AT)
+    c = (http.client.HTTPSConnection if to.scheme == "https" else http.client.HTTPConnection)(to.netloc, timeout=20)
+    head = {"accept": "application/json", "user-agent": "tlonix"}
+    if body is not None:
+        head["content-type"] = "application/json"
+    if key:
+        head["authorization"] = f"Bearer {key}"
+    try:
+        c.request(method, path, None if body is None else json.dumps(body), head)
+        r = c.getresponse()
+        text = r.read(MOST + 1)
+    except (OSError, http.client.HTTPException) as e:
+        raise Trouble("tlonix.com did not answer. Is this computer online?") from e
+    finally:
+        c.close()
+    try:
+        out = json.loads(text) if len(text) <= MOST else None
+    except ValueError:
+        out = None
+    if key and r.status == 401:
+        raise Unlinked("tlonix.com does not know this computer any more: it was unlinked there, or the account is gone.")
+    if r.status == 404 and not key:
+        raise Trouble("Accounts are not open on tlonix.com at the moment.")
+    if r.status == 429:
+        raise Trouble("That was too often. Wait a while and try again.")
+    return r.status, out if isinstance(out, dict) else {}
+
+
+# ── what is kept here ────────────────────────────────────────────────────────
+
+
+def _file():
+    return os.path.join(os.environ.get("XDG_STATE_HOME") or os.path.expanduser("~/.local/state"), "tlonix", "account.json")
+
+
+def kept():
+    """What this computer knows of its link, or None."""
+    try:
+        with open(_file(), encoding="utf-8") as f:
+            if os.fstat(f.fileno()).st_mode & 0o077:  # (copied back from somewhere, perhaps)
+                os.fchmod(f.fileno(), 0o600)
+            k = json.load(f)
+    except (OSError, ValueError):
+        return None
+    return k if isinstance(k, dict) and re.fullmatch(r"tlx_[\w-]{43}", str(k.get("key"))) else None
+
+
+def _keep(k):
+    path = _file()
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    new = f"{path}.{os.getpid()}"
+    with open(os.open(new, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), "w", encoding="utf-8") as f:
+        json.dump(k, f, indent=2)
+    os.replace(new, path)
+
+
+def _forget():
+    try:
+        os.unlink(_file())
+    except FileNotFoundError:
+        pass
+
+
+def linked():
+    k = kept()
+    if not k:
+        raise Trouble("This computer is not linked to an account. (tlonix account link; nothing needs one)")
+    return k
+
+
+def with_key(method, path, body=None):
+    """A question with this computer's key. One the website took back is thrown away here too."""
+    try:
+        return ask(method, path, body, linked()["key"])
+    except Unlinked:
+        _forget()
+        raise
+
+
+# ── what it says ─────────────────────────────────────────────────────────────
+
+
+def report():
+    """What this computer would say now. `tlonix` itself knows (tlonix.sh, report_json)."""
+    r = subprocess.run([os.environ.get("TLONIX_CLI") or "tlonix", "__report"], capture_output=True, text=True, timeout=60, stdin=subprocess.DEVNULL)
+    try:
+        said = json.loads(r.stdout)
+        return {k: said[k] for k in WORDS}
+    except (ValueError, KeyError, TypeError):
+        raise Trouble("This computer could not say how it is (tlonix status)") from None
+
+
+def _show(said):
+    for k, about in WORDS.items():
+        print(f"  {k + ':':<11} {json.dumps(said[k]):<24} {about}")
+
+
+def _send(k, said):
+    status, out = with_key("POST", "/api/computers/report", said)
+    if status != 200:
+        raise Trouble(f"tlonix.com did not take it ({out.get('error') or status}).")
+    _keep({**k, "said": said, "saidAt": int(time.time())})
+
+
+def confirm(question, no="Nothing was changed."):
+    """Only a person at a terminal can say yes to these; there is no --yes."""
+    if not sys.stdin.isatty():
+        raise Trouble("This asks a question first, so it needs a terminal. " + no)
+    try:
+        ok = input(f"{question} [y/N] ").strip().lower() in ("y", "yes")
+    except (EOFError, KeyboardInterrupt):
+        print()
+        ok = False
+    if not ok:
+        print(no)
+    return ok
+
+
+def _day(seconds):
+    return datetime.datetime.fromtimestamp(seconds).strftime("%Y-%m-%d %H:%M")
+
+
+# ── the commands ─────────────────────────────────────────────────────────────
+
+
+def link():
+    k = kept()
+    if k:
+        print(virgil.plain(f"This computer is linked already, as \"{k.get('name')}\". (tlonix account unlink)"))
+        return 0
+    said = report()
+    print("Linking shows this computer on your page at tlonix.com, and lets you keep your")
+    print("setup there (tlonix setup save). Tlonix works the same without it.\n")
+    print("Once an hour while you are logged in, it would tell your account exactly this:\n")
+    _show(said)
+    print("\nand nothing else. Its name there is the one you give it on the website.\n")
+    if not confirm("Link it?", "Nothing was linked, and nothing was sent."):
+        return 1
+    status, out = ask("POST", "/api/computers/link", {})
+    code, secret, minutes = out.get("code"), out.get("secret"), out.get("minutes")
+    if status != 200 or not re.fullmatch(r"[0-9A-Z]{4}-[0-9A-Z]{4}", str(code)) or not isinstance(secret, str) or not isinstance(minutes, int):
+        raise Trouble("tlonix.com gave no code. Try again later.")
+    print("\nOn any device, sign in and open")
+    print(f"\n    {AT}/link\n\nand type this code there:\n\n    {code}\n")
+    print(f"It is good for {minutes} minutes. Do not give it to anybody. Waiting ... (Ctrl+C stops)")
+    end = time.monotonic() + minutes * 60
+    while time.monotonic() < end:
+        time.sleep(PAUSE)
+        try:
+            status, out = ask("POST", "/api/computers/link/claim", {"secret": secret})
+        except Trouble:  # (the connection may come back while the code is good)
+            continue
+        if status == 410:
+            break
+        if out.get("state") != "linked":
+            continue
+        k = {"name": virgil.plain(out.get("name", "")), "key": out.get("key"), "linkedAt": int(time.time()), "agreed": list(WORDS)}
+        if not re.fullmatch(r"tlx_[\w-]{43}", str(k["key"])):
+            raise Trouble("tlonix.com gave no key. Nothing was linked here; unlink it on your page.")
+        try:
+            _keep(k)
+        except OSError as e:
+            ask("DELETE", "/api/computers/self", key=k["key"])
+            raise Trouble(f"The key could not be kept ({e.strerror}: {_file()}), so the computer was unlinked again.") from e
+        print(f"\nLinked, as \"{k['name']}\". If that is not the name you gave it: tlonix account unlink")
+        try:
+            _send(k, said)
+        except Unlinked:
+            raise
+        except Trouble as e:
+            print(f"{e} It is told within the hour.")
+        return 0
+    raise Trouble("Nobody typed the code in time, so nothing was linked. (tlonix account link gives a new one)")
+
+
+def status(as_json=False):
+    k = kept()
+    if as_json:
+        print(json.dumps({"linked": bool(k), **({n: k.get(n) for n in ("name", "linkedAt", "said", "saidAt")} if k else {})}, ensure_ascii=False))
+        return 0
+    if not k:
+        print("Not linked to an account. Nothing is sent, and nothing needs one. (tlonix account link)")
+        return 0
+    print(virgil.plain(f"Linked to tlonix.com as \"{k.get('name')}\", since {_day(k.get('linkedAt', 0))}"))
+    if k.get("said"):
+        print(f"It said this last, {_day(k.get('saidAt', 0))}:")
+        _show({n: k["said"].get(n) for n in WORDS})
+    else:
+        print("It has not said anything yet.")
+    print("Its key is in a file only you can read. Take it back: tlonix account unlink")
+    return 0
+
+
+def say(hourly=False):
+    """By hand: shown, then sent. By the timer: sent, if it is what the person said yes to."""
+    k = kept()
+    if hourly:
+        if not k or not set(WORDS) <= set(k.get("agreed") or []):
+            return 0
+        try:
+            _send(k, report())
+        except Trouble as e:  # (no network is not a fault; the next hour tries again)
+            print(e)
+        return 0
+    said = report()
+    if not k:
+        print("This computer is not linked, so nothing is sent. Linked, it would say:")
+        _show(said)
+        return 0
+    print(virgil.plain(f"To your account at tlonix.com, for \"{k.get('name')}\":"))
+    _show(said)
+    if not set(WORDS) <= set(k.get("agreed") or []):
+        if not confirm("This is more than you said yes to when you linked it. Send it, now and every hour?", "Nothing was sent."):
+            return 1
+        k["agreed"] = list(WORDS)
+    _send(k, said)
+    print("Sent.")
+    return 0
+
+
+def unlink():
+    k = kept()
+    if not k:
+        print("This computer is not linked to an account.")
+        return 0
+    try:
+        status_, _ = with_key("DELETE", "/api/computers/self")
+        done = status_ == 200
+    except Unlinked:
+        done = True
+    except Trouble:
+        done = False
+    _forget()
+    if done:
+        print("Unlinked. The key is gone, here and there; nothing is sent any more.")
+        return 0
+    print("The key is deleted here, so nothing is sent any more. tlonix.com did not answer:")
+    print("press Unlink beside this computer on your page there too (tlonix.com/me).")
+    return 1
+
+
+def main(own, words):
+    what = words[0] if words else "status"
+    flags = set(own)
+    if len(words) > 1 or flags - {"--json", "--hourly"} or what not in ("link", "status", "report", "unlink"):
+        print("tlonix account [link | status | report | unlink]", file=sys.stderr)
+        return 2
+    if what == "status":
+        return status("--json" in flags)
+    if what == "report":
+        return say("--hourly" in flags)
+    return {"link": link, "unlink": unlink}[what]()

@@ -121,6 +121,8 @@ things a person does with the machine. Each level answers `--help`.
 | `tlonix agents` | the coding helpers here, and what each knows of this computer; `add` gives one the tools of `tlonix mcp`, `remove` takes them back. Both show what they would write, and ask |
 | `tlonix mcp` | those tools, for a helper to start: reading how the computer is, and proposing a change that waits for your yes in Virgil |
 | `tlonix shell plain` | new terminals have nothing added (`comfort` gives it back); your own choice, nobody else's |
+| `tlonix account` | this computer on your account at tlonix.com, if you want one; nothing needs it, and nothing is sent before you link it. `link` shows a code to type on the website (no password in the terminal), `report` shows what is said and says it, `unlink` gives the key back |
+| `tlonix setup` | the apps you added with Virgil, the look and the keys you changed, as one small file you can read. `save FILE` writes it; `save` alone keeps it on your linked account, encrypted with a phrase only you know. `restore [FILE]` shows how it differs from this computer and asks; the apps go through Virgil, who builds them and asks again |
 | `tlonix doctor` | basic checks of this machine, each with ok, warn or FAIL: among them the updates, room on `/boot`, and the graphics card with the line for a better driver |
 | `tlonix help [command]` | the help, or the help of one command |
 | `tlonix --version` | the version |
@@ -688,6 +690,14 @@ Klangy, when you play something:
 Its window shows the website's music page from the machine's own disk, served
 on `127.0.0.1` to itself. A link to the website opens in your browser.
 
+Your account, after `tlonix account link` (nothing before it, and no account is needed for anything):
+
+| Who | Calls | When | Sends | Off switch |
+| --- | --- | --- | --- | --- |
+| `tlonix account link` | `https://tlonix.com/api/computers/link` | When you type it and say yes; then every 3 seconds until you typed the code, for at most ten minutes | Nothing about you or the computer: it asks for a code, and whether the code was answered | Ctrl+C |
+| The hourly report (`tlonix-account-report.timer`, in your own session) | `https://tlonix.com/api/computers/report` | Once an hour while you are logged in, and when you type `tlonix account report` | The version of Tlonix, how its updates are going (one word), and since when that version is in use. No name of the computer or of you, no list of programs. | `tlonix account unlink`, or Unlink on your page |
+| `tlonix setup save` and `restore` without a file | `https://tlonix.com/api/computers/setup` | When you type it; `save` after it showed the setup and you said yes | The setup, encrypted on this computer with your phrase | Give it a FILE instead |
+
 Printing, after a yes (`tlonix.printing.enable`, off by default):
 
 | Who | Calls | When | Sends | Off switch |
@@ -738,6 +748,16 @@ Tlonix does not make anybody root by another name.
   same as being root (a container can be given the whole disk).
   `tlonix.containers.enable` gives the same commands without that: containers
   run as the person who starts them.
+- A computer linked to an account can do nothing more than before, and the
+  website cannot reach it: only the computer ever asks. The key lies in
+  `~/.local/state/tlonix/account.json`, which only you can read. It can say how
+  the computer is, and keep and fetch your encrypted setups; it cannot sign in
+  as you. Whoever steals it could make the computer look up to date, or push
+  your setups out with junk; they could not read one, nor make one your phrase
+  opens. Unlink on your page ends it at once.
+- A setup file from somebody else can name apps, settings of the look and keys
+  from Tlonix's own lists, and nothing else: no command, path or address. One
+  wrong thing in it, and it is refused whole.
 
 ## The sky: what is computed and how close it is
 
@@ -976,6 +996,8 @@ commands on the left are the ones to type on a machine that runs Tlonix; the
 | Four desktops; a window sent to the third is there; full screen and back; on top and on every desktop and back, in the tiles too; the terminal over everything comes, hides and still has its text; Ctrl+C copies or stops; the text in a picture is read | `tlonix-keys list` | `desktop` |
 | The keys have one definition, no duplicate, and no unintended Plasma clash; Meta+Return opens the terminal and Meta+K opens the sheet with Virgil stopped, and Ctrl+. does not start him | `tlonix-keys list` | `keys`, `desktop` |
 | Virgil changes a real sound output and the power mode and puts them back; a resolution nobody keeps goes back by itself after 15 seconds, one confirmed stays | `tlonix-guide try resolution 1024x768`, `tlonix-guide confirm` | `desktop` |
+| Nothing is sent before the computer is linked; what is said is shown first, and is what is sent; the key is in a file for its owner alone, never on the screen, and follows no redirect; unlinked on the website, it is thrown away here | `tlonix account report` | `account`, `ledger` |
+| A setup is shown before it is saved, and is sealed before it leaves; restoring compares, asks, and hands the apps to Virgil; a hostile file is refused whole | `tlonix setup show` | `account` |
 | Virgil's addresses are this machine's, and a provider's only with your key | `nix build github:bitbaum/tlonix#checks.x86_64-linux.ledger && cat result` | `ledger` |
 | Earlier systems are listed, and one command goes back | `sudo nixos-rebuild list-generations` | `desktop`, `becomes` |
 | Leaving gives the desktop back; joining returns | `tlonix-look --leave`, `tlonix-look --join` | `desktop` |
