@@ -182,7 +182,7 @@ export class Takes {
       case "sound":
         return d.to === "off" ? "The sound is off." : "The sound is on.";
       case "music":
-        return p.now ? `Playing ${p.now}, live radio.` : "Stopped.";
+        return p.said || (p.now ? `Playing ${p.now}.` : "Stopped.");
       case "product":
         return `Done: ${d.title}.`;
       case "web":

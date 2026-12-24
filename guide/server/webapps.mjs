@@ -107,15 +107,16 @@ const APP_BROWSERS = ["chromium", "brave", "google-chrome-stable", "google-chrom
 
 /** How a web app is opened: a Chromium-family browser's app window if one is
  *  installed, else Virgil's own window program in its web-app shape. */
-export async function webLaunch(id, env = process.env) {
+export async function webLaunch(id, env = process.env, at) {
   const app = webApp(id);
   if (!app) throw new Error(`there is no web app called "${id}"`);
+  const url = at ?? app.web; // `at`: a page of it
   for (const b of APP_BROWSERS) {
     const path = await onPath(b, env);
-    if (path) return { cmd: path, args: [`--app=${app.web}`, `--class=${PREFIX}${id}`] };
+    if (path) return { cmd: path, args: [`--app=${url}`, `--class=${PREFIX}${id}`] };
   }
-  if (env.TLONIX_GUIDE_SHELL) return { cmd: env.TLONIX_GUIDE_SHELL, args: ["--web", app.web, `${PREFIX}${id}`, app.name] };
-  return { cmd: "xdg-open", args: [app.web] };
+  if (env.TLONIX_GUIDE_SHELL) return { cmd: env.TLONIX_GUIDE_SHELL, args: ["--web", url, `${PREFIX}${id}`, app.name] };
+  return { cmd: "xdg-open", args: [url] };
 }
 
 export async function openWebApp(id, env = process.env) {

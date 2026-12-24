@@ -1,0 +1,47 @@
+{
+  "id": "play-by-name",
+  "at": "2026-12-24T17:00:00Z",
+  "works": true,
+  "words": {
+    "en": {
+      "title": "“Play Aphex Twin for me” plays something",
+      "body": [
+        "<p>Until now Virgil only looked for a radio station of that name, found none and stayed silent. Now he knows about 22,000 musicians and bands, also when the name is misspelled or he misheard it.</p>",
+        "<p>First he looks in your own music folder. If it is not there and you have Spotify, SoundCloud, YouTube Music or Bandcamp among your apps, he opens it at the artist, and you press play there. You can also name the place: “Play Aphex Twin on SoundCloud”. Without any of these he plays live radio with the same kind of music and says that it is not the artist.</p>",
+        "<p>The list of names comes with Tlonix, so recognising an artist asks nobody. “What's playing?” is answered at once. Tried with tests, not yet in daily use.</p>"
+      ]
+    },
+    "de": {
+      "title": "„Spiel Aphex Twin für mich“ bringt Musik",
+      "body": [
+        "<p>Bisher suchte Virgil nur einen Radiosender mit diesem Namen, fand keinen und blieb still. Jetzt kennt er rund 22 000 Musiker und Bands, auch wenn der Name falsch geschrieben ist oder er sich verhört hat.</p>",
+        "<p>Zuerst schaut er in Ihren eigenen Musikordner. Ist dort nichts und haben Sie Spotify, SoundCloud, YouTube Music oder Bandcamp unter Ihren Apps, öffnet er den Dienst beim Künstler, und Sie drücken dort auf Start. Sie können den Ort auch nennen: „Play Aphex Twin on SoundCloud“. Ohne all das spielt er Live-Radio mit ähnlicher Musik und sagt, dass es nicht der Künstler ist.</p>",
+        "<p>Die Liste der Namen kommt mit Tlonix; um einen Künstler zu erkennen, wird also niemand gefragt. „Was läuft da?“ beantwortet er sofort. Geprüft mit Tests, noch nicht im täglichen Gebrauch.</p>"
+      ]
+    },
+    "es": {
+      "title": "«Pon Aphex Twin para mí» ya trae música",
+      "body": [
+        "<p>Hasta ahora Virgil solo buscaba una emisora de radio con ese nombre, no encontraba ninguna y se quedaba callado. Ahora conoce unos 22 000 músicos y grupos, también cuando el nombre está mal escrito o lo ha oído mal.</p>",
+        "<p>Primero mira en tu propia carpeta de música. Si no está ahí y tienes Spotify, SoundCloud, YouTube Music o Bandcamp entre tus apps, lo abre en el artista y allí pulsas reproducir. También puedes decir el lugar: «Play Aphex Twin on SoundCloud». Sin nada de eso, pone radio en directo con música del mismo tipo y dice que no es el artista.</p>",
+        "<p>La lista de nombres viene con Tlonix, así que para reconocer a un artista no se pregunta a nadie. «¿Qué suena?» lo responde al momento. Probado con tests, todavía no en el uso diario.</p>"
+      ]
+    },
+    "fr": {
+      "title": "« Mets Aphex Twin pour moi » donne de la musique",
+      "body": [
+        "<p>Jusqu'ici, Virgil cherchait seulement une station de radio de ce nom, n'en trouvait pas et restait muet. Il connaît maintenant environ 22 000 musiciens et groupes, même quand le nom est mal écrit ou qu'il a mal entendu.</p>",
+        "<p>Il regarde d'abord dans votre propre dossier de musique. S'il n'y a rien et que vous avez Spotify, SoundCloud, YouTube Music ou Bandcamp parmi vos applis, il l'ouvre sur l'artiste et vous y lancez la lecture. Vous pouvez aussi nommer l'endroit : « Play Aphex Twin on SoundCloud ». Sans rien de tout cela, il met une radio en direct avec le même genre de musique et dit que ce n'est pas l'artiste.</p>",
+        "<p>La liste des noms est fournie avec Tlonix : pour reconnaître un artiste, on ne demande à personne. « Qui chante ? » reçoit une réponse immédiate. Essayé avec des tests, pas encore au quotidien.</p>"
+      ]
+    },
+    "pt-BR": {
+      "title": "“Toca Aphex Twin para mim” agora toca",
+      "body": [
+        "<p>Até agora o Virgil só procurava uma rádio com esse nome, não achava nenhuma e ficava calado. Agora ele conhece cerca de 22 mil músicos e bandas, mesmo quando o nome está escrito errado ou ele ouviu mal.</p>",
+        "<p>Primeiro ele olha na sua própria pasta de música. Se não estiver lá e você tiver Spotify, SoundCloud, YouTube Music ou Bandcamp entre os seus apps, ele abre no artista e lá você aperta o play. Você também pode dizer o lugar: “Play Aphex Twin on SoundCloud”. Sem nada disso, ele põe uma rádio ao vivo com o mesmo tipo de música e diz que não é o artista.</p>",
+        "<p>A lista de nomes vem com o Tlonix, então para reconhecer um artista ninguém é consultado. “Quem canta?” ele responde na hora. Testado com testes, ainda não no uso diário.</p>"
+      ]
+    }
+  }
+}

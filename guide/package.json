@@ -33,6 +33,7 @@
   },
   "files": [
     "apps.json",
+    "artists.json",
     "catalogue.json",
     "icons",
     "keys.json",

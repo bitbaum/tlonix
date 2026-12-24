@@ -44,6 +44,7 @@ let
       ../package.json
       ../package-lock.json
       ../apps.json
+      ../artists.json
       ../catalogue.json
       ../icons
       ../moods.json

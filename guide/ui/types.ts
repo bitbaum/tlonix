@@ -121,7 +121,7 @@ export type App = {
   installed: boolean;
 };
 /** What is playing now, or was. */
-export type Playing = { playing: boolean; name?: string; country?: string; tags?: string[]; query?: string; last?: { name: string } };
+export type Playing = { playing: boolean; name?: string; country?: string; tags?: string[]; query?: string; file?: boolean; by?: string; last?: { name: string; file?: boolean } };
 /** Which model answers: the choices, the pick ("" is automatic), and the person's own. */
 export type Models = { name: string; pick: string; own: { vendor: string; model: string; key: string } | null; kept: { vendor: string; model: string } | null; given: { kind: string; model: string }[]; served: string | null; choices: string[]; vendors: { id: string; label: string; keyUrl?: string; keyHint?: string; modelExample?: string }[] };
 export type Shelf = { id: string; title: string; apps: App[] };

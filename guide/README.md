@@ -109,6 +109,14 @@ is the same as Meta+Alt+Space.
   Models online are given the whole conversation (`PAST` in
   `server/model/limits.mjs`), a small one here only its end. Formulas are drawn
   with KaTeX; code, editing and versions are `@bitbaum/chatkit`'s.
+- **Music by name**: "play Aphex Twin for me", also misspelled or misheard. In
+  this order: files in the person's music folder (`server/ownmusic.mjs`), the
+  music service among their apps, opened at the artist
+  (`server/musicplaces.mjs`), a station that plays only that artist, and last a
+  station with the same kind of music, which he says. Who the artists are is
+  known on this computer: `artists.json`, about 22,000 names from Wikidata
+  (CC0), made by `scripts/artists.mjs`. "On Spotify" names the place.
+  "What's playing?" is answered without a model.
 - **What he knows about you**: "Remember that I'm vegetarian" is kept at once,
   word for word, without a model. A model may keep something too, but only by
   pointing at words the person really said (`server/memory.mjs`, `quoted`), and

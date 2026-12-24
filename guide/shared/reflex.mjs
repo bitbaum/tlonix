@@ -717,10 +717,10 @@ function clock(tokens, has, only) {
 // ── words that carry a name ─────────────────────────────────────────────────
 const NAMED = {
   play: {
-    de: /^(?:spiel|spiele|leg)(?: mir)?(?: bitte)?(?: auf)? (.+)$/,
-    fr: /^(?:joue|joue moi|passe|passe moi|mets moi) (.+)$/,
-    es: /^(?:pon|ponme|toca|reproduce) (.+)$/,
-    pt: /^(?:toca|toque|poe|coloca) (.+)$/,
+    de: /^(?:spiel|spiele|leg)(?: mir| uns)?(?: bitte)?(?: auf)? (.+?)(?: (?:fur mich|bitte))*$/,
+    fr: /^(?:joue|joue moi|passe|passe moi|mets|mets moi) (?:du |de la |des |de l )?(.+?)(?: (?:pour moi|s il te plait|stp))*$/,
+    es: /^(?:pon|ponme|toca|reproduce) (.+?)(?: (?:para mi|por favor))*$/,
+    pt: /^(?:toca|toque|poe|coloca) (.+?)(?: (?:para mim|pra mim|por favor))*$/,
   },
   open: {
     de: /^(?:offne|offnen|starte) (.+)$/,

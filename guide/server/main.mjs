@@ -81,6 +81,9 @@ import { confidentMood, LEVEL_STEP, matchMoods } from "../shared/moods.mjs";
 import { cleanAttachments } from "./model/attachments.mjs";
 import { honestReply } from "./model/honest.mjs";
 import { Memory, memoryWish, quoted } from "./memory.mjs";
+import { asksPlaying } from "../shared/play.mjs";
+import { musicPlaces } from "./musicplaces.mjs";
+import { ownMusic } from "./ownmusic.mjs";
 import { compactPrompt, hint, systemPrompt } from "./model/prompt.mjs";
 import { runTool } from "./model/tools.mjs";
 import { State } from "./state.mjs";
@@ -224,7 +227,7 @@ async function serve() {
   const kind = env.TLONIX_GUIDE_PROVIDER || "auto";
   const openai = detectOpenAiEnv(env);
   const chats = new Chats(join(stateDir, "chats"));
-  const radio = new Radio({ events, log });
+  const radio = new Radio({ events, log, own: ownMusic, places: musicPlaces() });
   const doing = makeDoing({ radio, remove: (id) => takes.removeWeb(id) });
   const account = new Account({ open: (url) => launch("xdg-open", [url]), keep: secret("orangecat-account", "OrangeCat sign-in"), log, changed: () => void account.view().then((v) => events.emit("account", v)) });
   const products = new Products({ account, record: () => takes.record, changed: (ask) => events.emit("ask", ask) });
@@ -748,6 +751,12 @@ async function serve() {
       const line = `${p.sentence} I am getting it ready; it waits for your yes.`;
       await remember(chat, text, line, [], { id });
       return { text: line, done: false, changed: [], undo: false, tried: false, yes: true, rest: "" };
+    }
+    if (asksPlaying(text) && radio.status().playing) {
+      await takes.drop(take);
+      heard.since.push({ role: "user", content: text }, { role: "assistant", content: radio.line });
+      await remember(chat, text, radio.line, [], { id });
+      return { text: radio.line, done: false, changed: [], undo: false, tried: false, rest: "" };
     }
     // "Remember that I'm vegetarian": kept word for word, no model needed.
     const wish = memoryWish(text);

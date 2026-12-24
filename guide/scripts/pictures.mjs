@@ -188,8 +188,8 @@ const routes = {
       do: async ({ parts }) => {
         for (const p of parts) {
           if (p.hand === "set") previews.push({ id: p.do.id, value: p.do.to });
-          if (p.hand === "music") for (const l of listeners) l("playing", ANSWERS.jazz.playing);
-          did.push(p.hand === "set" ? `${catalogue.byId.get(p.do.id).name}: ${p.do.to}.` : ANSWERS.jazz.text);
+          if (p.hand === "music") for (const l of listeners) l("playing", song(text).playing);
+          did.push(p.hand === "set" ? `${catalogue.byId.get(p.do.id).name}: ${p.do.to}.` : song(text).text);
         }
         return { id: "a", parts: parts.map((p) => ({ ...p, state: "done" })) };
       },
@@ -201,7 +201,7 @@ const routes = {
   "POST /api/ask": async (req, res) => {
     const { text, chat, id, after, again } = await readJson(req);
     if (scenario.refuse) return { error: scenario.refuse };
-    const a = /basel/i.test(text) ? ANSWERS.basel : /pendulum/i.test(text) ? ANSWERS.rich : /print/i.test(text) ? ANSWERS.printer : /messenger/i.test(text) ? ANSWERS.messengers : /jazz/i.test(text) ? ANSWERS.jazz : ANSWERS.slow;
+    const a = /aphex/i.test(text) ? ANSWERS.aphex : /basel/i.test(text) ? ANSWERS.basel : /pendulum/i.test(text) ? ANSWERS.rich : /print/i.test(text) ? ANSWERS.printer : /messenger/i.test(text) ? ANSWERS.messengers : /jazz/i.test(text) ? ANSWERS.jazz : ANSWERS.slow;
     const send = sse(res);
     for (const [name, input] of a.steps) {
       send("tool", { type: "tool", name, input });
@@ -237,6 +237,7 @@ const KNOWN = [
   ["k2", "I work in centimetres, never in inches", "2026-12-11", false],
   ["k3", "my left knee is bad, so no long walks", "2026-12-19", true],
 ].map(([id, text, day, here]) => ({ id, text, at: Date.parse(day), here }));
+const song = (text) => (/aphex/i.test(text) ? ANSWERS.aphex : ANSWERS.jazz);
 const mind = () => (scenario.memory ??= { on: true, items: KNOWN });
 routes["GET /api/memory"] = () => mind();
 routes["POST /api/memory"] = async (req) => (scenario.memory = { ...mind(), on: (await readJson(req)).on });
@@ -250,6 +251,7 @@ routes["POST /api/memory/forget"] = async (req) => {
   scenario.memory = { ...mind(), items: mind().items.filter((i) => !gone.includes(i)) };
   return { text: gone.length > 1 ? `Forgotten: all ${gone.length} things you told me about yourself.` : `Forgotten: “${gone[0].text}”`, ...scenario.memory };
 };
+ANSWERS.aphex = { steps: [], text: "Playing Second by Aphex Twin, from your music.", playing: { playing: true, name: "Second", by: "Aphex Twin", file: true, query: "aphex twin", tags: [], country: "" } };
 ANSWERS.basel = {
   steps: [["remember", { words: "I'm moving to Basel in May" }]],
   text: "Remembered: “I'm moving to Basel in May”\n\nPack for warm days and cool evenings, and keep the papers for the residents' office in your hand luggage: you register within two weeks of arriving.",
@@ -518,6 +520,7 @@ const STATES = [
   { name: "39b-a-new-world", app: true, wait: 900, sees: ".g-desk img", has: "dusk, noon, night, snow", set: { draft: { id: "my-the-winter-light", name: "The winter light", png: WORLD } } },
   { name: "39a-his-desktop", app: true, set: { desk: { on: true, png: DESK }, account: { asks: [TYPES] } }, wait: 600, sees: ".g-desk img", has: "may he type this there, and send it?" },
   { name: "37k-privacy-with-a-model-here", app: true, set: { model: "local", models: { ...NOTHING, name: "local", pick: "local:able", choices: ["local:able"] } }, do: [page("Settings"), door("Privacy")], wait: 700, has: "It stays on this computer.", hasNot: "To the online model" },
+  { name: "33b-from-their-own-music", do: [type("play Aphex Twin for me"), enter], wait: 1500, has: "Aphex Twin · From your music", hasNot: "Another station" },
   { name: "33-quick-playing", do: [type("play some jazz"), enter], wait: 1500 },
   { name: "24-app-narrow", app: { width: 640, height: 700 }, do: [type("why is it slow?"), enter], wait: 1500 },
   // The quick window, once a conversation starts: where you type moves to the bottom.
