@@ -149,6 +149,31 @@ export function isAppName(words) {
   return Boolean(q) && ALL.some((a) => [a.name, a.attr, a.id, ...(a.aliases || [])].some((n) => n && n.toLowerCase() === q));
 }
 
+// Words of everyday sentences, in the languages of the site: they name no app.
+// Without this "why is it slow?" offers Visual Studio Code, for its "is".
+const PLAIN = new Set(
+  `a about again all also am an and file files any anything app apps are as at back be because best better big bigger but buy by can change changes come could day did do does doing done down else find for from get
+  getting give go goes good got had has have hello help here hey hi how i if in install into is it its just know let like little look looking make me more much my need new next no not now of off ok on one open
+  or our out over please program put remove right say see set she should show slow slowly small so some something start still stop tell than thank thanks that the their them then there these they thing
+  things this those time to today tomorrow too try turn up us use used uses using very virgil want was way we well were what when where which who why will with work working would yes you your
+  aber alle als am auch auf aus bei bin bist bitte da das dein deine dem den der des die dies diese dieser doch du ein eine einen einer es etwas für ganz geht gibt gut habe haben hat hier ich ihr im in ist
+  ja jetzt kann kannst kein keine könnte langsam mach mache machen man mehr mein meine mir mit möchte muss nach nein nicht noch nur ob oder programm schon sehr sein sich sie sind so soll um und uns vom von
+  war warum was weg welche wenn wer wie will wir wo zu zum zur
+  avec ce ces cette comment dans de des du elle en est et fait il je la le les leur ma mais mes moi mon ne nous ou où par pas peux plus pour pourquoi quand que quel quelle qui sa se ses son sont sur te toi
+  ton tu un une vous veux
+  al algo como con cual cuando del donde el ella ellos esta este esto hay las lo los mas más mi muy necesito nos o para pero por porque puedes qué quiero ser si sin sobre su sus tengo una uno y yo
+  ao aos as com da do dos e ela ele em eu isso isto mais meu minha na não no nos os para pelo posso preciso quero sem seu sua tem uma você`
+    .split(/\s+/),
+);
+
+/** The words of a sentence that can name an app or what it is for. */
+const telling = (q) => (q.match(/[\p{L}\p{N}+#]+/gu) || []).filter((w) => w.length > 1 && !PLAIN.has(w));
+/** From the start of a word ("tele" in Telegram), or anywhere for a word long enough to mean it ("office" in LibreOffice). */
+const holds = (text, t) => {
+  for (let i = text.indexOf(t); i >= 0; i = text.indexOf(t, i + 1)) if (t.length > 4 || i === 0 || !/[\p{L}\p{N}]/u.test(text[i - 1])) return true;
+  return false;
+};
+
 /** Search the curated creator app catalogue by keyword and/or category. */
 export function searchApps(query = "", { category = "", limit = 12 } = {}) {
   const q = String(query || "").trim().toLowerCase();
@@ -156,7 +181,7 @@ export function searchApps(query = "", { category = "", limit = 12 } = {}) {
   const pool = cat ? ALL.filter((a) => a.category.toLowerCase().includes(cat)) : ALL;
   if (!q) return pool.slice(0, limit).map(card);
 
-  const terms = q.split(/\s+/).filter(Boolean);
+  const terms = telling(q);
   const scored = [];
   for (const app of pool) {
     const name = (app.attr || app.id).toLowerCase();
@@ -165,10 +190,10 @@ export function searchApps(query = "", { category = "", limit = 12 } = {}) {
     if (name === q || app.name.toLowerCase() === q || (app.aliases || []).some((a) => a.toLowerCase() === q)) score += 100;
     else if (name.startsWith(q) || app.name.toLowerCase().startsWith(q)) score += 40;
     for (const t of terms) {
-      if (name.includes(t) || app.name.toLowerCase().includes(t)) score += 18;
-      else if ((app.aliases || []).some((a) => a.toLowerCase().includes(t))) score += 15;
-      else if (app.category.toLowerCase().includes(t) || (app.tags || []).some((x) => x.toLowerCase().includes(t))) score += 10;
-      else if (hay.includes(t)) score += 5;
+      if (holds(name, t) || holds(app.name.toLowerCase(), t)) score += 18;
+      else if ((app.aliases || []).some((a) => holds(a.toLowerCase(), t))) score += 15;
+      else if (holds(app.category.toLowerCase(), t) || (app.tags || []).some((x) => holds(x.toLowerCase(), t))) score += 10;
+      else if (holds(hay, t)) score += 5;
     }
     if (score > 0) scored.push({ score, app });
   }
