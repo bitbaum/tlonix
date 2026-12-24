@@ -892,6 +892,12 @@ Klangy, when you play something:
 Its window shows the website's music page from the machine's own disk, served
 on `127.0.0.1` to itself. A link to the website opens in your browser.
 
+A website you turn into an app (`tlonix web add`):
+
+| Who | Calls | When | Sends | Off switch |
+| --- | --- | --- | --- | --- |
+| `tlonix web add ADDRESS` | the address you typed, and up to four pictures its page names | When you type it, once; afterwards the site is asked only when you open it, by the browser or Virgil's window | Nothing but the request; the site sees the address it comes from | Do not type it; `tlonix web remove` takes the entry away |
+
 Your account, after `tlonix account link` (nothing before it, and no account is needed for anything):
 
 | Who | Calls | When | Sends | Off switch |

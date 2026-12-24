@@ -268,7 +268,9 @@ class Mcp(Case):
             main = f.read()
         kinds = json.loads("[" + re.search(r'kind: \{ type: "string", enum: \[([^\]]*)\]', tools)[1] + "]")
         ours = next(t for t in self.ask("tools/list")["result"]["tools"] if t["name"] == "propose_change")["inputSchema"]["properties"]["kind"]["enum"]
-        self.assertEqual(sorted(ours), sorted([*kinds, "edit"]))
+        # (Not `remove`: Virgil takes a web app out at once, and nothing a helper asks for happens without the person's yes.)
+        self.assertNotIn("remove", ours)
+        self.assertEqual(sorted(ours), sorted([*(k for k in kinds if k != "remove"), "edit"]))
         self.assertIn('name: "propose_config_edit"', tools)
         for door in ("GET /api/catalogue", "POST /api/values", "GET /api/keys", "GET /api/system", "GET /api/pending", "POST /api/ask", "POST /api/stop", "POST /mcp/call"):
             self.assertIn(f'"{door}"', main)

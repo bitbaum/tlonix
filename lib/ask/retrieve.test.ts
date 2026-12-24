@@ -11,6 +11,7 @@ import {
   tokenize,
   type Passage,
 } from "./retrieve";
+import { logPage, readEntries } from "../../scripts/lib/log.mjs";
 
 const passage = (id: number, over: Partial<Passage>): Passage => ({
   id,
@@ -139,7 +140,15 @@ describe("the index this build was made with", () => {
     for (const chunk of INDEX.chunks) {
       if (!chunk.page || !chunk.anchor) continue;
       if (!html.has(chunk.page))
-        html.set(chunk.page, readFileSync(join(SITE_DIR, chunk.page), "utf8"));
+        // (As it is served: the log's entries are files of their own.)
+        html.set(
+          chunk.page,
+          logPage(
+            chunk.page,
+            readFileSync(join(SITE_DIR, chunk.page), "utf8"),
+            readEntries(SITE_DIR),
+          ),
+        );
       expect(html.get(chunk.page), `${chunk.page}#${chunk.anchor}`).toContain(
         `id="${chunk.anchor}"`,
       );

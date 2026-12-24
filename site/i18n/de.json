@@ -6356,5 +6356,9 @@
  "bc6840fab6": "Das Mikrofon ist nur offen, solange sein Stern auf dem Bildschirm steht. Es schliesst von selbst, wenn eine halbe Minute niemand spricht oder wenn dreimal hintereinander nicht er gemeint war. Solange es offen ist, hört er alle im Raum, und bei einer Firma online gehen die Worte dorthin.",
  "dac72399bc": "Er kann auch Programme entfernen, die über ihn installiert wurden: Sagen Sie «remove Kdenlive» oder drücken Sie in seinem Fenster unter Apps auf «Remove». Wie beim Installieren geschieht nichts vor Ihrem Ja, und Ihre Dateien bleiben.",
  "dc2ff00434": "Das wurde mit echten Tasten und einem echten KI-Modell geprüft, aber mit einem Ersatz für die Stimme. Im Alltag benutzt es noch niemand.",
- "3b3718b8ba": "eine Farbe auf dem Bildschirm aufnehmen und kopieren"
+ "3b3718b8ba": "eine Farbe auf dem Bildschirm aufnehmen und kopieren",
+ "8320fe2b43": "Eine Website, die du zur App machst",
+ "b3a96bd0eb": "die Adresse, die du angibst",
+ "d9d4a26e71": "eine Anfrage nach ihrer Seite und ihrem Bild, und nichts über dich; wie jede Website sieht sie deine Internetadresse",
+ "8215d50ce1": "einmal, wenn du <code>tlonix web add</code> eingibst; danach nur, wenn du sie öffnest"
 }
