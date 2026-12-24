@@ -41,7 +41,7 @@ QtObject {
         if (mode === "plain") plain();
         else if (mode === "say") console.log("SAY " + ({
             addAlarm: () => Logic.addAlarm(7, 30, 31), addTimer: () => Logic.addTimer(25), list: () => Logic.LIST,
-            read: () => Logic.read(y), remove: () => Logic.remove(y), pause: () => Logic.pauseTimer(y), off: () => Logic.setAlarm(y, false),
+            read: () => Logic.read(y), remove: () => Logic.remove(y), turn: () => Logic.turnTimer(y), off: () => Logic.setAlarm(y, false),
         })[x]());
         else if (mode === "answer") {
             const v = Logic.values(x);

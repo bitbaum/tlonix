@@ -444,13 +444,15 @@ sudo nixos-rebuild list-generations
 
 ## Network calls
 
-Tlonix's own code makes two, and each has a switch.
+Tlonix's own code makes these, and each has a switch.
 
 **The weather.** The sky asks `api.open-meteo.com` for the weather every 15
 minutes while it is shown. It sends the place rounded to 0.1 degree and
 nothing else. As with any connection, that server sees the address the
 request comes from. Switch it off with `tlonix.sky.weather.enable = false;`,
-or with "Show the real weather" in the wallpaper's settings. The Sun, the
+or with "Show the real weather" in the wallpaper's settings. The clock in the
+bar asks the same server the same way, only when you open it; "Turn off" is
+beside it, and news is read there only from feeds you add yourself. The Sun, the
 Moon and the stars are computed on your machine and need no network.
 
 **Updates.** Every hour the machine asks GitHub for the newest NixOS and

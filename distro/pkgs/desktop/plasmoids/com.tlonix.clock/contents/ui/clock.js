@@ -52,7 +52,8 @@ const BUS = "busctl --user --json=short ";
 const SERVICE = "org.kde.kclockd ";
 function id(path) { const m = /^\/(Alarms|Timers)\/([0-9a-f]{32})$/.exec(path); return m ? m : null; }
 function whole(n, low, high) { n = Math.round(Number(n)); if (!(n >= low && n <= high)) throw new Error("out of range"); return n; }
-function dashed(u) { return u.replace(/^(.{8})(.{4})(.{4})(.{4})(.{12})$/, "$1-$2-$3-$4-$5"); }
+/** The name as the service keeps it. Without the braces it does nothing, and says nothing. */
+function dashed(u) { return u.replace(/^(.{8})(.{4})(.{4})(.{4})(.{12})$/, "'{$1-$2-$3-$4-$5}'"); }
 
 const LIST = "busctl --user tree " + SERVICE + "--list";
 function read(path) {
@@ -79,7 +80,9 @@ function setAlarm(path, on) {
     if (!m || m[1] !== "Alarms") throw new Error("no such alarm");
     return BUS + "set-property " + SERVICE + path + " org.kde.kclock.Alarm enabled b " + (on ? "true" : "false");
 }
-function pauseTimer(path) {
+/** Runs it, or stops it. The service forgets how far a stopped timer was (it
+ * quits when nothing runs), so the panel offers this only to start one. */
+function turnTimer(path) {
     const m = id(path);
     if (!m || m[1] !== "Timers") throw new Error("no such timer");
     return BUS + "call " + SERVICE + path + " org.kde.kclock.Timer toggleRunning";

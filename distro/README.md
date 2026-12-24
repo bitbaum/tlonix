@@ -344,6 +344,13 @@ The look, unless `tlonix.look.enable = false`:
   plays (MPRIS): a browser too. With nothing playing it is one quiet play sign, and a touch starts music for this hour (`tlonix-music --play ''`; without Klangy it is not there). It asks
   nobody on the network for anything, so a cover that is only on the network
   is not shown.
+- **The clock** (`com.tlonix.clock`): the time and the date in the bar; a click
+  opens the month, the weather for today and the next four days, alarms,
+  timers, other cities, and news. Alarms and timers are kept and rung by
+  KClock's own service, so they ring with the panel closed (not with the
+  computer asleep or off). There is no news before somebody adds the address
+  of a feed. Without KClock (`tlonix.basics`) the alarms are not there and the
+  rest is. `checks.<system>.clock` gives every command to the real service.
 - **The on-screen displays**: the volume, the light and the like on one line of
   glass, the Moon on it fuller the more there is.
 - **The idle screen**: after five minutes without a hand on the computer, the
@@ -553,6 +560,8 @@ the projects that make them.
 | Who | Calls | When | Sends | Off switch |
 | --- | --- | --- | --- | --- |
 | The wallpaper | `https://api.open-meteo.com/v1/forecast` | Every 15 minutes while it is shown, and 2 seconds after its place changes | The place rounded to 0.1 degree, and the names of four values it wants back (temperature, weather code, cloud cover, wind). As with any connection, the server sees the address the request comes from. | `tlonix.sky.weather.enable = false`, or "Show the real weather" in the wallpaper's settings |
+| The clock in the bar | `https://api.open-meteo.com/v1/forecast` | When its panel is opened, at most every 15 minutes | The place rounded to 0.1 degree, and the names of the values it wants back. The server sees the address the request comes from. | "Turn off" in the panel, or `tlonix.sky.weather.enable = false` for whoever has not chosen |
+| The clock, with news you added | the addresses of the feeds you typed in; none to begin with | When its panel is opened, at most every 30 minutes | Nothing but the request; each site sees the address it comes from | Remove the feed in the panel |
 
 Virgil connects to his own service on `127.0.0.1` and, with the local model
 on, to Ollama on `127.0.0.1`: neither leaves the machine. His window may

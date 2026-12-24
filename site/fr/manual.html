@@ -98,7 +98,7 @@
   <p>Déconnectez-vous et reconnectez-vous.</p>
   <h3>Seulement le ciel, sur n'importe quel bureau Plasma 6 avec Nix</h3>
 <pre><span class="p">$ </span>nix run github:bitbaum/tlonix#install-sky</pre>
-  <p>Il fait deux appels réseau, chacun avec un réglage pour le couper : ses mises à jour toutes les heures, et la météo, de <code>api.open-meteo.com</code>, pour votre lieu arrondi à 0,1°. Le ciel a besoin d’une carte graphique avec accélération : dessiné par le processeur, il coûte 1,6 à 2,8 cœurs. Son coût sur une carte graphique n’est pas encore mesuré.</p>
+  <p>De lui-même, il fait deux sortes d’appels réseau, chacune avec un réglage pour la couper : ses mises à jour toutes les heures, et la météo, de <code>api.open-meteo.com</code>, pour votre lieu arrondi à 0,1° (le ciel tant qu’il est affiché, l’horloge quand vous l’ouvrez). Le ciel a besoin d’une carte graphique avec accélération : dessiné par le processeur, il coûte 1,6 à 2,8 cœurs. Son coût sur une carte graphique n’est pas encore mesuré.</p>
   <p>Comment vérifier chaque affirmation, et comment l'annuler : <a href="https://github.com/bitbaum/tlonix/blob/main/docs/install.md">docs/install.md</a>.</p>
   <h3>Modifier n'importe quoi, puis reconstruire</h3>
 <pre><span class="c"># /etc/nixos/configuration.nix</span>

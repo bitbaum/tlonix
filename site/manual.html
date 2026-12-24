@@ -96,7 +96,7 @@
   <p>Log out and in.</p>
   <h3>Only the sky, on any Plasma 6 desktop with Nix</h3>
 <pre><span class="p">$ </span>nix run github:bitbaum/tlonix#install-sky</pre>
-  <p>It makes two network calls, each with one setting to turn it off: its hourly updates, and the weather, from <code>api.open-meteo.com</code>, for your place rounded to 0.1°. The sky needs a graphics card with acceleration: drawn by the processor instead, it costs 1.6 to 2.8 processor cores. Its cost on a graphics card is not yet measured.</p>
+  <p>On its own it makes two kinds of network call, each with one setting to turn it off: its hourly updates, and the weather, from <code>api.open-meteo.com</code>, for your place rounded to 0.1° (the sky while it is shown, the clock when you open it). The sky needs a graphics card with acceleration: drawn by the processor instead, it costs 1.6 to 2.8 processor cores. Its cost on a graphics card is not yet measured.</p>
   <p>How to check every claim, and how to undo it: <a href="https://github.com/bitbaum/tlonix/blob/main/docs/install.md">docs/install.md</a>.</p>
   <h3>Change anything, then rebuild</h3>
 <pre><span class="c"># /etc/nixos/configuration.nix</span>

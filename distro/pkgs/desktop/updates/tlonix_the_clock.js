@@ -1,5 +1,6 @@
-// Run once by Plasma for each person, as tlonix_own_parts.js is: the clock in
-// the bar becomes Tlonix's, with the cities somebody had chosen in it. A bar
+// Run once by Plasma for each person, as tlonix_own_parts.js is, and after it:
+// they run in the order of their names, and this one looks for our launcher.
+// The clock in the bar becomes Tlonix's, with the cities somebody had chosen in it. A bar
 // somebody built without our launcher is left alone.
 panels().forEach(function (panel) {
     const all = panel.widgets();

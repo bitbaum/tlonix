@@ -216,7 +216,7 @@ Item {
                     Row {
                         anchors { right: parent.right; verticalCenter: parent.verticalCenter }
                         spacing: 18
-                        Word { visible: !timer.modelData.ringing; text: timer.modelData.running ? "Pause" : "Go on"; says: text + ": this timer"; onPressed: panel.bar.tell(Logic.pauseTimer(timer.modelData.path)) }
+                        Word { visible: !timer.modelData.ringing && !timer.modelData.running; text: "Start"; says: "Start this timer again"; onPressed: panel.bar.tell(Logic.turnTimer(timer.modelData.path)) }
                         Word { text: "Remove"; says: "Remove this timer"; onPressed: panel.bar.tell(Logic.remove(timer.modelData.path)) }
                     }
                 }

@@ -211,15 +211,22 @@ in
         logic answer "$(does read $timer)" | tee -a got
         grep -qx 'alarm 7:30 on true Weekdays' got
         grep -qxE 'timer of 1500 running true left 14[0-9]{2}' got
-        does off $alarm
-        does pause $timer
-        logic answer "$(does read $alarm)" | grep -qx 'alarm 7:30 on false Weekdays'
+        does turn $timer
         logic answer "$(does read $timer)" | grep -q 'running false'
+        does turn $timer
+        logic answer "$(does read $timer)" | grep -q 'running true'
+        does off $alarm
+        logic answer "$(does read $alarm)" | grep -qx 'alarm 7:30 on false Weekdays'
         does remove $alarm
+        sleep 1
+        does list > left
+        if grep '^/Alarms/' left; then echo "the alarm is still there"; exit 1; fi
+        grep -qx "$timer" left
+        # With the last one gone it quits by itself; asked again, the desktop starts it.
         does remove $timer
-        test -z "$(does list | grep -E '^/(Alarms|Timers)/' || true)"
-        echo "kept, read, switched off, paused and removed by the service"
-        kill %1
+        timeout 20 tail --pid=$! -f /dev/null
+        if grep "$(basename $timer | cut -c1-8)" $HOME/.config/kclockrc; then echo "the timer is still kept"; exit 1; fi
+        echo "kept, read, started, switched off and removed by the service"
         END
         dbus-run-session --config-file=${pkgs.dbus}/share/dbus-1/session.conf -- bash with-service.sh 2>&1 | tee -a plain
         grep -q '^kept, read' plain

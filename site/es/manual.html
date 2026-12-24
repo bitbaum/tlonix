@@ -98,7 +98,7 @@
   <p>Cierra la sesión y vuelve a entrar.</p>
   <h3>Solo el cielo, en cualquier escritorio Plasma 6 con Nix</h3>
 <pre><span class="p">$ </span>nix run github:bitbaum/tlonix#install-sky</pre>
-  <p>Hace dos llamadas de red, cada una con un ajuste para apagarla: sus actualizaciones cada hora y el tiempo, de <code>api.open-meteo.com</code>, para tu lugar redondeado a 0,1°. El cielo necesita una tarjeta gráfica con aceleración: dibujado por el procesador cuesta de 1,6 a 2,8 núcleos. Su coste en una tarjeta gráfica aún no se ha medido.</p>
+  <p>Por sí solo hace dos tipos de llamadas de red, cada uno con un ajuste para apagarlo: sus actualizaciones cada hora y el tiempo, de <code>api.open-meteo.com</code>, para tu lugar redondeado a 0,1° (el cielo mientras se ve, el reloj cuando lo abres). El cielo necesita una tarjeta gráfica con aceleración: dibujado por el procesador cuesta de 1,6 a 2,8 núcleos. Su coste en una tarjeta gráfica aún no se ha medido.</p>
   <p>Cómo comprobar cada afirmación y cómo deshacerla: <a href="https://github.com/bitbaum/tlonix/blob/main/docs/install.md">docs/install.md</a>.</p>
   <h3>Cambia cualquier cosa y reconstruye</h3>
 <pre><span class="c"># /etc/nixos/configuration.nix</span>

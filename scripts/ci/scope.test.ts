@@ -23,7 +23,9 @@ describe("what a change needs checked", () => {
     expect(parts("site/log.html", "docs/install.md")).toEqual(["site", "deploy"]);
     expect(parts("guide/server/main.mjs")).toEqual(["distro", "guide"]);
     expect(parts("distro/tests/desktop.nix")).toEqual(["distro"]);
-    expect(parts("distro/modules/tlonix.nix")).toEqual(["distro", "image"]);
+    // The site prints the system's options, so its tests read that file.
+    expect(parts("distro/modules/tlonix.nix")).toEqual(["site", "distro", "image"]);
+    expect(parts("distro/modules/other.nix")).toEqual(["distro", "image"]);
     expect(parts("site/js/music-mix.js")).toEqual(["site", "distro", "deploy"]);
     expect(parts("site/js/other.js", "lib/package.json.ts")).toEqual(["site", "deploy"]);
     expect(parts("pnpm-lock.yaml")).toEqual(["site", "deploy", "audit"]);
