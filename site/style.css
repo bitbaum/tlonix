@@ -848,10 +848,9 @@ html:not(.can-ask) .how-ask { display: none; } /* only with the guide switched o
 }
 /* the shelf hangs from a header that never scrolls, so it has to fit the window: closer rows on a low screen, and on
    a lower one the names without their descriptions. Lower still, it scrolls. */
-@media (min-width: 900px) and (max-height: 1000px) { .mm a { padding-block: 0.5rem; } }
-@media (min-width: 900px) and (max-height: 860px) {
-  .menu { padding-block: var(--space-3); }
-  .mm a { padding-block: 0.45rem; align-items: center; }
+@media (min-width: 900px) and (max-height: 1000px) { .menu { padding-block: var(--space-3); } .mm a { padding-block: 0.45rem; } }
+@media (min-width: 900px) and (max-height: 900px) {
+  .mm a { align-items: center; }
   .mm small { display: none; }
   .mm .glyph { margin-top: 0; }
 }
@@ -1230,6 +1229,7 @@ kbd { display: inline-block; min-width: 1.7em; padding: 0.15em 0.45em; border-ra
 }
 .sky-real i { font: italic 400 var(--step-0)/1 var(--font-serif); letter-spacing: 0; color: var(--ink-2); }
 .sky-real:hover i { color: var(--color-accent-text); }
+@media (min-width: 640px) and (max-width: 899.98px) { .hero { padding-bottom: 16rem; } } /* today's World, under the words, ends above the sky's caption */
 @media (max-width: 899.98px) {
   .sky-real { bottom: calc(max(1.25rem, env(safe-area-inset-bottom)) + 7.9rem); }
   .hero:has(.dock:not(.folded)) .sky-real { bottom: calc(max(1.25rem, env(safe-area-inset-bottom)) + 10.6rem); }
@@ -2222,9 +2222,15 @@ summary.mf-label::-webkit-details-marker { display: none; }
 }
 @media (max-width: 389.98px) { .top > .wrap:has(> .tlx-account) .wordmark { display: none; } }
 @media (max-width: 319.98px) { .top .wordmark { display: none; } }
+/* on the first page Ask Virgil stands clear of the dock, and makes room for what the dock opens */
+@media (max-width: 899.98px) {
+  body:has(.dock) .ask-fab { bottom: calc(5.25rem + env(safe-area-inset-bottom)); }
+  body:has(.dock .pop:not([hidden])) .ask-fab { opacity: 0; pointer-events: none; }
+}
+.dk-clock { white-space: nowrap; }
 /* a finger needs 44 px. The section index has sixteen names and no room for that: the thesis lists its claims in the text. */
 @media (pointer: coarse) {
   .index, body:has(.th-claim) .index { display: none; }
   .mm-langs a, .top-lang-list a, .apps-tabs .chip, .mf-chips .chip, .deck .chip, .mkept .chip, .mstage-like .chip, .mprofile .chip { min-height: 2.75rem; }
-  .foot-small span > a:only-child { display: inline-block; padding-block: 0.7rem; }
+  .foot-small a[href$="glossary.html"] { display: inline-block; padding-block: 0.7rem; } /* alone on its line; Privacy stands in a sentence */
 }

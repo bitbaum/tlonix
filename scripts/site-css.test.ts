@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
 const site = join(__dirname, "..", "site");
-// The music page's css/listen.css belongs to another hand and keeps its own edges.
+// The music page's css/listen.css is an app's screen of its own and keeps its own edges.
 const queries = ["style.css", "css/sky.css"].flatMap((file) =>
   readFileSync(join(site, file), "utf8")
     .split("\n")
