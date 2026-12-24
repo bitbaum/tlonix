@@ -141,15 +141,32 @@ home.packages = with pkgs; [
       <tr data-tlonix-key="virgilSpeak"><th scope="row"><kbd>Meta</kbd> <kbd>Alt</kbd> <kbd>Space</kbd></th><td>mit ihm sprechen: Tasten halten, sprechen, loslassen; oder antippen, sprechen, aufhören</td></tr>
       <tr data-tlonix-key="sheet"><th scope="row"><kbd>Meta</kbd> <kbd>K</kbd></th><td>alle Tasten zeigen, so wie sie auf deinem Computer jetzt sind</td></tr>
       <tr data-tlonix-key="terminal"><th scope="row"><kbd>Meta</kbd> <kbd>Enter</kbd></th><td>ein Terminal</td></tr>
+      <tr data-tlonix-key="dropDown"><th scope="row"><kbd>Meta</kbd> <kbd>Ctrl</kbd> <kbd>Enter</kbd></th><td>ein Terminal, das sich über alles legt; dieselben Tasten verstecken es, und was darin läuft, läuft weiter</td></tr>
       <tr data-tlonix-key="browser"><th scope="row"><kbd>Meta</kbd> <kbd>Shift</kbd> <kbd>Enter</kbd></th><td>dein Browser</td></tr>
       <tr data-tlonix-key="music"><th scope="row"><kbd>Meta</kbd> <kbd>Shift</kbd> <kbd>M</kbd></th><td>die Musik</td></tr>
       <tr data-tlonix-key="files"><th scope="row"><kbd>Meta</kbd> <kbd>Shift</kbd> <kbd>F</kbd></th><td>deine Dateien</td></tr>
       <tr data-tlonix-key="settings"><th scope="row"><kbd>Meta</kbd> <kbd>Shift</kbd> <kbd>S</kbd></th><td>die Einstellungen</td></tr>
       <tr data-tlonix-key="world"><th scope="row"><kbd>Meta</kbd> <kbd>Shift</kbd> <kbd>W</kbd></th><td>eine andere Welt</td></tr>
       <tr data-tlonix-key="tiles"><th scope="row"><kbd>Meta</kbd> <kbd>Alt</kbd> <kbd>T</kbd></th><td>Kacheln an und aus: Fenster finden ihren Platz selbst</td></tr>
+      <tr data-tlonix-key="fullScreen"><th scope="row"><kbd>Meta</kbd> <kbd>Alt</kbd> <kbd>M</kbd></th><td>Vollbild, und zurück</td></tr>
+      <tr data-tlonix-key="pin"><th scope="row"><kbd>Meta</kbd> <kbd>Alt</kbd> <kbd>O</kbd></th><td>das Fenster bleibt im Vordergrund und auf jeder Arbeitsfläche; dieselben Tasten beenden das</td></tr>
+      <tr data-tlonix-key="desktopGo"><th scope="row"><kbd>Meta</kbd> <kbd>Ctrl</kbd> <kbd>1…4</kbd></th><td>zur Arbeitsfläche 1, 2, 3 oder 4 gehen</td></tr>
+      <tr data-tlonix-key="desktopSend"><th scope="row"><kbd>Meta</kbd> <kbd>Alt</kbd> <kbd>1…4</kbd></th><td>das Fenster auf diese Arbeitsfläche schicken und hier bleiben</td></tr>
       <tr><th scope="row"><kbd>Meta</kbd> <kbd>Alt</kbd> <kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd></th><td>zum Fenster in dieser Richtung gehen</td></tr>
       <tr><th scope="row"><kbd>Meta</kbd> <kbd>Alt</kbd> <kbd>Shift</kbd> <kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd></th><td>Kacheln: mit diesem Fenster den Platz tauschen</td></tr>
       <tr><th scope="row"><kbd>Meta</kbd> <kbd>Ctrl</kbd> <kbd>Alt</kbd> <kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd></th><td>Kacheln: dieses Fenster breiter, schmaler, höher oder niedriger machen</td></tr>
+    </tbody>
+  </table></div>
+  <p>Am Anfang gibt es vier Arbeitsflächen in einer Reihe. Kommt eine dazu, in den Systemeinstellungen oder durch Virgil, bekommt sie die nächste Zahl. Wo die Zahlen Shift brauchen, wie auf einer französischen Tastatur, halte Shift mit gedrückt.</p>
+  <h3>Bilder und Filme vom Bildschirm</h3>
+  <div class="apps-wrap"><table class="keys">
+    <tbody>
+      <tr><th scope="row"><kbd>Print</kbd></th><td>ein Bild machen: einen Teil umrahmen oder auswählen; „Text extrahieren“ kopiert die Wörter darin</td></tr>
+      <tr><th scope="row"><kbd>Meta</kbd> <kbd>Shift</kbd> <kbd>Print</kbd></th><td>ein Bild des Teils, den du umrahmst</td></tr>
+      <tr><th scope="row"><kbd>Meta</kbd> <kbd>Print</kbd></th><td>ein Bild dieses Fensters</td></tr>
+      <tr><th scope="row"><kbd>Meta</kbd> <kbd>R</kbd></th><td>den Teil filmen, den du umrahmst; dieselben Tasten beenden die Aufnahme</td></tr>
+      <tr><th scope="row"><kbd>Meta</kbd> <kbd>Ctrl</kbd> <kbd>R</kbd></th><td>ein Fenster filmen; dieselben Tasten beenden die Aufnahme</td></tr>
+      <tr><th scope="row"><kbd>Meta</kbd> <kbd>Alt</kbd> <kbd>R</kbd></th><td>den ganzen Bildschirm filmen; dieselben Tasten beenden die Aufnahme</td></tr>
     </tbody>
   </table></div>
   <h3>Der Desktop</h3>
@@ -185,7 +202,7 @@ home.packages = with pkgs; [
       <tr><th scope="row"><kbd>Ctrl</kbd> <kbd>G</kbd></th><td>die Tasten von zellij sperren, sodass ein Programm darin sie alle bekommt</td></tr>
     </tbody>
   </table></div>
-  <p>Text im Terminal auszuwählen, kopiert ihn.</p>
+  <p>Text im Terminal auszuwählen, kopiert ihn. Mit gedrückter Shift-Taste ausgewählt, kopiert ihn <kbd>Ctrl</kbd> <kbd>C</kbd>; ist so nichts ausgewählt, bricht <kbd>Ctrl</kbd> <kbd>C</kbd> wie immer ab, was gerade läuft. <kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>V</kbd> fügt ein.</p>
 </section>
 
 <section id="update" data-index="Aktualisieren" aria-labelledby="update-title">
@@ -373,7 +390,7 @@ nix.extraOptions = "builders-use-substitutes = true";</pre>
     <dt>der Laptop geht verloren oder wird gestohlen</dt><dd>Die Festplatte ist verschlüsselt, und ihre Schlüssel lassen sich anderswo widerrufen; jeder neue Laptop wird aus dem flake zum selben Rechner, mit Geheimnissen und Dateien aus Ende-zu-Ende-verschlüsselten Backups, aufbewahrt, wo du willst. <span class="st st-today">Festplattenverschlüsselung: funktioniert heute</span> <span class="st st-plan">Geheimnisse, Backup, Widerruf: geplant</span></dd>
     <dt>der Laptop ist schwach</dt><dd>Schwere Arbeit geht über Nix Remote Builders an deine grösseren Rechner (<a href="de/manual.html#compute">unten</a>). <span class="st st-plan">geführt: geplant</span></dd>
     <dt>du bist nicht technisch</dt><dd>Drück Meta+Space und frag Virgil in einfachen Worten; die Einstellung ändert sich, während du zuschaust, und Undo stellt sie zurück. Auch eine Systemänderung lässt sich zurücknehmen (deine Dateien und App-Daten gehören nicht dazu). <span class="st st-today">funktioniert heute</span></dd>
-    <dt>du entwickelst Software</dt><dd>Jeder grosse Coding-Agent vorinstalliert; <code>nix develop</code> gibt jedem Projekt seine exakte Toolchain; dein Rechner ist ein Repository, das du diffen, prüfen und teilen kannst. <span class="st st-today">funktioniert heute</span></dd>
+    <dt>du entwickelst Software</dt><dd>Claude Code, Codex oder OpenCode nach einem Ja zu Virgil, dann <code>tlonix code</code> in deinem Projekt; <code>nix develop</code> gibt jedem Projekt seine exakte Toolchain; dein Rechner ist ein Repository, das du diffen, prüfen und teilen kannst. <span class="st st-today">funktioniert heute</span></dd>
     <dt>du baust Roboter</dt><dd>ROS 2 über <a href="https://github.com/lopsided98/nix-ros-overlay">nix-ros-overlay</a>, festgehalten und reproduziert wie der Laptop. ROS 2 zielt zuerst auf Ubuntu (<a href="https://www.ros.org/reps/rep-2000.html">REP 2000</a>). <span class="st st-plan">Profil: geplant</span></dd>
     <dt>du besitzt Bitcoin</dt><dd>Schlüssel verlassen nie einen Rechner, den du kontrollierst, und nichts telefoniert nach Hause. <a href="https://bitcoincore.org/">Bitcoin Core</a> lässt sich heute im flake deklarieren; ein fertiges Profil mit Node und Wallet ist eine <span class="st st-idea">Idee</span>.</dd>
   </dl>

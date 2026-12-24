@@ -823,9 +823,11 @@ in
       plain = eval { };
       rebound = eval { tlonix.keys.terminal = "Meta+Shift+T"; };
       unbound = eval { tlonix.keys.music = null; };
+      ghostty = eval { tlonix.terminal = "ghostty"; };
     in
     assert rebound.tlonix.keys.terminal == "Meta+Shift+T";
     assert unbound.tlonix.keys.music == null;
+    assert plain.tlonix.desktop.settings.kwinrc.Desktops.Number == 4;
     # Tiles are there and off; one line starts with them.
     assert !plain.tlonix.desktop.settings.kwinrc.Plugins.krohnkiteEnabled;
     assert (eval { tlonix.tiles.enable = true; }).tlonix.desktop.settings.kwinrc.Plugins.krohnkiteEnabled;
@@ -847,6 +849,16 @@ in
       grep -q 'data-tlonix-key="settings"' ${plain.tlonix.packages.keys}/share/tlonix/keys-rows.html
       grep -q 'Ctrl+. is not a global shortcut' ${plain.tlonix.packages.keys}/share/tlonix/KEYS.md
       grep -qx 'X-KDE-Shortcuts=Meta+Alt+T' ${plain.tlonix.packages.keys}/share/kglobalaccel/tlonix-tiles.desktop
+      # The terminal over everything is kitty's: with another terminal its key is free.
+      grep -qx 'X-KDE-Shortcuts=Meta+Ctrl+Return' ${plain.tlonix.packages.keys}/share/kglobalaccel/tlonix-drop-down-key.desktop
+      test ! -e ${ghostty.tlonix.packages.keys}/share/kglobalaccel/tlonix-drop-down-key.desktop
+      # The keys that KWin's own script holds are written into it.
+      windows=share/kwin/scripts/tlonix-windows/contents/code/main.js
+      grep -q '"Meta+Ctrl+1…4"' ${plain.tlonix.packages.keys}/$windows
+      grep -q '"Meta+Alt+O"' ${plain.tlonix.packages.keys}/$windows
+      if grep -q '@@' ${plain.tlonix.packages.keys}/$windows; then exit 1; fi
+      # The settings' key is not the screenshot program's second one.
+      grep -qx 'X-KDE-Shortcuts=Print' ${plain.tlonix.packages.screenshots}/share/kglobalaccel/org.kde.spectacle.desktop
       cmp ${plain.tlonix.packages.keys}/share/tlonix/KEYS.md ${../keys/KEYS.md}
       # The manual, in each language, names every key as the list has it.
       python3 ${../keys/manual.py} ${../keys/scheme.json} \
@@ -934,12 +946,18 @@ in
         }).config;
       plain = eval { };
       without = eval { tlonix.shell.comfort = false; };
+      commands = lib.importJSON ../pkgs/shell/commands.json;
     in
     assert plain.tlonix.shell.comfort;
     assert lib.hasInfix "share/tlonix/shell.bash" plain.programs.bash.interactiveShellInit;
     assert plain.programs.direnv.enable;
     assert !without.programs.direnv.enable;
     assert !(lib.hasInfix "tlonix/shell.bash" without.programs.bash.interactiveShellInit);
+    # Every command it answers for is in a package that exists, and exactly
+    # the closed ones are marked so (nix shell would refuse those).
+    assert lib.all (
+      name: (pkgs.${name}.meta.unfree or false) == lib.elem name commands.closed
+    ) (lib.attrValues commands.commands);
     pkgs.runCommand "tlonix-shell-check"
       {
         nativeBuildInputs = [
@@ -954,6 +972,62 @@ in
       '';
 
   login = pkgs.testers.runNixOSTest (import ./login.nix { inherit module; });
+  # The first hour of somebody who builds things (modules/builders.nix).
+  # Evaluated only: no closed program is fetched to prove that it may be.
+  builders =
+    let
+      machine =
+        extra:
+        nixpkgs.lib.nixosSystem {
+          inherit system;
+          modules = [
+            module
+            {
+              tlonix.enable = true;
+              system.stateVersion = "26.11";
+            }
+            extra
+          ];
+        };
+      plain = (machine { }).config;
+      # The names Virgil writes for each closed app (guide/server/system.mjs).
+      names =
+        app: app.closed or [ (lib.getName (machine { nixpkgs.config.allowUnfree = true; }).pkgs.${app.attr}) ];
+      starts = pkg: (builtins.tryEval pkg.drvPath).success;
+      apps = lib.filter (a: a ? attr && !a.openSource) (lib.importJSON ../../guide/apps.json).apps;
+      # His file after one yes, to nixpkgs' own example of a closed program
+      # (hello-unfree, which calls itself example-unfree-package).
+      one = machine { tlonix.guide.systemSettings = ./fixtures/tlonix-closed.json; };
+      rules = lib.findFirst (p: (p.name or "") == "tlonix-serial-rules") null plain.services.udev.packages;
+    in
+    # One yes, one program: the one agreed to is allowed, any other is not.
+    assert starts one.pkgs.hello-unfree;
+    assert !(starts one.pkgs.obsidian);
+    assert !(starts (machine { }).pkgs.hello-unfree);
+    assert lib.elem "example-unfree-package" (map lib.getName one.config.environment.systemPackages);
+    assert lib.all (
+      app: starts (machine { nixpkgs.config.allowUnfreePackages = names app; }).pkgs.${app.attr} || throw "${app.name}: apps.json does not name every closed package in it"
+    ) apps;
+    # A person's own rule keeps working beside it.
+    assert starts
+      (machine {
+        tlonix.guide.systemSettings = ./fixtures/tlonix-closed.json;
+        nixpkgs.config.allowUnfreePredicate = p: lib.getName p == "obsidian";
+      }).pkgs.obsidian;
+    assert plain.hardware.bluetooth.enable;
+    assert !(machine { hardware.bluetooth.enable = false; }).config.hardware.bluetooth.enable;
+    assert plain.programs.nix-ld.enable && plain.programs.appimage.binfmt;
+    assert plain.programs.git.enable && plain.programs.ssh.startAgent;
+    # Another keeper of keys is left alone.
+    assert !(machine { programs.gnupg.agent = { enable = true; enableSSHSupport = true; }; }).config.programs.ssh.startAgent;
+    assert lib.any (p: lib.getName p == "carlito") plain.fonts.packages;
+    assert rules != null;
+    pkgs.runCommand "tlonix-builders-check" { } ''
+      grep -q 'TAG+="uaccess"' ${rules}/lib/udev/rules.d/70-tlonix-serial.rules
+      grep -q '^AddKeysToAgent yes\|^  AddKeysToAgent yes' ${pkgs.writeText "ssh_config" plain.environment.etc."ssh/ssh_config".text}
+      touch $out
+    '';
+
   weight = pkgs.testers.runNixOSTest (import ./weight.nix { inherit module; });
   becomes = pkgs.testers.runNixOSTest (import ./becomes.nix { inherit nixpkgs self packages; });
 }
