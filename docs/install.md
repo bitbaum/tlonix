@@ -273,6 +273,10 @@ All of these are optional, and each has a commented line in `flake.nix`.
   machine (Ollama with `tlonix.ai.local.model`), for Virgil's wishes in your
   own words. It is off by default. Switching it on downloads the model,
   about a gigabyte, once.
+- `tlonix.loki.enable = true;` lets you put this computer on your
+  [Loki](https://loki.orangecat.ch) account: run `tlonix-loki sign-in` once
+  and paste the key Loki shows you. Work you send to this computer then runs
+  here, as you, while you are logged in. `tlonix-loki sign-out` takes it off.
 - `tlonix.guide.enable = false;` removes Virgil.
 - `tlonix.guide.voice.enable = true;` puts a speech model (148 MB) into the
   system itself, for a machine that must hear without ever downloading
@@ -477,6 +481,12 @@ systemd-boot). When updates stop going on, a notice says so once, and
 `tlonix status` says why. Switch them off with
 `tlonix.updates.enable = false;`; `journalctl -u tlonix-update` shows what
 it did.
+
+**Loki, if you switched it on and signed in.** Loki's agent asks
+`loki.orangecat.ch` for work every few seconds and reports the computer's
+name and size, its graphics cards, its programs and AI tools, the AI sessions
+open on it and the state of its projects. Switch it off with
+`tlonix-loki sign-out`.
 
 This is a statement about Tlonix's own code: the module, the wallpaper, the
 clock, the program that switches the colours, and the installer. It is not a statement

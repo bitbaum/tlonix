@@ -1571,7 +1571,7 @@
    "id": "loki",
    "name": "Loki",
    "category": "bitbaum",
-   "summary": "Say what you want built; AI agents build the site or app, put it online and keep improving it",
+   "summary": "Say what you want built; AI agents build the site or app, put it online and keep improving it. This computer can do that work too: tlonix.loki.enable, then tlonix-loki sign-in",
    "maker": "bitbaum, who make Tlonix",
    "openSource": false,
    "home": "https://loki.orangecat.ch",

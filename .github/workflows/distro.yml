@@ -91,6 +91,10 @@ jobs:
         if: matrix.system == 'x86_64-linux'
         run: nix build .#checks.x86_64-linux.cli .#checks.x86_64-linux.projects .#checks.x86_64-linux.shell .#checks.x86_64-linux.builders .#checks.x86_64-linux.machine .#checks.x86_64-linux.updater .#checks.x86_64-linux.agents .#checks.x86_64-linux.crash-card -L --print-out-paths | xargs cat
 
+      - name: Check that a computer joins Loki, and what it sends
+        if: matrix.system == 'x86_64-linux'
+        run: nix build .#checks.x86_64-linux.loki -L --print-out-paths | xargs cat
+
       - name: Check the installer, the sun, the options, the ledger and the drawing
         run: |
           set -euo pipefail
