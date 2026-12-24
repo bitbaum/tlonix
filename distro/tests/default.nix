@@ -1158,8 +1158,8 @@ in
         ) plain.systemd.user.timers
       )
     );
-    assert plain.environment.etc."tlonix/cli.conf".text == "flake=/etc/nixos\nconfiguration=tlonix\n";
-    assert moved.environment.etc."tlonix/cli.conf".text == "flake=/home/alice/nixos-config\nconfiguration=mine\n";
+    assert lib.hasPrefix "flake=/etc/nixos\nconfiguration=tlonix\nweb_window=/nix/store/" plain.environment.etc."tlonix/cli.conf".text;
+    assert lib.hasPrefix "flake=/home/alice/nixos-config\nconfiguration=mine\n" moved.environment.etc."tlonix/cli.conf".text;
     pkgs.runCommand "tlonix-cli-check"
       {
         nativeBuildInputs = [
