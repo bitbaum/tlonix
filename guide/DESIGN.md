@@ -106,6 +106,17 @@ first what is still being tried in the window, then the newer of the last act
 and the last kept change. Screen settings keep their own timed question. A
 question changes nothing.
 
+The line (`server/line.mjs`, `server/listen.mjs`, `shell/line.py`) is how he
+is spoken to without a window. It is a program of its own, without a web
+engine, that only draws what the service tells it. The microphone is open from
+the press to the release, or, tapped, until the talking stops, and never longer
+than a minute; the sound stays in memory. Its surface takes no click and no
+key. While the key is held, one invisible pixel has the keyboard, or its
+repeats would be typed into the program in front; not over a full screen. With
+his window open, or without a speech model, the window listens as before. Not
+there yet: acting while the person is still speaking, writing on the line, and
+turning down other sound meanwhile.
+
 ### 4.4 Knowing the machine
 
 `system_status` returns, from fixed commands with fixed arguments: the running

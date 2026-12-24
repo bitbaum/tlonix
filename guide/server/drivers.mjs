@@ -150,15 +150,13 @@ const fonts = {
     return Number.isFinite(size) ? size : s.default;
   },
   async snapshot() {
-    const out = [];
-    for (const k of FONT_KEYS) out.push({ ...k, raw: await kread("kdeglobals", k.group, k.key) });
-    return out;
+    return Promise.all(FONT_KEYS.map(async (k) => ({ ...k, raw: await kread("kdeglobals", k.group, k.key) })));
   },
   async apply(s, v) {
-    const raw = await kread("kdeglobals", "General", "font");
-    const family = (raw && raw.split(",")[0]) || s.params.family;
-    for (const k of FONT_KEYS) {
-      const cur = await kread("kdeglobals", k.group, k.key);
+    const now = await this.snapshot();
+    const family = now[0].raw?.split(",")[0] || s.params.family;
+    // Written one after the other: each writes the whole file anew.
+    for (const { raw: cur, ...k } of now) {
       const weight = cur ? cur.split(",")[4] || k.weight : k.weight;
       const fam = cur ? cur.split(",")[0] : family;
       await kwrite("kdeglobals", k.group, k.key, fontSpec(fam, Math.max(6, Math.round(v * k.ratio)), weight));

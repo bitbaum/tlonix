@@ -31,8 +31,33 @@ async function me() {
   return bus.name;
 }
 
+/**
+ * KWin numbers a script by how many there are, so a new one can get the number
+ * of one that is just leaving, and is then nowhere to be found. So: one at a
+ * time, each gone before the next, and asked again if it still happened (a
+ * script that was not found has not run).
+ */
+let turn = Promise.resolve();
+async function started(file, name) {
+  for (let tries = 0; ; tries++) {
+    const [n] = await call(...S, "loadScript", "ss", [file, name]);
+    try {
+      return await call("org.kde.KWin", `/Scripting/Script${n}`, "org.kde.kwin.Script", "run");
+    } catch (e) {
+      if (tries === 4 || !/No such object/i.test(e.message)) throw new Error("the desktop did not answer", { cause: e });
+      await call(...S, "unloadScript", "s", [name]).catch(() => {});
+      await new Promise((r) => setTimeout(r, 40 * (tries + 1)));
+    }
+  }
+}
+export function askKwin(...what) {
+  const mine = turn.then(() => askNow(...what));
+  turn = mine.catch(() => {});
+  return mine;
+}
+
 /** Run `body` (a function body in KWin's script language) and get what it returns. */
-export async function askKwin(body, args = {}, { dir = process.env.XDG_RUNTIME_DIR || tmpdir(), patience = 2000 } = {}) {
+async function askNow(body, args = {}, { dir = process.env.XDG_RUNTIME_DIR || tmpdir(), patience = 2000 } = {}) {
   const id = randomBytes(6).toString("hex");
   const name = `tlonix-ask-${id}`;
   const file = join(dir, `${name}.js`);
@@ -44,18 +69,17 @@ callDBus(${JSON.stringify(to)}, ${JSON.stringify(PATH)}, ${JSON.stringify(IFACE)
   try {
     const answer = new Promise((resolve, reject) => {
       waiting.set(id, resolve);
-      timer = setTimeout(() => reject(new Error("KWin did not answer")), patience);
+      timer = setTimeout(() => reject(new Error("the desktop did not answer")), patience);
     });
     answer.catch(() => {});
-    const [n] = await call(...S, "loadScript", "ss", [file, name]);
-    await call("org.kde.KWin", `/Scripting/Script${n}`, "org.kde.kwin.Script", "run");
+    await started(file, name);
     const r = JSON.parse(await answer);
     if (r.error) throw new Error(r.error);
     return r.ok ?? null;
   } finally {
     clearTimeout(timer);
     waiting.delete(id);
-    call(...S, "unloadScript", "s", [name]).catch(() => {});
+    await call(...S, "unloadScript", "s", [name]).catch(() => {});
     rm(file, { force: true }).catch(() => {});
   }
 }
@@ -86,7 +110,7 @@ const FRONT = `
     var w = all[i];
     if (!w.normalWindow || w.minimized || String(w.desktopFileName) === "tlonix-guide") continue;
     if (!w.onAllDesktops && w.desktops.indexOf(workspace.currentDesktop) < 0) continue;
-    return { id: String(w.internalId), title: String(w.caption), app: String(w.desktopFileName || w.resourceClass) };
+    return { id: String(w.internalId), title: String(w.caption), app: String(w.desktopFileName || w.resourceClass), full: w.fullScreen };
   }
   return null;
 `;

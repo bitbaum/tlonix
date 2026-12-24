@@ -49,6 +49,8 @@ import { createInterface } from "node:readline";
 import { fileURLToPath } from "node:url";
 import dbusPkg from "dbus-next";
 import { loadCatalogue, publicView, say } from "./catalogue.mjs";
+import { Line, linePicture } from "./line.mjs";
+import { frontWindow } from "./kwin.mjs";
 import { asVirgil, call, hearSignal, sessionBus } from "./dbus.mjs";
 import { heldBySystem, HoldOrTap, keysNow, openKey, ours } from "./keys.mjs";
 import { makeServer, multipartPart, readBody, readJson, sse } from "./http.mjs";
@@ -364,7 +366,35 @@ async function serve() {
     tapped = true;
     events.emit("tapped", {});
   }
-  const speakKey = new HoldOrTap({ press: () => void listen(true).catch((e) => log(e.message)), release: () => events.emit("released", {}), tap });
+  // Spoken to with no window of his open, Virgil needs none: the words stand on
+  // the screen (line.mjs). With his window open, or without ears yet, the
+  // window listens, or shows how he can come to hear.
+  const picture = env.TLONIX_GUIDE_LINE ? linePicture(env.TLONIX_GUIDE_LINE, { cancel: () => line.cancel(), log }) : null;
+  const line =
+    picture &&
+    new Line({
+      draw: picture.draw,
+      front: frontWindow,
+      warm: () => speech.warm(),
+      hear: (sound) => speech.hear(sound),
+      take: (words, { front }) => takeIn(words, { how: "spoken", front }),
+      hand: async (words) => {
+        said = words;
+        await toggle(true);
+        events.emit("said", {});
+      },
+      log,
+    });
+  let onLine = false; // where the press went, so that letting go goes there too
+  const speakKey = new HoldOrTap({
+    press: () => {
+      onLine = Boolean(line && (line.rec || (speech.now && !visible)));
+      if (onLine) line.press();
+      else void listen(true).catch((e) => log(e.message));
+    },
+    release: () => (onLine ? line.release() : events.emit("released", {})),
+    tap: () => (onLine ? line.tap() : tap()),
+  });
 
   const held = heldBySystem(env);
 
@@ -557,6 +587,23 @@ async function serve() {
   let turnBusy = false;
   let namesStay = false; // this turn is a question from a page: names stay here
   const dropped = new Set(); // conversations removed while they were being answered
+  /** Something said or typed, wherever it was: what is plain is done; the rest is told. */
+  async function takeIn(text, { how, chat, front } = {}) {
+    await ready;
+    const t0 = Date.now();
+    const r = await takes.take(text, { take: randomBytes(4).toString("hex"), how: how === "spoken" ? "spoken" : "typed", front });
+    // Nobody here to answer: the place the words are about is better than nothing.
+    if (provider.name === "none" && r.rest && !r.text) {
+      const hits = match(catalogue.settings, text, { limit: 3 });
+      if (confident(hits)) return { ...r, page: { page: "settings", setting: hits[0].setting.id }, rest: "" };
+    }
+    if (r.text) {
+      log(`done in ${Date.now() - t0} ms${r.rest ? ", the rest is for a model" : ""}`);
+      heard.since.push({ role: "user", content: text }, { role: "assistant", content: r.text });
+      await remember(chat, text, r.text);
+    }
+    return r;
+  }
   /** Two lines into a conversation: what was said, and the answer. */
   const remember = async (chat, wish, answer, attachments = []) => {
     if (!chat || !answer || dropped.delete(chat)) return;
@@ -707,20 +754,7 @@ async function serve() {
     "POST /api/take": async (req) => {
       const { text, how, chat } = await readJson(req);
       if (typeof text !== "string" || !text.trim() || text.length > 2000) return { error: "say something (up to 2000 characters)" };
-      await ready;
-      const t0 = Date.now();
-      const r = await takes.take(text, { take: randomBytes(4).toString("hex"), how: how === "spoken" ? "spoken" : "typed" });
-      // Nobody here to answer: the place the words are about is better than nothing.
-      if (provider.name === "none" && r.rest && !r.text) {
-        const hits = match(catalogue.settings, text, { limit: 3 });
-        if (confident(hits)) return { ...r, page: { page: "settings", setting: hits[0].setting.id }, rest: "" };
-      }
-      if (r.text) {
-        log(`done in ${Date.now() - t0} ms${r.rest ? ", the rest is for a model" : ""}`);
-        heard.since.push({ role: "user", content: text }, { role: "assistant", content: r.text });
-        await remember(chat, text, r.text);
-      }
-      return r;
+      return takeIn(text, { how, chat });
     },
     // The button under what was just done, and the word "undo".
     "POST /api/take/undo": async () => {
@@ -1001,6 +1035,7 @@ async function serve() {
   }
   // The window waits, hidden, so the first Meta+Space is as quick as the rest.
   startShell();
+  picture?.start();
 
   // Our own apps are in the menu of every Tlonix, until the person takes one out.
   if (env.TLONIX_GUIDE_STANDARD_APPS === "1") {
@@ -1034,6 +1069,8 @@ async function serve() {
     provider.stop();
     await provider.close?.();
     shell?.kill();
+    line?.cancel();
+    picture?.stop();
     await call("org.kde.KWin", "/Scripting", "org.kde.kwin.Scripting", "unloadScript", "s", ["tlonix-guide"]).catch(() => {});
     await rm(SOCKET, { force: true });
     await rm(TOKEN_FILE, { force: true });

@@ -287,7 +287,9 @@ All of these are optional, and each has a commented line in `flake.nix`.
 Press **Meta+Space** (the Windows key and the space bar) on the Tlonix
 desktop. A small window opens. Hold **Meta+Alt+Space** and
 talk; let go, and he does what you said (or tap it and talk: he notices when
-you stop). **Meta+K** shows every key; the list is in
+you stop). No window opens for that: your words stand on the screen, white
+while they are only heard, gold once it is done. Esc throws them away. What
+needs a model, or a page, opens his window. **Meta+K** shows every key; the list is in
 [`distro/keys/KEYS.md`](../distro/keys/KEYS.md). Type or say what you want ("darker, and a timer for twenty minutes"): it is
 done and kept at once, and he answers with what is now so. "Undo" takes back
 the newest thing, then the one before. Or touch one of the settings the

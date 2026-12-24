@@ -84,11 +84,23 @@ let
       qt6.qtbase
       qt6.qtwayland
       qt6.qtwebengine
+      qt6.qtdeclarative
+      kdePackages.layer-shell-qt
     ];
     installPhase = ''
       install -Dm644 ${../shell/guide-shell.py} $out/share/tlonix-guide/guide-shell.py
       makeWrapper ${python}/bin/python3 $out/bin/tlonix-guide-shell \
         --add-flags "-I $out/share/tlonix-guide/guide-shell.py"
+      install -Dm644 ${../shell/line.py} $out/share/tlonix-guide/line.py
+      install -Dm644 ${../shell/Line.qml} $out/share/tlonix-guide/Line.qml
+      makeWrapper ${python}/bin/python3 $out/bin/tlonix-guide-line \
+        --set-default TLONIX_LINE_FONTS ${cormorant}/share/fonts/opentype \
+        --add-flags "-I $out/share/tlonix-guide/line.py"
+    '';
+    # The line's picture finds every part it draws with.
+    doInstallCheck = true;
+    installCheckPhase = ''
+      echo '{}' | HOME=$TMPDIR QT_QPA_PLATFORM=offscreen $out/bin/tlonix-guide-line
     '';
     meta.mainProgram = "tlonix-guide-shell";
   };
@@ -129,6 +141,7 @@ buildNpmPackage {
   postPatch = "cp ${../../distro/keys/scheme.json} keys.json";
 
   npmBuildScript = "build";
+  postBuild = "npx esbuild shared/pause.mjs --bundle --format=esm --platform=node --outfile=shared/pause.mjs --allow-overwrite";
   # dbus-next's optional usocket is a node-gyp build whose config keeps the
   # whole npm cache (276 MiB) alive; the session bus works over Node's own
   # sockets without it.
@@ -138,6 +151,7 @@ buildNpmPackage {
     makeWrapper ${lib.getExe nodejs} $out/bin/tlonix-guide \
       --add-flags $out/lib/node_modules/tlonix-guide/server/main.mjs \
       --set-default TLONIX_GUIDE_SHELL ${lib.getExe shell} \
+      --set-default TLONIX_GUIDE_LINE ${shell}/bin/tlonix-guide-line \
       --set-default TLONIX_GUIDE_SPEECH_ENGINE ${speechEngine} \
       --set-default TLONIX_GUIDE_THINK_ENGINE ${thinkEngine} \
       --set-default TLONIX_GUIDE_UI $out/lib/node_modules/tlonix-guide/dist \

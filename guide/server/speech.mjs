@@ -350,7 +350,7 @@ export class Speech {
     const apiKey = await this.keys.read(vendor, "speech");
     if (!apiKey) throw fail("The key for online speech is gone from the keyring. Enter it again.", 503);
     const { chain, env } = byokChain({ vendor, apiKey, model: this.models.online.find((o) => o.vendor === vendor).model });
-    const r = await this.cloud({ audio: new Blob([audio]), filename: "speech.webm", language: this.language, chain, env, timeoutMs: 15_000 });
+    const r = await this.cloud({ audio: new Blob([audio]), filename: Buffer.from(audio.subarray(0, 4)).toString() === "RIFF" ? "speech.wav" : "speech.webm", language: this.language, chain, env, timeoutMs: 15_000 });
     return r.text.trim();
   }
 

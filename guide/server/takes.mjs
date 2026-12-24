@@ -184,12 +184,12 @@ export class Takes {
    * Words of one take. Answers { text, changed, undo, page, get, print, rest }:
    * text is the line to show, "" when nothing was done; rest is for a model.
    */
-  async take(words, { take, how, ended = true } = {}) {
+  async take(words, { take, how, ended = true, front } = {}) {
     // "Open Blender", installed a minute ago.
     if (ended && /\b(open|start|launch|öffne|starte|ouvre|lance|abre|abrir|inicia)\b/i.test(words)) await this.look();
-    const r = await this.reader.take(words, { take, how, ended });
+    const r = await this.reader.take(words, { take, how, ended, front });
     const all = [r];
-    if (ended && r.later.length) all.push(await this.reader.release(r.later, { take, how }));
+    if (ended && r.later.length) all.push(await this.reader.release(r.later, { take, how, front }));
     const lines = [];
     for (const x of all) {
       for (const u of x.undone) lines.push(...(await this.undone(u)));
@@ -202,6 +202,8 @@ export class Takes {
     const sets = acts.flatMap((a) => a.parts).filter((p) => p.hand === "set" && ["done", "same"].includes(p.state));
     return {
       text: lines.join(" "),
+      // Whether anything is now as it was wished; a line that only explains is not that.
+      done: acts.some((a) => a.parts.some((p) => p.state === "done" || p.state === "same")) || all.some((x) => x.undone.some((u) => u.text || (u.act && u.act.parts.some((p) => p.state === "back")))),
       changed: sets.map((p) => p.do.id),
       undo: acts.some((a) => a.parts.some((p) => p.state === "done" && p.back === "now")),
       tried: tries.length > 0,

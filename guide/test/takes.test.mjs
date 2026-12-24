@@ -33,14 +33,16 @@ test("said is done, kept, told, listed, and taken back also after a restart", as
   const s = await stand(t);
   const r = await s.takes.take("text size 14 and timer for twenty minutes");
   assert.equal(r.text, "Text size 10 pt → 14 pt. 20 minutes, from now.");
-  assert.deepEqual([r.changed, r.undo, r.rest], [["textSize"], true, ""]);
+  assert.deepEqual([r.done, r.changed, r.undo, r.rest], [true, ["textSize"], true, ""]);
   assert.deepEqual(await s.settings(), { textSize: 14 });
   assert.match((await s.state.recent())[0].text, /^Text size 10 pt → 14 pt/);
   const again = await s.make();
   assert.equal((await again.take("undo")).text, "Taken back: the timer for 20 minutes.");
-  assert.equal((await again.take("undo")).text, "Back as it was: Text size 10 pt.");
+  const back = await again.take("undo");
+  assert.deepEqual([back.text, back.done], ["Back as it was: Text size 10 pt.", true]);
   assert.deepEqual(await s.settings(), {});
-  assert.equal((await again.take("undo")).text, "There is nothing to undo.");
+  const none = await again.take("undo");
+  assert.deepEqual([none.text, none.done], ["There is nothing to undo.", false]);
   assert.equal(s.is.textSize, 10);
 });
 
