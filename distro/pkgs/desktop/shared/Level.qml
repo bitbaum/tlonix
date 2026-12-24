@@ -20,9 +20,11 @@ Rectangle {
     readonly property color light: amount > 100 ? brand.warn : brand.accent
 
     Brand { id: brand }
-    implicitWidth: showingProgress ? 340 : Math.max(200, Math.min(560, words.implicitWidth + (sign.visible ? 88 : 56)))
-    implicitHeight: Math.max(56, column.implicitHeight + 26)
-    radius: Math.min(28, height / 2)
+    // Never wider than the screen it is on leaves room for.
+    readonly property real room: Screen.width > 0 ? Screen.width - 48 : 560
+    implicitWidth: Math.min(room, showingProgress ? brand.px(340) : Math.max(200, Math.min(brand.px(560), words.implicitWidth + column.anchors.leftMargin + column.anchors.rightMargin + 2)))
+    implicitHeight: Math.max(brand.px(56), column.implicitHeight + brand.px(26))
+    radius: Math.min(brand.px(28), height / 2)
     color: brand.glass
     border.width: 1
     border.color: brand.line
@@ -32,10 +34,10 @@ Rectangle {
 
     Kirigami.Icon {
         id: sign
-        x: 22
+        x: brand.px(22)
         anchors.verticalCenter: parent.verticalCenter
-        width: 22
-        height: 22
+        width: brand.px(22)
+        height: width
         visible: valid && level.icon.length > 0
         source: level.icon.length === 0 ? "" : level.icon.endsWith("-symbolic") ? level.icon : level.icon + "-symbolic"
         fallback: level.icon
@@ -48,8 +50,8 @@ Rectangle {
         anchors.verticalCenter: parent.verticalCenter
         anchors.left: parent.left
         anchors.right: parent.right
-        anchors.leftMargin: sign.visible ? 60 : 28
-        anchors.rightMargin: 26
+        anchors.leftMargin: brand.px(sign.visible ? 60 : 28)
+        anchors.rightMargin: brand.px(26)
         spacing: 4
 
         Text {
@@ -60,11 +62,11 @@ Rectangle {
             elide: Text.ElideRight
             color: brand.inkSoft
             font.family: brand.sans
-            font.pixelSize: 12
+            font.pixelSize: brand.px(12)
         }
         Item {
             width: parent.width
-            height: 28
+            height: brand.px(28)
             visible: level.showingProgress
             Item {
                 id: line
@@ -90,8 +92,8 @@ Rectangle {
                 Moon {
                     id: moon
                     anchors.verticalCenter: parent.verticalCenter
-                    width: 18
-                    height: 18
+                    width: brand.px(18)
+                    height: width
                     x: (line.width - width) * line.part
                     lit: Math.min(1, level.amount / Math.min(100, level.osdMaxValue))
                     light: level.light
@@ -102,12 +104,12 @@ Rectangle {
                 id: number
                 anchors.right: parent.right
                 anchors.verticalCenter: parent.verticalCenter
-                width: 44
+                width: brand.px(44)
                 horizontalAlignment: Text.AlignRight
                 text: Math.round(level.amount)
                 color: level.amount > 100 ? brand.warn : brand.ink
                 font.family: brand.serif
-                font.pixelSize: 26
+                font.pixelSize: brand.px(26)
                 font.features: ({ "lnum": 1, "tnum": 1 })
             }
         }
@@ -121,7 +123,7 @@ Rectangle {
             horizontalAlignment: sign.visible ? Text.AlignLeft : Text.AlignHCenter
             color: brand.ink
             font.family: brand.serif
-            font.pixelSize: 21
+            font.pixelSize: brand.px(21)
         }
     }
 }

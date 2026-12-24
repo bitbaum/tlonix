@@ -16,6 +16,7 @@ import QtQuick
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
 import org.kde.plasma.private.keyboardindicator as KeyboardIndicator
+import org.kde.plasma.workspace.keyboardlayout as Keyboards
 
 Item {
     id: root
@@ -50,7 +51,9 @@ Item {
         } else {
             root.notification = root.notification + "\n" + text;
         }
-        lockScreenRoot.uiVisible = true;
+        // (Every screen has this picture of its own; the way in opens on the
+        // one somebody is at, not on all of them.)
+        if (Window.active || Application.screens.length < 2) lockScreenRoot.uiVisible = true;
         notificationClearTimer.restart();
     }
 
@@ -193,13 +196,19 @@ Item {
             console.info("Tlonix idle screen: on to the next World");
         }
     }
-    // Where Plasma puts the volume and the light while the screen is locked.
+    // What stands at the edges keeps this far from them.
+    readonly property real side: Math.max(brand.finger, width * 0.07)
+    readonly property real foot: Math.max(48, height * 0.1)
+
+    // Where Plasma puts the volume and the light while the screen is locked:
+    // below, in the middle; on a screen so narrow that it would lie over the
+    // field, above.
     Level {
         objectName: "onScreenDisplay"
         z: 10
+        readonly property bool beside: (root.width - width) / 2 >= root.side + slot.width + 24
         anchors.horizontalCenter: parent.horizontalCenter
-        anchors.bottom: parent.bottom
-        anchors.bottomMargin: Math.max(48, root.height * 0.1)
+        y: beside && !root.tapping ? root.height - root.foot - height : root.foot
         width: implicitWidth
         height: implicitHeight
         opacity: 0
@@ -215,6 +224,8 @@ Item {
         key: Qt.Key_CapsLock
     }
     readonly property bool calm: Kirigami.Units.longDuration <= 1
+    // The keys to tap are up, over the lower half: the words move above it.
+    readonly property bool tapping: Keyboards.KWinVirtualKeyboard.visible
 
     // Where no sky is drawn behind, the night's ground.
     Rectangle {
@@ -247,6 +258,7 @@ Item {
 
         onPressed: {
             uiVisible = true;
+            if (root.tapping) Keyboards.KWinVirtualKeyboard.active = false;
             passwordInput.take();
         }
         onPositionChanged: {
@@ -263,6 +275,7 @@ Item {
                 if (root.auth) root.auth.startAuthenticating();
             } else {
                 idleTimer.stop();
+                if (root.tapping) Keyboards.KWinVirtualKeyboard.active = false;
                 root.asked = false;
                 if (root.auth) root.auth.stopAuthenticating();
             }
@@ -306,9 +319,14 @@ Item {
         id: corner
         anchors.left: parent.left
         anchors.bottom: parent.bottom
-        anchors.leftMargin: Math.max(40, root.width * 0.07)
-        anchors.bottomMargin: Math.max(48, root.height * 0.1)
+        anchors.leftMargin: root.side
+        anchors.bottomMargin: low
+        Behavior on anchors.bottomMargin { NumberAnimation { duration: root.calm ? 0 : 260; easing.type: Easing.OutCubic } }
         spacing: 0
+        readonly property real low: root.tapping ? root.height * 0.5 : root.foot
+        // What is left above the way in. The hour steps aside only where it
+        // has no room: a low screen, large letters, the keys to tap.
+        readonly property real above: root.height - low - slot.height - brand.px(26) - (more.visible && !more.beside ? more.y + more.height : 12)
         // A few points to one side or the other each minute, so that the hour
         // is not burnt into a screen it is shown on for long.
         readonly property int minute: root.now.getHours() * 60 + root.now.getMinutes()
@@ -319,25 +337,31 @@ Item {
             Behavior on y { NumberAnimation { duration: root.calm ? 0 : 1500; easing.type: Easing.InOutQuad } }
         }
 
-        Face { unit: root.height }
+        Face {
+            unit: root.height
+            wide: root.width
+            visible: tall <= corner.above
+        }
 
-        Item { width: 1; height: 26 }
+        Item { width: 1; height: brand.px(26) }
 
         // One place, two states: the name of where one is looking, or the way in.
         Item {
             id: slot
-            width: 380
-            height: 96
+            width: Math.min(brand.px(380), root.width - root.side * 2)
+            height: Math.max(brand.px(96), unlockColumn.implicitHeight)
 
             Text {
                 anchors.left: parent.left
+                anchors.right: parent.right
                 anchors.top: parent.top
-                anchors.topMargin: 14
+                anchors.topMargin: brand.px(14)
+                elide: Text.ElideRight
                 text: root.hasWallpaper && wallpaper.placeName ? String(wallpaper.placeName) : ""
                 textFormat: Text.PlainText
                 color: brand.inkFaint
                 font.family: brand.serif
-                font.pixelSize: 19
+                font.pixelSize: Math.round(Math.max(brand.px(19), Math.min(root.height, root.width) * 0.018))
                 opacity: lockScreenRoot.uiVisible ? 0 : 1
                 Behavior on opacity { NumberAnimation { duration: root.calm ? 0 : 260 } }
             }
@@ -360,7 +384,7 @@ Item {
 
                 Field {
                     id: passwordInput
-                    width: Math.min(360, root.width - corner.anchors.leftMargin * 2)
+                    width: Math.min(implicitWidth, slot.width)
                     placeholder: root.userName.length > 0 ? root.userName + "’s password" : "Password"
                     busy: root.busy
                     onTextChanged: {
@@ -385,9 +409,43 @@ Item {
                     text: root.notification.length > 0 ? root.notification : capsLock.locked ? "Caps Lock is on." : ""
                     color: brand.warn
                     font.family: brand.sans
-                    font.pixelSize: 13
-                    leftPadding: 20
+                    font.pixelSize: brand.px(13)
+                    leftPadding: brand.px(20)
                 }
+            }
+        }
+    }
+
+    // Which keyboard the password is typed on, for somebody who has two; and
+    // keys to tap, where the computer has them (a finger on the field brings
+    // them up by itself, one on the sky sends them away). Said quietly at the
+    // lower right, with the field; above where the screen is narrow.
+    Row {
+        id: more
+        readonly property bool beside: root.side * 2 + slot.width + width <= root.width
+        anchors.right: parent.right
+        anchors.rightMargin: root.side - language.reach
+        y: beside ? root.height - root.foot - height + language.drop : Math.max(4, root.foot / 2 - language.drop)
+        opacity: lockScreenRoot.uiVisible && !root.tapping ? 1 : 0
+        visible: opacity > 0.01
+        Behavior on opacity { NumberAnimation { duration: root.calm ? 0 : 260 } }
+
+        Keyboards.KeyboardLayout { id: layouts }
+        Quiet {
+            visible: Keyboards.KWinVirtualKeyboard.available
+            text: "Keys to tap"
+            onClicked: {
+                passwordInput.take();
+                Keyboards.KWinVirtualKeyboard.forceActivate();
+            }
+        }
+        Quiet {
+            id: language
+            visible: layouts.layoutsList.length > 1
+            text: visible ? layouts.layoutsList[layouts.layout].longName : ""
+            onClicked: {
+                layouts.switchToNextLayout();
+                passwordInput.take();
             }
         }
     }
