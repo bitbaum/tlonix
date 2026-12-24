@@ -59,3 +59,12 @@ export async function transcribe(audio: Blob, locale?: string): Promise<string> 
   const r = await api<{ text: string }>("/api/transcribe", form);
   return r.text;
 }
+
+/** How long ago, in words. */
+export function ago(t: number) {
+  const s = (Date.now() - t) / 1000;
+  if (s < 60) return "just now";
+  if (s < 3600) return `${Math.round(s / 60)} min ago`;
+  if (s < 86400) return `${Math.round(s / 3600)} h ago`;
+  return new Date(t).toLocaleDateString();
+}

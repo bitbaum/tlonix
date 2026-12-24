@@ -48,6 +48,22 @@ export type Proposal = {
 export type Recent = { commit: string; at: number; text: string; undoable: boolean };
 /** Settings that belong together, and their page (or pages) of System Settings. */
 export type Place = { id: string; name: string; screen?: string; settings: string[]; screens?: Record<string, string> };
+/** A page of Virgil's window that stands behind an area of Settings. */
+export type AreaPage = "worlds" | "desktop" | "keys" | "apps" | "models" | "speech" | "setup" | "recent";
+/** One of the eight doors of Settings (catalogue.json): `says` are the settings whose values it shows. */
+export type Area = { id: string; name: string; about: string; places: string[]; pages: AreaPage[]; says: string[] };
+/** A page of KDE's System Settings on this computer (server/pages.mjs). */
+export type SystemPage = { id: string; name: string; about: string; words: string[] };
+/** This computer in a few facts (server/computer.mjs). */
+export type Computer = {
+  memory: { total: number; free: number };
+  disk: { total: number; free: number } | null;
+  battery: { percent: number | null; status: string | null } | null;
+  version: string | null;
+  failed: number;
+  versions: number;
+  struggles: { kind: "stopped" | "slow"; at: number; cause: string; busiest: string[] }[] | null;
+};
 export type Group = { id: string; name: string };
 
 /** Something Virgil noticed and offers to look into: one line, and the words it would act on. */

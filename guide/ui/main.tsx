@@ -14,7 +14,7 @@ import "./styles.css";
 import { confident, direction, match, normalise, typedNumber } from "../shared/match.mjs";
 import { confidentMood, LEVEL_STEP, matchMoods } from "../shared/moods.mjs";
 import { getWish, haltWish, makeWish, openWish, playWish, printWish, undoWish } from "../shared/play.mjs";
-import { api, stream, transcribe } from "./api";
+import { ago, api, stream, transcribe } from "./api";
 import { Desks } from "./desks";
 import { AppRow, Apps } from "./apps";
 import { Keys } from "./keys";
@@ -24,8 +24,9 @@ import { Speech } from "./speech";
 import { Control, fmt } from "./controls";
 import { NowPlaying } from "./playing";
 import { PlaceView } from "./place";
-import { pageName, Pages, Rail, RailButton, type Page } from "./rail";
-import type { Models, Playing, Place, App, Card, CardItem, Mood, Offer, Option, Proposal, Recent, Setting, SpeechView, ThinkView, Value } from "./types";
+import { BEHIND, findPages, Privacy, SettingsArea, SettingsHome, SystemPages, ThisComputer, type Asked } from "./settings";
+import { Pages, Rail, RailButton, type Page } from "./rail";
+import type { Area, AreaPage, SystemPage, Models, Playing, Place, App, Card, CardItem, Mood, Offer, Option, Proposal, Recent, Setting, SpeechView, ThinkView, Value } from "./types";
 
 // Six Worlds a day, a different six tomorrow: the picker stays small however
 // many Worlds there are.
@@ -163,7 +164,13 @@ function App() {
   // The apps Virgil looked up while answering, shown under his answer as
   // choices with Get, Add and Ask, so a wish for an app ends in a choice.
   const [appChoices, setAppChoices] = useState<App[]>([]);
-  const [panel, setPanel] = useState<null | "worlds" | "desktop" | "recent" | "help" | "apps" | "chats" | "speech" | "setup" | "keys" | "models">(null);
+  const [panel, setPanel] = useState<null | "worlds" | "desktop" | "recent" | "help" | "apps" | "chats" | "speech" | "setup" | "keys" | "models" | "settings">(null);
+  // Settings (settings.tsx): which door is open, and KDE's own pages behind it all.
+  const [areas, setAreas] = useState<Area[]>([]);
+  const [areaId, setAreaId] = useState<string | null>(null);
+  const [systemPages, setSystemPages] = useState<SystemPage[]>([]);
+  // Asked from a page: the answer stands above the line, and the page stays.
+  const [aside, setAside] = useState(false);
   // This conversation, and the ones before it (kept by the service, on this computer).
   const chatId = useRef(newId("c"));
   const [chats, setChats] = useState<{ list: ConversationSummary[]; state: "loading" | "ready" | "error" }>({ list: [], state: "loading" });
@@ -197,22 +204,36 @@ function App() {
   // What each of the person's messages carried, so Retry sends it again.
   const carried = useRef(new Map<string, Attachment[]>());
 
-  const hits = useMemo(() => (query.trim() ? match(settings, query, { limit: 3 }) : []), [settings, query]);
+  const hits = useMemo(() => (query.trim() ? match(settings, query, { limit: panel === "settings" ? 6 : 3 }) : []), [settings, query, panel]);
   const moodHits = useMemo(() => (query.trim() ? (matchMoods(moods, query, { limit: 2 }) as { mood: Mood; score: number }[]) : []), [moods, query]);
   const place = mode === "app" && shownSetting ? places.find((p) => p.settings.includes(shownSetting)) : undefined;
   const placeSettings = useMemo(() => (place ? place.settings.flatMap((id) => byId.get(id) ?? []) : []), [place, byId]);
-  const show = useCallback((id: string) => {
-    setPanel(null);
-    setShownSetting(id);
-  }, []);
+  const area = panel === "settings" ? areas.find((a) => a.id === areaId) : undefined;
+  const areaSettings = useMemo(() => (area ? places.filter((p) => area.places.includes(p.id)).flatMap((p) => p.settings.flatMap((id) => byId.get(id) ?? [])) : []), [area, places, byId]);
+  // In a conversation a setting's place stands under the words; from anywhere
+  // else it is a page of Settings, with the way back in view.
+  const inSettings = useRef(true);
+  inSettings.current = mode === "app" && (panel === "settings" || (messages.length === 0 && live === null));
+  const show = useCallback(
+    (id: string) => {
+      const at = places.find((p) => p.settings.includes(id));
+      const behind = inSettings.current && at ? areas.find((a) => a.places.includes(at.id)) : undefined;
+      setPanel(behind ? "settings" : null);
+      setAreaId(behind?.id ?? null);
+      setShownSetting(id);
+    },
+    [places, areas],
+  );
   const shownIds = useMemo(() => {
     const ids = new Set<string>(hits.map((h) => h.setting.id));
     if (panel === "worlds") for (const id of ["world", "wallpaperLook"]) if (byId.has(id)) ids.add(id);
     if (byId.has("deskStyle")) ids.add("deskStyle");
     for (const i of card.items) ids.add(i.id);
     for (const s of placeSettings) ids.add(s.id);
+    for (const s of areaSettings) ids.add(s.id);
+    if (panel === "settings" && !areaId) for (const a of areas) for (const id of a.says) if (byId.has(id)) ids.add(id);
     return [...ids];
-  }, [hits, card, panel, byId, placeSettings]);
+  }, [hits, card, panel, byId, placeSettings, areaSettings, areas, areaId]);
 
   const loadValues = useCallback(async (ids: string[]) => {
     if (!ids.length) return;
@@ -232,16 +253,19 @@ function App() {
 
   const refreshPlace = useCallback(() => void loadValues(placeSettings.map((s) => s.id)), [loadValues, placeSettings]);
 
+  const refreshArea = useCallback(() => void loadValues(areaSettings.map((s) => s.id)), [loadValues, areaSettings]);
+
   const loadRecent = useCallback(async () => {
     const r = await api<{ recent: Recent[] }>("/api/recent").catch(() => null);
     if (r) setRecent(r.recent);
   }, []);
 
   const loadInfo = useCallback(() => {
-    api<{ settings: Setting[]; places: Place[]; moods: Mood[]; speech: SpeechView; listenShortcut: string; welcome: boolean; model: string; models: Models; thinking: ThinkView; playing: Playing }>("/api/catalogue")
+    api<{ settings: Setting[]; places: Place[]; areas: Area[]; moods: Mood[]; speech: SpeechView; listenShortcut: string; welcome: boolean; model: string; models: Models; thinking: ThinkView; playing: Playing }>("/api/catalogue")
       .then((c) => {
         setSettings(c.settings);
         setPlaces(c.places || []);
+        setAreas(c.areas || []);
         setMoods(c.moods || []);
         setSpeech(c.speech);
         setListenKeys(c.listenShortcut);
@@ -312,7 +336,7 @@ function App() {
   }, [messages, live, stands, card.items.length]);
   // In the one column: what now waits for a yes comes into view, once.
   useEffect(() => {
-    if (app && !page) bodyRef.current?.querySelector(".g-proposal, .g-changed")?.scrollIntoView({ block: "nearest" });
+    if (app && (!page || aside)) bodyRef.current?.querySelector(".g-proposal, .g-changed")?.scrollIntoView({ block: "nearest" });
   }, [stands, card.items.length]);
 
   // The service tells the window what changed elsewhere (the model's previews, builds).
@@ -471,7 +495,7 @@ function App() {
     api("/api/welcome/dismiss", {}).catch(() => {});
   }, [fresh]);
 
-  const ask = useCallback(async (text: string, attachments: Attachment[] = []) => {
+  const ask = useCallback(async (text: string, attachments: Attachment[] = [], on?: Asked) => {
     const id = `${Date.now()}`;
     const t0 = Date.now();
     // The thread draws what went with the words: pictures small, files by name.
@@ -480,7 +504,8 @@ function App() {
     setMessages((m) => [...m, { id: `u${id}`, role: "user", content: text, ...(shown.length ? { attachments: shown } : {}) }]);
     setAppChoices([]);
     setSending(true);
-    setPanel(null);
+    setAside(Boolean(on));
+    if (!on) setPanel(null);
     setLive({ text: "", steps: [] });
     let acc = "";
     const steps: ThinkingStep[] = [];
@@ -490,7 +515,7 @@ function App() {
     try {
       await stream(
         "/api/ask",
-        { text, attachments, chat: chatId.current },
+        { text, attachments, chat: chatId.current, ...(on ? { on } : {}) },
         (ev, data) => {
           if (ev === "done" && data.model) setModels((m) => (m ? { ...m, served: data.model } : m));
           if (ev === "text") {
@@ -565,6 +590,7 @@ function App() {
   const toChat = () => {
     setPanel(null);
     setShownSetting(null);
+    setAside(false);
     setOver(false);
   };
   const openChat = async (id: string) => {
@@ -595,6 +621,23 @@ function App() {
       .catch((e) => setNote(e.message));
   };
 
+  const openSettings = useCallback(
+    (id: string | null) => {
+      setPanel("settings");
+      setAreaId(id);
+      setShownSetting(null);
+      setQuery("");
+      document.querySelector(".g-split")?.scrollTo({ top: 0 });
+      api<{ pages: SystemPage[] }>("/api/pages").then((r) => setSystemPages(r.pages)).catch(() => {});
+      if (mode === "popup") api("/api/window", {}).catch(() => {});
+    },
+    [mode],
+  );
+  // Where a question is asked from. A page of the app window keeps its place;
+  // the quick window and the help page's examples lead to the conversation.
+  const here = useRef<Asked | undefined>(undefined);
+  here.current = mode !== "app" || !panel || panel === "help" || panel === "chats" ? undefined : panel === "settings" ? { ...(areaId ? { area: areaId } : {}), ...(shownSetting ? { setting: shownSetting } : {}) } : { area: areas.find((a) => a.pages.includes(panel as AreaPage))?.id };
+
   const onSend = useCallback(
     (text: string, attachments: Attachment[] = []) => {
       const t = text.trim();
@@ -602,7 +645,8 @@ function App() {
       used();
       setQuery("");
       // A picture or a file goes to the model with the words, whatever they say.
-      if (attachments.length) return void ask(t, attachments);
+      const at = here.current;
+      if (attachments.length) return void ask(t, attachments, at);
       // Two words open what the window itself holds; everything else is a wish.
       if (/^(\?|help|what (else|can (you|i|virgil) (do|ask|say))|what do you do)\??$/i.test(t)) return void setPanel("help");
       if (/^(the )?worlds?$/i.test(t)) return void setPanel("worlds");
@@ -626,15 +670,18 @@ function App() {
           .catch(() => ask(t));
         return;
       }
+      if (/^(the |my |open |show (me )?)*(settings|options|preferences|einstellungen|einstellige|réglages|paramètres|ajustes|configurações)$/i.test(t)) return void openSettings(null);
       // The name of a place ("touchpad", "sound settings") opens it.
       const named = t.toLowerCase().replace(/^(the |my |show (me )?(the |my )?)/, "").replace(/ (settings|options|preferences)$/, "");
       const there = places.find((p) => p.id === named || p.name.toLowerCase() === named);
+      const door = areas.find((a) => a.name.toLowerCase() === named);
+      if (door && mode === "app") return void openSettings(door.id);
       if (there) return void showFrom(there.settings.find((id) => byId.has(id)) ?? there.settings[0]!);
       // "play some jazz", "stop": the service does it at once.
       if (makeWish(t) !== null || playWish(t) !== null || (haltWish(t) && (playing.playing || playing.last))) return void ask(t);
       // The fast path: words that clearly name one setting and a way to move it.
       const local = match(settings, t, { limit: 3 });
-      if (openWish(t) && !confident(local)) return void ask(t);
+      if (openWish(t) && !confident(local)) return void ask(t, [], at);
       if (confident(local)) {
         const s = local[0]!.setting;
         const sug = suggest(s, values[s.id]?.value, t, direction(t));
@@ -650,9 +697,9 @@ function App() {
         applyMood(mh[0]!.mood.id);
         return;
       }
-      ask(t);
+      ask(t, [], at);
     },
-    [settings, places, byId, mode, moods, values, change, applyMood, ask, used, show, playing, showFrom],
+    [settings, areas, openSettings, places, byId, mode, moods, values, change, applyMood, ask, used, show, playing, showFrom],
   );
 
   // Said in the launcher: the same as said here, once the settings are known.
@@ -810,7 +857,7 @@ function App() {
       value={query}
       onValueChange={setQuery}
       onSend={onSend}
-      placeholder="Say what you want…"
+      placeholder={panel === "settings" ? "Find a setting, or ask…" : page ? "Ask about this page, or anything…" : "Say what you want…"}
       ariaLabel="Say what you want"
       sending={sending}
       onStop={stop}
@@ -861,7 +908,29 @@ function App() {
     />
   );
   const truth = model.name === "none" ? "Settings only: no AI model yet" : "Virgil is an AI and can be wrong";
-  const without: Page[] = [...(world ? [] : ["worlds" as const]), ...(deskStyle ? [] : ["desktop" as const])];
+  const without: Page[] = world ? [] : ["worlds"];
+  // The way here, each step a way back: Settings › Look › Worlds.
+  const behind = page && panel && panel in BEHIND ? areas.find((a) => a.pages.includes(panel as AreaPage)) : undefined;
+  const crumbs: { name: string; go?: () => void }[] =
+    panel === "settings" || behind
+      ? [{ name: "Settings", ...(area || behind ? { go: () => openSettings(null) } : {}) }, ...(area ? [{ name: area.name }] : []), ...(behind ? [{ name: behind.name, go: () => openSettings(behind.id) }, { name: BEHIND[panel as AreaPage].name }] : [])]
+      : panel === "help" ? [{ name: "Help" }] : [];
+  const settingsCtx = {
+    areas,
+    places,
+    byId,
+    values,
+    options,
+    onChange: change,
+    onPropose: propose,
+    onTrouble: setNote,
+    onAsk: (words: string, on: Asked) => void ask(words, [], on),
+    onArea: openSettings,
+    onPage: (id: AreaPage) => {
+      setShownSetting(null);
+      setPanel(id);
+    },
+  };
 
   return (
     <div className="g-veil" onMouseDown={(e) => mode === "popup" && e.target === e.currentTarget && api("/api/hide", {})}>
@@ -872,9 +941,14 @@ function App() {
             <Rail mark={mark} onFold={foldRail}>
               {history(
                 <Pages
-                  now={panel}
+                  now={panel && panel !== "settings" && ["desktop", "keys", "speech", "setup"].includes(panel) ? "settings" : panel}
                   without={without}
                   onPick={(p) => {
+                    setAside(false);
+                    if (p === "settings") {
+                      setOver(false);
+                      return openSettings(null);
+                    }
                     setShownSetting(null);
                     setPanel(p);
                     setOver(false);
@@ -893,7 +967,20 @@ function App() {
           ) : null}
           {page && panel ? (
             <>
-              <span className="g-page-name">{pageName(panel)}</span>
+              <nav className="g-page-name" aria-label="Where you are">
+                {crumbs.map((c, i) => (
+                  <span key={c.name + i}>
+                    {i ? <i aria-hidden="true">›</i> : null}
+                    {c.go ? (
+                      <button type="button" className="g-link" onClick={c.go}>
+                        {c.name}
+                      </button>
+                    ) : (
+                      <b aria-current="page">{c.name}</b>
+                    )}
+                  </span>
+                ))}
+              </nav>
               <button type="button" className="g-ghost small" onClick={toChat}>
                 Back to the chat
               </button>
@@ -943,6 +1030,19 @@ function App() {
             )}
               </div>
               <div className="g-dock">
+                {page && aside && talking ? (
+                  <section className="g-aside" aria-label="Virgil's answer" aria-live="polite">
+                    <ChatThread messages={messages.slice(live ? -1 : -2)} live={live} onStop={stop} onReply={onSend} share={false} speaker={null} labels={{ thinking: "Working", thought: "What Virgil did", thoughtFor: "What Virgil did in {time}" }} />
+                    <p>
+                      <button type="button" className="g-link" onClick={toChat}>
+                        Go on in the chat
+                      </button>
+                      <button type="button" className="g-link" onClick={() => setAside(false)}>
+                        Close
+                      </button>
+                    </p>
+                  </section>
+                ) : null}
                 {composer}
               </div>
             </section>
@@ -1071,6 +1171,13 @@ function App() {
               </div>
             ) : null}
 
+            {typing && panel === "settings" && findPages(systemPages, query).length ? (
+              <div className="g-group">
+                <h2>In System Settings</h2>
+                <SystemPages pages={findPages(systemPages, query)} onTrouble={setNote} />
+              </div>
+            ) : null}
+
             {typing && !hits.length && !moodHits.length && !appHits.length ? (
               model.name === "none" ? null : (
                 <p className="g-quiet g-hint">Enter, and Virgil works it out.</p>
@@ -1095,6 +1202,17 @@ function App() {
 
             {place && !panel && !typing ? (
               <PlaceView place={place} focus={shownSetting!} settings={placeSettings} values={values} options={options} onChange={change} onPropose={propose} onRefresh={refreshPlace} onClose={() => setShownSetting(null)} onTrouble={setNote} />
+            ) : null}
+
+            {panel === "settings" && !typing ? (
+              area ? (
+                <SettingsArea area={area} focus={shownSetting} ctx={settingsCtx} onRefresh={refreshArea}>
+                  {area.id === "computer" ? <ThisComputer onAsk={settingsCtx.onAsk} onTrouble={setNote} /> : null}
+                  {area.id === "privacy" ? <Privacy models={models} speech={speech} onAsk={settingsCtx.onAsk} onPage={settingsCtx.onPage} /> : null}
+                </SettingsArea>
+              ) : (
+                <SettingsHome ctx={settingsCtx} recent={recent} pages={systemPages} onUndo={(r) => api("/api/undo-kept", { commit: r.commit }).then(() => (setValues({}), setNote(`Undone: ${r.text}`))).catch((e) => setNote(e.message))} />
+              )
             ) : null}
 
             {/* The first question a new computer asks: where are you coming from? */}
@@ -1442,13 +1560,6 @@ function PinOff({ pin }: { pin: (b: boolean) => void }) {
   return null;
 }
 
-function ago(t: number) {
-  const s = (Date.now() - t) / 1000;
-  if (s < 60) return "just now";
-  if (s < 3600) return `${Math.round(s / 60)} min ago`;
-  if (s < 86400) return `${Math.round(s / 3600)} h ago`;
-  return new Date(t).toLocaleDateString();
-}
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>

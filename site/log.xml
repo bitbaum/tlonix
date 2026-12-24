@@ -5,15 +5,25 @@
   <link rel="alternate" type="text/html" href="https://tlonix.com/log.html"/>
   <link rel="self" type="application/atom+xml" href="https://tlonix.com/log.xml"/>
   <id>https://tlonix.com/log.html</id>
-  <updated>2026-12-24T02:00:00Z</updated>
+  <updated>2026-12-24T03:00:00Z</updated>
   <author><name>Tlonix</name><uri>https://tlonix.com/</uri></author>
+  <entry>
+    <title>Settings you cannot get lost in</title>
+    <link rel="alternate" type="text/html" href="https://tlonix.com/log.html#settings"/>
+    <id>https://tlonix.com/log.html#settings</id>
+    <published>2026-12-24T03:00:00Z</published>
+    <updated>2026-12-24T03:00:00Z</updated>
+    <content type="html">&lt;p&gt;Virgil's window has a page for settings. It has eight doors: Look, Screens and sound, Keyboard, mouse and touchpad, Connections, Apps, Virgil and models, Privacy, and This computer. Several of them say what is set now. The way back always stands at the top.&lt;/p&gt;
+        &lt;p&gt;Virgil's line is at the foot of every page. As you type, it finds the setting, also when it is one of KDE's own. If you would rather ask, press Enter: the answer appears on the page you are on. Virgil gets the values that page shows, so “is this too bright?” is enough. The names of your networks and devices do not go along. A small question mark beside each setting asks what it does.&lt;/p&gt;
+        &lt;p&gt;This computer says how much space and memory is free, what did not start, and which earlier versions you can go back to. Privacy says what leaves the computer and where it goes. This was tried with tests and pictures, not yet in daily use.&lt;/p&gt;</content>
+  </entry>
   <entry>
     <title>Virgil's window reads like a chat</title>
     <link rel="alternate" type="text/html" href="https://tlonix.com/log.html#window-chat"/>
     <id>https://tlonix.com/log.html#window-chat</id>
     <published>2026-12-24T02:00:00Z</published>
     <updated>2026-12-24T02:00:00Z</updated>
-    <content type="html">&lt;p&gt;Opened as a window, Virgil now looks the way you know a chat to look. On the left is a side bar: a new chat, a search through your chats, the pages (Worlds, Desktop, Apps, Models, Changes, Help), and the chats you had before. They are kept on this computer. The side bar folds away with one press.&lt;/p&gt;
+    <content type="html">&lt;p&gt;Opened as a window, Virgil now looks the way you know a chat to look. On the left is a side bar: a new chat, a search through your chats, the pages (Settings, Worlds, Apps, Models, Changes, Help), and the chats you had before. They are kept on this computer. The side bar folds away with one press.&lt;/p&gt;
         &lt;p&gt;Everything else is one column in the middle. What Virgil finds or wants to change, an app to choose or a yes he waits for, stands under the words it belongs to, no longer in a second half of the window. Your question stays at the top while a long answer grows under it.&lt;/p&gt;
         &lt;p&gt;Meta+Space still opens the small window with its one line. This was tried with tests and pictures, not yet in daily use.&lt;/p&gt;</content>
   </entry>

@@ -510,3 +510,40 @@ html[data-mode="app"] .is-page .g-stage { padding-top: 0.8rem; }
 .g-keylist dd { margin: 0; display: flex; flex: none; gap: 0.3rem; }
 .g-keylist kbd { font: inherit; font-size: 0.82rem; padding: 0.1rem 0.5rem; border: 1px solid var(--color-line-strong); border-radius: 6px; color: var(--color-text); }
 html[data-mode="app"] .g-keylist { grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr)); }
+
+/* ── Settings (settings.tsx): eight doors, and what stands behind them ───── */
+.g-doors { display: grid; grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr)); gap: 0.2rem 1rem; }
+.g-door { display: flex; align-items: flex-start; gap: 0.85rem; min-height: var(--ck-target); padding: 0.8rem 0.7rem; border: 0; border-radius: var(--radius-card); background: none; color: inherit; font: inherit; text-align: start; cursor: pointer; }
+.g-door:hover { background: var(--color-surface-raised); }
+.g-door:focus-visible, .g-ask:focus-visible, .g-pages-list button:focus-visible { outline: 2px solid var(--color-accent); outline-offset: -2px; }
+.g-door .g-icon { flex: none; margin-top: 0.1rem; color: var(--color-accent); }
+.g-door span { display: flex; flex-direction: column; min-width: 0; }
+.g-door b { font-weight: 500; }
+.g-door small { color: var(--color-text-ghost); line-height: 1.45; }
+.g-doors.few { margin-inline: -0.7rem; padding-inline: 0; margin-bottom: 0.8rem; padding-bottom: 0.6rem; border-bottom: 1px solid var(--color-line); }
+.g-settings .g-place + .g-place { margin-top: 1.8rem; }
+.g-last { display: flex; align-items: center; gap: 0.8rem; margin: 1.2rem 0.7rem 0; color: var(--color-text-ghost); }
+.g-last span { flex: 1; }
+.g-more { margin: 1rem 0.7rem 0; }
+.g-more summary { min-height: var(--ck-target); display: flex; align-items: center; color: var(--color-text-ghost); cursor: pointer; }
+.g-pages-list { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+.g-pages-list button { padding: 0.35rem 0.75rem; border: 1px solid var(--color-line); border-radius: 1rem; background: none; color: inherit; font: inherit; cursor: pointer; }
+.g-pages-list button:hover { border-color: var(--color-line-strong); }
+.g-ask { width: 1.5rem; height: 1.5rem; padding: 0; border: 1px solid var(--color-line); border-radius: 50%; background: none; color: var(--color-text-ghost); font: inherit; font-size: var(--step--1); line-height: 1; cursor: pointer; }
+.g-row:hover .g-ask, .g-ask:focus-visible { border-color: var(--color-line-strong); color: var(--color-accent); }
+.g-fact { display: flex; align-items: center; gap: 0.9rem; min-height: 2.9rem; padding: 0.4rem 0; border-bottom: 1px solid var(--color-line); }
+.g-fact .g-name { flex: 0 0 11rem; }
+.g-fact > span:not(.g-name) { flex: 1; color: var(--color-text-ghost); }
+.g-facts > .g-quiet { margin-top: 0.8rem; }
+.g-page-name { display: flex; align-items: center; min-width: 0; order: -1; margin-inline-end: auto; }
+.g-bar > .g-icon-button { order: -2; }
+.g-page-name i { margin: 0 0.45rem; font-style: normal; color: var(--color-text-ghost); }
+.g-page-name b { font-weight: 500; }
+/* Asked from a page: the answer above the line, the page still behind it. */
+.g-aside { max-height: 42vh; overflow-y: auto; margin-bottom: 0.5rem; padding: 0.7rem 1rem 0.4rem; border: 1px solid var(--color-line-strong); border-radius: var(--radius-card); background: var(--color-surface-raised); animation: g-in 0.4s var(--ease) both; }
+.g-aside > p { display: flex; gap: 1rem; margin: 0.4rem 0 0; }
+@media (max-width: 640px) {
+  .g-doors { grid-template-columns: 1fr; }
+  .g-fact { flex-wrap: wrap; gap: 0.2rem 0.9rem; }
+  .g-fact .g-name { flex-basis: 100%; }
+}

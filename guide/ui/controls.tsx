@@ -209,6 +209,7 @@ export function Control({
   onChange,
   onPropose,
   suggestion,
+  onAsk,
 }: {
   s: Setting;
   v: Value | undefined;
@@ -216,6 +217,8 @@ export function Control({
   onChange: Change;
   onPropose: (kind: string, value: string) => void;
   suggestion?: { value: unknown; label: string } | null;
+  /** On a settings page: asks Virgil about this one, right there. */
+  onAsk?: () => void;
 }) {
   const value = v?.value;
   const inline = s.type === "toggle";
@@ -234,6 +237,11 @@ export function Control({
     <div className={`g-row${inline ? " inline" : ""}`} data-id={s.id}>
       <div className="g-row-head">
         <span className="g-name">{s.name}</span>
+        {onAsk ? (
+          <button type="button" className="g-ask" title={`Ask Virgil about ${s.name}`} aria-label={`Ask Virgil about ${s.name}`} onClick={onAsk}>
+            ?
+          </button>
+        ) : null}
         {suggestion ? (
           <button type="button" className="g-suggest" onClick={() => onChange(s.id, suggestion.value)}>
             {suggestion.label}

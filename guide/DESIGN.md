@@ -195,6 +195,7 @@ measured by what is NOT there.
 | W11 | A model is chosen with its price and its reach in view. | each row: what it costs, where the words go, whether it is in use; a model for this computer only with numbers measured by `scripts/measure-model.mjs` | states `32` to `34a`; `test/models.test.mjs` |
 | W12 | Fetching a key does not lose the form. | a key is entered in the app window, which stays when the browser comes to the front | `stay` in `ui/main.tsx` |
 | W13 | As an app he reads like a chat. | one column; pages, search and earlier chats in a side bar that folds away; what waits for a yes stands under the words it belongs to; the question stays at the top while the answer grows | states `20` to `35`; `31c-app-long-chat` |
+| W14 | Nobody gets lost in the settings. | eight doors; every setting behind exactly one; the way back is always in view; every page can be asked, and the answer comes without leaving it | `areas` in `catalogue.json`; `test/settings.test.mjs`; states `36` to `36h` |
 
 **Two shapes, one window program.** Meta+Space opens the quick window:
 frameless, as tall as what it shows (W1, W2), gone on Escape or when focus
@@ -215,6 +216,19 @@ a second copy of Chromium and Node (about 200 MB), a second runtime to keep
 patched, and nothing Virgil needs: the page, the microphone, files, a frame,
 a task-bar entry and a web-app window are all there already. KDE's own window
 manager places it (`shell/kwin-guide.js`).
+
+**Settings** (`ui/settings.tsx`, asked for by the owner on 24 December 2026).
+Saying a wish stays the short way; the page is for whoever does not know the
+word, or wants to look around. Eight doors (`areas` in `catalogue.json`), each
+saying what is set now, and behind them the same live controls as everywhere,
+the pages that belong there (Worlds, Models, Keys) and the door to the page of
+KDE's System Settings. Virgil's line stays at the foot: typing finds a
+setting, one of Virgil's or a page of KDE's (`server/pages.mjs`), and Enter
+asks. The answer stands above the line and the page stays where it is. With
+the question goes what the page shows (`server/where.mjs`), so "is this too
+bright?" needs no explaining; the names of networks and devices do not go.
+"This computer" and "Privacy" say facts (`server/computer.mjs`), and only what
+is so on the day.
 
 Deleted from the window: the tabs, the list of every setting, the welcome
 card, the controls that were always on show, the model badge, and, while idle,

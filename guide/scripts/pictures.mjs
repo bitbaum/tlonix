@@ -126,7 +126,7 @@ let scenario = { welcome: false, offers: [], card: { items: [], sentence: "" }, 
 const listeners = new Set();
 
 const routes = {
-  "GET /api/catalogue": async () => ({ groups: catalogue.groups, places: catalogue.places, settings: publicView(catalogue), moods: publicMoods(moods), speech: scenario.speech || HEARS, model: scenario.model, models: scenario.models || MODELS, thinking: await thinking(scenario.pc || LAPTOP, scenario.thinking), playing: scenario.playing || { playing: false }, canTurnOnLocal: false, welcome: scenario.welcome, listenShortcut: "Meta+Alt+Space" }),
+  "GET /api/catalogue": async () => ({ groups: catalogue.groups, places: catalogue.places, areas: catalogue.areas, settings: publicView(catalogue), moods: publicMoods(moods), speech: scenario.speech || HEARS, model: scenario.model, models: scenario.models || MODELS, thinking: await thinking(scenario.pc || LAPTOP, scenario.thinking), playing: scenario.playing || { playing: false }, canTurnOnLocal: false, welcome: scenario.welcome, listenShortcut: "Meta+Alt+Space" }),
   "GET /api/offers": () => ({ offers: scenario.offers }),
   "GET /api/apps": (req, res, u) => {
     const q = u.searchParams.get("q");
@@ -143,6 +143,8 @@ const routes = {
   }),
   "GET /api/options": () => ({ options: [] }),
   "GET /api/chats": () => ({ chats: CHATS }),
+  "GET /api/pages": () => ({ pages: ["Printers", "Users", "Firewall", "Shortcuts", "Window Rules", "Screen Edges", "Autostart", "File Search"].map((name) => ({ id: `kcm_${name.toLowerCase().replace(" ", "")}`, name, about: "", words: name === "Printers" ? ["cups", "print"] : [] })) }),
+  "GET /api/computer": () => ({ memory: { total: 16.1e9, free: 1.2e9 }, disk: { total: 250e9, free: 122e9 }, battery: { percent: 81, status: "Discharging" }, version: "26.11.20261220", failed: 0, versions: 12, struggles: [{ kind: "stopped", at: Math.round(Date.now() / 1000) - 5400, cause: "processor", busiest: ["app-browser.scope"], button: true }] }),
   "POST /api/values": async (req) => {
     const { ids = [] } = await readJson(req);
     return { values: Object.fromEntries(ids.map((id) => [id, id in VALUES ? { value: VALUES[id], said: String(VALUES[id]) } : { error: "not on this computer" }])) };
@@ -273,7 +275,7 @@ const enter = async (c) => {
 
 // A press waits for its button, as a person does: on a busy computer the page
 // may not have it yet.
-const press = (find, after = "") => async (c) => {
+const pressWhenThere = (find, after = "") => async (c) => {
   for (let i = 0; i < 100; i++) {
     if (await c.js(`(() => { const b = ${find}; if (!b) return false; b.click(); ${after} return true; })()`)) return;
     await sleep(100);
@@ -281,10 +283,11 @@ const press = (find, after = "") => async (c) => {
   throw new Error(`there is nothing to press: ${find}`);
 };
 const named = (css, words) => `[...document.querySelectorAll(${JSON.stringify(css)})].find((b) => b.textContent.trim() === ${JSON.stringify(words)})`;
-const click = (css) => press(`document.querySelector(${JSON.stringify(css)})`);
-const pressNamed = (words) => press(named(".g-models button", words), `setTimeout(() => b.scrollIntoView({ block: "start" }), 200);`);
-const clickNamed = (words) => press(named("button", words));
-const page = (name) => press(named(".g-pages button", name));
+const click = (css) => pressWhenThere(`document.querySelector(${JSON.stringify(css)})`);
+const pressNamed = (words) => pressWhenThere(named(".g-models button", words), `setTimeout(() => b.scrollIntoView({ block: "start" }), 200);`);
+const clickNamed = (words) => pressWhenThere(named("button", words));
+const page = (name) => pressWhenThere(named(".g-pages button", name));
+const door = (name) => pressWhenThere(`[...document.querySelectorAll(".g-door")].find((b) => b.querySelector("b").textContent === ${JSON.stringify(name)})`);
 const wheelUp = (c) => c.send("Input.dispatchMouseEvent", { type: "mouseWheel", x: 700, y: 200, deltaX: 0, deltaY: -2000 });
 const pause = (ms) => () => sleep(ms);
 
@@ -348,6 +351,16 @@ const STATES = [
   { name: "34-quick-models", do: [type("models"), enter] },
   { name: "34a-quick-models-old-computer", set: { model: "none", models: NOTHING, speech: FULL, pc: OLD }, do: [type("models"), enter], has: "Too little" },
   { name: "35-app-choices-and-a-build", app: true, do: [type("get me messengers"), enter], wait: 1500, has: "WhatsApp Web" },
+  // Settings: the doors, one of them, what is behind it, and a question asked right there.
+  { name: "36-app-settings", app: true, do: [page("Settings")], wait: 900, has: "What leaves this computer" },
+  { name: "36a-app-settings-find", app: true, do: [page("Settings"), type("print")], wait: 700, has: "Printers" },
+  { name: "36b-app-settings-look", app: true, do: [page("Settings"), door("Look")], wait: 900, has: "Night light" },
+  { name: "36c-app-settings-ask", app: true, do: [page("Settings"), door("Screens and sound"), type("why is it slow?"), enter], wait: 1500, has: "Memory is nearly full", sees: ".g-aside" },
+  { name: "36d-app-settings-computer", app: true, do: [page("Settings"), door("This computer")], wait: 900, has: "Stopped without shutting down" },
+  { name: "36e-app-settings-privacy", app: true, do: [page("Settings"), door("Privacy")], wait: 700, has: "To Anthropic" },
+  { name: "36f-app-settings-and-back", app: true, do: [page("Settings"), door("Look"), door("Worlds"), clickNamed("Look"), clickNamed("Settings")], wait: 700, has: "This computer" },
+  { name: "36g-app-settings-narrow", app: { width: 480, height: 740 }, do: [type("settings"), enter], wait: 900, has: "Connections" },
+  { name: "36h-app-settings-about-one", app: true, do: [page("Settings"), door("Screens and sound"), click('[data-id="volume"] .g-ask')], wait: 1500, sees: ".g-aside", has: "Go on in the chat" },
   { name: "33-quick-playing", do: [type("play some jazz"), enter], wait: 1500 },
   { name: "24-app-narrow", app: { width: 640, height: 700 }, do: [type("why is it slow?"), enter], wait: 1500 },
   // The quick window, once a conversation starts: where you type moves to the bottom.
@@ -369,6 +382,8 @@ try {
     const app = st.app ? { width: 1100, height: 740, ...(typeof st.app === "object" ? st.app : {}) } : null;
     await c.send("Emulation.setDeviceMetricsOverride", { width: app ? app.width : WIDTH, height: app ? app.height : 900, deviceScaleFactor: 2, mobile: false });
     await c.send("Page.navigate", { url: "about:blank" });
+    // Before the page loads: a side bar folded in the last state is read at the start.
+    await c.send("Storage.clearDataForOrigin", { origin: `http://127.0.0.1:${PORT}`, storageTypes: "all" });
     await c.send("Page.navigate", { url: `http://127.0.0.1:${PORT}/#t=${TOKEN}` });
     for (let i = 0; i < 60 && !(await c.js(`Boolean(document.querySelector(".g-card .ck-composer textarea"))`).catch(() => false)); i++) await sleep(100);
     // What the window program does when it shows the window, and a desktop behind it.

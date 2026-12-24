@@ -55,6 +55,11 @@ is the same as Meta+Alt+Space.
   Plasma's shortcuts and work without Virgil, elsewhere he registers them. The
   speaking key is always his: only he hears when it is let go. Held, a pause
   is only a pause; tapped, two quiet seconds after speaking end the take.
+- **Settings** is a page of the window (its side bar, or "settings", typed or
+  said): eight areas with live controls, a search that also finds the pages of
+  KDE's System Settings, and Virgil's line on every page. An answer asked for
+  there comes on the page; the values the page shows go with the question, the
+  names of networks and devices do not (`server/where.mjs`).
 - **Models** is a page of the window (its side bar, the model's name at the top
   of the app window, or "models", typed or said): what thinks and what hears, on this
   computer, through the person's Claude, or online with their own key. Each

@@ -59,6 +59,9 @@ import { appOffer, heldOffer, offerSource, speechOffer, updateSource } from "./o
 import { choicesUnder, isAppName, searchApps, shelves, withChoices } from "./apps.mjs";
 import { addedWebApps, addStandardApps, addWebApp, openWebApp, removeWebApp } from "./webapps.mjs";
 import { openPage, openScreen } from "./screens.mjs";
+import { computer } from "./computer.mjs";
+import { openSystemPage, systemPages } from "./pages.mjs";
+import { cleanWhere, whereIds, whereWords } from "./where.mjs";
 import { applyMood, loadMoods, publicMoods } from "./moods.mjs";
 import { match } from "../shared/match.mjs";
 import { confidentMood, LEVEL_STEP, matchMoods } from "../shared/moods.mjs";
@@ -543,6 +546,7 @@ async function serve() {
     "GET /api/catalogue": async () => ({
       groups: catalogue.groups,
       places: catalogue.places,
+      areas: catalogue.areas,
       settings: publicView(catalogue, await state.missing()),
       moods: publicMoods(moods),
       speech: await speech.view(),
@@ -594,6 +598,9 @@ async function serve() {
     },
     // The page of System Settings a setting is on.
     "POST /api/open-screen": async (req) => ({ opened: (await openScreen(catalogue, String((await readJson(req)).id || ""))).name }),
+    "GET /api/pages": async () => ({ pages: await systemPages() }),
+    "POST /api/pages/open": async (req) => ({ opened: (await openSystemPage(String((await readJson(req)).id || ""))).name }),
+    "GET /api/computer": () => computer(),
     "POST /api/keep": () => state.keep(),
     "POST /api/confirm": () => state.confirm(),
     "POST /api/put-back": async (req) => {
@@ -663,7 +670,7 @@ async function serve() {
     "POST /api/ask": async (req, res) => {
       // Pictures and files may come with the words (chatkit's paperclip, a
       // pasted screenshot): up to four, shrunk in the window before they come.
-      const { text, attachments: raw, chat } = await readJson(req, 16 << 20);
+      const { text, attachments: raw, chat, on } = await readJson(req, 16 << 20);
       const attachments = cleanAttachments(raw);
       if (typeof text !== "string" || (!text.trim() && !attachments.length) || text.length > 2000) return { error: "say something (up to 2000 characters)" };
       if (turnBusy) return { error: "still answering the last one" };
@@ -716,8 +723,9 @@ async function serve() {
         // What this turn changed, from the state itself: whatever tool or mood did it.
         const was = new Map([...state.pending].map(([id, p]) => [id, p.value]));
         const looked = new Map(); // the apps he found, whichever words he looked with
+        const where = cleanWhere(catalogue, on);
         const r = await provider.ask(
-          wish,
+          where ? wish + whereWords(catalogue, where, await values(whereIds(catalogue, where))) : wish,
           (ev) => {
             if (ev.type === "tool" && /search_apps$/.test(ev.name))
               for (const a of withChoices(searchApps(ev.input?.query || "", { category: ev.input?.category || "", limit: 6 }), 6)) looked.set(a.attr || a.id, a);

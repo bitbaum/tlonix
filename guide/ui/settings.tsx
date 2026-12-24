@@ -1,0 +1,273 @@
+// Settings: eight doors, everything behind them live, and Virgil's own line at
+// the foot of each. Whoever knows the word types it; whoever does not opens a
+// door; whoever is lost asks right there, and the answer comes on the page.
+import { useEffect, useState, type ReactNode } from "react";
+import { ago, api } from "./api";
+import { Control, type Change } from "./controls";
+import type { Area, AreaPage, Computer, Models, Option, Place, Recent, Setting, SpeechView, SystemPage, Value } from "./types";
+
+export type Asked = { area?: string; setting?: string };
+
+type Ctx = {
+  areas: Area[];
+  places: Place[];
+  byId: Map<string, Setting>;
+  values: Record<string, Value>;
+  options: Record<string, Option[]>;
+  onChange: Change;
+  onPropose: (kind: string, value: string) => void;
+  onTrouble: (message: string) => void;
+  onAsk: (words: string, on: Asked) => void;
+  onArea: (id: string | null) => void;
+  onPage: (id: AreaPage) => void;
+};
+
+const ICONS: Record<string, string> = {
+  look: "M12 3a9 9 0 1 0 0 18c1.500 0 1.800-1.200 1.200-2.200-.7-1.300 0-2.800 1.600-2.800H17a4 4 0 0 0 4-4c0-5-4-9-9-9ZM7.500 12v.1M10 7.800v.1M14.500 7.800v.1",
+  screens: "M3 5h18v11H3zM9 20h6M12 16v4",
+  input: "M3 7h18v10H3zM7 11v.1M11 11v.1M15 11v.1M8 14h8",
+  connect: "M3 9.500a13 13 0 0 1 18 0M6.500 13a8 8 0 0 1 11 0M9.800 16.400a3.300 3.300 0 0 1 4.400 0M12 19.500v.1",
+  apps: "M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z",
+  virgil: "M12 3l2.100 6.900L21 12l-6.900 2.100L12 21l-2.100-6.900L3 12l6.900-2.100Z",
+  privacy: "M12 3l7 3v5.500c0 4.300-2.900 7.700-7 9.500-4.100-1.800-7-5.200-7-9.500V6Z",
+  computer: "M5 5h14v10H5zM3 19h18",
+};
+
+/** The pages that stand behind an area, and what they are called from there. */
+export const BEHIND: Record<AreaPage, { name: string; about: string }> = {
+  worlds: { name: "Worlds", about: "The place your desktop shows" },
+  desktop: { name: "Desktop layout", about: "Like Tlonix, like a Mac, like Windows" },
+  keys: { name: "Keys", about: "Every shortcut on one page" },
+  apps: { name: "Get apps", about: "Shelves, choices, and what each costs you" },
+  models: { name: "Models", about: "On this computer, or online with your key" },
+  speech: { name: "Speaking", about: "What hears you, and where that happens" },
+  setup: { name: "What suits this computer", about: "Looked at once, set with one yes" },
+  recent: { name: "Changes", about: "What you kept, each with its Undo" },
+};
+
+const size = (bytes: number) => `${bytes >= 1e10 ? Math.round(bytes / 1e9) : (bytes / 1e9).toFixed(1)} GB`;
+
+function Door({ icon, name, about, onClick }: { icon?: string; name: string; about: string; onClick: () => void }) {
+  return (
+    <button type="button" className="g-door" onClick={onClick}>
+      {icon ? (
+        <svg className="g-icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d={icon} />
+        </svg>
+      ) : null}
+      <span>
+        <b>{name}</b>
+        <small>{about}</small>
+      </span>
+    </button>
+  );
+}
+
+export function SettingsHome({ ctx, recent, pages, onUndo }: { ctx: Ctx; recent: Recent[]; pages: SystemPage[]; onUndo: (r: Recent) => void }) {
+  // What it is now says more than what could be there.
+  const now = (a: Area) =>
+    a.says
+      .filter((id) => ctx.values[id]?.said && !ctx.values[id]!.error)
+      .map((id) => `${ctx.byId.get(id)!.name}: ${ctx.values[id]!.said}`)
+      .join(" · ") || a.about;
+  const last = recent.find((r) => r.undoable);
+  return (
+    <section className="g-settings" aria-label="Settings">
+      <div className="g-doors">
+        {ctx.areas.map((a) => (
+          <Door key={a.id} icon={ICONS[a.id]} name={a.name} about={now(a)} onClick={() => ctx.onArea(a.id)} />
+        ))}
+      </div>
+      {last ? (
+        <p className="g-last">
+          <span>
+            Last changed: {last.text} <time>{ago(last.at)}</time>
+          </span>
+          <button type="button" className="g-ghost small" onClick={() => onUndo(last)}>
+            Undo
+          </button>
+        </p>
+      ) : null}
+      {pages.length ? (
+        <details className="g-more">
+          <summary>Everything else: the {pages.length} pages of System Settings</summary>
+          <SystemPages pages={pages} onTrouble={ctx.onTrouble} />
+        </details>
+      ) : null}
+    </section>
+  );
+}
+
+/** KDE's own pages: for what Virgil has no control of his own for. */
+export function SystemPages({ pages, onTrouble }: { pages: SystemPage[]; onTrouble: (m: string) => void }) {
+  return (
+    <div className="g-pages-list">
+      {pages.map((p) => (
+        <button key={p.id} type="button" title={p.about} onClick={() => api("/api/pages/open", { id: p.id }).catch((e) => onTrouble((e as Error).message))}>
+          {p.name}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+export function findPages(pages: SystemPage[], words: string): SystemPage[] {
+  const q = words.trim().toLowerCase();
+  if (q.length < 3) return [];
+  const score = (p: SystemPage) => (p.name.toLowerCase().includes(q) ? 3 : p.words.some((w) => w.startsWith(q)) ? 2 : p.about.toLowerCase().includes(q) ? 1 : 0);
+  return pages
+    .map((p) => [p, score(p)] as const)
+    .filter(([, s]) => s)
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 6)
+    .map(([p]) => p);
+}
+
+export function SettingsArea({ area, focus, ctx, onRefresh, children }: { area: Area; focus: string | null; ctx: Ctx; onRefresh: () => void; children?: ReactNode }) {
+  // Back from System Settings: what was changed there shows here.
+  useEffect(() => {
+    window.addEventListener("focus", onRefresh);
+    return () => window.removeEventListener("focus", onRefresh);
+  }, [onRefresh]);
+  // What was asked about is brought into view, not only marked.
+  useEffect(() => {
+    if (focus) document.querySelector(".g-settings .g-here")?.scrollIntoView({ block: "center" });
+  }, [focus, area.id]);
+  return (
+    <section className="g-settings" aria-label={area.name}>
+      {children}
+      {area.pages.length ? (
+        <div className="g-doors few">
+          {area.pages.map((id) => (
+            <Door key={id} name={BEHIND[id].name} about={BEHIND[id].about} onClick={() => ctx.onPage(id)} />
+          ))}
+        </div>
+      ) : null}
+      {area.places.map((id) => {
+        const place = ctx.places.find((p) => p.id === id)!;
+        // What this computer does not have is not worth a line, unless it was asked for.
+        const here = place.settings.flatMap((s) => ctx.byId.get(s) ?? []).filter((s) => s.id === focus || !ctx.values[s.id]?.error);
+        if (!here.length) return null;
+        const door = place.settings.find((s) => place.screens?.[s] ?? place.screen);
+        return (
+          <section key={id} className="g-place" aria-label={place.name}>
+            <header>
+              <h2>{place.name}</h2>
+              {door ? (
+                <button type="button" className="g-link" onClick={() => api("/api/open-screen", { id: door }).catch((e) => ctx.onTrouble((e as Error).message))}>
+                  More in System Settings
+                </button>
+              ) : null}
+            </header>
+            {here.map((s) => (
+              <div key={s.id} className={s.id === focus ? "g-here" : undefined} aria-current={s.id === focus ? "true" : undefined}>
+                <Control
+                  s={s}
+                  v={ctx.values[s.id]}
+                  options={ctx.options[s.id]}
+                  onChange={ctx.onChange}
+                  onPropose={ctx.onPropose}
+                  suggestion={null}
+                  onAsk={() => ctx.onAsk(`What does "${s.name}" do, and what would suit me?`, { area: area.id, setting: s.id })}
+                />
+              </div>
+            ))}
+          </section>
+        );
+      })}
+    </section>
+  );
+}
+
+/** Health in sentences: what it is, and Virgil for what is wrong. */
+export function ThisComputer({ onAsk, onTrouble }: { onAsk: Ctx["onAsk"]; onTrouble: Ctx["onTrouble"] }) {
+  const [c, setC] = useState<Computer | null>(null);
+  useEffect(() => {
+    api<Computer>("/api/computer").then(setC).catch((e) => onTrouble((e as Error).message));
+  }, [onTrouble]);
+  if (!c) return <div className="g-shimmer" />;
+  const on = { area: "computer" };
+  const tight = c.disk && c.disk.free < c.disk.total * 0.1;
+  const slow = c.memory.free < c.memory.total * 0.1;
+  const struck = c.struggles?.[0];
+  return (
+    <section className="g-place g-facts" aria-label="Health">
+      <header>
+        <h2>Health</h2>
+        <button type="button" className="g-link" onClick={() => onAsk("How is this computer doing, and what would make it better?", on)}>
+          Ask Virgil to look it over
+        </button>
+      </header>
+      <Fact name="Space" say={c.disk ? `${size(c.disk.free)} free of ${size(c.disk.total)}` : "not known"} fix={tight ? () => onAsk("The disk is nearly full. What takes the room, and what can safely go?", on) : null} />
+      <Fact name="Memory" say={`${size(c.memory.free)} free of ${size(c.memory.total)}`} fix={slow ? () => onAsk("Memory is nearly full. What uses it?", on) : null} />
+      <Fact name="Running" say={c.failed ? `${c.failed} service${c.failed > 1 ? "s" : ""} did not start` : "Everything started"} fix={c.failed ? () => onAsk("Something failed to start. Find out why and propose a fix.", on) : null} />
+      {c.struggles ? (
+        <Fact
+          name="Freezes"
+          say={struck ? `${struck.kind === "stopped" ? "Stopped without shutting down" : "Struggled"}, ${ago(struck.at * 1000)}` : "None noticed"}
+          fix={struck ? () => onAsk(`This computer ${struck.kind === "stopped" ? "stopped without shutting down" : "struggled"}. The notes say: cause ${struck.cause}; busiest: ${struck.busiest.join(", ") || "nothing named"}. What happened, and what would prevent it?`, on) : null}
+        />
+      ) : null}
+      {c.version ? <Fact name="Version" say={`${c.version}${c.versions > 1 ? `. You can go back to ${c.versions - 1} earlier one${c.versions > 2 ? "s" : ""}.` : ""}`} fix={null} /> : null}
+    </section>
+  );
+}
+
+function Fact({ name, say, fix }: { name: string; say: string; fix: (() => void) | null }) {
+  return (
+    <div className="g-fact">
+      <span className="g-name">{name}</span>
+      <span>{say}</span>
+      {fix ? (
+        <button type="button" className="g-ghost small" onClick={fix}>
+          Look into it
+        </button>
+      ) : null}
+    </div>
+  );
+}
+
+/** What leaves this computer, one line each; the same list as the network ledger's, in plain words. */
+export function Privacy({ models, speech, onAsk, onPage }: { models: Models | null; speech: SpeechView | null; onAsk: Ctx["onAsk"]; onPage: Ctx["onPage"] }) {
+  const mind = models?.name ?? "none";
+  const says =
+    mind === "none" ? "Nowhere: no AI model is chosen."
+    : mind.startsWith("local:") ? "They stay on this computer."
+    // The system's own local model has a stand-in when an online one was set up too.
+    : mind === "ollama" ? (models!.given.some((g) => g.kind !== "ollama") ? "They stay on this computer, unless its model fails: then to the online one it was set up with." : "They stay on this computer.")
+    : models?.own ? `To ${models.vendors.find((v) => v.id === models.own!.vendor)?.label ?? models.own.vendor}, with your key.`
+    : mind.startsWith("claude") ? "To Anthropic, through your Claude."
+    : "To the online model this computer was set up with.";
+  const hears = !speech?.now ? "Nowhere: nothing to hear with is chosen." : speech.now === "online" ? "To the company you chose for speech." : speech.now === "given" ? "Where this computer's setup says." : "It stays on this computer.";
+  return (
+    <section className="g-place g-facts" aria-label="What leaves this computer">
+      <header>
+        <h2>What leaves this computer</h2>
+      </header>
+      <div className="g-fact">
+        <span className="g-name">What you write to Virgil</span>
+        <span>{says}</span>
+        <button type="button" className="g-ghost small" onClick={() => onPage("models")}>
+          Change
+        </button>
+      </div>
+      <div className="g-fact">
+        <span className="g-name">What you say aloud</span>
+        <span>{hears}</span>
+        <button type="button" className="g-ghost small" onClick={() => onPage("speech")}>
+          Change
+        </button>
+      </div>
+      <div className="g-fact">
+        <span className="g-name">The sky's weather</span>
+        <span>Your place, rounded to about ten kilometres, goes to Open-Meteo while the wallpaper shows, unless you stopped it.</span>
+        <button type="button" className="g-ghost small" onClick={() => onAsk("Stop the sky from fetching the weather.", { area: "privacy" })}>
+          Stop it
+        </button>
+      </div>
+      <Fact name="Updates" say="This computer asks GitHub and NixOS for new versions. Nothing about you goes with it." fix={null} />
+      <Fact name="Reports about you" say="Tlonix sends none." fix={null} />
+      <p className="g-quiet">As with any connection, whoever is asked sees the internet address it comes from. Apps and websites you use have their own rules.</p>
+    </section>
+  );
+}

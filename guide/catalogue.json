@@ -15,6 +15,16 @@
     { "id": "apps", "name": "Apps" },
     { "id": "system", "name": "System" }
   ],
+  "areas": [
+    {"id": "look", "name": "Look", "about": "Colours, wallpaper, the desktop's layout, evenings", "places": ["look", "wallpaper", "desktop", "night"], "pages": ["worlds", "desktop"], "says": ["theme", "accent", "textSize"]},
+    {"id": "screens", "name": "Screens and sound", "about": "Size, brightness, second screens, volume, notifications", "places": ["displays", "sound", "quiet"], "pages": [], "says": ["brightness", "volume", "doNotDisturb"]},
+    {"id": "input", "name": "Keyboard, mouse and touchpad", "about": "Layouts, speed, swipes, shortcuts", "places": ["touchpad", "mouse", "keyboard"], "pages": ["keys"], "says": ["keyboardLayouts"]},
+    {"id": "connect", "name": "Connections", "about": "Wi-Fi and Bluetooth", "places": ["connections"], "pages": [], "says": []},
+    {"id": "apps", "name": "Apps", "about": "Get apps, and which one opens what", "places": ["apps"], "pages": ["apps"], "says": ["defaultBrowser"]},
+    {"id": "virgil", "name": "Virgil and models", "about": "Which AI answers, and how you speak to it", "places": [], "pages": ["models", "speech"], "says": []},
+    {"id": "privacy", "name": "Privacy", "about": "What leaves this computer, and what never does", "places": [], "pages": [], "says": []},
+    {"id": "computer", "name": "This computer", "about": "Health, space, battery, language, earlier versions", "places": ["power", "region"], "pages": ["setup", "recent"], "says": ["battery", "language"]}
+  ],
   "places": [
     {"id": "touchpad", "name": "Touchpad", "screen": "kcm_touchpad", "settings": ["touchpadSpeed", "touchpadScrollSpeed", "naturalScroll", "tapToClick", "twoFingerClick", "tapAndDrag", "typingGuard", "touchpadOffWithMouse", "swipeDown", "swipeUp", "desktops"], "screens": {"desktops": "kcm_kwin_virtualdesktops"}},
     {"id": "mouse", "name": "Mouse", "screen": "kcm_mouse", "settings": ["pointerSpeed", "cursorSize"], "screens": {"cursorSize": "kcm_cursortheme"}},

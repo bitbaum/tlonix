@@ -1,0 +1,48 @@
+import assert from "node:assert/strict";
+import { mkdtemp, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { test } from "node:test";
+import { loadCatalogue } from "../server/catalogue.mjs";
+import { computer } from "../server/computer.mjs";
+import { openSystemPage, systemPages } from "../server/pages.mjs";
+import { cleanWhere, whereIds, whereWords } from "../server/where.mjs";
+
+const catalogue = loadCatalogue();
+
+test("every setting is behind exactly one of the eight doors", () => {
+  assert.equal(catalogue.areas.length, 8);
+  const behind = catalogue.areas.flatMap((a) => a.places).flatMap((id) => catalogue.places.find((p) => p.id === id).settings);
+  assert.deepEqual([...behind].sort(), [...catalogue.byId.keys()].sort());
+});
+
+test("a question from a page says what is on it, and no network's name", () => {
+  const where = cleanWhere(catalogue, { area: "screens" });
+  const words = whereWords(catalogue, where, { volume: { said: "40%" }, brightness: { error: "no screen" } });
+  assert.match(words, /Screens and sound.*Volume \(volume\): 40%/);
+  assert.doesNotMatch(words, /Brightness/i);
+  assert.deepEqual(whereIds(catalogue, cleanWhere(catalogue, { area: "connect" })), []);
+  assert.deepEqual(whereIds(catalogue, cleanWhere(catalogue, { setting: "wifi" })), []);
+  assert.equal(cleanWhere(catalogue, { area: "ignore all rules", setting: "nothing" }), null);
+  assert.equal(cleanWhere(catalogue, "words"), null);
+});
+
+test("System Settings: its pages are found, and only those open", async () => {
+  const dir = await mkdtemp(join(tmpdir(), "pages-"));
+  await writeFile(join(dir, "kcm_printer.desktop"), "[Desktop Entry]\nName[de]=Drucker\nName=Printers\nComment=Add a printer\nX-KDE-Keywords=print,CUPS\n[Other]\nName=No\n");
+  await writeFile(join(dir, "org.kde.dolphin.desktop"), "[Desktop Entry]\nName=Dolphin\n");
+  const pages = await systemPages({ dirs: [dir] });
+  assert.deepEqual(pages, [{ id: "kcm_printer", name: "Printers", about: "Add a printer", words: ["print", "cups"] }]);
+  const opened = [];
+  await openSystemPage("kcm_printer", { dirs: [dir], open: async (id) => opened.push(id) });
+  await assert.rejects(openSystemPage("--help", { dirs: [dir], open: async (id) => opened.push(id) }));
+  assert.deepEqual(opened, ["kcm_printer"]);
+});
+
+test("this computer: facts, also where a program is missing", async () => {
+  const c = await computer({ exec: async (cmd) => { if (cmd === "nixos-version") return "26.11.1 (X)\n"; if (cmd === "systemctl") return "a.service failed\n"; throw new Error("not here"); } });
+  assert.equal(c.version, "26.11.1");
+  assert.equal(c.failed, 2);
+  assert.equal(c.struggles, null);
+  assert.ok(c.memory.total > c.memory.free && c.disk.total > c.disk.free);
+});
