@@ -128,7 +128,7 @@ Item {
             root.handleMessage("That password is not right. Try again.");
             root.clearPassword();
             root.auth.startAuthenticating();
-            shakeAnim.restart();
+            if (!root.calm) shakeAnim.restart();
         }
 
         function onSucceeded() {
@@ -359,7 +359,7 @@ Item {
                 elide: Text.ElideRight
                 text: root.hasWallpaper && wallpaper.placeName ? String(wallpaper.placeName) : ""
                 textFormat: Text.PlainText
-                color: brand.inkFaint
+                color: brand.inkSoft
                 font.family: brand.serif
                 font.pixelSize: Math.round(Math.max(brand.px(19), Math.min(root.height, root.width) * 0.018))
                 opacity: lockScreenRoot.uiVisible ? 0 : 1
@@ -407,6 +407,7 @@ Item {
                     wrapMode: Text.Wrap
                     visible: text.length > 0
                     text: root.notification.length > 0 ? root.notification : capsLock.locked ? "Caps Lock is on." : ""
+                    onTextChanged: said => { if (said.length > 0) Accessible.announce(said); }
                     color: brand.warn
                     font.family: brand.sans
                     font.pixelSize: brand.px(13)

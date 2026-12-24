@@ -41,6 +41,10 @@ Rectangle {
         anchors.rightMargin: go.width
         verticalAlignment: TextInput.AlignVCenter
         focus: true
+        // (A TextInput is no stop for Tab unless told: without this, Tab goes to
+        // the quiet words and never comes back.)
+        activeFocusOnTab: true
+        Accessible.name: field.placeholder
         enabled: !field.busy
         echoMode: field.secret ? TextInput.Password : TextInput.Normal
         passwordCharacter: "•"
@@ -71,15 +75,22 @@ Rectangle {
         }
     }
     // The whole right end of the field sends it, not the arrow's disc alone.
-    MouseArea {
-        id: go
+    Item {
         anchors.right: parent.right
-        width: Math.max(brand.finger, brand.px(52))
+        width: go.width
         height: parent.height
-        hoverEnabled: true
         visible: input.text.length > 0
-        enabled: !field.busy
-        cursorShape: Qt.PointingHandCursor
-        onClicked: field.submitted()
+        Accessible.role: Accessible.Button
+        Accessible.name: "Go"
+        Accessible.onPressAction: if (!field.busy) field.submitted()
+        MouseArea {
+            id: go
+            width: Math.max(brand.finger, brand.px(52))
+            height: parent.height
+            hoverEnabled: true
+            enabled: !field.busy
+            cursorShape: Qt.PointingHandCursor
+            onClicked: field.submitted()
+        }
     }
 }

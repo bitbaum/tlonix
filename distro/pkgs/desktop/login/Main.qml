@@ -187,11 +187,18 @@ Item {
                                 text: person.realName.length > 0 ? person.realName : person.name
                                 textFormat: Text.PlainText
                                 elide: Text.ElideRight
-                                color: person.chosen ? brand.ink : brand.inkFaint
+                                color: person.chosen ? brand.ink : brand.inkSoft
                                 opacity: person.whole ? 1 : 0.45
                                 font.family: brand.serif
                                 font.italic: true
                                 font.pixelSize: brand.px(26)
+                            }
+                            Rectangle {
+                                visible: person.chosen && people.count > 1
+                                anchors.top: called.bottom
+                                width: called.width
+                                height: 1
+                                color: brand.accent
                             }
                             MouseArea {
                                 anchors.fill: parent
@@ -236,6 +243,7 @@ Item {
                 height: Math.max(brand.px(20), implicitHeight)
                 wrapMode: Text.Wrap
                 text: root.message.length > 0 ? root.message : keyboard.capsLock ? "Caps Lock is on." : ""
+                onTextChanged: said => { if (said.length > 0) Accessible.announce(said); }
                 color: brand.warn
                 font.family: brand.sans
                 font.pixelSize: brand.px(13)
@@ -264,6 +272,7 @@ Item {
     Flow {
         id: more
         visible: root.way && !root.tapping
+        Keys.onEscapePressed: root.take()
         readonly property real all: {
             let sum = 0;
             for (const word of [desk, keys, sleep, again, off]) if (word.visible) sum += word.width;
@@ -280,13 +289,19 @@ Item {
             id: desk
             visible: sessions.count > 1
             text: root.sessionName
-            onClicked: root.sessionIndex = (root.sessionIndex + 1) % sessions.count
+            onClicked: {
+                root.sessionIndex = (root.sessionIndex + 1) % sessions.count;
+                root.take();
+            }
         }
         Quiet {
             id: keys
             visible: keyboard.layouts.length > 1
             text: keyboard.layouts.length > 0 ? keyboard.layouts[keyboard.currentLayout].longName : ""
-            onClicked: keyboard.currentLayout = (keyboard.currentLayout + 1) % keyboard.layouts.length
+            onClicked: {
+                keyboard.currentLayout = (keyboard.currentLayout + 1) % keyboard.layouts.length;
+                root.take();
+            }
         }
         Quiet {
             id: sleep

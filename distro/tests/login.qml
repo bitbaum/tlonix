@@ -115,6 +115,14 @@ Window {
                 if (low > login.height * 0.5) said.push("the keys to tap would cover the field: it ends at " + Math.round(low) + " of " + login.height);
                 if (field.mapToItem(login, 0, 0).y < 0) said.push("the field is above the screen");
             }
+            // Tab goes round: from the field, over the quiet words, back to the field.
+            if (!now.second && !now.tapped) {
+                const start = find(login, function (i) { return i.activeFocus && i.echoMode !== undefined; });
+                let stop = start, steps = 0;
+                do { stop = stop ? stop.nextItemInFocusChain(true) : null; steps += 1; } while (stop && stop !== start && steps < 40);
+                if (!start) said.push("no field has the keyboard");
+                else if (stop !== start || steps < 2) said.push("Tab does not come back to the field");
+            }
             const way = find(login, function (i) { return i.secret === true; }).visible;
             if (way === !!now.second) said.push(now.second ? "a second screen shows the whole login" : "there is no way in");
             said.forEach(function (s) { console.warn("FAULT " + name + ": " + s); });
