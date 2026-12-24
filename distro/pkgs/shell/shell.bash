@@ -1,0 +1,41 @@
+# Tlonix in the terminal: what a builder reaches for, already there.
+#
+#   Ctrl+R   search everything you ever typed
+#   Alt+C    go to a folder below this one, by a few letters
+#   Ctrl+T   put a file's path on the line
+#   z name   go to a folder you were in before, from anywhere
+#   a prompt that shows the folder, the branch and what is not saved yet
+#   a project's own tools appear when you enter its folder (direnv)
+#
+# It adds; it takes nothing away, and what your own ~/.bashrc says wins,
+# because that is read after this. For a terminal with none of it:
+#
+#   tlonix shell plain       (and `tlonix shell comfort` to have it back)
+
+case $- in *i*) ;; *) return 0 ;; esac
+[ -z "${TLONIX_SHELL_LOADED:-}" ] || return 0
+[ -z "${TLONIX_PLAIN:-}" ] || return 0
+[ ! -e "${XDG_CONFIG_HOME:-$HOME/.config}/tlonix/plain-shell" ] || return 0
+TLONIX_SHELL_LOADED=1
+
+# What you typed stays: from every window, with its time, once.
+shopt -s histappend cmdhist checkwinsize
+HISTCONTROL=ignoreboth:erasedups
+HISTSIZE=100000
+HISTFILESIZE=200000
+HISTTIMEFORMAT='%F %T  '
+
+# A terminal that cannot draw (a serial line, an editor's dumb pane) gets
+# the settings above and nothing that paints.
+case ${TERM:-dumb} in dumb | linux) return 0 ;; esac
+
+eval "$(@fzf@ --bash)"
+export FZF_DEFAULT_OPTS="${FZF_DEFAULT_OPTS:---height=40% --layout=reverse --border=rounded --color=bg+:#1b1b22,fg+:#f2efe8,hl:#e8c07a,hl+:#e8c07a,pointer:#e8c07a,prompt:#e8c07a,border:#33333d,info:#8a8a96}"
+
+eval "$(@zoxide@ init bash)"
+
+# The prompt: yours if you have one (~/.config/starship.toml), else Tlonix's.
+if [ -z "${STARSHIP_CONFIG:-}" ] && [ ! -e "${XDG_CONFIG_HOME:-$HOME/.config}/starship.toml" ]; then
+  export STARSHIP_CONFIG=@out@/share/tlonix/starship.toml
+fi
+eval "$(@starship@ init bash)"

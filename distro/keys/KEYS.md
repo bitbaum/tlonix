@@ -65,6 +65,9 @@ Verified against Plasma 6 sources on 2026-12-23.
 | `Meta+.` | Emoji picker |
 | `Meta+Alt+K` | Switch keyboard layout |
 | `Esc` | Close Virgil's quick window |
+| `Ctrl+R` | Search everything you typed |
+| `Alt+C` | Go to a folder below this one |
+| `Ctrl+T` | Put a file's path on the line |
 
 Ctrl+. is not a global shortcut. It still opens the guide on the website.
 

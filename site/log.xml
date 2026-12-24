@@ -19,6 +19,25 @@
         &lt;p&gt;Three things that got in the way are repaired. When you leave for the browser to get a key, the form stays open. The apps shown under an answer are the ones the answer names. And a change that is ready and waits for your yes stands at the top; if you are not looking at the window, the desktop's message about it stays until you close it. This was tried with tests and pictures, not yet in daily use.&lt;/p&gt;</content>
   </entry>
   <entry>
+    <title>Music is always one touch away</title>
+    <link rel="alternate" type="text/html" href="https://tlonix.com/log.html#music-one-touch"/>
+    <id>https://tlonix.com/log.html#music-one-touch</id>
+    <published>2026-12-23T23:30:00Z</published>
+    <updated>2026-12-23T23:30:00Z</updated>
+    <content type="html">&lt;p&gt;The bar now always has a small play sign. Nothing plays: one touch starts music for this hour. Something plays: its name is there with pause, and a touch on the name gives back, next and the place in the piece.&lt;/p&gt;
+        &lt;p&gt;It is there on computers that have Klangy, Tlonix's own player. Without it, the sign appears only while something plays.&lt;/p&gt;</content>
+  </entry>
+  <entry>
+    <title>The terminal, ready for building</title>
+    <link rel="alternate" type="text/html" href="https://tlonix.com/log.html#terminal-ready"/>
+    <id>https://tlonix.com/log.html#terminal-ready</id>
+    <published>2026-12-23T23:00:00Z</published>
+    <updated>2026-12-23T23:00:00Z</updated>
+    <content type="html">&lt;p&gt;Every terminal on Tlonix now starts with what a builder reaches for. Ctrl+R searches everything you ever typed. Alt+C goes to a folder below, and z to one you were in before, by a few letters. The prompt shows the folder, the branch and what is not saved. A project's own tools appear when you enter its folder.&lt;/p&gt;
+        &lt;p&gt;One command starts your coding helper where you are: tlonix code. It takes Claude Code, Codex, OpenCode, Gemini, Aider or Goose, whichever you installed.&lt;/p&gt;
+        &lt;p&gt;It adds and takes nothing away, and your own settings win. For a terminal with nothing added: tlonix shell plain.&lt;/p&gt;</content>
+  </entry>
+  <entry>
     <title>An update could be put back by a change of your own, repaired</title>
     <link rel="alternate" type="text/html" href="https://tlonix.com/log.html#update-kept"/>
     <id>https://tlonix.com/log.html#update-kept</id>
