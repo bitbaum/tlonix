@@ -66,6 +66,18 @@ export type SpeechView = {
   vendor: string | null;
   vendors: { id: string; label: string; keyUrl?: string; keyHint?: string }[];
 };
+/** The models that think on this computer (server/think.mjs), with what was measured (scripts/measure-model.mjs). */
+export type ThinkModel = { id: string; name: string; note: string; maker: string; right: number; of: number; seconds: number; first: number; memory: number; here: boolean; why: string | null; download: number; disk: number };
+export type ThinkView = {
+  best: string | null;
+  free: number;
+  metered: boolean;
+  job: { id: string; stage: "engine" | "download"; done: number; total: number } | null;
+  trouble: { id: string; message: string } | null;
+  models: ThinkModel[];
+};
+/** An online model as OpenRouter's public list has it (server/compare.mjs): dollars for a million tokens. */
+export type Priced = { id: string; name: string; maker: string; reads: number | null; input: number; output: number; pictures: boolean; since: number | null };
 export type Offer = { id: string; text: string; ask: string; open?: "apps" | "speech" | "setup"; action?: "update" | "fetch" };
 export type App = {
   /** A nixpkgs package (installed by a build), or a web app (`id` and `web`). */
@@ -85,5 +97,5 @@ export type App = {
 /** What is playing now, or was. */
 export type Playing = { playing: boolean; name?: string; country?: string; tags?: string[]; query?: string; last?: { name: string } };
 /** Which model answers: the choices, the pick ("" is automatic), and the person's own. */
-export type Models = { name: string; pick: string; own: { vendor: string; model: string; key: string } | null; served: string | null; choices: string[]; vendors: { id: string; label: string; keyUrl?: string; keyHint?: string; modelExample?: string }[] };
+export type Models = { name: string; pick: string; own: { vendor: string; model: string; key: string } | null; kept: { vendor: string; model: string } | null; given: { kind: string; model: string }[]; served: string | null; choices: string[]; vendors: { id: string; label: string; keyUrl?: string; keyHint?: string; modelExample?: string }[] };
 export type Shelf = { id: string; title: string; apps: App[] };

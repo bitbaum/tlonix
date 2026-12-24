@@ -1,0 +1,33 @@
+{
+  "models": [
+    {
+      "id": "small",
+      "tag": "qwen2.5:1.5b",
+      "name": "Small",
+      "note": "The lightest. Understands plain wishes, and misses many.",
+      "maker": "Qwen 2.5 1.5B by Alibaba, Apache 2.0",
+      "right": 4,
+      "of": 16,
+      "seconds": 4,
+      "first": 30,
+      "bytes": 986062749,
+      "memory": 1173136342,
+      "computer": 8000000000
+    },
+    {
+      "id": "able",
+      "tag": "gemma4:e2b-it-qat",
+      "name": "Able",
+      "note": "Understands most wishes.",
+      "maker": "Gemma 4 E2B by Google, Apache 2.0",
+      "right": 11,
+      "of": 16,
+      "seconds": 7,
+      "first": 23,
+      "bytes": 4336359085,
+      "memory": 3586591291,
+      "computer": 16000000000
+    }
+  ],
+  "engine": { "bytes": 20632245, "disk": 86860984 }
+}

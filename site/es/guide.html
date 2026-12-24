@@ -227,14 +227,14 @@
   <div class="wrap">
     <div class="sh reveal"><span class="n">07</span><span class="t">Con qué piensa</span><span class="rule"></span></div>
     <h2 class="title reveal" id="models-title">Cualquier modelo. <span class="soft">Incluido uno que nunca sale de la máquina.</span></h2>
-    <p class="intro reveal">Los ajustes y los ambientes no necesitan modelo. Para otros deseos (<q>haz que parezca un submarino</q>) Virgil toma el primer modelo que haya: uno en esta computadora, tu propia clave o tu propio Claude Code. Sin ninguno, la computadora está completa sin nada de IA.</p>
+    <p class="intro reveal">Los ajustes y los ambientes no necesitan modelo. Para otros deseos (<q>haz que parezca un submarino</q>) eliges quién piensa, en una página de la ventana de Virgil: un modelo en esta computadora, una empresa con tu propia clave o tu propio Claude Code. Sin ninguno, la computadora está completa sin nada de IA.</p>
     <details class="how reveal"><summary>¿Cómo?</summary><div class="how-body"><p>El guía es un programa entre los demás, no el suelo sobre el que se apoyan. Un modelo local se ejecuta en tu propia máquina; uno alojado solo se llama si añades su clave.</p><p class="eg"><span class="label">Ejemplo</span> desconecta la red. La computadora y sus programas siguen funcionando, y también un modelo en la computadora, si activaste uno; solo un modelo alojado necesita la conexión.</p><p class="how-ask"><a href="es/glossary.html" class="ask-link" data-ask="Which model does the guide use, and what works without one?">Pregúntale a <span data-guide-name>Virgil</span> sobre esto</a></p></div></details>
     <div class="ai">
       <article class="reveal">
         <div class="top-row"><span class="label">Lenguaje, local</span><span class="st st-today">funciona hoy</span></div>
         <h3>Un modelo en tu propia computadora.</h3>
-        <p>Desactivado por defecto; una línea, <code>tlonix.ai.local.enable = true;</code>, trae Ollama con un modelo pequeño, de alrededor de un gigabyte, que se descarga una vez.</p>
-        <details class="how"><summary>¿Cómo?</summary><div class="how-body"><p>Es lento en una máquina pequeña: en un portátil de cuatro núcleos de 2021 hizo un cambio en 6 a 11 segundos, y para cerca de la mitad de esos deseos no encontró nada que cambiar. Elegir el modelo según tu hardware está planeado.</p></div></details>
+        <p>Ninguno viene con el sistema. Abre Models en la ventana de Virgil, mira cuánto descarga un modelo y cuánta memoria ocupa, y pulsa Get. No hace falta contraseña, y Remove devuelve el espacio. Para todos en la computadora hay una línea: <code>tlonix.ai.local.enable = true;</code></p>
+        <details class="how"><summary>¿Cómo?</summary><div class="how-body"><p>Hay dos, medidos en un portátil de cuatro núcleos de 2021 con dieciséis deseos que necesitan un modelo. El mayor, para computadoras con 16 GB de memoria, acertó 11, en unos 7 segundos cada uno. El pequeño, para 8 GB, acertó 4, en unos 4 segundos. La primera respuesta tras un arranque tarda hasta medio minuto. Virgil dice cuál le conviene a tu computadora.</p></div></details>
         <div class="facts"><span>Ollama</span><span>desactivado por defecto</span><span>funciona sin conexión</span></div>
         <div class="links"><a href="https://ollama.com/">Ollama</a><a href="https://github.com/ggml-org/llama.cpp">llama.cpp</a></div>
       </article>

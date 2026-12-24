@@ -54,6 +54,16 @@ is the same as Meta+Alt+Space.
   Plasma's shortcuts and work without Virgil, elsewhere he registers them. The
   speaking key is always his: only he hears when it is let go. Held, a pause
   is only a pause; tapped, two quiet seconds after speaking end the take.
+- **Models** is a page of the window (its footer, the model's name in the app
+  window, or "models", typed or said): what thinks and what hears, on this
+  computer, through the person's Claude, or online with their own key. Each
+  says what it costs, where the words go and which is in use.
+  `server/think.mjs` fetches Ollama and a model from `models.json` without a
+  password and runs them as the person, on `127.0.0.1`; only models measured
+  with `scripts/measure-model.mjs` are in that list. `server/compare.mjs` asks
+  for OpenRouter's public price list when the comparison is opened, never
+  before. A key is entered in the app window, which stays while the browser is
+  in front.
 - **Speaking** is the person's choice, made at the first press of the
   microphone: a model on this machine (`speech.json`, each with its size and
   whether it fits), or online with their own key. Nothing is fetched before.

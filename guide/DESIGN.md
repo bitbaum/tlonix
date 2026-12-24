@@ -187,11 +187,13 @@ measured by what is NOT there.
 | W3 | Nothing is cut off at its edge. | the shadow's reach is inside the margin | the same script |
 | W4 | A person sees what Virgil is doing. | every tool call is one line in their words, while it runs and under the answer | state `05-working`, `06-answer` |
 | W5 | A change to the system reads as a sentence. | the sentence, the risk if any and Approve are visible without opening anything; the lines are one tap away | state `07-ready-to-approve`, `08-careful` |
-| W6 | Leaving does not lose anything. | the conversation and open proposals are there on return; a build that finishes while away sends one notification | `hidden()` in `ui/main.tsx`; the `system` listener in `server/main.mjs` |
+| W6 | Leaving does not lose anything. | the conversation and open proposals are there on return; a build that finishes while nobody looks at the window sends one notification, which stays until it is read; in the window it stands above everything else | `hidden()` in `ui/main.tsx`; the `system` listener in `server/main.mjs`; state `35-app-choices-and-a-build` |
 | W7 | A click opens Virgil and he stays. | the menu, the panel's star, the sky and the welcome open the app window, which a click elsewhere does not close | `tlonix-guide open` in `server/main.mjs`; `"window"` in `shell/guide-shell.py` |
 | W8 | He goes where he is put. | the quick window moves by dragging Virgil's mark and opens there again; the app window moves and resizes like any other | `startSystemMove` in `shell/guide-shell.py`; `moved` in `shell/kwin-guide.js` |
 | W9 | Anything a chat takes, he takes. | pictures, screenshots (paste or drop) and text files go with the words to whichever model answers | chatkit's `attach` in `ui/main.tsx`; `server/model/attachments.mjs`; `test/attachments.test.mjs` |
-| W10 | An app is a choice, not a package. | a wish for an app shows every app that answers it, who makes each, open or closed, its page and the trade-off, with Ask before Get | `need` in `apps.json`; `withChoices` in `server/apps.mjs`; `test/agent.test.mjs` |
+| W10 | An app is a choice, not a package. | a wish for an app shows every app that answers it, who makes each, open or closed, its page and the trade-off, with Ask before Get; under an answer stand the apps it names | `need` in `apps.json`; `withChoices` and `choicesUnder` in `server/apps.mjs`; `test/agent.test.mjs`, `test/models.test.mjs` |
+| W11 | A model is chosen with its price and its reach in view. | each row: what it costs, where the words go, whether it is in use; a model for this computer only with numbers measured by `scripts/measure-model.mjs` | states `32` to `34a`; `test/models.test.mjs` |
+| W12 | Fetching a key does not lose the form. | a key is entered in the app window, which stays when the browser comes to the front | `stay` in `ui/main.tsx` |
 
 **Two shapes, one window program.** Meta+Space opens the quick window:
 frameless, as tall as what it shows (W1, W2), gone on Escape or when focus
@@ -232,6 +234,18 @@ typing an app's name shows it with Get, with no model; Get proposes the
 install and nothing is installed before "Do it". Until one everyday app is
 here Virgil offers the shelf himself, once. Where the program is not made by
 the service it opens (WhatsApp), its line says so.
+
+**Models** (`ui/models.tsx`): one page for what thinks and what hears, in
+the order of how far the words travel: this computer, your Claude, a company
+you have a key for. It is reached from the footer, from the model's name in
+the app window and by the word "models". A model on this computer works like
+the ones that hear: Get, progress, Stop, Use, Remove, no password. It is the
+person's own (`~/.local/share/tlonix-guide/thinking`), and if it fails nothing
+is asked online in its place. The model the system runs for everyone
+(`tlonix.ai.local`) is part of "What this computer was set up with". A saved
+key is checked again by the service, with the model, and an empty field means
+the key that is there. The comparison is OpenRouter's public list: prices are
+theirs, and what the list does not say is not shown.
 
 **The settings finder stays ours** (`shared/match.mjs`). `@bitbaum/searchkit`
 finds names with typos; this also reads which way a phrase wants a setting to

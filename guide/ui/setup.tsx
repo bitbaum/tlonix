@@ -6,7 +6,7 @@ import { api } from "./api";
 type Item = { id: string; name: string; why: string; on: boolean; open?: "speech" };
 type View = { machine: string; metered: boolean; items: Item[] };
 
-export function Setup({ onDone, onSpeech, onTrouble }: { onDone: (r: { speech: boolean; system: boolean }) => void; onSpeech: () => void; onTrouble: (text: string) => void }) {
+export function Setup({ onDone, onSpeech, onTrouble }: { onDone: (r: { speech: boolean; models: boolean; system: boolean }) => void; onSpeech: () => void; onTrouble: (text: string) => void }) {
   const [view, setView] = useState<View | null>(null);
   const [off, setOff] = useState<Record<string, boolean>>({});
   const [busy, setBusy] = useState(false);
@@ -56,7 +56,7 @@ export function Setup({ onDone, onSpeech, onTrouble }: { onDone: (r: { speech: b
             disabled={!ids.length || busy}
             onClick={() => {
               setBusy(true);
-              api<{ speech: boolean; system: boolean }>("/api/setup", { ids })
+              api<{ speech: boolean; models: boolean; system: boolean }>("/api/setup", { ids })
                 .then(onDone)
                 .catch((e) => {
                   setBusy(false);
