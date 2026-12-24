@@ -6,6 +6,7 @@ Rectangle {
     id: none
     color: "#0b0d12"
     property string zone: ""
+    property real letters: 1    // how much larger than usual this person reads
 
     Image {
         readonly property real size: Math.min(none.width, none.height) * 0.11
@@ -21,11 +22,11 @@ Rectangle {
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.top: parent.verticalCenter
         anchors.topMargin: none.height * 0.06
-        width: Math.min(none.width * 0.7, 640)
+        width: Math.min(none.width * 0.7, 640 * none.letters)
         horizontalAlignment: Text.AlignHCenter
         wrapMode: Text.Wrap
         color: "#a4a4ae"
-        font.pixelSize: Math.max(13, none.height * 0.016)
+        font.pixelSize: Math.max(13 * none.letters, none.height * 0.016)
         lineHeight: 1.35
         text: (none.zone ? "This computer's time zone (" + none.zone + ") names no city" : "This desktop does not say which time zone it is in")
               + ", so the sky has no place to be drawn for.\nRight-click the desktop, choose “Desktop and Wallpaper”, and give it a place."
