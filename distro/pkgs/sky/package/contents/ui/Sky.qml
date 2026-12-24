@@ -61,6 +61,8 @@ Item {
     // The pointer rests on the emblem. Whoever can see the pointer says so
     // (main.qml: the wallpaper itself lies under the desktop's icons and cannot).
     property bool hovered: false
+    // How much larger than usual this person reads (1: letters of 10 points). Whoever can ask the desktop says so.
+    property real letters: 1
     // A new World is travelled to. false: it simply stands there (previews).
     property bool travels: at === null
     // Previews: stop the journey at this point of it (0 .. 1) and stay there.
@@ -676,6 +678,7 @@ Item {
                 delegate: Shape {
                     required property var modelData
                     anchors.fill: parent
+                    preferredRendererType: Shape.CurveRenderer    // smooth lines: the other way draws them in steps
                     ShapePath {
                         strokeColor: Qt.rgba(0.85, 0.88, 1.0, 0.085); strokeWidth: 1; fillColor: "transparent"
                         startX: modelData[0][0]; startY: modelData[0][1]
@@ -702,6 +705,7 @@ Item {
                 visible: sky.starry > 0.02
                 time: sky.at ? sky.at.getTime() / 1000 : sky.wall
                 still: !sky.moving
+                letters: sky.letters
                 fixed: sky.at !== null
                 seed: Math.floor(sky.now.getTime() / 3600000)
                 zone: Qt.rect(width * 0.05, height * 0.07, width * 0.9, height * ((1 - sky.comp.horizon) * 0.82 - 0.07))
@@ -712,7 +716,17 @@ Item {
     // What is seen, in its order: the sky, the World, the rain, whoever flies past.
     // (One item, so that on the way to another World it can be kept as one picture.)
     Item { id: scene; anchors.fill: parent }
-    ShaderEffectSource { id: skyOut; parent: scene; anchors.fill: parent; sourceItem: skyStage; hideSource: true; live: true }
+    ShaderEffectSource {
+        id: skyOut
+        parent: scene
+        anchors.fill: parent
+        sourceItem: skyStage
+        hideSource: true
+        live: true
+        smooth: true
+        // As fine as the rain, and no finer: left alone it is every pixel of a dense screen, at every step of the clock.
+        textureSize: Qt.size(Math.max(2, Math.round(width * sky.dpr)), Math.max(2, Math.round(height * sky.dpr)))
+    }
 
     // ── the World ───────────────────────────────────────────────────────
     // Each pass is there only while it has something to draw.
@@ -836,6 +850,8 @@ Item {
     // it can be clicked: there is no emblem that is only a picture.
     readonly property real shortSide: Math.min(width, height)
     readonly property point roam: Qt.point(0.012 * shortSide, 0.010 * shortSide)
+    // How far the door reaches past the emblem on every side: on a small screen the emblem is less than a finger can hit (44).
+    readonly property real reach: Math.max(0, (44 - emblem.size) / 2)
     // The World's own places first (its manifest's `safe` spots, best first:
     // never on the thing it is about); then, for a desktop full of icons, the
     // edges of the screen.
@@ -850,7 +866,7 @@ Item {
         const x = place[0] * width, y = place[1] * height, cx = x + emblem.size / 2, cy = y + emblem.size / 2, keep = 0.13 * shortSide;
         const far = (p, up) => !up || Math.hypot(p.x * width - cx, p.y * height - cy) > keep;
         return far(moonPos, moon.elev > -2) && far(sunPos, sun.elev > -2)
-            && !(covered && covered(x - roam.x, y - roam.y, emblem.size + 2 * roam.x, emblem.size + 2 * roam.y));
+            && !(covered && covered(x - roam.x - reach, y - roam.y - reach, emblem.size + 2 * (roam.x + reach), emblem.size + 2 * (roam.y + reach)));
     }
     readonly property int wantedSpot: {
         coveredTick;
@@ -882,7 +898,7 @@ Item {
     // a little moon gold gathers behind it. A click goes through (travel, below).
     // Where it is and how big, for whoever watches the pointer. Shut while the emblem is on its way to another
     // place: what was put in its way has the pointer at once.
-    readonly property rect door: emblemOn && spot >= 0 && spot === wantedSpot && phase === "" ? Qt.rect(emblem.x, emblem.y, emblem.size, emblem.size) : Qt.rect(0, 0, 0, 0)
+    readonly property rect door: emblemOn && spot >= 0 && spot === wantedSpot && phase === "" ? Qt.rect(emblem.x - reach, emblem.y - reach, emblem.size + 2 * reach, emblem.size + 2 * reach) : Qt.rect(0, 0, 0, 0)
     property real warmth: (hovered && phase === "") || phase === "calling" ? 1 : 0
     Behavior on warmth { NumberAnimation { duration: sky.animate ? 900 : 0; easing.type: Easing.InOutSine } }
     // And when it is called (a click, the key, a word): at once, a little brighter still, so the wish is seen to be heard.
@@ -1111,7 +1127,7 @@ Item {
             readonly property bool whole: sky.how !== "through"
             sourceItem: whole ? scene : worldOut
             live: false
-            textureSize: whole ? Qt.size(Math.max(2, Math.round(sky.width * Screen.devicePixelRatio)), Math.max(2, Math.round(sky.height * Screen.devicePixelRatio))) : worldOut.textureSize
+            textureSize: whole ? skyOut.textureSize : worldOut.textureSize
             // Seen as itself only when it fades; the rings draw it otherwise.
             visible: sky.how === "fade"
             opacity: sky.phase === "fading" ? sky.ghostInk : 1
@@ -1191,7 +1207,7 @@ Item {
                 text: sky.worldTitle
                 color: "#ece8df"
                 font.family: "Inter"
-                font.pixelSize: 13
+                font.pixelSize: Math.round(13 * sky.letters)
                 font.weight: Font.Medium
                 font.letterSpacing: 0.3
                 renderType: Text.NativeRendering
