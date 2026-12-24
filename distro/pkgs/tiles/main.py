@@ -15,12 +15,16 @@ open(sys.argv[1], "w").write(new)
 
 code = open(sys.argv[2]).read()
 for old, new in (
-    ("    get shouldFloat() {\n        return (this.floatConfig", "    get pinned() {\n        return !this.window.deleted && this.window.keepAbove && this.window.onAllDesktops;\n    }\n"),
-    ("        if (this.window.fullScreen)\n            return WindowState.NativeFullscreen;", "        if (this.window.pinned)\n            return WindowState.Floating;\n"),
-    # Tiles switched off: they put back what they found, but not over this.
-    ("            if (this.layerManaged) {\n                this.window.keepAbove = this.keepAboveOriginal;", None),
+    ("    get shouldFloat() {\n        return (this.floatConfig", "    get pinned() {\n        return !this.window.deleted && this.window.keepAbove && this.window.onAllDesktops;\n    }\n{old}"),
+    ("        if (this.window.fullScreen)\n            return WindowState.NativeFullscreen;", "        if (this.window.pinned)\n            return WindowState.Floating;\n{old}"),
+    # Pinned, it is above the others, whatever the tiles say of their own.
+    ("        if (windowLayer !== undefined) {", "        if (windowLayer !== undefined && !this.pinned) {"),
+    # Switched off, the tiles put back what they found: not over a pin, and
+    # not a pin they found, which may be over by then.
+    ("            if (this.layerManaged) {\n                this.window.keepAbove", "            if (this.layerManaged && !this.pinned) {\n                this.window.keepAbove"),
+    ("        this.keepAboveOriginal = window.keepAbove;", "        this.keepAboveOriginal = window.keepAbove && !this.pinned;"),
 ):
     if code.count(old) != 1:
         sys.exit(f"the tiling script changed shape: {old!r}")
-    code = code.replace(old, new + old if new else old.replace("this.layerManaged", "this.layerManaged && !this.pinned"))
+    code = code.replace(old, new.replace("{old}", old))
 open(sys.argv[2], "w").write(code)
