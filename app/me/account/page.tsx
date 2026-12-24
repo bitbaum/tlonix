@@ -4,7 +4,7 @@ import { headers } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 import { PortalAccountPanel } from "@/components/portal/auth-screens";
 import { AccountShell, Group } from "@/components/portal/shell";
-import { getAuth, getSession } from "@/lib/auth";
+import { getAuth, sessionFor } from "@/lib/auth";
 import { portalMethods, portalOpen } from "@/lib/portal";
 import { SITE } from "@/lib/site";
 
@@ -18,7 +18,8 @@ export const dynamic = "force-dynamic";
  */
 export default async function AccountPage() {
   if (!portalOpen()) notFound();
-  const session = await getSession();
+  // Not getSession: see app/me/page.tsx.
+  const session = await sessionFor(await headers());
   if (!session) redirect("/sign-in?next=%2Fme%2Faccount");
   const user = session.user;
   const accounts = await getAuth()

@@ -66,9 +66,11 @@ into this file.
 
 Repo-only notes live below this line.
 
-- **Two owners.** `site/` is the website and belongs to the site's designer
-  (it is replaced wholesale from the design repository). Do not edit it here,
-  and do not restyle it. Everything else is the app around it. The app claims
+- **The website is `site/`, and it is edited here** (since 2026-12-21; before
+  that it was copied in whole from a design repository). It is plain files
+  with no build step, its look is decided in `site/style.css`, and Prettier
+  skips it: keep its own style. Refine it, do not redesign it. Everything else
+  is the app around it. The app claims
   names that may never exist in `site/`: `api/`, `ask/`, `signup/`, `_next/`,
   `account/`, `me`, `manage`, `sign-in` (`scripts/stage.mjs` fails the build if one
   does).
@@ -83,6 +85,13 @@ Repo-only notes live below this line.
   a method other than GET and HEAD, 416 for a byte range past a file's end.
 - Run: `pnpm install`, `pnpm dev`. Done means `pnpm run verify` is green; CI
   runs it verbatim, plus `pnpm run test:integration` against a real Postgres.
+- **Every page fits every screen.** `scripts/any-screen.mjs`
+  (`pnpm run check:screens`) opens every page of the site and every screen of
+  the app from 280 to 3440 pixels wide, with the portal off and on, and fails
+  when something sticks out, is cut or is squashed; on the app's own screens
+  also when text is under 12px or a finger misses a button. A new `page.tsx`
+  must be in its list. Without a build:
+  `node scripts/any-screen.mjs --origin URL ROUTE ...`.
 - **Privacy is the product.** The personal data is the `signups` table and,
   with the portal on, the account tables (`lib/db/schema.ts`), every one of
   which hangs off `users.id` with `ON DELETE CASCADE`: no IP address, no user
