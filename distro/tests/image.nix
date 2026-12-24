@@ -634,7 +634,13 @@ in
           stick.succeed("cp /tmp/usual.nix /mnt/etc/nixos/configuration.nix")
           print(stick.succeed("${install} 2>&1"))
           print(stick.succeed("ls -l /mnt/nix/var/nix/profiles /mnt/boot/loader/entries"))
-          stick.succeed("ls /mnt/boot/loader/entries | grep -q '^nixos-generation-3[.+]'")
+          # Its line in the menu, by the system it starts (the file is named
+          # by a sum, and the end of the name counts the tries).
+          newest_line = stick.succeed(
+              "grep -lF \"$(readlink /mnt/nix/var/nix/profiles/system-3-link)/init\" /mnt/boot/loader/entries/*.conf"
+          ).split()
+          assert len(newest_line) == 1, newest_line
+          newest_line = newest_line[0].rsplit("/", 1)[1].removesuffix(".conf").split("+")[0]
 
       stick.succeed("umount -R /mnt", f"cryptsetup close {mapper}")
       stick.shutdown()
@@ -689,7 +695,7 @@ in
 
       with subtest("the one installed with the newest Linux starts as well"):
           usual = installed.succeed("uname -r").strip()
-          installed.succeed("sed -i '/^default /d' /boot/loader/loader.conf && echo 'default nixos-generation-3*' >> /boot/loader/loader.conf")
+          installed.succeed(f"sed -i '/^default /d' /boot/loader/loader.conf && echo 'default {newest_line}*' >> /boot/loader/loader.conf")
           installed.shutdown()
           installed.start()
           unlock()
