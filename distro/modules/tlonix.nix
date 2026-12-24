@@ -60,12 +60,13 @@ let
     resolvedJson = pkgs.writeText "tlonix-keys.json" (builtins.toJSON resolvedKeys);
     skyExec = "${sky}/bin/tlonix-sky world next";
     tilesExec = "${tiles}/bin/tlonix-tiles";
-    # A session of its own in zellij. zellij does not look in /etc/xdg, so who
-    # has no file of their own is given ours; and its first question, whether
+    # A session of its own in zellij. zellij passes over /etc/zellij as soon as
+    # ~/.config/zellij exists, even empty, so who has no file of their own is
+    # given ours by name; and its first question, whether
     # it should be the desktop's terminal, is answered as its "Don't Show
     # Again" does, because one Enter there would change the desktop.
     dropDownExec = "${pkgs.kitty}/bin/kitten quick-access-terminal ${pkgs.writeShellScript "tlonix-drop-down" ''
-      [ -e "''${XDG_CONFIG_HOME:-$HOME/.config}/zellij/config.kdl" ] || set -- --config /etc/xdg/zellij/config.kdl
+      [ -e "''${XDG_CONFIG_HOME:-$HOME/.config}/zellij/config.kdl" ] || [ ! -e /etc/zellij/config.kdl ] || set -- --config /etc/zellij/config.kdl
       asked=''${XDG_DATA_HOME:-$HOME/.local/share}/zellij/desktop_integration.json
       [ -e "$asked" ] || { mkdir -p "''${asked%/*}"; echo '{"flags":["SetupNeverShow"]}' > "$asked"; }
       exec ${lib.getExe pkgs.zellij} "$@" attach --create drop-down
