@@ -253,11 +253,12 @@ export function Account({ account, onTrouble }: { account: AccountView | null; o
       <div className="g-fact">
         <span className="g-name">{account?.signedIn ? "Signed in" : "Not signed in"}</span>
         <span>
-          {account?.signedIn ? `${account.name ? `As ${account.name}. ` : ""}Virgil reads by himself and changes your own to-dos and calendar with an Undo. Anything that reaches others waits for your yes.`
+          {account?.signedIn ? `${account.name ? `As ${account.name}. ` : ""}Virgil reads by himself, and adds to your own to-dos and calendar with an Undo. Anything that reaches others waits for your yes, and so does everything once he has read what others wrote.`
+          : account?.shut ? "The keyring of this computer is locked, so Virgil cannot tell. Unlock it; this page changes by itself."
           : account?.asking ? "Your browser is open: say yes there, and this page changes by itself."
           : "Your browser opens and asks you there. Virgil never sees your password."}
         </span>
-        <button type="button" className="g-ghost small" disabled={!account} onClick={() => void go(account?.signedIn || account?.asking ? "/api/account/out" : "/api/account/in")}>
+        <button type="button" className="g-ghost small" disabled={!account || account.shut} onClick={() => void go(account?.signedIn || account?.asking ? "/api/account/out" : "/api/account/in")}>
           {account?.signedIn ? "Sign out" : account?.asking ? "Stop" : "Sign in"}
         </button>
       </div>

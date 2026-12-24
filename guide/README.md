@@ -97,8 +97,12 @@ is the same as Meta+Alt+Space.
   only when to ask: reading happens at once; their own to-dos and calendar too,
   with the undo the product names; everything else is shown word for word and
   waits for a yes. A tool that does not say it only reads counts as one that
-  does not. A spoken "yes" counts right after the question, except for what
-  deletes or cannot be taken back: that needs the button.
+  does not. Once a conversation has read what others wrote (a web page, an entry
+  in the account), their own things are asked for too, and an answer that read
+  the web does not read the account. The service itself asks the closing
+  question, so a spoken "yes" right after it can mean nothing else; what
+  deletes, publishes or decides needs the button. On the disk stays only the
+  name of a change and its way back, and nothing after signing out.
 
 ## Use it
 

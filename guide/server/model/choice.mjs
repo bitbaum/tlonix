@@ -5,7 +5,7 @@
 // be for, their addresses and the check of a key are @bitbaum/ai-kit's; the
 // key itself is kept in the person's keyring and never written to a file.
 
-import { spawn } from "node:child_process";
+import { execFile, spawn } from "node:child_process";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname } from "node:path";
 import { BYOK_VENDORS, byokVendor, isByokConfig } from "@bitbaum/ai-kit/byok";
@@ -31,7 +31,16 @@ function secretTool(args, input) {
 }
 /** Something else of Virgil's in the keyring, under a name of its own. */
 export const secret = (name, label) => ({
-  read: () => keyringKey(name),
+  // null: there is none. A keyring that is locked or does not answer throws:
+  // that is not the same, and nothing may be written over what is in there.
+  read: () =>
+    new Promise((resolve, reject) =>
+      execFile("secret-tool", ["lookup", "service", "tlonix-guide", "provider", name], { timeout: 5000 }, (err, stdout, stderr) => {
+        if (!err) return resolve(String(stdout).trim() || null);
+        if (err.code === 1 && !String(stderr).trim()) return resolve(null);
+        reject(new Error("the keyring of this computer does not open"));
+      }),
+    ),
   store: (text) => secretTool(["store", `--label=Virgil: ${label}`, "service", "tlonix-guide", "provider", name], text),
   clear: () => secretTool(["clear", "service", "tlonix-guide", "provider", name]).catch(() => {}),
 });

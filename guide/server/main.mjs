@@ -56,7 +56,7 @@ import { run } from "./drivers.mjs";
 import { isAside, isQuestion, shortAnswer, SPOKEN, stepLine } from "./talk.mjs";
 import { Reading } from "./web.mjs";
 import { Account } from "./account.mjs";
-import { Products } from "./products.mjs";
+import { askLine, Products } from "./products.mjs";
 import { frontWindow } from "./kwin.mjs";
 import { asVirgil, call, hearSignal, sessionBus, systemBus } from "./dbus.mjs";
 import { heldBySystem, HoldOrTap, keysNow, openKey, ours } from "./keys.mjs";
@@ -531,6 +531,7 @@ async function serve() {
   };
   const lang = /^[a-z]{2}/.exec(env.LANG || "")?.[0] ?? "en";
   let reading = new Reading({ lang }); // the web, as this conversation has seen it
+  const readings = new Map(); // conversation → its Reading, for one that is taken up again
   const report = async (r) => {
     const file = await writeReport({ ...r, dir: await reportsDir(run), lang });
     log("a report was written");
@@ -730,6 +731,8 @@ async function serve() {
   async function turn(wish, { attachments = [], chat, on, send = () => {}, spoken = "" }) {
     turnBusy = true;
     unwanted = false;
+    lastly = null; // a "yes" said from now on is no answer to what was asked before
+    const doneBefore = products.did.length;
     const proposals = new Set(system.proposals.keys());
     const asked = new Set(products.waiting().map((a) => a.id));
     const newAsk = () => products.waiting().filter((a) => !asked.has(a.id));
@@ -741,8 +744,14 @@ async function serve() {
         if (heard.chat) provider.fresh();
         heard.chat = chat;
         heard.since = [];
-        reading = new Reading({ lang });
+        reading = readings.get(chat) ?? new Reading({ lang });
+        // One from before the last start: what it has seen is not known any more.
+        if (!readings.has(chat) && (await chats.get(chat))?.messages?.length) reading.unsure();
+        readings.delete(chat);
+        readings.set(chat, reading);
+        if (readings.size > 40) readings.delete(readings.keys().next().value);
       }
+      if (attachments.length) reading.unsure();
       reading.begin(wish);
       heard.before = chat ? before(await chats.get(chat)) : "";
       // "play some jazz", "open SoundCloud": done at once, no model needed.
@@ -791,7 +800,7 @@ async function serve() {
         wish,
         (ev) => {
           // Addresses the model's own maker found for it: they may be read now.
-          if (ev.type === "found") return reading.found(ev.text);
+          if (ev.type === "found") return reading.found(ev.urls);
           if (ev.type === "tool" && /search_apps$/.test(ev.name))
             for (const a of withChoices(searchApps(ev.input?.query || "", { category: ev.input?.category || "", limit: 6 }), 6)) looked.set(a.attr || a.id, a);
           send(ev.type, ev);
@@ -806,12 +815,21 @@ async function serve() {
       const honest = honestReply(r.text || (state.mood && changes.length ? `${state.mood.name}: ${state.mood.say}.` : ""), changes);
       for (const d of honest.dropped) log(`reply corrected (${d.why}): ${d.sentence}`);
       const apps = looked.size ? await marked(choicesUnder(honest.text, [...looked.values()])) : [];
-      lastly = { chat, question: isQuestion(honest.text), did: changes.length > 0, proposal: proposed(), ask: newAsk().length === 1 ? newAsk()[0].id : undefined };
+      // An answer that was stopped or broke off leaves nothing waiting for a yes.
+      const whole = r.ok && !r.stopped;
+      if (!whole) for (const a of newAsk()) await products.answer(a.id, false).catch(() => {});
+      // One thing waits: then the last sentence is its question, and no other.
+      // A "yes" after it can mean nothing else.
+      const one = newAsk().length === 1 ? newAsk()[0] : null;
+      if (one) honest.text = askLine(honest.text, one);
+      const inAccount = products.did.slice(doneBefore);
+      if (!whole && inAccount.length) r.error = `${r.error || "It was stopped"}. Before that he did: ${inAccount.join("; ")}. "Undo" takes back the last one.`;
+      lastly = { chat, question: isQuestion(honest.text), did: changes.length > 0 || inAccount.length > 0, proposal: proposed(), ask: one?.id };
       if (r.threw && !r.stopped) send("error", { message: r.error });
-      else send("done", { ...r, text: honest.text, corrected: honest.dropped.length, ...(looked.size ? { apps } : {}) });
+      else send("done", { ...r, text: honest.text, corrected: honest.dropped.length + (one ? 1 : 0), ...(looked.size ? { apps } : {}) });
       if (r.ok && !(spoken && isAside(honest.text))) await remember(chat, wish, honest.text, attachments);
       if (r.provider) log(`answered by ${r.provider}${r.firstTool != null ? `, first change at ${r.firstTool} ms` : ""}`);
-      return { ok: r.ok, stopped: r.stopped, error: r.error, provider: r.provider, text: honest.text, changed: changes.length, changes, proposal: proposed(), asks: newAsk().map((a) => a.id), apps };
+      return { ok: r.ok, stopped: r.stopped, error: r.error, provider: r.provider, text: honest.text, changed: changes.length, changes, proposal: proposed(), asks: newAsk().map((a) => a.id), inAccount, apps };
     } catch (e) {
       send("error", { message: e.message });
       return { ok: false, error: e.message };
@@ -843,10 +861,9 @@ async function serve() {
       if (r.stopped) {
         // Broken off: nothing of it stays, and what it proposed is not built.
         if (r.changes?.length && !visible) await state.putBack(r.changes.map((c) => c.setting.id)).catch((e) => log(`put back: ${e.message}`));
-        for (const id of r.asks ?? []) await products.answer(id, false);
         if (r.proposal) await system.cancel(r.proposal).catch((e) => log(`cancel: ${e.message}`));
         events.emit("pending", state.card());
-        return { text: "" };
+        return { text: r.inAccount?.length ? `Stopped. Already done: ${r.inAccount.join("; ")}.` : "" };
       }
       if (r.provider === "none") {
         await aloud.show();
@@ -860,7 +877,7 @@ async function serve() {
         // What was done before it failed is said, never left in silence.
         const did = (r.changes ?? []).map((c) => sayChange(c.setting, c.from, c.to)).join("; ");
         if (state.confirming.size || r.proposal) await aloud.show();
-        return { text: `${did ? `${did}. Then the AI stopped answering.` : "The AI did not answer."} ${String(r.error || "").slice(0, 160)}`.trim(), changed: Boolean(did) };
+        return { text: `${did ? `${did}. Then the AI stopped answering.` : "The AI did not answer."} ${String(r.error || "").slice(0, 300)}`.trim(), changed: Boolean(did) };
       }
       if (isAside(r.text)) r.text = "";
       if (r.apps?.length || r.proposal || r.asks?.length || r.text.length > SHORT || state.confirming.size) await aloud.show(r.apps);
@@ -1099,7 +1116,11 @@ async function serve() {
       });
       return await account.view();
     },
-    "POST /api/account/out": () => account.signOut(),
+    "POST /api/account/out": async () => {
+      const view = await account.signOut();
+      await takes.record.forget("product");
+      return view;
+    },
     "POST /api/ask/answer": async (req) => {
       const { id, yes } = await readJson(req);
       return await products.answer(String(id), yes === true);

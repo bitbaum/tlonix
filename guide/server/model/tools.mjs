@@ -281,7 +281,7 @@ export async function runTool(name, args, { state, system, catalogue, moods, scr
     case "my_products":
       return await products.list(args.product === "loki" ? "loki" : "orangecat");
     case "use_product":
-      return await products.use(String(args.name ?? ""), args.input ?? {});
+      return await products.use(String(args.name ?? ""), args.input ?? {}, reading);
     case "read_page":
       return await reading.open(args.url);
     case "write_report": {

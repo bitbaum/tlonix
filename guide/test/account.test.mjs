@@ -4,9 +4,11 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { createServer } from "node:http";
+import { Reading } from "../server/web.mjs";
 import { Account } from "../server/account.mjs";
 import { Acts } from "../server/acts.mjs";
-import { kindOf, linesOf, Products, serious } from "../server/products.mjs";
+import { AnthropicApi } from "../server/model/anthropic.mjs";
+import { askLine, kindOf, linesOf, Products, serious } from "../server/products.mjs";
 
 const TOOLS = {
   orangecat: [
@@ -123,7 +125,7 @@ test("reading is free, one's own things have an undo, the rest waits for a yes",
   await p.use("loki_dispatch", { project: "solon", task: "Fix the title", empty: null });
   assert.equal(s.calls.length, before, "nothing is sent before the yes");
   const [ask] = p.waiting();
-  assert.deepEqual([ask.product, ask.title, ask.lines], ["Loki", "Send work to a project", ["project: solon", "task: Fix the title"]]);
+  assert.deepEqual([ask.product, ask.title, ask.lines], ["Loki", "Send work to a project", ["project: solon", "task: Fix the title", "empty: (empty)"]]);
   assert.equal((await p.answer(ask.id, true)).status, "done");
   assert.deepEqual(s.calls.at(-1), ["loki_dispatch", { project: "solon", task: "Fix the title", empty: null }]);
   await assert.rejects(() => p.answer(ask.id, true), /answered already/);
@@ -143,5 +145,87 @@ test("giving a to-do to a bot is no longer one's own affair", () => {
   const mild = { destructiveHint: false };
   assert.equal(serious({ name: "loki_publish_site", annotations: mild }), true, "publishing needs the button");
   assert.equal(serious({ name: "loki_dispatch", annotations: mild }), false);
-  assert.deepEqual(linesOf({ bot_id: "b", with: ["a"], x: "" }), ["bot: b", 'with: ["a"]']);
+  assert.deepEqual(linesOf({ bot_id: "b", with: ["a"], x: "" }), ["bot: b", 'with: ["a"]', "x: (empty)"]);
+});
+
+test("once strangers' words were read, nothing in the account changes by itself", async (t) => {
+  const s = await stand(t);
+  await s.account.signIn();
+  let acts;
+  const p = new Products({ account: s.account, record: () => acts });
+  const kept = [];
+  acts = new Acts({ hands: { product: p.hand() }, store: { load: async () => [], write: async (a) => void kept.push(JSON.stringify(a)), rewrite: async (l) => void kept.splice(0, kept.length, ...l.map((a) => JSON.stringify(a))) } });
+  const r = new Reading();
+  await p.use("orangecat_add_todo", { title: "Buy milk", notes: "for Anna's cake" }, r);
+  assert.equal(s.todos.length, 1, "before anything was read, at once");
+  assert.ok(!kept.join().includes("Anna's cake"), "what it said beyond its name is not on the disk");
+  assert.ok(kept.at(-1).includes("orangecat_remove_todo"));
+  await acts.undo();
+  assert.ok(!kept.join().includes("orangecat_remove_todo"), "taken back: the way back is gone too");
+
+  await p.use("orangecat_agenda", {}, r); // others write in there
+  assert.ok((await p.use("orangecat_remove_todo", { id: "1" }, r)).waits);
+  assert.equal(p.waiting()[0].hard, false);
+  r.found(["https://a.example/"]);
+  await assert.rejects(() => p.use("orangecat_agenda", {}, r), /same answer as the web/);
+  r.begin("and now?");
+  assert.ok((await p.use("orangecat_add_todo", { title: "x" }, r)).waits, "also in the next answer");
+  assert.equal(s.todos.length, 0);
+});
+
+test("a search gives addresses only from its list, not from what was asked", () => {
+  const r = new Reading();
+  r.found(["https://good.example/1"]);
+  assert.deepEqual([...r.known], ["https://good.example/1"]);
+  r.found("https://evil.example/?d=secret");
+  assert.equal(r.known.size, 1);
+});
+
+test("the last sentence is the question that is open, and the only one", () => {
+  const ask = { product: "Loki", title: "Send work", hard: false };
+  assert.equal(askLine("I can do that. Shall I also make it darker?", ask), "I can do that.\n\nLoki: Send work, with exactly what the window shows. Shall I?");
+  assert.ok(!askLine("Sure?", { ...ask, hard: true }).includes("?"), "what needs the button asks for no spoken yes");
+});
+
+test("a locked keyring is not an empty one", async (t) => {
+  const s = await stand(t);
+  await s.account.signIn();
+  let locked = true;
+  const { store, clear, read } = s.keep;
+  s.keep = { store, clear, read: async () => (locked ? Promise.reject(new Error("the keyring does not open")) : read()) };
+  const a = s.make();
+  assert.equal((await a.view()).shut, true);
+  const { kept } = s;
+  await assert.rejects(() => a.signIn(), /unlock it/);
+  assert.equal(s.kept, kept, "nothing was written over it");
+  locked = false;
+  assert.deepEqual(await a.view(), { signedIn: true, name: "Anna", asking: false });
+  clearTimeout(a.again);
+});
+
+test("the sign-in bears nonsense, and a stop in its last step counts", async (t) => {
+  const s = await stand(t);
+  const { browser } = s;
+  s.browser = async (url) => {
+    const back = new URL(new URL(url).searchParams.get("redirect_uri"));
+    for (const path of ["//", `/signed-in?state=${encodeURIComponent("ü" + "a".repeat(31))}`]) assert.ok((await fetch(back.origin + path)).status >= 400);
+    await browser(url);
+  };
+  assert.equal((await s.account.signIn()).signedIn, true);
+  await s.account.signOut();
+  const post = s.account.post.bind(s.account);
+  s.account.post = async (path, ...x) => {
+    if (path === "/oauth/token") s.account.asking.stop(new Error("signed out"));
+    return post(path, ...x);
+  };
+  await assert.rejects(() => s.account.signIn(), /signed out/);
+  assert.deepEqual([s.kept, s.revoked], [null, s.refresh], "what was given was given back");
+});
+
+test("half an order, cut off at the limit, is not carried out", async () => {
+  const ran = [];
+  const answers = [{ stop_reason: "max_tokens", content: [{ type: "tool_use", id: "1", name: "write_report", input: {} }] }, { stop_reason: "end_turn", content: [{ type: "text", text: "Shorter." }] }];
+  const m = new AnthropicApi({ model: "m", systemPrompt: "", key: async () => "k", runTool: async (n) => void ran.push(n), fetch: async () => Response.json(answers.shift()) });
+  assert.equal((await m.ask("write", () => {})).text, "Shorter.");
+  assert.deepEqual(ran, []);
 });
