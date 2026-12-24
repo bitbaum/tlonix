@@ -993,6 +993,14 @@ in
       hasCli = c: lib.any (p: (p.name or "") == "tlonix") c.environment.systemPackages;
     in
     assert hasCli plain;
+    # A timer that comes with the desktop stands outside timers.target.
+    assert lib.all (t: t.unitConfig.DefaultDependencies or true == false) (
+      lib.attrValues (
+        lib.filterAttrs (
+          n: t: lib.hasPrefix "tlonix" n && lib.elem "graphical-session.target" t.wantedBy
+        ) plain.systemd.user.timers
+      )
+    );
     assert plain.environment.etc."tlonix/cli.conf".text == "flake=/etc/nixos\nconfiguration=tlonix\n";
     assert moved.environment.etc."tlonix/cli.conf".text == "flake=/home/alice/nixos-config\nconfiguration=mine\n";
     pkgs.runCommand "tlonix-cli-check"
