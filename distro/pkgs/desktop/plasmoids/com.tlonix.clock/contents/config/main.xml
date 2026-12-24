@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kcfg xmlns="http://www.kde.org/standards/kcfg/1.0">
+  <kcfgfile name=""/>
+  <group name="General">
+    <!-- The machine's own answer (tlonix.sky.weather.enable) is put here when this is built. -->
+    <entry name="weather" type="Bool"><default>@weather@</default></entry>
+    <entry name="cities" type="StringList"><default></default></entry>
+    <!-- Nobody's news but the person's: empty until they name a source. -->
+    <entry name="news" type="StringList"><default></default></entry>
+  </group>
+</kcfg>

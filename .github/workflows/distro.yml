@@ -98,6 +98,7 @@ jobs:
             ".#checks.${{ matrix.system }}.sky-install" \
             ".#checks.${{ matrix.system }}.look" \
             ".#checks.${{ matrix.system }}.astro" \
+            ".#checks.${{ matrix.system }}.clock" \
             ".#checks.${{ matrix.system }}.options" \
             ".#checks.${{ matrix.system }}.keys" \
             ".#checks.${{ matrix.system }}.ledger" \

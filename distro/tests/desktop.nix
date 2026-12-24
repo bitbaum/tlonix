@@ -405,11 +405,11 @@
           machine.succeed("${asAlice "systemctl --user stop music"}")
           machine.wait_until_fails("pgrep -u alice -f '[m]usic-shell.py'", timeout=30)
           # The launcher and the notices are Tlonix's own, and Plasma's are not beside them.
-          for widget in ["com.tlonix.launcher", "com.tlonix.notices", "com.tlonix.playing"]:
+          for widget in ["com.tlonix.launcher", "com.tlonix.notices", "com.tlonix.playing", "com.tlonix.clock"]:
               machine.succeed(f"grep -q '^plugin={widget}$' {applets}")
-          for widget in ["kickoff", "notifications"]:
+          for widget in ["kickoff", "notifications", "digitalclock"]:
               machine.fail(f"grep -q '^plugin=org.kde.plasma.{widget}$' {applets}")
-          for widget in ["icontasks", "systemtray", "digitalclock", "showdesktop"]:
+          for widget in ["icontasks", "systemtray", "showdesktop"]:
               machine.succeed(f"grep -q '^plugin=org.kde.plasma.{widget}$' {applets}")
           machine.fail(f"grep -q '^plugin=org.kde.plasma.pager$' {applets}")
           machine.succeed(f"grep -q '^launchers=.*applications:tlonix-guide.desktop' {applets}")

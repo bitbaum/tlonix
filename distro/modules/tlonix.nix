@@ -39,7 +39,10 @@ let
   };
 
   # The desktop a new person starts with: the panel, the login, the splash.
-  desktop = pkgs.callPackage ../pkgs/desktop { inherit sky look location; };
+  desktop = pkgs.callPackage ../pkgs/desktop {
+    inherit sky look location;
+    defaultWeather = cfg.sky.weather.enable;
+  };
 
   # The keys: one definition (distro/keys/scheme.json), rebound with tlonix.keys.
   scheme = lib.importJSON ../keys/scheme.json;
@@ -387,8 +390,9 @@ in
       default = [
         pkgs.haruna
         pkgs.kdePackages.kcalc
+        pkgs.kdePackages.kclock
       ];
-      defaultText = lib.literalExpression "[ pkgs.haruna pkgs.kdePackages.kcalc ]";
+      defaultText = lib.literalExpression "[ pkgs.haruna pkgs.kdePackages.kcalc pkgs.kdePackages.kclock ]";
       example = lib.literalExpression "[ pkgs.vlc ]";
       description = ''
         What anybody expects of a computer on its first day and Plasma does

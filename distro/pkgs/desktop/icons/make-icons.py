@@ -55,6 +55,7 @@ ICONS = {
         + box(38.6, 36, 7.4, 15, 2.5, GOLD),
         ["org.kde.kcalc", "kcalc"],
     ),
+    "clock": ('<circle cx="32" cy="32" r="17" fill="none" stroke="' + INK + '" stroke-width="3"/>' + line("M32 22v10l7 5", GOLD, 3), ["org.kde.kclock", "preferences-system-time"]),
     "haruna": (shape("M25 19.500a2 2 0 013-1.700l19 12.500a2 2 0 010 3.400L28 46.200a2 2 0 01-3-1.700z") + box(16, 17, 4, 30, 2, GOLD), ["org.kde.haruna"]),
     "utilities-system-monitor": (line("M13 35h8l5-15 8 26 5-17 3 6h9", GOLD, 3.4) + line("M15 50h34", INK, 2), ["org.kde.plasma-systemmonitor"]),
     "tlonix-get": (line("M32 15v21M23 28l9 9 9-9", GOLD) + line("M16 39v6a3 3 0 003 3h26a3 3 0 003-3v-6"), []),

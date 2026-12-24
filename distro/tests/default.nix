@@ -172,9 +172,64 @@ in
         grep -v '^$' measured > $out
       '';
 
+  # The clock panel: what it works out by itself, and its commands given to
+  # KClock's own service, which keeps and rings the alarms.
+  clock =
+    pkgs.runCommand "tlonix-clock-check"
+      {
+        nativeBuildInputs = [
+          pkgs.kdePackages.qtdeclarative # qml
+          pkgs.kdePackages.kclock
+          pkgs.dbus
+          pkgs.systemd # busctl
+        ];
+        QT_QPA_PLATFORM = "offscreen";
+        LC_ALL = "C.UTF-8";
+        QT_FORCE_STDERR_LOGGING = "1";
+        dontWrapQtApps = true;
+      }
+      ''
+        export HOME=$TMPDIR XDG_RUNTIME_DIR=$TMPDIR/run
+        mkdir -p -m 700 $XDG_RUNTIME_DIR
+        mkdir work
+        cp ${packages.desktop}/share/plasma/plasmoids/com.tlonix.clock/contents/ui/clock.js work/
+        cp ${./clock.qml} work/clock.qml
+        cd work
+        qml --apptype core clock.qml -- plain 2>&1 | tee plain
+        test "$(grep -c '^qml: ok' plain)" = 16
+        cat > with-service.sh <<'END'
+        set -euo pipefail
+        logic() { qml --apptype core clock.qml -- "$@" 2>&1 | sed -nE 's/^qml: (SAY|GOT) //p'; }
+        does() { bash -c "$(logic say "$@")"; }
+        kclockd >service.log 2>&1 &
+        for _ in $(seq 60); do busctl --user status org.kde.kclockd >/dev/null 2>&1 && break; sleep 0.5; done
+        does addAlarm
+        does addTimer
+        sleep 2
+        alarm=$(does list | grep '^/Alarms/'); timer=$(does list | grep '^/Timers/')
+        logic answer "$(does read $alarm)" | tee got
+        logic answer "$(does read $timer)" | tee -a got
+        grep -qx 'alarm 7:30 on true Weekdays' got
+        grep -qxE 'timer of 1500 running true left 14[0-9]{2}' got
+        does off $alarm
+        does pause $timer
+        logic answer "$(does read $alarm)" | grep -qx 'alarm 7:30 on false Weekdays'
+        logic answer "$(does read $timer)" | grep -q 'running false'
+        does remove $alarm
+        does remove $timer
+        test -z "$(does list | grep -E '^/(Alarms|Timers)/' || true)"
+        echo "kept, read, switched off, paused and removed by the service"
+        kill %1
+        END
+        dbus-run-session --config-file=${pkgs.dbus}/share/dbus-1/session.conf -- bash with-service.sh 2>&1 | tee -a plain
+        grep -q '^kept, read' plain
+        cp plain $out
+      '';
+
   # The network ledger in the README is the whole of it: in everything Tlonix
-  # installs of its own, one piece of code opens a connection, and it is to
-  # one address. The list it found is the result: cat result
+  # installs of its own, three pieces of code open a connection: the sky's and
+  # the clock's weather, to one address, and the news somebody chose. The list
+  # it found is the result: cat result
   ledger =
     pkgs.runCommand "tlonix-network-ledger"
       {
@@ -204,8 +259,15 @@ in
         grep -rhoE "XMLHttpRequest\(|WebSocket|QtNetwork|QtWebSockets|QtWebEngine|urllib|http\.client|import socket|import requests|\b(curl|wget|nc|ssh)\b" $own | sort | uniq -c > calls || true
         cat calls
         test "$(cat calls | wc -l)" = 1
-        grep -qE "^ *1 XMLHttpRequest\($" calls
-        # And that one is the weather, behind the switch.
+        grep -qE "^ *3 XMLHttpRequest\($" calls
+        # The clock's two: the weather behind its switch, and the news only
+        # from addresses the person gave; there are none to begin with.
+        clock=$desktop/share/plasma/plasmoids/com.tlonix.clock/contents
+        test "$(grep -c "XMLHttpRequest(" $clock/ui/main.qml)" = 2
+        grep -q "if (!wantsWeather || " $clock/ui/main.qml
+        grep -q "if (!sources.length || " $clock/ui/main.qml
+        grep -q '<entry name="news" type="StringList"><default></default>' $clock/config/main.xml
+        # And the third is the sky's, behind the same kind of switch.
         grep -q "if (!weather) return" $sky/contents/ui/Sky.qml
         grep -q "api.open-meteo.com/v1/forecast" $sky/contents/ui/Sky.qml
 
