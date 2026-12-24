@@ -4,6 +4,7 @@
 // pictures/. Run after `npm run build`:
 //
 //   node scripts/pictures.mjs            # CHROME=/path/to/chrome if not on PATH
+//   node scripts/pictures.mjs 1/1 11     # only the states whose name starts so
 //   node scripts/pictures.mjs 2/3        # the second third; the parts may run side by side
 //
 // It fails when a number in DESIGN.md §9 is missed: the idle window is one
@@ -270,8 +271,22 @@ const enter = async (c) => {
   for (const kind of ["keyDown", "keyUp"]) await c.send("Input.dispatchKeyEvent", { type: kind, key: "Enter", code: "Enter", windowsVirtualKeyCode: 13, text: kind === "keyDown" ? "\r" : undefined });
 };
 
-const click = (css) => (c) => c.js(`document.querySelector(${JSON.stringify(css)}).click()`);
-const pressNamed = (words) => (c) => c.js(`(() => { const b = [...document.querySelectorAll(".g-models button")].find((b) => b.textContent.trim() === ${JSON.stringify(words)}); b.click(); setTimeout(() => b.scrollIntoView({ block: "start" }), 200); })()`);
+// A press waits for its button, as a person does: on a busy computer the page
+// may not have it yet.
+const press = (find, after = "") => async (c) => {
+  for (let i = 0; i < 100; i++) {
+    if (await c.js(`(() => { const b = ${find}; if (!b) return false; b.click(); ${after} return true; })()`)) return;
+    await sleep(100);
+  }
+  throw new Error(`there is nothing to press: ${find}`);
+};
+const named = (css, words) => `[...document.querySelectorAll(${JSON.stringify(css)})].find((b) => b.textContent.trim() === ${JSON.stringify(words)})`;
+const click = (css) => press(`document.querySelector(${JSON.stringify(css)})`);
+const pressNamed = (words) => press(named(".g-models button", words), `setTimeout(() => b.scrollIntoView({ block: "start" }), 200);`);
+const clickNamed = (words) => press(named("button", words));
+const page = (name) => press(named(".g-pages button", name));
+const wheelUp = (c) => c.send("Input.dispatchMouseEvent", { type: "mouseWheel", x: 700, y: 200, deltaX: 0, deltaY: -2000 });
+const pause = (ms) => () => sleep(ms);
 
 const STATES = [
   { name: "01-idle", idle: true },
@@ -318,8 +333,12 @@ const STATES = [
   { name: "28-quick-desktop", do: [type("desktop"), enter] },
   { name: "29-app-place", app: true, do: [type("touchpad settings"), enter], wait: 900 },
   { name: "30-app-playing", app: true, do: [type("play some jazz"), enter], wait: 1500 },
-  { name: "31-app-chats", app: true, do: [async (c) => c.js(`[...document.querySelectorAll(".g-foot button")].find((b) => b.textContent.trim() === "Chats").click()`)], wait: 600 },
-  { name: "32-app-models", app: true, do: [async (c) => c.js(`document.querySelector(".g-model").click()`)], wait: 900, has: "On this computer" },
+  { name: "31-app-folded", app: true, do: [type("why is it slow?"), enter, click(".g-rail .g-icon-button")], wait: 1500, has: "Memory is nearly full", hasNot: "New chat" },
+  { name: "31c-app-long-chat", app: { width: 1100, height: 480 }, do: [type("why is it slow?"), enter, pause(1500), type("why is it slow?"), enter, pause(1500), type("why is it slow?"), enter, pause(1500), wheelUp], wait: 600, sees: ".ck-jump" },
+  { name: "31a-app-worlds", app: true, do: [page("Worlds")], wait: 900, has: "A new World each day" },
+  { name: "31b-app-page-and-back", app: true, do: [type("why is it slow?"), enter, pause(1500), page("Help"), clickNamed("Back to the chat")], wait: 500, has: "Memory is nearly full", hasNot: "Fix something" },
+  { name: "24a-app-narrow-side-bar", app: { width: 640, height: 700 }, do: [click(".g-icon-button")], has: "New chat" },
+  { name: "32-app-models", app: true, do: [click(".g-model")], wait: 900, has: "On this computer" },
   { name: "32a-app-models-nothing-yet", app: true, set: { model: "none", models: NOTHING, speech: speech() }, do: [type("models"), enter], has: "Best for this computer" },
   { name: "32b-app-models-getting", app: true, set: { model: "none", models: NOTHING, thinking: { job: { id: "able", stage: "download", done: 412e6, total: 4336359085 } } }, do: [type("show me the models"), enter], has: "Downloading: 412 MB" },
   { name: "32c-app-models-in-use", app: true, set: { model: "local", models: { ...NOTHING, name: "local", pick: "local:able", choices: ["local:able"] }, thinking: { here: ["able"] } }, do: [click(".g-model")], has: "In use" },
@@ -337,7 +356,7 @@ const STATES = [
 
 const server = makeServer({ routes, token: TOKEN, uiDir: join(root, "dist"), port: PORT, log: () => {} });
 await new Promise((res, rej) => server.once("error", rej).listen(PORT, "127.0.0.1", res));
-if (PARTS === 1) await rm(out, { recursive: true, force: true });
+if (PARTS === 1 && !process.argv[3]) await rm(out, { recursive: true, force: true });
 await mkdir(out, { recursive: true });
 const c = await chrome();
 const report = [];
@@ -345,7 +364,7 @@ const problems = [];
 try {
   await c.send("Page.enable");
   await c.send("Emulation.setDeviceMetricsOverride", { width: WIDTH, height: 900, deviceScaleFactor: 2, mobile: false });
-  for (const st of STATES.filter((_, i) => i % PARTS === PART - 1)) {
+  for (const st of STATES.filter((s, i) => (process.argv[3] ? s.name.startsWith(process.argv[3]) : i % PARTS === PART - 1))) {
     scenario = { welcome: false, offers: [], card: { items: [], sentence: "" }, proposals: [], model: "claude-cli", ...(st.set || {}) };
     const app = st.app ? { width: 1100, height: 740, ...(typeof st.app === "object" ? st.app : {}) } : null;
     await c.send("Emulation.setDeviceMetricsOverride", { width: app ? app.width : WIDTH, height: app ? app.height : 900, deviceScaleFactor: 2, mobile: false });
@@ -366,6 +385,7 @@ try {
     const words = await c.js(`document.querySelector(".g-card").innerText`);
     if (st.has && !words.includes(st.has)) problems.push(`${st.name}: "${st.has}" is not in the window: ${words.slice(0, 300)}`);
     if (st.hasNot && words.includes(st.hasNot)) problems.push(`${st.name}: "${st.hasNot}" is still in the window`);
+    if (st.sees && !(await c.js(`(() => { const e = document.querySelector(${JSON.stringify(st.sees)}); if (!e) return false; const r = e.getBoundingClientRect(); const on = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); return Boolean(on && (e === on || e.contains(on))); })()`))) problems.push(`${st.name}: ${st.sees} cannot be seen or pressed`);
     const m = await c.js(`(() => { const card = document.querySelector(".g-card").getBoundingClientRect(); const veil = getComputedStyle(document.querySelector(".g-veil")); const shadow = getComputedStyle(document.querySelector(".g-card")).boxShadow; return { title: document.title, card: Math.ceil(card.height), top: parseFloat(veil.paddingTop), bottom: parseFloat(veil.paddingBottom), side: parseFloat(veil.paddingLeft), shadow, scroll: document.querySelector(".g-body") ? document.querySelector(".g-body").scrollHeight > document.querySelector(".g-body").clientHeight + 1 : false }; })()`);
     if (app) {
       // The app window is the size the desktop gives it: photographed whole.

@@ -4,7 +4,7 @@
 // waits for approval, and, while typing, the settings the words name as live
 // controls. The window is exactly as tall as that content.
 
-import { StrictMode, useCallback, useEffect, useMemo, useRef, useState, type MouseEvent } from "react";
+import { StrictMode, useCallback, useEffect, useMemo, useRef, useState, type MouseEvent, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 import { ChatHistory, ChatThread, Composer, DEFAULT_CHAT_APP_LABELS, ModelChip, useDictation, type ChatMessageData, type ThinkingStep } from "@bitbaum/chatkit/react";
 import { newId, type ConversationSummary } from "@bitbaum/chatkit";
@@ -24,6 +24,7 @@ import { Speech } from "./speech";
 import { Control, fmt } from "./controls";
 import { NowPlaying } from "./playing";
 import { PlaceView } from "./place";
+import { pageName, Pages, Rail, RailButton, type Page } from "./rail";
 import type { Models, Playing, Place, App, Card, CardItem, Mood, Offer, Option, Proposal, Recent, Setting, SpeechView, ThinkView, Value } from "./types";
 
 // Six Worlds a day, a different six tomorrow: the picker stays small however
@@ -169,13 +170,14 @@ function App() {
   const [playing, setPlaying] = useState<Playing>({ playing: false });
   const [models, setModels] = useState<Models | null>(null);
   const [thinking, setThinking] = useState<ThinkView | null>(null);
-  // Where a setting lives, shown beside the conversation (place.tsx): the
+  // Where a setting lives, shown under the conversation (place.tsx): the
   // setting it is about. Virgil's changes open it, and so do the person's.
   const [places, setPlaces] = useState<Place[]>([]);
   const [shownSetting, setShownSetting] = useState<string | null>(null);
   // The quick window of Meta+Space, or Virgil as an app window (shell/guide-shell.py).
   const [mode, setMode] = useState<"popup" | "app">("popup");
-  // Wide enough for the stage beside the conversation (styles.css, 860px).
+  // Wide enough for the side bar to stand beside the conversation; narrower,
+  // it lies over it and closes once something is chosen (styles.css, 860px).
   const [wide, setWide] = useState(() => window.matchMedia("(min-width: 860px)").matches);
   useEffect(() => {
     const q = window.matchMedia("(min-width: 860px)");
@@ -183,6 +185,8 @@ function App() {
     q.addEventListener("change", on);
     return () => q.removeEventListener("change", on);
   }, []);
+  const [folded, setFolded] = useState(() => localStorage.getItem("rail") === "folded");
+  const [over, setOver] = useState(false);
   const tellHeight = useRef<() => void>(() => {});
   const byId = useMemo(() => new Map(settings.map((s) => [s.id, s])), [settings]);
   const abort = useRef<AbortController | null>(null);
@@ -302,9 +306,14 @@ function App() {
     .map((p) => p.id + p.status)
     .join();
   useEffect(() => {
+    if (app) return; // one column that scrolls: chatkit's thread follows the question
     for (const el of [bodyRef.current, convoRef.current]) if (el) el.scrollTop = el.scrollHeight;
     bodyRef.current?.querySelector(".g-proposal")?.scrollIntoView({ block: "nearest" });
   }, [messages, live, stands, card.items.length]);
+  // In the one column: what now waits for a yes comes into view, once.
+  useEffect(() => {
+    if (app && !page) bodyRef.current?.querySelector(".g-proposal, .g-changed")?.scrollIntoView({ block: "nearest" });
+  }, [stands, card.items.length]);
 
   // The service tells the window what changed elsewhere (the model's previews, builds).
   useEffect(() => {
@@ -527,6 +536,10 @@ function App() {
       .then((r) => setChats({ list: r.chats, state: "ready" }))
       .catch(() => setChats((c) => ({ ...c, state: "error" })));
   }, []);
+  // In the app window the chats are always in view, so the list follows them.
+  useEffect(() => {
+    if (mode === "app" && !sending) loadChats();
+  }, [mode, sending, loadChats]);
   const togglePanel = (p: typeof panel) => {
     if (p === "chats") loadChats();
     setPanel((now) => (now === p ? null : p));
@@ -545,9 +558,17 @@ function App() {
     chatId.current = newId("c");
     setMessages([]);
     setAppChoices([]);
+    toChat();
+    setNote(null);
+  };
+  /** From a page back to the conversation. */
+  const toChat = () => {
     setPanel(null);
+    setShownSetting(null);
+    setOver(false);
   };
   const openChat = async (id: string) => {
+    if (id === chatId.current && talking) return toChat();
     if (sending) return;
     try {
       const { chat } = await api<{ chat: { messages: ChatMessageData[] } | null }>(`/api/chat?id=${encodeURIComponent(id)}`);
@@ -555,7 +576,7 @@ function App() {
       chatId.current = id;
       setAppChoices([]);
       setMessages(chat.messages);
-      setPanel(null);
+      toChat();
     } catch (e) {
       setNote((e as Error).message);
     }
@@ -765,6 +786,16 @@ function App() {
   // A conversation reads like one: what was said above, where you say the
   // next thing at the bottom. The quick window, empty, stays one line.
   const chat = talking || mode === "app";
+  const app = mode === "app";
+  // The app window shows one thing at a time: the conversation, or a page.
+  const page = app && Boolean((panel && panel !== "chats") || (place && !talking));
+  const empty = app && !talking && !page;
+  const railShown = app && (wide ? !folded : over);
+  const foldRail = () => {
+    if (!wide) return setOver(!over);
+    localStorage.setItem("rail", folded ? "open" : "folded");
+    setFolded(!folded);
+  };
   // The microphone, before chatkit hears of the press: with nothing to hear
   // with, the choice opens instead; else the model is read while one speaks.
   const onMic = (e: MouseEvent) => {
@@ -794,28 +825,79 @@ function App() {
     />
   );
 
+  const mark = (
+    <svg
+      className={sending || open.some((p) => p.status === "building" || p.status === "switching") ? "g-mark busy" : "g-mark"}
+      viewBox="0 0 100 100"
+      aria-hidden="true"
+      // Dragging Virgil's mark moves the quick window (the desktop does the move).
+      onMouseDown={(e) => {
+        if (mode !== "popup" || e.button !== 0) return;
+        e.preventDefault();
+        document.title = "Virgil move";
+        setTimeout(() => tellHeight.current(), 60);
+      }}
+    >
+      <path fillRule="evenodd" d={MARK} />
+      <path className="g-star" d={STAR} />
+    </svg>
+  );
+  const history = (slot?: ReactNode) => (
+    <ChatHistory
+      conversations={chats.list}
+      state={chats.state}
+      activeId={page ? null : chatId.current}
+      busyIds={sending ? new Set([chatId.current]) : NOBODY}
+      onOpen={openChat}
+      onNew={newChat}
+      onRename={(id, title) => changeChat("/api/chat/rename", { id, title })}
+      onRemove={(id) => {
+        if (id === chatId.current) newChat();
+        changeChat("/api/chat/remove", { id });
+      }}
+      onRetry={loadChats}
+      labels={CHAT_LABELS}
+      slot={slot}
+    />
+  );
+  const truth = model.name === "none" ? "Settings only: no AI model yet" : "Virgil is an AI and can be wrong";
+  const without: Page[] = [...(world ? [] : ["worlds" as const]), ...(deskStyle ? [] : ["desktop" as const])];
+
   return (
     <div className="g-veil" onMouseDown={(e) => mode === "popup" && e.target === e.currentTarget && api("/api/hide", {})}>
-      <main className={chat ? "g-card is-chat" : "g-card"} aria-label="Virgil" ref={cardRef} onClickCapture={onMic}>
+      <main className={["g-card", chat && "is-chat", empty && "is-empty", page && "is-page"].filter(Boolean).join(" ")} aria-label="Virgil" ref={cardRef} onClickCapture={onMic}>
+        {railShown ? (
+          <>
+            {wide ? null : <button type="button" className="g-rail-back" aria-label="Close the side bar" onClick={() => setOver(false)} />}
+            <Rail mark={mark} onFold={foldRail}>
+              {history(
+                <Pages
+                  now={panel}
+                  without={without}
+                  onPick={(p) => {
+                    setShownSetting(null);
+                    setPanel(p);
+                    setOver(false);
+                  }}
+                />,
+              )}
+            </Rail>
+          </>
+        ) : null}
+        <div className="g-main">
         <div className="g-bar">
-          <svg
-            className={sending || open.some((p) => p.status === "building" || p.status === "switching") ? "g-mark busy" : "g-mark"}
-            viewBox="0 0 100 100"
-            aria-hidden="true"
-            // Dragging Virgil's mark moves the quick window (the desktop does the move).
-            onMouseDown={(e) => {
-              if (mode !== "popup" || e.button !== 0) return;
-              e.preventDefault();
-              document.title = "Virgil move";
-              setTimeout(() => tellHeight.current(), 60);
-            }}
-          >
-            <path fillRule="evenodd" d={MARK} />
-            <path className="g-star" d={STAR} />
-          </svg>
-          {chat ? <span className="g-title">Virgil</span> : composer}
+          {app ? railShown ? null : <RailButton open={false} onClick={foldRail} /> : mark}
+          {app ? null : chat ? <span className="g-title">Virgil</span> : composer}
           {chat && models ? (
             <ModelChip model={models.own && modelName(models.own.model)} label={model.name === "none" ? "Choose a model" : "Automatic"} picked={models.pick} served={models.served} format={(id) => modelName(id, thinking)} onOpen={openModels} className="g-model" />
+          ) : null}
+          {page && panel ? (
+            <>
+              <span className="g-page-name">{pageName(panel)}</span>
+              <button type="button" className="g-ghost small" onClick={toChat}>
+                Back to the chat
+              </button>
+            </>
           ) : null}
           {mode === "popup" ? (
             <button type="button" className="g-popout" title="Open as a window: it stays, and you can move and resize it" aria-label="Open as a window" onClick={() => api("/api/window", {}).catch(() => {})}>
@@ -845,6 +927,7 @@ function App() {
                     }
                   }}
                   share={false}
+                  readFromQuestion={app}
                   speaker={null}
                   labels={{ thinking: "Working", thought: "What Virgil did", thoughtFor: "What Virgil did in {time}" }}
                 />
@@ -856,17 +939,12 @@ function App() {
                   <path className="g-star" d={STAR} />
                 </svg>
                 <p>What would you like?</p>
-                <div className="g-try">
-                  {EXAMPLES.map((t) => (
-                    <button key={t} type="button" className="g-say" onClick={() => onSend(t)}>
-                      {t}
-                    </button>
-                  ))}
-                </div>
               </div>
             )}
               </div>
-              <div className="g-dock">{composer}</div>
+              <div className="g-dock">
+                {composer}
+              </div>
             </section>
           ) : null}
           <section className="g-body g-stage" aria-label="What Virgil shows" aria-live="polite" ref={bodyRef}>
@@ -1024,7 +1102,7 @@ function App() {
               <Desks title={fresh ? "What are you used to?" : "How the desktop is laid out"} now={values.deskStyle?.value} onPick={(v) => change("deskStyle", v)} />
             ) : null}
 
-            {(panel === "worlds" || (mode === "app" && wide && !panel && !place && !typing && !card.items.length && !open.length && !appChoices.length)) && world ? (
+            {panel === "worlds" && world ? (
               <div className="g-group">
                 <div className="g-worlds">
                   {todaysSix(world.options!.filter((o) => o.value !== "auto" && o.value !== "drawn")).map((o) => (
@@ -1093,25 +1171,7 @@ function App() {
               </dl>
             ) : null}
 
-            {panel === "chats" ? (
-              <div className="g-chats">
-                <ChatHistory
-                  conversations={chats.list}
-                  state={chats.state}
-                  activeId={chatId.current}
-                  busyIds={sending ? new Set([chatId.current]) : NOBODY}
-                  onOpen={openChat}
-                  onNew={newChat}
-                  onRename={(id, title) => changeChat("/api/chat/rename", { id, title })}
-                  onRemove={(id) => {
-                    if (id === chatId.current) newChat();
-                    changeChat("/api/chat/remove", { id });
-                  }}
-                  onRetry={loadChats}
-                  labels={CHAT_LABELS}
-                />
-              </div>
-            ) : null}
+            {panel === "chats" && !app ? <div className="g-chats">{history()}</div> : null}
 
             {panel === "recent" ? (
               <div className="g-group g-recent">
@@ -1202,7 +1262,7 @@ function App() {
 
             {fresh && quiet && !offer && listenKeys ? <p className="g-keys">{listenKeys.replaceAll("+", " + ")} to speak instead.</p> : null}
 
-            {quiet && !offer && !chat ? (
+            {(quiet && !offer && !chat) || (empty && !typing && !card.items.length && !open.length && !speaking) ? (
               <p className="g-try">
                 <span>Try</span>
                 {EXAMPLES.map((t) => (
@@ -1218,9 +1278,14 @@ function App() {
           </section>
         </div>
 
-        {!quiet || offer || chat ? (
+        {app ? (
+          <p className="g-truth" title={PROVIDER[model.name]}>
+            {truth}
+          </p>
+        ) : null}
+        {!app && (!quiet || offer || chat) ? (
         <footer className="g-foot">
-          <span title={PROVIDER[model.name]}>{model.name === "none" ? "Settings only: no AI model yet" : "Virgil is an AI and can be wrong"}</span>
+          <span title={PROVIDER[model.name]}>{truth}</span>
           <span className="g-spacer" />
           {talking && !sending ? (
             <button type="button" className="g-link" onClick={newChat}>
@@ -1254,6 +1319,7 @@ function App() {
           </button>
         </footer>
         ) : null}
+        </div>
       </main>
     </div>
   );

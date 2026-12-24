@@ -96,7 +96,7 @@ button { font: inherit; color: inherit; }
 
 /* One line: the mark, and where you say it. */
 .g-bar { display: flex; align-items: center; gap: 0.2rem; padding: 0.35rem 0.5rem 0.35rem 1.05rem; }
-.g-bar > :not(.g-mark):not(.g-popout) { flex: 1; min-width: 0; }
+html:not([data-mode="app"]) .g-bar > :not(.g-mark):not(.g-popout) { flex: 1; min-width: 0; }
 /* The quick window moves by its mark. */
 html[data-mode="popup"] .g-mark { cursor: grab; }
 html[data-mode="popup"] .g-mark:active { cursor: grabbing; }
@@ -335,10 +335,9 @@ html[data-mode="app"] .g-body { flex: 1 1 auto; }
 
 /* ── A conversation ───────────────────────────────────────────────────────
    What was said reads top to bottom, and the next thing is said at the
-   bottom, as in every chat. The bar keeps the mark and the name. In the app
-   window, wide enough, the stage stands beside the conversation: what Virgil
-   shows (a change to keep, a build, apps to choose, the Worlds); narrower,
-   it sits between the conversation and where you type. */
+   bottom, as in every chat. The bar keeps the mark and the name. What
+   Virgil shows (a change to keep, a build, apps to choose) sits between the
+   conversation and where you type. */
 .g-title { flex: 1; font-family: var(--font-serif); font-style: italic; font-size: 1.05rem; color: var(--color-text-faint); padding: 0.45rem 0; }
 .g-split { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; }
 .g-card:not(.is-chat) .g-split { flex: 0 1 auto; }
@@ -357,13 +356,70 @@ html[data-mode="popup"] .is-chat .g-convo-scroll { max-height: calc(var(--g-max,
 .g-welcome .g-try { justify-content: center; }
 html[data-mode="popup"] .g-welcome { display: none; }
 
-@media (min-width: 860px) {
-  html[data-mode="app"] .g-split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(320px, 0.85fr); }
-  html[data-mode="app"] .g-convo { display: flex; flex-direction: column; min-height: 0; border-right: 1px solid var(--color-line); }
-  html[data-mode="app"] .g-convo-scroll { flex: 1 1 auto; }
-  html[data-mode="app"] .g-stage { max-height: none; height: 100%; border-top: 1px solid var(--color-line); }
-  html[data-mode="app"] .g-stage:empty { display: flex; }
-  html[data-mode="app"] .g-convo-scroll, html[data-mode="app"] .g-stage { padding: 1.2rem 1.4rem; }
+/* ── The app window: a side bar, and one column ───────────────────────────
+   The conversation, or a page, in the middle; where you say the next thing
+   under it. What Virgil shows (a choice, a change, a question that waits for
+   a yes) stands in the same column, after the words it belongs to. */
+.g-main { display: contents; }
+html[data-mode="app"] { --g-column: 46rem; --g-rail: 16.5rem; }
+html[data-mode="app"] .g-card { flex-direction: row; position: relative; }
+html[data-mode="app"] .g-main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+html[data-mode="app"] .g-bar { flex: none; min-height: 3.25rem; padding: 0.4rem 0.9rem; gap: 0.5rem; }
+html[data-mode="app"] .g-bar > :is(button, span) { flex: none; min-width: 0; }
+html[data-mode="app"] .g-bar .ck-model-chip.g-model { margin-inline-start: 0; }
+.g-bar .g-page-name { margin-inline-start: auto; color: var(--color-text-faint); font-size: 0.875rem; }
+
+html[data-mode="app"] .g-split { overflow-y: auto; scroll-padding-bottom: 9rem; scrollbar-width: thin; scrollbar-color: var(--color-line-strong) transparent; }
+html[data-mode="app"] .g-convo-scroll, html[data-mode="app"] .g-stage, html[data-mode="app"] .g-dock { flex: none; width: 100%; max-width: calc(var(--g-column) + 2.8rem); max-height: none; margin-inline: auto; padding-inline: 1.4rem; border: 0; overflow: visible; }
+html[data-mode="app"] .g-convo-scroll { padding-block: 0.8rem 0.4rem; }
+html[data-mode="app"] .g-stage { padding-block: 0.4rem 1.2rem; }
+html[data-mode="app"] .g-dock { position: sticky; bottom: 0; z-index: 1; margin-top: auto; padding-block: 0.5rem 0.35rem; background: var(--color-window); }
+html[data-mode="app"] .g-dock .ck-composer { border-color: var(--color-line-strong); border-radius: 1.6rem; }
+html[data-mode="app"] .g-dock .ck-composer-wrap { padding: 0; }
+.g-truth { flex: none; margin: 0; padding: 0.1rem 1rem 0.6rem; text-align: center; font-size: 0.74rem; color: var(--color-text-ghost); }
+
+/* The way down belongs above the line; with cards after the answer the end of
+   the words is not the end, so it says nothing true there. */
+html[data-mode="app"] .ck-jump { position: sticky; bottom: 5.5rem; left: auto; transform: none; display: flex; margin: calc(-1 * var(--ck-target)) auto 0; }
+html[data-mode="app"] .g-split:has(.g-stage:not(:empty)) .ck-jump { display: none; }
+
+/* Nothing said yet: the question, the line, and a few things to say under it. */
+html[data-mode="app"] .is-empty .g-split { padding-top: min(21vh, 13rem); }
+html[data-mode="app"] .is-empty .g-convo-scroll { order: 1; }
+html[data-mode="app"] .is-empty .g-dock { order: 2; position: static; margin-top: 0; }
+html[data-mode="app"] .is-empty .g-stage { order: 3; }
+html[data-mode="app"] .is-empty .g-try { justify-content: center; gap: 0.5rem; }
+html[data-mode="app"] .is-empty .g-try > span { display: none; }
+html[data-mode="app"] .is-empty .g-say { padding: 0.45rem 0.95rem; margin: 0; border: 1px solid var(--color-line-strong); border-radius: var(--radius-pill); text-decoration: none; }
+html[data-mode="app"] .is-empty .g-say:hover { border-color: var(--color-accent-line); }
+html[data-mode="app"] .g-welcome { min-height: 0; padding: 0 0 0.6rem; }
+html[data-mode="app"] .is-page .g-convo-scroll { display: none; }
+html[data-mode="app"] .is-page .g-stage { padding-top: 0.8rem; }
+
+/* The side bar. */
+.g-rail { flex: none; width: var(--g-rail); min-height: 0; display: flex; flex-direction: column; background: var(--ground); border-inline-end: 1px solid var(--color-line); --ck-target: 2.4rem; }
+.g-rail header { display: flex; align-items: center; gap: 0.6rem; min-height: 3.25rem; padding: 0.4rem 0.75rem 0.4rem 1.1rem; }
+.g-rail .ck-history { padding: 0.25rem 0.6rem 0.75rem; gap: 0.15rem; }
+.g-rail .ck-history-head { display: none; }
+.g-rail .ck-history-new, .g-rail .ck-history-search { border-color: transparent; background: none; padding-inline: 0.6rem; }
+.g-rail .ck-history-new:hover, .g-rail .ck-history-search:hover, .g-rail .ck-history-search:focus-within { background: var(--color-surface-raised); }
+.g-rail .ck-history-search input { font-size: 0.9375rem; }
+.g-rail .ck-history-slot { padding: 0; }
+.g-rail .ck-history-date { display: none; }
+.g-rail .ck-history-more { opacity: 0; }
+.g-rail .ck-history-line:hover .ck-history-more, .g-rail .ck-history-more:focus-visible, .g-rail .ck-history-more[aria-expanded="true"] { opacity: 1; }
+@media (hover: none) { .g-rail .ck-history-more { opacity: 1; } }
+.g-pages { display: flex; flex-direction: column; padding-bottom: 0.4rem; border-bottom: 1px solid var(--color-line); }
+.g-pages button { display: flex; align-items: center; gap: 0.625rem; min-height: var(--ck-target); padding: 0 0.6rem; border: 0; border-radius: var(--radius-small); background: none; color: var(--color-text); font: inherit; font-size: 0.9375rem; text-align: start; cursor: pointer; }
+.g-pages button:hover, .g-pages button[aria-current] { background: var(--color-surface-raised); }
+.g-pages button[aria-current] .g-icon { color: var(--color-accent); }
+.g-icon { flex: none; width: 1.1rem; height: 1.1rem; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; color: var(--color-text-muted); }
+.g-icon-button { flex: none; display: grid; place-items: center; width: 2.25rem; height: 2.25rem; padding: 0; border: 0; border-radius: var(--radius-small); background: none; cursor: pointer; }
+.g-icon-button:hover { background: var(--color-surface-raised); }
+.g-pages button:focus-visible, .g-icon-button:focus-visible { outline: 2px solid var(--color-accent); outline-offset: -2px; }
+.g-rail-back { position: absolute; inset: 0; z-index: 2; border: 0; background: rgba(0, 0, 0, 0.55); }
+@media (max-width: 859px) {
+  .g-rail { position: absolute; inset-block: 0; inset-inline-start: 0; z-index: 3; width: min(18rem, 84vw); }
 }
 
 /* How the desktop is laid out: three drawings of it, chosen by looking. */
