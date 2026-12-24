@@ -7,9 +7,10 @@
 import { StrictMode, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type MouseEvent, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 import { ChatHistory, ChatMessage, ChatThread, Composer, DEFAULT_CHAT_APP_LABELS, DEFAULT_THREAD_LABELS, ModelChip, ThinkingRow, useDictation, type ChatMessageData, type ThinkingStep } from "@bitbaum/chatkit/react";
-import { newId, type ConversationSummary } from "@bitbaum/chatkit";
+import { filterConversations, newId, type ConversationSummary } from "@bitbaum/chatkit";
 import type { Attachment } from "@bitbaum/chatkit";
-import type { ComposerHandle } from "@bitbaum/chatkit/react";
+import type { ComposerHandle, RichRenderers } from "@bitbaum/chatkit/react";
+import katex from "katex";
 import "@bitbaum/chatkit/styles.css";
 import "./styles.css";
 import { OFF, ON, direction, match, normalise, typedNumber } from "../shared/match.mjs";
@@ -35,6 +36,17 @@ const asFile = (a: Attachment) =>
     ? new File([Uint8Array.from(atob(a.dataBase64), (c) => c.charCodeAt(0))], a.name, { type: a.mimeType })
     : new File([a.content], a.name, { type: "text/plain" });
 
+const LONG = 2000; // letters: longer than any wish that is done without a model
+// Formulas, drawn by the browser itself from what KaTeX makes of them.
+const RENDERERS: RichRenderers = {
+  math: (tex, { display }) => {
+    try {
+      return <span dangerouslySetInnerHTML={{ __html: katex.renderToString(tex, { displayMode: display, output: "mathml", throwOnError: true, strict: false, trust: false }) }} />;
+    } catch {
+      return null; // half written, or not TeX: its own letters are shown
+    }
+  },
+};
 // Six Worlds a day, a different six tomorrow: the picker stays small however
 // many Worlds there are.
 /** Made here, from a sentence (server/maker.mjs). */
@@ -171,6 +183,7 @@ function App() {
   const [query, setQuery] = useState("");
   const [said, setSaid] = useState<Said | null>(null); // said in the launcher, or a file's "Ask Virgil", on its way here
   const box = useRef<ComposerHandle>(null);
+  const [waiting, setWaiting] = useState<{ id: string; text: string; attachments: Attachment[]; how: "typed" | "spoken" }[]>([]); // written while he answers
   const [card, setCard] = useState<Card>({ items: [], sentence: "" });
   const [recent, setRecent] = useState<Recent[]>([]);
   const [asks, setAsks] = useState<Record<string, Ask>>({}); // in the person's name, waiting for their yes
@@ -241,6 +254,7 @@ function App() {
   const hiddenAt = useRef(0);
   // What each of the person's messages carried, so Retry sends it again.
   const carried = useRef(new Map<string, Attachment[]>());
+  const seen = useRef(new Map<string, ChatMessageData>()); // versions this window has shown
 
   const hits = useMemo(() => (query.trim() ? match(settings, query, { limit: panel === "settings" ? 6 : 3 }) : []), [settings, query, panel]);
   const moodHits = useMemo(() => (query.trim() ? (matchMoods(moods, query, { limit: 2 }) as { mood: Mood; score: number }[]) : []), [moods, query]);
@@ -621,7 +635,9 @@ function App() {
   }, [fresh]);
 
   const busy = useRef(false);
-  const ask = useCallback(async (text: string, attachments: Attachment[] = [], on?: Asked) => {
+  // `where`: asked in other words, after this message (null: the first), or
+  // this question again. Without it, at the end of the conversation.
+  const ask = useCallback(async (text: string, attachments: Attachment[] = [], on?: Asked, where: { after?: string | null; again?: string } = {}) => {
     // One answer at a time. The words are not lost: they stand in the line again.
     if (busy.current) {
       setNote("Still answering the last one. Stop it, or wait a moment.");
@@ -635,8 +651,10 @@ function App() {
     const t0 = Date.now();
     // The thread draws what went with the words: pictures small, files by name.
     const shown = attachments.map((a) => (a.kind === "image" ? { kind: "image" as const, name: a.name, previewUrl: `data:${a.mimeType};base64,${a.dataBase64}` } : { kind: "text" as const, name: a.name }));
-    if (attachments.length) carried.current.set(`u${id}`, attachments);
-    setMessages((m) => [...m, { id: `u${id}`, role: "user", content: text, ...(shown.length ? { attachments: shown } : {}) }]);
+    if (attachments.length) carried.current.set(where.again ?? `u${id}`, attachments);
+    // What follows that place gives way; it stays reachable as a version.
+    if (where.again) setMessages((m) => m.slice(0, m.findIndex((x) => x.id === where.again) + 1));
+    else setMessages((m) => [...(where.after === undefined ? m : where.after === null ? [] : m.slice(0, m.findIndex((x) => x.id === where.after) + 1)), { id: `u${id}`, role: "user", content: text, ...(shown.length ? { attachments: shown } : {}) }]);
     setAppChoices([]);
     setSending(true);
     setAside(Boolean(on));
@@ -650,7 +668,7 @@ function App() {
     try {
       await stream(
         "/api/ask",
-        { text, attachments, chat: chatId.current, ...(on ? { on } : {}) },
+        { text, attachments, chat: chatId.current, id, ...where, ...(on ? { on } : {}) },
         (ev, data) => {
           if (ev === "done" && data.model) setModels((m) => (m ? { ...m, served: data.model } : m));
           if (ev === "text") {
@@ -683,6 +701,12 @@ function App() {
     const did = steps.length ? { thinking: { steps, durationMs: Date.now() - t0 } } : {};
     const answer: ChatMessageData = failed ? { id: `a${id}`, role: "assistant", content: acc, failed: true, failure: { message: failed }, ...did } : { id: `a${id}`, role: "assistant", content: acc || (ctl.signal.aborted ? "Stopped." : "I have no answer to that."), ...did };
     setMessages((m) => [...m, answer]);
+    // Beside an earlier one: how many there are now, as it was kept.
+    if (where.again || where.after !== undefined) {
+      const kept = await api<{ chat: { messages: ChatMessageData[] } | null }>(`/api/chat?id=${encodeURIComponent(mine)}`).catch(() => null);
+      const versions = new Map(kept?.chat?.messages.map((m) => [m.id, m.versions]));
+      if (chatId.current === mine) setMessages((m) => m.map((x) => (versions.get(x.id) ? { ...x, versions: versions.get(x.id) } : x)));
+    }
   }, []);
 
   // The quick window is one line and a card: the place opens in the app window.
@@ -699,6 +723,27 @@ function App() {
       .then((r) => setChats({ list: r.chats, state: "ready" }))
       .catch(() => setChats((c) => ({ ...c, state: "error" })));
   }, []);
+  // The search: titles at once, and a moment later what was said in them.
+  const [holding, setHolding] = useState<{ words: string; ids: string[] }>({ words: "", ids: [] });
+  const looking = useRef<{ words: string; timer?: number }>({ words: "" });
+  const searchChats = useCallback(
+    (list: ConversationSummary[], query: string) => {
+      const words = query.trim();
+      if (words !== looking.current.words) {
+        clearTimeout(looking.current.timer);
+        looking.current = { words };
+        if (words.length > 1)
+          looking.current.timer = window.setTimeout(() => {
+            api<{ ids: string[] }>(`/api/chats/holding?words=${encodeURIComponent(words)}`)
+              .then(({ ids }) => words === looking.current.words && setHolding({ words, ids }))
+              .catch(() => {}); // the titles are still searched
+          }, 200);
+      }
+      const titled = filterConversations(list, query);
+      return words && holding.words === words ? list.filter((c) => titled.includes(c) || holding.ids.includes(c.id)) : titled;
+    },
+    [holding],
+  );
   // In the app window the chats are always in view, so the list follows them.
   useEffect(() => {
     if (mode === "app" && !sending) loadChats();
@@ -718,6 +763,7 @@ function App() {
     stay();
   };
   const newChat = () => {
+    setWaiting([]);
     if (sending) stop();
     chatId.current = newId("c");
     setMessages([]);
@@ -787,15 +833,22 @@ function App() {
     (text: string, attachments: Attachment[] = [], how: "typed" | "spoken" = "typed", aloud = false) => {
       const t = text.trim();
       if (!t && !attachments.length) return false;
+      // While he answers, the next thought waits its turn, in sight.
+      if (busy.current) {
+        setWaiting((w) => [...w, { id: newId("w"), text: t, attachments, how }]);
+        if (!aloud) setQuery("");
+        return;
+      }
       used();
       if (!aloud) setQuery(""); // said to the line: what stands half written here stays
       // A picture or a file goes to the model with the words, whatever they say.
       const at = here.current;
-      if (attachments.length) return void ask(t, attachments, at);
+      if (attachments.length || t.length > LONG) return void ask(t, attachments, at);
       // The service reads it: what is plain is done at once, the rest is for a model.
       void (async () => {
         type Took = { text: string; changed: string[]; undo: boolean; tried: boolean; page?: { page: NonNullable<typeof panel>; area?: string; setting?: string }; get?: string; print?: boolean; rest: string };
-        const r = await api<Took>("/api/take", { text: t, how, chat: chatId.current }).catch((e) => void setNote((e as Error).message));
+        const id = `${Date.now()}`;
+        const r = await api<Took>("/api/take", { text: t, how, chat: chatId.current, id }).catch((e) => void setNote((e as Error).message));
         if (!r) return;
         if (r.print) return void printing();
         // The ways to have an app are shown as if its name had been typed.
@@ -804,7 +857,6 @@ function App() {
         if (r.page) return void setPanel(r.page.page);
         setNote(null);
         if (r.text) {
-          const id = `${Date.now()}`;
           setMessages((m) => [...m, { id: `u${id}`, role: "user", content: t }, { id: `a${id}`, role: "assistant", content: r.text }]);
           setUndoable(r.undo ? `a${id}` : null);
           setAppChoices([]);
@@ -819,17 +871,23 @@ function App() {
     [ask, used, show, showFrom, openSettings, printing, mode],
   );
 
+  // What was written while he answered goes out when he is done, one by one.
+  useEffect(() => {
+    if (sending || busy.current || !waiting.length) return;
+    const [next, ...rest] = waiting;
+    setWaiting(rest);
+    onSend(next!.text, next!.attachments, next!.how, true);
+  }, [sending, waiting, onSend]);
+
   // Said in the launcher: the same as said here, once the settings are known.
   useEffect(() => {
     if (!said || !settings.length) return;
     const { text, attachments } = said;
-    // Files without a word wait in the field for the question. So do files that
-    // come while Virgil still answers: nothing of them is lost.
-    if (attachments.length && (!text || busy.current)) {
+    // Files without a word wait in the field for the question.
+    if (attachments.length && !text) {
       if (!box.current) return; // not drawn yet: at the next turn
       setSaid(null);
       box.current.addFiles(attachments.map(asFile));
-      if (text) setQuery((q) => q || text);
       return box.current.focus();
     }
     setSaid(null);
@@ -974,6 +1032,22 @@ function App() {
   };
 
   const composer = (
+    <>
+      {waiting.length ? (
+        <ul className="ck-app-queue" aria-label={CHAT_LABELS.queued}>
+          {waiting.map((w) => (
+            <li key={w.id}>
+              <span className="ck-app-queue-text">
+                <span className="ck-truncate">{[w.text, ...w.attachments.map((a) => a.name)].filter(Boolean).join(" · ")}</span>
+                <small>{CHAT_LABELS.queued}</small>
+              </span>
+              <button type="button" className="ck-icon-btn" onClick={() => setWaiting((all) => all.filter((x) => x.id !== w.id))} aria-label={CHAT_LABELS.unqueue(w.text)} title={CHAT_LABELS.unqueue(w.text)}>
+                ×
+              </button>
+            </li>
+          ))}
+        </ul>
+      ) : null}
     <Composer
       handleRef={box}
       value={query}
@@ -983,6 +1057,7 @@ function App() {
       ariaLabel="Say what you want"
       sending={sending}
       onStop={stop}
+      queue
       density="compact"
       layout="inline"
       autoFocus
@@ -992,6 +1067,7 @@ function App() {
       attachmentOnlyText="Look at what I attached."
       voice={{ transcribe, showServerDetail: true, endAfterPauseMs: DONE_AFTER_MS }}
     />
+    </>
   );
 
   const mark = (
@@ -1017,6 +1093,7 @@ function App() {
       state={chats.state}
       activeId={page ? null : chatId.current}
       busyIds={sending ? new Set([chatId.current]) : NOBODY}
+      search={searchChats}
       onOpen={openChat}
       onNew={newChat}
       onRename={(id, title) => changeChat("/api/chat/rename", { id, title })}
@@ -1047,12 +1124,33 @@ function App() {
       <SystemPages pages={pageHits} onTrouble={setNote} />
     </div>
   ) : null;
-  const retry = () => {
-    const last = [...messages].reverse().find((m) => m.role === "user");
-    if (!last || busy.current) return;
-    // Both go: asking puts the question back.
-    setMessages((m) => m.slice(0, m.findIndex((x) => x.id === last.id)));
-    ask(last.content, carried.current.get(last.id), here.current);
+  /** An answer anew: this one, or the last. The first stays, as a version. */
+  const retry = (answer?: ChatMessageData) => {
+    if (busy.current) return;
+    const upTo = answer ? messages.findIndex((m) => m.id === answer.id) : messages.length;
+    const question = messages.slice(0, upTo).findLast((m) => m.role === "user");
+    if (question) ask(question.content, carried.current.get(question.id), here.current, { again: question.id });
+  };
+  /** One of the person's own messages in other words; asked anew from there. */
+  const edit = (message: ChatMessageData, text: string) => {
+    if (busy.current) return;
+    const at = messages.findIndex((m) => m.id === message.id);
+    ask(text, carried.current.get(message.id), here.current, { after: messages[at - 1]?.id ?? null });
+  };
+  const showVersion = async (message: string) => {
+    if (busy.current) return;
+    const open = chatId.current;
+    try {
+      const { chat } = await api<{ chat: { messages: ChatMessageData[] } }>("/api/chat/version", { id: open, message });
+      if (chatId.current !== open) return;
+      setAppChoices([]);
+      setUndoable(null);
+      // What this window still knows of a message (its steps, its pictures) stays with it.
+      for (const m of messages) seen.current.set(m.id, m);
+      setMessages(chat.messages.map((m) => ({ ...seen.current.get(m.id), ...m })));
+    } catch (e) {
+      setNote((e as Error).message);
+    }
   };
   const settingsCtx = {
     areas,
@@ -1247,6 +1345,9 @@ function App() {
                   onStop={stop}
                   onReply={onSend}
                   onRetry={retry}
+                  onEdit={edit}
+                  onVersion={showVersion}
+                  renderers={RENDERERS}
                   share={false}
                   readFromQuestion={app}
                   speaker={null}

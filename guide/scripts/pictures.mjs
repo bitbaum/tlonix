@@ -17,6 +17,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { choicesUnder, searchApps, shelves } from "../server/apps.mjs";
+import { Chats } from "../server/chats.mjs";
 import { loadCatalogue, publicView } from "../server/catalogue.mjs";
 import { makeServer, readJson, sse } from "../server/http.mjs";
 import { loadMoods, publicMoods } from "../server/moods.mjs";
@@ -127,6 +128,7 @@ const CHATS = [
 ];
 const VALUES = { brightness: 30, textSize: 10, nightLight: false, theme: "auto", world: "playa", wallpaperLook: "auto", volume: 40, touchpadSpeed: 0.2, touchpadScrollSpeed: 1, naturalScroll: true, tapToClick: true, twoFingerClick: false, tapAndDrag: true, typingGuard: true, touchpadOffWithMouse: false };
 
+const kept = new Chats(await mkdtemp(join(tmpdir(), "virgil-chats-")));
 let scenario = { welcome: false, offers: [], card: { items: [], sentence: "" }, proposals: [], model: "claude-cli" };
 const listeners = new Set();
 let previews = []; // what the window asked to be changed
@@ -149,6 +151,14 @@ const routes = {
   }),
   "GET /api/options": () => ({ options: [] }),
   "GET /api/chats": () => ({ chats: CHATS }),
+  "GET /api/chats/holding": (req, res, u) => ({ ids: /tabs/.test(u.searchParams.get("words")) ? [CHATS[1].id] : [] }),
+  // The real store, in a folder of its own: versions are what it says they are.
+  "GET /api/chat": async (req, res, u) => ({ chat: await kept.view(u.searchParams.get("id")) }),
+  "POST /api/chat/version": async (req) => {
+    const { id, message } = await readJson(req);
+    await kept.open(id, message);
+    return { chat: await kept.view(id) };
+  },
   "GET /api/pages": () => ({ pages: ["Printers", "Users", "Firewall", "Shortcuts", "Window Rules", "Screen Edges", "Autostart", "File Search"].map((name) => ({ id: `kcm_${name.toLowerCase().replace(" ", "")}`, name, about: "", words: name === "Printers" ? ["cups", "print"] : [] })) }),
   "GET /api/computer": () => ({ memory: { total: 16.1e9, free: 1.2e9 }, disk: { total: 250e9, free: 122e9 }, battery: { percent: 81, status: "Discharging" }, version: "26.11.20261220", failed: [], earlier: 11, struggles: [{ kind: "stopped", at: Math.round(Date.now() / 1000) - 5400, cause: "processor", busiest: ["app-browser.scope"], button: true }] }),
   "POST /api/values": async (req) => {
@@ -189,9 +199,9 @@ const routes = {
     return { text: did.join(" "), changed: r.acts.flatMap((a) => a.parts).filter((p) => p.hand === "set").map((p) => p.do.id), undo: did.length > 0, tried: false, page: r.page, get: r.get, print: r.print, rest: r.rest };
   },
   "POST /api/ask": async (req, res) => {
-    const { text } = await readJson(req);
+    const { text, chat, id, after, again } = await readJson(req);
     if (scenario.refuse) return { error: scenario.refuse };
-    const a = /print/i.test(text) ? ANSWERS.printer : /messenger/i.test(text) ? ANSWERS.messengers : /jazz/i.test(text) ? ANSWERS.jazz : ANSWERS.slow;
+    const a = /pendulum/i.test(text) ? ANSWERS.rich : /print/i.test(text) ? ANSWERS.printer : /messenger/i.test(text) ? ANSWERS.messengers : /jazz/i.test(text) ? ANSWERS.jazz : ANSWERS.slow;
     const send = sse(res);
     for (const [name, input] of a.steps) {
       send("tool", { type: "tool", name, input });
@@ -201,11 +211,24 @@ const routes = {
     for (const word of a.text.split(" ")) send("text", { type: "text", text: `${word} ` });
     if (a.playing) for (const l of listeners) l("playing", a.playing);
     if (a.proposal) for (const l of listeners) l("system", a.proposal);
+    const said = { id: `a${id}`, role: "assistant", content: a.text };
+    await (again ? kept.add(chat, [said], again) : kept.add(chat, [{ id: `u${id}`, role: "user", content: text }, said], after));
     send("done", { ok: true, text: a.text, provider: "claude-cli", ...(a.apps ? { apps: a.apps } : {}) });
     res.end();
   },
 };
 ANSWERS.messengers = { steps: [["search_apps", { query: "messenger" }]], text: MESSENGERS, apps: choicesUnder(MESSENGERS).map((a) => ({ ...a, installed: false })), proposal: { ...PROPOSAL, id: "telegram", sentence: "Install Telegram.", lines: "+ telegram-desktop" } };
+ANSWERS.rich = {
+  steps: [],
+  text: [
+    "A pendulum's period depends only on its length and on gravity, as long as it swings a little:",
+    "$$T = 2\\pi\\sqrt{\\frac{L}{g}}$$",
+    "For a length of 1 m and \\(g = 9.81\\,\\text{m/s}^2\\) that is about **2 seconds**. To try other lengths:",
+    "```python\nfrom math import pi, sqrt\n\ndef period(length, g=9.81):\n    # small swings only\n    return 2 * pi * sqrt(length / g)\n\nfor metres in (0.25, 1, 4):\n    print(f\"{metres} m: {period(metres):.2f} s\")\n```",
+    "| Length | Period |\n|---|---|\n| 0.25 m | 1.00 s |\n| 1 m | 2.01 s |\n| 4 m | 4.01 s |",
+    "Four times as long swings half as fast.",
+  ].join("\n\n"),
+};
 routes["GET /api/models/compare"] = () => ({ models: COMPARED });
 routes["POST /api/models/check"] = () => ({ ok: true, models: COMPARED.map((m) => m.id), suggested: COMPARED[0].id });
 routes["POST /api/window"] = () => ({});
@@ -307,6 +330,10 @@ async function chrome() {
 // ── the states ──────────────────────────────────────────────────────────────
 const type = (text) => async (c) => {
   await c.js(`document.querySelector(".ck-composer textarea").focus()`);
+  await c.send("Input.insertText", { text });
+};
+const typeIn = (css, text) => async (c) => {
+  await c.js(`(() => { const e = document.querySelector(${JSON.stringify(css)}); e.focus(); e.setSelectionRange(e.value.length, e.value.length); })()`);
   await c.send("Input.insertText", { text });
 };
 const enter = async (c) => {
@@ -441,6 +468,19 @@ const STATES = [
     has: "rent-2027.txt",
     hasNot: "Memory is nearly full",
   },
+  // As people know it from ChatGPT.
+  { name: "40a-code-and-formulas", app: { width: 1100, height: 980 }, do: [type("how long does a pendulum take?"), enter], wait: 1500, sees: ".ck-tok-keyword", has: "Copy code" },
+  { name: "40b-other-words", app: true, do: [type("how long does a pendulum take?"), enter, pause(1500), click('[aria-label="Edit"]')], wait: 600, sees: ".ck-edit textarea" },
+  {
+    name: "40c-versions",
+    app: true,
+    do: [type("why is it slow?"), enter, pause(1500), clickNamed("Try again"), pause(1200), click('[aria-label="Edit"]'), pause(300), typeIn(".ck-edit textarea", " And since when?"), click(".ck-edit-send"), pause(1500), click('[aria-label="Previous version"]')],
+    wait: 900,
+    has: "1 / 2",
+    hasNot: "And since when?",
+  },
+  { name: "40e-found-inside", app: true, do: [typeIn(".ck-history-search input", "tabs")], wait: 900, sees: ".ck-history", has: "Yesterday", hasNot: "Earlier" },
+  { name: "40d-while-he-answers", app: true, set: { holdLive: 6000 }, do: [type("why is it slow?"), enter, pause(500), type("and what can I do about it?"), enter], wait: 700, has: "Sends when this answer is done" },
   { name: "39b-a-new-world", app: true, wait: 900, sees: ".g-desk img", has: "dusk, noon, night, snow", set: { draft: { id: "my-the-winter-light", name: "The winter light", png: WORLD } } },
   { name: "39a-his-desktop", app: true, set: { desk: { on: true, png: DESK }, account: { asks: [TYPES] } }, wait: 600, sees: ".g-desk img", has: "may he type this there, and send it?" },
   { name: "37k-privacy-with-a-model-here", app: true, set: { model: "local", models: { ...NOTHING, name: "local", pick: "local:able", choices: ["local:able"] } }, do: [page("Settings"), door("Privacy")], wait: 700, has: "It stays on this computer.", hasNot: "To the online model" },

@@ -179,3 +179,15 @@ test("the service: words come one by one, all is remembered, and asking again le
   await ask({ text: "How tall were they", id: "5" });
   assert.deepEqual(got[4], ["Tell me about lighthouses", "Answer 1.", "And who lived there", "Answer 3.", "How tall were they"]);
 });
+
+test("a conversation is found by what was said in it", async () => {
+  const dir = mkdtempSync(join(tmpdir(), "virgil-find-"));
+  const chats = new Chats(dir);
+  await chats.add("one", [{ id: "u1", role: "user", content: "why is it slow?" }, { id: "a1", role: "assistant", content: "The browser holds 40 tabs. Caf\u00e9 first." }]);
+  await chats.add("two", [{ id: "u1", role: "user", content: "play some jazz" }, { id: "a1", role: "assistant", content: "Playing." }]);
+  assert.deepEqual(await chats.holding("TABS slow"), ["one"]);
+  assert.deepEqual(await chats.holding("cafe"), ["one"]);
+  assert.deepEqual(await chats.holding("tabs jazz"), [], "all words, in one conversation");
+  assert.deepEqual(await chats.holding("  "), []);
+  rmSync(dir, { recursive: true, force: true });
+});

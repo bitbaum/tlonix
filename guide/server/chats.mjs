@@ -20,6 +20,9 @@ const titleOf = (text) => {
   return `${line.slice(0, TITLE).replace(/\s+\S*$/, "")}…`;
 };
 
+/** Without capitals and accents: "zurich" finds "Zürich". */
+const plain = (text) => String(text || "").normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+
 const missing = () => Object.assign(new Error("no such message"), { status: 404 });
 
 /** One from before there were versions: each message follows the last. */
@@ -58,10 +61,22 @@ export class Chats {
       return null;
     });
   }
-  async list() {
+  async all() {
     const names = await readdir(this.dir).catch(() => []);
     const all = await Promise.all(names.filter((n) => n.endsWith(".json")).map((n) => this.get(n.slice(0, -5)).catch(() => null)));
-    return all.filter((c) => c?.id).map(({ id, title, updatedAt }) => ({ id, title, updatedAt })).sort((a, b) => (a.updatedAt < b.updatedAt ? 1 : -1));
+    return all.filter((c) => c?.id);
+  }
+  /** The conversations in which every one of these words was said, by either side. */
+  async holding(query) {
+    const words = plain(query).split(/\s+/).filter(Boolean);
+    if (!words.length) return [];
+    return (await this.all()).filter((c) => {
+      const said = plain([c.title, ...c.messages.map((m) => m.content)].join("\n"));
+      return words.every((w) => said.includes(w));
+    }).map((c) => c.id);
+  }
+  async list() {
+    return (await this.all()).map(({ id, title, updatedAt }) => ({ id, title, updatedAt })).sort((a, b) => (a.updatedAt < b.updatedAt ? 1 : -1));
   }
   // One write at a time, and never half a file.
   write(fn) {

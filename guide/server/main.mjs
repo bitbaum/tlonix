@@ -1144,6 +1144,7 @@ async function serve() {
     "GET /api/models/compare": () => compare.list(),
     // Past conversations: on this computer only (server/chats.mjs).
     "GET /api/chats": async () => ({ chats: await chats.list() }),
+    "GET /api/chats/holding": async (_req, _res, u) => ({ ids: await chats.holding((u.searchParams.get("words") || "").slice(0, 200)) }),
     "GET /api/chat": async (req, res, u) => ({ chat: await chats.view(u.searchParams.get("id")) }),
     "POST /api/chat/version": async (req) => {
       const { id, message } = await readJson(req);
