@@ -875,12 +875,18 @@ in
         }).config;
       plain = eval { };
       without = eval { tlonix.shell.comfort = false; };
+      commands = lib.importJSON ../pkgs/shell/commands.json;
     in
     assert plain.tlonix.shell.comfort;
     assert lib.hasInfix "share/tlonix/shell.bash" plain.programs.bash.interactiveShellInit;
     assert plain.programs.direnv.enable;
     assert !without.programs.direnv.enable;
     assert !(lib.hasInfix "tlonix/shell.bash" without.programs.bash.interactiveShellInit);
+    # Every command it answers for is in a package that exists, and exactly
+    # the closed ones are marked so (nix shell would refuse those).
+    assert lib.all (
+      name: (pkgs.${name}.meta.unfree or false) == lib.elem name commands.closed
+    ) (lib.attrValues commands.commands);
     pkgs.runCommand "tlonix-shell-check"
       {
         nativeBuildInputs = [
@@ -893,6 +899,66 @@ in
       ''
         bash ${./shell.sh} | tee $out
       '';
+
+  # The first hour of somebody who builds things (modules/builders.nix).
+  # Evaluated only: no closed program is fetched to prove that it may be.
+  builders =
+    let
+      machine =
+        extra:
+        nixpkgs.lib.nixosSystem {
+          inherit system;
+          modules = [
+            module
+            {
+              tlonix.enable = true;
+              system.stateVersion = "26.11";
+            }
+            extra
+          ];
+        };
+      plain = (machine { }).config;
+      # What Virgil writes for each closed app (guide/server/system.mjs).
+      file = app: {
+        packages = [ app.attr ];
+        unfree = app.closed or [ (lib.getName (machine { nixpkgs.config.allowUnfree = true; }).pkgs.${app.attr}) ];
+      };
+      told = data: machine { tlonix.guide.systemSettings = builtins.toFile "tlonix.json" (builtins.toJSON data); };
+      starts = pkg: (builtins.tryEval pkg.drvPath).success;
+      apps = lib.filter (a: a ? attr && !a.openSource) (lib.importJSON ../../guide/apps.json).apps;
+      one = told {
+        packages = [ "hello-unfree" ];
+        unfree = [ "hello-unfree" ];
+      };
+      rules = lib.findFirst (p: (p.name or "") == "tlonix-serial-rules") null plain.services.udev.packages;
+    in
+    # One yes, one program: the one agreed to is allowed, any other is not.
+    assert starts one.pkgs.hello-unfree;
+    assert !(starts one.pkgs.obsidian);
+    assert !(starts (machine { }).pkgs.hello-unfree);
+    assert lib.elem "hello-unfree" (map lib.getName one.config.environment.systemPackages);
+    assert lib.all (
+      app: starts (told (file app)).pkgs.${app.attr} || throw "${app.name}: apps.json does not name every closed package in it"
+    ) apps;
+    # A person's own rule keeps working beside it.
+    assert starts
+      (machine {
+        tlonix.guide.systemSettings = builtins.toFile "tlonix.json" (builtins.toJSON { unfree = [ "hello-unfree" ]; });
+        nixpkgs.config.allowUnfreePredicate = p: lib.getName p == "obsidian";
+      }).pkgs.obsidian;
+    assert plain.hardware.bluetooth.enable;
+    assert !(machine { hardware.bluetooth.enable = false; }).config.hardware.bluetooth.enable;
+    assert plain.programs.nix-ld.enable && plain.programs.appimage.binfmt;
+    assert plain.programs.git.enable && plain.programs.ssh.startAgent;
+    # Another keeper of keys is left alone.
+    assert !(machine { programs.gnupg.agent = { enable = true; enableSSHSupport = true; }; }).config.programs.ssh.startAgent;
+    assert lib.any (p: lib.getName p == "carlito") plain.fonts.packages;
+    assert rules != null;
+    pkgs.runCommand "tlonix-builders-check" { } ''
+      grep -q 'TAG+="uaccess"' ${rules}/lib/udev/rules.d/70-tlonix-serial.rules
+      grep -q '^AddKeysToAgent yes\|^  AddKeysToAgent yes' ${pkgs.writeText "ssh_config" plain.environment.etc."ssh/ssh_config".text}
+      touch $out
+    '';
 
   weight = pkgs.testers.runNixOSTest (import ./weight.nix { inherit module; });
   becomes = pkgs.testers.runNixOSTest (import ./becomes.nix { inherit nixpkgs self packages; });

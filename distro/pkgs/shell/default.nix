@@ -1,7 +1,8 @@
 # What Tlonix adds to the shell in a terminal (shell.bash says what, and how
 # to have none of it). The module reads it from /etc/bashrc
-# (tlonix.shell.comfort); the programs are named by their store paths, so
-# nothing has to be on PATH and nothing of the person's is replaced.
+# (tlonix.shell.comfort). The code that fzf and zoxide write for the shell calls
+# them by name, so both are in this package's bin, which goes last on PATH: a
+# person's own fzf or zoxide is still the one that runs.
 #
 #   nix build github:bitbaum/tlonix#shell
 {
@@ -11,6 +12,19 @@
   zoxide,
   starship,
 }:
+
+let
+  # command → package, as lines for `case`; a closed package gets no "try it once".
+  known = lib.importJSON ./commands.json;
+  cases = lib.concatStrings (
+    lib.mapAttrsToList (
+      command: package:
+      "    ${command}) package=${package} once=${
+            if lib.elem package known.closed then "" else "yes"
+          } ;;\n"
+    ) known.commands
+  );
+in
 
 runCommand "tlonix-shell"
   {
@@ -22,11 +36,13 @@ runCommand "tlonix-shell"
     };
   }
   ''
-    mkdir -p $out/share/tlonix
+    mkdir -p $out/share/tlonix $out/bin
+    ln -s ${lib.getExe fzf} ${lib.getExe zoxide} $out/bin/
     cp ${./starship.toml} $out/share/tlonix/starship.toml
     substitute ${./shell.bash} $out/share/tlonix/shell.bash \
       --replace-fail @fzf@ ${lib.getExe fzf} \
       --replace-fail @zoxide@ ${lib.getExe zoxide} \
       --replace-fail @starship@ ${lib.getExe starship} \
-      --replace-fail @out@ $out
+      --replace-fail @out@ $out \
+      --replace-fail '    @commands@' ${lib.escapeShellArg (lib.removeSuffix "\n" cases)}
   ''

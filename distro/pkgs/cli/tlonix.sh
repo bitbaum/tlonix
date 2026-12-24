@@ -196,13 +196,17 @@ HELP
 
 help_virgil() {
   cat <<'HELP'
-Usage: tlonix virgil
+Usage: tlonix virgil [WHAT YOU WANT]
 
 Opens Virgil, the guide, as an app window: say or touch what you want, and the
 desktop changes as you go. Keep writes it down, Undo puts it back.
 
-It runs "tlonix-guide open". If Virgil's service is not running, it is started
-first (systemctl --user start tlonix-guide). Meta+Space opens him too.
+With words, he is told them:   tlonix virgil install ripgrep
+A change to the system is shown first and waits for your yes.
+
+It runs "tlonix-guide open", with words "tlonix-guide ask". If Virgil's service
+is not running, it is started first (systemctl --user start tlonix-guide).
+Meta+Space opens him too.
 HELP
 }
 
@@ -485,18 +489,20 @@ cmd_world() {
 cmd_virgil() {
   local a
   for a in "$@"; do is_help "$a" && { help_virgil; return 0; }; done
-  [ $# -eq 0 ] || die "virgil takes no arguments (to tell him something, open him and say it)"
   have tlonix-guide || die "tlonix-guide is not here: Virgil is not installed (tlonix.guide.enable)"
-  if tlonix-guide open 2>/dev/null; then
+  # With words he is told them, without he is opened.
+  local -a say=(open)
+  [ $# -eq 0 ] || say=(ask "$*")
+  if tlonix-guide "${say[@]}" 2>/dev/null; then
     return 0
   fi
   if have systemctl && systemctl --user start tlonix-guide 2>/dev/null; then
     for _ in 1 2 3 4 5 6 7 8 9 10; do
       sleep 0.5
-      if tlonix-guide open 2>/dev/null; then return 0; fi
+      if tlonix-guide "${say[@]}" 2>/dev/null; then return 0; fi
     done
   fi
-  tlonix-guide open
+  tlonix-guide "${say[@]}"
 }
 
 # ── code ────────────────────────────────────────────────────────────────────
@@ -541,7 +547,7 @@ cmd_code() {
   for h in $code_helpers; do
     if have "$h"; then exec "$h" "$@"; fi
   done
-  die "no coding helper is installed. Ask Virgil for one by name (Claude Code, Codex, ...), then: tlonix code"
+  die "no coding helper is installed. Get one: tlonix virgil install claude-code   (or codex, opencode). Then: tlonix code"
 }
 
 # ── shell ───────────────────────────────────────────────────────────────────

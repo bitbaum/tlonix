@@ -328,8 +328,12 @@ let
     );
 in
 {
-  # Keeping the machine current: tlonix.updates.
-  imports = [ ./updates.nix ];
+  imports = [
+    # Keeping the machine current: tlonix.updates.
+    ./updates.nix
+    # What somebody who builds things expects to be there: tlonix.shell.tools.
+    ./builders.nix
+  ];
 
   options.tlonix = {
     enable = lib.mkEnableOption "Tlonix: the base and, unless switched off, the look";

@@ -191,6 +191,34 @@
     let
       id = packages.sky.pluginId;
       plugin = "/run/current-system/sw/share/plasma/wallpapers/${id}";
+      # A program as another Linux builds it: it asks for the usual loader by
+      # name and says nowhere where its libraries are.
+      foreign =
+        let
+          inherit (nodes.machine.nixpkgs) pkgs;
+        in
+        pkgs.runCommandCC "foreign-program"
+          {
+            nativeBuildInputs = [
+              pkgs.pkg-config
+              pkgs.patchelf
+            ];
+            buildInputs = [
+              pkgs.glib
+              pkgs.nss
+            ];
+          }
+          ''
+            cat > main.c <<'C'
+            #include <glib.h>
+            #include <nss.h>
+            #include <stdio.h>
+            int main(void) { printf("glib %u, nss %s\n", glib_major_version, NSS_GetVersion()); return 0; }
+            C
+            mkdir -p $out/bin
+            cc main.c -o $out/bin/foreign $(pkg-config --cflags --libs glib-2.0 nss)
+            patchelf --set-interpreter /lib64/ld-linux-x86-64.so.2 --remove-rpath $out/bin/foreign
+          '';
       # As from a terminal on alice's desktop.
       asAlice =
         cmd:
@@ -270,6 +298,14 @@
           machine.succeed("command -v kitty && command -v zellij")
           machine.succeed("test -s /etc/xdg/kitty/kitty.conf && test -s /etc/xdg/zellij/config.kdl")
           machine.succeed("test -s /run/current-system/sw/share/applications/tlonix-terminal.desktop")
+
+      with subtest("what somebody who builds things meets first works"):
+          # The program was not patched for NixOS; without the loader it says "no such file".
+          machine.succeed("cp ${foreign}/bin/foreign /tmp/foreign && ${asAlice "/tmp/foreign"} | grep -q '^glib 2, nss 3'")
+          machine.succeed("printf '#!/bin/bash\necho here\n' > /tmp/script && chmod +x /tmp/script && /tmp/script | grep -qx here")
+          machine.succeed("command -v git rg fd jq unzip")
+          machine.succeed("systemctl cat bluetooth.service")
+          machine.succeed("${asAlice "SSH_AUTH_SOCK=/run/user/1000/ssh-agent ssh-add -l 2>&1 || true"} | grep -q 'no identities'")
 
       with subtest("the sky is the wallpaper, and it is drawing"):
           machine.wait_until_succeeds(
@@ -611,8 +647,8 @@
               )
             )
           }:
-              # (This machine has no Wi-Fi and no Bluetooth; Plasma leaves their pages out, and Virgil their settings.)
-              if page in ["kcm_networkmanagement", "kcm_bluetooth"]:
+              # (This machine has no Wi-Fi; Plasma leaves its page out, and Virgil its settings.)
+              if page == "kcm_networkmanagement":
                   continue
               machine.succeed(f"test -e /run/current-system/sw/share/applications/{page}.desktop")
 

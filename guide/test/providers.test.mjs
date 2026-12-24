@@ -217,6 +217,31 @@ test("system settings: only into a flake that reads the file, and the local mode
   assert.equal("after" in p, false, "the window gets the sentence and the lines, not internals");
 });
 
+test("a closed app: the yes that installs it allows that one program, by the name nixpkgs checks", async () => {
+  const flake = mkdtempSync(join(tmpdir(), "guide-closed-"));
+  writeFileSync(join(flake, "flake.nix"), "{ tlonix.guide.systemSettings = ./tlonix.json; }\n");
+  writeFileSync(join(flake, "tlonix.json"), JSON.stringify({ packages: ["vlc"], unfree: ["obsidian"] }));
+  const state = new State({ catalogue: loadCatalogue(), settingsFile: join(flake, "unused.json") });
+  const sys = new SystemChanges({ state, flakeDir: flake, host: "tlonix", workDir: join(flake, ".w"), systemFile: "tlonix.json" });
+  const after = async (value, info) => {
+    sys.describePackage = async () => ({ version: "1", description: "", ...info });
+    const p = await sys.propose({ kind: "install", value });
+    return { ...JSON.parse(sys.get(p.id).after), sentence: p.sentence, lines: p.lines };
+  };
+  // The attribute is zoom-us, and the package calls itself zoom.
+  const zoom = await after("zoom-us", { name: "zoom", free: false });
+  assert.deepEqual(zoom.packages, ["vlc", "zoom-us"]);
+  assert.deepEqual(zoom.unfree, ["obsidian", "zoom"]);
+  assert.match(zoom.sentence, /not free software: the licence of Zoom applies, and your yes allows this one only\.$/);
+  assert.match(zoom.lines, /"unfree": \[\n {4}"obsidian",\n\+ {3}"zoom",/);
+  // Made of two closed packages: the catalogue names both.
+  assert.deepEqual((await after("steam", { name: "steam", free: false })).unfree, ["obsidian", "steam", "steam-unwrapped"]);
+  // Free software touches the list not at all.
+  const gimp = await after("gimp", { name: "gimp", free: true });
+  assert.deepEqual(gimp.unfree, ["obsidian"]);
+  assert.doesNotMatch(gimp.sentence, /not free/);
+});
+
 test("staged switch: root puts the file in place only if it is the one built and the original is unchanged", () => {
   const dir = mkdtempSync(join(tmpdir(), "guide-staged-"));
   const flake = join(dir, "etc-nixos");
