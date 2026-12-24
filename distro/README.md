@@ -878,6 +878,7 @@ commands on the left are the ones to type on a machine that runs Tlonix; the
 | On a Plasma without Tlonix, the installer installs, selects and removes the sky | | `desktop` |
 | A plain NixOS becomes Tlonix by the documented commands | | `becomes` |
 | The screen locks, and the password opens it | `loginctl lock-session`, then `journalctl -b \| grep -e "built-in locker" -e "Path traversal"` prints nothing | `desktop` |
+| The login fits every screen from 800x480 to 3840x2160, also standing upright and with letters twice as large | `nix build github:bitbaum/tlonix#checks.x86_64-linux.any-screen` | `any-screen` |
 | No Tlonix package installs into a folder that belongs to another package | `nix build github:bitbaum/tlonix#checks.x86_64-linux.own-folders && cat result` | `own-folders`, `desktop` |
 | Virgil runs as each person, opens once by himself, shows on Meta+Space (Toggle on D-Bus); a setting is tried live, undone exactly, kept in `~/.config/tlonix/settings.json` and listed in Recently | `systemctl --user status tlonix-guide`, `tlonix-guide try animationSpeed 0.5`, `tlonix-guide undo` | `becomes`, `desktop` |
 | The desktop starts six times in a row and never crashes; broken on purpose, a plain one starts in its place, says so, and leaves the panels alone | `systemctl --user status tlonix-desktop-rescue` | `desktop`, `becomes`, `image` |
@@ -1090,6 +1091,7 @@ nix build .#checks.x86_64-linux.worlds && cat result
 nix build .#checks.x86_64-linux.desks && cat result/small result/large result/none
 nix build .#checks.x86_64-linux.travel && cat result/log   # result/*.png: the rings
 nix build .#checks.x86_64-linux.preview          # result/*.png: the sky, drawn
+nix build .#checks.x86_64-linux.any-screen       # result/*/: the login at 75 sizes
 nix build .#checks.x86_64-linux.desktop -L       # boots a machine; result/*.png
 nix build .#checks.x86_64-linux.becomes -L       # a plain NixOS becomes Tlonix
 nix build .#iso                                  # the image: result/iso/*.iso
