@@ -100,14 +100,20 @@ export async function startChrome() {
   return { browser, stop };
 }
 
-/** One tab. With a `browserContextId`, one that shares no cookie with the others. */
+/**
+ * One tab. With a `browserContextId`, one that shares no cookie with the others.
+ * In a window of its own, with the focus: Chrome draws a tab that lies behind
+ * another only now and then, and what waits for a resize or a frame waits along.
+ */
 export async function openTab(browser, { browserContextId } = {}) {
   const { targetId } = await browser.send("Target.createTarget", {
     url: "about:blank",
+    newWindow: true,
     ...(browserContextId ? { browserContextId } : {}),
   });
   const { sessionId } = await browser.send("Target.attachToTarget", { targetId, flatten: true });
   const send = (method, params) => browser.send(method, params, sessionId);
+  await send("Emulation.setFocusEmulationEnabled", { enabled: true });
   async function evaluate(expression) {
     const { result, exceptionDetails } = await send("Runtime.evaluate", {
       expression,

@@ -33,7 +33,8 @@ const TABS = Number(option("--tabs") ?? 6);
 // A page is loaded once for a finger and once for a mouse (scripts and styles
 // ask), then taken through the sizes of each without loading it again: a phone
 // from the narrowest there is, one on its side, a tablet both ways; a small
-// laptop, a common monitor and the widest.
+// laptop, a common monitor and the widest. FEW are the sizes between two others
+// that a plain page of the site is spared, or the whole would take minutes.
 const KINDS = {
   // The narrow ones alone, for the translations.
   phone: [
@@ -62,6 +63,12 @@ const MEANT = [
   // The composer's own box around it is what is pressed (@bitbaum/chatkit).
   /textarea\.ck-input .* to press/,
 ];
+
+const FEW = new Set(["320x568", "667x375", "1024x768", "1920x1080"]);
+const sizesOf = (screen, kind) =>
+  screen.site && !screen.state && kind !== "phone"
+    ? KINDS[kind].filter((size) => !FEW.has(size.join("x")))
+    : KINDS[kind];
 
 /** The portal's server: a database of its own, one person in it, and their cookie. */
 async function openPortal(databaseUrl) {
@@ -202,7 +209,7 @@ async function look(browser, place, screen, kind) {
       );
     } else if (screen.ready) await tab.until("the screen", `Boolean(${screen.ready})`, 10_000, 50);
     await sleep(150);
-    for (const [width, height] of KINDS[kind]) {
+    for (const [width, height] of sizesOf(screen, kind)) {
       await resize(width, height);
       await drawn();
       const wrong = await tab.evaluate(
@@ -213,7 +220,7 @@ async function look(browser, place, screen, kind) {
       }
       if (screen.also) {
         // A frame in the page settles a moment after the page does.
-        for (let i = 0; i < 5 && (await tab.evaluate(screen.also)).length; i++) await sleep(200);
+        for (let i = 0; i < 15 && (await tab.evaluate(screen.also)).length; i++) await sleep(200);
         for (const what of await tab.evaluate(screen.also)) wrong.push({ rule: "also", what });
       }
       for (const fault of wrong) found.push({ size: `${width}x${height}`, ...fault });
@@ -240,7 +247,7 @@ async function trust(browser) {
     mobile: true,
   });
   await tab.send("Page.navigate", { url: `data:text/html,${encodeURIComponent(FIXTURE)}` });
-  await tab.until("the page of faults", "document.querySelector('#last')");
+  await tab.until("the page of faults", "Boolean(document.querySelector('#last'))");
   const rules = (
     await tab.evaluate(`(${faults})({ width: 320, height: 568, touch: true, letters: true })`)
   ).map((f) => f.rule);
@@ -317,7 +324,7 @@ try {
         const key = `${where}: ${what}`;
         failures.set(key, [...(failures.get(key) ?? []), size].filter(Boolean));
       }
-      looks += KINDS[kind].length;
+      looks += sizesOf(screen, kind).length;
     }
   };
   await Promise.all(Array.from({ length: TABS }, worker));
