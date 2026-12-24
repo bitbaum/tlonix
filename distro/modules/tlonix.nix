@@ -951,9 +951,20 @@ in
             Type = "exec";
             Slice = "session.slice";
             # Only when systemd has given up: one fall is followed by a new
-            # start of Tlonix's own, and that is better than this.
+            # start of Tlonix's own, and that is better than this. It waits for
+            # the outcome: asked while this is still looking, systemd does not
+            # ask again, and after quick falls nobody would come at all.
             ExecCondition = pkgs.writeShellScript "tlonix-desktop-gave-up" ''
-              [ "$(${pkgs.systemd}/bin/systemctl --user show -p Result --value plasma-plasmashell.service)" = start-limit-hit ]
+              trap 'exit 0' TERM # stopped, because Tlonix's own starts again: that is no failure
+              for _ in $(${pkgs.coreutils}/bin/seq 300); do
+                now=$(${pkgs.systemd}/bin/systemctl --user show -p Result -p ActiveState plasma-plasmashell.service)
+                case "$now" in
+                  *Result=start-limit-hit*) exit 0 ;;
+                  *ActiveState=active*) exit 1 ;;
+                esac
+                ${pkgs.coreutils}/bin/sleep 0.2
+              done
+              exit 1
             '';
             ExecStartPre = "${pkgs.coreutils}/bin/rm -f %E/plasma-${desktop.rescueId}-appletsrc";
             ExecStart = "${pkgs.kdePackages.plasma-workspace}/bin/plasmashell --no-respawn --shell-plugin ${desktop.rescueId}";
