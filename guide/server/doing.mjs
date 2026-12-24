@@ -41,6 +41,26 @@ export function makeDoing({ radio, start, dir, findRoom = room, sites = true }) 
       if (now.none) return { none: now.none };
       return { playing: now.name, said: `Playing ${now.name}, live radio.` };
     },
+    /**
+     * For the reader (takes.mjs): what Klangy does with it, { said }, or null
+     * when it is the radio's, which then has the room to itself.
+     */
+    async klangy({ act, what = "", to }) {
+      if (act === "make") {
+        const r = await doing.make(what);
+        return { said: r.said ?? `${r.none[0].toUpperCase()}${r.none.slice(1)}.` };
+      }
+      if (act === "music") {
+        if (!ours) return null;
+        const r = await doing.halt(to);
+        return { said: r.said ?? `${r.none}.` };
+      }
+      const r = await findRoom();
+      if (r && (!what || (r.takesWords && OURS.test(what)))) return await openRoom(r, what);
+      if (ours && r) await launch(r.path, ["--pause"], start).catch(() => {});
+      ours = false;
+      return null;
+    },
     /** A new piece, written on this computer. Klangy shows it, and says so itself if it cannot. */
     async make(words) {
       const what = String(words || "").trim().slice(0, 200);

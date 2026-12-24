@@ -11,9 +11,8 @@ import { newId, type ConversationSummary } from "@bitbaum/chatkit";
 import type { Attachment } from "@bitbaum/chatkit";
 import "@bitbaum/chatkit/styles.css";
 import "./styles.css";
-import { OFF, ON, asks, confident, direction, match, normalise, typedNumber } from "../shared/match.mjs";
-import { confidentMood, LEVEL_STEP, matchMoods } from "../shared/moods.mjs";
-import { getWish, haltWish, makeWish, openWish, playWish, printWish, undoWish } from "../shared/play.mjs";
+import { OFF, ON, direction, match, normalise, typedNumber } from "../shared/match.mjs";
+import { LEVEL_STEP, matchMoods } from "../shared/moods.mjs";
 import { ago, api, stream, transcribe } from "./api";
 import { Desks } from "./desks";
 import { AppRow, Apps } from "./apps";
@@ -35,9 +34,6 @@ function todaysSix<T>(all: T[]): T[] {
   const day = Math.floor(Date.now() / 86400000);
   return Array.from({ length: 6 }, (_, i) => all[(day + i) % all.length]!);
 }
-
-/** The words say which way: only then does Enter flip a switch. Its bare name opens its place. */
-const saysWhich = (s: Setting, text: string) => s.type !== "toggle" || OFF.test(normalise(text)) || ON.test(normalise(text));
 
 type Suggestion = { value: unknown; label: string } | null;
 
@@ -156,11 +152,12 @@ function App() {
   const [pressed, setPressed] = useState(0); // the speaking shortcut, each press
   const [released, setReleased] = useState(0); // and each time it was held and let go
   const [tapped, setTapped] = useState(false); // or only tapped: the take ends when the talking does
-  const undoLast = useRef<() => void>(() => {});
   const cancelTake = useRef<() => boolean>(() => false);
   const [fresh, setFresh] = useState(false);
   const [model, setModel] = useState<{ name: string }>({ name: "none" });
   const [offered, setOffered] = useState(false);
+  // The answer whose doing can be taken back with one press: the newest one only.
+  const [undoable, setUndoable] = useState<string | null>(null);
   const [note, setNote] = useState<string | null>(null);
   const [offers, setOffers] = useState<Offer[]>([]);
   const [appHits, setAppHits] = useState<App[]>([]);
@@ -254,7 +251,9 @@ function App() {
   const loadValues = useCallback(async (ids: string[]) => {
     if (!ids.length) return;
     const r = await api<{ values: Record<string, Value> }>("/api/values", { ids }).catch(() => null);
-    if (r) setValues((v) => ({ ...v, ...r.values }));
+    // One without an answer says so: left open, it would shimmer for ever, and be asked for again at once.
+    const none = Object.fromEntries(ids.map((id) => [id, { error: "it did not answer" }]));
+    setValues((v) => ({ ...none, ...v, ...r?.values }));
   }, []);
 
   const loadOptions = useCallback(
@@ -297,7 +296,7 @@ function App() {
       .catch(() => {});
   }, []);
 
-  useEffect(() => {
+  const loadStanding = useCallback(() => {
     loadInfo();
     api<Card>("/api/pending").then(setCard).catch(() => {});
     api<{ proposals: Proposal[] }>("/api/system")
@@ -305,6 +304,7 @@ function App() {
       .catch(() => {});
     loadRecent();
   }, [loadInfo, loadRecent]);
+  useEffect(loadStanding, [loadStanding]);
 
   useEffect(() => {
     const missing = shownIds.filter((id) => !(id in values));
@@ -434,10 +434,20 @@ function App() {
           /* the service restarted: try again */
         }
         if (!over.signal.aborted) await new Promise((r) => setTimeout(r, 1000));
+        // What happened in between was not heard: a build that ended must not go on turning here.
+        if (!over.signal.aborted) (setValues({}), loadStanding());
       }
     })();
     return () => over.abort();
-  }, [loadRecent]);
+  }, [loadRecent, loadStanding]);
+
+  // Nothing moves while the person works in another window (styles.css, data-away).
+  useEffect(() => {
+    const look = () => document.documentElement.toggleAttribute("data-away", !document.hasFocus());
+    look();
+    for (const e of ["focus", "blur"]) window.addEventListener(e, look);
+    return () => ["focus", "blur"].forEach((e) => window.removeEventListener(e, look));
+  }, []);
 
   // Called by the window program when it is shown or hidden.
   useEffect(() => {
@@ -606,7 +616,7 @@ function App() {
     setSending(false);
     if (chatId.current !== mine) return; // another conversation is open by now
     const did = steps.length ? { thinking: { steps, durationMs: Date.now() - t0 } } : {};
-    const answer: ChatMessageData = failed ? { id: `a${id}`, role: "assistant", content: acc, failed: true, failure: { message: failed }, ...did } : { id: `a${id}`, role: "assistant", content: acc || (ctl.signal.aborted ? "Stopped." : "Done."), ...did };
+    const answer: ChatMessageData = failed ? { id: `a${id}`, role: "assistant", content: acc, failed: true, failure: { message: failed }, ...did } : { id: `a${id}`, role: "assistant", content: acc || (ctl.signal.aborted ? "Stopped." : "I have no answer to that."), ...did };
     setMessages((m) => [...m, answer]);
   }, []);
 
@@ -703,7 +713,7 @@ function App() {
   here.current = mode !== "app" || !panel || panel === "help" || panel === "chats" ? undefined : panel === "settings" ? { ...(areaId ? { area: areaId } : {}), ...(shownSetting ? { setting: shownSetting } : {}) } : { area: areas.find((a) => a.pages.includes(panel as AreaPage))?.id };
 
   const onSend = useCallback(
-    (text: string, attachments: Attachment[] = []) => {
+    (text: string, attachments: Attachment[] = [], how: "typed" | "spoken" = "typed") => {
       const t = text.trim();
       if (!t && !attachments.length) return false;
       used();
@@ -711,65 +721,31 @@ function App() {
       // A picture or a file goes to the model with the words, whatever they say.
       const at = here.current;
       if (attachments.length) return void ask(t, attachments, at);
-      // Two words open what the window itself holds; everything else is a wish.
-      if (/^(\?|help|what (else|can (you|i|virgil) (do|ask|say))|what do you do)\??$/i.test(t)) return void setPanel("help");
-      if (/^(the )?worlds?$/i.test(t)) return void setPanel("worlds");
-      if (/^(the |my )?(desktop|desktop (style|layout)|layout)$/i.test(t)) return void setPanel("desktop");
-      if (/^(the |my |more |get |show (me )?)?(apps?|programs?|software|app ?store)$/i.test(t)) return void setPanel("apps");
-      if (/^(the |my )?(speech|speaking|voice|dictation|microphone)( (settings|model|input))?$/i.test(t)) return void setPanel("speech");
-      if (/^(the |my |show (me )?(the )?|choose (a )?|compare |change (the )?)?(ai )?(models?|brains?|llms?)( (settings|page))?$/i.test(t)) return void setPanel("models");
-      if (undoWish(t)) return void undoLast.current();
-      if (/^((the |all |show (me )?(the |all )?)?(hot ?keys|keys|keyboard shortcuts|shortcuts|key ?bindings))\??$/i.test(t)) return void setPanel("keys");
-      if (/^(set ?up( (this|my) computer)?|what suits (this|my) computer|best setup)\??$/i.test(t)) return void setPanel("setup");
-      if (/^(recent(ly)?|history|what (did i|have i) (change|keep|kept)d?)\??$/i.test(t)) return void setPanel("recent");
-      // "Print", "set up a printer": asked once, since finding printers speaks
-      // on the network; when that was allowed, the printers' own page opens.
-      if (printWish(t)) return void printing();
-      // "Get Telegram": an app Virgil knows needs no model; the ways to have it
-      // are shown as if its name had been typed. Any other name is a wish.
-      const get = getWish(t);
-      if (get) {
-        api<{ named: boolean }>(`/api/apps?q=${encodeURIComponent(get)}`)
-          .then((r) => (r.named ? setQuery(get) : ask(t, [], at)))
-          .catch(() => ask(t, [], at));
-        return;
-      }
-      if (/^(the |my |open |show (me )?)*(settings|options|preferences|einstellungen|einstellige|réglages|paramètres|ajustes|configurações)$/i.test(t)) return void openSettings(null);
-      // The name of a place ("touchpad", "sound settings") opens it.
-      const named = t.toLowerCase().replace(/^(the |my |show (me )?(the |my )?)/, "").replace(/ (settings|options|preferences)$/, "");
-      const there = places.find((p) => p.id === named || p.name.toLowerCase() === named);
-      const door = areas.find((a) => a.name.toLowerCase() === named);
-      if (door) return void openSettings(door.id);
-      if (there) return void showFrom(there.settings.find((id) => byId.has(id)) ?? there.settings[0]!);
-      // "play some jazz", "stop": the service does it at once.
-      if (makeWish(t) !== null || playWish(t) !== null || (haltWish(t) && (playing.playing || playing.last))) return void ask(t, [], at);
-      // A question is answered. Only a wish changes something.
-      const question = asks(t);
-      if (question && model.name !== "none") return void ask(t, [], at);
-      // The fast path: words that clearly name one setting and a way to move it.
-      const local = match(settings, t, { limit: 3 });
-      if (openWish(t) && !confident(local)) return void ask(t, [], at);
-      if (confident(local)) {
-        const s = local[0]!.setting;
-        const sug = question ? null : suggest(s, values[s.id]?.value, t, direction(t));
-        if (sug && saysWhich(s, t)) {
-          change(s.id, sug.value);
-          show(s.id);
-          return;
+      // The service reads it: what is plain is done at once, the rest is for a model.
+      void (async () => {
+        type Took = { text: string; changed: string[]; undo: boolean; tried: boolean; page?: { page: NonNullable<typeof panel>; area?: string; setting?: string }; get?: string; print?: boolean; rest: string };
+        const r = await api<Took>("/api/take", { text: t, how, chat: chatId.current }).catch((e) => void setNote((e as Error).message));
+        if (!r) return;
+        if (r.print) return void printing();
+        // The ways to have an app are shown as if its name had been typed.
+        if (r.get) return void setQuery(r.get);
+        if (r.page?.page === "settings") return r.page.setting ? showFrom(r.page.setting) : openSettings(r.page.area ?? null);
+        if (r.page) return void setPanel(r.page.page);
+        setNote(null);
+        if (r.text) {
+          const id = `${Date.now()}`;
+          setMessages((m) => [...m, { id: `u${id}`, role: "user", content: t }, { id: `a${id}`, role: "assistant", content: r.text }]);
+          setUndoable(r.undo ? `a${id}` : null);
+          setAppChoices([]);
+          setValues({});
         }
-        // Its name alone, or a question nobody is there to answer: this is where it is.
-        if (question || sug || normalise(t) === normalise(s.name)) return void showFrom(s.id);
-      }
-      // A mood ("autumn", "cosy evening"): several settings at once, no model.
-      const mh = matchMoods(moods, t, { limit: 2 }) as { mood: Mood; score: number }[];
-      if (!question && confidentMood(mh, local)) {
-        applyMood(mh[0]!.mood.id);
-        if (mode === "popup") setPanel(null);
-        return;
-      }
-      ask(t, [], at);
+        if (r.changed.length === 1 && !r.rest) show(r.changed[0]!);
+        // On a page, the answer and its Undo stand above the line there.
+        if (r.text && mode === "app" && (at || inSettings.current)) setAside(true);
+        if (r.rest) ask(r.rest, [], at);
+      })();
     },
-    [settings, areas, openSettings, places, byId, mode, moods, values, change, applyMood, ask, used, show, playing, showFrom, model.name],
+    [ask, used, show, showFrom, openSettings, printing, mode],
   );
 
   // Said in the launcher: the same as said here, once the settings are known.
@@ -782,7 +758,7 @@ function App() {
   // Speaking with the keys: one press listens, the next one is "I am done",
   // and what was said is done without touching anything else.
   // Held down, a pause is only a pause; tapped, it means "I am done".
-  const take = useDictation({ onText: (t) => void onSend(t), prefer: "server", transcribe, showServerDetail: true, endAfterPauseMs: tapped ? DONE_AFTER_MS : null });
+  const take = useDictation({ onText: (t) => void onSend(t, [], "spoken"), prefer: "server", transcribe, showServerDetail: true, endAfterPauseMs: tapped ? DONE_AFTER_MS : null });
   const listening = take.status === "listening";
   cancelTake.current = () => {
     if (take.status === "idle") return false;
@@ -837,19 +813,12 @@ function App() {
     await api("/api/undo", {}).catch((e) => setNote(e.message));
     setValues({});
   };
-  // "Undo that": what is waiting, else the last thing that was kept.
-  undoLast.current = async () => {
-    if (card.items.length) return void (await undo());
-    const last = recent.find((r) => r.undoable);
-    if (!last) return setNote("There is nothing to undo.");
-    try {
-      await api("/api/undo-kept", { commit: last.commit });
-      setNote("Put back as it was.");
-      setValues({});
-      loadRecent();
-    } catch (e) {
-      setNote((e as Error).message);
-    }
+  const takeBack = async () => {
+    const id = undoable;
+    setUndoable(null);
+    const r = await api<{ text: string }>("/api/take/undo", {}).catch((e) => ({ text: (e as Error).message }));
+    setMessages((m) => [...m, { id: `${id}-back`, role: "assistant", content: r.text }]);
+    setValues({});
   };
   const nudgeCard = (dir: 1 | -1) => {
     if (card.mood) return applyMood(card.mood.id, card.mood.level + dir * LEVEL_STEP);
@@ -1043,6 +1012,13 @@ function App() {
   );
   const changed = (
     <>
+            {undoable && !sending && messages.at(-1)?.id === undoable && !typing ? (
+              <p>
+                <button type="button" className="g-ghost small" onClick={() => void takeBack()}>
+                  Undo
+                </button>
+              </p>
+            ) : null}
             {card.items.length ? (
               <div className="g-changed">
                 {card.mood ? (

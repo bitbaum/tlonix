@@ -238,7 +238,7 @@
  "0950a23ba8": "Esse arquivo não tocou.",
  "095449e986": "<0>01</0><1>Afirmação 1</1><2></2>",
  "095a86d2ac": "Juergen Schmidhuber · 2003 · <0>pesquisa</0>",
- "095bf9ed80": "<0>Keep ou Undo</0><1>Keep registra a mudança, e fechar a janela também; ela é aplicada toda vez que você entra na sessão. Undo deixa tudo exatamente como estava, e Changes lista o que foi mantido, cada item com o seu próprio Undo.</1>",
+ "e1ffdcb276": "<0>Keep ou Undo</0><1>O que você diz ou digita é feito e mantido na hora; “desfazer” tira a coisa mais recente e depois a anterior. O que você toca ou arrasta espera pelo Keep, e fechar a janela também mantém. As configurações mantidas são aplicadas toda vez que você entra na sessão, e Changes lista todas, cada uma com o seu próprio Undo.</1>",
  "095cf1bc7e": "<0>Para o Tlonix</0> A mesma preocupação das “Ironies of automation” de Bainbridge (<1>J02</1>), escrita para o leitor em geral: se o guia opera a máquina, a pessoa ainda consegue conferi-lo?",
  "096055bfc8": "Ocultar os controles · H",
  "096108e865": "Inicia direto de um pendrive: siga os quatro passos abaixo.",
@@ -6307,5 +6307,10 @@
  "ffe6eaa4f6": "<0>Nature</0> 529(7587), pp. 484–489, 27 de janeiro de 2016",
  "ffe9554569": "<0>Diz</0> Cria um modelo 3D a partir de um prompt de texto usando um modelo de difusão de imagens 2D pré-treinado como guia, sem precisar de dados de treinamento 3D.",
  "fff35597ea": "Daí seguem três propriedades, e o resto do projeto se apoia nelas:",
- "fffe9fa12b": "<0>G18</0> <1>Mechanistic Interpretability for AI Safety: A Review</1>"
+ "fffe9fa12b": "<0>G18</0> <1>Mechanistic Interpretability for AI Safety: A Review</1>",
+ "564d9b2672": "Diga, e está feito",
+ "78c4eb444e": "“Mais escuro, o texto um pouco maior e um timer de vinte minutos.” Virgil agora faz as três coisas de uma vez, sem modelo de IA e sem internet. Ele também move a janela que está atrás da dele para a esquerda ou para a direita, deixa ela grande ou pequena, abre os seus programas e desliga o som. As frases simples funcionam em inglês, alemão, francês, espanhol e português.",
+ "6136733b20": "O que você diz ou digita é feito e mantido na hora, e ele responde com o que agora é verdade. “Desfazer” tira a coisa mais recente, seja qual for; diga de novo para a anterior. Bloquear a tela ou fechar uma janela não pode ser desfeito, e ele diz isso. O que não é um pedido simples continua indo para o modelo que você escolheu, se escolheu um. Uma pergunta não muda nada.",
+ "87e49600f2": "Dois consertos vieram junto. A janela de Virgil não ocupa mais o processador enquanto você trabalha em outra. E a chave que as partes dele usam para conversar entre si não pode mais ser lida por outras pessoas com conta no mesmo computador. Tudo foi verificado com testes, a fala com um substituto do microfone; nada está ainda no uso diário.",
+ "48423ba7a0": "Para falar não é mais preciso janela. Segure Meta+Alt+Espaço, diga e solte: as suas palavras aparecem em letras grandes, brancas enquanto só foram ouvidas, douradas quando está feito, com uma linha sobre o que mudou. Depois elas somem. Se você só tocar nas teclas, ele percebe quando você termina. O som fica na memória e não é gravado em nenhum disco; se você escolheu uma empresa on-line para ouvir você, ele vai para ela. Primeiro ele precisa de um modelo de voz, e oferece um."
 }

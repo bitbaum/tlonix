@@ -49,6 +49,8 @@ import { createInterface } from "node:readline";
 import { fileURLToPath } from "node:url";
 import dbusPkg from "dbus-next";
 import { loadCatalogue, publicView, say } from "./catalogue.mjs";
+import { Line, linePicture } from "./line.mjs";
+import { frontWindow } from "./kwin.mjs";
 import { asVirgil, call, hearSignal, sessionBus } from "./dbus.mjs";
 import { heldBySystem, HoldOrTap, keysNow, openKey, ours } from "./keys.mjs";
 import { makeServer, multipartPart, readBody, readJson, sse } from "./http.mjs";
@@ -65,13 +67,14 @@ import { struggleSays } from "./struggle.mjs";
 import { openSystemPage, systemPages } from "./pages.mjs";
 import { besideWords, cleanWhere } from "./where.mjs";
 import { applyMood, loadMoods, publicMoods } from "./moods.mjs";
-import { asks, match } from "../shared/match.mjs";
+import { asks, confident, match } from "../shared/match.mjs";
 import { confidentMood, LEVEL_STEP, matchMoods } from "../shared/moods.mjs";
 import { cleanAttachments } from "./model/attachments.mjs";
 import { honestReply } from "./model/honest.mjs";
 import { compactPrompt, hint, systemPrompt } from "./model/prompt.mjs";
 import { runTool } from "./model/tools.mjs";
 import { State } from "./state.mjs";
+import { Takes } from "./takes.mjs";
 import { SystemChanges } from "./system.mjs";
 import { facts, inWords, setupOffer, suggest, systemPart } from "./setup.mjs";
 import { Engine, Speech } from "./speech.mjs";
@@ -207,6 +210,8 @@ async function serve() {
   const chats = new Chats(join(stateDir, "chats"));
   const radio = new Radio({ events, log });
   const doing = makeDoing({ radio });
+  const takes = new Takes({ catalogue, moods, state, radio, doing, dir: stateDir, events, log, first: (env.LANG || "en").slice(0, 2) });
+  const ready = takes.open().catch((e) => log(`the record of what was done: ${e.message}`));
   // What the model answering now has not heard: the conversation so far, if it
   // is new to it; else what was done since without asking it.
   const heard = { chat: null, before: "", since: [] };
@@ -219,7 +224,7 @@ async function serve() {
       env.TLONIX_GUIDE_CLAUDE || kind === "claude-cli"
         ? {
             command: env.TLONIX_GUIDE_CLAUDE || "claude",
-            mcp: { script: join(here, "mcp.mjs"), env: { TLONIX_GUIDE_SOCKET: SOCKET, TLONIX_GUIDE_TOKEN: token } },
+            mcp: { script: join(here, "mcp.mjs"), env: { TLONIX_GUIDE_SOCKET: SOCKET, TLONIX_GUIDE_TOKEN_FILE: TOKEN_FILE } },
             workDir: join(stateDir, "model"),
           }
         : null;
@@ -302,7 +307,9 @@ async function serve() {
 
   function startShell() {
     if (!shellCmd || shell) return;
-    const p = spawn(shellCmd, [url], { stdio: ["pipe", "pipe", "inherit"] });
+    // The address holds the token: said through the environment, which is
+    // private, and not on the command line, which everyone here can read.
+    const p = spawn(shellCmd, [], { stdio: ["pipe", "pipe", "inherit"], env: { ...process.env, TLONIX_GUIDE_URL: url } });
     shell = p;
     createInterface({ input: p.stdout }).on("line", (line) => {
       if (line === "hidden") onHidden();
@@ -359,7 +366,35 @@ async function serve() {
     tapped = true;
     events.emit("tapped", {});
   }
-  const speakKey = new HoldOrTap({ press: () => void listen(true).catch((e) => log(e.message)), release: () => events.emit("released", {}), tap });
+  // Spoken to with no window of his open, Virgil needs none: the words stand on
+  // the screen (line.mjs). With his window open, or without ears yet, the
+  // window listens, or shows how he can come to hear.
+  const picture = env.TLONIX_GUIDE_LINE ? linePicture(env.TLONIX_GUIDE_LINE, { cancel: () => line.cancel(), log }) : null;
+  const line =
+    picture &&
+    new Line({
+      draw: picture.draw,
+      front: frontWindow,
+      warm: () => speech.warm(),
+      hear: (sound) => speech.hear(sound),
+      take: (words, { front }) => takeIn(words, { how: "spoken", front }),
+      hand: async (words) => {
+        said = words;
+        await toggle(true);
+        events.emit("said", {});
+      },
+      log,
+    });
+  let onLine = false; // where the press went, so that letting go goes there too
+  const speakKey = new HoldOrTap({
+    press: () => {
+      onLine = Boolean(line && (line.rec || (speech.now && !visible)));
+      if (onLine) line.press();
+      else void listen(true).catch((e) => log(e.message));
+    },
+    release: () => (onLine ? line.release() : events.emit("released", {})),
+    tap: () => (onLine ? line.tap() : tap()),
+  });
 
   const held = heldBySystem(env);
 
@@ -552,6 +587,32 @@ async function serve() {
   let turnBusy = false;
   let namesStay = false; // this turn is a question from a page: names stay here
   const dropped = new Set(); // conversations removed while they were being answered
+  /** Something said or typed, wherever it was: what is plain is done; the rest is told. */
+  async function takeIn(text, { how, chat, front } = {}) {
+    await ready;
+    const t0 = Date.now();
+    const r = await takes.take(text, { take: randomBytes(4).toString("hex"), how: how === "spoken" ? "spoken" : "typed", front });
+    // Nobody here to answer: the place the words are about is better than nothing.
+    if (provider.name === "none" && r.rest && !r.text) {
+      const hits = match(catalogue.settings, text, { limit: 3 });
+      if (confident(hits)) return { ...r, page: { page: "settings", setting: hits[0].setting.id }, rest: "" };
+    }
+    if (r.text) {
+      log(`done in ${Date.now() - t0} ms${r.rest ? ", the rest is for a model" : ""}`);
+      heard.since.push({ role: "user", content: text }, { role: "assistant", content: r.text });
+      await remember(chat, text, r.text);
+    }
+    return r;
+  }
+  /** Two lines into a conversation: what was said, and the answer. */
+  const remember = async (chat, wish, answer, attachments = []) => {
+    if (!chat || !answer || dropped.delete(chat)) return;
+    const at = Date.now();
+    await chats.add(chat, [
+      { id: `u${at}`, role: "user", content: wish, ...(attachments.length ? { attachments: attachments.map((a) => ({ kind: a.kind, name: a.name })) } : {}) },
+      { id: `a${at}`, role: "assistant", content: answer },
+    ]).catch((e) => log(`conversation not saved: ${e.message}`));
+  };
   /** Fetches a model to this computer and has Virgil think with it; told as it goes. */
   const getModel = (id) =>
     thinking
@@ -688,6 +749,18 @@ async function serve() {
       const data = JSON.parse(await readFile(path || state.settingsFile, "utf8"));
       return { results: await state.applyFile(data) };
     },
+    // Something said or typed: what is plain is done here at once, also while a
+    // model is still answering; `rest` is for /api/ask.
+    "POST /api/take": async (req) => {
+      const { text, how, chat } = await readJson(req);
+      if (typeof text !== "string" || !text.trim() || text.length > 2000) return { error: "say something (up to 2000 characters)" };
+      return takeIn(text, { how, chat });
+    },
+    // The button under what was just done, and the word "undo".
+    "POST /api/take/undo": async () => {
+      await ready;
+      return { text: (await takes.undone(await takes.undo())).join(" ") };
+    },
     "POST /api/ask": async (req, res) => {
       // Pictures and files may come with the words (chatkit's paperclip, a
       // pasted screenshot): up to four, shrunk in the window before they come.
@@ -706,14 +779,6 @@ async function serve() {
           heard.since = [];
         }
         heard.before = chat ? before(await chats.get(chat)) : "";
-        const remember = async (answer) => {
-          if (!chat || !answer || dropped.delete(chat)) return;
-          const at = Date.now();
-          await chats.add(chat, [
-            { id: `u${at}`, role: "user", content: wish, ...(attachments.length ? { attachments: attachments.map((a) => ({ kind: a.kind, name: a.name })) } : {}) },
-            { id: `a${at}`, role: "assistant", content: answer },
-          ]).catch((e) => log(`conversation not saved: ${e.message}`));
-        };
         // "play some jazz", "open SoundCloud": done at once, no model needed.
         const did = attachments.length ? null : await doing.atOnce(wish).catch((e) => void log(`at once: ${e.message}`));
         if (did) {
@@ -721,7 +786,7 @@ async function serve() {
           send("done", { ok: true, text: did.text, ms: Date.now() - t0 });
           log(`done at once in ${Date.now() - t0} ms`);
           heard.since.push({ role: "user", content: wish }, { role: "assistant", content: did.text });
-          await remember(did.text);
+          await remember(chat, wish, did.text, attachments);
           return;
         }
         // A mood, or "a bit more/less" of the one being tried: no model needed.
@@ -738,7 +803,7 @@ async function serve() {
           const line = `${card.mood.name}: ${card.mood.say}${how}.`;
           send("done", { ok: true, text: line, provider: "moods", firstTool: ms, ms });
           heard.since.push({ role: "user", content: wish }, { role: "assistant", content: line });
-          await remember(line);
+          await remember(chat, wish, line, attachments);
           return;
         }
         // What this turn changed, from the state itself: whatever tool or mood did it.
@@ -767,7 +832,7 @@ async function serve() {
         const honest = honestReply(r.text || (state.mood && changes.length ? `${state.mood.name}: ${state.mood.say}.` : ""), changes);
         for (const d of honest.dropped) log(`reply corrected (${d.why}): ${d.sentence}`);
         send("done", { ...r, text: honest.text, corrected: honest.dropped.length, ...(looked.size ? { apps: await marked(choicesUnder(honest.text, [...looked.values()])) } : {}) });
-        if (r.ok) await remember(honest.text || "Done.");
+        if (r.ok) await remember(chat, wish, honest.text, attachments);
         if (r.provider) log(`answered by ${r.provider}${r.firstTool != null ? `, first change at ${r.firstTool} ms` : ""}`);
       } catch (e) {
         send("error", { message: e.message });
@@ -970,6 +1035,7 @@ async function serve() {
   }
   // The window waits, hidden, so the first Meta+Space is as quick as the rest.
   startShell();
+  picture?.start();
 
   // Our own apps are in the menu of every Tlonix, until the person takes one out.
   if (env.TLONIX_GUIDE_STANDARD_APPS === "1") {
@@ -1003,6 +1069,8 @@ async function serve() {
     provider.stop();
     await provider.close?.();
     shell?.kill();
+    line?.cancel();
+    picture?.stop();
     await call("org.kde.KWin", "/Scripting", "org.kde.kwin.Scripting", "unloadScript", "s", ["tlonix-guide"]).catch(() => {});
     await rm(SOCKET, { force: true });
     await rm(TOKEN_FILE, { force: true });

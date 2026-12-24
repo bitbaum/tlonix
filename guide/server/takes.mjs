@@ -1,0 +1,216 @@
+// What is said to Virgil, from the words to the one line that answers them:
+// the reader (reader.mjs), the record (acts.mjs) and the history of kept
+// settings (state.mjs) put together. The line is written here, by code, from
+// what was read back from the computer; a model never writes it.
+
+import { join } from "node:path";
+import { Acts, fileStore } from "./acts.mjs";
+import { say, sayChange } from "./catalogue.mjs";
+import { clockHand } from "./clock.mjs";
+import { call } from "./dbus.mjs";
+import { run } from "./drivers.mjs";
+import { settingHand } from "./hands.mjs";
+import { frontWindow, windowHand } from "./kwin.mjs";
+import { findToOpen, launch, menuApps } from "./open.mjs";
+import { openHand, radioHand, soundHand } from "./programs.mjs";
+import { Reader } from "./reader.mjs";
+
+const kwinKey = (name) => call("org.kde.kglobalaccel", "/component/kwin", "org.kde.kglobalaccel.Component", "invokeShortcut", "s", [name]);
+
+/** Lock, sleep, a picture of the screen, all windows: done, with no way back but one's own. */
+function sessionHand() {
+  const DO = {
+    lock: () => run("loginctl", ["lock-session"]),
+    sleep: () => run("systemctl", ["suspend"]),
+    screenshot: () => launch("spectacle", []),
+    desktop: () => kwinKey("Show Desktop"),
+    overview: () => kwinKey("Overview"),
+  };
+  return { lane: () => "session", see: async () => null, now: async () => null, go: (p) => DO[p.do.to]() };
+}
+
+/** A length of time as one says it: "1 hour 20 minutes". */
+export function lasting(seconds) {
+  const parts = [
+    [Math.floor(seconds / 3600), "hour"],
+    [Math.floor((seconds % 3600) / 60), "minute"],
+    [seconds % 60, "second"],
+  ];
+  return parts.filter(([n]) => n).map(([n, w]) => `${n} ${w}${n === 1 ? "" : "s"}`).join(" ");
+}
+
+const WINDOW = { left: "The window is on the left.", right: "The window is on the right.", maximise: "The window is as large as the screen.", minimise: "The window is out of the way.", fullscreen: "The window fills the screen.", screen: "The window is on the other screen.", close: "The window was asked to close." };
+const SESSION = { lock: "Locked.", sleep: "Good night.", screenshot: "The screenshot tool is open.", desktop: "Here is the desktop.", overview: "Here are your windows." };
+const upper = (t) => t.charAt(0).toUpperCase() + t.slice(1);
+
+export class Takes {
+  constructor({ catalogue, moods, state, radio, doing, dir, events, log = () => {}, first = "en", hands, front = frontWindow, apps = menuApps }) {
+    Object.assign(this, { catalogue, moods, state, events, log, apps });
+    this.known = [];
+    this.gone = new Set(); // kept changes from elsewhere that were taken back already
+    this.record = new Acts({
+      hands: hands ?? { set: settingHand(state), window: windowHand(), timer: clockHand("timer"), alarm: clockHand("alarm"), open: openHand(), sound: soundHand(run), music: radioHand(radio), session: sessionHand() },
+      store: fileStore(join(dir, "acts.jsonl")),
+      log,
+    });
+    this.reader = new Reader({
+      catalogue,
+      moods,
+      read: (id) => state.read(id),
+      first,
+      acts: { do: (what) => this.do(what), undo: () => this.undo() },
+      // Asked again only when the words name something: a new program is found, and plain words wait for nobody.
+      knows: (name) => this.known.has(name.toLowerCase()),
+      music: (action) => doing.klangy(action),
+      window: async () => (await front()) ?? { id: "none" },
+    });
+  }
+
+  async open() {
+    await this.record.open();
+    await this.look();
+    return this;
+  }
+
+  /** The names of the programs here. */
+  async look() {
+    this.known = new Set((await this.apps()).filter((a) => !a.hidden).flatMap((a) => [a.name, a.also].filter(Boolean).map((n) => n.toLowerCase())));
+  }
+
+  async do(what) {
+    // What is still being tried in the window is kept first, or it would be
+    // written over this when the window closes.
+    if (this.state.pending.size) await this.state.keep();
+    const act = await this.record.do(what);
+    await this.write(act, "done");
+    return act;
+  }
+
+  /** Settings go into the history the window shows, with the values to go back to. */
+  async write(act, now) {
+    const parts = act.parts.filter((p) => p.hand === "set" && p.state === now && this.catalogue.byId.get(p.do.id)?.keep !== false);
+    if (!parts.length) return;
+    const s = (p) => this.catalogue.byId.get(p.do.id);
+    const back = now === "back";
+    const before = Object.fromEntries(parts.map((p) => [p.do.id, back ? { live: p.now, file: p.do.to } : { live: p.from, file: p.was.kept ?? null }]));
+    const text = parts.map((p) => (back ? sayChange(s(p), p.now, p.from) : sayChange(s(p), p.from, p.now))).join("; ");
+    const id = await this.state.commit(back ? `Undo: ${text}` : text, before).catch((e) => void this.log(`history: ${e.message}`));
+    if (id) (act.kept ??= []).push(id), await this.record.write(act);
+    this.events?.emit("recent", null);
+  }
+
+  /** The newest thing, of any kind: tried in the window, said, or kept some other way. */
+  async undo() {
+    const { state, record } = this;
+    if (state.pending.size) {
+      const items = state.card().items;
+      await state.undoPending();
+      return { text: `Back as it was: ${items.map((i) => `${i.name} ${i.from}`).join(", ")}.` };
+    }
+    const act = record.newest();
+    const ours = new Set(record.list.flatMap((a) => a.kept ?? []));
+    const other = (await state.recent()).find((r) => r.undoable && !ours.has(r.commit) && !this.gone.has(r.commit) && !r.text.startsWith("Undo: "));
+    if (other && (!act || other.at > act.at)) {
+      await state.undoKept(other.commit);
+      this.gone.add(other.commit);
+      return { text: `Back as it was before: ${other.text}.` };
+    }
+    const r = await record.undo();
+    if (r.act) await this.write(r.act, "back");
+    return r;
+  }
+
+  // ── the line ──────────────────────────────────────────────────────────────
+  /** One part of an act that is so, in a sentence. */
+  says(p) {
+    const d = p.do;
+    switch (p.hand) {
+      case "set": {
+        const s = this.catalogue.byId.get(d.id);
+        return p.state === "same" ? `${s.name} is ${say(s, p.now)} already.` : `${sayChange(s, p.from, p.now)}.`;
+      }
+      case "timer":
+        return `${upper(lasting(d.seconds))}, from now.`;
+      case "alarm":
+        return `The alarm rings at ${d.at}.`;
+      case "window":
+        return WINDOW[d.to];
+      case "session":
+        return SESSION[d.to];
+      case "open":
+        return `${d.name} is open.`;
+      case "sound":
+        return d.to === "off" ? "The sound is off." : "The sound is on.";
+      case "music":
+        return p.now ? `Playing ${p.now}, live radio.` : "Stopped.";
+    }
+  }
+
+  /** What a part is called when it is taken back or could not be done. */
+  names(p) {
+    const d = p.do;
+    if (p.hand === "set") return this.catalogue.byId.get(d.id).name;
+    return { timer: () => `the timer for ${lasting(d.seconds)}`, alarm: () => `the alarm at ${d.at}`, window: () => "the window", open: () => d.name, sound: () => "the sound", music: () => "the music", session: () => "that" }[p.hand]();
+  }
+
+  done(act) {
+    const ok = act.parts.filter((p) => p.state === "done" || p.state === "same");
+    const not = act.parts.filter((p) => p.state === "failed");
+    const mood = act.by.startsWith("mood:") && this.moods.byId.get(act.by.slice(5));
+    const out = mood && ok.length ? [`${mood.name}: ${mood.say}.`] : ok.map((p) => this.says(p));
+    // In a mood, what this computer does not have is no news.
+    if (!mood || !ok.length) for (const p of not) out.push(`${upper(this.names(p))}: ${p.error}.`);
+    return out;
+  }
+
+  async undone(r) {
+    if (r.text) return [r.text];
+    if (r.cannot) {
+      const what = this.names(r.cannot.parts.find((p) => p.state === "done"));
+      await this.record.letGo(r.cannot);
+      return [`I cannot take back ${what}.${r.before ? ` Say undo again for what came before: ${this.names(r.before.parts.find((p) => p.state === "done"))}.` : ""}`];
+    }
+    if (!r.act) return ["There is nothing to undo."];
+    const back = r.act.parts.filter((p) => p.state === "back");
+    const set = back.filter((p) => p.hand === "set");
+    const out = [];
+    if (set.length) out.push(`Back as it was: ${set.map((p) => `${this.names(p)} ${say(this.catalogue.byId.get(p.do.id), p.from)}`).join(", ")}.`);
+    for (const p of back.filter((p) => p.hand !== "set")) out.push(`Taken back: ${this.names(p)}.`);
+    for (const p of r.left) out.push(p.state === "failed" ? `${upper(this.names(p))}: ${p.error}.` : `You changed ${this.names(p)} since, so it stays.`);
+    return out;
+  }
+
+  /**
+   * Words of one take. Answers { text, changed, undo, page, get, print, rest }:
+   * text is the line to show, "" when nothing was done; rest is for a model.
+   */
+  async take(words, { take, how, ended = true, front } = {}) {
+    // "Open Blender", installed a minute ago.
+    if (ended && /\b(open|start|launch|öffne|starte|ouvre|lance|abre|abrir|inicia)\b/i.test(words)) await this.look();
+    const r = await this.reader.take(words, { take, how, ended, front });
+    const all = [r];
+    if (ended && r.later.length) all.push(await this.reader.release(r.later, { take, how, front }));
+    const lines = [];
+    for (const x of all) {
+      for (const u of x.undone) lines.push(...(await this.undone(u)));
+      for (const a of x.acts) lines.push(...this.done(a));
+      for (const s of x.said) lines.push(s.said);
+    }
+    const tries = all.flatMap((x) => x.tries);
+    if (tries.length) await this.state.preview(tries);
+    const acts = all.flatMap((x) => x.acts);
+    const sets = acts.flatMap((a) => a.parts).filter((p) => p.hand === "set" && ["done", "same"].includes(p.state));
+    return {
+      text: lines.join(" "),
+      // Whether anything is now as it was wished; a line that only explains is not that.
+      done: acts.some((a) => a.parts.some((p) => p.state === "done" || p.state === "same")) || all.some((x) => x.undone.some((u) => u.text || (u.act && u.act.parts.some((p) => p.state === "back")))),
+      changed: sets.map((p) => p.do.id),
+      undo: acts.some((a) => a.parts.some((p) => p.state === "done" && p.back === "now")),
+      tried: tries.length > 0,
+      ...(r.page ? { page: r.page } : {}),
+      ...(r.get ? { get: r.get } : {}),
+      ...(r.print ? { print: true } : {}),
+      rest: r.rest,
+    };
+  }
+}

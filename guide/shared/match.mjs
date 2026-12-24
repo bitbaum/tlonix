@@ -4,7 +4,7 @@
 // short typos are forgiven, and a phrase that names a direction ("bigger",
 // "warmer") also says which way to nudge the setting it found.
 
-const STOP = new Set([
+export const STOP = new Set([
   "the", "a", "an", "my", "me", "i", "to", "it", "is", "please", "make", "set", "turn", "change", "can", "you", "want", "would", "like", "too", "of", "on", "in", "for", "and", "be", "this", "that", "so", "bit", "little", "lot", "more", "less", "much", "some",
   // The same small words in German, French, Spanish and Portuguese.
   "der", "die", "das", "den", "dem", "ein", "eine", "einen", "etwas", "bisschen", "bitte", "mach", "mache", "machen", "ich", "mochte", "will", "mir", "mein", "meine", "und", "ist", "zu", "mehr", "weniger",

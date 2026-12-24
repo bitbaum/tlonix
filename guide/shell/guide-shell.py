@@ -38,7 +38,9 @@ from PyQt6.QtWebEngineCore import QWebEnginePage, QWebEngineProfile, QWebEngineS
 from PyQt6.QtWebEngineWidgets import QWebEngineView
 from PyQt6.QtWidgets import QApplication, QWidget, QVBoxLayout
 
-URL = sys.argv[1]
+# Virgil's own address holds the token of the service, so it comes through the
+# environment: a command line can be read by everyone on the computer.
+URL = os.environ.pop("TLONIX_GUIDE_URL", "") or sys.argv[1]
 ORIGIN = QUrl(URL).adjusted(QUrl.UrlFormattingOption.RemovePath | QUrl.UrlFormattingOption.RemoveFragment | QUrl.UrlFormattingOption.RemoveQuery)
 WIDTH = int(os.environ.get("TLONIX_GUIDE_WIDTH", "720"))
 # The height before the page has said its own: the one line and its margin.

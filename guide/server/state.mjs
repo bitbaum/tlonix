@@ -270,6 +270,17 @@ export class State {
     await rename(tmp, this.settingsFile);
   }
 
+  /** Change the settings file, one after another: two changes at once would lose one. */
+  edit(change) {
+    const next = (this.editing ?? Promise.resolve()).then(async () => {
+      const data = await this.readSettings();
+      change(data);
+      await this.writeSettings(data);
+    });
+    this.editing = next.catch(() => {});
+    return next;
+  }
+
   /** A line in the history file: what was kept, and what to go back to. */
   async remember(text, before) {
     if (!this.historyFile) return null;
