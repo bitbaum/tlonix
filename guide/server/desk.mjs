@@ -3,12 +3,15 @@
 // not move, and it makes no sound (shell/desk.py, shell/hands.c).
 //
 // It runs in a box (bubblewrap): no file of the person's is in it, no program of
-// theirs, not their session bus, and no sign-in of theirs. When the service
+// theirs, not their session bus, no sign-in of theirs, and no network but a
+// door to the public web (door.mjs). When the service
 // ends, however it ends, everything in the box ends with it.
 
 import { spawn } from "node:child_process";
 import { mkdir } from "node:fs/promises";
+import { join } from "node:path";
 import { createInterface } from "node:readline";
+import { Door } from "./door.mjs";
 
 export const WIDTH = 1280;
 export const HEIGHT = 800;
@@ -59,13 +62,12 @@ export function moves(a) {
 }
 
 /** The box: what is in it, and nothing else. */
-export function box({ bwrap, bus, python, script, kwin, hands, browser, home }) {
+export function box({ bwrap, bus, python, script, kwin, hands, browser, home, door }) {
   return [
     bwrap,
-    ["--unshare-all", "--share-net", "--die-with-parent", "--new-session", "--clearenv"],
+    ["--unshare-all", "--die-with-parent", "--new-session", "--clearenv"],
     ["--ro-bind", "/nix/store", "/nix/store", "--ro-bind", "/etc", "/etc", "--ro-bind-try", "/run/current-system", "/run/current-system"],
-    // Where the names of the web are looked up.
-    ["--ro-bind-try", "/run/systemd/resolve", "/run/systemd/resolve", "--ro-bind-try", "/run/nscd", "/run/nscd", "--ro-bind-try", "/run/opengl-driver", "/run/opengl-driver", "--ro-bind-try", "/run/NetworkManager", "/run/NetworkManager"],
+    ["--ro-bind-try", "/run/opengl-driver", "/run/opengl-driver", "--bind", door, "/run/door"],
     ["--proc", "/proc", "--dev", "/dev"],
     // KWin draws and takes pictures with a graphics device only; without one it falls over.
     ["--dev-bind-try", "/dev/dri", "/dev/dri", "--ro-bind", "/sys", "/sys", "--ro-bind-try", "/run/udev", "/run/udev"],
@@ -81,8 +83,9 @@ export class Desk {
    * parts      the programs, see box(); without them there is no desktop
    * changed()  he began or stopped working there, or there is a new picture
    */
-  constructor({ parts, home, changed = () => {}, log = () => {}, run = spawn, rest = REST }) {
-    Object.assign(this, { parts, home, changed, log, run, rest });
+  constructor({ parts, home, sockets, door = {}, changed = () => {}, log = () => {}, run = spawn, rest = REST }) {
+    Object.assign(this, { parts, home, sockets, changed, log, run, rest });
+    this.door = new Door({ path: join(sockets, "socks"), log, ...door });
     this.p = null;
     this.picture = null;
     this.turn = Promise.resolve();
@@ -98,7 +101,9 @@ export class Desk {
     if (this.p) return;
     if (!this.there) throw new Error("this computer has no desktop for Virgil");
     await mkdir(this.home, { recursive: true, mode: 0o700 });
-    const [cmd, ...args] = box({ ...this.parts, home: this.home });
+    await mkdir(this.sockets, { recursive: true, mode: 0o700 });
+    await this.door.open();
+    const [cmd, ...args] = box({ ...this.parts, home: this.home, door: this.sockets });
     const p = this.run(cmd, args, { stdio: ["pipe", "pipe", "pipe"] });
     this.p = p;
     this.waits = [];
@@ -109,6 +114,7 @@ export class Desk {
       for (const w of this.waits.splice(0)) w.no(new Error(why));
       if (this.p !== p) return;
       [this.p, this.picture] = [null, null];
+      this.door.close();
       this.changed();
     };
     p.on("error", (e) => over(`his desktop did not start: ${e.message}`));
