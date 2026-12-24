@@ -14,6 +14,7 @@
   jq,
   git,
   findutils,
+  hwdata,
 }:
 
 writeShellApplication {
@@ -27,6 +28,8 @@ writeShellApplication {
     git
     findutils
   ];
+  # The names of graphics cards, for `tlonix doctor`.
+  runtimeEnv.TLONIX_PCI_IDS = "${hwdata}/share/hwdata/pci.ids";
   # shellcheck runs on the script as part of the build.
   text = builtins.readFile ./tlonix.sh;
   meta = {

@@ -119,7 +119,24 @@ let
     else
       { };
   whisperModels = pkgs.callPackage ../../guide/nix/whisper-models.nix { };
-  guideApps = map (name: lib.getAttrFromPath (lib.splitString "." name) pkgs) (systemSettings.packages or [ ]);
+  # Docker and Podman stand for a setup, not for a program (machine.nix).
+  guideNames = lib.subtractLists [ "docker" "podman" ] (systemSettings.packages or [ ]);
+  # An app that NixOS no longer has under its name is left out and named
+  # (/etc/tlonix/apps-missing.json), so that one app cannot stop every update.
+  # Only a missing name: one that NixOS refuses to build still says so.
+  guideApp =
+    name:
+    let
+      found = builtins.tryEval (
+        let
+          p = lib.attrByPath (lib.splitString "." name) null pkgs;
+        in
+        builtins.seq p p
+      );
+    in
+    if found.success then found.value else null;
+  guideApps = lib.filter (p: p != null) (map guideApp guideNames);
+  missingApps = lib.filter (name: guideApp name == null) guideNames;
   guideDesktopItem = pkgs.makeDesktopItem {
     name = "tlonix-guide";
     desktopName = "Virgil";
@@ -483,6 +500,8 @@ in
     ./updates.nix
     # What somebody who builds things expects to be there: tlonix.shell.tools.
     ./builders.nix
+    # Containers, the graphics card, a local model on it, boards.
+    ./machine.nix
   ];
 
   options.tlonix = {
@@ -1152,6 +1171,12 @@ in
         # Plasma's default "breeze", weaker than your own line.)
         services.displayManager.sddm.theme = lib.mkOverride 900 "${desktop}/share/sddm/themes/${desktop.loginTheme}";
 
+        # A fingerprint reader unlocks the screen, once a finger is added in
+        # System Settings (Users). The service runs only when it is asked, and
+        # nothing else takes a finger for a password: not sudo, not the login.
+        services.fprintd.enable = lib.mkDefault true;
+        services.fprintd.enablePam = lib.mkDefault false;
+
         # Plasma's locked screen offers a fingerprint whenever it is not told
         # that there is none. Without the fingerprint service there is none,
         # and this says so, in the one way the lock screen understands.
@@ -1208,6 +1233,14 @@ in
           guideDesktopItem
         ]
         ++ guideApps;
+
+        environment.etc."tlonix/apps-missing.json" = lib.mkIf (missingApps != [ ]) {
+          text = builtins.toJSON missingApps;
+        };
+        warnings = lib.optional (missingApps != [ ]) ''
+          Tlonix: left out, because NixOS has no package of that name any more: ${lib.concatStringsSep ", " missingApps}.
+          (${baseNameOf (toString cfg.guide.systemSettings)}, "packages")
+        '';
 
         # A language chosen in Virgil, and approved, wins over the template's.
         i18n.defaultLocale = lib.mkIf (systemSettings ? language) (lib.mkOverride 90 systemSettings.language);

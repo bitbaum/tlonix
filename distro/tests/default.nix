@@ -233,6 +233,11 @@ in
         grep -q 'if (!key || !this.model) return' $guide/server/model/anthropic.mjs
         grep -q 'if (!this.model || (!key && !LOOPBACK.test(this.url)))' $guide/server/model/openai-compat.mjs
 
+        # What an update may have to fetch to build Virgil: npm's registry,
+        # as the ledger says, and nothing else.
+        grep -oE '"resolved": "https?://[^/"]+' ${../../guide/package-lock.json} | sort -u > npm-hosts
+        diff <(echo '"resolved": "https://registry.npmjs.org') npm-hosts
+
         # Klangy: its own page on 127.0.0.1, and a recording from
         # the website the first time it is played.
         grep -rhoE "https?://[^\"[:space:]<>\`'{$]+" $music | sed -E "s|^(https?://[^/?]+).*|\1|" | LC_ALL=C sort -u > music-hosts
@@ -304,9 +309,10 @@ in
     # once when the person says so, which anyone at the machine may.
     assert lib.hasInfix "switch-to-configuration\" boot" plain.systemd.services.tlonix-update.script;
     assert plain.systemd.services ? tlonix-update-apply;
-    # What the person asks for waits for neither the charger nor another connection; the hourly look does.
-    assert plain.systemd.services.tlonix-update.unitConfig ? ConditionACPower;
-    assert !(plain.systemd.services.tlonix-update-now.unitConfig ? ConditionACPower);
+    # What the person asks for waits for neither the charger nor another
+    # connection; the hourly look does, and says so (tests/updates.sh), which
+    # a condition of systemd's would not.
+    assert !(plain.systemd.services.tlonix-update.unitConfig ? ConditionACPower);
     assert plain.systemd.services.tlonix-update-now.environment ? TLONIX_UPDATE_ASKED;
     assert !(plain.systemd.services.tlonix-update.environment ? TLONIX_UPDATE_ASKED);
     assert lib.hasInfix "tlonix-update-now.service" plain.security.polkit.extraConfig;
@@ -864,6 +870,7 @@ in
       {
         nativeBuildInputs = [
           pkgs.util-linux
+          pkgs.jq
           packages.sky
         ];
         cli = packages.cli;
@@ -872,6 +879,58 @@ in
       ''
         export HOME=$TMPDIR
         bash ${./cli.sh} | tee $out
+      '';
+
+  # The updater, run for real in every way it can end: waiting, a build that
+  # fails, a full start menu, switched off in the middle, a version that does
+  # not start; and which earlier systems stay (tests/updates.sh).
+  updater =
+    let
+      machine =
+        extra:
+        (pkgs.nixos {
+          imports = [
+            module
+            {
+              tlonix.enable = true;
+              system.stateVersion = "26.11";
+            }
+            extra
+          ];
+        }).config;
+      plain = machine { };
+      efi = machine { boot.loader.systemd-boot.enable = true; };
+      counting = c: c.boot.loader.systemd-boot.bootCounting.enable;
+    in
+    # A version that does not start is given up where the start menu can
+    # count, and where the login that says "it started" is one we know.
+    assert counting efi;
+    assert efi.systemd.services.tlonix-started.requiredBy == [ "boot-complete.target" ];
+    assert lib.hasSuffix "tlonix-fell-back /boot/loader/entries" efi.systemd.services.tlonix-fell-back.serviceConfig.ExecStart;
+    assert !(counting plain) && !(plain.systemd.services ? tlonix-started);
+    assert
+      !(counting (machine {
+        boot.loader.systemd-boot.enable = true;
+        services.displayManager.sddm.enable = false;
+      }));
+    # Swept once a week, by NixOS's own service, after ours said what stays.
+    assert plain.nix.gc.automatic && plain.nix.gc.options == "";
+    assert lib.hasSuffix "/bin/tlonix-tidy" plain.systemd.services.nix-gc.preStart;
+    assert plain.systemd.user.timers ? tlonix-update-notice;
+    pkgs.runCommand "tlonix-updater-check"
+      {
+        nativeBuildInputs = [
+          pkgs.getent
+          pkgs.gitMinimal
+          pkgs.jq
+          pkgs.nix
+          pkgs.util-linux
+        ];
+        updater = pkgs.writeText "tlonix-update" efi.systemd.services.tlonix-update.script;
+        programs = pkgs.callPackage ../pkgs/updates { };
+      }
+      ''
+        bash ${./updates.sh} | tee $out
       '';
 
   # Tlonix in the terminal (distro/pkgs/shell), in a real interactive bash.
@@ -978,7 +1037,97 @@ in
       touch $out
     '';
 
+  # The machine under the builder (modules/machine.nix): each option gives
+  # what its description says, as a whole system that evaluates, and nothing
+  # of it is there until somebody asks.
+  machine =
+    let
+      eval =
+        extra:
+        (import "${nixpkgs}/nixos/lib/eval-config.nix" {
+          inherit system;
+          modules = [
+            module
+            {
+              tlonix.enable = true;
+              system.stateVersion = "26.11";
+              time.timeZone = "Europe/Lisbon";
+              fileSystems."/" = {
+                device = "/dev/disk/by-label/nixos";
+                fsType = "ext4";
+              };
+              boot.loader.systemd-boot.enable = true;
+            }
+            extra
+          ];
+        }).config;
+      whole = c: lib.isString (builtins.unsafeDiscardStringContext c.system.build.toplevel.drvPath);
+      fails = c: !(builtins.tryEval c.system.build.toplevel.drvPath).success;
+      open = [
+        "nvidia-x11"
+        "nvidia-settings"
+      ];
+      plain = eval { };
+      current = eval {
+        tlonix.graphics.nvidia = "current";
+        tlonix.containers.enable = true;
+        tlonix.ai.local.enable = true;
+        nixpkgs.config.allowUnfreePackages = open;
+      };
+      older = eval {
+        tlonix.graphics.nvidia = "older";
+        nixpkgs.config.allowUnfreePackages = open ++ [ "nvidia-kernel-modules" ];
+      };
+      # As Virgil's file says it, with two apps NixOS does not have (any more).
+      file = eval {
+        tlonix.guide.systemSettings = ./fixtures/tlonix-containers.json;
+        tlonix.boards.enable = true;
+      };
+      beside = eval {
+        tlonix.containers.enable = true;
+        virtualisation.docker.enable = true;
+      };
+    in
+    assert !plain.virtualisation.podman.enable && !plain.hardware.nvidia.enabled && !plain.services.ollama.enable;
+    assert !(plain.environment.etc ? "tlonix/apps-missing.json");
+    # NVIDIA: the driver for the card, and only after its licence was accepted by name.
+    assert whole current && current.hardware.nvidia.open;
+    assert whole older && !older.hardware.nvidia.open;
+    assert lib.hasPrefix "580." older.hardware.nvidia.package.version;
+    assert lib.versionAtLeast current.hardware.nvidia.package.version "590";
+    assert fails (eval { tlonix.graphics.nvidia = "current"; });
+    assert fails (eval {
+      tlonix.graphics.nvidia = "older";
+      nixpkgs.config.allowUnfreePackages = open;
+    });
+    assert current.hardware.nvidia-container-toolkit.enable;
+    # The local model uses the card, with the engine NixOS's cache has built.
+    assert current.services.ollama.package.outPath == pkgs.ollama-vulkan.outPath;
+    assert current.services.ollama.environmentVariables.OLLAMA_VULKAN == "1";
+    assert !(plain.services.ollama.environmentVariables ? OLLAMA_VULKAN);
+    # Containers: Podman under Docker's name; no Docker, nobody in a group.
+    assert whole file && file.virtualisation.podman.enable && file.virtualisation.podman.dockerCompat;
+    assert file.virtualisation.containers.registries.settings.unqualified-search-registries == [ "docker.io" ];
+    assert file.systemd.sockets.podman.wantedBy == [ ] && file.systemd.user.sockets.podman.wantedBy == [ "sockets.target" ];
+    assert lib.hasInfix "podman/podman.sock" file.environment.extraInit;
+    # Beside Docker itself, `docker` stays Docker and programs go on finding it.
+    assert !(lib.hasInfix "podman/podman.sock" beside.environment.extraInit) && !beside.virtualisation.podman.dockerCompat;
+    assert !file.virtualisation.docker.enable && file.users.groups.podman.members == [ ];
+    assert lib.any (p: lib.getName p == "docker-compose") file.environment.systemPackages;
+    # An app NixOS dropped does not stop the updates: it is left out, and named.
+    assert lib.any (p: lib.getName p == "hello") file.environment.systemPackages;
+    assert
+      lib.importJSON (pkgs.writeText "missing" file.environment.etc."tlonix/apps-missing.json".text) == [
+        "no-longer-in-nixos"
+        "python2Packages.gone"
+      ];
+    # The locked screen takes a finger; sudo and the login do not.
+    assert plain.services.fprintd.enable && plain.security.pam.services.kde-fingerprint.fprintAuth;
+    assert !plain.security.pam.services.sudo.fprintAuth && !plain.security.pam.services.login.fprintAuth;
+    pkgs.runCommand "tlonix-machine-check" { } "touch $out";
+
   weight = pkgs.testers.runNixOSTest (import ./weight.nix { inherit module; });
+  updates = pkgs.testers.runNixOSTest (import ./updates.nix { inherit module; });
   becomes = pkgs.testers.runNixOSTest (import ./becomes.nix { inherit nixpkgs self packages; });
 }
 # The image: `installer` needs no machine; `live` and `install` start the
