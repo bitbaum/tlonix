@@ -132,8 +132,11 @@ function arrange(want, PARTS, LAUNCHERS) {
     shape.parts.forEach(function (name) {
       var type = plugin(name);
       if (!type) return;
+      // Plasma's own clock or menu, taken back by the person, is the same part.
       var w = null;
-      for (var i = 0; i < have.length && !w; i++) if (have[i].type === type && used.indexOf(have[i].id) < 0) w = have[i];
+      [type, PARTS[name].or].forEach(function (t) {
+        for (var i = 0; i < have.length && !w; i++) if (have[i].type === t && used.indexOf(have[i].id) < 0) w = have[i];
+      });
       var made = !w;
       if (made) w = p.addWidget(type);
       used.push(w.id);

@@ -21,5 +21,9 @@ stdenvNoCC.mkDerivation {
       --prefix PATH : ${lib.makeBinPath [ systemd ]}
     runHook postInstall
   '';
+  doInstallCheck = true;
+  installCheckPhase = ''
+    ${python3}/bin/python3 ${./test_steady.py} $out/libexec/tlonix-steady.py
+  '';
   meta.mainProgram = "tlonix-steady";
 }

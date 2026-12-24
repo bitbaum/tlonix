@@ -31,6 +31,9 @@ Rectangle {
         font.family: brand.sans
         font.pixelSize: 12
         activeFocusOnTab: true
+        // At either end of the words an arrow would go on to the month.
+        Keys.onLeftPressed: event => { event.accepted = cursorPosition === 0; }
+        Keys.onRightPressed: event => { event.accepted = cursorPosition === length; }
         Accessible.name: line.asks
         onAccepted: line.entered(text)
     }

@@ -44,7 +44,7 @@ import { spawn } from "node:child_process";
 import { access, chmod, mkdir, readFile, realpath, rm, writeFile } from "node:fs/promises";
 import { request } from "node:http";
 import { homedir } from "node:os";
-import { dirname, join } from "node:path";
+import { basename, dirname, join } from "node:path";
 import { createInterface } from "node:readline";
 import { fileURLToPath } from "node:url";
 import dbusPkg from "dbus-next";
@@ -59,12 +59,13 @@ import { appOffer, heldOffer, offerSource, speechOffer, updateSource } from "./o
 import { choicesUnder, isAppName, searchApps, shelves, withChoices } from "./apps.mjs";
 import { addedWebApps, addStandardApps, addWebApp, openWebApp, removeWebApp } from "./webapps.mjs";
 import { openPage, openScreen } from "./screens.mjs";
-import { computer } from "./computer.mjs";
+import { computer, healthWords } from "./computer.mjs";
+import { menuApps } from "./open.mjs";
 import { struggleSays } from "./struggle.mjs";
 import { openSystemPage, systemPages } from "./pages.mjs";
-import { cleanWhere, whereIds, whereWords } from "./where.mjs";
+import { besideWords, cleanWhere } from "./where.mjs";
 import { applyMood, loadMoods, publicMoods } from "./moods.mjs";
-import { match } from "../shared/match.mjs";
+import { asks, match } from "../shared/match.mjs";
 import { confidentMood, LEVEL_STEP, matchMoods } from "../shared/moods.mjs";
 import { cleanAttachments } from "./model/attachments.mjs";
 import { honestReply } from "./model/honest.mjs";
@@ -459,7 +460,7 @@ async function serve() {
       setTimeout(() => (shooting = false), 500);
     },
   };
-  const toolCtx = () => ({ state, system, catalogue, moods, screen, doing });
+  const toolCtx = () => ({ state, system, catalogue, moods, screen, doing, namesStay: () => namesStay });
   const offers = offerSource(() => systemStatus());
   // The setup that suits this computer: read anew each time, it takes milliseconds.
   async function setup() {
@@ -496,15 +497,18 @@ async function serve() {
   const struggleFile = join(stateDir, "struggle-told");
   const lookForStruggle = async () => {
     const toldAt = Number(await readFile(struggleFile, "utf8").catch(() => 0)) || 0;
-    const s = struggleSays((await computer()).struggles, toldAt);
+    const { struggles } = await computer();
+    if (!struggles?.length) return;
+    const apps = await menuApps();
+    const s = struggleSays(struggles, toldAt, undefined, (id) => apps.find((a) => basename(a.file, ".desktop") === id)?.name);
     if (!s) return;
     await mkdir(stateDir, { recursive: true });
     await writeFile(struggleFile, String(s.at));
-    await call("org.freedesktop.Notifications", "/org/freedesktop/Notifications", "org.freedesktop.Notifications", "Notify", "susssasa{sv}i", ["Virgil", 0, "tlonix-guide", s.title, `${s.body} In my window, Settings, This computer looks into it.`, [], asVirgil(), 0]);
+    await call("org.freedesktop.Notifications", "/org/freedesktop/Notifications", "org.freedesktop.Notifications", "Notify", "susssasa{sv}i", ["Virgil", 0, "tlonix-guide", s.title, `${s.body} To look into it, open my window: Settings, then “This computer”.`, [], asVirgil(), s.stays ? 0 : 12000]);
   };
   const struggled = () => lookForStruggle().catch((e) => log(`freeze notes: ${e.message}`));
   setTimeout(struggled, 30 * 1000).unref();
-  setInterval(struggled, 10 * 60 * 1000).unref();
+  setInterval(struggled, 2 * 60 * 1000).unref();
 
   // A build that finishes while nobody looks at the window says so once, through
   // the desktop's own notifications, and stays there until it is read: it waits
@@ -546,6 +550,8 @@ async function serve() {
   };
 
   let turnBusy = false;
+  let namesStay = false; // this turn is a question from a page: names stay here
+  const dropped = new Set(); // conversations removed while they were being answered
   /** Fetches a model to this computer and has Virgil think with it; told as it goes. */
   const getModel = (id) =>
     thinking
@@ -701,7 +707,7 @@ async function serve() {
         }
         heard.before = chat ? before(await chats.get(chat)) : "";
         const remember = async (answer) => {
-          if (!chat || !answer) return;
+          if (!chat || !answer || dropped.delete(chat)) return;
           const at = Date.now();
           await chats.add(chat, [
             { id: `u${at}`, role: "user", content: wish, ...(attachments.length ? { attachments: attachments.map((a) => ({ kind: a.kind, name: a.name })) } : {}) },
@@ -722,7 +728,7 @@ async function serve() {
         const more = /^\s*(?:(?:a\s+)?(?:bit|little|tad|touch)\s+|slightly\s+)?(more|less)(?:\s+please)?\s*[.!]*\s*$/i.exec(wish);
         const sh = match(catalogue.settings, wish, { limit: 3 });
         const mh = matchMoods(moods.list, wish);
-        if (!attachments.length && ((more && state.mood) || confidentMood(mh, sh))) {
+        if (!attachments.length && !asks(wish) && ((more && state.mood) || confidentMood(mh, sh))) {
           const id = more && state.mood ? state.mood.id : mh[0].mood.id;
           const level = more && state.mood ? state.mood.level + (more[1].toLowerCase() === "more" ? LEVEL_STEP : -LEVEL_STEP) : 1;
           const card = await applyMood(state, moods, id, level);
@@ -739,14 +745,19 @@ async function serve() {
         const was = new Map([...state.pending].map(([id, p]) => [id, p.value]));
         const looked = new Map(); // the apps he found, whichever words he looked with
         const where = cleanWhere(catalogue, on);
+        const beside = where ? await besideWords(catalogue, where, { read: values, health: () => computer().then(healthWords) }) : "";
+        // Asked from a page, a question changes nothing: the names of networks,
+        // devices and pictures stay here.
+        namesStay = Boolean(where) && asks(wish);
         const r = await provider.ask(
-          where ? wish + whereWords(catalogue, where, await values(whereIds(catalogue, where))) : wish,
+          wish,
           (ev) => {
             if (ev.type === "tool" && /search_apps$/.test(ev.name))
               for (const a of withChoices(searchApps(ev.input?.query || "", { category: ev.input?.category || "", limit: 6 }), 6)) looked.set(a.attr || a.id, a);
             send(ev.type, ev);
           },
           attachments,
+          beside,
         );
         log(`model turn: first token ${r.firstToken ?? "-"} ms, total ${Date.now() - t0} ms`);
         const changes = [...state.pending]
@@ -762,6 +773,7 @@ async function serve() {
         send("error", { message: e.message });
       } finally {
         turnBusy = false;
+        namesStay = false;
         res.end();
       }
     },
@@ -816,7 +828,9 @@ async function serve() {
       return { ok: true };
     },
     "POST /api/chat/remove": async (req) => {
-      await chats.remove((await readJson(req)).id);
+      const { id } = await readJson(req);
+      if (turnBusy && id === heard.chat) dropped.add(id); // what is being answered in it goes with it
+      await chats.remove(id);
       return { ok: true };
     },
     "POST /api/play": async (req) => {
@@ -979,7 +993,7 @@ async function serve() {
   // The settings written down win at start: a fresh machine looks like the flake says.
   if (state.settingsFile && env.TLONIX_GUIDE_APPLY_ON_START !== "0") {
     const data = await state.readSettings();
-    const r = await state.applyFile(data);
+    const r = await state.applyFile(data, { start: true });
     const changed = r.filter((x) => x.status !== "same");
     if (changed.length) log(`applied at start: ${changed.map((x) => `${x.id} ${x.status}`).join(", ")}`);
   }

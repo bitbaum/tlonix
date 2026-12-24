@@ -80,7 +80,7 @@ function screenState() {
 
 test("a display change goes back by itself unless kept; closing the window does not keep it", async () => {
   const { state, c, live } = screenState();
-  c.byId.get("resolution").confirm = 0.15; // seconds, for the test
+  c.byId.get("resolution").confirm = 1; // seconds, for the test
   await state.preview([{ id: "resolution", value: "1280x720" }, { id: "powerProfile", value: "power-saver" }]);
   const card = state.card();
   assert.ok(card.items.find((i) => i.id === "resolution").confirmUntil > Date.now());
@@ -89,7 +89,7 @@ test("a display change goes back by itself unless kept; closing the window does 
   await state.keep();
   assert.ok(state.pending.has("resolution"));
   assert.ok(!state.pending.has("powerProfile"));
-  await new Promise((r) => setTimeout(r, 300));
+  for (let i = 0; i < 100 && state.pending.size; i++) await new Promise((r) => setTimeout(r, 50));
   assert.equal(live().resolution, "1920x1080", "put back after the wait");
   assert.equal(live().powerProfile, "power-saver");
   assert.equal(state.pending.size, 0);

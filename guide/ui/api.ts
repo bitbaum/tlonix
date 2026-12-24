@@ -29,7 +29,11 @@ export async function stream(path: string, body: unknown, onEvent: (event: strin
     body: body === undefined ? undefined : JSON.stringify(body),
     signal,
   });
-  if (!res.ok || !res.body) throw new Error(`HTTP ${res.status}`);
+  // A refusal ("still answering the last one") comes as one answer, not as a stream.
+  if (!res.ok || !res.body || !res.headers.get("content-type")?.startsWith("text/event-stream")) {
+    const said = await res.json().catch(() => null);
+    throw new Error(said?.error || `HTTP ${res.status}`);
+  }
   const reader = res.body.getReader();
   const dec = new TextDecoder();
   let carry = "";

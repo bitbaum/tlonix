@@ -1,57 +1,115 @@
 // Behind the time: the hour and the sky over it, the month, and three words
 // for the rest (alarms, cities, news), one of them open at a time.
 import QtQuick
+import QtQuick.Controls as Controls
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
 import org.kde.plasma.clock as PlasmaClock
 import "clock.js" as Logic
+import "shared"
 
-Item {
+FocusScope {
     id: panel
     required property var bar
     readonly property date now: bar.now
-    property int year: now.getFullYear()
-    property int month: now.getMonth()
-    property date chosen: now
+    readonly property var alarms: Shared.alarms
+    readonly property var weather: Shared.weather
+    readonly property bool old: { now; return Date.now() - Shared.weatherAt > 3600000; }
     property string open: "alarms"
+    // A low screen: the same things, closer together. Lower still, it scrolls.
+    readonly property bool tight: bar.room < 780
 
     Brand { id: brand }
     Layout.preferredWidth: 380
     Layout.minimumWidth: 380
     Layout.maximumWidth: 380
-    Layout.preferredHeight: column.implicitHeight + 40
+    Layout.preferredHeight: Math.min(column.implicitHeight + 40, bar.room)
     Layout.minimumHeight: Layout.preferredHeight
     Layout.maximumHeight: Layout.preferredHeight
 
-    function turn(by) { const d = new Date(year, month + by, 1); year = d.getFullYear(); month = d.getMonth(); }
-    function today() { year = now.getFullYear(); month = now.getMonth(); chosen = now; }
+    // Everything here is light on dark; under a light style it brings its own
+    // ground. (Asked of the panel: what is inside it hears of the style late.)
+    readonly property color under: Kirigami.Theme.backgroundColor
+    Rectangle {
+        anchors.fill: parent
+        anchors.margins: -8
+        radius: brand.radius
+        color: brand.surface
+        visible: panel.under.hslLightness > 0.5
+    }
+
+    focus: true
+    function fresh() { month.today(); page.contentY = 0; month.forceActiveFocus(); }
+    Component.onCompleted: fresh()
     Connections {
         target: panel.bar
-        function onExpandedChanged() { if (panel.bar.expanded) panel.today(); }
+        function onExpandedChanged() { if (panel.bar.expanded) panel.fresh(); }
     }
-    focus: true
-    Keys.onLeftPressed: turn(-1)
-    Keys.onRightPressed: turn(1)
+    // What has the keyboard is in sight.
+    readonly property Item held: Window.activeFocusItem
+    onHeldChanged: {
+        let i = held;
+        while (i && i !== column) i = i.parent;
+        if (!i || page.contentHeight <= page.height) return;
+        const y = held.mapToItem(column, 0, 0).y + column.y;
+        if (y < page.contentY + 12) page.contentY = Math.max(0, y - 20);
+        else if (y + held.height > page.contentY + page.height - 12) page.contentY = Math.min(page.contentHeight - page.height, y + held.height - page.height + 20);
+    }
 
-    // What is left on a timer is counted here; the service is asked only when
-    // something was changed, and every ten seconds while one runs.
+    // What is left on a timer is counted here; the service says when it is over.
     property real tick: Date.now()
     Timer {
         interval: 1000
         repeat: true
-        running: panel.bar.expanded && panel.bar.timers.length > 0
-        onTriggered: { panel.tick = Date.now(); if (Math.round(panel.tick / 1000) % 10 === 0) panel.bar.refresh(); }
+        triggeredOnStart: true
+        running: panel.bar.expanded && panel.alarms.timers.some(id => panel.alarms.things[id].running)
+        onTriggered: panel.tick = Date.now()
     }
 
     component Head: Text { color: brand.inkFaint; font.family: brand.sans; font.pixelSize: 11 }
     component Say: Text { color: brand.inkSoft; font.family: brand.sans; font.pixelSize: 13; textFormat: Text.PlainText; elide: Text.ElideRight }
     component Rule: Rectangle { width: parent.width; height: 1; color: brand.line }
 
+    Flickable {
+        id: page
+        anchors.fill: parent
+        contentHeight: column.implicitHeight + 40
+        boundsBehavior: Flickable.StopAtBounds
+        clip: contentHeight > height
+        Controls.ScrollBar.vertical: Controls.ScrollBar { id: side; width: 5; background: null; policy: Controls.ScrollBar.AsNeeded
+            contentItem: Rectangle { radius: 3; color: brand.lineStrong; opacity: side.active || side.hovered ? 1 : 0.35; visible: side.size < 1 }
+        }
+
     Column {
         id: column
         x: 20; y: 20
-        width: parent.width - 40
-        spacing: 16
+        width: page.width - 40
+        spacing: panel.tight ? 11 : 16
+
+        // ── what rings, before all else ──
+        Repeater {
+            model: panel.alarms.alarms.concat(panel.alarms.timers).filter(id => panel.alarms.things[id].ringing)
+            Item {
+                id: ring
+                required property string modelData
+                readonly property var it: panel.alarms.things[modelData] || ({})
+                width: column.width
+                height: 34
+                Text {
+                    text: ring.it.kind === "Alarm" ? Shared.time(new Date(2000, 0, 1, ring.it.hours, ring.it.minutes)) : Logic.long(ring.it.length || 0) + " are up"
+                    color: brand.accent
+                    font.family: brand.serif
+                    font.pixelSize: 28
+                    font.features: ({ "lnum": 1 })
+                }
+                Row {
+                    anchors { right: parent.right; verticalCenter: parent.verticalCenter }
+                    spacing: 20
+                    Word { visible: ring.it.kind === "Alarm"; font.pixelSize: 13; text: "5 more minutes"; onPressed: panel.alarms.later(ring.modelData) }
+                    Word { font.pixelSize: 13; on: true; font.underline: true; text: "Stop"; onPressed: panel.alarms.stop(ring.modelData) }
+                }
+            }
+        }
 
         // ── the hour, and the weather here ──
         Item {
@@ -59,46 +117,52 @@ Item {
             height: hour.height + day.height
             Text {
                 id: hour
-                text: panel.now.toLocaleTimeString(Qt.locale(), Locale.ShortFormat)
+                text: Shared.time(panel.now)
                 color: brand.ink
                 font.family: brand.serif
-                font.pixelSize: 54
+                font.pixelSize: panel.tight ? 42 : 54
                 font.features: ({ "lnum": 1, "tnum": 1 })
                 lineHeight: 0.9
             }
             Say { id: day; anchors.top: hour.bottom; text: panel.now.toLocaleDateString(Qt.locale(), Locale.LongFormat); width: parent.width }
             Row {
                 anchors { right: parent.right; verticalCenter: hour.verticalCenter }
-                visible: panel.bar.weather !== null
+                visible: panel.weather !== null && !panel.old
                 spacing: 10
-                Kirigami.Icon { width: 40; height: 40; source: panel.bar.weather ? Logic.icon(panel.bar.weather.code, panel.bar.weather.day) : "" }
+                Kirigami.Icon { width: 40; height: 40; source: panel.weather ? Logic.icon(panel.weather.code, panel.weather.day) : "" }
                 Column {
                     anchors.verticalCenter: parent.verticalCenter
-                    Text { text: panel.bar.weather ? panel.bar.weather.temp + "°" : ""; color: brand.ink; font.family: brand.sans; font.pixelSize: 22 }
-                    Head { text: panel.bar.weather ? Logic.sky(panel.bar.weather.code)[0] : "" }
+                    Row {
+                        Text { text: panel.weather ? Logic.degrees(panel.weather.temp, Shared.fahrenheit) + "°" : ""; color: brand.ink; font.family: brand.sans; font.pixelSize: 22 }
+                        Word { y: 3; font.pixelSize: 12; text: Shared.fahrenheit ? "F" : "C"; says: Shared.fahrenheit ? "Show degrees Celsius" : "Show degrees Fahrenheit"; onPressed: Shared.set("units", Shared.fahrenheit ? "c" : "f") }
+                    }
+                    Head { text: panel.weather ? Logic.sky(panel.weather.code)[0] : "" }
                 }
             }
         }
+        // Its room is kept while the answer is on its way: nothing jumps under a hand.
         Row {
             width: parent.width
-            visible: panel.bar.weather !== null
+            height: 59
+            visible: panel.weather !== null || (Shared.wantsWeather && Shared.place !== null && !Shared.weatherSays)
             Repeater {
-                model: panel.bar.weather ? panel.bar.weather.days : []
+                model: panel.weather ? panel.weather.days.filter(d => Logic.away(panel.now, d.date) >= 0) : []
                 Column {
                     id: ahead
                     required property var modelData
-                    required property int index
+                    readonly property string high: Logic.degrees(modelData.high, Shared.fahrenheit) + "°"
+                    readonly property string low: Logic.degrees(modelData.low, Shared.fahrenheit) + "°"
                     width: column.width / 5
                     spacing: 3
                     Accessible.role: Accessible.StaticText
-                    Accessible.name: name.text + ": " + Logic.sky(modelData.code)[0] + ", " + modelData.high + " to " + modelData.low + " degrees"
-                    Head { id: name; anchors.horizontalCenter: parent.horizontalCenter; text: ahead.index === 0 ? "Today" : ahead.modelData.date.toLocaleDateString(Qt.locale(), "ddd") }
+                    Accessible.name: name.text + ": " + Logic.sky(modelData.code)[0] + ", " + high + " to " + low
+                    Head { id: name; anchors.horizontalCenter: parent.horizontalCenter; text: Logic.sameDay(ahead.modelData.date, panel.now) ? "Today" : ahead.modelData.date.toLocaleDateString(Qt.locale(), "ddd") }
                     Kirigami.Icon { anchors.horizontalCenter: parent.horizontalCenter; width: 24; height: 24; source: Logic.icon(ahead.modelData.code, true) }
                     Row {
                         anchors.horizontalCenter: parent.horizontalCenter
                         spacing: 5
-                        Text { text: ahead.modelData.high + "°"; color: brand.ink; font.family: brand.sans; font.pixelSize: 12 }
-                        Text { text: ahead.modelData.low + "°"; color: brand.inkFaint; font.family: brand.sans; font.pixelSize: 12 }
+                        Text { text: ahead.high; color: brand.ink; font.family: brand.sans; font.pixelSize: 12 }
+                        Text { text: ahead.low; color: brand.inkFaint; font.family: brand.sans; font.pixelSize: 12 }
                     }
                 }
             }
@@ -109,9 +173,9 @@ Item {
             Head {
                 anchors { left: parent.left; right: flip.left; rightMargin: 10 }
                 elide: Text.ElideRight
-                text: !panel.bar.place ? "No place is known here, so no weather." : !panel.bar.wantsWeather ? "The weather is off; nothing is asked." : panel.bar.weatherSays || "Open-Meteo, for your area (about 10 km)"
+                text: !Shared.place ? "No place is known here, so no weather." : !Shared.wantsWeather ? "The weather is off; nothing is asked." : Shared.weatherSays || "Open-Meteo, for " + Shared.placeName + (panel.weather && panel.old ? ", from " + Shared.time(new Date(Shared.weatherAt)) : "")
             }
-            Word { id: flip; anchors.right: parent.right; visible: panel.bar.place !== null; font.pixelSize: 11; text: panel.bar.wantsWeather ? "Turn off" : "Turn on"; says: text + " the weather"; onPressed: panel.bar.setWeather(!panel.bar.wantsWeather) }
+            Word { id: flip; anchors.right: parent.right; visible: Shared.place !== null; font.pixelSize: 11; text: Shared.wantsWeather ? "Turn off" : "Turn on"; says: text + " the weather"; onPressed: Shared.set("weather", !Shared.wantsWeather) }
         }
         Rule {}
 
@@ -121,7 +185,7 @@ Item {
             height: 26
             Text {
                 anchors.verticalCenter: parent.verticalCenter
-                text: new Date(panel.year, panel.month, 1).toLocaleDateString(Qt.locale(), "MMMM yyyy")
+                text: Qt.locale().standaloneMonthName(month.month, Locale.LongFormat) + " " + month.year
                 color: brand.ink
                 font.family: brand.serif
                 font.pixelSize: 22
@@ -130,55 +194,15 @@ Item {
             Row {
                 anchors { right: parent.right; verticalCenter: parent.verticalCenter }
                 spacing: 20
-                Word { text: "‹"; font.pixelSize: 18; says: "The month before"; onPressed: panel.turn(-1) }
-                Word { anchors.verticalCenter: parent.verticalCenter; text: "Today"; onPressed: panel.today() }
-                Word { text: "›"; font.pixelSize: 18; says: "The month after"; onPressed: panel.turn(1) }
+                Word { text: "‹"; font.pixelSize: 18; says: "The month before"; onPressed: month.turn(-1) }
+                Word { anchors.verticalCenter: parent.verticalCenter; text: "Today"; onPressed: month.today() }
+                Word { text: "›"; font.pixelSize: 18; says: "The month after"; onPressed: month.turn(1) }
             }
         }
-        Grid {
-            id: grid
-            width: parent.width
-            columns: 7
-            readonly property int first: Qt.locale().firstDayOfWeek % 7
-            readonly property real side: width / 7
-            Repeater {
-                model: 7
-                Head { required property int index; width: grid.side; height: 22; horizontalAlignment: Text.AlignHCenter; text: Qt.locale().dayName((grid.first + index) % 7, Locale.ShortFormat) }
-            }
-            Repeater {
-                model: Logic.month(panel.year, panel.month, grid.first)
-                MouseArea {
-                    id: cell
-                    required property date modelData
-                    readonly property bool isToday: Logic.sameDay(modelData, panel.now)
-                    readonly property bool isChosen: Logic.sameDay(modelData, panel.chosen)
-                    width: grid.side
-                    height: 32
-                    hoverEnabled: true
-                    cursorShape: Qt.PointingHandCursor
-                    Accessible.role: Accessible.Button
-                    Accessible.name: modelData.toLocaleDateString(Qt.locale(), Locale.LongFormat)
-                    onClicked: panel.chosen = modelData
-                    Rectangle {
-                        anchors.centerIn: parent
-                        width: 30; height: 30; radius: 15
-                        color: cell.isToday ? brand.accent : cell.containsMouse ? brand.touch : "transparent"
-                        border.width: cell.isChosen && !cell.isToday ? 1 : 0
-                        border.color: brand.accent
-                    }
-                    Text {
-                        anchors.centerIn: parent
-                        text: cell.modelData.getDate()
-                        color: cell.isToday ? brand.ground : cell.modelData.getMonth() === panel.month ? brand.ink : brand.inkFaint
-                        font.family: brand.sans
-                        font.pixelSize: 13
-                    }
-                }
-            }
-        }
+        Month { id: month; width: parent.width; now: panel.now; first: Shared.first; cellHeight: panel.tight ? 26 : 32 }
         Head {
-            readonly property int away: Math.round((new Date(panel.chosen.getFullYear(), panel.chosen.getMonth(), panel.chosen.getDate(), 12) - new Date(panel.now.getFullYear(), panel.now.getMonth(), panel.now.getDate(), 12)) / 86400000)
-            text: (away ? panel.chosen.toLocaleDateString(Qt.locale(), Locale.LongFormat) + ", " + (away === 1 ? "tomorrow" : away === -1 ? "yesterday" : away > 0 ? "in " + away + " days" : -away + " days ago") + ". " : "") + "Week " + Logic.week(panel.chosen)
+            readonly property int days: Logic.away(panel.now, month.chosen)
+            text: (days ? month.chosen.toLocaleDateString(Qt.locale(), Locale.LongFormat) + ", " + Logic.awayWords(days) + ". " : "") + "Week " + Logic.week(month.chosen)
         }
         Rule {}
 
@@ -201,55 +225,58 @@ Item {
             width: parent.width
             visible: panel.open === "alarms"
             spacing: 12
-            Say { visible: !panel.bar.canRing; text: "The clock app is not on this computer."; }
-            Say { visible: text.length > 0; text: panel.bar.trouble; color: brand.warn }
+            Say { visible: !panel.alarms.there; text: "The clock app is not on this computer." }
+            Say { visible: text.length > 0; text: panel.alarms.trouble; color: brand.warn }
             Repeater {
-                model: panel.bar.timers
+                model: panel.alarms.timers
                 Item {
                     id: timer
-                    required property var modelData
-                    readonly property real remains: Logic.remains(modelData, Math.max(panel.tick, modelData.seen))
+                    required property string modelData
+                    readonly property var it: panel.alarms.things[modelData] || ({})
+                    visible: !it.ringing
                     width: column.width
                     height: 20
-                    Text { text: timer.modelData.ringing ? "Done" : Logic.left(timer.remains); color: brand.accent; font.family: brand.sans; font.pixelSize: 15; font.features: ({ "tnum": 1 }) }
-                    Head { x: 80; anchors.verticalCenter: parent.verticalCenter; text: "Timer, " + Math.round(timer.modelData.length / 60) + " min" }
+                    Text { text: timer.it.running ? Logic.left(Logic.remains(timer.it, Math.max(panel.tick, timer.it.seen))) : "Over"; color: timer.it.running ? brand.accent : brand.inkFaint; font.family: brand.sans; font.pixelSize: 15; font.features: ({ "tnum": 1 }) }
+                    Head { x: 80; anchors.verticalCenter: parent.verticalCenter; text: "Timer, " + Logic.long(timer.it.length || 0) }
                     Row {
                         anchors { right: parent.right; verticalCenter: parent.verticalCenter }
                         spacing: 18
-                        Word { visible: !timer.modelData.ringing && !timer.modelData.running; text: "Start"; says: "Start this timer again"; onPressed: panel.bar.tell(Logic.turnTimer(timer.modelData.path)) }
-                        Word { text: "Remove"; says: "Remove this timer"; onPressed: panel.bar.tell(Logic.remove(timer.modelData.path)) }
+                        Word { visible: !timer.it.running; text: "Start"; says: "Start this timer again"; onPressed: panel.alarms.again(timer.modelData) }
+                        Word { text: "Remove"; says: "Remove this timer"; onPressed: panel.alarms.remove(timer.modelData) }
                     }
                 }
             }
             Repeater {
-                model: panel.bar.alarms
+                model: panel.alarms.alarms
                 Item {
                     id: alarm
-                    required property var modelData
+                    required property string modelData
+                    readonly property var it: panel.alarms.things[modelData] || ({})
+                    visible: !it.ringing
                     width: column.width
                     height: 20
-                    Text { text: new Date(2000, 0, 1, alarm.modelData.hours, alarm.modelData.minutes).toLocaleTimeString(Qt.locale(), Locale.ShortFormat); color: alarm.modelData.enabled ? brand.ink : brand.inkFaint; font.family: brand.sans; font.pixelSize: 15; font.features: ({ "tnum": 1 }) }
-                    Head { x: 80; anchors.verticalCenter: parent.verticalCenter; text: Logic.repeats(alarm.modelData.daysOfWeek) }
+                    Text { text: Shared.time(new Date(2000, 0, 1, alarm.it.hours || 0, alarm.it.minutes || 0)); color: alarm.it.enabled ? brand.ink : brand.inkFaint; font.family: brand.sans; font.pixelSize: 15; font.features: ({ "tnum": 1 }) }
+                    Head { x: 80; anchors.verticalCenter: parent.verticalCenter; text: alarm.it.snoozedLength ? "Again at " + Shared.time(new Date(alarm.it.nextRingTime * 1000)) : Logic.repeats(alarm.it, panel.now) }
                     Row {
                         anchors { right: parent.right; verticalCenter: parent.verticalCenter }
                         spacing: 18
-                        Word { text: alarm.modelData.enabled ? "On" : "Off"; on: alarm.modelData.enabled; says: "Alarm " + (alarm.modelData.enabled ? "on: turn it off" : "off: turn it on"); onPressed: panel.bar.tell(Logic.setAlarm(alarm.modelData.path, !alarm.modelData.enabled)) }
-                        Word { text: "Remove"; says: "Remove this alarm"; onPressed: panel.bar.tell(Logic.remove(alarm.modelData.path)) }
+                        Word { text: alarm.it.enabled ? "On" : "Off"; on: !!alarm.it.enabled; says: "Alarm " + (alarm.it.enabled ? "on: turn it off" : "off: turn it on"); onPressed: panel.alarms.switchAlarm(alarm.modelData, !alarm.it.enabled) }
+                        Word { text: "Remove"; says: "Remove this alarm"; onPressed: panel.alarms.remove(alarm.modelData) }
                     }
                 }
             }
             Row {
-                visible: panel.bar.canRing
+                visible: panel.alarms.there
                 spacing: 16
                 Say { text: "Timer"; width: 48 }
                 Repeater {
                     model: [5, 10, 25, 60]
-                    Word { required property int modelData; anchors.verticalCenter: parent.verticalCenter; text: modelData + " min"; says: "Start a timer of " + modelData + " minutes"; onPressed: panel.bar.tell(Logic.addTimer(modelData)) }
+                    Word { required property int modelData; anchors.verticalCenter: parent.verticalCenter; text: modelData + " min"; says: "Start a timer of " + modelData + " minutes"; onPressed: panel.alarms.addTimer(modelData * 60) }
                 }
             }
             Row {
                 id: setting
-                visible: panel.bar.canRing
+                visible: panel.alarms.there
                 spacing: 12
                 property int days: 0
                 property bool bad: false
@@ -263,13 +290,9 @@ Item {
                     onTextChanged: setting.bad = false
                 }
                 function set() {
-                    const m = /^\s*(\d{1,2})(?:[:.h ]?(\d{2}))?\s*(am|pm)?\s*$/i.exec(at.text);
-                    let h = m ? Number(m[1]) : 99;
-                    const min = m && m[2] ? Number(m[2]) : 0;
-                    if (m && m[3]) h = h > 12 || h < 1 ? 99 : h % 12 + (/pm/i.test(m[3]) ? 12 : 0);
-                    if (h > 23 || min > 59) { bad = true; return; }
-                    panel.bar.tell(Logic.addAlarm(h, min, days));
-                    at.text = "";
+                    const t = Logic.hour(at.text);
+                    if (t) panel.alarms.addAlarm(t[0], t[1], days, ok => { if (ok) at.text = ""; });
+                    else bad = true;
                 }
                 Repeater {
                     model: [[0, "Once"], [31, "Weekdays"], [127, "Daily"]]
@@ -277,7 +300,7 @@ Item {
                 }
                 Word { anchors.verticalCenter: parent.verticalCenter; text: "Set"; says: "Set the alarm"; onPressed: setting.set() }
             }
-            Word { visible: panel.bar.canRing; text: "Open the clock app"; onPressed: panel.bar.openApp() }
+            Word { visible: panel.alarms.there; text: "Open the clock app"; onPressed: panel.bar.openApp() }
         }
 
         Column {
@@ -285,26 +308,32 @@ Item {
             visible: panel.open === "cities"
             spacing: 12
             Repeater {
-                model: panel.bar.cities
+                model: Shared.cities
                 Item {
                     id: city
                     required property string modelData
+                    readonly property int days: Logic.away(panel.now, there.dateTime)
                     width: column.width
                     height: 20
-                    PlasmaClock.Clock { id: there; timeZone: city.modelData }
-                    Say { width: 130; text: city.modelData.split("/").pop().replace(/_/g, " ") }
-                    Text { x: 140; text: there.dateTime.toLocaleTimeString(Qt.locale(), Locale.ShortFormat); color: brand.ink; font.family: brand.sans; font.pixelSize: 15; font.features: ({ "tnum": 1 }) }
-                    Head { x: 206; anchors.verticalCenter: parent.verticalCenter; text: there.timeZoneOffset }
-                    Word { anchors { right: parent.right; verticalCenter: parent.verticalCenter } text: "Remove"; says: "Remove " + city.modelData; onPressed: panel.bar.dropCity(city.modelData) }
+                    PlasmaClock.Clock { id: there; timeZone: Logic.zoneOf(city.modelData) }
+                    Say { width: 120; text: Logic.cityOf(city.modelData) }
+                    Row {
+                        x: 130
+                        spacing: 10
+                        Text { text: Shared.time(there.dateTime); color: brand.ink; font.family: brand.sans; font.pixelSize: 15; font.features: ({ "tnum": 1 }) }
+                        Head { anchors.verticalCenter: parent.verticalCenter; text: city.days ? Logic.awayWords(city.days) : there.timeZoneOffset }
+                    }
+                    Word { anchors { right: parent.right; verticalCenter: parent.verticalCenter } text: "Remove"; says: "Remove " + Logic.cityOf(city.modelData); onPressed: Shared.dropCity(city.modelData) }
                 }
             }
-            Line { id: seek; width: parent.width; visible: panel.bar.cities.length < 6; asks: "A city, like Tokyo or Lisbon"; onEntered: { const hits = panel.bar.findCities(text); if (hits.length) { panel.bar.addCity(hits[0]); text = ""; } } }
+            Line { id: seek; readonly property var hits: Shared.findCities(text); width: parent.width; visible: Shared.cities.length < 6; asks: "A city, like Tokyo or Lisbon"; onEntered: if (hits.length) { Shared.addCity(hits[0]); text = ""; } }
+            Say { visible: seek.visible && seek.text.trim().length > 2 && seek.hits.length === 0; text: "No such city here. Try a larger one near it."; font.pixelSize: 12 }
             Flow {
                 width: parent.width
                 spacing: 18
                 Repeater {
-                    model: panel.bar.findCities(seek.text)
-                    Word { required property string modelData; text: modelData.split("/").pop().replace(/_/g, " "); onPressed: { panel.bar.addCity(modelData); seek.text = ""; } }
+                    model: seek.hits
+                    Word { required property string modelData; text: Logic.cityOf(modelData); onPressed: { Shared.addCity(modelData); seek.text = ""; } }
                 }
             }
         }
@@ -313,9 +342,9 @@ Item {
             width: parent.width
             visible: panel.open === "news"
             spacing: 10
-            Say { visible: panel.bar.sources.length === 0; width: parent.width; wrapMode: Text.Wrap; elide: Text.ElideNone; text: "No news here unless you want some. Add the feed (RSS or Atom) of a paper or a blog you trust; it is read only while this is open." }
+            Say { visible: Shared.sources.length === 0; width: parent.width; wrapMode: Text.Wrap; elide: Text.ElideNone; text: "No news here unless you want some. Name a paper or a blog you trust; it is read only when you open the clock." }
             Repeater {
-                model: panel.bar.news.slice(0, 8)
+                model: Shared.news
                 Column {
                     id: item
                     required property var modelData
@@ -327,20 +356,27 @@ Item {
             Line {
                 id: feed
                 width: parent.width
-                asks: "Address of a feed"
-                property bool bad: false
-                border.color: bad ? brand.warn : brand.line
-                onTextChanged: bad = false
-                onEntered: words => { if (panel.bar.addSource(words)) text = ""; else bad = true; }
+                asks: "Its address, like example.org"
+                property string wrong: ""
+                border.color: wrong && !busy ? brand.warn : brand.line
+                property bool busy: false
+                onTextChanged: wrong = ""
+                onEntered: words => {
+                    if (busy || !words.trim()) return;
+                    busy = true;
+                    Shared.addSource(words, what => { busy = false; if (what) wrong = what; else text = ""; });
+                }
             }
+            Say { visible: text.length > 0; width: parent.width; wrapMode: Text.Wrap; elide: Text.ElideNone; font.pixelSize: 12; color: feed.busy ? brand.inkSoft : brand.warn; text: feed.busy ? "Asking there …" : feed.wrong || Shared.newsSays }
             Flow {
                 width: parent.width
                 spacing: 18
                 Repeater {
-                    model: panel.bar.sources
-                    Word { required property string modelData; text: Logic.host(modelData) + "  ×"; says: "Remove " + Logic.host(modelData); onPressed: panel.bar.dropSource(modelData) }
+                    model: Shared.sources
+                    Word { required property string modelData; text: Logic.host(modelData) + "  ×"; says: "Remove " + Logic.host(modelData); onPressed: Shared.dropSource(modelData) }
                 }
             }
         }
+    }
     }
 }

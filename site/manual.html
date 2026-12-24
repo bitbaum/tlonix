@@ -46,7 +46,7 @@
 <script src="js/sky.js" defer></script>
 </head>
 <body>
-<noscript><nav class="wrap noscript-nav" aria-label="Pages"><a href="index.html">Overview</a> · <a href="sky.html">The sky</a> · <a href="worlds.html">Worlds</a> · <a href="music.html">Music</a> · <a href="spiral.html">The spiral</a> · <a href="start.html">Getting started</a> · <a href="install.html">Install</a> · <a href="apps.html">Apps & switching</a> · <a href="guide.html">Virgil, the guide</a> · <a href="hardware.html">Hardware</a> · <a href="mission.html">Mission and roadmap</a> · <a href="technology.html">How it works</a> · <a href="sovereignty.html">Technologies of freedom</a> · <a href="thesis.html">Where this is going</a> · <a href="orbis.html">The Orbis</a> · <a href="library.html">Library</a> · <a href="whitepaper.html">White paper</a> · <a href="contribute.html">Contribute</a> · <a href="log.html">Log</a></nav></noscript>
+<noscript><nav class="wrap noscript-nav" aria-label="Pages"><a href="index.html">Overview</a> · <a href="sky.html">The sky</a> · <a href="worlds.html">Worlds</a> · <a href="music.html">Music</a> · <a href="spiral.html">The spiral</a> · <a href="start.html">Getting started</a> · <a href="install.html">Install</a> · <a href="apps.html">Apps & switching</a> · <a href="guide.html">Virgil, the guide</a> · <a href="hardware.html">Hardware</a> · <a href="mission.html">Mission and roadmap</a> · <a href="technology.html">How it works</a> · <a href="sovereignty.html">Technologies of freedom</a> · <a href="thesis.html">Where this is going</a> · <a href="orbis.html">The Orbis</a> · <a href="library.html">Library</a> · <a href="whitepaper.html">White paper</a> · <a href="contribute.html">Contribute</a> · <a href="log.html">Log</a> · <a href="glossary.html">Glossary</a> · <a href="privacy.html">Privacy</a></nav></noscript>
 
 <main id="main">
 
@@ -211,7 +211,7 @@ home.packages = with pkgs; [
 │   ├── <b>worlds/</b>               <i>eight painted Worlds rotating daily</i>
 │   ├── <b>iso/</b>                  <i>preview installer image (Calamares + LUKS2 encryption by default)</i>
 │   └── <b>tests/</b>                <i>automated NixOS VM checks run in CI on every commit</i>
-└── <b>guide/</b>                    <i>Virgil: 45 typed settings, 45 moods, Keep/Undo, <code>run0</code> approval</i></div>
+└── <b>guide/</b>                    <i>Virgil: 59 typed settings, 45 moods, Keep/Undo, <code>run0</code> approval</i></div>
   <h3>Using the module</h3>
   <p>Import <code>tlonix.nixosModules.tlonix</code> in your system flake (or install from the preview ISO). System defaults stay minimal: Plasma 6 on Wayland, <code>systemd-boot</code> (fifteen generations kept), PipeWire, <code>com.tlonix.sky</code>, and Virgil. Telemetry-prone daemons like <code>fwupd</code> and <code>geoclue2</code> are off by default; extra browsers, editors and AI agents are optional and added cleanly in your own flake.</p>
   <code class="check">nix flake show github:bitbaum/tlonix</code>
@@ -273,10 +273,11 @@ home.packages = with pkgs; [
       <thead><tr><th scope="col">Who</th><th scope="col">Where</th><th scope="col">What it sends</th><th scope="col">When</th></tr></thead>
       <tbody>
         <tr><th scope="row"><span data-brand></span> Sky</th><td><code>api.open-meteo.com</code></td><td>latitude and longitude rounded to one decimal (about 11 km), and the four values it asks for: temperature, weather code, cloud cover, wind</td><td>every 15 minutes while the desktop shows the live sky</td></tr>
+        <tr><th scope="row">The clock in the bar</th><td><code>api.open-meteo.com</code>, and the news feeds you add to it (none to begin with)</td><td>latitude and longitude rounded to one decimal, and the values it asks for; to a feed, nothing but the request</td><td>when you open it: the weather at most every 15 minutes, the feeds at most every 30</td></tr>
         <tr><th scope="row">Time sync (systemd-timesyncd)</th><td><code>*.nixos.pool.ntp.org</code></td><td>a time request</td><td>periodically; a NixOS default</td></tr>
         <tr><th scope="row">Firmware updates (fwupd) &amp; geoclue2</th><td>off by default in Tlonix 0.1</td><td>nothing sent unless you explicitly enable them in your flake</td><td>disabled by default</td></tr>
         <tr><th scope="row">Updates</th><td><code>github.com</code>, <code>cache.nixos.org</code></td><td>a request for the newest versions of NixOS and Tlonix; then <code>cache.nixos.org</code> for the packages that changed</td><td>every hour, unless you switch it off; not on a metered connection or on battery</td></tr>
-        <tr><th scope="row">The system's own code</th><td>the weather service and the updates above, and nowhere else</td><td>no telemetry, no account</td><td>see the first row</td></tr>
+        <tr><th scope="row">The system's own code</th><td>the weather service, the updates and the feeds above, and nowhere else</td><td>no telemetry, no account</td><td>see the first row</td></tr>
       </tbody>
     </table>
   </div>

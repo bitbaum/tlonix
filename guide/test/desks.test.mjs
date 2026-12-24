@@ -128,6 +128,19 @@ test("a change is made in place: the status corner is never made again, and no b
   }
 });
 
+test("Plasma's own clock, taken back, stays with its cities", () => {
+  const d = desktop({ screens: 1 });
+  d.go("tlonix");
+  const bar = d.state.panels[0];
+  find(d.state, "com.tlonix.clock")[0].remove();
+  const own = bar.addWidget("org.kde.plasma.digitalclock");
+  for (const s of ["mac", "windows", "tlonix"]) {
+    d.go(s);
+    assert.deepEqual(find(d.state, "org.kde.plasma.digitalclock").map((w) => w.id), [own.id], s);
+    assert.equal(find(d.state, "com.tlonix.clock").length, 0, s);
+  }
+});
+
 test("wherever one comes from, a shape is the same as from nothing", () => {
   for (const to of STYLES) {
     const fresh = drawn(desktop().go(to));

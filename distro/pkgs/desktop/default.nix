@@ -141,7 +141,7 @@ runCommand "tlonix-desktop-${sky.version}"
     cp ${./shared/Brand.qml} $clock/ui/Brand.qml
     cp $skyContents/ui/zones.js $clock/ui/zones.js
     substituteInPlace $clock/config/main.xml --subst-var-by weather ${lib.boolToString defaultWeather}
-    substituteInPlace $clock/ui/main.qml \
+    substituteInPlace $clock/ui/shared/Shared.qml \
       --subst-var-by given ${lib.boolToString (location != null)} \
       --subst-var-by latitude ${if location == null then "0" else toString location.latitude} \
       --subst-var-by longitude ${if location == null then "0" else toString location.longitude}

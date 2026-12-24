@@ -16,6 +16,7 @@ Text {
     Accessible.name: says
     Accessible.onPressAction: pressed()
     Keys.onReturnPressed: pressed()
+    Keys.onEnterPressed: pressed()
     Keys.onSpacePressed: pressed()
     MouseArea {
         id: area

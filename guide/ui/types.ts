@@ -60,9 +60,11 @@ export type Computer = {
   disk: { total: number; free: number } | null;
   battery: { percent: number | null; status: string | null } | null;
   version: string | null;
-  failed: number;
-  versions: number;
-  struggles: { kind: "stopped" | "slow"; at: number; cause: string; busiest: string[] }[] | null;
+  /** By name; null: not known. */
+  failed: string[] | null;
+  /** Versions from before this one that the start menu offers. */
+  earlier: number;
+  struggles: { kind: "stopped" | "slow" | "closed"; at: number; cause: string; busiest: string[] }[] | null;
 };
 export type Group = { id: string; name: string };
 

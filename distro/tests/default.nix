@@ -172,65 +172,68 @@ in
         grep -v '^$' measured > $out
       '';
 
-  # The clock panel: what it works out by itself, and its commands given to
-  # KClock's own service, which keeps and rings the alarms.
+  # The clock panel: what it works out by itself, and its alarms and timers
+  # against KClock's own service, which keeps and rings them: started by the bus
+  # with a clock that says 7:29:45, rung, killed, and once living in Tokyo.
   clock =
     pkgs.runCommand "tlonix-clock-check"
       {
         nativeBuildInputs = [
           pkgs.kdePackages.qtdeclarative # qml
-          pkgs.kdePackages.kclock
           pkgs.dbus
-          pkgs.systemd # busctl
+          pkgs.procps
         ];
         QT_QPA_PLATFORM = "offscreen";
         LC_ALL = "C.UTF-8";
+        TZDIR = "${pkgs.tzdata}/share/zoneinfo";
         QT_FORCE_STDERR_LOGGING = "1";
+        # It rings, and nobody hears it.
+        PULSE_SERVER = "unix:/nonexistent";
+        PIPEWIRE_REMOTE = "none";
+        ALSA_CONFIG_PATH = "/dev/null";
         dontWrapQtApps = true;
       }
       ''
-        export HOME=$TMPDIR XDG_RUNTIME_DIR=$TMPDIR/run
-        mkdir -p -m 700 $XDG_RUNTIME_DIR
-        mkdir work
-        cp ${packages.desktop}/share/plasma/plasmoids/com.tlonix.clock/contents/ui/clock.js work/
+        export HOME=$TMPDIR
+        mkdir -p work/shared
+        ui=${packages.desktop}/share/plasma/plasmoids/com.tlonix.clock/contents/ui
+        cp $ui/clock.js $ui/places.js $ui/zones.js work/
+        cp $ui/shared/Alarms.qml work/shared/
+        echo "Alarms Alarms.qml" > work/shared/qmldir
         cp ${./clock.qml} work/clock.qml
+        cp ${./alarms.qml} work/alarms.qml
         cd work
-        qml --apptype core clock.qml -- plain 2>&1 | tee plain
-        test "$(grep -c '^qml: ok' plain)" = 16
-        cat > with-service.sh <<'END'
-        set -euo pipefail
-        logic() { qml --apptype core clock.qml -- "$@" 2>&1 | sed -nE 's/^qml: (SAY|GOT) //p'; }
-        does() { bash -c "$(logic say "$@")"; }
-        kclockd >service.log 2>&1 &
-        for _ in $(seq 60); do busctl --user status org.kde.kclockd >/dev/null 2>&1 && break; sleep 0.5; done
-        does addAlarm
-        does addTimer
-        sleep 2
-        alarm=$(does list | grep '^/Alarms/'); timer=$(does list | grep '^/Timers/')
-        logic answer "$(does read $alarm)" | tee got
-        logic answer "$(does read $timer)" | tee -a got
-        grep -qx 'alarm 7:30 on true Weekdays' got
-        grep -qxE 'timer of 1500 running true left 14[0-9]{2}' got
-        does turn $timer
-        logic answer "$(does read $timer)" | grep -q 'running false'
-        does turn $timer
-        logic answer "$(does read $timer)" | grep -q 'running true'
-        does off $alarm
-        logic answer "$(does read $alarm)" | grep -qx 'alarm 7:30 on false Weekdays'
-        does remove $alarm
-        sleep 1
-        does list > left
-        if grep '^/Alarms/' left; then echo "the alarm is still there"; exit 1; fi
-        grep -qx "$timer" left
-        # With the last one gone it quits by itself; asked again, the desktop starts it.
-        does remove $timer
-        timeout 20 tail --pid=$! -f /dev/null
-        if grep "$(basename $timer | cut -c1-8)" $HOME/.config/kclockrc; then echo "the timer is still kept"; exit 1; fi
-        echo "kept, read, started, switched off and removed by the service"
-        END
-        dbus-run-session --config-file=${pkgs.dbus}/share/dbus-1/session.conf -- bash with-service.sh 2>&1 | tee -a plain
-        grep -q '^kept, read' plain
-        cp plain $out
+
+        export QML_IMPORT_PATH=${pkgs.kdePackages.plasma-workspace}/lib/qt-6/qml:${pkgs.kdePackages.qtdeclarative}/lib/qt-6/qml
+
+        # Each prints "ok" for what holds and leaves with an error otherwise.
+        qml --apptype core clock.qml 2>&1 | tee said
+        # In Cairo the night the clocks go forward has no midnight.
+        TZ=Africa/Cairo qml --apptype core clock.qml -- midnight 2>&1 | tee -a said
+
+        with() { # <name> <how the service is started> [what alarms.qml is told]
+          export HOME=$TMPDIR/$1 XDG_RUNTIME_DIR=$TMPDIR/$1/run XDG_DATA_DIRS=$TMPDIR/$1/share
+          mkdir -p $XDG_DATA_DIRS/dbus-1/services
+          mkdir -m 700 $XDG_RUNTIME_DIR
+          printf '[D-BUS Service]\nName=org.kde.kclockd\nExec=${pkgs.coreutils}/bin/env %s ${pkgs.kdePackages.kclock}/bin/kclockd\n' "$2" \
+            > $XDG_DATA_DIRS/dbus-1/services/org.kde.kclockd.service
+          timeout 150 dbus-run-session --config-file=${pkgs.dbus}/share/dbus-1/session.conf -- \
+            bash ${pkgs.writeText "alarms.sh" ''
+              set -o pipefail
+              qml --apptype core alarms.qml -- "$@" 2>&1 | while read -r line; do
+                echo "$line"
+                case $line in *KILL) pkill -KILL -f bin/kclockd ;; esac
+              done
+            ''} $3 > $1.said 2>&1 < /dev/null || { cat $1.said; exit 1; }
+          pkill -KILL -f bin/kclockd || true
+          cat $1.said | tee -a said
+        }
+        export TZ=Europe/Zurich
+        off=$(( $(date -d "today 07:29:45" +%s) - $(date +%s) ))
+        with rings "LD_PRELOAD=${pkgs.libfaketime}/lib/libfaketime.so.1 FAKETIME=$(printf %+d $off) FAKETIME_DONT_FAKE_MONOTONIC=1"
+        with elsewhere TZ=Asia/Tokyo elsewhere
+        grep "ok " said > $out
+        test "$(wc -l < $out)" -ge 40
       '';
 
   # The network ledger in the README is the whole of it: in everything Tlonix
@@ -266,13 +269,13 @@ in
         grep -rhoE "XMLHttpRequest\(|WebSocket|QtNetwork|QtWebSockets|QtWebEngine|urllib|http\.client|import socket|import requests|\b(curl|wget|nc|ssh)\b" $own | sort | uniq -c > calls || true
         cat calls
         test "$(cat calls | wc -l)" = 1
-        grep -qE "^ *3 XMLHttpRequest\($" calls
-        # The clock's two: the weather behind its switch, and the news only
-        # from addresses the person gave; there are none to begin with.
+        grep -qE "^ *2 XMLHttpRequest\($" calls
+        # The clock's one, for two things: the weather behind its switch, and
+        # the news only from addresses the person gave; there are none to begin with.
         clock=$desktop/share/plasma/plasmoids/com.tlonix.clock/contents
-        test "$(grep -c "XMLHttpRequest(" $clock/ui/main.qml)" = 2
-        grep -q "if (!wantsWeather || " $clock/ui/main.qml
-        grep -q "if (!sources.length || " $clock/ui/main.qml
+        test "$(grep -c "XMLHttpRequest(" $clock/ui/shared/Shared.qml)" = 1
+        grep -q "if (!wantsWeather || " $clock/ui/shared/Shared.qml
+        grep -q "if (!sources.length) return" $clock/ui/shared/Shared.qml
         grep -q '<entry name="news" type="StringList"><default></default>' $clock/config/main.xml
         # And the third is the sky's, behind the same kind of switch.
         grep -q "if (!weather) return" $sky/contents/ui/Sky.qml

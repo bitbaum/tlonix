@@ -69,16 +69,16 @@
       <li><article class="log-entry" id="clock" aria-labelledby="clock-t">
         <p class="log-meta"><time datetime="2026-12-24">24 de dezembro de 2026</time><span class="st st-today">funciona hoje</span></p>
         <h2 id="clock-t"><a href="pt-BR/log.html#clock">Um relógio com mais por trás: mês, tempo, alarmes, timers</a></h2>
-        <p>Clique na hora na barra e um painel se abre: o mês, a previsão do tempo para hoje e os próximos quatro dias, alarmes, timers e a hora em outras cidades. Um alarme toca também com o painel fechado. Ele não toca enquanto o computador está suspenso ou desligado.</p>
-        <p>A previsão vem do Open-Meteo. Ela só é pedida quando você abre o painel, e com o seu lugar com precisão de uns dez quilômetros. “Turn off” fica logo ao lado. Não há notícias no painel, a não ser que você queira: você adiciona o endereço de um feed em que confia, e nada mais é lido.</p>
-        <p>Os alarmes e os timers foram testados com o serviço que os faz tocar, e o painel em uma tela virtual, ainda não no dia a dia.</p>
+        <p>Clique na hora na barra e um painel se abre: o mês, a previsão do tempo para hoje e os próximos quatro dias, alarmes, timers e a hora em outras cidades. Um alarme toca também com o painel fechado. Ele não toca enquanto o computador está suspenso ou desligado; se era para tocar durante a suspensão, toca assim que o computador acorda. Enquanto um timer corre, o computador não se suspende sozinho.</p>
+        <p>A previsão vem do Open-Meteo. Ela só é pedida quando você abre o painel. É a da cidade que dá nome ao seu fuso horário, até você definir a sua, e o lugar é enviado com precisão de uns dez quilômetros. “Turn off” fica logo ao lado. Não há notícias no painel, a não ser que você queira: você digita o endereço de um jornal ou do feed dele, e nada mais é lido.</p>
+        <p>Os alarmes e os timers foram testados com o serviço que os faz tocar, e tocaram. O painel foi testado em uma tela virtual, ainda não no dia a dia.</p>
       </article></li>
 
       <li><article class="log-entry" id="steady" aria-labelledby="steady-t">
         <p class="log-meta"><time datetime="2026-12-24">24 de dezembro de 2026</time><span class="st st-today">funciona hoje</span></p>
         <h2 id="steady-t"><a href="pt-BR/log.html#steady">A área de trabalho responde, por mais ocupado que esteja o computador</a></h2>
-        <p>O nosso próprio notebook travou. Muitos programas trabalhavam ao mesmo tempo, a área de trabalho esperava na mesma fila que todos eles, e só o botão de ligar ajudou. Agora a área de trabalho vem primeiro, depois os programas, depois as atualizações preparadas em segundo plano. Se a memória acabar, um programa é fechado, e não a área de trabalho. Um computador que parou por completo reinicia sozinho, se o hardware dele puder fazer isso.</p>
-        <p>O Tlonix também guarda anotações desses momentos: quanto a área de trabalho teve que esperar e o que estava mais ocupado. Elas são gravadas no disco na hora, então ainda estão lá depois do botão de ligar. “tlonix-steady report” mostra as anotações, e o Virgil também, nas configurações, em This computer. Quando o computador volta, o Virgil diz uma vez, em uma frase, o que aconteceu. As anotações ficam no seu computador.</p>
+        <p>O nosso próprio notebook travou. Muitos programas trabalhavam ao mesmo tempo, a área de trabalho esperava na mesma fila que todos eles, e só o botão de ligar ajudou. Agora a área de trabalho vem primeiro, depois os programas, depois as atualizações preparadas em segundo plano. Se a memória acabar, um programa é fechado, e não a área de trabalho, e o Virgil diz qual.</p>
+        <p>O Tlonix também guarda anotações desses momentos: quanto a área de trabalho teve que esperar e o que estava mais ocupado. Elas são gravadas no disco na hora, então ainda estão lá depois do botão de ligar. “tlonix-steady report” mostra as anotações a quem administra o computador; o Virgil mostra a última nas configurações, em This computer. Quando o computador volta, o Virgil diz uma vez, em uma frase, o que aconteceu. As anotações ficam no seu computador; só se você apertar “Look into it” a causa e os programas mais ocupados vão para o modelo que você escolheu.</p>
         <p>Isso foi testado em um computador virtual sobrecarregado e depois desligado de repente, ainda não no dia a dia.</p>
       </article></li>
 
@@ -86,16 +86,24 @@
         <p class="log-meta"><time datetime="2026-12-24">24 de dezembro de 2026</time><span class="st st-today">funciona hoje</span></p>
         <h2 id="settings-t"><a href="pt-BR/log.html#settings">Configurações em que você não se perde</a></h2>
         <p>A janela do Virgil tem uma página para as configurações. Ela tem oito portas: aparência, telas e som, teclado, mouse e touchpad, conexões, aplicativos, Virgil e os modelos, privacidade, e este computador. Várias dizem o que está definido agora. O caminho de volta fica sempre no topo. Os nomes na janela ainda estão em inglês.</p>
-        <p>A linha do Virgil fica no pé de cada página. Enquanto você digita, ela encontra a configuração, mesmo quando é uma das do KDE. Se preferir perguntar, aperte Enter: a resposta aparece na página em que você está. O Virgil recebe os valores que essa página mostra, então basta “isto está claro demais?”. Os nomes das suas redes e dos seus dispositivos não vão junto. Um pequeno ponto de interrogação ao lado de cada configuração pergunta o que ela faz.</p>
-        <p>Este computador diz quanto espaço e quanta memória estão livres, o que não iniciou e a quais versões anteriores você pode voltar. Privacidade diz o que sai do computador e para onde vai. Isso foi testado com testes e imagens, ainda não no dia a dia.</p>
+        <p>A linha do Virgil fica no pé de cada página. Enquanto você digita, ela encontra a configuração, mesmo quando é uma das do KDE. Se preferir perguntar, escreva uma pergunta e aperte Enter: a resposta aparece na página em que você está. Para perguntar é preciso um modelo de IA, escolhido em Models. O Virgil recebe os valores que essa página mostra, então basta “isto está claro demais?”. Os nomes das suas redes e dos seus dispositivos não vão junto. Um pequeno ponto de interrogação ao lado de cada configuração pergunta o que ela faz.</p>
+        <p>Este computador diz quanto espaço e quanta memória estão livres, se algo não iniciou e a quantas versões anteriores você pode voltar. Privacidade diz o que sai do computador e para onde vai, e tem um só interruptor para toda a previsão do tempo que vem da internet. Isso foi testado com testes e imagens, ainda não no dia a dia.</p>
       </article></li>
 
       <li><article class="log-entry" id="window-chat" aria-labelledby="window-chat-t">
         <p class="log-meta"><time datetime="2026-12-24">24 de dezembro de 2026</time><span class="st st-today">funciona hoje</span></p>
         <h2 id="window-chat-t"><a href="pt-BR/log.html#window-chat">A janela do Virgil se lê como um chat</a></h2>
-        <p>Aberto como janela, o Virgil agora tem a cara de um chat como os que você conhece. À esquerda há uma barra lateral: um chat novo, uma busca nos seus chats, as páginas (Settings, Worlds, Apps, Models, Changes, Help) e os chats de antes. Eles ficam neste computador. A barra se recolhe com um toque.</p>
+        <p>Aberto como janela, o Virgil agora tem a cara de um chat como os que você conhece. À esquerda há uma barra lateral: um chat novo, uma busca nos nomes dos seus chats, as páginas (Settings, Worlds, Apps, Models, Changes, Help) e os chats de antes. Eles ficam neste computador. A barra se recolhe com um toque.</p>
         <p>Todo o resto é uma coluna no meio. O que o Virgil encontra ou quer mudar, um aplicativo para escolher ou um sim que ele espera, fica embaixo das palavras a que pertence, e não mais em uma segunda metade da janela. A sua pergunta fica no topo enquanto uma resposta longa cresce embaixo.</p>
         <p>Meta+Space continua abrindo a janela pequena com a sua única linha. Isso foi testado com testes e imagens, ainda não no dia a dia.</p>
+      </article></li>
+
+      <li><article class="log-entry" id="any-screen" aria-labelledby="any-screen-t">
+        <p class="log-meta"><time datetime="2026-12-24">24 de dezembro de 2026</time><span class="st st-today">funciona hoje</span></p>
+        <h2 id="any-screen-t"><a href="pt-BR/log.html#any-screen">O site cabe na tela que você tem</a></h2>
+        <p>Todas as páginas deste site agora cabem em um celular pequeno, um celular deitado, um tablet, um notebook e um monitor muito largo. Nas telas largas as imagens ficam ao lado do texto em vez de irem para a borda, e as linhas continuam curtas o bastante para ler.</p>
+        <p>O menu abre sem precisar rolar, o idioma está sempre a um toque, e em telas de toque de qualquer tamanho dá para escolher um Mundo. O Virgil não cobre mais os botões ao redor, e um toque ao lado do painel dele o fecha.</p>
+        <p>Se a sua conta não puder ser lida por um momento, o site avisa e oferece tentar de novo. Antes, ele pedia para você entrar outra vez.</p>
       </article></li>
 
       <li><article class="log-entry" id="desk-in-place" aria-labelledby="desk-in-place-t">

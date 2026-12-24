@@ -1,7 +1,7 @@
 // Settings: eight doors, everything behind them live, and Virgil's own line at
 // the foot of each. Whoever knows the word types it; whoever does not opens a
 // door; whoever is lost asks right there, and the answer comes on the page.
-import { useEffect, useState, type ReactNode } from "react";
+import { Children, useEffect, useState, type ReactNode } from "react";
 import { ago, api } from "./api";
 import { Control, type Change } from "./controls";
 import type { Area, AreaPage, Computer, Models, Option, Place, Recent, Setting, SpeechView, SystemPage, Value } from "./types";
@@ -63,14 +63,16 @@ function Door({ icon, name, about, onClick }: { icon?: string; name: string; abo
   );
 }
 
-export function SettingsHome({ ctx, recent, pages, onUndo }: { ctx: Ctx; recent: Recent[]; pages: SystemPage[]; onUndo: (r: Recent) => void }) {
+export function SettingsHome({ ctx, recent, pages, onUndo }: { ctx: Ctx; recent: Recent[]; pages: SystemPage[]; onUndo: (r: Recent) => Promise<unknown> }) {
   // What it is now says more than what could be there.
   const now = (a: Area) =>
     a.says
-      .filter((id) => ctx.values[id]?.said && !ctx.values[id]!.error)
+      .filter((id) => ctx.byId.has(id) && ctx.values[id]?.said && !ctx.values[id]!.error)
       .map((id) => `${ctx.byId.get(id)!.name}: ${ctx.values[id]!.said}`)
       .join(" · ") || a.about;
-  const last = recent.find((r) => r.undoable);
+  // Only the very last one: what was changed after it may stand on it.
+  const last = recent[0]?.undoable && !recent[0].text.startsWith("Undo: ") ? recent[0] : undefined;
+  const [undoing, setUndoing] = useState(false);
   return (
     <section className="g-settings" aria-label="Settings">
       <div className="g-doors">
@@ -83,7 +85,7 @@ export function SettingsHome({ ctx, recent, pages, onUndo }: { ctx: Ctx; recent:
           <span>
             Last changed: {last.text} <time>{ago(last.at)}</time>
           </span>
-          <button type="button" className="g-ghost small" onClick={() => onUndo(last)}>
+          <button type="button" className="g-ghost small" disabled={undoing} onClick={() => (setUndoing(true), onUndo(last).finally(() => setUndoing(false)))}>
             Undo
           </button>
         </p>
@@ -133,9 +135,20 @@ export function SettingsArea({ area, focus, ctx, onRefresh, children }: { area: 
   useEffect(() => {
     if (focus) document.querySelector(".g-settings .g-here")?.scrollIntoView({ block: "center" });
   }, [focus, area.id]);
+  // Everything looked for and nothing there: said once, with the way on.
+  const all = area.places.flatMap((id) => ctx.places.find((p) => p.id === id)!.settings);
+  const nothing = !Children.toArray(children).length && all.length > 0 && all.every((id) => ctx.values[id]?.error);
   return (
     <section className="g-settings" aria-label={area.name}>
       {children}
+      {nothing ? (
+        <p className="g-note">
+          {area.id === "connect" ? "No Wi-Fi or Bluetooth was found on this computer." : "This computer has none of this."}{" "}
+          <button type="button" className="g-link" onClick={() => api("/api/open-screen", { id: all[0] }).catch((e) => ctx.onTrouble((e as Error).message))}>
+            More in System Settings
+          </button>
+        </p>
+      ) : null}
       {area.pages.length ? (
         <div className="g-doors few">
           {area.pages.map((id) => (
@@ -190,6 +203,7 @@ export function ThisComputer({ onAsk, onTrouble }: { onAsk: Ctx["onAsk"]; onTrou
   const tight = c.disk && c.disk.free < c.disk.total * 0.1;
   const slow = c.memory.free < c.memory.total * 0.1;
   const struck = c.struggles?.[0];
+  const how = struck && { stopped: "stopped without shutting down", slow: "struggled", closed: "ran out of memory and closed a program" }[struck.kind];
   return (
     <section className="g-place g-facts" aria-label="Health">
       <header>
@@ -200,15 +214,15 @@ export function ThisComputer({ onAsk, onTrouble }: { onAsk: Ctx["onAsk"]; onTrou
       </header>
       <Fact name="Space" say={c.disk ? `${size(c.disk.free)} free of ${size(c.disk.total)}` : "not known"} fix={tight ? () => onAsk("The disk is nearly full. What takes the room, and what can safely go?", on) : null} />
       <Fact name="Memory" say={`${size(c.memory.free)} free of ${size(c.memory.total)}`} fix={slow ? () => onAsk("Memory is nearly full. What uses it?", on) : null} />
-      <Fact name="Running" say={c.failed ? `${c.failed} service${c.failed > 1 ? "s" : ""} did not start` : "Everything started"} fix={c.failed ? () => onAsk("Something failed to start. Find out why and propose a fix.", on) : null} />
+      <Fact name="Running" say={!c.failed ? "not known" : c.failed.length ? `Did not start: ${c.failed.slice(0, 3).join(", ")}${c.failed.length > 3 ? ` and ${c.failed.length - 3} more` : ""}` : "Everything started"} fix={c.failed?.length ? () => onAsk("Why did something not start, and what would fix it?", on) : null} />
       {c.struggles ? (
         <Fact
           name="Freezes"
-          say={struck ? `${struck.kind === "stopped" ? "Stopped without shutting down" : "Struggled"}, ${ago(struck.at * 1000)}` : "None noticed"}
-          fix={struck ? () => onAsk(`This computer ${struck.kind === "stopped" ? "stopped without shutting down" : "struggled"}. The notes say: cause ${struck.cause}; busiest: ${struck.busiest.join(", ") || "nothing named"}. What happened, and what would prevent it?`, on) : null}
+          say={struck ? `${how![0].toUpperCase()}${how!.slice(1)}, ${ago(struck.at * 1000)}` : "None noticed"}
+          fix={struck ? () => onAsk(`This computer ${how}. The notes say: cause ${struck.cause}; busiest: ${struck.busiest.join(", ") || "nothing named"}. What happened, and what would prevent it?`, on) : null}
         />
       ) : null}
-      {c.version ? <Fact name="Version" say={`${c.version}${c.versions > 1 ? `. You can go back to ${c.versions - 1} earlier one${c.versions > 2 ? "s" : ""}.` : ""}`} fix={null} /> : null}
+      {c.version ? <Fact name="Version" say={`${c.version}${c.earlier ? `. The start menu can go back to ${c.earlier} earlier one${c.earlier > 1 ? "s" : ""}.` : ""}`} fix={null} /> : null}
     </section>
   );
 }
@@ -228,17 +242,17 @@ function Fact({ name, say, fix }: { name: string; say: string; fix: (() => void)
 }
 
 /** What leaves this computer, one line each; the same list as the network ledger's, in plain words. */
-export function Privacy({ models, speech, onAsk, onPage }: { models: Models | null; speech: SpeechView | null; onAsk: Ctx["onAsk"]; onPage: Ctx["onPage"] }) {
+export function Privacy({ models, speech, onPage }: { models: Models | null; speech: SpeechView | null; onPage: Ctx["onPage"] }) {
   const mind = models?.name ?? "none";
   const says =
     mind === "none" ? "Nowhere: no AI model is chosen."
-    : mind.startsWith("local:") ? "They stay on this computer."
+    : mind === "local" ? "It stays on this computer."
     // The system's own local model has a stand-in when an online one was set up too.
-    : mind === "ollama" ? (models!.given.some((g) => g.kind !== "ollama") ? "They stay on this computer, unless its model fails: then to the online one it was set up with." : "They stay on this computer.")
+    : mind === "ollama" ? (models!.given.some((g) => g.kind !== "ollama") ? "It stays on this computer, unless its model fails: then to the online one it was set up with." : "It stays on this computer.")
     : models?.own ? `To ${models.vendors.find((v) => v.id === models.own!.vendor)?.label ?? models.own.vendor}, with your key.`
     : mind.startsWith("claude") ? "To Anthropic, through your Claude."
     : "To the online model this computer was set up with.";
-  const hears = !speech?.now ? "Nowhere: nothing to hear with is chosen." : speech.now === "online" ? "To the company you chose for speech." : speech.now === "given" ? "Where this computer's setup says." : "It stays on this computer.";
+  const hears = !speech?.now ? "Nowhere: nothing to hear with is chosen." : speech.now === "online" ? "To the company you chose for speech." : speech.now === "given" ? "Where this computer's setup says." : mind === "none" || mind === "local" || mind === "ollama" ? "It stays on this computer." : "The recording stays on this computer; the words go where what you write goes.";
   return (
     <section className="g-place g-facts" aria-label="What leaves this computer">
       <header>
@@ -258,14 +272,11 @@ export function Privacy({ models, speech, onAsk, onPage }: { models: Models | nu
           Change
         </button>
       </div>
-      <div className="g-fact">
-        <span className="g-name">The sky's weather</span>
-        <span>Your place, rounded to about ten kilometres, goes to Open-Meteo while the wallpaper shows, unless you stopped it.</span>
-        <button type="button" className="g-ghost small" onClick={() => onAsk("Stop the sky from fetching the weather.", { area: "privacy" })}>
-          Stop it
-        </button>
-      </div>
-      <Fact name="The clock" say="Opened, it asks Open-Meteo for the weather the same way, unless you turned that off in it, and reads the news feeds you added there. There are none to begin with." fix={null} />
+      <Fact name="Weather" say="The place, rounded to about ten kilometres, goes to Open-Meteo: while the wallpaper shows, and when you open the clock. The switch below stops both." fix={null} />
+      <Fact name="News" say="The clock reads the feeds you added to it, when you open it. There are none to begin with." fix={null} />
+      <Fact name="Music" say="Klangy fetches a recording from tlonix.com the first time it plays. For other music Virgil looks up your word at radio-browser.info, and the station plays from its own address." fix={null} />
+      <Fact name="Printers" say="Looked for on your own network, and only once you allowed it." fix={null} />
+      <Fact name="Models you fetch" say="They come once, from ollama.com; those that hear you from GitHub, Hugging Face and NixOS. What you ask them stays here." fix={null} />
       <Fact name="Updates" say="This computer asks GitHub and NixOS for new versions. Nothing about you goes with it." fix={null} />
       <Fact name="Reports about you" say="Tlonix sends none." fix={null} />
       <p className="g-quiet">As with any connection, whoever is asked sees the internet address it comes from. Apps and websites you use have their own rules.</p>

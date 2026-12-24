@@ -540,7 +540,10 @@ html[data-mode="app"] .g-keylist { grid-template-columns: repeat(auto-fit, minma
 .g-page-name i { margin: 0 0.45rem; font-style: normal; color: var(--color-text-ghost); }
 .g-page-name b { font-weight: 500; }
 /* Asked from a page: the answer above the line, the page still behind it. */
-.g-aside { max-height: 42vh; overflow-y: auto; margin-bottom: 0.5rem; padding: 0.7rem 1rem 0.4rem; border: 1px solid var(--color-line-strong); border-radius: var(--radius-card); background: var(--color-surface-raised); animation: g-in 0.4s var(--ease) both; }
+/* On a page: what waits, what changed and Virgil's answer, above the line. */
+.g-standing { display: grid; gap: 0.6rem; max-height: 45vh; overflow-y: auto; margin-bottom: 0.5rem; overscroll-behavior: contain; }
+.g-standing .g-changed, .g-standing .g-proposal { padding: 0.8rem 1rem; margin: 0; border: 1px solid var(--color-line-strong); border-radius: var(--radius-card); background: var(--color-surface-raised); }
+.g-aside { max-height: 38vh; overflow-y: auto; padding: 0.7rem 1rem 0.4rem; border: 1px solid var(--color-line-strong); border-radius: var(--radius-card); background: var(--color-surface-raised); animation: g-in 0.4s var(--ease) both; }
 .g-aside > p { display: flex; gap: 1rem; margin: 0.4rem 0 0; }
 @media (max-width: 640px) {
   .g-doors { grid-template-columns: 1fr; }

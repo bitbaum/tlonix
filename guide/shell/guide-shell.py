@@ -124,6 +124,7 @@ class Window(QWidget):
         # Whatever else ends the page, it comes back rather than leaving a
         # transparent window.
         page.renderProcessTerminated.connect(self.on_page_ended)
+        page.loadFinished.connect(self.on_loaded)
         self.view.setPage(page)
         self.view.setUrl(QUrl(URL))
         lay.addWidget(self.view)
@@ -209,6 +210,21 @@ class Window(QWidget):
     def js(self, code):
         self.view.page().runJavaScript(code)
 
+    def tell(self, code):
+        """The same, for a page that may still be loading: said once it can
+        hear, for at most a minute."""
+        self.js(f"(function say(n) {{ if (window.__guide) {{ {code} }} else if (n) setTimeout(say, 50, n - 1); }})(1200)")
+
+    def on_loaded(self, ok):
+        """A page that came after the window, as at the first login on a slow
+        computer, or came again: it does not know its form yet."""
+        if ok and self.isVisible():
+            self.tell(self.form() + " window.__guide.shown();")
+
+    def form(self):
+        # The card may grow to what this screen allows, less the window's own margin.
+        return f"document.documentElement.style.setProperty('--g-max', '{self.tallest() - 48}px'); window.__guide.mode('{self.mode}');"
+
     def show_now(self, mode="popup"):
         self.shape(mode)
         self.shown_at = time.monotonic()
@@ -218,8 +234,7 @@ class Window(QWidget):
         self.raise_()
         self.activateWindow()
         self.view.setFocus()
-        # The card may grow to what this screen allows, less the window's own margin.
-        self.js(f"document.documentElement.style.setProperty('--g-max', '{self.tallest() - 48}px'); window.__guide && window.__guide.mode && window.__guide.mode('{self.mode}'); window.__guide && window.__guide.shown()")
+        self.tell(self.form() + " window.__guide.shown();")
         # Said once the event loop has mapped the window, so the service's
         # "shown in N ms" measures what a person waits for.
         QTimer.singleShot(0, lambda: say("shown"))
