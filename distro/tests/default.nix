@@ -893,6 +893,7 @@ in
       plain = eval { };
       without = eval { tlonix.shell.comfort = false; };
       commands = lib.importJSON ../pkgs/shell/commands.json;
+      settings = pkgs.writeText "config.kdl" plain.environment.etc."zellij/config.kdl".text;
     in
     assert plain.tlonix.shell.comfort;
     assert lib.hasInfix "share/tlonix/shell.bash" plain.programs.bash.interactiveShellInit;
@@ -912,9 +913,13 @@ in
           pkgs.git
         ];
         shell = packages.shell;
+        zellij = pkgs.callPackage ../pkgs/zellij { inherit settings; };
+        plain = pkgs.zellij;
+        inherit settings;
       }
       ''
         bash ${./shell.sh} | tee $out
+        bash ${./zellij.sh} | tee -a $out
       '';
 
   # The first hour of somebody who builds things (modules/builders.nix).

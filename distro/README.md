@@ -407,6 +407,10 @@ The look, unless `tlonix.look.enable = false`:
   terminal, with a zellij session of its own, `drop-down`; the key hides it
   and what runs in it goes on. It stays on the screen it first came on. Only
   with `tlonix.terminal = "kitty-zellij"`; other terminals leave the key free.
+- **zellij in Tlonix's colours at every start** (`distro/pkgs/zellij`): by
+  itself it writes a settings file into the home folder at its first start and
+  reads only that one from then on. Ours is told which file to read, so it
+  writes none; a file you write yourself is used instead of ours.
 - **Pictures that can be read** (`distro/pkgs/spectacle`): the button "Extract
   Text" in Plasma's screenshot program reads English, German, Spanish,
   French, Italian and Portuguese, and starts with English and the language of
