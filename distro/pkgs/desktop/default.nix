@@ -151,6 +151,8 @@ runCommand "tlonix-desktop-${sky.version}"
 
     clock=$out/share/plasma/plasmoids/com.tlonix.clock/contents
     cp ${./shared/Brand.qml} $clock/ui/Brand.qml
+    words qml $clock/ui
+    words qml $clock/ui/shared
     words entries $clock/../metadata.json
     cp $skyContents/ui/zones.js $clock/ui/zones.js
     substituteInPlace $clock/config/main.xml --subst-var-by weather ${lib.boolToString defaultWeather}
