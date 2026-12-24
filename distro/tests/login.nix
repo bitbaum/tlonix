@@ -1,7 +1,9 @@
 # The login, from a computer that has just been switched on: nobody is logged
 # in for the test, so whoever cannot get through here could not get in at home.
 # Twice, because the login is started in two ways: without a touch screen, and
-# with one, where Plasma's keys to tap have to be there too.
+# with one, where Plasma's keys to tap have to be there too. The second computer
+# is a German one: nobody is logged in yet, so the system has to tell the login
+# in which language to speak.
 #
 #   nix build .#checks.x86_64-linux.login -L     # result/*.png
 { module }:
@@ -34,7 +36,10 @@ in
   name = "tlonix-login";
   nodes = {
     plain = computer false;
-    touch = computer true;
+    touch = {
+      imports = [ (computer true) ];
+      i18n.defaultLocale = "de_DE.UTF-8";
+    };
   };
   testScript = ''
     def greeter(machine):
@@ -78,6 +83,7 @@ in
         greeter(touch)
         touch.succeed("grep -qsx E:ID_INPUT_TOUCHSCREEN=1 /run/udev/data/c13:*")
         touch.wait_until_succeeds("pgrep -u sddm -f '[p]lasma-keyboard'", timeout=60)
+        touch.succeed("tr '\\0' '\\n' < /proc/$(pgrep -f '[s]ddm-greeter' | tail -1)/environ | grep -x LANG=de_DE.UTF-8")
         # A finger on the line for the password; the picture shows the keys.
         finger(touch, 270, 666)
         touch.sleep(8)
