@@ -92,3 +92,35 @@ test("a step is felt the same from anywhere, and never leaves a black screen", (
   const v = cat.byId.get("volume");
   assert.equal(moved(v, 50, -1, "bit"), 45);
 });
+
+test("a time goes on over an 'and', also while it is being said", () => {
+  const all = (say, l = "en") => unfold(say, contexts[l], { ended: true });
+  for (const [l, say, want] of [
+    ["en", "timer for two hours and ten minutes", 7800],
+    ["en", "timer for one hour, twenty five minutes", 5100],
+    ["de", "Timer auf zwei Stunden und zehn Minuten", 7800],
+    ["fr", "minuteur de deux heures et dix minutes", 7800],
+    ["es", "temporizador de dos horas y diez minutos", 7800],
+    ["pt", "temporizador de duas horas e dez minutos", 7800],
+  ]) {
+    const r = all(say, l);
+    assert.deepEqual([r.acts.map((a) => short(a.action)), r.rest], [[`timer=${want}`], ""], say);
+  }
+  assert.deepEqual(all("timer for ten minutes and volume 20").acts.map((a) => short(a.action)), ["timer=600", "volume=20"]);
+  for (const part of ["timer for two hours and", "timer for two hours and ten", "timer for two hours and twenty five"]) assert.deepEqual(unfold(part, contexts.en).acts, [], part);
+  assert.deepEqual(unfold("timer for two hours and louder", contexts.en).acts.map((a) => short(a.action)), ["timer=7200"]);
+});
+
+test("'no warmer' takes back and does, but only when there is something to take back", () => {
+  const does = (say, ctx) => unfold(say, ctx, { ended: true }).acts.map((a) => short(a.action));
+  assert.deepEqual(does("no warmer", contexts.en), []);
+  assert.deepEqual(does("no warmer", { ...contexts.en, last: true }), ["no", "warmth+"]);
+  assert.deepEqual(does("nein wärmer", { ...contexts.de, last: true }), ["no", "warmth+"]);
+  assert.deepEqual(does("no idea", { ...contexts.en, last: true }), []);
+});
+
+test("one clause that is not exact enough does not stop the plain ones", () => {
+  const r = unfold("dark, and bigger text", contexts.en, { ended: true });
+  assert.deepEqual([r.acts.map((a) => short(a.action)), r.rest], [["textSize+"], "dark"]);
+  assert.deepEqual(unfold("dark, and bigger text", contexts.en).acts, []); // still being said: "dark mode"?
+});

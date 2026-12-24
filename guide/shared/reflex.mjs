@@ -8,8 +8,8 @@
 // or a "not", and it is for a model. Passing on costs a second; doing the
 // wrong thing costs trust. The sentences it is held to: test/spoken.json.
 
-import { normalise } from "./match.mjs";
-import { matchMoods } from "./moods.mjs";
+import { normalise, STOP } from "./match.mjs";
+import { matchMoods, STOP_ALL } from "./moods.mjs";
 import { getWish, haltWish, makeWish, openWish, playWish } from "./play.mjs";
 
 // Words by meaning, one table per language, accents already taken off. A
@@ -513,6 +513,7 @@ const VALUE = Object.fromEntries(
     if (lang === "de")
       for (const [t, v] of Object.entries(tens)) if (v < 100) for (const [i, u] of units.entries()) if (i > 0 && i < 10) m.set(`${u === "eins" ? "ein" : u}und${t}`, v + i);
     if (lang === "fr") for (const [i, u] of [[17, "dix sept"], [18, "dix huit"], [19, "dix neuf"], [80, "quatre vingts"], [80, "quatre vingt"], [90, "quatre vingt dix"], [70, "soixante dix"], [75, "soixante quinze"]]) m.set(u, i);
+    if (lang === "pt") m.set("duas", 2);
     return [lang, m];
   }),
 );
@@ -762,9 +763,11 @@ function worldNamed(text, lang, worlds) {
  *   first     the person's language, tried before the others
  */
 export function read(clause, { settings = [], moods = [], knows = () => false, first = "en" } = {}) {
-  const raw = normalise(String(clause).replace(/[-–—]/g, " ").replace(/['’`]/g, (m, i, s) => (/\b(?:l|d|s|c|j|n|qu|m|t)$/i.test(s.slice(0, i)) ? " " : "")).replace(/(\d)[:h](\d\d)\b/g, "$1.$2"));
-  if (!raw || raw.length > 120) return null;
+  const raw0 = normalise(String(clause).replace(/[-–—]/g, " ").replace(/['’`]/g, (m, i, s) => (/\b(?:l|d|s|c|j|n|qu|m|t)$/i.test(s.slice(0, i)) ? " " : "")).replace(/(\d)[:h](\d\d)\b/g, "$1.$2"));
+  if (!raw0 || raw0.length > 120) return null;
   const worlds = worldWords(settings);
+  const ws = raw0.split(" ");
+  const raw = ws.filter((w, i) => !(/^(?:and|und|et|y|e)$/.test(w) && isUnit(ws[i - 1]) && isNumber(ws[i + 1]))).join(" ");
   for (const lang of [first, ...LANGUAGES.filter((l) => l !== first)]) {
     if (!LEX[lang]) continue;
     for (const [act, by] of Object.entries(PHRASES)) if (by[lang].has(raw)) return act === "more" ? { act: "again", by: 1 } : act === "less" ? { act: "again", by: -1 } : { act };
@@ -812,10 +815,18 @@ function moodOf(raw, moods, first) {
     if (!text || ASKING[lang].test(text) || NOT[lang].test(text)) continue;
     // Without the small words: "I need to focus" is "focus".
     const bare = text.split(" ").filter((w) => !["fill", "ref"].includes(TABLE[lang].get(w))).join(" ");
-    const [hit] = bare ? matchMoods(moods, bare, { limit: 1 }) : [];
+    const known = moodWords(moods);
+    const [hit] = bare && bare.split(" ").every((w) => known.has(w)) ? matchMoods(moods, bare, { limit: 1 }) : [];
     if (hit && hit.score >= 0.95) return { act: "mood", id: hit.mood.id };
   }
   return null;
+}
+
+const wordsOf = new WeakMap();
+/** Every word a mood can be called by. Ranking all moods takes long, and most sentences name none. */
+function moodWords(moods) {
+  if (!wordsOf.has(moods)) wordsOf.set(moods, new Set([...STOP, ...STOP_ALL, ...moods.flatMap((m) => [m.id.replace(/-/g, " "), m.label, ...(m.synonyms || []), ...Object.values(m.i18n || {}).flat()])].flatMap((w) => normalise(w).split(" "))));
+  return wordsOf.get(moods);
 }
 
 const seen = new WeakMap();
@@ -838,6 +849,19 @@ const JOIN = /\s*(?:[,;!?]+|\.(?!\d))\s*(?:(?:and|und|et|y|e)\s+)?|\s+(?:and the
 const NUMBER_WORD = new Set(Object.values(VALUE).flatMap((m) => [...m.keys()]).filter((w) => !w.includes(" ")));
 const isNumber = (w) => Boolean(w) && (/^\d/.test(w) || NUMBER_WORD.has(normalise(w)));
 
+const UNIT = new Set(LANGUAGES.flatMap((l) => [...TABLE[l].entries()].filter(([w, is]) => ["hour", "minute", "second"].includes(is) && !w.includes(" ")).map(([w]) => w)));
+const isUnit = (w) => Boolean(w) && (UNIT.has(normalise(w)) || /^\d+(?:h|min|s)$/i.test(w));
+
+/** "two hours | and ten minutes": does the time go on? undefined: not said far enough to know. */
+function timeGoesOn(before, after) {
+  if (!isUnit(before.trim().split(/\s+/).at(-1))) return false;
+  const next = after.trim().split(/\s+/).filter(Boolean);
+  let i = 0;
+  while (i < next.length && isNumber(next[i]) && !isUnit(next[i])) i++;
+  if (i === next.length) return undefined;
+  return (i > 0 || isUnit(next[0])) && isUnit(next[i]);
+}
+
 /** A sentence as its clauses, each with where it ends: [{ text, from, to, closed }]. */
 export function clauses(sentence) {
   const s = String(sentence);
@@ -853,7 +877,9 @@ export function clauses(sentence) {
     // "vinte e cinco", "an hour and a half": one number, not two wishes.
     if (/^\s+\S+\s+$/.test(m[0]) && isNumber(before.trim().split(/\s+/).at(-1)) && isNumber(after.split(/\s+/)[0])) continue;
     if (/^(?:a half|half|eine halbe|demie?|media|meia)\b/i.test(after)) continue;
-    out.push({ text: before.trim(), from, to: m.index, closed: true });
+    const on = timeGoesOn(before, after);
+    if (on) continue;
+    out.push({ text: before.trim(), from, to: m.index, closed: on === false });
     from = m.index + m[0].length;
   }
   const last = s.slice(from).trim();
@@ -861,26 +887,49 @@ export function clauses(sentence) {
   return out;
 }
 
+const NO = /^(?:no|nein|nee|non|nao|não)\s+/i;
+
+/** "No warmer", as ears write "no, warmer": only right after something was done. */
+function noAnd(text, ctx) {
+  if (!NO.test(text)) return null;
+  const action = read(text.replace(NO, ""), ctx);
+  return action?.act === "set" ? [{ act: "no" }, action] : null;
+}
+
+/** Every word is known and it still can mean several things: "dark". */
+function open(text, { first = "en" }) {
+  const raw = normalise(text);
+  return LANGUAGES.includes(first) && !ASKING[first].test(raw) && !NOT[first].test(raw) && Boolean(readWords(raw, first)?.some((t) => t.is !== "fill" && t.is !== "ref"));
+}
+
 /**
  * What to do now with the words so far. Plain clauses at the start are done
  * one by one; from the first that is not plain, the rest belongs together and
  * goes to a model when the sentence is over ("tell Anna to come and open the
- * window" opens no window).
+ * window" opens no window). One exception, when the sentence is over: a clause
+ * of known words that is only not exact enough ("dark, and bigger text") stops
+ * nobody; it alone is left over, to be asked about.
  *   ended  nothing more is coming: a pause, or the person is done
  *   skip   how many clauses at the start were acted on already
+ *   ctx.last  something was done a moment ago, so "no" has something to take back
  * Returns { acts: [{ clause, action }], rest: string, done: number }.
  */
 export function unfold(sentence, ctx, { ended = false, skip = 0 } = {}) {
   const all = clauses(sentence);
   const acts = [];
+  const left = [];
   let i = skip;
   for (; i < all.length; i++) {
-    if (!all[i].closed && !ended) break;
-    const action = read(all[i].text, ctx);
-    if (!action) break;
-    acts.push({ clause: all[i].text, action });
+    const { text, closed } = all[i];
+    if (!closed && !ended) break;
+    const action = read(text, ctx);
+    const does = action ? [action] : ctx.last || acts.length || skip ? noAnd(text, ctx) : null;
+    if (does) for (const a of does) acts.push({ clause: text, action: a });
+    else if (ended && open(text, ctx) && all.slice(i + 1).every((c) => read(c.text, ctx) || open(c.text, ctx))) left.push(text);
+    else break;
   }
-  return { acts, done: i, rest: i < all.length ? String(sentence).slice(all[i].from).trim() : "" };
+  const rest = i < all.length ? String(sentence).slice(all[i].from).trim() : "";
+  return { acts, done: i, rest: [...left, rest].filter(Boolean).join(", ") };
 }
 
 /** The new value when something is to be more or less, as the senses count it. */
