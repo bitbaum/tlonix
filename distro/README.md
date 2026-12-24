@@ -122,6 +122,7 @@ things a person does with the machine. Each level answers `--help`.
 | `tlonix mcp` | those tools, for a helper to start: reading how the computer is, and proposing a change that waits for your yes in Virgil |
 | `tlonix shell plain` | new terminals have nothing added (`comfort` gives it back); your own choice, nobody else's |
 | `tlonix doctor` | basic checks of this machine, each with ok, warn or FAIL: among them the updates, room on `/boot`, and the graphics card with the line for a better driver |
+| `tlonix doctor --report` | writes what this computer is and which of its parts work into a text file in your home folder, without serial numbers, network addresses or names; it sends nothing |
 | `tlonix help [command]` | the help, or the help of one command |
 | `tlonix --version` | the version |
 
@@ -977,6 +978,7 @@ commands on the left are the ones to type on a machine that runs Tlonix; the
 | The keys have one definition, no duplicate, and no unintended Plasma clash; Meta+Return opens the terminal and Meta+K opens the sheet with Virgil stopped, and Ctrl+. does not start him | `tlonix-keys list` | `keys`, `desktop` |
 | Virgil changes a real sound output and the power mode and puts them back; a resolution nobody keeps goes back by itself after 15 seconds, one confirmed stays | `tlonix-guide try resolution 1024x768`, `tlonix-guide confirm` | `desktop` |
 | Virgil's addresses are this machine's, and a provider's only with your key | `nix build github:bitbaum/tlonix#checks.x86_64-linux.ledger && cat result` | `ledger` |
+| The computer says what it is and which of its parts work, each with a verdict; the report about it holds no serial number, network address or name | `tlonix doctor`, `tlonix doctor --report` | `cli` (a made-up laptop) |
 | Earlier systems are listed, and one command goes back | `sudo nixos-rebuild list-generations` | `desktop`, `becomes` |
 | Leaving gives the desktop back; joining returns | `tlonix-look --leave`, `tlonix-look --join` | `desktop` |
 | It evaluates for 64-bit Intel/AMD and 64-bit ARM | `nix flake check --all-systems --no-build` | the `sky` jobs |

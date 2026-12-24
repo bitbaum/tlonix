@@ -117,6 +117,7 @@ esac
 STUB
 cat >"$work/bin/busctl" <<'STUB'
 #!/bin/sh
+case "$*" in *supportInformation*) cat "$WORK/kwin" 2>/dev/null; exit 0 ;; esac
 for a in "$@"; do printf '%s|' "$a" >>"$WORK/notices"; done
 echo >>"$WORK/notices"
 STUB
@@ -128,6 +129,7 @@ export PATH="$work/bin:$PATH"
 export TLONIX_PROFILE="$work/profiles/system" TLONIX_CURRENT_SYSTEM="$work/current" TLONIX_BOOTED_SYSTEM="$work/booted"
 export TLONIX_OS_RELEASE="$work/os-release" TLONIX_CLI_CONF="$work/cli.conf" TLONIX_PENDING="$work/pending.json"
 export TLONIX_UPDATE_STATE="$work/state.json" TLONIX_MISSING_APPS="$work/apps-missing.json" TLONIX_PCI="$work/pci" TLONIX_BOOT="$work/no-boot"
+export TLONIX_SYS="$work/sys" TLONIX_PROC="$work/proc"
 unset TLONIX_FLAKE_DIR TLONIX_CONFIGURATION || true
 
 # ── help on every level ─────────────────────────────────────────────────────
@@ -453,6 +455,101 @@ while read -r id chip; do
   [ "$(nvidia_kind "0x$id")" = "$want" ] || { wrong=$((wrong + 1)); echo "      | $id $chip: $(nvidia_kind "0x$id"), wanted $want"; }
 done < <(awk '/^[0-9a-f]/ { m = ($1 == "10de") } m && /^\t[0-9a-f]/ && !/Audio|USB|UCSI|Tegra|NVSwitch|SATA|IDE|SMBus|Bridge|Ethernet|Memory|LPC|PCI|Co-?[Pp]rocessor/ { print $1, $2 }' "$ids")
 if [ "$wrong" = 0 ] && [ "$seen" -gt 1000 ]; then pass "the right driver for each of $seen NVIDIA cards"; else fail "$wrong of $seen NVIDIA cards get the wrong driver"; fi
+
+# This computer: a laptop, made up, with every number in it that must stay there.
+put() { mkdir -p "$(dirname "$work/$1")" && printf '%b' "$2" >"$work/$1"; }
+device() { # <what in class/> <driver>: a device with a driver
+  mkdir -p "$work/sys/$1/device" "$work/drivers/$2"
+  ln -sfn "$work/drivers/$2" "$work/sys/$1/device/driver"
+}
+no_line "this computer: an empty one is no error" "command not found" "$tlonix" doctor
+expect "this computer: no maker's name" 0 "ok    computer: it does not say what it is" -- "$tlonix" doctor
+expect "this computer: a desktop without Wi-Fi is no trouble" 0 "ok    Wi-Fi: none found" -- "$tlonix" doctor
+expect "this computer: no card that draws" 0 "warn  drawing: no graphics card that can draw; the processor does it" -- "$tlonix" doctor
+put sys/class/dmi/id/sys_vendor "LENOVO\n"
+put sys/class/dmi/id/product_name "20XW004AGE\n"
+put sys/class/dmi/id/product_version "ThinkPad X1 Carbon Gen 9\n"
+put sys/class/dmi/id/bios_date "05/03/2021\n"
+line "this computer: BIOS is said" "  warn  start: the old way (BIOS), which Tlonix has not been tried with" "$tlonix" doctor
+put sys/class/dmi/id/product_serial "PF2SECRET\n"
+put sys/class/dmi/id/product_uuid "4c4c4544-secret\n"
+put sys/class/dmi/id/chassis_asset_tag "ASSETSECRET\n"
+put proc/cpuinfo "processor\t: 0\nmodel name\t: 11th Gen Intel(R) Core(TM) i7-1165G7 @ 2.80GHz\n"
+put proc/meminfo "MemTotal:       16116000 kB\n"
+put sys/firmware/efi/efivars/SecureBoot-8be4df61-93ca-11d2-aa0d-00e098032b8c '\006\000\000\000\001'
+mkdir -p "$work/sys/class/drm/renderD128"
+device class/net/wlx0a1b2c3d4e5f iwlwifi
+mkdir -p "$work/sys/class/net/wlx0a1b2c3d4e5f/phy80211"
+put sys/class/net/wlx0a1b2c3d4e5f/address "0a:1b:2c:3d:4e:5f\n"
+put sys/class/net/wlx0a1b2c3d4e5f/type "1\n"
+put sys/class/net/enx0a1b2c3d4e60/type "1\n"
+device class/net/enx0a1b2c3d4e60 r8152
+device class/bluetooth/hci0 btusb
+put sys/class/rfkill/rfkill0/type "bluetooth\n"
+put sys/class/rfkill/rfkill0/soft "1\n"
+put sys/class/rfkill/rfkill0/hard "0\n"
+put proc/asound/pcm "00-00: ALC287 Analog : ALC287 Analog : playback 1 : capture 1\n00-03: HDMI 0 : HDMI 0 : playback 1\n"
+device class/video4linux/video0 uvcvideo
+put sys/bus/usb/devices/3-3/idVendor "06cb\n"
+put sys/bus/usb/devices/3-3/idProduct "00fc\n"
+put sys/bus/usb/devices/3-3/serial "USBSECRET\n"
+put sys/class/power_supply/BAT0/type "Battery\n"
+put sys/class/power_supply/BAT0/energy_full "45600\n"
+put sys/class/power_supply/BAT0/energy_full_design "57000\n"
+put sys/class/power_supply/BAT0/charge_control_end_threshold "80\n"
+put sys/class/power_supply/BAT0/serial_number "4711SECRET\n"
+put sys/power/state "freeze mem disk\n"
+put sys/power/mem_sleep "[s2idle] deep\n"
+put sys/power/suspend_stats/success "3\n"
+put sys/power/suspend_stats/fail "0\n"
+cat >"$work/expected" <<'LINES'
+  ok    computer: LENOVO ThinkPad X1 Carbon Gen 9 (20XW004AGE), its firmware from 2021
+  ok    processor and memory: 11th Gen Intel(R) Core(TM) i7-1165G7 @ 2.80GHz, 15 GiB
+  ok    start: UEFI, with Secure Boot on
+  ok    drawing: there is a graphics card that can draw the desktop
+  ok    Wi-Fi: here (iwlwifi)
+  ok    network by cable: here (r8152)
+  ok    Bluetooth: here (btusb), switched off in the settings
+  ok    sound, playing: here
+  ok    sound, recording: here
+  ok    camera: here (uvcvideo)
+  ok    fingerprint reader: here, and Linux can use it (add a finger in System Settings, Users)
+  ok    battery: holds 80% of what it held when new; charging can stop at a limit (now 80%)
+  ok    sleep: the light kind (s2idle); it also has the deep one (S3); slept and woke 3 times since the start
+LINES
+"$tlonix" doctor 2>&1 | sed -n '/^This computer:$/,$p' | sed '1d; /  firmware: /d' >"$work/said"
+if diff "$work/expected" "$work/said"; then pass "this computer: every part, with a verdict"; else fail "this computer: other lines than expected"; fi
+json "this computer: in --json too" "any(c['says'].startswith('Wi-Fi: here') for c in d['checks'])" "$tlonix" doctor --json
+echo 's "OpenGL renderer string: llvmpipe (LLVM 21)\nmore"' >"$work/kwin"
+expect "this computer: a desktop drawn by the processor" 0 "warn  drawing: the processor draws the desktop" -- env WAYLAND_DISPLAY=wayland-0 "$tlonix" doctor
+echo 's "OpenGL renderer string: Mesa Intel(R) Xe Graphics\nmore"' >"$work/kwin"
+line "this computer: and by the card" "  ok    drawing: the graphics card draws the desktop" env WAYLAND_DISPLAY=wayland-0 "$tlonix" doctor
+printf '#!/bin/sh\necho "iwlwifi 0000:00:14.3: Direct firmware load for iwlwifi-so-a0.ucode failed with error -2"\n' >"$work/bin/journalctl"
+expect "this computer: firmware that is missing" 0 "warn  firmware: the kernel looked for these files and did not find them: iwlwifi-so-a0.ucode" -- "$tlonix" doctor
+
+# The report: the same lines in a file, and nothing in it that says whose it is.
+printf '[user]\n  name = Ada Lovelace\n  email = ada@example.org\n' >"$HOME/.gitconfig"
+rm -f "$HOME"/tlonix-report-*
+expect "report: says where it is, and that nothing was sent" 0 "Nothing was sent." -- "$tlonix" doctor --report
+report=$(ls "$HOME"/tlonix-report-*.txt)
+if grep -qF "computer: LENOVO ThinkPad" "$report" && grep -q "Linux " "$report" && grep -q "closing the lid" "$report"; then pass "report: holds the computer"; else fail "report: $(cat "$report")"; fi
+if grep -iE "secret|0a:?1b:?2c|lovelace|ada@|$work" "$report" || grep -wF -e "$(id -un)" -e "$(uname -n)" "$report"; then fail "report: holds what it must not"; else pass "report: no serial number, address or name"; fi
+expect "report: a second one does not write over the first" 0 "-2.txt" -- "$tlonix" doctor --report
+expect "report: a file that is there is left alone" 1 "is there already" -- "$tlonix" doctor --report "$report"
+rm -f "$HOME/.gitconfig" "$HOME"/tlonix-report-*
+
+# What no driver took, and a reader Linux cannot use.
+rm -r "$work/sys/class/net/wlx0a1b2c3d4e5f"
+card 00:14.3 0x028000 0x8086 0xa0f0
+expect "this computer: Wi-Fi without a driver" 0 "warn  Wi-Fi: Wi-Fi 6 AX201" -- "$tlonix" doctor
+rm -r "$work/pci"
+expect "this computer: a laptop without Wi-Fi is worth a word" 0 "warn  Wi-Fi: none found" -- "$tlonix" doctor
+put sys/bus/usb/devices/3-3/idVendor "0a5c\n"
+put sys/bus/usb/devices/3-3/idProduct "5843\n"
+expect "this computer: a reader Linux cannot use" 0 "warn  fingerprint reader: here, of a kind Linux cannot use yet" -- "$tlonix" doctor
+put sys/power/suspend_stats/fail "1\n"
+expect "this computer: a sleep that failed" 0 "since the start; 1 time it could not" -- "$tlonix" doctor
+printf '#!/bin/sh\nexit 0\n' >"$work/bin/journalctl"
 
 rm "$work/flake/flake.nix"
 json "doctor --json: a FAIL is in it too" "d['failed'] > 0" "$tlonix" doctor --json

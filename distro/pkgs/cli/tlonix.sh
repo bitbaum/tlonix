@@ -18,6 +18,7 @@
 #   tlonix mcp                    this computer for a coding helper (MCP, on stdin)
 #   tlonix shell plain|comfort    the terminal with nothing added, or with it
 #   tlonix doctor                 basic checks, each with ok, warn or FAIL
+#   tlonix doctor --report        what this computer is and what works, in a file
 #   tlonix help [command]         this help, or the help of one command
 #
 # Where the machine's flake is, and the name of its configuration in it, come
@@ -36,7 +37,9 @@ conf="${TLONIX_CLI_CONF:-/etc/tlonix/cli.conf}"
 pending="${TLONIX_PENDING:-/var/lib/tlonix/update/pending.json}"
 update_state="${TLONIX_UPDATE_STATE:-/var/lib/tlonix/update/state.json}"
 missing_apps="${TLONIX_MISSING_APPS:-/etc/tlonix/apps-missing.json}"
-pci="${TLONIX_PCI:-/sys/bus/pci/devices}"
+sys="${TLONIX_SYS:-/sys}"
+proc="${TLONIX_PROC:-/proc}"
+pci="${TLONIX_PCI:-$sys/bus/pci/devices}"
 
 conf_value() {
   [ -r "$conf" ] || return 0
@@ -271,6 +274,7 @@ HELP
 help_doctor() {
   cat <<'HELP'
 Usage: tlonix doctor [--json]
+       tlonix doctor --report [FILE]
 
 Basic checks of this machine, each printed with ok, warn or FAIL:
 
@@ -288,6 +292,13 @@ Basic checks of this machine, each printed with ok, warn or FAIL:
   - for building, only what is here: git, programs made for other Linuxes,
     your coding helper, this folder's own tools, a board on a cable,
     containers, the local model, and the closed programs you agreed to
+  - this computer: its model, how it starts, who draws the desktop, Wi-Fi,
+    Bluetooth, sound, camera, fingerprint reader, battery, sleep, and
+    firmware that is missing
+
+--report writes the part about this computer into a text file in your home
+folder (or into FILE), to keep or to post: without serial numbers, network
+addresses or names. It sends nothing.
 
 Exits with 1 when a check says FAIL. Nothing is changed.
 HELP
@@ -1085,9 +1096,9 @@ cmd_shell() {
 
 # ── doctor ──────────────────────────────────────────────────────────────────
 fails=0
-doctor_json=no
+doctor_form=text # text, json, or report (a file: only what was found, no advice)
 found() { # found <ok|warn|fail> <text>
-  if [ "$doctor_json" = yes ]; then
+  if [ "$doctor_form" = json ]; then
     jq -cn --arg is "$1" --arg says "$2" '{is: $is, says: $says}'
   elif [ "$1" = fail ]; then
     printf '  FAIL  %s\n' "$2"
@@ -1191,8 +1202,8 @@ doctor_graphics() {
       [ "$kind" = none ] || wanted=$kind
     fi
   done
-  # (With --json only what was found, not the advice.)
-  [ -n "$wanted" ] && [ "$doctor_json" = no ] || return 0
+  # (With --json and --report only what was found, not the advice.)
+  [ -n "$wanted" ] && [ "$doctor_form" = text ] || return 0
   if [ "$nvidia" -gt 0 ] && [ "$others" -gt 0 ]; then
     echo "        This computer has two graphics chips. Tlonix does not set NVIDIA's driver up"
     echo "        for that yet; NixOS can, with hardware.nvidia.prime."
@@ -1211,6 +1222,7 @@ doctor_graphics() {
 LINES
 }
 
+# include hardware.sh
 # For whoever builds. What is not here is not mentioned, and only a thing that
 # was switched on or chosen can be a warning.
 doctor_builders() {
@@ -1268,12 +1280,16 @@ cmd_doctor() {
   local a
   for a in "$@"; do is_help "$a" && { help_doctor; return 0; }; done
   if [ "$*" = --json ]; then
-    doctor_json=yes
+    doctor_form=json
     local code=0
     doctor_checks | jq -s '{checks: ., failed: (map(select(.is == "fail")) | length)}' || code=1
     return $code
   fi
-  [ $# -eq 0 ] || die "doctor takes no arguments (see: tlonix doctor --help)"
+  if [ "${1:-}" = --report ] && [ $# -le 2 ]; then
+    doctor_report "${2:-}"
+    return 0
+  fi
+  [ $# -eq 0 ] || die "doctor takes --json or --report (see: tlonix doctor --help)"
   echo "tlonix doctor"
   if ! doctor_checks; then
     echo "$fails check(s) failed."
@@ -1379,6 +1395,9 @@ doctor_checks() {
   fi
 
   doctor_builders
+
+  [ "$doctor_form" = json ] || echo "This computer:"
+  doctor_computer
 
   [ "$fails" -eq 0 ]
 }
