@@ -171,12 +171,13 @@ jobs:
       fail-fast: false
       matrix:
         # desktop: Tlonix boots, shows the sky, follows the sun, rolls back.
+        # login:   from switched on to logged in, with and without a touch screen.
         # becomes: a plain NixOS is turned into Tlonix by the documented
         #          commands, and back.
         # weight:  memory and processor at rest, as Tlonix is and light.
         # printing: a computer that was told yes finds a printer on the network
         #          and prints; it says nothing about itself.
-        test: [desktop, becomes, weight, printing]
+        test: [desktop, login, becomes, weight, printing]
     runs-on: ubuntu-latest
     timeout-minutes: 60
     concurrency:

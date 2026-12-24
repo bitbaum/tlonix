@@ -953,6 +953,7 @@ in
         bash ${./shell.sh} | tee $out
       '';
 
+  login = pkgs.testers.runNixOSTest (import ./login.nix { inherit module; });
   weight = pkgs.testers.runNixOSTest (import ./weight.nix { inherit module; });
   becomes = pkgs.testers.runNixOSTest (import ./becomes.nix { inherit nixpkgs self packages; });
 }
