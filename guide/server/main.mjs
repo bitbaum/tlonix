@@ -57,6 +57,7 @@ import { isAside, isQuestion, shortAnswer, SPOKEN, stepLine } from "./talk.mjs";
 import { Reading } from "./web.mjs";
 import { Account } from "./account.mjs";
 import { askLine, Products } from "./products.mjs";
+import { Desk, deskParts } from "./desk.mjs";
 import { frontWindow } from "./kwin.mjs";
 import { asVirgil, call, hearSignal, sessionBus, systemBus } from "./dbus.mjs";
 import { heldBySystem, HoldOrTap, keysNow, openKey, ours } from "./keys.mjs";
@@ -529,6 +530,12 @@ async function serve() {
     if (unwanted) throw new Error("the person stopped this answer: do nothing more");
     return await runTool(name, args || {}, toolCtx());
   };
+  // His own desktop (desk.mjs). What he would type there is shown first.
+  const desk = new Desk({ parts: deskParts(env), home: join(env.XDG_DATA_HOME || join(homedir(), ".local/share"), "tlonix-guide/desk"), sockets: join(runtimeDir, "door"), log, changed: () => events.emit("desk", desk.view()) });
+  const askDesk = async (texts) => {
+    if (!visible) await toggle(true, "app").catch((e) => log(`window: ${e.message}`));
+    return await products.confirm({ product: "On his desktop", title: "He would type this into the page", lines: texts });
+  };
   const lang = /^[a-z]{2}/.exec(env.LANG || "")?.[0] ?? "en";
   let reading = new Reading({ lang }); // the web, as this conversation has seen it
   const readings = new Map(); // conversation → its Reading, for one that is taken up again
@@ -538,7 +545,7 @@ async function serve() {
     const opened = await launch("xdg-open", [file]).then(() => true, (e) => void log(`report: ${e.message}`));
     return { file, name: basename(file), opened: Boolean(opened) };
   };
-  const toolCtx = () => ({ state, system, catalogue, moods, screen, doing, namesStay: () => namesStay, reading, report, products });
+  const toolCtx = () => ({ state, system, catalogue, moods, screen, doing, namesStay: () => namesStay, reading, report, products, desk, ask: askDesk });
   const offers = offerSource(() => systemStatus());
   // The setup that suits this computer: read anew each time, it takes milliseconds.
   async function setup() {
@@ -1107,6 +1114,12 @@ async function serve() {
       const r = await doing.halt(String((await readJson(req)).action));
       return r.none ? { error: r.none } : r;
     },
+    "GET /api/desk": () => desk.view(),
+    "POST /api/desk/stop": () => {
+      if (turnBusy) stopTurn();
+      desk.stop();
+      return {};
+    },
     "GET /api/account": async () => ({ ...(await account.view()), asks: products.waiting() }),
     // Told as it goes (the event "account"): the person is in their browser now.
     "POST /api/account/in": async () => {
@@ -1175,7 +1188,7 @@ async function serve() {
     "POST /api/system/cancel": async (req) => system.cancel(String((await readJson(req)).id)),
     "GET /api/events": (req, res) => {
       const send = sse(res);
-      const fns = ["pending", "recent", "system", "values", "looked", "show", "playing", "speech", "thinking", "models", "said", "chat", "listen", "released", "tapped", "account", "account-trouble", "ask"].map((ev) => {
+      const fns = ["pending", "recent", "system", "values", "looked", "show", "playing", "speech", "thinking", "models", "said", "chat", "listen", "released", "tapped", "account", "account-trouble", "ask", "desk"].map((ev) => {
         const fn = (data) => send(ev, data);
         events.on(ev, fn);
         return [ev, fn];
@@ -1298,6 +1311,7 @@ async function serve() {
     line?.cancel();
     await hush.up();
     picture?.stop();
+    desk.stop();
     await call("org.kde.KWin", "/Scripting", "org.kde.kwin.Scripting", "unloadScript", "s", ["tlonix-guide"]).catch(() => {});
     await rm(SOCKET, { force: true });
     await rm(TOKEN_FILE, { force: true });

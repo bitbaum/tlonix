@@ -25,7 +25,7 @@ import { NowPlaying } from "./playing";
 import { PlaceView } from "./place";
 import { Account, BEHIND, findPages, Privacy, SettingsArea, SettingsHome, SystemPages, ThisComputer, type Asked } from "./settings";
 import { Pages, Rail, RailButton, type Page } from "./rail";
-import type { AccountView, Area, AreaPage, Ask, SystemPage, Models, Playing, Place, App, Card, CardItem, Mood, Offer, Option, Proposal, Recent, Setting, SpeechView, ThinkView, Value } from "./types";
+import type { AccountView, Area, AreaPage, Ask, DeskView, SystemPage, Models, Playing, Place, App, Card, CardItem, Mood, Offer, Option, Proposal, Recent, Setting, SpeechView, ThinkView, Value } from "./types";
 
 // Six Worlds a day, a different six tomorrow: the picker stays small however
 // many Worlds there are.
@@ -76,6 +76,10 @@ function stepFor(name: string, input: any): ThinkingStep {
       return { label: "Looking at what is installed" };
     case "search_web":
       return { label: "Searching the web", detail: short(input?.query) };
+    case "desk_open":
+    case "desk_act":
+    case "desk_look":
+      return { label: "Working on his own desktop", detail: short(String(input?.url || "")) };
     case "my_products":
     case "use_product":
       return { label: "Looking into your account", detail: short(String(input?.name || "").replace(/^(orangecat|loki)_/, "").replaceAll("_", " ")) };
@@ -155,6 +159,7 @@ function App() {
   const [card, setCard] = useState<Card>({ items: [], sentence: "" });
   const [recent, setRecent] = useState<Recent[]>([]);
   const [asks, setAsks] = useState<Record<string, Ask>>({}); // in the person's name, waiting for their yes
+  const [desk, setDesk] = useState<DeskView>({ on: false });
   const [account, setAccount] = useState<AccountView | null>(null);
   const [proposals, setProposals] = useState<Record<string, Proposal>>({});
   const [messages, setMessages] = useState<ChatMessageData[]>([]);
@@ -313,6 +318,7 @@ function App() {
   const loadStanding = useCallback(() => {
     loadInfo();
     api<Card>("/api/pending").then(setCard).catch(() => {});
+    api<DeskView>("/api/desk").then(setDesk).catch(() => {});
     api<AccountView & { asks: Ask[] }>("/api/account")
       .then(({ asks, ...a }) => (setAccount(a), setAsks(Object.fromEntries(asks.map((x) => [x.id, x])))))
       .catch(() => {});
@@ -427,7 +433,8 @@ function App() {
               });
             } else if (ev === "account") setAccount(data);
             else if (ev === "account-trouble") setNote(data.message);
-            else if (ev === "ask") setAsks((a) => ({ ...a, [data.id]: data }));
+            else if (ev === "desk") setDesk(data);
+            else if (ev === "ask") setAsks(({ [data.id]: _, ...a }) => (data.over ? a : { ...a, [data.id]: data }));
             else if (ev === "playing") setPlaying(data);
             else if (ev === "speech") setSpeech(data);
             else if (ev === "thinking") setThinking(data);
@@ -883,7 +890,7 @@ function App() {
   const skyLook = byId.get("wallpaperLook");
   const deskStyle = byId.get("deskStyle");
   const open = Object.values(proposals);
-  const standing = open.length + Object.keys(asks).length; // cards that wait for a yes, of both kinds
+  const standing = open.length + Object.keys(asks).length + (desk.on && desk.png ? 1 : 0); // cards that wait for a yes, of both kinds
   const getApp = (attr: string) => {
     setQuery("");
     setPanel(null);
@@ -1042,6 +1049,7 @@ function App() {
   // seen wherever the page is scrolled to.
   const waits = (
     <>
+            {desk.on && desk.png ? <DeskPicture d={desk} onTrouble={setNote} /> : null}
             {Object.values(asks).map((a) => (
               <AskCard key={a.id} a={a} onTrouble={setNote} onGone={() => setAsks(({ [a.id]: _, ...rest }) => rest)} />
             ))}
@@ -1647,6 +1655,21 @@ const STANDS: Record<Proposal["status"], string> = {
 };
 
 const ASKS: Record<Ask["status"], string> = { waits: "Nothing is sent before your yes.", doing: "On its way…", done: "Done.", failed: "That did not work.", no: "Not sent." };
+
+/** What he does on his own desktop, as it happens, and a way to end it. */
+function DeskPicture({ d, onTrouble }: { d: DeskView; onTrouble: (m: string) => void }) {
+  return (
+    <figure className="g-desk">
+      <img src={`data:image/png;base64,${d.png}`} width={1280} height={800} alt="What Virgil sees on his own desktop now" />
+      <figcaption>
+        <span>His own desktop. Your screen and your mouse stay yours.</span>
+        <button type="button" className="g-ghost small" onClick={() => void api("/api/desk/stop", {}).catch((e) => onTrouble(e.message))}>
+          Stop
+        </button>
+      </figcaption>
+    </figure>
+  );
+}
 
 /** Something that would reach others: every word of it, and a yes. */
 function AskCard({ a, onTrouble, onGone }: { a: Ask; onTrouble: (m: string) => void; onGone: () => void }) {

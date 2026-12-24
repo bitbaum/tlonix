@@ -12,7 +12,7 @@
 // state is taller than the screen allows. No dependencies: Chrome is spoken
 // to over its DevTools socket.
 import { spawn } from "node:child_process";
-import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -64,6 +64,8 @@ const CAREFUL = {
   closure: [],
 };
 const ASK = { id: "a1", product: "Loki", title: "Send work to a project", hard: false, status: "waits", lines: ["project: bakery-website", "task: Put the Christmas opening hours on the front page: 24 December until 14:00, closed on the 25th and 26th."] };
+const TYPES = { id: "a2", product: "On his desktop", title: "He would type this into the page", hard: true, status: "waits", lines: ["Anna Meier", "A table for two at eight, please."] };
+const DESK = (await readFile(join(root, "scripts/desk.png"))).toString("base64");
 const CARD = {
   sentence: "Text size 10 pt → 12 pt",
   items: [
@@ -199,6 +201,7 @@ ANSWERS.messengers = { steps: [["search_apps", { query: "messenger" }]], text: M
 routes["GET /api/models/compare"] = () => ({ models: COMPARED });
 routes["POST /api/models/check"] = () => ({ ok: true, models: COMPARED.map((m) => m.id), suggested: COMPARED[0].id });
 routes["POST /api/window"] = () => ({});
+routes["GET /api/desk"] = () => scenario.desk ?? { on: false };
 routes["GET /api/account"] = () => ({ signedIn: false, name: "", asking: false, asks: [], ...scenario.account });
 routes["GET /api/keys"] = async () => ({ groups: await keysNow({ file: "/nonexistent" }) });
 const letGo = async () => {
@@ -409,6 +412,7 @@ const STATES = [
   { name: "38b-account-signed-in", app: true, set: { account: { signedIn: true, name: "Anna" } }, do: [page("Settings"), door("Virgil and models")], wait: 700, has: "As Anna." },
   { name: "38c-in-your-name", app: true, set: { account: { signedIn: true, name: "Anna", asks: [ASK] } }, wait: 600, sees: ".g-proposal .g-primary", has: "Nothing is sent before your yes." },
   { name: "38d-in-your-name-small", set: { account: { signedIn: true, name: "Anna", asks: [ASK] } }, wait: 600, sees: ".g-proposal .g-primary", has: "Send work to a project" },
+  { name: "39a-his-desktop", app: true, set: { desk: { on: true, png: DESK }, account: { asks: [TYPES] } }, wait: 600, sees: ".g-desk img", has: "He would type this into the page" },
   { name: "37k-privacy-with-a-model-here", app: true, set: { model: "local", models: { ...NOTHING, name: "local", pick: "local:able", choices: ["local:able"] } }, do: [page("Settings"), door("Privacy")], wait: 700, has: "It stays on this computer.", hasNot: "To the online model" },
   { name: "33-quick-playing", do: [type("play some jazz"), enter], wait: 1500 },
   { name: "24-app-narrow", app: { width: 640, height: 700 }, do: [type("why is it slow?"), enter], wait: 1500 },

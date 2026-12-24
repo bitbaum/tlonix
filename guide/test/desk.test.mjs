@@ -5,7 +5,9 @@ import { mkdtemp, rm } from "node:fs/promises";
 import { connect, createServer } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { box, moves } from "../server/desk.mjs";
+import { box, Desk, deskParts, moves, Typing } from "../server/desk.mjs";
+import { Products } from "../server/products.mjs";
+import { Reading } from "../server/web.mjs";
 import { Door, isPublic } from "../server/door.mjs";
 
 test("only the public web is public", () => {
@@ -53,4 +55,55 @@ test("the hands: any letter, keys together, and nothing outside the picture", ()
   assert.deepEqual(moves({ do: "press", keys: "ctrl+a" }), [["keydown", 0xffe3], ["keydown", 0x61], ["keyup", 0x61], ["keyup", 0xffe3]]);
   assert.equal(moves({ do: "click", x: 5, y: 5, twice: true }).filter((m) => m[0] === "press").length, 2);
   for (const bad of [{ do: "click", x: 5000, y: 5 }, { do: "click" }, { do: "press", keys: "meta+l" }, { do: "type", text: "" }, { do: "dance" }]) assert.throws(() => moves(bad));
+});
+
+const type = (text) => ({ do: "type", text });
+const enter = { do: "press", keys: "enter" };
+test("a search is typed at once; what tells somebody something is shown first", () => {
+  const t = new Typing();
+  const go = (...l) => { const r = t.look(l); if (!r) t.did(); return r; };
+  assert.equal(go({ do: "click", x: 1, y: 1 }, type("pizza near the station"), enter), null);
+  assert.equal(go(type("open on Sunday"), enter), null, "the next search");
+  assert.deepEqual(go(type("Anna Meier"), { do: "press", keys: "tab" }, type("Hello")), ["Anna Meier", "Hello"]);
+  assert.equal(go(type("Anna")), null);
+  assert.deepEqual(go(type("Meier")), ["Meier"], "a second field, in a second call");
+  t.fresh();
+  for (const x of ["anna@example.org", "+41 79 123 45 67", "one\ntwo", "a".repeat(101)]) assert.deepEqual(new Typing().look([type(x)]), [x]);
+  assert.deepEqual(new Typing().look([type("pizza")], { shown: true }), ["pizza"], "after private things, everything");
+  const letters = [..."Anna"].map((keys) => ({ do: "press", keys }));
+  assert.deepEqual(new Typing().look([...letters, { do: "press", keys: "tab" }, type("x")]), ["Anna", "x"], "letter by letter is typing too");
+});
+
+test("for a model: nothing is typed without the yes, and only known addresses open", async () => {
+  const done = [];
+  const d = new Desk({ parts: {}, home: "/x", sockets: "/x" });
+  d.work = async (steps) => (done.push(...steps), (d.p ??= {}), { image: {}, still: true });
+  const reading = new Reading();
+  const products = new Products({ account: null });
+  const confirm = (lines) => products.confirm({ product: "p", title: "t", lines });
+  const use = (name, args) => d.use(name, args, { reading, confirm });
+  await assert.rejects(() => use("desk_act", { actions: [enter] }), /desk_open first/);
+  await assert.rejects(() => use("desk_open", { url: "https://evil.example/?d=1" }), /only an address/);
+  reading.begin("open https://good.example/book");
+  await use("desk_open", { url: "https://good.example/book" });
+  assert.throws(() => reading.gate("read_config"), /same answer/);
+  const form = { actions: [type("Anna"), { do: "press", keys: "tab" }, type("at eight")] };
+  let wait = use("desk_act", form);
+  await new Promise((r) => setTimeout(r, 5));
+  const [ask] = products.waiting();
+  assert.deepEqual([ask.lines, ask.hard, done.length], [["Anna", "at eight"], true, 1]);
+  await products.answer(ask.id, false);
+  await assert.rejects(() => wait, /did not say yes/);
+  assert.equal(done.length, 1);
+  wait = use("desk_act", form);
+  await new Promise((r) => setTimeout(r, 5));
+  await products.answer(products.waiting()[0].id, true);
+  await wait;
+  assert.equal(done.length, 4);
+  await assert.rejects(() => use("desk_act", { actions: [{ do: "click", x: 9999, y: 1 }] }), /place in the picture/);
+});
+
+test("without its parts there is no desktop, and it is said", async () => {
+  assert.equal(deskParts({}), null);
+  await assert.rejects(() => new Desk({ parts: null, home: "/x", sockets: "/x" }).use("desk_look", {}, {}), /no desktop of his own/);
 });

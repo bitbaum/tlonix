@@ -105,6 +105,17 @@ export class Products {
     return { waits: `${ask.product}: ${ask.title}`, note: "Nothing is sent yet. The window shows it, and the person says yes there. Say in one sentence what it is; do not say that it is done." };
   }
 
+  /** Something that waits in the middle of an answer: true when the person says yes, in the window. */
+  confirm({ product, title, lines }, ms = 4 * 60_000) {
+    return new Promise((settle) => {
+      const ask = { id: randomBytes(9).toString("hex"), product, title, lines, hard: true, status: "waits", until: this.now() + ms, settle };
+      ask.timer = setTimeout(() => void this.answer(ask.id, false).catch(() => {}), ms - 500);
+      ask.timer.unref?.();
+      this.asks.set(ask.id, ask);
+      this.changed(this.view(ask));
+    });
+  }
+
   view({ id, product, title, lines, hard, status, said }) {
     return { id, product, title, lines, hard, status, ...(said ? { said } : {}) };
   }
@@ -119,6 +130,14 @@ export class Products {
     if (a.until < this.now()) {
       this.asks.delete(id);
       throw new Error("that waited too long; ask for it again");
+    }
+    if (a.settle) {
+      clearTimeout(a.timer);
+      a.status = yes ? "done" : "no";
+      this.asks.delete(id);
+      this.changed({ ...this.view(a), over: true });
+      a.settle(yes);
+      return this.view(a);
     }
     a.status = yes ? "doing" : "no";
     this.changed(this.view(a));

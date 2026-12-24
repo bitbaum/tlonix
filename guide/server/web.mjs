@@ -95,10 +95,16 @@ export class Reading {
     return { results: r.results.map(({ title, url, snippet, published }) => ({ title, url, snippet, ...(published ? { published } : {}) })), ...(partial ? { note: `${partial}; say so if it matters` } : {}) };
   }
 
-  async open(url) {
+  /** An address that may be called, or an error in words. */
+  may(url) {
     const a = key(url);
     if (!a) throw new Error("that is no web address");
     if (!this.known.has(a) && !(this.linked.has(a) && !this.shown)) throw new Error("only an address the person said, or one a search returned, can be opened. Search for it first");
+    return a;
+  }
+
+  async open(url) {
+    const a = this.may(url);
     if (++this.count > PAGES) throw new Error(`${PAGES} pages are enough for one answer; write with what you have`);
     const p = await this.read(a, { maxChars: PAGE, timeoutMs: 12_000 });
     if (!p.ok) return { none: `could not be read: ${p.failure.reason}` };

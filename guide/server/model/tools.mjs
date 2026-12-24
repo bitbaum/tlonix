@@ -120,6 +120,37 @@ export const TOOLS = [
     inputSchema: { type: "object", properties: { title: { type: "string" }, text: { type: "string" }, sources: { type: "array", items: { type: "string" } } }, required: ["title", "text", "sources"], additionalProperties: false },
   },
   {
+    name: "desk_open",
+    description: "Open a page in a browser on a desktop of your own, which the person can watch. For pages that must be used, not only read (choose a date, filter a list, fill in a form); to read, read_page is quicker. Nobody is signed in there. Returns a picture.",
+    inputSchema: { type: "object", properties: { url: { type: "string" } }, required: ["url"], additionalProperties: false },
+  },
+  {
+    name: "desk_act",
+    description: "Mouse and keyboard on your own desktop, in order; returns a new picture. x and y are places in the last picture. More than the words of a search is shown to the person before it is typed: put all fields of a form in one call, so they are asked once. Never type a password, a card number or a code.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        actions: {
+          type: "array",
+          maxItems: 20,
+          items: {
+            type: "object",
+            properties: { do: { type: "string", enum: ["click", "type", "press", "scroll"] }, x: { type: "number" }, y: { type: "number" }, button: { type: "string", enum: ["left", "right", "middle"] }, twice: { type: "boolean" }, text: { type: "string" }, keys: { type: "string", description: "enter, tab, escape, ctrl+a, pagedown" }, by: { type: "number", description: "scroll: pixels, negative is up" } },
+            required: ["do"],
+            additionalProperties: false,
+          },
+        },
+      },
+      required: ["actions"],
+      additionalProperties: false,
+    },
+  },
+  {
+    name: "desk_look",
+    description: "A new picture of your own desktop, for a page that was still loading.",
+    inputSchema: { type: "object", properties: {}, additionalProperties: false },
+  },
+  {
     name: "my_products",
     description: "The person's own accounts, when they signed Virgil in. product = orangecat: their calendar, to-dos, bots and what waits for their yes. product = loki: their software projects, the coding agents working on them, their websites. Lists what can be done there, with the input of each. Call it before use_product, once in a conversation.",
     inputSchema: { type: "object", properties: { product: { type: "string", enum: ["orangecat", "loki"] } }, required: ["product"], additionalProperties: false },
@@ -271,7 +302,7 @@ const flakeOf = (system) => {
   return system.flakeDir;
 };
 
-export async function runTool(name, args, { state, system, catalogue, moods, screen, doing, namesStay, reading, report, products }) {
+export async function runTool(name, args, { state, system, catalogue, moods, screen, doing, namesStay, reading, report, products, desk, ask }) {
   reading?.gate(name);
   switch (name) {
     case "installed_apps":
@@ -282,6 +313,10 @@ export async function runTool(name, args, { state, system, catalogue, moods, scr
       return await products.list(args.product === "loki" ? "loki" : "orangecat");
     case "use_product":
       return await products.use(String(args.name ?? ""), args.input ?? {}, reading);
+    case "desk_open":
+    case "desk_act":
+    case "desk_look":
+      return await desk.use(name, args, { reading, confirm: ask });
     case "read_page":
       return await reading.open(args.url);
     case "write_report": {
