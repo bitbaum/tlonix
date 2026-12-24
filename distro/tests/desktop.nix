@@ -785,22 +785,34 @@
 
       seen = 0
       def look():
-          # The desktops and windows as they are now.
+          # The desktops and windows as they are now. (Asked again when nothing
+          # came: KWin answers late just after the tiles went on or off.)
           global seen
-          seen += 1
-          machine.succeed(f"${asAlice "sh /etc/tlonix-test/desktops.sh {seen}"}")
-          line = machine.succeed(f"journalctl -b --no-pager -o cat | grep -o 'DESKTOPS {seen} .*' | tail -1")
-          print(line)
-          return json.loads(line.split(" ", 2)[2])
+          for _ in range(10):
+              seen += 1
+              machine.succeed(f"${asAlice "sh /etc/tlonix-test/desktops.sh {seen}"}")
+              line = machine.execute(f"journalctl -b --no-pager -o cat | grep -o 'DESKTOPS {seen} .*' | tail -1")[1]
+              if line.strip():
+                  print(line)
+                  return json.loads(line.split(" ", 2)[2])
+          raise AssertionError("KWin did not say where the windows are")
       def window(now, title):
           return next(w for w in now["windows"] if title in w["title"])
+      def opened(title):
+          # The window is there and has the keyboard; then a moment to draw.
+          for _ in range(20):
+              if any(title in w["title"] and w["active"] for w in look()["windows"]):
+                  machine.sleep(2)
+                  return
+              machine.sleep(1)
+          raise AssertionError(f"no window {title} with the keyboard")
       def press(key):
           machine.send_key(key)
           machine.sleep(2)
 
       with subtest("four desktops in one row: a key goes to one, a key sends the window there, on a German and a French keyboard too"):
           machine.succeed("${asAlice "systemd-run --user --collect --unit=sent kitty --title sent-window sleep 900"}")
-          machine.sleep(6)
+          opened("sent-window")
           now = look()
           assert (now["count"], now["rows"], now["here"]) == (4, 1, 1), now
           assert window(now, "sent-window")["active"], now
@@ -840,7 +852,7 @@
           assert pinned["above"] and pinned["on"] == "all" and pinned["at"] == before["at"], pinned
           press("meta_l-ctrl-2")
           machine.succeed("${asAlice "systemd-run --user --collect --unit=other kitty --title other-window sleep 900"}")
-          machine.sleep(6)
+          opened("other-window")
           press("meta_l-alt-t")
           machine.sleep(2)
           now = look()
@@ -850,11 +862,17 @@
           order = [w["title"] for w in now["windows"]]
           assert order.index("other-window") < order.index("sent-window"), order
           press("meta_l-alt-t")
+          pinned = window(look(), "sent-window")
+          assert pinned["above"] and pinned["on"] == "all", pinned
           press("meta_l-ctrl-1")
           machine.succeed("${asAlice "systemctl --user stop other"}")
           machine.sleep(1)
           assert window(look(), "sent-window")["active"]
+          # Let go among the tiles it is one of them, and nothing of it stays when they go.
+          press("meta_l-alt-t")
           press("meta_l-alt-o")
+          assert window(look(), "sent-window")["at"][2] > 1000
+          press("meta_l-alt-t")
           free = window(look(), "sent-window")
           assert not free["above"] and free["on"] == 1, free
 
@@ -885,7 +903,7 @@
 
       with subtest("Ctrl+C copies what is marked, and then stops what runs"):
           machine.succeed("${asAlice "systemd-run --user --collect --unit=words kitty --title words -o font_size=22 sh /etc/tlonix-test/words.sh"}")
-          machine.sleep(6)
+          opened("words")
           at = window(look(), "words")["at"]
           def hand(*steps):
               # Steps for dotool; places are counted from the window's corner.
@@ -910,15 +928,15 @@
               # "Extract Text" stands in the bar under the part drawn around.
               hand((513, 204), "click left")
               machine.wait_until_succeeds("${asAlice "wl-paste -n"} | grep -q 'Four desktops in one row'", timeout=30)
+              # It would stay for three minutes, for its notice, and D-Bus would find it instead of starting it.
+              machine.succeed("pkill -u alice -f '[s]pectacle'")
+              machine.wait_until_fails("pgrep -u alice -f '[s]pectacle'", timeout=30)
           machine.send_key("print")
           machine.sleep(6)
           read_words()
-          machine.send_key("esc")
-          machine.sleep(3)
           machine.succeed("${asAlice "busctl --user call org.kde.Spectacle / org.kde.Spectacle RectangularRegion i 0"}")
           machine.sleep(6)
           read_words()
-          machine.send_key("esc")
           machine.succeed("${asAlice "systemctl --user stop words"}")
           # Meta+Shift+S is the settings' key, and theirs alone.
           machine.succeed("${asAlice "busctl --user call org.kde.kglobalaccel /component/org_kde_spectacle_desktop org.kde.kglobalaccel.Component allShortcutInfos"} | grep -q '\"_launch\".* 1 16777225 1 16777225'")
