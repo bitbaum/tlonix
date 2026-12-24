@@ -238,7 +238,11 @@ def show() -> None:
     table.verticalHeader().setVisible(False)
     table.setEditTriggers(QTableWidget.EditTrigger.NoEditTriggers)
     table.setSelectionMode(QTableWidget.SelectionMode.NoSelection)
+    # The keys whole, whatever they are; a long sentence takes a second line.
+    for column in (0, 1):
+        table.horizontalHeader().setSectionResizeMode(column, QHeaderView.ResizeMode.ResizeToContents)
     table.horizontalHeader().setSectionResizeMode(2, QHeaderView.ResizeMode.Stretch)
+    table.verticalHeader().setSectionResizeMode(QHeaderView.ResizeMode.ResizeToContents)
     for i, (group, key, does) in enumerate(rows):
         table.setItem(i, 0, QTableWidgetItem(group))
         table.setItem(i, 1, QTableWidgetItem(key.replace("+", " + ")))

@@ -907,6 +907,12 @@ in
       grep -q '^Meta+Shift+F .*Arquivos' said
       sheet LANGUAGE=en_GB:de LANG=de_DE.UTF-8
       grep -q '^Meta+Shift+F .*Files' said
+      # And as a window, where the keys are not cut short.
+      for language in en_US de_DE; do
+        LANG=$language.UTF-8 HOME=$PWD XDG_CONFIG_HOME=$PWD/rc QT_QPA_PLATFORM=offscreen \
+          FONTCONFIG_FILE=${pkgs.makeFontsConf { fontDirectories = [ pkgs.inter ]; }} \
+          ${pkgs.python3.withPackages (ps: [ ps.pyqt6 ])}/bin/python3 -B ${./keys-sheet.py} ${plain.tlonix.packages.keys}/libexec/tlonix-keys.py
+      done
       grep -qx 'Name\[de\]=Tasten' ${plain.tlonix.packages.keys}/share/applications/tlonix-keys.desktop
       grep -qx 'Name\[pt_BR\]=Navegador' ${plain.tlonix.packages.keys}/share/kglobalaccel/tlonix-browser-key.desktop
       # The login speaks before anybody has: it has the system's language from
