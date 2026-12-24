@@ -298,6 +298,8 @@ A_BAR = """
 
 def screens_now():
     """The screens in use, {name: "x,y"}: Plasma counts them, only KWin has names for them."""
+    if not os.environ.get("WAYLAND_DISPLAY"):
+        return {}  # from a console or a remote login the tool would crash (see apply)
     r = subprocess.run(["kscreen-doctor", "-j"], capture_output=True, text=True)
     try:
         outputs = json.loads(r.stdout)["outputs"]
@@ -338,11 +340,12 @@ def bar_once():
 
 def new_screens(looks=6):
     """The sky and the bar for a screen that just came. Plasma needs a moment to
-    make its desktop, and a second screen of a dock comes after the first."""
-    for n in range(looks):
-        if n:
-            time.sleep(2)
+    make its desktop, and a second screen of a dock comes after the first. The
+    bar waits that moment too: Plasma may be about to bring back one of its own
+    (a screen it knows, now in another socket), and then there would be two."""
+    for _ in range(looks):
         sky_once(wait=0)
+        time.sleep(2)
         bar_once()
 
 
@@ -468,7 +471,7 @@ def main():
     elif os.path.exists(LEFT) and not a.dry_run:
         print("This desktop left the Tlonix look (tlonix-look --leave); nothing changed. To come back: tlonix-look --join")
         return 0
-    if a.screens:
+    if a.screens and not a.dry_run:
         new_screens()
         return 0
     if (a.latitude is None) != (a.longitude is None):
