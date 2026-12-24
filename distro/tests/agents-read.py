@@ -116,5 +116,7 @@ def main():
 if __name__ == "__main__":
     if sys.argv[1:2] == ["--inside"]:
         inside(sys.argv[3:], sys.argv[2])
+    elif len(sys.argv) < 2:
+        sys.exit(__doc__)
     else:
         main()
