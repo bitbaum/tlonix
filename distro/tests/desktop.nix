@@ -81,6 +81,18 @@
       # A desktop that cannot start, to see the plain one come in its place.
       environment.etc."tlonix-test/broken.conf".text = "[Service]\nExecStartPre=/run/current-system/sw/bin/false\n";
 
+      # What an interactive shell has, said in words a test can read.
+      environment.etc."tlonix-test/shell.sh".text = ''
+        echo "z=$(type -t z)"
+        echo "direnv=$(type -t _direnv_hook)"
+        echo "prompt=$STARSHIP_CONFIG"
+        bind -X
+      '';
+      # The same, in a terminal that can draw, as a window is.
+      environment.etc."tlonix-test/in-terminal.sh".text = ''
+        TERM=xterm-256color script -qec "bash -i /etc/tlonix-test/shell.sh" /dev/null </dev/null 2>/dev/null | tr -d '\r'
+      '';
+
       environment.etc."tlonix-test/windows.sh".text = ''
         cat >"$XDG_RUNTIME_DIR/windows.js" <<JS
         for (const w of workspace.stackingOrder) if (w.normalWindow && !w.minimized && w.resourceClass.length) { // (not the gold line, which KWin counts too)
@@ -173,6 +185,7 @@
         cmd:
         "su - alice -c 'export XDG_RUNTIME_DIR=/run/user/1000; export WAYLAND_DISPLAY=$(systemctl --user show-environment | sed -n s/^WAYLAND_DISPLAY=//p); ${cmd}'";
       # As from a console or over ssh: no display.
+      inTerminal = "sh /etc/tlonix-test/in-terminal.sh";
       asAliceBlind = cmd: "su - alice -c 'XDG_RUNTIME_DIR=/run/user/1000 ${cmd}'";
     in
     ''
@@ -480,8 +493,18 @@
           machine.succeed(f"(sleep 2; echo mouseto {913 / 1280:.4f} {139 / 800:.4f}; sleep 1; echo click left; sleep 1) | dotool >/dev/null 2>&1")
           machine.wait_until_succeeds("grep -qx look /tmp/notice-updates", timeout=20)
 
-      with subtest("what plays is in the bar, and answers the hand there; nothing plays, nothing is there"):
+      with subtest("nothing plays: one sign in the bar, and it starts music for this hour"):
           machine.screenshot("playing-nothing")
+          machine.fail("curl -fsS -m 3 http://127.0.0.1:7727/music.html")
+          machine.succeed("${asAlice "sh /etc/tlonix-test/open-playing.sh"}")
+          machine.wait_until_succeeds("curl -fsS -m 3 http://127.0.0.1:7727/music.html | grep -q Klangy", timeout=120)
+          machine.sleep(5)
+          machine.screenshot("playing-started")
+          machine.succeed("pkill -u alice -f tlonix-music || true")
+          machine.wait_until_fails("curl -fsS -m 3 http://127.0.0.1:7727/music.html", timeout=30)
+          machine.sleep(3)
+
+      with subtest("what plays is in the bar, and answers the hand there"):
           machine.succeed("${asAlice "systemd-run --user --collect --unit=player /etc/tlonix-test/player /tmp/player-heard"}")
           machine.sleep(6)
           machine.screenshot("playing-bar")
@@ -979,6 +1002,17 @@
               print(f"the login part did not go through: {problem}")
               print(machine.succeed("journalctl -b --no-pager | grep -i 'sddm' | tail -40 | cut -c1-260 || true"))
               machine.screenshot("login-did-not-go-through")
+
+      with subtest("a terminal's shell has the history search, z, the prompt and direnv; plain has none"):
+          # A real terminal, as a window has: the test's own line to the
+          # machine cannot draw, and on such a line the shell rightly adds nothing.
+          said = machine.succeed("${asAlice inTerminal}")
+          assert "z=function" in said and "__fzf_history__" in said and "share/tlonix/starship.toml" in said and "direnv=function" in said, said
+          machine.succeed("${asAlice "tlonix shell plain"}")
+          said = machine.succeed("${asAlice inTerminal}")
+          assert "z=function" not in said and "__fzf_history__" not in said and "starship" not in said, said
+          machine.succeed("${asAlice "tlonix shell comfort"}")
+          assert "z=function" in machine.succeed("${asAlice inTerminal}")
 
       with subtest("the desktop starts six times in a row and stays up each time"):
           # What depends on which part answers first goes well once and badly

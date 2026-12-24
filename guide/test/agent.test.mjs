@@ -292,8 +292,10 @@ test("the model's tools: it can read and propose; it cannot approve, switch or r
   assert.ok(!text.text.includes("$6$"));
   const r = await runTool("propose_config_edit", { summary: "Turn on printing for this computer.", files: [{ file: "configuration.nix", edits: [{ old_text: "printing.enable = false", new_text: "printing.enable = true" }] }] }, ctx);
   assert.match(r.note, /approve/);
-  await new Promise((res) => setTimeout(res, 400));
+  // The build goes on after the tool has answered: waited for, not slept
+  // through (a fixed 400 ms was too short on a busy machine, one run in five).
   const [p] = [...sys.proposals.values()];
+  for (let i = 0; i < 100 && ["proposed", "building"].includes(p.status); i++) await new Promise((res) => setTimeout(res, 50));
   assert.equal(p.source, "model");
   assert.equal(p.status, "built", "built, and waiting for the person");
   assert.match(read("configuration.nix"), /printing\.enable = true/);

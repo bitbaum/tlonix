@@ -153,7 +153,10 @@
     { "key": "Meta+V", "is": ["plasmashell", "show-on-mouse-pos"], "does": "Clipboard history", "group": "System", "source": "plasma-workspace klipper/klipper.cpp: Qt::META | Qt::Key_V" },
     { "key": "Meta+.", "is": ["services", "org.kde.plasma.emojier.desktop", "_launch"], "does": "Emoji picker", "group": "System", "source": "kglobalacceld fixture and plasma-desktop emojier: Meta+." },
     { "key": "Meta+Alt+K", "is": ["KDE Keyboard Layout Switcher", "Switch to Next Keyboard Layout"], "does": "Switch keyboard layout", "group": "System", "source": "KDE Keyboard Layout Switcher: Meta+Alt+K" },
-    { "key": "Esc", "does": "Close Virgil's quick window", "group": "Virgil", "source": "guide/shell/guide-shell.py" }
+    { "key": "Esc", "does": "Close Virgil's quick window", "group": "Virgil", "source": "guide/shell/guide-shell.py" },
+    { "key": "Ctrl+R", "does": "Search everything you typed", "group": "In the terminal", "source": "distro/pkgs/shell/shell.bash" },
+    { "key": "Alt+C", "does": "Go to a folder below this one", "group": "In the terminal", "source": "distro/pkgs/shell/shell.bash" },
+    { "key": "Ctrl+T", "does": "Put a file's path on the line", "group": "In the terminal", "source": "distro/pkgs/shell/shell.bash" }
   ],
   "plasmaDefaults": [
     "Meta",
