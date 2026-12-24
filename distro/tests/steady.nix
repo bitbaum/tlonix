@@ -1,7 +1,7 @@
 # The desktop's place in the queue, and the notes that survive the button.
 # No desktop is drawn here: what is tried is the queue itself.
 { module }:
-{ ... }:
+{ lib, ... }:
 {
   name = "tlonix-steady";
   globalTimeout = 15 * 60;
@@ -16,6 +16,9 @@
       linger = true;
       extraGroups = [ "wheel" ];
     };
+    # NixOS's test machines stop on purpose when memory runs out; a computer
+    # does not, and what a computer does is what is tried here.
+    boot.kernel.sysctl."vm.panic_on_oom" = lib.mkForce 0;
     systemd.services.tlonix-steady.environment.TLONIX_STEADY_EVERY = "2";
     virtualisation = {
       cores = 2;
@@ -34,6 +37,23 @@
 
     with subtest("nothing noticed on a quiet computer"):
         assert "Nothing noticed" in alice("tlonix-steady report")
+
+    # Alone, before the processor is taken: a program with no processor time
+    # would never come to fill the memory.
+    with subtest("out of memory: the program that takes it is closed, the desktop is not"):
+        alice("systemd-run --user --slice=session.slice --unit=window sleep infinity")
+        alice("systemd-run --user --slice=app.slice --unit=small sleep infinity")
+        alice("systemd-run --user --slice=app.slice --unit=eater tail /dev/zero")
+        for _ in range(60):
+            state = machine.execute("su - alice -c 'XDG_RUNTIME_DIR=/run/user/1000 systemctl --user is-active eater'")[1].strip()
+            print("eater", state, machine.succeed("awk '/MemAvailable|SwapFree/ {print $2}' /proc/meminfo").split())
+            if state != "active":
+                break
+            machine.sleep(1)
+        assert state != "active", state
+        print(machine.succeed("journalctl -b --no-pager | grep -iE 'oom' | tail -8"))
+        alice("systemctl --user is-active window")
+        alice("systemctl --user is-active small")
 
     with subtest("the desktop goes first, however many programs want the processor"):
         spin = "sh -c \"while :; do :; done\""
@@ -55,12 +75,6 @@
     with subtest("memory is kept for the desktop"):
         for path in (f"{slices}/session.slice", slices, "/sys/fs/cgroup/user.slice"):
             assert machine.succeed(f"cat {path}/memory.low").strip() == str(512 * 2**20), path
-
-    with subtest("out of memory: the program that takes it is closed, the desktop is not"):
-        alice("systemd-run --user --slice=app.slice --unit=eater tail /dev/zero")
-        machine.wait_until_fails("su - alice -c 'XDG_RUNTIME_DIR=/run/user/1000 systemctl --user is-active eater'", timeout=120)
-        alice("systemctl --user is-active desk0")
-        alice("systemctl --user is-active desk1")
 
     with subtest("a computer that stopped completely restarts by itself"):
         assert "2min" in machine.succeed("systemctl show -p RuntimeWatchdogUSec")
