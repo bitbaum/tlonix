@@ -365,6 +365,7 @@ Usage: tlonix ports [--all] [--json]
 What your own programs answer on: the port, the program, the folder it was
 started in, since when, and whether other computers on the network could ask
 it. Ports the system picked by itself are left out; --all shows them too.
+Nothing is changed by looking.
 
 stop asks the program on that port to end, after your yes. It is never forced.
 HELP
