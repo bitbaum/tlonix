@@ -9,7 +9,7 @@ const block = guide.slice(
   guide.indexOf("function notStarting"),
   guide.indexOf("function stepCard"),
 );
-const said = [...block.matchAll(/t\("((?:[^"\\]|\\.)*)"\)/g)].map((m) => m[1]);
+const said = [...block.matchAll(/t\("((?:[^"\\]|\\.)*)"\)/g)].map((m) => m[1] ?? "");
 
 describe("the install guide", () => {
   it("speaks of BitLocker before Secure Boot is changed, and of switching it on again", () => {
