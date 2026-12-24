@@ -8,6 +8,15 @@
   <updated>2026-12-24T09:00:00Z</updated>
   <author><name>Tlonix</name><uri>https://tlonix.com/</uri></author>
   <entry>
+    <title>Tlonix says what works on your computer</title>
+    <link rel="alternate" type="text/html" href="https://tlonix.com/log.html#knows-this-computer"/>
+    <id>https://tlonix.com/log.html#knows-this-computer</id>
+    <published>2026-12-24T12:00:00Z</published>
+    <updated>2026-12-24T12:00:00Z</updated>
+    <content type="html">&lt;p&gt;&lt;code&gt;tlonix doctor&lt;/code&gt; says which parts of this computer Linux recognised. &lt;code&gt;tlonix doctor --report&lt;/code&gt; writes that into a text file you can read and share, without serial numbers, network addresses or names. It sends nothing. Firmware updates are there for whoever asks for them, and off before that.&lt;/p&gt;
+        &lt;p&gt;Images made from now on have two more lines in the menu of the USB stick: the newest Linux, for a very new computer, and plain graphics, for a screen that stays black. Before the disk is chosen, the installer says that only erasing a whole disk has been tried, and it warns when it sees a disk locked with BitLocker. Nobody has tried the plain graphics on a real computer yet.&lt;/p&gt;</content>
+  </entry>
+  <entry>
     <title>Every project gets its own tools, and coding helpers know this computer</title>
     <link rel="alternate" type="text/html" href="https://tlonix.com/log.html#projects-and-helpers"/>
     <id>https://tlonix.com/log.html#projects-and-helpers</id>
