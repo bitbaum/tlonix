@@ -1,6 +1,8 @@
 {
   "about": "Commands people type first, and the nixpkgs package each is in. The shell's answer to a command that is not here (shell.bash) reads this; the check `shell` proves that every package exists and names the closed ones.",
   "commands": {
+    "agy": "antigravity-cli",
+    "aider": "aider-chat",
     "bat": "bat",
     "btop": "btop",
     "bun": "bun",
@@ -11,14 +13,17 @@
     "cmake": "cmake",
     "code": "vscode",
     "codex": "codex",
+    "copilot": "github-copilot-cli",
     "deno": "deno",
     "dig": "dig",
     "eza": "eza",
     "ffmpeg": "ffmpeg",
     "g++": "gcc",
     "gcc": "gcc",
+    "gemini": "gemini-cli",
     "gh": "gh",
     "go": "go",
+    "goose": "goose-cli",
     "htop": "htop",
     "hx": "helix",
     "java": "jdk",
@@ -42,6 +47,7 @@
     "psql": "postgresql",
     "python": "python3",
     "python3": "python3",
+    "qwen": "qwen-code",
     "ruby": "ruby",
     "rustc": "rustc",
     "rustup": "rustup",
@@ -55,5 +61,5 @@
     "zig": "zig",
     "zip": "zip"
   },
-  "closed": ["claude-code", "vscode"]
+  "closed": ["antigravity-cli", "claude-code", "github-copilot-cli", "vscode"]
 }
