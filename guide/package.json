@@ -20,7 +20,7 @@
     "dbus-next": "^0.10.2"
   },
   "devDependencies": {
-    "@bitbaum/chatkit": "^0.54.0",
+    "@bitbaum/chatkit": "^0.56.0",
     "@types/node": "^24.19.5",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
@@ -39,6 +39,7 @@
     "shared",
     "shell",
     "speech.json",
+    "models.json",
     "dist"
   ]
 }

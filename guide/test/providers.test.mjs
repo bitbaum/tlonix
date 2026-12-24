@@ -65,6 +65,20 @@ test("Ollama: streams, calls the catalogue's tools, and is answered with their r
   assert.equal(seen[0].keep_alive, -1, "on mains power the model stays loaded");
 });
 
+test("Ollama: music that plays, or an app that opens, is the answer: no second round", async () => {
+  let asked = 0;
+  const { srv, url } = await serve((req, res) => {
+    asked++;
+    res.end(JSON.stringify({ message: { role: "assistant", content: "", tool_calls: [{ function: { name: "play_music", arguments: { action: "play", what: "piano" } } }] }, done: true }) + "\n");
+  });
+  const make = (result) => new Ollama({ url, model: "small:4b", systemPrompt: "S", mains: async () => true, runTool: async () => result });
+  const r = await make({ playing: "X", said: "Playing X, live radio." }).ask("some piano", () => {});
+  assert.deepEqual([r.ok, r.text, asked], [true, "Playing X, live radio.", 1]);
+  await make({ none: "no station found" }).ask("some piano", () => {});
+  assert.ok(asked > 2, "nothing played: it goes on");
+  srv.close();
+});
+
 test("Ollama: a line that changed nothing is asked once more, for the change", async () => {
   const { srv, url } = await serve((req, res, body) => {
     const last = body.messages.at(-1);
