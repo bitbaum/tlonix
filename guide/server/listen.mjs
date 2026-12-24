@@ -38,7 +38,7 @@ const record = () => spawn("pw-record", ["--raw", "--rate", String(RATE), "--cha
  * real sample on; ended() once, when the take closed by itself.
  */
 export class Recording {
-  constructor({ level = () => {}, ended = () => {}, start = record, now = Date.now, longest = LONGEST }) {
+  constructor({ level = () => {}, ended = () => {}, start = record, now = Date.now, longest = LONGEST, patience = 0 }) {
     Object.assign(this, { now, onEnd: ended, chunks: [], tapped: false, open: true, loudest: 0, part: Buffer.alloc(0), pause: PAUSE_START });
     this.p = start();
     this.gone = new Promise((resolve) => {
@@ -60,6 +60,16 @@ export class Recording {
       if (this.tapped && finishedSpeaking(this.pause, DONE_AFTER_MS)) this.end();
     });
     this.timer = setTimeout(() => this.end(), longest);
+    // In a conversation: closed again when nobody begins to speak.
+    if (patience) this.wait(patience);
+  }
+  wait(ms) {
+    clearTimeout(this.waiting);
+    this.waiting = setTimeout(() => !this.spoke && this.end(), ms);
+  }
+  /** Whether somebody has begun to speak, by the same rule that hears them stop. */
+  get spoke() {
+    return finishedSpeaking(this.pause, 0);
   }
   end() {
     if (!this.open) return;
@@ -69,6 +79,7 @@ export class Recording {
   close() {
     this.open = false;
     clearTimeout(this.timer);
+    clearTimeout(this.waiting);
     this.p.kill("SIGTERM");
   }
   /** What was recorded up to now. */

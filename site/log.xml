@@ -5,8 +5,20 @@
   <link rel="alternate" type="text/html" href="https://tlonix.com/log.html"/>
   <link rel="self" type="application/atom+xml" href="https://tlonix.com/log.xml"/>
   <id>https://tlonix.com/log.html</id>
-  <updated>2026-12-24T11:00:00Z</updated>
+  <updated>2026-12-24T14:00:00Z</updated>
   <author><name>Tlonix</name><uri>https://tlonix.com/</uri></author>
+  <entry>
+    <title>A conversation, without a window</title>
+    <link rel="alternate" type="text/html" href="https://tlonix.com/log.html#conversation"/>
+    <id>https://tlonix.com/log.html#conversation</id>
+    <published>2026-12-24T14:00:00Z</published>
+    <updated>2026-12-24T14:00:00Z</updated>
+    <content type="html">&lt;p&gt;Tap Meta+Alt+Space and talk with Virgil. He answers on the screen in large letters and listens again, so you can go on: “Which video editor suits a beginner?”, “Get that one”, “And make the evening a bit cosier.” Say “that is all” or press the keys again, and it is over. Holding the keys still means one wish.&lt;/p&gt;
+        &lt;p&gt;For questions he needs an AI model: one on your computer, a company online with your key, or Claude Code if you have it. Without one he still does the plain things. Choices of apps, and changes that need your yes, open his window. The conversation is kept there with your others, on this computer.&lt;/p&gt;
+        &lt;p&gt;The microphone is open only while his star stands on the screen. It closes by itself when nobody speaks for half a minute, or when three things in a row were not meant for him. While it is open, he hears everyone in the room, and with a company online the words go there.&lt;/p&gt;
+        &lt;p&gt;He can also remove programs that were installed through him: say “remove Kdenlive” or press Remove in Apps. As with installing, nothing happens before your yes, and your files stay.&lt;/p&gt;
+        &lt;p&gt;This was tried with real keys and with one real AI model, but with a stand-in for the voice. Nobody uses it daily yet.&lt;/p&gt;</content>
+  </entry>
   <entry>
     <title>It happens while you are still speaking</title>
     <link rel="alternate" type="text/html" href="https://tlonix.com/log.html#while-you-speak"/>

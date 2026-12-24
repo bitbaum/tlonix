@@ -16,6 +16,8 @@ import { frontWindow, windowHand } from "./kwin.mjs";
 import { findToOpen, launch, menuApps } from "./open.mjs";
 import { openHand, radioHand, soundHand } from "./programs.mjs";
 import { Reader } from "./reader.mjs";
+import { webApp } from "./apps.mjs";
+import { addedWebApps, addWebApp, removeWebApp } from "./webapps.mjs";
 
 const kwinKey = (name) => call("org.kde.kglobalaccel", "/component/kwin", "org.kde.kglobalaccel.Component", "invokeShortcut", "s", [name]);
 
@@ -29,6 +31,19 @@ function sessionHand() {
     overview: () => kwinKey("Overview"),
   };
   return { lane: () => "session", see: async () => null, now: async () => null, go: (p) => DO[p.do.to]() };
+}
+
+/** A web app in the menu, or not. */
+function webHand() {
+  const put = (id, there) => (there ? addWebApp(id) : removeWebApp(id));
+  return {
+    lane: () => "programs",
+    see: async () => null,
+    now: async (p) => (await addedWebApps()).includes(p.do.id),
+    aim: (p) => p.do.to,
+    go: (p) => put(p.do.id, p.do.to),
+    back: (p) => put(p.do.id, p.from),
+  };
 }
 
 /** A length of time as one says it: "1 hour 20 minutes". */
@@ -53,7 +68,7 @@ export class Takes {
     this.known = [];
     this.gone = new Set(); // kept changes from elsewhere that were taken back already
     this.record = new Acts({
-      hands: hands ?? { set: settingHand(state), window: windowHand(), timer: clockHand("timer"), alarm: clockHand("alarm"), open: openHand(), sound: soundHand(run), music: radioHand(radio), session: sessionHand() },
+      hands: hands ?? { set: settingHand(state), window: windowHand(), timer: clockHand("timer"), alarm: clockHand("alarm"), open: openHand(), sound: soundHand(run), music: radioHand(radio), session: sessionHand(), web: webHand() },
       store: fileStore(join(dir, "acts.jsonl")),
       log,
     });
@@ -92,6 +107,13 @@ export class Takes {
     return act;
   }
 
+  /** Takes a web app out of the menu, so that "undo" brings it back. */
+  async removeWeb(id) {
+    const act = await this.record.do({ by: "model", parts: [{ hand: "web", do: { id, name: webApp(id)?.name ?? id, to: false } }] });
+    if (act.parts[0].state === "failed") throw new Error(act.parts[0].error);
+    return { removed: id, sentence: this.says(act.parts[0]) };
+  }
+
   /** Settings go into the history the window shows, with the values to go back to. */
   async write(act, now) {
     const parts = act.parts.filter((p) => p.hand === "set" && p.state === now && this.catalogue.byId.get(p.do.id)?.keep !== false);
@@ -119,7 +141,7 @@ export class Takes {
     if (other && (!act || other.at > act.at)) {
       await state.undoKept(other.commit);
       this.gone.add(other.commit);
-      return { text: `Back as it was before: ${other.text}.` };
+      return { text: `Taken back: ${other.text}.` };
     }
     const r = await record.undo();
     if (r.act) await this.write(r.act, "back");
@@ -149,6 +171,8 @@ export class Takes {
         return d.to === "off" ? "The sound is off." : "The sound is on.";
       case "music":
         return p.now ? `Playing ${p.now}, live radio.` : "Stopped.";
+      case "web":
+        return d.to ? `${d.name} is in your apps now.` : `${d.name} is gone from your apps.`;
     }
   }
 
@@ -156,7 +180,7 @@ export class Takes {
   names(p) {
     const d = p.do;
     if (p.hand === "set") return this.catalogue.byId.get(d.id).name;
-    return { timer: () => `the timer for ${lasting(d.seconds)}`, alarm: () => `the alarm at ${d.at}`, window: () => "the window", open: () => d.name, sound: () => "the sound", music: () => "the music", session: () => "that" }[p.hand]();
+    return { timer: () => `the timer for ${lasting(d.seconds)}`, alarm: () => `the alarm at ${d.at}`, window: () => "the window", open: () => d.name, sound: () => "the sound", music: () => "the music", web: () => (d.to ? `adding ${d.name}` : `removing ${d.name}`), session: () => "that" }[p.hand]();
   }
 
   done(act) {
@@ -263,6 +287,7 @@ export class Takes {
       changed: sets.map((p) => p.do.id),
       undo: acts.some((a) => a.parts.some((p) => p.state === "done" && p.back === "now")),
       tried: tries.length > 0,
+      ...(acts.some((a) => a.parts.some((p) => p.hand === "session" && ["lock", "sleep"].includes(p.do.to) && p.state !== "failed")) ? { away: true } : {}),
       ...(r.page ? { page: r.page } : {}),
       ...(r.get ? { get: r.get } : {}),
       ...(r.print ? { print: true } : {}),

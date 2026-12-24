@@ -3,6 +3,7 @@
 // any package from nixpkgs safely without shell injection.
 
 import { readFileSync } from "node:fs";
+import { normalise } from "../shared/match.mjs";
 
 export const NIXPKGS_ATTR_RE = /^[a-zA-Z0-9][a-zA-Z0-9._+-]{0,63}$/;
 
@@ -40,6 +41,18 @@ export function resolveAppAttr(input) {
   const trimmed = input.trim();
   const hit = BY_ALIAS.get(trimmed.toLowerCase());
   return hit || trimmed;
+}
+
+const REMOVE = /^(?:please |bitte |virgil,? )*(?:(?:can|could) you (?:please )?)?(?:(?:remove|uninstall|delete|get rid of|entferne|deinstalliere|losche|supprime|desinstalle|enleve|elimina|desinstala|quita|remova|remove|desinstale|apague) (.+?)|(.+?) (?:entfernen|deinstallieren|loschen))(?: again| wieder)?(?: please| bitte)?$/;
+/** "Remove Kdenlive", in five languages: which of these installed packages is meant, or null. */
+export function removeWish(text, installed) {
+  const t = normalise(text).replace(/[.\s]+$/, "");
+  const m = REMOVE.exec(t);
+  const name = (m?.[1] ?? m?.[2])?.replace(/^(?:the |das |den |die |le |la |el |o |a )?(?:app |program |programm |programme |programa )?/, "");
+  if (!name) return null;
+  const called = (attr) => [attr, attr.split(".").at(-1), CURATED_APPS.find((a) => a.attr === attr)?.name ?? attr].map((n) => normalise(n));
+  const hits = installed.filter((attr) => called(attr).includes(name));
+  return hits.length === 1 ? hits[0] : null;
 }
 
 /** What the window calls each shelf, in the order it shows them. */

@@ -63,3 +63,33 @@ test("while another program records nothing is touched; our own take and a meter
   await s.make().down();
   assert.equal(s.vol[1], 0.25);
 });
+
+test("the next song of a program that is down: not lower still, and all of it back", async (t) => {
+  const song = (id) => node(id, "Output", { "application.name": "Player" });
+  const s = await stand(t, [song(1)]);
+  const h = s.make();
+  await h.down();
+  // It ends; the next begins at the volume that was remembered for the program.
+  s.nodes = [song(2)];
+  s.vol[2] = 0.25;
+  await h.down();
+  assert.equal(s.vol[2], 0.25);
+  s.nodes = [song(3)];
+  s.vol[3] = 0.25;
+  await h.up();
+  assert.equal(s.vol[3], 1);
+});
+
+test("a program silent when the talk ends comes back with its own volume later", async (t) => {
+  const song = (id) => node(id, "Output", { "application.name": "Player" });
+  const s = await stand(t, [song(1)]);
+  const h = s.make();
+  h.later = 5;
+  await h.down();
+  s.nodes = [];
+  await h.up();
+  s.nodes = [song(2)];
+  s.vol[2] = 0.25;
+  await new Promise((r) => setTimeout(r, 40));
+  assert.equal(s.vol[2], 1);
+});

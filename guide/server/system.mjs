@@ -97,6 +97,31 @@ export const STAGED_SWITCH = [
   'exec "$system/bin/switch-to-configuration" switch',
 ].join("\n");
 
+const isMap = (x) => x !== null && typeof x === "object" && !Array.isArray(x);
+/** `now` with the step from `before` to `after` taken out of it, and all else left as it is. */
+function back(now, before, after) {
+  if (JSON.stringify(before) === JSON.stringify(after)) return now;
+  if (isMap(now) && isMap(before) && isMap(after)) {
+    const out = { ...now };
+    for (const k of new Set([...Object.keys(before), ...Object.keys(after)])) {
+      const v = back(now[k], before[k], after[k]);
+      if (v === undefined) delete out[k];
+      else out[k] = v;
+    }
+    return out;
+  }
+  if ([now, before, after].every(Array.isArray)) return [...now.filter((x) => before.includes(x) || !after.includes(x)), ...before.filter((x) => !after.includes(x) && !now.includes(x))];
+  return before;
+}
+/** The same for the text of a JSON file. Anything else goes back whole. */
+export function without(now, before, after) {
+  try {
+    return JSON.stringify(back(JSON.parse(now), JSON.parse(before), JSON.parse(after)), null, 2) + "\n";
+  } catch {
+    return before;
+  }
+}
+
 export class SystemChanges {
   /**
    * systemFile: the JSON file in the flake that Tlonix's NixOS module reads
@@ -166,6 +191,7 @@ export class SystemChanges {
     if (!this.flakeDir || !this.host) throw new Error("no flake is configured for system changes");
     let edit;
     if (kind === "install") edit = await this.proposeInstall(value);
+    else if (kind === "remove") edit = await this.proposeRemove(value);
     else if (kind === "timezone") edit = await this.proposeZone(value);
     else if (kind === "localModel") edit = await this.proposeLocalModel();
     else if (kind === "language") edit = await this.proposeLanguage(value);
@@ -215,6 +241,34 @@ export class SystemChanges {
     if (sys) return { value: attr, sentence, lines, commitMessage: `Install ${attr}`, path: sys.file, before: sys.text, after: JSON.stringify(next, null, 2) + "\n" };
     const path = this.state.settingsFile;
     return { value: attr, sentence, lines, commitMessage: `Install ${attr}`, path, before: await readOr(path, null), after: this.state.serialise(next) };
+  }
+
+  /** Only what was installed through Virgil: the rest belongs to the system or to its owner's own files. */
+  async proposeRemove(value) {
+    const sys = await this.systemSettings();
+    const current = sys ? sys.data : await this.state.readSettings();
+    const said = String(value ?? "").trim();
+    const named = CURATED_APPS.find((a) => a.name.toLowerCase() === said.toLowerCase())?.attr ?? resolveAppAttr(said);
+    const has = current.packages.filter((x) => x === named || x.split(".").at(-1).toLowerCase() === String(named).toLowerCase());
+    if (has.length !== 1) throw new Error(has.length ? `"${said}" could be ${has.join(" or ")}; say which` : `"${said}" was not installed through Virgil. Installed through him: ${current.packages.join(", ") || "nothing"}`);
+    const [attr] = has;
+    const known = CURATED_APPS.find((a) => a.attr === attr);
+    const packages = current.packages.filter((x) => x !== attr);
+    const next = { ...current, packages };
+    // The licence that was accepted for it goes with it, unless another one needs it.
+    const lets = known?.closed || [attr, (await this.describePackage(attr).catch(() => null))?.name];
+    const needed = new Set(packages.flatMap((x) => CURATED_APPS.find((a) => a.attr === x)?.closed || [x]));
+    const gone = (current.unfree || []).filter((x) => lets.includes(x) && !needed.has(x));
+    if (gone.length) next.unfree = current.unfree.filter((x) => !gone.includes(x));
+    const edit = {
+      value: attr,
+      sentence: `Remove ${known?.name || attr}. The files you made with it stay, and so do its own settings.`,
+      lines: [`-   "packages": "${attr}"`, ...gone.map((x) => `-   "unfree": "${x}"`)].join("\n"),
+      commitMessage: `Remove ${attr}`,
+    };
+    if (sys) return { ...edit, path: sys.file, before: sys.text, after: JSON.stringify(next, null, 2) + "\n" };
+    const path = this.state.settingsFile;
+    return { ...edit, path, before: await readOr(path, null), after: this.state.serialise(next) };
   }
 
   async proposeZone(value) {
@@ -517,6 +571,15 @@ export class SystemChanges {
       .slice(0, 12);
   }
 
+  /** The settings file as it is without the changes that still wait for a yes. */
+  approved(text) {
+    for (const p of [...this.proposals.values()].reverse()) {
+      if (!p.inPlace || !["building", "built", "switching"].includes(p.status)) continue;
+      for (const f of p.files) if (f.path === this.state.settingsFile && f.before !== null) text = text === f.after ? f.before : without(text, f.before, f.after);
+    }
+    return text;
+  }
+
   lockSum() {
     return readOr(join(this.flakeDir, "flake.lock"), "").then(sha256);
   }
@@ -528,7 +591,11 @@ export class SystemChanges {
         if (f.before === null) {
           await exec("git", ["-C", this.flakeDir, "rm", "-q", "--cached", "--force", "--", f.rel]).catch(() => {});
           await rm(f.path, { force: true });
-        } else await writeFile(f.path, f.before);
+        } else {
+          // Kept meanwhile by other changes: only this one is taken out.
+          const now = await readOr(f.path, null);
+          await writeFile(f.path, now === null || now === f.after ? f.before : without(now, f.before, f.after));
+        }
       }
     }
     if (p.stage) await rm(p.stage, { recursive: true, force: true });

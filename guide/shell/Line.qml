@@ -35,7 +35,7 @@ QtObject {
 
     property var picture: Window {
         id: pic
-        height: 340 * line.grown
+        height: 560 * line.grown // three lines of what was said, seven of the answer
         color: "transparent"
         visible: line.show || all.opacity > 0
         flags: Qt.FramelessWindowHint | Qt.WindowTransparentForInput
@@ -136,7 +136,7 @@ QtObject {
                     text: line.note
                     textFormat: Text.PlainText
                     wrapMode: Text.Wrap
-                    maximumLineCount: 2
+                    maximumLineCount: 7
                     elide: Text.ElideRight
                     color: line.quiet
                     font { family: "Cormorant"; weight: Font.Medium; italic: true; pixelSize: 24 * line.grown }
