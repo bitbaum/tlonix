@@ -94,9 +94,11 @@ in
         touch.screenshot("touch-ready")
 
     # Whoever logs out leaves nothing behind: systemd finds an order in which to
-    # stop everything, with no part of ours in a circle.
+    # stop everything, with no part of ours in a circle. (Plasma's crash reporter
+    # has one of its own.) Asked for as the start menu does it: a session that is
+    # ended by force looks like a crash to the login, which then does not return.
     with subtest("logging out stops the desktop in order"):
-        touch.succeed("loginctl terminate-user alice")
+        touch.succeed("su - alice -c 'XDG_RUNTIME_DIR=/run/user/1000 busctl --user call org.kde.Shutdown /Shutdown org.kde.Shutdown logout'")
         touch.wait_until_fails("pgrep -u alice plasmashell", timeout=120)
         touch.wait_until_succeeds("pgrep -f '[s]ddm-greeter'", timeout=180)
         touch.fail("journalctl -b --no-pager | grep 'ordering cycle' | grep tlonix")
