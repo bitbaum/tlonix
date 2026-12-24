@@ -20,6 +20,8 @@ Item {
     property real time: 0
     // true: hold still (reduced motion, or a computer that cannot keep pace): at most one, not moving.
     property bool still: false
+    // How much larger than usual the name is written, for somebody who reads larger letters.
+    property real letters: 1
     // true: every choice comes from `seed`, so a picture of one moment can be made twice.
     property bool fixed: false
     property int seed: 0
@@ -226,7 +228,7 @@ Item {
                 anchors.top: parent.bottom
                 text: lane.v ? lane.v.name : ""
                 color: "#d6def5"
-                font.pixelSize: 12
+                font.pixelSize: Math.round(12 * mols.letters)
                 font.italic: true
                 font.letterSpacing: 1.2
                 opacity: lane.hot ? 0.85 : 0

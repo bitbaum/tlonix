@@ -186,6 +186,10 @@ rm -f "$work/log"
 expect "virgil" 0 "" -- "$tlonix" virgil
 if grep -qx "tlonix-guide open" "$work/log" 2>/dev/null; then pass "virgil runs tlonix-guide open"; else fail "virgil ran: $(cat "$work/log" 2>/dev/null)"; fi
 
+rm -f "$work/log"
+expect "virgil with words" 0 "" -- "$tlonix" virgil install ripgrep
+if grep -qx "tlonix-guide ask install ripgrep" "$work/log" 2>/dev/null; then pass "virgil passes the words on"; else fail "virgil ran: $(cat "$work/log" 2>/dev/null)"; fi
+
 # code: the person's coding helper, in the folder they are in.
 expect "code --help" 0 "Usage: tlonix code" -- "$tlonix" code --help
 expect "code: none installed says how to get one" 1 "no coding helper is installed" -- "$tlonix" code

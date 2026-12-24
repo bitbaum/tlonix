@@ -38,6 +38,10 @@
 #       and their password; the desktop, the keyboard, restart and shut down
 #       at the lower right. It shares its pieces (./shared) with the locked
 #       screen, so the two are one shape.
+#
+# All of it speaks the person's language: ./shared/words.json has every sentence
+# in German, Spanish, French and Brazilian Portuguese, and words.py puts into
+# each folder the ones it says. A sentence that is missing there stops the build.
 {
   lib,
   runCommand,
@@ -83,12 +87,15 @@ runCommand "tlonix-desktop-${sky.version}"
     };
   }
   ''
+    words() { python3 ${(import ./shared/words.nix { inherit lib; }).tool}/words.py "$@"; }
+
     laf=$out/share/plasma/look-and-feel/com.tlonix.desktop
     mkdir -p $laf
     cp -r ${./look-and-feel}/. $laf/
     chmod -R u+w $laf
     # The first desktop is laid out the same whichever shell asks for it.
     cp $laf/contents/layouts/com.tlonix.shell-layout.js $laf/contents/layouts/org.kde.plasma.desktop-layout.js
+    words entries $laf/metadata.json
     mkdir -p $laf/contents/splash/images
     rsvg-convert -w 512 -h 512 $emblem -o $laf/contents/splash/images/emblem.png
 
@@ -107,6 +114,7 @@ runCommand "tlonix-desktop-${sky.version}"
     cp ${./lockscreen/LockScreen.qml} $shell/contents/lockscreen/LockScreen.qml
     cp ${./lockscreen/config.xml} $shell/contents/lockscreen/config.xml
     cp ${./shared}/*.qml $shell/contents/lockscreen/
+    words qml $shell/contents/lockscreen
     cp ${./updates}/*.js $shell/contents/updates/
     grep -q 'Face {' $shell/contents/lockscreen/LockScreen.qml
     test -z "$(find $shell -type l)"
@@ -123,22 +131,27 @@ runCommand "tlonix-desktop-${sky.version}"
     test -z "$(find $rescue -type l)"
     ! grep -q 'addWidget("com\.tlonix' $laf/contents/layouts/com.tlonix.rescue-layout.js
 
-    # The launcher and the notices, each with the pieces they share with the
+    # The launcher, the notices and what plays, each with the pieces they share with the
     # locked screen beside them (Plasma lets a widget read only its own folder).
     mkdir -p $out/share/plasma/plasmoids
     cp -r ${./plasmoids}/. $out/share/plasma/plasmoids/
     chmod -R u+w $out/share/plasma/plasmoids
-    cp ${./shared/Brand.qml} $out/share/plasma/plasmoids/com.tlonix.launcher/contents/ui/Brand.qml
+    for widget in launcher notices playing; do
+      for piece in Brand Moon Quiet; do
+        cp ${./shared}/$piece.qml $out/share/plasma/plasmoids/com.tlonix.$widget/contents/ui/$piece.qml
+      done
+    done
     # What Virgil can get by name, for the launcher (shop.js).
     python3 ${./plasmoids/make-shop.py} ${../../../guide/apps.json} $out/share/plasma/plasmoids/com.tlonix.launcher/contents/ui/shop.js
     rm $out/share/plasma/plasmoids/make-shop.py
-    cp ${./shared/Brand.qml} $out/share/plasma/plasmoids/com.tlonix.notices/contents/ui/Brand.qml
-    cp ${./shared/Moon.qml} $out/share/plasma/plasmoids/com.tlonix.notices/contents/ui/Moon.qml
-    cp ${./shared/Brand.qml} $out/share/plasma/plasmoids/com.tlonix.playing/contents/ui/Brand.qml
-    cp ${./shared/Moon.qml} $out/share/plasma/plasmoids/com.tlonix.playing/contents/ui/Moon.qml
+    for widget in launcher notices playing; do
+      words qml $out/share/plasma/plasmoids/com.tlonix.$widget/contents/ui
+      words entries $out/share/plasma/plasmoids/com.tlonix.$widget/metadata.json
+    done
 
     clock=$out/share/plasma/plasmoids/com.tlonix.clock/contents
     cp ${./shared/Brand.qml} $clock/ui/Brand.qml
+    words entries $clock/../metadata.json
     cp $skyContents/ui/zones.js $clock/ui/zones.js
     substituteInPlace $clock/config/main.xml --subst-var-by weather ${lib.boolToString defaultWeather}
     substituteInPlace $clock/ui/shared/Shared.qml \
@@ -151,11 +164,14 @@ runCommand "tlonix-desktop-${sky.version}"
     mkdir -p $osd
     cp ${./osd}/* $osd/
     for piece in Brand Moon Level; do cp ${./shared}/$piece.qml $osd/$piece.qml; done
+    words qml $osd
 
     # The style: its surfaces are made from Brand.qml, its colours are Tlonix Night's.
     style=$out/share/plasma/desktoptheme/com.tlonix.glass
     mkdir -p $style
     cp ${./theme/metadata.json} $style/metadata.json
+    chmod u+w $style/metadata.json
+    words entries $style/metadata.json
     cp ${./theme/plasmarc} $style/plasmarc
     cp ${look}/share/color-schemes/TlonixNight.colors $style/colors
     python3 ${./theme/make-theme.py} ${./shared/Brand.qml} $style
@@ -196,8 +212,11 @@ runCommand "tlonix-desktop-${sky.version}"
     mkdir -p $login
     # (A single file from here arrives under a name with a hash before it.)
     cp ${./login/metadata.desktop} $login/metadata.desktop
+    chmod u+w $login/metadata.desktop
+    words entries $login/metadata.desktop
     cp ${./login/Main.qml} $login/Main.qml
     cp ${./shared}/*.qml $login/
+    words qml $login
     substitute ${./login/Background.qml} $login/Background.qml \
       --subst-var-by given ${if location == null then "false" else "true"} \
       --subst-var-by latitude ${if location == null then "0" else toString location.latitude} \

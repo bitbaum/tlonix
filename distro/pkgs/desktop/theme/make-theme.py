@@ -85,8 +85,33 @@ def surface(path, r, margins, opacity, thick=None):
 
 # Plasma asks for "solid" where nothing can shine through or a window lies
 # against the panel, "translucent" where the picture is behind it.
+# What opens (the launcher, the notices, the player) is read, and by day the
+# picture behind it is bright: it lets less through than the panel does.
+READ = 0.90
+
+
+def light(rgb):
+    """How bright a colour is (WCAG's relative luminance)."""
+    r, g, b = (v / 12.92 if v <= 0.04045 else ((v + 0.055) / 1.055) ** 2.4 for v in rgb)
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b
+
+
+def parts(hexed):
+    return [int(hexed[i:i + 2], 16) / 255 for i in (1, 3, 5)]
+
+
+def readable(opacity):
+    """Every ink of Brand.qml reads on this surface with pure white behind it."""
+    ground = light([v * opacity + 1 - opacity for v in parts(SURFACE)])
+    for ink in ("ink", "inkSoft", "inkFaint"):
+        ratio = (light(parts(colour(ink)[0])) + 0.05) / (ground + 0.05)
+        if ratio < 4.5:
+            sys.exit(f"{ink} on a dialog of opacity {opacity} over white: {ratio:.2f}, and 4.5 is needed")
+
+
 for folder, opacity in (("", GLASS), ("translucent/", 0.72), ("solid/", 0.97), ("opaque/", 1)):
-    surface(folder + "dialogs/background", 14, (6, 6), opacity)
+    readable(max(opacity, READ))
+    surface(folder + "dialogs/background", 14, (6, 6), max(opacity, READ))
     surface(folder + "widgets/panel-background", 14, (4, 6), opacity, thick=(6, 8))
     surface(folder + "widgets/background", 14, (10, 10), opacity)
     surface(folder + "widgets/tooltip", 10, (6, 8), max(opacity, GLASS))
