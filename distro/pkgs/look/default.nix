@@ -50,6 +50,8 @@ stdenvNoCC.mkDerivation {
     install -Dm644 -t $out/share/color-schemes schemes/TlonixDay.colors schemes/TlonixNight.colors
     mkdir -p $out/share/kwin/scripts
     cp -r ${./screens} $out/share/kwin/scripts/com.tlonix.screens
+    chmod -R u+w $out/share/kwin/scripts/com.tlonix.screens
+    python3 ${(import ../desktop/shared/words.nix { inherit lib; }).tool}/words.py entries $out/share/kwin/scripts/com.tlonix.screens/metadata.json
     install -Dm644 ${./tlonix-look.py} $out/libexec/tlonix-look.py
 
     makeWrapper ${python3}/bin/python3 $out/bin/tlonix-look \

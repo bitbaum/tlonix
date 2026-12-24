@@ -5,6 +5,7 @@
 // Plasma (`icon`, `osdValue`, ...), so those names are Plasma's.
 import QtQuick
 import org.kde.kirigami as Kirigami
+import "words.js" as Words
 
 Rectangle {
     id: level
@@ -30,7 +31,7 @@ Rectangle {
     border.color: brand.line
 
     Accessible.role: Accessible.AlertMessage
-    Accessible.name: showingProgress ? osdAdditionalText + " " + Math.round(amount) + "%" : String(osdValue ?? "")
+    Accessible.name: !showingProgress ? String(osdValue ?? "") : osdAdditionalText ? Words.t("{name}: {n}%", { name: osdAdditionalText, n: Math.round(amount) }) : Words.t("{n}%", { n: Math.round(amount) })
 
     Kirigami.Icon {
         id: sign

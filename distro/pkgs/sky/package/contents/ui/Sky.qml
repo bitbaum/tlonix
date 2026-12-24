@@ -34,6 +34,7 @@ import "SkyState.js" as SkyState
 import "today.js" as Today
 import "registry.js" as Registry
 import "desks.js" as Desks
+import "words.js" as Words
 
 Item {
     id: sky
@@ -292,7 +293,7 @@ Item {
     // The look there is now.
     readonly property string lookNow: !choosing ? look : cardless ? "still" : resting ? "calm" : "full"
     readonly property bool worldLive: lookNow === "full"
-    readonly property string lookWhy: !choosing ? "as asked" : cardless ? "no graphics card" : held ? "the World came too slowly, twice" : resting ? "the World came too slowly; measured again in a minute" : "the World comes as often as it is asked for"
+    readonly property string lookWhy: !choosing ? Words.mark("as asked") : cardless ? Words.mark("no graphics card") : held ? Words.mark("the World came too slowly, twice") : resting ? Words.mark("the World came too slowly; measured again in a minute") : Words.mark("the World comes as often as it is asked for")
     // Still being looked for (the list of graphics cards comes a moment after the wallpaper): nothing is said of the look until then.
     readonly property bool cardSought: graphicsCard === null && card.status === Loader.Loading || (card.status === Loader.Ready && !card.item.known)
     // (Later: once every binding has followed. The look and its reason change together, and the line must carry both.)
@@ -1162,7 +1163,7 @@ Item {
     // Shown gently when hovering the emblem, and for 3.5 seconds as a calm
     // arrival caption after teleporting to a new World (real desktop only,
     // so static preview renders stay clean unless hovered).
-    readonly property string worldTitle: entry ? (entry.name || entry.title || entry.id) : "Only the sky"
+    readonly property string worldTitle: entry ? Words.of(entry.name || entry.title || entry.id) : Words.t("Only the sky")
     property bool arrivalHud: false
     readonly property bool hudVisible: (hovered || arrivalHud) && phase === "" && width > 200
     Timer { id: arrivalHudTimer; interval: 3500; onTriggered: sky.arrivalHud = false }

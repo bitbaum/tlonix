@@ -8,6 +8,7 @@
 // quiet words) and by finger alone (the module gives the login keys to tap
 // where there is a touch screen).
 import QtQuick
+import "words.js" as Words
 
 Item {
     id: root
@@ -75,7 +76,7 @@ Item {
     function go() {
         const who = root.typedName ? nameField.text : root.userName;
         if (!who) {
-            root.message = "Type your name first.";
+            root.message = Words.t("Type your name first.");
             return;
         }
         root.busy = true;
@@ -216,7 +217,7 @@ Item {
                 id: nameField
                 visible: root.way && root.typedName
                 width: Math.min(implicitWidth, corner.room)
-                placeholder: "Your name"
+                placeholder: Words.t("Your name")
                 secret: false
                 busy: root.busy
                 onSubmitted: password.take()
@@ -228,7 +229,7 @@ Item {
                 id: password
                 visible: root.way
                 width: Math.min(implicitWidth, corner.room)
-                placeholder: "Password"
+                placeholder: Words.t("Password")
                 busy: root.busy
                 onSubmitted: root.go()
                 Keys.onUpPressed: root.choose(root.userIndex - 1)
@@ -242,7 +243,7 @@ Item {
                 width: Math.min(brand.px(380), corner.room)
                 height: Math.max(brand.px(20), implicitHeight)
                 wrapMode: Text.Wrap
-                text: root.message.length > 0 ? root.message : keyboard.capsLock ? "Caps Lock is on." : ""
+                text: root.message.length > 0 ? root.message : keyboard.capsLock ? Words.t("Caps Lock is on.") : ""
                 onTextChanged: said => { if (said.length > 0) Accessible.announce(said); }
                 color: brand.warn
                 font.family: brand.sans
@@ -289,6 +290,7 @@ Item {
             id: desk
             visible: sessions.count > 1
             text: root.sessionName
+            Accessible.name: Words.t("Desktop: {name}", { name: text })
             onClicked: {
                 root.sessionIndex = (root.sessionIndex + 1) % sessions.count;
                 root.take();
@@ -298,6 +300,7 @@ Item {
             id: keys
             visible: keyboard.layouts.length > 1
             text: keyboard.layouts.length > 0 ? keyboard.layouts[keyboard.currentLayout].longName : ""
+            Accessible.name: Words.t("Keyboard: {name}", { name: text })
             onClicked: {
                 keyboard.currentLayout = (keyboard.currentLayout + 1) % keyboard.layouts.length;
                 root.take();
@@ -306,19 +309,19 @@ Item {
         Quiet {
             id: sleep
             visible: sddm.canSuspend
-            text: "Sleep"
+            text: Words.t("Sleep")
             onClicked: sddm.suspend()
         }
         Quiet {
             id: again
             visible: sddm.canReboot
-            text: "Restart"
+            text: Words.t("Restart")
             onClicked: sddm.reboot()
         }
         Quiet {
             id: off
             visible: sddm.canPowerOff
-            text: "Shut down"
+            text: Words.t("Shut down")
             onClicked: sddm.powerOff()
         }
     }
@@ -339,7 +342,7 @@ Item {
         target: sddm
         function onLoginFailed() {
             root.busy = false;
-            root.message = "That password is not right. Try again.";
+            root.message = Words.t("That password is not right. Try again.");
             password.clear();
             if (root.way) password.take();
         }

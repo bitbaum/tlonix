@@ -4,6 +4,7 @@ import QtQuick
 import QtQuick.Layouts
 import QtQuick.Controls as Controls
 import org.kde.notificationmanager as Manager
+import "words.js" as Words
 
 FocusScope {
     id: history
@@ -62,7 +63,7 @@ FocusScope {
         width: list.width - brand.px(60)
         horizontalAlignment: Text.AlignHCenter
         wrapMode: Text.Wrap
-        text: history.working ? "Nothing to tell." : "Another program receives the notices."
+        text: history.working ? Words.t("Nothing to tell.") : Words.t("Another program receives the notices.")
         color: brand.inkFaint
         font.family: brand.serif
         font.italic: true
@@ -81,33 +82,36 @@ FocusScope {
             anchors.rightMargin: brand.px(18) - reach
             anchors.verticalCenter: parent.verticalCenter
             visible: history.source.expiredNotificationsCount > 0
-            text: "Clear"
+            text: Words.t("Clear")
             onClicked: history.source.clear(Manager.Notifications.ClearExpired)
         }
-        // One line of words; two where one is too short for them.
+        // One line of words; two where one is too short for them. (Each has room
+        // at its sides for the finger: a second line begins under the first.)
         Flow {
             id: words
-            x: brand.px(18)
+            x: brand.px(18) - clear.reach
             width: parent.width - x - (clear.visible ? clear.width : 0) - brand.px(8)
             anchors.verticalCenter: parent.verticalCenter
             Text {
+                leftPadding: clear.reach
                 height: Math.max(brand.finger, implicitHeight)
                 verticalAlignment: Text.AlignVCenter
                 rightPadding: brand.px(10)
-                text: !history.quiet ? "Quiet:" : history.until && history.until.getTime() - history.now.getTime() < 2 * 86400000 ? "Quiet until " + history.until.toLocaleTimeString(Qt.locale(), Locale.ShortFormat) : "Quiet"
+                text: !history.quiet ? Words.t("Quiet:") : history.until && history.until.getTime() - history.now.getTime() < 2 * 86400000 ? Words.t("Quiet until {time}", { time: history.until.toLocaleTimeString(Qt.locale(), Locale.ShortFormat) }) : Words.t("Quiet")
                 color: history.quiet ? brand.accent : brand.inkFaint
                 font.family: brand.sans
                 font.pixelSize: brand.px(13)
             }
-            Word { visible: !history.quiet; text: "an hour"; onClicked: history.quietFor(1) }
+            Word { visible: !history.quiet; text: Words.t("an hour"); Accessible.name: Words.t("Quiet for an hour"); onClicked: history.quietFor(1) }
             Word {
                 visible: !history.quiet
-                text: "until morning"
+                text: Words.t("until morning")
+                Accessible.name: Words.t("Quiet until morning")
                 // Eight o'clock, the next one there is.
                 onClicked: { const m = new Date(); m.setHours(8, 0, 0, 0); if (m <= new Date()) m.setDate(m.getDate() + 1); history.quietFor((m - new Date()) / 3600000); }
             }
-            Word { visible: !history.quiet; text: "until I say so"; onClicked: history.quietFor(24 * 365) }
-            Word { visible: history.quiet; text: "Not any more"; onClicked: history.quietFor(0) }
+            Word { visible: !history.quiet; text: Words.t("until I say so"); Accessible.name: Words.t("Quiet until I say so"); onClicked: history.quietFor(24 * 365) }
+            Word { visible: history.quiet; text: Words.t("Not any more"); Accessible.name: Words.t("Not quiet any more"); onClicked: history.quietFor(0) }
         }
     }
 }

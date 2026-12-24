@@ -4,6 +4,7 @@ import QtQuick
 import org.kde.kirigami as Kirigami
 import org.kde.kquickcontrolsaddons as Extra
 import org.kde.notificationmanager as Manager
+import "words.js" as Words
 
 Rectangle {
     id: card
@@ -44,15 +45,19 @@ Rectangle {
     border.color: grave ? Qt.alpha(brand.warn, 0.7) : brand.line
 
     Accessible.role: Accessible.Notification
-    Accessible.name: String(model.applicationName ?? "") + ": " + String(model.summary ?? "")
+    Accessible.name: {
+        const what = { program: String(model.applicationName ?? ""), title: String(model.summary ?? "") };
+        return grave ? Words.t("Urgent. {program}: {title}", what) : Words.t("{program}: {title}", what);
+    }
     Accessible.description: String(model.accessibleDescription ?? "")
+    Accessible.onPressAction: if (pressable) pressed()
 
     function ago(t) {
         const then = new Date(t), mins = Math.floor((now.getTime() - then.getTime()) / 60000);
-        if (isNaN(mins) || mins < 1) return "now";
-        if (mins < 60) return mins + " min";
+        if (isNaN(mins) || mins < 1) return Words.t("now");
+        if (mins < 60) return Words.t("{n} min", { n: mins });
         if (then.toDateString() === now.toDateString()) return then.toLocaleTimeString(Qt.locale(), Locale.ShortFormat);
-        return Qt.formatDate(then, mins < 6 * 1440 ? "dddd" : "d MMMM");
+        return then.toLocaleDateString(Qt.locale(), mins < 6 * 1440 ? "dddd" : Words.t("d MMMM"));
     }
 
     HoverHandler { id: hover }
@@ -100,13 +105,25 @@ Rectangle {
             Text {
                 anchors.left: sign.visible ? sign.right : parent.left
                 anchors.leftMargin: sign.visible ? 8 : 0
-                anchors.right: when.left
+                anchors.right: urgent.visible ? urgent.left : when.left
                 anchors.rightMargin: 10
                 anchors.verticalCenter: parent.verticalCenter
                 elide: Text.ElideRight
                 textFormat: Text.PlainText
                 text: String(card.model.applicationName ?? "") + (card.model.originName ? " · " + card.model.originName : "")
                 color: brand.inkSoft
+                font.family: brand.sans
+                font.pixelSize: brand.px(12)
+            }
+            // Said, not only shown by the colour of the edge.
+            Text {
+                id: urgent
+                anchors.right: when.left
+                anchors.rightMargin: when.text.length > 0 ? 10 : 0
+                anchors.verticalCenter: parent.verticalCenter
+                visible: card.grave
+                text: Words.t("Urgent")
+                color: brand.warn
                 font.family: brand.sans
                 font.pixelSize: brand.px(12)
             }
@@ -127,7 +144,7 @@ Rectangle {
                 anchors.verticalCenter: parent.verticalCenter
                 visible: card.closing && (Boolean(card.model.closable) || Boolean(card.model.dismissable))
                 text: "✕"
-                Accessible.name: "Close"
+                Accessible.name: Words.t("Close")
                 onClicked: card.model.closable ? card.source.close(card.at) : card.model.dismissed = true
             }
         }
@@ -229,7 +246,7 @@ Rectangle {
                     model: {
                         const list = [], names = card.model.actionNames ?? [], labels = card.model.actionLabels ?? [];
                         if (card.model.expired) return list;
-                        if (card.model.hasReplyAction && card.canAnswer) list.push({ name: "inline-reply", label: String(card.model.replyActionLabel || "Reply") });
+                        if (card.model.hasReplyAction && card.canAnswer) list.push({ name: "inline-reply", label: String(card.model.replyActionLabel || Words.t("Reply")) });
                         for (let i = 0; i < names.length; i++) list.push({ name: names[i], label: String(labels[i] ?? "") });
                         return list;
                     }
@@ -250,14 +267,14 @@ Rectangle {
                     readonly property bool paused: card.model.jobState === Manager.Notifications.JobStateSuspended
                     readonly property bool can: progress.running && Boolean(card.model.suspendable)
                     visible: can
-                    text: paused ? "Go on" : "Pause"
+                    text: paused ? Words.t("Go on") : Words.t("Pause")
                     onClicked: paused ? card.source.resumeJob(card.at) : card.source.suspendJob(card.at)
                 }
                 Word {
                     id: stop
                     readonly property bool can: progress.running && Boolean(card.model.killable)
                     visible: can
-                    text: "Stop"
+                    text: Words.t("Stop")
                     onClicked: card.source.killJob(card.at)
                 }
                 // What it says is longer than its place.
@@ -265,7 +282,7 @@ Rectangle {
                     id: rest
                     readonly property bool can: card.whole || (words.truncated && card.most > card.lines)
                     visible: can
-                    text: card.whole ? "Less" : "More"
+                    text: card.whole ? Words.t("Less") : Words.t("More")
                     onClicked: card.whole = !card.whole
                 }
             }
@@ -291,14 +308,14 @@ Rectangle {
                 selectionColor: Qt.alpha(brand.accent, 0.35)
                 font.family: brand.sans
                 font.pixelSize: brand.px(14)
-                Accessible.name: "Your reply"
+                Accessible.name: Words.t("Your reply")
                 onAccepted: if (text.length > 0) { const said = text; card.answering = false; card.source.reply(card.at, said, card.keep); }
                 Keys.onEscapePressed: { text = ""; card.answering = false; }
                 Text {
                     anchors.fill: parent
                     verticalAlignment: Text.AlignVCenter
                     visible: answer.text.length === 0
-                    text: String(card.model.replyPlaceholderText || "Your reply")
+                    text: String(card.model.replyPlaceholderText || Words.t("Your reply"))
                     textFormat: Text.PlainText
                     elide: Text.ElideRight
                     color: brand.inkFaint
@@ -312,7 +329,7 @@ Rectangle {
                 anchors.verticalCenter: parent.verticalCenter
                 visible: answer.text.length > 0
                 loud: true
-                text: "Send"
+                text: Words.t("Send")
                 onClicked: answer.accepted()
             }
         }
