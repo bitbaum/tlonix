@@ -285,8 +285,7 @@
       import json
       import os
       import re
-      import time
-
+      ${lib.optionalString (part == "look") "import time\n"}
       from contextlib import contextmanager
 
       # A part that fails is written down (failed.txt, beside the pictures) and
@@ -1077,7 +1076,6 @@
           machine.fail("journalctl -b --no-pager | grep -E '${id}.*(is not a type|is not installed|Cannot assign|ReferenceError|TypeError)'")
 
       with subtest("the desktop's three shapes, through Virgil: quick, in place, the same Tlonix on the way back, and Undo"):
-          import re, time
           def bars():
               return machine.succeed("${asAlice "sh /etc/tlonix-test/bars.sh"}").strip()
           def parts(b):

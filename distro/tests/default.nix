@@ -1312,19 +1312,14 @@ in
           null;
 
       machine =
-        names:
+        settings:
         (import "${nixpkgs}/nixos/lib/eval-config.nix" {
           inherit system;
           modules = [
             module
             {
               tlonix.enable = true;
-              tlonix.guide.systemSettings = builtins.toFile "tlonix.json" (
-                builtins.toJSON {
-                  packages = names;
-                  unfree = lib.concatMap (a: lib.optionals (lib.elem a.attr names) (a.closed or [ ])) shop;
-                }
-              );
+              tlonix.guide.systemSettings = settings;
               system.stateVersion = "26.11";
               time.timeZone = "Europe/Lisbon";
               fileSystems."/" = {
@@ -1335,10 +1330,12 @@ in
             }
           ];
         }).config;
-      plain = machine [ ];
+      plain = machine null;
       needs = plain.tlonix.apps.needs;
-      every = machine (lib.attrNames needs);
-      one = machine [ "gqrx" ];
+      # (Files of the repository: one written while Nix reads is not there yet.)
+      every = machine ./fixtures/tlonix-every-need.json;
+      one = machine ./fixtures/tlonix-one-need.json;
+      asked = lib.importJSON ./fixtures/tlonix-every-need.json;
       has = c: name: lib.filter (p: lib.getName p == name) c.environment.systemPackages;
       ports = c: lib.naturalSort (map toString (c.networking.firewall.allowedTCPPorts ++ c.networking.firewall.allowedUDPPorts));
       camera = lib.elem "v4l2loopback";
@@ -1351,6 +1348,9 @@ in
       lib.any (a: a.attr == name && lib.hasInfix needs.${name}.says a.summary) shop
       || throw "app-needs.nix: the shop's sentence for ${name} does not say \"${needs.${name}.says}\""
     ) (lib.attrNames needs);
+    # "Every one" is every one, with the names of what is not open source.
+    assert lib.naturalSort asked.packages == lib.naturalSort (lib.attrNames needs) || throw "fixtures/tlonix-every-need.json: the table has ${toString (lib.attrNames needs)}";
+    assert lib.naturalSort asked.unfree == lib.naturalSort (lib.concatMap (a: lib.optionals (needs ? ${a.attr}) (a.closed or [ ])) shop);
     # Nobody asked: nothing of it is there.
     assert !(camera plain.boot.kernelModules) && !(television plain.boot.blacklistedKernelModules);
     assert !plain.services.tailscale.enable && !plain.virtualisation.libvirtd.enable && !plain.programs.steam.enable;
