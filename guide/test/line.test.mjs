@@ -20,7 +20,7 @@ function microphone() {
   return { p, start: () => p, now: () => t };
 }
 
-function stand({ along = false, heard = "darker", took = { text: "Colours: light → dark.", done: true, rest: "" }, where = { id: "w" } } = {}) {
+function stand({ along = false, begin, heard = "darker", took = { text: "Colours: light → dark.", done: true, rest: "" }, where = { id: "w" } } = {}) {
   const mic = microphone();
   const now = {};
   const seen = [];
@@ -32,6 +32,7 @@ function stand({ along = false, heard = "darker", took = { text: "Colours: light
     hand: async (w) => void s.handed.push(w),
     front: async () => where,
     along: () => along,
+    begin: () => begin ?? null,
     hush: { down: () => s.other.push("down"), up: () => s.other.push("up") },
     record: (o) => new Recording({ ...o, start: mic.start, now: mic.now }),
   });
@@ -53,7 +54,7 @@ test("held, spoken, let go: gold, with what is now so", async () => {
   assert.equal(s.sounds[0].toString("latin1", 0, 4), "RIFF");
   assert.equal(s.sounds[0].length, 44 + 5 * 3200);
   assert.deepEqual([s.now.words, s.now.tone, s.now.note, s.now.hold, s.now.thinking], ["darker", "gold", "Colours: light → dark.", false, false]);
-  assert.deepEqual(s.took, ["darker", { front: { id: "w" } }]);
+  assert.deepEqual(s.took, ["darker", { front: { id: "w" }, take: undefined }]);
   assert.deepEqual(s.handed, []);
   s.line.cancel();
 });
@@ -128,6 +129,18 @@ test("the words stand there while they are being said, only shown, and only if t
   await new Promise((r) => setTimeout(r, 160));
   assert.equal(online.sounds.length, 0);
   online.line.cancel();
+});
+
+test("what is so already turns gold on the way; Esc takes it back, after the reading at work", async () => {
+  const did = [];
+  const s = stand({ along: true, begin: { take: "x", along: async () => (did.push("along"), 4), drop: async () => void did.push("drop") } });
+  s.line.press();
+  s.mic.p.say(loud, 5);
+  await new Promise((r) => setTimeout(r, 160));
+  assert.equal(s.now.so, 4);
+  s.line.cancel();
+  await new Promise((r) => setTimeout(r, 160));
+  assert.deepEqual(did, ["along", "drop"]);
 });
 
 test("other sound goes down for a real take, not for a short press, and always comes back", async () => {

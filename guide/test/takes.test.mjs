@@ -82,3 +82,42 @@ test("what is not plain is left for a model, together with what was done", async
   assert.equal(r.rest, "tell Anna that I am late");
   assert.equal(lasting(7800), "2 hours 10 minutes");
 });
+
+test("a clause happens while the next is being said, and is written down once", async (t) => {
+  const s = await stand(t);
+  const a = (w) => s.takes.along(w, { take: "x" });
+  assert.equal(await a("text size 14"), 0);
+  assert.equal(await a("text size 14 and"), 0);
+  assert.equal(await a("text size 14 and volume"), 0);
+  assert.equal(s.is.textSize, 10, "not before two readings agree that it is over");
+  const so = await a("text size 14 and volume");
+  assert.equal("text size 14 and volume".slice(0, so).trim(), "text size 14");
+  assert.equal(s.is.textSize, 14);
+  assert.equal((await s.state.recent()).length, 0);
+  const r = await s.takes.take("Text size 14, and volume 60.", { take: "x", how: "spoken" });
+  assert.equal(r.text, "Text size 10 pt → 14 pt. Volume 40 % → 60 %.".replaceAll(" %", s.takes.says({ hand: "set", state: "done", do: { id: "volume" }, from: 40, now: 60 }).includes(" %") ? " %" : "%"));
+  assert.deepEqual([s.is.textSize, s.is.volume, s.takes.record.list.length], [14, 60, 2]);
+  assert.equal((await s.state.recent()).length, 2);
+});
+
+test("heard differently in the end: back, and only the last reading is done", async (t) => {
+  const s = await stand(t);
+  for (const w of ["text size 14 and volume", "text size 14 and volume 60"]) await s.takes.along(w, { take: "x" });
+  assert.equal(s.is.textSize, 14);
+  await s.takes.take("text size 13 and volume 60", { take: "x", how: "spoken" });
+  assert.deepEqual([s.is.textSize, s.is.volume], [13, 60]);
+  assert.deepEqual(await s.settings(), { textSize: 13, volume: 60 });
+});
+
+test("but, only, if: nothing early; closing waits; Esc takes back what was early", async (t) => {
+  const s = await stand(t);
+  for (const w of ["text size 14 and only if", "text size 14 and only if I say"]) assert.equal(await s.takes.along(w, { take: "x" }), 0);
+  assert.equal(s.is.textSize, 10);
+  for (const w of ["close this window and volume", "close this window and volume 60"]) await s.takes.along(w, { take: "y" });
+  assert.deepEqual(s.did, []);
+  for (const w of ["text size 14 and volume", "text size 14 and volume 60"]) await s.takes.along(w, { take: "z" });
+  assert.equal(s.is.textSize, 14);
+  await s.takes.drop("z");
+  assert.equal(s.is.textSize, 10);
+  assert.deepEqual(await s.settings().catch(() => ({})), {});
+});

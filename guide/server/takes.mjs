@@ -5,6 +5,8 @@
 
 import { join } from "node:path";
 import { Acts, fileStore } from "./acts.mjs";
+import { normalise } from "../shared/match.mjs";
+import { clauses } from "../shared/reflex.mjs";
 import { say, sayChange } from "./catalogue.mjs";
 import { clockHand } from "./clock.mjs";
 import { call } from "./dbus.mjs";
@@ -41,6 +43,8 @@ export function lasting(seconds) {
 
 const WINDOW = { left: "The window is on the left.", right: "The window is on the right.", maximise: "The window is as large as the screen.", minimise: "The window is out of the way.", fullscreen: "The window fills the screen.", screen: "The window is on the other screen.", close: "The window was asked to close." };
 const SESSION = { lock: "Locked.", sleep: "Good night.", screenshot: "The screenshot tool is open.", desktop: "Here is the desktop.", overview: "Here are your windows." };
+// After these a clause may mean the opposite, or not yet: nothing happens before the end.
+const HOLDS = /\b(but|only|except|if|unless|until|when|not|aber|nur|ausser|wenn|falls|bis|nicht|mais|seulement|sauf|si|jusqua|quand|pas|pero|solo|excepto|hasta|cuando|mas|apenas|exceto|se|ate|quando|nao)\b/;
 const upper = (t) => t.charAt(0).toUpperCase() + t.slice(1);
 
 export class Takes {
@@ -82,7 +86,9 @@ export class Takes {
     // written over this when the window closes.
     if (this.state.pending.size) await this.state.keep();
     const act = await this.record.do(what);
-    await this.write(act, "done");
+    // Still being said: into the history only once it is known to stay.
+    if (this.live && this.live.take === what.take) this.live.acts.push(act);
+    else await this.write(act, "done");
     return act;
   }
 
@@ -181,14 +187,64 @@ export class Takes {
   }
 
   /**
+   * The words of a take that is still being said, as they were heard just now.
+   * A clause happens when it is over, two readings in a row agree on it, and
+   * it can be taken back in a blink. Answers how many letters of the words are
+   * so by now. Whatever the last reading says differently is put right at the
+   * end (take).
+   */
+  async along(words, { take, front } = {}) {
+    if (this.live?.take !== take) this.live = { take, done: [], acts: [], before: [], last: this.reader.last, off: false };
+    const { live } = this;
+    const all = clauses(words);
+    const now = all.map((c) => normalise(c.text));
+    const { before } = live;
+    live.before = now;
+    if (HOLDS.test(normalise(words)) || live.done.some((c, i) => c !== now[i])) live.off = true;
+    for (let i = live.done.length; !live.off && i < all.length && all[i].closed && now[i] === before[i]; i++) {
+      const r = await this.reader.early(all[i].text, { take, front, nth: i });
+      if (r.did) live.done.push(now[i]);
+      else live.off = true;
+    }
+    return live.done.length && live.done.every((c, i) => c === now[i]) ? all[live.done.length - 1].to : 0;
+  }
+
+  /** Thrown away with Esc: what was done along the way goes back too. */
+  async drop(take) {
+    const { live } = this;
+    if (live?.take !== take) return;
+    this.live = null;
+    this.reader.takes.delete(take);
+    this.reader.last = live.last;
+    if (live.acts.length) await this.record.undo({ take });
+  }
+
+  /** The end of a take that began to happen while it was said: what stays of it. */
+  async settle(words, take) {
+    const { live } = this;
+    if (!live || live.take !== take) return { take, acts: [] };
+    const now = clauses(words).map((c) => normalise(c.text));
+    if (HOLDS.test(normalise(words)) || live.done.some((c, i) => c !== now[i])) {
+      // Heard differently in the end: all of it back, and the last reading done as a whole.
+      await this.drop(take);
+      return { take: `${take}-2`, acts: [] };
+    }
+    this.live = null;
+    for (const act of live.acts) await this.write(act, "done");
+    return { take, acts: live.acts };
+  }
+
+  /**
    * Words of one take. Answers { text, changed, undo, page, get, print, rest }:
    * text is the line to show, "" when nothing was done; rest is for a model.
    */
   async take(words, { take, how, ended = true, front } = {}) {
     // "Open Blender", installed a minute ago.
     if (ended && /\b(open|start|launch|öffne|starte|ouvre|lance|abre|abrir|inicia)\b/i.test(words)) await this.look();
+    const early = await this.settle(words, take);
+    take = early.take;
     const r = await this.reader.take(words, { take, how, ended, front });
-    const all = [r];
+    const all = [{ acts: early.acts, undone: [], said: [], tries: [] }, r];
     if (ended && r.later.length) all.push(await this.reader.release(r.later, { take, how, front }));
     const lines = [];
     for (const x of all) {

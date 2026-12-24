@@ -381,8 +381,12 @@ async function serve() {
       warm: () => speech.warm(),
       hush,
       along: () => speech.along,
+      begin: () => {
+        const take = randomBytes(4).toString("hex");
+        return { take, along: (words, { front }) => takes.along(words, { take, front }), drop: () => takes.drop(take) };
+      },
       hear: (sound) => speech.hear(sound),
-      take: (words, { front }) => takeIn(words, { how: "spoken", front }),
+      take: (words, { front, take }) => takeIn(words, { how: "spoken", front, take }),
       hand: async (words) => {
         said = words;
         await toggle(true);
@@ -593,10 +597,10 @@ async function serve() {
   let namesStay = false; // this turn is a question from a page: names stay here
   const dropped = new Set(); // conversations removed while they were being answered
   /** Something said or typed, wherever it was: what is plain is done; the rest is told. */
-  async function takeIn(text, { how, chat, front } = {}) {
+  async function takeIn(text, { how, chat, front, take = randomBytes(4).toString("hex") } = {}) {
     await ready;
     const t0 = Date.now();
-    const r = await takes.take(text, { take: randomBytes(4).toString("hex"), how: how === "spoken" ? "spoken" : "typed", front });
+    const r = await takes.take(text, { take, how: how === "spoken" ? "spoken" : "typed", front });
     // Nobody here to answer: the place the words are about is better than nothing.
     if (provider.name === "none" && r.rest && !r.text) {
       const hits = match(catalogue.settings, text, { limit: 3 });

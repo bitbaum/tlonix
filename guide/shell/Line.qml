@@ -13,6 +13,7 @@ QtObject {
     property string words: ""
     property string tone: "wait"
     property string note: ""
+    property int so: 0
     property real level: 0
     property bool hold: false
     property bool thinking: false
@@ -113,8 +114,10 @@ QtObject {
                     id: said
                     width: parent.width
                     height: Math.max(implicitHeight, line.letters * 1.18)
-                    text: line.words
-                    textFormat: Text.PlainText
+                    text: line.so > 0 ? `<font color="${line.gold}">${plain(line.words.slice(0, line.so))}</font>${plain(line.words.slice(line.so))}` : plain(line.words)
+                    // What was said is only ever words, never markup.
+                    function plain(t) { return t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;") }
+                    textFormat: Text.StyledText
                     wrapMode: Text.Wrap
                     maximumLineCount: 3
                     elide: Text.ElideRight
@@ -124,7 +127,7 @@ QtObject {
                     lineHeightMode: Text.ProportionalHeight
                     Behavior on color { ColorAnimation { duration: line.turn } }
                     Accessible.role: Accessible.StaticText
-                    Accessible.name: text
+                    Accessible.name: line.words
                 }
                 Text {
                     id: note

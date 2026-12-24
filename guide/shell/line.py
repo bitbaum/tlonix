@@ -6,6 +6,7 @@ stdin; what is in it replaces what was there:
   show      whether anything is on the screen
   words     what was said; tone: "wait", "grey" (may still change),
             "white" (heard) or "gold" (it is so)
+  so        how many of its letters, from the start, are so already (gold)
   note      one smaller line below
   level     how loud the microphone is, 0 to 1
   hold      keep the keyboard (while the key is held down, see Line.qml)
@@ -27,7 +28,7 @@ from PyQt6.QtGui import QFontDatabase, QGuiApplication, QImage, qRgba  # noqa: E
 from PyQt6.QtQml import QQmlApplicationEngine  # noqa: E402
 from PyQt6.QtQuick import QQuickImageProvider  # noqa: E402
 
-KNOWN = {"show": bool, "words": str, "tone": str, "note": str, "level": (int, float), "hold": bool, "thinking": bool}
+KNOWN = {"show": bool, "words": str, "tone": str, "note": str, "so": int, "level": (int, float), "hold": bool, "thinking": bool}
 SILENT_MS = 90_000  # a service that says nothing for so long has forgotten us
 EDGE = 110
 
