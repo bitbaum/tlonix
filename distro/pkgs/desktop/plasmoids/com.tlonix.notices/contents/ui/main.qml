@@ -13,6 +13,7 @@ import org.kde.plasma.core as PlasmaCore
 import org.kde.plasma.plasmoid
 import org.kde.kcmutils as KCMUtils
 import "voice.js" as Voice
+import "words.js" as Words
 
 PlasmoidItem {
     id: root
@@ -30,9 +31,9 @@ PlasmoidItem {
 
     Plasmoid.icon: quiet || !working ? "notifications-disabled-symbolic" : unread > 0 ? "notification-active-symbolic" : "notification-inactive-symbolic"
     Plasmoid.status: unread > 0 || kept.activeJobsCount > 0 || quiet ? PlasmaCore.Types.ActiveStatus : PlasmaCore.Types.PassiveStatus
-    Plasmoid.title: "Notices"
-    toolTipMainText: "Notices"
-    toolTipSubText: !working ? "Another program receives them" : quiet ? "Quiet" : unread > 0 ? unread + " new" : "Nothing new"
+    Plasmoid.title: Words.t("Notices")
+    toolTipMainText: Words.t("Notices")
+    toolTipSubText: !working ? Words.t("Another program receives the notices.") : quiet ? Words.t("Quiet") : unread > 0 ? Words.t("{n} new", { n: unread }) : Words.t("Nothing new")
 
     // ── quiet: asked for, or while a film is full screen, a screen is shared ──
     property bool quiet: false
@@ -132,14 +133,14 @@ PlasmoidItem {
 
     Plasmoid.contextualActions: [
         PlasmaCore.Action {
-            text: root.quiet ? "Not quiet any more" : "Quiet for an hour"
+            text: root.quiet ? Words.t("Not quiet any more") : Words.t("Quiet for an hour")
             icon.name: root.quiet ? "notifications" : "notifications-disabled"
             onTriggered: root.beQuiet(root.quiet ? 0 : 1)
         }
     ]
     PlasmaCore.Action {
         id: configure
-        text: "Choose what may speak…"
+        text: Words.t("Choose what may speak…")
         icon.name: "configure"
         onTriggered: KCMUtils.KCMLauncher.openSystemSettings("kcm_notifications")
     }

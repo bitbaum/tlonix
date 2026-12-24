@@ -10,6 +10,7 @@ import { say } from "../catalogue.mjs";
 import { listFiles, readConfig } from "../flake.mjs";
 import { listChanges, lookAtScreen, nixOption, searchPackages, systemStatus } from "../inspect.mjs";
 import { applyMood } from "../moods.mjs";
+import { OWN_NAMES } from "../where.mjs";
 import { openScreen } from "../screens.mjs";
 
 export const TOOLS = [
@@ -239,7 +240,7 @@ const flakeOf = (system) => {
   return system.flakeDir;
 };
 
-export async function runTool(name, args, { state, system, catalogue, moods, screen, doing }) {
+export async function runTool(name, args, { state, system, catalogue, moods, screen, doing, namesStay }) {
   switch (name) {
     case "play_music":
       return args.action === "play" ? await doing.play(args.what) : args.action === "make" ? await doing.make(args.what) : await doing.halt(args.action);
@@ -316,6 +317,11 @@ export async function runTool(name, args, { state, system, catalogue, moods, scr
     case "read_setting": {
       const s = state.setting(String(args.id));
       const b = brief(s);
+      if (namesStay?.() && (s.group === "connect" || OWN_NAMES.includes(s.optionsFrom))) {
+        b.said = "The names here are the person's own and stay on this computer. Answer in general.";
+        delete b.options;
+        return b;
+      }
       const v = await state.read(s.id).catch((e) => ({ error: e.message }));
       b.current = v;
       if (s.optionsFrom) b.options = (await state.options(s.id)).slice(0, 40).map((o) => ({ value: o.value, label: o.label }));

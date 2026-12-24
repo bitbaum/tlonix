@@ -408,7 +408,7 @@ test("one brand: Virgil's window and the screens drawn in QML use the website's 
   // The first declaration of each is the night's, which is what all three are drawn in.
   const css = (text, name) => text.match(new RegExp(`--${name}:\\s*(#[0-9a-fA-F]{6})`))?.[1].toLowerCase();
   const q = (name) => qml.match(new RegExp(`color ${name}:\\s*"(#[0-9a-fA-F]{6})"`))?.[1].toLowerCase();
-  for (const [token, inQml] of [["ground", "ground"], ["surface-1", "surface"], ["ink-1", "ink"], ["ink-3", "inkSoft"], ["accent", "accent"]]) {
+  for (const [token, inQml] of [["ground", "ground"], ["surface-1", "surface"], ["ink-1", "ink"], ["ink-3", "inkSoft"], ["ink-4", "inkFaint"], ["accent", "accent"]]) {
     const want = css(site, token);
     assert.ok(want, `the website declares --${token}`);
     assert.equal(css(win, token), want, `Virgil's window: --${token}`);

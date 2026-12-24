@@ -4,6 +4,7 @@
 // pictures/. Run after `npm run build`:
 //
 //   node scripts/pictures.mjs            # CHROME=/path/to/chrome if not on PATH
+//   node scripts/pictures.mjs 1/1 11     # only the states whose name starts so
 //   node scripts/pictures.mjs 2/3        # the second third; the parts may run side by side
 //
 // It fails when a number in DESIGN.md §9 is missed: the idle window is one
@@ -123,9 +124,10 @@ const VALUES = { brightness: 30, textSize: 10, nightLight: false, theme: "auto",
 
 let scenario = { welcome: false, offers: [], card: { items: [], sentence: "" }, proposals: [], model: "claude-cli" };
 const listeners = new Set();
+let previews = []; // what the window asked to be changed
 
 const routes = {
-  "GET /api/catalogue": async () => ({ groups: catalogue.groups, places: catalogue.places, settings: publicView(catalogue), moods: publicMoods(moods), speech: scenario.speech || HEARS, model: scenario.model, models: scenario.models || MODELS, thinking: await thinking(scenario.pc || LAPTOP, scenario.thinking), playing: scenario.playing || { playing: false }, canTurnOnLocal: false, welcome: scenario.welcome, listenShortcut: "Meta+Alt+Space" }),
+  "GET /api/catalogue": async () => ({ groups: catalogue.groups, places: catalogue.places, areas: catalogue.areas, settings: publicView(catalogue), moods: publicMoods(moods), speech: scenario.speech || HEARS, model: scenario.model, models: scenario.models || MODELS, thinking: await thinking(scenario.pc || LAPTOP, scenario.thinking), playing: scenario.playing || { playing: false }, canTurnOnLocal: false, welcome: scenario.welcome, listenShortcut: "Meta+Alt+Space" }),
   "GET /api/offers": () => ({ offers: scenario.offers }),
   "GET /api/apps": (req, res, u) => {
     const q = u.searchParams.get("q");
@@ -142,6 +144,8 @@ const routes = {
   }),
   "GET /api/options": () => ({ options: [] }),
   "GET /api/chats": () => ({ chats: CHATS }),
+  "GET /api/pages": () => ({ pages: ["Printers", "Users", "Firewall", "Shortcuts", "Window Rules", "Screen Edges", "Autostart", "File Search"].map((name) => ({ id: `kcm_${name.toLowerCase().replace(" ", "")}`, name, about: "", words: name === "Printers" ? ["cups", "print"] : [] })) }),
+  "GET /api/computer": () => ({ memory: { total: 16.1e9, free: 1.2e9 }, disk: { total: 250e9, free: 122e9 }, battery: { percent: 81, status: "Discharging" }, version: "26.11.20261220", failed: [], earlier: 11, struggles: [{ kind: "stopped", at: Math.round(Date.now() / 1000) - 5400, cause: "processor", busiest: ["app-browser.scope"], button: true }] }),
   "POST /api/values": async (req) => {
     const { ids = [] } = await readJson(req);
     return { values: Object.fromEntries(ids.map((id) => [id, id in VALUES ? { value: VALUES[id], said: String(VALUES[id]) } : { error: "not on this computer" }])) };
@@ -149,10 +153,13 @@ const routes = {
   "GET /api/events": (req, res) => {
     const send = sse(res);
     listeners.add(send);
+    if (press) send("listen", {}); // as the service does for a window that was only starting
     req.on("close", () => listeners.delete(send));
   },
+  "POST /api/preview": async (req) => (previews.push(await readJson(req)), {}),
   "POST /api/ask": async (req, res) => {
     const { text } = await readJson(req);
+    if (scenario.refuse) return { error: scenario.refuse };
     const a = /print/i.test(text) ? ANSWERS.printer : /messenger/i.test(text) ? ANSWERS.messengers : /jazz/i.test(text) ? ANSWERS.jazz : ANSWERS.slow;
     const send = sse(res);
     for (const [name, input] of a.steps) {
@@ -210,7 +217,7 @@ const speakKeys = async () => {
   press = true;
   for (const l of listeners) l("listen", {});
 };
-for (const path of ["/api/warm", "/api/preview", "/api/keep", "/api/undo", "/api/hide", "/api/open-screen", "/api/window", "/api/pin", "/api/stop", "/api/welcome/dismiss", "/api/system/cancel", "/api/system/approve"]) routes[`POST ${path}`] = () => ({});
+for (const path of ["/api/warm", "/api/keep", "/api/undo", "/api/hide", "/api/open-screen", "/api/window", "/api/pin", "/api/stop", "/api/welcome/dismiss", "/api/system/cancel", "/api/system/approve"]) routes[`POST ${path}`] = () => ({});
 
 // ── Chrome, over its DevTools socket ────────────────────────────────────────
 async function chrome() {
@@ -254,8 +261,11 @@ async function chrome() {
     send,
     js,
     async close() {
+      // Asked to go, and made to go: some browsers stay after a polite signal, and this script with them.
+      send("Browser.close").catch(() => {});
+      for (let i = 0; i < 30 && proc.exitCode === null && proc.signalCode === null; i++) await sleep(100);
+      proc.kill("SIGKILL");
       ws.close();
-      proc.kill();
       for (const d of [profile, `${profile}-0`, `${profile}-1`]) await rm(d, { recursive: true, force: true }).catch(() => {});
     },
   };
@@ -270,8 +280,27 @@ const enter = async (c) => {
   for (const kind of ["keyDown", "keyUp"]) await c.send("Input.dispatchKeyEvent", { type: kind, key: "Enter", code: "Enter", windowsVirtualKeyCode: 13, text: kind === "keyDown" ? "\r" : undefined });
 };
 
-const click = (css) => (c) => c.js(`document.querySelector(${JSON.stringify(css)}).click()`);
-const pressNamed = (words) => (c) => c.js(`(() => { const b = [...document.querySelectorAll(".g-models button")].find((b) => b.textContent.trim() === ${JSON.stringify(words)}); b.click(); setTimeout(() => b.scrollIntoView({ block: "start" }), 200); })()`);
+// A press waits for its button, as a person does: on a busy computer the page
+// may not have it yet.
+const pressWhenThere = (find, after = "") => async (c) => {
+  for (let i = 0; i < 100; i++) {
+    if (await c.js(`(() => { const b = ${find}; if (!b) return false; b.click(); ${after} return true; })()`)) return;
+    await sleep(100);
+  }
+  throw new Error(`there is nothing to press: ${find}`);
+};
+const named = (css, words) => `[...document.querySelectorAll(${JSON.stringify(css)})].find((b) => b.textContent.trim() === ${JSON.stringify(words)})`;
+const click = (css) => pressWhenThere(`document.querySelector(${JSON.stringify(css)})`);
+const pressNamed = (words) => pressWhenThere(named(".g-models button", words), `setTimeout(() => b.scrollIntoView({ block: "start" }), 200);`);
+const clickNamed = (words) => pressWhenThere(named("button", words));
+const page = (name) => pressWhenThere(named(".g-pages button", name));
+const door = (name) => pressWhenThere(`[...document.querySelectorAll(".g-door")].find((b) => b.querySelector("b").textContent === ${JSON.stringify(name)})`);
+const wheelUp = (c) => c.send("Input.dispatchMouseEvent", { type: "mouseWheel", x: 700, y: 200, deltaX: 0, deltaY: -2000 });
+const pause = (ms) => () => sleep(ms);
+const toEnd = (c) => c.js(`(() => { const e = document.querySelector(".g-split"); e.scrollTop = e.scrollHeight; })()`);
+const key = (name, text) => async (c) => {
+  for (const kind of ["keyDown", "keyUp"]) await c.send("Input.dispatchKeyEvent", { type: kind, key: name, ...(name === "Escape" ? { windowsVirtualKeyCode: 27 } : {}), text: kind === "keyDown" ? text : undefined });
+};
 
 const STATES = [
   { name: "01-idle", idle: true },
@@ -318,8 +347,12 @@ const STATES = [
   { name: "28-quick-desktop", do: [type("desktop"), enter] },
   { name: "29-app-place", app: true, do: [type("touchpad settings"), enter], wait: 900 },
   { name: "30-app-playing", app: true, do: [type("play some jazz"), enter], wait: 1500 },
-  { name: "31-app-chats", app: true, do: [async (c) => c.js(`[...document.querySelectorAll(".g-foot button")].find((b) => b.textContent.trim() === "Chats").click()`)], wait: 600 },
-  { name: "32-app-models", app: true, do: [async (c) => c.js(`document.querySelector(".g-model").click()`)], wait: 900, has: "On this computer" },
+  { name: "31-app-folded", app: true, do: [type("why is it slow?"), enter, click(".g-rail .g-icon-button")], wait: 1500, has: "Memory is nearly full", hasNot: "New chat" },
+  { name: "31c-app-long-chat", app: { width: 1100, height: 480 }, do: [type("why is it slow?"), enter, pause(1500), type("why is it slow?"), enter, pause(1500), type("why is it slow?"), enter, pause(1500), wheelUp], wait: 600, sees: ".ck-jump" },
+  { name: "31a-app-worlds", app: true, do: [page("Worlds")], wait: 900, has: "A new World each day" },
+  { name: "31b-app-page-and-back", app: true, do: [type("why is it slow?"), enter, pause(1500), page("Help"), clickNamed("Back to the chat")], wait: 500, has: "Memory is nearly full", hasNot: "Fix something" },
+  { name: "24a-app-narrow-side-bar", app: { width: 640, height: 700 }, do: [click(".g-icon-button")], has: "New chat" },
+  { name: "32-app-models", app: true, do: [click(".g-model")], wait: 900, has: "On this computer" },
   { name: "32a-app-models-nothing-yet", app: true, set: { model: "none", models: NOTHING, speech: speech() }, do: [type("models"), enter], has: "Best for this computer" },
   { name: "32b-app-models-getting", app: true, set: { model: "none", models: NOTHING, thinking: { job: { id: "able", stage: "download", done: 412e6, total: 4336359085 } } }, do: [type("show me the models"), enter], has: "Downloading: 412 MB" },
   { name: "32c-app-models-in-use", app: true, set: { model: "local", models: { ...NOTHING, name: "local", pick: "local:able", choices: ["local:able"] }, thinking: { here: ["able"] } }, do: [click(".g-model")], has: "In use" },
@@ -329,6 +362,28 @@ const STATES = [
   { name: "34-quick-models", do: [type("models"), enter] },
   { name: "34a-quick-models-old-computer", set: { model: "none", models: NOTHING, speech: FULL, pc: OLD }, do: [type("models"), enter], has: "Too little" },
   { name: "35-app-choices-and-a-build", app: true, do: [type("get me messengers"), enter], wait: 1500, has: "WhatsApp Web" },
+  // Settings: the doors, one of them, what is behind it, and a question asked right there.
+  { name: "36-app-settings", app: true, do: [page("Settings")], wait: 900, has: "What leaves this computer" },
+  { name: "36a-app-settings-find", app: true, do: [page("Settings"), type("print")], wait: 700, has: "Printers", hasNot: "Paper size" },
+  { name: "36b-app-settings-look", app: true, do: [page("Settings"), door("Look")], wait: 900, has: "Night light" },
+  { name: "36c-app-settings-ask", app: true, do: [page("Settings"), door("Screens and sound"), type("why is it slow?"), enter], wait: 1500, has: "Memory is nearly full", sees: ".g-aside" },
+  { name: "36d-app-settings-computer", app: true, do: [page("Settings"), door("This computer")], wait: 900, has: "Stopped without shutting down" },
+  { name: "36e-app-settings-privacy", app: true, do: [page("Settings"), door("Privacy")], wait: 700, has: "To Anthropic" },
+  { name: "36f-app-settings-and-back", app: true, do: [page("Settings"), door("Look"), door("Worlds"), clickNamed("Look"), clickNamed("Settings")], wait: 700, has: "This computer" },
+  { name: "36g-app-settings-narrow", app: { width: 480, height: 740 }, do: [type("settings"), enter], wait: 900, has: "Connections" },
+  { name: "36h-app-settings-about-one", app: true, do: [page("Settings"), door("Screens and sound"), click('[data-id="volume"] .g-ask')], wait: 1500, sees: ".g-aside", has: "Go on in the chat" },
+  // What went wrong once, held down: each is looked at, and checked by what the window did.
+  { name: "37a-page-waits-for-a-yes", app: { width: 1100, height: 620 }, set: { card: CARD, proposals: [PROPOSAL] }, do: [page("Settings"), door("Look"), toEnd], wait: 600, sees: ".g-standing", has: "Turn on printing" },
+  { name: "37b-a-name-changes-nothing", app: true, do: [type("bluetooth"), enter, pause(400), type("do not disturb"), enter, pause(400), type("is bluetooth on?"), enter], wait: 900, yes: () => previews.length === 0 },
+  { name: "37c-a-wish-does", app: true, do: [type("turn on night light"), enter], wait: 600, yes: () => previews.some((x) => x.id === "nightLight" && x.value === true) },
+  { name: "37d-one-ear", app: true, do: [(c) => c.js("for (let i = 0; i < 10; i++) window.__guide.shown()")], wait: 1500, yes: () => listeners.size === 1 },
+  { name: "37e-still-answering", app: true, set: { refuse: "still answering the last one" }, do: [type("why is it slow?"), enter], wait: 700, has: "still answering", hasNot: "Done." },
+  { name: "37f-each-page-from-its-top", app: { width: 1100, height: 480 }, do: [page("Settings"), door("Look"), toEnd, pause(200), clickNamed("Settings"), door("This computer")], wait: 600, yes: (c) => c.js(`document.querySelector(".g-split").scrollTop === 0`) },
+  { name: "37g-a-letter-finds-the-line", app: true, do: [page("Settings"), (c) => c.js(`document.querySelector(".g-door").focus()`), key("b", "b")], wait: 400, yes: (c) => c.js(`document.querySelector(".ck-composer textarea").value === "b"`) },
+  { name: "37h-escape-closes-the-side-bar", app: { width: 640, height: 700 }, do: [click(".g-icon-button"), key("Escape")], wait: 400, hasNot: "New chat" },
+  { name: "37i-asked-without-a-model", app: true, set: { model: "none", models: NOTHING }, do: [page("Settings"), door("Screens and sound"), click('[data-id="volume"] .g-ask')], wait: 700, has: "Virgil needs a model", sees: ".g-standing" },
+  { name: "37j-nothing-to-connect", app: true, do: [page("Settings"), door("Connections")], wait: 700, has: "No Wi-Fi or Bluetooth was found" },
+  { name: "37k-privacy-with-a-model-here", app: true, set: { model: "local", models: { ...NOTHING, name: "local", pick: "local:able", choices: ["local:able"] } }, do: [page("Settings"), door("Privacy")], wait: 700, has: "It stays on this computer.", hasNot: "To the online model" },
   { name: "33-quick-playing", do: [type("play some jazz"), enter], wait: 1500 },
   { name: "24-app-narrow", app: { width: 640, height: 700 }, do: [type("why is it slow?"), enter], wait: 1500 },
   // The quick window, once a conversation starts: where you type moves to the bottom.
@@ -337,7 +392,7 @@ const STATES = [
 
 const server = makeServer({ routes, token: TOKEN, uiDir: join(root, "dist"), port: PORT, log: () => {} });
 await new Promise((res, rej) => server.once("error", rej).listen(PORT, "127.0.0.1", res));
-if (PARTS === 1) await rm(out, { recursive: true, force: true });
+if (PARTS === 1 && !process.argv[3]) await rm(out, { recursive: true, force: true });
 await mkdir(out, { recursive: true });
 const c = await chrome();
 const report = [];
@@ -345,11 +400,14 @@ const problems = [];
 try {
   await c.send("Page.enable");
   await c.send("Emulation.setDeviceMetricsOverride", { width: WIDTH, height: 900, deviceScaleFactor: 2, mobile: false });
-  for (const st of STATES.filter((_, i) => i % PARTS === PART - 1)) {
+  for (const st of STATES.filter((s, i) => (process.argv[3] ? s.name.startsWith(process.argv[3]) : i % PARTS === PART - 1))) {
     scenario = { welcome: false, offers: [], card: { items: [], sentence: "" }, proposals: [], model: "claude-cli", ...(st.set || {}) };
+    previews = [];
     const app = st.app ? { width: 1100, height: 740, ...(typeof st.app === "object" ? st.app : {}) } : null;
     await c.send("Emulation.setDeviceMetricsOverride", { width: app ? app.width : WIDTH, height: app ? app.height : 900, deviceScaleFactor: 2, mobile: false });
     await c.send("Page.navigate", { url: "about:blank" });
+    // Before the page loads: a side bar folded in the last state is read at the start.
+    await c.send("Storage.clearDataForOrigin", { origin: `http://127.0.0.1:${PORT}`, storageTypes: "all" });
     await c.send("Page.navigate", { url: `http://127.0.0.1:${PORT}/#t=${TOKEN}` });
     for (let i = 0; i < 60 && !(await c.js(`Boolean(document.querySelector(".g-card .ck-composer textarea"))`).catch(() => false)); i++) await sleep(100);
     // What the window program does when it shows the window, and a desktop behind it.
@@ -363,9 +421,15 @@ try {
     await sleep(st.wait || 500);
     if (st.then) await c.js(`document.querySelector(${JSON.stringify(st.then)}).scrollIntoView({ block: "start" })`);
     if (st.then) await sleep(200);
-    const words = await c.js(`document.querySelector(".g-card").innerText`);
+    const says = () => c.js(`document.querySelector(".g-card").innerText`);
+    const right = (w) => (!st.has || w.includes(st.has)) && (!st.hasNot || !w.includes(st.hasNot));
+    let words = await says();
+    // A busy computer gets ten seconds more, not a red mark.
+    for (let i = 0; i < 100 && !right(words); i++) (await sleep(100), (words = await says()));
     if (st.has && !words.includes(st.has)) problems.push(`${st.name}: "${st.has}" is not in the window: ${words.slice(0, 300)}`);
     if (st.hasNot && words.includes(st.hasNot)) problems.push(`${st.name}: "${st.hasNot}" is still in the window`);
+    if (st.yes && !(await st.yes(c))) problems.push(`${st.name}: that is not what the window did (${JSON.stringify(previews)}, ${listeners.size} listening)`);
+    if (st.sees && !(await c.js(`(() => { const e = document.querySelector(${JSON.stringify(st.sees)}); if (!e) return false; const r = e.getBoundingClientRect(); const on = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); return Boolean(on && (e === on || e.contains(on))); })()`))) problems.push(`${st.name}: ${st.sees} cannot be seen or pressed`);
     const m = await c.js(`(() => { const card = document.querySelector(".g-card").getBoundingClientRect(); const veil = getComputedStyle(document.querySelector(".g-veil")); const shadow = getComputedStyle(document.querySelector(".g-card")).boxShadow; return { title: document.title, card: Math.ceil(card.height), top: parseFloat(veil.paddingTop), bottom: parseFloat(veil.paddingBottom), side: parseFloat(veil.paddingLeft), shadow, scroll: document.querySelector(".g-body") ? document.querySelector(".g-body").scrollHeight > document.querySelector(".g-body").clientHeight + 1 : false }; })()`);
     if (app) {
       // The app window is the size the desktop gives it: photographed whole.
@@ -391,6 +455,7 @@ try {
 } finally {
   await c.close();
   server.close();
+  server.closeAllConnections();
 }
 await writeFile(join(out, PARTS === 1 ? "report.json" : `report-${PART}.json`), JSON.stringify(report, null, 2) + "\n");
 console.log(report.map((r) => `${r.state.padEnd(22)} window ${String(r.window).padStart(4)} px${r.scrolls ? "  (scrolls inside)" : ""}`).join("\n"));

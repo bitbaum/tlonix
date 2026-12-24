@@ -1,0 +1,17 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": {
+        "Authors": [{ "Name": "Tlonix" }],
+        "Category": "Date and Time",
+        "Description": "The time; behind it the month, the weather, alarms, timers and other cities",
+        "EnabledByDefault": true,
+        "FormFactors": ["desktop"],
+        "Icon": "preferences-system-time",
+        "Id": "com.tlonix.clock",
+        "License": "MIT",
+        "Name": "Clock",
+        "Version": "0.1.0"
+    },
+    "X-Plasma-API-Minimum-Version": "6.0",
+    "X-Plasma-Provides": ["org.kde.plasma.time", "org.kde.plasma.date"]
+}
