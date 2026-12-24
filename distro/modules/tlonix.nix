@@ -396,8 +396,9 @@ in
       example = lib.literalExpression "[ pkgs.vlc ]";
       description = ''
         What anybody expects of a computer on its first day and Plasma does
-        not bring: something that plays a film, and a calculator. An empty
-        list leaves them out.
+        not bring: something that plays a film, a calculator, and the clock app
+        that rings the alarms and timers of the clock in the bar. A list of
+        your own replaces all three; an empty one leaves them out.
       '';
     };
 
@@ -440,7 +441,8 @@ in
         Let the sky show the real weather. Every 15 minutes the wallpaper asks
         api.open-meteo.com for the weather at the place above, rounded to 0.1
         degree, and sends nothing else. `false` makes no call; the sun, the
-        moon and the stars are computed on the machine either way.
+        moon and the stars are computed on the machine either way. It is also
+        what the clock in the bar starts with, for whoever has not chosen.
       '';
     };
 
@@ -1082,6 +1084,7 @@ in
             TLONIX_GUIDE_FLAKE = cfg.guide.flake.dir;
             TLONIX_GUIDE_HOST = cfg.guide.flake.host;
             TLONIX_GUIDE_SETTINGS = "user";
+            TLONIX_WEATHER = if cfg.sky.weather.enable then "1" else "0";
             TLONIX_GUIDE_SHORTCUT = if cfg.keys.virgil == null then "" else cfg.keys.virgil;
             TLONIX_GUIDE_LISTEN_SHORTCUT = if cfg.keys.virgilSpeak == null then "" else cfg.keys.virgilSpeak;
             TLONIX_GUIDE_ALT_SHORTCUT = cfg.guide.altShortcut;
