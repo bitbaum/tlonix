@@ -139,7 +139,7 @@ doctor_computer() {
   case "$text" in
     yes) ok "fingerprint reader: here, and Linux can use it (add a finger in System Settings, Users)" ;;
     no) warn "fingerprint reader: here, of a kind Linux cannot use yet" ;;
-    *) ok "fingerprint reader: none known found" ;;
+    *) ok "fingerprint reader: none found that Linux knows" ;;
   esac
 
   for battery in "$sys"/class/power_supply/*; do
@@ -179,34 +179,45 @@ doctor_computer() {
 
 # The same lines in a text file, for a bug report or for whoever wants to know
 # whether Tlonix runs on this model.
+report_text() {
+  doctor_form=report
+  echo "Tlonix on this computer, $(date +%F)"
+  echo
+  echo "Written by: tlonix doctor --report"
+  echo "No serial number, network address or name of a person is in it. It was sent nowhere."
+  echo
+  echo "  $(os_field PRETTY_NAME), NixOS $(cat "$current/nixos-version" 2>/dev/null || echo "not known"), Linux $(uname -r)"
+  echo
+  doctor_graphics
+  doctor_computer
+  echo
+  echo "What only a person can say (fill in what you tried):"
+  echo
+  echo "  closing the lid and opening it again:"
+  echo "  battery lost in one night of sleep:"
+  echo "  keys for brightness and sound:"
+  echo "  a second screen:"
+  echo "  the camera in a call:"
+}
+
 doctor_report() {
-  local to="${1:-}" n=1
+  local to="${1:-}" text n=1
+  case "$to" in -*) die "--report takes a file, not $to (see: tlonix doctor --help)" ;; esac
   if [ -z "$to" ]; then
+    [ -n "${HOME:-}" ] || die "there is no home folder to write to: tlonix doctor --report FILE"
     to="$HOME/tlonix-report-$(date +%F).txt"
     while [ -e "$to" ]; do n=$((n + 1)) to="$HOME/tlonix-report-$(date +%F)-$n.txt"; done
   elif [ -e "$to" ]; then
     die "$to is there already"
   fi
-  doctor_form=report
-  {
-    echo "Tlonix on this computer, $(date +%F)"
-    echo
-    echo "Written by: tlonix doctor --report"
-    echo "No serial number, network address or name of a person is in it. It was sent nowhere."
-    echo
-    echo "  $(os_field PRETTY_NAME), NixOS $(cat "$current/nixos-version" 2>/dev/null || echo "not known"), Linux $(uname -r)"
-    echo
-    doctor_graphics
-    doctor_computer
-    echo
-    echo "What only a person can say (fill in what you tried):"
-    echo
-    echo "  closing the lid and opening it again:"
-    echo "  battery lost in one night of sleep:"
-    echo "  keys for brightness and sound:"
-    echo "  a second screen:"
-    echo "  the camera in a call:"
-  } >"$to" || die "could not write $to"
+  text=$(report_text)
+  # noclobber: never over a file, nor through a link. What a full disk cut
+  # short does not stay.
+  (set -C && : >"$to") 2>/dev/null || die "could not write $to"
+  if ! printf '%s\n' "$text" 2>/dev/null >"$to"; then
+    rm -f "$to"
+    die "could not write $to (is the disk full?)"
+  fi
   echo "Written to $to. Nothing was sent."
   echo "To tell others how this model does: https://github.com/bitbaum/tlonix/issues"
 }

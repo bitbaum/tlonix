@@ -536,6 +536,14 @@ if grep -qF "computer: LENOVO ThinkPad" "$report" && grep -q "Linux " "$report" 
 if grep -iE "secret|0a:?1b:?2c|lovelace|ada@|$work" "$report" || grep -wF -e "$(id -un)" -e "$(uname -n)" "$report"; then fail "report: holds what it must not"; else pass "report: no serial number, address or name"; fi
 expect "report: a second one does not write over the first" 0 "-2.txt" -- "$tlonix" doctor --report
 expect "report: a file that is there is left alone" 1 "is there already" -- "$tlonix" doctor --report "$report"
+expect "report: a wrong word is no file name" 1 "takes a file, not --json" -- "$tlonix" doctor --report --json
+expect "report: a folder that is not there" 1 "tlonix: could not write $work/none/r.txt" -- "$tlonix" doctor --report "$work/none/r.txt"
+expect "report: a name with a space" 0 "Nothing was sent." -- "$tlonix" doctor --report "$work/my report.txt"
+ln -s "$work/elsewhere" "$work/a-link"
+expect "report: not through a link" 1 "could not write" -- "$tlonix" doctor --report "$work/a-link"
+# (No file may grow: what a full disk does.)
+expect "report: a full disk" 1 "is the disk full?" -- bash -c 'trap "" XFSZ; ulimit -f 0; exec "$@"' - "$tlonix" doctor --report "$work/full.txt"
+if [ -e "$work/full.txt" ] || [ -e "$work/elsewhere" ]; then fail "report: something was left behind"; else pass "report: nothing is left behind"; fi
 rm -f "$HOME/.gitconfig" "$HOME"/tlonix-report-*
 
 # What no driver took, and a reader Linux cannot use.
