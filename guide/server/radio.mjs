@@ -84,6 +84,8 @@ export class Radio {
     this.queue = [];
     this.procs = null;
     this.turn = 0;
+    this.paused = false; // stopped by the person, not come to its end
+    this.at = this.start0 = this.began = 0; // seconds into a file, and when it began
   }
 
   status() {
@@ -155,7 +157,10 @@ export class Radio {
     for (let tries = Math.min(4, this.queue.length); tries > 0; tries--) {
       const s = this.queue.shift();
       this.queue.push(s);
-      if (await this.tune(s, turn)) {
+      const from = s.from || 0;
+      s.from = 0;
+      if (await this.tune(s, turn, from)) {
+        [this.paused, this.start0, this.began] = [false, from, Date.now()];
         this.now = this.last = { name: s.name, country: s.country, tags: s.tags, query: s.query, ...(s.path ? { file: true, by: s.by } : {}) };
         this.line = s.path ? `Playing ${s.name}${s.by ? ` by ${s.by}` : ""}, from your music.` : this.before ? `${this.before}${s.name}.` : `Playing ${s.name}, live radio.`;
         this.told();
@@ -173,11 +178,20 @@ export class Radio {
     if (this.now || !this.last) return this.status();
     // Back to the one that was on, which went to the end of the round.
     this.queue.unshift(this.queue.pop());
+    this.queue[0].from = this.at; // a file goes on where it was
+    return await this.next(true);
+  }
+
+  /** The track before, of their own files. */
+  async back() {
+    this.queue.unshift(...this.queue.splice(-2));
     return await this.next();
   }
 
   stop() {
     this.turn++;
+    if (this.now) this.at = this.now.file ? this.start0 + (Date.now() - this.began) / 1000 : 0;
+    this.paused = true;
     this.end();
     this.now = null;
     this.told();
@@ -191,10 +205,10 @@ export class Radio {
   }
 
   /** Start one station; true when its sound has arrived. */
-  tune(s, turn) {
+  tune(s, turn, at = 0) {
     this.end();
     return new Promise((resolve) => {
-      const from = this.start("ffmpeg", ["-hide_banner", "-loglevel", "error", "-nostdin", ...(s.path ? ["-protocol_whitelist", "file", "-i", `file:${s.path}`] : ["-protocol_whitelist", "http,https,tcp,tls,crypto,hls,httpproxy", "-reconnect", "1", "-reconnect_streamed", "1", "-reconnect_delay_max", "5", "-i", s.url]), "-vn", "-ac", "2", "-ar", String(RATE), "-f", "s16le", "-"], { stdio: ["ignore", "pipe", "ignore"] });
+      const from = this.start("ffmpeg", ["-hide_banner", "-loglevel", "error", "-nostdin", ...(s.path ? ["-protocol_whitelist", "file", ...(at ? ["-ss", at.toFixed(1)] : []), "-i", `file:${s.path}`] : ["-protocol_whitelist", "http,https,tcp,tls,crypto,hls,httpproxy", "-reconnect", "1", "-reconnect_streamed", "1", "-reconnect_delay_max", "5", "-i", s.url]), "-vn", "-ac", "2", "-ar", String(RATE), "-f", "s16le", "-"], { stdio: ["ignore", "pipe", "ignore"] });
       const to = this.start("pw-cat", ["--playback", "--rate", String(RATE), "--channels", "2", "--format", "s16", "--media-role", "Music", "-P", JSON.stringify({ "media.name": s.name, "application.name": "Virgil" }), "-"], { stdio: ["pipe", "ignore", "ignore"] });
       const mine = (this.procs = [from, to]);
       let settled = false;

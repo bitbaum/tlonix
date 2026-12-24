@@ -82,6 +82,7 @@ import { cleanAttachments } from "./model/attachments.mjs";
 import { honestReply } from "./model/honest.mjs";
 import { Memory, memoryWish, quoted } from "./memory.mjs";
 import { asksPlaying } from "../shared/play.mjs";
+import { announce } from "./mpris.mjs";
 import { musicPlaces } from "./musicplaces.mjs";
 import { ownMusic } from "./ownmusic.mjs";
 import { compactPrompt, hint, systemPrompt } from "./model/prompt.mjs";
@@ -1418,6 +1419,7 @@ async function serve() {
   state.missing().catch(() => {});
 
   await exportDbus().catch((e) => log(`D-Bus name: ${e.message}`));
+  announce(radio, events, { log, raise: () => toggle(true, "app").catch((e) => log(e.message)) });
   if (env.TLONIX_GUIDE_KWIN !== "0") {
     await loadKwinScript();
     await loadSwipes();

@@ -116,7 +116,8 @@ is the same as Meta+Alt+Space.
   station with the same kind of music, which he says. Who the artists are is
   known on this computer: `artists.json`, about 22,000 names from Wikidata
   (CC0), made by `scripts/artists.mjs`. "On Spotify" names the place.
-  "What's playing?" is answered without a model.
+  "What's playing?" is answered without a model. The desktop is told what plays
+  (`server/mpris.mjs`), so the bar, the media keys and a headset's button work.
 - **What he knows about you**: "Remember that I'm vegetarian" is kept at once,
   word for word, without a model. A model may keep something too, but only by
   pointing at words the person really said (`server/memory.mjs`, `quoted`), and
