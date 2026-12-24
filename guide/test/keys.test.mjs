@@ -71,6 +71,7 @@ test("one list: on Tlonix the keys are Plasma's own, elsewhere Virgil registers 
   assert.ok(there.find((g) => g.name === "Windows").keys.some((k) => k.key === "Meta+Alt+T"));
   assert.equal(there.find((g) => g.name === "Workspaces").keys.filter((k) => k.key.includes("1…4")).length, 2);
   assert.ok(!JSON.stringify(shown).includes("1…4"));
+  assert.ok(!JSON.stringify(shown).includes("Ctrl+C"), "how Ctrl+C copies is Tlonix's own terminal");
 });
 
 test("a key opens the person's own browser, and says so when there is none", async () => {

@@ -411,7 +411,9 @@ The look, unless `tlonix.look.enable = false`:
   Text" in Plasma's screenshot program reads English and the language of
   `i18n.defaultLocale` (German, Spanish, French, Italian, Portuguese). NixOS
   builds the program without a language; ours is a copy with the languages
-  put in, not a new build.
+  put in, not a new build. For three minutes after a text was read the program
+  waits behind its notice, and in the next picture the first drawing of a part
+  does not take: draw it again (Spectacle 6.8.4, not ours).
 - **A plain desktop, should ours not start** (`tlonix-desktop-rescue.service`):
   when Tlonix's desktop falls three times in a minute, systemd stops trying,
   and the screen would stay black. Then Plasma's own shell starts under the

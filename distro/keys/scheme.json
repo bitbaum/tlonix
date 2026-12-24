@@ -220,7 +220,7 @@
     { "key": "Ctrl+R", "does": "Search everything you typed", "group": "In the terminal", "source": "distro/pkgs/shell/shell.bash" },
     { "key": "Alt+C", "does": "Go to a folder below this one", "group": "In the terminal", "source": "distro/pkgs/shell/shell.bash" },
     { "key": "Ctrl+T", "does": "Put a file's path on the line", "group": "In the terminal", "source": "distro/pkgs/shell/shell.bash" },
-    { "key": "Ctrl+C", "does": "Copy, if something is marked with Shift and the mouse; stop what runs, if not. Marked without Shift, it is copied already", "group": "In the terminal", "source": "distro/modules/tlonix.nix kittyDefaultConf" },
+    { "key": "Ctrl+C", "does": "Copy, if something is marked with Shift and the mouse; stop what runs, if not. Marked without Shift, it is copied already", "group": "In the terminal", "source": "distro/modules/tlonix.nix kittyDefaultConf", "only": "tlonix" },
     { "key": "Ctrl+Shift+V", "does": "Paste", "group": "In the terminal", "source": "kitty options/definition.py: paste_from_clipboard" }
   ],
   "plasmaDefaults": [
