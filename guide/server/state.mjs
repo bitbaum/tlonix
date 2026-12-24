@@ -14,7 +14,8 @@
 
 import { execFile } from "node:child_process";
 import { randomBytes } from "node:crypto";
-import { appendFile, mkdir, readFile, rename, writeFile } from "node:fs/promises";
+import { appendFile, mkdir, mkdtemp, readFile, rename, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
 import { dirname, join, relative } from "node:path";
 import { say, sayChange, validate } from "./catalogue.mjs";
 import { driverFor } from "./drivers.mjs";
@@ -22,9 +23,9 @@ import { driverFor } from "./drivers.mjs";
 const TRAILER = "Changed-with: Virgil (Tlonix guide)";
 const BEFORE = "Virgil-before: ";
 
-function git(dir, args) {
+function git(dir, args, env) {
   return new Promise((resolve, reject) => {
-    execFile("git", ["-C", dir, ...args], { timeout: 20000 }, (err, stdout, stderr) => {
+    execFile("git", ["-C", dir, ...args], { timeout: 20000, ...(env ? { env: { ...process.env, ...env } } : {}) }, (err, stdout, stderr) => {
       if (err) reject(new Error(String(stderr || err.message).trim()));
       else resolve(String(stdout));
     });
@@ -320,10 +321,34 @@ export class State {
   async commit(subject, before) {
     if (!(await this.inGit())) return this.remember(subject, before);
     const rel = relative(this.flakeDir, this.settingsFile);
-    await git(this.flakeDir, ["add", "--", rel]);
     const body = [subject, "", TRAILER, `${BEFORE}${JSON.stringify(before)}`].join("\n");
+    // A program waiting for its yes stands in the file already (system.mjs);
+    // it is not written into the history before that.
+    const now = await readFile(this.settingsFile, "utf8");
+    const approved = this.approved?.(now) ?? now;
+    if (approved !== now) return await this.commitText(rel, approved, body);
+    await git(this.flakeDir, ["add", "--", rel]);
     await git(this.flakeDir, ["commit", "--no-verify", "-q", "-m", body, "--only", "--", rel]);
     return (await git(this.flakeDir, ["rev-parse", "--short", "HEAD"])).trim();
+  }
+
+  /** Commits this text as the file, and leaves the file and what is staged alone. */
+  async commitText(rel, text, body) {
+    const dir = await mkdtemp(join(tmpdir(), "virgil-"));
+    const g = (args) => git(this.flakeDir, args, { GIT_INDEX_FILE: join(dir, "index") }).then((o) => o.trim());
+    try {
+      await writeFile(join(dir, "text"), text);
+      const head = await g(["rev-parse", "HEAD"]);
+      const top = await g(["rev-parse", "--show-prefix"]);
+      await g(["read-tree", "HEAD"]);
+      const blob = await g(["hash-object", "-w", "--no-filters", join(dir, "text")]);
+      await g(["update-index", "--add", "--cacheinfo", `100644,${blob},${top}${rel}`]);
+      const made = await g(["commit-tree", await g(["write-tree"]), "-p", head, "-m", body]);
+      await g(["update-ref", "HEAD", made, head]);
+      return await g(["rev-parse", "--short", made]);
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
   }
 
   /** Write the previews down and commit them. */

@@ -6,6 +6,7 @@ import { spawn } from "node:child_process";
 import { finishedSpeaking, hearLevel, levelOf, PAUSE_START } from "../shared/pause.mjs";
 
 const RATE = 16_000;
+export const OURS = "virgil-take"; // how the take is called among all that sounds (hush.mjs)
 const LONGEST = 60_000;
 export const DONE_AFTER_MS = 2000; // the same as in the window
 
@@ -30,14 +31,14 @@ export function wav(pcm) {
 /** How loud a piece of sound is, 0 to 1. */
 export const loudness = (pcm) => levelOf(Array.from({ length: pcm.length >> 1 }, (_, i) => pcm.readInt16LE(i * 2) / 32768));
 
-const record = () => spawn("pw-record", ["--raw", "--rate", String(RATE), "--channels", "1", "--format", "s16", "--latency", "20ms", "--media-role", "Communication", "-"], { stdio: ["ignore", "pipe", "ignore"] });
+const record = () => spawn("pw-record", ["--raw", "--rate", String(RATE), "--channels", "1", "--format", "s16", "--latency", "20ms", "--media-role", "Communication", "-P", `{ node.name = "${OURS}" }`, "-"], { stdio: ["ignore", "pipe", "ignore"] });
 
 /**
  * Starts at once. level(0..1) is told about ten times a second, from the first
  * real sample on; ended() once, when the take closed by itself.
  */
 export class Recording {
-  constructor({ level = () => {}, ended = () => {}, start = record, now = Date.now, longest = LONGEST }) {
+  constructor({ level = () => {}, ended = () => {}, start = record, now = Date.now, longest = LONGEST, patience = 0 }) {
     Object.assign(this, { now, onEnd: ended, chunks: [], tapped: false, open: true, loudest: 0, part: Buffer.alloc(0), pause: PAUSE_START });
     this.p = start();
     this.gone = new Promise((resolve) => {
@@ -59,6 +60,16 @@ export class Recording {
       if (this.tapped && finishedSpeaking(this.pause, DONE_AFTER_MS)) this.end();
     });
     this.timer = setTimeout(() => this.end(), longest);
+    // In a conversation: closed again when nobody begins to speak.
+    if (patience) this.wait(patience);
+  }
+  wait(ms) {
+    clearTimeout(this.waiting);
+    this.waiting = setTimeout(() => !this.spoke && this.end(), ms);
+  }
+  /** Whether somebody has begun to speak, by the same rule that hears them stop. */
+  get spoke() {
+    return finishedSpeaking(this.pause, 0);
   }
   end() {
     if (!this.open) return;
@@ -68,13 +79,20 @@ export class Recording {
   close() {
     this.open = false;
     clearTimeout(this.timer);
+    clearTimeout(this.waiting);
     this.p.kill("SIGTERM");
+  }
+  /** What was recorded up to now. */
+  soFar() {
+    const all = Buffer.concat(this.chunks);
+    this.chunks = [all];
+    return all.subarray(0, all.length & ~1);
   }
   /** Closed, and what was recorded. */
   stop() {
     this.close();
-    const all = Buffer.concat(this.chunks);
+    const all = this.soFar();
     this.chunks = [];
-    return all.subarray(0, all.length & ~1);
+    return all;
   }
 }
