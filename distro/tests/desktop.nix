@@ -450,8 +450,9 @@
           print(machine.succeed("${asAlice "tlonix-look --at 2026-12-20T23:00"}"))
           machine.sleep(8)
           machine.screenshot("start-night")
+          # The first opening reads every program; typed too early, the words went to KDE's search.
           machine.send_key("meta_l")
-          machine.sleep(6)
+          machine.sleep(20)
           machine.screenshot("start-launcher")
           # What no program answers to is offered to Virgil.
           machine.send_chars("make it cosy")
@@ -580,7 +581,7 @@
           # A computer nobody touches sleeps after a while, and a sleeping one rings nothing.
           awake = "${asAlice "busctl --user call org.freedesktop.PowerManagement /org/freedesktop/PowerManagement/Inhibit org.freedesktop.PowerManagement.Inhibit HasInhibit"} | grep -q "
           machine.succeed(awake + "false")
-          machine.succeed("${asAlice "busctl --user call org.kde.kclockd /Timers org.kde.kclock.TimerModel addTimer isbsb 600 '' false '' true"}")
+          machine.succeed("${asAlice "busctl --user call org.kde.kclockd /Timers org.kde.kclock.TimerModel addTimer isbsb 600 \\\"\\\" false \\\"\\\" true"}")
           machine.wait_until_succeeds(awake + "true", timeout=20)
           machine.sleep(2)
           machine.screenshot("clock-timer")
