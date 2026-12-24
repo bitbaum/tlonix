@@ -161,6 +161,7 @@ in
         launcher = lib.getExe installer;
         template = ../template/flake.nix;
         standIn = ./without-the-window;
+        page = ../iso/installer/branding/tlonix;
         answers = builtins.toJSON (
           answers
           // {
@@ -215,6 +216,14 @@ in
         grep -q 'locked: true' $brand/BeforeTheDiskLocked.qml
         ls $brand/lang | paste -sd' ' | tee languages
         test "$(cat languages)" = "calamares-tlonix_de.qm calamares-tlonix_es.qm calamares-tlonix_fr.qm calamares-tlonix_pt_BR.qm"
+        # Every sentence of the page has its translation: one that was changed
+        # on one side only would be shown in English.
+        grep -oP 'qsTr\("\K([^"\\]|\\.)*' $page/BeforeTheDisk.qml | sed 's/\\"/"/g' | sort > said
+        test "$(wc -l < said)" = 4
+        for ts in $page/lang/*.ts; do
+          sed -n 's|^ *<source>\(.*\)</source>$|\1|p' $ts | sort | diff said -
+          test "$(grep -c '<translation>..*</translation>$' $ts)" = 4
+        done
         starts() { # <what lsblk says>: the settings Calamares would be started with
           printf '#!/bin/sh\nprintf "%%b" "%s"\n' "$1" > lsblk-said && chmod +x lsblk-said
           sed -E "s|[^ (]*/bin/lsblk|$PWD/lsblk-said|; s|^exec .*|echo \"\$XDG_CONFIG_DIRS\"|" $launcher > started
@@ -299,6 +308,12 @@ in
         PATH=$PWD/bin:$PATH python3 -B $standIn/run-job.py $job open.json
         grep -q 'networking.hostName = "analytical-engine";' root/etc/nixos/configuration.nix
         if grep -q autoLogin root/etc/nixos/configuration.nix; then exit 1; fi
+
+        # Started from the menu's line with the newest Linux (`live` looks for
+        # this file there), the machine gets that Linux.
+        printf '[Defaults]\nKernel=latest\n' > newest.conf
+        NIXOS_GENERATE_CONFIG=$PWD/newest.conf PATH=$PWD/bin:$PATH python3 -B $standIn/run-job.py $job $answersPath
+        grep -qx '  boot.kernelPackages = pkgs.linuxPackages_latest;' root/etc/nixos/configuration.nix
       '';
 
   # (a) The stick starts a computer and lands on the Tlonix desktop; one icon
