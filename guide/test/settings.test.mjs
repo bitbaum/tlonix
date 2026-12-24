@@ -4,6 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 import { loadCatalogue } from "../server/catalogue.mjs";
+import { programName, struggleSays } from "../server/struggle.mjs";
 import { computer } from "../server/computer.mjs";
 import { openSystemPage, systemPages } from "../server/pages.mjs";
 import { cleanWhere, whereIds, whereWords } from "../server/where.mjs";
@@ -47,4 +48,20 @@ test("this computer: facts, also where a program is missing", async () => {
   assert.equal(c.failed, 2);
   assert.equal(c.struggles, null);
   assert.ok(c.memory.total > c.memory.free && c.disk.total > c.disk.free);
+});
+
+test("after a freeze Virgil says what happened: once, in plain words, and only what the notes carry", () => {
+  const now = 1_800_000_000;
+  const stopped = { kind: "stopped", at: now - 600, cause: "processor", busiest: ["nix-daemon.service", "app-org.kde.kate@1a2b.service"], button: true };
+  assert.deepEqual(struggleSays([stopped], 0, now), {
+    at: now - 600,
+    title: "This computer stopped without shutting down",
+    body: "Too many programs wanted the processor at once; nix-daemon and kate had the most to do.",
+  });
+  assert.equal(struggleSays([stopped], stopped.at, now), null, "told already");
+  assert.equal(struggleSays([{ ...stopped, at: now - 3 * 86400 }], 0, now), null, "long ago");
+  for (const none of [null, [], [{}]]) assert.equal(struggleSays(none, 0, now), null);
+  assert.match(struggleSays([{ ...stopped, cause: "unknown", busiest: [] }], 0, now).body, /no overload/);
+  assert.equal(struggleSays([{ ...stopped, kind: "slow", cause: "memory", busiest: [] }], 0, now).body, "Memory ran short.");
+  assert.deepEqual(["app-firefox-4242.scope", "app-flatpak-org.mozilla.Thunderbird-77.scope", "app-gnome\\x2dcalc@x.service"].map(programName), ["firefox", "Thunderbird", "gnome-calc"]);
 });

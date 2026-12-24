@@ -24,7 +24,7 @@
     <published>2026-12-24T03:10:00Z</published>
     <updated>2026-12-24T03:10:00Z</updated>
     <content type="html">&lt;p&gt;Our own laptop froze. Many programs worked at once, the desktop had to wait in the same queue as all of them, and only the power button helped. Now the desktop comes first, then programs, then updates being built in the background. If memory runs out, a program is closed and not the desktop. A computer that has stopped completely restarts by itself, if its hardware can do that.&lt;/p&gt;
-        &lt;p&gt;Tlonix also keeps notes about such moments: how long the desktop had to wait and what was busiest. They are written to the disk at once, so they are still there after the power button. “tlonix-steady report” shows them, and so does Virgil under Settings, This computer. They stay on your computer.&lt;/p&gt;
+        &lt;p&gt;Tlonix also keeps notes about such moments: how long the desktop had to wait and what was busiest. They are written to the disk at once, so they are still there after the power button. “tlonix-steady report” shows them, and so does Virgil under Settings, This computer. When the computer is back, Virgil says once what happened, in one sentence. The notes stay on your computer.&lt;/p&gt;
         &lt;p&gt;This was tried in a virtual computer that was overloaded and then cut off, not yet in daily use.&lt;/p&gt;</content>
   </entry>
   <entry>

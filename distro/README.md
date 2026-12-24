@@ -825,6 +825,10 @@ carry it. They are in `/var/lib/tlonix/steady`, readable by the computer's
 administrators, at most 2 MB, and are never sent anywhere. Virgil shows the
 last one in Settings, This computer.
 
+When the computer is back, Virgil says once, in a notice of one or two
+sentences, what the newest note carries (`guide/server/struggle.mjs`), and
+Settings › This computer looks into it. Nothing is sent anywhere.
+
 ## Undo
 
 - **Back to the system before.** `sudo nixos-rebuild switch --rollback --no-reexec`

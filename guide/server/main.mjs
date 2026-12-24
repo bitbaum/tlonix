@@ -60,6 +60,7 @@ import { choicesUnder, isAppName, searchApps, shelves, withChoices } from "./app
 import { addedWebApps, addStandardApps, addWebApp, openWebApp, removeWebApp } from "./webapps.mjs";
 import { openPage, openScreen } from "./screens.mjs";
 import { computer } from "./computer.mjs";
+import { struggleSays } from "./struggle.mjs";
 import { openSystemPage, systemPages } from "./pages.mjs";
 import { cleanWhere, whereIds, whereWords } from "./where.mjs";
 import { applyMood, loadMoods, publicMoods } from "./moods.mjs";
@@ -490,6 +491,20 @@ async function serve() {
   };
   setInterval(lookForUpdate, 10 * 60 * 1000).unref();
   setTimeout(lookForUpdate, 60 * 1000).unref();
+
+  // After a freeze: said once, when the computer is back (server/struggle.mjs).
+  const struggleFile = join(stateDir, "struggle-told");
+  const lookForStruggle = async () => {
+    const toldAt = Number(await readFile(struggleFile, "utf8").catch(() => 0)) || 0;
+    const s = struggleSays((await computer()).struggles, toldAt);
+    if (!s) return;
+    await mkdir(stateDir, { recursive: true });
+    await writeFile(struggleFile, String(s.at));
+    await call("org.freedesktop.Notifications", "/org/freedesktop/Notifications", "org.freedesktop.Notifications", "Notify", "susssasa{sv}i", ["Virgil", 0, "tlonix-guide", s.title, `${s.body} In my window, Settings, This computer looks into it.`, [], asVirgil(), 0]);
+  };
+  const struggled = () => lookForStruggle().catch((e) => log(`freeze notes: ${e.message}`));
+  setTimeout(struggled, 30 * 1000).unref();
+  setInterval(struggled, 10 * 60 * 1000).unref();
 
   // A build that finishes while nobody looks at the window says so once, through
   // the desktop's own notifications, and stays there until it is read: it waits

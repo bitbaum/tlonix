@@ -265,6 +265,7 @@ export function Privacy({ models, speech, onAsk, onPage }: { models: Models | nu
           Stop it
         </button>
       </div>
+      <Fact name="The clock" say="Opened, it asks Open-Meteo for the weather the same way, unless you turned that off in it, and reads the news feeds you added there. There are none to begin with." fix={null} />
       <Fact name="Updates" say="This computer asks GitHub and NixOS for new versions. Nothing about you goes with it." fix={null} />
       <Fact name="Reports about you" say="Tlonix sends none." fix={null} />
       <p className="g-quiet">As with any connection, whoever is asked sees the internet address it comes from. Apps and websites you use have their own rules.</p>
