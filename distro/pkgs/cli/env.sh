@@ -49,7 +49,7 @@ list_kinds() {
 
 # The kind a word means, or nothing.
 kind_named() {
-  jq -r --arg k "$1" '(.aliases[$k] // $k) as $n | if .kinds[$n] then $n else empty end' "$kinds_file"
+  jq -r --arg k "${1,,}" '(.aliases[$k] // $k) as $n | if .kinds[$n] then $n else empty end' "$kinds_file"
 }
 
 # This machine's nixpkgs as its flake.lock pins it: "<commit> <hash> <day>".
@@ -89,11 +89,12 @@ ask_pkgs() {
   nix-instantiate --eval --json --strict -E "({ $(pkgs_expr) }: $1) { }" 2>/dev/null | jq -r . 2>/dev/null || true
 }
 
-# open, closed, or missing.
+# open, closed, missing, broken (it is there, and cannot be used as it is), or
+# unknown: Nix could not look, which is not the same as "there is none".
 package_state() {
   local said
-  said=$(ask_pkgs "let p = pkgs.lib.attrByPath (pkgs.lib.splitString \".\" \"$1\") null pkgs; in if !(pkgs.lib.isDerivation p) then \"missing\" else if p.meta.unfree or false then \"closed\" else builtins.seq p.outPath \"open\"")
-  echo "${said:-missing}"
+  said=$(ask_pkgs "let p = pkgs.lib.attrByPath (pkgs.lib.splitString \".\" \"$1\") null pkgs; is = builtins.tryEval (pkgs.lib.isDerivation p); in if !(is.success && is.value) then \"missing\" else if p.meta.unfree or false then \"closed\" else if (builtins.tryEval p.outPath).success then \"open\" else \"broken\"")
+  echo "${said:-unknown}"
 }
 
 env_packages=()
@@ -127,6 +128,8 @@ add_word() {
   case "$(package_state "$1")" in
     open) add_package "$1" ;;
     closed) die "'$1' is not free software, and a project's shell takes only what is. For this computer: tlonix virgil install $1" ;;
+    broken) die "'$1' is there, but marked as broken, unsafe or not for this kind of computer, so it is not taken" ;;
+    unknown) die "'$1' could not be looked up: this computer's package set did not answer (without a network it has to be here already)" ;;
     *) die "there is no package '$1' (kinds: tlonix env --list; packages: search.nixos.org/packages)" ;;
   esac
 }
@@ -284,7 +287,7 @@ make_new() {
 }
 
 cmd_env() {
-  local yes=no a w envrc="" shell="" part
+  local yes=no a w envrc="" shell="" part undo
   local -a words=() ignore=()
   for a in "$@"; do
     case "$a" in
@@ -302,6 +305,7 @@ cmd_env() {
   if [ -z "$new_name" ] && { [ "$PWD" -ef "$HOME" ] || [ "$PWD" = / ]; }; then
     die "this is not a project's folder. Go into one first, or start one: tlonix new NAME"
   fi
+  [ -w . ] || die "you may not write in this folder ($PWD); nothing was changed"
 
   # A project that already says what it needs keeps its own words.
   local own=""
@@ -339,6 +343,9 @@ cmd_env() {
       echo "Found here: $env_why"
     fi
     shell=$(shell_nix)
+    if [ "$env_python" = yes ] && ! foreign_programs; then
+      env_notes+=("The Python that uv fetches is made for other Linuxes, and this system does not start those yet. It needs programs.nix-ld.enable = true.")
+    fi
   else
     echo "$own already says what this project needs."
   fi
@@ -401,7 +408,10 @@ cmd_env() {
   if [ -n "$new_name" ]; then
     echo "To undo it: delete the folder $new_name."
   elif [ -n "$shell" ]; then
-    echo "To undo it: delete shell.nix, .envrc and .direnv."
+    undo="shell.nix"
+    [ "$write_envrc" = no ] || undo+=", .envrc"
+    echo "To undo it: delete $undo and .direnv."
+    [ "$env_postgres" = no ] || echo "The database's data is in .postgres; before you delete that: db stop."
   else
     echo "To undo it: delete .envrc and .direnv."
   fi
@@ -420,6 +430,7 @@ cmd_new() {
   done
   [ -n "$name" ] || die "usage: tlonix new NAME [kind] (see: tlonix new --help)"
   [[ "$name" =~ ^[A-Za-z0-9_][A-Za-z0-9._-]*$ ]] || die "a project's name is one word of letters, digits, . _ and -"
+  [ -w . ] || die "you may not write in this folder ($PWD); nothing was changed"
   [ ! -e "$name" ] || die "there is already a '$name' here; nothing was changed"
 
   new_name=$name

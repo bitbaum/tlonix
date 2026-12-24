@@ -910,6 +910,7 @@ in
         nativeBuildInputs = [
           pkgs.util-linux
           pkgs.bashInteractive
+          pkgs.direnv
           pkgs.git
           pkgs.nix
           pkgs.openssh

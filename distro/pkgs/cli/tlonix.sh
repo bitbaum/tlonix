@@ -46,6 +46,27 @@ die() {
 
 have() { command -v "$1" >/dev/null 2>&1; }
 
+# Whether a program made for other Linuxes starts: the loader it asks for by
+# name is there, and is not the one NixOS has only to say that it cannot.
+foreign_programs() {
+  local loader
+  case "$(uname -m)" in
+    aarch64) loader=/lib/ld-linux-aarch64.so.1 ;;
+    *) loader=/lib64/ld-linux-x86-64.so.2 ;;
+  esac
+  loader=$(readlink -e "${TLONIX_LOADER:-$loader}" 2>/dev/null) || return 1
+  [[ "$loader" != *stub-ld* ]]
+}
+
+# This folder's .envrc, or one above it, as direnv sees it: "allowed",
+# "waiting" (no yes yet) or "refused"; nothing if there is none. It only asks:
+# to load one would run it, and download what it names.
+folder_tools() {
+  have direnv || return 0
+  direnv status --json 2>/dev/null |
+    jq -r '.state.foundRC.allowed | if . == 0 then "allowed" elif . == 1 then "waiting" elif . == 2 then "refused" else empty end' 2>/dev/null || true
+}
+
 is_help() {
   case "${1:-}" in -h | --help) return 0 ;; esac
   return 1
@@ -582,18 +603,27 @@ code_set_default() {
       ;;
     *)
       have "$1" || not_here "$1"
-      mkdir -p "$(dirname "$code_choice")"
-      echo "$1" >"$code_choice"
+      { mkdir -p "$(dirname "$code_choice")" && echo "$1" >"$code_choice"; } 2>/dev/null ||
+        die "your choice could not be written to $code_choice"
       echo "tlonix code opens $1 from now on. (Back: tlonix code --default none)"
       ;;
   esac
 }
 
 # Starts it with the project's tools, when the folder has them, the person
-# allowed them, and this shell has not brought them already.
+# allowed them, and this shell has not brought them already. The first time
+# they are downloaded, which can take minutes: what direnv and Nix say is seen.
 code_start() {
-  if [ -z "${DIRENV_DIR:-}" ] && have direnv && direnv exec . true >/dev/null 2>&1; then
-    exec direnv exec . "$@"
+  if [ -z "${DIRENV_DIR:-}" ]; then
+    case "$(folder_tools)" in
+      allowed)
+        if direnv exec . true >&2; then
+          DIRENV_LOG_FORMAT="" exec direnv exec . "$@"
+        fi
+        echo "tlonix: this folder's own tools did not load; $1 starts without them." >&2
+        ;;
+      waiting) echo "tlonix: this folder has tools of its own, which wait for your yes: direnv allow" >&2 ;;
+    esac
   fi
   exec "$@"
 }
@@ -706,9 +736,7 @@ doctor_builders() {
     fi
   fi
 
-  if [[ "$(readlink -f "${TLONIX_LOADER:-/lib64/ld-linux-x86-64.so.2}" 2>/dev/null)" == *nix-ld* ]]; then
-    ok "programs made for other Linuxes can start (nix-ld)"
-  fi
+  if foreign_programs; then ok "programs made for other Linuxes can start"; fi
 
   helper=$(code_default)
   if [ -n "$helper" ]; then
@@ -721,13 +749,10 @@ doctor_builders() {
     done
   fi
 
-  if [ -e .envrc ] && have direnv; then
-    if direnv exec . true >/dev/null 2>&1; then
-      ok "this folder's own tools are ready (.envrc)"
-    else
-      warn "this folder has its own tools, but they do not load: direnv allow, and see what it says"
-    fi
-  fi
+  case "$(folder_tools)" in
+    allowed) ok "this folder has its own tools, and you allowed them (.envrc)" ;;
+    waiting) ok "this folder has its own tools; they wait for your yes: direnv allow" ;;
+  esac
 
   for dev in "$devices"/ttyUSB[0-9]* "$devices"/ttyACM[0-9]*; do
     [ -e "$dev" ] || continue

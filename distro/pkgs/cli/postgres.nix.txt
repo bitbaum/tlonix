@@ -4,7 +4,7 @@
     (writeShellScriptBin "db" ''
       case "''${1:-}" in
         start)
-          mkdir -p "$PGHOST"
+          mkdir -p -m 700 "$PGHOST"
           [ -d "$PGDATA" ] || initdb --auth=peer --encoding=UTF8 --locale=C.UTF-8 >/dev/null || exit 1
           pg_ctl status >/dev/null ||
             pg_ctl start --wait --silent --log="$PGDATA/log" \

@@ -46,7 +46,9 @@ echo asked >>"$WORK/asked"
 case "$*" in
   *'"hello"'* | *'"nodejs_22"'*) echo '"open"' ;;
   *'"obsidian"'*) echo '"closed"' ;;
-  *) exit 1 ;;
+  *'"brokenthing"'*) echo '"broken"' ;;
+  *'"unreachable"'*) exit 1 ;;
+  *) echo '"missing"' ;;
 esac
 STUB
 chmod +x "$work/bin/nix-instantiate"
@@ -70,7 +72,7 @@ list_is() { # the tools in shell.nix, in order
 reads() { # the real Nix reads ./shell.nix, down to the shell it would build
   local out
   out=$(NIX_STATE_DIR="$work/nix" NIX_LOG_DIR="$work/nix" "$nix_real" --store dummy:// --readonly-mode --eval \
-    -E "(import $PWD/shell.nix { pkgs = import $nixpkgs { system = \"$system\"; }; }).drvPath" 2>&1) && [[ "$out" == *nix-shell.drv* ]] && return 0
+    -E "(import ./shell.nix { pkgs = import $nixpkgs { system = \"$system\"; }; }).drvPath" 2>&1) && [[ "$out" == *nix-shell.drv* ]] && return 0
   sed 's/^/      | /' <<<"$out"
   return 1
 }
@@ -122,10 +124,32 @@ is "is in the list" list_is "go gopls hello"
 begin refusals
 expect "a closed package is refused, with where to get it" 1 "tlonix virgil install obsidian" -- "$tlonix" env node obsidian --yes
 expect "a package that does not exist" 1 "there is no package 'nosuchthing'" -- "$tlonix" env nosuchthing --yes
+expect "one that is marked as broken" 1 "marked as broken" -- "$tlonix" env brokenthing --yes
+expect "when Nix cannot look, it does not say there is none" 1 "could not be looked up" -- "$tlonix" env unreachable --yes
 expect "words that are not names never reach Nix" 1 "neither a kind" -- "$tlonix" env '"; evil' --yes
 is "nothing was written" [ -z "$(ls -A)" ]
 cd "$HOME" || exit 1
 expect "the home folder is not a project" 1 "not a project's folder" -- "$tlonix" env node --yes
+
+if [ "$(id -u)" -ne 0 ]; then
+  begin readonly go.mod
+  chmod 555 .
+  expect "a folder that is not yours to write: said before anything is asked" 1 "may not write in this folder" -- "$tlonix" env
+  expect "new says it too" 1 "may not write in this folder" -- "$tlonix" new shop
+  chmod 755 .
+fi
+begin "two words" go.mod
+"$tlonix" env --yes >/dev/null </dev/null
+is "a folder with a space in its name" reads
+begin capital
+"$tlonix" env Python --yes >/dev/null </dev/null
+is "a kind with a capital letter" list_is "uv"
+expect "uv's Python needs the loader; without it that is said" 0 "programs.nix-ld.enable" -- "$tlonix" new nold python --yes
+: >"$work/stub-ld"
+expect "NixOS's own stand-in is not one" 0 "programs.nix-ld.enable" -- env TLONIX_LOADER="$work/stub-ld" "$tlonix" new stub python --yes
+: >"$work/real-ld"
+out=$(TLONIX_LOADER="$work/real-ld" "$tlonix" new withld python --yes 2>&1 </dev/null)
+is "with it nothing is said" [ -z "$(grep nix-ld <<<"$out")" -a -e withld/shell.nix ]
 
 begin flake
 echo '{ outputs = _: { devShells = { }; }; }' >flake.nix
@@ -212,25 +236,31 @@ echo a-helper-long-gone >.config/tlonix/coding-helper
 expect "doctor: a chosen one that is gone is a warning" 1 "warn  tlonix code should open a-helper-long-gone" -- env TLONIX_FLAKE_DIR=/nonexistent "$tlonix" doctor
 expect "--default none" 0 "first helper that is installed" -- "$tlonix" code --default none
 expect "and the first one opens again" 0 "claude with" -- "$tlonix" code
-# With the folder's own tools, once they are allowed (a stand-in for direnv).
-cat >"$work/bin/direnv" <<'STUB'
-#!/bin/sh
-[ -e .allowed ] || exit 1
-shift 2
-TOOLS=here exec "$@"
-STUB
-chmod +x "$work/bin/direnv"
-begin tools .envrc
-expect "a folder not allowed yet: the helper opens without its tools" 0 "TOOLS=" -- "$tlonix" code
-expect "doctor says what is missing" 1 "warn  this folder has its own tools" -- env TLONIX_FLAKE_DIR=/nonexistent "$tlonix" doctor
-: >.allowed
+# With the folder's own tools, once they are allowed (the real direnv).
+begin tools
+echo "echo loaded >>'$work/loaded'; export TOOLS=here" >.envrc
+mkdir sub
+expect "a folder not allowed yet: the word for it is said" 0 "direnv allow" -- "$tlonix" code
+is "and nothing of it ran" [ ! -e "$work/loaded" ]
+out=$("$tlonix" code 2>/dev/null </dev/null)
+is "the helper opens without its tools" [ "$out" = "claude with TOOLS=" ]
+expect "doctor says it waits" 1 "ok    this folder has its own tools; they wait" -- env TLONIX_FLAKE_DIR=/nonexistent "$tlonix" doctor
+direnv allow
+expect "doctor: allowed" 1 "and you allowed them" -- env TLONIX_FLAKE_DIR=/nonexistent "$tlonix" doctor
+is "doctor only looks: it does not run the project's file" [ ! -e "$work/loaded" ]
 expect "allowed: the helper has the project's tools" 0 "claude with TOOLS=here" -- "$tlonix" code
+cd sub || exit 1
+expect "also from a folder inside it" 0 "claude with TOOLS=here" -- "$tlonix" code
+cd .. || exit 1
+echo 'exit 1' >.envrc
+direnv allow
+expect "tools that do not load: said, and the helper opens" 0 "did not load" -- "$tlonix" code
 cd "$HOME" || exit 1
 
 # ── doctor ──────────────────────────────────────────────────────────────────
 out=$("$tlonix" doctor 2>&1 </dev/null)
 is "doctor: git" grep -q "git saves your changes as Ada Example" <<<"$out"
-is "doctor: what is not here is not mentioned" [ -z "$(grep -E 'nix-ld|board|containers|closed programs' <<<"$out")" ]
+is "doctor: what is not here is not mentioned" [ -z "$(grep -E 'other Linuxes|board|containers|closed programs' <<<"$out")" ]
 : >"$work/dev/ttyUSB0"
 chmod 000 "$work/dev/ttyUSB0"
 : >"$work/dev/ttyACM0"

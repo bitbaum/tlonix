@@ -635,6 +635,14 @@ Keeping the machine current, unless `tlonix.updates.enable = false`:
 | --- | --- | --- | --- | --- |
 | Updates (`tlonix-update.service`) | `github.com` / `api.github.com` (the newest commit of NixOS and of Tlonix), then `cache.nixos.org` and, for Claude Code if you installed it, `downloads.claude.ai` (the packages that changed) | Every hour, on mains power and an unmetered connection | Which commits and packages it asks for. Nothing about you or the machine beyond what any download shows. | `tlonix.updates.enable = false` |
 
+A project's own tools, after `tlonix env` or `tlonix new`:
+
+| Who | Calls | When | Sends | Off switch |
+| --- | --- | --- | --- | --- |
+| Nix, for a `shell.nix` that `tlonix env` wrote | `cache.nixos.org` (the tools); `github.com` (the package set) only where that commit is not on the computer | When you first enter the folder after `direnv allow`, or start `tlonix code` in it; the package set also when you name a package to `tlonix env` | Which packages it asks for | Do not run `direnv allow`; `direnv deny` takes it back |
+
+What the tools fetch once they are there (uv, pnpm, cargo) is theirs.
+
 Klangy, when you play something:
 
 | Who | Calls | When | Sends | Off switch |
