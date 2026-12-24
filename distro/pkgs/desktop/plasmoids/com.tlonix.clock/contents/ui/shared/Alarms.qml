@@ -8,6 +8,7 @@
 import QtQml
 import org.kde.plasma.workspace.dbus as DBus
 import "../clock.js" as Logic
+import "words.js" as Words
 
 QtObject {
     id: store
@@ -42,7 +43,7 @@ QtObject {
             DBus.SessionBus.asyncCall({ service: "org.freedesktop.PowerManagement", path: "/org/freedesktop/PowerManagement/Inhibit", iface: face, member: member, signature: signature, arguments: args },
                 answer => { holding = false; hold = then(answer); awaken(); }, () => { holding = false; if (!runs) hold = 0; });
         };
-        if (runs) ask("Inhibit", "(ss)", ["Clock", "A timer is running"], answer => Number(Logic.plain({ it: answer.value }).it));
+        if (runs) ask("Inhibit", "(ss)", [Words.t("Clock"), Words.t("A timer is running")], answer => Number(Logic.plain({ it: answer.value }).it));
         else ask("UnInhibit", "(u)", [new DBus.uint32(hold)], () => 0);
     }
 
@@ -66,7 +67,7 @@ QtObject {
             if (lost && heard && !awake()) return;
             // It was just leaving: asked once more, it is started again.
             if (lost && again) { retry.start(); return; }
-            if (lost) { trouble = "The clock service does not answer."; return; }
+            if (lost) { trouble = Words.t("The clock service does not answer."); return; }
             heard = true;
             keep(got);
         };
@@ -195,7 +196,7 @@ QtObject {
     function run(calls, then) {
         const next = i => {
             if (i === calls.length) { if (then) then(true); return; }
-            call(...calls[i], () => next(i + 1), () => { trouble = "The clock service refused that."; if (then) then(false); });
+            call(...calls[i], () => next(i + 1), () => { trouble = Words.t("The clock service refused that."); if (then) then(false); });
         };
         next(0);
     }

@@ -5,6 +5,7 @@ import QtQml
 import "../clock.js" as Logic
 import "../places.js" as Places
 import "../zones.js" as Zones
+import "words.js" as Words
 
 QtObject {
     id: shared
@@ -31,7 +32,7 @@ QtObject {
     property string zone: ""
     readonly property var given: @given@ ? [@latitude@, @longitude@] : null
     readonly property var place: given || Zones.ZONES[zone] || null
-    readonly property string placeName: given ? "your area" : Logic.cityOf(zone)
+    readonly property string placeName: given ? "" : cityOf(zone)     // empty: it was given as numbers
 
     // ── asking the network: once, for at most twenty seconds, for a text ────
     property var waiting: []
@@ -82,7 +83,7 @@ QtObject {
             if (mine !== question) return;          // switched off, or elsewhere, meanwhile
             const got = text === null ? null : Logic.weather(text);
             if (got) { weather = got; weatherAt = Date.now(); weatherSays = ""; }
-            else weatherSays = "The weather did not answer.";
+            else weatherSays = Words.t("The weather did not answer.");
         });
     }
     function freshWeather() { question++; weather = null; weatherAt = 0; weatherSays = ""; if (open) askWeather(); }
@@ -93,7 +94,7 @@ QtObject {
     readonly property var sources: mine ? Array.from(mine.news).filter(s => s.length > 0) : []
     property var feeds: ({})    // by address: { items, at, lost }
     readonly property var news: Logic.share(sources.map(s => feeds[s] ? feeds[s].items : []), Logic.MOST)
-    readonly property string newsSays: { const lost = sources.filter(s => feeds[s] && feeds[s].lost).map(Logic.host); return lost.length ? lost.join(", ") + " did not answer." : ""; }
+    readonly property string newsSays: { const lost = sources.filter(s => feeds[s] && feeds[s].lost).map(Logic.host); return lost.length ? Words.t("{names} did not answer.", { names: lost.join(", "), n: lost.length }) : ""; }
     function askNews() {
         if (!sources.length) return;
         for (const url of sources) {
@@ -111,17 +112,17 @@ QtObject {
      * `done` gets what is wrong, or nothing. */
     function addSource(text, done) {
         const url = Logic.source(text);
-        if (!url) done("That is not a web address.");
-        else if (sources.length >= 8) done("Eight sources are the most.");
+        if (!url) done(Words.t("That is not a web address."));
+        else if (sources.length >= 8) done(Words.t("Eight sources are the most."));
         else tryFeed(url, true, done);
     }
     function tryFeed(url, page, done) {
         if (sources.indexOf(url) >= 0) return done("");
         fetch(url, (text, from) => {
-            if (text === null) return done(Logic.host(url) + " does not answer.");
+            if (text === null) return done(Words.t("{name} does not answer.", { name: Logic.host(url) }));
             const items = Logic.headlines(text, url, Logic.MOST), to = items || !page ? "" : Logic.feedOf(text, from);
             if (to) return tryFeed(to, false, done);
-            if (!items) return done(Logic.host(url) + " names no feed. If you know its feed's own address, give that.");
+            if (!items) return done(Words.t("{name} names no feed. If you know its feed’s own address, give that.", { name: Logic.host(url) }));
             set("news", sources.concat([url]));
             heard(url, items);
             done("");
@@ -130,8 +131,23 @@ QtObject {
     function dropSource(url) { set("news", sources.filter(s => s !== url)); }
 
     // ── other cities ────────────────────────────────────────────────────────
+    // "Wien" for Europe/Vienna: the names Plasma's own clock has (ICU's), in
+    // the system's language. That part of Plasma is its own business and may
+    // move; then a city is called what its time zone is called.
+    readonly property var plasma: {
+        try { return Qt.createQmlObject("import QtQml; import org.kde.plasma.private.digitalclock; QtObject { function city(zone) { return TimeZonesI18n.i18nCity(zone); } }", shared, "cities"); }
+        catch (e) { return null; }
+    }
+    property var called: ({})   // asked once each: a search goes through all of them
+    function cityOf(city) {
+        if (!(city in called)) {
+            const said = plasma && city.indexOf("|") < 0 && city.indexOf("/") > 0 ? plasma.city(city) : "";
+            called[city] = said && said.indexOf("/") < 0 ? said : Logic.cityOf(city);
+        }
+        return called[city];
+    }
     readonly property var cities: mine ? Array.from(mine.cities).filter(c => Logic.zoneOf(c) in Zones.ZONES) : []
-    function findCities(words) { return Logic.find(words, Object.keys(Zones.ZONES), Places.MORE, cities); }
+    function findCities(words) { return Logic.find(words, Object.keys(Zones.ZONES), Places.MORE, cities, cityOf); }
     function addCity(city) { if (cities.length < 6) set("cities", cities.concat([city])); }
     function dropCity(city) { set("cities", cities.filter(c => c !== city)); }
 

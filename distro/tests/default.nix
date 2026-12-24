@@ -197,8 +197,8 @@ in
         export HOME=$TMPDIR
         mkdir -p work/shared
         ui=${packages.desktop}/share/plasma/plasmoids/com.tlonix.clock/contents/ui
-        cp $ui/clock.js $ui/places.js $ui/zones.js work/
-        cp $ui/shared/Alarms.qml work/shared/
+        cp $ui/clock.js $ui/words.js $ui/places.js $ui/zones.js work/
+        cp $ui/shared/Alarms.qml $ui/shared/words.js work/shared/
         echo "Alarms Alarms.qml" > work/shared/qmldir
         cp ${./clock.qml} work/clock.qml
         cp ${./alarms.qml} work/alarms.qml
@@ -855,7 +855,7 @@ in
   # large; and in German, whose words are long, at 14. Each stand
   # (tests/<name>.qml) draws a real part of the desktop at one size after
   # another and asks tests/fits.js what is wrong with it. The three run side by
-  # side. result/<name>-<points>/: a few pictures, those of every fault, the log.
+  # side. result/<name>-<points>-<language>/: a few pictures, those of every fault, the log.
   any-screen =
     pkgs.runCommand "tlonix-any-screen"
       (
@@ -878,10 +878,11 @@ in
             pkgs.kdePackages.kcoreaddons
             pkgs.kdePackages.kdeclarative
             pkgs.kdePackages.libplasma
-            pkgs.kdePackages.plasma-workspace # the notices' and the players' models
+            pkgs.kdePackages.plasma-workspace # the notices' and the players' models, the clock's time zones
           ];
           desktop = ../pkgs/desktop;
           apps = ../../guide/apps.json;
+          zones = "${packages.sky}/share/plasma/wallpapers/${packages.sky.pluginId}/contents/ui/zones.js";
           tests = ./.;
         }
       )
@@ -899,7 +900,7 @@ in
         done
         # round <name> <points> <language>
         round() {
-          pictures=$out/$1-$2
+          pictures=$out/$1-$2-''${3%%_*}
           mkdir -p $pictures
           (cd work-$1 && LANG=$3 XDG_CONFIG_HOME=$NIX_BUILD_TOP/config-$2 timeout 900 qml $1.qml -- $pictures) >$pictures/log 2>&1 \
             || { cat $pictures/log $TMPDIR/xvfb.log; echo "$1 does not fit at $2 points (above)"; return 1; }
@@ -907,32 +908,40 @@ in
           grep -Eq "^$1: [1-9][0-9]* (screens|rounds), 0 faults" $pictures/log || return 1
           if grep -Eq 'is not a type|is not installed|ReferenceError|TypeError|Cannot assign|Unable to assign' $pictures/log; then return 1; fi
         }
-        # stand <name> <the files it draws...>
+        # stand <name> <the files it draws...>      (more="<points> <language>": one round more)
         stand() {
           name=$1; shift
           mkdir work-$name
-          cp "$@" $tests/$name.qml $tests/fits.js work-$name/
-          chmod u+w work-$name/*
+          cp -r "$@" $tests/$name.qml $tests/fits.js work-$name/
+          chmod -R u+w work-$name
           # (A widget's own main.qml wants the panel around it; the stand draws what opens.)
           if [ $name != login ]; then rm work-$name/main.qml; fi
           if [ $name = launcher ]; then python3 $desktop/plasmoids/make-shop.py $apps work-$name/shop.js; fi
           # The sky has its own checks; here a plain evening is behind it.
           echo 'import QtQuick; Rectangle { color: "#1b2433" }' > work-$name/Background.qml
+          # The clock keeps what all clocks share in a folder of its own; and the place is the time zone's city.
+          if [ $name = clock-panel ]; then
+            cp $zones work-$name/zones.js
+            sed -i 's/@given@/false/; s/@latitude@/0/; s/@longitude@/0/' work-$name/shared/Shared.qml
+            python3 $desktop/shared/words.py qml work-$name/shared
+          fi
           python3 $desktop/shared/words.py qml work-$name
           rounds=
-          for how in "10 en_US.UTF-8" "20 en_US.UTF-8" "14 de_DE.UTF-8"; do
+          for how in "10 en_US.UTF-8" "20 en_US.UTF-8" "14 de_DE.UTF-8" ''${more:+"$more"}; do
             round $name $how & rounds="$rounds $!"
           done
           for one in $rounds; do wait $one || exit 1; done
           # Larger letters did arrive: no picture is the same at both sizes.
-          for picture in $out/$name-10/*.png; do
-            if cmp -s $picture $out/$name-20/$(basename $picture); then echo "$picture is the same at 20 points"; exit 1; fi
+          for picture in $out/$name-10-en/*.png; do
+            if cmp -s $picture $out/$name-20-en/$(basename $picture); then echo "$picture is the same at 20 points"; exit 1; fi
           done
         }
         stand login $desktop/login/Main.qml $desktop/shared/*.qml
         for widget in launcher notices playing; do
           stand $widget $desktop/plasmoids/com.tlonix.$widget/contents/ui/* $desktop/shared/{Brand,Moon,Quiet}.qml
         done
+        # In Spanish the row for a new alarm takes two lines at the smallest letters already.
+        more="10 es_ES.UTF-8" stand clock-panel $desktop/plasmoids/com.tlonix.clock/contents/ui/* $desktop/shared/Brand.qml
       '';
 
   # No package of ours installs into a folder that belongs to another

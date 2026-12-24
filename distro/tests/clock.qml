@@ -15,13 +15,14 @@ QtObject {
     readonly property var day: d => d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate()
 
     function days() {
+        const say = what => what[0].replace(/\{(\w+)\}/g, (all, name) => name in what[1] ? what[1][name] : all);
         const dec = Logic.month(2026, 11, 1), feb = Logic.month(2027, 1, 1), sun = Logic.month(2026, 11, 0);
         same("December 2026 from Monday", [dec.length, day(dec[0]), day(dec[41])], [42, "2026-11-30", "2027-1-10"]);
         same("from Sunday", day(sun[0]), "2026-11-29");
         same("a month that starts on the first day", day(feb[0]), "2027-2-1");
         same("weeks", [new Date(2026, 11, 24), new Date(2027, 0, 1), new Date(2027, 0, 4), new Date(2026, 0, 1), new Date(2024, 11, 30)].map(Logic.week), [52, 53, 1, 1, 1]);
         const d = new Date(2026, 11, 24, 23, 59);
-        same("how far away", [new Date(2026, 11, 25, 0, 1), new Date(2027, 0, 1, 12), new Date(2026, 11, 23), d].map(to => Logic.awayWords(Logic.away(d, to))), ["tomorrow", "in 8 days", "yesterday", "today"]);
+        same("how far away", [new Date(2026, 11, 25, 0, 1), new Date(2027, 0, 1, 12), new Date(2026, 11, 23), d].concat([new Date(2026, 11, 20)]).map(to => say(Logic.awayWords(Logic.away(d, to)))), ["{date}, tomorrow", "{date}, in 8 days", "{date}, yesterday", "{date}", "{date}, 4 days ago"]);
     }
     // Egypt's clocks go from 24:00 to 1:00 on 24 April 2026: that day has no midnight.
     function midnight() {
@@ -35,7 +36,7 @@ QtObject {
         const w = Logic.weather('{"current":{"temperature_2m":4.6,"weather_code":3,"is_day":0},"daily":{"time":["2026-12-24"],"weather_code":[61],"temperature_2m_max":[8.5],"temperature_2m_min":[-1.4]}}');
         same("a forecast", [w.temp, w.day, day(w.days[0].date), w.days[0].high, w.days[0].low], [4.6, false, "2026-12-24", 8.5, -1.4]);
         same("not a forecast", [Logic.weather("<html>"), Logic.weather("{}")], [null, null]);
-        same("degrees", [Logic.degrees(4.6, false), Logic.degrees(4.6, true), Logic.degrees(-1.4, false), Logic.degrees(-40, true)], [5, 40, -1, -40]);
+        same("degrees", [Logic.degrees(4.6, false), Logic.degrees(4.6, true), Logic.degrees(-1.4, false), Logic.degrees(-40, true), Object.is(Logic.degrees(-0.4, false), 0)], [5, 40, -1, -40, true]);
         same("Fahrenheit is for the United States", [["", "America/New_York", true], ["", "America/Indiana/Knox", true], ["", "Pacific/Honolulu", true], ["", "Europe/Zurich", true], ["", "America/Toronto", true], ["", "America/Chicago", false], ["f", "Europe/Zurich", false], ["c", "America/Denver", true]].map(a => Logic.fahrenheit(a[0], a[1], a[2])), [true, true, true, false, false, false, true, false]);
     }
     function rings() {
@@ -43,11 +44,14 @@ QtObject {
         same("when it rings", [
             { daysOfWeek: 31, enabled: true }, { daysOfWeek: 96, enabled: true }, { daysOfWeek: 127, enabled: false }, { daysOfWeek: 5, enabled: true },
             { daysOfWeek: 0, enabled: false, nextRingTime: 0 }, { daysOfWeek: 0, enabled: true, nextRingTime: at(24, 23) }, { daysOfWeek: 0, enabled: true, nextRingTime: at(25, 7) }].map(a => Logic.repeats(a, now)),
-            ["Weekdays", "Weekends", "Every day", "Mon, Wed", "Once", "Once, today", "Once, tomorrow"]);
+            [["Weekdays", {}], ["Weekends", {}], ["Every day", {}], ["{days}", { days: [1, 3] }], ["Once", {}], ["Once, today", { n: 0 }], ["Once, tomorrow", { n: 1 }]]);
+        same("on some days, Sunday last", Logic.repeats({ daysOfWeek: 65, enabled: true }, now)[1].days, [1, 0]);
         same("times as people write them", ["7:30", "7", "19.30", "7 pm", "12 am", "12:15 p.m.", "7h45", "0730", "1945", "24:00", "7:60", "13 pm", "soon", ""].map(Logic.hour),
             [[7, 30], [7, 0], [19, 30], [19, 0], [0, 0], [12, 15], [7, 45], [7, 30], [19, 45], null, null, null, null, null]);
+        same("and as they write them in German, French, Spanish and Portuguese", ["7 Uhr", "7 Uhr 30", "7.30 Uhr", "7:30 Uhr", "19h", "19 h", "7 h 30", "7h30", "7:30 p. m.", "7:30\u00a0a.\u00a0m.", "7 Uhr früh", "h", "25 Uhr", "7 h 3"].map(Logic.hour),
+            [[7, 0], [7, 30], [7, 30], [7, 30], [19, 0], [19, 0], [7, 30], [7, 30], [19, 30], [7, 30], null, null, null, null]);
         same("time left", [59, 1494, 3661, -3].map(Logic.left), ["0:59", "24:54", "1:01:01", "0:00"]);
-        same("a timer's name", [45, 300, 1500, 3600, 5400].map(Logic.long), ["45 s", "5 min", "25 min", "1 h", "90 min"]);
+        same("a timer's name", [45, 300, 1500, 3600, 5400].map(Logic.long), [["{n} s", { n: 45 }], ["{n} min", { n: 5 }], ["{n} min", { n: 25 }], ["{n} h", { n: 1 }], ["{n} min", { n: 90 }]]);
         same("the names under a path", Logic.below('<node><interface name="x"/><node name="ee5662b1065a424094a61e16b5b481b8"/><node name="x; reboot"/></node>'), ["ee5662b1065a424094a61e16b5b481b8"]);
         same("a name with its braces", Logic.braced("ee5662b1065a424094a61e16b5b481b8"), "{ee5662b1-065a-4240-94a6-1e16b5b481b8}");
         same("values out of their wrappers", Logic.plain({ hours: { value: 7 }, enabled: true, name: { value: "" } }), { hours: 7, enabled: true, name: "" });
@@ -59,6 +63,10 @@ QtObject {
         same("two words, or the second one", [find("san fran")[0], find("francisco")[0], find("sao pau")[0], find("new y")[0]], ["America/Los_Angeles|San Francisco", "America/Los_Angeles|San Francisco", "America/Sao_Paulo", "America/New_York"]);
         same("the others that begin so", find("san").length, 4);
         same("one that is there is not offered again", find("tokyo", ["Asia/Tokyo"]), []);
+        const german = z => ({ "Europe/Vienna": "Wien", "America/Mexico_City": "Mexiko-Stadt" })[z] || Logic.cityOf(z), named = (w, have) => Logic.find(w, zones, Places.MORE, have || [], german);
+        same("by the name the person's language has, and by the zone's", [named("wien")[0], named("vienna")[0], named("wien").length], ["Europe/Vienna", "Europe/Vienna", 1]);
+        same("a city with two names is offered once", named("mexi").filter(c => c === "America/Mexico_City").length, 1);
+        same("nor again when it is there", [named("wien", ["Europe/Vienna"]), named("vienna", ["Europe/Vienna|Wien"])], [[], []]);
         same("nothing", [find("x"), find("qqq")], [[], []]);
         same("its name", ["Asia/Ho_Chi_Minh", "Europe/Berlin|München"].map(c => [Logic.zoneOf(c), Logic.cityOf(c)]), [["Asia/Ho_Chi_Minh", "Ho Chi Minh"], ["Europe/Berlin", "München"]]);
         same("every other name leads to a zone that exists", Object.keys(Places.MORE).filter(z => !(z in Zones.ZONES)), []);
