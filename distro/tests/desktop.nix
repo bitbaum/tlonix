@@ -881,7 +881,9 @@
               return [w for w in now["windows"] if w["at"][0] == 0 and w["at"][2] == 1280 and "kitty" in w["kind"]]
           machine.send_key("meta_l-ctrl-ret")
           machine.wait_until_succeeds("${asAlice "zellij list-sessions -n"} | grep -q '^drop-down'", timeout=60)
-          machine.sleep(5)
+          # Its prompt is there, and nothing of zellij's own stands over it.
+          machine.wait_until_succeeds("${asAlice "zellij --session drop-down action dump-screen"} | grep -q '›'", timeout=60)
+          machine.sleep(3)
           machine.screenshot("drop-down")
           now = look()
           assert over(now) and over(now)[0]["active"], now
@@ -894,8 +896,10 @@
           press("meta_l-ctrl-ret")
           assert over(look())
           machine.screenshot("drop-down-again")
-          machine.succeed("${asAlice "zellij --session drop-down action dump-screen"} | grep -q '^said-42'")
+          machine.wait_until_succeeds("${asAlice "zellij --session drop-down action dump-screen"} | grep -q '^said-42'", timeout=20)
           press("meta_l-ctrl-ret")
+          # It looks like Tlonix at its second start too: zellij wrote no settings of its own.
+          machine.fail("test -e /home/alice/.config/zellij/config.kdl")
           # zellij was not asked to be the desktop's terminal, and is not.
           machine.fail("grep -qi 'TerminalApplication=.*zellij' /home/alice/.config/kdeglobals")
           machine.succeed("${asAlice "zellij delete-session --force drop-down"}")

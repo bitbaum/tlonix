@@ -6,7 +6,7 @@ import { readFileSync, existsSync, readdirSync, statSync } from "node:fs";
 import { join, resolve, dirname, relative, extname } from "node:path";
 import { fileURLToPath } from "node:url";
 
-// The website lives in site/; this checks it as the site design source does.
+// The website lives in site/.
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "site");
 const SKIP = new Set([".git", "node_modules", "repo-docs", "scripts"]);
 // Addresses the server answers itself rather than from a file in site/ (client/ask-loader.js,

@@ -55,26 +55,21 @@ let
     else
       cfg.keys.${name} or meta.key
   ) scheme.actions;
+  zellij = pkgs.callPackage ../pkgs/zellij { };
+
   keysPackage = pkgs.callPackage ../pkgs/keys {
     schemeJson = ../keys/scheme.json;
     resolvedJson = pkgs.writeText "tlonix-keys.json" (builtins.toJSON resolvedKeys);
     skyExec = "${sky}/bin/tlonix-sky world next";
     tilesExec = "${tiles}/bin/tlonix-tiles";
-    # A session of its own in zellij. zellij passes over /etc/zellij as soon as
-    # ~/.config/zellij exists, even empty, so who has no file of their own is
-    # given ours by name; and its first question, whether
-    # it should be the desktop's terminal, is answered as its "Don't Show
-    # Again" does, because one Enter there would change the desktop.
+    # A session of its own in zellij.
     dropDownExec = "${pkgs.kitty}/bin/kitten quick-access-terminal ${pkgs.writeShellScript "tlonix-drop-down" ''
-      [ -e "''${XDG_CONFIG_HOME:-$HOME/.config}/zellij/config.kdl" ] || [ ! -e /etc/zellij/config.kdl ] || set -- --config /etc/zellij/config.kdl
-      asked=''${XDG_DATA_HOME:-$HOME/.local/share}/zellij/desktop_integration.json
-      [ -e "$asked" ] || { mkdir -p "''${asked%/*}"; echo '{"flags":["SetupNeverShow"]}' > "$asked"; }
-      exec ${lib.getExe pkgs.zellij} "$@" attach --create drop-down
+      exec ${lib.getExe zellij} attach --create drop-down
     ''}";
   };
 
-  # The screenshot program, reading text in English and the system's language.
-  # (The system's first: tesseract leans on the first one, and read "schön"
+  # The languages the screenshot program reads at first: the system's, and
+  # English. (The system's first: tesseract leans on the first one, and read "schön"
   # as "schén" with English before German.)
   readable =
     lib.attrValues (
@@ -87,7 +82,7 @@ let
       }
     )
     ++ [ "eng" ];
-  screenshots = pkgs.callPackage ../pkgs/spectacle { languages = readable; };
+  screenshots = pkgs.callPackage ../pkgs/spectacle { };
   wantsScreenshots =
     !(lib.elem "spectacle" (map lib.getName config.environment.plasma6.excludePackages));
 
@@ -179,12 +174,12 @@ let
     if cfg.terminal == "kitty-zellij" then
       [
         pkgs.kitty
-        pkgs.zellij
+        zellij
       ]
     else if cfg.terminal == "ghostty" then
       [
         pkgs.ghostty
-        pkgs.zellij
+        zellij
       ]
     else if cfg.terminal == "alacritty" then
       [
@@ -210,9 +205,9 @@ let
 
   terminalExec =
     if cfg.terminal == "kitty-zellij" then
-      "${lib.getExe pkgs.kitty} --class tlonix-terminal -e ${lib.getExe pkgs.zellij}" # (its window belongs to the button that opened it)
+      "${lib.getExe pkgs.kitty} --class tlonix-terminal -e ${lib.getExe zellij}" # (its window belongs to the button that opened it)
     else if cfg.terminal == "ghostty" then
-      "${lib.getExe pkgs.ghostty} -e ${lib.getExe pkgs.zellij}"
+      "${lib.getExe pkgs.ghostty} -e ${lib.getExe zellij}"
     else if cfg.terminal == "alacritty" then
       lib.getExe pkgs.alacritty
     else if cfg.terminal == "wezterm" then
@@ -388,20 +383,122 @@ let
     pane_frames true
     show_startup_tips false
     show_release_notes false
+    // One accent: gold is what is in use, everything else is quiet.
     theme "tlonix"
     themes {
         tlonix {
-            fg "#ece8df"
-            bg "#080a0f"
-            black "#0b0d12"
-            red "#e06c75"
-            green "#98c379"
-            yellow "#e8c07a"
-            blue "#7aa2f7"
-            magenta "#bb9af7"
-            cyan "#7dcfff"
-            white "#ece8df"
-            orange "#e8c07a"
+            text_unselected {
+                base "#ece8df"
+                background "#080a0f"
+                emphasis_0 "#e8c07a"
+                emphasis_1 "#e8c07a"
+                emphasis_2 "#ece8df"
+                emphasis_3 "#e06c75"
+            }
+            text_selected {
+                base "#ece8df"
+                background "#1a1d26"
+                emphasis_0 "#e8c07a"
+                emphasis_1 "#e8c07a"
+                emphasis_2 "#ece8df"
+                emphasis_3 "#e06c75"
+            }
+            ribbon_selected {
+                base "#080a0f"
+                background "#e8c07a"
+                emphasis_0 "#080a0f"
+                emphasis_1 "#080a0f"
+                emphasis_2 "#080a0f"
+                emphasis_3 "#080a0f"
+            }
+            ribbon_unselected {
+                base "#b9b6ae"
+                background "#1a1d26"
+                emphasis_0 "#e8c07a"
+                emphasis_1 "#e8c07a"
+                emphasis_2 "#ece8df"
+                emphasis_3 "#e06c75"
+            }
+            table_title {
+                base "#e8c07a"
+                background "#080a0f"
+                emphasis_0 "#e8c07a"
+                emphasis_1 "#e8c07a"
+                emphasis_2 "#ece8df"
+                emphasis_3 "#e06c75"
+            }
+            table_cell_unselected {
+                base "#ece8df"
+                background "#080a0f"
+                emphasis_0 "#e8c07a"
+                emphasis_1 "#e8c07a"
+                emphasis_2 "#ece8df"
+                emphasis_3 "#e06c75"
+            }
+            table_cell_selected {
+                base "#ece8df"
+                background "#1a1d26"
+                emphasis_0 "#e8c07a"
+                emphasis_1 "#e8c07a"
+                emphasis_2 "#ece8df"
+                emphasis_3 "#e06c75"
+            }
+            list_unselected {
+                base "#ece8df"
+                background "#080a0f"
+                emphasis_0 "#e8c07a"
+                emphasis_1 "#e8c07a"
+                emphasis_2 "#ece8df"
+                emphasis_3 "#e06c75"
+            }
+            list_selected {
+                base "#ece8df"
+                background "#1a1d26"
+                emphasis_0 "#e8c07a"
+                emphasis_1 "#e8c07a"
+                emphasis_2 "#ece8df"
+                emphasis_3 "#e06c75"
+            }
+            frame_unselected {
+                base "#74767f"
+                background "#080a0f"
+                emphasis_0 "#e8c07a"
+                emphasis_1 "#e8c07a"
+                emphasis_2 "#ece8df"
+                emphasis_3 "#e06c75"
+            }
+            frame_selected {
+                base "#e8c07a"
+                background "#080a0f"
+                emphasis_0 "#e8c07a"
+                emphasis_1 "#e8c07a"
+                emphasis_2 "#ece8df"
+                emphasis_3 "#e06c75"
+            }
+            frame_highlight {
+                base "#ece8df"
+                background "#080a0f"
+                emphasis_0 "#e8c07a"
+                emphasis_1 "#e8c07a"
+                emphasis_2 "#ece8df"
+                emphasis_3 "#e06c75"
+            }
+            exit_code_success {
+                base "#b9b6ae"
+                background "#080a0f"
+                emphasis_0 "#e8c07a"
+                emphasis_1 "#e8c07a"
+                emphasis_2 "#ece8df"
+                emphasis_3 "#e06c75"
+            }
+            exit_code_error {
+                base "#e06c75"
+                background "#080a0f"
+                emphasis_0 "#e8c07a"
+                emphasis_1 "#e8c07a"
+                emphasis_2 "#ece8df"
+                emphasis_3 "#e06c75"
+            }
         }
     }
   '';

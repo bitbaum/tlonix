@@ -824,10 +824,15 @@ in
       rebound = eval { tlonix.keys.terminal = "Meta+Shift+T"; };
       unbound = eval { tlonix.keys.music = null; };
       ghostty = eval { tlonix.terminal = "ghostty"; };
+      german = eval { i18n.defaultLocale = "de_DE.UTF-8"; };
     in
     assert rebound.tlonix.keys.terminal == "Meta+Shift+T";
     assert unbound.tlonix.keys.music == null;
     assert plain.tlonix.desktop.settings.kwinrc.Desktops.Number == 4;
+    # The same screenshot program in every language, or an installation without
+    # the internet would have to build it; only what it reads first differs.
+    assert german.tlonix.packages.screenshots == plain.tlonix.packages.screenshots;
+    assert german.tlonix.desktop.settings.spectaclerc.General.ocrLanguages == "deu,eng";
     # Tiles are there and off; one line starts with them.
     assert !plain.tlonix.desktop.settings.kwinrc.Plugins.krohnkiteEnabled;
     assert (eval { tlonix.tiles.enable = true; }).tlonix.desktop.settings.kwinrc.Plugins.krohnkiteEnabled;
@@ -947,6 +952,7 @@ in
       plain = eval { };
       without = eval { tlonix.shell.comfort = false; };
       commands = lib.importJSON ../pkgs/shell/commands.json;
+      settings = pkgs.writeText "config.kdl" plain.environment.etc."zellij/config.kdl".text;
     in
     assert plain.tlonix.shell.comfort;
     assert lib.hasInfix "share/tlonix/shell.bash" plain.programs.bash.interactiveShellInit;
@@ -966,9 +972,13 @@ in
           pkgs.git
         ];
         shell = packages.shell;
+        zellij = pkgs.callPackage ../pkgs/zellij { inherit settings; };
+        plain = pkgs.zellij;
+        inherit settings;
       }
       ''
         bash ${./shell.sh} | tee $out
+        bash ${./zellij.sh} | tee -a $out
       '';
 
   login = pkgs.testers.runNixOSTest (import ./login.nix { inherit module; });
