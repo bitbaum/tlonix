@@ -560,7 +560,7 @@ async function serve() {
     const opened = await launch("xdg-open", [file]).then(() => true, (e) => void log(`report: ${e.message}`));
     return { file, name: basename(file), opened: Boolean(opened) };
   };
-  const toolCtx = () => ({ state, system, catalogue, moods, screen, doing, namesStay: () => namesStay, reading, report, products, desk, ask: askDesk, maker, stopped: () => unwanted });
+  const toolCtx = () => ({ state, system, catalogue, moods, screen, doing, namesStay: () => namesStay, reading, report, products, desk, ask: askDesk, maker, stopped: () => unwanted, outside: () => !turnBusy, confirm: async (q) => (visible || (await toggle(true, "app").catch(() => {})), await products.confirm(q)) });
   const offers = offerSource(() => systemStatus());
   // The setup that suits this computer: read anew each time, it takes milliseconds.
   async function setup() {

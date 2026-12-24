@@ -324,7 +324,7 @@ const flakeOf = (system) => {
   return system.flakeDir;
 };
 
-export async function runTool(name, args, { state, system, catalogue, moods, screen, doing, namesStay, reading, report, products, desk, ask, maker, stopped }) {
+export async function runTool(name, args, { state, system, catalogue, moods, screen, doing, namesStay, reading, report, products, desk, ask, maker, stopped, outside, confirm }) {
   reading?.gate(name);
   switch (name) {
     case "installed_apps":
@@ -463,6 +463,8 @@ export async function runTool(name, args, { state, system, catalogue, moods, scr
     case "propose_system_change": {
       if (args.kind === "remove") {
         // A web app is one file in the menu: taken out at once, as in the window.
+        // Another program that asks for it (`tlonix mcp`) is not the person: they say yes first.
+        if (outside?.() && (await doing?.webapp?.(String(args.value ?? ""))) && !(await confirm({ product: "Another program", title: "asks to remove this app. Remove it?", lines: [String(args.value)] }))) throw new Error("the person did not say yes; nothing was removed");
         const web = await doing?.unadd?.(String(args.value ?? ""));
         if (web) return { removed: web.sentence, note: "Done at once; undo brings it back." };
       }

@@ -34,9 +34,13 @@ export function makeDoing({ radio, start, dir, findRoom = room, sites = true, re
   const doing = {
     /** Takes a web app out of the menu, or null when there is none of that name. */
     async unadd(name) {
-      const wanted = name.trim().toLowerCase();
-      const id = (await addedWebApps(dir)).find((id) => [id, webApp(id)?.name.toLowerCase()].includes(wanted));
+      const id = await doing.webapp(name);
       return id ? await remove(id) : null;
+    },
+    /** The id of an added web app of that name, or nothing. */
+    async webapp(name) {
+      const wanted = name.trim().toLowerCase();
+      return (await addedWebApps(dir)).find((id) => [id, webApp(id)?.name.toLowerCase()].includes(wanted));
     },
     async play(words = "") {
       const what = String(words).trim().slice(0, 120);
