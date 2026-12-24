@@ -77,6 +77,18 @@ const loki = (args, input = "") =>
     child.stdin.on("error", () => {}); // (it may end without reading)
     child.stdin.end(input);
   });
+// The kept key and who may read it, from one open file; null when there is none.
+const kept = () => {
+  let fd;
+  try {
+    fd = fs.openSync(keyFile, "r");
+  } catch {
+    return null;
+  }
+  const found = { key: fs.readFileSync(fd, "utf8"), mode: fs.fstatSync(fd).mode & 0o777 };
+  fs.closeSync(fd);
+  return found;
+};
 const ok = (what) => console.log(`ok    ${what}`);
 
 let child;
@@ -93,21 +105,20 @@ try {
     r = await loki(["sign-in", "--key"], bad);
     assert.equal(r.code, 1, r.out);
     assert.match(r.out, why);
-    assert.ok(!fs.existsSync(keyFile), "a refused key is not kept");
+    assert.equal(kept(), null, "a refused key is not kept");
   }
   ok("a wrong key is refused and not kept");
 
   r = await loki(["sign-in"]);
   assert.equal(r.code, 1, r.out);
   assert.match(r.out, /BCDF-2345[\s\S]*add=code[\s\S]*code is over/);
-  assert.ok(!fs.existsSync(keyFile));
+  assert.equal(kept(), null);
   pairing = "added";
   r = await loki(["sign-in"]);
   assert.equal(r.code, 0, r.out);
   assert.match(r.out, /Signed in as Anna/);
   assert.ok(!/ck_|pair_/.test(r.out), "neither the key nor the secret is shown");
-  assert.equal(fs.readFileSync(keyFile, "utf8"), KEY);
-  assert.equal(fs.statSync(keyFile).mode & 0o777, 0o600);
+  assert.deepEqual(kept(), { key: KEY, mode: 0o600 });
   fs.rmSync(keyFile);
   ok("a code typed in Loki signs this computer in, and one nobody answers changes nothing");
 
@@ -115,8 +126,7 @@ try {
   assert.equal(r.code, 0, r.out);
   assert.match(r.out, /Signed in as Anna/);
   assert.ok(!r.out.includes(KEY), "the key is not repeated on the screen");
-  assert.equal(fs.readFileSync(keyFile, "utf8"), KEY);
-  assert.equal(fs.statSync(keyFile).mode & 0o777, 0o600);
+  assert.deepEqual(kept(), { key: KEY, mode: 0o600 });
   assert.deepEqual(fs.readdirSync(path.dirname(keyFile)), [path.basename(keyFile)]);
   assert.match(fs.readFileSync(asked, "utf8"), /--user restart loki-agent\.service/);
   ok("the key is kept in one file that only its person can read, and the agent is started");
@@ -156,7 +166,7 @@ try {
 
   r = await loki(["sign-out"]);
   assert.equal(r.code, 0, r.out);
-  assert.ok(!fs.existsSync(keyFile));
+  assert.equal(kept(), null);
   assert.match(fs.readFileSync(asked, "utf8"), /--user stop loki-agent\.service/);
   ok("signing out stops the agent and removes the key");
 } finally {
