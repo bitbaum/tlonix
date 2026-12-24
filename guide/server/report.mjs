@@ -3,7 +3,7 @@
 // when it is opened. What the model wrote is only ever text (chatkit's parser);
 // only the pages it really read are links.
 
-import { access, mkdir, writeFile } from "node:fs/promises";
+import { mkdir, writeFile } from "node:fs/promises";
 import { homedir } from "node:os";
 import { join } from "node:path";
 import { parseBlocks, parseInline } from "../shared/markdown.mjs";
@@ -96,12 +96,16 @@ export async function writeReport({ title, text, sources, dir, now = new Date(),
   if (body.length > 60_000) throw new Error("too long: at most 60,000 characters");
   const base = t.replace(/[^\p{L}\p{N} _-]+/gu, " ").replace(/\s+/g, " ").trim().slice(0, 80) || "Report";
   const day = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+  const page = html({ title: t, text: body, sources, day, lang });
   await mkdir(dir, { recursive: true });
   for (let n = 1; ; n++) {
     const file = join(dir, `${day} ${base}${n > 1 ? ` ${n}` : ""}.html`);
-    if (await access(file).then(() => true, () => false)) continue;
-    await writeFile(file, html({ title: t, text: body, sources, day, lang }), { flag: "wx" });
-    return file;
+    try {
+      await writeFile(file, page, { flag: "wx" });
+      return file;
+    } catch (e) {
+      if (e.code !== "EEXIST") throw e;
+    }
   }
 }
 
