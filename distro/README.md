@@ -169,7 +169,12 @@ arranged for the stick. It differs in this:
 - One file on the desktop, "Install Tlonix".
 - The menu it starts with is GRUB's, drawn with a theme of our own
   (`iso/art.nix`): the night's ground, the emblem over the logo, the choices
-  in grey and the chosen one in gold.
+  in grey and the chosen one in gold. Under the usual line it has two more:
+  the newest Linux, for a computer younger than the kernel NixOS stays with
+  (what is installed from there keeps it), and plain graphics (`nomodeset`),
+  for a screen that stays black. The newest Linux adds about 300 MB to the
+  image. That is an estimate: what comes along was packed by itself, and no
+  image with it has been built yet.
 - It carries what an installed machine is built from: NixOS's source and
   this repository's, a machine as the installer leaves it
   (`iso/installed.nix`), and everything Nix needs to build the parts that
@@ -182,10 +187,15 @@ arranged for the stick. It differs in this:
 **The installer** (`iso/installer/`) is Calamares, taken from NixOS's
 packages as it is, started by `tlonix-installer` with settings of our own:
 
-- The pages are welcome, place, keyboard, you, disk, summary. NixOS's pages
+- The pages are welcome, place, keyboard, you, before the disk, disk, summary. NixOS's pages
   for choosing a desktop and for unfree software are left out.
 - The disk page opens with "Encrypt system" ticked, LUKS2, and with no
   choice made: nothing is erased without a click.
+- The page before the disk is ours (`BeforeTheDisk.qml`): "Erase disk" is the
+  one way that was tried. `tlonix-installer` looks with `lsblk` for a Windows
+  locked with BitLocker, and then the page says that Tlonix cannot be put
+  beside it. Calamares does not offer that by itself, and does not say why.
+- No swap for hibernation is offered: nobody has tried waking from it.
 - No administrator password is set. The person installed for uses `sudo`.
 - The computer's name is asked for. NixOS's own installer hides that field
   and calls every machine "nixos".
@@ -197,7 +207,7 @@ packages as it is, started by `tlonix-installer` with settings of our own:
   `flake.lock` that names the NixOS and the Tlonix the image was built from,
   and it installs that flake (`nixos-install --flake`). Logging in
   automatically, if ticked, is set for the desktop and not for the text
-  console. Nix is told to keep copying from the stick's store when there is
+  console, and only if the disk is encrypted. Nix is told to keep copying from the stick's store when there is
   no network (`--option substitute true`: with no network at all it stops
   by itself), and to copy also the small parts that ask to be built on the
   spot (`--option always-allow-substitutes true`: the stick has them, and
@@ -1107,6 +1117,10 @@ image's files, the module or the template change, and every night.
   across once before the desktop starts; and the copy is of the Plasma this
   system was built with, so it moves with every update. The login no longer
   copies Breeze's and has no on-screen keyboard yet.
+- **Sleep has met no real laptop.** The `desktop` test puts its virtual machine
+  to sleep, its clock wakes it, and the screen is locked, the desktop and
+  Virgil are the ones from before. How long a laptop sleeps on its battery,
+  and whether each one wakes, no virtual machine can say.
 - **The image has met no real computer.** It is started and installed in
   virtual machines, under UEFI, with Secure Boot off. It is not signed, and
   an installed system is not either, so Secure Boot has to stay off.
@@ -1115,7 +1129,8 @@ image's files, the module or the template change, and every night.
   (`tests/without-the-window/`), on a disk laid out by hand as the "Erase
   disk" choice lays it out, and sets the password as its last step does.
   The pages were looked at in the pictures `live` takes, up to the disk
-  page. Installing beside another system, into a chosen partition, or by
+  page. The newest Linux is installed too, and started; the menu's lines
+  themselves are read, not chosen. Installing beside another system, into a chosen partition, or by
   hand is Calamares's own and untried here.
 - **BIOS**: the image starts on such computers (it is laid out as NixOS's
   own image is, and that layout is also what makes it start from a stick),
@@ -1147,7 +1162,8 @@ distro/worlds/            the Worlds and the sky's own shader: a copy of the
                           build tool, the registered Worlds), refreshed by
                           sync.sh and never edited here
 distro/pkgs/cli/          the `tlonix` command: one command for the machine,
-                        with --help on every level
+                          with --help on every level; hardware.sh is what
+                          `tlonix doctor` says about the computer
 distro/pkgs/shell/        what the shell in a terminal gets: history search,
                           folders by a few letters, the prompt
 distro/pkgs/look/         the colour schemes (generated from Breeze by

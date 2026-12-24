@@ -5,7 +5,8 @@ here instead of installing something else.
 
   1. configuration.nix starts by saying what stands beside it.
   2. Someone who ticks "log in automatically" is logged in to the desktop,
-     not to a text console.
+     not to a text console; and only on an encrypted disk, whose passphrase
+     has then been asked at the start. (The page before the disk says so.)
   3. flake.nix (the project's template, unchanged) and flake.lock are written
      beside configuration.nix, and the three files are made readable.
   4. The system that is installed is that flake's, with the lock as written.
@@ -38,7 +39,7 @@ here instead of installing something else.
 -            and gs.value("packagechooser_packagechooser") is not None
 -            and gs.value("packagechooser_packagechooser") != ""
 -        ):
-+        if gs.value("autoLoginUser") is not None:
++        if gs.value("autoLoginUser") is not None and root_is_encrypted:
              cfg += cfgautologin
 -        elif gs.value("autoLoginUser") is not None:
 -            cfg += cfgautologintty
