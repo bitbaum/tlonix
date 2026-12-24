@@ -285,6 +285,26 @@
             patchelf --set-interpreter /lib64/ld-linux-x86-64.so.2 --remove-rpath $out/bin/foreign
           '';
       # As from a terminal on alice's desktop.
+      # What a model would send to have a World drawn, as `tlonix-guide mcp` reads it.
+      newWorld = builtins.toFile "new-world.jsonl" (
+        lib.concatMapStrings (m: builtins.toJSON ({ jsonrpc = "2.0"; } // m) + "\n") [
+          { id = 1; method = "initialize"; params.protocolVersion = "2025-06-18"; }
+          {
+            id = 2;
+            method = "tools/call";
+            params = {
+              name = "make_world";
+              arguments = {
+                name = "Test village";
+                sentence = "a village";
+                horizon = 0.34;
+                fov = 0.45;
+                shader = builtins.readFile ../worlds/village/world.frag;
+              };
+            };
+          }
+        ]
+      );
       asAlice =
         cmd:
         "su - alice -c 'export XDG_RUNTIME_DIR=/run/user/1000; export WAYLAND_DISPLAY=$(systemctl --user show-environment | sed -n s/^WAYLAND_DISPLAY=//p); ${cmd}'";
@@ -1034,6 +1054,21 @@
           machine.sleep(3)
           machine.succeed("${asAlice "tlonix-guide undo"}")
           machine.wait_until_succeeds(since("by-virgil", "Tlonix Sky: from lake to babel (a cross-fade"), timeout=120)
+          machine.sleep(3)
+          # A World from a sentence, without the model: the village's text under
+          # another name. It is checked, compiled and drawn in its box, stands on
+          # the wallpaper by name, and Undo takes it back.
+          made = machine.succeed("${asAlice "tlonix-guide mcp < ${newWorld}"}")
+          assert "my-test-village" in made and "the heaviest of ours" in made, made[:2000]
+          assert '"type":"image"' in made and "mimeType" in made, made[:2000]
+          machine.succeed("logger by-hand")
+          machine.succeed("${asAlice "tlonix-guide try world my-test-village"}")
+          machine.wait_until_succeeds(since("by-hand", "Tlonix Sky: from babel to my-test-village (a cross-fade"), timeout=120)
+          machine.sleep(3)
+          machine.screenshot("a-made-world")
+          machine.fail("journalctl -b --no-pager | grep -q 'Tlonix Sky: the World my-test-village did not load'")
+          machine.succeed("${asAlice "tlonix-guide undo"}")
+          machine.wait_until_succeeds(since("by-hand", "Tlonix Sky: from my-test-village to babel (a cross-fade"), timeout=120)
           machine.sleep(3)
           # "Take me to another world": Virgil's mood, the next World after the one shown.
           machine.succeed("logger another-world")

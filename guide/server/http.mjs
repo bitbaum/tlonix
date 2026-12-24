@@ -80,7 +80,7 @@ export function sse(res) {
  * routes: { "GET /api/x": async (req, res, url) => body | undefined }
  * A handler returns a body to send as JSON, or writes the response itself.
  */
-export function makeServer({ routes, token, uiDir, port, log }) {
+export function makeServer({ routes, token, uiDir, port, log, own = () => null }) {
   return createServer(async (req, res) => {
     const url = new URL(req.url, "http://localhost");
     try {
@@ -100,7 +100,8 @@ export function makeServer({ routes, token, uiDir, port, log }) {
       const rel = url.pathname === "/" ? "index.html" : normalize(url.pathname).replace(/^(\.\.[/\\])+/, "").replace(/^\//, "");
       const file = join(uiDir, rel);
       if (!file.startsWith(uiDir)) return json(res, 403, { error: "no" });
-      const data = await readFile(file).catch(() => null);
+      // `own`: a picture that was made here and is not one of the window's files.
+      const data = await readFile(own(rel) ?? file).catch(() => null);
       if (!data) return json(res, 404, { error: "not found" });
       res.writeHead(200, { "content-type": TYPES[extname(file)] || "application/octet-stream", ...SECURITY, "cache-control": rel.startsWith("fonts/") ? "max-age=86400" : "no-store" });
       res.end(data);

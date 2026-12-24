@@ -6379,5 +6379,6 @@
  "0a46674d09": "Erlaubst du es am Computer selbst (<code>tlonix account steer on</code>), kannst du ihn von deiner Seite hier aus um ein paar Dinge bitten: eine App vorschlagen, Musik, Lautstärke, eine andere Welt, sperren, sagen, wo er ist. Dein Konto speichert dann auch, welche davon du erlaubt hast, wann der Computer zuletzt zugehört hat, das ist jede halbe Minute, solange du dort angemeldet bist, und worum du gebeten hast und was daraus wurde. Diese Bitten werden nach einem Tag gelöscht, sobald du wieder um etwas bittest, oder wenn du die Verknüpfung löst. Wir können auf ihm keinen Befehl ausführen, seine Dateien nicht lesen und seinen Bildschirm nicht sehen.",
  "b52d04c0e6": "Deine Seite auf dieser Website, wenn du es am Computer erlaubst",
  "ac7703394d": "dass er an ist und welche von ein paar Dingen du erlaubt hast; und was aus dem wurde, worum du auf deiner Seite gebeten hast",
- "0090922d95": "jede halbe Minute, solange du angemeldet bist, nur nach <code>tlonix account steer on</code>"
+ "0090922d95": "jede halbe Minute, solange du angemeldet bist, nur nach <code>tlonix account steer on</code>",
+ "1c6d792842": "<0>Eine neue Welt</0><1>Beschreib einen Ort: «ein Leuchtturm auf einem gefrorenen Meer». Er schreibt ihn, zeichnet ihn in der Dämmerung, am Mittag, in der Nacht und im Schnee und verbessert ihn vor deinen Augen. Das dauert ein paar Minuten. Dann steht er unter dem echten Himmel auf deinem Desktop, und Rückgängig holt die vorige Welt zurück. Braucht ein starkes Modell online.</1>"
 }
