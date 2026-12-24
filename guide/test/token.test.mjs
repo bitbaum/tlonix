@@ -62,6 +62,16 @@ test("the token is on no command line, and what needs it still gets it", { timeo
   const mcp = JSON.parse(c.argv[c.argv.indexOf("--mcp-config") + 1]).mcpServers.virgil;
   assert.equal(readFileSync(mcp.env.TLONIX_GUIDE_TOKEN_FILE, "utf8").trim(), token, "the tools find the token in its file");
 
+  // `tlonix-guide mcp` by hand, told nothing: it finds the service, and waits for the answer.
+  const byHand = spawn(process.execPath, [new URL("../server/main.mjs", import.meta.url).pathname, "mcp"], { stdio: ["pipe", "pipe", "inherit"], env: { HOME: dir, XDG_RUNTIME_DIR: run } });
+  let told = "";
+  byHand.stdout.on("data", (d) => (told += d));
+  byHand.stdin.end(JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/call", params: { name: "make_world", arguments: { name: "Test", sentence: "nothing", horizon: 0.34, fov: 0.45, shader: "no world" } } }) + "\n");
+  await new Promise((done) => byHand.on("close", done));
+  assert.equal(JSON.parse(told).id, 1);
+  assert.doesNotMatch(told, /ENOENT|ECONNREFUSED|bad answer/, told);
+  t.diagnostic(told.slice(0, 300));
+
   // "Ask Virgil" on a file: the window fetches it once, and only what is well formed.
   const file = { kind: "text", name: "rent.txt", content: "1480 francs" };
   await post("/api/say", { attachments: [file, { kind: "program", name: "x" }] });

@@ -422,6 +422,8 @@ const STATES = [
   { name: "38d-in-your-name-small", set: { account: { signedIn: true, name: "Anna", asks: [ASK] } }, wait: 600, sees: ".g-proposal .g-primary", has: "Send work to a project" },
   // "Ask Virgil" on a file in the file manager: alone it waits for the question, with words it is sent.
   { name: "39c-a-file-waits", app: true, wait: 900, has: "rent-2027.txt", set: { said: { text: "", attachments: [{ kind: "text", name: "rent-2027.txt", content: "The rent rises to 1480 francs on 1 April 2027." }, { kind: "image", name: "world.png", mimeType: "image/png", dataBase64: WORLD.replace(/^data:[^,]*,/, "") }] } } },
+  // The small window and the large one draw a field each: the file is in both.
+  { name: "39f-a-file-in-both-windows", app: true, wait: 900, has: "rent-2027.txt", set: { said: { text: "", attachments: [{ kind: "text", name: "rent-2027.txt", content: "The rent rises to 1480 francs on 1 April 2027." }] } }, do: [pause(600), (c) => c.js(`window.__guide.mode("popup")`), pause(300), (c) => c.js(`window.__guide.mode("app")`)] },
   { name: "39d-a-file-with-words", app: true, wait: 1500, has: "What changes", set: { said: { text: "What changes, and when?", attachments: [{ kind: "text", name: "rent-2027.txt", content: "The rent rises to 1480 francs on 1 April 2027." }] } } },
   // The same while he still answers: words and file wait in the field together.
   {

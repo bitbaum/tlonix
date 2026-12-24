@@ -171,6 +171,9 @@ if (["get", "try", "mood", "undo", "keep", "confirm", "recent"].includes(cmd)) {
   process.exit(0);
 }
 if (cmd === "mcp") {
+  // Run by hand it reaches the same service as every other command here.
+  env.TLONIX_GUIDE_SOCKET ||= SOCKET;
+  env.TLONIX_GUIDE_TOKEN_FILE ||= TOKEN_FILE;
   await import("./mcp.mjs");
 } else if (cmd === "serve") {
   await serve();

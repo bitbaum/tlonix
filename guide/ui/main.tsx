@@ -6,7 +6,7 @@
 
 import { StrictMode, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type MouseEvent, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
-import { ChatHistory, ChatMessage, ChatThread, Composer, DEFAULT_CHAT_APP_LABELS, DEFAULT_THREAD_LABELS, ModelChip, ThinkingRow, useDictation, type ChatMessageData, type ThinkingStep } from "@bitbaum/chatkit/react";
+import { ChatHistory, ChatMessage, ChatThread, Composer, DEFAULT_CHAT_APP_LABELS, DEFAULT_THREAD_LABELS, ModelChip, ThinkingRow, useAttachments, useDictation, type ChatMessageData, type ThinkingStep } from "@bitbaum/chatkit/react";
 import { newId, type ConversationSummary } from "@bitbaum/chatkit";
 import type { Attachment } from "@bitbaum/chatkit";
 import type { ComposerHandle } from "@bitbaum/chatkit/react";
@@ -35,6 +35,9 @@ const asFile = (a: Attachment) =>
     ? new File([Uint8Array.from(atob(a.dataBase64), (c) => c.charCodeAt(0))], a.name, { type: a.mimeType })
     : new File([a.content], a.name, { type: "text/plain" });
 
+// Pictures, screenshots and text files, as chatkit reads and shrinks them; the
+// service passes them to whichever model answers.
+const ATTACH = { maxFiles: 4, maxImageEdge: 1568 };
 // Six Worlds a day, a different six tomorrow: the picker stays small however
 // many Worlds there are.
 /** Made here, from a sentence (server/maker.mjs). */
@@ -171,6 +174,9 @@ function App() {
   const [query, setQuery] = useState("");
   const [said, setSaid] = useState<Said | null>(null); // said in the launcher, or a file's "Ask Virgil", on its way here
   const box = useRef<ComposerHandle>(null);
+  // Held here, not by the field: the small window and the large one draw a
+  // field each, and what waits for its question must be in both.
+  const files = useAttachments(ATTACH);
   const [card, setCard] = useState<Card>({ items: [], sentence: "" });
   const [recent, setRecent] = useState<Recent[]>([]);
   const [asks, setAsks] = useState<Record<string, Ask>>({}); // in the person's name, waiting for their yes
@@ -826,11 +832,10 @@ function App() {
     // Files without a word wait in the field for the question. So do files that
     // come while Virgil still answers: nothing of them is lost.
     if (attachments.length && (!text || busy.current)) {
-      if (!box.current) return; // not drawn yet: at the next turn
       setSaid(null);
-      box.current.addFiles(attachments.map(asFile));
+      files.addFiles(attachments.map(asFile));
       if (text) setQuery((q) => q || text);
-      return box.current.focus();
+      return box.current?.focus();
     }
     setSaid(null);
     onSend(text, attachments, "spoken", true);
@@ -986,9 +991,8 @@ function App() {
       density="compact"
       layout="inline"
       autoFocus
-      // Pictures, screenshots and text files, as chatkit reads and
-      // shrinks them; the service passes them to whichever model answers.
-      attach={{ maxFiles: 4, maxImageEdge: 1568 }}
+      attach={ATTACH}
+      attachments={files}
       attachmentOnlyText="Look at what I attached."
       voice={{ transcribe, showServerDetail: true, endAfterPauseMs: DONE_AFTER_MS }}
     />
