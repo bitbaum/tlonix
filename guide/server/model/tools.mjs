@@ -120,6 +120,16 @@ export const TOOLS = [
     inputSchema: { type: "object", properties: { title: { type: "string" }, text: { type: "string" }, sources: { type: "array", items: { type: "string" } } }, required: ["title", "text", "sources"], additionalProperties: false },
   },
   {
+    name: "my_products",
+    description: "The person's own accounts, when they signed Virgil in. product = orangecat: their calendar, to-dos, bots and what waits for their yes. product = loki: their software projects, the coding agents working on them, their websites. Lists what can be done there, with the input of each. Call it before use_product, once in a conversation.",
+    inputSchema: { type: "object", properties: { product: { type: "string", enum: ["orangecat", "loki"] } }, required: ["product"], additionalProperties: false },
+  },
+  {
+    name: "use_product",
+    description: "Do one of the things my_products listed. Reading and the person's own to-dos and calendar happen at once; anything else is shown to them and waits for their yes. Times are ISO 8601 with the offset.",
+    inputSchema: { type: "object", properties: { name: { type: "string" }, input: { type: "object" } }, required: ["name"], additionalProperties: false },
+  },
+  {
     name: "system_status",
     description: "The machine now: running generation, NixOS version, failed services, disk, memory, battery, and this boot's errors. Call it before answering anything about how the machine is doing or why something fails.",
     inputSchema: { type: "object", properties: {}, additionalProperties: false },
@@ -261,13 +271,17 @@ const flakeOf = (system) => {
   return system.flakeDir;
 };
 
-export async function runTool(name, args, { state, system, catalogue, moods, screen, doing, namesStay, reading, report }) {
+export async function runTool(name, args, { state, system, catalogue, moods, screen, doing, namesStay, reading, report, products }) {
   reading?.gate(name);
   switch (name) {
     case "installed_apps":
       return await installedApps({ about: String(args.about || "") });
     case "search_web":
       return await reading.look(args.query, { news: args.news === true });
+    case "my_products":
+      return await products.list(args.product === "loki" ? "loki" : "orangecat");
+    case "use_product":
+      return await products.use(String(args.name ?? ""), args.input ?? {});
     case "read_page":
       return await reading.open(args.url);
     case "write_report": {

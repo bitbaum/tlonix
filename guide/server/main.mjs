@@ -55,6 +55,8 @@ import { reportsDir, writeReport } from "./report.mjs";
 import { run } from "./drivers.mjs";
 import { isAside, isQuestion, shortAnswer, SPOKEN, stepLine } from "./talk.mjs";
 import { Reading } from "./web.mjs";
+import { Account } from "./account.mjs";
+import { Products } from "./products.mjs";
 import { frontWindow } from "./kwin.mjs";
 import { asVirgil, call, hearSignal, sessionBus, systemBus } from "./dbus.mjs";
 import { heldBySystem, HoldOrTap, keysNow, openKey, ours } from "./keys.mjs";
@@ -88,7 +90,7 @@ import { Compare } from "./compare.mjs";
 import { before, Chats } from "./chats.mjs";
 import { makeDoing } from "./doing.mjs";
 import { Radio } from "./radio.mjs";
-import { Chosen } from "./model/choice.mjs";
+import { Chosen, secret } from "./model/choice.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, "..");
@@ -216,7 +218,9 @@ async function serve() {
   const chats = new Chats(join(stateDir, "chats"));
   const radio = new Radio({ events, log });
   const doing = makeDoing({ radio, remove: (id) => takes.removeWeb(id) });
-  const takes = new Takes({ catalogue, moods, state, radio, doing, dir: stateDir, events, log, first: (env.LANG || "en").slice(0, 2) });
+  const account = new Account({ open: (url) => launch("xdg-open", [url]), keep: secret("orangecat-account", "OrangeCat sign-in"), log, changed: () => void account.view().then((v) => events.emit("account", v)) });
+  const products = new Products({ account, record: () => takes.record, changed: (ask) => events.emit("ask", ask) });
+  const takes = new Takes({ catalogue, moods, state, radio, doing, dir: stateDir, events, log, more: { product: products.hand() }, first: (env.LANG || "en").slice(0, 2) });
   const ready = takes.open().catch((e) => log(`the record of what was done: ${e.message}`));
   // What the model answering now has not heard: the conversation so far, if it
   // is new to it; else what was done since without asking it.
@@ -533,7 +537,7 @@ async function serve() {
     const opened = await launch("xdg-open", [file]).then(() => true, (e) => void log(`report: ${e.message}`));
     return { file, name: basename(file), opened: Boolean(opened) };
   };
-  const toolCtx = () => ({ state, system, catalogue, moods, screen, doing, namesStay: () => namesStay, reading, report });
+  const toolCtx = () => ({ state, system, catalogue, moods, screen, doing, namesStay: () => namesStay, reading, report, products });
   const offers = offerSource(() => systemStatus());
   // The setup that suits this computer: read anew each time, it takes milliseconds.
   async function setup() {
@@ -651,6 +655,13 @@ async function serve() {
         await remember(chat, text, line);
         return { text: line, done: false, changed: [], undo: false, tried: false, rest: "", ...more };
       };
+      if (was?.ask && short !== "undo" && products.waiting().some((a) => a.id === was.ask)) {
+        if (short === "no") return (await products.answer(was.ask, false), await plain("All right, I leave it."));
+        const { hard } = products.waiting().find((a) => a.id === was.ask);
+        if (hard) return await plain("That one needs your yes in the window.", { yes: true });
+        const a = await products.answer(was.ask, true);
+        return await plain(a.status === "done" ? `Done: ${a.title}.` : `That did not work: ${a.said}`.slice(0, 300), { done: a.status === "done" });
+      }
       if (was?.question && short !== "undo") {
         await takes.drop(take);
         return { text: "", done: false, changed: [], undo: false, tried: false, rest: text };
@@ -720,6 +731,8 @@ async function serve() {
     turnBusy = true;
     unwanted = false;
     const proposals = new Set(system.proposals.keys());
+    const asked = new Set(products.waiting().map((a) => a.id));
+    const newAsk = () => products.waiting().filter((a) => !asked.has(a.id));
     // The newest that he proposed now and that still waits.
     const proposed = () => [...system.proposals.values()].filter((p) => !proposals.has(p.id) && ["proposed", "building", "built"].includes(p.status)).at(-1)?.id;
     const t0 = Date.now();
@@ -793,12 +806,12 @@ async function serve() {
       const honest = honestReply(r.text || (state.mood && changes.length ? `${state.mood.name}: ${state.mood.say}.` : ""), changes);
       for (const d of honest.dropped) log(`reply corrected (${d.why}): ${d.sentence}`);
       const apps = looked.size ? await marked(choicesUnder(honest.text, [...looked.values()])) : [];
-      lastly = { chat, question: isQuestion(honest.text), did: changes.length > 0, proposal: proposed() };
+      lastly = { chat, question: isQuestion(honest.text), did: changes.length > 0, proposal: proposed(), ask: newAsk().length === 1 ? newAsk()[0].id : undefined };
       if (r.threw && !r.stopped) send("error", { message: r.error });
       else send("done", { ...r, text: honest.text, corrected: honest.dropped.length, ...(looked.size ? { apps } : {}) });
       if (r.ok && !(spoken && isAside(honest.text))) await remember(chat, wish, honest.text, attachments);
       if (r.provider) log(`answered by ${r.provider}${r.firstTool != null ? `, first change at ${r.firstTool} ms` : ""}`);
-      return { ok: r.ok, stopped: r.stopped, error: r.error, provider: r.provider, text: honest.text, changed: changes.length, changes, proposal: proposed(), apps };
+      return { ok: r.ok, stopped: r.stopped, error: r.error, provider: r.provider, text: honest.text, changed: changes.length, changes, proposal: proposed(), asks: newAsk().map((a) => a.id), apps };
     } catch (e) {
       send("error", { message: e.message });
       return { ok: false, error: e.message };
@@ -830,6 +843,7 @@ async function serve() {
       if (r.stopped) {
         // Broken off: nothing of it stays, and what it proposed is not built.
         if (r.changes?.length && !visible) await state.putBack(r.changes.map((c) => c.setting.id)).catch((e) => log(`put back: ${e.message}`));
+        for (const id of r.asks ?? []) await products.answer(id, false);
         if (r.proposal) await system.cancel(r.proposal).catch((e) => log(`cancel: ${e.message}`));
         events.emit("pending", state.card());
         return { text: "" };
@@ -849,7 +863,7 @@ async function serve() {
         return { text: `${did ? `${did}. Then the AI stopped answering.` : "The AI did not answer."} ${String(r.error || "").slice(0, 160)}`.trim(), changed: Boolean(did) };
       }
       if (isAside(r.text)) r.text = "";
-      if (r.apps?.length || r.proposal || r.text.length > SHORT || state.confirming.size) await aloud.show(r.apps);
+      if (r.apps?.length || r.proposal || r.asks?.length || r.text.length > SHORT || state.confirming.size) await aloud.show(r.apps);
       // Many changes are a list, and no line: he has said it in his own words,
       // and the whole list is in the conversation.
       const text = r.changed > 2 ? r.text.split("\n\n")[0] : r.text;
@@ -1076,6 +1090,20 @@ async function serve() {
       const r = await doing.halt(String((await readJson(req)).action));
       return r.none ? { error: r.none } : r;
     },
+    "GET /api/account": async () => ({ ...(await account.view()), asks: products.waiting() }),
+    // Told as it goes (the event "account"): the person is in their browser now.
+    "POST /api/account/in": async () => {
+      account.signIn().catch((e) => {
+        log(`sign-in: ${e.message}`);
+        if (!/again|signed out/.test(e.message)) events.emit("account-trouble", { message: `${e.message.charAt(0).toUpperCase()}${e.message.slice(1)}.` });
+      });
+      return await account.view();
+    },
+    "POST /api/account/out": () => account.signOut(),
+    "POST /api/ask/answer": async (req) => {
+      const { id, yes } = await readJson(req);
+      return await products.answer(String(id), yes === true);
+    },
     "POST /api/stop": () => {
       stopTurn();
       return {};
@@ -1126,7 +1154,7 @@ async function serve() {
     "POST /api/system/cancel": async (req) => system.cancel(String((await readJson(req)).id)),
     "GET /api/events": (req, res) => {
       const send = sse(res);
-      const fns = ["pending", "recent", "system", "values", "looked", "show", "playing", "speech", "thinking", "models", "said", "chat", "listen", "released", "tapped"].map((ev) => {
+      const fns = ["pending", "recent", "system", "values", "looked", "show", "playing", "speech", "thinking", "models", "said", "chat", "listen", "released", "tapped", "account", "account-trouble", "ask"].map((ev) => {
         const fn = (data) => send(ev, data);
         events.on(ev, fn);
         return [ev, fn];

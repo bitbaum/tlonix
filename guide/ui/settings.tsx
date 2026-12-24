@@ -4,7 +4,7 @@
 import { Children, useEffect, useState, type ReactNode } from "react";
 import { ago, api } from "./api";
 import { Control, type Change } from "./controls";
-import type { Area, AreaPage, Computer, Models, Option, Place, Recent, Setting, SpeechView, SystemPage, Value } from "./types";
+import type { AccountView, Area, AreaPage, Computer, Models, Option, Place, Recent, Setting, SpeechView, SystemPage, Value } from "./types";
 
 export type Asked = { area?: string; setting?: string };
 
@@ -241,8 +241,32 @@ function Fact({ name, say, fix }: { name: string; say: string; fix: (() => void)
   );
 }
 
+/** The one account for OrangeCat and Loki. Never needed; what it is good for is said first. */
+export function Account({ account, onTrouble }: { account: AccountView | null; onTrouble: Ctx["onTrouble"] }) {
+  const go = (path: string) => api(path, {}).catch((e) => onTrouble(e.message));
+  return (
+    <section className="g-place g-facts" aria-label="OrangeCat and Loki">
+      <header>
+        <h2>OrangeCat and Loki</h2>
+      </header>
+      <p className="g-quiet">With your account Virgil knows your calendar and your to-dos, gives work to your bots, and sees your projects and websites in Loki. Everything else in Tlonix works without it.</p>
+      <div className="g-fact">
+        <span className="g-name">{account?.signedIn ? "Signed in" : "Not signed in"}</span>
+        <span>
+          {account?.signedIn ? `${account.name ? `As ${account.name}. ` : ""}Virgil reads by himself and changes your own to-dos and calendar with an Undo. Anything that reaches others waits for your yes.`
+          : account?.asking ? "Your browser is open: say yes there, and this page changes by itself."
+          : "Your browser opens and asks you there. Virgil never sees your password."}
+        </span>
+        <button type="button" className="g-ghost small" disabled={!account} onClick={() => void go(account?.signedIn || account?.asking ? "/api/account/out" : "/api/account/in")}>
+          {account?.signedIn ? "Sign out" : account?.asking ? "Stop" : "Sign in"}
+        </button>
+      </div>
+    </section>
+  );
+}
+
 /** What leaves this computer, one line each; the same list as the network ledger's, in plain words. */
-export function Privacy({ models, speech, onPage }: { models: Models | null; speech: SpeechView | null; onPage: Ctx["onPage"] }) {
+export function Privacy({ models, speech, account, onPage }: { account: AccountView | null; models: Models | null; speech: SpeechView | null; onPage: Ctx["onPage"] }) {
   const mind = models?.name ?? "none";
   const says =
     mind === "none" ? "Nowhere: no AI model is chosen."
@@ -276,6 +300,7 @@ export function Privacy({ models, speech, onPage }: { models: Models | null; spe
       <Fact name="Weather" say="The place, rounded to about ten kilometres, goes to Open-Meteo: while the wallpaper shows, and when you open the clock. The switch below stops both." fix={null} />
       <Fact name="News" say="The clock reads the feeds you added to it, when you open it. There are none to begin with." fix={null} />
       <Fact name="Looking things up" say={mind === "none" || mind === "local" || mind === "ollama" ? "Not with the model you chose: it does not search the web." : "When Virgil searches for you, his search words go to the company that thinks for him, or to Wikipedia and the GDELT news archive. This computer opens the pages he reads, without any sign-in of yours."} fix={null} />
+      <Fact name="Your OrangeCat account" say={account?.signedIn ? "Virgil asks OrangeCat and Loki when you want something from there. What he reads there goes on to the model that answers you. The sign-in is in this computer's keyring." : "Not connected."} fix={null} />
       <Fact name="Music" say="Klangy fetches a recording from tlonix.com the first time it plays. For other music Virgil looks up your word at radio-browser.info, and the station plays from its own address." fix={null} />
       <Fact name="Printers" say="Looked for on your own network, and only once you allowed it." fix={null} />
       <Fact name="Models you fetch" say="They come once, from ollama.com; those that hear you from GitHub, Hugging Face and NixOS. What you ask them stays here." fix={null} />

@@ -23,9 +23,9 @@ import { Speech } from "./speech";
 import { Control, fmt } from "./controls";
 import { NowPlaying } from "./playing";
 import { PlaceView } from "./place";
-import { BEHIND, findPages, Privacy, SettingsArea, SettingsHome, SystemPages, ThisComputer, type Asked } from "./settings";
+import { Account, BEHIND, findPages, Privacy, SettingsArea, SettingsHome, SystemPages, ThisComputer, type Asked } from "./settings";
 import { Pages, Rail, RailButton, type Page } from "./rail";
-import type { Area, AreaPage, SystemPage, Models, Playing, Place, App, Card, CardItem, Mood, Offer, Option, Proposal, Recent, Setting, SpeechView, ThinkView, Value } from "./types";
+import type { AccountView, Area, AreaPage, Ask, SystemPage, Models, Playing, Place, App, Card, CardItem, Mood, Offer, Option, Proposal, Recent, Setting, SpeechView, ThinkView, Value } from "./types";
 
 // Six Worlds a day, a different six tomorrow: the picker stays small however
 // many Worlds there are.
@@ -76,6 +76,9 @@ function stepFor(name: string, input: any): ThinkingStep {
       return { label: "Looking at what is installed" };
     case "search_web":
       return { label: "Searching the web", detail: short(input?.query) };
+    case "my_products":
+    case "use_product":
+      return { label: "Looking into your account", detail: short(String(input?.name || "").replace(/^(orangecat|loki)_/, "").replaceAll("_", " ")) };
     case "read_page":
       return { label: "Reading", detail: short(String(input?.url || "").replace(/^https?:\/\/(www\.)?/, "")) };
     case "write_report":
@@ -151,6 +154,8 @@ function App() {
   const [said, setSaid] = useState(""); // said in the launcher, on its way here
   const [card, setCard] = useState<Card>({ items: [], sentence: "" });
   const [recent, setRecent] = useState<Recent[]>([]);
+  const [asks, setAsks] = useState<Record<string, Ask>>({}); // in the person's name, waiting for their yes
+  const [account, setAccount] = useState<AccountView | null>(null);
   const [proposals, setProposals] = useState<Record<string, Proposal>>({});
   const [messages, setMessages] = useState<ChatMessageData[]>([]);
   const [live, setLive] = useState<{ text: string; steps: ThinkingStep[] } | null>(null);
@@ -308,6 +313,9 @@ function App() {
   const loadStanding = useCallback(() => {
     loadInfo();
     api<Card>("/api/pending").then(setCard).catch(() => {});
+    api<AccountView & { asks: Ask[] }>("/api/account")
+      .then(({ asks, ...a }) => (setAccount(a), setAsks(Object.fromEntries(asks.map((x) => [x.id, x])))))
+      .catch(() => {});
     api<{ proposals: Proposal[] }>("/api/system")
       .then((r) => setProposals(Object.fromEntries(r.proposals.map((p) => [p.id, p]))))
       .catch(() => {});
@@ -417,7 +425,10 @@ function App() {
                 for (const i of (data as Card).items) next[i.id] = { ...(next[i.id] || {}), value: i.value, said: i.to };
                 return next;
               });
-            } else if (ev === "playing") setPlaying(data);
+            } else if (ev === "account") setAccount(data);
+            else if (ev === "account-trouble") setNote(data.message);
+            else if (ev === "ask") setAsks((a) => ({ ...a, [data.id]: data }));
+            else if (ev === "playing") setPlaying(data);
             else if (ev === "speech") setSpeech(data);
             else if (ev === "thinking") setThinking(data);
             else if (ev === "models") {
@@ -1017,6 +1028,9 @@ function App() {
   // seen wherever the page is scrolled to.
   const waits = (
     <>
+            {Object.values(asks).map((a) => (
+              <AskCard key={a.id} a={a} onTrouble={setNote} onGone={() => setAsks(({ [a.id]: _, ...rest }) => rest)} />
+            ))}
             {open.map((p) => (
               <ProposalCard key={p.id} p={p} onAsk={onSend} />
             ))}
@@ -1322,7 +1336,8 @@ function App() {
               area ? (
                 <SettingsArea area={area} focus={shownSetting} ctx={settingsCtx} onRefresh={refreshArea}>
                   {area.id === "computer" ? <ThisComputer onAsk={settingsCtx.onAsk} onTrouble={setNote} /> : null}
-                  {area.id === "privacy" ? <Privacy models={models} speech={speech} onPage={settingsCtx.onPage} /> : null}
+                  {area.id === "virgil" ? <Account account={account} onTrouble={setNote} /> : null}
+                  {area.id === "privacy" ? <Privacy models={models} speech={speech} account={account} onPage={settingsCtx.onPage} /> : null}
                 </SettingsArea>
               ) : (
                 <SettingsHome ctx={settingsCtx} recent={card.items.length ? [] : recent} pages={systemPages} onUndo={(r) => api("/api/undo-kept", { commit: r.commit }).then(() => (setValues({}), setNote(`Undone: ${r.text}`))).catch((e) => setNote(e.message))} />
@@ -1616,6 +1631,38 @@ const STANDS: Record<Proposal["status"], string> = {
   refused: "Not done: no password was given, so nothing changed.",
   cancelled: "Left as it was.",
 };
+
+const ASKS: Record<Ask["status"], string> = { waits: "Nothing is sent before your yes.", doing: "On its way…", done: "Done.", failed: "That did not work.", no: "Not sent." };
+
+/** Something that would reach others: every word of it, and a yes. */
+function AskCard({ a, onTrouble, onGone }: { a: Ask; onTrouble: (m: string) => void; onGone: () => void }) {
+  const answer = (yes: boolean) => void api("/api/ask/answer", { id: a.id, yes }).catch((e) => (onTrouble(e.message), onGone()));
+  return (
+    <div className={`g-proposal ${a.status}`}>
+      <p className="g-sentence">{`${a.product}: ${a.title}`}</p>
+      {a.lines.map((l) => (
+        <p key={l} className="g-ask-line">{l}</p>
+      ))}
+      <p className={a.status === "doing" ? "g-progress busy" : "g-progress"}>{a.status === "failed" && a.said ? `${ASKS.failed} ${a.said}` : ASKS[a.status]}</p>
+      <div className="g-actions">
+        {a.status === "waits" ? (
+          <>
+            <button type="button" className="g-primary" onClick={() => answer(true)}>
+              Yes
+            </button>
+            <button type="button" className="g-ghost" onClick={() => answer(false)}>
+              No
+            </button>
+          </>
+        ) : a.status !== "doing" ? (
+          <button type="button" className="g-ghost" onClick={onGone}>
+            Close
+          </button>
+        ) : null}
+      </div>
+    </div>
+  );
+}
 
 function ProposalCard({ p, onAsk }: { p: Proposal; onAsk: (text: string) => void }) {
   const busy = p.status === "proposed" || p.status === "building" || p.status === "switching";

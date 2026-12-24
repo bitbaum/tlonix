@@ -29,6 +29,12 @@ function secretTool(args, input) {
     p.stdin.end(input ?? "");
   });
 }
+/** Something else of Virgil's in the keyring, under a name of its own. */
+export const secret = (name, label) => ({
+  read: () => keyringKey(name),
+  store: (text) => secretTool(["store", `--label=Virgil: ${label}`, "service", "tlonix-guide", "provider", name], text),
+  clear: () => secretTool(["clear", "service", "tlonix-guide", "provider", name]).catch(() => {}),
+});
 export const keyring = {
   read: (vendor, use) => keyringKey(slot(vendor, use)),
   store: (vendor, key, use) => secretTool(["store", `--label=Virgil: ${byokVendor(vendor).label} key`, "service", "tlonix-guide", "provider", slot(vendor, use)], key),

@@ -46,6 +46,7 @@ export function stepLine(name, input = {}) {
       return "Reading a page";
     }
   }
+  if (name === "my_products" || name === "use_product") return "Looking into your account";
   return name === "write_report" ? "Writing the report" : "";
 }
 
