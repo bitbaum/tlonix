@@ -23,7 +23,10 @@ const SCOPE = "openid profile project.read planner.read planner.write bots.read 
 const PATH = "/signed-in";
 const TIME = 10 * 60_000;
 const b64 = (b) => Buffer.from(b).toString("base64url");
-const alike = (a, b) => a.length === b.length && timingSafeEqual(Buffer.from(a), Buffer.from(b));
+const alike = (a, b) => {
+  const [x, y] = [Buffer.from(a), Buffer.from(b)];
+  return x.length === y.length && timingSafeEqual(x, y);
+};
 
 const page = (title, line) => `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>${title}</title><style>body{margin:0;min-height:100vh;display:grid;place-content:center;gap:.6rem;text-align:center;background:#0b0b0c;color:#ededf0;font:18px/1.6 Inter,system-ui,sans-serif;padding:1rem}h1{font:500 2.6rem/1.1 Cormorant,Georgia,serif;color:#e8c07a;margin:0}p{margin:0}</style><h1>${title}</h1><p>${line}</p>`;
 
@@ -43,8 +46,8 @@ export class Account {
    * keep       { read(), store(text), clear() }: the keyring
    * changed()  signed in or out
    */
-  constructor({ open, keep, changed = () => {}, log = () => {}, fetch: f = (...a) => fetch(...a), issuer = ISSUER, servers = SERVERS, now = Date.now, device = hostname() }) {
-    Object.assign(this, { open, keep, changed, log, fetch: f, issuer, servers, now, device });
+  constructor({ open, keep, changed = () => {}, log = () => {}, wait = 20_000, fetch: f = (...a) => fetch(...a), issuer = ISSUER, servers = SERVERS, now = Date.now, device = hostname() }) {
+    Object.assign(this, { open, keep, changed, log, wait, fetch: f, issuer, servers, now, device });
     this.is = null; // { client, refresh, name }
     this.tokens = new Map(); // server → { token, until }
     this.turn = Promise.resolve();
@@ -54,7 +57,19 @@ export class Account {
 
   load() {
     return (this.loaded ??= (async () => {
-      const text = await this.keep.read().catch(() => null);
+      let text;
+      try {
+        text = await this.keep.read();
+        this.shut = null;
+      } catch (e) {
+        // Locked, or not up yet just after the login: asked again, soon and later.
+        this.shut = e.message;
+        this.loaded = null;
+        clearTimeout(this.again);
+        this.again = setTimeout(() => void this.load().then(() => this.shut || this.changed()), this.wait);
+        this.again.unref?.();
+        return;
+      }
       try {
         const is = JSON.parse(text);
         if (is?.client && is?.refresh) this.is = is;
@@ -65,7 +80,7 @@ export class Account {
   }
   async view() {
     await this.load();
-    return { signedIn: Boolean(this.is), name: this.is?.name ?? "", asking: Boolean(this.asking) };
+    return { signedIn: Boolean(this.is), name: this.is?.name ?? "", asking: Boolean(this.asking), ...(this.shut ? { shut: true } : {}) };
   }
 
   async post(path, body, type = "application/x-www-form-urlencoded") {
@@ -79,6 +94,7 @@ export class Account {
   async signIn() {
     await this.load();
     if (this.is) return this.view();
+    if (this.shut) throw new Error(`${this.shut}: unlock it, and try again`);
     this.asking?.stop(new Error("begun again"));
     const verifier = b64(randomBytes(32));
     const state = b64(randomBytes(24));
@@ -86,8 +102,13 @@ export class Account {
     const answer = new Promise((resolve, reject) => {
       stop = reject;
       this.server = createServer((req, res) => {
-        const u = new URL(req.url, "http://127.0.0.1");
         const say = (code, title, line) => res.writeHead(code, { "content-type": "text/html; charset=utf-8", "cache-control": "no-store", "referrer-policy": "no-referrer", connection: "close" }).end(page(title, line));
+        let u;
+        try {
+          u = new URL(`http://127.0.0.1${req.url}`);
+        } catch {
+          return say(400, "Not here", "That is no address.");
+        }
         // Anybody on this computer can knock here; only the answer to this sign-in counts.
         if (req.method !== "GET" || u.pathname !== PATH || !alike(u.searchParams.get("state") ?? "", state)) return say(404, "Not here", "This page belongs to a sign-in that is over.");
         const iss = u.searchParams.get("iss");
@@ -102,8 +123,8 @@ export class Account {
     });
     answer.catch(() => {});
     const { server } = this;
-    const mine = (this.asking = { stop });
-    const timer = setTimeout(() => stop(new Error("nobody signed in within ten minutes")), TIME);
+    const mine = (this.asking = { stop: (e) => ((mine.over = e), stop(e)) });
+    const timer = setTimeout(() => mine.stop(new Error("nobody signed in within ten minutes")), TIME);
     this.changed();
     try {
       await new Promise((resolve, reject) => server.once("error", reject).listen(0, "127.0.0.1", resolve));
@@ -116,6 +137,11 @@ export class Account {
       const code = await answer;
       const t = await this.post("/oauth/token", new URLSearchParams({ grant_type: "authorization_code", code, redirect_uri: redirect, client_id: client, code_verifier: verifier, resource: this.servers.orangecat.url }));
       if (!t.refresh_token) throw new Error("OrangeCat gave no lasting sign-in");
+      if (mine.over) {
+        // "Stop" came while the last step was under way: it counts.
+        await this.revoke(t.refresh_token, client);
+        throw mine.over;
+      }
       this.is = { client, refresh: t.refresh_token, name: nameIn(t.id_token) };
       this.remember("orangecat", t);
       await this.save();
@@ -143,8 +169,11 @@ export class Account {
     await this.turn.catch(() => {});
     const { is } = this;
     await this.forget();
-    if (is) await this.post("/oauth/revoke", new URLSearchParams({ token: is.refresh, client_id: is.client })).catch((e) => this.log(`signing out at OrangeCat: ${e.message}`));
+    if (is) await this.revoke(is.refresh, is.client);
     return this.view();
+  }
+  async revoke(token, client) {
+    await this.post("/oauth/revoke", new URLSearchParams({ token, client_id: client })).catch((e) => this.log(`signing out at OrangeCat: ${e.message}`));
   }
   async forget() {
     this.is = null;

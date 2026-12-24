@@ -88,8 +88,11 @@ export class AnthropicApi {
             said += b.text;
             onEvent({ type: "text", text: b.text });
           } else if (b.type === "server_tool_use") onEvent({ type: "tool", name: "search_web", input: b.input });
-          else if (b.type === "web_search_tool_result") onEvent({ type: "found", text: (Array.isArray(b.content) ? b.content : []).map((x) => x.url).join("\n") });
-          else if (b.type === "tool_use") {
+          else if (b.type === "web_search_tool_result") onEvent({ type: "found", urls: (Array.isArray(b.content) ? b.content : []).map((x) => x.url) });
+          else if (b.type === "tool_use" && res.stop_reason === "max_tokens" && b === blocks.at(-1)) {
+            // Cut off in the middle: half a report, or half an order, is not carried out.
+            results.push({ type: "tool_result", tool_use_id: b.id, is_error: true, content: "This was cut off before its end, so nothing was done. Say it again, shorter." });
+          } else if (b.type === "tool_use") {
             limits.call(b.name, b.input);
             firstTool ??= Date.now() - at;
             onEvent({ type: "tool", name: b.name, input: b.input });
@@ -106,8 +109,8 @@ export class AnthropicApi {
           }
         }
         if (res.stop_reason === "pause_turn" && more) continue;
-        if (res.stop_reason === "max_tokens") said += " …";
-        if (res.stop_reason !== "tool_use" || !results.length || !more) break;
+        if (res.stop_reason === "max_tokens" && !results.length) said += " …";
+        if (!["tool_use", "max_tokens"].includes(res.stop_reason) || !results.length || !more) break;
         messages.push({ role: "user", content: results });
       }
       this.history.push({ role: "user", content: text }, { role: "assistant", content: said || "Done." });

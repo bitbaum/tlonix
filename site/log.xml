@@ -14,7 +14,7 @@
     <published>2026-12-24T12:21:00Z</published>
     <updated>2026-12-24T12:21:00Z</updated>
     <content type="html">&lt;p&gt;If you have an OrangeCat account, you can sign Virgil in: Settings, then Virgil and models. Your browser opens and asks you there; he never sees your password. Then “what is on tomorrow?” and “remind me to call the plumber” work, and he can give work to your bots and to your projects in Loki.&lt;/p&gt;
-        &lt;p&gt;Reading happens at once. A to-do or an entry in your own calendar too, and “undo” takes it back. Anything that reaches others is shown word for word and waits for your yes; what deletes or publishes waits for the button, a spoken yes is not enough. What he reads there goes to the model that answers you.&lt;/p&gt;
+        &lt;p&gt;Reading happens at once. A to-do or an entry in your own calendar too, and “undo” takes it back; once he has read something others wrote, he asks first there as well. Anything that reaches others is shown word for word and waits for your yes; what deletes or publishes waits for the button, a spoken yes is not enough. What he reads there goes to the model that answers you.&lt;/p&gt;
         &lt;p&gt;Tlonix still needs no account, and everything else works without one. This was tried against a stand-in for OrangeCat; the first sign-ins with real accounts come next.&lt;/p&gt;</content>
   </entry>
   <entry>

@@ -59,7 +59,7 @@ test("Ollama: streams, calls the catalogue's tools, and is answered with their r
   assert.deepEqual(events[0], { type: "tool", name: "preview", input: { changes: [{ id: "textSize", value: 12 }] } });
   assert.ok(r.firstTool >= 0);
   // The same catalogue tools, no thinking, the system prompt first, the tool's result handed back.
-  assert.deepEqual(seen[0].tools.map((t) => t.function.name).sort(), ["keep", "list_worlds", "open_app", "play_music", "preview", "propose_system_change", "read_setting", "search_apps", "search_settings", "show_setting", "undo"]);
+  assert.deepEqual(seen[0].tools.map((t) => t.function.name).sort(), ["installed_apps", "keep", "list_worlds", "open_app", "play_music", "preview", "propose_system_change", "read_setting", "search_apps", "search_settings", "show_setting", "undo"]);
   assert.equal(seen[0].think, false);
   assert.equal(seen[0].messages[0].content, "SYSTEM");
   assert.equal(seen[0].keep_alive, -1, "on mains power the model stays loaded");

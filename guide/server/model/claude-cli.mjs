@@ -98,7 +98,9 @@ export class ClaudeCli {
       }
     } else if (ev.type === "user") {
       // What its own search returned: those addresses may be read (web.mjs).
-      for (const c of [ev.message?.content].flat()) if (c?.type === "tool_result" && t.searches.has(c.tool_use_id)) t.on({ type: "found", text: JSON.stringify(c.content).replace(/\\+[nt"]/g, " ") });
+      // Only from the list of results: the text beside it repeats the question.
+      const results = Array.isArray(ev.tool_use_result?.results) ? ev.tool_use_result.results : [];
+      for (const c of [ev.message?.content].flat()) if (c?.type === "tool_result" && t.searches.has(c.tool_use_id)) t.on({ type: "found", urls: results.flatMap((r) => (Array.isArray(r?.content) ? r.content : [])).map((x) => x.url) });
     } else if (ev.type === "result") {
       this.turn = null;
       t.resolve({ ok: !ev.is_error, model: this.served, text: ev.result, firstToken: t.firstToken, ms: Date.now() - t.at, error: ev.is_error ? ev.result || ev.subtype : undefined });
