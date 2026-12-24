@@ -71,8 +71,8 @@ let
     ''}";
   };
 
-  # The screenshot program, reading text in English and the system's language.
-  # (The system's first: tesseract leans on the first one, and read "schön"
+  # The languages the screenshot program reads at first: the system's, and
+  # English. (The system's first: tesseract leans on the first one, and read "schön"
   # as "schén" with English before German.)
   readable =
     lib.attrValues (
@@ -85,7 +85,7 @@ let
       }
     )
     ++ [ "eng" ];
-  screenshots = pkgs.callPackage ../pkgs/spectacle { languages = readable; };
+  screenshots = pkgs.callPackage ../pkgs/spectacle { };
   wantsScreenshots =
     !(lib.elem "spectacle" (map lib.getName config.environment.plasma6.excludePackages));
 

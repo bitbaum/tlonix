@@ -408,10 +408,11 @@ The look, unless `tlonix.look.enable = false`:
   and what runs in it goes on. It stays on the screen it first came on. Only
   with `tlonix.terminal = "kitty-zellij"`; other terminals leave the key free.
 - **Pictures that can be read** (`distro/pkgs/spectacle`): the button "Extract
-  Text" in Plasma's screenshot program reads English and the language of
-  `i18n.defaultLocale` (German, Spanish, French, Italian, Portuguese). NixOS
-  builds the program without a language; ours is a copy with the languages
-  put in, not a new build. For three minutes after a text was read the program
+  Text" in Plasma's screenshot program reads English, German, Spanish,
+  French, Italian and Portuguese, and starts with English and the language of
+  `i18n.defaultLocale`. NixOS builds the program without a language; ours is a
+  copy with the languages put in, not a new build, and the same one on every
+  computer, so that an installation without the internet has it. For three minutes after a text was read the program
   waits behind its notice, and in the next picture the first drawing of a part
   does not take: draw it again (Spectacle 6.8.4, not ours).
 - **A plain desktop, should ours not start** (`tlonix-desktop-rescue.service`):

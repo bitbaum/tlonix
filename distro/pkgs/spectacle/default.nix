@@ -14,16 +14,39 @@
 {
   lib,
   runCommandLocal,
+  fetchurl,
   tesseract5,
   kdePackages,
-  # As tesseract names them; English is always among them.
-  languages ? [ "eng" ],
 }:
 
 let
   inherit (kdePackages) spectacle;
   mute = tesseract5.override { enableLanguages = [ ]; };
-  reads = tesseract5.override { enableLanguages = languages; };
+  # The same six languages on every computer, and not only the one it speaks:
+  # the program is then the same everywhere, and an installation without the
+  # internet finds it finished on the stick. These are tesseract's quick
+  # models, which Debian ships too: all six weigh half of what nixpkgs' one
+  # file for English does.
+  reads = tesseract5.override {
+    tessdata =
+      lib.mapAttrsToList
+        (
+          language: hash:
+          fetchurl {
+            name = "${language}.traineddata";
+            url = "https://raw.githubusercontent.com/tesseract-ocr/tessdata_fast/4.1.0/${language}.traineddata";
+            inherit hash;
+          }
+        )
+        {
+          eng = "sha256-fUMivSp3SXJIeWg/w5EstULxmQbIO8waUhMlVkJxcLI=";
+          deu = "sha256-GdIZu7ZnLIadIKljbGgWqB65pxeWy5Pr4MsVMOLNsi0=";
+          fra = "sha256-ztA3Vi6MgMExIt7OKN1HfTma+AkRooeRpmpjrB40Rco=";
+          ita = "sha256-uPieHnhRGNrE1RrgQsAppk7bXD7kLvcwJ6bUEnSNiCc=";
+          por = "sha256-xJMrk3IHqVFLdRTVGLkxqZk4wCoopaWlU/hZntWLfes=";
+          spa = "sha256-by4E0Cd0oY8BvtRLERHyzX87p6ydxDc80/iYpA6mtGQ=";
+        };
+  };
 in
 runCommandLocal spectacle.name
   {
