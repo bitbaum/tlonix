@@ -67,7 +67,7 @@ def ask(method, path, body=None, key=None):
         out = json.loads(text) if len(text) <= MOST else None
     except ValueError:
         out = None
-    if key and r.status == 401:
+    if key and r.status == 401 and isinstance(out, dict) and out.get("error") == "not_linked":
         raise Unlinked("tlonix.com does not know this computer any more: it was unlinked there, or the account is gone.")
     if r.status == 404 and not key:
         raise Trouble("Accounts are not open on tlonix.com at the moment.")
@@ -95,13 +95,23 @@ def kept():
     return k if isinstance(k, dict) and re.fullmatch(r"tlx_[\w-]{43}", str(k.get("key"))) else None
 
 
-def _keep(k):
-    path = _file()
-    os.makedirs(os.path.dirname(path), exist_ok=True)
+def put(path, text, mode):
+    """A file whole or not at all: on a full disk the one that was there stays, and no half of the new one."""
+    path = os.path.realpath(path)
     new = f"{path}.{os.getpid()}"
-    with open(os.open(new, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), "w", encoding="utf-8") as f:
-        json.dump(k, f, indent=2)
-    os.replace(new, path)
+    with open(os.open(new, os.O_WRONLY | os.O_CREAT | os.O_EXCL, mode), "w", encoding="utf-8") as f:
+        try:
+            f.write(text)
+            f.flush()
+            os.replace(new, path)
+        except OSError:
+            os.unlink(new)
+            raise
+
+
+def _keep(k):
+    os.makedirs(os.path.dirname(_file()), exist_ok=True)
+    put(_file(), json.dumps(k, indent=2), 0o600)
 
 
 def _forget():
@@ -109,6 +119,8 @@ def _forget():
         os.unlink(_file())
     except FileNotFoundError:
         pass
+    except OSError as e:
+        raise Trouble(f"The key could not be deleted here ({e.strerror}). Delete the file yourself: {_file()}") from None
 
 
 def linked():
@@ -149,7 +161,10 @@ def _send(k, said):
     status, out = with_key("POST", "/api/computers/report", said)
     if status != 200:
         raise Trouble(f"tlonix.com did not take it ({out.get('error') or status}).")
-    _keep({**k, "said": said, "saidAt": int(time.time())})
+    try:
+        _keep({**k, "said": said, "saidAt": int(time.time())})
+    except OSError as e:
+        raise Trouble(f"It was sent, but could not be noted here ({e.strerror}: {_file()}).") from None
 
 
 def confirm(question, no="Nothing was changed."):
@@ -210,15 +225,19 @@ def link():
         try:
             _keep(k)
         except OSError as e:
-            ask("DELETE", "/api/computers/self", key=k["key"])
-            raise Trouble(f"The key could not be kept ({e.strerror}: {_file()}), so the computer was unlinked again.") from e
+            try:
+                ask("DELETE", "/api/computers/self", key=k["key"])
+                then = "so the computer was unlinked again."
+            except Trouble:
+                then = "so press Unlink beside it on your page (tlonix.com/me)."
+            raise Trouble(f"The key could not be kept ({e.strerror}: {_file()}), {then}") from None
         print(f"\nLinked, as \"{k['name']}\". If that is not the name you gave it: tlonix account unlink")
         try:
             _send(k, said)
         except Unlinked:
             raise
         except Trouble as e:
-            print(f"{e} It is told within the hour.")
+            print(f"{e} It tries again within the hour.")
         return 0
     raise Trouble("Nobody typed the code in time, so nothing was linked. (tlonix account link gives a new one)")
 

@@ -92,7 +92,7 @@ def _added():
     try:
         with open(os.path.join(known["flake"], known["systemSettings"]), encoding="utf-8") as f:
             return json.load(f).get("packages", [])
-    except (OSError, ValueError, KeyError):
+    except (OSError, ValueError, KeyError, AttributeError):
         return []
 
 

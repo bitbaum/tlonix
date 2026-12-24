@@ -14,7 +14,9 @@ asks.
 """
 
 import base64
+import datetime
 import json
+import math
 import os
 import re
 import subprocess
@@ -136,7 +138,7 @@ def text_of(setup):
 
 
 def _plain_value(v):
-    return isinstance(v, (bool, int, float)) or (isinstance(v, str) and bool(re.fullmatch(r"[A-Za-z0-9 ._+:,#-]{1,80}", v)))
+    return isinstance(v, (bool, int)) or (isinstance(v, float) and math.isfinite(v)) or (isinstance(v, str) and bool(re.fullmatch(r"[A-Za-z0-9 ._+:,#-]{1,80}", v)))
 
 
 def read(text):
@@ -173,7 +175,7 @@ def read(text):
         for key in given:
             if not isinstance(key, str) or not number(key):
                 no(f"{key!r} is not a key a person can give to something")
-    return {"made": s.get("made"), "apps": sorted(set(apps)), "look": styles, "keys": keys}
+    return {"about": ABOUT, "tlonixSetup": 1, **({"made": s["made"]} if "made" in s else {}), "apps": sorted(set(apps)), "look": styles, "keys": {i: list(dict.fromkeys(given)) for i, given in keys.items()}}
 
 
 def _from_file(path):
@@ -206,11 +208,21 @@ def _from_account():
     if not sys.stdin.isatty():
         raise Trouble("The setup is encrypted, and its phrase is asked for at a terminal.")
     try:
-        sealed = base64.b64decode(rows[0]["ciphertext"], validate=True)
-        when = virgil.plain(rows[0]["createdAt"])[:10]
-    except (KeyError, TypeError, ValueError):
+        found = [(datetime.datetime.fromisoformat(r["createdAt"]).astimezone(), base64.b64decode(r["ciphertext"], validate=True)) for r in rows]
+    except (KeyError, TypeError, ValueError, OverflowError):
         raise Trouble("What tlonix.com gave is not a setup.") from None
-    print(f"The newest setup on your account was kept on {when}. The phrase you gave it opens it.")
+    # (Beside the setup, not in it: `show --account` may go into a file.)
+    print("On your account, the newest first:", file=sys.stderr)
+    for n, (kept, _) in enumerate(found, 1):
+        print(f"  {n}  kept {kept:%Y-%m-%d %H:%M}", file=sys.stderr)
+    which = "1"
+    if len(found) > 1:
+        print("Which one? [1] ", end="", file=sys.stderr, flush=True)
+        which = sys.stdin.readline().strip() or "1"
+    if which not in [str(n) for n in range(1, len(found) + 1)]:
+        raise Trouble("There is none with that number. Nothing was changed.")
+    sealed = found[int(which) - 1][1]
+    print("The phrase you gave it opens it.", file=sys.stderr)
     text = _age(["-d"], sealed)
     if text is None:
         raise Trouble("It was not opened. Nothing was changed.")
@@ -233,18 +245,18 @@ def save(path=None):
         print(f"Left out: {what}")
     if not (setup["apps"] or setup["look"] or setup["keys"]):
         raise Trouble("There is nothing to save.")
+    read(text)  # (what is saved can be restored, or this says why not)
     if path:
         if os.path.lexists(path) and not account.confirm(f"{path} is there already. Write over it?", "Nothing was written."):
             return 1
         try:
-            with open(path, "w", encoding="utf-8") as f:
-                f.write(text)
+            account.put(path, text, 0o666)
         except OSError as e:
             raise Trouble(f"{path} could not be written ({e.strerror})") from None
         print(f"Written to {path}. On another computer: tlonix setup restore FILE")
         return 0
     print("\nThat is all of it. It is encrypted here, with a phrase only you know: tlonix.com")
-    print("cannot read it, and without the phrase nobody can open it again, we neither.")
+    print("cannot read it, and without the phrase nobody can open it again, not even we.")
     if not account.confirm("Keep it on your account?", "Nothing was sent."):
         return 1
     sealed = _age(["-p"], text.encode())
@@ -260,7 +272,7 @@ def save(path=None):
 def show(path=None, of_account=False):
     if path or of_account:
         setup = _from_file(path) if path else _from_account()
-        print(text_of({k: setup[k] for k in ("made", "apps", "look", "keys")}), end="")
+        print(text_of(setup), end="")
         return 0
     setup, left = here()
     print(text_of(setup), end="")
@@ -367,29 +379,42 @@ def _wear(wanted, styles):
 
 
 def _rebind(keys):
-    # All are let go first, so that two that swap their keys do not stand in each other's way.
-    for where, _, _, _, _, _ in keys:
-        _give(where, [])
     taken = []
-    for row in keys:
-        where, does, before, want = row[:4]
-        _give(where, want)
-        if _held(where) != want:
-            taken.append((where, does, before))
-    for where, does, before in taken:
-        _give(where, [c for c in before if c])
-        print(virgil.plain(f"{does}: something else has that key here, so it keeps the one it had."))
+    try:
+        # All are let go first, so that two that swap their keys do not stand in each other's way.
+        for where, *_ in keys:
+            _give(where, [])
+        for where, does, before, want, *_ in keys:
+            _give(where, want)
+            if _held(where) != want:
+                taken.append((where, does, [c for c in before if c]))
+        for where, does, before in taken:
+            _give(where, before)
+            # (Its old key may be another's by now, if the setup gave it away.)
+            then = "it stays as it was" if _held(where) == before else "it lost the one it had to something else in the setup (System Settings, Shortcuts gives it another)"
+            print(virgil.plain(f"{does}: something else has that key here, so {then}."))
+    except (Trouble, OSError, subprocess.TimeoutExpired):
+        for undo in (lambda before: [], lambda before: [c for c in before if c]):
+            for where, _, before, *_ in keys:
+                try:
+                    _give(where, undo(before))
+                except (Trouble, OSError, subprocess.TimeoutExpired):
+                    pass
+        raise Trouble("The desktop stopped answering about its keys. What it still took was put back; look at them with Meta+K.") from None
     if len(taken) < len(keys):
         print("The keys are changed. (Meta+K shows them; System Settings, Shortcuts changes them)")
     return not taken
 
 
 def _look_up(apps, facts):
-    """What NixOS knows of each name: free, closed, or none. Asked of this computer's own package set."""
+    """What NixOS knows of each name: free, closed, or none. Asked of this computer's own package set.
+
+    One it would refuse to build (broken, or known to be unsafe) is none: it would stop all the others.
+    """
     names = " ".join(f'"{a}"' for a in apps)  # (APP lets nothing through that could end the quotes)
     find = f"""p: builtins.listToAttrs (map (n: {{ name = n; value =
       let r = builtins.tryEval (let v = p.lib.attrByPath (p.lib.splitString "." n) null p; in
-        if !(p.lib.isDerivation v) then "none" else if v.meta.unfree or false then "closed" else "free");
+        if !(p.lib.isDerivation v) then "none" else if v.meta.unfree or false then "closed" else builtins.seq v.drvPath "free");
       in if r.success then r.value else "none"; }}) [ {names} ])"""
     ref = f"{facts['flake']}#nixosConfigurations.{facts['configuration']}.pkgs"
     try:
@@ -410,7 +435,7 @@ def _propose(apps):
     closed = [a for a in apps if found.get(a) == "closed"]
     gone = [a for a in apps if a not in free and a not in closed]
     if gone:
-        print(f"Not in this computer's NixOS under that name: {', '.join(gone)}")
+        print(f"This computer's NixOS does not have, or would not build: {', '.join(gone)}")
     path = os.path.join(facts["flake"], facts["systemSettings"])
     first = None
     if free:
@@ -423,8 +448,12 @@ def _propose(apps):
             raise Trouble(f"{path} could not be read ({e.strerror}), so no app was proposed.") from None
         try:
             if before:
-                now = json.loads(before)
-                after = json.dumps({**now, "packages": sorted({*now.get("packages", []), *free})}, indent=2, ensure_ascii=False) + "\n"
+                try:
+                    now = json.loads(before)
+                    now["packages"] = sorted({*now.get("packages", []), *free})
+                except (ValueError, TypeError, AttributeError):
+                    raise Trouble(f"{path} is not as Virgil writes it, so no app was proposed. Mend that file first.") from None
+                after = json.dumps(now, indent=2, ensure_ascii=False) + "\n"
                 few = ", ".join(free[:5]) if sum(map(len, free[:5])) < 120 else free[0]
                 more = len(free) - len(few.split(", "))
                 say = f"Add {len(free)} app{'s' if len(free) > 1 else ''} from your setup: {few}{f' and {more} more' if more else ''}."

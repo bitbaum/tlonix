@@ -74,7 +74,7 @@ class Site(http.server.ThreadingHTTPServer):
 
     def __init__(self):
         self.asked, self.setups, self.patience = [], [], 2
-        self.known, self.gone, self.moves = False, False, False
+        self.known, self.gone, self.moves, self.odd = False, False, False, False
         super().__init__(("127.0.0.1", 0), Page)
         threading.Thread(target=self.serve_forever, daemon=True).start()
 
@@ -111,6 +111,8 @@ class Page(http.server.BaseHTTPRequestHandler):
                 return self.answer({"state": "waiting"})
             s.known = True
             return self.answer({"state": "linked", "key": KEY, "name": "Laptop\x1b[2J"})
+        if s.odd:  # (somebody else's 401, from between here and there)
+            return self.answer({"message": "log in"}, 401)
         if not s.known or self.headers.get("authorization") != f"Bearer {KEY}":
             return self.answer({"error": "not_linked"}, 401)
         if what == "GET /api/computers/setup":
@@ -195,13 +197,13 @@ class Case(agents.Case):
         self.addCleanup(setattr, agents.Handler, "reply", real)
         return v
 
-    def talk(self, args, *answers):
+    def talk(self, args, *answers, wrap=""):
         """At a terminal of its own; each (pattern, answer) is typed once its pattern is asked."""
         answers = list(answers)
         pid, me = pty.fork()
         if not pid:
             os.chdir(self.home)
-            os.execve(agents.TLONIX, [agents.TLONIX, *args], self.env)
+            os.execve("/bin/sh", ["sh", "-c", wrap + 'exec "$0" "$@"', agents.TLONIX, *args], self.env)
         said, seen = b"", 0
         while True:
             try:
@@ -288,6 +290,36 @@ class Account(Case):
         self.put("pending.json", {"system": "/nix/store/x-next", "built": "2026-12-24T07:00:00Z"})
         self.assertEqual(how(), "ready")
 
+    def test_a_place_made_while_the_clock_was_wrong_has_no_date(self):
+        # (The website refuses a report with a date from before Tlonix, so none would ever arrive.)
+        os.utime(f"{self.home}/profiles/system-1-link", (86400, 86400), follow_symlinks=False)
+        self.assertIsNone(json.loads(self.tlonix("__report").stdout)["updatedAt"])
+
+    def test_a_folder_that_takes_nothing(self):
+        folder = os.path.dirname(self.kept_at)
+        os.makedirs(folder, exist_ok=True)
+        self.addCleanup(os.chmod, folder, 0o755)
+        os.chmod(folder, 0o555)
+        code, said = self.talk(["account", "link"], (r"\[y/N\] ", "y"))
+        self.assertEqual(code, 1)
+        self.assertIn("unlinked again", said)
+        self.assertFalse(self.site.known)
+        # Linked, and then the folder closes: each says so in words.
+        os.chmod(folder, 0o755)
+        self.link()
+        os.chmod(folder, 0o555)
+        for args, words in ((["report"], "could not be noted"), (["report", "--hourly"], "could not be noted"), (["unlink"], "Delete the file yourself")):
+            r = self.tlonix("account", *args)
+            self.assertIn(words, r.stdout + r.stderr)
+            self.assertNotIn("Traceback", r.stderr)
+        self.assertFalse(self.site.known)
+
+    def test_another_kind_of_no_keeps_the_key(self):
+        self.link()
+        self.site.odd = True
+        self.assertEqual(self.tlonix("account", "report").returncode, 1)
+        self.assertTrue(os.path.exists(self.kept_at))
+
     def test_more_than_was_agreed_waits_for_a_yes(self):
         self.link()
         kept = self.read(".local/state/tlonix/account.json")
@@ -359,6 +391,23 @@ class Setup(Case):
         self.assertEqual(self.tlonix("setup", "save", "mine.json").returncode, 1)
         self.assertIn("setup save FILE", self.tlonix("setup", "save").stderr)
 
+    def test_a_file_shown_is_a_file_to_use(self):
+        self.put("theirs.json", {"tlonixSetup": 1, "apps": ["krita"], "keys": {"terminal": ["Meta+T", "Meta+T"]}})
+        shown = self.tlonix("setup", "show", "theirs.json").stdout
+        self.put("again.json", shown)
+        self.assertEqual(self.tlonix("setup", "show", "again.json").stdout, shown)
+        self.assertEqual(json.loads(shown)["keys"], {"terminal": ["Meta+T"]})
+
+    def test_a_file_that_cannot_be_written_stays_whole(self):
+        self.virgil_here()
+        self.put("mine.json", "the old one")
+        code, said = self.talk(["setup", "save", "mine.json"], (r"\[y/N\] ", "y"), wrap="ulimit -f 0; trap '' XFSZ; ")
+        self.assertEqual(code, 1, said)
+        self.assertIn("could not be written", said)
+        with open(f"{self.home}/mine.json") as f:
+            self.assertEqual(f.read(), "the old one")
+        self.assertEqual([n for n in os.listdir(self.home) if n.startswith("mine")], ["mine.json"])
+
     def test_what_cannot_be_read_is_said(self):
         self.put("keeper.json", PLASMA | {"kwin/Overview": [META + 0x01000070]})
         r = self.tlonix("setup", "show")
@@ -383,7 +432,7 @@ class Setup(Case):
 
         code, said = self.bring(theirs, (r"\[y/N\] ", "y"))
         self.assertEqual(code, 1, said)  # one app is not there any more
-        self.assertIn("under that name: oldapp", said)
+        self.assertIn("would not build: oldapp", said)
         # The bar is said again after the shape that moved it.
         self.assertEqual(v.got("/api/preview"), [{"id": "deskStyle", "value": "mac"}, {"id": "panelSize", "value": 44}])
         self.assertEqual(len(v.got("/api/keep")), 1)
@@ -417,6 +466,33 @@ class Setup(Case):
         self.assertIn("something else has that key", said)
         self.assertEqual(self.read("keeper.json")["tlonix-terminal-key.desktop/_launch"], [META + RETURN])
 
+    def test_a_key_given_away_is_not_said_to_be_kept(self):
+        self.put("keeper.json", PLASMA | {"other/thing": [META + ord("T")]})
+        code, said = self.bring({"keys": {"terminal": ["Meta+T"], "pin": ["Meta+Return"]}}, (r"\[y/N\] ", "y"))
+        self.assertEqual(code, 1)
+        self.assertIn("it lost the one it had", said)
+
+    def test_a_desktop_that_stops_answering_leaves_no_key_let_go(self):
+        with open(f"{self.bin}/busctl", "w") as f:  # (it takes the letting go, and then fails once)
+            f.write(BUSCTL.replace("    want = [", """    n = os.environ["HOME"] + "/gave"
+    gave = os.path.getsize(n) if os.path.exists(n) else 0
+    open(n, "a").write("x")
+    if gave == 2: sys.exit(1)
+    want = [""", 1))
+        code, said = self.bring({"keys": {"terminal": ["Meta+T"], "pin": ["Meta+Return"]}}, (r"\[y/N\] ", "y"))
+        self.assertEqual(code, 1)
+        self.assertIn("stopped answering", said)
+        self.assertEqual(self.read("keeper.json"), PLASMA)
+
+    def test_a_broken_list_of_apps_is_said(self):
+        v = self.virgil_here()
+        for text in ("{ not json", '["krita"]'):
+            self.put("system/tlonix.json", text)
+            code, said = self.bring({"apps": ["blender"]}, (r"\[y/N\] ", "y"))
+            self.assertEqual(code, 1)
+            self.assertIn("Mend that file", said)
+        self.assertEqual(v.got("/mcp/call"), [])
+
     def test_what_is_being_tried_is_not_kept_by_the_way(self):
         v = self.virgil_here()
         self.put("theirs.json", {"tlonixSetup": 1, "look": {"nightLight": True}})
@@ -443,6 +519,8 @@ class Setup(Case):
             {"look": {"accent": "red\x1b[2J"}},
             {"look": {"accent": {"a": 1}}},
             {"look": {"accent": "/etc/passwd"}},
+            {"look": {"panelSize": float("nan")}},
+            {"look": {"panelSize": float("inf")}},
             {"keys": {"terminal": ["T"]}},
             {"keys": {"terminal": ["Shift+T"]}},
             {"keys": {"terminal": ["Meta+T; rm"]}},
@@ -495,6 +573,13 @@ class Setup(Case):
         self.assertIn("not opened", said)
         code, said = self.talk(["setup", "restore"], (r"passphrase.*: ", PHRASE), (r"\[y/N\] ", "n"))
         self.assertIn("krita", said)
+        # An older one can be had too, and a number that is not there is none.
+        self.site.setups.insert(0, {"createdAt": "2026-12-25T08:00:00.000Z", "ciphertext": base64.b64encode(b"junk").decode()})
+        code, said = self.talk(["setup", "show", "--account"], (r"Which one\? \[1\] ", "2"), (r"passphrase.*: ", PHRASE))
+        self.assertEqual(code, 0, said)
+        self.assertIn('"krita"', said)
+        for no in ("3", "0", "-1", "x"):
+            self.assertIn("none with that number", self.talk(["setup", "restore"], (r"Which one\? \[1\] ", no))[1])
 
 
 class Doors(Case):

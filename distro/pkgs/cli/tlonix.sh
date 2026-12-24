@@ -446,7 +446,7 @@ passwords and what belongs to one computer alone are not in it.
   show      this computer's setup, or the one in FILE or on your account
   save      into FILE; without FILE, on the account this computer is linked to.
             There it is encrypted with a phrase only you know, after you saw
-            it and said yes.
+            it and said yes. The five newest are kept; restore asks which.
   restore   shows how the setup differs from this computer, and asks. The look
             and the keys change at once. The apps are a change to the system:
             Virgil builds it and asks you in his window. Nothing is removed.
@@ -525,8 +525,9 @@ report_json() {
   for link in "${profile%/*}"/system-*-link; do
     if [ -e "$link" ] && [ "$(readlink -f "$link")" = "$(readlink -f "$current")" ]; then at=$(stat -c %Y "$link"); fi
   done
+  # (A place made while the clock was wrong has no date worth telling, and the website takes none like it.)
   jq -n --arg version "$(os_field VERSION_ID)" --arg how "$how" --arg at "$at" \
-    '{version: $version, update: $how, updatedAt: (if $at == "" then null else ($at | tonumber | todate) end)}'
+    '($at | tonumber? // 0) as $at | {version: $version, update: $how, updatedAt: (if $at > 1735689600 and $at < now + 3600 then ($at | todate) else null end)}'
 }
 
 # Run every hour in a person's session: a notice, once for each trouble. What
