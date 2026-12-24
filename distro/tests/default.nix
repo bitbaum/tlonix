@@ -764,9 +764,11 @@ in
       plain = eval { };
       rebound = eval { tlonix.keys.terminal = "Meta+Shift+T"; };
       unbound = eval { tlonix.keys.music = null; };
+      ghostty = eval { tlonix.terminal = "ghostty"; };
     in
     assert rebound.tlonix.keys.terminal == "Meta+Shift+T";
     assert unbound.tlonix.keys.music == null;
+    assert plain.tlonix.desktop.settings.kwinrc.Desktops.Number == 4;
     # Tiles are there and off; one line starts with them.
     assert !plain.tlonix.desktop.settings.kwinrc.Plugins.krohnkiteEnabled;
     assert (eval { tlonix.tiles.enable = true; }).tlonix.desktop.settings.kwinrc.Plugins.krohnkiteEnabled;
@@ -788,6 +790,16 @@ in
       grep -q 'data-tlonix-key="settings"' ${plain.tlonix.packages.keys}/share/tlonix/keys-rows.html
       grep -q 'Ctrl+. is not a global shortcut' ${plain.tlonix.packages.keys}/share/tlonix/KEYS.md
       grep -qx 'X-KDE-Shortcuts=Meta+Alt+T' ${plain.tlonix.packages.keys}/share/kglobalaccel/tlonix-tiles.desktop
+      # The terminal over everything is kitty's: with another terminal its key is free.
+      grep -qx 'X-KDE-Shortcuts=Meta+Ctrl+Return' ${plain.tlonix.packages.keys}/share/kglobalaccel/tlonix-drop-down-key.desktop
+      test ! -e ${ghostty.tlonix.packages.keys}/share/kglobalaccel/tlonix-drop-down-key.desktop
+      # The keys that KWin's own script holds are written into it.
+      windows=share/kwin/scripts/tlonix-windows/contents/code/main.js
+      grep -q '"Meta+Ctrl+1…4"' ${plain.tlonix.packages.keys}/$windows
+      grep -q '"Meta+Alt+O"' ${plain.tlonix.packages.keys}/$windows
+      if grep -q '@@' ${plain.tlonix.packages.keys}/$windows; then exit 1; fi
+      # The settings' key is not the screenshot program's second one.
+      grep -qx 'X-KDE-Shortcuts=Print' ${plain.tlonix.packages.screenshots}/share/kglobalaccel/org.kde.spectacle.desktop
       cmp ${plain.tlonix.packages.keys}/share/tlonix/KEYS.md ${../keys/KEYS.md}
       # The manual, in each language, names every key as the list has it.
       python3 ${../keys/manual.py} ${../keys/scheme.json} \
