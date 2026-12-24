@@ -30,7 +30,10 @@ Kirigami.FormLayout {
     property alias cfg_Emblem: emblem.checked
 
     Place { id: place }
-    function tenths(degrees, locale) { return Number(degrees).toLocaleString(locale, "f", 1) + "°"; }
+    // 47,4° where a comma is written. Only the comma: a minus sign or digits of
+    // another script would not be read back, and the place would become 0.
+    function tenths(degrees, locale) { return Number(degrees).toFixed(1).replace(".", locale.decimalPoint) + "°"; }
+    function typed(text, locale) { return Math.round(parseFloat(text.replace(locale.decimalPoint, ".").replace(",", ".")) * 10) || 0; }
 
     // ── the World ───────────────────────────────────────────────────────
     readonly property var worlds: Registry.REGISTRY.worlds
@@ -94,9 +97,9 @@ Kirigami.FormLayout {
                         anchors { left: picture.left; right: picture.right; top: picture.bottom; topMargin: Kirigami.Units.smallSpacing }
                         font: Kirigami.Theme.smallFont
                         elide: Text.ElideRight
-                        maximumLineCount: 2
+                        maximumLineCount: 3
                         wrapMode: Text.Wrap
-                        text: tile.modelData.name + (tile.modelData.note ? "\n" + tile.modelData.note : "\n")
+                        text: tile.modelData.name + (tile.modelData.note ? "\n" + tile.modelData.note : "")
                     }
                 }
             }
@@ -195,7 +198,7 @@ Kirigami.FormLayout {
         value: Math.round(root.cfg_Latitude * 10)
         onValueModified: root.cfg_Latitude = value / 10
         textFromValue: (v, locale) => root.tenths(v / 10, locale)
-        valueFromText: (text, locale) => Math.round(parseFloat(text.replace(",", ".")) * 10) || 0
+        valueFromText: (text, locale) => root.typed(text, locale)
     }
     QQC2.SpinBox {
         id: longitude
@@ -205,7 +208,7 @@ Kirigami.FormLayout {
         value: Math.round(root.cfg_Longitude * 10)
         onValueModified: root.cfg_Longitude = value / 10
         textFromValue: (v, locale) => root.tenths(v / 10, locale)
-        valueFromText: (text, locale) => Math.round(parseFloat(text.replace(",", ".")) * 10) || 0
+        valueFromText: (text, locale) => root.typed(text, locale)
     }
     QQC2.CheckBox {
         id: weather
