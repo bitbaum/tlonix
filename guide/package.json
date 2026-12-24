@@ -13,6 +13,7 @@
     "pictures": "node scripts/pictures.mjs",
     "start": "node server/main.mjs serve",
     "test": "node --test test/*.test.mjs",
+    "layout": "node -e \"import('./server/desks.mjs').then((m) => require('node:fs').writeFileSync('../distro/pkgs/desktop/look-and-feel/contents/layouts/com.tlonix.shell-layout.js', m.firstLayout()))\"",
     "typecheck": "tsc -p ."
   },
   "dependencies": {

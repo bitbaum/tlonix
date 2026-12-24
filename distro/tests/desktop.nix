@@ -118,6 +118,17 @@
         $keys invokeShortcut s "activate widget $id"
       '';
 
+      # The bars as Plasma has them: "screen place [part#id …]", the parts in their order.
+      environment.etc."tlonix-test/bars.js".text = ''
+        print(panels().map(function (p) {
+          var ws = p.widgets().sort(function (a, b) { return a.index - b.index; });
+          return p.screen + " " + p.location + " [" + ws.map(function (w) { return w.type.split(".").pop() + "#" + w.id; }).join(" ") + "]";
+        }).sort().join(" | "));
+      '';
+      environment.etc."tlonix-test/bars.sh".text = ''
+        busctl --user call org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell evaluateScript s "$(cat /etc/tlonix-test/bars.js)"
+      '';
+
       environment.etc."tlonix-test/two-screens.sh".text = ''
         # With a home and a session of its own, beside alice's.
         export HOME=$(mktemp -d) XDG_RUNTIME_DIR=$(mktemp -d) WAYLAND_DISPLAY=two-screens QT_QPA_PLATFORM=wayland QT_FORCE_STDERR_LOGGING=1
@@ -763,6 +774,51 @@
           machine.sleep(5)
           machine.fail("journalctl -b --no-pager | grep -E 'Tlonix Sky: the way to .* took too long'")
           machine.fail("journalctl -b --no-pager | grep -E '${id}.*(is not a type|is not installed|Cannot assign|ReferenceError|TypeError)'")
+
+      with subtest("the desktop's three shapes, through Virgil: quick, in place, the same Tlonix on the way back, and Undo"):
+          import re, time
+          def bars():
+              return machine.succeed("${asAlice "sh /etc/tlonix-test/bars.sh"}").strip()
+          def parts(b):
+              return re.sub(r"#\d+", "", b)
+          def corner(b):
+              return re.findall(r"(?:systemtray|launcher|playing|digitalclock)#\d+", b)
+          first = bars()
+          print("desk first:", first)
+          assert "0 bottom [launcher icontasks marginsseparator playing systemtray digitalclock showdesktop]" in parts(first), first
+          for style, want in [
+              ("mac", ["0 top [launcher appmenu panelspacer playing systemtray digitalclock]", "0 bottom [icontasks marginsseparator trash]"]),
+              ("windows", ["0 bottom [panelspacer launcher icontasks panelspacer playing systemtray digitalclock showdesktop]"]),
+              ("tlonix", [parts(first)]),
+          ]:
+              began = time.monotonic()
+              machine.succeed("${asAlice "tlonix-guide try deskStyle STYLE"}".replace("STYLE", style))
+              took = time.monotonic() - began
+              machine.succeed("${asAlice "tlonix-guide keep"}")
+              now = bars()
+              print(f"desk {style}: {took:.1f}s {now}")
+              assert took < 20, f"{style} took {took:.1f}s"
+              for w in want:
+                  assert w in parts(now), f"{style}: {now}"
+              # The menu, what plays, the status corner and the clock are the ones from before: moved, not made again.
+              assert corner(now) == corner(first), f"{style}: {now}"
+              machine.sleep(3)
+              machine.screenshot(f"desk-{style}")
+          left = machine.succeed("${asAlice "kreadconfig6 --file kwinrc --group org.kde.kdecoration2 --key ButtonsOnLeft"}").strip()
+          assert left == "", left
+          machine.succeed("${asAlice "tlonix-guide try deskStyle mac"}")
+          machine.succeed("${asAlice "tlonix-guide undo"}")
+          machine.wait_until_succeeds("${asAlice "sh /etc/tlonix-test/bars.sh"} | grep -q showdesktop", timeout=60)
+          undone = bars()
+          assert parts(undone) == parts(first), undone
+          # And from what Undo put back, the next change is still made cleanly.
+          machine.succeed("${asAlice "tlonix-guide try deskStyle mac"}")
+          machine.succeed("${asAlice "tlonix-guide keep"}")
+          assert "0 bottom [icontasks marginsseparator trash]" in parts(bars())
+          machine.succeed("${asAlice "tlonix-guide try deskStyle tlonix"}")
+          machine.succeed("${asAlice "tlonix-guide keep"}")
+          assert parts(bars()) == parts(first), bars()
+          machine.fail("journalctl -b --no-pager | grep -E 'plasmashell.*(Segmentation|dumped core)'")
 
       with subtest("two screens, the second in use: a bar on each, at the first start and in each of Virgil's desktops"):
           print(machine.succeed("${asAlice "systemd-run --user --pipe --wait --collect sh /etc/tlonix-test/two-screens.sh"}", timeout=400))
