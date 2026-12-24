@@ -466,11 +466,24 @@ function App() {
   }, [loadRecent, loadStanding]);
 
   // Nothing moves while the person works in another window (styles.css, data-away).
+  // What comes in gently is there at once instead: standing still at its first
+  // moment it would be invisible, and a card could wait for a yes unseen.
   useEffect(() => {
-    const look = () => document.documentElement.toggleAttribute("data-away", !document.hasFocus());
+    const arrive = () => {
+      if (!document.documentElement.hasAttribute("data-away")) return;
+      for (const a of document.getAnimations()) if (a.effect?.getComputedTiming().iterations !== Infinity) a.finish();
+    };
+    const look = () => {
+      document.documentElement.toggleAttribute("data-away", !document.hasFocus());
+      arrive();
+    };
     look();
     for (const e of ["focus", "blur"]) window.addEventListener(e, look);
-    return () => ["focus", "blur"].forEach((e) => window.removeEventListener(e, look));
+    document.addEventListener("animationstart", arrive, true);
+    return () => {
+      ["focus", "blur"].forEach((e) => window.removeEventListener(e, look));
+      document.removeEventListener("animationstart", arrive, true);
+    };
   }, []);
 
   // Called by the window program when it is shown or hidden.
@@ -870,6 +883,7 @@ function App() {
   const skyLook = byId.get("wallpaperLook");
   const deskStyle = byId.get("deskStyle");
   const open = Object.values(proposals);
+  const standing = open.length + Object.keys(asks).length; // cards that wait for a yes, of both kinds
   const getApp = (attr: string) => {
     setQuery("");
     setPanel(null);
@@ -899,9 +913,9 @@ function App() {
     ask(`Tell me about ${app.name} before I choose: who makes it, what to watch out for, and what else would do the same.`);
   };
   const appActions = { onGet: getApp, onRemove: removeApp, onWeb: webApp, onAsk: askAbout };
-  const offer = !typing && !talking && !card.items.length && !open.length && !panel ? offers.find((o) => !sessionStorage.getItem(`offer:${o.id}`) && !localStorage.getItem(`offer:${o.id}`)) : undefined;
+  const offer = !typing && !talking && !card.items.length && !standing && !panel ? offers.find((o) => !sessionStorage.getItem(`offer:${o.id}`) && !localStorage.getItem(`offer:${o.id}`)) : undefined;
   const speaking = take.status !== "idle" || Boolean(take.problem);
-  const quiet = !speaking && !typing && !talking && !card.items.length && !open.length && !panel && !note;
+  const quiet = !speaking && !typing && !talking && !card.items.length && !standing && !panel && !note;
   // A conversation reads like one: what was said above, where you say the
   // next thing at the bottom. The quick window, empty, stays one line.
   const chat = talking || mode === "app";
@@ -1209,7 +1223,7 @@ function App() {
             )}
               </div>
               <div className="g-dock" ref={dockRef}>
-                {page && (beside || open.length || card.items.length || note) ? (
+                {page && (beside || standing || card.items.length || note) ? (
                   <div className="g-standing">
                     {beside ? (
                       <section className="g-aside" aria-label="Virgil's answer" aria-live="polite" ref={asideRef}>
@@ -1345,7 +1359,7 @@ function App() {
             ) : null}
 
             {/* The first question a new computer asks: where are you coming from? */}
-            {deskStyle && (panel === "desktop" || (mode === "app" && fresh && !panel && !place && !typing && !talking && !card.items.length && !open.length)) ? (
+            {deskStyle && (panel === "desktop" || (mode === "app" && fresh && !panel && !place && !typing && !talking && !card.items.length && !standing)) ? (
               <Desks title={fresh ? "What are you used to?" : "How the desktop is laid out"} now={values.deskStyle?.value} onPick={(v) => change("deskStyle", v)} />
             ) : null}
 
@@ -1509,7 +1523,7 @@ function App() {
 
             {fresh && quiet && !offer && listenKeys ? <p className="g-keys">{listenKeys.replaceAll("+", " + ")} to speak instead.</p> : null}
 
-            {(quiet && !offer && !chat) || (empty && !typing && !card.items.length && !open.length && !speaking) ? (
+            {(quiet && !offer && !chat) || (empty && !typing && !card.items.length && !standing && !speaking) ? (
               <p className="g-try">
                 <span>Try</span>
                 {EXAMPLES.map((t) => (

@@ -63,6 +63,7 @@ const CAREFUL = {
   risk: { level: "careful", why: "This changes how the computer starts, who can log in, or what can reach it from the network. If it goes wrong, restart and choose the earlier entry in the list that appears." },
   closure: [],
 };
+const ASK = { id: "a1", product: "Loki", title: "Send work to a project", hard: false, status: "waits", lines: ["project: bakery-website", "task: Put the Christmas opening hours on the front page: 24 December until 14:00, closed on the 25th and 26th."] };
 const CARD = {
   sentence: "Text size 10 pt → 12 pt",
   items: [
@@ -198,6 +199,7 @@ ANSWERS.messengers = { steps: [["search_apps", { query: "messenger" }]], text: M
 routes["GET /api/models/compare"] = () => ({ models: COMPARED });
 routes["POST /api/models/check"] = () => ({ ok: true, models: COMPARED.map((m) => m.id), suggested: COMPARED[0].id });
 routes["POST /api/window"] = () => ({});
+routes["GET /api/account"] = () => ({ signedIn: false, name: "", asking: false, asks: [], ...scenario.account });
 routes["GET /api/keys"] = async () => ({ groups: await keysNow({ file: "/nonexistent" }) });
 const letGo = async () => {
   for (const l of listeners) l("released", {});
@@ -403,6 +405,10 @@ const STATES = [
   { name: "37h-escape-closes-the-side-bar", app: { width: 640, height: 700 }, do: [click(".g-icon-button"), key("Escape")], wait: 400, hasNot: "New chat" },
   { name: "37i-asked-without-a-model", app: true, set: { model: "none", models: NOTHING }, do: [page("Settings"), door("Screens and sound"), click('[data-id="volume"] .g-ask')], wait: 700, has: "Virgil needs a model", sees: ".g-standing" },
   { name: "37j-nothing-to-connect", app: true, do: [page("Settings"), door("Connections")], wait: 700, has: "No Wi-Fi or Bluetooth was found" },
+  { name: "38a-account", app: true, do: [page("Settings"), door("Virgil and models")], wait: 700, has: "Virgil never sees your password." },
+  { name: "38b-account-signed-in", app: true, set: { account: { signedIn: true, name: "Anna" } }, do: [page("Settings"), door("Virgil and models")], wait: 700, has: "As Anna." },
+  { name: "38c-in-your-name", app: true, set: { account: { signedIn: true, name: "Anna", asks: [ASK] } }, wait: 600, sees: ".g-proposal .g-primary", has: "Nothing is sent before your yes." },
+  { name: "38d-in-your-name-small", set: { account: { signedIn: true, name: "Anna", asks: [ASK] } }, wait: 600, sees: ".g-proposal .g-primary", has: "Send work to a project" },
   { name: "37k-privacy-with-a-model-here", app: true, set: { model: "local", models: { ...NOTHING, name: "local", pick: "local:able", choices: ["local:able"] } }, do: [page("Settings"), door("Privacy")], wait: 700, has: "It stays on this computer.", hasNot: "To the online model" },
   { name: "33-quick-playing", do: [type("play some jazz"), enter], wait: 1500 },
   { name: "24-app-narrow", app: { width: 640, height: 700 }, do: [type("why is it slow?"), enter], wait: 1500 },
@@ -452,6 +458,8 @@ try {
     if (st.sees && !(await c.js(`(() => { const e = document.querySelector(${JSON.stringify(st.sees)}); if (!e) return false; const r = e.getBoundingClientRect(); const on = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); return Boolean(on && (e === on || e.contains(on))); })()`))) problems.push(`${st.name}: ${st.sees} cannot be seen or pressed`);
     // Out of sight, out of motion: whatever this state turns or breathes stands still.
     const moving = await c.js(`(() => { document.hasFocus = () => false; dispatchEvent(new Event("blur")); const on = document.getAnimations().filter((a) => a.playState === "running" && a.effect.getComputedTiming().iterations === Infinity).map((a) => a.animationName); delete document.hasFocus; dispatchEvent(new Event("focus")); return on; })()`);
+    const unseen = await c.js(`[...document.querySelectorAll(".g-proposal, .g-changed, .g-row")].filter((e) => getComputedStyle(e).opacity === "0").map((e) => e.className)`);
+    if (unseen.length) problems.push(`${st.name}: ${unseen.join(", ")} is there but cannot be seen`);
     if (moving.length) problems.push(`${st.name}: ${moving.join(", ")} goes on moving while the person is in another window`);
     const m = await c.js(`(() => { const card = document.querySelector(".g-card").getBoundingClientRect(); const veil = getComputedStyle(document.querySelector(".g-veil")); const shadow = getComputedStyle(document.querySelector(".g-card")).boxShadow; return { title: document.title, card: Math.ceil(card.height), top: parseFloat(veil.paddingTop), bottom: parseFloat(veil.paddingBottom), side: parseFloat(veil.paddingLeft), shadow, scroll: document.querySelector(".g-body") ? document.querySelector(".g-body").scrollHeight > document.querySelector(".g-body").clientHeight + 1 : false }; })()`);
     if (app) {
