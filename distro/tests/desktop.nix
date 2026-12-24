@@ -268,7 +268,7 @@
 
       with subtest("the configured terminal (Kitty + Zellij) is installed with Tlonix defaults"):
           machine.succeed("command -v kitty && command -v zellij")
-          machine.succeed("test -s /etc/xdg/kitty/kitty.conf && test -s /etc/xdg/zellij/config.kdl")
+          machine.succeed("test -s /etc/xdg/kitty/kitty.conf && test -s /etc/zellij/config.kdl")
           machine.succeed("test -s /run/current-system/sw/share/applications/tlonix-terminal.desktop")
 
       with subtest("the sky is the wallpaper, and it is drawing"):

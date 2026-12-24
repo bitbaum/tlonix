@@ -280,12 +280,29 @@ let
     inactive_tab_background #12151e
     window_padding_width 10
     font_size 11.5
+    # What programs write in colour (the colours as in Zellij below).
+    color0 #12151e
+    color1 #e06c75
+    color2 #98c379
+    color3 #e8c07a
+    color4 #7aa2f7
+    color5 #bb9af7
+    color6 #7dcfff
+    color7 #c8c5be
+    color8 #7c7c88
+    color9 #f08c94
+    color10 #b1d694
+    color11 #f4d59c
+    color12 #9dbafa
+    color13 #cfb6fa
+    color14 #a6dfff
+    color15 #ece8df
     enable_audio_bell no
     confirm_os_window_close 0
   '';
 
   zellijDefaultConf = ''
-    // Tlonix default Zellij configuration (/etc/xdg/zellij/config.kdl).
+    // Tlonix default Zellij configuration (/etc/zellij/config.kdl).
     // Create ~/.config/zellij/config.kdl to override any setting.
     simplified_ui false
     pane_frames true
@@ -359,7 +376,7 @@ in
       description = ''
         The terminal pinned to the Tlonix dock and set as the desktop default.
         "kitty-zellij" installs Kitty and Zellij with Tlonix dark
-        moon-gold defaults under /etc/xdg (override in ~/.config). Switch to
+        moon-gold defaults under /etc (override in ~/.config). Switch to
         "ghostty", "alacritty", "wezterm", or "konsole" in one line or by
         asking Virgil.
       '';
@@ -979,7 +996,8 @@ in
             "xdg/kitty/kitty.conf".text = kittyDefaultConf;
           }
           // lib.optionalAttrs (cfg.terminal == "kitty-zellij" || cfg.terminal == "ghostty") {
-            "xdg/zellij/config.kdl".text = zellijDefaultConf;
+            # (Zellij looks in ~/.config/zellij, then here, and not in /etc/xdg.)
+            "zellij/config.kdl".text = zellijDefaultConf;
           };
 
         # The faces the locked screen, the login and Virgil are set in.
