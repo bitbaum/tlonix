@@ -698,7 +698,8 @@ in
 
       with subtest("the one installed with the newest Linux starts as well"):
           usual = installed.succeed("uname -r").strip()
-          installed.succeed(f"sed -i '/^default /d' /boot/loader/loader.conf && echo 'default {newest_line}*' >> /boot/loader/loader.conf")
+          # (`preferred`, where NixOS writes it, wins over `default`.)
+          installed.succeed(f"sed -i -E '/^(default|preferred) /d' /boot/loader/loader.conf && echo 'default {newest_line}*' >> /boot/loader/loader.conf")
           installed.shutdown()
           installed.start()
           unlock()
