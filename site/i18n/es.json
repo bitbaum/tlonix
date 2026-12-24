@@ -6343,5 +6343,6 @@
  "1922561d62": "Leer ocurre enseguida. Una tarea o una entrada en tu propio calendario también, y «deshacer» la retira; en cuanto ha leído algo que escribieron otros, también ahí pregunta primero. Todo lo que llega a otras personas se muestra palabra por palabra y espera tu sí; lo que borra o publica espera el botón, un sí hablado no basta. Lo que lee allí va al modelo que te responde.",
  "74da0c15b1": "Tlonix sigue sin necesitar cuenta, y todo lo demás funciona sin ella. Esto se probó con un sustituto de OrangeCat; los primeros inicios de sesión con cuentas reales vienen ahora.",
  "9fa61931e2": "<0>Investigar</0><1>Con un modelo en línea: busca en la web, lee las páginas y dice de dónde sale. Pide un informe, y escribe una página con sus fuentes en tus Documentos.</1>",
- "4a305ba74e": "<0>Tu cuenta</0><1>Nunca hace falta. Conectado a OrangeCat, conoce tu calendario y tus tareas, y puede dar trabajo a tus bots y a tus proyectos en Loki. Todo lo que llega a otras personas espera tu sí.</1>"
+ "4a305ba74e": "<0>Tu cuenta</0><1>Nunca hace falta. Conectado a OrangeCat, conoce tu calendario y tus tareas, y puede dar trabajo a tus bots y a tus proyectos en Loki. Todo lo que llega a otras personas espera tu sí.</1>",
+ "f2541a412f": "<0>Su propio escritorio</0><1>Para páginas que hay que usar: abre su propio navegador, busca fechas, pone filtros, rellena formularios. Puedes mirarlo y pararlo, y tu ratón sigue siendo tuyo. Todo lo que no sean las palabras de una búsqueda te lo enseña antes de escribirlo. Necesita Firefox y un modelo en línea.</1>"
 }
