@@ -18,6 +18,7 @@
 #   tlonix agents                 what the coding helpers know of this computer
 #   tlonix mcp                    this computer for a coding helper (MCP, on stdin)
 #   tlonix shell plain|comfort    the terminal with nothing added, or with it
+#   tlonix shell colours desktop|dark   terminals light and dark with the desktop, or always dark
 #   tlonix doctor                 basic checks, each with ok, warn or FAIL
 #   tlonix doctor --report        what this computer is and what works, in a file
 #   tlonix help [command]         this help, or the help of one command
@@ -1062,6 +1063,7 @@ cmd_code() {
 help_shell() {
   cat <<'HELP'
 Usage: tlonix shell [plain | comfort | status]
+       tlonix shell colours [desktop | dark]
 
 In a terminal Tlonix adds a few things to the shell: Ctrl+R searches
 everything you typed, Alt+C and z go to a folder by a few letters, and the
@@ -1071,8 +1073,14 @@ prompt shows the folder, the branch and what is not saved.
   comfort   new terminals have it again
   status    which of the two it is (the default)
 
-It is your own choice, kept in ~/.config/tlonix/plain-shell; nobody else's
-terminal changes. One terminal only: TLONIX_PLAIN=1 bash
+  colours desktop   terminals are light while the desktop is light, and dark
+                    while it is dark, also the ones that are open
+  colours dark      terminals are always dark, as they come
+  colours           which of the two it is
+
+It is your own choice, kept in ~/.config/tlonix/plain-shell and
+~/.config/tlonixrc; nobody else's terminal changes, and a settings file you
+wrote for your terminal stays in charge. One terminal only: TLONIX_PLAIN=1 bash
 HELP
 }
 
@@ -1091,9 +1099,23 @@ cmd_shell() {
     status)
       if [ -e "$mark" ]; then echo "plain"; else echo "comfort"; fi
       ;;
+    colours | colors)
+      case "${2:-}" in
+        "" | desktop | dark) ;;
+        *) die "shell colours: desktop or dark" ;;
+      esac
+      have tlonix-colours || die "tlonix-colours is not here: the Tlonix look is not installed (tlonix.look.enable)"
+      if [ -z "${2:-}" ]; then tlonix-colours terminal; return; fi
+      tlonix-colours terminal "$2" >/dev/null || die "the choice could not be written"
+      if [ "$2" = desktop ]; then
+        echo "Terminals are light and dark with the desktop from now on. (Back: tlonix shell colours dark)"
+      else
+        echo "Terminals are always dark from now on. (Back: tlonix shell colours desktop)"
+      fi
+      ;;
     *)
       if is_help "$1"; then help_shell; return 0; fi
-      die "shell: plain, comfort or status"
+      die "shell: plain, comfort, status or colours"
       ;;
   esac
 }

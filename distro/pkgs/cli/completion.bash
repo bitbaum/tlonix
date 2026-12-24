@@ -32,7 +32,7 @@ _tlonix() {
           words="--json"
         fi
         ;;
-      shell) words="plain comfort status --help" ;;
+      shell) words="plain comfort colours status --help" ;;
       help) words="@words@" ;;
       doctor) words="--json --report --help" ;;
       status | generations) words="--help" ;;

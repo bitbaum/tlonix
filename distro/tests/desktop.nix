@@ -1356,12 +1356,25 @@
           # A real terminal, as a window has: the test's own line to the
           # machine cannot draw, and on such a line the shell rightly adds nothing.
           said = machine.succeed("${asAlice inTerminal}")
-          assert "z=function" in said and "__fzf_history__" in said and "share/tlonix/starship.toml" in said and "direnv=function" in said, said
+          assert "z=function" in said and "__fzf_history__" in said and "share/tlonix/starship-" in said and "direnv=function" in said, said
           machine.succeed("${asAlice "tlonix shell plain"}")
           said = machine.succeed("${asAlice inTerminal}")
           assert "z=function" not in said and "__fzf_history__" not in said and "starship" not in said, said
           machine.succeed("${asAlice "tlonix shell comfort"}")
           assert "z=function" in machine.succeed("${asAlice inTerminal}")
+
+      with subtest("the terminals take a new accent by themselves, and their ground when asked"):
+          theirs = "/home/alice/.local/state/tlonix/terminal/kitty.conf"
+          machine.wait_until_succeeds(f"grep -qx 'background #080a0f' {theirs}", timeout=60)
+          machine.succeed("${asAlice "systemctl --user is-active tlonix-colours.path"}")
+          machine.succeed("${asAlice "kwriteconfig6 --file kdeglobals --group General --key AccentColor 61,174,233"}")
+          machine.wait_until_succeeds(f"grep -qx 'color179 #3daee9' {theirs}", timeout=30)
+          machine.succeed("${asAlice "kwriteconfig6 --file kdeglobals --group General --key AccentColor --delete x"}")
+          machine.wait_until_succeeds(f"grep -qx 'color179 #e8c07a' {theirs}", timeout=30)
+          assert "with the desktop" in machine.succeed("${asAlice "tlonix shell colours desktop"}")
+          assert machine.succeed("${asAlice "tlonix shell colours"}").strip() == "desktop"
+          machine.succeed("${asAlice "tlonix shell colours dark"}")
+          machine.succeed(f"grep -qx 'background #080a0f' {theirs}")
 
       with subtest("the desktop starts six times in a row and stays up each time"):
           # What depends on which part answers first goes well once and badly

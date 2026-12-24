@@ -1,8 +1,10 @@
-// A thin line of gold around the window that has the keyboard, in the gap
-// between the tiles, so it covers nothing. It takes no clicks, and it is not
-// there for a window that fills the screen, or on top of nothing.
+// A thin line around the window that has the keyboard, in the desktop's accent
+// (gold, unless somebody chose another), in the gap between the tiles, so it
+// covers nothing. It takes no clicks, and it is not there for a window that
+// fills the screen, or on top of nothing.
 import QtQuick as Quick
 import org.kde.kwin // has a Window of its own
+import org.kde.kirigami as Kirigami
 
 Quick.Window {
     id: edge
@@ -27,7 +29,7 @@ Quick.Window {
         color: "transparent"
         radius: 8
         border.width: 2
-        border.color: "#e8c07a"
+        border.color: Kirigami.Theme.highlightColor
         opacity: 0.85
     }
 }

@@ -123,6 +123,7 @@ things a person does with the machine. Each level answers `--help`.
 | `tlonix mcp` | those tools, for a helper to start: reading how the computer is, and proposing a change that waits for your yes in Virgil |
 | `tlonix shell plain` | new terminals have nothing added (`comfort` gives it back); your own choice, nobody else's |
 | `tlonix backup` | an encrypted copy of your home folder on a drive you plug in; nothing goes over the network. `setup` shows a recovery phrase first and asks for a few of its words back; then it backs up once a day by itself when the drive is there. `list`, `restore FILE`, `restore --all`, `status`, `check` (reads everything back), `phrase`, `off` |
+| `tlonix shell colours desktop` | terminals are light while the desktop is light and dark while it is dark (`dark`: always dark, as they come); your own choice too |
 | `tlonix doctor` | basic checks of this machine, each with ok, warn or FAIL: among them the updates, room on `/boot`, and the graphics card with the line for a better driver |
 | `tlonix doctor --report` | writes what this computer is and which of its parts work into a text file in your home folder, without serial numbers, network addresses or names; it sends nothing |
 | `tlonix help [command]` | the help, or the help of one command |
@@ -327,6 +328,7 @@ only.
 | `tlonix.guide.standardApps` | `true` | bitbaum's own apps (Loki, OrangeCat, Heidi and the others) in each person's menu, once. Web apps: nothing is downloaded until one is opened; one that is removed stays removed. |
 | `tlonix.keys` | see `distro/keys/scheme.json` | The keys. One definition: Plasma shortcuts, the Meta+K sheet, and the manuals. `tlonix.keys.terminal = "Meta+Return";` rebinds; `null` unbinds. |
 | `tlonix.shell.comfort` | `true` | The terminal, for every terminal program: Ctrl+R searches everything typed, Alt+C and `z` go to a folder by a few letters, the prompt shows the folder, the branch and what is not saved, a project's tools appear in its folder (direnv). A person's `~/.bashrc` wins; `tlonix shell plain` is one person's own off. |
+| `tlonix.terminalColours` | `"dark"` | `"dark"`: terminals are always dark. `"desktop"`: light while the desktop is light, dark while it is dark. For whoever chose nothing; one person chooses with `tlonix shell colours`. The accent is the desktop's either way. |
 | `tlonix.shell.tools` | ripgrep, fd, jq, unzip | The small tools projects and coding helpers expect, beside git. An empty list leaves them out. |
 | `tlonix.agents.instructions` | `true` | One short text for coding agents, `/etc/tlonix/AGENTS.md`: what is declared where, how to add a program, what never to do, how to go back. It is made from the system itself and placed where Claude Code, Codex and opencode read instructions for a whole machine. It gives them no right they did not have; `false` leaves it out of those places. |
 | `tlonix.tiles.enable` | `false` | Tiles from the first login: windows find their own places. Off or on, Meta+Alt+T changes it, and a person's last choice stays. |
@@ -447,6 +449,26 @@ The look, unless `tlonix.look.enable = false`:
   of those two (or Plasma's untouched default). Choose any other scheme in
   System Settings and it leaves the colours alone until you choose a Tlonix
   one again.
+- **The terminals, in the same colours.** `tlonix-colours` runs at login and
+  whenever the desktop's colours change (systemd looks at `kdeglobals`;
+  nothing runs in between). It gives kitty, Ghostty, Alacritty, WezTerm and
+  Konsole the desktop's accent, made lighter or darker where it could not be
+  read, and, if you ask for it (`tlonix shell colours desktop`), a light
+  ground by day. Open windows change too; Konsole's do when the next one is
+  opened, and it has no place for the accent. After a change kitty's text is
+  back at the size in its settings. zellij, the prompt and fzf take the
+  terminal's colours, so they change with it. Every colour is checked at
+  4.5:1 against its ground when Tlonix is built (`distro/pkgs/look/terminal.json`),
+  except the night's black, which is a ground itself.
+  A terminal's settings file of your own wins and is never written to;
+  Ghostty, Alacritty and WezTerm then take nothing of ours.
+- **Everything else, in the same colours.** Programs of KDE and Qt, and those
+  of GTK, take light or dark and the accent from Plasma, as on any Plasma
+  desktop. The line around the window in use (tiles) is the accent. What has
+  colours of its own keeps them: Neovim asks the terminal whether its ground
+  is light and uses its own scheme for it; VS Code stays as it is unless you
+  switch on "Window: Auto Detect Color Scheme" in its settings. Tlonix changes
+  neither.
 - **The start**: the emblem on black in place of lines of text, the disk's
   passphrase asked there, and two seconds for the list of earlier versions
   (Plymouth, the kernel's word `quiet`; `boot.plymouth.enable = false;` leaves
@@ -1120,6 +1142,7 @@ commands on the left are the ones to type on a machine that runs Tlonix; the
 | The timer exists and ran | `systemctl --user list-timers tlonix-look.timer` | `desktop` |
 | What the sun decided, and why | `tlonix-look --dry-run`, `journalctl --user -b -u tlonix-look.service` | `desktop`, `look` |
 | The colours are the sun's | `kreadconfig6 --file kdeglobals --group General --key ColorScheme` | `desktop` |
+| The terminals have the desktop's accent, and its light or dark if asked | `tlonix-colours`, `tlonix shell colours` | `colours`, `desktop` |
 | A scheme chosen by hand is left alone | choose one, then `tlonix-look` | `desktop` |
 | Nobody is trusted but root | `nix config show trusted-users` | `desktop`, `options` |
 | The location service and the firmware updater are not there | `systemctl list-unit-files \| grep -E "geoclue\|fwupd"` prints nothing | `desktop`, `options` |
@@ -1337,6 +1360,7 @@ distro/pkgs/shell/        what the shell in a terminal gets: history search,
                           folders by a few letters, the prompt
 distro/pkgs/look/         the colour schemes (generated from Breeze by
                           make-schemes.py, contrast checked), tlonix-look.py,
+                          the terminals' colours (terminal.json, tlonix-colours.py),
                           and the script Plasma runs once per person
 distro/template/          what `nix flake init -t` writes, and what the
                           image's installer writes

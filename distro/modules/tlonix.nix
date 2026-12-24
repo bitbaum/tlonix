@@ -59,6 +59,8 @@ let
       cfg.keys.${name} or meta.key
   ) scheme.actions;
   zellij = pkgs.callPackage ../pkgs/zellij { };
+  # Ghostty, told where Tlonix's colours are.
+  ghostty = pkgs.callPackage ../pkgs/ghostty { inherit (look) colours; };
 
   keysPackage = pkgs.callPackage ../pkgs/keys {
     schemeJson = ../keys/scheme.json;
@@ -208,7 +210,7 @@ let
       ]
     else if cfg.terminal == "ghostty" then
       [
-        pkgs.ghostty
+        ghostty
         zellij
       ]
     else if cfg.terminal == "alacritty" then
@@ -237,7 +239,7 @@ let
     if cfg.terminal == "kitty-zellij" then
       "${lib.getExe pkgs.kitty} --class tlonix-terminal -e ${lib.getExe zellij}" # (its window belongs to the button that opened it)
     else if cfg.terminal == "ghostty" then
-      "${lib.getExe pkgs.ghostty} -e ${lib.getExe zellij}"
+      "${lib.getExe ghostty} -e ${lib.getExe zellij}"
     else if cfg.terminal == "alacritty" then
       lib.getExe pkgs.alacritty
     else if cfg.terminal == "wezterm" then
@@ -286,7 +288,7 @@ let
         exec ${
           {
             kitty = "${lib.getExe pkgs.kitty} --class tlonix-terminal -e";
-            ghostty = "${lib.getExe pkgs.ghostty} -e";
+            ghostty = "${lib.getExe ghostty} -e";
             alacritty = "${lib.getExe pkgs.alacritty} -e";
             wezterm = "${lib.getExe pkgs.wezterm} start --";
             konsole = "konsole -e";
@@ -410,15 +412,10 @@ let
   kittyDefaultConf = ''
     # Tlonix default Kitty configuration (/etc/xdg/kitty/kitty.conf).
     # Create ~/.config/kitty/kitty.conf to override any setting.
-    background #080a0f
-    foreground #ece8df
-    cursor #e8c07a
-    selection_background #2a3140
-    selection_foreground #ece8df
-    active_tab_foreground #14100a
-    active_tab_background #e8c07a
-    inactive_tab_foreground #a4a4ae
-    inactive_tab_background #12151e
+    ${look.terminal.gold (look.terminal.kitty look.terminal.palettes.night)}
+    # The desktop's accent and, if you asked for it, its light or dark
+    # (tlonix-colours writes it; before the first login it is not there).
+    include ''${HOME}/.local/state/tlonix/terminal/kitty.conf
     window_padding_width 10
     font_size 11.5
     # What programs write in colour (the colours as in Zellij below).
@@ -465,124 +462,49 @@ let
     pane_frames true
     show_startup_tips false
     show_release_notes false
-    // One accent: gold is what is in use, everything else is quiet.
-    theme "tlonix"
+    // One accent for what is in use, everything else is quiet. Of the two,
+    // zellij takes the one that suits the terminal's ground.
+    theme_dark "tlonix"
+    theme_light "tlonix-day"
     themes {
-        tlonix {
-            text_unselected {
-                base "#ece8df"
-                background "#080a0f"
-                emphasis_0 "#e8c07a"
-                emphasis_1 "#e8c07a"
-                emphasis_2 "#ece8df"
-                emphasis_3 "#e06c75"
-            }
-            text_selected {
-                base "#ece8df"
-                background "#1a1d26"
-                emphasis_0 "#e8c07a"
-                emphasis_1 "#e8c07a"
-                emphasis_2 "#ece8df"
-                emphasis_3 "#e06c75"
-            }
-            ribbon_selected {
-                base "#080a0f"
-                background "#e8c07a"
-                emphasis_0 "#080a0f"
-                emphasis_1 "#080a0f"
-                emphasis_2 "#080a0f"
-                emphasis_3 "#080a0f"
-            }
-            ribbon_unselected {
-                base "#b9b6ae"
-                background "#1a1d26"
-                emphasis_0 "#e8c07a"
-                emphasis_1 "#e8c07a"
-                emphasis_2 "#ece8df"
-                emphasis_3 "#e06c75"
-            }
-            table_title {
-                base "#e8c07a"
-                background "#080a0f"
-                emphasis_0 "#e8c07a"
-                emphasis_1 "#e8c07a"
-                emphasis_2 "#ece8df"
-                emphasis_3 "#e06c75"
-            }
-            table_cell_unselected {
-                base "#ece8df"
-                background "#080a0f"
-                emphasis_0 "#e8c07a"
-                emphasis_1 "#e8c07a"
-                emphasis_2 "#ece8df"
-                emphasis_3 "#e06c75"
-            }
-            table_cell_selected {
-                base "#ece8df"
-                background "#1a1d26"
-                emphasis_0 "#e8c07a"
-                emphasis_1 "#e8c07a"
-                emphasis_2 "#ece8df"
-                emphasis_3 "#e06c75"
-            }
-            list_unselected {
-                base "#ece8df"
-                background "#080a0f"
-                emphasis_0 "#e8c07a"
-                emphasis_1 "#e8c07a"
-                emphasis_2 "#ece8df"
-                emphasis_3 "#e06c75"
-            }
-            list_selected {
-                base "#ece8df"
-                background "#1a1d26"
-                emphasis_0 "#e8c07a"
-                emphasis_1 "#e8c07a"
-                emphasis_2 "#ece8df"
-                emphasis_3 "#e06c75"
-            }
-            frame_unselected {
-                base "#74767f"
-                background "#080a0f"
-                emphasis_0 "#e8c07a"
-                emphasis_1 "#e8c07a"
-                emphasis_2 "#ece8df"
-                emphasis_3 "#e06c75"
-            }
-            frame_selected {
-                base "#e8c07a"
-                background "#080a0f"
-                emphasis_0 "#e8c07a"
-                emphasis_1 "#e8c07a"
-                emphasis_2 "#ece8df"
-                emphasis_3 "#e06c75"
-            }
-            frame_highlight {
-                base "#ece8df"
-                background "#080a0f"
-                emphasis_0 "#e8c07a"
-                emphasis_1 "#e8c07a"
-                emphasis_2 "#ece8df"
-                emphasis_3 "#e06c75"
-            }
-            exit_code_success {
-                base "#b9b6ae"
-                background "#080a0f"
-                emphasis_0 "#e8c07a"
-                emphasis_1 "#e8c07a"
-                emphasis_2 "#ece8df"
-                emphasis_3 "#e06c75"
-            }
-            exit_code_error {
-                base "#e06c75"
-                background "#080a0f"
-                emphasis_0 "#e8c07a"
-                emphasis_1 "#e8c07a"
-                emphasis_2 "#ece8df"
-                emphasis_3 "#e06c75"
-            }
-        }
-    }
+    ${look.terminal.zellij "tlonix" look.terminal.palettes.night}${look.terminal.zellij "tlonix-day" look.terminal.palettes.day}}
+  '';
+
+  # The other terminals: the colours that come with Tlonix, then the ones
+  # tlonix-colours wrote. (Each reads this only where a person has no file.)
+  alacrittyDefaultConf = ''
+    # Tlonix default for Alacritty (/etc/alacritty/alacritty.toml).
+    # Create ~/.config/alacritty/alacritty.toml and it is read instead.
+    [general]
+    import = [
+      "${look.colours}/default/alacritty.toml",
+      "~/.local/state/tlonix/terminal/alacritty.toml",
+    ]
+  '';
+  weztermDefaultConf = ''
+    -- Tlonix default for WezTerm (/etc/xdg/wezterm/wezterm.lua).
+    -- Create ~/.config/wezterm/wezterm.lua and it is read instead.
+    local wezterm = require 'wezterm'
+    local config = wezterm.config_builder()
+    local ours = wezterm.home_dir .. '/.local/state/tlonix/terminal/wezterm.lua'
+    wezterm.add_to_config_reload_watch_list(ours)
+    local there, colours = pcall(dofile, ours)
+    if not there then colours = dofile '${look.colours}/default/wezterm.lua' end
+    config.colors = colours
+    config.window_frame = { active_titlebar_bg = colours.background, inactive_titlebar_bg = colours.background }
+    return config
+  '';
+  # Konsole, which Dolphin and Kate also have inside them.
+  konsoleDefaults = pkgs.runCommand "tlonix-konsole" { } ''
+    install -Dm644 ${look.colours}/default/Tlonix.colorscheme -t $out/share/konsole
+    install -Dm644 ${pkgs.writeText "Tlonix.profile" ''
+      [Appearance]
+      ColorScheme=Tlonix
+
+      [General]
+      Name=Tlonix
+      Parent=FALLBACK/
+    ''} $out/share/konsole/Tlonix.profile
   '';
 
   # Time zones that name no city, so no place can be taken from them.
@@ -650,6 +572,23 @@ in
         moon-gold defaults under /etc (override in ~/.config). Switch to
         "ghostty", "alacritty", "wezterm", or "konsole" in one line or by
         asking Virgil.
+      '';
+    };
+
+    terminalColours = lib.mkOption {
+      type = lib.types.enum [
+        "dark"
+        "desktop"
+      ];
+      default = "dark";
+      example = "desktop";
+      description = ''
+        "dark": terminals are always dark. "desktop": they are light while
+        the desktop is light, and dark while it is dark, also in windows that
+        are open (Konsole: in the next one). The accent is the desktop's
+        either way. This is what a person has who chose nothing; each one
+        chooses with `tlonix shell colours desktop` or `dark`. A terminal's
+        settings file of your own stays in charge and is never written to.
       '';
     };
 
@@ -1168,6 +1107,7 @@ in
           look
           desktop
           terminalDesktopItem
+          konsoleDefaults
           music
           musicDesktopItem
           plainNames
@@ -1191,6 +1131,9 @@ in
 
         # Tlonix's desktop, as defaults (see tlonix.desktop.settings).
         tlonix.desktop.settings = {
+          # Light or dark in a terminal; a person's own is in ~/.config/tlonixrc.
+          tlonixrc.Terminal.Colours = lib.mkDefault cfg.terminalColours;
+          konsolerc."Desktop Entry".DefaultProfile = lib.mkDefault "Tlonix.profile";
           # The Global Theme: the panel a new person gets, the icons, and the splash.
           kdeglobals.KDE.LookAndFeelPackage = lib.mkDefault desktop.lookAndFeelId;
           kdeglobals.Icons.Theme = lib.mkDefault desktop.iconTheme;
@@ -1353,6 +1296,12 @@ in
           // lib.optionalAttrs (cfg.terminal == "kitty-zellij" || cfg.terminal == "ghostty") {
             # (Zellij looks in ~/.config/zellij, then here, and not in /etc/xdg.)
             "zellij/config.kdl".text = zellijDefaultConf;
+          }
+          // lib.optionalAttrs (cfg.terminal == "alacritty") {
+            "alacritty/alacritty.toml".text = alacrittyDefaultConf;
+          }
+          // lib.optionalAttrs (cfg.terminal == "wezterm") {
+            "xdg/wezterm/wezterm.lua".text = weztermDefaultConf;
           };
 
         # The faces the locked screen, the login and Virgil are set in.
@@ -1428,6 +1377,30 @@ in
             OnActiveSec = "5s";
             OnCalendar = "*:0/10";
           };
+        };
+
+        # The terminals in the desktop's colours: at login, and whenever those
+        # change, whoever changed them (the sun, Virgil, System Settings).
+        # Nothing runs in between: systemd looks at the two files.
+        systemd.user.services.tlonix-colours = {
+          description = "The terminals in the desktop's colours";
+          wantedBy = [ "graphical-session.target" ];
+          after = [ "graphical-session.target" ]; # the login does not wait for it
+          # A slider in System Settings writes many times in a second.
+          startLimitIntervalSec = 0;
+          serviceConfig = {
+            Type = "oneshot";
+            ExecStart = lib.getExe' look "tlonix-colours";
+          };
+        };
+        systemd.user.paths.tlonix-colours = {
+          description = "Look for a change of the desktop's colours";
+          wantedBy = [ "graphical-session.target" ];
+          partOf = [ "graphical-session.target" ];
+          pathConfig.PathChanged = [
+            "%E/kdeglobals"
+            "%E/tlonixrc"
+          ];
         };
       })
 
