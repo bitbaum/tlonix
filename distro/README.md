@@ -147,6 +147,38 @@ to nobody else (see the ledger below).
 
 The command alone is `nix build github:bitbaum/tlonix#cli`.
 
+## Apps that need more than their package
+
+Most apps Virgil installs are a package and nothing more. The few that need a
+service, an open port, a part of the kernel or a rule for a device stand in one
+table, [`modules/app-needs.nix`](modules/app-needs.nix): Docker and Podman,
+PlatformIO, OBS Studio, Ardour, Steam, Lutris, Tailscale, LocalSend, Syncthing,
+Virtual Machine Manager, PulseView, Gqrx and SDR++. What an app needs is in the
+sentence you say yes to, it is switched on with the app and gone with it, and
+it puts nobody into a group. Each is a default that a line of yours overrides.
+The table is read for apps installed through Virgil; in a configuration
+written by hand you use NixOS's own options.
+
+A few that are worth knowing:
+
+- **Tailscale** runs as a service from then on. To join your network, once:
+  `sudo tailscale up`. Its reports to its maker are off.
+- **LocalSend** opens port 53317 (TCP and UDP), **Syncthing** 22000 (TCP and
+  UDP) and 21027 (UDP), on every network the computer is in.
+- **Ardour** finds JACK, from PipeWire, when it is opened from the menu. It
+  asks for a buffer of 256 at 48 kHz while it runs; nothing changes for other
+  programs. `pw-jack PROGRAM` does the same for another one. With it,
+  `security.rtkit` lets sound come before other work.
+- **Gqrx** and **SDR++** keep the kernel from taking an RTL-SDR stick for a
+  television receiver.
+- **Virtual Machine Manager** asks for an administrator's password, because
+  whoever may use that service can become root through it. Quickemu needs
+  neither.
+
+The sizes in the shop are what an app adds to the disk of a Tlonix computer
+that has none of it, from the binary cache's own numbers
+([`ci/app-size.py`](ci/app-size.py)).
+
 ## The image
 
 `nix build .#iso` gives one file, `result/iso/tlonix-0.2.0-preview-x86_64.iso`,
@@ -225,7 +257,7 @@ only.
 | `tlonix.ai.local.enable` | `false` | Runs Ollama with `tlonix.ai.local.model`, for Virgil's wishes in your own words. The model is downloaded once, when the system switches. The system's own way, for everyone on the computer; one person gets a model for themselves on Virgil's Models page, without a password (see "How Virgil thinks"). |
 | `tlonix.ai.local.model` | a 1.5B-parameter model that can call tools | For wishes neither a setting nor a mood catches. How well and how fast it does: "How Virgil thinks". About a gigabyte on disk. It stays loaded while the computer is on mains power, and ten minutes after the last wish on battery. |
 | `tlonix.containers.enable` | `false` | Containers without root: Podman, also as `docker`, with `docker compose` and distrobox. No service runs as root for it and nobody joins a group. On by itself once Docker or Podman is installed through Virgil. |
-| `tlonix.boards.enable` | `false` | Tools for Arduino, ESP32, Pico and STM32 boards, and their probes without root. A board's serial port on a USB cable works without it. |
+| `tlonix.boards.enable` | `false` | Tools for Arduino, ESP32, Pico and STM32 boards, and their probes without root. A board's serial port on a USB cable works without it. On by itself once PlatformIO is installed through Virgil. |
 | `tlonix.graphics.nvidia` | `null` | NVIDIA's own driver: `"current"` (GTX 16, RTX 20 and newer) or `"older"` (GTX 750, 900, 10). `tlonix doctor` says which, and the line that accepts its licence. `null`: the free driver. |
 | `tlonix.ai.local.gpu` | `true` with `tlonix.graphics.nvidia` | The local model uses the graphics card, through Vulkan. Also for AMD and Intel cards, when you say so. |
 | `tlonix.updates.enable` | `true` | Keeps the machine current by itself: every hour the flake's inputs are updated and, if anything changed, the machine is built in the background and used from the next start (or at once, with "Use it now" in Virgil). Skips a metered connection and a laptop on battery. `false` leaves updating to you. |
@@ -671,6 +703,11 @@ Keeping the machine current, unless `tlonix.updates.enable = false`:
 Containers, after a yes (`tlonix.containers.enable`, off by default): Podman
 fetches the images you name, from `docker.io` when you name no other place.
 
+Apps from the table above are other people's programs, and what they call is
+theirs. Three things are set here: Tailscale's log to its maker and
+PlatformIO's reports are off, and Syncthing starts with your session, where by
+its own default it asks its project's servers for your other devices.
+
 A project's own tools, after `tlonix env` or `tlonix new`:
 
 | Who | Calls | When | Sends | Off switch |
@@ -730,7 +767,9 @@ cloud features switched off.
 
 Tlonix does not make anybody root by another name.
 
-- It creates no user and adds nobody to any group.
+- It creates no user of yours and adds nobody to any group. (An app that runs
+  a service may bring an account of the system's for it, which nobody logs in
+  as: `rtkit` with Ardour, `qemu-libvirtd` with Virtual Machine Manager.)
 - `nix.settings.trusted-users` stays as NixOS ships it: `root` only. A trusted
   user can make Nix run anything as root, so being one is the same as being
   root; a desktop does not need it.
@@ -970,6 +1009,7 @@ commands on the left are the ones to type on a machine that runs Tlonix; the
 | Virgil runs as each person, opens once by himself, shows on Meta+Space (Toggle on D-Bus); a setting is tried live, undone exactly, kept in `~/.config/tlonix/settings.json` and listed in Recently | `systemctl --user status tlonix-guide`, `tlonix-guide try animationSpeed 0.5`, `tlonix-guide undo` | `becomes`, `desktop` |
 | The desktop starts six times in a row and never crashes; broken on purpose, a plain one starts in its place, says so, and leaves the panels alone | `systemctl --user status tlonix-desktop-rescue` | `desktop`, `becomes`, `image` |
 | One yes allows one closed program and no other; every closed app Virgil offers names all it is made of; Bluetooth, git, the loader for foreign programs and the rule for boards are on, and a line of yours turns each off | `nix build .#checks.x86_64-linux.builders` | `builders` |
+| Every app Virgil offers is in this NixOS, not broken, runs here, and has the licence the shop says; one that needs more than its package says so before the yes and gets that and no more: the ports named and no other, nobody in a group | `nix build .#checks.x86_64-linux.apps` | `apps` |
 | A project gets its own tools by what its folder holds or by name, after a yes, over no file that is there, and git is offered only the two files; every kind's packages exist and are free; git is set up by questions; each coding helper starts by its real name | `tlonix env --list`, `tlonix doctor` | `projects` |
 | The terminal: history search, folders by a few letters and the prompt are there in a real interactive shell; a person's own settings win; plain means none of it | `tlonix shell status` | `shell` |
 | Tiles: two windows share the screen, swap places by keyboard, and are free again | `tlonix-tiles status` | `desktop` |
@@ -1120,6 +1160,8 @@ image's files, the module or the template change, and every night.
 ```
 flake.nix, flake.lock     the flake (repository root); NixOS 26.11, pinned
 distro/modules/tlonix.nix the module
+distro/modules/app-needs.nix  the apps that need more than their package, and
+                          what (apps.nix switches it on)
 distro/pkgs/sky/          the wallpaper: package/ is the Plasma package as it
                           is installed; default.nix compiles the shaders with
                           qsb and builds the time zone table (make-zones.py);
@@ -1152,6 +1194,7 @@ distro/tests/             the checks; image.nix is the image's, and
                           without-the-window/ runs the installer's job with
                           no window
 distro/ci/install-nix.sh  how the workflow installs Nix on a GitHub runner
+distro/ci/app-size.py     what an app adds to a computer's disk, for the shop
 distro/ci/image-files.sh  the files of a release, made from the image and
                           joined again
 ```

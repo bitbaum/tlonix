@@ -1015,8 +1015,7 @@ in
     assert lib.all (
       app:
       app.command == all.${app.attr}.meta.mainProgram
-      && app.openSource == !(all.${app.attr}.meta.unfree or false)
-      || throw "apps.json: ${app.name}'s command or licence is not what its package says"
+      || throw "apps.json: ${app.name}'s command is not what its package says"
     ) helpers;
     pkgs.runCommand "tlonix-projects-check"
       {
@@ -1037,6 +1036,114 @@ in
         export HOME=$TMPDIR
         bash ${./projects.sh} | tee $out
       '';
+
+  # Every app Virgil offers can be had: its package is in this NixOS, is not
+  # broken, runs on this kind of computer, and is as free as the shop says.
+  # And one that needs more than its package gets it, says so in the sentence
+  # a person says yes to, and brings nothing else (modules/app-needs.nix).
+  apps =
+    let
+      all = import nixpkgs {
+        inherit system;
+        # (Broken and unsafe ones are looked at here, not refused by Nix.)
+        config = {
+          allowUnfree = true;
+          allowBroken = true;
+          allowInsecurePredicate = _: true;
+        };
+      };
+      shop = lib.filter (a: a ? attr) (lib.importJSON ../../guide/apps.json).apps;
+      sold = app: lib.attrByPath (lib.splitString "." app.attr) null all;
+      wrong =
+        app:
+        let
+          p = sold app;
+        in
+        if p == null then
+          "NixOS has no package of that name"
+        else if p.meta.broken or false then
+          "its package is broken"
+        else if p.meta.insecure or false then
+          "its package has known holes"
+        else if !(lib.meta.availableOn { inherit system; } p) then
+          "its package does not run on ${system}"
+        else if app.openSource != !(p.meta.unfree or false) then
+          "its licence is not what the shop says"
+        else
+          null;
+
+      machine =
+        names:
+        (import "${nixpkgs}/nixos/lib/eval-config.nix" {
+          inherit system;
+          modules = [
+            module
+            {
+              tlonix.enable = true;
+              tlonix.guide.systemSettings = builtins.toFile "tlonix.json" (
+                builtins.toJSON {
+                  packages = names;
+                  unfree = lib.concatMap (a: lib.optionals (lib.elem a.attr names) (a.closed or [ ])) shop;
+                }
+              );
+              system.stateVersion = "26.11";
+              time.timeZone = "Europe/Lisbon";
+              fileSystems."/" = {
+                device = "/dev/disk/by-label/nixos";
+                fsType = "ext4";
+              };
+              boot.loader.systemd-boot.enable = true;
+            }
+          ];
+        }).config;
+      plain = machine [ ];
+      needs = plain.tlonix.apps.needs;
+      every = machine (lib.attrNames needs);
+      one = machine [ "gqrx" ];
+      has = c: name: lib.filter (p: lib.getName p == name) c.environment.systemPackages;
+      ports = c: lib.naturalSort (map toString (c.networking.firewall.allowedTCPPorts ++ c.networking.firewall.allowedUDPPorts));
+      camera = lib.elem "v4l2loopback";
+      television = lib.elem "dvb_usb_rtl28xxu";
+    in
+    assert lib.all (app: wrong app == null || throw "apps.json: ${app.name}: ${wrong app}") shop;
+    assert lib.allUnique (map (a: a.attr) shop);
+    assert lib.all (
+      name:
+      lib.any (a: a.attr == name && lib.hasInfix needs.${name}.says a.summary) shop
+      || throw "app-needs.nix: the shop's sentence for ${name} does not say \"${needs.${name}.says}\""
+    ) (lib.attrNames needs);
+    # Nobody asked: nothing of it is there.
+    assert !(camera plain.boot.kernelModules) && !(television plain.boot.blacklistedKernelModules);
+    assert !plain.services.tailscale.enable && !plain.virtualisation.libvirtd.enable && !plain.programs.steam.enable;
+    assert !plain.tlonix.containers.enable && !plain.tlonix.boards.enable;
+    assert ports plain == [ ];
+    # All of them at once are a whole system, each with what it needs.
+    assert lib.isString (builtins.unsafeDiscardStringContext every.system.build.toplevel.drvPath);
+    assert lib.all (name: lib.elem name [ "docker" "podman" ] || lib.any (p: lib.hasInfix (lib.getName (sold { attr = name; })) (lib.getName p)) every.environment.systemPackages || throw "${name} itself is not installed") (lib.attrNames needs);
+    assert camera every.boot.kernelModules && every.boot.extraModulePackages != [ ];
+    # (The bare OBS would find neither the camera nor a plugin.)
+    assert map (p: p.outPath) (lib.filter (p: lib.hasInfix "obs-studio" (lib.getName p)) every.environment.systemPackages) == [ every.programs.obs-studio.finalPackage.outPath ];
+    assert every.programs.steam.enable && every.hardware.steam-hardware.enable && every.hardware.graphics.enable32Bit;
+    assert every.services.tailscale.enable && every.services.tailscale.disableUpstreamLogging;
+    assert every.virtualisation.libvirtd.enable && every.tlonix.containers.enable && every.tlonix.boards.enable;
+    assert every.environment.sessionVariables.PLATFORMIO_SETTING_ENABLE_TELEMETRY == "no";
+    assert every.systemd.user.services.syncthing.wantedBy == [ "graphical-session.target" ];
+    assert lib.any (p: lib.getName p == "libsigrok") every.services.udev.packages;
+    # The ports the sentences name, and no other; nobody is put into a group.
+    assert ports every == [ "21027" "22000" "22000" "53317" "53317" ] || throw "open: ${toString (ports every)}";
+    assert lib.all (g: g.members == [ ]) (map (n: every.users.groups.${n}) [ "podman" "plugdev" "libvirtd" ]);
+    # JACK for Ardour, and for nothing that did not ask.
+    assert every.security.rtkit.enable && !every.services.pipewire.jack.enable;
+    assert !(every.environment.sessionVariables ? LD_LIBRARY_PATH);
+    # One alone brings its own need and no other's.
+    assert television one.boot.blacklistedKernelModules && !(camera one.boot.kernelModules) && ports one == [ ];
+    assert !one.tlonix.containers.enable && !one.services.tailscale.enable;
+    pkgs.runCommand "tlonix-apps-check" { ardour = lib.head (has every "ardour-with-jack"); } ''
+      grep -h '^Exec=' $ardour/share/applications/*.desktop | tee exec
+      grep -qE '^Exec=env PIPEWIRE_LATENCY=256/48000 /nix/store/[^ ]*/bin/pw-jack ardour[0-9]+$' exec
+      test -x "$(grep -oE '/nix/store/[^ ]*/pw-jack' exec | head -1)"
+      echo "${toString (lib.length shop)} apps, ${toString (lib.length (lib.attrNames needs))} of them with needs of their own" > $out
+    '';
 
   # Coding agents: the text they are told (made from this very system, and
   # placed where each really looks), `tlonix mcp` spoken to by a scripted

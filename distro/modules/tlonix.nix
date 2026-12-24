@@ -120,8 +120,11 @@ let
     else
       { };
   whisperModels = pkgs.callPackage ../../guide/nix/whisper-models.nix { };
-  # Docker and Podman stand for a setup, not for a program (machine.nix).
-  guideNames = lib.subtractLists [ "docker" "podman" ] (systemSettings.packages or [ ]);
+  # Those that a module installs, with what they need, are not installed a
+  # second time as a bare package (app-needs.nix).
+  guideNames = lib.subtractLists (lib.attrNames (
+    lib.filterAttrs (_: need: need.brings or false) cfg.apps.needs
+  )) (systemSettings.packages or [ ]);
   # An app that NixOS no longer has under its name is left out and named
   # (/etc/tlonix/apps-missing.json), so that one app cannot stop every update.
   # Only a missing name: one that NixOS refuses to build still says so.
@@ -547,6 +550,8 @@ in
     ./builders.nix
     # Containers, the graphics card, a local model on it, boards.
     ./machine.nix
+    # What an app needs besides its package: app-needs.nix.
+    ./apps.nix
   ];
 
   options.tlonix = {
