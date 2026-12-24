@@ -3,6 +3,9 @@
 #     Breeze and refused by the build if a text/background pair is too faint;
 #   - tlonix-look, which picks one of them by the sun, and asks the running
 #     Plasma to make the sky the wallpaper of each desktop, once;
+#   - the terminals' colours (terminal.json, terminal.nix), and
+#     tlonix-colours, which gives them the desktop's accent and, if asked,
+#     its light or dark.
 #   - a script inside KWin (./screens) that has it look again the moment a
 #     screen is plugged in.
 #
@@ -17,6 +20,8 @@
   stdenvNoCC,
   makeWrapper,
   python3,
+  writeTextDir,
+  symlinkJoin,
   kdePackages,
   systemd,
   sky,
@@ -24,6 +29,23 @@
   defaultLocation ? null,
 }:
 
+let
+  terminal = import ./terminal.nix { inherit lib; };
+  # night/ and day/ with @accent@ still open, and default/, the night in gold.
+  colours = symlinkJoin {
+    name = "tlonix-terminal-colours";
+    paths = [
+      (writeTextDir "terminal.json" (builtins.readFile ./terminal.json))
+    ]
+    ++ lib.concatLists (
+      lib.mapAttrsToList (dir: files: lib.mapAttrsToList (n: t: writeTextDir "${dir}/${n}" t) files) {
+        night = terminal.files terminal.palettes.night;
+        day = terminal.files terminal.palettes.day;
+        default = terminal.default;
+      }
+    );
+  };
+in
 stdenvNoCC.mkDerivation {
   pname = "tlonix-look";
   inherit (sky) version;
@@ -41,6 +63,7 @@ stdenvNoCC.mkDerivation {
       ${kdePackages.breeze}/share/color-schemes/BreezeLight.colors \
       ${kdePackages.breeze}/share/color-schemes/BreezeDark.colors \
       schemes
+    TLONIX_TERMINAL=${colours} python3 ${./tlonix-colours.py} --check
     runHook postBuild
   '';
 
@@ -70,8 +93,21 @@ stdenvNoCC.mkDerivation {
       } \
       --prefix XDG_DATA_DIRS : $out/share
 
+    install -Dm644 ${./tlonix-colours.py} $out/libexec/tlonix-colours.py
+    makeWrapper ${python3}/bin/python3 $out/bin/tlonix-colours \
+      --add-flags "-I $out/libexec/tlonix-colours.py" \
+      --set TLONIX_TERMINAL ${colours} \
+      --prefix PATH : ${
+        lib.makeBinPath [
+          kdePackages.kconfig
+          systemd # busctl
+        ]
+      }
+
     runHook postInstall
   '';
+
+  passthru = { inherit terminal colours; };
 
   meta = {
     description = "Tlonix Day and Tlonix Night colour schemes, switched by the sun";

@@ -1,0 +1,42 @@
+{
+  "id": "v0-2",
+  "at": "2026-12-20T12:00:00Z",
+  "works": true,
+  "words": {
+    "en": {
+      "title": "Version 0.2, a preview: start it from a USB stick",
+      "body": [
+        "<p>An image that starts <span data-os></span> from a USB stick, so you can try the desktop without touching the disk, and install it from there if you like it. Virgil, the guide, is in it.</p>",
+        "<p>It is a preview, tested in virtual machines only; we have not yet installed it on a real computer. It needs a computer that starts with UEFI, with Secure Boot off. What the installer asks and what it does to the disk: <a href=\"install.html\">Install</a>.</p>"
+      ]
+    },
+    "de": {
+      "title": "Version 0.2, eine Vorschau: vom USB-Stick starten",
+      "body": [
+        "<p>Ein Image, das <span data-os></span> von einem USB-Stick startet: Du kannst den Desktop ausprobieren, ohne die Festplatte anzurühren, und ihn von dort installieren, wenn er dir gefällt. Virgil, der Guide, ist dabei.</p>",
+        "<p>Es ist eine Vorschau, nur in virtuellen Maschinen getestet; auf einem echten Computer haben wir sie noch nicht installiert. Sie braucht einen Computer, der mit UEFI startet, mit ausgeschaltetem Secure Boot. Was der Installer fragt und was er mit der Festplatte macht: <a href=\"de/install.html\">Installieren</a>.</p>"
+      ]
+    },
+    "es": {
+      "title": "Versión 0.2, preliminar: arráncala desde una memoria USB",
+      "body": [
+        "<p>Una imagen que arranca <span data-os></span> desde una memoria USB, para probar el escritorio sin tocar el disco e instalarlo desde ahí si te gusta. Virgil, el guía, viene incluido.</p>",
+        "<p>Es una versión preliminar, probada solo en máquinas virtuales; todavía no la hemos instalado en un ordenador real. Necesita un ordenador que arranque con UEFI, con Secure Boot desactivado. Qué pregunta el instalador y qué hace con el disco: <a href=\"es/install.html\">Instalar</a>.</p>"
+      ]
+    },
+    "fr": {
+      "title": "Version 0.2, une préversion : démarrez-la depuis une clé USB",
+      "body": [
+        "<p>Une image qui démarre <span data-os></span> depuis une clé USB, pour essayer le bureau sans toucher au disque, et l'installer de là s'il vous plaît. Virgil, le guide, en fait partie.</p>",
+        "<p>C'est une préversion, testée uniquement dans des machines virtuelles ; nous ne l'avons pas encore installée sur un vrai ordinateur. Il faut un ordinateur qui démarre en UEFI, avec Secure Boot désactivé. Ce que l'installateur demande et ce qu'il fait au disque : <a href=\"fr/install.html\">Installer</a>.</p>"
+      ]
+    },
+    "pt-BR": {
+      "title": "Versão 0.2, uma prévia: inicie de um pendrive",
+      "body": [
+        "<p>Uma imagem que inicia o <span data-os></span> de um pendrive, para você experimentar a área de trabalho sem tocar no disco e instalar dali, se gostar. O Virgil, o guia, vem junto.</p>",
+        "<p>É uma prévia, testada apenas em máquinas virtuais; ainda não a instalamos em um computador real. Precisa de um computador que inicie com UEFI, com o Secure Boot desligado. O que o instalador pergunta e o que ele faz com o disco: <a href=\"pt-BR/install.html\">Instalar</a>.</p>"
+      ]
+    }
+  }
+}

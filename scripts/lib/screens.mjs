@@ -55,7 +55,15 @@ export const APP_SCREENS = [
     // As short as a phone with its keyboard up: the tabs must not ride on it.
     also: `innerWidth < 760 && innerHeight <= 576 && getComputedStyle(document.querySelector(".tx-app-tabs")).position === "fixed" && document.querySelector(".tx-app-tabs").checkVisibility() ? ["the tab bar stays while a name is typed, so it rides on the keyboard"] : []`,
   },
+  {
+    path: "/me",
+    state: "a computer about to be unlinked",
+    as: "person",
+    act: press(".tx-computers button", "Unlink"),
+    ready: "document.querySelector('.tx-computer-edit')",
+  },
   { path: "/me/account", as: "person" },
+  { path: "/link", as: "person" },
   { path: "/ai", as: "person" },
   { path: "/manage", as: "person", office: true },
   { path: "/manage/inbox", as: "person", office: true },

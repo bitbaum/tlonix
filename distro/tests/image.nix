@@ -25,8 +25,10 @@ let
   tested = image.live (
     { modulesPath, ... }:
     {
-      imports = [ (modulesPath + "/testing/test-instrumentation.nix") ];
-      isoImage.squashfsCompression = "zstd -Xcompression-level 3";
+      imports = [
+        (modulesPath + "/testing/test-instrumentation.nix")
+        image.quick
+      ];
       # The stand-in for the installer's window (without-the-window/), and
       # the Python it is run with.
       environment.etc."tlonix-test/without-the-window".source = ./without-the-window;
@@ -158,8 +160,10 @@ in
           pkgs.nix
         ];
         settings = installer.settings;
+        launcher = lib.getExe installer;
         template = ../template/flake.nix;
         standIn = ./without-the-window;
+        page = ../iso/installer/branding/tlonix;
         answers = builtins.toJSON (
           answers
           // {
@@ -195,7 +199,7 @@ in
         # Few pages: no choice of desktop, nothing about unfree software.
         sed -n '/^sequence:/,/^branding:/p' $conf/settings.conf | grep -E '^  - ' | tr -d ' ' | paste -sd' ' > pages
         cat pages
-        test "$(cat pages)" = "-welcome -locale -keyboard -users -partition -summary -partition -mount -nixos -users -umount -finished"
+        test "$(cat pages)" = "-welcome -locale -keyboard -users -notesqml@disk -partition -summary -partition -mount -nixos -users -umount -finished"
         test ! -e $conf/modules/packagechooser.conf
         test ! -e $conf/modules/unfree.conf
 
@@ -205,6 +209,33 @@ in
         grep -qx 'luksGeneration: luks2' $conf/modules/partition.conf
         # Nothing is erased without a click: no choice is made beforehand.
         grep -qx 'initialPartitioningChoice: none' $conf/modules/partition.conf
+        # No swap for hibernation: nobody tried waking from it.
+        if grep -v '^#' $conf/modules/partition.conf | grep -q suspend; then exit 1; fi
+        # The page before the disk says what was tried, in five languages; where
+        # a Windows locked with BitLocker is seen, another one says so.
+        grep -qx 'qmlFilename: BeforeTheDisk' $conf/modules/disk.conf
+        grep -q 'the only way that has been tried' $brand/BeforeTheDisk.qml
+        grep -q 'locked: true' $brand/BeforeTheDiskLocked.qml
+        ls $brand/lang | paste -sd' ' | tee languages
+        test "$(cat languages)" = "calamares-tlonix_de.qm calamares-tlonix_es.qm calamares-tlonix_fr.qm calamares-tlonix_pt_BR.qm"
+        # Every sentence of the page has its translation: one that was changed
+        # on one side only would be shown in English.
+        grep -oP 'qsTr\("\K([^"\\]|\\.)*' $page/BeforeTheDisk.qml | sed 's/\\"/"/g' | sort > said
+        test "$(wc -l < said)" = 4
+        for ts in $page/lang/*.ts; do
+          sed -n 's|^ *<source>\(.*\)</source>$|\1|p' $ts | sort | diff said -
+          test "$(grep -c '<translation>..*</translation>$' $ts)" = 4
+        done
+        starts() { # <what lsblk says>: the settings Calamares would be started with
+          printf '#!/bin/sh\nprintf "%%b" "%s"\n' "$1" > lsblk-said && chmod +x lsblk-said
+          sed -E "s|[^ (]*/bin/lsblk|$PWD/lsblk-said|; s|^exec .*|echo \"\$XDG_CONFIG_DIRS\"|" $launcher > started
+          grep -q lsblk-said started
+          XDG_CONFIG_DIRS=/etc/xdg bash started
+        }
+        test "$(starts 'vfat\nntfs\n')" = "$settings/etc:/etc/xdg"
+        test "$(starts 'vfat\nBitLocker\nntfs\n')" = "$settings/share/tlonix-installer/locked:$settings/etc:/etc/xdg"
+        grep -qx 'qmlFilename: BeforeTheDiskLocked' $settings/share/tlonix-installer/locked/calamares/modules/disk.conf
+
         # One password, and no administrator account to log in to.
         grep -qx 'setRootPassword: false' $conf/modules/users.conf
         # The computer's name is asked for, and Calamares writes no file for
@@ -270,8 +301,21 @@ in
         grep -q 'networking.hostName = "analytical-engine";' root/etc/nixos/configuration.nix
         grep -q 'services.displayManager.autoLogin.user = "ada";' root/etc/nixos/configuration.nix
         if grep -q 'getty.autologinUser' root/etc/nixos/configuration.nix; then exit 1; fi
-
+        if grep -q 'linuxPackages_latest' root/etc/nixos/configuration.nix; then exit 1; fi
         cp root/etc/nixos/configuration.nix $out
+
+        # The same answers on a disk that is not encrypted: nobody is logged in
+        # without a password.
+        jq '.partitions[1].fsName = "ext4"' $answersPath > open.json
+        PATH=$PWD/bin:$PATH python3 -B $standIn/run-job.py $job open.json
+        grep -q 'networking.hostName = "analytical-engine";' root/etc/nixos/configuration.nix
+        if grep -q autoLogin root/etc/nixos/configuration.nix; then exit 1; fi
+
+        # Started from the menu's line with the newest Linux (`live` looks for
+        # this file there), the machine gets that Linux.
+        printf '[Defaults]\nKernel=latest\n' > newest.conf
+        NIXOS_GENERATE_CONFIG=$PWD/newest.conf PATH=$PWD/bin:$PATH python3 -B $standIn/run-job.py $job $answersPath
+        grep -qx '  boot.kernelPackages = pkgs.linuxPackages_latest;' root/etc/nixos/configuration.nix
       '';
 
   # (a) The stick starts a computer and lands on the Tlonix desktop; one icon
@@ -283,11 +327,14 @@ in
     # installer's pages: well within the hour, with room for a slow runner.
     globalTimeout = 3600;
     testScript = ''
+      import json
       ${prelude}
       stick = create_machine("${
         computer {
           memory = 6144;
-          more = stickAsUsb ++ disk;
+          # A screen that can also be a small one and a very large one. (Said
+          # of a device by name: "-global VGA…" makes QEMU leave its own out.)
+          more = stickAsUsb ++ disk ++ [ "-device VGA,vgamem_mb=64,xmax=3840,ymax=2160" ];
         }
       }", name="stick")
       # So that the machine is switched off if anything below fails: the
@@ -315,6 +362,17 @@ in
           # The menu it started with is drawn with the theme of art.nix.
           stick.succeed("grep -q 'selected_item_color = \"#e8c07a\"' /iso/EFI/BOOT/grub-theme/theme.txt")
           stick.succeed("test -s /iso/EFI/BOOT/grub-theme/logo.png -a -s /iso/EFI/BOOT/grub-theme/choices.pf2")
+          # Two more lines, in plain words, for a computer the first does not suit.
+          choices = stick.succeed("sed -n \"s/^ *menuentry '\\(Tlonix[^']*\\)'.*/\\1/p\" /iso/EFI/BOOT/grub.cfg").splitlines()
+          assert [c.split("(")[1] for c in choices[:3]] == [
+              "0.2.0-preview: try it, or install it)",
+              "newest Linux, for a computer from this year)",
+              "plain graphics, if the screen stayed black)",
+          ], choices
+          stick.succeed("grep -q ' nomodeset ' /iso/EFI/BOOT/grub.cfg")
+          # From the second, what is installed gets that Linux too.
+          stick.succeed("grep -qx Kernel=latest /run/current-system/specialisation/newest-linux/etc/nixos-generate-config.conf")
+          stick.fail("test -e /etc/nixos-generate-config.conf")
           # An older computer (BIOS) gets another menu, and that one says
           # what is known about installing there.
           stick.succeed("grep -q '^MENU TITLE Tlonix. This computer starts the old way (BIOS): installing is untried here.$' /iso/isolinux/isolinux.cfg")
@@ -362,6 +420,44 @@ in
           stick.succeed("pgrep -u root -f calamares")
           stick.screenshot("3-installer-welcome")
 
+      def screen():
+          """The screen's name, its mode, and the modes it offers."""
+          said = json.loads(stick.succeed(as_user("nixos", "kscreen-doctor -j")))
+          one = [o for o in said["outputs"] if o["enabled"] and o["connected"]][0]
+          modes = {m["id"]: f"{m['size']['width']}x{m['size']['height']}" for m in one["modes"]}
+          return one["name"], modes[one["currentModeId"]], set(modes.values())
+
+      def show(size):
+          name, now, offered = screen()
+          assert size in offered, f"{size} is not among {sorted(offered)}"
+          mode = [m for m in json.loads(stick.succeed(as_user("nixos", "kscreen-doctor -j")))["outputs"] if m["name"] == name][0]["modes"]
+          number = [m["id"] for m in mode if f"{m['size']['width']}x{m['size']['height']}" == size][0]
+          stick.succeed(as_user("nixos", f"kscreen-doctor output.{name}.mode.{number}"))
+          time.sleep(12)
+          assert screen()[1] == size, screen()
+
+      with subtest("on a small, old screen the installer's window is all there"):
+          usual = screen()[1]
+          show("1024x768")
+          stick.screenshot("3-installer-on-1024x768")
+          stick.succeed(
+              "cat > /tmp/window.js << 'JS'\n"
+              "for (const w of workspace.stackingOrder) if (w.normalWindow && /calamares|installer/i.test(w.resourceClass + w.caption)) {\n"
+              "  const g = w.frameGeometry, s = workspace.virtualScreenSize;\n"
+              "  console.info('INSTALLER ' + [g.x, g.y, g.width, g.height, s.width, s.height].map(Math.round).join(' '));\n"
+              "  console.info('INSTALLERBAR ' + w.colorScheme);\n"
+              "}\nJS\nchmod 644 /tmp/window.js"
+          )
+          number = stick.succeed(as_user("nixos", "busctl --user call org.kde.KWin /Scripting org.kde.kwin.Scripting loadScript ss /tmp/window.js installer-window")).split()[-1]
+          stick.succeed(as_user("nixos", f"busctl --user call org.kde.KWin /Scripting/Script{number} org.kde.kwin.Script run"))
+          time.sleep(2)
+          found = stick.succeed("journalctl -b --no-pager -o cat | grep -o 'INSTALLER [0-9 -]*' | tail -1").split()[1:]
+          x, y, w, h, width, height = map(int, found)
+          bar = stick.succeed("journalctl -b --no-pager -o cat | grep -o 'INSTALLERBAR .*' | tail -1")
+          assert "TlonixNight" in bar, f"the installer's title bar is dark: {bar}"
+          assert x >= 0 and y >= 0 and x + w <= width and y + h <= height, found
+          show(usual)
+
       # From here on the test only looks: it walks through the installer's
       # pages with the keyboard and takes a picture of each. Nothing below
       # can fail the test (and nothing is installed: it stops at the summary,
@@ -406,6 +502,8 @@ in
           stick.send_chars("${password}")
           time.sleep(3)
           stick.screenshot("7-installer-you")
+          press("alt-n", pause=8)
+          stick.screenshot("8-installer-before-the-disk")
           press("alt-n", pause=20)
           stick.screenshot("8-installer-disk")
           # "Erase disk", the first of the choices: after it, the page shows
@@ -414,6 +512,11 @@ in
           time.sleep(6)
           stick.screenshot("9-installer-disk-erase")
           print(stick.succeed("tail -n 60 /root/.cache/calamares/session.log || true"))
+          # The same page on a small screen and on a very large one.
+          show("1024x768")
+          stick.screenshot("10-installer-disk-on-1024x768")
+          show("3840x2160")
+          stick.screenshot("11-installer-disk-on-3840x2160")
       except Exception as problem:  # noqa: BLE001
           print(f"the walk through the installer's pages stopped: {problem}")
 
@@ -523,6 +626,28 @@ in
           )
           print(stick.succeed("${install} 2>&1"))
 
+      # What the menu's line with the newest Linux leads to: the job writes one
+      # more line (checked by `installer`), and that machine too is put
+      # together from the stick alone. It is the third generation;
+      # the fourth, which the disk starts with, is the usual one again.
+      with subtest("with the newest Linux it installs too, still with no network"):
+          stick.succeed(
+              "cp /mnt/etc/nixos/configuration.nix /tmp/usual.nix",
+              "sed -i 's|^  networking.hostName = .*|&\\n  boot.kernelPackages = pkgs.linuxPackages_latest;|' /mnt/etc/nixos/configuration.nix",
+              "grep -q linuxPackages_latest /mnt/etc/nixos/configuration.nix",
+          )
+          print(stick.succeed("${install} 2>&1"))
+          stick.succeed("cp /tmp/usual.nix /mnt/etc/nixos/configuration.nix")
+          print(stick.succeed("${install} 2>&1"))
+          print(stick.succeed("ls -l /mnt/nix/var/nix/profiles /mnt/boot/loader/entries"))
+          # Its line in the menu, by the system it starts (the file is named
+          # by a sum, and the end of the name counts the tries).
+          lines = stick.succeed(
+              "grep -lF \"$(readlink /mnt/nix/var/nix/profiles/system-3-link)/init\" /mnt/boot/loader/entries/*.conf"
+          ).split()
+          assert len(lines) == 1, lines
+          newest_line = lines[0].rsplit("/", 1)[1].removesuffix(".conf").split("+")[0]
+
       stick.succeed("umount -R /mnt", f"cryptsetup close {mapper}")
       stick.shutdown()
 
@@ -537,7 +662,7 @@ in
       machines_qemu.append(installed)
       installed.start()
 
-      with subtest("the disk starts by itself and asks for the passphrase"):
+      def unlock():
           # The kernel writes to the same console and can land inside the
           # question ("Please enter pas[ 1.7] ata2: ...sphrase"): any of the
           # signs that it was asked will do.
@@ -545,6 +670,9 @@ in
           time.sleep(2)
           installed.screenshot("1-asks-for-the-passphrase")
           installed.send_console("${passphrase}\n")
+
+      with subtest("the disk starts by itself and asks for the passphrase"):
+          unlock()
 
       with subtest("it reaches the Tlonix desktop, as Ada, with Virgil running"):
           desktop_is_up(installed, "ada")
@@ -570,6 +698,20 @@ in
       time.sleep(60)
       installed.screenshot("2-installed-desktop")
       installed.fail("journalctl -b --no-pager | grep -E \"KCrash: Application '.?(plasmashell|kwin_wayland)|plasma-plasmashell.service: Main process exited, code=dumped\"")
+
+      with subtest("the one installed with the newest Linux starts as well"):
+          usual = installed.succeed("uname -r").strip()
+          # (`preferred`, where NixOS writes it, wins over `default`.)
+          installed.succeed(f"sed -i -E '/^(default|preferred) /d' /boot/loader/loader.conf && echo 'default {newest_line}*' >> /boot/loader/loader.conf")
+          installed.shutdown()
+          installed.start()
+          unlock()
+          installed.wait_for_unit("multi-user.target")
+          newest = installed.succeed("uname -r").strip()
+          print(f"the usual Linux: {usual}; the newest: {newest}")
+          assert usual == "${pkgs.linuxPackages.kernel.modDirVersion}", usual
+          assert newest == "${pkgs.linuxPackages_latest.kernel.modDirVersion}", newest
+          assert newest != usual
       installed.shutdown()
     '';
   };

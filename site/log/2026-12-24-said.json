@@ -1,0 +1,52 @@
+{
+  "id": "said",
+  "at": "2026-12-24T10:00:00Z",
+  "works": true,
+  "words": {
+    "en": {
+      "title": "Say it, and it is done",
+      "body": [
+        "<p>“Darker, text a bit bigger, and a timer for twenty minutes.” Virgil now does all three at once, without an AI model and without the internet. He also moves the window behind his own to the left or right, makes it large or small, opens your programs, and turns the sound off. The plain sentences work in English, German, French, Spanish and Portuguese.</p>",
+        "<p>What you say or type is done and kept straight away, and he answers with what is now so. “Undo” takes back the newest thing, whatever kind it was; say it again for the one before. Locking the screen or closing a window cannot be taken back, and he says so. What is not a plain wish still goes to the model you chose, if you chose one. A question changes nothing.</p>",
+        "<p>Speaking needs no window any more. Hold Meta+Alt+Space, say it and let go: your words stand on the screen in large letters, white while they are only heard, gold once it is done, with one line about what changed. Then they leave. Tap the keys instead, and he notices when you stop. The sound stays in memory and is written to no disk; if you chose a company online to hear you, it goes there. He needs a speech model first, and offers one.</p>",
+        "<p>Two repairs came with it. Virgil's window no longer keeps the processor busy while you work in another one. And the key his own parts use to talk to each other can no longer be read by other people with an account on the same computer. All this was tried with tests, the speaking with a stand-in for the microphone; none of it is in daily use yet.</p>"
+      ]
+    },
+    "de": {
+      "title": "Sagen Sie es, und es ist getan",
+      "body": [
+        "<p>«Dunkler, die Schrift etwas grösser und ein Timer für zwanzig Minuten.» Virgil macht jetzt alles drei auf einmal, ohne KI-Modell und ohne Internet. Er schiebt auch das Fenster hinter seinem eigenen nach links oder rechts, macht es gross oder klein, öffnet Ihre Programme und schaltet den Ton aus. Die einfachen Sätze gehen auf Englisch, Deutsch, Französisch, Spanisch und Portugiesisch.</p>",
+        "<p>Was Sie sagen oder tippen, ist sofort getan und behalten, und er antwortet mit dem, was jetzt gilt. «Rückgängig» nimmt das Neueste zurück, was es auch war; noch einmal gesagt, das davor. Den Bildschirm sperren oder ein Fenster schliessen lässt sich nicht zurücknehmen, und er sagt es. Was kein einfacher Wunsch ist, geht weiterhin an das Modell, das Sie gewählt haben, falls Sie eines gewählt haben. Eine Frage ändert nichts.</p>",
+        "<p>Zum Sprechen braucht es kein Fenster mehr. Halten Sie Meta+Alt+Leertaste, sagen Sie es und lassen Sie los: Ihre Worte stehen gross auf dem Bildschirm, weiss, solange sie nur gehört sind, golden, sobald es getan ist, mit einer Zeile darüber, was sich geändert hat. Dann gehen sie. Tippen Sie die Tasten nur an, merkt er, wann Sie aufhören. Der Ton bleibt im Arbeitsspeicher und wird auf keine Festplatte geschrieben; haben Sie eine Firma online gewählt, geht er dorthin. Er braucht zuerst ein Sprachmodell und bietet eines an.</p>",
+        "<p>Zwei Reparaturen kamen mit. Virgils Fenster beschäftigt den Prozessor nicht mehr, während Sie in einem anderen arbeiten. Und den Schlüssel, mit dem seine Teile miteinander sprechen, können andere mit einem Konto auf demselben Computer nicht mehr lesen. Das alles wurde mit Tests geprüft, das Sprechen mit einem Ersatz für das Mikrofon; im Alltag ist noch nichts davon.</p>"
+      ]
+    },
+    "es": {
+      "title": "Dilo, y está hecho",
+      "body": [
+        "<p>«Más oscuro, el texto un poco más grande y un temporizador de veinte minutos.» Virgil hace ahora las tres cosas a la vez, sin modelo de IA y sin internet. También mueve la ventana que está detrás de la suya a la izquierda o a la derecha, la hace grande o pequeña, abre tus programas y quita el sonido. Las frases sencillas funcionan en inglés, alemán, francés, español y portugués.</p>",
+        "<p>Lo que dices o escribes queda hecho y guardado al momento, y él responde con lo que ahora es así. «Deshacer» quita lo más reciente, sea lo que sea; dilo otra vez para lo anterior. Bloquear la pantalla o cerrar una ventana no se puede deshacer, y él lo dice. Lo que no es un deseo sencillo sigue yendo al modelo que elegiste, si elegiste uno. Una pregunta no cambia nada.</p>",
+        "<p>Para hablar ya no hace falta ninguna ventana. Mantén pulsado Meta+Alt+Espacio, dilo y suelta: tus palabras aparecen en letras grandes, blancas mientras solo se han oído, doradas cuando está hecho, con una línea sobre lo que cambió. Luego se van. Si solo tocas las teclas, él nota cuándo terminas. El sonido se queda en la memoria y no se escribe en ningún disco; si elegiste una empresa en línea para que te oiga, va a ella. Primero necesita un modelo de voz, y te ofrece uno.</p>",
+        "<p>Con esto llegaron dos arreglos. La ventana de Virgil ya no ocupa el procesador mientras trabajas en otra. Y la clave con la que sus partes hablan entre sí ya no la pueden leer otras personas con una cuenta en el mismo ordenador. Todo se ha comprobado con pruebas, el habla con un sustituto del micrófono; nada está todavía en el uso diario.</p>"
+      ]
+    },
+    "fr": {
+      "title": "Dites-le, et c'est fait",
+      "body": [
+        "<p>« Plus sombre, le texte un peu plus grand, et un minuteur de vingt minutes. » Virgil fait maintenant les trois d'un coup, sans modèle d'IA et sans internet. Il déplace aussi la fenêtre derrière la sienne à gauche ou à droite, l'agrandit ou la réduit, ouvre vos programmes et coupe le son. Les phrases simples fonctionnent en anglais, allemand, français, espagnol et portugais.</p>",
+        "<p>Ce que vous dites ou tapez est fait et gardé aussitôt, et il répond par ce qui est vrai maintenant. « Annule » reprend la dernière chose, quelle qu'elle soit ; redites-le pour celle d'avant. Verrouiller l'écran ou fermer une fenêtre ne se reprend pas, et il le dit. Ce qui n'est pas un souhait simple va toujours au modèle que vous avez choisi, si vous en avez choisi un. Une question ne change rien.</p>",
+        "<p>Pour parler, il ne faut plus de fenêtre. Maintenez Meta+Alt+Espace, dites-le et relâchez : vos mots s'affichent en grandes lettres, blancs tant qu'ils sont seulement entendus, dorés dès que c'est fait, avec une ligne sur ce qui a changé. Puis ils s'en vont. Si vous appuyez seulement un instant, il remarque quand vous avez fini. Le son reste en mémoire et n'est écrit sur aucun disque ; si vous avez choisi une entreprise en ligne pour vous entendre, il va chez elle. Il lui faut d'abord un modèle vocal, et il en propose un.</p>",
+        "<p>Deux réparations sont venues avec. La fenêtre de Virgil n'occupe plus le processeur pendant que vous travaillez dans une autre. Et la clé avec laquelle ses parties se parlent ne peut plus être lue par d'autres personnes ayant un compte sur le même ordinateur. Tout cela a été vérifié par des tests, la parole avec un substitut du microphone ; rien n'est encore utilisé au quotidien.</p>"
+      ]
+    },
+    "pt-BR": {
+      "title": "Diga, e está feito",
+      "body": [
+        "<p>“Mais escuro, o texto um pouco maior e um timer de vinte minutos.” Virgil agora faz as três coisas de uma vez, sem modelo de IA e sem internet. Ele também move a janela que está atrás da dele para a esquerda ou para a direita, deixa ela grande ou pequena, abre os seus programas e desliga o som. As frases simples funcionam em inglês, alemão, francês, espanhol e português.</p>",
+        "<p>O que você diz ou digita é feito e mantido na hora, e ele responde com o que agora é verdade. “Desfazer” tira a coisa mais recente, seja qual for; diga de novo para a anterior. Bloquear a tela ou fechar uma janela não pode ser desfeito, e ele diz isso. O que não é um pedido simples continua indo para o modelo que você escolheu, se escolheu um. Uma pergunta não muda nada.</p>",
+        "<p>Para falar não é mais preciso janela. Segure Meta+Alt+Espaço, diga e solte: as suas palavras aparecem em letras grandes, brancas enquanto só foram ouvidas, douradas quando está feito, com uma linha sobre o que mudou. Depois elas somem. Se você só tocar nas teclas, ele percebe quando você termina. O som fica na memória e não é gravado em nenhum disco; se você escolheu uma empresa on-line para ouvir você, ele vai para ela. Primeiro ele precisa de um modelo de voz, e oferece um.</p>",
+        "<p>Dois consertos vieram junto. A janela de Virgil não ocupa mais o processador enquanto você trabalha em outra. E a chave que as partes dele usam para conversar entre si não pode mais ser lida por outras pessoas com conta no mesmo computador. Tudo foi verificado com testes, a fala com um substituto do microfone; nada está ainda no uso diário.</p>"
+      ]
+    }
+  }
+}

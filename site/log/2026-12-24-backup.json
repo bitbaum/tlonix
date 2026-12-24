@@ -1,0 +1,47 @@
+{
+  "id": "backup",
+  "at": "2026-12-24T12:00:00Z",
+  "works": true,
+  "words": {
+    "en": {
+      "title": "Your files, encrypted, on a drive of your own",
+      "body": [
+        "<p><code>tlonix backup setup</code> keeps a copy of your home folder on a drive you plug in. You get eight words to write down; without them nobody can open the copy, not even us. After that it runs by itself about once a day when the drive is there. Nothing goes over the network.</p>",
+        "<p>On a new computer, the drive and the eight words bring your files back, and nothing that is already there is written over. If the drive is failing, you get the rest, and each file that is not whole is named. We have tested this in many ways on made-up drives, but not yet on a real one, so keep the copies you already have.</p>",
+        "<p>Virgil’s list has a group for makers now: KiCad, FreeCAD, slicers for 3D printers, Arduino and radio. When a program opens a port or runs a service, he says so before you say yes.</p>"
+      ]
+    },
+    "de": {
+      "title": "Deine Dateien, verschlüsselt, auf einem eigenen Laufwerk",
+      "body": [
+        "<p><code>tlonix backup setup</code> hält eine Kopie deines persönlichen Ordners auf einem Laufwerk, das du anschließt. Du bekommst acht Wörter zum Aufschreiben; ohne sie kann niemand die Kopie öffnen, auch wir nicht. Danach läuft es etwa einmal am Tag von selbst, wenn das Laufwerk da ist. Nichts geht über das Netz.</p>",
+        "<p>Auf einem neuen Computer bringen das Laufwerk und die acht Wörter deine Dateien zurück, und nichts, was schon da ist, wird überschrieben. Geht das Laufwerk kaputt, bekommst du den Rest, und jede Datei, die nicht ganz ist, wird genannt. Wir haben das auf viele Arten mit nachgebauten Laufwerken geprüft, aber noch nicht mit einem echten; behalte also die Kopien, die du schon hast.</p>",
+        "<p>In Virgils Liste gibt es jetzt eine Gruppe für Leute, die Dinge bauen: KiCad, FreeCAD, Slicer für 3D-Drucker, Arduino und Funk. Öffnet ein Programm einen Port oder lässt einen Dienst laufen, sagt er es, bevor du Ja sagst.</p>"
+      ]
+    },
+    "es": {
+      "title": "Tus archivos, cifrados, en un disco tuyo",
+      "body": [
+        "<p><code>tlonix backup setup</code> guarda una copia de tu carpeta personal en un disco que conectas. Recibes ocho palabras para apuntar; sin ellas nadie puede abrir la copia, tampoco nosotros. Después funciona solo, más o menos una vez al día, cuando el disco está ahí. Nada pasa por la red.</p>",
+        "<p>En un ordenador nuevo, el disco y las ocho palabras te devuelven tus archivos, y no se sobrescribe nada de lo que ya hay. Si el disco está fallando, recuperas lo demás, y se nombra cada archivo que no está entero. Lo hemos probado de muchas maneras con discos simulados, pero aún no con uno real, así que conserva las copias que ya tienes.</p>",
+        "<p>La lista de Virgil tiene ahora un grupo para quienes construyen cosas: KiCad, FreeCAD, laminadores para impresoras 3D, Arduino y radio. Cuando un programa abre un puerto o deja un servicio en marcha, lo dice antes de que digas que sí.</p>"
+      ]
+    },
+    "fr": {
+      "title": "Vos fichiers, chiffrés, sur un disque à vous",
+      "body": [
+        "<p><code>tlonix backup setup</code> garde une copie de votre dossier personnel sur un disque que vous branchez. Vous recevez huit mots à noter ; sans eux, personne ne peut ouvrir la copie, pas même nous. Ensuite, elle se fait seule environ une fois par jour, quand le disque est là. Rien ne passe par le réseau.</p>",
+        "<p>Sur un nouvel ordinateur, le disque et les huit mots vous rendent vos fichiers, et rien de ce qui s’y trouve déjà n’est écrasé. Si le disque est en train de lâcher, vous récupérez le reste, et chaque fichier qui n’est pas entier est nommé. Nous l’avons essayé de bien des façons sur des disques simulés, mais pas encore sur un vrai : gardez donc les copies que vous avez déjà.</p>",
+        "<p>La liste de Virgil a maintenant un groupe pour ceux qui fabriquent : KiCad, FreeCAD, des logiciels de découpe pour l’impression 3D, Arduino et la radio. Quand un programme ouvre un port ou fait tourner un service, il le dit avant votre oui.</p>"
+      ]
+    },
+    "pt-BR": {
+      "title": "Seus arquivos, criptografados, em um disco seu",
+      "body": [
+        "<p><code>tlonix backup setup</code> guarda uma cópia da sua pasta pessoal em um disco que você conecta. Você recebe oito palavras para anotar; sem elas ninguém abre a cópia, nem nós. Depois disso ela roda sozinha, mais ou menos uma vez por dia, quando o disco está ali. Nada passa pela rede.</p>",
+        "<p>Em um computador novo, o disco e as oito palavras trazem seus arquivos de volta, e nada do que já está lá é sobrescrito. Se o disco estiver falhando, você recupera o resto, e cada arquivo que não está inteiro é citado. Testamos isso de muitas maneiras com discos simulados, mas ainda não com um real; por isso, mantenha as cópias que você já tem.</p>",
+        "<p>A lista do Virgil agora tem um grupo para quem constrói coisas: KiCad, FreeCAD, fatiadores para impressoras 3D, Arduino e rádio. Quando um programa abre uma porta ou mantém um serviço rodando, ele avisa antes do seu sim.</p>"
+      ]
+    }
+  }
+}

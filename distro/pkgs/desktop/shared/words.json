@@ -2141,5 +2141,23 @@
     "es": "d MMM",
     "fr": "d MMM",
     "pt-BR": "d MMM"
+  },
+  "Pick a colour on the screen, and copy it": {
+    "de": "Eine Farbe auf dem Bildschirm aufnehmen und kopieren",
+    "es": "Tomar un color de la pantalla y copiarlo",
+    "fr": "Prélever une couleur à l’écran et la copier",
+    "pt-BR": "Capturar uma cor da tela e copiá-la"
+  },
+  "Pick a colour": {
+    "de": "Farbe aufnehmen",
+    "es": "Tomar un color",
+    "fr": "Prélever une couleur",
+    "pt-BR": "Capturar uma cor"
+  },
+  "Click a point of the screen; its colour is copied, as #e8c07a": {
+    "de": "Klicke auf einen Punkt des Bildschirms; seine Farbe wird kopiert, als #e8c07a",
+    "es": "Haz clic en un punto de la pantalla; su color se copia, como #e8c07a",
+    "fr": "Cliquez sur un point de l’écran ; sa couleur est copiée, sous la forme #e8c07a",
+    "pt-BR": "Clique em um ponto da tela; a cor é copiada, como #e8c07a"
   }
 }

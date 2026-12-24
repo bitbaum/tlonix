@@ -18,10 +18,34 @@ _tlonix() {
       code) words="$(tlonix __names helpers 2>/dev/null) --list --default --help" ;;
       env) words="$(tlonix __names kinds 2>/dev/null) --list --yes --help" ;;
       new) [ "$COMP_CWORD" -eq 2 ] || words="$(tlonix __names kinds 2>/dev/null) --yes" ;;
+      web) [ "$COMP_CWORD" -ne 2 ] || words="add list remove --help" ;;
       git) words="key --help" ;;
-      shell) words="plain comfort status --help" ;;
+      backup)
+        if [ "$COMP_CWORD" -eq 2 ]; then
+          words="setup status list restore check phrase off --help"
+        elif [ "$sub/${COMP_WORDS[2]}" = backup/restore ] && [[ "$cur" == -* ]]; then
+          words="--all --from --to --keep --replace --other --yes"
+        elif [[ " restore list setup " == *" ${COMP_WORDS[2]} "* ]]; then
+          compopt -o filenames 2>/dev/null
+          mapfile -t COMPREPLY < <(compgen -f -- "$cur")
+          return
+        elif [ "${COMP_WORDS[2]}" = status ]; then
+          words="--json"
+        fi
+        ;;
+      shell) words="plain comfort colours status --help" ;;
+      account) [ "$COMP_CWORD" -ne 2 ] || words="link status report steer unlink --help" ;;
+      setup)
+        if [ "$COMP_CWORD" -eq 2 ]; then
+          words="save show restore --help"
+        else
+          mapfile -t COMPREPLY < <(compgen -f -- "$cur")
+          return
+        fi
+        ;;
       help) words="@words@" ;;
-      status | generations | doctor) words="--help" ;;
+      doctor) words="--json --report --help" ;;
+      status | generations) words="--help" ;;
     esac
   fi
   mapfile -t COMPREPLY < <(compgen -W "$words" -- "$cur")

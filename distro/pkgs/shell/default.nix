@@ -38,7 +38,9 @@ runCommand "tlonix-shell"
   ''
     mkdir -p $out/share/tlonix $out/bin
     ln -s ${lib.getExe fzf} ${lib.getExe zoxide} $out/bin/
-    cp ${./starship.toml} $out/share/tlonix/starship.toml
+    # The accent by its number, and the terminal's yellow where that number is nobody's.
+    cp ${./starship.toml} $out/share/tlonix/starship-179.toml
+    substitute ${./starship.toml} $out/share/tlonix/starship-3.toml --replace-fail 'accent = "179"' 'accent = "3"'
     substitute ${./shell.bash} $out/share/tlonix/shell.bash \
       --replace-fail @fzf@ ${lib.getExe fzf} \
       --replace-fail @zoxide@ ${lib.getExe zoxide} \

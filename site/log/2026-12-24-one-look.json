@@ -1,0 +1,42 @@
+{
+  "id": "one-look",
+  "at": "2026-12-24T12:00:00Z",
+  "works": true,
+  "words": {
+    "en": {
+      "title": "The terminal follows the colour you chose",
+      "body": [
+        "<p>Choose an accent colour for the desktop, and the terminal takes it too, with its prompt and the line around the window in use. If you like, terminals are light by day and dark by night: <code>tlonix shell colours desktop</code>. If you do nothing, they stay dark.</p>",
+        "<p>The other colours in the terminal are calmer now, and each one is checked to be readable on its ground. If you have a settings file of your own for a terminal, it stays in charge and is never changed. In Konsole, a change shows in the next window you open.</p>"
+      ]
+    },
+    "de": {
+      "title": "Das Terminal folgt der Farbe, die du gewählt hast",
+      "body": [
+        "<p>Wähle eine Akzentfarbe für den Desktop, und auch das Terminal nimmt sie an, samt Eingabezeile und der Linie um das aktive Fenster. Wenn du magst, sind Terminals am Tag hell und in der Nacht dunkel: <code>tlonix shell colours desktop</code>. Tust du nichts, bleiben sie dunkel.</p>",
+        "<p>Die übrigen Farben im Terminal sind jetzt ruhiger, und bei jeder ist geprüft, dass sie auf ihrem Grund lesbar ist. Hast du eine eigene Einstellungsdatei für ein Terminal, gilt sie und wird nie verändert. In Konsole zeigt sich eine Änderung im nächsten Fenster, das du öffnest.</p>"
+      ]
+    },
+    "es": {
+      "title": "La terminal sigue el color que elegiste",
+      "body": [
+        "<p>Elige un color de acento para el escritorio, y la terminal también lo toma, junto con su línea de órdenes y el borde de la ventana activa. Si quieres, las terminales son claras de día y oscuras de noche: <code>tlonix shell colours desktop</code>. Si no haces nada, siguen oscuras.</p>",
+        "<p>Los demás colores de la terminal son ahora más tranquilos, y se comprueba que cada uno se lea bien sobre su fondo. Si tienes tu propio archivo de ajustes para una terminal, manda ese archivo y nunca se cambia. En Konsole, un cambio se ve en la próxima ventana que abras.</p>"
+      ]
+    },
+    "fr": {
+      "title": "Le terminal suit la couleur que vous avez choisie",
+      "body": [
+        "<p>Choisissez une couleur d’accent pour le bureau : le terminal la prend aussi, avec son invite et le trait autour de la fenêtre active. Si vous le souhaitez, les terminaux sont clairs le jour et sombres la nuit : <code>tlonix shell colours desktop</code>. Si vous ne faites rien, ils restent sombres.</p>",
+        "<p>Les autres couleurs du terminal sont plus calmes, et chacune est vérifiée pour rester lisible sur son fond. Si vous avez votre propre fichier de réglages pour un terminal, c’est lui qui décide, et il n’est jamais modifié. Dans Konsole, un changement se voit dans la prochaine fenêtre que vous ouvrez.</p>"
+      ]
+    },
+    "pt-BR": {
+      "title": "O terminal segue a cor que você escolheu",
+      "body": [
+        "<p>Escolha uma cor de destaque para a área de trabalho, e o terminal também a adota, com o prompt e a linha em volta da janela ativa. Se quiser, os terminais ficam claros de dia e escuros à noite: <code>tlonix shell colours desktop</code>. Se você não fizer nada, eles continuam escuros.</p>",
+        "<p>As outras cores do terminal estão mais calmas, e cada uma é verificada para ser legível sobre o seu fundo. Se você tem um arquivo de configuração próprio para um terminal, é ele que vale, e ele nunca é alterado. No Konsole, a mudança aparece na próxima janela que você abrir.</p>"
+      ]
+    }
+  }
+}

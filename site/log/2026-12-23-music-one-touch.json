@@ -1,0 +1,42 @@
+{
+  "id": "music-one-touch",
+  "at": "2026-12-23T23:30:00Z",
+  "works": true,
+  "words": {
+    "en": {
+      "title": "Music is always one touch away",
+      "body": [
+        "<p>The bar now always has a small play sign. Nothing plays: one touch starts music for this hour. Something plays: its name is there with pause, and a touch on the name gives back, next and the place in the piece.</p>",
+        "<p>It is there on computers that have Klangy, Tlonix's own player. Without it, the sign appears only while something plays.</p>"
+      ]
+    },
+    "de": {
+      "title": "Musik ist immer eine Berührung entfernt",
+      "body": [
+        "<p>In der Leiste ist jetzt immer ein kleines Abspielzeichen. Spielt nichts, startet eine Berührung Musik für diese Stunde. Spielt etwas, steht dort der Name mit Pause, und eine Berührung des Namens bringt Zurück, Weiter und die Stelle im Stück.</p>",
+        "<p>Es ist auf Computern da, die Klangy haben, Tlonix’ eigenen Spieler. Ohne ihn erscheint das Zeichen nur, während etwas spielt.</p>"
+      ]
+    },
+    "es": {
+      "title": "La música está siempre a un toque",
+      "body": [
+        "<p>La barra tiene ahora siempre un pequeño signo de reproducir. Si no suena nada, un toque empieza música para esta hora. Si suena algo, está su nombre con la pausa, y un toque en el nombre da atrás, siguiente y el punto de la pieza.</p>",
+        "<p>Está en los ordenadores que tienen Klangy, el reproductor de Tlonix. Sin él, el signo aparece solo mientras suena algo.</p>"
+      ]
+    },
+    "fr": {
+      "title": "La musique est toujours à un geste",
+      "body": [
+        "<p>La barre a maintenant toujours un petit signe de lecture. Rien ne joue : un geste lance de la musique pour cette heure. Quelque chose joue : son nom est là avec la pause, et un geste sur le nom donne précédent, suivant et l’endroit dans le morceau.</p>",
+        "<p>Il est là sur les ordinateurs qui ont Klangy, le lecteur de Tlonix. Sans lui, le signe n’apparaît que pendant que quelque chose joue.</p>"
+      ]
+    },
+    "pt-BR": {
+      "title": "A música está sempre a um toque",
+      "body": [
+        "<p>A barra agora tem sempre um pequeno sinal de tocar. Se nada toca, um toque começa música para esta hora. Se algo toca, o nome está lá com a pausa, e um toque no nome dá voltar, próxima e o ponto da peça.</p>",
+        "<p>Ele está nos computadores que têm o Klangy, o tocador do Tlonix. Sem ele, o sinal aparece só enquanto algo toca.</p>"
+      ]
+    }
+  }
+}

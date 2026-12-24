@@ -1,0 +1,47 @@
+{
+  "id": "window-chat",
+  "at": "2026-12-24T09:00:00Z",
+  "works": true,
+  "words": {
+    "en": {
+      "title": "Virgil's window reads like a chat",
+      "body": [
+        "<p>Opened as a window, Virgil now looks the way you know a chat to look. On the left is a side bar: a new chat, a search through the names of your chats, the pages (Settings, Worlds, Apps, Models, Changes, Help), and the chats you had before. They are kept on this computer. The side bar folds away with one press.</p>",
+        "<p>Everything else is one column in the middle. What Virgil finds or wants to change, an app to choose or a yes he waits for, stands under the words it belongs to, no longer in a second half of the window. Your question stays at the top while a long answer grows under it.</p>",
+        "<p>Meta+Space still opens the small window with its one line. This was tried with tests and pictures, not yet in daily use.</p>"
+      ]
+    },
+    "de": {
+      "title": "Virgils Fenster liest sich wie ein Chat",
+      "body": [
+        "<p>Als Fenster geöffnet sieht Virgil jetzt so aus, wie du es von einem Chat kennst. Links ist eine Leiste: ein neuer Chat, eine Suche in den Namen deiner Chats, die Seiten (Settings, Worlds, Apps, Models, Changes, Help) und die Chats von früher. Sie bleiben auf diesem Computer. Mit einem Druck klappst du die Leiste weg.</p>",
+        "<p>Alles andere ist eine Spalte in der Mitte. Was Virgil findet oder ändern will, eine App zur Auswahl oder ein Ja, auf das er wartet, steht unter den Worten, zu denen es gehört, und nicht mehr in einer zweiten Hälfte des Fensters. Deine Frage bleibt oben, während eine lange Antwort darunter wächst.</p>",
+        "<p>Meta+Space öffnet weiterhin das kleine Fenster mit seiner einen Zeile. Geprüft ist das mit Tests und Bildern, noch nicht im Alltag.</p>"
+      ]
+    },
+    "es": {
+      "title": "La ventana de Virgil se lee como un chat",
+      "body": [
+        "<p>Abierto como ventana, Virgil se ve ahora como un chat de los que ya conoces. A la izquierda hay una barra lateral: un chat nuevo, una búsqueda en los nombres de tus chats, las páginas (Settings, Worlds, Apps, Models, Changes, Help) y los chats de antes. Se guardan en esta computadora. La barra se pliega con un solo toque.</p>",
+        "<p>Todo lo demás es una columna en el centro. Lo que Virgil encuentra o quiere cambiar, una aplicación para elegir o un sí que espera, queda debajo de las palabras a las que pertenece, y ya no en una segunda mitad de la ventana. Tu pregunta se queda arriba mientras una respuesta larga crece debajo.</p>",
+        "<p>Meta+Space sigue abriendo la ventana pequeña con su única línea. Esto se probó con pruebas e imágenes, todavía no en el uso diario.</p>"
+      ]
+    },
+    "fr": {
+      "title": "La fenêtre de Virgil se lit comme une discussion",
+      "body": [
+        "<p>Ouvert en fenêtre, Virgil ressemble maintenant à une discussion comme vous en connaissez. À gauche, une barre latérale : une nouvelle discussion, une recherche dans les noms de vos discussions, les pages (Settings, Worlds, Apps, Models, Changes, Help) et les discussions d'avant. Elles restent sur cet ordinateur. La barre se replie d'un seul geste.</p>",
+        "<p>Tout le reste tient en une colonne au milieu. Ce que Virgil trouve ou veut changer, une application à choisir ou un oui qu'il attend, se tient sous les mots auxquels cela appartient, et non plus dans une seconde moitié de la fenêtre. Votre question reste en haut pendant qu'une longue réponse grandit dessous.</p>",
+        "<p>Meta+Space ouvre toujours la petite fenêtre et sa seule ligne. Cela a été essayé avec des tests et des images, pas encore au quotidien.</p>"
+      ]
+    },
+    "pt-BR": {
+      "title": "A janela do Virgil se lê como um chat",
+      "body": [
+        "<p>Aberto como janela, o Virgil agora tem a cara de um chat como os que você conhece. À esquerda há uma barra lateral: um chat novo, uma busca nos nomes dos seus chats, as páginas (Settings, Worlds, Apps, Models, Changes, Help) e os chats de antes. Eles ficam neste computador. A barra se recolhe com um toque.</p>",
+        "<p>Todo o resto é uma coluna no meio. O que o Virgil encontra ou quer mudar, um aplicativo para escolher ou um sim que ele espera, fica embaixo das palavras a que pertence, e não mais em uma segunda metade da janela. A sua pergunta fica no topo enquanto uma resposta longa cresce embaixo.</p>",
+        "<p>Meta+Space continua abrindo a janela pequena com a sua única linha. Isso foi testado com testes e imagens, ainda não no dia a dia.</p>"
+      ]
+    }
+  }
+}

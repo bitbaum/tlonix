@@ -1,6 +1,7 @@
 import { sql } from "drizzle-orm";
 import {
   customType,
+  index,
   integer,
   jsonb,
   pgTable,
@@ -95,13 +96,12 @@ export const librarySaved = pgTable(
 );
 
 /**
- * NOT USED YET: the seam for an encrypted machine backup (reincarnation: a
- * new machine becomes the old one). Nothing writes this table and no route
- * reads it. The shape is fixed now so the promise is in the schema: the
- * machine encrypts its configuration with a key that never leaves the
- * person's devices and uploads only `ciphertext`; the server stores bytes it
- * cannot read, plus their size and time. No machine name, no hostname, no
- * file list in the clear: anything descriptive goes inside the ciphertext.
+ * A person's setups, kept so that a new computer can become like an old one.
+ * The computer encrypts its setup with a phrase that only the person knows
+ * and uploads `ciphertext`: the server stores bytes it cannot read, plus
+ * their size and time. No computer's name and no list of programs is here in
+ * the clear; what describes a setup is inside the ciphertext. Written and
+ * read by a linked computer (lib/routes/computers.ts), a few per person.
  */
 export const machineBackups = pgTable("machine_backups", {
   id: text("id").primaryKey(),
@@ -113,4 +113,76 @@ export const machineBackups = pgTable("machine_backups", {
   ciphertext: bytea("ciphertext").notNull(),
   sizeBytes: integer("size_bytes").notNull(),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+/**
+ * The computers a person linked to their account, so they can see them from
+ * anywhere: each one's name, its version of Tlonix and how its last update
+ * went. A computer is linked by its owner, with a code (`computerLinks`), and
+ * from then on holds a key of its own that can do three things: say how it
+ * is, and keep and fetch the person's encrypted setups. It cannot sign in as
+ * the person. Only a hash of the key is kept, so the table opens nothing.
+ *
+ * `report` is what the computer last said about itself, in the shape
+ * lib/computers.ts allows and nothing else: no network address, no hardware
+ * numbers, no names of files or programs.
+ */
+export const computers = pgTable("computers", {
+  id: text("id").primaryKey(),
+  userId: text("user_id")
+    .notNull()
+    .references(() => user.id, { onDelete: "cascade" }),
+  /** What the person called it when they linked it. */
+  name: text("name").notNull(),
+  tokenHash: text("token_hash").notNull().unique(),
+  report: jsonb("report")
+    .$type<Record<string, unknown>>()
+    .notNull()
+    .default(sql`'{}'::jsonb`),
+  linkedAt: timestamp("linked_at", { withTimezone: true }).notNull().defaultNow(),
+  /** When it last reported; null until it has. */
+  seenAt: timestamp("seen_at", { withTimezone: true }),
+  /** What its owner may ask of it from here (lib/wishes.ts), as said at the computer; empty until then. */
+  allows: jsonb("allows")
+    .$type<string[]>()
+    .notNull()
+    .default(sql`'[]'::jsonb`),
+  /** When it last listened for a wish. */
+  listeningAt: timestamp("listening_at", { withTimezone: true }),
+});
+
+/**
+ * What a person asked of one of their computers from the website: one of the
+ * few things lib/wishes.ts names. A wish not fetched within a minute is
+ * dropped; an answered one goes a day later.
+ */
+export const computerWishes = pgTable(
+  "computer_wishes",
+  {
+    id: text("id").primaryKey(),
+    computerId: text("computer_id")
+      .notNull()
+      .references(() => computers.id, { onDelete: "cascade" }),
+    what: text("what").notNull(),
+    value: text("value").notNull(),
+    askedAt: timestamp("asked_at", { withTimezone: true }).notNull(),
+    takenAt: timestamp("taken_at", { withTimezone: true }),
+    /** "done", "asking", "refused" or "failed"; null until the computer said. */
+    answer: text("answer"),
+  },
+  (table) => [index("computer_wishes_computer_idx").on(table.computerId, table.askedAt)],
+);
+
+/**
+ * A link being made: the computer showed a code, and waits for its owner to
+ * type it on the website. Kept for ten minutes. The code and the computer's
+ * waiting secret are stored as hashes; `userId` and `name` are set when the
+ * owner says yes, and the row goes when the computer collects its key.
+ */
+export const computerLinks = pgTable("computer_links", {
+  codeHash: text("code_hash").primaryKey(),
+  secretHash: text("secret_hash").notNull().unique(),
+  userId: text("user_id").references(() => user.id, { onDelete: "cascade" }),
+  name: text("name"),
+  expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
 });

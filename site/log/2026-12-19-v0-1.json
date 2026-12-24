@@ -1,0 +1,52 @@
+{
+  "id": "v0-1",
+  "at": "2026-12-19T12:00:00Z",
+  "works": true,
+  "words": {
+    "en": {
+      "title": "Version 0.1: the sky for any Plasma desktop, and Tlonix on NixOS",
+      "body": [
+        "<p>The first version anyone can install. On a computer that runs NixOS 26.11, three commands turn it into <span data-os></span>: the KDE Plasma 6 desktop, the sky as its wallpaper, and colours that are light by day and dark by night, switched by the sun. On any Linux with Plasma 6 and Nix, one command installs the sky alone.</p>",
+        "<div class=\"cmd\"><button type=\"button\" class=\"cmd-copy\">Copy</button><pre><code>cd /etc/nixos\nsudo nix --extra-experimental-features 'nix-command flakes' flake init -t github:bitbaum/tlonix\nsudo nixos-rebuild switch --flake /etc/nixos#tlonix</code></pre></div>",
+        "<div class=\"cmd\"><button type=\"button\" class=\"cmd-copy\">Copy</button><pre><code>nix run github:bitbaum/tlonix#install-sky</code></pre></div>",
+        "<p>Not in it yet: an installer image (you install NixOS first), the guide, and a licence. The sky needs a graphics card with acceleration; drawn by the processor it costs 1.6 to 2.8 cores, and its cost on a graphics card is not yet measured. It makes one network call, the weather, which one setting turns off. Every claim has a command that checks it: <a href=\"install.html\">Install</a>.</p>"
+      ]
+    },
+    "de": {
+      "title": "Version 0.1: der Himmel für jeden Plasma-Desktop, und Tlonix auf NixOS",
+      "body": [
+        "<p>Die erste Version, die alle installieren können. Auf einem Computer mit NixOS 26.11 machen drei Befehle daraus <span data-os></span>: den Desktop KDE Plasma 6, den Himmel als Hintergrundbild und Farben, die tagsüber hell und nachts dunkel sind, umgeschaltet nach der Sonne. Auf jedem Linux mit Plasma 6 und Nix installiert ein einziger Befehl den Himmel allein.</p>",
+        "<div class=\"cmd\"><button type=\"button\" class=\"cmd-copy\">Kopieren</button><pre><code>cd /etc/nixos\nsudo nix --extra-experimental-features 'nix-command flakes' flake init -t github:bitbaum/tlonix\nsudo nixos-rebuild switch --flake /etc/nixos#tlonix</code></pre></div>",
+        "<div class=\"cmd\"><button type=\"button\" class=\"cmd-copy\">Kopieren</button><pre><code>nix run github:bitbaum/tlonix#install-sky</code></pre></div>",
+        "<p>Noch nicht dabei: ein Installer-Image (du installierst zuerst NixOS), der Guide und eine Lizenz. Der Himmel braucht eine Grafikkarte mit Beschleunigung; vom Prozessor gezeichnet kostet er 1,6 bis 2,8 Kerne, und was er auf einer Grafikkarte kostet, ist noch nicht gemessen. Er macht einen einzigen Netzwerkaufruf, das Wetter, den eine Einstellung abschaltet. Jede Behauptung hat einen Befehl, der sie prüft: <a href=\"de/install.html\">Installieren</a>.</p>"
+      ]
+    },
+    "es": {
+      "title": "Versión 0.1: el cielo para cualquier escritorio Plasma, y Tlonix en NixOS",
+      "body": [
+        "<p>La primera versión que cualquiera puede instalar. En una computadora con NixOS 26.11, tres comandos la convierten en <span data-os></span>: el escritorio KDE Plasma 6, el cielo como fondo de pantalla y colores claros de día y oscuros de noche, que cambian según el sol. En cualquier Linux con Plasma 6 y Nix, un comando instala solo el cielo.</p>",
+        "<div class=\"cmd\"><button type=\"button\" class=\"cmd-copy\">Copiar</button><pre><code>cd /etc/nixos\nsudo nix --extra-experimental-features 'nix-command flakes' flake init -t github:bitbaum/tlonix\nsudo nixos-rebuild switch --flake /etc/nixos#tlonix</code></pre></div>",
+        "<div class=\"cmd\"><button type=\"button\" class=\"cmd-copy\">Copiar</button><pre><code>nix run github:bitbaum/tlonix#install-sky</code></pre></div>",
+        "<p>Todavía no incluye: una imagen de instalación (primero instalas NixOS), el guía ni una licencia. El cielo necesita una tarjeta gráfica con aceleración; dibujado por el procesador cuesta entre 1,6 y 2,8 núcleos, y su coste en una tarjeta gráfica aún no se ha medido. Hace una sola llamada de red, el tiempo, que un ajuste desactiva. Cada afirmación tiene un comando que la comprueba: <a href=\"es/install.html\">Instalar</a>.</p>"
+      ]
+    },
+    "fr": {
+      "title": "Version 0.1 : le ciel pour n'importe quel bureau Plasma, et Tlonix sur NixOS",
+      "body": [
+        "<p>La première version que tout le monde peut installer. Sur un ordinateur sous NixOS 26.11, trois commandes le transforment en <span data-os></span> : le bureau KDE Plasma 6, le ciel en fond d'écran, et des couleurs claires le jour et sombres la nuit, changées selon le soleil. Sur n'importe quel Linux avec Plasma 6 et Nix, une commande installe le ciel seul.</p>",
+        "<div class=\"cmd\"><button type=\"button\" class=\"cmd-copy\">Copier</button><pre><code>cd /etc/nixos\nsudo nix --extra-experimental-features 'nix-command flakes' flake init -t github:bitbaum/tlonix\nsudo nixos-rebuild switch --flake /etc/nixos#tlonix</code></pre></div>",
+        "<div class=\"cmd\"><button type=\"button\" class=\"cmd-copy\">Copier</button><pre><code>nix run github:bitbaum/tlonix#install-sky</code></pre></div>",
+        "<p>Pas encore dedans : une image d'installation (vous installez d'abord NixOS), le guide, et une licence. Le ciel a besoin d'une carte graphique avec accélération ; dessiné par le processeur, il coûte de 1,6 à 2,8 cœurs, et son coût sur une carte graphique n'est pas encore mesuré. Il fait un seul appel réseau, la météo, qu'un réglage désactive. Chaque affirmation a une commande qui la vérifie : <a href=\"fr/install.html\">Installer</a>.</p>"
+      ]
+    },
+    "pt-BR": {
+      "title": "Versão 0.1: o céu para qualquer área de trabalho Plasma, e o Tlonix no NixOS",
+      "body": [
+        "<p>A primeira versão que qualquer pessoa pode instalar. Num computador que roda NixOS 26.11, três comandos o transformam no <span data-os></span>: a área de trabalho KDE Plasma 6, o céu como papel de parede, e cores claras de dia e escuras à noite, trocadas pelo sol. Em qualquer Linux com Plasma 6 e Nix, um comando instala só o céu.</p>",
+        "<div class=\"cmd\"><button type=\"button\" class=\"cmd-copy\">Copiar</button><pre><code>cd /etc/nixos\nsudo nix --extra-experimental-features 'nix-command flakes' flake init -t github:bitbaum/tlonix\nsudo nixos-rebuild switch --flake /etc/nixos#tlonix</code></pre></div>",
+        "<div class=\"cmd\"><button type=\"button\" class=\"cmd-copy\">Copiar</button><pre><code>nix run github:bitbaum/tlonix#install-sky</code></pre></div>",
+        "<p>O que ainda não está nela: uma imagem de instalação (você instala o NixOS primeiro), o guia e uma licença. O céu precisa de uma placa de vídeo com aceleração; desenhado pelo processador, custa de 1,6 a 2,8 núcleos, e o seu custo numa placa de vídeo ainda não foi medido. Ele faz uma chamada de rede, o tempo, que uma configuração desliga. Cada afirmação tem um comando que a confere: <a href=\"pt-BR/install.html\">Instalar</a>.</p>"
+      ]
+    }
+  }
+}

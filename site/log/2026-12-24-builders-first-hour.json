@@ -1,0 +1,47 @@
+{
+  "id": "builders-first-hour",
+  "at": "2026-12-24T07:30:00Z",
+  "works": true,
+  "words": {
+    "en": {
+      "title": "The first hour of building something",
+      "body": [
+        "<p>Some things a builder reaches for first ended in an error here. They no longer do. Claude Code, Codex and OpenCode are in Virgil's list. A program that is not free software, such as Visual Studio Code or Spotify, now installs after one yes: Virgil says whose licence applies, and the yes allows that one program and no other. Before, he offered them and the build failed.</p>",
+        "<p>Programs made for any Linux start: a download, an AppImage, what an editor or npm brings along. Git is there. A board on a USB cable, an Arduino or an ESP32, belongs to whoever sits at the screen, with no group to join. Bluetooth is there on a computer that has it. A key with a passphrase asks once per login.</p>",
+        "<p>Type a command that is not on this computer, and the terminal says where it is: once with nix shell, or for good with tlonix virgil install and its name. And z, which goes back to a folder by a few letters, works: since yesterday it could not find its own program.</p>"
+      ]
+    },
+    "de": {
+      "title": "Die erste Stunde, in der man etwas baut",
+      "body": [
+        "<p>Einiges, wonach man beim Bauen zuerst greift, endete hier mit einem Fehler. Das ist vorbei. Claude Code, Codex und OpenCode stehen in Virgils Liste. Ein Programm, das keine freie Software ist, etwa Visual Studio Code oder Spotify, lässt sich jetzt nach einem Ja installieren: Virgil sagt, wessen Lizenz gilt, und das Ja erlaubt dieses eine Programm und kein anderes. Vorher bot er sie an, und der Bau schlug fehl.</p>",
+        "<p>Programme, die für irgendein Linux gemacht sind, starten: ein Download, ein AppImage, was ein Editor oder npm mitbringt. Git ist da. Ein Board am USB-Kabel, ein Arduino oder ein ESP32, gehört der Person am Bildschirm, ohne dass sie einer Gruppe beitreten muss. Bluetooth ist da, wenn der Computer es hat. Ein Schlüssel mit Passphrase fragt einmal pro Anmeldung.</p>",
+        "<p>Tippe einen Befehl, den es auf diesem Computer nicht gibt, und das Terminal sagt, wo er zu finden ist: einmal mit nix shell, oder dauerhaft mit tlonix virgil install und dem Namen. Und z, das mit ein paar Buchstaben zu einem Ordner zurückgeht, funktioniert: Seit gestern fand es sein eigenes Programm nicht.</p>"
+      ]
+    },
+    "es": {
+      "title": "La primera hora de construir algo",
+      "body": [
+        "<p>Algunas cosas que se buscan primero al construir terminaban aquí en un error. Ya no. Claude Code, Codex y OpenCode están en la lista de Virgil. Un programa que no es software libre, como Visual Studio Code o Spotify, se instala ahora con un sí: Virgil dice de quién es la licencia que se aplica, y el sí permite ese programa y ningún otro. Antes los ofrecía y la construcción fallaba.</p>",
+        "<p>Los programas hechos para cualquier Linux arrancan: una descarga, un AppImage, lo que traen un editor o npm. Git está. Una placa en un cable USB, un Arduino o un ESP32, pertenece a quien está ante la pantalla, sin tener que entrar en ningún grupo. El Bluetooth está si el ordenador lo tiene. Una clave con contraseña la pide una vez por sesión.</p>",
+        "<p>Escribe una orden que no está en este ordenador y el terminal dice dónde está: una vez con nix shell, o para siempre con tlonix virgil install y su nombre. Y z, que vuelve a una carpeta con unas pocas letras, funciona: desde ayer no encontraba su propio programa.</p>"
+      ]
+    },
+    "fr": {
+      "title": "La première heure où l’on construit quelque chose",
+      "body": [
+        "<p>Certaines choses que l’on cherche en premier pour construire finissaient ici par une erreur. C’est fini. Claude Code, Codex et OpenCode sont dans la liste de Virgil. Un programme qui n’est pas un logiciel libre, comme Visual Studio Code ou Spotify, s’installe maintenant après un oui : Virgil dit de qui est la licence qui s’applique, et le oui autorise ce programme et aucun autre. Avant, il les proposait et la construction échouait.</p>",
+        "<p>Les programmes faits pour n’importe quel Linux démarrent : un téléchargement, une AppImage, ce qu’apportent un éditeur ou npm. Git est là. Une carte au bout d’un câble USB, un Arduino ou un ESP32, appartient à la personne devant l’écran, sans groupe à rejoindre. Le Bluetooth est là si l’ordinateur en a. Une clé avec phrase secrète la demande une fois par session.</p>",
+        "<p>Tape une commande qui n’est pas sur cet ordinateur, et le terminal dit où elle est : une fois avec nix shell, ou pour de bon avec tlonix virgil install et son nom. Et z, qui revient à un dossier en quelques lettres, fonctionne : depuis hier, il ne trouvait pas son propre programme.</p>"
+      ]
+    },
+    "pt-BR": {
+      "title": "A primeira hora de construir algo",
+      "body": [
+        "<p>Algumas coisas que se procuram primeiro ao construir terminavam aqui em erro. Não mais. Claude Code, Codex e OpenCode estão na lista do Virgil. Um programa que não é software livre, como o Visual Studio Code ou o Spotify, agora se instala com um sim: Virgil diz de quem é a licença que vale, e o sim permite esse programa e nenhum outro. Antes ele os oferecia, e a construção falhava.</p>",
+        "<p>Programas feitos para qualquer Linux abrem: um download, um AppImage, o que um editor ou o npm trazem. O Git está lá. Uma placa num cabo USB, um Arduino ou um ESP32, pertence a quem está diante da tela, sem precisar entrar em grupo nenhum. O Bluetooth está lá se o computador tiver. Uma chave com senha pergunta uma vez por login.</p>",
+        "<p>Digite um comando que não está neste computador, e o terminal diz onde ele está: uma vez com nix shell, ou para ficar com tlonix virgil install e o nome. E o z, que volta a uma pasta com poucas letras, funciona: desde ontem ele não encontrava o próprio programa.</p>"
+      ]
+    }
+  }
+}

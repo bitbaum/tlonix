@@ -58,10 +58,11 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
 
-      # Everything the flake offers, for both kinds of computer, without
-      # building it: a mistake in the module or a package stops here.
-      - name: Evaluate the flake for both systems
-        run: nix flake check --all-systems --no-build
+      # Everything the flake offers, without building it: a mistake in the
+      # module or a package stops here. Each machine looks at its own kind of
+      # computer; both kinds in one go were more than the ARM one's memory held.
+      - name: Evaluate the flake for ${{ matrix.system }}
+        run: nix flake check --no-build
 
       # Every update of every machine downloads GitHub's archive of this
       # repository. It was 204 MB, the website's music and pictures, until
@@ -87,9 +88,9 @@ jobs:
       - name: Build the wallpaper, its archive, the installer and the look
         run: nix build .#sky .#sky-plasmoid .#install-sky .#look .#music --no-link --print-out-paths -L
 
-      - name: Check the `tlonix` command, the shell, the updater, what a builder expects and what coding agents are told
+      - name: Check the `tlonix` command, the shell, the updater, what a builder expects, the apps and their needs, the backup, what coding agents are told and the account
         if: matrix.system == 'x86_64-linux'
-        run: nix build .#checks.x86_64-linux.cli .#checks.x86_64-linux.projects .#checks.x86_64-linux.shell .#checks.x86_64-linux.builders .#checks.x86_64-linux.machine .#checks.x86_64-linux.updater .#checks.x86_64-linux.agents .#checks.x86_64-linux.crash-card -L --print-out-paths | xargs cat
+        run: nix build .#checks.x86_64-linux.cli .#checks.x86_64-linux.projects .#checks.x86_64-linux.shell .#checks.x86_64-linux.colours .#checks.x86_64-linux.builders .#checks.x86_64-linux.machine .#checks.x86_64-linux.apps .#checks.x86_64-linux.backup .#checks.x86_64-linux.updater .#checks.x86_64-linux.agents .#checks.x86_64-linux.account .#checks.x86_64-linux.webs .#checks.x86_64-linux.crash-card -L --print-out-paths | xargs cat
 
       - name: Check that a computer joins Loki, and what it sends
         if: matrix.system == 'x86_64-linux'
@@ -176,7 +177,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # desktop: Tlonix boots, shows the sky, follows the sun, rolls back.
+        # desktop-hand, desktop-look: the desktop in two halves (tests/desktop.nix).
         # login:   from switched on to logged in, with and without a touch screen.
         # becomes: a plain NixOS is turned into Tlonix by the documented
         #          commands, and back.
@@ -187,7 +188,7 @@ jobs:
         #          the version before runs again, and the next one goes through.
         # steady:  the desktop goes first on an overloaded computer, and a hard
         #          power-off leaves notes the next start can read.
-        test: [desktop, login, becomes, weight, printing, steady, updates]
+        test: [desktop-hand, desktop-look, login, becomes, weight, printing, steady, updates]
     runs-on: ubuntu-latest
     timeout-minutes: 60
     concurrency:
@@ -206,12 +207,12 @@ jobs:
       - name: Boot the machine and run the test
         run: |
           # The desktop's pictures are kept also when a part of it failed.
-          if [ "${{ matrix.test }}" = desktop ]; then
-            nix build .#checks.x86_64-linux.desktop.run -L -o result
-            nix build .#checks.x86_64-linux.desktop -L --no-link
-          else
-            nix build ".#checks.x86_64-linux.${{ matrix.test }}" -L -o result
-          fi
+          case "${{ matrix.test }}" in
+            desktop-*)
+              nix build ".#checks.x86_64-linux.${{ matrix.test }}.run" -L -o result
+              nix build ".#checks.x86_64-linux.${{ matrix.test }}" -L --no-link ;;
+            *) nix build ".#checks.x86_64-linux.${{ matrix.test }}" -L -o result ;;
+          esac
           # What each look of the sky cost in the machine (desktop only).
           cat result/looks.txt 2>/dev/null || true
 

@@ -1,0 +1,47 @@
+{
+  "id": "projects-and-helpers",
+  "at": "2026-12-24T09:00:00Z",
+  "works": true,
+  "words": {
+    "en": {
+      "title": "Every project gets its own tools, and coding helpers know this computer",
+      "body": [
+        "<p>Type <code>tlonix env</code> in a project’s folder. It looks at what is there (Node, Python, Rust, Go and others) and writes two small files, which you see first. Allow the folder once, and its tools are there when you enter it and gone when you leave. <code>tlonix new</code> starts a project, and <code>tlonix git</code> sets git up with a few questions.</p>",
+        "<p>Claude Code, Codex and opencode are told from the start that this is Tlonix, how to add a program and what to leave alone. After <code>tlonix agents add</code>, a change one of them wants to make to the system can be handed to Virgil, where it waits for your yes.</p>",
+        "<p><code>tlonix code</code> opens the helper you chose and keeps the folder as it was; <code>tlonix code --undo</code> puts it back. Build output, files over 20 MB and projects inside the folder are not kept. When a command fails, <code>tlonix explain</code> asks the model you chose why, after showing you everything it would send.</p>"
+      ]
+    },
+    "de": {
+      "title": "Jedes Projekt bekommt sein eigenes Werkzeug, und Coding-Helfer kennen diesen Computer",
+      "body": [
+        "<p>Tippe <code>tlonix env</code> im Ordner eines Projekts. Es schaut, was da ist (Node, Python, Rust, Go und andere), und schreibt zwei kleine Dateien, die du vorher siehst. Erlaube den Ordner einmal, und sein Werkzeug ist da, wenn du hineingehst, und weg, wenn du ihn verlässt. <code>tlonix new</code> beginnt ein Projekt, und <code>tlonix git</code> richtet git mit ein paar Fragen ein.</p>",
+        "<p>Claude Code, Codex und opencode erfahren von Anfang an, dass das hier Tlonix ist, wie man ein Programm hinzufügt und was sie in Ruhe lassen sollen. Nach <code>tlonix agents add</code> kann einer von ihnen eine Änderung am System an Virgil geben, wo sie auf dein Ja wartet.</p>",
+        "<p><code>tlonix code</code> öffnet den Helfer, den du gewählt hast, und bewahrt den Ordner, wie er war; <code>tlonix code --undo</code> stellt ihn wieder her. Was ein Build erzeugt, Dateien über 20 MB und Projekte im Ordner werden nicht bewahrt. Schlägt ein Befehl fehl, fragt <code>tlonix explain</code> das Modell, das du gewählt hast, nach dem Grund und zeigt dir vorher alles, was es senden würde.</p>"
+      ]
+    },
+    "es": {
+      "title": "Cada proyecto tiene sus propias herramientas, y los ayudantes de código conocen este ordenador",
+      "body": [
+        "<p>Escribe <code>tlonix env</code> en la carpeta de un proyecto. Mira lo que hay (Node, Python, Rust, Go y otros) y escribe dos archivos pequeños, que ves antes. Permite la carpeta una vez, y sus herramientas están ahí cuando entras y desaparecen cuando sales. <code>tlonix new</code> empieza un proyecto, y <code>tlonix git</code> prepara git con unas pocas preguntas.</p>",
+        "<p>Claude Code, Codex y opencode saben desde el principio que esto es Tlonix, cómo añadir un programa y qué no tocar. Después de <code>tlonix agents add</code>, un cambio que uno de ellos quiera hacer en el sistema puede pasar a Virgil, donde espera tu sí.</p>",
+        "<p><code>tlonix code</code> abre el ayudante que elegiste y guarda la carpeta como estaba; <code>tlonix code --undo</code> la deja como antes. No se guarda lo que produce una compilación, ni los archivos de más de 20 MB, ni los proyectos dentro de la carpeta. Cuando una orden falla, <code>tlonix explain</code> pregunta el motivo al modelo que elegiste, después de mostrarte todo lo que enviaría.</p>"
+      ]
+    },
+    "fr": {
+      "title": "Chaque projet a ses propres outils, et les assistants de code connaissent cet ordinateur",
+      "body": [
+        "<p>Tapez <code>tlonix env</code> dans le dossier d’un projet. La commande regarde ce qui s’y trouve (Node, Python, Rust, Go et d’autres) et écrit deux petits fichiers, que vous voyez d’abord. Autorisez le dossier une fois : ses outils sont là quand vous y entrez, et partis quand vous en sortez. <code>tlonix new</code> commence un projet, et <code>tlonix git</code> règle git en quelques questions.</p>",
+        "<p>Claude Code, Codex et opencode savent dès le départ que c’est Tlonix, comment ajouter un programme et à quoi ne pas toucher. Après <code>tlonix agents add</code>, une modification du système voulue par l’un d’eux peut être confiée à Virgil, où elle attend votre oui.</p>",
+        "<p><code>tlonix code</code> ouvre l’assistant que vous avez choisi et garde le dossier tel qu’il était ; <code>tlonix code --undo</code> le remet en place. Ce que produit une compilation, les fichiers de plus de 20 Mo et les projets à l’intérieur du dossier ne sont pas gardés. Quand une commande échoue, <code>tlonix explain</code> en demande la raison au modèle que vous avez choisi, après vous avoir montré tout ce qui serait envoyé.</p>"
+      ]
+    },
+    "pt-BR": {
+      "title": "Cada projeto ganha suas próprias ferramentas, e os ajudantes de código conhecem este computador",
+      "body": [
+        "<p>Digite <code>tlonix env</code> na pasta de um projeto. Ele olha o que há ali (Node, Python, Rust, Go e outros) e escreve dois arquivos pequenos, que você vê antes. Permita a pasta uma vez, e as ferramentas dela estão lá quando você entra e somem quando você sai. <code>tlonix new</code> começa um projeto, e <code>tlonix git</code> configura o git com algumas perguntas.</p>",
+        "<p>Claude Code, Codex e opencode sabem desde o início que isto é o Tlonix, como adicionar um programa e no que não mexer. Depois de <code>tlonix agents add</code>, uma mudança que um deles queira fazer no sistema pode ser entregue ao Virgil, onde espera o seu sim.</p>",
+        "<p><code>tlonix code</code> abre o ajudante que você escolheu e guarda a pasta como estava; <code>tlonix code --undo</code> a deixa como antes. O que uma compilação gera, arquivos com mais de 20 MB e projetos dentro da pasta não são guardados. Quando um comando falha, <code>tlonix explain</code> pergunta o motivo ao modelo que você escolheu, depois de mostrar tudo o que enviaria.</p>"
+      ]
+    }
+  }
+}

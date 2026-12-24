@@ -1,0 +1,47 @@
+{
+  "id": "first-hour",
+  "at": "2026-12-23T12:00:00Z",
+  "works": true,
+  "words": {
+    "en": {
+      "title": "What a first hour needs",
+      "body": [
+        "<p>Type the name of an app you do not have, such as Telegram, and the launcher offers to get it. Nothing is installed before you say yes. A service that lives on the web, such as YouTube, is opened instead.</p>",
+        "<p>Programs have plain names now: Files, Pictures, Documents, Calculator, Videos. Their own names still find them. A video player and a calculator are there from the start, and dates and hours are written the way your country writes them.</p>",
+        "<p>Two annoyances are gone: a mouse that lies still no longer chooses in the launcher, and Virgil's button stays in the bar while he is open and closes him. All of this was tried in a virtual machine only.</p>"
+      ]
+    },
+    "de": {
+      "title": "Was man in der ersten Stunde braucht",
+      "body": [
+        "<p>Tipp den Namen einer App, die du nicht hast, etwa Telegram, und der Starter bietet an, sie zu holen. Nichts wird installiert, bevor du ja sagst. Ein Dienst aus dem Web, etwa YouTube, wird stattdessen geöffnet.</p>",
+        "<p>Programme haben jetzt einfache Namen: Dateien, Bilder, Dokumente, Rechner, Videos. Ihre eigenen Namen finden sie weiterhin. Ein Videoplayer und ein Rechner sind von Anfang an da, und Datum und Uhrzeit stehen so, wie man sie in deinem Land schreibt.</p>",
+        "<p>Zwei Ärgernisse sind weg: Eine ruhende Maus wählt im Starter nichts mehr aus, und Virgils Knopf bleibt in der Leiste, solange er offen ist, und schließt ihn. All das wurde nur in einer virtuellen Maschine erprobt.</p>"
+      ]
+    },
+    "es": {
+      "title": "Lo que hace falta en la primera hora",
+      "body": [
+        "<p>Escribe el nombre de una aplicación que no tienes, como Telegram, y el lanzador te ofrece conseguirla. No se instala nada antes de que digas que sí. Un servicio que vive en la web, como YouTube, se abre directamente.</p>",
+        "<p>Los programas tienen ahora nombres sencillos: archivos, imágenes, documentos, calculadora, vídeos. Sus propios nombres siguen encontrándolos. Hay un reproductor de vídeo y una calculadora desde el principio, y las fechas y horas se escriben como en tu país.</p>",
+        "<p>Dos molestias menos: un ratón quieto ya no elige en el lanzador, y el botón de Virgil sigue en la barra mientras está abierto y lo cierra. Todo esto se ha probado solo en una máquina virtual.</p>"
+      ]
+    },
+    "fr": {
+      "title": "Ce qu'il faut pour la première heure",
+      "body": [
+        "<p>Tapez le nom d'une application que vous n'avez pas, comme Telegram, et le lanceur propose de l'obtenir. Rien n'est installé avant votre accord. Un service qui vit sur le web, comme YouTube, s'ouvre directement.</p>",
+        "<p>Les programmes ont maintenant des noms simples : fichiers, images, documents, calculatrice, vidéos. Leurs propres noms les trouvent toujours. Un lecteur vidéo et une calculatrice sont là dès le départ, et les dates et heures s'écrivent comme dans votre pays.</p>",
+        "<p>Deux agacements en moins : une souris immobile ne choisit plus dans le lanceur, et le bouton de Virgil reste dans la barre quand il est ouvert et le ferme. Tout cela n'a été essayé que dans une machine virtuelle.</p>"
+      ]
+    },
+    "pt-BR": {
+      "title": "O que a primeira hora pede",
+      "body": [
+        "<p>Digite o nome de um aplicativo que você não tem, como Telegram, e o lançador oferece para obtê-lo. Nada é instalado antes do seu sim. Um serviço que vive na web, como o YouTube, é aberto direto.</p>",
+        "<p>Os programas agora têm nomes simples: arquivos, imagens, documentos, calculadora, vídeos. Os nomes próprios ainda os encontram. Um reprodutor de vídeo e uma calculadora já vêm de início, e datas e horas aparecem como no seu país.</p>",
+        "<p>Dois incômodos a menos: um mouse parado não escolhe mais nada no lançador, e o botão do Virgil fica na barra enquanto ele está aberto e o fecha. Tudo isso foi testado só em uma máquina virtual.</p>"
+      ]
+    }
+  }
+}

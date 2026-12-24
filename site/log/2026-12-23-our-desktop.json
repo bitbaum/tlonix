@@ -1,0 +1,47 @@
+{
+  "id": "our-desktop",
+  "at": "2026-12-23T12:00:00Z",
+  "works": true,
+  "words": {
+    "en": {
+      "title": "The rest of the desktop is ours now",
+      "body": [
+        "<p>The launcher is one line to type in, with your own row of programs. A sentence no program answers to goes to Virgil. Notices come as cards with their buttons, and can be quiet for an hour, until morning, or until you say so. Volume and brightness show as one line of glass.</p>",
+        "<p>Leave the locked screen alone and it becomes the sky with the hour in front, with the next World every five minutes. For the first minute any key brings the desktop back without a password; after that it asks.</p>",
+        "<p>All of this passed its tests in a virtual machine. It has not had days of use on a real computer yet. If you would rather have Plasma's own parts, <code>tlonix-look --leave</code> puts them back.</p>"
+      ]
+    },
+    "de": {
+      "title": "Auch der Rest des Desktops ist jetzt unser eigener",
+      "body": [
+        "<p>Der Starter ist eine Zeile zum Tippen, mit deiner eigenen Reihe von Programmen. Ein Satz, auf den kein Programm passt, geht an Virgil. Mitteilungen kommen als Karten mit ihren Knöpfen und schweigen auf Wunsch eine Stunde, bis zum Morgen oder bis du es sagst. Lautstärke und Helligkeit erscheinen als eine Linie aus Glas.</p>",
+        "<p>Bleibt der gesperrte Bildschirm in Ruhe, wird er zum Himmel mit der Uhrzeit davor, alle fünf Minuten mit der nächsten World. In der ersten Minute bringt jede Taste den Desktop ohne Passwort zurück; danach wird es verlangt.</p>",
+        "<p>All das hat seine Tests in einer virtuellen Maschine bestanden. Tage im Alltag auf einem echten Computer hat es noch nicht hinter sich. Wer lieber die Teile von Plasma hat: <code>tlonix-look --leave</code> stellt sie wieder her.</p>"
+      ]
+    },
+    "es": {
+      "title": "El resto del escritorio también es nuestro ahora",
+      "body": [
+        "<p>El lanzador es una línea para escribir, con tu propia fila de programas. Una frase a la que no responde ningún programa va a Virgil. Los avisos llegan como tarjetas con sus botones y pueden callar una hora, hasta la mañana o hasta que tú digas. El volumen y el brillo se muestran como una línea de cristal.</p>",
+        "<p>Si dejas quieta la pantalla bloqueada, se convierte en el cielo con la hora delante, y cada cinco minutos llega el siguiente World. Durante el primer minuto cualquier tecla devuelve el escritorio sin contraseña; después la pide.</p>",
+        "<p>Todo esto pasó sus pruebas en una máquina virtual. Aún no ha tenido días de uso en un ordenador real. Si prefieres las partes de Plasma, <code>tlonix-look --leave</code> las devuelve.</p>"
+      ]
+    },
+    "fr": {
+      "title": "Le reste du bureau est à nous aussi",
+      "body": [
+        "<p>Le lanceur est une ligne où écrire, avec votre propre rangée de programmes. Une phrase à laquelle aucun programme ne répond va à Virgil. Les notifications arrivent en cartes avec leurs boutons, et se taisent une heure, jusqu'au matin ou jusqu'à ce que vous le disiez. Le volume et la luminosité s'affichent comme une ligne de verre.</p>",
+        "<p>Laissez l'écran verrouillé tranquille et il devient le ciel, l'heure devant, avec le World suivant toutes les cinq minutes. Pendant la première minute, n'importe quelle touche ramène le bureau sans mot de passe ; ensuite il est demandé.</p>",
+        "<p>Tout cela a réussi ses tests dans une machine virtuelle, mais n'a pas encore connu des jours d'usage sur un vrai ordinateur. Si vous préférez les éléments de Plasma, <code>tlonix-look --leave</code> les remet.</p>"
+      ]
+    },
+    "pt-BR": {
+      "title": "O resto da área de trabalho agora também é nosso",
+      "body": [
+        "<p>O lançador é uma linha para digitar, com a sua própria fileira de programas. Uma frase a que nenhum programa responde vai para o Virgil. Os avisos chegam como cartões com seus botões e podem ficar quietos por uma hora, até de manhã ou até você dizer. Volume e brilho aparecem como uma linha de vidro.</p>",
+        "<p>Deixe a tela bloqueada em paz e ela vira o céu com a hora na frente, com o próximo World a cada cinco minutos. No primeiro minuto qualquer tecla traz a área de trabalho de volta sem senha; depois ela é pedida.</p>",
+        "<p>Tudo isso passou nos testes em uma máquina virtual. Ainda não teve dias de uso em um computador real. Se você prefere as partes do Plasma, <code>tlonix-look --leave</code> as devolve.</p>"
+      ]
+    }
+  }
+}

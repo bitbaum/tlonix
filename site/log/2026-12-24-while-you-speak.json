@@ -1,0 +1,47 @@
+{
+  "id": "while-you-speak",
+  "at": "2026-12-24T11:00:00Z",
+  "works": true,
+  "words": {
+    "en": {
+      "title": "It happens while you are still speaking",
+      "body": [
+        "<p>Hold Meta+Alt+Space and speak: your words now appear as you say them, grey while they may still change. A finished part of the sentence is done at once and turns gold, while you are already saying the next. If the whole sentence turns out differently in the end, he takes it all back and does what you really said. After “but”, “only” or “if” he waits until you let go, and so does everything that cannot be taken back.</p>",
+        "<p>Music and other sound go down to a quarter while you talk and come back when you let go. During a call or a recording nothing is touched. All this needs a speech model on the computer itself; a company online hears you once, at the end. A slow computer also reads only at the end.</p>",
+        "<p>This was tried with tests and with stand-ins for the microphone and the ears, not yet with a real voice.</p>"
+      ]
+    },
+    "de": {
+      "title": "Es geschieht, während Sie noch sprechen",
+      "body": [
+        "<p>Halten Sie Meta+Alt+Leertaste und sprechen Sie: Ihre Worte erscheinen jetzt, während Sie sie sagen, grau, solange sie sich noch ändern können. Ein fertiger Teil des Satzes ist sofort getan und wird golden, während Sie schon den nächsten sagen. Lautet der ganze Satz am Ende anders, nimmt er alles zurück und tut, was Sie wirklich gesagt haben. Nach «aber», «nur» oder «wenn» wartet er, bis Sie loslassen, und ebenso bei allem, was sich nicht zurücknehmen lässt.</p>",
+        "<p>Musik und anderer Ton gehen auf ein Viertel zurück, während Sie sprechen, und kommen wieder, wenn Sie loslassen. Während eines Anrufs oder einer Aufnahme wird nichts angerührt. All das braucht ein Sprachmodell auf dem Computer selbst; eine Firma online hört Sie einmal, am Ende. Auch ein langsamer Computer liest erst am Ende.</p>",
+        "<p>Das wurde mit Tests und mit einem Ersatz für Mikrofon und Ohren geprüft, noch nicht mit einer echten Stimme.</p>"
+      ]
+    },
+    "es": {
+      "title": "Sucede mientras aún estás hablando",
+      "body": [
+        "<p>Mantén pulsado Meta+Alt+Espacio y habla: tus palabras aparecen ahora mientras las dices, grises mientras aún pueden cambiar. Una parte terminada de la frase se hace al momento y se vuelve dorada, mientras tú ya dices la siguiente. Si al final la frase entera resulta ser otra, lo deshace todo y hace lo que dijiste de verdad. Después de «pero», «solo» o «si» espera a que sueltes, y también con todo lo que no se puede deshacer.</p>",
+        "<p>La música y los demás sonidos bajan a un cuarto mientras hablas y vuelven cuando sueltas. Durante una llamada o una grabación no se toca nada. Todo esto necesita un modelo de voz en el propio ordenador; una empresa en línea te oye una sola vez, al final. Un ordenador lento también lee solo al final.</p>",
+        "<p>Se ha comprobado con pruebas y con sustitutos del micrófono y del oído, todavía no con una voz real.</p>"
+      ]
+    },
+    "fr": {
+      "title": "Cela se fait pendant que vous parlez encore",
+      "body": [
+        "<p>Maintenez Meta+Alt+Espace et parlez : vos mots apparaissent maintenant à mesure que vous les dites, gris tant qu'ils peuvent encore changer. Une partie terminée de la phrase est faite aussitôt et devient dorée, pendant que vous dites déjà la suivante. Si la phrase entière se révèle différente à la fin, il reprend tout et fait ce que vous avez vraiment dit. Après « mais », « seulement » ou « si », il attend que vous relâchiez, comme pour tout ce qui ne se reprend pas.</p>",
+        "<p>La musique et les autres sons baissent au quart pendant que vous parlez et reviennent quand vous relâchez. Pendant un appel ou un enregistrement, rien n'est touché. Tout cela demande un modèle vocal sur l'ordinateur lui-même ; une entreprise en ligne vous entend une seule fois, à la fin. Un ordinateur lent ne lit lui aussi qu'à la fin.</p>",
+        "<p>Cela a été vérifié par des tests et avec des substituts du microphone et de l'écoute, pas encore avec une vraie voix.</p>"
+      ]
+    },
+    "pt-BR": {
+      "title": "Acontece enquanto você ainda está falando",
+      "body": [
+        "<p>Segure Meta+Alt+Espaço e fale: as suas palavras agora aparecem enquanto você as diz, cinzas enquanto ainda podem mudar. Uma parte terminada da frase é feita na hora e fica dourada, enquanto você já diz a próxima. Se no fim a frase inteira for outra, ele desfaz tudo e faz o que você realmente disse. Depois de “mas”, “só” ou “se” ele espera você soltar, e também com tudo o que não pode ser desfeito.</p>",
+        "<p>A música e os outros sons baixam para um quarto enquanto você fala e voltam quando você solta. Durante uma chamada ou uma gravação nada é tocado. Tudo isso precisa de um modelo de voz no próprio computador; uma empresa on-line ouve você uma única vez, no fim. Um computador lento também só lê no fim.</p>",
+        "<p>Isso foi verificado com testes e com substitutos do microfone e do ouvido, ainda não com uma voz de verdade.</p>"
+      ]
+    }
+  }
+}

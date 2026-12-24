@@ -59,6 +59,8 @@ let
       cfg.keys.${name} or meta.key
   ) scheme.actions;
   zellij = pkgs.callPackage ../pkgs/zellij { };
+  # Ghostty, told where Tlonix's colours are.
+  ghostty = pkgs.callPackage ../pkgs/ghostty { inherit (look) colours; };
 
   keysPackage = pkgs.callPackage ../pkgs/keys {
     schemeJson = ../keys/scheme.json;
@@ -126,8 +128,11 @@ let
     else
       { };
   whisperModels = pkgs.callPackage ../../guide/nix/whisper-models.nix { };
-  # Docker and Podman stand for a setup, not for a program (machine.nix).
-  guideNames = lib.subtractLists [ "docker" "podman" ] (systemSettings.packages or [ ]);
+  # Those that a module installs, with what they need, are not installed a
+  # second time as a bare package (app-needs.nix).
+  guideNames = lib.subtractLists (lib.attrNames (
+    lib.filterAttrs (_: need: need.brings or false) cfg.apps.needs
+  )) (systemSettings.packages or [ ]);
   # An app that NixOS no longer has under its name is left out and named
   # (/etc/tlonix/apps-missing.json), so that one app cannot stop every update.
   # Only a missing name: one that NixOS refuses to build still says so.
@@ -205,7 +210,7 @@ let
       ]
     else if cfg.terminal == "ghostty" then
       [
-        pkgs.ghostty
+        ghostty
         zellij
       ]
     else if cfg.terminal == "alacritty" then
@@ -234,7 +239,7 @@ let
     if cfg.terminal == "kitty-zellij" then
       "${lib.getExe pkgs.kitty} --class tlonix-terminal -e ${lib.getExe zellij}" # (its window belongs to the button that opened it)
     else if cfg.terminal == "ghostty" then
-      "${lib.getExe pkgs.ghostty} -e ${lib.getExe zellij}"
+      "${lib.getExe ghostty} -e ${lib.getExe zellij}"
     else if cfg.terminal == "alacritty" then
       lib.getExe pkgs.alacritty
     else if cfg.terminal == "wezterm" then
@@ -283,7 +288,7 @@ let
         exec ${
           {
             kitty = "${lib.getExe pkgs.kitty} --class tlonix-terminal -e";
-            ghostty = "${lib.getExe pkgs.ghostty} -e";
+            ghostty = "${lib.getExe ghostty} -e";
             alacritty = "${lib.getExe pkgs.alacritty} -e";
             wezterm = "${lib.getExe pkgs.wezterm} start --";
             konsole = "konsole -e";
@@ -407,15 +412,10 @@ let
   kittyDefaultConf = ''
     # Tlonix default Kitty configuration (/etc/xdg/kitty/kitty.conf).
     # Create ~/.config/kitty/kitty.conf to override any setting.
-    background #080a0f
-    foreground #ece8df
-    cursor #e8c07a
-    selection_background #2a3140
-    selection_foreground #ece8df
-    active_tab_foreground #14100a
-    active_tab_background #e8c07a
-    inactive_tab_foreground #a4a4ae
-    inactive_tab_background #12151e
+    ${look.terminal.gold (look.terminal.kitty look.terminal.palettes.night)}
+    # The desktop's accent and, if you asked for it, its light or dark
+    # (tlonix-colours writes it; before the first login it is not there).
+    include ''${HOME}/.local/state/tlonix/terminal/kitty.conf
     window_padding_width 10
     font_size 11.5
     # What programs write in colour (the colours as in Zellij below).
@@ -462,124 +462,49 @@ let
     pane_frames true
     show_startup_tips false
     show_release_notes false
-    // One accent: gold is what is in use, everything else is quiet.
-    theme "tlonix"
+    // One accent for what is in use, everything else is quiet. Of the two,
+    // zellij takes the one that suits the terminal's ground.
+    theme_dark "tlonix"
+    theme_light "tlonix-day"
     themes {
-        tlonix {
-            text_unselected {
-                base "#ece8df"
-                background "#080a0f"
-                emphasis_0 "#e8c07a"
-                emphasis_1 "#e8c07a"
-                emphasis_2 "#ece8df"
-                emphasis_3 "#e06c75"
-            }
-            text_selected {
-                base "#ece8df"
-                background "#1a1d26"
-                emphasis_0 "#e8c07a"
-                emphasis_1 "#e8c07a"
-                emphasis_2 "#ece8df"
-                emphasis_3 "#e06c75"
-            }
-            ribbon_selected {
-                base "#080a0f"
-                background "#e8c07a"
-                emphasis_0 "#080a0f"
-                emphasis_1 "#080a0f"
-                emphasis_2 "#080a0f"
-                emphasis_3 "#080a0f"
-            }
-            ribbon_unselected {
-                base "#b9b6ae"
-                background "#1a1d26"
-                emphasis_0 "#e8c07a"
-                emphasis_1 "#e8c07a"
-                emphasis_2 "#ece8df"
-                emphasis_3 "#e06c75"
-            }
-            table_title {
-                base "#e8c07a"
-                background "#080a0f"
-                emphasis_0 "#e8c07a"
-                emphasis_1 "#e8c07a"
-                emphasis_2 "#ece8df"
-                emphasis_3 "#e06c75"
-            }
-            table_cell_unselected {
-                base "#ece8df"
-                background "#080a0f"
-                emphasis_0 "#e8c07a"
-                emphasis_1 "#e8c07a"
-                emphasis_2 "#ece8df"
-                emphasis_3 "#e06c75"
-            }
-            table_cell_selected {
-                base "#ece8df"
-                background "#1a1d26"
-                emphasis_0 "#e8c07a"
-                emphasis_1 "#e8c07a"
-                emphasis_2 "#ece8df"
-                emphasis_3 "#e06c75"
-            }
-            list_unselected {
-                base "#ece8df"
-                background "#080a0f"
-                emphasis_0 "#e8c07a"
-                emphasis_1 "#e8c07a"
-                emphasis_2 "#ece8df"
-                emphasis_3 "#e06c75"
-            }
-            list_selected {
-                base "#ece8df"
-                background "#1a1d26"
-                emphasis_0 "#e8c07a"
-                emphasis_1 "#e8c07a"
-                emphasis_2 "#ece8df"
-                emphasis_3 "#e06c75"
-            }
-            frame_unselected {
-                base "#74767f"
-                background "#080a0f"
-                emphasis_0 "#e8c07a"
-                emphasis_1 "#e8c07a"
-                emphasis_2 "#ece8df"
-                emphasis_3 "#e06c75"
-            }
-            frame_selected {
-                base "#e8c07a"
-                background "#080a0f"
-                emphasis_0 "#e8c07a"
-                emphasis_1 "#e8c07a"
-                emphasis_2 "#ece8df"
-                emphasis_3 "#e06c75"
-            }
-            frame_highlight {
-                base "#ece8df"
-                background "#080a0f"
-                emphasis_0 "#e8c07a"
-                emphasis_1 "#e8c07a"
-                emphasis_2 "#ece8df"
-                emphasis_3 "#e06c75"
-            }
-            exit_code_success {
-                base "#b9b6ae"
-                background "#080a0f"
-                emphasis_0 "#e8c07a"
-                emphasis_1 "#e8c07a"
-                emphasis_2 "#ece8df"
-                emphasis_3 "#e06c75"
-            }
-            exit_code_error {
-                base "#e06c75"
-                background "#080a0f"
-                emphasis_0 "#e8c07a"
-                emphasis_1 "#e8c07a"
-                emphasis_2 "#ece8df"
-                emphasis_3 "#e06c75"
-            }
-        }
-    }
+    ${look.terminal.zellij "tlonix" look.terminal.palettes.night}${look.terminal.zellij "tlonix-day" look.terminal.palettes.day}}
+  '';
+
+  # The other terminals: the colours that come with Tlonix, then the ones
+  # tlonix-colours wrote. (Each reads this only where a person has no file.)
+  alacrittyDefaultConf = ''
+    # Tlonix default for Alacritty (/etc/alacritty/alacritty.toml).
+    # Create ~/.config/alacritty/alacritty.toml and it is read instead.
+    [general]
+    import = [
+      "${look.colours}/default/alacritty.toml",
+      "~/.local/state/tlonix/terminal/alacritty.toml",
+    ]
+  '';
+  weztermDefaultConf = ''
+    -- Tlonix default for WezTerm (/etc/xdg/wezterm/wezterm.lua).
+    -- Create ~/.config/wezterm/wezterm.lua and it is read instead.
+    local wezterm = require 'wezterm'
+    local config = wezterm.config_builder()
+    local ours = wezterm.home_dir .. '/.local/state/tlonix/terminal/wezterm.lua'
+    wezterm.add_to_config_reload_watch_list(ours)
+    local there, colours = pcall(dofile, ours)
+    if not there then colours = dofile '${look.colours}/default/wezterm.lua' end
+    config.colors = colours
+    config.window_frame = { active_titlebar_bg = colours.background, inactive_titlebar_bg = colours.background }
+    return config
+  '';
+  # Konsole, which Dolphin and Kate also have inside them.
+  konsoleDefaults = pkgs.runCommand "tlonix-konsole" { } ''
+    install -Dm644 ${look.colours}/default/Tlonix.colorscheme -t $out/share/konsole
+    install -Dm644 ${pkgs.writeText "Tlonix.profile" ''
+      [Appearance]
+      ColorScheme=Tlonix
+
+      [General]
+      Name=Tlonix
+      Parent=FALLBACK/
+    ''} $out/share/konsole/Tlonix.profile
   '';
 
   # Time zones that name no city, so no place can be taken from them.
@@ -614,6 +539,8 @@ in
     ./builders.nix
     # Containers, the graphics card, a local model on it, boards.
     ./machine.nix
+    # What an app needs besides its package: app-needs.nix.
+    ./apps.nix
   ];
 
   options.tlonix = {
@@ -647,6 +574,23 @@ in
         moon-gold defaults under /etc (override in ~/.config). Switch to
         "ghostty", "alacritty", "wezterm", or "konsole" in one line or by
         asking Virgil.
+      '';
+    };
+
+    terminalColours = lib.mkOption {
+      type = lib.types.enum [
+        "dark"
+        "desktop"
+      ];
+      default = "dark";
+      example = "desktop";
+      description = ''
+        "dark": terminals are always dark. "desktop": they are light while
+        the desktop is light, and dark while it is dark, also in windows that
+        are open (Konsole: in the next one). The accent is the desktop's
+        either way. This is what a person has who chose nothing; each one
+        chooses with `tlonix shell colours desktop` or `dark`. A terminal's
+        settings file of your own stays in charge and is never written to.
       '';
     };
 
@@ -1037,7 +981,7 @@ in
             desktop
             ;
           keys = keysPackage;
-          inherit tiles screenshots;
+          inherit tiles screenshots cli;
         };
 
         # The system is one description in text, built with flakes.
@@ -1075,7 +1019,54 @@ in
         environment.etc."tlonix/cli.conf".text = ''
           flake=${config.tlonix.updates.flake}
           configuration=${config.tlonix.updates.configuration}
-        '';
+        ''
+        # What `tlonix web` opens a website with, where no browser can do it.
+        + lib.optionalString cfg.guide.enable "web_window=${lib.getExe guide.shell}\n";
+
+        # A computer its owner linked to their account says once an hour how it
+        # is (`tlonix account`). Until then the file is not there and nothing is
+        # started. By the clock, because an hour counted from the last start
+        # would never begin where the file was missing the first time.
+        systemd.user.services.tlonix-account-report = {
+          description = "Tell your tlonix.com account how this computer is";
+          unitConfig.ConditionPathExists = "%S/tlonix/account.json";
+          path = [ pkgs.systemd ];
+          serviceConfig = {
+            Type = "oneshot";
+            ExecStart = "${lib.getExe cli} account report --hourly";
+          };
+        };
+        # With `tlonix account steer on`, and never before: it asks the website
+        # whether the owner wants something. Nothing connects to this computer.
+        systemd.user.services.tlonix-account-listen = {
+          description = "What your page on tlonix.com may ask of this computer";
+          unitConfig.ConditionPathExists = "%S/tlonix/steer";
+          wantedBy = [ "graphical-session.target" ];
+          partOf = [ "graphical-session.target" ];
+          after = [ "graphical-session.target" ];
+          path = [
+            pkgs.systemd
+            pkgs.wireplumber
+            pkgs.libcanberra-gtk3
+            "/run/current-system/sw"
+          ];
+          serviceConfig = {
+            ExecStart = "${lib.getExe cli} account listen";
+            Restart = "on-failure";
+            RestartSec = 30;
+          };
+        };
+        systemd.user.timers.tlonix-account-report = {
+          description = "Tell your tlonix.com account how this computer is, every hour";
+          wantedBy = [ "graphical-session.target" ];
+          partOf = [ "graphical-session.target" ];
+          after = [ "graphical-session.target" ];
+          unitConfig.DefaultDependencies = false; # (why: tlonix-look's timer)
+          timerConfig = {
+            OnCalendar = "hourly";
+            RandomizedDelaySec = "10min";
+          };
+        };
 
         # The same page for a person, for `tlonix agents add` and `tlonix mcp`.
         environment.etc."tlonix/AGENTS.md".source = "${aboutForAgents}/AGENTS.md";
@@ -1130,6 +1121,8 @@ in
         # Linux Vendor Firmware Service once a day). Tlonix leaves both off
         # until the configuration says otherwise, in one line each:
         #   services.fwupd.enable = true;      services.geoclue2.enable = true;
+        # (tlonix.firmware.enable, in machine.nix, is the updater without its
+        # daily look.)
         # (900: stronger than Plasma's default, weaker than your own line.)
         services.geoclue2.enable = lib.mkOverride 900 false;
         services.fwupd.enable = lib.mkOverride 900 false;
@@ -1163,6 +1156,7 @@ in
           look
           desktop
           terminalDesktopItem
+          konsoleDefaults
           music
           musicDesktopItem
           plainNames
@@ -1186,6 +1180,9 @@ in
 
         # Tlonix's desktop, as defaults (see tlonix.desktop.settings).
         tlonix.desktop.settings = {
+          # Light or dark in a terminal; a person's own is in ~/.config/tlonixrc.
+          tlonixrc.Terminal.Colours = lib.mkDefault cfg.terminalColours;
+          konsolerc."Desktop Entry".DefaultProfile = lib.mkDefault "Tlonix.profile";
           # The Global Theme: the panel a new person gets, the icons, and the splash.
           kdeglobals.KDE.LookAndFeelPackage = lib.mkDefault desktop.lookAndFeelId;
           kdeglobals.Icons.Theme = lib.mkDefault desktop.iconTheme;
@@ -1207,6 +1204,18 @@ in
           # buttons everybody looks for. Nothing on the left.
           kwinrc."org.kde.kdecoration2".ButtonsOnLeft = lib.mkDefault "";
           kwinrc."org.kde.kdecoration2".ButtonsOnRight = lib.mkDefault "IAX";
+          # Virgil's window is dark by day too, so its title bar is as well.
+          # (2: always. A person's own window rules, once there are any, are
+          # shown and kept in System Settings beside this one.)
+          kwinrulesrc.General.count = lib.mkIf cfg.guide.enable (lib.mkDefault 1);
+          kwinrulesrc.General.rules = lib.mkIf cfg.guide.enable (lib.mkDefault "tlonix-virgil");
+          kwinrulesrc.tlonix-virgil = lib.mkIf cfg.guide.enable {
+            Description = lib.mkDefault "Virgil: a dark title bar";
+            wmclass = lib.mkDefault "tlonix-guide";
+            wmclassmatch = lib.mkDefault 1;
+            decocolor = lib.mkDefault "TlonixNight";
+            decocolorrule = lib.mkDefault 2;
+          };
           # A screen plugged in later gets the sky and a bar at once (pkgs/look/screens).
           kwinrc.Plugins."com.tlonix.screensEnabled" = lib.mkDefault true;
           # Plasma takes its locked screen from its shell, so the shell is
@@ -1348,6 +1357,12 @@ in
           // lib.optionalAttrs (cfg.terminal == "kitty-zellij" || cfg.terminal == "ghostty") {
             # (Zellij looks in ~/.config/zellij, then here, and not in /etc/xdg.)
             "zellij/config.kdl".text = zellijDefaultConf;
+          }
+          // lib.optionalAttrs (cfg.terminal == "alacritty") {
+            "alacritty/alacritty.toml".text = alacrittyDefaultConf;
+          }
+          // lib.optionalAttrs (cfg.terminal == "wezterm") {
+            "xdg/wezterm/wezterm.lua".text = weztermDefaultConf;
           };
 
         # The faces the locked screen, the login and Virgil are set in.
@@ -1424,7 +1439,63 @@ in
             OnCalendar = "*:0/10";
           };
         };
+
+        # The terminals in the desktop's colours: at login, and whenever those
+        # change, whoever changed them (the sun, Virgil, System Settings).
+        # Nothing runs in between: systemd looks at the two files.
+        systemd.user.services.tlonix-colours = {
+          description = "The terminals in the desktop's colours";
+          wantedBy = [ "graphical-session.target" ];
+          after = [ "graphical-session.target" ]; # the login does not wait for it
+          # A slider in System Settings writes many times in a second.
+          startLimitIntervalSec = 0;
+          serviceConfig = {
+            Type = "oneshot";
+            ExecStart = lib.getExe' look "tlonix-colours";
+          };
+        };
+        systemd.user.paths.tlonix-colours = {
+          description = "Look for a change of the desktop's colours";
+          wantedBy = [ "graphical-session.target" ];
+          partOf = [ "graphical-session.target" ];
+          pathConfig.PathChanged = [
+            "%E/kdeglobals"
+            "%E/tlonixrc"
+          ];
+        };
       })
+
+      # ── a person's files, on a drive of theirs ──────────────────────────
+      # Nothing of it starts before `tlonix backup setup` has written its file.
+      # Then it looks for the drive every quarter of an hour, and backs up once
+      # a day when it is there.
+      {
+        systemd.user.timers.tlonix-backup = {
+          description = "Look for the drive with your backup";
+          wantedBy = [ "graphical-session.target" ];
+          partOf = [ "graphical-session.target" ];
+          after = [ "graphical-session.target" ];
+          # Not part of timers.target, like the look's: or logging out goes in a circle.
+          unitConfig = {
+            DefaultDependencies = false;
+            ConditionPathExists = "%E/tlonix/backup.json";
+          };
+          timerConfig = {
+            OnActiveSec = "3min";
+            OnCalendar = "*:0/15";
+          };
+        };
+        systemd.user.services.tlonix-backup = {
+          description = "Your files, encrypted, onto your drive";
+          unitConfig.ConditionPathExists = "%E/tlonix/backup.json";
+          serviceConfig = {
+            Type = "oneshot";
+            ExecStart = "${cli}/bin/tlonix backup --by-itself";
+            Nice = 10;
+            IOSchedulingClass = "idle";
+          };
+        };
+      }
 
       # ── a light machine ─────────────────────────────────────────────────
       (lib.mkIf cfg.light.enable {

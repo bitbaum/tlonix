@@ -1,0 +1,47 @@
+{
+  "id": "desk-in-place",
+  "at": "2026-12-24T02:00:00Z",
+  "works": true,
+  "words": {
+    "en": {
+      "title": "Like a Mac, like Windows, and back, in about a second",
+      "body": [
+        "<p>Virgil can lay the desktop out for hands that know a Mac or Windows. Until today that change was bad. It took the whole bar away and built a new one, which took seven to seventeen seconds with no bar on the screen, and longer each time: we measured 104 seconds on the sixth change. Coming back to Tlonix did not give back the Tlonix you started with.</p>",
+        "<p>Now the bar you have is moved, not rebuilt. The menu, the music sign, the status corner and the clock stay the ones they were and only change places. A change takes about a second. The programs you pinned stay pinned, and what you added to the bar yourself stays on it.</p>",
+        "<p>There is one description of the three shapes now, and the first login is made from the same one, so Tlonix on the way back is exactly Tlonix. A test goes round all three twice on two screens, and another does it through Virgil on a real desktop, with Undo.</p>"
+      ]
+    },
+    "de": {
+      "title": "Wie ein Mac, wie Windows, und zurück, in etwa einer Sekunde",
+      "body": [
+        "<p>Virgil kann den Desktop für Hände einrichten, die einen Mac oder Windows kennen. Bis heute war dieser Wechsel schlecht. Er nahm die ganze Leiste weg und baute eine neue; das dauerte sieben bis siebzehn Sekunden ohne Leiste auf dem Bildschirm, und jedes Mal länger: Beim sechsten Wechsel haben wir 104 Sekunden gemessen. Zurück zu Tlonix kam nicht das Tlonix, mit dem du angefangen hast.</p>",
+        "<p>Jetzt wird die Leiste, die du hast, verschoben und nicht neu gebaut. Das Menü, das Musikzeichen, die Statusecke und die Uhr bleiben dieselben und wechseln nur den Platz. Ein Wechsel dauert etwa eine Sekunde. Angeheftete Programme bleiben angeheftet, und was du selbst auf die Leiste gelegt hast, bleibt dort.</p>",
+        "<p>Es gibt jetzt eine einzige Beschreibung der drei Formen, und die erste Anmeldung entsteht aus derselben; Tlonix auf dem Rückweg ist also genau Tlonix. Ein Test geht auf zwei Bildschirmen zweimal durch alle drei, ein weiterer macht es über Virgil auf einem echten Desktop, mit Rückgängig.</p>"
+      ]
+    },
+    "es": {
+      "title": "Como un Mac, como Windows, y de vuelta, en un segundo más o menos",
+      "body": [
+        "<p>Virgil puede disponer el escritorio para manos que conocen un Mac o Windows. Hasta hoy ese cambio era malo. Quitaba toda la barra y construía una nueva, lo que tardaba de siete a diecisiete segundos sin barra en la pantalla, y más cada vez: medimos 104 segundos en el sexto cambio. Volver a Tlonix no devolvía el Tlonix con el que empezaste.</p>",
+        "<p>Ahora la barra que tienes se mueve, no se reconstruye. El menú, la señal de la música, la esquina de estado y el reloj siguen siendo los mismos y solo cambian de sitio. Un cambio tarda un segundo más o menos. Los programas que anclaste siguen anclados, y lo que tú añadiste a la barra sigue en ella.</p>",
+        "<p>Ahora hay una sola descripción de las tres formas, y el primer inicio de sesión se hace con la misma, así que Tlonix a la vuelta es exactamente Tlonix. Una prueba recorre las tres dos veces en dos pantallas, y otra lo hace a través de Virgil en un escritorio real, con Deshacer.</p>"
+      ]
+    },
+    "fr": {
+      "title": "Comme un Mac, comme Windows, et retour, en une seconde environ",
+      "body": [
+        "<p>Virgil peut disposer le bureau pour des mains qui connaissent un Mac ou Windows. Jusqu’à aujourd’hui, ce changement était mauvais. Il enlevait toute la barre et en construisait une nouvelle, ce qui prenait de sept à dix-sept secondes sans barre à l’écran, et plus à chaque fois : nous avons mesuré 104 secondes au sixième changement. Revenir à Tlonix ne rendait pas le Tlonix du début.</p>",
+        "<p>Maintenant, la barre que vous avez est déplacée, pas reconstruite. Le menu, le signe de la musique, le coin d’état et l’horloge restent les mêmes et changent seulement de place. Un changement prend une seconde environ. Les programmes épinglés restent épinglés, et ce que vous avez ajouté vous-même à la barre y reste.</p>",
+        "<p>Il y a maintenant une seule description des trois formes, et la première connexion est faite à partir de la même : Tlonix au retour est donc exactement Tlonix. Un test fait deux fois le tour des trois sur deux écrans, et un autre le fait par Virgil sur un vrai bureau, avec Annuler.</p>"
+      ]
+    },
+    "pt-BR": {
+      "title": "Como um Mac, como o Windows, e de volta, em cerca de um segundo",
+      "body": [
+        "<p>Virgil pode dispor a área de trabalho para mãos que conhecem um Mac ou o Windows. Até hoje essa mudança era ruim. Ela tirava a barra inteira e construía uma nova, o que levava de sete a dezessete segundos sem barra na tela, e mais a cada vez: medimos 104 segundos na sexta mudança. Voltar para Tlonix não devolvia o Tlonix do começo.</p>",
+        "<p>Agora a barra que você tem é movida, não reconstruída. O menu, o sinal da música, o canto de status e o relógio continuam os mesmos e só mudam de lugar. Uma mudança leva cerca de um segundo. Os programas que você fixou continuam fixados, e o que você mesmo pôs na barra continua nela.</p>",
+        "<p>Agora há uma única descrição das três formas, e o primeiro login é feito a partir da mesma; Tlonix na volta é exatamente Tlonix. Um teste dá duas voltas pelas três em duas telas, e outro faz isso pelo Virgil numa área de trabalho real, com Desfazer.</p>"
+      ]
+    }
+  }
+}

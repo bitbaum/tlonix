@@ -84,17 +84,20 @@ Accounts and profiles, on [`@bitbaum/accountkit`](https://github.com/bitbaum/kit
 password: a person signs in with a passkey, with a link sent by email (the
 first link makes the account), or with OrangeCat where that is switched on.
 
-| Address                | What it is                                                                                                                                      |
-| ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| `/sign-in`             | accountkit's sign-in, passkey first (`?next=/a/page` comes back there)                                                                          |
-| `/me`                  | the profile (name, the letter on the avatar, languages), "My library", and the account: passkeys, two-step codes, sign-out, deleting everything |
-| `/manage`              | the back office, for the people who run Tlonix; 404 for everybody else (below)                                                                  |
-| `/account/menu`        | the header's account control, made to be framed by the site                                                                                     |
-| `/account/loader.js`   | the one script the site includes: it mounts that control and the Library's save stars                                                           |
-| `/api/account/summary` | who is signed in, for the header (`{signedIn, user?, links}`)                                                                                   |
-| `/api/account/profile` | `POST {name, avatarInitial, languages}`                                                                                                         |
-| `/api/library/saved`   | `GET` the saved works, `POST {workId, saved}`                                                                                                   |
-| `/api/auth/*`          | accountkit's own routes                                                                                                                         |
+| Address                  | What it is                                                                                                                                      |
+| ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/sign-in`               | accountkit's sign-in, passkey first (`?next=/a/page` comes back there)                                                                          |
+| `/me`                    | the profile (name, the letter on the avatar, languages), "My library", and the account: passkeys, two-step codes, sign-out, deleting everything |
+| `/link`                  | where a person types the code a Tlonix computer shows                                                                                           |
+| `/manage`                | the back office, for the people who run Tlonix; 404 for everybody else (below)                                                                  |
+| `/account/menu`          | the header's account control, made to be framed by the site                                                                                     |
+| `/account/loader.js`     | the one script the site includes: it mounts that control and the Library's save stars                                                           |
+| `/api/account/summary`   | who is signed in, for the header (`{signedIn, user?, links}`)                                                                                   |
+| `/api/account/profile`   | `POST {name, avatarInitial, languages}`                                                                                                         |
+| `/api/library/saved`     | `GET` the saved works, `POST {workId, saved}`                                                                                                   |
+| `/api/account/computers` | `GET` the linked computers, `POST` to link, rename or remove one                                                                                |
+| `/api/computers/*`       | for a linked computer, with its key: `report`, `setup`, `self`; and `link`, to get one                                                          |
+| `/api/auth/*`            | accountkit's own routes                                                                                                                         |
 
 **It is off until the owner switches it on, and it fails closed.**
 `TLONIX_PORTAL=on` in the box environment is the switch. Even then it opens
@@ -169,15 +172,25 @@ Only what a person gives, and all of it is deleted with the account (every
 table hangs off `users.id` with `ON DELETE CASCADE`): the account itself
 (an email address, the display name, sign-in methods, passkeys' public keys,
 sessions with no IP address and no user agent), `profiles` (the avatar
-letter, the languages) and `library_saved` (work id, when). There are no
+letter, the languages), `library_saved` (work id, when), `computers` (a name,
+what the computer last said, a hash of its key) and `computer_links` (a code
+being answered, as a hash, for ten minutes). There are no
 analytics and no tracking. A signed-out visitor is sent no cookie; a signed-in
 one carries one session cookie.
 
-`machine_backups` is a seam for later and nothing uses it yet. It is meant for
-reincarnation: a machine encrypts its own configuration with a key that
-never leaves the person's devices, and the server keeps ciphertext it cannot
-read, with its size and date. The table fixes that shape now so the promise
-is part of the schema.
+`machine_backups` holds a person's setups, the five newest. The computer
+encrypts each one with a phrase that never leaves it (`tlonix setup save`), and
+the server keeps ciphertext it cannot read, with its size and date.
+
+### Linked computers
+
+`tlonix account link` shows a code; its owner types it on `/link`, signed in,
+and the computer collects a key of its own. Only hashes of the code and the key
+are stored. The key can say how the computer is, and keep and fetch encrypted
+setups; it opens nothing else. A code has 32^8 forms, lasts ten minutes, and one
+person may try ten in that time. What a report may hold is in `lib/computers.ts`
+and is refused whole if anything else is in it; the computer's half is
+`distro/pkgs/agents/tlonix_agents/account.py`, and a test keeps the two the same.
 
 ## How the guide answers
 
