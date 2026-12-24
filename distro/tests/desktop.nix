@@ -439,7 +439,8 @@
           machine.succeed("${asAlice "grep wallpaperplugin ~/.config/plasma-com.tlonix.shell-appletsrc | grep com.tlonix.sky"}")
           machine.succeed("${asAlice "journalctl --user -b | grep -F \\\"Tlonix Sky: the shader is running\\\""}")
           machine.succeed("${asAlice "systemctl --user list-timers tlonix-look.timer | grep tlonix-look.service"}")
-          machine.succeed("${asAlice "journalctl --user -b -u tlonix-look.service | grep -E \\\"Tlonix(Day|Night)\\\""}")
+          # It changes the colours first and writes its line when it is done.
+          machine.wait_until_succeeds("${asAlice "journalctl --user -b -u tlonix-look.service | grep -E \\\"Tlonix(Day|Night)\\\""}", timeout=60)
           machine.succeed("${asAlice "kreadconfig6 --file kdeglobals --group General --key ColorScheme | grep -E \\\"^Tlonix(Day|Night)\\\""}")
           machine.succeed("${asAlice "nix config show trusted-users | grep -x root"}")
           machine.fail("${asAlice "systemctl list-unit-files | grep -E \\\"geoclue|fwupd\\\""}")
