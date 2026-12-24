@@ -14,6 +14,8 @@
   jq,
   git,
   findutils,
+  callPackage,
+  agents ? callPackage ../agents { },
 }:
 
 writeShellApplication {
@@ -26,11 +28,12 @@ writeShellApplication {
     jq
     git
     findutils
+    agents
   ];
   # shellcheck runs on the script as part of the build.
   text = builtins.readFile ./tlonix.sh;
   meta = {
-    description = "tlonix: one command for a Tlonix machine (status, update, rollback, generations, world, virgil, doctor)";
+    description = "tlonix: one command for a Tlonix machine (status, update, rollback, generations, world, virgil, ask, doctor)";
     homepage = "https://github.com/bitbaum/tlonix";
     license = lib.licenses.mit;
     platforms = lib.platforms.linux;

@@ -138,6 +138,29 @@ expect "status: a system waiting for the next start" 0 "Next start:" -- "$tlonix
 ln -sfn system-7-link "$work/profiles/system"
 expect "generations" 0 "(current)" -- "$tlonix" generations
 
+# The same for programs: one JSON object, and what a person reads is in it.
+json() { # json <description> <test, of the answer d> <command...>
+  local desc=$1 test=$2 out
+  shift 2
+  out=$("$@" </dev/null 2>/dev/null)
+  if holds "$test" <<<"$out"; then pass "$desc"; else
+    fail "$desc"
+    sed 's/^/      | /' <<<"$out"
+  fi
+}
+holds() { python3 -c 'import json,sys; d=json.load(sys.stdin); sys.exit(not eval(sys.argv[1]))' "$1"; }
+json "status --json" "d['tlonix'] is True and d['nixos'] == '26.11.20261201.abcdef' and d['flake']['folder'] == '$work/flake'" "$tlonix" status --json
+json "generations --json" "isinstance(d, dict)" "$tlonix" generations --json
+json "world list --json" "'babel' in json.dumps(d)" "$tlonix" world list --json
+json "doctor --json" "d['failed'] == 0" "$tlonix" doctor --json
+for command in ask explain agents mcp settings programs keys playing; do
+  expect "$command --help" 0 "Usage: tlonix $command" -- "$tlonix" $command --help
+done
+expect "settings, when Virgil is not running, says how to start him" 4 "tlonix-guide" -- env XDG_RUNTIME_DIR="$work/none" "$tlonix" settings
+rm -f "$work/log"
+expect "virgil listen" 0 "" -- "$tlonix" virgil listen
+if grep -qx "tlonix-guide listen" "$work/log" 2>/dev/null; then pass "virgil listen runs tlonix-guide listen"; else fail "virgil listen ran: $(cat "$work/log" 2>/dev/null)"; fi
+
 # ── update and rollback ask first ───────────────────────────────────────────
 rm -f "$work/log"
 expect "update without a terminal and without --yes refuses" 1 "Pass --yes" -- "$tlonix" update
@@ -226,6 +249,7 @@ expect "doctor: Tlonix" 0 "ok    this is Tlonix" -- "$tlonix" doctor
 expect "doctor: the flake" 0 "ok    the machine's flake: $work/flake#tlonix" -- "$tlonix" doctor
 expect "doctor: nix with flakes" 0 "flakes switched on" -- "$tlonix" doctor
 rm "$work/flake/flake.nix"
+json "doctor --json: a FAIL is in it too" "d['failed'] > 0" "$tlonix" doctor --json
 expect "doctor: no flake is a FAIL" 1 "FAIL  no flake.nix" -- "$tlonix" doctor
 
 # The module's cli.conf is the one the command reads.
