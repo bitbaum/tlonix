@@ -5,6 +5,7 @@ import { limits } from "@/lib/limits";
 import { portalOpen } from "@/lib/portal";
 import type { ComputerDeps } from "@/lib/routes/computers";
 import { visitorKey } from "@/lib/visitor";
+import { wait, wake } from "@/lib/wishes";
 
 /** The real dependencies of lib/routes/computers.ts: accountkit, Postgres, limitkit. */
 export function defaultComputerDeps(): ComputerDeps {
@@ -19,5 +20,7 @@ export function defaultComputerDeps(): ComputerDeps {
     visitor: visitorKey,
     origin: publicOrigin(),
     now: () => new Date(),
+    wait,
+    wake,
   };
 }

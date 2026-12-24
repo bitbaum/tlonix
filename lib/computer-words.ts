@@ -1,5 +1,6 @@
 import type { Computer } from "@/lib/computer-store";
 import type { UpdateState } from "@/lib/computers";
+import { LISTENING_MS, type WishKind } from "@/lib/wishes";
 
 /**
  * What the You screen says about a computer, in words. Made on the server
@@ -17,6 +18,10 @@ export interface ComputerLine {
   mood: UpdateState | "silent";
   /** "Heard from 2 hours ago." */
   heard: string;
+  /** What may be asked of it from here; empty until its owner allowed it there. */
+  allows: WishKind[];
+  /** It listens now, so a wish arrives at once. */
+  listening: boolean;
 }
 
 const STEPS: Array<[number, string]> = [
@@ -45,7 +50,11 @@ export function ago(iso: string, now: Date): string {
 const QUIET_DAYS = 30;
 
 export function computerLine(computer: Computer, now: Date): ComputerLine {
-  const { id, name, report, seenAt, linkedAt } = computer;
+  const { id, name, report, seenAt, linkedAt, allows, listeningAt } = computer;
+  const steer = {
+    allows,
+    listening: Boolean(listeningAt && now.getTime() - Date.parse(listeningAt) <= LISTENING_MS),
+  };
   if (!report || !seenAt) {
     return {
       id,
@@ -55,6 +64,7 @@ export function computerLine(computer: Computer, now: Date): ComputerLine {
         "It has not said anything yet. It does so within the hour while you are logged in there.",
       mood: "silent",
       heard: `Linked ${ago(linkedAt, now)}.`,
+      ...steer,
     };
   }
   const changed = report.updatedAt ? ` Its version was put in ${ago(report.updatedAt, now)}.` : "";
@@ -75,5 +85,6 @@ export function computerLine(computer: Computer, now: Date): ComputerLine {
     state: quiet ? "Not heard from in over a month; this is how it was then." : state,
     mood: quiet ? "silent" : report.update,
     heard: `Heard from ${ago(seenAt, now)}.`,
+    ...steer,
   };
 }

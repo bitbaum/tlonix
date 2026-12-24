@@ -16,6 +16,7 @@ import {
 import { forbidden, fromThisSite, json, readJson } from "@/lib/http";
 import { tooMany, type Limits } from "@/lib/limits";
 import { notFound } from "@/lib/portal";
+import { HOLD_MS, normaliseListening, normaliseWish } from "@/lib/wishes";
 
 /**
  * Linked computers.
@@ -33,6 +34,9 @@ import { notFound } from "@/lib/portal";
  *   GET    /api/computers/setup         -> {setups: [{id, scheme, ciphertext, createdAt}]}
  *   PUT    /api/computers/setup         {scheme, ciphertext}
  *   DELETE /api/computers/self          the computer unlinks itself
+ *   POST   /api/computers/listen        {allows, answers} -> {wishes: [{id, what, value}]}
+ *                                       held open until there is one, for 25 seconds at most;
+ *                                       only from a computer whose owner allowed it there
  *
  *   The owner, signed in, from this site's pages:
  *   GET    /api/account/computers       -> {computers, setups}
@@ -40,6 +44,8 @@ import { notFound } from "@/lib/portal";
  *                                       {action: "rename", id, name}
  *                                       {action: "remove", id}
  *                                       {action: "forget-setups"}
+ *                                       {action: "ask", id, what, value} -> {wish}
+ *                                       {action: "asked", wish} -> {answer}
  *
  * With the portal off each answers 404. Each takes what it depends on as an
  * argument, so its test needs no database. Nothing here logs a code, a key,
@@ -58,6 +64,8 @@ export interface ComputerDeps {
     | "linkApprove"
     | "computerReport"
     | "computerSetup"
+    | "computerListen"
+    | "computerWish"
     | "portalWrite"
   >;
   /** An opaque key for where a request comes from, for limits only (lib/visitor.ts). */
@@ -65,6 +73,9 @@ export interface ComputerDeps {
   /** The site's own address, where the owner types the code. */
   origin: string;
   now: () => Date;
+  /** Sleeps until the computer's owner asks something, or for `ms` (lib/wishes.ts). */
+  wait: (id: string, ms: number, signal?: AbortSignal) => Promise<void>;
+  wake: (id: string) => void;
 }
 
 const invalid = (what: string) => json({ error: what }, 400);
@@ -194,6 +205,34 @@ export async function handleSetupSave(request: Request, deps: ComputerDeps): Pro
   return json({ ok: true });
 }
 
+/**
+ * The computer listens. Its question stays open until there is a wish or the
+ * time is up, so a wish arrives within a second and nothing ever connects to
+ * the computer from outside.
+ */
+export async function handleListen(request: Request, deps: ComputerDeps): Promise<Response> {
+  const who = await computer(request, deps);
+  if (who.response) return who.response;
+  const limited = deps.limits.computerListen.check(`listen:${who.id}`);
+  if (!limited.allowed) return tooMany(limited);
+  const listening = normaliseListening(await readJson(request, 2048));
+  if (!listening) return invalid("invalid_listening");
+  try {
+    await deps.store.listen(who.id, listening, deps.now());
+    if (!listening.allows.length) return json({ wishes: [] });
+    const end = deps.now().getTime() + HOLD_MS;
+    for (;;) {
+      const wishes = await deps.store.takeWishes(who.id, deps.now());
+      const left = end - deps.now().getTime();
+      if (wishes.length || left <= 0 || request.signal.aborted) return json({ wishes });
+      await deps.wait(who.id, Math.min(left, 5_000), request.signal);
+      if (request.signal.aborted) return json({ wishes: [] });
+    }
+  } catch (error) {
+    return failed("listening", error);
+  }
+}
+
 /** `tlonix account unlink`: the computer gives its key back. */
 export async function handleSelfUnlink(request: Request, deps: ComputerDeps): Promise<Response> {
   const who = await computer(request, deps);
@@ -257,6 +296,23 @@ export async function handleMineChange(request: Request, deps: ComputerDeps): Pr
         if (typeof body.id !== "string") return invalid("invalid_request");
         const done = await deps.store.remove(person.id, body.id);
         return done ? json({ ok: true }) : json({ error: "unknown_computer" }, 404);
+      }
+      case "ask": {
+        const often = deps.limits.computerWish.check(`wish:${person.id}`);
+        if (!often.allowed) return tooMany(often);
+        const wish = normaliseWish(body.what, body.value);
+        if (typeof body.id !== "string" || !wish) return invalid("invalid_wish");
+        const id = newId();
+        const asked = await deps.store.askWish(person.id, body.id, { id, ...wish }, deps.now());
+        if (asked === "unknown") return json({ error: "unknown_computer" }, 404);
+        if (asked !== "asked") return json({ error: asked }, 409);
+        deps.wake(body.id);
+        return json({ ok: true, wish: id });
+      }
+      case "asked": {
+        if (typeof body.wish !== "string") return invalid("invalid_wish");
+        const answer = await deps.store.wishAnswer(person.id, body.wish);
+        return answer === "unknown" ? json({ error: "unknown_wish" }, 404) : json({ answer });
       }
       case "forget-setups":
         await deps.store.forgetSetups(person.id);

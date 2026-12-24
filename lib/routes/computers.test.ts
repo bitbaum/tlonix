@@ -15,8 +15,21 @@ import {
 } from "@/lib/computers";
 import { createLimits } from "@/lib/limits";
 import {
+  LISTENING_MS,
+  WISH_KINDS,
+  WISH_MS,
+  normaliseListening,
+  normaliseWish,
+  readAllows,
+  wait,
+  wake,
+  type Wish,
+  type WishAnswer,
+} from "@/lib/wishes";
+import {
   handleLinkClaim,
   handleLinkStart,
+  handleListen,
   handleMine,
   handleMineChange,
   handleReport,
@@ -37,12 +50,21 @@ interface Row extends Computer {
   tokenHash: string;
 }
 
+interface WishRow extends Wish {
+  computerId: string;
+  askedAt: Date;
+  taken: boolean;
+  answer: WishAnswer | null;
+}
+
 /** The store's rules, in memory: the same answers as lib/computer-store.ts gives from Postgres. */
 function memoryStore(): ComputerStore & {
   links: Map<string, Link>;
   rows: Row[];
   kept: Map<string, StoredSetup[]>;
+  wishes: WishRow[];
 } {
+  const wishes: WishRow[] = [];
   const links = new Map<string, Link>();
   const rows: Row[] = [];
   const kept = new Map<string, StoredSetup[]>();
@@ -50,6 +72,36 @@ function memoryStore(): ComputerStore & {
     links,
     rows,
     kept,
+    wishes,
+    async listen(id, { allows, answers }, now) {
+      const row = rows.find((r) => r.id === id);
+      if (row) Object.assign(row, { allows, listeningAt: now.toISOString() });
+      for (const a of answers) {
+        const wish = wishes.find((w) => w.id === a.id && w.computerId === id);
+        if (wish) wish.answer = a.answer;
+      }
+    },
+    async takeWishes(id, now) {
+      const mine = wishes.filter(
+        (w) => w.computerId === id && !w.taken && now.getTime() - w.askedAt.getTime() <= WISH_MS,
+      );
+      for (const w of mine) w.taken = true;
+      return mine.map(({ id, what, value }) => ({ id, what, value }));
+    },
+    async askWish(userId, id, wish, now) {
+      const row = rows.find((r) => r.userId === userId && r.id === id);
+      if (!row) return "unknown";
+      if (!row.allows.includes(wish.what)) return "not_allowed";
+      if (!row.listeningAt || now.getTime() - Date.parse(row.listeningAt) > LISTENING_MS)
+        return "away";
+      wishes.push({ ...wish, computerId: id, askedAt: now, taken: false, answer: null });
+      return "asked";
+    },
+    async wishAnswer(userId, wishId) {
+      const wish = wishes.find((w) => w.id === wishId);
+      const mine = wish && rows.some((r) => r.id === wish.computerId && r.userId === userId);
+      return mine ? wish.answer : "unknown";
+    },
     async startLink(codeHash, secretHash, expiresAt, now) {
       for (const [code, link] of links) if (link.expiresAt < now) links.delete(code);
       links.set(codeHash, { secretHash, userId: null, name: null, expiresAt });
@@ -83,6 +135,8 @@ function memoryStore(): ComputerStore & {
         linkedAt: now.toISOString(),
         seenAt: null,
         report: null,
+        allows: [],
+        listeningAt: null,
       });
       links.delete(code);
       return { state: "linked", id, name: link.name };
@@ -98,7 +152,15 @@ function memoryStore(): ComputerStore & {
     async list(userId) {
       return rows
         .filter((row) => row.userId === userId)
-        .map(({ id, name, linkedAt, seenAt, report }) => ({ id, name, linkedAt, seenAt, report }));
+        .map(({ id, name, linkedAt, seenAt, report, allows, listeningAt }) => ({
+          id,
+          name,
+          linkedAt,
+          seenAt,
+          report,
+          allows,
+          listeningAt,
+        }));
     },
     async rename(userId, id, name) {
       const row = rows.find((r) => r.userId === userId && r.id === id);
@@ -133,6 +195,11 @@ function setup(overrides: Partial<ComputerDeps> & { person?: { id: string } | nu
     visitor: () => "somewhere",
     origin: "https://tlonix.com",
     now: () => clock.now,
+    // (Nobody waits in a test: the time passes at once.)
+    wait: async (_id, ms) => {
+      clock.now = new Date(clock.now.getTime() + ms);
+    },
+    wake: () => {},
     ...overrides,
   };
   return { deps, store, clock };
@@ -332,6 +399,8 @@ describe("linking a computer", () => {
         linkedAt: "",
         seenAt: null,
         report: null,
+        allows: [],
+        listeningAt: null,
       });
     }
     const full = await handleMineChange(
@@ -435,6 +504,8 @@ describe("what a linked computer may do", () => {
       linkedAt: "",
       seenAt: null,
       report: null,
+      allows: [],
+      listeningAt: null,
     });
     const bob = await (
       await handleSetups(
@@ -536,5 +607,114 @@ describe("the rules for codes, names and reports", () => {
     expect(states).toEqual([...UPDATE_STATES]);
     const setups = readFileSync("distro/pkgs/agents/tlonix_agents/setups.py", "utf8");
     for (const scheme of SETUP_SCHEMES) expect(setups).toContain(`"scheme": "${scheme}"`);
+  });
+});
+
+describe("steering a computer", () => {
+  const listen = (key: string, body: unknown, deps: ComputerDeps) =>
+    handleListen(send("POST", "/api/computers/listen", body, withKey(key)), deps);
+  const asked = async (deps: ComputerDeps, body: Record<string, unknown>) => {
+    const answer = await handleMineChange(page({ action: "ask", ...body }), deps);
+    return { status: answer.status, ...(await answer.json()) };
+  };
+
+  it("asks nothing of a computer whose owner did not allow it there", async () => {
+    const { deps, store } = setup();
+    await linked(deps);
+    const id = store.rows[0]!.id;
+    expect(await asked(deps, { id, what: "lock" })).toMatchObject({
+      status: 409,
+      error: "not_allowed",
+    });
+    expect(store.wishes).toEqual([]);
+  });
+
+  it("hands a wish over once, and passes on what the computer says came of it", async () => {
+    const { deps, store } = setup();
+    const { key } = await linked(deps);
+    const id = store.rows[0]!.id;
+    const allows = ["music", "lock"];
+    expect(await (await listen(key, { allows }, deps)).json()).toEqual({ wishes: [] });
+    const { wish } = await asked(deps, { id, what: "music", value: "next" });
+    const answer = () => handleMineChange(page({ action: "asked", wish }), deps);
+    expect(await (await answer()).json()).toEqual({ answer: null });
+    expect(await (await listen(key, { allows }, deps)).json()).toEqual({
+      wishes: [{ id: wish, what: "music", value: "next" }],
+    });
+    const done = { allows, answers: [{ id: wish, answer: "done" }] };
+    expect(await (await listen(key, done, deps)).json()).toEqual({ wishes: [] });
+    expect(await (await answer()).json()).toEqual({ answer: "done" });
+    expect(await asked(deps, { id, what: "app", value: "blender" })).toMatchObject({
+      error: "not_allowed",
+    });
+  });
+
+  it("asks nothing of one that is not listening, and does nothing late", async () => {
+    const { deps, store, clock } = setup();
+    const { key } = await linked(deps);
+    const id = store.rows[0]!.id;
+    await listen(key, { allows: ["lock"] }, deps);
+    await asked(deps, { id, what: "lock" });
+    clock.now = new Date(clock.now.getTime() + LISTENING_MS + 1);
+    expect(await asked(deps, { id, what: "lock" })).toMatchObject({ status: 409, error: "away" });
+    expect(await (await listen(key, { allows: ["lock"] }, deps)).json()).toEqual({ wishes: [] });
+  });
+
+  it("is the owner's alone", async () => {
+    const mine = setup();
+    const { key } = await linked(mine.deps);
+    const id = mine.store.rows[0]!.id;
+    await listen(key, { allows: ["lock"] }, mine.deps);
+    const theirs = { ...mine.deps, session: async () => ({ id: "u_eve" }) };
+    expect(await asked(theirs, { id, what: "lock" })).toMatchObject({ status: 404 });
+    const { wish } = await asked(mine.deps, { id, what: "lock" });
+    expect((await handleMineChange(page({ action: "asked", wish }), theirs)).status).toBe(404);
+    const elsewhere = send(
+      "POST",
+      "/api/account/computers",
+      { action: "ask", id, what: "lock" },
+      { "sec-fetch-site": "cross-site" },
+    );
+    expect((await handleMineChange(elsewhere, mine.deps)).status).toBe(403);
+    const wrong = await listen("tlx_" + "x".repeat(43), { allows: ["lock"] }, mine.deps);
+    expect(wrong.status).toBe(401);
+  });
+
+  it("knows six things and no seventh", () => {
+    expect(normaliseWish("app", "blender")).toEqual({ what: "app", value: "blender" });
+    for (const [what, value] of [
+      ["run", "id"],
+      ["app", "a; id"],
+      ["app", "--option"],
+      ["world", "../x"],
+      ["volume", "101"],
+      ["lock", "now"],
+      ["toString", ""],
+      ["app", ["blender"]],
+    ])
+      expect(normaliseWish(what, value), String(what)).toBeNull();
+    expect(normaliseListening({ allows: ["lock"], more: 1 })).toBeNull();
+    expect(normaliseListening({ allows: ["run"] })).toBeNull();
+    expect(readAllows(["lock", "run"])).toEqual(["lock"]);
+  });
+
+  it("has the same list as the computer, which decides", () => {
+    const there = readFileSync("distro/pkgs/agents/tlonix_agents/remote.py", "utf8");
+    const list = there.slice(there.indexOf("MAY = {"));
+    expect([...list.matchAll(/^    "(\w+)": \(r"/gm)].map((m) => m[1]).sort()).toEqual(
+      [...WISH_KINDS].sort(),
+    );
+  });
+
+  it("wakes a computer that waits, and forgets it when it went", async () => {
+    const start = Date.now();
+    const waiting = wait("c1", 5_000);
+    wake("c1");
+    await waiting;
+    const gone = new AbortController();
+    const left = wait("c1", 5_000, gone.signal);
+    gone.abort();
+    await left;
+    expect(Date.now() - start).toBeLessThan(1_000);
   });
 });

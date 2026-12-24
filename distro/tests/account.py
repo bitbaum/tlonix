@@ -74,6 +74,7 @@ class Site(http.server.ThreadingHTTPServer):
 
     def __init__(self):
         self.asked, self.setups, self.patience = [], [], 2
+        self.wishes, self.answers = [], []
         self.known, self.gone, self.moves, self.odd = False, False, False, False
         super().__init__(("127.0.0.1", 0), Page)
         threading.Thread(target=self.serve_forever, daemon=True).start()
@@ -115,6 +116,12 @@ class Page(http.server.BaseHTTPRequestHandler):
             return self.answer({"message": "log in"}, 401)
         if not s.known or self.headers.get("authorization") != f"Bearer {KEY}":
             return self.answer({"error": "not_linked"}, 401)
+        if what == "POST /api/computers/listen":
+            s.answers += body["answers"]
+            wishes, s.wishes = s.wishes, []
+            if not wishes and s.answers:  # (all were answered: the test is over)
+                s.known = False
+            return self.answer({"wishes": wishes})
         if what == "GET /api/computers/setup":
             return self.answer({"setups": s.setups})
         if what == "PUT /api/computers/setup":
@@ -369,6 +376,102 @@ class Account(Case):
         self.assertEqual(r.returncode, 1)
         self.assertIn("tlonix.com/me", r.stdout)
         self.assertFalse(os.path.exists(self.kept_at))
+
+
+class Steer(Case):
+    """What the page on tlonix.com may ask of this computer, and what it may not."""
+
+    def setUp(self):
+        super().setUp()
+        for name in ("busctl", "wpctl", "systemctl", "tlonix-sky", "canberra-gtk-play"):
+            with open(f"{self.bin}/{name}", "w") as f:
+                f.write(f"""#!/bin/sh
+echo "{name} $*" >>"$HOME/ran"
+case "$*" in
+  *" list") echo '[{{"name": "org.mpris.MediaPlayer2.one"}}, {{"name": "org.mpris.MediaPlayer2.two"}}]' ;;
+  *two*PlaybackStatus) echo '{{"type": "s", "data": "Playing"}}' ;;
+  *PlaybackStatus) echo '{{"type": "s", "data": "Paused"}}' ;;
+esac
+""")
+            os.chmod(f"{self.bin}/{name}", 0o755)
+        self.marker = f"{self.home}/.local/state/tlonix/steer"
+
+    def ran(self):
+        try:
+            with open(f"{self.home}/ran") as f:
+                return f.read()
+        except FileNotFoundError:
+            return ""
+
+    def on(self):
+        self.link()
+        code, said = self.talk(["account", "steer", "on"], (r"\[y/N\] ", "y"))
+        self.assertEqual(code, 0, said)
+        return said
+
+    def asked_for(self, *wishes):
+        """The website hands these over; what the computer said came of them."""
+        self.site.wishes = [{"id": str(i), "what": w, "value": v} for i, (w, v) in enumerate(wishes)]
+        r = self.tlonix("account", "listen")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        return [a["answer"] for a in self.site.answers]
+
+    def test_without_a_yes_it_never_listens(self):
+        self.assertEqual(self.tlonix("account", "listen").returncode, 0)
+        self.link()
+        self.site.wishes = [{"id": "1", "what": "lock", "value": ""}]
+        self.assertEqual(self.tlonix("account", "listen").returncode, 0)
+        self.assertEqual(self.site.got("POST /api/computers/listen"), [])
+        self.assertFalse(os.path.exists(self.marker))
+        code, _ = self.talk(["account", "steer", "on"], (r"\[y/N\] ", "n"))
+        self.assertEqual(code, 1)
+        self.assertEqual(self.tlonix("account", "steer", "on").returncode, 1)  # no terminal, no yes
+        self.assertFalse(os.path.exists(self.marker))
+        self.assertNotIn("ScreenSaver", self.ran())
+
+    def test_on_says_what_it_allows(self):
+        said = self.on()
+        for words in ("put an app forward", "lock the screen (never unlock it)", "no command, no file"):
+            self.assertIn(words, said)
+        self.assertTrue(os.path.exists(self.marker))
+        self.assertIn("systemctl --user restart tlonix-account-listen.service", self.ran())
+
+    def test_what_is_asked_is_done_and_shown(self):
+        self.on()
+        self.assertEqual(self.asked_for(("music", "next"), ("volume", "25"), ("world", "next"), ("lock", ""), ("find", "")), ["done"] * 5)
+        ran = self.ran()
+        self.assertIn("org.mpris.MediaPlayer2.two /org/mpris/MediaPlayer2 org.mpris.MediaPlayer2.Player Next", ran)
+        self.assertIn("wpctl set-volume @DEFAULT_AUDIO_SINK@ 0.25", ran)
+        self.assertIn("tlonix-sky world next", ran)
+        self.assertIn("org.freedesktop.ScreenSaver Lock", ran)
+        self.assertEqual(ran.count("From your page on tlonix.com"), 5)
+
+    def test_an_app_is_only_put_forward(self):
+        self.on()
+        v = self.start()
+        self.assertEqual(self.asked_for(("app", "blender"), ("app", "nosuch")), ["asking", "failed"])
+        self.assertEqual(v.got("/mcp/call")[0], {"name": "propose_system_change", "args": {"kind": "install", "value": "blender"}})
+        self.assertFalse({p for p, _ in v.asked} & {"/api/keep", "/api/approve"})
+
+    def test_nothing_else_whatever_the_website_says(self):
+        self.on()
+        before = self.ran()
+        bad = (("run", "id"), ("app", "a; id"), ("app", "--option"), ("world", "../x"), ("volume", "101"))
+        self.assertEqual(self.asked_for(*bad), ["refused"] * 5)
+        self.assertEqual(self.ran(), before)
+
+    def test_off_is_off(self):
+        self.on()
+        self.assertEqual(self.tlonix("account", "steer", "off").returncode, 0)
+        self.assertFalse(os.path.exists(self.marker))
+        self.assertEqual(self.site.got("POST /api/computers/listen"), [{"allows": [], "answers": []}])
+        self.assertEqual(self.asked_for(("lock", "")), [])
+        self.assertNotIn("ScreenSaver", self.ran())
+
+    def test_unlinking_ends_it(self):
+        self.on()
+        self.tlonix("account", "unlink")
+        self.assertFalse(os.path.exists(self.marker))
 
 
 class Setup(Case):

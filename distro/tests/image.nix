@@ -445,6 +445,7 @@ in
               "for (const w of workspace.stackingOrder) if (w.normalWindow && /calamares|installer/i.test(w.resourceClass + w.caption)) {\n"
               "  const g = w.frameGeometry, s = workspace.virtualScreenSize;\n"
               "  console.info('INSTALLER ' + [g.x, g.y, g.width, g.height, s.width, s.height].map(Math.round).join(' '));\n"
+              "  console.info('INSTALLERBAR ' + w.colorScheme);\n"
               "}\nJS\nchmod 644 /tmp/window.js"
           )
           number = stick.succeed(as_user("nixos", "busctl --user call org.kde.KWin /Scripting org.kde.kwin.Scripting loadScript ss /tmp/window.js installer-window")).split()[-1]
@@ -452,6 +453,8 @@ in
           time.sleep(2)
           found = stick.succeed("journalctl -b --no-pager -o cat | grep -o 'INSTALLER [0-9 -]*' | tail -1").split()[1:]
           x, y, w, h, width, height = map(int, found)
+          bar = stick.succeed("journalctl -b --no-pager -o cat | grep -o 'INSTALLERBAR .*' | tail -1")
+          assert "TlonixNight" in bar, f"the installer's title bar is dark: {bar}"
           assert x >= 0 and y >= 0 and x + w <= width and y + h <= height, found
           show(usual)
 

@@ -143,3 +143,38 @@ describe("linked computers in Postgres", () => {
     expect(await rows("computer_links")).toBe(1);
   });
 });
+
+describe("wishes in Postgres", () => {
+  const at = (seconds: number) => new Date(NOW.getTime() + seconds * 1000);
+
+  it("are asked only of a listening computer, handed out once, and answered by it alone", async () => {
+    for (const n of ["1", "2"]) {
+      await person(`u${n}`);
+      await store.startLink(`code${n}`, `secret${n}`, SOON, NOW);
+      await store.approveLink(`code${n}`, `u${n}`, "Laptop", NOW);
+      await store.claimLink(`secret${n}`, `c${n}`, `key${n}`, NOW);
+    }
+    const lock = { id: "w1", what: "lock", value: "" } as const;
+    expect(await store.askWish("u1", "c1", lock, NOW)).toBe("not_allowed");
+    await store.listen("c1", { allows: ["lock"], answers: [] }, NOW);
+    expect(await store.askWish("u2", "c1", lock, NOW)).toBe("unknown");
+    expect(await store.askWish("u1", "c1", lock, at(100))).toBe("away");
+    expect(await store.askWish("u1", "c1", lock, at(1))).toBe("asked");
+    expect(await store.takeWishes("c2", at(2))).toEqual([]);
+    expect(await store.takeWishes("c1", at(2))).toEqual([lock]);
+    expect(await store.takeWishes("c1", at(3))).toEqual([]);
+    const done = { allows: ["lock" as const], answers: [{ id: "w1", answer: "done" as const }] };
+    await store.listen("c2", done, at(3));
+    expect(await store.wishAnswer("u1", "w1")).toBeNull();
+    await store.listen("c1", done, at(4));
+    expect(await store.wishAnswer("u1", "w1")).toBe("done");
+    expect(await store.wishAnswer("u2", "w1")).toBe("unknown");
+
+    // One nobody fetched in a minute is never handed out.
+    await store.askWish("u1", "c1", { ...lock, id: "w2" }, at(5));
+    expect(await store.takeWishes("c1", at(70))).toEqual([]);
+    // And with the computer everything asked of it goes.
+    await store.remove("u1", "c1");
+    expect(await rows("computer_wishes")).toBe(0);
+  });
+});

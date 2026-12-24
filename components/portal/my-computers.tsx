@@ -3,6 +3,7 @@
 import { useState } from "react";
 import type { ComputerLine } from "@/lib/computer-words";
 import { MAX_COMPUTER_NAME } from "@/lib/computers";
+import { SteerComputer } from "./steer-computer";
 
 const FAILED = "That did not go through. Nothing was changed; try again.";
 
@@ -63,6 +64,7 @@ export function MyComputers({ initial, setups }: { initial: ComputerLine[]; setu
               </div>
               <p className="tx-option-what">{computer.state}</p>
               <p className="tx-option-what">{computer.heard}</p>
+              <SteerComputer computer={computer} />
               {open?.id === computer.id && open.what === "rename" ? (
                 <form
                   className="tx-computer-edit"

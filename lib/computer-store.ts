@@ -1,7 +1,18 @@
-import { and, asc, count, desc, eq, isNull, lt, notInArray } from "drizzle-orm";
+import { and, asc, count, desc, eq, gte, inArray, isNull, lt, notInArray, or } from "drizzle-orm";
 import { MAX_COMPUTERS, MAX_SETUPS, readReport, type ComputerReport } from "@/lib/computers";
 import { getDb, type Database } from "@/lib/db/client";
-import { computerLinks, computers, machineBackups } from "@/lib/db/schema";
+import { computerLinks, computerWishes, computers, machineBackups } from "@/lib/db/schema";
+import {
+  LISTENING_MS,
+  MAX_WAITING_WISHES,
+  WISH_MS,
+  normaliseWish,
+  readAllows,
+  type Listening,
+  type Wish,
+  type WishAnswer,
+  type WishKind,
+} from "@/lib/wishes";
 
 export interface Computer {
   id: string;
@@ -9,7 +20,13 @@ export interface Computer {
   linkedAt: string;
   seenAt: string | null;
   report: ComputerReport | null;
+  /** What it lets its owner ask from here; nothing until that was said at the computer. */
+  allows: WishKind[];
+  listeningAt: string | null;
 }
+
+/** What came of asking: "away" is a computer that is not listening now. */
+export type Asked = "asked" | "unknown" | "away" | "not_allowed" | "full";
 
 export interface StoredSetup {
   id: string;
@@ -47,6 +64,13 @@ export interface ComputerStore {
   rename(userId: string, id: string, name: string): Promise<boolean>;
   /** Unlinks it: its key stops working with this statement. */
   remove(userId: string, id: string): Promise<boolean>;
+  /** The computer listens: what it allows, and what came of what it fetched. */
+  listen(id: string, listening: Listening, now: Date): Promise<void>;
+  /** The wishes waiting for it; each is handed out once, and an old one never. */
+  takeWishes(id: string, now: Date): Promise<Wish[]>;
+  askWish(userId: string, id: string, wish: Wish, now: Date): Promise<Asked>;
+  /** What came of a wish: null while the computer has not said, "unknown" if there is none. */
+  wishAnswer(userId: string, wishId: string): Promise<WishAnswer | null | "unknown">;
   /** Keeps a setup, and of older ones only the newest few. */
   saveSetup(userId: string, id: string, scheme: string, ciphertext: Buffer): Promise<void>;
   setups(userId: string): Promise<StoredSetup[]>;
@@ -131,6 +155,8 @@ export function postgresComputerStore(db: () => Database = getDb): ComputerStore
           linkedAt: computers.linkedAt,
           seenAt: computers.seenAt,
           report: computers.report,
+          allows: computers.allows,
+          listeningAt: computers.listeningAt,
         })
         .from(computers)
         .where(eq(computers.userId, userId))
@@ -141,7 +167,88 @@ export function postgresComputerStore(db: () => Database = getDb): ComputerStore
         linkedAt: row.linkedAt.toISOString(),
         seenAt: row.seenAt ? row.seenAt.toISOString() : null,
         report: readReport(row.report),
+        allows: readAllows(row.allows),
+        listeningAt: row.listeningAt ? row.listeningAt.toISOString() : null,
       }));
+    },
+
+    async listen(id, { allows, answers }, now) {
+      await db().update(computers).set({ allows, listeningAt: now }).where(eq(computers.id, id));
+      for (const { id: wish, answer } of answers)
+        await db()
+          .update(computerWishes)
+          .set({ answer })
+          .where(and(eq(computerWishes.id, wish), eq(computerWishes.computerId, id)));
+    },
+
+    async takeWishes(id, now) {
+      const taken = await db()
+        .update(computerWishes)
+        .set({ takenAt: now })
+        .where(
+          and(
+            eq(computerWishes.computerId, id),
+            isNull(computerWishes.takenAt),
+            gte(computerWishes.askedAt, new Date(now.getTime() - WISH_MS)),
+          ),
+        )
+        .returning();
+      return taken
+        .sort((a, b) => a.askedAt.getTime() - b.askedAt.getTime())
+        .flatMap((row) => {
+          const wish = normaliseWish(row.what, row.value);
+          return wish ? [{ id: row.id, ...wish }] : [];
+        });
+    },
+
+    async askWish(userId, id, wish, now) {
+      const [row] = await db()
+        .select({ allows: computers.allows, listeningAt: computers.listeningAt })
+        .from(computers)
+        .where(and(eq(computers.userId, userId), eq(computers.id, id)))
+        .limit(1);
+      if (!row) return "unknown";
+      if (!readAllows(row.allows).includes(wish.what)) return "not_allowed";
+      if (!row.listeningAt || now.getTime() - row.listeningAt.getTime() > LISTENING_MS)
+        return "away";
+      const old = new Date(now.getTime() - WISH_MS);
+      await db()
+        .delete(computerWishes)
+        .where(
+          and(
+            eq(computerWishes.computerId, id),
+            or(
+              and(isNull(computerWishes.takenAt), lt(computerWishes.askedAt, old)),
+              lt(computerWishes.askedAt, new Date(now.getTime() - 86_400_000)),
+            ),
+          ),
+        );
+      const [waiting] = await db()
+        .select({ n: count() })
+        .from(computerWishes)
+        .where(and(eq(computerWishes.computerId, id), isNull(computerWishes.takenAt)));
+      if ((waiting?.n ?? 0) >= MAX_WAITING_WISHES) return "full";
+      await db()
+        .insert(computerWishes)
+        .values({ ...wish, computerId: id, askedAt: now });
+      return "asked";
+    },
+
+    async wishAnswer(userId, wishId) {
+      const [row] = await db()
+        .select({ answer: computerWishes.answer })
+        .from(computerWishes)
+        .where(
+          and(
+            eq(computerWishes.id, wishId),
+            inArray(
+              computerWishes.computerId,
+              db().select({ id: computers.id }).from(computers).where(eq(computers.userId, userId)),
+            ),
+          ),
+        )
+        .limit(1);
+      return row ? (row.answer as WishAnswer | null) : "unknown";
     },
 
     async rename(userId, id, name) {

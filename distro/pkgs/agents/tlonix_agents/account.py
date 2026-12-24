@@ -3,12 +3,13 @@
     link      a code to type on the website; no password is ever typed here
     status    whether it is linked, and what it said last
     report    says now what it says every hour, and shows it first
+    steer     whether your page there may ask a few things of this computer (remote.py)
     unlink    gives the key back
 
 The one part of `tlonix` for a person that opens a connection, and to one
 address. It never does before the person linked the computer. The key it gets
-can do three things (say how the computer is, keep an encrypted setup, fetch
-them) and cannot sign in as the person. It lies in a file only they can read,
+can do four things (say how the computer is, keep an encrypted setup, fetch
+them, and, if you allow it, ask what you want of the computer) and cannot sign in as the person. It lies in a file only they can read,
 and is never an argument of a program or part of a message.
 """
 
@@ -46,10 +47,10 @@ class Unlinked(Trouble):
     """The website no longer knows this computer's key."""
 
 
-def ask(method, path, body=None, key=None):
+def ask(method, path, body=None, key=None, timeout=20):
     """One question to the website: (status, answer). A redirect is not followed, so the key goes nowhere else."""
     to = urllib.parse.urlsplit(AT)
-    c = (http.client.HTTPSConnection if to.scheme == "https" else http.client.HTTPConnection)(to.netloc, timeout=20)
+    c = (http.client.HTTPSConnection if to.scheme == "https" else http.client.HTTPConnection)(to.netloc, timeout=timeout)
     head = {"accept": "application/json", "user-agent": "tlonix"}
     if body is not None:
         head["content-type"] = "application/json"
@@ -114,7 +115,32 @@ def _keep(k):
     put(_file(), json.dumps(k, indent=2), 0o600)
 
 
+def _steer_file():
+    """There while the page may ask something: the service starts only then."""
+    return os.path.join(os.path.dirname(_file()), "steer")
+
+
+def steering(k, allowed):
+    """Writes down what the page may ask of this computer."""
+    try:
+        _keep({**k, "steer": allowed})
+        if allowed:
+            put(_steer_file(), "", 0o600)
+        elif os.path.exists(_steer_file()):
+            os.unlink(_steer_file())
+    except OSError as e:
+        raise Trouble(f"That could not be written down ({e.strerror}), so it is as it was.") from None
+
+
+def cli():
+    return os.environ.get("TLONIX_CLI") or "tlonix"
+
+
 def _forget():
+    try:
+        os.unlink(_steer_file())
+    except OSError:
+        pass
     try:
         os.unlink(_file())
     except FileNotFoundError:
@@ -130,10 +156,10 @@ def linked():
     return k
 
 
-def with_key(method, path, body=None):
+def with_key(method, path, body=None, timeout=20):
     """A question with this computer's key. One the website took back is thrown away here too."""
     try:
-        return ask(method, path, body, linked()["key"])
+        return ask(method, path, body, linked()["key"], timeout)
     except Unlinked:
         _forget()
         raise
@@ -144,7 +170,7 @@ def with_key(method, path, body=None):
 
 def report():
     """What this computer would say now. `tlonix` itself knows (tlonix.sh, report_json)."""
-    r = subprocess.run([os.environ.get("TLONIX_CLI") or "tlonix", "__report"], capture_output=True, text=True, timeout=60, stdin=subprocess.DEVNULL)
+    r = subprocess.run([cli(), "__report"], capture_output=True, text=True, timeout=60, stdin=subprocess.DEVNULL)
     try:
         said = json.loads(r.stdout)
         return {k: said[k] for k in WORDS}
@@ -310,9 +336,13 @@ def unlink():
 
 def main(own, words):
     what = words[0] if words else "status"
+    if what in ("steer", "listen") and not own:
+        from . import remote  # (it needs this file)
+
+        return remote.steer(words[1:]) if what == "steer" else remote.listen()
     flags = set(own)
     if len(words) > 1 or flags - {"--json", "--hourly"} or what not in ("link", "status", "report", "unlink"):
-        print("tlonix account [link | status | report | unlink]", file=sys.stderr)
+        print("tlonix account [link | status | report | steer | unlink]", file=sys.stderr)
         return 2
     if what == "status":
         return status("--json" in flags)

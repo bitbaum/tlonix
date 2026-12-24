@@ -1036,6 +1036,26 @@ in
             ExecStart = "${lib.getExe cli} account report --hourly";
           };
         };
+        # With `tlonix account steer on`, and never before: it asks the website
+        # whether the owner wants something. Nothing connects to this computer.
+        systemd.user.services.tlonix-account-listen = {
+          description = "What your page on tlonix.com may ask of this computer";
+          unitConfig.ConditionPathExists = "%S/tlonix/steer";
+          wantedBy = [ "graphical-session.target" ];
+          partOf = [ "graphical-session.target" ];
+          after = [ "graphical-session.target" ];
+          path = [
+            pkgs.systemd
+            pkgs.wireplumber
+            pkgs.libcanberra-gtk3
+            "/run/current-system/sw"
+          ];
+          serviceConfig = {
+            ExecStart = "${lib.getExe cli} account listen";
+            Restart = "on-failure";
+            RestartSec = 30;
+          };
+        };
         systemd.user.timers.tlonix-account-report = {
           description = "Tell your tlonix.com account how this computer is, every hour";
           wantedBy = [ "graphical-session.target" ];

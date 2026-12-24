@@ -1,0 +1,42 @@
+{
+  "id": "steer",
+  "at": "2026-12-24T16:00:00Z",
+  "works": true,
+  "words": {
+    "en": {
+      "title": "Steer your computer from your phone, if you want to",
+      "body": [
+        "<p>Your page on tlonix.com can now ask a few things of a computer you linked: play or skip music, set the volume, change the World, lock it, make it say where it is, or put an app forward. An app is only put forward: Virgil asks you at the computer before anything changes.</p>",
+        "<p>It is off until you type <code>tlonix account steer on</code> at that computer, and it needs an account, which nothing else in Tlonix does. The computer decides by its own short list: no command, no file, no picture of your screen. Whatever is asked shows on its screen. If it is asleep or offline, nothing is kept for later.</p>"
+      ]
+    },
+    "de": {
+      "title": "Steuere deinen Computer vom Telefon aus, wenn du willst",
+      "body": [
+        "<p>Deine Seite auf tlonix.com kann einen verknüpften Computer jetzt um ein paar Dinge bitten: Musik abspielen oder überspringen, die Lautstärke einstellen, die Welt wechseln, ihn sperren, ihn sagen lassen, wo er ist, oder eine App vorschlagen. Eine App wird nur vorgeschlagen: Virgil fragt dich am Computer, bevor sich etwas ändert.</p>",
+        "<p>Das ist aus, bis du an diesem Computer <code>tlonix account steer on</code> eintippst, und es braucht ein Konto, was sonst nichts in Tlonix tut. Der Computer entscheidet nach seiner eigenen kurzen Liste: kein Befehl, keine Datei, kein Bild von deinem Bildschirm. Jede Bitte erscheint auf seinem Bildschirm. Schläft er oder ist er offline, wird nichts für später aufgehoben.</p>"
+      ]
+    },
+    "es": {
+      "title": "Maneja tu ordenador desde el teléfono, si quieres",
+      "body": [
+        "<p>Tu página en tlonix.com ya puede pedir algunas cosas a un ordenador vinculado: reproducir o saltar música, ajustar el volumen, cambiar de Mundo, bloquearlo, hacer que diga dónde está o proponer una aplicación. La aplicación solo se propone: Virgil te pregunta en el ordenador antes de que cambie nada.</p>",
+        "<p>Está apagado hasta que escribes <code>tlonix account steer on</code> en ese ordenador, y necesita una cuenta, cosa que nada más en Tlonix necesita. El ordenador decide según su propia lista corta: ninguna orden, ningún archivo, ninguna imagen de tu pantalla. Todo lo que se pide aparece en su pantalla. Si está dormido o sin conexión, no se guarda nada para después.</p>"
+      ]
+    },
+    "fr": {
+      "title": "Pilotez votre ordinateur depuis le téléphone, si vous voulez",
+      "body": [
+        "<p>Votre page sur tlonix.com peut maintenant demander quelques choses à un ordinateur relié : lire ou passer la musique, régler le volume, changer de Monde, le verrouiller, lui faire dire où il est, ou proposer une application. L’application est seulement proposée : Virgil vous demande sur l’ordinateur avant que quoi que ce soit change.</p>",
+        "<p>C’est éteint jusqu’à ce que vous tapiez <code>tlonix account steer on</code> sur cet ordinateur, et il faut un compte, ce que rien d’autre dans Tlonix ne demande. L’ordinateur décide selon sa propre liste, courte : aucune commande, aucun fichier, aucune image de votre écran. Tout ce qui est demandé s’affiche sur son écran. S’il est en veille ou hors ligne, rien n’est gardé pour plus tard.</p>"
+      ]
+    },
+    "pt-BR": {
+      "title": "Controle seu computador pelo celular, se quiser",
+      "body": [
+        "<p>Sua página em tlonix.com agora pode pedir algumas coisas a um computador vinculado: tocar ou pular músicas, ajustar o volume, trocar de Mundo, bloquear a tela, fazer com que ele diga onde está ou propor um aplicativo. O aplicativo é só proposto: Virgil pergunta a você no computador antes que algo mude.</p>",
+        "<p>Fica desligado até você digitar <code>tlonix account steer on</code> nesse computador, e precisa de uma conta, o que nada mais no Tlonix exige. O computador decide pela própria lista curta: nenhum comando, nenhum arquivo, nenhuma imagem da sua tela. Tudo o que é pedido aparece na tela dele. Se estiver dormindo ou sem internet, nada fica guardado para depois.</p>"
+      ]
+    }
+  }
+}

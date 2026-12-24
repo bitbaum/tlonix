@@ -458,6 +458,7 @@ help_account() {
 Usage: tlonix account [status] [--json]
        tlonix account link
        tlonix account report
+       tlonix account steer [on | off]
        tlonix account unlink
 
 This computer on your account at tlonix.com, so that you see it from anywhere.
@@ -469,10 +470,14 @@ Nothing needs an account, and nothing is sent before you link the computer.
   status    whether it is linked, and what it said last (the default)
   report    shows what it says, and says it now: its version, how its updates
             are going, and since when. It does so once an hour by itself.
+  steer     whether your page may ask a few things of this computer: put an app
+            forward (you say yes here), music, volume, another World, lock it,
+            say where it is. Off until you switch it on, here.
   unlink    gives the key back. Unlink on your page does the same from there.
 
 The key is in ~/.local/state/tlonix/account.json, which only you can read. It
-can say how this computer is and keep your setup; it cannot sign in as you.
+can say how this computer is, keep your setup and, with "steer on", ask what
+you want of this computer; it cannot sign in as you.
 HELP
 }
 
