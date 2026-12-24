@@ -4,21 +4,30 @@
 """
 
 import json
+import os
 import sys
 
 from . import ask, helpers, kept, look, mcp, virgil
 
 
 def main(argv):
-    sys.stdout.reconfigure(line_buffering=True)  # (what another program says in between comes in its place)
+    sys.stdin = sys.stdin or open(os.devnull)
+    # (By the line: what another program says in between comes in its place. A name that is not text is still said.)
+    sys.stdout.reconfigure(line_buffering=True, errors="backslashreplace")
+    sys.stderr.reconfigure(errors="backslashreplace")
     command, args = (argv[0], argv[1:]) if argv else ("", [])
+    if command == "ask":  # everything but --json at either end is the question
+        as_json = "--json" in args[:1] + args[-1:]
+        args = args[1:] if args[:1] == ["--json"] else args[:-1] if as_json else args
+        return ask.ask(args[1:] if args[:1] == ["--"] else args, as_json)
     rest = args.index("--") if "--" in args else len(args)
     # What follows -- is words. Before it, only the options a command knows are options.
     own, words = args[:rest], args[rest + 1 :]
-    flags = {a for a in own if a in ("--json", "--yes", "-y")}
+    takes = {"explain": ("--json", "--yes", "-y"), "agents": ("--json", "--yes", "-y"), "code-undo": ("--yes", "-y"), "mcp": ()}.get(command, ("--json",))
+    flags = {a for a in own if a in takes}
     words = [a for a in own if a not in flags] + words
     as_json, yes = "--json" in flags, bool(flags & {"--yes", "-y"})
-    if command != "ask" and any(a.startswith("-") for a in own if a not in flags):
+    if any(a.startswith("-") for a in own if a not in flags):
         bad = next(a for a in own if a.startswith("-") and a not in flags)
         print(f"tlonix {command}: unknown option '{bad}' (see: tlonix {command} --help)", file=sys.stderr)
         return 1
@@ -30,8 +39,6 @@ def main(argv):
             for line in look.show(command, found):
                 print(virgil.plain(line))
         return 0
-    if command == "ask":
-        return ask.ask(words, as_json)
     if command == "explain":
         return ask.explain(words, yes, as_json)
     if command == "mcp":

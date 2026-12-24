@@ -7,10 +7,12 @@ It is kept in a git repository of its own under ~/.local/state/tlonix/before,
 which only this person can read. The project's own git, if it has one, is not
 touched: not its index, its stash or its branches. Files git ignores (.env)
 are kept too; what can be made again (node_modules, build output) and very
-large files are not, and that is said.
+large files are not. What was left out is written down with each state, so
+going back never takes such a file for a new one and deletes it.
 """
 
 import hashlib
+import json
 import os
 import subprocess
 import sys
@@ -37,13 +39,18 @@ def _store(folder):
 def top(folder):
     """The project a folder belongs to: where its .git is, else the folder itself."""
     at = folder = os.path.realpath(folder)
-    while True:
+    home = os.path.realpath(os.path.expanduser("~"))
+    # (A home folder that is itself in git, for its settings, is not the project of what lies in it.)
+    while at not in (home, "/"):
         if os.path.exists(os.path.join(at, ".git")):
             return at
-        up = os.path.dirname(at)
-        if up == at or at == os.path.expanduser("~"):
-            return folder
-        at = up
+        at = os.path.dirname(at)
+    return folder
+
+
+def _name(path):
+    """A file's name for a terminal."""
+    return path if path.isprintable() else repr(path)
 
 
 class Folder:
@@ -60,7 +67,7 @@ class Folder:
         env |= {f"GIT_{who}_{what}": v for who in ("AUTHOR", "COMMITTER") for what, v in (("NAME", "tlonix"), ("EMAIL", "tlonix@localhost"))}
         r = subprocess.run(["git", f"--git-dir={self.git_dir}", f"--work-tree={self.folder}", *args], input=given, capture_output=True, cwd=self.folder, env=env)
         if r.returncode:
-            raise No(f"git could not do it: {r.stderr.decode('utf-8', 'replace').strip().splitlines()[-1:] or r.returncode}")
+            raise No("git could not do it: " + (r.stderr.decode("utf-8", "replace").strip() or f"it ended with {r.returncode}").splitlines()[-1])
         return r.stdout.decode("utf-8", "surrogateescape") if text else r.stdout
 
     def _make(self):
@@ -89,27 +96,37 @@ class Folder:
         return r.returncode == 0
 
     def files(self):
-        """What is kept, and what is left out and why."""
-        kept, left, size = [], [], 0
+        """What is kept; and what is left out: {path: why, or "" where a build made it}."""
+        kept, out, size = [], {}, 0
+        store = os.path.dirname(self.git_dir)
         for at, folders, names in os.walk(self.folder):
             rel = os.path.relpath(at, self.folder)
             here = "" if rel == "." else rel + "/"
             into = []
             for d in sorted(folders):
                 path = os.path.join(at, d)
-                if d in SKIP:
+                if d in SKIP or path == store:
                     continue
                 if os.path.islink(path):
-                    if not self._made(path):  # (Nix's `result`)
+                    if self._made(path):  # (Nix's `result`)
+                        out[here + d] = ""
+                    else:
                         kept.append(here + d)
                 elif os.path.exists(os.path.join(path, ".git")):
-                    left.append(here + d + "/, a project of its own")
-                elif not self._made(path):
+                    out[here + d] = "a project of its own"
+                elif not os.access(path, os.R_OK | os.X_OK):
+                    out[here + d] = "not yours to read"
+                elif self._made(path):
+                    out[here + d] = ""
+                else:
                     into.append(d)
             folders[:] = into
             for n in names:
                 path = os.path.join(at, n)
-                if n in SKIP or (os.path.islink(path) and self._made(path)):
+                if n in SKIP:
+                    continue
+                if os.path.islink(path) and self._made(path):
+                    out[here + n] = ""
                     continue
                 try:
                     st = os.lstat(path)
@@ -118,18 +135,18 @@ class Folder:
                 if not (os.path.islink(path) or os.path.isfile(path)):
                     continue  # a socket, a pipe
                 if not os.path.islink(path) and (st.st_size > BIG or not os.access(path, os.R_OK)):
-                    left.append(here + n)
+                    out[here + n] = "too large" if st.st_size > BIG else "not yours to read"
                     continue
                 size += st.st_size
                 kept.append(here + n)
                 if len(kept) > MOST_FILES or size > MOST_BYTES:
                     raise No("This folder is too large to keep a copy of, so tlonix code --undo will not work for it.")
-        return kept, left
+        return kept, out
 
     def record(self):
         """The folder now, as a tree. Nothing in the folder is written."""
         self._make()
-        kept, left = self.files()
+        kept, out = self.files()
         want = {f.encode("utf-8", "surrogateescape") for f in kept}
         had = {f for f in self.git("ls-files", "-z", text=False).split(b"\0") if f}
         gone = b"".join(f + b"\0" for f in sorted(had - want))
@@ -137,7 +154,7 @@ class Folder:
             self.git("update-index", "--force-remove", "-z", "--stdin", given=gone)
         if want:
             self.git("update-index", "--add", "--replace", "-z", "--stdin", given=b"".join(f + b"\0" for f in sorted(want)))
-        return self.git("write-tree").strip(), left
+        return self.git("write-tree").strip(), out
 
     def states(self):
         """What was kept, the newest first: (name, tree, seconds, why)."""
@@ -146,24 +163,48 @@ class Folder:
         out = self.git("for-each-ref", "--sort=-refname", "--format=%(refname)%09%(tree)%09%(committerdate:unix)%09%(subject)", "refs/before")
         return [(n, t, int(s), w) for n, t, s, w in (l.split("\t", 3) for l in out.splitlines())]
 
+    def left_out(self, name):
+        """What a state did not keep, as it was written down with it."""
+        return json.loads(self.git("show", "-s", "--format=%b", name) or "[]")
+
     def keep(self, why):
         """Keep the folder as it is now. The same state twice is kept once."""
-        tree, left = self.record()
+        tree, out = self.record()
         states = self.states()
-        if not states or states[0][1] != tree:
-            commit = self.git("commit-tree", tree, "-m", why).strip()
+        if not states or states[0][1] != tree or self.left_out(states[0][0]) != sorted(out):
+            commit = self.git("commit-tree", tree, "-m", why, "-m", json.dumps(sorted(out))).strip()
             self.git("update-ref", f"refs/before/{time.time_ns():020d}", commit)
-            old = states[KEEP - 1 :]
-            for name, *_ in old:
+            for name, *_ in states[KEEP - 1 :]:
                 self.git("update-ref", "-d", name)
-            if old and len(states) % 5 == 0:
-                self.git("gc", "-q", "--prune=now")
-        return tree, left
+            self._tidy()
+        return tree, out
+
+    def _tidy(self):
+        """Once a day, beside the helper and not before it: what no state needs goes from the disk."""
+        stamp = os.path.join(self.git_dir, "tidied")
+        try:
+            due = time.time() - os.stat(stamp).st_mtime > 86400
+        except OSError:
+            due = False  # new
+        if due or not os.path.exists(stamp):
+            open(stamp, "w").close()
+        if due:
+            nobody = subprocess.DEVNULL
+            subprocess.Popen(["git", f"--git-dir={self.git_dir}", "gc", "-q", "--prune=1.hour.ago"], stdin=nobody, stdout=nobody, stderr=nobody, start_new_session=True, preexec_fn=lambda: os.nice(15))
 
     def changes(self, tree, now):
         """What is different now: [(A|M|D|T, path)]; A is new since."""
         out = self.git("diff-tree", "-r", "-z", "--no-renames", "--name-status", tree, now).split("\0")
         return list(zip(out[0::2], out[1::2], strict=False))
+
+    def closed(self, changes):
+        """Those of the changes whose folder this person may not write in."""
+        for _, p in changes:
+            at = os.path.dirname(os.path.join(self.folder, p))
+            while not os.path.isdir(at):
+                at = os.path.dirname(at)
+            if not os.access(at, os.W_OK | os.X_OK):
+                yield p
 
     def put_back(self, tree, changes):
         back = [p for s, p in changes if s != "A"]
@@ -185,8 +226,9 @@ def before(folder):
         return
     try:
         f = Folder(folder)
-        _, left = f.keep("before the helper")
-        note = f" (not in it: {'; '.join(left[:3])}{' and more' if len(left) > 3 else ''})" if left else ""
+        _, out = f.keep("before the helper")
+        left = [f"{_name(p)}, {why}" for p, why in out.items() if why]
+        note = f" (not in it: {'; '.join(left[:3])}{'; and more' if len(left) > 3 else ''})" if left else ""
         print(f"This folder is kept as it is now{note}. Back to it: tlonix code --undo", file=sys.stderr)
     except No as e:
         print(str(e), file=sys.stderr)
@@ -197,34 +239,54 @@ def before(folder):
 SAID = {"A": "new", "M": "changed", "D": "gone", "T": "changed"}
 
 
+def _under(path, places):
+    return any(path == p or path.startswith(p + "/") for p in places)
+
+
 def undo(folder, yes=False):
     try:
         f = Folder(folder)
         if not f.states():
             raise No("Nothing is kept for this folder. tlonix code keeps it each time before a helper starts.")
-        now, _ = f.record()
+        now, out = f.record()
         # The newest state that is not what is here already: so a second undo takes back the first.
-        state = next((s for s in f.states() if s[1] != now), None)
-        if not state:
-            raise No("Nothing has changed here since it was kept.")
-        _, tree, at, why = state
-        changes = f.changes(tree, now)
+        for name, tree, at, why in f.states():
+            then = f.left_out(name)
+            changed = f.changes(tree, now) if tree != now else []
+            # What was there and not kept only looks new now. It stays.
+            changes = [c for c in changed if c[0] != "A" or not _under(c[1], then)]
+            if changes:
+                break
+        else:
+            raise No("Nothing that was kept has changed here since.")
         print(f"{f.folder}\nback to {time.strftime('%Y-%m-%d %H:%M', time.localtime(at))} ({why}). Since then:")
-        for s, p in changes[:40]:
-            print(f"  {SAID.get(s, s):<8} {p!r}" if not p.isprintable() else f"  {SAID.get(s, s):<8} {p}")
+        # (Kept then, and now too large or a build's: it is there, and as it is now it cannot be kept.)
+        lost = {p for s, p in changes if s == "D" and _under(p, out) and os.path.lexists(os.path.join(f.folder, p))}
+        for s, p in sorted(changes, key=lambda c: c[1] not in lost)[:40]:
+            print(f"  {'changed' if p in lost else SAID.get(s, s):<8} {_name(p)}" + (" (as it is now is not kept, so this cannot be taken back)" if p in lost else ""))
         if len(changes) > 40:
             print(f"  and {len(changes) - 40} more")
+        stay = [p for s, p in changed if s == "A" and _under(p, then)]
+        if stay:
+            print(f"Not kept then, so left as {'they are' if len(stay) > 1 else 'it is'}: {', '.join(map(_name, stay[:3]))}{f' and {len(stay) - 3} more' if len(stay) > 3 else ''}")
         n = sum(s == "A" for s, _ in changes)
         print("What changed or went is put back" + (f", and the {n} new file{'s are' if n > 1 else ' is'} deleted." if n else "."))
+        closed = list(f.closed(changes))
+        if closed:
+            raise No(f"Nothing was changed: you may not write where {_name(closed[0])} is{f', and {len(closed) - 1} more' if len(closed) > 1 else ''}.")
         if not yes:
             if not sys.stdin.isatty():
                 raise No("Nothing was changed. --yes does it without asking.")
             if input("Do it? [y/N] ").strip().lower() not in ("y", "yes"):
                 raise No("Nothing was changed.")
-        f.keep("before the undo")
-        f.put_back(tree, changes)
+        if f.keep("before the undo")[0] != now:
+            raise No("The folder changed while you looked (is a helper still at work?). Nothing was put back; start again.")
+        try:
+            f.put_back(tree, changes)
+        except (No, OSError) as e:
+            raise No(f"It stopped in the middle: {e}\ntlonix code --undo now takes back what was done.") from e
         print("Done. tlonix code --undo again takes this back.")
         return 0
-    except (No, EOFError, KeyboardInterrupt) as e:
+    except (No, OSError, EOFError, KeyboardInterrupt) as e:
         print(str(e) or "\nNothing was changed.", file=sys.stderr)
         return 1

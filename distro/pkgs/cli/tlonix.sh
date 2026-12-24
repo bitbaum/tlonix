@@ -705,8 +705,9 @@ one in TLONIX_CODE, or the first of these that is installed:
 Before it starts, the folder is kept as it is, with the files git ignores, in
 ~/.local/state/tlonix/before, which only you can read; the last twenty times
 stay. --undo shows what has changed since, asks, and puts it back; again, and
-it takes that back. (TLONIX_CODE_KEEP=0 keeps nothing.) Left out: what can be
-made again, such as node_modules, files over 20 MB, and folders too large.
+it takes that back. (TLONIX_CODE_KEEP=0 keeps nothing.) Not kept, and left as it
+is: what can be made again, such as node_modules, files over 20 MB, projects
+inside this one, and folders over 1 GB.
 
 Where a helper is already at work in this folder in another session of the
 terminal, it offers to go to it.
@@ -721,7 +722,8 @@ code_start() {
   local helper=$1
   if have tlonix-agents; then
     if [ $# -eq 1 ] && agents code-back -- "$PWD" "$helper"; then exit 0; fi
-    agents code-before -- "$PWD"
+    # (Never in the way, but Ctrl+C is meant.)
+    agents code-before -- "$PWD" || [ $? -ne 130 ] || exit 130
   fi
   exec "$@"
 }
@@ -742,7 +744,11 @@ cmd_code() {
         ;;
       --undo)
         shift
-        agents code-undo "$@" -- "$PWD"
+        case "${*:-}" in
+          "" | -y | --yes) agents code-undo "$@" -- "$PWD" ;;
+          -h | --help) help_code ;;
+          *) die "code --undo is for the folder you are in, and takes only --yes" ;;
+        esac
         return
         ;;
       --) shift; break ;;

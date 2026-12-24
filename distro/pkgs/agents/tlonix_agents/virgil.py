@@ -41,7 +41,9 @@ def _open(method, path, body, timeout):
         data = None if body is None else json.dumps(body).encode()
         c.request(method, path, data, {"x-guide-token": token, "content-type": "application/json"})
         return c, c.getresponse()
-    except OSError as e:
+    except TimeoutError as e:
+        raise Refused(f"Virgil did not answer in {timeout} seconds") from e
+    except (OSError, http.client.HTTPException) as e:
         raise NotRunning(NOT_RUNNING) from e
 
 
@@ -50,7 +52,7 @@ def call(method, path, body=None, timeout=60):
     c, r = _open(method, path, body, timeout)
     try:
         text = r.read().decode("utf-8", "replace")
-    except OSError as e:
+    except (OSError, http.client.HTTPException) as e:
         raise NotRunning(NOT_RUNNING) from e
     finally:
         c.close()
@@ -79,7 +81,7 @@ def stream(path, body, timeout=600):
             elif line.startswith("data: ") and event:
                 yield event, json.loads(line[6:])
                 event = None
-    except OSError as e:
+    except (OSError, ValueError, http.client.HTTPException) as e:
         raise NotRunning("Virgil stopped in the middle of his answer.") from e
     finally:
         c.close()

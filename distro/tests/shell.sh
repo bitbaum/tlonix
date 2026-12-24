@@ -96,6 +96,12 @@ for t in xterm-256color dumb; do
 done
 out=$(typed dumb 'sh -c "exit 130"' 'tlonix explain')
 if grep -qF "tlonix explain: [none]" <<<"$out"; then pass "Ctrl+C is not a failure"; else fail "Ctrl+C: $out"; fi
+# Run again, it is the same failure; typed after a space, it is in no history,
+# and the command before it is not taken for the one that failed.
+out=$(typed dumb "cd $HOME" 'sh -c "exit $(test -e again && echo 5; touch again)"' 'sleep 1.1' 'cd /' "cd $HOME" 'sleep 1.1' 'sh -c "exit $(test -e again && echo 5; touch again)"' 'tlonix explain')
+if grep -qF "] [5] [$HOME]" <<<"$out"; then pass "the same command run again is known"; else fail "run again: $out"; fi
+out=$(typed dumb 'echo fine' ' sh -c "exit 9"' 'tlonix explain')
+if grep -qF "tlonix explain: [none]" <<<"$out"; then pass "a hidden command stays hidden, and blames no other"; else fail "hidden: $out"; fi
 if grep -rqF "exit 7" "$HOME" --exclude=.bash_history; then fail "the failed command was written down"; else pass "nothing is written down for it"; fi
 
 # The prompt itself: it draws, with the folder, and without an error.

@@ -23,7 +23,7 @@ BUSY, NO_VIRGIL, NO_MODEL = 3, 4, 5
 _SECRETS = [
     (re.compile(r"-----BEGIN [A-Z ]*PRIVATE KEY-----.*?(?:-----END [A-Z ]*PRIVATE KEY-----|\Z)", re.S), "[taken out]"),
     (re.compile(r"\b(?:sk|pk|rk)[-_][A-Za-z0-9_-]{16,}|\bgh[pousr]_[A-Za-z0-9]{20,}|\bgithub_pat_\w{20,}|\bglpat-[\w-]{16,}|\bxox[abprs]-[\w-]{10,}|\bAKIA[A-Z0-9]{16}\b|\bAIza[\w-]{30,}|\beyJ[\w-]{10,}\.[\w-]{10,}\.[\w-]*"), "[taken out]"),
-    (re.compile(r"(\b[a-z][a-z0-9+.-]*://[^\s:/@]*:)[^\s@/]+(?=@)", re.I), r"\1[taken out]"),
+    (re.compile(r"(\b[a-z][a-z0-9+.-]{0,20}://[^\s:/@]{0,200}:)[^\s@/]+(?=@)", re.I), r"\1[taken out]"),
     (re.compile(r"(\bauthorization\b\W{1,4}(?:bearer|basic|token)?\s*)[^\s\"']+", re.I), r"\1[taken out]"),
     (re.compile(r"((?:pass(?:word|wd|phrase)?|secret|token|api[-_]?key|access[-_]?key|psk)\w*[\"']?\s*[=:]\s*[\"']?)(?!\[taken out\])[^\s\"',;]+", re.I), r"\1[taken out]"),
     (re.compile(r"(--?(?:password|passwd|token|secret|api-key)\s+)(?!\[taken out\])[^\s\"']+", re.I), r"\1[taken out]"),
@@ -125,14 +125,26 @@ def _file(name, text):
     if hidden:
         notes.append(f"{hidden} thing{'s' if hidden > 1 else ''} that looked like a password or key taken out")
     if len(text) > MOST:
-        notes.append(f"only the last {MOST:,} of {len(text):,} characters")
+        notes.append(f"only the last {MOST:,} characters")
         text = text[-MOST:]
     return {"kind": "text", "name": name, "content": text}, notes
 
 
-def ask(words, as_json=False, stdin=sys.stdin):
+def _piped(most=1 << 20):
+    """What comes through the pipe, whatever bytes it is; of a very long one the end, which is all he takes."""
+    if sys.stdin.isatty():
+        return ""
+    end = b""
+    while piece := sys.stdin.buffer.read(1 << 20):
+        end += piece
+        if len(end) > 2 * most:
+            end = end[-most:]
+    return end.decode("utf-8", "replace")
+
+
+def ask(words, as_json=False):
     words = " ".join(words).strip()
-    piped = "" if stdin.isatty() else stdin.read()
+    piped = _piped()
     if not words and not piped.strip():
         say("What do you want to know?   tlonix ask why is the fan so loud")
         return 1
@@ -163,19 +175,21 @@ def _screen(command):
 
 
 def output_of(command, screen, most=80):
-    """The lines between the command and the next prompt; none when it is not found."""
+    """What stands between the command and the next prompt; nothing when that is not sure."""
     lines = [l.rstrip() for l in screen.splitlines()]
-    first = command.splitlines()[0].strip() if command.strip() else ""
-    if not first:
+    first = command.splitlines()[0].rstrip() if command.strip() else ""
+    # The prompt is what stands before the `tlonix explain` just typed.
+    typed = [(i, m[1]) for i, l in enumerate(lines) if (m := re.match(r"(.*?\S.*?)tlonix explain\b", l))]
+    if not first or not typed:
         return ""
-    at = [i for i, l in enumerate(lines) if l.endswith(first) and len(l) - len(first) <= 200]
+    end, prompt = typed[-1]
+    at = [i for i, l in enumerate(lines[:end]) if l == prompt + first]
     if not at:
         return ""
-    rest = lines[at[-1] + 1 :]
-    for i, l in enumerate(rest):
-        if re.search(r"\btlonix explain\b", l):
-            rest = rest[:i]
-            break
+    rest = lines[at[-1] + 1 : end + 1]
+    rest = rest[: next(i for i, l in enumerate(rest) if l.startswith(prompt.rstrip()))]
+    if prompt.strip() == "›" and rest:  # (Tlonix's own prompt has a line above it: the folder, the branch)
+        rest.pop()
     while rest and not rest[-1].strip():
         rest.pop()
     return "\n".join(rest[-most:])
@@ -198,7 +212,7 @@ def _failed():
 
 def _crash(name):
     try:
-        r = subprocess.run(["coredumpctl", "info", "--no-pager", "-1", *([name] if name else [])], capture_output=True, text=True, timeout=30, env={**os.environ, "LC_ALL": "C.UTF-8", "SYSTEMD_COLORS": "0"})
+        r = subprocess.run(["coredumpctl", "info", "--no-pager", "-1", *(["--", name] if name else [])], capture_output=True, text=True, timeout=30, env={**os.environ, "LC_ALL": "C.UTF-8", "SYSTEMD_COLORS": "0"})
     except (OSError, subprocess.TimeoutExpired):
         say("This computer keeps no record of crashes (coredumpctl).")
         return None
@@ -222,7 +236,7 @@ def crash_summary(text):
     return "\n".join(keep).replace(os.path.expanduser("~"), "~") + "\n"
 
 
-def explain(args, yes=False, as_json=False, stdin=sys.stdin):
+def explain(args, yes=False, as_json=False):
     if args and args[0] != "crash":
         say("tlonix explain, or tlonix explain crash [PROGRAM]")
         return 2
@@ -241,13 +255,13 @@ def explain(args, yes=False, as_json=False, stdin=sys.stdin):
     for n in notes:
         say(f"  ({n})")
     if not yes:
-        if not stdin.isatty():
+        if not sys.stdin.isatty():
             say("\nNothing was sent. --yes sends it without asking.")
             return 1
         sys.stderr.write("\nSend it? [y/N] ")
         sys.stderr.flush()
         try:
-            answer = stdin.readline().strip().lower()
+            answer = sys.stdin.readline().strip().lower()
         except KeyboardInterrupt:
             answer = ""
         if answer not in ("y", "yes"):

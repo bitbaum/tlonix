@@ -127,7 +127,7 @@ def _run(command):
 
 
 def _json_change(spec, add):
-    """(path, new text), or (path, None) when the file is one a program should not rewrite."""
+    """(path, new text), or (path, None) when the file is one a program should not or may not rewrite."""
     path, value = spec
     path = _home(path)
     now = {}
@@ -138,6 +138,8 @@ def _json_change(spec, add):
             now = json.load(f)
         if not isinstance(now, dict) or not isinstance(now.get("mcp", {}), dict) or not isinstance(now.get("mcp", {}).get("servers", {}), dict):
             return path, None
+        if not os.access(os.path.dirname(os.path.realpath(path)), os.W_OK):
+            return path, None  # a link to a file made elsewhere, as Home Manager makes them
     except FileNotFoundError:
         pass
     except (OSError, ValueError):
@@ -173,12 +175,12 @@ def change(command, add, yes=False):
     if "add" in h and has_tools(h) != add:
         run = h["add"] if add else h["remove"]
         plan.append(f"run: {' '.join(run)}\n    (it writes in {h['config']})")
-        todo.append(lambda: _run(run) or sys.exit(f"{h['name']} did not take it; nothing of ours was written there"))
+        todo.append(lambda: _run(run) or sys.exit(f"{h['name']} did not do it. Try it yourself: {' '.join(run)}"))
     if "json" in h and has_tools(h) != add:
         path, text = _json_change(h["json"], add)
         lines = json.dumps({"mcp": {"servers": {"tlonix": h["json"][1]}}})
         if text is None:
-            print(f"{_short(path)} is written by hand (it has comments), so it is yours to change. {'Put in' if add else 'Take out'}:\n    {lines}")
+            print(f"{_short(path)} is not a file I can change safely (it has comments, or is made by another program), so it is yours to change. {'Put in' if add else 'Take out'}:\n    {lines}")
         else:
             plan.append(f"{'put into' if add else 'take out of'} {_short(path)}:\n    {lines}")
 
@@ -222,14 +224,17 @@ def _proc(pid, name, mode="rb"):
         return b""
 
 
+def _program(path):
+    """claude, for /nix/store/…/.claude-wrapped and …/bin/claude.js"""
+    return re.sub(r"\.(js|mjs|py)$", "", re.sub(r"^\.(.*)-wrapped_*$", r"\1", os.path.basename(path)))
+
+
 def _helper_of(argv):
-    """claude, for `claude`, `/nix/store/…/.claude-wrapped` and `node …/bin/gemini`."""
-    for a in argv[:2]:
-        base = os.path.basename(a)
-        base = re.sub(r"\.(js|mjs|py)$", "", re.sub(r"^\.(.*)-wrapped_*$", r"\1", base))
-        if base in HELPERS:
-            return base
-    return None
+    """Which helper a command line is: itself, or what node or a shell runs. Not `less claude`."""
+    runs = _program(argv[0])
+    if re.fullmatch(r"node|bun|deno|python[\d.]*|bash|sh", runs):
+        runs = next((_program(a) for a in argv[1:] if not a.startswith("-")), "")
+    return runs if runs in HELPERS else None
 
 
 def running():

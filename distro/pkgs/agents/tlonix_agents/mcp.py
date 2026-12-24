@@ -142,13 +142,13 @@ def proposals():
 
 
 def propose(args):
-    kind = args.get("kind")
+    kind = args.get("kind") if isinstance(args.get("kind"), str) else ""
     if kind == "edit":
         if "value" in args or not isinstance(args.get("summary"), str) or not isinstance(args.get("files"), list):
             raise Failed("An edit needs a summary and files, and no value.")
         call = {"name": "propose_config_edit", "args": {"summary": args["summary"], "files": args["files"]}}
     elif kind in KINDS:
-        if not isinstance(args.get("value"), str) or "files" in args or "summary" in args:
+        if not isinstance(args.get("value"), str) or not args["value"].strip() or "files" in args or "summary" in args:
             raise Failed(f"The kind {kind} needs a value ({KINDS[kind]}) and nothing else.")
         call = {"name": "propose_system_change", "args": {"kind": kind, "value": args["value"]}}
     else:
@@ -226,6 +226,8 @@ def answer(msg):
             return result(call_tool(params))
         except BadCall as e:
             return error(ident, -32602, str(e))
+        except Exception as e:  # (a defect here must not take the other tools from the agent)
+            return error(ident, -32603, f"{type(e).__name__} in tlonix mcp")
     return error(ident, -32601, f"Method not found: {method}")
 
 
@@ -245,9 +247,9 @@ def serve(lines=None, out=None):
                 reply = [r for r in map(answer, msg) if r is not None] or None
             else:
                 reply = answer(msg)
-        except ValueError:
+        except (ValueError, RecursionError):
             reply = error(None, -32700, "Not JSON")
         if reply is not None:
-            out.write(json.dumps(reply, ensure_ascii=False) + "\n")
+            out.write(json.dumps(reply) + "\n")
             out.flush()
     return 0

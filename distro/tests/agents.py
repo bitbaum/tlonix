@@ -202,6 +202,15 @@ class Mcp(Case):
         out = self.talk("{nonsense", {"id": 3}, {"jsonrpc": "2.0", "id": 4, "method": "tools/approve"}, {"jsonrpc": "2.0", "id": 5, "method": "tools/call", "params": {"name": "keep"}}, "", {"jsonrpc": "2.0", "id": 6, "method": "ping"})
         self.assertEqual([m.get("error", {}).get("code") for m in out], [-32700, -32600, -32601, -32602, None])
 
+    def test_no_odd_request_ends_it(self):
+        v = self.start()
+        call = lambda i, args: {"jsonrpc": "2.0", "id": i, "method": "tools/call", "params": {"name": "propose_change", "arguments": args}}
+        out = self.talk(call(1, {"kind": ["install"], "value": "a"}), call(2, {"kind": {}}), call(3, {"kind": "install", "value": " "}), "[" * 100_000,
+                        '{"jsonrpc": "2.0", "id": "\\ud800", "method": "ping"}', {"jsonrpc": "2.0", "id": 6, "method": "ping"})
+        self.assertEqual([m["id"] for m in out], [1, 2, 3, None, "\ud800", 6])
+        self.assertEqual([m["result"]["isError"] for m in out[:3]], [True] * 3)
+        self.assertEqual(v.got("/mcp/call"), [])
+
     def test_reading_is_what_tlonix_says(self):
         self.start()
         with open(f"{self.home}/os-release", "w") as f:
@@ -287,12 +296,21 @@ class Ask(Case):
         self.assertIn("4 things that looked like a password or key taken out", r.stderr)
         self.assertIn("qwen3, on this computer", r.stderr)
 
+    def test_words_are_words_and_bytes_may_be_anything(self):
+        v = self.start()
+        self.tlonix("ask", "what", "does", "ls", "-y", "or", "--yes", "--", "file", "do", "--json")
+        self.assertEqual(v.got("/api/ask")[0]["text"], "what does ls -y or --yes -- file do")
+        # (Text that is not UTF-8, in a locale that insists on it: a journal, a Latin-1 file.)
+        r = subprocess.run([TLONIX, "ask", "what"], input=b"caf\xe9 broke\n", capture_output=True, env=self.env | {"PYTHONIOENCODING": "utf-8:strict", "LC_ALL": "en_US.UTF-8"}, cwd=self.home, timeout=60)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn("broke", v.got("/api/ask")[1]["attachments"][0]["content"])
+
     def test_a_long_pipe_is_cut_and_that_is_said(self):
         v = self.start()
         r = self.tlonix("ask", "what", given="x" * 150_000 + "END")
         self.assertEqual(len(v.got("/api/ask")[0]["attachments"][0]["content"]), 100_000)
         self.assertTrue(v.got("/api/ask")[0]["attachments"][0]["content"].endswith("END"))
-        self.assertIn("only the last 100,000 of 150,003", r.stderr)
+        self.assertIn("only the last 100,000 characters", r.stderr)
 
     def test_busy_absent_and_failed(self):
         self.assertEqual(self.tlonix("ask", "hello").returncode, 4)
@@ -342,6 +360,20 @@ class Ask(Case):
             self.assertIn(f"  | {line}", said)  # what is sent is what was shown
         self.assertIn("Command: make --token [taken out] all", sent)
         self.assertIn("It is the fan.", said)
+
+    def test_explain_takes_what_the_command_said_and_no_more(self):
+        """In zellij, from the screen: not the prompt, not what other commands said."""
+        v = self.start()
+        screen = "\n~/web main\n› cat notes\nyou may make all\n\n~/web main\n› make all\ncc x.c\nx.c:1: no\n\n~/web main 3s\n› cat diary\nmy secret day\n\n~/web main\n› tlonix explain\n"
+        with open(f"{self.home}/screen", "w") as f:
+            f.write(screen)
+        self.program("zellij", f"cat {self.home}/screen")
+        failed = {"TLONIX_FAILED_COMMAND": "make all", "TLONIX_FAILED_CODE": "2", "TLONIX_FAILED_FOLDER": f"{self.home}/web", "ZELLIJ": "0", "ZELLIJ_PANE_ID": "3"}
+        self.assertEqual(self.tlonix("explain", "--yes", **failed).returncode, 0)
+        self.assertEqual(v.got("/api/ask")[0]["attachments"][0]["content"], "Command: make all\nEnded with: 2\nFolder: ~/web\nWhat it said:\ncc x.c\nx.c:1: no\n")
+        # A command the screen no longer shows: that is said, and nothing else is taken for it.
+        self.tlonix("explain", "--yes", **failed | {"TLONIX_FAILED_COMMAND": "all"})
+        self.assertIn("not known here", v.got("/api/ask")[1]["attachments"][0]["content"])
 
     def test_explain_with_nothing_or_nobody(self):
         v = self.start()
@@ -458,6 +490,50 @@ class Folder(Case):
         self.assertEqual(now, before)
         self.assertFalse(os.path.exists(f"{self.home}/ran"), "a program named by the project was run")
 
+    def test_what_was_not_kept_is_not_taken_for_new(self):
+        """A large file made small, a build's folder no longer ignored, a project inside: they were there before."""
+        subprocess.run(["git", "init", "-q", self.p], check=True, env=self.env)
+        self.write(".gitignore", "dist\n")
+        self.write("dist/x.js", "made\n")
+        self.write("inner/.git/HEAD", "ref: x\n")
+        self.write("inner/code", "theirs\n")
+        self.write("data.db", "x" * (21 << 20))
+        r = self.helper("echo small > data.db; rm .gitignore; rm -r inner/.git; echo n > new.txt")
+        self.assertIn("data.db, too large", r.stderr)
+        self.assertIn("inner, a project of its own", r.stderr)
+        r = self.tlonix("code", "--undo", "--yes", cwd=self.p)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn("Not kept then, so left as they are: data.db, dist/x.js, inner/code", r.stdout)
+        for name, there in (("data.db", True), ("dist/x.js", True), ("inner/code", True), (".gitignore", True), ("new.txt", False)):
+            self.assertEqual(os.path.exists(f"{self.p}/{name}"), there, name)
+
+    def test_a_kept_file_that_grew_too_large_is_said(self):
+        self.helper("head -c 22000000 /dev/zero > gone.txt")
+        code, said = self.typed("n", "code", "--undo", cwd=self.p)
+        self.assertIn("changed  gone.txt (as it is now is not kept, so this cannot be taken back)", said)
+
+    def test_a_folder_that_may_not_be_written(self):
+        self.helper("echo n > src/new; echo two > gone.txt; chmod 555 src")
+        self.addCleanup(os.chmod, f"{self.p}/src", 0o755)
+        if os.access(f"{self.p}/src", os.W_OK):
+            self.skipTest("run as root")
+        after = self.all()
+        r = self.tlonix("code", "--undo", "--yes", cwd=self.p)
+        self.assertEqual((r.returncode, self.all()), (1, after))
+        self.assertIn("Nothing was changed: you may not write where src/new is.", r.stderr)
+        self.assertNotIn("Traceback", r.stderr)
+
+    def test_a_home_folder_in_git_is_not_the_project(self):
+        subprocess.run(["git", "init", "-q", self.home], check=True, env=self.env)
+        self.assertIn("This folder is kept", self.helper("true").stderr)
+
+    def test_undo_takes_no_words(self):
+        self.helper(self.BUSY)
+        after = self.all()
+        self.assertEqual(self.tlonix("code", "--undo", "src", "--yes", cwd=self.p).returncode, 1)
+        self.assertIn("Usage: tlonix code", self.tlonix("code", "--undo", "--help", cwd=self.p).stdout)
+        self.assertEqual(self.all(), after)
+
     def test_only_this_person_reads_it_and_twenty_stay(self):
         for i in range(23):
             self.helper(f"echo {i} > src/a.txt")
@@ -518,6 +594,27 @@ class Helpers(Case):
         self.assertIn("yours to change", r.stdout)
         with open(path) as f:
             self.assertEqual(f.read(), "{ // mine\n}")
+
+    def test_a_file_made_elsewhere_is_left_alone(self):
+        """As Home Manager makes them: a link to a file nobody may write."""
+        self.program("opencode")
+        os.makedirs(f"{self.home}/store")
+        with open(f"{self.home}/store/opencode.json", "w") as f:
+            f.write("{}")
+        os.makedirs(f"{self.home}/.config/opencode")
+        os.symlink(f"{self.home}/store/opencode.json", f"{self.home}/.config/opencode/opencode.json")
+        os.chmod(f"{self.home}/store", 0o555)
+        self.addCleanup(os.chmod, f"{self.home}/store", 0o755)
+        r = self.tlonix("agents", "add", "opencode", "--yes")
+        self.assertIn("yours to change", r.stdout)
+        self.assertNotIn("Traceback", r.stderr)
+
+    def test_a_file_named_like_a_helper_is_not_one(self):
+        me, it = pty.openpty()
+        p = subprocess.Popen(["setsid", "--ctty", "--wait", "tail", "claude", "-f", "/dev/null"], stdin=it, stdout=it, stderr=it, cwd=self.bin)
+        self.addCleanup(lambda: (p.kill(), p.wait(), os.close(it), os.close(me)))
+        time.sleep(0.5)
+        self.assertEqual([r for r in json.loads(self.tlonix("agents", "running", "--json").stdout)["running"] if r["folder"] == self.bin], [])
 
     def test_what_is_at_work(self):
         os.makedirs(f"{self.home}/project")
