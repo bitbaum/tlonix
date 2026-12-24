@@ -118,6 +118,27 @@
         $keys invokeShortcut s "activate widget $id"
       '';
 
+      # The same for the clock.
+      environment.etc."tlonix-test/open-clock.sh".text = ''
+        id=$(busctl --user call org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell evaluateScript s \
+          'panels().forEach(function(p){p.widgets().forEach(function(w){if(w.type==="com.tlonix.clock"){w.globalShortcut="Meta+Ctrl+Alt+K";print(w.id)}})})' | grep -oE '[0-9]+' | head -1)
+        keys="busctl --user call org.kde.kglobalaccel /component/plasmashell org.kde.kglobalaccel.Component"
+        for _ in $(seq 20); do $keys shortcutNames | grep -q "\"activate widget $id\"" && break; sleep 0.5; done
+        sleep 1
+        $keys invokeShortcut s "activate widget $id"
+      '';
+
+      # The bars as Plasma has them: "screen place [part#id …]", the parts in their order.
+      environment.etc."tlonix-test/bars.js".text = ''
+        print(panels().map(function (p) {
+          var ws = p.widgets().sort(function (a, b) { return a.index - b.index; });
+          return p.screen + " " + p.location + " [" + ws.map(function (w) { return w.type.split(".").pop() + "#" + w.id; }).join(" ") + "]";
+        }).sort().join(" | "));
+      '';
+      environment.etc."tlonix-test/bars.sh".text = ''
+        busctl --user call org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell evaluateScript s "$(cat /etc/tlonix-test/bars.js)"
+      '';
+
       environment.etc."tlonix-test/two-screens.sh".text = ''
         # With a home and a session of its own, beside alice's.
         export HOME=$(mktemp -d) XDG_RUNTIME_DIR=$(mktemp -d) WAYLAND_DISPLAY=two-screens QT_QPA_PLATFORM=wayland QT_FORCE_STDERR_LOGGING=1
@@ -541,6 +562,14 @@
           machine.succeed("${asAlice "systemctl --user stop before player"}")
           machine.sleep(3)
 
+      with subtest("the clock: its panel opens without a network, and the service that rings is there"):
+          machine.succeed("${asAlice "sh /etc/tlonix-test/open-clock.sh"}")
+          machine.sleep(5)
+          machine.screenshot("clock-open")
+          machine.succeed("${asAlice "busctl --user tree org.kde.kclockd --list"} | grep -qx /Alarms")
+          machine.send_key("esc")
+          machine.sleep(2)
+
       with subtest("the on-screen displays: the volume, too loud, the light, and a word"):
           for name, call in [("volume", "volumeChanged i 62"), ("volume-loud", "volumeChanged ii 130 150"), ("brightness", "brightnessChanged i 35"), ("words", "showText ss input-keyboard Deutsch")]:
               machine.succeed("${asAlice "busctl --user call org.kde.plasmashell /org/kde/osdService org.kde.osdService CALL"}".replace("CALL", call))
@@ -549,7 +578,7 @@
               machine.sleep(3)
           # Plasma looked in Tlonix's folder first, and all of it loaded.
           machine.succeed("tr '\\0' '\\n' </proc/$(pgrep -u alice plasmashell | head -1)/environ | grep -q '^QML2_IMPORT_PATH=.*/lib/tlonix-osd:'")
-          wrong = machine.succeed("journalctl -b --no-pager | grep -E '(com.tlonix.(launcher|notices|playing|shell)|tlonix-osd).*(is not a type|is not installed|Cannot assign|Unable to assign|ReferenceError|TypeError)' || true")
+          wrong = machine.succeed("journalctl -b --no-pager | grep -E '(com.tlonix.(launcher|notices|playing|clock|shell)|tlonix-osd).*(is not a type|is not installed|Cannot assign|Unable to assign|ReferenceError|TypeError)' || true")
           assert wrong.strip() == "", wrong
 
       with subtest("with no graphics card the look is Still, and what that costs (printed, not judged)"):
@@ -763,6 +792,51 @@
           machine.sleep(5)
           machine.fail("journalctl -b --no-pager | grep -E 'Tlonix Sky: the way to .* took too long'")
           machine.fail("journalctl -b --no-pager | grep -E '${id}.*(is not a type|is not installed|Cannot assign|ReferenceError|TypeError)'")
+
+      with subtest("the desktop's three shapes, through Virgil: quick, in place, the same Tlonix on the way back, and Undo"):
+          import re, time
+          def bars():
+              return machine.succeed("${asAlice "sh /etc/tlonix-test/bars.sh"}").strip()
+          def parts(b):
+              return re.sub(r"#\d+", "", b)
+          def corner(b):
+              return re.findall(r"(?:systemtray|launcher|playing|clock)#\d+", b)
+          first = bars()
+          print("desk first:", first)
+          assert "0 bottom [launcher icontasks marginsseparator playing systemtray clock showdesktop]" in parts(first), first
+          for style, want in [
+              ("mac", ["0 top [launcher appmenu panelspacer playing systemtray clock]", "0 bottom [icontasks marginsseparator trash]"]),
+              ("windows", ["0 bottom [panelspacer launcher icontasks panelspacer playing systemtray clock showdesktop]"]),
+              ("tlonix", [parts(first)]),
+          ]:
+              began = time.monotonic()
+              machine.succeed("${asAlice "tlonix-guide try deskStyle STYLE"}".replace("STYLE", style))
+              took = time.monotonic() - began
+              machine.succeed("${asAlice "tlonix-guide keep"}")
+              now = bars()
+              print(f"desk {style}: {took:.1f}s {now}")
+              assert took < 20, f"{style} took {took:.1f}s"
+              for w in want:
+                  assert w in parts(now), f"{style}: {now}"
+              # The menu, what plays, the status corner and the clock are the ones from before: moved, not made again.
+              assert corner(now) == corner(first), f"{style}: {now}"
+              machine.sleep(3)
+              machine.screenshot(f"desk-{style}")
+          left = machine.succeed("${asAlice "kreadconfig6 --file kwinrc --group org.kde.kdecoration2 --key ButtonsOnLeft"}").strip()
+          assert left == "", left
+          machine.succeed("${asAlice "tlonix-guide try deskStyle mac"}")
+          machine.succeed("${asAlice "tlonix-guide undo"}")
+          machine.wait_until_succeeds("${asAlice "sh /etc/tlonix-test/bars.sh"} | grep -q showdesktop", timeout=60)
+          undone = bars()
+          assert parts(undone) == parts(first), undone
+          # And from what Undo put back, the next change is still made cleanly.
+          machine.succeed("${asAlice "tlonix-guide try deskStyle mac"}")
+          machine.succeed("${asAlice "tlonix-guide keep"}")
+          assert "0 bottom [icontasks marginsseparator trash]" in parts(bars())
+          machine.succeed("${asAlice "tlonix-guide try deskStyle tlonix"}")
+          machine.succeed("${asAlice "tlonix-guide keep"}")
+          assert parts(bars()) == parts(first), bars()
+          machine.fail("journalctl -b --no-pager | grep -E 'plasmashell.*(Segmentation|dumped core)'")
 
       with subtest("two screens, the second in use: a bar on each, at the first start and in each of Virgil's desktops"):
           print(machine.succeed("${asAlice "systemd-run --user --pipe --wait --collect sh /etc/tlonix-test/two-screens.sh"}", timeout=400))
