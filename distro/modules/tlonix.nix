@@ -109,6 +109,10 @@ let
     ];
   };
 
+  # The black screen while the computer starts: the emblem, the name, and the
+  # question for the disk's passphrase.
+  start = pkgs.callPackage ../pkgs/start { };
+
   uiFont = size: "Inter,${toString size},-1,5,400,0,0,0,0,0,0,0,0,0,0,1";
 
   terminalPackages =
@@ -800,6 +804,18 @@ in
         services.displayManager.sddm.enable = lib.mkDefault true;
         services.displayManager.sddm.wayland.enable = lib.mkDefault true;
         services.displayManager.defaultSession = lib.mkDefault "plasma"; # Plasma on Wayland
+
+        # From the first second it is Tlonix: the emblem on black instead of
+        # lines of text, and the disk's passphrase asked there (Esc shows the
+        # text). The list of versions to go back to waits two seconds.
+        # `boot.plymouth.enable = false;` brings the text back.
+        boot.plymouth.enable = lib.mkDefault true;
+        boot.plymouth.theme = lib.mkDefault "tlonix";
+        boot.plymouth.themePackages = [ start ];
+        boot.plymouth.font = lib.mkDefault "${pkgs.inter}/share/fonts/truetype/InterVariable.ttf";
+        boot.kernelParams = lib.mkIf config.boot.plymouth.enable [ "quiet" ];
+        boot.consoleLogLevel = lib.mkIf config.boot.plymouth.enable (lib.mkDefault 3);
+        boot.loader.timeout = lib.mkDefault 2;
 
         # NixOS's Plasma module starts two services that use the network
         # without being asked each time: the location service (it sends the
