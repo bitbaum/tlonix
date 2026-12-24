@@ -64,6 +64,22 @@
   <div class="wrap">
     <ol class="log-list">
 
+      <li><article class="log-entry" id="projects-and-helpers" aria-labelledby="projects-and-helpers-t">
+        <p class="log-meta"><time datetime="2026-12-24">24 December 2026</time><span class="st st-today">works today</span></p>
+        <h2 id="projects-and-helpers-t"><a href="log.html#projects-and-helpers">Every project gets its own tools, and coding helpers know this computer</a></h2>
+        <p>Type <code>tlonix env</code> in a project’s folder. It looks at what is there (Node, Python, Rust, Go and others) and writes two small files, which you see first. Allow the folder once, and its tools are there when you enter it and gone when you leave. <code>tlonix new</code> starts a project, and <code>tlonix git</code> sets git up with a few questions.</p>
+        <p>Claude Code, Codex and opencode are told from the start that this is Tlonix, how to add a program and what to leave alone. After <code>tlonix agents add</code>, a change one of them wants to make to the system can be handed to Virgil, where it waits for your yes.</p>
+        <p><code>tlonix code</code> opens the helper you chose and keeps the folder as it was; <code>tlonix code --undo</code> puts it back. Build output, files over 20 MB and projects inside the folder are not kept. When a command fails, <code>tlonix explain</code> asks the model you chose why, after showing you everything it would send.</p>
+      </article></li>
+
+      <li><article class="log-entry" id="updates-say-why" aria-labelledby="updates-say-why-t">
+        <p class="log-meta"><time datetime="2026-12-24">24 December 2026</time><span class="st st-today">works today</span></p>
+        <h2 id="updates-say-why-t"><a href="log.html#updates-say-why">When an update does not go through, the computer says why</a></h2>
+        <p>Tlonix updates itself in the background. If that has not worked for a day, you are told once, and <code>tlonix status</code> gives the reason in plain words: no network, not enough room, a laptop on battery, an app NixOS no longer has. An app that is gone is left out and named, and the rest goes on.</p>
+        <p>On computers that start with systemd-boot, a new version that does not reach the login in three starts is set aside, and the one before runs again. Old versions are cleared once a week; the newest three, and everything younger than two weeks, stay.</p>
+        <p><code>tlonix doctor</code> names your graphics card and its driver. For a computer whose only graphics card is one that NVIDIA’s drivers still support, it prints the lines that switch on NVIDIA’s own driver. We have not tried that driver on a real card yet.</p>
+      </article></li>
+
       <li><article class="log-entry" id="loki" aria-labelledby="loki-t">
         <p class="log-meta"><time datetime="2026-12-24">24 December 2026</time><span class="st st-today">works today</span></p>
         <h2 id="loki-t"><a href="log.html#loki">Your computer can work for you in Loki</a></h2>
@@ -86,7 +102,7 @@
         <h2 id="desk-any-screen-t"><a href="log.html#desk-any-screen">The desktop fits the screen you have, and speaks your language</a></h2>
         <p>The login, the locked screen, the launcher, the notices and the player now measure the screen they are on and the size of your letters. We tried each at thirteen sizes or more, from a small old laptop to a wide 4K monitor. A long notice opens with More, and a notice you are reading stays.</p>
         <p>Plug in a second screen and it gets the sky and a bar too. On a computer with a touch screen, the login has keys to tap. While the computer starts you see one calm picture, and the question for the disk’s passphrase is part of it.</p>
-        <p>These parts, and the settings of the sky, now speak German, Spanish, French and Brazilian Portuguese as well as English. They follow the language of the system. Virgil’s own window, the panel behind the clock, and what Tlonix prints in the terminal, are still in English.</p>
+        <p>These parts, and the settings of the sky, now speak German, Spanish, French and Brazilian Portuguese as well as English. They follow the language of the system. Virgil’s own window, and what Tlonix prints in the terminal, are still in English.</p>
       </article></li>
 
       <li><article class="log-entry" id="keys-by-number" aria-labelledby="keys-by-number-t">

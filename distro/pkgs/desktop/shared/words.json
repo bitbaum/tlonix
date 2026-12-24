@@ -1571,6 +1571,12 @@
     "fr": "Coller",
     "pt-BR": "Colar"
   },
+  "Find out why": {
+    "de": "Den Grund suchen",
+    "es": "Averiguar por qué",
+    "fr": "Chercher pourquoi",
+    "pt-BR": "Descobrir por quê"
+  },
   "Clock": {
     "de": "Uhr",
     "es": "Reloj",
@@ -1582,5 +1588,558 @@
     "es": "La hora; detrás, el mes, el tiempo, alarmas, temporizadores y otras ciudades",
     "fr": "L’heure ; derrière elle, le mois, la météo, les alarmes, les minuteurs et d’autres villes",
     "pt-BR": "A hora; por trás dela, o mês, o tempo, alarmes, timers e outras cidades"
+  },
+  "Clock: {time}, {date}": {
+    "de": "Uhr: {time}, {date}",
+    "es": "Reloj: {time}, {date}",
+    "fr": "Horloge : {time}, {date}",
+    "pt-BR": "Relógio: {time}, {date}"
+  },
+  "Clock: {time}, {date}, an alarm rings": {
+    "de": "Uhr: {time}, {date}, ein Wecker klingelt",
+    "es": "Reloj: {time}, {date}, suena una alarma",
+    "fr": "Horloge : {time}, {date}, une alarme sonne",
+    "pt-BR": "Relógio: {time}, {date}, um alarme está tocando"
+  },
+  "24-hour time": {
+    "de": "24-Stunden-Format",
+    "es": "Formato de 24 horas",
+    "fr": "Format 24 heures",
+    "pt-BR": "Formato de 24 horas"
+  },
+  "Open the clock app": {
+    "de": "Uhr-App öffnen",
+    "es": "Abrir la aplicación Reloj",
+    "fr": "Ouvrir l’application Horloge",
+    "pt-BR": "Abrir o aplicativo Relógio"
+  },
+  "The clock app is not on this computer.": {
+    "de": "Die Uhr-App ist nicht auf diesem Computer.",
+    "es": "La aplicación Reloj no está en este ordenador.",
+    "fr": "L’application Horloge n’est pas sur cet ordinateur.",
+    "pt-BR": "O aplicativo Relógio não está neste computador."
+  },
+  "Time is up: {length}": {
+    "de": "Die Zeit ist um: {length}",
+    "es": "Tiempo cumplido: {length}",
+    "fr": "Temps écoulé : {length}",
+    "pt-BR": "Tempo esgotado: {length}"
+  },
+  "5 more minutes": {
+    "de": "Noch 5 Minuten",
+    "es": "5 minutos más",
+    "fr": "Encore 5 minutes",
+    "pt-BR": "Mais 5 minutos"
+  },
+  "Stop ringing": {
+    "en": "Stop",
+    "de": "Stoppen",
+    "es": "Detener",
+    "fr": "Arrêter",
+    "pt-BR": "Parar"
+  },
+  "{n} s": {
+    "de": "{n} Sek.",
+    "es": "{n} s",
+    "fr": "{n} s",
+    "pt-BR": "{n} s"
+  },
+  "{n} h": {
+    "de": "{n} Std.",
+    "es": "{n} h",
+    "fr": "{n} h",
+    "pt-BR": "{n} h"
+  },
+  "Show degrees Celsius": {
+    "de": "Grad Celsius zeigen",
+    "es": "Mostrar grados Celsius",
+    "fr": "Afficher en degrés Celsius",
+    "pt-BR": "Mostrar em graus Celsius"
+  },
+  "Show degrees Fahrenheit": {
+    "de": "Grad Fahrenheit zeigen",
+    "es": "Mostrar grados Fahrenheit",
+    "fr": "Afficher en degrés Fahrenheit",
+    "pt-BR": "Mostrar em graus Fahrenheit"
+  },
+  "Clear sky": {
+    "de": "Klar",
+    "es": "Despejado",
+    "fr": "Ciel dégagé",
+    "pt-BR": "Céu limpo"
+  },
+  "Mostly clear": {
+    "de": "Meist klar",
+    "es": "Casi despejado",
+    "fr": "Plutôt dégagé",
+    "pt-BR": "Céu quase limpo"
+  },
+  "Some clouds": {
+    "de": "Leicht bewölkt",
+    "es": "Algunas nubes",
+    "fr": "Quelques nuages",
+    "pt-BR": "Algumas nuvens"
+  },
+  "Overcast": {
+    "de": "Bedeckt",
+    "es": "Cubierto",
+    "fr": "Couvert",
+    "pt-BR": "Nublado"
+  },
+  "Fog": {
+    "de": "Nebel",
+    "es": "Niebla",
+    "fr": "Brouillard",
+    "pt-BR": "Neblina"
+  },
+  "Freezing rain": {
+    "de": "Eisregen",
+    "es": "Lluvia helada",
+    "fr": "Pluie verglaçante",
+    "pt-BR": "Chuva congelante"
+  },
+  "Drizzle": {
+    "de": "Nieselregen",
+    "es": "Llovizna",
+    "fr": "Bruine",
+    "pt-BR": "Garoa"
+  },
+  "Rain": {
+    "de": "Regen",
+    "es": "Lluvia",
+    "fr": "Pluie",
+    "pt-BR": "Chuva"
+  },
+  "Showers": {
+    "de": "Schauer",
+    "es": "Chubascos",
+    "fr": "Averses",
+    "pt-BR": "Pancadas de chuva"
+  },
+  "Snow": {
+    "de": "Schnee",
+    "es": "Nieve",
+    "fr": "Neige",
+    "pt-BR": "Neve"
+  },
+  "Thunderstorm": {
+    "de": "Gewitter",
+    "es": "Tormenta",
+    "fr": "Orage",
+    "pt-BR": "Tempestade"
+  },
+  "{day}: {sky}, {high} to {low}": {
+    "de": "{day}: {sky}, {high} bis {low}",
+    "es": "{day}: {sky}, de {high} a {low}",
+    "fr": "{day} : {sky}, de {high} à {low}",
+    "pt-BR": "{day}: {sky}, de {high} a {low}"
+  },
+  "Today": {
+    "de": "Heute",
+    "es": "Hoy",
+    "fr": "Aujourd’hui",
+    "pt-BR": "Hoje"
+  },
+  "tomorrow": {
+    "de": "morgen",
+    "es": "mañana",
+    "fr": "demain",
+    "pt-BR": "amanhã"
+  },
+  "yesterday": {
+    "de": "gestern",
+    "es": "ayer",
+    "fr": "hier",
+    "pt-BR": "ontem"
+  },
+  "No place is known here, so no weather.": {
+    "de": "Ort unbekannt, darum kein Wetter.",
+    "es": "Lugar desconocido, por eso no hay previsión.",
+    "fr": "Lieu inconnu, donc pas de météo.",
+    "pt-BR": "Lugar desconhecido, por isso sem previsão."
+  },
+  "The weather is off; nothing is asked.": {
+    "de": "Das Wetter ist aus; es wird nichts abgefragt.",
+    "es": "El tiempo está desactivado; no se consulta nada.",
+    "fr": "La météo est désactivée ; rien n’est demandé.",
+    "pt-BR": "A previsão está desligada; nada é consultado."
+  },
+  "The weather did not answer.": {
+    "de": "Der Wetterdienst hat nicht geantwortet.",
+    "es": "El servicio del tiempo no ha respondido.",
+    "fr": "Le service météo n’a pas répondu.",
+    "pt-BR": "O serviço de previsão não respondeu."
+  },
+  "Open-Meteo, for {place}": {
+    "de": "Open-Meteo, für {place}",
+    "es": "Open-Meteo, para {place}",
+    "fr": "Open-Meteo, pour {place}",
+    "pt-BR": "Open-Meteo, para {place}"
+  },
+  "Open-Meteo, for {place}, from {time}": {
+    "de": "Open-Meteo, für {place}, Stand {time}",
+    "es": "Open-Meteo, para {place}, actualizado: {time}",
+    "fr": "Open-Meteo, pour {place}, relevé à {time}",
+    "pt-BR": "Open-Meteo, para {place}, atualizado: {time}"
+  },
+  "Open-Meteo, for your area": {
+    "de": "Open-Meteo, für deine Gegend",
+    "es": "Open-Meteo, para tu zona",
+    "fr": "Open-Meteo, pour votre région",
+    "pt-BR": "Open-Meteo, para a sua região"
+  },
+  "Open-Meteo, for your area, from {time}": {
+    "de": "Open-Meteo, für deine Gegend, Stand {time}",
+    "es": "Open-Meteo, para tu zona, actualizado: {time}",
+    "fr": "Open-Meteo, pour votre région, relevé à {time}",
+    "pt-BR": "Open-Meteo, para a sua região, atualizado: {time}"
+  },
+  "Turn off": {
+    "de": "Ausschalten",
+    "es": "Desactivar",
+    "fr": "Désactiver",
+    "pt-BR": "Desligar"
+  },
+  "Turn on": {
+    "de": "Einschalten",
+    "es": "Activar",
+    "fr": "Activer",
+    "pt-BR": "Ligar"
+  },
+  "Turn off the weather": {
+    "de": "Das Wetter ausschalten",
+    "es": "Desactivar el tiempo",
+    "fr": "Désactiver la météo",
+    "pt-BR": "Desligar a previsão do tempo"
+  },
+  "Turn on the weather": {
+    "de": "Das Wetter einschalten",
+    "es": "Activar el tiempo",
+    "fr": "Activer la météo",
+    "pt-BR": "Ligar a previsão do tempo"
+  },
+  "{month} {year}": {
+    "de": "{month} {year}",
+    "es": "{month} de {year}",
+    "fr": "{month} {year}",
+    "pt-BR": "{month} de {year}"
+  },
+  "The month before": {
+    "de": "Voriger Monat",
+    "es": "Mes anterior",
+    "fr": "Mois précédent",
+    "pt-BR": "Mês anterior"
+  },
+  "The month after": {
+    "de": "Nächster Monat",
+    "es": "Mes siguiente",
+    "fr": "Mois suivant",
+    "pt-BR": "Próximo mês"
+  },
+  "Week {n}": {
+    "de": "Woche {n}",
+    "es": "Semana {n}",
+    "fr": "Semaine {n}",
+    "pt-BR": "Semana {n}"
+  },
+  "{date}, tomorrow": {
+    "de": "{date}, morgen",
+    "es": "{date}, mañana",
+    "fr": "{date}, demain",
+    "pt-BR": "{date}, amanhã"
+  },
+  "{date}, yesterday": {
+    "de": "{date}, gestern",
+    "es": "{date}, ayer",
+    "fr": "{date}, hier",
+    "pt-BR": "{date}, ontem"
+  },
+  "{date}, in {n} days": {
+    "de": "{date}, in {n} Tagen",
+    "es": "{date}, dentro de {n} días",
+    "fr": "{date}, dans {n} jours",
+    "pt-BR": "{date}, daqui a {n} dias"
+  },
+  "{date}, {n} days ago": {
+    "de": "{date}, vor {n} Tagen",
+    "es": "{date}, hace {n} días",
+    "fr": "{date}, il y a {n} jours",
+    "pt-BR": "{date}, há {n} dias"
+  },
+  "Alarms and timers": {
+    "de": "Wecker und Timer",
+    "es": "Alarmas y temporizadores",
+    "fr": "Alarmes et minuteurs",
+    "pt-BR": "Alarmes e timers"
+  },
+  "Other cities": {
+    "de": "Andere Städte",
+    "es": "Otras ciudades",
+    "fr": "Autres villes",
+    "pt-BR": "Outras cidades"
+  },
+  "News": {
+    "de": "Nachrichten",
+    "es": "Noticias",
+    "fr": "Actualités",
+    "pt-BR": "Notícias"
+  },
+  "Over": {
+    "de": "Abgelaufen",
+    "es": "Terminado",
+    "fr": "Terminé",
+    "pt-BR": "Encerrado"
+  },
+  "Timer": {
+    "de": "Timer",
+    "es": "Temporizador",
+    "fr": "Minuteur",
+    "pt-BR": "Timer"
+  },
+  "Timer, {length}": {
+    "de": "Timer, {length}",
+    "es": "Temporizador, {length}",
+    "fr": "Minuteur, {length}",
+    "pt-BR": "Timer, {length}"
+  },
+  "Start": {
+    "de": "Starten",
+    "es": "Iniciar",
+    "fr": "Démarrer",
+    "pt-BR": "Iniciar"
+  },
+  "Start this timer again": {
+    "de": "Diesen Timer neu starten",
+    "es": "Iniciar de nuevo este temporizador",
+    "fr": "Relancer ce minuteur",
+    "pt-BR": "Iniciar este timer de novo"
+  },
+  "Remove": {
+    "de": "Entfernen",
+    "es": "Quitar",
+    "fr": "Retirer",
+    "pt-BR": "Remover"
+  },
+  "Remove this timer": {
+    "de": "Diesen Timer entfernen",
+    "es": "Quitar este temporizador",
+    "fr": "Retirer ce minuteur",
+    "pt-BR": "Remover este timer"
+  },
+  "Remove this alarm": {
+    "de": "Diesen Wecker entfernen",
+    "es": "Quitar esta alarma",
+    "fr": "Retirer cette alarme",
+    "pt-BR": "Remover este alarme"
+  },
+  "Remove {name}": {
+    "de": "{name} entfernen",
+    "es": "Quitar {name}",
+    "fr": "Retirer {name}",
+    "pt-BR": "Remover {name}"
+  },
+  "Again at {time}": {
+    "de": "Wieder um {time}",
+    "es": "De nuevo: {time}",
+    "fr": "De nouveau à {time}",
+    "pt-BR": "De novo: {time}"
+  },
+  "Every day": {
+    "de": "Jeden Tag",
+    "es": "Todos los días",
+    "fr": "Tous les jours",
+    "pt-BR": "Todos os dias"
+  },
+  "Daily": {
+    "de": "Täglich",
+    "es": "A diario",
+    "fr": "Chaque jour",
+    "pt-BR": "Todo dia"
+  },
+  "Weekdays": {
+    "de": "Mo bis Fr",
+    "es": "Entre semana",
+    "fr": "En semaine",
+    "pt-BR": "Dias úteis"
+  },
+  "Weekends": {
+    "de": "Am Wochenende",
+    "es": "Fines de semana",
+    "fr": "Le week-end",
+    "pt-BR": "Fins de semana"
+  },
+  "Once": {
+    "de": "Einmal",
+    "es": "Una vez",
+    "fr": "Une fois",
+    "pt-BR": "Uma vez"
+  },
+  "Once, today": {
+    "de": "Einmal, heute",
+    "es": "Una vez, hoy",
+    "fr": "Une fois, aujourd’hui",
+    "pt-BR": "Uma vez, hoje"
+  },
+  "Once, tomorrow": {
+    "de": "Einmal, morgen",
+    "es": "Una vez, mañana",
+    "fr": "Une fois, demain",
+    "pt-BR": "Uma vez, amanhã"
+  },
+  "Once, in {n} days": {
+    "de": "Einmal, in {n} Tagen",
+    "es": "Una vez, dentro de {n} días",
+    "fr": "Une fois, dans {n} jours",
+    "pt-BR": "Uma vez, daqui a {n} dias"
+  },
+  "On": {
+    "de": "An",
+    "es": "Activada",
+    "fr": "Activée",
+    "pt-BR": "Ligado"
+  },
+  "Off": {
+    "de": "Aus",
+    "es": "Desactivada",
+    "fr": "Désactivée",
+    "pt-BR": "Desligado"
+  },
+  "Alarm on: turn it off": {
+    "de": "Wecker an: ausschalten",
+    "es": "Alarma activada: desactivarla",
+    "fr": "Alarme activée : la désactiver",
+    "pt-BR": "Alarme ligado: desligar"
+  },
+  "Alarm off: turn it on": {
+    "de": "Wecker aus: einschalten",
+    "es": "Alarma desactivada: activarla",
+    "fr": "Alarme désactivée : l’activer",
+    "pt-BR": "Alarme desligado: ligar"
+  },
+  "Start a timer of {n} minutes": {
+    "de": "Einen Timer von {n} Minuten starten",
+    "es": "Iniciar un temporizador de {n} minutos",
+    "fr": "Démarrer un minuteur de {n} minutes",
+    "pt-BR": "Iniciar um timer de {n} minutos"
+  },
+  "Alarm": {
+    "de": "Wecker",
+    "es": "Alarma",
+    "fr": "Alarme",
+    "pt-BR": "Alarme"
+  },
+  "Time for the alarm, like 7:30": {
+    "de": "Uhrzeit für den Wecker, etwa 7:30",
+    "es": "Hora de la alarma, por ejemplo 7:30",
+    "fr": "Heure de l’alarme, par exemple 7:30",
+    "pt-BR": "Hora do alarme, por exemplo 7:30"
+  },
+  "Set": {
+    "de": "Stellen",
+    "es": "Poner",
+    "fr": "Régler",
+    "pt-BR": "Definir"
+  },
+  "Set the alarm": {
+    "de": "Den Wecker stellen",
+    "es": "Poner la alarma",
+    "fr": "Régler l’alarme",
+    "pt-BR": "Definir o alarme"
+  },
+  "A timer is running": {
+    "de": "Ein Timer läuft",
+    "es": "Hay un temporizador en marcha",
+    "fr": "Un minuteur est en cours",
+    "pt-BR": "Há um timer em andamento"
+  },
+  "The clock service does not answer.": {
+    "de": "Der Uhrdienst antwortet nicht.",
+    "es": "El servicio del reloj no responde.",
+    "fr": "Le service de l’horloge ne répond pas.",
+    "pt-BR": "O serviço do relógio não responde."
+  },
+  "The clock service refused that.": {
+    "de": "Der Uhrdienst hat das abgelehnt.",
+    "es": "El servicio del reloj lo ha rechazado.",
+    "fr": "Le service de l’horloge a refusé.",
+    "pt-BR": "O serviço do relógio recusou isso."
+  },
+  "A city, like Tokyo or Lisbon": {
+    "de": "Eine Stadt, etwa Tokio oder Lissabon",
+    "es": "Una ciudad, como Tokio o Lisboa",
+    "fr": "Une ville, comme Tokyo ou Lisbonne",
+    "pt-BR": "Uma cidade, como Tóquio ou Lisboa"
+  },
+  "No such city here. Try a larger one near it.": {
+    "de": "Diese Stadt ist nicht dabei. Versuch es mit einer größeren in der Nähe.",
+    "es": "Esa ciudad no está aquí. Prueba con una más grande que esté cerca.",
+    "fr": "Cette ville n’est pas dans la liste. Essayez-en une plus grande, tout près.",
+    "pt-BR": "Essa cidade não está aqui. Tente uma maior, por perto."
+  },
+  "No news here unless you want some. Name a paper or a blog you trust; it is read only when you open the clock.": {
+    "de": "Nachrichten gibt es hier nur, wenn du welche willst. Nenne eine Zeitung oder einen Blog, dem du vertraust; abgefragt wird nur, wenn du die Uhr öffnest.",
+    "es": "Aquí solo hay noticias si tú quieres. Indica un periódico o un blog de confianza; solo se consulta cuando abres el reloj.",
+    "fr": "Pas d’actualités ici, sauf si vous en voulez. Indiquez un journal ou un blog de confiance ; il n’est consulté que lorsque vous ouvrez l’horloge.",
+    "pt-BR": "Aqui só há notícias se você quiser. Indique um jornal ou um blog em que você confia; ele só é consultado quando você abre o relógio."
+  },
+  "Its address, like example.org": {
+    "de": "Die Adresse, etwa example.org",
+    "es": "Su dirección, como example.org",
+    "fr": "Son adresse, comme example.org",
+    "pt-BR": "O endereço, como example.org"
+  },
+  "Asking there…": {
+    "de": "Wird abgefragt …",
+    "es": "Consultando…",
+    "fr": "Consultation en cours…",
+    "pt-BR": "Consultando…"
+  },
+  "That is not a web address.": {
+    "de": "Das ist keine Webadresse.",
+    "es": "Eso no es una dirección web.",
+    "fr": "Ce n’est pas une adresse web.",
+    "pt-BR": "Isso não é um endereço da web."
+  },
+  "Eight sources are the most.": {
+    "de": "Mehr als acht Quellen gehen nicht.",
+    "es": "El máximo son ocho fuentes.",
+    "fr": "Huit sources au maximum.",
+    "pt-BR": "O máximo são oito fontes."
+  },
+  "{name} does not answer.": {
+    "de": "{name} antwortet nicht.",
+    "es": "{name} no responde.",
+    "fr": "{name} ne répond pas.",
+    "pt-BR": "{name} não responde."
+  },
+  "{name} names no feed. If you know its feed’s own address, give that.": {
+    "de": "{name} nennt keinen Feed. Wenn du die Adresse des Feeds kennst, gib sie ein.",
+    "es": "{name} no indica ningún feed. Si conoces la dirección del feed, escríbela.",
+    "fr": "{name} n’indique aucun flux. Si vous connaissez l’adresse du flux, saisissez-la.",
+    "pt-BR": "{name} não indica nenhum feed. Se você souber o endereço do feed, digite-o."
+  },
+  "{names} did not answer.": {
+    "de": {
+      "one": "{names} hat nicht geantwortet.",
+      "other": "{names} haben nicht geantwortet."
+    },
+    "es": {
+      "one": "{names} no ha respondido.",
+      "other": "{names} no han respondido."
+    },
+    "fr": {
+      "one": "{names} n’a pas répondu.",
+      "other": "{names} n’ont pas répondu."
+    },
+    "pt-BR": {
+      "one": "{names} não respondeu.",
+      "other": "{names} não responderam."
+    }
+  },
+  "d MMM": {
+    "de": "d. MMM",
+    "es": "d MMM",
+    "fr": "d MMM",
+    "pt-BR": "d MMM"
   }
 }

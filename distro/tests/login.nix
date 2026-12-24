@@ -54,6 +54,12 @@ in
         machine.send_chars("alice\n")
         machine.wait_until_succeeds("pgrep -u alice plasmashell", timeout=180)
         machine.wait_until_fails("pgrep -f '[s]ddm-greeter'", timeout=60)
+        # A login that ends on the sky alone, without the bar, is not one.
+        machine.wait_until_succeeds(
+            "su - alice -c 'XDG_RUNTIME_DIR=/run/user/1000 busctl --user call org.kde.plasmashell /PlasmaShell"
+            " org.kde.PlasmaShell evaluateScript s \"print(panels().length)\"' | grep '\"[1-9]'",
+            timeout=180,
+        )
         machine.sleep(20)
         machine.screenshot(f"{machine.name}-logged-in")
 

@@ -87,9 +87,9 @@ jobs:
       - name: Build the wallpaper, its archive, the installer and the look
         run: nix build .#sky .#sky-plasmoid .#install-sky .#look .#music --no-link --print-out-paths -L
 
-      - name: Check the `tlonix` command, the shell and what a builder expects
+      - name: Check the `tlonix` command, the shell, the updater, what a builder expects and what coding agents are told
         if: matrix.system == 'x86_64-linux'
-        run: nix build .#checks.x86_64-linux.cli .#checks.x86_64-linux.shell .#checks.x86_64-linux.builders -L --print-out-paths | xargs cat
+        run: nix build .#checks.x86_64-linux.cli .#checks.x86_64-linux.projects .#checks.x86_64-linux.shell .#checks.x86_64-linux.builders .#checks.x86_64-linux.machine .#checks.x86_64-linux.updater .#checks.x86_64-linux.agents .#checks.x86_64-linux.crash-card -L --print-out-paths | xargs cat
 
       - name: Check that a computer joins Loki, and what it sends
         if: matrix.system == 'x86_64-linux'
@@ -183,9 +183,11 @@ jobs:
         # weight:  memory and processor at rest, as Tlonix is and light.
         # printing: a computer that was told yes finds a printer on the network
         #          and prints; it says nothing about itself.
+        # updates: an update that does not start is given up by the start menu,
+        #          the version before runs again, and the next one goes through.
         # steady:  the desktop goes first on an overloaded computer, and a hard
         #          power-off leaves notes the next start can read.
-        test: [desktop, login, becomes, weight, printing, steady]
+        test: [desktop, login, becomes, weight, printing, steady, updates]
     runs-on: ubuntu-latest
     timeout-minutes: 60
     concurrency:

@@ -468,14 +468,17 @@ Moon and the stars are computed on your machine and need no network.
 
 **Updates.** Every hour the machine asks GitHub for the newest NixOS and
 Tlonix and, if either moved, downloads what changed from `cache.nixos.org`
-(and Claude Code from Anthropic, if you installed it) and builds the new
-version in the background. Nothing changes while you work: Virgil tells you
+(the parts of Virgil from `registry.npmjs.org`, NVIDIA's driver from
+`download.nvidia.com` and Claude Code from Anthropic, if you installed those)
+and builds the new version in the background. Nothing changes while you work: Virgil tells you
 once that an update is ready and what is in it, with "Use it now" and "At
 next restart". Tlonix comes from its `stable` channel, which only moves after
 Tlonix's own checks passed. It waits while the laptop is on battery or the
 connection is metered. A failed build changes nothing and is tried again
-after a day, and the version
-before is always in the boot menu. Switch it off with
+after a day, and the version before is always in the boot menu. If a new
+version does not start three times, the one before runs again by itself (with
+systemd-boot). When updates stop going on, a notice says so once, and
+`tlonix status` says why. Switch them off with
 `tlonix.updates.enable = false;`; `journalctl -u tlonix-update` shows what
 it did.
 

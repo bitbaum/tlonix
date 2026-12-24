@@ -66,6 +66,22 @@
   <div class="wrap">
     <ol class="log-list">
 
+      <li><article class="log-entry" id="projects-and-helpers" aria-labelledby="projects-and-helpers-t">
+        <p class="log-meta"><time datetime="2026-12-24">24 décembre 2026</time><span class="st st-today">fonctionne aujourd'hui</span></p>
+        <h2 id="projects-and-helpers-t"><a href="fr/log.html#projects-and-helpers">Chaque projet a ses propres outils, et les assistants de code connaissent cet ordinateur</a></h2>
+        <p>Tapez <code>tlonix env</code> dans le dossier d’un projet. La commande regarde ce qui s’y trouve (Node, Python, Rust, Go et d’autres) et écrit deux petits fichiers, que vous voyez d’abord. Autorisez le dossier une fois : ses outils sont là quand vous y entrez, et partis quand vous en sortez. <code>tlonix new</code> commence un projet, et <code>tlonix git</code> règle git en quelques questions.</p>
+        <p>Claude Code, Codex et opencode savent dès le départ que c’est Tlonix, comment ajouter un programme et à quoi ne pas toucher. Après <code>tlonix agents add</code>, une modification du système voulue par l’un d’eux peut être confiée à Virgil, où elle attend votre oui.</p>
+        <p><code>tlonix code</code> ouvre l’assistant que vous avez choisi et garde le dossier tel qu’il était ; <code>tlonix code --undo</code> le remet en place. Ce que produit une compilation, les fichiers de plus de 20 Mo et les projets à l’intérieur du dossier ne sont pas gardés. Quand une commande échoue, <code>tlonix explain</code> en demande la raison au modèle que vous avez choisi, après vous avoir montré tout ce qui serait envoyé.</p>
+      </article></li>
+
+      <li><article class="log-entry" id="updates-say-why" aria-labelledby="updates-say-why-t">
+        <p class="log-meta"><time datetime="2026-12-24">24 décembre 2026</time><span class="st st-today">fonctionne aujourd'hui</span></p>
+        <h2 id="updates-say-why-t"><a href="fr/log.html#updates-say-why">Quand une mise à jour échoue, l’ordinateur dit pourquoi</a></h2>
+        <p>Tlonix se met à jour en arrière-plan. Si cela échoue pendant une journée, vous l’apprenez une fois, et <code>tlonix status</code> donne la raison en mots simples : pas de réseau, pas assez de place, un portable sur batterie, une application que NixOS n’a plus. Cette application est laissée de côté et nommée, et le reste continue.</p>
+        <p>Sur les ordinateurs qui démarrent avec systemd-boot, une nouvelle version qui n’atteint pas l’écran de connexion en trois démarrages est mise de côté, et la précédente revient. Les anciennes versions sont nettoyées une fois par semaine ; les trois plus récentes, et tout ce qui a moins de deux semaines, restent.</p>
+        <p><code>tlonix doctor</code> nomme votre carte graphique et son pilote. Si la seule carte est de celles que les pilotes de NVIDIA prennent encore en charge, il affiche les lignes qui activent le pilote de NVIDIA. Nous n’avons pas encore essayé ce pilote sur une vraie carte.</p>
+      </article></li>
+
       <li><article class="log-entry" id="loki" aria-labelledby="loki-t">
         <p class="log-meta"><time datetime="2026-12-24">24 décembre 2026</time><span class="st st-today">fonctionne aujourd'hui</span></p>
         <h2 id="loki-t"><a href="fr/log.html#loki">Votre ordinateur peut travailler pour vous dans Loki</a></h2>
@@ -88,7 +104,7 @@
         <h2 id="desk-any-screen-t"><a href="fr/log.html#desk-any-screen">Le bureau s’adapte à votre écran et parle votre langue</a></h2>
         <p>L’écran de connexion, l’écran verrouillé, le lanceur, les notifications et le lecteur mesurent maintenant l’écran où ils se trouvent et la taille de vos lettres. Nous avons essayé chacun dans au moins treize tailles, d’un petit portable ancien à un large écran 4K. Une longue notification s’ouvre avec « Plus », et celle que vous lisez reste.</p>
         <p>Branchez un deuxième écran : il reçoit lui aussi le ciel et une barre. Sur un ordinateur à écran tactile, l’écran de connexion a des touches à toucher du doigt. Pendant le démarrage vous voyez une seule image calme, et la demande de la phrase secrète du disque en fait partie.</p>
-        <p>Tout cela, ainsi que les réglages du ciel, parle maintenant allemand, espagnol, français et portugais du Brésil, en plus de l’anglais, selon la langue du système. La fenêtre de Virgil, le panneau derrière l’horloge et ce que Tlonix écrit dans le terminal restent en anglais.</p>
+        <p>Tout cela, ainsi que les réglages du ciel, parle maintenant allemand, espagnol, français et portugais du Brésil, en plus de l’anglais, selon la langue du système. La fenêtre de Virgil et ce que Tlonix écrit dans le terminal restent en anglais.</p>
       </article></li>
 
       <li><article class="log-entry" id="keys-by-number" aria-labelledby="keys-by-number-t">

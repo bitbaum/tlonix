@@ -25,10 +25,12 @@ And, as a preview of the version after it:
 
 What it is not, yet:
 
-- Virgil knows **59 settings and installing apps**, and nothing else. He
-  acts only on what you ask, and changes the system only after its password
-  dialog.
-- It brings **few applications** beyond what Plasma brings (a video player, a calculator and a clock), and no binary cache
+- Virgil knows **59 settings** by name, and how to install apps. For any other
+  change to the system he needs a model you chose, and proposes it: it is
+  built first, and used only after the system's password dialog. He acts only
+  on what you ask.
+- It brings **few applications** beyond what Plasma brings (a video player, a
+  calculator and a clock), and no binary cache
   of its own: its small packages are built on your machine, everything
   else comes from the public NixOS cache.
 - The **licence is being decided**. Until it is, this repository carries none.
@@ -103,24 +105,46 @@ things a person does with the machine. Each level answers `--help`.
 
 | Command | What it does |
 | --- | --- |
-| `tlonix status` | this machine: whether it is Tlonix, the generation that runs, the NixOS version, the machine's flake and what its `flake.lock` pins, and the World each desktop shows |
-| `tlonix update` | updates the flake's inputs and switches to the new system; prints both commands first and asks before it runs them (`--yes` answers for you) |
+| `tlonix status` | this machine: whether it is Tlonix, the generation that runs, the NixOS version, the machine's flake and what its `flake.lock` pins, how the automatic updates are going, and the World each desktop shows |
+| `tlonix update` | gets the newest versions now, through the same service as the hourly look, says what changed and asks before using them (`--yes` answers for you). With `tlonix.updates.enable = false` it runs the two commands by hand, printed first |
 | `tlonix rollback` | switches back to the system before, the same way (`--yes` answers for you) |
 | `tlonix generations` | the earlier systems, and which one runs |
 | `tlonix world list` | the Worlds, and which one each desktop shows |
 | `tlonix world set <World>` | shows a World, or `next`, `today`, `none` |
 | `tlonix virgil` | opens Virgil, the guide (also Meta+Space) |
-| `tlonix code [helper]` | starts your coding helper (Claude Code, Codex, OpenCode, Gemini, Aider, Goose: the first that is installed, or the one in `TLONIX_CODE`) in the folder you are in; `--list` shows which are here |
+| `tlonix ask WORDS` | asks Virgil from the terminal; what another command says can be sent along (`journalctl -b -p err \| tlonix ask what is wrong`). Says who it goes to; what he would change waits for your yes in his window |
+| `tlonix explain` | why the last command failed; `tlonix explain crash` for a program that crashed. Shows everything it would send, and asks first |
+| `tlonix settings`, `programs`, `keys`, `playing` | what Virgil can change and how it stands, what is in the menu, the keys, what plays |
+| `tlonix new NAME [kind]` | starts a project: a folder with git, and with its own tools if you name a kind; shows what it makes and asks first |
+| `tlonix env [kind]` | gives the project in this folder its own tools (`shell.nix` and `.envrc`), chosen by what the folder holds or by name; shows both and asks, and never writes over a file; `--list` names the kinds |
+| `tlonix git` | sets git up with a few questions: your name, your address, a key for this computer if you want one; nothing is sent. `tlonix git key` prints the public half |
+| `tlonix code [helper]` | starts your coding helper in the folder you are in, with the project's own tools once you allowed them; `--list` shows which are here and which are at work, `--default` chooses the one that opens (else the first that is installed; `TLONIX_CODE` wins). The folder is kept as it was before (all but what a build leaves, files over 20 MB and projects inside it), and `tlonix code --undo` puts it back |
+| `tlonix agents` | the coding helpers here, and what each knows of this computer; `add` gives one the tools of `tlonix mcp`, `remove` takes them back. Both show what they would write, and ask |
+| `tlonix mcp` | those tools, for a helper to start: reading how the computer is, and proposing a change that waits for your yes in Virgil |
 | `tlonix shell plain` | new terminals have nothing added (`comfort` gives it back); your own choice, nobody else's |
-| `tlonix doctor` | basic checks of this machine, each with ok, warn or FAIL |
+| `tlonix doctor` | basic checks of this machine, each with ok, warn or FAIL: among them the updates, room on `/boot`, and the graphics card with the line for a better driver |
 | `tlonix help [command]` | the help, or the help of one command |
 | `tlonix --version` | the version |
+
+Tab completes all of these in bash.
+
+The package set in a `shell.nix` that `tlonix env` writes is the one in this
+machine's `flake.lock`, by commit and hash. Another computer gets the same,
+and this one has it already. It is a `shell.nix` and not a flake because git
+has to know a flake's files before Nix sees them, and because outside git a
+flake's whole folder is copied. The tools themselves come from
+`cache.nixos.org` when you first enter the folder after `direnv allow`.
 
 `tlonix update` and `tlonix status` find the machine's flake through
 `/etc/tlonix/cli.conf`, which the module writes from `tlonix.updates.flake` and
 `tlonix.updates.configuration`. `TLONIX_FLAKE_DIR` and `TLONIX_CONFIGURATION`
 in the environment win over that file. Without a terminal, `update` and
 `rollback` change nothing unless they are given `--yes`.
+
+`status`, `doctor`, `generations`, `world list`, `settings`, `programs`, `keys`
+and `playing` answer programs too, with `--json`. `tlonix ask` and `tlonix
+explain` send what they send through Virgil, to the model you chose for him and
+to nobody else (see the ledger below).
 
 The command alone is `nix build github:bitbaum/tlonix#cli`.
 
@@ -201,6 +225,10 @@ only.
 | `tlonix.printing.enable` | `false` | Print over the network, with no driver for current printers. (On a USB cable: add `services.ipp-usb.enable = true;`, with which the computer also announces its name to the network.) Off until a yes, because finding a printer asks the local network (see the ledger). Virgil asks when you say "print"; the yes is `"printing": true` in `tlonix.json`. |
 | `tlonix.ai.local.enable` | `false` | Runs Ollama with `tlonix.ai.local.model`, for Virgil's wishes in your own words. The model is downloaded once, when the system switches. The system's own way, for everyone on the computer; one person gets a model for themselves on Virgil's Models page, without a password (see "How Virgil thinks"). |
 | `tlonix.ai.local.model` | a 1.5B-parameter model that can call tools | For wishes neither a setting nor a mood catches. How well and how fast it does: "How Virgil thinks". About a gigabyte on disk. It stays loaded while the computer is on mains power, and ten minutes after the last wish on battery. |
+| `tlonix.containers.enable` | `false` | Containers without root: Podman, also as `docker`, with `docker compose` and distrobox. No service runs as root for it and nobody joins a group. On by itself once Docker or Podman is installed through Virgil. |
+| `tlonix.boards.enable` | `false` | Tools for Arduino, ESP32, Pico and STM32 boards, and their probes without root. A board's serial port on a USB cable works without it. |
+| `tlonix.graphics.nvidia` | `null` | NVIDIA's own driver: `"current"` (GTX 16, RTX 20 and newer) or `"older"` (GTX 750, 900, 10). `tlonix doctor` says which, and the line that accepts its licence. `null`: the free driver. |
+| `tlonix.ai.local.gpu` | `true` with `tlonix.graphics.nvidia` | The local model uses the graphics card, through Vulkan. Also for AMD and Intel cards, when you say so. |
 | `tlonix.loki.enable` | `false` | Lets a person put this computer on their [Loki](https://loki.orangecat.ch) account with `tlonix-loki sign-in`, so that work can be sent to it from anywhere. See "On your Loki account". |
 | `tlonix.loki.url` | `"https://loki.orangecat.ch"` | The Loki it joins. |
 | `tlonix.steady.enable` | `true` | The desktop comes before programs, and programs before background builds; memory is kept for it. Out of memory, a program is closed and not the desktop, and Virgil says which. Notes about freezes are kept for `tlonix-steady report`. |
@@ -214,6 +242,7 @@ only.
 | `tlonix.keys` | see `distro/keys/scheme.json` | The keys. One definition: Plasma shortcuts, the Meta+K sheet, and the manuals. `tlonix.keys.terminal = "Meta+Return";` rebinds; `null` unbinds. |
 | `tlonix.shell.comfort` | `true` | The terminal, for every terminal program: Ctrl+R searches everything typed, Alt+C and `z` go to a folder by a few letters, the prompt shows the folder, the branch and what is not saved, a project's tools appear in its folder (direnv). A person's `~/.bashrc` wins; `tlonix shell plain` is one person's own off. |
 | `tlonix.shell.tools` | ripgrep, fd, jq, unzip | The small tools projects and coding helpers expect, beside git. An empty list leaves them out. |
+| `tlonix.agents.instructions` | `true` | One short text for coding agents, `/etc/tlonix/AGENTS.md`: what is declared where, how to add a program, what never to do, how to go back. It is made from the system itself and placed where Claude Code, Codex and opencode read instructions for a whole machine. It gives them no right they did not have; `false` leaves it out of those places. |
 | `tlonix.tiles.enable` | `false` | Tiles from the first login: windows find their own places. Off or on, Meta+Alt+T changes it, and a person's last choice stays. |
 | `tlonix.guide.shortcut` | `tlonix.keys.virgil` | The keys that open and close his window for typing. Same as `tlonix.keys.virgil`. |
 | `tlonix.guide.listenShortcut` | `tlonix.keys.virgilSpeak` | The keys that open Virgil already listening: hold them, talk, let go; or press them before and after. `null` in `tlonix.keys.virgilSpeak` for none. |
@@ -346,6 +375,9 @@ The look, unless `tlonix.look.enable = false`:
 - A serial port on a USB cable (`ttyUSB*`, `ttyACM*`: Arduino, ESP32) belongs
   to the person at the screen, by systemd's own rule for cameras. No group.
 - Carlito and Caladea, which have the widths of Calibri and Cambria.
+- JetBrains Mono for code (`fonts.fontconfig.defaultFonts.monospace`, and the
+  fixed font in System Settings), and Nerd Fonts' symbols for the pictures
+  that tools in a terminal draw.
 - Plasma 6, the SDDM login screen on Wayland, and Plasma on Wayland as the
   session offered first.
 - Two packages in the system: the sky (`com.tlonix.sky`) and the look (the
@@ -378,7 +410,7 @@ The look, unless `tlonix.look.enable = false`:
   hairline of light (`com.tlonix.glass`), by day as well. Yours to change
   afterwards (System Settings, Plasma Style).
 - **The person's language**: Tlonix's own login, locked screen, launcher,
-  notices, player, settings page, sheet of keys (`tlonix-keys`) and menu entries speak English,
+  notices, player, clock, settings page, sheet of keys (`tlonix-keys`) and menu entries speak English,
   German, Spanish, French and Brazilian Portuguese, whichever comes first in
   the system's or the person's settings. The login takes the system's
   (`i18n.defaultLocale`). In any other language they are English. The one table
@@ -424,7 +456,8 @@ The look, unless `tlonix.look.enable = false`:
   opens the month, the weather for today and the next four days, alarms,
   timers, other cities, and news. Alarms and timers are kept and rung by
   KClock's own service, so they ring with the panel closed (not with the
-  computer asleep or off). There is no news before somebody adds the address
+  computer asleep or off). Other cities have the names Plasma's own clock
+  gives them in the system's language. There is no news before somebody adds the address
   of a feed. Without KClock (`tlonix.basics`) the alarms are not there and the
   rest is. `checks.<system>.clock` gives every command to the real service.
 - **The on-screen displays**: the volume, the light and the like on one line of
@@ -503,7 +536,7 @@ The look, unless `tlonix.look.enable = false`:
   a build of the machine in the background, installed for the next start
   when anything changed: NixOS, Tlonix's `stable` channel, or the machine's
   own description (so a change written there needs no `nixos-rebuild`).
-  `systemctl start tlonix-update` does it at once, without a password. Nothing changes under the
+  `tlonix update` does it at once, without a password. Nothing changes under the
   person working: Virgil says once that an update is ready and what is in it,
   with "Use it now" (`tlonix-update-apply.service`, which anyone at the
   machine may start through polkit; it switches to what the next start would
@@ -514,6 +547,19 @@ The look, unless `tlonix.look.enable = false`:
   them for a day, Virgil says so once and offers "Get them now"
   (`tlonix-update-now.service`). `journalctl -u tlonix-update` says
   what it did.
+- **An update that does not go on says so.** `tlonix status` and `tlonix
+  doctor` give the reason in plain words. A notice says it once: a failure
+  after a day, waiting after three.
+- **A new version that does not start goes back by itself**, with
+  systemd-boot: after three starts that did not get as far as the login, the
+  start menu takes the one before, and a notice says so. Switching the
+  computer off three times at the passphrase counts as well. GRUB does not
+  count; there you choose the earlier entry yourself.
+- **Earlier versions are swept once a week** (NixOS's `nix-gc`). The one that
+  runs, the newest three and everything younger than two weeks stay.
+  `nix.gc.automatic = false;` leaves the sweeping to you.
+- **A fingerprint reader** unlocks the locked screen, once a finger is added
+  in System Settings. The login and `sudo` still ask for the password.
 - **The `stable` channel.** The template follows the branch `stable`, which
   only moves to a commit of `main` after the distro checks (the desktop in a
   virtual machine among them) passed on it. A machine that wants every
@@ -699,7 +745,18 @@ Keeping the machine current, unless `tlonix.updates.enable = false`:
 
 | Who | Calls | When | Sends | Off switch |
 | --- | --- | --- | --- | --- |
-| Updates (`tlonix-update.service`) | `github.com` / `api.github.com` (the newest commit of NixOS and of Tlonix), then `cache.nixos.org` and, for Claude Code if you installed it, `downloads.claude.ai` (the packages that changed) | Every hour, on mains power and an unmetered connection | Which commits and packages it asks for. Nothing about you or the machine beyond what any download shows. | `tlonix.updates.enable = false` |
+| Updates (`tlonix-update.service`) | `github.com` / `api.github.com` (the newest commit of NixOS and of Tlonix), then, for what changed: `cache.nixos.org` (the packages), `registry.npmjs.org` (the parts of Virgil), `download.nvidia.com` (NVIDIA's driver, with `tlonix.graphics.nvidia`) and `downloads.claude.ai` (Claude Code, if you installed it) | Every hour, on mains power and an unmetered connection | Which commits and packages it asks for. Nothing about you or the machine beyond what any download shows. | `tlonix.updates.enable = false` |
+
+Containers, after a yes (`tlonix.containers.enable`, off by default): Podman
+fetches the images you name, from `docker.io` when you name no other place.
+
+A project's own tools, after `tlonix env` or `tlonix new`:
+
+| Who | Calls | When | Sends | Off switch |
+| --- | --- | --- | --- | --- |
+| Nix, for a `shell.nix` that `tlonix env` wrote | `cache.nixos.org` (the tools); `github.com` (the package set) only where that commit is not on the computer | When you first enter the folder after `direnv allow`, or start `tlonix code` in it; the package set also when you name a package to `tlonix env` | Which packages it asks for | Do not run `direnv allow`; `direnv deny` takes it back |
+
+What the tools fetch once they are there (uv, pnpm, cargo) is theirs.
 
 Klangy, when you play something:
 
@@ -765,8 +822,9 @@ Tlonix does not make anybody root by another name.
   user can make Nix run anything as root, so being one is the same as being
   root; a desktop does not need it.
 - It does not switch Docker on. Membership of the `docker` group is also the
-  same as being root (a container can be given the whole disk), so that
-  choice is left to you.
+  same as being root (a container can be given the whole disk).
+  `tlonix.containers.enable` gives the same commands without that: containers
+  run as the person who starts them.
 
 ## The sky: what is computed and how close it is
 
@@ -1018,11 +1076,12 @@ commands on the left are the ones to type on a machine that runs Tlonix; the
 | On a Plasma without Tlonix, the installer installs, selects and removes the sky | | `desktop` |
 | A plain NixOS becomes Tlonix by the documented commands | | `becomes` |
 | The screen locks, and the password opens it | `loginctl lock-session`, then `journalctl -b \| grep -e "built-in locker" -e "Path traversal"` prints nothing | `desktop` |
-| The login, the launcher, the notices and the player fit every screen from 800x480 up (the login to 3840x2160, the others to 3440x1440), also standing upright, with letters twice as large, and in German | `nix build github:bitbaum/tlonix#checks.x86_64-linux.any-screen` | `any-screen` |
+| The login, the launcher, the notices, the player and the clock's panel fit every screen from 800x480 up (the login to 3840x2160, the others to 3440x1440), also standing upright, with letters twice as large, and in German | `nix build github:bitbaum/tlonix#checks.x86_64-linux.any-screen` | `any-screen` |
 | No Tlonix package installs into a folder that belongs to another package | `nix build github:bitbaum/tlonix#checks.x86_64-linux.own-folders && cat result` | `own-folders`, `desktop` |
 | Virgil runs as each person, opens once by himself, shows on Meta+Space (Toggle on D-Bus); a setting is tried live, undone exactly, kept in `~/.config/tlonix/settings.json` and listed in Recently | `systemctl --user status tlonix-guide`, `tlonix-guide try animationSpeed 0.5`, `tlonix-guide undo` | `becomes`, `desktop` |
 | The desktop starts six times in a row and never crashes; broken on purpose, a plain one starts in its place, says so, and leaves the panels alone | `systemctl --user status tlonix-desktop-rescue` | `desktop`, `becomes`, `image` |
 | One yes allows one closed program and no other; every closed app Virgil offers names all it is made of; Bluetooth, git, the loader for foreign programs and the rule for boards are on, and a line of yours turns each off | `nix build .#checks.x86_64-linux.builders` | `builders` |
+| A project gets its own tools by what its folder holds or by name, after a yes, over no file that is there, and git is offered only the two files; every kind's packages exist and are free; git is set up by questions; each coding helper starts by its real name | `tlonix env --list`, `tlonix doctor` | `projects` |
 | The terminal: history search, folders by a few letters and the prompt are there in a real interactive shell; a person's own settings win; plain means none of it | `tlonix shell status` | `shell` |
 | Tiles: two windows share the screen, swap places by keyboard, and are free again | `tlonix-tiles status` | `desktop` |
 | Four desktops; a window sent to the third is there; full screen and back; on top and on every desktop and back, in the tiles too; the terminal over everything comes, hides and still has its text; Ctrl+C copies or stops; the text in a picture is read | `tlonix-keys list` | `desktop` |
@@ -1072,8 +1131,12 @@ image's files, the module or the template change, and every night.
   For Virgil the same: the local model and a provider are exercised against
   stand-ins in his own tests (`guide/test`), not for real, and a system
   change (build, password, switch) is not run in a test machine.
-- **The boot menu** is NixOS's own, waits two seconds here, and is not part
-  of our tests (the test machines start without one).
+- **The boot menu** is NixOS's own and waits two seconds here. The `updates` test starts with
+  systemd-boot; the other test machines start without a menu, and GRUB is
+  not tried.
+- **NVIDIA's driver was never tried on a card.** The checks show that the
+  system can be put together with it (`machine`), not that a screen lights
+  up. Laptops with two graphics chips are not set up.
 - **One graphics card measured**, an integrated one, and neither processor
   use nor battery life on it (see "What it costs"). The stepping down to
   fewer pixels and a slower pace is tried on that card and, in the `desks`
@@ -1238,7 +1301,7 @@ nix build .#checks.x86_64-linux.worlds && cat result
 nix build .#checks.x86_64-linux.desks && cat result/small result/large result/none
 nix build .#checks.x86_64-linux.travel && cat result/log   # result/*.png: the rings
 nix build .#checks.x86_64-linux.preview          # result/*.png: the sky, drawn
-nix build .#checks.x86_64-linux.any-screen       # result/*/: login, launcher, notices, player at every size
+nix build .#checks.x86_64-linux.any-screen       # result/*/: login, launcher, notices, player, clock at every size
 nix build .#checks.x86_64-linux.words            # every sentence, in every language
 nix build .#checks.x86_64-linux.desktop -L       # boots a machine; result/*.png
 nix build .#checks.x86_64-linux.becomes -L       # a plain NixOS becomes Tlonix
