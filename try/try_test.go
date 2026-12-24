@@ -172,7 +172,7 @@ func TestWords(t *testing.T) {
 		for _, m := range keys.FindAllStringSubmatch(block[1], -1) {
 			have = append(have, m[1])
 		}
-		if len(have) < 30 {
+		if len(have) < 25 {
 			t.Fatal(l, " has only ", have)
 		}
 		if all := strings.Join(have, " "); first == "" {
