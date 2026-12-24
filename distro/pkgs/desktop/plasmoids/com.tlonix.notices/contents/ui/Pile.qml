@@ -1,7 +1,7 @@
-// The notices of this moment, newest things of weight first: a column of
-// cards, no taller than the room there is for it. What does not fit waits
-// below, unseen and with its time not running, and comes up when a card above
-// it goes.
+// The notices of this moment, what weighs most first, then in the order they
+// came: a column of cards, no taller than the room there is for it. What does
+// not fit waits below, unseen and with its time not running, and comes up when
+// a card above it goes.
 import QtQuick
 import org.kde.notificationmanager as Manager
 
@@ -22,26 +22,28 @@ Item {
     width: Math.min(brand.px(380), spread)
     height: Math.max(1, tall)
     // One card alone must fit as well: with little room it says less of what it has to say.
-    readonly property int most: Math.max(1, Math.floor((room - brand.px(140)) / brand.px(18)))
+    readonly property int most: Math.max(1, Math.floor((room - brand.px(160)) / brand.px(18)))
     readonly property int lines: Math.min(6, most)
-    // How many cards fit and how tall they are, from the cards themselves: a window that is not
+    // Which cards fit and how tall they are, from the cards themselves: a window that is not
     // shown yet lays nothing out, and it is shown only when it has a height.
+    // The card somebody answers or reads to the end is always one of them: those above it
+    // wait instead, or it would be gone the moment it grows.
     readonly property var seen: {
-        let sum = 0, count = 0;
-        for (let i = 0; i < cards.count; i++) {
-            const c = cards.itemAt(i);
-            if (!c) continue;
-            const more = (count > 0 ? column.spacing : 0) + c.implicitHeight;
-            if (count > 0 && sum + more > room) break;
-            sum += more;
-            count = i + 1;
-        }
-        return { tall: sum, count: count };
+        const all = [];
+        for (let i = 0; i < cards.count; i++) { const c = cards.itemAt(i); if (c) all.push(c); }
+        const size = (from, to) => all.slice(from, to).reduce((sum, c) => sum + c.implicitHeight, 0) + Math.max(0, to - from - 1) * column.spacing;
+        const answered = all.findIndex(c => c.answering), used = answered >= 0 ? answered : all.findIndex(c => c.whole);
+        let from = 0;
+        while (from < used && size(from, used + 1) > room) from++;
+        let to = Math.min(from + 1, all.length);
+        while (to < all.length && size(from, to + 1) <= room) to++;
+        return { from: from, to: to, count: to - from, above: from > 0 ? size(0, from) + column.spacing : 0, tall: size(from, to) };
     }
     readonly property real tall: seen.tall
 
     Column {
         id: column
+        y: -pile.seen.above
         width: parent.width
         spacing: 10
         move: Transition { enabled: !pile.still; NumberAnimation { properties: "y"; duration: 220; easing.type: Easing.OutCubic } }
@@ -98,7 +100,7 @@ Item {
                 }
                 Timer {
                     interval: Math.max(1, card.stays)
-                    running: card.stays > 0 && pile.shown && card.index < pile.seen.count && !card.hovered && !card.held && !card.whole && !card.answering
+                    running: card.stays > 0 && pile.shown && card.index >= pile.seen.from && card.index < pile.seen.to && !card.hovered && !card.held && !card.whole && !card.answering
                     onTriggered: {
                         if (card.job && card.model.jobState !== Manager.Notifications.JobStateStopped) card.model.dismissed = true;
                         else if (card.model.resident || (card.actionable && !card.model.transient)) card.model.expired = true;

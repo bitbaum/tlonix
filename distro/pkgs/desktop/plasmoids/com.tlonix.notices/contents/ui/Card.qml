@@ -145,7 +145,7 @@ Rectangle {
                     text: String(card.model.summary ?? "")
                     textFormat: Text.PlainText
                     wrapMode: Text.Wrap
-                    maximumLineCount: 2
+                    maximumLineCount: card.most > 1 ? 2 : 1
                     elide: Text.ElideRight
                     color: brand.ink
                     font.family: brand.serif
@@ -274,7 +274,7 @@ Rectangle {
         // The answer.
         Rectangle {
             width: parent.width
-            height: Math.max(brand.finger, brand.px(40))
+            height: Math.max(brand.finger, brand.px(32))
             radius: height / 2
             visible: card.open
             color: brand.touch
