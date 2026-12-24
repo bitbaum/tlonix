@@ -219,7 +219,7 @@ async function serve() {
       env.TLONIX_GUIDE_CLAUDE || kind === "claude-cli"
         ? {
             command: env.TLONIX_GUIDE_CLAUDE || "claude",
-            mcp: { script: join(here, "mcp.mjs"), env: { TLONIX_GUIDE_SOCKET: SOCKET, TLONIX_GUIDE_TOKEN: token } },
+            mcp: { script: join(here, "mcp.mjs"), env: { TLONIX_GUIDE_SOCKET: SOCKET, TLONIX_GUIDE_TOKEN_FILE: TOKEN_FILE } },
             workDir: join(stateDir, "model"),
           }
         : null;
@@ -302,7 +302,9 @@ async function serve() {
 
   function startShell() {
     if (!shellCmd || shell) return;
-    const p = spawn(shellCmd, [url], { stdio: ["pipe", "pipe", "inherit"] });
+    // The address holds the token: said through the environment, which is
+    // private, and not on the command line, which everyone here can read.
+    const p = spawn(shellCmd, [], { stdio: ["pipe", "pipe", "inherit"], env: { ...process.env, TLONIX_GUIDE_URL: url } });
     shell = p;
     createInterface({ input: p.stdout }).on("line", (line) => {
       if (line === "hidden") onHidden();
