@@ -12,6 +12,7 @@
 }:
 
 let
+  words = (import ../desktop/shared/words.nix { inherit lib; }).tool;
   python = python3.withPackages (ps: [ ps.pyqt6 ]);
 in
 stdenvNoCC.mkDerivation {
@@ -34,6 +35,8 @@ stdenvNoCC.mkDerivation {
     runHook preInstall
     mkdir -p $out/share/tlonix $out/share/kglobalaccel $out/bin $out/share/applications
     cp generated/keys.json generated/KEYS.md generated/keys-rows.html $out/share/tlonix/
+    # The same in the other languages, for the sheet.
+    python3 ${words}/words.py keys generated/keys.json $out/share/tlonix/keys-words.json
     install -Dm755 ${./tlonix-keys.py} $out/libexec/tlonix-keys.py
     makeWrapper ${python}/bin/python3 $out/bin/tlonix-keys \
       --add-flags "$out/libexec/tlonix-keys.py" \
@@ -84,6 +87,7 @@ stdenvNoCC.mkDerivation {
     Icon=input-keyboard
     Categories=Settings;
     EOF
+    python3 ${words}/words.py entries $out/share/applications/*.desktop $out/share/kglobalaccel/*.desktop
 
     runHook postInstall
   '';

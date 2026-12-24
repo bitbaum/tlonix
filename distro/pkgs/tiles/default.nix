@@ -27,6 +27,18 @@ let
     cp ${./Edge.qml} ui/Edge.qml
   '';
 
+  # What it shows, in the languages of the desktop's own words.
+  words = lib.importJSON ../desktop/shared/words.json;
+  said = lib.concatMapStrings (
+    language:
+    let
+      code = lib.head (lib.splitString "-" language);
+    in
+    ''
+      ${code}*) on="${words."Tiles on".${language}}" off="${words."Tiles off".${language}}"; break ;;
+    ''
+  ) (lib.attrNames words."Tiles on");
+
   tiles = writeShellApplication {
     name = "tlonix-tiles";
     runtimeInputs = [
@@ -34,7 +46,7 @@ let
       systemd
       coreutils
     ];
-    text = builtins.readFile ./tlonix-tiles.sh;
+    text = lib.replaceStrings [ "@words@" ] [ said ] (builtins.readFile ./tlonix-tiles.sh);
   };
 in
 symlinkJoin {
