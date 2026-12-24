@@ -60,7 +60,7 @@ import { detectOpenAiEnv } from "./model/openai-compat.mjs";
 import { makeProvider } from "./model/provider.mjs";
 import { systemStatus } from "./inspect.mjs";
 import { appOffer, heldOffer, offerSource, speechOffer, updateSource } from "./offers.mjs";
-import { choicesUnder, isAppName, searchApps, shelves, withChoices } from "./apps.mjs";
+import { choicesUnder, isAppName, removeWish, searchApps, shelves, withChoices } from "./apps.mjs";
 import { addedWebApps, addStandardApps, addWebApp, openWebApp, removeWebApp } from "./webapps.mjs";
 import { openPage, openScreen } from "./screens.mjs";
 import { computer, healthWords } from "./computer.mjs";
@@ -605,6 +605,16 @@ async function serve() {
   async function takeIn(text, { how, chat, front, take = randomBytes(4).toString("hex") } = {}) {
     await ready;
     const t0 = Date.now();
+    // "Remove Kdenlive": got ready at once, and it waits for the yes in the window.
+    const gone = system.flakeDir ? removeWish(text, await system.installed()) : null;
+    if (gone) {
+      await takes.drop(take);
+      const p = await system.propose({ kind: "remove", value: gone }, "window");
+      system.build(p.id).catch((e) => log(`build: ${e.message}`));
+      const line = `${p.sentence} I am getting it ready; it waits for your yes.`;
+      await remember(chat, text, line);
+      return { text: line, done: false, changed: [], undo: false, tried: false, yes: true, rest: "" };
+    }
     const r = await takes.take(text, { take, how: how === "spoken" ? "spoken" : "typed", front });
     // Nobody here to answer: the place the words are about is better than nothing.
     if (provider.name === "none" && r.rest && !r.text) {

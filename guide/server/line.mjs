@@ -236,7 +236,7 @@ export class Line {
       const r = await this.take(words, { front: (await this.where) ?? undefined, take: early?.take });
       const rest = r.rest || (r.page || r.get || r.print ? words : "");
       if (talk) return await this.answer(words, r, rest, { talk, no, end });
-      if (r.tried) {
+      if (r.tried || r.yes) {
         end(words, "white", r.text || "Keep this? The window asks.");
         return await this.hand("");
       }
@@ -255,10 +255,10 @@ export class Line {
   /** In a conversation: what was plain is done and told; for the rest a model is asked. */
   async answer(words, r, rest, { talk, no, end }) {
     if (r.text) talk.odd = 0;
-    if (r.page || r.get || r.print || r.tried || (rest && !this.ask)) {
+    if (r.page || r.get || r.print || r.tried || r.yes || (rest && !this.ask)) {
       talk.odd = 0;
       end(words, "white", r.text || "I am showing you that in the window.");
-      return await this.hand(r.tried ? "" : rest);
+      return await this.hand(r.tried || r.yes ? "" : rest);
     }
     if (!rest) return end(words, r.done ? "gold" : "white", r.text || "I do not know that one yet.");
     if (no === this.no) this.draw({ words: cap(words), tone: "white", note: r.text, thinking: true });

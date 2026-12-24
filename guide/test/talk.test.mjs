@@ -1,6 +1,7 @@
 // How a conversation held aloud ends, and which words were not for him.
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { removeWish } from "../server/apps.mjs";
 import { farewell, isAside } from "../server/talk.mjs";
 
 test("a farewell, in five languages, alone or after the last wish", () => {
@@ -19,4 +20,11 @@ test("words that only sound like one go on", () => {
 test("the sign for words that were not for him", () => {
   for (const t of ["-", " – ", '"-"', "-."]) assert.equal(isAside(t), true);
   for (const t of ["", null, "- one", "Yes.", "--help"]) assert.equal(isAside(t), false);
+});
+
+test("remove Kdenlive: only what he installed, in five languages, and nothing that only sounds like it", () => {
+  const has = ["kdePackages.kdenlive", "vlc", "steam"];
+  for (const w of ["Remove Kdenlive", "please uninstall Kdenlive.", "Can you delete the app Kdenlive?", "Entferne Kdenlive", "Kdenlive deinstallieren", "Lösche das Programm Kdenlive bitte", "Supprime Kdenlive", "Désinstalle Kdenlive", "Quita Kdenlive", "Desinstala el programa Kdenlive", "Remova o Kdenlive"])
+    assert.deepEqual([w, removeWish(w, has)], [w, "kdePackages.kdenlive"]);
+  for (const w of ["remove Firefox", "delete all my files", "delete everything", "remove the timer", "remove the second line in Kdenlive", "do not remove Kdenlive", "how do I remove Kdenlive", "she said remove Kdenlive", "remove"]) assert.deepEqual([w, removeWish(w, has)], [w, null]);
 });

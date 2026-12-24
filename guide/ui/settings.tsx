@@ -272,6 +272,7 @@ export function Privacy({ models, speech, onPage }: { models: Models | null; spe
           Change
         </button>
       </div>
+      <Fact name="The microphone" say="Open only while his star stands on the screen: as long as you hold the key, or in a conversation until you end it or nobody speaks for half a minute. While it is open he hears everyone in the room." fix={null} />
       <Fact name="Weather" say="The place, rounded to about ten kilometres, goes to Open-Meteo: while the wallpaper shows, and when you open the clock. The switch below stops both." fix={null} />
       <Fact name="News" say="The clock reads the feeds you added to it, when you open it. There are none to begin with." fix={null} />
       <Fact name="Music" say="Klangy fetches a recording from tlonix.com the first time it plays. For other music Virgil looks up your word at radio-browser.info, and the station plays from its own address." fix={null} />

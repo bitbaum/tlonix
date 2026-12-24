@@ -79,7 +79,8 @@ is the same as Meta+Alt+Space.
 - **Speaking** is the person's choice, made at the first press of the
   microphone: a model on this machine (`speech.json`, each with its size and
   whether it fits), or online with their own key. Nothing is fetched before.
-  Meta+Alt+Space is held while speaking, or pressed before and after.
+  Meta+Alt+Space is held for one wish, or tapped for a conversation on the
+  line (`server/line.mjs`, `server/talk.mjs`).
   `server/speech.mjs` keeps the model warm; `server/ears.py` runs it on a pipe.
 
 ## Use it

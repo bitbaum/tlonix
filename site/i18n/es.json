@@ -5934,7 +5934,7 @@
  "f136830cbb": "óleo sobre lienzo, 24,1 × 33 cm; catálogo razonado n.º P 265; en el Museum of Modern Art, Nueva York",
  "f136b09647": "Hacia dónde va, <0>y en qué orden.</0>",
  "f15b8b0d05": "David Lynch · 2006 · <0>para todos</0>",
- "f1638e392f": "<0>Hablar</0><1>Opcional. Mantén pulsado Meta+Alt+Space, habla y suelta; o púlsalo una vez y habla: él nota cuando terminas. Tú eliges qué te oye, y ves antes su tamaño: un modelo en la propia computadora, desde unos 150 MB de descarga, o una empresa en línea con tu propia clave.</1>",
+ "9889e8bea9": "<0>Hablar</0><1>Opcional. Mantén pulsado Meta+Alt+Space, habla y suelta; o púlsalo una vez para una conversación: responde y vuelve a escuchar hasta que digas «eso es todo». Tú eliges qué te oye, y ves antes su tamaño: un modelo en la propia computadora, desde unos 150 MB de descarga, o una empresa en línea con tu propia clave.</1>",
  "f16eadab2a": "Impresión",
  "f17117a108": "<0>I</0><1>10 obras</1><2></2>",
  "f1780442d0": "Modern robotics runs on open software foundations: <0>ROS 2</0> for perception, motion planning, and inter-node messaging; <1>PX4</1> and <2>ArduPilot</2> for autonomous aerial, ground, and marine vehicles; and open simulation engines that test control policies before metal ever moves.",
@@ -6316,5 +6316,11 @@
  "d5147d20e0": "Sucede mientras aún estás hablando",
  "6483b00144": "Mantén pulsado Meta+Alt+Espacio y habla: tus palabras aparecen ahora mientras las dices, grises mientras aún pueden cambiar. Una parte terminada de la frase se hace al momento y se vuelve dorada, mientras tú ya dices la siguiente. Si al final la frase entera resulta ser otra, lo deshace todo y hace lo que dijiste de verdad. Después de «pero», «solo» o «si» espera a que sueltes, y también con todo lo que no se puede deshacer.",
  "d82b9c3de5": "La música y los demás sonidos bajan a un cuarto mientras hablas y vuelven cuando sueltas. Durante una llamada o una grabación no se toca nada. Todo esto necesita un modelo de voz en el propio ordenador; una empresa en línea te oye una sola vez, al final. Un ordenador lento también lee solo al final.",
- "6aaca44773": "Se ha comprobado con pruebas y con sustitutos del micrófono y del oído, todavía no con una voz real."
+ "6aaca44773": "Se ha comprobado con pruebas y con sustitutos del micrófono y del oído, todavía no con una voz real.",
+ "027e85dfff": "Una conversación, sin ventana",
+ "532c5b4c0f": "Pulsa un momento Meta+Alt+Espacio y habla con Virgil. Responde en la pantalla con letras grandes y vuelve a escuchar, así que puedes seguir: «¿Qué editor de vídeo va bien para principiantes?», «Consigue ese», «Y haz la tarde un poco más acogedora.» Di «eso es todo» o pulsa las teclas otra vez, y se acabó. Mantener las teclas sigue siendo un solo deseo.",
+ "816c1a6062": "Para las preguntas necesita un modelo de IA: uno en tu ordenador, una empresa en línea con tu clave, o Claude Code si lo tienes. Sin modelo sigue haciendo las cosas sencillas. La elección de aplicaciones y los cambios que necesitan tu sí abren su ventana. La conversación se guarda allí con las demás, en este ordenador.",
+ "bc6840fab6": "El micrófono solo está abierto mientras su estrella está en la pantalla. Se cierra solo cuando nadie habla durante medio minuto, o cuando tres veces seguidas no se hablaba con él. Mientras está abierto oye a todos en la habitación, y con una empresa en línea las palabras van allí.",
+ "dac72399bc": "También puede quitar programas que se instalaron a través de él: di «remove Kdenlive» o pulsa «Remove» en Apps. Como al instalar, no pasa nada antes de tu sí, y tus archivos se quedan.",
+ "dc2ff00434": "Se ha probado con teclas de verdad y con un modelo de IA de verdad, pero con un sustituto de la voz. Nadie lo usa aún a diario."
 }
