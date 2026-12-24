@@ -261,6 +261,7 @@
       import json
       import os
       import re
+      import time
 
       from contextlib import contextmanager
 
@@ -1349,5 +1350,37 @@
           machine.sleep(8)
           assert before == machine.succeed(f"sha256sum {panels}"), "the person's panels changed"
           machine.screenshot("own-desktop-again")
+
+      # Last, because a virtual machine that does not wake ends everything
+      # after it. What closing a lid does: the machine sleeps (as "s2idle",
+      # which needs nothing of the firmware) and its clock wakes it.
+      with subtest("asleep and awake again: locked, the desktop and Virgil still there, the network as before"):
+          session = machine.succeed("loginctl show-user alice -p Display --value").strip()
+          network = "ip -br addr | sort; systemctl is-active NetworkManager.service || true"
+          before = machine.succeed(network)
+          desktop = machine.succeed("systemctl show user@1000.service -p MainPID --value; pgrep -u alice -o plasmashell").split()
+          machine.succeed("grep -q s2idle /sys/power/mem_sleep && echo s2idle > /sys/power/mem_sleep")
+          slept = int(machine.succeed("cat /sys/power/suspend_stats/success"))
+          machine.succeed("echo 0 > /sys/class/rtc/rtc0/wakealarm && echo +20 > /sys/class/rtc/rtc0/wakealarm")
+          # From beside the test's own line, which sleeps along.
+          machine.succeed("systemd-run --on-active=2 systemctl suspend")
+          time.sleep(45)  # not machine.sleep: that one would sleep along
+          machine.send_key("shift")  # should the clock not have done it
+          machine.wait_until_succeeds(f"test $(cat /sys/power/suspend_stats/success) -gt {slept}", timeout=120)
+          machine.wait_until_succeeds(f"loginctl show-session {session} -p LockedHint --value | grep -qx yes", timeout=30)
+          machine.succeed("${asAlice "systemctl --user is-active plasma-plasmashell.service tlonix-guide.service"}")
+          after = machine.succeed("systemctl show user@1000.service -p MainPID --value; pgrep -u alice -o plasmashell").split()
+          assert after == desktop, f"started anew: {desktop} became {after}"
+          for _ in range(30):
+              if machine.succeed(network) == before:
+                  break
+              machine.sleep(2)
+          assert machine.succeed(network) == before, machine.succeed(network)
+          machine.sleep(10)
+          machine.send_key("shift")
+          machine.sleep(3)
+          machine.screenshot("awake-again")
+          machine.send_chars("alice\n")
+          machine.wait_until_succeeds(f"loginctl show-session {session} -p LockedHint --value | grep -qx no", timeout=60)
     '';
 }
