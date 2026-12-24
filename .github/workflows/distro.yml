@@ -87,9 +87,9 @@ jobs:
       - name: Build the wallpaper, its archive, the installer and the look
         run: nix build .#sky .#sky-plasmoid .#install-sky .#look .#music --no-link --print-out-paths -L
 
-      - name: Check the `tlonix` command, the shell and what a builder expects
+      - name: Check the `tlonix` command, the shell, the updater and what a builder expects
         if: matrix.system == 'x86_64-linux'
-        run: nix build .#checks.x86_64-linux.cli .#checks.x86_64-linux.shell .#checks.x86_64-linux.builders -L --print-out-paths | xargs cat
+        run: nix build .#checks.x86_64-linux.cli .#checks.x86_64-linux.shell .#checks.x86_64-linux.builders .#checks.x86_64-linux.machine .#checks.x86_64-linux.updater -L --print-out-paths | xargs cat
 
       - name: Check the installer, the sun, the options, the ledger and the drawing
         run: |
@@ -175,7 +175,9 @@ jobs:
         # weight:  memory and processor at rest, as Tlonix is and light.
         # printing: a computer that was told yes finds a printer on the network
         #          and prints; it says nothing about itself.
-        test: [desktop, becomes, weight, printing]
+        # updates: an update that does not start is given up by the start menu,
+        #          the version before runs again, and the next one goes through.
+        test: [desktop, becomes, weight, printing, updates]
     runs-on: ubuntu-latest
     timeout-minutes: 60
     concurrency:
