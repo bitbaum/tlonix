@@ -507,7 +507,7 @@ export function plasmaScript(js) {
 }
 
 async function wallpaperState() {
-  const out = await plasmaScript(`var r=[];desktops().forEach(function(d){var p=d.wallpaperPlugin;d.currentConfigGroup=["Wallpaper",p,"General"];r.push({id:d.id,plugin:p,world:d.readConfig("World",""),day:Number(d.readConfig("WorldDay",0))||0,look:d.readConfig("Look",""),image:d.readConfig("Image","")})});print(JSON.stringify(r))`);
+  const out = await plasmaScript(`var r=[];desktops().forEach(function(d){var p=d.wallpaperPlugin;d.currentConfigGroup=["Wallpaper",p,"General"];r.push({id:d.id,plugin:p,world:d.readConfig("World",""),own:d.readConfig("OwnWorlds",""),day:Number(d.readConfig("WorldDay",0))||0,look:d.readConfig("Look",""),image:d.readConfig("Image","")})});print(JSON.stringify(r))`);
   return JSON.parse(out);
 }
 
@@ -520,8 +520,11 @@ async function installedSky(plugins) {
 }
 
 async function setWallpapers(list) {
-  await plasmaScript(`var want=${JSON.stringify(list)};desktops().forEach(function(d){var w=want.filter(function(x){return x.id===d.id})[0]||want[0];if(!w)return;if(d.wallpaperPlugin!==w.plugin)d.wallpaperPlugin=w.plugin;d.currentConfigGroup=["Wallpaper",w.plugin,"General"];if(w.world!==undefined&&w.world!==null){d.writeConfig("World",w.world||"auto");d.writeConfig("WorldDay",w.day||0)}if(w.look!==undefined&&w.look!==null)d.writeConfig("Look",w.look||"auto");if(w.image)d.writeConfig("Image",w.image);})`);
+  await plasmaScript(`var want=${JSON.stringify(list)};desktops().forEach(function(d){var w=want.filter(function(x){return x.id===d.id})[0]||want[0];if(!w)return;if(d.wallpaperPlugin!==w.plugin)d.wallpaperPlugin=w.plugin;d.currentConfigGroup=["Wallpaper",w.plugin,"General"];if(w.world!==undefined&&w.world!==null){d.writeConfig("World",w.world||"auto");d.writeConfig("WorldDay",w.day||0)}if(w.own!==undefined&&w.own!==null&&d.readConfig("OwnWorlds","")!==w.own)d.writeConfig("OwnWorlds",w.own);if(w.look!==undefined&&w.look!==null)d.writeConfig("Look",w.look||"auto");if(w.image)d.writeConfig("Image",w.image);})`);
 }
+
+/** The Worlds made on this computer; main.mjs says where they are. */
+export const ownWorlds = { list: async () => [] };
 
 const world = {
   async read(s) {
@@ -537,10 +540,14 @@ const world = {
   async apply(s, v) {
     const plugin = (await wallpaperState()).map((d) => d.plugin).find((p) => s.params.plugins.includes(p)) || (await installedSky(s.params.plugins));
     if (!plugin) throw new Error("the sky wallpaper is not installed");
+    const own = JSON.stringify(await ownWorlds.list());
+    // The list goes first: a World that is not in it yet is not one.
+    await setWallpapers([{ plugin, own }]);
     await setWallpapers([{ plugin, world: v }]);
   },
   async restore(s, snap) {
-    await setWallpapers(snap);
+    // What was made since stays in the list.
+    await setWallpapers(snap.map(({ own, ...d }) => d));
   },
 };
 

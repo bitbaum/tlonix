@@ -2,7 +2,7 @@
 // reads a dozen pages first. The person's own key pays for each round, so
 // there is an end: then the model is asked to finish with what it has.
 export const ROUNDS = 30;
-export const TOKENS = 8000; // of one round: a report is written in one
+export const TOKENS = 12_000; // of one round: a report, or a World, is written in one
 export const TIME = 10 * 60_000;
 const SAME = 3; // the same call, with the same words: it is going in a circle
 

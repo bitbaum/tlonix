@@ -32,6 +32,9 @@
   wayland,
   wayland-scanner,
   writeText,
+  bash,
+  coreutils,
+  xvfb,
 }:
 
 let
@@ -134,6 +137,24 @@ let
     hands = "${hands}/bin/tlonix-guide-hands";
   });
 
+  # A World from a sentence (server/maker.mjs): the Worlds' own rules and
+  # compiler, and what draws it in software, in a box.
+  makerParts = writeText "tlonix-guide-maker.json" (builtins.toJSON {
+    bwrap = lib.getExe bubblewrap;
+    sh = "${bash}/bin/sh";
+    sleep = "${coreutils}/bin/sleep";
+    screen = "${xvfb}/bin/Xvfb";
+    qml = "${kdePackages.qtdeclarative}/bin/qml";
+    qsb = "${kdePackages.qtshadertools}/bin/qsb";
+    draw = "${../shell/draw.qml}";
+    worlds = "${lib.fileset.toSource {
+      root = ../../distro/worlds;
+      fileset = lib.fileset.unions [ ../../distro/worlds/lib ../../distro/worlds/tools ../../distro/worlds/village/world.frag ../../distro/worlds/index.js ];
+    }}";
+    plugins = lib.makeSearchPath "lib/qt-6/plugins" [ kdePackages.qtbase kdePackages.qtsvg ];
+    imports = lib.makeSearchPath "lib/qt-6/qml" [ kdePackages.qtdeclarative ];
+  });
+
   # Programs the settings are changed with. The running Plasma's own tools
   # come first (/run/current-system/sw/bin), so they always match it.
   runtime = [
@@ -186,6 +207,7 @@ buildNpmPackage {
       --set-default TLONIX_GUIDE_SHELL ${lib.getExe shell} \
       --set-default TLONIX_GUIDE_LINE ${shell}/bin/tlonix-guide-line \
       --set-default TLONIX_GUIDE_DESK ${deskParts} \
+      --set-default TLONIX_GUIDE_MAKER ${makerParts} \
       --set-default TLONIX_GUIDE_SPEECH_ENGINE ${speechEngine} \
       --set-default TLONIX_GUIDE_THINK_ENGINE ${thinkEngine} \
       --set-default TLONIX_GUIDE_UI $out/lib/node_modules/tlonix-guide/dist \

@@ -52,12 +52,13 @@ import { loadCatalogue, publicView, say, sayChange } from "./catalogue.mjs";
 import { Hush } from "./hush.mjs";
 import { Line, linePicture, SHORT } from "./line.mjs";
 import { reportsDir, writeReport } from "./report.mjs";
-import { run } from "./drivers.mjs";
+import { ownWorlds, run } from "./drivers.mjs";
 import { isAside, isQuestion, shortAnswer, SPOKEN, stepLine } from "./talk.mjs";
 import { Reading } from "./web.mjs";
 import { Account } from "./account.mjs";
 import { askLine, Products } from "./products.mjs";
 import { Desk, deskParts } from "./desk.mjs";
+import { ID as OWN_WORLD, Maker, makerParts } from "./maker.mjs";
 import { frontWindow } from "./kwin.mjs";
 import { asVirgil, call, hearSignal, sessionBus, systemBus } from "./dbus.mjs";
 import { heldBySystem, HoldOrTap, keysNow, openKey, ours } from "./keys.mjs";
@@ -170,6 +171,9 @@ if (["get", "try", "mood", "undo", "keep", "confirm", "recent"].includes(cmd)) {
   process.exit(0);
 }
 if (cmd === "mcp") {
+  // Run by hand it reaches the same service as every other command here.
+  env.TLONIX_GUIDE_SOCKET ||= SOCKET;
+  env.TLONIX_GUIDE_TOKEN_FILE ||= TOKEN_FILE;
   await import("./mcp.mjs");
 } else if (cmd === "serve") {
   await serve();
@@ -309,7 +313,9 @@ async function serve() {
   let pinned = false;
   let shooting = false;
   let openedAt = 0;
-  let said = ""; // what the launcher was told, until the window has fetched it
+  // What the launcher was told, or a file "Ask Virgil" was picked for, until the window has fetched it.
+  let said = { text: "", attachments: [] };
+  const bring = (text, attachments = []) => (said = { text, attachments });
   let shape = "popup"; // the window it was last opened as
   let listenWanted = false; // the speaking shortcut was pressed, until the window has seen it
   let tapped = false; // that press was a tap, not a hold
@@ -400,7 +406,7 @@ async function serve() {
       hear: (sound) => speech.hear(sound),
       take: (words, { front, take, over }) => takeIn(words, { how: "spoken", front, take, over, chat: line.talk ? aloud.chat() : undefined }),
       hand: async (words) => {
-        said = words;
+        bring(words);
         await toggle(true, visible ? shape : "popup");
         if (words) events.emit("said", {});
       },
@@ -425,7 +431,7 @@ async function serve() {
   /** A key of the list. One that cannot be done says why, never nothing. */
   async function key(id) {
     if (id === "sheet") {
-      said = "keys";
+      bring("keys");
       await toggle(true, visible ? shape : "popup");
       return void events.emit("said", {});
     }
@@ -530,6 +536,20 @@ async function serve() {
     if (unwanted) throw new Error("the person stopped this answer: do nothing more");
     return await runTool(name, args || {}, toolCtx());
   };
+  // Worlds from a sentence (maker.mjs). They join the choices of the catalogue.
+  const worldSetting = catalogue.byId.get("world");
+  const shipped = worldSetting?.options ?? [];
+  const maker = new Maker({
+    parts: makerParts(env),
+    home: join(env.XDG_DATA_HOME || join(homedir(), ".local/share"), "tlonix-guide/worlds"),
+    log,
+    changed: (draft) => void joinWorlds().then(() => events.emit("draft", draft)),
+  });
+  ownWorlds.list = () => maker.list();
+  const joinWorlds = async () => {
+    if (worldSetting) worldSetting.options = [...shipped, ...(await maker.list()).map((w) => ({ value: w.id, label: w.name }))];
+  };
+  await joinWorlds();
   // His own desktop (desk.mjs). What he would type there is shown first.
   const desk = new Desk({ parts: deskParts(env), home: join(env.XDG_DATA_HOME || join(homedir(), ".local/share"), "tlonix-guide/desk"), sockets: join(runtimeDir, "door"), log, changed: () => events.emit("desk", desk.view()) });
   const askDesk = async (texts, site) => {
@@ -545,7 +565,7 @@ async function serve() {
     const opened = await launch("xdg-open", [file]).then(() => true, (e) => void log(`report: ${e.message}`));
     return { file, name: basename(file), opened: Boolean(opened) };
   };
-  const toolCtx = () => ({ state, system, catalogue, moods, screen, doing, namesStay: () => namesStay, reading, report, products, desk, ask: askDesk });
+  const toolCtx = () => ({ state, system, catalogue, moods, screen, doing, namesStay: () => namesStay, reading, report, products, desk, ask: askDesk, maker, stopped: () => unwanted, outside: () => !turnBusy, confirm: async (q) => (visible || (await toggle(true, "app").catch(() => {})), await products.confirm(q)) });
   const offers = offerSource(() => systemStatus());
   // The setup that suits this computer: read anew each time, it takes milliseconds.
   async function setup() {
@@ -738,6 +758,7 @@ async function serve() {
   async function turn(wish, { attachments = [], chat, on, send = () => {}, spoken = "" }) {
     turnBusy = true;
     unwanted = false;
+    events.emit("draft", null);
     lastly = null; // a "yes" said from now on is no answer to what was asked before
     const doneBefore = products.did.length;
     const proposals = new Set(system.proposals.keys());
@@ -998,15 +1019,18 @@ async function serve() {
     // Something said outside the window (the launcher). The window fetches it
     // when it is ready, once: it may only just be starting.
     "POST /api/say": async (req) => {
-      said = String((await readJson(req)).text || "").trim().slice(0, 2000);
+      // Words are sent at once, files with them. Files alone wait in the
+      // window's field, for the person to write what they want to know.
+      const { text, attachments } = await readJson(req, 16 << 20);
+      const { text: words, attachments: files } = bring(String(text || "").trim().slice(0, 2000), cleanAttachments(attachments));
       const r = await toggle(true);
-      if (said) events.emit("said", {});
+      if (words || files.length) events.emit("said", {});
       return r;
     },
     "POST /api/said": () => {
-      const text = said;
-      said = "";
-      return { text };
+      const now = said;
+      bring("");
+      return now;
     },
     // A conversation that was held aloud, and has something to look at.
     "POST /api/chat/shown": () => aloud.opened(),
@@ -1188,7 +1212,7 @@ async function serve() {
     "POST /api/system/cancel": async (req) => system.cancel(String((await readJson(req)).id)),
     "GET /api/events": (req, res) => {
       const send = sse(res);
-      const fns = ["pending", "recent", "system", "values", "looked", "show", "playing", "speech", "thinking", "models", "said", "chat", "listen", "released", "tapped", "account", "account-trouble", "ask", "desk"].map((ev) => {
+      const fns = ["pending", "recent", "system", "values", "looked", "show", "playing", "speech", "thinking", "models", "said", "chat", "listen", "released", "tapped", "account", "account-trouble", "ask", "desk", "draft"].map((ev) => {
         const fn = (data) => send(ev, data);
         events.on(ev, fn);
         return [ev, fn];
@@ -1258,9 +1282,13 @@ async function serve() {
     },
   };
 
-  const web = makeServer({ routes, token, uiDir, port: PORT, log });
+  const pictures = (rel) => {
+    const id = /^worlds\/([a-z0-9-]+)\.jpg$/.exec(rel)?.[1];
+    return id && OWN_WORLD.test(id) ? join(maker.built(id), "preview.jpg") : null;
+  };
+  const web = makeServer({ routes, token, uiDir, port: PORT, log, own: pictures });
   await new Promise((resolve, reject) => web.once("error", reject).listen(PORT, "127.0.0.1", resolve));
-  const local = makeServer({ routes, token, uiDir, port: PORT, log });
+  const local = makeServer({ routes, token, uiDir, port: PORT, log, own: pictures });
   await rm(SOCKET, { force: true });
   await new Promise((resolve) => local.listen(SOCKET, resolve));
   await chmod(SOCKET, 0o600);

@@ -167,3 +167,15 @@ test("an app is known by its name or by the name people use for it, and nothing 
   for (const yes of ["Telegram", "telegram", "whatsapp", "photoshop", "word", "Tor Browser"]) assert.ok(isAppName(yes), yes);
   for (const no of ["", "help", "me a coffee", "tele", "bigger text"]) assert.ok(!isAppName(no), no);
 });
+
+test("a sentence that names no app offers none, and one that says what it is for does", () => {
+  for (const q of ["What changes, and when?", "why is it slow?", "how are you today", "what is in this letter?", "make it bigger", "can you help me with this file", "warum ist das so langsam?", "pourquoi est-ce que tu ne fais pas ça", "¿qué hay de nuevo?"]) assert.deepEqual(searchApps(q).map((a) => a.name), [], q);
+  const first = (q) => searchApps(q, { limit: 2 }).map((a) => a.name);
+  assert.ok(first("find me something to edit photos").includes("GIMP"));
+  assert.ok(first("video editor").includes("Kdenlive"));
+  assert.ok(first("read my email").includes("Thunderbird"));
+  assert.equal(first("write a letter")[0], "LibreOffice");
+  assert.deepEqual(first("tele")[0], "Telegram");
+  assert.ok(first("office").includes("LibreOffice"));
+  assert.ok(first("go").includes("Go"), "an app called by a small word is found by it alone");
+});

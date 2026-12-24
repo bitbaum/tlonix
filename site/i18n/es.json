@@ -6379,5 +6379,6 @@
  "0a46674d09": "Si lo permites en la propia computadora (<code>tlonix account steer on</code>), puedes pedirle algunas cosas desde tu página aquí: proponer una aplicación, música, volumen, otro Mundo, bloquearla, decir dónde está. Tu cuenta guarda entonces también cuáles de ellas permitiste, cuándo escuchó la computadora por última vez, que es cada medio minuto mientras tienes la sesión iniciada en ella, y lo que pediste con su resultado. Lo pedido se borra pasado un día, la próxima vez que pidas algo, o al desvincular la computadora. No podemos ejecutar órdenes en ella, leer sus archivos ni ver su pantalla.",
  "b52d04c0e6": "Tu página en este sitio, si lo permites en la computadora",
  "ac7703394d": "que está encendida y cuáles de unas pocas cosas permitiste; y el resultado de lo que pediste desde tu página",
- "0090922d95": "cada medio minuto mientras tienes la sesión iniciada, solo después de <code>tlonix account steer on</code>"
+ "0090922d95": "cada medio minuto mientras tienes la sesión iniciada, solo después de <code>tlonix account steer on</code>",
+ "1c6d792842": "<0>Un mundo nuevo</0><1>Describe un lugar: «un faro en un mar helado». Él lo escribe, lo dibuja al anochecer, a mediodía, de noche y con nieve, y lo mejora ante tus ojos. Tarda unos minutos. Después queda bajo el cielo real en tu escritorio, y deshacer trae de vuelta el anterior. Necesita un modelo potente en línea.</1>"
 }

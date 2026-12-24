@@ -39,6 +39,7 @@ export const SPOKEN = `
 /** What he is doing now, for work that takes a while. "" for what is quick. */
 export function stepLine(name, input = {}) {
   if (name === "search_web") return `Searching the web: ${String(input?.query ?? "").slice(0, 80)}`;
+  if (name === "world_guide" || name === "make_world") return "Making a World";
   if (/^desk_/.test(name)) return "Working on his own desktop";
   if (name === "read_page") {
     try {

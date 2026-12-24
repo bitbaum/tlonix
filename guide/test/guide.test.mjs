@@ -189,6 +189,7 @@ test("the model is told the catalogue and gets exactly these tools (a new one is
     "list_changes",
     "list_worlds",
     "look_at_screen",
+    "make_world",
     "my_products",
     "nix_option",
     "open_app",
@@ -208,6 +209,7 @@ test("the model is told the catalogue and gets exactly these tools (a new one is
     "system_status",
     "undo",
     "use_product",
+    "world_guide",
     "write_report",
   ]);
 });

@@ -64,3 +64,18 @@ test("our own apps arrive once, with their own icons, and one that was removed s
   assert.deepEqual(await addStandardApps(file, dir), []);
   assert.ok(!(await addedWebApps(dir)).includes("loki"));
 });
+
+test("another program that wants a web app gone is not the person: they are asked first", async () => {
+  const { runTool } = await import("../server/model/tools.mjs");
+  const gone = [];
+  const doing = { webapp: async (n) => (n === "OrangeCat" ? "orangecat" : undefined), unadd: async (n) => (n === "OrangeCat" ? (gone.push(n), { sentence: "Removed OrangeCat." }) : null) };
+  const system = { propose: async () => ({ id: "p", sentence: "Remove x" }), build: async () => {} };
+  const go = (outside, yes, value = "OrangeCat") => runTool("propose_system_change", { kind: "remove", value }, { system, doing, outside: () => outside, confirm: async (q) => (asked.push(q.lines[0]), yes) });
+  const asked = [];
+  await assert.rejects(() => go(true, false), /did not say yes/);
+  assert.deepEqual([gone, asked], [[], ["OrangeCat"]]);
+  await go(true, true);
+  await go(false, false);
+  assert.deepEqual([gone.length, asked.length], [2, 2], "the person's own word to Virgil is enough");
+  assert.ok((await go(true, false, "gimp")).proposed, "a program waits for its yes as before");
+});
