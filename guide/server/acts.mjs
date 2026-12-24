@@ -150,7 +150,7 @@ export class Acts {
     try {
       p.was = await h.see(p);
       p.from = await h.now(p);
-      p.back = h.back ? "now" : "none";
+      p.back ??= h.back ? "now" : "none"; // (or the hand said so while looking)
       p.state = "doing";
       await this.write(act);
       await h.go(p);
@@ -159,7 +159,7 @@ export class Acts {
       p.state = h.aim && same(p.now, p.from) ? "same" : "done";
     } catch (e) {
       // Half done is worse than not done: back to what was there.
-      if (p.state === "doing" && h.back && !same(await h.now(p).catch(() => p.from), p.from)) await h.back(p).catch((x) => this.log(`could not put ${p.hand} back: ${x.message}`));
+      if (p.state === "doing" && p.back === "now" && !same(await h.now(p).catch(() => p.from), p.from)) await h.back(p).catch((x) => this.log(`could not put ${p.hand} back: ${x.message}`));
       [p.state, p.error] = ["failed", e.message];
     }
     await this.write(act);
