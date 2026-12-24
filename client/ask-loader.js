@@ -33,6 +33,10 @@
     "--accent-ink",
   ];
 
+  // Where the panel is the whole screen: a narrow one, and one too short for a
+  // box in the corner (a phone on its side is 700 to 930 wide and under 480 high).
+  var SMALL = "(max-width:640px),(max-height:480px)";
+
   var panel = null;
   var frame = null;
   var fab = null;
@@ -90,7 +94,12 @@
         ":where(html.ask-open .ask-fab),html.menu-open .ask-fab{opacity:0;pointer-events:none;transform:translateY(6px)}" +
         "@media (max-width:899px){:where(.ask-fab){right:max(1rem,env(safe-area-inset-right));bottom:max(4.6rem,calc(env(safe-area-inset-bottom) + 4.1rem));padding:.42rem .85rem}}" +
         "@media (max-width:899px),(hover:none){.ask-fab kbd{display:none}}" +
-        "@media (max-width:640px){:where(.ask-panel){inset:0;width:100%;height:100dvh;border:0;border-radius:0}}";
+        "@media " +
+        SMALL +
+        "{:where(.ask-panel){inset:0;width:100%;height:100dvh;border:0;border-radius:0}}" +
+        // Said over the site's own sheet, which leaves the page showing above
+        // the panel: a short screen has no height to give away.
+        "@media (max-height:480px){.ask-panel.ask-panel{padding-top:0;border:0;border-radius:0}}";
       root.appendChild(css);
     }
     return root;
@@ -158,13 +167,13 @@
     });
   }
 
-  // On a phone the panel is the whole screen, and it must end where the
+  // On a small screen the panel is all of it, and it must end where the
   // keyboard begins: a fixed box does not shrink when the keyboard opens, the
   // visual viewport does.
   function fit() {
     if (!panel || panel.hidden) return;
     var vv = window.visualViewport;
-    if (vv && window.matchMedia("(max-width: 640px)").matches) {
+    if (vv && window.matchMedia(SMALL).matches) {
       panel.style.top = vv.offsetTop + "px";
       panel.style.height = vv.height + "px";
     } else {
@@ -243,7 +252,7 @@
       return;
     }
     if (url.origin !== ORIGIN) return;
-    if (window.matchMedia("(max-width: 640px)").matches) close();
+    if (window.matchMedia(SMALL).matches) close();
     var a = document.createElement("a");
     a.href = url.href;
     a.hidden = true;
