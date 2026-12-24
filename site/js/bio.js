@@ -718,6 +718,7 @@ onPage(function bio(signal) {
   const repaint = () => state.forEach((p) => { if (p.base) { p.base = null; if (p.seen) paint(p); } });
   const mo = new MutationObserver(repaint);
   mo.observe(document.documentElement, { attributes: true, attributeFilter: ["data-phase"] });
+  document.addEventListener("tlonix:redraw", repaint, { signal }); // the canvases came back empty (theme.js)
   let resizeTimer;
   addEventListener("resize", () => {
     clearTimeout(resizeTimer);

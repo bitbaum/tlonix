@@ -93,6 +93,8 @@
 
 /* --------------------------------------------------------------- base */
 *, *::before, *::after { box-sizing: border-box; }
+/* a canvas whose graphics context is gone: the browser would paint it white, with a sad face, over the page (js/theme.js) */
+canvas[data-lost] { visibility: hidden !important; }
 html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; scroll-padding-top: 4.5rem; }
 body {
   margin: 0;

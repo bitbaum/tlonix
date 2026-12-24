@@ -48,15 +48,20 @@ async function connect(url) {
   };
 }
 
-/** Starts Chrome with a profile of its own. `stop()` ends it and removes the profile. */
-export async function startChrome() {
+/**
+ * Starts Chrome with a profile of its own. `stop()` ends it and removes the profile.
+ * `webgl` draws WebGL in software, in a graphics process of its own, as on a real device.
+ */
+export async function startChrome({ webgl = false } = {}) {
   const profile = mkdtempSync(join(tmpdir(), "tlonix-chrome-"));
   const child = spawn(
     CHROME,
     [
       "--headless=new",
       "--no-sandbox",
-      "--disable-gpu",
+      ...(webgl
+        ? ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"]
+        : ["--disable-gpu"]),
       "--disable-dev-shm-usage",
       "--hide-scrollbars",
       "--remote-debugging-port=0",

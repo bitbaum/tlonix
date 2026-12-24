@@ -33,6 +33,11 @@ const BLIT = `#version 300 es
 precision highp float; uniform sampler2D uTex; uniform vec2 uSize; out vec4 o;
 void main() { o = texture(uTex, gl_FragCoord.xy / uSize); }`;
 
+// A phone may take the graphics context away at any moment. It is taken back once; a second loss in
+// front of the visitor means this device cannot carry a World, and the still picture stays.
+const MAX_LOSSES = 2;
+let losses = 0;
+
 const textCache = new Map();
 function text(url) {
   if (!textCache.has(url)) textCache.set(url, fetch(url).then((r) => { if (!r.ok) throw new Error(`worlds: ${url} ${r.status}`); return r.text(); }));
@@ -73,11 +78,29 @@ export async function mount(canvas, opts = {}) {
 
   const gl = canvas.getContext("webgl2", { alpha: true, premultipliedAlpha: true, antialias: false, depth: false, stencil: false, powerPreference: "low-power", preserveDrawingBuffer: !!o.preserve });
   if (!gl) return fallback(canvas, W, handle, "WebGL2 is not available");
+  if (gl.isContextLost() || losses >= MAX_LOSSES) return fallback(canvas, W, handle, "the graphics context was lost");
+  // From here on, not from the end: shaders and the bake are when a weak GPU gives up.
+  let lost = false, still = null, onBack = null;
+  const onLost = (e) => {
+    lost = true;
+    if (!document.hidden) losses++;                     // a tab in the background loses its context by the system's thrift, not by our weight
+    if (losses < MAX_LOSSES) e.preventDefault();         // this is what asks for it back
+    still ||= stillOf(canvas, W, state);
+  };
+  const onRestored = () => onBack?.();
+  canvas.addEventListener("webglcontextlost", onLost);
+  canvas.addEventListener("webglcontextrestored", onRestored);
+  const giveUp = (why) => {
+    canvas.removeEventListener("webglcontextlost", onLost); canvas.removeEventListener("webglcontextrestored", onRestored);
+    still?.remove();
+    return fallback(canvas, W, handle, why);
+  };
+  let state = o.sky || skyAt(new Date());
 
   // ---------------------------------------------------------------- programs
   const sources = [W.world, W.bake, o.backdrop && (await text(`${o.base}lib/backdrop.frag`)), o.backdrop && (await text(`${o.base}lib/veil.frag`))];
   const lib = await libFor(sources.filter(Boolean), o.base);
-  let P = null, sky = null, bake = null, lost = false;
+  let P = null, sky = null, bake = null, tq = null;
 
   function compile(frag, label) {
     const prog = gl.createProgram();
@@ -112,6 +135,7 @@ export async function mount(canvas, opts = {}) {
     return { tex, fbo, w, h };
   }
   function build() {
+    tq = gl.getExtension("EXT_disjoint_timer_query_webgl2");
     const floatOk = !!gl.getExtension("EXT_color_buffer_float") || !!gl.getExtension("EXT_color_buffer_half_float");
     P = {
       world: compile(assemble({ source: W.world, lib, dialect: "web", entry: "world" }), `${man.id}/world.frag`),
@@ -137,11 +161,13 @@ export async function mount(canvas, opts = {}) {
     gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
     gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
   }
-  try { build(); } catch (e) { console.error(e); return fallback(canvas, W, handle, e.message); }
+  try { build(); } catch (e) { if (!lost) console.error(e); return giveUp(e.message); }
 
   // ---------------------------------------------------------------- state
-  let state = o.sky || skyAt(new Date()), U = null, hostSkyOn = 0;
-  let tier = o.tier === "auto" ? (man.tier ?? 1) : o.tier, auto = o.tier === "auto", baked = false;
+  let U = null, hostSkyOn = 0, baking = false, lastT = 0;
+  // a phone starts in the middle and is raised if it proves fast; starting at the top is how a weak one is lost
+  const start = Math.min(man.tier ?? 1, typeof matchMedia === "function" && matchMedia("(pointer: coarse)").matches ? 1 : 2);
+  let tier = o.tier === "auto" ? start : o.tier, auto = o.tier === "auto", baked = false;
   let fixedTime = o.time, t0 = performance.now(), dirty = true, raf = 0, last = 0, visible = true, dead = false;
   const pointer = [0.5, 0.5, 0, 99];
   const portrait = () => canvas.height > canvas.width;
@@ -203,19 +229,48 @@ export async function mount(canvas, opts = {}) {
     hostSkyOn = 1;
   }
 
-  function draw(tSec) {
-    if (lost || dead) return;
-    if (bake && bake.seed !== U.uSeed) { // the bake pass: once per seed
-      gl.bindFramebuffer(gl.FRAMEBUFFER, bake.fbo); gl.viewport(0, 0, bake.w, bake.h); gl.disable(gl.BLEND);
-      setUniforms(P.bake, 0, true, false); gl.uniform2f(P.bake.loc.uResolution, bake.w, bake.h);
-      // a bake may be heavy (it runs once): draw it in tiles, so no single draw call stalls the GPU
-      const n = man.bake.tiles ?? 4, tw = Math.ceil(bake.w / n), th = Math.ceil(bake.h / n);
-      gl.enable(gl.SCISSOR_TEST);
-      for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { gl.scissor(i * tw, j * th, tw, th); quad(); gl.flush(); }
-      gl.disable(gl.SCISSOR_TEST);
-      gl.bindTexture(gl.TEXTURE_2D, bake.tex); gl.generateMipmap(gl.TEXTURE_2D);
-      bake.seed = U.uSeed;
+  // The bake pass, once per seed. It may be heavy (the neuron forest walks four trees for every one of four
+  // million texels), and a phone whose GPU is handed all of it at once is reset by its driver: the context is
+  // lost. So it is drawn in tiles, a few at a time, and the next few wait until the GPU has finished the last.
+  const n = Math.max(16, man.bake?.tiles ?? 4);
+  function bakeTiles(from, to) {
+    const tw = Math.ceil(bake.w / n), th = Math.ceil(bake.h / n);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, bake.fbo); gl.viewport(0, 0, bake.w, bake.h); gl.disable(gl.BLEND);
+    setUniforms(P.bake, 0, true, false); gl.uniform2f(P.bake.loc.uResolution, bake.w, bake.h);
+    gl.enable(gl.SCISSOR_TEST);
+    for (let k = from; k < to; k++) { gl.scissor((k % n) * tw, Math.floor(k / n) * th, tw, th); quad(); }
+    gl.disable(gl.SCISSOR_TEST);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  }
+  function bakeDone(seed) {
+    gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, bake.tex); gl.generateMipmap(gl.TEXTURE_2D);
+    bake.seed = seed;
+  }
+  const finished = (sync) => new Promise((done) => {
+    const ask = () => (lost || dead || gl.isContextLost() || gl.getSyncParameter(sync, gl.SYNC_STATUS) === gl.SIGNALED ? done() : setTimeout(ask, 6));
+    setTimeout(ask, 0);
+  });
+  async function bakeSoftly() {
+    if (!bake || lost) return;
+    const seed = U.uSeed, mine = bake;
+    baking = true;
+    for (let k = 0, few = 1; k < n * n && !lost && !dead; ) {
+      const to = Math.min(n * n, k + few), a = performance.now();
+      bakeTiles(k, to); k = to;
+      const sync = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0); gl.flush();
+      if (sync) { await finished(sync); gl.deleteSync(sync); }
+      const ms = performance.now() - a;
+      few = ms < 16 ? Math.min(32, few * 2) : ms > 40 ? Math.max(1, few >> 1) : few;
     }
+    if (mine !== bake) return; // lost and rebuilt meanwhile: that bake is another's
+    if (!lost && !dead) bakeDone(seed);
+    baking = false;
+  }
+
+  function draw(tSec) {
+    lastT = tSec;
+    if (lost || dead || baking) return;
+    if (bake && bake.seed !== U.uSeed) { bakeSoftly().then(() => { if (!lost && !dead) { dirty = true; if (o.driven) draw(lastT); else kick(); } }); return; } // another day
     if (sky.hostDirty) uploadHostSky();
     gl.viewport(0, 0, canvas.width, canvas.height);
     if (o.backdrop) {
@@ -236,7 +291,6 @@ export async function mount(canvas, opts = {}) {
   }
 
   // ---------------------------------------------------------------- measuring, and choosing a tier
-  const tq = gl.getExtension("EXT_disjoint_timer_query_webgl2");
   const probe = { samples: [], pending: null, frames: 0, settled: !auto, raised: false, ms: null };
   function measure(fn) {
     if (probe.settled && !o.measure) return fn();
@@ -297,10 +351,20 @@ export async function mount(canvas, opts = {}) {
   document.addEventListener("visibilitychange", onVis);
   const ro = typeof ResizeObserver === "function" && !o.width ? new ResizeObserver(() => { resize(); kick(); }) : null;
   ro?.observe(canvas);
-  const onLost = (e) => { e.preventDefault(); lost = true; cancelAnimationFrame(raf); raf = 0; };
-  const onRestored = () => { lost = false; try { build(); resize(); sky.hostDirty = !!sky.host; kick(); } catch (err) { handle.error = err.message; } };
-  canvas.addEventListener("webglcontextlost", onLost);
-  canvas.addEventListener("webglcontextrestored", onRestored);
+  // The context came back empty: everything is made again, one tier gentler, and only a World that is
+  // drawn takes the still picture's place.
+  onBack = async () => {
+    if (dead || losses >= MAX_LOSSES) return;
+    const host = sky?.host;
+    lost = false; baking = false; probe.pending = null; probe.settled = true; auto = false;
+    tier = Math.max(0, tier - 1);
+    try {
+      build(); sky.host = host ?? null; sky.hostDirty = !!host;
+      resize(); await bakeSoftly();
+      if (lost || dead) return;
+      draw(lastT); still?.remove(); still = null; kick();
+    } catch (err) { handle.error = err.message; }
+  };
   const onMove = (e) => { const r = canvas.getBoundingClientRect(); pointer[0] = (e.clientX - r.left) / r.width; pointer[1] = 1 - (e.clientY - r.top) / r.height; pointer[2] = 1; dirty = true; kick(); };
   const onLeave = () => { pointer[2] = 0; dirty = true; kick(); };
   if (o.pointer) { canvas.addEventListener("pointermove", onMove); canvas.addEventListener("pointerleave", onLeave); }
@@ -313,22 +377,23 @@ export async function mount(canvas, opts = {}) {
       const { source, ...rest } = s || {};
       state = { ...state, ...rest };
       if (source !== undefined && !o.backdrop) { sky.host = source; sky.hostDirty = true; }
+      still?.setSky(state);
       refresh(); kick();
     },
     // seconds on the World's slow clock; a number freezes it there (stills, tests), null lets it run
     setTime(t) { fixedTime = t; dirty = true; kick(); },
     setTier(n) { if (n === "auto") { auto = true; probe.settled = false; probe.raised = false; probe.since = performance.now(); } else setTier(n); kick(); },
-    resize(w, h) { if (w) { o.width = w; o.height = h; } resize(); kick(); },
+    resize(w, h) { if (w) { o.width = w; o.height = h; } resize(); still?.paint(); kick(); },
     // draw one frame now, synchronously (tests, previews, the still for reduced motion); a host that
     // passed { driven: true } calls this from its own clock instead of the engine keeping one
-    render(t) { const at = t ?? (fixedTime != null ? fixedTime : now()); if (o.driven) measure(() => draw(at)); else draw(at); },
+    render(t) { const at = t ?? (fixedTime != null ? fixedTime : now()); if (!o.driven) draw(at); else if (!baked || dirty) measure(() => draw(at)); },
     // where words may stand over this World in the frame's present shape: [[x, y], ...] as fractions
     // from the top left, best first (manifest.composition.<shape>.safe)
     safe: () => comp().safe || [[0.06, 0.12]],
     stats: () => ({ tier, baked, ms: probe.ms, width: canvas.width, height: canvas.height, settled: probe.settled }),
     gl,
     destroy() {
-      dead = true; cancelAnimationFrame(raf);
+      dead = true; cancelAnimationFrame(raf); still?.remove(); still = null;
       io?.disconnect(); ro?.disconnect();
       document.removeEventListener("visibilitychange", onVis);
       canvas.removeEventListener("webglcontextlost", onLost); canvas.removeEventListener("webglcontextrestored", onRestored);
@@ -342,6 +407,7 @@ export async function mount(canvas, opts = {}) {
   Object.defineProperties(handle, { tier: { get: () => tier }, uniforms: { get: () => U } });
   probe.since = performance.now();
   resize();
+  await bakeSoftly();
   kick();
   return handle;
 }
@@ -349,11 +415,26 @@ export async function mount(canvas, opts = {}) {
 // No WebGL2, or a shader that would not compile: show the World's preview picture instead, and say so.
 // The picture is painted at dusk; it is graded by the real sun, so the still keeps the hour too: by day
 // cooled and lifted towards a blue sky, after dark lowered into night.
-async function fallback(canvas, W, handle, why) {
-  let sunAlt = null;
+function fallback(canvas, W, handle, why) {
+  const still = stillOf(canvas, W);
   Object.assign(handle, { mode: "fallback", error: why, setTime() {}, setTier() {}, render() {}, stats: () => ({ tier: -1 }), tier: -1 });
-  handle.setSky = (s) => { if (s && typeof s.sunAlt === "number" && s.sunAlt !== sunAlt) { sunAlt = s.sunAlt; paint(); } };
-  handle.safe = () => W.manifest.composition?.[canvas.height > canvas.width ? "portrait" : "landscape"]?.safe || [[0.06, 0.12]];
+  handle.setSky = still.setSky;
+  handle.safe = () => W.manifest.composition?.[canvas.clientHeight > canvas.clientWidth ? "portrait" : "landscape"]?.safe || [[0.06, 0.12]];
+  handle.resize = still.paint;
+  handle.destroy = still.remove;
+  return handle;
+}
+
+// The picture is drawn on a canvas of its own, right after the World's: a canvas that ever had a WebGL
+// context can never be drawn on in 2D, and one whose context is lost is painted white by the browser. The
+// World's canvas is marked data-still while the picture stands in for it (css/sky.css hides one, shows the other).
+function stillOf(world, W, sky) {
+  const canvas = document.createElement("canvas");
+  canvas.className = "world-still";
+  canvas.setAttribute("aria-hidden", "true");
+  world.after(canvas);
+  world.dataset.still = "";
+  let sunAlt = typeof sky?.sunAlt === "number" ? sky.sunAlt : null;
   const img = new Image();
   const clamp01 = (x) => Math.max(0, Math.min(1, x));
   const paint = () => {
@@ -381,10 +462,13 @@ async function fallback(canvas, W, handle, why) {
     }
     cx.restore();
   };
-  handle.resize = paint;
-  handle.destroy = () => { img.onload = null; };
+  canvas.addEventListener("contextrestored", paint); // a GPU that restarts empties 2D canvases too
   // a tall frame takes the tall still (SPEC section 9: preview-portrait.jpg), the wide one if there is none
-  const tall = canvas.clientHeight > canvas.clientWidth && W.manifest.preview?.replace(/(\.\w+)$/, "-portrait$1");
+  const tall = world.clientHeight > world.clientWidth && W.manifest.preview?.replace(/(\.\w+)$/, "-portrait$1");
   if (W.manifest.preview && W.dir) { img.onload = paint; img.onerror = () => { img.onerror = null; img.src = W.dir + W.manifest.preview; }; img.src = W.dir + (tall || W.manifest.preview); }
-  return handle;
+  return {
+    paint,
+    setSky(s) { if (s && typeof s.sunAlt === "number" && s.sunAlt !== sunAlt) { sunAlt = s.sunAlt; paint(); } },
+    remove() { img.onload = img.onerror = null; canvas.remove(); delete world.dataset.still; },
+  };
 }

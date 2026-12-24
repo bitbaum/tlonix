@@ -918,6 +918,7 @@ const mulT = (M, v) => [M[0][0] * v[0] + M[1][0] * v[1] + M[2][0] * v[2], M[0][1
     const shown = new MutationObserver(() => { render(); drawNear(performance.now() / 1000); });
     shown.observe(host, { attributes: true, attributeFilter: ["hidden"], subtree: true });
     signal.addEventListener("abort", () => { mo.disconnect(); shown.disconnect(); running = false; document.querySelector("body > .sky-label")?.classList.remove("on"); });
+    document.addEventListener("tlonix:redraw", () => { layout(); drawNear(performance.now() / 1000); }, { signal }); // the canvases came back empty (theme.js)
     let rz;
     addEventListener("resize", () => {
       clearTimeout(rz);

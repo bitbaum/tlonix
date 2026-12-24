@@ -169,6 +169,7 @@ onPage(function figures(signal) {
     const io = new IntersectionObserver(([e]) => { shown = e.isIntersecting; if (shown) { last = performance.now(); kick(); } });
     io.observe(cv);
     const move = (e) => { const r = cv.getBoundingClientRect(); ptr.x = e.clientX - r.left; ptr.y = e.clientY - r.top; ptr.on = ptr.x >= 0 && ptr.y >= 0 && ptr.x <= r.width && ptr.y <= r.height; if (reduceMotion) kick(); };
+    document.addEventListener("tlonix:redraw", kick, { signal }); // the canvas came back empty (theme.js)
     host.addEventListener("pointermove", move, { signal, passive: true });
     host.addEventListener("pointerleave", () => { ptr.on = false; if (reduceMotion) kick(); }, { signal, passive: true });
     signal.addEventListener("abort", () => { ro.disconnect(); io.disconnect(); if (raf) cancelAnimationFrame(raf); });
