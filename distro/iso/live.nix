@@ -157,5 +157,17 @@ in
     # second.
     pkgs.libxslt.bin
     pkgs.lndir
-  ];
+  ]
+  # And every one of those programs by itself. One whose files all give way
+  # to another's leaves no trace in the finished machine, and yet the place
+  # is not put together without it: Plasma's own screenshot program, which
+  # ours stands in front of.
+  ++ lib.concatMap (
+    program:
+    map (part: program.${part}) (
+      lib.intersectLists (program.outputs or [ ]) (
+        (program.meta.outputsToInstall or [ "out" ]) ++ installed.environment.extraOutputsToInstall
+      )
+    )
+  ) installed.environment.systemPackages;
 }
