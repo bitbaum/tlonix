@@ -60,9 +60,9 @@ if grep -q "now in $HOME/work/deep/thing" <<<"$out" && ! grep -q "not found\|is 
 fi
 
 # A command that is not here: where to get it, and the usual exit code.
-has "a missing command names its package" 'nix shell nixpkgs#gnumake' 'make; true'
-has "and how to keep it" 'tlonix virgil install gnumake' 'make; true'
-has "and ends as it always did" 'code=127' 'make; echo code=$?'
+has "a missing command names its package" 'nix shell nixpkgs#nodejs' 'node; true'
+has "and how to keep it" 'tlonix virgil install nodejs' 'node; true'
+has "and ends as it always did" 'code=127' 'node; echo code=$?'
 lacks "a closed program is not offered for once" 'nix shell' 'claude; true'
 has "but can be asked for" 'tlonix virgil install claude-code' 'claude; true'
 has "an unknown one goes to Virgil" 'tlonix virgil install nosuchthing' 'nosuchthing; true'
