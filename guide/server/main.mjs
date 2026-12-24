@@ -89,7 +89,7 @@ import { facts, inWords, setupOffer, suggest, systemPart } from "./setup.mjs";
 import { Engine, Speech } from "./speech.mjs";
 import { Thinking } from "./think.mjs";
 import { Compare } from "./compare.mjs";
-import { before, Chats } from "./chats.mjs";
+import { before, Chats, past, way } from "./chats.mjs";
 import { makeDoing } from "./doing.mjs";
 import { Radio } from "./radio.mjs";
 import { Chosen, secret } from "./model/choice.mjs";
@@ -119,6 +119,8 @@ async function viaSocket(path, body) {
   });
 }
 
+const MOST = 40_000; // letters of one question: a long text may be pasted
+const MESSAGE = /^[0-9]{1,20}$/;
 const cmd = process.argv[2];
 if (cmd === "toggle" || cmd === "open" || cmd === "listen" || cmd === "keys") {
   // "open" is a click (the menu, the panel, the sky): Virgil as an app window,
@@ -226,12 +228,14 @@ async function serve() {
   const ready = takes.open().catch((e) => log(`the record of what was done: ${e.message}`));
   // What the model answering now has not heard: the conversation so far, if it
   // is new to it; else what was done since without asking it.
-  const heard = { chat: null, before: "", since: [] };
+  const heard = { chat: null, before: "", since: [], way: null };
   const recall = (blank) => {
-    const out = blank ? heard.before : before({ messages: heard.since }, 1500);
+    const out = blank ? heard.before : before(heard.since, 1500);
     heard.since = [];
     return out;
   };
+  // The conversation itself, for a model that is given all of it each time.
+  const pastOf = (limit) => heard.way && past(heard.way, limit);
   const claude =
       env.TLONIX_GUIDE_CLAUDE || kind === "claude-cli"
         ? {
@@ -254,6 +258,7 @@ async function serve() {
   };
   const base = () => makeProvider(kind, {
     recall,
+    past: pastOf,
     model: env.TLONIX_GUIDE_MODEL || undefined,
     systemPrompt: systemPrompt(catalogue, moods),
     runTool: (name, args) => tool(name, args),
@@ -285,7 +290,7 @@ async function serve() {
     given,
     file: join(stateDir, "model.json"),
     base,
-    shared: { recall, log, systemPrompt: systemPrompt(catalogue, moods), runTool: (name, args) => tool(name, args) },
+    shared: { recall, past: pastOf, log, systemPrompt: systemPrompt(catalogue, moods), runTool: (name, args) => tool(name, args) },
     claude,
   }).load();
   const speechDir = join(env.XDG_DATA_HOME || join(homedir(), ".local/share"), "tlonix-guide/speech");
@@ -667,7 +672,7 @@ async function serve() {
   let namesStay = false; // this turn is a question from a page: names stay here
   const dropped = new Set(); // conversations removed while they were being answered
   /** Something said or typed, wherever it was: what is plain is done; the rest is told. */
-  async function takeIn(text, { how, chat, front, take = randomBytes(4).toString("hex"), over = () => false } = {}) {
+  async function takeIn(text, { how, chat, id, front, take = randomBytes(4).toString("hex"), over = () => false } = {}) {
     await ready;
     const t0 = Date.now();
     const short = chat ? shortAnswer(text) : null;
@@ -677,7 +682,7 @@ async function serve() {
       const plain = async (line, more = {}) => {
         await takes.drop(take);
         lastly = null;
-        await remember(chat, text, line);
+        await remember(chat, text, line, [], { id });
         return { text: line, done: false, changed: [], undo: false, tried: false, rest: "", ...more };
       };
       if (was?.ask && short !== "undo" && products.waiting().some((a) => a.id === was.ask)) {
@@ -711,7 +716,7 @@ async function serve() {
       lastly = { chat, proposal: p.id };
       system.build(p.id).catch((e) => log(`build: ${e.message}`));
       const line = `${p.sentence} I am getting it ready; it waits for your yes.`;
-      await remember(chat, text, line);
+      await remember(chat, text, line, [], { id });
       return { text: line, done: false, changed: [], undo: false, tried: false, yes: true, rest: "" };
     }
     const r = await takes.take(text, { take, how: how === "spoken" ? "spoken" : "typed", front });
@@ -724,18 +729,17 @@ async function serve() {
       log(`done in ${Date.now() - t0} ms${r.rest ? ", the rest is for a model" : ""}`);
       heard.since.push({ role: "user", content: text }, { role: "assistant", content: r.text });
       lastly = { chat, did: r.undo };
-      await remember(chat, text, r.text);
+      await remember(chat, text, r.text, [], { id });
     }
     return r;
   }
   /** Two lines into a conversation: what was said, and the answer. */
-  const remember = async (chat, wish, answer, attachments = []) => {
+  // `where`: { id, after, again } as the window asked it (see /api/ask).
+  const remember = async (chat, wish, answer, attachments = [], { id = String(Date.now()), after, again } = {}) => {
     if (!chat || !answer || dropped.delete(chat)) return;
-    const at = Date.now();
-    await chats.add(chat, [
-      { id: `u${at}`, role: "user", content: wish, ...(attachments.length ? { attachments: attachments.map((a) => ({ kind: a.kind, name: a.name })) } : {}) },
-      { id: `a${at}`, role: "assistant", content: answer },
-    ]).catch((e) => log(`conversation not saved: ${e.message}`));
+    const said = { id: `a${id}`, role: "assistant", content: answer };
+    const asked = { id: `u${id}`, role: "user", content: wish, ...(attachments.length ? { attachments: attachments.map((a) => ({ kind: a.kind, name: a.name })) } : {}) };
+    await (again ? chats.add(chat, [said], again) : chats.add(chat, [asked, said], after)).catch((e) => log(`conversation not saved: ${e.message}`));
   };
   /** Fetches a model to this computer and has Virgil think with it; told as it goes. */
   const getModel = (id) =>
@@ -752,7 +756,7 @@ async function serve() {
    * One wish answered by a model; `send` is told as it goes. Asked by the
    * window (/api/ask) and by the line in a conversation, one at a time.
    */
-  async function turn(wish, { attachments = [], chat, on, send = () => {}, spoken = "" }) {
+  async function turn(wish, { attachments = [], chat, on, send = () => {}, spoken = "", id, after, again }) {
     turnBusy = true;
     unwanted = false;
     events.emit("draft", null);
@@ -778,7 +782,21 @@ async function serve() {
       }
       if (attachments.length) reading.unsure();
       reading.begin(wish);
-      heard.before = chat ? before(await chats.get(chat)) : "";
+      // Where in the conversation this stands: at its end, or beside an earlier
+      // question (asked in other words) or answer (tried again). Then a model
+      // that keeps its own memory begins anew, from the way that leads here.
+      const c = chat ? await chats.get(chat) : null;
+      const asked = again && c?.messages.find((m) => m.id === again && m.role === "user");
+      if (!asked) again = undefined; // it was never kept: a new question
+      const from = asked ? asked.parent : after === null || c?.messages.some((m) => m.id === after) ? after : c?.head;
+      if (c && (asked || from !== c.head)) {
+        provider.fresh();
+        heard.since = [];
+        reading.unsure();
+      }
+      heard.way = chat ? way(c, from) : null;
+      heard.before = before(heard.way, 60_000, 8000);
+      const spot = { id, after: from, again };
       // "play some jazz", "open SoundCloud": done at once, no model needed.
       const did = attachments.length ? null : await doing.atOnce(wish).catch((e) => void log(`at once: ${e.message}`));
       if (did) {
@@ -787,7 +805,7 @@ async function serve() {
         log(`done at once in ${Date.now() - t0} ms`);
         heard.since.push({ role: "user", content: wish }, { role: "assistant", content: did.text });
         lastly = { chat, question: true }; // not in the record: a "no" to it is for a model
-        await remember(chat, wish, did.text, attachments);
+        await remember(chat, wish, did.text, attachments, spot);
         return { ok: true, text: did.text, changed: true };
       }
       // A mood, or "a bit more/less" of the one being tried: no model needed.
@@ -805,7 +823,7 @@ async function serve() {
         send("done", { ok: true, text: line, provider: "moods", firstTool: ms, ms });
         heard.since.push({ role: "user", content: wish }, { role: "assistant", content: line });
         lastly = { chat, did: true };
-        await remember(chat, wish, line, attachments);
+        await remember(chat, wish, line, attachments, spot);
         return { ok: true, text: line, changed: true };
       }
       // What this turn changed, from the state itself: whatever tool or mood did it.
@@ -821,6 +839,7 @@ async function serve() {
       // devices and pictures stay here.
       namesStay = Boolean(where) && asks(wish);
       const stopped = { ok: false, stopped: true, text: "" };
+      let partly = "";
       const r = unwanted ? stopped : await provider.ask(
         wish,
         (ev) => {
@@ -828,6 +847,7 @@ async function serve() {
           if (ev.type === "found") return reading.found(ev.urls);
           if (ev.type === "tool" && /search_apps$/.test(ev.name))
             for (const a of withChoices(searchApps(ev.input?.query || "", { category: ev.input?.category || "", limit: 6 }), 6)) looked.set(a.attr || a.id, a);
+          if (ev.type === "text") partly += ev.text;
           send(ev.type, ev);
         },
         attachments,
@@ -852,7 +872,9 @@ async function serve() {
       lastly = { chat, question: isQuestion(honest.text), did: changes.length > 0 || inAccount.length > 0, proposal: proposed(), ask: one?.id };
       if (r.threw && !r.stopped) send("error", { message: r.error });
       else send("done", { ...r, text: honest.text, corrected: honest.dropped.length + (one ? 1 : 0), ...(looked.size ? { apps } : {}) });
-      if (r.ok && !(spoken && isAside(honest.text))) await remember(chat, wish, honest.text, attachments);
+      if (r.ok && !(spoken && isAside(honest.text))) await remember(chat, wish, honest.text, attachments, spot);
+      // Stopped: what stood there until then is kept, as it is seen.
+      else if (r.stopped && !spoken) await remember(chat, wish, partly.trim() || "Stopped.", attachments, spot);
       if (r.provider) log(`answered by ${r.provider}${r.firstTool != null ? `, first change at ${r.firstTool} ms` : ""}`);
       return { ok: r.ok, stopped: r.stopped, error: r.error, provider: r.provider, text: honest.text, changed: changes.length, changes, proposal: proposed(), asks: newAsk().map((a) => a.id), inAccount, apps };
     } catch (e) {
@@ -1056,9 +1078,9 @@ async function serve() {
     // Something said or typed: what is plain is done here at once, also while a
     // model is still answering; `rest` is for /api/ask.
     "POST /api/take": async (req) => {
-      const { text, how, chat } = await readJson(req);
+      const { text, how, chat, id } = await readJson(req);
       if (typeof text !== "string" || !text.trim() || text.length > 2000) return { error: "say something (up to 2000 characters)" };
-      return takeIn(text, { how, chat });
+      return takeIn(text, { how, chat, ...(MESSAGE.test(id) ? { id } : {}) });
     },
     // The button under what was just done, and the word "undo".
     "POST /api/take/undo": async () => {
@@ -1068,11 +1090,14 @@ async function serve() {
     "POST /api/ask": async (req, res) => {
       // Pictures and files may come with the words (chatkit's paperclip, a
       // pasted screenshot): up to four, shrunk in the window before they come.
-      const { text, attachments: raw, chat, on } = await readJson(req, 16 << 20);
+      // `id` names the two messages (u<id>, a<id>), so that window and record
+      // speak of the same ones. `after`: asked in other words, after this
+      // message (null: the first). `again`: this question, answered anew.
+      const { text, attachments: raw, chat, on, id, after, again } = await readJson(req, 16 << 20);
       const attachments = cleanAttachments(raw);
-      if (typeof text !== "string" || (!text.trim() && !attachments.length) || text.length > 2000) return { error: "say something (up to 2000 characters)" };
+      if (typeof text !== "string" || (!text.trim() && !attachments.length) || text.length > MOST) return { error: `say something (up to ${MOST} characters)` };
       if (turnBusy) return { error: "still answering the last one" };
-      await turn(text.trim() || "Look at what I attached.", { attachments, chat, on, send: sse(res) });
+      await turn(text.trim() || "Look at what I attached.", { attachments, chat, on, send: sse(res), after, again, ...(MESSAGE.test(id) ? { id } : {}) });
       res.end();
     },
     // Which model answers, and the person's own key.
@@ -1119,7 +1144,14 @@ async function serve() {
     "GET /api/models/compare": () => compare.list(),
     // Past conversations: on this computer only (server/chats.mjs).
     "GET /api/chats": async () => ({ chats: await chats.list() }),
-    "GET /api/chat": async (req, res, u) => ({ chat: await chats.get(u.searchParams.get("id")) }),
+    "GET /api/chat": async (req, res, u) => ({ chat: await chats.view(u.searchParams.get("id")) }),
+    "POST /api/chat/version": async (req) => {
+      const { id, message } = await readJson(req);
+      if (turnBusy && id === heard.chat) throw new Error("still answering the last one");
+      await chats.open(id, String(message));
+      if (id === heard.chat) heard.chat = null; // another way: whoever answers next hears it from there
+      return { chat: await chats.view(id) };
+    },
     "POST /api/chat/rename": async (req) => {
       const { id, title } = await readJson(req);
       await chats.name(id, title);

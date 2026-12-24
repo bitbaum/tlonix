@@ -10,7 +10,8 @@
 // Tools are the same six catalogue tools (model/tools.mjs); the guide service
 // executes them and checks every reply (model/honest.mjs).
 
-import { Limits, TOKENS } from "./limits.mjs";
+import { Limits, PAST, TOKENS } from "./limits.mjs";
+import { openAiMessage } from "./sse.mjs";
 import { keyringKey } from "./anthropic.mjs";
 import { openAiContent } from "./attachments.mjs";
 import { asText, TOOLS } from "./tools.mjs";
@@ -74,8 +75,11 @@ export class OpenAiCompat {
     log = () => {},
     fetch: f = fetch,
     recall = () => "",
+    past = () => null,
   }) {
     this.recall = recall;
+    this.past = past;
+    this.tuned = { max_tokens: TOKENS, temperature: 0.2 };
     this.model = model;
     this.url = url.replace(/\/$/, "");
     this.system = systemPrompt;
@@ -91,6 +95,20 @@ export class OpenAiCompat {
   async resolveKey() {
     if (this.envKey) return this.envKey;
     return await this.key();
+  }
+
+  /** Models that think first take other settings: what one refuses is left out from then on. */
+  retune(why) {
+    if ("max_tokens" in this.tuned && /max_completion_tokens/.test(why)) {
+      const { max_tokens, ...rest } = this.tuned;
+      this.tuned = { ...rest, max_completion_tokens: max_tokens };
+      return true;
+    }
+    if ("temperature" in this.tuned && /temperature/i.test(why)) {
+      delete this.tuned.temperature;
+      return true;
+    }
+    return false;
   }
 
   async available() {
@@ -115,10 +133,11 @@ export class OpenAiCompat {
     let firstTool = null;
     let said = "";
     let served = this.model;
+    const past = this.past(PAST); // the whole conversation, from where it is kept
     const messages = [
       { role: "system", content: this.system },
-      ...this.history.slice(-8),
-      { role: "user", content: openAiContent(this.recall(!this.history.length) + text + beside, attachments) },
+      ...(past ?? this.history.slice(-8)),
+      { role: "user", content: openAiContent((past ? "" : this.recall(!this.history.length)) + text + beside, attachments) },
     ];
     const tools = TOOLS.map((t) => ({
       type: "function",
@@ -135,19 +154,23 @@ export class OpenAiCompat {
           method: "POST",
           signal: this.ctl.signal,
           headers,
-          body: JSON.stringify({ model: this.model, max_tokens: TOKENS, temperature: 0.2, tools, ...(more ? {} : { tool_choice: "none" }), messages }),
+          body: JSON.stringify({ model: this.model, ...this.tuned, stream: true, tools, ...(more ? {} : { tool_choice: "none" }), messages }),
         });
+        if (r.status === 400) {
+          const why = await r.text();
+          if (this.retune(why)) continue;
+          throw new Error(`the provider answered 400: ${why.slice(0, 200)}`);
+        }
         if (!r.ok) throw new Error(`the provider answered ${r.status}: ${(await r.text()).slice(0, 200)}`);
-        const res = await r.json();
+        const res = await openAiMessage(r, (t) => {
+          firstToken ??= Date.now() - at;
+          said += t;
+          onEvent({ type: "text", text: t });
+        });
         served = res.model || served;
         const msg = res.choices?.[0]?.message;
         if (!msg) throw new Error("the provider returned an empty response");
         messages.push(msg);
-        if (typeof msg.content === "string" && msg.content) {
-          firstToken ??= Date.now() - at;
-          said += msg.content;
-          onEvent({ type: "text", text: msg.content });
-        }
         const calls = Array.isArray(msg.tool_calls) ? msg.tool_calls : [];
         if (!calls.length || !more) {
           if (res.choices[0].finish_reason === "length") said += " …";

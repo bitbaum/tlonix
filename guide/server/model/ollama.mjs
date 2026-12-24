@@ -12,6 +12,7 @@
 //   - the first change is the answer: after preview there is no second round
 //     for a sentence, the window says what changed.
 
+import { PAST_SMALL } from "./limits.mjs";
 import { readdir, readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { asks } from "../../shared/match.mjs";
@@ -58,8 +59,9 @@ export class Ollama {
    * url: Ollama's address; model: its tag; runTool(name, args) runs a
    * catalogue tool; hint(text) adds what the matcher knows to the wish.
    */
-  constructor({ url = "http://127.0.0.1:11434", model, systemPrompt, runTool, hint = async () => "", log = () => {}, fetch: f = fetch, mains = onMains, recall = () => "" }) {
+  constructor({ url = "http://127.0.0.1:11434", model, systemPrompt, runTool, hint = async () => "", log = () => {}, fetch: f = fetch, mains = onMains, recall = () => "", past = () => null }) {
     this.recall = recall;
+    this.past = past;
     this.url = url.replace(/\/$/, "");
     this.model = model;
     this.system = systemPrompt;
@@ -124,7 +126,8 @@ export class Ollama {
     let nudged = false;
     const question = asks(text);
     const extra = await this.hint(text).catch(() => "");
-    const messages = [{ role: "system", content: this.system }, ...this.history.slice(-6), ollamaMessage(this.recall(!this.history.length) + text + beside + extra, attachments)];
+    const past = this.past(PAST_SMALL); // as much of the conversation as a small model has room for
+    const messages = [{ role: "system", content: this.system }, ...(past ?? this.history.slice(-6)), ollamaMessage((past ? "" : this.recall(!this.history.length)) + text + beside + extra, attachments)];
     const keep_alive = await this.keepAlive();
     this.ctl = new AbortController();
     try {
