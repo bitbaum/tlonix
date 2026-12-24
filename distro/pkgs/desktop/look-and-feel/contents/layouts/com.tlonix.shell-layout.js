@@ -33,7 +33,7 @@
       // Plasma's own notices are in every new status corner unless it knows them already; ours are there instead.
       w.currentConfigGroup = ["General"]; w.writeConfig("knownItems", ["org.kde.plasma.notifications"]);
     }
-    if (name === "clock") {
+    if (name === "clock" && w.type === PARTS.clock.or) { // ours fits itself to the bar
       w.currentConfigGroup = ["Appearance"];
       w.writeConfig("showDate", true);
       w.writeConfig("dateDisplayFormat", shape.clock === "beside" ? 1 : 0);
@@ -49,8 +49,11 @@
     shape.parts.forEach(function (name) {
       var type = plugin(name);
       if (!type) return;
+      // Plasma's own clock or menu, taken back by the person, is the same part.
       var w = null;
-      for (var i = 0; i < have.length && !w; i++) if (have[i].type === type && used.indexOf(have[i].id) < 0) w = have[i];
+      [type, PARTS[name].or].forEach(function (t) {
+        for (var i = 0; i < have.length && !w; i++) if (have[i].type === t && used.indexOf(have[i].id) < 0) w = have[i];
+      });
       var made = !w;
       if (made) w = p.addWidget(type);
       used.push(w.id);
@@ -108,5 +111,5 @@
   }
   docks.forEach(function (p) { p.remove(); });
   print("done");
-})({"bar":{"location":"bottom","height":2.5,"floating":true,"opacity":"adaptive","clock":"under","parts":["menu","programs","gap","playing","status","clock","corner"]}},{"menu":{"plugin":"com.tlonix.launcher","or":"org.kde.plasma.kickoff"},"programs":{"plugin":"org.kde.plasma.icontasks"},"gap":{"plugin":"org.kde.plasma.marginsseparator"},"space":{"plugin":"org.kde.plasma.panelspacer"},"playing":{"plugin":"com.tlonix.playing","or":null},"status":{"plugin":"org.kde.plasma.systemtray"},"clock":{"plugin":"org.kde.plasma.digitalclock"},"corner":{"plugin":"org.kde.plasma.showdesktop"},"trash":{"plugin":"org.kde.plasma.trash"},"appmenu":{"plugin":"org.kde.plasma.appmenu"}},["applications:tlonix-guide.desktop","preferred://browser","preferred://filemanager","applications:tlonix-terminal.desktop","applications:tlonix-music.desktop"]);
+})({"bar":{"location":"bottom","height":2.5,"floating":true,"opacity":"adaptive","clock":"under","parts":["menu","programs","gap","playing","status","clock","corner"]}},{"menu":{"plugin":"com.tlonix.launcher","or":"org.kde.plasma.kickoff"},"programs":{"plugin":"org.kde.plasma.icontasks"},"gap":{"plugin":"org.kde.plasma.marginsseparator"},"space":{"plugin":"org.kde.plasma.panelspacer"},"playing":{"plugin":"com.tlonix.playing","or":null},"status":{"plugin":"org.kde.plasma.systemtray"},"clock":{"plugin":"com.tlonix.clock","or":"org.kde.plasma.digitalclock"},"corner":{"plugin":"org.kde.plasma.showdesktop"},"trash":{"plugin":"org.kde.plasma.trash"},"appmenu":{"plugin":"org.kde.plasma.appmenu"}},["applications:tlonix-guide.desktop","preferred://browser","preferred://filemanager","applications:tlonix-terminal.desktop","applications:tlonix-music.desktop"]);
 for (const d of desktopsForActivity(currentActivity())) d.wallpaperPlugin = "com.tlonix.sky";

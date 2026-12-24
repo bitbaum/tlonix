@@ -25,6 +25,10 @@ export function loadCatalogue(path = here) {
       if (placeOf.has(id)) throw new Error(`catalogue: ${id} is in two places`);
       placeOf.set(id, { id: place.id, name: place.name, screen: place.screens?.[id] ?? place.screen ?? null });
     }
+  // The eight doors of Settings: every place stands behind exactly one.
+  const behind = data.areas.flatMap((a) => a.places).sort().join();
+  if (behind !== data.places.map((p) => p.id).sort().join()) throw new Error("catalogue: each place belongs in exactly one area");
+  for (const a of data.areas) for (const id of a.says) if (!byId.has(id)) throw new Error(`catalogue: the area ${a.id} says ${id}, which is no setting`);
   return { ...data, byId, placeOf };
 }
 

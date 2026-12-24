@@ -152,6 +152,8 @@ Item {
             } catch (e) { /* keep the last good weather */ }
         };
         x.open("GET", url);
+        // Qt would send the languages of this computer along.
+        x.setRequestHeader("Accept-Language", "*");
         x.send();
     }
     Timer { interval: 15 * 60 * 1000; running: sky.weather && !sky.at && !sky.forceWeather; repeat: true; triggeredOnStart: true; onTriggered: sky.fetchWeather() }

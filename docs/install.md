@@ -208,11 +208,11 @@ today:
 - It is not the image. 0.1 is added to a NixOS that is already installed;
   the image above, which installs Tlonix on an empty computer, is a preview
   of the version after it.
-- Virgil changes the settings he knows (45 of them, from text size to the
+- Virgil changes the settings he knows (59 of them, from text size to the
   World, the battery and a second screen) and installs apps, and nothing
   else. He does nothing you did not
   ask for, and nothing to the system without your password.
-- It brings no applications beyond what Plasma brings.
+- Beyond what Plasma brings it adds a video player, a calculator and a clock.
 - The licence is being decided. Until it is, the repository carries none.
 
 ## Before you start
@@ -291,7 +291,7 @@ you stop). **Meta+K** shows every key; the list is in
 [`distro/keys/KEYS.md`](../distro/keys/KEYS.md). Type or say what you want, or touch one of
 the settings it shows: the change happens at once, so you see it before you
 decide. **Keep** writes it down, and so does closing the window; **Undo**
-puts it back exactly as it was, and **Recently** lists what was kept, each
+puts it back exactly as it was, and **Changes** lists what was kept, each
 with its own Undo; "undo that" takes back the last one. The first time,
 he says hello with three things to try; one tap and that card is gone for
 good.
@@ -317,9 +317,9 @@ the World, the night light, the brightness). A mood shows as one card,
 with Keep, Undo, "a bit less" and "a bit more". Moods also answer in German,
 French, Spanish and Portuguese ("herbst", "noche de cine"), and so do the
 settings ("Schrift größer", "mode sombre"). Settings and moods need no
-model and change within a fraction of a second. **What can I say?**, at the
-top of the window, lists every setting and mood this computer has, by
-group, with words for each, and searches them.
+model and change within a fraction of a second. **Settings**, in the
+side bar of his window, has every setting of this computer in eight areas
+and searches them, with KDE's own pages beside them.
 
 Besides the look, the sound and the connections, he knows:
 
@@ -356,8 +356,10 @@ language model, and he takes the first of these that is there:
 2. **Your own API key**, if you put one in your keyring
    (`secret-tool store --label "Virgil" service tlonix-guide provider anthropic`)
    and name a model (`tlonix.guide.provider.model`). Then what you say to
-   him, and the names and values of the settings he reads, go to that
-   provider's servers.
+   him, and what he reads to answer, go to that provider's servers: settings,
+   how the computer is doing with the last error lines of its log, its
+   configuration without secrets, and a picture of the screen when you ask
+   about what is on it.
 3. **Your own Claude Code**, if you set `tlonix.guide.provider.command`.
    The same goes to Anthropic, under your own account.
 
@@ -444,13 +446,16 @@ sudo nixos-rebuild list-generations
 
 ## Network calls
 
-Tlonix's own code makes two, and each has a switch.
+Tlonix's own code makes these, and each has a switch.
 
 **The weather.** The sky asks `api.open-meteo.com` for the weather every 15
 minutes while it is shown. It sends the place rounded to 0.1 degree and
 nothing else. As with any connection, that server sees the address the
 request comes from. Switch it off with `tlonix.sky.weather.enable = false;`,
-or with "Show the real weather" in the wallpaper's settings. The Sun, the
+or, for the sky and the clock at once, with "Weather from the internet" on
+Virgil's Privacy page. The clock in the bar asks the same server the same way,
+only when you open it; "Turn off" is beside it, and news is read there only
+from papers and feeds you add yourself. The Sun, the
 Moon and the stars are computed on your machine and need no network.
 
 **Updates.** Every hour the machine asks GitHub for the newest NixOS and
@@ -460,13 +465,14 @@ version in the background. Nothing changes while you work: Virgil tells you
 once that an update is ready and what is in it, with "Use it now" and "At
 next restart". Tlonix comes from its `stable` channel, which only moves after
 Tlonix's own checks passed. It waits while the laptop is on battery or the
-connection is metered. A failed build changes nothing, and the version
+connection is metered. A failed build changes nothing and is tried again
+after a day, and the version
 before is always in the boot menu. Switch it off with
 `tlonix.updates.enable = false;`; `journalctl -u tlonix-update` shows what
 it did.
 
 This is a statement about Tlonix's own code: the module, the wallpaper, the
-program that switches the colours, and the installer. It is not a statement
+clock, the program that switches the colours, and the installer. It is not a statement
 about every program on a NixOS machine. NixOS sets the clock over the
 network, Nix downloads packages when you tell it to build, and the programs
 you install make their own connections.
@@ -487,7 +493,8 @@ systemctl list-unit-files | grep -E "geoclue|fwupd"
 ```
 
 The first two list every address written in Tlonix's own code and every
-place that opens a connection: there is one, and Virgil's, which are this
+place that opens a connection: the sky's weather, the clock's weather, the news
+feeds you add to the clock, and Virgil's, which are this
 computer (`127.0.0.1`) and, only with your own key, the provider's. The
 third prints nothing.
 

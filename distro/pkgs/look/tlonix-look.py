@@ -187,15 +187,28 @@ TO_THE_SKY = ('if (d.wallpaperPlugin === "org.kde.image") { '
               f'if (d.readConfig("Image", "") === "") d.wallpaperPlugin = "{SKY}"; }}')
 
 
-def parts(menu, notices):
-    """Plasma's scripting that puts one pair of menu and notices where the other was."""
+CLOCKS = ("com.tlonix.clock", "org.kde.plasma.digitalclock")
+
+
+def parts(menu, notices, clock):
+    """Plasma's scripting that puts one set of menu, clock and notices where the other was."""
     pairs = (("com.tlonix.launcher", "org.kde.plasma.kickoff"), ("com.tlonix.notices", "org.kde.plasma.notifications"))
     return """
-var MENUS = %s, MENU = "%s", TOLD = %s, TELLS = "%s";
+var CLOCKS = %s, CLOCK = "%s", MENUS = %s, MENU = "%s", TOLD = %s, TELLS = "%s";
 var but = function (s) { return String(s || "").split(",").filter(function (x) { return x && TOLD.indexOf(x) < 0; }); };
-if (knownWidgetTypes.indexOf(MENU) >= 0) panels().forEach(function (p) { p.widgets().forEach(function (w) {
+if (knownWidgetTypes.indexOf(MENU) >= 0 && knownWidgetTypes.indexOf(CLOCK) >= 0) panels().forEach(function (p) { p.widgets().forEach(function (w) {
   if (MENUS.indexOf(w.type) >= 0 && w.type !== MENU) {
     var at = w.index; w.remove(); var k = p.addWidget(MENU); k.index = at;
+  } else if (CLOCKS.indexOf(w.type) >= 0 && w.type !== CLOCK) {
+    var ours = w.type === CLOCKS[0], place = w.index;
+    w.currentConfigGroup = [ours ? "General" : "Appearance"];
+    var cities = String(w.readConfig(ours ? "cities" : "selectedTimeZones", "")).split(",").filter(function (z) { return z.indexOf("/") > 0; });
+    w.remove(); var c = p.addWidget(CLOCK); c.index = place;
+    c.currentConfigGroup = [ours ? "Appearance" : "General"];
+    if (cities.length) c.writeConfig(ours ? "selectedTimeZones" : "cities", ours ? ["Local"].concat(cities) : cities.slice(0, 6));
+    c.reloadConfig();
+  } else if (w.type === "com.tlonix.playing" && CLOCK !== CLOCKS[0]) {
+    w.remove();
   } else if (w.type === "org.kde.plasma.systemtray") {
     w.currentConfigGroup = ["General"];
     w.writeConfig("knownItems", but(w.readConfig("knownItems", "")).concat(TOLD));
@@ -203,11 +216,11 @@ if (knownWidgetTypes.indexOf(MENU) >= 0) panels().forEach(function (p) { p.widge
     w.reloadConfig();
   }
 }); });
-""" % (json.dumps(pairs[0]), menu, json.dumps(pairs[1]), notices)
+""" % (json.dumps(CLOCKS), clock, json.dumps(pairs[0]), menu, json.dumps(pairs[1]), notices)
 
 
-TO_PLASMAS_PARTS = parts("org.kde.plasma.kickoff", "org.kde.plasma.notifications")
-TO_OUR_PARTS = parts("com.tlonix.launcher", "com.tlonix.notices")
+TO_PLASMAS_PARTS = parts("org.kde.plasma.kickoff", "org.kde.plasma.notifications", CLOCKS[1])
+TO_OUR_PARTS = parts("com.tlonix.launcher", "com.tlonix.notices", CLOCKS[0])
 
 
 def sky_once(wait=90):
@@ -395,12 +408,12 @@ def leave():
         done.append("the wallpaper is Plasma's own again wherever it was the sky")
     else:
         failed.append("the wallpaper (is Plasma running? Otherwise: right-click the desktop, Desktop and Wallpaper)")
-    # The launcher and the notices are Tlonix's own; without Tlonix they would be
-    # two holes in the panel. Plasma's stand in their places.
+    # The menu, the clock and the notices are Tlonix's own; without Tlonix they
+    # would be holes in the panel. Plasma's stand in their places.
     if plasma(TO_PLASMAS_PARTS):
-        done.append("the menu and the notifications are Plasma's again")
+        done.append("the menu, the clock and the notifications are Plasma's again")
     else:
-        failed.append("the menu and the notifications")
+        failed.append("the menu, the clock and the notifications")
     if read("kdeglobals", "General", "ColorScheme") in (DAY, NIGHT):
         if apply("plasma-apply-colorscheme", "BreezeLight") and read("kdeglobals", "General", "ColorScheme") == "BreezeLight":
             done.append("the colours are Breeze Light")
@@ -424,7 +437,7 @@ def leave():
         for _ in range(20):
             with open(ours) as f:
                 text = f.read()
-                clean = f"wallpaperplugin={SKY}" not in text and "plugin=com.tlonix.launcher" not in text
+                clean = f"wallpaperplugin={SKY}" not in text and "plugin=com.tlonix." not in text
             if clean:
                 shutil.copyfile(ours, os.path.join(cfg, "plasma-org.kde.plasma.desktop-appletsrc"))
                 break

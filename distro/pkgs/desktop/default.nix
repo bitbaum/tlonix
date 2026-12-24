@@ -21,6 +21,7 @@
 #   share/plasma/plasmoids/com.tlonix.launcher
 #   share/plasma/plasmoids/com.tlonix.notices
 #   share/plasma/plasmoids/com.tlonix.playing
+#   share/plasma/plasmoids/com.tlonix.clock
 #       the programs behind the emblem, and what programs tell the person.
 #
 #   share/plasma/desktoptheme/com.tlonix.glass
@@ -54,6 +55,8 @@
   # null: the place comes from the time zone, read when the login is shown.
   # Or { latitude; longitude; }.
   location ? null,
+  # Whether the clock asks for the weather before anyone chose.
+  defaultWeather ? true,
 }:
 
 runCommand "tlonix-desktop-${sky.version}"
@@ -145,6 +148,16 @@ runCommand "tlonix-desktop-${sky.version}"
       words qml $out/share/plasma/plasmoids/com.tlonix.$widget/contents/ui
       words entries $out/share/plasma/plasmoids/com.tlonix.$widget/metadata.json
     done
+
+    clock=$out/share/plasma/plasmoids/com.tlonix.clock/contents
+    cp ${./shared/Brand.qml} $clock/ui/Brand.qml
+    words entries $clock/../metadata.json
+    cp $skyContents/ui/zones.js $clock/ui/zones.js
+    substituteInPlace $clock/config/main.xml --subst-var-by weather ${lib.boolToString defaultWeather}
+    substituteInPlace $clock/ui/shared/Shared.qml \
+      --subst-var-by given ${lib.boolToString (location != null)} \
+      --subst-var-by latitude ${if location == null then "0" else toString location.latitude} \
+      --subst-var-by longitude ${if location == null then "0" else toString location.longitude}
 
     # The on-screen displays.
     osd=$out/lib/tlonix-osd/org/kde/plasma/workspace/osd
