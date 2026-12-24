@@ -942,8 +942,9 @@
           machine.sleep(6)
           read_words()
           machine.succeed("${asAlice "systemctl --user stop words"}")
-          # Meta+Shift+S is the settings' key, and theirs alone.
-          machine.succeed("${asAlice "busctl --user call org.kde.kglobalaccel /component/org_kde_spectacle_desktop org.kde.kglobalaccel.Component allShortcutInfos"} | grep -q '\"_launch\".* 1 16777225 1 16777225'")
+          # Meta+Shift+S is the settings' key, and theirs alone. (Of the two lists of
+          # keys the first is what the program holds; the second is what it would like.)
+          machine.succeed("${asAlice "busctl --user call org.kde.kglobalaccel /component/org_kde_spectacle_desktop org.kde.kglobalaccel.Component allShortcutInfos"} | grep -qE '\"_launch\"( \"[^\"]*\"){5} 1 16777225 '")
 
       with subtest("so do Meta+Shift+W, tlonix-sky, and a word to Virgil"):
           machine.succeed("${asAlice "systemctl --user start tlonix-guide.service"}")

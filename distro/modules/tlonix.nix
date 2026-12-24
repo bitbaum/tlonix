@@ -1386,6 +1386,10 @@ in
           wantedBy = [ "graphical-session.target" ];
           partOf = [ "graphical-session.target" ];
           after = [ "graphical-session.target" ];
+          # Not part of timers.target, which is up before anybody's desktop:
+          # with KDE's own timers that made a circle, and to get out of it
+          # systemd left something running at every logout.
+          unitConfig.DefaultDependencies = false;
           timerConfig = {
             OnActiveSec = "5s";
             OnCalendar = "*:0/10";

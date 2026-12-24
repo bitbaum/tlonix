@@ -89,6 +89,16 @@ in
         touch.sleep(8)
         touch.screenshot("touch-login-keys")
         gets_in(touch)
-        touch.succeed("su alice -c 'kreadconfig6 --file kwinrc --group Wayland --key InputMethod' | grep -qi plasma")
+        # (Written once the sky and the bar are there, which takes a while here.)
+        touch.wait_until_succeeds("su alice -c 'kreadconfig6 --file kwinrc --group Wayland --key InputMethod' | grep -qi plasma", timeout=180)
+        touch.screenshot("touch-ready")
+
+    # Whoever logs out leaves nothing behind: systemd finds an order in which to
+    # stop everything, with no part of ours in a circle.
+    with subtest("logging out stops the desktop in order"):
+        touch.succeed("loginctl terminate-user alice")
+        touch.wait_until_fails("pgrep -u alice plasmashell", timeout=120)
+        touch.wait_until_succeeds("pgrep -f '[s]ddm-greeter'", timeout=180)
+        touch.fail("journalctl -b --no-pager | grep 'ordering cycle' | grep tlonix")
   '';
 }
