@@ -363,6 +363,7 @@ in
         wantedBy = [ "graphical-session.target" ];
         partOf = [ "graphical-session.target" ];
         after = [ "graphical-session.target" ];
+        unitConfig.DefaultDependencies = false; # (why: tlonix-look's timer)
         timerConfig = {
           OnActiveSec = "2min";
           OnUnitActiveSec = "1h";
