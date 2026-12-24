@@ -37,6 +37,8 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     throw new Error(`download links disagree: ${urls.length} different addresses`);
   }
   if (links[0].tag === tag)
-    throw new Error(`the site offers ${tag}: give the new image a new version (distro/iso/live.nix)`);
+    throw new Error(
+      `the site offers ${tag}: give the new image a new version (distro/iso/live.nix)`,
+    );
   console.log(`${links.length} download links, all ${urls[0]}`);
 }
