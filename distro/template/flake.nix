@@ -61,6 +61,15 @@
             # Virgil leaves the computer.
             # tlonix.ai.local.enable = true;
 
+            # Containers, without root: docker, docker compose, podman.
+            # tlonix.containers.enable = true;
+
+            # An NVIDIA card: "tlonix doctor" says whether you need these two
+            # lines, and which. The driver is not free software; the second
+            # line is your yes to NVIDIA's licence.
+            # tlonix.graphics.nvidia = "current";
+            # nixpkgs.config.allowUnfreePackages = [ "nvidia-x11" "nvidia-settings" ];
+
             # Virgil, the guide on Meta+Space. This line removes him.
             # tlonix.guide.enable = false;
           }
