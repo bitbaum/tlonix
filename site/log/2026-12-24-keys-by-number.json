@@ -1,0 +1,47 @@
+{
+  "id": "keys-by-number",
+  "at": "2026-12-24T07:40:00Z",
+  "works": true,
+  "words": {
+    "en": {
+      "title": "More of the desktop from the keyboard",
+      "body": [
+        "<p>A new desktop starts with four desktops in a row. Meta+Ctrl and a number goes to one, Meta+Alt and the same number sends the window there. Meta+Alt+M is full screen. Meta+Alt+O keeps a window on top and on every desktop, and the same keys let it go.</p>",
+        "<p>Meta+Ctrl+Enter brings a terminal down over everything, and hides it again. What runs in it goes on. The terminal now keeps Tlonix’s colours; it used to lose them after its first start. In the terminal, Ctrl+C copies what is marked; with nothing marked it stops the program, as always.</p>",
+        "<p>Print takes a picture of the screen, and Extract Text now reads the words in it. That button was there before and could not read a single letter. Meta+K shows every key. If you already had Tlonix, your number of desktops stays as it was: ask Virgil for four.</p>"
+      ]
+    },
+    "de": {
+      "title": "Mehr vom Desktop mit der Tastatur",
+      "body": [
+        "<p>Ein neuer Desktop beginnt mit vier Arbeitsflächen in einer Reihe. Meta+Strg und eine Zahl geht zu einer, Meta+Alt und dieselbe Zahl schickt das Fenster dorthin. Meta+Alt+M ist Vollbild. Meta+Alt+O hält ein Fenster im Vordergrund und auf jeder Arbeitsfläche, und dieselben Tasten lassen es wieder los.</p>",
+        "<p>Meta+Strg+Eingabe holt ein Terminal über alles herunter und versteckt es wieder. Was darin läuft, läuft weiter. Das Terminal behält jetzt die Farben von Tlonix; bisher verlor es sie nach dem ersten Start. Im Terminal kopiert Strg+C, was markiert ist; ist nichts markiert, hält es das Programm an, wie immer.</p>",
+        "<p>Druck macht ein Bild vom Bildschirm, und „Text extrahieren“ liest jetzt die Wörter darin. Den Knopf gab es schon, er konnte nur keinen einzigen Buchstaben lesen. Meta+K zeigt alle Tasten. Wenn du Tlonix schon hattest, bleibt deine Zahl der Arbeitsflächen, wie sie war: Bitte Virgil um vier.</p>"
+      ]
+    },
+    "es": {
+      "title": "Más del escritorio desde el teclado",
+      "body": [
+        "<p>Un escritorio nuevo empieza con cuatro escritorios en fila. Meta+Ctrl y un número va a uno, Meta+Alt y el mismo número envía allí la ventana. Meta+Alt+M es pantalla completa. Meta+Alt+O mantiene una ventana encima y en todos los escritorios, y las mismas teclas la sueltan.</p>",
+        "<p>Meta+Ctrl+Intro baja un terminal por encima de todo y lo vuelve a esconder. Lo que se ejecuta en él sigue. El terminal conserva ahora los colores de Tlonix; antes los perdía después del primer inicio. En el terminal, Ctrl+C copia lo marcado; sin nada marcado detiene el programa, como siempre.</p>",
+        "<p>Impr hace una imagen de la pantalla, y «Extraer texto» ahora lee las palabras que hay en ella. Ese botón ya estaba y no podía leer ni una letra. Meta+K muestra todas las teclas. Si ya tenías Tlonix, tu número de escritorios se queda como estaba: pídele cuatro a Virgil.</p>"
+      ]
+    },
+    "fr": {
+      "title": "Davantage du bureau au clavier",
+      "body": [
+        "<p>Un nouveau bureau commence avec quatre bureaux en ligne. Meta+Ctrl et un chiffre va à l’un d’eux, Meta+Alt et le même chiffre y envoie la fenêtre. Meta+Alt+M met en plein écran. Meta+Alt+O garde une fenêtre au premier plan et sur tous les bureaux, et les mêmes touches la relâchent.</p>",
+        "<p>Meta+Ctrl+Entrée fait descendre un terminal par-dessus toutes les fenêtres, puis le cache. Ce qui y tourne continue. Le terminal garde maintenant les couleurs de Tlonix ; il les perdait après son premier démarrage. Dans le terminal, Ctrl+C copie ce qui est sélectionné ; sans sélection il arrête le programme, comme toujours.</p>",
+        "<p>Impr écran prend une image de l’écran, et « Extraire du texte » lit maintenant les mots qui s’y trouvent. Ce bouton était déjà là et ne savait pas lire une seule lettre. Meta+K montre toutes les touches. Si vous aviez déjà Tlonix, votre nombre de bureaux reste ce qu’il était : demandez-en quatre à Virgil.</p>"
+      ]
+    },
+    "pt-BR": {
+      "title": "Mais da área de trabalho pelo teclado",
+      "body": [
+        "<p>Uma área de trabalho nova começa com quatro áreas em fila. Meta+Ctrl e um número vai para uma, Meta+Alt e o mesmo número manda a janela para lá. Meta+Alt+M é tela cheia. Meta+Alt+O mantém uma janela por cima e em todas as áreas, e as mesmas teclas a soltam.</p>",
+        "<p>Meta+Ctrl+Enter desce um terminal por cima de tudo e o esconde de novo. O que roda nele continua. O terminal agora mantém as cores do Tlonix; antes, ele as perdia depois da primeira vez. No terminal, Ctrl+C copia o que está marcado; sem nada marcado, para o programa, como sempre.</p>",
+        "<p>Print tira uma imagem da tela, e “Extrair o texto” agora lê as palavras que há nela. Esse botão já existia e não conseguia ler uma única letra. Meta+K mostra todas as teclas. Se você já tinha o Tlonix, o seu número de áreas fica como estava: peça quatro ao Virgil.</p>"
+      ]
+    }
+  }
+}

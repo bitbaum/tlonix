@@ -1,0 +1,47 @@
+{
+  "id": "settings",
+  "at": "2026-12-24T03:00:00Z",
+  "works": true,
+  "words": {
+    "en": {
+      "title": "Settings you cannot get lost in",
+      "body": [
+        "<p>Virgil's window has a page for settings. It has eight doors: Look, Screens and sound, Keyboard, mouse and touchpad, Connections, Apps, Virgil and models, Privacy, and This computer. Several of them say what is set now. The way back always stands at the top.</p>",
+        "<p>Virgil's line is at the foot of every page. As you type, it finds the setting, also when it is one of KDE's own. If you would rather ask, write a question and press Enter: the answer appears on the page you are on. Asking needs an AI model, chosen under Models. Virgil gets the values that page shows, so “is this too bright?” is enough. The names of your networks and devices do not go along. A small question mark beside each setting asks what it does.</p>",
+        "<p>This computer says how much space and memory is free, whether something did not start, and how many earlier versions you can go back to. Privacy says what leaves the computer and where it goes, and has one switch for all weather from the internet. This was tried with tests and pictures, not yet in daily use.</p>"
+      ]
+    },
+    "de": {
+      "title": "Einstellungen, in denen du dich nicht verläufst",
+      "body": [
+        "<p>Virgils Fenster hat eine Seite für die Einstellungen. Sie hat acht Türen: Aussehen, Bildschirme und Ton, Tastatur, Maus und Touchpad, Verbindungen, Apps, Virgil und Modelle, Privatsphäre und dieser Computer. Mehrere davon sagen, was gerade eingestellt ist. Der Weg zurück steht immer oben. Die Namen im Fenster sind noch englisch.</p>",
+        "<p>Virgils Zeile steht unten auf jeder Seite. Während du tippst, findet sie die Einstellung, auch wenn es eine von KDE ist. Willst du lieber fragen, schreibst du eine Frage und drückst Enter: Die Antwort erscheint auf der Seite, auf der du bist. Zum Fragen braucht Virgil ein KI-Modell, das du unter Models wählst. Virgil bekommt die Werte, die diese Seite zeigt, darum genügt “ist das zu hell?”. Die Namen deiner Netzwerke und Geräte gehen nicht mit. Ein kleines Fragezeichen neben jeder Einstellung fragt, was sie tut.</p>",
+        "<p>Dieser Computer sagt, wie viel Platz und Arbeitsspeicher frei ist, ob etwas nicht gestartet ist und zu wie vielen früheren Versionen du zurückkannst. Privatsphäre sagt, was den Computer verlässt und wohin es geht, und hat einen einzigen Schalter für alles Wetter aus dem Internet. Geprüft ist das mit Tests und Bildern, noch nicht im Alltag.</p>"
+      ]
+    },
+    "es": {
+      "title": "Ajustes en los que no te pierdes",
+      "body": [
+        "<p>La ventana de Virgil tiene una página para los ajustes. Tiene ocho puertas: aspecto, pantallas y sonido, teclado, ratón y panel táctil, conexiones, aplicaciones, Virgil y sus modelos, privacidad, y esta computadora. Varias dicen qué está puesto ahora. El camino de vuelta está siempre arriba. Los nombres en la ventana todavía están en inglés.</p>",
+        "<p>La línea de Virgil está al pie de cada página. Mientras escribes, encuentra el ajuste, también si es uno de los de KDE. Si prefieres preguntar, escribe una pregunta y pulsa Enter: la respuesta aparece en la página en la que estás. Para preguntar hace falta un modelo de IA, que se elige en Models. Virgil recibe los valores que muestra esa página, así que basta con “¿esto es demasiado brillante?”. Los nombres de tus redes y dispositivos no van incluidos. Un pequeño signo de interrogación junto a cada ajuste pregunta qué hace.</p>",
+        "<p>Esta computadora dice cuánto espacio y cuánta memoria hay libres, si algo no arrancó y a cuántas versiones anteriores puedes volver. Privacidad dice qué sale de la computadora y adónde va, y tiene un solo interruptor para todo el clima que viene de internet. Esto se probó con pruebas e imágenes, todavía no en el uso diario.</p>"
+      ]
+    },
+    "fr": {
+      "title": "Des réglages où l'on ne se perd pas",
+      "body": [
+        "<p>La fenêtre de Virgil a une page pour les réglages. Elle a huit portes : apparence, écrans et son, clavier, souris et pavé tactile, connexions, applications, Virgil et ses modèles, vie privée, et cet ordinateur. Plusieurs disent ce qui est réglé en ce moment. Le chemin du retour est toujours en haut. Les noms dans la fenêtre sont encore en anglais.</p>",
+        "<p>La ligne de Virgil est au bas de chaque page. Pendant que vous tapez, elle trouve le réglage, même si c'est l'un de ceux de KDE. Si vous préférez demander, écrivez une question et appuyez sur Entrée : la réponse apparaît sur la page où vous êtes. Pour demander, il faut un modèle d'IA, choisi sous Models. Virgil reçoit les valeurs que cette page montre, alors “est-ce trop lumineux ?” suffit. Les noms de vos réseaux et de vos appareils ne partent pas avec. Un petit point d'interrogation à côté de chaque réglage demande à quoi il sert.</p>",
+        "<p>Cet ordinateur dit combien de place et de mémoire il reste, si quelque chose n'a pas démarré et à combien de versions précédentes vous pouvez revenir. Vie privée dit ce qui quitte l'ordinateur et où cela va, et a un seul interrupteur pour toute la météo venue d'internet. Cela a été essayé avec des tests et des images, pas encore au quotidien.</p>"
+      ]
+    },
+    "pt-BR": {
+      "title": "Configurações em que você não se perde",
+      "body": [
+        "<p>A janela do Virgil tem uma página para as configurações. Ela tem oito portas: aparência, telas e som, teclado, mouse e touchpad, conexões, aplicativos, Virgil e os modelos, privacidade, e este computador. Várias dizem o que está definido agora. O caminho de volta fica sempre no topo. Os nomes na janela ainda estão em inglês.</p>",
+        "<p>A linha do Virgil fica no pé de cada página. Enquanto você digita, ela encontra a configuração, mesmo quando é uma das do KDE. Se preferir perguntar, escreva uma pergunta e aperte Enter: a resposta aparece na página em que você está. Para perguntar é preciso um modelo de IA, escolhido em Models. O Virgil recebe os valores que essa página mostra, então basta “isto está claro demais?”. Os nomes das suas redes e dos seus dispositivos não vão junto. Um pequeno ponto de interrogação ao lado de cada configuração pergunta o que ela faz.</p>",
+        "<p>Este computador diz quanto espaço e quanta memória estão livres, se algo não iniciou e a quantas versões anteriores você pode voltar. Privacidade diz o que sai do computador e para onde vai, e tem um só interruptor para toda a previsão do tempo que vem da internet. Isso foi testado com testes e imagens, ainda não no dia a dia.</p>"
+      ]
+    }
+  }
+}

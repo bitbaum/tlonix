@@ -1,0 +1,42 @@
+{
+  "id": "your-computers",
+  "at": "2026-12-24T12:00:00Z",
+  "works": true,
+  "words": {
+    "en": {
+      "title": "Your computers on your account, and your setup on the next one",
+      "body": [
+        "<p>Type <code>tlonix account link</code>, and the code it shows on tlonix.com, and your account says which version that computer runs and how its updates are going. Nothing is sent before you link it, you see what is sent, and you can unlink it at any time. Nobody needs an account for Tlonix.</p>",
+        "<p><code>tlonix setup save</code> puts the apps you added with Virgil, your look and the keys you changed into one small file you can read. Another Tlonix computer takes them over from it, after showing you what would change. On your account it is kept encrypted, and only your phrase opens it.</p>"
+      ]
+    },
+    "de": {
+      "title": "Deine Computer in deinem Konto, und deine Einrichtung auf dem nächsten",
+      "body": [
+        "<p>Tippe <code>tlonix account link</code> und den angezeigten Code auf tlonix.com ein, und dein Konto sagt, welche Version auf diesem Computer läuft und wie es seinen Updates geht. Vor dem Verbinden wird nichts gesendet, du siehst, was gesendet wird, und du kannst die Verbindung jederzeit lösen. Für Tlonix braucht niemand ein Konto.</p>",
+        "<p><code>tlonix setup save</code> legt die Apps, die du mit Virgil hinzugefügt hast, dein Aussehen und die Tasten, die du geändert hast, in eine kleine Datei, die du lesen kannst. Ein anderer Tlonix-Computer übernimmt sie daraus, nachdem er dir gezeigt hat, was sich ändern würde. In deinem Konto liegt sie verschlüsselt, und nur dein Kennsatz öffnet sie.</p>"
+      ]
+    },
+    "es": {
+      "title": "Tus ordenadores en tu cuenta, y tu configuración en el siguiente",
+      "body": [
+        "<p>Escribe <code>tlonix account link</code>, y en tlonix.com el código que muestra, y tu cuenta dice qué versión tiene ese ordenador y cómo van sus actualizaciones. No se envía nada antes de vincularlo, ves lo que se envía, y puedes desvincularlo cuando quieras. Nadie necesita una cuenta para usar Tlonix.</p>",
+        "<p><code>tlonix setup save</code> pone las aplicaciones que añadiste con Virgil, tu aspecto y las teclas que cambiaste en un archivo pequeño que puedes leer. Otro ordenador con Tlonix las toma de ahí, después de mostrarte qué cambiaría. En tu cuenta se guarda cifrado, y solo tu frase lo abre.</p>"
+      ]
+    },
+    "fr": {
+      "title": "Vos ordinateurs dans votre compte, et vos réglages sur le suivant",
+      "body": [
+        "<p>Tapez <code>tlonix account link</code>, puis sur tlonix.com le code affiché : votre compte dit quelle version tourne sur cet ordinateur et où en sont ses mises à jour. Rien n’est envoyé avant que vous le reliiez, vous voyez ce qui est envoyé, et vous pouvez rompre ce lien à tout moment. Personne n’a besoin d’un compte pour utiliser Tlonix.</p>",
+        "<p><code>tlonix setup save</code> met les applications ajoutées avec Virgil, votre apparence et les touches que vous avez changées dans un petit fichier que vous pouvez lire. Un autre ordinateur sous Tlonix les reprend, après vous avoir montré ce qui changerait. Dans votre compte, il est gardé chiffré, et seule votre phrase l’ouvre.</p>"
+      ]
+    },
+    "pt-BR": {
+      "title": "Seus computadores na sua conta, e a sua configuração no próximo",
+      "body": [
+        "<p>Digite <code>tlonix account link</code>, e em tlonix.com o código que aparece, e a sua conta diz qual versão roda nesse computador e como vão as atualizações dele. Nada é enviado antes de você vincular, você vê o que é enviado, e você pode desvincular quando quiser. Ninguém precisa de conta para usar o Tlonix.</p>",
+        "<p><code>tlonix setup save</code> põe os aplicativos que você adicionou com o Virgil, o seu visual e as teclas que você mudou em um arquivo pequeno que você pode ler. Outro computador com Tlonix os traz de lá, depois de mostrar o que mudaria. Na sua conta ele fica criptografado, e só a sua frase o abre.</p>"
+      ]
+    }
+  }
+}
