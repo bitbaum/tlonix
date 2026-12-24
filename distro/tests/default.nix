@@ -1025,6 +1025,13 @@ in
     assert rebound.tlonix.keys.terminal == "Meta+Shift+T";
     assert unbound.tlonix.keys.music == null;
     assert plain.tlonix.desktop.settings.kwinrc.Desktops.Number == 4;
+    # Virgil's window is always dark, so its title bar is; without Virgil there is no rule.
+    assert
+      let
+        rules = plain.tlonix.desktop.settings.kwinrulesrc;
+      in
+      rules.${rules.General.rules}.wmclass == "tlonix-guide" && rules.${rules.General.rules}.decocolor == "TlonixNight";
+    assert !((eval { tlonix.guide.enable = false; }).tlonix.desktop.settings.kwinrulesrc or { } ? tlonix-virgil);
     # The same screenshot program in every language, or an installation without
     # the internet would have to build it; only what it reads first differs.
     assert german.tlonix.packages.screenshots == plain.tlonix.packages.screenshots;

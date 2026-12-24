@@ -86,13 +86,15 @@ stdenvNoCC.mkDerivation {
     PY
 
     # The sheet is also a menu entry.
+    python3 ${../desktop/icons/make-icons.py} icons
+    install -Dm644 icons/tlonix-keys.svg $out/share/icons/hicolor/scalable/apps/tlonix-keys.svg
     cat > $out/share/applications/tlonix-keys.desktop <<EOF
     [Desktop Entry]
     Type=Application
     Name=Keys
     Comment=Every key on this computer
     Exec=$out/bin/tlonix-keys show
-    Icon=input-keyboard
+    Icon=tlonix-keys
     Categories=Settings;
     EOF
     python3 ${words}/words.py entries $out/share/applications/*.desktop $out/share/kglobalaccel/*.desktop
