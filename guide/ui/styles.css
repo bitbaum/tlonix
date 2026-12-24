@@ -186,7 +186,7 @@ html[data-mode="app"] .g-body { flex: 1 1 auto; }
 .g-quiet { color: var(--color-text-faint); font-size: 0.85rem; margin: 0.35rem 0 0; }
 .g-hint { text-align: center; margin: 0.4rem 0; }
 .g-note { margin: 0; padding: 0.55rem 0.8rem; border-radius: var(--radius-small); background: rgba(var(--fg-rgb), 0.04); color: var(--ink-2); font-size: 0.9rem; }
-.g-shimmer { height: 28px; margin-top: 0.35rem; border-radius: 6px; background: linear-gradient(90deg, rgba(var(--fg-rgb), 0.03), rgba(var(--fg-rgb), 0.07), rgba(var(--fg-rgb), 0.03)); background-size: 200% 100%; animation: g-shim 1.6s linear infinite; }
+.g-shimmer { height: 28px; margin-top: 0.35rem; border-radius: 6px; background: linear-gradient(90deg, rgba(var(--fg-rgb), 0.03), rgba(var(--fg-rgb), 0.07), rgba(var(--fg-rgb), 0.03)); background-size: 200% 100%; animation: g-shim 1.6s linear 12; }
 @keyframes g-shim { to { background-position: -200% 0; } }
 
 /* what changed: one card */
@@ -243,6 +243,10 @@ html[data-mode="app"] .g-body { flex: 1 1 auto; }
 .g-foot { display: flex; align-items: center; gap: 0.9rem; padding: 0.4rem 1.15rem 0.5rem; border-top: 1px solid var(--color-line); font-size: 0.74rem; color: var(--color-text-ghost); }
 .g-foot .g-link { font-size: 0.74rem; text-decoration: none; color: var(--color-text-faint); }
 .g-foot .g-link[aria-pressed="true"] { color: var(--color-accent); }
+
+/* Someone works in another window: what moves for ever would cost their battery
+   a fifth of a processor, for nobody. It stands still and goes on when they are back. */
+html[data-away] *, html[data-away] *::before, html[data-away] *::after { animation-play-state: paused !important; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }

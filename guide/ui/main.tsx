@@ -254,7 +254,9 @@ function App() {
   const loadValues = useCallback(async (ids: string[]) => {
     if (!ids.length) return;
     const r = await api<{ values: Record<string, Value> }>("/api/values", { ids }).catch(() => null);
-    if (r) setValues((v) => ({ ...v, ...r.values }));
+    // One without an answer says so: left open, it would shimmer for ever, and be asked for again at once.
+    const none = Object.fromEntries(ids.map((id) => [id, { error: "it did not answer" }]));
+    setValues((v) => ({ ...none, ...v, ...r?.values }));
   }, []);
 
   const loadOptions = useCallback(
@@ -297,7 +299,7 @@ function App() {
       .catch(() => {});
   }, []);
 
-  useEffect(() => {
+  const loadStanding = useCallback(() => {
     loadInfo();
     api<Card>("/api/pending").then(setCard).catch(() => {});
     api<{ proposals: Proposal[] }>("/api/system")
@@ -305,6 +307,7 @@ function App() {
       .catch(() => {});
     loadRecent();
   }, [loadInfo, loadRecent]);
+  useEffect(loadStanding, [loadStanding]);
 
   useEffect(() => {
     const missing = shownIds.filter((id) => !(id in values));
@@ -434,10 +437,20 @@ function App() {
           /* the service restarted: try again */
         }
         if (!over.signal.aborted) await new Promise((r) => setTimeout(r, 1000));
+        // What happened in between was not heard: a build that ended must not go on turning here.
+        if (!over.signal.aborted) (setValues({}), loadStanding());
       }
     })();
     return () => over.abort();
-  }, [loadRecent]);
+  }, [loadRecent, loadStanding]);
+
+  // Nothing moves while the person works in another window (styles.css, data-away).
+  useEffect(() => {
+    const look = () => document.documentElement.toggleAttribute("data-away", !document.hasFocus());
+    look();
+    for (const e of ["focus", "blur"]) window.addEventListener(e, look);
+    return () => ["focus", "blur"].forEach((e) => window.removeEventListener(e, look));
+  }, []);
 
   // Called by the window program when it is shown or hidden.
   useEffect(() => {

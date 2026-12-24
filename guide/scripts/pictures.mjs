@@ -430,6 +430,9 @@ try {
     if (st.hasNot && words.includes(st.hasNot)) problems.push(`${st.name}: "${st.hasNot}" is still in the window`);
     if (st.yes && !(await st.yes(c))) problems.push(`${st.name}: that is not what the window did (${JSON.stringify(previews)}, ${listeners.size} listening)`);
     if (st.sees && !(await c.js(`(() => { const e = document.querySelector(${JSON.stringify(st.sees)}); if (!e) return false; const r = e.getBoundingClientRect(); const on = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); return Boolean(on && (e === on || e.contains(on))); })()`))) problems.push(`${st.name}: ${st.sees} cannot be seen or pressed`);
+    // Out of sight, out of motion: whatever this state turns or breathes stands still.
+    const moving = await c.js(`(() => { document.hasFocus = () => false; dispatchEvent(new Event("blur")); const on = document.getAnimations().filter((a) => a.playState === "running" && a.effect.getComputedTiming().iterations === Infinity).map((a) => a.animationName); delete document.hasFocus; dispatchEvent(new Event("focus")); return on; })()`);
+    if (moving.length) problems.push(`${st.name}: ${moving.join(", ")} goes on moving while the person is in another window`);
     const m = await c.js(`(() => { const card = document.querySelector(".g-card").getBoundingClientRect(); const veil = getComputedStyle(document.querySelector(".g-veil")); const shadow = getComputedStyle(document.querySelector(".g-card")).boxShadow; return { title: document.title, card: Math.ceil(card.height), top: parseFloat(veil.paddingTop), bottom: parseFloat(veil.paddingBottom), side: parseFloat(veil.paddingLeft), shadow, scroll: document.querySelector(".g-body") ? document.querySelector(".g-body").scrollHeight > document.querySelector(".g-body").clientHeight + 1 : false }; })()`);
     if (app) {
       // The app window is the size the desktop gives it: photographed whole.
