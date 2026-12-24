@@ -7,6 +7,9 @@
 #   tlonix world list             the Worlds, and which one each desktop shows
 #   tlonix world set <World>      show a World (or next, today, none)
 #   tlonix virgil                 open Virgil, the guide
+#   tlonix new NAME [kind]        start a project: a folder, git, its own tools
+#   tlonix env [kind]             give the project in this folder its own tools
+#   tlonix git                    set git up: your name, your address, a key
 #   tlonix code [helper]          your coding helper, in this folder
 #   tlonix shell plain|comfort    the terminal with nothing added, or with it
 #   tlonix doctor                 basic checks, each with ok, warn or FAIL
@@ -45,6 +48,27 @@ die() {
 }
 
 have() { command -v "$1" >/dev/null 2>&1; }
+
+# Whether a program made for other Linuxes starts: the loader it asks for by
+# name is there, and is not the one NixOS has only to say that it cannot.
+foreign_programs() {
+  local loader
+  case "$(uname -m)" in
+    aarch64) loader=/lib/ld-linux-aarch64.so.1 ;;
+    *) loader=/lib64/ld-linux-x86-64.so.2 ;;
+  esac
+  loader=$(readlink -e "${TLONIX_LOADER:-$loader}" 2>/dev/null) || return 1
+  [[ "$loader" != *stub-ld* ]]
+}
+
+# This folder's .envrc, or one above it, as direnv sees it: "allowed",
+# "waiting" (no yes yet) or "refused"; nothing if there is none. It only asks:
+# to load one would run it, and download what it names.
+folder_tools() {
+  have direnv || return 0
+  direnv status --json 2>/dev/null |
+    jq -r '.state.foundRC.allowed | if . == 0 then "allowed" elif . == 1 then "waiting" elif . == 2 then "refused" else empty end' 2>/dev/null || true
+}
 
 is_help() {
   case "${1:-}" in -h | --help) return 0 ;; esac
@@ -85,6 +109,9 @@ Commands:
   generations   the earlier systems, and which one runs
   world         list the Worlds, or show one: tlonix world list | set <World>
   virgil        open Virgil, the guide (also Meta+Space)
+  new           start a project: a folder with git and its own tools
+  env           give the project in this folder its own tools
+  git           set git up: your name, your address, a key
   code          your coding helper (Claude Code, Codex, ...) in this folder
   shell         the terminal with nothing added, or with it: plain | comfort
   doctor        basic checks of this machine, each with ok, warn or FAIL
@@ -237,6 +264,9 @@ Basic checks of this machine, each printed with ok, warn or FAIL:
   - the graphics card, the driver it runs with, and the line for a better one
   - containers without root (podman, docker), if switched on
   - the wallpaper's command (tlonix-sky) and Virgil (tlonix-guide)
+  - for building, only what is here: git, programs made for other Linuxes,
+    your coding helper, this folder's own tools, a board on a cable,
+    containers, the local model, and the closed programs you agreed to
 
 Exits with 1 when a check says FAIL. Nothing is changed.
 HELP
@@ -247,7 +277,7 @@ help_help() {
 Usage: tlonix help [command]
 
 Shows the help of tlonix, or of one command (status, update, rollback,
-generations, world, virgil, code, shell, doctor).
+generations, world, virgil, new, env, git, code, shell, doctor).
 HELP
 }
 
@@ -428,16 +458,16 @@ cmd_status() {
 }
 
 # ── update and rollback ─────────────────────────────────────────────────────
-# Asks, unless --yes; refuses when there is no terminal to ask on. The second
-# argument is what a "no" is answered with.
+# confirm <yes|no> [question] [what a "no" is answered with]. Asks, unless --yes;
+# refuses when there is no terminal to ask on.
 confirm() {
-  local yes=$1 no="${2:-Nothing was changed.}" answer=""
+  local yes=$1 no="${3:-Nothing was changed.}" answer=""
   [ "$yes" = yes ] && return 0
   if [ ! -t 0 ]; then
     echo "tlonix: nothing was changed. Pass --yes to run this without asking." >&2
     exit 1
   fi
-  printf 'Run this? [y/N] '
+  printf '%s [y/N] ' "${2:-Run this?}"
   read -r answer || answer=""
   case "$answer" in
     y | Y | yes | YES | Yes) return 0 ;;
@@ -491,7 +521,7 @@ update_by_service() {
   echo "Ready: $ready"
   jq -r '.changes // [] | .[:20][] | "  " + .' "$pending"
   echo "Use it now? Services restart under what is open. Otherwise the next start uses it."
-  (confirm "$yes" "The next start uses it.") || return 0
+  (confirm "$yes" "" "The next start uses it.") || return 0
   systemctl start tlonix-update-apply.service || die "it could not be used now; the next start uses it"
   echo "In use."
 }
@@ -667,32 +697,118 @@ cmd_virgil() {
 }
 
 # ── code ────────────────────────────────────────────────────────────────────
-# The helpers looked for, in this order, by the name of their command.
-code_helpers="claude codex opencode gemini aider goose"
+# The helpers looked for, in this order: "command=package", from the list of
+# apps Virgil offers (guide/apps.json, need "coding helper").
+code_table="@helpers@"
+
+code_helpers() {
+  local h
+  for h in $code_table; do echo "${h%%=*}"; done
+}
+
+# The package a helper's command is in.
+code_package() {
+  local h
+  for h in $code_table; do [ "${h%%=*}" != "$1" ] || echo "${h#*=}"; done
+}
+
+code_choice="${XDG_CONFIG_HOME:-$HOME/.config}/tlonix/coding-helper"
+code_default() {
+  if [ -n "${TLONIX_CODE:-}" ]; then
+    echo "$TLONIX_CODE"
+  elif [ -r "$code_choice" ]; then
+    head -n1 "$code_choice"
+  fi
+}
 
 help_code() {
   cat <<HELP
 Usage: tlonix code [helper] [-- arguments for it]
        tlonix code --list
+       tlonix code --default [helper | none]
 
-Starts your coding helper in the folder you are in. With no name it is the
-one in TLONIX_CODE, or the first of these that is installed:
+Starts your coding helper in the folder you are in, with the project's own
+tools if the folder has them (tlonix env) and you allowed them. With no name
+it is the one you chose with --default, or the first of these that is
+installed:
 
-  $code_helpers
+$(code_helpers | paste -sd' ' | fold -s -w 72 | sed 's/^/  /')
 
---list shows which are here. None of them is installed by Tlonix without
-your yes: ask Virgil for one by name, or add it to your configuration.
+--list shows which are here. --default says which one opens, or sets it;
+none goes back to the first that is here. It is your own choice, kept in
+~/.config/tlonix/coding-helper, and TLONIX_CODE in the environment wins.
+
+None of them is installed without your yes: tlonix virgil install codex
 HELP
 }
 
+not_here() {
+  local package
+  package=$(code_package "$1")
+  if [ -n "$package" ]; then
+    die "'$1' is not installed. Get it: tlonix virgil install $package"
+  fi
+  die "'$1' is not installed (see: tlonix code --list)"
+}
+
+code_set_default() {
+  local now
+  case "${1:-}" in
+    "")
+      now=$(code_default)
+      echo "${now:-none: the first that is installed}"
+      ;;
+    none)
+      rm -f "$code_choice"
+      echo "tlonix code opens the first helper that is installed."
+      ;;
+    *)
+      have "$1" || not_here "$1"
+      { mkdir -p "$(dirname "$code_choice")" && echo "$1" >"$code_choice"; } 2>/dev/null ||
+        die "your choice could not be written to $code_choice"
+      echo "tlonix code opens $1 from now on. (Back: tlonix code --default none)"
+      ;;
+  esac
+}
+
+# Starts it with the project's tools, when the folder has them, the person
+# allowed them, and this shell has not brought them already. The first time
+# they are downloaded, which can take minutes: what direnv and Nix say is seen.
+code_start() {
+  if [ -z "${DIRENV_DIR:-}" ]; then
+    case "$(folder_tools)" in
+      allowed)
+        if direnv exec . true >&2; then
+          DIRENV_LOG_FORMAT="" exec direnv exec . "$@"
+        fi
+        echo "tlonix: this folder's own tools did not load; $1 starts without them." >&2
+        ;;
+      waiting) echo "tlonix: this folder has tools of its own, which wait for your yes: direnv allow" >&2 ;;
+    esac
+  fi
+  exec "$@"
+}
+
 cmd_code() {
-  local want="" h
+  local want="" h chosen
   while [ $# -gt 0 ]; do
     case "$1" in
       --list)
-        for h in $code_helpers; do
-          if have "$h"; then printf '  here   %s\n' "$h"; else printf '  -      %s\n' "$h"; fi
+        chosen=$(code_default)
+        for h in $(code_helpers); do
+          if ! have "$h"; then
+            printf '  -      %-9s tlonix virgil install %s\n' "$h" "$(code_package "$h")"
+          elif [ "$h" = "$chosen" ]; then
+            printf '  here   %-9s opens with tlonix code\n' "$h"
+          else
+            printf '  here   %s\n' "$h"
+          fi
         done
+        return 0
+        ;;
+      --default)
+        [ $# -le 2 ] || die "code --default takes one helper"
+        code_set_default "${2:-}"
         return 0
         ;;
       --) shift; break ;;
@@ -700,17 +816,19 @@ cmd_code() {
       *) [ -z "$want" ] || die "code takes one helper (arguments for it come after --)"; want=$1; shift ;;
     esac
   done
-  want=${want:-${TLONIX_CODE:-}}
+  want=${want:-$(code_default)}
   if [ -n "$want" ]; then
-    have "$want" || die "'$want' is not installed (see: tlonix code --list)"
-    exec "$want" "$@"
+    have "$want" || not_here "$want"
+    code_start "$want" "$@"
   fi
-  for h in $code_helpers; do
-    if have "$h"; then exec "$h" "$@"; fi
+  for h in $(code_helpers); do
+    if have "$h"; then code_start "$h" "$@"; fi
   done
-  die "no coding helper is installed. Get one: tlonix virgil install claude-code   (or codex, opencode). Then: tlonix code"
+  die "no coding helper is installed. Get one: tlonix virgil install claude-code   (all of them: tlonix code --list). Then: tlonix code"
 }
 
+# include env.sh
+# include git.sh
 # ── shell ───────────────────────────────────────────────────────────────────
 help_shell() {
   cat <<'HELP'
@@ -868,6 +986,59 @@ doctor_graphics() {
 LINES
 }
 
+# For whoever builds. What is not here is not mentioned, and only a thing that
+# was switched on or chosen can be a warning.
+doctor_builders() {
+  local name email helper dev sock names h
+  local devices="${TLONIX_DEV:-/dev}"
+  if have git; then
+    name=$(git config --global user.name 2>/dev/null || true)
+    email=$(git config --global user.email 2>/dev/null || true)
+    if [ -n "$name" ] && [ -n "$email" ]; then
+      ok "git saves your changes as $name <$email>"
+    else
+      ok "git is here; before the first change you save, tell it your name: tlonix git"
+    fi
+  fi
+
+  if foreign_programs; then ok "programs made for other Linuxes can start"; fi
+
+  helper=$(code_default)
+  if [ -n "$helper" ]; then
+    if have "$helper"; then ok "tlonix code opens $helper"; else warn "tlonix code should open $helper, which is not installed (tlonix code --list)"; fi
+  else
+    for h in $(code_helpers); do
+      have "$h" || continue
+      ok "tlonix code opens $h"
+      break
+    done
+  fi
+
+  case "$(folder_tools)" in
+    allowed) ok "this folder has its own tools, and you allowed them (.envrc)" ;;
+    waiting) ok "this folder has its own tools; they wait for your yes: direnv allow" ;;
+  esac
+
+  for dev in "$devices"/ttyUSB[0-9]* "$devices"/ttyACM[0-9]*; do
+    [ -e "$dev" ] || continue
+    if [ -r "$dev" ] && [ -w "$dev" ]; then ok "the board at $dev is yours to use"; else warn "the board at $dev is not yours to use (unplug it and plug it in again; then: ls -l $dev)"; fi
+  done
+
+  sock="${TLONIX_DOCKER_SOCKET:-/run/docker.sock}"
+  if have docker && [ -S "$sock" ]; then
+    if [ -w "$sock" ]; then ok "containers: Docker runs, and is yours to use"; else warn "containers: Docker runs, but not for you (your user is not in the group docker)"; fi
+  fi
+
+  if have ollama && have systemctl && systemctl cat ollama.service >/dev/null 2>&1; then
+    if systemctl is-active -q ollama.service 2>/dev/null; then ok "the local model's engine runs (ollama)"; else warn "the local model's engine is not running (systemctl status ollama)"; fi
+  fi
+
+  if [ -r "$flake_dir/tlonix.json" ]; then
+    names=$(jq -r '(.unfree // []) | join(", ")' "$flake_dir/tlonix.json" 2>/dev/null || true)
+    [ -z "$names" ] || ok "closed programs you agreed to: $names"
+  fi
+}
+
 cmd_doctor() {
   local a
   for a in "$@"; do is_help "$a" && { help_doctor; return 0; }; done
@@ -970,11 +1141,22 @@ cmd_doctor() {
     warn "tlonix-guide is not here (Virgil is off?)"
   fi
 
+  doctor_builders
+
   if [ "$fails" -gt 0 ]; then
     echo "$fails check(s) failed."
     exit 1
   fi
   return 0
+}
+
+# What Tab offers (completion.bash asks for it).
+cmd_names() {
+  case "${1:-}" in
+    worlds) world_ids ;;
+    helpers) code_helpers ;;
+    kinds) jq -r '.kinds | keys[]' "$kinds_file" ;;
+  esac
 }
 
 # ── dispatch ────────────────────────────────────────────────────────────────
@@ -988,10 +1170,14 @@ main() {
     generations) cmd_generations "$@" ;;
     world | worlds) cmd_world "$@" ;;
     virgil | guide) cmd_virgil "$@" ;;
+    new) cmd_new "$@" ;;
+    env) cmd_env "$@" ;;
+    git) cmd_git "$@" ;;
     code) cmd_code "$@" ;;
     shell) cmd_shell "$@" ;;
     doctor) cmd_doctor "$@" ;;
     _notice) cmd_notice "$@" ;; # (run by tlonix-update-notice.timer)
+    __names) cmd_names "$@" ;;
     help)
       if [ $# -eq 0 ]; then
         help_main
@@ -1003,6 +1189,9 @@ main() {
           generations) help_generations ;;
           world) help_world ;;
           virgil | guide) help_virgil ;;
+          new) help_new ;;
+          env) help_env ;;
+          git) help_git ;;
           code) help_code ;;
           shell) help_shell ;;
           doctor) help_doctor ;;

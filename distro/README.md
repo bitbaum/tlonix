@@ -110,11 +110,23 @@ things a person does with the machine. Each level answers `--help`.
 | `tlonix world list` | the Worlds, and which one each desktop shows |
 | `tlonix world set <World>` | shows a World, or `next`, `today`, `none` |
 | `tlonix virgil` | opens Virgil, the guide (also Meta+Space) |
-| `tlonix code [helper]` | starts your coding helper (Claude Code, Codex, OpenCode, Gemini, Aider, Goose: the first that is installed, or the one in `TLONIX_CODE`) in the folder you are in; `--list` shows which are here |
+| `tlonix new NAME [kind]` | starts a project: a folder with git, and with its own tools if you name a kind; shows what it makes and asks first |
+| `tlonix env [kind]` | gives the project in this folder its own tools (`shell.nix` and `.envrc`), chosen by what the folder holds or by name; shows both and asks, and never writes over a file; `--list` names the kinds |
+| `tlonix git` | sets git up with a few questions: your name, your address, a key for this computer if you want one; nothing is sent. `tlonix git key` prints the public half |
+| `tlonix code [helper]` | starts your coding helper in the folder you are in, with the project's own tools once you allowed them; `--list` shows which are here, `--default` chooses the one that opens (else the first that is installed; `TLONIX_CODE` wins) |
 | `tlonix shell plain` | new terminals have nothing added (`comfort` gives it back); your own choice, nobody else's |
 | `tlonix doctor` | basic checks of this machine, each with ok, warn or FAIL: among them the updates, room on `/boot`, and the graphics card with the line for a better driver |
 | `tlonix help [command]` | the help, or the help of one command |
 | `tlonix --version` | the version |
+
+Tab completes all of these in bash.
+
+The package set in a `shell.nix` that `tlonix env` writes is the one in this
+machine's `flake.lock`, by commit and hash. Another computer gets the same,
+and this one has it already. It is a `shell.nix` and not a flake because git
+has to know a flake's files before Nix sees them, and because outside git a
+flake's whole folder is copied. The tools themselves come from
+`cache.nixos.org` when you first enter the folder after `direnv allow`.
 
 `tlonix update` and `tlonix status` find the machine's flake through
 `/etc/tlonix/cli.conf`, which the module writes from `tlonix.updates.flake` and
@@ -313,6 +325,9 @@ The look, unless `tlonix.look.enable = false`:
 - A serial port on a USB cable (`ttyUSB*`, `ttyACM*`: Arduino, ESP32) belongs
   to the person at the screen, by systemd's own rule for cameras. No group.
 - Carlito and Caladea, which have the widths of Calibri and Cambria.
+- JetBrains Mono for code (`fonts.fontconfig.defaultFonts.monospace`, and the
+  fixed font in System Settings), and Nerd Fonts' symbols for the pictures
+  that tools in a terminal draw.
 - Plasma 6, the SDDM login screen on Wayland, and Plasma on Wayland as the
   session offered first.
 - Two packages in the system: the sky (`com.tlonix.sky`) and the look (the
@@ -644,6 +659,14 @@ Keeping the machine current, unless `tlonix.updates.enable = false`:
 Containers, after a yes (`tlonix.containers.enable`, off by default): Podman
 fetches the images you name, from `docker.io` when you name no other place.
 
+A project's own tools, after `tlonix env` or `tlonix new`:
+
+| Who | Calls | When | Sends | Off switch |
+| --- | --- | --- | --- | --- |
+| Nix, for a `shell.nix` that `tlonix env` wrote | `cache.nixos.org` (the tools); `github.com` (the package set) only where that commit is not on the computer | When you first enter the folder after `direnv allow`, or start `tlonix code` in it; the package set also when you name a package to `tlonix env` | Which packages it asks for | Do not run `direnv allow`; `direnv deny` takes it back |
+
+What the tools fetch once they are there (uv, pnpm, cargo) is theirs.
+
 Klangy, when you play something:
 
 | Who | Calls | When | Sends | Off switch |
@@ -935,6 +958,7 @@ commands on the left are the ones to type on a machine that runs Tlonix; the
 | Virgil runs as each person, opens once by himself, shows on Meta+Space (Toggle on D-Bus); a setting is tried live, undone exactly, kept in `~/.config/tlonix/settings.json` and listed in Recently | `systemctl --user status tlonix-guide`, `tlonix-guide try animationSpeed 0.5`, `tlonix-guide undo` | `becomes`, `desktop` |
 | The desktop starts six times in a row and never crashes; broken on purpose, a plain one starts in its place, says so, and leaves the panels alone | `systemctl --user status tlonix-desktop-rescue` | `desktop`, `becomes`, `image` |
 | One yes allows one closed program and no other; every closed app Virgil offers names all it is made of; Bluetooth, git, the loader for foreign programs and the rule for boards are on, and a line of yours turns each off | `nix build .#checks.x86_64-linux.builders` | `builders` |
+| A project gets its own tools by what its folder holds or by name, after a yes, over no file that is there, and git is offered only the two files; every kind's packages exist and are free; git is set up by questions; each coding helper starts by its real name | `tlonix env --list`, `tlonix doctor` | `projects` |
 | The terminal: history search, folders by a few letters and the prompt are there in a real interactive shell; a person's own settings win; plain means none of it | `tlonix shell status` | `shell` |
 | Tiles: two windows share the screen, swap places by keyboard, and are free again | `tlonix-tiles status` | `desktop` |
 | Four desktops; a window sent to the third is there; full screen and back; on top and on every desktop and back, in the tiles too; the terminal over everything comes, hides and still has its text; Ctrl+C copies or stops; the text in a picture is read | `tlonix-keys list` | `desktop` |
