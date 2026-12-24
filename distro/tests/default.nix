@@ -316,9 +316,13 @@ in
         diff <(echo "https://tlonix.com") account-hosts
         # The rest of `tlonix` for coding agents names no address and opens no
         # connection but to Virgil's socket on this machine; `tlonix mcp` listens
-        # to nothing but its own input.
-        if grep -rhE "https?://" $agents --include='*.py' --exclude=account.py | grep -vE 'opencode.ai/config.json|modelcontextprotocol.io/specification'; then exit 1; fi
-        if grep -rnE "AF_INET|HTTPSConnection|urllib|\.bind\(|\.listen\(|create_connection|\b(curl|wget|nc|ssh)\b" $agents --include='*.py' --exclude=account.py; then exit 1; fi
+        # to nothing but its own input. One file more asks a website, the one
+        # whose address a person typed: `tlonix web add`.
+        test "$(grep -rl "urllib.request" $agents --include='*.py')" = "$agents/lib/tlonix_agents/webs.py"
+        test "$(grep -c "urlopen(" $agents/lib/tlonix_agents/webs.py)" = 1
+        if grep -oE "https?://[a-z]" $agents/lib/tlonix_agents/webs.py; then exit 1; fi
+        if grep -rhE "https?://" $agents --include='*.py' --exclude=account.py --exclude=webs.py | grep -vE 'opencode.ai/config.json|modelcontextprotocol.io/specification'; then exit 1; fi
+        if grep -rnE "AF_INET|HTTPSConnection|urllib|\.bind\(|\.listen\(|create_connection|\b(curl|wget|nc|ssh)\b" $agents --include='*.py' --exclude=account.py --exclude=webs.py; then exit 1; fi
         test "$(grep -rlE "socket\.socket\(" $agents --include='*.py' | wc -l)" = 1
         grep -rq "socket.AF_UNIX" $agents --include=virgil.py
 

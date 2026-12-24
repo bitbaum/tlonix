@@ -6356,5 +6356,9 @@
  "bc6840fab6": "The microphone is open only while his star stands on the screen. It closes by itself when nobody speaks for half a minute, or when three things in a row were not meant for him. While it is open, he hears everyone in the room, and with a company online the words go there.",
  "dac72399bc": "He can also remove programs that were installed through him: say “remove Kdenlive” or press Remove in Apps. As with installing, nothing happens before your yes, and your files stay.",
  "dc2ff00434": "This was tried with real keys and with one real AI model, but with a stand-in for the voice. Nobody uses it daily yet.",
- "3b3718b8ba": "pick a colour on the screen, and copy it"
+ "3b3718b8ba": "pick a colour on the screen, and copy it",
+ "8320fe2b43": "A website you turn into an app",
+ "b3a96bd0eb": "the address you give",
+ "d9d4a26e71": "a request for its page and its picture, and nothing about you; like any website, it sees your internet address",
+ "8215d50ce1": "once, when you type <code>tlonix web add</code>; afterwards only when you open it"
 }

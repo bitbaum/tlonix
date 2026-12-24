@@ -6356,5 +6356,9 @@
  "bc6840fab6": "El micrófono solo está abierto mientras su estrella está en la pantalla. Se cierra solo cuando nadie habla durante medio minuto, o cuando tres veces seguidas no se hablaba con él. Mientras está abierto oye a todos en la habitación, y con una empresa en línea las palabras van allí.",
  "dac72399bc": "También puede quitar programas que se instalaron a través de él: di «remove Kdenlive» o pulsa «Remove» en Apps. Como al instalar, no pasa nada antes de tu sí, y tus archivos se quedan.",
  "dc2ff00434": "Se ha probado con teclas de verdad y con un modelo de IA de verdad, pero con un sustituto de la voz. Nadie lo usa aún a diario.",
- "3b3718b8ba": "tomar un color de la pantalla y copiarlo"
+ "3b3718b8ba": "tomar un color de la pantalla y copiarlo",
+ "8320fe2b43": "Un sitio web que conviertes en aplicación",
+ "b3a96bd0eb": "la dirección que indicas",
+ "d9d4a26e71": "una petición de su página y su imagen, y nada sobre ti; como cualquier sitio, ve tu dirección de internet",
+ "8215d50ce1": "una vez, cuando escribes <code>tlonix web add</code>; después, solo cuando lo abres"
 }

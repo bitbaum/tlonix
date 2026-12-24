@@ -6356,5 +6356,9 @@
  "bc6840fab6": "O microfone só fica aberto enquanto a estrela dele está na tela. Ele se fecha sozinho quando ninguém fala por meio minuto, ou quando três vezes seguidas não era com ele. Enquanto está aberto, ele ouve todos na sala, e com uma empresa on-line as palavras vão para lá.",
  "dac72399bc": "Ele também pode remover programas instalados por ele: diga “remove Kdenlive” ou aperte “Remove” em Apps. Como na instalação, nada acontece antes do seu sim, e os seus arquivos ficam.",
  "dc2ff00434": "Isso foi testado com teclas de verdade e com um modelo de IA de verdade, mas com um substituto da voz. Ninguém usa no dia a dia ainda.",
- "3b3718b8ba": "capturar uma cor da tela e copiá-la"
+ "3b3718b8ba": "capturar uma cor da tela e copiá-la",
+ "8320fe2b43": "Um site que você transforma em aplicativo",
+ "b3a96bd0eb": "o endereço que você informa",
+ "d9d4a26e71": "um pedido da página e da imagem dele, e nada sobre você; como qualquer site, ele vê o seu endereço de internet",
+ "8215d50ce1": "uma vez, quando você digita <code>tlonix web add</code>; depois, só quando você o abre"
 }
