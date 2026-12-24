@@ -930,18 +930,14 @@ in
           ];
         };
       plain = (machine { }).config;
-      # What Virgil writes for each closed app (guide/server/system.mjs).
-      file = app: {
-        packages = [ app.attr ];
-        unfree = app.closed or [ (lib.getName (machine { nixpkgs.config.allowUnfree = true; }).pkgs.${app.attr}) ];
-      };
-      told = data: machine { tlonix.guide.systemSettings = builtins.toFile "tlonix.json" (builtins.toJSON data); };
+      # The names Virgil writes for each closed app (guide/server/system.mjs).
+      names =
+        app: app.closed or [ (lib.getName (machine { nixpkgs.config.allowUnfree = true; }).pkgs.${app.attr}) ];
       starts = pkg: (builtins.tryEval pkg.drvPath).success;
       apps = lib.filter (a: a ? attr && !a.openSource) (lib.importJSON ../../guide/apps.json).apps;
-      one = told {
-        packages = [ "hello-unfree" ];
-        unfree = [ "example-unfree-package" ]; # what hello-unfree calls itself
-      };
+      # His file after one yes, to nixpkgs' own example of a closed program
+      # (hello-unfree, which calls itself example-unfree-package).
+      one = machine { tlonix.guide.systemSettings = ./fixtures/tlonix-closed.json; };
       rules = lib.findFirst (p: (p.name or "") == "tlonix-serial-rules") null plain.services.udev.packages;
     in
     # One yes, one program: the one agreed to is allowed, any other is not.
@@ -950,12 +946,12 @@ in
     assert !(starts (machine { }).pkgs.hello-unfree);
     assert lib.elem "example-unfree-package" (map lib.getName one.config.environment.systemPackages);
     assert lib.all (
-      app: starts (told (file app)).pkgs.${app.attr} || throw "${app.name}: apps.json does not name every closed package in it"
+      app: starts (machine { nixpkgs.config.allowUnfreePackages = names app; }).pkgs.${app.attr} || throw "${app.name}: apps.json does not name every closed package in it"
     ) apps;
     # A person's own rule keeps working beside it.
     assert starts
       (machine {
-        tlonix.guide.systemSettings = builtins.toFile "tlonix.json" (builtins.toJSON { unfree = [ "example-unfree-package" ]; });
+        tlonix.guide.systemSettings = ./fixtures/tlonix-closed.json;
         nixpkgs.config.allowUnfreePredicate = p: lib.getName p == "obsidian";
       }).pkgs.obsidian;
     assert plain.hardware.bluetooth.enable;
