@@ -55,6 +55,24 @@ let
     tilesExec = "${tiles}/bin/tlonix-tiles";
   };
 
+  # The screenshot program, reading text in English and the system's language.
+  # (The system's first: tesseract leans on the first one, and read "schön"
+  # as "schén" with English before German.)
+  readable =
+    lib.attrValues (
+      lib.filterAttrs (l: _: lib.hasPrefix l config.i18n.defaultLocale) {
+        de = "deu";
+        es = "spa";
+        fr = "fra";
+        it = "ita";
+        pt = "por";
+      }
+    )
+    ++ [ "eng" ];
+  screenshots = pkgs.callPackage ../pkgs/spectacle { languages = readable; };
+  wantsScreenshots =
+    !(lib.elem "spectacle" (map lib.getName config.environment.plasma6.excludePackages));
+
   # Windows that find their own places, on and off with one key.
   tiles = pkgs.callPackage ../pkgs/tiles { };
 
@@ -203,7 +221,7 @@ let
           kate
           elisa
           ark
-          spectacle
+          screenshots
           konsole
           khelpcenter
           drkonqi
@@ -740,7 +758,7 @@ in
             desktop
             ;
           keys = keysPackage;
-          inherit tiles;
+          inherit tiles screenshots;
         };
 
         # The system is one description in text, built with flakes.
@@ -832,6 +850,7 @@ in
           musicDesktopItem
           plainNames
         ]
+        ++ lib.optional wantsScreenshots screenshots
         ++ cfg.basics
         ++ terminalPackages;
 
@@ -903,9 +922,8 @@ in
               monocleLayoutOrder = lib.mkDefault 3;
               ignoreClass = lib.mkDefault "tlonix-guide";
             };
-          # Spectacle launches with Print and, as an alternative, Meta+Shift+S
-          # (spectacle desktop file). Settings takes Meta+Shift+S; Print stays.
-          kglobalshortcutsrc."services][org.kde.spectacle.desktop"._launch = lib.mkDefault "Print";
+          # It reads text in these languages from the first picture on.
+          spectaclerc.General.ocrLanguages = lib.mkDefault (lib.concatStringsSep "," readable);
           # Plugged in, the screen shows it for ten minutes before it goes
           # dark (Plasma: one). On battery Plasma's one minute stays.
           powerdevilrc."AC][Display".TurnOffDisplayIdleTimeoutWhenLockedSec = lib.mkDefault 600;
