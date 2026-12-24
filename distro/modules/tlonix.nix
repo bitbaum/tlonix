@@ -46,13 +46,29 @@ let
   keyType = lib.types.nullOr lib.types.str;
   resolvedKeys = lib.mapAttrs (
     name: meta:
-    if (meta.needsGuide or false) && !cfg.guide.enable then null else cfg.keys.${name} or meta.key
+    if (meta.needsGuide or false) && !cfg.guide.enable then
+      null
+    # The drop-down is a thing of kitty's; another terminal is not made to have one.
+    else if (meta.terminal or cfg.terminal) != cfg.terminal then
+      null
+    else
+      cfg.keys.${name} or meta.key
   ) scheme.actions;
   keysPackage = pkgs.callPackage ../pkgs/keys {
     schemeJson = ../keys/scheme.json;
     resolvedJson = pkgs.writeText "tlonix-keys.json" (builtins.toJSON resolvedKeys);
     skyExec = "${sky}/bin/tlonix-sky world next";
     tilesExec = "${tiles}/bin/tlonix-tiles";
+    # A session of its own in zellij. zellij does not look in /etc/xdg, so who
+    # has no file of their own is given ours; and its first question, whether
+    # it should be the desktop's terminal, is answered as its "Don't Show
+    # Again" does, because one Enter there would change the desktop.
+    dropDownExec = "${pkgs.kitty}/bin/kitten quick-access-terminal ${pkgs.writeShellScript "tlonix-drop-down" ''
+      [ -e "''${XDG_CONFIG_HOME:-$HOME/.config}/zellij/config.kdl" ] || set -- --config /etc/xdg/zellij/config.kdl
+      asked=''${XDG_DATA_HOME:-$HOME/.local/share}/zellij/desktop_integration.json
+      [ -e "$asked" ] || { mkdir -p "''${asked%/*}"; echo '{"flags":["SetupNeverShow"]}' > "$asked"; }
+      exec ${lib.getExe pkgs.zellij} "$@" attach --create drop-down
+    ''}";
   };
 
   # The screenshot program, reading text in English and the system's language.
@@ -300,6 +316,22 @@ let
     font_size 11.5
     enable_audio_bell no
     confirm_os_window_close 0
+    # Ctrl+C copies what is marked and takes the mark away, so the next one
+    # stops what runs, as it does when nothing is marked.
+    # (Inside zellij the mouse marks for zellij, which copies at once; with
+    # Shift it marks for kitty. Ctrl+V stays the program's own: editors and
+    # coding helpers use it. Ctrl+Shift+V pastes.)
+    map ctrl+c copy_and_clear_or_interrupt
+  '';
+
+  # The terminal that drops down over everything (tlonix.keys.dropDown).
+  dropDownConf = ''
+    # Tlonix default for kitty's quick access terminal.
+    # Create ~/.config/kitty/quick-access-terminal.conf to override any setting.
+    lines 22
+    background_opacity 0.97
+    # A click on a window behind it goes there; the terminal stays.
+    focus_policy on-demand
   '';
 
   zellijDefaultConf = ''
@@ -307,6 +339,8 @@ let
     // Create ~/.config/zellij/config.kdl to override any setting.
     simplified_ui false
     pane_frames true
+    show_startup_tips false
+    show_release_notes false
     theme "tlonix"
     themes {
         tlonix {
@@ -898,6 +932,10 @@ in
           # the desktop back without a password. (Locked by hand, it asks at once.)
           kscreenlockerrc.Daemon.Timeout = lib.mkDefault 5;
           kscreenlockerrc.Daemon.LockGrace = lib.mkDefault 60;
+          # Four desktops in one row, for Meta+Ctrl+1 to 4. (Virgil and System
+          # Settings change how many; what a person has already stays.)
+          kwinrc.Desktops.Number = lib.mkDefault 4;
+          kwinrc.Desktops.Rows = lib.mkDefault 1;
           # Tiles (Meta+Alt+T): a little room between the windows, and three
           # arrangements, not twelve. Virgil's window stays where it is.
           kwinrc.Plugins.krohnkiteEnabled = lib.mkDefault cfg.tiles.enable;
@@ -999,6 +1037,7 @@ in
           }
           // lib.optionalAttrs (cfg.terminal == "kitty-zellij") {
             "xdg/kitty/kitty.conf".text = kittyDefaultConf;
+            "xdg/kitty/quick-access-terminal.conf".text = dropDownConf;
           }
           // lib.optionalAttrs (cfg.terminal == "kitty-zellij" || cfg.terminal == "ghostty") {
             "xdg/zellij/config.kdl".text = zellijDefaultConf;

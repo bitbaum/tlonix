@@ -39,6 +39,10 @@ test("the page shows the key a person changed, and leaves out one they took away
   assert.equal(keyNow(rc, ["kwin", "Expose"], "Meta+F9"), "Meta+F9");
   assert.equal(keyNow(rc, ["services", "com.tlonix.sky.desktop", "_launch"]), "Meta+Shift+Y");
   assert.equal(keyNow(rc, ["kwin", "Window Close"]), undefined);
+  // One idea with a number: the first key says what the others are.
+  const go = "[kwin]\nTlonix go to desktop 1=Meta+Alt+Shift+1,none,x\n";
+  assert.equal(keyNow(go, ["kwin", "Tlonix go to desktop 1"], "Meta+Ctrl+1…4"), "Meta+Alt+Shift+1…4");
+  assert.equal(keyNow(go.replace("Shift+1", "Home"), ["kwin", "Tlonix go to desktop 1"], "Meta+Ctrl+1…4"), "Meta+Alt+Home");
 });
 
 test("one list: on Tlonix the keys are Plasma's own, elsewhere Virgil registers them", async () => {
@@ -65,6 +69,8 @@ test("one list: on Tlonix the keys are Plasma's own, elsewhere Virgil registers 
   const there = await keysNow({ file: "/nonexistent", held: { virgil: true, apps: true } });
   assert.ok(there.find((g) => g.name === "Tiles").keys.some((k) => k.key === "Meta+Alt+N"));
   assert.ok(there.find((g) => g.name === "Windows").keys.some((k) => k.key === "Meta+Alt+T"));
+  assert.equal(there.find((g) => g.name === "Workspaces").keys.filter((k) => k.key.includes("1…4")).length, 2);
+  assert.ok(!JSON.stringify(shown).includes("1…4"));
 });
 
 test("a key opens the person's own browser, and says so when there is none", async () => {

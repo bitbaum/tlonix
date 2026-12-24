@@ -48,7 +48,10 @@ export function keyNow(text, path, listed) {
       // Several keys for one thing: the one we list, if it is still among them.
       const several = line.slice(path.at(-1).length + 1).split(",")[0].split("\\t");
       const now = several.includes(listed) ? listed : several[0];
-      return now === "none" ? "" : now;
+      if (now === "none") return "";
+      // "Meta+Ctrl+1…4" is kept as one key for each number; the first speaks for them.
+      const number = listed?.match(/1(…\d)$/);
+      return number && now.endsWith("+1") ? now + number[1] : now;
     }
   }
   return undefined;
@@ -56,7 +59,7 @@ export function keyNow(text, path, listed) {
 
 export async function keysNow({ file = join(process.env.XDG_CONFIG_HOME || join(homedir(), ".config"), "kglobalshortcutsrc"), chosen = {}, held = { virgil: false, apps: false } } = {}) {
   const text = await readFile(file, "utf8").catch(() => "");
-  const here = (k) => held.apps || !k.only; // the tiles are Tlonix's own
+  const here = (k) => held.apps || !k.only; // the tiles, and what KWin does for us, are Tlonix's own
   const rows = [
     ...actions.filter(([, a]) => here(a)).map(([id, a]) => ({ group: a.group, does: a.does, key: a.key && (keyNow(text, known(id, a, held), a.key) ?? chosen[id] ?? a.key) })),
     ...KEYS.kept.filter(here).map((k) => ({ group: k.group, does: k.does, key: (k.is && keyNow(text, k.is, k.key)) ?? k.key })),
