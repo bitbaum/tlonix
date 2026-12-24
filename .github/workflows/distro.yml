@@ -58,10 +58,11 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
 
-      # Everything the flake offers, for both kinds of computer, without
-      # building it: a mistake in the module or a package stops here.
-      - name: Evaluate the flake for both systems
-        run: nix flake check --all-systems --no-build
+      # Everything the flake offers, without building it: a mistake in the
+      # module or a package stops here. Each machine looks at its own kind of
+      # computer; both kinds in one go were more than the ARM one's memory held.
+      - name: Evaluate the flake for ${{ matrix.system }}
+        run: nix flake check --no-build
 
       # Every update of every machine downloads GitHub's archive of this
       # repository. It was 204 MB, the website's music and pictures, until
