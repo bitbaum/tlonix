@@ -25,8 +25,10 @@ let
   tested = image.live (
     { modulesPath, ... }:
     {
-      imports = [ (modulesPath + "/testing/test-instrumentation.nix") ];
-      isoImage.squashfsCompression = "zstd -Xcompression-level 3";
+      imports = [
+        (modulesPath + "/testing/test-instrumentation.nix")
+        image.quick
+      ];
       # The stand-in for the installer's window (without-the-window/), and
       # the Python it is run with.
       environment.etc."tlonix-test/without-the-window".source = ./without-the-window;

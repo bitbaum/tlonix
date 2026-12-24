@@ -1253,7 +1253,9 @@ commands on the left are the ones to type on a machine that runs Tlonix; the
 
 The image's lines are run by
 [`.github/workflows/image.yml`](../.github/workflows/image.yml): when the
-image's files, the module or the template change, and every night.
+image's files, the module or the template change, and every night. For a
+change the image is packed fast (`.#iso-quick`: a tenth larger, the same
+inside); at night it is packed as it is released (`.#iso`).
 
 | Claim | Check it yourself | Checked by |
 | --- | --- | --- |

@@ -68,8 +68,13 @@ let
         extra
       ];
     };
+
+  # The same image packed in one minute instead of eighteen, and a tenth
+  # larger: for the checks of a change. What is released is never this one.
+  quick.isoImage.squashfsCompression = "zstd -Xcompression-level 3";
 in
 {
-  inherit installer live;
+  inherit installer live quick;
   iso = (live { }).config.system.build.isoImage;
+  isoQuick = (live quick).config.system.build.isoImage;
 }
