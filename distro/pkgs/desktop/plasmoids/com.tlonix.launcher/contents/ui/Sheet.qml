@@ -190,7 +190,7 @@ FocusScope {
                 // Tab goes through what was found; past its ends, and on the first
                 // page, to the words around the programs (the arrows are for those).
                 else if (event.key === Qt.Key_Tab && sheet.finding && sheet.where !== "virgil") sheet.step(1, 0);
-                else if (event.key === Qt.Key_Backtab && sheet.finding && sheet.where !== "found" && sheet.foundCount > 0) sheet.step(-1, 0);
+                else if (event.key === Qt.Key_Backtab && sheet.finding && sheet.where !== "found" && (sheet.foundCount > 0 || sheet.where === "virgil" && sheet.lacking)) sheet.step(-1, 0);
                 else if (event.key === Qt.Key_Backtab && sheet.finding && sheet.at > 0) sheet.step(-1, 0);
                 else if (event.key === Qt.Key_Menu || (event.key === Qt.Key_F10 && event.modifiers & Qt.ShiftModifier)) sheet.offer();
                 else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) sheet.go();
