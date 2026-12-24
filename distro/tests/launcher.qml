@@ -7,6 +7,7 @@ import QtQuick.Layouts
 import QtQuick.Window
 import "fits.js" as Fits
 import "shop.js" as Shop
+import "words.js" as Words
 
 Window {
     id: stand
@@ -55,7 +56,9 @@ Window {
         put(mine, 6);
         put(recent, 8, "Shopping list");
         put(all, 40);
-        for (const id of ["lock-screen", "logout", "save-session", "suspend", "reboot", "shutdown"]) ends.append({ favoriteId: id });
+        // (Plasma's own words for them; what is shown in English is ours.)
+        const ways = { "lock-screen": "Lock", "logout": "Log out", "save-session": "Save", "suspend": "Sleep", "reboot": "Restart", "shutdown": "Shut down" };
+        for (const id in ways) ends.append({ favoriteId: id, display: Words.of(ways[id]) });
         if (!Shop.apps.length) Shop.apps = [{ name: "Telegram", summary: "Messages", web: false, keys: ["telegram"] }];
     }
 
@@ -110,7 +113,7 @@ Window {
         // And with Tab from the line, round to it again: the star, "Get more", and five ways to leave.
         const line = sheet.nextItemInFocusChain(true), names = [];
         for (let one = line.nextItemInFocusChain(true); one && one !== line && names.length < 20; one = one.nextItemInFocusChain(true)) names.push(one.text || "star");
-        for (const word of ["star", "Get more", "Lock", "Log out", "Sleep", "Restart", "Shut down"])
+        for (const word of ["star", ...["Get more", "Lock", "Log out", "Sleep", "Restart", "Shut down"].map(Words.of)])
             if (names.indexOf(word) < 0) said.push("Tab does not reach " + word + " (" + names + ")");
     }
     Timer {
@@ -121,6 +124,8 @@ Window {
             const said = Fits.faults(sheet, { finger: 44 });
             if (sheet.width > launcher.room.width - 16 || sheet.height > launcher.room.height - 16) said.push("the sheet reaches over the bar: " + sheet.width + "x" + sheet.height);
             if (now.what === "telegram" && sheet.wish !== "Get Telegram") said.push("nothing is offered for Telegram: " + sheet.wish);
+            // Virgil is asked in his words, the person reads theirs; and who cannot see it is told.
+            if (now.what === "telegram" && (sheet.wished !== Words.t("Get {name}", { name: "Telegram" }) || sheet.chosenTitle !== sheet.wished)) said.push("it is offered as " + sheet.wished + ", told as " + sheet.chosenTitle);
             const done = () => {
                 if (now.what === "first") walk(sheet, said);
                 said.forEach(s => console.warn("FAULT " + name + ": " + s));

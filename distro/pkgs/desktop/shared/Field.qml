@@ -1,11 +1,12 @@
 // Where a password is typed, on the locked screen and at the login: one
 // line, a gold edge while it has the keyboard, an arrow to go.
 import QtQuick
+import "words.js" as Words
 
 Rectangle {
     id: field
     property alias text: input.text
-    property string placeholder: "Password"
+    property string placeholder: Words.t("Password")
     property bool secret: true
     property bool busy: false
     signal submitted()
@@ -81,7 +82,7 @@ Rectangle {
         height: parent.height
         visible: input.text.length > 0
         Accessible.role: Accessible.Button
-        Accessible.name: "Go"
+        Accessible.name: Words.t("Go")
         Accessible.onPressAction: if (!field.busy) field.submitted()
         MouseArea {
             id: go

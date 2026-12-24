@@ -6,6 +6,7 @@ import QtQuick.Controls as Controls
 import org.kde.coreaddons as KCoreAddons
 import org.kde.kirigami as Kirigami
 import "shop.js" as Shop
+import "words.js" as Words
 
 FocusScope {
     id: sheet
@@ -49,7 +50,19 @@ FocusScope {
             if (String(foundView.itemAtIndex(i)?.title ?? "").toLowerCase() === app.name.toLowerCase()) return null;
         return app;
     }
+    // What Virgil is asked, in his own words; and the same as the person reads it.
     readonly property string wish: lacking ? lacking.wish ?? (lacking.web ? "Open " : "Get ") + lacking.name : ""
+    readonly property string wished: !lacking ? "" : lacking.wish ? Words.of(lacking.wish) : lacking.web ? Words.t("Open {name}", { name: lacking.name }) : Words.t("Get {name}", { name: lacking.name })
+    // What Return would do now, told to who cannot see which one is lit: once
+    // the typing or the arrows have come to rest.
+    readonly property string chosenTitle: where === "virgil" ? ask.title : where === "get" ? wished
+        : where === "found" ? String(foundView.itemAtIndex(at)?.title ?? "") : String(part(where).view.itemAt(at)?.title ?? "")
+    onChosenTitleChanged: tell.restart()
+    Timer {
+        id: tell
+        interval: 250
+        onTriggered: if (sheet.chosenTitle.length > 0 && sheet.launcher.expanded && line.activeFocus) line.Accessible.announce(sheet.chosenTitle)
+    }
     // The chosen thing: in "mine", "lately", "all" or "found"; "get" is the program that
     // is not here yet, "virgil" the line that asks him.
     property string where: "all"
@@ -177,7 +190,7 @@ FocusScope {
             selectedTextColor: brand.ink
             font.family: brand.serif
             font.pixelSize: head.letters
-            Accessible.name: "Open a program, or say what you want"
+            Accessible.name: Words.t("Open a program, or say what you want")
             onTextChanged: sheet.launcher.finder.query = text.trim()
             Keys.priority: Keys.BeforeItem
             Keys.onPressed: event => {
@@ -201,7 +214,8 @@ FocusScope {
                 anchors.fill: parent
                 verticalAlignment: Text.AlignVCenter
                 visible: line.text.length === 0
-                text: "Open, find, or ask…"
+                text: Words.t("Open, find, or ask…")
+                elide: Text.ElideRight
                 color: brand.inkFaint
                 font.family: brand.serif
                 font.italic: true
@@ -221,7 +235,7 @@ FocusScope {
             Keys.onEnterPressed: sheet.launcher.virgil(line.text)
             Keys.onSpacePressed: sheet.launcher.virgil(line.text)
             Accessible.role: Accessible.Button
-            Accessible.name: "Talk to Virgil"
+            Accessible.name: Words.t("Talk to Virgil")
             Accessible.onPressAction: sheet.launcher.virgil(line.text)
             Rectangle {
                 id: disc
@@ -243,7 +257,7 @@ FocusScope {
             }
             Controls.ToolTip.visible: orbArea.containsMouse
             Controls.ToolTip.delay: 600
-            Controls.ToolTip.text: "Talk to Virgil"
+            Controls.ToolTip.text: Words.t("Talk to Virgil")
         }
         Rectangle {
             anchors.left: parent.left
@@ -296,7 +310,7 @@ FocusScope {
         Column {
             id: column
             width: page.width
-            Title { text: "Mine"; visible: sheet.mineCount > 0 }
+            Title { text: Words.t("Mine"); visible: sheet.mineCount > 0 }
             Grid {
                 columns: sheet.across
                 Repeater {
@@ -313,7 +327,7 @@ FocusScope {
                     }
                 }
             }
-            Title { text: "Lately"; visible: sheet.latelyCount > 0 }
+            Title { text: Words.t("Lately"); visible: sheet.latelyCount > 0 }
             Grid {
                 columns: sheet.across
                 Repeater {
@@ -334,7 +348,7 @@ FocusScope {
             Item {
                 width: parent.width
                 height: Math.max(everything.height, brand.finger)
-                Title { id: everything; text: "Everything" }
+                Title { id: everything; text: Words.t("Everything") }
                 Quiet {
                     anchors.right: parent.right
                     anchors.rightMargin: 24 - reach
@@ -343,8 +357,8 @@ FocusScope {
                     reach: brand.px(10)
                     size: 13
                     lit: brand.accent
-                    text: "Get more"
-                    Accessible.name: "Get more programs"
+                    text: Words.t("Get more")
+                    Accessible.name: Words.t("Get more programs")
                     onClicked: sheet.launcher.virgil("apps")
                     // Reached with Tab from far below, it comes into sight.
                     onActiveFocusChanged: if (activeFocus) page.contentY = Math.max(0, Math.min(page.contentY, parent.y))
@@ -387,6 +401,9 @@ FocusScope {
         border.color: Qt.alpha(look.accent, 0.45)
         Accessible.role: Accessible.Button
         Accessible.name: title
+        Accessible.description: note
+        Accessible.selectable: true
+        Accessible.selected: chosen
         Accessible.onPressAction: picked()
         Kirigami.Icon { x: row.look.px(12); anchors.verticalCenter: parent.verticalCenter; width: row.look.px(30); height: width; source: row.picture; animated: false; roundToIconSize: false }
         Column {
@@ -450,8 +467,8 @@ FocusScope {
         anchors.rightMargin: sheet.edge
         chosen: sheet.where === "get"
         picture: sheet.lacking?.picture ?? (sheet.lacking?.web ? "applications-internet" : "tlonix-get")
-        title: sheet.wish
-        note: sheet.lacking?.summary ?? ""
+        title: sheet.wished
+        note: sheet.lacking ? Words.of(sheet.lacking.summary) : ""
         onPointed: sheet.where = "get"
         onPicked: sheet.launcher.virgil(sheet.wish)
     }
@@ -467,7 +484,7 @@ FocusScope {
         anchors.rightMargin: sheet.edge
         chosen: sheet.where === "virgil"
         picture: "tlonix-virgil"
-        title: "Ask Virgil: “" + line.text.trim() + "”"
+        title: Words.t("Ask Virgil: “{words}”", { words: line.text.trim() })
         onPointed: sheet.where = "virgil"
         onPicked: sheet.launcher.virgil(line.text)
     }
@@ -528,7 +545,17 @@ FocusScope {
                     id: way
                     required property int index
                     required property var model
-                    readonly property string said: ({ "lock-screen": "Lock", "logout": "Log out", "suspend": "Sleep", "reboot": "Restart", "shutdown": "Shut down" })[String(model.favoriteId)] ?? ""
+                    readonly property string said: {
+                        const kde = model.display;
+                        switch (String(model.favoriteId)) {
+                        case "lock-screen": return Words.theirs("Lock", kde);
+                        case "logout": return Words.theirs("Log out", kde);
+                        case "suspend": return Words.theirs("Sleep", kde);
+                        case "reboot": return Words.theirs("Restart", kde);
+                        case "shutdown": return Words.theirs("Shut down", kde);
+                        }
+                        return "";
+                    }
                     visible: said.length > 0
                     text: said
                     size: 13

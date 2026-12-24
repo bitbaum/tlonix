@@ -10,6 +10,7 @@ import org.kde.plasma.plasmoid
 import org.kde.plasma.core as PlasmaCore
 import org.kde.kirigami as Kirigami
 import "desks.js" as Desks
+import "words.js" as Words
 
 WallpaperItem {
     id: root
@@ -79,24 +80,24 @@ WallpaperItem {
     // In the menu of the desktop (right click), on every desktop at once.
     contextualActions: [
         PlasmaCore.Action {
-            text: "Another World"
+            text: Words.t("Another World")
             icon.name: "preferences-desktop-wallpaper"
             visible: root.placed
             onTriggered: Desks.wish("next")
         },
         PlasmaCore.Action {
-            text: "Today\u2019s World"
+            text: Words.t("Today’s World")
             icon.name: "view-calendar-day"
             visible: root.placed && root.world !== "today" && root.world !== "auto"
             onTriggered: Desks.wish("today")
         },
         PlasmaCore.Action {
-            text: "Open Virgil"
+            text: Words.t("Open Virgil")
             icon.name: "tlonix-virgil"
             onTriggered: root.launch("tlonix-guide open")
         },
         PlasmaCore.Action {
-            text: "Open Klangy"
+            text: Words.t("Open {name}", { name: "Klangy" })
             icon.name: "tlonix-music"
             onTriggered: root.launch("tlonix-music")
         }

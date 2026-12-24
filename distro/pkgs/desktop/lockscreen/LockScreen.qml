@@ -17,6 +17,7 @@ import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
 import org.kde.plasma.private.keyboardindicator as KeyboardIndicator
 import org.kde.plasma.workspace.keyboardlayout as Keyboards
+import "words.js" as Words
 
 Item {
     id: root
@@ -92,7 +93,7 @@ Item {
         onTriggered: {
             root.pendingPassword = "";
             root.busy = false;
-            root.handleMessage("That took too long. Please type your password again.");
+            root.handleMessage(Words.t("That took too long. Please type your password again."));
             root.clearPassword();
         }
     }
@@ -125,7 +126,7 @@ Item {
             root.busy = false;
             root.asked = false;
             patience.stop();
-            root.handleMessage("That password is not right. Try again.");
+            root.handleMessage(Words.t("That password is not right. Try again."));
             root.clearPassword();
             root.auth.startAuthenticating();
             if (!root.calm) shakeAnim.restart();
@@ -385,7 +386,7 @@ Item {
                 Field {
                     id: passwordInput
                     width: Math.min(implicitWidth, slot.width)
-                    placeholder: root.userName.length > 0 ? root.userName + "’s password" : "Password"
+                    placeholder: root.userName.length > 0 ? Words.t("{name}’s password", { name: root.userName }) : Words.t("Password")
                     busy: root.busy
                     onTextChanged: {
                         if (text.length > 0) {
@@ -406,7 +407,7 @@ Item {
                     width: parent.width
                     wrapMode: Text.Wrap
                     visible: text.length > 0
-                    text: root.notification.length > 0 ? root.notification : capsLock.locked ? "Caps Lock is on." : ""
+                    text: root.notification.length > 0 ? root.notification : capsLock.locked ? Words.t("Caps Lock is on.") : ""
                     onTextChanged: said => { if (said.length > 0) Accessible.announce(said); }
                     color: brand.warn
                     font.family: brand.sans
@@ -434,7 +435,7 @@ Item {
         Keyboards.KeyboardLayout { id: layouts }
         Quiet {
             visible: Keyboards.KWinVirtualKeyboard.available
-            text: "Keys to tap"
+            text: Words.t("Keys to tap")
             onClicked: {
                 passwordInput.take();
                 Keyboards.KWinVirtualKeyboard.forceActivate();
@@ -444,6 +445,7 @@ Item {
             id: language
             visible: layouts.layoutsList.length > 1
             text: visible ? layouts.layoutsList[layouts.layout].longName : ""
+            Accessible.name: Words.t("Keyboard: {name}", { name: text })
             onClicked: {
                 layouts.switchToNextLayout();
                 passwordInput.take();

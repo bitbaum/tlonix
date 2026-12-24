@@ -1,0 +1,1574 @@
+{
+  "Password": {
+    "de": "Passwort",
+    "es": "Contraseña",
+    "fr": "Mot de passe",
+    "pt-BR": "Senha"
+  },
+  "Go": {
+    "de": "Weiter",
+    "es": "Continuar",
+    "fr": "Continuer",
+    "pt-BR": "Continuar"
+  },
+  "{name}: {n}%": {
+    "de": "{name}: {n} %",
+    "es": "{name}: {n} %",
+    "fr": "{name} : {n} %",
+    "pt-BR": "{name}: {n}%"
+  },
+  "{n}%": {
+    "de": "{n} %",
+    "es": "{n} %",
+    "fr": "{n} %",
+    "pt-BR": "{n}%"
+  },
+  "Type your name first.": {
+    "de": "Gib zuerst deinen Namen ein.",
+    "es": "Escribe primero tu nombre.",
+    "fr": "Saisissez d’abord votre nom.",
+    "pt-BR": "Digite primeiro o seu nome."
+  },
+  "Your name": {
+    "de": "Dein Name",
+    "es": "Tu nombre",
+    "fr": "Votre nom",
+    "pt-BR": "Seu nome"
+  },
+  "Caps Lock is on.": {
+    "de": "Die Feststelltaste ist an.",
+    "es": "El bloqueo de mayúsculas está activado.",
+    "fr": "Le verrouillage des majuscules est activé.",
+    "pt-BR": "O Caps Lock está ligado."
+  },
+  "Desktop: {name}": {
+    "de": "Desktop: {name}",
+    "es": "Escritorio: {name}",
+    "fr": "Bureau : {name}",
+    "pt-BR": "Área de trabalho: {name}"
+  },
+  "Keyboard: {name}": {
+    "de": "Tastatur: {name}",
+    "es": "Teclado: {name}",
+    "fr": "Clavier : {name}",
+    "pt-BR": "Teclado: {name}"
+  },
+  "Sleep": {
+    "de": "Standby",
+    "es": "Reposo",
+    "fr": "Veille",
+    "pt-BR": "Suspender"
+  },
+  "Restart": {
+    "de": "Neu starten",
+    "es": "Reiniciar",
+    "fr": "Redémarrer",
+    "pt-BR": "Reiniciar"
+  },
+  "Shut down": {
+    "de": "Herunterfahren",
+    "es": "Apagar",
+    "fr": "Éteindre",
+    "pt-BR": "Desligar"
+  },
+  "Lock": {
+    "de": "Sperren",
+    "es": "Bloquear la sesión",
+    "fr": "Verrouiller",
+    "pt-BR": "Bloquear"
+  },
+  "Log out": {
+    "de": "Abmelden",
+    "es": "Cerrar sesión",
+    "fr": "Déconnexion",
+    "pt-BR": "Encerrar sessão"
+  },
+  "That password is not right. Try again.": {
+    "de": "Das Passwort stimmt nicht. Versuch es noch einmal.",
+    "es": "La contraseña no es correcta. Inténtalo de nuevo.",
+    "fr": "Ce mot de passe n’est pas le bon. Réessayez.",
+    "pt-BR": "A senha não está certa. Tente de novo."
+  },
+  "That took too long. Please type your password again.": {
+    "de": "Das hat zu lange gedauert. Gib dein Passwort bitte noch einmal ein.",
+    "es": "Ha tardado demasiado. Escribe tu contraseña otra vez.",
+    "fr": "Cela a pris trop de temps. Veuillez saisir à nouveau votre mot de passe.",
+    "pt-BR": "Demorou demais. Digite a sua senha de novo."
+  },
+  "{name}’s password": {
+    "de": "Passwort für {name}",
+    "es": "Contraseña de {name}",
+    "fr": "Mot de passe pour {name}",
+    "pt-BR": "Senha de {name}"
+  },
+  "Keys to tap": {
+    "de": "Bildschirmtastatur",
+    "es": "Teclado en pantalla",
+    "fr": "Clavier à l’écran",
+    "pt-BR": "Teclado na tela"
+  },
+  "Programs": {
+    "de": "Programme",
+    "es": "Aplicaciones",
+    "fr": "Applications",
+    "pt-BR": "Aplicativos"
+  },
+  "Take from my row": {
+    "de": "Aus meiner Reihe nehmen",
+    "es": "Quitar de mi fila",
+    "fr": "Retirer de ma rangée",
+    "pt-BR": "Tirar da minha fileira"
+  },
+  "Keep in my row": {
+    "de": "In meine Reihe legen",
+    "es": "Poner en mi fila",
+    "fr": "Mettre dans ma rangée",
+    "pt-BR": "Pôr na minha fileira"
+  },
+  "Open {name}": {
+    "de": "{name} öffnen",
+    "es": "Abrir {name}",
+    "fr": "Ouvrir {name}",
+    "pt-BR": "Abrir {name}"
+  },
+  "Get {name}": {
+    "de": "{name} holen",
+    "es": "Conseguir {name}",
+    "fr": "Obtenir {name}",
+    "pt-BR": "Obter {name}"
+  },
+  "Set up a printer": {
+    "de": "Einen Drucker einrichten",
+    "es": "Configurar una impresora",
+    "fr": "Configurer une imprimante",
+    "pt-BR": "Configurar uma impressora"
+  },
+  "Find a printer, and print": {
+    "de": "Einen Drucker finden und drucken",
+    "es": "Encontrar una impresora e imprimir",
+    "fr": "Trouver une imprimante et imprimer",
+    "pt-BR": "Encontrar uma impressora e imprimir"
+  },
+  "Open a program, or say what you want": {
+    "de": "Öffne ein Programm oder sag, was du willst",
+    "es": "Abre una aplicación o di lo que quieres",
+    "fr": "Ouvrez une application, ou dites ce que vous voulez",
+    "pt-BR": "Abra um aplicativo ou diga o que você quer"
+  },
+  "Open, find, or ask…": {
+    "de": "Öffnen, finden oder fragen …",
+    "es": "Abre, busca o pregunta…",
+    "fr": "Ouvrir, trouver ou demander…",
+    "pt-BR": "Abra, encontre ou pergunte…"
+  },
+  "Talk to Virgil": {
+    "de": "Mit Virgil sprechen",
+    "es": "Hablar con Virgil",
+    "fr": "Parler à Virgil",
+    "pt-BR": "Falar com o Virgil"
+  },
+  "Mine": {
+    "de": "Meine",
+    "es": "Las mías",
+    "fr": "Les miennes",
+    "pt-BR": "Os meus"
+  },
+  "Lately": {
+    "de": "Zuletzt",
+    "es": "Recientes",
+    "fr": "Récemment",
+    "pt-BR": "Recentes"
+  },
+  "Everything": {
+    "de": "Alles",
+    "es": "Todo",
+    "fr": "Tout",
+    "pt-BR": "Tudo"
+  },
+  "Get more": {
+    "de": "Mehr holen",
+    "es": "Conseguir más",
+    "fr": "En obtenir d’autres",
+    "pt-BR": "Obter mais"
+  },
+  "Get more programs": {
+    "de": "Mehr Programme holen",
+    "es": "Conseguir más aplicaciones",
+    "fr": "Obtenir d’autres applications",
+    "pt-BR": "Obter mais aplicativos"
+  },
+  "Ask Virgil: “{words}”": {
+    "de": "Virgil fragen: „{words}“",
+    "es": "Preguntar a Virgil: «{words}»",
+    "fr": "Demander à Virgil : « {words} »",
+    "pt-BR": "Perguntar ao Virgil: “{words}”"
+  },
+  "Urgent": {
+    "de": "Dringend",
+    "es": "Urgente",
+    "fr": "Urgent",
+    "pt-BR": "Urgente"
+  },
+  "Urgent. {program}: {title}": {
+    "de": "Dringend. {program}: {title}",
+    "es": "Urgente. {program}: {title}",
+    "fr": "Urgent. {program} : {title}",
+    "pt-BR": "Urgente. {program}: {title}"
+  },
+  "{program}: {title}": {
+    "de": "{program}: {title}",
+    "es": "{program}: {title}",
+    "fr": "{program} : {title}",
+    "pt-BR": "{program}: {title}"
+  },
+  "now": {
+    "de": "jetzt",
+    "es": "ahora",
+    "fr": "à l’instant",
+    "pt-BR": "agora"
+  },
+  "{n} min": {
+    "de": "{n} Min.",
+    "es": "{n} min",
+    "fr": "{n} min",
+    "pt-BR": "{n} min"
+  },
+  "d MMMM": {
+    "de": "d. MMMM",
+    "es": "d 'de' MMMM",
+    "fr": "d MMMM",
+    "pt-BR": "d 'de' MMMM"
+  },
+  "Close": {
+    "de": "Schließen",
+    "es": "Cerrar",
+    "fr": "Fermer",
+    "pt-BR": "Fechar"
+  },
+  "Reply": {
+    "de": "Antworten",
+    "es": "Responder",
+    "fr": "Répondre",
+    "pt-BR": "Responder"
+  },
+  "Go on": {
+    "de": "Fortsetzen",
+    "es": "Continuar",
+    "fr": "Continuer",
+    "pt-BR": "Continuar"
+  },
+  "Pause": {
+    "de": "Anhalten",
+    "es": "Pausar",
+    "fr": "Pause",
+    "pt-BR": "Pausar"
+  },
+  "Stop": {
+    "de": "Abbrechen",
+    "es": "Detener",
+    "fr": "Arrêter",
+    "pt-BR": "Parar"
+  },
+  "Less": {
+    "de": "Weniger",
+    "es": "Menos",
+    "fr": "Moins",
+    "pt-BR": "Menos"
+  },
+  "More": {
+    "de": "Mehr",
+    "es": "Más",
+    "fr": "Plus",
+    "pt-BR": "Mais"
+  },
+  "Your reply": {
+    "de": "Deine Antwort",
+    "es": "Tu respuesta",
+    "fr": "Votre réponse",
+    "pt-BR": "Sua resposta"
+  },
+  "Send": {
+    "de": "Senden",
+    "es": "Enviar",
+    "fr": "Envoyer",
+    "pt-BR": "Enviar"
+  },
+  "Nothing to tell.": {
+    "de": "Nichts zu berichten.",
+    "es": "Nada que contar.",
+    "fr": "Rien à signaler.",
+    "pt-BR": "Nada a contar."
+  },
+  "Another program receives the notices.": {
+    "de": "Ein anderes Programm empfängt die Mitteilungen.",
+    "es": "Otro programa recibe los avisos.",
+    "fr": "Un autre programme reçoit les notifications.",
+    "pt-BR": "Outro programa recebe os avisos."
+  },
+  "Clear": {
+    "de": "Leeren",
+    "es": "Vaciar",
+    "fr": "Effacer",
+    "pt-BR": "Limpar"
+  },
+  "Quiet:": {
+    "de": "Ruhe:",
+    "es": "Silencio:",
+    "fr": "Silence :",
+    "pt-BR": "Silêncio:"
+  },
+  "Quiet": {
+    "de": "Ruhe",
+    "es": "Silencio",
+    "fr": "Silence",
+    "pt-BR": "Silêncio"
+  },
+  "Quiet until {time}": {
+    "de": "Ruhe bis {time}",
+    "es": "Silencio hasta {time}",
+    "fr": "Silence jusqu’à {time}",
+    "pt-BR": "Silêncio até {time}"
+  },
+  "an hour": {
+    "de": "eine Stunde",
+    "es": "una hora",
+    "fr": "une heure",
+    "pt-BR": "uma hora"
+  },
+  "Quiet for an hour": {
+    "de": "Eine Stunde Ruhe",
+    "es": "Silencio durante una hora",
+    "fr": "Silence pendant une heure",
+    "pt-BR": "Silêncio por uma hora"
+  },
+  "until morning": {
+    "de": "bis morgen",
+    "es": "hasta la mañana",
+    "fr": "jusqu’au matin",
+    "pt-BR": "até de manhã"
+  },
+  "Quiet until morning": {
+    "de": "Ruhe bis morgen",
+    "es": "Silencio hasta la mañana",
+    "fr": "Silence jusqu’au matin",
+    "pt-BR": "Silêncio até de manhã"
+  },
+  "until I say so": {
+    "de": "unbegrenzt",
+    "es": "sin límite",
+    "fr": "sans limite",
+    "pt-BR": "sem limite"
+  },
+  "Quiet until I say so": {
+    "de": "Unbegrenzt Ruhe",
+    "es": "Silencio sin límite",
+    "fr": "Silence sans limite",
+    "pt-BR": "Silêncio sem limite"
+  },
+  "Not any more": {
+    "de": "Ruhe aufheben",
+    "es": "Quitar",
+    "fr": "Lever",
+    "pt-BR": "Tirar"
+  },
+  "Not quiet any more": {
+    "de": "Ruhe aufheben",
+    "es": "Quitar el silencio",
+    "fr": "Lever le silence",
+    "pt-BR": "Tirar o silêncio"
+  },
+  "Notices": {
+    "de": "Mitteilungen",
+    "es": "Avisos",
+    "fr": "Notifications",
+    "pt-BR": "Avisos"
+  },
+  "{n} new": {
+    "de": {
+      "one": "{n} neue Mitteilung",
+      "other": "{n} neue Mitteilungen"
+    },
+    "es": {
+      "one": "{n} aviso nuevo",
+      "other": "{n} avisos nuevos"
+    },
+    "fr": {
+      "one": "{n} nouvelle notification",
+      "other": "{n} nouvelles notifications"
+    },
+    "pt-BR": {
+      "one": "{n} aviso novo",
+      "other": "{n} avisos novos"
+    }
+  },
+  "Nothing new": {
+    "de": "Nichts Neues",
+    "es": "Nada nuevo",
+    "fr": "Rien de nouveau",
+    "pt-BR": "Nada de novo"
+  },
+  "Choose what may speak…": {
+    "de": "Wählen, was sich melden darf …",
+    "es": "Elegir qué puede avisar…",
+    "fr": "Choisir ce qui peut se manifester…",
+    "pt-BR": "Escolher o que pode avisar…"
+  },
+  "How far it is": {
+    "de": "Stelle im Stück",
+    "es": "Punto de la reproducción",
+    "fr": "Position dans la lecture",
+    "pt-BR": "Ponto da reprodução"
+  },
+  "{at} of {length}": {
+    "de": "{at} von {length}",
+    "es": "{at} de {length}",
+    "fr": "{at} sur {length}",
+    "pt-BR": "{at} de {length}"
+  },
+  "Back": {
+    "de": "Zurück",
+    "es": "Anterior",
+    "fr": "Précédent",
+    "pt-BR": "Anterior"
+  },
+  "Play": {
+    "de": "Abspielen",
+    "es": "Reproducir",
+    "fr": "Lecture",
+    "pt-BR": "Reproduzir"
+  },
+  "Next": {
+    "de": "Weiter",
+    "es": "Siguiente",
+    "fr": "Suivant",
+    "pt-BR": "Próxima"
+  },
+  "Open": {
+    "de": "Öffnen",
+    "es": "Abrir",
+    "fr": "Ouvrir",
+    "pt-BR": "Abrir"
+  },
+  "Whoever plays": {
+    "de": "Wer gerade spielt",
+    "es": "Lo que suene",
+    "fr": "Ce qui joue",
+    "pt-BR": "O que estiver tocando"
+  },
+  "Now playing": {
+    "de": "Läuft gerade",
+    "es": "Sonando ahora",
+    "fr": "En cours de lecture",
+    "pt-BR": "Tocando agora"
+  },
+  "Music for this hour": {
+    "de": "Musik für diese Stunde",
+    "es": "Música para esta hora",
+    "fr": "Musique pour cette heure",
+    "pt-BR": "Música para esta hora"
+  },
+  "Now playing: {title}": {
+    "de": "Läuft gerade: {title}",
+    "es": "Sonando ahora: {title}",
+    "fr": "En cours de lecture : {title}",
+    "pt-BR": "Tocando agora: {title}"
+  },
+  "Stays on top, on every desktop": {
+    "de": "Bleibt im Vordergrund, auf jeder Arbeitsfläche",
+    "es": "Siempre visible, en todos los escritorios",
+    "fr": "Reste au premier plan, sur tous les bureaux",
+    "pt-BR": "Fica sempre visível, em todas as áreas de trabalho"
+  },
+  "An ordinary window again": {
+    "de": "Wieder ein gewöhnliches Fenster",
+    "es": "De nuevo una ventana normal",
+    "fr": "De nouveau une fenêtre ordinaire",
+    "pt-BR": "De novo uma janela comum"
+  },
+  "Tiles on": {
+    "de": "Kacheln an",
+    "es": "Mosaico activado",
+    "fr": "Mosaïque activée",
+    "pt-BR": "Mosaico ligado"
+  },
+  "Tiles off": {
+    "de": "Kacheln aus",
+    "es": "Mosaico desactivado",
+    "fr": "Mosaïque désactivée",
+    "pt-BR": "Mosaico desligado"
+  },
+  "Another World": {
+    "de": "Eine andere Welt",
+    "es": "Otro Mundo",
+    "fr": "Un autre Monde",
+    "pt-BR": "Outro Mundo"
+  },
+  "Today’s World": {
+    "de": "Die Welt von heute",
+    "es": "El Mundo de hoy",
+    "fr": "Le Monde du jour",
+    "pt-BR": "O Mundo de hoje"
+  },
+  "Open Virgil": {
+    "de": "Virgil öffnen",
+    "es": "Abrir a Virgil",
+    "fr": "Ouvrir Virgil",
+    "pt-BR": "Abrir o Virgil"
+  },
+  "Only the sky": {
+    "de": "Nur der Himmel",
+    "es": "Solo el cielo",
+    "fr": "Seulement le ciel",
+    "pt-BR": "Só o céu"
+  },
+  "This computer’s time zone ({zone}) names no city, so the sky has no place to be drawn for.": {
+    "de": "Die Zeitzone dieses Computers ({zone}) nennt keine Stadt. Darum fehlt dem Himmel der Ort, für den er gezeichnet wird.",
+    "es": "La zona horaria de este ordenador ({zone}) no nombra ninguna ciudad, así que no hay un lugar para el que dibujar el cielo.",
+    "fr": "Le fuseau horaire de cet ordinateur ({zone}) ne nomme aucune ville : il n’y a donc pas de lieu pour lequel dessiner le ciel.",
+    "pt-BR": "O fuso horário deste computador ({zone}) não nomeia nenhuma cidade, então não há um lugar para o qual desenhar o céu."
+  },
+  "This desktop does not say which time zone it is in, so the sky has no place to be drawn for.": {
+    "de": "Dieser Desktop sagt nicht, in welcher Zeitzone er ist. Darum fehlt dem Himmel der Ort, für den er gezeichnet wird.",
+    "es": "Este escritorio no dice en qué zona horaria está, así que no hay un lugar para el que dibujar el cielo.",
+    "fr": "Ce bureau n’indique pas son fuseau horaire : il n’y a donc pas de lieu pour lequel dessiner le ciel.",
+    "pt-BR": "Esta área de trabalho não diz em que fuso horário está, então não há um lugar para o qual desenhar o céu."
+  },
+  "Right-click the desktop, choose “Desktop and Wallpaper”, and give it a place.": {
+    "de": "Klick mit der rechten Maustaste auf den Desktop, wähle „Arbeitsfläche und Hintergrundbild“ und gib ihm einen Ort.",
+    "es": "Haz clic derecho en el escritorio, elige «Escritorio e imagen de fondo» y dale un lugar.",
+    "fr": "Faites un clic droit sur le bureau, choisissez « Bureau et fond d’écran » et donnez-lui un lieu.",
+    "pt-BR": "Clique com o botão direito na área de trabalho, escolha “Área de trabalho e papel de parede” e dê um lugar ao céu."
+  },
+  "as asked": {
+    "de": "wie gewünscht",
+    "es": "como se pidió",
+    "fr": "comme demandé",
+    "pt-BR": "como pedido"
+  },
+  "no graphics card": {
+    "de": "keine Grafikkarte",
+    "es": "sin tarjeta gráfica",
+    "fr": "pas de carte graphique",
+    "pt-BR": "sem placa de vídeo"
+  },
+  "the World came too slowly, twice": {
+    "de": "die Welt kam zweimal zu langsam",
+    "es": "el Mundo llegó demasiado despacio, dos veces",
+    "fr": "le Monde est venu trop lentement, deux fois",
+    "pt-BR": "o Mundo veio devagar demais, duas vezes"
+  },
+  "the World came too slowly; measured again in a minute": {
+    "de": "die Welt kam zu langsam; in einer Minute wird neu gemessen",
+    "es": "el Mundo llegó demasiado despacio; se mide otra vez en un minuto",
+    "fr": "le Monde est venu trop lentement ; nouvelle mesure dans une minute",
+    "pt-BR": "o Mundo veio devagar demais; nova medida em um minuto"
+  },
+  "the World comes as often as it is asked for": {
+    "de": "die Welt kommt so oft, wie sie soll",
+    "es": "el Mundo llega tan a menudo como se le pide",
+    "fr": "le Monde vient aussi souvent qu’on le demande",
+    "pt-BR": "o Mundo vem com a frequência pedida"
+  },
+  "World:": {
+    "de": "Welt:",
+    "es": "Mundo:",
+    "fr": "Monde :",
+    "pt-BR": "Mundo:"
+  },
+  "No World": {
+    "de": "Keine Welt",
+    "es": "Ningún Mundo",
+    "fr": "Aucun Monde",
+    "pt-BR": "Nenhum Mundo"
+  },
+  "the sky alone": {
+    "de": "der Himmel allein",
+    "es": "solo el cielo",
+    "fr": "le ciel seul",
+    "pt-BR": "só o céu"
+  },
+  "A World is the place under the sky, lit by this sky and wet by this weather. Today’s World is drawn by lot from the day’s date: every Tlonix desktop has the same one, and it changes at midnight, Greenwich time.": {
+    "de": "Eine Welt ist der Ort unter dem Himmel: beleuchtet von diesem Himmel, nass von diesem Wetter. Die Welt von heute wird aus dem Datum ausgelost. Jeder Tlonix-Desktop hat dieselbe, und sie wechselt um Mitternacht nach Greenwich-Zeit.",
+    "es": "Un Mundo es el lugar bajo el cielo, iluminado por este cielo y mojado por este tiempo. El Mundo de hoy sale por sorteo de la fecha: todos los escritorios Tlonix tienen el mismo, y cambia a medianoche, hora de Greenwich.",
+    "fr": "Un Monde est le lieu sous le ciel, éclairé par ce ciel et mouillé par ce temps. Le Monde du jour est tiré au sort à partir de la date : tous les bureaux Tlonix ont le même, et il change à minuit, heure de Greenwich.",
+    "pt-BR": "Um Mundo é o lugar sob o céu, iluminado por este céu e molhado por este tempo. O Mundo de hoje é sorteado a partir da data: toda área de trabalho Tlonix tem o mesmo, e ele muda à meia-noite, hora de Greenwich."
+  },
+  "Emblem:": {
+    "de": "Emblem:",
+    "es": "Emblema:",
+    "fr": "Emblème :",
+    "pt-BR": "Emblema:"
+  },
+  "Show the emblem": {
+    "de": "Das Emblem zeigen",
+    "es": "Mostrar el emblema",
+    "fr": "Afficher l’emblème",
+    "pt-BR": "Mostrar o emblema"
+  },
+  "The small turning figure on the desktop is also the door: a click on it goes to the next World. So do Meta+Shift+W, “Another World” in the desktop’s menu, and a word to Virgil.": {
+    "de": "Die kleine Figur, die sich auf dem Desktop dreht, ist auch die Tür: Ein Klick darauf führt in die nächste Welt. Dasselbe tun Meta+Shift+W, „Eine andere Welt“ im Menü des Desktops und ein Wort zu Virgil.",
+    "es": "La pequeña figura que gira en el escritorio es también la puerta: un clic en ella lleva al Mundo siguiente. Lo mismo hacen Meta+Shift+W, «Otro Mundo» en el menú del escritorio y una palabra a Virgil.",
+    "fr": "La petite figure qui tourne sur le bureau est aussi la porte : un clic mène au Monde suivant. Meta+Shift+W, « Un autre Monde » dans le menu du bureau et un mot à Virgil font de même.",
+    "pt-BR": "A pequena figura que gira na área de trabalho é também a porta: um clique nela leva ao próximo Mundo. O mesmo fazem Meta+Shift+W, “Outro Mundo” no menu da área de trabalho e uma palavra ao Virgil."
+  },
+  "Full": {
+    "de": "Voll",
+    "es": "Completo",
+    "fr": "Complet",
+    "pt-BR": "Completo"
+  },
+  "Calm": {
+    "de": "Ruhig",
+    "es": "Tranquilo",
+    "fr": "Calme",
+    "pt-BR": "Calmo"
+  },
+  "Still": {
+    "de": "Still",
+    "es": "Quieto",
+    "fr": "Immobile",
+    "pt-BR": "Parado"
+  },
+  "Look:": {
+    "de": "Bewegung:",
+    "es": "Movimiento:",
+    "fr": "Mouvement :",
+    "pt-BR": "Movimento:"
+  },
+  "Automatic": {
+    "de": "Automatisch",
+    "es": "Automático",
+    "fr": "Automatique",
+    "pt-BR": "Automático"
+  },
+  "Full: the World and the sky move. Calm: the World is a picture, drawn again when the sky has changed, and the sky over it goes on, slowly; for a computer that is not fast, or a battery that should last. Still: one picture, made again every five minutes; it costs next to nothing. Automatic measures this computer and chooses: Full where the World comes easily, Calm where it does not, Still where there is no graphics card.": {
+    "de": "Voll: Welt und Himmel bewegen sich. Ruhig: Die Welt ist ein Bild und wird neu gezeichnet, wenn sich der Himmel verändert hat; der Himmel darüber zieht langsam weiter. Das ist für einen Computer, der nicht schnell ist, oder einen Akku, der halten soll. Still: ein einziges Bild, alle fünf Minuten neu; es kostet fast nichts. Automatisch misst diesen Computer und wählt: Voll, wo die Welt leicht zu zeichnen ist, Ruhig, wo nicht, und Still, wo es keine Grafikkarte gibt.",
+    "es": "Completo: el Mundo y el cielo se mueven. Tranquilo: el Mundo es una imagen que se dibuja de nuevo cuando el cielo ha cambiado, y el cielo sigue su curso, despacio; para un ordenador que no es rápido o una batería que debe durar. Quieto: una sola imagen, rehecha cada cinco minutos; no cuesta casi nada. Automático mide este ordenador y elige: Completo donde el Mundo se dibuja con facilidad, Tranquilo donde no, Quieto donde no hay tarjeta gráfica.",
+    "fr": "Complet : le Monde et le ciel bougent. Calme : le Monde est une image, redessinée quand le ciel a changé, et le ciel au-dessus continue, lentement ; pour un ordinateur qui n’est pas rapide, ou une batterie qui doit durer. Immobile : une seule image, refaite toutes les cinq minutes ; elle ne coûte presque rien. Automatique mesure cet ordinateur et choisit : Complet là où le Monde se dessine aisément, Calme là où ce n’est pas le cas, Immobile là où il n’y a pas de carte graphique.",
+    "pt-BR": "Completo: o Mundo e o céu se movem. Calmo: o Mundo é uma imagem, redesenhada quando o céu mudou, e o céu acima segue, devagar; para um computador que não é rápido ou uma bateria que precisa durar. Parado: uma só imagem, refeita a cada cinco minutos; não custa quase nada. Automático mede este computador e escolhe: Completo onde o Mundo se desenha com facilidade, Calmo onde não, Parado onde não há placa de vídeo."
+  },
+  "Now: {looks}.": {
+    "de": "Im Moment: {looks}.",
+    "es": "Ahora: {looks}.",
+    "fr": "En ce moment : {looks}.",
+    "pt-BR": "Agora: {looks}."
+  },
+  "Detail:": {
+    "de": "Feinheit:",
+    "es": "Detalle:",
+    "fr": "Finesse :",
+    "pt-BR": "Detalhe:"
+  },
+  "Low": {
+    "de": "Niedrig",
+    "es": "Bajo",
+    "fr": "Faible",
+    "pt-BR": "Baixo"
+  },
+  "Medium": {
+    "de": "Mittel",
+    "es": "Medio",
+    "fr": "Moyenne",
+    "pt-BR": "Médio"
+  },
+  "High": {
+    "de": "Hoch",
+    "es": "Alto",
+    "fr": "Élevée",
+    "pt-BR": "Alto"
+  },
+  "How finely the World is drawn. Automatic measures how fast this computer draws it and chooses the finest it draws easily.": {
+    "de": "Wie fein die Welt gezeichnet wird. Automatisch misst, wie schnell dieser Computer sie zeichnet, und wählt das Feinste, das ihm leichtfällt.",
+    "es": "Con qué detalle se dibuja el Mundo. Automático mide la rapidez con que lo dibuja este ordenador y elige el mayor detalle que le resulta fácil.",
+    "fr": "Avec quelle finesse le Monde est dessiné. Automatique mesure la vitesse à laquelle cet ordinateur le dessine et choisit le plus fin qu’il dessine aisément.",
+    "pt-BR": "Com quanto detalhe o Mundo é desenhado. Automático mede a rapidez com que este computador o desenha e escolhe o maior detalhe que ele desenha com facilidade."
+  },
+  "Place:": {
+    "de": "Ort:",
+    "es": "Lugar:",
+    "fr": "Lieu :",
+    "pt-BR": "Lugar:"
+  },
+  "From the time zone": {
+    "de": "Aus der Zeitzone",
+    "es": "De la zona horaria",
+    "fr": "D’après le fuseau horaire",
+    "pt-BR": "Pelo fuso horário"
+  },
+  "Your time zone is {zone}: the sky is drawn for {latitude}, {longitude}, the city it is named after.": {
+    "de": "Deine Zeitzone ist {zone}: Der Himmel wird für {latitude}, {longitude} gezeichnet, die Stadt, nach der sie benannt ist.",
+    "es": "Tu zona horaria es {zone}: el cielo se dibuja para {latitude}, {longitude}, la ciudad que le da nombre.",
+    "fr": "Votre fuseau horaire est {zone} : le ciel est dessiné pour {latitude}, {longitude}, la ville dont il porte le nom.",
+    "pt-BR": "O seu fuso horário é {zone}: o céu é desenhado para {latitude}, {longitude}, a cidade que dá nome a ele."
+  },
+  "Your time zone ({zone}) names no city, so there is no place to take from it.": {
+    "de": "Deine Zeitzone ({zone}) nennt keine Stadt, also lässt sich kein Ort daraus ablesen.",
+    "es": "Tu zona horaria ({zone}) no nombra ninguna ciudad, así que no da ningún lugar.",
+    "fr": "Votre fuseau horaire ({zone}) ne nomme aucune ville : aucun lieu ne peut en être déduit.",
+    "pt-BR": "O seu fuso horário ({zone}) não nomeia nenhuma cidade, então não dá nenhum lugar."
+  },
+  "This desktop does not say which time zone it is in, so there is no place to take from it.": {
+    "de": "Dieser Desktop sagt nicht, in welcher Zeitzone er ist, also lässt sich kein Ort daraus ablesen.",
+    "es": "Este escritorio no dice en qué zona horaria está, así que no da ningún lugar.",
+    "fr": "Ce bureau n’indique pas son fuseau horaire : aucun lieu ne peut en être déduit.",
+    "pt-BR": "Esta área de trabalho não diz em que fuso horário está, então não dá nenhum lugar."
+  },
+  "Untick this to give a place yourself; it is used rounded to 0.1°.": {
+    "de": "Nimm das Häkchen weg, um selbst einen Ort anzugeben; er wird auf 0,1° gerundet verwendet.",
+    "es": "Desmarca la casilla para dar tú un lugar; se usa redondeado a 0,1°.",
+    "fr": "Décochez la case pour indiquer vous-même un lieu ; il est utilisé arrondi à 0,1°.",
+    "pt-BR": "Desmarque a caixa para dar você mesmo um lugar; ele é usado arredondado para 0,1°."
+  },
+  "Latitude:": {
+    "de": "Breite:",
+    "es": "Latitud:",
+    "fr": "Latitude :",
+    "pt-BR": "Latitude:"
+  },
+  "Longitude:": {
+    "de": "Länge:",
+    "es": "Longitud:",
+    "fr": "Longitude :",
+    "pt-BR": "Longitude:"
+  },
+  "Weather:": {
+    "de": "Wetter:",
+    "es": "Tiempo:",
+    "fr": "Météo :",
+    "pt-BR": "Tempo:"
+  },
+  "Show the real weather": {
+    "de": "Das echte Wetter zeigen",
+    "es": "Mostrar el tiempo real que hace",
+    "fr": "Afficher la vraie météo",
+    "pt-BR": "Mostrar o tempo de verdade"
+  },
+  "When ticked, the wallpaper asks api.open-meteo.com every 15 minutes for the weather at this place, rounded to 0.1° (about eleven kilometres). That request is the only one it makes. Unticked, it makes none: the sun, the moon and the stars are computed on this computer either way.": {
+    "de": "Mit Häkchen fragt das Hintergrundbild alle 15 Minuten api.open-meteo.com nach dem Wetter an diesem Ort, gerundet auf 0,1° (etwa elf Kilometer). Das ist die einzige Anfrage, die es stellt. Ohne Häkchen stellt es keine: Sonne, Mond und Sterne werden so oder so auf diesem Computer berechnet.",
+    "es": "Con la casilla marcada, el fondo pregunta cada 15 minutos a api.open-meteo.com qué tiempo hace en este lugar, redondeado a 0,1° (unos once kilómetros). Es la única petición que hace. Sin marcar, no hace ninguna: el Sol, la Luna y las estrellas se calculan en este ordenador en cualquier caso.",
+    "fr": "Case cochée, le fond d’écran demande toutes les 15 minutes à api.open-meteo.com la météo de ce lieu, arrondi à 0,1° (environ onze kilomètres). C’est la seule requête qu’il fait. Décochée, il n’en fait aucune : le Soleil, la Lune et les étoiles sont calculés sur cet ordinateur dans tous les cas.",
+    "pt-BR": "Com a caixa marcada, o papel de parede pergunta a cada 15 minutos ao api.open-meteo.com como está o tempo neste lugar, arredondado para 0,1° (cerca de onze quilômetros). É o único pedido que ele faz. Desmarcada, não faz nenhum: o Sol, a Lua e as estrelas são calculados neste computador de qualquer forma."
+  },
+  "The Library of Babel": {
+    "de": "Die Bibliothek von Babel",
+    "es": "La biblioteca de Babel",
+    "fr": "La bibliothèque de Babel",
+    "pt-BR": "A biblioteca de Babel"
+  },
+  "Rain quarter": {
+    "de": "Regenviertel",
+    "es": "Barrio de la lluvia",
+    "fr": "Quartier de la pluie",
+    "pt-BR": "Bairro da chuva"
+  },
+  "Biomechanical cathedral": {
+    "de": "Biomechanische Kathedrale",
+    "es": "Catedral biomecánica",
+    "fr": "Cathédrale biomécanique",
+    "pt-BR": "Catedral biomecânica"
+  },
+  "The garden of forking paths": {
+    "de": "Der Garten der Pfade, die sich verzweigen",
+    "es": "El jardín de senderos que se bifurcan",
+    "fr": "Le jardin aux sentiers qui bifurquent",
+    "pt-BR": "O jardim de veredas que se bifurcam"
+  },
+  "The steam works": {
+    "de": "Das Dampfwerk",
+    "es": "La fábrica de vapor",
+    "fr": "L’usine à vapeur",
+    "pt-BR": "A usina a vapor"
+  },
+  "Molecule garden": {
+    "de": "Molekülgarten",
+    "es": "Jardín de moléculas",
+    "fr": "Jardin de molécules",
+    "pt-BR": "Jardim de moléculas"
+  },
+  "Lake of stars": {
+    "de": "Sternensee",
+    "es": "Lago de estrellas",
+    "fr": "Lac d’étoiles",
+    "pt-BR": "Lago de estrelas"
+  },
+  "Neuron forest": {
+    "de": "Neuronenwald",
+    "es": "Bosque de neuronas",
+    "fr": "Forêt de neurones",
+    "pt-BR": "Floresta de neurônios"
+  },
+  "Uqbar": {
+    "de": "Uqbar",
+    "es": "Uqbar",
+    "fr": "Uqbar",
+    "pt-BR": "Uqbar"
+  },
+  "The wheel over the sea": {
+    "de": "Das Rad über dem Meer",
+    "es": "La rueda sobre el mar",
+    "fr": "La roue au-dessus de la mer",
+    "pt-BR": "A roda sobre o mar"
+  },
+  "Hearth lane": {
+    "de": "Kaminweg",
+    "es": "Calle de los hogares",
+    "fr": "Ruelle des âtres",
+    "pt-BR": "Viela das lareiras"
+  },
+  "Tlonix Launcher": {
+    "de": "Tlonix-Starter",
+    "es": "Lanzador de Tlonix",
+    "fr": "Lanceur Tlonix",
+    "pt-BR": "Lançador do Tlonix"
+  },
+  "Every program of this computer, and Virgil for the rest": {
+    "de": "Jedes Programm dieses Computers, und Virgil für den Rest",
+    "es": "Todas las aplicaciones de este ordenador, y Virgil para lo demás",
+    "fr": "Toutes les applications de cet ordinateur, et Virgil pour le reste",
+    "pt-BR": "Todos os aplicativos deste computador, e o Virgil para o resto"
+  },
+  "Tlonix Notices": {
+    "de": "Tlonix-Mitteilungen",
+    "es": "Avisos de Tlonix",
+    "fr": "Notifications Tlonix",
+    "pt-BR": "Avisos do Tlonix"
+  },
+  "What your programs tell you: as it happens, and afterwards": {
+    "de": "Was deine Programme dir sagen: sofort, und auch danach noch",
+    "es": "Lo que te dicen tus aplicaciones: en el momento, y también después",
+    "fr": "Ce que vos applications vous disent : sur le moment, et ensuite",
+    "pt-BR": "O que os seus aplicativos dizem: na hora, e depois também"
+  },
+  "Now Playing": {
+    "de": "Läuft gerade",
+    "es": "Sonando ahora",
+    "fr": "En cours de lecture",
+    "pt-BR": "Tocando agora"
+  },
+  "What is playing, and the hand on it, without opening its window": {
+    "de": "Was gerade läuft, und wie du es steuerst, ohne sein Fenster zu öffnen",
+    "es": "Lo que suena, y su control, sin abrir su ventana",
+    "fr": "Ce qui joue, et de quoi le commander, sans ouvrir sa fenêtre",
+    "pt-BR": "O que está tocando, e o controle dele, sem abrir a janela"
+  },
+  "The desktop Tlonix starts with: one small panel, the sky, a dark ground.": {
+    "de": "Der Desktop, mit dem Tlonix beginnt: eine kleine Leiste, der Himmel, ein dunkler Grund.",
+    "es": "El escritorio con el que empieza Tlonix: un panel pequeño, el cielo, un fondo oscuro.",
+    "fr": "Le bureau avec lequel Tlonix commence : un petit panneau, le ciel, un fond sombre.",
+    "pt-BR": "A área de trabalho com que o Tlonix começa: um painel pequeno, o céu, um fundo escuro."
+  },
+  "Dark glass with a hairline of light, by day and by night": {
+    "de": "Dunkles Glas mit einem Haarstrich aus Licht, bei Tag und bei Nacht",
+    "es": "Vidrio oscuro con un hilo de luz, de día y de noche",
+    "fr": "Du verre sombre avec un filet de lumière, de jour comme de nuit",
+    "pt-BR": "Vidro escuro com um fio de luz, de dia e de noite"
+  },
+  "The Tlonix login: the sky, the hour, and one field": {
+    "de": "Die Anmeldung von Tlonix: der Himmel, die Uhrzeit und ein einziges Feld",
+    "es": "La entrada a Tlonix: el cielo, la hora y un solo campo",
+    "fr": "L’ouverture de session de Tlonix : le ciel, l’heure et un seul champ",
+    "pt-BR": "A entrada do Tlonix: o céu, a hora e um só campo"
+  },
+  "The sky over you, now: the real sun, moon, stars and weather for your place and hour, and under it a World.": {
+    "de": "Der Himmel über dir, jetzt: Sonne, Mond, Sterne und Wetter, wie sie an deinem Ort und zu dieser Stunde wirklich sind, und darunter eine Welt.",
+    "es": "El cielo sobre ti, ahora: el sol, la luna, las estrellas y el tiempo reales de tu lugar y tu hora, y debajo un Mundo.",
+    "fr": "Le ciel au-dessus de vous, maintenant : le vrai soleil, la lune, les étoiles et la météo de votre lieu et de votre heure, et dessous un Monde.",
+    "pt-BR": "O céu sobre você, agora: o sol, a lua, as estrelas e o tempo de verdade no seu lugar e na sua hora, e embaixo um Mundo."
+  },
+  "Say what you want": {
+    "de": "Sag, was du willst",
+    "es": "Di lo que quieres",
+    "fr": "Dites ce que vous voulez",
+    "pt-BR": "Diga o que você quer"
+  },
+  "Change your computer by saying or touching what you want": {
+    "de": "Ändere deinen Computer, indem du sagst oder antippst, was du willst",
+    "es": "Cambia tu ordenador diciendo o tocando lo que quieres",
+    "fr": "Changez votre ordinateur en disant ou en touchant ce que vous voulez",
+    "pt-BR": "Mude o seu computador dizendo ou tocando o que você quer"
+  },
+  "Tlonix terminal": {
+    "de": "Tlonix-Terminal",
+    "es": "Terminal de Tlonix",
+    "fr": "Terminal Tlonix",
+    "pt-BR": "Terminal do Tlonix"
+  },
+  "Open your configured Tlonix terminal": {
+    "de": "Das Terminal öffnen, das du für Tlonix gewählt hast",
+    "es": "Abrir la terminal que elegiste para Tlonix",
+    "fr": "Ouvrir le terminal que vous avez choisi pour Tlonix",
+    "pt-BR": "Abrir o terminal que você escolheu para o Tlonix"
+  },
+  "Tlonix music": {
+    "de": "Tlonix-Musik",
+    "es": "Música de Tlonix",
+    "fr": "Musique Tlonix",
+    "pt-BR": "Música do Tlonix"
+  },
+  "Say what you feel and hear it": {
+    "de": "Sag, was du fühlst, und hör es",
+    "es": "Di lo que sientes y escúchalo",
+    "fr": "Dites ce que vous ressentez, et écoutez-le",
+    "pt-BR": "Diga o que você sente e ouça"
+  },
+  "Install Tlonix": {
+    "de": "Tlonix installieren",
+    "es": "Instalar Tlonix",
+    "fr": "Installer Tlonix",
+    "pt-BR": "Instalar o Tlonix"
+  },
+  "Installer": {
+    "de": "Installation",
+    "es": "Instalador",
+    "fr": "Installateur",
+    "pt-BR": "Instalador"
+  },
+  "Put Tlonix on this computer's disk": {
+    "de": "Tlonix auf die Festplatte dieses Computers bringen",
+    "es": "Poner Tlonix en el disco de este ordenador",
+    "fr": "Mettre Tlonix sur le disque de cet ordinateur",
+    "pt-BR": "Pôr o Tlonix no disco deste computador"
+  },
+  "Keys": {
+    "de": "Tasten",
+    "es": "Teclas",
+    "fr": "Touches",
+    "pt-BR": "Teclas"
+  },
+  "Does": {
+    "de": "Wirkung",
+    "es": "Qué hace",
+    "fr": "Effet",
+    "pt-BR": "O que faz"
+  },
+  "As they are on this computer now. Change one in System Settings, Shortcuts, or in the flake with tlonix.keys.": {
+    "de": "So, wie sie auf diesem Computer jetzt sind. Ändern kannst du sie in den Systemeinstellungen unter „Kurzbefehle“ oder im Flake mit tlonix.keys.",
+    "es": "Tal como están ahora en este ordenador. Puedes cambiarlas en las Preferencias del sistema, en «Atajos de teclado», o en el flake con tlonix.keys.",
+    "fr": "Telles qu’elles sont maintenant sur cet ordinateur. Vous pouvez les changer dans la Configuration du système, sous « Raccourcis », ou dans le flake avec tlonix.keys.",
+    "pt-BR": "Como estão agora neste computador. Você pode mudá-las nas Configurações do sistema, em “Atalhos”, ou no flake com tlonix.keys."
+  },
+  "Every key on this computer": {
+    "de": "Alle Tasten dieses Computers",
+    "es": "Todas las teclas de este ordenador",
+    "fr": "Toutes les touches de cet ordinateur",
+    "pt-BR": "Todas as teclas deste computador"
+  },
+  "Open Virgil to type, and close him": {
+    "de": "Virgil öffnen, um ihm zu schreiben, und schließen",
+    "es": "Abrir a Virgil para escribirle, y cerrarlo",
+    "fr": "Ouvrir Virgil pour lui écrire, et le fermer",
+    "pt-BR": "Abrir o Virgil para escrever, e fechá-lo"
+  },
+  "Open Virgil to type, or close him": {
+    "de": "Virgil öffnen, um ihm zu schreiben, oder schließen",
+    "es": "Abrir a Virgil para escribirle, o cerrarlo",
+    "fr": "Ouvrir Virgil pour lui écrire, ou le fermer",
+    "pt-BR": "Abrir o Virgil para escrever, ou fechá-lo"
+  },
+  "Speak: hold it, talk, let go. Or tap it, and talk": {
+    "de": "Sprechen: halten, reden, loslassen. Oder antippen und reden",
+    "es": "Hablar: mantén, habla y suelta. O pulsa una vez, y habla",
+    "fr": "Parler : maintenez, parlez, relâchez. Ou appuyez une fois, et parlez",
+    "pt-BR": "Falar: segure, fale e solte. Ou aperte uma vez, e fale"
+  },
+  "Virgil, speak": {
+    "de": "Virgil, sprechen",
+    "es": "Virgil, hablar",
+    "fr": "Virgil, parler",
+    "pt-BR": "Virgil, falar"
+  },
+  "Open Virgil listening: held while speaking, or pressed before and after": {
+    "de": "Virgil hört zu: beim Sprechen halten, oder davor und danach drücken",
+    "es": "Virgil escucha: mantén mientras hablas, o pulsa antes y después",
+    "fr": "Virgil écoute : maintenez en parlant, ou appuyez avant et après",
+    "pt-BR": "O Virgil escuta: segure enquanto fala, ou aperte antes e depois"
+  },
+  "Show every key, as it is on this computer now": {
+    "de": "Alle Tasten zeigen, so wie sie auf diesem Computer jetzt sind",
+    "es": "Mostrar todas las teclas, tal como están ahora en este ordenador",
+    "fr": "Montrer toutes les touches, telles qu’elles sont maintenant sur cet ordinateur",
+    "pt-BR": "Mostrar todas as teclas, como estão agora neste computador"
+  },
+  "Show every key on this computer": {
+    "de": "Alle Tasten dieses Computers zeigen",
+    "es": "Mostrar todas las teclas de este ordenador",
+    "fr": "Montrer toutes les touches de cet ordinateur",
+    "pt-BR": "Mostrar todas as teclas deste computador"
+  },
+  "Open the terminal": {
+    "de": "Das Terminal öffnen",
+    "es": "Abrir la terminal",
+    "fr": "Ouvrir le terminal",
+    "pt-BR": "Abrir o terminal"
+  },
+  "Browser": {
+    "de": "Browser",
+    "es": "Navegador",
+    "fr": "Navigateur",
+    "pt-BR": "Navegador"
+  },
+  "Open the browser": {
+    "de": "Den Browser öffnen",
+    "es": "Abrir el navegador",
+    "fr": "Ouvrir le navigateur",
+    "pt-BR": "Abrir o navegador"
+  },
+  "Files": {
+    "de": "Dateien",
+    "es": "Archivos",
+    "fr": "Fichiers",
+    "pt-BR": "Arquivos"
+  },
+  "Open Files": {
+    "de": "Die Dateien öffnen",
+    "es": "Abrir los archivos",
+    "fr": "Ouvrir les fichiers",
+    "pt-BR": "Abrir os arquivos"
+  },
+  "Music": {
+    "de": "Musik",
+    "es": "Música",
+    "fr": "Musique",
+    "pt-BR": "Música"
+  },
+  "Open Klangy": {
+    "de": "Klangy öffnen",
+    "es": "Abrir Klangy",
+    "fr": "Ouvrir Klangy",
+    "pt-BR": "Abrir o Klangy"
+  },
+  "Settings": {
+    "de": "Einstellungen",
+    "es": "Preferencias",
+    "fr": "Réglages",
+    "pt-BR": "Configurações"
+  },
+  "Open System Settings": {
+    "de": "Die Systemeinstellungen öffnen",
+    "es": "Abrir las Preferencias del sistema",
+    "fr": "Ouvrir la Configuration du système",
+    "pt-BR": "Abrir as Configurações do sistema"
+  },
+  "Tiles on, and off again: windows find their own places": {
+    "de": "Kacheln an und wieder aus: Fenster finden ihren Platz selbst",
+    "es": "Mosaico activado y desactivado: las ventanas encuentran su sitio solas",
+    "fr": "Mosaïque activée ou non : les fenêtres trouvent leur place toutes seules",
+    "pt-BR": "Mosaico ligado e desligado: as janelas encontram seu lugar sozinhas"
+  },
+  "Tiles": {
+    "de": "Kacheln",
+    "es": "Mosaico",
+    "fr": "Mosaïque",
+    "pt-BR": "Mosaico"
+  },
+  "Windows find their own places; the same key switches it off": {
+    "de": "Fenster finden ihren Platz selbst; dieselbe Taste schaltet es wieder aus",
+    "es": "Las ventanas encuentran su sitio solas; la misma tecla lo desactiva",
+    "fr": "Les fenêtres trouvent leur place toutes seules ; la même touche désactive",
+    "pt-BR": "As janelas encontram seu lugar sozinhas; a mesma tecla desliga"
+  },
+  "Go to the next World under the Tlonix Sky": {
+    "de": "In die nächste Welt unter dem Tlonix-Himmel gehen",
+    "es": "Ir al Mundo siguiente bajo el cielo de Tlonix",
+    "fr": "Aller au Monde suivant sous le ciel de Tlonix",
+    "pt-BR": "Ir para o próximo Mundo sob o céu do Tlonix"
+  },
+  "Apps": {
+    "de": "Apps",
+    "es": "Aplicaciones",
+    "fr": "Applications",
+    "pt-BR": "Aplicativos"
+  },
+  "Windows": {
+    "de": "Fenster",
+    "es": "Ventanas",
+    "fr": "Fenêtres",
+    "pt-BR": "Janelas"
+  },
+  "Worlds": {
+    "de": "Welten",
+    "es": "Mundos",
+    "fr": "Mondes",
+    "pt-BR": "Mundos"
+  },
+  "Launcher": {
+    "de": "Starter",
+    "es": "Lanzador",
+    "fr": "Lanceur",
+    "pt-BR": "Lançador"
+  },
+  "Workspaces": {
+    "de": "Arbeitsflächen",
+    "es": "Escritorios",
+    "fr": "Bureaux",
+    "pt-BR": "Áreas de trabalho"
+  },
+  "System": {
+    "de": "System",
+    "es": "Sistema",
+    "fr": "Système",
+    "pt-BR": "Sistema"
+  },
+  "In the terminal": {
+    "de": "Im Terminal",
+    "es": "En la terminal",
+    "fr": "Dans le terminal",
+    "pt-BR": "No terminal"
+  },
+  "Open the launcher; start typing to search": {
+    "de": "Den Starter öffnen; zum Suchen einfach lostippen",
+    "es": "Abrir el lanzador; empieza a escribir para buscar",
+    "fr": "Ouvrir le lanceur ; commencez à taper pour chercher",
+    "pt-BR": "Abrir o lançador; comece a digitar para buscar"
+  },
+  "Open the launcher": {
+    "de": "Den Starter öffnen",
+    "es": "Abrir el lanzador",
+    "fr": "Ouvrir le lanceur",
+    "pt-BR": "Abrir o lançador"
+  },
+  "The apps pinned in the task bar": {
+    "de": "Die in der Leiste angehefteten Apps",
+    "es": "Las aplicaciones fijadas en la barra",
+    "fr": "Les applications épinglées dans la barre",
+    "pt-BR": "Os aplicativos fixados na barra"
+  },
+  "Files, by Plasma's own key": {
+    "de": "Dateien, mit der Taste von Plasma",
+    "es": "Archivos, con la tecla propia de Plasma",
+    "fr": "Fichiers, avec la touche de Plasma",
+    "pt-BR": "Arquivos, com a tecla do próprio Plasma"
+  },
+  "Settings, by Plasma's own key": {
+    "de": "Einstellungen, mit der Taste von Plasma",
+    "es": "Preferencias, con la tecla propia de Plasma",
+    "fr": "Réglages, avec la touche de Plasma",
+    "pt-BR": "Configurações, com a tecla do próprio Plasma"
+  },
+  "Next window": {
+    "de": "Nächstes Fenster",
+    "es": "Ventana siguiente",
+    "fr": "Fenêtre suivante",
+    "pt-BR": "Próxima janela"
+  },
+  "Overview of every window and desktop": {
+    "de": "Übersicht über alle Fenster und Arbeitsflächen",
+    "es": "Vista general de todas las ventanas y escritorios",
+    "fr": "Vue d’ensemble de toutes les fenêtres et de tous les bureaux",
+    "pt-BR": "Visão geral de todas as janelas e áreas de trabalho"
+  },
+  "Grid of desktops": {
+    "de": "Raster der Arbeitsflächen",
+    "es": "Cuadrícula de escritorios",
+    "fr": "Grille des bureaux",
+    "pt-BR": "Grade de áreas de trabalho"
+  },
+  "Tile the window to the left half": {
+    "de": "Das Fenster auf die linke Hälfte legen",
+    "es": "Ajustar la ventana a la mitad izquierda",
+    "fr": "Ancrer la fenêtre sur la moitié gauche",
+    "pt-BR": "Encaixar a janela na metade esquerda"
+  },
+  "Tile the window to the right half": {
+    "de": "Das Fenster auf die rechte Hälfte legen",
+    "es": "Ajustar la ventana a la mitad derecha",
+    "fr": "Ancrer la fenêtre sur la moitié droite",
+    "pt-BR": "Encaixar a janela na metade direita"
+  },
+  "Tile the window to the top half": {
+    "de": "Das Fenster auf die obere Hälfte legen",
+    "es": "Ajustar la ventana a la mitad superior",
+    "fr": "Ancrer la fenêtre sur la moitié haute",
+    "pt-BR": "Encaixar a janela na metade de cima"
+  },
+  "Tile the window to the bottom half": {
+    "de": "Das Fenster auf die untere Hälfte legen",
+    "es": "Ajustar la ventana a la mitad inferior",
+    "fr": "Ancrer la fenêtre sur la moitié basse",
+    "pt-BR": "Encaixar a janela na metade de baixo"
+  },
+  "Maximise": {
+    "de": "Maximieren",
+    "es": "Maximizar",
+    "fr": "Agrandir",
+    "pt-BR": "Maximizar"
+  },
+  "Minimise": {
+    "de": "Minimieren",
+    "es": "Minimizar",
+    "fr": "Réduire",
+    "pt-BR": "Minimizar"
+  },
+  "Edit the tiling layout": {
+    "de": "Die Aufteilung der Kacheln bearbeiten",
+    "es": "Editar la disposición del mosaico",
+    "fr": "Modifier la disposition des tuiles",
+    "pt-BR": "Editar a disposição do mosaico"
+  },
+  "Move the window to the screen on the left": {
+    "de": "Das Fenster auf den Bildschirm links schieben",
+    "es": "Mover la ventana a la pantalla de la izquierda",
+    "fr": "Déplacer la fenêtre vers l’écran de gauche",
+    "pt-BR": "Mover a janela para a tela da esquerda"
+  },
+  "Move the window to the screen on the right": {
+    "de": "Das Fenster auf den Bildschirm rechts schieben",
+    "es": "Mover la ventana a la pantalla de la derecha",
+    "fr": "Déplacer la fenêtre vers l’écran de droite",
+    "pt-BR": "Mover a janela para a tela da direita"
+  },
+  "Go to the window on the left": {
+    "de": "Zum Fenster links gehen",
+    "es": "Ir a la ventana de la izquierda",
+    "fr": "Aller à la fenêtre de gauche",
+    "pt-BR": "Ir para a janela da esquerda"
+  },
+  "Go to the window on the right": {
+    "de": "Zum Fenster rechts gehen",
+    "es": "Ir a la ventana de la derecha",
+    "fr": "Aller à la fenêtre de droite",
+    "pt-BR": "Ir para a janela da direita"
+  },
+  "Go to the window above": {
+    "de": "Zum Fenster darüber gehen",
+    "es": "Ir a la ventana de arriba",
+    "fr": "Aller à la fenêtre du dessus",
+    "pt-BR": "Ir para a janela de cima"
+  },
+  "Go to the window below": {
+    "de": "Zum Fenster darunter gehen",
+    "es": "Ir a la ventana de abajo",
+    "fr": "Aller à la fenêtre du dessous",
+    "pt-BR": "Ir para a janela de baixo"
+  },
+  "Tiles: swap places with the window on the left": {
+    "de": "Kacheln: mit dem Fenster links den Platz tauschen",
+    "es": "Mosaico: cambiar de sitio con la ventana de la izquierda",
+    "fr": "Mosaïque : échanger sa place avec la fenêtre de gauche",
+    "pt-BR": "Mosaico: trocar de lugar com a janela da esquerda"
+  },
+  "Tiles: swap places with the window on the right": {
+    "de": "Kacheln: mit dem Fenster rechts den Platz tauschen",
+    "es": "Mosaico: cambiar de sitio con la ventana de la derecha",
+    "fr": "Mosaïque : échanger sa place avec la fenêtre de droite",
+    "pt-BR": "Mosaico: trocar de lugar com a janela da direita"
+  },
+  "Tiles: swap places with the window above": {
+    "de": "Kacheln: mit dem Fenster darüber den Platz tauschen",
+    "es": "Mosaico: cambiar de sitio con la ventana de arriba",
+    "fr": "Mosaïque : échanger sa place avec la fenêtre du dessus",
+    "pt-BR": "Mosaico: trocar de lugar com a janela de cima"
+  },
+  "Tiles: swap places with the window below": {
+    "de": "Kacheln: mit dem Fenster darunter den Platz tauschen",
+    "es": "Mosaico: cambiar de sitio con la ventana de abajo",
+    "fr": "Mosaïque : échanger sa place avec la fenêtre du dessous",
+    "pt-BR": "Mosaico: trocar de lugar com a janela de baixo"
+  },
+  "Tiles: narrower": {
+    "de": "Kacheln: schmaler",
+    "es": "Mosaico: más estrecha",
+    "fr": "Mosaïque : moins large",
+    "pt-BR": "Mosaico: mais estreita"
+  },
+  "Tiles: wider": {
+    "de": "Kacheln: breiter",
+    "es": "Mosaico: más ancha",
+    "fr": "Mosaïque : plus large",
+    "pt-BR": "Mosaico: mais larga"
+  },
+  "Tiles: shorter": {
+    "de": "Kacheln: niedriger",
+    "es": "Mosaico: más baja",
+    "fr": "Mosaïque : moins haute",
+    "pt-BR": "Mosaico: mais baixa"
+  },
+  "Tiles: taller": {
+    "de": "Kacheln: höher",
+    "es": "Mosaico: más alta",
+    "fr": "Mosaïque : plus haute",
+    "pt-BR": "Mosaico: mais alta"
+  },
+  "Tiles: this window becomes the big one": {
+    "de": "Kacheln: Dieses Fenster wird das große",
+    "es": "Mosaico: esta ventana pasa a ser la grande",
+    "fr": "Mosaïque : cette fenêtre devient la grande",
+    "pt-BR": "Mosaico: esta janela vira a grande"
+  },
+  "Tiles: let this window float, and back": {
+    "de": "Kacheln: dieses Fenster schweben lassen, und zurück",
+    "es": "Mosaico: dejar flotar esta ventana, y devolverla",
+    "fr": "Mosaïque : laisser flotter cette fenêtre, et la remettre",
+    "pt-BR": "Mosaico: deixar esta janela flutuar, e voltar"
+  },
+  "Tiles: the next arrangement (big and small, side by side, one at a time)": {
+    "de": "Kacheln: die nächste Anordnung (groß und klein, nebeneinander, eines nach dem anderen)",
+    "es": "Mosaico: la disposición siguiente (grande y pequeñas, lado a lado, de una en una)",
+    "fr": "Mosaïque : la disposition suivante (grande et petites, côte à côte, une à la fois)",
+    "pt-BR": "Mosaico: a próxima disposição (grande e pequenas, lado a lado, uma de cada vez)"
+  },
+  "Close the window": {
+    "de": "Das Fenster schließen",
+    "es": "Cerrar la ventana",
+    "fr": "Fermer la fenêtre",
+    "pt-BR": "Fechar a janela"
+  },
+  "Show the desktop": {
+    "de": "Den Desktop zeigen",
+    "es": "Mostrar el escritorio",
+    "fr": "Afficher le bureau",
+    "pt-BR": "Mostrar a área de trabalho"
+  },
+  "Previous desktop": {
+    "de": "Vorherige Arbeitsfläche",
+    "es": "Escritorio anterior",
+    "fr": "Bureau précédent",
+    "pt-BR": "Área de trabalho anterior"
+  },
+  "Next desktop": {
+    "de": "Nächste Arbeitsfläche",
+    "es": "Escritorio siguiente",
+    "fr": "Bureau suivant",
+    "pt-BR": "Próxima área de trabalho"
+  },
+  "Desktop above": {
+    "de": "Arbeitsfläche darüber",
+    "es": "Escritorio de arriba",
+    "fr": "Bureau du dessus",
+    "pt-BR": "Área de trabalho de cima"
+  },
+  "Desktop below": {
+    "de": "Arbeitsfläche darunter",
+    "es": "Escritorio de abajo",
+    "fr": "Bureau du dessous",
+    "pt-BR": "Área de trabalho de baixo"
+  },
+  "Go to desktop 1 to 4": {
+    "de": "Zur Arbeitsfläche 1 bis 4 gehen",
+    "es": "Ir al escritorio 1 a 4",
+    "fr": "Aller au bureau 1 à 4",
+    "pt-BR": "Ir para a área de trabalho 1 a 4"
+  },
+  "Move the window to the previous desktop": {
+    "de": "Das Fenster auf die vorherige Arbeitsfläche schieben",
+    "es": "Mover la ventana al escritorio anterior",
+    "fr": "Déplacer la fenêtre vers le bureau précédent",
+    "pt-BR": "Mover a janela para a área de trabalho anterior"
+  },
+  "Move the window to the next desktop": {
+    "de": "Das Fenster auf die nächste Arbeitsfläche schieben",
+    "es": "Mover la ventana al escritorio siguiente",
+    "fr": "Déplacer la fenêtre vers le bureau suivant",
+    "pt-BR": "Mover a janela para a próxima área de trabalho"
+  },
+  "Lock the screen": {
+    "de": "Den Bildschirm sperren",
+    "es": "Bloquear la pantalla",
+    "fr": "Verrouiller l’écran",
+    "pt-BR": "Bloquear a tela"
+  },
+  "Clipboard history": {
+    "de": "Verlauf der Zwischenablage",
+    "es": "Historial del portapapeles",
+    "fr": "Historique du presse-papiers",
+    "pt-BR": "Histórico da área de transferência"
+  },
+  "Emoji picker": {
+    "de": "Emoji auswählen",
+    "es": "Selector de emojis",
+    "fr": "Sélecteur d’émojis",
+    "pt-BR": "Seletor de emojis"
+  },
+  "Switch keyboard layout": {
+    "de": "Die Tastaturbelegung wechseln",
+    "es": "Cambiar la distribución del teclado",
+    "fr": "Changer la disposition du clavier",
+    "pt-BR": "Trocar o layout do teclado"
+  },
+  "Close Virgil's quick window": {
+    "de": "Virgils kleines Fenster schließen",
+    "es": "Cerrar la ventana rápida de Virgil",
+    "fr": "Fermer la petite fenêtre de Virgil",
+    "pt-BR": "Fechar a janela rápida do Virgil"
+  },
+  "Search everything you typed": {
+    "de": "Alles durchsuchen, was du getippt hast",
+    "es": "Buscar en todo lo que has escrito",
+    "fr": "Chercher dans tout ce que vous avez tapé",
+    "pt-BR": "Buscar em tudo o que você digitou"
+  },
+  "Go to a folder below this one": {
+    "de": "In einen Ordner unter diesem gehen",
+    "es": "Ir a una carpeta dentro de esta",
+    "fr": "Aller dans un dossier sous celui-ci",
+    "pt-BR": "Ir para uma pasta dentro desta"
+  },
+  "Put a file's path on the line": {
+    "de": "Den Pfad einer Datei in die Zeile setzen",
+    "es": "Poner la ruta de un archivo en la línea",
+    "fr": "Mettre le chemin d’un fichier sur la ligne",
+    "pt-BR": "Pôr o caminho de um arquivo na linha"
+  },
+  "Tlonix: a screen plugged in later": {
+    "de": "Tlonix: ein Bildschirm, der später dazukommt",
+    "es": "Tlonix: una pantalla conectada más tarde",
+    "fr": "Tlonix : un écran branché plus tard",
+    "pt-BR": "Tlonix: uma tela ligada mais tarde"
+  },
+  "Has the sky and the bar put on a screen the moment it is there": {
+    "de": "Gibt einem Bildschirm den Himmel und die Leiste, sobald er da ist",
+    "es": "Pone el cielo y la barra en una pantalla en cuanto está ahí",
+    "fr": "Met le ciel et la barre sur un écran dès qu’il est là",
+    "pt-BR": "Põe o céu e a barra em uma tela assim que ela aparece"
+  },
+  "A terminal that drops down over everything, and goes again; what runs in it goes on": {
+    "de": "Ein Terminal, das sich über alles legt und wieder verschwindet; was darin läuft, läuft weiter",
+    "es": "Una terminal que baja por encima de todo y vuelve a irse; lo que corre en ella sigue",
+    "fr": "Un terminal qui descend par-dessus tout, puis s’en va ; ce qui y tourne continue",
+    "pt-BR": "Um terminal que desce por cima de tudo e some de novo; o que roda nele continua"
+  },
+  "Drop-down terminal": {
+    "de": "Aufklappbares Terminal",
+    "es": "Terminal desplegable",
+    "fr": "Terminal déroulant",
+    "pt-BR": "Terminal suspenso"
+  },
+  "A terminal over everything; the same key hides it, and what runs in it goes on": {
+    "de": "Ein Terminal über allem; dieselbe Taste versteckt es, und was darin läuft, läuft weiter",
+    "es": "Una terminal por encima de todo; la misma tecla la esconde, y lo que corre en ella sigue",
+    "fr": "Un terminal par-dessus tout ; la même touche le cache, et ce qui y tourne continue",
+    "pt-BR": "Um terminal por cima de tudo; a mesma tecla o esconde, e o que roda nele continua"
+  },
+  "Full screen, and back": {
+    "de": "Vollbild, und zurück",
+    "es": "Pantalla completa, y volver",
+    "fr": "Plein écran, et retour",
+    "pt-BR": "Tela cheia, e voltar"
+  },
+  "Full screen": {
+    "de": "Vollbild",
+    "es": "Pantalla completa",
+    "fr": "Plein écran",
+    "pt-BR": "Tela cheia"
+  },
+  "The window fills the whole screen; the same key brings it back": {
+    "de": "Das Fenster füllt den ganzen Bildschirm; dieselbe Taste holt es zurück",
+    "es": "La ventana llena toda la pantalla; la misma tecla la devuelve a su sitio",
+    "fr": "La fenêtre remplit tout l’écran ; la même touche la ramène",
+    "pt-BR": "A janela ocupa a tela inteira; a mesma tecla a traz de volta"
+  },
+  "Keep the window on top and on every desktop, and back": {
+    "de": "Das Fenster im Vordergrund und auf jeder Arbeitsfläche halten, und zurück",
+    "es": "Mantener la ventana encima y en todos los escritorios, y volver",
+    "fr": "Garder la fenêtre au premier plan et sur tous les bureaux, et retour",
+    "pt-BR": "Manter a janela por cima e em todas as áreas de trabalho, e voltar"
+  },
+  "Keep on top, on every desktop": {
+    "de": "Im Vordergrund halten, auf jeder Arbeitsfläche",
+    "es": "Mantener encima, en todos los escritorios",
+    "fr": "Garder au premier plan, sur tous les bureaux",
+    "pt-BR": "Manter por cima, em todas as áreas de trabalho"
+  },
+  "The window stays above the others and comes along to every desktop; the same key ends it": {
+    "de": "Das Fenster bleibt über den anderen und kommt auf jede Arbeitsfläche mit; dieselbe Taste beendet das",
+    "es": "La ventana queda encima de las demás y te acompaña a todos los escritorios; la misma tecla lo termina",
+    "fr": "La fenêtre reste au-dessus des autres et vous suit sur tous les bureaux ; la même touche y met fin",
+    "pt-BR": "A janela fica acima das outras e acompanha você em todas as áreas de trabalho; a mesma tecla encerra isso"
+  },
+  "Go to the desktop with that number": {
+    "de": "Zur Arbeitsfläche mit dieser Nummer gehen",
+    "es": "Ir al escritorio con ese número",
+    "fr": "Aller au bureau qui porte ce numéro",
+    "pt-BR": "Ir para a área de trabalho com esse número"
+  },
+  "Go to desktop": {
+    "de": "Zur Arbeitsfläche",
+    "es": "Ir al escritorio",
+    "fr": "Aller au bureau",
+    "pt-BR": "Ir para a área de trabalho"
+  },
+  "Send the window to the desktop with that number": {
+    "de": "Das Fenster auf die Arbeitsfläche mit dieser Nummer schicken",
+    "es": "Enviar la ventana al escritorio con ese número",
+    "fr": "Envoyer la fenêtre sur le bureau qui porte ce numéro",
+    "pt-BR": "Enviar a janela para a área de trabalho com esse número"
+  },
+  "Send the window to desktop": {
+    "de": "Fenster auf die Arbeitsfläche",
+    "es": "Enviar la ventana al escritorio",
+    "fr": "Envoyer la fenêtre sur le bureau",
+    "pt-BR": "Enviar a janela para a área de trabalho"
+  },
+  "Send the window to the desktop with that number, and stay here": {
+    "de": "Das Fenster auf die Arbeitsfläche mit dieser Nummer schicken und hier bleiben",
+    "es": "Enviar la ventana al escritorio con ese número, y quedarte aquí",
+    "fr": "Envoyer la fenêtre sur le bureau qui porte ce numéro, et rester ici",
+    "pt-BR": "Enviar a janela para a área de trabalho com esse número, e ficar aqui"
+  },
+  "Capture": {
+    "de": "Aufnehmen",
+    "es": "Capturar",
+    "fr": "Capturer",
+    "pt-BR": "Capturar"
+  },
+  "Take a picture: draw around a part, or choose; copy the text in it, too": {
+    "de": "Ein Bild aufnehmen: einen Teil umranden oder wählen; auch den Text darin kopieren",
+    "es": "Hacer una captura: marca una parte, o elige; copia también el texto que hay en ella",
+    "fr": "Faire une capture : entourez une partie, ou choisissez ; copiez aussi le texte qu’elle contient",
+    "pt-BR": "Capturar a tela: contorne uma parte, ou escolha; copie também o texto que há nela"
+  },
+  "A picture of the part you draw around": {
+    "de": "Ein Bild von dem Teil, den du umrandest",
+    "es": "Una captura de la parte que marcas",
+    "fr": "Une capture de la partie que vous entourez",
+    "pt-BR": "Uma captura da parte que você contorna"
+  },
+  "A picture of this window": {
+    "de": "Ein Bild von diesem Fenster",
+    "es": "Una captura de esta ventana",
+    "fr": "Une capture de cette fenêtre",
+    "pt-BR": "Uma captura desta janela"
+  },
+  "A picture of the window under the pointer": {
+    "de": "Ein Bild vom Fenster unter dem Mauszeiger",
+    "es": "Una captura de la ventana bajo el puntero",
+    "fr": "Une capture de la fenêtre sous le pointeur",
+    "pt-BR": "Uma captura da janela sob o ponteiro"
+  },
+  "A picture of every screen": {
+    "de": "Ein Bild von allen Bildschirmen",
+    "es": "Una captura de todas las pantallas",
+    "fr": "Une capture de tous les écrans",
+    "pt-BR": "Uma captura de todas as telas"
+  },
+  "Film the part you draw around; again to stop": {
+    "de": "Den Teil filmen, den du umrandest; noch einmal zum Beenden",
+    "es": "Grabar la parte que marcas; otra vez para parar",
+    "fr": "Filmer la partie que vous entourez ; encore une fois pour arrêter",
+    "pt-BR": "Gravar a parte que você contorna; de novo para parar"
+  },
+  "Film a window; again to stop": {
+    "de": "Ein Fenster filmen; noch einmal zum Beenden",
+    "es": "Grabar una ventana; otra vez para parar",
+    "fr": "Filmer une fenêtre ; encore une fois pour arrêter",
+    "pt-BR": "Gravar uma janela; de novo para parar"
+  },
+  "Film a screen; again to stop": {
+    "de": "Einen Bildschirm filmen; noch einmal zum Beenden",
+    "es": "Grabar una pantalla; otra vez para parar",
+    "fr": "Filmer un écran ; encore une fois pour arrêter",
+    "pt-BR": "Gravar uma tela; de novo para parar"
+  },
+  "Copy, if something is marked with Shift and the mouse; stop what runs, if not. Marked without Shift, it is copied already": {
+    "de": "Kopieren, wenn mit Shift und der Maus etwas markiert ist; sonst beenden, was läuft. Ohne Shift markiert, ist es schon kopiert",
+    "es": "Copiar, si hay algo marcado con Shift y el ratón; si no, parar lo que corre. Marcado sin Shift, ya está copiado",
+    "fr": "Copier, si quelque chose est marqué avec Shift et la souris ; sinon, arrêter ce qui tourne. Marqué sans Shift, c’est déjà copié",
+    "pt-BR": "Copiar, se algo está marcado com Shift e o mouse; se não, parar o que roda. Marcado sem Shift, já está copiado"
+  },
+  "Paste": {
+    "de": "Einfügen",
+    "es": "Pegar",
+    "fr": "Coller",
+    "pt-BR": "Colar"
+  }
+}

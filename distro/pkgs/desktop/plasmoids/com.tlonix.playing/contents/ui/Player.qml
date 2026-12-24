@@ -4,6 +4,7 @@ import QtQuick
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
 import org.kde.plasma.private.mpris as Mpris
+import "words.js" as Words
 
 Item {
     id: panel
@@ -119,6 +120,24 @@ Item {
                     width: parent.width
                     height: 20
                     readonly property bool held: grip.pressed
+                    // With the keyboard: five seconds to either side.
+                    function go(seconds) {
+                        panel.at = Math.max(0, Math.min(panel.length, panel.at + seconds * 1000000));
+                        panel.player.position = panel.at;
+                    }
+                    activeFocusOnTab: grip.enabled
+                    Keys.onPressed: event => {
+                        const side = event.key === Qt.Key_Right ? 5 : event.key === Qt.Key_Left ? -5 : 0;
+                        if (!side || !grip.enabled) return;
+                        go(side);
+                        event.accepted = true; // (or it would be the next piece)
+                    }
+                    Accessible.role: Accessible.Slider
+                    Accessible.name: Words.t("How far it is")
+                    Accessible.description: Words.t("{at} of {length}", { at: panel.time(panel.at), length: panel.time(panel.length) })
+                    Accessible.focusable: grip.enabled
+                    Accessible.onIncreaseAction: if (grip.enabled) go(5)
+                    Accessible.onDecreaseAction: if (grip.enabled) go(-5)
                     readonly property real part: panel.length > 0 ? Math.max(0, Math.min(1, panel.at / panel.length)) : 0
                     Rectangle { anchors.verticalCenter: parent.verticalCenter; width: parent.width; height: 2; radius: 1; color: brand.lineStrong }
                     Rectangle { anchors.verticalCenter: parent.verticalCenter; width: parent.width * line.part; height: 2; radius: 1; color: brand.accent }
@@ -126,7 +145,7 @@ Item {
                         visible: grip.enabled
                         anchors.verticalCenter: parent.verticalCenter
                         x: (parent.width - width) * line.part
-                        width: brand.px(10); height: width; radius: width / 2
+                        width: brand.px(line.activeFocus ? 14 : 10); height: width; radius: width / 2
                         color: brand.accent
                     }
                     MouseArea {
@@ -155,9 +174,9 @@ Item {
             Row {
                 anchors.horizontalCenter: parent.horizontalCenter
                 spacing: 22
-                Sign { anchors.verticalCenter: parent.verticalCenter; width: brand.px(36); height: width; sign: "back"; says: "Back"; enabled: panel.player !== null && panel.player.canGoPrevious; onPressed: panel.bar.back() }
-                Sign { width: brand.px(48); height: width; ring: true; light: brand.accent; sign: panel.bar.playing ? "pause" : "play"; says: panel.bar.playing ? "Pause" : "Play"; onPressed: panel.bar.toggle() }
-                Sign { anchors.verticalCenter: parent.verticalCenter; width: brand.px(36); height: width; sign: "next"; says: "Next"; enabled: panel.player !== null && panel.player.canGoNext; onPressed: panel.bar.next() }
+                Sign { anchors.verticalCenter: parent.verticalCenter; width: brand.px(36); height: width; sign: "back"; says: Words.t("Back"); enabled: panel.player !== null && panel.player.canGoPrevious; onPressed: panel.bar.back() }
+                Sign { width: brand.px(48); height: width; ring: true; light: brand.accent; sign: panel.bar.playing ? "pause" : "play"; says: panel.bar.playing ? Words.t("Pause") : Words.t("Play"); onPressed: panel.bar.toggle() }
+                Sign { anchors.verticalCenter: parent.verticalCenter; width: brand.px(36); height: width; sign: "next"; says: Words.t("Next"); enabled: panel.player !== null && panel.player.canGoNext; onPressed: panel.bar.next() }
             }
 
             Item {
@@ -176,11 +195,11 @@ Item {
                     id: open
                     anchors { right: parent.right; rightMargin: -reach; verticalCenter: parent.verticalCenter }
                     visible: panel.bar.canOpen
-                    text: "Open"
+                    text: Words.t("Open")
                     size: 12
                     reach: brand.px(10)
                     lit: brand.accent
-                    Accessible.name: "Open " + panel.bar.who
+                    Accessible.name: Words.t("Open {name}", { name: panel.bar.who })
                     onClicked: panel.bar.open()
                 }
             }
@@ -207,8 +226,10 @@ Item {
                         Keys.onReturnPressed: choose()
                         Keys.onEnterPressed: choose()
                         Keys.onSpacePressed: choose()
-                        Accessible.role: Accessible.Button
+                        Accessible.role: Accessible.RadioButton
                         Accessible.name: name.text
+                        Accessible.checkable: true
+                        Accessible.checked: on
                         Accessible.onPressAction: choose()
                         Rectangle {
                             id: pill
@@ -222,7 +243,7 @@ Item {
                             Text {
                                 id: name
                                 anchors { left: parent.left; right: parent.right; margins: 10; verticalCenter: parent.verticalCenter }
-                                text: one.isMultiplexer ? "Whoever plays" : panel.bar.called(one.identity, one.desktopEntry, 0)
+                                text: one.isMultiplexer ? Words.t("Whoever plays") : panel.bar.called(one.identity, one.desktopEntry, 0)
                                 textFormat: Text.PlainText
                                 elide: Text.ElideRight
                                 color: one.on ? brand.ink : brand.inkSoft

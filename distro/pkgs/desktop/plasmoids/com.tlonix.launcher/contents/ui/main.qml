@@ -12,12 +12,13 @@ import org.kde.plasma.core as PlasmaCore
 import org.kde.plasma.plasmoid
 import org.kde.plasma.plasma5support as P5Support
 import org.kde.plasma.private.kicker as Kicker
+import "words.js" as Words
 
 PlasmoidItem {
     id: root
 
     Plasmoid.icon: Plasmoid.configuration.icon
-    toolTipMainText: "Programs"
+    toolTipMainText: Words.t("Programs")
     toolTipSubText: ""
     preferredRepresentation: compactRepresentation
     Component.onCompleted: Plasmoid.activationTogglesExpanded = true
@@ -92,7 +93,7 @@ PlasmoidItem {
         Layout.minimumWidth: upright ? 0 : height
         Layout.minimumHeight: upright ? width : 0
         hoverEnabled: true
-        Accessible.name: "Programs"
+        Accessible.name: Words.t("Programs")
         Accessible.role: Accessible.Button
         onPressed: wasOpen = root.expanded
         onClicked: root.expanded = !wasOpen

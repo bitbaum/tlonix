@@ -5,6 +5,7 @@
 // Plasma (`icon`, `osdValue`, ...), so those names are Plasma's.
 import QtQuick
 import org.kde.kirigami as Kirigami
+import "words.js" as Words
 
 Rectangle {
     id: level
@@ -15,6 +16,10 @@ Rectangle {
     property string icon: ""
     property bool showingProgress: false
 
+    // A script inside KWin has no words of ours, so it says these in English
+    // (distro/pkgs/keys/windows.js); here they get the person's language.
+    readonly property var fromWindows: [Words.mark("Stays on top, on every desktop"), Words.mark("An ordinary window again")]
+    readonly property string said: fromWindows.includes(osdValue) ? Words.of(osdValue) : String(osdValue ?? "")
     readonly property real amount: showingProgress ? Number(osdValue) || 0 : 0
     // Louder than the loudspeaker's own full: said by the colour.
     readonly property color light: amount > 100 ? brand.warn : brand.accent
@@ -30,7 +35,7 @@ Rectangle {
     border.color: brand.line
 
     Accessible.role: Accessible.AlertMessage
-    Accessible.name: showingProgress ? osdAdditionalText + " " + Math.round(amount) + "%" : String(osdValue ?? "")
+    Accessible.name: !showingProgress ? said : osdAdditionalText ? Words.t("{name}: {n}%", { name: osdAdditionalText, n: Math.round(amount) }) : Words.t("{n}%", { n: Math.round(amount) })
 
     Kirigami.Icon {
         id: sign
@@ -117,7 +122,7 @@ Rectangle {
             id: words
             width: parent.width
             visible: !level.showingProgress
-            text: level.showingProgress ? "" : String(level.osdValue ?? "")
+            text: level.showingProgress ? "" : level.said
             textFormat: Text.PlainText
             elide: Text.ElideRight
             horizontalAlignment: sign.visible ? Text.AlignLeft : Text.AlignHCenter

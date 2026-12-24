@@ -1,6 +1,7 @@
 // Shown instead of the sky when there is no place to draw it for. A sky for
 // a made-up place would look right and be wrong, so none is drawn.
 import QtQuick
+import "words.js" as Words
 
 Rectangle {
     id: none
@@ -28,7 +29,8 @@ Rectangle {
         color: "#a4a4ae"
         font.pixelSize: Math.max(13 * none.letters, none.height * 0.016)
         lineHeight: 1.35
-        text: (none.zone ? "This computer's time zone (" + none.zone + ") names no city" : "This desktop does not say which time zone it is in")
-              + ", so the sky has no place to be drawn for.\nRight-click the desktop, choose “Desktop and Wallpaper”, and give it a place."
+        text: (none.zone ? Words.t("This computer’s time zone ({zone}) names no city, so the sky has no place to be drawn for.", { zone: none.zone })
+                         : Words.t("This desktop does not say which time zone it is in, so the sky has no place to be drawn for."))
+              + "\n" + Words.t("Right-click the desktop, choose “Desktop and Wallpaper”, and give it a place.")
     }
 }

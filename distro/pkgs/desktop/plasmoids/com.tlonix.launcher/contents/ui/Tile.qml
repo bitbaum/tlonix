@@ -17,6 +17,8 @@ Item {
     Accessible.role: Accessible.Button
     Accessible.name: title
     Accessible.description: about
+    Accessible.selectable: true
+    Accessible.selected: chosen
     Accessible.onPressAction: picked()
 
     Brand { id: brand }

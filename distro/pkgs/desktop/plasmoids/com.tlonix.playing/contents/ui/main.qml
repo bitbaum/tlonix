@@ -11,6 +11,7 @@ import org.kde.plasma.plasma5support as P5Support
 import org.kde.plasma.plasmoid
 import org.kde.plasma.private.mpris as Mpris
 import org.kde.taskmanager as TaskManager
+import "words.js" as Words
 
 PlasmoidItem {
     id: root
@@ -88,9 +89,9 @@ PlasmoidItem {
     }
 
     Plasmoid.icon: playing ? "media-playback-pause" : "media-playback-start"
-    Plasmoid.title: "Now playing"
+    Plasmoid.title: Words.t("Now playing")
     Plasmoid.status: shown ? PlasmaCore.Types.ActiveStatus : PlasmaCore.Types.HiddenStatus
-    toolTipMainText: there ? (title || who) : "Music for this hour"
+    toolTipMainText: there ? (title || who) : Words.t("Music for this hour")
     toolTipSubText: there ? by : ""
     onThereChanged: { starting = false; if (!there) expanded = false; }
 
@@ -123,7 +124,7 @@ PlasmoidItem {
             sign: root.playing ? "pause" : "play"
             light: root.there ? brand.accent : brand.inkSoft
             opacity: root.starting ? 0.4 : 1
-            says: root.playing ? "Pause" : root.there ? "Play" : "Music for this hour"
+            says: root.playing ? Words.t("Pause") : root.there ? Words.t("Play") : Words.t("Music for this hour")
             onPressed: root.there ? root.toggle() : root.start()
         }
         MouseArea {
@@ -133,8 +134,13 @@ PlasmoidItem {
             acceptedButtons: Qt.LeftButton | Qt.MiddleButton
             cursorShape: Qt.PointingHandCursor
             Accessible.role: Accessible.Button
-            Accessible.name: "Now playing: " + root.title
+            Accessible.name: Words.t("Now playing: {title}", { title: root.title || root.who })
             Accessible.onPressAction: root.expanded = !root.expanded
+            // (Handled here: the sign beside it takes the same keys for pause.)
+            activeFocusOnTab: true
+            Keys.onPressed: event => {
+                if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter || event.key === Qt.Key_Space) { root.expanded = !root.expanded; event.accepted = true; }
+            }
             onClicked: mouse => { if (mouse.button === Qt.MiddleButton) root.toggle(); else root.expanded = !root.expanded; }
             Moon { visible: strip.upright; anchors.centerIn: parent; width: brand.px(18); height: width; lit: 0.5 }
             Text {
@@ -145,7 +151,7 @@ PlasmoidItem {
                 textFormat: Text.PlainText
                 elide: Text.ElideRight
                 maximumLineCount: 1
-                color: parent.containsMouse || root.expanded ? brand.ink : brand.inkSoft
+                color: parent.containsMouse || parent.activeFocus || root.expanded ? brand.ink : brand.inkSoft
                 font.family: brand.sans
                 font.pixelSize: brand.px(13)
             }
@@ -156,13 +162,13 @@ PlasmoidItem {
 
     Plasmoid.contextualActions: [
         PlasmaCore.Action {
-            text: root.playing ? "Pause" : "Play"
+            text: root.playing ? Words.t("Pause") : Words.t("Play")
             icon.name: root.playing ? "media-playback-pause" : "media-playback-start"
             enabled: root.there
             onTriggered: root.toggle()
         },
         PlasmaCore.Action {
-            text: "Next"
+            text: Words.t("Next")
             icon.name: "media-skip-forward"
             enabled: root.player !== null && root.player.canGoNext
             onTriggered: root.next()

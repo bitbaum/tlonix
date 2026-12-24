@@ -12,6 +12,7 @@ from __future__ import annotations
 import configparser
 import json
 import os
+import re
 import subprocess
 import sys
 import time
@@ -26,6 +27,34 @@ if not KEYS_JSON.is_file():
 
 def load() -> dict:
     return json.loads(KEYS_JSON.read_text())
+
+
+def language() -> str:
+    """The first language of the person's that we have words in; "" is English."""
+    said = [os.environ.get(v, "") for v in ("LC_ALL", "LC_MESSAGES", "LANG")]
+    locale = next((v for v in said if v), "")
+    if locale.split(".")[0] in {"", "C", "POSIX"}:
+        return ""
+    for name in [*os.environ.get("LANGUAGE", "").split(":"), locale]:
+        code = name.split("_")[0].split(".")[0]
+        if code == "en":
+            return ""
+        if code in {"de", "es", "fr", "pt"}:
+            return "pt-BR" if code == "pt" else code
+    return ""
+
+
+def words():
+    """A function that says an English sentence of ours in the person's language."""
+    file, mine = KEYS_JSON.parent / "keys-words.json", language()
+    table = json.loads(file.read_text()) if mine and file.is_file() else {}
+    swiss = mine == "de" and any(re.search(r"de_(CH|LI)", os.environ.get(v, "")) for v in ("LC_ALL", "LC_MESSAGES", "LANG"))
+
+    def say(english: str) -> str:
+        said = table.get(english, {}).get(mine, english)
+        return said.replace("ß", "ss") if swiss else said
+
+    return say
 
 
 def shortcut_file() -> Path:
@@ -131,14 +160,15 @@ def run_action(name: str) -> None:
 
 def table_lines(data: dict) -> list[tuple[str, str, str]]:
     live = live_keys(data)
+    say = words()
     rows = []
     for name, meta in data["actions"].items():
         key = live.get(name)
         if key:
-            rows.append((meta["group"], key, meta["does"]))
+            rows.append((say(meta["group"]), key, say(meta["does"])))
     for kept in data["kept"]:
         if kept["key"] in live:
-            rows.append((kept["group"], live[kept["key"]], kept["does"]))
+            rows.append((say(kept["group"]), live[kept["key"]], say(kept["does"])))
     return rows
 
 
@@ -179,9 +209,10 @@ def show() -> None:
         list_text()
         return
 
+    say = words()
     app = QApplication(sys.argv)
     win = QWidget()
-    win.setWindowTitle("Keys")
+    win.setWindowTitle(say("Keys"))
     win.resize(640, 720)
     win.setStyleSheet(
         """
@@ -193,20 +224,24 @@ def show() -> None:
         """
     )
     layout = QVBoxLayout(win)
-    title = QLabel("Keys")
+    title = QLabel(say("Keys"))
     title.setFont(QFont("Inter", 18))
-    lead = QLabel("As they are on this computer now. Change one in System Settings, Shortcuts, or in the flake with tlonix.keys.")
+    lead = QLabel(say("As they are on this computer now. Change one in System Settings, Shortcuts, or in the flake with tlonix.keys."))
     lead.setObjectName("lead")
     lead.setWordWrap(True)
     layout.addWidget(title)
     layout.addWidget(lead)
     rows = table_lines(data)
     table = QTableWidget(len(rows), 3)
-    table.setHorizontalHeaderLabels(["", "Keys", "Does"])
+    table.setHorizontalHeaderLabels(["", say("Keys"), say("Does")])
     table.verticalHeader().setVisible(False)
     table.setEditTriggers(QTableWidget.EditTrigger.NoEditTriggers)
     table.setSelectionMode(QTableWidget.SelectionMode.NoSelection)
+    # The keys whole, whatever they are; a long sentence takes a second line.
+    for column in (0, 1):
+        table.horizontalHeader().setSectionResizeMode(column, QHeaderView.ResizeMode.ResizeToContents)
     table.horizontalHeader().setSectionResizeMode(2, QHeaderView.ResizeMode.Stretch)
+    table.verticalHeader().setSectionResizeMode(QHeaderView.ResizeMode.ResizeToContents)
     for i, (group, key, does) in enumerate(rows):
         table.setItem(i, 0, QTableWidgetItem(group))
         table.setItem(i, 1, QTableWidgetItem(key.replace("+", " + ")))

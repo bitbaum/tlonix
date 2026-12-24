@@ -110,6 +110,9 @@ let
       ) groups
     );
 
+  # The menu entries in the person's language (the words: pkgs/desktop/shared/words.json).
+  inherit (import ../pkgs/desktop/shared/words.nix { inherit lib; }) entries;
+
   # Virgil, the guide: Meta+Space, say or touch what you want.
   guide = pkgs.callPackage ../../guide/nix/package.nix { };
   # What Virgil wrote into the machine's flake (apps, the local model), read
@@ -138,6 +141,10 @@ let
       "guide"
       "voice"
     ];
+    extraConfig = entries {
+      GenericName = "Say what you want";
+      Comment = "Change your computer by saying or touching what you want";
+    };
   };
 
   # The black screen while the computer starts: the emblem, the name, and the
@@ -233,6 +240,10 @@ let
       "zellij"
       "command"
     ];
+    extraConfig = entries {
+      GenericName = "Tlonix terminal";
+      Comment = "Open your configured Tlonix terminal";
+    };
   };
 
   # Klangy: a program with its own window, not a page in a browser.
@@ -323,6 +334,10 @@ let
       "radio"
       "tlonix"
     ];
+    extraConfig = entries {
+      GenericName = "Tlonix music";
+      Comment = "Say what you feel and hear it";
+    };
   };
 
   kittyDefaultConf = ''
