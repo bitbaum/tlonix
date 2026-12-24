@@ -315,7 +315,7 @@ The look, unless `tlonix.look.enable = false`:
   type in. Letters find programs, settings, recent files and sums; a sentence
   goes to Virgil (`tlonix-guide ask TEXT` does the same from a terminal).
   Nothing typed there is sent to a search engine.
-  What was open last stands on the first page as "Lately", up to six files;
+  What was open last stands on the first page as "Lately", one row of files;
   Plasma keeps that list on this computer only, and System Settings, Recent
   Files, stops or forgets it.
   An app that is not here but that Virgil knows (`guide/apps.json`: "telegram",
