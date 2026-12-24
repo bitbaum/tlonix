@@ -14,11 +14,15 @@
 #   - Meta+Return opens the terminal and Meta+K opens the key sheet while
 #     Virgil is stopped, and Ctrl+. does not start him.
 #
-#   nix build .#checks.x86_64-linux.desktop -L     # result/desktop.png
-{ module, packages }:
+#   nix build .#checks.x86_64-linux.desktop-look -L     # result/desktop.png
+# In two halves, side by side, so that nobody waits half an hour for it:
+#   hand   what a person does: notices, what plays, the clock, keys, tiles
+#   look   how it looks and starts: Worlds and looks, screens, leaving, locking
+# Both begin with the desktop a new person starts with.
+{ module, packages, part }:
 { lib, ... }:
 {
-  name = "tlonix-desktop";
+  name = "tlonix-desktop-${part}";
 
   nodes.machine =
     { pkgs, lib, ... }:
@@ -577,6 +581,34 @@
           print(machine.succeed("${asAlice "tlonix-look"}"))
           machine.sleep(5)
 
+      seen = 0
+      def look():
+          # The desktops and windows as they are now. (Asked again when nothing
+          # came: KWin answers late just after the tiles went on or off.)
+          global seen
+          for _ in range(10):
+              seen += 1
+              machine.succeed(f"${asAlice "sh /etc/tlonix-test/desktops.sh {seen}"}")
+              line = machine.execute(f"journalctl -b --no-pager -o cat | grep -o 'DESKTOPS {seen} .*' | tail -1")[1]
+              if line.strip():
+                  print(line)
+                  return json.loads(line.split(" ", 2)[2])
+          raise AssertionError("KWin did not say where the windows are")
+      def window(now, title):
+          return next(w for w in now["windows"] if title in w["title"])
+      def opened(title):
+          # The window is there and has the keyboard; then a moment to draw.
+          for _ in range(20):
+              if any(title in w["title"] and w["active"] for w in look()["windows"]):
+                  machine.sleep(2)
+                  return
+              machine.sleep(1)
+          raise AssertionError(f"no window {title} with the keyboard")
+      def press(key):
+          machine.send_key(key)
+          machine.sleep(2)
+    ''
+    + lib.optionalString (part == "hand") ''
       with subtest("the notices: as they happen, answered by a hand, and kept"):
           for what in ["updates", "message", "battery"]:
               machine.succeed("${asAlice "systemd-run --user --collect --unit=notice-WHAT sh /etc/tlonix-test/notice.sh WHAT"}".replace("WHAT", what))
@@ -827,33 +859,6 @@
           machine.succeed("${asAlice "systemctl --user stop tile-two"}")
           machine.succeed("test ! -e /home/alice/.local/share/icons/hicolor/scalable/apps/krohnkite.svg")
 
-      seen = 0
-      def look():
-          # The desktops and windows as they are now. (Asked again when nothing
-          # came: KWin answers late just after the tiles went on or off.)
-          global seen
-          for _ in range(10):
-              seen += 1
-              machine.succeed(f"${asAlice "sh /etc/tlonix-test/desktops.sh {seen}"}")
-              line = machine.execute(f"journalctl -b --no-pager -o cat | grep -o 'DESKTOPS {seen} .*' | tail -1")[1]
-              if line.strip():
-                  print(line)
-                  return json.loads(line.split(" ", 2)[2])
-          raise AssertionError("KWin did not say where the windows are")
-      def window(now, title):
-          return next(w for w in now["windows"] if title in w["title"])
-      def opened(title):
-          # The window is there and has the keyboard; then a moment to draw.
-          for _ in range(20):
-              if any(title in w["title"] and w["active"] for w in look()["windows"]):
-                  machine.sleep(2)
-                  return
-              machine.sleep(1)
-          raise AssertionError(f"no window {title} with the keyboard")
-      def press(key):
-          machine.send_key(key)
-          machine.sleep(2)
-
       with subtest("four desktops in one row: a key goes to one, a key sends the window there, on a German and a French keyboard too"):
           machine.succeed("${asAlice "systemd-run --user --collect --unit=sent kitty --title sent-window sleep 900"}")
           opened("sent-window")
@@ -1027,6 +1032,14 @@
               shown, _ = json.JSONDecoder().raw_decode(machine.succeed("${asAlice "tlonix setup show"}"))
               assert shown["keys"].get("pin") == ([key] if name == "there" else None), shown
 
+      with subtest("the desktop never crashed, not at the first login and not at any later start"):
+          print(machine.succeed("coredumpctl list --no-pager 2>/dev/null | tail -20 || true"))
+          machine.fail("journalctl -b --no-pager | grep -E \"KCrash: Application '.?(plasmashell|kwin_wayland)|plasma-plasmashell.service: (Main process exited, code=dumped|Start request repeated)\"")
+          machine.fail("${asAlice "systemctl --user is-active tlonix-desktop-rescue.service"}")
+          # A race, so also the cause: Plasma's menu gives this only once it was looked at.
+          machine.fail("grep -rq 'favoritesModel: root.programs.systemFavoritesModel' /run/current-system/sw/share/plasma/plasmoids/com.tlonix.launcher")
+    ''
+    + lib.optionalString (part == "look") ''
       with subtest("the looks Calm and Full can be asked for; what each costs here (printed, not judged)"):
           machine.succeed("logger look-calm")
           assert "look calm" in machine.succeed("${asAlice "tlonix-sky look calm"}")

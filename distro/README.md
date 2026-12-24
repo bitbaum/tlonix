@@ -376,7 +376,7 @@ The look, unless `tlonix.look.enable = false`:
   hairline of light (`com.tlonix.glass`), by day as well. Yours to change
   afterwards (System Settings, Plasma Style).
 - **The person's language**: Tlonix's own login, locked screen, launcher,
-  notices, player, settings page, sheet of keys (`tlonix-keys`) and menu entries speak English,
+  notices, player, clock, settings page, sheet of keys (`tlonix-keys`) and menu entries speak English,
   German, Spanish, French and Brazilian Portuguese, whichever comes first in
   the system's or the person's settings. The login takes the system's
   (`i18n.defaultLocale`). In any other language they are English. The one table
@@ -422,7 +422,8 @@ The look, unless `tlonix.look.enable = false`:
   opens the month, the weather for today and the next four days, alarms,
   timers, other cities, and news. Alarms and timers are kept and rung by
   KClock's own service, so they ring with the panel closed (not with the
-  computer asleep or off). There is no news before somebody adds the address
+  computer asleep or off). Other cities have the names Plasma's own clock
+  gives them in the system's language. There is no news before somebody adds the address
   of a feed. Without KClock (`tlonix.basics`) the alarms are not there and the
   rest is. `checks.<system>.clock` gives every command to the real service.
 - **The on-screen displays**: the volume, the light and the like on one line of
@@ -1050,7 +1051,7 @@ commands on the left are the ones to type on a machine that runs Tlonix; the
 | On a Plasma without Tlonix, the installer installs, selects and removes the sky | | `desktop` |
 | A plain NixOS becomes Tlonix by the documented commands | | `becomes` |
 | The screen locks, and the password opens it | `loginctl lock-session`, then `journalctl -b \| grep -e "built-in locker" -e "Path traversal"` prints nothing | `desktop` |
-| The login, the launcher, the notices and the player fit every screen from 800x480 up (the login to 3840x2160, the others to 3440x1440), also standing upright, with letters twice as large, and in German | `nix build github:bitbaum/tlonix#checks.x86_64-linux.any-screen` | `any-screen` |
+| The login, the launcher, the notices, the player and the clock's panel fit every screen from 800x480 up (the login to 3840x2160, the others to 3440x1440), also standing upright, with letters twice as large, and in German | `nix build github:bitbaum/tlonix#checks.x86_64-linux.any-screen` | `any-screen` |
 | No Tlonix package installs into a folder that belongs to another package | `nix build github:bitbaum/tlonix#checks.x86_64-linux.own-folders && cat result` | `own-folders`, `desktop` |
 | Virgil runs as each person, opens once by himself, shows on Meta+Space (Toggle on D-Bus); a setting is tried live, undone exactly, kept in `~/.config/tlonix/settings.json` and listed in Recently | `systemctl --user status tlonix-guide`, `tlonix-guide try animationSpeed 0.5`, `tlonix-guide undo` | `becomes`, `desktop` |
 | The desktop starts six times in a row and never crashes; broken on purpose, a plain one starts in its place, says so, and leaves the panels alone | `systemctl --user status tlonix-desktop-rescue` | `desktop`, `becomes`, `image` |
@@ -1273,9 +1274,9 @@ nix build .#checks.x86_64-linux.worlds && cat result
 nix build .#checks.x86_64-linux.desks && cat result/small result/large result/none
 nix build .#checks.x86_64-linux.travel && cat result/log   # result/*.png: the rings
 nix build .#checks.x86_64-linux.preview          # result/*.png: the sky, drawn
-nix build .#checks.x86_64-linux.any-screen       # result/*/: login, launcher, notices, player at every size
+nix build .#checks.x86_64-linux.any-screen       # result/*/: login, launcher, notices, player, clock at every size
 nix build .#checks.x86_64-linux.words            # every sentence, in every language
-nix build .#checks.x86_64-linux.desktop -L       # boots a machine; result/*.png
+nix build .#checks.x86_64-linux.desktop-look -L  # boots a machine; result/*.png
 nix build .#checks.x86_64-linux.becomes -L       # a plain NixOS becomes Tlonix
 nix build .#iso                                  # the image: result/iso/*.iso
 nix build .#checks.x86_64-linux.installer && cat result
