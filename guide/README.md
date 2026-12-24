@@ -90,6 +90,18 @@ is the same as Meta+Alt+Space.
   writes no configuration change. `server/report.mjs` makes one page without
   scripts in Documents/Virgil, whose sources are pages he really read. The
   small model on this computer gets none of these tools.
+- **His own desktop**: "find a free table for two on Friday". For pages that
+  must be used, not only read. `server/desk.mjs` starts a second, unseen KWin
+  with a fresh Firefox in a bubblewrap box: nothing of the person's is in it,
+  and nobody is signed in. `shell/hands.c` is its mouse and keyboard,
+  `shell/desk.py` runs it and takes the pictures. The box has no network; a
+  socket leads to `server/door.mjs`, which looks names up itself and lets only
+  the public web through, never this computer or the home network. The words of
+  a search are typed at once. Anything more is shown letter for letter, with
+  the site he opened, and waits for the yes in the window. That a click may
+  book or buy is something the code cannot see: there he is told to stop and
+  say what is ready. The window shows what he sees, with a Stop. Needs Firefox
+  and a graphics device; without them he says so.
 - **OrangeCat and Loki**: one sign-in in the person's browser
   (`server/account.mjs`: OAuth with PKCE, the answer comes to 127.0.0.1, the
   refresh token stays in the keyring). What can be done there the products say

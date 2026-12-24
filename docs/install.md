@@ -380,6 +380,11 @@ the model (with your own Anthropic key a search costs a cent), or to Wikipedia
 and the GDELT news archive; your computer opens the pages itself, signed in
 nowhere.
 
+Pages that must be used, not only read, he opens in a browser on a desktop of
+his own. You see it in his window and can stop it; your mouse and your
+programs stay yours, and he is signed in nowhere there. Pictures of that
+desktop go to the model that answers you. This needs Firefox installed.
+
 If you have an OrangeCat account, you can sign Virgil in (Settings, Virgil and
 models). He then knows your calendar and to-dos, gives work to your bots, and
 sees your projects and websites in Loki. What he reads there goes on to the
