@@ -161,17 +161,19 @@ func TestSameImageAsTheWebsite(t *testing.T) {
 // Every language has every sentence, and every word the program says has one.
 func TestWords(t *testing.T) {
 	text := string(page)
-	keys := regexp.MustCompile(`(?m)^      "?([\w-]+)"?:`)
+	keys := regexp.MustCompile(`(?m)^\s*"?([\w-]+)"?:(?: "|$)`)
 	var first string
 	for _, l := range []string{"en", "de", "es", "fr", "pt"} {
-		_, rest, ok := strings.Cut(text, "\n    "+l+": {\n")
-		if !ok {
+		block := regexp.MustCompile(`(?s)\n\s*` + l + `: \{\n(.*?)\n\s*\},\n`).FindStringSubmatch(text)
+		if block == nil {
 			t.Fatal("no ", l)
 		}
-		block, _, _ := strings.Cut(rest, "\n    },\n")
 		var have []string
-		for _, m := range keys.FindAllStringSubmatch(block, -1) {
+		for _, m := range keys.FindAllStringSubmatch(block[1], -1) {
 			have = append(have, m[1])
+		}
+		if len(have) < 30 {
+			t.Fatal(l, " has only ", have)
 		}
 		if all := strings.Join(have, " "); first == "" {
 			first = all
