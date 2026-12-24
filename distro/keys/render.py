@@ -59,7 +59,7 @@ def markdown(scheme: dict, resolved: dict) -> str:
         "",
         "Ctrl+. is not a global shortcut. It still opens the guide on the website.",
         "",
-        "Spectacle still opens with Print. Meta+Shift+S opens Settings; Spectacle's alternative Meta+Shift+S is unbound so the two do not fight.",
+        "Spectacle still opens with Print. Meta+Shift+S opens Settings; its own second key, Meta+Shift+S, is taken out so the two do not fight.",
         "",
     ]
     return "\n".join(out)

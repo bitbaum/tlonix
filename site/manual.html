@@ -139,15 +139,32 @@ home.packages = with pkgs; [
       <tr data-tlonix-key="virgilSpeak"><th scope="row"><kbd>Meta</kbd> <kbd>Alt</kbd> <kbd>Space</kbd></th><td>speak to him: hold the keys, talk, let go; or tap them, talk, and stop</td></tr>
       <tr data-tlonix-key="sheet"><th scope="row"><kbd>Meta</kbd> <kbd>K</kbd></th><td>show every key, as it is on your computer now</td></tr>
       <tr data-tlonix-key="terminal"><th scope="row"><kbd>Meta</kbd> <kbd>Enter</kbd></th><td>a terminal</td></tr>
+      <tr data-tlonix-key="dropDown"><th scope="row"><kbd>Meta</kbd> <kbd>Ctrl</kbd> <kbd>Enter</kbd></th><td>a terminal that drops down over everything; the same keys hide it, and what runs in it goes on</td></tr>
       <tr data-tlonix-key="browser"><th scope="row"><kbd>Meta</kbd> <kbd>Shift</kbd> <kbd>Enter</kbd></th><td>your browser</td></tr>
       <tr data-tlonix-key="music"><th scope="row"><kbd>Meta</kbd> <kbd>Shift</kbd> <kbd>M</kbd></th><td>the music</td></tr>
       <tr data-tlonix-key="files"><th scope="row"><kbd>Meta</kbd> <kbd>Shift</kbd> <kbd>F</kbd></th><td>your files</td></tr>
       <tr data-tlonix-key="settings"><th scope="row"><kbd>Meta</kbd> <kbd>Shift</kbd> <kbd>S</kbd></th><td>the settings</td></tr>
       <tr data-tlonix-key="world"><th scope="row"><kbd>Meta</kbd> <kbd>Shift</kbd> <kbd>W</kbd></th><td>another World</td></tr>
       <tr data-tlonix-key="tiles"><th scope="row"><kbd>Meta</kbd> <kbd>Alt</kbd> <kbd>T</kbd></th><td>tiles on and off: windows find their own places</td></tr>
+      <tr data-tlonix-key="fullScreen"><th scope="row"><kbd>Meta</kbd> <kbd>Alt</kbd> <kbd>M</kbd></th><td>full screen, and back</td></tr>
+      <tr data-tlonix-key="pin"><th scope="row"><kbd>Meta</kbd> <kbd>Alt</kbd> <kbd>O</kbd></th><td>keep the window on top and on every desktop; the same keys end it</td></tr>
+      <tr data-tlonix-key="desktopGo"><th scope="row"><kbd>Meta</kbd> <kbd>Ctrl</kbd> <kbd>1…4</kbd></th><td>go to desktop 1, 2, 3 or 4</td></tr>
+      <tr data-tlonix-key="desktopSend"><th scope="row"><kbd>Meta</kbd> <kbd>Alt</kbd> <kbd>1…4</kbd></th><td>send the window to that desktop, and stay here</td></tr>
       <tr><th scope="row"><kbd>Meta</kbd> <kbd>Alt</kbd> <kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd></th><td>go to the window in that direction</td></tr>
       <tr><th scope="row"><kbd>Meta</kbd> <kbd>Alt</kbd> <kbd>Shift</kbd> <kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd></th><td>tiles: swap places with that window</td></tr>
       <tr><th scope="row"><kbd>Meta</kbd> <kbd>Ctrl</kbd> <kbd>Alt</kbd> <kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd></th><td>tiles: make this window wider, narrower, taller or shorter</td></tr>
+    </tbody>
+  </table></div>
+  <p>You start with four desktops in one row. If you add one in Settings, or ask Virgil to, it gets the next number. Where the numbers need Shift, as on a French keyboard, hold Shift as well.</p>
+  <h3>Pictures and films of the screen</h3>
+  <div class="apps-wrap"><table class="keys">
+    <tbody>
+      <tr><th scope="row"><kbd>Print</kbd></th><td>take a picture: draw around a part, or choose; Extract Text copies the words in it</td></tr>
+      <tr><th scope="row"><kbd>Meta</kbd> <kbd>Shift</kbd> <kbd>Print</kbd></th><td>a picture of the part you draw around</td></tr>
+      <tr><th scope="row"><kbd>Meta</kbd> <kbd>Print</kbd></th><td>a picture of this window</td></tr>
+      <tr><th scope="row"><kbd>Meta</kbd> <kbd>R</kbd></th><td>film the part you draw around; the same keys stop</td></tr>
+      <tr><th scope="row"><kbd>Meta</kbd> <kbd>Ctrl</kbd> <kbd>R</kbd></th><td>film a window; the same keys stop</td></tr>
+      <tr><th scope="row"><kbd>Meta</kbd> <kbd>Alt</kbd> <kbd>R</kbd></th><td>film the whole screen; the same keys stop</td></tr>
     </tbody>
   </table></div>
   <h3>The desktop</h3>
@@ -183,7 +200,7 @@ home.packages = with pkgs; [
       <tr><th scope="row"><kbd>Ctrl</kbd> <kbd>G</kbd></th><td>lock zellij's keys, so a program inside gets them all</td></tr>
     </tbody>
   </table></div>
-  <p>Selecting text in the terminal copies it.</p>
+  <p>Selecting text in the terminal copies it. Selected with Shift held, it is copied by <kbd>Ctrl</kbd> <kbd>C</kbd>; with nothing selected that way, <kbd>Ctrl</kbd> <kbd>C</kbd> stops what is running, as always. <kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>V</kbd> pastes.</p>
 </section>
 
 <section id="update" data-index="Updating" aria-labelledby="update-title">

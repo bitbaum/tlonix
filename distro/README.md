@@ -394,6 +394,26 @@ The look, unless `tlonix.look.enable = false`:
   script inside KWin (`distro/pkgs/tiles`), with our keys instead of its own
   and without its icon installer, which writes into the home folder. A line
   of gold (`Edge.qml`) shows which window has the keyboard.
+- **Desktops and windows by key** (`distro/pkgs/keys/windows.js`, a script
+  inside KWin). Four desktops in one row from the start
+  (`tlonix.desktop.settings.kwinrc.Desktops.Number`; who has desktops already
+  keeps them). Meta+Ctrl+1 to 4 goes to one, Meta+Alt+1 to 4 sends the window
+  there; a fifth desktop gets the fifth key. KWin compares the character a key
+  gives, not its place: on a German keyboard the numbers are as they are, on a
+  French one, where they need Shift, so do these keys (as Plasma's own Meta+1
+  does). Meta+Alt+M is full screen. Meta+Alt+O keeps a window on top and on
+  every desktop, out of the tiles, until it is pressed again.
+- **A terminal over everything** (Meta+Ctrl+Return): kitty's quick access
+  terminal, with a zellij session of its own, `drop-down`; the key hides it
+  and what runs in it goes on. It stays on the screen it first came on. Only
+  with `tlonix.terminal = "kitty-zellij"`; other terminals leave the key free.
+- **Pictures that can be read** (`distro/pkgs/spectacle`): the button "Extract
+  Text" in Plasma's screenshot program reads English and the language of
+  `i18n.defaultLocale` (German, Spanish, French, Italian, Portuguese). NixOS
+  builds the program without a language; ours is a copy with the languages
+  put in, not a new build. For three minutes after a text was read the program
+  waits behind its notice, and in the next picture the first drawing of a part
+  does not take: draw it again (Spectacle 6.8.4, not ours).
 - **A plain desktop, should ours not start** (`tlonix-desktop-rescue.service`):
   when Tlonix's desktop falls three times in a minute, systemd stops trying,
   and the screen would stay black. Then Plasma's own shell starts under the
@@ -892,6 +912,7 @@ commands on the left are the ones to type on a machine that runs Tlonix; the
 | One yes allows one closed program and no other; every closed app Virgil offers names all it is made of; Bluetooth, git, the loader for foreign programs and the rule for boards are on, and a line of yours turns each off | `nix build .#checks.x86_64-linux.builders` | `builders` |
 | The terminal: history search, folders by a few letters and the prompt are there in a real interactive shell; a person's own settings win; plain means none of it | `tlonix shell status` | `shell` |
 | Tiles: two windows share the screen, swap places by keyboard, and are free again | `tlonix-tiles status` | `desktop` |
+| Four desktops; a window sent to the third is there; full screen and back; on top and on every desktop and back, in the tiles too; the terminal over everything comes, hides and still has its text; Ctrl+C copies or stops; the text in a picture is read | `tlonix-keys list` | `desktop` |
 | The keys have one definition, no duplicate, and no unintended Plasma clash; Meta+Return opens the terminal and Meta+K opens the sheet with Virgil stopped, and Ctrl+. does not start him | `tlonix-keys list` | `keys`, `desktop` |
 | Virgil changes a real sound output and the power mode and puts them back; a resolution nobody keeps goes back by itself after 15 seconds, one confirmed stays | `tlonix-guide try resolution 1024x768`, `tlonix-guide confirm` | `desktop` |
 | Virgil's addresses are this machine's, and a provider's only with your key | `nix build github:bitbaum/tlonix#checks.x86_64-linux.ledger && cat result` | `ledger` |
