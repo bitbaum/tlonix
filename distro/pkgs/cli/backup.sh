@@ -11,7 +11,9 @@
 #                              the environment; on the screen it is on a page of
 #                              its own that leaves nothing to scroll back to
 #   call a half one whole      a backup counts when restic has written its last
-#                              file; one that broke off is looked over next time
+#                              file; one that broke off is looked over next time;
+#                              what a failing drive gives back in part is put
+#                              aside and named, and the rest comes back
 PATH="$PATH:@backup_tools@" # (at the end: what the system has comes first)
 backup_words="@backup_words@"
 backup_conf="${XDG_CONFIG_HOME:-$HOME/.config}/tlonix/backup.json"
@@ -49,7 +51,9 @@ restore
   asks which of the two you want:
   --keep         the ones here stay
   --replace      the backup's; the ones here are kept in a folder of their own
-  A new computer needs only the drive and the phrase.
+  --other        from another backup than this computer's: asks for its phrase
+  A new computer needs only the drive and the phrase. The computer's description
+  comes back to a folder you name: tlonix backup restore /etc/nixos --to FOLDER
 
 Left out, because it can be made or fetched again: ~/.cache, the wastebasket,
 node_modules, .direnv, folders that programs mark as a cache (Rust's target is
@@ -135,13 +139,15 @@ backup_leave() {
 # What each command that touches the drive begins with.
 work=""
 backup_begin() {
-  work=$(mktemp -d)
+  # (In memory where it can be: a full disk is a reason to back up.)
+  work=$(mktemp -d -p "$([ -w "${XDG_RUNTIME_DIR:-/nonexistent}" ] && echo "$XDG_RUNTIME_DIR" || echo "${TMPDIR:-/tmp}")")
   trap backup_leave EXIT
   trap 'exit 130' INT
   trap 'exit 143' TERM HUP
 }
 
 # ── the phrase ──
+unset phrase # (one that came from outside would go on to every program)
 phrase=""
 backup_new_phrase() { shuf -r -n 8 --random-source=/dev/urandom "$backup_words" | paste -sd' '; }
 
@@ -208,6 +214,13 @@ backup_why() { # its exit code
   elif grep -qi 'read-only file system' "$work/err"; then echo readonly
   else echo other; fi
 }
+# The same for a look over the drive, where what has no other name is damage.
+backup_why_check() {
+  local why
+  why=$(backup_why "$1")
+  [ "$why" != other ] || why=damaged
+  echo "$why"
+}
 backup_in_words() {
   local label
   label=$(backup_get label)
@@ -217,7 +230,7 @@ backup_in_words() {
     phrase) echo "the phrase does not open it" ;;
     keyring) echo "the phrase could not be read from your keyring" ;;
     gone) echo "the backup is not on the drive \"$label\" any more" ;;
-    busy) echo "another one is at work on that drive" ;;
+    busy) echo "something was at work on that drive less than half an hour ago" ;;
     readonly) echo "the drive can only be read, not written" ;;
     stopped) echo "it was stopped" ;;
     damaged) echo "something on the drive is damaged" ;;
@@ -273,7 +286,7 @@ backup_paths() {
 # ── back up ──
 # "43% of 28.1 GB, about 6 minutes left", in one line that is written over.
 backup_progress() {
-  if [ ! -t 1 ]; then cat >"$1"; return 0; fi
+  if [ ! -t 1 ]; then grep -F '"message_type":"summary"' >"$1" || true; return 0; fi
   jq --unbuffered -rR --arg keep "$1" 'fromjson? | if .message_type == "status" then
       "\(.percent_done * 100 | floor)% of \((.total_bytes // 0) | if . >= 1e9 then "\(. / 1e8 | round / 10) GB" else "\(. / 1e6 | ceil) MB" end)" +
       (if (.seconds_remaining // 0) > 90 then ", about \(.seconds_remaining / 60 | round) minutes left" else "" end)
@@ -287,7 +300,7 @@ backup_progress() {
 # One whole backup, on an open drive. Nothing is said of it here: the state
 # file has how it went. 0: done.
 backup_run() {
-  local before end=0 why at unread="" gone n p
+  local before end=0 why at p
   local -a out=() paths=() part=()
   mapfile -t out < <(backup_leave_out)
   mapfile -t paths < <(backup_paths)
@@ -298,16 +311,17 @@ backup_run() {
   backup_went running "$at"
   # (Only locks of a run that is no more.)
   bk unlock >/dev/null 2>"$work/err" || end=$?
-  # The one before broke off: is what is there whole? restic never counts half
-  # a backup, but a drive that was pulled out can have lost what it was told.
-  if [ "$end" = 0 ] && [[ "$before" =~ ^(running|drive|damaged)$ ]]; then
+  # The one before broke off, or the making of room after it: is what is there
+  # whole? restic never counts half a backup, but a drive that was pulled out
+  # can have lost what it was told.
+  if [ "$end" = 0 ] && { [[ "$before" =~ ^(running|drive|damaged)$ ]] || [ "$(backup_was tidying)" = true ]; }; then
     [ ! -t 1 ] || echo "The last one broke off. Looking over what is on the drive first."
-    if ! bk check >"$work/out" 2>"$work/err"; then
-      why=$(backup_why 1)
-      [ "$why" != other ] || why=damaged
-      backup_went "$why"
+    bk check >"$work/out" 2>"$work/err" || end=$?
+    if [ "$end" != 0 ]; then
+      backup_went "$(backup_why_check "$end")"
       return 1
     fi
+    backup_note 'del(.tidying)'
   fi
   if [ "$end" = 0 ]; then
     bk backup --json --host "$(backup_get me)" --tag "home=$HOME" "${out[@]}" -- "${paths[@]}" 2>"$work/err" |
@@ -316,11 +330,17 @@ backup_run() {
   fi
   # 3: it is written, and some files could not be read. Those that are gone by
   # now were deleted meanwhile, which is no news.
+  : >"$work/list"
   if [ "$end" = 3 ]; then
     while IFS= read -r p; do
-      if [ -e "$p" ] || [ -L "$p" ]; then unread+="$p"$'\n'; fi
-    done < <(jq -Rr 'fromjson? | select(.message_type == "error") | .item // empty' "$work/err")
+      if [ -e "$p" ] || [ -L "$p" ]; then printf '%s\n' "$p"; fi
+    done < <(jq -Rr 'fromjson? | select(.message_type == "error") | .item // empty' "$work/err" | sort -u) >"$work/list"
     end=0
+  fi
+  # Written, but where? A folder that stays when its drive has gone takes it too.
+  if [ "$end" = 0 ] && { [ "$(backup_mount_of "$(backup_get drive)")" != "$place" ] || [ ! -r "$repo/config" ]; }; then
+    backup_went drive
+    return 1
   fi
   if [ "$end" != 0 ]; then
     why=$(backup_why "$end")
@@ -330,25 +350,33 @@ backup_run() {
   # shellcheck disable=SC2016
   backup_note '.result = "ok" | .good = $at | .since = null | .said = null | .unread = ($unread | split("\n") | map(select(. != "")))
       | .files = ($sum.total_files_processed // 0) | .bytes = ($sum.total_bytes_processed // 0) | .added = ($sum.data_added_packed // 0)' \
-    --arg at "$at" --arg unread "$unread" --argjson sum "$(jq -cR 'fromjson? | select(.message_type == "summary")' "$work/out" | tail -1 | grep . || echo '{}')"
+    --arg at "$at" --rawfile unread "$work/list" --argjson sum "$(jq -cR 'fromjson? | select(.message_type == "summary")' "$work/out" | tail -1 | grep . || echo '{}')"
 }
 
 # Older ones make room, once a week; and a part of what is there is read back,
 # so that a drive that forgets is found out while the files are still here.
 backup_tidy() {
-  local now last
+  local now last end=0 why
   now=$(date +%s)
   last=$(backup_was tidied)
   if [ "${1:-}" != now ] && [ $((now - ${last:-0})) -lt 604800 ]; then return 0; fi
+  # (Noted before: a drive pulled out in the middle of it is looked over next
+  # time, though the backup itself went well.)
+  backup_note '.tidying = true'
   # (--max-repack-size 0 on a full drive: only what needs no room to go.)
   if ! bk forget --quiet --host "$(backup_get me)" --group-by host --keep-daily 14 --keep-weekly 8 --keep-monthly 24 --keep-yearly 50 \
     --prune ${1:+--max-repack-size 0} >/dev/null 2>"$work/err"; then return 0; fi
-  if [ -z "${1:-}" ] && ! bk check --read-data-subset=1G >/dev/null 2>"$work/err"; then
-    [ "$(backup_why 1)" = other ] || return 0
-    backup_went damaged
-    return 1
+  if [ -z "${1:-}" ]; then
+    bk check --read-data-subset=1G >/dev/null 2>"$work/err" || end=$?
+    if [ "$end" != 0 ]; then
+      why=$(backup_why_check "$end")
+      [ "$why" = damaged ] || return 0
+      backup_went damaged
+      return 1
+    fi
+    backup_note ".tidied = $now"
   fi
-  [ -n "${1:-}" ] || backup_note ".tidied = $now"
+  backup_note 'del(.tidying)'
 }
 
 backup_all() {
@@ -392,6 +420,7 @@ backup_advice() {
     full) echo "Older backups have made what room they can. Earlier ones are whole. Free $([ -n "$place" ] && echo "some of \"$place\"" || echo some room) or use a larger drive (tlonix backup setup)." ;;
     damaged) echo "The files on this computer are not touched by it. The drive may be failing: start on another one (tlonix backup setup)." ;;
     readonly) echo "A drive that was pulled out unejected can come back like this: eject it, and plug it in again." ;;
+    busy) echo "If it was pulled out of another computer in the middle, it is free again after that half hour." ;;
     *) echo "Earlier backups are whole." ;;
   esac
 }
@@ -458,9 +487,9 @@ backup_by_itself() {
     elif [ $? = 75 ]; then return 0; fi
     result=$(backup_was result)
   fi
-  echo "not backed up: $(backup_in_words "$result")"
+  echo "$([ "$result" = damaged ] || echo "not backed up: ")$(backup_in_words "$result")"
   [ "$result" != stopped ] || return 0
-  once "backup $result $(date +%F)" "Your files were not backed up" "$(backup_in_words "$result" | sed 's/^./\u&/'). $(backup_advice "$result")" || true
+  once "backup $result $(date +%F)" "$([ "$result" = damaged ] && echo "Your backup needs a look" || echo "Your files were not backed up")" "$(backup_in_words "$result" | sed 's/^./\u&/'). $(backup_advice "$result")" || true
 }
 
 # ── set up ──
@@ -683,7 +712,7 @@ backup_snaps() {
         | if .[-6:-5] == "-" then $t + $o else $t - $o end end;
     sort_by(.time | moment) | reverse[]
     | {id, time, me: .hostname, home: ((.tags // [])[] | select(startswith("home=")) | .[5:]),
-       files: (.summary.total_files_processed // 0), bytes: (.summary.total_bytes_processed // 0)}' <<<"$snaps")
+       paths, files: (.summary.total_files_processed // 0), bytes: (.summary.total_bytes_processed // 0)}' <<<"$snaps")
   [ -n "$snaps" ] || die "nothing has been backed up to this drive yet"
 }
 
@@ -712,24 +741,37 @@ backup_pick() { # what --from said
   [ -n "$snap" ] || die "there is no backup from then (tlonix backup list)"
 }
 
-# FILE as the person means it: $rel is its place in the home folder.
-rel=""
+# FILE as the person means it: $rel is its place in the home folder, or, with
+# $system=yes, in the whole computer (its description is in the backup too).
+rel="" system=no
 backup_inside() {
-  local p
+  local p other
   p=$(realpath -ms -- "$1")
   case "$p" in
     "$HOME") die "for the whole home folder: tlonix backup restore --all" ;;
     "$HOME"/*) rel=${p#"$HOME"/} ;;
-    *) die "$p is not in your home folder" ;;
+    *)
+      while IFS= read -r other; do
+        case "$p" in "$other" | "$other"/*) rel=${p#/} system=yes; return 0 ;; esac
+      done < <(backup_not_home <<<"$snaps")
+      die "$p is not in your home folder"
+      ;;
   esac
 }
+
+# What backups have besides the home folder: the computer's description.
+backup_not_home() { jq -r '.home as $home | .paths[] | select(. != $home)' | sort -u; }
+# The folder $rel is in, in a backup whose home folder is $1.
+backup_root() { if [ "$system" = yes ]; then echo ""; else printf '%s' "$1"; fi; }
 
 # Every backup that has $rel, newest first: {id, time, type, size, mtime}.
 backup_versions() {
   local home all='[]' found
   while IFS= read -r home; do
+    home=$(backup_root "$home")
     found=$(bk find --json --no-lock "$(plain_glob "$home/$rel")" 2>"$work/err") || die "the backup could not be read: $(backup_said)"
     all=$(jq -cs --arg p "$home/$rel" '.[0] + [.[1][] | .snapshot as $s | .matches[] | select(.path == $p) | {id: $s, type, size: (.size // 0), mtime}]' <<<"$all $found")
+    [ "$system" = no ] || break
   done < <(jq -r .home <<<"$snaps" | sort -u)
   jq -cs --argjson v "$all" '.[] | . as $s | $v[] | select(.id == $s.id) | . + {time: $s.time, me: $s.me, home: $s.home}' <<<"$snaps"
 }
@@ -775,10 +817,17 @@ backup_list() {
 # What came over before is read again (--overwrite always), and not believed by
 # its size and date: a restic that lost its drive leaves files with the right
 # size and the right date, and holes in them.
+#
+# What a failing drive gives back in part goes into a folder that says so, and
+# the rest comes: with the computer gone, that rest is all there is. $bad: how
+# many, $half: that folder.
+bad=0 half=""
 backup_fetch() { # into, id:folder, more of restic's arguments
-  local into=$1 what=$2 end=0
+  local into=$1 what=$2 end=0 p to
   shift 2
   local -a part=()
+  local -A seen=()
+  bad=0
   (umask 077 && mkdir -p -- "$into") || die "$into could not be made"
   bk restore "$what" --target "$into" --overwrite always --no-lock --json "$@" 2>"$work/err" | backup_progress "$work/out" || part=("${PIPESTATUS[@]}")
   end=${part[0]:-0}
@@ -786,14 +835,49 @@ backup_fetch() { # into, id:folder, more of restic's arguments
   if [ ! -r "$repo/config" ]; then
     die "the drive went away in the middle. Nothing in your home folder has changed. Plug it in again; the same command goes on from there. (What came over is in $into)"
   fi
-  die "not everything could be brought back, and nothing in your home folder has changed: $(backup_said). (What came over is in $into)"
+  # (Where there is no room, the drive is not to blame; and without its last
+  # line restic did not get to the end.)
+  if grep -qi 'no space left' "$work/err"; then die "this disk is full. Nothing in your home folder has changed. (What came over is in $into)"; fi
+  half=$(backup_beside "$([ "$into" = "${into%/.tlonix-restore-*}" ] && echo "$into" || echo "${into%/*}")/Not whole" "$(date '+%Y-%m-%d %H.%M')")
+  if grep -q '"message_type":"summary"' "$work/out"; then
+    while IFS= read -r -d '' p; do
+      p=${p#/}
+      [ -n "$p" ] && [ -z "${seen[$p]:-}" ] || continue
+      seen[$p]=1 bad=$((bad + 1))
+      [ "$bad" != 1 ] || echo "The drive did not give these back whole:"
+      [ "$bad" -gt 20 ] || printf '  %s\n' "$p"
+      if [ -f "$into/$p" ] && [ ! -L "$into/$p" ]; then
+        to="$half/$p"
+        { mkdir -p -- "$(dirname -- "$to")" && backup_move "$into/$p" "$to"; } || die "$into/$p is not whole, and could not be put aside. Nothing in your home folder has changed"
+      fi
+    done < <(jq -R --raw-output0 'fromjson? | select(.message_type == "error") | .item // empty' "$work/err")
+  fi
+  [ "$bad" != 0 ] || die "not everything could be brought back, and nothing in your home folder has changed: $(backup_said). (What came over is in $into)"
+  [ "$bad" -le 20 ] || echo "  and $((bad - 20)) more"
+  [ ! -d "$half" ] || echo "What there was of them is in $half"
+  echo "An earlier backup may still have them whole (tlonix backup list FILE)."
+}
+
+# Moves what is there to a place that is free. (A folder that a program made
+# read-only cannot be moved, nor anything in it, before it is opened.)
+backup_move() {
+  local from=$1 to=$2 dir dirmode="" mode="" end=0
+  dir=$(dirname -- "$from")
+  if [ ! -w "$dir" ]; then dirmode=$(stat -c %a -- "$dir") && chmod u+w -- "$dir" || return 1; fi
+  if [ -d "$from" ] && [ ! -L "$from" ] && [ ! -w "$from" ]; then mode=$(stat -c %a -- "$from") && chmod u+w -- "$from" || return 1; fi
+  # (-n: should something have taken the name meanwhile, that stays.)
+  mv -nT -- "$from" "$to" || end=1
+  if [ -e "$from" ] || [ -L "$from" ]; then end=1 to=$from; fi
+  [ -z "$mode" ] || chmod "$mode" -- "$to"
+  [ -z "$dirmode" ] || chmod "$dirmode" -- "$dir"
+  return "$end"
 }
 
 # Our own folder of things made ready, and no other, is taken away. (Folders a
 # program made read-only are opened first; files are left as they are, since
 # they are the same files as the ones now in place.)
 backup_clear() {
-  case "$1" in "$HOME"/.tlonix-restore-?*) ;; *) return 0 ;; esac
+  case "${1##*/}" in .tlonix-restore-?*) ;; *) return 0 ;; esac
   find "$1" -type d ! -perm -u=rwx -exec chmod u+rwx {} \; 2>/dev/null || true
   rm -rf -- "$1"
 }
@@ -809,8 +893,9 @@ backup_beside() {
 }
 
 backup_restore_one() { # FILE from to
-  local file=$1 from=$2 to=$3 versions one stage dest when at name
+  local file=$1 from=$2 to=$3 versions one stage dest when at name home dir
   backup_inside "$file"
+  [ "$system" = no ] || [ -n "$to" ] || die "that belongs to the system. Say where to put it: --to FOLDER"
   versions=$(backup_versions)
   [ -n "$versions" ] || die "no backup has $file"
   if [ -n "$from" ]; then
@@ -825,24 +910,26 @@ backup_restore_one() { # FILE from to
   name=$(basename -- "$rel")
   if [ -n "$to" ]; then
     mkdir -p -- "$to" || die "$to could not be made"
-    dest="$(realpath -- "$to")/$name"
+    to=$(realpath -- "$to")
+    dest="$to/$name"
   else
     dest="$HOME/$rel"
   fi
   if [ -e "$dest" ] || [ -L "$dest" ]; then dest=$(backup_beside "$dest" "$when"); fi
-  stage="$HOME/.tlonix-restore-$(jq -r '.id[:8]' <<<"$one")-$(printf '%s' "$rel" | sha256sum | cut -c1-8)"
-  local home dir
-  home=$(jq -r .home <<<"$one")
-  dir=$(dirname -- "$rel")
-  [ "$dir" = . ] && dir=$home || dir="$home/$dir"
+  # (On the disk it is for, so that the last step is a change of name.)
+  stage="${to:-$HOME}/.tlonix-restore-$(jq -r '.id[:8]' <<<"$one")-$(printf '%s' "$rel" | sha256sum | cut -c1-8)"
+  home=$(backup_root "$(jq -r .home <<<"$one")")
+  dir=$(dirname -- "$home/$rel")
   backup_fetch "$stage" "$(jq -r .id <<<"$one"):$dir" --include "/$(plain_glob "$name")"
-  [ -e "$stage/$name" ] || [ -L "$stage/$name" ] || die "it did not come over. Nothing has changed"
+  if [ ! -e "$stage/$name" ] && [ ! -L "$stage/$name" ]; then
+    backup_clear "$stage"
+    die "it did not come over. Nothing has changed"
+  fi
   mkdir -p -- "$(dirname -- "$dest")" || die "$(dirname -- "$dest") could not be made. It is in $stage"
-  # (-n: should something have taken the name meanwhile, that stays.)
-  mv -nT -- "$stage/$name" "$dest" || die "it could not be put in place. It is in $stage"
-  [ ! -e "$stage/$name" ] || die "something is at $dest by now. It is in $stage"
+  backup_move "$stage/$name" "$dest" || die "it could not be put in place. It is in $stage"
   backup_clear "$stage"
   echo "Back, as it was on $(backup_moment "$at"): $dest"
+  [ "$bad" = 0 ]
 }
 
 # From $1 into $2: what is missing there is put in place, all of it or, where
@@ -855,7 +942,7 @@ backup_merge() {
 
 backup_restore_all() { # from to which yes
   local from=$1 to=$2 which=$3 yes=$4 home id at bytes free stage rel p n=0 aside left=0
-  local -a differ=()
+  local -a differ=() both=()
   if [ -z "$from" ] && [ -z "$(jq -c --arg me "$(backup_get me)" 'select(.me == $me)' <<<"$snaps")" ] && [ "$(jq -r .me <<<"$snaps" | sort -u | wc -l)" -gt 1 ]; then
     echo "More than one computer is in this backup. The newest of each:"
     jq -rs 'group_by(.me)[] | .[0] | "  \(.id[:8])  \(.time[:16] | sub("T"; " "))  \(.me)"' <<<"$snaps"
@@ -881,7 +968,8 @@ backup_restore_all() { # from to which yes
   echo "The backup from $(backup_moment "$at"): $(count_of "$(jq -r .files <<<"$snap")" file), $(bignum "$bytes")."
   if [ -n "$to" ]; then
     backup_fetch "$stage" "$id:$home"
-    echo "It is all in $stage"
+    if [ "$bad" = 0 ]; then echo "It is all in $stage"; else echo "The rest is in $stage"; fi
+    [ "$bad" = 0 ] || return 1
     return 0
   fi
   echo "It is brought to this disk first; your home folder changes only at the end."
@@ -897,7 +985,7 @@ backup_restore_all() { # from to which yes
       if [ -L "$p" ] && [ "$(readlink -- "$p")" = "$(readlink -- "$stage/$rel")" ]; then continue; fi
     elif [ -d "$stage/$rel" ]; then
       # A folder in both is no quarrel; its files come by themselves.
-      if [ -d "$p" ] && [ ! -L "$p" ]; then continue; fi
+      if [ -d "$p" ] && [ ! -L "$p" ]; then both+=("$rel"); continue; fi
     elif [ -f "$p" ] && [ ! -L "$p" ] && [ -f "$stage/$rel" ] && cmp -s -- "$p" "$stage/$rel"; then continue; fi
     differ+=("$rel")
   done < <(find "$stage" -mindepth 1 -printf '%P\0')
@@ -924,7 +1012,7 @@ backup_restore_all() { # from to which yes
       for rel in "${differ[@]}"; do
         # (Under a folder that went aside whole, it is there already.)
         [ -e "$HOME/$rel" ] || [ -L "$HOME/$rel" ] || continue
-        if ! { mkdir -p -- "$aside/$(dirname -- "$rel")" && mv -nT -- "$HOME/$rel" "$aside/$rel"; }; then
+        if ! { mkdir -p -- "$aside/$(dirname -- "$rel")" && backup_move "$HOME/$rel" "$aside/$rel"; }; then
           die "$HOME/$rel could not be put aside. What was moved is in $aside, the backup's files in $stage"
         fi
       done
@@ -936,11 +1024,24 @@ backup_restore_all() { # from to which yes
         if [ -d "$stage/$rel" ] && [ ! -L "$stage/$rel" ]; then :
         elif [ -d "$HOME/$rel" ] && [ ! -L "$HOME/$rel" ]; then :
         else continue; fi
-        mv -nT -- "$stage/$rel" "$(backup_beside "$HOME/$rel" "$(date -d "$at" '+%Y-%m-%d %H.%M')")" || die "$rel could not be put in place. It is in $stage"
+        backup_move "$stage/$rel" "$(backup_beside "$HOME/$rel" "$(date -d "$at" '+%Y-%m-%d %H.%M')")" || die "$rel could not be put in place. It is in $stage"
       done
     fi
   fi
+  # Who may look into a folder that is here already stays as it is here.
   chmod --reference="$HOME" -- "$stage"
+  if [ "$which" != replace ]; then
+    for rel in "${both[@]}"; do
+      # (One that was moved beside, with the folder it is in, is not there.)
+      [ ! -d "$stage/$rel" ] || chmod --reference="$HOME/$rel" -- "$stage/$rel"
+    done
+  fi
+  # From here on its files are the ones in the home folder too. Under another
+  # name, so that the same command, given again, does not bring the backup into
+  # them.
+  p="$stage-$(date +%s)"
+  mv -T -- "$stage" "$p" || die "$stage could not be renamed. Nothing in your home folder has changed"
+  stage=$p
   if ! backup_merge "$stage" "$HOME" 2>"$work/err"; then
     die "not everything could be put in place: $(tail -1 "$work/err"). Nothing was written over; all of the backup is in $stage"
   fi
@@ -959,8 +1060,12 @@ backup_restore_all() { # from to which yes
       echo "$(count_of "${#differ[@]}" file) that differed stayed as they are here. (The backup's: --replace, or --to FOLDER.)"
     fi
   fi
+  while IFS= read -r p; do
+    echo "The description of that computer is in the backup too: tlonix backup restore $(printf '%q' "$p") --to FOLDER"
+  done < <(backup_not_home <<<"$snap")
   echo "Restart now, before you change a setting: programs that are open write their old settings back."
   if [ ! -r "$backup_conf" ]; then echo "To go on backing up to this drive: tlonix backup setup"; fi
+  [ "$bad" = 0 ]
 }
 
 # The drive and the phrase, on a computer that knows neither.
@@ -985,7 +1090,7 @@ backup_reach_new() {
 }
 
 backup_restore() {
-  local file="" all=no from="" to="" which="" yes=no
+  local file="" all=no from="" to="" which="" yes=no other=no
   while [ $# -gt 0 ]; do
     case "$1" in
       --all) all=yes ;;
@@ -996,6 +1101,7 @@ backup_restore() {
         ;;
       --keep) which=keep ;;
       --replace) which=replace ;;
+      --other) other=yes ;;
       -y | --yes) yes=yes ;;
       --) shift; [ $# -le 1 ] || die "one file or folder at a time"; file=${1:-}; break ;;
       -*) die "restore: unknown option '$1' (see: tlonix backup --help)" ;;
@@ -1005,7 +1111,7 @@ backup_restore() {
   done
   if [ "$all" = yes ]; then [ -z "$file" ] || die "either a file, or --all"; else [ -n "$file" ] || die "which file or folder? For everything: tlonix backup restore --all"; fi
   backup_begin
-  if [ -r "$backup_conf" ]; then backup_reach; else backup_reach_new; fi
+  if [ -r "$backup_conf" ] && [ "$other" = no ]; then backup_reach; else backup_reach_new; fi
   backup_snaps
   if [ "$all" = yes ]; then backup_restore_all "$from" "$to" "$which" "$yes"; else backup_restore_one "$file" "$from" "$to"; fi
 }
@@ -1056,17 +1162,19 @@ backup_status() {
 }
 
 backup_check() {
+  local end=0 why
   backup_begin
   backup_reach
   echo "Reading everything on the drive back. That takes as long as the drive is slow."
-  if bk check --read-data --quiet >"$work/out" 2>"$work/err"; then
+  bk check --read-data --quiet >"$work/out" 2>"$work/err" || end=$?
+  if [ "$end" = 0 ]; then
     backup_note 'if .result == "damaged" then .result = "ok" else . end'
     echo "All of it is there and whole."
     return 0
   fi
-  if [ ! -r "$repo/config" ]; then die "$(backup_in_words drive)"; fi
-  backup_went damaged
-  die "$(backup_in_words damaged). $(backup_advice damaged)"
+  why=$(backup_why_check "$end")
+  [ "$why" != damaged ] || backup_went damaged
+  die "$(backup_in_words "$why"). $(backup_advice "$why")"
 }
 
 backup_phrase() {

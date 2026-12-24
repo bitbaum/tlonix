@@ -151,6 +151,7 @@ if [ "$3" = backup ]; then
     exit 3
   fi
   if [ -e {W}/flags/slow ]; then exec {RESTIC} --limit-upload 3000 "$@"; fi
+  if [ -e {W}/flags/elsewhere ]; then {RESTIC} "$@"; rm {DISKS}/AAAA-1111; exit 0; fi
 fi
 if [ "$3" = restore ] && [ -e {W}/flags/slow ]; then exec {RESTIC} --limit-download 3000 "$@"; fi
 exec {RESTIC} "$@"
@@ -323,6 +324,8 @@ for name, text in files.items():
 (h / "link").symlink_to("letter.txt")
 (h / "empty").mkdir()
 os.link(h / "letter.txt", h / "the same letter.txt")
+(h / "twin").write_text("twins\n")
+os.link(h / "twin", h / "other twin")
 (h / "read-only").mkdir()
 (h / "read-only/module.go").write_text("package x\n")
 (h / "read-only").chmod(0o555)
@@ -380,6 +383,12 @@ check("a file that may not be read is named", str(h / "secret") in out, out)
 check("status names it too", "secret" in one.run("status")[1] and json.loads(one.run("status", "--json")[1])["notRead"] == [str(h / "secret")])
 (h / "secret").chmod(0o600)
 (h / "secret").unlink()
+(h / "locked").mkdir()
+for i in range(1200):
+    (h / "locked" / f"{i:0100}").touch(mode=0)
+code, out = one.run()
+check("very many that may not be read: named, and it is a backup all the same", code == 0 and "and 1190 more" in out, out)
+shutil.rmtree(h / "locked")
 
 code, out = one.run("restore", "odd/a [1] $HOME *.txt")
 check("a deleted file comes back, from the newest that has it", code == 0 and (h / "odd/a [1] $HOME *.txt").read_text() == "odd\n", out)
@@ -401,7 +410,17 @@ code, out = one.run("restore", "/etc/passwd")
 check("only out of the home folder", code == 1 and "not in your home folder" in out, out)
 code, out = one.run("restore", "letter.txt", "--from", "2001-01-01")
 check("a day before all of them", code == 1 and "no backup from then" in out, out)
-check("nothing is left lying about", not list(h.glob(".tlonix-restore-*")), list(h.iterdir()))
+code, out = one.run("restore", "read-only")
+again = next(iter(h.glob("read-only (*")), h / "none")
+check("a folder that was made read-only comes back, and as it was", code == 0 and (again / "module.go").exists() and stat.S_IMODE(again.stat().st_mode) == 0o555, out)
+if again.exists():
+    again.chmod(0o755)
+    shutil.rmtree(again)
+code, out = one.run("restore", str(one.flake))
+check("the computer's description: it asks where to", code == 1 and "--to FOLDER" in out, out)
+code, out = one.run("restore", str(one.flake), "--to", str(W / "one/description"))
+check("and puts it there", code == 0 and (W / "one/description/nixos/flake.nix").read_text() == "{ } # one", out)
+check("nothing is left lying about", not list((W / "one").glob("*/.tlonix-restore-*")) and not list(h.glob(".tlonix-restore-*")), list(h.iterdir()))
 for f in [*h.glob("letter (*"), *(h / "odd").glob("-n (*")]:
     f.unlink()
 
@@ -451,6 +470,35 @@ said = calls()
 check("the next one looks it over, and goes through", code == 0 and re.search(r"restic .* check\n(.*\n)*restic .* backup ", said) is not None, out + said)
 code, out = one.run("check")
 check("everything on the drive reads back", code == 0 and "whole" in out, out)
+
+# ── a drive that is gone, and its folder stays ──────────────────────────────
+flag("elsewhere")
+code, out = one.run()
+flag("elsewhere", False)
+check("restic was content, but the drive had gone: not called a backup", code == 1 and "the drive went away" in out, out)
+(DISKS / STICK).write_text("")
+
+# ── something else is at work on it: that is no damage ──────────────────────
+repo = next(on_drive(STICK).glob("*/*/config")).parent
+(W / "busy").write_bytes(os.urandom(30_000_000))
+other = subprocess.Popen([RESTIC, "-r", str(repo), "--password-file", "/dev/stdin", "--limit-upload", "1500", "-q", "--host", "somebody", "backup", str(W / "busy")], stdin=subprocess.PIPE, stderr=subprocess.DEVNULL, env=one.env)
+other.stdin.write(phrase.encode())
+other.stdin.close()
+for _ in range(100):
+    if list((repo / "locks").iterdir()):
+        break
+    time.sleep(0.1)
+code, out = one.run()
+code2, out2 = one.run("check")
+result = json.loads(one.state.read_text())["result"]
+other.send_signal(signal.SIGINT)
+other.wait()
+check("another one at work: said, and not called damage", code == 1 and code2 == 1 and "at work" in out and "at work" in out2 and result == "busy", out + out2)
+one.state.write_text(json.dumps(json.loads(one.state.read_text()) | {"result": "ok", "tidying": True}))
+calls()
+code, out = one.run()
+said = calls()
+check("making room broke off: looked over the next time, once", code == 0 and " check\n" in said and "tidying" not in one.state.read_text(), out + said)
 
 # ── a full drive ────────────────────────────────────────────────────────────
 flag("full")
@@ -522,7 +570,10 @@ code, out = two.run("restore", "--all", "--yes", say=phrase + "\n")
 got = tree(two.home, leave=[".cache", ".local/state/tlonix"])
 differ = {k for k in want.keys() | got.keys() if want.get(k) != got.get(k)} - {"odd", ".local/share/Steam/steamapps", ".local/state", ".config/tlonix", "code/app/target"}
 check("with the drive and the phrase: the home folder is back, every file, right and date", code == 0 and not differ and len(got) > 20, out + "\ndiffers: " + str(sorted(differ)[:20]))
-check("two names of one file are one file", os.path.samefile(two.home / "letter.txt", two.home / "letter.txt") and (two.home / "the same letter.txt").read_text().startswith("dear"))
+check("two names of one file are one file", os.path.samefile(two.home / "twin", two.home / "other twin"))
+check("the old computer's description is spoken of", f"tlonix backup restore {one.flake} --to FOLDER" in out, out)
+code, out = two.run("restore", str(one.flake), "--to", str(W / "two/description"), say=phrase + "\n")
+check("and can be had", code == 0 and (W / "two/description/nixos/flake.nix").exists(), out)
 check("nothing is left lying about there", not list(two.home.glob(".tlonix-restore-*")))
 check("the new computer does not take itself for the old one", not two.conf.exists())
 code, out = two.run("restore", "--all", "--to", str(W / "two/apart"), "--yes", say=phrase + "\n")
@@ -535,6 +586,7 @@ three = Computer("three", "carol")
 outside = W / "three/outside"
 outside.mkdir()
 (outside / "theirs").write_text("outside\n")
+(outside / "local/share").mkdir(parents=True)
 
 
 def settle(computer):
@@ -546,6 +598,8 @@ def settle(computer):
     (c / "film").mkdir()
     (c / "film/new.txt").write_text("new\n")
     (c / "own.txt").write_text("own\n")
+    (c / "Bilder").mkdir(mode=0o700)
+    (c / ".local").symlink_to(outside / "local")
 
 
 settle(three)
@@ -553,7 +607,8 @@ mine = tree(three.home)
 code, out = three.run("restore", "--all", "--yes", say=phrase + "\n")
 now = tree(three.home)
 check("what is here stays, unless it is said otherwise", code == 0 and all(now.get(k) == v for k, v in mine.items() if v[0] != "folder") and "stayed" in out, out)
-check("through a link nothing is written", (outside / "theirs").read_text() == "outside\n")
+check("nor does a folder open to others", stat.S_IMODE((three.home / "Bilder").stat().st_mode) == 0o700 and (three.home / "Bilder/Ein schöner Tag.txt").exists())
+check("through a link nothing is written", (outside / "theirs").read_text() == "outside\n" and not list((outside / "local/share").iterdir()))
 check("what was missing came", (three.home / "photo.raw").stat().st_size == 3_000_000)
 check("a folder where there is a file stands beside it", any(f.name.startswith("code (") and (f / "app/main.rs").exists() for f in three.home.iterdir()), list(three.home.iterdir()))
 
@@ -566,6 +621,34 @@ check("the backup's, when that is chosen", code == 0 and "mine=yes" in (four.hom
 check("and what was here is kept", len(aside) == 1 and "mine=no" in (aside[0] / ".config/kdeglobals").read_text() and (aside[0] / "code").is_file() and (aside[0] / "film/new.txt").exists() and (aside[0] / "letter.txt").is_symlink(), out)
 check("what the backup does not have is not touched", (four.home / "own.txt").read_text() == "own\n" and (outside / "theirs").read_text() == "outside\n")
 check("the phrase that was typed is gone from the terminal", phrase not in PAGE.sub("", out), out)
+
+# ── it could not all be put in place, and is tried again later ──────────────
+seven = Computer("seven", "gina")
+(seven.home / "odd").mkdir(mode=0o555)
+code, out = seven.run("restore", "--all", "--yes", say=phrase + "\n")
+check("a folder that takes nothing: said, and where all of it is", code == 1 and ".tlonix-restore-" in out, out)
+with (seven.home / "photo.raw").open("r+b") as f:
+    f.write(b"worked on since")
+(seven.home / "twin").chmod(0o600)
+(seven.home / "odd").chmod(0o755)
+code, out = seven.run("restore", "--all", "--yes", say=phrase + "\n")
+check("the same command again: what was worked on since stays", code == 0 and (seven.home / "photo.raw").read_bytes().startswith(b"worked on since") and stat.S_IMODE((seven.home / "twin").stat().st_mode) == 0o600 and (seven.home / "odd/-n").exists(), out)
+
+# ── the drive is failing, and the computer is gone ──────────────────────────
+# Pieces of the film cannot be read back. The rest must come all the same.
+packs = {f: f.read_bytes() for f in kept.glob("*/data/*/*") if f.stat().st_size > 10_000_000}
+eight = Computer("eight", "hana")
+for f, whole in packs.items():
+    f.chmod(0o600)
+    f.write_bytes(whole[:5_000_000] + bytes(1000) + whole[5_001_000:])
+code, out = eight.run("restore", "--all", "--yes", say=phrase + "\n")
+half = list(eight.home.glob("Not whole (*"))
+check("a drive that fails: all the rest comes back, and it does not say that all is well", code == 1 and "did not give these back whole:\n  film" in out and (eight.home / "photo.raw").read_bytes() == (h / "photo.raw").read_bytes() and (eight.home / "code/app/main.rs").exists(), out)
+check("what is not whole does not stand in its place", not (eight.home / "film").exists() and len(half) == 1 and (half[0] / "film").exists(), out)
+code, out = eight.run("restore", "film", say=phrase + "\n")
+check("the same for one file", code == 1 and "did not come over" in out and not (eight.home / "film").exists(), out)
+for f, whole in packs.items():
+    f.write_bytes(whole)
 
 # ── the drive is pulled out while it comes back ─────────────────────────────
 five = Computer("five", "eve")
@@ -614,6 +697,8 @@ code, out = one.run("restore", "letter.txt", "--to", str(W / "one/again"))
 check("each gets its own newest", code == 0 and (W / "one/again/letter.txt").read_text() == "a newer letter\n", out)
 code, out = two.run("restore", "--all", "--to", str(W / "two/which"), "--yes", say="")
 check("a computer that is set up takes its own", code == 0, out)
+code, out = two.run("restore", "photo.raw", "--other", "--to", str(W / "two/other"), say=phrase + "\n")
+check("or another one's, with that one's phrase", code == 0 and (W / "two/other/photo.raw").read_bytes() == (h / "photo.raw").read_bytes(), out)
 six = Computer("six", "fred")
 code, out = six.run("restore", "--all", "--yes", say=phrase + "\n")
 check("a new one is asked which, and does not guess", code == 1 and "More than one computer" in out and bare(six), out)

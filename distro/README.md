@@ -178,8 +178,14 @@ it holds to:
 - **Restoring writes over nothing.** One file comes back beside the one that is
   there, with its date in the name. `restore --all` brings everything to the
   disk first and only then into the home folder; where the two differ it asks,
-  and what you replace is put into a folder "Before the restore". It goes on
-  where it stopped when the drive was pulled out.
+  and what you replace is put into a folder "Before the restore". Who may open
+  a folder that is here already stays as it is. It goes on where it stopped
+  when the drive was pulled out. The computer's description (`/etc/nixos`) is
+  in the backup too, and comes back to a folder you name:
+  `tlonix backup restore /etc/nixos --to FOLDER`.
+- **A drive that is failing** gives back what it can: the rest is restored, and
+  each file that did not come whole is named and put into a folder "Not whole",
+  never in its place.
 - **Two computers on one drive** are kept apart, each with its own phrase, or
   together under one and told apart by name.
 - What the drive does show to anybody: that there is a Tlonix backup, how
@@ -1053,7 +1059,7 @@ commands on the left are the ones to type on a machine that runs Tlonix; the
 | The desktop starts six times in a row and never crashes; broken on purpose, a plain one starts in its place, says so, and leaves the panels alone | `systemctl --user status tlonix-desktop-rescue` | `desktop`, `becomes`, `image` |
 | One yes allows one closed program and no other; every closed app Virgil offers names all it is made of; Bluetooth, git, the loader for foreign programs and the rule for boards are on, and a line of yours turns each off | `nix build .#checks.x86_64-linux.builders` | `builders` |
 | Every app Virgil offers is in this NixOS, not broken, runs here, and has the licence the shop says; one that needs more than its package says so before the yes and gets that and no more: the ports named and no other, nobody in a group | `nix build .#checks.x86_64-linux.apps` | `apps` |
-| A backup comes back on an empty computer with only the drive and the phrase, every file, right and date; nothing on the drive names a file, a person or a computer; a drive pulled out, full, wiped, or shared by two computers loses nothing; a restore writes over nothing; nothing of it starts before it is set up (plain folders stand in for the computers and the drive) | `tlonix backup status`, `tlonix backup check` | `backup` |
+| A backup comes back on an empty computer with only the drive and the phrase, every file, right and date; nothing on the drive names a file, a person or a computer; a drive pulled out, full, wiped, or shared by two computers loses nothing; one that is failing gives back the rest, and says which files are not whole; a restore writes over nothing; nothing of it starts before it is set up (plain folders stand in for the computers and the drive) | `tlonix backup status`, `tlonix backup check` | `backup` |
 | A project gets its own tools by what its folder holds or by name, after a yes, over no file that is there, and git is offered only the two files; every kind's packages exist and are free; git is set up by questions; each coding helper starts by its real name | `tlonix env --list`, `tlonix doctor` | `projects` |
 | The terminal: history search, folders by a few letters and the prompt are there in a real interactive shell; a person's own settings win; plain means none of it | `tlonix shell status` | `shell` |
 | Tiles: two windows share the screen, swap places by keyboard, and are free again | `tlonix-tiles status` | `desktop` |

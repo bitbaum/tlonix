@@ -23,7 +23,7 @@ _tlonix() {
         if [ "$COMP_CWORD" -eq 2 ]; then
           words="setup status list restore check phrase off --help"
         elif [ "$sub/${COMP_WORDS[2]}" = backup/restore ] && [[ "$cur" == -* ]]; then
-          words="--all --from --to --keep --replace --yes"
+          words="--all --from --to --keep --replace --other --yes"
         elif [[ " restore list setup " == *" ${COMP_WORDS[2]} "* ]]; then
           compopt -o filenames 2>/dev/null
           mapfile -t COMPREPLY < <(compgen -f -- "$cur")
