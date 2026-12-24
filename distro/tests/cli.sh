@@ -383,6 +383,41 @@ expect "code --list: what is here" 0 "  here   claude" -- "$tlonix" code --list
 expect "code: a helper that is not installed" 1 "'aider' is not installed" -- "$tlonix" code aider
 rm -f "$work/bin/codex" "$work/bin/claude"
 
+# try: a program without installing it. (Here nix is a stand-in with four programs.)
+mkdir -p "$work/try/bin" "$work/store/tool/bin" "$work/store/window/bin" "$work/store/window/share/applications"
+printf '#!/bin/sh\necho "tool ran in $HOME: $*"\n' >"$work/store/tool/bin/thetool"
+printf '#!/bin/sh\necho "the window opened"\n' >"$work/store/window/bin/blender"
+touch "$work/store/window/share/applications/blender.desktop"
+chmod +x "$work/store/tool/bin/thetool" "$work/store/window/bin/blender"
+cat >"$work/try/bin/nix" <<NIX
+#!/bin/sh
+echo "nix \$*" >>"$work/tried"
+case "\$*" in
+  *"nixpkgs#tool.meta"*) echo '{"what":"A tool","main":"thetool","closed":false,"broken":false}' ;;
+  *"nixpkgs#blender.meta"*) echo '{"what":"3D","main":"blender","closed":false,"broken":false}' ;;
+  *"nixpkgs#shut.meta"*) echo '{"what":"Closed","main":"thetool","closed":true,"broken":false}' ;;
+  eval*) exit 1 ;;
+  *--dry-run*blender*) echo 'these 3 paths will be fetched (488.3 MiB download, 1.9 GiB unpacked):' ;;
+  *--dry-run*) echo 'these 1 paths will be fetched (14.3 KiB download, 51.2 KiB unpacked):' ;;
+  *--print-out-paths*blender) echo "$work/store/window" ;;
+  *--print-out-paths*) echo "$work/store/tool" ;;
+esac
+NIX
+chmod +x "$work/try/bin/nix"
+try() { env PATH="$work/try/bin:$PATH" "$tlonix" try "$@"; }
+expect "try --help" 0 "Usage: tlonix try" -- "$tlonix" try --help
+expect "try: runs it with the arguments" 0 "tool ran in $HOME: --one two" -- try tool -- --one two
+expect "try: says how to keep it" 0 "tlonix virgil install tool" -- try tool -- x
+expect "try: an unknown program" 1 "no program called 'nothere'" -- try nothere
+expect "try: a name that is more than a name is refused" 1 "not the name of a program" -- try 'a; b'
+expect "try: a large one asks first" 1 "488.3 MiB. Pass --yes" -- try Blender
+expect "try: by the name people know, after a yes" 0 "the window opened" -- try Blender --yes
+expect "try: a closed one asks first" 1 "that is a closed program" -- try shut -- x
+expect "try --yes: a closed one, allowed for this once" 0 "tool ran" -- try shut --yes -- x
+if grep -q -- "--impure nixpkgs#shut" "$work/tried" && ! grep -q -- "--impure nixpkgs#tool" "$work/tried"; then pass "try: only a closed one is asked for differently"; else fail "try asked: $(cat "$work/tried")"; fi
+expect "try --clean: an empty home folder" 0 "tool ran in ${TMPDIR:-/tmp}/tlonix-try." -- try tool --clean -- x
+if [ -z "$(find "${TMPDIR:-/tmp}" -maxdepth 1 -name 'tlonix-try.*' -user "$(id -u)" 2>/dev/null)" ]; then pass "try --clean: thrown away afterwards"; else fail "a folder of try is still there"; fi
+
 # shell: plain or comfort is the person's own mark.
 expect "shell --help" 0 "Usage: tlonix shell" -- "$tlonix" shell --help
 expect "shell: comfort until told" 0 "comfort" -- "$tlonix" shell

@@ -395,6 +395,18 @@
           machine.wait_until_succeeds("journalctl -b -u rtkit-daemon --no-pager | grep -q 'Successfully made thread'", timeout=60)
           machine.succeed("${asAlice "SSH_AUTH_SOCK=/run/user/1000/ssh-agent ssh-add -l 2>&1 || true"} | grep -q 'no identities'")
 
+      with subtest("a coding helper in a box sees the project and nothing else of alice's"):
+          # (A shell from the store stands in for the helper.)
+          machine.succeed(
+              "install -d -o alice -g users /home/alice/box /home/alice/box/bin /home/alice/box/shop /home/alice/box/private",
+              "echo secret > /home/alice/box/private/key",
+              "ln -s $(readlink -f /run/current-system/sw/bin/bash) /home/alice/box/bin/claude",
+              "printf 'ls -A ~/box\\ncat ~/box/private/key 2>/dev/null\\ntest -S /run/user/1000/bus || echo no-desktop\\necho made > made.txt\\n' > /home/alice/box/shop/look.sh",
+          )
+          seen = machine.succeed("${asAlice "cd ~/box/shop && PATH=$HOME/box/bin:$PATH tlonix code --box claude -- ./look.sh 2>/dev/null"}")
+          assert seen.split() == ["shop", "no-desktop"], seen
+          machine.succeed("grep -qx made /home/alice/box/shop/made.txt && rm -r /home/alice/box")
+
       with subtest("the sky is the wallpaper, and it is drawing"):
           machine.wait_until_succeeds(
               "grep -q '^wallpaperplugin=${id}$' /home/alice/.config/plasma-com.tlonix.shell-appletsrc",

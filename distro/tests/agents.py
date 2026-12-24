@@ -12,6 +12,7 @@ import json
 import os
 import pty
 import re
+import shutil
 import signal
 import socket
 import socketserver
@@ -739,6 +740,46 @@ class Ports(Case):
         said = self.tlonix("ports").stdout
         self.assertIn(f"  {port} ", said)
         self.assertIn("other computers on the network", said)
+
+
+class Box(Case):
+    """tlonix code --box: a helper that sees the project and nothing else of the person's."""
+
+    def setUp(self):
+        super().setUp()
+        self.shop = f"{self.home}/shop"
+        for d, f in ((".ssh", "id"), ("photos", "a"), ("shop", "main.c")):
+            os.makedirs(f"{self.home}/{d}")
+            with open(f"{self.home}/{d}/{f}", "w") as o:
+                o.write(f"the {f}")
+        for line in ("init -q", "config user.name Ada", "config user.email ada@example.org"):
+            subprocess.run(["git", "-C", self.shop, *line.split()], check=True, env=self.env)
+        # (The helper is a shell here, from the store as a real one is.)
+        os.symlink(os.path.realpath(shutil.which("bash")), f"{self.bin}/claude")
+        self.env |= {"TLONIX_CODE_KEEP": "0", "MY_TOKEN": "abc", "ANTHROPIC_BASE_URL": "http://here"}
+
+    def boxed(self, script):
+        r = self.tlonix("code", "--box", "claude", "--", "-c", script, cwd=self.shop)
+        if "Operation not permitted" in r.stderr and "bwrap:" in r.stderr:
+            self.skipTest("no box inside this one: the desktop test has it")
+        return r
+
+    def test_it_works_in_the_project_and_finds_nothing_else(self):
+        r = self.boxed("ls -A ~; cat ~/.ssh/id ~/photos/a; echo token=$MY_TOKEN base=$ANTHROPIC_BASE_URL; echo new > new.txt; echo mine > ~/kept")
+        self.assertEqual(r.stdout.split(), ["shop", "token=", "base=http://here"], r.stderr)
+        self.assertTrue(os.path.exists(f"{self.shop}/new.txt"))
+        self.assertFalse(os.path.exists(f"{self.home}/kept"))
+        self.assertEqual(self.boxed("cat ~/kept").stdout, "mine\n")
+
+    def test_it_commits_as_the_person_and_leaves_nothing_that_runs_outside(self):
+        r = self.boxed("git add -A && git commit -qm one && git log --format=%an -1; echo x > .git/hooks/post-commit || echo no; echo x >> .git/config || echo no")
+        self.assertEqual(r.stdout.split(), ["Ada", "no", "no"], r.stderr)
+
+    def test_a_box_around_everything_is_refused(self):
+        for where, why in ((self.home, "Go into a project first"), (f"{self.home}/.ssh", "not a project")):
+            r = self.tlonix("code", "--box", "claude", cwd=where)
+            self.assertEqual(r.returncode, 1)
+            self.assertIn(why, r.stderr)
 
 
 class Ollama(http.server.ThreadingHTTPServer):
