@@ -135,7 +135,7 @@ export class Maker {
     this.now = { id, name, png: sheet };
     this.changed(this.now);
     return {
-      id, image: { mime: "image/png", data: sheet }, frame: `${seen.cost} ms; the heaviest of ours ${seen.known} ms`,
+      id, image: { mimeType: "image/png", data: sheet }, frame: `${seen.cost} ms; the heaviest of ours ${seen.known} ms`,
       note: `Above dusk and noon, below night and snow. Look hard: one subject, calm sky, nothing blobby, a night of its own. Improve what is weakest and send it again under the same name, two to four times. When you would hang it on your own wall, preview {"world": "${id}"}. The person sees each draft.`,
     };
   }

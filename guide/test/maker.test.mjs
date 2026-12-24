@@ -33,7 +33,8 @@ test("a good one is kept, listed for the wallpaper, and can be changed later", a
   const { maker, shown, drawn } = trial(t);
   const r = await maker.make(ask());
   assert.equal(r.id, "my-the-winter-light");
-  assert.ok(r.image.data && ID.test(r.id));
+  assert.deepEqual(r.image, { mimeType: "image/png", data: Buffer.from("png").toString("base64") }, "as look_at_screen hands it over: or the model sees nothing");
+  assert.ok(ID.test(r.id));
   await maker.make(ask({ shader: GOOD.replace("0.0", "0.5") }));
   const [w, ...rest] = await maker.list();
   assert.deepEqual([rest.length, w.name, w.folder], [0, "The winter light", maker.built(r.id)], "the next draft takes the place of the one before");
