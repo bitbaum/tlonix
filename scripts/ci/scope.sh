@@ -15,7 +15,9 @@ paths() {
   local files; files=$(cat)
   touches() { if grep -qE "^($2)" <<<"$files"; then echo "$1=true"; else echo "$1=false"; fi; }
   # The website and the app around it; the other parts have their own checks.
-  touches site "(site|scripts|app|client|components|lib|drizzle|docs)/|[^/]*\.(md|ts|mts|mjs|json)$|pnpm-(lock|workspace)\.yaml$|\.nvmrc$|\.prettier|\.env\.example$|\.github/|$SELF"
+  # The system's options too: the site prints them for people to copy, and
+  # lib/config-truth.test.ts holds what it prints against that file.
+  touches site "(site|scripts|app|client|components|lib|drizzle|docs)/|distro/modules/tlonix\.nix$|[^/]*\.(md|ts|mts|mjs|json)$|pnpm-(lock|workspace)\.yaml$|\.nvmrc$|\.prettier|\.env\.example$|\.github/|$SELF"
   # Klangy is the site's music page, in a window.
   touches distro "distro/|guide/|music/|site/music\.html$|site/js/music[^/]*\.js$|site/js/vendor/soundkit\.js$|\.gitattributes$|\.github/workflows/distro\.yml$|$SELF"
   touches guide "guide/|\.github/workflows/guide\.yml$|$SELF"
