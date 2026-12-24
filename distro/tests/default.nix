@@ -878,6 +878,7 @@ in
             pkgs.kdePackages.kcoreaddons
             pkgs.kdePackages.kdeclarative
             pkgs.kdePackages.libplasma
+            pkgs.kdePackages.plasma5support # a crash's notice starts what looks into it
             pkgs.kdePackages.plasma-workspace # the notices' and the players' models, the clock's time zones
           ];
           desktop = ../pkgs/desktop;
