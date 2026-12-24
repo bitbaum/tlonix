@@ -5,6 +5,7 @@
 import QtQuick
 import QtQuick.Layouts
 import QtQuick.Window
+import QtTest
 import "fits.js" as Fits
 
 Window {
@@ -38,7 +39,8 @@ Window {
         property string who: "Klangy"
         function called(identity, entry, pid) { return identity; }
         function toggle() {}
-        function next() {}
+        property int nexts: 0
+        function next() { nexts += 1; }
         function back() {}
         function open() {}
     }
@@ -79,6 +81,26 @@ Window {
         panel.height = Qt.binding(() => panel.Layout.preferredHeight);
         settle.restart();
     }
+    // Right and Left on the time line go five seconds on and back, and not to the next piece.
+    TestCase { id: hand; when: false }
+    function find(from, what) {
+        for (const child of from.children) { const it = what(child) ? child : find(child, what); if (it) return it; }
+        return null;
+    }
+    function press(panel, said) {
+        const line = find(panel, i => i.held !== undefined && i.part !== undefined), was = bar.player.position;
+        if (!line || !line.activeFocusOnTab) { said.push("the time line is not reached with Tab"); return; }
+        line.forceActiveFocus();
+        hand.keyClick(Qt.Key_Right);
+        if (bar.player.position !== was + 5000000) said.push("Right on the time line went " + (bar.player.position - was) / 1000000 + " seconds");
+        hand.keyClick(Qt.Key_Left);
+        if (bar.player.position !== was) said.push("Left on the time line does not go back");
+        if (bar.nexts) said.push("Right on the time line went to the next piece");
+        panel.forceActiveFocus();
+        hand.keyClick(Qt.Key_Right);
+        if (bar.nexts !== 1) said.push("Right on the player does not go to the next piece");
+        bar.nexts = 0;
+    }
     Timer {
         id: settle
         interval: 300
@@ -86,6 +108,7 @@ Window {
             const panel = place.item, name = now.w + "x" + now.h + "-" + now.what;
             const said = Fits.faults(ground, { finger: 44 });
             if (panel.width > bar.room.width - 16 || panel.height > bar.room.height - 16) said.push("it reaches over the bar: " + panel.width + "x" + panel.height);
+            if (at === 0) press(panel, said);
             const done = () => {
                 said.forEach(s => console.warn("FAULT " + name + ": " + s));
                 wrong += said.length;

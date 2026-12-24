@@ -3,6 +3,7 @@
 // real part of the desktop at one size after another and ask this for what
 // is wrong with it. An empty answer is a pass.
 .pragma library
+.import "words.js" as Words
 
 // Everything drawn under `root`, with where it is and what cuts it off.
 function seen(root) {
@@ -34,7 +35,16 @@ function isWords(item) { return typeof item.text === "string" && item.text.lengt
 // Something to press: a MouseArea (it has pressedButtons) that is switched on.
 function isPressed(item) { return item.pressedButtons !== undefined && item.containsPress !== undefined && item.enabled; }
 
+// Our own words are never cut short; a name or a title may be. (Those with a
+// {name} in them carry somebody else's words, and are not looked at.)
+function ours() {
+    const said = {};
+    for (const english in Words.TABLE) if (english.indexOf("{") < 0) said[Words.of(english)] = true;
+    return said;
+}
+
 function faults(root, how) {
+    const own = ours();
     const wrong = [], all = seen(root), finger = (how && how.finger) || 0;
     const words = all.filter(function (s) { return isWords(s.item); });
     const presses = all.filter(function (s) { return isPressed(s.item) && !(how && how.whole && how.whole(s.item)); });
@@ -46,6 +56,7 @@ function faults(root, how) {
         const line = Math.min(t.contentWidth, t.width || t.contentWidth);
         if (at.x < -1 || at.x + line > root.width + 1 || s.box.top < -1 || s.box.top + t.contentHeight > root.height + 1)
             wrong.push('"' + t.text + '" runs off the screen: ' + say(s.box));
+        if (t.truncated && own[t.text]) wrong.push('"' + t.text + '" is cut short: ' + say(s.box));
         if (t.elide === 0 && t.wrapMode === 0 && t.width > 0 && t.contentWidth > t.width + 1.5)
             wrong.push('"' + t.text + '" is wider than its place: ' + Math.round(t.contentWidth) + " in " + Math.round(t.width));
         if (t.height > 0 && t.contentHeight > t.height + 1.5)
