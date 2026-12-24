@@ -195,11 +195,32 @@ export class Reader {
   }
 }
 
+// "Off while typing" is a condition the switch is there for.
+const WHEN = /\b(while|when|with|beim|wahrend|wenn|mit|pendant|quand|avec|mientras|cuando|con|enquanto|quando|com)\b/;
+const plain = (q) => q.replace(/\b(the|my|please|bitte|den|die|das|le|la|les|el|los|las|os|as)\b/g, " ").replace(/\s+/g, " ").trim();
+const onOrOff = (q) => (ON.test(q) ? true : OFF.test(q) ? false : undefined);
+const namesOf = (s) => [s.name, ...(s.synonyms ?? []), ...Object.values(s.i18n ?? {}).flatMap((x) => (Array.isArray(x) ? x : [x.name, ...(x.synonyms ?? [])]))].filter((n) => typeof n === "string").map((n) => plain(normalise(n)));
+
+/**
+ * On or off. Some switches have an "off" in their own name: "touchpad off with
+ * mouse" and "no popups" ask for the switch, not against it. "Bluetooth off"
+ * is no such name: without its "off" it is the switch still.
+ */
+function switched(s, q) {
+  // "Wetter aus dem Internet": from, not off.
+  const said = plain(q.replace(/\baus (dem|der|den)\b/g, " "));
+  const names = namesOf(s);
+  const bare = (n) => plain(n.replace(new RegExp(OFF, "g"), " ").replace(/^turn /, ""));
+  const own = names.filter((n) => OFF.test(n) && (WHEN.test(n) || !names.includes(bare(n))) && ` ${said} `.includes(` ${n} `)).sort((a, b) => b.length - a.length)[0];
+  if (!own) return onOrOff(said);
+  return onOrOff(said.replace(own, " ").replace(/^\s*turn\b/, " ")) ?? true;
+}
+
 /** The value a line gives a setting ("text 14", "touchpad tap off"), or undefined. */
 export function valueSaid(s, cur, text) {
   if (s.level !== "user") return undefined;
   const q = normalise(text);
-  if (s.type === "toggle") return ON.test(q) ? true : OFF.test(q) ? false : undefined;
+  if (s.type === "toggle") return switched(s, q);
   if (s.type === "number") {
     const n = typedNumber(q);
     if (n !== null) return n >= s.min && n <= s.max ? n : undefined;

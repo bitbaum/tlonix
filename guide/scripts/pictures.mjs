@@ -394,7 +394,7 @@ const STATES = [
   { name: "36h-app-settings-about-one", app: true, do: [page("Settings"), door("Screens and sound"), click('[data-id="volume"] .g-ask')], wait: 1500, sees: ".g-aside", has: "Go on in the chat" },
   // What went wrong once, held down: each is looked at, and checked by what the window did.
   { name: "37a-page-waits-for-a-yes", app: { width: 1100, height: 620 }, set: { card: CARD, proposals: [PROPOSAL] }, do: [page("Settings"), door("Look"), toEnd], wait: 600, sees: ".g-standing", has: "Turn on printing" },
-  { name: "37b-a-name-changes-nothing", app: true, do: [type("bluetooth"), enter, pause(400), type("do not disturb"), enter, pause(400), type("is bluetooth on?"), enter], wait: 900, yes: () => previews.length === 0 },
+  { name: "37b-a-name-changes-nothing", app: true, do: [type("bluetooth"), enter, pause(400), type("night light"), enter, pause(400), type("is bluetooth on?"), enter], wait: 900, yes: () => previews.length === 0 },
   { name: "37c-a-wish-does", app: true, do: [type("turn on night light"), enter], wait: 600, has: "Night light: true.", sees: ".g-aside", yes: () => previews.some((x) => x.id === "nightLight" && x.value === true) },
   { name: "37d-one-ear", app: true, do: [(c) => c.js("for (let i = 0; i < 10; i++) window.__guide.shown()")], wait: 1500, yes: () => listeners.size === 1 },
   { name: "37e-still-answering", app: true, set: { refuse: "still answering the last one" }, do: [type("why is it slow?"), enter], wait: 700, has: "still answering", hasNot: "Done." },

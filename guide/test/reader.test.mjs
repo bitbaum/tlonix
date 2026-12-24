@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { Acts } from "../server/acts.mjs";
 import { loadCatalogue } from "../server/catalogue.mjs";
 import { loadMoods } from "../server/moods.mjs";
-import { Reader } from "../server/reader.mjs";
+import { Reader, valueSaid } from "../server/reader.mjs";
 
 const catalogue = loadCatalogue();
 const moods = loadMoods(catalogue);
@@ -85,4 +85,19 @@ test("a change of the system is left for its own way: proposed, built, approved"
   const r = await s.reader.take("time zone Europe/Zurich");
   assert.equal(r.acts.length, 0);
   assert.ok(r.rest);
+});
+
+test("a switch with an off in its own name is asked for, not against", async () => {
+  const catalogue = loadCatalogue();
+  const is = (id, text) => valueSaid(catalogue.byId.get(id), false, text);
+  assert.equal(is("touchpadOffWithMouse", "touchpad off with mouse"), true);
+  assert.equal(is("touchpadOffWithMouse", "Touchpad aus mit Maus"), true);
+  assert.equal(is("typingGuard", "disable the touchpad while typing"), true);
+  assert.equal(is("doNotDisturb", "no popups"), true);
+  assert.equal(is("doNotDisturb", "keine Benachrichtigungen"), true);
+  assert.equal(is("doNotDisturb", "sin notificaciones"), true);
+  assert.equal(is("bluetooth", "bluetooth off"), false);
+  assert.equal(is("bluetooth", "Bluetooth aus"), false);
+  assert.equal(is("nightLight", "night light on"), true);
+  assert.equal(is("weather", "Wetter aus dem Internet"), undefined);
 });
