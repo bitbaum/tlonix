@@ -7,7 +7,7 @@ import re
 import sys
 
 scheme = json.load(open(sys.argv[1]))
-wanted = {t["is"][1]: t["key"] for t in scheme["kept"] if t.get("only") == "tlonix"}
+wanted = {t["is"][1]: t["key"] for t in scheme["kept"] if t.get("only") == "tlonix" and "is" in t}
 text = open(sys.argv[2]).read()
 seen = set()
 

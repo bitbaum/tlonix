@@ -23,13 +23,16 @@ Rectangle {
 
         Image {
             id: emblem
-            readonly property real size: Kirigami.Units.gridUnit * 9
+            // Nine units, or more where the screen has room for it: the same
+            // share of a small laptop, a large monitor and a television.
+            readonly property real size: Math.max(Kirigami.Units.gridUnit * 9, Math.min(parent.width, parent.height) * 0.15)
             anchors.horizontalCenter: parent.horizontalCenter
             y: parent.height / 2 - size * 0.85
             width: size
             height: size
-            sourceSize.width: size
-            sourceSize.height: size
+            // (512 pixels as they are, reduced here: a sourceSize would count
+            // in the screen's units and be soft on a dense one.)
+            mipmap: true
             asynchronous: true
             source: "images/emblem.png"
             RotationAnimator on rotation {
@@ -43,9 +46,10 @@ Rectangle {
         Image {
             anchors.horizontalCenter: parent.horizontalCenter
             anchors.top: emblem.bottom
-            anchors.topMargin: Kirigami.Units.gridUnit * 2
-            width: Kirigami.Units.gridUnit * 11
+            anchors.topMargin: emblem.size * 0.22
+            width: emblem.size * 1.22
             fillMode: Image.PreserveAspectFit
+            mipmap: true
             asynchronous: true
             source: "images/wordmark.png"
         }

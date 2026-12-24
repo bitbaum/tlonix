@@ -36,6 +36,7 @@ assert lib.assertOneOf "defaultLook" defaultLook [
 ];
 
 let
+  words = (import ../desktop/shared/words.nix { inherit lib; }).tool;
   meta' = (lib.importJSON ./package/metadata.json).KPlugin;
   bool = b: if b then "true" else "false";
   entry = name: type: value: ''<entry name="${name}" type="${type}"><default>${value}</default></entry>'';
@@ -80,6 +81,9 @@ stdenvNoCC.mkDerivation {
       cat built/qml/registry.json
       echo ";"
     } > contents/ui/registry.js
+    # What it says, and the names of the Worlds, in the person's language.
+    python3 ${words}/words.py qml contents/ui built/qml/registry.json
+    python3 ${words}/words.py entries metadata.json
     # Each World's picture, for the settings page.
     for manifest in ${../../worlds}/*/manifest.json; do
       world=$(basename "$(dirname "$manifest")")
@@ -136,6 +140,7 @@ stdenvNoCC.mkDerivation {
     StartupNotify=false
     X-KDE-Shortcuts=Meta+Shift+W
     EOF
+    python3 ${words}/words.py entries $out/share/kglobalaccel/${meta'.Id}.desktop
 
     runHook postInstall
   '';

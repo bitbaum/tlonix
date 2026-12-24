@@ -6,6 +6,7 @@
 #   z name   go to a folder you were in before, from anywhere
 #   a prompt that shows the folder, the branch and what is not saved yet
 #   a project's own tools appear when you enter its folder (direnv)
+#   a command that is not here says where to get it
 #
 # It adds; it takes nothing away, and what your own ~/.bashrc says wins,
 # because that is read after this. For a terminal with none of it:
@@ -25,10 +26,27 @@ HISTSIZE=100000
 HISTFILESIZE=200000
 HISTTIMEFORMAT='%F %T  '
 
+# A command that is not on this computer: where it is, and nothing done about
+# it. It asks no question and uses no network, so pasted text and programs
+# that type into a shell get an answer they can read. Yours, if you have one.
+if ! declare -F command_not_found_handle >/dev/null; then
+  command_not_found_handle() {
+    local package= once=
+    case $1 in
+    @commands@
+    esac
+    printf '%s is not on this computer.\n' "$1" >&2
+    [ -z "$once" ] || printf '  Try it once:  nix shell nixpkgs#%s\n' "$package" >&2
+    printf '  Keep it:      tlonix virgil install %s\n' "${package:-$1}" >&2
+    return 127
+  }
+fi
+
 # A terminal that cannot draw (a serial line, an editor's dumb pane) gets
 # the settings above and nothing that paints.
 case ${TERM:-dumb} in dumb | linux) return 0 ;; esac
 
+case ":$PATH:" in *":@out@/bin:"*) ;; *) PATH="$PATH:@out@/bin" ;; esac
 eval "$(@fzf@ --bash)"
 export FZF_DEFAULT_OPTS="${FZF_DEFAULT_OPTS:---height=40% --layout=reverse --border=rounded --color=bg+:#1b1b22,fg+:#f2efe8,hl:#e8c07a,hl+:#e8c07a,pointer:#e8c07a,prompt:#e8c07a,border:#33333d,info:#8a8a96}"
 

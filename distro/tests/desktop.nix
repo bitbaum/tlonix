@@ -105,6 +105,35 @@
         sleep 1
       '';
 
+      # The desktops and every window as KWin has them, one line of JSON.
+      environment.etc."tlonix-test/desktops.sh".text = ''
+        cat >"$XDG_RUNTIME_DIR/desktops.js" <<JS
+        const number = (d) => workspace.desktops.indexOf(d) + 1;
+        console.info("DESKTOPS $1 " + JSON.stringify({
+          here: number(workspace.currentDesktop), count: workspace.desktops.length, rows: workspace.desktopGridHeight,
+          windows: workspace.stackingOrder.filter((w) => w.resourceClass.length).map((w) => ({
+            kind: w.resourceClass, title: w.caption, on: w.onAllDesktops ? "all" : w.desktops.map(number)[0],
+            above: w.keepAbove, full: w.fullScreen, active: w.active,
+            at: [w.frameGeometry.x, w.frameGeometry.y, w.frameGeometry.width, w.frameGeometry.height].map(Math.round) })) }));
+        JS
+        id=$(busctl --user call org.kde.KWin /Scripting org.kde.kwin.Scripting loadScript ss "$XDG_RUNTIME_DIR/desktops.js" "desktops-$1" | cut -d' ' -f2)
+        busctl --user call org.kde.KWin "/Scripting/Script$id" org.kde.kwin.Script run >/dev/null
+        sleep 1
+      '';
+      # A keyboard of another country, as System Settings would set it.
+      environment.etc."tlonix-test/keyboard.sh".text = ''
+        kwriteconfig6 --notify --file kxkbrc --group Layout --key LayoutList "$1"
+        kwriteconfig6 --notify --file kxkbrc --group Layout --key Use --type bool true
+        sleep 2
+        busctl --user call org.kde.keyboard /Layouts org.kde.KeyboardLayouts getLayoutsList
+      '';
+      # A program with words on the screen, which writes down that Ctrl+C reached it.
+      environment.etc."tlonix-test/words.sh".text = ''
+        trap 'echo stopped >>/tmp/words-said' INT
+        echo; echo "  Four desktops in one row"
+        while :; do sleep 0.5; done
+      '';
+
       # A program that plays, as the desktop sees one, without sound; it writes down what it is told.
       environment.etc."tlonix-test/player".source = pkgs.writers.writePython3 "player" { libraries = [ pkgs.python3Packages.dbus-next ]; doCheck = false; } (builtins.readFile ./player.py);
 
@@ -177,6 +206,7 @@
       environment.systemPackages = [
         packages.install-sky
         pkgs.dotool
+        pkgs.wl-clipboard # what was copied
         pkgs.libnotify # a program that has something to say, and waits for the answer
         # The World shown was reached through the door on another day (the second one of 1970).
         (pkgs.writeShellScriptBin "step-made-long-ago" ''
@@ -211,6 +241,34 @@
     let
       id = packages.sky.pluginId;
       plugin = "/run/current-system/sw/share/plasma/wallpapers/${id}";
+      # A program as another Linux builds it: it asks for the usual loader by
+      # name and says nowhere where its libraries are.
+      foreign =
+        let
+          inherit (nodes.machine.nixpkgs) pkgs;
+        in
+        pkgs.runCommandCC "foreign-program"
+          {
+            nativeBuildInputs = [
+              pkgs.pkg-config
+              pkgs.patchelf
+            ];
+            buildInputs = [
+              pkgs.glib
+              pkgs.nss
+            ];
+          }
+          ''
+            cat > main.c <<'C'
+            #include <glib.h>
+            #include <nss.h>
+            #include <stdio.h>
+            int main(void) { printf("glib %u, nss %s\n", glib_major_version, NSS_GetVersion()); return 0; }
+            C
+            mkdir -p $out/bin
+            cc main.c -o $out/bin/foreign $(pkg-config --cflags --libs glib-2.0 nss)
+            patchelf --set-interpreter /lib64/ld-linux-x86-64.so.2 --remove-rpath $out/bin/foreign
+          '';
       # As from a terminal on alice's desktop.
       asAlice =
         cmd:
@@ -220,6 +278,7 @@
       asAliceBlind = cmd: "su - alice -c 'XDG_RUNTIME_DIR=/run/user/1000 ${cmd}'";
     in
     ''
+      import json
       import os
       import re
 
@@ -288,8 +347,16 @@
 
       with subtest("the configured terminal (Kitty + Zellij) is installed with Tlonix defaults"):
           machine.succeed("command -v kitty && command -v zellij")
-          machine.succeed("test -s /etc/xdg/kitty/kitty.conf && test -s /etc/xdg/zellij/config.kdl")
+          machine.succeed("test -s /etc/xdg/kitty/kitty.conf && test -s /etc/zellij/config.kdl")
           machine.succeed("test -s /run/current-system/sw/share/applications/tlonix-terminal.desktop")
+
+      with subtest("what somebody who builds things meets first works"):
+          # The program was not patched for NixOS; without the loader it says "no such file".
+          machine.succeed("cp ${foreign}/bin/foreign /tmp/foreign && ${asAlice "/tmp/foreign"} | grep -q '^glib 2, nss 3'")
+          machine.succeed("printf '#!/bin/bash\necho here\n' > /tmp/script && chmod +x /tmp/script && /tmp/script | grep -qx here")
+          machine.succeed("command -v git rg fd jq unzip")
+          machine.succeed("systemctl cat bluetooth.service")
+          machine.succeed("${asAlice "SSH_AUTH_SOCK=/run/user/1000/ssh-agent ssh-add -l 2>&1 || true"} | grep -q 'no identities'")
 
       with subtest("the sky is the wallpaper, and it is drawing"):
           machine.wait_until_succeeds(
@@ -655,8 +722,8 @@
               )
             )
           }:
-              # (This machine has no Wi-Fi and no Bluetooth; Plasma leaves their pages out, and Virgil their settings.)
-              if page in ["kcm_networkmanagement", "kcm_bluetooth"]:
+              # (This machine has no Wi-Fi; Plasma leaves its page out, and Virgil its settings.)
+              if page == "kcm_networkmanagement":
                   continue
               machine.succeed(f"test -e /run/current-system/sw/share/applications/{page}.desktop")
 
@@ -759,6 +826,169 @@
           machine.sleep(2)
           machine.succeed("${asAlice "systemctl --user stop tile-two"}")
           machine.succeed("test ! -e /home/alice/.local/share/icons/hicolor/scalable/apps/krohnkite.svg")
+
+      seen = 0
+      def look():
+          # The desktops and windows as they are now. (Asked again when nothing
+          # came: KWin answers late just after the tiles went on or off.)
+          global seen
+          for _ in range(10):
+              seen += 1
+              machine.succeed(f"${asAlice "sh /etc/tlonix-test/desktops.sh {seen}"}")
+              line = machine.execute(f"journalctl -b --no-pager -o cat | grep -o 'DESKTOPS {seen} .*' | tail -1")[1]
+              if line.strip():
+                  print(line)
+                  return json.loads(line.split(" ", 2)[2])
+          raise AssertionError("KWin did not say where the windows are")
+      def window(now, title):
+          return next(w for w in now["windows"] if title in w["title"])
+      def opened(title):
+          # The window is there and has the keyboard; then a moment to draw.
+          for _ in range(20):
+              if any(title in w["title"] and w["active"] for w in look()["windows"]):
+                  machine.sleep(2)
+                  return
+              machine.sleep(1)
+          raise AssertionError(f"no window {title} with the keyboard")
+      def press(key):
+          machine.send_key(key)
+          machine.sleep(2)
+
+      with subtest("four desktops in one row: a key goes to one, a key sends the window there, on a German and a French keyboard too"):
+          machine.succeed("${asAlice "systemd-run --user --collect --unit=sent kitty --title sent-window sleep 900"}")
+          opened("sent-window")
+          now = look()
+          assert (now["count"], now["rows"], now["here"]) == (4, 1, 1), now
+          assert window(now, "sent-window")["active"], now
+          at = window(now, "sent-window")["at"]
+          press("meta_l-alt-3")
+          now = look()
+          assert now["here"] == 1 and window(now, "sent-window")["on"] == 3, now
+          press("meta_l-ctrl-3")
+          machine.screenshot("desktop-3")
+          now = look()
+          assert now["here"] == 3 and window(now, "sent-window")["active"] and window(now, "sent-window")["at"] == at, now
+          machine.succeed("${asAlice "sh /etc/tlonix-test/keyboard.sh de"} | grep -q German")
+          press("meta_l-alt-2")
+          press("meta_l-ctrl-2")
+          now = look()
+          assert now["here"] == 2 and window(now, "sent-window")["on"] == 2, now
+          # There a number is a character with Shift, and KWin goes by characters.
+          machine.succeed("${asAlice "sh /etc/tlonix-test/keyboard.sh fr"} | grep -q French")
+          press("meta_l-ctrl-4")
+          assert look()["here"] == 2, "a French number key works without Shift now: say so in the manual"
+          press("meta_l-shift-alt-1")
+          press("meta_l-shift-ctrl-1")
+          now = look()
+          assert now["here"] == 1 and window(now, "sent-window")["on"] == 1, now
+          machine.succeed("${asAlice "sh /etc/tlonix-test/keyboard.sh us"} | grep -q English")
+
+      with subtest("full screen and back; on top and on every desktop and back, in the tiles too"):
+          before = window(look(), "sent-window")
+          press("meta_l-alt-m")
+          full = window(look(), "sent-window")
+          assert full["full"] and full["at"] == [0, 0, 1280, 800], full
+          press("meta_l-alt-m")
+          assert window(look(), "sent-window") == before
+          press("meta_l-alt-o")
+          machine.screenshot("on-top")
+          pinned = window(look(), "sent-window")
+          assert pinned["above"] and pinned["on"] == "all" and pinned["at"] == before["at"], pinned
+          press("meta_l-ctrl-2")
+          machine.succeed("${asAlice "systemd-run --user --collect --unit=other kitty --title other-window sleep 900"}")
+          opened("other-window")
+          press("meta_l-alt-t")
+          machine.sleep(2)
+          now = look()
+          machine.screenshot("on-top-of-tiles")
+          assert window(now, "sent-window")["at"] == before["at"], now
+          assert window(now, "other-window")["at"][2] > 1000, now # alone in the tiles
+          order = [w["title"] for w in now["windows"]]
+          assert order.index("other-window") < order.index("sent-window"), order
+          press("meta_l-alt-t")
+          pinned = window(look(), "sent-window")
+          assert pinned["above"] and pinned["on"] == "all", pinned
+          press("meta_l-ctrl-1")
+          machine.succeed("${asAlice "systemctl --user stop other"}")
+          machine.sleep(1)
+          assert window(look(), "sent-window")["active"]
+          # Let go among the tiles it is one of them, and nothing of it stays when they go.
+          press("meta_l-alt-t")
+          press("meta_l-alt-o")
+          assert window(look(), "sent-window")["at"][2] > 1000
+          press("meta_l-alt-t")
+          free = window(look(), "sent-window")
+          assert not free["above"] and free["on"] == 1, free
+
+      with subtest("the terminal that drops down over everything: the key hides it, and it goes on"):
+          def over(now):
+              return [w for w in now["windows"] if w["at"][0] == 0 and w["at"][2] == 1280 and "kitty" in w["kind"]]
+          machine.send_key("meta_l-ctrl-ret")
+          machine.wait_until_succeeds("${asAlice "zellij list-sessions -n"} | grep -q '^drop-down'", timeout=60)
+          # Its prompt is there, and nothing of zellij's own stands over it.
+          machine.wait_until_succeeds("${asAlice "zellij --session drop-down action dump-screen"} | grep -q '›'", timeout=60)
+          machine.sleep(3)
+          machine.screenshot("drop-down")
+          now = look()
+          assert over(now) and over(now)[0]["active"], now
+          assert now["windows"].index(over(now)[0]) > now["windows"].index(window(now, "sent-window")), now
+          machine.send_chars("echo said-$((40+2))\n")
+          machine.sleep(1)
+          press("meta_l-ctrl-ret")
+          now = look()
+          assert not over(now) and window(now, "sent-window")["active"], now
+          press("meta_l-ctrl-ret")
+          assert over(look())
+          machine.screenshot("drop-down-again")
+          machine.wait_until_succeeds("${asAlice "zellij --session drop-down action dump-screen"} | grep -q '^said-42'", timeout=20)
+          press("meta_l-ctrl-ret")
+          # It looks like Tlonix at its second start too: zellij wrote no settings of its own.
+          machine.fail("test -e /home/alice/.config/zellij/config.kdl")
+          # zellij was not asked to be the desktop's terminal, and is not.
+          machine.fail("grep -qi 'TerminalApplication=.*zellij' /home/alice/.config/kdeglobals")
+          machine.succeed("${asAlice "zellij delete-session --force drop-down"}")
+          machine.succeed("${asAlice "systemctl --user stop sent"}")
+
+      with subtest("Ctrl+C copies what is marked, and then stops what runs"):
+          machine.succeed("${asAlice "systemd-run --user --collect --unit=words kitty --title words -o font_size=22 sh /etc/tlonix-test/words.sh"}")
+          opened("words")
+          at = window(look(), "words")["at"]
+          def hand(*steps):
+              # Steps for dotool; places are counted from the window's corner.
+              said = "".join("sleep 0.4; echo " + (f"mouseto {(at[0] + s[0]) / 1280:.4f} {(at[1] + s[1]) / 800:.4f}" if isinstance(s, tuple) else s) + "; " for s in steps)
+              machine.succeed(f"(sleep 2; {said} sleep 1) | dotool >/dev/null 2>&1")
+          machine.succeed("${asAlice "echo -n old | wl-copy >/dev/null 2>&1"}")
+          # (Two clicks mark the word.)
+          machine.succeed(f"(sleep 2; echo mouseto {(at[0] + 200) / 1280:.4f} {(at[1] + 100) / 800:.4f}; sleep 1; printf 'click left\nclick left\n'; sleep 1) | dotool >/dev/null 2>&1")
+          machine.screenshot("words-marked")
+          press("ctrl-c")
+          assert machine.succeed("${asAlice "wl-paste -n"}").strip() == "desktops"
+          machine.succeed("test ! -e /tmp/words-said")
+          press("ctrl-c")
+          machine.succeed("grep -qx stopped /tmp/words-said")
+
+      with subtest("the text in a picture is read, with the program started by its key and by D-Bus"):
+          def read_words():
+              machine.succeed("${asAlice "echo -n old | wl-copy >/dev/null 2>&1"}")
+              machine.sleep(1)
+              hand((10, 34), "buttondown left", (300, 90), (580, 165), "buttonup left")
+              machine.screenshot("capture")
+              # "Extract Text" stands in the bar under the part drawn around.
+              hand((612, 204), "click left")
+              machine.wait_until_succeeds("${asAlice "wl-paste -n"} | grep -q 'Four desktops in one row'", timeout=30)
+              # It would stay for three minutes, for its notice, and D-Bus would find it instead of starting it.
+              machine.succeed("pkill -u alice -f '[s]pectacle'")
+              machine.wait_until_fails("pgrep -u alice -f '[s]pectacle'", timeout=30)
+          machine.send_key("print")
+          machine.sleep(6)
+          read_words()
+          machine.succeed("${asAlice "busctl --user call org.kde.Spectacle / org.kde.Spectacle RectangularRegion i 0"}")
+          machine.sleep(6)
+          read_words()
+          machine.succeed("${asAlice "systemctl --user stop words"}")
+          # Meta+Shift+S is the settings' key, and theirs alone. (Of the two lists of
+          # keys the first is what the program holds; the second is what it would like.)
+          machine.succeed("${asAlice "busctl --user call org.kde.kglobalaccel /component/org_kde_spectacle_desktop org.kde.kglobalaccel.Component allShortcutInfos"} | grep -qE '\"_launch\"( \"[^\"]*\"){5} 1 16777225 '")
 
       with subtest("so do Meta+Shift+W, tlonix-sky, and a word to Virgil"):
           machine.succeed("${asAlice "systemctl --user start tlonix-guide.service"}")

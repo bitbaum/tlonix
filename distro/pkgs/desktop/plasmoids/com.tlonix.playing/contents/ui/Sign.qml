@@ -49,6 +49,7 @@ Item {
     MouseArea {
         id: area
         anchors.fill: parent
+        anchors.margins: -Math.max(0, (brand.finger - sign.width) / 2)
         hoverEnabled: true
         cursorShape: Qt.PointingHandCursor
         onClicked: sign.pressed()

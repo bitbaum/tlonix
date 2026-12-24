@@ -37,11 +37,10 @@ in
   isoImage.appendToMenuLabel = " (${version}: try it, or install it)";
   # The menu the stick starts with is ours: the night's ground, the emblem
   # and the logo, the choices in gold and grey (art.nix). The same ground
-  # stands behind GRUB if it cannot draw the theme, and while the system
-  # starts the screen is black with the emblem and the logo on it.
+  # stands behind GRUB if it cannot draw the theme. While the system starts
+  # the screen is the one an installed machine has (pkgs/start).
   isoImage.grubTheme = "${art}/start-menu";
   isoImage.efiSplashImage = "${art}/start-menu.png";
-  boot.plymouth.logo = "${art}/lockup.png";
 
   # The image is laid out as NixOS lays its own out, which is what makes it
   # start from a USB stick: without the part for older computers (BIOS) it
@@ -157,5 +156,17 @@ in
     # second.
     pkgs.libxslt.bin
     pkgs.lndir
-  ];
+  ]
+  # And every one of those programs by itself. One whose files all give way
+  # to another's leaves no trace in the finished machine, and yet the place
+  # is not put together without it: Plasma's own screenshot program, which
+  # ours stands in front of.
+  ++ lib.concatMap (
+    program:
+    map (part: program.${part}) (
+      lib.intersectLists (program.outputs or [ ]) (
+        (program.meta.outputsToInstall or [ "out" ]) ++ installed.environment.extraOutputsToInstall
+      )
+    )
+  ) installed.environment.systemPackages;
 }
