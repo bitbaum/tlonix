@@ -930,7 +930,7 @@
               hand((10, 34), "buttondown left", (300, 90), (580, 165), "buttonup left")
               machine.screenshot("capture")
               # "Extract Text" stands in the bar under the part drawn around.
-              hand((513, 204), "click left")
+              hand((612, 204), "click left")
               machine.wait_until_succeeds("${asAlice "wl-paste -n"} | grep -q 'Four desktops in one row'", timeout=30)
               # It would stay for three minutes, for its notice, and D-Bus would find it instead of starting it.
               machine.succeed("pkill -u alice -f '[s]pectacle'")
