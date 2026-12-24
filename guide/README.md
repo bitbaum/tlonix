@@ -58,7 +58,7 @@ is the same as Meta+Alt+Space.
 - **Settings** is a page of the window (its side bar, or "settings", typed or
   said): eight areas with live controls, a search that also finds the pages of
   KDE's System Settings, and Virgil's line on every page. An answer asked for
-  there comes on the page; the values the page shows go with the question, the
+  there comes above the line, the page stays; the values the page shows go with the question, the
   names of networks and devices do not (`server/where.mjs`).
 - **Models** is a page of the window (its side bar, the model's name at the top
   of the app window, or "models", typed or said): what thinks and what hears, on this

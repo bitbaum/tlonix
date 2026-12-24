@@ -219,12 +219,14 @@ manager places it (`shell/kwin-guide.js`).
 
 **Settings** (`ui/settings.tsx`, asked for by the owner on 24 December 2026).
 Saying a wish stays the short way; the page is for whoever does not know the
-word, or wants to look around. Eight doors (`areas` in `catalogue.json`), each
-saying what is set now, and behind them the same live controls as everywhere,
+word, or wants to look around. Eight doors (`areas` in `catalogue.json`), most
+of them saying what is set now, and behind them the same live controls as everywhere,
 the pages that belong there (Worlds, Models, Keys) and the door to the page of
 KDE's System Settings. Virgil's line stays at the foot: typing finds a
 setting, one of Virgil's or a page of KDE's (`server/pages.mjs`), and Enter
-asks. The answer stands above the line and the page stays where it is. With
+asks. A name alone opens its place, a wish ("bluetooth off")
+is done, a question is answered. The answer, and anything that waits for a yes,
+stands above the line, and the page stays where it is. With
 the question goes what the page shows (`server/where.mjs`), so "is this too
 bright?" needs no explaining; the names of networks and devices do not go.
 "This computer" and "Privacy" say facts (`server/computer.mjs`), and only what

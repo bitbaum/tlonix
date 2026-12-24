@@ -10,7 +10,7 @@ export function cleanWhere(catalogue, on) {
   return area || setting ? { area, setting } : null;
 }
 
-const OWN_NAMES = ["sinks", "pictures"];
+export const OWN_NAMES = ["sinks", "pictures", "wifi"];
 const tellable = (ids, catalogue) =>
   ids.filter((id) => {
     const s = catalogue.byId.get(id);

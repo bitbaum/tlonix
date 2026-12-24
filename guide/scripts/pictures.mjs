@@ -124,6 +124,7 @@ const VALUES = { brightness: 30, textSize: 10, nightLight: false, theme: "auto",
 
 let scenario = { welcome: false, offers: [], card: { items: [], sentence: "" }, proposals: [], model: "claude-cli" };
 const listeners = new Set();
+let previews = []; // what the window asked to be changed
 
 const routes = {
   "GET /api/catalogue": async () => ({ groups: catalogue.groups, places: catalogue.places, areas: catalogue.areas, settings: publicView(catalogue), moods: publicMoods(moods), speech: scenario.speech || HEARS, model: scenario.model, models: scenario.models || MODELS, thinking: await thinking(scenario.pc || LAPTOP, scenario.thinking), playing: scenario.playing || { playing: false }, canTurnOnLocal: false, welcome: scenario.welcome, listenShortcut: "Meta+Alt+Space" }),
@@ -154,8 +155,10 @@ const routes = {
     listeners.add(send);
     req.on("close", () => listeners.delete(send));
   },
+  "POST /api/preview": async (req) => (previews.push(await readJson(req)), {}),
   "POST /api/ask": async (req, res) => {
     const { text } = await readJson(req);
+    if (scenario.refuse) return { error: scenario.refuse };
     const a = /print/i.test(text) ? ANSWERS.printer : /messenger/i.test(text) ? ANSWERS.messengers : /jazz/i.test(text) ? ANSWERS.jazz : ANSWERS.slow;
     const send = sse(res);
     for (const [name, input] of a.steps) {
@@ -213,7 +216,7 @@ const speakKeys = async () => {
   press = true;
   for (const l of listeners) l("listen", {});
 };
-for (const path of ["/api/warm", "/api/preview", "/api/keep", "/api/undo", "/api/hide", "/api/open-screen", "/api/window", "/api/pin", "/api/stop", "/api/welcome/dismiss", "/api/system/cancel", "/api/system/approve"]) routes[`POST ${path}`] = () => ({});
+for (const path of ["/api/warm", "/api/keep", "/api/undo", "/api/hide", "/api/open-screen", "/api/window", "/api/pin", "/api/stop", "/api/welcome/dismiss", "/api/system/cancel", "/api/system/approve"]) routes[`POST ${path}`] = () => ({});
 
 // ── Chrome, over its DevTools socket ────────────────────────────────────────
 async function chrome() {
@@ -290,6 +293,10 @@ const page = (name) => pressWhenThere(named(".g-pages button", name));
 const door = (name) => pressWhenThere(`[...document.querySelectorAll(".g-door")].find((b) => b.querySelector("b").textContent === ${JSON.stringify(name)})`);
 const wheelUp = (c) => c.send("Input.dispatchMouseEvent", { type: "mouseWheel", x: 700, y: 200, deltaX: 0, deltaY: -2000 });
 const pause = (ms) => () => sleep(ms);
+const toEnd = (c) => c.js(`(() => { const e = document.querySelector(".g-split"); e.scrollTop = e.scrollHeight; })()`);
+const key = (name, text) => async (c) => {
+  for (const kind of ["keyDown", "keyUp"]) await c.send("Input.dispatchKeyEvent", { type: kind, key: name, ...(name === "Escape" ? { windowsVirtualKeyCode: 27 } : {}), text: kind === "keyDown" ? text : undefined });
+};
 
 const STATES = [
   { name: "01-idle", idle: true },
@@ -361,6 +368,18 @@ const STATES = [
   { name: "36f-app-settings-and-back", app: true, do: [page("Settings"), door("Look"), door("Worlds"), clickNamed("Look"), clickNamed("Settings")], wait: 700, has: "This computer" },
   { name: "36g-app-settings-narrow", app: { width: 480, height: 740 }, do: [type("settings"), enter], wait: 900, has: "Connections" },
   { name: "36h-app-settings-about-one", app: true, do: [page("Settings"), door("Screens and sound"), click('[data-id="volume"] .g-ask')], wait: 1500, sees: ".g-aside", has: "Go on in the chat" },
+  // What went wrong once, held down: each is looked at, and checked by what the window did.
+  { name: "37a-page-waits-for-a-yes", app: { width: 1100, height: 620 }, set: { card: CARD, proposals: [PROPOSAL] }, do: [page("Settings"), door("Look"), toEnd], wait: 600, sees: ".g-standing", has: "Turn on printing" },
+  { name: "37b-a-name-changes-nothing", app: true, do: [type("bluetooth"), enter, pause(400), type("do not disturb"), enter, pause(400), type("is bluetooth on?"), enter], wait: 900, yes: () => previews.length === 0 },
+  { name: "37c-a-wish-does", app: true, do: [type("turn on night light"), enter], wait: 600, yes: () => previews.some((x) => x.id === "nightLight" && x.value === true) },
+  { name: "37d-one-ear", app: true, do: [(c) => c.js("for (let i = 0; i < 10; i++) window.__guide.shown()")], wait: 1500, yes: () => listeners.size === 1 },
+  { name: "37e-still-answering", app: true, set: { refuse: "still answering the last one" }, do: [type("why is it slow?"), enter], wait: 700, has: "still answering", hasNot: "Done." },
+  { name: "37f-each-page-from-its-top", app: { width: 1100, height: 480 }, do: [page("Settings"), door("Look"), toEnd, pause(200), clickNamed("Settings"), door("This computer")], wait: 600, yes: (c) => c.js(`document.querySelector(".g-split").scrollTop === 0`) },
+  { name: "37g-a-letter-finds-the-line", app: true, do: [page("Settings"), (c) => c.js(`document.querySelector(".g-door").focus()`), key("b", "b")], wait: 400, yes: (c) => c.js(`document.querySelector(".ck-composer textarea").value === "b"`) },
+  { name: "37h-escape-closes-the-side-bar", app: { width: 640, height: 700 }, do: [click(".g-icon-button"), key("Escape")], wait: 400, hasNot: "New chat" },
+  { name: "37i-asked-without-a-model", app: true, set: { model: "none", models: NOTHING }, do: [page("Settings"), door("Screens and sound"), click('[data-id="volume"] .g-ask')], wait: 700, has: "Virgil needs a model", sees: ".g-standing" },
+  { name: "37j-nothing-to-connect", app: true, do: [page("Settings"), door("Connections")], wait: 700, has: "No Wi-Fi or Bluetooth was found" },
+  { name: "37k-privacy-with-a-model-here", app: true, set: { model: "local", models: { ...NOTHING, name: "local", pick: "local:able", choices: ["local:able"] } }, do: [page("Settings"), door("Privacy")], wait: 700, has: "They stay on this computer.", hasNot: "To the online model" },
   { name: "33-quick-playing", do: [type("play some jazz"), enter], wait: 1500 },
   { name: "24-app-narrow", app: { width: 640, height: 700 }, do: [type("why is it slow?"), enter], wait: 1500 },
   // The quick window, once a conversation starts: where you type moves to the bottom.
@@ -379,6 +398,7 @@ try {
   await c.send("Emulation.setDeviceMetricsOverride", { width: WIDTH, height: 900, deviceScaleFactor: 2, mobile: false });
   for (const st of STATES.filter((s, i) => (process.argv[3] ? s.name.startsWith(process.argv[3]) : i % PARTS === PART - 1))) {
     scenario = { welcome: false, offers: [], card: { items: [], sentence: "" }, proposals: [], model: "claude-cli", ...(st.set || {}) };
+    previews = [];
     const app = st.app ? { width: 1100, height: 740, ...(typeof st.app === "object" ? st.app : {}) } : null;
     await c.send("Emulation.setDeviceMetricsOverride", { width: app ? app.width : WIDTH, height: app ? app.height : 900, deviceScaleFactor: 2, mobile: false });
     await c.send("Page.navigate", { url: "about:blank" });
@@ -400,6 +420,7 @@ try {
     const words = await c.js(`document.querySelector(".g-card").innerText`);
     if (st.has && !words.includes(st.has)) problems.push(`${st.name}: "${st.has}" is not in the window: ${words.slice(0, 300)}`);
     if (st.hasNot && words.includes(st.hasNot)) problems.push(`${st.name}: "${st.hasNot}" is still in the window`);
+    if (st.yes && !(await st.yes(c))) problems.push(`${st.name}: that is not what the window did (${JSON.stringify(previews)}, ${listeners.size} listening)`);
     if (st.sees && !(await c.js(`(() => { const e = document.querySelector(${JSON.stringify(st.sees)}); if (!e) return false; const r = e.getBoundingClientRect(); const on = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); return Boolean(on && (e === on || e.contains(on))); })()`))) problems.push(`${st.name}: ${st.sees} cannot be seen or pressed`);
     const m = await c.js(`(() => { const card = document.querySelector(".g-card").getBoundingClientRect(); const veil = getComputedStyle(document.querySelector(".g-veil")); const shadow = getComputedStyle(document.querySelector(".g-card")).boxShadow; return { title: document.title, card: Math.ceil(card.height), top: parseFloat(veil.paddingTop), bottom: parseFloat(veil.paddingBottom), side: parseFloat(veil.paddingLeft), shadow, scroll: document.querySelector(".g-body") ? document.querySelector(".g-body").scrollHeight > document.querySelector(".g-body").clientHeight + 1 : false }; })()`);
     if (app) {

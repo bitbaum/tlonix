@@ -69,7 +69,6 @@ function Slider({ s, value, onChange }: { s: Setting; value: number; onChange: C
           setV(n);
           send(n);
         }}
-        onKeyUp={() => onChange(s.id, v)}
       />
       <output>{fmt(s, v)}</output>
     </div>

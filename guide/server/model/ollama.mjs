@@ -14,6 +14,7 @@
 
 import { readdir, readFile } from "node:fs/promises";
 import { join } from "node:path";
+import { asks } from "../../shared/match.mjs";
 import { ollamaMessage } from "./attachments.mjs";
 import { asText, COMPACT_TOOLS } from "./tools.mjs";
 
@@ -121,7 +122,7 @@ export class Ollama {
     let said = "";
     let changed = false;
     let nudged = false;
-    const question = /\?\s*$/.test(text);
+    const question = asks(text);
     const extra = await this.hint(text).catch(() => "");
     const messages = [{ role: "system", content: this.system }, ...this.history.slice(-6), ollamaMessage(this.recall(!this.history.length) + text + beside + extra, attachments)];
     const keep_alive = await this.keepAlive();

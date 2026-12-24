@@ -28,6 +28,10 @@ const DIRECTION = [
   [/\b(kleiner|dunkler|leiser|weniger|niedriger|kurzer|plus petit|plus sombre|moins fort|moins|mas pequeno|mas oscuro|mas bajo|menor|mais escuro|mais baixo|menos|diminuer|reducir|reduzir)\b/, -1],
 ];
 
+/** The words that say which way a switch goes, in five languages. */
+export const OFF = /\b(off|disable|stop|no|without|aus|ausschalten|deaktivieren|ohne|kein|keine|desactiver?|desactive|eteindre|eteins|arrete|arreter|coupe|couper|sans|desactiva|desactivar|apaga|apagar|quita|quitar|sin|desativa|desativar|desliga|desligar|sem)\b/;
+export const ON = /\b(on|enable|start|an|ein|einschalten|anschalten|aktivieren|active|activer|allume|allumer|activa|activar|enciende|encender|ativa|ativar|liga|ligar)\b/;
+
 export function normalise(text) {
   return String(text)
     .toLowerCase()
@@ -105,12 +109,14 @@ export function match(settings, query, { min = 0.45, limit = 6, extraStop = null
   const extra = extraStop ? new Set(extraStop) : null;
   const qWords = words(query, extra);
   if (!qWords.length) return [];
+  const named = String(qWords.filter((w) => !OFF.test(w) && !ON.test(w)));
   const dir = direction(query);
   const out = [];
   for (const s of settings) {
     let score = phraseScore(qWords, s.name, extra) * 1.05;
     for (const syn of s.synonyms || []) score = Math.max(score, phraseScore(qWords, syn, extra));
-    if (normalise(query) === normalise(s.name)) score = 1.2;
+    // Its whole name and nothing else, whatever stands around it ("turn on night light").
+    if (normalise(query) === normalise(s.name) || (named && String(words(s.name, extra)) === named)) score = 1.2;
     if (score >= min) out.push({ setting: s, score, nudge: dir });
   }
   out.sort((a, b) => b.score - a.score || (a.setting.common || 99) - (b.setting.common || 99));
@@ -122,4 +128,11 @@ export function confident(results) {
   if (!results.length) return false;
   const [a, b] = results;
   return a.score >= 0.8 && (!b || a.score - b.score >= 0.1);
+}
+
+/** Asked, not wished: "is this too bright?". "Can you make it brighter?" is a wish said politely. */
+export function asks(text) {
+  const t = normalise(text).replaceAll("-", " ");
+  if (!/\?\s*$/.test(String(text))) return false;
+  return !/^(please |bitte )?(can|could|will|would) (you|we|i)\b|^(kannst|konntest|konnen|konnten) (du|sie|wir)\b|^(peux|pourrais) tu\b|^(pouvez|pourriez) vous\b|^(puedes|podrias|puede|podria)\b|^(pode|podes|poderia)\b/.test(t);
 }
