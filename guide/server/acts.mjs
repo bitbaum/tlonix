@@ -12,6 +12,7 @@
 //   now(part)          a small value to compare: is it so?
 //   back(part)         put "was" back exactly (left out: there is no way back)
 //   aim(part)          the value now() should give afterwards, when it is known
+//   close(part, is, aim)  near enough, where the computer has steps of its own
 //   lane(part)         acts in one lane wait for each other
 //
 // Undo is always the newest thing, of any kind. What the person changed by
@@ -76,6 +77,11 @@ export class Acts {
     return h;
   }
 
+  /** Is it so? What the computer says now, against what was wanted. */
+  so(p, is, aim = this.hand(p).aim?.(p)) {
+    return aim === undefined || same(is, aim) || Boolean(this.hand(p).close?.(p, is, aim));
+  }
+
   write(act) {
     const line = structuredClone(act);
     const w = this.writing.then(() => this.store.write(line));
@@ -96,9 +102,8 @@ export class Acts {
           if (p.state === "undoing") p.state = same(is, p.from) ? "back" : same(is, p.now) ? "done" : "left";
           else if (p.from === undefined) p.state = "never";
           else {
-            const aim = this.hand(p).aim?.(p);
-            if (same(is, p.from)) p.state = same(is, aim) ? "same" : "never";
-            else if (aim === undefined || same(is, aim)) [p.state, p.now] = ["done", is];
+            if (same(is, p.from)) p.state = same(is, this.hand(p).aim?.(p)) ? "same" : "never";
+            else if (this.so(p, is)) [p.state, p.now] = ["done", is];
             else p.state = "left";
           }
         } catch (e) {
@@ -145,14 +150,13 @@ export class Acts {
     try {
       p.was = await h.see(p);
       p.from = await h.now(p);
+      p.back = h.back ? "now" : "none";
       p.state = "doing";
       await this.write(act);
       await h.go(p);
       p.now = await h.now(p);
-      const aim = h.aim?.(p);
-      if (aim !== undefined && !same(p.now, aim)) throw new Error("it did not change");
-      p.state = aim !== undefined && same(p.now, p.from) ? "same" : "done";
-      p.back = h.back ? "now" : "none";
+      if (!this.so(p, p.now)) throw new Error("it did not change");
+      p.state = h.aim && same(p.now, p.from) ? "same" : "done";
     } catch (e) {
       // Half done is worse than not done: back to what was there.
       if (p.state === "doing" && h.back && !same(await h.now(p).catch(() => p.from), p.from)) await h.back(p).catch((x) => this.log(`could not put ${p.hand} back: ${x.message}`));
