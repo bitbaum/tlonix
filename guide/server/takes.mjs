@@ -119,7 +119,7 @@ export class Takes {
     if (other && (!act || other.at > act.at)) {
       await state.undoKept(other.commit);
       this.gone.add(other.commit);
-      return { text: `Back as it was before: ${other.text}.` };
+      return { text: `Taken back: ${other.text}.` };
     }
     const r = await record.undo();
     if (r.act) await this.write(r.act, "back");

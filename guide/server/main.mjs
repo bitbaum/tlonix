@@ -708,7 +708,7 @@ async function serve() {
       send("done", { ...r, text: honest.text, corrected: honest.dropped.length, ...(looked.size ? { apps } : {}) });
       if (r.ok && !(spoken && isAside(honest.text))) await remember(chat, wish, honest.text, attachments);
       if (r.provider) log(`answered by ${r.provider}${r.firstTool != null ? `, first change at ${r.firstTool} ms` : ""}`);
-      return { ok: r.ok, stopped: r.stopped, error: r.error, provider: r.provider, text: honest.text, changed: changes.length > 0, apps };
+      return { ok: r.ok, stopped: r.stopped, error: r.error, provider: r.provider, text: honest.text, changed: changes.length, apps };
     } catch (e) {
       send("error", { message: e.message });
       return { ok: false, error: e.message };
@@ -750,7 +750,10 @@ async function serve() {
       // "undo" takes it back. A screen change still waits for its own yes.
       if (state.pending.size && !visible) await state.keep().catch((e) => log(`keep: ${e.message}`));
       if (r.apps?.length || waits || r.text.length > SHORT || state.confirming.size) await aloud.show(r.apps);
-      return { text: r.text || "Done.", changed: r.changed };
+      // Many changes are a list, and no line: he has said it in his own words,
+      // and the whole list is in the conversation.
+      const text = r.changed > 2 ? r.text.split("\n\n")[0] : r.text;
+      return { text: text || (r.changed ? "Done." : "I have no answer to that."), changed: Boolean(r.changed) };
     },
     async show(apps = []) {
       toOpen = { id: talkChat, apps };

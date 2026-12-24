@@ -278,7 +278,7 @@ export class Line {
       return end("", "wait");
     }
     talk.odd = 0;
-    end(words, a.changed ? "gold" : "white", [r.text, a.text].filter(Boolean).join(" "));
+    end(words, a.changed ? "gold" : "white", [r.text, a.text].filter(Boolean).join(" ").replace(/\s+/g, " "));
   }
 
   /** After an answer: the microphone opens again, or this was the end. */
