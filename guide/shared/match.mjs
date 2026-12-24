@@ -5,32 +5,163 @@
 // "warmer") also says which way to nudge the setting it found.
 
 export const STOP = new Set([
-  "the", "a", "an", "my", "me", "i", "to", "it", "is", "please", "make", "set", "turn", "change", "can", "you", "want", "would", "like", "too", "of", "on", "in", "for", "and", "be", "this", "that", "so", "bit", "little", "lot", "more", "less", "much", "some",
+  "the",
+  "a",
+  "an",
+  "my",
+  "me",
+  "i",
+  "to",
+  "it",
+  "is",
+  "please",
+  "make",
+  "set",
+  "turn",
+  "change",
+  "can",
+  "you",
+  "want",
+  "would",
+  "like",
+  "too",
+  "of",
+  "on",
+  "in",
+  "for",
+  "and",
+  "be",
+  "this",
+  "that",
+  "so",
+  "bit",
+  "little",
+  "lot",
+  "more",
+  "less",
+  "much",
+  "some",
   // The same small words in German, French, Spanish and Portuguese.
-  "der", "die", "das", "den", "dem", "ein", "eine", "einen", "etwas", "bisschen", "bitte", "mach", "mache", "machen", "ich", "mochte", "will", "mir", "mein", "meine", "und", "ist", "zu", "mehr", "weniger",
-  "le", "la", "les", "un", "une", "des", "du", "de", "je", "voudrais", "veux", "mon", "ma", "mes", "et", "sil", "plait", "peu", "rends", "fais", "mets", "plus", "moins",
-  "el", "los", "las", "una", "del", "quiero", "mi", "mis", "y", "por", "favor", "poco", "pon", "haz", "mas", "menos",
-  "o", "os", "as", "um", "uma", "do", "da", "quero", "meu", "minha", "e", "pouco", "poe", "faz", "deixa", "mais",
+  "der",
+  "die",
+  "das",
+  "den",
+  "dem",
+  "ein",
+  "eine",
+  "einen",
+  "etwas",
+  "bisschen",
+  "bitte",
+  "mach",
+  "mache",
+  "machen",
+  "ich",
+  "mochte",
+  "will",
+  "mir",
+  "mein",
+  "meine",
+  "und",
+  "ist",
+  "zu",
+  "mehr",
+  "weniger",
+  "le",
+  "la",
+  "les",
+  "un",
+  "une",
+  "des",
+  "du",
+  "de",
+  "je",
+  "voudrais",
+  "veux",
+  "mon",
+  "ma",
+  "mes",
+  "et",
+  "sil",
+  "plait",
+  "peu",
+  "rends",
+  "fais",
+  "mets",
+  "plus",
+  "moins",
+  "el",
+  "los",
+  "las",
+  "una",
+  "del",
+  "quiero",
+  "mi",
+  "mis",
+  "y",
+  "por",
+  "favor",
+  "poco",
+  "pon",
+  "haz",
+  "mas",
+  "menos",
+  "o",
+  "os",
+  "as",
+  "um",
+  "uma",
+  "do",
+  "da",
+  "quero",
+  "meu",
+  "minha",
+  "e",
+  "pouco",
+  "poe",
+  "faz",
+  "deixa",
+  "mais",
 ]);
 
 const DIRECTION = [
   // "Too bright" asks for less of it, "too dark" for more.
   [/\btoo (bright|loud|big|large|fast|warm|much)\b/, -1],
   [/\btoo (dark|dim|quiet|small|tiny|slow|cold)\b/, 1],
-  [/\b(bigger|larger|large|big|increase|higher|up|more|louder|brighter|longer|slower|thicker|raised|brightened|boosted|increased)\b/, 1],
-  [/\b(smaller|small|tiny|decrease|lower|down|less|quieter|softer|dimmer|darker|shorter|faster|thinner|dim|dimmed|lowered|reduced|decreased)\b/, -1],
+  [
+    /\b(bigger|larger|large|big|increase|higher|up|more|louder|brighter|longer|slower|thicker|raised|brightened|boosted|increased)\b/,
+    1,
+  ],
+  [
+    /\b(smaller|small|tiny|decrease|lower|down|less|quieter|softer|dimmer|darker|shorter|faster|thinner|dim|dimmed|lowered|reduced|decreased)\b/,
+    -1,
+  ],
   [/\bwarmer|cosier|cozier|warm\b/, -1],
   [/\bcooler|colder|bluer\b/, 1],
   // The same in German, French, Spanish and Portuguese, accents taken off.
-  [/\bzu (hell|laut|gross)\b|\btrop (lumineux|fort|grand)\b|\bdemasiado (brillante|alto|grande)\b|\bdemasiado (claro|alto)\b/, -1],
-  [/\bzu (dunkel|leise|klein)\b|\btrop (sombre|faible|petit)\b|\bdemasiado (oscuro|bajo|pequeno)\b|\bmuito (escuro|baixo|pequeno)\b/, 1],
-  [/\b(grosser|heller|lauter|mehr|hoher|langer|plus grand|plus lumineux|plus fort|plus clair|mas grande|mas brillante|mas alto|maior|mais claro|mais alto|aumentar|augmenter)\b/, 1],
-  [/\b(kleiner|dunkler|leiser|weniger|niedriger|kurzer|plus petit|plus sombre|moins fort|moins|mas pequeno|mas oscuro|mas bajo|menor|mais escuro|mais baixo|menos|diminuer|reducir|reduzir)\b/, -1],
+  [
+    /\bzu (hell|laut|gross)\b|\btrop (lumineux|fort|grand)\b|\bdemasiado (brillante|alto|grande)\b|\bdemasiado (claro|alto)\b/,
+    -1,
+  ],
+  [
+    /\bzu (dunkel|leise|klein)\b|\btrop (sombre|faible|petit)\b|\bdemasiado (oscuro|bajo|pequeno)\b|\bmuito (escuro|baixo|pequeno)\b/,
+    1,
+  ],
+  [
+    /\b(grosser|heller|lauter|mehr|hoher|langer|plus grand|plus lumineux|plus fort|plus clair|mas grande|mas brillante|mas alto|maior|mais claro|mais alto|aumentar|augmenter)\b/,
+    1,
+  ],
+  [
+    /\b(kleiner|dunkler|leiser|weniger|niedriger|kurzer|plus petit|plus sombre|moins fort|moins|mas pequeno|mas oscuro|mas bajo|menor|mais escuro|mais baixo|menos|diminuer|reducir|reduzir)\b/,
+    -1,
+  ],
 ];
 
 /** The words that say which way a switch goes, in five languages. */
-export const OFF = /\b(off|disable|stop|no|without|aus|ausschalten|deaktivieren|ohne|kein|keine|desactiver?|desactive|eteindre|eteins|arrete|arreter|coupe|couper|sans|desactiva|desactivar|apaga|apagar|quita|quitar|sin|desativa|desativar|desliga|desligar|sem)\b/;
-export const ON = /\b(on|enable|start|an|ein|einschalten|anschalten|aktivieren|active|activer|allume|allumer|activa|activar|enciende|encender|ativa|ativar|liga|ligar)\b/;
+export const OFF =
+  /\b(off|disable|stop|no|without|aus|ausschalten|deaktivieren|ohne|kein|keine|desactiver?|desactive|eteindre|eteins|arrete|arreter|coupe|couper|sans|desactiva|desactivar|apaga|apagar|quita|quitar|sin|desativa|desativar|desliga|desligar|sem)\b/;
+export const ON =
+  /\b(on|enable|start|an|ein|einschalten|anschalten|aktivieren|active|activer|allume|allumer|activa|activar|enciende|encender|ativa|ativar|liga|ligar)\b/;
 
 export function normalise(text) {
   return String(text)
@@ -116,7 +247,8 @@ export function match(settings, query, { min = 0.45, limit = 6, extraStop = null
     let score = phraseScore(qWords, s.name, extra) * 1.05;
     for (const syn of s.synonyms || []) score = Math.max(score, phraseScore(qWords, syn, extra));
     // Its whole name and nothing else, whatever stands around it ("turn on night light").
-    if (normalise(query) === normalise(s.name) || (named && String(words(s.name, extra)) === named)) score = 1.2;
+    if (normalise(query) === normalise(s.name) || (named && String(words(s.name, extra)) === named))
+      score = 1.2;
     if (score >= min) out.push({ setting: s, score, nudge: dir });
   }
   out.sort((a, b) => b.score - a.score || (a.setting.common || 99) - (b.setting.common || 99));
@@ -130,9 +262,22 @@ export function confident(results) {
   return a.score >= 0.8 && (!b || a.score - b.score >= 0.1);
 }
 
+const BEGINS = new RegExp(
+  `^(?:${[
+    "why|what|whats|which|who|whose|when|where|how|is|isnt|are|arent|was|were|does|doesnt|did|do i|do you|do we|should|has|have you|have i",
+    "warum|wieso|weshalb|welche[rsnm]?|wer|wann|wo|wie (?!windows|ein mac|der mac|mac)|ist|sind|hast|hat|soll|sollte",
+    "pourquoi|que|quoi|quel|quelle|quels|quelles|qui|quand|ou est|comment|est ce|est il|as tu|faut il",
+    "por que|cual|cuales|quien|cuando|donde|como (?!windows|un mac|mac|o windows|um mac)|deberia",
+    "porque|qual|quais|quem|quando|onde|devo",
+  ].join("|")})\\b`,
+);
+
 /** Asked, not wished: "is this too bright?". "Can you make it brighter?" is a wish said politely. */
 export function asks(text) {
   const t = normalise(text).replaceAll("-", " ");
-  if (!/\?\s*$/.test(String(text))) return false;
-  return !/^(please |bitte )?(can|could|will|would) (you|we|i)\b|^(kannst|konntest|konnen|konnten) (du|sie|wir)\b|^(peux|pourrais) tu\b|^(pouvez|pourriez) vous\b|^(puedes|podrias|puede|podria)\b|^(pode|podes|poderia)\b/.test(t);
+  // Ears often leave the question mark out: then the way it begins tells.
+  if (!/\?\s*$/.test(String(text)) && !BEGINS.test(t)) return false;
+  return !/^(please |bitte )?(can|could|will|would) (you|we|i)\b|^(kannst|konntest|konnen|konnten) (du|sie|wir)\b|^(peux|pourrais) tu\b|^(pouvez|pourriez) vous\b|^(puedes|podrias|puede|podria)\b|^(pode|podes|poderia)\b/.test(
+    t,
+  );
 }
