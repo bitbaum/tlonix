@@ -194,6 +194,8 @@ measured by what is NOT there.
 | W10 | An app is a choice, not a package. | a wish for an app shows every app that answers it, who makes each, open or closed, its page and the trade-off, with Ask before Get; under an answer stand the apps it names | `need` in `apps.json`; `withChoices` and `choicesUnder` in `server/apps.mjs`; `test/agent.test.mjs`, `test/models.test.mjs` |
 | W11 | A model is chosen with its price and its reach in view. | each row: what it costs, where the words go, whether it is in use; a model for this computer only with numbers measured by `scripts/measure-model.mjs` | states `32` to `34a`; `test/models.test.mjs` |
 | W12 | Fetching a key does not lose the form. | a key is entered in the app window, which stays when the browser comes to the front | `stay` in `ui/main.tsx` |
+| W13 | As an app he reads like a chat. | one column; pages, search and earlier chats in a side bar that folds away; what waits for a yes stands under the words it belongs to; the question stays at the top while the answer grows | states `20` to `35`; `31c-app-long-chat` |
+| W14 | Nobody gets lost in the settings. | eight doors; every setting behind exactly one; the way back is always in view; every page can be asked, and the answer comes without leaving it | `areas` in `catalogue.json`; `test/settings.test.mjs`; states `36` to `36h` |
 
 **Two shapes, one window program.** Meta+Space opens the quick window:
 frameless, as tall as what it shows (W1, W2), gone on Escape or when focus
@@ -201,7 +203,9 @@ goes elsewhere, as a menu would be. A click (the "Virgil" entry in the menu,
 the star in the panel, "Open Virgil" on the sky) opens Virgil as an app: a
 normal window with the desktop's frame, in the task bar, moved and resized
 like any other, open until closed. The quick window's arrow button turns it
-into the app window. Before W7, a panel click opened the quick window and the
+into the app window. The app window shows one thing at a time, the
+conversation or a page (`ui/rail.tsx`), and never two halves: the second half
+mostly showed Worlds nobody had asked for, and took the room of the words. Before W7, a panel click opened the quick window and the
 panel kept the focus, so it vanished at once; the quick window now also
 ignores losing focus in the moments after it opens and while a file is being
 picked.
@@ -212,6 +216,21 @@ a second copy of Chromium and Node (about 200 MB), a second runtime to keep
 patched, and nothing Virgil needs: the page, the microphone, files, a frame,
 a task-bar entry and a web-app window are all there already. KDE's own window
 manager places it (`shell/kwin-guide.js`).
+
+**Settings** (`ui/settings.tsx`, asked for by the owner on 24 December 2026).
+Saying a wish stays the short way; the page is for whoever does not know the
+word, or wants to look around. Eight doors (`areas` in `catalogue.json`), most
+of them saying what is set now, and behind them the same live controls as everywhere,
+the pages that belong there (Worlds, Models, Keys) and the door to the page of
+KDE's System Settings. Virgil's line stays at the foot: typing finds a
+setting, one of Virgil's or a page of KDE's (`server/pages.mjs`), and Enter
+asks. A name alone opens its place, a wish ("bluetooth off")
+is done, a question is answered. The answer, and anything that waits for a yes,
+stands above the line, and the page stays where it is. With
+the question goes what the page shows (`server/where.mjs`), so "is this too
+bright?" needs no explaining; the names of networks and devices do not go.
+"This computer" and "Privacy" say facts (`server/computer.mjs`), and only what
+is so on the day.
 
 Deleted from the window: the tabs, the list of every setting, the welcome
 card, the controls that were always on show, the model badge, and, while idle,
@@ -237,7 +256,7 @@ the service it opens (WhatsApp), its line says so.
 
 **Models** (`ui/models.tsx`): one page for what thinks and what hears, in
 the order of how far the words travel: this computer, your Claude, a company
-you have a key for. It is reached from the footer, from the model's name in
+you have a key for. It is reached from the side bar, from the model's name in
 the app window and by the word "models". A model on this computer works like
 the ones that hear: Get, progress, Stop, Use, Remove, no password. It is the
 person's own (`~/.local/share/tlonix-guide/thinking`), and if it fails nothing

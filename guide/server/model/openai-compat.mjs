@@ -104,7 +104,7 @@ export class OpenAiCompat {
     this.ctl?.abort();
   }
 
-  async ask(text, onEvent, attachments = []) {
+  async ask(text, onEvent, attachments = [], beside = "") {
     const at = Date.now();
     const key = await this.resolveKey();
     if (!this.model || (!key && !LOOPBACK.test(this.url))) {
@@ -117,7 +117,7 @@ export class OpenAiCompat {
     const messages = [
       { role: "system", content: this.system },
       ...this.history.slice(-8),
-      { role: "user", content: openAiContent(this.recall(!this.history.length) + text, attachments) },
+      { role: "user", content: openAiContent(this.recall(!this.history.length) + text + beside, attachments) },
     ];
     const tools = TOOLS.map((t) => ({
       type: "function",

@@ -1576,5 +1576,17 @@
     "es": "Averiguar por qué",
     "fr": "Chercher pourquoi",
     "pt-BR": "Descobrir por quê"
+  },
+  "Clock": {
+    "de": "Uhr",
+    "es": "Reloj",
+    "fr": "Horloge",
+    "pt-BR": "Relógio"
+  },
+  "The time; behind it the month, the weather, alarms, timers and other cities": {
+    "de": "Die Zeit; dahinter der Monat, das Wetter, Wecker, Timer und andere Städte",
+    "es": "La hora; detrás, el mes, el tiempo, alarmas, temporizadores y otras ciudades",
+    "fr": "L’heure ; derrière elle, le mois, la météo, les alarmes, les minuteurs et d’autres villes",
+    "pt-BR": "A hora; por trás dela, o mês, o tempo, alarmes, timers e outras cidades"
   }
 }

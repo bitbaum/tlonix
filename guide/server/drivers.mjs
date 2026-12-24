@@ -565,6 +565,29 @@ const skyLook = {
   },
 };
 
+// The weather is asked for in two places, by the sky and by the clock in every
+// bar; to a person it is one thing, on or off (TLONIX_WEATHER: as this machine
+// has it before anyone chose).
+const weatherParts = async (s) =>
+  JSON.parse(await plasmaScript(`var on=${JSON.stringify(s.params.plugins)},all=[],first=${JSON.stringify(process.env.TLONIX_WEATHER === "0" ? "false" : "true")};desktops().forEach(function(d){if(on.indexOf(d.wallpaperPlugin)<0)return;d.currentConfigGroup=["Wallpaper",d.wallpaperPlugin,"General"];all.push({desk:d.id,on:String(d.readConfig("Weather",first))!=="false"})});panels().forEach(function(p){p.widgets(${JSON.stringify(s.params.clock)}).forEach(function(w){w.currentConfigGroup=["General"];all.push({bar:p.id,clock:w.id,on:String(w.readConfig("weather",first))!=="false"})})});print(JSON.stringify(all))`));
+const setWeather = (parts) =>
+  plasmaScript(`${JSON.stringify(parts)}.forEach(function(x){if(x.desk!==undefined){var d=desktopById(x.desk);if(!d)return;d.currentConfigGroup=["Wallpaper",d.wallpaperPlugin,"General"];d.writeConfig("Weather",x.on);d.reloadConfig()}else{var p=panelById(x.bar),w=p&&p.widgetById(x.clock);if(!w)return;w.currentConfigGroup=["General"];w.writeConfig("weather",x.on);w.reloadConfig()}})`);
+const weather = {
+  async read(s) {
+    const parts = await weatherParts(s);
+    return parts.length ? parts.some((x) => x.on) : null;
+  },
+  snapshot: weatherParts,
+  async apply(s, v) {
+    const parts = await weatherParts(s);
+    if (!parts.length) throw new Error("neither the sky nor the clock is on this desktop");
+    await setWeather(parts.map((x) => ({ ...x, on: v })));
+  },
+  async restore(s, snap) {
+    await setWeather(snap);
+  },
+};
+
 const IMAGE = /\.(png|jpe?g|webp|avif|svg)$/i;
 async function pictureFiles() {
   const roots = [join(homedir(), "Pictures"), join(homedir(), ".local/share/wallpapers"), "/run/current-system/sw/share/wallpapers"];
@@ -1217,6 +1240,7 @@ export const drivers = {
   nightWarmth,
   world,
   skyLook,
+  weather,
   stillWallpaper,
   panel,
   deskStyle,

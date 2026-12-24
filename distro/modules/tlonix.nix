@@ -40,7 +40,10 @@ let
   };
 
   # The desktop a new person starts with: the panel, the login, the splash.
-  desktop = pkgs.callPackage ../pkgs/desktop { inherit sky look location; };
+  desktop = pkgs.callPackage ../pkgs/desktop {
+    inherit sky look location;
+    defaultWeather = cfg.sky.weather.enable;
+  };
 
   # The keys: one definition (distro/keys/scheme.json), rebound with tlonix.keys.
   scheme = lib.importJSON ../keys/scheme.json;
@@ -601,6 +604,8 @@ let
 in
 {
   imports = [
+    # The desktop goes first on a busy computer: tlonix.steady.
+    ./steady.nix
     # Keeping the machine current: tlonix.updates.
     ./updates.nix
     # What somebody who builds things expects to be there: tlonix.shell.tools.
@@ -662,13 +667,15 @@ in
       default = [
         pkgs.haruna
         pkgs.kdePackages.kcalc
+        pkgs.kdePackages.kclock
       ];
-      defaultText = lib.literalExpression "[ pkgs.haruna pkgs.kdePackages.kcalc ]";
+      defaultText = lib.literalExpression "[ pkgs.haruna pkgs.kdePackages.kcalc pkgs.kdePackages.kclock ]";
       example = lib.literalExpression "[ pkgs.vlc ]";
       description = ''
         What anybody expects of a computer on its first day and Plasma does
-        not bring: something that plays a film, and a calculator. An empty
-        list leaves them out.
+        not bring: something that plays a film, a calculator, and the clock app
+        that rings the alarms and timers of the clock in the bar. A list of
+        your own replaces all three; an empty one leaves them out.
       '';
     };
 
@@ -711,7 +718,8 @@ in
         Let the sky show the real weather. Every 15 minutes the wallpaper asks
         api.open-meteo.com for the weather at the place above, rounded to 0.1
         degree, and sends nothing else. `false` makes no call; the sun, the
-        moon and the stars are computed on the machine either way.
+        moon and the stars are computed on the machine either way. It is also
+        what the clock in the bar starts with, for whoever has not chosen.
       '';
     };
 
@@ -1260,7 +1268,11 @@ in
             '')
           ];
           # Ours and the plain one are never there together.
-          serviceConfig.ExecStartPre = "-${pkgs.systemd}/bin/systemctl --user stop tlonix-desktop-rescue.service";
+          # (Stopped in its first moment it would count as failed: forgotten.)
+          serviceConfig.ExecStartPre = [
+            "-${pkgs.systemd}/bin/systemctl --user stop tlonix-desktop-rescue.service"
+            "-${pkgs.systemd}/bin/systemctl --user reset-failed tlonix-desktop-rescue.service"
+          ];
           # Should it fall three times in a minute, systemd stops trying, and
           # a person would sit in front of a black screen. Then a plain one.
           # (systemd asks for it at every fall; it comes only at the last.)
@@ -1279,9 +1291,20 @@ in
             Type = "exec";
             Slice = "session.slice";
             # Only when systemd has given up: one fall is followed by a new
-            # start of Tlonix's own, and that is better than this.
+            # start of Tlonix's own, and that is better than this. It waits for
+            # the outcome: asked while this is still looking, systemd does not
+            # ask again, and after quick falls nobody would come at all.
             ExecCondition = pkgs.writeShellScript "tlonix-desktop-gave-up" ''
-              [ "$(${pkgs.systemd}/bin/systemctl --user show -p Result --value plasma-plasmashell.service)" = start-limit-hit ]
+              trap 'exit 0' TERM # stopped, because Tlonix's own starts again: that is no failure
+              for _ in $(${pkgs.coreutils}/bin/seq 300); do
+                now=$(${pkgs.systemd}/bin/systemctl --user show -p Result -p ActiveState plasma-plasmashell.service)
+                case "$now" in
+                  *Result=start-limit-hit*) exit 0 ;;
+                  *ActiveState=active*) exit 1 ;;
+                esac
+                ${pkgs.coreutils}/bin/sleep 0.2
+              done
+              exit 1
             '';
             ExecStartPre = "${pkgs.coreutils}/bin/rm -f %E/plasma-${desktop.rescueId}-appletsrc";
             ExecStart = "${pkgs.kdePackages.plasma-workspace}/bin/plasmashell --no-respawn --shell-plugin ${desktop.rescueId}";
@@ -1305,6 +1328,10 @@ in
             # Plasma keeps a person's panels in a file named after the shell.
             # So that nobody's panels start over the day the shell becomes
             # ours, theirs are carried across once, before the desktop starts.
+            # A running timer is seen in the clock's panel; KClock's own card for
+            # it stays in the notices all the time, and removing the timer while
+            # the card is there can bring its service down.
+            "xdg/kclockrc".text = "[Global]\ntimerNotification=Never\n";
             "xdg/plasma-workspace/env/tlonix-shell.sh".text = ''
               c="''${XDG_CONFIG_HOME:-$HOME/.config}"
               if [ ! -e "$c/plasma-${desktop.shellId}-appletsrc" ] && [ -e "$c/plasma-org.kde.plasma.desktop-appletsrc" ]; then
@@ -1458,6 +1485,7 @@ in
             TLONIX_GUIDE_FLAKE = cfg.guide.flake.dir;
             TLONIX_GUIDE_HOST = cfg.guide.flake.host;
             TLONIX_GUIDE_SETTINGS = "user";
+            TLONIX_WEATHER = if cfg.sky.weather.enable then "1" else "0";
             TLONIX_GUIDE_SHORTCUT = if cfg.keys.virgil == null then "" else cfg.keys.virgil;
             TLONIX_GUIDE_LISTEN_SHORTCUT = if cfg.keys.virgilSpeak == null then "" else cfg.keys.virgilSpeak;
             TLONIX_GUIDE_ALT_SHORTCUT = cfg.guide.altShortcut;
@@ -1468,6 +1496,12 @@ in
             TLONIX_GUIDE_WELCOME_ON_START = "1";
             TLONIX_GUIDE_VOICE_LANGUAGE = cfg.guide.voice.language;
             TLONIX_GUIDE_STANDARD_APPS = if cfg.guide.standardApps then "1" else "0";
+            # How many versions the start menu holds; 0: all there are.
+            TLONIX_GUIDE_VERSIONS =
+              let
+                menu = if config.boot.loader.grub.enable then config.boot.loader.grub else config.boot.loader.systemd-boot;
+              in
+              toString (if menu.configurationLimit == null then 0 else menu.configurationLimit);
           }
           // lib.optionalAttrs (cfg.guide.systemSettings != null) {
             TLONIX_GUIDE_SYSTEM_FILE = baseNameOf (toString cfg.guide.systemSettings);

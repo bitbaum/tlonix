@@ -98,6 +98,7 @@ jobs:
             ".#checks.${{ matrix.system }}.sky-install" \
             ".#checks.${{ matrix.system }}.look" \
             ".#checks.${{ matrix.system }}.astro" \
+            ".#checks.${{ matrix.system }}.clock" \
             ".#checks.${{ matrix.system }}.options" \
             ".#checks.${{ matrix.system }}.keys" \
             ".#checks.${{ matrix.system }}.ledger" \
@@ -180,7 +181,9 @@ jobs:
         #          and prints; it says nothing about itself.
         # updates: an update that does not start is given up by the start menu,
         #          the version before runs again, and the next one goes through.
-        test: [desktop, login, becomes, weight, printing, updates]
+        # steady:  the desktop goes first on an overloaded computer, and a hard
+        #          power-off leaves notes the next start can read.
+        test: [desktop, login, becomes, weight, printing, steady, updates]
     runs-on: ubuntu-latest
     timeout-minutes: 60
     concurrency:

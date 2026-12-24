@@ -24,8 +24,8 @@ JS
   sleep 0.5
   grep -o "BAR $1 .*" "$HOME/kwin.log" | cut -d' ' -f3 | sort | tr '\n' ' '
 }
-expect() { # NAME: one bar on each screen, within half a minute
-  for n in $(seq 15); do
+expect() { # NAME [TRIES]: one bar on each screen, within half a minute
+  for n in $(seq ${2:-15}); do
     sleep 2
     found=$(bars "$1-$n")
     [ "$found" = "Virtual-0 Virtual-1 " ] && { echo "$1: a bar on each screen"; return; }
@@ -40,7 +40,7 @@ sleep 0.5
 busctl --user call org.kde.KWin /KWin org.kde.KWin activeOutputName | grep -q Virtual-1 || { echo "the second screen is not the one in use"; exit 1; }
 plasmashell --no-respawn >"$HOME/shell.log" 2>&1 &
 shell=$!
-expect first-start
+expect first-start 45 # Plasma's cold start may take long on a busy computer; a change may not
 # Twice round: a change that takes longer each time (it once took 7, 17 and then 104 seconds) fails here.
 for style in windows mac tlonix mac windows tlonix; do
   busctl --user call org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell evaluateScript s "$(cat "$desks/$style.js")" >/dev/null

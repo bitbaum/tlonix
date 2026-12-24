@@ -21,7 +21,7 @@ export function run(cmd, args, { timeout = 15000, maxBuffer = 4 << 20, cwd } = {
 const tail = (text, n) => text.trim().split("\n").filter(Boolean).slice(-n);
 const settle = (p, fallback = null) => p.then((v) => v, () => fallback);
 
-async function battery(sysfs = "/sys/class/power_supply") {
+export async function battery(sysfs = "/sys/class/power_supply") {
   const out = [];
   for (const d of await readdir(sysfs).catch(() => [])) {
     if (!/^BAT/.test(d)) continue;
