@@ -126,10 +126,21 @@
       '';
       # A keyboard of another country, as System Settings would set it.
       environment.etc."tlonix-test/keyboard.sh".text = ''
+        # Asked again when the desktop did not hear it: left on the French
+        # keyboard, every key after it is another one.
         kwriteconfig6 --notify --file kxkbrc --group Layout --key LayoutList "$1"
         kwriteconfig6 --notify --file kxkbrc --group Layout --key Use --type bool true
-        sleep 2
-        busctl --user call org.kde.keyboard /Layouts org.kde.KeyboardLayouts getLayoutsList
+        for _ in 1 2 3 4 5; do
+          sleep 2
+          now=$(busctl --user call org.kde.keyboard /Layouts org.kde.KeyboardLayouts getLayoutsList)
+          case "$now" in *"\"$1\""*) echo "$now"; exit 0 ;; esac
+          # (Only a change is told: off and on again.)
+          kwriteconfig6 --notify --file kxkbrc --group Layout --key Use --type bool false
+          kwriteconfig6 --notify --file kxkbrc --group Layout --key Use --type bool true
+          busctl --user emit /Layouts org.kde.keyboard reloadConfig
+        done
+        echo "still: $now"
+        exit 1
       '';
       # A program with words on the screen, which writes down that Ctrl+C reached it.
       environment.etc."tlonix-test/words.sh".text = ''

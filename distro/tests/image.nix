@@ -330,8 +330,9 @@ in
       stick = create_machine("${
         computer {
           memory = 6144;
-          # A screen that can also be a small one and a very large one.
-          more = stickAsUsb ++ disk ++ [ "-global VGA.vgamem_mb=64 -global VGA.xmax=3840 -global VGA.ymax=2160" ];
+          # A screen that can also be a small one and a very large one. (Said
+          # of a device by name: "-global VGA…" makes QEMU leave its own out.)
+          more = stickAsUsb ++ disk ++ [ "-device VGA,vgamem_mb=64,xmax=3840,ymax=2160" ];
         }
       }", name="stick")
       # So that the machine is switched off if anything below fails: the

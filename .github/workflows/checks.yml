@@ -32,9 +32,10 @@ on:
         default: everything
 
 # On main the group is keyed per COMMIT: a newer merge must never cancel an
-# older commit's run (fleet templates/ci).
+# older commit's run (fleet templates/ci). And per event: on 2026-12-24 the
+# daily scan of a commit cancelled that commit's own deploy.
 concurrency:
-  group: checks-${{ github.ref }}-${{ github.ref == 'refs/heads/main' && github.sha || 'branch' }}
+  group: checks-${{ github.ref }}-${{ github.ref == 'refs/heads/main' && format('{0}-{1}', github.sha, github.event_name) || 'branch' }}
   cancel-in-progress: true
 
 permissions:
