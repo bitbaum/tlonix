@@ -8,6 +8,16 @@
   <updated>2026-12-24T01:00:00Z</updated>
   <author><name>Tlonix</name><uri>https://tlonix.com/</uri></author>
   <entry>
+    <title>The site fits the screen you have</title>
+    <link rel="alternate" type="text/html" href="https://tlonix.com/log.html#any-screen"/>
+    <id>https://tlonix.com/log.html#any-screen</id>
+    <published>2026-12-24T07:20:00Z</published>
+    <updated>2026-12-24T07:20:00Z</updated>
+    <content type="html">&lt;p&gt;Every page of this site now fits a small phone, a phone held sideways, a tablet, a laptop and a very wide monitor. On wide screens the pictures stay beside the words instead of drifting to the edge, and lines stay short enough to read.&lt;/p&gt;
+        &lt;p&gt;The menu opens without scrolling, the language is always one tap away, and touch screens of any size can choose a World. Virgil keeps clear of the buttons around it, and a tap beside his panel closes it.&lt;/p&gt;
+        &lt;p&gt;If your account cannot be read for a moment, the site says so and offers to try again. It used to send you to sign in again.&lt;/p&gt;</content>
+  </entry>
+  <entry>
     <title>Like a Mac, like Windows, and back, in about a second</title>
     <link rel="alternate" type="text/html" href="https://tlonix.com/log.html#desk-in-place"/>
     <id>https://tlonix.com/log.html#desk-in-place</id>
