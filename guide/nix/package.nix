@@ -27,6 +27,11 @@
   bluez,
   xdg-utils,
   libsecret,
+  bubblewrap,
+  dbus,
+  wayland,
+  wayland-scanner,
+  writeText,
 }:
 
 let
@@ -105,6 +110,30 @@ let
     meta.mainProgram = "tlonix-guide-shell";
   };
 
+  # His own desktop: mouse and keyboard for it, and what runs in its box
+  # (server/desk.mjs). KWin and Firefox are the running system's own.
+  hands = stdenv.mkDerivation {
+    pname = "tlonix-guide-hands";
+    version = "0.1.0";
+    dontUnpack = true;
+    nativeBuildInputs = [ wayland-scanner ];
+    buildInputs = [ wayland ];
+    buildPhase = ''
+      xml=${kdePackages.plasma-wayland-protocols}/share/plasma-wayland-protocols/fake-input.xml
+      wayland-scanner client-header $xml fake-input.h
+      wayland-scanner private-code $xml fake-input.c
+      cc -O2 -Wall -I. ${../shell/hands.c} fake-input.c -lwayland-client -lm -o tlonix-guide-hands
+    '';
+    installPhase = "install -Dm755 tlonix-guide-hands $out/bin/tlonix-guide-hands";
+  };
+  deskParts = writeText "tlonix-guide-desk.json" (builtins.toJSON {
+    bwrap = lib.getExe bubblewrap;
+    bus = "${dbus}/bin/dbus-run-session";
+    python = "${python}/bin/python3";
+    script = "${../shell/desk.py}";
+    hands = "${hands}/bin/tlonix-guide-hands";
+  });
+
   # Programs the settings are changed with. The running Plasma's own tools
   # come first (/run/current-system/sw/bin), so they always match it.
   runtime = [
@@ -127,7 +156,7 @@ buildNpmPackage {
   version = "0.1.0";
   inherit src nodejs;
 
-  npmDepsHash = "sha256-QssNw5L/EtX+EooMkQeh37XFG/mId8W12h+VtF3qbjY=";
+  npmDepsHash = "sha256-F6AtfBtpmWngsxay/mpGPdnsE83V0tZYFaDJoJwDqAA=";
 
   nativeBuildInputs = [ makeWrapper ];
 
@@ -141,7 +170,11 @@ buildNpmPackage {
   postPatch = "cp ${../../distro/keys/scheme.json} keys.json";
 
   npmBuildScript = "build";
-  postBuild = "npx esbuild shared/pause.mjs --bundle --format=esm --platform=node --outfile=shared/pause.mjs --allow-overwrite";
+  postBuild = ''
+    for f in pause markdown; do
+      npx esbuild shared/$f.mjs --bundle --format=esm --platform=node --outfile=shared/$f.mjs --allow-overwrite
+    done
+  '';
   # dbus-next's optional usocket is a node-gyp build whose config keeps the
   # whole npm cache (276 MiB) alive; the session bus works over Node's own
   # sockets without it.
@@ -152,6 +185,7 @@ buildNpmPackage {
       --add-flags $out/lib/node_modules/tlonix-guide/server/main.mjs \
       --set-default TLONIX_GUIDE_SHELL ${lib.getExe shell} \
       --set-default TLONIX_GUIDE_LINE ${shell}/bin/tlonix-guide-line \
+      --set-default TLONIX_GUIDE_DESK ${deskParts} \
       --set-default TLONIX_GUIDE_SPEECH_ENGINE ${speechEngine} \
       --set-default TLONIX_GUIDE_THINK_ENGINE ${thinkEngine} \
       --set-default TLONIX_GUIDE_UI $out/lib/node_modules/tlonix-guide/dist \

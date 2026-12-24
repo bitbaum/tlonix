@@ -53,7 +53,7 @@ export class Line {
    * take(words, o)  words to { text, done, page, get, print, rest } (takes.mjs)
    * begin()         a new take: { along(words, o) → letters that are so, drop() }, or null
    * hand(words)     what needs the window goes there
-   * ask(words)      in a conversation: a model answers { text, look }; look: it is to be seen in the window
+   * ask(words, step)  in a conversation: a model answers { text, … }; step(line) tells what it is doing
    * quit()          that answer is not wanted any more
    * talk(on)        a conversation begins, or is over
    * along()         whether the ears can read along while somebody speaks
@@ -279,7 +279,7 @@ export class Line {
     this.asking = true;
     let a;
     try {
-      a = await this.ask(rest);
+      a = await this.ask(rest, (doing) => doing && no === this.no && this.draw({ note: doing, thinking: true }));
     } finally {
       this.asking = false;
       clearInterval(alive);

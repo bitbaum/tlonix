@@ -23,9 +23,9 @@ import { Speech } from "./speech";
 import { Control, fmt } from "./controls";
 import { NowPlaying } from "./playing";
 import { PlaceView } from "./place";
-import { BEHIND, findPages, Privacy, SettingsArea, SettingsHome, SystemPages, ThisComputer, type Asked } from "./settings";
+import { Account, BEHIND, findPages, Privacy, SettingsArea, SettingsHome, SystemPages, ThisComputer, type Asked } from "./settings";
 import { Pages, Rail, RailButton, type Page } from "./rail";
-import type { Area, AreaPage, SystemPage, Models, Playing, Place, App, Card, CardItem, Mood, Offer, Option, Proposal, Recent, Setting, SpeechView, ThinkView, Value } from "./types";
+import type { AccountView, Area, AreaPage, Ask, DeskView, SystemPage, Models, Playing, Place, App, Card, CardItem, Mood, Offer, Option, Proposal, Recent, Setting, SpeechView, ThinkView, Value } from "./types";
 
 // Six Worlds a day, a different six tomorrow: the picker stays small however
 // many Worlds there are.
@@ -72,6 +72,21 @@ const short = (v: unknown, n = 48) => {
 };
 function stepFor(name: string, input: any): ThinkingStep {
   switch (name) {
+    case "installed_apps":
+      return { label: "Looking at what is installed" };
+    case "search_web":
+      return { label: "Searching the web", detail: short(input?.query) };
+    case "desk_open":
+    case "desk_act":
+    case "desk_look":
+      return { label: "Working on his own desktop", detail: short(String(input?.url || "")) };
+    case "my_products":
+    case "use_product":
+      return { label: "Looking into your account", detail: short(String(input?.name || "").replace(/^(orangecat|loki)_/, "").replaceAll("_", " ")) };
+    case "read_page":
+      return { label: "Reading", detail: short(String(input?.url || "").replace(/^https?:\/\/(www\.)?/, "")) };
+    case "write_report":
+      return { label: "Writing the report", detail: short(input?.title) };
     case "system_status":
       return { label: "Looking at the machine" };
     case "read_config":
@@ -143,6 +158,9 @@ function App() {
   const [said, setSaid] = useState(""); // said in the launcher, on its way here
   const [card, setCard] = useState<Card>({ items: [], sentence: "" });
   const [recent, setRecent] = useState<Recent[]>([]);
+  const [asks, setAsks] = useState<Record<string, Ask>>({}); // in the person's name, waiting for their yes
+  const [desk, setDesk] = useState<DeskView>({ on: false });
+  const [account, setAccount] = useState<AccountView | null>(null);
   const [proposals, setProposals] = useState<Record<string, Proposal>>({});
   const [messages, setMessages] = useState<ChatMessageData[]>([]);
   const [live, setLive] = useState<{ text: string; steps: ThinkingStep[] } | null>(null);
@@ -300,6 +318,10 @@ function App() {
   const loadStanding = useCallback(() => {
     loadInfo();
     api<Card>("/api/pending").then(setCard).catch(() => {});
+    api<DeskView>("/api/desk").then(setDesk).catch(() => {});
+    api<AccountView & { asks: Ask[] }>("/api/account")
+      .then(({ asks, ...a }) => (setAccount(a), setAsks(Object.fromEntries(asks.map((x) => [x.id, x])))))
+      .catch(() => {});
     api<{ proposals: Proposal[] }>("/api/system")
       .then((r) => setProposals(Object.fromEntries(r.proposals.map((p) => [p.id, p]))))
       .catch(() => {});
@@ -409,7 +431,11 @@ function App() {
                 for (const i of (data as Card).items) next[i.id] = { ...(next[i.id] || {}), value: i.value, said: i.to };
                 return next;
               });
-            } else if (ev === "playing") setPlaying(data);
+            } else if (ev === "account") setAccount(data);
+            else if (ev === "account-trouble") setNote(data.message);
+            else if (ev === "desk") setDesk(data);
+            else if (ev === "ask") setAsks(({ [data.id]: _, ...a }) => (data.over ? a : { ...a, [data.id]: data }));
+            else if (ev === "playing") setPlaying(data);
             else if (ev === "speech") setSpeech(data);
             else if (ev === "thinking") setThinking(data);
             else if (ev === "models") {
@@ -447,11 +473,24 @@ function App() {
   }, [loadRecent, loadStanding]);
 
   // Nothing moves while the person works in another window (styles.css, data-away).
+  // What comes in gently is there at once instead: standing still at its first
+  // moment it would be invisible, and a card could wait for a yes unseen.
   useEffect(() => {
-    const look = () => document.documentElement.toggleAttribute("data-away", !document.hasFocus());
+    const arrive = () => {
+      if (!document.documentElement.hasAttribute("data-away")) return;
+      for (const a of document.getAnimations()) if (a.effect?.getComputedTiming().iterations !== Infinity) a.finish();
+    };
+    const look = () => {
+      document.documentElement.toggleAttribute("data-away", !document.hasFocus());
+      arrive();
+    };
     look();
     for (const e of ["focus", "blur"]) window.addEventListener(e, look);
-    return () => ["focus", "blur"].forEach((e) => window.removeEventListener(e, look));
+    document.addEventListener("animationstart", arrive, true);
+    return () => {
+      ["focus", "blur"].forEach((e) => window.removeEventListener(e, look));
+      document.removeEventListener("animationstart", arrive, true);
+    };
   }, []);
 
   // Called by the window program when it is shown or hidden.
@@ -851,6 +890,7 @@ function App() {
   const skyLook = byId.get("wallpaperLook");
   const deskStyle = byId.get("deskStyle");
   const open = Object.values(proposals);
+  const standing = open.length + Object.keys(asks).length + (desk.on && desk.png ? 1 : 0); // cards that wait for a yes, of both kinds
   const getApp = (attr: string) => {
     setQuery("");
     setPanel(null);
@@ -880,9 +920,9 @@ function App() {
     ask(`Tell me about ${app.name} before I choose: who makes it, what to watch out for, and what else would do the same.`);
   };
   const appActions = { onGet: getApp, onRemove: removeApp, onWeb: webApp, onAsk: askAbout };
-  const offer = !typing && !talking && !card.items.length && !open.length && !panel ? offers.find((o) => !sessionStorage.getItem(`offer:${o.id}`) && !localStorage.getItem(`offer:${o.id}`)) : undefined;
+  const offer = !typing && !talking && !card.items.length && !standing && !panel ? offers.find((o) => !sessionStorage.getItem(`offer:${o.id}`) && !localStorage.getItem(`offer:${o.id}`)) : undefined;
   const speaking = take.status !== "idle" || Boolean(take.problem);
-  const quiet = !speaking && !typing && !talking && !card.items.length && !open.length && !panel && !note;
+  const quiet = !speaking && !typing && !talking && !card.items.length && !standing && !panel && !note;
   // A conversation reads like one: what was said above, where you say the
   // next thing at the bottom. The quick window, empty, stays one line.
   const chat = talking || mode === "app";
@@ -1009,9 +1049,13 @@ function App() {
   // seen wherever the page is scrolled to.
   const waits = (
     <>
+            {Object.values(asks).map((a) => (
+              <AskCard key={a.id} a={a} onTrouble={setNote} onGone={() => setAsks(({ [a.id]: _, ...rest }) => rest)} />
+            ))}
             {open.map((p) => (
               <ProposalCard key={p.id} p={p} onAsk={onSend} />
             ))}
+            {desk.on && desk.png ? <DeskPicture d={desk} onTrouble={setNote} /> : null}
     </>
   );
   const choices = (
@@ -1187,7 +1231,7 @@ function App() {
             )}
               </div>
               <div className="g-dock" ref={dockRef}>
-                {page && (beside || open.length || card.items.length || note) ? (
+                {page && (beside || standing || card.items.length || note) ? (
                   <div className="g-standing">
                     {beside ? (
                       <section className="g-aside" aria-label="Virgil's answer" aria-live="polite" ref={asideRef}>
@@ -1314,7 +1358,8 @@ function App() {
               area ? (
                 <SettingsArea area={area} focus={shownSetting} ctx={settingsCtx} onRefresh={refreshArea}>
                   {area.id === "computer" ? <ThisComputer onAsk={settingsCtx.onAsk} onTrouble={setNote} /> : null}
-                  {area.id === "privacy" ? <Privacy models={models} speech={speech} onPage={settingsCtx.onPage} /> : null}
+                  {area.id === "virgil" ? <Account account={account} onTrouble={setNote} /> : null}
+                  {area.id === "privacy" ? <Privacy models={models} speech={speech} account={account} onPage={settingsCtx.onPage} /> : null}
                 </SettingsArea>
               ) : (
                 <SettingsHome ctx={settingsCtx} recent={card.items.length ? [] : recent} pages={systemPages} onUndo={(r) => api("/api/undo-kept", { commit: r.commit }).then(() => (setValues({}), setNote(`Undone: ${r.text}`))).catch((e) => setNote(e.message))} />
@@ -1322,7 +1367,7 @@ function App() {
             ) : null}
 
             {/* The first question a new computer asks: where are you coming from? */}
-            {deskStyle && (panel === "desktop" || (mode === "app" && fresh && !panel && !place && !typing && !talking && !card.items.length && !open.length)) ? (
+            {deskStyle && (panel === "desktop" || (mode === "app" && fresh && !panel && !place && !typing && !talking && !card.items.length && !standing)) ? (
               <Desks title={fresh ? "What are you used to?" : "How the desktop is laid out"} now={values.deskStyle?.value} onPick={(v) => change("deskStyle", v)} />
             ) : null}
 
@@ -1486,7 +1531,7 @@ function App() {
 
             {fresh && quiet && !offer && listenKeys ? <p className="g-keys">{listenKeys.replaceAll("+", " + ")} to speak instead.</p> : null}
 
-            {(quiet && !offer && !chat) || (empty && !typing && !card.items.length && !open.length && !speaking) ? (
+            {(quiet && !offer && !chat) || (empty && !typing && !card.items.length && !standing && !speaking) ? (
               <p className="g-try">
                 <span>Try</span>
                 {EXAMPLES.map((t) => (
@@ -1608,6 +1653,53 @@ const STANDS: Record<Proposal["status"], string> = {
   refused: "Not done: no password was given, so nothing changed.",
   cancelled: "Left as it was.",
 };
+
+const ASKS: Record<Ask["status"], string> = { waits: "Nothing is sent before your yes.", doing: "On its way…", done: "Done.", failed: "That did not work.", no: "Not sent." };
+
+/** What he does on his own desktop, as it happens, and a way to end it. */
+function DeskPicture({ d, onTrouble }: { d: DeskView; onTrouble: (m: string) => void }) {
+  return (
+    <figure className="g-desk">
+      <img src={`data:image/png;base64,${d.png}`} width={1280} height={800} alt="What Virgil sees on his own desktop now" />
+      <figcaption>
+        <span>His own desktop. Your screen and your mouse stay yours.</span>
+        <button type="button" className="g-ghost small" onClick={() => void api("/api/desk/stop", {}).catch((e) => onTrouble(e.message))}>
+          Stop
+        </button>
+      </figcaption>
+    </figure>
+  );
+}
+
+/** Something that would reach others: every word of it, and a yes. */
+function AskCard({ a, onTrouble, onGone }: { a: Ask; onTrouble: (m: string) => void; onGone: () => void }) {
+  const answer = (yes: boolean) => void api("/api/ask/answer", { id: a.id, yes }).catch((e) => (onTrouble(e.message), onGone()));
+  return (
+    <div className={`g-proposal ${a.status}`}>
+      <p className="g-sentence">{`${a.product}: ${a.title}`}</p>
+      {a.lines.map((l) => (
+        <p key={l} className="g-ask-line">{l}</p>
+      ))}
+      <p className={a.status === "doing" ? "g-progress busy" : "g-progress"}>{a.status === "failed" && a.said ? `${ASKS.failed} ${a.said}` : ASKS[a.status]}</p>
+      <div className="g-actions">
+        {a.status === "waits" ? (
+          <>
+            <button type="button" className="g-primary" onClick={() => answer(true)}>
+              Yes
+            </button>
+            <button type="button" className="g-ghost" onClick={() => answer(false)}>
+              No
+            </button>
+          </>
+        ) : a.status !== "doing" ? (
+          <button type="button" className="g-ghost" onClick={onGone}>
+            Close
+          </button>
+        ) : null}
+      </div>
+    </div>
+  );
+}
 
 function ProposalCard({ p, onAsk }: { p: Proposal; onAsk: (text: string) => void }) {
   const busy = p.status === "proposed" || p.status === "building" || p.status === "switching";
