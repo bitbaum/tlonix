@@ -320,6 +320,8 @@ only.
 | `tlonix.graphics.nvidia` | `null` | NVIDIA's own driver: `"current"` (GTX 16, RTX 20 and newer) or `"older"` (GTX 750, 900, 10). `tlonix doctor` says which, and the line that accepts its licence. `null`: the free driver. |
 | `tlonix.firmware.enable` | `false` | Update the firmware of the computer and of what is plugged into it, when you ask: `fwupdmgr refresh`, `fwupdmgr get-updates`, `fwupdmgr update`. Nothing is looked for by itself. In the file Virgil writes: `"firmware": true`. |
 | `tlonix.ai.local.gpu` | `true` with `tlonix.graphics.nvidia` | The local model uses the graphics card, through Vulkan. Also for AMD and Intel cards, when you say so. |
+| `tlonix.loki.enable` | `false` | Lets a person put this computer on their [Loki](https://loki.orangecat.ch) account with `tlonix-loki sign-in`, so that work can be sent to it from anywhere. See "On your Loki account". |
+| `tlonix.loki.url` | `"https://loki.orangecat.ch"` | The Loki it joins. |
 | `tlonix.steady.enable` | `true` | The desktop comes before programs, and programs before background builds; memory is kept for it. Out of memory, a program is closed and not the desktop, and Virgil says which. Notes about freezes are kept for `tlonix-steady report`. |
 | `tlonix.updates.enable` | `true` | Keeps the machine current by itself: every hour the flake's inputs are updated and, if anything changed, the machine is built in the background and used from the next start (or at once, with "Use it now" in Virgil). Skips a metered connection and a laptop on battery. A build that failed is tried again after a day. `false` leaves updating to you. |
 | `tlonix.updates.flake` | `"/etc/nixos"` | The folder with the machine's `flake.nix`. Updated and built as its owner; in a git repository the new `flake.lock` is committed. |
@@ -344,6 +346,40 @@ only.
 | `tlonix.guide.voice.language` | the system language's code (`"de"` for `de_CH.UTF-8`) | The language he listens for. `"en"` uses whisper.cpp's English model, anything else its multilingual one (also 148 MB); `"auto"` hears which language it is, a second or more slower and less sure on a short sentence. On the same laptop a German sentence of four seconds took 2.1 to 2.8 s with `"de"` and 3.6 to 5.1 s with `"auto"`, in 305 MB of memory. |
 | `tlonix.guide.flake.dir`, `.host` | `"/etc/nixos"`, `"tlonix"` | The machine's flake, for system changes. |
 | `tlonix.guide.systemSettings` | `null` (the template: `./tlonix.json`) | The file in the flake where Virgil writes, after approval, apps, the local model, the system language and the battery's charge limit. Read by the module: `packages` go into the system, `ai.local` sets `tlonix.ai.local.enable`, `language` sets `i18n.defaultLocale`, and `chargeLimit` becomes a service that writes the limit to the battery at every boot. |
+
+## On your Loki account
+
+With `tlonix.loki.enable = true;` a person puts this computer on their Loki
+account, once:
+
+```sh
+tlonix-loki sign-in
+```
+
+It opens the page where Loki makes a key. Give the computer a name there,
+press Generate, copy the key, paste it into the terminal. The computer is
+then on Loki's Compute page while that person is logged in here, with its
+graphics cards (NVIDIA only: the agent asks `nvidia-smi`) and AI tools.
+`tlonix-loki status` says whether it is, `tlonix-loki sign-out` takes it off.
+
+- What runs is Loki's own agent, built from a pinned commit of
+  [its repository](https://github.com/bitbaum/loki) (`pkgs/loki`), as the
+  person's own service `loki-agent`. It takes only work that names this
+  computer, and that work runs as the person: with their files, their AI
+  tools and their git.
+- It is not started before somebody signs in. It counts as background, so the
+  desktop goes first, and a new version is used from the next login, because
+  a restart ends the sessions that work in it.
+- The key is in `~/.config/loki/fleet-runner-token`, readable by that person
+  alone. It is not in the configuration, on no command line and in no log.
+- When Loki starts Claude Code in a folder, it marks that folder as trusted
+  and adds to the allowed commands in `~/.claude/settings.json`, so that
+  nobody has to be there to answer.
+- `tlonix.loki.enable = false;` stops and removes the service. Projects and
+  the key stay in the home folder; `tlonix-loki sign-out` first removes the
+  key too.
+- Not together with Loki Desktop on the same user: both read the same key and
+  would be two agents for one computer.
 
 ## How Virgil thinks
 
@@ -875,6 +911,13 @@ Firmware, after a yes (`tlonix.firmware.enable`, off by default):
 | Who | Calls | When | Sends | Off switch |
 | --- | --- | --- | --- | --- |
 | fwupd | `https://cdn.fwupd.org` (the list) and `https://fwupd.org` (the files): the Linux Vendor Firmware Service | When you type `fwupdmgr refresh` or `fwupdmgr update`; never by itself | Which list or file. After an update it asks whether to send a report of how it went to `fwupd.org`; answer no and nothing is sent. | `tlonix.firmware.enable = false`, or `"firmware": false` in `tlonix.json` |
+On your Loki account (`tlonix.loki.enable`, off by default), after you signed
+in:
+
+| Who | Calls | When | Sends | Off switch |
+| --- | --- | --- | --- | --- |
+| `tlonix-loki` | `tlonix.loki.url` | When you sign in or ask for the status | Your key, to ask whose it is | Do not sign in |
+| Loki's agent (`loki-agent`) | `tlonix.loki.url`; and whatever your AI tools call | Asks for work every few seconds, reports at least every five minutes | The computer's name, its processor, memory, disk and graphics cards, which programs and AI tools are there and whether they are signed in, the AI sessions open on it, and the state of its projects; then what the work you sent it says. It also asks each AI tool a one-line question now and then to see that it answers, which counts on your account with that tool. | `tlonix-loki sign-out`, or `tlonix.loki.enable = false` |
 
 That is the whole list. The Sun, the Moon, the stars and the place are
 computed on the machine. `tlonix-look` and the installer open no connection.
@@ -1166,6 +1209,7 @@ commands on the left are the ones to type on a machine that runs Tlonix; the
 | A scheme chosen by hand is left alone | choose one, then `tlonix-look` | `desktop` |
 | Nobody is trusted but root | `nix config show trusted-users` | `desktop`, `options` |
 | The location service and the firmware updater are not there | `systemctl list-unit-files \| grep -E "geoclue\|fwupd"` prints nothing | `desktop`, `options` |
+| With `tlonix.loki.enable` a person signs in once and the agent reports this computer, its graphics card and its AI tools to Loki (a stand-in for it); the key is in one file only they can read, on no command line and in no log; without the option there is none of it | `tlonix-loki status` | `loki` |
 | After a yes a printer on the network is found and prints; the computer announces nothing; before the yes there is none of it | `lpstat -e` | `printing`, `options` |
 | Three places open a connection: the sky's and the clock's weather, to one address, and the news feeds you add to the clock | `nix build github:bitbaum/tlonix#checks.x86_64-linux.ledger && cat result` | `ledger` |
 | A place is rounded to 0.1 degree; no place, no sky | | `options`, `look`, `preview` |
@@ -1380,6 +1424,9 @@ distro/pkgs/cli/          the `tlonix` command: one command for the machine,
                           `tlonix doctor` says about the computer
 distro/pkgs/shell/        what the shell in a terminal gets: history search,
                           folders by a few letters, the prompt
+distro/modules/loki.nix   this computer on a Loki account (tlonix.loki)
+distro/pkgs/loki/         Loki's agent, built from the commit in source.json
+                          (update.mjs moves it), and `tlonix-loki`
 distro/pkgs/look/         the colour schemes (generated from Breeze by
                           make-schemes.py, contrast checked), tlonix-look.py,
                           the terminals' colours (terminal.json, tlonix-colours.py),
@@ -1417,6 +1464,7 @@ included.
 nix flake check --all-systems --no-build         # everything evaluates
 nix build .#sky .#sky-plasmoid .#install-sky .#look
 nix build .#cli .#checks.x86_64-linux.cli && cat result   # the `tlonix` command
+nix build .#checks.x86_64-linux.loki && cat result        # a computer joins Loki
 nix build .#checks.x86_64-linux.astro && cat result
 nix build .#checks.x86_64-linux.ledger && cat result
 nix build .#checks.x86_64-linux.worlds && cat result

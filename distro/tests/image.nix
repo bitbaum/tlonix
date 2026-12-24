@@ -636,11 +636,11 @@ in
           print(stick.succeed("ls -l /mnt/nix/var/nix/profiles /mnt/boot/loader/entries"))
           # Its line in the menu, by the system it starts (the file is named
           # by a sum, and the end of the name counts the tries).
-          newest_line = stick.succeed(
+          lines = stick.succeed(
               "grep -lF \"$(readlink /mnt/nix/var/nix/profiles/system-3-link)/init\" /mnt/boot/loader/entries/*.conf"
           ).split()
-          assert len(newest_line) == 1, newest_line
-          newest_line = newest_line[0].rsplit("/", 1)[1].removesuffix(".conf").split("+")[0]
+          assert len(lines) == 1, lines
+          newest_line = lines[0].rsplit("/", 1)[1].removesuffix(".conf").split("+")[0]
 
       stick.succeed("umount -R /mnt", f"cryptsetup close {mapper}")
       stick.shutdown()

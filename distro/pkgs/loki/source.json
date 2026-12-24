@@ -1,0 +1,41 @@
+{
+  "version": "0.8.95",
+  "rev": "760f5f9615518bb51ac0f5e0d5edbeb0f50dbc33",
+  "hash": "sha256-UzBty19TgRSDBVs68hwv37Y/JE+LiLrtMxixz8RE6Ls=",
+  "sparseCheckout": [
+    "desktop/src",
+    "home",
+    "scripts",
+    "src"
+  ],
+  "packages": {
+    "date-fns": {
+      "version": "4.4.0",
+      "hash": "sha512-+1UMbeh68lH1SegH83CGWwpb6OHHbpSgr3+s5Eww5M4CAgswBpoWS0AjTOfEJ33HiYKz1hdj/KTFprzXHmq/6w=="
+    },
+    "zod": {
+      "version": "4.6.7",
+      "hash": "sha512-g8W2D2kU6a8untc053fX1uVBKzM7yqAxW/3zwk83+6RyF2+SKOuV+c0wBDhUwzV1PaGapmZH+rmcUzPf+3CGwg=="
+    },
+    "node-pty": {
+      "version": "1.1.0",
+      "hash": "sha512-20JqtutY6JPXTUnL0ij1uad7Qe1baT46lyolh2sSENDd4sTzKZ4nmAFkeAARDKwmlLjPx6XKRlwRUxwjOy+lUg=="
+    },
+    "node-addon-api": {
+      "version": "7.1.1",
+      "hash": "sha512-5m3bsyrjFWE1xf7nz7YXdN4udnVtXK6/Yfgn5qnahL6bCkf2yKt4k3nuTKAtT4r3IG8JNR2ncsIMdZuAzJjHQQ=="
+    },
+    "esbuild": {
+      "version": "0.28.2",
+      "hash": "sha512-HKVLS8dvII+xoKW9kmqxbRKrnWEXfJJr/FZhhJmiqIB0e053QNYFqOBouTMO/k5sID4MvCiUCvv8b9M4h32wIA=="
+    },
+    "@esbuild/linux-x64": {
+      "version": "0.28.2",
+      "hash": "sha512-4xTZr1FUmSoQW4XIWmit3tzQrUTZM+N3P0XV8xROKYF50XfI7xeO90+1bZvNwxIufQ9hDQVRJH5YhgPVF8A/HQ=="
+    },
+    "@esbuild/linux-arm64": {
+      "version": "0.28.2",
+      "hash": "sha512-pW4AC0P3it8c7do9MVM4p51FzHzdM/TZrerurgRcHJ2WTa1VQ1CIq18xncfpBJw4ojkiZZrKW2yIBWBP92j6Ug=="
+    }
+  }
+}
