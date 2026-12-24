@@ -380,6 +380,7 @@ async function serve() {
       front: frontWindow,
       warm: () => speech.warm(),
       hush,
+      along: () => speech.along,
       hear: (sound) => speech.hear(sound),
       take: (words, { front }) => takeIn(words, { how: "spoken", front }),
       hand: async (words) => {

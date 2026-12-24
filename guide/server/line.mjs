@@ -8,6 +8,8 @@ import { Recording, wav } from "./listen.mjs";
 
 // Below this nobody spoke; a recogniser given silence invents words.
 const SILENCE = 0.004;
+const AGAIN = 300; // ms of new sound before what was said is read again
+const TOO_SLOW = 1200; // a computer that needs longer reads once, at the end
 /** Long enough to read, never in the way. */
 export const stays = (text) => Math.min(1600 + 60 * text.length, 7000);
 const cap = (t) => (t.length > 220 ? `${t.slice(0, t.lastIndexOf(" ", 220))} …` : t);
@@ -39,11 +41,12 @@ export class Line {
    * hear(sound)     sound to words
    * take(words, o)  words to { text, done, page, get, print, rest } (takes.mjs)
    * hand(words)     what needs the window goes there
+   * along()         whether the ears can read along while somebody speaks
    * hush            what else plays goes down, and comes back (hush.mjs)
    * front()         the window in front when the key went down
    */
-  constructor({ draw, hear, take, hand, front = async () => null, warm = () => {}, hush = { down() {}, up() {} }, log = () => {}, record = (o) => new Recording(o) }) {
-    Object.assign(this, { draw, hear, take, hand, front, warm, hush, log, record });
+  constructor({ draw, hear, take, hand, front = async () => null, warm = () => {}, along = () => false, hush = { down() {}, up() {} }, log = () => {}, record = (o) => new Recording(o) }) {
+    Object.assign(this, { draw, hear, take, hand, front, warm, along, hush, log, record });
     this.rec = null;
     this.no = 0; // counts the takes: a late answer never draws over a newer one
   }
@@ -58,6 +61,7 @@ export class Line {
     this.draw({ show: true, words: "", tone: "wait", note: "", level: 0, hold: false });
     // A tap is over before this, and a short dip would be worse than none.
     this.lower = setTimeout(() => this.rec && no === this.no && this.hush.down(), 350);
+    if (this.along()) void this.follow(no);
     this.where = Promise.resolve(this.front()).catch(() => null);
     // The keyboard is held only while the key is, or its repeats would be
     // typed into the program in front. Never over a full screen: a film would
@@ -80,6 +84,27 @@ export class Line {
     this.louder();
     this.no++;
     this.draw({ show: false, hold: false });
+  }
+
+  /** The words while they are being said: only shown, and may still change. */
+  async follow(no) {
+    const mine = () => this.rec && no === this.no;
+    let read = 0;
+    let slow = 0;
+    let first = true;
+    while (mine() && slow < 2) {
+      await new Promise((r) => setTimeout(r, 100));
+      if (!mine() || this.rec.loudest < SILENCE * 3) continue;
+      const sound = this.rec.soFar();
+      if (sound.length - read < AGAIN * 32) continue;
+      read = sound.length;
+      const t = Date.now();
+      const words = await this.hear(wav(sound)).catch(() => "");
+      if (mine() && words) this.draw({ words: cap(words), tone: "grey" });
+      // The first reading also wakes the ears: that one does not count.
+      if (Date.now() - t > TOO_SLOW && !first) slow++;
+      first = false;
+    }
   }
 
   louder() {

@@ -354,6 +354,14 @@ export class Speech {
     return r.text.trim();
   }
 
+  /**
+   * Quick enough to read along while somebody speaks, and on this computer:
+   * the same sound is read again and again, which no company should get.
+   */
+  get along() {
+    return this.model(this.now)?.engine === "sherpa";
+  }
+
   async hear(audio) {
     const now = this.now;
     if (!now) throw fail("Choose how Virgil hears you first.", 503);

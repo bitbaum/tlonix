@@ -71,11 +71,17 @@ export class Recording {
     clearTimeout(this.timer);
     this.p.kill("SIGTERM");
   }
+  /** What was recorded up to now. */
+  soFar() {
+    const all = Buffer.concat(this.chunks);
+    this.chunks = [all];
+    return all.subarray(0, all.length & ~1);
+  }
   /** Closed, and what was recorded. */
   stop() {
     this.close();
-    const all = Buffer.concat(this.chunks);
+    const all = this.soFar();
     this.chunks = [];
-    return all.subarray(0, all.length & ~1);
+    return all;
   }
 }

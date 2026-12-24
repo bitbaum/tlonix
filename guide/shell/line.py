@@ -4,7 +4,8 @@ The guide service starts it and writes one JSON object for each change on its
 stdin; what is in it replaces what was there:
 
   show      whether anything is on the screen
-  words     what was said; tone: "wait", "white" (heard) or "gold" (it is so)
+  words     what was said; tone: "wait", "grey" (may still change),
+            "white" (heard) or "gold" (it is so)
   note      one smaller line below
   level     how loud the microphone is, 0 to 1
   hold      keep the keyboard (while the key is held down, see Line.qml)

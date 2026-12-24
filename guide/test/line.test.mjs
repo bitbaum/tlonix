@@ -20,7 +20,7 @@ function microphone() {
   return { p, start: () => p, now: () => t };
 }
 
-function stand({ heard = "darker", took = { text: "Colours: light → dark.", done: true, rest: "" }, where = { id: "w" } } = {}) {
+function stand({ along = false, heard = "darker", took = { text: "Colours: light → dark.", done: true, rest: "" }, where = { id: "w" } } = {}) {
   const mic = microphone();
   const now = {};
   const seen = [];
@@ -31,6 +31,7 @@ function stand({ heard = "darker", took = { text: "Colours: light → dark.", do
     take: async (words, o) => ((s.took = [words, o]), took),
     hand: async (w) => void s.handed.push(w),
     front: async () => where,
+    along: () => along,
     hush: { down: () => s.other.push("down"), up: () => s.other.push("up") },
     record: (o) => new Recording({ ...o, start: mic.start, now: mic.now }),
   });
@@ -106,6 +107,27 @@ test("what is not plain goes to the window; a full screen keeps its keyboard", a
   await s.settle();
   assert.deepEqual([s.now.tone, s.handed], ["white", ["who was Virgil"]]);
   s.line.cancel();
+});
+
+test("the words stand there while they are being said, only shown, and only if the ears can", async () => {
+  const s = stand({ along: true });
+  s.line.press();
+  s.mic.p.say(loud, 5);
+  await new Promise((r) => setTimeout(r, 160));
+  assert.deepEqual([s.now.words, s.now.tone, s.took], ["darker", "grey", undefined]);
+  const read = s.sounds.length;
+  await new Promise((r) => setTimeout(r, 250));
+  assert.equal(s.sounds.length, read, "nothing new was said: nothing is read again");
+  s.line.release();
+  await s.settle();
+  assert.deepEqual([s.now.tone, s.sounds.length], ["gold", read + 1]);
+  s.line.cancel();
+  const online = stand();
+  online.line.press();
+  online.mic.p.say(loud, 5);
+  await new Promise((r) => setTimeout(r, 160));
+  assert.equal(online.sounds.length, 0);
+  online.line.cancel();
 });
 
 test("other sound goes down for a real take, not for a short press, and always comes back", async () => {

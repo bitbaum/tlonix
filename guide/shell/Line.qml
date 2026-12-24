@@ -30,6 +30,7 @@ QtObject {
     readonly property color white: "#ededf0"
     readonly property color gold: "#e8c07a"
     readonly property color quiet: "#c4c4cc"
+    readonly property color unsure: "#8b8b95"
 
     property var picture: Window {
         id: pic
@@ -117,7 +118,7 @@ QtObject {
                     wrapMode: Text.Wrap
                     maximumLineCount: 3
                     elide: Text.ElideRight
-                    color: line.tone === "gold" ? line.gold : line.white
+                    color: line.tone === "gold" ? line.gold : line.tone === "grey" ? line.unsure : line.white
                     font { family: "Cormorant"; weight: Font.Medium; pixelSize: line.letters }
                     lineHeight: 1.18
                     lineHeightMode: Text.ProportionalHeight
