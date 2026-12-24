@@ -51,7 +51,10 @@ import dbusPkg from "dbus-next";
 import { loadCatalogue, publicView, say, sayChange } from "./catalogue.mjs";
 import { Hush } from "./hush.mjs";
 import { Line, linePicture, SHORT } from "./line.mjs";
-import { isAside, isQuestion, shortAnswer, SPOKEN } from "./talk.mjs";
+import { reportsDir, writeReport } from "./report.mjs";
+import { run } from "./drivers.mjs";
+import { isAside, isQuestion, shortAnswer, SPOKEN, stepLine } from "./talk.mjs";
+import { Reading } from "./web.mjs";
 import { frontWindow } from "./kwin.mjs";
 import { asVirgil, call, hearSignal, sessionBus, systemBus } from "./dbus.mjs";
 import { heldBySystem, HoldOrTap, keysNow, openKey, ours } from "./keys.mjs";
@@ -64,7 +67,7 @@ import { choicesUnder, isAppName, removeWish, searchApps, shelves, withChoices }
 import { addedWebApps, addStandardApps, addWebApp, openWebApp, removeWebApp } from "./webapps.mjs";
 import { openPage, openScreen } from "./screens.mjs";
 import { computer, healthWords } from "./computer.mjs";
-import { menuApps } from "./open.mjs";
+import { launch, menuApps } from "./open.mjs";
 import { struggleSays } from "./struggle.mjs";
 import { openSystemPage, systemPages } from "./pages.mjs";
 import { besideWords, cleanWhere } from "./where.mjs";
@@ -396,7 +399,7 @@ async function serve() {
         await toggle(true, visible ? shape : "popup");
         if (words) events.emit("said", {});
       },
-      ask: (words) => aloud.ask(words),
+      ask: (words, step) => aloud.ask(words, step),
       quit: () => aloud.quit(),
       talk: (on) => aloud.talk(on),
       log,
@@ -522,7 +525,15 @@ async function serve() {
     if (unwanted) throw new Error("the person stopped this answer: do nothing more");
     return await runTool(name, args || {}, toolCtx());
   };
-  const toolCtx = () => ({ state, system, catalogue, moods, screen, doing, namesStay: () => namesStay });
+  const lang = /^[a-z]{2}/.exec(env.LANG || "")?.[0] ?? "en";
+  let reading = new Reading({ lang }); // the web, as this conversation has seen it
+  const report = async (r) => {
+    const file = await writeReport({ ...r, dir: await reportsDir(run), lang });
+    log("a report was written");
+    await launch("xdg-open", [file]).catch((e) => log(`report: ${e.message}`));
+    return { file, name: basename(file) };
+  };
+  const toolCtx = () => ({ state, system, catalogue, moods, screen, doing, namesStay: () => namesStay, reading, report });
   const offers = offerSource(() => systemStatus());
   // The setup that suits this computer: read anew each time, it takes milliseconds.
   async function setup() {
@@ -717,7 +728,9 @@ async function serve() {
         if (heard.chat) provider.fresh();
         heard.chat = chat;
         heard.since = [];
+        reading = new Reading({ lang });
       }
+      reading.begin(wish);
       heard.before = chat ? before(await chats.get(chat)) : "";
       // "play some jazz", "open SoundCloud": done at once, no model needed.
       const did = attachments.length ? null : await doing.atOnce(wish).catch((e) => void log(`at once: ${e.message}`));
@@ -764,6 +777,8 @@ async function serve() {
       const r = unwanted ? stopped : await provider.ask(
         wish,
         (ev) => {
+          // Addresses the model's own maker found for it: they may be read now.
+          if (ev.type === "found") return reading.found(ev.text);
           if (ev.type === "tool" && /search_apps$/.test(ev.name))
             for (const a of withChoices(searchApps(ev.input?.query || "", { category: ev.input?.category || "", limit: 6 }), 6)) looked.set(a.attr || a.id, a);
           send(ev.type, ev);
@@ -809,9 +824,9 @@ async function serve() {
     },
     chat: () => talkChat,
     quit: stopTurn,
-    async ask(words) {
+    async ask(words, step = () => {}) {
       if (turnBusy) return { text: "I am still answering in the window. Say that again in a moment." };
-      const r = await turn(words, { chat: talkChat, spoken: SPOKEN });
+      const r = await turn(words, { chat: talkChat, spoken: SPOKEN, send: (type, ev) => type === "tool" && step(stepLine(ev.name, ev.input)) });
       if (r.stopped) {
         // Broken off: nothing of it stays, and what it proposed is not built.
         if (r.changes?.length && !visible) await state.putBack(r.changes.map((c) => c.setting.id)).catch((e) => log(`put back: ${e.message}`));

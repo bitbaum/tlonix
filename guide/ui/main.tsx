@@ -72,6 +72,14 @@ const short = (v: unknown, n = 48) => {
 };
 function stepFor(name: string, input: any): ThinkingStep {
   switch (name) {
+    case "installed_apps":
+      return { label: "Looking at what is installed" };
+    case "search_web":
+      return { label: "Searching the web", detail: short(input?.query) };
+    case "read_page":
+      return { label: "Reading", detail: short(String(input?.url || "").replace(/^https?:\/\/(www\.)?/, "")) };
+    case "write_report":
+      return { label: "Writing the report", detail: short(input?.title) };
     case "system_status":
       return { label: "Looking at the machine" };
     case "read_config":

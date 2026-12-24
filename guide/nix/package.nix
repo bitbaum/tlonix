@@ -141,7 +141,11 @@ buildNpmPackage {
   postPatch = "cp ${../../distro/keys/scheme.json} keys.json";
 
   npmBuildScript = "build";
-  postBuild = "npx esbuild shared/pause.mjs --bundle --format=esm --platform=node --outfile=shared/pause.mjs --allow-overwrite";
+  postBuild = ''
+    for f in pause markdown; do
+      npx esbuild shared/$f.mjs --bundle --format=esm --platform=node --outfile=shared/$f.mjs --allow-overwrite
+    done
+  '';
   # dbus-next's optional usocket is a node-gyp build whose config keeps the
   # whole npm cache (276 MiB) alive; the session bus works over Node's own
   # sockets without it.

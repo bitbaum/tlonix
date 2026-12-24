@@ -7,6 +7,7 @@
 // say then goes to that provider's servers; nothing is sent without a key.
 // The model gets the same six catalogue tools; the guide service runs them.
 
+import { Limits, TOKENS } from "./limits.mjs";
 import { execFile } from "node:child_process";
 import { anthropicContent } from "./attachments.mjs";
 import { TOOLS } from "./tools.mjs";
@@ -28,6 +29,7 @@ export class AnthropicApi {
     this.log = log;
     this.fetch = f;
     this.history = [];
+    this.search = true;
     this.ctl = null;
   }
 
@@ -49,16 +51,32 @@ export class AnthropicApi {
     let firstTool = null;
     let said = "";
     const messages = [...this.history.slice(-8), { role: "user", content: anthropicContent(this.recall(!this.history.length) + text + beside, attachments) }];
-    const tools = TOOLS.map((t) => ({ name: t.name, description: t.description, input_schema: t.inputSchema }));
+    // Anthropic searches the open web itself, for the person's key (a cent a
+    // search, at most five in a round); pages are read here either way.
+    let search = this.search;
+    const ours = TOOLS.map((t) => ({ name: t.name, description: t.description, input_schema: t.inputSchema }));
+    const tools = () => (search ? [...ours.filter((t) => t.name !== "search_web"), { type: "web_search_20250305", name: "web_search", max_uses: 5 }] : ours);
     this.ctl = new AbortController();
     try {
-      for (let round = 0; round < 4; round++) {
+      const limits = new Limits();
+      for (;;) {
+        const more = limits.next();
         const r = await this.fetch(`${this.url}/v1/messages`, {
           method: "POST",
           signal: this.ctl.signal,
           headers: { "content-type": "application/json", "x-api-key": key, "anthropic-version": "2023-06-01" },
-          body: JSON.stringify({ model: this.model, max_tokens: 600, system: this.system, tools, messages }),
+          body: JSON.stringify({ model: this.model, max_tokens: TOKENS, system: this.system, tools: tools(), ...(more ? {} : { tool_choice: { type: "none" } }), messages }),
         });
+        // Switched off for this key, or not known to this model: then our own.
+        if (r.status === 400 && search) {
+          const why = await r.text();
+          if (/web.?search/i.test(why)) {
+            this.search = search = false;
+            this.log("the model's own web search is not available with this key");
+            continue;
+          }
+          throw new Error(`the provider answered 400: ${why.slice(0, 200)}`);
+        }
         if (!r.ok) throw new Error(`the provider answered ${r.status}: ${(await r.text()).slice(0, 200)}`);
         const res = await r.json();
         const blocks = res.content || [];
@@ -69,7 +87,10 @@ export class AnthropicApi {
             firstToken ??= Date.now() - at;
             said += b.text;
             onEvent({ type: "text", text: b.text });
-          } else if (b.type === "tool_use") {
+          } else if (b.type === "server_tool_use") onEvent({ type: "tool", name: "search_web", input: b.input });
+          else if (b.type === "web_search_tool_result") onEvent({ type: "found", text: (Array.isArray(b.content) ? b.content : []).map((x) => x.url).join("\n") });
+          else if (b.type === "tool_use") {
+            limits.call(b.name, b.input);
             firstTool ??= Date.now() - at;
             onEvent({ type: "tool", name: b.name, input: b.input });
             let out;
@@ -84,7 +105,9 @@ export class AnthropicApi {
             } else results.push({ type: "tool_result", tool_use_id: b.id, content: JSON.stringify(out) });
           }
         }
-        if (res.stop_reason !== "tool_use" || !results.length) break;
+        if (res.stop_reason === "pause_turn" && more) continue;
+        if (res.stop_reason === "max_tokens") said += " …";
+        if (res.stop_reason !== "tool_use" || !results.length || !more) break;
         messages.push({ role: "user", content: results });
       }
       this.history.push({ role: "user", content: text }, { role: "assistant", content: said || "Done." });

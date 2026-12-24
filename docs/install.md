@@ -370,6 +370,12 @@ language model, and he takes the first of these that is there:
 3. **Your own Claude Code**, if you set `tlonix.guide.provider.command`.
    The same goes to Anthropic, under your own account.
 
+With 2 or 3 he can also look things up on the web and write a report into
+your Documents, in the folder Virgil. His search words go to the company of
+the model (with your own Anthropic key a search costs a cent), or to Wikipedia
+and the GDELT news archive; your computer opens the pages itself, signed in
+nowhere.
+
 There is no paid default and no account: with none of these, he still
 changes everything he knows by name, and nothing leaves the computer.
 

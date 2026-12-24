@@ -30,10 +30,59 @@ export async function menuApps(env = process.env) {
       const text = (await readFile(join(dir, f), "utf8").catch(() => "")).split(/^\[(?!Desktop Entry\])/m)[0];
       const field = (k) => new RegExp(`^${k}=(.*)$`, "m").exec(text)?.[1].trim();
       if (field("Type") !== "Application" || field("Hidden") === "true" || !field("Name")) continue;
-      out.push({ name: field("Name"), also: field("GenericName") || "", hidden: field("NoDisplay") === "true", file: join(dir, f) });
+      out.push({ name: field("Name"), also: field("GenericName") || "", what: field("Comment") || "", kinds: (field("Categories") || "").split(";").filter(Boolean), words: (field("Keywords") || "").split(";").filter(Boolean), hidden: field("NoDisplay") === "true", file: join(dir, f) });
     }
   }
   return out;
+}
+
+// The desktop's own names for kinds of program, in words people use.
+const KIND_WORDS = {
+  Graphics: "pictures photos images",
+  AudioVideo: "music sound video film",
+  Audio: "music sound",
+  Video: "video film",
+  Office: "writing documents tables slides",
+  Development: "programming code building",
+  Network: "internet web mail chat",
+  Game: "games play",
+  Education: "learning",
+  Science: "science",
+  System: "system",
+  Utility: "tools",
+  Settings: "settings",
+};
+
+const SMALL_WORDS = new Set("a an the my some something anything for to with of and or app apps program programs edit editing make making open do have i is there".split(" "));
+
+/**
+ * What is installed on this computer, read now and never remembered: the
+ * programs the menu shows, each with what it is for. `about` narrows it by
+ * plain words ("photos", "write", "terminal"): every word must be in the
+ * name, what it says of itself, or its kind. Menu entries for web services
+ * say so, because they are a window onto a site, not a program.
+ */
+export async function installedApps({ about = "", apps, limit = 60 } = {}) {
+  const list = (apps || (await menuApps())).filter((a) => !a.hidden);
+  // "something to edit my photos" asks about photos: the small words say nothing of a program.
+  const wanted = normalise(about)
+    .split(" ")
+    .filter((w) => w && !SMALL_WORDS.has(w))
+    .map((w) => (w.length > 3 ? w.replace(/s$/, "") : w))
+    .slice(0, 5);
+  const hay = (a) => normalise([a.name, a.also, a.what || "", ...(a.words || []), ...(a.kinds || []), ...(a.kinds || []).map((k) => KIND_WORDS[k] || "")].join(" "));
+  const hits = list.filter((a) => {
+    const h = hay(a);
+    return wanted.every((w) => h.includes(w));
+  });
+  const seen = new Set();
+  const out = [];
+  for (const a of hits.sort((x, y) => x.name.localeCompare(y.name))) {
+    if (seen.has(a.name)) continue;
+    seen.add(a.name);
+    out.push({ name: a.name, ...(a.also && a.also !== a.name ? { is: a.also } : {}), ...(a.what ? { what: a.what.slice(0, 120) } : {}), ...(basename(a.file).startsWith("tlonix-web-") ? { web: true } : {}) });
+  }
+  return { count: out.length, apps: out.slice(0, limit), ...(out.length > limit ? { more: out.length - limit } : {}) };
 }
 
 const same = (a, b) => normalise(a) === normalise(b);

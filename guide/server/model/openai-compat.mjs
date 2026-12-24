@@ -10,6 +10,7 @@
 // Tools are the same six catalogue tools (model/tools.mjs); the guide service
 // executes them and checks every reply (model/honest.mjs).
 
+import { Limits, TOKENS } from "./limits.mjs";
 import { keyringKey } from "./anthropic.mjs";
 import { openAiContent } from "./attachments.mjs";
 import { asText, TOOLS } from "./tools.mjs";
@@ -125,14 +126,16 @@ export class OpenAiCompat {
     }));
     this.ctl = new AbortController();
     try {
-      for (let round = 0; round < 4; round++) {
+      const limits = new Limits();
+      for (;;) {
+        const more = limits.next();
         const headers = { "content-type": "application/json" };
         if (key) headers.authorization = `Bearer ${key}`;
         const r = await this.fetch(`${this.url}/chat/completions`, {
           method: "POST",
           signal: this.ctl.signal,
           headers,
-          body: JSON.stringify({ model: this.model, max_tokens: 600, temperature: 0.2, tools, messages }),
+          body: JSON.stringify({ model: this.model, max_tokens: TOKENS, temperature: 0.2, tools, ...(more ? {} : { tool_choice: "none" }), messages }),
         });
         if (!r.ok) throw new Error(`the provider answered ${r.status}: ${(await r.text()).slice(0, 200)}`);
         const res = await r.json();
@@ -146,19 +149,25 @@ export class OpenAiCompat {
           onEvent({ type: "text", text: msg.content });
         }
         const calls = Array.isArray(msg.tool_calls) ? msg.tool_calls : [];
-        if (!calls.length) break;
+        if (!calls.length || !more) {
+          if (res.choices[0].finish_reason === "length") said += " …";
+          break;
+        }
         for (const call of calls) {
           const name = call.function?.name;
           let input = {};
+          let cut = null; // half a call is not carried out
           try {
             input = call.function?.arguments ? JSON.parse(call.function.arguments) : {};
           } catch {
-            input = {};
+            cut = "the input was cut off or is no JSON; send it again, shorter";
           }
+          limits.call(name, input);
           firstTool ??= Date.now() - at;
           onEvent({ type: "tool", name, input });
           let out;
           try {
+            if (cut) throw new Error(cut);
             out = await this.runTool(name, input);
           } catch (e) {
             out = { error: e.message };

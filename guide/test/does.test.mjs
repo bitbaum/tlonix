@@ -2,13 +2,13 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { EventEmitter } from "node:events";
-import { mkdtemp, stat, readdir } from "node:fs/promises";
+import { mkdir, mkdtemp, stat, readdir, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { PassThrough } from "node:stream";
 import { getWish, haltWish, makeWish, openWish, playWish, printWish } from "../shared/play.mjs";
 import { Radio, rank } from "../server/radio.mjs";
-import { findToOpen, openThing } from "../server/open.mjs";
+import { findToOpen, installedApps, menuApps, openThing } from "../server/open.mjs";
 import { before, Chats } from "../server/chats.mjs";
 
 test("the words", () => {
@@ -61,6 +61,41 @@ test("a silent station is skipped; playing means sound arrived; it says when it 
   started.at(-1)[1].emit("exit", 1);
   assert.equal(r.status().playing, false);
   assert.deepEqual(said, [true, false]);
+});
+
+test("what is installed is read from the computer, and narrowed by plain words", async () => {
+  // The menu's own files, as a desktop has them: read now, each time.
+  const dir = await mkdtemp(join(tmpdir(), "menu-"));
+  const apps = join(dir, "share/applications");
+  await mkdir(apps, { recursive: true });
+  const entry = (file, lines) => writeFile(join(apps, file), `[Desktop Entry]\nType=Application\n${lines.join("\n")}\n\n[Desktop Action New]\nName=Not an app\n`);
+  await entry("org.kde.gwenview.desktop", ["Name=Gwenview", "GenericName=Image Viewer", "Comment=A simple image viewer", "Categories=Qt;KDE;Graphics;Viewer;"]);
+  await entry("org.kde.krita.desktop", ["Name=Krita", "GenericName=Digital Painting", "Comment=Digital Painting", "Categories=Qt;KDE;Graphics;2DGraphics;", "Keywords=paint;draw;"]);
+  await entry("org.kde.dolphin.desktop", ["Name=Files", "GenericName=File Manager", "Categories=Qt;KDE;System;FileManager;"]);
+  await entry("kitty.desktop", ["Name=kitty", "NoDisplay=true", "Categories=System;TerminalEmulator;"]);
+  await entry("tlonix-web-soundcloud.desktop", ["Name=SoundCloud", "Comment=Music from the web", "Categories=AudioVideo;"]);
+  await entry("gone.desktop", ["Name=Gone", "Hidden=true"]);
+  const env = { XDG_DATA_HOME: join(dir, "home"), XDG_DATA_DIRS: join(dir, "share") };
+  const here = await menuApps(env);
+
+  const all = await installedApps({ apps: here });
+  assert.deepEqual(all.apps.map((a) => a.name), ["Files", "Gwenview", "Krita", "SoundCloud"], "what the menu shows, by name; nothing hidden");
+  assert.equal(all.count, 4);
+  assert.deepEqual(all.apps[1], { name: "Gwenview", is: "Image Viewer", what: "A simple image viewer" });
+  assert.equal(all.apps[3].web, true, "a window onto a site says so");
+
+  const names = async (about) => (await installedApps({ about, apps: here })).apps.map((a) => a.name);
+  assert.deepEqual(await names("photos"), ["Gwenview", "Krita"], "a kind of program, in the words people use");
+  assert.deepEqual(await names("something to edit my photos"), ["Gwenview", "Krita"], "small words say nothing of a program");
+  assert.deepEqual(await names("draw"), ["Krita"], "a program's own keywords");
+  assert.deepEqual(await names("file manager"), ["Files"]);
+  assert.deepEqual(await names("music"), ["SoundCloud"]);
+  assert.deepEqual(await names("spreadsheet"), [], "nothing for it is said as nothing");
+
+  // A program installed a moment ago is there the next time it is asked.
+  await entry("org.blender.desktop", ["Name=Blender", "Comment=3D modelling", "Categories=Graphics;3DGraphics;"]);
+  assert.ok((await installedApps({ about: "3d", apps: await menuApps(env) })).apps.some((a) => a.name === "Blender"));
+  assert.equal((await installedApps({ apps: here, limit: 2 })).more, 2);
 });
 
 test("open: an installed app by its name; a web service is added and opened; nothing else", async () => {

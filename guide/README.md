@@ -82,6 +82,14 @@ is the same as Meta+Alt+Space.
   Meta+Alt+Space is held for one wish, or tapped for a conversation on the
   line (`server/line.mjs`, `server/talk.mjs`).
   `server/speech.mjs` keeps the model warm; `server/ears.py` runs it on a pipe.
+- **The web and reports**: "look into heat pumps for an old house and write me
+  a report". Search and page reading are `@bitbaum/ai-kit/web`; which addresses
+  may be opened is decided in `server/web.mjs`: only those the person said, a
+  search returned, or (as long as he saw nothing of this computer) a page links
+  to. In an answer that read the web he sees no screen and no configuration, and
+  writes no configuration change. `server/report.mjs` makes one page without
+  scripts in Documents/Virgil, whose sources are pages he really read. The
+  small model on this computer gets none of these tools.
 
 ## Use it
 
