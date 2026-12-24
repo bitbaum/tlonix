@@ -20,6 +20,7 @@ Verified against Plasma 6 sources on 2026-12-23.
 | `Meta+Alt+O` | Keep the window on top and on every desktop, and back |
 | `Meta+Ctrl+1…4` | Go to the desktop with that number |
 | `Meta+Alt+1…4` | Send the window to the desktop with that number |
+| `Meta+Shift+C` | Pick a colour on the screen, and copy it |
 | `Meta+Shift+W` | Another World |
 | `Meta` | Open the launcher; start typing to search |
 | `Alt+F1` | Open the launcher |
