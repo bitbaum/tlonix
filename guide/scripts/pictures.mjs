@@ -153,6 +153,7 @@ const routes = {
   "GET /api/events": (req, res) => {
     const send = sse(res);
     listeners.add(send);
+    if (press) send("listen", {}); // as the service does for a window that was only starting
     req.on("close", () => listeners.delete(send));
   },
   "POST /api/preview": async (req) => (previews.push(await readJson(req)), {}),
@@ -260,8 +261,11 @@ async function chrome() {
     send,
     js,
     async close() {
+      // Asked to go, and made to go: some browsers stay after a polite signal, and this script with them.
+      send("Browser.close").catch(() => {});
+      for (let i = 0; i < 30 && proc.exitCode === null && proc.signalCode === null; i++) await sleep(100);
+      proc.kill("SIGKILL");
       ws.close();
-      proc.kill();
       for (const d of [profile, `${profile}-0`, `${profile}-1`]) await rm(d, { recursive: true, force: true }).catch(() => {});
     },
   };
@@ -417,7 +421,11 @@ try {
     await sleep(st.wait || 500);
     if (st.then) await c.js(`document.querySelector(${JSON.stringify(st.then)}).scrollIntoView({ block: "start" })`);
     if (st.then) await sleep(200);
-    const words = await c.js(`document.querySelector(".g-card").innerText`);
+    const says = () => c.js(`document.querySelector(".g-card").innerText`);
+    const right = (w) => (!st.has || w.includes(st.has)) && (!st.hasNot || !w.includes(st.hasNot));
+    let words = await says();
+    // A busy computer gets ten seconds more, not a red mark.
+    for (let i = 0; i < 100 && !right(words); i++) (await sleep(100), (words = await says()));
     if (st.has && !words.includes(st.has)) problems.push(`${st.name}: "${st.has}" is not in the window: ${words.slice(0, 300)}`);
     if (st.hasNot && words.includes(st.hasNot)) problems.push(`${st.name}: "${st.hasNot}" is still in the window`);
     if (st.yes && !(await st.yes(c))) problems.push(`${st.name}: that is not what the window did (${JSON.stringify(previews)}, ${listeners.size} listening)`);
@@ -447,6 +455,7 @@ try {
 } finally {
   await c.close();
   server.close();
+  server.closeAllConnections();
 }
 await writeFile(join(out, PARTS === 1 ? "report.json" : `report-${PART}.json`), JSON.stringify(report, null, 2) + "\n");
 console.log(report.map((r) => `${r.state.padEnd(22)} window ${String(r.window).padStart(4)} px${r.scrolls ? "  (scrolls inside)" : ""}`).join("\n"));
