@@ -37,7 +37,8 @@ export const MAX_FLAKE_URL = 200;
 export const HARDWARE_PROFILES = ["full", "light"] as const;
 export type HardwareProfile = (typeof HARDWARE_PROFILES)[number];
 
-export const SKY_LOOKS = ["full", "calm", "still"] as const;
+/** "auto" is the system's own default: the desktop decides by what the computer can draw. */
+export const SKY_LOOKS = ["auto", "full", "calm", "still"] as const;
 export type SkyLook = (typeof SKY_LOOKS)[number];
 
 export const TERMINALS = [
@@ -50,7 +51,13 @@ export const TERMINALS = [
 export type TerminalChoice = (typeof TERMINALS)[number][0];
 const TERMINAL_IDS = new Set<string>(TERMINALS.map(([id]) => id));
 
+/**
+ * What was once offered on /me and may still be in a saved profile. The page
+ * now asks one thing (a model on this computer, or not): the others wrote
+ * lines no computer could build, because an address and a model were missing.
+ */
 export const AI_PROVIDERS = [
+  ["none", "None chosen here"],
   ["local", "Local (Ollama)"],
   ["openai", "OpenAI"],
   ["anthropic", "Anthropic"],
@@ -103,9 +110,9 @@ export interface MachinePrefs {
 export const DEFAULT_MACHINE_PREFS: MachinePrefs = {
   flakeUrl: "",
   hardwareProfile: "full",
-  skyLook: "full",
+  skyLook: "auto",
   terminal: "kitty-zellij",
-  aiProvider: "local",
+  aiProvider: "none",
   backupBackend: "none",
   favoriteWorlds: [],
 };
@@ -239,28 +246,34 @@ export function normaliseMachinePrefs(value: unknown): MachinePrefs | null {
   };
 }
 
-/** Generate a clean, copyable NixOS snippet matching a person's /me choices. */
+/**
+ * The lines a person's choices come to, for their configuration.nix. Every
+ * line names an option the Tlonix module has and a value it accepts
+ * (lib/config-truth.test.ts reads distro/modules/tlonix.nix and fails
+ * otherwise), and only what differs from the system's own default is
+ * written: a line nobody chose is a line to keep up for nothing.
+ */
 export function renderFlakeSnippet(prefs: MachinePrefs): string {
-  const lines = [
-    "# Add inside your Tlonix configuration.nix (or flake module)",
-    "tlonix.enable = true;",
-    `tlonix.light.enable = ${prefs.hardwareProfile === "light" ? "true" : "false"};`,
-    `tlonix.sky.look = "${prefs.skyLook}";`,
-    `tlonix.terminal = "${prefs.terminal}";`,
-  ];
-  if (prefs.aiProvider === "local") {
-    lines.push("tlonix.ai.local.enable = true;");
-  } else if (prefs.aiProvider === "anthropic") {
-    lines.push('tlonix.guide.provider.kind = "api-key";');
-  } else {
-    lines.push('tlonix.guide.provider.kind = "openai-compat";');
-  }
-  if (prefs.backupBackend === "ipfs") {
-    lines.push("# Encrypted Layer 2 backups: restic + IPFS pinning (client-side E2EE)");
-  } else if (prefs.backupBackend !== "none") {
-    lines.push(`# Encrypted Layer 2 backups target: ${prefs.backupBackend} (restic / age)`);
-  }
+  const lines = ["tlonix.enable = true;", `tlonix.terminal = "${prefs.terminal}";`];
+  if (prefs.skyLook !== "auto") lines.push(`tlonix.sky.look = "${prefs.skyLook}";`);
+  if (prefs.hardwareProfile === "light") lines.push("tlonix.light.enable = true;");
+  if (prefs.aiProvider === "local") lines.push("tlonix.ai.local.enable = true;");
   return lines.join("\n");
+}
+
+/**
+ * A model served by somebody else, for the desktop: the three lines, with the
+ * address the provider really has (the caller takes it from the one list of
+ * vendors, @bitbaum/ai-kit's). The key is not part of a configuration.
+ */
+export function renderProviderSnippet(url: string, model: string): string {
+  return [
+    "tlonix.guide.provider = {",
+    '  kind = "openai-compat";',
+    `  url = "${url}";`,
+    `  model = "${model}";`,
+    "};",
+  ].join("\n");
 }
 
 const xml = (text: string) => text.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);

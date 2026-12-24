@@ -128,10 +128,10 @@ export function MenuEmbed({
           {
             id: "you",
             items: [
-              { id: "profile", label: "My profile", href: "/me" },
-              { id: "machine", label: "My machine", href: "/me#machine" },
-              { id: "library", label: "My library", href: "/me#library" },
-              { id: "ai", label: "AI & Models", href: "/ai" },
+              { id: "profile", label: "You", href: "/me" },
+              { id: "machine", label: "Machine", href: "/machine" },
+              { id: "ai", label: "Models", href: "/ai" },
+              { id: "account", label: "Account", href: "/me/account" },
               ...(manages ? [{ id: "manage", label: "Manage Tlonix", href: "/manage" }] : []),
             ],
           },

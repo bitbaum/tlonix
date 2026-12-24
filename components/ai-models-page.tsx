@@ -1,125 +1,142 @@
 "use client";
 
+import { BYOK_VENDORS } from "@bitbaum/ai-kit/byok";
 import { ModelSheet } from "@bitbaum/chatkit/react";
 import { useState } from "react";
 import { TLONIX_VENDORS, checkByokKey, shortModel, useAskModel } from "@/components/ask-model";
+import { Group } from "@/components/portal/shell";
+import { renderProviderSnippet } from "@/lib/profile";
 import { SITE } from "@/lib/site";
 
+/**
+ * The Models screen. Everything on it is read from what is running: the free
+ * models are the ones this server has a working link to at this moment, and
+ * the providers are the list the server accepts a key for. Nothing is named
+ * here that is not in one of those two lists.
+ */
 export function AiModelsClient({ initialFreeModels }: { initialFreeModels: string[] }) {
   const prefs = useAskModel();
   const [open, setOpen] = useState(false);
   const freeModels = prefs.freeModels.length > 0 ? prefs.freeModels : initialFreeModels;
-  const activeLabel = prefs.byok
-    ? `${prefs.byok.vendor} · ${shortModel(prefs.byok.model)} (your key)`
+  const automatic = !prefs.byok && !prefs.freePick;
+  const now = prefs.byok
+    ? `${shortModel(prefs.byok.model)}, with your own key`
     : prefs.freePick
-      ? `${shortModel(prefs.freePick)} (picked from free chain)`
+      ? shortModel(prefs.freePick)
       : prefs.lastServed
-        ? `Automatic — last answered by ${shortModel(prefs.lastServed)}`
-        : freeModels[0]
-          ? `Automatic — starting with ${shortModel(freeModels[0])}`
-          : "Automatic free chain";
+        ? `Automatic. The last answer came from ${shortModel(prefs.lastServed)}.`
+        : "Automatic";
+  const example = BYOK_VENDORS[0];
 
   return (
     <>
-      <section className="tx-section" aria-labelledby="active-model-title">
-        <h2 id="active-model-title">Active model in {SITE.guide}</h2>
-        <p className="tx-hint">
-          Currently: <strong style={{ color: "var(--ink-1)" }}>{activeLabel}</strong>
+      <Group title="Answering now">
+        <p className="tx-now" data-testid="model-now">
+          {now}
         </p>
-        <div className="tx-row-actions">
-          <button type="button" className="tx-btn primary" onClick={() => setOpen(true)}>
-            {prefs.byok ? "Change model or API key" : "Choose model or connect your own key"}
-          </button>
+        <div className="tx-card-actions">
+          <a className="tx-btn primary" href="/ask/embed">
+            Ask {SITE.guide}
+          </a>
           {prefs.byok ? (
             <button type="button" className="tx-btn" onClick={() => prefs.setByok(null)}>
-              Switch back to free models
+              Back to the free models
             </button>
           ) : null}
-          <a className="tx-btn" href="/ask/embed">
-            Open {SITE.guide} chat
-          </a>
         </div>
-      </section>
+      </Group>
 
-      <section className="tx-section" aria-labelledby="free-chain-title">
-        <h2 id="free-chain-title">Free model chain (no account or key needed)</h2>
-        <p className="tx-hint">
-          Powered by <code>@bitbaum/ai-kit</code> with automatic failover across free providers.
-          Click any model below to ask it first, or leave on automatic.
-        </p>
+      <Group title="Free">
         {freeModels.length > 0 ? (
-          <div className="tx-ai-pills">
-            <button
-              type="button"
-              className={`tx-ai-pill${!prefs.byok && !prefs.freePick ? " on" : ""}`}
-              onClick={() => prefs.setFreePick("")}
-            >
-              Automatic (recommended)
-            </button>
-            {freeModels.map((id) => (
-              <button
-                key={id}
-                type="button"
-                className={`tx-ai-pill${!prefs.byok && prefs.freePick === id ? " on" : ""}`}
-                onClick={() => prefs.setFreePick(id)}
-                title={id}
-              >
-                {shortModel(id)}
-              </button>
-            ))}
-          </div>
-        ) : (
-          <p className="tx-hint">No free provider key is active on this server right now.</p>
-        )}
-      </section>
-
-      <section className="tx-section" aria-labelledby="providers-title">
-        <h2 id="providers-title">Bring your own frontier model</h2>
-        <p className="tx-hint">
-          Connect any of these 10 providers in one click. Your key is tested live against the
-          provider, stored only in your browser&rsquo;s local storage, and never logged or saved on
-          Tlonix servers.
-        </p>
-        <div className="tx-ai-grid">
-          {TLONIX_VENDORS.map((vendor) => (
-            <div key={vendor.id} className="tx-ai-card">
-              <div className="tx-ai-card-head">
-                <strong>{vendor.label}</strong>
-                {vendor.keyUrl ? (
-                  <a href={vendor.keyUrl} target="_blank" rel="noreferrer noopener">
-                    Get key ↗
-                  </a>
-                ) : null}
-              </div>
-              {vendor.modelExample ? (
-                <p className="tx-hint">
-                  e.g. <code>{vendor.modelExample}</code>
-                </p>
-              ) : null}
+          <>
+            <div className="tx-options" role="radiogroup" aria-label="Free models">
+              <label className="tx-option">
+                <input
+                  type="radio"
+                  name="tx-free"
+                  checked={automatic}
+                  onChange={() => prefs.setFreePick("")}
+                />
+                <span className="tx-option-name">Automatic</span>
+                <span className="tx-option-what">
+                  The first one that answers. If it is busy, the next.
+                </span>
+              </label>
+              {freeModels.map((id) => (
+                <label key={id} className="tx-option">
+                  <input
+                    type="radio"
+                    name="tx-free"
+                    checked={!prefs.byok && prefs.freePick === id}
+                    onChange={() => prefs.setFreePick(id)}
+                  />
+                  <span className="tx-option-name">{shortModel(id)}</span>
+                  {id !== shortModel(id) ? (
+                    <span className="tx-option-what tx-mono">{id}</span>
+                  ) : null}
+                </label>
+              ))}
             </div>
-          ))}
-        </div>
-      </section>
+            <p className="tx-card-note">
+              These are the models this website can reach right now. Your question goes from here to
+              our server and from there to the one that answers.
+            </p>
+          </>
+        ) : (
+          <p className="tx-card-note">No free model can be reached right now.</p>
+        )}
+      </Group>
 
-      <section className="tx-section" aria-labelledby="desktop-ai-title">
-        <h2 id="desktop-ai-title">On your Tlonix desktop (including offline Ollama)</h2>
-        <p className="tx-hint">
-          On Linux, Desktop {SITE.guide} (<code>Meta+Space</code>) supports both completely offline
-          local weights via Ollama and any OpenAI-compatible, Anthropic, or Gemini endpoint in your{" "}
-          <code>flake.nix</code>:
+      <Group title="A model you pay for">
+        <p className="tx-card-note tx-card-note-first">
+          With a key from one of these, {SITE.guide} asks the model you name, on your own bill. The
+          key is kept in this browser. With each question it goes to our server, which passes it on
+          to the provider and keeps no copy, in no log.
         </p>
-        <pre className="tx-code">
-          <code>{`# Offline local model on your own machine:
-tlonix.ai.local.enable = true;
+        <ul className="tx-links">
+          {TLONIX_VENDORS.map((vendor) => (
+            <li key={vendor.id}>
+              <span>{vendor.label}</span>
+              {vendor.keyUrl ? (
+                <a href={vendor.keyUrl} target="_blank" rel="noreferrer noopener">
+                  Get a key
+                </a>
+              ) : null}
+            </li>
+          ))}
+        </ul>
+        <div className="tx-card-actions">
+          <button type="button" className="tx-btn" onClick={() => setOpen(true)}>
+            {prefs.byok ? "Change the key or the model" : "Enter a key"}
+          </button>
+        </div>
+      </Group>
 
-# Or connect any OpenAI-compatible provider (OpenRouter, DeepSeek, Groq, llama.cpp):
-tlonix.guide.provider = {
-  kind = "openai-compat";
-  baseUrl = "https://openrouter.ai/api/v1";
-  model = "anthropic/claude-sonnet-4";
-};`}</code>
+      <Group title="On a Tlonix computer">
+        <p className="tx-card-note tx-card-note-first">
+          This page is about the website. On the desktop you choose in {SITE.guide}&apos;s own
+          window, under Models: a model on the computer, your own Claude, or your own key. The same
+          can be written into the configuration. A model that runs on the computer itself, with no
+          network:
+        </p>
+        <pre className="tx-lines">
+          <code>tlonix.ai.local.enable = true;</code>
         </pre>
-      </section>
+        {example ? (
+          <>
+            <p className="tx-card-note">
+              Or a provider of your own, by its address and the name of the model. For{" "}
+              {example.label}:
+            </p>
+            <pre className="tx-lines" data-testid="provider-lines">
+              <code>{renderProviderSnippet(example.baseUrl, "the model's name")}</code>
+            </pre>
+          </>
+        ) : null}
+        <p className="tx-card-note">
+          More choices for the computer are on <a href="/machine">Machine</a>.
+        </p>
+      </Group>
 
       <ModelSheet
         open={open}
@@ -140,11 +157,11 @@ tlonix.guide.provider = {
         }}
         format={shortModel}
         labels={{
-          title: `Model powering ${SITE.guide}`,
-          lead: "Pick a free model or connect your own key for any frontier model.",
-          safetyTitle: "Your key stays in your browser",
+          title: `The model that answers for ${SITE.guide}`,
+          lead: "A free one, or one you pay for with your own key.",
+          safetyTitle: "Where your key goes",
           safetyBody:
-            "Stored only in this browser's local storage and forwarded per request — Tlonix never saves or logs your API key.",
+            "It is kept in this browser. With each question it goes to our server, which passes it on to the provider and keeps no copy, in no log.",
         }}
       />
     </>
