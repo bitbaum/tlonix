@@ -696,6 +696,65 @@ in
         grep -q 'emblem: ok' "$out/emblem.log"
       '';
 
+  # What somebody has to read or press stays whole at every size of screen,
+  # at the letters Tlonix starts with (10 points) and at letters twice as
+  # large. Each stand (tests/<name>.qml) draws a real part of the desktop at
+  # one size after another and asks tests/fits.js what is wrong with it.
+  # result/<name>-<points>/: a few pictures, those of every fault, and the log.
+  any-screen =
+    pkgs.runCommand "tlonix-any-screen"
+      (
+        inSoftware
+        // {
+          # The faces the desktop is set in, and no others.
+          FONTCONFIG_FILE = pkgs.makeFontsConf {
+            fontDirectories = [
+              pkgs.inter
+              pkgs.cormorant
+            ];
+          };
+          # Words and boxes only: Qt's own painter is enough, and quicker.
+          QT_QUICK_BACKEND = "software";
+          # So that Qt takes the letters' size from kdeglobals, as in Plasma.
+          XDG_CURRENT_DESKTOP = "KDE";
+          KDE_SESSION_VERSION = "6";
+          desktop = ../pkgs/desktop;
+          tests = ./.;
+        }
+      )
+      ''
+        export HOME=$TMPDIR XDG_RUNTIME_DIR=$TMPDIR/run
+        mkdir -p $XDG_RUNTIME_DIR $out
+
+        Xvfb :11 -screen 0 3840x2160x24 -nolisten tcp >$TMPDIR/xvfb.log 2>&1 &
+        export DISPLAY=:11
+        for _ in $(seq 50); do test -e /tmp/.X11-unix/X11 && break; sleep 0.2; done
+
+        # stand <name> <the files it draws...>
+        stand() {
+          name=$1; shift
+          mkdir work-$name
+          cp "$@" $tests/$name.qml $tests/fits.js work-$name/
+          # The sky has its own checks; here a plain evening is behind it.
+          echo 'import QtQuick; Rectangle { color: "#1b2433" }' > work-$name/Background.qml
+          for points in 10 20; do
+            pictures=$out/$name-$points
+            mkdir -p $pictures config-$points
+            printf '[General]\nfont=Inter,%s,-1,5,400,0,0,0,0,0,0,0,0,0,0,1\n' $points > config-$points/kdeglobals
+            (cd work-$name && XDG_CONFIG_HOME=$NIX_BUILD_TOP/config-$points timeout 900 qml $name.qml -- $pictures) >$pictures/log 2>&1 \
+              || { cat $pictures/log $TMPDIR/xvfb.log; echo "$name does not fit at $points points (above)"; exit 1; }
+            cat $pictures/log
+            grep -Eq "^$name: [1-9][0-9]* screens, 0 faults" $pictures/log
+            if grep -Eq 'is not a type|is not installed|ReferenceError|TypeError|Cannot assign|Unable to assign' $pictures/log; then exit 1; fi
+          done
+          # Larger letters did arrive: no picture is the same at both sizes.
+          for picture in $out/$name-10/*.png; do
+            if cmp -s $picture $out/$name-20/$(basename $picture); then echo "$picture is the same at 20 points"; exit 1; fi
+          done
+        }
+        stand login $desktop/login/Main.qml $desktop/shared/*.qml
+      '';
+
   # No package of ours installs into a folder that belongs to another
   # package. Plasma's packages (its shell, a look-and-feel, a wallpaper) are
   # folders; when two Nix packages install into one, NixOS puts the folder
