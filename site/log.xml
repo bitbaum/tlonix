@@ -8,14 +8,22 @@
   <updated>2026-12-24T12:00:00Z</updated>
   <author><name>Tlonix</name><uri>https://tlonix.com/</uri></author>
   <entry>
-    <title>Your files, encrypted, on a drive of your own</title>
-    <link rel="alternate" type="text/html" href="https://tlonix.com/log.html#backup"/>
-    <id>https://tlonix.com/log.html#backup</id>
+    <title>Your computers on your account, and your setup on the next one</title>
+    <link rel="alternate" type="text/html" href="https://tlonix.com/log.html#your-computers"/>
+    <id>https://tlonix.com/log.html#your-computers</id>
     <published>2026-12-24T12:00:00Z</published>
     <updated>2026-12-24T12:00:00Z</updated>
-    <content type="html">&lt;p&gt;&lt;code&gt;tlonix backup setup&lt;/code&gt; keeps a copy of your home folder on a drive you plug in. You get eight words to write down; without them nobody can open the copy, not even us. After that it runs by itself about once a day when the drive is there. Nothing goes over the network.&lt;/p&gt;
-        &lt;p&gt;On a new computer, the drive and the eight words bring your files back, and nothing that is already there is written over. If the drive is failing, you get the rest, and each file that is not whole is named. We have tested this in many ways on made-up drives, but not yet on a real one, so keep the copies you already have.&lt;/p&gt;
-        &lt;p&gt;Virgil’s list has a group for makers now: KiCad, FreeCAD, slicers for 3D printers, Arduino and radio. When a program opens a port or runs a service, he says so before you say yes.&lt;/p&gt;</content>
+    <content type="html">&lt;p&gt;Type &lt;code&gt;tlonix account link&lt;/code&gt;, and the code it shows on tlonix.com, and your account says which version that computer runs and how its updates are going. Nothing is sent before you link it, you see what is sent, and you can unlink it at any time. Nobody needs an account for Tlonix.&lt;/p&gt;
+        &lt;p&gt;&lt;code&gt;tlonix setup save&lt;/code&gt; puts the apps you added with Virgil, your look and the keys you changed into one small file you can read. Another Tlonix computer takes them over from it, after showing you what would change. On your account it is kept encrypted, and only your phrase opens it.&lt;/p&gt;</content>
+  </entry>
+  <entry>
+    <title>The terminal follows the colour you chose</title>
+    <link rel="alternate" type="text/html" href="https://tlonix.com/log.html#one-look"/>
+    <id>https://tlonix.com/log.html#one-look</id>
+    <published>2026-12-24T12:00:00Z</published>
+    <updated>2026-12-24T12:00:00Z</updated>
+    <content type="html">&lt;p&gt;Choose an accent colour for the desktop, and the terminal takes it too, with its prompt and the line around the window in use. If you like, terminals are light by day and dark by night: &lt;code&gt;tlonix shell colours desktop&lt;/code&gt;. If you do nothing, they stay dark.&lt;/p&gt;
+        &lt;p&gt;The other colours in the terminal are calmer now, and each one is checked to be readable on its ground. If you have a settings file of your own for a terminal, it stays in charge and is never changed. In Konsole, a change shows in the next window you open.&lt;/p&gt;</content>
   </entry>
   <entry>
     <title>Tlonix says what works on your computer</title>
@@ -25,6 +33,16 @@
     <updated>2026-12-24T12:00:00Z</updated>
     <content type="html">&lt;p&gt;&lt;code&gt;tlonix doctor&lt;/code&gt; says which parts of this computer Linux recognised. &lt;code&gt;tlonix doctor --report&lt;/code&gt; writes that into a text file you can read and share, without serial numbers, network addresses or names. It sends nothing. Firmware updates are there for whoever asks for them, and off before that.&lt;/p&gt;
         &lt;p&gt;Images made from now on have two more lines in the menu of the USB stick: the newest Linux, for a very new computer, and plain graphics, for a screen that stays black. Before the disk is chosen, the installer says that only erasing a whole disk has been tried, and it warns when it sees a disk locked with BitLocker. Nobody has tried the plain graphics on a real computer yet.&lt;/p&gt;</content>
+  </entry>
+  <entry>
+    <title>Your files, encrypted, on a drive of your own</title>
+    <link rel="alternate" type="text/html" href="https://tlonix.com/log.html#backup"/>
+    <id>https://tlonix.com/log.html#backup</id>
+    <published>2026-12-24T12:00:00Z</published>
+    <updated>2026-12-24T12:00:00Z</updated>
+    <content type="html">&lt;p&gt;&lt;code&gt;tlonix backup setup&lt;/code&gt; keeps a copy of your home folder on a drive you plug in. You get eight words to write down; without them nobody can open the copy, not even us. After that it runs by itself about once a day when the drive is there. Nothing goes over the network.&lt;/p&gt;
+        &lt;p&gt;On a new computer, the drive and the eight words bring your files back, and nothing that is already there is written over. If the drive is failing, you get the rest, and each file that is not whole is named. We have tested this in many ways on made-up drives, but not yet on a real one, so keep the copies you already have.&lt;/p&gt;
+        &lt;p&gt;Virgil’s list has a group for makers now: KiCad, FreeCAD, slicers for 3D printers, Arduino and radio. When a program opens a port or runs a service, he says so before you say yes.&lt;/p&gt;</content>
   </entry>
   <entry>
     <title>Every project gets its own tools, and coding helpers know this computer</title>
@@ -45,6 +63,17 @@
     <content type="html">&lt;p&gt;Tlonix updates itself in the background. If that has not worked for a day, you are told once, and &lt;code&gt;tlonix status&lt;/code&gt; gives the reason in plain words: no network, not enough room, a laptop on battery, an app NixOS no longer has. An app that is gone is left out and named, and the rest goes on.&lt;/p&gt;
         &lt;p&gt;On computers that start with systemd-boot, a new version that does not reach the login in three starts is set aside, and the one before runs again. Old versions are cleared once a week; the newest three, and everything younger than two weeks, stay.&lt;/p&gt;
         &lt;p&gt;&lt;code&gt;tlonix doctor&lt;/code&gt; names your graphics card and its driver. For a computer whose only graphics card is one that NVIDIA’s drivers still support, it prints the lines that switch on NVIDIA’s own driver. We have not tried that driver on a real card yet.&lt;/p&gt;</content>
+  </entry>
+  <entry>
+    <title>Say it, and it is done</title>
+    <link rel="alternate" type="text/html" href="https://tlonix.com/log.html#said"/>
+    <id>https://tlonix.com/log.html#said</id>
+    <published>2026-12-24T10:00:00Z</published>
+    <updated>2026-12-24T10:00:00Z</updated>
+    <content type="html">&lt;p&gt;“Darker, text a bit bigger, and a timer for twenty minutes.” Virgil now does all three at once, without an AI model and without the internet. He also moves the window behind his own to the left or right, makes it large or small, opens your programs, and turns the sound off. The plain sentences work in English, German, French, Spanish and Portuguese.&lt;/p&gt;
+        &lt;p&gt;What you say or type is done and kept straight away, and he answers with what is now so. “Undo” takes back the newest thing, whatever kind it was; say it again for the one before. Locking the screen or closing a window cannot be taken back, and he says so. What is not a plain wish still goes to the model you chose, if you chose one. A question changes nothing.&lt;/p&gt;
+        &lt;p&gt;Speaking needs no window any more. Hold Meta+Alt+Space, say it and let go: your words stand on the screen in large letters, white while they are only heard, gold once it is done, with one line about what changed. Then they leave. Tap the keys instead, and he notices when you stop. The sound stays in memory and is written to no disk; if you chose a company online to hear you, it goes there. He needs a speech model first, and offers one.&lt;/p&gt;
+        &lt;p&gt;Two repairs came with it. Virgil's window no longer keeps the processor busy while you work in another one. And the key his own parts use to talk to each other can no longer be read by other people with an account on the same computer. All this was tried with tests, the speaking with a stand-in for the microphone; none of it is in daily use yet.&lt;/p&gt;</content>
   </entry>
   <entry>
     <title>The desktop fits the screen you have, and speaks your language</title>

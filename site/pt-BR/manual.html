@@ -270,7 +270,7 @@ home.packages = with pkgs; [
 
 <section id="ledger" data-index="Registro" aria-labelledby="ledger-title">
   <h2 id="ledger-title"><span class="n">08</span>O registro de rede</h2>
-  <p class="lead">Não existe conta. O nosso próprio código faz sozinho dois tipos de requisição: o tempo e, a cada hora, a busca por atualizações. O que mais passa pela rede, até onde encontramos, está listado aqui, separado conforme você pediu ou não. A lista ainda não está completa, e um teste que captura o tráfego real está planejado.</p>
+  <p class="lead">Não é preciso ter conta. O nosso próprio código faz sozinho dois tipos de requisição: o tempo e, a cada hora, a busca por atualizações. O que mais passa pela rede, até onde encontramos, está listado aqui, separado conforme você pediu ou não. A lista ainda não está completa, e um teste que captura o tráfego real está planejado.</p>
   <h3>Por conta própria</h3>
   <div class="apps-wrap">
     <table class="ledger">
@@ -281,7 +281,7 @@ home.packages = with pkgs; [
         <tr><th scope="row">Sincronização de horário (systemd-timesyncd)</th><td><code>*.nixos.pool.ntp.org</code></td><td>uma requisição de horário</td><td>periodicamente; um padrão do NixOS</td></tr>
         <tr><th scope="row">Firmware updates (fwupd) &amp; geoclue2</th><td>off by default in Tlonix 0.1</td><td>nothing sent unless you explicitly enable them in your flake</td><td>disabled by default</td></tr>
         <tr><th scope="row">Atualizações</th><td><code>github.com</code>, <code>cache.nixos.org</code>, <code>registry.npmjs.org</code></td><td>um pedido das versões mais novas do NixOS e do Tlonix; depois <code>cache.nixos.org</code> para os pacotes que mudaram</td><td>a cada hora, a menos que você desative; não em conexão limitada nem na bateria</td></tr>
-        <tr><th scope="row">O próprio código do sistema</th><td>o serviço de tempo, as atualizações e os feeds acima, e nenhum outro lugar</td><td>nenhuma telemetria, nenhuma conta</td><td>veja a primeira linha</td></tr>
+        <tr><th scope="row">O próprio código do sistema</th><td>o serviço de tempo, as atualizações e os feeds acima, e nenhum outro lugar</td><td>nenhuma telemetria, e nenhuma conta necessária</td><td>veja a primeira linha</td></tr>
       </tbody>
     </table>
   </div>
@@ -298,6 +298,7 @@ home.packages = with pkgs; [
         <tr><th scope="row">Os aplicativos de IA</th><td>os seus próprios fornecedores</td><td>quando você os usa; eles enviam o que você digita, como em qualquer sistema</td></tr>
         <tr><th scope="row">Virgil, para os modelos</th><td>a biblioteca do Ollama, para um modelo neste computador; a lista pública de preços do OpenRouter; a empresa cuja chave você deu</td><td>quando você aperta Get; quando abre a comparação; quando a chave é verificada e quando o Virgil pensa com ela</td></tr>
         <tr><th scope="row">Virgil, para música</th><td>Radio Browser, um diretório livre de estações de rádio, e a estação encontrada</td><td>quando você pede uma música que não está no Klangy</td></tr>
+        <tr><th scope="row">A sua conta neste site, se você vincular o computador a ela</th><td><code>tlonix.com</code></td><td>uma vez por hora enquanto a sua sessão está aberta: a versão do Tlonix, como vão as atualizações e desde quando ela roda; e a sua configuração, criptografada, quando você a guarda lá</td></tr>
         <tr><th scope="row">Impressão</th><td>a rede ao redor do computador, depois a impressora que você escolheu</td><td>só depois do seu sim ao Virgil: quando você procura impressoras e quando imprime</td></tr>
         <tr><th scope="row">Flatpak, Discover (desligados por padrão)</th><td>Flathub</td><td>quando você navega ou instala por lá</td></tr>
       </tbody>

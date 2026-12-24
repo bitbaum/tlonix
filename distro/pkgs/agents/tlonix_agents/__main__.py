@@ -7,7 +7,7 @@ import json
 import os
 import sys
 
-from . import ask, helpers, kept, look, mcp, virgil
+from . import account, ask, helpers, kept, look, mcp, setups, virgil
 
 
 def main(argv):
@@ -23,7 +23,7 @@ def main(argv):
     rest = args.index("--") if "--" in args else len(args)
     # What follows -- is words. Before it, only the options a command knows are options.
     own, words = args[:rest], args[rest + 1 :]
-    takes = {"explain": ("--json", "--yes", "-y"), "agents": ("--json", "--yes", "-y"), "code-undo": ("--yes", "-y"), "mcp": ()}.get(command, ("--json",))
+    takes = {"explain": ("--json", "--yes", "-y"), "agents": ("--json", "--yes", "-y"), "code-undo": ("--yes", "-y"), "mcp": (), "account": ("--json", "--hourly"), "setup": ("--account",)}.get(command, ("--json",))
     flags = {a for a in own if a in takes}
     words = [a for a in own if a not in flags] + words
     as_json, yes = "--json" in flags, bool(flags & {"--yes", "-y"})
@@ -45,6 +45,8 @@ def main(argv):
         return mcp.serve()
     if command == "agents":
         return agents(words, as_json, yes)
+    if command in ("account", "setup"):
+        return (account if command == "account" else setups).main(flags, words)
     if command == "code-before":  # (tlonix code, before it starts a helper)
         kept.before(words[0])
         return 0
@@ -95,8 +97,8 @@ if __name__ == "__main__":
     except virgil.NotRunning as e:
         print(e, file=sys.stderr)
         sys.exit(ask.NO_VIRGIL)
-    except virgil.Refused as e:
-        print(e, file=sys.stderr)
+    except (virgil.Refused, account.Trouble) as e:
+        print(virgil.plain(e), file=sys.stderr)
         sys.exit(1)
     except KeyboardInterrupt:
         sys.exit(130)

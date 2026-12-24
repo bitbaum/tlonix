@@ -1024,6 +1024,17 @@
           # A World that is not one is refused, and says which there are.
           machine.fail("${asAlice "tlonix-sky world nowhere"}")
 
+      with subtest("a setup from a file gives a key to something else, after a yes, and is the same setup when it is shown again"):
+          machine.succeed(r"""printf 'printf "y\\n" | script -qec "tlonix setup restore $1" /dev/null\n' > /tmp/bring.sh""")
+          for name, key in (("there", "Meta+Alt+J"), ("back", "Meta+Alt+O")):
+              with open("setup.json", "w") as f:
+                  json.dump({"tlonixSetup": 1, "keys": {"pin": [key]}}, f)
+              machine.copy_from_host(os.path.abspath("setup.json"), f"/tmp/{name}.json")
+              machine.succeed(f"${asAlice "sh /tmp/bring.sh /tmp/{name}.json"}")
+              # (Asked of Plasma itself, which leaves a key out that somebody else has.)
+              shown, _ = json.JSONDecoder().raw_decode(machine.succeed("${asAlice "tlonix setup show"}"))
+              assert shown["keys"].get("pin") == ([key] if name == "there" else None), shown
+
       with subtest("the desktop never crashed, not at the first login and not at any later start"):
           print(machine.succeed("coredumpctl list --no-pager 2>/dev/null | tail -20 || true"))
           machine.fail("journalctl -b --no-pager | grep -E \"KCrash: Application '.?(plasmashell|kwin_wayland)|plasma-plasmashell.service: (Main process exited, code=dumped|Start request repeated)\"")

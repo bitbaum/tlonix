@@ -19,6 +19,8 @@
 #   tlonix mcp                    this computer for a coding helper (MCP, on stdin)
 #   tlonix shell plain|comfort    the terminal with nothing added, or with it
 #   tlonix shell colours desktop|dark   terminals light and dark with the desktop, or always dark
+#   tlonix account                this computer on your tlonix.com account, if you want
+#   tlonix setup                  your apps, look and keys, to take to another computer
 #   tlonix doctor                 basic checks, each with ok, warn or FAIL
 #   tlonix doctor --report        what this computer is and what works, in a file
 #   tlonix help [command]         this help, or the help of one command
@@ -140,6 +142,8 @@ Commands:
   agents        what the coding helpers know of this computer, and give them more
   mcp           this computer for a coding helper (it starts this by itself)
   shell         the terminal with nothing added, or with it: plain | comfort
+  account       this computer on your tlonix.com account, if you want one: link | unlink
+  setup         your apps, look and keys, to take to another computer: save | restore
   doctor        basic checks of this machine, each with ok, warn or FAIL
   help          this help
 
@@ -314,7 +318,7 @@ Usage: tlonix help [command]
 
 Shows the help of tlonix, or of one command (status, update, rollback,
 generations, world, settings, programs, keys, playing, virgil, ask, explain,
-new, env, git, backup, code, agents, mcp, shell, doctor).
+new, env, git, backup, code, agents, mcp, shell, account, setup, doctor).
 HELP
 }
 
@@ -421,6 +425,51 @@ builds and shows you; only you can say yes.
 HELP
 }
 
+help_account() {
+  cat <<'HELP'
+Usage: tlonix account [status] [--json]
+       tlonix account link
+       tlonix account report
+       tlonix account unlink
+
+This computer on your account at tlonix.com, so that you see it from anywhere.
+Nothing needs an account, and nothing is sent before you link the computer.
+
+  link      shows a short code; you type it at tlonix.com/link, signed in, on
+            any device, and give the computer a name there. No password is
+            typed here. What it will say is shown first, and it asks.
+  status    whether it is linked, and what it said last (the default)
+  report    shows what it says, and says it now: its version, how its updates
+            are going, and since when. It does so once an hour by itself.
+  unlink    gives the key back. Unlink on your page does the same from there.
+
+The key is in ~/.local/state/tlonix/account.json, which only you can read. It
+can say how this computer is and keep your setup; it cannot sign in as you.
+HELP
+}
+
+help_setup() {
+  cat <<'HELP'
+Usage: tlonix setup [show [FILE | --account]]
+       tlonix setup save [FILE]
+       tlonix setup restore [FILE]
+
+Your setup, for another computer: the apps you added with Virgil, the look,
+and the keys you changed. One small file that you can read. Your own files,
+passwords and what belongs to one computer alone are not in it.
+
+  show      this computer's setup, or the one in FILE or on your account
+  save      into FILE; without FILE, on the account this computer is linked to.
+            There it is encrypted with a phrase only you know, after you saw
+            it and said yes. The five newest are kept; restore asks which.
+  restore   shows how the setup differs from this computer, and asks. The look
+            and the keys change at once. The apps are a change to the system:
+            Virgil builds it and asks you in his window. Nothing is removed.
+
+No account is needed for a FILE.
+HELP
+}
+
 # ── the updates in words ────────────────────────────────────────────────────
 # From the two files the update service writes (distro/modules/updates.nix):
 # pending.json, the version that waits, and state.json, how it went.
@@ -476,6 +525,24 @@ updates_in_words() {
       ;;
     *) echo "not known" ;;
   esac
+}
+
+# What a linked computer says to its owner's account (tlonix_agents/account.py
+# shows it first, and lib/computers.ts on the website takes nothing else).
+report_json() {
+  local how=off at="" link
+  if update_ready >/dev/null; then
+    how=ready
+  elif [ -n "${TLONIX_UPDATE_STATE:-}" ] || { have systemctl && systemctl is-enabled -q tlonix-update.timer 2>/dev/null; }; then
+    case "$(state_of result)" in ok) how=current ;; failed) how=failed ;; *) how=waiting ;; esac
+  fi
+  # When the version that runs was put in place: its place in the list, not the store's 1970.
+  for link in "${profile%/*}"/system-*-link; do
+    if [ -e "$link" ] && [ "$(readlink -f "$link")" = "$(readlink -f "$current")" ]; then at=$(stat -c %Y "$link"); fi
+  done
+  # (A place made while the clock was wrong has no date worth telling, and the website takes none like it.)
+  jq -n --arg version "$(os_field VERSION_ID)" --arg how "$how" --arg at "$at" \
+    '($at | tonumber? // 0) as $at | {version: $version, update: $how, updatedAt: (if $at > 1735689600 and $at < now + 3600 then ($at | todate) else null end)}'
 }
 
 # Run every hour in a person's session: a notice, once for each trouble. What
@@ -1454,12 +1521,13 @@ main() {
     git) cmd_git "$@" ;;
     backup) cmd_backup "$@" ;;
     code) cmd_code "$@" ;;
-    settings | programs | keys | playing | ask | explain | agents | mcp)
+    settings | programs | keys | playing | ask | explain | agents | mcp | account | setup)
       if is_help "${1:-}"; then "help_$command"; else agents "$command" "$@"; fi
       ;;
     shell) cmd_shell "$@" ;;
     doctor) cmd_doctor "$@" ;;
     _notice) cmd_notice "$@" ;; # (run by tlonix-update-notice.timer)
+    __report) report_json ;;
     __names) cmd_names "$@" ;;
     help)
       if [ $# -eq 0 ]; then
@@ -1477,7 +1545,7 @@ main() {
           git) help_git ;;
           backup) help_backup ;;
           code) help_code ;;
-          settings | programs | keys | playing | ask | explain | agents | mcp) "help_$1" ;;
+          settings | programs | keys | playing | ask | explain | agents | mcp | account | setup) "help_$1" ;;
           shell) help_shell ;;
           doctor) help_doctor ;;
           help) help_help ;;

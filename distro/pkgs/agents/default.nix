@@ -1,7 +1,8 @@
 # What coding agents get on a Tlonix computer: the part of the `tlonix`
 # command that speaks with Virgil and with them (tlonix ask, explain, mcp,
-# agents, settings, programs, keys, playing, code --undo), and the text that
-# tells them how this computer works.
+# agents, settings, programs, keys, playing, code --undo), with the account a
+# person may link (account, setup), and the text that tells the agents how this
+# computer works.
 #
 #   nix build github:bitbaum/tlonix#agents
 {
@@ -10,10 +11,13 @@
   writeText,
   python3,
   git,
+  age,
   systemd,
 }:
 
 let
+  # The one program of age that is needed, 5 MB; its others are 19 more.
+  sealer = runCommand "age-alone" { } "install -D ${lib.getExe' age "age"} $out/bin/age";
   program =
     runCommand "tlonix-agents"
       {
@@ -46,6 +50,7 @@ let
             systemd
           ]
         }"
+        os.environ["TLONIX_AGE"] = "${sealer}/bin/age"
         sys.path.insert(0, "$out/lib")
         runpy.run_module("tlonix_agents", run_name="__main__", alter_sys=True)
         EOF

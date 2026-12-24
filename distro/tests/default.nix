@@ -310,11 +310,15 @@ in
         # as the ledger says, and nothing else.
         grep -oE '"resolved": "https?://[^/"]+' ${../../guide/package-lock.json} | sort -u > npm-hosts
         diff <(echo '"resolved": "https://registry.npmjs.org') npm-hosts
-        # The part of `tlonix` for coding agents names no address and opens no
+        # A linked computer speaks to the website, and one file does it.
+        test "$(grep -rl "HTTPSConnection" $agents --include='*.py')" = "$agents/lib/tlonix_agents/account.py"
+        grep -hoE "https?://[a-z][^\"[:space:]]*" $agents/lib/tlonix_agents/account.py | sort -u > account-hosts
+        diff <(echo "https://tlonix.com") account-hosts
+        # The rest of `tlonix` for coding agents names no address and opens no
         # connection but to Virgil's socket on this machine; `tlonix mcp` listens
         # to nothing but its own input.
-        if grep -rhE "https?://" $agents --include='*.py' | grep -vE 'opencode.ai/config.json|modelcontextprotocol.io/specification'; then exit 1; fi
-        if grep -rnE "AF_INET|HTTPSConnection|urllib|\.bind\(|\.listen\(|create_connection|\b(curl|wget|nc|ssh)\b" $agents --include='*.py'; then exit 1; fi
+        if grep -rhE "https?://" $agents --include='*.py' --exclude=account.py | grep -vE 'opencode.ai/config.json|modelcontextprotocol.io/specification'; then exit 1; fi
+        if grep -rnE "AF_INET|HTTPSConnection|urllib|\.bind\(|\.listen\(|create_connection|\b(curl|wget|nc|ssh)\b" $agents --include='*.py' --exclude=account.py; then exit 1; fi
         test "$(grep -rlE "socket\.socket\(" $agents --include='*.py' | wc -l)" = 1
         grep -rq "socket.AF_UNIX" $agents --include=virgil.py
 
@@ -334,6 +338,8 @@ in
           sed "s/^/  /" guide-hosts
           echo "Addresses in Klangy:"
           sed "s/^/  /" music-hosts
+          echo "The account, once a person linked the computer:"
+          sed "s/^/  /" account-hosts
         } > $out
       '';
 
@@ -1472,6 +1478,46 @@ in
         grep -q '`/home/alice/nixos-config/flake.nix`' ${told."tlonix/AGENTS.md".source}
         grep -q '^- `tlonix.agents.instructions` ' $ABOUT/options.md
         python3 -B ${./agents.py} 2>&1 | tee $out
+      '';
+
+  # This computer on a person's account, and their setup in a file: against a
+  # stand-in for the website, Virgil, Plasma's keys and Nix (tests/account.py).
+  # The hourly report is a person's own service, and starts nothing before
+  # they linked the computer.
+  account =
+    let
+      units =
+        (pkgs.nixos {
+          imports = [
+            module
+            {
+              tlonix.enable = true;
+              system.stateVersion = "26.11";
+            }
+          ];
+        }).config.systemd;
+      says = units.user.services.tlonix-account-report;
+    in
+    assert says.unitConfig.ConditionPathExists == "%S/tlonix/account.json";
+    assert units.user.timers.tlonix-account-report.timerConfig.OnCalendar == "hourly";
+    assert !(units.services ? tlonix-account-report);
+    pkgs.runCommand "tlonix-account-check"
+      {
+        nativeBuildInputs = [
+          pkgs.python3
+          pkgs.git
+        ];
+        CLI = packages.cli;
+        GUIDE = ../../guide/server;
+        CATALOGUE = ../../guide/catalogue.json;
+        SETUPS = ../pkgs/agents/tlonix_agents/setups.py;
+        ABOUT = "/none";
+      }
+      ''
+        export HOME=$TMPDIR
+        cp ${./agents.py} agents.py
+        cp ${./account.py} account.py
+        python3 -B account.py 2>&1 | tee $out
       '';
 
   # Tlonix in the terminal (distro/pkgs/shell), in a real interactive bash.

@@ -33,6 +33,15 @@ _tlonix() {
         fi
         ;;
       shell) words="plain comfort colours status --help" ;;
+      account) [ "$COMP_CWORD" -ne 2 ] || words="link status report unlink --help" ;;
+      setup)
+        if [ "$COMP_CWORD" -eq 2 ]; then
+          words="save show restore --help"
+        else
+          mapfile -t COMPREPLY < <(compgen -f -- "$cur")
+          return
+        fi
+        ;;
       help) words="@words@" ;;
       doctor) words="--json --report --help" ;;
       status | generations) words="--help" ;;
