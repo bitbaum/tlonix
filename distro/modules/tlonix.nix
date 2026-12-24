@@ -333,6 +333,7 @@ in
 {
   # Keeping the machine current: tlonix.updates.
   imports = [
+    ./loki.nix
     ./steady.nix
     ./updates.nix
   ];

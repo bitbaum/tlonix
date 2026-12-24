@@ -966,6 +966,60 @@ in
         bash ${./shell.sh} | tee $out
       '';
 
+  # This computer on a Loki account: off, there is none of it; on, the agent is
+  # the person's own service, starts only once they signed in, and the
+  # configuration holds no key. Then sign-in and the real agent, against a
+  # stand-in for Loki (loki.mjs).
+  loki =
+    let
+      eval =
+        extra:
+        (pkgs.nixos {
+          imports = [
+            module
+            {
+              tlonix.enable = true;
+              system.stateVersion = "26.11";
+            }
+            extra
+          ];
+        }).config;
+      hasCli = c: lib.any (p: (p.name or "") == "tlonix-loki") c.environment.systemPackages;
+      off = eval { };
+      on = eval { tlonix.loki.enable = true; };
+      url = "http://127.0.0.1:8799";
+      other = eval {
+        tlonix.loki.enable = true;
+        tlonix.loki.url = url;
+      };
+      unit = on.systemd.user.services.loki-agent;
+    in
+    assert !(off.systemd.user.services ? loki-agent) && !hasCli off;
+    assert hasCli on;
+    assert !(on.systemd.services ? loki-agent);
+    assert unit.wantedBy == [ "default.target" ];
+    assert unit.unitConfig.ConditionPathExists == "%h/.config/loki/fleet-runner-token";
+    assert unit.serviceConfig.Restart == "on-failure";
+    assert unit.environment.LOKI_RUNNER_AS == "server";
+    assert unit.environment.LOKI_WEB_URL == "https://loki.orangecat.ch";
+    # It never tidies the folder a person works in (see loki.nix).
+    assert !(unit.environment ? LOKI_BOX_PREPARE);
+    assert other.systemd.user.services.loki-agent.environment.LOKI_WEB_URL == url;
+    pkgs.runCommand "tlonix-loki-check"
+      {
+        nativeBuildInputs = [
+          pkgs.nodejs
+          pkgs.git
+          pkgs.procps
+        ];
+        agent = lib.getExe packages.loki-agent;
+        shell = pkgs.runtimeShell;
+        cli = lib.getExe (pkgs.callPackage ../pkgs/loki/cli.nix { inherit url; });
+      }
+      ''
+        node ${./loki.mjs} | tee $out
+      '';
+
   weight = pkgs.testers.runNixOSTest (import ./weight.nix { inherit module; });
   steady = pkgs.testers.runNixOSTest (import ./steady.nix { inherit module; });
   becomes = pkgs.testers.runNixOSTest (import ./becomes.nix { inherit nixpkgs self packages; });
