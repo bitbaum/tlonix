@@ -1,0 +1,47 @@
+{
+  "id": "a-chat-that-keeps-up",
+  "at": "2026-12-24T14:40:00Z",
+  "works": true,
+  "words": {
+    "en": {
+      "title": "A chat that keeps up with you",
+      "body": [
+        "<p>Virgil's window now does what you expect of a good chat. Press the pencil under a question to ask it in other words, or try an answer again. The first version stays, and two small arrows lead back to it.</p>",
+        "<p>You can write the next question while he still answers; it waits in sight and goes out when he is done. Or open another chat: the answer goes on without you. The search now looks at what was said, not only at the names of your chats.</p>",
+        "<p>With your own key for Claude, OpenAI or a compatible service, answers now appear word by word, and he is given the whole conversation instead of its last lines. Code has colours and a button to copy it, and formulas look like formulas. This was tried with tests and pictures, not yet in daily use.</p>"
+      ]
+    },
+    "de": {
+      "title": "Ein Chat, der mit Ihnen Schritt hält",
+      "body": [
+        "<p>Virgils Fenster kann jetzt, was man von einem guten Chat erwartet. Der Stift unter einer Frage lässt Sie sie in anderen Worten stellen, und eine Antwort lässt sich neu geben. Die erste Fassung bleibt, zwei kleine Pfeile führen zu ihr zurück.</p>",
+        "<p>Sie können die nächste Frage schreiben, während er noch antwortet; sie wartet sichtbar und geht hinaus, wenn er fertig ist. Oder Sie öffnen einen anderen Chat: Die Antwort läuft ohne Sie weiter. Die Suche schaut jetzt auf das Gesagte, nicht nur auf die Namen Ihrer Chats.</p>",
+        "<p>Mit Ihrem eigenen Schlüssel für Claude, OpenAI oder einen kompatiblen Dienst erscheinen Antworten jetzt Wort für Wort, und er bekommt das ganze Gespräch statt der letzten Zeilen. Code hat Farben und einen Knopf zum Kopieren, und Formeln sehen wie Formeln aus. Das ist mit Tests und Bildern geprüft, noch nicht im täglichen Gebrauch.</p>"
+      ]
+    },
+    "es": {
+      "title": "Un chat que te sigue el ritmo",
+      "body": [
+        "<p>La ventana de Virgil hace ahora lo que se espera de un buen chat. Pulsa el lápiz bajo una pregunta para hacerla con otras palabras, o pide otra vez una respuesta. La primera versión se queda, y dos flechas pequeñas llevan de vuelta a ella.</p>",
+        "<p>Puedes escribir la siguiente pregunta mientras aún responde; espera a la vista y sale cuando él termina. O abre otro chat: la respuesta sigue sin ti. La búsqueda mira ahora lo que se dijo, no solo los nombres de tus chats.</p>",
+        "<p>Con tu propia clave de Claude, OpenAI o un servicio compatible, las respuestas aparecen ahora palabra por palabra, y él recibe toda la conversación en lugar de las últimas líneas. El código tiene colores y un botón para copiarlo, y las fórmulas parecen fórmulas. Esto se ha probado con tests e imágenes, todavía no en el uso diario.</p>"
+      ]
+    },
+    "fr": {
+      "title": "Une discussion qui suit votre rythme",
+      "body": [
+        "<p>La fenêtre de Virgil fait maintenant ce qu'on attend d'une bonne discussion. Le crayon sous une question permet de la poser en d'autres mots, et une réponse peut être redemandée. La première version reste, et deux petites flèches y ramènent.</p>",
+        "<p>Vous pouvez écrire la question suivante pendant qu'il répond encore ; elle attend, bien visible, et part quand il a fini. Ou ouvrez une autre discussion : la réponse continue sans vous. La recherche regarde maintenant ce qui a été dit, pas seulement les noms de vos discussions.</p>",
+        "<p>Avec votre propre clé pour Claude, OpenAI ou un service compatible, les réponses apparaissent maintenant mot par mot, et il reçoit toute la conversation au lieu de ses dernières lignes. Le code a des couleurs et un bouton pour le copier, et les formules ressemblent à des formules. Cela a été essayé avec des tests et des images, pas encore au quotidien.</p>"
+      ]
+    },
+    "pt-BR": {
+      "title": "Um chat que acompanha você",
+      "body": [
+        "<p>A janela do Virgil agora faz o que se espera de um bom chat. O lápis embaixo de uma pergunta permite fazê-la com outras palavras, e você pode pedir uma resposta de novo. A primeira versão fica, e duas setinhas levam de volta a ela.</p>",
+        "<p>Você pode escrever a próxima pergunta enquanto ele ainda responde; ela espera à vista e sai quando ele termina. Ou abra outra conversa: a resposta continua sem você. A busca agora olha o que foi dito, não só os nomes das suas conversas.</p>",
+        "<p>Com a sua própria chave do Claude, da OpenAI ou de um serviço compatível, as respostas agora aparecem palavra por palavra, e ele recebe a conversa inteira em vez das últimas linhas. O código tem cores e um botão para copiar, e as fórmulas parecem fórmulas. Isso foi testado com testes e imagens, ainda não no uso diário.</p>"
+      ]
+    }
+  }
+}

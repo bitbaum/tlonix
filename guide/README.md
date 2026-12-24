@@ -102,6 +102,13 @@ is the same as Meta+Alt+Space.
   book or buy is something the code cannot see: there he is told to stop and
   say what is ready. The window shows what he sees, with a Stop. Needs Firefox
   and a graphics device; without them he says so.
+- **The conversation** works as people know it from the large chats, with any
+  model behind it. It is a tree (`server/chats.mjs`): a question in other words
+  or an answer tried again stands beside the first. A question written while he
+  answers waits in its own chat; what is plain ("brighter") is done at once.
+  Models online are given the whole conversation (`PAST` in
+  `server/model/limits.mjs`), a small one here only its end. Formulas are drawn
+  with KaTeX; code, editing and versions are `@bitbaum/chatkit`'s.
 - **A World from a sentence**: "make me a lighthouse on a frozen sea".
   `server/model/world.md` tells the model how it is done; `server/maker.mjs`
   checks the shader against the Worlds' own rules (`distro/worlds/tools`),
