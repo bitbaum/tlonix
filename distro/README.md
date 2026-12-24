@@ -430,15 +430,14 @@ The look, unless `tlonix.look.enable = false`:
   a build of the machine in the background, installed for the next start
   when anything changed: NixOS, Tlonix's `stable` channel, or the machine's
   own description (so a change written there needs no `nixos-rebuild`).
-  `systemctl start tlonix-update` does it at once, without a password. Nothing changes under the
+  `tlonix update` does it at once, without a password. Nothing changes under the
   person working: Virgil says once that an update is ready and what is in it,
   with "Use it now" (`tlonix-update-apply.service`, which anyone at the
   machine may start through polkit; it switches to what the next start would
   use anyway) and "At next restart". A failed build changes nothing.
-  It waits while the connection is
-  metered or the laptop is on battery. When a metered connection has held
-  them for a day, Virgil says so once and offers "Get them now"
-  (`tlonix-update-now.service`). `journalctl -u tlonix-update` says
+  It waits while the connection is metered or the laptop is on battery. When
+  a metered connection has held them for a day, Virgil says so once and
+  offers "Get them now" (`tlonix-update-now.service`). `journalctl -u tlonix-update` says
   what it did.
 - **An update that does not go on says so.** `tlonix status` and `tlonix
   doctor` give the reason in plain words. A notice says it once: a failure
@@ -635,7 +634,7 @@ Keeping the machine current, unless `tlonix.updates.enable = false`:
 
 | Who | Calls | When | Sends | Off switch |
 | --- | --- | --- | --- | --- |
-| Updates (`tlonix-update.service`) | `github.com` / `api.github.com` (the newest commit of NixOS and of Tlonix), then `cache.nixos.org` `registry.npmjs.org` (the parts of Virgil, when he changed), with `tlonix.graphics.nvidia` `download.nvidia.com` (the driver) and, for Claude Code if you installed it, `downloads.claude.ai` (the packages that changed) | Every hour, on mains power and an unmetered connection | Which commits and packages it asks for. Nothing about you or the machine beyond what any download shows. | `tlonix.updates.enable = false` |
+| Updates (`tlonix-update.service`) | `github.com` / `api.github.com` (the newest commit of NixOS and of Tlonix), then, for what changed: `cache.nixos.org` (the packages), `registry.npmjs.org` (the parts of Virgil), `download.nvidia.com` (NVIDIA's driver, with `tlonix.graphics.nvidia`) and `downloads.claude.ai` (Claude Code, if you installed it) | Every hour, on mains power and an unmetered connection | Which commits and packages it asks for. Nothing about you or the machine beyond what any download shows. | `tlonix.updates.enable = false` |
 
 Containers, after a yes (`tlonix.containers.enable`, off by default): Podman
 fetches the images you name, from `docker.io` when you name no other place.

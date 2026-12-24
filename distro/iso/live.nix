@@ -30,6 +30,9 @@ in
   # NixOS's image calls itself "installer"; this one is Tlonix, tried.
   system.nixos.variant_id = "tlonix";
 
+  # The stick is not a machine to keep current: it has no description of its own.
+  tlonix.updates.enable = false;
+
   # Nothing is swept off the stick: its store is in memory, never two
   # gigabytes free, and what the installer builds from has to stay.
   nix.gc.automatic = false;

@@ -84,7 +84,10 @@ let
       # Started on what was waiting: nothing is waiting any more.
       if [ -f ${pending} ] && [ "$(jq -r .system ${pending})" = "$current" ]; then rm -f ${pending}; fi
 
-      [ -f "$dir/flake.nix" ] || { echo "No flake.nix in $dir: nothing to update"; exit 0; }
+      if [ ! -f "$dir/flake.nix" ]; then
+        tlonix-update-note failed flake
+        echo "No flake.nix in $dir: nothing to update"; exit 0
+      fi
 
       exec 9>/var/lib/tlonix/update/lock
       flock -n 9 || { echo "Already looking"; exit 0; }
@@ -97,15 +100,18 @@ let
           org.freedesktop.NetworkManager State 2>/dev/null | cut -d' ' -f2) || return 1
         [ -n "$s" ] && [ "$s" -lt 60 ]
       }
-      step="" seen="" locked=""
+      step="" seen="" locked="" moved=""
       finish() {
         local code=$?
         trap - EXIT
         set +e
         # The newest inputs stay written down only when they were built: the
-        # folder always describes a machine that can be made.
+        # folder always describes a machine that can be made. (Not when
+        # somebody has changed them meanwhile: then they are theirs.)
         if [ -n "$locked" ]; then
-          as cp "$locked" "$dir/flake.lock"
+          if [ -z "$moved" ] || [ "$moved" = "$(sha256sum "$dir/flake.lock" 2>/dev/null)" ]; then
+            as cp "$locked" "$dir/flake.lock"
+          fi
           rm -f "$locked"
         fi
         case "$step" in
@@ -153,13 +159,15 @@ let
       before=$(sha256sum "$dir/flake.lock" 2>/dev/null || true)
       if [ -n "$before" ]; then
         locked=$(mktemp)
-        cat "$dir/flake.lock" > "$locked"
+        # (Read as the folder's owner: root would follow a link anywhere.)
+        as cat "$dir/flake.lock" > "$locked"
         chmod 644 "$locked"
       fi
       if ! as nix flake update --flake "$dir"; then
         if offline; then tlonix-update-note waiting network; echo "No network: later"; exit 0; fi
         step=look; exit 1
       fi
+      moved=$(sha256sum "$dir/flake.lock" 2>/dev/null || true)
       step=compare
 
       # Built when anything in the folder changed since the last build:
@@ -426,6 +434,7 @@ in
         restartIfChanged = false;
         serviceConfig = {
           Type = "oneshot";
+          RemainAfterExit = true;
           StateDirectory = "tlonix/update";
           StateDirectoryMode = "0755";
           ExecStart = "${programs}/bin/tlonix-fell-back ${menu}/loader/entries";

@@ -48,6 +48,7 @@ case "\$1 \$2" in
     [ ! -e "$work/no-answer" ] || exit 1
     cp "$work/newest" "$work/machine/flake.lock" ;;
   "build "*)
+    [ ! -e "$work/meanwhile" ] || cp "$work/meanwhile" "$work/machine/flake.lock"
     [ ! -e "$work/broken" ] || exit 1
     [ ! -e "$work/slow" ] || sleep 60
     cat "$work/builds" ;;
@@ -92,6 +93,13 @@ git -C "$work/machine" config user.email machine@localhost
 git -C "$work/machine" add -A
 git -C "$work/machine" commit -qm "the machine"
 
+# ── no description ──────────────────────────────────────────────────────────
+mv "$work/machine/flake.nix" "$work/away.nix"
+update
+is "a folder without a flake is said, and is no failed service" "$? $(told)" "0 failed flake"
+mv "$work/away.nix" "$work/machine/flake.nix"
+rm "$state/state.json"
+
 # ── waiting ─────────────────────────────────────────────────────────────────
 echo "inputs 2" >"$work/newest"
 touch "$work/on-battery"
@@ -123,6 +131,15 @@ is "a build that fails" "$? $(told)" "1 failed build"
 is "leaves the folder describing what was built" "$(lock)" "inputs 1"
 is "with nothing to commit" "$(git -C "$work/machine" status --porcelain)" ""
 is "and the next start as it was" "$(next)" "$one"
+echo "inputs of my own" >"$work/meanwhile"
+rm "$state/failed"
+update
+is "inputs somebody changed meanwhile are left alone" "$(lock)" "inputs of my own"
+rm "$work/broken" "$work/meanwhile"
+git -C "$work/machine" checkout -q flake.lock
+rm "$state/failed"
+touch "$work/broken"
+update
 rm "$work/broken"
 two=$(system 2)
 echo "$two" >"$work/builds"
@@ -183,6 +200,10 @@ tlonix-fell-back "$work/entries" >/dev/null
 is "after three starts it is" "$(told)" "failed boot"
 is "the one that runs is the machine's again" "$(next)" "$one"
 [ ! -e "$state/pending.json" ] && pass "and nobody is told that an update is ready" || fail "pending.json is still there"
+nix-env -p "$TLONIX_PROFILE" --set "$three"
+echo '{"result":"ok"}' >"$state/state.json"
+tlonix-fell-back "$work/entries" >/dev/null
+is "also when it was in use before (Use it now), and nothing waited" "$(told) $(next)" "failed boot $one"
 update
 is "it is not tried again, and stays said" "$? $(told) $(next)" "0 failed boot $one"
 echo "inputs 5" >"$work/newest"
@@ -204,9 +225,23 @@ left() { find "$work/profiles" -name 'system-*-link' | sed 's/.*system-\(.*\)-li
 tlonix-tidy >"$work/said" 2>&1 || cat "$work/said"
 is "the one that runs, the one it started with, and the newest three stay" "$(left)" "2 3 6 7 8 "
 is "the start menu is written again" "$(cat "$work/switched")" "system 8 boot"
-age 6 3; age 7 2; age 8 1
+touch "$work/boot-is-full"
 for i in 9 10 11; do nix-env -p "$TLONIX_PROFILE" --set "$(system "$i")"; done
+age 9 19; age 10 18; age 11 17
 rm "$work/switched"
+tlonix-tidy >"$work/said" 2>&1
+is "a start menu that cannot be written stops the sweep" "$?" 1
+tlonix-tidy >"$work/said" 2>&1
+is "the next week too, though nothing more goes" "$?" 1
+rm "$work/boot-is-full"
+tlonix-tidy >"$work/said" 2>&1
+is "until it was written" "$? $(tail -1 "$work/switched")" "0 system 11 boot"
+rm -rf "$work/profiles" "$work/switched"
+mkdir "$work/profiles"
+for i in 1 2 3 4 5 6 7 8; do nix-env -p "$TLONIX_PROFILE" --set "$(system "$i")"; done
+nix-env -p "$TLONIX_PROFILE" --delete-generations 1 4 5
+age 2 80; age 3 70; age 6 3; age 7 2; age 8 1
+for i in 9 10 11; do nix-env -p "$TLONIX_PROFILE" --set "$(system "$i")"; done
 tlonix-tidy >"$work/said" 2>&1 || cat "$work/said"
 is "everything younger than two weeks stays" "$(left)" "2 3 6 7 8 9 10 11 "
 [ ! -e "$work/switched" ] && pass "and with nothing to take, nothing is touched" || fail "the start menu was written for nothing"

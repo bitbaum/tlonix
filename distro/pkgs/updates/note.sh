@@ -4,7 +4,7 @@
 #
 #   ok                     up to date, or ready for the next start
 #   waiting WHY            battery, metered, network
-#   failed WHY             look, build, space, network, install, boot
+#   failed WHY             flake, look, build, space, network, install, boot
 #   same                   nothing new since the last look: ok, too
 #
 # With one exception: a version that did not start (failed boot) stays said

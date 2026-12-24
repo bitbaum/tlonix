@@ -44,26 +44,33 @@ in
   name = "tlonix-updates";
   globalTimeout = 40 * 60;
 
+  # The two newer versions are the same machine with a line more, and in its
+  # store from the start. (Not machines of their own: each would have its own
+  # disk image built, and none of them is ever started.)
   nodes.machine =
-    { nodes, ... }:
+    { config, extendModules, ... }:
+    let
+      version =
+        extra:
+        (extendModules {
+          modules = [
+            extra
+            { system.extraDependencies = lib.mkForce [ ]; }
+          ];
+        }).config.system.build.toplevel;
+    in
     {
       imports = [ common ];
-      # Both are in its store from the start; neither is ever started as a
-      # machine of its own.
+      system.build.broken = version {
+        environment.etc."version".text = "broken\n";
+        systemd.services.display-manager.enable = lib.mkForce false;
+      };
+      system.build.better = version { environment.etc."version".text = "better\n"; };
       system.extraDependencies = [
-        nodes.broken.system.build.toplevel
-        nodes.better.system.build.toplevel
+        config.system.build.broken
+        config.system.build.better
       ];
     };
-  nodes.broken = {
-    imports = [ common ];
-    environment.etc."version".text = "broken\n";
-    systemd.services.display-manager.enable = lib.mkForce false;
-  };
-  nodes.better = {
-    imports = [ common ];
-    environment.etc."version".text = "better\n";
-  };
 
   testScript =
     { nodes, ... }:
@@ -72,8 +79,8 @@ in
       import os
 
       first = "${nodes.machine.system.build.toplevel}"
-      broken = "${nodes.broken.system.build.toplevel}"
-      better = "${nodes.better.system.build.toplevel}"
+      broken = "${nodes.machine.system.build.broken}"
+      better = "${nodes.machine.system.build.better}"
       state = "/var/lib/tlonix/update"
       entries = "/boot/loader/entries"
       kept: list[str] = []
@@ -110,7 +117,7 @@ in
 
       with subtest("an update waits for the next start"):
           newest(broken)
-          assert how() == ("ok", None) or how() == ("ok", ""), how()
+          assert how() == ("ok", ""), how()
           assert running() == first and next_start() == broken
           assert entry(broken).endswith("+3.conf"), entry(broken)
           machine.succeed("tlonix status | grep -F 'Update ready: built'")

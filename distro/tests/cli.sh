@@ -178,9 +178,10 @@ no_line() { # <description> <what no line has> <command...>
 waits() { # <system> : pending.json
   printf '{"system":"%s","built":"2026-12-22T14:02:00+00:00","changes":["firefox: 147.0 → 147.0.1","kitty: 0.45.0 → 0.45.1"]}\n' "$1" >"$work/pending.json"
 }
-state() { # <result> <why> <days since> <good>
+state() { # <result> <why> <days between the first trouble and the last try> <good>
   jq -n --arg r "$1" --arg w "$2" --arg s "$(date -Is -d "$3 days ago")" --arg g "$4" \
-    '{tried: "2026-12-23T09:30:00+00:00", result: $r, why: $w, since: (if $r == "ok" then null else $s end), good: $g}' >"$work/state.json"
+    --arg t "$([ "$1" = ok ] && echo 2026-12-23T09:30:00+00:00 || date -Is)" \
+    '{tried: $t, result: $r, why: $w, since: (if $r == "ok" then null else $s end), good: $g}' >"$work/state.json"
 }
 export TZ=UTC
 touch "$work/units/tlonix-update.timer"
@@ -221,7 +222,13 @@ state failed build 0 ""
 told "notice: none on the first day of a trouble" 0
 state failed build 2 ""
 told "notice: said once when it lasts" 1
-if grep -q "|Updates are not going on|For a day now: the new version could not be built" "$work/notices"; then pass "notice: with the reason"; else fail "notice: $(cat "$work/notices")"; fi
+if grep -q "|Updates are not going on|For 2 days now: the new version could not be built" "$work/notices"; then pass "notice: with the reason"; else fail "notice: $(cat "$work/notices")"; fi
+state failed look 0 ""
+jq --arg s "$(date -Is -d "9 days ago")" '.since = $s | .tried = $s' "$work/state.json" >"$work/s" && mv "$work/s" "$work/state.json"
+told "notice: a computer that was off for a week had no trouble for a week" 1
+state failed build 3 ""
+touch "$work/a-file"
+XDG_STATE_HOME="$work/a-file" told "notice: not said every hour where it cannot be written down" 1
 state waiting battery 1 ""
 told "notice: a day on battery is nothing to say" 1
 state waiting battery 4 ""
@@ -271,7 +278,8 @@ TLONIX_FLAKE_DIR="$work/nowhere" expect "update without a flake says so" 1 "no f
 touch "$work/units/tlonix-update-now.service" "$work/units/tlonix-update-apply.service"
 expect "update: refuses without --yes there too" 1 "Pass --yes" -- "$tlonix" update
 rm -f "$work/log"
-expect "update: nothing new" 0 "Updates: up to date" -- env TLONIX_UPDATE_STATE=<(echo '{"result":"ok"}') "$tlonix" update --yes
+echo '{"result":"ok"}' >"$work/only-ok.json"
+expect "update: nothing new" 0 "Updates: up to date" -- env TLONIX_UPDATE_STATE="$work/only-ok.json" "$tlonix" update --yes
 state ok "" 0 ""
 printf 'cp %s %s\n' "$work/ready.json" "$work/pending.json" >"$work/units/tlonix-update-now.service"
 waits "$work/store/aaa-nixos-system" && mv "$work/pending.json" "$work/ready.json"
@@ -282,9 +290,25 @@ else
   fail "update --yes ran: $(cat "$work/log")"
 fi
 rm -f "$work/pending.json"
+state failed build 0 ""
 echo "exit 1" >"$work/units/tlonix-update-now.service"
+expect "update: a start that was refused does not give an old reason" 1 "it did not go through. Nothing changed." -- "$tlonix" update --yes
 state failed space 0 ""
+mv "$work/state.json" "$work/after.json"
+echo "cp $work/after.json $work/state.json; exit 1" >"$work/units/tlonix-update-now.service"
 expect "update: what went wrong, in words" 1 "it did not go through: the disk is almost full. Nothing changed." -- "$tlonix" update --yes
+if command -v script >/dev/null 2>&1; then
+  # A "no" to using it now, and Ctrl+C while it is watched.
+  echo "cp $work/ready.json $work/pending.json" >"$work/units/tlonix-update-now.service"
+  out=$(printf 'y\nn\n' | script -qec "$tlonix update" /dev/null 2>&1)
+  if grep -q "The next start uses it\." <<<"$out" && ! grep -q "Nothing was changed" <<<"$out"; then pass "update: a no at the end says what comes"; else fail "update: a no at the end said: $out"; fi
+  rm -f "$work/pending.json"
+  printf '#!/bin/sh\necho $$ >"$WORK/watcher"\nexec sleep 60\n' >"$work/bin/journalctl"
+  echo "sleep 60" >"$work/units/tlonix-update-now.service"
+  out=$({ sleep 3; printf '\003'; sleep 1; } | script -qec "$tlonix update --yes" /dev/null 2>&1)
+  if grep -q "It goes on in the background" <<<"$out" && ! kill -0 "$(cat "$work/watcher")" 2>/dev/null; then pass "update: Ctrl+C ends the watching, and says so"; else fail "update: Ctrl+C: $out"; fi
+  printf '#!/bin/sh\nexit 0\n' >"$work/bin/journalctl"
+fi
 rm -f "$work/state.json" "$work/units/tlonix-update-now.service"
 
 # ── worlds and Virgil ───────────────────────────────────────────────────────

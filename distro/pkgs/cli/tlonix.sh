@@ -254,13 +254,17 @@ HELP
 # ── the updates in words ────────────────────────────────────────────────────
 # From the two files the update service writes (distro/modules/updates.nix):
 # pending.json, the version that waits, and state.json, how it went.
-moment() { date -d "$1" '+%Y-%m-%d %H:%M' 2>/dev/null || echo "$1"; }
-state_of() { jq -r ".$1 // \"\"" "$update_state" 2>/dev/null; }
-# Whole days since then; nothing when there is no then.
-days_since() {
-  local at
-  { [ -n "$1" ] && at=$(date -d "$1" +%s 2>/dev/null); } || return 1
-  echo $((($(date +%s) - at) / 86400))
+moment() { { [ -n "$1" ] && date -d "$1" '+%Y-%m-%d %H:%M' 2>/dev/null; } || echo "${1:-(not known when)}"; }
+state_of() { jq -r ".$1 // \"\"" "$update_state" 2>/dev/null || true; } # (nothing before the first look)
+# For how many whole days it has been tried without going well. (Up to the last
+# try, not up to now: a computer that was off for a week had no trouble for a
+# week, and tries again before anybody is told.)
+days_of_trouble() {
+  local since tried
+  since=$(state_of since) tried=$(state_of tried)
+  [ -n "$since" ] && [ -n "$tried" ] || return 1
+  since=$(date -d "$since" +%s 2>/dev/null) && tried=$(date -d "$tried" +%s 2>/dev/null) || return 1
+  echo $(((tried - since) / 86400))
 }
 
 # "built 2026-12-22 14:02, 3 programs changed", unless that version already runs.
@@ -281,6 +285,7 @@ why_in_words() {
     battery) echo "they wait until the computer is plugged in" ;;
     metered) echo "they wait while the connection counts as a phone's" ;;
     network) echo "there was no network" ;;
+    flake) echo "there is no flake.nix in $flake_dir" ;;
     look) echo "the newest versions could not be looked up" ;;
     space) echo "the disk is almost full" ;;
     build) echo "the new version could not be built" ;;
@@ -314,18 +319,19 @@ notify() {
 once() { # an id, a title, a text
   local told="${XDG_STATE_HOME:-$HOME/.local/state}/tlonix/told"
   if grep -qxF -- "$1" "$told" 2>/dev/null; then return 0; fi
+  # Where it cannot be written down it is not said: it would be said every hour.
+  { mkdir -p "$(dirname "$told")" && : >>"$told"; } 2>/dev/null || return 0
   notify "$2" "$3" || return 0
-  mkdir -p "$(dirname "$told")"
   echo "$1" >>"$told"
 }
 cmd_notice() {
   local result why since days gone
   if [ -r "$missing_apps" ] && gone=$(jq -r 'join(", ")' "$missing_apps" 2>/dev/null) && [ -n "$gone" ]; then
-    once "missing $gone" "Left out of the update: $gone" "NixOS has no app of that name any more. Everything else is up to date."
+    once "missing $gone" "Left out of the update: $gone" "NixOS has no app of that name any more. Everything else goes on as before."
   fi
   [ -r "$update_state" ] || return 0
   result=$(state_of result) why=$(state_of why) since=$(state_of since)
-  days=$(days_since "$since") || return 0
+  days=$(days_of_trouble) || return 0
   case "$result:$why" in
     failed:boot)
       once "$since boot" "An update went back by itself" \
@@ -334,7 +340,7 @@ cmd_notice() {
     failed:*)
       [ "$days" -ge 1 ] || return 0
       once "$since failed" "Updates are not going on" \
-        "For a day now: $(why_in_words). Your computer goes on as it is, and it is tried again by itself. More: tlonix doctor"
+        "For $days day$([ "$days" = 1 ] || echo s) now: $(why_in_words). Your computer goes on as it is, and it is tried again by itself. More: tlonix doctor"
       ;;
     waiting:metered) if [ "${1:-}" = --virgil ]; then return 0; fi ;;&
     waiting:*)
@@ -422,9 +428,10 @@ cmd_status() {
 }
 
 # ── update and rollback ─────────────────────────────────────────────────────
-# Asks, unless --yes; refuses when there is no terminal to ask on.
+# Asks, unless --yes; refuses when there is no terminal to ask on. The second
+# argument is what a "no" is answered with.
 confirm() {
-  local yes=$1 answer=""
+  local yes=$1 no="${2:-Nothing was changed.}" answer=""
   [ "$yes" = yes ] && return 0
   if [ ! -t 0 ]; then
     echo "tlonix: nothing was changed. Pass --yes to run this without asking." >&2
@@ -435,7 +442,7 @@ confirm() {
   case "$answer" in
     y | Y | yes | YES | Yes) return 0 ;;
     *)
-      echo "Nothing was changed."
+      echo "$no"
       exit 1
       ;;
   esac
@@ -450,7 +457,7 @@ show_cmd() {
 # The machine has an updater already: that one is asked, so that there is one
 # way to update and one place that says how it went.
 update_by_service() {
-  local yes=$1 unit=tlonix-update-now.service began log="" ready
+  local yes=$1 unit=tlonix-update-now.service before went=no log="" ready
   echo "This gets the newest versions of NixOS and Tlonix and builds them, as the hourly"
   echo "look does. Nothing changes while it does. It can take a while and a lot of data."
   confirm "$yes"
@@ -459,19 +466,23 @@ update_by_service() {
     unit=tlonix-update.service
     echo "The hourly look is at it already."
   fi
-  began=$(date -Is)
+  before=$(state_of tried)
+  # Ctrl+C ends the watching, not the work; and the watcher with it.
+  trap '[ -z "$log" ] || kill "$log" 2>/dev/null; echo; echo "It goes on in the background: tlonix status"; exit 130' INT
   if have journalctl; then
     journalctl -f -n 0 -o cat -u "$unit" 2>/dev/null &
     log=$!
   fi
-  if systemctl start "$unit"; then began=""; fi
+  if systemctl start "$unit"; then went=yes; fi
   if [ -n "$log" ]; then
     sleep 1
     kill "$log" 2>/dev/null || true
     wait "$log" 2>/dev/null || true
   fi
-  if [ -n "$began" ]; then
-    die "it did not go through$([ ! -r "$update_state" ] || echo ": $(why_in_words)"). Nothing changed. More: journalctl -u $unit"
+  trap - INT
+  if [ "$went" = no ]; then
+    # (The reason in the file is this one's only if the file is new.)
+    die "it did not go through$([ "$(state_of tried)" = "$before" ] || echo ": $(why_in_words)"). Nothing changed. More: journalctl -u $unit"
   fi
   if ! ready=$(update_ready); then
     echo "Updates: $(updates_in_words)"
@@ -480,7 +491,7 @@ update_by_service() {
   echo "Ready: $ready"
   jq -r '.changes // [] | .[:20][] | "  " + .' "$pending"
   echo "Use it now? Services restart under what is open. Otherwise the next start uses it."
-  (confirm "$yes") || return 0
+  (confirm "$yes" "The next start uses it.") || return 0
   systemctl start tlonix-update-apply.service || die "it could not be used now; the next start uses it"
   echo "In use."
 }
@@ -778,7 +789,7 @@ doctor_updates() {
   case "$(state_of result)" in
     ok) ok "automatic updates: $(updates_in_words)" ;;
     waiting)
-      days=$(days_since "$(state_of since)") || days=0
+      days=$(days_of_trouble) || days=0
       if [ "$days" -ge 7 ]; then warn "automatic updates: $(updates_in_words)"; else ok "automatic updates: $(updates_in_words)"; fi
       ;;
     *) warn "automatic updates: $(updates_in_words). Nothing changed. (journalctl -u tlonix-update; again now: tlonix update)" ;;
@@ -788,7 +799,7 @@ doctor_updates() {
 # ── the graphics card ───────────────────────────────────────────────────────
 # Which of NVIDIA's drivers a card needs, by its number on the PCI bus. The
 # families have ranges of their own: Maxwell, Pascal and Volta (GTX 750, 900,
-# 10, Titan V) end where Turing (RTX 20, GTX 16) begins. distro/tests/cards.sh
+# 10, Titan V) end where Turing (RTX 20, GTX 16) begins. distro/tests/cli.sh
 # holds this against the public list of every card.
 nvidia_kind() {
   local id=$((16#${1#0x}))

@@ -13,10 +13,12 @@ newest=3
 days=14
 
 # Not while an update is being put in place.
-if [ -d "${TLONIX_UPDATE_DIR:-/var/lib/tlonix/update}" ]; then
-  exec 9>>"${TLONIX_UPDATE_DIR:-/var/lib/tlonix/update}/lock"
-  flock -w 7200 9 || { echo "An update is still being built: another time"; exit 1; }
-fi
+state="${TLONIX_UPDATE_DIR:-/var/lib/tlonix/update}"
+mkdir -p "$state"
+exec 9>>"$state/lock"
+flock -w 7200 9 || { echo "An update is still being built: another time"; exit 1; }
+# There while the start menu may still name a system that went.
+menu_old="$state/menu-old"
 
 in_use=" $(readlink -f "$profile") $(readlink -f "${TLONIX_CURRENT_SYSTEM:-/run/current-system}") $(readlink -f "${TLONIX_BOOTED_SYSTEM:-/run/booted-system}") "
 cutoff=$(($(date +%s) - days * 86400))
@@ -32,10 +34,15 @@ while read -r number; do
 done < <(find "$(dirname "$profile")" -maxdepth 1 -name "$(basename "$profile")-*-link" -printf '%f\n' \
   | sed -nE "s/^$(basename "$profile")-([0-9]+)-link$/\1/p" | sort -rn)
 
-if [ "${#gone[@]}" = 0 ]; then
+if [ "${#gone[@]}" -gt 0 ]; then
+  echo "Of $n systems these go: ${gone[*]}"
+  touch "$menu_old"
+  nix-env -p "$profile" --delete-generations "${gone[@]}"
+else
   echo "All $n systems stay"
-  exit 0
 fi
-echo "Of $n systems these go: ${gone[*]}"
-nix-env -p "$profile" --delete-generations "${gone[@]}"
-"$profile/bin/switch-to-configuration" boot
+# If this fails, so does the sweep, this week and the next, until it worked.
+if [ -e "$menu_old" ]; then
+  "$profile/bin/switch-to-configuration" boot
+  rm "$menu_old"
+fi
