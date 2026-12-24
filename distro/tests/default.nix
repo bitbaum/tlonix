@@ -1145,6 +1145,45 @@ in
       echo "${toString (lib.length shop)} apps, ${toString (lib.length (lib.attrNames needs))} of them with needs of their own" > $out
     '';
 
+  # A person's files, as the disaster: a second, empty computer with only the
+  # drive and the phrase; and everything that goes wrong before (backup.py).
+  backup =
+    let
+      c =
+        (pkgs.nixos {
+          imports = [
+            module
+            {
+              tlonix.enable = true;
+              system.stateVersion = "26.11";
+            }
+          ];
+        }).config;
+      timer = c.systemd.user.timers.tlonix-backup;
+      service = c.systemd.user.services.tlonix-backup;
+    in
+    # Nothing of it starts before a person has set it up.
+    assert timer.unitConfig.ConditionPathExists == "%E/tlonix/backup.json";
+    assert service.unitConfig.ConditionPathExists == "%E/tlonix/backup.json" && service.wantedBy == [ ];
+    assert lib.hasSuffix "/bin/tlonix backup --by-itself" service.serviceConfig.ExecStart;
+    pkgs.runCommand "tlonix-backup-check"
+      {
+        nativeBuildInputs = [
+          pkgs.python3
+          pkgs.util-linux
+        ];
+        CLI = packages.cli;
+        RESTIC = pkgs.restic;
+      }
+      ''
+        # (Its words: 2048, all different, none like another in its first four letters.)
+        words=${../pkgs/cli/words.txt}
+        test "$(sort -u $words | wc -l)" = 2048
+        test "$(cut -c1-4 $words | sort -u | wc -l)" = 2048
+        test "$(sha256sum < $words | cut -c1-16)" = 2f5eed53a4727b4b
+        python3 -B ${./backup.py} 2>&1 | tee $out
+      '';
+
   # Coding agents: the text they are told (made from this very system, and
   # placed where each really looks), `tlonix mcp` spoken to by a scripted
   # client, `tlonix ask` and `explain` against a stand-in for Virgil, and a

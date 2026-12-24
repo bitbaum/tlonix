@@ -121,6 +121,7 @@ things a person does with the machine. Each level answers `--help`.
 | `tlonix agents` | the coding helpers here, and what each knows of this computer; `add` gives one the tools of `tlonix mcp`, `remove` takes them back. Both show what they would write, and ask |
 | `tlonix mcp` | those tools, for a helper to start: reading how the computer is, and proposing a change that waits for your yes in Virgil |
 | `tlonix shell plain` | new terminals have nothing added (`comfort` gives it back); your own choice, nobody else's |
+| `tlonix backup` | an encrypted copy of your home folder on a drive you plug in; nothing goes over the network. `setup` shows a recovery phrase first and asks for a few of its words back; then it backs up once a day by itself when the drive is there. `list`, `restore FILE`, `restore --all`, `status`, `check` (reads everything back), `phrase`, `off` |
 | `tlonix doctor` | basic checks of this machine, each with ok, warn or FAIL: among them the updates, room on `/boot`, and the graphics card with the line for a better driver |
 | `tlonix help [command]` | the help, or the help of one command |
 | `tlonix --version` | the version |
@@ -146,6 +147,43 @@ explain` send what they send through Virgil, to the model you chose for him and
 to nobody else (see the ledger below).
 
 The command alone is `nix build github:bitbaum/tlonix#cli`.
+
+### Your files, on a drive of yours
+
+`tlonix backup` is [restic](https://restic.net) with the decisions made. What
+it holds to:
+
+- **Off until you set it up**, and then nothing leaves the computer but onto
+  that drive. The drive is known by its filesystem's number, not by its name
+  or its folder: a folder where the drive has been is not the drive, and
+  another drive of the same name is not either. A part of the computer's own
+  disk is not offered.
+- **The phrase comes first**: eight words, for paper. (From the 2048 of
+  [BIP-39](https://github.com/bitcoin/bips/blob/master/bip-0039/english.txt),
+  which is under the MIT licence: 88 bits.) Whoever has the drive and
+  the phrase can read the files; without the phrase nobody can, and we cannot
+  help. It is kept in your keyring so that the backup can run by itself. It is
+  never taken from the command line and never put on one, in the environment or
+  in a file; restic gets it through a pipe.
+- **What is not in it**: caches, the trash, `node_modules` and folders marked
+  as a cache, installed Steam games (saved games are in), Ollama's models,
+  containers with their volumes, and other disks mounted under your home
+  folder (`setup` names those). A database that is being written to is copied
+  as it is at that moment; for one that matters, make its own dump as well.
+- **A drive pulled out in the middle** leaves the earlier backups whole, and
+  the broken one is not called a backup. The next one looks the drive over
+  first. On a full drive older backups make room and it is tried once more; if
+  that is not enough it says so. Kept are 14 days, 8 weeks, 24 months and 50
+  years, one of each.
+- **Restoring writes over nothing.** One file comes back beside the one that is
+  there, with its date in the name. `restore --all` brings everything to the
+  disk first and only then into the home folder; where the two differ it asks,
+  and what you replace is put into a folder "Before the restore". It goes on
+  where it stopped when the drive was pulled out.
+- **Two computers on one drive** are kept apart, each with its own phrase, or
+  together under one and told apart by name.
+- What the drive does show to anybody: that there is a Tlonix backup, how
+  large, and when it was written. No name of a file, person or computer.
 
 ## Apps that need more than their package
 
@@ -560,6 +598,9 @@ Virgil, unless `tlonix.guide.enable = false`:
   first login), a card with one sentence and three things to try. One tap
   removes it for good.
 
+- A timer and a service in each person's session, `tlonix-backup`, which do not
+  start before that person has run `tlonix backup setup`.
+
 Nothing else. In particular: no user, no group, no password, no sudo rule,
 no firewall rule, no kernel setting, and no package that is not free software
 (the test machines are built with unfree packages refused, which is NixOS's
@@ -707,6 +748,8 @@ Apps from the table above are other people's programs, and what they call is
 theirs. Three things are set here: Tailscale's log to its maker and
 PlatformIO's reports are off, and Syncthing starts with your session, where by
 its own default it asks its project's servers for your other devices.
+
+`tlonix backup` opens no connection: its drive is one you plug in.
 
 A project's own tools, after `tlonix env` or `tlonix new`:
 
@@ -1010,6 +1053,7 @@ commands on the left are the ones to type on a machine that runs Tlonix; the
 | The desktop starts six times in a row and never crashes; broken on purpose, a plain one starts in its place, says so, and leaves the panels alone | `systemctl --user status tlonix-desktop-rescue` | `desktop`, `becomes`, `image` |
 | One yes allows one closed program and no other; every closed app Virgil offers names all it is made of; Bluetooth, git, the loader for foreign programs and the rule for boards are on, and a line of yours turns each off | `nix build .#checks.x86_64-linux.builders` | `builders` |
 | Every app Virgil offers is in this NixOS, not broken, runs here, and has the licence the shop says; one that needs more than its package says so before the yes and gets that and no more: the ports named and no other, nobody in a group | `nix build .#checks.x86_64-linux.apps` | `apps` |
+| A backup comes back on an empty computer with only the drive and the phrase, every file, right and date; nothing on the drive names a file, a person or a computer; a drive pulled out, full, wiped, or shared by two computers loses nothing; a restore writes over nothing; nothing of it starts before it is set up (plain folders stand in for the computers and the drive) | `tlonix backup status`, `tlonix backup check` | `backup` |
 | A project gets its own tools by what its folder holds or by name, after a yes, over no file that is there, and git is offered only the two files; every kind's packages exist and are free; git is set up by questions; each coding helper starts by its real name | `tlonix env --list`, `tlonix doctor` | `projects` |
 | The terminal: history search, folders by a few letters and the prompt are there in a real interactive shell; a person's own settings win; plain means none of it | `tlonix shell status` | `shell` |
 | Tiles: two windows share the screen, swap places by keyboard, and are free again | `tlonix-tiles status` | `desktop` |

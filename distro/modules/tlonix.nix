@@ -972,7 +972,7 @@ in
             desktop
             ;
           keys = keysPackage;
-          inherit tiles screenshots;
+          inherit tiles screenshots cli;
         };
 
         # The system is one description in text, built with flakes.
@@ -1299,6 +1299,34 @@ in
           };
         };
       })
+
+      # ── a person's files, on a drive of theirs ──────────────────────────
+      # Nothing of it starts before `tlonix backup setup` has written its file.
+      # Then it looks for the drive every quarter of an hour, and backs up once
+      # a day when it is there.
+      {
+        systemd.user.timers.tlonix-backup = {
+          description = "Look for the drive with your backup";
+          wantedBy = [ "graphical-session.target" ];
+          partOf = [ "graphical-session.target" ];
+          after = [ "graphical-session.target" ];
+          unitConfig.ConditionPathExists = "%E/tlonix/backup.json";
+          timerConfig = {
+            OnActiveSec = "3min";
+            OnCalendar = "*:0/15";
+          };
+        };
+        systemd.user.services.tlonix-backup = {
+          description = "Your files, encrypted, onto your drive";
+          unitConfig.ConditionPathExists = "%E/tlonix/backup.json";
+          serviceConfig = {
+            Type = "oneshot";
+            ExecStart = "${cli}/bin/tlonix backup --by-itself";
+            Nice = 10;
+            IOSchedulingClass = "idle";
+          };
+        };
+      }
 
       # ── a light machine ─────────────────────────────────────────────────
       (lib.mkIf cfg.light.enable {

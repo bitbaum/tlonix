@@ -13,6 +13,7 @@
 #   tlonix new NAME [kind]        start a project: a folder, git, its own tools
 #   tlonix env [kind]             give the project in this folder its own tools
 #   tlonix git                    set git up: your name, your address, a key
+#   tlonix backup                 your files, encrypted, on a drive you plug in
 #   tlonix code [helper]          your coding helper, in this folder
 #   tlonix agents                 what the coding helpers know of this computer
 #   tlonix mcp                    this computer for a coding helper (MCP, on stdin)
@@ -130,6 +131,7 @@ Commands:
   new           start a project: a folder with git and its own tools
   env           give the project in this folder its own tools
   git           set git up: your name, your address, a key
+  backup        your files, encrypted, on a drive you plug in; and back again
   code          your coding helper (Claude Code, Codex, ...) in this folder
   agents        what the coding helpers know of this computer, and give them more
   mcp           this computer for a coding helper (it starts this by itself)
@@ -284,6 +286,7 @@ Basic checks of this machine, each printed with ok, warn or FAIL:
   - apps that were left out, because NixOS no longer has them
   - the graphics card, the driver it runs with, and the line for a better one
   - containers without root (podman, docker), if switched on
+  - your files: when they were last backed up (tlonix backup)
   - the wallpaper's command (tlonix-sky) and Virgil (tlonix-guide)
   - for building, only what is here: git, programs made for other Linuxes,
     your coding helper, this folder's own tools, a board on a cable,
@@ -299,7 +302,7 @@ Usage: tlonix help [command]
 
 Shows the help of tlonix, or of one command (status, update, rollback,
 generations, world, settings, programs, keys, playing, virgil, ask, explain,
-new, env, git, code, agents, mcp, shell, doctor).
+new, env, git, backup, code, agents, mcp, shell, doctor).
 HELP
 }
 
@@ -1043,6 +1046,7 @@ cmd_code() {
 
 # include env.sh
 # include git.sh
+# include backup.sh
 # ── shell ───────────────────────────────────────────────────────────────────
 help_shell() {
   cat <<'HELP'
@@ -1379,6 +1383,7 @@ doctor_checks() {
   fi
 
   doctor_builders
+  doctor_backup
 
   [ "$fails" -eq 0 ]
 }
@@ -1406,6 +1411,7 @@ main() {
     new) cmd_new "$@" ;;
     env) cmd_env "$@" ;;
     git) cmd_git "$@" ;;
+    backup) cmd_backup "$@" ;;
     code) cmd_code "$@" ;;
     settings | programs | keys | playing | ask | explain | agents | mcp)
       if is_help "${1:-}"; then "help_$command"; else agents "$command" "$@"; fi
@@ -1428,6 +1434,7 @@ main() {
           new) help_new ;;
           env) help_env ;;
           git) help_git ;;
+          backup) help_backup ;;
           code) help_code ;;
           settings | programs | keys | playing | ask | explain | agents | mcp) "help_$1" ;;
           shell) help_shell ;;

@@ -19,6 +19,19 @@ _tlonix() {
       env) words="$(tlonix __names kinds 2>/dev/null) --list --yes --help" ;;
       new) [ "$COMP_CWORD" -eq 2 ] || words="$(tlonix __names kinds 2>/dev/null) --yes" ;;
       git) words="key --help" ;;
+      backup)
+        if [ "$COMP_CWORD" -eq 2 ]; then
+          words="setup status list restore check phrase off --help"
+        elif [ "$sub/${COMP_WORDS[2]}" = backup/restore ] && [[ "$cur" == -* ]]; then
+          words="--all --from --to --keep --replace --yes"
+        elif [[ " restore list setup " == *" ${COMP_WORDS[2]} "* ]]; then
+          compopt -o filenames 2>/dev/null
+          mapfile -t COMPREPLY < <(compgen -f -- "$cur")
+          return
+        elif [ "${COMP_WORDS[2]}" = status ]; then
+          words="--json"
+        fi
+        ;;
       shell) words="plain comfort status --help" ;;
       help) words="@words@" ;;
       status | generations | doctor) words="--help" ;;
