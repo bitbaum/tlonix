@@ -89,7 +89,7 @@ jobs:
 
       - name: Check the `tlonix` command, the shell and what a builder expects
         if: matrix.system == 'x86_64-linux'
-        run: nix build .#checks.x86_64-linux.cli .#checks.x86_64-linux.shell .#checks.x86_64-linux.builders -L --print-out-paths | xargs cat
+        run: nix build .#checks.x86_64-linux.cli .#checks.x86_64-linux.projects .#checks.x86_64-linux.shell .#checks.x86_64-linux.builders -L --print-out-paths | xargs cat
 
       - name: Check the installer, the sun, the options, the ledger and the drawing
         run: |

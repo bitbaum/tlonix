@@ -6,7 +6,9 @@
 #   nix build github:bitbaum/tlonix#cli
 {
   lib,
+  symlinkJoin,
   writeShellApplication,
+  writeTextFile,
   coreutils,
   gnused,
   gawk,
@@ -16,21 +18,65 @@
   findutils,
 }:
 
-writeShellApplication {
+let
+  # The coding helpers, from the one list of apps: "command=package".
+  helpers = lib.concatMapStringsSep " " (app: "${app.command}=${app.attr}") (
+    lib.filter (app: lib.elem "coding helper" (app.need or [ ])) (lib.importJSON ../../../guide/apps.json).apps
+  );
+  words = "status update rollback generations world virgil new env git code shell doctor help";
+
+  command = writeShellApplication {
+    name = "tlonix";
+    runtimeInputs = [
+      coreutils
+      gnused
+      gawk
+      gnugrep
+      jq
+      git
+      findutils
+    ];
+    # shellcheck runs on the script as part of the build.
+    text =
+      builtins.replaceStrings
+        [
+          "# include env.sh\n"
+          "# include git.sh\n"
+          "@helpers@"
+        ]
+        [
+          (builtins.replaceStrings
+            [
+              "@kinds@"
+              "@postgres@"
+            ]
+            [
+              "${./kinds.json}"
+              "${./postgres.nix.txt}"
+            ]
+            (builtins.readFile ./env.sh)
+          )
+          (builtins.readFile ./git.sh)
+          helpers
+        ]
+        (builtins.readFile ./tlonix.sh);
+  };
+
+  # Tab, in bash.
+  completion = writeTextFile {
+    name = "tlonix-completion";
+    destination = "/share/bash-completion/completions/tlonix";
+    text = builtins.replaceStrings [ "@words@" ] [ words ] (builtins.readFile ./completion.bash);
+  };
+in
+symlinkJoin {
   name = "tlonix";
-  runtimeInputs = [
-    coreutils
-    gnused
-    gawk
-    gnugrep
-    jq
-    git
-    findutils
+  paths = [
+    command
+    completion
   ];
-  # shellcheck runs on the script as part of the build.
-  text = builtins.readFile ./tlonix.sh;
   meta = {
-    description = "tlonix: one command for a Tlonix machine (status, update, rollback, generations, world, virgil, doctor)";
+    description = "tlonix: one command for a Tlonix machine (status, update, rollback, generations, world, virgil, new, env, git, code, doctor)";
     homepage = "https://github.com/bitbaum/tlonix";
     license = lib.licenses.mit;
     platforms = lib.platforms.linux;

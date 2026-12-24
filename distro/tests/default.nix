@@ -869,6 +869,61 @@ in
         bash ${./cli.sh} | tee $out
       '';
 
+  # From an idea to a running project: `tlonix new`, `env`, `git`, the coding
+  # helper a person chose, and Tab (projects.sh). What `env` writes is read by
+  # the real Nix; every package it names exists here and is free software;
+  # every coding helper on Virgil's list is started by its real name.
+  projects =
+    let
+      free = import nixpkgs { inherit system; };
+      all = import nixpkgs {
+        inherit system;
+        config.allowUnfree = true;
+      };
+      kinds = (lib.importJSON ../pkgs/cli/kinds.json).kinds;
+      # Beside the kinds: what is added for a lock file or a build file (env.sh).
+      named = lib.unique (
+        lib.concatMap (k: k.packages) (lib.attrValues kinds)
+        ++ [
+          "yarn"
+          "rustup"
+          "meson"
+          "ninja"
+          "gradle"
+        ]
+      );
+      helpers = lib.filter (a: lib.elem "coding helper" (a.need or [ ])) (lib.importJSON ../../guide/apps.json).apps;
+    in
+    assert lib.all (
+      name:
+      (builtins.tryEval (lib.getAttrFromPath (lib.splitString "." name) free).drvPath).success
+      || throw "kinds.json: ${name} is not here, or not free"
+    ) named;
+    assert lib.all (
+      app:
+      app.command == all.${app.attr}.meta.mainProgram
+      && app.openSource == !(all.${app.attr}.meta.unfree or false)
+      || throw "apps.json: ${app.name}'s command or licence is not what its package says"
+    ) helpers;
+    pkgs.runCommand "tlonix-projects-check"
+      {
+        nativeBuildInputs = [
+          pkgs.util-linux
+          pkgs.bashInteractive
+          pkgs.git
+          pkgs.nix
+          pkgs.openssh
+          packages.cli
+        ];
+        cli = packages.cli;
+        inherit nixpkgs system;
+        lock = ../../flake.lock;
+      }
+      ''
+        export HOME=$TMPDIR
+        bash ${./projects.sh} | tee $out
+      '';
+
   # Tlonix in the terminal (distro/pkgs/shell), in a real interactive bash.
   shell =
     let
