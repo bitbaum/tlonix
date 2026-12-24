@@ -129,7 +129,7 @@ let
   deskParts = writeText "tlonix-guide-desk.json" (builtins.toJSON {
     bwrap = lib.getExe bubblewrap;
     bus = "${dbus}/bin/dbus-run-session";
-    python = "${python3.withPackages (ps: [ ps.pyqt6 ])}/bin/python3";
+    python = "${python}/bin/python3";
     script = "${../shell/desk.py}";
     hands = "${hands}/bin/tlonix-guide-hands";
   });
