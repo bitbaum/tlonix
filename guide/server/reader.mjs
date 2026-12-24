@@ -16,10 +16,11 @@ import { asks, confident, direction, match, normalise, OFF, ON, typedNumber } fr
 import { confidentMood, LEVEL_STEP, LEVELS, matchMoods, resolve } from "../shared/moods.mjs";
 import { pageNamed, placeNamed } from "../shared/pages.mjs";
 import { printWish } from "../shared/play.mjs";
-import { moved, unfold } from "../shared/reflex.mjs";
+import { moved, read, unfold } from "../shared/reflex.mjs";
 
 // Not while the person is still speaking: it cannot be taken back.
 const waits = (a) => a.act === "session" || a.act === "screenshot" || (a.act === "window" && a.to === "close");
+const EARLY = new Set(["set", "again", "mood", "window", "mute"]);
 const leave = (out, words) => void (out.rest = [out.rest, words].filter(Boolean).join(", "));
 const nothing = () => ({ acts: [], undone: [], later: [], said: [], tries: [], rest: "" });
 
@@ -69,6 +70,21 @@ export class Reader {
       leave(out, r.rest);
     }
     return out;
+  }
+
+  /**
+   * The next clause of a sentence that is still being said, if it is plain and
+   * can be taken back in a blink; { did: false } when the rest waits for the end.
+   */
+  async early(clause, { take, front, nth }) {
+    const out = nothing();
+    const ctx = { settings: this.catalogue.settings, moods: this.moods.list, knows: this.knows, first: this.first };
+    const a = read(clause, ctx);
+    const s = a?.act === "set" ? this.catalogue.byId.get(a.id) : null;
+    if (!a || !EARLY.has(a.act) || waits(a) || (s && (s.confirm || s.action || s.level !== "user"))) return { ...out, did: false };
+    await this.one(a, { take, how: "spoken", front, out, clause });
+    this.takes.set(take, nth + 1);
+    return { ...out, did: out.acts.length > 0 };
   }
 
   /** What had to wait until the person let go. */

@@ -13,6 +13,7 @@ QtObject {
     property string words: ""
     property string tone: "wait"
     property string note: ""
+    property int so: 0
     property real level: 0
     property bool hold: false
     property bool thinking: false
@@ -30,10 +31,11 @@ QtObject {
     readonly property color white: "#ededf0"
     readonly property color gold: "#e8c07a"
     readonly property color quiet: "#c4c4cc"
+    readonly property color unsure: "#8b8b95"
 
     property var picture: Window {
         id: pic
-        height: 340 * line.grown
+        height: 560 * line.grown // three lines of what was said, seven of the answer
         color: "transparent"
         visible: line.show || all.opacity > 0
         flags: Qt.FramelessWindowHint | Qt.WindowTransparentForInput
@@ -112,18 +114,20 @@ QtObject {
                     id: said
                     width: parent.width
                     height: Math.max(implicitHeight, line.letters * 1.18)
-                    text: line.words
-                    textFormat: Text.PlainText
+                    text: line.so > 0 ? `<font color="${line.gold}">${plain(line.words.slice(0, line.so))}</font>${plain(line.words.slice(line.so))}` : plain(line.words)
+                    // What was said is only ever words, never markup.
+                    function plain(t) { return t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;") }
+                    textFormat: Text.StyledText
                     wrapMode: Text.Wrap
                     maximumLineCount: 3
                     elide: Text.ElideRight
-                    color: line.tone === "gold" ? line.gold : line.white
+                    color: line.tone === "gold" ? line.gold : line.tone === "grey" ? line.unsure : line.white
                     font { family: "Cormorant"; weight: Font.Medium; pixelSize: line.letters }
                     lineHeight: 1.18
                     lineHeightMode: Text.ProportionalHeight
                     Behavior on color { ColorAnimation { duration: line.turn } }
                     Accessible.role: Accessible.StaticText
-                    Accessible.name: text
+                    Accessible.name: line.words
                 }
                 Text {
                     id: note
@@ -132,7 +136,7 @@ QtObject {
                     text: line.note
                     textFormat: Text.PlainText
                     wrapMode: Text.Wrap
-                    maximumLineCount: 2
+                    maximumLineCount: 7
                     elide: Text.ElideRight
                     color: line.quiet
                     font { family: "Cormorant"; weight: Font.Medium; italic: true; pixelSize: 24 * line.grown }

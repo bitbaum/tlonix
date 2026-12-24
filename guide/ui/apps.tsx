@@ -12,6 +12,8 @@ import type { App, Shelf } from "./types";
 export type AppActions = {
   /** Propose installing a nixpkgs app (built, then approved). */
   onGet: (attr: string) => void;
+  /** Propose removing one that was installed through Virgil (built, then approved). */
+  onRemove: (attr: string) => void;
   /** Add or remove a web app's menu entry. */
   onWeb: (id: string, remove: boolean) => Promise<void>;
   /** Ask Virgil about it, and what else there is, in the chat. */
@@ -26,7 +28,7 @@ const host = (url: string) => {
   }
 };
 
-export function AppRow({ app, onGet, onWeb, onAsk }: { app: App } & AppActions) {
+export function AppRow({ app, onGet, onRemove, onWeb, onAsk }: { app: App } & AppActions) {
   const [busy, setBusy] = useState(false);
   const web = Boolean(app.web);
   const web1 = async (remove: boolean) => {
@@ -67,7 +69,9 @@ export function AppRow({ app, onGet, onWeb, onAsk }: { app: App } & AppActions) 
               Remove
             </button>
           ) : (
-            <em>Installed</em>
+            <button type="button" className="g-ghost small" aria-label={`Remove ${app.name}`} onClick={() => onRemove(app.attr!)}>
+              Remove
+            </button>
           )
         ) : web ? (
           <button type="button" className="g-ghost small" disabled={busy} aria-label={`Add ${app.name}`} onClick={() => web1(false)}>

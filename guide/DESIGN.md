@@ -108,14 +108,38 @@ question changes nothing.
 
 The line (`server/line.mjs`, `server/listen.mjs`, `shell/line.py`) is how he
 is spoken to without a window. It is a program of its own, without a web
-engine, that only draws what the service tells it. The microphone is open from
-the press to the release, or, tapped, until the talking stops, and never longer
-than a minute; the sound stays in memory. Its surface takes no click and no
+engine, that only draws what the service tells it. Held, the microphone is open
+from the press to the release, and never longer than a minute; the sound stays
+in memory. Tapped, it is a conversation (below). Its surface takes no click and no
 key. While the key is held, one invisible pixel has the keyboard, or its
 repeats would be typed into the program in front; not over a full screen. With
 his window open, or without a speech model, the window listens as before. Not
-there yet: acting while the person is still speaking, writing on the line, and
-turning down other sound meanwhile.
+there yet: writing on the line.
+
+With ears on this computer the sound is read again and again while it is
+recorded (`Line.follow`). A clause happens early (`Takes.along`) when it is
+over, two readings in a row agree on it, and it can be taken back at once:
+settings, moods, windows, sound. Everything else waits for the end, in order.
+After "but", "only", "if" and their like nothing happens early. If the last
+reading differs from what was done, all of it goes back and the last reading
+is done as a whole. A computer that needs longer than 1.2 seconds for a
+reading, twice, reads only at the end.
+
+A tap opens a conversation. A take ends when the talking stops; he answers
+under the words and the microphone opens again. It is over with "that is all"
+(`server/talk.mjs`, five languages), the key, 30 seconds without a word, three
+takes in a row that were not for him, or after half an hour. What the reader
+does not do goes to the model through the same turn as in the window, with a
+note that it was spoken; the model answers "-" to words that were not said to
+it. Without a window there is no Keep: what a model changed is kept, and "undo"
+takes it back. Choices, changes that wait for a yes and long answers open the
+window at that conversation. A spoken yes approves nothing: that takes the
+button, and the password. There is no wake word.
+
+What else plays goes to a quarter while the key is held or a conversation is open, and comes back
+(`server/hush.mjs`): each program by itself, never the computer's volume, and
+nothing at all while another program records. The old volumes are written to
+`/run/user` first, so they come back after a crash too.
 
 ### 4.4 Knowing the machine
 

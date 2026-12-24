@@ -415,3 +415,23 @@ test("one brand: Virgil's window and the screens drawn in QML use the website's 
     assert.equal(q(inQml), want, `Brand.qml: ${inQml}`);
   }
 });
+
+test("what is kept while a program waits for its yes stays, and the program is not in the history", async () => {
+  const { flake, g, state, sys, read } = scratch();
+  const file = join(flake, "settings.json");
+  const text = (x) => JSON.stringify(x, null, 2) + "\n";
+  const before = text({ packages: ["vlc", "gimp"], settings: { textSize: 10 } });
+  const after = text({ packages: ["vlc"], settings: { textSize: 10 } });
+  writeFileSync(file, before);
+  g("add", "settings.json");
+  g("commit", "-q", "-m", "start");
+  state.approved = (t) => sys.approved(t);
+  const p = { id: "p1", status: "built", inPlace: true, files: [{ path: file, rel: "settings.json", before, after }] };
+  sys.proposals.set(p.id, p);
+  writeFileSync(file, text({ packages: ["vlc"], settings: { textSize: 14 } }));
+  await state.commit("Text size: 10 → 14", { textSize: { live: 10, file: 10 } });
+  assert.deepEqual(JSON.parse(String(g("show", "HEAD:settings.json"))), { packages: ["vlc", "gimp"], settings: { textSize: 14 } });
+  assert.deepEqual(JSON.parse(read("settings.json")).packages, ["vlc"], "the file still waits with it");
+  await sys.putBack(p);
+  assert.deepEqual(JSON.parse(read("settings.json")), { packages: ["vlc", "gimp"], settings: { textSize: 14 } });
+});
