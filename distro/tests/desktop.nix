@@ -1433,17 +1433,18 @@
           machine.screenshot("own-desktop-again")
 
       # Last, because a virtual machine that does not wake ends everything
-      # after it. What closing a lid does, up to the last step: every program is
-      # stopped and every device put to sleep, and the kernel wakes them itself
-      # after five seconds (its own trial, pm_test). It does not wait for a key
-      # or a clock, because in QEMU neither wakes a machine from "s2idle".
+      # after it. What closing a lid does to the programs: the screen locks,
+      # every program is stopped, and the kernel wakes them itself after five
+      # seconds (its own trial, pm_test). The devices are not put to sleep: the
+      # folder QEMU shares with this machine (virtio-fs) refuses, and no
+      # computer of a person has one.
       with subtest("asleep and awake again: locked, the desktop and Virgil still there, the network as before"):
           session = machine.succeed("loginctl show-user alice -p Display --value").strip()
           network = "ip -br addr | sort; systemctl is-active NetworkManager.service || true"
           before = machine.succeed(network)
           desktop = machine.succeed("systemctl show user@1000.service -p MainPID --value; pgrep -u alice -o plasmashell").split()
           machine.succeed("grep -q s2idle /sys/power/mem_sleep && echo s2idle > /sys/power/mem_sleep")
-          machine.succeed("echo platform > /sys/power/pm_test && grep -qF '[platform]' /sys/power/pm_test")
+          machine.succeed("echo freezer > /sys/power/pm_test && grep -qF '[freezer]' /sys/power/pm_test")
           slept = int(machine.succeed("cat /sys/power/suspend_stats/success"))
           # From beside the test's own line, which sleeps along.
           machine.succeed("systemd-run --on-active=2 systemctl suspend")
