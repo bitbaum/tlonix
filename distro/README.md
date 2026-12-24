@@ -1371,10 +1371,10 @@ image's files, the module or the template change, and every night.
   the disk's passphrase) is the same from the stick and on an installed
   machine; Esc shows the text behind it, and `boot.plymouth.enable = false;`
   leaves it out.
-- **Sleep has met no real laptop.** In the `desktop` test the kernel puts every
-  device of the virtual machine to sleep and wakes it after five seconds (its
-  own trial, `pm_test`): then the screen is locked, and the desktop and Virgil
-  are the ones from before. What wakes a real one, a lid or a key, is untried.
+- **Sleep has met no real laptop.** In the `desktop-look` test the kernel
+  stops every program and wakes them after five seconds (its own trial,
+  `pm_test`): then the screen is locked, and the desktop and Virgil are the
+  ones from before. The virtual machine's devices do not sleep. What wakes a real one, a lid or a key, is untried.
   How long a laptop sleeps on its battery, and whether each one wakes, no
   virtual machine can say.
 - **The image has met no real computer.** It is started and installed in
