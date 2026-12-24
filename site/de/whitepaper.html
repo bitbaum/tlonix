@@ -49,7 +49,7 @@
 <script src="js/demos.js" defer></script>
 </head>
 <body class="paper-page">
-<noscript><nav class="wrap noscript-nav" aria-label="Seiten"><a href="de/index.html">Overview</a> · <a href="de/sky.html">The sky</a> · <a href="de/worlds.html">Worlds</a> · <a href="de/music.html">Music</a> · <a href="de/spiral.html">The spiral</a> · <a href="de/start.html">Erste Schritte</a> · <a href="de/install.html">Install</a> · <a href="de/apps.html">Apps &amp; switching</a> · <a href="de/guide.html">Virgil, the guide</a> · <a href="de/manual.html">Manual</a> · <a href="de/hardware.html">Hardware</a> · <a href="de/mission.html">Mission and roadmap</a> · <a href="de/technology.html">How it works</a> · <a href="de/sovereignty.html">Technologies of freedom</a> · <a href="de/thesis.html">Where this is going</a> · <a href="de/orbis.html">The Orbis</a> · <a href="de/library.html">Library</a> · <a href="de/contribute.html">Contribute</a> · <a href="de/log.html">Log</a> · <a href="de/glossary.html">Glossar</a> · <a href="de/privacy.html">Datenschutz</a></nav></noscript>
+<noscript><nav class="wrap noscript-nav" aria-label="Seiten"><a href="de/index.html">Überblick</a> · <a href="de/sky.html">Der Himmel</a> · <a href="de/worlds.html">Welten</a> · <a href="de/music.html">Musik</a> · <a href="de/spiral.html">Die Spirale</a> · <a href="de/start.html">Erste Schritte</a> · <a href="de/install.html">Installieren</a> · <a href="de/apps.html">Apps &amp; Umstieg</a> · <a href="de/guide.html">Virgil, der Guide</a> · <a href="de/manual.html">Handbuch</a> · <a href="de/hardware.html">Hardware</a> · <a href="de/mission.html">Mission und Fahrplan</a> · <a href="de/technology.html">So funktioniert es</a> · <a href="de/sovereignty.html">Technologien der Freiheit</a> · <a href="de/thesis.html">Wohin es geht</a> · <a href="de/orbis.html">Der Orbis</a> · <a href="de/library.html">Bibliothek</a> · <a href="de/contribute.html">Beitragen</a> · <a href="de/log.html">Logbuch</a> · <a href="de/glossary.html">Glossar</a> · <a href="de/privacy.html">Datenschutz</a></nav></noscript>
 
 <main id="main">
 
@@ -132,7 +132,7 @@
     <li><strong>Isolation.</strong> Unter Linux laufen Builds in einer Sandbox ohne Netzwerkzugang und mit einem Dateisystem, das auf ihre deklarierten Eingaben beschränkt ist. Die einzigen Derivations, die das Netzwerk erreichen dürfen, sind Fixed-Output-Derivations, deren Ergebnis einem vorab deklarierten Hash entsprechen muss; so werden Quellen geholt.</li>
     <li><strong>Vergleichbarkeit.</strong> Zwei Rechner, die dieselbe Derivation bauen, sollten dieselben Bytes erzeugen. Tun sie es, ist das Ergebnis <em>reproduzierbar</em>, und ein Dritter kann eine behauptete Ausgabe prüfen, indem er sie neu baut (<code>nix build --rebuild</code>) und vergleicht. Ein grosser Teil von nixpkgs ist bitgenau reproduzierbar, wenn auch nicht alles [6].</li>
   </ol>
-  <p>Prebuilt results are fetched from binary caches rather than rebuilt. A substitute is accepted only if it carries a signature from a key listed in <code>trusted-public-keys</code>; by default that is the NixOS project's cache key. This is the one place where bytes are accepted without local verification being exercised; section 7 returns to it. The package definitions, source hashes, and the upstream prebuilt <code>bootstrap-tools</code> seed in nixpkgs are trusted too (section 4; unlike GNU Guix, standard nixpkgs x86-64 Linux builds still begin from a prebuilt bootstrap archive).</p>
+  <p>Vorgebaute Ergebnisse werden aus Binär-Caches geholt, statt neu gebaut zu werden. Ein Substitut wird nur angenommen, wenn es eine Signatur eines in <code>trusted-public-keys</code> aufgeführten Schlüssels trägt; standardmässig ist das der Cache-Schlüssel des NixOS-Projekts. Das ist die eine Stelle, an der Bytes angenommen werden, ohne dass sie lokal nachgeprüft werden; Abschnitt 7 kommt darauf zurück. Auch den Paketdefinitionen, den Quell-Hashes und dem vorgebauten <code>bootstrap-tools</code>-Seed von upstream in nixpkgs wird vertraut (Abschnitt 4; anders als bei GNU Guix beginnen gewöhnliche nixpkgs-Builds für x86-64-Linux noch immer mit einem vorgebauten Bootstrap-Archiv).</p>
 </section>
 
 <section id="generations" data-index="Änderungsschleife" aria-labelledby="loop-title">
@@ -335,7 +335,7 @@
     <li><span>Herstellerpakete: Signatur von Hand geprüft, Hash festgehalten</span><span class="st st-hand">funktioniert heute, von Hand</span></li>
     <li><span>Die Änderungsschleife, ausgeführt von einem Agenten in einem Terminal (auf einem Laptop, seit dem 18. Dezember 2026; heute hält nichts als eine Konvention den Agenten auf)</span><span class="st st-hand">funktioniert heute, von Hand</span></li>
     <li><span>Gemeinsames Distributionsmodul (<a href="de/install.html">Version 0.1</a>), auf NixOS installiert</span><span class="st st-today">funktioniert heute</span></li>
-    <li><span>Preview installer image (Calamares + LUKS2 encryption by default, CI-tested)</span><span class="st st-dev">preview</span></li>
+    <li><span>Vorschau-Installationsimage (Calamares + LUKS2-Verschlüsselung standardmässig, in der CI getestet)</span><span class="st st-dev">Vorschau</span></li>
     <li><span>Das Fenster des Guides, mit Zustimmung über den Passwortdialog des Systems</span><span class="st st-today">funktioniert heute</span></li>
     <li><span>Der Guide unter einer eigenen Benutzer-ID, Richtlinie zur Vorabgenehmigung</span><span class="st st-plan">geplant</span></li>
     <li><span>Verschlüsselte Geheimnisse, verschlüsseltes Backup, Reinkarnationstest</span><span class="st st-plan">geplant</span></li>
@@ -360,10 +360,10 @@
 <section id="references" data-index="Literatur" aria-labelledby="refs-title">
   <h2 id="refs-title"><span class="n">11</span>Literatur</h2>
   <ol class="refs">
-    <li>E. Dolstra. <a href="https://edolstra.github.io/pubs/phd-thesis.pdf">The Purely Functional Software Deployment Model</a>. PhD thesis, Utrecht University, 2006.</li>
+    <li>E. Dolstra. <a href="https://edolstra.github.io/pubs/phd-thesis.pdf">The Purely Functional Software Deployment Model</a>. Dissertation, Universität Utrecht, 2006.</li>
     <li>E. Dolstra, A. Löh, N. Pierron. <a href="https://edolstra.github.io/pubs/nixos-jfp-final.pdf">NixOS: A Purely Functional Linux Distribution</a>. Journal of Functional Programming, 2010.</li>
-    <li><a href="https://nixos.org/manual/nixos/stable/#sec-rollback">NixOS manual: rolling back configuration changes</a>.</li>
-    <li><a href="https://nix.dev/manual/nix/latest/advanced-topics/distributed-builds">Nix manual: remote builds</a>.</li>
+    <li><a href="https://nixos.org/manual/nixos/stable/#sec-rollback">NixOS-Handbuch: Konfigurationsänderungen zurückrollen</a>.</li>
+    <li><a href="https://nix.dev/manual/nix/latest/advanced-topics/distributed-builds">Nix-Handbuch: Remote-Builds</a>.</li>
     <li><a href="https://github.com/polkit-org/polkit">polkit</a>.</li>
     <li>J. Malka, S. Zacchiroli, T. Zimmermann. <a href="https://arxiv.org/abs/2501.15919">Does Functional Package Management Enable Reproducible Builds at Scale? Yes.</a> 22nd International Conference on Mining Software Repositories (MSR), 2025.</li>
     <li><a href="https://github.com/nix-community/trustix">Trustix</a>.</li>
