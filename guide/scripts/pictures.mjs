@@ -353,7 +353,7 @@ const STATES = [
   { name: "35-app-choices-and-a-build", app: true, do: [type("get me messengers"), enter], wait: 1500, has: "WhatsApp Web" },
   // Settings: the doors, one of them, what is behind it, and a question asked right there.
   { name: "36-app-settings", app: true, do: [page("Settings")], wait: 900, has: "What leaves this computer" },
-  { name: "36a-app-settings-find", app: true, do: [page("Settings"), type("print")], wait: 700, has: "Printers" },
+  { name: "36a-app-settings-find", app: true, do: [page("Settings"), type("print")], wait: 700, has: "Printers", hasNot: "Paper size" },
   { name: "36b-app-settings-look", app: true, do: [page("Settings"), door("Look")], wait: 900, has: "Night light" },
   { name: "36c-app-settings-ask", app: true, do: [page("Settings"), door("Screens and sound"), type("why is it slow?"), enter], wait: 1500, has: "Memory is nearly full", sees: ".g-aside" },
   { name: "36d-app-settings-computer", app: true, do: [page("Settings"), door("This computer")], wait: 900, has: "Stopped without shutting down" },

@@ -367,7 +367,7 @@ html[data-mode="app"] .g-main { flex: 1; min-width: 0; display: flex; flex-direc
 html[data-mode="app"] .g-bar { flex: none; min-height: 3.25rem; padding: 0.4rem 0.9rem; gap: 0.5rem; }
 html[data-mode="app"] .g-bar > :is(button, span) { flex: none; min-width: 0; }
 html[data-mode="app"] .g-bar .ck-model-chip.g-model { margin-inline-start: 0; }
-.g-bar .g-page-name { margin-inline-start: auto; color: var(--color-text-faint); font-size: 0.875rem; }
+.g-bar .g-page-name { color: var(--color-text-faint); font-size: 0.875rem; }
 
 html[data-mode="app"] .g-split { overflow-y: auto; scroll-padding-bottom: 9rem; scrollbar-width: thin; scrollbar-color: var(--color-line-strong) transparent; }
 html[data-mode="app"] .g-convo-scroll, html[data-mode="app"] .g-stage, html[data-mode="app"] .g-dock { flex: none; width: 100%; max-width: calc(var(--g-column) + 2.8rem); max-height: none; margin-inline: auto; padding-inline: 1.4rem; border: 0; overflow: visible; }

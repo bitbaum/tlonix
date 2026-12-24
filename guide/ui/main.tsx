@@ -915,6 +915,16 @@ function App() {
     panel === "settings" || behind
       ? [{ name: "Settings", ...(area || behind ? { go: () => openSettings(null) } : {}) }, ...(area ? [{ name: area.name }] : []), ...(behind ? [{ name: behind.name, go: () => openSettings(behind.id) }, { name: BEHIND[panel as AreaPage].name }] : [])]
       : panel === "help" ? [{ name: "Help" }] : [];
+  // On the settings page: KDE's own pages the words find. One that is named so
+  // stands first, before settings that only resemble the words.
+  const pageHits = typing && panel === "settings" ? findPages(systemPages, query) : [];
+  const pagesNamed = pageHits.some((p) => p.name.toLowerCase().startsWith(query.trim().toLowerCase()));
+  const foundPages = pageHits.length ? (
+    <div className="g-group">
+      <h2>In System Settings</h2>
+      <SystemPages pages={pageHits} onTrouble={setNote} />
+    </div>
+  ) : null;
   const settingsCtx = {
     areas,
     places,
@@ -1144,7 +1154,9 @@ function App() {
 
             {note ? <p className="g-note">{note}</p> : null}
 
-            {typing && moodHits.length && moodHits[0]!.score >= (hits[0]?.score ?? 0) - 0.1 ? (
+            {pagesNamed ? foundPages : null}
+
+            {typing && panel !== "settings" && moodHits.length && moodHits[0]!.score >= (hits[0]?.score ?? 0) - 0.1 ? (
               <div className="g-group">
                 {moodHits.map(({ mood }) => (
                   <button
@@ -1165,18 +1177,13 @@ function App() {
 
             {typing && hits.length ? (
               <div className="g-group">
-                {hits.map(({ setting: s }) => (
+                {(panel === "settings" ? hits.filter((h) => !values[h.setting.id]?.error && (!pagesNamed || h.score >= 0.9)) : hits).map(({ setting: s }) => (
                   <Control key={s.id} s={s} v={values[s.id]} options={options[s.id]} onChange={change} onPropose={propose} suggestion={aimed.has(s.id) ? suggest(s, values[s.id]?.value, query, direction(query)) : null} />
                 ))}
               </div>
             ) : null}
 
-            {typing && panel === "settings" && findPages(systemPages, query).length ? (
-              <div className="g-group">
-                <h2>In System Settings</h2>
-                <SystemPages pages={findPages(systemPages, query)} onTrouble={setNote} />
-              </div>
-            ) : null}
+            {pagesNamed ? null : foundPages}
 
             {typing && !hits.length && !moodHits.length && !appHits.length ? (
               model.name === "none" ? null : (
