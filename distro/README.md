@@ -322,12 +322,14 @@ The look, unless `tlonix.look.enable = false`:
   hairline of light (`com.tlonix.glass`), by day as well. Yours to change
   afterwards (System Settings, Plasma Style).
 - **The person's language**: Tlonix's own login, locked screen, launcher,
-  notices, player, settings page, sheet of keys and menu entries speak English,
+  notices, player, settings page, sheet of keys (`tlonix-keys`) and menu entries speak English,
   German, Spanish, French and Brazilian Portuguese, whichever comes first in
   the system's or the person's settings. The login takes the system's
   (`i18n.defaultLocale`). In any other language they are English. The one table
-  is `distro/pkgs/desktop/shared/words.json`. Virgil's own window and the
-  `tlonix` command are English.
+  is `distro/pkgs/desktop/shared/words.json`. Virgil's own window is English, and
+  so are his page of the keys, which Meta+K opens while he is running, the line
+  the launcher says about a program that is not here yet, and the `tlonix`
+  command.
 - **The launcher** (`com.tlonix.launcher`, the emblem in the panel or the Meta
   key): your own row of programs, everything else by name, and one line to
   type in. Letters find programs, settings, recent files and sums; a sentence

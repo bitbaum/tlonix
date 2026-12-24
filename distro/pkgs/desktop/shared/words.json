@@ -42,7 +42,7 @@
     "pt-BR": "O Caps Lock está ligado."
   },
   "Desktop: {name}": {
-    "de": "Arbeitsfläche: {name}",
+    "de": "Desktop: {name}",
     "es": "Escritorio: {name}",
     "fr": "Bureau : {name}",
     "pt-BR": "Área de trabalho: {name}"
@@ -552,7 +552,7 @@
     "pt-BR": "o Mundo veio devagar demais; nova medida em um minuto"
   },
   "the World comes as often as it is asked for": {
-    "de": "die Welt kommt so oft, wie sie verlangt wird",
+    "de": "die Welt kommt so oft, wie sie soll",
     "es": "el Mundo llega tan a menudo como se le pide",
     "fr": "le Monde vient aussi souvent qu’on le demande",
     "pt-BR": "o Mundo vem com a frequência pedida"
@@ -931,9 +931,9 @@
   },
   "As they are on this computer now. Change one in System Settings, Shortcuts, or in the flake with tlonix.keys.": {
     "de": "So, wie sie auf diesem Computer jetzt sind. Ändern kannst du sie in den Systemeinstellungen unter „Kurzbefehle“ oder im Flake mit tlonix.keys.",
-    "es": "Tal como están ahora en este ordenador. Puedes cambiarlas en la Configuración del sistema, en «Atajos de teclado», o en el flake con tlonix.keys.",
+    "es": "Tal como están ahora en este ordenador. Puedes cambiarlas en las Preferencias del sistema, en «Atajos de teclado», o en el flake con tlonix.keys.",
     "fr": "Telles qu’elles sont maintenant sur cet ordinateur. Vous pouvez les changer dans la Configuration du système, sous « Raccourcis », ou dans le flake avec tlonix.keys.",
-    "pt-BR": "Como estão agora neste computador. Você pode mudá-las nas Configurações do Sistema, em “Atalhos”, ou no flake com tlonix.keys."
+    "pt-BR": "Como estão agora neste computador. Você pode mudá-las nas Configurações do sistema, em “Atalhos”, ou no flake com tlonix.keys."
   },
   "Every key on this computer": {
     "de": "Alle Tasten dieses Computers",
@@ -1033,9 +1033,9 @@
   },
   "Open System Settings": {
     "de": "Die Systemeinstellungen öffnen",
-    "es": "Abrir la Configuración del sistema",
+    "es": "Abrir las Preferencias del sistema",
     "fr": "Ouvrir la Configuration du système",
-    "pt-BR": "Abrir as Configurações do Sistema"
+    "pt-BR": "Abrir as Configurações do sistema"
   },
   "Tiles on, and off again: windows find their own places": {
     "de": "Kacheln an und wieder aus: Fenster finden ihren Platz selbst",

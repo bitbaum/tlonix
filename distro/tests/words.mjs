@@ -25,6 +25,8 @@ assert.equal(de.t("{n} new", { n: 0 }), "0 neue (viele)");
 assert.equal(de.theirs("Street", "Weg"), "Weg");
 assert.equal(de.theirs("Street", ""), "Straße");
 assert.equal(words("de_CH", ["de-CH", "de"]).t("Street"), "Strasse");
+// (Said by the language alone, too: the numbers may be written another country's way.)
+assert.equal(words("en_US", ["de-CH", "de"]).t("Street"), "Strasse");
 // In French and Brazilian Portuguese, none is counted like one.
 assert.equal(words("fr_FR", ["fr-FR"]).t("{n} new", { n: 0 }), "0 nouvelle");
 assert.equal(words("pt_BR", ["pt-BR"]).t("{n} new", { n: 2 }), "2 novos");

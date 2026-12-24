@@ -81,12 +81,17 @@ for sentence, entry in table.items():
 SHOWN = re.compile(r"(?:^|[\s{;])(text|title|note|label|placeholder|placeholderText|says|toolTipMainText|toolTipSubText|"
                    r"Accessible\.(?:name|description)|Kirigami\.FormData\.label|Plasmoid\.title):\s*(.+)$")
 THROUGH = re.compile(r'\bWords\.\w+\(\s*"(?:[^"\\]|\\.)*"')
+# A sentence, wherever it stands: the pattern above knows only the usual places.
+SENTENCE = re.compile(r'"([A-Z][a-z’]+ [a-z][^"]*)"')
 COMPARED = re.compile(r'[=!]==?\s*"[^"]*"')
 for folder in folders:
     for file in sorted(folder.glob("*.qml")):
         for number, line in enumerate(file.read_text().splitlines(), 1):
             if "Qt.formatDate(" in line:
                 wrong.append(f"{file.name}:{number} writes a date in English: toLocaleDateString(Qt.locale(), ...)")
+            code = re.sub(r"(^|\s)//.*|\bconsole\.\w+\(.*", "", line)
+            for literal in SENTENCE.findall(THROUGH.sub("", code)):
+                wrong.append(f"{file.name}:{number} says “{literal}” without Words.t()")
             shown = SHOWN.search(line)
             if not shown:
                 continue

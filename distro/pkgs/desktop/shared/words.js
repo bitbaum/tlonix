@@ -26,7 +26,7 @@ function choose(wanted) {
 }
 var language = choose(Qt.locale().uiLanguages);
 // Switzerland and Liechtenstein write no ß.
-var plainS = language === "de" && /_(CH|LI)$/.test(Qt.locale().name);
+var plainS = language === "de" && [Qt.locale().name].concat(Qt.locale().uiLanguages).some(name => /^de.*[-_](CH|LI)$/.test(name));
 
 function t(english, values) {
     const entry = TABLE[english];
