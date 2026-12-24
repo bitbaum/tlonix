@@ -272,7 +272,7 @@ export async function runTool(name, args, { state, system, catalogue, moods, scr
       return await reading.open(args.url);
     case "write_report": {
       const r = await report({ title: args.title, text: args.text, sources: reading.sources(args.sources) });
-      return { written: r.name, where: "Documents, in the folder Virgil", note: "It is open on their screen. Say in one or two sentences what came out, not that you wrote it." };
+      return { written: r.name, where: "Documents, in the folder Virgil", note: `${r.opened ? "It is open on their screen." : "It could not be opened; say where it is."} Say in one or two sentences what came out, not that you wrote it.` };
     }
     case "play_music":
       return args.action === "play" ? await doing.play(args.what) : args.action === "make" ? await doing.make(args.what) : await doing.halt(args.action);

@@ -22,7 +22,7 @@ export function html({ title, text, sources, day, lang = "en" }) {
     }
   };
   // [1] in the text leads to the first source.
-  const refs = (t) => esc(t).replace(/\[(\d{1,2})\]/g, (m, n) => (n >= 1 && n <= sources.length ? `<sup><a href="#s${+n}">${+n}</a></sup>` : m));
+  const refs = (t) => esc(t).replace(/ ?\[(\d{1,2})\]/g, (m, n) => (n >= 1 && n <= sources.length ? `<sup><a href="#s${+n}">${+n}</a></sup>` : m));
   const inline = (t) =>
     parseInline(t)
       .map((s) => {
@@ -37,7 +37,7 @@ export function html({ title, text, sources, day, lang = "en" }) {
       .join("");
   const items = (list) => list.map((i) => `<li>${inline(i.text)}${i.children?.length ? `<ul>${items(i.children)}</ul>` : ""}</li>`).join("");
   const block = (b) => {
-    if (b.kind === "h") return `<h${b.level + 1}>${inline(b.text)}</h${b.level + 1}>`;
+    if (b.kind === "h") return `<h${b.level - top + 2}>${inline(b.text)}</h${b.level - top + 2}>`;
     if (b.kind === "ul") return `<ul>${items(b.items)}</ul>`;
     if (b.kind === "ol") return `<ol start="${Number(b.start) || 1}">${items(b.items)}</ol>`;
     if (b.kind === "code") return `<pre>${esc(b.code)}</pre>`;
@@ -48,6 +48,7 @@ export function html({ title, text, sources, day, lang = "en" }) {
   };
   // The title stands above already.
   const blocks = parseBlocks(text).filter((b, i) => !(i === 0 && b.kind === "h" && b.text.trim() === title.trim()));
+  const top = Math.min(3, ...blocks.filter((b) => b.kind === "h").map((b) => b.level));
   return `<!doctype html>
 <html lang="${esc(lang)}">
 <head>
@@ -66,7 +67,7 @@ h1, h2, h3, h4 { font-family: Cormorant, Georgia, serif; font-weight: 500; line-
 h1 { font-size: clamp(2.2rem, 7vw, 3.4rem); margin: 0 0 .6rem; }
 h2 { font-size: 1.9rem; margin: 3rem 0 .6rem; } h3 { font-size: 1.45rem; margin: 2.2rem 0 .4rem; } h4 { font-size: 1.2rem; }
 .by { color: var(--quiet); margin: 0 0 3rem; font-size: .95rem; }
-a { color: var(--accent); text-underline-offset: .2em; } sup a { text-decoration: none; padding: 0 .15em; }
+a { color: var(--accent); text-underline-offset: .2em; } sup { line-height: 0; } sup a { text-decoration: none; padding: 0 .15em; }
 li { margin: .35rem 0; } hr { border: 0; border-top: 1px solid var(--line); margin: 2.5rem 0; }
 blockquote { margin: 1.5rem 0; padding-left: 1.2rem; border-left: 2px solid var(--accent); color: var(--quiet); }
 .t { overflow-x: auto; margin: 1.5rem 0; } table { border-collapse: collapse; width: 100%; font-size: .95rem; font-variant-numeric: tabular-nums; }

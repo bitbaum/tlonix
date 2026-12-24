@@ -530,8 +530,8 @@ async function serve() {
   const report = async (r) => {
     const file = await writeReport({ ...r, dir: await reportsDir(run), lang });
     log("a report was written");
-    await launch("xdg-open", [file]).catch((e) => log(`report: ${e.message}`));
-    return { file, name: basename(file) };
+    const opened = await launch("xdg-open", [file]).then(() => true, (e) => void log(`report: ${e.message}`));
+    return { file, name: basename(file), opened: Boolean(opened) };
   };
   const toolCtx = () => ({ state, system, catalogue, moods, screen, doing, namesStay: () => namesStay, reading, report });
   const offers = offerSource(() => systemStatus());
