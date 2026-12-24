@@ -18,6 +18,7 @@ _tlonix() {
       code) words="$(tlonix __names helpers 2>/dev/null) --list --default --help" ;;
       env) words="$(tlonix __names kinds 2>/dev/null) --list --yes --help" ;;
       new) [ "$COMP_CWORD" -eq 2 ] || words="$(tlonix __names kinds 2>/dev/null) --yes" ;;
+      web) [ "$COMP_CWORD" -ne 2 ] || words="add list remove --help" ;;
       git) words="key --help" ;;
       backup)
         if [ "$COMP_CWORD" -eq 2 ]; then

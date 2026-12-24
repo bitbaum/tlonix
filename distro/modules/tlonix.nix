@@ -1019,7 +1019,9 @@ in
         environment.etc."tlonix/cli.conf".text = ''
           flake=${config.tlonix.updates.flake}
           configuration=${config.tlonix.updates.configuration}
-        '';
+        ''
+        # What `tlonix web` opens a website with, where no browser can do it.
+        + lib.optionalString cfg.guide.enable "web_window=${lib.getExe guide.shell}\n";
 
         # A computer its owner linked to their account says once an hour how it
         # is (`tlonix account`). Until then the file is not there and nothing is

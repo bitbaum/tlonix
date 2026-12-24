@@ -62,6 +62,7 @@ stdenvNoCC.mkDerivation {
       "tiles": tiles_exec,
       "dropDown": drop_down_exec,
       "world": sky_exec,
+      "colour": "tlonix colour",
     }
     for name, meta in scheme["actions"].items():
       key = resolved.get(name, meta["key"])

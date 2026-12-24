@@ -1527,6 +1527,11 @@ in
         python3 -B account.py 2>&1 | tee $out
       '';
 
+  # Any website as an app (`tlonix web`), against a small site of the test's own.
+  webs = pkgs.runCommand "tlonix-webs-check" { CLI = packages.cli; } ''
+    ${lib.getExe pkgs.python3} -B ${./webs.py} 2>&1 | tee $out
+  '';
+
   # Tlonix in the terminal (distro/pkgs/shell), in a real interactive bash.
   shell =
     let
