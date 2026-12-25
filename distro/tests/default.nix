@@ -343,11 +343,12 @@ in
         test "$(grep -rlE "socket\.socket\(" $agents --include='*.py' | wc -l)" = 1
         grep -rq "socket.AF_UNIX" $agents --include=virgil.py
 
-        # Klangy: its own page on 127.0.0.1, and a recording from
-        # the website the first time it is played.
+        # Klangy: its own page on 127.0.0.1, and a recording from the website
+        # the first time it is played. Its address on the web is where a link
+        # leads that opens in the browser; the window never calls it.
         grep -rhoE "https?://[^\"[:space:]<>\`'{$]+" $music | sed -E "s|^(https?://[^/?]+).*|\1|" | LC_ALL=C sort -u > music-hosts
         cat music-hosts
-        printf '%s\n' "http://127.0.0.1:" "https://tlonix.com" > music-expected
+        printf '%s\n' "http://127.0.0.1:" "https://klangy.orangecat.ch" "https://tlonix.com" > music-expected
         diff music-expected music-hosts
 
         {
