@@ -1,4 +1,4 @@
-// Creator-wand capabilities: all 11 Worlds + today/none aliases, desktop look,
+// Creator-wand capabilities: all 12 Worlds + today/none aliases, desktop look,
 // Klangy, declarative terminal switching, curated searchable creator
 // app catalogue, strict nixpkgs validation, search_apps & list_worlds tools,
 // and dual global shortcuts (Meta+Space + Ctrl+.).
@@ -19,13 +19,13 @@ import { runTool } from "../server/model/tools.mjs";
 const cat = loadCatalogue();
 const moods = loadMoods(cat);
 
-test("Worlds support all 11 Worlds plus today/none aliases and desktop look choices", () => {
+test("Worlds support all 12 Worlds plus today/none aliases and desktop look choices", () => {
   const world = cat.byId.get("world");
   assert.equal(validate(world, "today"), "auto");
   assert.equal(validate(world, "auto"), "auto");
   assert.equal(validate(world, "none"), "drawn");
   assert.equal(validate(world, "drawn"), "drawn");
-  for (const id of ["babel", "brutalist", "cathedral", "forking", "foundry", "garden", "lake", "neurons", "playa", "rotorelief", "village"]) {
+  for (const id of ["babel", "brutalist", "cathedral", "cyclical", "forking", "foundry", "garden", "lake", "neurons", "playa", "rotorelief", "village"]) {
     assert.equal(validate(world, id), id);
   }
   const look = cat.byId.get("wallpaperLook");
@@ -148,7 +148,7 @@ test("search_apps and list_worlds tools work end-to-end", async () => {
   const worlds = await runTool("list_worlds", {}, ctx);
   assert.equal(worlds.currentWorld, "brutalist");
   assert.equal(worlds.currentLook, "calm");
-  assert.equal(worlds.worlds.length, 13); // 11 Worlds + auto + drawn
+  assert.equal(worlds.worlds.length, 14); // 12 Worlds + auto + drawn
   assert.deepEqual(worlds.aliases, { today: "auto", none: "drawn" });
 });
 

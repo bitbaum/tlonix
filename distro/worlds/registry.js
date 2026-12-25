@@ -141,6 +141,52 @@ export const REGISTRY = {
       "hash": "62098740f55829205cd62c29ee6bbbe0e7e0d5b6dd20d5b7eac2ab84079d8841"
     },
     {
+      "id": "cyclical",
+      "name": "The cyclical night",
+      "description": "Christmas night, come round again: a figure in bronze goggles whose lenses are full of stars, a wrought-iron sun of spirals turning on a gold disc above it, one pink candle, and a sea of orange cloud that takes the shadows.",
+      "prompt": "Christmas night as a painting that moves: a solemn figure in ornate bronze goggles, stars in both lenses, a wrought-iron spiral sun turning before a pale gold disc over its pointed headdress, a teal sphere drawn with the flower of life, one pink candle, a carved wooden horse in a red hat before a warm lit window, a hexagon of cracked gold leaf on scratched grey and black blocks splashed with red, and below them a slow sea of amber cloud under a drifting field of stars.",
+      "music": [
+        "warm",
+        "strange",
+        "nocturnal"
+      ],
+      "tier": 1,
+      "calmFps": 12,
+      "bake": false,
+      "composition": {
+        "landscape": {
+          "horizon": 0.34,
+          "fov": 0.44,
+          "safe": [
+            [
+              0.06,
+              0.12
+            ],
+            [
+              0.7,
+              0.12
+            ]
+          ]
+        },
+        "portrait": {
+          "horizon": 0.36,
+          "fov": 0.62,
+          "safe": [
+            [
+              0.08,
+              0.07
+            ],
+            [
+              0.08,
+              0.74
+            ]
+          ]
+        }
+      },
+      "preview": "preview.jpg",
+      "hash": "5feabc0191d7a0ef1b9c4f11b2b046c4c3bb955a00ea2d98769bb52edee01b4a"
+    },
+    {
       "id": "forking",
       "name": "The garden of forking paths",
       "description": "One pale path that forks, and forks again, toward the horizon; a lantern at every fork after dusk.",

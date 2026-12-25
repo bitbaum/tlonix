@@ -249,6 +249,7 @@
         { "value": "babel", "label": "The Library of Babel" },
         { "value": "brutalist", "label": "Rain quarter" },
         { "value": "cathedral", "label": "Biomechanical cathedral" },
+        { "value": "cyclical", "label": "The cyclical night" },
         { "value": "forking", "label": "The garden of forking paths" },
         { "value": "foundry", "label": "The steam works" },
         { "value": "garden", "label": "Molecule garden" },
