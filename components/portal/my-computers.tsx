@@ -49,7 +49,8 @@ export function MyComputers({ initial, setups }: { initial: ComputerLine[]; setu
       {computers.length === 0 ? (
         <p className="tx-card-note tx-card-note-first">
           No computer is linked. On a Tlonix computer, open a terminal and type{" "}
-          <code>tlonix account link</code>. It shows a code; you type the code here.
+          <code>tlonix account link</code>. It shows a code; you type the code here. If it does not
+          know <code>account</code>, update the computer and start it again first.
         </p>
       ) : (
         <ul className="tx-computers">

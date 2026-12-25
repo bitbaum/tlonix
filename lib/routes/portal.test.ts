@@ -1,3 +1,4 @@
+import { loadSigninProviders } from "@bitbaum/accountkit/auth";
 import { describe, expect, it } from "vitest";
 import { createLimits } from "@/lib/limits";
 import { authEnv, portalMethods } from "@/lib/portal";
@@ -85,7 +86,7 @@ describe("the portal switch", () => {
     );
   });
 
-  it("offers no password, and no provider the box did not switch on for Tlonix", () => {
+  it("offers no password, and no provider the box did not switch on for Tlonix", async () => {
     const env = {
       NODE_ENV: "production",
       RESEND_API_KEY: "re_not_a_real_key_0123456789",
@@ -105,6 +106,16 @@ describe("the portal switch", () => {
     expect(methods.signin).toBe(false);
     expect(authEnv(env).AUTH_SECRET).toBeUndefined();
     expect(portalMethods({ ...env, TLONIX_ORANGECAT: "on" }).orangecat).toBe(true);
+    // The shared sign-in counts only with the client made for Tlonix.
+    const ours = { ...env, SIGNIN_CLIENT_ID: "tlonix" };
+    await loadSigninProviders(authEnv(ours), async () =>
+      Response.json({ providers: [{ label: "Google" }, { label: "GitHub" }] }),
+    );
+    expect(portalMethods(env).signin).toBe(false);
+    const own = portalMethods(ours);
+    expect(own.signinProviders).toEqual(["Google", "GitHub"]);
+    expect(own.signin).toBe(true);
+    expect(own.orangecat).toBe(false);
   });
 });
 

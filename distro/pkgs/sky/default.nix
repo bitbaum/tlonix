@@ -68,7 +68,10 @@ stdenvNoCC.mkDerivation {
         -o "contents/worlds/$(basename "$source").qsb" "$source"
     done
     # The sky is the Worlds' own: the pass they are all drawn against.
-    mv contents/worlds/_backdrop.frag.qsb contents/shaders/sky.frag.qsb
+    # Its scattered stars are left out: Heavens.qml draws the real ones.
+    qsb --glsl "300es,150" --hlsl 50 --msl 12 -D HOST_STARS=1 \
+      -o contents/shaders/sky.frag.qsb built/qt/_backdrop.frag
+    rm contents/worlds/_backdrop.frag.qsb
     # The rings between two Worlds are the wallpaper's own.
     qsb --glsl "300es,150" --hlsl 50 --msl 12 \
       -o contents/shaders/portal.frag.qsb ${./shaders/portal.frag}

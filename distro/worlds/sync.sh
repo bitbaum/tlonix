@@ -14,10 +14,8 @@
 # today's World, and every World whose manifest says "registered", with its
 # preview. Nothing else: no site runtime, no drafts, no documentation.
 #
-# The molecules that drift among the stars come the same way: the site's
-# js/molecules-data.js (real structures, made there with RDKit) becomes the
-# wallpaper's contents/ui/molecules.js, keeping what is drawn: each one
-# under its Latin name, its atoms in three dimensions and its bonds.
+# The stars, the figures, the planets and the molecules are the website's too:
+# `node scripts/wallpaper-data.mjs` carries them over, from this repository.
 # After syncing, `nix build .#sky` and `nix flake check` are the verdict.
 set -euo pipefail
 
@@ -43,43 +41,6 @@ for manifest in "$src"/*/manifest.json; do
   if test -f "$dir/bake.frag"; then cp "$dir/bake.frag" "$here/$id/"; fi
   n=$((n + 1))
 done
-
-molecules="$src/../js/molecules-data.js"
-if test -f "$molecules"; then
-  node --no-warnings - "$molecules" "$src/../i18n" > "$here/../pkgs/sky/package/contents/ui/molecules.js" <<'JS'
-const fs = require("node:fs");
-const M = new Function(fs.readFileSync(process.argv[2], "utf8") + "; return MOLECULES;")();
-const called = (en) => {
-  const key = require("node:crypto").createHash("sha1").update(en).digest("hex").slice(0, 10), out = {};
-  for (const l of ["de", "es", "fr", "pt-BR"]) {
-    const w = JSON.parse(fs.readFileSync(`${process.argv[3]}/${l}.json`, "utf8"))[key];
-    if (w && w !== en) out[l] = w;
-  }
-  return out;
-};
-const r2 = (v) => Math.round(v * 100) / 100;
-const out = [".pragma library",
-  "// The molecules that drift among the stars: real structures, each under its name.",
-  "// Made by distro/worlds/sync.sh from the website's js/molecules-data.js (generated there with RDKit).",
-  "// Do not edit by hand. el: each atom's element; xyz: the atoms in three dimensions, in bond lengths,",
-  "// about their centre; ext: the farthest atom from it; bonds: [atom, atom, order];",
-  "// names: what it is called in the site's other languages, where that differs.",
-  "var MOLECULES = {"];
-for (const m of Object.values(M)) {
-  const ids = Object.keys(m.atoms), n = ids.length, index = Object.fromEntries(ids.map((id, i) => [id, i]));
-  const c = [0, 1, 2].map((k) => m.xyz.reduce((a, p) => a + p[k] / n, 0));
-  const xyz = m.xyz.map((p) => p.map((v, k) => r2(v - c[k])));
-  const ext = r2(Math.max(...xyz.map((p) => Math.hypot(...p))));
-  const el = ids.map((id) => id.match(/^[A-Z][a-z]?/)[0]);
-  const bonds = m.bonds.map(([a, b, o]) => [index[a], index[b], o || 1]);
-  const names = called(m.name);
-  out.push(`    ${JSON.stringify(m.name)}: { ${Object.keys(names).length ? `names: ${JSON.stringify(names)}, ` : ""}ext: ${ext}, el: ${JSON.stringify(el)},`,
-    `        xyz: ${JSON.stringify(xyz)},`, `        bonds: ${JSON.stringify(bonds)} },`);
-}
-out.push("};");
-console.log(out.join("\n"));
-JS
-fi
 
 # The registry is generated from the manifests that are now here.
 (cd "$here" && node --no-warnings tools/build.mjs >/dev/null)

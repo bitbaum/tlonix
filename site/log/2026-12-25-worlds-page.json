@@ -1,0 +1,52 @@
+{
+  "id": "worlds-page",
+  "at": "2026-12-25T21:00:00Z",
+  "works": true,
+  "words": {
+    "en": {
+      "title": "The sky is the real one, and the Worlds have a page",
+      "body": [
+        "<p>The sky on the desktop now holds the real stars: more than nine thousand from a star catalogue, all 88 constellations, the planets and the Moon, each where it stands above you. Until now most of the desktop's stars were invented, and the picture was mirrored.</p>",
+        "<p>The molecules among the stars are drawn flat, as a chemist draws them, and keep their shape. There is one at a time, only where there is a gap between the constellations, and it moves only as the stars do. Point at it on the website and it says its name.</p>",
+        "<p>The Worlds have a page: twelve pictures, and you step into the one you choose. Inside, one bar holds the hour and the way back.</p>",
+        "<p>“Use my location” works again. Your account pages have the site's own header and menu, a picture if you want one, and a passkey can be added there. You can also sign in with Google or GitHub now. Tlonix itself needs no account.</p>"
+      ]
+    },
+    "de": {
+      "title": "Der Himmel ist der echte, und die Welten haben eine Seite",
+      "body": [
+        "<p>Der Himmel auf dem Schreibtisch zeigt jetzt die echten Sterne: mehr als neuntausend aus einem Sternkatalog, alle 88 Sternbilder, die Planeten und den Mond, jeden dort, wo er über dir steht. Bisher waren die meisten Sterne auf dem Schreibtisch erfunden, und das Bild war gespiegelt.</p>",
+        "<p>Die Moleküle zwischen den Sternen sind flach gezeichnet, wie Chemiker sie zeichnen, und behalten ihre Form. Es ist immer nur eines da, nur wo zwischen den Sternbildern Platz ist, und es bewegt sich nur wie die Sterne. Zeig auf der Website darauf, und es sagt seinen Namen.</p>",
+        "<p>Die Welten haben eine Seite: zwölf Bilder, und du trittst in das ein, das du wählst. Darin hält eine einzige Leiste die Stunde und den Weg zurück.</p>",
+        "<p>„Meinen Standort verwenden“ geht wieder. Deine Kontoseiten haben Kopfzeile und Menü der Website, ein Bild, wenn du eines möchtest, und einen Passkey kannst du dort hinzufügen. Du kannst dich jetzt auch mit Google oder GitHub anmelden. Tlonix selbst braucht kein Konto.</p>"
+      ]
+    },
+    "es": {
+      "title": "El cielo es el real, y los Mundos tienen su página",
+      "body": [
+        "<p>El cielo del escritorio muestra ahora las estrellas reales: más de nueve mil de un catálogo, las 88 constelaciones, los planetas y la Luna, cada cosa donde está sobre ti. Hasta ahora la mayoría de las estrellas del escritorio eran inventadas y la imagen estaba reflejada.</p>",
+        "<p>Las moléculas entre las estrellas se dibujan planas, como las dibuja un químico, y conservan su forma. Hay una sola cada vez, solo donde queda un hueco entre las constelaciones, y se mueve solo como las estrellas. Señálala en el sitio web y dice su nombre.</p>",
+        "<p>Los Mundos tienen su página: doce imágenes, y entras en la que eliges. Dentro, una sola barra guarda la hora y el camino de vuelta.</p>",
+        "<p>«Usar mi ubicación» vuelve a funcionar. Las páginas de tu cuenta tienen la cabecera y el menú del sitio, una imagen si quieres, y allí puedes añadir una llave de acceso. Ahora también puedes iniciar sesión con Google o GitHub. Tlonix en sí no necesita cuenta.</p>"
+      ]
+    },
+    "fr": {
+      "title": "Le ciel est le vrai, et les Mondes ont leur page",
+      "body": [
+        "<p>Le ciel du bureau montre maintenant les vraies étoiles : plus de neuf mille, tirées d'un catalogue, les 88 constellations, les planètes et la Lune, chacune là où elle se trouve au-dessus de vous. Jusqu'ici, la plupart des étoiles du bureau étaient inventées et l'image était inversée.</p>",
+        "<p>Les molécules parmi les étoiles sont dessinées à plat, comme un chimiste les dessine, et gardent leur forme. Il n'y en a qu'une à la fois, seulement là où les constellations laissent un vide, et elle ne bouge que comme les étoiles. Pointez-la sur le site et elle dit son nom.</p>",
+        "<p>Les Mondes ont leur page : douze images, et vous entrez dans celle que vous choisissez. À l'intérieur, une seule barre tient l'heure et le chemin du retour.</p>",
+        "<p>« Utiliser ma position » fonctionne de nouveau. Les pages de votre compte ont l'en-tête et le menu du site, une image si vous le souhaitez, et vous pouvez y ajouter une clé d'accès. Vous pouvez aussi vous connecter avec Google ou GitHub. Tlonix lui-même ne demande aucun compte.</p>"
+      ]
+    },
+    "pt-BR": {
+      "title": "O céu é o real, e os Mundos têm uma página",
+      "body": [
+        "<p>O céu da área de trabalho agora mostra as estrelas reais: mais de nove mil de um catálogo, as 88 constelações, os planetas e a Lua, cada um onde está acima de você. Até agora, a maioria das estrelas da área de trabalho era inventada, e a imagem estava espelhada.</p>",
+        "<p>As moléculas entre as estrelas são desenhadas planas, como um químico as desenha, e mantêm a forma. Há só uma por vez, apenas onde sobra um vão entre as constelações, e ela se move só como as estrelas. Aponte para ela no site e ela diz o nome.</p>",
+        "<p>Os Mundos têm uma página: doze imagens, e você entra na que escolher. Dentro, uma única barra guarda a hora e o caminho de volta.</p>",
+        "<p>“Usar minha localização” voltou a funcionar. As páginas da sua conta têm o cabeçalho e o menu do site, uma imagem se você quiser, e lá você pode adicionar uma chave de acesso. Agora você também pode entrar com o Google ou o GitHub. O Tlonix em si não precisa de conta.</p>"
+      ]
+    }
+  }
+}

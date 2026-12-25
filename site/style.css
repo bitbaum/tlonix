@@ -134,8 +134,8 @@ img, svg { max-width: 100%; }
 pre { max-width: 100%; overflow-x: auto; }
 .prose svg, .prose img { max-width: 100%; height: auto; }
 p, li, dd, dt, td, th, h1, h2, h3, h4, figcaption, blockquote { overflow-wrap: break-word; }
-.skip { position: absolute; inset-inline-start: -9999px; }
-.skip:focus { inset-inline-start: var(--gutter); top: 1rem; z-index: 60; background: var(--color-surface); padding: 0.5rem 1rem; }
+.skip { position: absolute; inset-inline-start: -9999px; display: inline-flex; align-items: center; min-height: 2.75rem; padding: 0 1rem; }
+.skip:focus { inset-inline-start: var(--gutter); top: 1rem; z-index: 60; background: var(--color-surface); }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .mono { font-family: var(--font-mono); }
 .serif { font-family: var(--font-serif); font-style: italic; }
@@ -563,17 +563,18 @@ footer { padding-block: var(--space-6) var(--space-4); border-top: 1px solid var
 .foot-top { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-5); }
 @media (min-width: 900px) { .foot-top { grid-template-columns: 1.2fr 1fr; align-items: end; } }
 .foot-name { margin-top: var(--space-2); font-size: var(--step--1); color: var(--color-text-muted); }
-.foot-name a { display: inline-block; padding-block: 0.7rem; }
+.foot-name a { display: inline-flex; align-items: center; min-width: 2.75rem; min-height: 2.75rem; }
 .foot-line { font: italic 400 var(--step-3)/1.05 var(--font-serif); letter-spacing: -0.01em; max-width: 16ch; color: var(--ink-2); }
 /* four groups: side by side where a column holds its longest word, else two and two, never three and one */
 .foot-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3) var(--space-2); font-size: var(--step--1); }
 @media (min-width: 600px) and (max-width: 899.98px) { .foot-cols { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 @media (min-width: 1100px) { .foot-top { grid-template-columns: 1fr 1.3fr; } .foot-cols { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-3); } }
-.foot-cols ul { list-style: none; display: grid; gap: 0.45rem; }
-.foot-cols a { color: var(--color-text-muted); text-decoration: none; overflow-wrap: break-word; }
+.foot-cols ul { list-style: none; display: grid; gap: 0.2rem; }
+.foot-cols a { display: inline-flex; align-items: center; min-height: 1.5rem; color: var(--color-text-muted); text-decoration: none; overflow-wrap: break-word; }
 .foot-cols a:hover { color: var(--color-text); }
 .foot-cols .label { display: block; margin-bottom: 0.8rem; }
 .foot-small { margin-top: var(--space-6); padding-top: var(--space-3); border-top: 1px solid var(--color-line); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.6rem 2rem; font: 400 0.84rem/1.6 var(--font-mono); color: var(--color-text-faint); }
+.foot-small a[href$="glossary.html"] { display: inline-block; padding-block: 0.2rem; }
 .foot-small .quiet { color: var(--color-text-ghost); transition: color 2s var(--ease); }
 .foot-small .quiet:hover { color: var(--color-text-faint); }
 
@@ -786,7 +787,7 @@ html:not(.can-ask) .how-ask { display: none; } /* only with the guide switched o
 .top.away:not(:focus-within) { transform: translateY(-100%); }
 @media (prefers-reduced-motion: reduce) { .top, .top::before { transition: none; } }
 .top > .wrap { position: relative; z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
-.brand { display: inline-flex; align-items: center; min-height: 2.75rem; color: var(--ink-1); text-decoration: none; transition: opacity 0.6s var(--ease), transform 0.6s var(--ease); }
+.brand { display: inline-flex; align-items: center; min-width: 2.75rem; min-height: 2.75rem; color: var(--ink-1); text-decoration: none; transition: opacity 0.6s var(--ease), transform 0.6s var(--ease); }
 .brand::after { content: none !important; }
 .brand { gap: 0.6rem; }
 .wordmark { /* --wm is the box the letters had before the umlaut; the dots rise above it into the margin */
@@ -1014,7 +1015,7 @@ html:not(.can-ask) .how-ask { display: none; } /* only with the guide switched o
 .foot-music summary { cursor: pointer; min-height: 2.75rem; display: inline-flex; align-items: center; }
 .foot-music ul { list-style: none; display: grid; gap: 0.3rem; margin-top: 0.4rem; }
 .foot-music a { color: var(--color-text-muted); }
-@media (pointer: coarse) { .foot-cols a { display: inline-block; padding-block: 0.65rem; } .toc a { padding-block: 0.7rem; } }
+@media (pointer: coarse) { .foot-cols a { min-width: 2.75rem; min-height: 2.75rem; } .toc a { padding-block: 0.7rem; } }
 
 /* an image that failed: its frame stays, drawn, never the browser's broken icon */
 .img-missing { background: repeating-linear-gradient(135deg, rgba(var(--fg-rgb), 0.04) 0 1px, transparent 1px 10px), var(--ground-2); min-height: 8rem; }
@@ -1367,28 +1368,7 @@ html { scrollbar-width: thin; scrollbar-color: rgba(var(--fg-rgb), 0.22) transpa
 .cmp-ev summary::after { content: "+"; font-size: 1.1em; line-height: 1; transition: transform 0.3s var(--ease); }
 .cmp-ev[open] summary::after { transform: rotate(45deg); }
 
-/* ------------------------------------------------------------------ the scattered molecules: faint, in the margins, named when touched */
-.has-mol { position: relative; isolation: isolate; overflow-x: clip; }
-.mol-drift { position: absolute; z-index: -1; top: clamp(1rem, 4vw, 3.5rem); width: 168px; height: 168px; opacity: 0.24; transition: opacity 0.35s var(--ease); }
-.mol-drift.right { right: max(0.5rem, calc((100vw - var(--page)) / 2 - 190px)); }
-.mol-drift.left { left: max(0.5rem, calc((100vw - var(--page)) / 2 - 190px)); }
-.mol-drift canvas { display: block; }
-.mol-drift:hover, .mol-drift.named { opacity: 0.85; }
-[data-phase="day"] .mol-drift { opacity: 0.16; }
-[data-phase="day"] .mol-drift:hover, [data-phase="day"] .mol-drift.named { opacity: 0.72; }
-/* its name under it, always there, as quiet as the figure itself */
-.mol-name {
-  position: absolute; left: 50%; bottom: -0.6rem; transform: translateX(-50%); white-space: nowrap;
-  font: italic 400 1.0625rem/1 var(--font-serif); letter-spacing: 0.08em; color: var(--color-text);
-}
-/* where the page leaves no margin, it waits behind the words, fainter still; anything on top of it keeps its taps */
-@media (max-width: 1499.98px) {
-  .mol-drift { opacity: 0.16; }
-  [data-phase="day"] .mol-drift { opacity: 0.12; }
-}
-footer.has-mol .mol-drift { top: 2.5rem; }
 footer { padding-bottom: calc(var(--space-4) + 4.5rem); } /* room for the music pill */
-@media print { .mol-drift { display: none; } }
 
 /* ------------------------------------------------------------------ glossary */
 .gloss { margin-top: var(--space-3); display: grid; }
@@ -1776,6 +1756,7 @@ select { max-width: 100%; }
   min-height: 2.75rem; padding: 0 2rem 0 0.9rem; border-radius: 999px; font: inherit; color: var(--color-text); appearance: none;
   background: rgba(var(--fg-rgb), 0.04) linear-gradient(45deg, transparent 50%, currentColor 50%) no-repeat calc(100% - 1rem) 50% / 5px 5px; border: 1px solid var(--color-line);
 }
+@media (pointer: coarse) { .su-machine select { font-size: 1rem; } } /* under 16px a phone zooms the page in */
 .su-machine select option { background: var(--ground); color: var(--ink-1); }
 .su-state { min-height: 1.5em; margin: 0.6rem 0 0; font-size: var(--step--1); color: var(--color-text-muted); }
 .signup[data-state="pending"] .su-state, .signup[data-state="stored"] .su-state { color: var(--color-accent-text); }
@@ -1861,6 +1842,8 @@ html.ask-open .mpill, html.ask-open .dock { visibility: hidden; }
 .place-res span { color: var(--color-text-muted); font-size: var(--step--2); }
 .place-acts { display: flex; flex-wrap: wrap; gap: 0.4rem; }
 .place-note { margin: 0; font-size: var(--step--2); color: var(--color-text-muted); }
+.place-say { margin: 0; font-size: var(--step--1); line-height: 1.45; color: var(--color-text); }
+.place-say:empty { display: none; }
 .stage-place { grid-column: 1 / -1; }
 .stage-place .place-pop { left: 0; transform: none; }
 @media (max-width: 639.98px) {

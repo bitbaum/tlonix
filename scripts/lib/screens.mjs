@@ -49,14 +49,6 @@ export const APP_SCREENS = [
   { path: "/me", as: "person" },
   {
     path: "/me",
-    state: "a name being typed",
-    as: "person",
-    act: "document.querySelector('.tx-row-input').focus()",
-    // As short as a phone with its keyboard up: the tabs must not ride on it.
-    also: `innerWidth < 760 && innerHeight <= 576 && getComputedStyle(document.querySelector(".tx-app-tabs")).position === "fixed" && document.querySelector(".tx-app-tabs").checkVisibility() ? ["the tab bar stays while a name is typed, so it rides on the keyboard"] : []`,
-  },
-  {
-    path: "/me",
     state: "a computer about to be unlinked",
     as: "person",
     act: press(".tx-computers button", "Unlink"),

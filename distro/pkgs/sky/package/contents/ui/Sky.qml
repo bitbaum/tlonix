@@ -29,7 +29,6 @@ import QtQuick
 import QtQuick.Window
 import QtQuick.Shapes
 import "astro.js" as Astro
-import "stars.js" as Stars
 import "SkyState.js" as SkyState
 import "today.js" as Today
 import "registry.js" as Registry
@@ -122,6 +121,8 @@ Item {
     // from the World's horizon up. This is a drawing, not a projection: the Sun
     // and the Moon are at their real height and on their real side of the sky,
     // on a scale that keeps them on the screen.
+    // At night the Moon has company: it stands among its true stars wherever the
+    // window looks, and at the window's edge, at its height, while it is beyond it.
     function skyPos(ha, elev) {
         const top = 1 - comp.horizon;                       // the horizon, measured from the top
         return Qt.point(0.5 + Math.max(-1, Math.min(1, ha / 110)) * 0.38,
@@ -132,7 +133,15 @@ Item {
     readonly property bool isDay: sun.elev > 3
     readonly property real lstDeg: Astro.lst(Astro.julian(now), lon)
     readonly property point sunPos: skyPos(sun.ha, sun.elev)
-    readonly property point moonPos: skyPos(moon.ha, moon.elev)
+    readonly property point moonPos: {
+        if (lat < 0) return skyPos(moon.ha, moon.elev);     // the window looks south, and there the Moon goes through the north
+        const d = Math.PI / 180, H = moon.ha * d, dec = moon.dec * d, la = lat * d;
+        // west and south of straight up, then the angle from the south, held inside the frame
+        const west = Math.cos(dec) * Math.sin(H), south = Math.sin(la) * Math.cos(dec) * Math.cos(H) - Math.cos(la) * Math.sin(dec);
+        const edge = Math.atan(2 * aspect * comp.fov * 0.4), side = Math.max(-edge, Math.min(edge, Math.atan2(west, south)));
+        const y = comp.horizon + Math.tan(Math.max(-10, Math.min(80, moon.elev)) * d) / Math.cos(side) / (2 * comp.fov);
+        return Qt.point(0.5 + Math.tan(side) / (2 * aspect * comp.fov), 1 - Math.min(0.92, y));
+    }
 
     // ── weather ──────────────────────────────────────────────────────────
     readonly property real rain: { const c = weatherNow.code; return (c >= 51 && c <= 67) || (c >= 80 && c <= 82) || c >= 95 ? ([51, 56, 61, 80].indexOf(c) >= 0 ? 0.45 : [53, 63, 81, 66].indexOf(c) >= 0 ? 0.7 : 1.0) : 0; }
@@ -198,7 +207,7 @@ Item {
     // moves no faster than it is needed: thirty times a second while rain or
     // snow falls, twenty in a strong wind, and in calm weather only as often
     // as the World's own slow motion asks (each World says how few frames a
-    // second that is: calmFps; four at least while a molecule is turning). That is the look Full.
+    // second that is: calmFps). That is the look Full.
     //
     // Calm: the World is not moved at all. It is drawn once, and again when
     // the sky has changed (once a minute, and with the weather); only the sky
@@ -208,8 +217,8 @@ Item {
     // again three times a minute.
     readonly property bool falling: rain > 0 || snow > 0
     readonly property real calmFps: entry ? entry.calmFps : 4
-    readonly property real wantedFps: falling ? 30 : weatherNow.wind >= 0.5 ? Math.max(20, calmFps) : Math.max(calmFps, molecules.count ? 4 : 0)
-    readonly property real skyFps: falling ? 15 : weatherNow.wind >= 0.5 ? 8 : molecules.count ? 4 : 2
+    readonly property real wantedFps: falling ? 30 : weatherNow.wind >= 0.5 ? Math.max(20, calmFps) : calmFps
+    readonly property real skyFps: falling ? 15 : weatherNow.wind >= 0.5 ? 8 : 2
     // Fast weather: drawn so often that every desktop's share of the graphics card counts.
     readonly property bool fast: wantedFps >= 15
     // While measuring, and while the eye settles in a new World: thirty. Otherwise what the weather
@@ -627,7 +636,7 @@ Item {
     }
 
     // ── the sky ─────────────────────────────────────────────────────────
-    // The named stars are where they are tonight: from right ascension and
+    // The stars are where they are tonight (Heavens.qml): from right ascension and
     // declination through the same turn of the sky and the same lens as the
     // shader's Milky Way, so a constellation stands rightly against it.
     function toFrame(raDeg, decDeg) {
@@ -639,27 +648,19 @@ Item {
         if (fx < -0.1 || fx > 1.1 || fy > 1.1) return null;
         return Qt.point(fx * width, (1 - fy) * height);
     }
-    readonly property var starPts: {
-        const out = {};
-        for (const k in Stars.STARS) {
-            const s = Stars.STARS[k], q = toFrame(s[0], s[1]);
-            if (q) out[k] = [q.x, q.y, s[2]];
-        }
-        return out;
+    // The other way: the direction, [RA, Dec] in degrees, seen at a point of the frame.
+    function fromFrame(px, py) {
+        const m = u.uCelestial, x = (px / width - 0.5) * 2 * aspect * comp.fov, y = (1 - py / height - comp.horizon) * 2 * comp.fov, n = Math.hypot(x, y, 1);
+        const v = [0, 1, 2].map(k => (m[4 * k] * x + m[4 * k + 1] * y + m[4 * k + 2]) / n);
+        return [Math.atan2(v[1], v[0]) * 180 / Math.PI, Math.asin(Math.max(-1, Math.min(1, v[2]))) * 180 / Math.PI];
     }
-    readonly property var starList: Object.keys(starPts).map(k => starPts[k])
-    readonly property var lineList: Stars.LINES.filter(l => starPts[l[0]] && starPts[l[1]]).map(l => [starPts[l[0]], starPts[l[1]]])
     // Stars are out when the Sun is well down and the air is clear.
     readonly property real starry: u.uNight * Math.max(0, 1 - weatherNow.cloud * 1.5) * (1 - 0.9 * fog)
-    // What a molecule's path keeps clear of: the named stars and their lines, the Moon, the emblem.
     // The molecules in view now, by name (previews say so).
-    readonly property var moleculesInView: molecules.lanes.filter(v => v !== null).map(v => v.name)
+    readonly property var moleculesInView: molecules.named ? [molecules.named] : []
+    // What a molecule never crosses: the Moon and the emblem.
     readonly property var keepClear: {
-        const out = starList.map(s => [s[0], s[1], 18]);
-        for (const l of lineList) {
-            const n = Math.ceil(Math.hypot(l[1][0] - l[0][0], l[1][1] - l[0][1]) / 16);
-            for (let i = 1; i < n; i++) out.push([l[0][0] + (l[1][0] - l[0][0]) * i / n, l[0][1] + (l[1][1] - l[0][1]) * i / n, 8]);
-        }
+        const out = [];
         if (moon.elev > -2) out.push([moonPos.x * width, moonPos.y * height, shortSide * 0.035 + 30]);
         if (spot >= 0) out.push([emblem.home[0] * width + emblem.size / 2, emblem.home[1] * height + emblem.size / 2, emblem.size]);
         return out;
@@ -686,30 +687,13 @@ Item {
             anchors.fill: parent
             visible: opacity > 0.01
             opacity: sky.starry
-            Repeater {
-                model: sky.lineList
-                delegate: Shape {
-                    required property var modelData
-                    anchors.fill: parent
-                    preferredRendererType: Shape.CurveRenderer    // smooth lines: the other way draws them in steps
-                    ShapePath {
-                        strokeColor: Qt.rgba(0.85, 0.88, 1.0, 0.085); strokeWidth: 1; fillColor: "transparent"
-                        startX: modelData[0][0]; startY: modelData[0][1]
-                        PathLine { x: modelData[1][0]; y: modelData[1][1] }
-                    }
-                }
-            }
-            Repeater {
-                model: sky.starList
-                delegate: Rectangle {
-                    required property var modelData
-                    // as the eye sees a dark sky, and as the website draws them: magnitude 1 plainly bright, 3 easily seen
-                    readonly property real r: Math.max(0.7, 2.1 - 0.36 * modelData[2])
-                    width: r * 2; height: r * 2; radius: r
-                    x: modelData[0] - r; y: modelData[1] - r
-                    color: modelData[2] < 0.6 ? "#fff4e6" : "#f2f5ff"
-                    opacity: Math.max(0.15, Math.min(1, 1 - (modelData[2] - 1) * 0.155))
-                }
+            Heavens {
+                id: heavens
+                anchors.fill: parent
+                toFrame: sky.toFrame
+                turned: [sky.u.uCelestial, sky.width, sky.height, sky.comp]
+                julian: Astro.julian(sky.now)
+                moving: sky.settle < 1
             }
             // And among the stars, now and then, a molecule (Molecules.qml).
             Molecules {
@@ -718,11 +702,13 @@ Item {
                 visible: sky.starry > 0.02
                 time: sky.at ? sky.at.getTime() / 1000 : sky.wall
                 still: !sky.moving
-                letters: sky.letters
                 fixed: sky.at !== null
                 seed: Math.floor(sky.now.getTime() / 3600000)
-                zone: Qt.rect(width * 0.05, height * 0.07, width * 0.9, height * ((1 - sky.comp.horizon) * 0.82 - 0.07))
-                avoid: sky.keepClear
+                zone: Qt.rect(width * 0.03, height * 0.05, width * 0.94, height * ((1 - sky.comp.horizon) * 0.86 - 0.05))
+                busy: heavens.busy.concat(sky.keepClear)
+                toFrame: sky.toFrame
+                fromFrame: sky.fromFrame
+                turned: heavens.figures
             }
         }
     }

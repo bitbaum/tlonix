@@ -426,7 +426,7 @@ body {
   margin: 0;
 }
 /* The name and the address: a long one breaks, it does not widen the page. */
-.tx-me-head > :last-child {
+.tx-me-head > div {
   min-width: 0;
   overflow-wrap: anywhere;
 }
@@ -589,133 +589,88 @@ body.tx:has(.tx-account-embed) {
   font-weight: 500;
 }
 
-/* --------------------------------------------------------------- a person's own screens
-   You, Machine, Models, Account (components/portal/shell.tsx). One column of
-   cards, as an app has: on a phone the four screens are a bar at the bottom,
-   under the thumb, and everything that can be touched is 44px or more. */
-.tx-app {
-  min-height: 100dvh;
-  display: flex;
-  flex-direction: column;
-  background: var(--ground);
+/* --------------------------------------------------------------- a page in the site's frame
+   (components/site-frame.tsx). The header, the sky, .band-top, .wrap and .lede
+   are the site's (site/style.css); here is only what these pages add. */
+.tx-own {
+  min-height: 60vh;
 }
-.tx-app-bar {
-  position: sticky;
-  top: 0;
-  z-index: 5;
-  display: flex;
-  align-items: center;
-  gap: 1.5rem;
-  min-height: 3.25rem;
-  padding: env(safe-area-inset-top) max(1.25rem, env(safe-area-inset-right)) 0
-    max(1.25rem, env(safe-area-inset-left));
-  background: color-mix(in srgb, var(--ground) 86%, transparent);
-  backdrop-filter: blur(14px);
-  border-bottom: 1px solid rgba(var(--fg-rgb), 0.08);
+/* Never under 12px, however small the words around it are. */
+.tx-own :is(code, kbd) {
+  font-size: max(0.75rem, 0.86em);
 }
-/* Past the common widths the bar keeps to the site's page (--page, 78rem), and
-   its two ends do not drift to the far edges. */
-@media (min-width: 1921px) {
-  .tx-app-bar {
-    padding-inline: calc((100% - 78rem) / 2);
-  }
+/* An address is one long word. The site's rule for a list's words only breaks it
+   where the box is already too wide, and here the box would grow with it. */
+.tx-own dd {
+  overflow-wrap: anywhere;
 }
-.tx-app-mark {
-  font-family: var(--font-serif);
-  font-style: italic;
-  font-size: 1.375rem;
-  color: var(--ink-1);
-  text-decoration: none;
-  min-height: 2.75rem;
-  display: inline-flex;
-  align-items: center;
-}
-.tx-app-site {
-  display: none;
-  gap: 1.5rem;
-  margin-left: auto;
-}
-.tx-app-site a,
-.tx-app-signin {
-  color: var(--ink-3);
-  text-decoration: none;
-  font-size: 0.9375rem;
-  min-height: 2.75rem;
-  display: inline-flex;
-  align-items: center;
-}
-@media (any-pointer: coarse) {
-  .tx-app-site a {
-    justify-content: center;
-    min-width: 2.75rem;
-  }
-}
-.tx-app-site a:hover,
-.tx-app-signin:hover {
-  color: var(--ink-1);
-}
-.tx-app-signin {
-  margin-left: auto;
+.tx-own a:not([class]) {
   color: var(--accent-ink);
 }
+.band-top.tx-band {
+  min-height: 0;
+  padding-block: clamp(6.5rem, 5rem + 5vw, 9rem) 0;
+}
+.band-top.tx-band .tx-app-title {
+  max-width: 100%;
+  font-size: var(--step-3);
+  line-height: 1.02;
+}
+.band-top.tx-band .lede {
+  max-width: 38rem;
+  margin-top: 1rem;
+  font-size: var(--step-0);
+}
+/* The four screens. They share the row's width on a phone and never leave it. */
 .tx-app-tabs {
-  position: fixed;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  z-index: 6;
   display: flex;
-  justify-content: space-around;
-  padding: 0.25rem max(0.5rem, env(safe-area-inset-right))
-    calc(0.25rem + env(safe-area-inset-bottom)) max(0.5rem, env(safe-area-inset-left));
-  background: color-mix(in srgb, var(--ground) 92%, transparent);
-  backdrop-filter: blur(18px);
-  border-top: 1px solid rgba(var(--fg-rgb), 0.1);
+  gap: 0.25rem;
+  margin-top: 2rem;
+  border-bottom: 1px solid var(--color-line-strong);
 }
 .tx-app-tab {
-  flex: 1 1 0;
-  max-width: 7rem;
-  min-height: 3.25rem;
-  display: flex;
-  flex-direction: column;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.2rem;
-  color: var(--ink-5);
-  text-decoration: none;
-  font-size: 0.75rem;
-  letter-spacing: 0.01em;
-  border-radius: var(--radius-small);
-  -webkit-tap-highlight-color: transparent;
-}
-.tx-app-tab[aria-current="page"] {
-  color: var(--accent-ink);
-}
-.tx-app-tab:active {
-  background: rgba(var(--fg-rgb), 0.06);
-}
-.tx-app-main {
-  flex: 1;
-  width: 100%;
-  max-width: 40rem;
-  margin: 0 auto;
-  padding: 1.25rem max(1rem, env(safe-area-inset-right)) calc(5.5rem + env(safe-area-inset-bottom))
-    max(1rem, env(safe-area-inset-left));
-}
-.tx-app-title {
-  font-size: 2rem;
-  line-height: 1.1;
-  font-weight: 600;
-  letter-spacing: -0.02em;
-  color: var(--ink-1);
-  margin: 0.5rem 0 0;
-}
-.tx-app-lede {
+  gap: 0.5rem;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  margin-bottom: -1px;
+  padding: 0 1rem;
+  border-bottom: 2px solid transparent;
   color: var(--ink-3);
   font-size: 0.9375rem;
-  line-height: 1.5;
-  margin: 0.5rem 0 0;
-  max-width: 34rem;
+  text-decoration: none;
+}
+.tx-app-tab:hover {
+  color: var(--ink-1);
+}
+.tx-app-tab[aria-current="page"] {
+  border-bottom-color: var(--accent);
+  color: var(--ink-1);
+}
+.tx-app-tab svg {
+  flex: none;
+}
+@media (max-width: 40rem) {
+  .tx-app-tab {
+    flex: 1 1 auto;
+    padding: 0 0.25rem;
+  }
+  .tx-app-tab svg {
+    display: none;
+  }
+}
+/* One column to read down, from the title's own edge; two where there is room and more than one thing. */
+.tx-app-main {
+  padding-block: 0.5rem 5rem;
+}
+.tx-app-main > * {
+  max-width: 44rem;
+}
+.tx-own-form {
+  max-width: 26rem;
+  padding-block: 2rem 5rem;
 }
 .tx-group {
   margin-top: 1.75rem;
@@ -916,7 +871,7 @@ body.tx:has(.tx-account-embed) {
   display: inline-flex;
   align-items: center;
 }
-.tx-app .tx-me-head {
+.tx-app-main .tx-me-head {
   margin-top: 1.25rem;
 }
 .tx-me-name {
@@ -1069,104 +1024,32 @@ body.tx:has(.tx-account-embed) {
   border: 1px solid var(--color-line-strong);
   border-radius: var(--radius-small);
 }
-/* A jump to a group, or a field coming into view, stops clear of the bar. */
-html:has(.tx-app) {
-  scroll-padding-top: calc(4rem + env(safe-area-inset-top));
+/* The account's sections (@bitbaum/accountkit) are cards like the others here. */
+.tx-account {
+  margin-top: 1.75rem;
+}
+.tx-account .acct-auth-section {
+  background: var(--surface-2);
+  border-color: rgba(var(--fg-rgb), 0.07);
+}
+.tx-account > .tx-card-note {
+  padding-inline: 0;
+}
+.tx-me-head > .tx-btn {
+  flex: none;
+  margin-left: auto;
 }
 @media (max-width: 30rem) {
-  /* The account's sections are cards already: on a phone no card around them. */
-  .tx-card:has(> .acct-auth-stack) {
-    border: 0;
-    border-radius: 0;
-    background: none;
+  .tx-me-head {
+    flex-wrap: wrap;
   }
-  .tx-card > .acct-auth-stack {
-    padding: 0;
-  }
-  .acct-auth-stack > .acct-auth-section {
-    padding: 0.875rem;
-    background: var(--surface-2);
+  .tx-me-head > .tx-btn {
+    margin-left: 0;
   }
   /* Remove is the small thing in the row, the title the large one. */
   .tx-saved .tx-button-quiet {
     padding-inline: 0.625rem;
     font-size: 0.875rem;
-  }
-}
-@media (max-width: 759.98px) {
-  html:has(.tx-app) {
-    scroll-padding-bottom: calc(4.5rem + env(safe-area-inset-bottom));
-  }
-}
-/* Something is being typed and the keyboard makes the page this short: the bar
-   would ride on it. Put away, the bar is back, though the field keeps the focus. */
-@media (max-width: 759.98px) and (max-height: 36rem) {
-  .tx-app:has(:is(input:not([type="radio"], [type="checkbox"]), textarea, select):focus)
-    .tx-app-tabs {
-    display: none;
-  }
-}
-/* A short screen, a phone on its side: the bars scroll away with the page. */
-@media (max-height: 30rem) {
-  html:has(.tx-app) {
-    scroll-padding-block: 0.75rem;
-  }
-  .tx-app-bar {
-    position: static;
-  }
-}
-@media (max-height: 30rem) and (max-width: 759.98px) {
-  .tx-app-tabs {
-    position: static;
-    order: 1;
-  }
-  .tx-app-main {
-    padding-bottom: 1.25rem;
-  }
-}
-@media (min-width: 760px) {
-  .tx-app-site {
-    display: flex;
-  }
-  .tx-app-signin {
-    margin-left: 0;
-  }
-  /* On a computer the four screens are tabs under the bar, not a bar at the bottom. */
-  .tx-app-tabs {
-    position: static;
-    justify-content: center;
-    gap: 0.25rem;
-    padding: 0.5rem 1.25rem 0;
-    background: transparent;
-    backdrop-filter: none;
-    border-top: 0;
-    border-bottom: 1px solid rgba(var(--fg-rgb), 0.08);
-  }
-  .tx-app-tab {
-    flex: 0 0 auto;
-    max-width: none;
-    flex-direction: row;
-    gap: 0.5rem;
-    min-height: 2.75rem;
-    padding: 0 1rem;
-    font-size: 0.9375rem;
-    border-radius: 0;
-    border-bottom: 2px solid transparent;
-  }
-  .tx-app-tab[aria-current="page"] {
-    color: var(--ink-1);
-    border-bottom-color: var(--accent);
-  }
-  .tx-app-tab svg {
-    width: 18px;
-    height: 18px;
-  }
-  .tx-app-main {
-    padding-bottom: 4rem;
-  }
-  .tx-app-title {
-    font-size: 2.5rem;
-    margin-top: 1.5rem;
   }
 }
 @media (prefers-reduced-motion: reduce) {

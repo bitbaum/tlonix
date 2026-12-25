@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 import { PortalAccountPanel } from "@/components/portal/auth-screens";
-import { AccountShell, Group } from "@/components/portal/shell";
+import { AccountShell } from "@/components/portal/shell";
 import { getAuth, sessionFor } from "@/lib/auth";
 import { portalMethods, portalOpen } from "@/lib/portal";
 import { SITE } from "@/lib/site";
@@ -33,9 +33,9 @@ export default async function AccountPage() {
       signedIn
       portal
       title="Account"
-      lede="With a passkey you sign in by fingerprint, face or the device's PIN, and no mail is needed."
+      lede="Your name and picture, how you sign in, and the way out."
     >
-      <Group>
+      <div className="tx-account">
         <PortalAccountPanel
           methods={portalMethods()}
           user={{
@@ -44,15 +44,16 @@ export default async function AccountPage() {
             emailVerified: Boolean(user.emailVerified),
             role: user.role ?? "customer",
             twoFactorEnabled: Boolean(user.twoFactorEnabled),
+            image: user.image ?? null,
           }}
           linked={accounts.map((a) => a.providerId)}
         />
         <p className="tx-card-note">
-          Deleting your account deletes your name here, your saved works, your kept choices and
-          every way of signing in, at once. The early-access list is separate: each of its mails
-          carries its own removal link.
+          Deleting your account deletes your name and picture here, your saved works, your kept
+          choices and every way of signing in, at once. The early-access list is separate: each of
+          its mails carries its own removal link.
         </p>
-      </Group>
+      </div>
     </AccountShell>
   );
 }
