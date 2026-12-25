@@ -599,6 +599,11 @@ body.tx:has(.tx-account-embed) {
 .tx-own :is(code, kbd) {
   font-size: max(0.75rem, 0.86em);
 }
+/* An address is one long word. The site's rule for a list's words only breaks it
+   where the box is already too wide, and here the box would grow with it. */
+.tx-own dd {
+  overflow-wrap: anywhere;
+}
 .tx-own a:not([class]) {
   color: var(--accent-ink);
 }
