@@ -2,7 +2,8 @@
 // again. A painting that moves: a masked, solemn figure in bronze goggles whose lenses hold stars; over
 // its pointed headdress a pale gold disc, and before the disc a wrought-iron sun of spirals that turns
 // once in ten minutes; a teal sphere drawn with the flower of life, a small ornament of red and blue
-// waves, one pink candle, and a sea of orange cloud on which the iron's shadow turns too.
+// waves, one pink candle, and a sea of orange cloud on which the iron's shadow turns too. At the edges, a
+// carved wooden horse in a red hat before a lit window, and a hexagon of cracked gold leaf on scratched blocks.
 // The night in this World never quite leaves: by day the real sky stands along the horizon and only
 // thins the dark above; after sunset the real stars and the Moon are seen through it.
 // Everything is drawn in the plane, in units of the frame's height. Every motion closes in an hour,
@@ -135,6 +136,139 @@ float flower(vec2 p) {
         for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) d = min(d, abs(length(p - c - vec2(float(x), float(y)) * A) - 1.0));
     }
     return d;
+}
+
+// ---- the horse: carved from one block of wood, in a red hat, in units of its own height ------------------
+float crest(vec2 q) { float up = clamp((q.y + 0.60) / 0.80, 0.0, 1.0); return q.x + mix(0.600, 0.195, up * (1.55 - 0.55 * up)); }   // 0 along the back of the neck
+float mane(vec2 q) { return abs(crest(q) + 0.012 * abs(sin(q.y * 19.0))) - 0.060; }
+float horse(vec2 q) {
+    float d = sdTaper(q, vec2(-0.30, -0.80), vec2(-0.17, -0.16), 0.33, 0.215);                    // neck, arched
+    d = smin(d, sdTaper(q, vec2(-0.17, -0.16), vec2(-0.05, 0.17), 0.215, 0.140), 0.05);
+    d = smin(d, sdTaper(q, vec2(0.00, 0.20), vec2(0.36, -0.165), 0.132, 0.066), 0.05);             // the long nose
+    d = smin(d, length((q - vec2(0.045, 0.045)) * vec2(1.0, 0.93)) - 0.150, 0.03);                 // the cheek, a round of its own
+    d = smin(d, length((q - vec2(0.385, -0.190)) * vec2(1.0, 1.10)) - 0.074, 0.035);               // lips
+    return min(d, max(mane(q), max(q.y - 0.26, -0.80 - q.y)));
+}
+float ear(vec2 q) { return sdTaper(q, vec2(0.085, 0.31), vec2(0.115, 0.455), 0.040, 0.006); }
+float hat(vec2 q) {
+    float d = sdTaper(q, vec2(-0.03, 0.34), vec2(-0.13, 0.55), 0.140, 0.075);
+    d = smin(d, sdTaper(q, vec2(-0.13, 0.55), vec2(-0.32, 0.56), 0.075, 0.034), 0.05);
+    return smin(d, sdTaper(q, vec2(-0.32, 0.56), vec2(-0.40, 0.43), 0.034, 0.018), 0.03);
+}
+float fur(vec2 q) { return min(sdSegment(q, vec2(-0.175, 0.300), vec2(0.105, 0.345)) - 0.046, length(q - vec2(-0.41, 0.39)) - 0.056); }
+// It stands before a lit window; blue and violet night on the wood, the lamp's warmth only along its edges.
+void stable(inout vec3 col, vec2 q, float px, float flick, float hour) {
+    if (abs(q.x) > 1.5 || abs(q.y) > 1.5) return;
+    vec2 w = q - vec2(-0.02, 0.02);
+    float arch = w.y > 0.36 ? length(w - vec2(0.0, 0.36)) - 0.46 : max(abs(w.x) - 0.46, -0.78 - w.y);
+    float breath = 0.90 + 0.10 * sin(once(170.0) + 0.8 * sin(once(61.0)));
+    vec3 warm = vec3(1.0, 0.40, 0.095) * breath;
+    col += warm * 0.17 * exp(-max(arch, 0.0) * 5.5) * smoothstep(1.5, 0.6, length(q)) * step(0.0, arch + px);
+    if (arch < 0.07) {
+        float frost = fbm(w * 7.0, octaves(4));
+        vec3 g = warm * (0.46 + 1.10 * exp(-dot(w - vec2(0.10, 0.10), w - vec2(0.10, 0.10)) * 3.6)) * (0.72 + 0.56 * frost);
+        g = mix(g, vec3(0.20, 0.17, 0.36), smoothstep(-0.075, 0.0, arch + 0.12 * (frost - 0.5)) * 0.35);      // ice in the corners
+        float bars = min(abs(w.x), min(abs(w.y - 0.36), abs(w.y + 0.14))) - 0.017;
+        vec3 wood = vec3(0.020, 0.014, 0.026) + warm * 0.05;
+        g = mix(g, wood, cover(bars, px));
+        g = mix(g, wood * 1.5 + 0.012 * sin(arch * 260.0), cover(-arch, px));
+        col = mix(col, g, cover(arch - 0.050, px));
+    }
+    float dh = horse(q), de = ear(q), dt = hat(q), df = fur(q) + 0.012 * (vnoise(q * 55.0) - 0.5), all = min(min(dh, de), min(dt, df));
+    if (all > 0.03) return;
+    vec2 e = vec2(0.012, 0.0);
+    bool body = min(dh, de) < min(dt, df) || (de < 0.0 && df > 0.0);
+    vec2 n = body ? vec2(min(horse(q + e), ear(q + e)) - min(horse(q - e), ear(q - e)), min(horse(q + e.yx), ear(q + e.yx)) - min(horse(q - e.yx), ear(q - e.yx)))
+                  : vec2(min(hat(q + e), fur(q + e)) - min(hat(q - e), fur(q - e)), min(hat(q + e.yx), fur(q + e.yx)) - min(hat(q - e.yx), fur(q - e.yx)));
+    n /= max(length(n), 1e-4);
+    float depth = clamp(-(body ? min(dh, de) : min(dt, df)) / 0.105, 0.0, 1.0);
+    vec2 cut = (hash22(floor(rot(0.6) * q * vec2(17.0, 9.0)) + 3.0) - 0.5) * (body ? 0.55 : 0.0);        // the marks of the chisel
+    vec3 N = normalize(vec3(n * (1.0 - depth) + cut * (0.35 + 0.65 * depth), 0.30 + 0.9 * depth));
+    float blue = max(dot(N, normalize(vec3(0.55, 0.62, 0.55))), 0.0), violet = max(dot(N, normalize(vec3(-0.75, -0.15, 0.55))), 0.0);
+    vec3 night = vec3(0.022, 0.058, 0.185) * blue * (0.35 + 0.65 * blue) + vec3(0.088, 0.022, 0.150) * violet + vec3(0.005, 0.005, 0.014);
+    // the grain runs down the neck and out along the nose, closing round a knot in the cheek
+    vec2 k = q - vec2(0.045, 0.045);
+    float along = mix(q.x * 7.0 + q.y * 1.6, (q.x + q.y) * 6.0, smoothstep(-0.10, 0.12, q.x + 0.4 * q.y)) + 2.4 * exp(-dot(k, k) * 30.0) + 0.5 * gnoise(q * vec2(4.0, 2.0));
+    float grain = 0.5 + 0.5 * sin(along * 15.0 + 2.6 * vnoise(q * 9.0));
+    vec3 c = night * (0.80 + 0.30 * grain) * vec3(1.10, 0.98, 0.92);
+    c *= 1.0 - 0.55 * smoothstep(0.020, 0.0, abs(length(k * vec2(1.0, 0.93)) - 0.148)) * smoothstep(0.02, -0.06, k.y - 0.4 * k.x);     // the cheek's edge
+    c *= 1.0 - 0.80 * smoothstep(0.013, 0.004, sdSegment(q, vec2(0.450, -0.222), vec2(0.300, -0.190)));  // the mouth, one cut
+    c *= 1.0 - 0.85 * smoothstep(0.020, 0.010, length((q - vec2(0.398, -0.135)) * vec2(0.8, 1.3)));      // the nostril
+    float lock = crest(q);
+    c *= 1.0 - 0.60 * smoothstep(0.080, 0.050, lock) * smoothstep(0.30, 0.95, abs(sin(q.y * 19.0 + lock * 17.0))) * step(q.y, 0.27);
+    vec2 y = rot(0.45) * (q - vec2(0.095, 0.165));
+    float eye = max(length(y - vec2(0.0, -0.030)) - 0.052, length(y - vec2(0.0, 0.030)) - 0.052);
+    c = mix(c, vec3(0.004, 0.004, 0.012), cover(eye - 0.007, px));
+    c += vec3(0.65, 0.42, 0.30) * smoothstep(0.011, 0.003, length(y - vec2(0.008, 0.006)));              // the lamp, very small, in the eye
+    c = mix(c, c * 0.45, cover(sdTaper(q, vec2(0.090, 0.335), vec2(0.112, 0.425), 0.018, 0.002), px));
+    if (!body) {
+        c = (night * 0.75 + vec3(0.034, 0.0, 0.004)) * vec3(2.5, 0.22, 0.34) * (0.82 + 0.3 * vnoise(q * 90.0));      // felt
+        c = mix(c, (night * 1.5 + 0.035) * vec3(1.30, 1.20, 1.15) * (0.72 + 0.5 * vnoise(q * 48.0)), cover(df, 0.008 + px));       // fur
+    }
+    c += warm * 0.42 * pow(1.0 - depth, 3.5) * smoothstep(0.62, 0.30, abs(w.x)) * (0.55 + 0.45 * max(n.y, 0.0));
+    col = mix(col, c * mix(0.92, 1.0, hour), cover(all, px * 1.3));
+}
+
+// ---- the hexagon: gold leaf, cracked, on scratched grey and black blocks with red thrown over them --------
+float hexagon(vec2 q, float r) { q = abs(q); return max(q.x * 0.8660254 + q.y * 0.5, q.y) - r; }
+float scratches(vec2 q) {                      // long thin marks in three directions, broken along their length
+    float s = 0.0;
+    for (int i = 0; i < 3; i++) {
+        vec2 g = rot(0.35 + 1.15 * float(i)) * q * vec2(26.0, 1.0) + float(i) * 13.0;
+        float id = floor(g.x), h = hash11(id + 57.0 * float(i));
+        s += (0.35 + 0.65 * fract(h * 7.3)) * smoothstep(0.075, 0.01, abs(fract(g.x) - 0.2 - 0.6 * h + 0.10 * sin(q.y * 5.0 + 9.0 * h))) * step(0.50, h) * smoothstep(0.52, 0.72, vnoise(vec2(g.y * 2.6 + 31.0 * h, id)));
+    }
+    return min(s, 1.0);
+}
+void relic(inout vec3 col, vec2 q, float px, float hour) {
+    if (abs(q.x) > 1.2 || abs(q.y) > 1.2) return;
+    float rag = 0.030 * (vnoise(q * 14.0) - 0.5) + 0.016 * (vnoise(q * 47.0) - 0.5);
+    float b1 = sdBox(q - vec2(-0.20, 0.13), vec2(0.36, 0.50)) + rag, b2 = sdBox(q - vec2(0.27, -0.05), vec2(0.30, 0.56)) + rag;
+    float b3 = sdBox(q - vec2(-0.05, -0.38), vec2(0.42, 0.32)) + rag, b4 = sdBox(q - vec2(0.20, 0.50), vec2(0.21, 0.17)) + rag;
+    float slab = min(min(b1, b2), min(b3, b4));
+    col += vec3(0.60, 0.33, 0.08) * 0.10 * exp(-max(slab, 0.0) * 7.0) * step(0.0, slab + px) * smoothstep(1.2, 0.5, length(q));
+    if (slab > 0.02) return;
+    float grit = fbm(q * 11.0, octaves(4)), mark = scratches(q);
+    vec3 c = vec3(0.105, 0.108, 0.120);                                                                 // the greys, then the blacks over them
+    c = mix(c, vec3(0.012, 0.012, 0.016), cover(b2, px + 0.006));
+    c = mix(c, vec3(0.210, 0.212, 0.222), cover(b4, px + 0.006));
+    c = mix(c, vec3(0.045, 0.046, 0.054), cover(b3, px + 0.006));
+    c *= 0.55 + 0.95 * grit;
+    c = mix(c, vec3(0.30, 0.30, 0.32) * (0.5 + grit), mark * 0.42);
+    // red, thrown: two bursts, what they shed, and what ran down
+    vec2 r1 = q - vec2(0.36, 0.20), r2 = q - vec2(-0.38, -0.33);
+    float a1 = atan(r1.y, r1.x), a2 = atan(r2.y, r2.x);
+    float torn = 0.20 * (fbm(q * 8.0 + 5.0, octaves(4)) - 0.5);
+    float burst = min(length(r1 * vec2(1.0, 0.8)) - 0.075 - 0.075 * vnoise(vec2(a1 * 2.2 + 20.0, 1.0)), length(r2 * vec2(0.8, 1.0)) - 0.065 - 0.070 * vnoise(vec2(a2 * 2.4 + 40.0, 6.0))) + torn;
+    vec3 k = cells(q * 9.0 + 4.0);
+    float near = exp(-3.4 * min(length(r1), length(r2)));
+    burst = min(burst, (k.x - 0.42 * near * k.z) / 9.0);
+    float run = abs(fract(q.x * 8.0 + 0.3) - 0.5) / 8.0 - 0.0065, rid = hash11(floor(q.x * 8.0 + 0.3) + 3.0);
+    burst = min(burst, max(run, max(q.y - 0.18, 0.18 - (0.25 + 0.5 * rid) - q.y) + step(0.24, abs(q.x - 0.36)) + step(rid, 0.35)));
+    c = mix(c, vec3(0.27, 0.010, 0.014) * (0.35 + 1.3 * grit) * (1.0 - 0.5 * mark), cover(burst, px + 0.004));
+    // the leaf
+    vec2 h = q - vec2(0.0, 0.02);
+    float hx = hexagon(h, 0.40) + 0.012 * (vnoise(q * 22.0) - 0.5);
+    c *= 1.0 - 0.65 * smoothstep(0.07, 0.0, hexagon(h - vec2(0.012, -0.030), 0.40)) * step(0.0, hx);       // its shadow
+    if (hx < 0.02) {
+        vec2 crooked = h + 0.055 * vec2(gnoise(h * 7.0), gnoise(h * 7.0 + 5.0));
+        vec3 f = cells(crooked * 6.2 + 2.0), f2 = cells(crooked * 17.0 + 8.0);
+        float crack = min((f.y - f.x) / 6.2, (f2.y - f2.x) / 17.0 + 0.006 + 0.014 * step(0.45, f.z));
+        // every flake lies at its own tilt, so a slow light passes over them one by one
+        float pass = dot(h, vec2(0.75, 0.55)) * 3.0 + 5.0 * f.z + 1.4 * f2.z;
+        float shine = pow(0.5 + 0.5 * sin(once(150.0) + pass), 7.0) + 0.55 * pow(0.5 + 0.5 * sin(once(97.0) - pass * 1.7), 12.0);
+        float leaf = fbm(h * 16.0 + 3.0, octaves(4));
+        vec3 g = mix(vec3(0.34, 0.155, 0.028), vec3(0.74, 0.43, 0.115), leaf) * (0.62 + 0.30 * f.z);
+        g += vec3(1.0, 0.70, 0.28) * 0.75 * shine * (0.6 + 0.8 * leaf);
+        g *= 1.0 - 0.50 * scratches(rot(0.8) * h * 1.3 + 2.0);
+        g = mix(g, vec3(0.030, 0.012, 0.010), smoothstep(0.0055 + px, 0.0015, crack));
+        g += vec3(0.55, 0.32, 0.10) * smoothstep(0.012, 0.006, crack) * smoothstep(0.003, 0.007, crack) * 0.35;   // lifted edges
+        float gone = smoothstep(0.02, -0.02, 0.41 - 0.5 * f2.z + 0.55 * (leaf - 0.5) - 0.9 * smoothstep(-0.13, 0.0, hx) * 0.42);
+        g = mix(g, c * 0.8, gone * 0.85);
+        c = mix(c, g, cover(hx, px));
+    }
+    c = c * vec3(0.80, 0.74, 0.86) + vec3(0.34, 0.085, 0.018) * (0.25 + grit) * 0.40 * smoothstep(0.05, -0.62, q.y);      // night from above, the clouds' orange from below
+    col = mix(col, c * mix(0.85, 1.1, hour), cover(slab, px + 0.003));
 }
 
 vec4 world(vec2 uv) {
@@ -349,6 +483,13 @@ vec4 world(vec2 uv) {
     }
 
     p = whole; px = pxWhole;
+
+    // ---- two quiet things at the edges, standing in the cloud: the horse at its window, and the gold hexagon
+    if (p.y < 0.60) {
+        float room = 0.5 * uAspect / S, own = 0.205 * mix(0.52, 1.0, smoothstep(0.30, 0.62, room)), out1 = min(0.66, room - 0.56 * own);
+        stable(col, (p - vec2(-out1, 0.12 + 0.66 * own)) / own, px / own, flick, hour);
+        relic(col, (p - vec2(min(0.67, room - 0.64 * own), 0.12 + 0.61 * own)) / own, px / own, hour);
+    }
 
     // ---- the near banks, over the hem of the robe
     if (p.y < 0.30) {

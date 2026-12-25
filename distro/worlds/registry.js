@@ -144,7 +144,7 @@ export const REGISTRY = {
       "id": "cyclical",
       "name": "The cyclical night",
       "description": "Christmas night, come round again: a figure in bronze goggles whose lenses are full of stars, a wrought-iron sun of spirals turning on a gold disc above it, one pink candle, and a sea of orange cloud that takes the shadows.",
-      "prompt": "Christmas night as a painting that moves: a solemn figure in ornate bronze goggles, stars in both lenses, a wrought-iron spiral sun turning before a pale gold disc over its pointed headdress, a teal sphere drawn with the flower of life, one pink candle, and below them a slow sea of amber cloud under a drifting field of stars.",
+      "prompt": "Christmas night as a painting that moves: a solemn figure in ornate bronze goggles, stars in both lenses, a wrought-iron spiral sun turning before a pale gold disc over its pointed headdress, a teal sphere drawn with the flower of life, one pink candle, a carved wooden horse in a red hat before a warm lit window, a hexagon of cracked gold leaf on scratched grey and black blocks splashed with red, and below them a slow sea of amber cloud under a drifting field of stars.",
       "music": [
         "warm",
         "strange",
@@ -184,7 +184,7 @@ export const REGISTRY = {
         }
       },
       "preview": "preview.jpg",
-      "hash": "4df99c43a777c882ce51ada9c24fa0ee8e259f5a327f9c80ab14a604984a1b3f"
+      "hash": "5feabc0191d7a0ef1b9c4f11b2b046c4c3bb955a00ea2d98769bb52edee01b4a"
     },
     {
       "id": "forking",
