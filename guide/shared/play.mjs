@@ -47,6 +47,19 @@ export function asksPlaying(text) {
   return WHAT.test(String(text).trim());
 }
 
+const LEAD = String.raw`^(?:(?:please|bitte|hey|ok|virgil),? )*(?:(?:play|put on|spiel|mets|pon|toca|now|jetzt)(?: me| mir| moi)? )?(?:something |some |etwas |was |quelque chose de |algo )?(?:a bit |a little |much |ein bisschen |un peu |un poco |um pouco )?`;
+const TAIL = String.raw`(?: music| musik| musique| música)?(?: please| bitte| now| instead)?[.!?]*$`;
+const MORE = [
+  ["calm", new RegExp(`${LEAD}(?:calmer|more calm|more relaxed|more relaxing|softer|gentler|ruhiger(?:es|e)?|sanfter(?:es|e)?|plus calme|plus doux|más tranquil[oa]|más suave|mais calm[oa]|mais suave)${TAIL}`, "iu")],
+  ["lively", new RegExp(`${LEAD}(?:livelier|more lively|faster|more upbeat|more energetic|with more energy|schneller(?:es|e)?|lebhafter(?:es|e)?|plus rythmée?|plus vive?|más animad[oa]|más movid[oa]|mais animad[oa]|mais agitad[oa])${TAIL}`, "iu")],
+  ["like", new RegExp(`${LEAD}(?:more (?:like|of) (?:this|that|it)|(?:similar|something similar)|like this|mehr (?:davon|so etwas|in der art)|ähnliches|(?:plus )?comme ça|dans le même genre|más (?:así|como est[oa])|parecido|mais (?:assim|disso)|parecid[oa])${TAIL}`, "iu")],
+];
+/** "calm", "lively" or "like": another kind of music than what plays now; or null. */
+export function moreWish(text) {
+  const t = String(text).trim();
+  return MORE.find(([, re]) => re.test(t))?.[0] ?? null;
+}
+
 /** "stop", "resume" or "next" when the words are about what is playing, else null. */
 export function haltWish(text) {
   const w = HALT.exec(String(text).trim())?.[1].toLowerCase();

@@ -81,7 +81,7 @@ import { confidentMood, LEVEL_STEP, matchMoods } from "../shared/moods.mjs";
 import { cleanAttachments } from "./model/attachments.mjs";
 import { honestReply } from "./model/honest.mjs";
 import { Memory, memoryWish, quoted } from "./memory.mjs";
-import { asksPlaying } from "../shared/play.mjs";
+import { asksPlaying, moreWish } from "../shared/play.mjs";
 import { announce } from "./mpris.mjs";
 import { Trying, tryWish } from "./trying.mjs";
 import { musicPlaces } from "./musicplaces.mjs";
@@ -771,6 +771,18 @@ async function serve() {
       await remember(chat, text, line, [], { id });
       return { text: line, done: Boolean(r.id || r.said), changed: [], undo: false, tried: false, rest: "" };
     }
+    // "Something calmer", while music plays; right after a change of the look it is about that.
+    const more = radio.status().playing && !lastly?.look ? moreWish(text) : null;
+    if (more && !over()) {
+      await takes.drop(take);
+      const act = await takes.record.do({ by: how === "spoken" ? "spoken" : "typed", take, parts: [{ hand: "music", do: { more } }] });
+      const line = takes.done(act).join(" ");
+      const did = act.parts[0].state === "done";
+      lastly = { chat, did };
+      heard.since.push({ role: "user", content: text }, { role: "assistant", content: line });
+      await remember(chat, text, line, [], { id });
+      return { text: line, done: did, changed: [], undo: did, tried: false, rest: "" };
+    }
     if (asksPlaying(text) && radio.status().playing) {
       await takes.drop(take);
       heard.since.push({ role: "user", content: text }, { role: "assistant", content: radio.line });
@@ -797,7 +809,7 @@ async function serve() {
     if (r.text) {
       log(`done in ${Date.now() - t0} ms${r.rest ? ", the rest is for a model" : ""}`);
       heard.since.push({ role: "user", content: text }, { role: "assistant", content: r.text });
-      lastly = { chat, did: r.undo };
+      lastly = { chat, did: r.undo, look: r.changed.length > 0 };
       await remember(chat, text, r.text, [], { id });
     }
     return r;

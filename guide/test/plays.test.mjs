@@ -10,8 +10,9 @@ import { PassThrough } from "node:stream";
 import { artistNamed } from "../server/artists.mjs";
 import { musicPlaces, placeSaid, PLACES } from "../server/musicplaces.mjs";
 import { matching, ownMusic, readPath } from "../server/ownmusic.mjs";
+import { radioHand } from "../server/programs.mjs";
 import { Radio } from "../server/radio.mjs";
-import { playWish } from "../shared/play.mjs";
+import { moreWish, playWish } from "../shared/play.mjs";
 
 test("the artist is known, also misspelled, and a kind of music is no artist", async () => {
   for (const [said, name] of [["Aphex Twin", "Aphex Twin"], ["afex twin", "Aphex Twin"], ["radio head", "Radiohead"], ["billy eyelish", "Billie Eilish"], ["bjork", "Björk"], ["the beatles", "The Beatles"], ["beatles", "The Beatles"], ["metalica", "Metallica"], ["daft punk", "Daft Punk"], ["acdc", "AC/DC"], ["bowie", "David Bowie"], ["mosart", "Wolfgang Amadeus Mozart"]]) assert.equal((await artistNamed(said))?.name, name, said);
@@ -121,6 +122,38 @@ test("the sound program that quits at once is not playing", async () => {
   assert.match((await radio.play("somebody")).none, /could not be played/);
   assert.equal(radio.status().playing, false);
   assert.ok(seen[0].includes("--raw"), "what comes down the pipe has no header");
+});
+
+test("calmer, livelier, more like this: heard in five languages, and nothing else is", () => {
+  for (const s of ["something calmer", "Virgil, play something calmer please", "a bit calmer", "etwas ruhiger", "spiel etwas ruhigeres", "quelque chose de plus calme", "algo más tranquilo", "algo mais calmo"]) assert.equal(moreWish(s), "calm", s);
+  for (const s of ["something livelier", "more upbeat", "etwas schneller", "algo más animado", "mais animado"]) assert.equal(moreWish(s), "lively", s);
+  for (const s of ["more like this", "play more like this", "something similar", "mehr davon", "más así", "mais assim"]) assert.equal(moreWish(s), "like", s);
+  for (const s of ["quieter", "louder", "make the sky calmer", "a calmer World", "faster internet", "play jazz", "more", "tell me more like this story"]) assert.equal(moreWish(s), null, s);
+});
+
+test("calmer goes from what plays to something near it, says so, and can be taken back", async () => {
+  const { radio } = stand({ stations: { "hard rock": ["Loud One"], "soft rock": ["Soft One"], ambient: ["Drift"], techno: ["Machine"] } });
+  const hand = radioHand(radio);
+  await radio.play("hard rock");
+  const p = { do: { more: "calm" } };
+  p.was = await hand.see(p);
+  await hand.go(p);
+  assert.equal(p.said, "Something calmer, live radio with soft rock: Soft One.");
+  await hand.back(p);
+  assert.equal(radio.status().name, "Loud One");
+  await radio.play("techno");
+  await radio.more("calm");
+  assert.equal(radio.status().name, "Drift");
+  assert.match((await stand().radio.more("lively")).none, /no station/);
+});
+
+test("their own file of an artist: more like this is that kind of music", async () => {
+  const kinds = (await artistNamed("aphex twin")).kinds;
+  const { radio } = stand({ own: [{ name: "Second", by: "Aphex Twin", path: "/m/2.flac" }], stations: { techno: ["Machine"] } });
+  await radio.play("second");
+  assert.ok(kinds.includes("techno"));
+  await radio.more("like");
+  assert.equal(radio.line, "More like this, live radio with techno: Machine.");
 });
 
 test("the service is one the person has; YouTube only when asked for", async () => {
