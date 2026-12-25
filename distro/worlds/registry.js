@@ -184,7 +184,7 @@ export const REGISTRY = {
         }
       },
       "preview": "preview.jpg",
-      "hash": "d93e6bea4148670f550887da6d931ac75a314be5f05c615077d1c618ac815afa"
+      "hash": "4df99c43a777c882ce51ada9c24fa0ee8e259f5a327f9c80ab14a604984a1b3f"
     },
     {
       "id": "forking",

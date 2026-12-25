@@ -38,9 +38,28 @@ float stars(vec2 p, float px) {
     return s;
 }
 
+// ---- the nebula: a river of lit gas across the whole sky, with dark lanes in it. It is folded by a slow
+// noise that is itself carried round, so it curls and opens for as long as one looks. lit: how much gas is here.
+vec3 nebula(vec2 p, out float lit) {
+    float a = once(3.0), b = once(5.0);
+    vec2 q = rot(-0.42) * (p - vec2(0.0, 0.62));
+    vec2 k = q * vec2(1.5, 2.3);
+    vec2 f = vec2(fbm(k + 1.3 * vec2(cos(a), sin(a)), octaves(3)), fbm(k + vec2(5.2, 1.3) + 1.1 * vec2(sin(b), cos(b)), octaves(3))) - 0.5;
+    float gas = fbm(k * 1.5 + 2.6 * f + 0.5 * vec2(sin(a), cos(a)), octaves(6));
+    float lane = ridged(k * 1.15 + 1.9 * f.yx + 7.0, octaves(4));
+    float river = exp(-pow((q.y + 0.55 * f.x) / 0.30, 2.0));
+    lit = smoothstep(0.34, 0.78, gas + 0.20 * river) * (0.30 + 0.70 * river);
+    float core = lit * lit * smoothstep(0.55, 0.80, gas);
+    vec3 c = mix(vec3(0.010, 0.034, 0.125), vec3(0.090, 0.020, 0.120), smoothstep(-0.13, 0.15, f.x));   // indigo to violet
+    c = mix(c, vec3(0.008, 0.095, 0.110), smoothstep(0.02, 0.20, f.y) * 0.8);                             // teal, the halo's own
+    c = c * lit * 1.15 + vec3(0.34, 0.105, 0.115) * core;                                                  // rose where it is thickest
+    return c * (1.0 - 0.72 * smoothstep(0.42, 0.80, lane) * river);
+}
+
 // ---- the iron: distance to a line drawn with one pen. The rim is at radius 1. ------------------------
 // an Archimedean spiral of the given pitch, wound from the middle out to radius R
 float coil(vec2 p, float pitch, float R, float a0) {
+    if (abs(p.y) < 1e-5) p.y = 1e-5;           // atan loses its half turn on the axis itself: a dashed line
     float r = length(p), k = r / pitch - (atan(p.y, p.x) + a0) / TAU;
     float d = abs(fract(k) - 0.5) * pitch;
     return max(d, r - R);
@@ -132,9 +151,9 @@ vec4 world(vec2 uv) {
     // ---- the night, and the real sky seen through it
     float high = smoothstep(0.28, 0.95, uv.y);
     vec3 night = mix(vec3(0.0040, 0.0064, 0.0225), vec3(0.0008, 0.0017, 0.0078), high);
-    float mist = fbm(p * 2.3 + 1.5 * vec2(cos(once(1.0)), sin(once(1.0))), octaves(4));
-    night += vec3(0.0035, 0.0065, 0.021) * smoothstep(0.45, 0.8, mist) + vec3(0.010, 0.002, 0.009) * smoothstep(0.55, 0.85, 1.0 - mist) * (1.0 - high);
-    vec3 col = night + vec3(0.92, 0.94, 1.0) * stars(p, px) * 0.95 * (1.0 - 0.75 * uFog);
+    float cloudy = 0.0;
+    if (p.y > 0.26) night += nebula(p, cloudy) * smoothstep(0.26, 0.50, p.y) * (1.0 - 0.75 * uFog);
+    vec3 col = night + vec3(0.92, 0.94, 1.0) * stars(p, px) * (0.80 + 0.55 * cloudy) * (1.0 - 0.75 * uFog);
     vec3 real = skyAt(uv);
     vec3 lit = max(real - mix(uSkyHorizon, uSkyZenith, high) * 1.2, 0.0);
     col += lit * smoothstep(0.004, 0.10, luma(lit)) * uNight * 0.9;       // the real stars and the Moon
