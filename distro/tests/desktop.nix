@@ -403,8 +403,8 @@
               "ln -s $(readlink -f /run/current-system/sw/bin/bash) /home/alice/box/bin/claude",
               "printf 'ls -A ~/box\\ncat ~/box/private/key 2>/dev/null\\ntest -S /run/user/1000/bus || echo no-desktop\\necho made > made.txt\\n' > /home/alice/box/shop/look.sh",
           )
-          seen = machine.succeed("${asAlice "cd ~/box/shop && PATH=$HOME/box/bin:$PATH tlonix code --box claude -- ./look.sh 2>/dev/null"}")
-          assert seen.split() == ["shop", "no-desktop"], seen
+          boxed = machine.succeed("${asAlice "cd ~/box/shop && PATH=$HOME/box/bin:$PATH tlonix code --box claude -- ./look.sh 2>/dev/null"}")
+          assert boxed.split() == ["shop", "no-desktop"], boxed
           machine.succeed("grep -qx made /home/alice/box/shop/made.txt && rm -r /home/alice/box")
 
       with subtest("the sky is the wallpaper, and it is drawing"):

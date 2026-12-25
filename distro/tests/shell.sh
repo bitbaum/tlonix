@@ -69,7 +69,7 @@ fi
 
 # A command that is not here: where to get it, and the usual exit code.
 # (cmake and not make: the room this is built in has make.)
-has "a missing command names its package" 'nix shell nixpkgs#cmake' 'cmake; true'
+has "a missing command names its package" 'tlonix try cmake' 'cmake; true'
 has "and how to keep it" 'tlonix virgil install cmake' 'cmake; true'
 has "and ends as it always did" 'code=127' 'cmake; echo code=$?'
 lacks "a closed program is not offered for once" 'nix shell' 'claude; true'
