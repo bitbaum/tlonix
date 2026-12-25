@@ -10,6 +10,7 @@
   lib,
   stdenv,
   buildNpmPackage,
+  importNpmLock,
   nodejs,
   makeWrapper,
   python3,
@@ -178,7 +179,10 @@ buildNpmPackage {
   version = "0.1.0";
   inherit src nodejs;
 
-  npmDepsHash = "sha256-pGsOADstLQ2fPiRTTNWrQC5IPojCNvAtI0Tr8IO6mJs=";
+  # Checked against the sums in package-lock.json itself. One sum over all of
+  # them, kept here by hand, was wrong after every update that a machine made.
+  npmDeps = importNpmLock { npmRoot = ./..; };
+  npmConfigHook = importNpmLock.npmConfigHook;
 
   nativeBuildInputs = [ makeWrapper ];
 
@@ -203,6 +207,9 @@ buildNpmPackage {
   npmPruneFlags = [ "--omit=optional" ];
 
   postInstall = ''
+    # Both name every package's archive in the store, and would keep them alive.
+    cp ${src}/package.json $out/lib/node_modules/tlonix-guide/package.json
+    rm -f $out/lib/node_modules/tlonix-guide/node_modules/.package-lock.json
     makeWrapper ${lib.getExe nodejs} $out/bin/tlonix-guide \
       --add-flags $out/lib/node_modules/tlonix-guide/server/main.mjs \
       --set-default TLONIX_GUIDE_SHELL ${lib.getExe shell} \
@@ -224,6 +231,9 @@ buildNpmPackage {
     runHook preInstallCheck
     XDG_RUNTIME_DIR=$TMPDIR HOME=$TMPDIR $out/bin/tlonix-guide toggle 2>&1 | tee said || true
     grep -q "The guide is not running" said
+    if grep -rlE '${builtins.storeDir}/[a-z0-9]{32}-[^/ ]*[.]tgz' $out; then
+      echo "the archives of the packages would stay on the computer"; exit 1
+    fi
     runHook postInstallCheck
   '';
 
