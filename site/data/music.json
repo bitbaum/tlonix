@@ -5029,6 +5029,43 @@
     "Licence: Public domain (performance and recording: work of the United States Army Band, a US government work; composition: traditional)",
     "From \"The United States Army Strings\", 2007"
    ]
+  },
+  {
+   "id": "tlonix-the-cyclical-night",
+   "title": "The cyclical night",
+   "work": "Music for the World \"The cyclical night\", 2026",
+   "composer": "Tlonix",
+   "licence": {
+    "id": "CC BY 4.0",
+    "url": "https://creativecommons.org/licenses/by/4.0/"
+   },
+   "source": "https://github.com/bitbaum/tlonix/blob/main/scripts/art/cyclical-night.py",
+   "checked": "2026-12-25",
+   "seconds": 187,
+   "mood": "Night",
+   "vibes": [
+    "Dreamlike",
+    "Psychedelic"
+   ],
+   "genres": [
+    "Ambient",
+    "Electronic"
+   ],
+   "region": "Europe",
+   "era": "Contemporary",
+   "instruments": [
+    "synthesizer"
+   ],
+   "vocals": false,
+   "loudness": {
+    "lufs": -20,
+    "truePeak": -8.5
+   },
+   "notes": [
+    "Original: written and synthesised for this site by scripts/art/cyclical-night.py; no samples, no other recording",
+    "Licence: CC BY 4.0",
+    "No fades: it is a loop, and its end runs into its beginning"
+   ]
   }
  ]
 }

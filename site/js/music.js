@@ -13,7 +13,7 @@ const MUSIC_WORD = { Night: t("Night"), Rain: t("Rain"), Morning: t("Morning"), 
   Medieval: t("Medieval"), Renaissance: t("Renaissance"), Baroque: t("Baroque"), Romantic: t("Romantic"), Modern: t("Modern"), Contemporary: t("Contemporary"), Traditional: t("Traditional"),
   piano: t("piano"), synthesizer: t("synthesizer"), orchestra: t("orchestra"), choir: t("choir"), "string orchestra": t("string orchestra"), "string quartet": t("string quartet"), cello: t("cello"), voice: t("voice"), harp: t("harp"), organ: t("organ"), harpsichord: t("harpsichord"), celesta: t("celesta"), "wind band": t("wind band"), guqin: t("guqin"), erhu: t("erhu"), duduk: t("duduk"), viola: t("viola"), "bamboo flute": t("bamboo flute"), violin: t("violin"), sarod: t("sarod"), sitar: t("sitar"), veena: t("veena"), gamelan: t("gamelan"), "bamboo xylophone": t("bamboo xylophone"), setar: t("setar"), "low whistle": t("low whistle"), qin: t("qin"), shakuhachi: t("shakuhachi"), koto: t("koto"), kora: t("kora") };
 // what each World asks of the music (after the "music" words in its manifest, worlds/<id>/manifest.json):
-// the moods it favours and the genres it favours
+// the moods it favours and the genres it favours; own: the piece written for it, which the first press of play there starts (press())
 const WORLD_MUSIC = {
   lake: { name: t("the Lake of stars"), moods: ["Night", "Deep"], genres: ["Piano", "Ambient"] },
   neurons: { name: t("the Neuron forest"), moods: ["Night"], genres: ["Electronic", "Ambient"] },
@@ -26,6 +26,7 @@ const WORLD_MUSIC = {
   foundry: { name: t("the steam works"), moods: ["Night", "Deep"], genres: ["Ambient", "Electronic"] },
   brutalist: { name: t("Rain quarter"), moods: ["Rain", "Night"], genres: ["Ambient", "Electronic"] },
   village: { name: t("Hearth lane"), moods: ["Morning", "Night"], genres: ["Piano", "Classical"] },
+  cyclical: { name: t("the cyclical night"), moods: ["Night", "Deep"], genres: ["Ambient", "Electronic"], own: "tlonix-the-cyclical-night" },
 };
 
 // One player for the whole visit. Soft navigation keeps this script and its <audio> alive from page to page;
@@ -60,7 +61,7 @@ const WORLD_MUSIC = {
     if (c.season === "winter") { mood("Deep", 1.3); mood("Night", 1.2); }
     if (c.season === "autumn") mood("Rain", 1.3);
     if (c.season === "spring" || c.season === "summer") mood("Morning", 1.25);
-    if (c.world) { if (c.world.moods.includes(tk.mood)) w *= 2; if (tk.genres?.some((g) => c.world.genres.includes(g))) w *= 2.5; }
+    if (c.world) { if (c.world.moods.includes(tk.mood)) w *= 2; if (tk.genres?.some((g) => c.world.genres.includes(g))) w *= 2.5; if (c.world.own === tk.id) w *= 60; }
     return w;
   }
   // the quiet reason, in a few words, naming only what tilted the odds toward this piece
@@ -135,7 +136,8 @@ const WORLD_MUSIC = {
   }
   function paint() {
     if (!P) return;
-    const tk = P.track(), on = P.playing(), q = P.queue(), sel = P.selection(), why = q.why, manual = q.manual;
+    const tk = P.track(), on = P.playing(), q = P.queue(), sel = P.selection(), given = P.list().length === 1 && tk.id === ownPiece();
+    const why = given ? reason(tk, context()) : q.why, manual = q.manual && !given;
     $$("[data-player]").forEach((p) => {
       p.hidden = false;
       const play = $(".pl-play", p), name = $(".pl-name", p), cr = $(".pl-credit", p);
@@ -180,13 +182,27 @@ const WORLD_MUSIC = {
     if ("mediaSession" in navigator) navigator.mediaSession.metadata = new MediaMetadata({ title: tk.title, artist: tk.composer, album: tk.performer || "" });
   }
 
+  // Play or pause. In a World with a piece of its own, the first press starts that piece, whatever was paused before;
+  // after it the draw goes on as ever. Music already playing is left alone, and so is a listener who sent the piece
+  // away, narrowed it out, or has already pressed play in this World.
+  let met = false;
+  document.addEventListener("tlonix:world", () => { met = !!P?.playing(); });
+  const ownPiece = () => WORLD_MUSIC[document.documentElement.dataset.world]?.own;
+  function press() {
+    const own = ownPiece();
+    if (own && !met && !P.playing() && !P.queue().hidden.includes(own) && P.pool().some((tk) => tk.id === own)) {
+      if (P.track().id === own) P.play(); else P.setList([own]);
+    } else P.toggle();
+    met = true;
+  }
+
   // every player on every page, now and after soft navigation, through one listener
   document.addEventListener("click", (e) => {
     const b = e.target.closest?.("button");
     if (!b || !P) return;
-    if (b.matches("[data-player] .pl-play, .mp-play, .ml-play")) P.toggle();
+    if (b.matches("[data-player] .pl-play, .mp-play, .ml-play")) press();
     else if (b.matches("[data-player] .pl-next, .mp-next")) P.next();
-    else if (b.matches("[data-track]")) { if (P.queue().hidden.includes(b.dataset.track)) P.unhide(b.dataset.track); P.pick(b.dataset.track); }
+    else if (b.matches("[data-track]")) { met = true; if (P.queue().hidden.includes(b.dataset.track)) P.unhide(b.dataset.track); P.pick(b.dataset.track); }
     else if (b.matches("[data-f]")) P.setSelection(sk.toggle(P.selection(), b.dataset.f, b.dataset.v));
     else if (b.matches(".ml-surprise")) { P.setSelection({}); P.surprise(); }
     else if (b.matches(".ml-hide")) P.hide();
@@ -223,7 +239,7 @@ const WORLD_MUSIC = {
   // M plays or pauses, N skips, wherever the reader is, unless they are typing
   document.addEventListener("keydown", (e) => {
     if (!P || e.metaKey || e.ctrlKey || e.altKey || e.target.closest?.("input, textarea, select, [contenteditable]")) return;
-    if (e.key === "m" || e.key === "M") { e.preventDefault(); P.toggle(); }
+    if (e.key === "m" || e.key === "M") { e.preventDefault(); press(); }
     else if ((e.key === "n" || e.key === "N") && P.started()) { e.preventDefault(); P.next(); }
   });
 
