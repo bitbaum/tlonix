@@ -6389,5 +6389,6 @@
  "61c8000b21": "<0>Música por su nombre</0><1>Di «Pon Aphex Twin para mí». Si la música está en tu carpeta, suena. Si tienes un servicio de música entre tus apps, se abre en el artista y allí pulsas reproducir. Si no tienes ninguna de las dos cosas, pone radio en directo con música del mismo tipo y te dice que no es Aphex Twin. Un nombre mal escrito no es problema.</1>",
  "e72924b877": "<0>Algo más tranquilo</0><1>Mientras suena música, di «algo más tranquilo», «algo más animado» o «más así». Parte de lo que está sonando y dice qué ha elegido. Undo trae de vuelta lo que sonaba antes.</1>",
  "46819e284e": "<0>Probar un programa antes</0><1>Di «Quiero probar Blender». Se abre sin instalarse. Al cerrarlo desaparece; los archivos que guardaste se quedan. Después te pregunta si quieres quedártelo. Antes de una descarga grande, o de un programa de código cerrado, pregunta primero.</1>",
- "e16cb6dc91": "<0>Preguntar a otra IA</0><1>Debajo de una respuesta, pulsa «Ask another AI» y elige una. Responde a la misma pregunta; la primera respuesta se queda al lado. La IA que usas normalmente no cambia.</1>"
+ "e16cb6dc91": "<0>Preguntar a otra IA</0><1>Debajo de una respuesta, pulsa «Ask another AI» y elige una. Responde a la misma pregunta; la primera respuesta se queda al lado. La IA que usas normalmente no cambia.</1>",
+ "b54b96b9db": "<0>Dejar un chat arriba</0><1>En la lista de chats, pulsa «…» junto a un chat y luego «Pin». Se queda arriba, por antiguo que sea. «Unpin» lo suelta.</1>"
 }

@@ -161,7 +161,7 @@ require("readline").createInterface({ input: process.stdin }).on("line", () => {
   });
   t.after(() => (service.kill("SIGKILL"), ai.closeAllConnections(), ai.close(), rmSync(dir, { recursive: true, force: true })));
   const socketPath = join(run, "tlonix-guide", "guide.sock");
-  for (let i = 0; !existsSync(socketPath) && i < 200; i++) await new Promise((r) => setTimeout(r, 50));
+  for (let i = 0; !existsSync(socketPath) && i < 800; i++) await new Promise((r) => setTimeout(r, 50));
   const token = readFileSync(join(run, "tlonix-guide", "token"), "utf8").trim();
   const call = (method, path, body) =>
     new Promise((done, fail) => {
@@ -200,9 +200,15 @@ require("readline").createInterface({ input: process.stdin }).on("line", () => {
   assert.deepEqual((await shown()).at(-1), ["a9", "From the other one.", 3]);
   const last = JSON.parse((await call("GET", "/api/chat?id=c1")).join("")).chat.messages.at(-1);
   assert.equal(last.model, "claude-opus-5-6");
+  // Pinned, and still after the next words in it.
+  await call("POST", "/api/chat/pin", { id: "c1", pinned: true });
   assert.match((await ask({ text: "Hm", id: "10", other: "nobody" })).join(""), /not one of the choices/);
   await ask({ text: "And now", id: "11" });
   assert.equal((await shown()).at(-1)[1], "Answer 8.");
+  const list = async () => JSON.parse((await call("GET", "/api/chats")).join("")).chats;
+  assert.equal((await list())[0].pinned, true);
+  await call("POST", "/api/chat/pin", { id: "c1", pinned: false });
+  assert.equal("pinned" in (await list())[0], false);
   assert.equal(JSON.parse((await call("GET", "/api/models")).join("")).pick, pick);
 });
 

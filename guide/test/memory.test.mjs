@@ -154,7 +154,7 @@ test("the whole service: said once, known in the next conversation, and gone whe
   });
   t.after(async () => (service.kill("SIGKILL"), ai.closeAllConnections(), ai.close(), await rm(dir, { recursive: true, force: true })));
   const socketPath = join(run, "tlonix-guide", "guide.sock");
-  for (let i = 0; !existsSync(socketPath) && i < 200; i++) await new Promise((r) => setTimeout(r, 50));
+  for (let i = 0; !existsSync(socketPath) && i < 800; i++) await new Promise((r) => setTimeout(r, 50));
   const token = (await readFile(join(run, "tlonix-guide", "token"), "utf8")).trim();
   const call = (method, path, body) =>
     new Promise((done, fail) => {

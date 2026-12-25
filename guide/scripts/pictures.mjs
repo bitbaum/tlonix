@@ -154,6 +154,12 @@ const routes = {
   "GET /api/chats/holding": (req, res, u) => ({ ids: /tabs/.test(u.searchParams.get("words")) ? [CHATS[1].id] : [] }),
   // The real store, in a folder of its own: versions are what it says they are.
   "GET /api/chat": async (req, res, u) => ({ chat: await kept.view(u.searchParams.get("id")) }),
+  "POST /api/chat/pin": async (req) => {
+    const { id, pinned } = await readJson(req);
+    const c = CHATS.find((x) => x.id === id);
+    if (c) c.pinned = pinned;
+    return { ok: true };
+  },
   "POST /api/chat/version": async (req) => {
     const { id, message } = await readJson(req);
     await kept.open(id, message);
@@ -501,7 +507,8 @@ const STATES = [
   },
   // As people know it from ChatGPT.
   { name: "40a-code-and-formulas", app: { width: 1100, height: 980 }, do: [type("how long does a pendulum take?"), enter], wait: 1500, sees: ".ck-tok-keyword", has: "Copy code" },
-  { name: "40h-another-ai", app: true, do: [type("why is it slow?"), enter, pause(1500), clickNamed("Ask another AI")], wait: 600, sees: ".g-another", has: "Claude Opus", hasNot: "Claude Haiku" },
+  { name: "40h-another-ai", app: true, do: [type("why is it slow?"), enter, pause(1500), clickNamed("Ask another AI")], wait: 600, sees: ".ck-another-choice", has: "Claude Opus", hasNot: "Claude Haiku" },
+  { name: "40i-pinned", app: true, do: [click(".ck-history-group:last-child .ck-history-more"), pause(300), clickNamed("Pin"), pause(500), click(".ck-history-more")], wait: 500, sees: ".ck-history-three", has: "Pinned" },
   { name: "40b-other-words", app: true, do: [type("how long does a pendulum take?"), enter, pause(1500), click('[aria-label="Edit"]')], wait: 600, sees: ".ck-edit textarea" },
   {
     name: "40c-versions",
@@ -545,6 +552,7 @@ try {
   for (const st of STATES.filter((s, i) => (process.argv[3] ? s.name.startsWith(process.argv[3]) : i % PARTS === PART - 1))) {
     scenario = { welcome: false, offers: [], card: { items: [], sentence: "" }, proposals: [], model: "claude-cli", ...(st.set || {}) };
     previews = [];
+    for (const x of CHATS) delete x.pinned;
     const app = st.app ? { width: 1100, height: 740, ...(typeof st.app === "object" ? st.app : {}) } : null;
     await c.send("Emulation.setDeviceMetricsOverride", { width: app ? app.width : WIDTH, height: app ? app.height : 900, deviceScaleFactor: 2, mobile: false });
     await c.send("Page.navigate", { url: "about:blank" });

@@ -6389,5 +6389,6 @@
  "61c8000b21": "<0>Música pelo nome</0><1>Diga “Toca Aphex Twin para mim”. Se a música está na sua pasta, ela toca. Se você tem um serviço de música entre os seus apps, ele abre no artista e lá você aperta o play. Se não tem nenhum dos dois, ele põe uma rádio ao vivo com o mesmo tipo de música e avisa que não é Aphex Twin. Um nome escrito errado não é problema.</1>",
  "e72924b877": "<0>Algo mais calmo</0><1>Enquanto a música toca, diga “algo mais calmo”, “algo mais animado” ou “mais assim”. Ele parte do que está tocando e diz o que escolheu. Undo traz de volta o que tocava antes.</1>",
  "46819e284e": "<0>Testar um programa antes</0><1>Diga “Quero testar Blender”. Ele abre sem ser instalado. Feche, e ele some; os arquivos que você salvou ficam. Depois ele pergunta se você quer ficar com ele. Antes de um download grande, ou de um programa de código fechado, ele pergunta primeiro.</1>",
- "e16cb6dc91": "<0>Perguntar a outra IA</0><1>Embaixo de uma resposta, aperte “Ask another AI” e escolha uma. Ela responde à mesma pergunta; a primeira resposta fica ao lado. A IA que você usa normalmente não muda.</1>"
+ "e16cb6dc91": "<0>Perguntar a outra IA</0><1>Embaixo de uma resposta, aperte “Ask another AI” e escolha uma. Ela responde à mesma pergunta; a primeira resposta fica ao lado. A IA que você usa normalmente não muda.</1>",
+ "b54b96b9db": "<0>Manter uma conversa no topo</0><1>Na lista de conversas, aperte “…” ao lado de uma delas e depois “Pin”. Ela fica no topo, por mais antiga que seja. “Unpin” a solta.</1>"
 }

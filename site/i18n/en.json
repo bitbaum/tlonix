@@ -6389,5 +6389,6 @@
  "61c8000b21": "<0>Music by name</0><1>Say “Play Aphex Twin for me”. If the music is in your folder, it plays. If you have a music service among your apps, it opens at the artist and you press play there. If you have neither, he plays live radio with the same kind of music and tells you that it is not Aphex Twin. A misspelled name is no problem.</1>",
  "e72924b877": "<0>Something calmer</0><1>While music plays, say “something calmer”, “something livelier” or “more like this”. He goes on from what is playing and says what he chose. Undo brings back what was on before.</1>",
  "46819e284e": "<0>Try a program first</0><1>Say “Let me try Blender”. It opens without being installed. Close it, and it is gone; the files you saved stay. Then he asks if you want to keep it. Before a large download, or a program whose maker keeps its code closed, he asks first.</1>",
- "e16cb6dc91": "<0>Ask another AI</0><1>Under an answer, press “Ask another AI” and choose one. It answers the same question; the first answer stays beside it. The AI you normally use does not change.</1>"
+ "e16cb6dc91": "<0>Ask another AI</0><1>Under an answer, press “Ask another AI” and choose one. It answers the same question; the first answer stays beside it. The AI you normally use does not change.</1>",
+ "b54b96b9db": "<0>Keep a chat at the top</0><1>In the list of chats, press “…” beside a chat, then “Pin”. It stays at the top, however old it is. “Unpin” lets it go.</1>"
 }

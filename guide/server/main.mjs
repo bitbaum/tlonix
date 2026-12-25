@@ -1268,6 +1268,11 @@ async function serve() {
       await chats.name(id, title);
       return { ok: true };
     },
+    "POST /api/chat/pin": async (req) => {
+      const { id, pinned } = await readJson(req);
+      await chats.pin(id, pinned);
+      return { ok: true };
+    },
     "POST /api/chat/remove": async (req) => {
       const { id } = await readJson(req);
       if (turnBusy && id === heard.chat) dropped.add(id); // what is being answered in it goes with it
