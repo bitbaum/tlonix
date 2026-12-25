@@ -183,6 +183,9 @@ buildNpmPackage {
   # them, kept here by hand, was wrong after every update that a machine made.
   npmDeps = importNpmLock { npmRoot = ./..; };
   npmConfigHook = importNpmLock.npmConfigHook;
+  # Only two packages bring a script: esbuild, which works without it, and
+  # usocket, which is taken out again below and does not compile this way.
+  npmRebuildFlags = [ "--ignore-scripts" ];
 
   nativeBuildInputs = [ makeWrapper ];
 
@@ -207,8 +210,7 @@ buildNpmPackage {
   npmPruneFlags = [ "--omit=optional" ];
 
   postInstall = ''
-    # Both name every package's archive in the store, and would keep them alive.
-    cp ${src}/package.json $out/lib/node_modules/tlonix-guide/package.json
+    # It names every package's archive in the store, and would keep them alive.
     rm -f $out/lib/node_modules/tlonix-guide/node_modules/.package-lock.json
     makeWrapper ${lib.getExe nodejs} $out/bin/tlonix-guide \
       --add-flags $out/lib/node_modules/tlonix-guide/server/main.mjs \
