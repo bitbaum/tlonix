@@ -3,7 +3,7 @@
 // It shows a page in your browser, served by itself on this computer only,
 // and does three things there when you press the button: sees whether this
 // computer can run another inside it, downloads the image the website offers
-// (4.6 GB, checked), and starts it. Nothing is installed by it but QEMU, on
+// (4.8 GB, checked), and starts it. Nothing is installed by it but QEMU, on
 // Windows, by Windows' own winget and after your yes.
 package main
 

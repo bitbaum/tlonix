@@ -15,9 +15,9 @@ import (
 // The image the website offers for download: the same file, the same sum.
 // (image_test.go holds the address to the one on site/install.html.)
 var released = image{
-	URL:  "https://pub-8a40384eee3f4cf596e08b8fb93d57c9.r2.dev/v0.2.0-preview/tlonix-0.2.0-preview-x86_64.iso",
-	SHA:  "4f5dccb703679aac8aecc48db5b340b440cfe4bc057ff4c4ffe34ea54d9144fe",
-	Size: 4592609280,
+	URL:  "https://pub-8a40384eee3f4cf596e08b8fb93d57c9.r2.dev/v0.3.0-preview/tlonix-0.3.0-preview-x86_64.iso",
+	SHA:  "2c75ccb2263f624a9308b6c62fdbe3d1fdfd8714263feaad807255ca67492627",
+	Size: 4840722432,
 }
 
 type image struct {

@@ -54,9 +54,9 @@ installing.
 
 ### 1. Download
 
-The image is one file of about 4.3 GiB (4.6 GB):
-[tlonix-0.2.0-preview-x86_64.iso](https://pub-8a40384eee3f4cf596e08b8fb93d57c9.r2.dev/v0.2.0-preview/tlonix-0.2.0-preview-x86_64.iso), with its checksum
-[tlonix-0.2.0-preview-x86_64.iso.sha256](https://pub-8a40384eee3f4cf596e08b8fb93d57c9.r2.dev/v0.2.0-preview/tlonix-0.2.0-preview-x86_64.iso.sha256). Download both into
+The image is one file of about 4.5 GiB (4.8 GB):
+[tlonix-0.3.0-preview-x86_64.iso](https://pub-8a40384eee3f4cf596e08b8fb93d57c9.r2.dev/v0.3.0-preview/tlonix-0.3.0-preview-x86_64.iso), with its checksum
+[tlonix-0.3.0-preview-x86_64.iso.sha256](https://pub-8a40384eee3f4cf596e08b8fb93d57c9.r2.dev/v0.3.0-preview/tlonix-0.3.0-preview-x86_64.iso.sha256). Download both into
 one folder.
 
 ### 2. Check it
@@ -64,23 +64,23 @@ one folder.
 In a terminal, in that folder:
 
 ```sh
-sha256sum -c tlonix-0.2.0-preview-x86_64.iso.sha256
+sha256sum -c tlonix-0.3.0-preview-x86_64.iso.sha256
 ```
 
-It says `tlonix-0.2.0-preview-x86_64.iso: OK`: the image is, byte for byte,
+It says `tlonix-0.3.0-preview-x86_64.iso: OK`: the image is, byte for byte,
 the one that was built. If it says `FAILED`, download the image again.
 (On a Mac: `shasum -a 256 -c …`. On Windows, `Get-FileHash` prints the hash
 to compare with the one in the `.sha256` file.)
 
-The same image is also attached to the release named `v0.2.0-preview` on
+The same image is also attached to the release named `v0.3.0-preview` on
 [the releases page](https://github.com/bitbaum/tlonix/releases). GitHub takes
 no file of 2 GiB or more, so there it comes in parts: download every file of
 the release into one empty folder, then
 
 ```sh
-sha256sum -c tlonix-0.2.0-preview-x86_64.iso.parts.sha256
-cat tlonix-0.2.0-preview-x86_64.iso.part-* > tlonix-0.2.0-preview-x86_64.iso
-sha256sum -c tlonix-0.2.0-preview-x86_64.iso.sha256
+sha256sum -c tlonix-0.3.0-preview-x86_64.iso.parts.sha256
+cat tlonix-0.3.0-preview-x86_64.iso.part-* > tlonix-0.3.0-preview-x86_64.iso
+sha256sum -c tlonix-0.3.0-preview-x86_64.iso.sha256
 ```
 
 The checksum tells you the download is intact. It comes from the same place
@@ -99,7 +99,7 @@ The stick is the line that says `usb` and has the stick's size, for example
 replaced by that name:
 
 ```sh
-sudo dd if=tlonix-0.2.0-preview-x86_64.iso of=/dev/sdX bs=4M conv=fsync status=progress
+sudo dd if=tlonix-0.3.0-preview-x86_64.iso of=/dev/sdX bs=4M conv=fsync status=progress
 ```
 
 On Windows or macOS, any program that writes an image to a USB stick as it
@@ -226,7 +226,7 @@ With [Nix](https://nixos.org/download/) and a copy of
 nix build .#iso
 ```
 
-The image is then `result/iso/tlonix-0.2.0-preview-x86_64.iso`. Building it
+The image is then `result/iso/tlonix-0.3.0-preview-x86_64.iso`. Building it
 downloads the whole desktop, about 11 GiB, and took 18 GiB of disk and about
 twenty minutes on the machine GitHub lends us to build it.
 

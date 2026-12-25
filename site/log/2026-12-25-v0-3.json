@@ -1,0 +1,47 @@
+{
+  "id": "v0-3",
+  "at": "2026-12-25T10:00:00Z",
+  "works": true,
+  "words": {
+    "en": {
+      "title": "Version 0.3, a preview: a new image to start from a USB stick",
+      "body": [
+        "<p>The image is new. It has what was made since 20 December: our own desktop, login and lock screen, windows by keyboard, a Virgil who does things instead of explaining them, backups, and a terminal that is ready for building. One download, 4.8 GB.</p>",
+        "<p>If <span data-os></span> is on your computer already, you do not need it: updates bring the same.</p>",
+        "<p>It is still a preview, and the image has been tested in virtual machines only. It needs a computer that starts with UEFI, with Secure Boot off: <a href=\"install.html\">Install</a>.</p>"
+      ]
+    },
+    "de": {
+      "title": "Version 0.3, eine Vorschau: ein neues Image für den USB-Stick",
+      "body": [
+        "<p>Das Image ist neu. Darin ist, was seit dem 20. Dezember entstanden ist: unser eigener Desktop, Anmelde- und Sperrbildschirm, Fenster per Tastatur, ein Virgil, der Dinge tut, statt sie zu erklären, Backups und ein Terminal, das zum Bauen bereit ist. Ein Download, 4,8 GB.</p>",
+        "<p>Wenn <span data-os></span> schon auf deinem Computer ist, brauchst du es nicht: Updates bringen dasselbe.</p>",
+        "<p>Es ist weiterhin eine Vorschau, und das Image wurde nur in virtuellen Maschinen getestet. Es braucht einen Computer, der mit UEFI startet, mit ausgeschaltetem Secure Boot: <a href=\"de/install.html\">Installieren</a>.</p>"
+      ]
+    },
+    "es": {
+      "title": "Versión 0.3, preliminar: una imagen nueva para arrancar desde una memoria USB",
+      "body": [
+        "<p>La imagen es nueva. Trae lo hecho desde el 20 de diciembre: nuestro propio escritorio, pantalla de inicio de sesión y de bloqueo, ventanas con el teclado, un Virgil que hace las cosas en vez de explicarlas, copias de seguridad y una terminal lista para construir. Una sola descarga, 4,8 GB.</p>",
+        "<p>Si ya tienes <span data-os></span> en tu ordenador, no la necesitas: las actualizaciones traen lo mismo.</p>",
+        "<p>Sigue siendo una versión preliminar, y la imagen se ha probado solo en máquinas virtuales. Necesita un ordenador que arranque con UEFI, con Secure Boot desactivado: <a href=\"es/install.html\">Instalar</a>.</p>"
+      ]
+    },
+    "fr": {
+      "title": "Version 0.3, une préversion : une nouvelle image à démarrer depuis une clé USB",
+      "body": [
+        "<p>L’image est nouvelle. Elle contient ce qui a été fait depuis le 20 décembre : notre propre bureau, l’écran de connexion et de verrouillage, les fenêtres au clavier, un Virgil qui fait les choses au lieu de les expliquer, des sauvegardes et un terminal prêt pour construire. Un seul téléchargement, 4,8 Go.</p>",
+        "<p>Si <span data-os></span> est déjà sur votre ordinateur, vous n’en avez pas besoin : les mises à jour apportent la même chose.</p>",
+        "<p>C’est toujours une préversion, et l’image n’a été testée que dans des machines virtuelles. Il faut un ordinateur qui démarre en UEFI, avec Secure Boot désactivé : <a href=\"fr/install.html\">Installer</a>.</p>"
+      ]
+    },
+    "pt-BR": {
+      "title": "Versão 0.3, uma prévia: uma nova imagem para iniciar de um pendrive",
+      "body": [
+        "<p>A imagem é nova. Ela traz o que foi feito desde 20 de dezembro: nossa própria área de trabalho, tela de login e de bloqueio, janelas pelo teclado, um Virgil que faz as coisas em vez de explicá-las, backups e um terminal pronto para construir. Um único download, 4,8 GB.</p>",
+        "<p>Se o <span data-os></span> já está no seu computador, você não precisa dela: as atualizações trazem o mesmo.</p>",
+        "<p>Ainda é uma prévia, e a imagem foi testada apenas em máquinas virtuais. Precisa de um computador que inicie com UEFI, com o Secure Boot desativado: <a href=\"pt-BR/install.html\">Instalar</a>.</p>"
+      ]
+    }
+  }
+}

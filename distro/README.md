@@ -233,7 +233,7 @@ that has none of it, from the binary cache's own numbers
 ## The image
 
 `nix build .#iso` gives one file, `result/iso/tlonix-0.3.0-preview-x86_64.iso`,
-of about 4.4 GiB (the `image` job prints its size and checksum).
+of about 4.5 GiB (the `image` job prints its size and checksum).
 The page for somebody using it is [`docs/install.md`](../docs/install.md);
 this is how it is made.
 

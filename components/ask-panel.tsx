@@ -51,7 +51,7 @@ const ROUTE_CONTEXT: Record<string, { label: string; starters: readonly string[]
     label: "Technology",
     starters: [
       "How does Tlonix run on weak or old laptops?",
-      "What actually ships in Tlonix 0.2.0-preview?",
+      "What actually ships in Tlonix 0.3.0-preview?",
       "How does Tlonix compare with macOS and NixOS?",
       "What happens when an update breaks something?",
     ],
