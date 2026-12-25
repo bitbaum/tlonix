@@ -1,7 +1,7 @@
 Music on this site
 ==================
 
-138 recordings, each one hosted here under a licence that lets a site with paid
+139 recordings, each one hosted here under a licence that lets a site with paid
 services share it: public domain, CC0, CC BY or CC BY-SA, never NonCommercial or
 NoDerivatives. Each licence was read on the page named under Source on the date the
 catalogue records (data/music.json, field "checked"). The site plays them only when
@@ -1027,3 +1027,11 @@ arirang-army-strings.mp3
   https://creativecommons.org/publicdomain/mark/1.0/
   Source: https://commons.wikimedia.org/wiki/File:Arirang_(USAS).ogg
   From "The United States Army Strings", 2007
+
+tlonix-the-cyclical-night.mp3
+  Tlonix, The cyclical night (music for the World of the same name, 2026)
+  Original: written and synthesised for this site by scripts/art/cyclical-night.py;
+  no samples, no other recording. No fades: it is a loop, and its end runs into its beginning.
+  Licence: CC BY 4.0
+  https://creativecommons.org/licenses/by/4.0/
+  Source: https://github.com/bitbaum/tlonix/blob/main/scripts/art/cyclical-night.py

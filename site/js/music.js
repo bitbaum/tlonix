@@ -13,7 +13,7 @@ const MUSIC_WORD = { Night: t("Night"), Rain: t("Rain"), Morning: t("Morning"), 
   Medieval: t("Medieval"), Renaissance: t("Renaissance"), Baroque: t("Baroque"), Romantic: t("Romantic"), Modern: t("Modern"), Contemporary: t("Contemporary"), Traditional: t("Traditional"),
   piano: t("piano"), synthesizer: t("synthesizer"), orchestra: t("orchestra"), choir: t("choir"), "string orchestra": t("string orchestra"), "string quartet": t("string quartet"), cello: t("cello"), voice: t("voice"), harp: t("harp"), organ: t("organ"), harpsichord: t("harpsichord"), celesta: t("celesta"), "wind band": t("wind band"), guqin: t("guqin"), erhu: t("erhu"), duduk: t("duduk"), viola: t("viola"), "bamboo flute": t("bamboo flute"), violin: t("violin"), sarod: t("sarod"), sitar: t("sitar"), veena: t("veena"), gamelan: t("gamelan"), "bamboo xylophone": t("bamboo xylophone"), setar: t("setar"), "low whistle": t("low whistle"), qin: t("qin"), shakuhachi: t("shakuhachi"), koto: t("koto"), kora: t("kora") };
 // what each World asks of the music (after the "music" words in its manifest, worlds/<id>/manifest.json):
-// the moods it favours and the genres it favours
+// the moods it favours and the genres it favours; own: the piece written for it, which usually comes first there
 const WORLD_MUSIC = {
   lake: { name: t("the Lake of stars"), moods: ["Night", "Deep"], genres: ["Piano", "Ambient"] },
   neurons: { name: t("the Neuron forest"), moods: ["Night"], genres: ["Electronic", "Ambient"] },
@@ -26,6 +26,7 @@ const WORLD_MUSIC = {
   foundry: { name: t("the steam works"), moods: ["Night", "Deep"], genres: ["Ambient", "Electronic"] },
   brutalist: { name: t("Rain quarter"), moods: ["Rain", "Night"], genres: ["Ambient", "Electronic"] },
   village: { name: t("Hearth lane"), moods: ["Morning", "Night"], genres: ["Piano", "Classical"] },
+  cyclical: { name: t("the cyclical night"), moods: ["Night", "Deep"], genres: ["Ambient", "Electronic"], own: "tlonix-the-cyclical-night" },
 };
 
 // One player for the whole visit. Soft navigation keeps this script and its <audio> alive from page to page;
@@ -60,7 +61,7 @@ const WORLD_MUSIC = {
     if (c.season === "winter") { mood("Deep", 1.3); mood("Night", 1.2); }
     if (c.season === "autumn") mood("Rain", 1.3);
     if (c.season === "spring" || c.season === "summer") mood("Morning", 1.25);
-    if (c.world) { if (c.world.moods.includes(tk.mood)) w *= 2; if (tk.genres?.some((g) => c.world.genres.includes(g))) w *= 2.5; }
+    if (c.world) { if (c.world.moods.includes(tk.mood)) w *= 2; if (tk.genres?.some((g) => c.world.genres.includes(g))) w *= 2.5; if (c.world.own === tk.id) w *= 60; }
     return w;
   }
   // the quiet reason, in a few words, naming only what tilted the odds toward this piece
