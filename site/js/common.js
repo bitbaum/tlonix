@@ -453,7 +453,7 @@ let worldsIndex = null;
 const todaysWorld = () => (worldsIndex ||= import(new URL("worlds/index.js", document.baseURI).href)).then((m) => m.worldOfDay(siteMoment().date));
 
 // the Worlds' names as the Worlds page writes them (worlds/registry.json is the source), in the page's language
-const WORLD_NAMES = { babel: t("The Library of Babel"), brutalist: t("Rain quarter"), cathedral: t("Biomechanical cathedral"), forking: t("The garden of forking paths"),
+const WORLD_NAMES = { babel: t("The Library of Babel"), brutalist: t("Rain quarter"), cathedral: t("Biomechanical cathedral"), cyclical: t("The cyclical night"), forking: t("The garden of forking paths"),
   foundry: t("The steam works"), garden: t("Molecule garden"), lake: t("Lake of stars"), neurons: t("Neuron forest"), playa: "Uqbar", rotorelief: t("The wheel over the sea"), village: t("Hearth lane") };
 onPage(function todayWorld(signal) {
   const hero = $("#hero-world");

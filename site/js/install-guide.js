@@ -68,7 +68,7 @@
         <div class="inst-safe"><b>${esc(t("You already have NixOS."))}</b> ${esc(t("Skip the USB stick completely — add Tlonix to your existing machine in three commands, and roll back to your current system at any time."))}</div>
         <ol class="inst-steps">
           ${stepCard("1", t("Open a terminal and switch to Tlonix"),
-            `<p>${esc(t("These three lines write /etc/nixos/flake.nix around your existing configuration.nix and build the full Tlonix desktop (KDE Plasma 6, live sky, 11 Worlds, Kitty + Zellij, and Virgil):"))}</p>
+            `<p>${esc(t("These three lines write /etc/nixos/flake.nix around your existing configuration.nix and build the full Tlonix desktop (KDE Plasma 6, live sky, 12 Worlds, Kitty + Zellij, and Virgil):"))}</p>
             ${cmdBlock(NIX_CMD, true)}
             <p class="inst-sub">${esc(t("Log out and back in, or restart. Already manage your system with a flake? Jump to the module options below."))}</p>
             <div class="cta"><a class="${BTN_PRI}" href="#nixos">${esc(t("See flake inputs & options"))}</a><a class="${BTN_QUIET}" href="#undo">${esc(t("How rollback works"))}</a></div>`)}

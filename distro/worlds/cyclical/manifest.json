@@ -1,0 +1,18 @@
+{
+  "spec": 1,
+  "id": "cyclical",
+  "name": "The cyclical night",
+  "description": "Christmas night, come round again: a figure in bronze goggles whose lenses are full of stars, a wrought-iron sun of spirals turning on a gold disc above it, one pink candle, and a sea of orange cloud that takes the shadows.",
+  "prompt": "Christmas night as a painting that moves: a solemn figure in ornate bronze goggles, stars in both lenses, a wrought-iron spiral sun turning before a pale gold disc over its pointed headdress, a teal sphere drawn with the flower of life, one pink candle, and below them a slow sea of amber cloud under a drifting field of stars.",
+  "author": "Tlonix",
+  "licence": "MIT",
+  "tier": 1,
+  "calmFps": 12,
+  "music": ["warm", "strange", "nocturnal"],
+  "composition": {
+    "landscape": { "horizon": 0.34, "fov": 0.44, "safe": [[0.06, 0.12], [0.7, 0.12]] },
+    "portrait":  { "horizon": 0.36, "fov": 0.62, "safe": [[0.08, 0.07], [0.08, 0.74]] }
+  },
+  "preview": "preview.jpg",
+  "status": "registered"
+}
