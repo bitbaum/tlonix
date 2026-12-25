@@ -1,7 +1,7 @@
 // The stars, the constellations and the planets, where they are now: every
 // star an eye can see (the Yale Bright Star Catalogue to magnitude 6.5), the 88
 // figures of the IAU and the five planets, the website's own data and
-// arithmetic (heavens.js and planets.js, copied by distro/worlds/sync.sh).
+// arithmetic (heavens.js and planets.js, written by scripts/wallpaper-data.mjs).
 // Nothing here is scattered at random.
 //
 // One picture, drawn again when the sky has turned (once a minute).
