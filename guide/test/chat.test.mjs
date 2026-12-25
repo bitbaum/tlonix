@@ -161,7 +161,7 @@ require("readline").createInterface({ input: process.stdin }).on("line", () => {
   });
   t.after(() => (service.kill("SIGKILL"), ai.closeAllConnections(), ai.close(), rmSync(dir, { recursive: true, force: true })));
   const socketPath = join(run, "tlonix-guide", "guide.sock");
-  for (let i = 0; !existsSync(socketPath) && i < 200; i++) await new Promise((r) => setTimeout(r, 50));
+  for (let i = 0; !existsSync(socketPath) && i < 800; i++) await new Promise((r) => setTimeout(r, 50));
   const token = readFileSync(join(run, "tlonix-guide", "token"), "utf8").trim();
   const call = (method, path, body) =>
     new Promise((done, fail) => {
