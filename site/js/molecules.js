@@ -236,6 +236,7 @@ onPage((signal) => {
     io.observe(el);
     const mo = new MutationObserver(() => { colours(); paint(performance.now() / 1000); });
     mo.observe(document.documentElement, { attributes: true, attributeFilter: ["data-phase"] });
+    document.addEventListener("tlonix:redraw", () => paint(performance.now() / 1000), { signal }); // the canvas came back empty (theme.js)
     molOnScreen.add(shape.key);
     // its name, for a pointer that rests on it or a finger that taps it (host-level hit check works even when z-index sits behind .wrap)
     let tm;

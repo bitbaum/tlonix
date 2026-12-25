@@ -28,8 +28,9 @@ const TlonixWorlds = (() => {
         next = ALIAS[next] || next;
         if (next === id) return;
         id = next; const mine = ++turn;
+        // COLOR_BUFFER_BIT: nothing of the last World lingers. Only a context the engine made: asking for one here would make it, with the wrong attributes
+        handle?.gl?.clear(0x4000);
         handle?.destroy(); handle = null;
-        canvas.getContext("webgl2")?.clear(0x4000); // COLOR_BUFFER_BIT: nothing of the last World lingers
         engine.then(async (mod) => {
           E = mod;
           const h = await mod.mount(canvas, { world: next, tier, maxDpr: dprMax, driven: true, base });

@@ -55,6 +55,7 @@ onPage(function spirals(signal) {
       img.data[k] = fg[0]; img.data[k + 1] = fg[1]; img.data[k + 2] = fg[2]; img.data[k + 3] = Math.round(v * 255);
     }
     c.putImageData(img, 0, 0);
+    document.addEventListener("tlonix:redraw", () => c.putImageData(img, 0, 0), { signal }); // the canvas came back empty (theme.js)
     cv.className = "fog-disc";
     el.append(cv);
   });

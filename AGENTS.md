@@ -96,6 +96,13 @@ Repo-only notes live below this line.
   also when text is under 12px or a finger misses a button. A new `page.tsx`
   must be in its list. Without a build:
   `node scripts/any-screen.mjs --origin URL ROUTE ...`.
+- **A canvas can die, and the page must not show it.** A phone takes graphics
+  contexts away, and the browser then paints the canvas opaque white. The guard
+  in `site/js/theme.js` hides a dead canvas on every page and says
+  `tlonix:redraw` when it is back: whatever is drawn once must listen for it.
+  `scripts/lost-canvas.mjs` (`pnpm run check:canvas`) crashes the graphics
+  process under real pages and looks. Heavy GPU work is handed over in small
+  pieces (`bakeSoftly` in `site/worlds/engine.js`), never all at once.
 - **Privacy is the product.** The personal data is the `signups` table and,
   with the portal on, the account tables (`lib/db/schema.ts`), every one of
   which hangs off `users.id` with `ON DELETE CASCADE`: no IP address, no user
