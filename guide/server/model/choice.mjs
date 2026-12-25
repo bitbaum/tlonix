@@ -113,6 +113,21 @@ export class Chosen {
     if (!(id === "" || this.choices().includes(id) || (id === "own" && this.saved.own))) throw new Error("that model is not one of the choices");
     await this.save({ ...this.saved, pick: id });
   }
+  /** Another model for one answer: nothing is saved, and giveBack() ends it. */
+  async lend(id) {
+    if (!(this.choices().includes(id) || (id === "own" && this.saved.own))) throw new Error("that model is not one of the choices");
+    this.lent ??= { saved: this.saved, served: this.served };
+    this.saved = { ...this.saved, pick: id };
+    this.make();
+    await this.p.pick?.();
+  }
+  giveBack() {
+    if (!this.lent) return;
+    const { saved, served } = this.lent;
+    this.lent = null;
+    [this.saved, this.served] = [saved, served];
+    this.make();
+  }
   /** The key as typed, or, for an empty field, the one in the keyring for that company. */
   async key(vendor, typed) {
     const key = String(typed || "") || (this.saved.own?.vendor === vendor && (await this.keys.read(vendor))) || "";

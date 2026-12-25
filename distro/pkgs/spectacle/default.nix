@@ -34,8 +34,7 @@ let
           language: hash:
           fetchurl {
             name = "${language}.traineddata";
-            # Two places for the same file: with one, an hour of trouble there
-            # stops a whole update.
+            # Two places with the same files: the first one's 503 stopped a build.
             urls = [
               "https://raw.githubusercontent.com/tesseract-ocr/tessdata_fast/4.1.0/${language}.traineddata"
               "https://cdn.jsdelivr.net/gh/tesseract-ocr/tessdata_fast@4.1.0/${language}.traineddata"

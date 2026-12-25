@@ -572,3 +572,6 @@ html[data-mode="app"] .g-keylist { grid-template-columns: repeat(auto-fit, minma
 
 /* Formulas: the letters that come with every Tlonix, with signs that grow. */
 math { font-family: "DejaVu Math TeX Gyre", "STIX Two Math", "Noto Sans Math", math; }
+
+/* Under the newest answer: who wrote it, and the same question to another AI. */
+.g-another { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.6rem; margin-top: 0.3rem; font-size: 0.85rem; color: var(--color-text-muted); }

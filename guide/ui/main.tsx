@@ -27,7 +27,7 @@ import { NowPlaying } from "./playing";
 import { PlaceView } from "./place";
 import { MemoryPage } from "./memory";
 import { Account, BEHIND, findPages, Privacy, SettingsArea, SettingsHome, SystemPages, ThisComputer, type Asked } from "./settings";
-import { Pages, Rail, RailButton, type Page } from "./rail";
+import { Icon, Pages, Rail, RailButton, type Page } from "./rail";
 import type { AccountView, MemoryView, Area, AreaPage, Ask, DeskView, Draft, SystemPage, Models, Playing, Place, App, Card, CardItem, Mood, Offer, Option, Proposal, Trial, Recent, Setting, SpeechView, ThinkView, Value } from "./types";
 
 type Said = { text: string; attachments: Attachment[] };
@@ -665,7 +665,7 @@ function App() {
 
   // `where`: asked in other words, after this message (null: the first), or
   // this question again. Without it, at the end of the conversation.
-  const ask = useCallback(async (text: string, attachments: Attachment[] = [], on?: Asked, where: { after?: string | null; again?: string } = {}) => {
+  const ask = useCallback(async (text: string, attachments: Attachment[] = [], on?: Asked, where: { after?: string | null; again?: string; other?: string } = {}) => {
     // One answer at a time: the next question waits its turn, in sight. (What
     // is plain never comes here: "brighter" is done while he still answers.)
     if (busy.current) return setWaiting((w) => [...w, { id: newId("w"), text, attachments, on, chat: chatId.current }]);
@@ -686,6 +686,7 @@ function App() {
     if (!on) setPanel(null);
     setLive({ chat: mine, asked: text, text: "", steps: [] });
     let acc = "";
+    let by = ""; // the model that answered
     const steps: ThinkingStep[] = [];
     const ctl = new AbortController();
     abort.current = ctl;
@@ -695,7 +696,8 @@ function App() {
         "/api/ask",
         { text, attachments, chat: chatId.current, id, ...where, ...(on ? { on } : {}) },
         (ev, data) => {
-          if (ev === "done" && data.model) setModels((m) => (m ? { ...m, served: data.model } : m));
+          if (ev === "done" && data.model) by = data.model;
+          if (ev === "done" && data.model && !where.other) setModels((m) => (m ? { ...m, served: data.model } : m));
           if (ev === "text") {
             acc += data.text;
             setLive({ chat: mine, asked: text, text: acc, steps: [...steps] });
@@ -728,7 +730,7 @@ function App() {
     setSending(false);
     if (chatId.current !== mine) return; // another conversation is open by now
     const did = steps.length ? { thinking: { steps, durationMs: Date.now() - t0 } } : {};
-    const answer: ChatMessageData = failed ? { id: `a${id}`, role: "assistant", content: acc, failed: true, failure: { message: failed }, ...did } : { id: `a${id}`, role: "assistant", content: acc || (ctl.signal.aborted ? "Stopped." : "I have no answer to that."), ...did };
+    const answer: ChatMessageData & { model?: string } = failed ? { id: `a${id}`, role: "assistant", content: acc, failed: true, failure: { message: failed }, ...did } : { id: `a${id}`, role: "assistant", content: acc || (ctl.signal.aborted ? "Stopped." : "I have no answer to that."), ...(by ? { model: by } : {}), ...did };
     setMessages((m) => [...m, answer]);
     // Beside an earlier one: how many there are now, as it was kept.
     if (where.again || where.after !== undefined) {
@@ -1155,11 +1157,11 @@ function App() {
     </div>
   ) : null;
   /** An answer anew: this one, or the last. The first stays, as a version. */
-  const retry = (answer?: ChatMessageData) => {
+  const retry = (answer?: ChatMessageData, other?: string) => {
     if (busy.current) return setNote("Still answering in your other chat. Stop it there, or wait a moment.");
     const upTo = answer ? messages.findIndex((m) => m.id === answer.id) : messages.length;
     const question = messages.slice(0, upTo).findLast((m) => m.role === "user");
-    if (question) ask(question.content, carried.current.get(question.id), here.current, { again: question.id });
+    if (question) ask(question.content, carried.current.get(question.id), here.current, { again: question.id, ...(other ? { other } : {}) });
   };
   /** One of the person's own messages in other words; asked anew from there. */
   const edit = (message: ChatMessageData, text: string) => {
@@ -1377,8 +1379,9 @@ function App() {
                   live={live}
                   onStop={stop}
                   onReply={onSend}
-                  onRetry={retry}
+                  onRetry={(answer) => retry(answer)}
                   onEdit={edit}
+                  renderFooter={(m, { isLatest }) => (isLatest && models && !live ? <Another answer={m} models={models} thinking={thinking} onAsk={(id) => retry(m, id)} /> : null)}
                   onVersion={showVersion}
                   renderers={RENDERERS}
                   share={false}
@@ -1409,7 +1412,7 @@ function App() {
                             {live.text ? <ChatMessage message={{ id: "live", role: "assistant", content: live.text }} share={false} speaker={null} labels={THREAD_LABELS} /> : null}
                           </>
                         ) : lastSaid && lastSaid.role !== "user" ? (
-                          <ChatMessage message={lastSaid} last onReply={onSend} onRetry={retry} share={false} speaker={null} labels={THREAD_LABELS} />
+                          <ChatMessage message={lastSaid} last onReply={onSend} onRetry={() => retry()} share={false} speaker={null} labels={THREAD_LABELS} />
                         ) : null}
                         <p>
                           <button type="button" className="g-link" onClick={toChat}>
@@ -1848,6 +1851,40 @@ function DeskPicture({ d, onTrouble }: { d: DeskView; onTrouble: (m: string) => 
         </button>
       </figcaption>
     </figure>
+  );
+}
+
+/** Who wrote the newest answer, and the same question to another AI: for this one answer, the pick stays. */
+function Another({ answer, models, thinking, onAsk }: { answer: ChatMessageData & { model?: string }; models: Models; thinking: ThinkView | null; onAsk: (id: string) => void }) {
+  const [open, setOpen] = useState(false);
+  const by = answer.model ? modelName(answer.model, thinking) : "";
+  const now = models.own ? "own" : models.pick;
+  // "claude:haiku" is what answered as "claude-haiku-4-5".
+  const wrote = (id: string) => id.startsWith("claude:") && (answer.model ?? models.served ?? "").includes(`claude-${id.slice(7)}-`);
+  const others = [...models.choices.map((id) => ({ id, name: modelName(id, thinking) })), ...(models.kept ? [{ id: "own", name: modelName(models.kept.model) }] : [])].filter((o) => o.id !== now && o.name !== by && !wrote(o.id));
+  if (!others.length) return null;
+  return (
+    <div className="g-another">
+      {by ? <span>{by}</span> : null}
+      {open ? null : (
+        <button type="button" className="g-ghost small" onClick={() => setOpen(true)}>
+          Ask another AI
+        </button>
+      )}
+      {open ? <span>Ask</span> : null}
+      {open
+        ? others.map((o) => (
+            <button key={o.id} type="button" className="g-ghost small" onClick={() => (setOpen(false), onAsk(o.id))}>
+              {o.id.startsWith("local:") ? `${o.name}, on this computer` : o.name}
+            </button>
+          ))
+        : null}
+      {open ? (
+        <button type="button" className="g-icon-button" aria-label="Close" title="Close" onClick={() => setOpen(false)}>
+          <Icon d="M6 6l12 12M18 6L6 18" />
+        </button>
+      ) : null}
+    </div>
   );
 }
 
