@@ -61,10 +61,11 @@ cmd_try() {
   name=${package#kdePackages.} closed=$(jq -r .closed <<<"$about") main=$(jq -r '.main // empty' <<<"$about")
   printf '%s: %s\n' "$name" "$(jq -r .what <<<"$about")" >&2
 
-  local -a impure=()
+  # Everything there is to know comes first, and then one question about all of it.
+  local -a impure=() ask=()
   if [ "$closed" = true ]; then
     echo "It is a closed program: nobody but its maker can look into it." >&2
-    try_yes "$yes" "Use it all the same?" "a closed program"
+    ask+=("a closed program")
     export NIXPKGS_ALLOW_UNFREE=1
     impure=(--impure)
   fi
@@ -72,7 +73,7 @@ cmd_try() {
   plan=$(nix build --dry-run --no-link "${impure[@]}" "nixpkgs#$package" 2>&1) || die "$want cannot be had for this computer: $(tail -1 <<<"$plan")"
   if grep -q 'will be built' <<<"$plan"; then
     echo "It is not ready made: this computer has to build it, which can take minutes or hours." >&2
-    try_yes "$yes" "Build it?" "something to be built"
+    ask+=("something to be built")
   fi
   size=$(sed -n 's/.*(\([0-9.]* [KMGT]iB\) download.*/\1/p' <<<"$plan" | tail -1)
   if [ -z "$size" ]; then
@@ -80,9 +81,10 @@ cmd_try() {
   else
     echo "To download: $size." >&2
     if awk -v s="$size" 'BEGIN { split(s, p, " "); f["KiB"] = 1 / 1024; f["MiB"] = 1; f["GiB"] = 1024; f["TiB"] = 1048576; exit !(p[1] * f[p[2]] > 200) }'; then
-      try_yes "$yes" "Download it?" "$size"
+      ask+=("$size")
     fi
   fi
+  if [ ${#ask[@]} -gt 0 ]; then try_yes "$yes" "${ask[@]}"; fi
   out=$(nix build --no-link --print-out-paths "${impure[@]}" "nixpkgs#$package") || die "$want did not arrive. Again, and it goes on where it was."
 
   # The one with programs in it, of the parts a package can have.
@@ -117,12 +119,19 @@ cmd_try() {
   return "$rc"
 }
 
-# try_yes "$yes" QUESTION WHAT: go on only after a yes.
+# try_yes "$yes" WHAT...: go on only after a yes to all of it. (Virgil shows
+# what stands between "that is" and ". Pass --yes" as it is: guide/server.)
 try_yes() {
-  local answer=""
+  local answer="" all
   [ -z "$1" ] || return 0
-  [ -t 0 ] || die "nothing was started: that is $3. Pass --yes to say yes to it."
-  printf '%s [y/N] ' "$2" >&2
+  shift
+  all=$1
+  while [ $# -gt 1 ]; do
+    shift
+    if [ $# -gt 1 ]; then all+=", $1"; else all+=", and $1"; fi
+  done
+  [ -t 0 ] || die "nothing was started: that is $all. Pass --yes to say yes to it."
+  printf 'Go on? [y/N] ' >&2
   read -r answer || true
   case "${answer,,}" in y | yes) ;; *) echo "Nothing was started." >&2; exit 1 ;; esac
 }

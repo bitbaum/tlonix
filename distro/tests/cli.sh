@@ -397,7 +397,9 @@ case "\$*" in
   *"nixpkgs#blender.meta"*) echo '{"what":"3D","main":"blender","closed":false,"broken":false}' ;;
   *"nixpkgs#kdePackages.kay.meta"*) echo '{"what":"Of KDE","main":"thetool","closed":false,"broken":false}' ;;
   *"nixpkgs#shut.meta"*) echo '{"what":"Closed","main":"thetool","closed":true,"broken":false}' ;;
+  *"nixpkgs#both.meta"*) echo '{"what":"Closed and large","main":"thetool","closed":true,"broken":false}' ;;
   eval*) exit 1 ;;
+  *--dry-run*both*) printf 'this derivation will be built:\n  x.drv\nthese 9 paths will be fetched (5.1 GiB download, 9 GiB unpacked):\n' ;;
   *--dry-run*blender*) echo 'these 3 paths will be fetched (488.3 MiB download, 1.9 GiB unpacked):' ;;
   *--dry-run*) echo 'these 1 paths will be fetched (14.3 KiB download, 51.2 KiB unpacked):' ;;
   *--print-out-paths*blender) echo "$work/store/window" ;;
@@ -415,6 +417,7 @@ expect "try: a name that is more than a name is refused" 1 "not the name of a pr
 expect "try: a large one asks first" 1 "488.3 MiB. Pass --yes" -- try Blender
 expect "try: by the name people know, after a yes" 0 "the window opened" -- try Blender --yes
 expect "try: a closed one asks first" 1 "that is a closed program" -- try shut -- x
+expect "try: one question about everything, and it is all said" 1 "that is a closed program, something to be built, and 5.1 GiB. Pass --yes" -- try both -- x
 expect "try --yes: a closed one, allowed for this once" 0 "tool ran" -- try shut --yes -- x
 if grep -q -- "--impure nixpkgs#shut" "$work/tried" && ! grep -q -- "--impure nixpkgs#tool" "$work/tried"; then pass "try: only a closed one is asked for differently"; else fail "try asked: $(cat "$work/tried")"; fi
 expect "try --clean: an empty home folder" 0 "tool ran in ${TMPDIR:-/tmp}/tlonix-try." -- try tool --clean -- x
