@@ -552,6 +552,7 @@ try {
   for (const st of STATES.filter((s, i) => (process.argv[3] ? s.name.startsWith(process.argv[3]) : i % PARTS === PART - 1))) {
     scenario = { welcome: false, offers: [], card: { items: [], sentence: "" }, proposals: [], model: "claude-cli", ...(st.set || {}) };
     previews = [];
+    for (const x of CHATS) delete x.pinned;
     const app = st.app ? { width: 1100, height: 740, ...(typeof st.app === "object" ? st.app : {}) } : null;
     await c.send("Emulation.setDeviceMetricsOverride", { width: app ? app.width : WIDTH, height: app ? app.height : 900, deviceScaleFactor: 2, mobile: false });
     await c.send("Page.navigate", { url: "about:blank" });
