@@ -9,7 +9,7 @@
 
 import { mkdir, readdir, readFile, rename, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { deriveTitle } from "@bitbaum/chatkit";
+import { deriveTitle } from "../shared/title.mjs";
 
 const ID = /^[A-Za-z0-9_-]{1,64}$/;
 const MAX_MESSAGES = 1000;

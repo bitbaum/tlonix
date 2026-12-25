@@ -200,7 +200,7 @@ buildNpmPackage {
 
   npmBuildScript = "build";
   postBuild = ''
-    for f in pause markdown; do
+    for f in pause markdown title; do
       npx esbuild shared/$f.mjs --bundle --format=esm --platform=node --outfile=shared/$f.mjs --allow-overwrite
     done
   '';
