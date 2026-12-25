@@ -595,6 +595,10 @@ body.tx:has(.tx-account-embed) {
 .tx-own {
   min-height: 60vh;
 }
+/* Never under 12px, however small the words around it are. */
+.tx-own :is(code, kbd) {
+  font-size: max(0.75rem, 0.86em);
+}
 .tx-own a:not([class]) {
   color: var(--accent-ink);
 }
@@ -624,6 +628,7 @@ body.tx:has(.tx-account-embed) {
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
+  min-width: 2.75rem;
   min-height: 2.75rem;
   margin-bottom: -1px;
   padding: 0 1rem;
