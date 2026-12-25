@@ -76,7 +76,7 @@ export class Chats {
     }).map((c) => c.id);
   }
   async list() {
-    return (await this.all()).map(({ id, title, updatedAt }) => ({ id, title, updatedAt })).sort((a, b) => (a.updatedAt < b.updatedAt ? 1 : -1));
+    return (await this.all()).map(({ id, title, updatedAt, pinned }) => ({ id, title, updatedAt, ...(pinned ? { pinned } : {}) })).sort((a, b) => (a.updatedAt < b.updatedAt ? 1 : -1));
   }
   // One write at a time, and never half a file.
   write(fn) {
@@ -143,6 +143,15 @@ export class Chats {
     return this.write(async () => {
       const c = await this.get(id);
       if (c) await this.put({ ...c, title: titleOf(title) });
+    });
+  }
+  /** Kept at the top of the list, or not any more. */
+  pin(id, pinned) {
+    this.file(id);
+    return this.write(async () => {
+      const c = await this.get(id);
+      if (!c) throw missing();
+      await this.put({ ...c, pinned: pinned === true });
     });
   }
   remove(id) {

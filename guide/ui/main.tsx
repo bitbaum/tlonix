@@ -9,7 +9,7 @@ import { createRoot } from "react-dom/client";
 import { ChatHistory, ChatMessage, ChatThread, Composer, DEFAULT_CHAT_APP_LABELS, DEFAULT_THREAD_LABELS, ModelChip, ThinkingRow, useAttachments, useDictation, type ChatMessageData, type ThinkingStep } from "@bitbaum/chatkit/react";
 import { filterConversations, newId, type ConversationSummary } from "@bitbaum/chatkit";
 import type { Attachment } from "@bitbaum/chatkit";
-import type { ComposerHandle, RichRenderers } from "@bitbaum/chatkit/react";
+import type { AnotherAnswer, ComposerHandle, RichRenderers } from "@bitbaum/chatkit/react";
 import katex from "katex";
 import "@bitbaum/chatkit/styles.css";
 import "./styles.css";
@@ -27,7 +27,7 @@ import { NowPlaying } from "./playing";
 import { PlaceView } from "./place";
 import { MemoryPage } from "./memory";
 import { Account, BEHIND, findPages, Privacy, SettingsArea, SettingsHome, SystemPages, ThisComputer, type Asked } from "./settings";
-import { Icon, Pages, Rail, RailButton, type Page } from "./rail";
+import { Pages, Rail, RailButton, type Page } from "./rail";
 import type { AccountView, MemoryView, Area, AreaPage, Ask, DeskView, Draft, SystemPage, Models, Playing, Place, App, Card, CardItem, Mood, Offer, Option, Proposal, Trial, Recent, Setting, SpeechView, ThinkView, Value } from "./types";
 
 type Said = { text: string; attachments: Attachment[] };
@@ -836,7 +836,7 @@ function App() {
     setAppChoices(apps);
   };
   // Shown at once; the list the service has is read again after.
-  const changeChat = (path: string, body: { id: string; title?: string }) =>
+  const changeChat = (path: string, body: { id: string; title?: string; pinned?: boolean }) =>
     api(path, body)
       .catch((e) => setNote(e.message))
       .then(loadChats);
@@ -1127,6 +1127,7 @@ function App() {
       onOpen={openChat}
       onNew={newChat}
       onRename={(id, title) => changeChat("/api/chat/rename", { id, title })}
+      onPin={(id, pinned) => changeChat("/api/chat/pin", { id, pinned })}
       onRemove={(id) => {
         if (id === chatId.current) newChat();
         if (id === busy.current) stop();
@@ -1381,7 +1382,7 @@ function App() {
                   onReply={onSend}
                   onRetry={(answer) => retry(answer)}
                   onEdit={edit}
-                  renderFooter={(m, { isLatest }) => (isLatest && models && !live ? <Another answer={m} models={models} thinking={thinking} onAsk={(id) => retry(m, id)} /> : null)}
+                  another={models ? anotherAi(models, thinking, retry) : undefined}
                   onVersion={showVersion}
                   renderers={RENDERERS}
                   share={false}
@@ -1854,38 +1855,18 @@ function DeskPicture({ d, onTrouble }: { d: DeskView; onTrouble: (m: string) => 
   );
 }
 
-/** Who wrote the newest answer, and the same question to another AI: for this one answer, the pick stays. */
-function Another({ answer, models, thinking, onAsk }: { answer: ChatMessageData & { model?: string }; models: Models; thinking: ThinkView | null; onAsk: (id: string) => void }) {
-  const [open, setOpen] = useState(false);
-  const by = answer.model ? modelName(answer.model, thinking) : "";
+/** "Ask another AI" under an answer: who else there is, for this one answer. The pick stays. */
+function anotherAi(models: Models, thinking: ThinkView | null, ask: (answer: ChatMessageData, id: string) => void): AnotherAnswer {
+  type Kept = ChatMessageData & { model?: string };
+  const by = (m: Kept) => (m.model ? modelName(m.model, thinking) : "");
   const now = models.own ? "own" : models.pick;
   // "claude:haiku" is what answered as "claude-haiku-4-5".
-  const wrote = (id: string) => id.startsWith("claude:") && (answer.model ?? models.served ?? "").includes(`claude-${id.slice(7)}-`);
-  const others = [...models.choices.map((id) => ({ id, name: modelName(id, thinking) })), ...(models.kept ? [{ id: "own", name: modelName(models.kept.model) }] : [])].filter((o) => o.id !== now && o.name !== by && !wrote(o.id));
-  if (!others.length) return null;
-  return (
-    <div className="g-another">
-      {by ? <span>{by}</span> : null}
-      {open ? null : (
-        <button type="button" className="g-ghost small" onClick={() => setOpen(true)}>
-          Ask another AI
-        </button>
-      )}
-      {open ? <span>Ask</span> : null}
-      {open
-        ? others.map((o) => (
-            <button key={o.id} type="button" className="g-ghost small" onClick={() => (setOpen(false), onAsk(o.id))}>
-              {o.id.startsWith("local:") ? `${o.name}, on this computer` : o.name}
-            </button>
-          ))
-        : null}
-      {open ? (
-        <button type="button" className="g-icon-button" aria-label="Close" title="Close" onClick={() => setOpen(false)}>
-          <Icon d="M6 6l12 12M18 6L6 18" />
-        </button>
-      ) : null}
-    </div>
-  );
+  const wrote = (m: Kept, id: string) => id.startsWith("claude:") && (m.model ?? models.served ?? "").includes(`claude-${id.slice(7)}-`);
+  const all = [
+    ...models.choices.map((id) => ({ id, label: modelName(id, thinking) + (id.startsWith("local:") ? ", on this computer" : ""), name: modelName(id, thinking) })),
+    ...(models.kept ? [{ id: "own", label: modelName(models.kept.model), name: modelName(models.kept.model) }] : []),
+  ];
+  return { by, onAsk: ask, choices: (m) => all.filter((o) => o.id !== now && o.name !== by(m) && !wrote(m, o.id)) };
 }
 
 /** Something that would reach others: every word of it, and a yes. */

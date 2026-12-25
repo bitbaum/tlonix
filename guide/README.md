@@ -124,7 +124,8 @@ is the same as Meta+Alt+Space.
   stands on the card, and only the person's yes passes `--yes`. When it is
   closed the card offers to keep it, which is an ordinary install. Shut for the
   model once it has read the web.
-- **Another AI, once**: "Ask another AI" under the newest answer sends the same
+- **Pinned chats** stand on top of the list (`Chats.pin`, kept in the chat's file).
+- **Another AI, once**: "Ask another AI" under an answer (chatkit) sends the same
   question to another model of the choices (`Chosen.lend`). The answer stands
   beside the first as a version, the pick stays as it was, and each kept answer
   names the model that wrote it.
