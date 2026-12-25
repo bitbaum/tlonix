@@ -142,6 +142,26 @@ test("the pick outlives a restart, and falls back when the model is gone", async
   await c.close();
 });
 
+test("another model for one answer: the pick stays, on the disk and after it", async () => {
+  const dir = mkdtempSync(join(tmpdir(), "guide-lend-"));
+  const file = join(dir, "models.json");
+  const asked = [];
+  const base = () => ({ name: "auto", stop() {}, ask: async () => (asked.push("auto"), { ok: true, model: "auto-1" }) });
+  const chosen = await new Chosen({ file, base, shared: {}, claude: { command: "claude" } }).load();
+  await chosen.ask("x");
+  const [id] = chosen.choices();
+  await chosen.lend(id);
+  assert.equal(chosen.name, "claude-cli");
+  assert.equal(existsSync(file), false, "nothing is saved");
+  chosen.giveBack();
+  assert.equal(chosen.name, "auto");
+  assert.deepEqual([chosen.view().pick, chosen.view().served], ["", "auto-1"]);
+  await assert.rejects(chosen.lend("own"), /not one of the choices/);
+  await assert.rejects(chosen.lend("rm -rf"), /not one of the choices/);
+  assert.equal(chosen.name, "auto");
+  rmSync(dir, { recursive: true });
+});
+
 test("a model on this computer that fails is not answered for online", async () => {
   const t = make();
   await t.fetch("small");

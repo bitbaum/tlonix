@@ -144,9 +144,20 @@ test("the service: words come one by one, all is remembered, and asking again le
   const dir = mkdtempSync(join(tmpdir(), "guide-chat-"));
   const run = join(dir, "run");
   mkdirSync(run, { mode: 0o700 });
+  // Another AI to ask: a stand-in for the person's Claude Code.
+  writeFileSync(
+    join(dir, "claude"),
+    `#!${process.execPath}
+require("readline").createInterface({ input: process.stdin }).on("line", () => {
+  console.log(JSON.stringify({ type: "system", model: "claude-opus-5-6" }));
+  console.log(JSON.stringify({ type: "result", result: "From the other one.", is_error: false }));
+});
+`,
+    { mode: 0o755 },
+  );
   const service = spawn(process.execPath, [new URL("../server/main.mjs", import.meta.url).pathname, "serve"], {
     stdio: "ignore",
-    env: { HOME: dir, PATH: dir, XDG_RUNTIME_DIR: run, DBUS_SESSION_BUS_ADDRESS: "unix:path=/nonexistent", TLONIX_GUIDE_PORT: String(20000 + ((process.pid + 7) % 20000)), TLONIX_GUIDE_PROVIDER: "openai-compat", TLONIX_GUIDE_MODEL: "m", TLONIX_GUIDE_OPENAI_URL: `http://127.0.0.1:${ai.address().port}/v1` },
+    env: { HOME: dir, PATH: dir, XDG_RUNTIME_DIR: run, DBUS_SESSION_BUS_ADDRESS: "unix:path=/nonexistent", TLONIX_GUIDE_PORT: String(20000 + ((process.pid + 7) % 20000)), TLONIX_GUIDE_PROVIDER: "openai-compat", TLONIX_GUIDE_MODEL: "m", TLONIX_GUIDE_CLAUDE: join(dir, "claude"), TLONIX_GUIDE_OPENAI_URL: `http://127.0.0.1:${ai.address().port}/v1` },
   });
   t.after(() => (service.kill("SIGKILL"), ai.closeAllConnections(), ai.close(), rmSync(dir, { recursive: true, force: true })));
   const socketPath = join(run, "tlonix-guide", "guide.sock");
@@ -182,6 +193,17 @@ test("the service: words come one by one, all is remembered, and asking again le
   await ask({ text: "And what do they cost", id: "7", again: "u6" });
   await ask({ text: "And what do they cost", id: "8", again: "u6" });
   assert.deepEqual((await shown()).slice(-2), [["u6", "And what do they cost"], ["a8", "Answer 7.", 2]]);
+  // The same question to another AI: a version beside the others, and the next question is for the first one again.
+  const { choices, pick } = JSON.parse((await call("GET", "/api/models")).join(""));
+  assert.ok(choices.length);
+  await ask({ text: "And what do they cost", id: "9", again: "u6", other: choices[0] });
+  assert.deepEqual((await shown()).at(-1), ["a9", "From the other one.", 3]);
+  const last = JSON.parse((await call("GET", "/api/chat?id=c1")).join("")).chat.messages.at(-1);
+  assert.equal(last.model, "claude-opus-5-6");
+  assert.match((await ask({ text: "Hm", id: "10", other: "nobody" })).join(""), /not one of the choices/);
+  await ask({ text: "And now", id: "11" });
+  assert.equal((await shown()).at(-1)[1], "Answer 8.");
+  assert.equal(JSON.parse((await call("GET", "/api/models")).join("")).pick, pick);
 });
 
 test("a conversation is found by what was said in it", async () => {
