@@ -899,6 +899,14 @@ A project's own tools, after `tlonix env` or `tlonix new`:
 
 What the tools fetch once they are there (uv, pnpm, cargo) is theirs.
 
+A program for once, and a coding helper with a model on this computer:
+
+| Who | Calls | When | Sends | Off switch |
+| --- | --- | --- | --- | --- |
+| Nix, for `tlonix try` | `cache.nixos.org`; for a closed program or one that has to be built, also where its maker keeps it | When you type it, for what is not on the computer yet | Which packages it asks for | Do not use it |
+| `tlonix code --here` | Ollama on `127.0.0.1`, or where you set `OLLAMA_HOST` | When you type it | Which model; after that the helper sends Ollama what you write | Do not use it |
+| Ollama, asked by `tlonix code --here` | `registry.ollama.ai` and the storage it points to | Only after your yes, when no model here can write code | Which model | Answer no |
+
 Klangy, when you play something:
 
 | Who | Calls | When | Sends | Off switch |
