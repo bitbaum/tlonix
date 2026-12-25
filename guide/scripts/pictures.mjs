@@ -527,6 +527,7 @@ const STATES = [
   { name: "41e-what-he-knows-narrow", app: { width: 420, height: 740 }, do: [type("What do you know about me?"), enter], wait: 700, sees: ".g-memory-line", has: "Only on this computer", yes: (c) => c.js(`document.querySelector(".g-page-name").getBoundingClientRect().height < 40`) },
   { name: "41f-nothing-yet", app: true, set: { memory: { on: false, items: [] } }, do: [type("What do you know about me?"), enter], wait: 700, has: "Nothing yet." },
   { name: "40g-back-to-the-answer", app: true, set: { holdLive: 4000 }, do: [type("how long does a pendulum take?"), enter, pause(700), clickNamed("New chat"), pause(300), click(".ck-history-open")], wait: 5000, has: "Four times as long" },
+  { name: "40j-named-by-the-wish", app: true, set: { holdLive: 6000 }, do: [type("Hey Virgil, can you please tell me how long a pendulum takes?"), enter, pause(700)], wait: 700, sees: ".ck-history", has: "Tell me how long a pendulum takes" },
   { name: "40e-found-inside", app: true, do: [typeIn(".ck-history-search input", "tabs")], wait: 900, sees: ".ck-history", has: "Yesterday", hasNot: "Earlier" },
   { name: "40d-while-he-answers", app: true, set: { holdLive: 6000 }, do: [type("why is it slow?"), enter, pause(500), type("and what can I do about it?"), enter], wait: 700, has: "Sends when this answer is done" },
   { name: "39b-a-new-world", app: true, wait: 900, sees: ".g-desk img", has: "dusk, noon, night, snow", set: { draft: { id: "my-the-winter-light", name: "The winter light", png: WORLD } } },

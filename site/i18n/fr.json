@@ -6390,5 +6390,6 @@
  "e72924b877": "<0>Quelque chose de plus calme</0><1>Pendant que la musique joue, dites « quelque chose de plus calme », « plus rythmé » ou « dans le même genre ». Il part de ce qui joue et dit ce qu'il a choisi. Undo ramène ce qui jouait avant.</1>",
  "46819e284e": "<0>Essayer d'abord un programme</0><1>Dites « Je voudrais essayer Blender ». Il s'ouvre sans être installé. Fermez-le, et il disparaît ; les fichiers enregistrés restent. Il vous demande ensuite si vous voulez le garder. Avant un gros téléchargement, ou un programme au code fermé, il demande d'abord.</1>",
  "e16cb6dc91": "<0>Demander à une autre IA</0><1>Sous une réponse, appuyez sur « Ask another AI » et choisissez-en une. Elle répond à la même question ; la première réponse reste à côté. L'IA que vous utilisez d'habitude ne change pas.</1>",
- "b54b96b9db": "<0>Garder une conversation en haut</0><1>Dans la liste des conversations, appuyez sur « … » à côté de l'une d'elles, puis sur « Pin ». Elle reste en haut, même ancienne. « Unpin » la libère.</1>"
+ "b54b96b9db": "<0>Garder une conversation en haut</0><1>Dans la liste des conversations, appuyez sur « … » à côté de l'une d'elles, puis sur « Pin ». Elle reste en haut, même ancienne. « Unpin » la libère.</1>",
+ "b5ecf20d63": "<0>Le nom de vos conversations</0><1>Une conversation tire son nom de vos premiers mots, sans le « Bonjour, pouvez-vous m'aider à ». Pour lui en donner un autre, appuyez sur « … » à côté, puis sur « Rename ».</1>"
 }

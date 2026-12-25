@@ -7,7 +7,7 @@
 import { StrictMode, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type MouseEvent, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 import { ChatHistory, ChatMessage, ChatThread, Composer, DEFAULT_CHAT_APP_LABELS, DEFAULT_THREAD_LABELS, ModelChip, ThinkingRow, useAttachments, useDictation, type ChatMessageData, type ThinkingStep } from "@bitbaum/chatkit/react";
-import { filterConversations, newId, type ConversationSummary } from "@bitbaum/chatkit";
+import { deriveTitle, filterConversations, newId, type ConversationSummary } from "@bitbaum/chatkit";
 import type { Attachment } from "@bitbaum/chatkit";
 import type { AnotherAnswer, ComposerHandle, RichRenderers } from "@bitbaum/chatkit/react";
 import katex from "katex";
@@ -1119,7 +1119,7 @@ function App() {
   );
   const history = (slot?: ReactNode) => (
     <ChatHistory
-      conversations={running && !chats.list.some((c) => c.id === running.chat) ? [{ id: running.chat, title: running.asked || "New chat", updatedAt: new Date().toISOString() }, ...chats.list] : chats.list}
+      conversations={running && !chats.list.some((c) => c.id === running.chat) ? [{ id: running.chat, title: deriveTitle(running.asked || "") ?? "New chat", updatedAt: new Date().toISOString() }, ...chats.list] : chats.list}
       state={chats.state}
       activeId={page ? null : chatId.current}
       busyIds={running ? new Set([running.chat]) : NOBODY}
