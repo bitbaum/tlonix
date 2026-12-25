@@ -1,5 +1,5 @@
 // The sky above the visitor, now: sun, moon, the five bright planets, the catalogue's stars, all 88 constellations, the
-// Milky Way and, among them, a few molecules. It mounts on every <div class="sky" data-sky="hero|band|stage">.
+// Milky Way and, among them, now and then a molecule. It mounts on every <div class="sky" data-sky="hero|band|stage">.
 // The place is chosen by the visitor or guessed from the time zone (astro.js); the browser is asked only on "Use my location". Only its 0.1-degree cell leaves the page,
 // to this site's own /api/weather; nothing goes to anyone else.
 
@@ -200,7 +200,7 @@ const mulT = (M, v) => [M[0][0] * v[0] + M[1][0] * v[1] + M[2][0] * v[2], M[0][1
     return l;
   }
   function placeLabel(text, ax, ay, r) {
-    if (document.querySelector(".wstage")) {
+    if (document.documentElement.classList.contains("in-world")) {
       document.querySelector("body > .sky-label")?.classList.remove("on");
       return false;
     }
@@ -310,10 +310,8 @@ const mulT = (M, v) => [M[0][0] * v[0] + M[1][0] * v[1] + M[2][0] * v[2], M[0][1
 
     function layout() {
       dpr = Math.min(devicePixelRatio || 1, 1.75);
-      const w0 = W, h0 = H;
       W = far.clientWidth; H = far.clientHeight;
       if (!W || !H) return; // hidden, or being printed: nothing to draw into
-      if (visitors && w0 && h0) visitors.rescale(W / w0, H / h0);
       for (const cv of [far, near, wxCv]) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
       const portrait = H > W;
       cam = { alt: (portrait ? 42 : 34) * D2R, cx: W * 0.5, cy: H * (portrait ? 0.5 : 0.56), k: Math.max(W, H) * (portrait ? 0.62 : 0.5) };
@@ -321,6 +319,7 @@ const mulT = (M, v) => [M[0][0] * v[0] + M[1][0] * v[1] + M[2][0] * v[2], M[0][1
     }
 
     function render() {
+      if (!W || !H) return; // on a page that shows it later: layout() draws it then
       S = moment();
       day = isDay(); acc = accent(); S.ground = ground();
       const view = chooseView(S);
@@ -334,7 +333,7 @@ const mulT = (M, v) => [M[0][0] * v[0] + M[1][0] * v[1] + M[2][0] * v[2], M[0][1
       paintStars();
       placeFigures();
       paintMoon();
-      avoid = null;
+      taken = null; visitors?.moved();
       paintClouds();
     }
 
@@ -476,32 +475,52 @@ const mulT = (M, v) => [M[0][0] * v[0] + M[1][0] * v[1] + M[2][0] * v[2], M[0][1
       }
     }
 
-    // Molecules come and go among the stars as constellations of their own (molecules.js): none, one, now and
-    // then two, each drifting across the free part of the frame for a few minutes while it turns in 3D.
-    // Their paths keep clear of the words, the Moon and the real figures, stars and lines alike.
-    let avoid = null;
-    const avoidList = () => {
-      if (avoid) return avoid;
-      avoid = [...twinklers, ...wanderers].map((p) => [p.x, p.y, 18]);
+    // Now and then one of the molecules stands in a gap between the figures, as a constellation of its own (molecules.js).
+    // It is pinned to the stars there, so it goes where they go.
+    let taken = null, wordsAt = 0, wordsSeen = [];
+    // what no molecule may touch: the figures with their lines, the planets and the Moon, as [x, y, radius]
+    const takenPlaces = () => {
+      if (taken) return taken;
+      taken = [...twinklers, ...wanderers].map((p) => [p.x, p.y, 4]);
       for (const f of figs) for (const [ia, ib] of f.l) {
         const a = f.pts[ia], b = f.pts[ib];
         if (!a || !b) continue;
-        const n = Math.ceil(Math.hypot(b.x - a.x, b.y - a.y) / 16);
-        for (let i = 1; i < n; i++) avoid.push([a.x + ((b.x - a.x) * i) / n, a.y + ((b.y - a.y) * i) / n, 8]);
+        const n = Math.ceil(Math.hypot(b.x - a.x, b.y - a.y) / 12);
+        for (let i = 1; i < n; i++) taken.push([a.x + ((b.x - a.x) * i) / n, a.y + ((b.y - a.y) * i) / n, 0]);
       }
-      if (S.moonAt) avoid.push([S.moonAt.x, S.moonAt.y, S.moonAt.r + 30]);
-      return avoid;
+      if (S.moonAt) taken.push([S.moonAt.x, S.moonAt.y, S.moonAt.r + 24]);
+      return taken;
+    };
+    const words = () => { const t = performance.now(); if (t - wordsAt > 1000 || !wordsAt) { wordsAt = t; wordsSeen = wordBoxes(); } return wordsSeen; };
+    // the direction (J2000) seen at this point of the frame: project() backwards
+    const lookingAt = (x, y) => {
+      const X = (x - cam.cx) / cam.k, Y = -(y - cam.cy) / cam.k, r2 = X * X + Y * Y, d = 4 + r2, q = [(4 * X) / d, (4 * Y) / d, (4 - r2) / d];
+      const [e, n, u] = [0, 1, 2].map((i) => q[0] * cam.r[i] + q[1] * cam.u[i] + q[2] * cam.f[i]);
+      return { v: horToEq(e, n, u, S), up: u };
     };
     let visitors = null;
-    const molZone = () => (W > 760 ? { x0: W * 0.55, x1: W - 50, y0: 80, y1: H * (rich ? 0.66 : 0.6) } : { x0: 30, x1: W - 30, y0: 90, y1: H * 0.38 });
     const startVisitors = () => {
-      if (visitors || !W || typeof moleculeVisitors !== "function") return;
-      visitors = moleculeVisitors({
+      if (visitors || !W || typeof moleculeGuest !== "function") return;
+      visitors = moleculeGuest({
         salt,
-        zone: molZone,
-        clear: (x, y, r) => { let c = Infinity; for (const [ax, ay, ar] of avoidList()) c = Math.min(c, Math.hypot(ax - x, ay - y) - ar - r); return c; },
-        unit: () => Math.max(11, Math.min(20, Math.min(W, H) * 0.022)),
-        moon: (x, y, r) => (S.moonAt ? Math.hypot(S.moonAt.x - x, S.moonAt.y - y) - S.moonAt.r - 30 - r : Infinity),
+        frame: () => {
+          const vis = visibleBox(), [least, most] = SKY.mol.unit;
+          return { x0: vis.x0 + 24, x1: vis.x1 - 24, y0: vis.y0 + 76, y1: vis.y0 + (vis.y1 - vis.y0) * (rich ? 0.8 : 0.72), unit: Math.max(least, Math.min(most, Math.min(W, H) * 0.036)) };
+        },
+        free: (points, least = SKY.mol.clear) => {
+          let room = Infinity;
+          for (const [px, py] of points) {
+            for (const [x, y, r] of takenPlaces()) { const d = Math.hypot(x - px, y - py) - r; if (d < room) room = d; }
+            for (const b of words()) { const d = Math.hypot(Math.max(b.x0 - px, 0, px - b.x1), Math.max(b.y0 - py, 0, py - b.y1)); if (d < room) room = d; }
+            if (room < least) return -1;
+          }
+          return room;
+        },
+        pin: (x, y) => { const c = lookingAt(x, y), n = lookingAt(x, y - 20); return c.up > 0.08 ? { c: c.v, n: n.v } : null; },
+        find: (p) => {
+          const h = toHor(p.c, S), c = h[2] > 0.03 && project(h, cam), n = c && project(toHor(p.n, S), cam);
+          return c && n ? { x: c.x, y: c.y, angle: Math.atan2(c.x - n.x, c.y - n.y) } : null;
+        },
       });
       signal.addEventListener("abort", () => visitors.stop());
     };
@@ -509,6 +528,7 @@ const mulT = (M, v) => [M[0][0] * v[0] + M[1][0] * v[1] + M[2][0] * v[2], M[0][1
 
     const born = performance.now();
     function drawNear(t) {
+      if (!S) return;
       const c = nctx;
       c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, near.width, near.height); c.setTransform(dpr, 0, 0, dpr, 0, 0);
       const draw = reduceMotion ? 1 : Math.min(1, Math.max(0, ((performance.now() - born) / 1000 - 0.8) / 4.5)); // figures draw themselves in once
@@ -552,7 +572,7 @@ const mulT = (M, v) => [M[0][0] * v[0] + M[1][0] * v[1] + M[2][0] * v[2], M[0][1
         visitors.step();
         const lineA = (day ? SKY.lines.dayAlpha : SKY.lines.nightAlpha * smooth(SKY.dusk.starsFrom, SKY.dusk.starsFull, S.dark)) * draw;
         const starA = day ? 0 : S.dim * starOn(2.3) * draw;
-        visitors.paint(c, { lineA, starA, hotLine: (day ? SKY.lines.hotDay : SKY.lines.hotNight) * draw, line: day ? INK : lineCol, star: day ? INK : SKY.stars.colour, hot: hotName, t });
+        visitors.paint(c, { lineA, starA, hotLine: (day ? SKY.lines.hotDay : SKY.lines.hotNight) * draw, line: day ? INK : lineCol, star: day ? INK : SKY.stars.colour, hot: hotName });
       }
       c.globalAlpha = 1;
     }
@@ -828,7 +848,7 @@ const mulT = (M, v) => [M[0][0] * v[0] + M[1][0] * v[1] + M[2][0] * v[2], M[0][1
       if (seen(x, y)) {
         for (const f of figs) { const d = Math.hypot(f.cx - x, f.cy - y); if (d < bd && seen(f.cx, f.cy)) { bd = d; best = { n: f.n, x: f.cx, y: f.cy, r: 12 }; } }
         for (const p of wanderers) if (p.mag < 3.5 && Math.hypot(p.x - x, p.y - y) < 22) best = { n: p.n, x: p.x, y: p.y, r: 6, lore: `${LORE[p.n]} ${t("Magnitude {mag}; its place is computed for this moment.", { mag: new Intl.NumberFormat(LANG, { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(p.mag) })}` };
-        for (const m of mols()) if (m.a > 0.12 && Math.hypot(m.x - x, m.y - y) < m.r + 24) best = { n: m.name, x: m.x, y: m.y, r: m.r };
+        for (const m of mols()) if (m.a > 0.12 && Math.hypot(m.x - x, m.y - y) < m.r + 24) best = { n: m.name, x: m.x, y: m.y, r: m.r, lore: t("Not a constellation: a molecule passing through, drawn from its real structure.") };
         if (S.moonAt && Math.hypot(S.moonAt.x - x, S.moonAt.y - y) < S.moonAt.r + 16) {
           const f = S.moonInfo.frac;
           const phase = f > 0.97 ? t("full") : f < 0.03 ? t("new") : S.moonInfo.waxing ? t("waxing") : t("waning");
@@ -839,6 +859,8 @@ const mulT = (M, v) => [M[0][0] * v[0] + M[1][0] * v[1] + M[2][0] * v[2], M[0][1
       if (stage && lore) {
         const fig = best && !best.lore ? figs.find((g) => g.n === best.n) : null;
         const text = !best ? "" : best.lore || LORE[best.n] || "";
+        const ctl = $(".stage-ctl", host)?.getBoundingClientRect(); // its words stand above the panel, never behind it
+        lore.style.bottom = ctl?.height && innerWidth >= 900 ? `${Math.round(el.getBoundingClientRect().bottom - ctl.top + 16)}px` : "";
         if (text || !best) lore.innerHTML = best ? `<b>${best.n}</b> ${text}` : lore.innerHTML;
       }
       clearTimeout(nameTimer);
@@ -893,7 +915,7 @@ const mulT = (M, v) => [M[0][0] * v[0] + M[1][0] * v[1] + M[2][0] * v[2], M[0][1
       const sync = () => {
         const at = moment().date;
         hourIn.value = String(minuteOfDay(at)); dayIn.value = String(Math.round(((offset || 0) - toOffset(minuteOfDay(at))) / 1440));
-        when.textContent = offset == null ? t("Now · {time}", { time: fmt.format(at) }) : fmt.format(at);
+        when.textContent = dayIn.hidden ? clock(at) : offset == null ? t("Now · {time}", { time: fmt.format(at) }) : fmt.format(at);
         hourIn.setAttribute("aria-valuetext", clock(at)); dayIn.setAttribute("aria-valuetext", fmt.format(at));
         nowB.disabled = offset == null;
       };

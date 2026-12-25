@@ -170,11 +170,12 @@ export function uniformsFrom(s, { aspect = 16 / 9, fov = 0.42, horizon = 0.34 } 
 
 // Equatorial (x to the vernal equinox, z to the pole) to view space for a camera facing south
 // (north of the equator; the engine mirrors nothing, so a southern host passes its own matrix).
-// Column-major 4x4.
+// To the right of somebody who faces south is the west: a greater right ascension stands further left. (Until
+// 2026-12-25 it was the other way round, and every figure stood back to front.) Column-major 4x4.
 function celestial(lat, lst) {
   const la = lat * D2R, t = lst * D2R, col = (v) => {
     const x = v[0] * Math.cos(t) + v[1] * Math.sin(t), y = -v[0] * Math.sin(t) + v[1] * Math.cos(t), z = v[2]; // rotate by -lst: x to the meridian
-    const east = -y, up = Math.sin(la) * z + Math.cos(la) * x, north = Math.cos(la) * z - Math.sin(la) * x;
+    const east = y, up = Math.sin(la) * z + Math.cos(la) * x, north = Math.cos(la) * z - Math.sin(la) * x;
     return [-east, up, -north];
   };
   const a = col([1, 0, 0]), b = col([0, 1, 0]), c = col([0, 0, 1]);

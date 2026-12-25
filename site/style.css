@@ -1367,28 +1367,7 @@ html { scrollbar-width: thin; scrollbar-color: rgba(var(--fg-rgb), 0.22) transpa
 .cmp-ev summary::after { content: "+"; font-size: 1.1em; line-height: 1; transition: transform 0.3s var(--ease); }
 .cmp-ev[open] summary::after { transform: rotate(45deg); }
 
-/* ------------------------------------------------------------------ the scattered molecules: faint, in the margins, named when touched */
-.has-mol { position: relative; isolation: isolate; overflow-x: clip; }
-.mol-drift { position: absolute; z-index: -1; top: clamp(1rem, 4vw, 3.5rem); width: 168px; height: 168px; opacity: 0.24; transition: opacity 0.35s var(--ease); }
-.mol-drift.right { right: max(0.5rem, calc((100vw - var(--page)) / 2 - 190px)); }
-.mol-drift.left { left: max(0.5rem, calc((100vw - var(--page)) / 2 - 190px)); }
-.mol-drift canvas { display: block; }
-.mol-drift:hover, .mol-drift.named { opacity: 0.85; }
-[data-phase="day"] .mol-drift { opacity: 0.16; }
-[data-phase="day"] .mol-drift:hover, [data-phase="day"] .mol-drift.named { opacity: 0.72; }
-/* its name under it, always there, as quiet as the figure itself */
-.mol-name {
-  position: absolute; left: 50%; bottom: -0.6rem; transform: translateX(-50%); white-space: nowrap;
-  font: italic 400 1.0625rem/1 var(--font-serif); letter-spacing: 0.08em; color: var(--color-text);
-}
-/* where the page leaves no margin, it waits behind the words, fainter still; anything on top of it keeps its taps */
-@media (max-width: 1499.98px) {
-  .mol-drift { opacity: 0.16; }
-  [data-phase="day"] .mol-drift { opacity: 0.12; }
-}
-footer.has-mol .mol-drift { top: 2.5rem; }
 footer { padding-bottom: calc(var(--space-4) + 4.5rem); } /* room for the music pill */
-@media print { .mol-drift { display: none; } }
 
 /* ------------------------------------------------------------------ glossary */
 .gloss { margin-top: var(--space-3); display: grid; }
@@ -1861,6 +1840,8 @@ html.ask-open .mpill, html.ask-open .dock { visibility: hidden; }
 .place-res span { color: var(--color-text-muted); font-size: var(--step--2); }
 .place-acts { display: flex; flex-wrap: wrap; gap: 0.4rem; }
 .place-note { margin: 0; font-size: var(--step--2); color: var(--color-text-muted); }
+.place-say { margin: 0; font-size: var(--step--1); line-height: 1.45; color: var(--color-text); }
+.place-say:empty { display: none; }
 .stage-place { grid-column: 1 / -1; }
 .stage-place .place-pop { left: 0; transform: none; }
 @media (max-width: 639.98px) {

@@ -264,9 +264,10 @@ async function run(origin, browser) {
     [390, 844],
   ]) {
     await size(mw, mh, true);
-    // A person's own screens (components/portal/shell.tsx): on a phone they are
-    // an app. Nothing scrolls sideways, the screens are a bar at the bottom
-    // under the thumb, and every choice is big enough for a finger.
+    // A person's own screens (components/portal/shell.tsx) are pages of this
+    // site like any other: the same header, menu and footer, the screens as a
+    // row under the title. Nothing scrolls sideways, and every choice is big
+    // enough for a finger.
     for (const [path, title] of [
       ["/ai", "Models"],
       ["/machine", "Machine"],
@@ -276,15 +277,15 @@ async function run(origin, browser) {
       await sleep(300);
       const screen = await evaluate(`(() => {
         const tabs = document.querySelector(".tx-app-tabs");
-        const box = tabs?.getBoundingClientRect();
         const touch = [...document.querySelectorAll(".tx-app-tab, .tx-option, .tx-switch, .tx-btn, .tx-links a")];
         return {
           vw: window.innerWidth,
           vh: window.innerHeight,
           sw: document.documentElement.scrollWidth,
           h1: document.querySelector(".tx-app-title")?.textContent?.trim() || "",
-          tabsFixed: tabs ? getComputedStyle(tabs).position === "fixed" : false,
-          tabsBottom: box ? Math.round(box.bottom) : -1,
+          tabsFixed: tabs ? getComputedStyle(tabs).position === "fixed" : true,
+          header: Boolean(document.querySelector(".top .brand")?.checkVisibility() && document.querySelector(".menu-btn")?.checkVisibility()),
+          footer: Boolean(document.querySelector("footer a")),
           current: document.querySelector('.tx-app-tab[aria-current="page"]')?.textContent?.trim() || "",
           small: touch.filter((el) => el.getBoundingClientRect().height < 44).map((el) => el.textContent.trim().slice(0, 30)),
           text: document.body.innerText,
@@ -297,12 +298,12 @@ async function run(origin, browser) {
         `vw=${screen.vw} sw=${screen.sw}`,
       );
       expect(
-        `${path} at ${mw}px has its screens in a bar at the bottom`,
-        screen.tabsFixed && Math.abs(screen.tabsBottom - screen.vh) <= 1,
-        `fixed=${screen.tabsFixed} bottom=${screen.tabsBottom} of ${screen.vh}`,
+        `${path} at ${mw}px has the site's header, menu and footer, and its screens in the page`,
+        screen.header && screen.footer && !screen.tabsFixed,
+        `header=${screen.header} footer=${screen.footer} fixed=${screen.tabsFixed}`,
       );
       expect(
-        `${path} at ${mw}px marks ${title} in the bar`,
+        `${path} at ${mw}px marks ${title} among the screens`,
         screen.current === title,
         screen.current,
       );
@@ -426,8 +427,8 @@ async function run(origin, browser) {
     await evaluate('document.querySelector(".menu-btn")?.click(); true');
   }
 
-  // ---- the same screens on a computer: the site's links in the bar, the
-  // screens as tabs under it, and no bar at the bottom.
+  // ---- the same screens on a computer: the site's own header, and the
+  // screens as tabs in the page.
   await size(1280, 800, false);
   for (const [path, title] of [
     ["/ai", "Models"],
@@ -438,7 +439,7 @@ async function run(origin, browser) {
     await sleep(300);
     const wide = await evaluate(`({
       tabs: getComputedStyle(document.querySelector(".tx-app-tabs")).position,
-      site: getComputedStyle(document.querySelector(".tx-app-site")).display,
+      site: Boolean(document.querySelector(".top .index a")?.checkVisibility()),
       sw: document.documentElement.scrollWidth,
     })`);
     expect(
@@ -446,7 +447,7 @@ async function run(origin, browser) {
       wide.tabs === "static",
       wide.tabs,
     );
-    expect(`${path} on a computer shows the site's links`, wide.site === "flex", wide.site);
+    expect(`${path} on a computer shows the site's links`, wide.site, String(wide.site));
     expect(`${path} on a computer does not scroll sideways`, wide.sw <= 1280, String(wide.sw));
     await shot(`${title.toLowerCase()}-1280.png`);
   }

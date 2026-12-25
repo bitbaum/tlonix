@@ -36,7 +36,7 @@ export default async function AccountMenuPage({ searchParams }: { searchParams: 
     user = {
       name: session.user.name || null,
       email: isDeliverable(session.user.email) ? session.user.email : null,
-      image: avatarFor(profile?.avatarInitial ?? null),
+      image: session.user.image || avatarFor(profile?.avatarInitial ?? null),
     };
   }
   return (

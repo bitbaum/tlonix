@@ -5,7 +5,6 @@ import { headers } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 import { MyComputers } from "@/components/portal/my-computers";
 import { MyLibrary, type SavedEntry } from "@/components/portal/my-library";
-import { ProfileForm } from "@/components/portal/profile-form";
 import { AccountShell, Group } from "@/components/portal/shell";
 import { sessionFor } from "@/lib/auth";
 import { postgresComputerStore } from "@/lib/computer-store";
@@ -19,10 +18,25 @@ import { SITE } from "@/lib/site";
 export const metadata: Metadata = { title: `You · ${SITE.name}` };
 export const dynamic = "force-dynamic";
 
+/** Nobody's letter and nobody's picture yet: a person, not a dot. */
+function PersonIcon() {
+  return (
+    <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor">
+      <circle cx="12" cy="8.5" r="3.75" strokeWidth="1.4" />
+      <path
+        d="M4.75 20c.7-3.9 3.6-6 7.25-6s6.55 2.1 7.25 6"
+        strokeWidth="1.4"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
+
 /**
  * /me: who a person is here, and what is theirs: the name the menu shows,
- * the letter on their avatar, and the works they saved from the Library.
- * Signing in and leaving are on /me/account; the configuration is /machine.
+ * their picture, their computers, and the works they saved from the Library.
+ * The name, the picture, signing in and leaving are on /me/account; the
+ * configuration is /machine.
  */
 export default async function MePage() {
   if (!portalOpen()) notFound();
@@ -44,30 +58,29 @@ export default async function MePage() {
   const library: SavedEntry[] | null =
     saved && saved.map((s) => ({ ...s, title: workTitle(s.workId) }));
   const email = isDeliverable(user.email) ? user.email : null;
-  const avatar = avatarFor(profile.avatarInitial);
+  const avatar = user.image || avatarFor(profile.avatarInitial);
   const initials = initialsFor({ name: user.name });
 
   return (
     <AccountShell current="you" signedIn portal title="You">
       <div className="tx-me-head">
         {avatar ? (
-          // A data: address drawn on the server (lib/profile.ts); nothing is fetched.
+          // The person's own small picture (accountkit), or their letter; nothing is fetched from elsewhere.
           // eslint-disable-next-line @next/next/no-img-element
           <img className="tx-avatar" src={avatar} alt="" width={56} height={56} />
         ) : (
           <span className="tx-avatar" aria-hidden="true">
-            {initials || "·"}
+            {initials || <PersonIcon />}
           </span>
         )}
         <div>
           <p className="tx-me-name">{user.name || "No name yet"}</p>
           {email && <p className="tx-hint">{email}</p>}
         </div>
+        <a className="tx-btn" href="/me/account">
+          {user.name || user.image ? "Change" : "Add a name and a picture"}
+        </a>
       </div>
-
-      <Group title="Your name here">
-        <ProfileForm initial={{ name: user.name ?? "", avatarInitial: profile.avatarInitial }} />
-      </Group>
 
       <Group title="Your computers" id="computers">
         {computers ? (

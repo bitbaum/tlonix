@@ -1,13 +1,12 @@
 import type { ReactNode } from "react";
-import { SITE } from "@/lib/site";
+import { Band, SiteFrame } from "@/components/site-frame";
 
 export type ShellTab = "you" | "machine" | "models" | "account";
 
 /**
- * The frame around a person's own screens: You, Machine, Models, Account.
- * On a computer it is the site's bar with the four as tabs under it; on a
- * phone the four sit at the bottom, where a thumb is, as in an app. Each is a
- * screen of its own and none is a section to scroll to.
+ * A person's own screens: You, Machine, Models, Account. They are pages of
+ * the site (components/site-frame.tsx) with the four as tabs under the title,
+ * the same on a phone and on a computer.
  *
  * Machine and Models need no account, so they are open to everybody; You and
  * Account lead to the sign-in when nobody is signed in, and are left out
@@ -46,52 +45,33 @@ export function AccountShell({
       : []),
   ];
   return (
-    <div className="tx-app">
-      <header className="tx-app-bar">
-        <a className="tx-app-mark" href="/">
-          {SITE.name}
-        </a>
-        <nav className="tx-app-site" aria-label="The site">
-          <a href="/install.html">Install</a>
-          <a href="/guide.html">{SITE.guide}</a>
-          <a href="/worlds.html">Worlds</a>
-          <a href="/library.html">Library</a>
-          <a href="/manual.html">Manual</a>
+    <SiteFrame>
+      <Band title={title} lede={lede}>
+        <nav className="tx-app-tabs" aria-label="Your screens">
+          {tabs.map((tab) => (
+            <a
+              key={tab.id}
+              href={tab.href}
+              className="tx-app-tab"
+              aria-current={tab.id === current ? "page" : undefined}
+            >
+              <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false">
+                <path
+                  d={ICON[tab.id]}
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.6"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+              <span>{tab.label}</span>
+            </a>
+          ))}
         </nav>
-        {portal && !signedIn ? (
-          <a className="tx-app-signin" href="/sign-in?next=%2Fme">
-            Sign in
-          </a>
-        ) : null}
-      </header>
-      <nav className="tx-app-tabs" aria-label="Your screens">
-        {tabs.map((tab) => (
-          <a
-            key={tab.id}
-            href={tab.href}
-            className="tx-app-tab"
-            aria-current={tab.id === current ? "page" : undefined}
-          >
-            <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false">
-              <path
-                d={ICON[tab.id]}
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.6"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
-            <span>{tab.label}</span>
-          </a>
-        ))}
-      </nav>
-      <main className="tx-app-main">
-        <h1 className="tx-app-title">{title}</h1>
-        {lede ? <p className="tx-app-lede">{lede}</p> : null}
-        {children}
-      </main>
-    </div>
+      </Band>
+      <div className="wrap tx-app-main">{children}</div>
+    </SiteFrame>
   );
 }
 
