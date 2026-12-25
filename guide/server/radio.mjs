@@ -154,6 +154,7 @@ export class Radio {
   async next(byItself = false) {
     const turn = ++this.turn;
     if (!byItself) this.heard = 0;
+    this.at = 0; // only a pause leaves a place to go on from
     for (let tries = Math.min(4, this.queue.length); tries > 0; tries--) {
       const s = this.queue.shift();
       this.queue.push(s);

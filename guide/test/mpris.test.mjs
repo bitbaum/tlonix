@@ -18,8 +18,10 @@ test("title, artist, pause where it was, next and back, over the bus", { skip: n
   t.after(() => (mine.disconnect(), theirs.disconnect(), daemon.kill()));
 
   const asked = [];
+  let heard; // the player of the sound: its end is the track's end
   const start = (cmd, args) => {
     const p = Object.assign(new EventEmitter(), { stdout: new PassThrough(), stdin: new PassThrough(), kill: () => {} });
+    if (cmd === "pw-cat") heard = p;
     if (cmd === "ffmpeg") (asked.push(args), setImmediate(() => p.stdout.write("sound")));
     return p;
   };
@@ -58,6 +60,23 @@ test("title, artist, pause where it was, next and back, over the bus", { skip: n
   await press("Next");
   await until("Playing", "Two");
   assert.ok(!asked.at(-1).includes("-ss"), "the next one starts at its beginning");
+  // Paused, then Next: the new one from its beginning, also after another pause of nothing.
+  radio.began -= 30_000;
+  await press("PlayPause");
+  await until("Paused", "Two");
+  await press("Next");
+  await until("Playing", "Three");
+  assert.ok(!asked.at(-1).includes("-ss"), "Three starts at its beginning");
+  // Each reaches its end by itself: the next one, and after the last one, silence.
+  await press("Next");
+  await until("Playing", "One");
+  for (const [status, title] of [["Playing", "Two"], ["Playing", "Three"], ["Stopped", "Three"]]) {
+    heard.emit("exit", 0);
+    await until(status, title);
+  }
+  await press("Play");
+  await until("Playing", "Three");
+  assert.ok(!asked.at(-1).includes("-ss"), "what was heard to its end starts anew");
   await call(NAME, P[1], "org.mpris.MediaPlayer2", "Raise", "", [], theirs);
   assert.equal(raised, 1);
 });

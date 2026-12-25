@@ -284,6 +284,33 @@
             cc main.c -o $out/bin/foreign $(pkg-config --cflags --libs glib-2.0 nss)
             patchelf --set-interpreter /lib64/ld-linux-x86-64.so.2 --remove-rpath $out/bin/foreign
           '';
+      # Two short tracks, as somebody keeps them: Music/Artist/01 Title.ogg.
+      tracks =
+        let
+          inherit (nodes.machine.nixpkgs) pkgs;
+        in
+        pkgs.runCommand "two-tracks" { nativeBuildInputs = [ pkgs.ffmpeg-headless ]; } ''
+          mkdir -p "$out/Test Artist"
+          ffmpeg -loglevel error -f lavfi -i sine=frequency=330:duration=300 "$out/Test Artist/01 First tone.ogg"
+          ffmpeg -loglevel error -f lavfi -i sine=frequency=440:duration=300 "$out/Test Artist/02 Second tone.ogg"
+        '';
+      # "Play Test Artist", as a model would ask for it.
+      playArtist = builtins.toFile "play-artist.jsonl" (
+        lib.concatMapStrings (m: builtins.toJSON ({ jsonrpc = "2.0"; } // m) + "\n") [
+          { id = 1; method = "initialize"; params.protocolVersion = "2025-06-18"; }
+          {
+            id = 2;
+            method = "tools/call";
+            params = {
+              name = "play_music";
+              arguments = {
+                action = "play";
+                what = "test artist";
+              };
+            };
+          }
+        ]
+      );
       # As from a terminal on alice's desktop.
       # What a model would send to have a World drawn, as `tlonix-guide mcp` reads it.
       newWorld = builtins.toFile "new-world.jsonl" (
@@ -709,6 +736,32 @@
           machine.send_key("ctrl-q") # quits the file window, and only if it is the one in front
           machine.wait_until_fails("${asAlice "systemctl --user is-active --quiet behind"}", timeout=20)
           machine.succeed("${asAlice "systemctl --user stop before player"}")
+          machine.sleep(3)
+
+      with subtest("what Virgil plays from alice's own files is in the bar, and answers the hand there"):
+          machine.succeed("${asAlice "mkdir -p /home/alice/Music"}")
+          machine.succeed("${asAlice "cp -r --no-preserve=mode ${tracks}/. /home/alice/Music/"}")
+          said = machine.succeed("${asAlice "tlonix-guide mcp < ${playArtist}"}")
+          assert "First tone by Test Artist, from your music" in said, said[:2000]
+          virgil = "${asAlice "busctl --user get-property org.mpris.MediaPlayer2.virgil /org/mpris/MediaPlayer2 org.mpris.MediaPlayer2.Player PROPERTY"} | grep -q "
+          status, about = [virgil.replace("PROPERTY", p) for p in ("PlaybackStatus", "Metadata")]
+          machine.wait_until_succeeds(status + "Playing", timeout=20)
+          machine.succeed(about + "'First tone'")
+          machine.sleep(3)
+          machine.succeed("${asAlice "sh /etc/tlonix-test/open-playing.sh"}")
+          machine.sleep(5)
+          machine.screenshot("playing-virgil")
+          machine.send_key("spc")
+          machine.wait_until_succeeds(status + "Paused", timeout=20)
+          machine.send_key("right")
+          machine.wait_until_succeeds(about + "'Second tone'", timeout=20)
+          machine.wait_until_succeeds(status + "Playing", timeout=20)
+          machine.send_key("esc")
+          # Silent again, and out of the bar, for what comes after.
+          machine.succeed("${asAlice "systemctl --user restart tlonix-guide.service"}")
+          machine.wait_until_fails("${asAlice "busctl --user status org.mpris.MediaPlayer2.virgil"}", timeout=30)
+          machine.wait_until_succeeds("test -s /run/user/1000/tlonix-guide/token", timeout=60)
+          machine.succeed("rm -r '/home/alice/Music/Test Artist'")
           machine.sleep(3)
 
       with subtest("the clock: its panel opens without a network, and the service that rings is there"):
