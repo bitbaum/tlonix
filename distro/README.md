@@ -118,7 +118,9 @@ things a person does with the machine. Each level answers `--help`.
 | `tlonix new NAME [kind]` | starts a project: a folder with git, and with its own tools if you name a kind; shows what it makes and asks first |
 | `tlonix env [kind]` | gives the project in this folder its own tools (`shell.nix` and `.envrc`), chosen by what the folder holds or by name; shows both and asks, and never writes over a file; `--list` names the kinds |
 | `tlonix git` | sets git up with a few questions: your name, your address, a key for this computer if you want one; nothing is sent. `tlonix git key` prints the public half |
-| `tlonix code [helper]` | starts your coding helper in the folder you are in, with the project's own tools once you allowed them; `--list` shows which are here and which are at work, `--default` chooses the one that opens (else the first that is installed; `TLONIX_CODE` wins). The folder is kept as it was before (all but what a build leaves, files over 20 MB and projects inside it), and `tlonix code --undo` puts it back |
+| `tlonix code [helper]` | starts your coding helper in the folder you are in, with the project's own tools once you allowed them; `--list` shows which are here and which are at work, `--default` chooses the one that opens (else the first that is installed; `TLONIX_CODE` wins). The folder is kept as it was before (all but what a build leaves, files over 20 MB and projects inside it), and `tlonix code --undo` puts it back. `--here` starts OpenCode, Codex or Claude Code with a model on this computer (Ollama: `tlonix.ai.local.enable`): the largest you have that fits its memory and can work with files, under a second name that remembers 64,000 tokens (Ollama's own 4,000 are too few for this); with none it offers one that fits, and downloads it only after a yes. Nothing is written into the helper's own settings. `--box` starts any of them in a box (bubblewrap): it sees the project, read-only programs of the system and a home folder of the box's own (`~/.local/state/tlonix/box`, where it signs in once), and none of your other folders, keys, sockets or variables; the project's git hooks and git settings are read-only in it, because git runs them outside. The network stays open, so what is in the project can still be sent. `TLONIX_CODE_BOX=1` always uses it |
+| `tlonix try PROGRAM` | uses a program without installing it, from the nixpkgs this system is built from: one with a window opens, a command is there in this terminal until you type `exit`. It says what it is and how much it downloads, and asks when that is over 200 MB, when it is closed, and when it would have to be built. `--clean` gives it an empty home folder that is thrown away |
+| `tlonix ports` | what your own programs answer on: the port, the program, its folder, since when, and whether other computers could ask it; `stop PORT` ends one after a yes, never by force. A helper can read the list through `tlonix mcp`; what looks like a password in a command is taken out |
 | `tlonix agents` | the coding helpers here, and what each knows of this computer; `add` gives one the tools of `tlonix mcp`, `remove` takes them back. Both show what they would write, and ask |
 | `tlonix mcp` | those tools, for a helper to start: reading how the computer is, and proposing a change that waits for your yes in Virgil |
 | `tlonix shell plain` | new terminals have nothing added (`comfort` gives it back); your own choice, nobody else's |
@@ -231,7 +233,7 @@ that has none of it, from the binary cache's own numbers
 ## The image
 
 `nix build .#iso` gives one file, `result/iso/tlonix-0.3.0-preview-x86_64.iso`,
-of about 4.4 GiB (the `image` job prints its size and checksum).
+of about 4.5 GiB (the `image` job prints its size and checksum).
 The page for somebody using it is [`docs/install.md`](../docs/install.md);
 this is how it is made.
 
@@ -896,6 +898,14 @@ A project's own tools, after `tlonix env` or `tlonix new`:
 | Nix, for a `shell.nix` that `tlonix env` wrote | `cache.nixos.org` (the tools); `github.com` (the package set) only where that commit is not on the computer | When you first enter the folder after `direnv allow`, or start `tlonix code` in it; the package set also when you name a package to `tlonix env` | Which packages it asks for | Do not run `direnv allow`; `direnv deny` takes it back |
 
 What the tools fetch once they are there (uv, pnpm, cargo) is theirs.
+
+A program for once, and a coding helper with a model on this computer:
+
+| Who | Calls | When | Sends | Off switch |
+| --- | --- | --- | --- | --- |
+| Nix, for `tlonix try` | `cache.nixos.org`; for a closed program or one that has to be built, also where its maker keeps it | When you type it, for what is not on the computer yet | Which packages it asks for | Do not use it |
+| `tlonix code --here` | Ollama on `127.0.0.1`, or where you set `OLLAMA_HOST` | When you type it | Which model; after that the helper sends Ollama what you write | Do not use it |
+| Ollama, asked by `tlonix code --here` | `registry.ollama.ai` and the storage it points to | Only after your yes, when no model here can write code | Which model | Answer no |
 
 Klangy, when you play something:
 

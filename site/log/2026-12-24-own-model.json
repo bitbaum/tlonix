@@ -1,0 +1,42 @@
+{
+  "id": "own-model",
+  "at": "2026-12-24T21:00:00Z",
+  "works": true,
+  "words": {
+    "en": {
+      "title": "Your coding helper, with a model on your own computer",
+      "body": [
+        "<p>Type <code>tlonix code --here</code> in a project, and OpenCode, Codex or Claude Code works with a model that runs on your computer: no account, no bill, and it works without a network. Tlonix takes the largest model you have that fits, and gives it the memory such work needs, which most set-ups forget. If you have none, it names one that fits and downloads it only after your yes. It needs about 16 GB of memory, and it is weaker than the best models online: give it smaller tasks.</p>",
+        "<p><code>tlonix ports</code> says what is running on which port, in which project, and whether other computers could reach it. <code>tlonix ports stop 3000</code> ends it.</p>"
+      ]
+    },
+    "de": {
+      "title": "Dein Programmierhelfer, mit einem Modell auf deinem eigenen Computer",
+      "body": [
+        "<p>Tippe <code>tlonix code --here</code> in einem Projekt, und OpenCode, Codex oder Claude Code arbeitet mit einem Modell, das auf deinem Computer läuft: kein Konto, keine Rechnung, und es geht ohne Netz. Tlonix nimmt das größte Modell, das du hast und das hineinpasst, und gibt ihm das Gedächtnis, das solche Arbeit braucht und das meist vergessen wird. Hast du keines, nennt es eines, das passt, und lädt es erst nach deinem Ja. Es braucht etwa 16 GB Arbeitsspeicher und ist schwächer als die besten Modelle im Netz: gib ihm kleinere Aufgaben.</p>",
+        "<p><code>tlonix ports</code> sagt, was auf welchem Port läuft, in welchem Projekt, und ob andere Computer es erreichen könnten. <code>tlonix ports stop 3000</code> beendet es.</p>"
+      ]
+    },
+    "es": {
+      "title": "Tu ayudante de programación, con un modelo en tu propio ordenador",
+      "body": [
+        "<p>Escribe <code>tlonix code --here</code> en un proyecto, y OpenCode, Codex o Claude Code trabaja con un modelo que corre en tu ordenador: sin cuenta, sin factura, y funciona sin red. Tlonix toma el modelo más grande que tengas y que quepa, y le da la memoria que ese trabajo necesita y que casi siempre se olvida. Si no tienes ninguno, nombra uno que cabe y lo descarga solo después de tu sí. Necesita unos 16 GB de memoria y es más débil que los mejores modelos en línea: dale tareas más pequeñas.</p>",
+        "<p><code>tlonix ports</code> dice qué corre en cada puerto, en qué proyecto, y si otros ordenadores podrían llegar a él. <code>tlonix ports stop 3000</code> lo termina.</p>"
+      ]
+    },
+    "fr": {
+      "title": "Votre assistant de code, avec un modèle sur votre propre ordinateur",
+      "body": [
+        "<p>Tapez <code>tlonix code --here</code> dans un projet, et OpenCode, Codex ou Claude Code travaille avec un modèle qui tourne sur votre ordinateur : pas de compte, pas de facture, et cela marche sans réseau. Tlonix prend le plus grand modèle que vous avez et qui y tient, et lui donne la mémoire que ce travail demande et que l’on oublie presque toujours. Si vous n’en avez aucun, il en nomme un qui convient et ne le télécharge qu’après votre oui. Il faut environ 16 Go de mémoire, et il est plus faible que les meilleurs modèles en ligne : donnez-lui de plus petites tâches.</p>",
+        "<p><code>tlonix ports</code> dit ce qui tourne sur quel port, dans quel projet, et si d’autres ordinateurs pourraient l’atteindre. <code>tlonix ports stop 3000</code> l’arrête.</p>"
+      ]
+    },
+    "pt-BR": {
+      "title": "Seu ajudante de programação, com um modelo no seu próprio computador",
+      "body": [
+        "<p>Digite <code>tlonix code --here</code> em um projeto, e o OpenCode, o Codex ou o Claude Code trabalha com um modelo que roda no seu computador: sem conta, sem fatura, e funciona sem rede. O Tlonix pega o maior modelo que você tem e que cabe, e dá a ele a memória que esse trabalho pede e que quase sempre é esquecida. Se você não tem nenhum, ele indica um que cabe e só baixa depois do seu sim. Precisa de cerca de 16 GB de memória e é mais fraco que os melhores modelos on-line: dê a ele tarefas menores.</p>",
+        "<p><code>tlonix ports</code> diz o que está rodando em cada porta, em qual projeto, e se outros computadores poderiam alcançá-lo. <code>tlonix ports stop 3000</code> encerra.</p>"
+      ]
+    }
+  }
+}

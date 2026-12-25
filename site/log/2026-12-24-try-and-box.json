@@ -1,0 +1,42 @@
+{
+  "id": "try-and-box",
+  "at": "2026-12-24T21:30:00Z",
+  "works": true,
+  "words": {
+    "en": {
+      "title": "Try any program without installing it, and a box for your coding helper",
+      "body": [
+        "<p><code>tlonix try blender</code>, and Blender opens. Close it, and it is not in your menu and not part of your system. It works for any of about a hundred thousand programs; the size of the download is said first. With <code>--clean</code> the program gets an empty home folder that is thrown away afterwards.</p>",
+        "<p><code>tlonix code --box</code> starts your coding helper in a box: it sees the project you are in and none of your other folders, keys or passwords. The network stays open, because most helpers think online.</p>"
+      ]
+    },
+    "de": {
+      "title": "Jedes Programm ausprobieren, ohne es zu installieren, und eine Box für deinen Programmierhelfer",
+      "body": [
+        "<p><code>tlonix try blender</code>, und Blender öffnet sich. Schließ es, und es steht nicht in deinem Menü und gehört nicht zu deinem System. Das geht mit jedem von etwa hunderttausend Programmen; wie viel geladen wird, steht vorher da. Mit <code>--clean</code> bekommt das Programm einen leeren persönlichen Ordner, der danach weggeworfen wird.</p>",
+        "<p><code>tlonix code --box</code> startet deinen Programmierhelfer in einer Box: Er sieht das Projekt, in dem du bist, und keinen deiner anderen Ordner, Schlüssel oder Passwörter. Das Netz bleibt offen, weil die meisten Helfer online denken.</p>"
+      ]
+    },
+    "es": {
+      "title": "Prueba cualquier programa sin instalarlo, y una caja para tu ayudante de programación",
+      "body": [
+        "<p><code>tlonix try blender</code>, y Blender se abre. Ciérralo, y no está en tu menú ni forma parte de tu sistema. Funciona con cualquiera de unos cien mil programas; antes se dice cuánto se descarga. Con <code>--clean</code> el programa recibe una carpeta personal vacía que después se tira.</p>",
+        "<p><code>tlonix code --box</code> inicia tu ayudante de programación en una caja: ve el proyecto en el que estás y ninguna de tus otras carpetas, claves o contraseñas. La red queda abierta, porque la mayoría de los ayudantes piensan en línea.</p>"
+      ]
+    },
+    "fr": {
+      "title": "Essayez n’importe quel programme sans l’installer, et une boîte pour votre assistant de code",
+      "body": [
+        "<p><code>tlonix try blender</code>, et Blender s’ouvre. Fermez-le : il n’est pas dans votre menu et ne fait pas partie de votre système. Cela marche avec environ cent mille programmes ; la taille du téléchargement est dite d’abord. Avec <code>--clean</code>, le programme reçoit un dossier personnel vide, jeté ensuite.</p>",
+        "<p><code>tlonix code --box</code> lance votre assistant de code dans une boîte : il voit le projet où vous êtes, et aucun de vos autres dossiers, clés ou mots de passe. Le réseau reste ouvert, car la plupart des assistants pensent en ligne.</p>"
+      ]
+    },
+    "pt-BR": {
+      "title": "Experimente qualquer programa sem instalar, e uma caixa para seu ajudante de programação",
+      "body": [
+        "<p><code>tlonix try blender</code>, e o Blender abre. Feche, e ele não está no seu menu nem faz parte do seu sistema. Funciona com qualquer um de cerca de cem mil programas; o tamanho do download é dito antes. Com <code>--clean</code>, o programa recebe uma pasta pessoal vazia, que depois é jogada fora.</p>",
+        "<p><code>tlonix code --box</code> inicia seu ajudante de programação em uma caixa: ele vê o projeto em que você está e nenhuma das suas outras pastas, chaves ou senhas. A rede fica aberta, porque a maioria dos ajudantes pensa on-line.</p>"
+      ]
+    }
+  }
+}

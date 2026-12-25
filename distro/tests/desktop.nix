@@ -404,7 +404,7 @@
       with subtest("the sky is installed, with a shader compiled at build time"):
           machine.succeed("test -s ${plugin}/metadata.json")
           machine.succeed("test -s ${plugin}/contents/shaders/sky.frag.qsb")
-          machine.succeed("ls ${plugin}/contents/worlds/*.frag.qsb | wc -l | grep -qx 13")  # eleven Worlds, one day's bake, the rain
+          machine.succeed("ls ${plugin}/contents/worlds/*.frag.qsb | wc -l | grep -qx 14")  # twelve Worlds, one day's bake, the rain
           machine.succeed("${asAlice "kpackagetool6 --type Plasma/Wallpaper --list --global"} | grep -q '^${id}$'")
 
       with subtest("the configured terminal (Kitty + Zellij) is installed with Tlonix defaults"):
@@ -421,6 +421,18 @@
           # PipeWire asked for precedence, and got it.
           machine.wait_until_succeeds("journalctl -b -u rtkit-daemon --no-pager | grep -q 'Successfully made thread'", timeout=60)
           machine.succeed("${asAlice "SSH_AUTH_SOCK=/run/user/1000/ssh-agent ssh-add -l 2>&1 || true"} | grep -q 'no identities'")
+
+      with subtest("a coding helper in a box sees the project and nothing else of alice's"):
+          # (A shell from the store stands in for the helper.)
+          machine.succeed(
+              "install -d -o alice -g users /home/alice/box /home/alice/box/bin /home/alice/box/shop /home/alice/box/private",
+              "echo secret > /home/alice/box/private/key",
+              "ln -s $(readlink -f /run/current-system/sw/bin/bash) /home/alice/box/bin/claude",
+              "printf 'ls -A ~/box\\ncat ~/box/private/key 2>/dev/null\\ntest -S /run/user/1000/bus || echo no-desktop\\necho made > made.txt\\n' > /home/alice/box/shop/look.sh",
+          )
+          boxed = machine.succeed("${asAlice "cd ~/box/shop && PATH=$HOME/box/bin:$PATH tlonix code --box claude -- ./look.sh 2>/dev/null"}")
+          assert boxed.split() == ["shop", "no-desktop"], boxed
+          machine.succeed("grep -qx made /home/alice/box/shop/made.txt && rm -r /home/alice/box")
 
       with subtest("the sky is the wallpaper, and it is drawing"):
           machine.wait_until_succeeds(
