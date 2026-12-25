@@ -25,6 +25,7 @@ const REFUSAL = /\bno (setting|mood)\b/i;
 const ANSWERS = {
   play_music: (r) => r?.said,
   open_app: (r) => r?.said,
+  try_app: (r) => r?.said,
   search_apps: (r) => r?.apps?.length && "These would do it. Ask me about any of them.",
 };
 const CHANGES = new Set(["preview", "propose_system_change", "undo", "keep"]);

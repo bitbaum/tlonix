@@ -258,6 +258,7 @@ ANSWERS.basel = {
   undo: true,
 };
 routes["GET /api/desk"] = () => scenario.desk ?? { on: false };
+routes["GET /api/trying"] = () => ({ trying: scenario.trying ?? [] });
 routes["GET /api/account"] = () => ({ signedIn: false, name: "", asking: false, asks: [], ...scenario.account });
 routes["GET /api/keys"] = async () => ({ groups: await keysNow({ file: "/nonexistent" }) });
 const letGo = async () => {
@@ -397,6 +398,8 @@ const STATES = [
   { name: "07-ready-to-approve", do: [type("get my printer working"), enter], wait: 1500 },
   { name: "08-careful", set: { proposals: [CAREFUL] } },
   { name: "08a-getting-ready", set: { proposals: [{ ...PROPOSAL, status: "building", progress: "building '/nix/store/7k2…-cups-2.4.14.drv'" }] } },
+  { name: "42a-try-asks", set: { trying: [{ id: "t1", name: "Blender", attr: "blender", about: "3D Creation/Animation/Publishing System", size: "1.3 GiB", notes: [], line: "" , status: "asks", line: "1.3 GiB" }] }, has: "Try Blender? That is 1.3 GiB." },
+  { name: "42b-try-over", set: { trying: [{ id: "t1", name: "Blender", attr: "blender", about: "3D Creation/Animation/Publishing System", size: "1.3 GiB", notes: [], line: "" , status: "over" }] }, has: "Keep it?" },
   { name: "08b-done", set: { proposals: [{ ...PROPOSAL, status: "switched", progress: "Done. The new system is running." }] } },
   { name: "08c-did-not-work", set: { proposals: [{ ...PROPOSAL, status: "failed", progress: "The build failed, so nothing changed. error: attribute 'nssmdns5' missing" }] } },
   { name: "09-changed", set: { card: CARD } },

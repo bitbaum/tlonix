@@ -83,6 +83,7 @@ import { honestReply } from "./model/honest.mjs";
 import { Memory, memoryWish, quoted } from "./memory.mjs";
 import { asksPlaying } from "../shared/play.mjs";
 import { announce } from "./mpris.mjs";
+import { Trying, tryWish } from "./trying.mjs";
 import { musicPlaces } from "./musicplaces.mjs";
 import { ownMusic } from "./ownmusic.mjs";
 import { compactPrompt, hint, systemPrompt } from "./model/prompt.mjs";
@@ -601,7 +602,8 @@ async function serve() {
       return { forgotten: item.text, note: "The window tells them." };
     },
   };
-  const toolCtx = () => ({ mind, state, system, catalogue, moods, screen, doing, namesStay: () => namesStay, reading, report, products, desk, ask: askDesk, maker, stopped: () => unwanted, outside: () => !turnBusy, confirm: async (q) => (visible || (await toggle(true, "app").catch(() => {})), await products.confirm(q)) });
+  const trying = new Trying({ log, changed: (t) => events.emit("trying", t) });
+  const toolCtx = () => ({ mind, trying, state, system, catalogue, moods, screen, doing, namesStay: () => namesStay, reading, report, products, desk, ask: askDesk, maker, stopped: () => unwanted, outside: () => !turnBusy, confirm: async (q) => (visible || (await toggle(true, "app").catch(() => {})), await products.confirm(q)) });
   const offers = offerSource(() => systemStatus());
   // The setup that suits this computer: read anew each time, it takes milliseconds.
   async function setup() {
@@ -726,6 +728,10 @@ async function serve() {
         const a = await products.answer(was.ask, true);
         return await plain(a.status === "done" ? `Done: ${a.title}.` : `That did not work: ${a.said}`.slice(0, 300), { done: a.status === "done" });
       }
+      if (was?.trying && short !== "undo" && trying.list().some((t) => t.id === was.trying && t.status === "asks")) {
+        trying.answer(was.trying, short === "yes");
+        return await plain(short === "yes" ? "It opens when it is here." : "All right, I leave it.");
+      }
       if (was?.question && short !== "undo") {
         await takes.drop(take);
         return { text: "", done: false, changed: [], undo: false, tried: false, rest: text };
@@ -752,6 +758,18 @@ async function serve() {
       const line = `${p.sentence} I am getting it ready; it waits for your yes.`;
       await remember(chat, text, line, [], { id });
       return { text: line, done: false, changed: [], undo: false, tried: false, yes: true, rest: "" };
+    }
+    // "Let me try Blender": one of the catalogue, so no model is needed. One that is here already just opens.
+    const test = tryWish(text);
+    if (test && !over()) {
+      await takes.drop(take);
+      const here = (await menuApps().catch(() => [])).some((a) => a.name === test.name);
+      const r = await (here ? doing.open(test.name) : trying.begin(test.attr, test.name)).catch((e) => ({ line: `That did not work: ${e.message}.` }));
+      const line = r.line ?? r.said ?? r.none;
+      lastly = { chat, trying: r.id, did: Boolean(r.id) };
+      heard.since.push({ role: "user", content: text }, { role: "assistant", content: line });
+      await remember(chat, text, line, [], { id });
+      return { text: line, done: Boolean(r.id || r.said), changed: [], undo: false, tried: false, rest: "" };
     }
     if (asksPlaying(text) && radio.status().playing) {
       await takes.drop(take);
@@ -1285,6 +1303,14 @@ async function serve() {
       const { id, yes } = await readJson(req);
       return await products.answer(String(id), yes === true);
     },
+    "GET /api/trying": () => ({ trying: trying.list() }),
+    // answer: yes to what it asked; without one, the card goes.
+    "POST /api/trying": async (req) => {
+      const { id, yes } = await readJson(req);
+      if (yes === true) trying.answer(String(id), true);
+      else trying.close(String(id));
+      return {};
+    },
     "POST /api/stop": () => {
       stopTurn();
       return {};
@@ -1335,7 +1361,7 @@ async function serve() {
     "POST /api/system/cancel": async (req) => system.cancel(String((await readJson(req)).id)),
     "GET /api/events": (req, res) => {
       const send = sse(res);
-      const fns = ["pending", "recent", "system", "values", "looked", "show", "playing", "speech", "thinking", "models", "said", "chat", "listen", "released", "tapped", "account", "account-trouble", "ask", "desk", "draft", "memory"].map((ev) => {
+      const fns = ["pending", "recent", "system", "values", "looked", "show", "playing", "speech", "thinking", "models", "said", "chat", "listen", "released", "tapped", "account", "account-trouble", "ask", "desk", "draft", "memory", "trying"].map((ev) => {
         const fn = (data) => send(ev, data);
         events.on(ev, fn);
         return [ev, fn];

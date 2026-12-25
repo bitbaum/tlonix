@@ -118,6 +118,12 @@ is the same as Meta+Alt+Space.
   (CC0), made by `scripts/artists.mjs`. "On Spotify" names the place.
   "What's playing?" is answered without a model. The desktop is told what plays
   (`server/mpris.mjs`), so the bar, the media keys and a headset's button work.
+- **A program without installing it**: "let me try Blender"
+  (`server/trying.mjs`, by the desktop's `tlonix try`). It runs in a unit of
+  its own. What the command wants a yes for (over 200 MB, closed, to be built)
+  stands on the card, and only the person's yes passes `--yes`. When it is
+  closed the card offers to keep it, which is an ordinary install. Shut for the
+  model once it has read the web.
 - **What he knows about you**: "Remember that I'm vegetarian" is kept at once,
   word for word, without a model. A model may keep something too, but only by
   pointing at words the person really said (`server/memory.mjs`, `quoted`), and

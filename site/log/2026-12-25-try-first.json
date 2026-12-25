@@ -1,0 +1,47 @@
+{
+  "id": "try-first",
+  "at": "2026-12-25T10:00:00Z",
+  "works": true,
+  "words": {
+    "en": {
+      "title": "Try a program without installing it, and music in the bar",
+      "body": [
+        "<p>“Let me try Blender” opens Blender without installing it. When you close it, it is gone, and Virgil asks if you want to keep it. The files you saved stay. Before a large download, or a program whose code is closed, he asks first.</p>",
+        "<p>The bar and your keyboard's music keys now work for what Virgil plays: title, artist, pause and next. A song you paused goes on where it stopped.</p>",
+        "<p>Tried with tests, not yet in daily use.</p>"
+      ]
+    },
+    "de": {
+      "title": "Ein Programm ausprobieren, ohne es zu installieren, und Musik in der Leiste",
+      "body": [
+        "<p>„Ich möchte Blender ausprobieren“ öffnet Blender, ohne es zu installieren. Schliessen Sie es, ist es wieder weg, und Virgil fragt, ob Sie es behalten wollen. Was Sie gespeichert haben, bleibt. Vor einem grossen Download oder einem Programm mit geheimem Code fragt er zuerst.</p>",
+        "<p>Die Leiste und die Musiktasten Ihrer Tastatur funktionieren jetzt für das, was Virgil spielt: Titel, Künstler, Pause und Weiter. Ein angehaltenes Lied geht dort weiter, wo es aufgehört hat.</p>",
+        "<p>Geprüft mit Tests, noch nicht im täglichen Gebrauch.</p>"
+      ]
+    },
+    "es": {
+      "title": "Probar un programa sin instalarlo, y la música en la barra",
+      "body": [
+        "<p>«Quiero probar Blender» abre Blender sin instalarlo. Al cerrarlo desaparece, y Virgil pregunta si quieres quedártelo. Los archivos que guardaste se quedan. Antes de una descarga grande, o de un programa de código cerrado, pregunta primero.</p>",
+        "<p>La barra y las teclas de música del teclado ya funcionan con lo que pone Virgil: título, artista, pausa y siguiente. Una canción en pausa sigue donde se quedó.</p>",
+        "<p>Probado con tests, todavía no en el uso diario.</p>"
+      ]
+    },
+    "fr": {
+      "title": "Essayer un programme sans l'installer, et la musique dans la barre",
+      "body": [
+        "<p>« Je voudrais essayer Blender » ouvre Blender sans l'installer. Fermez-le, et il disparaît ; Virgil vous demande alors si vous voulez le garder. Les fichiers enregistrés restent. Avant un gros téléchargement, ou un programme au code fermé, il demande d'abord.</p>",
+        "<p>La barre et les touches de musique de votre clavier fonctionnent maintenant pour ce que joue Virgil : titre, artiste, pause et suivant. Un morceau mis en pause reprend là où il s'était arrêté.</p>",
+        "<p>Essayé avec des tests, pas encore au quotidien.</p>"
+      ]
+    },
+    "pt-BR": {
+      "title": "Testar um programa sem instalar, e a música na barra",
+      "body": [
+        "<p>“Quero testar Blender” abre o Blender sem instalar. Ao fechar, ele some, e o Virgil pergunta se você quer ficar com ele. Os arquivos que você salvou ficam. Antes de um download grande, ou de um programa de código fechado, ele pergunta primeiro.</p>",
+        "<p>A barra e as teclas de música do teclado agora funcionam com o que o Virgil toca: título, artista, pausa e próxima. Uma música pausada continua de onde parou.</p>",
+        "<p>Testado com testes, ainda não no uso diário.</p>"
+      ]
+    }
+  }
+}

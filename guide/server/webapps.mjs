@@ -89,7 +89,7 @@ export async function addStandardApps(file, dir = applicationsDir()) {
   return fresh;
 }
 
-async function onPath(name, env = process.env) {
+export async function onPath(name, env = process.env) {
   for (const dir of (env.PATH || "").split(delimiter)) {
     if (!dir) continue;
     try {

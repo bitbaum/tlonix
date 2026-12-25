@@ -28,7 +28,7 @@ import { PlaceView } from "./place";
 import { MemoryPage } from "./memory";
 import { Account, BEHIND, findPages, Privacy, SettingsArea, SettingsHome, SystemPages, ThisComputer, type Asked } from "./settings";
 import { Pages, Rail, RailButton, type Page } from "./rail";
-import type { AccountView, MemoryView, Area, AreaPage, Ask, DeskView, Draft, SystemPage, Models, Playing, Place, App, Card, CardItem, Mood, Offer, Option, Proposal, Recent, Setting, SpeechView, ThinkView, Value } from "./types";
+import type { AccountView, MemoryView, Area, AreaPage, Ask, DeskView, Draft, SystemPage, Models, Playing, Place, App, Card, CardItem, Mood, Offer, Option, Proposal, Trial, Recent, Setting, SpeechView, ThinkView, Value } from "./types";
 
 type Said = { text: string; attachments: Attachment[] };
 /** An attachment as the file the paperclip would have read. */
@@ -197,6 +197,7 @@ function App() {
   const files = useAttachments(ATTACH);
   const [card, setCard] = useState<Card>({ items: [], sentence: "" });
   const [recent, setRecent] = useState<Recent[]>([]);
+  const [trials, setTrials] = useState<Record<string, Trial>>({}); // programs used without installing them
   const [asks, setAsks] = useState<Record<string, Ask>>({}); // in the person's name, waiting for their yes
   const [draft, setDraft] = useState<Draft>(null);
   const [desk, setDesk] = useState<DeskView>({ on: false });
@@ -376,6 +377,7 @@ function App() {
     api<AccountView & { asks: Ask[] }>("/api/account")
       .then(({ asks, ...a }) => (setAccount(a), setAsks(Object.fromEntries(asks.map((x) => [x.id, x])))))
       .catch(() => {});
+    api<{ trying: Trial[] }>("/api/trying").then((r) => setTrials(Object.fromEntries(r.trying.map((t) => [t.id, t])))).catch(() => {});
     api<{ proposals: Proposal[] }>("/api/system")
       .then((r) => setProposals(Object.fromEntries(r.proposals.map((p) => [p.id, p]))))
       .catch(() => {});
@@ -494,6 +496,7 @@ function App() {
               setDraft(d);
               if (d) setSettings((all) => all.map((s) => (s.id === "world" && !s.options?.some((o) => o.value === d.id) ? { ...s, options: [...(s.options ?? []), { value: d.id, label: d.name }] } : s)));
             }
+            else if (ev === "trying") setTrials(({ [data.id]: _, ...t }) => (data.gone ? t : { ...t, [data.id]: data }));
             else if (ev === "ask") setAsks(({ [data.id]: _, ...a }) => (data.over ? a : { ...a, [data.id]: data }));
             else if (ev === "playing") setPlaying(data);
             else if (ev === "speech") setSpeech(data);
@@ -1005,7 +1008,7 @@ function App() {
   const skyLook = byId.get("wallpaperLook");
   const deskStyle = byId.get("deskStyle");
   const open = Object.values(proposals);
-  const standing = open.length + Object.keys(asks).length + (desk.on && desk.png ? 1 : 0) + (draft ? 1 : 0); // cards that wait for a yes, of both kinds
+  const standing = open.length + Object.keys(trials).length + Object.keys(asks).length + (desk.on && desk.png ? 1 : 0) + (draft ? 1 : 0); // cards that wait for a yes, of both kinds
   const getApp = (attr: string) => {
     setQuery("");
     setPanel(null);
@@ -1208,6 +1211,9 @@ function App() {
     <>
             {Object.values(asks).map((a) => (
               <AskCard key={a.id} a={a} onTrouble={setNote} onGone={() => setAsks(({ [a.id]: _, ...rest }) => rest)} />
+            ))}
+            {Object.values(trials).map((t) => (
+              <TrialCard key={t.id} t={t} onTrouble={setNote} onKeep={() => propose("install", t.attr)} />
             ))}
             {open.map((p) => (
               <ProposalCard key={p.id} p={p} onAsk={onSend} />
@@ -1870,6 +1876,51 @@ function AskCard({ a, onTrouble, onGone }: { a: Ask; onTrouble: (m: string) => v
             Close
           </button>
         ) : null}
+      </div>
+    </div>
+  );
+}
+
+/** A program they try without installing it: how far it is, what it needs a yes for, and "keep it?" at the end. */
+function TrialCard({ t, onTrouble, onKeep }: { t: Trial; onTrouble: (m: string) => void; onKeep: () => void }) {
+  const say = (yes?: boolean) => void api("/api/trying", { id: t.id, yes }).catch((e) => onTrouble(e.message));
+  const busy = t.status === "looking" || t.status === "loading";
+  const sentence = {
+    looking: `Looking for ${t.name}.`,
+    loading: `Getting ${t.name}: ${t.size}.`,
+    asks: `Try ${t.name}? That is ${t.line}.`,
+    open: `${t.name} is open, and not installed.`,
+    over: `${t.name} is gone again. Keep it?`,
+    failed: `${t.name} did not open.`,
+  }[t.status];
+  const below = {
+    looking: "",
+    loading: "It opens by itself when it is here.",
+    asks: "Nothing is downloaded yet.",
+    open: "When you close it, it is gone. The files you save stay.",
+    over: "Keeping it puts it in your menu. Your files are there either way.",
+    failed: t.line,
+  }[t.status];
+  return (
+    <div className={`g-proposal ${t.status}`}>
+      <p className="g-sentence">{sentence}</p>
+      {[t.about, ...t.notes].filter(Boolean).map((l) => (
+        <p key={l} className="g-ask-line">{l}</p>
+      ))}
+      {below ? <p className={busy ? "g-progress busy" : "g-progress"}>{below}</p> : null}
+      <div className="g-actions">
+        {t.status === "asks" ? (
+          <button type="button" className="g-primary" onClick={() => say(true)}>
+            Yes
+          </button>
+        ) : t.status === "over" ? (
+          <button type="button" className="g-primary" onClick={() => (onKeep(), say())}>
+            Keep it
+          </button>
+        ) : null}
+        <button type="button" className="g-ghost" onClick={() => say()}>
+          {busy ? "Stop" : t.status === "asks" ? "No" : t.status === "over" ? "No, thanks" : "Close"}
+        </button>
       </div>
     </div>
   );

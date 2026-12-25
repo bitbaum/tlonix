@@ -90,6 +90,11 @@ export const TOOLS = [
     inputSchema: { type: "object", properties: {}, additionalProperties: false },
   },
   {
+    name: "try_app",
+    description: "Open a program for the person to try, without installing it: any in nixpkgs, by its package name (blender, gimp, kdePackages.kcalc). For \"let me try X\", \"can I test X first\". It is fetched, opens by itself, and is gone when they close it; the window then offers to keep it. A large download or a closed program waits for their yes in the window. Not for commands without a window.",
+    inputSchema: { type: "object", properties: { name: { type: "string" } }, required: ["name"], additionalProperties: false },
+  },
+  {
     name: "propose_system_change",
     description: "Propose a declarative, reversible system change: install any curated or nixpkgs app (kind install, value = nixpkgs attr or curated name, e.g. blender, obs-studio, kdePackages.kdenlive), remove a program that was installed through Virgil (kind remove, value = its name; the person's files stay; a web app is gone at once and can be added again), switch default terminal (kind terminal, value = kitty-zellij | ghostty | alacritty | wezterm | konsole), set the time zone (kind timezone, value = e.g. Europe/Zurich), system language (kind language, value = e.g. de_CH.UTF-8) or battery charge limit (kind chargeLimit, value = e.g. 80), or let the computer find printers (kind printing, value = on | off). The window builds it first and asks the person to approve; except for a web app, nothing changes without them.",
     inputSchema: {
@@ -319,7 +324,7 @@ async function readChanges(args, state, moods) {
  * describes. Sixteen tools cost a small model its speed and its aim; the
  * whole configuration is for a model that can plan (DESIGN.md R5, R10).
  */
-const COMPACT = new Set(["play_music", "open_app", "installed_apps", "search_settings", "search_apps", "list_worlds", "read_setting", "preview", "show_setting", "keep", "undo", "propose_system_change"]);
+const COMPACT = new Set(["play_music", "open_app", "try_app", "installed_apps", "search_settings", "search_apps", "list_worlds", "read_setting", "preview", "show_setting", "keep", "undo", "propose_system_change"]);
 export const COMPACT_TOOLS = TOOLS.filter((t) => COMPACT.has(t.name));
 
 /** A tool result for a model that reads only text: the picture replaced by a line saying so. */
@@ -334,7 +339,7 @@ const flakeOf = (system) => {
   return system.flakeDir;
 };
 
-export async function runTool(name, args, { state, system, catalogue, moods, screen, doing, namesStay, reading, report, products, desk, ask, maker, stopped, outside, confirm, mind }) {
+export async function runTool(name, args, { state, system, catalogue, moods, screen, doing, namesStay, reading, report, products, desk, ask, maker, stopped, outside, confirm, mind, trying }) {
   reading?.gate(name);
   switch (name) {
     case "remember":
@@ -367,6 +372,10 @@ export async function runTool(name, args, { state, system, catalogue, moods, scr
     }
     case "play_music":
       return args.action === "play" ? await doing.play(args.what) : args.action === "make" ? await doing.make(args.what) : await doing.halt(args.action);
+    case "try_app": {
+      const r = await trying.begin(String(args.name || ""));
+      return { said: r.line, note: "The window shows how far it is. Do not say that it is open or installed." };
+    }
     case "open_app":
       return await doing.open(String(args.name || ""));
     case "system_status":
