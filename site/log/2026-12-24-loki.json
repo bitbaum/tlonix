@@ -6,7 +6,7 @@
     "en": {
       "title": "Your computer can work for you in Loki",
       "body": [
-        "<p>Loki is where you say what you want built and AI agents do the work. A Tlonix computer can now be one of the computers they work on. Switch on “tlonix.loki.enable”, type “tlonix-loki sign-in” once and paste the key Loki gives you. The computer then appears on Loki's Compute page, with its AI tools and its NVIDIA graphics cards, for as long as you are logged in.</p>",
+        "<p>Loki is where you say what you want built and AI agents do the work. A Tlonix computer can now be one of the computers they work on. Switch on “tlonix.loki.enable”, type “tlonix-loki sign-in” once and type the code it shows in Loki. The computer then appears on Loki's Compute page, with its AI tools and its NVIDIA graphics cards, for as long as you are logged in.</p>",
         "<p>It does only the work you send to this computer, with your files and your tools, and your desktop goes first. Without the sign-in nothing runs and nothing is sent. The key stays in one file that only you can read. “tlonix-loki sign-out” takes the computer off again.</p>",
         "<p>This was tried with Loki's real agent against a stand-in for Loki, not yet in daily use.</p>"
       ]
@@ -14,7 +14,7 @@
     "de": {
       "title": "Dein Computer kann in Loki für dich arbeiten",
       "body": [
-        "<p>In Loki sagst du, was gebaut werden soll, und KI-Agenten machen die Arbeit. Ein Computer mit Tlonix kann jetzt einer der Computer sein, auf denen sie arbeiten. Schalte “tlonix.loki.enable” ein, tippe einmal “tlonix-loki sign-in” und füge den Schlüssel ein, den Loki dir gibt. Der Computer erscheint dann in Loki auf der Seite Compute, mit seinen KI-Werkzeugen und seinen Grafikkarten von NVIDIA, solange du angemeldet bist.</p>",
+        "<p>In Loki sagst du, was gebaut werden soll, und KI-Agenten machen die Arbeit. Ein Computer mit Tlonix kann jetzt einer der Computer sein, auf denen sie arbeiten. Schalte “tlonix.loki.enable” ein, tippe einmal “tlonix-loki sign-in” und gib den Code, den er zeigt, in Loki ein. Der Computer erscheint dann in Loki auf der Seite Compute, mit seinen KI-Werkzeugen und seinen Grafikkarten von NVIDIA, solange du angemeldet bist.</p>",
         "<p>Er macht nur die Arbeit, die du an diesen Computer schickst, mit deinen Dateien und deinen Werkzeugen, und dein Desktop geht vor. Ohne die Anmeldung läuft nichts und wird nichts gesendet. Der Schlüssel bleibt in einer Datei, die nur du lesen kannst. “tlonix-loki sign-out” nimmt den Computer wieder heraus.</p>",
         "<p>Geprüft ist das mit Lokis echtem Agenten und einem Stellvertreter für Loki, noch nicht im Alltag.</p>"
       ]
@@ -22,7 +22,7 @@
     "es": {
       "title": "Tu computadora puede trabajar para ti en Loki",
       "body": [
-        "<p>En Loki dices qué quieres construir y unos agentes de IA hacen el trabajo. Una computadora con Tlonix ya puede ser una de las que usan para trabajar. Activa “tlonix.loki.enable”, escribe una vez “tlonix-loki sign-in” y pega la clave que te da Loki. La computadora aparece entonces en la página Compute de Loki, con sus herramientas de IA y sus tarjetas gráficas NVIDIA, mientras tengas la sesión abierta.</p>",
+        "<p>En Loki dices qué quieres construir y unos agentes de IA hacen el trabajo. Una computadora con Tlonix ya puede ser una de las que usan para trabajar. Activa “tlonix.loki.enable”, escribe una vez “tlonix-loki sign-in” y escribe en Loki el código que muestra. La computadora aparece entonces en la página Compute de Loki, con sus herramientas de IA y sus tarjetas gráficas NVIDIA, mientras tengas la sesión abierta.</p>",
         "<p>Solo hace el trabajo que envías a esta computadora, con tus archivos y tus herramientas, y tu escritorio va primero. Sin esa conexión no corre nada ni se envía nada. La clave se queda en un solo archivo que solo tú puedes leer. “tlonix-loki sign-out” quita la computadora.</p>",
         "<p>Esto se probó con el agente real de Loki y un sustituto de Loki, todavía no en el uso diario.</p>"
       ]
@@ -30,7 +30,7 @@
     "fr": {
       "title": "Votre ordinateur peut travailler pour vous dans Loki",
       "body": [
-        "<p>Dans Loki, vous dites ce que vous voulez faire construire et des agents d'IA font le travail. Un ordinateur sous Tlonix peut maintenant être l'un de ceux sur lesquels ils travaillent. Activez “tlonix.loki.enable”, tapez une fois “tlonix-loki sign-in” et collez la clé que Loki vous donne. L'ordinateur apparaît alors sur la page Compute de Loki, avec ses outils d'IA et ses cartes graphiques NVIDIA, tant que votre session est ouverte.</p>",
+        "<p>Dans Loki, vous dites ce que vous voulez faire construire et des agents d'IA font le travail. Un ordinateur sous Tlonix peut maintenant être l'un de ceux sur lesquels ils travaillent. Activez “tlonix.loki.enable”, tapez une fois “tlonix-loki sign-in” et saisissez dans Loki le code affiché. L'ordinateur apparaît alors sur la page Compute de Loki, avec ses outils d'IA et ses cartes graphiques NVIDIA, tant que votre session est ouverte.</p>",
         "<p>Il ne fait que le travail que vous envoyez à cet ordinateur, avec vos fichiers et vos outils, et votre bureau passe d'abord. Sans cette connexion, rien ne tourne et rien n'est envoyé. La clé reste dans un seul fichier que vous seul pouvez lire. “tlonix-loki sign-out” retire l'ordinateur.</p>",
         "<p>Cela a été essayé avec le véritable agent de Loki et un remplaçant de Loki, pas encore au quotidien.</p>"
       ]
@@ -38,7 +38,7 @@
     "pt-BR": {
       "title": "O seu computador pode trabalhar para você no Loki",
       "body": [
-        "<p>No Loki você diz o que quer construir e agentes de IA fazem o trabalho. Um computador com Tlonix agora pode ser um dos computadores em que eles trabalham. Ative “tlonix.loki.enable”, digite uma vez “tlonix-loki sign-in” e cole a chave que o Loki dá a você. O computador aparece então na página Compute do Loki, com as ferramentas de IA e as placas de vídeo NVIDIA que tem, enquanto a sua sessão estiver aberta.</p>",
+        "<p>No Loki você diz o que quer construir e agentes de IA fazem o trabalho. Um computador com Tlonix agora pode ser um dos computadores em que eles trabalham. Ative “tlonix.loki.enable”, digite uma vez “tlonix-loki sign-in” e digite no Loki o código que ele mostra. O computador aparece então na página Compute do Loki, com as ferramentas de IA e as placas de vídeo NVIDIA que tem, enquanto a sua sessão estiver aberta.</p>",
         "<p>Ele só faz o trabalho que você envia para este computador, com os seus arquivos e as suas ferramentas, e a sua área de trabalho vem primeiro. Sem essa conexão nada roda e nada é enviado. A chave fica em um único arquivo que só você pode ler. “tlonix-loki sign-out” retira o computador.</p>",
         "<p>Isso foi testado com o agente real do Loki e um substituto do Loki, ainda não no dia a dia.</p>"
       ]

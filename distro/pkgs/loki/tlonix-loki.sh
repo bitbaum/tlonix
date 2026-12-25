@@ -4,15 +4,18 @@
 #   tlonix-loki status      whether it is, and whether Loki knows it
 #   tlonix-loki sign-out    take it off again
 #
-# The key Loki gives you is kept in one file in your home folder that only you
-# can read, where the agent looks for it. It is typed or pasted without being
-# shown, and is never an argument of a program (others could read it there).
+# Signing in shows a short code; you type it in Loki and say yes there, and the
+# computer collects its own key. That key is kept in one file in your home
+# folder that only you can read, where the agent looks for it. It is never
+# shown, and never an argument of a program (others could read it there).
+# `sign-in --key` takes a key you made in Loki instead.
 # LOKI_URL is set by the package (tlonix.loki.url).
 
 service=loki-agent.service
 dir="$HOME/.config/loki"
 key_file="$dir/fleet-runner-token"
 keys_page="$LOKI_URL/settings#agent"
+code_page="$LOKI_URL/compute?add=code"
 
 die() {
   echo "tlonix-loki: $*" >&2
@@ -21,10 +24,11 @@ die() {
 
 usage() {
   cat <<HELP
-Usage: tlonix-loki sign-in | status | sign-out
+Usage: tlonix-loki sign-in [--key] | status | sign-out
 
   sign-in    puts this computer on your Loki account ($LOKI_URL).
-             It opens the page where Loki makes a key; paste the key here.
+             It shows a code: type it in Loki and say yes.
+             With --key it asks for a key you made in Loki instead.
   status     whether this computer is on your account
   sign-out   stops the agent and removes the key from this computer
 
@@ -42,12 +46,51 @@ ask_loki() {
   name=$(jq -r '.user.name // empty' <<<"${answer%$'\n'*}" 2>/dev/null || true)
 }
 
+# The answer to one question to Loki; what is sent goes in by stdin.
+post() {
+  curl --silent --max-time 20 --header 'Content-Type: application/json' --data-binary @- "$LOKI_URL$1" || true
+}
+
+# Shows a code, waits for the yes in Loki and sets $key.
+key_by_code() {
+  local answer code secret every until
+  answer=$(jq -n --arg name "$(uname -n)" '{name: $name}' | post /api/agent/pair)
+  code=$(jq -r '.code // empty' <<<"$answer" 2>/dev/null || true)
+  secret=$(jq -r '.secret // empty' <<<"$answer" 2>/dev/null || true)
+  [ -n "$code" ] && [ -n "$secret" ] ||
+    die "Loki gave no code ($(jq -r '.error // empty' <<<"$answer" 2>/dev/null || true)$LOKI_URL). Nothing was changed."
+  every=$(jq -r '.everySeconds // 3' <<<"$answer")
+  until=$(($(date +%s) + $(jq -r '.forSeconds // 600 | floor' <<<"$answer")))
+  cat <<SAY
+
+  Code: $code
+
+Type it in Loki and say yes: $code_page
+SAY
+  if [ -t 1 ]; then xdg-open "$code_page" >/dev/null 2>&1 || true; fi
+  while [ "$(date +%s)" -lt "$until" ]; do
+    sleep "$every"
+    answer=$(jq -n --rawfile secret <(printf '%s' "$secret") '{secret: $secret}' | post /api/agent/pair/claim)
+    case "$(jq -r '.state // empty' <<<"$answer" 2>/dev/null || true)" in
+      added)
+        key=$(jq -r .token <<<"$answer")
+        return
+        ;;
+      over) break ;;
+    esac
+  done
+  die "the code is over. Nothing was changed. For a new one: tlonix-loki sign-in"
+}
+
 sign_in() {
-  local key new
+  local key="" new
+  case "${1:-}" in "" | --key) ;; *) die "sign-in takes --key or nothing" ;; esac
   [ "$(id -u)" -ne 0 ] || die "sign in as yourself, not as root: the agent runs as you"
   systemctl --user cat "$service" >/dev/null 2>&1 ||
     die "the agent is not on this computer yet (tlonix.loki.enable = true;)"
-  if [ -t 0 ]; then
+  if [ "${1:-}" != --key ]; then
+    key_by_code
+  elif [ -t 0 ]; then
     cat <<SAY
 1. Sign in to Loki on the page that opens: $keys_page
 2. Give this computer a name there, press Generate, and copy the key (ck_...).
@@ -111,7 +154,7 @@ sign_out() {
 }
 
 case "${1:-}" in
-  sign-in) sign_in ;;
+  sign-in) sign_in "${2:-}" ;;
   status) status ;;
   sign-out) sign_out ;;
   -h | --help | help) usage ;;
