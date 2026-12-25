@@ -79,13 +79,13 @@ const WORLD_MUSIC = {
     return t("by chance");
   }
 
-  // ---- the pill: a corner of every page holds play, the library and next, with a hairline of progress.
+  // ---- the pill: a corner of every page holds play, next and the library, with a hairline of progress.
   // Drawn at once (the Worlds bar moves it into its slot as it loads); filled when the catalogue arrives.
   document.body.insertAdjacentHTML("beforeend", `
 <div class="mpill" data-fc-avoid hidden>
   <button type="button" class="mp-play" aria-pressed="false"><svg class="ic i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5.8v12.4L18.5 12z"/></svg><svg class="ic i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 6v12M15.5 6v12"/></svg><span class="sr">${esc(t("Music"))}</span></button>
-  <button type="button" class="mp-name" aria-expanded="false" aria-controls="music-lib"><svg class="ic i-lib" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h10M5 12h10M5 17h6M18 6v9.5"/><circle cx="16.3" cy="16" r="1.8"/></svg><span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="mp-title"></span></button>
   <button type="button" class="mp-next" aria-label="${esc(t("Next piece (N)"))}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5 14 12l-7.5 5.5zM17.5 6.5v11"/></svg></button>
+  <button type="button" class="mp-name" aria-expanded="false" aria-controls="music-lib"><svg class="ic i-lib" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h10M5 12h10M5 17h6M18 6v9.5"/><circle cx="16.3" cy="16" r="1.8"/></svg><span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="mp-title"></span></button>
   <i class="mp-prog" aria-hidden="true"></i>
 </div>
 <div class="mlib" id="music-lib" role="dialog" aria-label="${esc(t("Music"))}" hidden>
