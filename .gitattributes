@@ -40,3 +40,5 @@
 /site/pt-BR/* export-ignore
 /site/*/music.html -export-ignore
 /site/*/messages.js -export-ignore
+# Stills of the Worlds, to look at: megabytes no computer draws from.
+/docs/worlds export-ignore
