@@ -8,6 +8,7 @@
       "body": [
         "<p>“Let me try Blender” opens Blender without installing it. When you close it, it is gone, and Virgil asks if you want to keep it. The files you saved stay. Before a large download, or a program whose code is closed, he asks first.</p>",
         "<p>The bar and your keyboard's music keys now work for what Virgil plays: title, artist, pause and next. A song you paused goes on where it stopped.</p>",
+        "<p>Fixed: Virgil's radio said that it was playing, but no sound came out. It plays now, and he only says so when the sound program really runs.</p>",
         "<p>Tried with tests, not yet in daily use.</p>"
       ]
     },
@@ -16,6 +17,7 @@
       "body": [
         "<p>„Ich möchte Blender ausprobieren“ öffnet Blender, ohne es zu installieren. Schliessen Sie es, ist es wieder weg, und Virgil fragt, ob Sie es behalten wollen. Was Sie gespeichert haben, bleibt. Vor einem grossen Download oder einem Programm mit geheimem Code fragt er zuerst.</p>",
         "<p>Die Leiste und die Musiktasten Ihrer Tastatur funktionieren jetzt für das, was Virgil spielt: Titel, Künstler, Pause und Weiter. Ein angehaltenes Lied geht dort weiter, wo es aufgehört hat.</p>",
+        "<p>Behoben: Virgils Radio sagte, dass es spielt, aber es kam kein Ton. Jetzt spielt es, und er sagt das nur noch, wenn das Tonprogramm wirklich läuft.</p>",
         "<p>Geprüft mit Tests, noch nicht im täglichen Gebrauch.</p>"
       ]
     },
@@ -24,6 +26,7 @@
       "body": [
         "<p>«Quiero probar Blender» abre Blender sin instalarlo. Al cerrarlo desaparece, y Virgil pregunta si quieres quedártelo. Los archivos que guardaste se quedan. Antes de una descarga grande, o de un programa de código cerrado, pregunta primero.</p>",
         "<p>La barra y las teclas de música del teclado ya funcionan con lo que pone Virgil: título, artista, pausa y siguiente. Una canción en pausa sigue donde se quedó.</p>",
+        "<p>Corregido: la radio de Virgil decía que sonaba, pero no se oía nada. Ahora suena, y solo lo dice cuando el programa de sonido funciona de verdad.</p>",
         "<p>Probado con tests, todavía no en el uso diario.</p>"
       ]
     },
@@ -32,6 +35,7 @@
       "body": [
         "<p>« Je voudrais essayer Blender » ouvre Blender sans l'installer. Fermez-le, et il disparaît ; Virgil vous demande alors si vous voulez le garder. Les fichiers enregistrés restent. Avant un gros téléchargement, ou un programme au code fermé, il demande d'abord.</p>",
         "<p>La barre et les touches de musique de votre clavier fonctionnent maintenant pour ce que joue Virgil : titre, artiste, pause et suivant. Un morceau mis en pause reprend là où il s'était arrêté.</p>",
+        "<p>Corrigé : la radio de Virgil disait qu'elle jouait, mais aucun son ne sortait. Elle joue maintenant, et il ne le dit que si le programme de son tourne vraiment.</p>",
         "<p>Essayé avec des tests, pas encore au quotidien.</p>"
       ]
     },
@@ -40,6 +44,7 @@
       "body": [
         "<p>“Quero testar Blender” abre o Blender sem instalar. Ao fechar, ele some, e o Virgil pergunta se você quer ficar com ele. Os arquivos que você salvou ficam. Antes de um download grande, ou de um programa de código fechado, ele pergunta primeiro.</p>",
         "<p>A barra e as teclas de música do teclado agora funcionam com o que o Virgil toca: título, artista, pausa e próxima. Uma música pausada continua de onde parou.</p>",
+        "<p>Corrigido: a rádio do Virgil dizia que estava tocando, mas não saía som. Agora ela toca, e ele só diz isso quando o programa de som está mesmo funcionando.</p>",
         "<p>Testado com testes, ainda não no uso diário.</p>"
       ]
     }

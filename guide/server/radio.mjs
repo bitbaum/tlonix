@@ -76,8 +76,8 @@ const tagsOf = (kind) => [...new Set([kind.replace(/ music$/, ""), { "intelligen
 const RATE = 48000;
 
 export class Radio {
-  constructor({ events, log = () => {}, find = findStations, start = spawn, patience = 9000, own = async () => [], places = null, who = artistNamed } = {}) {
-    Object.assign(this, { events, log, find, start, patience, own, places, who });
+  constructor({ events, log = () => {}, find = findStations, start = spawn, patience = 9000, sure = 300, own = async () => [], places = null, who = artistNamed } = {}) {
+    Object.assign(this, { events, log, find, start, patience, sure, own, places, who });
     this.line = ""; // what is playing, in a sentence
     this.now = null; // { name, country, tags, query }
     this.last = null;
@@ -172,7 +172,7 @@ export class Radio {
     }
     this.now = null;
     this.told();
-    return { playing: false, none: "the stations I tried are silent right now" };
+    return { playing: false, none: this.queue[0]?.path ? "your files are there, but they could not be played" : "the stations I tried are silent right now" };
   }
 
   async resume() {
@@ -210,7 +210,7 @@ export class Radio {
     this.end();
     return new Promise((resolve) => {
       const from = this.start("ffmpeg", ["-hide_banner", "-loglevel", "error", "-nostdin", ...(s.path ? ["-protocol_whitelist", "file", ...(at ? ["-ss", at.toFixed(1)] : []), "-i", `file:${s.path}`] : ["-protocol_whitelist", "http,https,tcp,tls,crypto,hls,httpproxy", "-reconnect", "1", "-reconnect_streamed", "1", "-reconnect_delay_max", "5", "-i", s.url]), "-vn", "-ac", "2", "-ar", String(RATE), "-f", "s16le", "-"], { stdio: ["ignore", "pipe", "ignore"] });
-      const to = this.start("pw-cat", ["--playback", "--rate", String(RATE), "--channels", "2", "--format", "s16", "--media-role", "Music", "-P", JSON.stringify({ "media.name": s.name, "application.name": "Virgil" }), "-"], { stdio: ["pipe", "ignore", "ignore"] });
+      const to = this.start("pw-cat", ["--playback", "--raw", "--rate", String(RATE), "--channels", "2", "--format", "s16", "--media-role", "Music", "-P", JSON.stringify({ "media.name": s.name, "application.name": "Virgil" }), "-"], { stdio: ["pipe", "ignore", "ignore"] });
       const mine = (this.procs = [from, to]);
       let settled = false;
       const settle = (ok) => {
@@ -221,9 +221,11 @@ export class Radio {
         resolve(ok && turn === this.turn);
       };
       const timer = setTimeout(() => settle(false), this.patience);
-      from.stdout.once("data", () => settle(true));
+      // Sound came, and the player took it: one that cannot play it is gone at once.
+      from.stdout.once("data", () => setTimeout(() => settle(this.procs === mine), this.sure));
       from.stdout.pipe(to.stdin);
       to.stdin.on("error", () => {});
+      to.on("exit", (code) => code && this.log(`radio: the sound program ended with ${code}`));
       const gone = () => {
         settle(false);
         if (this.procs !== mine) return;

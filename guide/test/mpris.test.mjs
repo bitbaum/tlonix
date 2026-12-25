@@ -26,7 +26,7 @@ test("title, artist, pause where it was, next and back, over the bus", { skip: n
     return p;
   };
   const events = new EventEmitter();
-  const radio = new Radio({ events, start, own: async () => ["One", "Two", "Three"].map((name) => ({ name, by: "Somebody", path: `/m/${name}.flac` })) });
+  const radio = new Radio({ events, start, sure: 1, own: async () => ["One", "Two", "Three"].map((name) => ({ name, by: "Somebody", path: `/m/${name}.flac` })) });
   let raised = 0;
   announce(radio, events, { bus: () => mine, raise: () => raised++, log: (m) => assert.fail(m) });
 

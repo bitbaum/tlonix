@@ -59,7 +59,7 @@ function stand({ stations = {}, own = [], has = [], real = false } = {}) {
     return p;
   };
   const places = { mine: async (named) => (named ?? PLACES).find((p) => has.includes(p.id)) ?? null, open: async (p, what) => void opened.push([p.id, what]) };
-  const radio = new Radio({ start, places, own: async () => own, find: async (w) => (asked.push(w), (stations[w] ?? []).map((name) => ({ name, url: `https://x/${name}`, tags: [], country: "" }))) });
+  const radio = new Radio({ start, sure: 1, places, own: async () => own, find: async (w) => (asked.push(w), (stations[w] ?? []).map((name) => ({ name, url: `https://x/${name}`, tags: [], country: "" }))) });
   return { radio, asked, opened, started };
 }
 
@@ -107,6 +107,20 @@ test("their files first, then the service they use, or the one they name", async
   // Nobody he knows: the service may. Without one he says so.
   assert.equal((await c.radio.play("mani matter")).line, "SoundCloud is open at mani matter. Press play there.");
   assert.match((await stand().radio.play("mani matter")).none, /I know no artist and no radio station/);
+});
+
+test("the sound program that quits at once is not playing", async () => {
+  const seen = [];
+  const start = (cmd, args) => {
+    const p = Object.assign(new EventEmitter(), { stdout: new PassThrough(), stdin: new PassThrough(), kill: () => {} });
+    if (cmd === "ffmpeg") setImmediate(() => p.stdout.write("sound"));
+    else (seen.push(args), setTimeout(() => p.emit("exit", 1), 5));
+    return p;
+  };
+  const radio = new Radio({ start, sure: 30, own: async () => [{ name: "One", by: "Somebody", path: "/m/1.flac" }] });
+  assert.match((await radio.play("somebody")).none, /could not be played/);
+  assert.equal(radio.status().playing, false);
+  assert.ok(seen[0].includes("--raw"), "what comes down the pipe has no header");
 });
 
 test("the service is one the person has; YouTube only when asked for", async () => {
