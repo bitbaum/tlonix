@@ -14,7 +14,8 @@ part of your system. What was downloaded is cleared away with the old versions
 of the system.
 
 It says first what it is and how much it has to download, and asks when that is
-more than 200 MB, or when the program is closed (--yes says yes to both).
+more than 200 MB, when the program is closed, or when this computer would have
+to build it. One question, about all of it (--yes answers it).
 
 What the program writes into your home folder stays, as always. --clean gives it
 an empty home folder instead, which is thrown away when it ends: it does not
