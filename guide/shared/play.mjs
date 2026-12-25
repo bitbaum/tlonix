@@ -1,7 +1,7 @@
 // "play some jazz", "stop the music", "open SoundCloud": words that need no
 // model. Read here, by the window and by the service, so they act at once.
 
-const PLAY = /^(?:please |can you |could you |hey virgil,? )*(?:play|put on)(?: me)?(?: some| a bit of| a little)?\s+(.+?)(?: please)?[.!?]*$/i;
+const PLAY = /^(?:please |can you |could you |(?:hey |ok )?virgil,? )*(?:play|put on)(?: me)?(?: some| a bit of| a little)?\s+(.+?)(?: (?:for me|for us|please|now))*[.!?]*$/i;
 const HALT = /^(?:please )?(stop|pause|quiet|resume|continue|next)(?: playing)?(?: (?:the |this )?(?:music|radio|song|station|playing|it))?(?: please)?[.!?]*$/i;
 const OPEN = /^(?:please |can you |could you )*(?:open|start|launch)(?: up)?(?: the| my)? (.+?)(?: app)?(?: please)?[.!?]*$/i;
 // A new piece, not one that exists: "make me something dark", "compose a sad piano piece".
@@ -38,6 +38,13 @@ export function makeWish(text) {
   if (!m || NOT_SOUND.test(m[1].replace(/\bwith\b/gi, " "))) return null;
   if (!PIECE.test(m[1]) && !/^(?:please |can you |could you |hey virgil,? )*(?:make|write|compose|create) (?:me|us) something\b(?! to\b)/i.test(t)) return null;
   return m[1].replace(/^(?:(?:a|an|some|something|new) )+/i, "").trim();
+}
+
+const WHAT = /^(?:(?:hey |ok )?virgil,? )?(?:what(?:['’]?s| is) (?:playing|this (?:song|music|station|track))|what (?:song|music|station|track) is this|who(?:['’]?s| is) (?:playing|singing)|who is (?:this|that) (?:playing|singing)|was (?:läuft|spielt)(?: da| gerade)*|wer (?:singt|spielt)(?: da| gerade)*|qui (?:chante|joue)|quelle est cette (?:chanson|musique)|qu[eé] (?:suena|canci[oó]n es)|qui[eé]n canta|quem (?:canta|est[aá] cantando)|que m[uú]sica [eé] essa)[ .?!]*$/i;
+
+/** "What's playing?", which needs no model. */
+export function asksPlaying(text) {
+  return WHAT.test(String(text).trim());
 }
 
 /** "stop", "resume" or "next" when the words are about what is playing, else null. */

@@ -102,6 +102,38 @@ is the same as Meta+Alt+Space.
   book or buy is something the code cannot see: there he is told to stop and
   say what is ready. The window shows what he sees, with a Stop. Needs Firefox
   and a graphics device; without them he says so.
+- **The conversation** works as people know it from the large chats, with any
+  model behind it. It is a tree (`server/chats.mjs`): a question in other words
+  or an answer tried again stands beside the first. A question written while he
+  answers waits in its own chat; what is plain ("brighter") is done at once.
+  Models online are given the whole conversation (`PAST` in
+  `server/model/limits.mjs`), a small one here only its end. Formulas are drawn
+  with KaTeX; code, editing and versions are `@bitbaum/chatkit`'s.
+- **Music by name**: "play Aphex Twin for me", also misspelled or misheard. In
+  this order: files in the person's music folder (`server/ownmusic.mjs`), the
+  music service among their apps, opened at the artist
+  (`server/musicplaces.mjs`), a station that plays only that artist, and last a
+  station with the same kind of music, which he says. Who the artists are is
+  known on this computer: `artists.json`, about 22,000 names from Wikidata
+  (CC0), made by `scripts/artists.mjs`. "On Spotify" names the place.
+  "What's playing?" is answered without a model. The desktop is told what plays
+  (`server/mpris.mjs`), so the bar, the media keys and a headset's button work.
+- **A program without installing it**: "let me try Blender"
+  (`server/trying.mjs`, by the desktop's `tlonix try`). It runs in a unit of
+  its own. What the command wants a yes for (over 200 MB, closed, to be built)
+  stands on the card, and only the person's yes passes `--yes`. When it is
+  closed the card offers to keep it, which is an ordinary install. Shut for the
+  model once it has read the web.
+- **What he knows about you**: "Remember that I'm vegetarian" is kept at once,
+  word for word, without a model. A model may keep something too, but only by
+  pointing at words the person really said (`server/memory.mjs`, `quoted`), and
+  never in an answer that read the web. Each time the answer begins with
+  "Remembered: …" and has an Undo. The page (Settings, Virgil and models, or
+  "what do you know about me?") shows every line, with Forget, "Only on this
+  computer" (then only a model fetched to this computer is told) and a switch.
+  At most 2,000 letters, in `~/.local/share/tlonix-guide/memory.json`; no
+  passwords, no long numbers. Once a line was told to a model, links on web
+  pages he reads are no longer opened in that conversation (`server/web.mjs`).
 - **A World from a sentence**: "make me a lighthouse on a frozen sea".
   `server/model/world.md` tells the model how it is done; `server/maker.mjs`
   checks the shader against the Worlds' own rules (`distro/worlds/tools`),

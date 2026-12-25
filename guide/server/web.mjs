@@ -13,7 +13,7 @@
 import { describeEmptySearch, readPage, webSearch, withKeylessFallback } from "@bitbaum/ai-kit/web";
 
 const PRIVATE = new Set(["look_at_screen", "read_config", "list_changes", "system_status", "nix_option"]);
-const SHUT = new Set([...PRIVATE, "propose_config_edit", "my_products"]);
+const SHUT = new Set([...PRIVATE, "propose_config_edit", "my_products", "remember", "forget", "try_app"]);
 const TELLS = new Set([...PRIVATE, "installed_apps", "read_setting", "search_settings", "my_products", "use_product"]);
 const PAGE = 14_000; // letters of one page
 const PAGES = 16; // in one turn

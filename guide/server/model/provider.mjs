@@ -140,9 +140,9 @@ export class Fixed {
  */
 export function makeProvider(kind, opts) {
   const log = opts.log || (() => {});
-  const ollama = opts.ollama?.model ? new Ollama({ recall: opts.recall, systemPrompt: opts.systemPrompt, runTool: opts.runTool, log, ...opts.ollama }) : null;
-  const openai = opts.openai?.model ? new OpenAiCompat({ recall: opts.recall, systemPrompt: opts.systemPrompt, runTool: opts.runTool, log, ...opts.openai }) : null;
-  const api = opts.model ? new AnthropicApi({ recall: opts.recall, model: opts.model, systemPrompt: opts.systemPrompt, runTool: opts.runTool, log }) : null;
+  const ollama = opts.ollama?.model ? new Ollama({ recall: opts.recall, past: opts.past, systemPrompt: opts.systemPrompt, runTool: opts.runTool, log, ...opts.ollama }) : null;
+  const openai = opts.openai?.model ? new OpenAiCompat({ recall: opts.recall, past: opts.past, systemPrompt: opts.systemPrompt, runTool: opts.runTool, log, ...opts.openai }) : null;
+  const api = opts.model ? new AnthropicApi({ recall: opts.recall, past: opts.past, model: opts.model, systemPrompt: opts.systemPrompt, runTool: opts.runTool, log }) : null;
   const cli = opts.claude?.command ? new ClaudeCli({ recall: opts.recall, ...opts.claude, model: opts.model, systemPrompt: opts.systemPrompt, log }) : null;
   const none = new NoModel({ offer: Boolean(opts.canOfferLocal) });
   switch (kind) {

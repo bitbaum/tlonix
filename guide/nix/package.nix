@@ -44,6 +44,7 @@ let
       ../package.json
       ../package-lock.json
       ../apps.json
+      ../artists.json
       ../catalogue.json
       ../icons
       ../moods.json
@@ -177,7 +178,7 @@ buildNpmPackage {
   version = "0.1.0";
   inherit src nodejs;
 
-  npmDepsHash = "sha256-F6AtfBtpmWngsxay/mpGPdnsE83V0tZYFaDJoJwDqAA=";
+  npmDepsHash = "sha256-pGsOADstLQ2fPiRTTNWrQC5IPojCNvAtI0Tr8IO6mJs=";
 
   nativeBuildInputs = [ makeWrapper ];
 

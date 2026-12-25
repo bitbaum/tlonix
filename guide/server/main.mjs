@@ -80,6 +80,12 @@ import { asks, confident, match } from "../shared/match.mjs";
 import { confidentMood, LEVEL_STEP, matchMoods } from "../shared/moods.mjs";
 import { cleanAttachments } from "./model/attachments.mjs";
 import { honestReply } from "./model/honest.mjs";
+import { Memory, memoryWish, quoted } from "./memory.mjs";
+import { asksPlaying } from "../shared/play.mjs";
+import { announce } from "./mpris.mjs";
+import { Trying, tryWish } from "./trying.mjs";
+import { musicPlaces } from "./musicplaces.mjs";
+import { ownMusic } from "./ownmusic.mjs";
 import { compactPrompt, hint, systemPrompt } from "./model/prompt.mjs";
 import { runTool } from "./model/tools.mjs";
 import { State } from "./state.mjs";
@@ -89,7 +95,7 @@ import { facts, inWords, setupOffer, suggest, systemPart } from "./setup.mjs";
 import { Engine, Speech } from "./speech.mjs";
 import { Thinking } from "./think.mjs";
 import { Compare } from "./compare.mjs";
-import { before, Chats } from "./chats.mjs";
+import { before, Chats, past, way } from "./chats.mjs";
 import { makeDoing } from "./doing.mjs";
 import { Radio } from "./radio.mjs";
 import { Chosen, secret } from "./model/choice.mjs";
@@ -119,6 +125,8 @@ async function viaSocket(path, body) {
   });
 }
 
+const MOST = 40_000; // letters of one question: a long text may be pasted
+const MESSAGE = /^[0-9]{1,20}$/;
 const cmd = process.argv[2];
 if (cmd === "toggle" || cmd === "open" || cmd === "listen" || cmd === "keys") {
   // "open" is a click (the menu, the panel, the sky): Virgil as an app window,
@@ -221,20 +229,29 @@ async function serve() {
   const kind = env.TLONIX_GUIDE_PROVIDER || "auto";
   const openai = detectOpenAiEnv(env);
   const chats = new Chats(join(stateDir, "chats"));
-  const radio = new Radio({ events, log });
+  const radio = new Radio({ events, log, own: ownMusic, places: musicPlaces() });
   const doing = makeDoing({ radio, remove: (id) => takes.removeWeb(id) });
   const account = new Account({ open: (url) => launch("xdg-open", [url]), keep: secret("orangecat-account", "OrangeCat sign-in"), log, changed: () => void account.view().then((v) => events.emit("account", v)) });
   const products = new Products({ account, record: () => takes.record, changed: (ask) => events.emit("ask", ask) });
-  const takes = new Takes({ catalogue, moods, state, radio, doing, dir: stateDir, events, log, more: { product: products.hand() }, first: (env.LANG || "en").slice(0, 2) });
+  // What the person told him about themselves. When it changes, a model with a
+  // memory of its own begins anew before the next question: it was told the old.
+  let mindChanged = false;
+  const memory = await new Memory({
+    file: join(env.XDG_DATA_HOME || join(homedir(), ".local/share"), "tlonix-guide/memory.json"),
+    changed: (view) => ((mindChanged = true), events.emit("memory", view)),
+  }).load();
+  const takes = new Takes({ catalogue, moods, state, radio, doing, dir: stateDir, events, log, more: { product: products.hand(), memory: memory.hand() }, first: (env.LANG || "en").slice(0, 2) });
   const ready = takes.open().catch((e) => log(`the record of what was done: ${e.message}`));
   // What the model answering now has not heard: the conversation so far, if it
   // is new to it; else what was done since without asking it.
-  const heard = { chat: null, before: "", since: [] };
+  const heard = { chat: null, before: "", since: [], way: null };
   const recall = (blank) => {
-    const out = blank ? heard.before : before({ messages: heard.since }, 1500);
+    const out = blank ? heard.before : before(heard.since, 1500);
     heard.since = [];
     return out;
   };
+  // The conversation itself, for a model that is given all of it each time.
+  const pastOf = (limit) => heard.way && past(heard.way, limit);
   const claude =
       env.TLONIX_GUIDE_CLAUDE || kind === "claude-cli"
         ? {
@@ -257,6 +274,7 @@ async function serve() {
   };
   const base = () => makeProvider(kind, {
     recall,
+    past: pastOf,
     model: env.TLONIX_GUIDE_MODEL || undefined,
     systemPrompt: systemPrompt(catalogue, moods),
     runTool: (name, args) => tool(name, args),
@@ -288,7 +306,7 @@ async function serve() {
     given,
     file: join(stateDir, "model.json"),
     base,
-    shared: { recall, log, systemPrompt: systemPrompt(catalogue, moods), runTool: (name, args) => tool(name, args) },
+    shared: { recall, past: pastOf, log, systemPrompt: systemPrompt(catalogue, moods), runTool: (name, args) => tool(name, args) },
     claude,
   }).load();
   const speechDir = join(env.XDG_DATA_HOME || join(homedir(), ".local/share"), "tlonix-guide/speech");
@@ -565,7 +583,27 @@ async function serve() {
     const opened = await launch("xdg-open", [file]).then(() => true, (e) => void log(`report: ${e.message}`));
     return { file, name: basename(file), opened: Boolean(opened) };
   };
-  const toolCtx = () => ({ state, system, catalogue, moods, screen, doing, namesStay: () => namesStay, reading, report, products, desk, ask: askDesk, maker, stopped: () => unwanted, outside: () => !turnBusy, confirm: async (q) => (visible || (await toggle(true, "app").catch(() => {})), await products.confirm(q)) });
+  // For a model, in a conversation with the person: only what they said in it.
+  let ownWords = null; // the person's messages, while one of them is being answered
+  let minded = []; // what was kept or forgotten for this answer, in sentences
+  const mind = {
+    async remember(words) {
+      if (!ownWords) throw new Error("only in a conversation with the person");
+      const { same, ...item } = memory.fresh(quoted(words, ownWords));
+      if (same) return { known: same.text };
+      minded.push(await takes.mind([item], true, { by: "model" }));
+      return { remembered: item.text, note: "The window tells them." };
+    },
+    async forget(id) {
+      if (!ownWords) throw new Error("only in a conversation with the person");
+      const item = memory.items.find((i) => i.id === id);
+      if (!item) throw new Error("there is no such line; the letters stand in [ ] before each");
+      minded.push(await takes.mind([item], false, { by: "model" }));
+      return { forgotten: item.text, note: "The window tells them." };
+    },
+  };
+  const trying = new Trying({ log, changed: (t) => events.emit("trying", t) });
+  const toolCtx = () => ({ mind, trying, state, system, catalogue, moods, screen, doing, namesStay: () => namesStay, reading, report, products, desk, ask: askDesk, maker, stopped: () => unwanted, outside: () => !turnBusy, confirm: async (q) => (visible || (await toggle(true, "app").catch(() => {})), await products.confirm(q)) });
   const offers = offerSource(() => systemStatus());
   // The setup that suits this computer: read anew each time, it takes milliseconds.
   async function setup() {
@@ -670,7 +708,7 @@ async function serve() {
   let namesStay = false; // this turn is a question from a page: names stay here
   const dropped = new Set(); // conversations removed while they were being answered
   /** Something said or typed, wherever it was: what is plain is done; the rest is told. */
-  async function takeIn(text, { how, chat, front, take = randomBytes(4).toString("hex"), over = () => false } = {}) {
+  async function takeIn(text, { how, chat, id, front, take = randomBytes(4).toString("hex"), over = () => false } = {}) {
     await ready;
     const t0 = Date.now();
     const short = chat ? shortAnswer(text) : null;
@@ -680,7 +718,7 @@ async function serve() {
       const plain = async (line, more = {}) => {
         await takes.drop(take);
         lastly = null;
-        await remember(chat, text, line);
+        await remember(chat, text, line, [], { id });
         return { text: line, done: false, changed: [], undo: false, tried: false, rest: "", ...more };
       };
       if (was?.ask && short !== "undo" && products.waiting().some((a) => a.id === was.ask)) {
@@ -689,6 +727,10 @@ async function serve() {
         if (hard) return await plain("That one needs your yes in the window.", { yes: true });
         const a = await products.answer(was.ask, true);
         return await plain(a.status === "done" ? `Done: ${a.title}.` : `That did not work: ${a.said}`.slice(0, 300), { done: a.status === "done" });
+      }
+      if (was?.trying && short !== "undo" && trying.list().some((t) => t.id === was.trying && t.status === "asks")) {
+        trying.answer(was.trying, short === "yes");
+        return await plain(short === "yes" ? "It opens when it is here." : "All right, I leave it.");
       }
       if (was?.question && short !== "undo") {
         await takes.drop(take);
@@ -714,8 +756,37 @@ async function serve() {
       lastly = { chat, proposal: p.id };
       system.build(p.id).catch((e) => log(`build: ${e.message}`));
       const line = `${p.sentence} I am getting it ready; it waits for your yes.`;
-      await remember(chat, text, line);
+      await remember(chat, text, line, [], { id });
       return { text: line, done: false, changed: [], undo: false, tried: false, yes: true, rest: "" };
+    }
+    // "Let me try Blender": one of the catalogue, so no model is needed. One that is here already just opens.
+    const test = tryWish(text);
+    if (test && !over()) {
+      await takes.drop(take);
+      const here = (await menuApps().catch(() => [])).some((a) => a.name === test.name);
+      const r = await (here ? doing.open(test.name) : trying.begin(test.attr, test.name)).catch((e) => ({ line: `That did not work: ${e.message}.` }));
+      const line = r.line ?? r.said ?? r.none;
+      lastly = { chat, trying: r.id, did: Boolean(r.id) };
+      heard.since.push({ role: "user", content: text }, { role: "assistant", content: line });
+      await remember(chat, text, line, [], { id });
+      return { text: line, done: Boolean(r.id || r.said), changed: [], undo: false, tried: false, rest: "" };
+    }
+    if (asksPlaying(text) && radio.status().playing) {
+      await takes.drop(take);
+      heard.since.push({ role: "user", content: text }, { role: "assistant", content: radio.line });
+      await remember(chat, text, radio.line, [], { id });
+      return { text: radio.line, done: false, changed: [], undo: false, tried: false, rest: "" };
+    }
+    // "Remember that I'm vegetarian": kept word for word, no model needed.
+    const wish = memoryWish(text);
+    if (wish) {
+      await takes.drop(take);
+      if (over()) return { text: "", done: false, changed: [], undo: false, tried: false, rest: "" };
+      const kept = await minding(wish, { text, how: how === "spoken" ? "spoken" : "typed" });
+      heard.since.push({ role: "user", content: text }, { role: "assistant", content: kept.text });
+      lastly = { chat, did: kept.undo };
+      await remember(chat, text, kept.text, [], { id });
+      return { ...kept, done: kept.undo, changed: [], tried: false, rest: "" };
     }
     const r = await takes.take(text, { take, how: how === "spoken" ? "spoken" : "typed", front });
     // Nobody here to answer: the place the words are about is better than nothing.
@@ -727,18 +798,32 @@ async function serve() {
       log(`done in ${Date.now() - t0} ms${r.rest ? ", the rest is for a model" : ""}`);
       heard.since.push({ role: "user", content: text }, { role: "assistant", content: r.text });
       lastly = { chat, did: r.undo };
-      await remember(chat, text, r.text);
+      await remember(chat, text, r.text, [], { id });
     }
     return r;
   }
+  /** A plain wish about what he knows of them: { text, undo }. */
+  async function minding(wish, how) {
+    try {
+      if (wish.keep) {
+        const { same, ...item } = memory.fresh(wish.keep);
+        return same ? { text: `I know that already: “${same.text}”`, undo: false } : { text: await takes.mind([item], true, how), undo: true };
+      }
+      const items = wish.all ? memory.items : memory.about(wish.drop);
+      if (!items.length) return { text: wish.all ? "I have kept nothing about you." : "I had not kept that.", undo: false };
+      if (items.length > 1 && !wish.all) return { text: "Several things I keep are about that. Ask “What do you know about me?” and press Forget beside the one you mean.", undo: false };
+      return { text: await takes.mind(items, false, how), undo: true };
+    } catch (e) {
+      return { text: `${e.message[0].toUpperCase()}${e.message.slice(1)}.`, undo: false };
+    }
+  }
   /** Two lines into a conversation: what was said, and the answer. */
-  const remember = async (chat, wish, answer, attachments = []) => {
+  // `where`: { id, after, again } as the window asked it (see /api/ask).
+  const remember = async (chat, wish, answer, attachments = [], { id = String(Date.now()), after, again, lost } = {}) => {
     if (!chat || !answer || dropped.delete(chat)) return;
-    const at = Date.now();
-    await chats.add(chat, [
-      { id: `u${at}`, role: "user", content: wish, ...(attachments.length ? { attachments: attachments.map((a) => ({ kind: a.kind, name: a.name })) } : {}) },
-      { id: `a${at}`, role: "assistant", content: answer },
-    ]).catch((e) => log(`conversation not saved: ${e.message}`));
+    const said = { id: `a${id}`, role: "assistant", content: answer };
+    const asked = { id: lost || `u${id}`, role: "user", content: wish, ...(attachments.length ? { attachments: attachments.map((a) => ({ kind: a.kind, name: a.name })) } : {}) };
+    await (again ? chats.add(chat, [said], again) : chats.add(chat, [asked, said], after)).catch((e) => log(`conversation not saved: ${e.message}`));
   };
   /** Fetches a model to this computer and has Virgil think with it; told as it goes. */
   const getModel = (id) =>
@@ -755,7 +840,7 @@ async function serve() {
    * One wish answered by a model; `send` is told as it goes. Asked by the
    * window (/api/ask) and by the line in a conversation, one at a time.
    */
-  async function turn(wish, { attachments = [], chat, on, send = () => {}, spoken = "" }) {
+  async function turn(wish, { attachments = [], chat, on, send = () => {}, spoken = "", id, after, again }) {
     turnBusy = true;
     unwanted = false;
     events.emit("draft", null);
@@ -781,7 +866,26 @@ async function serve() {
       }
       if (attachments.length) reading.unsure();
       reading.begin(wish);
-      heard.before = chat ? before(await chats.get(chat)) : "";
+      // Where in the conversation this stands: at its end, or beside an earlier
+      // question (asked in other words) or answer (tried again). Then a model
+      // that keeps its own memory begins anew, from the way that leads here.
+      const c = chat ? await chats.get(chat) : null;
+      const asked = again && c?.messages.find((m) => m.id === again && m.role === "user");
+      // Never kept (the first answer failed): a new question, under the name the window has for it.
+      const lost = !asked && MESSAGE.test(String(again ?? "").slice(1)) && String(again)[0] === "u" ? again : undefined;
+      if (!asked) again = undefined;
+      const from = asked ? asked.parent : after === null || c?.messages.some((m) => m.id === after) ? after : c?.head;
+      if (c && (asked || from !== c.head)) {
+        provider.fresh();
+        heard.since = [];
+        reading.unsure();
+      }
+      heard.way = chat ? way(c, from) : null;
+      heard.before = before(heard.way, 60_000, 8000);
+      if (mindChanged) provider.fresh(), (mindChanged = false);
+      ownWords = [...(heard.way ?? []).filter((m) => m.role === "user").map((m) => m.content), wish];
+      minded = [];
+      const spot = { id, after: from, again, lost };
       // "play some jazz", "open SoundCloud": done at once, no model needed.
       const did = attachments.length ? null : await doing.atOnce(wish).catch((e) => void log(`at once: ${e.message}`));
       if (did) {
@@ -790,7 +894,7 @@ async function serve() {
         log(`done at once in ${Date.now() - t0} ms`);
         heard.since.push({ role: "user", content: wish }, { role: "assistant", content: did.text });
         lastly = { chat, question: true }; // not in the record: a "no" to it is for a model
-        await remember(chat, wish, did.text, attachments);
+        await remember(chat, wish, did.text, attachments, spot);
         return { ok: true, text: did.text, changed: true };
       }
       // A mood, or "a bit more/less" of the one being tried: no model needed.
@@ -808,7 +912,7 @@ async function serve() {
         send("done", { ok: true, text: line, provider: "moods", firstTool: ms, ms });
         heard.since.push({ role: "user", content: wish }, { role: "assistant", content: line });
         lastly = { chat, did: true };
-        await remember(chat, wish, line, attachments);
+        await remember(chat, wish, line, attachments, spot);
         return { ok: true, text: line, changed: true };
       }
       // What this turn changed, from the state itself: whatever tool or mood did it.
@@ -823,7 +927,11 @@ async function serve() {
       // Asked from a page, a question changes nothing: the names of networks,
       // devices and pictures stay here.
       namesStay = Boolean(where) && asks(wish);
+      // Only a model that is surely on this computer is told what is marked "only here".
+      const known = memory.told({ online: provider.name !== "local" });
+      if (known) reading.shown = true;
       const stopped = { ok: false, stopped: true, text: "" };
+      let partly = "";
       const r = unwanted ? stopped : await provider.ask(
         wish,
         (ev) => {
@@ -831,10 +939,11 @@ async function serve() {
           if (ev.type === "found") return reading.found(ev.urls);
           if (ev.type === "tool" && /search_apps$/.test(ev.name))
             for (const a of withChoices(searchApps(ev.input?.query || "", { category: ev.input?.category || "", limit: 6 }), 6)) looked.set(a.attr || a.id, a);
+          if (ev.type === "text") partly += ev.text;
           send(ev.type, ev);
         },
         attachments,
-        beside,
+        beside + known,
       ).catch((e) => ({ ok: false, threw: true, error: e.message, text: "" }));
       if (unwanted) r.stopped = true;
       log(`model turn: first token ${r.firstToken ?? "-"} ms, total ${Date.now() - t0} ms`);
@@ -848,14 +957,18 @@ async function serve() {
       if (!whole) for (const a of newAsk()) await products.answer(a.id, false).catch(() => {});
       // One thing waits: then the last sentence is its question, and no other.
       // A "yes" after it can mean nothing else.
+      // What he kept or forgot is said by the code that did it, before his words.
+      if (minded.length) honest.text = [minded.join("\n"), honest.text].filter(Boolean).join("\n\n");
       const one = newAsk().length === 1 ? newAsk()[0] : null;
       if (one) honest.text = askLine(honest.text, one);
       const inAccount = products.did.slice(doneBefore);
       if (!whole && inAccount.length) r.error = `${r.error || "It was stopped"}. Before that he did: ${inAccount.join("; ")}. "Undo" takes back the last one.`;
       lastly = { chat, question: isQuestion(honest.text), did: changes.length > 0 || inAccount.length > 0, proposal: proposed(), ask: one?.id };
       if (r.threw && !r.stopped) send("error", { message: r.error });
-      else send("done", { ...r, text: honest.text, corrected: honest.dropped.length + (one ? 1 : 0), ...(looked.size ? { apps } : {}) });
-      if (r.ok && !(spoken && isAside(honest.text))) await remember(chat, wish, honest.text, attachments);
+      else send("done", { ...r, text: honest.text, corrected: honest.dropped.length + (one ? 1 : 0), ...(minded.length ? { undo: true } : {}), ...(looked.size ? { apps } : {}) });
+      if (r.ok && !(spoken && isAside(honest.text))) await remember(chat, wish, honest.text, attachments, spot);
+      // Stopped: what stood there until then is kept, as it is seen.
+      else if (r.stopped && !spoken) await remember(chat, wish, partly.trim() || "Stopped.", attachments, spot);
       if (r.provider) log(`answered by ${r.provider}${r.firstTool != null ? `, first change at ${r.firstTool} ms` : ""}`);
       return { ok: r.ok, stopped: r.stopped, error: r.error, provider: r.provider, text: honest.text, changed: changes.length, changes, proposal: proposed(), asks: newAsk().map((a) => a.id), inAccount, apps };
     } catch (e) {
@@ -865,6 +978,7 @@ async function serve() {
       turnBusy = false;
       unwanted = false;
       namesStay = false;
+      ownWords = null;
     }
   }
 
@@ -1059,9 +1173,9 @@ async function serve() {
     // Something said or typed: what is plain is done here at once, also while a
     // model is still answering; `rest` is for /api/ask.
     "POST /api/take": async (req) => {
-      const { text, how, chat } = await readJson(req);
+      const { text, how, chat, id } = await readJson(req);
       if (typeof text !== "string" || !text.trim() || text.length > 2000) return { error: "say something (up to 2000 characters)" };
-      return takeIn(text, { how, chat });
+      return takeIn(text, { how, chat, ...(MESSAGE.test(id) ? { id } : {}) });
     },
     // The button under what was just done, and the word "undo".
     "POST /api/take/undo": async () => {
@@ -1071,11 +1185,14 @@ async function serve() {
     "POST /api/ask": async (req, res) => {
       // Pictures and files may come with the words (chatkit's paperclip, a
       // pasted screenshot): up to four, shrunk in the window before they come.
-      const { text, attachments: raw, chat, on } = await readJson(req, 16 << 20);
+      // `id` names the two messages (u<id>, a<id>), so that window and record
+      // speak of the same ones. `after`: asked in other words, after this
+      // message (null: the first). `again`: this question, answered anew.
+      const { text, attachments: raw, chat, on, id, after, again } = await readJson(req, 16 << 20);
       const attachments = cleanAttachments(raw);
-      if (typeof text !== "string" || (!text.trim() && !attachments.length) || text.length > 2000) return { error: "say something (up to 2000 characters)" };
+      if (typeof text !== "string" || (!text.trim() && !attachments.length) || text.length > MOST) return { error: `say something (up to ${MOST} characters)` };
       if (turnBusy) return { error: "still answering the last one" };
-      await turn(text.trim() || "Look at what I attached.", { attachments, chat, on, send: sse(res) });
+      await turn(text.trim() || "Look at what I attached.", { attachments, chat, on, send: sse(res), after, again, ...(MESSAGE.test(id) ? { id } : {}) });
       res.end();
     },
     // Which model answers, and the person's own key.
@@ -1122,7 +1239,15 @@ async function serve() {
     "GET /api/models/compare": () => compare.list(),
     // Past conversations: on this computer only (server/chats.mjs).
     "GET /api/chats": async () => ({ chats: await chats.list() }),
-    "GET /api/chat": async (req, res, u) => ({ chat: await chats.get(u.searchParams.get("id")) }),
+    "GET /api/chats/holding": async (_req, _res, u) => ({ ids: await chats.holding((u.searchParams.get("words") || "").slice(0, 200)) }),
+    "GET /api/chat": async (req, res, u) => ({ chat: await chats.view(u.searchParams.get("id")) }),
+    "POST /api/chat/version": async (req) => {
+      const { id, message } = await readJson(req);
+      if (turnBusy && id === heard.chat) throw new Error("still answering the last one");
+      await chats.open(id, String(message));
+      if (id === heard.chat) heard.chat = null; // another way: whoever answers next hears it from there
+      return { chat: await chats.view(id) };
+    },
     "POST /api/chat/rename": async (req) => {
       const { id, title } = await readJson(req);
       await chats.name(id, title);
@@ -1137,6 +1262,22 @@ async function serve() {
     "POST /api/play": async (req) => {
       const r = await doing.halt(String((await readJson(req)).action));
       return r.none ? { error: r.none } : r;
+    },
+    "GET /api/memory": () => memory.view(),
+    "POST /api/memory": async (req) => {
+      await memory.turn((await readJson(req)).on === true);
+      return memory.view();
+    },
+    "POST /api/memory/here": async (req) => {
+      const { id, here } = await readJson(req);
+      await memory.here(String(id), here === true);
+      return memory.view();
+    },
+    // One line, or all of them.
+    "POST /api/memory/forget": async (req) => {
+      const { id } = await readJson(req);
+      const items = memory.items.filter((i) => id === undefined || i.id === id);
+      return { ...(items.length ? { text: await takes.mind(items, false) } : { error: "that is not there any more" }), ...memory.view() };
     },
     "GET /api/desk": () => desk.view(),
     "POST /api/desk/stop": () => {
@@ -1161,6 +1302,14 @@ async function serve() {
     "POST /api/ask/answer": async (req) => {
       const { id, yes } = await readJson(req);
       return await products.answer(String(id), yes === true);
+    },
+    "GET /api/trying": () => ({ trying: trying.list() }),
+    // answer: yes to what it asked; without one, the card goes.
+    "POST /api/trying": async (req) => {
+      const { id, yes } = await readJson(req);
+      if (yes === true) trying.answer(String(id), true);
+      else trying.close(String(id));
+      return {};
     },
     "POST /api/stop": () => {
       stopTurn();
@@ -1212,7 +1361,7 @@ async function serve() {
     "POST /api/system/cancel": async (req) => system.cancel(String((await readJson(req)).id)),
     "GET /api/events": (req, res) => {
       const send = sse(res);
-      const fns = ["pending", "recent", "system", "values", "looked", "show", "playing", "speech", "thinking", "models", "said", "chat", "listen", "released", "tapped", "account", "account-trouble", "ask", "desk", "draft"].map((ev) => {
+      const fns = ["pending", "recent", "system", "values", "looked", "show", "playing", "speech", "thinking", "models", "said", "chat", "listen", "released", "tapped", "account", "account-trouble", "ask", "desk", "draft", "memory", "trying"].map((ev) => {
         const fn = (data) => send(ev, data);
         events.on(ev, fn);
         return [ev, fn];
@@ -1296,6 +1445,7 @@ async function serve() {
   state.missing().catch(() => {});
 
   await exportDbus().catch((e) => log(`D-Bus name: ${e.message}`));
+  announce(radio, events, { log, raise: () => toggle(true, "app").catch((e) => log(e.message)) });
   if (env.TLONIX_GUIDE_KWIN !== "0") {
     await loadKwinScript();
     await loadSwipes();

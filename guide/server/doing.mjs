@@ -51,7 +51,7 @@ export function makeDoing({ radio, start, dir, findRoom = room, sites = true, re
       ours = false;
       const now = await radio.play(what);
       if (now.none) return { none: now.none };
-      return { playing: now.name, said: `Playing ${now.name}, live radio.` };
+      return now.elsewhere ? { opened: now.elsewhere, said: now.line } : { playing: now.name, said: radio.line };
     },
     /**
      * For the reader (takes.mjs): what Klangy does with it, { said }, or null
@@ -99,7 +99,7 @@ export function makeDoing({ radio, start, dir, findRoom = room, sites = true, re
       }
       if (!was.playing && !was.last) return { none: "nothing was playing" };
       const now = action === "next" ? await radio.next() : await radio.resume();
-      return now.none ? { none: now.none } : { playing: now.name, said: `Playing ${now.name}, live radio.` };
+      return now.none ? { none: now.none } : { playing: now.name, said: radio.line };
     },
     async open(name) {
       const found = await findToOpen(String(name).trim().slice(0, 80));

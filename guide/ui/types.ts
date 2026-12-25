@@ -32,6 +32,8 @@ export type Mood = { id: string; name: string; synonyms: string[]; say: string }
 
 /** Something in the person's name that waits for their yes (server/products.mjs). */
 export type Ask = { id: string; product: string; title: string; lines: string[]; hard: boolean; status: "waits" | "doing" | "done" | "failed" | "no"; said?: string; over?: boolean };
+/** A program on trial, without being installed (server/trying.mjs). */
+export type Trial = { id: string; name: string; attr: string; status: "looking" | "loading" | "asks" | "open" | "over" | "failed"; about: string; size: string; notes: string[]; line: string; gone?: boolean };
 /** A World he is writing: its picture at dusk, noon, night and in snow. */
 export type Draft = { id: string; name: string; png: string } | null;
 /** His own desktop, as he sees it now (server/desk.mjs). */
@@ -56,7 +58,8 @@ export type Recent = { commit: string; at: number; text: string; undoable: boole
 /** Settings that belong together, and their page (or pages) of System Settings. */
 export type Place = { id: string; name: string; screen?: string; settings: string[]; screens?: Record<string, string> };
 /** A page of Virgil's window that stands behind an area of Settings. */
-export type AreaPage = "worlds" | "desktop" | "keys" | "apps" | "models" | "speech" | "setup" | "recent";
+export type MemoryView = { on: boolean; items: { id: string; text: string; at: number; here: boolean }[] };
+export type AreaPage = "memory" | "worlds" | "desktop" | "keys" | "apps" | "models" | "speech" | "setup" | "recent";
 /** One of the eight doors of Settings (catalogue.json): `says` are the settings whose values it shows. */
 export type Area = { id: string; name: string; about: string; places: string[]; pages: AreaPage[]; says: string[] };
 /** A page of KDE's System Settings on this computer (server/pages.mjs). */
@@ -120,7 +123,7 @@ export type App = {
   installed: boolean;
 };
 /** What is playing now, or was. */
-export type Playing = { playing: boolean; name?: string; country?: string; tags?: string[]; query?: string; last?: { name: string } };
+export type Playing = { playing: boolean; name?: string; country?: string; tags?: string[]; query?: string; file?: boolean; by?: string; last?: { name: string; file?: boolean } };
 /** Which model answers: the choices, the pick ("" is automatic), and the person's own. */
 export type Models = { name: string; pick: string; own: { vendor: string; model: string; key: string } | null; kept: { vendor: string; model: string } | null; given: { kind: string; model: string }[]; served: string | null; choices: string[]; vendors: { id: string; label: string; keyUrl?: string; keyHint?: string; modelExample?: string }[] };
 export type Shelf = { id: string; title: string; apps: App[] };

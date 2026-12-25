@@ -20,14 +20,14 @@ export function NowPlaying({ now, onTrouble, onRoom }: { now: Playing; onTrouble
       </span>
       <p>
         <b>{now.playing ? now.name : now.last!.name}</b>
-        <span>{now.playing ? ["Live radio", now.query, now.country].filter(Boolean).join(" · ") : "Stopped"}</span>
+        <span>{now.playing ? (now.file ? [now.by, "From your music"] : ["Live radio", now.query, now.country]).filter(Boolean).join(" · ") : "Stopped"}</span>
       </p>
       <div className="g-actions">
         <button type="button" className="g-primary" disabled={busy} onClick={() => act(now.playing ? "stop" : "resume")}>
           {now.playing ? "Stop" : "Play"}
         </button>
         <button type="button" className="g-ghost" disabled={busy} onClick={() => act("next")}>
-          Another station
+          {(now.playing ? now : now.last!).file ? "Next" : "Another station"}
         </button>
         <button type="button" className="g-ghost" onClick={onRoom}>
           Klangy

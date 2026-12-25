@@ -3,6 +3,10 @@
 // there is an end: then the model is asked to finish with what it has.
 export const ROUNDS = 30;
 export const TOKENS = 12_000; // of one round: a report, or a World, is written in one
+// How much of the conversation goes along, in letters (about four to a word
+// piece). The newest first; the person's own key pays for it each time.
+export const PAST = 160_000;
+export const PAST_SMALL = 3_000; // a model on this computer reads 4096 pieces, prompt and answer included
 export const TIME = 10 * 60_000;
 const SAME = 3; // the same call, with the same words: it is going in a circle
 

@@ -8,6 +8,7 @@ const PAGES = [
   ["apps", /^(the |my |more |get |show (me )?)?(apps?|programs?|software|app ?store)$/i],
   ["speech", /^(the |my )?(speech|speaking|voice|dictation|microphone)( (settings|model|input))?$/i],
   ["models", /^(the |my |show (me )?(the )?|choose (a )?|compare |change (the )?)?(ai )?(models?|brains?|llms?)( (settings|page))?$/i],
+  ["memory", /^((what|show me what) (do|did|have) (you|i) (know|remember|keep|kept|learn(ed)?|told you) about me|what (you|he|virgil) (know|remember|keep)s? about me|your memory|was weisst du über mich|was weißt du über mich|que sais-tu de moi|qué sabes de mí|o que (você )?sabe sobre mim)\??$/i],
   ["keys", /^((the |all |show (me )?(the |all )?)?(hot ?keys|keys|keyboard shortcuts|shortcuts|key ?bindings))\??$/i],
   ["setup", /^(set ?up( (this|my) computer)?|what suits (this|my) computer|best setup)\??$/i],
   ["recent", /^(recent(ly)?|history|what (did i|have i) (change|keep|kept)d?)\??$/i],

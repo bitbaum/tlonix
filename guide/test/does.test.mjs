@@ -55,9 +55,9 @@ test("a silent station is skipped; playing means sound arrived; it says when it 
   const events = new EventEmitter();
   const said = [];
   events.on("playing", (s) => said.push(s.playing));
-  const r = new Radio({ events, start, patience: 30, find: async (q) => (q === "nothing" ? [] : ["silent", "good"].map((n) => ({ name: n, url: "https://x/" + n, tags: [], country: "" }))) });
+  const r = new Radio({ events, start, patience: 30, sure: 1, find: async (q) => (q === "nothing" ? [] : ["silent", "good"].map((n) => ({ name: n, url: "https://x/" + n, tags: [], country: "" }))) });
   assert.equal((await r.play("jazz")).name, "good");
-  assert.match((await r.play("nothing")).none, /no radio station/);
+  assert.match((await r.play("nothing")).none, /no artist and no radio station/);
   started.at(-1)[1].emit("exit", 1);
   assert.equal(r.status().playing, false);
   assert.deepEqual(said, [true, false]);
@@ -116,11 +116,11 @@ test("open: an installed app by its name; a web service is added and opened; not
 test("conversations are kept for this person alone, named by their first words, and can be deleted", async () => {
   const dir = join(await mkdtemp(join(tmpdir(), "chats-")), "chats");
   const c = new Chats(dir);
-  await Promise.all([c.add("a1", [{ role: "user", content: "play some jazz" }, { role: "assistant", content: "Playing." }]), c.add("a1", [{ role: "user", content: "louder" }])]);
+  await Promise.all([c.add("a1", [{ id: "u1", role: "user", content: "play some jazz" }, { id: "a1", role: "assistant", content: "Playing." }]), c.add("a1", [{ id: "u2", role: "user", content: "louder" }])]);
   assert.equal((await c.list())[0].title, "play some jazz");
   assert.equal((await c.get("a1")).messages.length, 3);
   assert.equal((await stat(join(dir, "a1.json"))).mode & 0o777, 0o600);
-  assert.match(before(await c.get("a1")), /Person: play some jazz\nYou: Playing\.\nPerson: louder/);
+  assert.match(before((await c.get("a1")).messages), /Person: play some jazz\nYou: Playing\.\nPerson: louder/);
   await assert.rejects(async () => c.get("../token"), /no such/);
   await c.remove("a1");
   assert.deepEqual(await c.list(), []);
