@@ -439,7 +439,7 @@ async function run(origin, browser) {
     await sleep(300);
     const wide = await evaluate(`({
       tabs: getComputedStyle(document.querySelector(".tx-app-tabs")).position,
-      site: Boolean(document.querySelector(".top .index a")?.checkVisibility()),
+      site: Boolean(document.querySelector(".top .nav-g")?.checkVisibility()),
       sw: document.documentElement.scrollWidth,
     })`);
     expect(
