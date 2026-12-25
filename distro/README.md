@@ -879,7 +879,7 @@ Keeping the machine current, unless `tlonix.updates.enable = false`:
 
 | Who | Calls | When | Sends | Off switch |
 | --- | --- | --- | --- | --- |
-| Updates (`tlonix-update.service`) | `github.com` / `api.github.com` (the newest commit of NixOS and of Tlonix), then, for what changed: `cache.nixos.org` (the packages), `registry.npmjs.org` (the parts of Virgil), `download.nvidia.com` (NVIDIA's driver, with `tlonix.graphics.nvidia`) and `downloads.claude.ai` (Claude Code, if you installed it) | Every hour, on mains power and an unmetered connection | Which commits and packages it asks for. Nothing about you or the machine beyond what any download shows. | `tlonix.updates.enable = false` |
+| Updates (`tlonix-update.service`) | `github.com` / `api.github.com` (the newest commit of NixOS and of Tlonix), then, for what changed: `cache.nixos.org` (the packages), `registry.npmjs.org` (the parts of Virgil), `raw.githubusercontent.com` or `cdn.jsdelivr.net` (the languages the screenshot tool reads), `download.nvidia.com` (NVIDIA's driver, with `tlonix.graphics.nvidia`) and `downloads.claude.ai` (Claude Code, if you installed it) | Every hour, on mains power and an unmetered connection | Which commits and packages it asks for. Nothing about you or the machine beyond what any download shows. | `tlonix.updates.enable = false` |
 
 Containers, after a yes (`tlonix.containers.enable`, off by default): Podman
 fetches the images you name, from `docker.io` when you name no other place.

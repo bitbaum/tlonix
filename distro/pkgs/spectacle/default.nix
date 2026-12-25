@@ -34,7 +34,12 @@ let
           language: hash:
           fetchurl {
             name = "${language}.traineddata";
-            url = "https://raw.githubusercontent.com/tesseract-ocr/tessdata_fast/4.1.0/${language}.traineddata";
+            # Two places for the same file: with one, an hour of trouble there
+            # stops a whole update.
+            urls = [
+              "https://raw.githubusercontent.com/tesseract-ocr/tessdata_fast/4.1.0/${language}.traineddata"
+              "https://cdn.jsdelivr.net/gh/tesseract-ocr/tessdata_fast@4.1.0/${language}.traineddata"
+            ];
             inherit hash;
           }
         )
