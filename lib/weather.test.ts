@@ -127,6 +127,21 @@ describe("createWeather", () => {
     expect(fetchImpl).toHaveBeenCalledTimes(3);
   });
 
+  it("shows a sky up to two hours old while upstream does not answer, and none older", async () => {
+    let clock = 1_000_000;
+    const fetchImpl = vi
+      .fn()
+      .mockResolvedValueOnce(upstream(CLEAR))
+      .mockResolvedValue({ ok: false, status: 502, json: async () => ({}) });
+    const weatherAt = createWeather({ fetchImpl, now: () => clock });
+    await weatherAt(1, 1);
+    clock += 60 * 60_000;
+    await expect(weatherAt(1, 1)).resolves.toMatchObject({ cloud: 12 });
+    expect(fetchImpl).toHaveBeenCalledTimes(2);
+    clock += 61 * 60_000;
+    await expect(weatherAt(1, 1)).rejects.toThrow("502");
+  });
+
   it("does not remember a failure", async () => {
     const fetchImpl = vi
       .fn()
@@ -186,9 +201,14 @@ describe("GET /api/weather", () => {
     const res = await handleWeather(request("?lat=47.4&lon=8.5"), async () => {
       throw new Error("upstream answered 500");
     });
-    expect(res.status).toBe(503);
+    // Not an error in the visitor's browser: nothing is known, so the page draws its own sky.
+    expect(res.status).toBe(200);
     expect(res.headers.get("cache-control")).toBe("no-store");
-    expect(await res.json()).toEqual({ error: "weather unavailable" });
+    expect(await res.json()).toMatchObject({
+      cloud: null,
+      code: null,
+      error: "weather unavailable",
+    });
     expect(logged).toHaveBeenCalledWith("weather unavailable:", "upstream answered 500");
     expect(JSON.stringify(logged.mock.calls)).not.toMatch(/47\.4|8\.5/);
     logged.mockRestore();

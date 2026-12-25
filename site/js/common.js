@@ -17,6 +17,9 @@ const t = langkit.createFormatter({ locale: LANG, messages: self.MSG });
 // music.html is an app, not a page of the site: <html data-app> has no header, menu, footer or Ask, and is entered and
 // left by a whole load. The desktop runs the same page in a window of its own (bitbaum/tlonix, music/).
 const APP = document.documentElement.dataset.app != null;
+// A page the server renders (signing in, a person's own screens; components/site-frame.tsx): the same header and footer,
+// but its <main> is not swapped for a file's, and it has no translated files to switch to yet.
+const OWN = document.documentElement.dataset.own != null;
 
 const REPO = "https://github.com/bitbaum/tlonix";
 // Loki's feedback widget, off until a token is set here. Turning it on is the site's one request to another
@@ -147,7 +150,11 @@ const PLAYER = `<div class="player mini" data-player data-fc-avoid hidden>
   window.applyBrandText?.();
   // in another language, the links written above lead to that language's pages; with more than one language, a switcher
   if (LOC) $$("body > .top a[href], body > footer a[href]").forEach((a) => a.setAttribute("href", local(a.getAttribute("href"))));
-  if (LOCALES.length > 1) {
+  if (OWN) {
+    $(".top-lang")?.remove();
+    $(".skip").setAttribute("href", `${location.pathname}${location.search}#main`); // (the base is the site's root)
+  }
+  if (LOCALES.length > 1 && !OWN) {
     const lang = LOC || "en";
     // Smart browser-locale detection: match navigator.languages against available site locales without forcing redirects.
     const navLangs = [...(navigator.languages || [navigator.language || ""])].map((s) => String(s).toLowerCase());
@@ -511,7 +518,7 @@ onPage(function film(signal) {
 // A same-site link fetches its page and swaps <main>, the title and the page's own scripts; the header, the footer,
 // the music and its controls are never torn down. Anything unexpected falls back to an ordinary page load.
 (function softNavigation() {
-  if (APP || !window.fetch || !window.DOMParser || !history.pushState || location.protocol === "file:") return;
+  if (APP || OWN || !window.fetch || !window.DOMParser || !history.pushState || location.protocol === "file:") return;
   history.scrollRestoration = "manual";
   const live = document.createElement("p");
   live.className = "sr"; live.setAttribute("aria-live", "polite");

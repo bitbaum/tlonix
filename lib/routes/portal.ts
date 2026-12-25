@@ -29,6 +29,8 @@ import {
 export interface PortalUser {
   id: string;
   name: string;
+  /** Their own picture, kept with the account (accountkit). */
+  image?: string | null;
 }
 
 export interface PortalDeps {
@@ -77,7 +79,7 @@ export async function handleSummary(request: Request, deps: PortalDeps): Promise
   }
   return json({
     signedIn: true,
-    user: { name: person.name || null, handle: null, image: avatarFor(initial) },
+    user: { name: person.name || null, handle: null, image: person.image || avatarFor(initial) },
     links: { signIn: SIGN_IN, me: "/me", library: "/me#library" },
   });
 }

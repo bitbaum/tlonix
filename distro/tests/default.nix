@@ -534,7 +534,9 @@ in
       grep -q 'name="Longitude" type="Double"><default>-9.1' ${xml placed.tlonix.packages.sky}
       grep -q 'name="Weather" type="Bool"><default>false<' ${xml placed.tlonix.packages.sky}
       # The place as it was written, more exact than a tenth, is nowhere in what was built.
-      if grep -rF -e 38.72 -e 9.139 ${placed.tlonix.packages.sky} ${placed.tlonix.packages.look}; then exit 1; fi
+      # (The star catalogue has such numbers of its own, so it is compared instead: it is the repository's, byte for byte.)
+      if grep -rF --exclude=heavens.js -e 38.72 -e 9.139 ${placed.tlonix.packages.sky} ${placed.tlonix.packages.look}; then exit 1; fi
+      cmp ${../pkgs/sky/package/contents/ui/heavens.js} ${placed.tlonix.packages.sky}/share/plasma/wallpapers/com.tlonix.sky/contents/ui/heavens.js
       grep -q -- '--latitude 38.7' ${placed.tlonix.packages.look}/bin/tlonix-look
       if grep -q -- '--latitude' ${plain.tlonix.packages.look}/bin/tlonix-look; then exit 1; fi
 

@@ -54,52 +54,57 @@
 
 <main id="main">
 
-<section class="wstage" aria-labelledby="page-title" data-index="Mondes">
+<section class="wgallery" id="worlds" aria-labelledby="page-title" data-index="Mondes">
+  <div class="sky" data-sky="band" data-mood="clear" aria-hidden="true"></div>
+  <div class="wrap">
+    <p class="eyebrow"><span>Mondes</span><span class="sep" aria-hidden="true"></span><span>IV</span></p>
+    <h1 id="page-title">Un monde sous votre ciel. <em>Éclairé par le vrai.</em></h1>
+    <p class="lede">Choisissez un Monde et entrez-y. Chacun est dessiné en direct, sous le ciel tel qu'il est au-dessus de vous en ce moment.</p>
+    <details class="how"><summary>Comment ?</summary><div class="how-body"><p>Chaque Monde ici est un petit programme, écrit par nous, que votre navigateur dessine et que le vrai ciel éclaire ; il en arrive un nouveau chaque jour. Modifier l'un d'eux en le disant vient ensuite, puis faire le vôtre ; les deux sont <span class="st st-plan">prévus</span> et pas encore construits.</p><p>La même façon de travailler modifie déjà l'ordinateur lui-même, pour les réglages, les ambiances et les applications que <span data-guide-name>Virgil</span> connaît : vous le dites, <span data-guide-name>Virgil</span> propose la modification de la description, et vous la gardez ou l'annulez.</p></div></details>
+    <ul class="wcards" aria-label="Tous les Mondes">
+      <li id="w-lake"><a class="wcard" href="fr/worlds.html#w-lake" data-world="lake"><img src="worlds/lake/preview.jpg" alt="" width="1280" height="720"><span class="wcard-today" hidden>Le Monde du jour</span><b class="wname">Lac d'étoiles</b><span class="wd">Une eau immobile qui retient le vrai ciel, étoile pour étoile, sous de vieux sapins ; une fenêtre allumée sur la rive lointaine.</span></a></li>
+      <li id="w-cathedral"><a class="wcard" href="fr/worlds.html#w-cathedral" data-world="cathedral"><img src="worlds/cathedral/preview.jpg" alt="" width="1280" height="720"><span class="wcard-today" hidden>Le Monde du jour</span><b class="wname">Cathédrale biomécanique</b><span class="wd">Une nef de côtes vertébrales, ouverte sur le vrai ciel, au-dessus d'un sol d'eau noire immobile ; une lampe à la nuit tombée.</span></a></li>
+      <li id="w-playa"><a class="wcard" href="fr/worlds.html#w-playa" data-world="playa"><img src="worlds/playa/preview.jpg" alt="" width="1280" height="720"><span class="wcard-today" hidden>Le Monde du jour</span><b class="wname">Uqbar</b><span class="wd">Un lac asséché, plat jusqu'à l'horizon, et dessus un dôme géodésique. Son ombre est dessinée sur la poussière ; après le coucher du soleil, un feu à l'intérieur.</span></a></li>
+      <li id="w-neurons"><a class="wcard" href="fr/worlds.html#w-neurons" data-world="neurons"><img src="worlds/neurons/preview.jpg" alt="" width="1280" height="720"><span class="wcard-today" hidden>Le Monde du jour</span><b class="wname">Forêt de neurones</b><span class="wd">Des arbres qui sont des neurones et pensent lentement. À la nuit tombée, on peut voir une pensée voyager.</span></a></li>
+      <li id="w-babel"><a class="wcard" href="fr/worlds.html#w-babel" data-world="babel"><img src="worlds/babel/preview.jpg" alt="" width="1280" height="720"><span class="wcard-today" hidden>Le Monde du jour</span><b class="wname">La bibliothèque de Babel</b><span class="wd">Un puits hexagonal sans fond : des galeries de livres derrière des arches, étage sur étage, une lampe dans chaque travée, un escalier enroulé à chaque angle, un pont qui le traverse ; au-dessus du bord, le ciel.</span></a></li>
+      <li id="w-garden"><a class="wcard" href="fr/worlds.html#w-garden" data-world="garden"><img src="worlds/garden/preview.jpg" alt="" width="1280" height="720"><span class="wcard-today" hidden>Le Monde du jour</span><b class="wname">Jardin de molécules</b><span class="wd">Des fleurs en treillis sur des tiges de verre, dressées dans une pellicule d'eau immobile qui les reflète tout entières. À la nuit tombée, l'une d'elles abrite une graine de lumière.</span></a></li>
+      <li id="w-rotorelief"><a class="wcard" href="fr/worlds.html#w-rotorelief" data-world="rotorelief"><img src="worlds/rotorelief/preview.jpg" alt="" width="1280" height="720" loading="lazy"><span class="wcard-today" hidden>Le Monde du jour</span><b class="wname">La roue au-dessus de la mer</b><span class="wd">Une mer immobile. Autour du Soleil, et la nuit autour de la Lune, des anneaux de lumière aussi larges que le ciel, l'un dans l'autre et aucun ne partageant un centre, reflétés dans l'eau et tournant trop lentement pour qu'on le voie.</span></a></li>
+      <li id="w-cyclical"><a class="wcard" href="fr/worlds.html#w-cyclical" data-world="cyclical"><img src="worlds/cyclical/preview.jpg" alt="" width="1280" height="720" loading="lazy"><span class="wcard-today" hidden>Le Monde du jour</span><b class="wname">La nuit cyclique</b><span class="wd">Nuit de Noël, revenue une fois encore : une figure aux lunettes de bronze dont les verres sont pleins d'étoiles, au-dessus d'elle un soleil de spirales en fer forgé qui tourne devant un disque d'or, une bougie rose, et une mer de nuages orange qui reçoit les ombres.</span></a></li>
+      <li id="w-forking"><a class="wcard" href="fr/worlds.html#w-forking" data-world="forking"><img src="worlds/forking/preview.jpg" alt="" width="1280" height="720" loading="lazy"><span class="wcard-today" hidden>Le Monde du jour</span><b class="wname">Le jardin aux sentiers qui bifurquent</b><span class="wd">Un sentier pâle qui bifurque, puis bifurque encore, vers l'horizon ; une lanterne à chaque embranchement après le crépuscule.</span></a></li>
+      <li id="w-foundry"><a class="wcard" href="fr/worlds.html#w-foundry" data-world="foundry"><img src="worlds/foundry/preview.jpg" alt="" width="1280" height="720" loading="lazy"><span class="wcard-today" hidden>Le Monde du jour</span><b class="wname">L'usine à vapeur</b><span class="wd">Une cour d'usine d'une seule teinte : fours de brique, cheminées de fer et ponts à poutrelles sous le vrai ciel ; de lents panaches de vapeur passent sur des flaques qui, la nuit, retiennent une seule lampe d'atelier.</span></a></li>
+      <li id="w-village"><a class="wcard" href="fr/worlds.html#w-village" data-world="village"><img src="worlds/village/preview.jpg" alt="" width="1280" height="720" loading="lazy"><span class="wcard-today" hidden>Le Monde du jour</span><b class="wname">Ruelle des âtres</b><span class="wd">Un village paisible aux toits d'ardoise pentus, avec sa flèche de pierre, le long d'une crête sombre sous les vraies étoiles ; après le crépuscule, des fenêtres chaudes et la fumée qui s'en va.</span></a></li>
+      <li id="w-brutalist"><a class="wcard" href="fr/worlds.html#w-brutalist" data-world="brutalist"><img src="worlds/brutalist/preview.jpg" alt="" width="1280" height="720" loading="lazy"><span class="wcard-today" hidden>Le Monde du jour</span><b class="wname">Quartier de la pluie</b><span class="wd">Des tours de béton en gradins et des passerelles devant le vrai ciel ; quelques fenêtres chaudes restent allumées jusqu'au petit matin au-dessus de l'asphalte mouillé.</span></a></li>
+    </ul>
+    <p class="wmake"><a href="fr/contribute.html">D'autres sont en préparation. <span>Dessinez-en un : un Monde, c'est une image et quelques lignes de code.</span></a></p>
+  </div>
+</section>
+
+<section class="wstage" aria-label="Un Monde">
   <div class="sky" data-sky="stage" aria-hidden="true"></div>
   <canvas class="world-land" aria-hidden="true"></canvas><canvas class="world-land" aria-hidden="true"></canvas>
   <div class="wintro">
-    <p class="eyebrow"><span>Mondes</span><span class="sep" aria-hidden="true"></span><span>IV</span></p>
-    <h1 id="page-title">Un monde sous votre ciel. <em>Éclairé par le vrai.</em></h1>
-    <p class="wwhy">Votre ordinateur tout entier est un monde que vous décrivez. Un Monde, ici, en est la petite version, visible : une courte description qui devient un lieu, sous le vrai ciel.</p>
-    <details class="how"><summary>Comment ?</summary><div class="how-body"><p>Chaque Monde ici est un petit programme, écrit par nous, que votre navigateur dessine et que le vrai ciel éclaire ; il en arrive un nouveau chaque jour. Modifier l'un d'eux en le disant vient ensuite, puis faire le vôtre ; les deux sont <span class="st st-plan">prévus</span> et pas encore construits.</p><p>La même façon de travailler modifie déjà l'ordinateur lui-même, pour les réglages, les ambiances et les applications que <span data-guide-name>Virgil</span> connaît : vous le dites, <span data-guide-name>Virgil</span> propose la modification de la description, et vous la gardez ou l'annulez.</p></div></details>
-    <p class="wcap"><span class="wtoday" hidden>Le Monde du jour · </span><span class="wcap-line">Une eau immobile qui retient le vrai ciel, étoile pour étoile, sous de vieux sapins ; une fenêtre allumée sur la rive lointaine.</span></p>
+    <p class="wtoday" hidden>Le Monde du jour</p>
+    <h2 class="wintro-name"></h2>
+    <p class="wcap-line"></p>
   </div>
-  <p class="wtag" aria-hidden="true">Lac d'étoiles</p>
+  <p class="wtag" aria-hidden="true"></p>
   <p class="sr" id="wsay" aria-live="polite"></p>
-  <div class="wbar" role="group" aria-label="Les Mondes et l&#x27;heure">
-    <button type="button" class="wgrip" aria-expanded="false" aria-controls="wmore" aria-label="Plus : l&#x27;heure et tous les Mondes"><span aria-hidden="true"></span></button>
-    <div class="wbar-main">
+  <div class="wbar" role="group" aria-label="Ce Monde et l'heure">
+    <a class="wall" href="fr/worlds.html" aria-label="Tous les Mondes"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="4.5" y="4.5" width="6" height="6" rx="1.2"/><rect x="13.5" y="4.5" width="6" height="6" rx="1.2"/><rect x="4.5" y="13.5" width="6" height="6" rx="1.2"/><rect x="13.5" y="13.5" width="6" height="6" rx="1.2"/></svg><span>Tous les Mondes</span></a>
+    <div class="wturn">
       <button type="button" class="wprev wico" aria-label="Le Monde précédent"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6 8.5 12l6 6"/></svg></button>
-      <ol class="wstrip" aria-label="Mondes">
-        <li><button type="button" class="wbtn" id="wb-lake" data-world="lake" aria-pressed="false" data-tip="Lac d&#x27;étoiles"><b class="wname">Lac d'étoiles</b><span class="wd">Une eau immobile qui retient le vrai ciel, étoile pour étoile, sous de vieux sapins ; une fenêtre allumée sur la rive lointaine.</span></button></li>
-        <li><button type="button" class="wbtn" id="wb-neurons" data-world="neurons" aria-pressed="false" data-tip="Forêt de neurones"><b class="wname">Forêt de neurones</b><span class="wd">Des arbres qui sont des neurones et pensent lentement. À la nuit tombée, on peut voir une pensée voyager.</span></button></li>
-        <li><button type="button" class="wbtn" id="wb-cathedral" data-world="cathedral" aria-pressed="false" data-tip="Cathédrale biomécanique"><b class="wname">Cathédrale biomécanique</b><span class="wd">Une nef de côtes vertébrales, ouverte sur le vrai ciel, au-dessus d'un sol d'eau noire immobile ; une lampe à la nuit tombée.</span></button></li>
-        <li><button type="button" class="wbtn" id="wb-garden" data-world="garden" aria-pressed="false" data-tip="Jardin de molécules"><b class="wname">Jardin de molécules</b><span class="wd">Des fleurs en treillis sur des tiges de verre, dressées dans une pellicule d'eau immobile qui les reflète tout entières. À la nuit tombée, l'une d'elles abrite une graine de lumière.</span></button></li>
-        <li><button type="button" class="wbtn" id="wb-forking" data-world="forking" aria-pressed="false" data-tip="Le jardin aux sentiers qui bifurquent"><b class="wname">Le jardin aux sentiers qui bifurquent</b><span class="wd">Un sentier pâle qui bifurque, puis bifurque encore, vers l'horizon ; une lanterne à chaque embranchement après le crépuscule.</span></button></li>
-        <li><button type="button" class="wbtn" id="wb-playa" data-world="playa" aria-pressed="false" data-tip="Uqbar"><b class="wname">Uqbar</b><span class="wd">Un lac asséché, plat jusqu'à l'horizon, et dessus un dôme géodésique. Son ombre est dessinée sur la poussière ; après le coucher du soleil, un feu à l'intérieur.</span></button></li>
-        <li><button type="button" class="wbtn" id="wb-rotorelief" data-world="rotorelief" aria-pressed="false" data-tip="La roue au-dessus de la mer"><b class="wname">La roue au-dessus de la mer</b><span class="wd">Une mer immobile. Autour du Soleil, et la nuit autour de la Lune, des anneaux de lumière aussi larges que le ciel, l'un dans l'autre et aucun ne partageant un centre, reflétés dans l'eau et tournant trop lentement pour qu'on le voie.</span></button></li>
-        <li><button type="button" class="wbtn" id="wb-babel" data-world="babel" aria-pressed="false" data-tip="La bibliothèque de Babel"><b class="wname">La bibliothèque de Babel</b><span class="wd">Un puits hexagonal sans fond : des galeries de livres derrière des arches, étage sur étage, une lampe dans chaque travée, un escalier enroulé à chaque angle, un pont qui le traverse ; au-dessus du bord, le ciel.</span></button></li>
-        <li><button type="button" class="wbtn" id="wb-foundry" data-world="foundry" aria-pressed="false" data-tip="The steam works"><b class="wname">The steam works</b><span class="wd">A monochrome industrial yard of brick kilns, iron smokestacks, and girder bridges under the real sky; slow plumes of steam drift across puddles that hold a single tungsten work lamp after dark.</span></button></li>
-        <li><button type="button" class="wbtn" id="wb-brutalist" data-world="brutalist" aria-pressed="false" data-tip="Rain quarter"><b class="wname">Rain quarter</b><span class="wd">Stepped concrete towers and elevated walkways against the real sky; solitary warm windows stay lit into the small hours above rain-slicked asphalt.</span></button></li>
-        <li><button type="button" class="wbtn" id="wb-village" data-world="village" aria-pressed="false" data-tip="Hearth lane"><b class="wname">Hearth lane</b><span class="wd">A quiet village of pitched slate roofs and a stone spire nestled along a dark valley ridge under the real stars, with warm hearth windows and drifting chimney smoke after dusk.</span></button></li>
-        <li><button type="button" class="wbtn" id="wb-cyclical" data-world="cyclical" aria-pressed="false" data-tip="La nuit cyclique"><b class="wname">La nuit cyclique</b><span class="wd">Nuit de Noël, revenue une fois encore : une figure aux lunettes de bronze dont les verres sont pleins d'étoiles, au-dessus d'elle un soleil de spirales en fer forgé qui tourne devant un disque d'or, une bougie rose, et une mer de nuages orange qui reçoit les ombres.</span></button></li>
-      </ol>
+      <p class="wbar-name" aria-hidden="true"></p>
       <button type="button" class="wnext wico" aria-label="Le Monde suivant"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 6l6 6-6 6"/></svg></button>
-      <p class="wbar-name" aria-hidden="true">Lac d'étoiles</p>
     </div>
-    <div class="wmore" id="wmore">
-      <div class="stage-ctl wtime">
-        <p class="stage-when" id="stage-when" aria-live="polite">Maintenant</p>
-        <label><span>Heure</span><input type="range" id="stage-hour" min="0" max="1435" step="5" value="0" disabled></label>
-        <input type="range" id="stage-day" min="-182" max="182" step="1" value="0" hidden disabled>
-        <button type="button" class="btn small primary" id="stage-now">Maintenant</button>
-      </div>
-      <ul class="wlist" aria-label="Tous les Mondes"></ul>
-      <a class="wmake" href="fr/contribute.html">D'autres sont en préparation. <span>Dessinez-en un : un Monde, c'est une image et quelques lignes de code.</span></a>
+    <div class="stage-ctl wtime">
+      <label><span class="sr">Heure</span><input type="range" id="stage-hour" min="0" max="1435" step="5" value="0" disabled></label>
+      <input type="range" id="stage-day" min="-182" max="182" step="1" value="0" hidden disabled>
+      <p class="stage-when" id="stage-when" aria-live="polite">Maintenant</p>
+      <button type="button" class="wnow" id="stage-now">Maintenant</button>
     </div>
     <div class="wtools">
-      <button type="button" class="weye wico" aria-pressed="false" aria-label="Masquer les commandes (H)" data-tip="Hide the controls · H"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.5-6.5 9.5-6.5S21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/></svg></button>
-      <button type="button" class="wfull wico" aria-label="Plein écran (F)" data-tip="Full screen · F"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
+      <button type="button" class="weye wico" aria-pressed="false" aria-label="Masquer les commandes (H)" data-tip="Masquer les commandes · H"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.5-6.5 9.5-6.5S21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/></svg></button>
+      <button type="button" class="wfull wico" aria-label="Plein écran (F)" data-tip="Plein écran · F"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
       <span class="wpill-slot"></span>
     </div>
   </div>

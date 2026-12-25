@@ -103,8 +103,9 @@ export function LinkForm() {
         />
       </label>
       <p className="tx-card-note" id="link-code-hint">
-        The code is on the computer, after <code>tlonix account link</code>. Type only a code you
-        see on a computer of yours: whoever sends you one wants theirs on your account.
+        The code is on the computer, after <code>tlonix account link</code>. If the computer does
+        not know that command, update it and start it again first. Type only a code you see on a
+        computer of yours: whoever sends you one wants theirs on your account.
       </p>
       {error ? (
         <p className="tx-error" role="alert">

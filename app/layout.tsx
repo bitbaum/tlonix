@@ -27,8 +27,8 @@ export const viewport: Viewport = {
 // Before first paint: day or night as the page that opened this one says
 // (?theme=), so a panel opened at noon never flashes the night ground.
 const THEME =
-  "try{var t=new URLSearchParams(location.search).get('theme');" +
-  "document.documentElement.dataset.theme=t==='day'?'day':'night'}catch(e){}";
+  "try{(function(){var t=new URLSearchParams(location.search).get('theme');" +
+  "document.documentElement.dataset.theme=t==='day'?'day':'night'})()}catch(e){}";
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (

@@ -796,15 +796,16 @@ Open-Meteo reports rain it is wet.
 - **The light is one model in two places.** The website computes a World's
   light in a browser, the wallpaper in Qt's own engine; the `worlds` check
   gives both the same 200 random skies and compares every number.
-- **Among the stars, now and then, a molecule**: sixteen real structures,
-  drawn as faint constellations, turning slowly for a few minutes and fading.
-  Its name stands under it, as faint as the figure: the body's and science's
-  own by their real names, the others by the name they are known by here.
+- **Among the stars, now and then, a molecule**: thirteen real structures,
+  drawn flat as a chemist draws them, as faint as a constellation. One at a
+  time, and only in a gap between the real figures: it never crosses one. It
+  keeps its shape and its place among the stars, so it moves only as they do,
+  and after ten to twenty minutes it fades. No name is written under it, as
+  none is under a constellation; the website says both when pointed at.
 
 How often it draws, because a wallpaper is on all day: in calm weather a
 World is drawn as seldom as its own slow motion allows, between 2 and 12
-times a second (the Library's lamps need 2, the Neuron forest's pulses 12;
-4 at least while a molecule is turning in the sky); 20 times in a strong
+times a second (the Library's lamps need 2, the Neuron forest's pulses 12); 20 times in a strong
 wind; 30 while rain or snow falls, or as many as the computer keeps up with
 (20, 15, 10, 6 or 4). Nothing is drawn when nothing has changed. A World is
 drawn at one of three sizes (all of the screen's pixels, three quarters of
@@ -821,7 +822,7 @@ choice with three answers, and the picture is the same in all of them.
 - **Calm**: the World is a picture, drawn again when the sky over it has
   changed (once a minute, and when the weather does). The sky goes on: its
   stars turn and its clouds drift, redrawn twice a second in calm weather
-  (4 times while a molecule turns, 8 in a strong wind, 15 in rain or snow),
+  (8 in a strong wind, 15 in rain or snow),
   and rain or snow falls in front of the picture.
 - **Still**: one picture of sky and World, made again every five minutes.
   Nothing moves and nothing is drawn in between.
@@ -880,7 +881,7 @@ Keeping the machine current, unless `tlonix.updates.enable = false`:
 
 | Who | Calls | When | Sends | Off switch |
 | --- | --- | --- | --- | --- |
-| Updates (`tlonix-update.service`) | `github.com` / `api.github.com` (the newest commit of NixOS and of Tlonix), then, for what changed: `cache.nixos.org` (the packages), `registry.npmjs.org` (the parts of Virgil), `download.nvidia.com` (NVIDIA's driver, with `tlonix.graphics.nvidia`) and `downloads.claude.ai` (Claude Code, if you installed it) | Every hour, on mains power and an unmetered connection | Which commits and packages it asks for. Nothing about you or the machine beyond what any download shows. | `tlonix.updates.enable = false` |
+| Updates (`tlonix-update.service`) | `github.com` / `api.github.com` (the newest commit of NixOS and of Tlonix), then, for what changed: `cache.nixos.org` (the packages), `registry.npmjs.org` (the parts of Virgil), `raw.githubusercontent.com` or `cdn.jsdelivr.net` (the languages the screenshot tool reads), `download.nvidia.com` (NVIDIA's driver, with `tlonix.graphics.nvidia`) and `downloads.claude.ai` (Claude Code, if you installed it) | Every hour, on mains power and an unmetered connection | Which commits and packages it asks for. Nothing about you or the machine beyond what any download shows. | `tlonix.updates.enable = false` |
 
 Containers, after a yes (`tlonix.containers.enable`, off by default): Podman
 fetches the images you name, from `docker.io` when you name no other place.
@@ -1039,20 +1040,25 @@ numbers.
 
 What that does not say:
 
-- **It is a drawing, not a planetarium.** The Sun and the Moon are at their
-  real height and on their real side of the sky, on a scale that fits a
-  screen: heights above 35 degrees all sit at the top.
+- **It is a drawing, not a planetarium.** The picture looks south and shows a
+  part of the sky. The stars, the planets and the Moon stand in it where they
+  stand in yours; when the Moon is up but outside the picture it is kept at
+  the edge it is behind. The Sun is at its real height and on its real side,
+  on a scale that fits a screen. South of the equator the Moon follows that
+  scale too.
 - **Refraction is not modelled.** Near the horizon the air lifts the Sun and
   the Moon by about half a degree, so the real ones rise a few minutes
   earlier and set a few minutes later than the drawn ones.
-- **Stars**: 66 bright stars and 52 lines of constellation figures, at their
-  positions for the year 2000, placed for your place and the hour. They are
-  not corrected for the slow drift since then (about 0.4 degree by now).
-  The band of the Milky Way lies where it lies in your sky. The thousands of
-  faint stars around them are a pattern, not a catalogue.
-- **No planets**, no eclipses, no height above the sea.
-- The World under the sky, the birds, the aeroplane and the drifting
-  molecules are imagined. The weather is what Open-Meteo reports for the
+- **Stars**: every star is a catalogued one (the Yale Bright Star Catalogue,
+  the same data as the website's sky), with the figures of all 88
+  constellations, at their positions for the year 2000, placed for your place
+  and the hour. They are not corrected for the slow drift since then (about
+  0.4 degree by now). The band of the Milky Way lies where it lies in your
+  sky; its grain is a pattern.
+- **Planets**: Mercury, Venus, Mars, Jupiter and Saturn, where they are.
+- **No eclipses**, no height above the sea.
+- The World under the sky, the birds, the aeroplane and the
+  molecules' places are imagined; the molecules' structures are real. The weather is what Open-Meteo reports for the
   cell, or, with the weather off or the network away, a calm sky with a few
   clouds.
 
@@ -1344,10 +1350,10 @@ inside); at night it is packed as it is released (`.#iso`).
   that we have not measured. On a system without `/sys/class/drm` the
   wallpaper finds no card and its look is Still; a look chosen by hand
   moves it.
-- **A pointer's rest on a molecule** makes it and its name plain in the
-  wallpaper drawn by itself. On Plasma's desktop it does not: the desktop's
+- **The pointer does not reach the stars.** On Plasma's desktop the desktop's
   own layer (its icons) takes the pointer everywhere, and a wallpaper under
-  it gets none. So the name is there without one. The emblem feels the
+  it gets none, so the names of constellations and molecules are on the
+  website and not here. The emblem feels the
   pointer because a small empty item of the wallpaper's, as big as the
   emblem, is handed to the desktop to keep on top.
 - **The emblem is a door on Plasma's own desktop** (Folder View). Where an
@@ -1487,7 +1493,7 @@ distro/ci/image-files.sh  the files of a release, made from the image and
 
 Everything drawn is made in code, here or on the website: the sky, the Moon
 and the Worlds are shaders, the molecules are structures computed with RDKit
-(`contents/ui/molecules.js`, written by `worlds/sync.sh`), and the emblem
+(`contents/ui/molecules.js`, written by `scripts/wallpaper-data.mjs`), and the emblem
 (`art/emblem.svg`) is the project's own. The image's pictures are drawn when
 it is built, from the emblem and from the name set in Cormorant SC, an open
 typeface that comes with NixOS's packages. No picture from anywhere else is
