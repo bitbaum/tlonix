@@ -25,6 +25,9 @@ s();new MutationObserver(s).observe(d,{attributes:true,attributeFilter:["data-ph
 export function SiteFrame({ children }: { children: ReactNode }) {
   return (
     <>
+      {/* The site's own files, as every page in site/ loads them. The scripts block on purpose: they
+          decide the light, and a page drawn before they ran would flash in the wrong one. */}
+      {/* eslint-disable @next/next/no-sync-scripts, @next/next/no-css-tags */}
       <link rel="stylesheet" href="/style.css" precedence="site" />
       <link rel="stylesheet" href="/css/sky.css" precedence="site" />
       <script dangerouslySetInnerHTML={{ __html: BEFORE }} />
@@ -32,6 +35,7 @@ export function SiteFrame({ children }: { children: ReactNode }) {
       <script src="/js/tz-places.js" />
       <script src="/js/astro.js" />
       <script src="/js/theme.js" />
+      {/* eslint-enable @next/next/no-sync-scripts, @next/next/no-css-tags */}
       <script dangerouslySetInnerHTML={{ __html: LIGHT }} />
       <main id="main" className="tx-own">
         {children}
