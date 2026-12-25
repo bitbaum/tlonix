@@ -1,0 +1,47 @@
+{
+  "id": "another-ai",
+  "at": "2026-12-25T14:00:00Z",
+  "works": true,
+  "words": {
+    "en": {
+      "title": "Ask another AI, and “something calmer” while music plays",
+      "body": [
+        "<p>Under an answer there is now “Ask another AI”. Choose one, and it answers the same question. The first answer stays beside it, and the AI you normally use does not change. Each answer says which AI wrote it.</p>",
+        "<p>While music plays you can say “something calmer”, “something livelier” or “more like this”. Virgil goes on from what is playing, says what he chose, and Undo brings back what was on before.</p>",
+        "<p>Tried with tests, not yet in daily use.</p>"
+      ]
+    },
+    "de": {
+      "title": "Eine andere KI fragen, und „etwas ruhiger“, während Musik läuft",
+      "body": [
+        "<p>Unter einer Antwort steht jetzt „Ask another AI“. Wählen Sie eine aus, und sie beantwortet dieselbe Frage. Die erste Antwort bleibt daneben stehen, und die KI, die Sie sonst nutzen, bleibt dieselbe. Jede Antwort sagt, welche KI sie geschrieben hat.</p>",
+        "<p>Läuft Musik, können Sie „etwas ruhiger“, „etwas lebhafter“ oder „mehr davon“ sagen. Virgil geht von dem aus, was gerade läuft, sagt, was er gewählt hat, und Undo bringt zurück, was vorher lief.</p>",
+        "<p>Geprüft mit Tests, noch nicht im täglichen Gebrauch.</p>"
+      ]
+    },
+    "es": {
+      "title": "Preguntar a otra IA, y «algo más tranquilo» mientras suena música",
+      "body": [
+        "<p>Debajo de una respuesta está ahora «Ask another AI». Elige una y responde a la misma pregunta. La primera respuesta se queda al lado, y la IA que usas normalmente no cambia. Cada respuesta dice qué IA la escribió.</p>",
+        "<p>Mientras suena música puedes decir «algo más tranquilo», «algo más animado» o «más así». Virgil parte de lo que está sonando, dice qué ha elegido, y Undo trae de vuelta lo que sonaba antes.</p>",
+        "<p>Probado con tests, todavía no en el uso diario.</p>"
+      ]
+    },
+    "fr": {
+      "title": "Demander à une autre IA, et « quelque chose de plus calme » pendant la musique",
+      "body": [
+        "<p>Sous une réponse, il y a maintenant « Ask another AI ». Choisissez-en une, et elle répond à la même question. La première réponse reste à côté, et l'IA que vous utilisez d'habitude ne change pas. Chaque réponse dit quelle IA l'a écrite.</p>",
+        "<p>Pendant que la musique joue, vous pouvez dire « quelque chose de plus calme », « plus rythmé » ou « dans le même genre ». Virgil part de ce qui joue, dit ce qu'il a choisi, et Undo ramène ce qui jouait avant.</p>",
+        "<p>Essayé avec des tests, pas encore au quotidien.</p>"
+      ]
+    },
+    "pt-BR": {
+      "title": "Perguntar a outra IA, e “algo mais calmo” enquanto a música toca",
+      "body": [
+        "<p>Embaixo de uma resposta agora há “Ask another AI”. Escolha uma, e ela responde à mesma pergunta. A primeira resposta fica ao lado, e a IA que você usa normalmente não muda. Cada resposta diz qual IA a escreveu.</p>",
+        "<p>Enquanto a música toca, você pode dizer “algo mais calmo”, “algo mais animado” ou “mais assim”. O Virgil parte do que está tocando, diz o que escolheu, e Undo traz de volta o que tocava antes.</p>",
+        "<p>Testado com testes, ainda não no uso diário.</p>"
+      ]
+    }
+  }
+}

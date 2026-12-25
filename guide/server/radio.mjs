@@ -73,6 +73,20 @@ const onlyOf = (stations, name) => {
 /** How the directory calls a kind of music. */
 const tagsOf = (kind) => [...new Set([kind.replace(/ music$/, ""), { "intelligent dance music": "idm", "hip-hop": "hip hop", "contemporary r&b": "rnb", "rhythm and blues": "rnb", "electronic dance music": "edm" }[kind]].filter(Boolean))];
 
+// From what plays now to something calmer or livelier that is still near it.
+// The first line that fits a kind of music counts; the last fits all.
+const NEAR_IT = [
+  [/metal|hardcore|punk|grunge/, ["alternative rock", "soft rock"], ["metal", "hard rock"]],
+  [/rock|indie/, ["soft rock", "acoustic"], ["hard rock", "punk"]],
+  [/techno|house|trance|drum|electro|idm|intelligent|dance|edm/, ["ambient", "downtempo"], ["drum and bass", "techno"]],
+  [/ambient|new age|downtempo|chill|lounge/, ["ambient", "meditation"], ["electronic", "house"]],
+  [/jazz|blues|swing|soul|funk|bossa/, ["smooth jazz", "bossa nova"], ["swing", "funk"]],
+  [/classical|baroque|opera|piano|romantic|symphon/, ["piano", "classical"], ["opera", "symphony"]],
+  [/hip.?hop|rap|r&b|rnb|trap/, ["lofi", "soul"], ["hip hop", "trap"]],
+  [/folk|country|acoustic|singer/, ["acoustic", "folk"], ["country", "bluegrass"]],
+  [/./, ["chillout", "ambient"], ["dance", "80s"]],
+];
+
 const RATE = 48000;
 
 export class Radio {
@@ -143,6 +157,35 @@ export class Radio {
       }
     }
     return { playing: Boolean(this.now), none: `I have no recordings by ${artist.name} here, and no station with music like that` };
+  }
+
+  /** What plays, in kinds of music: the artist's, or the station's own words. */
+  async kinds() {
+    const s = this.now ?? this.last;
+    if (!s) return [];
+    for (const name of [s.by, placeSaid(s.query ?? "")?.what ?? s.query]) {
+      const a = name && (await this.who(name).catch(() => null));
+      if (a?.kinds.length) return a.kinds;
+    }
+    return [s.query, ...(Array.isArray(s.tags) ? s.tags : [])].filter(Boolean);
+  }
+
+  /** how: "calm", "lively" or "like". Another station, chosen from what plays now. */
+  async more(how) {
+    const turn = ++this.turn;
+    const over = () => turn !== this.turn;
+    const on = this.now;
+    const kinds = await this.kinds();
+    if (over()) return this.status();
+    const near = () => NEAR_IT.find(([re]) => kinds.some((k) => re.test(k.toLowerCase())))?.[how === "calm" ? 1 : 2] ?? NEAR_IT.at(-1)[how === "calm" ? 1 : 2];
+    const tags = how === "like" ? [...new Set(kinds.slice(0, 5).flatMap(tagsOf))] : near();
+    for (const tag of tags) {
+      const found = (await this.find(tag)).filter((s) => s.name !== on?.name);
+      if (over()) return this.status();
+      const line = { calm: "Something calmer", lively: "Something livelier", like: "More like this" }[how];
+      if (found.length) return await this.begin(found.slice(0, 12).map((s) => ({ ...s, query: tag })), `${line}, live radio with ${tag}: `);
+    }
+    return { playing: Boolean(this.now), none: "I found no station for that" };
   }
 
   async begin(queue, before) {

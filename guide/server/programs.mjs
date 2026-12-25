@@ -94,7 +94,7 @@ export function radioHand(radio) {
     },
     now,
     async go(p) {
-      const r = p.do.play !== undefined ? await radio.play(p.do.play) : await radio[p.do.do]();
+      const r = p.do.play !== undefined ? await radio.play(p.do.play) : p.do.more ? await radio.more(p.do.more) : await radio[p.do.do]();
       if (r.none) throw new Error(r.none);
       p.said = r.line ?? (r.playing ? radio.line : undefined);
       if (r.elsewhere) p.back = "none"; // a window of theirs is open: that is not taken back
