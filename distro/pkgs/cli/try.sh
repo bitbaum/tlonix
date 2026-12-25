@@ -35,6 +35,10 @@ try_package() {
   echo "${attr:-$1}"
 }
 
+try_about() {
+  nix eval --json "nixpkgs#$1.meta" --apply 'm: { what = m.description or ""; main = m.mainProgram or null; closed = m.unfree or false; broken = m.broken or false; }' 2>/dev/null
+}
+
 cmd_try() {
   local want="" clean="" yes="" package about name closed plan size main out home rc
   while [ $# -gt 0 ]; do
@@ -50,10 +54,11 @@ cmd_try() {
   package=$(try_package "$want")
   # (A name and nothing else: it becomes part of what nix is asked.)
   [[ "$package" =~ ^[A-Za-z0-9_][A-Za-z0-9_.+-]*$ ]] || die "'$want' is not the name of a program"
-  about=$(nix eval --json "nixpkgs#$package.meta" --apply 'm: { what = m.description or ""; main = m.mainProgram or null; closed = m.unfree or false; broken = m.broken or false; }' 2>/dev/null) ||
+  # KDE's programs are a set of their own there: kcalc is kdePackages.kcalc.
+  about=$(try_about "$package") || { about=$(try_about "kdePackages.$package") && package=kdePackages.$package; } ||
     die "there is no program called '$want' in nixpkgs. Ask for what it should do: tlonix ask which program can …"
   [ "$(jq -r .broken <<<"$about")" = false ] || die "$want is marked as broken in this version of nixpkgs."
-  name=$package closed=$(jq -r .closed <<<"$about") main=$(jq -r '.main // empty' <<<"$about")
+  name=${package#kdePackages.} closed=$(jq -r .closed <<<"$about") main=$(jq -r '.main // empty' <<<"$about")
   printf '%s: %s\n' "$name" "$(jq -r .what <<<"$about")" >&2
 
   local -a impure=()

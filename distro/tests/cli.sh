@@ -395,6 +395,7 @@ echo "nix \$*" >>"$work/tried"
 case "\$*" in
   *"nixpkgs#tool.meta"*) echo '{"what":"A tool","main":"thetool","closed":false,"broken":false}' ;;
   *"nixpkgs#blender.meta"*) echo '{"what":"3D","main":"blender","closed":false,"broken":false}' ;;
+  *"nixpkgs#kdePackages.kay.meta"*) echo '{"what":"Of KDE","main":"thetool","closed":false,"broken":false}' ;;
   *"nixpkgs#shut.meta"*) echo '{"what":"Closed","main":"thetool","closed":true,"broken":false}' ;;
   eval*) exit 1 ;;
   *--dry-run*blender*) echo 'these 3 paths will be fetched (488.3 MiB download, 1.9 GiB unpacked):' ;;
@@ -408,6 +409,7 @@ try() { env PATH="$work/try/bin:$PATH" "$tlonix" try "$@"; }
 expect "try --help" 0 "Usage: tlonix try" -- "$tlonix" try --help
 expect "try: runs it with the arguments" 0 "tool ran in $HOME: --one two" -- try tool -- --one two
 expect "try: says how to keep it" 0 "tlonix virgil install tool" -- try tool -- x
+expect "try: a program of KDE, by its plain name" 0 "tlonix virgil install kdePackages.kay" -- try kay -- x
 expect "try: an unknown program" 1 "no program called 'nothere'" -- try nothere
 expect "try: a name that is more than a name is refused" 1 "not the name of a program" -- try 'a; b'
 expect "try: a large one asks first" 1 "488.3 MiB. Pass --yes" -- try Blender
