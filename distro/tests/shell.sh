@@ -72,10 +72,10 @@ fi
 has "a missing command names its package" 'tlonix try cmake' 'cmake; true'
 has "and how to keep it" 'tlonix virgil install cmake' 'cmake; true'
 has "and ends as it always did" 'code=127' 'cmake; echo code=$?'
-lacks "a closed program is not offered for once" 'nix shell' 'claude; true'
+lacks "a closed program is not offered for once" 'tlonix try' 'claude; true'
 has "but can be asked for" 'tlonix virgil install claude-code' 'claude; true'
 has "an unknown one goes to Virgil" 'tlonix virgil install nosuchthing' 'nosuchthing; true'
-lacks "an unknown one is not said to be a package" 'nix shell' 'nosuchthing; true'
+lacks "an unknown one is not said to be a package" 'tlonix try' 'nosuchthing; true'
 
 # tlonix explain gets the last command that failed, how it ended and where; from
 # the shell's memory, so nothing is on the disk and no other program sees it.
