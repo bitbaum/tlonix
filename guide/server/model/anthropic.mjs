@@ -7,7 +7,8 @@
 // say then goes to that provider's servers; nothing is sent without a key.
 // The model gets the same six catalogue tools; the guide service runs them.
 
-import { Limits, TOKENS } from "./limits.mjs";
+import { Limits, PAST, TOKENS } from "./limits.mjs";
+import { anthropicMessage } from "./sse.mjs";
 import { execFile } from "node:child_process";
 import { anthropicContent } from "./attachments.mjs";
 import { TOOLS } from "./tools.mjs";
@@ -19,8 +20,9 @@ export function keyringKey(provider = "anthropic") {
 }
 
 export class AnthropicApi {
-  constructor({ model, systemPrompt, runTool, key = keyringKey, url = "https://api.anthropic.com", log = () => {}, fetch: f = fetch, recall = () => "" }) {
+  constructor({ model, systemPrompt, runTool, key = keyringKey, url = "https://api.anthropic.com", log = () => {}, fetch: f = fetch, recall = () => "", past = () => null }) {
     this.recall = recall;
+    this.past = past;
     this.model = model;
     this.system = systemPrompt;
     this.runTool = runTool;
@@ -50,7 +52,10 @@ export class AnthropicApi {
     let firstToken = null;
     let firstTool = null;
     let said = "";
-    const messages = [...this.history.slice(-8), { role: "user", content: anthropicContent(this.recall(!this.history.length) + text + beside, attachments) }];
+    // The whole conversation as it stands, from where it is kept; without one
+    // (a question outside any conversation), what was said here lately.
+    const past = this.past(PAST);
+    const messages = [...(past ?? this.history.slice(-8)), { role: "user", content: anthropicContent((past ? "" : this.recall(!this.history.length)) + text + beside, attachments) }];
     // Anthropic searches the open web itself, for the person's key (a cent a
     // search, at most five in a round); pages are read here either way.
     let search = this.search;
@@ -65,7 +70,7 @@ export class AnthropicApi {
           method: "POST",
           signal: this.ctl.signal,
           headers: { "content-type": "application/json", "x-api-key": key, "anthropic-version": "2023-06-01" },
-          body: JSON.stringify({ model: this.model, max_tokens: TOKENS, system: this.system, tools: tools(), ...(more ? {} : { tool_choice: { type: "none" } }), messages }),
+          body: JSON.stringify({ model: this.model, max_tokens: TOKENS, system: this.system, tools: tools(), ...(more ? {} : { tool_choice: { type: "none" } }), stream: true, messages }),
         });
         // Switched off for this key, or not known to this model: then our own.
         if (r.status === 400 && search) {
@@ -78,16 +83,16 @@ export class AnthropicApi {
           throw new Error(`the provider answered 400: ${why.slice(0, 200)}`);
         }
         if (!r.ok) throw new Error(`the provider answered ${r.status}: ${(await r.text()).slice(0, 200)}`);
-        const res = await r.json();
+        const res = await anthropicMessage(r, (t) => {
+          firstToken ??= Date.now() - at;
+          said += t;
+          onEvent({ type: "text", text: t });
+        });
         const blocks = res.content || [];
         messages.push({ role: "assistant", content: blocks });
         const results = [];
         for (const b of blocks) {
-          if (b.type === "text" && b.text) {
-            firstToken ??= Date.now() - at;
-            said += b.text;
-            onEvent({ type: "text", text: b.text });
-          } else if (b.type === "server_tool_use") onEvent({ type: "tool", name: "search_web", input: b.input });
+          if (b.type === "server_tool_use") onEvent({ type: "tool", name: "search_web", input: b.input });
           else if (b.type === "web_search_tool_result") onEvent({ type: "found", urls: (Array.isArray(b.content) ? b.content : []).map((x) => x.url) });
           else if (b.type === "tool_use" && res.stop_reason === "max_tokens" && b === blocks.at(-1)) {
             // Cut off in the middle: half a report, or half an order, is not carried out.

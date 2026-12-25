@@ -40,6 +40,7 @@ export const BEHIND: Record<AreaPage, { name: string; about: string }> = {
   keys: { name: "Keys", about: "Every shortcut on one page" },
   apps: { name: "Get apps", about: "Shelves, choices, and what each costs you" },
   models: { name: "Models", about: "On this computer, or online with your key" },
+  memory: { name: "What he knows about you", about: "In your own words: see it, forget it, switch it off" },
   speech: { name: "Speaking", about: "What hears you, and where that happens" },
   setup: { name: "What suits this computer", about: "Looked at once, set with one yes" },
   recent: { name: "Changes", about: "What you kept, each with its Undo" },
@@ -297,12 +298,19 @@ export function Privacy({ models, speech, account, onPage }: { account: AccountV
           Change
         </button>
       </div>
+      <div className="g-fact">
+        <span className="g-name">What he knows about you</span>
+        <span>{mind === "none" || mind === "local" ? "It stays on this computer." : "It goes along with what you write, except the lines you marked “Only on this computer”."}</span>
+        <button type="button" className="g-ghost small" onClick={() => onPage("memory")}>
+          See it
+        </button>
+      </div>
       <Fact name="The microphone" say="Open only while his star stands on the screen: as long as you hold the key, or in a conversation until you end it or nobody speaks for half a minute. While it is open he hears everyone in the room." fix={null} />
       <Fact name="Weather" say="The place, rounded to about ten kilometres, goes to Open-Meteo: while the wallpaper shows, and when you open the clock. The switch below stops both." fix={null} />
       <Fact name="News" say="The clock reads the feeds you added to it, when you open it. There are none to begin with." fix={null} />
       <Fact name="Looking things up" say={mind === "none" || mind === "local" || mind === "ollama" ? "Not with the model you chose: it does not search the web." : "When Virgil searches for you, his search words go to the company that thinks for him, or to Wikipedia and the GDELT news archive. This computer opens the pages he reads, without any sign-in of yours."} fix={null} />
       <Fact name="Your OrangeCat account" say={account?.signedIn ? "Virgil asks OrangeCat and Loki when you want something from there. What he reads there goes on to the model that answers you. The sign-in is in this computer's keyring." : "Not connected."} fix={null} />
-      <Fact name="Music" say="Klangy fetches a recording from tlonix.com the first time it plays. For other music Virgil looks up your word at radio-browser.info, and the station plays from its own address." fix={null} />
+      <Fact name="Music" say="Klangy fetches a recording from tlonix.com the first time it plays. Your own files play from your disk. For an artist Virgil opens the music service among your apps, which then sees the name. For other music, or with no such service, he looks up the word at radio-browser.info, and the station plays from its own address." fix={null} />
       <Fact name="Printers" say="Looked for on your own network, and only once you allowed it." fix={null} />
       <Fact name="Models you fetch" say="They come once, from ollama.com; those that hear you from GitHub, Hugging Face and NixOS. What you ask them stays here." fix={null} />
       <Fact name="Updates" say="This computer asks GitHub and NixOS for new versions. Nothing about you goes with it." fix={null} />

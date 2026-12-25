@@ -365,8 +365,9 @@ account, once:
 tlonix-loki sign-in
 ```
 
-It opens the page where Loki makes a key. Give the computer a name there,
-press Generate, copy the key, paste it into the terminal. The computer is
+It shows a short code and opens Loki. Type the code there and say yes: the
+computer collects its own key, which nobody sees or copies. (With `--key` it
+takes a key you made in Loki instead.) The computer is
 then on Loki's Compute page while that person is logged in here, with its
 graphics cards (NVIDIA only: the agent asks `nvidia-smi`) and AI tools.
 `tlonix-loki status` says whether it is, `tlonix-loki sign-out` takes it off.
@@ -948,7 +949,7 @@ in:
 
 | Who | Calls | When | Sends | Off switch |
 | --- | --- | --- | --- | --- |
-| `tlonix-loki` | `tlonix.loki.url` | When you sign in or ask for the status | Your key, to ask whose it is | Do not sign in |
+| `tlonix-loki` | `tlonix.loki.url` | When you sign in or ask for the status | The computer's name, to get a code; then your key, to ask whose it is | Do not sign in |
 | Loki's agent (`loki-agent`) | `tlonix.loki.url`; and whatever your AI tools call | Asks for work every few seconds, reports at least every five minutes | The computer's name, its processor, memory, disk and graphics cards, which programs and AI tools are there and whether they are signed in, the AI sessions open on it, and the state of its projects; then what the work you sent it says. It also asks each AI tool a one-line question now and then to see that it answers, which counts on your account with that tool. | `tlonix-loki sign-out`, or `tlonix.loki.enable = false` |
 
 That is the whole list. The Sun, the Moon, the stars and the place are

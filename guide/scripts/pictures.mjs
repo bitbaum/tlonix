@@ -17,6 +17,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { choicesUnder, searchApps, shelves } from "../server/apps.mjs";
+import { Chats } from "../server/chats.mjs";
 import { loadCatalogue, publicView } from "../server/catalogue.mjs";
 import { makeServer, readJson, sse } from "../server/http.mjs";
 import { loadMoods, publicMoods } from "../server/moods.mjs";
@@ -29,8 +30,8 @@ import { Thinking } from "../server/think.mjs";
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const out = join(root, "pictures");
 const [PART, PARTS] = (process.argv[2] || "1/1").split("/").map(Number);
-const PORT = 7718 + PART;
-const DEBUG = 9338 + PART;
+const PORT = Number(process.env.PICTURES_PORT) || 7718 + PART; // its own, to take several at once
+const DEBUG = PORT + 1620; // and its own browser
 const TOKEN = "pictures";
 const WIDTH = 720;
 const MAX = 648; // 72% of a 900 px screen, as the window program allows
@@ -127,6 +128,7 @@ const CHATS = [
 ];
 const VALUES = { brightness: 30, textSize: 10, nightLight: false, theme: "auto", world: "playa", wallpaperLook: "auto", volume: 40, touchpadSpeed: 0.2, touchpadScrollSpeed: 1, naturalScroll: true, tapToClick: true, twoFingerClick: false, tapAndDrag: true, typingGuard: true, touchpadOffWithMouse: false };
 
+const kept = new Chats(await mkdtemp(join(tmpdir(), "virgil-chats-")));
 let scenario = { welcome: false, offers: [], card: { items: [], sentence: "" }, proposals: [], model: "claude-cli" };
 const listeners = new Set();
 let previews = []; // what the window asked to be changed
@@ -149,6 +151,14 @@ const routes = {
   }),
   "GET /api/options": () => ({ options: [] }),
   "GET /api/chats": () => ({ chats: CHATS }),
+  "GET /api/chats/holding": (req, res, u) => ({ ids: /tabs/.test(u.searchParams.get("words")) ? [CHATS[1].id] : [] }),
+  // The real store, in a folder of its own: versions are what it says they are.
+  "GET /api/chat": async (req, res, u) => ({ chat: await kept.view(u.searchParams.get("id")) }),
+  "POST /api/chat/version": async (req) => {
+    const { id, message } = await readJson(req);
+    await kept.open(id, message);
+    return { chat: await kept.view(id) };
+  },
   "GET /api/pages": () => ({ pages: ["Printers", "Users", "Firewall", "Shortcuts", "Window Rules", "Screen Edges", "Autostart", "File Search"].map((name) => ({ id: `kcm_${name.toLowerCase().replace(" ", "")}`, name, about: "", words: name === "Printers" ? ["cups", "print"] : [] })) }),
   "GET /api/computer": () => ({ memory: { total: 16.1e9, free: 1.2e9 }, disk: { total: 250e9, free: 122e9 }, battery: { percent: 81, status: "Discharging" }, version: "26.11.20261220", failed: [], earlier: 11, struggles: [{ kind: "stopped", at: Math.round(Date.now() / 1000) - 5400, cause: "processor", busiest: ["app-browser.scope"], button: true }] }),
   "POST /api/values": async (req) => {
@@ -178,8 +188,8 @@ const routes = {
       do: async ({ parts }) => {
         for (const p of parts) {
           if (p.hand === "set") previews.push({ id: p.do.id, value: p.do.to });
-          if (p.hand === "music") for (const l of listeners) l("playing", ANSWERS.jazz.playing);
-          did.push(p.hand === "set" ? `${catalogue.byId.get(p.do.id).name}: ${p.do.to}.` : ANSWERS.jazz.text);
+          if (p.hand === "music") for (const l of listeners) l("playing", song(text).playing);
+          did.push(p.hand === "set" ? `${catalogue.byId.get(p.do.id).name}: ${p.do.to}.` : song(text).text);
         }
         return { id: "a", parts: parts.map((p) => ({ ...p, state: "done" })) };
       },
@@ -189,9 +199,9 @@ const routes = {
     return { text: did.join(" "), changed: r.acts.flatMap((a) => a.parts).filter((p) => p.hand === "set").map((p) => p.do.id), undo: did.length > 0, tried: false, page: r.page, get: r.get, print: r.print, rest: r.rest };
   },
   "POST /api/ask": async (req, res) => {
-    const { text } = await readJson(req);
+    const { text, chat, id, after, again } = await readJson(req);
     if (scenario.refuse) return { error: scenario.refuse };
-    const a = /print/i.test(text) ? ANSWERS.printer : /messenger/i.test(text) ? ANSWERS.messengers : /jazz/i.test(text) ? ANSWERS.jazz : ANSWERS.slow;
+    const a = /aphex/i.test(text) ? ANSWERS.aphex : /basel/i.test(text) ? ANSWERS.basel : /pendulum/i.test(text) ? ANSWERS.rich : /print/i.test(text) ? ANSWERS.printer : /messenger/i.test(text) ? ANSWERS.messengers : /jazz/i.test(text) ? ANSWERS.jazz : ANSWERS.slow;
     const send = sse(res);
     for (const [name, input] of a.steps) {
       send("tool", { type: "tool", name, input });
@@ -201,15 +211,54 @@ const routes = {
     for (const word of a.text.split(" ")) send("text", { type: "text", text: `${word} ` });
     if (a.playing) for (const l of listeners) l("playing", a.playing);
     if (a.proposal) for (const l of listeners) l("system", a.proposal);
-    send("done", { ok: true, text: a.text, provider: "claude-cli", ...(a.apps ? { apps: a.apps } : {}) });
+    const said = { id: `a${id}`, role: "assistant", content: a.text };
+    await (again ? kept.add(chat, [said], again) : kept.add(chat, [{ id: `u${id}`, role: "user", content: text }, said], after));
+    send("done", { ok: true, text: a.text, provider: "claude-cli", ...(a.undo ? { undo: true } : {}), ...(a.apps ? { apps: a.apps } : {}) });
     res.end();
   },
 };
 ANSWERS.messengers = { steps: [["search_apps", { query: "messenger" }]], text: MESSENGERS, apps: choicesUnder(MESSENGERS).map((a) => ({ ...a, installed: false })), proposal: { ...PROPOSAL, id: "telegram", sentence: "Install Telegram.", lines: "+ telegram-desktop" } };
+ANSWERS.rich = {
+  steps: [],
+  text: [
+    "A pendulum's period depends only on its length and on gravity, as long as it swings a little:",
+    "$$T = 2\\pi\\sqrt{\\frac{L}{g}}$$",
+    "For a length of 1 m and \\(g = 9.81\\,\\text{m/s}^2\\) that is about **2 seconds**. To try other lengths:",
+    "```python\nfrom math import pi, sqrt\n\ndef period(length, g=9.81):\n    # small swings only\n    return 2 * pi * sqrt(length / g)\n\nfor metres in (0.25, 1, 4):\n    print(f\"{metres} m: {period(metres):.2f} s\")\n```",
+    "| Length | Period |\n|---|---|\n| 0.25 m | 1.00 s |\n| 1 m | 2.01 s |\n| 4 m | 4.01 s |",
+    "Four times as long swings half as fast.",
+  ].join("\n\n"),
+};
 routes["GET /api/models/compare"] = () => ({ models: COMPARED });
 routes["POST /api/models/check"] = () => ({ ok: true, models: COMPARED.map((m) => m.id), suggested: COMPARED[0].id });
 routes["POST /api/window"] = () => ({});
+const KNOWN = [
+  ["k1", "I'm vegetarian", "2026-12-02", false],
+  ["k2", "I work in centimetres, never in inches", "2026-12-11", false],
+  ["k3", "my left knee is bad, so no long walks", "2026-12-19", true],
+].map(([id, text, day, here]) => ({ id, text, at: Date.parse(day), here }));
+const song = (text) => (/aphex/i.test(text) ? ANSWERS.aphex : ANSWERS.jazz);
+const mind = () => (scenario.memory ??= { on: true, items: KNOWN });
+routes["GET /api/memory"] = () => mind();
+routes["POST /api/memory"] = async (req) => (scenario.memory = { ...mind(), on: (await readJson(req)).on });
+routes["POST /api/memory/here"] = async (req) => {
+  const { id, here } = await readJson(req);
+  return (scenario.memory = { ...mind(), items: mind().items.map((i) => (i.id === id ? { ...i, here } : i)) });
+};
+routes["POST /api/memory/forget"] = async (req) => {
+  const { id } = await readJson(req);
+  const gone = mind().items.filter((i) => id === undefined || i.id === id);
+  scenario.memory = { ...mind(), items: mind().items.filter((i) => !gone.includes(i)) };
+  return { text: gone.length > 1 ? `Forgotten: all ${gone.length} things you told me about yourself.` : `Forgotten: “${gone[0].text}”`, ...scenario.memory };
+};
+ANSWERS.aphex = { steps: [], text: "Playing Second by Aphex Twin, from your music.", playing: { playing: true, name: "Second", by: "Aphex Twin", file: true, query: "aphex twin", tags: [], country: "" } };
+ANSWERS.basel = {
+  steps: [["remember", { words: "I'm moving to Basel in May" }]],
+  text: "Remembered: “I'm moving to Basel in May”\n\nPack for warm days and cool evenings, and keep the papers for the residents' office in your hand luggage: you register within two weeks of arriving.",
+  undo: true,
+};
 routes["GET /api/desk"] = () => scenario.desk ?? { on: false };
+routes["GET /api/trying"] = () => ({ trying: scenario.trying ?? [] });
 routes["GET /api/account"] = () => ({ signedIn: false, name: "", asking: false, asks: [], ...scenario.account });
 routes["GET /api/keys"] = async () => ({ groups: await keysNow({ file: "/nonexistent" }) });
 const letGo = async () => {
@@ -309,6 +358,10 @@ const type = (text) => async (c) => {
   await c.js(`document.querySelector(".ck-composer textarea").focus()`);
   await c.send("Input.insertText", { text });
 };
+const typeIn = (css, text) => async (c) => {
+  await c.js(`(() => { const e = document.querySelector(${JSON.stringify(css)}); e.focus(); e.setSelectionRange(e.value.length, e.value.length); })()`);
+  await c.send("Input.insertText", { text });
+};
 const enter = async (c) => {
   for (const kind of ["keyDown", "keyUp"]) await c.send("Input.dispatchKeyEvent", { type: kind, key: "Enter", code: "Enter", windowsVirtualKeyCode: 13, text: kind === "keyDown" ? "\r" : undefined });
 };
@@ -345,6 +398,8 @@ const STATES = [
   { name: "07-ready-to-approve", do: [type("get my printer working"), enter], wait: 1500 },
   { name: "08-careful", set: { proposals: [CAREFUL] } },
   { name: "08a-getting-ready", set: { proposals: [{ ...PROPOSAL, status: "building", progress: "building '/nix/store/7k2…-cups-2.4.14.drv'" }] } },
+  { name: "42a-try-asks", set: { trying: [{ id: "t1", name: "Blender", attr: "blender", about: "3D Creation/Animation/Publishing System", size: "1.3 GiB", notes: [], line: "" , status: "asks", line: "1.3 GiB" }] }, has: "Try Blender? That is 1.3 GiB." },
+  { name: "42b-try-over", set: { trying: [{ id: "t1", name: "Blender", attr: "blender", about: "3D Creation/Animation/Publishing System", size: "1.3 GiB", notes: [], line: "" , status: "over" }] }, has: "Keep it?" },
   { name: "08b-done", set: { proposals: [{ ...PROPOSAL, status: "switched", progress: "Done. The new system is running." }] } },
   { name: "08c-did-not-work", set: { proposals: [{ ...PROPOSAL, status: "failed", progress: "The build failed, so nothing changed. error: attribute 'nssmdns5' missing" }] } },
   { name: "09-changed", set: { card: CARD } },
@@ -444,9 +499,32 @@ const STATES = [
     has: "rent-2027.txt",
     hasNot: "Memory is nearly full",
   },
+  // As people know it from ChatGPT.
+  { name: "40a-code-and-formulas", app: { width: 1100, height: 980 }, do: [type("how long does a pendulum take?"), enter], wait: 1500, sees: ".ck-tok-keyword", has: "Copy code" },
+  { name: "40b-other-words", app: true, do: [type("how long does a pendulum take?"), enter, pause(1500), click('[aria-label="Edit"]')], wait: 600, sees: ".ck-edit textarea" },
+  {
+    name: "40c-versions",
+    app: true,
+    do: [type("why is it slow?"), enter, pause(1500), clickNamed("Try again"), pause(1200), click('[aria-label="Edit"]'), pause(300), typeIn(".ck-edit textarea", " And since when?"), click(".ck-edit-send"), pause(1500), click('[aria-label="Previous version"]')],
+    wait: 900,
+    has: "1 / 2",
+    hasNot: "And since when?",
+  },
+  // Another chat is read while he answers, and the answer is there on coming back.
+  { name: "40f-another-chat-meanwhile", app: true, set: { holdLive: 6000 }, do: [type("why is it slow?"), enter, pause(700), clickNamed("New chat"), pause(300), type("hello there"), enter], wait: 700, has: "Sends when the answer in your other chat is done", hasNot: "Reading the configuration" },
+  { name: "41a-what-he-knows", app: true, do: [page("Settings"), door("Virgil and models"), door("What he knows about you")], wait: 700, sees: ".g-memory-line", has: "not told to online models" },
+  { name: "41b-asked-by-name", app: true, do: [type("What do you know about me?"), enter], wait: 700, sees: ".g-memory-line", has: "I'm vegetarian" },
+  { name: "41c-forgotten", app: true, do: [type("What do you know about me?"), enter, pause(500), click('[aria-label="Forget: I\'m vegetarian"]')], wait: 700, sees: ".g-memory-gone button", has: "Forgotten: “I'm vegetarian”" },
+  { name: "41d-remembered-on-the-way", app: true, do: [type("I'm moving to Basel in May, what should I pack?"), enter], wait: 1500, has: "Remembered: “I'm moving to Basel in May”", yes: (c) => c.js(`[...document.querySelectorAll("button")].some((b) => b.textContent.trim() === "Undo")`) },
+  { name: "41e-what-he-knows-narrow", app: { width: 420, height: 740 }, do: [type("What do you know about me?"), enter], wait: 700, sees: ".g-memory-line", has: "Only on this computer", yes: (c) => c.js(`document.querySelector(".g-page-name").getBoundingClientRect().height < 40`) },
+  { name: "41f-nothing-yet", app: true, set: { memory: { on: false, items: [] } }, do: [type("What do you know about me?"), enter], wait: 700, has: "Nothing yet." },
+  { name: "40g-back-to-the-answer", app: true, set: { holdLive: 4000 }, do: [type("how long does a pendulum take?"), enter, pause(700), clickNamed("New chat"), pause(300), click(".ck-history-open")], wait: 5000, has: "Four times as long" },
+  { name: "40e-found-inside", app: true, do: [typeIn(".ck-history-search input", "tabs")], wait: 900, sees: ".ck-history", has: "Yesterday", hasNot: "Earlier" },
+  { name: "40d-while-he-answers", app: true, set: { holdLive: 6000 }, do: [type("why is it slow?"), enter, pause(500), type("and what can I do about it?"), enter], wait: 700, has: "Sends when this answer is done" },
   { name: "39b-a-new-world", app: true, wait: 900, sees: ".g-desk img", has: "dusk, noon, night, snow", set: { draft: { id: "my-the-winter-light", name: "The winter light", png: WORLD } } },
   { name: "39a-his-desktop", app: true, set: { desk: { on: true, png: DESK }, account: { asks: [TYPES] } }, wait: 600, sees: ".g-desk img", has: "may he type this there, and send it?" },
   { name: "37k-privacy-with-a-model-here", app: true, set: { model: "local", models: { ...NOTHING, name: "local", pick: "local:able", choices: ["local:able"] } }, do: [page("Settings"), door("Privacy")], wait: 700, has: "It stays on this computer.", hasNot: "To the online model" },
+  { name: "33b-from-their-own-music", do: [type("play Aphex Twin for me"), enter], wait: 1500, has: "Aphex Twin · From your music", hasNot: "Another station" },
   { name: "33-quick-playing", do: [type("play some jazz"), enter], wait: 1500 },
   { name: "24-app-narrow", app: { width: 640, height: 700 }, do: [type("why is it slow?"), enter], wait: 1500 },
   // The quick window, once a conversation starts: where you type moves to the bottom.

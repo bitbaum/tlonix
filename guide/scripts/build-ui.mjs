@@ -13,7 +13,13 @@ await rm(out, { recursive: true, force: true });
 await mkdir(join(out, "fonts"), { recursive: true });
 await mkdir(join(out, "worlds"), { recursive: true });
 
+// A checkout of chatkit in place of the released one, to try both together.
+const kit = process.env.TLONIX_GUIDE_CHATKIT;
+const at = (p) => join(root, "node_modules", p);
+const alias = kit && { "@bitbaum/chatkit/styles.css": join(kit, "styles.css"), "@bitbaum/chatkit/react": join(kit, "src/react/index.ts"), "@bitbaum/chatkit": join(kit, "src/index.ts"), react: at("react"), "react-dom": at("react-dom") };
+
 await build({
+  ...(alias ? { alias, nodePaths: [join(kit, "../../../../../packages/chatkit/node_modules"), join(kit, "node_modules")] } : {}),
   entryPoints: { app: join(root, "ui/main.tsx") },
   outdir: out,
   bundle: true,

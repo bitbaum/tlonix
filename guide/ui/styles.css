@@ -543,6 +543,11 @@ html[data-mode="app"] .g-keylist { grid-template-columns: repeat(auto-fit, minma
 .g-fact .g-name { flex: 0 0 11rem; }
 .g-fact > span:not(.g-name) { flex: 1; color: var(--color-text-ghost); }
 .g-facts > .g-quiet { margin-top: 0.8rem; }
+.g-memory-line { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 0.1rem 1.2rem; padding: 0.9rem 0; border-bottom: 1px solid var(--color-line); }
+.g-memory-line blockquote { margin: 0; font-family: var(--font-serif); font-size: 1.4rem; line-height: 1.25; overflow-wrap: anywhere; }
+.g-memory-line small { grid-row: 2; color: var(--color-text-ghost); }
+.g-memory-line > span { grid-row: 1 / 3; grid-column: 2; display: flex; gap: 0.4rem; }
+.g-memory-none { margin: 1.6rem 0; color: var(--color-text-ghost); }
 .g-page-name { display: flex; align-items: center; min-width: 0; order: -1; margin-inline-end: auto; }
 .g-bar > .g-icon-button { order: -2; }
 .g-page-name i { margin: 0 0.45rem; font-style: normal; color: var(--color-text-ghost); }
@@ -554,7 +559,16 @@ html[data-mode="app"] .g-keylist { grid-template-columns: repeat(auto-fit, minma
 .g-aside { max-height: 38vh; overflow-y: auto; padding: 0.7rem 1rem 0.4rem; border: 1px solid var(--color-line-strong); border-radius: var(--radius-card); background: var(--color-surface-raised); animation: g-in 0.4s var(--ease) both; }
 .g-aside > p { display: flex; gap: 1rem; margin: 0.4rem 0 0; }
 @media (max-width: 640px) {
+  /* Where you are, in one line: the way back is in the side bar and beside it. */
+  .is-page .g-bar .g-model, .g-page-name > span:not(:last-child), .g-page-name i { display: none; }
+  .g-page-name { min-width: 0; }
+  .g-page-name > span { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .g-memory-line { grid-template-columns: 1fr; }
+  .g-memory-line > span { grid-row: 3; grid-column: 1; margin-top: 0.5rem; }
   .g-doors { grid-template-columns: 1fr; }
   .g-fact { flex-wrap: wrap; gap: 0.2rem 0.9rem; }
   .g-fact .g-name { flex-basis: 100%; }
 }
+
+/* Formulas: the letters that come with every Tlonix, with signs that grow. */
+math { font-family: "DejaVu Math TeX Gyre", "STIX Two Math", "Noto Sans Math", math; }
