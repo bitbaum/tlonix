@@ -15,7 +15,7 @@ _tlonix() {
           words="next today none $(tlonix __names worlds 2>/dev/null)"
         fi
         ;;
-      code) words="$(tlonix __names helpers 2>/dev/null) --list --default --help" ;;
+      code) words="$(tlonix __names helpers 2>/dev/null) --here --box --list --default --help" ;;
       env) words="$(tlonix __names kinds 2>/dev/null) --list --yes --help" ;;
       new) [ "$COMP_CWORD" -eq 2 ] || words="$(tlonix __names kinds 2>/dev/null) --yes" ;;
       web) [ "$COMP_CWORD" -ne 2 ] || words="add list remove --help" ;;

@@ -4,9 +4,9 @@
 (function () {
   // One file, from Cloudflare R2 (GitHub takes no file of 2 GiB or more, so the
   // release there carries the same image in parts, as a second source).
-  const ISO_URL = "https://pub-8a40384eee3f4cf596e08b8fb93d57c9.r2.dev/v0.2.0-preview/tlonix-0.2.0-preview-x86_64.iso";
+  const ISO_URL = "https://pub-8a40384eee3f4cf596e08b8fb93d57c9.r2.dev/v0.3.0-preview/tlonix-0.3.0-preview-x86_64.iso";
   const SHA_URL = ISO_URL + ".sha256";
-  const RELEASE_URL = "https://github.com/bitbaum/tlonix/releases/tag/v0.2.0-preview";
+  const RELEASE_URL = "https://github.com/bitbaum/tlonix/releases/tag/v0.3.0-preview";
   const DOCS_URL = "https://github.com/bitbaum/tlonix/blob/main/docs/install.md";
 
   const BTN_PRI = ["btn", "primary"].join(" ");
@@ -17,8 +17,8 @@
     ["sudo", "nixos-rebuild", "switch", "--flake", "/etc/nixos#tlonix"].join(" "),
   ].join("\n");
   const WIN_TECH_CMD = [
-    ["Get-FileHash", "tlonix-0.2.0-preview-x86_64.iso", "-Algorithm", "SHA256"].join(" "),
-    ["Get-Content", "tlonix-0.2.0-preview-x86_64.iso.sha256"].join(" "),
+    ["Get-FileHash", "tlonix-0.3.0-preview-x86_64.iso", "-Algorithm", "SHA256"].join(" "),
+    ["Get-Content", "tlonix-0.3.0-preview-x86_64.iso.sha256"].join(" "),
   ].join("\n");
 
   function detectOS() {
@@ -84,8 +84,8 @@
           <p class="inst-prep">${esc(t("What you need: any 64-bit Windows PC (almost every PC from the last 12+ years), one spare USB stick (8 GB or larger — files on that stick will be erased), and about 15 minutes."))}</p>
           <ol class="inst-steps">
             ${stepCard("1", t("Download Tlonix"),
-              `<p>${esc(t("One file, about 4.6 GB. It goes to your Downloads folder."))}</p>
-              <div class="cta"><a class="${BTN_PRI}" href="${ISO_URL}">${esc(t("Download Tlonix 0.2.0-preview"))}</a></div>`)}
+              `<p>${esc(t("One file, about 4.8 GB. It goes to your Downloads folder."))}</p>
+              <div class="cta"><a class="${BTN_PRI}" href="${ISO_URL}">${esc(t("Download Tlonix 0.3.0-preview"))}</a></div>`)}
             ${stepCard("2", t("Put Tlonix onto your USB stick (point and click)"),
               `<p>${esc(t("Download the free app balenaEtcher (or Rufus). Plug in your spare USB stick, pick the Tlonix file you downloaded, pick your USB stick, and click Flash."))}</p>
               <div class="cta"><a class="btn" href="https://etcher.balena.io/">${esc(t("Get balenaEtcher"))}</a><a class="${BTN_QUIET}" href="https://rufus.ie/">${esc(t("Or Rufus"))}</a></div>`)}
@@ -104,14 +104,14 @@
           <div class="inst-call"><b>${esc(t("Check which Mac you have first (Apple menu → About This Mac):"))}</b>
             <ul>
               <li><b>${esc(t("Intel Mac (2020 or older):"))}</b> ${esc(t("Boots directly from a USB stick — follow the four steps below."))}</li>
-              <li><b>${esc(t("Apple Silicon Mac (M1, M2, M3, M4):"))}</b> ${esc(t("Honest note: the 0.2.0-preview USB installer is for Intel & AMD processors. Native Apple Silicon hardware install isn't ready yet — you can try Tlonix safely today inside the free UTM app on macOS, or on a spare Intel/AMD laptop."))} <a href="https://mac.getutm.app/">${esc(t("Get UTM"))}</a></li>
+              <li><b>${esc(t("Apple Silicon Mac (M1, M2, M3, M4):"))}</b> ${esc(t("Honest note: the 0.3.0-preview USB installer is for Intel & AMD processors. Native Apple Silicon hardware install isn't ready yet — you can try Tlonix safely today inside the free UTM app on macOS, or on a spare Intel/AMD laptop."))} <a href="https://mac.getutm.app/">${esc(t("Get UTM"))}</a></li>
             </ul>
           </div>
           ${safe}
           <ol class="inst-steps">
             ${stepCard("1", t("Download Tlonix"),
-              `<p>${esc(t("One file, about 4.6 GB. It goes to your Downloads folder."))}</p>
-              <div class="cta"><a class="${BTN_PRI}" href="${ISO_URL}">${esc(t("Download Tlonix 0.2.0-preview"))}</a></div>`)}
+              `<p>${esc(t("One file, about 4.8 GB. It goes to your Downloads folder."))}</p>
+              <div class="cta"><a class="${BTN_PRI}" href="${ISO_URL}">${esc(t("Download Tlonix 0.3.0-preview"))}</a></div>`)}
             ${stepCard("2", t("Write Tlonix to an 8 GB+ USB stick"),
               `<p>${esc(t("Open balenaEtcher, select the Tlonix file in Downloads, pick your spare USB stick, and click Flash."))}</p>
               <div class="cta"><a class="btn" href="https://etcher.balena.io/">${esc(t("Get balenaEtcher"))}</a></div>`)}
@@ -129,8 +129,8 @@
         <p class="inst-prep">${esc(t("What you need: any 64-bit Intel or AMD machine, one spare USB stick (8 GB or larger), and about 15 minutes. Already on KDE Plasma 6 and only want the live sky? Jump to Only the sky below."))}</p>
         <ol class="inst-steps">
           ${stepCard("1", t("Download Tlonix"),
-            `<p>${esc(t("One file, about 4.6 GB, into ~/Downloads."))}</p>
-            <div class="cta"><a class="${BTN_PRI}" href="${ISO_URL}">${esc(t("Download Tlonix 0.2.0-preview"))}</a><a class="${BTN_QUIET}" href="#sky-only">${esc(t("Or try only the sky"))}</a></div>`)}
+            `<p>${esc(t("One file, about 4.8 GB, into ~/Downloads."))}</p>
+            <div class="cta"><a class="${BTN_PRI}" href="${ISO_URL}">${esc(t("Download Tlonix 0.3.0-preview"))}</a><a class="${BTN_QUIET}" href="#sky-only">${esc(t("Or try only the sky"))}</a></div>`)}
           ${stepCard("2", t("Flash to your USB stick (no dd needed)"),
             `<p>${esc(t("Use Fedora Media Writer, GNOME Disks (Restore Disk Image), or balenaEtcher to write the Tlonix file to your spare USB stick safely."))}</p>
             <div class="cta"><a class="btn" href="https://etcher.balena.io/">${esc(t("Get balenaEtcher"))}</a></div>`)}
@@ -148,8 +148,8 @@
     const verifyCmd = os === "windows"
       ? WIN_TECH_CMD
       : os === "mac"
-        ? "shasum -a 256 -c tlonix-0.2.0-preview-x86_64.iso.sha256\n# Write with balenaEtcher or: diskutil list && sudo dd if=tlonix-0.2.0-preview-x86_64.iso of=/dev/rdiskN bs=4m status=progress"
-        : "sha256sum -c tlonix-0.2.0-preview-x86_64.iso.sha256\n# Check USB device with lsblk, then write (or use Fedora Media Writer / Etcher):\nsudo dd if=tlonix-0.2.0-preview-x86_64.iso of=/dev/sdX bs=4M status=progress oflag=sync";
+        ? "shasum -a 256 -c tlonix-0.3.0-preview-x86_64.iso.sha256\n# Write with balenaEtcher or: diskutil list && sudo dd if=tlonix-0.3.0-preview-x86_64.iso of=/dev/rdiskN bs=4m status=progress"
+        : "sha256sum -c tlonix-0.3.0-preview-x86_64.iso.sha256\n# Check USB device with lsblk, then write (or use Fedora Media Writer / Etcher):\nsudo dd if=tlonix-0.3.0-preview-x86_64.iso of=/dev/sdX bs=4M status=progress oflag=sync";
 
     const macNote = os === "mac"
       ? `<p class="inst-sub">${esc(t("Note: the preview ISO targets x86-64 UEFI (Intel Macs, hold Option ⌥ at boot). For Apple Silicon (M1–M4), run the ISO inside UTM or build the aarch64 flake directly."))}</p>`
@@ -159,7 +159,7 @@
       <div class="inst-tech">
         <p>${esc(t("Target: 64-bit x86-64 UEFI (Secure Boot off). Boots into a full live desktop; Calamares installs offline onto the whole disk, with LUKS2 encryption ticked. Installing beside another system has not been tried."))}</p>
         <div class="cta">
-          <a class="${BTN_PRI}" href="${ISO_URL}">${esc(t("Download the image (4.6 GB)"))}</a>
+          <a class="${BTN_PRI}" href="${ISO_URL}">${esc(t("Download the image (4.8 GB)"))}</a>
           <a class="btn" href="${SHA_URL}">${esc(t("Its SHA-256"))}</a>
           <a class="btn" href="${DOCS_URL}">${esc(t("Full install guide (docs/install.md)"))}</a>
         </div>

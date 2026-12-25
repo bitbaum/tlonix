@@ -54,6 +54,7 @@ Say which lines you would change in `@flake@` and let the person apply them.
 - `sudo`, `run0`, `nixos-rebuild switch`, or `--yes` on `tlonix update` and `tlonix rollback`.
 - `nix profile install` or `nix-env -i`: they add programs the description does not know.
 - Change `system.stateVersion`, or delete old versions of the system.
+- Kill what is on a port without asking: `tlonix ports` says whose it is.
 - Read keys, passwords or the keyring, or press yes for the person.
 
 ## Going back

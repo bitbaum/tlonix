@@ -47,6 +47,7 @@ READ = {
     "settings": ("Settings", "The desktop's settings Virgil knows (text size, night light, sound, touchpad, ...), with their values now.", ["settings"], WORDS),
     "programs": ("Programs", "The programs in the menu with the command of each, and the packages added with Virgil.", ["programs"], WORDS),
     "keys": ("Keys", "Every keyboard shortcut of this desktop and what it does.", ["keys"], NOTHING),
+    "ports": ("Ports in use", "What the person's own programs answer on: the port, the command, its folder, since when, and whether other computers can reach it. Look here when a port is already in use.", ["ports"], NOTHING),
     "playing": ("What plays", "Music and films playing now: the player, the title, by whom.", ["playing"], NOTHING),
 }
 

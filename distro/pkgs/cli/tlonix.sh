@@ -9,6 +9,7 @@
 #   tlonix virgil                 open Virgil, the guide
 #   tlonix ask WORDS              ask Virgil from here; a pipe goes along
 #   tlonix explain                why the last command here failed
+#   tlonix ports [stop PORT]                what runs on which port
 #   tlonix settings|programs|keys|playing   how this computer is, in words or --json
 #   tlonix new NAME [kind]        start a project: a folder, git, its own tools
 #   tlonix env [kind]             give the project in this folder its own tools
@@ -136,11 +137,13 @@ Commands:
   virgil        open Virgil, the guide (also Meta+Space)
   ask           ask Virgil a question here; a pipe goes along with it
   explain       why the last command in this terminal failed
+  try           use a program without installing it: tlonix try blender
   new           start a project: a folder with git and its own tools
   env           give the project in this folder its own tools
   git           set git up: your name, your address, a key
   backup        your files, encrypted, on a drive you plug in; and back again
   code          your coding helper (Claude Code, Codex, ...) in this folder
+  ports         what runs on which port, and stop it: tlonix ports stop 3000
   agents        what the coding helpers know of this computer, and give them more
   mcp           this computer for a coding helper (it starts this by itself)
   shell         the terminal with nothing added, or with it: plain | comfort
@@ -320,7 +323,7 @@ Usage: tlonix help [command]
 
 Shows the help of tlonix, or of one command (status, update, rollback,
 generations, world, settings, programs, keys, playing, virgil, ask, explain,
-new, env, git, backup, code, agents, mcp, shell, account, setup, doctor).
+try, new, env, git, backup, code, ports, agents, mcp, shell, account, setup, doctor).
 HELP
 }
 
@@ -355,6 +358,19 @@ Every key of this desktop and what it does, as it is on this computer now.
 HELP
 }
 
+help_ports() {
+  cat <<'HELP'
+Usage: tlonix ports [--all] [--json]
+       tlonix ports stop PORT [--yes]
+
+What your own programs answer on: the port, the program, the folder it was
+started in, since when, and whether other computers on the network could ask
+it. Ports the system picked by itself are left out; --all shows them too.
+Nothing is changed by looking.
+
+stop asks the program on that port to end, after your yes. It is never forced.
+HELP
+}
 help_playing() {
   cat <<'HELP'
 Usage: tlonix playing [--json]
@@ -1045,6 +1061,8 @@ code_default() {
 help_code() {
   cat <<HELP
 Usage: tlonix code [helper] [-- arguments for it]
+       tlonix code --here [--model NAME] [helper] [-- arguments for it]
+       tlonix code --box [--here] [helper] [-- arguments for it]
        tlonix code --list
        tlonix code --default [helper | none]
        tlonix code --undo [--yes]
@@ -1065,6 +1083,20 @@ inside this one, and folders over 1 GB.
 
 Where a helper is already at work in this folder in another session of the
 terminal, it offers to go to it.
+
+--here starts it with a model on this computer instead of one online: no
+account, no cost, and it works without a network. OpenCode, Codex and Claude
+Code can. It takes the largest model you have that fits the computer's memory
+and can work with files, gives it the memory such work needs, and offers to
+download one if there is none. --model names one of yours (ollama list). Such
+a model is weaker and slower than the best ones online: give it smaller tasks.
+
+--box starts it in a box: it sees the project and the programs of the system,
+and nothing else of yours, not your other folders, keys, passwords or browser.
+It has a home folder of its own there and signs in once. It cannot send your
+work to GitHub, as your keys are not there; you do that. The network stays
+open, because it needs it to think. With --here the thinking is done on this
+computer too. (TLONIX_CODE_BOX=1 always uses the box.)
 
 --list shows which are here, and which are at work. --default says which one
 opens, or sets it; none goes back to the first that is here. It is your own
@@ -1108,10 +1140,11 @@ code_set_default() {
 # Starts it with the project's tools, when the folder has them, the person
 # allowed them, and this shell has not brought them already. The first time
 # they are downloaded, which can take minutes: what direnv and Nix say is seen.
+code_box=() # what a helper is started through, if anything
 code_start() {
   local helper=$1
   if have tlonix-agents; then
-    if [ $# -eq 1 ] && agents code-back -- "$PWD" "$helper"; then exit 0; fi
+    if [ $# -eq 1 ] && [ ${#code_box[@]} -eq 0 ] && agents code-back -- "$PWD" "$helper"; then exit 0; fi
     # (Never in the way, but Ctrl+C is meant.)
     agents code-before -- "$PWD" || [ $? -ne 130 ] || exit 130
   fi
@@ -1119,18 +1152,37 @@ code_start() {
     case "$(folder_tools)" in
       allowed)
         if direnv exec . true >&2; then
-          DIRENV_LOG_FORMAT="" exec direnv exec . "$@"
+          DIRENV_LOG_FORMAT="" exec direnv exec . "${code_box[@]}" "$@"
         fi
         echo "tlonix: this folder's own tools did not load; $1 starts without them." >&2
         ;;
       waiting) echo "tlonix: this folder has tools of its own, which wait for your yes: direnv allow" >&2 ;;
     esac
   fi
-  exec "$@"
+  exec "${code_box[@]}" "$@"
 }
 
+# With a model on this computer: what tlonix-agents says the helper needs for it, and off it goes.
+code_here() {
+  local helper=$1 model=$2 h out line rest=""
+  local -a args=()
+  shift 2
+  if [ -z "$helper" ]; then
+    helper=$(code_default)
+    case "$helper" in opencode | codex | claude) have "$helper" || helper="" ;; *) helper="" ;; esac
+    for h in opencode codex claude; do [ -n "$helper" ] || ! have "$h" || helper=$h; done
+    [ -n "$helper" ] || die "no helper that can work with a model here is installed. OpenCode needs no account: tlonix virgil install opencode"
+  fi
+  have "$helper" || not_here "$helper"
+  have tlonix-agents || die "tlonix-agents is not here"
+  out=$(agents code-here -- "$helper" "$model") || exit $?
+  while IFS= read -r line; do
+    if [ -n "$rest" ]; then args+=("$line"); elif [ "$line" = "--" ]; then rest=1; else export "${line?}"; fi
+  done <<<"$out"
+  code_start "$helper" "${args[@]}" "$@"
+}
 cmd_code() {
-  local want="" h chosen
+  local want="" h chosen here="" model="" box="${TLONIX_CODE_BOX:-}"
   while [ $# -gt 0 ]; do
     case "$1" in
       --list)
@@ -1164,11 +1216,26 @@ cmd_code() {
         esac
         return
         ;;
+      --here) here=1; shift ;;
+      --box) box=1; shift ;;
+      --model) model=${2:-}; [ -n "$model" ] || die "code --model needs the name of a model (ollama list)"; shift 2 ;;
       --) shift; break ;;
       -*) if is_help "$1"; then help_code; return 0; fi; die "code: unknown option '$1'" ;;
       *) [ -z "$want" ] || die "code takes one helper (arguments for it come after --)"; want=$1; shift ;;
     esac
   done
+  code_box=()
+  if [ -n "$box" ] && [ "$box" != 0 ]; then
+    have tlonix-agents || die "tlonix-agents is not here"
+    TLONIX_BOX_OUTSIDE=$(agents code-box-outside)
+    export TLONIX_BOX_OUTSIDE
+    code_box=(tlonix-agents code-box -- "$PWD")
+  fi
+  if [ -n "$here" ]; then
+    code_here "$want" "$model" "$@"
+    return
+  fi
+  [ -z "$model" ] || die "code --model is for a model on this computer: tlonix code --here --model $model"
   want=${want:-$(code_default)}
   if [ -n "$want" ]; then
     have "$want" || not_here "$want"
@@ -1182,6 +1249,7 @@ cmd_code() {
 
 # include env.sh
 # include git.sh
+# include try.sh
 # include backup.sh
 # ── shell ───────────────────────────────────────────────────────────────────
 help_shell() {
@@ -1579,7 +1647,8 @@ main() {
     git) cmd_git "$@" ;;
     backup) cmd_backup "$@" ;;
     code) cmd_code "$@" ;;
-    settings | programs | keys | playing | ask | explain | agents | mcp | account | setup | web)
+    try) cmd_try "$@" ;;
+    settings | programs | keys | playing | ports | ask | explain | agents | mcp | account | setup | web)
       if is_help "${1:-}"; then "help_$command"; else agents "$command" "$@"; fi
       ;;
     shell) cmd_shell "$@" ;;
@@ -1604,7 +1673,8 @@ main() {
           git) help_git ;;
           backup) help_backup ;;
           code) help_code ;;
-          settings | programs | keys | playing | ask | explain | agents | mcp | account | setup | web) "help_$1" ;;
+          try) help_try ;;
+          settings | programs | keys | playing | ports | ask | explain | agents | mcp | account | setup | web) "help_$1" ;;
           shell) help_shell ;;
           doctor) help_doctor ;;
           help) help_help ;;

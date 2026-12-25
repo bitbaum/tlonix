@@ -39,7 +39,7 @@ if ! declare -F command_not_found_handle >/dev/null; then
     @commands@
     esac
     printf '%s is not on this computer.\n' "$1" >&2
-    [ -z "$once" ] || printf '  Try it once:  nix shell nixpkgs#%s\n' "$package" >&2
+    [ -z "$once" ] || printf '  Try it once:  tlonix try %s\n' "$package" >&2
     printf '  Keep it:      tlonix virgil install %s\n' "${package:-$1}" >&2
     return 127
   }
