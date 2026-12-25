@@ -66,6 +66,13 @@ async function run() {
   );
   expect("/ sends nosniff", home.headers.get("x-content-type-options") === "nosniff");
   expect("/ sends X-Frame-Options", home.headers.get("x-frame-options") === "DENY");
+  // The shared sign-in (morulia.orangecat.ch) shows the mark; nothing else may be used elsewhere.
+  const mark = await get("/img/brand/favicon.svg");
+  expect(
+    "the mark may be shown by the sign-in service, and only the mark",
+    mark.headers.get("cross-origin-resource-policy") === "cross-origin" &&
+      home.headers.get("cross-origin-resource-policy") === "same-origin",
+  );
   expect("/ sends a referrer policy", Boolean(home.headers.get("referrer-policy")));
   expect("/ sends a permissions policy", Boolean(home.headers.get("permissions-policy")));
   expect("/ does not say what serves it", !home.headers.get("x-powered-by"));
