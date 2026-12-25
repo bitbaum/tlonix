@@ -1,0 +1,42 @@
+{
+  "id": "pinned-chats",
+  "at": "2026-12-25T21:00:00Z",
+  "works": true,
+  "words": {
+    "en": {
+      "title": "Keep a chat at the top",
+      "body": [
+        "<p>Press “…” beside a chat, then “Pin”, and it stays at the top of the list, however old it is. “Unpin” lets it go. Pins are kept on your computer, like the chats.</p>",
+        "<p>“Ask another AI” is now under every answer in a chat, not only the newest.</p>"
+      ]
+    },
+    "de": {
+      "title": "Einen Chat oben behalten",
+      "body": [
+        "<p>Drücken Sie auf „…“ neben einem Chat, dann auf „Pin“, und er bleibt oben in der Liste, egal wie alt er ist. „Unpin“ lässt ihn wieder los. Was oben bleibt, ist auf Ihrem Computer gespeichert, wie die Chats selbst.</p>",
+        "<p>„Ask another AI“ steht jetzt unter jeder Antwort in einem Chat, nicht nur unter der neuesten.</p>"
+      ]
+    },
+    "es": {
+      "title": "Dejar un chat arriba",
+      "body": [
+        "<p>Pulsa «…» junto a un chat y luego «Pin», y se queda arriba en la lista, por antiguo que sea. «Unpin» lo suelta. Esto se guarda en tu ordenador, como los chats.</p>",
+        "<p>«Ask another AI» está ahora debajo de cada respuesta de un chat, no solo de la más reciente.</p>"
+      ]
+    },
+    "fr": {
+      "title": "Garder une conversation en haut",
+      "body": [
+        "<p>Appuyez sur « … » à côté d'une conversation, puis sur « Pin », et elle reste en haut de la liste, même ancienne. « Unpin » la libère. C'est enregistré sur votre ordinateur, comme les conversations.</p>",
+        "<p>« Ask another AI » se trouve maintenant sous chaque réponse d'une conversation, et plus seulement sous la dernière.</p>"
+      ]
+    },
+    "pt-BR": {
+      "title": "Manter uma conversa no topo",
+      "body": [
+        "<p>Aperte “…” ao lado de uma conversa e depois “Pin”, e ela fica no topo da lista, por mais antiga que seja. “Unpin” a solta. Isso fica guardado no seu computador, como as conversas.</p>",
+        "<p>“Ask another AI” agora está embaixo de cada resposta de uma conversa, não só da mais recente.</p>"
+      ]
+    }
+  }
+}
