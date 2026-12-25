@@ -63,7 +63,7 @@ onPage((signal) => {
     $(".wtoday", intro).hidden = key !== today;
     say.textContent = sayOf(b, key === today);
     stage.dataset.world = key;
-    history.replaceState(history.state, "", `${location.pathname}${location.search}#w-${key}`); // the whole address, or a translated page's <base> makes it the home page's; no element carries this id, so the page never jumps to it
+    history.replaceState(history.state, "", `${location.pathname}${location.search}#w-${key}`); // the whole address, or a translated page's <base> makes it the home page's; its picture, which carries this id, is hidden by then, so the page does not jump
     placeWords();
     wake();
   }
