@@ -17,11 +17,11 @@
     "typecheck": "tsc -p ."
   },
   "dependencies": {
-    "@bitbaum/ai-kit": "^1.42.0",
+    "@bitbaum/ai-kit": "^1.43.0",
     "dbus-next": "^0.10.2"
   },
   "devDependencies": {
-    "@bitbaum/chatkit": "^0.60.0",
+    "@bitbaum/chatkit": "^0.60.1",
     "@types/node": "^24.19.5",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",

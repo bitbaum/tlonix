@@ -508,7 +508,7 @@ const STATES = [
   // As people know it from ChatGPT.
   { name: "40a-code-and-formulas", app: { width: 1100, height: 980 }, do: [type("how long does a pendulum take?"), enter], wait: 1500, sees: ".ck-tok-keyword", has: "Copy code" },
   { name: "40h-another-ai", app: true, do: [type("why is it slow?"), enter, pause(1500), clickNamed("Ask another AI")], wait: 600, sees: ".ck-another-choice", has: "Claude Opus", hasNot: "Claude Haiku" },
-  { name: "40i-pinned", app: true, do: [click("li:last-child .ck-history-more"), pause(300), clickNamed("Pin"), pause(500), click(".ck-history-more")], wait: 500, sees: ".ck-history-three", has: "Pinned" },
+  { name: "40i-pinned", app: true, do: [click(".ck-history-group:last-child .ck-history-more"), pause(300), clickNamed("Pin"), pause(500), click(".ck-history-more")], wait: 500, sees: ".ck-history-three", has: "Pinned" },
   { name: "40b-other-words", app: true, do: [type("how long does a pendulum take?"), enter, pause(1500), click('[aria-label="Edit"]')], wait: 600, sees: ".ck-edit textarea" },
   {
     name: "40c-versions",

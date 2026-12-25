@@ -27,7 +27,7 @@ import { NowPlaying } from "./playing";
 import { PlaceView } from "./place";
 import { MemoryPage } from "./memory";
 import { Account, BEHIND, findPages, Privacy, SettingsArea, SettingsHome, SystemPages, ThisComputer, type Asked } from "./settings";
-import { Icon, Pages, Rail, RailButton, type Page } from "./rail";
+import { Pages, Rail, RailButton, type Page } from "./rail";
 import type { AccountView, MemoryView, Area, AreaPage, Ask, DeskView, Draft, SystemPage, Models, Playing, Place, App, Card, CardItem, Mood, Offer, Option, Proposal, Trial, Recent, Setting, SpeechView, ThinkView, Value } from "./types";
 
 type Said = { text: string; attachments: Attachment[] };
