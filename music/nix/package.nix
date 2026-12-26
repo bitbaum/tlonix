@@ -1,62 +1,32 @@
-# Klangy as a program: its own window (Qt WebEngine, as Virgil's),
-# the website's music page from this computer's disk, the recordings fetched
-# once each and kept (music/shell/music_server.py).
+# Klangy as a program: its own window (Qt WebEngine, as Virgil's). What it
+# shows is Klangy's own player, the files klangy.orangecat.ch serves, from this
+# computer's disk. player.json says which release of bitbaum/klangy, and its
+# hash; newest.sh takes the newest one. The recordings are fetched once each and
+# kept (music/shell/music_server.py).
 {
   lib,
   stdenv,
+  fetchurl,
   makeWrapper,
   python3,
   qt6,
+  runCommand,
 }:
 
 let
-  # The page and what it loads. Checked below: a file the page names and this
-  # list misses fails the build. In .gitattributes the same files are kept in
-  # the archive a computer downloads.
-  ui = lib.fileset.toSource {
-    root = ../../site;
-    fileset = lib.fileset.unions (
-      map (f: ../../site + "/${f}") [
-        "music.html"
-        "listen.webmanifest"
-        "brand.js"
-        "style.css"
-        "css"
-        "fonts"
-        "img/brand"
-        "data/music.json"
-        "data/music-sound.json"
-        "data/heard"
-        "data/stars.bin"
-        "data/cities.json"
-        "js/astro.js"
-        "js/common.js"
-        "js/molecules-data.js"
-        "js/molecules.js"
-        "js/music-page.js"
-        "js/music.js"
-        "js/place.js"
-        "js/playlists.js"
-        "js/studio-worker.js"
-        "js/studio.js"
-        "js/sky-data.js"
-        "js/sky-spec.js"
-        "js/sky.js"
-        "js/theme.js"
-        "js/tz-places.js"
-        "js/vendor/langkit-format.js"
-        "js/vendor/soundkit.js"
-        "de/music.html"
-        "de/messages.js"
-        "es/music.html"
-        "es/messages.js"
-        "fr/music.html"
-        "fr/messages.js"
-        "pt-BR/music.html"
-        "pt-BR/messages.js"
-      ]
-    );
-  };
+  player = lib.importJSON ./player.json;
+  ui =
+    runCommand "klangy-${player.name}"
+      {
+        files = fetchurl {
+          url = "https://github.com/bitbaum/klangy/releases/download/${player.name}/player.tar.gz";
+          inherit (player) sha256;
+        };
+      }
+      ''
+        mkdir $out
+        tar -xzf $files -C $out
+      '';
 
   python = python3.withPackages (ps: [
     ps.pyqt6
@@ -84,12 +54,13 @@ stdenv.mkDerivation {
     python3 ${../test/test_page_files.py} ${ui}
     mkdir check && cp -r ${../shell} check/shell && cp -r ${../test} check/test
     python3 check/test/test_music_server.py
+    python3 check/test/test_music_keys.py
     runHook postCheck
   '';
 
   installPhase = ''
     runHook preInstall
-    install -Dm644 -t $out/share/tlonix-music ${../shell/music-shell.py} ${../shell/music_server.py}
+    install -Dm644 -t $out/share/tlonix-music ${../shell/music-shell.py} ${../shell/music_server.py} ${../shell/music_keys.py}
     runHook postInstall
   '';
   # store names carry a hash; the program imports its server by name

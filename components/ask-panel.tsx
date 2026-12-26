@@ -95,10 +95,10 @@ const ROUTE_CONTEXT: Record<string, { label: string; starters: readonly string[]
   "music.html": {
     label: "Music",
     starters: [
-      "What kind of music is in Klangy?",
-      "What is @bitbaum/soundkit and Studio?",
-      "Are all tracks legally free to share?",
-      "How do the mood and region filters work?",
+      "What can I do in Klangy?",
+      "How do I mix two pieces that fit?",
+      "Can Klangy make new music?",
+      "Is all the music free to share?",
     ],
   },
   "worlds.html": {

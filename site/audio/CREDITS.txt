@@ -1,13 +1,14 @@
 Music on this site
 ==================
 
-139 recordings, each one hosted here under a licence that lets a site with paid
+186 recordings, each one hosted here under a licence that lets a site with paid
 services share it: public domain, CC0, CC BY or CC BY-SA, never NonCommercial or
 NoDerivatives. Each licence was read on the page named under Source on the date the
 catalogue records (data/music.json, field "checked"). The site plays them only when
 a visitor presses play; the next piece is drawn by weighted chance from the hour,
 the weather, the season and the World on screen, and a visitor can narrow it by
-mood, region and genre, or choose a piece by hand.
+mood, region and genre, or choose a piece by hand. Klangy
+(https://klangy.orangecat.ch) plays them from here too.
 
 Every file here was changed in the same way: re-encoded to MP3 (LAME VBR, 44.1 kHz
 stereo; measured averages between 41 and 119 kb/s, most between 75 and 100),
@@ -15,7 +16,7 @@ metadata removed, leading and trailing silence trimmed (and applause after the
 music, where a credit says so), loudness evened out (EBU R128, -20 LUFS, true peak
 at most -1.4 dBTP), a 1.5 s fade-in and a 3.5 s fade-out added.
 
-The 35 CC BY-SA recordings are distributed here under their own licences;
+The 47 CC BY-SA recordings are distributed here under their own licences;
 re-encoding does not change that.
 
 bach-goldberg-aria.mp3
@@ -1028,10 +1029,298 @@ arirang-army-strings.mp3
   Source: https://commons.wikimedia.org/wiki/File:Arirang_(USAS).ogg
   From "The United States Army Strings", 2007
 
+audionautix-azimuth.mp3
+  Jason Shaw, Azimuth
+  Licence: CC BY 4.0
+  https://creativecommons.org/licenses/by/4.0/
+  Source: https://audionautix.com/free-music/electronic
+  Published by Audionautix; licence statement: https://audionautix.com/creative-commons-music
+
+audionautix-continuum.mp3
+  Jason Shaw, Continuum
+  Licence: CC BY 4.0
+  https://creativecommons.org/licenses/by/4.0/
+  Source: https://audionautix.com/free-music/electronic
+  Published by Audionautix; licence statement: https://audionautix.com/creative-commons-music
+
+macleod-edm-detection-mode.mp3
+  Kevin MacLeod, EDM Detection Mode
+  Licence: CC BY 4.0
+  https://creativecommons.org/licenses/by/4.0/
+  Source: https://incompetech.com/music/royalty-free/music.html
+  Licence statement: https://incompetech.com/music/royalty-free/licenses/
+
+macleod-deep-and-dirty.mp3
+  Kevin MacLeod, Deep and Dirty
+  Licence: CC BY 4.0
+  https://creativecommons.org/licenses/by/4.0/
+  Source: https://incompetech.com/music/royalty-free/music.html
+  Licence statement: https://incompetech.com/music/royalty-free/licenses/
+
+macleod-ethernight-club.mp3
+  Kevin MacLeod, Ethernight Club
+  Licence: CC BY 4.0
+  https://creativecommons.org/licenses/by/4.0/
+  Source: https://incompetech.com/music/royalty-free/music.html
+  Licence statement: https://incompetech.com/music/royalty-free/licenses/
+
+teknoaxe-life-of-a-photon.mp3
+  TeknoAXE, Life of a Photon
+  Licence: CC BY 4.0
+  https://creativecommons.org/licenses/by/4.0/
+  Source: https://www.teknoaxe.com/Link_Code_3.php?q=2499&genre=Breakbeats
+
+teknoaxe-diabolical-danger-dan.mp3
+  TeknoAXE, Diabolical Danger Dan
+  Licence: CC BY 4.0
+  https://creativecommons.org/licenses/by/4.0/
+  Source: https://www.teknoaxe.com/Link_Code_3.php?q=2522&genre=Techno
+
+cellardoor-solarflower.mp3
+  CellarDoor, Solarflower
+  Licence: CC BY 2.5
+  https://creativecommons.org/licenses/by/2.5/
+  Source: https://archive.org/details/USR-017
+
+photophob-automatic-landing-zone.mp3
+  Photophob, Automatic Landing Zone
+  Licence: CC BY 2.5
+  https://creativecommons.org/licenses/by/2.5/
+  Source: https://archive.org/details/EAR014
+
+photophob-space-anthem-nr-42.mp3
+  Photophob, Space Anthem nr.42
+  Licence: CC BY 2.5
+  https://creativecommons.org/licenses/by/2.5/
+  Source: https://archive.org/details/EAR014
+
+softspace-candle-flicker.mp3
+  Softspace, Candle Flicker
+  Licence: CC BY 2.5
+  https://creativecommons.org/licenses/by/2.5/
+  Source: https://archive.org/details/mt007
+
+softspace-subliminal.mp3
+  Softspace, Subliminal
+  Licence: CC BY 2.5
+  https://creativecommons.org/licenses/by/2.5/
+  Source: https://archive.org/details/mt007
+
+boktor-dead-ball-situation.mp3
+  Boktor, Dead ball situation
+  Licence: CC BY 3.0
+  https://creativecommons.org/licenses/by/3.0/
+  Source: https://archive.org/details/onmp225
+
+boktor-bass-rebel.mp3
+  Boktor, Bass rebel
+  Licence: CC BY 3.0
+  https://creativecommons.org/licenses/by/3.0/
+  Source: https://archive.org/details/onmp225
+
+dafuqex-dead-rising.mp3
+  Dafuqex, Dead Rising
+  Licence: CC BY 4.0
+  https://creativecommons.org/licenses/by/4.0/
+  Source: https://archive.org/details/SRS03206
+
+dafuqex-superheated.mp3
+  Dafuqex, Superheated
+  Licence: CC BY 4.0
+  https://creativecommons.org/licenses/by/4.0/
+  Source: https://archive.org/details/SRS03206
+
+side-9000-phuture-original.mp3
+  Side 9000, Phuture (Original)
+  Licence: CC BY 3.0
+  https://creativecommons.org/licenses/by/3.0/
+  Source: https://archive.org/details/stroboskop027
+
+side-9000-illusion-original.mp3
+  Side 9000, Illusion (Original)
+  Licence: CC BY 3.0
+  https://creativecommons.org/licenses/by/3.0/
+  Source: https://archive.org/details/stroboskop027
+
+drumsynth-moving-to-the-sun.mp3
+  Drumsynth, Moving to the Sun
+  Licence: CC0 1.0
+  https://creativecommons.org/publicdomain/zero/1.0/
+  Source: https://archive.org/details/gt483Drumsynth-MovingToTheSun
+
+drumsynth-space-fighter.mp3
+  Drumsynth, Space Fighter
+  Licence: CC0 1.0
+  https://creativecommons.org/publicdomain/zero/1.0/
+  Source: https://archive.org/details/gt483Drumsynth-MovingToTheSun
+
+fanu-brotz.mp3
+  Fanu, Brotz
+  Licence: CC BY-SA 3.0
+  https://creativecommons.org/licenses/by-sa/3.0/
+  Source: https://archive.org/details/pcms008SanityAndSoundness
+
+floating-mind-poison-form2.mp3
+  Floating Mind, Poison Form2
+  Licence: CC BY-SA 4.0
+  https://creativecommons.org/licenses/by-sa/4.0/
+  Source: https://archive.org/details/Monokrak209FloatingMind_Ready_For_Flying
+
+the-rhythmist-derek-sc-ultra-hd.mp3
+  The Rhythmist (Derek Scott), Ultra HD
+  Licence: CC BY-SA 2.5
+  https://creativecommons.org/licenses/by-sa/2.5/
+  Source: https://archive.org/details/RAR005_Derek_Scott_Tomorrow_EP
+
+cdk-december-nights.mp3
+  cdk, December Nights
+  Licence: CC BY 3.0
+  https://creativecommons.org/licenses/by/3.0/
+  Source: https://ccmixter.org/files/cdk/34714
+
+cdk-saturdays-basement.mp3
+  cdk, Saturdays Basement
+  Licence: CC BY 3.0
+  https://creativecommons.org/licenses/by/3.0/
+  Source: https://ccmixter.org/files/cdk/45072
+
+cdk-warriors-fall.mp3
+  cdk, Warriors Fall (Original RumbleStep Mix)
+  Licence: CC BY 3.0
+  https://creativecommons.org/licenses/by/3.0/
+  Source: https://ccmixter.org/files/cdk/50691
+  Featuring Darryl J
+
+line-noise-border-of-the-universe-pt-iii.mp3
+  Line Noise, Border Of The Universe pt III
+  Licence: CC BY 2.5
+  https://creativecommons.org/licenses/by/2.5/
+  Source: https://archive.org/details/USR-022
+
+massju-nokii-a-conspiracy-of-light-an.mp3
+  Massju, Nokii (a conspiracy of light and dust)
+  Licence: CC BY 2.5
+  https://creativecommons.org/licenses/by/2.5/
+  Source: https://archive.org/details/USR-023
+
+massju-korikon-limping-eyes.mp3
+  Massju, Korikon (limping eyes)
+  Licence: CC BY 2.5
+  https://creativecommons.org/licenses/by/2.5/
+  Source: https://archive.org/details/USR-023
+
+monoculture-cause-and-consequence.mp3
+  MonoCulture, Cause and Consequence
+  Licence: CC BY 2.5
+  https://creativecommons.org/licenses/by/2.5/
+  Source: https://archive.org/details/USR-019
+
+monoculture-parco-girls.mp3
+  MonoCulture, Parco Girls
+  Licence: CC BY 2.5
+  https://creativecommons.org/licenses/by/2.5/
+  Source: https://archive.org/details/USR-019
+
+alma-stars-are-shining-now.mp3
+  AlmA, Stars are Shining Now
+  Licence: CC BY-SA 3.0
+  https://creativecommons.org/licenses/by-sa/3.0/
+  Source: https://archive.org/details/alma-sententia
+
+dmitriy-samoylenko-old-forms-must-die.mp3
+  Dmitriy Samoylenko, Old Forms Must Die
+  Licence: CC BY-SA 3.0
+  https://creativecommons.org/licenses/by-sa/3.0/
+  Source: https://archive.org/details/dmitriy-samoylenko-elements-knowledge
+
+dmitriy-samoylenko-to-be-in-a-moment.mp3
+  Dmitriy Samoylenko, To Be in a Moment
+  Licence: CC BY-SA 3.0
+  https://creativecommons.org/licenses/by-sa/3.0/
+  Source: https://archive.org/details/dmitriy-samoylenko-elements-knowledge
+
+monoculture-lonely-cowpass.mp3
+  MonoCulture, Lonely Cowpass
+  Licence: CC BY 2.5
+  https://creativecommons.org/licenses/by/2.5/
+  Source: https://archive.org/details/USR-002
+
+softspace-spinner.mp3
+  Softspace, Spinner
+  Licence: CC BY 3.0
+  https://creativecommons.org/licenses/by/3.0/
+  Source: https://archive.org/details/mt012
+
+anchore-state-deep-forest.mp3
+  Anchore State, Deep forest
+  Licence: CC0 1.0
+  https://creativecommons.org/publicdomain/zero/1.0/
+  Source: https://archive.org/details/gt459AnchoreState-ChangesOfLifeEp
+
+mathias-lohne-whalestep.mp3
+  Mathias Lohne, Whalestep
+  Licence: CC BY 3.0
+  https://creativecommons.org/licenses/by/3.0/
+  Source: https://commons.wikimedia.org/wiki/File:Whalestep.ogg
+
+elysis-gerd-raudenbusc-infight.mp3
+  Elysis (Gerd Raudenbusch), Infight
+  Licence: CC BY 2.0
+  https://creativecommons.org/licenses/by/2.0/
+  Source: https://archive.org/details/elysis-infight
+
+fature-hornet.mp3
+  Fature, Hornet
+  Licence: CC BY 3.0
+  https://creativecommons.org/licenses/by/3.0/
+  Source: https://archive.org/details/TheGatheringEp
+
+ibunshi-indidjin-swamp-funk.mp3
+  Ibunshi & Indidjin, Swamp Funk
+  Licence: CC BY-SA 3.0
+  https://creativecommons.org/licenses/by-sa/3.0/
+  Source: https://archive.org/details/pcms008SanityAndSoundness
+
+lodestar-tourist-trappin.mp3
+  Lodestar, Tourist Trappin'
+  Licence: CC BY-SA 2.0
+  https://creativecommons.org/licenses/by-sa/2.0/
+  Source: https://archive.org/details/avxmp3_002_spectrum_ep
+
+oedipax-with-digigeist-levitation.mp3
+  Oedipax (with digigeist, farci), Levitation
+  Licence: CC BY-SA 3.0
+  https://creativecommons.org/licenses/by-sa/3.0/
+  Source: https://commons.wikimedia.org/wiki/File:Oedipax_-_Levitation.ogg
+
+acidrain-lava.mp3
+  Acidrain, Lava
+  Licence: CC BY-SA 2.5
+  https://creativecommons.org/licenses/by-sa/2.5/
+  Source: https://archive.org/details/gruen011
+
+artem-folevski-china-butique.mp3
+  Artem Folevski, China Butique
+  Licence: CC BY 3.0
+  https://creativecommons.org/licenses/by/3.0/
+  Source: https://archive.org/details/shoki005g
+
+microfluid-morning-monochrome.mp3
+  Microfluid, Morning Monochrome
+  Licence: CC BY-SA 3.0
+  https://creativecommons.org/licenses/by-sa/3.0/
+  Source: https://archive.org/details/TAM026-microfluid
+
+patrick-walker-irradiation.mp3
+  Patrick Walker, Irradiation
+  Licence: CC BY-SA 2.0
+  https://creativecommons.org/licenses/by-sa/2.0/
+  Source: https://archive.org/details/avxmp3_001_irradiation_ep
+
 tlonix-the-cyclical-night.mp3
-  Tlonix, The cyclical night (music for the World of the same name, 2026)
-  Original: written and synthesised for this site by scripts/art/cyclical-night.py;
-  no samples, no other recording. No fades: it is a loop, and its end runs into its beginning.
+  Tlonix, Music for the World "The cyclical night", 2026
   Licence: CC BY 4.0
   https://creativecommons.org/licenses/by/4.0/
   Source: https://github.com/bitbaum/tlonix/blob/main/scripts/art/cyclical-night.py
+  Original: written and synthesised for this site by scripts/art/cyclical-night.py; no samples, no other recording
+  No fades: it is a loop, and its end runs into its beginning

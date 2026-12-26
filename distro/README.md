@@ -918,8 +918,10 @@ Klangy, when you play something:
 | --- | --- | --- | --- | --- |
 | Klangy (`tlonix-music`) | `https://tlonix.com/audio/<recording>.mp3` | The first time a recording is played, or is next in a set; then it is kept in `~/.local/share/tlonix-music/recordings` | Which recording. Never what you typed or felt: words are read on the machine. | Do not open it. What is kept plays without a network. Tracks made there, your own files and what you record stay on the machine; what you save goes to Downloads. |
 
-Its window shows the website's music page from the machine's own disk, served
-on `127.0.0.1` to itself. A link to the website opens in your browser.
+Its window shows Klangy's own player, the files `klangy.orangecat.ch` serves,
+from the machine's own disk (`music/nix/player.json` names the release), on
+`127.0.0.1` to itself. It has no account there and sends that server nothing;
+a link to it opens in your browser.
 
 A website you turn into an app (`tlonix web add`):
 

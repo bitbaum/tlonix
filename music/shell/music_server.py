@@ -1,9 +1,10 @@
 """Klangy's own small server, on this computer only.
 
-It gives the window its page from the disk, and the recordings from a folder
+It gives the window its pages from the disk, and the recordings from a folder
 on the disk; a recording that is not there yet is fetched from the website
 once, passed on while it arrives, and kept. So the app opens without a
-network, and what has been played plays again without one.
+network, and what has been played plays again without one. It also passes on
+what is played on a plugged-in keyboard or controller (music_keys.py).
 
 Only recordings the catalogue names are fetched, only from SITE, and only
 whole files are kept.
@@ -14,6 +15,8 @@ import re
 import threading
 import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+import music_keys
 
 SITE = "https://tlonix.com"
 CHUNK = 64 * 1024
@@ -105,8 +108,10 @@ class Music:
             return on_its_way
 
     def page(self, path):
-        """A file of the app's page, never anything outside its folder."""
-        f = os.path.realpath(os.path.join(self.ui, path.lstrip("/") or "music.html"))
+        """A file of the app, or the page of a folder ("/", "/de"), never anything outside."""
+        f = os.path.realpath(os.path.join(self.ui, path.lstrip("/")))
+        if os.path.isdir(f):
+            f = os.path.join(f, "index.html")
         return f if f.startswith(self.ui + os.sep) and os.path.isfile(f) else None
 
 
@@ -135,9 +140,11 @@ def handler(music):
 
         def do_GET(self):
             path = urllib.request.unquote(self.path.split("?")[0])
-            m = re.fullmatch(r"(?:/[a-zA-Z-]{2,5})?/audio/([a-z0-9-]+)\.mp3", path)
+            m = re.fullmatch(r"/audio/([a-z0-9-]+)\.mp3", path)
             if m:
                 return self.play(m[1])
+            if path == "/midi":
+                return self.keys()
             f = music.page(path)
             if not f:
                 return self.refuse(404)
@@ -182,6 +189,27 @@ def handler(music):
                         return
                     self.wfile.write(f.read(n))
                     a += n
+
+        def keys(self):
+            """What is plugged in ("ports": [names]), then each message as it is played: [name, status, a, b]."""
+            try:
+                keys = music_keys.Keys()
+            except OSError:  # no sequencer on this computer
+                return self.refuse(404)
+            try:
+                self.close_connection = True
+                self.send_response(200)
+                self.send_header("Content-Type", "text/event-stream")
+                self.send_header("Cache-Control", "no-store")
+                self.end_headers()
+                heard, changed = [], True
+                while True:
+                    say = [f"event: ports\ndata: {json.dumps(sorted(keys.names.values()))}\n\n"] if changed else []
+                    say += [f"data: {json.dumps([name, *message])}\n\n" for name, message in heard]
+                    self.wfile.write("".join(say or [":\n\n"]).encode())  # nothing for a while: is the window still there?
+                    heard, changed = keys.read(20)
+            finally:
+                keys.close()
 
         def handle(self):
             try:

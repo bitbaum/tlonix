@@ -162,7 +162,7 @@ onPage((signal) => {
     clearBtn.hidden = !narrowed && query.sort === "shelf";
     count.textContent = type === "all" && !isNarrowed(query) ? t("{all} works", { all: rows.length }) : on.size ? t("{shown} of {all} shown", { shown: on.size, all: rows.length }) : t("Nothing matches. Clear a filter or try other words.");
     const hear = document.querySelector("[data-lib-hear]"), vibes = query.facets.vibe || [];
-    hear.hidden = !vibes.length; hear.href = `music.html${vibes.length ? `?vibe=${vibes.join(",")}` : ""}`;
+    hear.hidden = !vibes.length; hear.href = `https://klangy.orangecat.ch/${LOC}${vibes.length ? `?vibe=${vibes.join(",")}` : ""}`;
     const isStart = (query.facets.start || []).includes("ten");
     startBtn?.setAttribute("aria-pressed", String(isStart));
     document.querySelector(".lib-results")?.classList.toggle("is-start", isStart);

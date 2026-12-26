@@ -18,8 +18,7 @@ paths() {
   # The system's options too: the site prints them for people to copy, and
   # lib/config-truth.test.ts holds what it prints against that file.
   touches site "(site|scripts|app|client|components|lib|drizzle|docs)/|distro/modules/tlonix\.nix$|[^/]*\.(md|ts|mts|mjs|json)$|pnpm-(lock|workspace)\.yaml$|\.nvmrc$|\.prettier|\.env\.example$|\.github/|$SELF"
-  # Klangy is the site's music page, in a window.
-  touches distro "distro/|guide/|music/|site/music\.html$|site/js/music[^/]*\.js$|site/js/vendor/soundkit\.js$|\.gitattributes$|\.github/workflows/distro\.yml$|$SELF"
+  touches distro "distro/|guide/|music/|\.gitattributes$|\.github/workflows/distro\.yml$|$SELF"
   touches guide "guide/|\.github/workflows/guide\.yml$|$SELF"
   touches image "distro/(iso|modules|template|ci)/|distro/tests/image\.nix$|distro/tests/without-the-window/|\.gitattributes$|\.github/workflows/image\.yml$|$SELF"
   # Tlonix in a window, on Windows; it fetches the image the website offers.

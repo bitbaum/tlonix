@@ -1,0 +1,52 @@
+{
+  "id": "one-klangy",
+  "at": "2026-12-26T02:30:00Z",
+  "works": true,
+  "words": {
+    "en": {
+      "title": "Klangy is one app, wherever you open it",
+      "body": [
+        "<p>The <a href=\"music.html\">Music page</a> now leads into <a href=\"https://klangy.orangecat.ch\">Klangy</a>. Write how you feel, press, and it plays: no account, nothing to install. The Klangy window on the Tlonix desktop becomes the same app with the next update, and a music keyboard or DJ controller you plug in works there too.</p>",
+        "<p>Playlists and tracks you made on this site are not lost. The Music page offers to take them with you, and they pass from this site to Klangy inside your browser, without any server seeing them.</p>",
+        "<p>The small player at the foot of every page knows 46 more recordings, with techno, house, drum and bass and dubstep among them. Dance music plays when you choose it and seldom by surprise. The player also loads half as much as before, and its button names the piece it will really play.</p>",
+        "<p>The list of credits names every recording on this server again. The 46 newest had been missing from it.</p>"
+      ]
+    },
+    "de": {
+      "title": "Klangy ist eine App, wo immer du sie öffnest",
+      "body": [
+        "<p>Die <a href=\"de/music.html\">Musikseite</a> führt jetzt zu <a href=\"https://klangy.orangecat.ch\">Klangy</a>. Schreib, wie du dich fühlst, drück, und es spielt: kein Konto, nichts zu installieren. Das Klangy-Fenster auf dem Tlonix-Desktop wird mit dem nächsten Update dieselbe App, und ein Keyboard oder ein DJ-Controller, den du anschliesst, funktioniert auch dort.</p>",
+        "<p>Playlists und Tracks, die du auf dieser Website gemacht hast, sind nicht verloren. Die Musikseite bietet an, sie mitzunehmen, und sie gehen in deinem Browser von dieser Website zu Klangy, ohne dass ein Server sie sieht.</p>",
+        "<p>Der kleine Player am Fuss jeder Seite kennt 46 Aufnahmen mehr, darunter Techno, House, Drum and Bass und Dubstep. Tanzmusik spielt, wenn du sie wählst, und selten von allein. Der Player lädt auch nur noch halb so viel wie bisher, und sein Knopf nennt das Stück, das er wirklich spielt.</p>",
+        "<p>Die Liste der Nachweise nennt wieder jede Aufnahme auf diesem Server. Die 46 neusten hatten darin gefehlt.</p>"
+      ]
+    },
+    "es": {
+      "title": "Klangy es una sola aplicación, la abras donde la abras",
+      "body": [
+        "<p>La <a href=\"es/music.html\">página de música</a> lleva ahora a <a href=\"https://klangy.orangecat.ch\">Klangy</a>. Escribe cómo te sientes, pulsa, y suena: sin cuenta y sin instalar nada. La ventana de Klangy en el escritorio de Tlonix pasa a ser la misma aplicación con la próxima actualización, y un teclado o un controlador de DJ que conectes también funciona ahí.</p>",
+        "<p>Las playlists y las pistas que hiciste en este sitio no se pierden. La página de música te ofrece llevártelas, y pasan de este sitio a Klangy dentro de tu navegador, sin que ningún servidor las vea.</p>",
+        "<p>El pequeño reproductor al pie de cada página conoce 46 grabaciones más, entre ellas techno, house, drum and bass y dubstep. La música de baile suena cuando la eliges y rara vez por sorpresa. El reproductor también carga la mitad que antes, y su botón nombra la pieza que de verdad va a sonar.</p>",
+        "<p>La lista de créditos vuelve a nombrar todas las grabaciones de este servidor. Faltaban las 46 más recientes.</p>"
+      ]
+    },
+    "fr": {
+      "title": "Klangy est une seule application, où que vous l'ouvriez",
+      "body": [
+        "<p>La <a href=\"fr/music.html\">page Musique</a> mène maintenant à <a href=\"https://klangy.orangecat.ch\">Klangy</a>. Écrivez ce que vous ressentez, appuyez, et la musique commence : aucun compte, rien à installer. La fenêtre Klangy du bureau Tlonix devient la même application à la prochaine mise à jour, et un clavier ou un contrôleur DJ que vous branchez y fonctionne aussi.</p>",
+        "<p>Les playlists et les morceaux que vous avez faits sur ce site ne sont pas perdus. La page Musique propose de les emporter, et ils passent de ce site à Klangy dans votre navigateur, sans qu'aucun serveur ne les voie.</p>",
+        "<p>Le petit lecteur au pied de chaque page connaît 46 enregistrements de plus, dont de la techno, de la house, de la drum and bass et du dubstep. La musique de danse joue quand vous la choisissez, et rarement par surprise. Le lecteur charge aussi deux fois moins qu'avant, et son bouton nomme le morceau qu'il jouera vraiment.</p>",
+        "<p>La liste des crédits nomme de nouveau chaque enregistrement de ce serveur. Les 46 plus récents y manquaient.</p>"
+      ]
+    },
+    "pt-BR": {
+      "title": "Klangy é um só aplicativo, onde quer que você abra",
+      "body": [
+        "<p>A <a href=\"pt-BR/music.html\">página de música</a> agora leva ao <a href=\"https://klangy.orangecat.ch\">Klangy</a>. Escreva como você se sente, aperte, e toca: sem conta e sem instalar nada. A janela do Klangy na área de trabalho do Tlonix passa a ser o mesmo aplicativo na próxima atualização, e um teclado ou um controlador de DJ que você conectar também funciona ali.</p>",
+        "<p>As playlists e as faixas que você fez neste site não se perdem. A página de música oferece levar tudo com você, e elas passam deste site para o Klangy dentro do seu navegador, sem que nenhum servidor as veja.</p>",
+        "<p>O pequeno tocador no pé de cada página conhece 46 gravações a mais, entre elas techno, house, drum and bass e dubstep. A música para dançar toca quando você a escolhe, e raramente de surpresa. O tocador também carrega metade do que carregava, e o botão diz o nome da peça que vai tocar de verdade.</p>",
+        "<p>A lista de créditos volta a citar todas as gravações deste servidor. As 46 mais novas estavam faltando.</p>"
+      ]
+    }
+  }
+}

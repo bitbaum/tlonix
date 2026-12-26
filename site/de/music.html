@@ -1,18 +1,18 @@
 <!DOCTYPE html>
-<html lang="de" dir="ltr" data-locale="de" class="no-js" data-app="music">
+<html lang="de" dir="ltr" data-locale="de" class="no-js">
 <head>
 <base href="../">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Klangy · Tlonix</title>
-<meta name="description" content="Sag, was du fühlst, und hör es: freie Aufnahmen von Gesualdo bis Ambient, Sets aus deinen Worten, zwei Decks zum Mixen, ein Studio, das jedes Stück aus einem Satz remixt, und die Quelle jedes Stücks.">
+<title>Musik · Tlonix</title>
+<meta name="description" content="Klangy, die Musik-App von Tlonix: Sag, was du fühlst, und hör es, leg zwei Platten auf, die zusammenpassen, und mach aus einem Satz einen Track. Freie Aufnahmen, im Browser, auf dem Handy und in einem eigenen Fenster auf dem Desktop.">
 <meta name="theme-color" content="#040405">
 <meta name="color-scheme" content="dark">
 <link rel="icon" href="img/brand/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="img/brand/apple-touch-icon.png">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Klangy · Tlonix">
-<meta property="og:description" content="Sag, was du fühlst, und hör es: freie Aufnahmen von Gesualdo bis Ambient, Sets aus deinen Worten, zwei Decks zum Mixen, ein Studio, das jedes Stück aus einem Satz remixt, und die Quelle jedes Stücks.">
+<meta property="og:title" content="Musik · Tlonix">
+<meta property="og:description" content="Klangy, die Musik-App von Tlonix: Sag, was du fühlst, und hör es, leg zwei Platten auf, die zusammenpassen, und mach aus einem Satz einen Track. Freie Aufnahmen, im Browser, auf dem Handy und in einem eigenen Fenster auf dem Desktop.">
 <meta property="og:url" content="https://tlonix.com/de/music.html">
 <link rel="canonical" href="https://tlonix.com/de/music.html">
 <!-- i18n: the same page in each language -->
@@ -30,8 +30,6 @@
 <link rel="preload" href="fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="css/sky.css">
-<link rel="stylesheet" href="css/listen.css">
-<link rel="manifest" href="listen.webmanifest">
 <script src="brand.js"></script>
 <script src="js/tz-places.js"></script>
 <script src="js/astro.js"></script>
@@ -40,6 +38,7 @@
 <script src="js/vendor/langkit-format.js" defer></script>
 <script src="de/messages.js" defer></script>
 <script src="js/common.js" defer></script>
+<script src="account/loader.js" defer></script>
 <script src="js/music.js" defer></script>
 <script src="js/sky-spec.js" defer></script>
 <script src="js/molecules-data.js" defer></script>
@@ -47,291 +46,112 @@
 <script src="js/place.js" defer></script>
 <script src="js/sky-data.js" defer></script>
 <script src="js/sky.js" defer></script>
-<script src="js/studio.js" defer></script>
-<script src="js/playlists.js" defer></script>
-<script src="js/music-page.js" defer></script>
+<script src="js/klangy.js" defer></script>
 </head>
-<body class="ma-body">
-<div class="ma" id="ma" data-now="listen">
-<nav class="ma-nav" aria-label="Klangy">
-  <a class="ma-home" href="de/index.html" title="Tlonix"><img src="img/brand/favicon.svg" alt="Tlonix" width="28" height="28"><span>Klangy</span></a>
-  <div class="ma-tabs">
-    <button type="button" data-show="listen" aria-current="page"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13.5v3M8 9.5v9M12 5.5v13M16 9.5v9M20 13.5v3"/></svg><span>Hören</span></button>
-    <button type="button" data-show="all"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h9"/></svg><span>Alle Musik</span></button>
-    <button type="button" data-show="decks"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="7.5" cy="12" r="4.5"/><circle cx="16.5" cy="12" r="4.5"/></svg><span>Mixen</span></button>
-    <button type="button" data-show="make"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4.5l1.7 5.8 5.8 1.7-5.8 1.7L12 19.5l-1.7-5.8L4.5 12l5.8-1.7z"/></svg><span>Erfinden</span></button>
-    <button type="button" data-show="about"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 11v5M12 8v.2"/></svg><span>Über</span></button>
-  </div>
-  <div class="mkept"><span class="mf-label">Playlists</span><div class="mkept-list"></div></div>
-</nav>
+<body>
+<noscript><nav class="wrap noscript-nav" aria-label="Seiten"><a href="de/index.html">Überblick</a> · <a href="de/sky.html">Der Himmel</a> · <a href="de/worlds.html">Welten</a> · <a href="de/spiral.html">Die Spirale</a> · <a href="de/start.html">Erste Schritte</a> · <a href="de/install.html">Installieren</a> · <a href="de/apps.html">Apps &amp; switching</a> · <a href="de/guide.html">Virgil, der Guide</a> · <a href="de/manual.html">Handbuch</a> · <a href="de/hardware.html">Hardware</a> · <a href="de/mission.html">Mission und Fahrplan</a> · <a href="de/technology.html">So funktioniert es</a> · <a href="de/sovereignty.html">Technologies of freedom</a> · <a href="de/thesis.html">Wohin es geht</a> · <a href="de/orbis.html">Der Orbis</a> · <a href="de/library.html">Bibliothek</a> · <a href="de/whitepaper.html">Whitepaper</a> · <a href="de/contribute.html">Beitragen</a> · <a href="de/log.html">Logbuch</a> · <a href="de/glossary.html">Glossar</a> · <a href="de/privacy.html">Datenschutz</a></nav></noscript>
 
-<main id="main" class="ma-main">
-<section class="ma-view ma-listen" data-view="listen" aria-labelledby="page-title">
-  <div class="sky" data-sky="band" data-mood="clear" aria-hidden="true"></div>
-  <div class="ma-in">
+<main id="main">
+
+<section class="band-top" aria-labelledby="page-title">
+  <div class="sky" data-sky="band" data-mood="thin" aria-hidden="true"></div>
+  <div class="art record" data-player>
+    <img src="img/klangy/record-1120.webp" srcset="img/klangy/record-720.webp 720w, img/klangy/record-1120.webp 1120w" sizes="(min-width: 1100px) 40vw, 50vh" width="1120" height="1120" alt="">
+    <button type="button" class="pl-play" aria-pressed="false" aria-label="Abspielen"><svg class="ic i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5.8v12.4L18.5 12z"/></svg><svg class="ic i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 6v12M15.5 6v12"/></svg></button>
+  </div>
+  <div class="wrap">
+    <p class="eyebrow"><span>Musik</span><span class="sep" aria-hidden="true"></span><span translate="no">Klangy</span><span class="st st-dev" translate="no">beta</span></p>
     <h1 id="page-title">Sag, was du fühlst. <em>Hör es.</em></h1>
-    <form class="ask" id="ask" hidden>
-      <label class="sr" for="ask-q">Wie soll sich die Musik anfühlen?</label>
-      <input id="ask-q" type="text" autocomplete="off" maxlength="200" placeholder="etwas Melancholisches für eine Regennacht">
-      <label class="sr" for="ask-min">Wie lange</label>
-      <select id="ask-min"><option value="20">20 minutes</option><option value="45" selected>45 minutes</option><option value="90">90 minutes</option><option value="180">3 hours</option></select>
-      <button type="submit" class="btn primary">Spielen</button>
+    <p class="lede">Klangy ist die Musik-App von <span data-os></span>: freie Aufnahmen zum Hören, Mixen und Verändern. Sie läuft im Browser, auf dem Handy und in einem eigenen Fenster auf dem Desktop.</p>
+    <form class="wish" id="wish">
+      <label class="sr" for="wish-words">Was möchtest du hören?</label>
+      <input id="wish-words" type="text" placeholder="eine Regennacht" maxlength="200" autocomplete="off" enterkeyhint="go">
+      <button type="submit" class="btn primary">Hören</button>
+      <a class="btn" href="https://klangy.orangecat.ch/">Klangy öffnen</a>
     </form>
-    <div class="ask-vibes" id="ask-vibes" role="group" aria-label="Ein Gefühl wählen" hidden></div>
-    <section class="mset" id="mset" aria-label="Playlist" hidden>
-      <div class="mset-head">
-        <label class="sr" for="mset-name">Name der Playlist</label>
-        <input class="mset-title" id="mset-name" type="text" maxlength="80" autocomplete="off" spellcheck="false">
-        <p class="mset-note" id="mset-note" aria-live="polite"></p>
-        <div class="mstage-actions">
-          <button type="button" class="btn small primary" id="mset-play">Abspielen</button>
-          <button type="button" class="btn small" id="mset-mix">Mixen</button>
-          <button type="button" class="btn small" id="mset-save">Speichern</button>
-          <button type="button" class="btn small quiet" id="mset-again">Ein anderes</button>
-          <details class="mset-more" id="mset-more"><summary class="btn small quiet">Mehr</summary><div class="mmenu">
-            <button type="button" id="mset-order">Beste Reihenfolge</button>
-            <button type="button" id="mset-copy">Kopie machen</button>
-            <button type="button" id="mset-link">Link kopieren</button>
-            <button type="button" id="mset-delete">Löschen</button>
-          </div></details>
-          <button type="button" class="btn small quiet" id="mset-close">Schliessen</button>
-        </div>
-      </div>
-      <p class="mset-empty" id="mset-empty" hidden>Noch leer. Drücke + neben einem Stück oder zieh es auf den Namen einer Playlist.</p>
-      <ol class="mset-list" id="mset-list"></ol>
-      <div class="mset-fit" id="mset-fit" hidden>
-        <div class="mfor-head"><span class="mf-label">Würde hierher passen</span><button type="button" class="btn small quiet" id="mset-fit-more">Andere</button></div>
-        <ul class="moffers" id="mset-fit-list"></ul>
-      </div>
-    </section>
-    <div class="mkept mkept-here"><span class="mf-label">Playlists</span><div class="mkept-list"></div></div>
-    <section class="mfor" id="mfor" aria-labelledby="mfor-title" hidden>
-      <div class="mfor-head"><h2 class="mset-title" id="mfor-title">Für dich</h2><button type="button" class="btn small" id="mfor-play">Diese abspielen</button><button type="button" class="btn small quiet" id="mfor-more">Andere</button></div>
-      <label class="mfor-adv"><span>Was ich sicher mag</span><input type="range" id="mfor-adv" min="0" max="1" step="0.05" value="0.35" aria-label="From what I know I like to surprise me"><span>Überrasch mich</span></label>
-      <ul class="moffers" id="mfor-list"></ul>
-      <p class="mset-note"><span id="mfor-note"></span> <button type="button" class="mfor-forget" id="mfor-forget" hidden>Vergiss es</button></p>
-    </section>
-    <div class="ma-like"><span class="mf-label">Passt zu dem, was läuft</span><div class="mf-chips" id="ms-like"></div></div>
+    <ul class="wish-ideas" aria-label="Ideen">
+      <li><a class="chip" href="https://klangy.orangecat.ch/">Einschlafen</a></li>
+      <li><a class="chip" href="https://klangy.orangecat.ch/">Sterne schauen</a></li>
+      <li><a class="chip" href="https://klangy.orangecat.ch/">eine Nachtfahrt</a></li>
+      <li><a class="chip" href="https://klangy.orangecat.ch/">Tanzen</a></li>
+    </ul>
+    <p class="wish-along" id="wish-along" hidden><span>Du hast hier Playlists oder Tracks aufbewahrt.</span> <button type="button" class="btn small">Zu Klangy mitnehmen</button></p>
   </div>
 </section>
 
-<section class="ma-view" data-view="all" aria-labelledby="all-title" hidden>
-  <div class="ma-in">
-    <h2 class="sr" id="all-title">Alle Musik</h2>
-    <div class="music-layout" id="all">
-      <aside class="music-rail" aria-label="Filter music">
-        <div class="music-search">
-          <label for="ms-q">Suchen</label>
-          <input id="ms-q" type="search" autocomplete="off" spellcheck="false" placeholder="Name, Instrument">
-        </div>
-        <div id="ms-filters" class="music-filters"></div>
-        <button type="button" class="btn small quiet" id="ms-clear" hidden>Alle zurücksetzen</button>
-      </aside>
-      <div class="music-catalog">
-        <div class="mprofile" id="mprofile" hidden></div>
-        <div class="music-catalog-head">
-          <p class="music-count" id="ms-count" aria-live="polite"></p>
-          <button type="button" class="btn small" id="ms-playall">Diese abspielen</button>
-          <a class="music-credits-link" id="ms-read" href="de/library.html" hidden>Bücher und Filme, die sich so anfühlen</a>
-          <a class="music-credits-link" href="audio/CREDITS.txt">Alle Nachweise</a>
-        </div>
-        <ol class="music-list" id="ms-list"></ol>
-        <p class="mtrack-empty" id="ms-none" hidden>Nichts passt. Entferne einen Filter oder versuche andere Wörter.</p>
-      </div>
-    </div>
+<section id="listen" aria-labelledby="listen-title" data-index="Hören">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">01</span><span class="t">Hören</span><span class="rule"></span><span class="st st-today">funktioniert heute</span></div>
+    <h2 class="title reveal" id="listen-title">Nach Gefühl gefunden, <span class="soft">nicht nach Namen.</span></h2>
+    <p class="intro reveal">Jedes Licht auf der Platte ist ein Stück: ruhige in der Mitte, lebhafte am Rand. Sag, was du fühlst, oder berühr die Platte, wo es sich richtig anfühlt.</p>
+    <figure class="shot-desk reveal">
+      <img src="img/klangy/listen.webp" width="1280" height="800" alt="Klangy, gebeten um «a rainy night», eine Regennacht: links zwölf Stücke, rechts die Platte mit einem Licht für jede Aufnahme, die zwölf durch eine Linie verbunden." loading="lazy">
+    </figure>
+    <ul class="traits reveal">
+      <li><b>In deinen Worten</b><span>«Etwas Dunkles wie Gesualdo», «Essen mit Freunden», «Musik fürs Training»: Klangy stellt ein Set zusammen und sagt, was es in deinem Satz gehört hat.</span></li>
+      <li><b>Porträts</b><span>Was macht Satie zu Satie? Zu allen, die hier komponieren oder spielen, und zu jedem Stück gibt es eine Seite, die es in Zahlen zeigt und dir die Stelle vorspielt, an der man es hört.</span></li>
+      <li><b>Playlists</b><span>Zieh Stücke hinein, schieb sie hinauf und hinunter, oder lass Klangy die beste Reihenfolge finden. Mit einem Konto sind sie auf allen deinen Geräten.</span></li>
+      <li><b>Dein Geschmack</b><span>Was du behältst und was du überspringst, zeigt Klangy, was es dir als Nächstes anbieten soll. Das bleibt in deinem Browser.</span></li>
+    </ul>
   </div>
 </section>
 
-<section class="ma-view" data-view="decks" aria-labelledby="decks-title" hidden>
-  <div class="ma-in">
-    <h2 class="sr" id="decks-title">Mixen</h2>
-    <section class="beats" id="beats" aria-labelledby="beats-title">
-      <div class="beats-head">
-        <h3 id="beats-title">Verändern</h3>
-        <form class="beats-ask" id="touch">
-          <input type="text" id="touch-q" autocomplete="off" spellcheck="false" maxlength="160" aria-labelledby="beats-title" placeholder="Drum and Bass Beats dazu, mit Echo">
-          <button type="submit" class="btn primary">Machen</button>
-        </form>
-        <p class="beats-say" id="touch-say" aria-live="polite"></p>
-      </div>
-      <div class="chips" id="grooves" role="group" aria-label="Beats"></div>
-      <div class="beats-row">
-        <button type="button" class="btn small" id="beat-on" aria-pressed="false">Beat</button>
-        <span class="beats-tempo"><button type="button" class="ma-ic" id="beat-less" aria-label="Langsamer">−</button><output id="beat-bpm">90</output><button type="button" class="ma-ic" id="beat-more" aria-label="Schneller">+</button></span>
-        <button type="button" class="btn small quiet" id="beat-tap">Tempo klopfen</button>
-        <button type="button" class="btn small quiet" id="beat-one">Die Eins ist hier</button>
-        <button type="button" class="chip" id="beat-bass" aria-pressed="true">Bass</button>
-        <label class="beats-level">Lautstärke <input type="range" id="beat-level" min="0" max="1" step="0.02" value="0.45"></label>
-      </div>
-      <div class="pads" id="pads" role="group" aria-label="Schlagzeug"></div>
-      <div class="steps" id="steps" aria-hidden="true"></div>
-      <div class="beats-row">
-        <button type="button" class="btn small" id="beat-rec" aria-pressed="false">Behalten, was ich spiele</button>
-        <button type="button" class="btn small quiet" id="beat-undo">Letztes zurücknehmen</button>
-        <button type="button" class="btn small quiet" id="beat-clear">Meines löschen</button>
-        <p class="beats-hint">Spiel das Schlagzeug auf deiner Tastatur: Die Buchstaben stehen auf den Feldern. Was du behältst, läuft im Takt weiter.</p>
-      </div>
-    </section>
-    <div class="decks" id="mix-decks">
-      <article class="deck" data-deck="0" aria-label="Deck A">
-        <div class="deck-head"><span class="deck-n" aria-hidden="true">A</span><p class="deck-now"><b class="deck-title">Leer</b><span class="deck-by">Unten ein Stück wählen</span></p><button type="button" class="mstage-play deck-play" aria-pressed="false" aria-label="Deck A abspielen oder anhalten"><svg class="ic i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5.8v12.4L18.5 12z"/></svg><svg class="ic i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 6v12M15.5 6v12"/></svg></button></div>
-        <div class="wave deck-wave" role="slider" tabindex="0" aria-label="Position auf Deck A" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0"></div>
-        <p class="deck-facts"></p>
-        <div class="deck-knobs">
-          <label>Klang <input type="range" class="deck-tone" min="-1" max="1" step="0.02" value="0"></label>
-          <label>Tempo <input type="range" class="deck-rate" min="0.7" max="1.3" step="0.005" value="1"></label>
-          <label>Verzerren <input type="range" class="deck-fx" data-fx="drive" min="0" max="1" step="0.02" value="0"></label>
-          <label>Echo <input type="range" class="deck-fx" data-fx="echo" min="0" max="1" step="0.02" value="0"></label>
-          <label>Raum <input type="range" class="deck-fx" data-fx="space" min="0" max="1" step="0.02" value="0"></label>
-        </div>
-        <div class="deck-find"><label for="deck-q0">Auf dieses Deck legen</label><input type="search" id="deck-q0" class="deck-q" autocomplete="off" spellcheck="false" placeholder="Titel, Komponist, Instrument"></div>
-        <ul class="deck-picks"></ul>
-      </article>
-      <article class="deck" data-deck="1" aria-label="Deck B">
-        <div class="deck-head"><span class="deck-n" aria-hidden="true">B</span><p class="deck-now"><b class="deck-title">Leer</b><span class="deck-by">Unten ein Stück wählen</span></p><button type="button" class="mstage-play deck-play" aria-pressed="false" aria-label="Deck B abspielen oder anhalten"><svg class="ic i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5.8v12.4L18.5 12z"/></svg><svg class="ic i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 6v12M15.5 6v12"/></svg></button></div>
-        <div class="wave deck-wave" role="slider" tabindex="0" aria-label="Position auf Deck B" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0"></div>
-        <p class="deck-facts"></p>
-        <div class="deck-knobs">
-          <label>Klang <input type="range" class="deck-tone" min="-1" max="1" step="0.02" value="0"></label>
-          <label>Tempo <input type="range" class="deck-rate" min="0.7" max="1.3" step="0.005" value="1"></label>
-          <label>Verzerren <input type="range" class="deck-fx" data-fx="drive" min="0" max="1" step="0.02" value="0"></label>
-          <label>Echo <input type="range" class="deck-fx" data-fx="echo" min="0" max="1" step="0.02" value="0"></label>
-          <label>Raum <input type="range" class="deck-fx" data-fx="space" min="0" max="1" step="0.02" value="0"></label>
-        </div>
-        <div class="deck-find"><label for="deck-q1">Auf dieses Deck legen</label><input type="search" id="deck-q1" class="deck-q" autocomplete="off" spellcheck="false" placeholder="Titel, Komponist, Instrument"></div>
-        <ul class="deck-picks"></ul>
-      </article>
-    </div>
-    <div class="mixbar">
-      <label class="mix-fade"><span>A</span><input type="range" id="mix-x" min="0" max="1" step="0.005" value="0" aria-label="Slide from deck A to deck B"><span>B</span></label>
-      <div class="mstage-actions">
-        <button type="button" class="btn small primary" id="mix-auto" aria-pressed="false">Von selbst mixen</button>
-        <button type="button" class="btn small" id="mix-now">Jetzt überblenden</button>
-        <button type="button" class="btn small quiet" id="mix-stop">Stopp</button>
-        <button type="button" class="btn small quiet" id="mix-rec" aria-pressed="false">Diesen Mix aufnehmen</button>
-      </div>
-      <p class="mix-say" id="mix-say" aria-live="polite"></p>
-    </div>
+<section id="mix" aria-labelledby="mix-title" data-index="Mixen">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">02</span><span class="t">Mixen</span><span class="rule"></span><span class="st st-today">funktioniert heute</span></div>
+    <h2 class="title reveal" id="mix-title">Zwei Platten, <span class="soft">passend gemacht.</span></h2>
+    <p class="intro reveal">Leg ein Stück auf, und Klangy sagt, was dazu passt und warum: die Töne, der Takt, der Raum, den eines dem anderen lässt. Was noch nicht passt, macht es passend.</p>
+    <figure class="shot-desk reveal">
+      <img src="img/klangy/mix.webp" width="1280" height="800" alt="Zwei Platten in Klangy: links ein Nocturne von Chopin, rechts Saties erste Gymnopédie, unter jeder acht Effekte und dazwischen ein Regler." loading="lazy">
+    </figure>
+    <ul class="traits reveal">
+      <li><b>Effekte</b><span>Echo, Verzerren, unter Wasser, altes Radio, Abbremsen. Halt ein Pad gedrückt und hör es; lass los, und es ist weg.</span></li>
+      <li><b>In deinen Worten</b><span>«Langsamer», «mit Beat», «als Tango»: Schreib unter eine Platte, was mit ihr geschehen soll.</span></li>
+      <li><b>Von einer zur anderen</b><span>Blende, Drop, Echo, Zurückdrehen: Ein Druck bringt dich im Takt hinüber.</span></li>
+      <li><b>Von Hand</b><span>Mit der Maus, den Tasten, einem Finger oder einem DJ-Controller, den du anschliesst. Oder lass Klangy von allein mixen.</span></li>
+    </ul>
   </div>
 </section>
 
-<section class="ma-view" data-view="make" aria-labelledby="make-title" hidden>
-  <div class="ma-in">
-    <h2 class="make-title" id="make-title">Sag es, und es ist ein Stück.</h2>
-    <form class="ask make-ask" id="st-ask">
-      <input id="st-q" type="text" autocomplete="off" maxlength="200" aria-labelledby="make-title" placeholder="Mondschein als Deep House">
-      <button type="submit" class="btn primary" id="st-go">Mach es</button>
-    </form>
-    <div class="st-try" id="st-try" role="group" aria-label="Ideen"></div>
-    <label class="btn small quiet st-own">Eine eigene Aufnahme nehmen<input type="file" id="st-file" accept="audio/*" class="sr"></label>
-    <p class="make-say" id="st-say" aria-live="polite"></p>
-    <div class="mf-chips" id="st-mean" hidden></div>
-    <progress id="st-bar" max="1" value="0" hidden aria-labelledby="st-say"></progress>
-
-    <article class="deck st-card" id="st-card" aria-labelledby="st-title" hidden>
-      <div class="deck-head">
-        <button type="button" class="mstage-play deck-play" id="st-play" aria-pressed="false" aria-label="Play or pause"><svg class="ic i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5.8v12.4L18.5 12z"/></svg><svg class="ic i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 6v12M15.5 6v12"/></svg></button>
-        <p class="deck-now"><b class="deck-title" id="st-title"></b><span class="deck-by" id="st-facts"></span></p>
-        <span class="st-hist"><button type="button" class="ma-ic" id="st-undo" aria-label="Rückgängig"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 6 4.5 10l4 4M5 10h9a5 5 0 0 1 0 10h-3"/></svg></button><button type="button" class="ma-ic" id="st-redo" aria-label="Wiederholen"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m15.5 6 4 4-4 4M19 10h-9a5 5 0 0 0 0 10h3"/></svg></button></span>
-      </div>
-      <div class="st-map" id="st-map" role="slider" tabindex="0" aria-label="Position im Stück" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0"></div>
-      <div class="st-styles" id="st-styles" role="group" aria-label="In der Machart"></div>
-      <form class="beats-ask" id="st-change">
-        <input type="text" id="st-c" autocomplete="off" spellcheck="false" maxlength="160" aria-label="Ändere es mit Worten" placeholder="no drums, slower, more echo on the bass">
-        <button type="submit" class="btn">Verändern</button>
-      </form>
-      <p class="beats-say" id="st-did" aria-live="polite"></p>
-      <div class="deck-knobs" id="st-macros"></div>
-      <div class="beats-row">
-        <span class="beats-tempo"><button type="button" class="ma-ic" id="st-slower" aria-label="Langsamer">−</button><output id="st-bpm">90</output><button type="button" class="ma-ic" id="st-faster" aria-label="Schneller">+</button></span>
-        <button type="button" class="btn small quiet" id="st-lower">Tiefer</button>
-        <button type="button" class="btn small quiet" id="st-higher">Höher</button>
-        <button type="button" class="btn small" id="st-again">Eine andere Fassung</button>
-        <button type="button" class="btn small" id="st-save">Datei speichern</button>
-        <button type="button" class="btn small quiet" id="st-deck">Auf ein Deck legen</button>
-      </div>
-      <p class="st-credits" id="st-credits"></p>
-    </article>
-    <button type="button" class="btn st-more" id="st-more" data-own-pop aria-expanded="false" aria-controls="st-pro" hidden>Aufklappen</button>
-
-    <section class="st-pro" id="st-pro" aria-label="Alle Teile" hidden>
-      <div class="beats-row pr-bar">
-        <button type="button" class="btn small primary" id="pr-play" aria-pressed="false">Abspielen</button>
-        <button type="button" class="btn small pr-rec" id="pr-rec" aria-pressed="false">Aufnehmen</button>
-        <output class="pr-pos" id="pr-pos">1.1</output>
-        <button type="button" class="chip" id="pr-loop" aria-pressed="false">Diesen Teil wiederholen</button>
-        <button type="button" class="chip" id="pr-click" aria-pressed="false">Klick</button>
-        <label class="beats-level"><span>Raster</span> <select id="pr-snap"><option value="4">Bar</option><option value="1" selected>Beat</option><option value="0.5">1/8</option><option value="0.25">1/16</option><option value="0">Off</option></select></label>
-        <label class="beats-level"><span>Ordnen, was ich spiele</span> <select id="pr-grid-q"><option value="0.25" selected>1/16</option><option value="0.5">1/8</option><option value="0.3333333">1/12</option><option value="0">Off</option></select></label>
-        <span class="pr-zoom"><button type="button" class="ma-ic" id="pr-out-z" aria-label="Kleiner">−</button><button type="button" class="ma-ic" id="pr-in-z" aria-label="Größer">+</button></span>
-      </div>
-      <div class="pr-scroll" id="pr-scroll" tabindex="0" role="region" aria-label="Zeitleiste"><div class="pr-lanes" id="pr-lanes"></div></div>
-      <div class="beats-row">
-        <button type="button" class="btn small quiet" id="pr-cut">Entzweischneiden</button>
-        <button type="button" class="btn small quiet" id="pr-double">Verdoppeln</button>
-        <button type="button" class="btn small quiet" id="pr-del">Löschen</button>
-        <button type="button" class="btn small quiet" id="pr-twice">Diesen Teil zweimal spielen</button>
-        <button type="button" class="btn small quiet" id="pr-less">Diesen Teil herausnehmen</button>
-      </div>
-      <div class="pr-edit" id="pr-edit" hidden></div>
-      <div class="deck pr-strip" id="pr-strip" hidden></div>
-      <div class="pr-hands" id="pr-hands"></div>
-      <div class="beats-row">
-        <label class="beats-level"><span>Hinzufügen</span> <select id="pr-add"><option value="">a part…</option><option value="drums">Drums</option><option value="bass">Bass</option><option value="chords">Chords</option><option value="lead">Tune</option></select></label>
-        <label class="beats-level">oder eine Aufnahme <input type="text" id="pr-piece" list="pr-pieces" autocomplete="off" placeholder="Title, composer"></label><datalist id="pr-pieces"></datalist>
-        <button type="button" class="btn small" id="pr-mic">Mikrofon aufnehmen</button>
-      </div>
-      <div class="beats-row">
-        <button type="button" class="btn small quiet" id="pr-stems">Jeden Teil als Datei speichern</button>
-        <button type="button" class="btn small quiet" id="pr-out">Projekt speichern</button>
-        <label class="btn small quiet">Ein Projekt öffnen<input type="file" id="pr-in" accept="application/json,.json" class="sr"></label>
-      </div>
-    </section>
-    <div class="mkept" id="st-past" hidden><span class="mf-label">Früher gemacht</span><div class="mf-chips" id="st-past-list"></div></div>
-    <p class="make-note">Auf diesem Computer gemacht, aus Regeln und Zufall: kein KI-Modell, nichts wird gesendet. Ein Remix behält die Lizenz seiner Aufnahme, und die gespeicherte Datei trägt ihre Nachweise.</p>
+<section id="make" aria-labelledby="make-title" data-index="Machen">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">03</span><span class="t">Machen</span><span class="rule"></span><span class="st st-today">funktioniert heute</span></div>
+    <h2 class="title reveal" id="make-title">Aus einem Satz <span class="soft">wird ein Track.</span></h2>
+    <p class="intro reveal">«Gymnopédie als Lo-Fi-Beats», «ein dunkler Walzer», «etwas Neues wie Satie»: Klangy schreibt es und spielt es sofort. Jeden Teil davon kannst du verändern.</p>
+    <figure class="shot-desk reveal">
+      <img src="img/klangy/make.webp" width="1280" height="800" alt="Die Seite «Machen» in Klangy: Saties erste Gymnopédie als Lo-Fi-Beats, das Schlagzeug als Punkte auf einer Platte, links die Stile, rechts ein Regler für jeden Teil." loading="lazy">
+    </figure>
+    <ul class="traits reveal">
+      <li><b>Stile</b><span>Von Ambient und Jungle bis Ragtime, Tango und Kirchenorgel. Drück auf einen anderen, und dieselbe Musik wird zu etwas anderem.</span></li>
+      <li><b>Jeder Teil</b><span>Schlagzeug, Bass, Akkorde und Melodie haben je ihre eigene Lautstärke und einen Würfel, der eine andere Version würfelt. Berühr die Platte, um selbst einen Schlag zu setzen.</span></li>
+      <li><b>Mitspielen</b><span>Auf den Tasten des Computers oder auf einem Keyboard, das du anschliesst: Jede Taste trifft einen Ton, der passt. Sing, und deine Stimme kommt mit hinein.</span></li>
+      <li><b>Zum Behalten</b><span>Speichere den Track als Tondatei, oder jeden Teil für sich, für ein anderes Programm. Oder teile ihn als Link.</span></li>
+    </ul>
   </div>
 </section>
 
-<section class="ma-view" data-view="about" aria-labelledby="how-title" hidden>
-  <div class="ma-in ma-text">
-    <h2 class="mset-title" id="how-title">Es kennt die Musik. Was es über dich lernt, bleibt bei dir.</h2>
-    <div class="mission-lines">
-      <article><span class="k">Von einem Programm gehört</span><p class="small">Jede Aufnahme wurde einmal gemessen: wie viel darin geschieht, wie hell und wie weit sie ist, ihre Farbe, die Tonarten an Anfang und Ende, ein Takt, wenn es einen gibt. So findet er, was zusammenpasst, und sagt warum.</p></article>
-      <article><span class="k">Von Hand beschrieben</span><p class="small">Die Gefühle wurden Stück für Stück nach dem gesetzt, was über jedes Werk bekannt ist. Wenn eines falsch ist, <a href="de/contribute.html">sag es uns</a>. Deine Worte liest eine einfache Wortliste auf dieser Seite. Was du spielst, lehrt sie, was sie anbieten soll; das bleibt in diesem Browser, wird nirgendwohin gesendet, und ein Druck auf „Vergiss es“ leert es.</p></article>
-      <article><span class="k">Frei zum Weiterverwenden</span><p class="small">Alles ist gemeinfrei oder steht unter einer Lizenz, mit der du es teilen und neu mischen darfst, die Quelle steht daneben. Der Player, die Sets und die Decks sind Open Source: <a href="https://github.com/bitbaum/kits/tree/main/packages/soundkit">soundkit</a>.</p></article>
-      <article><span class="k">Als Nächstes</span><p class="small">Virgil, der mit dir Musik macht; das Telefon. In Entwicklung.</p></article>
-    </div>
-    <p class="small" id="ma-langs"></p>
-    <p class="small"><a href="de/index.html">Tlonix</a> · <a href="audio/CREDITS.txt">Alle Nachweise</a> · Tasten: <kbd>M</kbd> Abspielen oder Pause, <kbd>N</kbd> nächstes, <kbd>←</kbd> <kbd>→</kbd> zehn Sekunden.</p>
+<section id="desktop" aria-labelledby="desktop-title" data-index="Auf dem Desktop">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">04</span><span class="t">Auf dem Desktop</span><span class="rule"></span><span class="st st-today">funktioniert heute</span></div>
+    <h2 class="title reveal" id="desktop-title">Teil des Systems. <span class="soft">Was einmal gespielt hat, spielt ohne Internet.</span></h2>
+    <p class="intro reveal">Auf <span data-os></span> hat Klangy ein eigenes Fenster und startet vom Computer selbst, nicht aus dem Netz. Bitte <a href="de/guide.html" data-guide-name>Virgil</a> um etwas Ruhiges oder um ein neues Stück aus einem Gefühl, und Klangy spielt es.</p>
+    <ul class="statlist reveal">
+      <li><span>Die Aufnahmen</span><span class="quiet">einmal geholt, dann auf dem Computer behalten</span></li>
+      <li><span>Was du machst, und deine Stimme darin</span><span class="quiet">bleibt auf dem Computer</span></li>
+      <li><span>Ein Keyboard oder ein DJ-Controller</span><span class="quiet">anschliessen, und Klangy hört darauf</span></li>
+    </ul>
   </div>
 </section>
+
+<section id="free" aria-labelledby="free-title" data-index="Freie Musik">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">05</span><span class="t">Freie Musik</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="free-title">Frei zum Hören, zum Teilen <span class="soft">und zum Verändern.</span></h2>
+    <p class="intro reveal">Jede Aufnahme ist gemeinfrei oder steht unter einer freien Lizenz und sagt, wer sie spielt und woher sie kommt (<a href="audio/CREDITS.txt">alle Nachweise</a>). Klangy selbst ist Open Source, unter der MIT-Lizenz.</p>
+    <div class="cta reveal"><a class="btn primary" href="https://klangy.orangecat.ch/">Klangy öffnen</a> <a class="btn" href="https://github.com/bitbaum/klangy">Den Code lesen</a></div>
+  </div>
+</section>
+
 </main>
-
-<section class="ma-bar mstage" id="music-stage" aria-label="Now playing">
-  <div class="ma-keys">
-    <button type="button" class="ma-ic" id="ms-prev" aria-label="Zurück"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M17.5 6.5 10 12l7.5 5.5zM6.5 6.5v11"/></svg></button>
-    <button type="button" class="mstage-play" id="ms-play" aria-pressed="false" aria-label="Play or pause"><svg class="ic i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5.8v12.4L18.5 12z"/></svg><svg class="ic i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 6v12M15.5 6v12"/></svg></button>
-    <button type="button" class="ma-ic" id="ms-next" aria-label="Nächstes Stück"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5 14 12l-7.5 5.5zM17.5 6.5v11"/></svg></button>
-    <button type="button" class="ma-ic ms-love" id="ms-love" aria-pressed="false" aria-label="I love this piece" title="Ich liebe dieses Stück"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19.2C7.6 15.9 4.8 13.2 4.8 9.9A3.9 3.9 0 0 1 12 7.8a3.9 3.9 0 0 1 7.2 2.1c0 3.3-2.8 6-7.2 9.3z"/></svg></button>
-  </div>
-  <div class="mstage-info">
-    <p class="mstage-title" id="ms-title">Die Musik wird geladen…</p>
-    <p class="mstage-sub" id="ms-sub"></p>
-  </div>
-  <div class="mstage-scrub">
-    <span class="mstage-time" id="ms-pos">0:00</span>
-    <div class="wave" id="ms-bar" role="slider" tabindex="0" aria-label="Position im Stück" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0"></div>
-    <span class="mstage-time" id="ms-dur">0:00</span>
-  </div>
-  <div class="ma-more">
-    <p class="mstage-eyebrow" id="ms-why"></p>
-    <button type="button" class="btn small quiet" id="ms-remix">Remixen</button>
-    <button type="button" class="btn small quiet" id="ms-surprise">Überrasch mich</button>
-    <button type="button" class="btn small quiet" id="ms-hide">Nicht für mich</button>
-  </div>
-</section>
-</div>
-<div class="mmenu madd" id="madd" role="group" aria-label="In eine Playlist legen" hidden></div>
-<div class="msay" id="mset-say" role="status" hidden><span id="mset-said"></span><button type="button" class="btn small quiet" id="mset-undo">Rückgängig</button></div>
 </body>
 </html>
