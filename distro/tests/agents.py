@@ -678,6 +678,34 @@ class Helpers(Case):
         time.sleep(0.5)
         self.assertEqual([r for r in json.loads(self.tlonix("agents", "running", "--json").stdout)["running"] if r["folder"] == self.bin], [])
 
+    def test_whether_it_works_or_waits(self):
+        os.makedirs(f"{self.home}/project")
+        os.makedirs(f"{self.home}/.claude/sessions")
+        self.program("claude", "sleep 20 & wait")
+        me, it = pty.openpty()
+        subprocess.run(["sh", "-c", 'setsid --ctty claude <&3 >&3 2>&3 &'], preexec_fn=lambda: os.dup2(it, 3), close_fds=False, cwd=f"{self.home}/project", env=self.env, check=True)
+
+        def rows():
+            return [r for r in json.loads(self.tlonix("agents", "running", "--json").stdout)["running"] if r["folder"] == f"{self.home}/project"]
+
+        found = []
+        try:
+            time.sleep(0.5)
+            found = rows()
+            self.assertEqual([(r["agent"], r["does"]) for r in found], [("claude", "")])  # it has said nothing yet
+            pid = found[0]["pid"]
+            with open(f"/proc/{pid}/stat") as f:
+                began = f.read().rpartition(")")[2].split()[19]
+            for told, does in (({"status": "busy"}, "works"), ({"status": "idle"}, "waits"), ({"status": "waiting"}, "waits"), ({"status": "something new"}, ""), ({"status": "idle", "procStart": "1"}, ""), ([], "")):
+                with open(f"{self.home}/.claude/sessions/{pid}.json", "w") as f:
+                    json.dump(told and {"procStart": began, "statusUpdatedAt": 1798318561695} | told, f)
+                self.assertEqual([(r["does"], r["then"]) for r in rows()], [(does, 1798318561 if does else 0)], told)
+        finally:
+            for r in found:
+                os.kill(r["pid"], signal.SIGTERM)
+            os.close(me)
+            os.close(it)
+
     def test_what_is_at_work(self):
         os.makedirs(f"{self.home}/project")
         self.program("codex", "sleep 20 & wait")
@@ -690,6 +718,7 @@ class Helpers(Case):
             rows = [r for r in json.loads(self.tlonix("agents", "running", "--json").stdout)["running"] if r["folder"] == f"{self.home}/project"]
             self.assertEqual([(r["agent"], r["session"]) for r in rows], [("codex", "calm-sky")])
             self.assertLess(abs(rows[0]["since"] - time.time()), 30)
+            self.assertEqual((rows[0]["does"], rows[0]["then"]), ("", 0))  # (Codex does not say)
             # Typed again in that folder, it goes there; it does not start a second one.
             self.program("zellij", f'echo "$*" >> {self.home}/went')
             code, said = self.typed("y", "code", "codex", cwd=f"{self.home}/project")

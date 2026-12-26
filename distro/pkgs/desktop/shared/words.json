@@ -1878,18 +1878,6 @@
     "fr": "{date}, il y a {n} jours",
     "pt-BR": "{date}, há {n} dias"
   },
-  "Alarms and timers": {
-    "de": "Wecker und Timer",
-    "es": "Alarmas y temporizadores",
-    "fr": "Alarmes et minuteurs",
-    "pt-BR": "Alarmes e timers"
-  },
-  "Other cities": {
-    "de": "Andere Städte",
-    "es": "Otras ciudades",
-    "fr": "Autres villes",
-    "pt-BR": "Outras cidades"
-  },
   "News": {
     "de": "Nachrichten",
     "es": "Noticias",
@@ -2177,5 +2165,156 @@
     "es": "Preguntar a Virgil por esto",
     "fr": "Demander à Virgil",
     "pt-BR": "Perguntar ao Virgil sobre isto"
+  },
+  "Month": {
+    "de": "Monat",
+    "es": "Mes",
+    "fr": "Mois",
+    "pt-BR": "Mês"
+  },
+  "Weather": {
+    "de": "Wetter",
+    "es": "Tiempo",
+    "fr": "Météo",
+    "pt-BR": "Clima"
+  },
+  "in {n} min": {
+    "de": "in {n} Min.",
+    "es": "en {n} min",
+    "fr": "dans {n} min",
+    "pt-BR": "em {n} min"
+  },
+  "in {h} h {m}": {
+    "de": "in {h} Std. {m}",
+    "es": "en {h} h {m}",
+    "fr": "dans {h} h {m}",
+    "pt-BR": "em {h} h {m}"
+  },
+  "Waits for you, since {time}": {
+    "de": "Wartet auf dich, seit {time}",
+    "es": "Te espera, desde las {time}",
+    "fr": "Vous attend, depuis {time}",
+    "pt-BR": "Espera por você, desde {time}"
+  },
+  "Working since {time}": {
+    "de": "Arbeitet seit {time}",
+    "es": "Trabaja desde las {time}",
+    "fr": "Travaille depuis {time}",
+    "pt-BR": "Trabalha desde {time}"
+  },
+  "Open since {time}": {
+    "de": "Offen seit {time}",
+    "es": "Abierto desde las {time}",
+    "fr": "Ouvert depuis {time}",
+    "pt-BR": "Aberto desde {time}"
+  },
+  "{time}  Alarm": {
+    "de": "{time}  Wecker",
+    "es": "{time}  Alarma",
+    "fr": "{time}  Réveil",
+    "pt-BR": "{time}  Alarme"
+  },
+  "{time}  Timer": {
+    "de": "{time}  Timer",
+    "es": "{time}  Temporizador",
+    "fr": "{time}  Minuteur",
+    "pt-BR": "{time}  Timer"
+  },
+  "Your helpers": {
+    "de": "Deine Helfer",
+    "es": "Tus ayudantes",
+    "fr": "Vos assistants",
+    "pt-BR": "Seus ajudantes"
+  },
+  "Answer": {
+    "de": "Antworten",
+    "es": "Responder",
+    "fr": "Répondre",
+    "pt-BR": "Responder"
+  },
+  "Look": {
+    "de": "Ansehen",
+    "es": "Ver",
+    "fr": "Voir",
+    "pt-BR": "Ver"
+  },
+  "Go to the helper in {name}": {
+    "de": "Zum Helfer in {name}",
+    "es": "Ir al ayudante en {name}",
+    "fr": "Aller à l’assistant dans {name}",
+    "pt-BR": "Ir ao ajudante em {name}"
+  },
+  "and {n} more": {
+    "de": "und {n} weitere",
+    "es": "y {n} más",
+    "fr": "et {n} de plus",
+    "pt-BR": "e mais {n}"
+  },
+  "Missed": {
+    "de": "Verpasst",
+    "es": "Sin leer",
+    "fr": "Manqué",
+    "pt-BR": "Não vistos"
+  },
+  "Sound": {
+    "de": "Ton",
+    "es": "Sonido",
+    "fr": "Son",
+    "pt-BR": "Som"
+  },
+  "Light": {
+    "de": "Licht",
+    "es": "Brillo",
+    "fr": "Lumière",
+    "pt-BR": "Brilho"
+  },
+  "Wi-Fi": {
+    "de": "WLAN",
+    "es": "Wifi",
+    "fr": "Wi-Fi",
+    "pt-BR": "Wi-Fi"
+  },
+  "until {time}": {
+    "de": "bis {time}",
+    "es": "hasta las {time}",
+    "fr": "jusqu’à {time}",
+    "pt-BR": "até {time}"
+  },
+  "Helpers": {
+    "de": "Helfer",
+    "es": "Ayudantes",
+    "fr": "Assistants",
+    "pt-BR": "Ajudantes"
+  },
+  "Helpers: open": {
+    "en": "Open",
+    "de": "Offen",
+    "es": "Abierto",
+    "fr": "Ouvert",
+    "pt-BR": "Aberto"
+  },
+  "Protected": {
+    "de": "Geschützt",
+    "es": "Protegido",
+    "fr": "Protégé",
+    "pt-BR": "Protegido"
+  },
+  "Locked": {
+    "de": "Abgeschlossen",
+    "es": "Cerrado",
+    "fr": "Fermé",
+    "pt-BR": "Fechado"
+  },
+  "Alarms": {
+    "de": "Wecker",
+    "es": "Alarmas",
+    "fr": "Réveils",
+    "pt-BR": "Alarmes"
+  },
+  "Cities": {
+    "de": "Städte",
+    "es": "Ciudades",
+    "fr": "Villes",
+    "pt-BR": "Cidades"
   }
 }

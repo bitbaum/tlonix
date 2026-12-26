@@ -1,5 +1,6 @@
-// Behind the time: the hour and the sky over it, the month, and three words
-// for the rest (alarms, cities, news), one of them open at a time.
+// Behind the time: the hour and the sky over it, today (Today.qml), how loud
+// and how bright (Switches.qml), and words for the rest (the month, the
+// weather, alarms, cities, news), one of them open at a time.
 import QtQuick
 import QtQuick.Controls as Controls
 import QtQuick.Layouts
@@ -16,7 +17,7 @@ FocusScope {
     readonly property var alarms: Shared.alarms
     readonly property var weather: Shared.weather
     readonly property bool old: { now; return Date.now() - Shared.weatherAt > 3600000; }
-    property string open: "alarms"
+    property string open: "month"
     // (Plasma's own edge around it takes a little.)
     readonly property real high: bar.room.height - 32
     readonly property real wide: Math.min(brand.px(380), bar.room.width - 28)
@@ -26,7 +27,7 @@ FocusScope {
     // Rows with something to press: with the air between them, a finger's height each.
     readonly property real row: Math.max(brand.px(20), brand.finger - brand.px(11))
     // The days get a finger's height too, where the screen has it.
-    readonly property real cell: Math.max(brand.px(26), Math.min(Math.max(brand.finger, brand.px(32)), Math.floor((high - brand.px(tight ? 530 : 580)) / 6)))
+    readonly property real cell: Math.max(brand.px(26), Math.min(Math.max(brand.finger, brand.px(32)), Math.floor((high - brand.px(tight ? 530 : 620)) / 6)))
     function degrees(celsius) { return Logic.degrees(celsius, Shared.fahrenheit).toLocaleString(Qt.locale(), "f", 0) + "°"; }
     function length(seconds) { return Words.t(...Logic.long(seconds)); }
     function capital(words) { return words.charAt(0).toUpperCase() + words.slice(1); }
@@ -165,8 +166,32 @@ FocusScope {
                     }
                 }
             }
-            Note { text: panel.now.toLocaleDateString(Qt.locale(), Locale.LongFormat) }
+            Note { text: panel.now.toLocaleDateString(Qt.locale(), Locale.LongFormat); font.family: brand.serif; font.italic: true; font.pixelSize: brand.px(19) }
         }
+
+        Today { width: parent.width; bar: panel.bar; now: panel.now; gap: panel.gap; row: panel.row }
+        Switches { width: parent.width; bar: panel.bar; gap: panel.gap; tight: panel.tight }
+        Rule {}
+
+        // ── the rest: one of them open ──
+        Some {
+            width: parent.width
+            Repeater {
+                model: [["month", Words.t("Month")], ["weather", Words.t("Weather")], ["alarms", Words.t("Alarms")], ["cities", Words.t("Cities")], ["news", Words.t("News")]]
+                One {
+                    required property var modelData
+                    text: modelData[1]
+                    on: panel.open === modelData[0]
+                    font.underline: on
+                    onPressed: panel.open = modelData[0]
+                }
+            }
+        }
+
+        Column {
+        width: parent.width
+        visible: panel.open === "weather"
+        spacing: panel.gap
         // Its room is kept while the answer is on its way: nothing jumps under a hand.
         Row {
             id: forecast
@@ -222,11 +247,14 @@ FocusScope {
                 onPressed: Shared.set("weather", !Shared.wantsWeather)
             }
         }
-        Rule {}
+        }
 
-        // ── the month ──
+        Column {
+        width: parent.width
+        visible: panel.open === "month"
+        spacing: panel.gap
         Ends {
-            least: brand.px(26)
+            least: panel.row
             wants: title.implicitWidth
             Text {
                 id: title
@@ -252,21 +280,6 @@ FocusScope {
             wrapMode: Text.Wrap
             text: days ? Words.t(how[0], { date: month.chosen.toLocaleDateString(Qt.locale(), Locale.LongFormat), n: how[1].n }) + ". " + week : week
         }
-        Rule {}
-
-        // ── alarms, cities, news ──
-        Some {
-            width: parent.width
-            Repeater {
-                model: [["alarms", Words.t("Alarms and timers")], ["cities", Words.t("Other cities")], ["news", Words.t("News")]]
-                One {
-                    required property var modelData
-                    text: modelData[1]
-                    on: panel.open === modelData[0]
-                    font.underline: on
-                    onPressed: panel.open = modelData[0]
-                }
-            }
         }
 
         Column {

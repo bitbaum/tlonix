@@ -1012,7 +1012,7 @@ in
           stand $widget $desktop/plasmoids/com.tlonix.$widget/contents/ui/* $desktop/shared/{Brand,Moon,Quiet}.qml
         done
         # In Spanish the row for a new alarm takes two lines at the smallest letters already.
-        more="10 es_ES.UTF-8" stand clock-panel $desktop/plasmoids/com.tlonix.clock/contents/ui/* $desktop/shared/Brand.qml
+        more="10 es_ES.UTF-8" stand clock-panel $desktop/plasmoids/com.tlonix.clock/contents/ui/* $desktop/shared/{Brand,Helpers}.qml
       '';
 
   # No package of ours installs into a folder that belongs to another

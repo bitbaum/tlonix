@@ -150,7 +150,7 @@ runCommand "tlonix-desktop-${sky.version}"
     done
 
     clock=$out/share/plasma/plasmoids/com.tlonix.clock/contents
-    cp ${./shared/Brand.qml} $clock/ui/Brand.qml
+    cp ${./shared/Brand.qml} ${./shared/Helpers.qml} $clock/ui/
     words qml $clock/ui
     words qml $clock/ui/shared
     words entries $clock/../metadata.json
