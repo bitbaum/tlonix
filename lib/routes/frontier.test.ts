@@ -15,6 +15,13 @@ import {
   type FrontierPaper,
   type Topic,
 } from "@/lib/frontier";
+import {
+  PAPER_CHARS,
+  arxivHtmlUrl,
+  createPaperReader,
+  fitPaper,
+  paperPlainText,
+} from "@/lib/frontier-paper";
 import seed from "@/site/data/frontier.json";
 import { handleFrontier } from "./frontier";
 
@@ -291,5 +298,106 @@ describe("site/js/frontier.js, the page's own names for the topics", () => {
     const script = readFileSync(new URL("../../site/js/frontier.js", import.meta.url), "utf8");
     const named = [...script.matchAll(/^\s*\["([a-z-]+)", t\("/gm)].map((m) => m[1]);
     expect([...named].sort()).toEqual(FRONTIER_TOPICS.map((t) => t.id).sort());
+  });
+});
+
+describe("a paper's own words, for the guide", () => {
+  const paper: FrontierPaper = {
+    id: "arxiv:2612.01234",
+    title: "Lattice signatures at home",
+    url: "https://arxiv.org/abs/2612.01234",
+    authors: ["Ada One"],
+    moreAuthors: 0,
+    where: "arXiv",
+    publishedOn: "2026-12-20",
+    preprint: true,
+    topics: ["post-quantum"],
+    excerpt: "We sign…",
+    abstract: "We sign with lattices, at home.",
+  };
+  const HTML = `<html><head><style>p{}</style></head><body><nav>Skip</nav><article class="ltx_document">
+<h1 class="ltx_title">Lattice signatures at home</h1>
+<section><h2>1 Introduction</h2><p>Signing takes <math alttext="2\\,\\mathrm{ms}" display="inline"><mn>2</mn><annotation>x</annotation></math> &amp; no more.</p>
+<p>${"A sentence of the paper. ".repeat(120)}</p><script>track()</script></section>
+<section class="ltx_bibliography" id="bib"><h2>References</h2><p>[1] Somebody, something.</p></section>
+</article><footer>arXiv</footer></body></html>`;
+
+  it("builds arXiv's address from an id of the list, and from nothing else", () => {
+    expect(arxivHtmlUrl("arxiv:2612.01234")).toBe("https://arxiv.org/html/2612.01234");
+    expect(arxivHtmlUrl("arxiv:2612.01234v2")).toBe("https://arxiv.org/html/2612.01234");
+    expect(arxivHtmlUrl("doi:10.1000/x")).toBeNull();
+    expect(arxivHtmlUrl("arxiv:2612.01234/../../x")).toBeNull();
+    expect(arxivHtmlUrl("https://evil.example/")).toBeNull();
+  });
+
+  it("reads the article as text: formulas as written, no scripts, no reference list", () => {
+    const text = paperPlainText(HTML);
+    expect(text).toContain(
+      "Lattice signatures at home\n1 Introduction\nSigning takes 2\\,\\mathrm{ms} & no more.",
+    );
+    for (const gone of ["track()", "Somebody", "References", "Skip", "<"])
+      expect(text).not.toContain(gone);
+    expect(text.endsWith("arXiv")).toBe(false);
+  });
+
+  it("keeps the beginning and the end of a very long paper", () => {
+    const long = `START ${"x".repeat(PAPER_CHARS * 2)} END`;
+    const cut = fitPaper(long);
+    expect(cut.length).toBeLessThan(PAPER_CHARS + 100);
+    expect(cut.startsWith("START")).toBe(true);
+    expect(cut.endsWith("END")).toBe(true);
+    expect(cut).toContain("the middle of the paper is left out");
+  });
+
+  it("gives the paper itself, asks arXiv once, and falls back to the abstract", async () => {
+    const asked: string[] = [];
+    let now = 0;
+    const reader = createPaperReader({
+      now: () => now,
+      waitMs: 1_000,
+      get: async (url) => {
+        asked.push(url);
+        return url.endsWith("2612.01234") ? HTML : null;
+      },
+    });
+    const first = await reader.read(paper);
+    expect(first.full).toBe(true);
+    expect(first.text).toContain("Signing takes");
+    await reader.read(paper);
+    expect(asked).toEqual(["https://arxiv.org/html/2612.01234"]);
+
+    const other = { ...paper, id: "arxiv:2612.09999" };
+    expect(await reader.read(other)).toEqual({ paper: other, text: paper.abstract, full: false });
+    now += 30 * 60 * 1000;
+    await reader.read(other); // a miss is remembered for an hour
+    expect(asked).toHaveLength(2);
+
+    const journal = { ...paper, id: "doi:10.1000/x", abstract: undefined };
+    expect(await reader.read(journal)).toEqual({ paper: journal, text: "We sign…", full: false });
+    expect(asked).toHaveLength(2);
+  });
+
+  it("does not hold an answer up for a slow arXiv, and has the paper the next time", async () => {
+    let release: (html: string) => void = () => {};
+    const reader = createPaperReader({
+      now: () => 0,
+      waitMs: 5,
+      get: () => new Promise<string>((resolve) => (release = resolve)),
+    });
+    expect((await reader.read(paper)).full).toBe(false);
+    release(HTML);
+    await reader.settled();
+    expect((await reader.read(paper)).full).toBe(true);
+  });
+
+  it("keeps a paper's whole abstract in the list", () => {
+    const kept = toPaper(
+      item({ abstract: `  We study\n prompt injection. ${"More. ".repeat(900)}` }),
+      "agent-security",
+      NOW,
+    );
+    expect(kept?.abstract?.startsWith("We study prompt injection. More.")).toBe(true);
+    expect(kept?.abstract?.length).toBe(3_000);
+    expect(toPaper(item({ abstract: "" }), "agent-security", NOW)?.abstract).toBeUndefined();
   });
 });

@@ -50,6 +50,7 @@
 <script src="js/place.js" defer></script>
 <script src="js/sky-data.js" defer></script>
 <script src="js/sky.js" defer></script>
+<script src="js/vendor/kits.js" defer></script>
 <script src="js/frontier.js" defer></script>
 </head>
 <body>
@@ -57,23 +58,39 @@
 
 <main id="main">
 
-<section class="band-top" aria-labelledby="page-title">
+<section class="band-top lib-top" aria-labelledby="page-title">
   <div class="sky" data-sky="band" data-mood="thin" aria-hidden="true"></div>
   <div class="wrap">
     <p class="eyebrow"><span>프런티어</span><span class="sep" aria-hidden="true"></span><span>최신순</span></p>
     <h1 id="page-title">프런티어. <em>발표되는 대로의 연구.</em></h1>
     <p class="lede">Tlonix의 재료이자 목적이 되는 분야의 새 논문입니다. 컴퓨터를 다루는 에이전트와 그것을 안전하게 지키는 법, 양자 컴퓨터 이후의 암호, 다시 빌드하고 증명할 수 있는 시스템, 집에서 돌아가는 모델. 목록은 하루에도 여러 번 새로워집니다.</p>
-    <details class="how"><summary>어떻게?</summary><div class="how-body"><p>프로그램이 주제마다 <a href="https://arxiv.org/" rel="noopener">arXiv</a>와 <a href="https://openalex.org/" rel="noopener">OpenAlex</a>에 질의해, 최근 30일 안에 나왔고 제목에 그 주제가 있거나, 초록에 주제가 있으면서 제목에 해당 분야의 용어가 있는 논문을 남깁니다. 제목, 저자, 날짜, 게재처는 출처의 기록 그대로입니다. 제목 아래의 몇 줄은 논문 초록의 첫머리입니다.</p><p>여기에 실리기 전에 Tlonix의 누구도 논문을 읽지 않았고, 어떤 모델도 요약하지 않습니다. 프리프린트는 동료 심사를 받지 않았으며, 그렇게 표시합니다. 저희가 읽고 고른 것은 <a href="ko/library.html">라이브러리</a>에 있습니다.</p><p>브라우저는 이 사이트에만 목록을 요청합니다. 주제는 <a href="https://github.com/bitbaum/tlonix/blob/main/scripts/lib/research-topics.mjs" rel="noopener">파일 하나</a>에 있으니, 다른 주제는 그곳에서 제안해 주세요.</p></div></details>
+    <p class="fr-hint">논문을 다 읽지 않아도 무슨 내용인지 알 수 있습니다. Virgil에게 물어보세요.</p>
+    <details class="how"><summary>어떻게?</summary><div class="how-body"><p>프로그램이 주제마다 <a href="https://arxiv.org/" rel="noopener">arXiv</a>와 <a href="https://openalex.org/" rel="noopener">OpenAlex</a>에 질의해, 최근 30일 안에 나왔고 제목에 그 주제가 있거나, 초록에 주제가 있으면서 제목에 해당 분야의 용어가 있는 논문을 남깁니다. 제목, 저자, 날짜, 게재처는 출처의 기록 그대로입니다. 제목 아래의 글은 논문 자체의 초록입니다.</p><p>여기에 실리기 전에 Tlonix의 누구도 논문을 읽지 않았고, 목록의 어떤 내용도 모델이 쓴 것이 아닙니다. 프리프린트는 동료 심사를 받지 않았으며, 그렇게 표시합니다. 저희가 읽고 고른 것은 <a href="ko/library.html">라이브러리</a>에 있습니다.</p><p>논문에 대해 Virgil에게 물으면, 안내자는 논문 자체의 글에서 답합니다. arXiv에 웹 버전이 있으면 본문에서, 없으면 초록에서 답합니다. 질문과 그 글은 외부 제공자의 언어 모델로 전송되며 저장하지 않습니다(<a href="ko/privacy.html#ask">개인정보 보호</a>). 답변은 읽기를 돕는 것이지 심사가 아닙니다.</p><p>브라우저는 이 사이트에만 목록을 요청합니다. 주제는 <a href="https://github.com/bitbaum/tlonix/blob/main/scripts/lib/research-topics.mjs" rel="noopener">파일 하나</a>에 있으니, 다른 주제는 그곳에서 제안해 주세요.</p></div></details>
   </div>
 </section>
 
 <section id="papers" class="fr-sec" aria-label="논문">
   <div class="wrap">
-    <div class="lib-types fr-topics" data-fr-topics role="group" aria-label="주제" hidden></div>
-    <p class="lib-count fr-status" data-fr-status aria-live="polite"></p>
-    <ol class="log-list fr-list" data-fr-list></ol>
-    <p class="fr-more" data-fr-more hidden><button type="button" class="chip"></button></p>
-    <noscript><p class="fr-plain">목록은 스크립트가 만듭니다. 스크립트를 쓰지 않는 경우, 이 사이트를 만들 때 사용한 목록이 데이터로 여기 있습니다: <a href="data/frontier.json">data/frontier.json</a>.</p></noscript>
+    <div class="lib-layout">
+      <button type="button" class="lib-open" data-fr-open data-own-pop aria-controls="fr-rail" aria-expanded="false" hidden>필터<span class="n"></span></button>
+      <div class="lib-scrim" data-fr-scrim hidden></div>
+      <aside class="lib-rail" id="fr-rail" data-fr-rail aria-label="논문 필터" hidden>
+        <div class="lib-rail-head"><p class="lib-rail-t">필터</p><button type="button" class="lib-close" data-fr-close>닫기</button></div>
+        <form class="lib-search" role="search"><label for="fr-q">검색</label><input id="fr-q" type="search" name="q" autocomplete="off" spellcheck="false" placeholder="제목, 저자 또는 아이디어"></form>
+        <div class="lib-facet lib-chips" role="group" aria-labelledby="fr-f-when"><p class="lib-facet-t" id="fr-f-when">발표 시기</p><ul><li><button type="button" data-f="when:3" aria-pressed="false"><span class="l">최근 3일</span><span class="n"></span></button></li><li><button type="button" data-f="when:7" aria-pressed="false"><span class="l">최근 7일</span><span class="n"></span></button></li></ul></div>
+        <div class="lib-facet" role="group" aria-labelledby="fr-f-topic"><p class="lib-facet-t" id="fr-f-topic">주제</p><ul data-fr-topics></ul></div>
+        <div class="lib-facet lib-chips" role="group" aria-labelledby="fr-f-kind"><p class="lib-facet-t" id="fr-f-kind">심사</p><ul><li><button type="button" data-f="kind:reviewed" aria-pressed="false"><span class="l">동료 심사 완료</span><span class="n"></span></button></li><li><button type="button" data-f="kind:preprint" aria-pressed="false"><span class="l">프리프린트</span><span class="n"></span></button></li></ul></div>
+        <button type="button" class="lib-clear" data-fr-clear hidden>모두 지우기</button>
+        <button type="button" class="lib-show" data-fr-show>보기</button>
+      </aside>
+      <div class="lib-results fr-results">
+        <div class="lib-order" data-fr-order role="group" aria-labelledby="fr-order-t" hidden><span class="lib-order-t" id="fr-order-t">정렬</span><button type="button" data-sort="new" aria-pressed="false">최신순</button><button type="button" data-sort="old" aria-pressed="false">오래된순</button><button type="button" data-sort="title" aria-pressed="false">A–Z</button></div>
+        <div class="lib-status"><p class="lib-count fr-status"><span data-fr-status aria-live="polite"></span><span class="fr-asked" data-fr-asked></span></p><ul class="lib-active" data-fr-active></ul></div>
+        <ol class="log-list fr-list" data-fr-list></ol>
+        <p class="fr-more" data-fr-more hidden><button type="button" class="chip"></button></p>
+        <noscript><p class="fr-plain">목록은 스크립트가 만듭니다. 스크립트를 쓰지 않는 경우, 이 사이트를 만들 때 사용한 목록이 데이터로 여기 있습니다: <a href="data/frontier.json">data/frontier.json</a>.</p></noscript>
+      </div>
+    </div>
   </div>
 </section>
 

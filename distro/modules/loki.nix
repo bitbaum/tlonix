@@ -21,6 +21,7 @@
 let
   cfg = config.tlonix.loki;
   agent = pkgs.callPackage ../pkgs/loki { };
+  helpers = pkgs.callPackage ../pkgs/agents { };
   cli = pkgs.callPackage ../pkgs/loki/cli.nix { inherit (cfg) url; };
 in
 {
@@ -32,7 +33,8 @@ in
         Let a person put this computer on their Loki account, once, with
         `tlonix-loki sign-in`. It is then on Loki's Compute page while they
         are logged in, and work they send to it runs here, as them: with their
-        files, their AI tools and their git. Until somebody signs in, nothing
+        files, their AI tools and their git, as far as they allow it
+        (`tlonix safety`). Until somebody signs in, nothing
         runs and nothing is sent. `false` removes the agent; the projects and
         the sign-in in a person's home folder stay (`tlonix-loki sign-out`
         removes the sign-in).
@@ -75,7 +77,8 @@ in
         LOKI_WEB_URL = cfg.url;
       };
       serviceConfig = {
-        ExecStart = lib.getExe agent;
+        # In the level the person chose (tlonix safety); Open is the agent itself.
+        ExecStart = "${lib.getExe helpers} safety-start -- loki ${lib.getExe agent}";
         Restart = "on-failure";
         RestartSec = 15;
         Slice = "background.slice";

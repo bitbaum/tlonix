@@ -62,6 +62,7 @@ import { askLine, Products } from "./products.mjs";
 import { Desk, deskParts } from "./desk.mjs";
 import { ID as OWN_WORLD, Maker, makerParts } from "./maker.mjs";
 import { Beside } from "./beside.mjs";
+import { Helpers, inWords as helpersInWords } from "./helpers.mjs";
 import { Law } from "./law.mjs";
 import { frontWindow } from "./kwin.mjs";
 import { asVirgil, call, hearSignal, sessionBus, systemBus } from "./dbus.mjs";
@@ -251,6 +252,7 @@ async function serve() {
     log,
     changed: (v) => events.emit("loki", { ...v, said: lokiInWords(v) }),
   });
+  const helpers = new Helpers({ log, changed: (v) => events.emit("helpers", { ...v, said: helpersInWords(v) }) });
   const doing = makeDoing({ radio, loki: lokiHere, remove: (id) => takes.removeWeb(id) });
   const account = new Account({ open: (url) => launch("xdg-open", [url]), keep: secret("orangecat-account", "OrangeCat sign-in"), log, changed: () => void account.view().then((v) => {
     if (!v.signedIn && !v.shut && !v.asking) void ourApps.forget();
@@ -637,7 +639,7 @@ async function serve() {
     },
     show: () => toggle(true, "app"),
   });
-  const toolCtx = () => ({ law, beside, loki: lokiHere, mind, trying, state, system, catalogue, moods, screen, doing, namesStay: () => namesStay, reading, report, products, desk, ask: askDesk, maker, stopped: () => unwanted, outside: () => !turnBusy, confirm: async (q) => (visible || (await toggle(true, "app").catch(() => {})), await products.confirm(q)) });
+  const toolCtx = () => ({ helpers, law, beside, loki: lokiHere, mind, trying, state, system, catalogue, moods, screen, doing, namesStay: () => namesStay, reading, report, products, desk, ask: askDesk, maker, stopped: () => unwanted, outside: () => !turnBusy, confirm: async (q) => (visible || (await toggle(true, "app").catch(() => {})), await products.confirm(q)) });
   const offers = offerSource(() => systemStatus());
   // The setup that suits this computer: read anew each time, it takes milliseconds.
   async function setup() {
@@ -1361,15 +1363,24 @@ async function serve() {
       return await ourApps.do(String(app), String(act), args ?? {});
     },
     "POST /api/our/undo": async (req) => await ourApps.undo(String((await readJson(req)).undo)),
-    "GET /api/our/talk": async (req, res, url) => ({ turns: (await ourApps.chat(url.searchParams.get("with") || "loki")).turns }),
+    "GET /api/our/talk": async (req, res, url) => ({ turns: await ourApps.turns(url.searchParams.get("with") || "loki") }),
     "POST /api/our/talk": async (req) => {
       const q = await readJson(req);
       return await ourApps.ask(q.text, String(q.with || "loki"));
     },
-    "POST /api/our/talk/new": async (req) => (await ourApps.anew(String((await readJson(req)).with || "loki")), {}),
+    "POST /api/our/talk/new": async () => (await ourApps.anew(), {}),
     "GET /api/loki": async () => {
       const v = await lokiHere.view();
       return { ...v, said: lokiInWords(v) };
+    },
+    "GET /api/helpers": async () => {
+      const v = await helpers.view();
+      return { ...v, said: helpersInWords(v) };
+    },
+    "POST /api/helpers": async (req) => {
+      const { level, folders } = await readJson(req);
+      const v = await helpers.set(String(level), Array.isArray(folders) ? folders.map(String) : []);
+      return { ...v, said: helpersInWords(v) };
     },
     "POST /api/loki": async (req) => {
       const { act } = await readJson(req);

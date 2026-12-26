@@ -22,7 +22,7 @@
     {"id": "connect", "name": "Connections", "about": "Wi-Fi and Bluetooth", "places": ["connections"], "pages": [], "says": []},
     {"id": "apps", "name": "Apps", "about": "Get apps, and which one opens what", "places": ["apps"], "pages": ["apps"], "says": ["defaultBrowser"]},
     {"id": "virgil", "name": "Virgil and models", "about": "Which AI answers, and how you speak to it", "places": [], "pages": ["models", "speech", "memory"], "says": []},
-    {"id": "privacy", "name": "Privacy", "about": "What leaves this computer, and what never does", "places": ["weather"], "pages": [], "says": []},
+    {"id": "privacy", "name": "Privacy", "about": "What leaves this computer, and what coding helpers may reach", "places": ["weather"], "pages": [], "says": []},
     {"id": "computer", "name": "This computer", "about": "Health, space, battery, language, earlier versions", "places": ["power", "region"], "pages": ["setup", "recent"], "says": ["battery", "language"]}
   ],
   "places": [

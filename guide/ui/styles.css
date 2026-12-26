@@ -544,6 +544,13 @@ html[data-mode="app"] .g-keylist { grid-template-columns: repeat(auto-fit, minma
 .g-fact .g-name { flex: 0 0 11rem; }
 .g-fact > span:not(.g-name) { flex: 1; color: var(--color-text-ghost); }
 .g-facts > .g-quiet { margin-top: 0.8rem; }
+.g-means { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 0.4rem 2rem; margin: 1rem 0; }
+.g-means h3 { margin: 0 0 0.3rem; font-size: var(--step--1); font-weight: 500; color: var(--color-text); }
+.g-means ul { margin: 0; padding: 0; list-style: none; color: var(--color-text-ghost); }
+.g-means li { padding: 0.2rem 0; }
+.g-folders { display: grid; gap: 0.4rem; margin-bottom: 0.9rem; color: var(--color-text-ghost); }
+.g-folders input { padding: 0.5rem 0.8rem; border: 1px solid var(--color-line-strong); border-radius: var(--radius-small); background: transparent; color: var(--color-text); font: inherit; }
+.g-facts > .g-weak { margin-top: 0.5rem; }
 .g-memory-line { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 0.1rem 1.2rem; padding: 0.9rem 0; border-bottom: 1px solid var(--color-line); }
 .g-memory-line blockquote { margin: 0; font-family: var(--font-serif); font-size: 1.4rem; line-height: 1.25; overflow-wrap: anywhere; }
 .g-memory-line small { grid-row: 2; color: var(--color-text-ghost); }

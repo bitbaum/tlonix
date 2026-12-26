@@ -50,6 +50,7 @@
 <script src="js/place.js" defer></script>
 <script src="js/sky-data.js" defer></script>
 <script src="js/sky.js" defer></script>
+<script src="js/vendor/kits.js" defer></script>
 <script src="js/frontier.js" defer></script>
 </head>
 <body>
@@ -57,23 +58,39 @@
 
 <main id="main">
 
-<section class="band-top" aria-labelledby="page-title">
+<section class="band-top lib-top" aria-labelledby="page-title">
   <div class="sky" data-sky="band" data-mood="thin" aria-hidden="true"></div>
   <div class="wrap">
     <p class="eyebrow"><span>前沿</span><span class="sep" aria-hidden="true"></span><span>最新在前</span></p>
     <h1 id="page-title">前沿。<em>研究成果，随发表随收录。</em></h1>
     <p class="lede">关于 Tlonix 以何构建、为何而建的新论文：操作电脑的代理以及如何保证其安全、后量子密码学、可重建和可证明的系统、在家中运行的模型。列表每天自动更新数次。</p>
-    <details class="how"><summary>怎么做到的？</summary><div class="how-body"><p>一个程序就每个主题查询 <a href="https://arxiv.org/" rel="noopener">arXiv</a> 和 <a href="https://openalex.org/" rel="noopener">OpenAlex</a>，保留最近三十天内发表、并在标题中点明该主题的论文，或在摘要中点明主题且标题含有该领域用语的论文。标题、作者、日期和发表处均以来源记录为准。标题下面的几行是论文自身摘要的开头。</p><p>论文出现在这里之前，Tlonix 没有人读过它，也没有模型为它做总结。预印本未经同行评审，页面上会注明。我们读过并挑选的内容在<a href="zh/library.html">文库</a>里。</p><p>你的浏览器只向本站请求这份列表。主题都写在<a href="https://github.com/bitbaum/tlonix/blob/main/scripts/lib/research-topics.mjs" rel="noopener">一个文件</a>里：想增加主题，就在那里提议。</p></div></details>
+    <p class="fr-hint">不必读完论文也能知道它讲了什么：问问 Virgil。</p>
+    <details class="how"><summary>怎么做到的？</summary><div class="how-body"><p>一个程序就每个主题查询 <a href="https://arxiv.org/" rel="noopener">arXiv</a> 和 <a href="https://openalex.org/" rel="noopener">OpenAlex</a>，保留最近三十天内发表、并在标题中点明该主题的论文，或在摘要中点明主题且标题含有该领域用语的论文。标题、作者、日期和发表处均以来源记录为准。标题下面的文字是论文自身的摘要。</p><p>论文出现在这里之前，Tlonix 没有人读过它，列表中也没有任何内容出自模型之手。预印本未经同行评审，页面上会注明。我们读过并挑选的内容在<a href="zh/library.html">文库</a>里。</p><p>就一篇论文向 Virgil 提问，向导会依据论文自身的文字作答：arXiv 有网页版时依据正文，否则依据摘要。你的问题和这些文字会发送给外部服务商运行的语言模型，且不会存储（<a href="zh/privacy.html#ask">隐私</a>）。回答只是阅读辅助，不是评审。</p><p>你的浏览器只向本站请求这份列表。主题都写在<a href="https://github.com/bitbaum/tlonix/blob/main/scripts/lib/research-topics.mjs" rel="noopener">一个文件</a>里：想增加主题，就在那里提议。</p></div></details>
   </div>
 </section>
 
 <section id="papers" class="fr-sec" aria-label="论文">
   <div class="wrap">
-    <div class="lib-types fr-topics" data-fr-topics role="group" aria-label="主题" hidden></div>
-    <p class="lib-count fr-status" data-fr-status aria-live="polite"></p>
-    <ol class="log-list fr-list" data-fr-list></ol>
-    <p class="fr-more" data-fr-more hidden><button type="button" class="chip"></button></p>
-    <noscript><p class="fr-plain">这份列表由脚本拼装而成。不运行脚本时，本站构建时所用的列表以数据形式提供：<a href="data/frontier.json">data/frontier.json</a>。</p></noscript>
+    <div class="lib-layout">
+      <button type="button" class="lib-open" data-fr-open data-own-pop aria-controls="fr-rail" aria-expanded="false" hidden>筛选<span class="n"></span></button>
+      <div class="lib-scrim" data-fr-scrim hidden></div>
+      <aside class="lib-rail" id="fr-rail" data-fr-rail aria-label="筛选论文" hidden>
+        <div class="lib-rail-head"><p class="lib-rail-t">筛选</p><button type="button" class="lib-close" data-fr-close>关闭</button></div>
+        <form class="lib-search" role="search"><label for="fr-q">搜索</label><input id="fr-q" type="search" name="q" autocomplete="off" spellcheck="false" placeholder="书名、作者或观点"></form>
+        <div class="lib-facet lib-chips" role="group" aria-labelledby="fr-f-when"><p class="lib-facet-t" id="fr-f-when">发表时间</p><ul><li><button type="button" data-f="when:3" aria-pressed="false"><span class="l">最近 3 天</span><span class="n"></span></button></li><li><button type="button" data-f="when:7" aria-pressed="false"><span class="l">最近 7 天</span><span class="n"></span></button></li></ul></div>
+        <div class="lib-facet" role="group" aria-labelledby="fr-f-topic"><p class="lib-facet-t" id="fr-f-topic">主题</p><ul data-fr-topics></ul></div>
+        <div class="lib-facet lib-chips" role="group" aria-labelledby="fr-f-kind"><p class="lib-facet-t" id="fr-f-kind">评审</p><ul><li><button type="button" data-f="kind:reviewed" aria-pressed="false"><span class="l">已同行评审</span><span class="n"></span></button></li><li><button type="button" data-f="kind:preprint" aria-pressed="false"><span class="l">预印本</span><span class="n"></span></button></li></ul></div>
+        <button type="button" class="lib-clear" data-fr-clear hidden>全部清除</button>
+        <button type="button" class="lib-show" data-fr-show>显示</button>
+      </aside>
+      <div class="lib-results fr-results">
+        <div class="lib-order" data-fr-order role="group" aria-labelledby="fr-order-t" hidden><span class="lib-order-t" id="fr-order-t">排序</span><button type="button" data-sort="new" aria-pressed="false">最新</button><button type="button" data-sort="old" aria-pressed="false">最早</button><button type="button" data-sort="title" aria-pressed="false">A–Z</button></div>
+        <div class="lib-status"><p class="lib-count fr-status"><span data-fr-status aria-live="polite"></span><span class="fr-asked" data-fr-asked></span></p><ul class="lib-active" data-fr-active></ul></div>
+        <ol class="log-list fr-list" data-fr-list></ol>
+        <p class="fr-more" data-fr-more hidden><button type="button" class="chip"></button></p>
+        <noscript><p class="fr-plain">这份列表由脚本拼装而成。不运行脚本时，本站构建时所用的列表以数据形式提供：<a href="data/frontier.json">data/frontier.json</a>。</p></noscript>
+      </div>
+    </div>
   </div>
 </section>
 

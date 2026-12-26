@@ -31,6 +31,8 @@ const DAY = 86_400_000;
 export const FRONTIER_DAYS = 30;
 /** The most papers the page is given. */
 export const MAX_PAPERS = 160;
+/** The most of an abstract that is kept: nearly every abstract is whole within it. */
+export const ABSTRACT_CHARS = 3_000;
 /** Asked of each source for each topic. */
 export const PER_TOPIC = 30;
 /** sciencekit's `relevance`: a phrase in the title, or in the abstract with context in the title. */
@@ -64,6 +66,8 @@ export interface FrontierPaper {
   topics: string[];
   /** The start of the paper's own abstract; empty where the source gives none. */
   excerpt: string;
+  /** The paper's own abstract, whole (cut at ABSTRACT_CHARS); absent where the source gives none. */
+  abstract?: string;
 }
 
 export interface Frontier {
@@ -102,6 +106,7 @@ export function toPaper(item: ScienceItem, topic: string, now: Date): FrontierPa
   // A paper is shown with where it appeared; one that names no place, or an unmoderated one, is left out.
   const where = arxiv ? "arXiv" : (item.venue?.replace(/\s+/g, " ").trim() ?? "");
   if (!where || UNMODERATED.test(where)) return null;
+  const abstract = (item.abstract ?? "").replace(/\s+/g, " ").trim().slice(0, ABSTRACT_CHARS);
   return {
     id: paperId(item),
     title: item.title.replace(/\s+/g, " ").trim(),
@@ -113,6 +118,7 @@ export function toPaper(item: ScienceItem, topic: string, now: Date): FrontierPa
     preprint: arxiv || item.kind === "preprint",
     topics: [topic],
     excerpt: item.abstract ? snippet(item.abstract, 280) : "",
+    ...(abstract ? { abstract } : {}),
   };
 }
 

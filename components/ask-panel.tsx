@@ -46,6 +46,25 @@ const DEFAULT_STARTERS = [
   "What does Virgil do on my computer?",
 ] as const;
 
+/** A paper on the Frontier page the visitor asks about (site/js/frontier.js hands it over). */
+interface AskPaper {
+  id: string;
+  title: string;
+}
+const PAPER_STARTERS = [
+  "What is this paper about, in plain words?",
+  "What did the authors find, and how sure can we be?",
+  "What is new here, compared with what came before?",
+  "What are its limits and open questions?",
+] as const;
+function cleanPaper(value: unknown): AskPaper | null {
+  const paper = value as { id?: unknown; title?: unknown } | null;
+  if (!paper || typeof paper.id !== "string" || typeof paper.title !== "string") return null;
+  const id = paper.id.trim().slice(0, 300);
+  const title = paper.title.replace(/\s+/g, " ").trim().slice(0, 300);
+  return id && title ? { id, title } : null;
+}
+
 const ROUTE_CONTEXT: Record<string, { label: string; starters: readonly string[] }> = {
   "technology.html": {
     label: "Technology",
@@ -229,6 +248,8 @@ export function AskPanel({
     return new URLSearchParams(window.location.search).get("route");
   });
   const [messages, setMessages] = useState<ChatMessageData[]>([]);
+  const [paper, setPaper] = useState<AskPaper | null>(null);
+  const paperRef = useRef<AskPaper | null>(null);
   const [live, setLive] = useState<LiveTurn | null>(null);
   const [stopped, setStopped] = useState(false);
   const [modelSheetOpen, setModelSheetOpen] = useState(false);
@@ -263,7 +284,8 @@ export function AskPanel({
     const control = new AbortController();
     running.current = control;
     setStopped(false);
-    setLive({ status: "Reading the pages" });
+    const about = paperRef.current;
+    setLive({ status: about ? "Reading the paper" : "Reading the pages" });
 
     const prefs = modelPrefsRef.current;
     const attachments = lastAttachments.current;
@@ -279,6 +301,7 @@ export function AskPanel({
           question: last.content,
           history,
           ...(hostRoute ? { route: hostRoute } : {}),
+          ...(about ? { paper: about.id } : {}),
           ...(attachments.length > 0 ? { attachments } : {}),
           ...(prefs.byok ? { byok: prefs.byok } : prefs.freePick ? { model: prefs.freePick } : {}),
         }),
@@ -370,6 +393,25 @@ export function AskPanel({
 
   const stop = useCallback(() => running.current?.abort(), []);
 
+  /**
+   * Talk about this paper, or (null) about Tlonix again. Either way it is a
+   * new conversation: an answer about one thing is no history for the other.
+   */
+  const about = useCallback(
+    (next: AskPaper | null) => {
+      if ((paperRef.current?.id ?? null) === (next?.id ?? null)) return;
+      running.current?.abort();
+      running.current = null;
+      lastAttachments.current = [];
+      paperRef.current = next;
+      setPaper(next);
+      setLive(null);
+      setStopped(false);
+      commit([]);
+    },
+    [commit],
+  );
+
   const toHost = useCallback(
     (message: { type: "ready" | "close" } | { type: "navigate"; href: string }) => {
       window.parent.postMessage({ source: PANEL_SOURCE, ...message }, window.location.origin);
@@ -391,6 +433,7 @@ export function AskPanel({
         name?: unknown;
         question?: unknown;
         route?: unknown;
+        paper?: unknown;
       } | null;
       if (!data || data.source !== HOST_SOURCE) return;
       if (data.type === "theme") {
@@ -404,7 +447,14 @@ export function AskPanel({
         }
         const called = cleanName(data.name);
         setName(called || SITE.guide);
-        if (typeof data.route === "string") setHostRoute(data.route);
+        if (typeof data.route === "string") {
+          setHostRoute(data.route);
+          // The visitor went on to another page: the paper stays behind on the Frontier.
+          if (pageKey(data.route) !== "frontier.html") about(null);
+        }
+      } else if (data.type === "paper") {
+        about(cleanPaper(data.paper));
+        composer.current?.focus();
       } else if (data.type === "ask" && typeof data.question === "string") {
         ask(data.question);
       } else if (data.type === "focus") {
@@ -417,7 +467,7 @@ export function AskPanel({
       toHost({ type: "ready" });
     }
     return () => window.removeEventListener("message", onMessage);
-  }, [ask, toHost]);
+  }, [about, ask, toHost]);
 
   useEffect(() => {
     if (!initialQuestion) return;
@@ -481,7 +531,9 @@ export function AskPanel({
   );
 
   const sending = live !== null;
-  const pageCtx = ROUTE_CONTEXT[pageKey(hostRoute)];
+  const pageCtx = paper
+    ? { label: "this paper", starters: PAPER_STARTERS }
+    : ROUTE_CONTEXT[pageKey(hostRoute)];
   const starters = pageCtx?.starters ?? DEFAULT_STARTERS;
   const lastAssistant =
     !sending && messages.length > 0 && messages[messages.length - 1]?.role === "assistant"
@@ -502,7 +554,9 @@ export function AskPanel({
             <span className="tx-ask-brand">
               <span className="tx-ask-dot" aria-hidden="true" />
               <span className="tx-ask-name">{name}</span>
-              {pageCtx ? <span className="tx-ask-ctx">{pageCtx.label}</span> : null}
+              {pageCtx ? (
+                <span className="tx-ask-ctx">{paper ? "Paper" : pageCtx.label}</span>
+              ) : null}
             </span>
             <span className="tx-ask-actions">
               <ModelChip
@@ -538,28 +592,47 @@ export function AskPanel({
           </div>
         }
         composer={
-          <Composer
-            onSend={(text, attachments) => ask(text, attachments)}
-            placeholder={pageCtx ? `Ask about ${pageCtx.label}…` : `Ask about ${SITE.name}…`}
-            ariaLabel={`Your question for ${name}`}
-            sending={sending}
-            onStop={stop}
-            handleRef={composer}
-            attach={{
-              maxFiles: MAX_ATTACHMENTS,
-              maxImageEdge: 1024,
-              maxImageBytes: MAX_IMAGE_BYTES,
-              maxTextChars: MAX_TEXT_ATTACHMENT_CHARS,
-            }}
-            attachmentOnlyText="Look at the attached file and help me with Tlonix."
-            stagedPosition="above"
-            voice={{ transcribeUrl: "/api/transcribe", maxRecordingMs: 60_000 }}
-          />
+          <>
+            {paper ? (
+              <p className="tx-ask-paper">
+                <span className="tx-ask-paper-k">About</span>
+                <span className="tx-ask-paper-t" title={paper.title}>
+                  {paper.title}
+                </span>
+                <button
+                  type="button"
+                  className="tx-ask-paper-x"
+                  aria-label={`Stop asking about this paper and ask about ${SITE.name}`}
+                  onClick={() => about(null)}
+                >
+                  <span aria-hidden="true">×</span>
+                </button>
+              </p>
+            ) : null}
+            <Composer
+              onSend={(text, attachments) => ask(text, attachments)}
+              placeholder={pageCtx ? `Ask about ${pageCtx.label}…` : `Ask about ${SITE.name}…`}
+              ariaLabel={`Your question for ${name}`}
+              sending={sending}
+              onStop={stop}
+              handleRef={composer}
+              attach={{
+                maxFiles: MAX_ATTACHMENTS,
+                maxImageEdge: 1024,
+                maxImageBytes: MAX_IMAGE_BYTES,
+                maxTextChars: MAX_TEXT_ATTACHMENT_CHARS,
+              }}
+              attachmentOnlyText="Look at the attached file and help me with Tlonix."
+              stagedPosition="above"
+              voice={{ transcribeUrl: "/api/transcribe", maxRecordingMs: 60_000 }}
+            />
+          </>
         }
         footnote={
           <>
-            {name} answers from this site&rsquo;s pages with citations. Questions and attachments
-            are not stored (
+            {paper
+              ? `${name} answers from the paper\u2019s own text, which goes to the model with your question. Nothing is stored (`
+              : `${name} answers from this site\u2019s pages with citations. Questions and attachments are not stored (`}
             <a href="/privacy.html#ask" target="_top">
               privacy
             </a>
@@ -582,9 +655,11 @@ export function AskPanel({
           empty={
             <ChatStarters
               title={
-                pageCtx
-                  ? `Reading ${pageCtx.label}. Ask ${name} anything about ${SITE.name}.`
-                  : `${name} explains ${SITE.name}, grounded in these pages.`
+                paper
+                  ? `Ask ${name} about \u201c${paper.title}\u201d instead of reading it.`
+                  : pageCtx
+                    ? `Reading ${pageCtx.label}. Ask ${name} anything about ${SITE.name}.`
+                    : `${name} explains ${SITE.name}, grounded in these pages.`
               }
               starters={starters}
               onPick={(prompt) => ask(prompt)}

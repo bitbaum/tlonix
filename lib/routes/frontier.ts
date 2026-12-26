@@ -1,4 +1,11 @@
-import { createFrontier, defaultSearch, frontierLive, type Frontier } from "@/lib/frontier";
+import {
+  createFrontier,
+  defaultSearch,
+  frontierLive,
+  type Frontier,
+  type FrontierPaper,
+} from "@/lib/frontier";
+import { createPaperReader, defaultGet, type PaperText } from "@/lib/frontier-paper";
 import { json } from "@/lib/http";
 import seed from "@/site/data/frontier.json";
 
@@ -17,18 +24,40 @@ export interface FrontierDeps {
 }
 
 let shared: ReturnType<typeof createFrontier> | null = null;
+let reader: ReturnType<typeof createPaperReader> | null = null;
 
-export function defaultFrontierDeps(
-  env: Record<string, string | undefined> = process.env,
-): FrontierDeps {
-  const live = frontierLive(env);
+function frontier(env: Record<string, string | undefined>) {
   shared ??= createFrontier({
     now: () => new Date(),
     search: defaultSearch(env),
     seed: () => seed as Frontier,
-    live,
+    live: frontierLive(env),
   });
-  return { current: shared.current, live };
+  return shared;
+}
+
+export function defaultFrontierDeps(
+  env: Record<string, string | undefined> = process.env,
+): FrontierDeps {
+  return { current: frontier(env).current, live: frontierLive(env) };
+}
+
+/**
+ * One paper of the list and its words, for the guide (POST /api/ask with
+ * `paper`): null when the list does not hold that id, so nobody can make this
+ * server read a page it did not choose itself.
+ */
+export function paperOnFrontier(
+  id: string,
+  env: Record<string, string | undefined> = process.env,
+): { paper: FrontierPaper; read: () => Promise<PaperText> } | null {
+  const paper = frontier(env)
+    .current()
+    .papers.find((p) => p.id === id);
+  if (!paper) return null;
+  reader ??= createPaperReader({ get: defaultGet(env), now: Date.now, waitMs: 6_000 });
+  const held = reader;
+  return { paper, read: () => held.read(paper) };
 }
 
 export function handleFrontier(deps: FrontierDeps): Response {

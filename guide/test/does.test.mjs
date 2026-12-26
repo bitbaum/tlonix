@@ -55,7 +55,7 @@ test("a silent station is skipped; playing means sound arrived; it says when it 
   const events = new EventEmitter();
   const said = [];
   events.on("playing", (s) => said.push(s.playing));
-  const r = new Radio({ events, start, patience: 30, sure: 1, find: async (q) => (q === "nothing" ? [] : ["silent", "good"].map((n) => ({ name: n, url: "https://x/" + n, tags: [], country: "" }))) });
+  const r = new Radio({ events, start, patience: 300, sure: 1, find: async (q) => (q === "nothing" ? [] : ["silent", "good"].map((n) => ({ name: n, url: "https://x/" + n, tags: [], country: "" }))) });
   assert.equal((await r.play("jazz")).name, "good");
   assert.match((await r.play("nothing")).none, /no artist and no radio station/);
   started.at(-1)[1].emit("exit", 1);

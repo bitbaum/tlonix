@@ -50,6 +50,7 @@
 <script src="js/place.js" defer></script>
 <script src="js/sky-data.js" defer></script>
 <script src="js/sky.js" defer></script>
+<script src="js/vendor/kits.js" defer></script>
 <script src="js/frontier.js" defer></script>
 </head>
 <body>
@@ -57,23 +58,39 @@
 
 <main id="main">
 
-<section class="band-top" aria-labelledby="page-title">
+<section class="band-top lib-top" aria-labelledby="page-title">
   <div class="sky" data-sky="band" data-mood="thin" aria-hidden="true"></div>
   <div class="wrap">
     <p class="eyebrow"><span>Frontier</span><span class="sep" aria-hidden="true"></span><span>Das Neueste zuerst</span></p>
     <h1 id="page-title">Die Frontier. <em>Forschung, sobald sie erscheint.</em></h1>
     <p class="lede">Neue Arbeiten zu dem, woraus Tlonix gebaut ist und wofür: Agenten, die Computer bedienen, und wie man sie sicher hält, Kryptografie nach dem Quantencomputer, Systeme, die sich neu bauen und beweisen lassen, Modelle, die zu Hause laufen. Die Liste erneuert sich mehrmals am Tag von selbst.</p>
-    <details class="how"><summary>Wie?</summary><div class="how-body"><p>Ein Programm fragt <a href="https://arxiv.org/" rel="noopener">arXiv</a> und <a href="https://openalex.org/" rel="noopener">OpenAlex</a> zu jedem Thema und behält, was in den letzten dreissig Tagen erschienen ist und das Thema im Titel nennt, oder in der Zusammenfassung, mit den Wörtern des Fachs im Titel. Titel, Autoren, Tag und Ort sind der Eintrag der Quelle. Die Zeilen unter einem Titel sind der Anfang der Zusammenfassung der Arbeit selbst.</p><p>Niemand bei Tlonix hat eine Arbeit gelesen, bevor sie hier erscheint, und kein Modell fasst sie zusammen. Ein Preprint ist nicht begutachtet, und das steht dabei. Was wir gelesen und ausgewählt haben, steht in der <a href="de/library.html">Bibliothek</a>.</p><p>Dein Browser fragt nur diese Seite nach der Liste. Die Themen sind <a href="https://github.com/bitbaum/tlonix/blob/main/scripts/lib/research-topics.mjs" rel="noopener">eine Datei</a>: Schlag dort ein weiteres vor.</p></div></details>
+    <p class="fr-hint">Du musst eine Arbeit nicht lesen, um zu erfahren, was darin steht: Frag Virgil danach.</p>
+    <details class="how"><summary>Wie?</summary><div class="how-body"><p>Ein Programm fragt <a href="https://arxiv.org/" rel="noopener">arXiv</a> und <a href="https://openalex.org/" rel="noopener">OpenAlex</a> zu jedem Thema und behält, was in den letzten dreissig Tagen erschienen ist und das Thema im Titel nennt, oder in der Zusammenfassung, mit den Wörtern des Fachs im Titel. Titel, Autoren, Tag und Ort sind der Eintrag der Quelle. Der Text unter einem Titel ist die Zusammenfassung der Arbeit selbst.</p><p>Niemand bei Tlonix hat eine Arbeit gelesen, bevor sie hier erscheint, und nichts auf der Liste hat ein Modell geschrieben. Ein Preprint ist nicht begutachtet, und das steht dabei. Was wir gelesen und ausgewählt haben, steht in der <a href="de/library.html">Bibliothek</a>.</p><p>Frag Virgil zu einer Arbeit, und der Guide antwortet aus den Worten der Arbeit selbst: aus ihrem Text, wo arXiv eine Web-Ausgabe hat, sonst aus ihrer Zusammenfassung. Deine Frage und diese Worte gehen an ein Sprachmodell bei einem fremden Anbieter und werden nicht gespeichert (<a href="de/privacy.html#ask">Datenschutz</a>). Eine Antwort ist eine Lesehilfe, keine Begutachtung.</p><p>Dein Browser fragt nur diese Seite nach der Liste. Die Themen sind <a href="https://github.com/bitbaum/tlonix/blob/main/scripts/lib/research-topics.mjs" rel="noopener">eine Datei</a>: Schlag dort ein weiteres vor.</p></div></details>
   </div>
 </section>
 
 <section id="papers" class="fr-sec" aria-label="Arbeiten">
   <div class="wrap">
-    <div class="lib-types fr-topics" data-fr-topics role="group" aria-label="Thema" hidden></div>
-    <p class="lib-count fr-status" data-fr-status aria-live="polite"></p>
-    <ol class="log-list fr-list" data-fr-list></ol>
-    <p class="fr-more" data-fr-more hidden><button type="button" class="chip"></button></p>
-    <noscript><p class="fr-plain">Die Liste wird von einem Skript zusammengestellt. Ohne Skripte liegt die Liste, mit der diese Seite gebaut wurde, hier als Daten: <a href="data/frontier.json">data/frontier.json</a>.</p></noscript>
+    <div class="lib-layout">
+      <button type="button" class="lib-open" data-fr-open data-own-pop aria-controls="fr-rail" aria-expanded="false" hidden>Filter<span class="n"></span></button>
+      <div class="lib-scrim" data-fr-scrim hidden></div>
+      <aside class="lib-rail" id="fr-rail" data-fr-rail aria-label="Arbeiten filtern" hidden>
+        <div class="lib-rail-head"><p class="lib-rail-t">Filter</p><button type="button" class="lib-close" data-fr-close>Schliessen</button></div>
+        <form class="lib-search" role="search"><label for="fr-q">Suchen</label><input id="fr-q" type="search" name="q" autocomplete="off" spellcheck="false" placeholder="Titel, Autor oder Idee"></form>
+        <div class="lib-facet lib-chips" role="group" aria-labelledby="fr-f-when"><p class="lib-facet-t" id="fr-f-when">Erschienen</p><ul><li><button type="button" data-f="when:3" aria-pressed="false"><span class="l">Letzte 3 Tage</span><span class="n"></span></button></li><li><button type="button" data-f="when:7" aria-pressed="false"><span class="l">Letzte 7 Tage</span><span class="n"></span></button></li></ul></div>
+        <div class="lib-facet" role="group" aria-labelledby="fr-f-topic"><p class="lib-facet-t" id="fr-f-topic">Themen</p><ul data-fr-topics></ul></div>
+        <div class="lib-facet lib-chips" role="group" aria-labelledby="fr-f-kind"><p class="lib-facet-t" id="fr-f-kind">Begutachtung</p><ul><li><button type="button" data-f="kind:reviewed" aria-pressed="false"><span class="l">Begutachtet</span><span class="n"></span></button></li><li><button type="button" data-f="kind:preprint" aria-pressed="false"><span class="l">Preprints</span><span class="n"></span></button></li></ul></div>
+        <button type="button" class="lib-clear" data-fr-clear hidden>Alle zurücksetzen</button>
+        <button type="button" class="lib-show" data-fr-show>Anzeigen</button>
+      </aside>
+      <div class="lib-results fr-results">
+        <div class="lib-order" data-fr-order role="group" aria-labelledby="fr-order-t" hidden><span class="lib-order-t" id="fr-order-t">Reihenfolge</span><button type="button" data-sort="new" aria-pressed="false">Neueste</button><button type="button" data-sort="old" aria-pressed="false">Älteste</button><button type="button" data-sort="title" aria-pressed="false">A–Z</button></div>
+        <div class="lib-status"><p class="lib-count fr-status"><span data-fr-status aria-live="polite"></span><span class="fr-asked" data-fr-asked></span></p><ul class="lib-active" data-fr-active></ul></div>
+        <ol class="log-list fr-list" data-fr-list></ol>
+        <p class="fr-more" data-fr-more hidden><button type="button" class="chip"></button></p>
+        <noscript><p class="fr-plain">Die Liste wird von einem Skript zusammengestellt. Ohne Skripte liegt die Liste, mit der diese Seite gebaut wurde, hier als Daten: <a href="data/frontier.json">data/frontier.json</a>.</p></noscript>
+      </div>
+    </div>
   </div>
 </section>
 
