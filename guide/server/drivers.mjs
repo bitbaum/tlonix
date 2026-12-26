@@ -526,6 +526,14 @@ async function setWallpapers(list) {
 /** The Worlds made on this computer; main.mjs says where they are. */
 export const ownWorlds = { list: async () => [] };
 
+const worldsIn = (text) => {
+  try {
+    return JSON.parse(text || "[]");
+  } catch {
+    return [];
+  }
+};
+
 const world = {
   async read(s) {
     const st = await wallpaperState();
@@ -547,21 +555,24 @@ const world = {
   },
   async restore(s, snap) {
     // What was made since stays in the list; the World that stood comes back as the draft it was.
-    const list = (t) => {
-      try {
-        return JSON.parse(t || "[]");
-      } catch {
-        return [];
-      }
-    };
     const now = await wallpaperState();
     await setWallpapers(
       snap.map(({ own, ...d }) => {
-        const stood = list(own).find((w) => w.id === d.world);
-        const here = list(now.find((n) => n.id === d.id)?.own);
+        const stood = worldsIn(own).find((w) => w.id === d.world);
+        const here = worldsIn(now.find((n) => n.id === d.id)?.own);
         return stood && here.some((w) => w.id === stood.id && w.folder !== stood.folder) ? { ...d, own: JSON.stringify(here.map((w) => (w.id === stood.id ? stood : w))) } : d;
       }),
     );
+  },
+  /** Which draft of a World made here stands, in a snapshot: its entry in the list. */
+  draft(snap) {
+    const d = snap.find((x) => /^my-/.test(x.world || ""));
+    return (d && worldsIn(d.own).find((w) => w.id === d.world)) || null;
+  },
+  /** That draft of it in the list again. */
+  async redraft(s, entry) {
+    const now = await wallpaperState();
+    await setWallpapers(now.map((d) => ({ id: d.id, plugin: d.plugin, own: JSON.stringify(worldsIn(d.own).map((w) => (w.id === entry.id ? entry : w))) })));
   },
 };
 
