@@ -14,7 +14,8 @@ import { dirname } from "node:path";
 
 const DAY = 86_400_000;
 const WEEK = 7;
-const KEPT = 60; // turns of the conversation with Loki
+const KEPT = 60; // turns of one conversation
+const BOT = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i; // a bot is named by its id
 
 const midnight = (now) => new Date(new Date(now).setHours(0, 0, 0, 0));
 const words = (v, most, what) => {
@@ -70,11 +71,11 @@ const appOf = (name) => {
 export const isOurs = (name) => Object.hasOwn(OUR_APPS, name);
 
 export class OurApps {
-  /** file: where the conversation with Loki is kept, on this computer only. */
+  /** file: where the conversations are kept, on this computer only. */
   constructor({ account, file, log = () => {}, now = Date.now }) {
     Object.assign(this, { account, file, log, now });
     this.backs = new Map();
-    this.talk = null;
+    this.kept = null;
     this.writing = Promise.resolve();
   }
 
@@ -133,41 +134,62 @@ export class OurApps {
     return { undone: true };
   }
 
-  // ── the conversation with Loki ────────────────────────────────────────────
-  async chat() {
-    if (!this.talk) {
-      const kept = await readFile(this.file, "utf8").then(JSON.parse).catch(() => null);
-      this.talk ??= kept?.id && Array.isArray(kept.turns) ? kept : { id: randomBytes(9).toString("hex"), turns: [] };
+  // ── the conversations: with Loki, the Cat, and each of the person's bots ───
+  async talks() {
+    if (!this.kept) {
+      const k = await readFile(this.file, "utf8").then(JSON.parse).catch(() => null);
+      // Until 2026-12-26 there was only the one with Loki, and it was the file.
+      this.kept ??= Array.isArray(k?.turns) ? { loki: k } : k && typeof k === "object" ? k : {};
     }
-    return this.talk;
+    return this.kept;
   }
-  async ask(text) {
+  async chat(who = "loki") {
+    if (who !== "loki" && who !== "cat" && !BOT.test(who)) throw Object.assign(new Error("there is nobody of that name to talk to"), { status: 404 });
+    const all = await this.talks();
+    if (!Array.isArray(all[who]?.turns)) all[who] = { id: randomBytes(9).toString("hex"), turns: [] };
+    return all[who];
+  }
+  async ask(text, who = "loki") {
     const message = words(text, 4000, "the question");
-    const talk = await this.chat();
-    const r = await this.call("loki", "ask_loki", { message, conversation_id: talk.id });
+    const talk = await this.chat(who);
+    // At OrangeCat it is the conversation the person has on the website too, so
+    // it is never named: the one they are in goes on.
+    const r = who === "loki"
+      ? await this.call("loki", "ask_loki", { message, conversation_id: talk.id })
+      : await this.call("orangecat", "orangecat_talk", { message, zone: Intl.DateTimeFormat().resolvedOptions().timeZone, ...(who === "cat" ? {} : { bot_id: who }) });
+    const said = who === "loki" ? r.text : String(r.structured?.text ?? "");
+    if (!said) throw new Error("the answer was empty");
     const at = this.now();
     // A new conversation may have begun meanwhile: then this one is over.
-    if (this.talk === talk) {
-      talk.turns.push({ role: "user", text: message, at }, { role: "assistant", text: r.text, at });
+    if (this.kept?.[who] === talk) {
+      talk.turns.push({ role: "user", text: message, at }, { role: "assistant", text: said, at });
       talk.turns = talk.turns.slice(-KEPT);
-      await this.keep(talk);
+      await this.keep();
     }
-    return { text: r.text };
+    const waiting = who === "loki" ? null : r.structured?.waiting;
+    return { text: said, ...(Array.isArray(waiting) && waiting.length ? { waiting } : {}) };
   }
-  keep(talk) {
+  keep() {
+    const kept = this.kept;
     this.writing = this.writing
       .then(async () => {
-        if (this.talk !== talk) return;
+        if (this.kept !== kept) return;
         await mkdir(dirname(this.file), { recursive: true });
-        await writeFile(`${this.file}.new`, JSON.stringify(talk), { mode: 0o600 });
+        await writeFile(`${this.file}.new`, JSON.stringify(kept), { mode: 0o600 });
         await rename(`${this.file}.new`, this.file);
       })
-      .catch((e) => this.log(`the conversation with Loki was not written down: ${e.message}`));
+      .catch((e) => this.log(`the conversation was not written down: ${e.message}`));
     return this.writing;
   }
-  /** Begun anew, or signed out: the next person here does not read it. */
+  /** One begun anew. */
+  async anew(who = "loki") {
+    await this.chat(who);
+    delete this.kept[who];
+    return this.keep();
+  }
+  /** Signed out: the next person here reads none of them. */
   forget() {
-    this.talk = null;
+    this.kept = null;
     this.backs.clear();
     this.writing = this.writing.then(() => rm(this.file, { force: true })).catch(() => {});
     return this.writing;

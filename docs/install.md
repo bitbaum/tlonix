@@ -423,6 +423,10 @@ the model (with your own Anthropic key a search costs a cent), or to Wikipedia
 and the GDELT news archive; your computer opens the pages itself, signed in
 nowhere.
 
+A question about the law in Switzerland, Liechtenstein or Luxembourg he looks
+up in [Solon](https://solon.orangecat.ch), without an account. The words he
+searches for go there.
+
 Pages that must be used, not only read, he opens in a browser on a desktop of
 his own. You see it in his window and can stop it; your mouse and your
 programs stay yours, and he is signed in nowhere there. Pictures of that

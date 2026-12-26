@@ -302,7 +302,8 @@ in
           "https://generativelanguage.googleapis.com" \
           "https://loki.orangecat.ch" \
           "https://openrouter.ai" \
-          "https://orangecat.ch" > guide-expected
+          "https://orangecat.ch" \
+          "https://solon.orangecat.ch" > guide-expected
         diff guide-expected guide-hosts
         grep -q "connect-src 'self'" $guide/server/http.mjs
         # The account is used only after a sign-in. What a model looks up goes

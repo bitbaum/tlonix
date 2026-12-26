@@ -367,6 +367,14 @@ one line after a yes, in a tab of his own and in the folder of the pane in
 front. `TLONIX_GUIDE_SCREEN=0` switches reading and running off with the
 screen. He changes the system without a terminal.
 
+## The law, looked up
+
+Asked about rights, duties or deadlines in Switzerland, Liechtenstein or
+Luxembourg, Virgil searches Solon (`guide/server/law.mjs`, over
+`https://solon.orangecat.ch/api/mcp`, no account) and reads the article before
+he answers. Only the search words and the places are sent. It counts as reading
+the web: in the same answer he sees nothing more of this computer.
+
 ## Loki and OrangeCat in windows of their own
 
 Both menu entries run `tlonix-guide web ID`. While Virgil runs, that opens a
@@ -892,6 +900,7 @@ connect to nothing but his service (its content security policy says
 | Virgil, with online speech chosen | `https://api.groq.com/openai/v1` or `https://api.openai.com/v1`, whichever you gave a key for | Once to check the key, then each time you use the microphone | The recording of what you said, and the language. The key is kept in your keyring (`secret-tool`, provider `speech-…`). | Use a model on the computer, or remove the key, in the same window |
 | Virgil, asked for music | `https://de1.api.radio-browser.info`, or `https://all.api.radio-browser.info` when that does not answer (a free directory of radio stations), then the station it finds | When you ask for music that is not in Klangy, or for another station | The kind of music you named; the station sees the address the request comes from, like any listener | Do not ask for it; "Stop" ends it |
 | Virgil, looking something up | the search of the model's company (Anthropic, Claude Code), else Wikipedia and `https://api.gdeltproject.org`; then the pages he reads | When you ask for something he has to look up, with a model online | The search words; a page sees the address the request comes from, and no sign-in | Do not ask for it; a model on this computer does not search |
+| Virgil, asked about the law | `https://solon.orangecat.ch` | When you ask about a right, a duty or a deadline in Switzerland, Liechtenstein or Luxembourg, with a model online | The words he searches for, whose law it is, and which article he reads; no account and no sign-in. He is told never to put names in the words. | Do not ask for it; a model on this computer does not look it up |
 | Virgil, signed in to your account | `https://orangecat.ch`, `https://loki.orangecat.ch` | Only after you signed him in: when you ask about your calendar, to-dos, bots or projects | What the question needs, or the entry you asked for | Sign out in Settings, "Virgil and models" |
 | The windows of Loki and OrangeCat | loki.orangecat.ch, orangecat.ch | While one is open and you are signed in: when it opens, every three minutes while you look at it, and what you do in it | What that window shows, asked with your sign-in; what you type or press there | Sign out |
 | Virgil's own browser | the public websites he uses for you, never this computer or your home network | When you ask for something a page must be used for, with a model online | What he types: search words, and whatever else you said yes to | Stop in his window; do not ask for it |
