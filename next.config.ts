@@ -89,10 +89,9 @@ const nextConfig: NextConfig = {
     return [
       { source: "/:path*", headers: SECURITY_HEADERS },
       // Tlonix's mark, and nothing else, may stand on another site: the shared
-      // sign-in shows it beside "Continue to Tlonix". Its page is always light, so it
-      // takes the mark in ink; favicon.svg follows the visitor's own light or dark.
+      // sign-in shows it beside "Continue to Tlonix".
       {
-        source: "/img/brand/:mark(favicon|mark-day).svg",
+        source: "/img/brand/favicon.svg",
         headers: [{ key: "Cross-Origin-Resource-Policy", value: "cross-origin" }],
       },
       // When two rules set one header the later rule wins.

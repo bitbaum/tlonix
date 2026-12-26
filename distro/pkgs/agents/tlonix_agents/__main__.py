@@ -7,7 +7,7 @@ import json
 import os
 import sys
 
-from . import account, ask, box, helpers, here, kept, look, mcp, ports, setups, virgil, webs
+from . import account, ask, box, helpers, here, kept, look, mcp, ports, safety, setups, virgil, webs
 
 
 def main(argv):
@@ -68,6 +68,10 @@ def main(argv):
     if command == "code-box-outside":
         print(" ".join(box.names()))
         return 0
+    if command == "safety":
+        return safety.main(as_json, words)
+    if command == "safety-start":  # (tlonix code, and Loki's agent)
+        return safety.start(*words)
     if command == "code-here":
         return here.main(*words)
     if command == "code-undo":
@@ -88,7 +92,6 @@ def agents(words, as_json, yes):
             for r in rows:
                 place = f"session {r['session']}" if r["session"] else "a terminal"
                 print(virgil.plain(f"  {r['agent']:<10} {helpers._short(r['folder'])}, since {helpers.when(r['since'])}, in {place}"))
-                print(f"             {'in a box: no folder of yours but what you lent it' if r['box'] else 'reaches everything you do (in a box: tlonix code --box)'}")
             if not rows:
                 print("No coding helper is at work.")
         return 0

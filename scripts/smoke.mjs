@@ -67,7 +67,7 @@ async function run() {
   expect("/ sends nosniff", home.headers.get("x-content-type-options") === "nosniff");
   expect("/ sends X-Frame-Options", home.headers.get("x-frame-options") === "DENY");
   // The shared sign-in (morulia.orangecat.ch) shows the mark; nothing else may be used elsewhere.
-  const mark = await get("/img/brand/mark-day.svg");
+  const mark = await get("/img/brand/favicon.svg");
   expect(
     "the mark may be shown by the sign-in service, and only the mark",
     mark.headers.get("cross-origin-resource-policy") === "cross-origin" &&
