@@ -297,7 +297,7 @@
         <tr><th scope="row">智能体删除数据或花钱</th><td data-k="Mitigation">不可逆类别每次都需要明确同意</td><td data-k="Status"><a class="st st-plan" href="zh/mission.html#rm-guide-safety">计划中</a></td></tr>
         <tr><th scope="row">密钥泄露给模型提供商</th><td data-k="Mitigation">密钥为服务解密，不为智能体解密；按次同意</td><td data-k="Status"><a class="st st-plan" href="zh/mission.html#rm-guide-safety">计划中</a></td></tr>
         <tr><th scope="row">被篡改的厂商软件包</th><td data-k="Mitigation">每次更新时人工核对软件源签名，然后在 flake 中锁定哈希；构建只强制检查哈希。把签名检查移入下载步骤尚在计划中。</td><td data-k="Status"><span class="st st-hand">现已可用，手动</span></td></tr>
-        <tr><th scope="row">被攻破的二进制缓存</th><td data-k="Mitigation">目前没有缓解措施。签名保护的是传输，而不是构建方：被攻破的缓存用真正的密钥签名。计划中：抽样重新构建并比较。设想：多个独立构建方（Trustix [7]）。</td><td data-k="Status"><span class="st st-plan" data-why="cache-rebuild">计划中</span></td></tr>
+        <tr><th scope="row">被攻破的二进制缓存</th><td data-k="Mitigation">目前没有缓解措施。签名保护的是传输，而不是构建方：被攻破的缓存用真正的密钥签名。计划中：抽样重新构建并比较。设想：多个独立构建方（Trustix [7]）。</td><td data-k="Status"><a class="st st-plan" href="zh/mission.html#rm-cache-rebuild">计划中</a></td></tr>
         <tr><th scope="row">笔记本被盗</th><td data-k="Mitigation">全盘加密（LUKS）；吊销密钥；在别处恢复</td><td data-k="Status"><span class="st st-today">加密：现已可用</span> <a class="st st-plan" href="zh/mission.html#rm-secrets-backup">其余：计划中</a></td></tr>
         <tr><th scope="row">遥测与跟踪</th><td data-k="Mitigation">我们自己的代码会主动发出两类请求：天气，以及每小时一次的更新检查。清单列出了我们目前发现的内容；它还不完整（时间同步、浏览器自身的后台流量和 Tailscale 的日志正在补充）。计划做一项基于抓包的测试。</td><td data-k="Status"><span class="st st-dev">开发中</span></td></tr>
         <tr><th scope="row">不诚实的 Orbis 构建方</th><td data-k="Mitigation">随机核查、按哈希比较、核验后付款</td><td data-k="Status"><a class="st st-idea" href="zh/mission.html#rm-orbis">设想</a></td></tr>

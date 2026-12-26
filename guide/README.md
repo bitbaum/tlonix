@@ -139,7 +139,11 @@ is the same as Meta+Alt+Space.
   At most 2,000 letters, in `~/.local/share/tlonix-guide/memory.json`; no
   passwords, no long numbers. Once a line was told to a model, links on web
   pages he reads are no longer opened in that conversation (`server/web.mjs`).
-- **A World from a sentence**: "make me a lighthouse on a frozen sea".
+- **A World from a few words or pictures**: "make me a lighthouse on a frozen
+  sea", "a World from these", with up to four pictures at a time. A place, or as
+  abstract as you like. The pictures are what the model looks at while it
+  writes; they are not pasted in, and stay with the World on this computer
+  (`from/`), for changing it another day.
   `server/model/world.md` tells the model how it is done; `server/maker.mjs`
   checks the shader against the Worlds' own rules (`distro/worlds/tools`),
   compiles it, and draws it at dusk, noon, night and in snow with the
@@ -147,7 +151,12 @@ is the same as Meta+Alt+Space.
   bubblewrap box without network, files or graphics card, for two minutes at most,
   and is timed beside our heaviest World: what costs more is refused. The
   person sees every draft, and the desktop changes only with the preview, which
-  Undo takes back. They are kept in `~/.local/share/tlonix-guide/worlds`.
+  Undo takes back. After the first draft the model sends only what changes, and
+  every draft is kept ("the second one was better"), in
+  `~/.local/share/tlonix-guide/worlds`. A World of one evening stands in that
+  hour for good: its sun, moon and stars, and the weather there was, asked of
+  Open-Meteo by day and place (0.1 degree) unless the person told it or the
+  weather from the internet is switched off.
 - **OrangeCat and Loki**: one sign-in in the person's browser
   (`server/account.mjs`: OAuth with PKCE, the answer comes to 127.0.0.1, the
   refresh token stays in the keyring). What can be done there the products say

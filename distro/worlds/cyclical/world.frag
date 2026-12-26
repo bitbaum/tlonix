@@ -1,4 +1,4 @@
-// The cyclical night (after the title of Borges' poem "La noche ciclica"): Christmas night, come round
+// The cyclical night (after the title of Borges' poem "La noche ciclica"): a night that comes round
 // again. A painting that moves: a masked, solemn figure in bronze goggles whose lenses hold stars; over
 // its pointed headdress a pale gold disc, and before the disc a wrought-iron sun of spirals that turns
 // once in ten minutes; a teal sphere drawn with the flower of life, a small ornament of red and blue

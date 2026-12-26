@@ -78,7 +78,7 @@
       <li><a href="ja/manual.html#troubleshooting">トラブルシューティング</a></li>
       <li><a href="ja/manual.html#ledger">ネットワーク台帳</a></li>
       <li><a href="ja/manual.html#sky">生きた空の内側</a></li>
-      <li><a href="ja/manual.html#worlds">絵がワールドになるまで</a></li>
+      <li><a href="ja/manual.html#worlds">ワールドができるまで</a></li>
       <li><a href="ja/manual.html#compute">より強力なマシンを借りる</a></li>
       <li><a href="ja/manual.html#reincarnation">シークレットと再生</a></li>
       <li><a href="ja/manual.html#scenarios">いつ何が起きるか</a></li>
@@ -102,7 +102,7 @@
   <p>ログアウトして、もう一度ログインします。</p>
   <h3>空だけを、Nixを備えた任意のPlasma 6デスクトップで</h3>
 <pre><span class="p">$ </span>nix run github:bitbaum/tlonix#install-sky</pre>
-  <p>それ自体が行うネットワーク通信は二種類で、どちらも設定一つで止められます。毎時の更新と、<code>api.open-meteo.com</code>からの天気です。場所は0.1°単位に丸めます（空は表示中に、時計は開いたときに取得します）。アクセラレーション対応のグラフィックスカードがない場合、空は静止させ、2分ごとに描き直します。私たちのテストでは、その負荷はプロセッサコア1個の1%未満でした。グラフィックスカードでの負荷はまだ計測していません。</p>
+  <p>それ自体が行うネットワーク通信は二種類で、どちらも設定一つで止められます。毎時の更新と、<code>api.open-meteo.com</code>からの天気です。場所は0.1°単位に丸めます（空は表示中に、時計は開いたときに取得します）。アクセラレーション対応のグラフィックスカードがない場合、空は静止させ、2分ごとに描き直します。2026年12月19日の私たちのテスト（<code>desktop</code>テスト：仮想プロセッサ4個、60秒、2回実行）では、その負荷はプロセッサコア1個の1%未満でした。グラフィックスカードでの負荷はまだ計測していません <a class="st st-plan" href="ja/mission.html#rm-measured">計画中</a>。</p>
   <p>すべての主張の確かめ方と元に戻す方法：<a href="https://github.com/bitbaum/tlonix/blob/main/docs/install.md">docs/install.md</a>。</p>
   <h3>何かを変えたら、再ビルド</h3>
 <pre><span class="c"># /etc/nixos/configuration.nix</span>
@@ -284,7 +284,7 @@ home.packages = with pkgs; [
         <tr><th scope="row"><span data-brand></span> Sky</th><td><code>api.open-meteo.com</code></td><td>小数第1位に丸めた緯度と経度（約11km）と、要求する4つの値：気温、天気コード、雲量、風</td><td>デスクトップが生きた空を表示している間、15分ごと</td></tr>
         <tr><th scope="row">バーの時計</th><td><code>api.open-meteo.com</code>と、自分で追加したニュースフィード（最初はなし）</td><td>小数第1位に丸めた緯度と経度と、要求する値。フィードへはリクエストだけ</td><td>開いたとき。天気は多くても15分ごと、フィードは多くても30分ごと</td></tr>
         <tr><th scope="row">時刻同期（systemd-timesyncd）</th><td><code>*.nixos.pool.ntp.org</code></td><td>時刻の問い合わせ</td><td>定期的に。NixOSの既定</td></tr>
-        <tr><th scope="row">ファームウェア更新（fwupd）とgeoclue2</th><td>Tlonix 0.1では既定でオフ</td><td>flakeで明示的に有効にしないかぎり、何も送りません</td><td>既定で無効</td></tr>
+        <tr><th scope="row">ファームウェア更新（fwupd）とgeoclue2</th><td>Tlonixモジュール（バージョン0.1）では既定でオフ</td><td>flakeで明示的に有効にしないかぎり、何も送りません</td><td>既定で無効</td></tr>
         <tr><th scope="row">更新</th><td><code>github.com</code>, <code>cache.nixos.org</code>, <code>registry.npmjs.org</code></td><td>NixOSとTlonixの最新版の問い合わせ。その後、変わったパッケージを<code>cache.nixos.org</code>から取得</td><td>オフにしないかぎり毎時。従量制の接続やバッテリー駆動では行いません</td></tr>
         <tr><th scope="row">システム自体のコード</th><td>上記の天気サービス、更新、フィードのみで、ほかにはありません</td><td>テレメトリはなく、アカウントも不要です</td><td>最初の行を参照</td></tr>
       </tbody>
@@ -302,6 +302,7 @@ home.packages = with pkgs; [
         <tr><th scope="row">Nix</th><td>NixOSのバイナリキャッシュと、flakeの入力のためのGitHub</td><td>新しいパッケージを含めて再ビルドするとき、またはlockファイルを更新するとき</td></tr>
         <tr><th scope="row">AIアプリ</th><td>各アプリの提供元</td><td>使うとき。どのシステムでも同じく、入力した内容が送られます</td></tr>
         <tr><th scope="row">Virgil（モデル用）</th><td>このコンピュータ用のモデルはOllamaのライブラリ、OpenRouterの公開価格表、鍵を渡した会社</td><td>Getを押したとき、比較を開いたとき、鍵を確認するときとVirgilがそれを使って考えるとき</td></tr>
+        <tr><th scope="row">Virgil（過ぎた晩のワールド用）</th><td>Open-Meteo：日付と、小数第1位に丸めた町の位置</td><td>そのようなワールドを頼み、天気がどうだったかを伝えなかったとき</td></tr>
         <tr><th scope="row">Virgil（音楽用）</th><td>無料のラジオ局ディレクトリRadio Browserと、そこで見つけた局</td><td>Klangyにない音楽をVirgilに頼んだとき</td></tr>
         <tr><th scope="row">コンピュータを連携した場合の、このウェブサイトのアカウント</th><td><code>tlonix.com</code></td><td>ログイン中は1時間に1回：Tlonixのバージョン、更新の状況、いつから稼働しているか。そこに保管する場合は、暗号化したセットアップ</td></tr>
         <tr><th scope="row">コンピュータ側で許可した場合の、このウェブサイトの自分のページ</th><td><code>tlonix.com</code></td><td>電源が入っていることと、いくつかの項目のうち何を許可したか。そして自分のページから頼んだことの結果</td><td><code>tlonix account steer on</code>を実行した後にのみ、ログイン中は30秒ごと</td></tr>
@@ -348,15 +349,15 @@ world, fgAspect, motes                 <span class="c">// the World over it</spa
 </section>
 
 <section id="worlds" data-index="ワールド" aria-labelledby="worlds-title">
-  <h2 id="worlds-title"><span class="n">10 · <span class="st st-today">現在動作</span></span>絵がワールドになるまで</h2>
-  <p class="lead">ワールドは、空を取り除いた絵です。そこから本物の空が見えます。</p>
+  <h2 id="worlds-title"><span class="n">10 · <span class="st st-today">現在動作</span></span>ワールドができるまで</h2>
+  <p class="lead">ワールドは小さなプログラムです。画像は入っていません。本物の空の下で、毎フレームを新たに描きます。</p>
   <ol>
-    <li>共通のスタイル指定を使い、柔らかな日の光と真っ白な空で<strong>描きます</strong>（<a href="ja/worlds.html#making">ワールドを作る</a>を参照）。</li>
-    <li>空を<strong>抜きます</strong>。<code>make-world.py</code>は上端につながるほぼ白の領域を塗りつぶすので、大地の中の白いもの（月、窓）は残ります。縁をぼかし、夜空で淡い光輪が出ないように白いフリンジを取り除き、生成ツールが署名を入れる下端の細い帯を切り落とします。<pre><span class="p">$ </span>make-world.py painting.jpg world.png --crop-bottom 0.05 --mode white</pre></li>
-    <li><strong>光を当て直します</strong>。シェーダーは実際の太陽に合わせてワールドの昼、夕暮れ、夜の光をクロスフェードし、その上に雨、雪、霧を重ねます。</li>
-    <li><strong>選びます</strong>。ワールドの設定を<code>auto</code>にすると、<code>today.js</code>は同梱の12のワールドを毎日順に切り替えます。壁紙の設定で一つを選ぶことも、Virgilにテレポートを頼むこともできます。</li>
+    <li><strong>書く</strong>：シェーダーのコードのファイルが1つと、名前、地平線、時計のために空けておく場所を書いたファイルが1つです。規則は<code>guide/server/model/world.md</code>、ライブラリは<code>distro/worlds/lib</code>にあります。</li>
+    <li><strong>確かめる</strong>：終わりのないループなど、グラフィックスカードを止めかねないものをプログラムが却下します。<pre><span class="p">$ </span>node distro/worlds/tools/build.mjs --check</pre></li>
+    <li><strong>光</strong>：ワールドは太陽と月の位置、外の雨や雪や霧を知らされ、それに応えます。</li>
+    <li><strong>選ぶ</strong>：Worldの設定が<code>auto</code>なら、毎日別のものになります。壁紙の設定で選ぶことも、Virgilに頼むこともできます。</li>
+    <li><strong>自分のワールド</strong>：Virgilがあなたの言葉や画像から書きます。まずネットワークのない閉じた箱の中で描かれ、私たちの最も重いワールドと並べて時間を測ります。画像はあなたが選んだモデルに送られ、ワールドとともにあなたのコンピューターに保存されます。</li>
   </ol>
-  <p>ワールドを大量にどこから得るかは未定です。ホスト型の生成サービスを手作業で使う、ローカルモデル（stable-diffusion.cpp経由のFLUX.2-klein-4B。ノートPCのCPUでは遅い）、あるいは任意のホスト型モデルが候補です。同梱するワールドには、それぞれプロンプト、モデル、ライセンスを画像の横に添えます。</p>
 </section>
 
 <section id="compute" data-index="計算" aria-labelledby="compute-title">
@@ -401,7 +402,7 @@ nix.extraOptions = "builders-use-substitutes = true";</pre>
     <dt>技術に詳しくない</dt><dd>Meta+Spaceを押して、平易な言葉でVirgilに頼みます。目の前で設定が変わり、Undoで戻せます。システムの変更も一つ前に戻せます（ファイルとアプリのデータは対象外）。<span class="st st-today">現在動作</span></dd>
     <dt>ソフトウェアを作っている</dt><dd>Virgilに一度同意すればClaude Code、Codex、OpenCodeが使え、プロジェクトで<code>tlonix code</code>を実行します。<code>nix develop</code>は各プロジェクトに正確なツールチェーンを与え、マシンは差分を取り、レビューし、共有できるリポジトリになります。<span class="st st-today">現在動作</span></dd>
     <dt>ロボットを作っている</dt><dd><a href="https://github.com/lopsided98/nix-ros-overlay">nix-ros-overlay</a>でROS 2を使い、ノートPCと同じようにバージョンを固定して再現します。ROS 2の第一の対象はUbuntuです（<a href="https://www.ros.org/reps/rep-2000.html">REP 2000</a>）。<a class="st st-plan" href="ja/mission.html#rm-profiles">プロファイル：計画中</a></dd>
-    <dt>Bitcoinを持っている</dt><dd>鍵は自分が管理するマシンから出ず、外部へ勝手に通信するものはありません。<a href="https://bitcoincore.org/">Bitcoin Core</a>は現在でもflakeで宣言できます。すぐ使えるノードとウォレットのプロファイルは<span class="st st-idea" data-why="bitcoin-profile">構想段階</span>です。</dd>
+    <dt>Bitcoinを持っている</dt><dd>鍵は自分が管理するマシンから出ず、外部へ勝手に通信するものはありません。<a href="https://bitcoincore.org/">Bitcoin Core</a>は現在でもflakeで宣言できます。すぐ使えるノードとウォレットのプロファイルは<a class="st st-plan" href="ja/mission.html#rm-profiles">計画中</a>です。</dd>
   </dl>
 </section>
 
@@ -453,9 +454,9 @@ nix.extraOptions = "builders-use-substitutes = true";</pre>
         <details><summary>AIに自分のコンピュータを操作する本物の力を与えて安全ですか？</summary>
           <div><p>Nixを土台にする理由はそこにあります。まだ安全とは言えず、そう明言しています。設計はこうです。案内役はテキストファイルの編集によってのみシステムを変え、変更をビルドし、説明し、あなたの同意を待ちます。Virgilは、システム自体のダイアログが尋ねる所有者のパスワードを経てからのみ切り替えます。ターミナルのエージェントは<code>sudo</code>の後に切り替えます。案内役を専用のユーザーIDで動かし、そのダイアログに案内役側の何も答えられないようにすることは計画中です。また基準のノートPCのアカウントにはrootに至る経路がほかに二つあり、先に塞ぐ必要があります。システムの変更は、以前の世代が残っている間は元に戻せます。ファイル、メッセージ、支払いは戻せないため、毎回明示的な同意が必要です。</p></div></details>
         <details><summary>無料ですか？今後も無料ですか？</summary>
-          <div><p>システムはオープンソースで、MITライセンスです。支払わなくても完全に使えます。提案中の有料の層は、運営に費用がかかるサービス（推論、暗号化ストレージ、計算、サポート）です。五つのルールで誠実さを保ちます。まず、それらを売るためにシステムの何かを制限することはしません。価格は未定です。</p></div></details>
+          <div><p>システムはオープンソースで、MITライセンスです。支払わなくても完全に使えます。計画中の有料の層は、運営に費用がかかるサービス（推論、暗号化ストレージ、計算、サポート）です。五つのルールで誠実さを保ちます。まず、それらを売るためにシステムの何かを制限することはしません。価格は未定です。</p></div></details>
         <details><summary>自由なシステムに、なぜプロプライエタリなアプリがあるのですか？</summary>
-          <div><p>多くの人が使っているからです。Claude、ChatGPT、Cursorなどです。それぞれに表示があり、それぞれ提供元の製品で、使うかはあなた次第で、一行で削除できます。それらを含まない完全に自由なプロファイルを選択肢として出すかは未定です。</p></div></details>
+          <div><p>勝手にインストールされるものはありません。NVIDIAのグラフィックスドライバーやClaude Codeのようなクローズドなプログラムは、自分で選んだときだけ入り、どれも記述の中で名前を挙げて許可する必要があります（<code>nixpkgs.config.allowUnfreePackages</code>）。名前を消せば、そのプログラムもなくなります。既定では、そうしたものを一つも含まないシステムになります。</p></div></details>
         <details><summary>ディストリビューションのライセンスは何ですか？</summary>
           <div><p>MITです。nixpkgsと同じです。本文はリポジトリのファイル<code>LICENSE</code>です。</p></div></details>
         <details><summary>なぜ「再生」なのですか？</summary>

@@ -112,7 +112,7 @@
         <li><b>语音</b><span>可选功能。按住 Meta+Alt+Space 说话，说完松开；或轻按一下进入对话：他回答完接着听，直到你说“就这些”。由什么来听由你选，并先看到它的大小：本机上的模型（下载约 150 MB 起），或用你自己的密钥连接某家在线公司。</span></li>
         <li><b>查资料</b><span>接入在线模型后：他搜索网络、阅读页面，并说明出处。让他写报告，他会写一页附带来源的内容，放进你的“文档”文件夹。</span></li>
         <li><b>他自己的桌面</b><span>遇到必须实际操作的网页：他打开自己的浏览器，查日期、设筛选条件、填表单。你可以看着他、随时叫停，你的鼠标仍归你用。超出搜索词的内容，他在键入前会先给你看。需要 Firefox 和在线模型。</span></li>
-        <li><b>一个新世界</b><span>描述一个地方：“冰封海面上的灯塔”。他把它写出来，画出黄昏、正午、夜晚和雪中的样子，并当着你的面改进。这需要几分钟。之后它就出现在你桌面的真实天空之下，“撤销”可换回之前那个。需要能力较强的在线模型。</span></li>
+        <li><b>一个新世界</b><span>用几句话（“冰封海面上的灯塔”）或几张图片，图片由你选的模型来看。可以是一个地方，也可以是没有人能站进去的东西。他先说要做什么，再画出来，并当着你的面改进；每份草稿都会保留，“撤销”可换回之前的世界。也可以是某个夜晚的世界：它停在那个时刻，带着当时的星星和天气。需要能力较强的在线模型。</span></li>
         <li><b>你的账户</b><span>永远不是必需的。登录 OrangeCat 后，他知道你的日历和待办事项，并能把工作交给你的机器人和 Loki 里的项目。任何会触及他人的事，都要等你同意。</span></li>
         <li><b>把这台电脑接入 Loki</b><span>说“把这台电脑连到我的 Loki”。他显示一个代码，你在 Loki 里输入，Loki 就能向这台电脑派活。随时可以问他是否已连接。设置里有按钮可以断开。</span></li>
         <li><b>作为应用的 Loki 和 OrangeCat</b><span>各自在独立窗口中打开：你的项目、代理和网站，或你的一天、待办和机器人。两者和 Virgil 共用一次登录。其余功能在它们的网站上，一按即达。</span></li>
@@ -259,7 +259,7 @@
         <div class="top-row"><span class="label">语言，本地</span><span class="st st-today">现已可用</span></div>
         <h3>你自己电脑上的模型。</h3>
         <p>系统不自带任何模型。在 Virgil 窗口里打开“模型”，查看某个模型要下载多少、占多少内存，然后按“获取”。无需密码，按“移除”即可收回空间。要给这台电脑上的所有人用，只需一行：<code>tlonix.ai.local.enable = true;</code></p>
-        <details class="how"><summary>怎么做到的？</summary><div class="how-body"><p>提供两个模型，在一台 2021 年的四核笔记本上用十六个需要模型的愿望做过实测。较大的那个适用于 16 GB 内存的电脑，答对 11 个，每个约 7 秒。小的那个适用于 8 GB，答对 4 个，每个约 4 秒。启动后的第一个回答最长要半分钟。Virgil 会告诉你哪个适合你的电脑。</p></div></details>
+        <details class="how"><summary>怎么做到的？</summary><div class="how-body"><p>提供两个模型，于 2026 年 12 月 23 日在一台 2021 年的四核笔记本上用十六个需要模型的愿望做过实测。较大的那个适用于 16 GB 内存的电脑，答对 11 个，每个约 7 秒。小的那个适用于 8 GB，答对 4 个，每个约 4 秒。启动后的第一个回答最长要半分钟。Virgil 会告诉你哪个适合你的电脑。</p></div></details>
         <div class="facts"><span>Ollama</span><span>默认关闭</span><span>可离线使用</span></div>
         <div class="links"><a href="https://ollama.com/">Ollama</a><a href="https://github.com/ggml-org/llama.cpp">llama.cpp</a></div>
       </article>
@@ -300,7 +300,7 @@
       <li><span>应用和时区：先构建，在系统自己的对话框里输入密码后切换</span><span class="st st-today">现已可用</span></li>
       <li><span>对他说话，在本机转成文字</span><span class="st st-today">现已可用</span></li>
       <li><span>本机模型、你自己的密钥、你自己的 Claude Code</span><span class="st st-today">现已可用</span></li>
-      <li><span>任何其他改动：编辑 flake、测试构建、切换、验证</span><span class="st st-hand">现已可用，手动完成</span></li>
+      <li><span>任何其他改动（使用你选择的模型）：对描述中最多四个文件做精确修改，绝不碰其中的机密；先构建，输入密码后再切换</span><a class="st st-today" href="zh/mission.html#rm-loop-any">现已可用</a></li>
       <li><span>地区、电源和显示器的设置；用其他语言对话</span><span class="st st-today">现已可用</span></li>
       <li><span>他自己的声音；会教、会提议、会引路</span><a class="st st-plan" href="zh/mission.html#rm-proactive">计划中</a></li>
       <li><span>预先批准小改动的策略；切换失败后自动退回</span><a class="st st-plan" href="zh/mission.html#rm-guide-safety">计划中</a></li>

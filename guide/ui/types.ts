@@ -35,7 +35,7 @@ export type Ask = { id: string; product: string; title: string; lines: string[];
 /** A program on trial, without being installed (server/trying.mjs). */
 export type Trial = { id: string; name: string; attr: string; status: "looking" | "loading" | "asks" | "open" | "over" | "failed"; about: string; size: string; notes: string[]; line: string; gone?: boolean };
 /** A World he is writing: its picture at dusk, noon, night and in snow. */
-export type Draft = { id: string; name: string; png: string } | null;
+export type Draft = { id: string; name: string; png: string; version?: number; day?: boolean } | null;
 /** His own desktop, as he sees it now (server/desk.mjs). */
 export type DeskView = { on: boolean; png?: string; at?: number };
 /** This computer on the person's Loki account. `said` is the state in words, the same as in the chat. */

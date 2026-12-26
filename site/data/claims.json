@@ -1,5 +1,5 @@
 {
-  "about": "The facts this site once got wrong, in one place. scripts/claims.test.ts (part of verify) fails when a page, package.json, LICENSE, distro/worlds, the list of languages or the image's version says otherwise. Change the fact here and on the page in the same commit.",
+  "about": "The facts this site once got wrong, in one place. scripts/claims.test.ts (part of verify) fails when a page, package.json, LICENSE, distro/worlds, the list of languages or the image's version says otherwise. Change the fact here and on the page in the same commit. A measured figure (how much processor, how many right, how many seconds) may stand on a page only when it is in `numbers`, with where it was measured and when; the date is the day it was written into the repository.",
   "licence": "MIT",
   "versions": {
     "module": "0.1",
@@ -7,6 +7,30 @@
   },
   "worlds": 12,
   "languages": 9,
+  "labels": {
+    "today": "works today",
+    "hand": "works today, by hand",
+    "dev": "in development, or preview",
+    "plan": "planned",
+    "idea": "idea"
+  },
+  "numbers": [
+    {
+      "say": "less than one percent of one processor core",
+      "where": "distro/README.md, 'Without any graphics card': the desktop test, 4 virtual processors, software drawing, 60 seconds, two runs",
+      "date": "2026-12-19"
+    },
+    {
+      "say": "got 11 right, in about 7 seconds each",
+      "where": "distro/README.md, the table under 'How Virgil thinks': Able (Gemma 4 E2B), 16 wishes, a four-core laptop from 2021",
+      "date": "2026-12-23"
+    },
+    {
+      "say": "got 4 right, in about 4 seconds",
+      "where": "distro/README.md, the same table: Small (Qwen 2.5 1.5B)",
+      "date": "2026-12-23"
+    }
+  ],
   "roadmap": {
     "rm-flake-sky-docs": {
       "state": "today",
@@ -53,8 +77,8 @@
       "text": "The safe change loop, for apps and the time zone"
     },
     "rm-loop-any": {
-      "state": "planned",
-      "text": "The safe change loop, for any change"
+      "state": "today",
+      "text": "The safe change loop, for any other change with a model you chose: up to four files, never secrets"
     },
     "rm-proactive": {
       "state": "planned",
@@ -79,6 +103,18 @@
     "rm-world-share": {
       "state": "planned",
       "text": "Sharing what you make"
+    },
+    "rm-local-full": {
+      "state": "planned",
+      "text": "Local open-weight models doing everything hosted ones do"
+    },
+    "rm-measured": {
+      "state": "planned",
+      "text": "Measured numbers: idle processor, memory, start-up time, published with method and date"
+    },
+    "rm-cache-rebuild": {
+      "state": "planned",
+      "text": "Rebuilding a sample of the binary cache to compare"
     },
     "rm-network-test": {
       "state": "planned",
@@ -116,6 +152,14 @@
       "state": "idea",
       "text": "Bitcoin, IPFS, zero-knowledge proofs"
     },
+    "rm-several-names": {
+      "state": "idea",
+      "text": "Several identities, never linked unless you ask"
+    },
+    "rm-hardware-further": {
+      "state": "idea",
+      "text": "A home node, a robot base, a piece of the stack below"
+    },
     "rm-self-config": {
       "state": "idea",
       "text": "A system that configures itself, reversibly"
@@ -140,13 +184,6 @@
   "exceptions": {
     "example": "The word is shown as an example of a label, inside a link.",
     "switch": "'Not open yet' goes away by itself when the server says the feature is on (data-until).",
-    "partner-products": "The state of another product (Loki, OrangeCat, Substrata), not of this roadmap.",
-    "hardware-ideas": "OPEN: ideas named only on the hardware page (a home node, a robot base, a piece of the stack below); the roadmap has no such item.",
-    "bitcoin-profile": "OPEN: the manual calls the node-and-wallet profile an idea; the roadmap plans 'Robotics, Bitcoin and builder profiles'.",
-    "keys-you-hold": "OPEN: 'Your identity and your money are keys that you hold' is marked planned; the roadmap has only the idea 'Bitcoin, IPFS, zero-knowledge proofs'.",
-    "several-names": "OPEN: several identities is an idea with no roadmap item.",
-    "local-as-full": "OPEN: 'local models work as fully as hosted ones' is marked planned and has no roadmap item.",
-    "services-state": "OPEN: paid services are 'planned' on the roadmap and the hardware page, and an 'idea' here.",
-    "cache-rebuild": "OPEN: rebuilding a sample of the binary cache to compare is marked planned and has no roadmap item."
+    "partner-products": "The state of another product (Loki, OrangeCat, Substrata), not of this roadmap."
   }
 }

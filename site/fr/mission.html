@@ -96,16 +96,16 @@
             <details class="how"><summary>Comment ?</summary><div class="how-body"><p>Les programmes sont construits à partir de recettes exactes, si bien que n'importe laquelle de vos machines peut construire pour une autre et le résultat est le même. Les tâches lourdes vont à la machine qui est libre.</p><p class="eg"><span class="label">Exemple</span> le portable demande à l'ordinateur de bureau resté à la maison de construire un gros programme, puis utilise le résultat comme s'il l'avait construit lui-même.</p><p class="how-ask"><a href="fr/glossary.html" class="ask-link" data-ask="How do my own machines share work?">Interroger <span data-guide-name>Virgil</span> à ce sujet</a></p></div></details></li>
           <li><p>Plus tard, une machine pourra emprunter de la puissance à celle de quelqu'un d'autre et la payer. <a class="st st-idea" href="fr/mission.html#rm-orbis">idée</a></p>
             <details class="how"><summary>Comment ?</summary><div class="how-body"><p>Une tâche et sa recette exacte sont envoyées à une machine qui propose de l'exécuter, et un petit paiement la règle. Vérifier que le travail a réellement été fait n'est pas encore résolu ; la page de l'Orbis dit ce qui reste ouvert.</p><p class="how-ask"><a href="fr/glossary.html" class="ask-link" data-ask="How would borrowing computing power from a stranger work, and what is unsolved?">Interroger <span data-guide-name>Virgil</span> à ce sujet</a></p></div></details></li>
-          <li><p>Votre identité et votre argent sont des clés que vous détenez. <span class="st st-plan" data-why="keys-you-hold">prévu</span></p>
+          <li><p>Votre identité et votre argent sont des clés que vous détenez. <a class="st st-idea" href="fr/mission.html#rm-bitcoin-ipfs-zk">idée</a></p>
             <details class="how"><summary>Comment ?</summary><div class="how-body"><p>Une clé est un nombre secret que seule votre machine connaît ; avec elle, votre machine signe et paie sans compte auprès du service de qui que ce soit.</p><p class="how-ask"><a href="fr/glossary.html" class="ask-link" data-ask="What does it mean that identity and money are keys I hold?">Interroger <span data-guide-name>Virgil</span> à ce sujet</a></p></div></details></li>
           <li><p>Le matériel est quelque chose que l'on peut réparer et transmettre. <a class="st st-plan" href="fr/mission.html#rm-evig">prévu</a></p>
             <details class="how"><summary>Comment ?</summary><div class="how-body"><p>Comme le système entier est une description, une machine remplacée ou transmise ne signe pas la fin de la configuration : la suivante construit le même système à partir d'elle. Vos fichiers reviennent d'une sauvegarde, qui est prévue.</p><p class="how-ask"><a href="fr/glossary.html" class="ask-link" data-ask="How does a written description make hardware easier to repair and pass on?">Interroger <span data-guide-name>Virgil</span> à ce sujet</a></p></div></details></li>
         </ul>
         <p class="more"><a href="fr/orbis.html">L'Orbis</a> · <a href="fr/hardware.html">Matériel</a></p></article>
       <article class="reveal"><span class="k">Comment nous restons honnêtes</span>
-        <p class="big">Chaque fonctionnalité porte l'une de quatre étiquettes : fonctionne aujourd'hui, en développement, prévu, idée.</p>
+        <p class="big">Chaque fonctionnalité porte l'une de cinq étiquettes : fonctionne aujourd'hui, fonctionne aujourd'hui à la main, en développement (ou aperçu), prévu, idée.</p>
         <p class="small">Là où une affirmation peut être vérifiée, nous imprimons la commande que nous avons exécutée. Chaque décision est consignée avec sa date, et une revue extérieure de nos affirmations reçoit sa réponse sur la page qu'elle corrige.</p>
-        <details class="how"><summary>Comment ?</summary><div class="how-body"><p>Les points de la feuille de route et les faits sur lesquels on se trompe facilement viennent d'une seule liste, <code>site/data/claims.json</code> ; un test échoue quand une page en dit plus que la liste ne le permet. Les vérifications sont les commandes imprimées à côté des affirmations dans le manuel.</p><p class="eg"><span class="label">Exemple</span> la section « Installer depuis le flake » du manuel est marquée fonctionne aujourd'hui, sur une machine, et dit que personne d'autre ne peut encore l'installer.</p><p class="how-ask"><a href="fr/glossary.html" class="ask-link" data-ask="How do the four labels work, and where are the decisions logged?">Interroger <span data-guide-name>Virgil</span> à ce sujet</a></p></div></details>
+        <details class="how"><summary>Comment ?</summary><div class="how-body"><p>Les points de la feuille de route et les faits sur lesquels on se trompe facilement viennent d'une seule liste, <code>site/data/claims.json</code> ; un test échoue quand une page en dit plus que la liste ne le permet. Les vérifications sont les commandes imprimées à côté des affirmations dans le manuel.</p><p class="eg"><span class="label">Exemple</span> la section « Installer depuis le flake » du manuel est marquée fonctionne aujourd'hui, sur une machine, et dit que personne d'autre ne peut encore l'installer.</p><p class="how-ask"><a href="fr/glossary.html" class="ask-link" data-ask="How do the five labels work, and where are the decisions logged?">Interroger <span data-guide-name>Virgil</span> à ce sujet</a></p></div></details>
         <p class="more"><a href="fr/manual.html">Le manuel</a></p></article>
     </div>
   </div>
@@ -139,8 +139,8 @@
       <li class="reveal"><h3>Tout vous appartient.</h3><p>Les clés, les données, la configuration et le modèle que vous choisissez. Tout ce que nous fournissons peut être remplacé par quelque chose que vous apportez.</p></li>
       <li class="reveal"><h3>Privé par défaut.</h3><p>Notre propre code fait de lui-même deux sortes de requêtes : la météo et, chaque heure, la recherche de mises à jour. <a href="fr/manual.html#ledger">Le registre</a> recense les appels réseau que nous avons trouvés jusqu'ici, avec ce qu'ils envoient ; il n'est pas encore complet, et un test qui capture le trafic réel est prévu.</p></li>
       <li class="reveal"><h3>Sûr par construction. <a class="st st-plan" href="fr/mission.html#rm-secrets-backup">prévu</a></h3><p>Chiffrement intégral du disque activé par défaut avec l'installateur ; secrets chiffrés au repos ; le guide conçu contre l'injection de prompt dès la première ligne.</p></li>
-      <li class="reveal"><h3>Plusieurs noms, si vous le souhaitez. <span class="st st-idea" data-why="several-names">idée</span></h3><p>Le pseudonymat et l'hétéronymie sont des fonctions à part entière : plusieurs identités, jamais reliées à moins que vous ne le demandiez.</p></li>
-      <li class="reveal"><h3>Open source, poids ouverts.</h3><p>La distribution est open source, sous licence MIT. Les modèles locaux à poids ouverts sont censés fonctionner aussi pleinement que les modèles hébergés <span class="st st-plan" data-why="local-as-full">prévu</span>. Les applications propriétaires sont autorisées, signalées, et c'est à vous de les retirer.</p></li>
+      <li class="reveal"><h3>Plusieurs noms, si vous le souhaitez. <a class="st st-idea" href="fr/mission.html#rm-several-names">idée</a></h3><p>Le pseudonymat et l'hétéronymie sont des fonctions à part entière : plusieurs identités, jamais reliées à moins que vous ne le demandiez.</p></li>
+      <li class="reveal"><h3>Open source, poids ouverts.</h3><p>La distribution est open source, sous licence MIT. Les modèles locaux à poids ouverts sont censés fonctionner aussi pleinement que les modèles hébergés <a class="st st-plan" href="fr/mission.html#rm-local-full">prévu</a>. Les applications propriétaires sont autorisées, chacune par son nom, et c'est à vous de les retirer.</p></li>
       <li class="reveal"><h3>Chaque affirmation s'accompagne de la commande que nous avons exécutée.</h3><p>Vous pourrez les exécuter quand la configuration sera publiée ; d'ici là, c'est notre parole. Pas de faux chiffres, pas de faux états.</p></li>
       <li class="reveal"><h3>Réversible pour ce qui concerne le système.</h3><p>Une modification de la description est une génération et peut être annulée. Les fichiers, les données des applications et tout ce qui a été envoyé ne le sont pas, et sont protégés autrement : <a href="fr/technology.html#what-undo-restores">ce que restaure un retour arrière</a>.</p></li>
       <li class="reveal"><h3>Assumé.</h3><p>Des réglages par défaut solides et beaux, qui fonctionnent dès le départ. Tout peut être changé en le demandant.</p></li>
@@ -172,7 +172,7 @@
       <article class="chapter reveal">
         <div class="when"><b>II</b>Ensuite</div>
         <div><h3>D'un portable à une distribution.</h3>
-          <p class="story">Diviser la configuration en un module de distribution partagé et un fichier d'hôte personnel : c'est fait dans la version 0.1, que toute personne sous NixOS peut installer. Construire une image d'installation à partir du flake. Puis le vrai test : installer sur un troisième ordinateur, restaurer, et comparer les deux systèmes paquet par paquet.</p></div>
+          <p class="story">Diviser la configuration en un module de distribution partagé et un fichier d'hôte personnel : c'est fait dans la version 0.1 du module, que toute personne sous NixOS peut installer. (L'image d'installation a son propre numéro, 0.3.0-preview.) Construire une image d'installation à partir du flake. Puis le vrai test : installer sur un troisième ordinateur, restaurer, et comparer les deux systèmes paquet par paquet.</p></div>
         <div><ul class="statlist">
           <li id="rm-module"><span>Module partagé + fichier d'hôte (<a href="fr/install.html">version 0.1</a>)</span><span class="st st-today">fonctionne aujourd'hui</span></li>
           <li id="rm-installer-iso"><span>ISO d'installation à partir du flake</span><span class="st st-dev">aperçu</span></li>
@@ -186,17 +186,20 @@
       <article class="chapter reveal">
         <div class="when"><b>III</b>Puis</div>
         <div><h3>Le guide, pour tout le monde.</h3>
-          <p class="story">La fenêtre, avec la voix et un raccourci, est là : Virgil, pour les réglages, les ambiances et les applications. Ensuite, la boucle sûre câblée de bout en bout pour toute modification : diff du flake, construction d'essai, explication simple, boîte de dialogue d'approbation système, bascule, annulation. Puis la couche proactive : le guide du premier démarrage, les propositions, l'enseignement.</p></div>
+          <p class="story">La fenêtre, avec la voix et un raccourci, est là : Virgil, pour les réglages, les ambiances et les applications. La boucle sûre est elle aussi câblée de bout en bout, pour toute modification qu'il propose avec un modèle que vous avez choisi : la différence montrée, une construction d'essai, le risque nommé, la boîte de dialogue de mot de passe du système, bascule, annulation. Ensuite, la couche proactive : le guide du premier démarrage, les propositions, l'enseignement.</p></div>
         <div><ul class="statlist">
           <li id="rm-guide-window"><span>Fenêtre, voix, raccourci</span><span class="st st-today">fonctionne aujourd'hui</span></li>
           <li id="rm-loop-apps"><span>La boucle de modification sûre, pour les applications et le fuseau horaire</span><span class="st st-today">fonctionne aujourd'hui</span></li>
-          <li id="rm-loop-any"><span>La boucle de modification sûre, pour toute modification</span><span class="st st-plan">prévu</span></li>
+          <li id="rm-loop-any"><span>La boucle de modification sûre, pour toute autre modification avec un modèle que vous avez choisi : quatre fichiers au plus, jamais les secrets</span><span class="st st-today">fonctionne aujourd'hui</span></li>
           <li id="rm-proactive"><span>Couche proactive, guide du premier démarrage</span><span class="st st-plan">prévu</span></li>
           <li id="rm-models"><span>Un modèle local, votre propre clé, votre propre Claude Code</span><span class="st st-today">fonctionne aujourd'hui</span></li>
           <li id="rm-other-keys"><span>Les clés d'autres fournisseurs</span><span class="st st-today">fonctionne aujourd'hui</span></li>
           <li id="rm-guide-safety"><span>Une politique qui pré-approuve les petites modifications ; retour automatique après une bascule échouée</span><span class="st st-plan">prévu</span></li>
           <li id="rm-world-change"><span>Modifier un Monde en le disant</span><span class="st st-plan">prévu</span></li>
           <li id="rm-world-share"><span>Partager ce que vous créez</span><span class="st st-plan">prévu</span></li>
+          <li id="rm-local-full"><span>Des modèles locaux à poids ouverts qui font tout ce que font les modèles hébergés</span><span class="st st-plan">prévu</span></li>
+          <li id="rm-measured"><span>Des chiffres mesurés : processeur au repos, mémoire, temps de démarrage, publiés avec la méthode et la date</span><span class="st st-plan">prévu</span></li>
+          <li id="rm-cache-rebuild"><span>Reconstruire un échantillon du cache binaire pour comparer</span><span class="st st-plan">prévu</span></li>
           <li id="rm-network-test"><span>Un test qui capture le trafic réseau réel du système</span><span class="st st-plan">prévu</span></li>
         </ul></div>
       </article>
@@ -221,6 +224,8 @@
           <li id="rm-one-system"><span>Le même système sur des portables, des serveurs, des robots</span><span class="st st-plan">prévu</span></li>
           <li id="rm-distributed"><span>Calcul distribué entre vos machines</span><span class="st st-plan">prévu</span></li>
           <li id="rm-bitcoin-ipfs-zk"><span>Bitcoin, IPFS, preuves à divulgation nulle de connaissance</span><span class="st st-idea">idée</span></li>
+          <li id="rm-several-names"><span>Plusieurs identités, jamais reliées sauf si vous le demandez</span><span class="st st-idea">idée</span></li>
+          <li id="rm-hardware-further"><span>Un nœud domestique, une base de robot, un morceau de la couche du dessous</span><span class="st st-idea">idée</span></li>
           <li id="rm-self-config"><span>Un système qui se configure lui-même, de façon réversible</span><span class="st st-idea">idée</span></li>
           <li id="rm-orbis"><span>L'Orbis : calcul vérifié payé à la tâche</span><span class="st st-idea">idée</span></li>
           <li id="rm-shared-improvements"><span>Améliorations partagées et relues entre guides</span><span class="st st-idea">idée</span></li>
@@ -263,13 +268,13 @@
 
 <section id="pricing" aria-labelledby="pricing-title" data-index="Tarifs">
   <div class="wrap">
-    <div class="sh reveal"><span class="n">07</span><span class="t">Activité</span><span class="rule"></span><span class="st st-idea" data-why="services-state">idée · proposée le 2026-12-18</span></div>
-    <h2 class="title reveal" id="pricing-title">Le système est gratuit, pour toujours. <span class="soft">Les services coûtent ce qu'ils coûtent.</span></h2>
-    <p class="intro reveal">Chaque module, le guide et l'apparence sont libres et open source (licence MIT), et entièrement utilisables sans rien payer. Les revenus ne viennent que de services qui coûtent de l'argent réel à faire tourner, et que la plupart des gens préfèrent ne pas faire tourner eux-mêmes.</p>
+    <div class="sh reveal"><span class="n">07</span><span class="t">Activité</span><span class="rule"></span><a class="st st-plan" href="fr/mission.html#rm-services">prévu · proposé le 2026-12-18</a></div>
+    <h2 class="title reveal" id="pricing-title">Le système est gratuit aujourd'hui. <span class="soft">Les services coûteront ce qu'ils coûtent.</span></h2>
+    <p class="intro reveal">Chaque module, le guide et l'apparence sont aujourd'hui libres et open source (licence MIT), et entièrement utilisables sans rien payer. Le plan est de gagner de l'argent avec des services qui coûtent de l'argent réel à faire tourner, et que la plupart des gens préfèrent ne pas faire tourner eux-mêmes. Rien n'est encore en vente, et nous ne promettons pas que rien ne coûtera jamais rien.</p>
 
     <div class="apps-wrap reveal">
       <table class="biz">
-        <thead><tr><th scope="col">Service</th><th scope="col">Voie gratuite, toujours</th><th scope="col">Voie payante</th></tr></thead>
+        <thead><tr><th scope="col">Service</th><th scope="col">Voie gratuite</th><th scope="col">Voie payante</th></tr></thead>
         <tbody>
           <tr><th scope="row">L'IA du guide</th><td data-k="Free path">Vos propres clés, ou un modèle local</td><td data-k="Paid path">Inférence incluse : un accès mutualisé à des modèles puissants, sans clés à gérer</td></tr>
           <tr><th scope="row">Mondes</th><td data-k="Free path">Vos propres clés, un générateur gratuit, ou un modèle local</td><td data-k="Paid path">De nouveaux Mondes sur demande, plus une collection mensuelle sélectionnée</td></tr>
@@ -282,7 +287,7 @@
     </div>
 
     <div class="tiers reveal">
-      <div><b>Gratuit</b><span>Tout est ouvert. Apportez tout.</span><p class="price">gratuit, pour toujours</p></div>
+      <div><b>Gratuit</b><span>Tout est ouvert. Apportez tout.</span><p class="price">gratuit</p></div>
       <div><b>Personnel</b><span>Inférence, stockage et nouveaux Mondes.</span><p class="price">prix non fixé</p></div>
       <div><b>Développeur</b><span>Plus de calcul, plus de modèles.</span><p class="price">prix non fixé</p></div>
       <div><b>Équipe / flottes de robots</b><span>Assistance, gestion, un SLA.</span><p class="price">prix non fixé</p></div>
@@ -300,7 +305,7 @@
       <h3 class="h3">Faire payer des services va-t-il à l'encontre de l'idée de Linux ?</h3>
       <div>
         <p class="body">Non. Le pacte de l'open source, c'est que le code est libre, pas que les serveurs sont gratuits. Les entreprises Linux les plus saines fonctionnent déjà ainsi : <a href="https://www.redhat.com/en/about/open-source">Red Hat</a> et SUSE vendent de l'assistance et des services autour d'un code libre, Canonical vend <a href="https://ubuntu.com/pro">Ubuntu Pro</a>, System76 vend du matériel avec <a href="https://system76.com/pop/">Pop!_OS</a>.</p>
-        <p class="body">Le vrai risque, c'est la confiance. Les personnes à qui ceci s'adresse sont exactement celles qui partent le jour où une couche payante espionne, enferme, ou dégrade la voie gratuite. Les cinq règles existent pour rendre cela impossible, et vérifiable.</p>
+        <p class="body">Le vrai risque, c'est la confiance. Les personnes à qui ceci s'adresse sont exactement celles qui partent le jour où une couche payante espionne, enferme, ou dégrade la voie gratuite. Les cinq règles sont ce à quoi nous nous tenons, écrites de façon à pouvoir être vérifiées.</p>
       </div>
     </div>
   </div>

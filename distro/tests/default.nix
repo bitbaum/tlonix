@@ -297,7 +297,9 @@ in
           "https://api.anthropic.com" \
           "https://api.deepseek.com" \
           "https://api.groq.com" \
+          "https://api.open-meteo.com" \
           "https://api.openai.com" \
+          "https://archive-api.open-meteo.com" \
           "https://de1.api.radio-browser.info" \
           "https://generativelanguage.googleapis.com" \
           "https://loki.orangecat.ch" \

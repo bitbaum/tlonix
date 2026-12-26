@@ -317,6 +317,17 @@ export class State {
     }
   }
 
+  /**
+   * Another draft of the World that stands: the same value, so nothing for the
+   * file, but a change to the person, which "undo" has to find.
+   */
+  async drafts(s, snap) {
+    const d = driverFor(s);
+    if (!d.draft) return null;
+    const [was, is] = [d.draft(snap), d.draft(await d.snapshot(s))];
+    return was && is && was.id === is.id && JSON.stringify(was) !== JSON.stringify(is) ? { was, is } : null;
+  }
+
   /** Commit only the settings file, whatever else is staged in the repository. */
   async commit(subject, before) {
     if (!(await this.inGit())) return this.remember(subject, before);
@@ -328,7 +339,8 @@ export class State {
     const approved = this.approved?.(now) ?? now;
     if (approved !== now) return await this.commitText(rel, approved, body);
     await git(this.flakeDir, ["add", "--", rel]);
-    await git(this.flakeDir, ["commit", "--no-verify", "-q", "-m", body, "--only", "--", rel]);
+    const empty = Object.values(before).some((b) => b.draft) ? ["--allow-empty"] : [];
+    await git(this.flakeDir, ["commit", "--no-verify", "-q", ...empty, "-m", body, "--only", "--", rel]);
     return (await git(this.flakeDir, ["rev-parse", "--short", "HEAD"])).trim();
   }
 
@@ -370,9 +382,10 @@ export class State {
     const said = [];
     for (const [id, p] of items) {
       const s = this.setting(id);
-      before[id] = { live: p.before, file: id in data.settings ? data.settings[id] : null };
+      const other = p.before === p.value ? await this.drafts(s, p.snap) : null;
+      before[id] = { live: p.before, file: id in data.settings ? data.settings[id] : null, ...(other ? { draft: other.was } : {}) };
       data.settings[id] = p.value;
-      said.push(sayChange(s, p.before, p.value));
+      said.push(other ? `${s.name} ${say(s, p.value)}: another draft` : sayChange(s, p.before, p.value));
     }
     // A mood is written down by its name first: "Autumn: Accent … → …; …".
     if (this.mood) said[0] = `${this.mood.name}: ${said[0]}`;
@@ -402,7 +415,12 @@ export class State {
     const rel = relative(this.flakeDir, this.settingsFile);
     let out;
     try {
-      out = await git(this.flakeDir, ["log", `-n${n * 3}`, "--format=%h%x1f%ct%x1f%B%x1e", "--", rel]);
+      const log = (...which) => git(this.flakeDir, ["log", `-n${n * 3}`, "--format=%h%x1f%ct%x1f%B%x1e", ...which]);
+      // Another draft of a World changes no file: git lists those apart, and the two lists are read as one.
+      const [file, drafts] = await Promise.all([log("--", rel), log("--fixed-strings", "--all-match", `--grep=${TRAILER}`, '--grep="draft":')]);
+      const order = drafts.trim() ? (await git(this.flakeDir, ["log", "-n400", "--format=%h"])).split("\n") : [];
+      const place = (rec) => (order.indexOf(rec.trim().split("\x1f")[0]) + 1 || order.length + 1);
+      out = !order.length ? file : [...new Set([...file.split("\x1e"), ...drafts.split("\x1e")].map((r) => r.trim()).filter(Boolean))].sort((a, b) => place(a) - place(b)).join("\x1e");
     } catch {
       return [];
     }
@@ -443,7 +461,16 @@ export class State {
       else data.settings[id] = b.file;
       if (b.live !== null && b.live !== undefined) {
         const v = await this.check(id, b.live);
+        const d = driverFor(s);
+        const snap = b.draft && d.redraft ? await d.snapshot(s) : null;
         await this.applyLatest(s, v);
+        if (snap) {
+          await d.redraft(s, b.draft);
+          const stood = now === b.live ? d.draft(snap) : null;
+          if (stood) back[id].draft = stood;
+          said.push(`${s.name} ${say(s, b.live)}: the draft before`);
+          continue;
+        }
       }
       said.push(sayChange(s, now, b.live));
     }

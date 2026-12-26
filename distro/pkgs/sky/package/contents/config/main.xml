@@ -21,7 +21,9 @@
          when that day is over the World of the day comes back. -->
     <!-- Worlds made on this computer (Virgil writes them): a list of manifests
          as JSON, each with the folder its compiled shader lies in. They can be
-         chosen by name; the World of the day is never one of them. -->
+         chosen by name; the World of the day is never one of them. One made of
+         a day also says its hour ("day": at, weather, lat, lon), and the sky
+         stands in it. -->
     <entry name="OwnWorlds" type="String"><default></default></entry>
     <entry name="WorldDay" type="Int"><default>0</default></entry>
     <!-- Not a setting but a way to say "the next World" from outside (the

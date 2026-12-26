@@ -78,7 +78,7 @@
       <li><a href="ko/manual.html#troubleshooting">문제 해결</a></li>
       <li><a href="ko/manual.html#ledger">네트워크 장부</a></li>
       <li><a href="ko/manual.html#sky">살아 있는 하늘의 내부</a></li>
-      <li><a href="ko/manual.html#worlds">그림이 월드가 되는 과정</a></li>
+      <li><a href="ko/manual.html#worlds">월드가 만들어지는 과정</a></li>
       <li><a href="ko/manual.html#compute">더 강력한 컴퓨터 빌려 쓰기</a></li>
       <li><a href="ko/manual.html#reincarnation">비밀 정보와 환생</a></li>
       <li><a href="ko/manual.html#scenarios">작업이 일어나는 시점</a></li>
@@ -102,7 +102,7 @@
   <p>로그아웃했다가 다시 로그인합니다.</p>
   <h3>하늘만, Nix가 있는 모든 Plasma 6 데스크톱에서</h3>
 <pre><span class="p">$ </span>nix run github:bitbaum/tlonix#install-sky</pre>
-  <p>자체적으로 하는 네트워크 호출은 두 종류이며, 각각 설정 하나로 끌 수 있습니다. 매시간 업데이트, 그리고 위치를 0.1°로 반올림한 지점의 날씨(<code>api.open-meteo.com</code>에서 가져오며, 하늘은 표시되는 동안, 시계는 열었을 때)입니다. 하드웨어 가속 그래픽 카드가 없으면 하늘을 멈춰 두고 2분마다 다시 그립니다. 우리 테스트에서 이는 프로세서 코어 하나의 1% 미만을 썼습니다. 그래픽 카드에서의 비용은 아직 측정하지 않았습니다.</p>
+  <p>자체적으로 하는 네트워크 호출은 두 종류이며, 각각 설정 하나로 끌 수 있습니다. 매시간 업데이트, 그리고 위치를 0.1°로 반올림한 지점의 날씨(<code>api.open-meteo.com</code>에서 가져오며, 하늘은 표시되는 동안, 시계는 열었을 때)입니다. 하드웨어 가속 그래픽 카드가 없으면 하늘을 멈춰 두고 2분마다 다시 그립니다. 2026년 12월 19일 우리 테스트(<code>desktop</code> 테스트: 가상 프로세서 4개, 60초, 두 번 실행)에서 이는 프로세서 코어 하나의 1% 미만을 썼습니다. 그래픽 카드에서의 비용은 아직 측정하지 않았습니다 <a class="st st-plan" href="ko/mission.html#rm-measured">계획 중</a>.</p>
   <p>모든 주장을 확인하는 방법과 되돌리는 방법: <a href="https://github.com/bitbaum/tlonix/blob/main/docs/install.md">docs/install.md</a>.</p>
   <h3>무엇이든 바꾼 다음 다시 빌드</h3>
 <pre><span class="c"># /etc/nixos/configuration.nix</span>
@@ -284,7 +284,7 @@ home.packages = with pkgs; [
         <tr><th scope="row"><span data-brand></span> Sky</th><td><code>api.open-meteo.com</code></td><td>소수점 한 자리로 반올림한 위도와 경도(약 11 km), 그리고 요청하는 네 가지 값: 기온, 날씨 코드, 구름양, 바람</td><td>데스크톱에 살아 있는 하늘이 표시되는 동안 15분마다</td></tr>
         <tr><th scope="row">막대의 시계</th><td><code>api.open-meteo.com</code>, 그리고 직접 추가한 뉴스 피드(처음에는 없음)</td><td>소수점 한 자리로 반올림한 위도와 경도, 그리고 요청하는 값. 피드에는 요청 자체만 보냄</td><td>열었을 때: 날씨는 최대 15분마다, 피드는 최대 30분마다</td></tr>
         <tr><th scope="row">시간 동기화(systemd-timesyncd)</th><td><code>*.nixos.pool.ntp.org</code></td><td>시간 요청</td><td>주기적으로; NixOS 기본값</td></tr>
-        <tr><th scope="row">펌웨어 업데이트(fwupd)와 geoclue2</th><td>Tlonix 0.1에서는 기본으로 꺼짐</td><td>flake에서 직접 켜지 않으면 아무것도 보내지 않음</td><td>기본으로 비활성화</td></tr>
+        <tr><th scope="row">펌웨어 업데이트(fwupd)와 geoclue2</th><td>Tlonix 모듈(버전 0.1)에서는 기본으로 꺼짐</td><td>flake에서 직접 켜지 않으면 아무것도 보내지 않음</td><td>기본으로 비활성화</td></tr>
         <tr><th scope="row">업데이트</th><td><code>github.com</code>, <code>cache.nixos.org</code>, <code>registry.npmjs.org</code></td><td>NixOS와 Tlonix의 최신 버전 요청, 그다음 바뀐 패키지를 받기 위한 <code>cache.nixos.org</code></td><td>끄지 않으면 매시간; 종량제 연결이나 배터리 사용 중에는 하지 않음</td></tr>
         <tr><th scope="row">시스템 자체 코드</th><td>위의 날씨 서비스, 업데이트, 피드에만, 그 밖에는 어디에도 없음</td><td>원격 정보 수집 없음, 계정 불필요</td><td>첫 번째 행 참조</td></tr>
       </tbody>
@@ -302,6 +302,7 @@ home.packages = with pkgs; [
         <tr><th scope="row">Nix</th><td>NixOS 바이너리 캐시, 그리고 flake 입력을 위한 GitHub</td><td>새 패키지로 다시 빌드하거나 lock 파일을 갱신할 때</td></tr>
         <tr><th scope="row">AI 앱</th><td>각자의 벤더</td><td>사용할 때; 다른 시스템과 마찬가지로 입력한 내용을 보냄</td></tr>
         <tr><th scope="row">Virgil, 모델용</th><td>이 컴퓨터에 둘 모델은 Ollama 라이브러리; OpenRouter의 공개 가격표; 키를 준 회사</td><td>받기를 누를 때; 비교를 열 때; 키를 확인할 때와 Virgil이 그 키로 생각할 때</td></tr>
+        <tr><th scope="row">Virgil, 지난 저녁의 월드용</th><td>Open-Meteo: 날짜, 그리고 소수점 한 자리로 반올림한 도시의 위치</td><td>그런 월드를 부탁하면서 그때 날씨가 어땠는지 말하지 않을 때</td></tr>
         <tr><th scope="row">Virgil, 음악용</th><td>무료 라디오 방송국 목록인 Radio Browser, 그리고 거기서 찾은 방송국</td><td>Klangy에 없는 음악을 요청할 때</td></tr>
         <tr><th scope="row">이 웹사이트의 내 계정(컴퓨터를 계정에 연결한 경우)</th><td><code>tlonix.com</code></td><td>로그인해 있는 동안 한 시간에 한 번: Tlonix 버전, 업데이트 진행 상황, 언제부터 실행 중인지; 그리고 계정에 보관하는 경우 암호화된 설정</td></tr>
         <tr><th scope="row">이 웹사이트의 내 페이지(컴퓨터에서 허용한 경우)</th><td><code>tlonix.com</code></td><td>켜져 있는지, 몇 가지 항목 중 무엇을 허용했는지; 그리고 내 페이지에서 요청한 일의 결과</td><td>로그인해 있는 동안 30초마다, <code>tlonix account steer on</code> 이후에만</td></tr>
@@ -348,15 +349,15 @@ world, fgAspect, motes                 <span class="c">// the World over it</spa
 </section>
 
 <section id="worlds" data-index="월드" aria-labelledby="worlds-title">
-  <h2 id="worlds-title"><span class="n">10 · <span class="st st-today">현재 작동</span></span>그림이 월드가 되는 과정</h2>
-  <p class="lead">월드는 하늘을 없앤 그림이며, 그 자리로 실제 하늘이 비칩니다.</p>
+  <h2 id="worlds-title"><span class="n">10 · <span class="st st-today">현재 작동</span></span>월드가 만들어지는 과정</h2>
+  <p class="lead">월드는 작은 프로그램입니다. 그림은 들어 있지 않습니다. 진짜 하늘 아래에서 매 프레임을 새로 그립니다.</p>
   <ol>
-    <li>공통 스타일 블록으로, 부드러운 햇빛 아래, 흰 무지 하늘로 <strong>그립니다</strong>(<a href="ko/worlds.html#making">Making a World</a> 참조).</li>
-    <li>하늘을 <strong>제거합니다</strong>: <code>make-world.py</code>는 위쪽 가장자리에 연결된 흰색에 가까운 영역을 채워 지우므로, 땅 안의 흰 것(달, 창문)은 남습니다. 가장자리를 부드럽게 하고 흰 테두리를 없애 밤하늘에 옅은 후광이 보이지 않게 하며, 생성 도구가 서명하는 아래쪽의 가는 띠를 잘라냅니다. <pre><span class="p">$ </span>make-world.py painting.jpg world.png --crop-bottom 0.05 --mode white</pre></li>
-    <li><strong>조명을 다시 입힙니다</strong>: 셰이더가 실제 해에 따라 월드의 낮, 황혼, 밤 조명을 교차 전환하고, 그 위에 비, 눈, 안개를 덧입힙니다.</li>
-    <li><strong>고릅니다</strong>: 월드 설정을 <code>auto</code>로 하면 <code>today.js</code>이 매일 기본 월드 열두 개를 돌아가며 보여 줍니다. 배경 화면 설정에서 직접 고르거나 Virgil에게 순간 이동을 부탁할 수도 있습니다.</li>
+    <li><strong>쓰기</strong>: 셰이더 코드 파일 하나, 그리고 이름과 지평선, 시계를 위해 비워 둘 자리를 적은 파일 하나입니다. 규칙은 <code>guide/server/model/world.md</code>에, 라이브러리는 <code>distro/worlds/lib</code>에 있습니다.</li>
+    <li><strong>검사</strong>: 끝나지 않는 반복문처럼 그래픽 카드를 멈추게 할 수 있는 것은 프로그램이 거절합니다. <pre><span class="p">$ </span>node distro/worlds/tools/build.mjs --check</pre></li>
+    <li><strong>빛</strong>: 월드는 해와 달이 어디에 있는지, 밖에 비나 눈, 안개가 있는지 전달받고 그에 반응합니다.</li>
+    <li><strong>고르기</strong>: World 설정이 <code>auto</code>이면 매일 다른 월드가 나옵니다. 배경화면 설정에서 하나를 고르거나 Virgil에게 부탁해도 됩니다.</li>
+    <li><strong>나만의 월드</strong>: Virgil이 당신의 말이나 그림으로 월드를 씁니다. 먼저 네트워크 없이 닫힌 상자 안에서 그려지고, 우리 월드 중 가장 무거운 것과 나란히 시간을 잽니다. 그림은 당신이 고른 모델로 전송되며, 월드와 함께 당신의 컴퓨터에 보관됩니다.</li>
   </ol>
-  <p>월드를 대규모로 어디에서 만들지는 정해지지 않았습니다. 호스팅 생성기를 직접 쓰거나, 로컬 모델(stable-diffusion.cpp를 통한 FLUX.2-klein-4B, 노트북 CPU에서는 느림)을 쓰거나, 선택 사항인 호스팅 모델을 쓸 수 있습니다. 기본 제공하는 각 월드에는 프롬프트, 모델, 라이선스를 이미지 옆에 함께 둡니다.</p>
 </section>
 
 <section id="compute" data-index="연산" aria-labelledby="compute-title">
@@ -401,7 +402,7 @@ nix.extraOptions = "builders-use-substitutes = true";</pre>
     <dt>기술에 익숙하지 않음</dt><dd>Meta+Space를 누르고 쉬운 말로 Virgil에게 부탁하면 지켜보는 동안 설정이 바뀌고, 실행 취소로 되돌립니다. 시스템 변경도 되돌릴 수 있습니다(파일과 앱 데이터는 포함되지 않습니다). <span class="st st-today">현재 작동</span></dd>
     <dt>소프트웨어를 만듦</dt><dd>Virgil에게 한 번 승인하면 Claude Code, Codex 또는 OpenCode를 쓸 수 있고, 프로젝트에서 <code>tlonix code</code>를 실행합니다. <code>nix develop</code>는 프로젝트마다 정확한 도구 체인을 제공합니다. 내 컴퓨터는 diff를 보고, 검토하고, 공유할 수 있는 저장소입니다. <span class="st st-today">현재 작동</span></dd>
     <dt>로봇을 만듦</dt><dd><a href="https://github.com/lopsided98/nix-ros-overlay">nix-ros-overlay</a>를 통한 ROS 2, 노트북처럼 버전을 고정하고 재현합니다. ROS 2는 Ubuntu를 우선 대상으로 합니다(<a href="https://www.ros.org/reps/rep-2000.html">REP 2000</a>). <a class="st st-plan" href="ko/mission.html#rm-profiles">프로필: 계획 중</a></dd>
-    <dt>Bitcoin을 보유함</dt><dd>키는 내가 통제하는 컴퓨터를 벗어나지 않으며, 어디에도 몰래 연락하지 않습니다. <a href="https://bitcoincore.org/">Bitcoin Core</a>는 현재 flake에 선언할 수 있습니다. 바로 쓸 수 있는 노드 및 지갑 프로필은 <span class="st st-idea" data-why="bitcoin-profile">구상</span> 단계입니다.</dd>
+    <dt>Bitcoin을 보유함</dt><dd>키는 내가 통제하는 컴퓨터를 벗어나지 않으며, 어디에도 몰래 연락하지 않습니다. <a href="https://bitcoincore.org/">Bitcoin Core</a>는 현재 flake에 선언할 수 있습니다. 바로 쓸 수 있는 노드 및 지갑 프로필은 <a class="st st-plan" href="ko/mission.html#rm-profiles">계획 중</a>입니다.</dd>
   </dl>
 </section>
 
@@ -453,9 +454,9 @@ nix.extraOptions = "builders-use-substitutes = true";</pre>
         <details><summary>AI에게 내 컴퓨터에 대한 실질적인 권한을 줘도 안전한가요?</summary>
           <div><p>그것이 Nix 위에 만드는 이유입니다. 아직은 아니며, 그렇게 말씀드립니다. 설계는 이렇습니다. 안내자는 텍스트 파일을 편집하는 것으로만 시스템을 바꾸고, 변경을 빌드하고, 설명한 뒤, 승인을 기다립니다. Virgil은 시스템 자체의 대화 상자가 묻는 소유자의 암호가 있어야 전환하며, 터미널의 에이전트는 <code>sudo</code> 이후에 전환합니다. Virgil의 어떤 프로세스도 그 대화 상자에 대신 답할 수 없도록 안내자를 자체 사용자로 실행하는 것은 계획 중이며, 그 전에 기준 노트북 계정에 있는 root로 가는 다른 두 경로를 막아야 합니다. 이전 세대가 남아 있는 동안 시스템 변경은 되돌릴 수 있지만, 파일, 메시지, 결제는 되돌릴 수 없으므로 매번 명시적인 승인이 필요합니다.</p></div></details>
         <details><summary>무료인가요? 계속 무료인가요?</summary>
-          <div><p>시스템은 오픈 소스이며, MIT 라이선스를 따릅니다. 돈을 내지 않아도 온전히 쓸 수 있습니다. 제안된 유료 계층은 운영비가 드는 서비스, 즉 추론, 암호화 저장소, 연산, 지원입니다. 다섯 가지 규칙이 이를 정직하게 지키며, 첫 번째는 이를 팔기 위해 시스템의 어떤 것도 제한하지 않는다는 것입니다. 가격은 정하지 않았습니다.</p></div></details>
+          <div><p>시스템은 오픈 소스이며, MIT 라이선스를 따릅니다. 돈을 내지 않아도 온전히 쓸 수 있습니다. 계획 중인 유료 계층은 운영비가 드는 서비스, 즉 추론, 암호화 저장소, 연산, 지원입니다. 다섯 가지 규칙이 이를 정직하게 지키며, 첫 번째는 이를 팔기 위해 시스템의 어떤 것도 제한하지 않는다는 것입니다. 가격은 정하지 않았습니다.</p></div></details>
         <details><summary>자유 시스템에 왜 독점 앱이 있나요?</summary>
-          <div><p>많은 사람이 쓰기 때문입니다. Claude, ChatGPT, Cursor 등입니다. 각각 표시해 두었고, 각각 벤더의 제품이며 선택은 사용자의 것이고, 한 줄이면 제거됩니다. 이를 뺀 완전 자유 프로필을 선택지로 제공할지는 아직 정하지 않았습니다.</p></div></details>
+          <div><p>알아서 설치되는 것은 없습니다. NVIDIA 그래픽 드라이버나 Claude Code 같은 비공개 프로그램은 직접 고를 때만 들어오며, 각각 설명에서 이름으로 허용해야 합니다(<code>nixpkgs.config.allowUnfreePackages</code>). 이름을 지우면 프로그램도 사라집니다. 기본으로는 그런 것이 하나도 없는 시스템을 받습니다.</p></div></details>
         <details><summary>배포판의 라이선스는 무엇인가요?</summary>
           <div><p>MIT이며, nixpkgs와 같습니다. 전문은 저장소의 <code>LICENSE</code> 파일입니다.</p></div></details>
         <details><summary>왜 “환생”인가요?</summary>

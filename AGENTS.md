@@ -99,7 +99,11 @@ Repo-only notes live below this line.
   state. `scripts/claims.test.ts` (in `verify`) fails when a page says
   otherwise, or when a "planned"/"idea" label has no link to a roadmap item
   (`mission.html#rm-…`) and no listed reason (`data-why`). Change the fact
-  there and on the page in one commit.
+  there and on the page in one commit. A measured figure (how much
+  processor, how many right, how many seconds) goes on a page only when it is
+  in that file's `numbers`, with where it was measured and the day; the five
+  status labels are listed there too. Never "forever" or "always" about
+  price or licence: say what is true today and what is planned.
 - **The site is served as files.** `scripts/stage.mjs` copies `site/` into the
   generated `public/`; Next's file server serves it (byte ranges, ETag,
   Content-Length), `next.config.ts` adds the clean addresses, the security
@@ -176,4 +180,9 @@ Repo-only notes live below this line.
   To run the machines on a draft:
   `gh workflow run checks.yml --ref BRANCH -f what=distro`.
 - This repository's pull requests are checked by GitHub Actions and merged
-  once green; it has no forge mirror yet.
+  once green; it has no forge mirror. GitHub's own auto-merge does it (the
+  owner's yes, 2026-12-26; this repository's exception to the rule above on
+  `--auto`): open the pull request when it is finished, then
+  `gh pr merge NUMBER --auto --merge` once. It lands by itself when `complete`
+  is green. No sweep and no timer. To hold one back: keep it a draft, or
+  `gh pr merge NUMBER --disable-auto`.
