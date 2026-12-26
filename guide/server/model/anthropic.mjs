@@ -11,7 +11,7 @@ import { Limits, LOOK, PAST, TOKENS } from "./limits.mjs";
 import { anthropicMessage } from "./sse.mjs";
 import { anthropicUse, plus } from "./used.mjs";
 import { execFile } from "node:child_process";
-import { anthropicContent } from "./attachments.mjs";
+import { anthropicContent, anthropicLook } from "./attachments.mjs";
 import { TOOLS } from "./tools.mjs";
 
 export function keyringKey(provider = "anthropic") {
@@ -139,7 +139,7 @@ export class AnthropicApi {
       method: "POST",
       signal,
       headers: { "content-type": "application/json", "x-api-key": key, "anthropic-version": "2023-06-01" },
-      body: JSON.stringify({ model: this.model, max_tokens: 4000, system, messages: [{ role: "user", content: anthropicContent(text, images) }] }),
+      body: JSON.stringify({ model: this.model, max_tokens: 4000, system, messages: [{ role: "user", content: anthropicLook(text, images) }] }),
     });
     if (!r.ok) throw new Error(`the provider answered ${r.status}`);
     const res = await r.json();

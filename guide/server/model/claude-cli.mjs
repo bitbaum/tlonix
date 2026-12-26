@@ -12,7 +12,7 @@
 import { spawn } from "node:child_process";
 import { mkdirSync } from "node:fs";
 import { createInterface } from "node:readline";
-import { anthropicContent } from "./attachments.mjs";
+import { anthropicContent, anthropicLook } from "./attachments.mjs";
 import { LOOK } from "./limits.mjs";
 import { TOOLS } from "./tools.mjs";
 import { anthropicUse, plus } from "./used.mjs";
@@ -163,7 +163,7 @@ export class ClaudeCli {
         else resolve({ text: ev.result, used: this.bill(ev) });
       });
       p.stdin.on("error", () => {});
-      p.stdin.end(JSON.stringify({ type: "user", message: { role: "user", content: anthropicContent(text, images) } }) + "\n");
+      p.stdin.end(JSON.stringify({ type: "user", message: { role: "user", content: anthropicLook(text, images) } }) + "\n");
     });
   }
 

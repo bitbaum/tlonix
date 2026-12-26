@@ -13,7 +13,7 @@
 import { Limits, LOOK, PAST, TOKENS } from "./limits.mjs";
 import { openAiMessage } from "./sse.mjs";
 import { keyringKey } from "./anthropic.mjs";
-import { openAiContent } from "./attachments.mjs";
+import { openAiContent, openAiLook } from "./attachments.mjs";
 import { asText, TOOLS } from "./tools.mjs";
 import { openAiUse, plus } from "./used.mjs";
 
@@ -240,7 +240,7 @@ export class OpenAiCompat {
       method: "POST",
       signal,
       headers: { "content-type": "application/json", ...(key ? { authorization: `Bearer ${key}` } : {}) },
-      body: JSON.stringify({ model: this.model, ...tuned, messages: [{ role: "system", content: system }, { role: "user", content: openAiContent(text, images) }] }),
+      body: JSON.stringify({ model: this.model, ...tuned, messages: [{ role: "system", content: system }, { role: "user", content: openAiLook(text, images) }] }),
     });
     if (!r.ok) throw new Error(`the provider answered ${r.status}`);
     const res = await r.json();

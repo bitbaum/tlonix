@@ -306,16 +306,16 @@ export class Maker {
    */
   async second({ id, version, manifest }) {
     const best = this.answer?.best?.id === id ? this.answer.best.version : null;
-    const at = (v, f) => readFile(join(this.home, "built", id, String(v), f)).then((b) => ({ kind: "image", mimeType: "image/png", dataBase64: b.toString("base64") }), () => null);
-    const from = (await this.pictures(id)).slice(0, 4).map((p) => ({ kind: "image", mimeType: p.mimeType, dataBase64: p.data }));
-    const of = async (v) => (await Promise.all([at(v, "sheet.png"), at(v, "look.png")])).filter(Boolean);
-    const [older, newer] = [best ? await of(best) : [], await of(version)];
+    const at = (v, f, name) => readFile(join(this.home, "built", id, String(v), f)).then((b) => ({ kind: "image", name, mimeType: "image/png", dataBase64: b.toString("base64") }), () => null);
+    const from = (await this.pictures(id)).slice(0, 4).map((p, i) => ({ kind: "image", name: `Picture ${i + 1} that the person gave:`, mimeType: p.mimeType, dataBase64: p.data }));
+    const four = manifest.day ? "its one hour, at four moments of its motion" : "dusk, noon, night, snow";
+    const of = async (v, name) => (await Promise.all([at(v, "sheet.png", `Draft ${name}: ${four}`), at(v, "look.png", `Draft ${name}: large, on a tall screen, and twice some seconds apart`)])).filter(Boolean);
+    const [older, newer] = [best ? await of(best, "A") : [], await of(version, best ? "B" : "A")];
     const text = [
       `What they asked for: ${JSON.stringify(manifest.prompt)}`,
       this.answer.wish && this.answer.wish !== manifest.prompt ? `What they said last: ${JSON.stringify(String(this.answer.wish).slice(0, 600))}` : "",
       `What it is meant to be: ${JSON.stringify(manifest.description)}`,
-      `The pictures, in this order: ${[from.length && `${from.length} that they gave`, older.length && `${older.length} of draft A`, `${newer.length} of draft ${older.length ? "B" : "A"}`].filter(Boolean).join(", then ")}.`,
-      manifest.day ? "It stands in one hour for good: the first picture of a draft shows that hour at four moments of its motion." : "",
+      older.length ? "There are two drafts, A and B. Compare them." : "There is one draft.",
     ].filter(Boolean).join("\n");
     const said = await this.eyes({ system: await readFile(new URL("./model/eyes.md", import.meta.url), "utf8"), text, images: [...from, ...older, ...newer] }).catch((e) => void this.log(`second look: ${e.message}`));
     const v = verdict(said);

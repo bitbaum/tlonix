@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { anthropicLook, openAiLook } from "../server/model/attachments.mjs";
 import { drawBox, edited, ID, idOf, Maker, makerParts, verdict, weatherThen, weatherWord, wrong } from "../server/maker.mjs";
 
 const GOOD = "vec4 world(vec2 uv) { return vec4(uv, 0.0, 1.0); }";
@@ -242,7 +243,9 @@ test("fresh eyes see every draft of an answer; the better one counts, and the ne
   assert.match(asked[0].text, /less red/);
   const two = await maker.make({ name, edits: [{ old: "0.0", new: "0.5" }] });
   assert.equal(two.freshEyes.better, "draft 1");
-  assert.equal(asked[1].images.length, 4, "both drafts");
+  assert.deepEqual(asked[1].images.map((i) => i.name.slice(0, 8)), ["Draft A:", "Draft A:", "Draft B:", "Draft B:"], "each says which draft it is");
+  assert.deepEqual(anthropicLook("Which?", asked[1].images.slice(0, 1)).map((c) => c.type), ["text", "image", "text"]);
+  assert.deepEqual(openAiLook("Which?", asked[1].images.slice(0, 1)).map((c) => c.type), ["text", "image_url", "text"]);
   assert.match(maker.built(one.id), /\/1$/);
   assert.match(two.note, /Draft 1 counts again/);
   const three = await maker.make({ name, edits: [{ old: "0.0", new: "0.25" }] });
