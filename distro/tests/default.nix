@@ -319,7 +319,7 @@ in
         grep -oE '"resolved": "https?://[^/"]+' ${../../guide/package-lock.json} | sort -u > npm-hosts
         diff <(echo '"resolved": "https://registry.npmjs.org') npm-hosts
         # A linked computer speaks to the website, and one file does it.
-        test "$(grep -rl "HTTPSConnection" $agents --include='*.py')" = "$agents/lib/tlonix_agents/account.py"
+        diff <(printf '%s\n' $agents/lib/tlonix_agents/{account,doors}.py) <(grep -rl "HTTPSConnection" $agents --include='*.py' | sort)
         grep -hoE "https?://[a-z][^\"[:space:]]*" $agents/lib/tlonix_agents/account.py | sort -u > account-hosts
         diff <(echo "https://tlonix.com") account-hosts
         # The rest of `tlonix` for coding agents names no address and opens no
@@ -335,13 +335,22 @@ in
         if grep -nE "urlopen|HTTPSConnection|\.bind\(|\.listen\(|create_connection" $here; then exit 1; fi
         test "$(grep -c "urlopen(" $agents/lib/tlonix_agents/webs.py)" = 1
         if grep -oE "https?://[a-z]" $agents/lib/tlonix_agents/webs.py; then exit 1; fi
-        if grep -rhE "https?://" $agents --include='*.py' --exclude={account,webs,here}.py | grep -vE 'opencode.ai/config.json|modelcontextprotocol.io/specification'; then exit 1; fi
+        if grep -rhE "https?://" $agents --include='*.py' --exclude={account,webs,here,doors}.py | grep -vE 'opencode.ai/config.json|modelcontextprotocol.io/specification'; then exit 1; fi
         # (`tlonix ports` reads the kernel's list and writes its numbers as
         # addresses: AF_INET without a socket. ".ssh" is a folder.)
-        if grep -rnE "HTTPSConnection|urllib|\.bind\(|\.listen\(|create_connection|(^|[^.])\b(curl|wget|nc|ssh)\b" $agents --include='*.py' --exclude={account,webs,here}.py; then exit 1; fi
-        if grep -rn "AF_INET" $agents --include='*.py' --exclude={account,webs,here,ports}.py; then exit 1; fi
-        test "$(grep -rlE "socket\.socket\(" $agents --include='*.py' | wc -l)" = 1
+        if grep -rnE "HTTPSConnection|urllib|\.bind\(|\.listen\(|create_connection|(^|[^.])\b(curl|wget|nc|ssh)\b" $agents --include='*.py' --exclude={account,webs,here,doors}.py; then exit 1; fi
+        if grep -rn "AF_INET" $agents --include='*.py' --exclude={account,webs,here,ports,doors}.py; then exit 1; fi
+        diff <(printf '%s\n' $agents/lib/tlonix_agents/{doors,virgil}.py) <(grep -rlE "socket\.socket\(" $agents --include='*.py' | sort)
         grep -rq "socket.AF_UNIX" $agents --include=virgil.py
+        # A helper in a box reaches GitHub through a door that adds the
+        # person's sign-in (tlonix safety). It names no other address, and
+        # listens in a folder of the person's and on this machine only.
+        doors=$agents/lib/tlonix_agents/doors.py
+        diff <(printf '%s\n' "http://127.0.0.1:" "https://github.com/") <(grep -oE "https?://[^\"{[:space:]]*" $doors | sort -u)
+        grep -qxF 'API = {"api.github.com", "uploads.github.com"}' $doors
+        diff <(echo '_Tcp(("127.0.0.1", 0), Git)') <(grep -oE '_Tcp\(\(.*Git\)' $doors)
+        diff <(echo 's = socket.socket(socket.AF_UNIX)') <(grep -E "socket\.socket\(" $doors | sed 's/^ *//')
+        if grep -nE "AF_INET|create_connection|urllib" $doors; then exit 1; fi
 
         # Klangy: its own page on 127.0.0.1, and a recording from the website
         # the first time it is played. Its address on the web is where a link
