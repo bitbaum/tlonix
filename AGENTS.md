@@ -83,7 +83,7 @@ Repo-only notes live below this line.
   them into `site/i18n/en.json`; a language is `site/i18n/<code>.json`, and
   `--build` writes its pages (`site/<code>/`) and its words for the scripts.
   After changing any English text: run it, translate what is new in every
-  language, `--build`, then `--check` (`pnpm run check:i18n`, part of
+  language (rules and word lists: `scripts/site/translating.md`), `--build`, then `--check` (`pnpm run check:i18n`, part of
   `verify`), which fails on a text some language lacks. The no-script menu on
   every page is written by `scripts/site/noscript-nav.py` from the menu in
   `site/js/common.js`.
