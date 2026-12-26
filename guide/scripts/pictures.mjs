@@ -123,7 +123,7 @@ const HEARS = speech({ now: "english" });
 HEARS.models[0].here = true;
 const CHATS = [
   { id: "c1", title: "play some jazz", updatedAt: new Date(Date.now() - 9 * 60000).toISOString() },
-  { id: "c2", title: "why is it slow?", updatedAt: new Date(Date.now() - 27 * 3600000).toISOString() },
+  { id: "c2", title: "why is it slow?", updatedAt: new Date(new Date().setHours(12, 0, 0, 0) - 86400000).toISOString() }, // yesterday at any hour
   { id: "c3", title: "Find me something to edit photos with", updatedAt: new Date(Date.now() - 6 * 86400000).toISOString() },
 ];
 const VALUES = { brightness: 30, textSize: 10, nightLight: false, theme: "auto", world: "playa", wallpaperLook: "auto", volume: 40, touchpadSpeed: 0.2, touchpadScrollSpeed: 1, naturalScroll: true, tapToClick: true, twoFingerClick: false, tapAndDrag: true, typingGuard: true, touchpadOffWithMouse: false };
