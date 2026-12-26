@@ -11,6 +11,7 @@
 // line, the window is exactly as tall as the card and its margin, and no
 // state is taller than the screen allows. No dependencies: Chrome is spoken
 // to over its DevTools socket.
+import { inWords as lokiInWords } from "../server/lokihere.mjs";
 import { spawn } from "node:child_process";
 import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -266,6 +267,11 @@ ANSWERS.basel = {
 routes["GET /api/desk"] = () => scenario.desk ?? { on: false };
 routes["GET /api/trying"] = () => ({ trying: scenario.trying ?? [] });
 routes["GET /api/account"] = () => ({ signedIn: false, name: "", asking: false, asks: [], ...scenario.account });
+const LOKI = { agent: true, key: false, running: false, known: null, name: "" };
+routes["GET /api/loki"] = () => {
+  const v = { ...LOKI, ...scenario.loki };
+  return { ...v, said: lokiInWords(v) };
+};
 routes["GET /api/keys"] = async () => ({ groups: await keysNow({ file: "/nonexistent" }) });
 const letGo = async () => {
   for (const l of listeners) l("released", {});
@@ -480,6 +486,10 @@ const STATES = [
   { name: "37j-nothing-to-connect", app: true, do: [page("Settings"), door("Connections")], wait: 700, has: "No Wi-Fi or Bluetooth was found" },
   { name: "38a-account", app: true, do: [page("Settings"), door("Virgil and models")], wait: 700, has: "Virgil never sees your password." },
   { name: "38b-account-signed-in", app: true, set: { account: { signedIn: true, name: "Anna" } }, do: [page("Settings"), door("Virgil and models")], wait: 700, has: "As Anna." },
+  { name: "38e-loki-not-connected", app: true, do: [page("Settings"), door("Virgil and models")], wait: 700, has: "This computer is not on your Loki account." },
+  { name: "38f-loki-connected", app: true, set: { loki: { key: true, running: true, known: true, name: "Anna" } }, do: [page("Settings"), door("Virgil and models")], wait: 700, has: "This computer is on your Loki account (Anna) and ready for work." },
+  { name: "38g-loki-code", app: true, set: { loki: { code: "BCDF-2345", page: "https://loki.orangecat.ch/compute?add=code" } }, wait: 600, sees: ".g-proposal .g-code", has: "BCDF-2345" },
+  { name: "38h-loki-code-small", set: { loki: { code: "BCDF-2345", page: "https://loki.orangecat.ch/compute?add=code" } }, wait: 600, sees: ".g-proposal .g-code", has: "BCDF-2345" },
   { name: "38c-in-your-name", app: true, set: { account: { signedIn: true, name: "Anna", asks: [ASK] } }, wait: 600, sees: ".g-proposal .g-primary", has: "Nothing is sent before your yes." },
   { name: "38d-in-your-name-small", set: { account: { signedIn: true, name: "Anna", asks: [ASK] } }, wait: 600, sees: ".g-proposal .g-primary", has: "Send work to a project" },
   // "Ask Virgil" on a file in the file manager: alone it waits for the question, with words it is sent.
@@ -527,6 +537,7 @@ const STATES = [
   { name: "41e-what-he-knows-narrow", app: { width: 420, height: 740 }, do: [type("What do you know about me?"), enter], wait: 700, sees: ".g-memory-line", has: "Only on this computer", yes: (c) => c.js(`document.querySelector(".g-page-name").getBoundingClientRect().height < 40`) },
   { name: "41f-nothing-yet", app: true, set: { memory: { on: false, items: [] } }, do: [type("What do you know about me?"), enter], wait: 700, has: "Nothing yet." },
   { name: "40g-back-to-the-answer", app: true, set: { holdLive: 4000 }, do: [type("how long does a pendulum take?"), enter, pause(700), clickNamed("New chat"), pause(300), click(".ck-history-open")], wait: 5000, has: "Four times as long" },
+  { name: "40j-named-by-the-wish", app: true, set: { holdLive: 6000 }, do: [type("Hey Virgil, can you please tell me how long a pendulum takes?"), enter, pause(700)], wait: 700, sees: ".ck-history", has: "Tell me how long a pendulum takes" },
   { name: "40e-found-inside", app: true, do: [typeIn(".ck-history-search input", "tabs")], wait: 900, sees: ".ck-history", has: "Yesterday", hasNot: "Earlier" },
   { name: "40d-while-he-answers", app: true, set: { holdLive: 6000 }, do: [type("why is it slow?"), enter, pause(500), type("and what can I do about it?"), enter], wait: 700, has: "Sends when this answer is done" },
   { name: "39b-a-new-world", app: true, wait: 900, sees: ".g-desk img", has: "dusk, noon, night, snow", set: { draft: { id: "my-the-winter-light", name: "The winter light", png: WORLD } } },

@@ -223,3 +223,18 @@ test("a conversation is found by what was said in it", async () => {
   assert.deepEqual(await chats.holding("  "), []);
   rmSync(dir, { recursive: true, force: true });
 });
+
+test("a chat is called by what was wanted, and a name the person gives it stays whole", async (t) => {
+  const dir = mkdtempSync(join(tmpdir(), "virgil-title-"));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const chats = new Chats(dir);
+  const title = async (id) => (await chats.list()).find((c) => c.id === id).title;
+  await chats.add("one", [{ id: "u1", role: "user", content: "Hey Virgil, can you please play some jazz?" }, { id: "a1", role: "assistant", content: "Playing." }]);
+  assert.equal(await title("one"), "Play some jazz");
+  const own = "Hey, please keep this name exactly as I wrote it, even though it is long";
+  await chats.name("one", `  ${own} `);
+  await chats.add("one", [{ id: "u2", role: "user", content: "and louder" }, { id: "a2", role: "assistant", content: "Louder." }]);
+  assert.equal(await title("one"), own);
+  await chats.add("two", [{ id: "u1", role: "user", content: "" }, { id: "a1", role: "assistant", content: "A picture of a cat." }]);
+  assert.equal(await title("two"), "New chat");
+});

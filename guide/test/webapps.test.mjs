@@ -6,7 +6,7 @@ import { access, chmod, mkdtemp, readFile, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { WEB_APPS } from "../server/apps.mjs";
-import { addedWebApps, addStandardApps, addWebApp, desktopEntry, removeWebApp, webLaunch } from "../server/webapps.mjs";
+import { addedWebApps, addStandardApps, addWebApp, desktopEntry, nameWindow, removeWebApp, webLaunch, windowName } from "../server/webapps.mjs";
 
 test("every web app has a page of its own and says who makes it", () => {
   assert.ok(WEB_APPS.length >= 5);
@@ -78,4 +78,23 @@ test("another program that wants a web app gone is not the person: they are aske
   await go(false, false);
   assert.deepEqual([gone.length, asked.length], [2, 2], "the person's own word to Virgil is enough");
   assert.ok((await go(true, false, "gimp")).proposed, "a program waits for its yes as before");
+});
+
+test("a browser's own name for the window leads to the app's icon, stays out of the menu and goes with the app", async () => {
+  // Read from Brave itself, on a hidden desktop: --class is not taken on Wayland.
+  assert.equal(windowName("brave", "http://localhost:8931/"), "brave-localhost__-Default");
+  const dir = join(await mkdtemp(join(tmpdir(), "names-")), "applications");
+  await addWebApp("loki", dir);
+  await nameWindow("loki", "/x/bin/brave", dir);
+  await nameWindow("loki", "/x/bin/brave", dir, "https://loki.orangecat.ch/compute?add=code");
+  for (const f of ["brave-loki.orangecat.ch__-Default.desktop", "brave-loki.orangecat.ch__compute-Default.desktop"]) {
+    const text = await readFile(join(dir, f), "utf8");
+    assert.match(text, /^Icon=tlonix-web-loki$/m);
+    assert.match(text, /^NoDisplay=true$/m);
+  }
+  assert.deepEqual(await addedWebApps(dir), ["loki"]);
+  await nameWindow("loki", "/x/tlonix-guide-shell", dir);
+  await removeWebApp("loki", dir);
+  await assert.rejects(access(join(dir, "brave-loki.orangecat.ch__compute-Default.desktop")));
+  await assert.rejects(access(join(dir, "brave-loki.orangecat.ch__-Default.desktop")));
 });

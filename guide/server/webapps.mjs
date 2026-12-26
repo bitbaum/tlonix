@@ -7,7 +7,7 @@
 import { spawn } from "node:child_process";
 import { access, copyFile, mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { homedir } from "node:os";
-import { delimiter, dirname, join } from "node:path";
+import { basename, delimiter, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { WEB_APPS, webApp } from "./apps.mjs";
 
@@ -54,6 +54,25 @@ export function desktopEntry(app, icon = "applications-internet") {
   ].join("\n");
 }
 
+// A Chromium browser does not take the window's name from --class on Wayland. It
+// calls it "<its own>-<site>_<path>-<profile>", and the desktop looks for an entry
+// of that name to find the icon. So there is one, kept out of the menu.
+// (Brave's was read from the browser itself; the others are Chromium's rule.)
+const NAMES = { brave: "brave", chromium: "chrome", "google-chrome-stable": "chrome", "google-chrome": "chrome", vivaldi: "vivaldi", "microsoft-edge": "msedge" };
+export function windowName(browser, url) {
+  const u = new URL(url);
+  return `${NAMES[browser]}-${`${u.hostname}_${u.pathname}`.replace(/[^A-Za-z0-9._-]/g, "_")}-Default`;
+}
+/** Before a web app opens in a browser: its window gets its own name and icon. */
+export async function nameWindow(id, cmd, dir = applicationsDir(), at) {
+  const browser = basename(cmd);
+  const app = webApp(id);
+  if (!app || !NAMES[browser]) return;
+  await mkdir(dir, { recursive: true });
+  const entry = desktopEntry(app, await putIcon(id, dir)).replace(/^StartupWMClass=.*$/m, "NoDisplay=true");
+  await writeFile(join(dir, `${windowName(browser, at ?? app.web)}.desktop`), entry);
+}
+
 /** The web apps this person has added, by id. */
 export async function addedWebApps(dir = applicationsDir()) {
   const names = await readdir(dir).catch(() => []);
@@ -72,6 +91,9 @@ export async function removeWebApp(id, dir = applicationsDir()) {
   const app = webApp(id);
   if (!app) throw new Error(`there is no web app called "${id}"`);
   await rm(fileOf(id, dir), { force: true });
+  // Its windows' names too, for every page it was opened at.
+  const its = new RegExp(`^(?:${[...new Set(Object.values(NAMES))].join("|")})-${new URL(app.web).hostname.replaceAll(".", "\\.")}_.*\\.desktop$`);
+  for (const f of await readdir(dir).catch(() => [])) if (its.test(f)) await rm(join(dir, f), { force: true });
   for (const { to } of iconPlaces(id, dir)) await rm(to, { force: true });
   return { removed: id, sentence: `${app.name} is gone from your apps.` };
 }
@@ -121,5 +143,6 @@ export async function webLaunch(id, env = process.env, at) {
 
 export async function openWebApp(id, env = process.env) {
   const { cmd, args } = await webLaunch(id, env);
+  await nameWindow(id, cmd, applicationsDir(env)).catch(() => {}); // (without it only the icon is plain)
   spawn(cmd, args, { detached: true, stdio: "ignore" }).unref();
 }

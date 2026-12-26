@@ -1,0 +1,42 @@
+{
+  "id": "chat-names",
+  "at": "2026-12-25T22:30:00Z",
+  "works": true,
+  "words": {
+    "en": {
+      "title": "Chats are named by what you wanted",
+      "body": [
+        "<p>“Hey Virgil, can you please play some jazz?” is now called “Play some jazz” in the list of chats. This works in English, German, French, Spanish and Portuguese, and no AI is asked for it.</p>",
+        "<p>A name you give a chat yourself is kept whole, however long it is. Chats you already have keep their names.</p>"
+      ]
+    },
+    "de": {
+      "title": "Chats heissen nach dem, was Sie wollten",
+      "body": [
+        "<p>„Hey Virgil, kannst du mir bitte die Rechnung erklären?“ heisst in der Liste der Chats jetzt „Die Rechnung erklären“. Das geht auf Deutsch, Englisch, Französisch, Spanisch und Portugiesisch, und keine KI wird dafür gefragt.</p>",
+        "<p>Ein Name, den Sie einem Chat selbst geben, bleibt ganz, egal wie lang er ist. Bestehende Chats behalten ihren Namen.</p>"
+      ]
+    },
+    "es": {
+      "title": "Los chats se llaman como lo que querías",
+      "body": [
+        "<p>«Por favor, busca un vuelo barato a Lima» se llama ahora «Busca un vuelo barato a Lima» en la lista de chats. Funciona en español, inglés, alemán, francés y portugués, y no se pregunta a ninguna IA.</p>",
+        "<p>El nombre que tú le das a un chat se conserva entero, por largo que sea. Los chats que ya tienes conservan su nombre.</p>"
+      ]
+    },
+    "fr": {
+      "title": "Les conversations portent le nom de ce que vous vouliez",
+      "body": [
+        "<p>« Bonjour, pouvez-vous m'aider à écrire une lettre ? » s'appelle maintenant « Écrire une lettre » dans la liste des conversations. Cela marche en français, anglais, allemand, espagnol et portugais, sans interroger d'IA.</p>",
+        "<p>Le nom que vous donnez vous-même à une conversation est gardé en entier, même long. Vos conversations existantes gardent leur nom.</p>"
+      ]
+    },
+    "pt-BR": {
+      "title": "As conversas têm o nome do que você queria",
+      "body": [
+        "<p>“Oi, você pode me ajudar a escrever uma carta?” agora se chama “Escrever uma carta” na lista de conversas. Funciona em português, inglês, alemão, francês e espanhol, sem perguntar a nenhuma IA.</p>",
+        "<p>O nome que você mesmo dá a uma conversa fica inteiro, por mais longo que seja. As conversas que você já tem mantêm o nome.</p>"
+      ]
+    }
+  }
+}

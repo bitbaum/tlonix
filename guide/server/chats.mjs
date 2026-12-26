@@ -9,16 +9,13 @@
 
 import { mkdir, readdir, readFile, rename, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
+import { deriveTitle } from "../shared/title.mjs";
 
 const ID = /^[A-Za-z0-9_-]{1,64}$/;
-const TITLE = 48;
 const MAX_MESSAGES = 1000;
 
-const titleOf = (text) => {
-  const line = String(text || "").replace(/\s+/g, " ").trim();
-  if (line.length <= TITLE) return line || "New chat";
-  return `${line.slice(0, TITLE).replace(/\s+\S*$/, "")}…`;
-};
+/** What the person calls it stays as they wrote it; the list shortens what is too wide. */
+const named = (text) => String(text || "").replace(/\s+/g, " ").trim().slice(0, 200).trim() || "New chat";
 
 /** Without capitals and accents: "zurich" finds "Zürich". */
 const plain = (text) => String(text || "").normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
@@ -109,7 +106,7 @@ export class Chats {
   add(id, messages, after) {
     this.file(id);
     return this.write(async () => {
-      const c = (await this.get(id)) || { id, title: titleOf(messages.find((m) => m.role === "user")?.content), messages: [], head: null };
+      const c = (await this.get(id)) || { id, title: deriveTitle(messages.find((m) => m.role === "user")?.content || "") ?? "New chat", messages: [], head: null };
       let parent = after === undefined || (after !== null && !c.messages.some((m) => m.id === after)) ? c.head : after;
       for (const m of messages) {
         c.messages.push({ ...m, parent });
@@ -142,7 +139,7 @@ export class Chats {
     this.file(id);
     return this.write(async () => {
       const c = await this.get(id);
-      if (c) await this.put({ ...c, title: titleOf(title) });
+      if (c) await this.put({ ...c, title: named(title) });
     });
   }
   /** Kept at the top of the list, or not any more. */

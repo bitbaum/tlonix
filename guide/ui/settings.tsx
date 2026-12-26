@@ -4,7 +4,7 @@
 import { Children, useEffect, useState, type ReactNode } from "react";
 import { ago, api } from "./api";
 import { Control, type Change } from "./controls";
-import type { AccountView, Area, AreaPage, Computer, Models, Option, Place, Recent, Setting, SpeechView, SystemPage, Value } from "./types";
+import type { AccountView, LokiView, Area, AreaPage, Computer, Models, Option, Place, Recent, Setting, SpeechView, SystemPage, Value } from "./types";
 
 export type Asked = { area?: string; setting?: string };
 
@@ -263,6 +263,33 @@ export function Account({ account, onTrouble }: { account: AccountView | null; o
           {account?.signedIn ? "Sign out" : account?.asking ? "Stop" : "Sign in"}
         </button>
       </div>
+    </section>
+  );
+}
+
+/** This computer on their Loki account: looked up when the page opens, and changed right here. */
+export function LokiHere({ loki, onTrouble, onAsk }: { loki: LokiView | null; onTrouble: Ctx["onTrouble"]; onAsk: Ctx["onAsk"] }) {
+  const [sure, setSure] = useState(false);
+  const go = (act: string) => (setSure(false), api<LokiView & { missing?: boolean }>("/api/loki", { act }).then((v) => void (v.missing && onAsk("Connect this computer to my Loki", { area: "virgil" }))).catch((e) => onTrouble(e.message)));
+  const on = Boolean(loki?.key && loki.known !== false);
+  return (
+    <section className="g-place g-facts" aria-label="This computer on Loki">
+      <header>
+        <h2>This computer on Loki</h2>
+      </header>
+      <p className="g-quiet">On your Loki account, this computer can do work you send it from anywhere. It works as you, with your files and your tools, while you are logged in here.</p>
+      <div className="g-fact">
+        <span className="g-name">{!loki ? "Looking…" : loki.code ? "Waiting for your yes" : on ? "Connected" : "Not connected"}</span>
+        <span>{sure ? "Work that Loki is doing here now stops." : loki?.said}</span>
+        {loki?.code ? (
+          <button type="button" className="g-ghost small" onClick={() => void go("stop")}>Stop</button>
+        ) : on ? (
+          <button type="button" className="g-ghost small" onClick={() => (sure ? void go("disconnect") : setSure(true))}>{sure ? "Yes, disconnect" : "Disconnect"}</button>
+        ) : (
+          <button type="button" className="g-ghost small" disabled={!loki} onClick={() => void go("connect")}>Connect</button>
+        )}
+      </div>
+      {loki?.code ? <p className="g-code">{loki.code}</p> : null}
     </section>
   );
 }

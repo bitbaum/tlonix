@@ -38,7 +38,8 @@ export function openHand({ ask = askKwin, find = findToOpen, open = openThing, p
     async go(p) {
       const { found } = p.do;
       const own = found.kind === "app" ? basename(found.file, ".desktop").toLowerCase() : null;
-      await open(found);
+      // A tab in a terminal that was open: there is no window to wait for, or to close.
+      if ((await open(found))?.tab) return void (p.back = "none");
       const t0 = Date.now();
       for (let ms = 60; Date.now() - t0 < patience; ms = Math.min(ms * 1.3, 400)) {
         const all = await windows();

@@ -7,7 +7,7 @@
 import { StrictMode, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type MouseEvent, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 import { ChatHistory, ChatMessage, ChatThread, Composer, DEFAULT_CHAT_APP_LABELS, DEFAULT_THREAD_LABELS, ModelChip, ThinkingRow, useAttachments, useDictation, type ChatMessageData, type ThinkingStep } from "@bitbaum/chatkit/react";
-import { filterConversations, newId, type ConversationSummary } from "@bitbaum/chatkit";
+import { deriveTitle, filterConversations, newId, type ConversationSummary } from "@bitbaum/chatkit";
 import type { Attachment } from "@bitbaum/chatkit";
 import type { AnotherAnswer, ComposerHandle, RichRenderers } from "@bitbaum/chatkit/react";
 import katex from "katex";
@@ -26,9 +26,9 @@ import { Control, fmt } from "./controls";
 import { NowPlaying } from "./playing";
 import { PlaceView } from "./place";
 import { MemoryPage } from "./memory";
-import { Account, BEHIND, findPages, Privacy, SettingsArea, SettingsHome, SystemPages, ThisComputer, type Asked } from "./settings";
+import { Account, LokiHere, BEHIND, findPages, Privacy, SettingsArea, SettingsHome, SystemPages, ThisComputer, type Asked } from "./settings";
 import { Pages, Rail, RailButton, type Page } from "./rail";
-import type { AccountView, MemoryView, Area, AreaPage, Ask, DeskView, Draft, SystemPage, Models, Playing, Place, App, Card, CardItem, Mood, Offer, Option, Proposal, Trial, Recent, Setting, SpeechView, ThinkView, Value } from "./types";
+import type { AccountView, LokiView, MemoryView, Area, AreaPage, Ask, DeskView, Draft, SystemPage, Models, Playing, Place, App, Card, CardItem, Mood, Offer, Option, Proposal, Trial, Recent, Setting, SpeechView, ThinkView, Value } from "./types";
 
 type Said = { text: string; attachments: Attachment[] };
 /** An attachment as the file the paperclip would have read. */
@@ -113,6 +113,8 @@ function stepFor(name: string, input: any): ThinkingStep {
     case "my_products":
     case "use_product":
       return { label: "Looking into your account", detail: short(String(input?.name || "").replace(/^(orangecat|loki)_/, "").replaceAll("_", " ")) };
+    case "loki_here":
+      return { label: "Looking at Loki on this computer" };
     case "remember":
       return { label: "Remembering", detail: short(input?.words) };
     case "forget":
@@ -203,6 +205,7 @@ function App() {
   const [desk, setDesk] = useState<DeskView>({ on: false });
   const [memory, setMemory] = useState<MemoryView | null>(null);
   const [account, setAccount] = useState<AccountView | null>(null);
+  const [loki, setLoki] = useState<LokiView | null>(null);
   const [proposals, setProposals] = useState<Record<string, Proposal>>({});
   const [messages, setMessages] = useState<ChatMessageData[]>([]);
   // The answer being given, and in which conversation: it goes on there while
@@ -341,6 +344,10 @@ function App() {
 
   const refreshPlace = useCallback(() => void loadValues(placeSettings.map((s) => s.id)), [loadValues, placeSettings]);
 
+  // Whether this computer is on their Loki account is looked up when they look.
+  useEffect(() => {
+    if (area?.id === "virgil") api<LokiView>("/api/loki").then(setLoki).catch(() => {});
+  }, [area?.id]);
   const refreshArea = useCallback(() => void loadValues(areaSettings.map((s) => s.id)), [loadValues, areaSettings]);
 
   const loadRecent = useCallback(async () => {
@@ -377,6 +384,7 @@ function App() {
     api<AccountView & { asks: Ask[] }>("/api/account")
       .then(({ asks, ...a }) => (setAccount(a), setAsks(Object.fromEntries(asks.map((x) => [x.id, x])))))
       .catch(() => {});
+    api<LokiView>("/api/loki").then(setLoki).catch(() => {});
     api<{ trying: Trial[] }>("/api/trying").then((r) => setTrials(Object.fromEntries(r.trying.map((t) => [t.id, t])))).catch(() => {});
     api<{ proposals: Proposal[] }>("/api/system")
       .then((r) => setProposals(Object.fromEntries(r.proposals.map((p) => [p.id, p]))))
@@ -489,6 +497,7 @@ function App() {
               });
             } else if (ev === "memory") setMemory(data);
             else if (ev === "account") setAccount(data);
+            else if (ev === "loki") setLoki(data);
             else if (ev === "account-trouble") setNote(data.message);
             else if (ev === "desk") setDesk(data);
             else if (ev === "draft") {
@@ -1010,7 +1019,7 @@ function App() {
   const skyLook = byId.get("wallpaperLook");
   const deskStyle = byId.get("deskStyle");
   const open = Object.values(proposals);
-  const standing = open.length + Object.keys(trials).length + Object.keys(asks).length + (desk.on && desk.png ? 1 : 0) + (draft ? 1 : 0); // cards that wait for a yes, of both kinds
+  const standing = open.length + Object.keys(trials).length + Object.keys(asks).length + (loki?.code ? 1 : 0) + (desk.on && desk.png ? 1 : 0) + (draft ? 1 : 0); // cards that wait for a yes, of both kinds
   const getApp = (attr: string) => {
     setQuery("");
     setPanel(null);
@@ -1119,7 +1128,7 @@ function App() {
   );
   const history = (slot?: ReactNode) => (
     <ChatHistory
-      conversations={running && !chats.list.some((c) => c.id === running.chat) ? [{ id: running.chat, title: running.asked || "New chat", updatedAt: new Date().toISOString() }, ...chats.list] : chats.list}
+      conversations={running && !chats.list.some((c) => c.id === running.chat) ? [{ id: running.chat, title: deriveTitle(running.asked || "") ?? "New chat", updatedAt: new Date().toISOString() }, ...chats.list] : chats.list}
       state={chats.state}
       activeId={page ? null : chatId.current}
       busyIds={running ? new Set([running.chat]) : NOBODY}
@@ -1212,6 +1221,18 @@ function App() {
   // seen wherever the page is scrolled to.
   const waits = (
     <>
+            {loki?.code ? (
+              <div className="g-proposal waits">
+                <p className="g-sentence">Your code for Loki</p>
+                <p className="g-code">{loki.code}</p>
+                <p className="g-progress busy">Type it in the Loki window and say yes there. This closes by itself.</p>
+                <div className="g-actions">
+                  <button type="button" className="g-ghost" onClick={() => void api("/api/loki", { act: "stop" }).catch((e) => setNote(e.message))}>
+                    Stop
+                  </button>
+                </div>
+              </div>
+            ) : null}
             {Object.values(asks).map((a) => (
               <AskCard key={a.id} a={a} onTrouble={setNote} onGone={() => setAsks(({ [a.id]: _, ...rest }) => rest)} />
             ))}
@@ -1530,6 +1551,7 @@ function App() {
                 <SettingsArea area={area} focus={shownSetting} ctx={settingsCtx} onRefresh={refreshArea}>
                   {area.id === "computer" ? <ThisComputer onAsk={settingsCtx.onAsk} onTrouble={setNote} /> : null}
                   {area.id === "virgil" ? <Account account={account} onTrouble={setNote} /> : null}
+                  {area.id === "virgil" ? <LokiHere loki={loki} onTrouble={setNote} onAsk={settingsCtx.onAsk} /> : null}
                   {area.id === "privacy" ? <Privacy models={models} speech={speech} account={account} onPage={settingsCtx.onPage} /> : null}
                 </SettingsArea>
               ) : (

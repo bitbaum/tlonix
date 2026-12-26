@@ -56,6 +56,7 @@ import { ownWorlds, run } from "./drivers.mjs";
 import { isAside, isQuestion, shortAnswer, SPOKEN, stepLine } from "./talk.mjs";
 import { Reading } from "./web.mjs";
 import { Account } from "./account.mjs";
+import { LokiHere, inWords as lokiInWords } from "./lokihere.mjs";
 import { askLine, Products } from "./products.mjs";
 import { Desk, deskParts } from "./desk.mjs";
 import { ID as OWN_WORLD, Maker, makerParts } from "./maker.mjs";
@@ -68,7 +69,7 @@ import { makeProvider } from "./model/provider.mjs";
 import { systemStatus } from "./inspect.mjs";
 import { appOffer, heldOffer, offerSource, speechOffer, updateSource } from "./offers.mjs";
 import { choicesUnder, isAppName, removeWish, searchApps, shelves, withChoices } from "./apps.mjs";
-import { addedWebApps, addStandardApps, addWebApp, openWebApp, removeWebApp } from "./webapps.mjs";
+import { addedWebApps, addStandardApps, addWebApp, nameWindow, openWebApp, removeWebApp, webLaunch } from "./webapps.mjs";
 import { openPage, openScreen } from "./screens.mjs";
 import { computer, healthWords } from "./computer.mjs";
 import { launch, menuApps } from "./open.mjs";
@@ -230,7 +231,16 @@ async function serve() {
   const openai = detectOpenAiEnv(env);
   const chats = new Chats(join(stateDir, "chats"));
   const radio = new Radio({ events, log, own: ownMusic, places: musicPlaces() });
-  const doing = makeDoing({ radio, remove: (id) => takes.removeWeb(id) });
+  const lokiHere = new LokiHere({
+    open: async (page) => {
+      const { cmd, args } = await webLaunch("loki", env, page);
+      await nameWindow("loki", cmd, undefined, page).catch(() => {});
+      await launch(cmd, args);
+    },
+    log,
+    changed: (v) => events.emit("loki", { ...v, said: lokiInWords(v) }),
+  });
+  const doing = makeDoing({ radio, loki: lokiHere, remove: (id) => takes.removeWeb(id) });
   const account = new Account({ open: (url) => launch("xdg-open", [url]), keep: secret("orangecat-account", "OrangeCat sign-in"), log, changed: () => void account.view().then((v) => events.emit("account", v)) });
   const products = new Products({ account, record: () => takes.record, changed: (ask) => events.emit("ask", ask) });
   // What the person told him about themselves. When it changes, a model with a
@@ -603,7 +613,7 @@ async function serve() {
     },
   };
   const trying = new Trying({ log, changed: (t) => events.emit("trying", t) });
-  const toolCtx = () => ({ mind, trying, state, system, catalogue, moods, screen, doing, namesStay: () => namesStay, reading, report, products, desk, ask: askDesk, maker, stopped: () => unwanted, outside: () => !turnBusy, confirm: async (q) => (visible || (await toggle(true, "app").catch(() => {})), await products.confirm(q)) });
+  const toolCtx = () => ({ loki: lokiHere, mind, trying, state, system, catalogue, moods, screen, doing, namesStay: () => namesStay, reading, report, products, desk, ask: askDesk, maker, stopped: () => unwanted, outside: () => !turnBusy, confirm: async (q) => (visible || (await toggle(true, "app").catch(() => {})), await products.confirm(q)) });
   const offers = offerSource(() => systemStatus());
   // The setup that suits this computer: read anew each time, it takes milliseconds.
   async function setup() {
@@ -1319,6 +1329,17 @@ async function serve() {
       await takes.record.forget("product");
       return view;
     },
+    "GET /api/loki": async () => {
+      const v = await lokiHere.view();
+      return { ...v, said: lokiInWords(v) };
+    },
+    "POST /api/loki": async (req) => {
+      const { act } = await readJson(req);
+      if (act === "connect") return await lokiHere.connect();
+      if (act === "disconnect") return await lokiHere.disconnect();
+      lokiHere.stop();
+      return {};
+    },
     "POST /api/ask/answer": async (req) => {
       const { id, yes } = await readJson(req);
       return await products.answer(String(id), yes === true);
@@ -1381,7 +1402,7 @@ async function serve() {
     "POST /api/system/cancel": async (req) => system.cancel(String((await readJson(req)).id)),
     "GET /api/events": (req, res) => {
       const send = sse(res);
-      const fns = ["pending", "recent", "system", "values", "looked", "show", "playing", "speech", "thinking", "models", "said", "chat", "listen", "released", "tapped", "account", "account-trouble", "ask", "desk", "draft", "memory", "trying"].map((ev) => {
+      const fns = ["pending", "recent", "system", "values", "looked", "show", "playing", "speech", "thinking", "models", "said", "chat", "listen", "released", "tapped", "account", "account-trouble", "loki", "ask", "desk", "draft", "memory", "trying"].map((ev) => {
         const fn = (data) => send(ev, data);
         events.on(ev, fn);
         return [ev, fn];
