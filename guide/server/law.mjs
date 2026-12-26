@@ -1,4 +1,4 @@
-// The law as it stands, from Solon (https://solon.orangecat.ch), which holds
+// The law as it stands, from Solon, bitbaum's app for the law, which holds
 // official texts and says where each was read. No account is needed, and only
 // the words of the search and the places leave the computer, as with a search
 // of the web.
