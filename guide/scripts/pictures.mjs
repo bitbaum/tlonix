@@ -154,6 +154,7 @@ const our = new OurApps({
         previews.push({ name, args });
         if (scenario.broken === name) return { isError: true, text: "Loki is being updated." };
         if (name === "ask_loki") return { text: "Two things moved today: **bakery-website** got its opening hours, and the choir planner waits for your answer about the cake list." };
+        if (name === "orangecat_conversation") return { text: "", structured: { conversation_id: null, turns: scenario.said ?? [], url: null } };
         if (name === "orangecat_talk") return args.bot_id
           ? { text: "Scout answered, and asks for a yes.", structured: { text: "The back room at Café Lang is free on 16 January and holds sixty people. I can write to them and ask them to keep it for you.", waiting: [{ id: "w9", sentence: "Write to Café Lang: “Please keep the back room for us on 16 January, from 19:00.”", yes_does: "Sends the message in your name.", asked_by: { name: "Scout" }, reaches_others: true }] } }
           : { text: "Your Cat answered.", structured: { text: "Two things today: the dentist at 9:00, and the invoice for Marta. The milk is overdue since yesterday.", waiting: [] } };
@@ -180,12 +181,12 @@ const routes = {
     return await our.do(app, act, args);
   },
   "POST /api/our/undo": async (req) => await our.undo((await readJson(req)).undo),
-  "GET /api/our/talk": async (req, res, u) => ({ turns: (await our.chat(u.searchParams.get("with") || "loki")).turns }),
+  "GET /api/our/talk": async (req, res, u) => ({ turns: await our.turns(u.searchParams.get("with") || "loki") }),
   "POST /api/our/talk": async (req) => {
     const q = await readJson(req);
     return await our.ask(q.text, q.with);
   },
-  "POST /api/our/talk/new": async (req) => (await our.anew((await readJson(req)).with), {}),
+  "POST /api/our/talk/new": async () => (await our.anew(), {}),
   "GET /api/offers": () => ({ offers: scenario.offers }),
   "GET /api/apps": (req, res, u) => {
     const q = u.searchParams.get("q");
@@ -633,6 +634,7 @@ const STATES = [
   { name: "45f-orangecat-talk", own: "orangecat", set: IN, do: [clickNamed("Talk")], has: "What is on your mind?", sees: ".ck-composer textarea" },
   { name: "45g-orangecat-cat-answers", own: "orangecat", set: IN, do: [clickNamed("Talk"), pause(300), type("What is on today?"), enter], wait: 900, has: "the invoice for Marta", yes: (c) => c.js(`innerHeight - document.querySelector(".ck-composer").getBoundingClientRect().bottom < 60`) },
   { name: "45h-orangecat-bot-asks", own: "orangecat", set: IN, do: [clickNamed("Talk"), pause(300), clickNamed("Scout"), pause(300), type("Find a room for the winter concert"), enter], wait: 900, has: "Sends the message in your name.", sees: ".o-asks .g-primary" },
+  { name: "45j-orangecat-said-on-the-website", own: "orangecat", set: { ...IN, said: [{ from: "me", text: "What do I offer at the moment?", at: "2026-12-26T09:00:00Z" }, { from: "cat", text: "Two things: guitar lessons, and the cargo bike for a day.", at: "2026-12-26T09:00:04Z" }] }, do: [clickNamed("Talk")], wait: 700, has: "the cargo bike for a day" },
   { name: "45i-orangecat-bot-yes-narrow", own: "orangecat", app: { width: 400, height: 760 }, set: IN, do: [clickNamed("Talk"), pause(300), clickNamed("Scout"), pause(300), type("Find a room for the winter concert"), enter, pause(700), clickNamed("Yes")], wait: 700, has: "Your yes is given.", yes: () => previews.some((p) => p.name === "orangecat_decide" && p.args.id === "w9" && p.args.decision === "yes") },
   { name: "45e-orangecat-waiting-narrow", own: "orangecat", app: { width: 400, height: 760 }, set: IN, do: [clickStart("Waiting for you")], has: "Anyone can see it.", sees: ".g-primary" },
   { name: "39b-a-new-world", app: true, wait: 900, sees: ".g-desk img", has: "dusk, noon, night, snow", set: { draft: { id: "my-the-winter-light", name: "The winter light", png: WORLD } } },
