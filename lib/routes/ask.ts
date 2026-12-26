@@ -57,6 +57,11 @@ import { visitorKey } from "@/lib/visitor";
  */
 /** Enough for a full answer, and for a reasoning model's thinking before it. */
 export const MAX_ANSWER_TOKENS = 700;
+/**
+ * A question about a paper: the model thinks over thousands of the paper's
+ * words before it writes, and 700 ended answers in the middle of a sentence.
+ */
+export const MAX_PAPER_ANSWER_TOKENS = 1_800;
 
 const TextAttachmentSchema = z.object({
   kind: z.literal("text"),
@@ -266,7 +271,9 @@ export async function handleAsk(request: Request, deps: AskDeps): Promise<Respon
         env: callEnv,
         app: AI_APP,
         feature: "ask",
-        maxTokens: MAX_ANSWER_TOKENS,
+        maxTokens: paper ? MAX_PAPER_ANSWER_TOKENS : MAX_ANSWER_TOKENS,
+        // The reader waits for the first word while a reasoning model thinks about a whole paper.
+        ...(paper ? { reasoning: "light" as const } : {}),
         temperature: 0.2,
         timeoutMs: 30_000,
         firstTokenMs: 8_000,
