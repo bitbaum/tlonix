@@ -1137,11 +1137,19 @@ Measured, not estimated; where a number is missing it says so.
   About 4 of each is the night sky itself, with its stars; at dusk every
   figure is 4 to 5 less. The same program drawing nothing took 6, which is
   taken off. Other programs were using the same graphics while this was
-  measured, so these are upper bounds. (Measured before 26 December 2026.
-  Hearth lane, the Rain quarter and the steam works were drawn anew since; in
-  software they cost what the cathedral and the garden cost.) With a World drawn 2 to 12 times a
+  measured, so these are upper bounds.
+
+  Since 26 December 2026 the sky is drawn twice a second and not at every
+  step of the World, and three Worlds are drawn anew. Counted again that day
+  at 1920x1080 and three quarters size, at night, by the time Linux says the
+  graphics worked for it (nothing taken off): the Library 8, Hearth lane 24,
+  the Rain quarter 23, the steam works 23. So the three new ones are the
+  heavy ones: with three screens on this laptop they come out at the half,
+  soft size, where the Library is drawn at every pixel.
+
+  With a World drawn 2 to 12 times a
   second in calm weather, that keeps the graphics busy between 1 and 13
-  percent of the time at night; in rain, at 30 a second and never above
+  percent of the time at night; in rain, at 30 a second and
   three quarters size, a quarter to four tenths of it. Qt shows each new
   drawing with a second, empty frame, so the screen is refreshed twice for
   each. Processor use and battery life have not been measured.
