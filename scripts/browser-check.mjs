@@ -398,6 +398,23 @@ async function run(origin, browser) {
     expect(`home at ${mw}px keeps .ask-fab clear of .sky-real caption`, !homeMobile.fabOverlapsSky);
     expect(`home at ${mw}px keeps Menu button inside viewport`, !homeMobile.menuClipped);
 
+    // On a page to read, Ask Virgil stands in the bar along the bottom, on nothing the page says
+    await go("/library.html");
+    await until("the Ask button", 'Boolean(document.querySelector(".ask-fab"))');
+    await sleep(300);
+    const askBar = await evaluate(`(() => {
+      const b = document.querySelector(".ask-fab").getBoundingClientRect();
+      return { top: Math.round(innerHeight - b.top), pad: parseFloat(getComputedStyle(document.body).paddingBottom) };
+    })()`);
+    expect(
+      `library at ${mw}px keeps .ask-fab inside the bottom bar, which the page ends above`,
+      askBar.top > 0 && askBar.top <= askBar.pad,
+      `top=${askBar.top} pad=${askBar.pad}`,
+    );
+    await go("/");
+    await until("home again", 'Boolean(document.querySelector(".menu-btn"))');
+    await sleep(300);
+
     // Open mobile menu and verify top clearance below header + hidden .ask-fab
     await evaluate('document.querySelector(".menu-btn")?.click(); true');
     await until("mobile menu open", 'document.documentElement.classList.contains("menu-open")');

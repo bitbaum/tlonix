@@ -90,6 +90,7 @@
         ":where(.ask-fab:focus-visible){outline:2px solid var(--accent,#e8c07a);outline-offset:3px}" +
         ":where(.ask-fab-dot){width:7px;height:7px;border-radius:50%;background:var(--accent,#e8c07a);" +
         "box-shadow:0 0 10px color-mix(in srgb,var(--accent,#e8c07a) 75%,transparent)}" +
+        ":where(.ask-fab-page,.ask-fab-verb){display:none}" +
         ":where(.ask-fab kbd){font:400 .7rem/1 var(--font-mono,ui-monospace,monospace);" +
         "color:var(--ink-3,#a4a4ae);padding:.16rem .36rem;border-radius:5px;" +
         "border:1px solid rgba(128,128,128,.28);background:rgba(128,128,128,.1)}" +
@@ -108,19 +109,38 @@
     }
     return root;
   }
-  function labelFab() {
-    if (!fab) return;
+  // The button's words in the page's language (site/js/common.js), else English:
+  // `ask` where it is a button, `page` where it is a line to write on (a
+  // phone's bottom bar), `verb` where there is room for one word (the margin).
+  function words() {
     var who = guideName() || "Virgil";
-    var safe = who.replace(/[<>&"]/g, "");
-    fab.setAttribute("aria-label", "Ask " + who + " (Ctrl+.)");
-    fab.innerHTML =
-      '<span class="ask-fab-dot" aria-hidden="true"></span>' +
-      "<span>Ask " +
-      safe +
-      "</span>" +
-      '<kbd aria-hidden="true">Ctrl+.</kbd>';
-    if (panel) panel.setAttribute("aria-label", "Ask " + who);
-    if (frame) frame.title = "Ask " + who;
+    var own = typeof window.tlonixAskWords === "function" ? window.tlonixAskWords(who) : {};
+    return {
+      ask: own.ask || "Ask " + who,
+      page: own.page || "Ask " + who + " about this page",
+      verb: own.verb || "Ask",
+    };
+  }
+  function labelFab() {
+    var say = words();
+    if (panel) panel.setAttribute("aria-label", say.ask);
+    if (frame) frame.title = say.ask;
+    if (!fab) return;
+    fab.setAttribute("aria-label", say.ask + " (Ctrl+.)");
+    var parts = [
+      ["span", "ask-fab-dot", ""],
+      ["span", "ask-fab-t", say.ask],
+      ["span", "ask-fab-page", say.page],
+      ["span", "ask-fab-verb", say.verb],
+      ["kbd", "", "Ctrl+."],
+    ].map(function (p) {
+      var el = document.createElement(p[0]);
+      if (p[1]) el.className = p[1];
+      el.textContent = p[2];
+      el.setAttribute("aria-hidden", "true");
+      return el;
+    });
+    fab.replaceChildren.apply(fab, parts);
   }
   function mountFab() {
     if (fab || !document.body) return;
@@ -193,10 +213,10 @@
     panel.className = "ask-panel";
     panel.hidden = true;
     panel.setAttribute("role", "dialog");
-    panel.setAttribute("aria-label", "Ask " + (guideName() || "Virgil"));
+    panel.setAttribute("aria-label", words().ask);
 
     frame = document.createElement("iframe");
-    frame.title = "Ask " + (guideName() || "Virgil");
+    frame.title = words().ask;
     frame.setAttribute("allow", "microphone; clipboard-write");
     var src = new URL(EMBED);
     src.searchParams.set("theme", theme());

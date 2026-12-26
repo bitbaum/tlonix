@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-26T12:16:16.517Z",
+ "updatedAt": "2026-12-26T20:54:34.255Z",
  "papers": [
   {
    "id": "arxiv:2612.40616",
@@ -669,6 +669,42 @@
    "abstract": "Interactive video world models are usually improved with more data and more training steps, and each new capability often requires re-running the full pipeline of bidirectional training, teacher-forced training, and DMD. We present SolarWM-Lite, a training framework, and SolarWM-H3-Lite, its 33B camera-controlled world model. For data, we curate 67k clips, under 5% of a 1.43M-clip corpus, balancing event-rich dynamics, aligned audio, and clean camera motion. This reduces FVD by 23% with one-fifth the bidirectional adaptation steps while preserving MiniMax-H3's native audio-video and text-prompted event generation capabilities. For capabilities, we train each LoRA once on the teacher-forced causal model and plug it directly into the distilled 4-step student, adding text-triggered events or scene memory without re-distillation. Experiments show that our bidirectional model ranks first on the short-clip WBench benchmark, and our 4-step student with Memory LoRA ranks first on the long-rollout Orbia benchmark while generating 768p video at 24.4 FPS."
   },
   {
+   "id": "arxiv:2612.39882",
+   "title": "Store of Value or Settlement Asset? Stablecoin Use Among Highly Active Ethereum Wallets",
+   "url": "https://arxiv.org/abs/2612.39882",
+   "authors": [
+    "Benjamin Gillen",
+    "Gourab Mukherjee",
+    "Austin Pollok"
+   ],
+   "moreAuthors": 0,
+   "where": "arXiv",
+   "publishedOn": "2026-12-23",
+   "preprint": true,
+   "topics": [
+    "freedom-tech"
+   ],
+   "excerpt": "We consider the use of dollar-denominated stablecoins as settlement assets and stores of value. Financial intermediaries that settle transactions require sufficient liquidity to meet payment obligations, whereas those holding stablecoins for customers must safeguard the assets…",
+   "abstract": "We consider the use of dollar-denominated stablecoins as settlement assets and stores of value. Financial intermediaries that settle transactions require sufficient liquidity to meet payment obligations, whereas those holding stablecoins for customers must safeguard the assets entrusted to them. Distinguishing between these uses is difficult, as blockchain records provide limited information about the economic purpose of transfers. We study stablecoin circulation and retention at 1,000 highly active Ethereum addresses over 2020-2024. We model weekly transfer activity, total flow and flow imbalance using generalised linear mixed models. Since stablecoins are fungible, we reconstruct holding times and subsequently fit a two-part model accommodating immediate departures and right censoring. We find that inflows and outflows closely match in 70.2% of weekly observations with stablecoin activity and that, under our reconstruction, 76.3% of incoming value leaves the receiving wallet within 24 hours. Mean transfer volume increases significantly during the Terra-Luna collapse, the failure of the cryptocurrency exchange FTX and the temporary loss of USD Coin's dollar peg following the failure of Silicon Valley Bank. At comparable transfer volumes, we find little evidence of greater flow imbalance. Our findings provide stronger evidence for settlement than for long-term retention among the wallets we study."
+  },
+  {
+   "id": "arxiv:2612.38273",
+   "title": "Testing Security Conditions for Bitcoin's Post-Quantum Migration: Spending Paths, Adoption and Residual Access",
+   "url": "https://arxiv.org/abs/2612.38273",
+   "authors": [
+    "Nazmus Salehin Sammo"
+   ],
+   "moreAuthors": 0,
+   "where": "arXiv",
+   "publishedOn": "2026-12-23",
+   "preprint": true,
+   "topics": [
+    "freedom-tech"
+   ],
+   "excerpt": "Bitcoin's transition to post-quantum (PQ) signatures can expose coins during coexistence and strand owners when older spending paths retire. We define six consensus states with separate authorisation and continued-access conditions. In Tamarin models, a hybrid spend can disclose…",
+   "abstract": "Bitcoin's transition to post-quantum (PQ) signatures can expose coins during coexistence and strand owners when older spending paths retire. We define six consensus states with separate authorisation and continued-access conditions. In Tamarin models, a hybrid spend can disclose a curve key that still unlocks a live curve-only leaf, including in outputs built on the Waystone proposal if a wallet shares one P-521 key across both paths. In the enumerated leaf language, no fixed policy both resists a joint break of the curves and leaves a usable signing set after loss of its sole PQ credential. We replay 3,393 days of historical fees on 169.86 million outputs at height 900,000. With assumed 18 per cent dormancy, 109 virtual bytes (vB) per migrated input and a 10 per cent fee budget, 45.20 per cent of original outputs move. Outputs of exactly 546 satoshis make up 29 per cent of that population. A 25 per cent budget reaches an illustrative target of 80 per cent of value and 60 per cent of outputs on day 3,244. It misses that target when the fee record is reversed and within the 550 days of fees after the snapshot. At that crossing, only 38.252 per cent of originals can individually fund a later 2,136-vB PQ spend at 0.5 sat/vB. We also test our own experimental rules in patched Bitcoin Core on regtest. A cutoff that checked only the witness version accepted a migration into an output that could no longer be spent. A holder of the compromised legacy key registered a rival recovery claim and recovered the coins. A transaction admitted under our relaxed relay policy broke block-template construction at activation. Later test rules fixed the destination and template faults, but the ownership conflict remained. The findings apply to the stated symbolic models, adoption and fee assumptions and isolated regtest chains."
+  },
+  {
    "id": "arxiv:2612.38128",
    "title": "Verifiable Disclosure Necessity for Tool-Using Agents via Zero-Knowledge Proofs",
    "url": "https://doi.org/10.48550/arxiv.2612.38128",
@@ -906,6 +942,24 @@
    ],
    "excerpt": "A software specification describes in natural language what a program should do and how it is built, from user scenarios and functional requirements to interfaces and architecture. Checking code against such a document differs from reviewing a pull request. A pull request comes…",
    "abstract": "A software specification describes in natural language what a program should do and how it is built, from user scenarios and functional requirements to interfaces and architecture. Checking code against such a document differs from reviewing a pull request. A pull request comes with a diff that shows which code to read, while an automated reviewer that receives a specification and a repository has to find the relevant source files and tests for each requirement on its own. We build an LLM reviewer agent for this task and compare six workflows, each a different configuration of its pipeline. The agent extracts requirements from the specification and looks for violations in the code, either in one tool-using LLM session for all requirements or in separate sessions for groups of requirements formed by a planner. Optional stages rewrite requirements as acceptance criteria, add a code-aware mapper that points each requirement to the code worth inspecting, and add a critic that re-checks candidate findings without seeing the target issue. We evaluate the agent on 87 SWE-bench instances from six Python projects whose specifications cover the behavior broken by a historical issue, and an LLM judge decides whether a review finds that issue. Separate sessions per requirement group found the issue in 26 of 87 instances, against 18 for a single session, and left the fewest reviews incomplete, at the highest token cost. The mapper cut token use by about a fifth and the critic removed 11 to 21\\% of candidate findings, with no significant change in detection. The six workflows found partly different issues and together covered 34 of 87. On the current versions of the projects, which the specifications describe, the agent never reported the fixed issues and produced 82\\% fewer findings."
+  },
+  {
+   "id": "arxiv:2612.36291",
+   "title": "Quantum Bitcoin: Quantum Work with Classical Verification",
+   "url": "https://arxiv.org/abs/2612.36291",
+   "authors": [
+    "Mohammed Barhoush",
+    "Ramis Movassagh"
+   ],
+   "moreAuthors": 0,
+   "where": "arXiv",
+   "publishedOn": "2026-12-22",
+   "preprint": true,
+   "topics": [
+    "freedom-tech"
+   ],
+   "excerpt": "Proof of work (PoW) is central to the security of many cryptocurrencies such as Bitcoin. In such systems, PoW enables new blocks of transactions to be validated and added to the blockchain. A PoW puzzle may require significant computational work to solve, but its solution can be…",
+   "abstract": "Proof of work (PoW) is central to the security of many cryptocurrencies such as Bitcoin. In such systems, PoW enables new blocks of transactions to be validated and added to the blockchain. A PoW puzzle may require significant computational work to solve, but its solution can be verified quickly. A proof of quantum work (PoQW) is a puzzle designed so that generating a proof requires quantum computation. However, previous PoQW proposals lacked two important features. First, verification should use a public classical algorithm, allowing anyone to verify a proof. Second, capturing the notion of \"quantum work\" requires a lower bound on the amount of quantum computation needed to produce a proof. We give two PoQW constructions with deterministic public classical verification in the quantum random-oracle model (QROM). Both are built on the Yamakawa-Zhandry relation (FOCS 2022), which is a puzzle that admits an efficient quantum algorithm but is hard for classical algorithms. In the first construction, mining requires a quantum computer, but most of the \"work\" can nevertheless be done through a classical search. The second PoQW ensures that the work done in mining is quantum. We prove that any successful miner must make a number of quantum oracle queries that grows with the difficulty of the puzzle, even with polynomially many classical queries. Verification remains classically efficient, but its cost grows with the difficulty. Using Fiat-Shamir sampling and Merkle trees, we improve efficiency by reducing both proof length and verification cost while preserving the quantum-work lower bound."
   },
   {
    "id": "arxiv:2612.37516",
@@ -1355,6 +1409,23 @@
    "abstract": "As connected and autonomous vehicles increasingly rely on 5G New Radio Vehicle-to-Everything (5G NR-V2X) direct sidelink communications for safety applications, transitioning to Post-Quantum Cryptography (PQC) is important to protect vehicular networks against potential future threats posed by quantum computers. However, PQC-based quantum-safe digital signatures introduce additional message payload overhead that may adversely affect communication reliability and timeliness, particularly in high-density vehicular scenarios. To this end, in this paper, we evaluate the impact of quantum-safe digital signature overhead on Basic Safety Messages (BSMs) dissemination in a highway scenario with varying vehicle densities. Specifically, we evaluate classical ECDSA P-256 with two lattice-based schemes, namely FN-DSA-512 (Falcon-512), selected by NIST for standardization, and ML-DSA-44 (CRYSTALS-Dilithium2), standardized under NIST FIPS 204. And, for this evaluation, we focus on three key performance metrics, including Packet Reception Ratio (PRR), Packet Inter-Reception (PIR) time, and Radio Link Control (RLC) latency, to present how different signature payload sizes affect message delivery reliability and timeliness under varying traffic densities. Finally, the results provide a comparative assessment of classical and post-quantum signature schemes that highlights the trade-offs between quantum-safe authentication and communication performance to offer practical insights into the integration and selection of PQC digital signatures for future connected and autonomous vehicles."
   },
   {
+   "id": "arxiv:2612.33561",
+   "title": "Robust Reward Scheduling under Endogenous Participation: Hyperbolic Sharing and an Application to Bitcoin",
+   "url": "https://arxiv.org/abs/2612.33561",
+   "authors": [
+    "Hung-Nghiep Tran"
+   ],
+   "moreAuthors": 0,
+   "where": "arXiv",
+   "publishedOn": "2026-12-20",
+   "preprint": true,
+   "topics": [
+    "freedom-tech"
+   ],
+   "excerpt": "A community may split recovered assets between finders and a common reserve. Larger rewards can accelerate recovery but reduce funding per claim. Early recoveries may attract participants or deplete future opportunities. Classical pricing models often derive optimal schedules…",
+   "abstract": "A community may split recovered assets between finders and a common reserve. Larger rewards can accelerate recovery but reduce funding per claim. Early recoveries may attract participants or deplete future opportunities. Classical pricing models often derive optimal schedules from assumptions about demand. We approach the problem in reverse. Given a reward schedule, we derive a sharp threshold for how strongly past recoveries can increase future opportunities. Up to this threshold, a competing schedule must raise less for the reserve if it never trails in cumulative recovery, leads at some point and reaches the same final volume. When participation is proportional to the reward share, the hyperbolic sharing rule uniquely maximizes this threshold in continuous time among schedules that decline immediately from full payment to a fixed final share. Its reserve-to-claimant ratio increases linearly. A pooling algorithm maximizes nominal funding under robustness and recovery constraints. A convex program bounds potential gains beyond the threshold. In a four-year model, the hyperbolic rule achieves 97.93% of optimal funding at its original recovery volume. Pooling reveals when alternative schedules offer substantial gains. The framework provides a quantitative basis for evaluating alternative sharing rules for legacy claims during Bitcoin's proposed post-quantum migration."
+  },
+  {
    "id": "arxiv:2612.32281",
    "title": "Compact Assumption-Robust Post-Quantum Signatures",
    "url": "https://arxiv.org/abs/2612.32281",
@@ -1620,7 +1691,8 @@
    "publishedOn": "2026-12-18",
    "preprint": true,
    "topics": [
-    "verifying-machines"
+    "verifying-machines",
+    "freedom-tech"
    ],
    "excerpt": "Proof-of-Stake (PoS) Byzantine fault-tolerant (BFT) consensus has become a common paradigm for permissionless blockchains, where stakeholders participate in committee-based BFT consensus according to their stake. BFT protocols typically assume a sufficient fraction of honest…",
    "abstract": "Proof-of-Stake (PoS) Byzantine fault-tolerant (BFT) consensus has become a common paradigm for permissionless blockchains, where stakeholders participate in committee-based BFT consensus according to their stake. BFT protocols typically assume a sufficient fraction of honest replicas. In permissionless systems, however, participants are often rational and seek to maximize their own utilities. Since consensus participation incurs costs, rational replicas may deviate from the protocol without appropriate incentives. This raises the question of how to establish formal incentive guarantees for PoS-BFT consensus while preserving safety and liveness in the presence of both rational and Byzantine replicas. We establish a game-theoretic model for PoS-BFT consensus with rational and Byzantine replicas, where utilities account for participation rewards, costs, and penalties. We introduce a belief model to characterize rational replicas' expected utilities under Knightian uncertainty arising in BFT consensus. We then formalize four desired incentive properties: Individual Rationality, Incentive Compatibility, Incentive Security, and Incentive Accuracy. To achieve these properties, we present IC-BFT, a PoS-BFT consensus protocol with integrated incentive mechanisms. Our analysis shows that, under suitable incentive parameters, IC-BFT satisfies all four incentive properties while preserving safety and liveness."
@@ -1658,7 +1730,8 @@
    "publishedOn": "2026-12-17",
    "preprint": true,
    "topics": [
-    "post-quantum"
+    "post-quantum",
+    "freedom-tech"
    ],
    "excerpt": "Post-quantum public keys and signatures are many times larger than those of ECDSA, yet, to our knowledge, their effect on Bitcoin's network has not been measured with Bitcoin Core on a geographically distributed network. We integrate HAWK-512, a lattice-based signature scheme…",
    "abstract": "Post-quantum public keys and signatures are many times larger than those of ECDSA, yet, to our knowledge, their effect on Bitcoin's network has not been measured with Bitcoin Core on a geographically distributed network. We integrate HAWK-512, a lattice-based signature scheme, into Bitcoin Core as a new witness output type, and validate it on a regtest network. We compare HAWK-512 with ECDSA on a private 1000-node Bitcoin network deployed across 26 AWS regions, with an empirically motivated topology and a 30-block test run per scheme. Full HAWK-512 blocks hold 0.275 times as many transactions as full ECDSA blocks and are 2.10 times as large, as Bitcoin's weight accounting predicts, which lowers capacity at the ten-minute block target from 11.9 to 3.3 transactions per second. The per-transaction connection time was similar for both schemes (0.88 times), so block connection time scales with the number of transactions per block. The ECDSA transaction injection rate was too low to keep its blocks full, so block propagation could not be compared at equal fill, and with few blocks per scheme it is not possible to determine whether HAWK-512 blocks propagate more slowly. Block capacity is the largest cost we measured in this testbed. HAWK was withdrawn from NIST's standardisation process in July 2026 after a key-recovery attack, so we report it as a measured case rather than a recommendation."
@@ -1719,6 +1792,24 @@
    ],
    "excerpt": "Interactive world models, which generate a world as video while a player or an agent acts in it, are moving into games, agent training, and robotics. Their serving is judged by throughput, which developers raise by adding GPUs per session. A session at the native frame rate of…",
    "abstract": "Interactive world models, which generate a world as video while a player or an agent acts in it, are moving into games, agent training, and robotics. Their serving is judged by throughput, which developers raise by adding GPUs per session. A session at the native frame rate of its video can still respond slowly, however, because the model applies a new action only at the boundary between the chunks that it generates. This paper characterizes the action-to-frame latency and throughput of four open models on NVIDIA H100 GPUs, from the kernels of one chunk to sessions driven by recorded user input. The chunk sets both metrics. A finer chunk shortens both the wait for a boundary and the render time, but lowers throughput, because its per-chunk overhead recurs more often. This trade-off matters because users change their actions faster than a released chunk size applies them. Added GPUs supply the throughput that a finer chunk spends, but they help different terms: a separate decoder GPU mainly removes decoding from the wait, whereas splitting the generative network also speeds up the render time. For a model that supports several chunk sizes, choosing the size together with the GPUs meets a latency target with fewer GPUs than keeping the released size."
+  },
+  {
+   "id": "arxiv:2612.26891",
+   "title": "Do Bitcoin Holders Move Quantum-Exposed Coins? Evidence from Key-Level Exposure and Flows, 2009-2026",
+   "url": "https://arxiv.org/abs/2612.26891",
+   "authors": [
+    "Saurabh Kumar",
+    "Marisha Sahay"
+   ],
+   "moreAuthors": 0,
+   "where": "arXiv",
+   "publishedOn": "2026-12-16",
+   "preprint": true,
+   "topics": [
+    "freedom-tech"
+   ],
+   "excerpt": "A large quantum computer could derive a Bitcoin private key from its public key, and coins whose key is already on the ledger would be the first at risk. Counts of those coins exist as snapshots and address-level series, but none separates the flows into and out of the exposed…",
+   "abstract": "A large quantum computer could derive a Bitcoin private key from its public key, and coins whose key is already on the ledger would be the first at risk. Counts of those coins exist as snapshots and address-level series, but none separates the flows into and out of the exposed stock or tests whether holders moved as the threat drew closer. We assign every output an exposure height under the draft standard BIP 362, matching keys rather than addresses, and follow the exposed stock month by month from 2009 to November 2026. Our count is within 0.009% of an independent key-level count. Through 30 November 2026, most exposed value had not moved, and the stock was growing. It held 7.24 million BTC (35.96% of supply), up from 29.0% in January 2021, mostly in reused SegWit outputs exposed in place by other spends. Across 12 pre-registered milestone tests from 2024 to 2026, no increase in moves to fresh keys survives multiple-testing correction, and dormant early P2PK coins almost never moved. In a post-cut check through 13 December 2026, after a U.S. government advisory and developer statements, the exposed stock fell by 878,277 BTC to 6.36 million BTC (31.59%). Outputs of at least 100 BTC (92.2% of that drop) and reused hash-based formats (92.2%) drove the decline, while 98.8% of P2PK stayed unspent. Stopping address reuse shrinks most current exposure without a soft fork, yet roughly a third of supply stays in dormant coins."
   },
   {
    "id": "arxiv:2612.25948",
@@ -1924,6 +2015,25 @@
    "abstract": "Fully implantable speech brain-computer interfaces require a neural encoder that runs within a tight power budget, while the most accurate intracortical speech decoders rely on dense recurrent networks. This study proposes a spiking neural network encoder for implantable speech decoding that combines a low-rank input layer with recurrent spiking connections. In a spiking encoder with the standard patched input, almost all of the energy comes from the dense input projection rather than from the spiking computation. The low-rank input layer reduces the encoder energy eightfold, and the recurrent spiking connections supply the temporal context that a feedforward layer lacks and stabilize training across seeds. On the Brain-to-Text '25 baseline pipeline with language model rescoring, the proposed encoder reaches a word error rate of 10.11% at 23 times less energy than the baseline recurrent encoder. With 3-bit weights, the precision of low-power synaptic storage, it degrades about three times less than a recurrent encoder of comparable energy, in both phoneme and word error rate, and becomes the more accurate of the two. The difference arises mainly in the layers after the shared down-projection, where the spiking encoder propagates binary spikes rather than a continuous hidden state. Spiking encoders therefore become attractive once the weight precision of an implant is taken into account, rather than the operation count alone."
   },
   {
+   "id": "arxiv:2612.22128",
+   "title": "Measuring Stablecoin Activity Under Hybrid Accounts: Classification, Counting Granularity, and Out-of-Time Stability on Ethereum",
+   "url": "https://arxiv.org/abs/2612.22128",
+   "authors": [
+    "Zhang Sheng",
+    "Benrui Chen",
+    "Shengrong Zhu"
+   ],
+   "moreAuthors": 3,
+   "where": "arXiv",
+   "publishedOn": "2026-12-14",
+   "preprint": true,
+   "topics": [
+    "freedom-tech"
+   ],
+   "excerpt": "On-chain analytics routinely use bytecode presence to separate Ethereum wallets from smart contracts. Ethereum's Pectra upgrade (EIP-7702) lets private-key wallets attach delegation bytecode, placing the same address on opposite sides across rules. Yet a measurement gap remains…",
+   "abstract": "On-chain analytics routinely use bytecode presence to separate Ethereum wallets from smart contracts. Ethereum's Pectra upgrade (EIP-7702) lets private-key wallets attach delegation bytecode, placing the same address on opposite sides across rules. Yet a measurement gap remains: how classification and counting granularity jointly reshape identical stablecoin transfers--and whether common safeguards (transaction weighting, small-value filtering, volume weighting, or net-total tracking) hold out of time and downstream--has not been systematically tested. To close this gap, we reconstruct event-time states across 598 stratified mainnet blocks (91,859 eligible USDT, USDC, and DAI logs; 91,550 both-endpoint classifiable), run a pre-registered eight-week out-of-time validation, and audit six downstream products. In the 294-block formal sample, changing delegated-wallet attribution flips USDT's contract-side log share from 55.94% to 36.34%, while the share of transactions with at least one contract-side log (tx-any) stays below one-third under both rules. Out of time, no common safeguard holds universally: filtering below 1 USDT leaves a 9.51 percentage-point (pp) log-level gap that widens to 11.22 pp under within-transaction equal weighting; reclassified logs represent 34.67% of classifiable USDC volume; and +80 net wallet-to-contract logs mask 2,072 entries or exits. Downstream exposure varies by field and denominator: one monthly query selects identical records, whereas removing two delegated addresses over fixed hourly PYUSD query logs cuts recomputed gross inflow by 62.74% and net outflow magnitude by nearly 90%. These findings delineate when hybrid-account ambiguity alters versus preserves stablecoin metrics, yielding a four-dimensional audit framework--observation timepoint, delegation attribution, counting granularity, and denominator and value tail--for auditable measurement."
+  },
+  {
    "id": "arxiv:2612.23091",
    "title": "Temporal Processing with Delays in Spiking Neural Networks for Intracortical Phoneme Decoding",
    "url": "https://arxiv.org/abs/2612.23091",
@@ -1981,6 +2091,24 @@
    "abstract": "Decoding what a person sees from their brain activity is well established with functional magnetic resonance imaging, but is confined to dedicated imaging facilities. Practical brain-computer interfaces need the same brain-reading capability from sensors that can be worn in everyday settings, where decoding visual content remains largely unexplored. Here we show that a wearable, high-density time-domain functional near-infrared spectroscopy headset records brain responses that distinguish which category of image a person is viewing. In sixteen participants viewing photographs from five categories, category-specific response patterns recurred across repeated measurements. A simple linear decoder identified the viewed category above chance both in individuals it had been calibrated on (up to 34%, against 20% chance) and, more weakly, in people it had never seen (up to 30%) and with some specific classes achieving accuracies of ~42%. Overall, accuracy also rose log-linearly with the amount of calibration data and with the number of people used for training. These results establish wearable optical neuroimaging as a route to decoding visual content outside fMRI, paving the way towards the reliability required for practical interfaces. They also indicate that progress will come from more calibration data, alignment between individuals and richer depth-resolved optical measurements."
   },
   {
+   "id": "arxiv:2612.21075",
+   "title": "When Do Bitcoin Holders Rotate Their Keys? Evidence from Wallet Vulnerability Disclosures, 2013-2026",
+   "url": "https://arxiv.org/abs/2612.21075",
+   "authors": [
+    "Saurabh Kumar",
+    "Marisha Sahay"
+   ],
+   "moreAuthors": 0,
+   "where": "arXiv",
+   "publishedOn": "2026-12-13",
+   "preprint": true,
+   "topics": [
+    "freedom-tech"
+   ],
+   "excerpt": "Bitcoin holders keep long-term savings in cold storage: offline keys rarely spent. When a wallet key-generation flaw is disclosed, patching software does not protect existing weak keys; holders must move coins on chain, and multisignature vaults require several signers. Prior…",
+   "abstract": "Bitcoin holders keep long-term savings in cold storage: offline keys rarely spent. When a wallet key-generation flaw is disclosed, patching software does not protect existing weak keys; holders must move coins on chain, and multisignature vaults require several signers. Prior studies count weak keys and stolen coins, not the holders who rotated theirs. Because Bitcoin transactions do not label wallets, we compare dormant spends matching each exposed script type and creation window against matched unexposed controls through block 978,255 (30 November 2026). Placebo dates check each estimate. Holders moved quickly when coins were being stolen, and not detectably otherwise. After the 2013 Android random-number alert, single-output sweeps of vulnerable-era keys rose 3.177-fold in Week 1 relative to matched payments. After the 2026 Coldcard drain, spends of vulnerable-era single-key outputs rose 4.349-fold; their 30-day excess was 114,003.48 BTC, half moved by day 3 while attackers took most stolen coins on day 0. Counting transactions, 2-of-3 and 3-of-5 native-SegWit (P2WSH) vaults moved later, by day 5 to 6, and larger vaults later still; no multisignature output was drained. Randstorm, a broad 2023 flaw without known theft, moved no dormant outputs above our 56% detection floor, nor did narrow or patched 2023 disclosures. Only a small, concentrated bump in P2WSH upgrades after Ledger Recover survives multiple-testing correction. Multisignature buys days of safety, but under active theft day-0 losses dominate; incident timelines and wallet tools must close that multi-day gap."
+  },
+  {
    "id": "arxiv:2612.20280",
    "title": "Hide It All, Prove It Anyway: OPAL, a Function-Hiding, Anytime-Valid Zero-Knowledge Proof of Model Ownership",
    "url": "https://arxiv.org/abs/2612.20280",
@@ -2034,6 +2162,25 @@
    ],
    "excerpt": "VPNs are among the most widely used privacy tools, yet they move trust rather than remove it: a commercial provider sees its customers' destinations and identity, and mesh VPNs depend on a coordination server that registers every device, distributes its keys and learns its…",
    "abstract": "VPNs are among the most widely used privacy tools, yet they move trust rather than remove it: a commercial provider sees its customers' destinations and identity, and mesh VPNs depend on a coordination server that registers every device, distributes its keys and learns its addresses and online times. Providers now add post-quantum key exchange against \"harvest now, decrypt later\", but the trust model stays. We present PQP2P, a personal VPN between a user's own devices that needs no account, provider or coordination server. Two devices pair once through a 558-byte encrypted file on any untrusted web space, or a pasted code; the pairing transcript yields the first pre-shared key. The devices then traverse NATs on one UDP port, fall back to the user's own relay only when no direct path exists, and run unmodified WireGuard whose pre-shared key is replaced every two minutes by a hybrid ML-KEM-768/X25519 exchange in the tunnel's own socket, so the post-quantum exchange follows hole-punched and relayed paths alike. The tunnel starts only after the first exchange and fails closed when the key stops refreshing. A commit-reveal safety number bounds a man-in-the-middle's success to $10^{-6}$, opt-in remembered devices reconnect without codes, and the user's own server can be the exit, with IPv6 and (except on macOS) DNS leak protection. We evaluate PQP2P in a NAT laboratory, on six platforms and on real devices and networks, measure its costs (0.5 ms of CPU and 2.6 kB per rekeying), and report a NAT failure mode in which the order of the first probes decides whether a direct path exists."
+  },
+  {
+   "id": "arxiv:2612.17500",
+   "title": "Beyond Cryptographic Vulnerability: The Economic Limits of Quantum Attacks on Bitcoin",
+   "url": "https://arxiv.org/abs/2612.17500",
+   "authors": [
+    "Yan Tao",
+    "Xiaoran Cai",
+    "Yunyu He"
+   ],
+   "moreAuthors": 1,
+   "where": "arXiv",
+   "publishedOn": "2026-12-10",
+   "preprint": true,
+   "topics": [
+    "freedom-tech"
+   ],
+   "excerpt": "Quantum computers capable of breaking elliptic-curve signatures of Bitcoin are often viewed as a major security threat. However, cryptographic capability does not necessarily translate into economic incentives to attack. This paper develops an economic model of quantum on-spend…",
+   "abstract": "Quantum computers capable of breaking elliptic-curve signatures of Bitcoin are often viewed as a major security threat. However, cryptographic capability does not necessarily translate into economic incentives to attack. This paper develops an economic model of quantum on-spend attacks to examine how computation costs, transaction values, and network confirmation delays shape attack profitability. We demonstrate that, even when the Bitcoin supply is treated as the potential prize, the profitability window on an honest network remains limited to approximately three to five and a half hours across a range of machine costs. Network-level transaction withholding can extend this window, while payment splitting can reduce profitable attack opportunities. These findings highlight the distinction between cryptographic vulnerability and economic exploitability: the ability to break signatures of Bitcoin does not necessarily make attacking the network economically worthwhile."
   },
   {
    "id": "arxiv:2612.17608",
