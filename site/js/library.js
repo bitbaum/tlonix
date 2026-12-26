@@ -1,5 +1,7 @@
-// The library's filters: first the kind of work (tabs above the works: every kind until one is chosen), then shelves, levels, years, authors, whose shelf a work is also on, a search box and an order,
-// all kept in the address (?shelf=k,l&level=research&q=godel&sort=year&dir=desc) so a filtered list can be shared
+// The library: one search always in reach, the kinds of work, six rooms, and a small filter for the rest (level, years,
+// feeling, whose shelf a work is also on). The first page offers rooms, questions and ten works to begin with; every
+// choice walks in: the rooms step aside, and what was chosen has the page to itself, with one way back.
+// Choices are kept in the address (?shelf=k,l&level=research&q=godel&sort=year&dir=desc) so a filtered list can be shared
 // and the back button steps back through the choices. The decisions are the fleet's shared packages, vendored in
 // js/vendor/kits.js: listkit reads and writes the address, counts each option and compares rows; searchkit finds
 // what was meant (typos, prefixes while typing). Without JavaScript the page is the plain list, every entry on its shelf.
@@ -7,6 +9,7 @@ onPage((signal) => {
   const rail = document.querySelector("[data-lib-rail]");
   if (!rail || !window.kits) return;
   const { parseQuery, writeQuery, emptyQuery, isNarrowed, matches, facetCounts, toggleInSet, compareBy, createSearch } = window.kits;
+  const bar = document.querySelector("[data-lib-bar]");
   const shelves = [...document.querySelectorAll(".lib-shelf")];
   const flat = document.querySelector("[data-lib-flat]");
   const LEVELS = ["anyone", "curious", "technical", "research"];
@@ -27,7 +30,6 @@ onPage((signal) => {
       type: el.dataset.type,
       era: year == null ? null : ERAS.find(([, a, b]) => year >= a && year <= b)[0],
       rec: (el.dataset.rec || "").split(" ").filter(Boolean),
-      author: (el.dataset.author || "").split(" ").filter(Boolean),
       start: el.dataset.start == null ? null : Number(el.dataset.start),
       title: el.querySelector("cite")?.textContent || "",
       id: el.id,
@@ -39,15 +41,14 @@ onPage((signal) => {
   const options = (key) => [...rail.querySelectorAll(`[data-f^="${key}:"]`)].map((b) => b.dataset.f.slice(key.length + 1));
   const spec = {
     facets: [
-      { key: "shelf", kind: "many", options: options("shelf"), value: (r) => r.shelves },
+      { key: "shelf", kind: "many", options: shelves.map((s) => s.dataset.shelf), value: (r) => r.shelves },
       { key: "room", kind: "many", options: [...doorsRow.querySelectorAll("[data-lib-door]")].map((a) => a.dataset.libDoor), value: (r) => r.room },
       { key: "path", kind: "many", options: Object.keys(PATHS), value: (r) => r.paths },
       { key: "level", kind: "many", options: LEVELS, value: (r) => r.level },
       { key: "vibe", kind: "many", options: options("vibe"), value: (r) => r.vibe }, // stories, films, pictures and music; the same ten words as Klangy
       { key: "era", kind: "many", options: ERAS.map((e) => e[0]), value: (r) => r.era },
       { key: "rec", kind: "many", options: options("rec"), value: (r) => r.rec },
-      { key: "author", kind: "many", options: options("author"), value: (r) => r.author },
-      { key: "start", kind: "many", options: ["ten"], value: (r) => (r.start == null ? null : "ten") }, // the Start here chip
+      { key: "start", kind: "many", options: ["ten"], value: (r) => (r.start == null ? null : "ten") }, // the ten to begin with
     ],
     sorts: [
       { key: "shelf", by: [(r) => r.i] },
@@ -72,69 +73,120 @@ onPage((signal) => {
     typos: { oneTypoFrom: 6, twoTyposFrom: 9 },
   });
 
-  const box = rail.querySelector("input[type=search]");
+  const box = bar.querySelector("input[type=search]");
   const count = document.querySelector(".lib-count");
   const openBtn = document.querySelector("[data-lib-open]");
   const scrim = document.querySelector("[data-lib-scrim]");
   const showBtn = rail.querySelector("[data-lib-show]");
   const clearBtn = rail.querySelector("[data-lib-clear]");
-  const startBtn = pathsRow.querySelector("[data-lib-start]");
   const active = document.querySelector("[data-lib-active]");
-  // a shelf shows its first works and a way to the rest: a few while every room is open, more once one is chosen
+  // a shelf shows its first works and a way to the rest
+  const phone = matchMedia("(max-width: 699.98px)");
   const PREVIEW = 3, PREVIEW_ROOM = 6;
+  const here = document.querySelector("[data-lib-here]"), near = here.querySelector("[data-lib-near]");
+  const ten = document.querySelector("[data-lib-ten]"), every = document.querySelector("[data-lib-every]");
+  const byId = Object.fromEntries(shelves.map((s) => [s.dataset.shelf, s]));
   // the kind of work: chosen by a tab and kept in the address as ?type=; books and papers stand together otherwise
-  const typesRow = document.querySelector("[data-lib-types]"), orderRow = document.querySelector("[data-lib-order]");
+  const typesRow = document.querySelector("[data-lib-types]"), sortBox = document.querySelector("[data-lib-sort]");
   const TYPES = [...typesRow.querySelectorAll("[data-type]")].map((b) => b.dataset.type);
   const readType = () => { const v = new URLSearchParams(location.search).get("type"); return TYPES.includes(v) ? v : null; };
   let chosenType = readType();
   const typeNow = () => chosenType || "all";
+  // the first page: nothing chosen yet
+  const atHome = () => !isNarrowed(query) && !chosenType && query.sort === "shelf";
+  // one shelf was chosen, and nothing pulls works off it
+  const oneShelf = () => (query.facets.shelf?.length === 1 ? query.facets.shelf[0] : null);
   const heads = [...document.querySelectorAll(".lib-room")];
   // a room was chosen and nothing else
   const onlyRoom = () => query.facets.room?.length === 1 && !isNarrowed({ ...query, facets: { ...query.facets, room: [] } });
-  const label = (key, v) => key === "room" ? doorsRow.querySelector(`[data-lib-door="${v}"] .l`).textContent : key === "path" ? pathsRow.querySelector(`[data-lib-path="${v}"] .l`).textContent : rail.querySelector(`[data-f="${key}:${v}"] .l`)?.textContent || v;
-  let query = parseQuery(new URLSearchParams(location.search), spec);
+  const textIn = (el, sel) => el?.querySelector(sel)?.textContent || "";
+  const label = (key, v) => key === "shelf" ? textIn(byId[v], ".lib-shelf-t") : textIn(rail.querySelector(`[data-f="${key}:${v}"]`), ".l") || v;
+  // an older address's author filter: the search finds authors
+  const read = () => {
+    const params = new URLSearchParams(location.search), by = params.get("author");
+    const q = parseQuery(params, spec);
+    return by && !q.q ? { ...q, q: by.split(",")[0].split("-").slice(0, -1).join(" ") } : q;
+  };
+  let query = read();
 
   let rank = null; // with words typed, the search's own order (title before tags before text); null without
-  function place(on, type) {
-    if (query.sort === "shelf" && rank) {
-      flat.append(...[...on].sort((a, b) => rank.get(a) - rank.get(b)).map((r) => r.el));
-      flat.hidden = false;
-      for (const s of [...shelves, ...heads]) s.hidden = true;
-      return;
-    }
+  let moved = false; // works stand somewhere else than on their own shelf
+  function lay(on, list) {
+    flat.append(...list.map((r) => r.el));
+    moved = true;
+    flat.hidden = false;
+    for (const s of [...shelves, ...heads]) s.hidden = true;
+  }
+  function place(on) {
+    if (atHome()) return lay(on, [...on].sort(compareBy(spec.sorts.find((s) => s.key === "start").by, "asc")));
+    if (query.sort === "shelf" && rank) return lay(on, [...on].sort((a, b) => rank.get(a) - rank.get(b)));
     if (query.sort === "shelf") {
-      if (!flat.hidden) { for (const r of rows) r.home.append(r.el); flat.hidden = true; } // rows are in page order
-      const few = onlyRoom() ? PREVIEW_ROOM : !isNarrowed(query) ? PREVIEW : 0;
+      if (moved) { for (const r of rows) r.home.append(r.el); moved = false; } // rows are in page order
+      flat.hidden = true;
+      // a chosen shelf is shown whole: its own works, then those filed elsewhere that stand on it too
+      const one = oneShelf(), guests = one ? [...on].filter((r) => r.home !== byId[one].querySelector(".lib-list")) : [];
+      if (guests.length) { byId[one].querySelector(".lib-list").append(...guests.map((r) => r.el)); moved = true; }
+      const few = onlyRoom() ? (phone.matches ? 4 : PREVIEW_ROOM) : !isNarrowed(query) ? PREVIEW : 0;
       for (const s of shelves) {
         s.hidden = !s.querySelector(".lib-entry:not([hidden])");
         // a narrowed shelf says how many of its works are shown
-        const head = s.querySelector(".sh .t"), all = s.querySelectorAll(".lib-entry").length, shown = s.querySelectorAll(".lib-entry:not([hidden])").length;
+        const head = s.querySelector(".sh .t"), all = s.dataset.shelf === one ? rows.filter((r) => r.shelves.includes(one)).length : s.querySelectorAll(".lib-entry").length, shown = s.querySelectorAll(".lib-entry:not([hidden])").length;
         let note = s.querySelector(".sh .lib-shown");
         if (!note) { note = Object.assign(document.createElement("span"), { className: "t lib-shown" }); head.after(note); }
         note.textContent = t("{shown} of {all} shown", { shown, all });
-        note.hidden = shown === all; head.hidden = shown !== all;
+        if (shown === all) note.textContent = t("{all} works", { all });
+        note.hidden = shown === all && !guests.length; head.hidden = !note.hidden;
         const list = [...s.querySelectorAll(".lib-entry:not([hidden])")];
         list.forEach((el, i) => el.classList.toggle("lib-cut", few > 0 && i >= few && !el.classList.contains("open")));
         let more = s.querySelector("[data-lib-all]");
         if (few && all > Math.min(few, list.length)) {
           if (!more) { more = Object.assign(document.createElement("button"), { type: "button", className: "lib-all" }); more.dataset.libAll = s.dataset.shelf; s.append(more); }
-          more.textContent = t("All {n} on this shelf", { n: all });
+          more.textContent = t("All {n} on this shelf", { n: rows.filter((r) => r.shelves.includes(s.dataset.shelf)).length });
           more.hidden = false;
         } else if (more) more.hidden = true;
       }
-      for (const h of heads) h.hidden = !shelves.some((s) => !s.hidden && s.dataset.room === h.dataset.room);
+      // inside one room its name already stands at the top
+      for (const h of heads) h.hidden = !!roomNow() || !shelves.some((s) => !s.hidden && s.dataset.room === h.dataset.room);
       return;
     }
-    const order = [...on].sort(compareBy(spec.sorts.find((s) => s.key === query.sort).by, query.dir));
-    flat.append(...order.map((r) => r.el));
-    flat.hidden = false;
-    for (const s of [...shelves, ...heads]) s.hidden = true;
+    lay(on, [...on].sort(compareBy(spec.sorts.find((s) => s.key === query.sort).by, query.dir)));
+  }
+  // the room the reader stands in: chosen, or the room of the one chosen shelf
+  const roomNow = () => (query.facets.room?.length === 1 ? query.facets.room[0] : oneShelf() ? byId[oneShelf()].dataset.room : null);
+  function chip(text, n, on, data) {
+    const b = Object.assign(document.createElement("button"), { type: "button" });
+    b.dataset.near = data;
+    b.setAttribute("aria-pressed", String(on));
+    b.append(Object.assign(document.createElement("span"), { className: "l", textContent: text }), Object.assign(document.createElement("span"), { className: "n", textContent: String(n) }));
+    return b;
+  }
+  // where the reader is: the way back, the name of the place, and the shelves of the room as neighbours
+  function signpost(home, counts) {
+    document.documentElement.classList.toggle("lib-in", !home);
+    here.hidden = home; doorsRow.hidden = !home; pathsRow.hidden = !home;
+    ten.hidden = !home; every.hidden = !home;
+    if (home) return;
+    const room = roomNow(), path = query.facets.path?.[0], start = query.facets.start?.length;
+    const from = room ? doorsRow.querySelector(`[data-lib-door="${room}"]`) : path ? pathsRow.querySelector(`[data-lib-path="${path}"]`) : null;
+    const name = from ? textIn(from, ".l") : start ? textIn(ten, "h2") : "", line = from ? textIn(from, ".d") : start ? textIn(ten, "p") : "";
+    const h = here.querySelector("[data-lib-here-t]"), q = here.querySelector("[data-lib-here-q]");
+    h.textContent = name; h.hidden = !name; q.textContent = line; q.hidden = !line;
+    near.hidden = !room;
+    if (!room) return;
+    const was = document.activeElement?.closest?.("[data-near]")?.dataset.near;
+    near.replaceChildren(
+      chip(t("All"), counts.room?.[room] ?? 0, !oneShelf(), "*"),
+      ...shelves.filter((s) => s.dataset.room === room && (counts.shelf[s.dataset.shelf] || oneShelf() === s.dataset.shelf)).map((s) => chip(textIn(s, ".lib-shelf-t"), counts.shelf[s.dataset.shelf] ?? 0, oneShelf() === s.dataset.shelf, s.dataset.shelf)),
+    );
+    const now = near.querySelector('[aria-pressed="true"]');
+    near.scrollLeft = Math.max(0, now.offsetLeft - near.offsetLeft - 40); // the chosen one is in sight on a phone
+    if (was) near.querySelector(`[data-near="${was}"]`)?.focus({ preventScroll: true });
   }
   function render() {
     const hits = query.q ? finder.search(query.q) : null;
     rank = hits ? new Map(hits.map((h, i) => [h.item, i])) : null;
     const pool = hits ? new Set(rank.keys()) : null;
-    const type = typeNow();
+    const type = typeNow(), home = atHome();
     const all = pool ? rows.filter((r) => pool.has(r)) : rows;
     const base = type === "all" ? all : all.filter((r) => r.type === type);
     const q0 = { ...query, q: "" };
@@ -142,17 +194,20 @@ onPage((signal) => {
     const across = matches(all, spec, q0);
     for (const b of typesRow.querySelectorAll("[data-type]")) {
       const k = b.dataset.type, n = k === "all" ? across.length : across.filter((r) => r.type === k).length;
-      b.setAttribute("aria-pressed", String(k === type));
+      b.setAttribute("aria-pressed", String(!home && k === type));
       b.querySelector(".n").textContent = String(n);
       b.classList.toggle("none", !n && k !== type);
     }
-    const on = new Set(matches(base, spec, q0));
+    const on = new Set(home ? rows.filter((r) => r.start != null) : matches(base, spec, q0));
     // what a press would show: the rail leaves a path behind, and a shelf leaves its room (see the click below)
     const wide0 = { ...q0, facets: { ...q0.facets, path: [], start: [] } };
-    const counts = { ...facetCounts(base, spec, wide0), shelf: facetCounts(base, spec, { ...wide0, facets: { ...wide0.facets, room: [] } }).shelf };
+    const open0 = facetCounts(base, spec, { ...wide0, facets: { ...wide0.facets, room: [], shelf: [] } });
+    const counts = { ...facetCounts(base, spec, wide0), shelf: open0.shelf, room: open0.room };
     for (const r of rows) r.el.hidden = !on.has(r);
-    if ((isNarrowed(query) && !onlyRoom()) || query.sort !== "shelf") for (const r of rows) r.el.classList.remove("lib-cut");
-    place(on, type);
+    if (home || (isNarrowed(query) && !onlyRoom()) || query.sort !== "shelf") for (const r of rows) r.el.classList.remove("lib-cut");
+    place(on);
+    signpost(home, counts);
+    atHomeLast = home;
     for (const b of rail.querySelectorAll("[data-f]")) {
       const [key, v] = b.dataset.f.split(":");
       const picked = (query.facets[key] || []).includes(v);
@@ -161,28 +216,24 @@ onPage((signal) => {
       b.querySelector(".n").textContent = String(n);
       b.classList.toggle("none", !n && !picked);
     }
-    for (const d of rail.querySelectorAll("details[data-facet]")) {
-      const k = (query.facets[d.dataset.facet] || []).length;
-      let badge = d.querySelector("summary .n");
-      if (!badge) { badge = document.createElement("span"); badge.className = "n"; d.querySelector("summary").append(badge); }
-      badge.textContent = k ? String(k) : "";
-      if (k) d.open = true;
-    }
-    const sortNow = query.sort === "year" ? `year:${query.dir}` : query.sort;
-    for (const b of orderRow.querySelectorAll("[data-sort]")) b.setAttribute("aria-pressed", String(b.dataset.sort === sortNow));
-    const narrowed = isNarrowed(query) || type !== "all";
-    const picked = Object.values(query.facets).reduce((a, v) => a + v.length, 0) + (query.q ? 1 : 0);
-    clearBtn.hidden = !narrowed && query.sort === "shelf";
-    count.textContent = type === "all" && !isNarrowed(query) ? t("{all} works", { all: rows.length }) : on.size ? t("{shown} of {all} shown", { shown: on.size, all: rows.length }) : t("Nothing matches. Clear a filter or try other words.");
+    // a question and Start here have an order of their own
+    const own = query.sort === "path" || query.sort === "start";
+    sortBox.hidden = home || own || on.size < 2;
+    if (!own) sortBox.value = query.sort === "year" ? `year:${query.dir}` : query.sort;
+    // the filter button counts only what the filter holds; rooms, shelves and questions are named above the works
+    const HELD = ["level", "era", "vibe", "rec"];
+    const picked = HELD.reduce((a, k) => a + (query.facets[k]?.length || 0), 0);
+    clearBtn.hidden = !picked;
+    every.textContent = t("See all {n} works", { n: rows.length });
+    count.hidden = home;
+    count.textContent = on.size > 1 ? t("{all} works", { all: on.size }) : on.size ? t("{shown} of {all} shown", { shown: on.size, all: rows.length }) : t("Nothing matches. Clear a filter or try other words.");
     const hear = document.querySelector("[data-lib-hear]"), vibes = query.facets.vibe || [];
     hear.hidden = !vibes.length; hear.href = `https://klangy.orangecat.ch/${LOC}${vibes.length ? `?vibe=${vibes.join(",")}` : ""}`;
     const isStart = (query.facets.start || []).includes("ten");
-    startBtn?.setAttribute("aria-pressed", String(isStart));
-    for (const b of pathsRow.querySelectorAll("[data-lib-path]")) b.setAttribute("aria-pressed", String((query.facets.path || []).includes(b.dataset.libPath)));
-    for (const a of doorsRow.querySelectorAll("[data-lib-door]")) { if ((query.facets.room || []).includes(a.dataset.libDoor)) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current"); }
-    document.querySelector(".lib-results")?.classList.toggle("is-start", isStart);
+    document.querySelector(".lib-results")?.classList.toggle("is-start", isStart || home);
     const chips = [];
-    for (const [key, vs] of Object.entries(query.facets)) for (const v of vs || []) chips.push([key, v, key === "start" ? startBtn.querySelector(".l").textContent : label(key, v)]);
+    for (const key of HELD) for (const v of query.facets[key] || []) chips.push([key, v, label(key, v)]);
+    if (query.facets.shelf?.length > 1) for (const v of query.facets.shelf) chips.push(["shelf", v, label("shelf", v)]);
     if (query.q) chips.push(["q", query.q, `“${query.q}”`]);
     active.replaceChildren(...chips.map(([key, v, name]) => {
       const li = document.createElement("li"), b = document.createElement("button");
@@ -196,10 +247,11 @@ onPage((signal) => {
       li.firstChild.dataset.drop = "*";
       active.append(li);
     }
-    if (openBtn) openBtn.querySelector(".n").textContent = picked ? `· ${picked}` : "";
-    if (showBtn) showBtn.textContent = t("Show {n}", { n: on.size });
+    openBtn.querySelector(".n").textContent = picked ? String(picked) : "";
+    showBtn.textContent = t("Show {n}", { n: on.size });
     if (box.value.trim() !== query.q) box.value = query.q;
   }
+  let atHomeLast = true;
   // a choice is a step the back button can undo; typing replaces the step it is part of
   function commit(next, push, type = chosenType) {
     const params = writeQuery(new URLSearchParams(location.search), next, spec, query);
@@ -208,45 +260,46 @@ onPage((signal) => {
     query = next; chosenType = type;
     const url = `${location.pathname}${params.size ? `?${params}` : ""}${location.hash}`;
     history[push ? "pushState" : "replaceState"](history.state, "", url);
+    const was = atHomeLast;
     render();
+    // walking in or out begins at the top of what is there now
+    if (was !== atHomeLast) typesRow.scrollIntoView({ block: "start", behavior: "instant" });
   }
   rail.addEventListener("click", (e) => {
     const b = e.target.closest("[data-f]");
     if (b) {
       const [key, v] = b.dataset.f.split(":");
-      // the rail looks across the library: a path is left behind, and a shelf leaves the room it was found in
+      // the filter looks across the library: a question is left behind, the room is kept
       const left = query.facets.path?.length || query.facets.start?.length;
-      commit({ ...query, facets: { ...query.facets, path: [], start: [], ...(key === "shelf" ? { room: [] } : {}), [key]: toggleInSet(query.facets[key] || [], v) }, ...(left ? { sort: "shelf", dir: "asc" } : {}) }, true);
+      commit({ ...query, facets: { ...query.facets, path: [], start: [], [key]: toggleInSet(query.facets[key] || [], v) }, ...(left ? { sort: "shelf", dir: "asc" } : {}) }, true);
     }
-    const o = e.target.closest("[data-sort]");
-    if (o) {
-      const [sort, dir = "asc"] = o.dataset.sort.split(":");
-      commit({ ...query, sort, dir }, true);
-    }
-    if (e.target.closest("[data-lib-clear]")) commit(emptyQuery(spec), true, null);
+    if (e.target.closest("[data-lib-clear]")) commit({ ...query, facets: { ...query.facets, level: [], era: [], vibe: [], rec: [] } }, true);
     if (e.target.closest("[data-lib-show], [data-lib-close]")) sheet(false);
   }, { signal });
   typesRow.addEventListener("click", (e) => {
     const b = e.target.closest("[data-type]");
     if (b) commit(query, true, b.dataset.type);
   }, { signal });
-  orderRow.addEventListener("click", (e) => {
-    const o = e.target.closest("[data-sort]");
-    if (!o) return;
-    const [sort, dir = "asc"] = o.dataset.sort.split(":");
+  sortBox.addEventListener("change", () => {
+    const [sort, dir = "asc"] = sortBox.value.split(":");
     commit({ ...query, sort, dir }, true);
   }, { signal });
-  // a room, a path or Start here is a fresh beginning: it replaces what was chosen; chosen again, it is let go
-  const begin = (key, v, sort) => {
-    const on = (query.facets[key] || []).includes(v);
-    commit(on ? emptyQuery(spec) : { ...emptyQuery(spec), facets: { ...emptyQuery(spec).facets, [key]: [v] }, sort, dir: "asc" }, true, null);
-    if (!on) results.scrollIntoView({ block: "start" });
-  };
+  here.addEventListener("click", (e) => {
+    if (e.target.closest("[data-lib-home]")) return commit(emptyQuery(spec), true, null);
+    const b = e.target.closest("[data-near]");
+    if (!b) return;
+    const v = b.dataset.near, room = roomNow();
+    commit({ ...query, facets: { ...query.facets, room: v === "*" ? [room] : [], shelf: v === "*" ? [] : [v] } }, true);
+  }, { signal });
+  every.addEventListener("click", () => commit(query, true, "all"), { signal });
+  // a room or a question is a fresh beginning
+  const begin = (key, v, sort) => commit({ ...emptyQuery(spec), facets: { ...emptyQuery(spec).facets, [key]: [v] }, sort, dir: "asc" }, true, null);
   doorsRow.addEventListener("click", (e) => {
     const a = e.target.closest("[data-lib-door]");
     if (!a || e.metaKey || e.ctrlKey || e.shiftKey) return;
     e.preventDefault(); e.stopPropagation();
     begin("room", a.dataset.libDoor, "shelf");
+    here.querySelector("[data-lib-home]").focus({ preventScroll: true }); // the button that was pressed has gone
   }, { signal });
   pathsRow.addEventListener("click", (e) => {
     const b = e.target.closest("button");
@@ -254,25 +307,26 @@ onPage((signal) => {
     if ("libAny" in b.dataset) {
       // one work, at random, opened
       const r = rows[Math.floor(Math.random() * rows.length)];
-      commit(emptyQuery(spec), true, null);
+      commit(emptyQuery(spec), true, "all");
       show(r.el);
-      r.el.scrollIntoView({ block: "center" });
+      r.el.scrollIntoView({ block: "start", behavior: "instant" });
       return;
     }
-    if (b === startBtn) begin("start", "ten", "start"); else begin("path", b.dataset.libPath, "path");
+    begin("path", b.dataset.libPath, "path");
+    here.querySelector("[data-lib-home]").focus({ preventScroll: true });
   }, { signal });
   active.addEventListener("click", (e) => {
     const b = e.target.closest("[data-drop]");
     if (!b) return;
     const d = b.dataset.drop, i = d.indexOf(":"), key = d.slice(0, i), v = d.slice(i + 1);
-    if (d === "*") commit(emptyQuery(spec), true, null);
+    if (d === "*") commit({ ...query, q: "", facets: { ...query.facets, level: [], era: [], vibe: [], rec: [] } }, true);
     else if (key === "q") commit({ ...query, q: "" }, true);
-    else commit({ ...query, facets: { ...query.facets, [key]: (query.facets[key] || []).filter((x) => x !== v) }, ...(key === "start" || key === "path" ? { sort: "shelf", dir: "asc" } : {}) }, true);
+    else commit({ ...query, facets: { ...query.facets, [key]: (query.facets[key] || []).filter((x) => x !== v) } }, true);
   }, { signal });
   const results = document.querySelector(".lib-results");
   results.addEventListener("click", (e) => {
     const all = e.target.closest("[data-lib-all]");
-    if (all) { commit({ ...query, facets: { ...query.facets, room: [], shelf: [all.dataset.libAll] } }, true); results.scrollIntoView({ block: "start" }); return; }
+    if (all) { commit({ ...query, facets: { ...query.facets, room: [], shelf: [all.dataset.libAll] } }, true); typesRow.scrollIntoView({ block: "start", behavior: "instant" }); return; }
     // a card opens in place: its title is the button, and the whole head answers a click
     const card = e.target.closest(".lib-entry");
     if (!card || e.target.closest(".lib-body")) return;
@@ -299,17 +353,10 @@ onPage((signal) => {
     for (const [label, q] of ways) { const b = Object.assign(document.createElement("button"), { type: "button", textContent: label }); b.dataset.ask = q; box.append(b); }
     body.querySelector(".lib-answer, .lib-rec, .lib-read").before(box); // the reader's own look comes before our answer
   }
-  // the authors' list can be searched
-  const find = rail.querySelector("[data-lib-find]");
-  find?.addEventListener("input", () => {
-    const q = find.value.trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
-    for (const li of find.parentElement.querySelectorAll("li")) li.hidden = !!q && !li.textContent.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").includes(q);
-  }, { signal });
   // "/" goes to the search box, from anywhere on the page that is not already a field
   addEventListener("keydown", (e) => {
     if (e.key !== "/" || e.metaKey || e.ctrlKey || e.altKey || e.target.closest?.("input, textarea, select, [contenteditable]")) return;
     e.preventDefault();
-    if (!wide.matches) sheet(true);
     box.focus();
   }, { signal });
   let typing = 0;
@@ -317,56 +364,44 @@ onPage((signal) => {
     clearTimeout(typing);
     typing = setTimeout(() => commit({ ...query, q: box.value.trim() }, false), 150);
   }, { signal });
-  rail.querySelector("form").addEventListener("submit", (e) => { e.preventDefault(); clearTimeout(typing); commit({ ...query, q: box.value.trim() }, false); sheet(false); }, { signal });
-  addEventListener("popstate", () => { query = parseQuery(new URLSearchParams(location.search), spec); chosenType = readType(); render(); }, { signal });
+  bar.querySelector("form").addEventListener("submit", (e) => { e.preventDefault(); clearTimeout(typing); commit({ ...query, q: box.value.trim() }, false); box.blur(); }, { signal });
+  addEventListener("popstate", () => { query = read(); chosenType = readType(); render(); }, { signal });
 
-  // on a phone the rail is a sheet, opened by one button
-  const wide = matchMedia("(min-width: 1100px)");
+  // works pass behind the bar only once it has stopped at the top: then it has a ground of its own
+  const stick = () => bar.classList.toggle("stuck", bar.getBoundingClientRect().top < 72);
+  addEventListener("scroll", stick, { signal, passive: true });
+  stick();
+
+  // the filter: a sheet from below on a phone, a panel under its button elsewhere
   function sheet(open) {
-    if (wide.matches && open) return;
     const was = rail.classList.contains("open");
     rail.classList.toggle("open", open);
     scrim.hidden = !open;
-    openBtn?.setAttribute("aria-expanded", String(open));
+    openBtn.setAttribute("aria-expanded", String(open));
     document.documentElement.classList.toggle("lib-sheet-open", open);
-    if (open) rail.querySelector("[data-lib-close]")?.focus();
-    else if (was) openBtn?.focus();
+    if (open) rail.querySelector("[data-lib-close]").focus({ preventScroll: true });
+    else if (was) openBtn.focus({ preventScroll: true });
   }
-  openBtn?.addEventListener("click", () => sheet(true), { signal });
-  // on a tablet the button steps away while the reader scrolls down and comes back on the way up (style.css)
-  const tablet = matchMedia("(min-width: 900px) and (max-width: 1099.98px)");
-  let lastY = scrollY;
-  addEventListener("scroll", () => {
-    const y = scrollY, dy = y - lastY;
-    if (Math.abs(dy) < 8) return;
-    openBtn?.classList.toggle("away", tablet.matches && dy > 0 && y > 400);
-    lastY = y;
-  }, { signal, passive: true });
+  openBtn.addEventListener("click", () => sheet(!rail.classList.contains("open")), { signal });
   scrim.addEventListener("click", () => sheet(false), { signal });
   addEventListener("keydown", (e) => { if (e.key === "Escape" && rail.classList.contains("open")) sheet(false); }, { signal });
-  wide.addEventListener("change", () => sheet(false), { signal });
+  signal.addEventListener("abort", () => document.documentElement.classList.remove("lib-sheet-open", "lib-in"));
+  phone.addEventListener("change", render, { signal });
 
   // a link to one entry (library.html#g09, or from the thesis) always shows it, whatever was filtered
   const reveal = () => {
     const el = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1)));
     const card = el?.closest?.(".lib-entry");
     if (card) { card.classList.add("lib-linked"); show(card); } // an entry someone linked to is shown whole
-    if (el && (el.closest(".lib-entry")?.hidden || el.closest(".lib-shelf")?.hidden)) { commit(emptyQuery(spec), false, "all"); el.scrollIntoView(); }
+    if (el && el.closest(".lib-results") && !el.getClientRects().length) { commit(emptyQuery(spec), false, "all"); el.scrollIntoView({ behavior: "instant" }); }
   };
   addEventListener("hashchange", reveal, { signal });
   document.addEventListener("click", (e) => { if (e.target.closest('a[href^="#"]')) requestAnimationFrame(reveal); }, { signal });
 
   document.documentElement.classList.add("lib-js");
-  rail.hidden = false; pathsRow.hidden = false;
+  bar.hidden = false;
   for (const a of doorsRow.querySelectorAll("[data-lib-door]")) a.querySelector(".n").textContent = t("{all} works", { all: rows.filter((r) => r.room === a.dataset.libDoor).length });
-  typesRow.hidden = false; orderRow.hidden = false;
-  if (openBtn) {
-    // the page's sections are stacking contexts (isolation: isolate), so a fixed button inside one would sit under
-    // the music bar, whatever its z-index: it lives at the top of the body while this page is shown
-    document.body.append(openBtn);
-    signal.addEventListener("abort", () => openBtn.remove());
-    openBtn.hidden = false;
-  }
+  typesRow.hidden = false;
   render();
   reveal();
 });
