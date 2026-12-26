@@ -13,7 +13,7 @@ html, body, #root { height: 100%; background: var(--color-window); }
 .o-window nav i { font-style: normal; font-size: 0.75rem; min-width: 1.3rem; text-align: center; padding: 0.05rem 0.35rem; border-radius: var(--radius-pill); background: var(--color-accent); color: var(--select-ink); }
 .o-foot { margin-top: auto; display: flex; flex-direction: column; gap: 0.2rem; padding: 0 0.65rem; font-size: 0.85rem; color: var(--color-text-faint); }
 .o-window main { position: relative; min-width: 0; min-height: 0; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--color-line-strong) transparent; }
-.o-window main.is-chat { overflow: hidden; }
+.o-window main.is-chat { overflow: hidden; position: relative; }
 .o-page { max-width: 44rem; margin: 0 auto; padding: 2.2rem 1.6rem 5rem; animation: g-in 0.6s var(--ease) both; }
 .o-list { list-style: none; margin: 0 0 1rem; padding: 0; }
 .o-list > li { padding: 0.85rem 0; border-top: 1px solid var(--color-line); overflow-wrap: anywhere; }
@@ -46,7 +46,15 @@ html, body, #root { height: 100%; background: var(--color-window); }
 .o-thread .g-welcome h1 { margin: 0; }
 .o-thread .g-welcome p { margin: 0; font: 400 0.95rem/1.5 var(--font-sans); color: var(--color-text-faint); }
 .o-new { align-self: flex-end; }
+.o-who { display: flex; gap: 0.3rem; overflow-x: auto; scrollbar-width: none; flex: none; max-width: 48rem; width: 100%; margin: 0 auto; padding: 0.9rem 1.2rem 0; box-sizing: border-box; }
+.o-who button { flex: none; border: 1px solid transparent; border-radius: var(--radius-pill); background: transparent; color: var(--ink-2); padding: 0.36rem 0.95rem; font: inherit; font-size: 0.92rem; cursor: pointer; }
+.o-who button:hover, .o-who button:focus-visible { color: var(--color-text); outline: none; border-color: var(--color-line-strong); }
+.o-who button[aria-pressed="true"] { color: var(--color-text); border-color: var(--color-accent-line); }
+.o-talk { display: flex; flex-direction: column; height: 100%; }
+.o-talk > .o-chat { height: auto; flex: 1; min-height: 0; width: 100%; box-sizing: border-box; }
+.o-asks { margin: 0.6rem 0 1rem; }
 .o-said { position: sticky; bottom: 1rem; display: flex; align-items: baseline; gap: 1rem; width: fit-content; max-width: calc(100% - 2rem); margin: 0 auto; padding: 0.6rem 1rem; border: 1px solid var(--color-accent-line); border-radius: var(--radius-card); background: var(--color-surface-raised); font-size: 0.92rem; animation: g-in 0.5s var(--ease) both; }
+.is-chat > .o-said { position: absolute; inset-inline: 0; bottom: 5.6rem; }
 .o-said.is-bad { border-color: var(--color-danger); }
 .o-alone { min-height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.9rem; max-width: 26rem; margin: 0 auto; padding: 1.5rem; text-align: center; }
 .o-alone img { width: 4rem; height: 4rem; }

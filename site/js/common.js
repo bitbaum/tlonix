@@ -38,6 +38,9 @@ function onPage(fn) {
 // The menu: three groups, each item a page, a line, and a small drawn sign.
 const GLYPH = {
   worlds: '<circle cx="10" cy="10" r="6.5"/><path d="M3.5 11.5c3-1.6 10-1.6 13 0"/>',
+  sky: '<circle cx="10" cy="11.5" r="3"/><path d="M2.5 15.5h15M10 3.5v2.5M4.3 6l1.7 1.7M15.7 6 14 7.7"/>',
+  ahead: '<path d="M4 16 16 4M8.5 4H16v7.5"/>',
+  books: '<path d="M4 3.5h3.5v13H4zM7.5 3.5H11v13H7.5zM11.8 4.6l3-.8 3 12-3 .8z"/>',
   guide: '<path d="M10 3.5c.6 3.6 2.9 5.9 6.5 6.5-3.6.6-5.9 2.9-6.5 6.5-.6-3.6-2.9-5.9-6.5-6.5 3.6-.6 5.9-2.9 6.5-6.5z"/>',
   hardware: '<rect x="5" y="5" width="10" height="10" rx="1.5"/><path d="M8 2.5v2.5M12 2.5v2.5M8 15v2.5M12 15v2.5M2.5 8H5M2.5 12H5M15 8h2.5M15 12h2.5"/>',
   orbis: '<circle cx="10" cy="10" r="6.5"/><path d="M10 3.5c-2.6 2.2-2.6 10.8 0 13M10 3.5c2.6 2.2 2.6 10.8 0 13M3.5 10h13"/>',
@@ -58,7 +61,7 @@ const GLYPH = {
 };
 const MENU = [
   { name: t("See it"), items: [
-    { href: "sky.html", label: t("The sky"), line: t("Yours, now, computed, not painted"), g: "worlds" },
+    { href: "sky.html", label: t("The sky"), line: t("Yours, now, computed, not painted"), g: "sky" },
     { href: "worlds.html", label: t("Worlds"), line: t("A description becomes a place, one a day"), g: "worlds" },
     { href: "music.html", label: t("Music"), line: t("Klangy: say what you feel, hear it, mix it, change it"), g: "music" },
     { href: "spiral.html", label: t("The spiral"), line: t("Where the sign comes from"), g: "spiral" },
@@ -75,9 +78,9 @@ const MENU = [
     { href: "mission.html", label: t("Mission and roadmap"), line: t("Why, in what order, what comes next"), g: "mission" },
     { href: "technology.html", label: t("How it works"), line: t("Layers, generations, the store"), g: "layers" },
     { href: "sovereignty.html", label: t("Technologies of freedom"), line: t("Data resilience, open AI, private networks, robotics and energy"), g: "shield" },
-    { href: "thesis.html", label: t("Where this is going"), line: t("Claims, and what would prove them wrong"), g: "road" },
+    { href: "thesis.html", label: t("Where this is going"), line: t("Claims, and what would prove them wrong"), g: "ahead" },
     { href: "orbis.html", label: t("The Orbis"), line: t("Machines that check each other's work"), g: "orbis" },
-    { href: "library.html", label: t("Library"), line: t("Works that help understand it, and the arguments against"), g: "paper" },
+    { href: "library.html", label: t("Library"), line: t("Works that help understand it, and the arguments against"), g: "books" },
     { href: "frontier.html", label: t("Frontier"), line: t("New research, as it is published"), g: "frontier" },
     { href: "whitepaper.html", label: t("White paper"), line: t("Architecture, trust model, threat model"), g: "paper" },
   ] },

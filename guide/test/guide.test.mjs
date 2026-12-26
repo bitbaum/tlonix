@@ -191,6 +191,7 @@ test("the model is told the catalogue and gets exactly these tools (a new one is
     "list_worlds",
     "loki_here",
     "look_at_screen",
+    "look_up_law",
     "make_world",
     "my_products",
     "nix_option",
