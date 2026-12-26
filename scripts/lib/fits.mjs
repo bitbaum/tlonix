@@ -136,6 +136,16 @@ export function faults({ width: vw, height: vh, touch, letters }) {
     }
   }
 
+  // A control that stands on the bar without being inside it (Ask Virgil, beside
+  // the music) is not the page's end: it is fixed itself, and nothing lies on it.
+  const onTop = (el) => {
+    let held = el;
+    while (held && getComputedStyle(held).position !== "fixed") held = held.parentElement;
+    if (!held) return false;
+    const r = el.getBoundingClientRect();
+    return held.contains(document.elementFromPoint((r.left + r.right) / 2, (r.top + r.bottom) / 2));
+  };
+
   // The end of the page under a bar that stays at the lower edge.
   const bars = [...document.body.querySelectorAll("nav, footer, div, header")].filter((el) => {
     if (getComputedStyle(el).position !== "fixed" || !seen(el)) return false;
@@ -149,6 +159,7 @@ export function faults({ width: vw, height: vh, touch, letters }) {
     for (const n of texts) {
       const el = n.parentElement;
       if (bars.some((bar) => bar.contains(el)) || el.closest("dialog")) continue;
+      if (onTop(el)) continue;
       if (el.getBoundingClientRect().bottom > top + 1)
         say("covered", `${name(el)} stays under the bar at the bottom`);
     }
