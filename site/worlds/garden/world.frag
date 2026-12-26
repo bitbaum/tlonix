@@ -427,7 +427,7 @@ vec4 world(vec2 uv) {
     float sn = uSnowCover * smoothstep(0.28, 0.62, fbm(P.xz * 2.5, 4) + 0.3 * uSnowCover);
     col = mix(col, fogC * 1.04 + uAmbient * 0.12 + uKeyColor * 0.2 * max(uKeyDir.y, 0.0), sn * 0.8);
     // the light's road on the water
-    vec3 mm = normalize(uKeyDir - rd);
+    vec3 mm = normalize(wSeenLight() - rd);
     vec2 need = -mm.xz / max(mm.y, 0.05), slp = -n.xz / n.y;
     col += uKeyColor * (exp(-dot(slp - need, slp - need) / 0.0006) + 0.2 * exp(-dot(need, need) / 0.008)) * 0.4 * step(0.0, uKeyDir.y) * (1.0 - sn);
     col = aerial(col, rd, t, 0.004);

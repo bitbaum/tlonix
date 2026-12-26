@@ -409,7 +409,6 @@
  "1097b553dc": "Noche",
  "10ad347a83": "Si te suscribes, el sitio guarda tu dirección de correo, en qué dirías que ejecutarías <0/> si dijiste algo, la fecha y si confirmaste la dirección. Nada más: ni nombre, ni dirección IP, ni información sobre tu navegador.",
  "10c26a9042": "<0>restic: copias de seguridad abiertas, rápidas y cifradas</0>",
- "10ce174fce": "<0><1/><2>El Mundo de hoy</2><3>Calle de los hogares</3><4>Un pueblo tranquilo de tejados de pizarra y una aguja de piedra junto a la loma oscura de un valle, bajo las estrellas reales; al caer la noche, ventanas cálidas y humo que se aleja.</4></0>",
  "10d1531f7b": "Reinicia y entra en el menú de arranque UEFI",
  "10e12a410b": "La prueba de aceptación: instalar en una tercera computadora a partir del flake, restaurar secretos y datos, y hacer tres comprobaciones. Hasta que pasen en hardware real, no se afirma la reencarnación. Comparar un hash de las listas de rutas de las dos clausuras no demostraría nada: las rutas del store derivan de las entradas, y el archivo de hardware de cada máquina (los UUID de los discos, el nombre del dispositivo cifrado) es una entrada, así que las listas difieren por construcción, y nombres iguales no mostrarían contenidos iguales.",
  "10e5347207": "El cielo",
@@ -3341,7 +3340,6 @@
  "89e14c892f": "<0>Ollama</0> y <1>llama.cpp</1>",
  "89e4e1fd2a": "<0>Leer</0> en abierto: <1>arxiv.org/abs/2212.10560</1>",
  "89e75303fe": "<0>Nuestra respuesta</0> El remedio de Joy es la renuncia: abandonar campos enteros de investigación. Eso entrega esos campos a quien no renuncie a ellos y prescinde de la medicina, la energía y la abundancia que esa misma investigación trae (<1>K38</1>, <2>L13</2>). Nosotros hacemos la otra apuesta: construir en abierto, en pasos pequeños que se puedan comprobar y corregir, que es como una sociedad abierta repara sus errores (<3>R08</3>).",
- "89f663455d": "<0><1/><2>El Mundo de hoy</2><3>Barrio de la lluvia</3><4>Torres de hormigón escalonadas y pasarelas elevadas contra el cielo real; unas pocas ventanas cálidas siguen encendidas de madrugada sobre el asfalto mojado.</4></0>",
  "89f725959d": "La ventana de Virgil: un campo de texto que dice «Di lo que quieres», tres cosas para probar y controles deslizantes para claro u oscuro, tamaño del texto, brillo, luz nocturna, volumen y color de acento.",
  "89f87997d2": "para la tarde",
  "89f89e4d1b": "Wenyi Hong, Weihan Wang, Qingsong Lv, Jiazheng Xu, Wenmeng Yu, Junhui Ji y otros 8 autores · 2023 · <0>investigación</0>",
@@ -3729,7 +3727,6 @@
  "9a1fc1731f": "Preguntas",
  "9a35dda0db": "preprint; arXiv 2212.08073",
  "9a3960f57b": "<0>Leer</0> en abierto: <1>nn.cs.utexas.edu/downloads/papers/stanley.ec0…</1> (página del laboratorio de los autores); <2>doi.org/10.1162/106365602320169811</2> (MIT Press)",
- "9a4e8a0a29": "<0><1/><2>El Mundo de hoy</2><3>La fábrica de vapor</3><4>Un patio industrial en un solo tono, con hornos de ladrillo, chimeneas de hierro y puentes de vigas bajo el cielo real; lentas columnas de vapor cruzan charcos que, de noche, guardan una única lámpara de trabajo.</4></0>",
  "9a55801f08": "Trevor Perrin (editor), Moxie Marlinspike y Rolfe Schmidt · 2025 · <0>técnico</0>",
  "9a6dd95772": "Cifrado de disco completo activado por defecto con el instalador; secretos cifrados en reposo; el guía diseñado contra la inyección de prompts desde la primera línea.",
  "9a735acab2": "<0>J12</0> <1>Natural Selection Favors AIs over Humans</1>",
@@ -6203,5 +6200,8 @@
  "ffe6eaa4f6": "<0>Nature</0> 529(7587), pp. 484–489, 27 de enero de 2016",
  "ffe9554569": "<0>Dice</0> Crea un modelo 3D a partir de un texto usando un modelo de difusión de imágenes 2D preentrenado como guía, sin necesidad de datos de entrenamiento 3D.",
  "fff35597ea": "De ahí se siguen tres propiedades, y el resto del diseño se apoya en ellas:",
- "fffe9fa12b": "<0>G18</0> <1>Mechanistic Interpretability for AI Safety: A Review</1>"
+ "fffe9fa12b": "<0>G18</0> <1>Mechanistic Interpretability for AI Safety: A Review</1>",
+ "afc92546c0": "<0><1/><2>El Mundo de hoy</2><3>La fábrica de vapor</3><4>Un patio de ladrillo con hornos de botella, una nave con tejado en diente de sierra y altas chimeneas cuyo vapor sigue el viento real; los raíles cruzan los charcos y, al caer la noche, los hornos brillan y arde una sola lámpara.</4></0>",
+ "6f732ee45d": "<0><1/><2>El Mundo de hoy</2><3>Barrio de la lluvia</3><4>Torres de hormigón visto con balcones profundos y un puente sobre pilares, sostenidos del revés por un estanque de agua negra; de día se ven en el hormigón las tablas del encofrado y la lluvia, y de noche algunas ventanas siguen encendidas hasta la madrugada.</4></0>",
+ "b64b0b80a1": "<0><1/><2>El Mundo de hoy</2><3>Calle de los hogares</3><4>Una calle de pueblo con casas de yeso de colores bajo tejados de teja, una iglesia al fondo y colinas detrás; al anochecer se encienden las ventanas, sale humo de las chimeneas y la lluvia hace brillar los adoquines.</4></0>"
 }

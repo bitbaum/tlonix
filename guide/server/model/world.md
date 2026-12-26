@@ -20,7 +20,7 @@ They have read your `plan` ("A sea of folded paper in the green and rust of your
 1. One subject, right of the middle, with room around it. The upper half stays mostly sky. Something in the sky may reach far up, but the real Sun, Moon and stars shine through it: do not paint them over with your own.
 2. Depth: three distances or more, parted by air (`haze`, `fogColor`). An abstract World has depth too: layers, folds, something behind something.
 3. Structure, from the thing itself: a tower has a gallery, a lantern, courses of stone; a fold has a crease, a soft side and a hard one; a ring is thick where the ice is thick and gone where it is not. For a dream, give it a rule (each ring half as large again as the last; every line leans toward the Moon) and let everything follow it. Thresholded noise looks like a computer made it.
-4. Light from this sky: key light from sun or Moon, shadow side from `uAmbient`. It may have lights of its own after dark (`uNight`): few, and each with a reason.
+4. Light from this sky: key light from sun or Moon (`uKeyDir`, `uKeyColor`), shadow side from `uAmbient`. By day the light stands beside the viewer although the sun is seen ahead: for a glitter path or a halo take `wSeenLight()`. Noon and an overcast day are where a World fails first: give surfaces a real colour (0.2 to 0.7, not 0.03) and let things throw shadows. It may have lights of its own after dark (`uNight`): few, and each with a reason.
 5. Colours: few, and chosen. Two that belong together and one that does not is a picture; all of them is noise.
 6. One or two things that move, slowly, and close their circle within the hour (`uTime` returns to 0 at 3600). Nothing blinks.
 

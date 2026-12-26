@@ -409,7 +409,6 @@
  "1097b553dc": "Nacht",
  "10ad347a83": "Wenn du dich anmeldest, speichert die Website deine E-Mail-Adresse, worauf du <0/> laufen lassen würdest, falls du etwas angegeben hast, das Datum und ob du die Adresse bestätigt hast. Sonst nichts: keinen Namen, keine IP-Adresse, keine Informationen über deinen Browser.",
  "10c26a9042": "<0>restic – schnelle, verschlüsselte offene Backups</0>",
- "10ce174fce": "<0><1/><2>Die Welt von heute</2><3>Kaminweg</3><4>Ein stilles Dorf mit steilen Schieferdächern und einem steinernen Kirchturm an einem dunklen Talrücken unter den echten Sternen; nach der Dämmerung warme Fenster und ziehender Rauch.</4></0>",
  "10d1531f7b": "Ins UEFI-Bootmenü neu starten",
  "10e12a410b": "Der Abnahmetest: auf einem dritten Computer aus dem flake installieren, Geheimnisse und Daten wiederherstellen und drei Prüfungen durchführen. Solange sie auf echter Hardware nicht bestanden sind, wird Reinkarnation nicht behauptet. Einen Hash der Pfadlisten der beiden Closures zu vergleichen, würde nichts beweisen: Store-Pfade leiten sich von Eingaben ab, und die Hardware-Datei jedes Rechners (Festplatten-UUIDs, der Name des verschlüsselten Geräts) ist eine Eingabe, also unterscheiden sich die Listen schon konstruktionsbedingt, und gleiche Namen würden keine gleichen Inhalte zeigen.",
  "10e5347207": "Der Himmel",
@@ -3341,7 +3340,6 @@
  "89e14c892f": "<0>Ollama</0> und <1>llama.cpp</1>",
  "89e4e1fd2a": "<0>Lesen</0> frei: <1>arxiv.org/abs/2212.10560</1>",
  "89e75303fe": "<0>Unsere Antwort</0> Joys Heilmittel ist Verzicht: ganze Forschungsfelder aufzugeben. Das überlässt diese Felder jenen, die sie nicht aufgeben, und verzichtet auf die Medizin, Energie und Fülle, die dieselbe Forschung bringt (<1>K38</1>, <2>L13</2>). Wir gehen die andere Wette ein: im Offenen bauen, in kleinen Schritten, die geprüft und korrigiert werden können – so behebt eine offene Gesellschaft ihre Fehler (<3>R08</3>).",
- "89f663455d": "<0><1/><2>Die Welt von heute</2><3>Regenviertel</3><4>Gestufte Betontürme und erhöhte Stege vor dem echten Himmel; einzelne warme Fenster bleiben bis tief in die Nacht erleuchtet, über regennassem Asphalt.</4></0>",
  "89f725959d": "Virgils Fenster: ein Eingabefeld mit «Sag, was du willst», drei Dinge zum Ausprobieren und Schieberegler für hell oder dunkel, Textgrösse, Helligkeit, Nachtlicht, Lautstärke und Akzentfarbe.",
  "89f87997d2": "für den Abend",
  "89f89e4d1b": "Wenyi Hong, Weihan Wang, Qingsong Lv, Jiazheng Xu, Wenmeng Yu, Junhui Ji und 8 weitere Autoren · 2023 · <0>Forschung</0>",
@@ -3729,7 +3727,6 @@
  "9a1fc1731f": "Fragen",
  "9a35dda0db": "Preprint; arXiv 2212.08073",
  "9a3960f57b": "<0>Lesen</0> frei: <1>nn.cs.utexas.edu/downloads/papers/stanley.ec0…</1> (Seite des Labors der Autoren); <2>doi.org/10.1162/106365602320169811</2> (MIT Press)",
- "9a4e8a0a29": "<0><1/><2>Die Welt von heute</2><3>Das Dampfwerk</3><4>Ein einfarbiger Werkhof mit Ziegelöfen, eisernen Schloten und Trägerbrücken unter dem echten Himmel; langsame Dampffahnen ziehen über Pfützen, in denen nach Einbruch der Dunkelheit eine einzige Arbeitslampe steht.</4></0>",
  "9a55801f08": "Trevor Perrin (Herausgeber), Moxie Marlinspike und Rolfe Schmidt · 2025 · <0>technisch</0>",
  "9a6dd95772": "Festplattenvollverschlüsselung standardmässig an mit dem Installer; Geheimnisse verschlüsselt gespeichert; der Guide von der ersten Zeile an gegen Prompt-Injection entworfen.",
  "9a735acab2": "<0>J12</0> <1>Natural Selection Favors AIs over Humans</1>",
@@ -6203,5 +6200,8 @@
  "ffe6eaa4f6": "<0>Nature</0> 529(7587), S. 484–489, 27. Januar 2016",
  "ffe9554569": "<0>Sagt</0> Erzeugt ein 3D-Modell aus einem Text-Prompt, indem ein vortrainiertes 2D-Bilddiffusionsmodell als Anleitung dient, ohne dass 3D-Trainingsdaten nötig sind.",
  "fff35597ea": "Daraus folgen drei Eigenschaften, und der Rest des Entwurfs stützt sich auf sie:",
- "fffe9fa12b": "<0>G18</0> <1>Mechanistic Interpretability for AI Safety: A Review</1>"
+ "fffe9fa12b": "<0>G18</0> <1>Mechanistic Interpretability for AI Safety: A Review</1>",
+ "afc92546c0": "<0><1/><2>Die Welt von heute</2><3>Das Dampfwerk</3><4>Ein Ziegelhof mit Flaschenöfen, einer Halle unter Sheddach und hohen Schornsteinen, deren Dampf mit dem echten Wind zieht. Gleise laufen durch die Pfützen, und nach Einbruch der Dunkelheit glühen die Öfen und eine Lampe brennt.</4></0>",
+ "6f732ee45d": "<0><1/><2>Die Welt von heute</2><3>Regenviertel</3><4>Türme aus rohem Beton mit tiefen Balkonen und eine Brücke auf Stelzen, kopfüber gehalten von einem Becken mit schwarzem Wasser. Am Tag sieht man im Beton die Schalbretter und den Regen, und nachts bleiben ein paar Fenster bis in die frühen Stunden hell.</4></0>",
+ "b64b0b80a1": "<0><1/><2>Die Welt von heute</2><3>Kaminweg</3><4>Eine Dorfgasse mit bunt verputzten Häusern unter Ziegeldächern, am Ende eine Kirche und dahinter Hügel. Nach der Dämmerung leuchten die Fenster, Rauch steigt aus den Kaminen, und im Regen glänzt das Pflaster.</4></0>"
 }

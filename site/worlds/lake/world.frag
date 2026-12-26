@@ -231,8 +231,9 @@ vec2 ripples(vec2 p, float foot, float t) {
 // light (a narrow, long bell in slope space) times the facets themselves, long dashes that lie
 // along the water, thin far off and broad near, each living some seconds.
 vec3 road(vec3 rd, vec2 slope) {
-    if (uKeyDir.y <= 0.0 || uKeyDir.z <= 0.02) return vec3(0.0);
-    vec3 m = normalize(uKeyDir - rd);
+    vec3 L = wSeenLight();
+    if (L.y <= 0.0 || L.z <= 0.02) return vec3(0.0);
+    vec3 m = normalize(L - rd);
     vec2 need = -m.xz / max(m.y, 0.05) - slope * 0.6;
     float rough = 0.0014 + 0.02 * length(uWind) + 0.006 * uRain;
     float bell = exp(-need.x * need.x / rough - need.y * need.y / (rough * 7.0));       // long along the view, as glitter is

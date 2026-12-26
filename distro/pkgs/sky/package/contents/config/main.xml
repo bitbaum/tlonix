@@ -33,8 +33,13 @@
     <entry name="Wish" type="String"><default></default></entry>
     <!-- How finely the World is drawn. -1: this computer is measured and the
          finest it draws easily is chosen. 0, 1, 2: half, three quarters or all
-         of the screen's pixels each way. -->
+         of the screen's pixels each way. 3: more than it has, for edges
+         without steps. -->
     <entry name="Quality" type="Int"><default>-1</default></entry>
+    <!-- Not a setting: what the measuring found out for each World, so that
+         the next start begins there. It is measured again every time; empty
+         it, and nothing is lost but half a minute. -->
+    <entry name="Learnt" type="String"><default></default></entry>
     <!-- How much of it moves. "full": the World and the sky, alive. "calm":
          the World is a picture, drawn again when the sky has changed; the sky
          over it goes on, slowly. "still": one picture, made again every five

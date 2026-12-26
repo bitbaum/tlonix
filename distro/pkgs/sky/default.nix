@@ -72,9 +72,11 @@ stdenvNoCC.mkDerivation {
     qsb --glsl "300es,150" --hlsl 50 --msl 12 -D HOST_STARS=1 \
       -o contents/shaders/sky.frag.qsb built/qt/_backdrop.frag
     rm contents/worlds/_backdrop.frag.qsb
-    # The rings between two Worlds are the wallpaper's own.
-    qsb --glsl "300es,150" --hlsl 50 --msl 12 \
-      -o contents/shaders/portal.frag.qsb ${./shaders/portal.frag}
+    # The rings between two Worlds, and the soft enlarging, are the wallpaper's own.
+    for own in portal soft; do
+      qsb --glsl "300es,150" --hlsl 50 --msl 12 \
+        -o contents/shaders/$own.frag.qsb ${./shaders}/$own.frag
+    done
 
     cp built/qml/SkyState.js built/qml/WorldEffect.qml built/qml/today.js contents/ui/
     {

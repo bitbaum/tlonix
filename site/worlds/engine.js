@@ -60,7 +60,7 @@ export async function loadWorld(world, base = BASE) {
   if (typeof world === "object" && world.world) return world;
   const dir = /[/:]/.test(world) ? world.replace(/\/?$/, "/") : `${base}${world}/`;
   const manifest = await text(`${dir}manifest.json`).then(JSON.parse);
-  const [src, bake] = await Promise.all([text(`${dir}world.frag`), manifest.bake ? text(`${dir}bake.frag`) : null]);
+  const [src, bake] = await Promise.all([text(`${dir}world.frag`), manifest.bake && manifest.bake !== "frame" ? text(`${dir}bake.frag`) : null]);
   return { manifest, world: src, bake, dir };
 }
 
@@ -115,7 +115,9 @@ export async function mount(canvas, opts = {}) {
     const floatOk = !!gl.getExtension("EXT_color_buffer_float") || !!gl.getExtension("EXT_color_buffer_half_float");
     P = {
       world: compile(assemble({ source: W.world, lib, dialect: "web", entry: "world" }), `${man.id}/world.frag`),
-      bake: W.bake ? compile(assemble({ source: W.bake, lib, dialect: "web", entry: "bake" }), `${man.id}/bake.frag`) : null,
+      // "frame": what the World found at each pixel, kept once (its own keep). It needs true numbers: without them it searches every time.
+      bake: man.bake === "frame" ? (floatOk ? compile(assemble({ source: W.world, lib, dialect: "web", entry: "keep" }), `${man.id}/world.frag (keep)`) : null)
+        : W.bake ? compile(assemble({ source: W.bake, lib, dialect: "web", entry: "bake" }), `${man.id}/bake.frag`) : null,
       backdrop: o.backdrop ? compile(assemble({ source: sources[2], lib, dialect: "web", entry: "world" }), "backdrop") : null,
       veil: o.backdrop ? compile(assemble({ source: sources[3], lib, dialect: "web", entry: "world" }), "veil") : null,
       blit: compile(BLIT, "blit"),
@@ -128,7 +130,8 @@ export async function mount(canvas, opts = {}) {
       for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
     }
     bake = null;
-    if (P.bake) {
+    if (P.bake && man.bake === "frame") bake = { tex: null, fbo: null, w: 0, h: 0, seed: null };
+    else if (P.bake) {
       const [bw, bh] = man.bake.size || [1024, 1024];
       bake = { ...target(bw, bh, floatOk, true), seed: null };
       if (man.bake.wrap === "repeat") { gl.bindTexture(gl.TEXTURE_2D, bake.tex); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.REPEAT); }
@@ -205,7 +208,12 @@ export async function mount(canvas, opts = {}) {
 
   function draw(tSec) {
     if (lost || dead) return;
-    if (bake && bake.seed !== U.uSeed) { // the bake pass: once per seed
+    const frame = man.bake === "frame", key = frame ? [canvas.width, canvas.height, U.uHorizon, U.uFov, U.uTier].join() : U.uSeed;
+    if (bake && bake.seed !== key) { // the bake pass: once per seed, or once per size and lens
+      if (frame && (bake.w !== canvas.width || bake.h !== canvas.height)) {
+        if (bake.tex) { gl.deleteTexture(bake.tex); gl.deleteFramebuffer(bake.fbo); }
+        Object.assign(bake, target(canvas.width, canvas.height, true, false));
+      }
       gl.bindFramebuffer(gl.FRAMEBUFFER, bake.fbo); gl.viewport(0, 0, bake.w, bake.h); gl.disable(gl.BLEND);
       setUniforms(P.bake, 0, true, false); gl.uniform2f(P.bake.loc.uResolution, bake.w, bake.h);
       // a bake may be heavy (it runs once): draw it in tiles, so no single draw call stalls the GPU
@@ -213,8 +221,8 @@ export async function mount(canvas, opts = {}) {
       gl.enable(gl.SCISSOR_TEST);
       for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { gl.scissor(i * tw, j * th, tw, th); quad(); gl.flush(); }
       gl.disable(gl.SCISSOR_TEST);
-      gl.bindTexture(gl.TEXTURE_2D, bake.tex); gl.generateMipmap(gl.TEXTURE_2D);
-      bake.seed = U.uSeed;
+      if (!frame) { gl.bindTexture(gl.TEXTURE_2D, bake.tex); gl.generateMipmap(gl.TEXTURE_2D); }
+      bake.seed = key;
     }
     if (sky.hostDirty) uploadHostSky();
     gl.viewport(0, 0, canvas.width, canvas.height);

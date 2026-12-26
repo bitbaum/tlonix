@@ -162,8 +162,8 @@ Kirigami.FormLayout {
     QQC2.ComboBox {
         id: quality
         Kirigami.FormData.label: Words.t("Detail:")
-        model: [Words.t("Automatic"), Words.t("Low"), Words.t("Medium"), Words.t("High")]
-        currentIndex: Math.max(-1, Math.min(2, root.cfg_Quality)) + 1
+        model: [Words.t("Automatic"), Words.t("Low"), Words.t("Medium"), Words.t("High"), Words.t("Finest")]
+        currentIndex: Math.max(-1, Math.min(3, root.cfg_Quality)) + 1
         onActivated: index => root.cfg_Quality = index - 1
     }
     QQC2.Label {
@@ -172,7 +172,7 @@ Kirigami.FormLayout {
         wrapMode: Text.Wrap
         font: Kirigami.Theme.smallFont
         opacity: 0.75
-        text: Words.t("How finely the World is drawn. Automatic measures how fast this computer draws it and chooses the finest it draws easily.")
+        text: Words.t("How finely the World is drawn. Automatic measures how fast this computer draws it and chooses the finest it draws easily, the same on every screen. Finest is for a strong graphics card.")
     }
     Item { Kirigami.FormData.isSection: true }
 
