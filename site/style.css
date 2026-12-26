@@ -613,7 +613,8 @@ footer { padding-block: var(--space-6) var(--space-4); border-top: 1px solid var
 
 
 /* --------------------------------------------------------------- the top of an inner page: a picture, and the page's words */
-.band-top { position: relative; min-height: clamp(560px, 86svh, 980px); display: grid; grid-template-columns: minmax(0, 1fr); align-items: end; padding-block: 8rem clamp(3.5rem, 9vh, 6rem); overflow: hidden; isolation: isolate; }
+/* clip, not hidden: what is hidden can still be scrolled, and a browser that brings a button into view pushed the sky up */
+.band-top { position: relative; min-height: clamp(560px, 86svh, 980px); display: grid; grid-template-columns: minmax(0, 1fr); align-items: end; padding-block: 8rem clamp(3.5rem, 9vh, 6rem); overflow: clip; isolation: isolate; }
 .band-top > .art { position: absolute; inset: 0; z-index: -2; }
 .band-top > .art canvas.bio, .band-top > .art canvas.fig { width: 100%; height: 100%; display: block; }
 /* the art never sits under the headline or the lede: beside them on a wide screen, above them on anything narrower */
@@ -859,7 +860,7 @@ html:not(.can-ask) .how-ask { display: none; } /* only with the guide switched o
 /* ===============================================================
    The first page: the sky, the name, and the dock
    =============================================================== */
-.hero { position: relative; min-height: min(100svh, 1100px); display: grid; grid-template-columns: minmax(0, 1fr); align-items: end; overflow: hidden; isolation: isolate; padding-block: 7rem 9.5rem; }
+.hero { position: relative; min-height: min(100svh, 1100px); display: grid; grid-template-columns: minmax(0, 1fr); align-items: end; overflow: clip; isolation: isolate; padding-block: 7rem 9.5rem; }
 .hero-words { position: relative; }
 .hero h1 { margin: 0; line-height: 0; color: var(--ink-1); }
 .hero-mark { --hm: clamp(15rem, 9rem + 24vw, 34rem); width: var(--hm); height: auto; display: block; overflow: visible; margin-block-start: calc(var(--hm) * -0.0361); } /* the umlaut's dots rise into the space above */

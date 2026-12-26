@@ -23,10 +23,6 @@ js/demos.js: nixos-rebuild switch
 js/demos.js: nixos-rebuild switch --rollback
 js/demos.js: node cur
 js/demos.js: node on
-js/molecules-data.js: a turn of DNA
-js/molecules.js: main section
-js/music-page.js: btn small quiet
-js/music-page.js: deep house
 js/music.js: .ml-list section
 js/music.js: Early music
 js/music.js: bamboo flute
@@ -39,26 +35,5 @@ js/music.js: wind band
 js/sky.js: .sky-wx canvas
 js/sky.js: a, button, input, .dock
 js/sky.js: p, h1, h2, h3, h4, h5, h6, li, dt, dd, a, button, summary, input, select, textarea, label, img, svg,
-js/studio.js: Cut up
-js/studio.js: Held sound
-js/studio.js: Other side
-js/studio.js: Recording, far away
-js/studio.js: Second recording
-js/studio.js: Tape hiss
-js/studio.js: ambient drift
-js/studio.js: broken machines
-js/studio.js: deep house
-js/studio.js: dub techno
-js/studio.js: faded tape
-js/studio.js: liquid drum and bass
-js/studio.js: lo-fi beats
-js/studio.js: melodic electronica
-js/studio.js: night drive cinema
-js/studio.js: night garage
-js/studio.js: round bass
-js/studio.js: saw bass
-js/studio.js: tape pad
-js/studio.js: trip hop
-js/studio.js: warm pad
 js/worlds-stage.js: .sky-moon canvas
 js/worlds-stage.js: .wbar, a, button, input

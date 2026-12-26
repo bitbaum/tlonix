@@ -11,8 +11,9 @@ import { logPage, readEntries } from "./lib/log.mjs";
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "site");
 const SKIP = new Set([".git", "node_modules", "repo-docs", "scripts"]);
 // Addresses the server answers itself rather than from a file in site/ (client/ask-loader.js,
-// app/ask/embed, client/account-loader.js): a page at the site root may point at them.
-const SERVED = new Set(["ask/loader.js", "ask/embed", "account/loader.js"]);
+// app/ask/embed, client/account-loader.js), and the one scripts/stage.mjs makes from a package:
+// a page at the site root may point at them.
+const SERVED = new Set(["ask/loader.js", "ask/embed", "account/loader.js", "js/vendor/soundkit.js"]);
 const files = [];
 (function walk(dir) {
   for (const name of readdirSync(dir)) {
@@ -75,7 +76,8 @@ for (const f of files) {
 }
 
 // What the pages say Virgil knows is counted, not remembered: "32 settings" stayed on the site
-// until he knew 55. Every number before these words must be the catalogue's own.
+// until he knew 55. Every number before these words must be the catalogue's own; so must the number of
+// recordings, which said 111 in one place and 139 in another when there were 186.
 const counted = (file, key) => {
   const list = JSON.parse(readFileSync(join(ROOT, "..", "guide", file), "utf8"));
   return (Array.isArray(list) ? list : list[key]).length;
@@ -83,12 +85,13 @@ const counted = (file, key) => {
 const COUNTS = [
   [/\b(\d+) (?:settings|Einstellungen|ajustes|réglages|configurações)\b/g, counted("catalogue.json", "settings")],
   [/\b(\d+) (?:moods|Stimmungen|ambientes|ambiances|climas)\b/g, counted("moods.json", "moods")],
+  [/\b(\d+) (?:recordings|Aufnahmen|grabaciones|enregistrements|gravações)\b/g, counted("../site/data/music.json", "tracks")],
 ];
 for (const f of files.filter((f) => f.endsWith(".html") && !f.endsWith("log.html"))) {
   const text = readFileSync(f, "utf8");
   for (const [words, n] of COUNTS)
     for (const m of text.matchAll(words))
-      if (Number(m[1]) !== n) problems.push(`${rel(f)}: says "${m[0]}", Virgil knows ${n}`);
+      if (Number(m[1]) !== n) problems.push(`${rel(f)}: says "${m[0]}", there are ${n}`);
 }
 
 if (problems.length) {

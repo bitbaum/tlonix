@@ -6,6 +6,7 @@
 // what a mood, a feeling, a genre, a region or an instrument is called on the page (the names in data/music.json are the data's)
 const MUSIC_WORD = { Night: t("Night"), Rain: t("Rain"), Morning: t("Morning"), Deep: t("Deep"), Classical: t("Classical"), Ambient: t("Ambient"),
   Piano: t("Piano"), Opera: t("Opera"), Choral: t("Choral"), Electronic: t("Electronic"), "Early music": t("Early music"), World: t("World"),
+  Techno: t("Techno"), House: t("House"), "Drum & Bass": t("Drum & Bass"), Dubstep: t("Dubstep"), IDM: t("IDM"),
   Europe: t("Europe"), "Eastern Europe": t("Eastern Europe"), Caucasus: t("Caucasus"), "Middle East": t("Middle East"), "North Africa": t("North Africa"),
   "Sub-Saharan Africa": t("Sub-Saharan Africa"), "Central Asia": t("Central Asia"), "South Asia": t("South Asia"), "East Asia": t("East Asia"),
   "Southeast Asia": t("Southeast Asia"), "North America": t("North America"), "Latin America": t("Latin America"), Caribbean: t("Caribbean"), Oceania: t("Oceania"),
@@ -61,6 +62,8 @@ const WORLD_MUSIC = {
     if (c.season === "winter") { mood("Deep", 1.3); mood("Night", 1.2); }
     if (c.season === "autumn") mood("Rain", 1.3);
     if (c.season === "spring" || c.season === "summer") mood("Morning", 1.25);
+    // whoever is here reads: music to dance to seldom comes by chance, only when it is picked
+    if (tk.genres?.some((g) => ["Techno", "House", "Drum & Bass", "Dubstep"].includes(g))) w *= 0.1;
     if (c.world) { if (c.world.moods.includes(tk.mood)) w *= 2; if (tk.genres?.some((g) => c.world.genres.includes(g))) w *= 2.5; if (c.world.own === tk.id) w *= 60; }
     return w;
   }
@@ -294,6 +297,7 @@ const WORLD_MUSIC = {
       reason: (tk) => reason(tk, now()),
       order: () => $$("[data-track]", lib).map((b) => b.dataset.track),
     });
+    P.cue(); // the piece named at first is the one the first press plays
     build();
     resolveReady({ P, sk, cat, audio, word, rightsLabel, licence, credit, clock, seek, taste, rec, moment: (tk) => weigh(tk, now()) });
     // a piece counts when it is left: how much of it was really heard, jumps not included

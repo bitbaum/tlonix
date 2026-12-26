@@ -2,6 +2,8 @@
 //
 //   public/                          site/, copied as it is (the website)
 //   public/ask/loader.js             client/ask-loader.js (opens the Ask panel)
+//   public/js/vendor/soundkit.js     what the site's small player uses of
+//                                    @bitbaum/soundkit (lib/sound.mjs)
 //   public/account/loader.js         client/account-loader.js (the portal's header
 //                                    control and the Library's save stars)
 //   lib/site-files.generated.json    the size of every file above, by address
@@ -24,6 +26,7 @@ import { createHash } from "node:crypto";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { LOG_PAGES, logFeed, logPage, readEntries } from "./lib/log.mjs";
+import { bundleSound } from "./lib/sound.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const SITE = join(ROOT, "site");
@@ -70,6 +73,7 @@ writeFileSync(
 );
 mkdirSync(join(PUBLIC, "ask"), { recursive: true });
 cpSync(join(ROOT, "client", "ask-loader.js"), join(PUBLIC, "ask", "loader.js"));
+await bundleSound(join(PUBLIC, "js", "vendor", "soundkit.js"));
 // The account loader is not a file in public/: app/account/loader.js/route.ts serves
 // it only while the portal is open and an empty script otherwise, so a page with
 // the portal off makes no request at all (and logs no 404).
