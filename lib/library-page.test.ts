@@ -1,0 +1,61 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { describe, expect, it } from "vitest";
+
+// The Library is one hand-edited page: these are the facts it states about
+// itself, which a moved or added work would otherwise leave wrong.
+const html = readFileSync(join(process.cwd(), "site", "library.html"), "utf8");
+const shelves = [
+  ...html.matchAll(
+    /<section class="lib-shelf"[^>]*data-shelf="(\w)" data-room="(\w+)"[\s\S]*?<\/section>/g,
+  ),
+].map(([body, shelf, room]) => ({
+  body,
+  shelf,
+  room,
+  works: [
+    ...body.matchAll(
+      /<article class="lib-entry" id="(\w+)"[^>]*data-home="(\w)"[^>]*data-shelves="([^"]*)"/g,
+    ),
+  ],
+}));
+const ids = new Set(shelves.flatMap((s) => s.works.map((w) => w[1])));
+
+describe("the Library page", () => {
+  it("files every work once, on the shelf it names as its home", () => {
+    const all = shelves.flatMap((s) => s.works.map((w) => w[1]));
+    expect(all.length).toBe(ids.size);
+    expect(all.length).toBe(html.match(/<article class="lib-entry"/g)?.length);
+    for (const s of shelves)
+      for (const [, id, home, on] of s.works) {
+        expect(home, id).toBe(s.shelf);
+        expect(on!.split(" "), id).toContain(s.shelf);
+      }
+  });
+
+  it("counts its works and shelves rightly", () => {
+    for (const s of shelves)
+      expect(s.body, `shelf ${s.shelf}`).toContain(
+        `<span class="t">${s.works.length} works</span>`,
+      );
+    expect(html).toContain(`<p class="lede">${ids.size} works on `);
+    expect(new Set(html.match(/data-f="shelf:\w"/g)).size).toBe(shelves.length);
+  });
+
+  it("opens a room for every shelf, and only onto rooms that exist", () => {
+    const doors = [...html.matchAll(/data-lib-door="(\w+)"/g)].map((m) => m[1]);
+    expect(new Set(shelves.map((s) => s.room))).toEqual(new Set(doors));
+    for (const d of doors) expect(html).toContain(`id="room-${d}"`);
+  });
+
+  it("follows each question through works that are here", () => {
+    const paths = [...html.matchAll(/data-lib-path="\w+" data-ids="([^"]+)"/g)].map((m) =>
+      m[1]!.split(" "),
+    );
+    expect(paths.length).toBeGreaterThan(0);
+    for (const path of paths) {
+      expect(path).toHaveLength(5); // the button says five
+      for (const id of path) expect(ids.has(id), id).toBe(true);
+    }
+  });
+});

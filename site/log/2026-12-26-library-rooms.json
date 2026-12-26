@@ -1,0 +1,47 @@
+{
+  "id": "library-rooms",
+  "at": "2026-12-26T14:30:00Z",
+  "works": true,
+  "words": {
+    "en": {
+      "title": "The Library has rooms, and questions to follow",
+      "body": [
+        "<p><a href=\"library.html\">The Library</a> now opens with six rooms, from made worlds to machines that think, and with questions you can follow through five works in order, such as “Why do we want what we want?”. Critics stand beside what they criticise, and books and papers stand together.</p>",
+        "<p>A new shelf is about living with others: René Girard, Albert Hirschman, Hannah Arendt, Simone Weil, John Rawls, James C. Scott and Prince Hans-Adam II of Liechtenstein, among others.</p>",
+        "<p>Open a work and ask Virgil about it: in one minute, from the beginning, or for and against. He answers from what he knows, so check what matters in the work itself.</p>"
+      ]
+    },
+    "de": {
+      "title": "Die Bibliothek hat Räume, und Fragen, denen man folgen kann",
+      "body": [
+        "<p><a href=\"library.html\">Die Bibliothek</a> beginnt jetzt mit sechs Räumen, von erdachten Welten bis zu denkenden Maschinen, und mit Fragen, denen man durch fünf Werke folgen kann, etwa «Warum wollen wir, was wir wollen?». Kritiker stehen neben dem, was sie kritisieren, und Bücher und Fachartikel stehen beisammen.</p>",
+        "<p>Ein neues Regal handelt vom Leben mit anderen: René Girard, Albert Hirschman, Hannah Arendt, Simone Weil, John Rawls, James C. Scott, Fürst Hans-Adam II. von Liechtenstein und weitere.</p>",
+        "<p>Öffnen Sie ein Werk und fragen Sie Virgil danach: in einer Minute, von Grund auf oder dafür und dagegen. Er antwortet aus dem, was er weiss; Wichtiges prüfen Sie am besten im Werk selbst.</p>"
+      ]
+    },
+    "fr": {
+      "title": "La bibliothèque a des salles, et des questions à suivre",
+      "body": [
+        "<p><a href=\"library.html\">La bibliothèque</a> s'ouvre désormais sur six salles, des mondes inventés aux machines qui pensent, et sur des questions à suivre à travers cinq œuvres, comme « Pourquoi voulons-nous ce que nous voulons ? ». Les critiques se tiennent à côté de ce qu'ils critiquent, et livres et articles sont ensemble.</p>",
+        "<p>Une nouvelle étagère parle de la vie avec les autres : René Girard, Albert Hirschman, Hannah Arendt, Simone Weil, John Rawls, James C. Scott, le prince Hans-Adam II de Liechtenstein et d'autres.</p>",
+        "<p>Ouvrez une œuvre et interrogez Virgil : en une minute, depuis le début, ou pour et contre. Il répond d'après ce qu'il sait ; vérifiez ce qui compte dans l'œuvre elle-même.</p>"
+      ]
+    },
+    "es": {
+      "title": "La Biblioteca tiene salas, y preguntas que seguir",
+      "body": [
+        "<p><a href=\"library.html\">La Biblioteca</a> se abre ahora con seis salas, de los mundos inventados a las máquinas que piensan, y con preguntas que puedes seguir a través de cinco obras, como «¿Por qué queremos lo que queremos?». Los críticos están junto a lo que critican, y los libros y los artículos están juntos.</p>",
+        "<p>Un estante nuevo trata de vivir con los demás: René Girard, Albert Hirschman, Hannah Arendt, Simone Weil, John Rawls, James C. Scott, el príncipe Hans-Adam II de Liechtenstein y otros.</p>",
+        "<p>Abre una obra y pregúntale a Virgil: en un minuto, desde el principio, o a favor y en contra. Responde con lo que sabe; comprueba lo importante en la propia obra.</p>"
+      ]
+    },
+    "pt-BR": {
+      "title": "A Biblioteca tem salas, e perguntas para seguir",
+      "body": [
+        "<p><a href=\"library.html\">A Biblioteca</a> agora se abre com seis salas, dos mundos inventados às máquinas que pensam, e com perguntas para seguir por cinco obras, como “Por que queremos o que queremos?”. Os críticos ficam ao lado do que criticam, e livros e artigos ficam juntos.</p>",
+        "<p>Uma nova estante trata de viver com os outros: René Girard, Albert Hirschman, Hannah Arendt, Simone Weil, John Rawls, James C. Scott, o príncipe Hans-Adam II de Liechtenstein e outros.</p>",
+        "<p>Abra uma obra e pergunte ao Virgil: em um minuto, desde o começo, ou a favor e contra. Ele responde com o que sabe; confira o que importa na própria obra.</p>"
+      ]
+    }
+  }
+}
