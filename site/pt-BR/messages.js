@@ -190,6 +190,7 @@ self.MSG = {
 "Models and their tools": "Modelos e suas ferramentas",
 "Modern": "Moderna",
 "Molecule garden": "Jardim de moléculas",
+"Money and freedom": "Dinheiro e liberdade",
 "Mood": "Clima",
 "Morning": "Manhã",
 "Most Linux commercial vendors target Ubuntu packages first.": "A maioria dos fornecedores comerciais no Linux tem os pacotes do Ubuntu como primeiro alvo.",

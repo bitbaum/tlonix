@@ -11,6 +11,7 @@ onPage((signal) => {
   const TOPICS = [
     ["agent-security", t("Safe AI agents")],
     ["post-quantum", t("Quantum-safe cryptography")],
+    ["freedom-tech", t("Money and freedom")],
     ["system-security", t("System security")],
     ["verified-software", t("Proven software")],
     ["computer-agents", t("Agents that use computers")],

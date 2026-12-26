@@ -190,6 +190,7 @@ self.MSG = {
 "Models and their tools": "モデルとそのツール",
 "Modern": "現代",
 "Molecule garden": "分子の庭",
+"Money and freedom": "お金と自由",
 "Mood": "雰囲気",
 "Morning": "朝",
 "Most Linux commercial vendors target Ubuntu packages first.": "Linux向け商用ソフトの多くは、まずUbuntu用パッケージを対象にします。",

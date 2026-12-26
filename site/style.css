@@ -1579,7 +1579,7 @@ footer { padding-bottom: calc(var(--space-4) + 4.5rem); } /* room for the music 
 .lib-door[aria-current], .lib-path[aria-pressed="true"] { border-color: var(--color-accent); background: color-mix(in srgb, var(--color-accent) 10%, transparent); }
 .lib-paths { margin: var(--space-3) 0 var(--space-4, var(--space-5)); }
 .lib-paths[hidden], .lib-room[hidden] { display: none; }
-.lib-paths-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.6rem; margin-top: 0.3rem; }
+.lib-paths-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.6rem; margin-top: 0.3rem; }
 .lib-path { all: unset; box-sizing: border-box; display: grid; align-content: start; gap: 0.2rem; min-height: 2.75rem; padding: 0.75rem 1rem; border: 1px solid var(--color-line); border-radius: 12px; cursor: pointer; transition: border-color 0.3s var(--ease); }
 .lib-path .l { font-size: 1.12rem; }
 .lib-any { min-height: 2.75rem; padding: 0 0.2rem; background: none; border: 0; color: var(--color-accent-text); font: 400 var(--step--1)/1 var(--font-sans); text-decoration: underline; text-underline-offset: 0.2em; cursor: pointer; }
