@@ -242,6 +242,12 @@ html[data-mode="app"] .g-body { flex: 1 1 auto; }
 .g-drafts button { position: relative; flex: none; width: 5.6rem; aspect-ratio: 16 / 10; padding: 0; border: 1px solid var(--color-line-strong); border-radius: 8px; overflow: hidden; background: var(--surface-3); cursor: pointer; }
 .g-drafts button:disabled { cursor: default; }
 .g-drafts button[aria-pressed="true"] { border-color: var(--color-accent); box-shadow: 0 0 0 1px var(--color-accent); }
+/* The drafts stand beside the picture: under it they were below the window's edge. */
+.g-desk:has(.g-drafts) { display: grid; grid-template-columns: auto minmax(5.8rem, 1fr); column-gap: 0.6rem; width: 100%; }
+.g-desk:has(.g-drafts) > img { max-height: 28vh; }
+.g-desk .g-drafts { flex-wrap: wrap; align-content: flex-start; max-height: 28vh; margin-top: 0; }
+.g-desk .g-drafts + figcaption { grid-column: 1 / -1; }
+@media (max-width: 40rem) { .g-desk:has(.g-drafts) { grid-template-columns: minmax(0, 1fr); row-gap: 0.45rem; } }
 .g-desk .g-drafts img { width: 100%; height: 100%; max-height: none; object-fit: cover; border: 0; border-radius: 0; }
 .g-drafts span { position: absolute; left: 0.35rem; bottom: 0.2rem; font-size: 0.72rem; color: #fff; text-shadow: 0 1px 5px rgba(0, 0, 0, 0.9); }
 
