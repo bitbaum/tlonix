@@ -1916,16 +1916,18 @@
    "id": "orangecat",
    "name": "OrangeCat",
    "category": "bitbaum",
-   "summary": "Turn who you are into income",
+   "summary": "Offer, fund, buy and get paid in any currency and any way of paying; with an assistant, the Cat, and bots of your own",
    "maker": "bitbaum, who make Tlonix",
    "openSource": false,
    "home": "https://orangecat.ch",
    "aliases": [
-    "orangecat"
+    "orangecat",
+    "orange cat"
    ],
    "tags": [
-    "income",
-    "creator"
+    "bitcoin",
+    "pay link",
+    "income"
    ]
   },
   {
@@ -1941,8 +1943,8 @@
     "kivvi"
    ],
    "tags": [
-    "repair",
-    "reuse"
+    "repair shop",
+    "second-hand shop"
    ]
   },
   {
@@ -1950,7 +1952,7 @@
    "id": "datacat",
    "name": "DataCat",
    "category": "bitbaum",
-   "summary": "Forms built with AI",
+   "summary": "Build a form by describing it, and collect the answers",
    "maker": "bitbaum, who make Tlonix",
    "openSource": false,
    "home": "https://datacat.orangecat.ch",
@@ -1958,7 +1960,9 @@
     "datacat"
    ],
    "tags": [
-    "forms"
+    "form builder",
+    "survey",
+    "questionnaire"
    ]
   },
   {
@@ -1974,7 +1978,9 @@
     "petvity"
    ],
    "tags": [
-    "pets"
+    "pet",
+    "pets",
+    "vet"
    ]
   },
   {
@@ -1982,16 +1988,19 @@
    "id": "diplodoctor",
    "name": "Diplodoctor",
    "category": "bitbaum",
-   "summary": "Understand your medical reports",
+   "summary": "Explains lab reports and symptoms in plain words, and helps find care nearby",
    "maker": "bitbaum, who make Tlonix",
    "openSource": false,
    "home": "https://diplodoctor.orangecat.ch",
    "aliases": [
-    "diplodoctor"
+    "diplodoctor",
+    "diplo doctor"
    ],
    "tags": [
-    "medical",
-    "health"
+    "lab report",
+    "blood test",
+    "medical report",
+    "symptoms"
    ]
   },
   {
@@ -2016,16 +2025,18 @@
    "id": "causius",
    "name": "Causius",
    "category": "bitbaum",
-   "summary": "Help resolving disputes",
+   "summary": "Legal help: understand a claim or a contract, see the deadline and draft the reply",
    "maker": "bitbaum, who make Tlonix",
    "openSource": false,
    "home": "https://causius.orangecat.ch",
    "aliases": [
-    "causius"
+    "causius",
+    "cassius"
    ],
    "tags": [
-    "disputes",
-    "legal"
+    "legal help",
+    "legal advice",
+    "lawyer"
    ]
   },
   {
@@ -2041,8 +2052,9 @@
     "evig"
    ],
    "tags": [
-    "computers",
-    "repair"
+    "used computer",
+    "second-hand computer",
+    "computer repair"
    ]
   },
   {
@@ -2050,7 +2062,7 @@
    "id": "hirnli",
    "name": "Hirnli",
    "category": "bitbaum",
-   "summary": "A fundraising platform",
+   "summary": "Helps organisations find Swiss foundations and write the application",
    "maker": "bitbaum, who make Tlonix",
    "openSource": false,
    "home": "https://hirnli.orangecat.ch",
@@ -2058,7 +2070,9 @@
     "hirnli"
    ],
    "tags": [
-    "learning"
+    "fundraising",
+    "foundations",
+    "grants"
    ]
   },
   {
@@ -2066,7 +2080,7 @@
    "id": "substrata",
    "name": "Substrata",
    "category": "bitbaum",
-   "summary": "The bottlenecks between here and much faster technology",
+   "summary": "The physical bottlenecks that slow technology down, with sources",
    "maker": "bitbaum, who make Tlonix",
    "openSource": false,
    "home": "https://substrata.orangecat.ch",
@@ -2074,8 +2088,78 @@
     "substrata"
    ],
    "tags": [
-    "research",
-    "technology"
+    "bottlenecks"
+   ]
+  },
+  {
+   "web": "https://solon.orangecat.ch",
+   "id": "solon",
+   "name": "Solon",
+   "category": "bitbaum",
+   "summary": "Propose, vote and decide as a group; find and ask Swiss and Liechtenstein law",
+   "maker": "bitbaum, who make Tlonix",
+   "openSource": true,
+   "home": "https://solon.orangecat.ch",
+   "aliases": [
+    "solon"
+   ],
+   "tags": [
+    "voting",
+    "swiss law"
+   ]
+  },
+  {
+   "web": "https://biaslens.orangecat.ch",
+   "id": "biaslens",
+   "name": "BiasLens",
+   "category": "bitbaum",
+   "summary": "Shows how an article argues, and what its claims rest on",
+   "maker": "bitbaum, who make Tlonix",
+   "openSource": true,
+   "home": "https://biaslens.orangecat.ch",
+   "aliases": [
+    "biaslens",
+    "bias lens"
+   ],
+   "tags": [
+    "media bias",
+    "propaganda"
+   ]
+  },
+  {
+   "web": "https://skif.orangecat.ch",
+   "id": "skif",
+   "name": "Skif",
+   "category": "bitbaum",
+   "summary": "Stay safe: a plan, alerts, help after theft or a scam",
+   "maker": "bitbaum, who make Tlonix",
+   "openSource": false,
+   "home": "https://skif.orangecat.ch",
+   "aliases": [
+    "skif",
+    "skiff"
+   ],
+   "tags": [
+    "scam",
+    "stolen",
+    "theft",
+    "burglary"
+   ]
+  },
+  {
+   "web": "https://botsmann.orangecat.ch",
+   "id": "botsmann",
+   "name": "Botsmann",
+   "category": "bitbaum",
+   "summary": "Chat with AI specialists for law, health and research",
+   "maker": "bitbaum, who make Tlonix",
+   "openSource": true,
+   "home": "https://botsmann.orangecat.ch",
+   "aliases": [
+    "botsmann"
+   ],
+   "tags": [
+    "ai specialists"
    ]
   }
  ]

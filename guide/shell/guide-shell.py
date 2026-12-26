@@ -320,7 +320,52 @@ def web_app(url, app_id, name):
     sys.exit(app.exec())
 
 
+class Plain:
+    """What Page asks of its window, for a window that never hides by itself."""
+
+    picking = False
+
+    def activateWindow(self):
+        pass
+
+
+def own_app(app_id, name):
+    """Loki or OrangeCat (`--own APP_ID NAME`): a page of Virgil's own service
+    in an ordinary window, with the app's own name and icon. Nothing is kept:
+    the address, with the token in it, came through the environment."""
+    QApplication.setDesktopFileName(app_id)
+    app = QApplication(sys.argv[:1] + ["--name", app_id])
+    app.setApplicationName(app_id)
+    app.setWindowIcon(QIcon.fromTheme(app_id))
+    profile = QWebEngineProfile()
+    view = QWebEngineView()
+    page = Page(profile, view, Plain())
+    page.setBackgroundColor(QColor("#0b0b0e"))
+    view.setPage(page)
+    view.setWindowTitle(name)
+    view.setMinimumSize(380, 480)
+    view.resize(1100, 780)
+    # A page that ended is loaded again; not over and over when it ends at once.
+    ended = []
+
+    def again(status, code):
+        ended.append(code)
+        if len(ended) <= 3:
+            QTimer.singleShot(500, lambda: view.setUrl(QUrl(URL)))
+
+    page.renderProcessTerminated.connect(again)
+    view.setUrl(QUrl(URL))
+    view.show()
+    code = app.exec()
+    # The page goes before its profile, or the engine complains at the end.
+    view.setPage(None)
+    page.deleteLater()
+    sys.exit(code)
+
+
 def main():
+    if len(sys.argv) >= 4 and sys.argv[1] == "--own":
+        return own_app(sys.argv[2], sys.argv[3])
     if len(sys.argv) >= 5 and sys.argv[1] == "--web":
         return web_app(sys.argv[2], sys.argv[3], sys.argv[4])
     QApplication.setDesktopFileName("tlonix-guide")

@@ -174,6 +174,12 @@ const holds = (text, t) => {
   return false;
 };
 
+// The apps by the makers of Tlonix are found by their names, or when their whole
+// purpose is said ("lab report"), never by one word of what they are about: "pay
+// the rent tomorrow" is not a wish for OrangeCat. Virgil knows them all and
+// judges for himself (model/prompt.mjs).
+const saysWhatFor = (app, q) => (app.tags || []).some((tag) => new RegExp(`(?<![\\p{L}\\p{N}])${tag}(?![\\p{L}\\p{N}])`, "iu").test(q));
+
 /** Search the curated creator app catalogue by keyword and/or category. */
 export function searchApps(query = "", { category = "", limit = 12 } = {}) {
   const q = String(query || "").trim().toLowerCase();
@@ -192,9 +198,11 @@ export function searchApps(query = "", { category = "", limit = 12 } = {}) {
     for (const t of terms) {
       if (holds(name, t) || holds(app.name.toLowerCase(), t)) score += 18;
       else if ((app.aliases || []).some((a) => holds(a.toLowerCase(), t))) score += 15;
+      else if (app.category === "bitbaum") continue;
       else if (holds(app.category.toLowerCase(), t) || (app.tags || []).some((x) => holds(x.toLowerCase(), t))) score += 10;
       else if (holds(hay, t)) score += 5;
     }
+    if (app.category === "bitbaum" && saysWhatFor(app, q)) score += 20;
     if (score > 0) scored.push({ score, app });
   }
   scored.sort((a, b) => b.score - a.score || a.app.name.localeCompare(b.app.name));

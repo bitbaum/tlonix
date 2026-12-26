@@ -20,7 +20,7 @@ const alias = kit && { "@bitbaum/chatkit/styles.css": join(kit, "styles.css"), "
 
 await build({
   ...(alias ? { alias, nodePaths: [join(kit, "../../../../../packages/chatkit/node_modules"), join(kit, "node_modules")] } : {}),
-  entryPoints: { app: join(root, "ui/main.tsx") },
+  entryPoints: { app: join(root, "ui/main.tsx"), own: join(root, "ui/own.tsx") },
   outdir: out,
   bundle: true,
   minify: true,
@@ -34,6 +34,10 @@ await build({
   external: ["fonts/*"],
 });
 await copyFile(join(root, "ui/index.html"), join(out, "index.html"));
+// The windows of Loki and OrangeCat, with their icons.
+await copyFile(join(root, "ui/own.html"), join(out, "own.html"));
+await mkdir(join(out, "icons"), { recursive: true });
+for (const id of ["loki", "orangecat"]) await copyFile(join(root, `icons/${id}.svg`), join(out, `icons/${id}.svg`));
 
 const fonts = { "sans.ttf": process.env.TLONIX_GUIDE_FONT_SANS, "serif-italic.otf": process.env.TLONIX_GUIDE_FONT_SERIF };
 for (const [name, src] of Object.entries(fonts)) if (src) await copyFile(src, join(out, "fonts", name));

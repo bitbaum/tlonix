@@ -1,0 +1,64 @@
+/* The windows of Loki and OrangeCat: Virgil's tokens (styles.css), laid out as
+   an app of its own. Narrow, the side bar becomes a bar at the foot. */
+html, body, #root { height: 100%; background: var(--color-window); }
+#root h1 { margin: 0 0 1.4rem; font: italic 400 2.1rem/1.15 var(--font-serif); color: var(--color-text); }
+#root h2 { margin: 1.6rem 0 0.5rem; font-size: 0.85rem; font-weight: 500; color: var(--color-text-faint); }
+.o-window { display: grid; grid-template-columns: 13.5rem minmax(0, 1fr); height: 100%; }
+.o-window nav { display: flex; flex-direction: column; gap: 0.15rem; padding: 1rem 0.7rem; background: var(--ground); border-right: 1px solid var(--color-line); }
+.o-brand { display: flex; align-items: center; gap: 0.6rem; padding: 0.2rem 0.6rem 1.1rem; font-weight: 550; }
+.o-brand img { width: 1.7rem; height: 1.7rem; }
+.o-window nav button { display: flex; justify-content: space-between; align-items: center; border: 0; border-radius: var(--radius-small); background: transparent; padding: 0.5rem 0.65rem; text-align: left; font-size: 0.93rem; color: var(--color-text-muted); cursor: pointer; transition: color 0.35s var(--ease), background 0.35s var(--ease); }
+.o-window nav button:hover, .o-window nav button:focus-visible { color: var(--color-text); outline: none; background: var(--color-surface); }
+.o-window nav button[aria-current] { color: var(--color-text); background: var(--color-surface-raised); }
+.o-window nav i { font-style: normal; font-size: 0.75rem; min-width: 1.3rem; text-align: center; padding: 0.05rem 0.35rem; border-radius: var(--radius-pill); background: var(--color-accent); color: var(--select-ink); }
+.o-foot { margin-top: auto; display: flex; flex-direction: column; gap: 0.2rem; padding: 0 0.65rem; font-size: 0.85rem; color: var(--color-text-faint); }
+.o-window main { position: relative; min-width: 0; min-height: 0; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--color-line-strong) transparent; }
+.o-window main.is-chat { overflow: hidden; }
+.o-page { max-width: 44rem; margin: 0 auto; padding: 2.2rem 1.6rem 5rem; animation: g-in 0.6s var(--ease) both; }
+.o-list { list-style: none; margin: 0 0 1rem; padding: 0; }
+.o-list > li { padding: 0.85rem 0; border-top: 1px solid var(--color-line); overflow-wrap: anywhere; }
+.o-list > li:first-child { border-top: 0; }
+.o-list b { font-weight: 550; }
+.o-list p { margin: 0.25rem 0 0; color: var(--ink-2); font-size: 0.93rem; white-space: pre-wrap; }
+.o-list p.g-quiet { color: var(--color-text-faint); font-size: 0.85rem; }
+.o-list p.o-late { color: var(--color-danger); font-size: 0.85rem; }
+.o-line { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; }
+.o-row { display: flex; align-items: center; gap: 0.9rem; flex: none; }
+.o-list > li > .o-row { margin-top: 0.7rem; }
+.o-button { border: 1px solid var(--color-line-strong); border-radius: var(--radius-pill); background: transparent; padding: 0.36rem 1.05rem; font-size: 0.92rem; cursor: pointer; }
+.o-button:hover, .o-button:focus-visible { border-color: var(--color-accent-line); outline: none; }
+.g-primary:disabled, .o-button:disabled { opacity: 0.45; cursor: default; }
+.o-say { display: flex; align-items: flex-end; gap: 0.6rem; margin: 0.7rem 0; }
+.o-say input, .o-say textarea, .o-todo select { flex: 1; min-width: 0; font: inherit; font-size: 0.95rem; color: var(--color-text); background: var(--color-surface); border: 1px solid var(--color-line-strong); border-radius: var(--radius-small); padding: 0.5rem 0.75rem; resize: vertical; }
+.o-say :is(input, textarea)::placeholder { color: var(--color-text-ghost); }
+.o-say :is(input, textarea):focus-visible, .o-todo select:focus-visible { outline: none; border-color: var(--color-accent-line); }
+.o-todo { display: flex; align-items: flex-start; gap: 0.8rem; }
+.o-todo > div { flex: 1; min-width: 0; }
+.o-todo input { width: 1.1rem; height: 1.1rem; margin: 0.2rem 0 0; accent-color: var(--accent); }
+.o-todo select { flex: none; width: 7rem; font-size: 0.85rem; padding: 0.25rem 0.4rem; color: var(--color-text-faint); }
+.o-event { display: flex; align-items: baseline; gap: 1rem; }
+.o-event time { flex: none; width: 3.8rem; color: var(--color-text-muted); font-size: 0.9rem; font-variant-numeric: tabular-nums; }
+.o-event > div { flex: 1; min-width: 0; }
+.o-here { margin-top: 1.6rem; padding-top: 0.2rem; border-top: 1px solid var(--color-line); }
+.o-here p { color: var(--ink-2); font-size: 0.93rem; }
+.o-chat { display: flex; flex-direction: column; height: 100%; max-width: 48rem; margin: 0 auto; padding: 1rem 1.2rem; }
+.o-thread { flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--color-line-strong) transparent; }
+.o-thread .g-welcome h1 { margin: 0; }
+.o-thread .g-welcome p { margin: 0; font: 400 0.95rem/1.5 var(--font-sans); color: var(--color-text-faint); }
+.o-new { align-self: flex-end; }
+.o-said { position: sticky; bottom: 1rem; display: flex; align-items: baseline; gap: 1rem; width: fit-content; max-width: calc(100% - 2rem); margin: 0 auto; padding: 0.6rem 1rem; border: 1px solid var(--color-accent-line); border-radius: var(--radius-card); background: var(--color-surface-raised); font-size: 0.92rem; animation: g-in 0.5s var(--ease) both; }
+.o-said.is-bad { border-color: var(--color-danger); }
+.o-alone { min-height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.9rem; max-width: 26rem; margin: 0 auto; padding: 1.5rem; text-align: center; }
+.o-alone img { width: 4rem; height: 4rem; }
+#root .o-alone h1 { margin: 0; }
+.o-alone p { margin: 0; color: var(--ink-2); }
+.o-alone p.g-quiet { color: var(--color-text-faint); }
+.o-alone > .g-shimmer { width: 100%; }
+
+@media (max-width: 640px) {
+  .o-window { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; }
+  .o-window nav { order: 2; flex-direction: row; overflow-x: auto; padding: 0.4rem; border-right: 0; border-top: 1px solid var(--color-line); }
+  .o-window nav button { flex: 1 0 auto; justify-content: center; gap: 0.35rem; min-height: 2.75rem; font-size: 0.85rem; }
+  .o-brand, .o-foot { display: none; }
+  .o-page { padding: 1.4rem 1.1rem 4rem; }
+}

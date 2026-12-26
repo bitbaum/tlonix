@@ -356,6 +356,15 @@ only.
 | `tlonix.guide.flake.dir`, `.host` | `"/etc/nixos"`, `"tlonix"` | The machine's flake, for system changes. |
 | `tlonix.guide.systemSettings` | `null` (the template: `./tlonix.json`) | The file in the flake where Virgil writes, after approval, apps, the local model, the system language and the battery's charge limit. Read by the module: `packages` go into the system, `ai.local` sets `tlonix.ai.local.enable`, `language` sets `i18n.defaultLocale`, and `chargeLimit` becomes a service that writes the limit to the battery at every boot. |
 
+## Loki and OrangeCat in windows of their own
+
+Both menu entries run `tlonix-guide web ID`. While Virgil runs, that opens a
+window drawn by his service (`guide/server/ourapps.mjs`, `guide/ui/own.tsx`)
+from what the products answer over MCP, with the one sign-in. It asks them for
+something when it opens, every three minutes while you look at it, and when you
+come back to it. The conversation with Loki is kept on this computer only and
+deleted when you sign out. When Virgil does not run, the website opens.
+
 ## On your Loki account
 
 With `tlonix.loki.enable = true;` a person says to Virgil "connect this computer
@@ -873,6 +882,7 @@ connect to nothing but his service (its content security policy says
 | Virgil, asked for music | `https://de1.api.radio-browser.info`, or `https://all.api.radio-browser.info` when that does not answer (a free directory of radio stations), then the station it finds | When you ask for music that is not in Klangy, or for another station | The kind of music you named; the station sees the address the request comes from, like any listener | Do not ask for it; "Stop" ends it |
 | Virgil, looking something up | the search of the model's company (Anthropic, Claude Code), else Wikipedia and `https://api.gdeltproject.org`; then the pages he reads | When you ask for something he has to look up, with a model online | The search words; a page sees the address the request comes from, and no sign-in | Do not ask for it; a model on this computer does not search |
 | Virgil, signed in to your account | `https://orangecat.ch`, `https://loki.orangecat.ch` | Only after you signed him in: when you ask about your calendar, to-dos, bots or projects | What the question needs, or the entry you asked for | Sign out in Settings, "Virgil and models" |
+| The windows of Loki and OrangeCat | loki.orangecat.ch, orangecat.ch | While one is open and you are signed in: when it opens, every three minutes while you look at it, and what you do in it | What that window shows, asked with your sign-in; what you type or press there | Sign out |
 | Virgil's own browser | the public websites he uses for you, never this computer or your home network | When you ask for something a page must be used for, with a model online | What he types: search words, and whatever else you said yes to | Stop in his window; do not ask for it |
 
 Virgil's list of apps (`guide/apps.json`) holds the addresses of each app's
