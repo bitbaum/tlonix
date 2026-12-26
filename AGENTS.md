@@ -100,10 +100,13 @@ Repo-only notes live below this line.
   `@bitbaum/bip-kit`, the check every product shares) fails when a page says
   otherwise, or when a "planned"/"idea" label has no link to a roadmap item
   (`mission.html#rm-…`) and no listed reason (`data-why`).
-  `scripts/claims.test.ts` runs the same check and adds what only this site
-  has: the roadmap page word for word, a label wearing exactly its item's
-  state, the two versions, the count of labels. A gap in the shared check is
-  fixed in bip-kit, not here. Change the fact
+  The same check holds a label to exactly its item's state, a page to the two
+  versions (`facts.versions`) and the roadmap on the mission page to this
+  list, item for item and word for word (`roadmapPage`).
+  `scripts/claims.test.ts` runs the same check, shows that the list's patterns
+  bite on the real pages, and adds what only this site has: the words of a
+  roadmap label, the count of labels, the two tables of labels, `ROADMAP.md`.
+  A gap in the shared check is fixed in bip-kit, not here. Change the fact
   there and on the page in one commit. A measured figure (how much
   processor, how many right, how many seconds) goes on a page only when it is
   in that file's `numbers`, with where it was measured and the day; the five
