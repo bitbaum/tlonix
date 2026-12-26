@@ -10,6 +10,7 @@ import { homedir } from "node:os";
 import { basename, delimiter, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { WEB_APPS, webApp } from "./apps.mjs";
+import { isOurs } from "./ourapps.mjs";
 
 const PREFIX = "tlonix-web-";
 
@@ -126,6 +127,9 @@ export async function onPath(name, env = process.env) {
 
 // Browsers that can open a page as an app window of its own (--app).
 const APP_BROWSERS = ["chromium", "brave", "google-chrome-stable", "google-chrome", "vivaldi", "microsoft-edge"];
+
+/** Ours open in a window of their own, by the same command as from the menu. */
+export const ownWindow = (id, env = process.env) => (isOurs(id) && env.TLONIX_GUIDE_SHELL ? { cmd: "tlonix-guide", args: ["web", id] } : null);
 
 /** How a web app is opened: a Chromium-family browser's app window if one is
  *  installed, else Virgil's own window program in its web-app shape. */

@@ -5,7 +5,7 @@
 const fromHash = new URLSearchParams(location.hash.slice(1)).get("t");
 if (fromHash) {
   sessionStorage.setItem("guide-token", fromHash);
-  history.replaceState(null, "", location.pathname);
+  history.replaceState(null, "", location.pathname + location.search);
 }
 const TOKEN = fromHash || sessionStorage.getItem("guide-token") || "";
 

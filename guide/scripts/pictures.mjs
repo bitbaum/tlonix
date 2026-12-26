@@ -12,6 +12,7 @@
 // state is taller than the screen allows. No dependencies: Chrome is spoken
 // to over its DevTools socket.
 import { inWords as lokiInWords } from "../server/lokihere.mjs";
+import { OurApps } from "../server/ourapps.mjs";
 import { spawn } from "node:child_process";
 import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -129,6 +130,39 @@ const CHATS = [
 ];
 const VALUES = { brightness: 30, textSize: 10, nightLight: false, theme: "auto", world: "playa", wallpaperLook: "auto", volume: 40, touchpadSpeed: 0.2, touchpadScrollSpeed: 1, naturalScroll: true, tapToClick: true, twoFingerClick: false, tapAndDrag: true, typingGuard: true, touchpadOffWithMouse: false };
 
+// Loki and OrangeCat as they answer over MCP; the window's own rules are the real ones.
+const at = (days, h, m = 0) => new Date(new Date().getFullYear(), new Date().getMonth(), new Date().getDate() + days, h, m).toISOString();
+const PRODUCTS = () => ({
+  loki_projects: { projects: [{ name: "bakery-website", description: "The bakery's own site, with orders for the next morning.", liveUrl: "https://bakery.example", builderPref: null, lastDispatchAt: new Date(Date.now() - 7.2e6).toISOString() }, { name: "choir-planner", description: "Who sings when, and who brings the cake.", liveUrl: null, builderPref: "local", lastDispatchAt: null }] },
+  loki_sessions: { sessions: [{ session: "bakery-website", builder: "cloud", reportedAt: new Date(Date.now() - 60000).toISOString(), openUrl: "https://loki.orangecat.ch/x" }] },
+  loki_sites: { sites: [{ id: "s1", name: "Anna's Garden", previewUrl: "https://loki.orangecat.ch/s/a", publicUrl: "https://garden.example", online: true, unpublishedChanges: true, build: null }] },
+  loki_pending_approvals: { pending: [{ id: "p1", type: "calendar", title: "Put the tasting on 3 January, 18:00, in your calendar", description: "Bakery, back room. Two hours.", reasoning: "You asked for a date after the holidays." }] },
+  orangecat_agenda: { events: [{ id: "e1", title: "Dentist", start: at(0, 9), end: at(0, 10), all_day: false, where: "Bahnhofstrasse 12", url: "https://orangecat.ch/x" }, { id: "e2", title: "Choir", start: at(1, 19, 30), end: at(1, 21), all_day: false, where: null, url: null }] },
+  orangecat_todos: { todos: todos },
+  orangecat_bots: { bots: [{ id: "b1", name: "Scout", about: "Finds places, prices and people.", does_alone: [], asks_first: ["Make an event"], working_on: [{ id: "t3", title: "Find three venues for the winter concert", state: "working" }], url: "https://orangecat.ch/x" }] },
+  orangecat_waiting: { waiting: [{ id: "w1", sentence: "Create event “Winter concert” on 16 January, 20:00, and post it", yes_does: "Makes the event and puts it on your page. Anyone can see it.", asked_by: { name: "Scout" }, reaches_others: true }] },
+});
+const TODOS = () => [{ id: "t1", title: "Send the invoice to Marta", notes: null, due: at(0, 23, 59), due_has_time: false, overdue: false, with_bot: null }, { id: "t2", title: "Buy milk", notes: null, due: at(-1, 9), due_has_time: true, overdue: true, with_bot: null }, { id: "t3", title: "Find three venues for the winter concert", notes: "Zurich, 80 people, January", due: null, due_has_time: false, overdue: false, with_bot: { name: "Scout" } }];
+let todos = TODOS();
+const our = new OurApps({
+  file: join(await mkdtemp(join(tmpdir(), "our-apps-")), "talk.json"),
+  account: {
+    view: async () => ({ signedIn: false, name: "", asking: false, ...scenario.account }),
+    with: async (server, work) => work({
+      callTool: async (name, args) => {
+        previews.push({ name, args });
+        if (scenario.broken === name) return { isError: true, text: "Loki is being updated." };
+        if (name === "ask_loki") return { text: "Two things moved today: **bakery-website** got its opening hours, and the choir planner waits for your answer about the cake list." };
+        if (name === "orangecat_add_todo") todos = [{ ...todos[0], id: "t9", title: args.title, due: null }, ...todos];
+        if (name === "orangecat_remove_todo") todos = todos.filter((t) => t.id !== args.id);
+        if (name === "orangecat_update_todo") todos = todos.filter((t) => t.id !== args.id);
+        const undo = name === "orangecat_add_todo" ? { tool: "orangecat_remove_todo", arguments: { id: "t9" } } : undefined;
+        return { text: "Done.", structured: PRODUCTS()[name] ?? { undo } };
+      },
+    }),
+  },
+});
+
 const kept = new Chats(await mkdtemp(join(tmpdir(), "virgil-chats-")));
 let scenario = { welcome: false, offers: [], card: { items: [], sentence: "" }, proposals: [], model: "claude-cli" };
 const listeners = new Set();
@@ -136,6 +170,15 @@ let previews = []; // what the window asked to be changed
 
 const routes = {
   "GET /api/catalogue": async () => ({ groups: catalogue.groups, places: catalogue.places, areas: catalogue.areas, settings: publicView(catalogue), moods: publicMoods(moods), speech: scenario.speech || HEARS, model: scenario.model, models: scenario.models || MODELS, thinking: await thinking(scenario.pc || LAPTOP, scenario.thinking), playing: scenario.playing || { playing: false }, canTurnOnLocal: false, welcome: scenario.welcome, listenShortcut: "Meta+Alt+Space" }),
+  "GET /api/our": (req, res, u) => our.read(u.searchParams.get("app")),
+  "POST /api/our/do": async (req) => {
+    const { app, act, args } = await readJson(req);
+    return await our.do(app, act, args);
+  },
+  "POST /api/our/undo": async (req) => await our.undo((await readJson(req)).undo),
+  "GET /api/our/talk": async () => ({ turns: (await our.chat()).turns }),
+  "POST /api/our/talk": async (req) => await our.ask((await readJson(req)).text),
+  "POST /api/our/talk/new": async () => (await our.forget(), {}),
   "GET /api/offers": () => ({ offers: scenario.offers }),
   "GET /api/apps": (req, res, u) => {
     const q = u.searchParams.get("q");
@@ -391,6 +434,8 @@ const named = (css, words) => `[...document.querySelectorAll(${JSON.stringify(cs
 const click = (css) => pressWhenThere(`document.querySelector(${JSON.stringify(css)})`);
 const pressNamed = (words) => pressWhenThere(named(".g-models button", words), `setTimeout(() => b.scrollIntoView({ block: "start" }), 200);`);
 const clickNamed = (words) => pressWhenThere(named("button", words));
+const clickStart = (words) => pressWhenThere(`[...document.querySelectorAll("button")].find((b) => b.textContent.startsWith(${JSON.stringify(words)}))`);
+const IN = { account: { signedIn: true, name: "Anna" } };
 const page = (name) => pressWhenThere(named(".g-pages button", name));
 const door = (name) => pressWhenThere(`[...document.querySelectorAll(".g-door")].find((b) => b.querySelector("b").textContent === ${JSON.stringify(name)})`);
 const wheelUp = (c) => c.send("Input.dispatchMouseEvent", { type: "mouseWheel", x: 700, y: 200, deltaX: 0, deltaY: -2000 });
@@ -540,6 +585,19 @@ const STATES = [
   { name: "40j-named-by-the-wish", app: true, set: { holdLive: 6000 }, do: [type("Hey Virgil, can you please tell me how long a pendulum takes?"), enter, pause(700)], wait: 700, sees: ".ck-history", has: "Tell me how long a pendulum takes" },
   { name: "40e-found-inside", app: true, do: [typeIn(".ck-history-search input", "tabs")], wait: 900, sees: ".ck-history", has: "Yesterday", hasNot: "Earlier" },
   { name: "40d-while-he-answers", app: true, set: { holdLive: 6000 }, do: [type("why is it slow?"), enter, pause(500), type("and what can I do about it?"), enter], wait: 700, has: "Sends when this answer is done" },
+  // The windows of Loki and OrangeCat.
+  { name: "44a-loki-signed-out", own: "loki", has: "Sign in with OrangeCat" },
+  { name: "44b-loki-asked", own: "loki", set: IN, do: [type("What happened today?"), enter], wait: 900, has: "bakery-website", sees: ".ck-composer textarea" },
+  { name: "44c-loki-projects", own: "loki", set: IN, do: [clickNamed("Projects"), clickNamed("Give work")], has: "The bakery's own site", sees: ".o-say textarea" },
+  { name: "44d-loki-websites", own: "loki", set: IN, do: [clickNamed("Websites")], has: "Online, with newer changes that are not" },
+  { name: "44e-loki-yes", own: "loki", set: IN, do: [clickStart("Waiting for you"), pause(300), clickNamed("Yes")], has: "Your yes is given.", yes: () => previews.some((p) => p.name === "loki_decide" && p.args.action_id === "p1" && p.args.decision === "approve") },
+  { name: "44f-loki-one-part-broken", own: "loki", set: { ...IN, broken: "loki_projects" }, do: [clickNamed("Projects")], has: "This could not be read: Loki is being updated." },
+  { name: "44g-loki-working-now", own: "loki", set: { ...IN, loki: { key: true, running: true, known: true, name: "Anna" } }, do: [clickNamed("Working now")], wait: 700, has: "ready for work" },
+  { name: "45a-orangecat-today", own: "orangecat", set: IN, has: "Bahnhofstrasse 12", yes: (c) => c.js(`document.body.innerText.includes("Buy milk") && document.body.innerText.includes("Tomorrow")`) },
+  { name: "45b-orangecat-added", own: "orangecat", set: IN, do: [clickNamed("To-dos"), typeIn(".o-say input", "Call the piano tuner"), clickNamed("Add")], wait: 700, has: "Added: Call the piano tuner", sees: ".o-said button" },
+  { name: "45c-orangecat-undone", own: "orangecat", set: IN, do: [clickNamed("To-dos"), typeIn(".o-say input", "Call the piano tuner"), clickNamed("Add"), pause(500), clickNamed("Undo")], wait: 700, has: "Taken back.", hasNot: "Call the piano tuner" },
+  { name: "45d-orangecat-bots", own: "orangecat", set: IN, do: [clickNamed("Bots")], has: "Asks you first: Make an event" },
+  { name: "45e-orangecat-waiting-narrow", own: "orangecat", app: { width: 400, height: 760 }, set: IN, do: [clickStart("Waiting for you")], has: "Anyone can see it.", sees: ".g-primary" },
   { name: "39b-a-new-world", app: true, wait: 900, sees: ".g-desk img", has: "dusk, noon, night, snow", set: { draft: { id: "my-the-winter-light", name: "The winter light", png: WORLD } } },
   { name: "39a-his-desktop", app: true, set: { desk: { on: true, png: DESK }, account: { asks: [TYPES] } }, wait: 600, sees: ".g-desk img", has: "may he type this there, and send it?" },
   { name: "37k-privacy-with-a-model-here", app: true, set: { model: "local", models: { ...NOTHING, name: "local", pick: "local:able", choices: ["local:able"] } }, do: [page("Settings"), door("Privacy")], wait: 700, has: "It stays on this computer.", hasNot: "To the online model" },
@@ -557,6 +615,28 @@ await mkdir(out, { recursive: true });
 const c = await chrome();
 const report = [];
 const problems = [];
+// Loki's and OrangeCat's windows are ordinary ones: no card, no height to say.
+async function ownWindow(st) {
+  todos = TODOS();
+  await our.forget();
+  const { width, height } = { width: 1000, height: 700, ...st.app };
+  await c.send("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: 2, mobile: false });
+  await c.send("Page.navigate", { url: `http://127.0.0.1:${PORT}/own.html?app=${st.own}#t=${TOKEN}` });
+  for (let i = 0; i < 60 && !(await c.js(`Boolean(document.querySelector(".o-window, .o-alone h1"))`).catch(() => false)); i++) await sleep(100);
+  await sleep(300);
+  for (const step of st.do || []) (await step(c), await sleep(250));
+  await sleep(st.wait || 500);
+  const words = await c.js("document.body.innerText");
+  if (st.has && !words.includes(st.has)) problems.push(`${st.name}: "${st.has}" is not in the window: ${words.slice(0, 400)}`);
+  if (st.hasNot && words.includes(st.hasNot)) problems.push(`${st.name}: "${st.hasNot}" is still in the window`);
+  if (st.yes && !(await st.yes(c))) problems.push(`${st.name}: that is not what the window did (${JSON.stringify(previews)})`);
+  if (st.sees && !(await c.js(`(() => { const e = document.querySelector(${JSON.stringify(st.sees)}); if (!e) return false; const r = e.getBoundingClientRect(); const on = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); return Boolean(on && (e === on || e.contains(on))); })()`))) problems.push(`${st.name}: ${st.sees} cannot be seen or pressed`);
+  if (await c.js("document.documentElement.scrollWidth > innerWidth + 1")) problems.push(`${st.name}: wider than its window`);
+  if (await c.js(`location.href.includes("t=")`)) problems.push(`${st.name}: the token stays in the address`);
+  report.push({ state: st.name, window: height });
+  const shot = await c.send("Page.captureScreenshot", { format: "png", clip: { x: 0, y: 0, width, height, scale: 1 } });
+  await writeFile(join(out, `${st.name}.png`), Buffer.from(shot.data, "base64"));
+}
 try {
   await c.send("Page.enable");
   await c.send("Emulation.setDeviceMetricsOverride", { width: WIDTH, height: 900, deviceScaleFactor: 2, mobile: false });
@@ -569,6 +649,10 @@ try {
     await c.send("Page.navigate", { url: "about:blank" });
     // Before the page loads: a side bar folded in the last state is read at the start.
     await c.send("Storage.clearDataForOrigin", { origin: `http://127.0.0.1:${PORT}`, storageTypes: "all" });
+    if (st.own) {
+      await ownWindow(st);
+      continue;
+    }
     await c.send("Page.navigate", { url: `http://127.0.0.1:${PORT}/#t=${TOKEN}` });
     for (let i = 0; i < 60 && !(await c.js(`Boolean(document.querySelector(".g-card .ck-composer textarea"))`).catch(() => false)); i++) await sleep(100);
     // What the window program does when it shows the window, and a desktop behind it.

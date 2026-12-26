@@ -56,6 +56,7 @@ import { ownWorlds, run } from "./drivers.mjs";
 import { isAside, isQuestion, shortAnswer, SPOKEN, stepLine } from "./talk.mjs";
 import { Reading } from "./web.mjs";
 import { Account } from "./account.mjs";
+import { isOurs, openOurs, OurApps } from "./ourapps.mjs";
 import { LokiHere, inWords as lokiInWords } from "./lokihere.mjs";
 import { askLine, Products } from "./products.mjs";
 import { Desk, deskParts } from "./desk.mjs";
@@ -146,8 +147,16 @@ if (cmd === "ask") {
   process.exit(0);
 }
 // A web app's menu entry runs this (server/webapps.mjs): no service needed.
+// Ours have a window of their own (server/ourapps.mjs), drawn by the service;
+// when it is not running, their website opens as before.
 if (cmd === "web") {
-  await openWebApp(String(process.argv[3] || "")).catch((e) => {
+  const id = String(process.argv[3] || "");
+  const at = isOurs(id) && env.TLONIX_GUIDE_SHELL && (await viaSocket("/api/our/there").catch(() => null));
+  if (at) {
+    openOurs(id, { port: at.port, token: (await readFile(TOKEN_FILE, "utf8")).trim() });
+    process.exit(0);
+  }
+  await openWebApp(id).catch((e) => {
     console.error(e.message);
     process.exit(1);
   });
@@ -241,7 +250,11 @@ async function serve() {
     changed: (v) => events.emit("loki", { ...v, said: lokiInWords(v) }),
   });
   const doing = makeDoing({ radio, loki: lokiHere, remove: (id) => takes.removeWeb(id) });
-  const account = new Account({ open: (url) => launch("xdg-open", [url]), keep: secret("orangecat-account", "OrangeCat sign-in"), log, changed: () => void account.view().then((v) => events.emit("account", v)) });
+  const account = new Account({ open: (url) => launch("xdg-open", [url]), keep: secret("orangecat-account", "OrangeCat sign-in"), log, changed: () => void account.view().then((v) => {
+    if (!v.signedIn && !v.shut && !v.asking) void ourApps.forget();
+    events.emit("account", v);
+  }) });
+  const ourApps = new OurApps({ account, file: join(stateDir, "loki-talk.json"), log });
   const products = new Products({ account, record: () => takes.record, changed: (ask) => events.emit("ask", ask) });
   // What the person told him about themselves. When it changes, a model with a
   // memory of its own begins anew before the next question: it was told the old.
@@ -1329,6 +1342,17 @@ async function serve() {
       await takes.record.forget("product");
       return view;
     },
+    // The windows of Loki and OrangeCat.
+    "POST /api/our/there": () => ({ port: PORT }),
+    "GET /api/our": (req, res, url) => ourApps.read(String(url.searchParams.get("app"))),
+    "POST /api/our/do": async (req) => {
+      const { app, act, args } = await readJson(req);
+      return await ourApps.do(String(app), String(act), args ?? {});
+    },
+    "POST /api/our/undo": async (req) => await ourApps.undo(String((await readJson(req)).undo)),
+    "GET /api/our/talk": async () => ({ turns: (await ourApps.chat()).turns }),
+    "POST /api/our/talk": async (req) => await ourApps.ask((await readJson(req)).text),
+    "POST /api/our/talk/new": async () => (await ourApps.forget(), {}),
     "GET /api/loki": async () => {
       const v = await lokiHere.view();
       return { ...v, said: lokiInWords(v) };
