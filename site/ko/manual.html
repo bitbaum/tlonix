@@ -102,7 +102,7 @@
   <p>로그아웃했다가 다시 로그인합니다.</p>
   <h3>하늘만, Nix가 있는 모든 Plasma 6 데스크톱에서</h3>
 <pre><span class="p">$ </span>nix run github:bitbaum/tlonix#install-sky</pre>
-  <p>자체적으로 하는 네트워크 호출은 두 종류이며, 각각 설정 하나로 끌 수 있습니다. 매시간 업데이트, 그리고 위치를 0.1°로 반올림한 지점의 날씨(<code>api.open-meteo.com</code>에서 가져오며, 하늘은 표시되는 동안, 시계는 열었을 때)입니다. 하드웨어 가속 그래픽 카드가 없으면 하늘을 멈춰 두고 2분마다 다시 그립니다. 우리 테스트에서 이는 프로세서 코어 하나의 1% 미만을 썼습니다. 그래픽 카드에서의 비용은 아직 측정하지 않았습니다.</p>
+  <p>자체적으로 하는 네트워크 호출은 두 종류이며, 각각 설정 하나로 끌 수 있습니다. 매시간 업데이트, 그리고 위치를 0.1°로 반올림한 지점의 날씨(<code>api.open-meteo.com</code>에서 가져오며, 하늘은 표시되는 동안, 시계는 열었을 때)입니다. 하드웨어 가속 그래픽 카드가 없으면 하늘을 멈춰 두고 2분마다 다시 그립니다. 2026년 12월 19일 우리 테스트(<code>desktop</code> 테스트: 가상 프로세서 4개, 60초, 두 번 실행)에서 이는 프로세서 코어 하나의 1% 미만을 썼습니다. 그래픽 카드에서의 비용은 아직 측정하지 않았습니다 <a class="st st-plan" href="ko/mission.html#rm-measured">계획 중</a>.</p>
   <p>모든 주장을 확인하는 방법과 되돌리는 방법: <a href="https://github.com/bitbaum/tlonix/blob/main/docs/install.md">docs/install.md</a>.</p>
   <h3>무엇이든 바꾼 다음 다시 빌드</h3>
 <pre><span class="c"># /etc/nixos/configuration.nix</span>
@@ -284,7 +284,7 @@ home.packages = with pkgs; [
         <tr><th scope="row"><span data-brand></span> Sky</th><td><code>api.open-meteo.com</code></td><td>소수점 한 자리로 반올림한 위도와 경도(약 11 km), 그리고 요청하는 네 가지 값: 기온, 날씨 코드, 구름양, 바람</td><td>데스크톱에 살아 있는 하늘이 표시되는 동안 15분마다</td></tr>
         <tr><th scope="row">막대의 시계</th><td><code>api.open-meteo.com</code>, 그리고 직접 추가한 뉴스 피드(처음에는 없음)</td><td>소수점 한 자리로 반올림한 위도와 경도, 그리고 요청하는 값. 피드에는 요청 자체만 보냄</td><td>열었을 때: 날씨는 최대 15분마다, 피드는 최대 30분마다</td></tr>
         <tr><th scope="row">시간 동기화(systemd-timesyncd)</th><td><code>*.nixos.pool.ntp.org</code></td><td>시간 요청</td><td>주기적으로; NixOS 기본값</td></tr>
-        <tr><th scope="row">펌웨어 업데이트(fwupd)와 geoclue2</th><td>Tlonix 0.1에서는 기본으로 꺼짐</td><td>flake에서 직접 켜지 않으면 아무것도 보내지 않음</td><td>기본으로 비활성화</td></tr>
+        <tr><th scope="row">펌웨어 업데이트(fwupd)와 geoclue2</th><td>Tlonix 모듈(버전 0.1)에서는 기본으로 꺼짐</td><td>flake에서 직접 켜지 않으면 아무것도 보내지 않음</td><td>기본으로 비활성화</td></tr>
         <tr><th scope="row">업데이트</th><td><code>github.com</code>, <code>cache.nixos.org</code>, <code>registry.npmjs.org</code></td><td>NixOS와 Tlonix의 최신 버전 요청, 그다음 바뀐 패키지를 받기 위한 <code>cache.nixos.org</code></td><td>끄지 않으면 매시간; 종량제 연결이나 배터리 사용 중에는 하지 않음</td></tr>
         <tr><th scope="row">시스템 자체 코드</th><td>위의 날씨 서비스, 업데이트, 피드에만, 그 밖에는 어디에도 없음</td><td>원격 정보 수집 없음, 계정 불필요</td><td>첫 번째 행 참조</td></tr>
       </tbody>
@@ -401,7 +401,7 @@ nix.extraOptions = "builders-use-substitutes = true";</pre>
     <dt>기술에 익숙하지 않음</dt><dd>Meta+Space를 누르고 쉬운 말로 Virgil에게 부탁하면 지켜보는 동안 설정이 바뀌고, 실행 취소로 되돌립니다. 시스템 변경도 되돌릴 수 있습니다(파일과 앱 데이터는 포함되지 않습니다). <span class="st st-today">현재 작동</span></dd>
     <dt>소프트웨어를 만듦</dt><dd>Virgil에게 한 번 승인하면 Claude Code, Codex 또는 OpenCode를 쓸 수 있고, 프로젝트에서 <code>tlonix code</code>를 실행합니다. <code>nix develop</code>는 프로젝트마다 정확한 도구 체인을 제공합니다. 내 컴퓨터는 diff를 보고, 검토하고, 공유할 수 있는 저장소입니다. <span class="st st-today">현재 작동</span></dd>
     <dt>로봇을 만듦</dt><dd><a href="https://github.com/lopsided98/nix-ros-overlay">nix-ros-overlay</a>를 통한 ROS 2, 노트북처럼 버전을 고정하고 재현합니다. ROS 2는 Ubuntu를 우선 대상으로 합니다(<a href="https://www.ros.org/reps/rep-2000.html">REP 2000</a>). <a class="st st-plan" href="ko/mission.html#rm-profiles">프로필: 계획 중</a></dd>
-    <dt>Bitcoin을 보유함</dt><dd>키는 내가 통제하는 컴퓨터를 벗어나지 않으며, 어디에도 몰래 연락하지 않습니다. <a href="https://bitcoincore.org/">Bitcoin Core</a>는 현재 flake에 선언할 수 있습니다. 바로 쓸 수 있는 노드 및 지갑 프로필은 <span class="st st-idea" data-why="bitcoin-profile">구상</span> 단계입니다.</dd>
+    <dt>Bitcoin을 보유함</dt><dd>키는 내가 통제하는 컴퓨터를 벗어나지 않으며, 어디에도 몰래 연락하지 않습니다. <a href="https://bitcoincore.org/">Bitcoin Core</a>는 현재 flake에 선언할 수 있습니다. 바로 쓸 수 있는 노드 및 지갑 프로필은 <a class="st st-plan" href="ko/mission.html#rm-profiles">계획 중</a>입니다.</dd>
   </dl>
 </section>
 
@@ -453,9 +453,9 @@ nix.extraOptions = "builders-use-substitutes = true";</pre>
         <details><summary>AI에게 내 컴퓨터에 대한 실질적인 권한을 줘도 안전한가요?</summary>
           <div><p>그것이 Nix 위에 만드는 이유입니다. 아직은 아니며, 그렇게 말씀드립니다. 설계는 이렇습니다. 안내자는 텍스트 파일을 편집하는 것으로만 시스템을 바꾸고, 변경을 빌드하고, 설명한 뒤, 승인을 기다립니다. Virgil은 시스템 자체의 대화 상자가 묻는 소유자의 암호가 있어야 전환하며, 터미널의 에이전트는 <code>sudo</code> 이후에 전환합니다. Virgil의 어떤 프로세스도 그 대화 상자에 대신 답할 수 없도록 안내자를 자체 사용자로 실행하는 것은 계획 중이며, 그 전에 기준 노트북 계정에 있는 root로 가는 다른 두 경로를 막아야 합니다. 이전 세대가 남아 있는 동안 시스템 변경은 되돌릴 수 있지만, 파일, 메시지, 결제는 되돌릴 수 없으므로 매번 명시적인 승인이 필요합니다.</p></div></details>
         <details><summary>무료인가요? 계속 무료인가요?</summary>
-          <div><p>시스템은 오픈 소스이며, MIT 라이선스를 따릅니다. 돈을 내지 않아도 온전히 쓸 수 있습니다. 제안된 유료 계층은 운영비가 드는 서비스, 즉 추론, 암호화 저장소, 연산, 지원입니다. 다섯 가지 규칙이 이를 정직하게 지키며, 첫 번째는 이를 팔기 위해 시스템의 어떤 것도 제한하지 않는다는 것입니다. 가격은 정하지 않았습니다.</p></div></details>
+          <div><p>시스템은 오픈 소스이며, MIT 라이선스를 따릅니다. 돈을 내지 않아도 온전히 쓸 수 있습니다. 계획 중인 유료 계층은 운영비가 드는 서비스, 즉 추론, 암호화 저장소, 연산, 지원입니다. 다섯 가지 규칙이 이를 정직하게 지키며, 첫 번째는 이를 팔기 위해 시스템의 어떤 것도 제한하지 않는다는 것입니다. 가격은 정하지 않았습니다.</p></div></details>
         <details><summary>자유 시스템에 왜 독점 앱이 있나요?</summary>
-          <div><p>많은 사람이 쓰기 때문입니다. Claude, ChatGPT, Cursor 등입니다. 각각 표시해 두었고, 각각 벤더의 제품이며 선택은 사용자의 것이고, 한 줄이면 제거됩니다. 이를 뺀 완전 자유 프로필을 선택지로 제공할지는 아직 정하지 않았습니다.</p></div></details>
+          <div><p>알아서 설치되는 것은 없습니다. NVIDIA 그래픽 드라이버나 Claude Code 같은 비공개 프로그램은 직접 고를 때만 들어오며, 각각 설명에서 이름으로 허용해야 합니다(<code>nixpkgs.config.allowUnfreePackages</code>). 이름을 지우면 프로그램도 사라집니다. 기본으로는 그런 것이 하나도 없는 시스템을 받습니다.</p></div></details>
         <details><summary>배포판의 라이선스는 무엇인가요?</summary>
           <div><p>MIT이며, nixpkgs와 같습니다. 전문은 저장소의 <code>LICENSE</code> 파일입니다.</p></div></details>
         <details><summary>왜 “환생”인가요?</summary>

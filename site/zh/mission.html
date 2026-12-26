@@ -96,16 +96,16 @@
             <details class="how"><summary>怎么做到的？</summary><div class="how-body"><p>程序按精确的配方构建，因此你的任何一台机器都能替另一台构建，结果相同。繁重任务交给当时空闲的机器。</p><p class="eg"><span class="label">示例</span>笔记本电脑请家里的台式机构建一个大型程序，然后像自己构建的一样使用结果。</p><p class="how-ask"><a href="zh/glossary.html" class="ask-link" data-ask="How do my own machines share work?">向 <span data-guide-name>Virgil</span> 问问这个</a></p></div></details></li>
           <li><p>将来机器可以借用别人机器的算力并为此付费。<a class="st st-idea" href="zh/mission.html#rm-orbis">构想</a></p>
             <details class="how"><summary>怎么做到的？</summary><div class="how-body"><p>一项任务连同其精确配方发给一台愿意运行它的机器，一笔小额支付结清。如何核实工作确实完成还没有解决；Orbis 页面说明了哪些问题仍未决。</p><p class="how-ask"><a href="zh/glossary.html" class="ask-link" data-ask="How would borrowing computing power from a stranger work, and what is unsolved?">向 <span data-guide-name>Virgil</span> 问问这个</a></p></div></details></li>
-          <li><p>你的身份和你的钱是由你持有的密钥。<span class="st st-plan" data-why="keys-you-hold">计划中</span></p>
+          <li><p>你的身份和你的钱是由你持有的密钥。<a class="st st-idea" href="zh/mission.html#rm-bitcoin-ipfs-zk">构想</a></p>
             <details class="how"><summary>怎么做到的？</summary><div class="how-body"><p>密钥是一个只有你的机器知道的秘密数字；凭它，你的机器可以签名和支付，无需在任何服务商处开账号。</p><p class="how-ask"><a href="zh/glossary.html" class="ask-link" data-ask="What does it mean that identity and money are keys I hold?">向 <span data-guide-name>Virgil</span> 问问这个</a></p></div></details></li>
           <li><p>硬件应当能修理、能传下去。<a class="st st-plan" href="zh/mission.html#rm-evig">计划中</a></p>
             <details class="how"><summary>怎么做到的？</summary><div class="how-body"><p>因为整个系统就是一份描述，机器被更换或转手并不意味着配置终结：下一台据此构建出同样的系统。你的文件从备份中恢复（备份尚在计划中）。</p><p class="how-ask"><a href="zh/glossary.html" class="ask-link" data-ask="How does a written description make hardware easier to repair and pass on?">向 <span data-guide-name>Virgil</span> 问问这个</a></p></div></details></li>
         </ul>
         <p class="more"><a href="zh/orbis.html">Orbis</a> · <a href="zh/hardware.html">硬件</a></p></article>
       <article class="reveal"><span class="k">我们如何对自己保持诚实</span>
-        <p class="big">每项功能都带四个标签之一：现已可用、开发中、计划中、构想。</p>
+        <p class="big">每项功能都带五个标签之一：现已可用、现已可用（手动完成）、开发中（或预览）、计划中、构想。</p>
         <p class="small">凡可核实的主张，我们印出所运行的命令。每个决定都带日期记录，对我们主张的外部评审，在它所纠正的页面上予以回应。</p>
-        <details class="how"><summary>怎么做到的？</summary><div class="how-body"><p>路线图的各项和容易出错的事实都来自一份清单 <code>site/data/claims.json</code>；页面说得超出清单允许的范围时，测试就会失败。核查方法就是手册中各项主张旁印出的命令。</p><p class="eg"><span class="label">示例</span>手册中的“从 flake 安装”在一台机器上标为现已可用，并说明别人还无法安装。</p><p class="how-ask"><a href="zh/glossary.html" class="ask-link" data-ask="How do the four labels work, and where are the decisions logged?">向 <span data-guide-name>Virgil</span> 问问这个</a></p></div></details>
+        <details class="how"><summary>怎么做到的？</summary><div class="how-body"><p>路线图的各项和容易出错的事实都来自一份清单 <code>site/data/claims.json</code>；页面说得超出清单允许的范围时，测试就会失败。核查方法就是手册中各项主张旁印出的命令。</p><p class="eg"><span class="label">示例</span>手册中的“从 flake 安装”在一台机器上标为现已可用，并说明别人还无法安装。</p><p class="how-ask"><a href="zh/glossary.html" class="ask-link" data-ask="How do the five labels work, and where are the decisions logged?">向 <span data-guide-name>Virgil</span> 问问这个</a></p></div></details>
         <p class="more"><a href="zh/manual.html">手册</a></p></article>
     </div>
   </div>
@@ -139,8 +139,8 @@
       <li class="reveal"><h3>一切归你所有。</h3><p>密钥、数据、配置和你选择的模型。我们提供的一切都可以用你自带的东西替换。</p></li>
       <li class="reveal"><h3>默认私密。</h3><p>我们自己的代码主动发起两类请求：天气，以及每小时一次的更新检查。<a href="zh/manual.html#ledger">账目</a>列出了我们目前发现的网络请求及其发送内容；清单尚不完整，捕获实际流量的测试正在计划中。</p></li>
       <li class="reveal"><h3>从构造上保证安全。<a class="st st-plan" href="zh/mission.html#rm-secrets-backup">计划中</a></h3><p>安装程序默认启用全盘加密；密钥静态加密存储；向导从第一行起就按抵御提示词注入来设计。</p></li>
-      <li class="reveal"><h3>愿意的话，可以有几个名字。<span class="st st-idea" data-why="several-names">构想</span></h3><p>化名与异名是一等公民：多个身份，除非你要求，绝不相互关联。</p></li>
-      <li class="reveal"><h3>开放源代码，开放权重。</h3><p>发行版是开源的，采用 MIT 许可证。本地开放权重模型应当和托管模型一样完整可用 <span class="st st-plan" data-why="local-as-full">计划中</span>。允许专有应用，加以标注，你可以随时删除。</p></li>
+      <li class="reveal"><h3>愿意的话，可以有几个名字。<a class="st st-idea" href="zh/mission.html#rm-several-names">构想</a></h3><p>化名与异名是一等公民：多个身份，除非你要求，绝不相互关联。</p></li>
+      <li class="reveal"><h3>开放源代码，开放权重。</h3><p>发行版是开源的，采用 MIT 许可证。本地开放权重模型应当和托管模型一样完整可用 <a class="st st-plan" href="zh/mission.html#rm-local-full">计划中</a>。允许专有应用，逐个按名称许可，你可以随时删除。</p></li>
       <li class="reveal"><h3>每项主张都附有我们运行过的命令。</h3><p>配置发布后你就能运行它们；在那之前，只能以我们的话为凭。没有假数字，没有假状态。</p></li>
       <li class="reveal"><h3>就系统而言，可以撤销。</h3><p>对描述的一次改动就是一个世代，可以退回。文件、应用数据和任何已发出的内容不能，它们另有保护方式：<a href="zh/technology.html#what-undo-restores">退回会恢复什么</a>。</p></li>
       <li class="reveal"><h3>有主见。</h3><p>开箱即用的有力而美观的默认设置。任何东西开口就能改。</p></li>
@@ -172,7 +172,7 @@
       <article class="chapter reveal">
         <div class="when"><b>II</b>下一步</div>
         <div><h3>从一台笔记本电脑到一个发行版。</h3>
-          <p class="story">把配置拆分为共享的发行版模块和个人主机文件：已在 0.1 版完成，NixOS 上的任何人都能安装。从 flake 构建安装镜像。然后是真正的考验：在第三台电脑上安装、恢复，并逐个软件包比较两套系统。</p></div>
+          <p class="story">把配置拆分为共享的发行版模块和个人主机文件：已在模块的 0.1 版完成，NixOS 上的任何人都能安装。（安装镜像有自己的版本号：0.3.0-preview。）从 flake 构建安装镜像。然后是真正的考验：在第三台电脑上安装、恢复，并逐个软件包比较两套系统。</p></div>
         <div><ul class="statlist">
           <li id="rm-module"><span>共享模块 + 主机文件（<a href="zh/install.html">0.1 版</a>）</span><span class="st st-today">现已可用</span></li>
           <li id="rm-installer-iso"><span>从 flake 生成安装 ISO</span><span class="st st-dev">预览版</span></li>
@@ -186,17 +186,20 @@
       <article class="chapter reveal">
         <div class="when"><b>III</b>然后</div>
         <div><h3>人人可用的向导。</h3>
-          <p class="story">带语音和快捷键的窗口已经有了：Virgil，可处理设置、氛围和应用。接下来，为任何改动端到端接通安全循环：flake 差异、测试构建、通俗说明、系统批准对话框、切换、撤销。然后是主动层：首次启动引导、建议和教学。</p></div>
+          <p class="story">带语音和快捷键的窗口已经有了：Virgil，可处理设置、氛围和应用。安全循环也已端到端接通，适用于他用你选择的模型提出的任何改动：展示差异、测试构建、标明风险、系统自己的密码对话框、切换、撤销。接下来是主动层：首次启动引导、建议和教学。</p></div>
         <div><ul class="statlist">
           <li id="rm-guide-window"><span>窗口、语音、快捷键</span><span class="st st-today">现已可用</span></li>
           <li id="rm-loop-apps"><span>安全改动循环（应用和时区）</span><span class="st st-today">现已可用</span></li>
-          <li id="rm-loop-any"><span>安全改动循环（任何改动）</span><span class="st st-plan">计划中</span></li>
+          <li id="rm-loop-any"><span>安全改动循环（使用你选择的模型做任何其他改动）：最多四个文件，绝不碰机密</span><span class="st st-today">现已可用</span></li>
           <li id="rm-proactive"><span>主动层、首次启动引导</span><span class="st st-plan">计划中</span></li>
           <li id="rm-models"><span>本地模型、你自己的密钥、你自己的 Claude Code</span><span class="st st-today">现已可用</span></li>
           <li id="rm-other-keys"><span>其他服务商的密钥</span><span class="st st-today">现已可用</span></li>
           <li id="rm-guide-safety"><span>预先批准小改动的策略；切换失败后自动退回</span><span class="st st-plan">计划中</span></li>
           <li id="rm-world-change"><span>说一声就改变世界</span><span class="st st-plan">计划中</span></li>
           <li id="rm-world-share"><span>分享你的创作</span><span class="st st-plan">计划中</span></li>
+          <li id="rm-local-full"><span>本地开放权重模型能做到托管模型能做的一切</span><span class="st st-plan">计划中</span></li>
+          <li id="rm-measured"><span>实测数字：空闲时的处理器占用、内存、启动时间，连同方法和日期一并公布</span><span class="st st-plan">计划中</span></li>
+          <li id="rm-cache-rebuild"><span>重新构建二进制缓存的抽样并进行比对</span><span class="st st-plan">计划中</span></li>
           <li id="rm-network-test"><span>一项抓取系统实际网络流量的测试</span><span class="st st-plan">计划中</span></li>
         </ul></div>
       </article>
@@ -221,6 +224,8 @@
           <li id="rm-one-system"><span>笔记本电脑、服务器、机器人上的同一系统</span><span class="st st-plan">计划中</span></li>
           <li id="rm-distributed"><span>跨你各台机器的分布式计算</span><span class="st st-plan">计划中</span></li>
           <li id="rm-bitcoin-ipfs-zk"><span>Bitcoin、IPFS、零知识证明</span><span class="st st-idea">构想</span></li>
+          <li id="rm-several-names"><span>多个身份，除非你要求，否则绝不关联</span><span class="st st-idea">构想</span></li>
+          <li id="rm-hardware-further"><span>家用节点、机器人底座、下层技术栈的一部分</span><span class="st st-idea">构想</span></li>
           <li id="rm-self-config"><span>可撤销地配置自身的系统</span><span class="st st-idea">构想</span></li>
           <li id="rm-orbis"><span>Orbis：按任务付费的可验证计算</span><span class="st st-idea">设想</span></li>
           <li id="rm-shared-improvements"><span>向导之间分享经审阅的改进</span><span class="st st-idea">设想</span></li>
@@ -263,13 +268,13 @@
 
 <section id="pricing" aria-labelledby="pricing-title" data-index="定价">
   <div class="wrap">
-    <div class="sh reveal"><span class="n">07</span><span class="t">商业</span><span class="rule"></span><span class="st st-idea" data-why="services-state">构想 · 2026-12-18 提出</span></div>
-    <h2 class="title reveal" id="pricing-title">系统免费，永远。<span class="soft">服务按其成本收费。</span></h2>
-    <p class="intro reveal">每个模块、向导和外观都自由开源（MIT 许可证），不付一分钱也完全可用。收入只来自运行起来确实要花钱、且大多数人不愿自己运行的服务。</p>
+    <div class="sh reveal"><span class="n">07</span><span class="t">商业</span><span class="rule"></span><a class="st st-plan" href="zh/mission.html#rm-services">计划中 · 2026-12-18 提出</a></div>
+    <h2 class="title reveal" id="pricing-title">系统目前免费。<span class="soft">服务将按其成本收费。</span></h2>
+    <p class="intro reveal">每个模块、向导和外观目前都自由开源（MIT 许可证），不付一分钱也完全可用。我们计划从运行起来确实要花钱、且大多数人不愿自己运行的服务中获得收入。目前没有任何东西在出售，我们也不承诺永远不会有任何收费。</p>
 
     <div class="apps-wrap reveal">
       <table class="biz">
-        <thead><tr><th scope="col">服务</th><th scope="col">免费途径，始终有</th><th scope="col">付费途径</th></tr></thead>
+        <thead><tr><th scope="col">服务</th><th scope="col">免费途径</th><th scope="col">付费途径</th></tr></thead>
         <tbody>
           <tr><th scope="row">向导用的 AI</th><td data-k="Free path">你自己的密钥，或本地模型</td><td data-k="Paid path">含推理：共享访问强大模型，无需管理密钥</td></tr>
           <tr><th scope="row">世界</th><td data-k="Free path">你自己的密钥、免费生成器或本地模型</td><td data-k="Paid path">按需生成新世界，外加每月精选合集</td></tr>
@@ -282,7 +287,7 @@
     </div>
 
     <div class="tiers reveal">
-      <div><b>免费</b><span>一切开放。一切自带。</span><p class="price">永久免费</p></div>
+      <div><b>免费</b><span>一切开放。一切自带。</span><p class="price">免费</p></div>
       <div><b>个人版</b><span>推理、存储和新世界。</span><p class="price">价格未定</p></div>
       <div><b>开发者版</b><span>更多算力，更多模型。</span><p class="price">价格未定</p></div>
       <div><b>团队 / 机器人队伍</b><span>支持、管理、SLA。</span><p class="price">价格未定</p></div>
@@ -300,7 +305,7 @@
       <h3 class="h3">为服务收费违背 Linux 的理念吗？</h3>
       <div>
         <p class="body">不违背。开源的约定是代码自由，而不是服务器免费。最健康的 Linux 公司早就这样运作：<a href="https://www.redhat.com/en/about/open-source">Red Hat</a> 和 SUSE 围绕自由代码出售支持和服务，Canonical 出售 <a href="https://ubuntu.com/pro">Ubuntu Pro</a>，System76 出售预装 <a href="https://system76.com/pop/">Pop!_OS</a> 的硬件。</p>
-        <p class="body">真正的风险是信任。本系统面向的人，正是一旦付费层开始窥探、锁定或削弱免费途径就会离开的人。这五条规则就是为了让这些事不可能发生，并且可以核实。</p>
+        <p class="body">真正的风险是信任。本系统面向的人，正是一旦付费层开始窥探、锁定或削弱免费途径就会离开的人。这五条规则是我们对自己的约束，写成了可以核实的样子。</p>
       </div>
     </div>
   </div>

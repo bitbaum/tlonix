@@ -96,16 +96,16 @@
             <details class="how"><summary>¿Cómo?</summary><div class="how-body"><p>Los programas se construyen a partir de recetas exactas, así que cualquiera de tus máquinas puede construir para otra y el resultado es el mismo. Los trabajos pesados van a la máquina que esté libre.</p><p class="eg"><span class="label">Ejemplo</span> el portátil le pide al equipo de escritorio de casa que construya un programa grande, y luego usa el resultado como si lo hubiera construido él mismo.</p><p class="how-ask"><a href="es/glossary.html" class="ask-link" data-ask="How do my own machines share work?">Pregúntale a <span data-guide-name>Virgil</span> sobre esto</a></p></div></details></li>
           <li><p>Más adelante, una máquina podrá tomar prestada potencia de la de otra persona y pagar por ella. <a class="st st-idea" href="es/mission.html#rm-orbis">idea</a></p>
             <details class="how"><summary>¿Cómo?</summary><div class="how-body"><p>Un trabajo y su receta exacta se envían a una máquina que se ofrece a ejecutarlo, y un pequeño pago lo liquida. Comprobar que el trabajo se hizo de verdad todavía no está resuelto; la página del Orbis dice qué está abierto.</p><p class="how-ask"><a href="es/glossary.html" class="ask-link" data-ask="How would borrowing computing power from a stranger work, and what is unsolved?">Pregúntale a <span data-guide-name>Virgil</span> sobre esto</a></p></div></details></li>
-          <li><p>Tu identidad y tu dinero son claves que tienes tú. <span class="st st-plan" data-why="keys-you-hold">planeado</span></p>
+          <li><p>Tu identidad y tu dinero son claves que tienes tú. <a class="st st-idea" href="es/mission.html#rm-bitcoin-ipfs-zk">idea</a></p>
             <details class="how"><summary>¿Cómo?</summary><div class="how-body"><p>Una clave es un número secreto que solo conoce tu máquina; con él tu máquina firma y paga sin una cuenta en el servicio de nadie.</p><p class="how-ask"><a href="es/glossary.html" class="ask-link" data-ask="What does it mean that identity and money are keys I hold?">Pregúntale a <span data-guide-name>Virgil</span> sobre esto</a></p></div></details></li>
           <li><p>El hardware es algo que puedes reparar y pasar a otros. <a class="st st-plan" href="es/mission.html#rm-evig">planeado</a></p>
             <details class="how"><summary>¿Cómo?</summary><div class="how-body"><p>Como todo el sistema es una descripción, una máquina sustituida o pasada a otra persona no es el final de la configuración: la siguiente construye el mismo sistema a partir de ella. Tus archivos vuelven desde una copia de seguridad, que está planeada.</p><p class="how-ask"><a href="es/glossary.html" class="ask-link" data-ask="How does a written description make hardware easier to repair and pass on?">Pregúntale a <span data-guide-name>Virgil</span> sobre esto</a></p></div></details></li>
         </ul>
         <p class="more"><a href="es/orbis.html">El Orbis</a> · <a href="es/hardware.html">Hardware</a></p></article>
       <article class="reveal"><span class="k">Cómo nos mantenemos honestos</span>
-        <p class="big">Cada función lleva una de cuatro etiquetas: funciona hoy, en desarrollo, planeado, idea.</p>
+        <p class="big">Cada función lleva una de cinco etiquetas: funciona hoy, funciona hoy a mano, en desarrollo (o vista previa), planeado, idea.</p>
         <p class="small">Donde una afirmación se puede comprobar, imprimimos el comando que ejecutamos. Cada decisión se registra con su fecha, y una revisión externa de nuestras afirmaciones se responde en la página que corrige.</p>
-        <details class="how"><summary>¿Cómo?</summary><div class="how-body"><p>Los puntos de la hoja de ruta y los datos en los que es fácil equivocarse salen de una sola lista, <code>site/data/claims.json</code>; una prueba falla cuando una página dice más de lo que la lista permite. Las comprobaciones son los comandos impresos junto a las afirmaciones en el manual.</p><p class="eg"><span class="label">Ejemplo</span> el apartado «Instalar desde el flake» del manual está marcado como funciona hoy, en una máquina, y dice que nadie más puede instalarlo todavía.</p><p class="how-ask"><a href="es/glossary.html" class="ask-link" data-ask="How do the four labels work, and where are the decisions logged?">Pregúntale a <span data-guide-name>Virgil</span> sobre esto</a></p></div></details>
+        <details class="how"><summary>¿Cómo?</summary><div class="how-body"><p>Los puntos de la hoja de ruta y los datos en los que es fácil equivocarse salen de una sola lista, <code>site/data/claims.json</code>; una prueba falla cuando una página dice más de lo que la lista permite. Las comprobaciones son los comandos impresos junto a las afirmaciones en el manual.</p><p class="eg"><span class="label">Ejemplo</span> el apartado «Instalar desde el flake» del manual está marcado como funciona hoy, en una máquina, y dice que nadie más puede instalarlo todavía.</p><p class="how-ask"><a href="es/glossary.html" class="ask-link" data-ask="How do the five labels work, and where are the decisions logged?">Pregúntale a <span data-guide-name>Virgil</span> sobre esto</a></p></div></details>
         <p class="more"><a href="es/manual.html">El manual</a></p></article>
     </div>
   </div>
@@ -139,8 +139,8 @@
       <li class="reveal"><h3>Todo es tuyo.</h3><p>Las claves, los datos, la configuración y el modelo que elijas. Todo lo que proporcionamos se puede sustituir por algo que traigas tú.</p></li>
       <li class="reveal"><h3>Privado por defecto.</h3><p>Nuestro propio código hace por sí solo dos tipos de petición: el tiempo y, cada hora, la búsqueda de actualizaciones. <a href="es/manual.html#ledger">El inventario</a> enumera las llamadas de red que hemos encontrado hasta ahora, con lo que envían; aún no está completo, y está planeada una prueba que capture el tráfico real.</p></li>
       <li class="reveal"><h3>Seguro por construcción. <a class="st st-plan" href="es/mission.html#rm-secrets-backup">planeado</a></h3><p>Cifrado de disco completo activado por defecto con el instalador; secretos cifrados en reposo; el guía diseñado contra la inyección de prompts desde la primera línea.</p></li>
-      <li class="reveal"><h3>Varios nombres, si quieres. <span class="st st-idea" data-why="several-names">idea</span></h3><p>El seudonimato y la heteronimia son de primera clase: varias identidades, nunca vinculadas a menos que lo pidas.</p></li>
-      <li class="reveal"><h3>Código abierto, pesos abiertos.</h3><p>La distribución es de código abierto, bajo la licencia MIT. Los modelos locales de pesos abiertos están pensados para funcionar tan plenamente como los alojados <span class="st st-plan" data-why="local-as-full">planeado</span>. Las aplicaciones privativas se permiten, están etiquetadas y puedes quitarlas.</p></li>
+      <li class="reveal"><h3>Varios nombres, si quieres. <a class="st st-idea" href="es/mission.html#rm-several-names">idea</a></h3><p>El seudonimato y la heteronimia son de primera clase: varias identidades, nunca vinculadas a menos que lo pidas.</p></li>
+      <li class="reveal"><h3>Código abierto, pesos abiertos.</h3><p>La distribución es de código abierto, bajo la licencia MIT. Los modelos locales de pesos abiertos están pensados para funcionar tan plenamente como los alojados <a class="st st-plan" href="es/mission.html#rm-local-full">planeado</a>. Las aplicaciones privativas se permiten, cada una por su nombre, y puedes quitarlas.</p></li>
       <li class="reveal"><h3>Cada afirmación viene con el comando que ejecutamos.</h3><p>Podrás ejecutarlos cuando se publique la configuración; hasta entonces son nuestra palabra. Ni números falsos ni estados falsos.</p></li>
       <li class="reveal"><h3>Reversible en lo que respecta al sistema.</h3><p>Un cambio en la descripción es una generación y se puede deshacer. Los archivos, los datos de las aplicaciones y todo lo enviado no, y se protegen de otra manera: <a href="es/technology.html#what-undo-restores">qué restaura volver atrás</a>.</p></li>
       <li class="reveal"><h3>Con criterio propio.</h3><p>Valores por defecto sólidos y bonitos que funcionan desde el primer momento. Cualquier cosa se puede cambiar pidiéndolo.</p></li>
@@ -172,7 +172,7 @@
       <article class="chapter reveal">
         <div class="when"><b>II</b>Después</div>
         <div><h3>De un portátil a una distribución.</h3>
-          <p class="story">Dividir la configuración en un módulo de distribución compartido y un archivo de host personal: hecho en la versión 0.1, que cualquiera con NixOS puede instalar. Construir una imagen de instalación a partir del flake. Luego la prueba de verdad: instalar en una tercera computadora, restaurar y comparar los dos sistemas paquete por paquete.</p></div>
+          <p class="story">Dividir la configuración en un módulo de distribución compartido y un archivo de host personal: hecho en la versión 0.1 del módulo, que cualquiera con NixOS puede instalar. (La imagen de instalación tiene su propio número, 0.3.0-preview.) Construir una imagen de instalación a partir del flake. Luego la prueba de verdad: instalar en una tercera computadora, restaurar y comparar los dos sistemas paquete por paquete.</p></div>
         <div><ul class="statlist">
           <li id="rm-module"><span>Módulo compartido + archivo de host (<a href="es/install.html">versión 0.1</a>)</span><span class="st st-today">funciona hoy</span></li>
           <li id="rm-installer-iso"><span>ISO de instalación a partir del flake</span><span class="st st-dev">vista previa</span></li>
@@ -186,17 +186,20 @@
       <article class="chapter reveal">
         <div class="when"><b>III</b>Luego</div>
         <div><h3>El guía, para todos.</h3>
-          <p class="story">La ventana, con voz y un atajo de teclado, ya está: Virgil, para ajustes, ambientes y apps. Después, el ciclo seguro conectado de principio a fin para cualquier cambio: diff del flake, construcción de prueba, explicación sencilla, un diálogo de aprobación del sistema, cambio, deshacer. Luego la capa proactiva: el guía del primer arranque, las ofertas, la enseñanza.</p></div>
+          <p class="story">La ventana, con voz y un atajo de teclado, ya está: Virgil, para ajustes, ambientes y apps. El ciclo seguro también está conectado de principio a fin, para cualquier cambio que proponga con un modelo que elegiste: la diferencia a la vista, una construcción de prueba, el riesgo nombrado, el diálogo de contraseña del propio sistema, cambio, deshacer. Después, la capa proactiva: el guía del primer arranque, las ofertas, la enseñanza.</p></div>
         <div><ul class="statlist">
           <li id="rm-guide-window"><span>Ventana, voz, atajo de teclado</span><span class="st st-today">funciona hoy</span></li>
           <li id="rm-loop-apps"><span>El ciclo de cambio seguro, para apps y la zona horaria</span><span class="st st-today">funciona hoy</span></li>
-          <li id="rm-loop-any"><span>El ciclo de cambio seguro, para cualquier cambio</span><span class="st st-plan">planeado</span></li>
+          <li id="rm-loop-any"><span>El ciclo de cambio seguro, para cualquier otro cambio con un modelo que elegiste: hasta cuatro archivos, nunca secretos</span><span class="st st-today">funciona hoy</span></li>
           <li id="rm-proactive"><span>Capa proactiva, guía del primer arranque</span><span class="st st-plan">planeado</span></li>
           <li id="rm-models"><span>Un modelo local, tu propia clave, tu propio Claude Code</span><span class="st st-today">funciona hoy</span></li>
           <li id="rm-other-keys"><span>Claves de otros proveedores</span><span class="st st-today">funciona hoy</span></li>
           <li id="rm-guide-safety"><span>Una política que aprueba de antemano cambios pequeños; volver por sí solo tras un cambio fallido</span><span class="st st-plan">planeado</span></li>
           <li id="rm-world-change"><span>Cambiar un Mundo diciéndolo</span><span class="st st-plan">planeado</span></li>
           <li id="rm-world-share"><span>Compartir lo que haces</span><span class="st st-plan">planeado</span></li>
+          <li id="rm-local-full"><span>Modelos locales de pesos abiertos que hacen todo lo que hacen los alojados</span><span class="st st-plan">planeado</span></li>
+          <li id="rm-measured"><span>Cifras medidas: procesador en reposo, memoria, tiempo de arranque, publicadas con método y fecha</span><span class="st st-plan">planeado</span></li>
+          <li id="rm-cache-rebuild"><span>Reconstruir una muestra de la caché binaria para comparar</span><span class="st st-plan">planeado</span></li>
           <li id="rm-network-test"><span>Una prueba que captura el tráfico de red real del sistema</span><span class="st st-plan">planeado</span></li>
         </ul></div>
       </article>
@@ -221,6 +224,8 @@
           <li id="rm-one-system"><span>El mismo sistema en portátiles, servidores, robots</span><span class="st st-plan">planeado</span></li>
           <li id="rm-distributed"><span>Cómputo distribuido entre tus máquinas</span><span class="st st-plan">planeado</span></li>
           <li id="rm-bitcoin-ipfs-zk"><span>Bitcoin, IPFS, pruebas de conocimiento cero</span><span class="st st-idea">idea</span></li>
+          <li id="rm-several-names"><span>Varias identidades, nunca vinculadas salvo que lo pidas</span><span class="st st-idea">idea</span></li>
+          <li id="rm-hardware-further"><span>Un nodo doméstico, una base de robot, una pieza de la capa de abajo</span><span class="st st-idea">idea</span></li>
           <li id="rm-self-config"><span>Un sistema que se configura a sí mismo, de forma reversible</span><span class="st st-idea">idea</span></li>
           <li id="rm-orbis"><span>El Orbis: cómputo verificado con pago por trabajo</span><span class="st st-idea">idea</span></li>
           <li id="rm-shared-improvements"><span>Mejoras compartidas y revisadas entre guías</span><span class="st st-idea">idea</span></li>
@@ -263,13 +268,13 @@
 
 <section id="pricing" aria-labelledby="pricing-title" data-index="Precios">
   <div class="wrap">
-    <div class="sh reveal"><span class="n">07</span><span class="t">Negocio</span><span class="rule"></span><span class="st st-idea" data-why="services-state">idea · propuesta el 2026-12-18</span></div>
-    <h2 class="title reveal" id="pricing-title">El sistema es gratuito, para siempre. <span class="soft">Los servicios cuestan lo que cuestan.</span></h2>
-    <p class="intro reveal">Cada módulo, el guía y el aspecto son libres y de código abierto (licencia MIT), y totalmente utilizables sin pagar nada. Los ingresos vienen solo de servicios que cuestan dinero real mantener, y que la mayoría de la gente preferiría no gestionar por su cuenta.</p>
+    <div class="sh reveal"><span class="n">07</span><span class="t">Negocio</span><span class="rule"></span><a class="st st-plan" href="es/mission.html#rm-services">planeado · propuesto el 2026-12-18</a></div>
+    <h2 class="title reveal" id="pricing-title">El sistema es gratuito hoy. <span class="soft">Los servicios costarán lo que cuesten.</span></h2>
+    <p class="intro reveal">Cada módulo, el guía y el aspecto son hoy libres y de código abierto (licencia MIT), y totalmente utilizables sin pagar nada. El plan es ganar con servicios que cuestan dinero real mantener, y que la mayoría de la gente preferiría no gestionar por su cuenta. Todavía no se vende nada, y no prometemos que nada vaya a costar nunca nada.</p>
 
     <div class="apps-wrap reveal">
       <table class="biz">
-        <thead><tr><th scope="col">Servicio</th><th scope="col">Vía gratuita, siempre</th><th scope="col">Vía de pago</th></tr></thead>
+        <thead><tr><th scope="col">Servicio</th><th scope="col">Vía gratuita</th><th scope="col">Vía de pago</th></tr></thead>
         <tbody>
           <tr><th scope="row">IA para el guía</th><td data-k="Free path">Tus propias claves, o un modelo local</td><td data-k="Paid path">Inferencia incluida: acceso compartido a modelos potentes, sin claves que gestionar</td></tr>
           <tr><th scope="row">Mundos</th><td data-k="Free path">Tus propias claves, un generador gratuito o un modelo local</td><td data-k="Paid path">Mundos nuevos a petición, más una colección mensual seleccionada</td></tr>
@@ -282,7 +287,7 @@
     </div>
 
     <div class="tiers reveal">
-      <div><b>Gratis</b><span>Todo abierto. Trae todo lo tuyo.</span><p class="price">gratis, para siempre</p></div>
+      <div><b>Gratis</b><span>Todo abierto. Trae todo lo tuyo.</span><p class="price">gratis</p></div>
       <div><b>Personal</b><span>Inferencia, almacenamiento y Mundos nuevos.</span><p class="price">precio sin decidir</p></div>
       <div><b>Constructor</b><span>Más cómputo, más modelos.</span><p class="price">precio sin decidir</p></div>
       <div><b>Equipos / flotas de robots</b><span>Soporte, gestión, un SLA.</span><p class="price">precio sin decidir</p></div>
@@ -300,7 +305,7 @@
       <h3 class="h3">¿Cobrar por servicios va contra la idea de Linux?</h3>
       <div>
         <p class="body">No. El trato del código abierto es que el código es libre, no que los servidores sean gratis. Las empresas de Linux más sanas ya funcionan así: <a href="https://www.redhat.com/en/about/open-source">Red Hat</a> y SUSE venden soporte y servicios en torno a código libre, Canonical vende <a href="https://ubuntu.com/pro">Ubuntu Pro</a>, System76 vende hardware con <a href="https://system76.com/pop/">Pop!_OS</a>.</p>
-        <p class="body">El riesgo real es la confianza. Las personas para las que es esto son exactamente las que se van el día en que una capa de pago espía, encierra o degrada la vía gratuita. Las cinco reglas existen para hacer eso imposible, y comprobable.</p>
+        <p class="body">El riesgo real es la confianza. Las personas para las que es esto son exactamente las que se van el día en que una capa de pago espía, encierra o degrada la vía gratuita. Las cinco reglas son a lo que nos atenemos, escritas de modo que se puedan comprobar.</p>
       </div>
     </div>
   </div>

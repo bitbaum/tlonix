@@ -167,4 +167,48 @@ describe("the check itself", () => {
     });
     expect(plain("<p>a <b>b</b>\n c</p>")).toBe("a b c");
   });
+
+  it("fails for a measured figure the list of numbers does not have", () => {
+    const page = "<p>Held still, the sky cost 0.7% of one core, and the model got 9 right.</p>";
+    expect(made(page)).toEqual([
+      'page.html: says "0.7% of one core", a measured figure the list of numbers does not have',
+      'page.html: says "got 9 right", a measured figure the list of numbers does not have',
+    ]);
+    const known = {
+      ...small,
+      numbers: [
+        { say: "0.7% of one core", where: "the desktop test, two runs", date: "2026-12-19" },
+      ],
+    };
+    expect(made("<p>It cost 0.7% of one core in our test.</p>", { claims: known })).toEqual([]);
+    // A size or a requirement is not a measurement of ours.
+    expect(made("<p>The image is 4.8 GB and wants 16 GB of memory.</p>")).toEqual([]);
+  });
+
+  it("fails for a number without its place or its day, and for one no page says", () => {
+    const loose = {
+      ...small,
+      numbers: [{ say: "0.7% of one core", where: "", date: "last week" }],
+    };
+    expect(made("<p>Nothing measured here.</p>", { claims: loose })).toEqual([
+      'the number "0.7% of one core" does not say where it was measured',
+      'the number "0.7% of one core" has no date',
+      'the list has the number "0.7% of one core", which no page says',
+    ]);
+  });
+
+  it("fails when the labels on the pages are not the labels in the list", () => {
+    const two = { ...small, labels: { plan: "planned", today: "works today" } };
+    expect(made("<p>Every feature carries one of two labels.</p>", { claims: two })).toEqual([]);
+    expect(made("<p>Every feature carries one of four labels.</p>", { claims: two })).toEqual([
+      'page.html: says "one of four labels"; the site uses 2 labels',
+    ]);
+    expect(made('<p>Soon <span class="st st-soon">soon</span></p>', { claims: two })).toEqual([
+      'a page uses the label "soon", which the list of labels does not have',
+    ]);
+    const three = { ...small, labels: { ...two.labels, idea: "idea" } };
+    expect(made("<p>Nothing.</p>", { claims: three })).toEqual([
+      'the list has the label "idea", which no page uses',
+    ]);
+  });
 });
