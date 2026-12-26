@@ -1115,6 +1115,10 @@
           machine.send_key("meta_l-shift-w")
           machine.wait_until_succeeds(since("the-key", "Tlonix Sky: from [a-z]* to [a-z]* (a cross-fade"), timeout=120)
           machine.sleep(3)
+          # The key goes to the World after today's. On 37 days a year that is babel
+          # already (2026-12-26 was one), and then nothing would change below.
+          machine.succeed("${asAlice "tlonix-sky world village"}")
+          machine.sleep(3)
           machine.succeed("logger by-name")
           assert "World babel" in machine.succeed("${asAlice "tlonix-sky world babel"}")
           machine.wait_until_succeeds(since("by-name", "Tlonix Sky: from [a-z]* to babel (a cross-fade"), timeout=120)
