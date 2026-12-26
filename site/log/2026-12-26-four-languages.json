@@ -1,0 +1,70 @@
+{
+  "id": "four-languages",
+  "at": "2026-12-26T18:00:00Z",
+  "works": true,
+  "words": {
+    "en": {
+      "title": "The site in Russian, Japanese, Chinese and Korean",
+      "body": [
+        "<p>Every page of this site can now be read in Russian, Japanese, Chinese and Korean as well: choose the language at the top. German, French, Spanish and Portuguese, which had fallen behind the English, are whole again.</p>",
+        "<p>The four new translations were made by a machine and checked by a program for missing parts. No native speaker has read them yet. English is the original; where a translation is wrong, tell us on <a href=\"https://github.com/bitbaum/tlonix\">GitHub</a>. The desktop and Virgil do not speak these four languages yet.</p>"
+      ]
+    },
+    "de": {
+      "title": "Die Website auf Russisch, Japanisch, Chinesisch und Koreanisch",
+      "body": [
+        "<p>Jede Seite dieser Website lässt sich jetzt auch auf Russisch, Japanisch, Chinesisch und Koreanisch lesen: Wählen Sie die Sprache oben. Deutsch, Französisch, Spanisch und Portugiesisch, die hinter dem Englischen zurückgeblieben waren, sind wieder vollständig.</p>",
+        "<p>Die vier neuen Übersetzungen hat eine Maschine gemacht, und ein Programm hat sie auf fehlende Teile geprüft. Gelesen hat sie noch niemand, der die Sprache als Muttersprache spricht. Das Englische ist das Original; wo eine Übersetzung falsch ist, sagen Sie es uns auf <a href=\"https://github.com/bitbaum/tlonix\">GitHub</a>. Der Desktop und Virgil sprechen diese vier Sprachen noch nicht.</p>"
+      ]
+    },
+    "es": {
+      "title": "El sitio en ruso, japonés, chino y coreano",
+      "body": [
+        "<p>Cada página de este sitio se puede leer ahora también en ruso, japonés, chino y coreano: elige el idioma arriba. El alemán, el francés, el español y el portugués, que se habían quedado atrás respecto al inglés, vuelven a estar completos.</p>",
+        "<p>Las cuatro traducciones nuevas las hizo una máquina, y un programa comprobó que no les faltara nada. Todavía no las ha leído ningún hablante nativo. El inglés es el original; si una traducción está mal, dínoslo en <a href=\"https://github.com/bitbaum/tlonix\">GitHub</a>. El escritorio y Virgil todavía no hablan estos cuatro idiomas.</p>"
+      ]
+    },
+    "fr": {
+      "title": "Le site en russe, en japonais, en chinois et en coréen",
+      "body": [
+        "<p>Chaque page de ce site peut maintenant se lire aussi en russe, en japonais, en chinois et en coréen : choisissez la langue en haut. L'allemand, le français, l'espagnol et le portugais, qui avaient pris du retard sur l'anglais, sont de nouveau complets.</p>",
+        "<p>Les quatre nouvelles traductions ont été faites par une machine, et un programme a vérifié qu'il n'y manquait rien. Aucun locuteur natif ne les a encore lues. L'anglais est l'original ; si une traduction est fausse, dites-le-nous sur <a href=\"https://github.com/bitbaum/tlonix\">GitHub</a>. Le bureau et Virgil ne parlent pas encore ces quatre langues.</p>"
+      ]
+    },
+    "pt-BR": {
+      "title": "O site em russo, japonês, chinês e coreano",
+      "body": [
+        "<p>Cada página deste site agora também pode ser lida em russo, japonês, chinês e coreano: escolha o idioma no alto. O alemão, o francês, o espanhol e o português, que tinham ficado para trás em relação ao inglês, estão completos de novo.</p>",
+        "<p>As quatro traduções novas foram feitas por uma máquina, e um programa conferiu se faltava alguma parte. Nenhum falante nativo as leu ainda. O inglês é o original; onde uma tradução estiver errada, avise-nos no <a href=\"https://github.com/bitbaum/tlonix\">GitHub</a>. A área de trabalho e o Virgil ainda não falam esses quatro idiomas.</p>"
+      ]
+    },
+    "ru": {
+      "title": "Сайт на русском, японском, китайском и корейском",
+      "body": [
+        "<p>Каждую страницу этого сайта теперь можно читать и на русском, японском, китайском и корейском: выберите язык вверху. Немецкий, французский, испанский и португальский, которые отстали от английского, снова полны.</p>",
+        "<p>Четыре новых перевода сделала машина, а программа проверила, что в них ничего не пропущено. Носитель языка их ещё не читал. Оригинал английский; если перевод неверен, скажите нам на <a href=\"https://github.com/bitbaum/tlonix\">GitHub</a>. Рабочий стол и Virgil на этих четырёх языках пока не говорят.</p>"
+      ]
+    },
+    "ja": {
+      "title": "サイトがロシア語、日本語、中国語、韓国語に対応",
+      "body": [
+        "<p>このサイトのすべてのページを、ロシア語、日本語、中国語、韓国語でも読めるようになりました。上部で言語を選んでください。英語版より遅れていたドイツ語、フランス語、スペイン語、ポルトガル語も、再びそろいました。</p>",
+        "<p>新しい4つの翻訳は機械が作り、抜けがないかをプログラムが確認しました。母語話者はまだ読んでいません。原文は英語です。翻訳に誤りがあれば、<a href=\"https://github.com/bitbaum/tlonix\">GitHub</a>で知らせてください。デスクトップとVirgilは、まだこの4つの言語を話しません。</p>"
+      ]
+    },
+    "zh": {
+      "title": "本站现已提供俄语、日语、中文和韩语",
+      "body": [
+        "<p>本站的每一页现在也可以用俄语、日语、中文和韩语阅读：在顶部选择语言。此前落后于英文的德语、法语、西班牙语和葡萄牙语，也重新补齐了。</p>",
+        "<p>这四种新译文由机器完成，并由程序检查过有无缺漏。还没有母语者读过。英文是原文；译文有错的地方，请在 <a href=\"https://github.com/bitbaum/tlonix\">GitHub</a> 上告诉我们。桌面和 Virgil 还不会说这四种语言。</p>"
+      ]
+    },
+    "ko": {
+      "title": "러시아어, 일본어, 중국어, 한국어로 보는 사이트",
+      "body": [
+        "<p>이제 이 사이트의 모든 페이지를 러시아어, 일본어, 중국어, 한국어로도 읽을 수 있습니다. 위쪽에서 언어를 고르십시오. 영어판보다 뒤처져 있던 독일어, 프랑스어, 스페인어, 포르투갈어도 다시 온전해졌습니다.</p>",
+        "<p>새 번역 네 가지는 기계가 만들었고, 빠진 부분이 없는지 프로그램이 확인했습니다. 원어민은 아직 읽지 않았습니다. 원문은 영어입니다. 번역이 틀린 곳이 있으면 <a href=\"https://github.com/bitbaum/tlonix\">GitHub</a>에서 알려 주십시오. 데스크톱과 Virgil은 아직 이 네 언어를 하지 못합니다.</p>"
+      ]
+    }
+  }
+}

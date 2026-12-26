@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="zh" dir="ltr" data-locale="zh" class="no-js">
+<head>
+<base href="../">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>手册 · Tlonix</title>
+<meta name="description" content="Tlonix 手册：从 flake 安装、应用、快捷键、更新、逐个文件讲解配置、以命令呈现的改动循环、故障排除、网络账目、天空的内部原理，以及常见问题。">
+<meta name="theme-color" content="#040405">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="img/brand/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="img/brand/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="手册 · Tlonix">
+<meta property="og:description" content="Tlonix 手册：从 flake 安装、应用、快捷键、更新、逐个文件讲解配置、以命令呈现的改动循环、故障排除、网络账目、天空的内部原理，以及常见问题。">
+<meta property="og:url" content="https://tlonix.com/zh/manual.html">
+<link rel="canonical" href="https://tlonix.com/zh/manual.html">
+<!-- i18n: the same page in each language -->
+<link rel="alternate" hreflang="en" href="https://tlonix.com/manual.html">
+<link rel="alternate" hreflang="de" href="https://tlonix.com/de/manual.html">
+<link rel="alternate" hreflang="fr" href="https://tlonix.com/fr/manual.html">
+<link rel="alternate" hreflang="es" href="https://tlonix.com/es/manual.html">
+<link rel="alternate" hreflang="pt-BR" href="https://tlonix.com/pt-BR/manual.html">
+<link rel="alternate" hreflang="ru" href="https://tlonix.com/ru/manual.html">
+<link rel="alternate" hreflang="ja" href="https://tlonix.com/ja/manual.html">
+<link rel="alternate" hreflang="zh" href="https://tlonix.com/zh/manual.html">
+<link rel="alternate" hreflang="ko" href="https://tlonix.com/ko/manual.html">
+<link rel="alternate" hreflang="x-default" href="https://tlonix.com/manual.html">
+<meta property="og:image" content="https://tlonix.com/img/brand/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="计算生成的夜空之上的 Tlonix 字标">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="css/sky.css">
+<script src="brand.js"></script>
+<script src="js/tz-places.js"></script>
+<script src="js/astro.js"></script>
+<script src="js/theme.js"></script>
+<script>document.documentElement.classList.replace("no-js", "js")</script>
+<script src="js/vendor/langkit-format.js" defer></script>
+<script src="zh/messages.js" defer></script>
+<script src="js/common.js" defer></script>
+<script src="account/loader.js" defer></script>
+<script src="js/music.js" defer></script>
+<script src="js/sky-spec.js" defer></script>
+<script src="js/molecules-data.js" defer></script>
+<script src="js/molecules.js" defer></script>
+<script src="js/place.js" defer></script>
+<script src="js/sky-data.js" defer></script>
+<script src="js/sky.js" defer></script>
+</head>
+<body>
+<noscript><nav class="wrap noscript-nav" aria-label="页面"><a href="zh/index.html">概览</a> · <a href="zh/sky.html">天空</a> · <a href="zh/worlds.html">世界</a> · <a href="zh/music.html">音乐</a> · <a href="zh/spiral.html">螺旋</a> · <a href="zh/start.html">快速上手</a> · <a href="zh/install.html">安装</a> · <a href="zh/apps.html">应用与迁移</a> · <a href="zh/guide.html">向导 Virgil</a> · <a href="zh/hardware.html">硬件</a> · <a href="zh/mission.html">使命与路线图</a> · <a href="zh/technology.html">工作原理</a> · <a href="zh/sovereignty.html">自由的技术</a> · <a href="zh/thesis.html">未来方向</a> · <a href="zh/orbis.html">Orbis</a> · <a href="zh/library.html">文库</a> · <a href="zh/frontier.html">前沿</a> · <a href="zh/whitepaper.html">白皮书</a> · <a href="zh/contribute.html">参与贡献</a> · <a href="zh/log.html">日志</a></nav></noscript>
+
+<main id="main">
+
+<section class="band-top short" aria-labelledby="page-title">
+  <div class="art sky" data-sky="band" data-mood="fog" aria-hidden="true"></div>
+  <div class="wrap">
+    <p class="eyebrow"><span>手册</span><span class="sep" aria-hidden="true"></span><span>VIII</span></p>
+    <h1 id="page-title">手册。<em>每一部分都可核实。</em></h1>
+    <p class="lede">安装、日常使用、快捷键、更新、逐个文件讲解配置、故障排除、我们已知的网络请求，以及天空的计算方式。内容于 2026-12-18 从参考笔记本电脑上读取。</p>
+  </div>
+</section>
+
+<div class="wrap doc-grid">
+  <nav class="toc" aria-label="目录">
+    <span class="label">目录</span>
+    <ol>
+      <li><a href="zh/manual.html#install">从 flake 安装</a></li>
+      <li><a href="zh/manual.html#apps">安装和删除应用</a></li>
+      <li><a href="zh/manual.html#keys">快捷键</a></li>
+      <li><a href="zh/manual.html#update">更新</a></li>
+      <li><a href="zh/manual.html#flake">逐个文件看 flake</a></li>
+      <li><a href="zh/manual.html#change-loop">以命令呈现的改动循环</a></li>
+      <li><a href="zh/manual.html#troubleshooting">故障排除</a></li>
+      <li><a href="zh/manual.html#ledger">网络账目</a></li>
+      <li><a href="zh/manual.html#sky">活的天空内部</a></li>
+      <li><a href="zh/manual.html#worlds">一幅画如何变成世界</a></li>
+      <li><a href="zh/manual.html#compute">借用更强的机器</a></li>
+      <li><a href="zh/manual.html#reincarnation">密钥与重生</a></li>
+      <li><a href="zh/manual.html#scenarios">事情何时发生</a></li>
+      <li><a href="zh/manual.html#vendor">验证厂商软件包</a></li>
+      <li><a href="zh/manual.html#faq">常见问题</a></li>
+      <li><a href="zh/manual.html#site">本网站</a></li>
+      <li><a href="zh/manual.html#glossary">术语表</a></li>
+    </ol>
+  </nav>
+
+  <div class="prose">
+
+<section id="install" data-index="安装" aria-labelledby="install-title">
+  <h2 id="install-title"><span class="n">01 · <span class="st st-today">现已可用，在 NixOS 上</span></span>安装 Tlonix 0.1</h2>
+  <p class="lead">第一个任何人都能安装的版本。它是在 NixOS 之上的一套外观、一套基础系统和向导 Virgil。另有一个预览版安装镜像 <span data-os></span> 0.3.0-preview，目前只在虚拟机中测试过，尚未在真实电脑上测试。分步说明页面是<a href="zh/install.html">安装</a>；简短路线是<a href="zh/start.html">快速上手</a>。</p>
+  <h3>在 NixOS 上</h3>
+  <p>从<a href="https://nixos.org/download/">官方镜像</a>安装 NixOS 26.11，然后：</p>
+<pre><span class="p">$ </span>cd /etc/nixos
+<span class="p">$ </span>sudo nix --extra-experimental-features 'nix-command flakes' flake init -t github:bitbaum/tlonix
+<span class="p">$ </span>sudo nixos-rebuild switch --flake /etc/nixos#tlonix</pre>
+  <p>注销后重新登录。</p>
+  <h3>只要天空，适用于任何装有 Nix 的 Plasma 6 桌面</h3>
+<pre><span class="p">$ </span>nix run github:bitbaum/tlonix#install-sky</pre>
+  <p>它自身只发起两类网络请求，各有一个设置可以关闭：每小时的更新，以及来自 <code>api.open-meteo.com</code> 的天气，按四舍五入到 0.1° 的你所在位置查询（天空在显示时，时钟则在你打开它时）。天空需要带硬件加速的显卡：若改由处理器绘制，要占用 1.6 到 2.8 个处理器核心。它在显卡上的开销尚未测量。</p>
+  <p>如何核实每项主张，以及如何撤销：<a href="https://github.com/bitbaum/tlonix/blob/main/docs/install.md">docs/install.md</a>。</p>
+  <h3>随意改动，然后重新构建</h3>
+<pre><span class="c"># /etc/nixos/configuration.nix</span>
+environment.systemPackages = [ pkgs.blender ];
+
+<span class="p">$ </span>nixos-rebuild build --flake /etc/nixos#tlonix          <span class="c"># prove, without switching</span>
+<span class="p">$ </span>sudo nixos-rebuild switch --flake /etc/nixos#tlonix    <span class="c"># switch</span></pre>
+  <h3>退回</h3>
+<pre><span class="p">$ </span>sudo nixos-rebuild list-generations
+<span class="p">$ </span>sudo nixos-rebuild switch --rollback --no-reexec</pre>
+  <p>或者在启动菜单里选一个更早的条目。参考笔记本电脑保留十五个（<code>boot.loader.systemd-boot.configurationLimit = 15</code>），并每周对超过十四天的世代做一次垃圾回收。</p>
+</section>
+
+<section id="apps" data-index="应用" aria-labelledby="apps-title">
+  <h2 id="apps-title"><span class="n">02 · <span class="st st-today">现已可用</span></span>安装和删除应用</h2>
+  <p class="lead">软件是描述的一部分。要添加应用，加一行再重新构建；要删除，删掉那一行。它在你主文件夹里的文件会保留，直到你删除；软件包本身会在下一次垃圾回收时从磁盘移除。</p>
+<pre><span class="c"># home/&lt;you&gt;.nix</span>
+home.packages = with pkgs; [
+  blender
+  inkscape
+];
+
+<span class="p">$ </span>sudo nixos-rebuild switch --flake ~/nixos-config#&lt;host&gt;</pre>
+  <p>在 <a href="https://search.nixos.org/packages">search.nixos.org</a> 上或在终端里查找软件包名称：</p>
+<pre><span class="p">$ </span>nix search nixpkgs blender</pre>
+  <h3>试用一次，不安装</h3>
+<pre><span class="p">$ </span>nix shell nixpkgs#cowsay -c cowsay hello</pre>
+  <p>它会被取到 store 中运行，关闭 shell 后就从你的环境中消失；下一次垃圾回收时从磁盘删除。</p>
+  <h3>Flatpak、AppImage 和来自网络的程序</h3>
+  <p>Flatpak 默认关闭；在你的 flake 中加一行即可启用，Discover 随之一起安装。AppImage 可直接运行：Tlonix 启用了带 binfmt 的 <code>programs.appimage</code>。从网上下载的普通 Linux 二进制文件要求系统库位于固定位置；Tlonix 还启用了 <code>nix-ld</code>，因此大多数可以直接运行。</p>
+</section>
+
+<section id="keys" data-index="快捷键" aria-labelledby="keys-title">
+  <h2 id="keys-title"><span class="n">03 · <span class="st st-today">现已可用</span></span>快捷键</h2>
+  <p class="lead">Meta 打开启动器，Meta+Space 打开 Virgil，Meta+K 按你电脑上的实际情况显示所有快捷键。Plasma 自带的快捷键保持不变，只有一个例外：Meta+Shift+S 打开设置，Print 截取屏幕。<kbd>Meta</kbd> 是带 Windows 徽标的键。任何快捷键都可以在系统设置的“快捷键”中更改。</p>
+  <h3>Virgil 与打开程序</h3>
+  <div class="apps-wrap"><table class="keys">
+    <tbody>
+      <tr data-tlonix-key="virgil"><th scope="row"><kbd>Meta</kbd> <kbd>Space</kbd></th><td>打开 Virgil，以及关闭他</td></tr>
+      <tr data-tlonix-key="virgilSpeak"><th scope="row"><kbd>Meta</kbd> <kbd>Alt</kbd> <kbd>Space</kbd></th><td>对他说话：按住按键，说话，松开；或者轻按一下，说话，再停止</td></tr>
+      <tr data-tlonix-key="sheet"><th scope="row"><kbd>Meta</kbd> <kbd>K</kbd></th><td>按你电脑当前的实际情况显示所有快捷键</td></tr>
+      <tr data-tlonix-key="terminal"><th scope="row"><kbd>Meta</kbd> <kbd>Enter</kbd></th><td>终端</td></tr>
+      <tr data-tlonix-key="dropDown"><th scope="row"><kbd>Meta</kbd> <kbd>Ctrl</kbd> <kbd>Enter</kbd></th><td>一个从顶部拉下、覆盖一切的终端；同样的按键将它隐藏，里面运行的程序继续运行</td></tr>
+      <tr data-tlonix-key="browser"><th scope="row"><kbd>Meta</kbd> <kbd>Shift</kbd> <kbd>Enter</kbd></th><td>浏览器</td></tr>
+      <tr data-tlonix-key="music"><th scope="row"><kbd>Meta</kbd> <kbd>Shift</kbd> <kbd>M</kbd></th><td>音乐</td></tr>
+      <tr data-tlonix-key="files"><th scope="row"><kbd>Meta</kbd> <kbd>Shift</kbd> <kbd>F</kbd></th><td>文件</td></tr>
+      <tr data-tlonix-key="settings"><th scope="row"><kbd>Meta</kbd> <kbd>Shift</kbd> <kbd>S</kbd></th><td>设置</td></tr>
+      <tr data-tlonix-key="world"><th scope="row"><kbd>Meta</kbd> <kbd>Shift</kbd> <kbd>W</kbd></th><td>换一个世界</td></tr>
+      <tr data-tlonix-key="colour"><th scope="row"><kbd>Meta</kbd> <kbd>Shift</kbd> <kbd>C</kbd></th><td>在屏幕上取色并复制</td></tr>
+      <tr data-tlonix-key="tiles"><th scope="row"><kbd>Meta</kbd> <kbd>Alt</kbd> <kbd>T</kbd></th><td>开启或关闭平铺：窗口自动找到位置</td></tr>
+      <tr data-tlonix-key="fullScreen"><th scope="row"><kbd>Meta</kbd> <kbd>Alt</kbd> <kbd>M</kbd></th><td>全屏，以及退出全屏</td></tr>
+      <tr data-tlonix-key="pin"><th scope="row"><kbd>Meta</kbd> <kbd>Alt</kbd> <kbd>O</kbd></th><td>让窗口保持在最前并出现在所有虚拟桌面上；同样的按键取消</td></tr>
+      <tr data-tlonix-key="desktopGo"><th scope="row"><kbd>Meta</kbd> <kbd>Ctrl</kbd> <kbd>1…4</kbd></th><td>转到桌面 1、2、3 或 4</td></tr>
+      <tr data-tlonix-key="desktopSend"><th scope="row"><kbd>Meta</kbd> <kbd>Alt</kbd> <kbd>1…4</kbd></th><td>把窗口移到那个桌面，自己留在原处</td></tr>
+      <tr><th scope="row"><kbd>Meta</kbd> <kbd>Alt</kbd> <kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd></th><td>转到该方向上的窗口</td></tr>
+      <tr><th scope="row"><kbd>Meta</kbd> <kbd>Alt</kbd> <kbd>Shift</kbd> <kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd></th><td>平铺：与该窗口交换位置</td></tr>
+      <tr><th scope="row"><kbd>Meta</kbd> <kbd>Ctrl</kbd> <kbd>Alt</kbd> <kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd></th><td>平铺：让此窗口变宽、变窄、变高或变矮</td></tr>
+    </tbody>
+  </table></div>
+  <p>起初有排成一行的四个桌面。如果你在设置中添加一个，或让 Virgil 添加，它会得到下一个编号。在数字键需要配合 Shift 的键盘上（如法语键盘），请同时按住 Shift。</p>
+  <h3>屏幕截图与录屏</h3>
+  <div class="apps-wrap"><table class="keys">
+    <tbody>
+      <tr><th scope="row"><kbd>Print</kbd></th><td>截图：框选一部分或进行选择；“提取文本”会复制图中的文字</td></tr>
+      <tr><th scope="row"><kbd>Meta</kbd> <kbd>Shift</kbd> <kbd>Print</kbd></th><td>截取框选的区域</td></tr>
+      <tr><th scope="row"><kbd>Meta</kbd> <kbd>Print</kbd></th><td>截取当前窗口</td></tr>
+      <tr><th scope="row"><kbd>Meta</kbd> <kbd>R</kbd></th><td>录制框选的区域；同样的按键停止</td></tr>
+      <tr><th scope="row"><kbd>Meta</kbd> <kbd>Ctrl</kbd> <kbd>R</kbd></th><td>录制窗口；同样的按键停止</td></tr>
+      <tr><th scope="row"><kbd>Meta</kbd> <kbd>Alt</kbd> <kbd>R</kbd></th><td>录制整个屏幕；同样的按键停止</td></tr>
+    </tbody>
+  </table></div>
+  <h3>桌面</h3>
+  <div class="apps-wrap"><table class="keys">
+    <tbody>
+      <tr><th scope="row"><kbd>Meta</kbd></th><td>打开应用启动器；直接输入即可搜索</td></tr>
+      <tr><th scope="row"><kbd>Meta</kbd> <kbd>W</kbd></th><td>所有窗口和桌面的总览</td></tr>
+      <tr><th scope="row"><kbd>Alt</kbd> <kbd>Tab</kbd></th><td>切换窗口</td></tr>
+      <tr><th scope="row"><kbd>Meta</kbd> <kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd></th><td>将窗口平铺到屏幕的一半或四分之一</td></tr>
+      <tr><th scope="row"><kbd>Meta</kbd> <kbd>PgUp</kbd> / <kbd>PgDn</kbd></th><td>最大化 / 最小化</td></tr>
+      <tr><th scope="row"><kbd>Meta</kbd> <kbd>T</kbd></th><td>编辑自定义平铺布局</td></tr>
+      <tr><th scope="row"><kbd>Meta</kbd> <kbd>D</kbd></th><td>瞥一眼桌面和天空</td></tr>
+      <tr><th scope="row"><kbd>Meta</kbd> <kbd>1</kbd>…<kbd>9</kbd></th><td>按位置打开固定在面板上的应用</td></tr>
+      <tr><th scope="row"><kbd>Meta</kbd> <kbd>Ctrl</kbd> <kbd>←</kbd> <kbd>→</kbd></th><td>在虚拟桌面之间移动</td></tr>
+      <tr><th scope="row"><kbd>Meta</kbd> <kbd>V</kbd></th><td>剪贴板历史</td></tr>
+      <tr><th scope="row"><kbd>Meta</kbd> <kbd>B</kbd></th><td>切换电源模式</td></tr>
+      <tr><th scope="row"><kbd>Meta</kbd> <kbd>L</kbd></th><td>锁定屏幕</td></tr>
+      <tr><th scope="row"><kbd>Meta</kbd> <kbd>Ctrl</kbd> <kbd>Esc</kbd></th><td>强制关闭无响应的窗口</td></tr>
+      <tr><th scope="row"><kbd>Ctrl</kbd> <kbd>Alt</kbd> <kbd>Del</kbd></th><td>注销、重启、关机</td></tr>
+    </tbody>
+  </table></div>
+  <code class="check">grep -E "^(Overview|Window Quick Tile|Lock Session)" ~/.config/kglobalshortcutsrc</code>
+  <h3>终端</h3>
+  <p>终端是 kitty，每个 kitty 窗口都在 zellij 中打开，后者提供窗格、标签页，以及关闭窗口后依然存在的会话。它的按键就是 zellij 的默认设置：</p>
+  <div class="apps-wrap"><table class="keys">
+    <tbody>
+      <tr><th scope="row"><kbd>Alt</kbd> <kbd>N</kbd></th><td>新建窗格</td></tr>
+      <tr><th scope="row"><kbd>Alt</kbd> <kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd></th><td>在窗格间移动</td></tr>
+      <tr><th scope="row"><kbd>Ctrl</kbd> <kbd>P</kbd></th><td>窗格模式：分割、关闭、全屏</td></tr>
+      <tr><th scope="row"><kbd>Ctrl</kbd> <kbd>T</kbd></th><td>标签页模式：新建、重命名、切换</td></tr>
+      <tr><th scope="row"><kbd>Ctrl</kbd> <kbd>S</kbd></th><td>滚动和搜索输出</td></tr>
+      <tr><th scope="row"><kbd>Ctrl</kbd> <kbd>O</kbd> 然后 <kbd>D</kbd></th><td>分离；会话继续运行</td></tr>
+      <tr><th scope="row"><kbd>Ctrl</kbd> <kbd>G</kbd></th><td>锁定 zellij 的按键，让里面的程序接收所有按键</td></tr>
+    </tbody>
+  </table></div>
+  <p>在终端中选中文字即会复制。按住 Shift 选中的文字用 <kbd>Ctrl</kbd> <kbd>C</kbd> 复制；若没有这样选中内容，<kbd>Ctrl</kbd> <kbd>C</kbd> 照常中止正在运行的程序。<kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>V</kbd> 粘贴。</p>
+</section>
+
+<section id="update" data-index="更新" aria-labelledby="update-title">
+  <h2 id="update-title"><span class="n">04 · <span class="st st-today">现已可用</span></span>更新</h2>
+  <p class="lead">更新和其他改动一样：一个新的锁文件、一次测试构建、一次切换，以及一个可以退回的世代。</p>
+<pre><span class="p">$ </span>cd ~/nixos-config
+<span class="p">$ </span>nix flake update                                   <span class="c"># move every input to its newest commit</span>
+<span class="p">$ </span>nixos-rebuild build --flake .#&lt;host&gt;               <span class="c"># prove it builds</span>
+<span class="p">$ </span>nix store diff-closures /run/current-system ./result   <span class="c"># see exactly what changes</span>
+<span class="p">$ </span>sudo nixos-rebuild switch --flake .#&lt;host&gt;
+<span class="p">$ </span>git commit -am "update"                            <span class="c"># the lock file is history too</span></pre>
+  <p>参考笔记本电脑跟随稳定通道 <code>nixos-26.11</code>，它提供安全修复而不带来意外。固件更新另行通过 fwupd 和 Discover 获取。</p>
+</section>
+
+<section id="flake" data-index="Flake" aria-labelledby="flake-title">
+  <h2 id="flake-title"><span class="n">05 · <span class="st st-today">现已可用</span></span>逐个文件看 flake</h2>
+  <p class="lead">位于 <a href="https://github.com/bitbaum/tlonix">github.com/bitbaum/tlonix</a> 的公开发行版 flake 提供 NixOS 模块、天空壁纸、八个世界、向导 Virgil 和预览版 ISO。</p>
+<div class="tree"><b>tlonix/</b> ├── <b>flake.nix</b> <i>inputs: nixpkgs nixos-26.11; outputs: nixosModules.tlonix, packages, checks</i> ├── <b>flake.lock</b> <i>every input pinned to a commit and a hash</i> ├── <b>distro/</b> │ ├── <b>modules/tlonix.nix</b> <i>the shared NixOS module: Plasma 6, sky, Full/Light profiles, guide</i> │ ├── <b>pkgs/sky/</b> <i>the Plasma wallpaper (<code>com.tlonix.sky</code>): QML, fragment shader, ephemeris</i> │ ├── <b>pkgs/look/</b> <i><code>TlonixDay</code>, <code>TlonixNight</code>, <code>tlonix-look.timer</code></i> │ ├── <b>worlds/</b> <i>eight painted Worlds rotating daily</i> │ ├── <b>iso/</b> <i>preview installer image (Calamares + LUKS2 encryption by default)</i> │ └── <b>tests/</b> <i>automated NixOS VM checks run in CI on every commit</i> └── <b>guide/</b> <i>Virgil: 59 settings, 45 moods, Keep/Undo, <code>run0</code> approval</i></div>
+  <h3>使用该模块</h3>
+  <p>在你的系统 flake 中导入 <code>tlonix.nixosModules.tlonix</code>（或从预览版 ISO 安装）。系统默认项保持精简：Wayland 上的 Plasma 6、<code>systemd-boot</code>（保留十五个世代）、PipeWire、<code>com.tlonix.sky</code> 和 Virgil。<code>fwupd</code> 和 <code>geoclue2</code> 这类容易收集遥测的守护进程默认关闭；额外的浏览器、编辑器和 AI 智能体是可选的，可以在你自己的 flake 中干净地添加。</p>
+  <code class="check">nix flake show github:bitbaum/tlonix</code>
+</section>
+
+<section id="change-loop" data-index="改动循环" aria-labelledby="loop-title">
+  <h2 id="loop-title"><span class="n">06 · <span class="st st-hand">现已可用，需手动</span></span>以命令呈现的改动循环</h2>
+  <p class="lead">对于应用和时区，以及（使用你选择的模型时）他提出的任何其他改动，Virgil 会执行这些步骤。以下是各个步骤及其运行的命令。</p>
+  <ol>
+    <li><strong>意图。</strong>一句话，语音或文字。什么都不运行。</li>
+    <li><strong>计划。</strong>对 flake 的一处编辑，仅此而已。这一改动是一份人能读懂的差异。<pre><span class="p">$ </span>git -C ~/nixos-config diff</pre></li>
+    <li><strong>构建。</strong>构建新系统但不启用。如果求值或构建失败，正在运行的系统丝毫未动。构建成功只证明改动能构建出来，不代表它能正常工作。然后逐个软件包比较两个闭包。<pre><span class="p">$ </span>nixos-rebuild build --flake ~/nixos-config#nixos
+<span class="p">$ </span>nix store diff-closures /run/current-system ./result</pre></li>
+    <li><strong>说明。</strong>用一两句平实的话说明将发生什么变化；差异和闭包差别一键可看。</li>
+    <li><strong>批准。</strong>Virgil：由系统通过 <code>run0</code> 询问本人的密码；他从不持有 root 权限。终端中的智能体：由本人输入 <code>sudo</code>。<span class="st st-plan">计划中</span>：向导以独立的用户 ID 运行，使他的任何进程都无法应答该对话框；并由本人为可撤销的小改动编写策略。</li>
+    <li><strong>切换。</strong><pre><span class="p">$ </span>sudo nixos-rebuild switch --flake ~/nixos-config#nixos</pre>先设置启动默认项，再激活，因此如果激活中途失败，系统会停在部分切换的状态；自动退回尚在计划中（健康检查和 systemd 的启动计数，参考笔记本电脑上未启用）。</li>
+    <li><strong>检查。</strong>在参考笔记本电脑上，智能体随后像人一样检查结果：它查看一张截图。</li>
+    <li><strong>撤销。</strong>只需一步，前提是上一个世代还在（参考笔记本电脑保留两周）。它退回的是系统，不包括你的文件、应用数据或任何已发出的内容：<pre><span class="p">$ </span>sudo nixos-rebuild switch --rollback</pre></li>
+  </ol>
+  <h3>任何策略都不能预先批准的事</h3>
+  <p>删除数据、花钱、以本人名义发送消息或发布内容、转移资金或密钥。每一项每次都需要明确同意。要假定向导可能被它读到的东西（网页、邮件、文件、程序输出）欺骗。设计目标是：被骗的向导只能提议——可追溯到它所读内容的提议会被标记，总是需要同意，并且不能触及数据、金钱或消息。<span class="st st-plan">计划中</span></p>
+  <p>Virgil 的窗口（带语音）对他所懂的设置、氛围、应用和时区<span class="st st-today">现已可用</span>。<a href="zh/guide.html#try">向导页面</a>上的模拟演示了其他改动走过的相同步骤。</p>
+</section>
+
+<section id="troubleshooting" data-index="故障排除" aria-labelledby="troubleshooting-title">
+  <h2 id="troubleshooting-title"><span class="n">07</span>故障排除</h2>
+  <p class="lead">这个系统上的大多数问题，解决方式都一样：退回一个世代，再从容地修改描述。</p>
+  <dl class="faqlist">
+    <dt>切换之后出了问题。</dt>
+    <dd>先退回，再思考：<code>sudo nixos-rebuild switch --rollback</code>，如果桌面起不来，就在启动菜单里选上一个条目。然后阅读 <code>git -C ~/nixos-config diff HEAD~1</code>，看改动是什么。</dd>
+    <dt>新配置构建失败。</dt>
+    <dd>那么什么都没变：构建失败绝不会影响正在运行的系统。看错误信息的最后几行；要看完整链条，加上 <code>--show-trace</code>。</dd>
+    <dt>刚建的文件却报“path … does not exist”。</dt>
+    <dd>flake 只能看到 git 跟踪的文件。对新文件执行 <code>git add</code>，然后重新构建。</dd>
+    <dt>磁盘快满了。</dt>
+    <dd>旧世代会让它们的软件包一直保留。<code>sudo nix-collect-garbage --delete-older-than 14d</code> 删除两周以前的世代及只有它们用到的所有内容；<code>nix store optimise</code> 对其余部分去重。删掉的世代会从启动菜单消失：想保留的请留下。</dd>
+    <dt>某个厂商应用报“hash mismatch”。</dt>
+    <dd>厂商用旧名称发布了新版本。按<a href="zh/manual.html#vendor">厂商软件包</a>中描述的验证方式更新版本号和哈希；切勿直接粘贴新哈希。</dd>
+    <dt>Wi-Fi 不断掉线。</dt>
+    <dd>常常是网卡的省电功能导致的。添加 <code>networking.networkmanager.wifi.powersave = false;</code> 并重新构建。</dd>
+    <dt>网上下载的程序无法启动：“No such file or directory”。</dt>
+    <dd>它期望库位于其他发行版存放的位置。有了 <code>programs.nix-ld.enable = true;</code>，大多数此类程序都能运行；否则用 <code>steam-run</code> 运行，或把它打包。</dd>
+    <dt>天空不动了。</dt>
+    <dd>如果在系统设置中关闭了动画，它会有意保持静止。否则重启桌面外壳：<code>systemctl --user restart plasma-plasmashell</code>。离线时天气显示“unknown”，其余照常运行。</dd>
+  </dl>
+</section>
+
+<section id="ledger" data-index="账目" aria-labelledby="ledger-title">
+  <h2 id="ledger-title"><span class="n">08</span>网络账目</h2>
+  <p class="lead">无需账号。我们自己的代码主动发起两类请求：天气，以及每小时一次的更新检查。就我们目前发现的，其他经由网络的内容列在这里，按是否由你要求来划分。清单尚不完整，捕获实际流量的测试正在计划中。</p>
+  <h3>自行发起</h3>
+  <div class="apps-wrap">
+    <table class="ledger">
+      <thead><tr><th scope="col">谁</th><th scope="col">发往何处</th><th scope="col">发送什么</th><th scope="col">何时</th></tr></thead>
+      <tbody>
+        <tr><th scope="row"><span data-brand></span> Sky</th><td><code>api.open-meteo.com</code></td><td>四舍五入到一位小数（约 11 公里）的经纬度，以及它请求的四个值：气温、天气代码、云量、风</td><td>桌面显示活的天空时每 15 分钟一次</td></tr>
+        <tr><th scope="row">栏中的时钟</th><td><code>api.open-meteo.com</code>，以及你添加到其中的新闻订阅源（起初没有）</td><td>四舍五入到一位小数的经纬度及其请求的值；对订阅源，只发送请求本身</td><td>在你打开它时：天气最多每 15 分钟一次，订阅源最多每 30 分钟一次</td></tr>
+        <tr><th scope="row">时间同步（systemd-timesyncd）</th><td><code>*.nixos.pool.ntp.org</code></td><td>时间请求</td><td>定期；NixOS 默认行为</td></tr>
+        <tr><th scope="row">固件更新（fwupd）与 geoclue2</th><td>在 Tlonix 0.1 中默认关闭</td><td>除非你在 flake 中明确启用，否则什么都不发送</td><td>默认禁用</td></tr>
+        <tr><th scope="row">更新</th><td><code>github.com</code>, <code>cache.nixos.org</code>, <code>registry.npmjs.org</code></td><td>请求 NixOS 和 Tlonix 的最新版本；然后向 <code>cache.nixos.org</code> 请求有变化的软件包</td><td>每小时一次，除非你关闭；按流量计费的网络或使用电池时不进行</td></tr>
+        <tr><th scope="row">系统自身的代码</th><td>上述天气服务、更新和订阅源，别无其他去处</td><td>无遥测，无需账号</td><td>见第一行</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <code class="check">grep -n "open-meteo" distro/pkgs/sky/package/contents/ui/Sky.qml</code>
+<pre><span class="c">// Sky.qml (0.1° rounding, ~11 km cell)</span>
+"https://api.open-meteo.com/v1/forecast?latitude=" + lat.toFixed(1) + "&amp;longitude=" + lon.toFixed(1)
+  + "&amp;current=temperature_2m,weather_code,cloud_cover,wind_speed_10m"</pre>
+  <h3>应你要求</h3>
+  <div class="apps-wrap">
+    <table class="ledger">
+      <thead><tr><th scope="col">谁</th><th scope="col">发往何处</th><th scope="col">何时</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Nix</th><td>NixOS 二进制缓存，以及用于 flake 输入的 GitHub</td><td>当你带新软件包重新构建或更新锁文件时</td></tr>
+        <tr><th scope="row">AI 应用</th><td>它们各自的厂商</td><td>当你使用时；和在任何系统上一样，它们发送你输入的内容</td></tr>
+        <tr><th scope="row">Virgil（用于模型）</th><td>Ollama 的模型库（用于本机模型）；OpenRouter 的公开价目表；你所提供密钥对应的公司</td><td>当你点“获取”时；当你打开比较时；当密钥接受检查以及 Virgil 用它思考时</td></tr>
+        <tr><th scope="row">Virgil（用于音乐）</th><td>Radio Browser（免费的广播电台目录），以及它找到的电台</td><td>当你向他要 Klangy 里没有的音乐时</td></tr>
+        <tr><th scope="row">你在本网站的账号（如果你将电脑与账号关联）</th><td><code>tlonix.com</code></td><td>登录期间每小时一次：Tlonix 版本、更新进展、自何时起运行；以及你的配置（加密后，当你选择保存在那里时）</td></tr>
+        <tr><th scope="row">你在本网站的页面（如果你在电脑上允许）</th><td><code>tlonix.com</code></td><td>电脑处于开机状态，以及你允许了哪几项；还有你从页面上提出的请求的结果</td><td>登录期间每半分钟一次，且仅在 <code>tlonix account steer on</code> 之后</td></tr>
+        <tr><th scope="row">你变成应用的网站</th><td>你给出的地址</td><td>请求它的页面和图片，不带任何关于你的信息；和任何网站一样，它能看到你的互联网地址</td><td>当你输入 <code>tlonix web add</code> 时一次；之后只在你打开它时</td></tr>
+        <tr><th scope="row">打印</th><td>电脑周围的网络，然后是你选择的打印机</td><td>仅在你对 Virgil 表示同意之后：查找打印机时和打印时</td></tr>
+        <tr><th scope="row">Flatpak、Discover（默认关闭）</th><td>Flathub</td><td>当你在其中浏览或安装时</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>这是参考笔记本电脑的账目，依据其配置以及正在运行的定时器和自启动项读出；NixOS 和 KDE Plasma 的上游默认行为如实列出，没有隐藏。对发行版中每个默认服务的全面审计（并附一个在出现新服务时会失败的测试）<span class="st st-plan">计划中</span>。</p>
+  <p>本网站不向任何其他方发出请求：字体、图片和音乐都来自它自己的文件夹，天空在页面中计算。天气来自本站自己的服务器，它向 <a href="https://open-meteo.com/">Open-Meteo</a> 查询一个约 11 公里的网格单元（即推测的你的位置四舍五入到一位小数），并将结果保留十分钟。打开网络面板即可查看。</p>
+</section>
+
+<section id="sky" data-index="天空" aria-labelledby="sky-title">
+  <h2 id="sky-title"><span class="n">09 · <span class="st st-today">现已可用</span></span>活的天空内部</h2>
+  <p class="lead"><span data-brand></span> Sky 是一个 Plasma 6 壁纸插件 <code>com.tlonix.sky</code>：QML、一个片段着色器、一份星表和八个世界。</p>
+<div class="tree"><b>distro/pkgs/sky/package/</b> ├── metadata.json <i>Plasma/Wallpaper, version 0.1</i> ├── preview.qml <i>renders any moment offscreen</i> └── <b>contents/</b> ├── config/main.xml <i>World, look (Full / Calm / Still), and place settings</i> ├── shaders/sky.frag <i>the whole picture, one pass</i> └── <b>ui/</b> ├── main.qml <i>the Plasma wrapper; picks today's World</i> ├── Sky.qml <i>sun, moon, weather, palette, projection, clocks</i> ├── astro.js <i>Astronomical Almanac &amp; Meeus ch. 47 parallax (&lt;0.03° vs PyEphem)</i> ├── stars.js <i>bright stars (RA, Dec, magnitude), figure lines, the galactic plane</i> ├── molecules.js <i>thirteen skeletal formulas, in bond lengths</i> ├── today.js <i>daily World rotation across the eight shipped Worlds</i> ├── Visitors.qml <i>a rare plane or a few birds, unannounced</i> └── config.qml</div>
+  <h3>太阳和月亮</h3>
+  <p>桌面天空使用 Astronomical Almanac 的低精度太阳坐标和 Meeus 第 47 章的月球视差（在 CI 中与 PyEphem 对比，误差在 0.03° 以内），从你的时区或 <code>tlonix.sky.location</code> 读取你的位置。在没有 GPU 加速的机器上，或设为 Calm 或 Still 外观时，着色器只在天空变化时重绘（Still 模式下 CPU 占用低于 1%）。</p>
+  <h3>恒星</h3>
+  <p>每颗恒星的赤经和赤纬经由本地恒星时换算为高度角和方位角；银道面也以同样方式从银河北极（RA 192.859°，Dec 27.128°）追踪。桌面是一幅朝南的全景，方位角从 70° 到 290°，因此东在左、西在右，就像透过一扇南窗看出去。</p>
+<pre><span class="c">// stars.js: equatorial → horizontal</span>
+H   = lst − ra
+alt = asin(sin φ sin δ + cos φ cos δ cos H)
+az  = atan2(−sin H cos δ, cos φ sin δ − sin φ cos δ cos H)</pre>
+  <h3>着色器</h3>
+  <p>一次渲染绘出全部内容，素材是几张纹理（绘制的月亮、世界的绘画地景，以及单独成层绘制的夜空）和 QML 计算出的几个数值：</p>
+<pre>sunElev, sunPos, moonPos, moonPhase    <span class="c">// the sky</span>
+cloud, rain, snow, wind, fog           <span class="c">// the weather, 0..1</span>
+sidereal, latRad                       <span class="c">// the turning of the stars</span>
+world, fgAspect, motes                 <span class="c">// the World over it</span></pre>
+  <p>它在 Nix 构建时用 <code>qsb</code> 编译（GLSL 300es 和 150、HLSL 5.0、Metal 1.2），因此翻译在构建时完成。运动启用时帧时钟在 2 到 30 fps 之间自适应，在 Still 模式或动画减弱时保持静止。</p>
+  <h3>其他各处的昼夜</h3>
+  <p><code>tlonix-look</code> 是一个 systemd 用户定时器，定期唤醒，检查太阳位置，并在从 Breeze 派生、经过对比度检查的 <code>TlonixDay</code> 和 <code>TlonixNight</code> 配色方案之间切换。</p>
+  <code class="check">systemctl --user list-timers tlonix-look.timer</code>
+  <h3>渲染任意时刻</h3>
+  <p>插件自带的预览工具可以离屏渲染任意时间和天气的静帧。<a href="zh/sky.html#desktop">天空页面</a>上的静帧就是这样制作的。</p>
+<pre><span class="c"># in distro/pkgs/sky/package, once: compile the shader</span>
+<span class="p">$ </span>qsb --glsl '300es,150' --hlsl 50 --msl 12 -o contents/shaders/sky.frag.qsb contents/shaders/sky.frag
+<span class="c"># then: out, ISO time, weather (clear|clouds|rain|snow|mist), width, height, [world.png|''], [plane|birds]</span>
+<span class="p">$ </span>xvfb-run -a qml preview.qml -- night.png 2026-07-15T23:30:00+02:00 clear 1920 1080</pre>
+  <h3>本网站上的天空</h3>
+  <p>首页以及其他几个页面的顶部，在画布上为你所在的任何地方绘制同样的构想。你的位置根据时区推测，只有当你点“使用我的位置”时才向浏览器询问；只有取整后的网格单元会发往本站自己的服务器以查询天气。太阳、月亮和五颗亮行星来自低精度星历，每次改动前都与 PyEphem 核对；恒星取自 Yale Bright Star Catalogue，并按岁差换算到当日；月亮是桌面所用的同一张绘制月面，按月相照亮。视图是一个球极投影，对准你地平线上方最丰富的一段银河，避开文字；银河本身由银经和银纬计算得出，用噪声表现其结构和暗裂缝。指向某个星座图形，或群星间画出的某个分子，它会告诉你名称。首页上的滑块可调节时刻；任何页面上的 <code>?at=2026-07-15T23:30</code> 会把天空和页面光线定格在那一刻。</p>
+</section>
+
+<section id="worlds" data-index="世界" aria-labelledby="worlds-title">
+  <h2 id="worlds-title"><span class="n">10 · <span class="st st-today">现已可用</span></span>一幅画如何变成世界</h2>
+  <p class="lead">世界是一幅去掉了天空的画，让真实的天空透出来。</p>
+  <ol>
+    <li>用共用的风格描述块<strong>绘制</strong>，柔和的日光，纯白的天空（见<a href="zh/worlds.html#making">制作一个世界</a>）。</li>
+    <li><strong>抠掉</strong>天空：<code>make-world.py</code> 从与顶部边缘相连的近白色区域做填充，因此地景内部的白色事物（月亮、窗户）得以保留；对边缘做羽化并去除白边，使夜空下不出现浅色光晕；裁掉生成器签名所在的底部窄条。<pre><span class="p">$ </span>make-world.py painting.jpg world.png --crop-bottom 0.05 --mode white</pre></li>
+    <li><strong>重新打光</strong>：着色器根据真实太阳在世界的昼、暮、夜三套光线间交叉淡化，并叠加雨、雪和雾。</li>
+    <li><strong>选择</strong>：当世界设置为 <code>auto</code> 时，<code>today.js</code> 每天在随附的八个世界中轮换；你也可以在壁纸设置中挑选，或让 Virgil 传送过去。</li>
+  </ol>
+  <p>大规模生产世界从何处来，尚无定论：手动使用托管生成器、本地模型（经 stable-diffusion.cpp 运行的 FLUX.2-klein-4B，在笔记本 CPU 上很慢），或可选的托管模型。每个随附的世界都将在图片旁附带其提示词、模型和许可证。</p>
+</section>
+
+<section id="compute" data-index="算力" aria-labelledby="compute-title">
+  <h2 id="compute-title"><span class="n">11 · <span class="st st-plan">引导式：计划中</span></span>借用更强的机器</h2>
+  <p class="lead">性能较弱的笔记本电脑可以通过 SSH 把构建交给你拥有的更强的电脑。这是上游 Nix 的功能，现在手动即可使用；引导式版本以及借给不属于你的机器，属于<a href="zh/orbis.html">Orbis</a>。</p>
+<pre>nix.distributedBuilds = true;
+nix.buildMachines = [{
+  hostName = "big-box";  sshUser = "builder";
+  system = "x86_64-linux";  maxJobs = 8;
+  supportedFeatures = [ "big-parallel" ];
+}];
+nix.extraOptions = "builders-use-substitutes = true";</pre>
+  <p>结果随后可以作为签名的二进制缓存在你的机器间共享，从而不会重复构建：</p>
+<pre><span class="p">$ </span>nix-store --generate-binary-cache-key big-box-1 secret.key public.key
+<span class="p">$ </span>nix copy --to ssh://big-box /run/current-system</pre>
+  <p class="cite"><a href="https://nix.dev/manual/nix/latest/advanced-topics/distributed-builds">Nix 手册：分布式构建</a> · <a href="https://nix.dev/manual/nix/latest/package-management/binary-cache-substituter">提供二进制缓存</a> · <a href="https://wiki.nixos.org/wiki/Distributed_build">NixOS wiki</a></p>
+</section>
+
+<section id="reincarnation" data-index="转生" aria-labelledby="reincarnation-title">
+  <h2 id="reincarnation-title"><span class="n">12 · <span class="st st-plan">计划中</span></span>密钥与重生</h2>
+  <p class="lead">一台新笔记本电脑靠三样东西变成同一台机器：flake、密钥和文件。</p>
+  <dl class="kv">
+    <dt>配置</dt><dd>flake，从你保存它的地方取来。<span class="st st-today">原则上现已可用</span></dd>
+    <dt>密钥</dt><dd>在 flake 内加密，只在持有密钥的机器上解密：<a href="https://github.com/Mic92/sops-nix">sops-nix</a> 或 <a href="https://github.com/ryantm/agenix">agenix</a>，尚未选定。<span class="st st-plan">计划中</span></dd>
+    <dt>文件</dt><dd>端到端加密备份到你选择的目标：一块磁盘、你自己的服务器、任意 S3。<span class="st st-plan">计划中</span></dd>
+    <dt>磁盘</dt><dd>默认启用全盘加密，由安装程序设置。<span class="st st-plan">计划中</span></dd>
+  </dl>
+  <p>决定这一点何时成真的测试：在第三台电脑上从 flake 安装，恢复，然后做三项检查。（对两个闭包的路径列表做哈希什么也证明不了：每台机器的硬件文件都是输入，所以列表本来就不同。）</p>
+  <ol>
+    <li>两套系统之间，<code>nix store diff-closures</code> 只列出硬件相关的路径。</li>
+    <li><code>nix path-info -r --json</code> 对它们共有的每个路径给出相同的 NAR 哈希。</li>
+    <li>一份写下来的、你能看到的东西清单（账号、设置、备份中的文件）在新机器上齐全。</li>
+  </ol>
+</section>
+
+<section id="scenarios" data-index="事情何时发生" aria-labelledby="scenarios-title">
+  <h2 id="scenarios-title"><span class="n">13</span>事情何时发生</h2>
+  <p class="lead">六种情形，以及各自的现状。</p>
+  <dl class="kv">
+    <dt>笔记本电脑丢失或被盗</dt><dd>磁盘是加密的，其密钥可以在别处吊销；任何新笔记本电脑都能从 flake 变成同一台机器，密钥和文件来自存放在你所选之处的端到端加密备份。<span class="st st-today">磁盘加密：现已可用</span> <span class="st st-plan">密钥、备份、吊销：计划中</span></dd>
+    <dt>笔记本电脑性能弱</dt><dd>繁重工作经由 Nix 远程构建器交给你更大的机器（<a href="zh/manual.html#compute">见下文</a>）。<span class="st st-plan">引导式：计划中</span></dd>
+    <dt>你不懂技术</dt><dd>按 Meta+Space，用平常话告诉 Virgil；设置在你眼前改变，撤销即可复原。系统改动也可以退回（你的文件和应用数据不在其内）。<span class="st st-today">现已可用</span></dd>
+    <dt>你开发软件</dt><dd>对 Virgil 同意一次即可使用 Claude Code、Codex 或 OpenCode，然后在你的项目中运行 <code>tlonix code</code>；<code>nix develop</code> 为每个项目提供确切的工具链；你的机器是一个可以比较差异、审查和分享的仓库。<span class="st st-today">现已可用</span></dd>
+    <dt>你造机器人</dt><dd>通过 <a href="https://github.com/lopsided98/nix-ros-overlay">nix-ros-overlay</a> 使用 ROS 2，像笔记本电脑一样锁定版本、可复现。ROS 2 首选目标平台是 Ubuntu（<a href="https://www.ros.org/reps/rep-2000.html">REP 2000</a>）。<span class="st st-plan">配置方案：计划中</span></dd>
+    <dt>你持有 Bitcoin</dt><dd>密钥从不离开你掌控的机器，没有任何东西向外回传。<a href="https://bitcoincore.org/">Bitcoin Core</a> 现在就能在 flake 中声明；现成的节点加钱包配置方案还只是<span class="st st-idea">构想</span>。</dd>
+  </dl>
+</section>
+
+<section id="vendor" data-index="厂商应用" aria-labelledby="vendor-title">
+  <h2 id="vendor-title"><span class="n">14 · <span class="st st-today">现已可用</span></span>验证厂商软件包</h2>
+  <p class="lead">有两款桌面应用在 Linux 上只以厂商的 <code>.deb</code> 文件提供。它们经过重新打包，只有在检查过厂商仓库签名之后，其哈希才被信任。</p>
+  <div class="apps-wrap">
+    <table class="ledger">
+      <thead><tr><th scope="col">应用</th><th scope="col">仓库</th><th scope="col">签名密钥</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Claude Desktop</th><td><code>downloads.claude.ai/claude-desktop/apt/stable</code>，套件 <code>stable</code></td><td><code>31DD DE24 DDFA B679 F42D 7BD2 BAA9 29FF 1A7E CACE</code></td></tr>
+        <tr><th scope="row">Grok Bot</th><td><code>downloads.cursor.com/aptrepo</code>，套件 <code>grok-bot</code></td><td><code>380F F4BC DC34 A4BD 92A3 5653 42A1 772E 62E4 92D6</code></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <ol>
+    <li>获取套件的 <code>Release</code> 及其签名，用 <code>gpg --verify</code> 对照上述密钥验证。（就 Claude Desktop 而言，分离签名 <code>Release.gpg</code> 验证通过；内联签名 <code>InRelease</code> 未通过，截至 2026-12-18。）</li>
+    <li>检查 <code>Packages</code> 索引的哈希是否列在已验证的 <code>Release</code> 中。</li>
+    <li>把该索引中最新的 <code>Version</code> 和 <code>SHA256</code> 复制到 <code>pkgs/default.nix</code>。此后 Nix 会拒绝任何哈希不符的下载。</li>
+  </ol>
+</section>
+
+<section id="faq" data-index="常见问题" aria-labelledby="faq-title">
+  <h2 id="faq-title"><span class="n">15</span>常见问题</h2>
+  <div class="faq">
+      <div>
+        <details><summary>我需要懂 Nix 吗？</summary>
+          <div><p>使用它，不需要。安装 0.1 版，只需在 NixOS 上执行三条命令，从<a href="zh/install.html">安装</a>页面复制即可。对于空白电脑，有预览版安装镜像 0.3.0-preview，目前只在虚拟机中测试过（<a href="zh/start.html">快速上手</a>）。构建向导正是为了让任何人都无需学习 Nix 就能改变自己的电脑。</p></div></details>
+        <details><summary>它和原版 NixOS 有什么不同？</summary>
+          <div><p>NixOS 是基础，不给你任何现成品：一切都要自己写。这是建在其上的一套成品的、有主见的系统：桌面、外观、应用、智能体和本地 AI 已经定好，向导和重生功能即将到来。你仍然可以阅读和修改每一行。</p></div></details>
+        <details><summary>和 Omarchy 呢？</summary>
+          <div><p>精神相同，地基不同。<a href="https://omarchy.org/">Omarchy</a> 是 DHH 在 Arch 上用 Hyprland 打造的漂亮而有主见的配置，还有一本很好的<a href="https://learn.omacom.io/2/the-omarchy-manual">手册</a>，本手册从中借鉴。本系统基于 NixOS 和 KDE Plasma，因此每项改动都有版本记录，整台机器可以原样重建。Arch 能更早让你用上较新的软件包和 AUR；Nix 给你回滚和可复现。</p></div></details>
+        <details><summary>为什么用 KDE Plasma，而不是平铺式窗口管理器？</summary>
+          <div><p>Plasma 对用过电脑的人来说很熟悉，需要时又很有深度，参考笔记本电脑运行的就是它。是否也提供平铺方案（如 Omarchy 使用的 Hyprland）还是个未决问题。</p></div></details>
+        <details><summary>我的应用能运行吗？</summary>
+          <div><p>大多数可以：<a href="https://repology.org/repositories/statistics">nixpkgs 是现有最大的软件包合集之一</a>，这里列出的每个应用现在都能运行。有些不行：没有原生的 Adobe 套件和 Microsoft Office，一些游戏和厂商工具需要额外折腾。如果你的工作依赖其中某一项，老实说，Mac 或 Windows 才是答案。</p></div></details>
+        <details><summary>电池续航能和 Mac 一样久吗？</summary>
+          <div><p>不能。Apple 把芯片、硬件和系统放在一起设计，在续航和睡眠方面，目前 Linux 上没有任何系统能与之相比。在常见笔记本电脑上支持良好；在 MacBook 上，这不是合适的选择。</p></div></details>
+        <details><summary>它能在什么硬件上运行？</summary>
+          <div><p>参考机器是一台 Dell Latitude 5420。目标是常见的 x86-64 笔记本电脑；目前还没有经过测试的型号清单，在每一项都核实之前我们不会发布。<a href="https://github.com/NixOS/nixos-hardware">nixos-hardware</a> 为许多型号提供了调校好的配置。</p></div></details>
+        <details><summary>什么时候可以安装？</summary>
+          <div><p>现在就可以，在 NixOS 上：<a href="zh/install.html">0.1 版</a><span class="st st-today">现已可用</span>。对于空白电脑，有预览版安装镜像 0.3.0-preview <span class="st st-dev">预览版</span>，目前只在虚拟机中测试过，尚未在真实电脑上测试：<a href="zh/start.html">快速上手</a>。</p></div></details>
+        </div>
+      <div>
+        <details><summary>它使用哪种 AI？会把我的数据发到什么地方吗？</summary>
+          <div><p>你选的那一种。已安装的 AI 应用在你使用时与各自的公司通信，在别处也是如此。本地开放权重模型在你的硬件上运行，什么都不发送。系统本身没有账号，我们自己的代码主动发起两类请求：天气，以及每小时一次的更新检查。<a href="zh/manual.html#ledger">账目</a>列出了我们在参考笔记本电脑上发现的网络请求及其原因；清单尚不完整。</p></div></details>
+        <details><summary>如果我完全不想要 AI 呢？</summary>
+          <div><p>那就不用。不提供密钥、不用托管模型（托管模型是可选的），系统没有 AI 也完全可用：底下就是 NixOS 和 KDE Plasma，每个应用都能独立工作。</p></div></details>
+        <details><summary>让 AI 对我的电脑拥有实际权力安全吗？</summary>
+          <div><p>这正是基于 Nix 构建的意义所在。目前还不安全，我们如实说明。设计是：向导只能通过编辑文本文件来改动系统，先构建改动，加以说明，然后等你同意。Virgil 只有在拿到所有者密码后才切换，密码由系统自带的对话框询问；终端中的智能体则在 <code>sudo</code> 之后。让向导以独立的用户 ID 运行、使他的任何进程都无法应答该对话框，尚在计划中；参考笔记本电脑的账号还有另外两条通往 root 的途径，必须先堵上。系统改动在较早世代还存在时可以退回；文件、消息和付款不能，每次都需要你明确同意。</p></div></details>
+        <details><summary>它免费吗？会一直免费吗？</summary>
+          <div><p>系统将开源；许可证尚未选定。不付费也完全可用。拟议的付费层是运行需要成本的服务：推理、加密存储、算力、支持。有五条规则保证它诚实，第一条是：绝不为了卖服务而削弱系统中的任何东西。价格尚未确定。</p></div></details>
+        <details><summary>自由的系统里为什么有专有应用？</summary>
+          <div><p>因为很多人用它们：Claude、ChatGPT、Cursor 等等。每个都有标注，每个都是厂商的产品、由你选择，删一行即可移除。是否提供不含它们的完全自由配置方案，仍是未决问题。</p></div></details>
+        <details><summary>发行版采用什么许可证？</summary>
+          <div><p>尚未确定：MIT（与 nixpkgs 一致）或 GPL-3。无论哪种都会开源。</p></div></details>
+        <details><summary>为什么叫“重生”？</summary>
+          <div><p>因为笔记本电脑是躯体，配置是其余的一切。丢了躯体，换一个新的，它醒来时仍是自己：来自 flake 的配置、加密的密钥，以及存放在你决定之处的文件加密备份。从 flake 重建原则上现已可用；密钥和备份尚在计划中。</p></div></details>
+        <details><summary>网站的字体、天空和音乐从哪里来？</summary>
+          <div><p>来自它自己。三款开放字体、一个根据你的时钟和时区计算天空的脚本、来自自己服务器的天气，以及只有你按播放才响起的音乐。没有第三方请求，没有跟踪器，没有 cookie。网站言行一致。</p></div></details>
+        <details><summary>谁在构建它？</summary>
+          <div><p>一个人，由 AI 智能体在参考笔记本电脑上承担大部分工作，和向导将来做的方式完全一样。每个决定都记录下来，写明日期和决定者。</p></div></details>
+      </div>
+    </div>
+</section>
+
+<section id="site" data-index="本网站" aria-labelledby="site-title">
+  <h2 id="site-title"><span class="n">16</span>本网站</h2>
+  <p class="lead">静态文件，无构建步骤，无第三方请求。因为所有链接都是相对链接，它在任何文件夹或地址下都能运行；没有服务器时，天空沿用每个页面自带的天气。</p>
+  <dl class="kv">
+    <dt>brand.js</dt><dd>产品名称，集中在一处</dd>
+    <dt>style.css</dt><dd>每种颜色、尺寸和间距都是一个设计变量；一天的四种光线</dd>
+    <dt>js/theme.js</dt><dd>黎明、白天、黄昏或夜晚，依据你时区所示地点的真实太阳；<code>?at=</code> 可覆盖</dd>
+    <dt>js/sky.js</dt><dd>真实的天空，附带标名的星座图形和分子</dd>
+    <dt>js/bio.js</dt><dd>插图：骨、铬和硅，在你的浏览器中绘制</dd>
+    <dt>js/demos.js</dt><dd>模拟的世代和向导</dd>
+    <dt>js/music.js</dt><dd>按感受和心情分类的录音，每天顺序不同，仅在你要求时播放；署名见 <code>audio/CREDITS.txt</code></dd>
+    <dt>img/sky/</dt><dd>由壁纸自带预览工具渲染的静帧</dd>
+    <dt>scripts/check-assets.mjs</dt><dd>如果任何页面指向不存在的文件或锚点，就报错</dd>
+  </dl>
+</section>
+
+<section id="glossary" data-index="术语表" aria-labelledby="glossary-title">
+  <h2 id="glossary-title"><span class="n">17</span>术语表</h2>
+  <p class="lead">本站用到的每个词，都用平实语言解释，从<em>闭包</em>到<em>Orbis</em>：<a href="zh/glossary.html">术语表</a>。</p>
+</section>
+
+  </div>
+</div>
+
+</main>
+</body>
+</html>

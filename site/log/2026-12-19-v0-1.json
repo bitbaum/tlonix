@@ -47,6 +47,42 @@
         "<div class=\"cmd\"><button type=\"button\" class=\"cmd-copy\">Copiar</button><pre><code>nix run github:bitbaum/tlonix#install-sky</code></pre></div>",
         "<p>O que ainda não está nela: uma imagem de instalação (você instala o NixOS primeiro), o guia e uma licença. O céu precisa de uma placa de vídeo com aceleração; desenhado pelo processador, custa de 1,6 a 2,8 núcleos, e o seu custo numa placa de vídeo ainda não foi medido. Ele faz uma chamada de rede, o tempo, que uma configuração desliga. Cada afirmação tem um comando que a confere: <a href=\"pt-BR/install.html\">Instalar</a>.</p>"
       ]
+    },
+    "ru": {
+      "title": "Версия 0.1: небо для любого рабочего стола Plasma и Tlonix на NixOS",
+      "body": [
+        "<p>Первая версия, которую может установить каждый. На компьютере с NixOS 26.11 три команды превращают его в <span data-os></span>: рабочий стол KDE Plasma 6, небо в качестве обоев и цвета, светлые днём и тёмные ночью, переключаемые солнцем. На любом Linux с Plasma 6 и Nix одна команда устанавливает только небо.</p>",
+        "<div class=\"cmd\"><button type=\"button\" class=\"cmd-copy\">Копировать</button><pre><code>cd /etc/nixos\nsudo nix --extra-experimental-features 'nix-command flakes' flake init -t github:bitbaum/tlonix\nsudo nixos-rebuild switch --flake /etc/nixos#tlonix</code></pre></div>",
+        "<div class=\"cmd\"><button type=\"button\" class=\"cmd-copy\">Копировать</button><pre><code>nix run github:bitbaum/tlonix#install-sky</code></pre></div>",
+        "<p>Пока в ней нет: установочного образа (сначала вы устанавливаете NixOS), проводника и лицензии. Небу нужна видеокарта с ускорением; при отрисовке процессором оно занимает от 1,6 до 2,8 ядра, а его стоимость на видеокарте ещё не измерена. Оно делает один сетевой запрос — погоду, — который отключается одной настройкой. У каждого утверждения есть команда для проверки: <a href=\"ru/install.html\">Установка</a>.</p>"
+      ]
+    },
+    "ja": {
+      "title": "バージョン0.1：どのPlasmaデスクトップでも使える空と、NixOS上のTlonix",
+      "body": [
+        "<p>誰でもインストールできる最初のバージョンです。NixOS 26.11が動くコンピューターでは、3つのコマンドで<span data-os></span>になります。KDE Plasma 6のデスクトップ、壁紙としての空、そして昼は明るく夜は暗い、太陽に合わせて切り替わる配色です。Plasma 6とNixがあるLinuxなら、1つのコマンドで空だけをインストールできます。</p>",
+        "<div class=\"cmd\"><button type=\"button\" class=\"cmd-copy\">コピー</button><pre><code>cd /etc/nixos\nsudo nix --extra-experimental-features 'nix-command flakes' flake init -t github:bitbaum/tlonix\nsudo nixos-rebuild switch --flake /etc/nixos#tlonix</code></pre></div>",
+        "<div class=\"cmd\"><button type=\"button\" class=\"cmd-copy\">コピー</button><pre><code>nix run github:bitbaum/tlonix#install-sky</code></pre></div>",
+        "<p>まだ含まれていないもの：インストーライメージ（先にNixOSをインストールします）、案内役、ライセンス。空には、アクセラレーションの効くグラフィックスカードが必要です。プロセッサーで描くと1.6～2.8コアを使い、グラフィックスカードでの負荷はまだ測定していません。通信は天気の問い合わせの1つだけで、1つの設定でオフにできます。すべての主張には、それを確かめるコマンドがあります：<a href=\"ja/install.html\">インストール</a>。</p>"
+      ]
+    },
+    "zh": {
+      "title": "0.1 版：任何 Plasma 桌面可用的天空，以及基于 NixOS 的 Tlonix",
+      "body": [
+        "<p>第一个人人都能安装的版本。在运行 NixOS 26.11 的电脑上，三条命令就能把它变成 <span data-os></span>：KDE Plasma 6 桌面、以天空为壁纸、白天浅色夜晚深色的配色，随太阳切换。在任何装有 Plasma 6 和 Nix 的 Linux 上，一条命令即可单独安装天空。</p>",
+        "<div class=\"cmd\"><button type=\"button\" class=\"cmd-copy\">复制</button><pre><code>cd /etc/nixos\nsudo nix --extra-experimental-features 'nix-command flakes' flake init -t github:bitbaum/tlonix\nsudo nixos-rebuild switch --flake /etc/nixos#tlonix</code></pre></div>",
+        "<div class=\"cmd\"><button type=\"button\" class=\"cmd-copy\">复制</button><pre><code>nix run github:bitbaum/tlonix#install-sky</code></pre></div>",
+        "<p>尚未包含：安装镜像（需先安装 NixOS）、向导和许可证。天空需要带加速的显卡；由处理器绘制时占用 1.6 到 2.8 个核心，在显卡上的开销尚未测量。它只发出一个网络请求，即天气，一项设置即可关闭。每项说法都有一条可核查的命令：<a href=\"zh/install.html\">安装</a>。</p>"
+      ]
+    },
+    "ko": {
+      "title": "Version 0.1: 모든 Plasma 데스크톱을 위한 하늘, 그리고 NixOS 위의 Tlonix",
+      "body": [
+        "<p>누구나 설치할 수 있는 첫 버전입니다. NixOS 26.11을 실행하는 컴퓨터에서 명령 세 개면 <span data-os></span>가 됩니다. KDE Plasma 6 데스크톱, 배경 화면이 된 하늘, 그리고 해에 따라 바뀌는, 낮에는 밝고 밤에는 어두운 색입니다. Plasma 6과 Nix가 있는 어떤 Linux에서든 명령 하나로 하늘만 설치할 수 있습니다.</p>",
+        "<div class=\"cmd\"><button type=\"button\" class=\"cmd-copy\">복사</button><pre><code>cd /etc/nixos\nsudo nix --extra-experimental-features 'nix-command flakes' flake init -t github:bitbaum/tlonix\nsudo nixos-rebuild switch --flake /etc/nixos#tlonix</code></pre></div>",
+        "<div class=\"cmd\"><button type=\"button\" class=\"cmd-copy\">복사</button><pre><code>nix run github:bitbaum/tlonix#install-sky</code></pre></div>",
+        "<p>아직 들어 있지 않은 것: 설치 이미지(NixOS를 먼저 설치해야 합니다), 안내자, 라이선스. 하늘에는 가속을 지원하는 그래픽 카드가 필요합니다. 프로세서로 그리면 1.6~2.8코어가 들며, 그래픽 카드에서의 비용은 아직 측정하지 않았습니다. 네트워크 호출은 날씨 하나뿐이며 설정 하나로 끌 수 있습니다. 모든 주장에는 확인하는 명령이 있습니다: <a href=\"ko/install.html\">설치</a>.</p>"
+      ]
     }
   }
 }

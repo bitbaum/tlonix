@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="zh" dir="ltr" data-locale="zh" class="no-js">
+<head>
+<base href="../">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>系统重生与加密备份 · Tlonix</title>
+<meta name="description" content="声明式操作系统、客户端加密备份和硬件保管的密钥，如何让你无需信任任何云就能在新硬件上重建一模一样的电脑。">
+<meta name="theme-color" content="#040405">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="img/brand/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="img/brand/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="系统重生与加密备份 · Tlonix">
+<meta property="og:description" content="声明式操作系统、客户端加密备份和硬件保管的密钥，如何让你无需信任任何云就能在新硬件上重建一模一样的电脑。">
+<meta property="og:url" content="https://tlonix.com/zh/tech-reincarnation.html">
+<link rel="canonical" href="https://tlonix.com/zh/tech-reincarnation.html">
+<!-- i18n: the same page in each language -->
+<link rel="alternate" hreflang="en" href="https://tlonix.com/tech-reincarnation.html">
+<link rel="alternate" hreflang="de" href="https://tlonix.com/de/tech-reincarnation.html">
+<link rel="alternate" hreflang="fr" href="https://tlonix.com/fr/tech-reincarnation.html">
+<link rel="alternate" hreflang="es" href="https://tlonix.com/es/tech-reincarnation.html">
+<link rel="alternate" hreflang="pt-BR" href="https://tlonix.com/pt-BR/tech-reincarnation.html">
+<link rel="alternate" hreflang="ru" href="https://tlonix.com/ru/tech-reincarnation.html">
+<link rel="alternate" hreflang="ja" href="https://tlonix.com/ja/tech-reincarnation.html">
+<link rel="alternate" hreflang="zh" href="https://tlonix.com/zh/tech-reincarnation.html">
+<link rel="alternate" hreflang="ko" href="https://tlonix.com/ko/tech-reincarnation.html">
+<link rel="alternate" hreflang="x-default" href="https://tlonix.com/tech-reincarnation.html">
+<meta property="og:image" content="https://tlonix.com/img/brand/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="计算生成的夜空之上的 Tlonix 字标">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="css/sky.css">
+<script src="brand.js"></script>
+<script src="js/tz-places.js"></script>
+<script src="js/astro.js"></script>
+<script src="js/theme.js"></script>
+<script>document.documentElement.classList.replace("no-js", "js")</script>
+<script src="js/vendor/langkit-format.js" defer></script>
+<script src="zh/messages.js" defer></script>
+<script src="js/common.js" defer></script>
+<script src="account/loader.js" defer></script>
+<script src="js/music.js" defer></script>
+<script src="js/sky-spec.js" defer></script>
+<script src="js/molecules-data.js" defer></script>
+<script src="js/molecules.js" defer></script>
+<script src="js/place.js" defer></script>
+<script src="js/sky-data.js" defer></script>
+<script src="js/sky.js" defer></script>
+<script src="js/bio.js" defer></script>
+</head>
+<body>
+<noscript><nav class="wrap noscript-nav" aria-label="页面"><a href="zh/index.html">概览</a> · <a href="zh/sky.html">天空</a> · <a href="zh/worlds.html">世界</a> · <a href="zh/music.html">音乐</a> · <a href="zh/spiral.html">螺旋</a> · <a href="zh/start.html">快速上手</a> · <a href="zh/install.html">安装</a> · <a href="zh/apps.html">应用与迁移</a> · <a href="zh/guide.html">向导 Virgil</a> · <a href="zh/manual.html">手册</a> · <a href="zh/hardware.html">硬件</a> · <a href="zh/mission.html">使命与路线图</a> · <a href="zh/technology.html">工作原理</a> · <a href="zh/sovereignty.html">自由的技术</a> · <a href="zh/thesis.html">未来走向</a> · <a href="zh/orbis.html">Orbis</a> · <a href="zh/library.html">文库</a> · <a href="zh/frontier.html">前沿</a> · <a href="zh/whitepaper.html">白皮书</a> · <a href="zh/contribute.html">参与贡献</a> · <a href="zh/log.html">日志</a></nav></noscript>
+
+<main id="main">
+
+<section class="band-top" aria-labelledby="page-title">
+  <div class="sky" data-sky="band" data-mood="clear" aria-hidden="true"></div>
+  <div class="art" aria-hidden="true"><canvas class="bio" data-piece="forks" data-seed="21"></canvas></div>
+  <div class="wrap">
+    <p class="eyebrow"><a href="zh/sovereignty.html">自由的技术</a><span class="sep" aria-hidden="true"></span><span>数据与韧性</span></p>
+    <h1 id="page-title">系统重生。<em>丢了硬件，保住整个世界。</em></h1>
+    <p class="lede">大多数电脑很脆弱：一杯打翻的饮料或一个被偷的包，就能抹掉多年的精心配置，并把你的文件交给拿到磁盘或云密码的人。可复现系统加上客户端加密，把你的电脑分成完全由你拥有的三个清晰层次。</p>
+    <div class="cta">
+      <a class="btn primary" href="zh/tech-reincarnation.html#what">阅读入门</a>
+      <button type="button" class="btn" data-ask="笔记本电脑丢失或损坏时，Tlonix 如何保护我的文件和秘密？">问 Virgil</button>
+      <a class="btn quiet" href="zh/sovereignty.html">所有技术</a>
+    </div>
+  </div>
+</section>
+
+<section id="what" aria-labelledby="what-title" data-index="它是什么">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">01</span><span class="t">它是什么</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="what-title">三个层次，而非一块脆弱的磁盘。</h2>
+    <p class="intro reveal">传统备份要么复制整个凌乱的磁盘镜像——把损坏的缓存和旧错误一起带过去——要么按厂商的条款把你的文件锁在其云账号里。清晰的架构把你的电脑<em>是什么</em>、你<em>创造了什么</em>以及谁能<em>解锁</em>它分开。</p>
+    <p class="intro reveal"><strong>第 1 层（系统配方）：</strong>一个纯文本文件的小文件夹（<code>flake.nix</code> 和 <code>flake.lock</code>）列出每个程序、驱动、字体、服务和桌面设置。其中没有个人文档，也没有密码，因此可以放心地存在任何 Git 仓库或备用 U 盘里。</p>
+    <p class="intro reveal"><strong>第 2 层（个人文件）：</strong>主文件夹中的一切都位于 LUKS2 加密的本地硬盘上，并用 <a href="https://restic.net/">restic</a> 或 <a href="https://www.borgbackup.org/">BorgBackup</a> 等开放工具，以客户端端到端加密快照的形式备份到机器之外。加密数据块存在哪里由你挑选：外置硬盘、家用 NAS、VPS、任意 S3 存储桶或 <a href="https://ipfs.tech/">IPFS</a>。</p>
+    <p class="intro reveal"><strong>第 3 层（秘密）：</strong>SSH 密钥、API 密钥、Wi-Fi 密码和恢复凭据在本地用 <a href="https://age-encryption.org/">age</a> 和 <a href="https://github.com/Mic92/sops-nix">sops-nix</a> 加密，只能由你的硬件密钥（YubiKey / FIDO2）、通行密钥或离线恢复短语解锁。</p>
+  </div>
+</section>
+
+<section id="why" aria-labelledby="why-title" data-index="为什么重要">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">02</span><span class="t">为什么重要</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="why-title">当切换成本降为零，自由就开始了。</h2>
+    <p class="intro reveal">当重建环境需要花一个周末手动点来点去，你就会一直困在已经绑住你的平台、硬件厂商或云订阅上。当整台工作站能在几分钟内按锁定版本的文本配方确定性地重建，硬件就变得可以替换，锁定随之消失。</p>
+    <p class="intro reveal">同样重要的是，客户端加密让存储服务商变成可互换的普通商品。由于服务器看到的永远只是密文，没有服务商能阅读、审查你的私人生活，或悄悄拿它去训练——从一个托管方搬到另一个，只改一行配置。</p>
+  </div>
+</section>
+
+<section id="relation" aria-labelledby="relation-title" data-index="在我们的生态中">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">03</span><span class="t">它与 Tlonix 及我们项目的联系</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="relation-title">Tlonix 和我们的项目在其中的位置。</h2>
+    <div class="sov-grid reveal">
+      <article class="sov-card"><span class="sov-k">Tlonix OS <span class="st st-today">现已可用</span></span><p>第 1 层开箱即用：预览版 U 盘安装程序默认启用 LUKS2 全盘加密，你的系统位于 <code>/etc/nixos/flake.nix</code> 中，可从启动菜单即时回滚到任何较早的世代。</p></article>
+      <article class="sov-card"><span class="sov-k">Virgil 与“我的机器” <span class="st st-dev">进行中</span></span><p>在 Virgil 中引导设置第 2 层加密备份目标（硬盘、NAS、VPS、S3、IPFS）和第 3 层秘密恢复——并可在 Tlonix 的<a href="zh/install.html">设置路径</a>上选择同步个人配置。</p></article>
+      <article class="sov-card"><span class="sov-k">Loki <span class="st st-today">已上线</span></span><p><a href="https://loki.orangecat.ch">Loki</a> 以同样可复现、版本受控的纪律，在隔离环境中干净地构建和验证软件项目。</p></article>
+    </div>
+  </div>
+</section>
+
+<section id="deeper" aria-labelledby="deeper-title" data-index="深入了解">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">04</span><span class="t">一手资料与下一步</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="deeper-title">阅读原始资料。<span class="soft">探索技术栈的其余部分。</span></h2>
+    <ul class="inst-limits reveal">
+      <li><a href="https://restic.net/">restic — 快速、加密的开放备份</a></li>
+      <li><a href="https://www.borgbackup.org/">BorgBackup — 去重加密归档</a></li>
+      <li><a href="https://age-encryption.org/">age — 简单现代的文件加密</a></li>
+      <li><a href="https://github.com/Mic92/sops-nix">sops-nix — 适用于 NixOS 的声明式加密秘密</a></li>
+      <li><a href="zh/technology.html">Tlonix 的世代与回滚如何运作</a></li>
+    </ul>
+    <div class="tech-pager reveal"><a class="btn quiet" href="zh/tech-energy.html">← 能源丰裕</a> <a class="btn" href="zh/sovereignty.html">全部 10 项技术</a> <a class="btn primary" href="zh/tech-intelligence.html">递归自我改进与开放智能 →</a></div>
+  </div>
+</section>
+
+</main>
+</body>
+</html>

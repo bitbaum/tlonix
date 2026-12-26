@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="ja" dir="ltr" data-locale="ja" class="no-js">
+<head>
+<base href="../">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>自由の技術 · Tlonix</title>
+<meta name="description" content="Tlonixがマシンとデータをどう保存するか、そして個人に力を与える技術の手引き：プライベートメッセンジャー、オニオンルーティング、メッシュネットワーク、暗号技術、健全な通貨、主権的なAI、ロボティクス、エネルギー。">
+<meta name="theme-color" content="#040405">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="img/brand/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="img/brand/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="自由の技術 · Tlonix">
+<meta property="og:description" content="Tlonixでデータがどこにあるか、そしてプライベートネットワーク、暗号技術、オープンAI、ロボティクス、ものづくり、エネルギーについての10の専用ガイド。">
+<meta property="og:url" content="https://tlonix.com/ja/sovereignty.html">
+<link rel="canonical" href="https://tlonix.com/ja/sovereignty.html">
+<!-- i18n: the same page in each language -->
+<link rel="alternate" hreflang="en" href="https://tlonix.com/sovereignty.html">
+<link rel="alternate" hreflang="de" href="https://tlonix.com/de/sovereignty.html">
+<link rel="alternate" hreflang="fr" href="https://tlonix.com/fr/sovereignty.html">
+<link rel="alternate" hreflang="es" href="https://tlonix.com/es/sovereignty.html">
+<link rel="alternate" hreflang="pt-BR" href="https://tlonix.com/pt-BR/sovereignty.html">
+<link rel="alternate" hreflang="ru" href="https://tlonix.com/ru/sovereignty.html">
+<link rel="alternate" hreflang="ja" href="https://tlonix.com/ja/sovereignty.html">
+<link rel="alternate" hreflang="zh" href="https://tlonix.com/zh/sovereignty.html">
+<link rel="alternate" hreflang="ko" href="https://tlonix.com/ko/sovereignty.html">
+<link rel="alternate" hreflang="x-default" href="https://tlonix.com/sovereignty.html">
+<meta property="og:image" content="https://tlonix.com/img/brand/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="計算で描いた夜空に重ねたTlonixのワードマーク">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="css/sky.css">
+<script src="brand.js"></script>
+<script src="js/tz-places.js"></script>
+<script src="js/astro.js"></script>
+<script src="js/theme.js"></script>
+<script>document.documentElement.classList.replace("no-js", "js")</script>
+<script src="js/vendor/langkit-format.js" defer></script>
+<script src="ja/messages.js" defer></script>
+<script src="js/common.js" defer></script>
+<script src="account/loader.js" defer></script>
+<script src="js/music.js" defer></script>
+<script src="js/sky-spec.js" defer></script>
+<script src="js/molecules-data.js" defer></script>
+<script src="js/molecules.js" defer></script>
+<script src="js/place.js" defer></script>
+<script src="js/sky-data.js" defer></script>
+<script src="js/sky.js" defer></script>
+<script src="js/bio.js" defer></script>
+</head>
+<body>
+<noscript><nav class="wrap noscript-nav" aria-label="ページ"><a href="ja/index.html">概要</a> · <a href="ja/sky.html">空</a> · <a href="ja/worlds.html">ワールド</a> · <a href="ja/music.html">音楽</a> · <a href="ja/spiral.html">スパイラル</a> · <a href="ja/start.html">はじめに</a> · <a href="ja/install.html">インストール</a> · <a href="ja/apps.html">アプリと乗り換え</a> · <a href="ja/guide.html">案内役のVirgil</a> · <a href="ja/manual.html">マニュアル</a> · <a href="ja/hardware.html">ハードウェア</a> · <a href="ja/mission.html">ミッションとロードマップ</a> · <a href="ja/technology.html">仕組み</a> · <a href="ja/thesis.html">これから向かう先</a> · <a href="ja/orbis.html">Orbis</a> · <a href="ja/library.html">ライブラリ</a> · <a href="ja/frontier.html">フロンティア</a> · <a href="ja/whitepaper.html">ホワイトペーパー</a> · <a href="ja/contribute.html">貢献する</a> · <a href="ja/log.html">ログ</a></nav></noscript>
+
+<main id="main">
+
+<section class="band-top" aria-labelledby="page-title">
+  <div class="sky" data-sky="band" data-mood="clear" aria-hidden="true"></div>
+  <div class="art" aria-hidden="true"><canvas class="bio" data-piece="orbis" data-seed="17"></canvas></div>
+  <div class="wrap">
+    <p class="eyebrow"><span>なぜ</span><span class="sep" aria-hidden="true"></span><span>開かれた道具と作り手</span></p>
+    <h1 id="page-title">自由の技術。<em>強制を高くつくものにする道具。</em></h1>
+    <p class="lede">OSは孤立して存在するものではありません。<span data-os></span>は、自分のマシンを所有し、許可なしに作り、制度の善意ではなく数学と開かれた工学を頼りたい人のためのものです。以下の各技術には専用のガイドがあり、それが何か、持続する豊かさになぜ重要か、Tlonixと私たちのプロジェクトがどう関わるかを説明します。</p>
+    <div class="cta"><a class="btn primary" href="ja/sovereignty.html#reincarnation">データはどこにあるか</a> <a class="btn" href="ja/sovereignty.html#networks">プライベートネットワーク</a> <a class="btn quiet" href="ja/sovereignty.html#robotics">AI、ロボティクス、エネルギー</a></div>
+  </div>
+</section>
+
+<section id="reincarnation" aria-labelledby="reincarnation-title" data-index="あなたのデータ">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">01</span><span class="t">すべてはどこに保管されるか</span><span class="rule"></span><span class="st st-today">アーキテクチャ</span></div>
+    <h2 class="title reveal" id="reincarnation-title">明日ノートPCをなくしたら、<span class="soft">何が戻り、誰がそれを持っているのか？</span></h2>
+    <p class="intro reveal">Nixについてのよくある誤解は、一つのテキストファイルが人生のすべてをバックアップするというものです。そうではありませんし、そうすべきでもありません。何ギガバイトもの私的なファイルやパスワードをシステムのレシピに混ぜれば、共有も監査もできなくなります。代わりに<span data-os></span>は、コンピュータを三つのきれいな層に分けます。各層の置き場所はあなたが選び、すべての鍵はあなたが持ちます。</p>
+    <div class="sov-grid reveal">
+      <article class="sov-card">
+        <span class="sov-k">第1層 · flake</span>
+        <h3>コンピュータそのもの</h3>
+        <p>インストールしたすべてのプログラム、デスクトップ設定、ドライバー、サービス、Virgilの好みは、プレーンテキストファイル（<code>flake.nix</code>と<code>flake.lock</code>）の小さなフォルダに書かれています。個人ファイルもシークレットも含みません。</p>
+        <p class="sov-where"><strong>保管場所：</strong>好きな場所です。公開または非公開のGitリポジトリ（GitHub、Codeberg、自分のForgejo/Gitea）、USBメモリ、別のコンピュータ。新しいマシンでは、一つのコマンドでまったく同じOSを作り直せます。</p>
+      </article>
+      <article class="sov-card">
+        <span class="sov-k">第2層 · 個人データ</span>
+        <h3>文書、写真、プロジェクト</h3>
+        <p><code>/home</code>内のファイルがNixストアに入ることはありません。ノートPC上ではLUKS2で暗号化したディスクにあります。ノートPCの外へは、クライアント側でエンドツーエンド暗号化したスナップショットとして送ります（たとえば<a href="https://restic.net/">restic</a>や<a href="https://www.borgbackup.org/">Borg</a>で）。</p>
+        <p class="sov-where"><strong>保管場所：</strong>保存先はあなたが選びます。外付けドライブ、自宅のNAS、借りているVPS、任意のS3互換バケット、暗号化した<a href="https://ipfs.tech/">IPFS</a>のピン、任意のゼロ知識ストレージなど。保存先には暗号文しか見えません。</p>
+      </article>
+      <article class="sov-card">
+        <span class="sov-k">第3層 · シークレット</span>
+        <h3>鍵、パスワード、トークン</h3>
+        <p>APIキー、SSH鍵、Wi-Fiの認証情報、バックアップのパスフレーズは、ディスクやGitに触れる前に、<a href="https://age-encryption.org/">age</a>と<a href="https://github.com/Mic92/sops-nix">sops-nix</a>で暗号化します。</p>
+        <p class="sov-where"><strong>開けられる人：</strong>あなたのハードウェアキー（YubiKey / FIDO2）、パスキー、またはオフラインの復旧フレーズだけです。<span data-os></span>もどのストレージ提供者も読めません。</p>
+      </article>
+    </div>
+    <p class="inst-note reveal">現在、第1層（宣言的なflakeとLUKS2のプレビューISO）はすぐに使えます。第2層の暗号化バックアップ先の設定ガイドと、Virgil内での第3層のシークレット復旧は、<a href="ja/mission.html#roadmap">ロードマップ</a>の次の項目です。<a class="sov-more" href="ja/tech-reincarnation.html">詳しいガイドを読む：システムの再生と暗号化バックアップ →</a></p>
+  </div>
+</section>
+
+<section id="networks" aria-labelledby="networks-title" data-index="プライベートネットワーク">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">02</span><span class="t">プライベートな通信と、しなやかなネットワーク</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="networks-title">しなやかな基盤の仕組み。<span class="soft">メッセージとメタデータの両方を守る。</span></h2>
+    <p class="intro reveal">暗号化は<em>何を</em>言っているかを隠し、ネットワーク設計は<em>誰と</em>話しているかを隠し、仲介者が遮断しようとしても回線を開いたままにします。以下の道具の多くは独立した開かれたプロトコルで、Linuxできれいに動き、すべての作り手が理解しておく価値があります。</p>
+    <div class="sov-grid reveal">
+      <article class="sov-card">
+        <span class="sov-k">メタデータを残さないメッセージング</span>
+        <h3>SimpleX、Signal、MLS</h3>
+        <p><a href="https://simplex.chat/">SimpleX</a>はユーザー識別子そのものをなくします。各会話は、自分でもホストできるリレー上の一時的な単方向メッセージキューを使うので、どのサーバーもソーシャルグラフを作れません。<a href="https://signal.org/">Signal</a>とIETFの<a href="https://datatracker.ietf.org/wg/mls/about/">MLS</a>標準は、前方秘匿性のあるエンドツーエンド暗号化を日常のメッセージにもたらします。</p>
+        <p class="sov-where"><strong>Tlonixでは：</strong>どのクライアントもflakeの一行で宣言的にインストールできます。アプリストアの門番はいません。</p>
+        <p class="sov-foot"><a class="sov-more" href="ja/tech-messaging.html">プライベートメッセージングのガイドを読む →</a></p>
+      </article>
+      <article class="sov-card">
+        <span class="sov-k">オニオンルーティング、トンネル、メッシュ</span>
+        <h3>Tor、WireGuard、Meshtastic、Starlink</h3>
+        <p><a href="https://www.torproject.org/">Tor</a>、<a href="https://geti2p.net/">I2P</a>、<a href="https://nym.com/">Nym</a>はIPアドレスと訪問先を切り離し、<a href="https://www.wireguard.com/">WireGuard</a>は自分のマシン同士を直接つなぎ、<a href="https://meshtastic.org/">Meshtastic</a>、<a href="https://reticulum.network/">Reticulum</a>、<a href="https://yggdrasil-network.github.io/">Yggdrasil</a>は暗号化した無線メッシュやオーバーレイメッシュを経路制御します。そして低軌道衛星と<a href="https://nostr.com/">Nostr</a>が、回線と発信の独立を保ちます。</p>
+        <p class="sov-where"><strong>Tlonixでは：</strong>宣言的なネットワークモジュールに加え、オフライン優先のインストールと、ローカルでの空の計算。</p>
+        <p class="sov-foot"><a class="sov-more" href="ja/tech-networks.html">しなやかなネットワークのガイドを読む →</a></p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section id="crypto" aria-labelledby="crypto-title" data-index="暗号技術と通貨">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">03</span><span class="t">暗号技術、ストレージ、健全な通貨</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="crypto-title">信じるのではなく、検証する。<span class="soft">敵対的な圧力の下でも機能する数学。</span></h2>
+    <div class="sov-grid reveal">
+      <article class="sov-card">
+        <span class="sov-k">コンテンツアドレス型ストレージとコモンズ</span>
+        <h3>IPFS、BitTorrent、Nixストア</h3>
+        <p><a href="https://ipfs.tech/">IPFS</a>、BitTorrent、Nix自体のストアは、データを暗号学的ハッシュで名付けます。<em>どこに</em>あるかではなく、<em>何か</em>で名付けるのです。どのピアもパッケージ、本、録音をミラーでき、あなたのマシンがすべてのバイトを手元で検証します。</p>
+        <p class="sov-where"><strong>In our universe:</strong> powers Tlonix's Nix store and <a href="https://www.orangecat.ch/projects/67e994f3-8c3e-44c1-9d2a-55a0e1bcb4ad">Libhaven</a> (neighbourhood bookshelf sharing, in development).</p>
+        <p class="sov-foot"><a class="sov-more" href="ja/tech-storage.html">コンテンツアドレス型ストレージのガイドを読む →</a></p>
+      </article>
+      <article class="sov-card">
+        <span class="sov-k">健全な通貨と金融のプライバシー</span>
+        <h3>Bitcoin、Lightning、ゼロ知識証明</h3>
+        <p><a href="https://bitcoin.org/bitcoin.pdf">Bitcoin</a>と<a href="https://lightning.network/">Lightning Network</a>は、清算機関なしに、世界規模で監査可能な持参人方式の決済を可能にします。ゼロ知識証明と暗号学的な現金の仕組みは、履歴を明かさずにプライバシーを守ります。</p>
+        <p class="sov-where"><strong>私たちの世界では：</strong><a href="https://orangecat.ch">OrangeCat</a>は、開かれた資金調達と直接取引のための、私たちのBitcoinネイティブのプラットフォームです。</p>
+        <p class="sov-foot"><a class="sov-more" href="ja/tech-money.html">健全な通貨のガイドを読む →</a></p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section id="robotics" aria-labelledby="robotics-title" data-index="AI、ロボティクス、エネルギー">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">04</span><span class="t">開かれた知能、Linux、ロボティクス、ものづくり、エネルギー</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="robotics-title">デジタルの自由が、物理的な能力と出会う。<span class="soft">開かれたLinuxから自律するマシンへ。</span></h2>
+    <p class="intro reveal">ソフトウェアの自由は方程式の半分にすぎません。自己改善するAI、ロボティクス、地域での製造、高密度のエネルギーが成熟するにつれ、小さなチームや個人が、以前は国家や大企業だけのものだった能力を手にします。</p>
+    <div class="sov-grid reveal">
+      <article class="sov-card">
+        <span class="sov-k">再帰的な自己改善とオープンなAI</span>
+        <h3>モデルを問わない知能とエージェント</h3>
+        <p>ソフトウェアを調べ、試し、改善するソフトウェアは、ほかのあらゆる分野を加速します。ローカルのオープンウェイトモデル（<a href="https://github.com/ggml-org/llama.cpp">llama.cpp</a>、<a href="https://ollama.com/">Ollama</a>）と、複数の提供元へのオープンなルーティングは、認知の能力をすべての作り手の手に保ちます。</p>
+        <p class="sov-where"><strong>私たちの世界では：</strong><a href="ja/guide.html">Virgil</a>はどのモデルでもTlonixを元に戻せるかたちで編集し、<a href="https://loki.orangecat.ch">Loki</a>はソフトウェアプロジェクト全体を自律的に作り、検証します。</p>
+        <p class="sov-foot"><a class="sov-more" href="ja/tech-intelligence.html">開かれた知能のガイドを読む →</a></p>
+      </article>
+      <article class="sov-card">
+        <span class="sov-k">Linuxコモンズ</span>
+        <h3>独立したディストリビューション</h3>
+        <p>Linuxは、どの一社も所有しない共通の土台です。<a href="https://nixos.org/">NixOS</a>の再現可能なビルドから、Debian、Arch、Alpine、<a href="https://www.qubes-os.org/">Qubes OS</a>まで。無駄のない開かれたシステムは、世界中で古いノートPCを役立て続けます。</p>
+        <p class="sov-where"><strong>Tlonixでは：</strong>NixOSとKDE Plasmaを土台にした、MITライセンスのシステムで、最新のワークステーションにも古いノートPCにも向くFullモードとLightモードがあります。</p>
+        <p class="sov-foot"><a class="sov-more" href="ja/tech-linux.html">開かれたLinuxコモンズのガイドを読む →</a></p>
+      </article>
+      <article class="sov-card">
+        <span class="sov-k">ロボティクスと自律ドローン</span>
+        <h3>現実世界の宣言的なマシン</h3>
+        <p>物理的なロボットと自律ドローン（<a href="https://docs.ros.org/">ROS 2</a>、<a href="https://px4.io/">PX4</a>、<a href="https://ardupilot.org/">ArduPilot</a>）には、ハードウェアが現実世界に出るとき、ビット単位で再現できる制御スタックと即時のロールバックが必要です。</p>
+        <p class="sov-where"><strong>TlonixとLokiでは：</strong>NixOSのクロスコンパイルが、<a href="https://loki.orangecat.ch">Loki</a>の初期のロボティクスのワークフローと出会います。汎用ロボットがあらゆる工房に届く前に作っています。</p>
+        <p class="sov-foot"><a class="sov-more" href="ja/tech-robotics.html">自律ロボティクスのガイドを読む →</a></p>
+      </article>
+      <article class="sov-card">
+        <span class="sov-k">地域でのものづくりと食料</span>
+        <h3>3Dプリント、CNC、垂直農法</h3>
+        <p>卓上3Dプリンター、オープンなCNC、<a href="https://www.kicad.org/">KiCad</a>による電子回路、環境制御型農業が、開かれたデジタルファイルを、地域で予備部品、ハードウェア、新鮮な食料に変えます。</p>
+        <p class="sov-where"><strong>私たちの世界では：</strong>開かれた工学ツールはTlonix上でネイティブに動き、<a href="https://substrata.orangecat.ch">Substrata</a>はその背後にある原材料を地図にしています。</p>
+        <p class="sov-foot"><a class="sov-more" href="ja/tech-fabrication.html">地域でのものづくりのガイドを読む →</a></p>
+      </article>
+      <article class="sov-card">
+        <span class="sov-k">エネルギーの豊かさ</span>
+        <h3>太陽光、SMR、核融合</h3>
+        <p>あらゆる自立した仕組み（計算、ものづくり、水、食料）は、最終的に豊富なエネルギーの上で動きます。送電網に頼らない太陽光と蓄電は今日の個人に力を与え、SMRと核融合は持続する文明規模の豊かさを開きます。</p>
+        <p class="sov-where"><strong>私たちの世界では：</strong><a href="https://substrata.orangecat.ch">Substrata</a>は、エネルギーシステムと重要原材料の隘路についてのオープンソースの研究を公開しています。</p>
+        <p class="sov-foot"><a class="sov-more" href="ja/tech-energy.html">豊かなエネルギーのガイドを読む →</a></p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section id="universe" aria-labelledby="universe-title" data-index="私たちのプロジェクト">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">05</span><span class="t">同じグループが作るもの</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="universe-title">一つのエコシステム、<span class="soft">どの道具も正直に表示。</span></h2>
+    <p class="intro reveal">私たちは同じ原則をめぐって、いくつかの独立したプロジェクトを作っています。作り手と好奇心のある人のための、主権的で開かれた道具です。今日公開されているものと、まだ作っている途中のものも含め、ここに率直に載せます。</p>
+    <div class="mission-lines reveal">
+      <article><span class="k">OrangeCat <span class="st st-today">公開中</span></span><p class="small"><a href="https://orangecat.ch">orangecat.ch</a> — Bitcoinネイティブのプロジェクト資金調達、プロフィール、許可の要らない商取引。</p></article>
+      <article><span class="k">Loki <span class="st st-today">公開中</span></span><p class="small"><a href="https://loki.orangecat.ch">loki.orangecat.ch</a> — 自律型マルチエージェントによるソフトウェアとシステムの構築ツール。ロボティクスへの初期対応があります。</p></article>
+      <article><span class="k">Substrata <span class="st st-today">公開中</span></span><p class="small"><a href="https://substrata.orangecat.ch">substrata.orangecat.ch</a> — 重要原材料、サプライチェーン、エネルギーの隘路についてのオープンソースの研究。</p></article>
+      <article><span class="k">Libhaven <span class="st st-dev">開発中</span></span><p class="small"><a href="https://www.orangecat.ch/projects/67e994f3-8c3e-44c1-9d2a-55a0e1bcb4ad">OrangeCatのプロジェクトページ</a> — 世界規模のご近所図書館：本棚を撮影し、地図で公共の本箱を見つけ、本、レコード、実物の美術品を地域で分かち合います。</p></article>
+      <article><span class="k">音楽 <span class="st st-today">現在動作</span></span><p class="small"><a href="ja/music.html">Klangy</a>は気分で音楽を見つけ、合うところで2枚のレコードを重ね、新しい曲を書きます。すべての録音は自由に共有でき、エンジンの<code>@bitbaum/soundkit</code>はオープンソースです。</p></article>
+    </div>
+    <div class="cta reveal" data-gap="5"><a class="btn primary" href="ja/install.html">Tlonixをインストール</a> <a class="btn" href="ja/library.html">ライブラリを見る</a> <a class="btn quiet" href="ja/whitepaper.html">ホワイトペーパーを読む</a></div>
+  </div>
+</section>
+
+</main>
+</body>
+</html>

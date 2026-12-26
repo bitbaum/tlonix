@@ -32,6 +32,30 @@
       "body": [
         "<p>O que o <span data-os></span> é, o que funciona hoje e o que está só planejado, cada um com a sua palavra de situação, e nada afirmado sem um jeito de conferir. HTML, CSS e JavaScript puros, sem rastreadores e sem cookies; as fontes, as imagens e a música são servidas daqui. O código é público: <a href=\"https://github.com/bitbaum/tlonix\">bitbaum/tlonix</a>.</p>"
       ]
+    },
+    "ru": {
+      "title": "Сайт заработал",
+      "body": [
+        "<p>Что такое <span data-os></span>, что работает сегодня и что только запланировано — у каждого пункта своё слово состояния, и ничего не заявлено без способа это проверить. Обычные HTML, CSS и JavaScript, без трекеров и cookie; шрифты, картинки и музыка отдаются отсюда. Код открыт: <a href=\"https://github.com/bitbaum/tlonix\">bitbaum/tlonix</a>.</p>"
+      ]
+    },
+    "ja": {
+      "title": "サイトを公開しました",
+      "body": [
+        "<p><span data-os></span>とは何か、今日何が動き、何が計画にすぎないかを、それぞれに状況の言葉を添えて示します。確かめる方法のない主張はしません。素のHTML、CSS、JavaScriptで、トラッカーもCookieもありません。フォント、画像、音楽はここから配信します。コードは公開しています：<a href=\"https://github.com/bitbaum/tlonix\">bitbaum/tlonix</a>。</p>"
+      ]
+    },
+    "zh": {
+      "title": "网站上线了",
+      "body": [
+        "<p><span data-os></span> 是什么，哪些现已可用、哪些只是计划，每项都标明状态，任何说法都附有核查办法。纯 HTML、CSS 和 JavaScript，无跟踪器、无 cookie；字体、图片和音乐都由本站提供。代码公开：<a href=\"https://github.com/bitbaum/tlonix\">bitbaum/tlonix</a>。</p>"
+      ]
+    },
+    "ko": {
+      "title": "사이트를 공개했습니다",
+      "body": [
+        "<p><span data-os></span>가 무엇인지, 오늘 무엇이 작동하고 무엇이 계획에 그치는지를 각각 상태 표시와 함께 밝히며, 확인할 방법이 없는 것은 주장하지 않습니다. 순수 HTML, CSS, JavaScript로 만들었고 추적기도 쿠키도 없습니다. 글꼴, 그림, 음악은 이곳에서 제공합니다. 코드는 공개되어 있습니다: <a href=\"https://github.com/bitbaum/tlonix\">bitbaum/tlonix</a>.</p>"
+      ]
     }
   }
 }

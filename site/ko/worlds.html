@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="ko" dir="ltr" data-locale="ko" class="no-js">
+<head>
+<base href="../">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>월드 · Tlonix</title>
+<meta name="description" content="Worlds: landscapes beneath the real sky, lit by it. Choose one of twelve, drawn in your browser, and drag the hour through dusk and night. On the Tlonix desktop: one a day, and teleporting through the emblem.">
+<meta name="theme-color" content="#040405">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="img/brand/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="img/brand/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="월드 · Tlonix">
+<meta property="og:description" content="Worlds: landscapes beneath the real sky, lit by it. Choose one of twelve, drawn in your browser, and drag the hour through dusk and night.">
+<meta property="og:url" content="https://tlonix.com/ko/worlds.html">
+<link rel="canonical" href="https://tlonix.com/ko/worlds.html">
+<!-- i18n: the same page in each language -->
+<link rel="alternate" hreflang="en" href="https://tlonix.com/worlds.html">
+<link rel="alternate" hreflang="de" href="https://tlonix.com/de/worlds.html">
+<link rel="alternate" hreflang="fr" href="https://tlonix.com/fr/worlds.html">
+<link rel="alternate" hreflang="es" href="https://tlonix.com/es/worlds.html">
+<link rel="alternate" hreflang="pt-BR" href="https://tlonix.com/pt-BR/worlds.html">
+<link rel="alternate" hreflang="ru" href="https://tlonix.com/ru/worlds.html">
+<link rel="alternate" hreflang="ja" href="https://tlonix.com/ja/worlds.html">
+<link rel="alternate" hreflang="zh" href="https://tlonix.com/zh/worlds.html">
+<link rel="alternate" hreflang="ko" href="https://tlonix.com/ko/worlds.html">
+<link rel="alternate" hreflang="x-default" href="https://tlonix.com/worlds.html">
+<meta property="og:image" content="https://tlonix.com/img/brand/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="계산으로 그린 밤하늘 위의 Tlonix 워드마크">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="css/sky.css">
+<script src="brand.js"></script>
+<script src="js/tz-places.js"></script>
+<script src="js/astro.js"></script>
+<script src="js/theme.js"></script>
+<script>document.documentElement.classList.replace("no-js", "js")</script>
+<script src="js/vendor/langkit-format.js" defer></script>
+<script src="ko/messages.js" defer></script>
+<script src="js/common.js" defer></script>
+<script src="account/loader.js" defer></script>
+<script src="js/music.js" defer></script>
+<script src="js/sky-spec.js" defer></script>
+<script src="js/molecules-data.js" defer></script>
+<script src="js/molecules.js" defer></script>
+<script src="js/place.js" defer></script>
+<script src="js/sky-data.js" defer></script>
+<script src="js/sky.js" defer></script>
+<script src="worlds/adapter.js" defer></script>
+<script src="js/worlds-stage.js" defer></script>
+</head>
+<body>
+<noscript><nav class="wrap noscript-nav" aria-label="페이지"><a href="ko/index.html">개요</a> · <a href="ko/sky.html">하늘</a> · <a href="ko/music.html">음악</a> · <a href="ko/spiral.html">나선</a> · <a href="ko/start.html">시작하기</a> · <a href="ko/install.html">설치</a> · <a href="ko/apps.html">앱과 전환</a> · <a href="ko/guide.html">안내자 Virgil</a> · <a href="ko/manual.html">매뉴얼</a> · <a href="ko/hardware.html">하드웨어</a> · <a href="ko/mission.html">미션과 로드맵</a> · <a href="ko/technology.html">작동 방식</a> · <a href="ko/sovereignty.html">자유의 기술</a> · <a href="ko/thesis.html">앞으로의 방향</a> · <a href="ko/orbis.html">The Orbis</a> · <a href="ko/library.html">라이브러리</a> · <a href="ko/frontier.html">프런티어</a> · <a href="ko/whitepaper.html">백서</a> · <a href="ko/contribute.html">기여하기</a> · <a href="ko/log.html">로그</a></nav></noscript>
+
+<main id="main">
+
+<section class="wgallery" id="worlds" aria-labelledby="page-title" data-index="월드">
+  <div class="sky" data-sky="band" data-mood="clear" aria-hidden="true"></div>
+  <div class="wrap">
+    <p class="eyebrow"><span>월드</span><span class="sep" aria-hidden="true"></span><span>IV</span></p>
+    <h1 id="page-title">당신의 하늘 아래 펼쳐지는 세계. <em>진짜 하늘이 비춥니다.</em></h1>
+    <p class="lede">월드를 골라 그 안으로 들어가 보십시오. 각 월드는 지금 머리 위의 하늘 그대로를 배경으로 실시간으로 그려집니다.</p>
+    <details class="how"><summary>어떻게?</summary><div class="how-body"><p>여기의 각 월드는 우리가 작성한 작은 프로그램으로, 브라우저가 그리고 진짜 하늘이 비춥니다. 매일 새 월드가 나옵니다. 다음 단계는 말로 월드를 바꾸는 것이고, 그다음은 자신만의 월드를 만드는 것입니다. 둘 다 <span class="st st-plan">계획</span> 단계이며 아직 만들지 않았습니다.</p><p>같은 작업 방식은 <span data-guide-name>Virgil</span>이 아는 설정, 분위기, 앱에 대해서는 이미 컴퓨터 자체를 바꿉니다. 당신이 말하면 <span data-guide-name>Virgil</span>이 기술서 변경을 제안하고, 당신은 남기거나 실행 취소합니다.</p></div></details>
+    <ul class="wcards" aria-label="모든 월드">
+      <li id="w-lake"><a class="wcard" href="ko/worlds.html#w-lake" data-world="lake"><img src="worlds/lake/preview.jpg" alt="" width="1280" height="720"><span class="wcard-today" hidden>오늘의 월드</span><b class="wname">별의 호수</b><span class="wd">오래된 전나무 아래, 진짜 하늘을 별 하나하나까지 담은 잔잔한 물. 건너편 기슭에는 불 켜진 창 하나.</span></a></li>
+      <li id="w-cathedral"><a class="wcard" href="ko/worlds.html#w-cathedral" data-world="cathedral"><img src="worlds/cathedral/preview.jpg" alt="" width="1280" height="720"><span class="wcard-today" hidden>오늘의 월드</span><b class="wname">생체 기계 대성당</b><span class="wd">척추 갈비뼈로 이루어진 본당. 진짜 하늘을 향해 열려 있고 바닥에는 고요한 검은 물. 해가 지면 등불 하나.</span></a></li>
+      <li id="w-playa"><a class="wcard" href="ko/worlds.html#w-playa" data-world="playa"><img src="worlds/playa/preview.jpg" alt="" width="1280" height="720"><span class="wcard-today" hidden>오늘의 월드</span><b class="wname">Uqbar</b><span class="wd">지평선까지 평평한 마른 호수 바닥, 그 위의 지오데식 돔 하나. 먼지 위에 그림자가 드리우고, 해가 지면 안에서 불 하나가 타오릅니다.</span></a></li>
+      <li id="w-neurons"><a class="wcard" href="ko/worlds.html#w-neurons" data-world="neurons"><img src="worlds/neurons/preview.jpg" alt="" width="1280" height="720"><span class="wcard-today" hidden>오늘의 월드</span><b class="wname">뉴런의 숲</b><span class="wd">느리게 생각하는 뉴런 나무들. 해가 지면 생각 하나가 이동하는 모습을 볼 수 있습니다.</span></a></li>
+      <li id="w-babel"><a class="wcard" href="ko/worlds.html#w-babel" data-world="babel"><img src="worlds/babel/preview.jpg" alt="" width="1280" height="720"><span class="wcard-today" hidden>오늘의 월드</span><b class="wname">바벨의 도서관</b><span class="wd">바닥 없는 육각형의 우물. 아치 뒤의 책 회랑이 층층이 이어지고, 칸마다 등불이 있으며, 모서리마다 계단이 감겨 오르고, 다리 하나가 가로지릅니다. 테두리 위로는 하늘.</span></a></li>
+      <li id="w-garden"><a class="wcard" href="ko/worlds.html#w-garden" data-world="garden"><img src="worlds/garden/preview.jpg" alt="" width="1280" height="720"><span class="wcard-today" hidden>오늘의 월드</span><b class="wname">분자 정원</b><span class="wd">유리 줄기에 핀 격자 꽃들이 얇게 고인 잔잔한 물 위에 서서 온전히 비칩니다. 해가 지면 한 송이가 빛의 씨앗을 품습니다.</span></a></li>
+      <li id="w-rotorelief"><a class="wcard" href="ko/worlds.html#w-rotorelief" data-world="rotorelief"><img src="worlds/rotorelief/preview.jpg" alt="" width="1280" height="720" loading="lazy"><span class="wcard-today" hidden>오늘의 월드</span><b class="wname">바다 위의 바퀴</b><span class="wd">고요한 바다. 태양 둘레에, 밤에는 달 둘레에, 하늘만큼 넓은 빛의 고리들이 겹겹이 놓이되 어느 것도 중심이 같지 않으며, 물에 비친 채 눈에 보이지 않을 만큼 느리게 돕니다.</span></a></li>
+      <li id="w-cyclical"><a class="wcard" href="ko/worlds.html#w-cyclical" data-world="cyclical"><img src="worlds/cyclical/preview.jpg" alt="" width="1280" height="720" loading="lazy"><span class="wcard-today" hidden>오늘의 월드</span><b class="wname">되풀이되는 밤</b><span class="wd">다시 돌아온 크리스마스 밤. 렌즈에 별이 가득한 청동 고글을 쓴 형상, 그 위 금빛 원반 위에서 도는 나선 모양의 연철 태양, 분홍 초 하나, 그리고 그림자를 받는 주황빛 구름바다.</span></a></li>
+      <li id="w-forking"><a class="wcard" href="ko/worlds.html#w-forking" data-world="forking"><img src="worlds/forking/preview.jpg" alt="" width="1280" height="720" loading="lazy"><span class="wcard-today" hidden>오늘의 월드</span><b class="wname">두 갈래로 갈라지는 오솔길들의 정원</b><span class="wd">지평선을 향해 갈라지고 또 갈라지는 희미한 길 하나. 해가 지면 갈림길마다 등불.</span></a></li>
+      <li id="w-foundry"><a class="wcard" href="ko/worlds.html#w-foundry" data-world="foundry"><img src="worlds/foundry/preview.jpg" alt="" width="1280" height="720" loading="lazy"><span class="wcard-today" hidden>오늘의 월드</span><b class="wname">증기 공장</b><span class="wd">진짜 하늘 아래 벽돌 가마, 쇠 굴뚝, 거더교가 있는 흑백의 공업 지대. 느린 증기 기둥이 물웅덩이 위를 떠가고, 해가 지면 웅덩이에 텅스텐 작업등 하나가 비칩니다.</span></a></li>
+      <li id="w-village"><a class="wcard" href="ko/worlds.html#w-village" data-world="village"><img src="worlds/village/preview.jpg" alt="" width="1280" height="720" loading="lazy"><span class="wcard-today" hidden>오늘의 월드</span><b class="wname">난롯가 골목</b><span class="wd">진짜 별 아래 어두운 골짜기 능선을 따라 자리한 조용한 마을. 경사진 슬레이트 지붕과 돌 첨탑, 해 진 뒤의 따뜻한 난롯가 창과 흘러가는 굴뚝 연기.</span></a></li>
+      <li id="w-brutalist"><a class="wcard" href="ko/worlds.html#w-brutalist" data-world="brutalist"><img src="worlds/brutalist/preview.jpg" alt="" width="1280" height="720" loading="lazy"><span class="wcard-today" hidden>오늘의 월드</span><b class="wname">비 내리는 구역</b><span class="wd">진짜 하늘을 배경으로 선 계단식 콘크리트 탑과 공중 보도. 비에 젖은 아스팔트 위로 드문드문 따뜻한 창이 새벽까지 켜져 있습니다.</span></a></li>
+    </ul>
+    <p class="wmake"><a href="ko/contribute.html">더 만들고 있습니다. <span>하나 그려 보십시오. 월드는 그림 한 장과 코드 몇 줄입니다.</span></a></p>
+  </div>
+</section>
+
+<section class="wstage" aria-label="월드">
+  <div class="sky" data-sky="stage" aria-hidden="true"></div>
+  <canvas class="world-land" aria-hidden="true"></canvas><canvas class="world-land" aria-hidden="true"></canvas>
+  <div class="wintro">
+    <p class="wtoday" hidden>오늘의 월드</p>
+    <h2 class="wintro-name"></h2>
+    <p class="wcap-line"></p>
+  </div>
+  <p class="wtag" aria-hidden="true"></p>
+  <p class="sr" id="wsay" aria-live="polite"></p>
+  <div class="wbar" role="group" aria-label="이 월드와 시각">
+    <a class="wall" href="ko/worlds.html" aria-label="모든 월드"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="4.5" y="4.5" width="6" height="6" rx="1.2"/><rect x="13.5" y="4.5" width="6" height="6" rx="1.2"/><rect x="4.5" y="13.5" width="6" height="6" rx="1.2"/><rect x="13.5" y="13.5" width="6" height="6" rx="1.2"/></svg><span>모든 월드</span></a>
+    <div class="wturn">
+      <button type="button" class="wprev wico" aria-label="이전 월드"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6 8.5 12l6 6"/></svg></button>
+      <p class="wbar-name" aria-hidden="true"></p>
+      <button type="button" class="wnext wico" aria-label="다음 월드"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 6l6 6-6 6"/></svg></button>
+    </div>
+    <div class="stage-ctl wtime">
+      <label><span class="sr">시각</span><input type="range" id="stage-hour" min="0" max="1435" step="5" value="0" disabled></label>
+      <input type="range" id="stage-day" min="-182" max="182" step="1" value="0" hidden disabled>
+      <p class="stage-when" id="stage-when" aria-live="polite">지금</p>
+      <button type="button" class="wnow" id="stage-now">지금</button>
+    </div>
+    <div class="wtools">
+      <button type="button" class="weye wico" aria-pressed="false" aria-label="컨트롤 숨기기(H)" data-tip="Hide the controls · H"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.5-6.5 9.5-6.5S21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/></svg></button>
+      <button type="button" class="wfull wico" aria-label="전체 화면(F)" data-tip="Full screen · F"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
+      <span class="wpill-slot"></span>
+    </div>
+  </div>
+</section>
+
+<section id="how" aria-labelledby="how-title" data-index="방법">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">01</span><span class="t">월드의 작동 방식</span><span class="rule"></span><span class="st st-dev">개발 중</span></div>
+    <h2 class="title reveal" id="how-title">아래에는 땅, 위에는 진짜 하늘.</h2>
+    <p class="intro reveal">월드는 진짜 하늘 아래에 펼쳐지고 그 빛을 받는 풍경입니다.</p>
+    <details class="how reveal"><summary>어떻게?</summary><div class="how-body"><p>하늘은 당신이 있는 장소와 시각에 맞춰 계산되며, 땅은 같은 해와 달에서 빛을 받습니다. 해 질 녘에는 따뜻해지고, 밤에는 어두워지며 그 안의 불 켜진 것들이 빛나기 시작하고, 안개 속에서는 공기 속으로 흐려집니다. 데스크톱에서는 하루에 하나씩 월드가 골라지며, 다른 것으로 바꾸거나 직접 가져올 수도 있습니다.</p></div></details>
+    <p class="intro reveal">하나를 고른 뒤 시각을 끌어 보십시오. 화살표 키와 스와이프로 월드 사이를 이동하고, H는 컨트롤을 숨기며 F는 화면을 가득 채웁니다.</p>
+    <details class="how reveal"><summary>어떻게?</summary><div class="how-body"><p>The twelve above are drawn live by your browser's graphics card: each World is one small program (a fragment shader) that takes the computed sky as its light, and the exact same code runs on the Tlonix desktop.</p><p>각 월드는 프래그먼트 셰이더 하나입니다. 그래픽 카드가 그림의 모든 픽셀마다 실행하는 작은 프로그램입니다. 하늘은 두 가지 방식으로 전달됩니다. 수치(해와 달의 위치, 구름, 비)로, 그리고 이미 그린 그림으로 전달되어 잔잔한 물이 진짜 별을 담을 수 있습니다. 어느 것이 오늘의 월드인지는 사이트와 데스크톱이 공유하는 하나의 규칙으로 정해지므로, 같은 날에는 모두가 같은 월드를 봅니다.</p><p class="eg"><span class="label">예시</span> Uqbar에서 시각을 일몰 이후로 끌어 보십시오. 태양 고도가 지평선 아래로 내려가고, 돔이 마지막 빛을 배경으로 어두워지며, 안의 불이 켜집니다.</p><p class="how-ask"><a href="ko/glossary.html" class="ask-link" data-ask="How is a World drawn, and how is today's chosen?"><span data-guide-name>Virgil</span>에게 이것에 대해 묻기</a></p></div></details>
+    <figure class="still reveal">
+      <img src="img/sky/summer-night.webp" alt="월드를 불러오지 않은 상태의 데스크톱 라이브 배경 화면. 맑은 7월 밤 23:30, 실제 평면을 따라 놓인 은하수입니다." width="1600" height="900" loading="lazy">
+      <figcaption class="plate-cap">현재의 데스크톱. 월드를 불러오지 않고 자체 미리보기 도구로 렌더링한 배경 화면이라 진짜 하늘만 보입니다. 다른 순간들은 <a href="ko/sky.html#desktop">하늘 페이지</a>에 있습니다.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section id="days" aria-labelledby="days-title" data-index="한 번">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">02</span><span class="t">한 번만 오는 월드</span><span class="rule"></span><span class="st st-idea">아이디어</span></div>
+    <h2 class="title reveal" id="days-title">어떤 아침은 특정한 날짜에 속합니다.</h2>
+    <div class="mission-lines">
+      <article class="reveal"><span class="k">하루를 위해</span><p class="small">월드는 하나의 날짜에 속할 수 있습니다. 동지나 하지, 일식이나 월식, 발사, 당신만 아는 기념일 같은 날입니다. 그날 아침에 있다가 다음 날 사라집니다.</p></article>
+      <article class="reveal"><span class="k">사건을 위해</span><p class="small">세상에서, 또는 당신의 삶에서 일어난 일이 월드 하나를 남길 수 있습니다. 그날을 위해 그려지고 다시는 보여지지 않습니다.</p></article>
+      <article class="reveal"><span class="k">취향에 맞게</span><p class="small">시스템은 당신이 어떤 월드를 남기고 어떤 월드를 건너뛰는지 살피며, 허용하면 그 방향으로 새 월드를 그립니다. 당신의 취향은 당신의 컴퓨터에 남습니다.</p></article>
+    </div>
+    <p class="cite reveal">2026-12-18에 아이디어로 기록했으며, 아직 아무것도 존재하지 않습니다. 매일 바뀌는 순환 자체는 개발 중입니다.</p>
+  </div>
+</section>
+
+<section id="making" aria-labelledby="making-title" data-index="만들기">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">03</span><span class="t">월드 만들기</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="making-title">하나의 손. 하나의 색감. <span class="soft">그 밑에는 하나의 하늘.</span></h2>
+    <div class="rules2">
+      <div class="reveal">
+        <span class="label">월드가 만들어지는 방법</span>
+        <ol class="ol-rules" data-gap="3">
+          <li><b>하늘은 밋밋한 흰색입니다.</b> 시스템이 그것을 지우고 그 자리에 진짜 하늘을 넣습니다.</li>
+          <li><b>부드럽고 고른 낮의 빛으로 그립니다.</b> 노을도 밤도 넣지 않습니다. 시스템이 실제 시각에 맞춰 조명을 다시 입히며, 이미 어두운 그림은 다시 비출 수 없습니다.</li>
+          <li><b>모든 프롬프트는 하나의 공통 스타일 블록으로 끝나며,</b> 그래서 모든 월드가 한 사람의 손으로 만든 것처럼 보입니다.</li>
+        </ol>
+<pre class="styleblock"><span class="c"># the shared style block</span>
+fantasy matte painting, enchanted storybook magical realism,
+surreal and dreamlike, painterly, rich detail, soft even overcast
+daylight, wide cinematic landscape filling the lower half of the
+image, the entire sky above the horizon is empty plain flat pure
+white, 16:9</pre>
+        <p class="body" data-gap="3">자신의 이미지 키, 무료 생성기, 로컬 모델, 또는 선택 사항인 호스팅 모델로 만듭니다. 나중에는 안내자가 요청에 따라 만듭니다. 선별한 월드는 프롬프트, 모델, 라이선스를 이미지 옆에 기록해 함께 제공합니다.</p>
+      </div>
+      <div class="reveal">
+        <span class="label">이미지는 하나, 스타일은 둘이 아닌 하나</span>
+        <ol class="ol-rules" data-gap="3">
+          <li>월드는 하늘을 물들이는 것과 같은 해와 달이 다시 비춥니다.</li>
+          <li>먼 땅은 지평선의 색에 녹아듭니다. 대기 원근법입니다.</li>
+          <li>화면 전체에 하나의 색 보정과 하나의 입자감.</li>
+          <li>한 세트의 모든 월드는 같은 생성기, 프롬프트 스타일, 색 보정에서 나옵니다. 출처가 섞인 것은 맞추거나 제외합니다.</li>
+          <li>별자리와 분자는 희미한 빛일 뿐, 결코 인터페이스가 아닙니다.</li>
+        </ol>
+        <ul class="statlist" data-gap="4">
+          <li><span>월드에 조명을 다시 입히는 엔진</span><span class="st st-today">현재 작동</span></li>
+          <li><span>처음 그린 월드</span><span class="st st-dev">개발 중</span></li>
+          <li><span>선택기, 그리고 매일 다른 월드</span><span class="st st-dev">개발 중</span></li>
+          <li><span>하나의 날짜나 사건을 위한 월드</span><span class="st st-idea">아이디어</span></li>
+          <li><span>동의를 받아 학습한 취향에 맞는 새 월드</span><span class="st st-idea">아이디어</span></li>
+        </ul>
+      </div>
+    </div>
+    <p class="cite reveal" data-gap="4">하늘이 어떻게 계산되고 그림이 어떻게 월드가 되는지는 <a href="ko/manual.html#sky">매뉴얼</a>에 있습니다.</p>
+  </div>
+</section>
+
+</main>
+</body>
+</html>

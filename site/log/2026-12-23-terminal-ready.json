@@ -42,6 +42,38 @@
         "<p>Um comando abre seu ajudante de programação onde você está: tlonix code. Ele usa Claude Code, Codex, OpenCode, Gemini, Aider ou Goose, o que você tiver instalado.</p>",
         "<p>Ele acrescenta e não tira nada, e seus próprios ajustes valem. Para um terminal sem nada a mais: tlonix shell plain.</p>"
       ]
+    },
+    "ru": {
+      "title": "Терминал, готовый к разработке",
+      "body": [
+        "<p>Каждый терминал в Tlonix теперь начинается с того, за чем разработчик тянется в первую очередь. Ctrl+R ищет по всему, что вы когда-либо набирали. Alt+C переходит в папку ниже, а z — в ту, где вы уже были, по нескольким буквам. Приглашение показывает папку, ветку и несохранённое. Собственные инструменты проекта появляются, когда вы заходите в его папку.</p>",
+        "<p>Одна команда запускает помощника по коду там, где вы находитесь: tlonix code. Она берёт Claude Code, Codex, OpenCode, Gemini, Aider или Goose — что из этого у вас установлено.</p>",
+        "<p>Она ничего не добавляет и не отнимает, а ваши собственные настройки важнее. Терминал без добавлений: tlonix shell plain.</p>"
+      ]
+    },
+    "ja": {
+      "title": "作る準備ができた端末",
+      "body": [
+        "<p>Tlonixのどの端末も、開発者がまず手を伸ばすものがそろった状態で始まります。Ctrl+Rでこれまでに入力したすべてを検索できます。Alt+Cで下のフォルダーへ、zで以前いたフォルダーへ、数文字で移動できます。プロンプトにはフォルダー、ブランチ、未保存のものが表示されます。プロジェクト固有のツールは、そのフォルダーに入ると現れます。</p>",
+        "<p>1つのコマンド、tlonix codeで、今いる場所でコーディングの助手が起動します。Claude Code、Codex、OpenCode、Gemini、Aider、Gooseのうち、インストールしたものを使います。</p>",
+        "<p>何も足しも引きもせず、自分の設定が優先されます。何も追加していない端末を使うには：tlonix shell plain。</p>"
+      ]
+    },
+    "zh": {
+      "title": "终端，准备好构建了",
+      "body": [
+        "<p>Tlonix 上的每个终端现在一开始就备好构建者常用的东西。Ctrl+R 搜索你输入过的一切。Alt+C 进入下方的文件夹，z 凭几个字母回到去过的文件夹。提示符显示文件夹、分支和未保存的内容。进入项目文件夹时，项目自己的工具随之出现。</p>",
+        "<p>一条命令在当前位置启动你的编程助手：tlonix code。它使用你安装的 Claude Code、Codex、OpenCode、Gemini、Aider 或 Goose。</p>",
+        "<p>它不增不减，你自己的设置优先。想要什么都不添加的终端：tlonix shell plain。</p>"
+      ]
+    },
+    "ko": {
+      "title": "만들 준비가 된 터미널",
+      "body": [
+        "<p>이제 Tlonix의 모든 터미널은 만드는 사람이 찾는 것을 갖추고 시작합니다. Ctrl+R은 지금까지 입력한 모든 것을 검색합니다. Alt+C는 아래 폴더로 이동하고, z는 몇 글자만으로 전에 갔던 폴더로 이동합니다. 프롬프트는 폴더, 브랜치, 저장하지 않은 것을 보여 줍니다. 프로젝트 전용 도구는 해당 폴더에 들어가면 나타납니다.</p>",
+        "<p>명령 하나로 지금 있는 곳에서 코딩 도우미를 시작합니다: tlonix code. 설치한 것에 따라 Claude Code, Codex, OpenCode, Gemini, Aider, Goose를 사용합니다.</p>",
+        "<p>아무것도 억지로 더하거나 빼지 않으며, 당신의 설정이 우선합니다. 아무것도 더하지 않은 터미널은: tlonix shell plain.</p>"
+      ]
     }
   }
 }

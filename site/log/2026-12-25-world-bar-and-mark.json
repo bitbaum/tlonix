@@ -32,6 +32,30 @@
       "body": [
         "<p>Dentro de um Mundo no celular, um nome comprido não quebra mais no meio de uma palavra: o cartão acima o diz, e a barra tem espaço para os botões. A página que leva ao Google ou ao GitHub mostra o símbolo do Tlonix.</p>"
       ]
+    },
+    "ru": {
+      "title": "Две мелочи приведены в порядок",
+      "body": [
+        "<p>Внутри Мира на телефоне длинное название больше не разрывается посреди слова: его называет карточка наверху, а на панели хватает места для кнопок. На странице, ведущей дальше в Google или GitHub, есть знак Tlonix.</p>"
+      ]
+    },
+    "ja": {
+      "title": "小さな2点を整えました",
+      "body": [
+        "<p>スマートフォンでワールドを開いたとき、長い名前が単語の途中で折り返さなくなりました。上のカードが名前を示し、バーにはボタンの場所があります。GoogleやGitHubへ進むページには、Tlonixのマークが表示されます。</p>"
+      ]
+    },
+    "zh": {
+      "title": "两处小整理",
+      "body": [
+        "<p>在手机上进入一个世界时，长名称不再从词中间断开：上方的卡片显示名称，工具栏留出按钮空间。跳转到 Google 或 GitHub 的页面显示 Tlonix 的标志。</p>"
+      ]
+    },
+    "ko": {
+      "title": "작은 것 두 가지를 다듬었습니다",
+      "body": [
+        "<p>휴대전화의 월드 안에서 긴 이름이 이제 단어 중간에서 끊기지 않습니다. 위의 카드가 이름을 보여 주고, 바에는 버튼을 위한 공간이 있습니다. Google이나 GitHub로 이어지는 페이지에는 Tlonix의 표식이 표시됩니다.</p>"
+      ]
     }
   }
 }

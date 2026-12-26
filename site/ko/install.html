@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="ko" dir="ltr" data-locale="ko" class="no-js">
+<head>
+<base href="../">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>설치 · Tlonix</title>
+<meta name="description" content="Tlonix 0.1 설치: NixOS에서는 명령 세 개, Plasma 6 데스크톱에서는 하늘만 한 줄. 0.1이 무엇이고 무엇이 아닌지, 무엇을 보게 되는지, 모든 주장을 확인하는 방법, 되돌리는 방법. 계정도, 이메일도 필요 없습니다.">
+<meta name="theme-color" content="#040405">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="img/brand/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="img/brand/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="설치 · Tlonix">
+<meta property="og:description" content="버전 0.1: NixOS에서는 명령 세 개, Plasma 6 데스크톱에서는 하늘만 한 줄.">
+<meta property="og:url" content="https://tlonix.com/ko/install.html">
+<link rel="canonical" href="https://tlonix.com/ko/install.html">
+<!-- i18n: the same page in each language -->
+<link rel="alternate" hreflang="en" href="https://tlonix.com/install.html">
+<link rel="alternate" hreflang="de" href="https://tlonix.com/de/install.html">
+<link rel="alternate" hreflang="fr" href="https://tlonix.com/fr/install.html">
+<link rel="alternate" hreflang="es" href="https://tlonix.com/es/install.html">
+<link rel="alternate" hreflang="pt-BR" href="https://tlonix.com/pt-BR/install.html">
+<link rel="alternate" hreflang="ru" href="https://tlonix.com/ru/install.html">
+<link rel="alternate" hreflang="ja" href="https://tlonix.com/ja/install.html">
+<link rel="alternate" hreflang="zh" href="https://tlonix.com/zh/install.html">
+<link rel="alternate" hreflang="ko" href="https://tlonix.com/ko/install.html">
+<link rel="alternate" hreflang="x-default" href="https://tlonix.com/install.html">
+<meta property="og:image" content="https://tlonix.com/img/brand/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="계산으로 그린 밤하늘 위의 Tlonix 워드마크">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="css/sky.css">
+<script src="brand.js"></script>
+<script src="js/tz-places.js"></script>
+<script src="js/astro.js"></script>
+<script src="js/theme.js"></script>
+<script>document.documentElement.classList.replace("no-js", "js")</script>
+<script src="js/vendor/langkit-format.js" defer></script>
+<script src="ko/messages.js" defer></script>
+<script src="js/common.js" defer></script>
+<script src="account/loader.js" defer></script>
+<script src="js/music.js" defer></script>
+<script src="js/sky-spec.js" defer></script>
+<script src="js/molecules-data.js" defer></script>
+<script src="js/molecules.js" defer></script>
+<script src="js/place.js" defer></script>
+<script src="js/sky-data.js" defer></script>
+<script src="js/sky.js" defer></script>
+<script src="js/install-guide.js" defer></script>
+</head>
+<body>
+<noscript><nav class="wrap noscript-nav" aria-label="페이지"><a href="ko/index.html">개요</a> · <a href="ko/sky.html">하늘</a> · <a href="ko/worlds.html">월드</a> · <a href="ko/music.html">음악</a> · <a href="ko/spiral.html">나선</a> · <a href="ko/start.html">시작하기</a> · <a href="ko/apps.html">앱과 전환</a> · <a href="ko/guide.html">안내자 Virgil</a> · <a href="ko/manual.html">매뉴얼</a> · <a href="ko/hardware.html">하드웨어</a> · <a href="ko/mission.html">미션과 로드맵</a> · <a href="ko/technology.html">작동 원리</a> · <a href="ko/sovereignty.html">자유의 기술</a> · <a href="ko/thesis.html">앞으로의 방향</a> · <a href="ko/orbis.html">Orbis</a> · <a href="ko/library.html">라이브러리</a> · <a href="ko/frontier.html">프런티어</a> · <a href="ko/whitepaper.html">백서</a> · <a href="ko/contribute.html">기여하기</a> · <a href="ko/log.html">로그</a></nav></noscript>
+
+<main id="main">
+
+<section class="band-top" aria-labelledby="page-title">
+  <div class="sky" data-sky="band" data-mood="clear" aria-hidden="true"></div>
+  <div class="art shot" aria-hidden="true"><img src="img/install/sky-dusk-1440.jpg" srcset="img/install/sky-dusk-720.jpg 720w, img/install/sky-dusk-1440.jpg 1440w" sizes="(min-width: 1100px) 40vw, 100vw" width="1440" height="900" alt=""></div>
+  <div class="wrap">
+    <p class="eyebrow"><span>Install</span><span class="sep" aria-hidden="true"></span><span>Version 0.3.0-preview</span><span class="st st-today">works today</span></p>
+    <h1 id="page-title">USB 메모리로 써 보세요. <em>컴퓨터의 아무것도 지워지지 않습니다.</em></h1>
+    <p class="lede">지금 쓰는 것(Windows, Mac, Linux, NixOS)과 원하는 설명의 상세함을 고르세요. USB 메모리로 <span data-os></span>를 안전하게 써 보거나, 기존 NixOS 컴퓨터에 세 줄로 추가하는 과정을 안내합니다. MIT Licence의 자유·오픈 소스이며, 계정도 이메일도 필요 없습니다.</p>
+    <div class="cta">
+      <a class="btn primary" href="ko/install.html#iso">설치 안내 시작</a>
+      <button type="button" class="btn" data-ask="내 컴퓨터에 Tlonix 설치를 도와줘">Virgil에게 도움 요청</button>
+      <a class="btn quiet" href="ko/install.html#nixos">이미 NixOS 사용 중</a>
+    </div>
+  </div>
+</section>
+
+<section id="iso" aria-labelledby="iso-title" data-index="시작하기">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">01</span><span class="t"><span data-os></span>로 가는 당신의 길</span><span class="rule"></span><span class="st st-dev">프리뷰</span></div>
+    <h2 class="title reveal" id="iso-title">간단한 질문 두 가지. <span class="soft">그다음 당신에게 맞는 정확한 단계.</span></h2>
+    <div class="inst-wizard reveal" data-install-wizard>
+      <div class="inst-q-grid">
+        <div class="inst-q">
+          <span class="label" id="q-os-label">1. 지금 어떤 컴퓨터를 쓰고 있습니까?</span>
+          <div class="inst-pills" role="group" aria-labelledby="q-os-label">
+            <button type="button" class="inst-pill" data-os-pick="windows" aria-pressed="false">Windows</button>
+            <button type="button" class="inst-pill" data-os-pick="mac" aria-pressed="false">Mac</button>
+            <button type="button" class="inst-pill" data-os-pick="linux" aria-pressed="false">다른 Linux</button>
+            <button type="button" class="inst-pill" data-os-pick="nixos" aria-pressed="false">이미 NixOS 사용 중</button>
+          </div>
+        </div>
+        <div class="inst-q" data-lvl-row>
+          <span class="label" id="q-lvl-label">2. Linux에 얼마나 익숙합니까?</span>
+          <div class="inst-pills" role="group" aria-labelledby="q-lvl-label">
+            <button type="button" class="inst-pill" data-lvl-pick="beginner" aria-pressed="false">처음(단계별 안내)</button>
+            <button type="button" class="inst-pill" data-lvl-pick="technical" aria-pressed="false">터미널에 익숙함</button>
+          </div>
+        </div>
+      </div>
+      <div class="inst-out" data-install-out>
+        <div class="inst-safe"><b>안전하게 써 볼 수 있습니다. 컴퓨터의 아무것도 지워지지 않습니다.</b> USB 메모리로 부팅하면 <span data-os></span>가 메모리에서 실행됩니다. 메모리를 뽑고 다시 시작하면 지금 쓰는 시스템이 그대로 돌아옵니다.</div>
+        <div class="cta"><a class="btn primary" href="https://pub-8a40384eee3f4cf596e08b8fb93d57c9.r2.dev/v0.3.0-preview/tlonix-0.3.0-preview-x86_64.iso">Download Tlonix 0.3.0-preview ISO</a> <a class="btn" href="https://github.com/bitbaum/tlonix/blob/main/docs/install.md">Full install guide</a></div>
+        <p class="inst-note">위에서 JavaScript를 켜면 Windows, Mac, Linux, NixOS별 대화형 단계를 볼 수 있습니다. 또는 <a href="https://github.com/bitbaum/tlonix/blob/main/docs/install.md">docs/install.md</a>를 직접 따라 하세요.</p>
+      </div>
+      <div class="inst-sha" id="sha256">
+        <p><b>다운로드 확인: SHA-256</b></p>
+        <div class="cmd"><button type="button" class="cmd-copy">복사</button><pre><code>2c75ccb2263f624a9308b6c62fdbe3d1fdfd8714263feaad807255ca67492627</code></pre></div>
+        <p class="inst-note">Linux나 Mac에서는 <code>sha256sum</code> 또는 <code>shasum -a 256</code>가, Windows에서는 <code>Get-FileHash</code>가 파일의 지문을 출력합니다. 위의 줄과 일치해야 합니다. <a href="https://pub-8a40384eee3f4cf596e08b8fb93d57c9.r2.dev/v0.3.0-preview/tlonix-0.3.0-preview-x86_64.iso.sha256">체크섬 파일</a>.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="what" aria-labelledby="what-title" data-index="얻는 것">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">02</span><span class="t">무엇이고, 무엇이 아닌가</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="what-title">데스크톱, 하늘, <span class="soft">그리고 키 한 번이면 만나는 안내자.</span></h2>
+    <div class="inst-two reveal">
+      <div>
+        <h3>얻는 것</h3>
+        <ul class="inst-list">
+          <li><span class="st st-dev">프리뷰</span><b>독립형 USB 설치 이미지.</b> x86-64 UEFI 노트북이면 무엇이든 USB로 부팅해 데스크톱을 바로 써 보고, LUKS2 전체 디스크 암호화로 설치할 수 있습니다.</li>
+          <li><span class="st st-today">현재 작동</span><b><span data-os></span> 전체, NixOS에서.</b> 세 줄이면 NixOS 컴퓨터가 <span data-os></span>가 됩니다. 맞춤 Tlonix 아이콘을 갖춘 Plasma 6 데스크톱, 실시간 하늘과 월드, 월드 사이의 순간 이동, 해에 따라 바뀌는 색.</li>
+          <li><span class="st st-today">현재 작동</span><b>안내자 Virgil.</b> Meta+Space를 누르면 작은 창이 열립니다. 원하는 것을 말하거나 손대면 지켜보는 앞에서 데스크톱이 바뀝니다. 모델에 구애받지 않습니다. 로컬에서(Ollama) 또는 자신의 API 키(OpenAI, Anthropic, Gemini, OpenRouter, DeepSeek, Groq, 혹은 로컬 llama.cpp)로 실행합니다. <a href="ko/guide.html">안내자</a>.</li>
+          <li><span class="st st-today">현재 작동</span><b>MIT Licence.</b> <a href="https://github.com/bitbaum/tlonix/blob/main/LICENSE">github.com/bitbaum/tlonix</a>의 자유·오픈 소스.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>아직 아닌 것</h3>
+        <ul class="inst-list">
+          <li><span class="st st-dev">프리뷰</span><b>아직 적은 하드웨어 검증.</b> ISO는 자동화된 가상 머신 시험을 통과합니다. Wi-Fi 카드, 절전 상태, GPU에 걸친 실제 노트북 시험은 늘려 가는 중입니다.</li>
+          <li><b>블로트웨어 없음.</b> 간결한 Plasma 기본 구성을 제공합니다. 원하는 앱은 flake 한 줄이나 Virgil에게 한 번 부탁하면 됩니다.</li>
+          <li><b>안내형 백업 동기화.</b> 시스템 자체는 flake에서 다시 빌드됩니다. 암호화한 개인 데이터 동기화 방식(자신의 드라이브, NAS, S3, IPFS)은 <a href="ko/sovereignty.html#reincarnation">자유의 기술</a>에서 설명하며, 안내형 자동화가 다음 차례입니다.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="before" aria-labelledby="before-title" data-index="시작하기 전에">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">03</span><span class="t">시작하기 전에</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="before-title">컴퓨터에 필요한 것.</h2>
+    <dl class="inst-req reveal">
+      <div><dt>시스템</dt><dd>프리뷰 USB 설치 프로그램으로는 64비트 Intel 또는 AMD PC/Mac(Linux가 먼저 필요하지 않음). 또는 기존 NixOS에서 세 줄, 하늘만이라면 Plasma 6와 <a href="https://nixos.org/download/">Nix</a>가 있는 어떤 Linux든.</dd></div>
+      <div><dt>프로세서</dt><dd>64비트 Intel 또는 AMD, 또는 64비트 ARM.</dd></div>
+      <div><dt>그래픽</dt><dd><b>GPU가 있든 없든 실행됩니다.</b> GPU 가속(Intel Iris Xe에서 측정)이 있으면 Full 실시간 하늘이 매끄럽게 움직입니다. GPU가 없거나 오래된 노트북에서는 Light 프로필과 Still / Calm 모양이 갱신 사이에 하늘을 멈춰 둡니다(Still 모드에서 CPU 약 0.7%, 2코어 4 GB 가상 머신의 Light 프로필에서 RAM 약 0.96 GB).</dd></div>
+      <div><dt>디스크</dt><dd>약 8 GiB의 여유 공간. 시험 시스템은 7.6 GiB이며 거의 전부가 Plasma입니다. 전환 전의 순수 NixOS는 1.0 GiB였습니다.</dd></div>
+      <div><dt>메모리</dt><dd>데스크톱에는 4 GiB면 충분합니다. 시험용 컴퓨터가 그 용량입니다.</dd></div>
+      <div><dt>버전</dt><dd>NixOS 26.11에서 시험했습니다. 명령은 당신의 컴퓨터를 NixOS 26.11로 만듭니다. 이전 NixOS에서는 시스템 전체 업그레이드가 되며, NixOS의 릴리스 노트가 적용됩니다.</dd></div>
+    </dl>
+  </div>
+</section>
+
+<section id="nixos" aria-labelledby="nixos-title" data-index="NixOS에서">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">04</span><span class="t"><span data-os></span> 전체, NixOS에서</span><span class="rule"></span><span class="st st-today">현재 작동</span></div>
+    <h2 class="title reveal" id="nixos-title">터미널을 여세요. <span class="soft">세 줄을 붙여 넣으세요.</span></h2>
+    <p class="intro">첫 줄은 NixOS가 컴퓨터의 기술을 보관하는 폴더로 이동합니다. 둘째 줄은 그곳에 새 파일 <code>flake.nix</code> 하나를 씁니다. 이미 있는 <code>configuration.nix</code>로 이 컴퓨터를 빌드하고 <span data-os></span>를 더하라는 내용입니다. 모든 줄은 파일 안에 설명되어 있습니다. 셋째 줄은 그 컴퓨터를 빌드하고 전환합니다. 데스크톱을 내려받으므로, 연결에서 몇 GB를 받는 데 필요한 만큼 시간이 걸립니다.</p>
+    <div class="cmd big"><button type="button" class="cmd-copy">복사</button><pre><code>cd /etc/nixos
+sudo nix --extra-experimental-features 'nix-command flakes' flake init -t github:bitbaum/tlonix
+sudo nixos-rebuild switch --flake /etc/nixos#tlonix</code></pre></div>
+    <p class="inst-then">그런 다음 로그아웃했다가 다시 로그인하거나 다시 시작하세요. <span data-os></span> 데스크톱에 도착합니다.</p>
+
+    <details class="how"><summary>이미 flake를 쓰고 있습니까?</summary><div class="how-body">
+      <p>템플릿은 필요 없습니다. 입력을 추가하고, 모듈을 추가한 뒤, 켜세요:</p>
+      <div class="cmd"><button type="button" class="cmd-copy">복사</button><pre><code>tlonix.url = "github:bitbaum/tlonix";        # in inputs
+tlonix.nixosModules.tlonix                    # in modules
+tlonix.enable = true;                         # in your configuration</code></pre></div>
+    </div></details>
+
+    <details class="how"><summary>설정할 수 있는 것</summary><div class="how-body">
+      <p>모두 선택 사항이며, 각각 <code>flake.nix</code>에 주석 처리된 줄이 있습니다.</p>
+      <ul class="inst-opts">
+        <li><code>tlonix.sky.location = { latitude = 38.7; longitude = -9.1; };</code>는 하늘의 장소를 정합니다. 없으면 시간대 이름이 된 도시가 장소가 됩니다. 아무리 정확하게 적어도 0.1도(폭 약 11킬로미터 구역)로 반올림해 사용합니다.</li>
+        <li><code>tlonix.sky.weather.enable = false;</code>는 하늘과 시계의 날씨를 끕니다. 그곳에서 다르게 선택한 경우는 예외입니다.</li>
+        <li><code>tlonix.look.enable = false;</code>는 당신의 데스크톱을 그대로 두고 기본 설정만 가져옵니다.</li>
+        <li><code>tlonix.ai.local.enable = true;</code>는 당신의 말로 하는 Virgil 요청을 위해 자신의 컴퓨터에서 언어 모델(Ollama)을 실행합니다. 기본적으로 꺼져 있으며, 켜면 약 1기가바이트의 모델을 한 번 내려받습니다.</li>
+        <li><code>tlonix.guide.enable = false;</code>는 Virgil을 제거합니다.</li>
+        <li><code>tlonix.guide.voice.enable = true;</code>는 음성 모델(148 MB)을 시스템 자체에 넣습니다. 나중에 아무것도 내려받지 않고 들어야 하는 컴퓨터용입니다. 그렇지 않으면 Virgil 창의 마이크를 누르고 하나를 고르세요.</li>
+      </ul>
+    </div></details>
+  </div>
+</section>
+
+<section id="sky-only" aria-labelledby="sky-title" data-index="하늘만">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">05</span><span class="t">Plasma 6 데스크톱에서 하늘만</span><span class="rule"></span><span class="st st-today">현재 작동</span></div>
+    <h2 class="title reveal" id="sky-title">한 줄. <span class="soft">root 권한도, 다른 변경도 없습니다.</span></h2>
+    <p class="intro">당신만을 위해 배경 화면을 <code>~/.local/share/plasma/wallpapers/com.tlonix.sky</code>에 설치합니다. 그런 다음 데스크톱을 마우스 오른쪽 버튼으로 클릭하고, "Desktop and Wallpaper"(데스크톱과 배경 화면)를 고른 뒤, "Wallpaper type"(배경 화면 종류)을 "Tlonix Sky"로 설정하세요.</p>
+    <div class="cmd big"><button type="button" class="cmd-copy">복사</button><pre><code>nix run github:bitbaum/tlonix#<wbr>install-sky</code></pre></div>
+    <div class="inst-small">
+      <div><p>또는 같은 프로그램이 모든 데스크톱에 지정하게 하세요:</p>
+        <div class="cmd"><button type="button" class="cmd-copy">복사</button><pre><code>nix run github:bitbaum/tlonix#<wbr>install-sky -- select</code></pre></div></div>
+      <div><p>다시 없애려면:</p>
+        <div class="cmd"><button type="button" class="cmd-copy">복사</button><pre><code>nix run github:bitbaum/tlonix#<wbr>install-sky -- remove</code></pre></div></div>
+    </div>
+    <p class="inst-note">Nix가 <code>nix-command</code> 또는 <code>flakes</code>가 비활성화되어 있다고 답하면, <code>nix</code>라는 단어 뒤에 <code>--extra-experimental-features 'nix-command flakes'</code>를 넣으세요. 배경 화면 설정에서 장소를 직접 지정하고 날씨를 끌 수 있습니다.</p>
+  </div>
+</section>
+
+<section id="see" aria-labelledby="see-title" data-index="보게 되는 것">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">06</span><span class="t">보게 되는 것</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="see-title">당신의 데스크톱, <span class="soft">해 질 녘, 밤, 낮.</span></h2>
+    <div class="inst-stills reveal">
+      <figure><img src="img/install/sky-dusk-720.jpg" srcset="img/install/sky-dusk-720.jpg 720w, img/install/sky-dusk-1440.jpg 1440w" sizes="(min-width: 900px) 33vw, 100vw" width="1440" height="900" alt="해 질 녘의 0.1 배경 화면: 해가 어두운 언덕 뒤로 진 곳에 장밋빛이 도는 보랏빛 하늘, 높이 뜬 달, 희미한 별자리 그림 두 개." loading="lazy"><figcaption>해 질 녘, 16:55</figcaption></figure>
+      <figure><img src="img/install/sky-night-720.jpg" srcset="img/install/sky-night-720.jpg 720w, img/install/sky-night-1440.jpg 1440w" sizes="(min-width: 900px) 33vw, 100vw" width="1440" height="900" alt="밤의 0.1 배경 화면: 짙푸른 하늘, 반달, 겹겹의 어두운 언덕 위의 오리온자리와 플레이아데스." loading="lazy"><figcaption>밤, 22:00</figcaption></figure>
+      <figure><img src="img/install/sky-day-720.jpg" srcset="img/install/sky-day-720.jpg 720w, img/install/sky-day-1440.jpg 1440w" sizes="(min-width: 900px) 33vw, 100vw" width="1440" height="900" alt="옅은 구름 낀 낮의 0.1 배경 화면: 옅은 파란 하늘, 부드러운 원반 모양의 해, 초록 언덕." loading="lazy"><figcaption>낮, 12:30, 옅은 구름</figcaption></figure>
+    </div>
+    <p class="inst-note">0.1 배경 화면 자체(미리보기 프로그램 <code>distro/pkgs/sky/preview.qml</code>)가 2026년 12월 18일의 취리히를 그린 것입니다. 데스크톱의 하늘은 이 웹사이트보다 단순합니다. 밝은 별 66개와 그 별자리 그림이 있고 행성은 없으며, 해와 달은 천체력과 0.03도 이내입니다. 전체 성표와 행성이 있는 웹사이트의 하늘은 <a href="ko/sky.html">여기</a>에 있습니다.</p>
+  </div>
+</section>
+
+<section id="check" aria-labelledby="check-title" data-index="확인하기">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">07</span><span class="t">직접 확인하기</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="check-title">여기의 어떤 것도 <span class="soft">이 페이지가 그렇게 말한다고</span> 참이 되지는 않습니다.</h2>
+    <p class="intro">모든 주장에는 명령이 있습니다. 저희 테스트는 변경할 때마다 갓 설치한 컴퓨터에서 같은 명령을 입력합니다.</p>
+    <dl class="inst-checks">
+      <div><dt><span data-os></span>이면서, 바탕은 여전히 NixOS입니다</dt><dd><div class="cmd"><button type="button" class="cmd-copy">복사</button><pre><code>grep VARIANT /etc/os-release</code></pre></div></dd></div>
+      <div><dt>하늘이 설치되어 있고 배경 화면으로 지정되어 있습니다</dt><dd><div class="cmd"><button type="button" class="cmd-copy">복사</button><pre><code>kpackagetool6 --type Plasma/Wallpaper --list --global | grep com.tlonix.sky
+grep wallpaperplugin ~/.config/plasma-org.kde.plasma.desktop-appletsrc</code></pre></div></dd></div>
+      <div><dt>하늘이 실제로 그려지고 있습니다</dt><dd><div class="cmd"><button type="button" class="cmd-copy">복사</button><pre><code>journalctl --user -b | grep "Tlonix Sky"</code></pre></div><p>"the shader is running"이라고 답합니다.</p></dd></div>
+      <div><dt>색이 해를 따라갑니다</dt><dd><div class="cmd"><button type="button" class="cmd-copy">복사</button><pre><code>tlonix-look --dry-run
+systemctl --user list-timers tlonix-look.timer</code></pre></div><p>첫째 명령은 시각, 당신이 있는 곳에서 해의 고도, 그에 따른 색을 출력하며 아무것도 바꾸지 않습니다. 둘째 명령은 10분마다 확인하는 타이머를 보여 줍니다.</p></dd></div>
+      <div><dt>시스템의 이전 버전이 남아 있습니다</dt><dd><div class="cmd"><button type="button" class="cmd-copy">복사</button><pre><code>sudo nixos-rebuild list-generations</code></pre></div></dd></div>
+      <div><dt>누구에게도 새 권한을 주지 않았습니다</dt><dd><div class="cmd"><button type="button" class="cmd-copy">복사</button><pre><code>nix config show trusted-users</code></pre></div><p><code>root</code>라고 답합니다. <span data-os></span>는 사용자를 만들지 않고, 누구도 그룹에 넣지 않으며, 당신의 계정을 Nix가 신뢰하게 만들지 않고, Docker를 켜지 않습니다. 어느 쪽이든 일반 계정이 root와 같아지기 때문입니다.</p></dd></div>
+    </dl>
+  </div>
+</section>
+
+<section id="network" aria-labelledby="network-title" data-index="네트워크 호출">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">08</span><span class="t">네트워크 호출</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="network-title">날씨와 업데이트, <span class="soft">그 밖에는 아무것도 없습니다.</span></h2>
+    <p class="intro">하늘이 표시되는 동안 15분마다 <code>api.open-meteo.com</code>에 날씨를 요청하며, 0.1도로 반올림한 당신의 장소를 보냅니다. 모든 연결이 그렇듯 그 서버는 요청이 온 주소를 봅니다. 표시줄의 시계는 열 때 같은 서버에 요청하며, 뉴스는 당신이 추가한 피드에서만 읽습니다. 컴퓨터는 또 매시간 스스로를 최신으로 유지합니다. GitHub에 최신 NixOS와 <span data-os></span>를 묻고, <code>cache.nixos.org</code>에서 바뀐 것을 내려받고, 다음 시작 때 또는 Virgil에게 "Use it now"(지금 사용해)라고 말할 때를 위해 새 버전을 백그라운드에서 빌드합니다(전원에 연결되어 있고 종량제가 아닌 연결에서만. <code>tlonix.updates.enable = false;</code>로 끕니다). <span data-os></span> 자체 코드(모듈, 배경 화면, 시계, 색 전환기, 설치 프로그램)의 네트워크 호출은 이것이 전부입니다. NixOS 자체는 여전히 네트워크로 시계를 맞추고, Nix는 빌드하라고 한 것을 내려받으며, 당신의 프로그램은 각자 연결을 만듭니다. 해, 달, 별은 당신의 컴퓨터에서 계산합니다. 날씨는 <code>tlonix.sky.weather.enable = false;</code>로 끄거나, 하늘과 시계를 한꺼번에 끄려면 Virgil의 개인정보 보호 페이지에서 "Weather from the internet"(인터넷 날씨)을 사용하세요. Klangy는 녹음을 처음 재생할 때 저희 웹사이트에 요청하고, 디스크에 보관합니다.</p>
+    <p class="intro">Plasma를 쓰는 순수 NixOS가 켜는 두 가지는 매번 묻지 않고 네트워크를 쓰기 때문에 꺼 둡니다: 위치 서비스(<code>services.geoclue2</code>)와 펌웨어 업데이터(<code>services.fwupd</code>). 시스템 안에서 펌웨어를 업데이트하려면 <code>services.fwupd.enable = true;</code>를 추가하세요.</p>
+    <div class="cmd"><button type="button" class="cmd-copy">복사</button><pre><code>nix build github:bitbaum/tlonix#<wbr>checks.x86_64-linux.ledger
+cat result
+systemctl list-unit-files | grep -E "geoclue|fwupd"</code></pre></div>
+    <p class="inst-note">처음 두 명령은 <span data-os></span> 자체 코드의 모든 주소와, 프로그램에서 연결을 여는 모든 곳을 나열합니다. 세 곳, 즉 하늘의 날씨, 시계의 날씨, 시계에 추가한 뉴스 피드입니다. 업데이트는 시스템 서비스 tlonix-update가 맡습니다. 셋째 명령은 아무것도 출력하지 않습니다.</p>
+  </div>
+</section>
+
+<section id="undo" aria-labelledby="undo-title" data-index="되돌리기">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">09</span><span class="t">되돌리기</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="undo-title">이전의 모든 시스템은 <span class="soft">한 단계 거리에 있습니다.</span></h2>
+    <p class="intro">마지막 다시 빌드 전에 쓰던 시스템으로 돌아갑니다. NixOS 부팅 메뉴에는 더 이전 것도 나옵니다.</p>
+    <div class="cmd big"><button type="button" class="cmd-copy">복사</button><pre><code>sudo nixos-rebuild switch --rollback --no-reexec</code></pre></div>
+    <p class="intro">배경 화면과 색은 홈 폴더의 설정이므로 롤백해도 바뀌지 않습니다. 데스크톱이 여전히 하늘을 가리키는데 하늘을 제거하면, 다른 배경 화면을 고를 때까지 데스크톱은 패널 뒤가 검게 보입니다. 이를 피하려면 <span data-os></span>를 제거하기 전에 다음을 입력하세요. 데스크톱이 Plasma 자체의 배경 화면, 색, 패널 스타일로 돌아갑니다(<code>tlonix-look --join</code>는 반대입니다):</p>
+    <div class="cmd"><button type="button" class="cmd-copy">복사</button><pre><code>tlonix-look --leave</code></pre></div>
+    <p class="inst-note"><span data-os></span>를 완전히 제거하려면 <code>/etc/nixos/flake.nix</code>에서 해당 줄을 빼거나 <code>tlonix.enable = false;</code>를 설정하고 다시 빌드하세요. 또는 유지하면서 일부만 바꾸세요. 각 구성 요소는 기본값일 뿐이며, 시스템 설정에서 다른 배경 화면, 색 구성표, 패널 스타일을 고르면 <span data-os></span>는 그 선택을 건드리지 않습니다.</p>
+  </div>
+</section>
+
+<section id="limits" aria-labelledby="limits-title" data-index="알려진 한계">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">10</span><span class="t">알려진 한계</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="limits-title">시험하지 않은 것을 <span class="soft">있는 그대로 말합니다.</span></h2>
+    <ul class="inst-limits">
+      <li>NixOS 26.11과 Plasma 6.8에서만 시험했습니다.</li>
+      <li>하늘 단독 설치는 NixOS에서 실행 중인 Plasma로만 시험했습니다. Ubuntu에서는 설치만 시험했고, 다른 배포판은 전혀 시험하지 않았습니다. 고른 뒤에도 데스크톱이 검게 남아 있으면 <code>journalctl --user -b | grep "Tlonix Sky"</code>로 셰이더가 로드되었는지 알 수 있습니다.</li>
+      <li>64비트 ARM에서는 모든 것이 빌드되고 작은 검사들이 실행됩니다. 컴퓨터 전체를 부팅하는 테스트는 Intel과 AMD에서만 실행됩니다.</li>
+      <li>시간대 이름에 도시가 없으면(예: UTC), 배경 화면은 장소가 없다고 알리고 설정에서 지정해 달라고 하며, 색은 그대로 유지됩니다.</li>
+      <li>Nix는 저장소의 일부를 쓰더라도 전체를 내려받습니다. 약 100 MB이며 거의 전부가 이 웹사이트입니다.</li>
+      <li>시험용 컴퓨터에는 네트워크가 없으므로 날씨 요청 자체는 테스트로 실행하지 않습니다. 주소와 끄기 스위치는 코드를 읽어 확인합니다.</li>
+    </ul>
+    <p class="inst-note">NixOS 명령 세 개와 롤백은 테스트 <code>becomes</code>가 입력하며, 이 테스트는 가상 머신에서 순수 NixOS를 시작합니다. 위의 검사와 <code>tlonix-look</code>는 테스트 <code>desktop</code>가 일반 사용자로 실행합니다. <code>install-sky</code>는 저장소의 워크플로에서 Ubuntu로, 그리고 <code>desktop</code> 테스트에서 실행 중인 Plasma로 확인합니다. 모두 변경할 때마다 다시 실행됩니다. 전문은 <a href="https://github.com/bitbaum/tlonix/blob/main/docs/install.md">docs/install.md</a>입니다.</p>
+  </div>
+</section>
+
+<section id="not-nixos" aria-labelledby="not-title" data-index="다른 경로">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">11</span><span class="t">순수 NixOS부터 원하십니까?</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="not-title">NixOS에서 시작하세요. <span class="soft">그다음 세 줄을 더하세요.</span></h2>
+    <p class="intro">NixOS 자체 설치 프로그램을 원하면(예: ARM 하드웨어나 사용자 지정 디스크 구성), 먼저 NixOS를 설치한 뒤 <a href="ko/install.html#nixos">세 개의 명령</a>으로 돌아와 <span data-os></span>를 위에 얹으세요.</p>
+    <div class="cta"><a class="btn primary" href="ko/install.html#iso">대신 Tlonix ISO 사용하기</a> <a class="btn" href="https://nixos.org/download/">순수 NixOS 받기</a> <a class="btn quiet" href="https://nixos.org/manual/nixos/stable/#sec-installation">NixOS 매뉴얼</a></div>
+    <p class="inst-note">Plasma 6를 쓰는 다른 Linux에서는 다시 설치하지 않고도 지금 하늘을 써 볼 수 있습니다. <a href="https://nixos.org/download/">Nix</a>를 설치한 뒤 <a href="ko/install.html#sky-only">한 줄</a>을 실행하세요.</p>
+  </div>
+</section>
+
+</main>
+</body>
+</html>

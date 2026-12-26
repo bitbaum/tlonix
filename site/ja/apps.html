@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="ja" dir="ltr" data-locale="ja" class="no-js">
+<head>
+<base href="../">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>アプリと乗り換え · Tlonix</title>
+<meta name="description" content="ターミナル（Kitty + Zellij、Ghostty、Alacritty、WezTerm、Konsole）と、Tlonix上でPhotoshop、Office、Ableton、Steam、開発ツール、プライベートなメッセンジャーを動かす、または置き換えるための、商用かどうかにこだわらない率直なガイドです。">
+<meta name="theme-color" content="#040405">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="img/brand/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="img/brand/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="アプリと乗り換え · Tlonix">
+<meta property="og:description" content="一級のターミナル（Kitty + Zellijとその仲間）と、商用かどうかにこだわらないTlonixの率直なソフトウェアガイドです。">
+<meta property="og:url" content="https://tlonix.com/ja/apps.html">
+<link rel="canonical" href="https://tlonix.com/ja/apps.html">
+<!-- i18n: the same page in each language -->
+<link rel="alternate" hreflang="en" href="https://tlonix.com/apps.html">
+<link rel="alternate" hreflang="de" href="https://tlonix.com/de/apps.html">
+<link rel="alternate" hreflang="fr" href="https://tlonix.com/fr/apps.html">
+<link rel="alternate" hreflang="es" href="https://tlonix.com/es/apps.html">
+<link rel="alternate" hreflang="pt-BR" href="https://tlonix.com/pt-BR/apps.html">
+<link rel="alternate" hreflang="ru" href="https://tlonix.com/ru/apps.html">
+<link rel="alternate" hreflang="ja" href="https://tlonix.com/ja/apps.html">
+<link rel="alternate" hreflang="zh" href="https://tlonix.com/zh/apps.html">
+<link rel="alternate" hreflang="ko" href="https://tlonix.com/ko/apps.html">
+<link rel="alternate" hreflang="x-default" href="https://tlonix.com/apps.html">
+<meta property="og:image" content="https://tlonix.com/img/brand/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="計算で描いた夜空に重ねたTlonixのワードマーク">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="css/sky.css">
+<script src="brand.js"></script>
+<script src="js/tz-places.js"></script>
+<script src="js/astro.js"></script>
+<script src="js/theme.js"></script>
+<script>document.documentElement.classList.replace("no-js", "js")</script>
+<script src="js/vendor/langkit-format.js" defer></script>
+<script src="ja/messages.js" defer></script>
+<script src="js/common.js" defer></script>
+<script src="account/loader.js" defer></script>
+<script src="js/music.js" defer></script>
+<script src="js/sky-spec.js" defer></script>
+<script src="js/molecules-data.js" defer></script>
+<script src="js/molecules.js" defer></script>
+<script src="js/place.js" defer></script>
+<script src="js/sky-data.js" defer></script>
+<script src="js/sky.js" defer></script>
+<script src="js/apps-guide.js" defer></script>
+</head>
+<body>
+<noscript><nav class="wrap noscript-nav" aria-label="ページ"><a href="ja/index.html">概要</a> · <a href="ja/sky.html">空</a> · <a href="ja/worlds.html">ワールド</a> · <a href="ja/music.html">音楽</a> · <a href="ja/spiral.html">スパイラル</a> · <a href="ja/start.html">はじめに</a> · <a href="ja/install.html">インストール</a> · <a href="ja/guide.html">案内役のVirgil</a> · <a href="ja/manual.html">マニュアル</a> · <a href="ja/hardware.html">ハードウェア</a> · <a href="ja/mission.html">ミッションとロードマップ</a> · <a href="ja/technology.html">仕組み</a> · <a href="ja/sovereignty.html">自由の技術</a> · <a href="ja/thesis.html">これからの方向</a> · <a href="ja/orbis.html">The Orbis</a> · <a href="ja/library.html">ライブラリ</a> · <a href="ja/frontier.html">フロンティア</a> · <a href="ja/whitepaper.html">ホワイトペーパー</a> · <a href="ja/contribute.html">貢献する</a> · <a href="ja/log.html">ログ</a></nav></noscript>
+
+<main id="main">
+
+<section class="band-top" aria-labelledby="page-title">
+  <div class="sky" data-sky="band" data-mood="clear" aria-hidden="true"></div>
+  <div class="wrap">
+    <p class="eyebrow"><span>使う</span><span class="sep" aria-hidden="true"></span><span>ソフトウェアとターミナル</span></p>
+    <h1 id="page-title">好きなものを動かせます。<em>無料でも有料でも、オープンでもプロプライエタリでも。</em></h1>
+    <p class="lede"><span data-os></span>は自由のために作られたもので、ライセンスの教条のためではありません。ある商用ツールがあなたの仕事にいちばん切れ味がよく、値段に見合うなら、Linuxでの動かし方を正直にお伝えします。オープンな代替のほうが優れている、速い、あるいはデータを手元に置けるなら、それを隣に並べます。インストールするためのflakeの行やVirgilへの指示もそのまま添えます。</p>
+    <div class="cta"><a class="btn primary" href="ja/apps.html#terminals">ターミナル（Kitty + Zellij）</a> <a class="btn" href="ja/apps.html#finder">アプリや代替を探す</a> <a class="btn quiet" href="ja/install.html">Tlonixをインストール</a></div>
+  </div>
+</section>
+
+<section id="terminals" aria-labelledby="term-title" data-index="ターミナル">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">01</span><span class="t">一級のターミナル</span><span class="rule"></span><span class="st st-today">ビルダー準備完了</span></div>
+    <h2 class="title reveal" id="term-title">最初からKitty + Zellij。<span class="soft">一行で好みのものに替えることもできます。</span></h2>
+    <p class="intro reveal">本格的なコンピューターは、速くて読みやすいターミナルから始まります。標準の構成は、<a href="https://sw.kovidgoyal.net/kitty/">Kitty</a>（GPUアクセラレーション、くっきりした合字、画像プロトコル）と<a href="https://zellij.dev/">Zellij</a>（見つけやすいキーのヒントと保存できるレイアウトを備えた、現代的なペイン／タブのマルチプレクサ）の組み合わせです。Ghostty、Alacritty、WezTerm、Konsoleへの切り替えは、flakeの一行で済みます。</p>
+    <div class="sov-grid reveal">
+      <article class="sov-card">
+        <span class="sov-k">おすすめ · GPU + レイアウト</span>
+        <h3>Kitty + Zellij</h3>
+        <p>高速なOpenGL描画、本物のインライン画像、合字に加え、Zellijの持続するワークスペース、フローティングペイン、画面上のキーのヒント。エディター、ログ、AIコーディングエージェントを並べて動かすのに最適です。</p>
+        <div class="cmd"><button type="button" class="cmd-copy">コピー</button><pre><code>environment.systemPackages = with pkgs; [ kitty zellij starship ];</code></pre></div>
+      </article>
+      <article class="sov-card">
+        <span class="sov-k">ネイティブの速さ · モダン</span>
+        <h3>Ghostty</h3>
+        <p>Zig製で、各プラットフォームのネイティブUI、遅延のない入力、最初から妥当な初期設定を備えています。Zellijやtmuxともきれいに組み合わせられます。</p>
+        <div class="cmd"><button type="button" class="cmd-copy">コピー</button><pre><code>environment.systemPackages = with pkgs; [ ghostty zellij ];</code></pre></div>
+      </article>
+      <article class="sov-card">
+        <span class="sov-k">ミニマル · 軽量</span>
+        <h3>AlacrittyまたはFoot</h3>
+        <p>古いノートPCやミニマリスト向けの、極限まで無駄を省いたターミナルです。FootはWaylandネイティブでメモリ使用量がごくわずか、Alacrittyはどこでも動きます。</p>
+        <div class="cmd"><button type="button" class="cmd-copy">コピー</button><pre><code>environment.systemPackages = with pkgs; [ alacritty foot tmux ];</code></pre></div>
+      </article>
+      <article class="sov-card">
+        <span class="sov-k">Luaで拡張 · Plasma標準</span>
+        <h3>WezTermまたはKonsole</h3>
+        <p>WezTermは、Luaで設定する多重化機能とSSHドメインを内蔵しています。KonsoleはKDE Plasmaに最初から組み込まれています。</p>
+        <div class="cmd"><button type="button" class="cmd-copy">コピー</button><pre><code>environment.systemPackages = with pkgs; [ wezterm ];</code></pre></div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section id="finder" aria-labelledby="finder-title" data-index="アプリと代替">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">02</span><span class="t">macOSやWindowsからの乗り換え</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="finder-title">何をお探しですか。<span class="soft">有料も無料も、正直にお答えします。</span></h2>
+    <p class="intro reveal">使い慣れたアプリ名（Photoshop、Excel、Ableton、Slack、Steamなど）で検索するか、カテゴリで絞り込めます。Nixpkgsの商用パッケージは、flakeに<code>nixpkgs.config.allowUnfree = true;</code>を書くだけで使えます。あなたのマシンですから、決めるのはあなたです。個別の助言が必要なら、<kbd>Ctrl</kbd>+<kbd>.</kbd>を押して<span data-guide-name>Virgil</span>に聞いてください。</p>
+
+    <div class="apps-controls reveal">
+      <div class="apps-search">
+        <label for="apps-q" class="sr">アプリや代替を検索</label>
+        <input id="apps-q" type="search" autocomplete="off" spellcheck="false" placeholder="検索：Photoshop、Excel、Ableton、Steam、SimpleX、Cursor…">
+      </div>
+      <div class="apps-tabs" id="apps-tabs" role="group" aria-label="アプリのカテゴリ">
+        <button type="button" class="chip" data-cat="all" aria-pressed="true">すべて</button>
+        <button type="button" class="chip" data-cat="creative" aria-pressed="false">制作とデザイン</button>
+        <button type="button" class="chip" data-cat="office" aria-pressed="false">オフィスと執筆</button>
+        <button type="button" class="chip" data-cat="audio" aria-pressed="false">オーディオと音楽</button>
+        <button type="button" class="chip" data-cat="coding" aria-pressed="false">コーディングとAI</button>
+        <button type="button" class="chip" data-cat="comms" aria-pressed="false">通信とプライバシー</button>
+        <button type="button" class="chip" data-cat="gaming" aria-pressed="false">ゲームとWindows</button>
+      </div>
+      <p class="apps-count" id="apps-count" aria-live="polite"></p>
+    </div>
+
+    <div class="apps-grid" id="apps-grid">
+      <article class="app-card" data-cat="creative" data-tags="photoshop adobe image photo editing raster affinity gimp krita photopea darktable lightroom">
+        <span class="sov-k">制作とデザイン · 写真とラスター</span>
+        <h3>Adobe PhotoshopとLightroom</h3>
+        <p><strong>正直な現状：</strong>AdobeはLinuxネイティブ版を出していません。どうしてもPhotoshop CCを毎日使う必要があるなら、シームレスなWindows仮想マシン（<a href="https://github.com/winapps-org/winapps">WinApps</a> / QEMU）で動かすか、ブラウザーで<a href="https://www.photopea.com/">Photopea</a>を使えばPSDをすぐに同じように扱えます。</p>
+        <p><strong>Tlonixでネイティブ：</strong><a href="https://krita.org/">Krita</a>（ペイントとPSD）、<a href="https://www.gimp.org/">GIMP 3</a>（写真加工）、<a href="https://www.darktable.org/">Darktable</a>（RAW現像／Lightroomの代替）。</p>
+        <div class="cmd"><button type="button" class="cmd-copy">コピー</button><pre><code>environment.systemPackages = with pkgs; [ krita gimp darktable ];</code></pre></div>
+      </article>
+
+      <article class="app-card" data-cat="creative" data-tags="premiere final cut after effects video editing davinci resolve kdenlive blender figma illustrator inkscape">
+        <span class="sov-k">制作とデザイン · 動画・3D・UI</span>
+        <h3>動画・3D・ベクターデザイン</h3>
+        <p><strong>商用・プロ向けのネイティブ：</strong><a href="https://www.blackmagicdesign.com/products/davinciresolve">DaVinci Resolve</a>はLinuxでネイティブに動きます（ハリウッド品質のカラーグレーディングと編集、無料版と有料のStudio版）。<a href="https://www.figma.com/">Figma</a>はBrave/Chromiumでも<code>figma-linux</code>でも快適に動きます。</p>
+        <p><strong>オープンでネイティブな実力派：</strong><a href="https://www.blender.org/">Blender</a>（業界標準の3D）、<a href="https://kdenlive.org/">Kdenlive</a>（軽快なタイムライン編集）、<a href="https://inkscape.org/">Inkscape</a>（ベクター／SVG）。</p>
+        <div class="cmd"><button type="button" class="cmd-copy">コピー</button><pre><code>environment.systemPackages = with pkgs; [ davinci-resolve blender kdenlive inkscape ];</code></pre></div>
+      </article>
+
+      <article class="app-card" data-cat="office" data-tags="microsoft office word excel powerpoint google docs libreoffice onlyoffice obsidian notion typst latex pdf">
+        <span class="sov-k">オフィスと執筆 · 文書と表計算</span>
+        <h3>Microsoft Office、Notion、ノート</h3>
+        <p><strong>商用とウェブ：</strong>Microsoft 365、Google Workspace、Notionは、インストールできるウェブアプリとしてブラウザーできれいに動きます。オフラインで<code>.docx</code>/<code>.xlsx</code>の忠実度が必要なら、<a href="https://www.onlyoffice.com/">OnlyOffice</a>がMicrosoftの書式にかなり近く対応します。</p>
+        <p><strong>ローカル重視と技術文書向け：</strong><a href="https://www.libreoffice.org/">LibreOffice</a>（一式そろったオフィス）、<a href="https://obsidian.md/">Obsidian</a>（手元のMarkdown保管庫、商用の同期は任意）、<a href="https://typst.app/">Typst</a>（現代的で瞬時に仕上がる組版）。</p>
+        <div class="cmd"><button type="button" class="cmd-copy">コピー</button><pre><code>environment.systemPackages = with pkgs; [ onlyoffice-desktopeditors libreoffice obsidian typst ];</code></pre></div>
+      </article>
+
+      <article class="app-card" data-cat="audio" data-tags="ableton fl studio logic pro daw music production bitwig reaper ardour pipewire synthesizer midi dj mixxx">
+        <span class="sov-k">オーディオと音楽 · DAWとDJ</span>
+        <h3>Ableton、Logic、音楽制作</h3>
+        <p><strong>商用ネイティブの代表格：</strong><a href="https://www.bitwig.com/">Bitwig Studio</a>（元Abletonの技術者が開発した、モジュラーシンセのグリッドを備えた一級のLinuxネイティブDAW）と<a href="https://www.reaper.fm/">REAPER</a>（非常に安定した超軽量の商用DAW）。</p>
+        <p><strong>オープンで低遅延の構成：</strong><a href="https://ardour.org/">Ardour</a>、<a href="https://mixxx.org/">Mixxx</a>（MIDIコントローラー対応のライブDJデッキ）、TlonixのPipeWire低遅延オーディオ層。さらに自社の<a href="ja/music.html">Klangy</a>とそのスタジオもあります。</p>
+        <div class="cmd"><button type="button" class="cmd-copy">コピー</button><pre><code>environment.systemPackages = with pkgs; [ bitwig-studio reaper ardour mixxx ];</code></pre></div>
+      </article>
+
+      <article class="app-card" data-cat="coding" data-tags="vscode cursor zed neovim jetbrains intellij claude codex ai ollama llama.cpp git docker podman">
+        <span class="sov-k">コーディングとAI · エディターとエージェント</span>
+        <h3>エディター、IDE、AIエージェント</h3>
+        <p><strong>商用と最先端：</strong><a href="https://code.visualstudio.com/">VS Code</a>、<a href="https://www.cursor.com/">Cursor</a>、<a href="https://www.jetbrains.com/">JetBrains</a>の全製品はLinuxでネイティブに動きます。ターミナルのコーディングエージェント（Claude Code、Codex CLI、Gemini CLI）も同様です。</p>
+        <p><strong>高速でローカル重視：</strong><a href="https://zed.dev/">Zed</a>（GPUで描画するRust製エディター）、<a href="https://neovim.io/">Neovim</a>、ローカルの重みを動かす<a href="https://ollama.com/">Ollama</a>と<a href="https://github.com/ggml-org/llama.cpp">llama.cpp</a>、そして<code>nix develop</code>によるプロジェクトごとの再現可能なシェル。</p>
+        <div class="cmd"><button type="button" class="cmd-copy">コピー</button><pre><code>environment.systemPackages = with pkgs; [ zed-editor vscode neovim git ripgrep ];</code></pre></div>
+      </article>
+
+      <article class="app-card" data-cat="comms" data-tags="simplex signal telegram discord slack whatsapp browser brave firefox tor thunderbird email vpn wireguard">
+        <span class="sov-k">通信とプライバシー · メッセンジャーとブラウザー</span>
+        <h3>メッセンジャー、メール、ブラウザー</h3>
+        <p><strong>日常と仕事：</strong>Slack、Discord、Telegram、Zoom、Spotifyは、いずれもLinuxネイティブアプリか、きれいに動くウェブアプリを提供しています。<a href="https://brave.com/">Brave</a>と<a href="https://www.mozilla.org/firefox/">Firefox</a>は、ハードウェア動画アクセラレーションを完全に使って動きます。</p>
+        <p><strong>プライベートでメタデータを残さない：</strong><a href="https://simplex.chat/">SimpleX Chat</a>（ユーザーIDが一切ない）、<a href="https://signal.org/">Signal</a>、<a href="https://www.torproject.org/">Tor Browser</a>、<a href="https://www.thunderbird.net/">Thunderbird</a>。<a href="ja/tech-messaging.html">プライベートなメッセージ</a>と<a href="ja/tech-networks.html">強靭なネットワーク</a>のガイドもご覧ください。</p>
+        <div class="cmd"><button type="button" class="cmd-copy">コピー</button><pre><code>environment.systemPackages = with pkgs; [ brave simplex-chat-desktop signal-desktop tor-browser ];</code></pre></div>
+      </article>
+
+      <article class="app-card" data-cat="gaming" data-tags="steam proton games windows exe bottles wine lutris heroic epic gog vm qemu">
+        <span class="sov-k">ゲームとWindowsアプリ · 互換性</span>
+        <h3>Steam、ゲーム、Windowsソフトウェア</h3>
+        <p><strong>ゲーム：</strong><a href="https://store.steampowered.com/">Steam</a>とValveのProtonで、最近のPCゲームの大多数がネイティブに近い速さでそのまま動きます（各タイトルは<a href="https://www.protondb.com/">ProtonDB</a>で確認できます）。<a href="https://heroicgameslauncher.com/">Heroic</a>はGOGとEpicに対応します。</p>
+        <p><strong>Windowsのデスクトップアプリ：</strong><a href="https://usebottles.com/">Bottles</a>は単体のWindows <code>.exe</code>アプリをWineでサンドボックス化してきれいに動かし、QEMU/KVMはWindowsでしか動かない重い作業をネイティブに近いCPU速度で処理します。</p>
+        <div class="cmd"><button type="button" class="cmd-copy">コピー</button><pre><code>programs.steam.enable = true;
+environment.systemPackages = with pkgs; [ bottles heroic ];</code></pre></div>
+      </article>
+    </div>
+
+    <div class="cta reveal" data-gap="5"><a class="btn primary" href="ja/install.html">Tlonixをインストール</a> <a class="btn" href="ja/guide.html">Virgilに会う</a> <a class="btn quiet" href="ja/sovereignty.html">自由の技術</a></div>
+  </div>
+</section>
+
+</main>
+</body>
+</html>

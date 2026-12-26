@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="zh" dir="ltr" data-locale="zh" class="no-js">
+<head>
+<base href="../">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>内容寻址存储与开放公地 · Tlonix</title>
+<meta name="description" content="IPFS、BitTorrent、Nix store 和开放文化公地如何让任何人永久地发布、验证和分享图书、音乐和软件。">
+<meta name="theme-color" content="#040405">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="img/brand/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="img/brand/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="内容寻址存储与开放公地 · Tlonix">
+<meta property="og:description" content="IPFS、BitTorrent、Nix store 和开放文化公地如何让任何人永久地发布、验证和分享图书、音乐和软件。">
+<meta property="og:url" content="https://tlonix.com/zh/tech-storage.html">
+<link rel="canonical" href="https://tlonix.com/zh/tech-storage.html">
+<!-- i18n: the same page in each language -->
+<link rel="alternate" hreflang="en" href="https://tlonix.com/tech-storage.html">
+<link rel="alternate" hreflang="de" href="https://tlonix.com/de/tech-storage.html">
+<link rel="alternate" hreflang="fr" href="https://tlonix.com/fr/tech-storage.html">
+<link rel="alternate" hreflang="es" href="https://tlonix.com/es/tech-storage.html">
+<link rel="alternate" hreflang="pt-BR" href="https://tlonix.com/pt-BR/tech-storage.html">
+<link rel="alternate" hreflang="ru" href="https://tlonix.com/ru/tech-storage.html">
+<link rel="alternate" hreflang="ja" href="https://tlonix.com/ja/tech-storage.html">
+<link rel="alternate" hreflang="zh" href="https://tlonix.com/zh/tech-storage.html">
+<link rel="alternate" hreflang="ko" href="https://tlonix.com/ko/tech-storage.html">
+<link rel="alternate" hreflang="x-default" href="https://tlonix.com/tech-storage.html">
+<meta property="og:image" content="https://tlonix.com/img/brand/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="计算生成的夜空之上的 Tlonix 字标">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="css/sky.css">
+<script src="brand.js"></script>
+<script src="js/tz-places.js"></script>
+<script src="js/astro.js"></script>
+<script src="js/theme.js"></script>
+<script>document.documentElement.classList.replace("no-js", "js")</script>
+<script src="js/vendor/langkit-format.js" defer></script>
+<script src="zh/messages.js" defer></script>
+<script src="js/common.js" defer></script>
+<script src="account/loader.js" defer></script>
+<script src="js/music.js" defer></script>
+<script src="js/sky-spec.js" defer></script>
+<script src="js/molecules-data.js" defer></script>
+<script src="js/molecules.js" defer></script>
+<script src="js/place.js" defer></script>
+<script src="js/sky-data.js" defer></script>
+<script src="js/sky.js" defer></script>
+<script src="js/bio.js" defer></script>
+</head>
+<body>
+<noscript><nav class="wrap noscript-nav" aria-label="页面"><a href="zh/index.html">概览</a> · <a href="zh/sky.html">天空</a> · <a href="zh/worlds.html">世界</a> · <a href="zh/music.html">音乐</a> · <a href="zh/spiral.html">螺旋</a> · <a href="zh/start.html">快速上手</a> · <a href="zh/install.html">安装</a> · <a href="zh/apps.html">应用与迁移</a> · <a href="zh/guide.html">向导 Virgil</a> · <a href="zh/manual.html">手册</a> · <a href="zh/hardware.html">硬件</a> · <a href="zh/mission.html">使命与路线图</a> · <a href="zh/technology.html">工作原理</a> · <a href="zh/sovereignty.html">自由的技术</a> · <a href="zh/thesis.html">未来走向</a> · <a href="zh/orbis.html">Orbis</a> · <a href="zh/library.html">文库</a> · <a href="zh/frontier.html">前沿</a> · <a href="zh/whitepaper.html">白皮书</a> · <a href="zh/contribute.html">参与贡献</a> · <a href="zh/log.html">日志</a></nav></noscript>
+
+<main id="main">
+
+<section class="band-top" aria-labelledby="page-title">
+  <div class="sky" data-sky="band" data-mood="clear" aria-hidden="true"></div>
+  <div class="art" aria-hidden="true"><canvas class="bio" data-piece="seahorse" data-seed="53"></canvas></div>
+  <div class="wrap">
+    <p class="eyebrow"><a href="zh/sovereignty.html">自由的技术</a><span class="sep" aria-hidden="true"></span><span>知识与文化</span></p>
+    <h1 id="page-title">内容寻址存储。<em>文件依其本身命名，而非依谁控制服务器。</em></h1>
+    <p class="lede">在今天的网络上，链接指向某个房东的服务器。如果公司倒闭、改了条款或悄悄改了文件，链接就会失效或撒谎。内容寻址系统把这个模式倒了过来：每个文件以其密码学指纹命名，任何人都能做镜像，你自己的机器验证每个字节都是真的。</p>
+    <div class="cta">
+      <a class="btn primary" href="zh/tech-storage.html#what">阅读入门</a>
+      <button type="button" class="btn" data-ask="IPFS 和 Nix store 这样的内容寻址存储如何工作？它与 Libhaven 和 Soundkit 有何关系？">问 Virgil</button>
+      <a class="btn quiet" href="zh/sovereignty.html">所有技术</a>
+    </div>
+  </div>
+</section>
+
+<section id="what" aria-labelledby="what-title" data-index="它是什么">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">01</span><span class="t">它是什么</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="what-title">用密码学哈希为数据寻址。</h2>
+    <p class="intro reveal">用 SHA-256 对文件做哈希，会得到一个独一无二的数学指纹。改动一个逗号或像素，指纹就完全改变。<a href="https://ipfs.tech/">IPFS</a>、BitTorrent、Git 和 <a href="https://nixos.org/">Nix store</a> 等协议就用这个指纹本身作为地址。</p>
+    <p class="intro reveal">这个简单的想法带来两种超能力：<strong>持久</strong>（只要任何地方还有一个节点持有该文件，它就可以取到）和<strong>可验证</strong>（你可以从不受信任的陌生人那里获取软件包、图书或录音，并在本地以数学上的确定性验证它未被篡改）。</p>
+  </div>
+</section>
+
+<section id="why" aria-labelledby="why-title" data-index="为什么重要">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">02</span><span class="t">为什么重要</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="why-title">保存人类知识、艺术和共享图书馆。</h2>
+    <p class="intro reveal">数字文化出奇地脆弱——流媒体平台一夜之间下架专辑，出版商远程改动电子书，链接失效在十年内抹掉科学数据集。内容寻址分发让公有领域音乐、科学文献、开放软件和社区目录能够世代完好保存。</p>
+    <p class="intro reveal">配合实体共享网络——邻里之间互借图书、黑胶唱片和工具——开放协议把孤立的个人收藏变成有韧性的全球公地，无需一家中心化公司拥有它。</p>
+  </div>
+</section>
+
+<section id="relation" aria-labelledby="relation-title" data-index="在我们的生态中">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">03</span><span class="t">它与 Tlonix 及我们项目的联系</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="relation-title">Tlonix 和我们的项目在其中的位置。</h2>
+    <div class="sov-grid reveal">
+      <article class="sov-card"><span class="sov-k">Tlonix 中的 Nix store <span class="st st-today">现已可用</span></span><p>Tlonix 中的每一个二进制文件、库、着色器和配置都按内容寻址并锁定在 <code>flake.lock</code> 中，执行前经过验证。</p></article>
+      <article class="sov-card"><span class="sov-k">Libhaven <span class="st st-dev">开发中</span></span><p><a href="https://www.orangecat.ch/projects/67e994f3-8c3e-44c1-9d2a-55a0e1bcb4ad">Libhaven</a>（在 OrangeCat 上）把同样的分布式精神带到实体书架、公共书箱、黑胶唱片和艺术品——一座全球邻里图书馆。</p></article>
+      <article class="sov-card"><span class="sov-k">音乐 <span class="st st-today">现已可用</span></span><p><a href="zh/music.html">Klangy</a> 只播放任何人都可以复制和分享的录音，并说明每段的来源。它的引擎 <code>@bitbaum/soundkit</code> 拒绝任何其他许可证。</p></article>
+    </div>
+  </div>
+</section>
+
+<section id="deeper" aria-labelledby="deeper-title" data-index="深入了解">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">04</span><span class="t">一手资料与下一步</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="deeper-title">阅读原始资料。<span class="soft">探索技术栈的其余部分。</span></h2>
+    <ul class="inst-limits reveal">
+      <li><a href="https://ipfs.tech/">IPFS — InterPlanetary File System</a></li>
+      <li><a href="zh/music.html">探索 Klangy，Tlonix 的免费音乐应用</a></li>
+      <li><a href="https://www.orangecat.ch/projects/67e994f3-8c3e-44c1-9d2a-55a0e1bcb4ad">OrangeCat 上的 Libhaven 项目草案</a></li>
+      <li><a href="zh/technology.html">Nix store 如何支撑 Tlonix</a></li>
+    </ul>
+    <div class="tech-pager reveal"><a class="btn quiet" href="zh/tech-networks.html">← 韧性与抗审查网络</a> <a class="btn" href="zh/sovereignty.html">全部 10 项技术</a> <a class="btn primary" href="zh/tech-money.html">健全货币与密码学隐私 →</a></div>
+  </div>
+</section>
+
+</main>
+</body>
+</html>

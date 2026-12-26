@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="zh" dir="ltr" data-locale="zh" class="no-js">
+<head>
+<base href="../">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>世界 · Tlonix</title>
+<meta name="description" content="Worlds: landscapes beneath the real sky, lit by it. Choose one of twelve, drawn in your browser, and drag the hour through dusk and night. On the Tlonix desktop: one a day, and teleporting through the emblem.">
+<meta name="theme-color" content="#040405">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="img/brand/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="img/brand/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="世界 · Tlonix">
+<meta property="og:description" content="Worlds: landscapes beneath the real sky, lit by it. Choose one of twelve, drawn in your browser, and drag the hour through dusk and night.">
+<meta property="og:url" content="https://tlonix.com/zh/worlds.html">
+<link rel="canonical" href="https://tlonix.com/zh/worlds.html">
+<!-- i18n: the same page in each language -->
+<link rel="alternate" hreflang="en" href="https://tlonix.com/worlds.html">
+<link rel="alternate" hreflang="de" href="https://tlonix.com/de/worlds.html">
+<link rel="alternate" hreflang="fr" href="https://tlonix.com/fr/worlds.html">
+<link rel="alternate" hreflang="es" href="https://tlonix.com/es/worlds.html">
+<link rel="alternate" hreflang="pt-BR" href="https://tlonix.com/pt-BR/worlds.html">
+<link rel="alternate" hreflang="ru" href="https://tlonix.com/ru/worlds.html">
+<link rel="alternate" hreflang="ja" href="https://tlonix.com/ja/worlds.html">
+<link rel="alternate" hreflang="zh" href="https://tlonix.com/zh/worlds.html">
+<link rel="alternate" hreflang="ko" href="https://tlonix.com/ko/worlds.html">
+<link rel="alternate" hreflang="x-default" href="https://tlonix.com/worlds.html">
+<meta property="og:image" content="https://tlonix.com/img/brand/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="计算生成的夜空之上的 Tlonix 字标">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="css/sky.css">
+<script src="brand.js"></script>
+<script src="js/tz-places.js"></script>
+<script src="js/astro.js"></script>
+<script src="js/theme.js"></script>
+<script>document.documentElement.classList.replace("no-js", "js")</script>
+<script src="js/vendor/langkit-format.js" defer></script>
+<script src="zh/messages.js" defer></script>
+<script src="js/common.js" defer></script>
+<script src="account/loader.js" defer></script>
+<script src="js/music.js" defer></script>
+<script src="js/sky-spec.js" defer></script>
+<script src="js/molecules-data.js" defer></script>
+<script src="js/molecules.js" defer></script>
+<script src="js/place.js" defer></script>
+<script src="js/sky-data.js" defer></script>
+<script src="js/sky.js" defer></script>
+<script src="worlds/adapter.js" defer></script>
+<script src="js/worlds-stage.js" defer></script>
+</head>
+<body>
+<noscript><nav class="wrap noscript-nav" aria-label="页面"><a href="zh/index.html">概览</a> · <a href="zh/sky.html">天空</a> · <a href="zh/music.html">音乐</a> · <a href="zh/spiral.html">螺旋</a> · <a href="zh/start.html">快速上手</a> · <a href="zh/install.html">安装</a> · <a href="zh/apps.html">应用与迁移</a> · <a href="zh/guide.html">向导 Virgil</a> · <a href="zh/manual.html">手册</a> · <a href="zh/hardware.html">硬件</a> · <a href="zh/mission.html">使命与路线图</a> · <a href="zh/technology.html">工作原理</a> · <a href="zh/sovereignty.html">自由的技术</a> · <a href="zh/thesis.html">未来走向</a> · <a href="zh/orbis.html">Orbis</a> · <a href="zh/library.html">文库</a> · <a href="zh/frontier.html">前沿</a> · <a href="zh/whitepaper.html">白皮书</a> · <a href="zh/contribute.html">参与贡献</a> · <a href="zh/log.html">日志</a></nav></noscript>
+
+<main id="main">
+
+<section class="wgallery" id="worlds" aria-labelledby="page-title" data-index="世界">
+  <div class="sky" data-sky="band" data-mood="clear" aria-hidden="true"></div>
+  <div class="wrap">
+    <p class="eyebrow"><span>世界</span><span class="sep" aria-hidden="true"></span><span>IV</span></p>
+    <h1 id="page-title">你天空下的世界。<em>由真实的天空照亮。</em></h1>
+    <p class="lede">选一个世界，走进去。每一个都实时绘制，头顶就是此刻你上方的天空。</p>
+    <details class="how"><summary>怎么做到的？</summary><div class="how-body"><p>这里的每个世界都是我们写的一个小程序，由你的浏览器绘制、由真实的天空照亮；每天换一个新的。下一步是开口说话就能改动它，再之后是制作自己的世界；两者都在<span class="st st-plan">计划中</span>，尚未实现。</p><p>同样的工作方式已经能改动计算机本身，针对 <span data-guide-name>Virgil</span> 认识的设置、心情和应用：你说出来，<span data-guide-name>Virgil</span> 提议对描述的改动，你保留或撤销。</p></div></details>
+    <ul class="wcards" aria-label="全部世界">
+      <li id="w-lake"><a class="wcard" href="zh/worlds.html#w-lake" data-world="lake"><img src="worlds/lake/preview.jpg" alt="" width="1280" height="720"><span class="wcard-today" hidden>今日世界</span><b class="wname">星之湖</b><span class="wd">老冷杉下的静水，一星不差地盛着真实的天空；对岸有一扇亮着的窗。</span></a></li>
+      <li id="w-cathedral"><a class="wcard" href="zh/worlds.html#w-cathedral" data-world="cathedral"><img src="worlds/cathedral/preview.jpg" alt="" width="1280" height="720"><span class="wcard-today" hidden>今日世界</span><b class="wname">生物机械大教堂</b><span class="wd">椎骨状肋拱构成的中殿，向真实的天空敞开，地面是一片静止的黑水；天黑后点一盏灯。</span></a></li>
+      <li id="w-playa"><a class="wcard" href="zh/worlds.html#w-playa" data-world="playa"><img src="worlds/playa/preview.jpg" alt="" width="1280" height="720"><span class="wcard-today" hidden>今日世界</span><b class="wname">乌克巴尔</b><span class="wd">干涸的湖床平展到天际，上面立着一座网格穹顶。它的影子落在尘土上；日落后，里面燃起一团火。</span></a></li>
+      <li id="w-neurons"><a class="wcard" href="zh/worlds.html#w-neurons" data-world="neurons"><img src="worlds/neurons/preview.jpg" alt="" width="1280" height="720"><span class="wcard-today" hidden>今日世界</span><b class="wname">神经元森林</b><span class="wd">本身就是神经元的树，在缓慢地思考。天黑后你能看到一个念头传过。</span></a></li>
+      <li id="w-babel"><a class="wcard" href="zh/worlds.html#w-babel" data-world="babel"><img src="worlds/babel/preview.jpg" alt="" width="1280" height="720"><span class="wcard-today" hidden>今日世界</span><b class="wname">巴别图书馆</b><span class="wd">一口无底的六边形深井：拱门后是一廊廊书籍，层层叠叠，每个开间一盏灯，每个转角盘着一道楼梯，一座桥横跨其间；井口之上是天空。</span></a></li>
+      <li id="w-garden"><a class="wcard" href="zh/worlds.html#w-garden" data-world="garden"><img src="worlds/garden/preview.jpg" alt="" width="1280" height="720"><span class="wcard-today" hidden>今日世界</span><b class="wname">分子花园</b><span class="wd">玻璃茎上开着晶格花朵，立在一层静水中，被完整地倒映。天黑后，其中一朵托着一粒光的种子。</span></a></li>
+      <li id="w-rotorelief"><a class="wcard" href="zh/worlds.html#w-rotorelief" data-world="rotorelief"><img src="worlds/rotorelief/preview.jpg" alt="" width="1280" height="720" loading="lazy"><span class="wcard-today" hidden>今日世界</span><b class="wname">海上之轮</b><span class="wd">一片静海。太阳周围，夜里则是月亮周围，有宽如天空的光环，一环套一环，圆心各不相同，倒映在水中，转得慢到看不出来。</span></a></li>
+      <li id="w-cyclical"><a class="wcard" href="zh/worlds.html#w-cyclical" data-world="cyclical"><img src="worlds/cyclical/preview.jpg" alt="" width="1280" height="720" loading="lazy"><span class="wcard-today" hidden>今日世界</span><b class="wname">循环的夜</b><span class="wd">圣诞之夜再度来临：一个戴青铜护目镜的身影，镜片里满是星星，一轮锻铁的螺旋太阳在它上方的金盘上转动，一支粉色蜡烛，还有一片承接阴影的橙色云海。</span></a></li>
+      <li id="w-forking"><a class="wcard" href="zh/worlds.html#w-forking" data-world="forking"><img src="worlds/forking/preview.jpg" alt="" width="1280" height="720" loading="lazy"><span class="wcard-today" hidden>今日世界</span><b class="wname">小径分岔的花园</b><span class="wd">一条淡色小路分岔，再分岔，伸向地平线；黄昏后每个岔口亮一盏灯笼。</span></a></li>
+      <li id="w-foundry"><a class="wcard" href="zh/worlds.html#w-foundry" data-world="foundry"><img src="worlds/foundry/preview.jpg" alt="" width="1280" height="720" loading="lazy"><span class="wcard-today" hidden>今日世界</span><b class="wname">蒸汽工场</b><span class="wd">真实天空下的单色工业场院：砖窑、铁烟囱和桁架桥；缓缓的蒸汽羽流飘过水洼，天黑后水中映着一盏钨丝工作灯。</span></a></li>
+      <li id="w-village"><a class="wcard" href="zh/worlds.html#w-village" data-world="village"><img src="worlds/village/preview.jpg" alt="" width="1280" height="720" loading="lazy"><span class="wcard-today" hidden>今日世界</span><b class="wname">炉火小巷</b><span class="wd">真实星空下，一座安静的村庄依偎在幽暗的谷地山脊上，斜石板屋顶和一座石尖塔，黄昏后窗里透出温暖的炉火，炊烟飘散。</span></a></li>
+      <li id="w-brutalist"><a class="wcard" href="zh/worlds.html#w-brutalist" data-world="brutalist"><img src="worlds/brutalist/preview.jpg" alt="" width="1280" height="720" loading="lazy"><span class="wcard-today" hidden>今日世界</span><b class="wname">雨区</b><span class="wd">层层退台的混凝土高楼和高架步道衬着真实的天空；雨水打湿的沥青路上方，几扇孤零零的暖窗一直亮到深夜。</span></a></li>
+    </ul>
+    <p class="wmake"><a href="zh/contribute.html">更多世界正在制作中。<span>画一个吧：一个世界就是一幅画和几行代码。</span></a></p>
+  </div>
+</section>
+
+<section class="wstage" aria-label="一个世界">
+  <div class="sky" data-sky="stage" aria-hidden="true"></div>
+  <canvas class="world-land" aria-hidden="true"></canvas><canvas class="world-land" aria-hidden="true"></canvas>
+  <div class="wintro">
+    <p class="wtoday" hidden>今日世界</p>
+    <h2 class="wintro-name"></h2>
+    <p class="wcap-line"></p>
+  </div>
+  <p class="wtag" aria-hidden="true"></p>
+  <p class="sr" id="wsay" aria-live="polite"></p>
+  <div class="wbar" role="group" aria-label="这个世界与时刻">
+    <a class="wall" href="zh/worlds.html" aria-label="全部世界"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="4.5" y="4.5" width="6" height="6" rx="1.2"/><rect x="13.5" y="4.5" width="6" height="6" rx="1.2"/><rect x="4.5" y="13.5" width="6" height="6" rx="1.2"/><rect x="13.5" y="13.5" width="6" height="6" rx="1.2"/></svg><span>全部世界</span></a>
+    <div class="wturn">
+      <button type="button" class="wprev wico" aria-label="上一个世界"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6 8.5 12l6 6"/></svg></button>
+      <p class="wbar-name" aria-hidden="true"></p>
+      <button type="button" class="wnext wico" aria-label="下一个世界"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 6l6 6-6 6"/></svg></button>
+    </div>
+    <div class="stage-ctl wtime">
+      <label><span class="sr">时刻</span><input type="range" id="stage-hour" min="0" max="1435" step="5" value="0" disabled></label>
+      <input type="range" id="stage-day" min="-182" max="182" step="1" value="0" hidden disabled>
+      <p class="stage-when" id="stage-when" aria-live="polite">现在</p>
+      <button type="button" class="wnow" id="stage-now">现在</button>
+    </div>
+    <div class="wtools">
+      <button type="button" class="weye wico" aria-pressed="false" aria-label="隐藏控件（H）" data-tip="Hide the controls · H"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.5-6.5 9.5-6.5S21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/></svg></button>
+      <button type="button" class="wfull wico" aria-label="全屏（F）" data-tip="Full screen · F"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
+      <span class="wpill-slot"></span>
+    </div>
+  </div>
+</section>
+
+<section id="how" aria-labelledby="how-title" data-index="方法">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">01</span><span class="t">世界如何运作</span><span class="rule"></span><span class="st st-dev">开发中</span></div>
+    <h2 class="title reveal" id="how-title">下面是大地，上面是真实的天空。</h2>
+    <p class="intro reveal">一个世界是展现在真实天空下、由它照亮的风景。</p>
+    <details class="how reveal"><summary>怎么做到的？</summary><div class="how-body"><p>天空按你的地点和时间计算，大地从同一个太阳和月亮取光：黄昏时变暖，夜里变暗、其中的灯光开始发亮，起雾时则融入空气。在桌面上，每天会为你选一个世界；你可以换一个，或带来自己的。</p></div></details>
+    <p class="intro reveal">选一个，然后拖动时刻。方向键和滑动可在世界之间切换；H 隐藏控件，F 铺满屏幕。</p>
+    <details class="how reveal"><summary>怎么做到的？</summary><div class="how-body"><p>The twelve above are drawn live by your browser's graphics card: each World is one small program (a fragment shader) that takes the computed sky as its light, and the exact same code runs on the Tlonix desktop.</p><p>每个世界是一个片元着色器：一个由你的显卡为画面每个像素运行的小程序。天空以两种方式交给它：数值（太阳和月亮的位置、云、雨）和已经画好的画面，这样静水就能盛住真实的星星。哪个世界是今天的，由网站和桌面共用的一条规则决定，因此同一天大家看到的是同一个。</p><p class="eg"><span class="label">示例</span>在乌克巴尔把时刻拖过日落。太阳高度降到地平线以下，穹顶在最后的光线中变暗，里面的火点燃了。</p><p class="how-ask"><a href="zh/glossary.html" class="ask-link" data-ask="How is a World drawn, and how is today's chosen?">向 <span data-guide-name>Virgil</span> 问问这个</a></p></div></details>
+    <figure class="still reveal">
+      <img src="img/sky/summer-night.webp" alt="晴朗的七月夜晚 23:30 的桌面动态壁纸，未加载任何世界：银河沿着它的真实平面延伸。" width="1600" height="900" loading="lazy">
+      <figcaption class="plate-cap">如今的桌面：它的壁纸由自带的预览工具渲染，未加载任何世界，因此只显示真实的天空。更多时刻见<a href="zh/sky.html#desktop">天空页面</a>。</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section id="days" aria-labelledby="days-title" data-index="仅此一次">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">02</span><span class="t">只来一次的世界</span><span class="rule"></span><span class="st st-idea">设想</span></div>
+    <h2 class="title reveal" id="days-title">有些清晨属于某个日子。</h2>
+    <div class="mission-lines">
+      <article class="reveal"><span class="k">为某一天</span><p class="small">一个世界可以只属于某个日期：至日、日食、一次发射、只有你知道的纪念日。那天早上它在，第二天就不见了。</p></article>
+      <article class="reveal"><span class="k">为某件事</span><p class="small">发生在世界上或你生活中的某件事，可以留下一个世界，为那一天绘制，从此不再出现。</p></article>
+      <article class="reveal"><span class="k">合你的品味</span><p class="small">系统留意你保留哪些世界、跳过哪些世界，并在你允许时朝那个方向绘制新的。你的品味留在你的机器上。</p></article>
+    </div>
+    <p class="cite reveal">于 2026-12-18 作为设想记录下来；这些目前都不存在。每日轮换本身正在开发中。</p>
+  </div>
+</section>
+
+<section id="making" aria-labelledby="making-title" data-index="制作">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">03</span><span class="t">制作一个世界</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="making-title">一只手。一种调色。<span class="soft">底下是同一片天空。</span></h2>
+    <div class="rules2">
+      <div class="reveal">
+        <span class="label">一个世界是如何制成的</span>
+        <ol class="ol-rules" data-gap="3">
+          <li><b>天空是纯净平整的白色。</b>系统把它去掉，换上真实的天空。</li>
+          <li><b>在柔和均匀的日光下绘制。</b>不画日落，不画夜晚：系统按真实时刻重新打光，本来就暗的画无法重新打光。</li>
+          <li><b>每条提示词末尾都是同一段风格描述，</b>让所有世界看起来出自同一只手。</li>
+        </ol>
+<pre class="styleblock"><span class="c"># the shared style block</span>
+fantasy matte painting, enchanted storybook magical realism,
+surreal and dreamlike, painterly, rich detail, soft even overcast
+daylight, wide cinematic landscape filling the lower half of the
+image, the entire sky above the horizon is empty plain flat pure
+white, 16:9</pre>
+        <p class="body" data-gap="3">用你自己的图像密钥、免费生成器、本地模型或可选的托管模型制作。以后向导可以应要求制作。精选的世界发布时，图像旁记录着提示词、模型和许可证。</p>
+      </div>
+      <div class="reveal">
+        <span class="label">一张图，绝不混两种风格</span>
+        <ol class="ol-rules" data-gap="3">
+          <li>给天空上色的同一个太阳和月亮，为世界重新打光。</li>
+          <li>远处的大地融入地平线的颜色：空气透视。</li>
+          <li>整个画面统一调色、统一颗粒。</li>
+          <li>一套中的每个世界来自同一生成器、提示风格和调色；混杂来源要么调到一致，要么舍弃。</li>
+          <li>星座和分子是淡淡的光，绝不做成界面。</li>
+        </ol>
+        <ul class="statlist" data-gap="4">
+          <li><span>为世界重新打光的引擎</span><span class="st st-today">现已可用</span></li>
+          <li><span>第一批绘制的世界</span><span class="st st-dev">开发中</span></li>
+          <li><span>选择器，以及每天一个不同的世界</span><span class="st st-dev">开发中</span></li>
+          <li><span>为某一日期或事件制作的世界</span><span class="st st-idea">设想</span></li>
+          <li><span>经同意后学习你的品味，制作新世界</span><span class="st st-idea">设想</span></li>
+        </ul>
+      </div>
+    </div>
+    <p class="cite reveal" data-gap="4">天空如何计算、一幅画如何变成一个世界，见<a href="zh/manual.html#sky">手册</a>。</p>
+  </div>
+</section>
+
+</main>
+</body>
+</html>

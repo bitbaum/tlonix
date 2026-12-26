@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="zh" dir="ltr" data-locale="zh" class="no-js">
+<head>
+<base href="../">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>参与贡献 · Tlonix</title>
+<meta name="description" content="如何帮助编写 Tlonix：网站及其天空引擎、Nix 模块、世界画作、音乐、翻译、在你自己的笔记本上测试、文档和想法。一项改动如何走完流程、我们如何相处，以及许可证。">
+<meta name="theme-color" content="#040405">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="img/brand/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="img/brand/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="参与贡献 · Tlonix">
+<meta property="og:description" content="如何帮助编写 Tlonix：代码、Nix 模块、世界画作、音乐、翻译、在你自己的笔记本上测试、文档和想法。">
+<meta property="og:url" content="https://tlonix.com/zh/contribute.html">
+<link rel="canonical" href="https://tlonix.com/zh/contribute.html">
+<!-- i18n: the same page in each language -->
+<link rel="alternate" hreflang="en" href="https://tlonix.com/contribute.html">
+<link rel="alternate" hreflang="de" href="https://tlonix.com/de/contribute.html">
+<link rel="alternate" hreflang="fr" href="https://tlonix.com/fr/contribute.html">
+<link rel="alternate" hreflang="es" href="https://tlonix.com/es/contribute.html">
+<link rel="alternate" hreflang="pt-BR" href="https://tlonix.com/pt-BR/contribute.html">
+<link rel="alternate" hreflang="ru" href="https://tlonix.com/ru/contribute.html">
+<link rel="alternate" hreflang="ja" href="https://tlonix.com/ja/contribute.html">
+<link rel="alternate" hreflang="zh" href="https://tlonix.com/zh/contribute.html">
+<link rel="alternate" hreflang="ko" href="https://tlonix.com/ko/contribute.html">
+<link rel="alternate" hreflang="x-default" href="https://tlonix.com/contribute.html">
+<meta property="og:image" content="https://tlonix.com/img/brand/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="计算生成的夜空之上的 Tlonix 字标">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="css/sky.css">
+<script src="brand.js"></script>
+<script src="js/tz-places.js"></script>
+<script src="js/astro.js"></script>
+<script src="js/theme.js"></script>
+<script>document.documentElement.classList.replace("no-js", "js")</script>
+<script src="js/vendor/langkit-format.js" defer></script>
+<script src="zh/messages.js" defer></script>
+<script src="js/common.js" defer></script>
+<script src="account/loader.js" defer></script>
+<script src="js/music.js" defer></script>
+<script src="js/sky-spec.js" defer></script>
+<script src="js/molecules-data.js" defer></script>
+<script src="js/molecules.js" defer></script>
+<script src="js/place.js" defer></script>
+<script src="js/sky-data.js" defer></script>
+<script src="js/sky.js" defer></script>
+<script src="js/bio.js" defer></script>
+</head>
+<body>
+<noscript><nav class="wrap noscript-nav" aria-label="页面"><a href="zh/index.html">概览</a> · <a href="zh/sky.html">天空</a> · <a href="zh/worlds.html">世界</a> · <a href="zh/music.html">音乐</a> · <a href="zh/spiral.html">螺旋</a> · <a href="zh/start.html">快速上手</a> · <a href="zh/install.html">安装</a> · <a href="zh/apps.html">应用与迁移</a> · <a href="zh/guide.html">向导 Virgil</a> · <a href="zh/manual.html">手册</a> · <a href="zh/hardware.html">硬件</a> · <a href="zh/mission.html">使命与路线图</a> · <a href="zh/technology.html">工作原理</a> · <a href="zh/sovereignty.html">自由的技术</a> · <a href="zh/thesis.html">未来走向</a> · <a href="zh/orbis.html">Orbis</a> · <a href="zh/library.html">文库</a> · <a href="zh/frontier.html">前沿</a> · <a href="zh/whitepaper.html">白皮书</a> · <a href="zh/log.html">日志</a></nav></noscript>
+
+<main id="main">
+
+<section class="band-top" aria-labelledby="page-title">
+  <div class="sky" data-sky="band" aria-hidden="true"></div>
+  <div class="art" aria-hidden="true"><canvas class="bio" data-piece="forks" data-seed="9"></canvas></div>
+  <div class="wrap">
+    <p class="eyebrow"><span>参与贡献</span><span class="sep" aria-hidden="true"></span><span>加入</span></p>
+    <h1 id="page-title">添上一行。<em>这个世界仍在书写之中。</em></h1>
+    <p class="lede"><span data-os></span> 还处于早期：想法走得比代码远。这正是加入的好时机，因为现在写下的东西决定了其余部分从何处生长。下面说明哪些已经开放、什么帮助最大、一项改动如何走完流程，以及过程中我们如何相处。</p>
+  </div>
+</section>
+
+<section id="open" aria-labelledby="open-title" data-index="开放">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">01</span><span class="t">开放了什么</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="open-title">今天只有一个仓库。<span class="soft">随着这台笔记本长成一个发行版，会有更多。</span></h2>
+    <div class="split">
+      <div class="reveal">
+        <p class="body">公开仓库 <a href="https://github.com/bitbaum/tlonix">bitbaum/tlonix</a> 存放着本网站：无需构建步骤的纯 HTML、CSS 和 JavaScript，在每个页面上方绘制星辰的天空引擎，以及支撑天气、注册和向导的服务器（一个带 Postgres 数据库的 Next.js 应用）。<span class="st st-today">现已可用</span></p>
+        <p class="body" data-gap="s">The distribution is in the same repository: a preview USB installer image (<a href="zh/install.html#iso">v0.3.0-preview</a>) installs <span data-os></span> onto an empty x86-64 laptop with LUKS2 encryption, and the same NixOS module installs onto an existing NixOS machine in <a href="zh/install.html#nixos">three commands</a>. <span class="st st-today">works today</span></p>
+      </div>
+      <div class="reveal">
+        <ul class="limits">
+          <li><b>问题和想法</b>也算 issue。目前还没有论坛；提一个带 <i>question</i> 标签的 issue 就对了。</li>
+          <li><b>再小的事都值得提。</b>一句写错或含糊的话是缺陷，难以用键盘或屏幕阅读器操作的页面也是缺陷。</li>
+          <li><b>大改动先问一声。</b>先提一个简短的 issue，免得你在一个不会被合并的方向上花掉一周。</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="ways" aria-labelledby="ways-title" data-index="方式">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">02</span><span class="t">帮忙的方式</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="ways-title">八扇门。<span class="soft">每一扇都通向一个你现在就能写的 issue。</span></h2>
+    <div class="doors">
+      <a class="reveal" href="https://github.com/bitbaum/tlonix/issues/new?labels=enhancement"><span class="dn">代码</span><h3>网站及其天空</h3><p>天空引擎在画布上计算太阳、月亮、五颗亮行星、9,096 颗星表恒星（含全部 88 个星座）以及银河。它总还能更真实、更轻巧。<span class="st st-today">现已可用</span></p></a>
+      <a class="reveal" href="https://github.com/bitbaum/tlonix/issues/new?labels=enhancement&amp;title=Module%3A%20"><span class="dn">Nix</span><h3>模块与默认设置</h3><p>哪些默认设置应该给每台机器，哪些只属于某一个人？请向 <code>distro/modules/tlonix.nix</code> 提交 pull request。<span class="st st-today">现已可用</span></p></a>
+      <a class="reveal" href="https://github.com/bitbaum/tlonix/issues/new?labels=enhancement&amp;title=World%3A%20"><span class="dn">世界</span><h3>手绘之地</h3><p>一个世界是一幅由真实天空重新打光的画。每幅画都要在旁边记录图像、来源和许可证。只接受你自己的作品。<span class="st st-dev">开发中</span></p></a>
+      <a class="reveal" href="https://github.com/bitbaum/tlonix/issues/new?labels=enhancement&amp;title=Music%3A%20"><span class="dn">音乐</span><h3>录音</h3><p>属于公有领域或采用开放许可证的演奏，并像本站的鸣谢那样写明演奏者姓名和来源。</p></a>
+      <a class="reveal" href="https://github.com/bitbaum/tlonix/issues/new?labels=enhancement&amp;title=Translation%3A%20"><span class="dn">语言</span><h3>翻译</h3><p>本站有英语、德语、法语、西班牙语和巴西葡萄牙语版本。英语以外的版本都是机器翻译的，正等待母语者校对：如果你读了其中某一种，请告诉我们哪里错了。想要其他语言的话，请说明是哪种，以及英文里哪些地方难以转达。</p></a>
+      <a class="reveal" href="https://github.com/bitbaum/tlonix/issues/new?labels=bug&amp;title=Hardware%3A%20"><span class="dn">硬件</span><h3>你的笔记本</h3><p>照着手册安装到你的机器上，并报告那些通常出问题的部分：睡眠、Wi-Fi、触控板、外接显示器、电池。型号列表只能靠实测来增长。</p></a>
+      <a class="reveal" href="https://github.com/bitbaum/tlonix/issues/new?labels=documentation"><span class="dn">文字</span><h3>文档</h3><p>手册和白皮书力图把难事讲明白。哪里没讲明白，请告诉我们你从哪儿开始看不懂了。</p></a>
+      <a class="reveal" href="https://github.com/bitbaum/tlonix/issues/new?labels=question"><span class="dn">想法</span><h3>它应该变成什么样</h3><p>本站很多内容标着<span class="st st-idea">构想</span>。欢迎对任何一条提出异议，或带来你自己的想法。</p></a>
+    </div>
+  </div>
+</section>
+
+<section id="first" aria-labelledby="first-title" data-index="起步">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">03</span><span class="t">适合入门的任务</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="first-title">小而实在，第一天就有用。</h2>
+    <p class="intro reveal">适合首次贡献的 issue 会带有 <i>good first issue</i> 标签。在出现这类 issue 之前，下面每一项都值得单独提一个 issue，而且只需要一个浏览器：</p>
+    <ol class="flow reveal">
+      <li><b>今晚抬头看看。</b><span>夜里打开首页，把上面的星座与真实的天空，或你所在地的星图对照一下。告诉我们哪里对不上。</span></li>
+      <li><b>听一个页面。</b><span>用屏幕阅读器或只用键盘读一个页面。记下每一处让你迷路的地方，标上 <i>accessibility</i>。</span></li>
+      <li><b>细读一个章节。</b><span>从手册里挑一节，对照你机器的实际表现。照抄执行会失败的命令就是缺陷。</span></li>
+      <li><b>试一个时刻。</b><span>在任意地址后加上 <code>?at=2026-12-21T16:30</code>，填一个你记得的日期和时间，看看光线和天空对不对。</span></li>
+    </ol>
+  </div>
+</section>
+
+<section id="loop" aria-labelledby="loop-title" data-index="循环">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">04</span><span class="t">一项改动如何走完流程</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="loop-title">先写下，经检查，再成真。<span class="soft">系统对自己用的也是同一套循环。</span></h2>
+    <div class="steps-3">
+      <article class="reveal"><span class="k">写下来</span><p>用一个 issue 说明要改什么、为什么改。然后 fork 仓库、建一个分支、修改文件。对于网站，<code>pnpm dev</code> 会在 <code>127.0.0.1:3000</code> 上提供它。</p></article>
+      <article class="reveal"><span class="k">检查</span><p><code>pnpm run verify</code> 运行的检查与 pull request 将要运行的相同：每个本地链接都必须能打开，服务器测试必须通过。在手机大小的窗口和宽窗口上、白天和夜里都看一看你的改动（<code>?at=</code> 可以拨动时钟）。</p></article>
+      <article class="reveal"><span class="k">变成现实</span><p>提交 pull request。GitHub 运行检查，维护者审阅，合并后的改动会自动部署到本站。万一需要撤销，历史记录里保留着之前的版本。</p></article>
+    </div>
+  </div>
+</section>
+
+<section id="conduct" aria-labelledby="conduct-title" data-index="行为准则">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">05</span><span class="t">我们如何相处</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="conduct-title">一份短到能够遵守的行为准则。</h2>
+    <div class="split">
+      <ul class="limits reveal">
+        <li><b>待人友善，也相信别人同样如此。</b>多数分歧不过是两个人各知道事情的一半。</li>
+        <li><b>批评作品，绝不针对人。</b>说清哪里错了、为什么、怎样会更好。</li>
+        <li><b>欢迎所有人参与。</b>但在与本项目有关的任何形式、任何场合，都不欢迎骚扰、侮辱和因身份而来的歧视。</li>
+        <li><b>尊重隐私。</b>绝不公开他人的个人信息，日志和截图里也别带上你自己的。</li>
+      </ul>
+      <div class="reveal">
+        <p class="body">如果有人违反这些准则，请在相应评论或 issue 上使用 GitHub 的 <i>Report content</i>，它无需公开发帖即可告知维护者。维护者可以删除评论、关闭讨论或封禁账户。举报人的身份不会公开。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="licence" aria-labelledby="licence-title" data-index="许可证">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">06</span><span class="t">许可证</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="licence-title">自由且开源。<span class="soft">MIT 许可证。</span></h2>
+    <p class="intro reveal">Tlonix 以 <a href="https://github.com/bitbaum/tlonix/blob/main/LICENSE">MIT 许可证</a>发布：阅读它、fork 它、发布它、在它之上构建产品，并保留版权声明即可。没有 copyleft 锁定，也没有非商业限制。</p>
+    <div class="mission-lines">
+      <article class="reveal"><span class="k">代码、文档与世界</span><p class="small"><a href="https://opensource.org/license/mit">MIT 许可证</a>：使用、修改、出售都可以，保留声明即可。向仓库提交的贡献按相同条款接受。</p></article>
+      <article class="reveal"><span class="k">音乐</span><p class="small"><a href="zh/music.html">Klangy</a> 中的录音属于公有领域，或采用允许商业和非商业使用的宽松许可证，演奏者和来源的完整记录见 <a href="audio/CREDITS.txt">audio/CREDITS.txt</a>。</p></article>
+      <article class="reveal"><span class="k">字体与上游</span><p class="small">第三方组件保留各自的许可证：字体采用 <a href="https://openfontlicense.org/">SIL Open Font License</a>，上游的 NixOS 和 KDE 软件包采用各自的开源许可证。</p></article>
+    </div>
+    <div class="cta reveal" data-gap="5"><a class="btn primary" href="https://github.com/bitbaum/tlonix/issues" data-when="issues" hidden>查看 issue</a> <a class="btn" href="https://github.com/bitbaum/tlonix">阅读代码</a></div>
+  </div>
+</section>
+
+</main>
+</body>
+</html>

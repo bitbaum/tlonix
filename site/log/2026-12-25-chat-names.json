@@ -37,6 +37,34 @@
         "<p>“Oi, você pode me ajudar a escrever uma carta?” agora se chama “Escrever uma carta” na lista de conversas. Funciona em português, inglês, alemão, francês e espanhol, sem perguntar a nenhuma IA.</p>",
         "<p>O nome que você mesmo dá a uma conversa fica inteiro, por mais longo que seja. As conversas que você já tem mantêm o nome.</p>"
       ]
+    },
+    "ru": {
+      "title": "Чаты называются по тому, что вы хотели",
+      "body": [
+        "<p>«Hey Virgil, can you please play some jazz?» теперь называется в списке чатов «Play some jazz». Это работает на английском, немецком, французском, испанском и португальском, и никакой ИИ для этого не спрашивают.</p>",
+        "<p>Название, которое вы сами дали чату, сохраняется целиком, какой бы длины оно ни было. Уже имеющиеся чаты сохраняют свои названия.</p>"
+      ]
+    },
+    "ja": {
+      "title": "チャット名は、やりたかったことから",
+      "body": [
+        "<p>「Hey Virgil, can you please play some jazz?」は、チャット一覧で「Play some jazz」という名前になります。英語、ドイツ語、フランス語、スペイン語、ポルトガル語で機能し、AIには問い合わせません。</p>",
+        "<p>自分で付けたチャット名は、どれだけ長くてもそのまま保ちます。既存のチャットの名前は変わりません。</p>"
+      ]
+    },
+    "zh": {
+      "title": "对话按你想做的事命名",
+      "body": [
+        "<p>“嘿 Virgil，能给我放点爵士乐吗？”现在在对话列表中叫“放点爵士乐”。这支持英语、德语、法语、西班牙语和葡萄牙语，且不请求任何 AI。</p>",
+        "<p>你自己给对话起的名字无论多长都完整保留。已有对话的名称不变。</p>"
+      ]
+    },
+    "ko": {
+      "title": "채팅 이름은 원했던 것으로",
+      "body": [
+        "<p>“Hey Virgil, can you please play some jazz?”는 이제 채팅 목록에서 “Play some jazz”라는 이름이 됩니다. 영어, 독일어, 프랑스어, 스페인어, 포르투갈어에서 작동하며, 이를 위해 AI에 묻지 않습니다.</p>",
+        "<p>직접 붙인 채팅 이름은 아무리 길어도 그대로 보관합니다. 이미 있는 채팅의 이름은 유지됩니다.</p>"
+      ]
     }
   }
 }
