@@ -141,7 +141,7 @@ runCommand "tlonix-desktop-${sky.version}"
         cp ${./shared}/$piece.qml $out/share/plasma/plasmoids/com.tlonix.$widget/contents/ui/$piece.qml
       done
     done
-    cp ${./shared/Helpers.qml} $out/share/plasma/plasmoids/com.tlonix.notices/contents/ui/
+    cp ${./shared}/Helpers.qml $out/share/plasma/plasmoids/com.tlonix.notices/contents/ui/Helpers.qml
     # What Virgil can get by name, for the launcher (shop.js).
     python3 ${./plasmoids/make-shop.py} ${../../../guide/apps.json} $out/share/plasma/plasmoids/com.tlonix.launcher/contents/ui/shop.js
     rm $out/share/plasma/plasmoids/make-shop.py
@@ -151,7 +151,7 @@ runCommand "tlonix-desktop-${sky.version}"
     done
 
     clock=$out/share/plasma/plasmoids/com.tlonix.clock/contents
-    cp ${./shared/Brand.qml} ${./shared/Helpers.qml} $clock/ui/
+    for piece in Brand Helpers; do cp ${./shared}/$piece.qml $clock/ui/$piece.qml; done
     words qml $clock/ui
     words qml $clock/ui/shared
     words entries $clock/../metadata.json
@@ -232,4 +232,7 @@ runCommand "tlonix-desktop-${sky.version}"
       test -s $login/$piece.qml
       test -s $shell/contents/lockscreen/$piece.qml
     done
+    # None kept that name with the hash: QML would not find it, and the whole widget stays away.
+    astray=$(find $out -regextype posix-extended -regex '.*/[0-9a-z]{32}-[^/]*')
+    test -z "$astray" || { echo "under a wrong name: $astray"; exit 1; }
   ''
