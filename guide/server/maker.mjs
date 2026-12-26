@@ -22,7 +22,7 @@ import { pathToFileURL } from "node:url";
 
 export const ID = /^my-[a-z0-9-]{1,28}$/;
 const SKY = "/run/current-system/sw/share/plasma/wallpapers/com.tlonix.sky/contents";
-const DRAFTS = 6; // drawn for one answer: each is paid for by the person, in money or in their plan
+const DRAFTS = 4; // drawn for one answer: each is paid for by the person, in money or in their plan
 const TRIES = 14; // with those that did not compile
 const SKETCH = 9000; // letters
 const SHOWS = ["dusk", "noon", "night"];
@@ -419,7 +419,9 @@ export class Maker {
       ? `Draft ${eyes.worse} counts again, and the next edits are made in it, not in this one. Take another way, or preview it.`
       : eyes?.finished
         ? `It is finished: preview {"world": "${id}"} and stop. More drafts cost them and make it no better.`
-        : `Say to yourself what is weakest and change that with edits. When you would hang it on your own wall, preview {"world": "${id}"}.`;
+        : left !== null && left <= 1
+          ? `Preview {"world": "${id}"} now and stop, and tell them in one sentence what could still be better: they decide whether that is worth another round. ${left ? "Another draft only if something in this one is plainly broken." : ""}`
+          : `Say to yourself what is weakest and change that with edits. When you would hang it on your own wall, preview {"world": "${id}"}.`;
     return {
       id, version, image: [sheet, look].map((data) => ({ mimeType: "image/png", data })), frame: `${seen.cost} ms; the heaviest of ours ${seen.known} ms`,
       ...(manifest.day ? { day: manifest.day } : {}),

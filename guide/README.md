@@ -163,10 +163,11 @@ is the same as Meta+Alt+Space.
   them. After each draft fresh eyes look (`server/model/eyes.md`): the same
   model in a session that knows only the wish, the pictures and the drawing. It
   names faults, and says which of two drafts is better: that one counts. One
-  answer draws six drafts at most. Measured on 2026-12-26 with Claude Opus 5.6
-  from two paintings: five and a half minutes, 25,000 tokens written, $1.27 at
-  list price, of it 7 cents for the fresh eyes. A World of one evening stands in that
-  hour for good: its sun, moon and stars, and the weather there was, asked of
+  answer draws four drafts at most, and is told to stop after three: in a
+  trial with six ($1.61) the last three changed little. Measured on 2026-12-26
+  with Claude Opus 5.6 from two paintings: five and a half minutes, 25,000
+  tokens written, $1.27 at list price, of it 7 cents for the fresh eyes. A
+  World of one evening stands in that hour for good: its sun, moon and stars, and the weather there was, asked of
   Open-Meteo by day and place (0.1 degree) unless the person told it or the
   weather from the internet is switched off.
 - **OrangeCat and Loki**: one sign-in in the person's browser

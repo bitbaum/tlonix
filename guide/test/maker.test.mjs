@@ -239,7 +239,7 @@ test("fresh eyes see every draft of an answer; the better one counts, and the ne
   maker.begin("less red");
   const name = "The winter light";
   const one = await maker.make(ask());
-  assert.deepEqual([one.freshEyes.faults, one.draftsLeft, asked[0].images.length], [["a dark patch at night"], 5, 2]);
+  assert.deepEqual([one.freshEyes.faults, one.draftsLeft, asked[0].images.length], [["a dark patch at night"], 3, 2]);
   assert.match(asked[0].text, /less red/);
   const two = await maker.make({ name, edits: [{ old: "0.0", new: "0.5" }] });
   assert.equal(two.freshEyes.better, "draft 1");
@@ -261,10 +261,12 @@ test("no second look is no harm, and an answer has an end", async (t) => {
   const { maker } = trial(t, {}, undefined, async () => { throw new Error("offline"); });
   maker.begin("x");
   assert.equal((await maker.make(ask())).freshEyes, undefined);
-  for (let i = 1; i < 6; i++) await maker.make(ask());
+  await maker.make(ask());
+  assert.match((await maker.make(ask())).note, /now and stop/, "after three it is theirs to say");
+  await maker.make(ask());
   await assert.rejects(() => maker.make(ask()), /enough drafts/);
   maker.begin("go on");
-  assert.equal((await maker.make(ask())).version, 7);
+  assert.equal((await maker.make(ask())).version, 5);
   assert.equal(verdict("I like it"), null);
   assert.deepEqual(verdict('{"better":"C","faults":"no","finished":"yes"}'), { faults: [], keep: "", finished: false, better: null });
 });
