@@ -508,7 +508,7 @@ self.MSG = {
 "partly": "частично",
 "piano": "фортепиано",
 "plan": "план",
-"planned": "запланировано",
+"planned": "в планах",
 "played by {name}": "исполняет {name}",
 "preprint, not peer reviewed": "препринт, не рецензирован",
 "prove": "доказать",
