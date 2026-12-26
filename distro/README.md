@@ -356,6 +356,15 @@ only.
 | `tlonix.guide.flake.dir`, `.host` | `"/etc/nixos"`, `"tlonix"` | The machine's flake, for system changes. |
 | `tlonix.guide.systemSettings` | `null` (the template: `./tlonix.json`) | The file in the flake where Virgil writes, after approval, apps, the local model, the system language and the battery's charge limit. Read by the module: `packages` go into the system, `ai.local` sets `tlonix.ai.local.enable`, `language` sets `i18n.defaultLocale`, and `chargeLimit` becomes a service that writes the limit to the battery at every boot. |
 
+## Loki and OrangeCat in windows of their own
+
+Both menu entries run `tlonix-guide web ID`. While Virgil runs, that opens a
+window drawn by his service (`guide/server/ourapps.mjs`, `guide/ui/own.tsx`)
+from what the products answer over MCP, with the one sign-in. It asks them for
+something when it opens, every three minutes while you look at it, and when you
+come back to it. The conversation with Loki is kept on this computer only and
+deleted when you sign out. When Virgil does not run, the website opens.
+
 ## On your Loki account
 
 With `tlonix.loki.enable = true;` a person says to Virgil "connect this computer
@@ -956,6 +965,7 @@ in:
 | Who | Calls | When | Sends | Off switch |
 | --- | --- | --- | --- | --- |
 | `tlonix-loki`, and Virgil once this computer is connected | `tlonix.loki.url` | When you sign in or ask for the status; when Virgil's window starts, and when you open "Virgil and models" | The computer's name, to get a code; then your key, to ask whose it is | Do not sign in |
+| The windows of Loki and OrangeCat | loki.orangecat.ch, orangecat.ch | While one is open and you are signed in: when it opens, every three minutes while you look at it, and what you do in it |
 | Loki's agent (`loki-agent`) | `tlonix.loki.url`; and whatever your AI tools call | Asks for work every few seconds, reports at least every five minutes | The computer's name, its processor, memory, disk and graphics cards, which programs and AI tools are there and whether they are signed in, the AI sessions open on it, and the state of its projects; then what the work you sent it says. It also asks each AI tool a one-line question now and then to see that it answers, which counts on your account with that tool. | `tlonix-loki sign-out`, or `tlonix.loki.enable = false` |
 
 That is the whole list. The Sun, the Moon, the stars and the place are
