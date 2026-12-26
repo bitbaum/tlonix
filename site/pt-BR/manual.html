@@ -114,6 +114,12 @@ environment.systemPackages = [ pkgs.blender ];
 <pre><span class="p">$ </span>sudo nixos-rebuild list-generations
 <span class="p">$ </span>sudo nixos-rebuild switch --rollback --no-reexec</pre>
   <p>Ou escolha uma entrada mais antiga no menu de inicialização. O laptop de referência mantém quinze (<code>boot.loader.systemd-boot.configurationLimit = 15</code>) e, toda semana, faz a coleta de lixo das gerações com mais de catorze dias.</p>
+  <figure class="gen-fig" data-gens>
+    <ol class="gen-row" aria-label="Gerações do sistema"><li>41</li><li>42</li><li class="on">43</li></ol>
+    <p class="gen-now" aria-live="polite">A geração <span data-gen-now>43</span> está em execução.</p>
+    <p class="gen-act"><button type="button" class="btn" data-gen="build">Reconstruir</button> <button type="button" class="btn" data-gen="back">Voltar</button></p>
+    <figcaption>Experimente. Cada reconstrução adiciona uma geração e troca para ela. Voltar troca para a anterior e não apaga nada.</figcaption>
+  </figure>
 </section>
 
 <section id="apps" data-index="Aplicativos" aria-labelledby="apps-title">
@@ -138,6 +144,8 @@ home.packages = with pkgs; [
 <section id="keys" data-index="Atalhos" aria-labelledby="keys-title">
   <h2 id="keys-title"><span class="n">03 · <span class="st st-today">funciona hoje</span></span>Atalhos</h2>
   <p class="lead">Meta abre o lançador, Meta+Space abre o Virgil, e Meta+K mostra todas as teclas como estão no seu computador. As teclas do Plasma continuam iguais, menos uma: Meta+Shift+S abre as configurações, e Print Screen tira uma imagem da tela. <kbd>Meta</kbd> é a tecla com o logotipo do Windows. Você pode mudar qualquer tecla nas Configurações do Sistema, Atalhos.</p>
+  <p class="key-find" hidden><input type="search" aria-label="Encontrar uma tecla" placeholder="Encontrar uma tecla: digite o que você quer fazer" autocomplete="off" data-key-find></p>
+  <p class="key-none" hidden>Nenhuma tecla aqui faz isso. Tente outra palavra.</p>
   <h3>Virgil, e o que se abre sempre</h3>
   <div class="apps-wrap"><table class="keys">
     <tbody>
@@ -234,16 +242,18 @@ home.packages = with pkgs; [
 <section id="change-loop" data-index="Ciclo de mudança" aria-labelledby="loop-title">
   <h2 id="loop-title"><span class="n">06 · <span class="st st-hand">funciona hoje, à mão</span></span>O ciclo de mudança, em comandos</h2>
   <p class="lead">O Virgil executa estes passos para apps e para o fuso horário e, com um modelo que você escolheu, para qualquer outra mudança que ele propõe. Estes são os passos, e o que cada um roda.</p>
-  <ol>
-    <li><strong>Intenção.</strong> Uma frase, por voz ou texto. Nada roda.</li>
-    <li><strong>Plano.</strong> Uma edição no flake, e nada mais. A mudança é um diff que um ser humano consegue ler. <pre><span class="p">$ </span>git -C ~/nixos-config diff</pre></li>
-    <li><strong>Build.</strong> Construir o novo sistema sem ativá-lo. Se a avaliação ou o build falhar, o sistema em execução não foi tocado. Um build prova que a mudança compila, não que funciona. Depois, comparar os dois closures, pacote por pacote. <pre><span class="p">$ </span>nixos-rebuild build --flake ~/nixos-config#nixos
+  <ol class="loop-rail" aria-label="Os oito passos"><li><a href="pt-BR/manual.html#loop-intent">Intenção</a></li><li><a href="pt-BR/manual.html#loop-plan">Plano</a></li><li><a href="pt-BR/manual.html#loop-build">Build</a></li><li><a href="pt-BR/manual.html#loop-explain">Explicação</a></li><li><a href="pt-BR/manual.html#loop-approve">Aprovação</a></li><li class="touch"><a href="pt-BR/manual.html#loop-switch">Troca</a></li><li><a href="pt-BR/manual.html#loop-check">Verificação</a></li><li class="touch"><a href="pt-BR/manual.html#loop-undo">Desfazer</a></li></ol>
+  <ul class="loop-key"><li>O sistema em execução não é tocado</li><li class="touch">O sistema em execução muda</li></ul>
+  <ol class="loop-list">
+    <li id="loop-intent"><strong>Intenção.</strong> Uma frase, por voz ou texto. Nada roda.</li>
+    <li id="loop-plan"><strong>Plano.</strong> Uma edição no flake, e nada mais. A mudança é um diff que um ser humano consegue ler. <pre><span class="p">$ </span>git -C ~/nixos-config diff</pre></li>
+    <li id="loop-build"><strong>Build.</strong> Construir o novo sistema sem ativá-lo. Se a avaliação ou o build falhar, o sistema em execução não foi tocado. Um build prova que a mudança compila, não que funciona. Depois, comparar os dois closures, pacote por pacote. <pre><span class="p">$ </span>nixos-rebuild build --flake ~/nixos-config#nixos
 <span class="p">$ </span>nix store diff-closures /run/current-system ./result</pre></li>
-    <li><strong>Explicação.</strong> Uma ou duas frases simples sobre o que vai mudar; o diff e a diferença de closure a um clique de distância.</li>
-    <li><strong>Aprovação.</strong> Virgil: a senha da pessoa, pedida pelo sistema por meio do <code>run0</code>; ele nunca tem root. Um agente num terminal: <code>sudo</code>, digitado pela pessoa. <a class="st st-plan" href="pt-BR/mission.html#rm-guide-safety">planejado</a>: o guia com o seu próprio id de usuário, para que nenhum processo dele possa responder à caixa de diálogo, e uma política que a pessoa escreve para mudanças pequenas e reversíveis.</li>
-    <li><strong>Troca.</strong> <pre><span class="p">$ </span>sudo nixos-rebuild switch --flake ~/nixos-config#nixos</pre> Ele define primeiro o padrão de inicialização e ativa depois, então se a ativação falhar no meio o sistema fica parcialmente trocado; voltar sozinho está planejado (uma verificação de saúde, e a contagem de inicializações do systemd, não ativada no laptop de referência).</li>
-    <li><strong>Verificação.</strong> No laptop de referência, o agente então confere o resultado do jeito que uma pessoa faria: olha uma captura de tela.</li>
-    <li><strong>Desfazer.</strong> Um passo, enquanto a geração anterior existir (o laptop de referência guarda duas semanas). Ele restaura o sistema, não os seus arquivos, os dados dos aplicativos nem nada que tenha sido enviado: <pre><span class="p">$ </span>sudo nixos-rebuild switch --rollback</pre></li>
+    <li id="loop-explain"><strong>Explicação.</strong> Uma ou duas frases simples sobre o que vai mudar; o diff e a diferença de closure a um clique de distância.</li>
+    <li id="loop-approve"><strong>Aprovação.</strong> Virgil: a senha da pessoa, pedida pelo sistema por meio do <code>run0</code>; ele nunca tem root. Um agente num terminal: <code>sudo</code>, digitado pela pessoa. <a class="st st-plan" href="pt-BR/mission.html#rm-guide-safety">planejado</a>: o guia com o seu próprio id de usuário, para que nenhum processo dele possa responder à caixa de diálogo, e uma política que a pessoa escreve para mudanças pequenas e reversíveis.</li>
+    <li id="loop-switch"><strong>Troca.</strong> <pre><span class="p">$ </span>sudo nixos-rebuild switch --flake ~/nixos-config#nixos</pre> Ele define primeiro o padrão de inicialização e ativa depois, então se a ativação falhar no meio o sistema fica parcialmente trocado; voltar sozinho está planejado (uma verificação de saúde, e a contagem de inicializações do systemd, não ativada no laptop de referência).</li>
+    <li id="loop-check"><strong>Verificação.</strong> No laptop de referência, o agente então confere o resultado do jeito que uma pessoa faria: olha uma captura de tela.</li>
+    <li id="loop-undo"><strong>Desfazer.</strong> Um passo, enquanto a geração anterior existir (o laptop de referência guarda duas semanas). Ele restaura o sistema, não os seus arquivos, os dados dos aplicativos nem nada que tenha sido enviado: <pre><span class="p">$ </span>sudo nixos-rebuild switch --rollback</pre></li>
   </ol>
   <h3>O que nenhuma política pode pré-aprovar</h3>
   <p>Apagar dados, gastar dinheiro, enviar mensagens ou publicar em nome da pessoa, movimentar fundos ou chaves. Cada uma precisa de um sim explícito, todas as vezes. Parta do princípio de que o guia pode ser enganado pelo que lê (páginas web, e-mails, arquivos, a saída de programas). O objetivo do projeto é que um guia enganado só possa propor: uma proposta que vem de algo que ele leu é marcada, sempre precisa de um sim e não pode tocar em dados, dinheiro ou mensagens. <a class="st st-plan" href="pt-BR/mission.html#rm-guide-safety">planejado</a></p>

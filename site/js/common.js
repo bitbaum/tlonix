@@ -621,3 +621,50 @@ onPage(function film(signal) {
   });
   addEventListener("pagehide", remember);
 })();
+
+// The manual's three small things to try. Each is whole without a script: the generations stand still, the steps are
+// plain links, and the keys are four tables.
+onPage(function manualFigures() {
+  for (const fig of $$("[data-gens]")) {
+    const row = $(".gen-row", fig), now = $("[data-gen-now]", fig), back = $('[data-gen="back"]', fig);
+    let gens = $$("li", row).map((li) => +li.textContent), cur = gens[gens.length - 1], top = cur;
+    const draw = () => {
+      row.replaceChildren(...gens.map((g) => { const li = document.createElement("li"); li.textContent = g; if (g === cur) li.className = "on"; return li; }));
+      now.textContent = cur;
+      back.disabled = gens.indexOf(cur) === 0;
+    };
+    fig.addEventListener("click", (e) => {
+      const act = e.target.closest("[data-gen]")?.dataset.gen;
+      if (!act) return;
+      if (act === "build") { cur = ++top; gens.push(cur); if (gens.length > 15) gens = gens.slice(-15); } // the reference laptop keeps fifteen
+      else if (gens.indexOf(cur) > 0) cur = gens[gens.indexOf(cur) - 1];
+      draw();
+    });
+    draw();
+  }
+  const find = $("[data-key-find]");
+  if (find) {
+    const sec = find.closest("section"), none = $(".key-none", sec);
+    const tables = $$("table.keys", sec).map((tb) => ({ wrap: tb.closest(".apps-wrap") || tb, rows: $$("tr", tb) }));
+    const STOP = ["apps-wrap", "key-none", "key-find", "lead"];
+    for (const tb of tables) { // its heading, and anything said between the heading and the table, go with it
+      tb.with = [];
+      for (let el = tb.wrap.previousElementSibling; el && !STOP.some((c) => el.classList.contains(c)); el = el.previousElementSibling) { tb.with.push(el); if (el.matches("h3")) { tb.head = el; break; } }
+      if (!tb.head) tb.with = [];
+    }
+    find.parentElement.hidden = false;
+    find.addEventListener("input", () => {
+      const words = find.value.toLocaleLowerCase().split(/\s+/).filter(Boolean);
+      let any = false;
+      sec.classList.toggle("finding", words.length > 0); // while finding, only keys are shown, not the notes between them
+      for (const tb of tables) {
+        let shown = 0;
+        const under = (tb.head?.textContent || "").toLocaleLowerCase(); // a word in the heading finds every key under it
+        for (const tr of tb.rows) { const text = under + " " + tr.textContent.toLocaleLowerCase(), hit = words.every((w) => text.includes(w)); tr.hidden = !hit; if (hit) shown++; }
+        tb.wrap.hidden = !shown; for (const el of tb.with) el.hidden = !shown;
+        any ||= shown > 0;
+      }
+      none.hidden = any;
+    });
+  }
+});
