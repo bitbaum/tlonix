@@ -1,40 +1,44 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
+import { runClaimsCheck } from "@bitbaum/bip-kit/node";
 import { describe, expect, it } from "vitest";
-import { checkClaims, plain, roadmapOf } from "./lib/claims.mjs";
+import { checkOwn, plain, roadmapOf } from "./lib/claims.mjs";
 
 // The site once said the licence was undecided, the installer planned and the
 // Worlds eight, long after none of it was true. The facts now live in one
-// list, site/data/claims.json, and this fails when a page says otherwise.
+// list, site/data/claims.json. The shared check (`bip-claims check`, from
+// @bitbaum/bip-kit) holds the facts, the labels' links and the measured
+// figures; scripts/lib/claims.mjs holds what only this site has.
 const ROOT = join(import.meta.dirname, "..");
 const read = (file: string) => readFileSync(join(ROOT, file), "utf8");
 const claims = JSON.parse(read("site/data/claims.json"));
 
 // The English pages: the other languages are built from them (check:i18n).
-// library.html is left out: it names other people's works and their versions.
 const pages = Object.fromEntries(
   readdirSync(join(ROOT, "site"))
-    .filter((file) => file.endsWith(".html") && file !== "library.html")
+    .filter((file) => file.endsWith(".html"))
     .map((file) => [file, read(`site/${file}`)]),
 );
-const real = () => ({
-  claims,
-  pages,
-  packageLicence: JSON.parse(read("package.json")).license as string,
-  licenceText: read("LICENSE"),
-  worldsShipped: Object.keys(JSON.parse(read("distro/worlds/registry.json")).worlds).length,
-  locales: (JSON.parse(read("site/i18n/locales.json")) as unknown[]).length,
-  imageVersion: /^\s*version = "([^"]+)";/m.exec(read("distro/iso/live.nix"))?.[1] ?? "",
-});
+// The Library names other people's works and their versions.
+const real = () => ({ claims, pages, versionFree: ["library.html"] });
 
 describe("the site says what the list of facts says", () => {
-  it("on every page, in package.json, LICENSE, the Worlds, the languages and the image", () => {
-    expect(checkClaims(real())).toEqual([]);
+  it("by the shared check: facts, labels with their roadmap items, measured figures", async () => {
+    const run = await runClaimsCheck({ root: ROOT, claims: "site/data/claims.json" });
+    expect(run.problem).toBeUndefined();
+    expect(run.findings.map((f) => `${f.file ?? ""}:${f.line ?? ""} ${f.say}`)).toEqual([]);
+    // It read the pages this test reads, and no other.
+    expect(run.pages).toBe(Object.keys(pages).length);
   });
 
-  it("has every exception written out with its reason", () => {
-    for (const reason of Object.values(claims.exceptions))
-      expect(String(reason).length).toBeGreaterThan(20);
+  it("and by what only this site has: the roadmap page, the versions, the labels", () => {
+    expect(checkOwn(real())).toEqual([]);
+  });
+
+  it("is run by verify", () => {
+    const scripts = JSON.parse(read("package.json")).scripts as Record<string, string>;
+    expect(scripts["check:claims"]).toContain("bip-claims check --claims site/data/claims.json");
+    expect(scripts.verify).toContain("pnpm run check:claims");
   });
 });
 
@@ -42,81 +46,47 @@ describe("the site says what the list of facts says", () => {
 const road = (lines: string) =>
   `<section id="roadmap"><ul class="statlist">${lines}</ul></section>`;
 const small = {
-  licence: "MIT",
-  versions: { module: "0.1", image: "0.3.0-preview" },
-  worlds: 12,
-  languages: 9,
+  facts: { moduleVersion: { value: "0.1" }, imageVersion: { value: "0.3.0-preview" } },
+  labels: { kinds: { plan: "planned", today: "works" } },
   roadmap: {
     "rm-backup": { state: "planned", text: "Backup over the network" },
     "rm-picker": { state: "today", text: "The World picker" },
+    "rm-image": { state: "preview", text: "The installer image" },
   },
   exceptions: {} as Record<string, string>,
 };
 const mission = road(
   '<li id="rm-backup"><span>Backup over the network</span><span class="st st-plan">planned</span></li>' +
-    '<li id="rm-picker"><span>The World picker</span><span class="st st-today">works today</span></li>',
+    '<li id="rm-picker"><span>The World picker</span><span class="st st-today">works today</span></li>' +
+    '<li id="rm-image"><span>The installer image</span><span class="st st-dev">preview</span></li>',
 );
-const made = (page: string, over: Partial<Parameters<typeof checkClaims>[0]> = {}) =>
-  checkClaims({
-    claims: small,
+const made = (page: string, over: Record<string, unknown> = {}) =>
+  checkOwn({
+    claims: { ...small, ...over },
     pages: { "mission.html": mission, "page.html": page },
-    packageLicence: "MIT",
-    licenceText: "MIT License\n\nCopyright",
-    worldsShipped: 12,
-    locales: 9,
-    imageVersion: "0.3.0-preview",
-    ...over,
   });
 
-describe("the check itself", () => {
+describe("what only this site checks", () => {
   it("passes a page that says what the list says", () => {
     expect(
       made(
-        '<p>Twelve painted Worlds, under the MIT licence. Install Tlonix 0.1. The site is in nine languages. Backup: <a class="st st-plan" href="mission.html#rm-backup">planned</a></p>',
+        '<p>Install Tlonix 0.1, image version 0.3.0-preview. Backup: <a class="st st-plan" href="mission.html#rm-backup">planned</a></p>',
       ),
     ).toEqual([]);
   });
 
-  it("fails when a page says the licence is not chosen", () => {
-    expect(made("<p>The system will be open source; its licence is not chosen yet.</p>")).toEqual([
-      "page.html: says the licence is not decided; it is MIT",
-    ]);
-  });
-
-  it("fails when a page counts the Worlds, the languages or the version differently", () => {
-    expect(made("<p>Eight painted Worlds ship today.</p>")).toEqual([
-      'page.html: says "Eight painted Worlds"; there are 12 Worlds',
-    ]);
-    expect(made("<p>The site is in five languages.</p>")).toEqual([
-      'page.html: says "site is in five languages"; there are 9',
-    ]);
+  it("fails when a page names a version that is neither the module's nor the image's", () => {
     expect(made("<p>Install Tlonix 0.2 now.</p>")[0]).toContain('says "Tlonix 0.2"');
-  });
-
-  it("fails when a planned label has no link to the roadmap, or a link to nothing", () => {
-    expect(made('<p>Snapshots <span class="st st-plan">planned</span></p>')[0]).toContain(
-      'a "planned" label has no link to a roadmap item',
-    );
     expect(
-      made('<p>Snapshots <a class="st st-plan" href="mission.html#rm-nothing">planned</a></p>'),
-    ).toEqual(["page.html: a label points at rm-nothing, which is not on the roadmap"]);
-  });
-
-  it("lets a label without a link pass only for a reason the list has", () => {
-    const page = '<p>Loki <span class="st st-idea" data-why="other-product">idea</span></p>';
-    expect(made(page)[0]).toContain(
-      'gives the reason "other-product", which the list does not have',
-    );
-    expect(
-      checkClaims({
-        ...real(),
-        claims: { ...small, exceptions: { "other-product": "Another product's state." } },
-        pages: { "mission.html": mission, "page.html": page },
+      checkOwn({
+        claims: small,
+        pages: { "mission.html": mission, "library.html": "<p>Version 9.9 of a book.</p>" },
+        versionFree: ["library.html"],
       }),
     ).toEqual([]);
   });
 
-  it("fails when a page calls working what the roadmap plans, and the reverse", () => {
+  it("fails when a label does not wear exactly its item's state", () => {
     expect(
       made('<p>Backup <a class="st st-today" href="mission.html#rm-backup">works today</a></p>'),
     ).toEqual([
@@ -125,6 +95,10 @@ describe("the check itself", () => {
     expect(
       made('<p>Picker <a class="st st-plan" href="mission.html#rm-picker">planned</a></p>'),
     ).toEqual(['page.html: a "plan" label points at rm-picker, which the roadmap calls "today"']);
+    // Neither has shipped, so the shared check lets this one through.
+    expect(
+      made('<p>Image <a class="st st-plan" href="mission.html#rm-image">planned</a></p>'),
+    ).toEqual(['page.html: a "plan" label points at rm-image, which the roadmap calls "preview"']);
   });
 
   it("fails when the roadmap and the list disagree, or a roadmap line has no id", () => {
@@ -132,32 +106,20 @@ describe("the check itself", () => {
       '<span class="st st-plan">planned</span>',
       '<span class="st st-today">works today</span>',
     );
-    expect(checkClaims({ ...real(), claims: small, pages: { "mission.html": moved } })).toEqual([
+    expect(checkOwn({ claims: small, pages: { "mission.html": moved } })).toEqual([
       'mission.html: rm-backup is "today" on the page and "planned" in the list',
     ]);
+    const reworded = mission.replace("Backup over the network", "Backup to the cloud");
+    expect(checkOwn({ claims: small, pages: { "mission.html": reworded } })[0]).toContain(
+      'rm-backup reads "Backup to the cloud" on the page',
+    );
     const more = mission.replace(
       "</ul>",
       '<li><span>Something new</span><span class="st st-plan">planned</span></li></ul>',
     );
-    expect(checkClaims({ ...real(), claims: small, pages: { "mission.html": more } })[0]).toContain(
+    expect(checkOwn({ claims: small, pages: { "mission.html": more } })[0]).toContain(
       "1 roadmap line(s) without an id",
     );
-  });
-
-  it("fails when package.json, LICENSE, the Worlds, the languages or the image say otherwise", () => {
-    expect(made("", { packageLicence: "UNLICENSED" })).toEqual([
-      "package.json says the licence is UNLICENSED; the list says MIT",
-    ]);
-    expect(made("", { licenceText: "GNU GENERAL PUBLIC LICENSE" })).toEqual([
-      'LICENSE does not begin with "MIT License"',
-    ]);
-    expect(made("", { worldsShipped: 13 })).toEqual([
-      "distro/worlds has 13 Worlds; the list says 12",
-    ]);
-    expect(made("", { locales: 10 })).toEqual(["the site is in 10 languages; the list says 9"]);
-    expect(made("", { imageVersion: "0.4.0" })).toEqual([
-      "the image is version 0.4.0; the list says 0.3.0-preview",
-    ]);
   });
 
   it("reads a roadmap and takes the tags out of a text", () => {
@@ -168,47 +130,28 @@ describe("the check itself", () => {
     expect(plain("<p>a <b>b</b>\n c</p>")).toBe("a b c");
   });
 
-  it("fails for a measured figure the list of numbers does not have", () => {
-    const page = "<p>Held still, the sky cost 0.7% of one core, and the model got 9 right.</p>";
-    expect(made(page)).toEqual([
-      'page.html: says "0.7% of one core", a measured figure the list of numbers does not have',
-      'page.html: says "got 9 right", a measured figure the list of numbers does not have',
-    ]);
-    const known = {
-      ...small,
-      numbers: [
-        { say: "0.7% of one core", where: "the desktop test, two runs", date: "2026-12-19" },
-      ],
-    };
-    expect(made("<p>It cost 0.7% of one core in our test.</p>", { claims: known })).toEqual([]);
-    // A size or a requirement is not a measurement of ours.
-    expect(made("<p>The image is 4.8 GB and wants 16 GB of memory.</p>")).toEqual([]);
-  });
-
-  it("fails for a number without its place or its day, and for one no page says", () => {
-    const loose = {
-      ...small,
-      numbers: [{ say: "0.7% of one core", where: "", date: "last week" }],
-    };
-    expect(made("<p>Nothing measured here.</p>", { claims: loose })).toEqual([
-      'the number "0.7% of one core" does not say where it was measured',
-      'the number "0.7% of one core" has no date',
-      'the list has the number "0.7% of one core", which no page says',
-    ]);
-  });
-
-  it("fails when the labels on the pages are not the labels in the list", () => {
-    const two = { ...small, labels: { plan: "planned", today: "works today" } };
-    expect(made("<p>Every feature carries one of two labels.</p>", { claims: two })).toEqual([]);
-    expect(made("<p>Every feature carries one of four labels.</p>", { claims: two })).toEqual([
+  it("fails when the sentence that counts the labels miscounts, or a label is never used", () => {
+    const two = { labelNames: { plan: "planned", today: "works today" } };
+    expect(made("<p>Every feature carries one of two labels.</p>", two)).toEqual([]);
+    expect(made("<p>Every feature carries one of four labels.</p>", two)).toEqual([
       'page.html: says "one of four labels"; the site uses 2 labels',
     ]);
-    expect(made('<p>Soon <span class="st st-soon">soon</span></p>', { claims: two })).toEqual([
-      'a page uses the label "soon", which the list of labels does not have',
-    ]);
-    const three = { ...small, labels: { ...two.labels, idea: "idea" } };
-    expect(made("<p>Nothing.</p>", { claims: three })).toEqual([
+    const three = {
+      labelNames: { ...two.labelNames, idea: "idea" },
+      labels: { kinds: { ...small.labels.kinds, idea: "idea" } },
+    };
+    expect(made("<p>Nothing.</p>", three)).toEqual([
       'the list has the label "idea", which no page uses',
+    ]);
+    // The names and the kinds the shared check knows must be one list.
+    expect(made("<p>Nothing.</p>", { labelNames: { ...two.labelNames, soon: "soon" } })).toContain(
+      'the label "soon" is in one of the list\'s two tables of labels only',
+    );
+  });
+
+  it("fails for an exception without its reason", () => {
+    expect(made("<p>Nothing.</p>", { exceptions: { example: "because" } })).toEqual([
+      'the exception "example" has no reason written out',
     ]);
   });
 });
