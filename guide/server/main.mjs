@@ -61,6 +61,7 @@ import { LokiHere, inWords as lokiInWords } from "./lokihere.mjs";
 import { askLine, Products } from "./products.mjs";
 import { Desk, deskParts } from "./desk.mjs";
 import { ID as OWN_WORLD, Maker, makerParts } from "./maker.mjs";
+import { Beside } from "./beside.mjs";
 import { frontWindow } from "./kwin.mjs";
 import { asVirgil, call, hearSignal, sessionBus, systemBus } from "./dbus.mjs";
 import { heldBySystem, HoldOrTap, keysNow, openKey, ours } from "./keys.mjs";
@@ -73,7 +74,7 @@ import { choicesUnder, isAppName, removeWish, searchApps, shelves, withChoices }
 import { addedWebApps, addStandardApps, addWebApp, nameWindow, openWebApp, removeWebApp, webLaunch } from "./webapps.mjs";
 import { openPage, openScreen } from "./screens.mjs";
 import { computer, healthWords } from "./computer.mjs";
-import { launch, menuApps } from "./open.mjs";
+import { findToOpen, launch, menuApps, openThing } from "./open.mjs";
 import { struggleSays } from "./struggle.mjs";
 import { openSystemPage, systemPages } from "./pages.mjs";
 import { besideWords, cleanWhere } from "./where.mjs";
@@ -626,7 +627,15 @@ async function serve() {
     },
   };
   const trying = new Trying({ log, changed: (t) => events.emit("trying", t) });
-  const toolCtx = () => ({ loki: lokiHere, mind, trying, state, system, catalogue, moods, screen, doing, namesStay: () => namesStay, reading, report, products, desk, ask: askDesk, maker, stopped: () => unwanted, outside: () => !turnBusy, confirm: async (q) => (visible || (await toggle(true, "app").catch(() => {})), await products.confirm(q)) });
+  const beside = new Beside({
+    open: async () => {
+      const found = await findToOpen("Terminal").then((f) => f ?? findToOpen("Konsole"));
+      if (!found) throw new Error("there is no terminal on this computer");
+      await openThing(found);
+    },
+    show: () => toggle(true, "app"),
+  });
+  const toolCtx = () => ({ beside, loki: lokiHere, mind, trying, state, system, catalogue, moods, screen, doing, namesStay: () => namesStay, reading, report, products, desk, ask: askDesk, maker, stopped: () => unwanted, outside: () => !turnBusy, confirm: async (q) => (visible || (await toggle(true, "app").catch(() => {})), await products.confirm(q)) });
   const offers = offerSource(() => systemStatus());
   // The setup that suits this computer: read anew each time, it takes milliseconds.
   async function setup() {

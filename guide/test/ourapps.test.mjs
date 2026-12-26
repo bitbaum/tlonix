@@ -121,6 +121,6 @@ test("the window opens without its token on the command line", () => {
 test("our own apps are not pushed into everyday sentences, and are found when meant", () => {
   const ours = new Set(WEB_APPS.filter((a) => a.category === "bitbaum").map((a) => a.name));
   const found = (q) => searchApps(q, { limit: 3 }).map((a) => a.name).filter((n) => ours.has(n));
-  for (const q of ["pay the rent tomorrow", "plan my day", "what does this word mean", "explain this report", "read this article to me", "what is the deadline", "draft a reply to Anna", "build me a table", "any news?", "help after a break-up", "make a group for my family", "write the application"]) assert.deepEqual(found(q), [], q);
-  for (const [q, name] of [["skiff", "Skif"], ["Cassius", "Causius"], ["orange cat", "OrangeCat"], ["explain my lab report", "Diplodoctor"], ["I need legal help", "Causius"], ["buy a used computer", "evig"], ["learn swiss german", "Heidi"], ["my bike was stolen", "Skif"]]) assert.equal(found(q)[0], name, q);
+  for (const q of ["pay the rent tomorrow", "plan my day", "what does this word mean", "explain this report", "read this article to me", "what is the deadline", "draft a reply to Anna", "build me a table", "any news?", "help after a break-up", "make a group for my family", "write the application", "my cat is ill", "is my cat orange?"]) assert.deepEqual(found(q), [], q);
+  for (const [q, name] of [["skiff", "Skif"], ["Cassius", "Causius"], ["orange cat", "OrangeCat"], ["open catbot please", "Catbot"], ["orange", "OrangeCat"], ["explain my lab report", "Diplodoctor"], ["I need legal help", "Causius"], ["buy a used computer", "evig"], ["learn swiss german", "Heidi"], ["my bike was stolen", "Skif"]]) assert.equal(found(q)[0], name, q);
 });

@@ -136,6 +136,8 @@ function stepFor(name: string, input: any): ThinkingStep {
       return { label: "Reading what changed lately" };
     case "look_at_screen":
       return { label: input?.what === "screen" ? "Looking at your screen" : "Looking at the window you were in" };
+    case "terminal":
+      return { label: input?.do === "read" ? "Reading your terminal" : input?.do === "run" ? "In your terminal" : "Moving the windows", detail: short(input?.line, 80) };
     case "propose_config_edit":
       return { label: "Writing the change", detail: short(input?.summary, 80) };
     case "propose_system_change":

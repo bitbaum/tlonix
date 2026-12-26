@@ -1931,6 +1931,23 @@
    ]
   },
   {
+   "web": "https://orangecat.ch/catbot?app=catbot",
+   "id": "catbot",
+   "name": "Catbot",
+   "category": "bitbaum",
+   "summary": "Talk to your bots, to people and in groups, in one list; for the same account as OrangeCat",
+   "maker": "bitbaum, who make Tlonix",
+   "openSource": false,
+   "home": "https://orangecat.ch/catbot",
+   "aliases": [
+    "catbot",
+    "cat bot"
+   ],
+   "tags": [
+    "messenger for bots"
+   ]
+  },
+  {
    "web": "https://kivvi.orangecat.ch",
    "id": "kivvi",
    "name": "Kivvi",

@@ -356,6 +356,16 @@ only.
 | `tlonix.guide.flake.dir`, `.host` | `"/etc/nixos"`, `"tlonix"` | The machine's flake, for system changes. |
 | `tlonix.guide.systemSettings` | `null` (the template: `./tlonix.json`) | The file in the flake where Virgil writes, after approval, apps, the local model, the system language and the battery's charge limit. Read by the module: `packages` go into the system, `ai.local` sets `tlonix.ai.local.enable`, `language` sets `i18n.defaultLocale`, and `chargeLimit` becomes a service that writes the limit to the battery at every boot. |
 
+## Your terminal beside Virgil
+
+"Put my terminal next to you" places the terminal in front beside his window
+(`guide/server/beside.mjs`); "put them back" undoes it. Any terminal of
+`tlonix.terminal` can be placed. With Zellij inside (Kitty, Ghostty) he also
+reads it when asked, with what looks like a key or a password hidden, and runs
+one line after a yes, in a tab of his own and in the folder of the pane in
+front. `TLONIX_GUIDE_SCREEN=0` switches reading and running off with the
+screen. He changes the system without a terminal.
+
 ## Loki and OrangeCat in windows of their own
 
 Both menu entries run `tlonix-guide web ID`. While Virgil runs, that opens a

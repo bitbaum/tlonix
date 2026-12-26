@@ -178,7 +178,7 @@ const holds = (text, t) => {
 // purpose is said ("lab report"), never by one word of what they are about: "pay
 // the rent tomorrow" is not a wish for OrangeCat. Virgil knows them all and
 // judges for himself (model/prompt.mjs).
-const saysWhatFor = (app, q) => (app.tags || []).some((tag) => new RegExp(`(?<![\\p{L}\\p{N}])${tag}(?![\\p{L}\\p{N}])`, "iu").test(q));
+const says = (words, q) => words.some((tag) => new RegExp(`(?<![\\p{L}\\p{N}])${tag}(?![\\p{L}\\p{N}])`, "iu").test(q));
 
 /** Search the curated creator app catalogue by keyword and/or category. */
 export function searchApps(query = "", { category = "", limit = 12 } = {}) {
@@ -195,14 +195,14 @@ export function searchApps(query = "", { category = "", limit = 12 } = {}) {
     let score = 0;
     if (name === q || app.name.toLowerCase() === q || (app.aliases || []).some((a) => a.toLowerCase() === q)) score += 100;
     else if (name.startsWith(q) || app.name.toLowerCase().startsWith(q)) score += 40;
-    for (const t of terms) {
+    // Of ours the whole name: "my cat is ill" is not a wish for Catbot.
+    if (app.category === "bitbaum") score += (says([app.name, ...(app.aliases || [])], q) ? 30 : 0) + (says(app.tags || [], q) ? 20 : 0);
+    else for (const t of terms) {
       if (holds(name, t) || holds(app.name.toLowerCase(), t)) score += 18;
       else if ((app.aliases || []).some((a) => holds(a.toLowerCase(), t))) score += 15;
-      else if (app.category === "bitbaum") continue;
       else if (holds(app.category.toLowerCase(), t) || (app.tags || []).some((x) => holds(x.toLowerCase(), t))) score += 10;
       else if (holds(hay, t)) score += 5;
     }
-    if (app.category === "bitbaum" && saysWhatFor(app, q)) score += 20;
     if (score > 0) scored.push({ score, app });
   }
   scored.sort((a, b) => b.score - a.score || a.app.name.localeCompare(b.app.name));
