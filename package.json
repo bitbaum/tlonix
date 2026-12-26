@@ -20,11 +20,12 @@
     "test": "vitest run",
     "test:integration": "vitest run --config vitest.integration.config.mts",
     "check:assets": "node scripts/check-assets.mjs",
+    "check:i18n": "python3 -I scripts/site/i18n.py --check",
     "check:chat": "chatkit-check-file-inputs",
     "smoke": "node scripts/smoke.mjs",
     "check:browser": "node scripts/browser-check.mjs && pnpm run check:screens",
     "check:screens": "node scripts/any-screen.mjs",
-    "verify": "pnpm run format:check && pnpm run check:assets && pnpm run stage && pnpm run check:chat && pnpm run lint && pnpm run typecheck && pnpm run test && pnpm run build && pnpm run smoke",
+    "verify": "pnpm run format:check && pnpm run check:assets && pnpm run check:i18n && pnpm run stage && pnpm run check:chat && pnpm run lint && pnpm run typecheck && pnpm run test && pnpm run build && pnpm run smoke",
     "db:generate": "drizzle-kit generate"
   },
   "dependencies": {
@@ -36,6 +37,7 @@
     "@bitbaum/chatkit": "^0.51.0",
     "@bitbaum/limitkit": "^0.2.2",
     "@bitbaum/mail-kit": "^0.4.1",
+    "@bitbaum/sciencekit": "^0.1.0",
     "better-auth": "^1.7.31",
     "drizzle-orm": "^0.45.4",
     "next": "16.5.1",
@@ -45,7 +47,6 @@
     "zod": "^4.6.6"
   },
   "devDependencies": {
-    "@bitbaum/sciencekit": "^0.1.0",
     "@bitbaum/soundkit": "^0.19.0",
     "@types/node": "^26.6.5",
     "@types/pg": "^8.23.1",
