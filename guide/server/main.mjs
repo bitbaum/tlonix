@@ -62,6 +62,7 @@ import { askLine, Products } from "./products.mjs";
 import { Desk, deskParts } from "./desk.mjs";
 import { ID as OWN_WORLD, Maker, makerParts } from "./maker.mjs";
 import { Beside } from "./beside.mjs";
+import { Law } from "./law.mjs";
 import { frontWindow } from "./kwin.mjs";
 import { asVirgil, call, hearSignal, sessionBus, systemBus } from "./dbus.mjs";
 import { heldBySystem, HoldOrTap, keysNow, openKey, ours } from "./keys.mjs";
@@ -627,6 +628,7 @@ async function serve() {
     },
   };
   const trying = new Trying({ log, changed: (t) => events.emit("trying", t) });
+  const law = new Law();
   const beside = new Beside({
     open: async () => {
       const found = await findToOpen("Terminal").then((f) => f ?? findToOpen("Konsole"));
@@ -635,7 +637,7 @@ async function serve() {
     },
     show: () => toggle(true, "app"),
   });
-  const toolCtx = () => ({ beside, loki: lokiHere, mind, trying, state, system, catalogue, moods, screen, doing, namesStay: () => namesStay, reading, report, products, desk, ask: askDesk, maker, stopped: () => unwanted, outside: () => !turnBusy, confirm: async (q) => (visible || (await toggle(true, "app").catch(() => {})), await products.confirm(q)) });
+  const toolCtx = () => ({ law, beside, loki: lokiHere, mind, trying, state, system, catalogue, moods, screen, doing, namesStay: () => namesStay, reading, report, products, desk, ask: askDesk, maker, stopped: () => unwanted, outside: () => !turnBusy, confirm: async (q) => (visible || (await toggle(true, "app").catch(() => {})), await products.confirm(q)) });
   const offers = offerSource(() => systemStatus());
   // The setup that suits this computer: read anew each time, it takes milliseconds.
   async function setup() {

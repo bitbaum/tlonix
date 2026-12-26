@@ -366,6 +366,14 @@ one line after a yes, in a tab of his own and in the folder of the pane in
 front. `TLONIX_GUIDE_SCREEN=0` switches reading and running off with the
 screen. He changes the system without a terminal.
 
+## The law, looked up
+
+Asked about rights, duties or deadlines in Switzerland, Liechtenstein or
+Luxembourg, Virgil searches Solon (`guide/server/law.mjs`, over
+`https://solon.orangecat.ch/api/mcp`, no account) and reads the article before
+he answers. Only the search words and the places are sent. It counts as reading
+the web: in the same answer he sees nothing more of this computer.
+
 ## Loki and OrangeCat in windows of their own
 
 Both menu entries run `tlonix-guide web ID`. While Virgil runs, that opens a
