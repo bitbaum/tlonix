@@ -5773,7 +5773,7 @@
  "ee865a9ff6": "<0>읽기</0> 공개: <1>opensource.org/osd</1>",
  "ee991c2a68": "<0>P25</0> <1>Degrowth</1>",
  "ee9940ce95": "Tlonix는 NixOS의 크로스 컴파일(x86-64와 ARM64)과 원자적 롤백을 물려받습니다. 현장 로봇과 엣지 컴퓨팅 노드가 필요로 하는 바로 그 특성입니다.",
- "ee9cfae94a": "패스키(기기의 지문, 얼굴, PIN), 이메일로 보내는 링크, Google이나 GitHub, 또는 OrangeCat을 쓰는 경우 OrangeCat으로 로그인합니다. 계정은 이메일 주소, 불리고 싶은 이름(어떤 이름이든, 없어도 됨), 추가했다면 작은 사진(우리가 보관하며 다른 서비스에 요청하지 않음), 읽을 수 있다고 한 언어, 라이브러리에서 저장한 저작, 패스키의 공개 부분을 보관합니다. 패스키의 비밀 부분은 기기를 절대 벗어나지 않습니다. Google이나 GitHub 로그인은 우리 자체 로그인 서비스 morulia.orangecat.ch를 거칩니다. 이 서비스는 이름이나 이메일 주소가 아니라 누구인지만 묻고, Tlonix에 다른 사이트는 받지 않는 식별자를 줍니다. Google이나 GitHub는 우리 로그인 서비스를 썼다는 사실을 알게 됩니다. OrangeCat으로 로그인하면 어느 OrangeCat 계정인지만 보관하며, 암호나 어떤 것에 대한 접근 권한은 보관하지 않습니다.",
+ "044b83507d": "패스키(기기의 지문, 얼굴, PIN), 이메일로 보내는 링크, Google이나 GitHub, 또는 OrangeCat을 쓰는 경우 OrangeCat으로 로그인합니다. 계정은 이메일 주소, 불리고 싶은 이름(어떤 이름이든, 없어도 됨), 추가했다면 작은 사진(우리가 보관하며 다른 서비스에 요청하지 않음), 읽을 수 있다고 한 언어, 라이브러리에서 저장한 저작, 패스키의 공개 부분을 보관합니다. 패스키의 비밀 부분은 기기를 절대 벗어나지 않습니다. Google이나 GitHub 로그인은 우리 자체 로그인 서비스 morulia.orangecat.ch를 거칩니다. 이 서비스는 이름이나 이메일 주소가 아니라 누구인지만 묻고, Tlonix에 다른 사이트는 받지 않는 식별자와 선택한 서비스의 이름을 줍니다(계정 페이지에서 어느 것인지 보여 주기 위해서입니다). Google이나 GitHub는 우리 로그인 서비스를 썼다는 사실을 알게 됩니다. OrangeCat으로 로그인하면 어느 OrangeCat 계정인지만 보관하며, 암호나 어떤 것에 대한 접근 권한은 보관하지 않습니다.",
  "eec5619718": "Martim Monis, Martin Schwaighofer, Nuno Saavedra, Alexandra Mendes, Rene Mayrhofer, João F. Ferreira · 2026 · <0>프리프린트(동료 심사 전)</0> · <1>기술적</1>",
  "eede2c574f": "SIGGRAPH '99, pp. 91–100",
  "eef0c33b86": "<0>Q03</0> <1>A Small Matter of Programming: Perspectives on End User Computing</1>",

@@ -5773,7 +5773,7 @@
  "ee865a9ff6": "<0>阅读</0> 开放获取：<1>opensource.org/osd</1>",
  "ee991c2a68": "<0>P25</0> <1>Degrowth</1>",
  "ee9940ce95": "Tlonix 继承了 NixOS 的交叉编译（x86-64 和 ARM64）与原子回滚——这正是野外机器人和边缘计算节点所需的特性。",
- "ee9cfae94a": "你可以用通行密钥（设备的指纹、面容或 PIN）、我们发给你的邮件链接、Google 或 GitHub，或 OrangeCat（如果你在用）登录。账号保存你的邮箱地址、你选择的称呼（任意名字或不填）、你添加的小头像（如有，保存在我们这里，不向其他服务索取）、你说自己能阅读的语言、你从文库收藏的作品，以及你通行密钥的公钥部分。通行密钥的私钥部分从不离开你的设备。用 Google 或 GitHub 登录经由我们自己的登录服务 morulia.orangecat.ch。它只向它们询问你是谁，不索取你的姓名或邮箱地址，并给 Tlonix 一个其他任何网站都拿不到的标识符；Google 或 GitHub 会知道你使用了我们的登录服务。如果你用 OrangeCat 登录，我们只保存是哪个 OrangeCat 账号，不保存其密码，也不获得对任何东西的访问权。",
+ "044b83507d": "你可以用通行密钥（设备的指纹、面容或 PIN）、我们发给你的邮件链接、Google 或 GitHub，或 OrangeCat（如果你在用）登录。账号保存你的邮箱地址、你选择的称呼（任意名字或不填）、你添加的小头像（如有，保存在我们这里，不向其他服务索取）、你说自己能阅读的语言、你从文库收藏的作品，以及你通行密钥的公钥部分。通行密钥的私钥部分从不离开你的设备。用 Google 或 GitHub 登录经由我们自己的登录服务 morulia.orangecat.ch。它只向它们询问你是谁，不索取你的姓名或邮箱地址，并给 Tlonix 一个其他任何网站都拿不到的标识符，以及你所选服务的名称（这样你的账号页面能显示是哪一个）；Google 或 GitHub 会知道你使用了我们的登录服务。如果你用 OrangeCat 登录，我们只保存是哪个 OrangeCat 账号，不保存其密码，也不获得对任何东西的访问权。",
  "eec5619718": "Martim Monis、Martin Schwaighofer、Nuno Saavedra、Alexandra Mendes、Rene Mayrhofer、João F. Ferreira · 2026 · <0>预印本，未经同行评审</0> · <1>技术向</1>",
  "eede2c574f": "SIGGRAPH '99，第 91–100 页",
  "eef0c33b86": "<0>Q03</0> <1>A Small Matter of Programming: Perspectives on End User Computing</1>",
