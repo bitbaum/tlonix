@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="ja" dir="ltr" data-locale="ja" class="no-js">
+<head>
+<base href="../">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>貢献する · Tlonix</title>
+<meta name="description" content="Tlonixづくりに参加する方法：ウェブサイトとその空のエンジン、Nixモジュール、ワールドの絵、音楽、翻訳、自分のノートPCでのテスト、ドキュメント、アイデア。変更がどう届くか、互いにどう接するか、そしてライセンスについて。">
+<meta name="theme-color" content="#040405">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="img/brand/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="img/brand/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="貢献する · Tlonix">
+<meta property="og:description" content="Tlonixづくりに参加する方法：コード、Nixモジュール、ワールドの絵、音楽、翻訳、自分のノートPCでのテスト、ドキュメント、アイデア。">
+<meta property="og:url" content="https://tlonix.com/ja/contribute.html">
+<link rel="canonical" href="https://tlonix.com/ja/contribute.html">
+<!-- i18n: the same page in each language -->
+<link rel="alternate" hreflang="en" href="https://tlonix.com/contribute.html">
+<link rel="alternate" hreflang="de" href="https://tlonix.com/de/contribute.html">
+<link rel="alternate" hreflang="fr" href="https://tlonix.com/fr/contribute.html">
+<link rel="alternate" hreflang="es" href="https://tlonix.com/es/contribute.html">
+<link rel="alternate" hreflang="pt-BR" href="https://tlonix.com/pt-BR/contribute.html">
+<link rel="alternate" hreflang="ru" href="https://tlonix.com/ru/contribute.html">
+<link rel="alternate" hreflang="ja" href="https://tlonix.com/ja/contribute.html">
+<link rel="alternate" hreflang="zh" href="https://tlonix.com/zh/contribute.html">
+<link rel="alternate" hreflang="ko" href="https://tlonix.com/ko/contribute.html">
+<link rel="alternate" hreflang="x-default" href="https://tlonix.com/contribute.html">
+<meta property="og:image" content="https://tlonix.com/img/brand/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="計算で描いた夜空に重ねたTlonixのワードマーク">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="css/sky.css">
+<script src="brand.js"></script>
+<script src="js/tz-places.js"></script>
+<script src="js/astro.js"></script>
+<script src="js/theme.js"></script>
+<script>document.documentElement.classList.replace("no-js", "js")</script>
+<script src="js/vendor/langkit-format.js" defer></script>
+<script src="ja/messages.js" defer></script>
+<script src="js/common.js" defer></script>
+<script src="account/loader.js" defer></script>
+<script src="js/music.js" defer></script>
+<script src="js/sky-spec.js" defer></script>
+<script src="js/molecules-data.js" defer></script>
+<script src="js/molecules.js" defer></script>
+<script src="js/place.js" defer></script>
+<script src="js/sky-data.js" defer></script>
+<script src="js/sky.js" defer></script>
+<script src="js/bio.js" defer></script>
+</head>
+<body>
+<noscript><nav class="wrap noscript-nav" aria-label="ページ"><a href="ja/index.html">概要</a> · <a href="ja/sky.html">空</a> · <a href="ja/worlds.html">ワールド</a> · <a href="ja/music.html">音楽</a> · <a href="ja/spiral.html">スパイラル</a> · <a href="ja/start.html">はじめに</a> · <a href="ja/install.html">インストール</a> · <a href="ja/apps.html">アプリと乗り換え</a> · <a href="ja/guide.html">案内役のVirgil</a> · <a href="ja/manual.html">マニュアル</a> · <a href="ja/hardware.html">ハードウェア</a> · <a href="ja/mission.html">ミッションとロードマップ</a> · <a href="ja/technology.html">仕組み</a> · <a href="ja/sovereignty.html">自由の技術</a> · <a href="ja/thesis.html">これからの方向</a> · <a href="ja/orbis.html">The Orbis</a> · <a href="ja/library.html">ライブラリ</a> · <a href="ja/frontier.html">フロンティア</a> · <a href="ja/whitepaper.html">ホワイトペーパー</a> · <a href="ja/log.html">ログ</a></nav></noscript>
+
+<main id="main">
+
+<section class="band-top" aria-labelledby="page-title">
+  <div class="sky" data-sky="band" aria-hidden="true"></div>
+  <div class="art" aria-hidden="true"><canvas class="bio" data-piece="forks" data-seed="9"></canvas></div>
+  <div class="wrap">
+    <p class="eyebrow"><span>貢献する</span><span class="sep" aria-hidden="true"></span><span>参加</span></p>
+    <h1 id="page-title">一行を書き加えてください。<em>この世界はまだ書かれている途中です。</em></h1>
+    <p class="lede"><span data-os></span>はまだ初期段階で、コードよりアイデアのほうが先を行っています。参加するにはよい時期です。いま書くものが、この先の育つ土台を決めるからです。ここでは、何が開かれているか、何がいちばん役に立つか、変更がどう届くか、その間互いにどう接するかを説明します。</p>
+  </div>
+</section>
+
+<section id="open" aria-labelledby="open-title" data-index="公開中">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">01</span><span class="t">開かれているもの</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="open-title">現在のリポジトリは一つ。<span class="soft">ノートPCがディストリビューションになるにつれて増えます。</span></h2>
+    <div class="split">
+      <div class="reveal">
+        <p class="body">公開リポジトリ<a href="https://github.com/bitbaum/tlonix">bitbaum/tlonix</a>には、このウェブサイトが入っています。ビルド手順のない素のHTML、CSS、JavaScript、すべてのページの上に星を描く空のエンジン、そして天気・登録・案内役を支えるサーバー（Postgresデータベースを使うNext.jsアプリ）です。<span class="st st-today">現在動作</span></p>
+        <p class="body" data-gap="s">The distribution is in the same repository: a preview USB installer image (<a href="ja/install.html#iso">v0.3.0-preview</a>) installs <span data-os></span> onto an empty x86-64 laptop with LUKS2 encryption, and the same NixOS module installs onto an existing NixOS machine in <a href="ja/install.html#nixos">three commands</a>. <span class="st st-today">works today</span></p>
+      </div>
+      <div class="reveal">
+        <ul class="limits">
+          <li><b>質問やアイデア</b>もissueで受け付けます。フォーラムはまだないので、<i>question</i>ラベルを付けたissueが適切な場所です。</li>
+          <li><b>小さすぎることはありません。</b>誤った文やわかりにくい文はバグです。キーボードやスクリーンリーダーで使いにくいページも同じです。</li>
+          <li><b>大きな作業の前には相談を。</b>先に短いissueを書けば、マージされない方向に一週間を費やさずに済みます。</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="ways" aria-labelledby="ways-title" data-index="方法">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">02</span><span class="t">参加の方法</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="ways-title">八つの扉。<span class="soft">どれも、今すぐ書けるissueにつながっています。</span></h2>
+    <div class="doors">
+      <a class="reveal" href="https://github.com/bitbaum/tlonix/issues/new?labels=enhancement"><span class="dn">コード</span><h3>サイトとその空</h3><p>空のエンジンは、太陽、月、明るい五つの惑星、9,096個のカタログ恒星と全88星座、そして天の川を計算してcanvasに描きます。もっと正確に、もっと軽くする余地はいつもあります。<span class="st st-today">現在動作</span></p></a>
+      <a class="reveal" href="https://github.com/bitbaum/tlonix/issues/new?labels=enhancement&amp;title=Module%3A%20"><span class="dn">Nix</span><h3>モジュールと初期設定</h3><p>どの初期設定をすべてのマシンに入れ、どれを個人のものにするべきでしょうか。<code>distro/modules/tlonix.nix</code>に対してプルリクエストを送ってください。<span class="st st-today">現在動作</span></p></a>
+      <a class="reveal" href="https://github.com/bitbaum/tlonix/issues/new?labels=enhancement&amp;title=World%3A%20"><span class="dn">ワールド</span><h3>描かれた場所</h3><p>ワールドは、本物の空が光を当て直す一枚の絵です。それぞれ、絵と、その出典とライセンスの記録が必要です。自分の作品だけにしてください。<span class="st st-dev">開発中</span></p></a>
+      <a class="reveal" href="https://github.com/bitbaum/tlonix/issues/new?labels=enhancement&amp;title=Music%3A%20"><span class="dn">音楽</span><h3>録音</h3><p>パブリックドメインかオープンライセンスの演奏で、サイトのクレジットと同じように演奏者名と出典を記録したもの。</p></a>
+      <a class="reveal" href="https://github.com/bitbaum/tlonix/issues/new?labels=enhancement&amp;title=Translation%3A%20"><span class="dn">言語</span><h3>翻訳</h3><p>このサイトは英語、ドイツ語、フランス語、スペイン語、ブラジルポルトガル語に対応しています。英語以外は機械翻訳で、ネイティブの確認を待っています。読める言語があれば、誤りを教えてください。ほかの言語を希望する場合は、どの言語か、そして英語のどこが訳しにくいかを教えてください。</p></a>
+      <a class="reveal" href="https://github.com/bitbaum/tlonix/issues/new?labels=bug&amp;title=Hardware%3A%20"><span class="dn">ハードウェア</span><h3>あなたのノートPC</h3><p>マニュアルに沿って自分のマシンにインストールし、不具合が出やすい部分を報告してください。スリープ、Wi-Fi、トラックパッド、外部ディスプレイ、バッテリーです。対応機種の一覧は、実際に確認することでしか増えません。</p></a>
+      <a class="reveal" href="https://github.com/bitbaum/tlonix/issues/new?labels=documentation"><span class="dn">ことば</span><h3>ドキュメント</h3><p>マニュアルとホワイトペーパーは、難しいことをわかりやすく説明しようとしています。うまくいっていないところがあれば、どこでわからなくなったかを教えてください。</p></a>
+      <a class="reveal" href="https://github.com/bitbaum/tlonix/issues/new?labels=question"><span class="dn">アイデア</span><h3>どうあるべきか</h3><p>このサイトの多くには<span class="st st-idea">アイデア</span>の印が付いています。どれにでも異論を唱えるか、自分の案を持ち込んでください。</p></a>
+    </div>
+  </div>
+</section>
+
+<section id="first" aria-labelledby="first-title" data-index="最初の一歩">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">03</span><span class="t">最初に取り組みやすいissue</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="first-title">小さく、実際の仕事で、初日から役に立つもの。</h2>
+    <p class="intro reveal">初めての貢献に向くissueには<i>good first issue</i>ラベルを付けます。そうしたissueがそろうまでは、次のどれもがそれぞれ一つのissueに値し、必要なのはブラウザーだけです。</p>
+    <ol class="flow reveal">
+      <li><b>今夜、空を見上げる。</b><span>夜に最初のページを開き、その星座を本物の空やお住まいの場所の星図と比べてください。食い違うところを教えてください。</span></li>
+      <li><b>ページを耳で聞く。</b><span>スクリーンリーダーかキーボードだけでページを読んでください。迷った箇所をすべてメモし、<i>accessibility</i>ラベルを付けてください。</span></li>
+      <li><b>一つの節をじっくり読む。</b><span>マニュアルの節を一つ選び、自分のマシンの動きと照らし合わせてください。書かれたとおりに実行して失敗するコマンドはバグです。</span></li>
+      <li><b>ある瞬間を試す。</b><span>覚えている日時を付けて、任意のアドレスに<code>?at=2026-12-21T16:30</code>を加え、光と空が正しいか確かめてください。</span></li>
+    </ol>
+  </div>
+</section>
+
+<section id="loop" aria-labelledby="loop-title" data-index="ループ">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">04</span><span class="t">変更が届くまで</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="loop-title">書き留め、確かめ、それから現実に。<span class="soft">システムが自身に使うのと同じループです。</span></h2>
+    <div class="steps-3">
+      <article class="reveal"><span class="k">書き留める</span><p>issueに、何をなぜ変えるべきかを書きます。それからリポジトリをフォークし、ブランチを作ってファイルを変更します。サイトは<code>pnpm dev</code>で<code>127.0.0.1:3000</code>に配信されます。</p></article>
+      <article class="reveal"><span class="k">確かめる</span><p><code>pnpm run verify</code>はプルリクエストと同じチェックを実行します。ローカルリンクはすべて解決でき、サーバーのテストは通らなければなりません。変更をスマートフォン大のウィンドウと横長のウィンドウで、昼と夜の両方で確認してください（<code>?at=</code>で時刻を動かせます）。</p></article>
+      <article class="reveal"><span class="k">現実にする</span><p>プルリクエストを開きます。GitHubがチェックを実行し、メンテナーが読み、マージされた変更は自動でこのサイトにデプロイされます。元に戻す必要が生じても、履歴に以前の版が残っています。</p></article>
+    </div>
+  </div>
+</section>
+
+<section id="conduct" aria-labelledby="conduct-title" data-index="行動規範">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">05</span><span class="t">互いへの接し方</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="conduct-title">守れるほど短い行動規範。</h2>
+    <div class="split">
+      <ul class="limits reveal">
+        <li><b>親切に。相手も同じだと考えてください。</b>意見の食い違いの多くは、それぞれが物事の半分を知っている二人の間で起こります。</li>
+        <li><b>批判するのは仕事であって、人ではありません。</b>何が間違っているか、なぜか、どうすればよくなるかを伝えてください。</li>
+        <li><b>この仕事は誰でも歓迎します。</b>嫌がらせ、侮辱、属性を理由にした差別は、プロジェクトに関わるどんな形でも場所でも認められません。</li>
+        <li><b>プライバシーを尊重してください。</b>他人の個人情報を公開せず、ログやスクリーンショットには自分の情報も残さないでください。</li>
+      </ul>
+      <div class="reveal">
+        <p class="body">これらが破られた場合は、コメントやissueでGitHubの<i>Report content</i>を使ってください。公開のスレッドを経ずにメンテナーに届きます。メンテナーはコメントの削除、スレッドの終了、アカウントのブロックを行うことがあります。報告者の名前は明かされません。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="licence" aria-labelledby="licence-title" data-index="ライセンス">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">06</span><span class="t">ライセンス</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="licence-title">自由でオープンソース。<span class="soft">MIT Licence。</span></h2>
+    <p class="intro reveal">Tlonixは<a href="https://github.com/bitbaum/tlonix/blob/main/LICENSE">MIT Licence</a>で公開しています。読むのも、フォークするのも、出荷するのも、その上に製品を作るのも自由です。著作権表示は残してください。コピーレフトの縛りも、非商用の制限もありません。</p>
+    <div class="mission-lines">
+      <article class="reveal"><span class="k">コード、ドキュメント、ワールド</span><p class="small"><a href="https://opensource.org/license/mit">MIT Licence</a>：使う、変える、売る、いずれも表示を残せば自由です。リポジトリへの貢献は同じ条件で受け付けます。</p></article>
+      <article class="reveal"><span class="k">音楽</span><p class="small"><a href="ja/music.html">Klangy</a>の録音は、パブリックドメインか、商用・非商用のどちらでも使える寛容なライセンスのもので、演奏者と出典の全記録は<a href="audio/CREDITS.txt">audio/CREDITS.txt</a>にあります。</p></article>
+      <article class="reveal"><span class="k">フォントと上流</span><p class="small">第三者のコンポーネントはそれぞれのライセンスのままです。フォントは<a href="https://openfontlicense.org/">SIL Open Font License</a>、上流のNixOSとKDEのパッケージはそれぞれのオープンソースライセンスに従います。</p></article>
+    </div>
+    <div class="cta reveal" data-gap="5"><a class="btn primary" href="https://github.com/bitbaum/tlonix/issues" data-when="issues" hidden>issueを開く</a> <a class="btn" href="https://github.com/bitbaum/tlonix">コードを読む</a></div>
+  </div>
+</section>
+
+</main>
+</body>
+</html>

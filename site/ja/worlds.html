@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="ja" dir="ltr" data-locale="ja" class="no-js">
+<head>
+<base href="../">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ワールド · Tlonix</title>
+<meta name="description" content="Worlds: landscapes beneath the real sky, lit by it. Choose one of twelve, drawn in your browser, and drag the hour through dusk and night. On the Tlonix desktop: one a day, and teleporting through the emblem.">
+<meta name="theme-color" content="#040405">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="img/brand/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="img/brand/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="ワールド · Tlonix">
+<meta property="og:description" content="Worlds: landscapes beneath the real sky, lit by it. Choose one of twelve, drawn in your browser, and drag the hour through dusk and night.">
+<meta property="og:url" content="https://tlonix.com/ja/worlds.html">
+<link rel="canonical" href="https://tlonix.com/ja/worlds.html">
+<!-- i18n: the same page in each language -->
+<link rel="alternate" hreflang="en" href="https://tlonix.com/worlds.html">
+<link rel="alternate" hreflang="de" href="https://tlonix.com/de/worlds.html">
+<link rel="alternate" hreflang="fr" href="https://tlonix.com/fr/worlds.html">
+<link rel="alternate" hreflang="es" href="https://tlonix.com/es/worlds.html">
+<link rel="alternate" hreflang="pt-BR" href="https://tlonix.com/pt-BR/worlds.html">
+<link rel="alternate" hreflang="ru" href="https://tlonix.com/ru/worlds.html">
+<link rel="alternate" hreflang="ja" href="https://tlonix.com/ja/worlds.html">
+<link rel="alternate" hreflang="zh" href="https://tlonix.com/zh/worlds.html">
+<link rel="alternate" hreflang="ko" href="https://tlonix.com/ko/worlds.html">
+<link rel="alternate" hreflang="x-default" href="https://tlonix.com/worlds.html">
+<meta property="og:image" content="https://tlonix.com/img/brand/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="計算で描いた夜空に重ねたTlonixのワードマーク">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="css/sky.css">
+<script src="brand.js"></script>
+<script src="js/tz-places.js"></script>
+<script src="js/astro.js"></script>
+<script src="js/theme.js"></script>
+<script>document.documentElement.classList.replace("no-js", "js")</script>
+<script src="js/vendor/langkit-format.js" defer></script>
+<script src="ja/messages.js" defer></script>
+<script src="js/common.js" defer></script>
+<script src="account/loader.js" defer></script>
+<script src="js/music.js" defer></script>
+<script src="js/sky-spec.js" defer></script>
+<script src="js/molecules-data.js" defer></script>
+<script src="js/molecules.js" defer></script>
+<script src="js/place.js" defer></script>
+<script src="js/sky-data.js" defer></script>
+<script src="js/sky.js" defer></script>
+<script src="worlds/adapter.js" defer></script>
+<script src="js/worlds-stage.js" defer></script>
+</head>
+<body>
+<noscript><nav class="wrap noscript-nav" aria-label="ページ"><a href="ja/index.html">概要</a> · <a href="ja/sky.html">空</a> · <a href="ja/music.html">音楽</a> · <a href="ja/spiral.html">スパイラル</a> · <a href="ja/start.html">はじめに</a> · <a href="ja/install.html">インストール</a> · <a href="ja/apps.html">アプリと乗り換え</a> · <a href="ja/guide.html">案内役のVirgil</a> · <a href="ja/manual.html">マニュアル</a> · <a href="ja/hardware.html">ハードウェア</a> · <a href="ja/mission.html">ミッションとロードマップ</a> · <a href="ja/technology.html">仕組み</a> · <a href="ja/sovereignty.html">自由の技術</a> · <a href="ja/thesis.html">これからの行く先</a> · <a href="ja/orbis.html">The Orbis</a> · <a href="ja/library.html">ライブラリ</a> · <a href="ja/frontier.html">フロンティア</a> · <a href="ja/whitepaper.html">ホワイトペーパー</a> · <a href="ja/contribute.html">貢献する</a> · <a href="ja/log.html">ログ</a></nav></noscript>
+
+<main id="main">
+
+<section class="wgallery" id="worlds" aria-labelledby="page-title" data-index="ワールド">
+  <div class="sky" data-sky="band" data-mood="clear" aria-hidden="true"></div>
+  <div class="wrap">
+    <p class="eyebrow"><span>ワールド</span><span class="sep" aria-hidden="true"></span><span>IV</span></p>
+    <h1 id="page-title">あなたの空の下の世界。<em>照らすのは本物の空。</em></h1>
+    <p class="lede">ワールドを選んで、中へ。どれも、今あなたの頭上にある空の下で、リアルタイムに描かれます。</p>
+    <details class="how"><summary>仕組みは？</summary><div class="how-body"><p>ここにあるワールドは、それぞれ私たちが書いた小さなプログラムで、ブラウザーが描き、本物の空が照らします。毎日新しいものが現れます。次は言葉で伝えて変えられるようにし、その後は自分で作れるようにします。どちらも<span class="st st-plan">計画中</span>で、まだできていません。</p><p>同じやり方で、<span data-guide-name>Virgil</span>が知っている設定、雰囲気、アプリについては、すでにコンピューター自体を変えられます。言葉で伝えると、<span data-guide-name>Virgil</span>が記述への変更を提案し、残すか取り消すかはあなたが決めます。</p></div></details>
+    <ul class="wcards" aria-label="すべてのワールド">
+      <li id="w-lake"><a class="wcard" href="ja/worlds.html#w-lake" data-world="lake"><img src="worlds/lake/preview.jpg" alt="" width="1280" height="720"><span class="wcard-today" hidden>今日のワールド</span><b class="wname">星の湖</b><span class="wd">古いモミの木の下、本物の空を星の一つひとつまで映す静かな水面。対岸には明かりのともる窓が一つ。</span></a></li>
+      <li id="w-cathedral"><a class="wcard" href="ja/worlds.html#w-cathedral" data-world="cathedral"><img src="worlds/cathedral/preview.jpg" alt="" width="1280" height="720"><span class="wcard-today" hidden>今日のワールド</span><b class="wname">バイオメカニカルな大聖堂</b><span class="wd">椎骨のような肋材が並ぶ身廊は本物の空へ開き、床は静かな黒い水。日が暮れるとランプが一つ。</span></a></li>
+      <li id="w-playa"><a class="wcard" href="ja/worlds.html#w-playa" data-world="playa"><img src="worlds/playa/preview.jpg" alt="" width="1280" height="720"><span class="wcard-today" hidden>今日のワールド</span><b class="wname">Uqbar</b><span class="wd">地平線まで平らに広がる干上がった湖底に、ジオデシックドームが一つ。影が砂の上に落ち、日が沈むと中に火がともります。</span></a></li>
+      <li id="w-neurons"><a class="wcard" href="ja/worlds.html#w-neurons" data-world="neurons"><img src="worlds/neurons/preview.jpg" alt="" width="1280" height="720"><span class="wcard-today" hidden>今日のワールド</span><b class="wname">ニューロンの森</b><span class="wd">ゆっくりと考える、ニューロンの木々。日が暮れると、思考が伝わっていくのが見えます。</span></a></li>
+      <li id="w-babel"><a class="wcard" href="ja/worlds.html#w-babel" data-world="babel"><img src="worlds/babel/preview.jpg" alt="" width="1280" height="720"><span class="wcard-today" hidden>今日のワールド</span><b class="wname">バベルの図書館</b><span class="wd">底のない六角形の吹き抜け。アーチの奥に本の回廊が階を重ね、区画ごとにランプがともり、角ごとに階段が巻きつき、橋が一本架かっています。縁の上には空。</span></a></li>
+      <li id="w-garden"><a class="wcard" href="ja/worlds.html#w-garden" data-world="garden"><img src="worlds/garden/preview.jpg" alt="" width="1280" height="720"><span class="wcard-today" hidden>今日のワールド</span><b class="wname">分子の庭</b><span class="wd">ガラスの茎に咲く格子の花が、静かな水の膜の上に立ち、その姿が丸ごと映ります。日が暮れると、一輪が光の種を宿します。</span></a></li>
+      <li id="w-rotorelief"><a class="wcard" href="ja/worlds.html#w-rotorelief" data-world="rotorelief"><img src="worlds/rotorelief/preview.jpg" alt="" width="1280" height="720" loading="lazy"><span class="wcard-today" hidden>今日のワールド</span><b class="wname">海の上の輪</b><span class="wd">静かな海。太陽の周りに、夜は月の周りに、空ほども大きな光の輪が、中心を異にしながら幾重にも重なり、水に映り、目に見えないほどゆっくり回ります。</span></a></li>
+      <li id="w-cyclical"><a class="wcard" href="ja/worlds.html#w-cyclical" data-world="cyclical"><img src="worlds/cyclical/preview.jpg" alt="" width="1280" height="720" loading="lazy"><span class="wcard-today" hidden>今日のワールド</span><b class="wname">巡りくる夜</b><span class="wd">再び巡ってきたクリスマスの夜。レンズに星をたたえた青銅のゴーグルの人物、その頭上の金色の円盤の上で回る錬鉄の渦巻きの太陽、ピンクのろうそくが一本、そして影を受け止めるオレンジ色の雲海。</span></a></li>
+      <li id="w-forking"><a class="wcard" href="ja/worlds.html#w-forking" data-world="forking"><img src="worlds/forking/preview.jpg" alt="" width="1280" height="720" loading="lazy"><span class="wcard-today" hidden>今日のワールド</span><b class="wname">八岐の園</b><span class="wd">一筋の淡い道が、地平線に向かって分かれ、また分かれます。日が暮れると、分かれ道ごとに灯籠がともります。</span></a></li>
+      <li id="w-foundry"><a class="wcard" href="ja/worlds.html#w-foundry" data-world="foundry"><img src="worlds/foundry/preview.jpg" alt="" width="1280" height="720" loading="lazy"><span class="wcard-today" hidden>今日のワールド</span><b class="wname">蒸気工場</b><span class="wd">本物の空の下に、れんがの窯、鉄の煙突、鉄骨の橋が並ぶモノクロの工場構内。ゆるやかな蒸気がたなびき、日が暮れるとタングステンの作業灯が一つ、水たまりに映ります。</span></a></li>
+      <li id="w-village"><a class="wcard" href="ja/worlds.html#w-village" data-world="village"><img src="worlds/village/preview.jpg" alt="" width="1280" height="720" loading="lazy"><span class="wcard-today" hidden>今日のワールド</span><b class="wname">炉端の小道</b><span class="wd">本物の星の下、暗い谷の尾根に抱かれた、傾斜したスレート屋根と石の尖塔の静かな村。日暮れには窓に暖かな炉の明かりがともり、煙突の煙がたなびきます。</span></a></li>
+      <li id="w-brutalist"><a class="wcard" href="ja/worlds.html#w-brutalist" data-world="brutalist"><img src="worlds/brutalist/preview.jpg" alt="" width="1280" height="720" loading="lazy"><span class="wcard-today" hidden>今日のワールド</span><b class="wname">雨の街区</b><span class="wd">本物の空を背に立つ、段状のコンクリートの塔と高架の歩道。雨に濡れたアスファルトの上で、ぽつんと灯る暖かい窓が夜更けまで消えません。</span></a></li>
+    </ul>
+    <p class="wmake"><a href="ja/contribute.html">さらに制作中です。<span>描いてみませんか。ワールドは、一枚の絵と数行のコードです。</span></a></p>
+  </div>
+</section>
+
+<section class="wstage" aria-label="ワールド">
+  <div class="sky" data-sky="stage" aria-hidden="true"></div>
+  <canvas class="world-land" aria-hidden="true"></canvas><canvas class="world-land" aria-hidden="true"></canvas>
+  <div class="wintro">
+    <p class="wtoday" hidden>今日のワールド</p>
+    <h2 class="wintro-name"></h2>
+    <p class="wcap-line"></p>
+  </div>
+  <p class="wtag" aria-hidden="true"></p>
+  <p class="sr" id="wsay" aria-live="polite"></p>
+  <div class="wbar" role="group" aria-label="このワールドと時刻">
+    <a class="wall" href="ja/worlds.html" aria-label="すべてのワールド"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="4.5" y="4.5" width="6" height="6" rx="1.2"/><rect x="13.5" y="4.5" width="6" height="6" rx="1.2"/><rect x="4.5" y="13.5" width="6" height="6" rx="1.2"/><rect x="13.5" y="13.5" width="6" height="6" rx="1.2"/></svg><span>すべてのワールド</span></a>
+    <div class="wturn">
+      <button type="button" class="wprev wico" aria-label="前のワールド"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6 8.5 12l6 6"/></svg></button>
+      <p class="wbar-name" aria-hidden="true"></p>
+      <button type="button" class="wnext wico" aria-label="次のワールド"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 6l6 6-6 6"/></svg></button>
+    </div>
+    <div class="stage-ctl wtime">
+      <label><span class="sr">時</span><input type="range" id="stage-hour" min="0" max="1435" step="5" value="0" disabled></label>
+      <input type="range" id="stage-day" min="-182" max="182" step="1" value="0" hidden disabled>
+      <p class="stage-when" id="stage-when" aria-live="polite">現在</p>
+      <button type="button" class="wnow" id="stage-now">現在</button>
+    </div>
+    <div class="wtools">
+      <button type="button" class="weye wico" aria-pressed="false" aria-label="操作部を隠す（H）" data-tip="Hide the controls · H"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.5-6.5 9.5-6.5S21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/></svg></button>
+      <button type="button" class="wfull wico" aria-label="全画面表示（F）" data-tip="Full screen · F"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
+      <span class="wpill-slot"></span>
+    </div>
+  </div>
+</section>
+
+<section id="how" aria-labelledby="how-title" data-index="仕組み">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">01</span><span class="t">ワールドの仕組み</span><span class="rule"></span><span class="st st-dev">開発中</span></div>
+    <h2 class="title reveal" id="how-title">下には大地、上には本物の空。</h2>
+    <p class="intro reveal">ワールドは、本物の空の下に表示され、その空に照らされる風景です。</p>
+    <details class="how reveal"><summary>仕組みは？</summary><div class="how-body"><p>空はあなたの場所と時刻に合わせて計算され、大地は同じ太陽と月から光を受けます。夕暮れには暖かな色になり、夜には暗くなって中の明かりが輝き始め、霧の日には空気に溶け込みます。デスクトップでは、1日に1つのワールドが選ばれます。別のものに切り替えたり、自分のものを持ち込んだりもできます。</p></div></details>
+    <p class="intro reveal">1つ選んで、時刻をドラッグしてください。矢印キーやスワイプで移動し、Hで操作部を隠し、Fで全画面にします。</p>
+    <details class="how reveal"><summary>仕組みは？</summary><div class="how-body"><p>The twelve above are drawn live by your browser's graphics card: each World is one small program (a fragment shader) that takes the computed sky as its light, and the exact same code runs on the Tlonix desktop.</p><p>各ワールドは1つのフラグメントシェーダーです。グラフィックスカードが画面の全ピクセルに対して実行する小さなプログラムです。空は2つの形で渡されます。数値（太陽と月の位置、雲、雨）と、描き終えた画像です。そのため、静かな水面は本物の星を映せます。今日のワールドを決める規則はサイトとデスクトップで共通なので、同じ日には誰もが同じものを見ます。</p><p class="eg"><span class="label">例</span> Uqbarで時刻を日没後までドラッグしてみてください。太陽が地平線の下に沈み、ドームは残照を背に暗くなり、中の火がともります。</p><p class="how-ask"><a href="ja/glossary.html" class="ask-link" data-ask="How is a World drawn, and how is today's chosen?"><span data-guide-name>Virgil</span>にこれを聞く</a></p></div></details>
+    <figure class="still reveal">
+      <img src="img/sky/summer-night.webp" alt="ワールドを読み込んでいない、7月の晴れた夜23時30分のデスクトップのライブ壁紙。実際の銀河面に沿った天の川。" width="1600" height="900" loading="lazy">
+      <figcaption class="plate-cap">現在のデスクトップ。ワールドを読み込まず、専用のプレビューツールで描いた壁紙なので、本物の空だけが見えます。ほかの瞬間は<a href="ja/sky.html#desktop">空のページ</a>にあります。</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section id="days" aria-labelledby="days-title" data-index="一度きり">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">02</span><span class="t">一度だけ現れるワールド</span><span class="rule"></span><span class="st st-idea">構想</span></div>
+    <h2 class="title reveal" id="days-title">ある朝は、ある日付のためのもの。</h2>
+    <div class="mission-lines">
+      <article class="reveal"><span class="k">ある一日のために</span><p class="small">ワールドは一つの日付のものにもできます。夏至や冬至、日食や月食、打ち上げ、あなただけが知る記念日。その朝に現れ、翌朝には消えます。</p></article>
+      <article class="reveal"><span class="k">ある出来事のために</span><p class="small">世界で、あるいはあなたの身に起きたことが、その日のために描かれ、二度と表示されないワールドを残すことがあります。</p></article>
+      <article class="reveal"><span class="k">あなたの好みで</span><p class="small">システムは、どのワールドを残し、どれを飛ばすかに気づき、許可すれば、その方向で新しいものを描きます。あなたの好みはマシンの外に出ません。</p></article>
+    </div>
+    <p class="cite reveal">2026年12月18日に構想として記録しました。まだどれも存在しません。日替わりの仕組み自体は開発中です。</p>
+  </div>
+</section>
+
+<section id="making" aria-labelledby="making-title" data-index="制作">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">03</span><span class="t">ワールドを作る</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="making-title">一つの手。一つの色調。<span class="soft">その下には一つの空。</span></h2>
+    <div class="rules2">
+      <div class="reveal">
+        <span class="label">ワールドの作り方</span>
+        <ol class="ol-rules" data-gap="3">
+          <li><b>空は平坦な白一色にします。</b>システムがそれを取り除き、本物の空に置き換えます。</li>
+          <li><b>柔らかく均一な昼の光で描きます。</b>夕焼けも夜も描きません。システムが実際の時刻に合わせて光を当て直すためで、すでに暗い絵には光を当て直せません。</li>
+          <li><b>すべてのプロンプトは、共通の画風指定で締めくくります。</b>どのワールドも一つの手で描かれたように見えます。</li>
+        </ol>
+<pre class="styleblock"><span class="c"># the shared style block</span>
+fantasy matte painting, enchanted storybook magical realism,
+surreal and dreamlike, painterly, rich detail, soft even overcast
+daylight, wide cinematic landscape filling the lower half of the
+image, the entire sky above the horizon is empty plain flat pure
+white, 16:9</pre>
+        <p class="body" data-gap="3">自分の画像生成用の鍵、無料の生成器、ローカルモデル、または任意でホスト型モデルを使って作ります。いずれは案内役が依頼に応じて作ります。厳選されたワールドは、プロンプト、モデル、ライセンスを画像とともに記録して提供します。</p>
+      </div>
+      <div class="reveal">
+        <span class="label">画像は一枚、画風は混ぜない</span>
+        <ol class="ol-rules" data-gap="3">
+          <li>ワールドは、空を彩るのと同じ太陽と月で照らし直されます。</li>
+          <li>遠くの大地は地平線の色に溶け込みます。空気遠近法です。</li>
+          <li>画面全体に、一つの色調と一つの粒子感。</li>
+          <li>一組の中のワールドはすべて、同じ生成器、プロンプトの画風、色調で作ります。出所の異なるものは合わせるか、採用しません。</li>
+          <li>星座や分子はかすかな光であり、決して操作画面ではありません。</li>
+        </ol>
+        <ul class="statlist" data-gap="4">
+          <li><span>ワールドに光を当て直すエンジン</span><span class="st st-today">現在動作</span></li>
+          <li><span>最初の描画ワールド</span><span class="st st-dev">開発中</span></li>
+          <li><span>選択画面と、毎日異なるワールド</span><span class="st st-dev">開発中</span></li>
+          <li><span>ある日付や出来事のためのワールド</span><span class="st st-idea">構想</span></li>
+          <li><span>同意のもとで学んだ、好みに合う新しいワールド</span><span class="st st-idea">構想</span></li>
+        </ul>
+      </div>
+    </div>
+    <p class="cite reveal" data-gap="4">空の計算方法と、絵がワールドになる仕組みは、<a href="ja/manual.html#sky">マニュアル</a>にあります。</p>
+  </div>
+</section>
+
+</main>
+</body>
+</html>

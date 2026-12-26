@@ -28,6 +28,10 @@ describe("the log", () => {
     expect(line("fr/log.html")).toContain(">18 décembre 2026</time>");
     expect(line("es/log.html")).toContain(">18 de diciembre de 2026</time>");
     expect(line("pt-BR/log.html")).toContain(">18 de dezembro de 2026</time>");
+    expect(line("ru/log.html")).toContain(">18 декабря 2026 г.</time>");
+    expect(line("ja/log.html")).toContain(">2026年12月18日</time>");
+    expect(line("zh/log.html")).toContain(">2026年12月18日</time>");
+    expect(line("ko/log.html")).toContain(">2026년 12월 18일</time>");
   });
 
   it("gives a feed whose links work outside the site", () => {

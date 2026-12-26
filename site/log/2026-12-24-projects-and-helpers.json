@@ -42,6 +42,38 @@
         "<p>Claude Code, Codex e opencode sabem desde o início que isto é o Tlonix, como adicionar um programa e no que não mexer. Depois de <code>tlonix agents add</code>, uma mudança que um deles queira fazer no sistema pode ser entregue ao Virgil, onde espera o seu sim.</p>",
         "<p><code>tlonix code</code> abre o ajudante que você escolheu e guarda a pasta como estava; <code>tlonix code --undo</code> a deixa como antes. O que uma compilação gera, arquivos com mais de 20 MB e projetos dentro da pasta não são guardados. Quando um comando falha, <code>tlonix explain</code> pergunta o motivo ao modelo que você escolheu, depois de mostrar tudo o que enviaria.</p>"
       ]
+    },
+    "ru": {
+      "title": "У каждого проекта свои инструменты, а помощники по коду знают этот компьютер",
+      "body": [
+        "<p>Наберите <code>tlonix env</code> в папке проекта. Команда смотрит, что там есть (Node, Python, Rust, Go и другое), и пишет два маленьких файла, которые вы сначала видите. Один раз разрешите папку, и её инструменты будут появляться, когда вы в неё заходите, и исчезать, когда выходите. <code>tlonix new</code> начинает проект, а <code>tlonix git</code> настраивает git, задав несколько вопросов.</p>",
+        "<p>Claude Code, Codex и opencode с самого начала знают, что это Tlonix, как добавить программу и что не трогать. После <code>tlonix agents add</code> изменение системы, которое кто-то из них хочет внести, можно передать Virgil, где оно ждёт вашего «да».</p>",
+        "<p><code>tlonix code</code> открывает выбранного вами помощника и сохраняет папку, какой она была; <code>tlonix code --undo</code> возвращает её. Результаты сборки, файлы больше 20 МБ и проекты внутри папки не сохраняются. Когда команда не выполняется, <code>tlonix explain</code> спрашивает у выбранной вами модели почему, предварительно показав всё, что он отправит.</p>"
+      ]
+    },
+    "ja": {
+      "title": "各プロジェクトに専用のツール、コーディング助手はこのコンピューターを理解",
+      "body": [
+        "<p>プロジェクトのフォルダーで<code>tlonix env</code>と入力します。中身（Node、Python、Rust、Goなど）を調べて2つの小さなファイルを書き、先に内容を見せます。一度フォルダーを許可すると、入ればツールが使え、出ればなくなります。<code>tlonix new</code>はプロジェクトを始め、<code>tlonix git</code>はいくつかの質問でgitを設定します。</p>",
+        "<p>Claude Code、Codex、opencodeには、これがTlonixであること、プログラムの追加方法、触ってはいけないものを最初から伝えます。<code>tlonix agents add</code>の後は、これらがシステムに加えたい変更をVirgilに渡せて、そこであなたの「はい」を待ちます。</p>",
+        "<p><code>tlonix code</code>は選んだ助手を開き、フォルダーの元の状態を保存します。<code>tlonix code --undo</code>で元に戻します。ビルド出力、20MBを超えるファイル、フォルダー内のプロジェクトは保存しません。コマンドが失敗したら、<code>tlonix explain</code>が送る内容をすべて見せてから、選んだモデルに理由を聞きます。</p>"
+      ]
+    },
+    "zh": {
+      "title": "每个项目有自己的工具，编程助手了解这台电脑",
+      "body": [
+        "<p>在项目文件夹中输入 <code>tlonix env</code>。它查看里面有什么（Node、Python、Rust、Go 等），写两个小文件，先给你看。允许该文件夹一次后，进入时工具就在，离开时消失。<code>tlonix new</code> 新建项目，<code>tlonix git</code> 问几个问题配置好 git。</p>",
+        "<p>Claude Code、Codex 和 opencode 从一开始就被告知这是 Tlonix、如何添加程序、哪些不要碰。执行 <code>tlonix agents add</code> 后，它们想对系统做的改动可以交给 Virgil，在那里等你同意。</p>",
+        "<p><code>tlonix code</code> 打开你选的助手，并保留文件夹原状；<code>tlonix code --undo</code> 将其还原。构建产物、超过 20 MB 的文件以及文件夹内的项目不保留。命令失败时，<code>tlonix explain</code> 会先展示将发送的全部内容，再询问你选的模型原因。</p>"
+      ]
+    },
+    "ko": {
+      "title": "프로젝트마다 자체 도구를, 코딩 도우미는 이 컴퓨터를 압니다",
+      "body": [
+        "<p>프로젝트 폴더에서 <code>tlonix env</code>를 입력하십시오. 안에 무엇이 있는지(Node, Python, Rust, Go 등) 살피고 작은 파일 두 개를 쓰며, 먼저 보여 줍니다. 폴더를 한 번 허용하면 들어갈 때 도구가 나타나고 나갈 때 사라집니다. <code>tlonix new</code>는 프로젝트를 시작하고, <code>tlonix git</code>은 몇 가지 질문으로 git을 설정합니다.</p>",
+        "<p>Claude Code, Codex, opencode에게는 처음부터 이것이 Tlonix라는 점, 프로그램을 추가하는 방법, 건드리지 말아야 할 것을 알려 줍니다. <code>tlonix agents add</code>를 실행하면, 이들 중 하나가 시스템에 하려는 변경을 Virgil에게 넘길 수 있으며, 거기에서 당신의 동의를 기다립니다.</p>",
+        "<p><code>tlonix code</code>는 고른 도우미를 열고 폴더의 이전 상태를 보관합니다. <code>tlonix code --undo</code>로 되돌립니다. 빌드 산출물, 20 MB 넘는 파일, 폴더 안의 프로젝트는 보관하지 않습니다. 명령이 실패하면 <code>tlonix explain</code>이 보낼 내용을 모두 보여 준 뒤, 고른 모델에게 이유를 묻습니다.</p>"
+      ]
     }
   }
 }

@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="ja" dir="ltr" data-locale="ja" class="no-js">
+<head>
+<base href="../">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>技術 · Tlonix</title>
+<meta name="description" content="Tlonixの仕組み：NixOSの上の五つの層、すべて保持され今から一手順で戻れる世代、各パッケージが作り方にちなんで名付けられるストア、既定で同梱するもの、そして正直な比較。">
+<meta name="theme-color" content="#040405">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="img/brand/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="img/brand/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="技術 · Tlonix">
+<meta property="og:description" content="Tlonixの仕組み：NixOSの上の五つの層、すべて保持され今から一手順で戻れる世代、各パッケージが作り方にちなんで名付けられるストア、既定で同梱するもの、そして正直な比較。">
+<meta property="og:url" content="https://tlonix.com/ja/technology.html">
+<link rel="canonical" href="https://tlonix.com/ja/technology.html">
+<!-- i18n: the same page in each language -->
+<link rel="alternate" hreflang="en" href="https://tlonix.com/technology.html">
+<link rel="alternate" hreflang="de" href="https://tlonix.com/de/technology.html">
+<link rel="alternate" hreflang="fr" href="https://tlonix.com/fr/technology.html">
+<link rel="alternate" hreflang="es" href="https://tlonix.com/es/technology.html">
+<link rel="alternate" hreflang="pt-BR" href="https://tlonix.com/pt-BR/technology.html">
+<link rel="alternate" hreflang="ru" href="https://tlonix.com/ru/technology.html">
+<link rel="alternate" hreflang="ja" href="https://tlonix.com/ja/technology.html">
+<link rel="alternate" hreflang="zh" href="https://tlonix.com/zh/technology.html">
+<link rel="alternate" hreflang="ko" href="https://tlonix.com/ko/technology.html">
+<link rel="alternate" hreflang="x-default" href="https://tlonix.com/technology.html">
+<meta property="og:image" content="https://tlonix.com/img/brand/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="計算で描いた夜空に重ねたTlonixのワードマーク">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="css/sky.css">
+<script src="brand.js"></script>
+<script src="js/tz-places.js"></script>
+<script src="js/astro.js"></script>
+<script src="js/theme.js"></script>
+<script>document.documentElement.classList.replace("no-js", "js")</script>
+<script src="js/vendor/langkit-format.js" defer></script>
+<script src="ja/messages.js" defer></script>
+<script src="js/common.js" defer></script>
+<script src="account/loader.js" defer></script>
+<script src="js/music.js" defer></script>
+<script src="js/sky-spec.js" defer></script>
+<script src="js/molecules-data.js" defer></script>
+<script src="js/molecules.js" defer></script>
+<script src="js/place.js" defer></script>
+<script src="js/sky-data.js" defer></script>
+<script src="js/sky.js" defer></script>
+<script src="js/demos.js" defer></script>
+<script src="js/compare.js" defer></script>
+<script src="js/bio.js" defer></script>
+<script src="js/spirals.js" defer></script>
+</head>
+<body>
+<noscript><nav class="wrap noscript-nav" aria-label="ページ"><a href="ja/index.html">概要</a> · <a href="ja/sky.html">空</a> · <a href="ja/worlds.html">ワールド</a> · <a href="ja/music.html">音楽</a> · <a href="ja/spiral.html">スパイラル</a> · <a href="ja/start.html">はじめに</a> · <a href="ja/install.html">インストール</a> · <a href="ja/apps.html">アプリと乗り換え</a> · <a href="ja/guide.html">案内役のVirgil</a> · <a href="ja/manual.html">マニュアル</a> · <a href="ja/hardware.html">ハードウェア</a> · <a href="ja/mission.html">ミッションとロードマップ</a> · <a href="ja/sovereignty.html">自由の技術</a> · <a href="ja/thesis.html">これから向かう先</a> · <a href="ja/orbis.html">Orbis</a> · <a href="ja/library.html">ライブラリ</a> · <a href="ja/frontier.html">フロンティア</a> · <a href="ja/whitepaper.html">ホワイトペーパー</a> · <a href="ja/contribute.html">貢献する</a> · <a href="ja/log.html">ログ</a></nav></noscript>
+
+<main id="main">
+
+<section class="band-top" aria-labelledby="page-title">
+  <div class="sky" data-sky="band" aria-hidden="true"></div>
+  <div class="art" aria-hidden="true"><canvas class="bio" data-piece="forks" data-seed="7"></canvas></div>
+  <div class="wrap">
+    <p class="eyebrow"><span>技術</span><span class="sep" aria-hidden="true"></span><span>II</span></p>
+    <h1 id="page-title">書き記され、<em>実証され、</em>元に戻せる。</h1>
+    <p class="lede">下にあるマシン：NixOSの上の五つの層、システムのすべての版が保持される履歴、各部品が作り方にちなんで名付けられるストア、同梱物の正確な一覧、そしてあなたがすでに知っているシステムと比べた位置づけ。</p>
+  </div>
+</section>
+
+<section id="layers" aria-labelledby="layers-title" data-index="層">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">01</span><span class="t">層</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="layers-title">五つの層。<span class="soft">上の二つを取り去っても、まだ立っています。</span></h2>
+    <p class="intro reveal">各層は、下の層だけに依存します。層を指すと図の中で見つかります。それぞれに状況が付き、現在動作するものには確認用のコマンドが付きます。</p>
+    <div class="arch">
+      <figure class="arch-fig reveal" aria-hidden="true">
+        <svg viewBox="0 0 540 500" role="presentation">
+          <g class="grid"><line x1="30" y1="70" x2="30" y2="422"/><line x1="370" y1="70" x2="370" y2="422"/><line x1="200" y1="130" x2="200" y2="482"/></g>
+          <g class="plate" data-layer="1"><path class="edge" d="M30 422 L200 482 L370 422 L370 429 L200 489 L30 429 Z"/><path class="face" d="M30 422 L200 362 L370 422 L200 482 Z"/><text x="384" y="426">01 · HARDWARE</text></g>
+          <g class="plate" data-layer="2"><path class="edge" d="M30 334 L200 394 L370 334 L370 341 L200 401 L30 341 Z"/><path class="face" d="M30 334 L200 274 L370 334 L200 394 Z"/><text x="384" y="338">02 · NIXOS FLAKE</text></g>
+          <g class="plate" data-layer="3"><path class="edge" d="M30 246 L200 306 L370 246 L370 253 L200 313 L30 253 Z"/><path class="face" d="M30 246 L200 186 L370 246 L200 306 Z"/><text x="384" y="250">03 · MODULES</text></g>
+          <g class="plate" data-layer="4"><path class="edge" d="M30 158 L200 218 L370 158 L370 165 L200 225 L30 165 Z"/><path class="face" d="M30 158 L200 98 L370 158 L200 218 Z"/><text x="384" y="162">04 · THE GUIDE</text></g>
+          <g class="plate" data-layer="5"><path class="edge" d="M30 70 L200 130 L370 70 L370 77 L200 137 L30 77 Z"/><path class="face" d="M30 70 L200 10 L370 70 L200 130 Z"/><text x="384" y="74">05 · SERVICES</text></g>
+        </svg>
+        <figcaption>05と04を取り除いても、残るのは完全で再現可能なコンピュータです。</figcaption>
+      </figure>
+      <ol class="layers reveal" reversed>
+        <li data-n="05" data-layer="5" tabindex="0">
+          <div class="row"><h3>サービス（任意）</h3><span class="st st-idea">構想</span></div>
+          <p>推論、暗号化バックアップ、計算、新しいワールド。自分で運用したくない人向けです。それぞれに、自分で運用する無料の方法があります。<a href="ja/mission.html#pricing">費用のまかない方</a>。</p>
+        </li>
+        <li data-n="04" data-layer="4" tabindex="0">
+          <div class="row"><h3>案内役</h3><span class="legend-st"><span class="st st-today">ウィンドウ：現在動作</span><span class="st st-hand">ほかの変更：手作業</span></span></div>
+          <p>キー一つ（Meta+Space）で開くウィンドウで、声か文章で伝えます。知っている設定は目の前で変わり、KeepとUndoがあります。アプリとタイムゾーンは、まずビルドし、パスワードの後で切り替えます。自分で選んだモデルがあれば、ほかのどんな変更も提案でき、下に示す制限の範囲で、同じようにビルドして切り替えます。<a href="ja/guide.html">案内役とその安全モデル</a>。</p>
+        </li>
+        <li data-n="03" data-layer="3" tabindex="0">
+          <div class="row"><h3><span data-brand></span>モジュール</h3><span class="st st-today">現在動作</span></div>
+          <p>見た目（<span data-brand></span> Skyと8つのワールド）、LightとFullのプロファイル、案内役の配線。独立したNixOSモジュールとして<a href="https://github.com/bitbaum/tlonix">github.com/bitbaum/tlonix</a>で公開しています。</p>
+        </li>
+        <li data-n="02" data-layer="2" tabindex="0">
+          <div class="row"><h3>NixOS + Home Manager</h3><span class="st st-today">現在動作</span></div>
+          <p>システムとユーザーを含むマシン全体を、すべての入力を<code>flake.lock</code>で固定した一つのflakeにまとめます。</p>
+          <code class="check">nixos-rebuild build --flake github:bitbaum/tlonix#tlonix</code>
+        </li>
+        <li data-n="01" data-layer="1" tabindex="0">
+          <div class="row"><h3>ハードウェア</h3><span class="legend-st"><span class="st st-today">x86-64のノートPC：現在動作</span><span class="st st-plan">プリインストール済みマシン：計画中</span></span></div>
+          <p>Wayland上のKDE Plasma 6が動く一般的なx86-64のノートPCで、コミットのたびにNixOSの自動VMで試験しています（2コア、4 GBのLightプロファイルを含む）。<a href="ja/hardware.html">ハードウェアの取り組み</a>。</p>
+          <code class="check">echo $XDG_SESSION_TYPE   # prints: wayland</code>
+        </li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<section id="generations" aria-labelledby="gen-title" data-index="世代">
+  <div class="wrap has-rr">
+    <div class="rr rr-head" data-rotorelief data-discs="14" aria-hidden="true"></div>
+    <div class="sh reveal"><span class="n">02</span><span class="t">八岐の園</span><span class="rule"></span><span class="st st-today">現在動作</span></div>
+    <h2 class="title reveal" id="gen-title">システムのすべての版が残ります。<span class="soft">一歩戻って、別の道へ。</span></h2>
+    <p class="intro reveal">再ビルドは、稼働中のシステムをその場で書き換えません。その隣に完全な新しいシステムを作り、一本のリンクを切り替えます。古いシステムは、片付けるまで、丸ごとブートメニューに残ります。下で試してください。変更し、ロールバックし、また変更します。捨てた道は、そのままそこに残ります。</p>
+    <div class="gens reveal" id="gens" data-start="38">
+      <div class="gens-head">
+        <span class="label">ブラウザ内のシミュレーション</span>
+        <div class="gens-btns">
+          <button type="button" class="btn small" data-act="change">変更する</button>
+          <button type="button" class="btn small" data-act="back">ロールバック</button>
+        </div>
+      </div>
+      <svg class="gens-tree" aria-hidden="true"></svg>
+      <ol class="gens-list" aria-label="世代（新しい順）"></ol>
+      <p class="gens-now" aria-live="polite"></p>
+    </div>
+    <p class="cite reveal">実機では、二つのボタンは<code>sudo nixos-rebuild switch --flake .</code>と<code>sudo nixos-rebuild switch --rollback</code>です。基準のノートPCはブートメニューに15世代を保持し、2週間より古いものを毎週回収します。</p>
+    <code class="check reveal">nixos-rebuild list-generations</code>
+    <div class="scope reveal" id="what-undo-restores">
+      <p class="plain">元に戻すと、プログラムと設定が戻ります。すべてが戻るわけではありません。</p>
+      <ul>
+        <li><b>戻るもの：</b>すべてのプログラム、すべての設定、見た目、サービス。以前の世代が残っている間（基準のノートPCでは2週間）、記述にあるものすべてです。<span class="st st-today">現在動作</span></li>
+        <li><b>戻らないもの：</b>アプリ内で変えた設定と、切り替え時にサービスが新しい形式へ移したデータ（新しい形式に更新したデータベースは更新されたままです）。</li>
+        <li><b>途中で失敗した切り替え</b>では、システムが部分的に切り替わったままになり、新しい世代が起動時の既定になることがあります。その場合に自動で元に戻る仕組みは<span class="st st-plan">計画中</span>です。</li>
+        <li><b>自分のファイル</b>（文書、写真、メール）は記述の一部ではありません。スナップショットとバックアップが必要です。<span class="st st-plan">計画中</span></li>
+        <li><b>コンピュータの外：</b>送ったメール、アップロードしたファイル、行った支払いは、どんなコンピュータでも取り消せません。</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section id="store" aria-labelledby="store-title" data-index="ストア">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">03</span><span class="t">ライブラリ</span><span class="rule"></span><span class="st st-today">現在動作</span></div>
+    <h2 class="title reveal" id="store-title">すべての巻は、<span class="soft">作り方を名前にして棚に並びます。</span></h2>
+    <div class="split">
+      <div class="reveal">
+        <p class="body">システムに含まれるものはすべて<code>/nix/store</code>にあり、パッケージごとに一つのディレクトリがあります。各ディレクトリ名は、ビルドに使ったすべて（ソース、コンパイラ、フラグ、すべての依存関係を再帰的に）のハッシュで始まります。</p>
+        <details class="how"><summary>仕組みは？</summary><div class="how-body"><p>入力を一つでも変えると、名前が変わります。同じ入力からビルドした二つのパッケージは、世界中のどのマシンでも同じ名前になります。</p></div></details>
+        <p class="body" data-gap="s">この一つの規則が、システムの性質の大半をもたらします。</p>
+        <details class="how"><summary>仕組みは？</summary><div class="how-body"><p>バージョン同士が上書きし合うことはないので、世代は、それを作ったときの部品を正確に指せます。ビルドは、名前と中身を比較すれば2台目のマシンで確認できます。そして別の場所でビルドした結果は、再ビルドせずに取得できます。名前が何からビルドされるべきかを示し、キャッシュの署名がそのとおりだと保証するからです。</p><p>名前は、何かをビルドする前に入力から計算するので、あらかじめ分かります。どこかのマシンがまったく同じ入力をすでにビルドしていれば、代わりに結果をダウンロードできます。</p><p class="eg"><span class="label">例</span> Firefoxのビルドフラグを一つ変えると、ディレクトリ名が新しくなります。古いFirefoxは元の場所に残り、それを使っていた世代は引き続き見つけられます。</p><p class="how-ask"><a href="ja/glossary.html" class="ask-link" data-ask="What is the Nix store, and why does every package have a hash in its name?"><span data-guide-name>Virgil</span>にこれを聞く</a></p></div></details>
+        <p class="body" data-gap="s">背後にあるパッケージ集nixpkgsは、現存する最大級のものです（<a href="https://repology.org/repositories/statistics">Repology</a>）。</p>
+      </div>
+      <figure class="storepath reveal" aria-label="ストアパスの構造">
+        <p class="sp"><span class="sp-root">/nix/store/</span><span class="sp-hash">4bswl3pv66ii92fxy9zillr8pvy57p30</span><span class="sp-name">-firefox-162.0.1</span></p>
+        <dl class="kv">
+          <dt>/nix/store/</dt><dd>読み取り専用。書き込むのはビルドデーモンだけです</dd>
+          <dt>4bswl3pv…7p30</dt><dd>依存関係を含む、ビルドへのすべての入力のハッシュ</dd>
+          <dt>-firefox-162.0.1</dt><dd>人のための名前。システムが頼るのはハッシュです</dd>
+        </dl>
+        <figcaption class="plate-cap">基準のノートPCのFirefox、2026年12月18日。ビルドのどこかの入力が違えば、ハッシュも違います。</figcaption>
+        <code class="check">nix path-info -r /run/current-system | head</code>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section id="defaults" aria-labelledby="defaults-title" data-index="既定">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">04</span><span class="t">既定で入っているもの</span><span class="rule"></span><span class="st st-today">現在動作</span></div>
+    <h2 class="title reveal" id="defaults-title">既定はすっきり。<span class="soft">何でも一行で追加できます。</span></h2>
+    <p class="intro reveal">バージョン0.1に同梱するのは、基本システム、Plasma 6、8つのワールドを持つTlonix Sky、Virgilだけです。ベンダーのAIアプリやブラウザを押し付けることはありません。追加のアプリはすべて任意で、flakeで宣言します。</p>
+    <div class="apps-wrap reveal">
+      <table class="apps">
+        <caption class="sr">同梱コンポーネントと、よく使われる任意のアプリ（ライセンスと出どころ付き）</caption>
+        <thead><tr><th scope="col">コンポーネント</th><th scope="col">内容</th><th scope="col">状況</th><th scope="col" class="src">出どころ</th></tr></thead>
+        <tbody>
+          <tr class="group"><th colspan="4" scope="colgroup">Tlonix 0.1に同梱</th></tr>
+          <tr><th scope="row">NixOS</th><td data-k="What"><code>flake.lock</code>で固定した、宣言的なLinuxシステム</td><td data-k="Status" class="lic free">同梱</td><td data-k="Source" class="src"><a href="https://nixos.org/">nixos.org</a></td></tr>
+          <tr><th scope="row">KDE Plasma 6, Wayland</th><td data-k="What">デスクトップ、<span data-brand></span> Skyと8つのワールド付き</td><td data-k="Status" class="lic free">同梱</td><td data-k="Source" class="src"><a href="https://kde.org/plasma-desktop/">kde.org</a> · <a href="https://github.com/bitbaum/tlonix/tree/main/distro">distro/</a></td></tr>
+          <tr><th scope="row"><span data-guide-name>Virgil</span></th><td data-k="What">model-agnostic system guide (59 settings, Keep/Undo)</td><td data-k="Status" class="lic free">同梱</td><td data-k="Source" class="src"><a href="https://github.com/bitbaum/tlonix/tree/main/guide">guide/</a></td></tr>
+          <tr><th scope="row">FullとLightのプロファイル</th><td data-k="What">zramスワップと、古いマシン向けのFull / Calm / Stillの外観</td><td data-k="Status" class="lic free">同梱</td><td data-k="Source" class="src"><a href="https://github.com/bitbaum/tlonix/tree/main/distro/modules">distro/modules/</a></td></tr>
+          <tr class="group"><th colspan="4" scope="colgroup">任意のアプリ（flakeに一行で追加。0.1には同梱していません）</th></tr>
+          <tr><th scope="row">Brave / Firefox</th><td data-k="What">nixpkgsのブラウザ（オープンソース）</td><td data-k="Status" class="lic free">任意</td><td data-k="Source" class="src"><a href="https://search.nixos.org/packages">nixpkgs</a></td></tr>
+          <tr><th scope="row">ローカルモデル（Ollama）</th><td data-k="What">自分のハードウェアでのオフライン推論</td><td data-k="Status" class="lic free">任意</td><td data-k="Source" class="src"><a href="https://ollama.com/">ollama.com</a></td></tr>
+          <tr><th scope="row">コーディングとデスクトップのエージェント</th><td data-k="What">Claude、Codex、Gemini、Grok、Cursor。提供元はあなたが選びます</td><td data-k="Status" class="lic prop">任意 · ライセンスは混在</td><td data-k="Source" class="src"><a href="https://search.nixos.org/packages">nixpkgs</a></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <code class="check reveal">nix flake show github:bitbaum/tlonix</code>
+  </div>
+</section>
+
+<section id="compare" aria-labelledby="compare-title" data-index="比較">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">05</span><span class="t">正直な比較</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="compare-title">勝っているところ。<span class="soft">そうでないところ。</span></h2>
+    <p class="intro reveal">ここに挙げるどのシステムにも得意なことがあります。各行は、それぞれの現状を示し、MacやWindowsのほうが単純に優れている点（商用アプリ、OEMハードウェアの完成度、バッテリー）も含みます。表は2026年12月20日時点のものです。並べるシステムを選ぶか、下の全体表のセルをクリックすると、正確な理由、確認用のコマンド、一次資料を読めます。</p>
+    <div class="compare-wrap reveal">
+      <div class="legend" aria-hidden="true"><span><i class="v yes"></i>はい</span><span><i class="v part"></i>一部</span><span><i class="v no"></i>いいえ</span><span><i class="v plan"></i>計画中</span></div>
+      <div class="cmp" id="cmp"><noscript><p class="intro">比較を表示するにはJavaScriptが必要です。</p></noscript></div>
+      <div class="glance-wrap">
+        <p class="label">すべてのシステムを一覧で</p>
+        <table class="glance" id="compare-glance"></table>
+      </div>
+    </div>
+    <div class="cta reveal" data-gap="5"><a class="btn primary" href="ja/install.html">0.1をインストール</a> <a class="btn" href="ja/whitepaper.html">ホワイトペーパーを読む</a></div>
+  </div>
+</section>
+
+</main>
+</body>
+</html>

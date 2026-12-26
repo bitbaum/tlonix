@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="ru" dir="ltr" data-locale="ru" class="no-js">
+<head>
+<base href="../">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Установка · Tlonix</title>
+<meta name="description" content="Установите Tlonix 0.1: три команды на NixOS или одна строка только ради неба на любом рабочем столе Plasma 6. Что есть и чего нет в 0.1, что вы увидите, как проверить каждое утверждение и как всё отменить. Без учётной записи и без почты.">
+<meta name="theme-color" content="#040405">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="img/brand/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="img/brand/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Установка · Tlonix">
+<meta property="og:description" content="Версия 0.1: три команды на NixOS или одна строка ради неба на любом рабочем столе Plasma 6.">
+<meta property="og:url" content="https://tlonix.com/ru/install.html">
+<link rel="canonical" href="https://tlonix.com/ru/install.html">
+<!-- i18n: the same page in each language -->
+<link rel="alternate" hreflang="en" href="https://tlonix.com/install.html">
+<link rel="alternate" hreflang="de" href="https://tlonix.com/de/install.html">
+<link rel="alternate" hreflang="fr" href="https://tlonix.com/fr/install.html">
+<link rel="alternate" hreflang="es" href="https://tlonix.com/es/install.html">
+<link rel="alternate" hreflang="pt-BR" href="https://tlonix.com/pt-BR/install.html">
+<link rel="alternate" hreflang="ru" href="https://tlonix.com/ru/install.html">
+<link rel="alternate" hreflang="ja" href="https://tlonix.com/ja/install.html">
+<link rel="alternate" hreflang="zh" href="https://tlonix.com/zh/install.html">
+<link rel="alternate" hreflang="ko" href="https://tlonix.com/ko/install.html">
+<link rel="alternate" hreflang="x-default" href="https://tlonix.com/install.html">
+<meta property="og:image" content="https://tlonix.com/img/brand/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Логотип Tlonix над рассчитанным ночным небом">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="css/sky.css">
+<script src="brand.js"></script>
+<script src="js/tz-places.js"></script>
+<script src="js/astro.js"></script>
+<script src="js/theme.js"></script>
+<script>document.documentElement.classList.replace("no-js", "js")</script>
+<script src="js/vendor/langkit-format.js" defer></script>
+<script src="ru/messages.js" defer></script>
+<script src="js/common.js" defer></script>
+<script src="account/loader.js" defer></script>
+<script src="js/music.js" defer></script>
+<script src="js/sky-spec.js" defer></script>
+<script src="js/molecules-data.js" defer></script>
+<script src="js/molecules.js" defer></script>
+<script src="js/place.js" defer></script>
+<script src="js/sky-data.js" defer></script>
+<script src="js/sky.js" defer></script>
+<script src="js/install-guide.js" defer></script>
+</head>
+<body>
+<noscript><nav class="wrap noscript-nav" aria-label="Страницы"><a href="ru/index.html">Обзор</a> · <a href="ru/sky.html">Небо</a> · <a href="ru/worlds.html">Миры</a> · <a href="ru/music.html">Музыка</a> · <a href="ru/spiral.html">Спираль</a> · <a href="ru/start.html">Первые шаги</a> · <a href="ru/apps.html">Приложения и переход</a> · <a href="ru/guide.html">Virgil, проводник</a> · <a href="ru/manual.html">Руководство</a> · <a href="ru/hardware.html">Оборудование</a> · <a href="ru/mission.html">Миссия и план развития</a> · <a href="ru/technology.html">Как это устроено</a> · <a href="ru/sovereignty.html">Технологии свободы</a> · <a href="ru/thesis.html">Куда всё идёт</a> · <a href="ru/orbis.html">Orbis</a> · <a href="ru/library.html">Библиотека</a> · <a href="ru/frontier.html">Фронтир</a> · <a href="ru/whitepaper.html">Белая книга</a> · <a href="ru/contribute.html">Участие</a> · <a href="ru/log.html">Журнал</a></nav></noscript>
+
+<main id="main">
+
+<section class="band-top" aria-labelledby="page-title">
+  <div class="sky" data-sky="band" data-mood="clear" aria-hidden="true"></div>
+  <div class="art shot" aria-hidden="true"><img src="img/install/sky-dusk-1440.jpg" srcset="img/install/sky-dusk-720.jpg 720w, img/install/sky-dusk-1440.jpg 1440w" sizes="(min-width: 1100px) 40vw, 100vw" width="1440" height="900" alt=""></div>
+  <div class="wrap">
+    <p class="eyebrow"><span>Install</span><span class="sep" aria-hidden="true"></span><span>Version 0.3.0-preview</span><span class="st st-today">works today</span></p>
+    <h1 id="page-title">Попробуйте с USB-флешки. <em>На вашем компьютере ничего не стирается.</em></h1>
+    <p class="lede">Выберите, чем пользуетесь сегодня — Windows, Mac, Linux или NixOS, — и насколько подробно объяснять. Мы проведём вас через безопасную пробу <span data-os></span> с USB-флешки или добавление на уже имеющуюся машину с NixOS тремя строками. Свободный и открытый код под MIT Licence. Без учётной записи и без почты.</p>
+    <div class="cta">
+      <a class="btn primary" href="ru/install.html#iso">Открыть инструкцию по установке</a>
+      <button type="button" class="btn" data-ask="Помоги мне установить Tlonix на мой компьютер">Попросить помощи у Virgil</button>
+      <a class="btn quiet" href="ru/install.html#nixos">Уже на NixOS</a>
+    </div>
+  </div>
+</section>
+
+<section id="iso" aria-labelledby="iso-title" data-index="Начать">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">01</span><span class="t">Ваш путь к <span data-os></span></span><span class="rule"></span><span class="st st-dev">предварительная версия</span></div>
+    <h2 class="title reveal" id="iso-title">Два коротких вопроса. <span class="soft">Потом ваши точные шаги.</span></h2>
+    <div class="inst-wizard reveal" data-install-wizard>
+      <div class="inst-q-grid">
+        <div class="inst-q">
+          <span class="label" id="q-os-label">1. Каким компьютером вы пользуетесь сейчас?</span>
+          <div class="inst-pills" role="group" aria-labelledby="q-os-label">
+            <button type="button" class="inst-pill" data-os-pick="windows" aria-pressed="false">Windows</button>
+            <button type="button" class="inst-pill" data-os-pick="mac" aria-pressed="false">Mac</button>
+            <button type="button" class="inst-pill" data-os-pick="linux" aria-pressed="false">Другой Linux</button>
+            <button type="button" class="inst-pill" data-os-pick="nixos" aria-pressed="false">Уже на NixOS</button>
+          </div>
+        </div>
+        <div class="inst-q" data-lvl-row>
+          <span class="label" id="q-lvl-label">2. Насколько вы знакомы с Linux?</span>
+          <div class="inst-pills" role="group" aria-labelledby="q-lvl-label">
+            <button type="button" class="inst-pill" data-lvl-pick="beginner" aria-pressed="false">Впервые (шаг за шагом)</button>
+            <button type="button" class="inst-pill" data-lvl-pick="technical" aria-pressed="false">Свободно работаю в терминале</button>
+          </div>
+        </div>
+      </div>
+      <div class="inst-out" data-install-out>
+        <div class="inst-safe"><b>Пробовать безопасно — на вашем компьютере ничего не стирается.</b> Загрузка с USB-флешки запускает <span data-os></span> в оперативной памяти. Вытащите флешку и перезагрузитесь — и ваша нынешняя система вернётся нетронутой.</div>
+        <div class="cta"><a class="btn primary" href="https://pub-8a40384eee3f4cf596e08b8fb93d57c9.r2.dev/v0.3.0-preview/tlonix-0.3.0-preview-x86_64.iso">Download Tlonix 0.3.0-preview ISO</a> <a class="btn" href="https://github.com/bitbaum/tlonix/blob/main/docs/install.md">Full install guide</a></div>
+        <p class="inst-note">Включите JavaScript выше, чтобы получить интерактивные шаги для Windows, Mac, Linux и NixOS, или следуйте <a href="https://github.com/bitbaum/tlonix/blob/main/docs/install.md">docs/install.md</a> напрямую.</p>
+      </div>
+      <div class="inst-sha" id="sha256">
+        <p><b>Проверьте загрузку: её SHA-256</b></p>
+        <div class="cmd"><button type="button" class="cmd-copy">Копировать</button><pre><code>2c75ccb2263f624a9308b6c62fdbe3d1fdfd8714263feaad807255ca67492627</code></pre></div>
+        <p class="inst-note">В Linux или на Mac <code>sha256sum</code> или <code>shasum -a 256</code> выведет отпечаток вашего файла; в Windows — <code>Get-FileHash</code>. Он должен совпадать со строкой выше. <a href="https://pub-8a40384eee3f4cf596e08b8fb93d57c9.r2.dev/v0.3.0-preview/tlonix-0.3.0-preview-x86_64.iso.sha256">Файл контрольной суммы</a>.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="what" aria-labelledby="what-title" data-index="Что вы получите">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">02</span><span class="t">Что это и чем не является</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="what-title">Рабочий стол, небо <span class="soft">и проводник в одном нажатии.</span></h2>
+    <div class="inst-two reveal">
+      <div>
+        <h3>Что вы получите</h3>
+        <ul class="inst-list">
+          <li><span class="st st-dev">предварительная версия</span><b>Отдельный образ установщика для USB.</b> Загрузите с флешки любой ноутбук x86-64 с UEFI, попробуйте рабочий стол вживую и установите с полным шифрованием диска LUKS2.</li>
+          <li><span class="st st-today">работает сегодня</span><b>Весь <span data-os></span> на NixOS.</b> Три строки превращают компьютер с NixOS в <span data-os></span>: рабочий стол Plasma 6 с собственными значками Tlonix, живое небо и Миры, телепортация между Мирами и цвета, переключаемые по солнцу.</li>
+          <li><span class="st st-today">работает сегодня</span><b>Virgil, проводник.</b> Meta+Space открывает небольшое окно: скажите или потрогайте то, что хотите, и рабочий стол изменится у вас на глазах. Не привязан к модели: работает локально (Ollama) или с вашим ключом API (OpenAI, Anthropic, Gemini, OpenRouter, DeepSeek, Groq или локальный llama.cpp). <a href="ru/guide.html">Проводник</a>.</li>
+          <li><span class="st st-today">работает сегодня</span><b>MIT Licence.</b> Свободный и открытый код на <a href="https://github.com/bitbaum/tlonix/blob/main/LICENSE">github.com/bitbaum/tlonix</a>.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Чем это пока не является</h3>
+        <ul class="inst-list">
+          <li><span class="st st-dev">предварительная версия</span><b>Малый пробег на железе.</b> ISO проходит автоматические тесты в виртуальных машинах; проверка на настоящих ноутбуках с разными Wi-Fi-картами, режимами сна и GPU ещё расширяется.</li>
+          <li><b>Никакого лишнего софта.</b> Поставляется компактная основа Plasma; любое нужное приложение — одна строка во flake или одна просьба к Virgil.</li>
+          <li><b>Синхронизация резервных копий с проводником.</b> Сама система восстанавливается по вашему flake; способы зашифрованной синхронизации личных данных (свой диск, NAS, S3 или IPFS) объяснены в <a href="ru/sovereignty.html#reincarnation">Технологиях свободы</a>, а автоматизация с проводником — следующий шаг.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="before" aria-labelledby="before-title" data-index="Прежде чем начать">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">03</span><span class="t">Прежде чем начать</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="before-title">Что нужно вашему компьютеру.</h2>
+    <dl class="inst-req reveal">
+      <div><dt>Система</dt><dd>Любой 64-разрядный ПК или Mac на Intel или AMD — через предварительный USB-установщик (Linux заранее не нужен). Либо имеющаяся NixOS тремя строками, либо любой Linux с Plasma 6 и <a href="https://nixos.org/download/">Nix</a> — только ради неба.</dd></div>
+      <div><dt>Процессор</dt><dd>64-разрядный Intel или AMD либо 64-разрядный ARM.</dd></div>
+      <div><dt>Графика</dt><dd><b>Работает с GPU и без него.</b> С ускорением на GPU (измерено на Intel Iris Xe) полное живое небо идёт плавно. Без GPU — или на старых ноутбуках — профиль Light и виды Still / Calm держат небо неподвижным между обновлениями (~0,7 % CPU в режиме Still, ~0,96 ГБ ОЗУ в профиле Light на виртуальной машине с 2 ядрами и 4 ГБ).</dd></div>
+      <div><dt>Диск</dt><dd>Около 8 ГиБ свободного места. Тестовая система занимает 7,6 ГиБ, почти всё это Plasma, против 1,0 ГиБ у чистой NixOS, с которой она была переключена.</dd></div>
+      <div><dt>Память</dt><dd>4 ГиБ хватает для рабочего стола: у тестовой машины столько.</dd></div>
+      <div><dt>Версия</dt><dd>Проверено на NixOS 26.11. Команды переводят машину на NixOS 26.11; со старой NixOS это обновление всей системы, и тогда действуют примечания к выпускам NixOS.</dd></div>
+    </dl>
+  </div>
+</section>
+
+<section id="nixos" aria-labelledby="nixos-title" data-index="На NixOS">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">04</span><span class="t">Весь <span data-os></span> на NixOS</span><span class="rule"></span><span class="st st-today">работает сегодня</span></div>
+    <h2 class="title reveal" id="nixos-title">Откройте терминал. <span class="soft">Вставьте три строки.</span></h2>
+    <p class="intro">Первая строка переходит в папку, где NixOS хранит описание вашей машины. Вторая записывает туда один новый файл, <code>flake.nix</code>: собери эту машину из уже имеющегося там <code>configuration.nix</code> и добавь <span data-os></span>. Каждая строка в нём объяснена в самом файле. Третья собирает эту машину и переключается на неё; она скачивает рабочий стол, поэтому длится столько, сколько вашему соединению нужно на несколько гигабайт.</p>
+    <div class="cmd big"><button type="button" class="cmd-copy">Копировать</button><pre><code>cd /etc/nixos
+sudo nix --extra-experimental-features 'nix-command flakes' flake init -t github:bitbaum/tlonix
+sudo nixos-rebuild switch --flake /etc/nixos#tlonix</code></pre></div>
+    <p class="inst-then">Затем выйдите из системы и войдите снова или перезагрузитесь. Вы окажетесь на рабочем столе <span data-os></span>.</p>
+
+    <details class="how"><summary>Уже используете flake?</summary><div class="how-body">
+      <p>Шаблон вам не нужен. Добавьте вход, добавьте модуль и включите его:</p>
+      <div class="cmd"><button type="button" class="cmd-copy">Копировать</button><pre><code>tlonix.url = "github:bitbaum/tlonix";        # in inputs
+tlonix.nixosModules.tlonix                    # in modules
+tlonix.enable = true;                         # in your configuration</code></pre></div>
+    </div></details>
+
+    <details class="how"><summary>Что можно настроить</summary><div class="how-body">
+      <p>Всё по желанию; у каждого пункта есть закомментированная строка в <code>flake.nix</code>.</p>
+      <ul class="inst-opts">
+        <li><code>tlonix.sky.location = { latitude = 38.7; longitude = -9.1; };</code> задаёт, где находится небо. Без этого место — город, по которому назван ваш часовой пояс. Оно используется с округлением до 0,1 градуса, то есть ячейкой шириной около одиннадцати километров, как бы точно вы его ни записали.</li>
+        <li><code>tlonix.sky.weather.enable = false;</code> выключает погоду для неба и часов, если там вы не выбрали иначе.</li>
+        <li><code>tlonix.look.enable = false;</code> оставляет ваш собственный рабочий стол и берёт только базовые настройки.</li>
+        <li><code>tlonix.ai.local.enable = true;</code> запускает языковую модель на вашей машине (Ollama), чтобы Virgil понимал желания, сказанные вашими словами. По умолчанию выключено; при включении модель, около гигабайта, скачивается один раз.</li>
+        <li><code>tlonix.guide.enable = false;</code> убирает Virgil.</li>
+        <li><code>tlonix.guide.voice.enable = true;</code> кладёт модель распознавания речи (148 МБ) в саму систему — для машины, которая должна слышать, ничего потом не скачивая. Иначе нажмите на микрофон в окне Virgil и выберите модель.</li>
+      </ul>
+    </div></details>
+  </div>
+</section>
+
+<section id="sky-only" aria-labelledby="sky-title" data-index="Только небо">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">05</span><span class="t">Только небо, на любом рабочем столе Plasma 6</span><span class="rule"></span><span class="st st-today">работает сегодня</span></div>
+    <h2 class="title reveal" id="sky-title">Одна строка. <span class="soft">Без root, и больше ничего не меняется.</span></h2>
+    <p class="intro">Это устанавливает обои только для вас, в <code>~/.local/share/plasma/wallpapers/com.tlonix.sky</code>. Затем щёлкните правой кнопкой по рабочему столу, выберите «Desktop and Wallpaper» и установите в «Wallpaper type» значение «Tlonix Sky».</p>
+    <div class="cmd big"><button type="button" class="cmd-copy">Копировать</button><pre><code>nix run github:bitbaum/tlonix#<wbr>install-sky</code></pre></div>
+    <div class="inst-small">
+      <div><p>Или пусть та же программа выберет их на всех рабочих столах:</p>
+        <div class="cmd"><button type="button" class="cmd-copy">Копировать</button><pre><code>nix run github:bitbaum/tlonix#<wbr>install-sky -- select</code></pre></div></div>
+      <div><p>Чтобы убрать:</p>
+        <div class="cmd"><button type="button" class="cmd-copy">Копировать</button><pre><code>nix run github:bitbaum/tlonix#<wbr>install-sky -- remove</code></pre></div></div>
+    </div>
+    <p class="inst-note">Если Nix отвечает, что <code>nix-command</code> или <code>flakes</code> отключены, вставьте <code>--extra-experimental-features 'nix-command flakes'</code> после слова <code>nix</code>. В настройках обоев можно задать место вручную и выключить погоду.</p>
+  </div>
+</section>
+
+<section id="see" aria-labelledby="see-title" data-index="Что вы увидите">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">06</span><span class="t">Что вы увидите</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="see-title">Ваш рабочий стол <span class="soft">в сумерках, ночью, днём.</span></h2>
+    <div class="inst-stills reveal">
+      <figure><img src="img/install/sky-dusk-720.jpg" srcset="img/install/sky-dusk-720.jpg 720w, img/install/sky-dusk-1440.jpg 1440w" sizes="(min-width: 900px) 33vw, 100vw" width="1440" height="900" alt="Обои 0.1 в сумерках: фиолетовое небо, розовеющее там, где солнце село за тёмные холмы, высокая луна, две бледные фигуры созвездий." loading="lazy"><figcaption>Сумерки, 16:55</figcaption></figure>
+      <figure><img src="img/install/sky-night-720.jpg" srcset="img/install/sky-night-720.jpg 720w, img/install/sky-night-1440.jpg 1440w" sizes="(min-width: 900px) 33vw, 100vw" width="1440" height="900" alt="Обои 0.1 ночью: тёмно-синее небо, половинка луны, Орион и Плеяды над слоями тёмных холмов." loading="lazy"><figcaption>Ночь, 22:00</figcaption></figure>
+      <figure><img src="img/install/sky-day-720.jpg" srcset="img/install/sky-day-720.jpg 720w, img/install/sky-day-1440.jpg 1440w" sizes="(min-width: 900px) 33vw, 100vw" width="1440" height="900" alt="Обои 0.1 днём под лёгкими облаками: бледно-голубое небо, солнце мягким диском, зелёные холмы." loading="lazy"><figcaption>День, 12:30, лёгкие облака</figcaption></figure>
+    </div>
+    <p class="inst-note">Нарисованы самими обоями 0.1 (их программой предпросмотра, <code>distro/pkgs/sky/preview.qml</code>) для Цюриха на 18 декабря 2026 года. Небо рабочего стола проще, чем на этом сайте: 66 ярких звёзд с их фигурами и без планет, солнце и луна в пределах 0,03 градуса от эфемерид. Небо сайта, с полным звёздным каталогом и планетами, — <a href="ru/sky.html">здесь</a>.</p>
+  </div>
+</section>
+
+<section id="check" aria-labelledby="check-title" data-index="Проверьте">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">07</span><span class="t">Проверьте</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="check-title">Ничто здесь не верно <span class="soft">только потому, что так сказано на этой странице.</span></h2>
+    <p class="intro">У каждого утверждения есть команда. Наши тесты набирают те же команды на только что установленной машине при каждом изменении.</p>
+    <dl class="inst-checks">
+      <div><dt>Это <span data-os></span>, а под ним по-прежнему NixOS</dt><dd><div class="cmd"><button type="button" class="cmd-copy">Копировать</button><pre><code>grep VARIANT /etc/os-release</code></pre></div></dd></div>
+      <div><dt>Небо установлено, и это ваши обои</dt><dd><div class="cmd"><button type="button" class="cmd-copy">Копировать</button><pre><code>kpackagetool6 --type Plasma/Wallpaper --list --global | grep com.tlonix.sky
+grep wallpaperplugin ~/.config/plasma-org.kde.plasma.desktop-appletsrc</code></pre></div></dd></div>
+      <div><dt>Небо действительно рисуется</dt><dd><div class="cmd"><button type="button" class="cmd-copy">Копировать</button><pre><code>journalctl --user -b | grep "Tlonix Sky"</code></pre></div><p>Отвечает «the shader is running».</p></dd></div>
+      <div><dt>Цвета следуют за солнцем</dt><dd><div class="cmd"><button type="button" class="cmd-copy">Копировать</button><pre><code>tlonix-look --dry-run
+systemctl --user list-timers tlonix-look.timer</code></pre></div><p>Первая выводит час, высоту солнца над вашим местом и какие цвета это означает, ничего не меняя. Вторая показывает таймер, который проверяет это каждые десять минут.</p></dd></div>
+      <div><dt>Прежние версии вашей системы сохраняются</dt><dd><div class="cmd"><button type="button" class="cmd-copy">Копировать</button><pre><code>sudo nixos-rebuild list-generations</code></pre></div></dd></div>
+      <div><dt>Никому не дали новых прав</dt><dd><div class="cmd"><button type="button" class="cmd-copy">Копировать</button><pre><code>nix config show trusted-users</code></pre></div><p>Отвечает <code>root</code>. <span data-os></span> не создаёт пользователей, никого не добавляет в группы, не делает вашу учётную запись доверенной для Nix и не включает Docker: любое из этого приравняло бы обычную учётную запись к root.</p></dd></div>
+    </dl>
+  </div>
+</section>
+
+<section id="network" aria-labelledby="network-title" data-index="Обращения к сети">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">08</span><span class="t">Обращения к сети</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="network-title">Погода и обновления <span class="soft">и больше ничего.</span></h2>
+    <p class="intro">Пока показывается небо, оно каждые 15 минут запрашивает погоду у <code>api.open-meteo.com</code>, передавая ваше место с округлением до 0,1 градуса. Как при любом соединении, этот сервер видит адрес, с которого пришёл запрос. Часы на панели спрашивают тот же сервер, когда вы их открываете, и читают новости только из лент, которые добавили вы. Кроме того, каждый час машина поддерживает себя в актуальном состоянии: спрашивает у GitHub новейшие NixOS и <span data-os></span>, скачивает изменившееся с <code>cache.nixos.org</code> и собирает новую версию в фоне к следующему запуску или к моменту, когда вы скажете Virgil «Use it now» (только при питании от сети и безлимитном соединении; <code>tlonix.updates.enable = false;</code> это отключает). Это единственные обращения к сети в собственном коде <span data-os></span> (модуль, обои, часы, переключатель цветов и установщик); сама NixOS по-прежнему выставляет часы по сети, Nix скачивает то, что вы просите собрать, а ваши программы устанавливают свои соединения. Солнце, луна и звёзды вычисляются на вашей машине. Выключить погоду можно через <code>tlonix.sky.weather.enable = false;</code> или сразу для неба и часов — пунктом «Weather from the internet» на странице приватности Virgil. Klangy запрашивает запись у нашего сайта, когда вы впервые её проигрываете, и хранит на вашем диске.</p>
+    <p class="intro">Две вещи, которые обычная NixOS с Plasma включает, здесь выключены, потому что пользуются сетью, не спрашивая каждый раз: служба определения местоположения (<code>services.geoclue2</code>) и обновление прошивок (<code>services.fwupd</code>). Чтобы обновлять прошивки из самой системы, добавьте <code>services.fwupd.enable = true;</code>.</p>
+    <div class="cmd"><button type="button" class="cmd-copy">Копировать</button><pre><code>nix build github:bitbaum/tlonix#<wbr>checks.x86_64-linux.ledger
+cat result
+systemctl list-unit-files | grep -E "geoclue|fwupd"</code></pre></div>
+    <p class="inst-note">Первые две выводят все адреса в собственном коде <span data-os></span> и все места в его программах, где открывается соединение: их три — погода для неба, погода для часов и новостные ленты, которые вы добавляете к часам. Обновления выполняет системная служба tlonix-update. Третья ничего не выводит.</p>
+  </div>
+</section>
+
+<section id="undo" aria-labelledby="undo-title" data-index="Отменить">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">09</span><span class="t">Отмена</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="undo-title">Каждая прежняя система <span class="soft">в одном шаге.</span></h2>
+    <p class="intro">Вернуться к системе, что была до последней пересборки. Меню загрузки NixOS тоже перечисляет прежние.</p>
+    <div class="cmd big"><button type="button" class="cmd-copy">Копировать</button><pre><code>sudo nixos-rebuild switch --rollback --no-reexec</code></pre></div>
+    <p class="intro">Обои и цвета — это настройки в вашей домашней папке, и откат их не меняет. Если убрать небо, пока рабочий стол всё ещё на него ссылается, за панелью будет чёрный фон, пока вы не выберете другие обои. Чтобы этого не случилось, введите это перед тем, как убирать <span data-os></span>; команда вернёт рабочему столу собственные обои, цвета и стиль панели Plasma (<code>tlonix-look --join</code> делает обратное):</p>
+    <div class="cmd"><button type="button" class="cmd-copy">Копировать</button><pre><code>tlonix-look --leave</code></pre></div>
+    <p class="inst-note">Чтобы убрать <span data-os></span> насовсем, удалите его строки из <code>/etc/nixos/flake.nix</code> или задайте <code>tlonix.enable = false;</code> и пересоберите. Или оставьте его и поменяйте только часть: каждый элемент — это значение по умолчанию, и если выбрать в «System Settings» другие обои, цветовую схему или стиль панели, <span data-os></span> ваш выбор не тронет.</p>
+  </div>
+</section>
+
+<section id="limits" aria-labelledby="limits-title" data-index="Известные ограничения">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">10</span><span class="t">Известные ограничения</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="limits-title">Что не проверялось, <span class="soft">сказано прямо.</span></h2>
+    <ul class="inst-limits">
+      <li>Проверено только на NixOS 26.11 с Plasma 6.8.</li>
+      <li>Небо само по себе проверено с работающей Plasma только на NixOS. На Ubuntu проверена только установка; на других дистрибутивах — ничего. Если после выбора рабочий стол остаётся чёрным, <code>journalctl --user -b | grep "Tlonix Sky"</code> покажет, загрузился ли шейдер.</li>
+      <li>На 64-разрядном ARM всё собирается и малые проверки проходят; тесты, загружающие целую машину, идут только на Intel и AMD.</li>
+      <li>Если ваш часовой пояс не называет город (например, UTC), обои сообщают, что не знают места, и просят указать его в настройках, а цвета остаются прежними.</li>
+      <li>Чтобы использовать любую часть репозитория, Nix скачивает его целиком: около 100 МБ, и почти всё это — данный сайт.</li>
+      <li>У тестовых машин нет сети, поэтому сам запрос погоды тестом не проверяется; его адрес и выключатель проверяются чтением кода.</li>
+    </ul>
+    <p class="inst-note">Три команды NixOS и откат набирает тест <code>becomes</code>, запускающий чистую NixOS в виртуальной машине; проверки выше и <code>tlonix-look</code> — тест <code>desktop</code> от обычного пользователя; <code>install-sky</code> — на Ubuntu в рабочем процессе репозитория и с работающей Plasma в тесте <code>desktop</code>. Все они запускаются заново при каждом изменении. Полный текст — <a href="https://github.com/bitbaum/tlonix/blob/main/docs/install.md">docs/install.md</a>.</p>
+  </div>
+</section>
+
+<section id="not-nixos" aria-labelledby="not-title" data-index="Другой путь">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">11</span><span class="t">Сначала обычную NixOS?</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="not-title">Начните с NixOS. <span class="soft">Затем добавьте три строки.</span></h2>
+    <p class="intro">Если вы хотите воспользоваться собственным установщиком NixOS (например, на ARM или с особой разметкой дисков), сначала установите NixOS, а затем вернитесь к <a href="ru/install.html#nixos">трём командам</a>, чтобы добавить поверх неё <span data-os></span>.</p>
+    <div class="cta"><a class="btn primary" href="ru/install.html#iso">Взять вместо этого ISO Tlonix</a> <a class="btn" href="https://nixos.org/download/">Скачать обычную NixOS</a> <a class="btn quiet" href="https://nixos.org/manual/nixos/stable/#sec-installation">Руководство NixOS</a></div>
+    <p class="inst-note">На другом Linux с Plasma 6 небо можно попробовать уже сегодня без переустановки: установите <a href="https://nixos.org/download/">Nix</a>, затем выполните <a href="ru/install.html#sky-only">одну строку</a>.</p>
+  </div>
+</section>
+
+</main>
+</body>
+</html>

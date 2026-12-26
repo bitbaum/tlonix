@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="ja" dir="ltr" data-locale="ja" class="no-js">
+<head>
+<base href="../">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>案内役 · Tlonix</title>
+<meta name="description" content="Tlonixの案内役Virgil。Meta+Spaceを押して、望みを話すか触れるかすれば、「残す」と「元に戻す」を示しながら目の前でデスクトップが変わります。名前で呼べる59の設定と45のムード、パスワードの後に入るアプリ、そしてどんなモデルでも、モデルなしでも。">
+<meta name="theme-color" content="#040405">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="img/brand/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="img/brand/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="案内役 · Tlonix">
+<meta property="og:description" content="Tlonixの案内役Virgil。Meta+Spaceを押して、望みを話すか触れるかすれば、「残す」と「元に戻す」を示しながら目の前でデスクトップが変わります。名前で呼べる59の設定と45のムード、パスワードの後に入るアプリ、そしてどんなモデルでも、モデルなしでも。">
+<meta property="og:url" content="https://tlonix.com/ja/guide.html">
+<link rel="canonical" href="https://tlonix.com/ja/guide.html">
+<!-- i18n: the same page in each language -->
+<link rel="alternate" hreflang="en" href="https://tlonix.com/guide.html">
+<link rel="alternate" hreflang="de" href="https://tlonix.com/de/guide.html">
+<link rel="alternate" hreflang="fr" href="https://tlonix.com/fr/guide.html">
+<link rel="alternate" hreflang="es" href="https://tlonix.com/es/guide.html">
+<link rel="alternate" hreflang="pt-BR" href="https://tlonix.com/pt-BR/guide.html">
+<link rel="alternate" hreflang="ru" href="https://tlonix.com/ru/guide.html">
+<link rel="alternate" hreflang="ja" href="https://tlonix.com/ja/guide.html">
+<link rel="alternate" hreflang="zh" href="https://tlonix.com/zh/guide.html">
+<link rel="alternate" hreflang="ko" href="https://tlonix.com/ko/guide.html">
+<link rel="alternate" hreflang="x-default" href="https://tlonix.com/guide.html">
+<meta property="og:image" content="https://tlonix.com/img/brand/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="計算で描いた夜空に重ねたTlonixのワードマーク">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="css/sky.css">
+<script src="brand.js"></script>
+<script src="js/tz-places.js"></script>
+<script src="js/astro.js"></script>
+<script src="js/theme.js"></script>
+<script>document.documentElement.classList.replace("no-js", "js")</script>
+<script src="js/vendor/langkit-format.js" defer></script>
+<script src="ja/messages.js" defer></script>
+<script src="js/common.js" defer></script>
+<script src="account/loader.js" defer></script>
+<script src="js/music.js" defer></script>
+<script src="js/sky-spec.js" defer></script>
+<script src="js/molecules-data.js" defer></script>
+<script src="js/molecules.js" defer></script>
+<script src="js/place.js" defer></script>
+<script src="js/sky-data.js" defer></script>
+<script src="js/sky.js" defer></script>
+<script src="js/demos.js" defer></script>
+<script src="js/bio.js" defer></script>
+</head>
+<body>
+<noscript><nav class="wrap noscript-nav" aria-label="ページ"><a href="ja/index.html">概要</a> · <a href="ja/sky.html">空</a> · <a href="ja/worlds.html">ワールド</a> · <a href="ja/music.html">音楽</a> · <a href="ja/spiral.html">スパイラル</a> · <a href="ja/start.html">はじめに</a> · <a href="ja/install.html">インストール</a> · <a href="ja/apps.html">アプリと乗り換え</a> · <a href="ja/manual.html">マニュアル</a> · <a href="ja/hardware.html">ハードウェア</a> · <a href="ja/mission.html">ミッションとロードマップ</a> · <a href="ja/technology.html">仕組み</a> · <a href="ja/sovereignty.html">自由の技術</a> · <a href="ja/thesis.html">これからの方向</a> · <a href="ja/orbis.html">The Orbis</a> · <a href="ja/library.html">ライブラリ</a> · <a href="ja/frontier.html">フロンティア</a> · <a href="ja/whitepaper.html">ホワイトペーパー</a> · <a href="ja/contribute.html">貢献する</a> · <a href="ja/log.html">ログ</a></nav></noscript>
+
+<main id="main">
+
+<section class="band-top" aria-labelledby="page-title">
+  <div class="sky" data-sky="band" data-mood="fog" aria-hidden="true"></div>
+  <div class="art" aria-hidden="true"><canvas class="bio" data-piece="nave" data-seed="2"></canvas></div>
+  <div class="wrap">
+    <p class="eyebrow"><span>案内役</span><span class="sep" aria-hidden="true"></span><span>III</span></p>
+    <h1 id="page-title"><span data-guide>Virgil</span>は道を知っています。<em>行き先を選ぶのはあなたです。</em></h1>
+    <p class="lede">Meta+Spaceを押して、望みを話すか触れてください。大きな文字、暖かい夕べ、秋。目の前でデスクトップが変わり、「残す」か「元に戻す」かをカードが尋ねます。システム全体の変更は先にビルドし、パスワードが必要です。別の名前を付けるまで、名前は<span data-guide>Virgil</span>です。</p>
+    <p class="rename"><label for="guide-name">呼び名</label><input id="guide-name" type="text" value="Virgil" maxlength="24" autocomplete="off" spellcheck="false"><span class="rename-note">このブラウザーにのみ保存</span></p>
+  </div>
+</section>
+
+<section id="today" aria-labelledby="today-title" data-index="現在">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">01</span><span class="t">現在のVirgil</span><span class="rule"></span><span class="st st-today">現在動作</span></div>
+    <h2 class="title reveal" id="today-title">言って、見て、<span class="soft">残すか、戻すか。</span></h2>
+    <p class="intro reveal">VirgilはTlonix 0.1の一部で、基準のノートPCで毎日動いています。設定とムードにモデルは不要で、入力やドラッグの最中にほんの一瞬で変わります。</p>
+    <div class="stills-wrap">
+      <figure class="stills reveal" data-stills>
+        <div class="stills-frame">
+          <img class="on" src="img/guide/01-welcome.webp" width="680" height="1000" alt="Virgilのウィンドウ。「望みを言ってください」と書かれた入力欄、試せる三つの例、そしてライト／ダーク、文字の大きさ、明るさ、夜間モード、音量、アクセントカラーのスライダー。">
+          <img src="img/guide/02-typing-autumn.webp" width="680" height="1000" alt="ウィンドウに「make it feel like autumn」と入力され、その下にムード「Autumn」が見つかっています。" loading="lazy">
+          <img src="img/guide/03-autumn-card.webp" width="680" height="1000" alt="「Autumn：ムーンゴールドのアクセント、The garden of forking paths、暖かい夕方の光」と書かれたカード。「残す」「元に戻す」「少し弱く」「少し強く」が並んでいます。" loading="lazy">
+          <img src="img/guide/04-autumn-less.webp" width="680" height="1000" alt="「少し弱く」を押した後の同じカード。ムード全体がまとめて控えめになっています。" loading="lazy">
+          <img src="img/guide/05-cosy.webp" width="680" height="1000" alt="別のムード「Cosy evening：ダーク、ムーンゴールドのアクセント、とても暖かい夕方の光、やや暗く、ゆっくりした動き」。専用の「残す」と「元に戻す」があります。" loading="lazy">
+        </div>
+        <ol class="stills-steps">
+          <li><button type="button" aria-current="true">Meta+Spaceでウィンドウが開きます。</button></li>
+          <li><button type="button">入力するそばからムードが見つかります。</button></li>
+          <li><button type="button">一枚のカードとして、すぐに反映されます。</button></li>
+          <li><button type="button">少し弱く：ムード全体が控えめに。</button></li>
+          <li><button type="button">別のムードには、別のカード。</button></li>
+        </ol>
+        <figcaption class="cite">Virgil自身のテスト実行からの静止画です。表示されている値は仮のもので、誰かのデスクトップではありません。</figcaption>
+      </figure>
+      <ul class="traits reveal">
+        <li><b>ウィンドウ</b><span>Meta+Spaceで一行の入力欄が開き、また消えます。Virgilをクリックするとチャットとして開きます。サイドバーに以前のチャットとVirgilのページ、中央に会話があります。チャットはこのコンピューターに保存されます。</span></li>
+        <li><b>会話</b><span>会話の内容はすべて覚えています。質問を言い換えたり、回答をやり直させたりできます。最初の版は残り、そこに戻れます。回答中に次の質問を書いたり、別のチャットを読んだりもできます。検索はチャットの中身まで調べます。自分のコンピューター上のモデルは、覚えていられる量が少なくなります。</span></li>
+        <li><b>あなたについて知っていること</b><span>「私がベジタリアンだと覚えておいて」と言えば、以後どのチャットでも覚えています。5月の引っ越しのように、話の中で出たことを記憶する場合もあります。そのたびに知らせ、「元に戻す」で取り消せます。「私の何を知っている？」と尋ねると、すべてをあなた自身の言葉で一行ずつ確認でき、忘れさせたり、このコンピューター上のモデルだけに知らせたりできます。</span></li>
+        <li><b>名前で音楽</b><span>「Aphex Twinをかけて」と言ってください。フォルダーに音楽があれば再生します。アプリの中に音楽サービスがあれば、そのアーティストを開くので、そこで再生を押します。どちらもなければ、似た音楽のライブラジオを流し、Aphex Twinではないことを伝えます。名前のつづりを間違えても大丈夫です。</span></li>
+        <li><b>もっと静かなものを</b><span>音楽の再生中に「もっと静かなの」「もっと元気なの」「こういうのをもっと」と言ってください。今流れている曲から続け、何を選んだかを伝えます。「元に戻す」で前に流れていたものに戻ります。</span></li>
+        <li><b>まずプログラムを試す</b><span>「Blenderを試させて」と言ってください。インストールせずに開きます。閉じれば消え、保存したファイルは残ります。その後、残すかどうか尋ねます。大きなダウンロードや、作者がコードを公開していないプログラムの場合は、先に確認します。</span></li>
+        <li><b>別のAIに聞く</b><span>回答の下の「別のAIに聞く」を押して、一つ選びます。同じ質問に答え、最初の回答は隣に残ります。普段使うAIは変わりません。</span></li>
+        <li><b>チャットを一番上に固定</b><span>チャット一覧で、チャットの横の「…」を押して「ピン留め」を選びます。どれだけ古くても一番上に残ります。「ピン留めを外す」で解除できます。</span></li>
+        <li><b>チャットの名前</b><span>チャットの名前は、「ねえVirgil、お願いなんだけど」を除いた最初の言葉から付きます。別の名前にするには、横の「…」を押して「名前を変更」を選びます。</span></li>
+        <li><b>設定</b><span>八つのページがあり、どのページにもVirgilがいます。入力して設定を探すか、尋ねれば、ページを離れずに答えが返ります。</span></li>
+        <li><b>コンピューターが固まったら</b><span>デスクトップはすべてのプログラムより優先されます。それでも待たされることがあれば、Tlonixは何がいちばん忙しかったかを記録し、その記録は電源ボタンを押しても残ります。</span></li>
+        <li><b>時計</b><span>時刻をクリックすると、今月のカレンダー、天気、アラーム、タイマー、ほかの都市の時刻、そして自分で追加した情報源だけのニュースが表示されます。</span></li>
+        <li><b>Settings by name</b><span>59 of them, from text size, displays, power and region to the World and look under the sky. He finds them by their everyday names; you change them by touch.</span></li>
+        <li><b>ムード</b><span>人がよく口にする45のムード（<q>autumn</q>、<q>cosy evening</q>、<q>cinema</q>、<q>night owl</q>など）。それぞれ複数の設定をまとめて変え、「少し弱く」「少し強く」の付いた一枚のカードで表示します。ドイツ語、フランス語、スペイン語、ポルトガル語でも通じます。</span></li>
+        <li><b>残すか、元に戻すか</b><span>言葉や入力で頼んだことは、すぐに実行して保持します。「元に戻して」で直近のものから順に取り消せます。触れたりドラッグしたりした変更は「残す」を待ち、ウィンドウを閉じても残ります。残した設定はログインのたびに適用され、「変更」に一覧表示され、それぞれ「元に戻す」が付いています。</span></li>
+        <li><b>システム</b><span>アプリやタイムゾーンの場合は、変更する行をそのまま示し、先に新しいシステムをビルドして、システム自身のダイアログにパスワードを入力してから切り替えます。Virgilがroot権限を持つことはありません。</span></li>
+        <li><b>話しかける</b><span>任意の機能です。Meta+Alt+Spaceを押しながら話して、離します。または一度押すと会話になり、「以上です」と言うまで答えては聞き取りを続けます。何があなたの声を聞くかは自分で選び、先に大きさを確認できます。コンピューター上のモデル（ダウンロードは約150 MBから）か、自分のキーで使うオンラインの企業です。</span></li>
+        <li><b>調べもの</b><span>オンラインのモデルがあれば、ウェブを検索し、ページを読み、出どころを示します。レポートを頼めば、出典付きの一ページを書いて「ドキュメント」フォルダーに保存します。</span></li>
+        <li><b>自分専用のデスクトップ</b><span>操作が必要なページのために、Virgilは自分のブラウザーを開き、日付を探し、絞り込みを設定し、フォームに入力します。様子を見て止めることもでき、あなたのマウスはあなたのものです。検索語以上の内容は、入力する前にあなたに見せます。Firefoxとオンラインのモデルが必要です。</span></li>
+        <li><b>新しいワールド</b><span>場所を描写してください。「凍った海の灯台」など。Virgilがそれを書き、夕暮れ、昼、夜、雪の姿を描き、目の前で仕上げていきます。数分かかります。完成するとデスクトップの本物の空の下に現れ、「元に戻す」で前のものに戻ります。高性能なオンラインのモデルが必要です。</span></li>
+        <li><b>アカウント</b><span>必須ではありません。OrangeCatにサインインすると、予定やToDoを把握し、あなたのボットやLokiのプロジェクトに仕事を任せられます。他者に届くことは、すべてあなたの承認を待ちます。</span></li>
+        <li><b>このコンピューターをLokiに</b><span>「このコンピューターを私のLokiに接続して」と言ってください。表示されたコードをLokiに入力すると、Lokiからこのコンピューターに仕事を送れます。接続中かどうかはいつでも尋ねられます。解除するボタンは設定にあります。</span></li>
+        <li><b>アプリとしてのLokiとOrangeCat</b><span>それぞれ専用のウィンドウで開きます。プロジェクト、エージェント、ウェブサイト、または一日の予定、ToDo、ボット。両方とVirgilで一度のサインインで済みます。そのほかは各ウェブサイトにあり、ワンクリックで開けます。</span></li>
+        <li><b>Catやあなたのボットと話す</b><span>OrangeCatのウィンドウの「Talk」にあります。ウェブサイトと同じ会話です。あなたの「はい」が必要なことをボットがしようとするときは、その場で尋ねます。</span></li>
+        <li><b>Virgilの隣にあなたのターミナル</b><span>ターミナルで作業しているなら、「私のターミナルを隣に置いて」と言ってください。そこに出ているものの意味を尋ねるとVirgilはそれを読み、行を実行するのは、あなたがそれを見て「はい」と答えたあとだけで、Virgil自身のタブで行います。コンピューターを変更するのにターミナルは必要ありません。</span></li>
+        <li><b>法律は何と言っているか</b><span>「大家は家賃を上げてよいのですか？」と尋ねると、Virgilは答える前に現行の条文を調べ、そのリンクを示します。スイスとその各州、リヒテンシュタイン、ルクセンブルクが対象で、Solonから取得します。検索の語句はSolonに送られます。Virgilは弁護士ではありません。</span></li>
+      </ul>
+    </div>
+    <figure class="shot-desk reveal">
+      <img src="img/guide/desktop-night-owl.webp" width="1280" height="800" alt="テスト機のTlonixデスクトップ。暗くてとても暖かい色合いの上に、Virgilのカード「Night owl：ダーク、とても暖かい夕方の光、やや暗く」が表示されています。" loading="lazy">
+      <figcaption class="cite">テスト機でのムードNight owl：ダーク、とても暖かい夕方の光、やや暗く。</figcaption>
+    </figure>
+    <p class="cite reveal">インストール方法は<a href="ja/install.html">インストールのページ</a>にあります。</p>
+  </div>
+</section>
+
+<section id="leaves" aria-labelledby="leaves-title" data-index="外に出るもの">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">02</span><span class="t">コンピューターから外に出るもの</span><span class="rule"></span><span class="st st-today">現在動作</span></div>
+    <h2 class="title reveal" id="leaves-title">初期状態では、何も出ません。<span class="soft">何かを出すかどうかは、あなたが決めます。</span></h2>
+    <p class="intro reveal">有料の初期設定もアカウントもありません。モデルがまったくなくても、名前を知っているものはすべて変えられます。</p>
+    <ul class="statlist reveal">
+      <li><span>設定、ムード、「残す」と「元に戻す」</span><span class="quiet">何も外に出ません</span></li>
+      <li><span>話しかける声：コンピューター上で文字に変換</span><span class="quiet">何も外に出ません</span></li>
+      <li><span>このコンピューター上のモデル（初期状態ではオフ）</span><span class="quiet">何も外に出ません</span></li>
+      <li><span>自分のAPIキー</span><span class="quiet">あなたの発言と、回答のためにVirgilが読むものが、その提供者に送られます。設定、コンピューターの状態とログの直近のエラー行、秘密情報を除いた構成、そして画面の内容を尋ねたときは画面の画像です</span></li>
+      <li><span>自分のClaude Code</span><span class="quiet">同じものが、あなた自身のアカウントでAnthropicに送られます</span></li>
+    </ul>
+  </div>
+</section>
+
+<section id="manner" aria-labelledby="manner-title" data-index="ふるまい">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">03</span><span class="t">Virgilのふるまい</span><span class="rule"></span><span class="st st-plan">計画中</span></div>
+    <h2 class="title reveal" id="manner-title">先に進み、<span class="soft">振り返って説明します。</span></h2>
+    <p class="intro reveal">よい案内役は、道を聞かれるまで戸口で待ってはいません。あなたがどこにいるかに気づき、見えているものを伝え、手を差し出します。黙っているべき時も心得ています。</p>
+    <ul class="traits reveal">
+      <li><b>教える</b><span>何をしているか、マシンがどう動くかを、わかりやすい言葉で、あなたのペースに合わせて伝えます。理由はいつでも聞けます。</span></li>
+      <li><b>提案する</b><span>次に役立つことを一度だけ：<q>このノートPCはまだ何もバックアップされていません。あなたのディスクへのバックアップを設定しましょうか。</q></span></li>
+      <li><b>導く</b><span>初回起動、サインイン、選択を通じて、選択肢とそれぞれの代償を示します。決めるのはあなたです。</span></li>
+      <li><b>覚える</b><span>あなたの好み、習慣、断ったことを、同意のうえで、あなたのマシンに。</span></li>
+      <li><b>話す</b><span>自分の声で、あなたの声に応えます。割り込むのは大事なときだけです。</span></li>
+    </ul>
+    <p class="cite reveal">今のVirgilはMeta+Spaceを押すと現れ、画面の文字だけで話します。上のふるまいは計画です。</p>
+  </div>
+</section>
+
+<section id="loop-section" aria-labelledby="loop-title" data-index="ループ">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">04</span><span class="t">変更のループ</span><span class="rule"></span><span class="st st-today">現在動作</span></div>
+    <h2 class="title reveal" id="loop-title">八つのステップ。<span class="soft">最後の一つは、古い世代が残っている限り使えます。</span></h2>
+    <p class="intro reveal">Virgilは、知っている設定とムード、アプリ、タイムゾーン、そしてあなたが選んだモデルがあれば提案するほかのあらゆる変更を、このループで進めます。</p>
+    <p class="intro reveal" data-gap="3"><b>なぜOS全体なのか。</b>ほかのアシスタントには、人の手向けに作られたコンピューターへのアクセスが与えられます。クリックし、入力し、ファイルを開き、変えたものはあちこちに散らばって元に戻しにくくなります。ここでは、コンピューターそのものが書き記されています。</p>
+    <details class="how reveal"><summary>仕組みは？</summary><div class="how-body"><p>システム全体が一つのテキストなので、案内役はそのすべてを読めます。変更は一つのトランザクションで行われ、完全にビルドできるか、何も起きないかのどちらかです。そして以前のどの版にも一歩で戻れます。これが、コンピューターを使うアシスタントと、コンピューターを理解できるアシスタントの違いです。</p></div></details>
+    <details class="how reveal"><summary>仕組みは？</summary><div class="how-body"><p>案内役は、動いているシステムを直接編集しません。変更をコンピューターの記述に書き込み、古いシステムの横に新しいシステムを丸ごとビルドし、ビルドが成功した場合にだけ切り替えます。それから画面を見て結果を確かめます。Virgilは、アプリとタイムゾーン、そしてあなたが選んだモデルがあれば提案するほかの変更で、こう動きます。ターミナルで動くエージェントをこの手順に縛るものは、慣習しかありません。</p><p class="eg"><span class="label">例</span> 文字が小さいと言うとします。案内役は記述の中のフォント倍率を上げ、ビルドし、切り替えて、スクリーンショットを見せます。違うと言えば、前の版に戻します。戻るのはシステムで、ファイルや送ったものではありません。<a href="ja/technology.html#what-undo-restores">戻ることで復元されるもの</a>。</p><p class="how-ask"><a href="ja/glossary.html" class="ask-link" data-ask="How does the guide change my computer, and how do I undo it?"><span data-guide-name>Virgil</span>にこれを聞く</a></p></div></details>
+    <div class="split">
+      <figure class="loop reveal" id="loop">
+        <svg viewBox="0 0 400 380" aria-hidden="true">
+          <circle class="ring" cx="200" cy="200" r="125"/>
+          <circle class="arc" cx="200" cy="200" r="125" transform="rotate(-90 200 200)" stroke-dasharray="785.4" stroke-dashoffset="785.4"/>
+          <g class="node" data-i="0"><circle cx="200.0" cy="75.0" r="5"/><text x="200" y="58" text-anchor="middle">Intent</text></g>
+          <g class="node" data-i="1"><circle cx="288.4" cy="111.6" r="5"/><text x="304" y="101" text-anchor="start">Plan</text></g>
+          <g class="node" data-i="2"><circle cx="325.0" cy="200.0" r="5"/><text x="347" y="205" text-anchor="start">Build</text></g>
+          <g class="node" data-i="3"><circle cx="288.4" cy="288.4" r="5"/><text x="304" y="309" text-anchor="start">Explain</text></g>
+          <g class="node" data-i="4"><circle cx="200.0" cy="325.0" r="5"/><text x="200" y="360" text-anchor="middle">Approve</text></g>
+          <g class="node" data-i="5"><circle cx="111.6" cy="288.4" r="5"/><text x="96" y="309" text-anchor="end">Switch</text></g>
+          <g class="node" data-i="6"><circle cx="75.0" cy="200.0" r="5"/><text x="53" y="205" text-anchor="end">Check</text></g>
+          <g class="node" data-i="7"><circle cx="111.6" cy="111.6" r="5"/><text x="96" y="101" text-anchor="end">Undo</text></g>
+          <text class="center-n" x="200" y="206" text-anchor="middle" id="loop-n">n</text>
+          <text class="center-k" x="200" y="232" text-anchor="middle">generation</text>
+        </svg>
+        <figcaption class="sr">八つのステップからなる変更のループ。横に一覧があります。</figcaption>
+      </figure>
+      <ol class="loop-steps reveal" id="loop-steps">
+        <li><b>意図</b><span>望みを自分の言葉で伝えます。</span></li>
+        <li><b>計画</b><span>flakeを編集します。提案の全体はテキストの差分です。</span></li>
+        <li><b>ビルド</b><span>切り替えずに新しいシステムをビルドします。失敗すれば何も変わりません。ビルドが示すのは変更が組み立てられることで、頼んだとおりに働くことではありません。</span></li>
+        <li><b>説明</b><span>わかりやすい一、二文で示し、差分はワンクリックで見られます。</span></li>
+        <li><b>承認</b><span>あなたの「はい」です。Virgilによるシステムの変更では、システム自身のダイアログにパスワードを入力します。Virgilがroot権限を持つことはありません。計画中：小さく元に戻せる変更を事前に承認する、自分用のポリシー。ターミナルのエージェントを抑えるのは<code>sudo</code>のパスワードだけです。</span></li>
+        <li><b>切り替え</b><span>新しい世代が動作中のシステムになります。切り替えが途中で失敗すると、中途半端に切り替わったままになることがあります。自動で元に戻る機能は計画中です。</span></li>
+        <li><b>確認</b><span>頼んだとおりになったかを確かめます。サービスが動いている、設定が反映されている、ちゃんと使える。今は手作業で、スクリーンショットで確認します。</span></li>
+        <li><b>元に戻す</b><span>「元に戻して」で、前の世代が残っている限り（基準のノートPCでは二週間分）システムをそこに戻します。ファイル、メッセージ、支払い、データの移行は取り消されません。<a href="ja/guide.html#safety">単独では決してできないこと</a>をご覧ください。</span></li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<section id="try" aria-labelledby="try-title" data-index="試す">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">05</span><span class="t">試してみる</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="try-title">聞いてみてください。<span class="soft">何をするかが見られます。</span></h2>
+    <p class="intro reveal">このページ内で動くシミュレーションです。何もインストールされず、何もブラウザーの外に出ません。差分は実在するNixOSのオプションで、ビルド出力は省略しています。</p>
+    <div class="sim reveal" id="sim">
+      <div class="sim-asks" role="group" aria-label="質問の例">
+        <button type="button" class="chip" data-demo="wifi">Wi-Fiがよく切れます。</button>
+        <button type="button" class="chip" data-demo="model">オフラインで動くAIモデルがほしいです。</button>
+        <button type="button" class="chip" data-demo="blender">Blenderをインストールして。</button>
+        <button type="button" class="chip" data-demo="delete">古いダウンロードを削除して。</button>
+      </div>
+      <div class="sim-thread" aria-live="polite">
+        <p class="sim-empty">質問を選んでください。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="safety" aria-labelledby="safety-title" data-index="安全">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">06</span><span class="t">単独では決してできないこと</span><span class="rule"></span><span class="st st-plan">計画中</span></div>
+    <h2 class="title reveal" id="safety-title">戻れる変更には力を。<span class="soft">戻れないところには限界を。</span></h2>
+    <p class="intro reveal">ロールバックが及ぶのは、以前の世代が保たれている限りのシステムです。外の世界には及びません。削除したファイル、送ったメッセージ、支払いは、昨日の世代で起動しても取り消せません。これらには柵を設けます。</p>
+    <div class="never reveal">
+      <div>
+        <span class="label">毎回必ず、明示的な承認が必要</span>
+        <ul data-gap="s">
+          <li>データの削除</li>
+          <li>お金の支出</li>
+          <li>あなたの名前でのメッセージ送信や公開</li>
+          <li>資金や鍵の移動</li>
+        </ul>
+        <p class="body" data-gap="s">どんなポリシーでも事前承認はできません。</p>
+      </div>
+      <div>
+        <span class="label">最初の一行からプロンプトインジェクションに備える</span>
+        <ul data-gap="s">
+          <li>案内役は、読むものにだまされうると考えてください。ウェブページ、メール、ファイル、プログラムの出力。そうならないと約束できる人はいません。設計の目標は、だまされた案内役にできるのが提案だけであることです。</li>
+          <li>読んだものに由来すると追跡された提案には印が付き、常にあなたの承認が必要で、データ、お金、メッセージには触れられません。そうした提案を人がどれくらい承認するかは、推測ではなく実測します。</li>
+          <li>秘密情報がモデルのコンテキストに入るのは作業に必要なときだけで、同意なしに第三者に渡ることはありません。</li>
+        </ul>
+      </div>
+    </div>
+    <p class="cite reveal">信頼と脅威のモデル全体は<a href="ja/whitepaper.html#safety">ホワイトペーパー</a>にあります。</p>
+  </div>
+</section>
+
+<section id="models" aria-labelledby="models-title" data-index="モデル">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">07</span><span class="t">何で考えるか</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="models-title">どんなモデルでも。<span class="soft">マシンから一歩も出ないモデルも含めて。</span></h2>
+    <p class="intro reveal">設定とムードにモデルは不要です。それ以外の望み（<q>潜水艦のような見た目にして</q>）には、誰に考えさせるかをVirgilのウィンドウの一つのページで選びます。このコンピューター上のモデル、自分のキーで使う企業、または自分のClaude Codeです。どれもなくても、AIをまったく使わないコンピューターとして完結しています。</p>
+    <details class="how reveal"><summary>仕組みは？</summary><div class="how-body"><p>案内役は数あるプログラムの一つで、ほかのプログラムが乗る土台ではありません。ローカルモデルは自分のマシンで動き、ホスト型はキーを追加した場合にだけ呼び出されます。</p><p class="eg"><span class="label">例</span> ネットワークを切ってみてください。コンピューターとプログラムは動き続け、オンにしていればコンピューター上のモデルも動きます。接続が必要なのはホスト型モデルだけです。</p><p class="how-ask"><a href="ja/glossary.html" class="ask-link" data-ask="Which model does the guide use, and what works without one?"><span data-guide-name>Virgil</span>にこれを聞く</a></p></div></details>
+    <div class="ai">
+      <article class="reveal">
+        <div class="top-row"><span class="label">言語、ローカル</span><span class="st st-today">現在動作</span></div>
+        <h3>自分のコンピューター上のモデル。</h3>
+        <p>システムにモデルは付属しません。VirgilのウィンドウでModelsを開き、ダウンロードの大きさと必要なメモリを確認して、「入手」を押します。パスワードは不要で、「削除」すれば容量が戻ります。コンピューターの全員向けには一行で済みます：<code>tlonix.ai.local.enable = true;</code></p>
+        <details class="how"><summary>仕組みは？</summary><div class="how-body"><p>二つを用意しています。2021年の4コアのノートPCで、モデルが必要な16の望みを使って測定しました。16 GBのメモリを持つコンピューター向けの大きいほうは11問正解で、一問約7秒でした。8 GB向けの小さいほうは4問正解で、約4秒でした。起動後の最初の回答には最大30秒ほどかかります。どちらがあなたのコンピューターに合うかはVirgilが教えます。</p></div></details>
+        <div class="facts"><span>Ollama</span><span>初期状態はオフ</span><span>オフラインで動作</span></div>
+        <div class="links"><a href="https://ollama.com/">Ollama</a><a href="https://github.com/ggml-org/llama.cpp">llama.cpp</a></div>
+      </article>
+      <article class="reveal">
+        <div class="top-row"><span class="label">画像、ローカル</span><span class="st st-dev">開発中</span></div>
+        <h3>自分のハードウェアで絵を描く。</h3>
+        <p>stable-diffusion.cppとFLUX.2-klein-4B（Apache-2.0のモデル）です。公開されている重みには約13 GBのグラフィックスメモリが必要です。ここで実際に読み込むファイルは約5 GBで、どの量子化かはまだ明記できていません。</p>
+        <details class="how"><summary>仕組みは？</summary><div class="how-body"><p>基準のノートPCのCPUではすでに動きますが、一枚に10分以上かかり、遅いです。キーなしで新しいワールドを描く方法がこれです。</p></div></details>
+        <div class="facts"><span>FLUX.2-klein-4B</span><span>Apache-2.0</span><span>ファイル約5 GB</span></div>
+        <div class="links"><a href="https://github.com/leejet/stable-diffusion.cpp">stable-diffusion.cpp</a><a href="https://huggingface.co/black-forest-labs/FLUX.2-klein-4B">モデルカード</a></div>
+      </article>
+      <article class="reveal">
+        <div class="top-row"><span class="label">ホスト型、自分のキー</span><span class="legend-st"><span class="st st-today">Anthropicのキー、Claude Code：現在動作</span><span class="st st-plan">その他の提供者：計画中</span></span></div>
+        <h3>キーは持ち込んでも、持ち込まなくても。</h3>
+        <p>システムのキーリングに保管する自分のAnthropicキー、または自分のClaude Codeを使います。その場合、あなたの発言と、回答のためにVirgilが読むものは、その提供者に送られます。GPT、Grok、Geminiは計画中です。各社のデスクトップアプリはすでにインストールされています。</p>
+        <div class="facts"><span>システムのキーリング</span><span>自分のアカウント</span><span>有料の初期設定なし</span></div>
+        <div class="links"><a href="ja/technology.html#defaults">現在提供しているもの</a></div>
+      </article>
+      <article class="reveal">
+        <div class="top-row"><span class="label">重い処理</span><span class="st st-plan">計画中</span></div>
+        <h3>より強力なマシンを借りる。</h3>
+        <p>非力なノートPCは、Nixのリモートビルダーを通じて、ビルドやモデルを自分が持つ強力なコンピューターに任せます。これは上流の機能で、現在でも手作業で設定できます。案内付きの版は計画中で、見知らぬ人への貸し出しは<a href="ja/orbis.html">Orbis</a>です。</p>
+        <div class="facts"><span>nix.distributedBuilds</span><span>SSH経由</span></div>
+        <div class="links"><a href="https://nix.dev/manual/nix/latest/advanced-topics/distributed-builds">Nix：分散ビルド</a></div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section id="guide-status" aria-labelledby="gs-title" data-index="状況">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">08</span><span class="t">部分ごとの状況</span><span class="rule"></span></div>
+    <h2 class="sr" id="gs-title">案内役の状況</h2>
+    <ul class="statlist reveal">
+      <li><span>キー一つ（Meta+Space）で開くウィンドウ。名前で呼べる59の設定を、「残す」と「元に戻す」付きでその場で変更</span><span class="st st-today">現在動作</span></li>
+      <li><span>45のムードを一枚のカードで。少し弱く、少し強く、五つの言語で</span><span class="st st-today">現在動作</span></li>
+      <li><span>ジャンルや名前でラジオを再生し、名前でアプリやウェブサービスを開き、過去の会話を保存し、モデルを選べる</span><span class="st st-today">現在動作</span></li>
+      <li><span>アプリとタイムゾーン：先にビルドし、システム自身のダイアログにパスワードを入力してから切り替え</span><span class="st st-today">現在動作</span></li>
+      <li><span>話しかけた声をコンピューター上で文字に変換</span><span class="st st-today">現在動作</span></li>
+      <li><span>コンピューター上のモデル、自分のキー、自分のClaude Code</span><span class="st st-today">現在動作</span></li>
+      <li><span>そのほかの変更：flakeを編集し、試しにビルドし、切り替えて、確認</span><span class="st st-hand">現在動作、手作業</span></li>
+      <li><span>地域、電源、ディスプレイの設定。ほかの言語での音声</span><span class="st st-plan">計画中</span></li>
+      <li><span>Virgil自身の声。教え、提案し、導く</span><span class="st st-plan">計画中</span></li>
+      <li><span>小さな変更を事前承認するポリシー。切り替え失敗後の自動復帰</span><span class="st st-plan">計画中</span></li>
+      <li><span>同意に基づく、その人についての記憶</span><span class="st st-plan">計画中</span></li>
+    </ul>
+    <div class="cta reveal" data-gap="5"><a class="btn primary" href="ja/whitepaper.html#safety">安全性のモデル全文</a> <a class="btn" href="ja/manual.html#change-loop">コマンドで見るループ</a></div>
+    <div data-signup="guide"></div>
+  </div>
+</section>
+
+</main>
+</body>
+</html>

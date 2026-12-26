@@ -74,7 +74,7 @@ Repo-only notes live below this line.
   names that may never exist in `site/`: `api/`, `ask/`, `signup/`, `_next/`,
   `account/`, `me`, `manage`, `sign-in` (`scripts/stage.mjs` fails the build if one
   does).
-- **A log entry is a file of its own**: `site/log/<day>-<id>.json`, in all five
+- **A log entry is a file of its own**: `site/log/<day>-<id>.json`, in all nine
   languages (`scripts/lib/log.mjs` says how, and refuses one that is not
   whole). The log's pages and its feed are made of them; never write an entry
   into `log.html` or `log.xml`.
@@ -83,7 +83,7 @@ Repo-only notes live below this line.
   them into `site/i18n/en.json`; a language is `site/i18n/<code>.json`, and
   `--build` writes its pages (`site/<code>/`) and its words for the scripts.
   After changing any English text: run it, translate what is new in every
-  language, `--build`, then `--check` (`pnpm run check:i18n`, part of
+  language (rules and word lists: `scripts/site/translating.md`), `--build`, then `--check` (`pnpm run check:i18n`, part of
   `verify`), which fails on a text some language lacks. The no-script menu on
   every page is written by `scripts/site/noscript-nav.py` from the menu in
   `site/js/common.js`.

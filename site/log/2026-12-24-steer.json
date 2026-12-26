@@ -37,6 +37,34 @@
         "<p>Sua página em tlonix.com agora pode pedir algumas coisas a um computador vinculado: tocar ou pular músicas, ajustar o volume, trocar de Mundo, bloquear a tela, fazer com que ele diga onde está ou propor um aplicativo. O aplicativo é só proposto: Virgil pergunta a você no computador antes que algo mude.</p>",
         "<p>Fica desligado até você digitar <code>tlonix account steer on</code> nesse computador, e precisa de uma conta, o que nada mais no Tlonix exige. O computador decide pela própria lista curta: nenhum comando, nenhum arquivo, nenhuma imagem da sua tela. Tudo o que é pedido aparece na tela dele. Se estiver dormindo ou sem internet, nada fica guardado para depois.</p>"
       ]
+    },
+    "ru": {
+      "title": "Управляйте компьютером с телефона, если хотите",
+      "body": [
+        "<p>Ваша страница на tlonix.com теперь может кое о чём просить привязанный компьютер: включить или пропустить музыку, задать громкость, сменить Мир, заблокировать его, заставить сказать, где он, или предложить приложение. Приложение только предлагается: прежде чем что-то изменится, Virgil спросит вас за компьютером.</p>",
+        "<p>Это выключено, пока вы не наберёте на том компьютере <code>tlonix account steer on</code>, и требует учётной записи, которая больше ничему в Tlonix не нужна. Компьютер решает по собственному короткому списку: никаких команд, никаких файлов, никаких снимков вашего экрана. Всё, о чём просят, видно на его экране. Если он спит или не в сети, ничего не откладывается на потом.</p>"
+      ]
+    },
+    "ja": {
+      "title": "必要なら、スマートフォンからコンピューターを操作",
+      "body": [
+        "<p>tlonix.comの自分のページから、連携したコンピューターにいくつかのことを頼めるようになりました。音楽の再生やスキップ、音量の設定、ワールドの変更、ロック、場所を知らせる、アプリを提案するなどです。アプリは提案されるだけで、何かが変わる前にVirgilがコンピューター上で確認します。</p>",
+        "<p>そのコンピューターで<code>tlonix account steer on</code>と入力するまではオフです。アカウントが必要で、Tlonixのほかの機能には不要です。何を行うかは、コンピューターが短い一覧で決めます。コマンドも、ファイルも、画面の画像もありません。頼まれたことは画面に表示されます。スリープ中やオフラインの場合、後のために保存されるものはありません。</p>"
+      ]
+    },
+    "zh": {
+      "title": "想的话，用手机操控电脑",
+      "body": [
+        "<p>你在 tlonix.com 上的页面现在可以向已关联的电脑请求几件事：播放或跳过音乐、设置音量、更换世界、锁屏、让它报出自己的位置，或把某个应用推到面前。应用只是推到面前：任何改动之前，Virgil 会在电脑前问你。</p>",
+        "<p>在你于那台电脑上输入 <code>tlonix account steer on</code> 之前它是关闭的，并且需要账户，而 Tlonix 的其他部分都不需要。电脑按自己的一份简短清单决定：不执行命令、不传文件、不传屏幕画面。任何请求都会显示在它的屏幕上。如果它处于睡眠或离线状态，什么都不会留到以后。</p>"
+      ]
+    },
+    "ko": {
+      "title": "원하면 휴대전화로 컴퓨터를 조종하십시오",
+      "body": [
+        "<p>tlonix.com의 당신 페이지에서 이제 연결한 컴퓨터에 몇 가지를 요청할 수 있습니다. 음악 재생이나 건너뛰기, 음량 설정, 월드 바꾸기, 잠그기, 위치 알리게 하기, 앱 제안하기입니다. 앱은 제안만 됩니다. 무언가 바뀌기 전에 Virgil이 컴퓨터에서 당신에게 묻습니다.</p>",
+        "<p>그 컴퓨터에서 <code>tlonix account steer on</code>을 입력하기 전까지는 꺼져 있으며, Tlonix의 다른 어떤 것과 달리 계정이 필요합니다. 컴퓨터는 자체의 짧은 목록으로 판단합니다. 명령도, 파일도, 화면 그림도 없습니다. 요청받은 것은 모두 화면에 표시됩니다. 컴퓨터가 절전 중이거나 오프라인이면, 나중을 위해 보관하는 것은 없습니다.</p>"
+      ]
     }
   }
 }

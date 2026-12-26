@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="zh" dir="ltr" data-locale="zh" class="no-js">
+<head>
+<base href="../">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>白皮书 · Tlonix</title>
+<meta name="description" content="Tlonix 白皮书：架构、Nix store 与可复现性、世代与改动循环、信任模型、向导的安全模型、转世、Orbis 协议草图、威胁模型，以及已实现与计划中的内容。">
+<meta name="theme-color" content="#040405">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="img/brand/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="img/brand/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="白皮书 · Tlonix">
+<meta property="og:description" content="Tlonix 白皮书：架构、Nix store 与可复现性、世代与改动循环、信任模型、向导的安全模型、转世、Orbis 协议草图、威胁模型，以及已实现与计划中的内容。">
+<meta property="og:url" content="https://tlonix.com/zh/whitepaper.html">
+<link rel="canonical" href="https://tlonix.com/zh/whitepaper.html">
+<!-- i18n: the same page in each language -->
+<link rel="alternate" hreflang="en" href="https://tlonix.com/whitepaper.html">
+<link rel="alternate" hreflang="de" href="https://tlonix.com/de/whitepaper.html">
+<link rel="alternate" hreflang="fr" href="https://tlonix.com/fr/whitepaper.html">
+<link rel="alternate" hreflang="es" href="https://tlonix.com/es/whitepaper.html">
+<link rel="alternate" hreflang="pt-BR" href="https://tlonix.com/pt-BR/whitepaper.html">
+<link rel="alternate" hreflang="ru" href="https://tlonix.com/ru/whitepaper.html">
+<link rel="alternate" hreflang="ja" href="https://tlonix.com/ja/whitepaper.html">
+<link rel="alternate" hreflang="zh" href="https://tlonix.com/zh/whitepaper.html">
+<link rel="alternate" hreflang="ko" href="https://tlonix.com/ko/whitepaper.html">
+<link rel="alternate" hreflang="x-default" href="https://tlonix.com/whitepaper.html">
+<meta property="og:image" content="https://tlonix.com/img/brand/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="计算生成的夜空之上的 Tlonix 字标">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="css/sky.css">
+<script src="brand.js"></script>
+<script src="js/tz-places.js"></script>
+<script src="js/astro.js"></script>
+<script src="js/theme.js"></script>
+<script>document.documentElement.classList.replace("no-js", "js")</script>
+<script src="js/vendor/langkit-format.js" defer></script>
+<script src="zh/messages.js" defer></script>
+<script src="js/common.js" defer></script>
+<script src="account/loader.js" defer></script>
+<script src="js/music.js" defer></script>
+<script src="js/sky-spec.js" defer></script>
+<script src="js/molecules-data.js" defer></script>
+<script src="js/molecules.js" defer></script>
+<script src="js/place.js" defer></script>
+<script src="js/sky-data.js" defer></script>
+<script src="js/sky.js" defer></script>
+<script src="js/demos.js" defer></script>
+</head>
+<body class="paper-page">
+<noscript><nav class="wrap noscript-nav" aria-label="页面"><a href="zh/index.html">概览</a> · <a href="zh/sky.html">天空</a> · <a href="zh/worlds.html">世界</a> · <a href="zh/music.html">音乐</a> · <a href="zh/spiral.html">螺旋</a> · <a href="zh/start.html">快速上手</a> · <a href="zh/install.html">安装</a> · <a href="zh/apps.html">应用与迁移</a> · <a href="zh/guide.html">向导 Virgil</a> · <a href="zh/manual.html">手册</a> · <a href="zh/hardware.html">硬件</a> · <a href="zh/mission.html">使命与路线图</a> · <a href="zh/technology.html">工作原理</a> · <a href="zh/sovereignty.html">自由的技术</a> · <a href="zh/thesis.html">未来走向</a> · <a href="zh/orbis.html">Orbis</a> · <a href="zh/library.html">文库</a> · <a href="zh/frontier.html">前沿</a> · <a href="zh/contribute.html">参与贡献</a> · <a href="zh/log.html">日志</a></nav></noscript>
+
+<main id="main">
+
+<div class="paper-head-band">
+<div class="sky" data-sky="band" aria-hidden="true"></div>
+<header class="paper-head wrap">
+  <p class="eyebrow"><span>白皮书</span><span class="sep" aria-hidden="true"></span><span>VII</span><span>草稿 0.1 · 2026-12-18</span></p>
+  <h1 id="page-title"><span data-os></span>：一台改动有记录、应用前先构建且可撤回的计算机：让 AI 操作它的基础</h1>
+  <p class="lede">一个基于 NixOS 的 Linux 发行版的架构、信任模型和威胁模型，以及机器间可验证计算协议的草图。每个组件都标明状态；这里描述的系统大部分尚不存在，本文说明哪些部分已经存在。</p>
+  <p class="paper-actions"><button type="button" class="btn small" id="print-paper">打印或另存为 PDF</button></p>
+</header>
+</div>
+
+<div class="wrap doc-grid">
+  <nav class="toc from-zero" aria-label="目录">
+    <span class="label">目录</span>
+    <ol>
+      <li><a href="zh/whitepaper.html#abstract">摘要</a></li>
+      <li><a href="zh/whitepaper.html#architecture">架构</a></li>
+      <li><a href="zh/whitepaper.html#store">store 与可复现性</a></li>
+      <li><a href="zh/whitepaper.html#generations">世代与改动循环</a></li>
+      <li><a href="zh/whitepaper.html#trust">信任模型</a></li>
+      <li><a href="zh/whitepaper.html#safety">向导的安全模型</a></li>
+      <li><a href="zh/whitepaper.html#reincarnation">转世</a></li>
+      <li><a href="zh/whitepaper.html#orbis">Orbis：协议草图</a></li>
+      <li><a href="zh/whitepaper.html#threats">威胁模型</a></li>
+      <li><a href="zh/whitepaper.html#status">已实现与计划中</a></li>
+      <li><a href="zh/whitepaper.html#prior-art">先行工作</a></li>
+      <li><a href="zh/whitepaper.html#references">参考文献</a></li>
+    </ol>
+  </nav>
+
+  <article class="prose paper">
+
+<section id="abstract" data-index="摘要" aria-labelledby="abstract-title">
+  <h2 id="abstract-title"><span class="n">0</span>摘要</h2>
+  <p class="lead">个人计算机不断积累无人记录的状态，这使它们难以复现、改动有风险，也不宜交给自动化智能体。NixOS 消除了其中大部分状态：系统是一份声明式描述的求值输出，构建到不可变的 store 中，并以带编号的世代激活，一步即可撤回。</p>
+  <p><span data-os></span> 是建立在这一基础上的发行版。它加入了一套有主张的桌面和默认设置、一个向导（AI 智能体，按设计只能通过编辑系统描述并通过构建来修改系统），以及一套在新硬件上恢复整台机器的流程。它还提出了一个尚属设想的网络：机器之间相互出借算力，通过哈希或重新构建而非信任来核验结果，按任务通过 Lightning 支付。它将增加一个智能体账户无法自行满足的批准步骤。目前唯一的关卡是所有者的 <code>sudo</code> 密码，而参考笔记本上的账户还有另外两条通往 root 的途径（<code>docker</code> 组成员身份，以及是 Nix <code>trusted-user</code>），必须先行关闭。</p>
+  <p>核心主张是朴素的：由于每次系统改动都是经过审阅的差异、一次成功的构建和一次可撤回的切换，在系统闭包范围内，一个无心错误的代价以一次回滚为上限，前提是该改动没有运行状态迁移且早先的世代仍然存在。一项获得批准的有害改动会以 root 身份运行一次；回滚无法限定其后果。本文同样关注这一主张的止步之处：用户数据、外发消息、支付和密钥都不属于任何世代，由单独的规则保护。</p>
+</section>
+
+<section id="architecture" data-index="架构" aria-labelledby="arch-title">
+  <h2 id="arch-title"><span class="n">1</span>架构</h2>
+  <p>系统分为五层。每层只依赖其下方各层，底部三层无需顶部两层即构成一台完整的计算机。</p>
+  <figure class="wp-fig">
+    <svg viewBox="0 0 720 300" role="img" aria-labelledby="fig1-t">
+      <title id="fig1-t">Figure 1: five layers, from hardware to optional services</title>
+      <g class="wp-box"><rect x="20" y="240" width="680" height="44" rx="6"/><text x="40" y="267">01 Hardware</text><text class="wp-note" x="680" y="267" text-anchor="end">x86-64 laptops · reference: Dell Latitude 5420</text></g>
+      <g class="wp-box"><rect x="20" y="186" width="680" height="44" rx="6"/><text x="40" y="213">02 NixOS + Home Manager</text><text class="wp-note" x="680" y="213" text-anchor="end">one flake · inputs pinned by flake.lock</text></g>
+      <g class="wp-box"><rect x="20" y="132" width="680" height="44" rx="6"/><text x="40" y="159">03 Distribution modules</text><text class="wp-note" x="680" y="159" text-anchor="end">look · defaults · the guide's wiring</text></g>
+      <g class="wp-box wp-hi"><rect x="20" y="78" width="680" height="44" rx="6"/><text x="40" y="105">04 The guide</text><text class="wp-note" x="680" y="105" text-anchor="end">unprivileged agent · edits the flake · requests switches</text></g>
+      <g class="wp-box wp-dash"><rect x="20" y="24" width="680" height="44" rx="6"/><text x="40" y="51">05 Services (optional)</text><text class="wp-note" x="680" y="51" text-anchor="end">inference · backup · compute · each self-hostable</text></g>
+    </svg>
+    <figcaption>图 1. 分层。虚线：可选。向导（04）是唯一采取行动的层，且只通过 02 行动。</figcaption>
+  </figure>
+  <p>机器由一个 flake 描述：<code>flake.nix</code> 声明输入（<code>nixos-26.11</code> 分支上的 nixpkgs，以及跟随同一 nixpkgs 的 Home Manager）和一个输出 <code>nixosConfigurations.&lt;host&gt;</code>。<code>flake.lock</code> 把每个输入锁定到一个提交和内容哈希。Home Manager 作为 NixOS 模块加载，因此用户环境中声明的部分与系统处于同一世代。它链接到的可变文件，以及在应用内部更改的设置，则不在其中。</p>
+  <p>对 flake 求值会得到整个系统的单个 derivation。构建它会生成一个 store 路径，内含内核、init、配置文件以及包含每个软件包的 profile。激活时让 <code>/run/current-system</code> 指向该路径，添加启动项，并重启定义发生变化的服务。</p>
+</section>
+
+<section id="store" data-index="Store" aria-labelledby="store-title">
+  <h2 id="store-title"><span class="n">2</span>store 与可复现性</h2>
+  <p>每个构建输出都位于 <code>/nix/store</code> 之下，路径形如 <code>/nix/store/&lt;digest&gt;-&lt;name&gt;</code>。其中的摘要是生成它的 derivation 的 160 位哈希，以 base-32 表示，而 derivation 用各输入自身的 store 路径来指明它们。因此，一个输出的名称承诺了它的整个依赖图。</p>
+  <figure class="wp-fig">
+    <svg viewBox="0 0 720 190" role="img" aria-labelledby="fig2-t">
+      <title id="fig2-t">Figure 2: a derivation's inputs determine its store path</title>
+      <g class="wp-box"><rect x="20" y="20" width="170" height="40" rx="6"/><text x="36" y="45">source (fixed-output)</text></g>
+      <g class="wp-box"><rect x="20" y="76" width="170" height="40" rx="6"/><text x="36" y="101">compiler, libraries</text></g>
+      <g class="wp-box"><rect x="20" y="132" width="170" height="40" rx="6"/><text x="36" y="157">build script, flags</text></g>
+      <g class="wp-box wp-hi"><rect x="270" y="76" width="160" height="40" rx="6"/><text x="290" y="101">derivation (.drv)</text></g>
+      <g class="wp-box"><rect x="510" y="56" width="190" height="80" rx="6"/><text x="526" y="84">/nix/store/</text><text x="526" y="104">4bswl3pv…7p30-</text><text x="526" y="124">firefox-162.0.1</text></g>
+      <path class="wp-line" d="M190 40 C230 40 240 90 270 92"/><path class="wp-line" d="M190 96 H270"/><path class="wp-line" d="M190 152 C230 152 240 102 270 100"/>
+      <path class="wp-line wp-arrow" d="M430 96 H506"/>
+      <text class="wp-note" x="440" y="86">hash</text>
+    </svg>
+    <figcaption>图 2. 输入寻址。改动任何输入，输出路径就会改变。沙盒中的构建只能读取其声明的输入。源代码以固定输出 derivation 的形式进入，其内容哈希须事先声明。</figcaption>
+  </figure>
+  <p>由此得出三条性质，设计的其余部分都倚赖它们：</p>
+  <ol>
+    <li><strong>共存。</strong>不同版本占用不同路径，因此构建新系统永远不会覆盖旧系统。正因如此，世代的代价很低，回滚也分毫不差。</li>
+    <li><strong>隔离。</strong>在 Linux 上，构建在沙盒中运行，没有网络访问，文件系统仅限于其声明的输入。唯一允许访问网络的是固定输出 derivation，其结果必须与事先声明的哈希一致；源代码就是这样获取的。</li>
+    <li><strong>可比性。</strong>两台机器构建同一个 derivation 应当产出相同的字节。做到这一点时，结果就是<em>可复现的</em>，第三方可以通过重新构建（<code>nix build --rebuild</code>）并比较来核验所声称的输出。nixpkgs 中很大一部分是逐比特可复现的，但并非全部 [6]。</li>
+  </ol>
+  <p>预构建结果从二进制缓存获取，而不是重新构建。替代品只有带有 <code>trusted-public-keys</code> 中列出的密钥的签名时才被接受；默认是 NixOS 项目的缓存密钥。这是唯一一处不经本地核验就接受字节的地方；第 7 节会再谈到它。nixpkgs 中的软件包定义、源代码哈希和上游预构建的 <code>bootstrap-tools</code> 种子同样受到信任（第 4 节；与 GNU Guix 不同，标准 nixpkgs 的 x86-64 Linux 构建仍从一个预构建的引导归档开始）。</p>
+</section>
+
+<section id="generations" data-index="改动循环" aria-labelledby="loop-title">
+  <h2 id="loop-title"><span class="n">3</span>世代与改动循环</h2>
+  <p>每次激活新系统都会创建一个世代：指向系统 store 路径的带编号链接 <code>/nix/var/nix/profiles/system-&lt;n&gt;-link</code>。引导加载程序列出最近的世代；参考机器在菜单中保留十五个，并每周回收超过十四天的世代。<code>nixos-rebuild switch --rollback</code> 无需任何重新构建即可重新激活上一个世代。</p>
+  <p>对系统的每一次改动，无论由人还是向导作出，都遵循同一个循环：</p>
+  <figure class="wp-fig">
+    <svg viewBox="0 0 720 270" role="img" aria-labelledby="fig3-t">
+      <title id="fig3-t">Figure 3: the change loop as a state machine</title>
+      <g class="wp-box"><rect x="10" y="40" width="100" height="40" rx="20"/><text x="60" y="65" text-anchor="middle">intent</text></g>
+      <g class="wp-box"><rect x="150" y="40" width="100" height="40" rx="20"/><text x="200" y="65" text-anchor="middle">plan</text></g>
+      <g class="wp-box"><rect x="290" y="40" width="100" height="40" rx="20"/><text x="340" y="65" text-anchor="middle">build</text></g>
+      <g class="wp-box"><rect x="430" y="40" width="100" height="40" rx="20"/><text x="480" y="65" text-anchor="middle">explain</text></g>
+      <g class="wp-box wp-hi"><rect x="570" y="40" width="130" height="40" rx="20"/><text x="635" y="65" text-anchor="middle">approve (human)</text></g>
+      <g class="wp-box"><rect x="570" y="160" width="130" height="40" rx="20"/><text x="635" y="185" text-anchor="middle">switch: gen n+1</text></g>
+      <g class="wp-box"><rect x="410" y="160" width="120" height="40" rx="20"/><text x="470" y="185" text-anchor="middle">check</text></g>
+      <g class="wp-box"><rect x="130" y="160" width="170" height="40" rx="20"/><text x="215" y="185" text-anchor="middle">unchanged: gen n</text></g>
+      <path class="wp-line wp-arrow" d="M110 60 H146"/><path class="wp-line wp-arrow" d="M250 60 H286"/><path class="wp-line wp-arrow" d="M390 60 H426"/><path class="wp-line wp-arrow" d="M530 60 H566"/>
+      <path class="wp-line wp-arrow" d="M635 80 V156"/>
+      <path class="wp-line wp-arrow" d="M570 180 H534"/>
+      <path class="wp-line wp-arrow wp-dash" d="M330 80 C320 120 260 130 240 156"/><text class="wp-note" x="190" y="128">build fails</text>
+      <path class="wp-line wp-arrow wp-dash" d="M600 80 C540 130 380 130 290 158"/><text class="wp-note" x="420" y="122">declined</text>
+      <path class="wp-line wp-arrow wp-dash" d="M410 180 H304"/><text class="wp-note" x="318" y="222">fails: roll back</text>
+      <text class="wp-note" x="700" y="226" text-anchor="end">activation fails: partly switched,</text>
+      <text class="wp-note" x="700" y="244" text-anchor="end">new generation is the boot default</text>
+    </svg>
+    <figcaption>图 3. 求值或构建失败时，系统保持不变。激活失败可能使系统只切换了一部分，而新世代成为启动默认项；此时循环必须自行回滚（计划中：健康检查，以及 systemd 的启动计数，NixOS 提供该功能，但参考笔记本尚未启用）。只要早先的世代还存在，撤销就有效：参考笔记本保留两周。</figcaption>
+  </figure>
+  <ul>
+    <li><strong>计划</strong>只产出 flake 的差异，别无其他；它可以作为文本审阅。</li>
+    <li><strong>构建</strong>运行 <code>nixos-rebuild build</code>，只求值和构建，不激活。构建成功证明描述能够求值和编译；它并不说明结果的行为是否符合预期。随后 <code>nix store diff-closures</code> 列出每一个将发生变化的软件包。</li>
+    <li><strong>批准</strong>是由人作出的决定。按计划它将通过智能体无法操作的渠道进行（第 5 节）；目前是所有者的 <code>sudo</code> 密码，而智能体的账户无需它就能取得 root。</li>
+    <li><strong>切换</strong>运行 <code>nixos-rebuild switch</code>，它先把系统 profile 设为世代 <em>n+1</em>，再激活它。如果激活中途失败（某个单元未能启动），运行中的系统就只切换了一部分，下次启动默认进入新世代。</li>
+    <li><strong>检查</strong>在切换后确认改动达到了要求：它涉及的服务正在运行，能够进入桌面，所要求的功能可用。否则循环回滚。目前由人，或由智能体借助截图手动完成；自动检查尚在计划中。</li>
+  </ul>
+  <p><strong>回滚的限度。</strong>一个世代记录的是系统的 store 路径，而非可变状态：<code>/home</code> 和 <code>/var</code> 下的文件、数据库以及通过网络发送的任何内容，都不受世代切换影响。服务在激活时运行的数据结构迁移不会因回滚而撤销。安全模型把这类作用视为不可逆。</p>
+</section>
+
+<section id="trust" data-index="信任" aria-labelledby="trust-title">
+  <h2 id="trust-title"><span class="n">4</span>信任模型</h2>
+  <p>在计划的设计中，各方及其各自被托付的内容（目前智能体以所有者账户运行；第 8 节）：</p>
+  <div class="apps-wrap">
+    <table class="ledger">
+      <thead><tr><th scope="col">参与方</th><th scope="col">可托付</th><th scope="col">不可托付</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">使用者本人</th><td data-k="Trusted with">一切；权限的根源</td><td data-k="Not trusted with">—</td></tr>
+        <tr><th scope="row">向导（进程）</th><td data-k="Trusted with">读取 flake、提议差异、运行非特权构建</td><td data-k="Not trusted with">激活系统、删除数据、花钱、以使用者身份发送、读取任务不需要的密钥</td></tr>
+        <tr><th scope="row">模型提供商</th><td data-k="Trusted with">使用者允许离开本机的提示内容</td><td data-k="Not trusted with">密钥、机密、行动权限；其输出视为提议</td></tr>
+        <tr><th scope="row">nixpkgs 及其二进制缓存</th><td data-k="Trusted with">软件包定义；由缓存密钥签名的预构建输出</td><td data-k="Not trusted with">—；可复现的输出可以重新构建并比较</td></tr>
+        <tr><th scope="row">厂商软件源</th><td data-k="Trusted with">它们自己的应用，须经人工核对签名并锁定哈希</td><td data-k="Not trusted with">root。它们和任何桌面应用一样以使用者本人的权限运行，因此能读取使用者能读取的东西；对它们的限制尚未设计</td></tr>
+        <tr><th scope="row">向导读取的内容</th><td data-k="Trusted with">无；假定它能骗过向导</td><td data-k="Not trusted with">任何未经使用者同意的行动</td></tr>
+        <tr><th scope="row">Orbis 中的对等方（设想）</th><td data-k="Trusted with">无；其结果须经核查</td><td data-k="Not trusted with">私有输入、核验前付款</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <figure class="wp-fig">
+    <svg viewBox="0 0 720 220" role="img" aria-labelledby="fig4-t">
+      <title id="fig4-t">Figure 4: privilege boundary between the guide and the system</title>
+      <rect class="wp-zone" x="10" y="10" width="330" height="200" rx="10"/><text class="wp-note" x="26" y="34">unprivileged: user session</text>
+      <rect class="wp-zone wp-hi" x="380" y="10" width="330" height="200" rx="10"/><text class="wp-note" x="396" y="34">privileged: root, polkit</text>
+      <g class="wp-box"><rect x="30" y="56" width="140" height="40" rx="6"/><text x="46" y="81">the guide</text></g>
+      <g class="wp-box"><rect x="30" y="140" width="140" height="40" rx="6"/><text x="46" y="165">flake (git)</text></g>
+      <g class="wp-box"><rect x="190" y="98" width="130" height="40" rx="6"/><text x="206" y="123">build (sandbox)</text></g>
+      <g class="wp-box wp-hi"><rect x="400" y="56" width="150" height="40" rx="6"/><text x="416" y="81">approval dialog</text></g>
+      <g class="wp-box"><rect x="400" y="140" width="150" height="40" rx="6"/><text x="416" y="165">switch-to-config</text></g>
+      <g class="wp-box"><rect x="580" y="98" width="110" height="40" rx="6"/><text x="596" y="123">the person</text></g>
+      <path class="wp-line wp-arrow" d="M100 96 V136"/><path class="wp-line wp-arrow" d="M170 160 C185 160 190 140 210 138"/>
+      <path class="wp-line wp-arrow" d="M170 76 H396"/><text class="wp-note" x="210" y="68">request: diff + build result</text>
+      <path class="wp-line wp-arrow" d="M580 118 C565 100 560 90 552 82"/>
+      <path class="wp-line wp-arrow" d="M475 96 V136"/>
+    </svg>
+    <figcaption>图 4. 设计，计划中：向导可以请求切换；只有使用者通过向导无法触及的对话框才能批准。目前这一边界并不存在（第 8 节）。</figcaption>
+  </figure>
+</section>
+
+<section id="safety" data-index="安全" aria-labelledby="safety-title">
+  <h2 id="safety-title"><span class="n">5</span>向导的安全模型<span class="st st-plan">计划中</span></h2>
+  <p>目前 Virgil 在使用者本人的账户中为应用、时区以及（在有模型时）他提议的任何其他改动运行该循环，并通过 <code>run0</code> 切换，它会在系统对话框中要求使用者的密码。终端中的智能体也能改动系统，由使用者输入 <code>sudo</code>。以下设计尚在计划中。</p>
+  <h3>权限隔离</h3>
+  <p>如果最初写成使用者会话中的一个非特权进程，向导就会拥有该账户的权限，而同一用户 ID 的进程可以替换或操控使用者的认证代理，或者画出一个仿冒的对话框。因此设计是：向导将以自己的用户 ID 运行，无法访问使用者的会话总线、输入或自启动文件。一个 root 辅助程序激活请求中指名的单一 store 路径；对话框在辅助程序一侧绘制，并显示由该路径计算出的闭包差异，因此在批准与激活之间 flake 无法被更换。同一会话中的进程是否仍能应答对话框，这项实验尚未进行。目前这些都不存在：Virgil 和智能体都以所有者账户运行（第 8 节）。</p>
+  <h3>预先批准策略</h3>
+  <p>使用者可以写一份策略，预先批准几类可通过回滚撤回的改动，例如添加软件包或更改桌面设置。策略本身是 flake 的一部分，因此修改它与其他改动一样，需要批准。涉及策略、批准机制、密钥、用户、启动或网络暴露的改动永远不会预先批准。</p>
+  <h3>不可逆操作</h3>
+  <p>有四类操作不属于任何世代，无论策略如何，每次都需要明确同意：删除用户数据；花钱；以使用者身份发送消息或发布内容；转移资金或密钥。</p>
+  <h3>提示注入</h3>
+  <p>假定向导可能被它读到的内容欺骗：已发表的提示注入防御曾被自适应攻击以很高的成功率绕过 [12]，一家智能体浏览器厂商预计这个问题永远无法彻底解决 [13]。设计目标是，受骗的向导也只能提议。向导读到的一切并非来自使用者本人输入的内容（网页、邮件、文件、程序输出、工具的模型输出）都标注来源，并当作数据处理。理由源自这类内容的拟议操作会连同来源一起展示给使用者，并且一律需要批准，即使其类别本来可以预先批准；它也不能触及数据、资金或消息。人们批准此类提议的频率将通过测量得出，而非假定。来源标注并不是那种唯一带有证明的设计所要求的控制流与数据流分离 [14]。</p>
+  <h3>密钥</h3>
+  <p>密钥加密存储（第 6 节），为需要它们的服务解密，而不为向导解密。只有当任务需要某个特定密钥时，它才进入模型的上下文，并且未经使用者同意该用途，绝不发送给第三方模型。</p>
+  <h3>模型</h3>
+  <p>向导可以使用托管模型（用使用者的密钥，加密存储并限定范围），或通过 Ollama 或 llama.cpp 使用本地开放权重模型。有一项性质可以由操作系统强制执行：只有凭向导账户并不持有的授权才能激活新世代。其余各项（数据、资金、消息、密钥）由向导自身的程序及其沙盒强制执行，这些尚在计划中且未经证明。目前系统没有强制执行其中任何一项：Virgil 和智能体以所有者账户运行，Virgil 的限制只是他自身程序的限制。</p>
+</section>
+
+<section id="reincarnation" data-index="转生" aria-labelledby="reinc-title">
+  <h2 id="reinc-title"><span class="n">6</span>转世<span class="st st-plan">计划中</span></h2>
+  <p>一台机器在新硬件上凭三样东西恢复：</p>
+  <dl class="kv">
+    <dt>配置</dt><dd>flake，从使用者存放它的任何地方取得。原则上，现在就能从它重新构建。</dd>
+    <dt>密钥</dt><dd>加密存储在 flake 内，只在持有密钥的机器上解密，用 sops-nix 或 agenix（尚未选定）。</dd>
+    <dt>数据</dt><dd>端到端加密备份到使用者选择的目标：一块磁盘、自己的服务器或任何兼容 S3 的存储。托管目标无法读取文件名或内容；它能看到存了多少、何时存储以及来自哪个地址。</dd>
+  </dl>
+  <p>验收测试：从 flake 在第三台计算机上安装，恢复密钥和数据，并运行三项检查。在真实硬件上通过之前，不声称实现了转世。比较两个闭包路径列表的哈希什么也证明不了：store 路径由输入推导，而每台机器的硬件文件（磁盘 UUID、加密设备名称）也是输入，因此列表本就不同，而名称相同也不表示内容相同。</p>
+  <ol>
+    <li>两个系统之间的 <code>nix store diff-closures</code> 只列出硬件相关的路径。</li>
+    <li>对两个系统共有的每个路径，<code>nix path-info -r --json</code> 给出相同的 NAR 哈希。</li>
+    <li>一份书面清单上的用户可见状态（账户、设置、备份所含文件）在新机器上都存在。</li>
+  </ol>
+</section>
+
+<section id="orbis" data-index="Orbis" aria-labelledby="orbis-title">
+  <h2 id="orbis-title"><span class="n">7</span>Orbis：协议草图<span class="st st-idea">设想</span></h2>
+  <p>一个网络，运行本系统的机器在其中相互出借构建能力，核验结果而非信任构建方，并用一笔 Lightning 支付结算每项任务。本节内容尚不存在；它记录的是设计空间和已知问题。</p>
+  <h3>角色与消息</h3>
+  <figure class="wp-fig">
+    <svg viewBox="0 0 720 300" role="img" aria-labelledby="fig5-t">
+      <title id="fig5-t">Figure 5: one job between a requester, a builder and a checker</title>
+      <text x="90" y="24" text-anchor="middle">requester</text><text x="360" y="24" text-anchor="middle">builder</text><text x="630" y="24" text-anchor="middle">checker</text>
+      <path class="wp-life" d="M90 34 V290"/><path class="wp-life" d="M360 34 V290"/><path class="wp-life" d="M630 34 V290"/>
+      <path class="wp-line wp-arrow" d="M90 60 H356"/><text class="wp-note" x="104" y="54">OFFER drv, price, deadline</text>
+      <path class="wp-line wp-arrow" d="M360 90 H94"/><text class="wp-note" x="160" y="84">CLAIM builder key</text>
+      <path class="wp-line wp-arrow" d="M360 130 H94"/><text class="wp-note" x="120" y="124">RESULT out path, NAR hash, signature</text>
+      <path class="wp-line wp-arrow" d="M90 160 H626"/><text class="wp-note" x="380" y="154">CHECK drv (sampled or always)</text>
+      <path class="wp-line wp-arrow" d="M630 190 H94"/><text class="wp-note" x="380" y="184">RESULT NAR hash, signature</text>
+      <path class="wp-line wp-arrow wp-hi-line" d="M90 230 H356"/><text class="wp-note" x="104" y="224">PAY Lightning, if hashes agree</text>
+      <path class="wp-line wp-arrow wp-dash" d="M90 266 H356"/><text class="wp-note" x="104" y="260">RECORD signed outcome</text>
+    </svg>
+    <figcaption>图 5. 一项任务。核查方可以是请求方本人，抽样重新构建。</figcaption>
+  </figure>
+  <ol>
+    <li><strong>发布。</strong>请求方发布一个 derivation 闭包、价格和截止时间。只有输入公开的 derivation 才能发布。</li>
+    <li><strong>认领。</strong>一个构建方接单，以长期密钥标识身份。</li>
+    <li><strong>结果。</strong>构建方返回输出路径、其内容的 NAR 哈希，以及对两者的签名。</li>
+    <li><strong>核查。</strong>独立的核查方（另一个构建方或请求方）重新构建同一个 derivation。抽样足以抓住偷懒的构建方，但抓不住怀有恶意的：构建方可以老实做完一千个任务，然后返回一个后门。对于将被执行的输出，规则是按 Trustix 的提议，要求每个输出都有 <em>k</em> 次独立重新构建一致 [7]；声誉决定问谁，绝不决定是否核查。</li>
+    <li><strong>支付。</strong>如果哈希一致，请求方支付账单。面临风险的费用很少。错误结果造成的损害却不然：请求方会运行它，而对编译器、shell 或登录服务的一次恶意构建，就意味着在那台机器以及此后用它构建的一切上执行代码 [15]。因此，只有当结果的每一份副本都经过核查时才使用它，即由请求方自己重新构建，或由有独立理由认为彼此独立的多个构建方达成一致。</li>
+    <li><strong>记录。</strong>双方保存经签名的结果；分歧予以公开。</li>
+  </ol>
+  <h3>已知问题</h3>
+  <ul>
+    <li><strong>不可复现的 derivation</strong> 无法通过比较核查，在上游修复之前予以排除。</li>
+    <li>构建方与核查方之间的<strong>串通</strong>只能提高代价而无法杜绝，办法是随机选择核查方、对照请求方自己的重新构建抽样，以及构建方积累记录的价值。</li>
+    <li><strong>女巫身份</strong>问题尚未解决 [16]。靠付费任务挣得的记录并不构成成本，未知请求方签署的记录一文不值；同一所有者名下的请求方和构建方可以给彼此写出完美记录。防御需要某种稀缺的东西（保证金、硬件证明，或熟人网络）；尚未设计任何一种。</li>
+    <li><strong>隐私：</strong>构建方能看到 derivation。因此私有源代码永远不离开使用者自己的机器。</li>
+    <li>GPU 上的<strong>推理</strong>通常无法逐比特复现，因此这种核验不适用于它；不在范围之内。</li>
+    <li><strong>支付顺序：</strong>核验后付款会让构建方承担风险（请求方总可以声称结果不一致并把结果留下）；先付款则让请求方承担风险。一般而言，没有可信第三方就无法做到公平交换 [17]。结果不一致时付给谁，尚无定论。</li>
+  </ul>
+  <h3>分享的改进（自愿加入）</h3>
+  <p>向导在一台机器上做出的修复是对 flake 的一处差异。经同意后，可以连同目标硬件和理由发布为一个小模块，由他人审阅和试构建，再经各自的改动循环在其他机器上采用。采用总是在本地进行，经过批准且可撤回。这让网络的改进得以累积，而任何一方都无法改动别人的机器。</p>
+  <p>先行工作：Trustix 使用仅追加日志比较独立 Nix 构建方的构建输出 [7]；Reproducible Builds 项目 [8]。</p>
+</section>
+
+<section id="threats" data-index="威胁" aria-labelledby="threats-title">
+  <h2 id="threats-title"><span class="n">8</span>威胁模型</h2>
+  <div class="apps-wrap">
+    <table class="ledger">
+      <thead><tr><th scope="col">威胁</th><th scope="col">缓解措施</th><th scope="col">状态</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">智能体弄坏系统</th><td data-k="Mitigation">改动经由差异、构建和批准，靠约定执行：目前没有任何机制强制；回滚</td><td data-k="Status"><span class="st st-hand">现已可用，手动</span></td></tr>
+        <tr><th scope="row">提示注入引导智能体行动</th><td data-k="Mitigation">来源标注；内容即数据；源自内容的操作需批准</td><td data-k="Status"><span class="st st-plan">计划中</span></td></tr>
+        <tr><th scope="row">智能体删除数据或花钱</th><td data-k="Mitigation">不可逆类别每次都需要明确同意</td><td data-k="Status"><span class="st st-plan">计划中</span></td></tr>
+        <tr><th scope="row">密钥泄露给模型提供商</th><td data-k="Mitigation">密钥为服务解密，不为智能体解密；按次同意</td><td data-k="Status"><span class="st st-plan">计划中</span></td></tr>
+        <tr><th scope="row">被篡改的厂商软件包</th><td data-k="Mitigation">每次更新时人工核对软件源签名，然后在 flake 中锁定哈希；构建只强制检查哈希。把签名检查移入下载步骤尚在计划中。</td><td data-k="Status"><span class="st st-hand">现已可用，手动</span></td></tr>
+        <tr><th scope="row">被攻破的二进制缓存</th><td data-k="Mitigation">目前没有缓解措施。签名保护的是传输，而不是构建方：被攻破的缓存用真正的密钥签名。计划中：抽样重新构建并比较。设想：多个独立构建方（Trustix [7]）。</td><td data-k="Status"><span class="st st-plan">计划中</span></td></tr>
+        <tr><th scope="row">笔记本被盗</th><td data-k="Mitigation">全盘加密（LUKS）；吊销密钥；在别处恢复</td><td data-k="Status"><span class="st st-today">加密：现已可用</span> <span class="st st-plan">其余：计划中</span></td></tr>
+        <tr><th scope="row">遥测与跟踪</th><td data-k="Mitigation">我们自己的代码会主动发出两类请求：天气，以及每小时一次的更新检查。清单列出了我们目前发现的内容；它还不完整（时间同步、浏览器自身的后台流量和 Tailscale 的日志正在补充）。计划做一项基于抓包的测试。</td><td data-k="Status"><span class="st st-dev">开发中</span></td></tr>
+        <tr><th scope="row">不诚实的 Orbis 构建方</th><td data-k="Mitigation">随机核查、按哈希比较、核验后付款</td><td data-k="Status"><span class="st st-idea">设想</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <h3>对手</h3>
+  <p>上表列的是威胁；本表列出威胁背后是谁以及他们能做什么。目前在参考笔记本上，智能体的账户在两个方面等同于 root（它在 <code>docker</code> 组中，并且是 Nix <code>trusted-user</code>），所以“目前”一栏很短。</p>
+  <div class="apps-wrap">
+    <table class="ledger">
+      <thead><tr><th scope="col">对手</th><th scope="col">今天</th><th scope="col">计划设计实现后</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">任何能写出向导会读到的内容的人（网页、邮件、文件）</th><td data-k="Today">可以操控一个拥有所有者权限的智能体</td><td data-k="After the planned design">可以让向导提出提议；追溯到所读内容的提议一律需要同意，且不能触及数据、资金或消息</td></tr>
+        <tr><th scope="row">恶意的 flake 输入，或被攻陷的 nixpkgs 提交者</th><td data-k="Today">构建中执行代码，并在下次切换激活时以 root 执行代码</td><td data-k="After the planned design">同上；审阅锁文件差异是唯一的检查。本设计未解决此问题</td></tr>
+        <tr><th scope="row">以使用者身份运行、等待批准的恶意软件</th><td data-k="Today">已经拥有使用者的权限</td><td data-k="After the planned design">向导使用独立的用户 ID；同一会话中的进程能否应答对话框，尚未测试</td></tr>
+        <tr><th scope="row">在机器关闭时接触到它的人（邪恶女仆攻击）</th><td data-k="Today">可以篡改启动链：启动分区未加密，Secure Boot 已关闭</td><td data-k="After the planned design">尚未处理（NixOS 的 Secure Boot 方案已存在：<a href="https://github.com/nix-community/lanzaboote">Lanzaboote</a>）</td></tr>
+        <tr><th scope="row">返回细微错误差异的模型提供商</th><td data-k="Today">一项能构建成功的错误改动可能获得批准</td><td data-k="After the planned design">同上，但因展示的差异和切换后的检查而范围缩小</td></tr>
+        <tr><th scope="row">什么都批准的人</th><td data-k="Today">任何事</td><td data-k="After the planned design">任何事；将测量有多少批准是在没有打开差异的情况下给出的</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <h3>非目标</h3>
+  <p>本设计不防范使用者自己批准的有害改动。它不限制厂商应用。它不让数据可撤回：文件、应用数据、消息和支付都在任何世代之外。它不保护未锁定的机器免受坐在键盘前的人侵害，也不保护硬件和固件供应链。</p>
+  <h3>不变式</h3>
+  <p>以下表述使每一条都可测试，且每一条都需要一个在它被违反时会失败的测试。这些测试目前一个都不存在，四条中如今也没有一条成立。</p>
+  <ol>
+    <li><strong>I1.</strong> 启动的系统始终是某个记录在 git 中的 flake 修订版成功构建后输出的 store 路径。（目前在激活失败后，以及从未提交的工作树重新构建后，此条不成立：参考笔记本的所有世代都显示“Configuration Revision: Unknown”。）</li>
+    <li><strong>I2.</strong> 除非有人批准了那个确切的 store 路径，否则不激活任何世代。</li>
+    <li><strong>I3.</strong> 任何激活失败之后，运行中的系统和启动默认项都是上一个世代。</li>
+    <li><strong>I4.</strong> 向导账户不能读取密钥、不能向未列出的主机发送数据包、不能在其工作树之外写入。</li>
+  </ol>
+</section>
+
+<section id="status" data-index="已实现与计划中" aria-labelledby="status-title">
+  <h2 id="status-title"><span class="n">9</span>已实现与计划中</h2>
+  <ul class="statlist">
+    <li><span>整台机器在一个 flake 中，输入已锁定</span><span class="st st-today">现已可用</span></li>
+    <li><span>世代与回滚</span><span class="st st-today">现已可用</span></li>
+    <li><span>厂商软件包：人工核对签名，锁定哈希</span><span class="st st-hand">现已可用，手动</span></li>
+    <li><span>改动循环，由终端中的智能体运行（自 2026-12-18 起在一台笔记本上；目前除约定外没有任何机制阻止智能体）</span><span class="st st-hand">现已可用，手动</span></li>
+    <li><span>共享发行版模块（<a href="zh/install.html">0.1 版</a>），安装在 NixOS 之上</span><span class="st st-today">现已可用</span></li>
+    <li><span>预览版安装镜像（默认 Calamares + LUKS2 加密，经 CI 测试）</span><span class="st st-dev">预览版</span></li>
+    <li><span>向导的窗口，通过系统密码对话框批准</span><span class="st st-today">现已可用</span></li>
+    <li><span>向导使用独立的用户 ID，预先批准策略</span><span class="st st-plan">计划中</span></li>
+    <li><span>加密密钥、加密备份、转世测试</span><span class="st st-plan">计划中</span></li>
+    <li><span>在自己的机器之间进行远程构建，带引导</span><span class="st st-plan">计划中</span></li>
+    <li><span>Orbis：按任务付费的可验证计算</span><span class="st st-idea">设想</span></li>
+    <li><span>向导之间分享经审阅的改进</span><span class="st st-idea">设想</span></li>
+  </ul>
+</section>
+
+<section id="prior-art" data-index="先行工作" aria-labelledby="prior-title">
+  <h2 id="prior-title"><span class="n">10</span>先行工作</h2>
+  <p>本文所依赖的大部分东西已经存在，它计划做的一些事情别处也已经有了。属于我们的是组合方式：一个基于 NixOS 的消费级桌面，配有只通过描述来改动它的智能体。</p>
+  <ul>
+    <li><strong>NixOS 本身。</strong><code>nixos-rebuild test</code> 和 <code>build-vm</code> 可以试用改动而不将其设为启动默认项；<a href="https://nixos.org/manual/nixos/stable/#sec-nixos-tests">NixOS 测试框架</a>在虚拟机中启动系统并进行检查；NixOS 支持的 <a href="https://systemd.io/AUTOMATIC_BOOT_ASSESSMENT/">systemd 启动计数</a>会在新条目启动失败时退回上一条目。回滚不必等人开口。</li>
+    <li><strong>Guix System。</strong>相同的函数式模型，带有用于将替代品与独立构建相比较的 <a href="https://guix.gnu.org/manual/html_node/Invoking-guix-challenge.html"><code>guix challenge</code></a>，以及历时已久的全源码引导。</li>
+    <li><strong>Fedora Silverblue 与 ostree。</strong>基于镜像的原子更新，支持回滚；<code>/etc</code> 在每次部署时做三方合并，<code>/var</code> 保持不动（<a href="https://ostreedev.github.io/ostree/deployment/">ostree deployments</a>）：与这里的回滚边界相同。</li>
+    <li><strong>openSUSE MicroOS 和 Aeon</strong>（<a href="https://microos.opensuse.org/">基于 Btrfs 快照的事务性更新</a>）、<strong>Ubuntu Core</strong>（<a href="https://ubuntu.com/core">可还原的事务性 snap，默认受限</a>），以及 <strong>Qubes OS</strong>（<a href="https://www.qubes-os.org/">用隔间代替回滚</a>）。Qubes 回答了本设计没有回答的问题：如何让被攻陷的智能体远离使用者的数据。</li>
+    <li><strong>操作系统中的智能体。</strong>Windows 有一个<a href="https://support.microsoft.com/en-us/windows/experimental-agentic-features-a25ede8a-e4c2-4841-85a8-44839191dfb3">智能体工作区</a>，带有独立的智能体账户、审计日志和逐项操作同意，这正是本设计尚缺的隔离，它还对跨提示注入发出警告。Canonical <a href="https://discourse.ubuntu.com/t/the-future-of-ai-in-ubuntu/81130">宣布</a>了受限环境下的本地推理和智能体工作流。在 NixOS 上，一个采用相同循环（计划、沙盒、提议、验证、再应用）的社区项目<a href="https://discourse.nixos.org/t/agentic-control-layer-for-nixos-that-proposes-patches-instead-of-mutating-directly/77419">曾在 NixOS 论坛上讨论</a>。</li>
+    <li><strong>研究。</strong>AIOS，一个带调度和访问控制的智能体内核 [18]；OS-Copilot [19]；智能体操作计算机和基础设施的基准测试：OSWorld [20]、Terminal-Bench [21]、ITBench [22]、IaC-Eval [23]；Vibenix，一个编写 Nix 软件包的 LLM 智能体，是已发表工作中最接近的 [24]；注入方面有 CaMeL [14] 和设计模式论文 [25]。</li>
+  </ul>
+</section>
+<section id="references" data-index="参考文献" aria-labelledby="refs-title">
+  <h2 id="refs-title"><span class="n">11</span>参考文献</h2>
+  <ol class="refs">
+    <li>E. Dolstra. <a href="https://edolstra.github.io/pubs/phd-thesis.pdf">The Purely Functional Software Deployment Model</a>. PhD thesis, Utrecht University, 2006.</li>
+    <li>E. Dolstra, A. Löh, N. Pierron. <a href="https://edolstra.github.io/pubs/nixos-jfp-final.pdf">NixOS: A Purely Functional Linux Distribution</a>. Journal of Functional Programming, 2010.</li>
+    <li><a href="https://nixos.org/manual/nixos/stable/#sec-rollback">NixOS manual: rolling back configuration changes</a>.</li>
+    <li><a href="https://nix.dev/manual/nix/latest/advanced-topics/distributed-builds">Nix manual: remote builds</a>.</li>
+    <li><a href="https://github.com/polkit-org/polkit">polkit</a>.</li>
+    <li>J. Malka, S. Zacchiroli, T. Zimmermann. <a href="https://arxiv.org/abs/2501.15919">Does Functional Package Management Enable Reproducible Builds at Scale? Yes.</a> 22nd International Conference on Mining Software Repositories (MSR), 2025.</li>
+    <li><a href="https://github.com/nix-community/trustix">Trustix</a>.</li>
+    <li><a href="https://reproducible-builds.org/">Reproducible Builds</a>.</li>
+    <li>J. Poon, T. Dryja. <a href="https://lightning.network/lightning-network-paper.pdf">The Bitcoin Lightning Network</a>. 2016.</li>
+    <li>S. Nakamoto. <a href="https://bitcoin.org/bitcoin.pdf">Bitcoin: A Peer-to-Peer Electronic Cash System</a>. 2008.</li>
+    <li>M. Nasr, N. Carlini et al. <a href="https://arxiv.org/abs/2510.09023">The Attacker Moves Second</a>. 2025.</li>
+    <li>OpenAI. <a href="https://openai.com/index/hardening-atlas-against-prompt-injection/">Continuously hardening ChatGPT Atlas against prompt injection attacks</a>. 2025.</li>
+    <li>E. Debenedetti et al. <a href="https://arxiv.org/abs/2503.18813">Defeating Prompt Injections by Design</a> (CaMeL). 2025.</li>
+    <li>K. Thompson. <a href="https://dl.acm.org/doi/10.1145/358198.358210">Reflections on Trusting Trust</a>. Communications of the ACM, 1984.</li>
+    <li>J. Douceur. <a href="https://www.microsoft.com/en-us/research/publication/the-sybil-attack/">The Sybil Attack</a>. IPTPS, 2002.</li>
+    <li>关于没有可信第三方的公平交换：<a href="https://eprint.iacr.org/2024/1930">IACR ePrint 2024/1930</a>，其中引用了 Pagnia 和 Gärtner，1999。</li>
+    <li>K. Mei et al. <a href="https://arxiv.org/abs/2403.16971">AIOS: LLM Agent Operating System</a>. 2024.</li>
+    <li>Z. Wu et al. <a href="https://arxiv.org/abs/2402.07456">OS-Copilot</a>. 2024.</li>
+    <li>T. Xie et al. <a href="https://arxiv.org/abs/2404.07972">OSWorld</a>. 2024.</li>
+    <li>M. Merrill et al. <a href="https://arxiv.org/abs/2601.11868">Terminal-Bench</a>. 2026.</li>
+    <li>S. Jha et al. <a href="https://arxiv.org/abs/2502.05352">ITBench</a>. 2025.</li>
+    <li>P. Kon et al. <a href="https://proceedings.neurips.cc/paper_files/paper/2024/hash/f26b29298ae8acd94bd7e839688e329b-Abstract.html">IaC-Eval</a>. NeurIPS, 2024.</li>
+    <li><a href="https://www.ndss-symposium.org/wp-content/uploads/lastx2026-35.pdf">Vibenix: An AI Assistant for Software Packaging with Nix</a>. NDSS LAST-X, 2026.</li>
+    <li>L. Beurer-Kellner et al. <a href="https://arxiv.org/abs/2506.08837">Design Patterns for Securing LLM Agents against Prompt Injections</a>. 2025.</li>
+  </ol>
+</section>
+
+  </article>
+</div>
+
+</main>
+</body>
+</html>

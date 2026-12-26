@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="ja" dir="ltr" data-locale="ja" class="no-js">
+<head>
+<base href="../">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Orbis · Tlonix</title>
+<meta name="description" content="Tlonixのための構想：マシン同士が計算を貸し合い、ハッシュや再ビルドで互いの結果を確認し、仕事ごとにLightningで支払います。信用ではなく、検証できることが前提です。">
+<meta name="theme-color" content="#040405">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="img/brand/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="img/brand/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Orbis · Tlonix">
+<meta property="og:description" content="Tlonixのための構想：マシン同士が計算を貸し合い、ハッシュや再ビルドで互いの結果を確認し、仕事ごとにLightningで支払います。信用ではなく、検証できることが前提です。">
+<meta property="og:url" content="https://tlonix.com/ja/orbis.html">
+<link rel="canonical" href="https://tlonix.com/ja/orbis.html">
+<!-- i18n: the same page in each language -->
+<link rel="alternate" hreflang="en" href="https://tlonix.com/orbis.html">
+<link rel="alternate" hreflang="de" href="https://tlonix.com/de/orbis.html">
+<link rel="alternate" hreflang="fr" href="https://tlonix.com/fr/orbis.html">
+<link rel="alternate" hreflang="es" href="https://tlonix.com/es/orbis.html">
+<link rel="alternate" hreflang="pt-BR" href="https://tlonix.com/pt-BR/orbis.html">
+<link rel="alternate" hreflang="ru" href="https://tlonix.com/ru/orbis.html">
+<link rel="alternate" hreflang="ja" href="https://tlonix.com/ja/orbis.html">
+<link rel="alternate" hreflang="zh" href="https://tlonix.com/zh/orbis.html">
+<link rel="alternate" hreflang="ko" href="https://tlonix.com/ko/orbis.html">
+<link rel="alternate" hreflang="x-default" href="https://tlonix.com/orbis.html">
+<meta property="og:image" content="https://tlonix.com/img/brand/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="計算で描いた夜空に重ねたTlonixのワードマーク">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="css/sky.css">
+<script src="brand.js"></script>
+<script src="js/tz-places.js"></script>
+<script src="js/astro.js"></script>
+<script src="js/theme.js"></script>
+<script>document.documentElement.classList.replace("no-js", "js")</script>
+<script src="js/vendor/langkit-format.js" defer></script>
+<script src="ja/messages.js" defer></script>
+<script src="js/common.js" defer></script>
+<script src="account/loader.js" defer></script>
+<script src="js/music.js" defer></script>
+<script src="js/sky-spec.js" defer></script>
+<script src="js/molecules-data.js" defer></script>
+<script src="js/molecules.js" defer></script>
+<script src="js/place.js" defer></script>
+<script src="js/sky-data.js" defer></script>
+<script src="js/sky.js" defer></script>
+<script src="js/figures.js" defer></script>
+</head>
+<body>
+<noscript><nav class="wrap noscript-nav" aria-label="ページ"><a href="ja/index.html">概要</a> · <a href="ja/sky.html">空</a> · <a href="ja/worlds.html">ワールド</a> · <a href="ja/music.html">音楽</a> · <a href="ja/spiral.html">スパイラル</a> · <a href="ja/start.html">はじめに</a> · <a href="ja/install.html">インストール</a> · <a href="ja/apps.html">アプリと乗り換え</a> · <a href="ja/guide.html">案内役のVirgil</a> · <a href="ja/manual.html">マニュアル</a> · <a href="ja/hardware.html">ハードウェア</a> · <a href="ja/mission.html">ミッションとロードマップ</a> · <a href="ja/technology.html">仕組み</a> · <a href="ja/sovereignty.html">自由の技術</a> · <a href="ja/thesis.html">これから向かう先</a> · <a href="ja/library.html">ライブラリ</a> · <a href="ja/frontier.html">フロンティア</a> · <a href="ja/whitepaper.html">ホワイトペーパー</a> · <a href="ja/contribute.html">貢献する</a> · <a href="ja/log.html">ログ</a></nav></noscript>
+
+<main id="main">
+
+<section class="band-top" aria-labelledby="page-title">
+  <div class="sky" data-sky="band" aria-hidden="true"></div>
+  <div class="art" aria-hidden="true"><canvas class="fig" data-fig="orbis"></canvas></div>
+  <div class="wrap">
+    <p class="eyebrow"><span>Orbis</span><span class="sep" aria-hidden="true"></span><span>VI</span><span class="st st-idea">構想</span></p>
+    <h1 id="page-title">共有し、貸し合い、支払い、<em>互いの仕事を確認するマシン。</em></h1>
+    <p class="lede">これは製品ではなく方向性で、まだ何も作っていません。<span data-os></span>が動くコンピュータは、書き記したものを共有し、計算を貸し合い、少額を支払い合い、互いの仕事を確認できるかもしれません。以下では、名前の由来、すでに他者が成し遂げたもの、私たち独自になるもの、そして誰も解いていないことを述べます。</p>
+  </div>
+</section>
+
+<section id="what" aria-labelledby="what-title" data-index="これは何か">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">01</span><span class="t">これは何か、誰の考えか</span><span class="rule"></span><span class="st st-idea">構想</span></div>
+    <h2 class="title reveal" id="what-title">製品ではなく、<span class="soft">方向性です。</span></h2>
+    <div class="split">
+      <div class="reveal">
+        <p class="body">名前はBorgesの短編<a href="ja/library.html#a01">Tlön, Uqbar, Orbis Tertius</a>に由来します。学者たちの秘密結社Orbis Tertiusは、架空の世界を百科事典に書き込みます。あまりに綿密なため、その世界の事物が私たちの世界に現れはじめます。<i>Orbis</i>はラテン語で円、輪、世界を意味します。<span data-os></span>の名前も同じ物語から取っています。</p>
+        <p class="body" data-gap="s">Orbisとは、<span data-os></span>が動くマシンが一緒にできることで、四つの部分からなります。互いの仕事の確認は、その一つにすぎません。</p>
+      </div>
+      <ol class="orb-four reveal">
+        <li><b>記述を共有する</b><span>ワールド、セットアップ、誰かの案内役が覚えた修正。どれもすでにテキストなので、同様のすべてのマシンに提供できます。</span><span class="st st-idea">構想</span></li>
+        <li><b>計算を貸す</b><span>ノートPCが自宅のマシンにビルドを頼みます。将来は、自分で定めた制限のもとで、他人のマシンにも。</span><span class="st st-plan">計画中 · 現在は手作業</span></li>
+        <li><b>少額を支払う</b><span>仕事一件につき一回の支払いを、Lightningで。どこにもアカウントは不要です。</span><span class="st st-idea">構想</span></li>
+        <li><b>互いの仕事を確認する</b><span>同じレシピをもう一度ビルドし、結果のフィンガープリントを比較します。比較は現在でもNixのコマンドでできます。それを見知らぬ者同士で行うのが構想です。</span><span class="st st-idea">構想</span></li>
+      </ol>
+    </div>
+    <div class="orb-whose reveal">
+      <div><h3>私たちのものではないもの</h3><p>部品はすべて存在します。</p>
+<details class="how"><summary>仕組みは？</summary><div class="how-body"><p>再現可能ビルド（<a href="ja/library.html#e08">Lamb and Zacchiroli</a>、<a href="ja/library.html#e09">Malka et al.</a>）。中身のフィンガープリントを名前にして保存するプログラム（<a href="ja/library.html#e01">Dolstra's Nix</a>、<a href="ja/library.html#e15">IPFS</a>）。ペイメントチャネル（<a href="ja/library.html#d09">the Lightning Network</a>）。<a href="ja/library.html#f12">Sutherland in 1968</a>以来の計算機時間の市場と、ボランティアコンピューティング（<a href="ja/library.html#f10">BOINC</a>）。ビルダー間のビルド結果の比較（<a href="ja/library.html#f08">Trustix</a>）と、計算をやり直さずに確認する方法（<a href="ja/library.html#f02">Walfish and Blumberg</a>）。</p></div></details></div>
+      <div><h3>私たちのもの</h3><p>それらを、全状態がテキストであるOSの下に置くことです。そのテキストはエージェントが読み、一つのトランザクションで変更し、元に戻せます。すると修正も、ワールドも、ビルドの仕事も同じ種類のものになります。共有し、ビルドし、確認し、支払える記述です。<span class="st st-idea">構想</span></p></div>
+      <div><h3>未解決</h3><p>再現可能なビルドは、マシンがその仕事をした証明にはなりません。</p>
+<details class="how"><summary>仕組みは？</summary><div class="how-body"><p>二つのフィンガープリントが一致すれば答えが正しいことは分かりますが、誰が計算したかは分かりません。ビルダーは他人の答えを写したり、キャッシュから取ってきたりして、していない仕事の支払いを受けられます。一人の所有者が多数のビルダーを装うこともできます（<a href="ja/library.html#j06">シビル攻撃</a>）。これは未解決です。</p></div></details></div>
+    </div>
+  </div>
+</section>
+
+<section id="argument" aria-labelledby="argument-title" data-index="論拠">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">02</span><span class="t">論拠</span><span class="rule"></span></div>
+    <figure class="epigraph reveal">
+      <blockquote>「……信用ではなく暗号学的証明に基づく電子決済システム……」</blockquote>
+      <figcaption>Satoshi Nakamoto, <a href="https://bitcoin.org/bitcoin.pdf">Bitcoin: A Peer-to-Peer Electronic Cash System</a>, 2008</figcaption>
+    </figure>
+    <h2 class="title reveal" id="argument-title">ビルドは、<span class="soft">答えを確かめられる</span>問いです。</h2>
+    <div class="steps-3">
+      <article class="reveal"><span class="k">完全に記述されている</span><p>Nixのビルドはderivationです。正確なソース、ツール、フラグ、依存関係がそれぞれハッシュで固定されています。ビルドが使えるもので、書かれていないものはありません。</p></article>
+      <article class="reveal"><span class="k">封じ込められている</span><p>ネットワークがなく、宣言した入力以外のマシンの中身が見えないサンドボックスで実行されます。ビルダー自身のファイルは入り込めず、その癖もほとんど入り込めません。</p></article>
+      <article class="reveal"><span class="k">比較できる</span><p>出力は、それらの入力のハッシュを名前にしたパスに置かれます。</p>
+<details class="how"><summary>仕組みは？</summary><div class="how-body"><p>同じderivationを与えられた2台目のマシンは同じ中身を生むはずで、nixpkgsの大部分ではそうなります。二つの結果が異なれば、ビルドが決定的でないか、どちらかのビルダーが誤っています。見分けるには3回目の再ビルドが必要で、それまではどちらの結果も使いません。</p></div></details></article>
+    </div>
+    <p class="intro reveal" data-gap="4">そのため、信じなければならないものは減ります。どの結果も、自分で、または2台目のマシンでもう一度ビルドしてハッシュを比較すれば確認できます。すべてを確認するにはすべてをビルドするのと同じ費用がかかり、抜き取りで確認すれば残りは信用に頼ります。何を確認しても信用が必要なものもあります。derivationのソース、nixpkgs、そして確認者の独立性です。</p>
+    <code class="check reveal">nix build --rebuild nixpkgs#hello   # builds it again and compares with the result you already have</code>
+  </div>
+</section>
+
+<section id="protocol" aria-labelledby="protocol-title" data-index="一つの仕事">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">03</span><span class="t">一つの仕事、始めから終わりまで</span><span class="rule"></span><span class="st st-idea">構想</span></div>
+    <h2 class="title reveal" id="protocol-title">頼み、ビルドし、確認し、支払い、記憶する。</h2>
+    <ol class="flow reveal">
+      <li><b>頼む</b><span>あなたのマシンがderivationと支払う額を公開します。秘密は外に出ません。ビルドの入力は公開ソースで、そうでなければ仕事を出しません。</span></li>
+      <li><b>ビルドする</b><span>余裕のあるマシンが引き受け、自分のためと同じようにサンドボックス内でビルドします。</span></li>
+      <li><b>確認する</b><span>結果のハッシュを、2番目のビルダーのものか、自宅で再ビルドした抜き取り分と比較します。一致しなければ使いません。結果が異なるときに誰が支払いを受けるか、嘘をつく依頼者からビルダーをどう守るかは未解決です。</span></li>
+      <li><b>支払う</b><span>その仕事一件の支払いをLightningで。危険にさらされる手数料はわずかです。誤った結果による被害はそうではありません。その結果を実行するからです。したがって結果は、すべての複製が、自分の再ビルドか、独立していると考える別の根拠があるビルダー同士の一致で確認された場合にだけ使います。</span></li>
+      <li><b>記憶する</b><span>双方が署名付きの記録を保持します。評判は誰に頼むかを決めるもので、確認するかどうかを決めるものではありません。千件の仕事を誠実にこなしたビルダーでも、バックドアを一つ返すことはできます。シビルの身元（一人の所有者が多くの名前で互いに良い記録を書くこと）は未解決です。</span></li>
+    </ol>
+    <p class="cite reveal">プロトコル、その失敗の仕方、脅威モデルは<a href="ja/whitepaper.html#orbis">ホワイトペーパー</a>に概略を示しています。先行する取り組み：<a href="https://github.com/nix-community/trustix">Trustix</a>は独立したビルダー間でNixのビルド結果を比較します。<a href="https://reproducible-builds.org/">Reproducible Builds</a>は、そうした比較を可能にするためのより広い取り組みです。</p>
+  </div>
+</section>
+
+<section id="market" aria-labelledby="market-title" data-index="市場">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">04</span><span class="t">検証可能な計算の市場</span><span class="rule"></span><span class="st st-idea">構想</span></div>
+    <h2 class="title reveal" id="market-title">どのマシンも買い手で、<span class="soft">どのマシンも売り手。</span></h2>
+    <div class="split">
+      <div class="reveal">
+        <p class="body">まず自分のマシンです。ノートPCが家庭用ノードに無料で頼みます。自分のマシンがどれも空いていなければ、仕事一件の間だけ他人のマシンを借ります。自分のマシンが空いているときは、時間帯、電力、温度、仕事の種類など、自分で定めた制限の範囲で貸し出せます。</p>
+        <p class="body" data-gap="s">仕事の単位はderivationで、支払いの単位はLightningの支払いなので、私たちのアカウントはありません。</p>
+        <details class="how"><summary>仕組みは？</summary><div class="how-body"><p>チャネルを開いたLightningウォレットと、ビルダーを見つける方法が必要です。後者はまだ設計していません。価格は買い手と売り手が合意したものになります。システムは、仕事を確認できるようにし、支払いを即時にするだけです。</p></div></details>
+      </div>
+      <ul class="statlist reveal">
+        <li><span>自分のマシン同士がビルドし合う</span><span class="st st-plan">計画中 · 現在は手作業</span></li>
+        <li><span>重い仕事は、空いている自分のマシンに回る</span><span class="st st-plan">計画中</span></li>
+        <li><span>仕事ごとに他人のマシンを借りる</span><span class="st st-idea">構想</span></li>
+        <li><span>自分の制限の範囲でマシンを貸す</span><span class="st st-idea">構想</span></li>
+        <li><span>結果をハッシュか再ビルドで確認する</span><span class="st st-idea">構想</span></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section id="learning" aria-labelledby="learning-title" data-index="学び">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">05</span><span class="t">案内役が学ぶこと</span><span class="rule"></span><span class="st st-idea">構想 · オプトイン</span></div>
+    <h2 class="title reveal" id="learning-title">一度見つけた改善は、<span class="soft">二度と見つけ直す必要がありません。</span></h2>
+    <p class="intro reveal">ノートPCのWi-Fiを直したり、バッテリーのより良い設定を見つけたりした案内役は、同じ機種のすべてのマシンが使えることを学んでいます。普通のコンピュータでは、その知識は一人の頭の中にとどまります。ここでは書き記せます。修正はflakeの差分なので、すでに書かれているからです。</p>
+    <div class="steps-3">
+      <article class="reveal"><span class="k">パッケージのように公開</span><p>あなたの同意を得て、案内役は修正を小さなモジュールとして提供します。何を変えるのか、どのハードウェア向けか、そしてその理由です。個人的なものはマシンから出ず、差分とその根拠だけが出ます。</p></article>
+      <article class="reveal"><span class="k">広がる前にレビュー</span><p>ほかの案内役がテストビルドし、人と案内役がレビューし、記録は公開されます。何かを壊す修正は、不良パッケージと同じように取り下げます。</p></article>
+      <article class="reveal"><span class="k">届いた先でも元に戻せる</span><p>あなたのマシンには、ほかのすべてと同じ流れで届きます。差分、ビルド、あなたの同意、そして戻れる世代です。</p></article>
+    </div>
+    <p class="intro reveal" data-gap="4">各マシンは、元に戻せる一歩ずつで自らを改善し、実証された一歩は、同様のすべてのマシンに提供されます。ネットワークは、図書館が育つように良くなります。学んだことを保つことによって。</p>
+    <p class="cite reveal">多くの人に分散し、断片としてしか存在しない知識については、F. A. Hayek、<a href="https://www.econlib.org/library/Essays/hykKnw.html">The Use of Knowledge in Society</a>、1945年。</p>
+  </div>
+</section>
+
+<section id="limits" aria-labelledby="limits-title" data-index="限界">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">06</span><span class="t">まだできないこと</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="limits-title">正直な限界。</h2>
+    <ul class="limits reveal">
+      <li><b>すべてのビルドが再現可能なわけではありません。</b>nixpkgsの大きく、しかも増えつつある割合が同一のビット列に再ビルドされます（<a href="https://arxiv.org/abs/2501.15919">Malka, Zacchiroli, Zimmermann, MSR 2025</a>）が、すべてではありません。一部のパッケージは今もタイムスタンプを埋め込むか、マシンに依存します。そうしたものは比較しても何も分からないので、仕事に出しません。</li>
+      <li><b>推論はビルドではありません。</b>GPUで言語モデルを実行しても、ビット単位で同じ結果になることはまれなので、ハッシュ確認は使えません。モデル用にGPUを貸すには別の種類の確認が必要で、後の課題です。</li>
+      <li><b>入力は公開されていなければなりません。</b>他人のマシンで非公開のコードをビルドすれば、そのコードを見せることになります。非公開の仕事は自分のマシンにとどめます。</li>
+      <li><b>共謀。</b>不正な二つのビルダーが、誤った答えで口裏を合わせることはあり得ます。自分のマシンでの確認、無作為の抜き取り、無作為に選ぶビルダーは、それを高くつくものにしますが、不可能にはしません。</li>
+    </ul>
+    <div class="cta reveal" data-gap="5"><a class="btn primary" href="ja/whitepaper.html#orbis">プロトコルの概略</a> <a class="btn" href="ja/manual.html#compute">今すぐ自分のマシンを借りる</a></div>
+  </div>
+</section>
+
+</main>
+</body>
+</html>

@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="zh" dir="ltr" data-locale="zh" class="no-js">
+<head>
+<base href="../">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Orbis · Tlonix</title>
+<meta name="description" content="Tlonix 的一个构想：机器互相借用算力，用哈希或重新构建来核对彼此的结果，并用 Lightning 按任务付费。靠核实，而非信任。">
+<meta name="theme-color" content="#040405">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="img/brand/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="img/brand/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Orbis · Tlonix">
+<meta property="og:description" content="Tlonix 的一个构想：机器互相借用算力，用哈希或重新构建来核对彼此的结果，并用 Lightning 按任务付费。靠核实，而非信任。">
+<meta property="og:url" content="https://tlonix.com/zh/orbis.html">
+<link rel="canonical" href="https://tlonix.com/zh/orbis.html">
+<!-- i18n: the same page in each language -->
+<link rel="alternate" hreflang="en" href="https://tlonix.com/orbis.html">
+<link rel="alternate" hreflang="de" href="https://tlonix.com/de/orbis.html">
+<link rel="alternate" hreflang="fr" href="https://tlonix.com/fr/orbis.html">
+<link rel="alternate" hreflang="es" href="https://tlonix.com/es/orbis.html">
+<link rel="alternate" hreflang="pt-BR" href="https://tlonix.com/pt-BR/orbis.html">
+<link rel="alternate" hreflang="ru" href="https://tlonix.com/ru/orbis.html">
+<link rel="alternate" hreflang="ja" href="https://tlonix.com/ja/orbis.html">
+<link rel="alternate" hreflang="zh" href="https://tlonix.com/zh/orbis.html">
+<link rel="alternate" hreflang="ko" href="https://tlonix.com/ko/orbis.html">
+<link rel="alternate" hreflang="x-default" href="https://tlonix.com/orbis.html">
+<meta property="og:image" content="https://tlonix.com/img/brand/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="计算生成的夜空之上的 Tlonix 字标">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="css/sky.css">
+<script src="brand.js"></script>
+<script src="js/tz-places.js"></script>
+<script src="js/astro.js"></script>
+<script src="js/theme.js"></script>
+<script>document.documentElement.classList.replace("no-js", "js")</script>
+<script src="js/vendor/langkit-format.js" defer></script>
+<script src="zh/messages.js" defer></script>
+<script src="js/common.js" defer></script>
+<script src="account/loader.js" defer></script>
+<script src="js/music.js" defer></script>
+<script src="js/sky-spec.js" defer></script>
+<script src="js/molecules-data.js" defer></script>
+<script src="js/molecules.js" defer></script>
+<script src="js/place.js" defer></script>
+<script src="js/sky-data.js" defer></script>
+<script src="js/sky.js" defer></script>
+<script src="js/figures.js" defer></script>
+</head>
+<body>
+<noscript><nav class="wrap noscript-nav" aria-label="页面"><a href="zh/index.html">概览</a> · <a href="zh/sky.html">天空</a> · <a href="zh/worlds.html">世界</a> · <a href="zh/music.html">音乐</a> · <a href="zh/spiral.html">螺旋</a> · <a href="zh/start.html">快速上手</a> · <a href="zh/install.html">安装</a> · <a href="zh/apps.html">应用与迁移</a> · <a href="zh/guide.html">向导 Virgil</a> · <a href="zh/manual.html">手册</a> · <a href="zh/hardware.html">硬件</a> · <a href="zh/mission.html">使命与路线图</a> · <a href="zh/technology.html">工作原理</a> · <a href="zh/sovereignty.html">自由的技术</a> · <a href="zh/thesis.html">未来方向</a> · <a href="zh/library.html">文库</a> · <a href="zh/frontier.html">前沿</a> · <a href="zh/whitepaper.html">白皮书</a> · <a href="zh/contribute.html">参与贡献</a> · <a href="zh/log.html">日志</a></nav></noscript>
+
+<main id="main">
+
+<section class="band-top" aria-labelledby="page-title">
+  <div class="sky" data-sky="band" aria-hidden="true"></div>
+  <div class="art" aria-hidden="true"><canvas class="fig" data-fig="orbis"></canvas></div>
+  <div class="wrap">
+    <p class="eyebrow"><span>Orbis</span><span class="sep" aria-hidden="true"></span><span>VI</span><span class="st st-idea">构想</span></p>
+    <h1 id="page-title">会分享、出借、付费<em>并互查工作的机器。</em></h1>
+    <p class="lede">这是一个方向，不是产品，而且一点都还没有构建。运行 <span data-os></span> 的电脑可以分享它们写下的东西，互相借用算力，以小额互相支付，并核对彼此的工作。下文：名字的由来，哪些早已是别人的成果，哪些会是我们的，以及哪些还没有人解决。</p>
+  </div>
+</section>
+
+<section id="what" aria-labelledby="what-title" data-index="它是什么">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">01</span><span class="t">它是什么，是谁的想法</span><span class="rule"></span><span class="st st-idea">构想</span></div>
+    <h2 class="title reveal" id="what-title">一个方向，<span class="soft">而非产品。</span></h2>
+    <div class="split">
+      <div class="reveal">
+        <p class="body">名字来自博尔赫斯的小说<a href="zh/library.html#a01">《Tlön, Uqbar, Orbis Tertius》</a>：一个秘密的学者社团 Orbis Tertius 把一个虚构世界写进一部百科全书，写得如此周密，以至于其中的物件开始出现在我们的世界。<i>Orbis</i> 在拉丁语中意为圆、环和世界。<span data-os></span> 的名字也取自同一篇小说。</p>
+        <p class="body" data-gap="s">Orbis 是运行 <span data-os></span> 的机器可以一起做的事，分四个部分。互查工作只是其中之一。</p>
+      </div>
+      <ol class="orb-four reveal">
+        <li><b>分享描述</b><span>一个世界、一套配置、某人的向导学会的一个修复：每一项本来就是一段文本，因此可以提供给每一台同类机器。</span><span class="st st-idea">构想</span></li>
+        <li><b>出借算力</b><span>你的笔记本电脑请家里的机器构建。以后，在你设定的限度内，请陌生人的机器。</span><span class="st st-plan">计划中 · 目前需手动</span></li>
+        <li><b>小额支付</b><span>每个任务一笔付款，通过 Lightning，任何地方都无需账号。</span><span class="st st-idea">构想</span></li>
+        <li><b>互查工作</b><span>用同一配方再构建一次，比较结果的指纹。比较现在就是一条 Nix 命令；在陌生人之间这样做才是构想所在。</span><span class="st st-idea">构想</span></li>
+      </ol>
+    </div>
+    <div class="orb-whose reveal">
+      <div><h3>并非我们的</h3><p>每个部件都已存在。</p>
+<details class="how"><summary>怎么做到的？</summary><div class="how-body"><p>可复现构建（<a href="zh/library.html#e08">Lamb and Zacchiroli</a>；<a href="zh/library.html#e09">Malka et al.</a>）。以内容指纹存储程序（<a href="zh/library.html#e01">Dolstra 的 Nix</a>、<a href="zh/library.html#e15">IPFS</a>）。支付通道（<a href="zh/library.html#d09">Lightning 网络</a>）。计算机时间市场（自 <a href="zh/library.html#f12">1968 年的 Sutherland</a> 起）和志愿计算（<a href="zh/library.html#f10">BOINC</a>）。跨构建者比较构建结果（<a href="zh/library.html#f08">Trustix</a>），以及不重做计算就能核验它（<a href="zh/library.html#f02">Walfish and Blumberg</a>）。</p></div></details></div>
+      <div><h3>我们的</h3><p>把它们放到一个操作系统之下，这个系统的全部状态是一段文本，智能体可以读取、在一次事务中改动并撤销。于是一个修复、一个世界或一项构建任务就是同一类东西：可以分享、构建、核验和付费的描述。<span class="st st-idea">构想</span></p></div>
+      <div><h3>尚未解决</h3><p>可复现构建并不能证明机器确实做了这项工作。</p>
+<details class="how"><summary>怎么做到的？</summary><div class="how-body"><p>两个指纹一致只能说明答案正确，不能说明是谁算的：构建者可以抄别人的答案，或从缓存里取，然后为自己从没做过的工作收款。一个所有者还可以冒充许多构建者（<a href="zh/library.html#j06">女巫攻击</a>）。这个问题尚未解决。</p></div></details></div>
+    </div>
+  </div>
+</section>
+
+<section id="argument" aria-labelledby="argument-title" data-index="论证">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">02</span><span class="t">论证</span><span class="rule"></span></div>
+    <figure class="epigraph reveal">
+      <blockquote>“……一种基于密码学证明而非信任的电子支付系统……”</blockquote>
+      <figcaption>Satoshi Nakamoto, <a href="https://bitcoin.org/bitcoin.pdf">Bitcoin: A Peer-to-Peer Electronic Cash System</a>, 2008</figcaption>
+    </figure>
+    <h2 class="title reveal" id="argument-title">一次构建是一个<span class="soft">答案可以核验的问题。</span></h2>
+    <div class="steps-3">
+      <article class="reveal"><span class="k">完整描述</span><p>一次 Nix 构建是一个 derivation：确切的源码、工具、参数和依赖，每一项都用哈希锁定。构建可以使用的东西没有一样是不言明的。</p></article>
+      <article class="reveal"><span class="k">密封</span><p>它在沙箱中运行，没有网络，除声明的输入外看不到机器上的任何东西。构建者自己的文件渗不进来，它的怪癖大多也渗不进来。</p></article>
+      <article class="reveal"><span class="k">可比较</span><p>它的输出落在一个以这些输入的哈希命名的路径上。</p>
+<details class="how"><summary>怎么做到的？</summary><div class="how-body"><p>第二台机器拿到同一个 derivation，应当产出相同的内容，对 nixpkgs 的大部分确实如此。如果两个结果不同，要么构建不是确定性的，要么某个构建者错了；需要第三次重建来判断，在此之前两个结果都不使用。</p></div></details></article>
+    </div>
+    <p class="intro reveal" data-gap="4">因此需要信任的东西更少：任何结果都可以通过再构建一次（你自己或第二台机器）并比较哈希来核验。全部核验的成本等于全部构建；抽样核验则其余部分仍靠信任。无论核验什么，仍需信任的还有：derivation 的源码、nixpkgs，以及核验者的独立性。</p>
+    <code class="check reveal">nix build --rebuild nixpkgs#hello   # builds it again and compares with the result you already have</code>
+  </div>
+</section>
+
+<section id="protocol" aria-labelledby="protocol-title" data-index="一项任务">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">03</span><span class="t">一项任务的全过程</span><span class="rule"></span><span class="st st-idea">构想</span></div>
+    <h2 class="title reveal" id="protocol-title">提出、构建、核验、付款、记录。</h2>
+    <ol class="flow reveal">
+      <li><b>提出</b><span>你的机器发布一个 derivation 以及它愿意付的金额。没有任何秘密外泄：构建的输入是公开源码，否则就不发布任务。</span></li>
+      <li><b>构建</b><span>一台有余力的机器接下任务，像为自己构建一样在沙箱中构建。</span></li>
+      <li><b>核验</b><span>结果的哈希与第二个构建者的结果比较，或与家中重建的样本比较。不一致就不使用。结果不同时谁拿到钱、如何保护构建者免受撒谎的请求方之害，尚无定论。</span></li>
+      <li><b>付款</b><span>用 Lightning 为这一项任务付款。承担风险的费用很小。错误结果造成的损害却不小：你会运行它。所以只有当结果的每一份副本都经过核验时才使用——靠你自己重建，或靠你有独立理由相信彼此独立的构建者达成一致。</span></li>
+      <li><b>记录</b><span>双方保存一份签名记录。声誉决定请谁，绝不决定是否核验：一个在一千项任务中都表现良好的构建者，仍然可能返回一个后门。女巫身份（一个所有者用许多名字互相写好评）的问题尚未解决。</span></li>
+    </ol>
+    <p class="cite reveal">协议、其失效方式及威胁模型在<a href="zh/whitepaper.html#orbis">白皮书</a>中有概述。先前工作：<a href="https://github.com/nix-community/trustix">Trustix</a> 在独立构建者之间比较 Nix 构建结果；<a href="https://reproducible-builds.org/">Reproducible Builds</a> 是让此类比较成为可能的更广泛努力。</p>
+  </div>
+</section>
+
+<section id="market" aria-labelledby="market-title" data-index="市场">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">04</span><span class="t">可验证计算的市场</span><span class="rule"></span><span class="st st-idea">构想</span></div>
+    <h2 class="title reveal" id="market-title">每台机器都是买家，<span class="soft">每台机器也是卖家。</span></h2>
+    <div class="split">
+      <div class="reveal">
+        <p class="body">你自己的机器优先：笔记本电脑向家用节点求助，免费。当你的机器都不空闲时，它按一项任务的时长租用陌生人的机器。当你的机器闲置时，也可以反过来出租，限度由你设定：时段、功耗、温度、接哪类工作。</p>
+        <p class="body" data-gap="s">因为工作单位是 derivation，支付单位是一笔 Lightning 付款，所以在我们这里无需任何账号。</p>
+        <details class="how"><summary>怎么做到的？</summary><div class="how-body"><p>你需要一个有已开通通道的 Lightning 钱包，以及一种寻找构建者的办法，而后者尚未设计。价格由买卖双方商定；系统只负责让工作可核验、付款即时到账。</p></div></details>
+      </div>
+      <ul class="statlist reveal">
+        <li><span>你的机器互相构建</span><span class="st st-plan">计划中 · 目前需手动</span></li>
+        <li><span>繁重任务交给你当时空闲的机器</span><span class="st st-plan">计划中</span></li>
+        <li><span>按任务租用陌生人的机器</span><span class="st st-idea">构想</span></li>
+        <li><span>在你的限度内出借自己的机器</span><span class="st st-idea">构想</span></li>
+        <li><span>用哈希或重建核验结果</span><span class="st st-idea">构想</span></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section id="learning" aria-labelledby="learning-title" data-index="学习">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">05</span><span class="t">向导们学到的东西</span><span class="rule"></span><span class="st st-idea">构想 · 自愿加入</span></div>
+    <h2 class="title reveal" id="learning-title">找到过一次的改进，<span class="soft">不必再找一次。</span></h2>
+    <p class="intro reveal">一个修好了笔记本电脑 Wi-Fi，或为电池找到更好设置的向导，学到了同型号的每台机器都用得上的东西。在普通电脑上，这些知识只留在一个人脑子里。在这里它可以写下来，因为它本来就是写下来的：那个修复就是对 flake 的一份差异。</p>
+    <div class="steps-3">
+      <article class="reveal"><span class="k">像软件包一样发布</span><p>经你同意，向导把它的修复做成一个小模块提供出来：改了什么、针对哪种硬件、为什么。任何个人信息都不离开机器；只有差异及其理由。</p></article>
+      <article class="reveal"><span class="k">传播前先经审查</span><p>其他向导做测试构建，人和向导一起审查，它的记录公开。弄坏东西的修复会像坏软件包一样撤下。</p></article>
+      <article class="reveal"><span class="k">落地处可撤销</span><p>到你的机器上时，它和其他改动走同一个循环：一份差异、一次构建、你的同意，以及一个可以退回的世代。</p></article>
+    </div>
+    <p class="intro reveal" data-gap="4">每台机器以一次一步、可撤销的方式改进自身，每一步一经验证，就提供给每一台同类机器。网络像图书馆增长那样变好：保存已经学到的东西。</p>
+    <p class="cite reveal">关于只以碎片形式存在、分散在许多人中间的知识：F. A. Hayek，<a href="https://www.econlib.org/library/Essays/hykKnw.html">The Use of Knowledge in Society</a>，1945。</p>
+  </div>
+</section>
+
+<section id="limits" aria-labelledby="limits-title" data-index="局限">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">06</span><span class="t">它目前还做不到什么</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="limits-title">如实说明边界。</h2>
+    <ul class="limits reveal">
+      <li><b>并非所有构建都可复现。</b>nixpkgs 中很大且不断增长的一部分能重建出完全一致的比特（<a href="https://arxiv.org/abs/2501.15919">Malka, Zacchiroli, Zimmermann, MSR 2025</a>），但并非全部：有些软件包仍嵌入时间戳或依赖具体机器。对这些软件包，比较说明不了任何问题，因此不提供。</li>
+      <li><b>推理不是构建。</b>在 GPU 上运行语言模型很少能做到逐比特可重复，所以哈希核验不适用。出借 GPU 跑模型需要另一种核验方式，是以后的问题。</li>
+      <li><b>输入必须公开。</b>在陌生人的机器上构建你的私有代码，就等于把代码给他们看。私有工作留在你自己的机器上。</li>
+      <li><b>串通。</b>两个不诚实的构建者可能在错误答案上达成一致。用你自己的机器核对、随机抽样和随机挑选构建者会让这件事代价高昂，但并非不可能。</li>
+    </ul>
+    <div class="cta reveal" data-gap="5"><a class="btn primary" href="zh/whitepaper.html#orbis">协议草案</a> <a class="btn" href="zh/manual.html#compute">现在就借用你自己的机器</a></div>
+  </div>
+</section>
+
+</main>
+</body>
+</html>

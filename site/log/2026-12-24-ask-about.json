@@ -37,6 +37,34 @@
         "<p>Em Arquivos, um texto, um PDF, uma imagem ou uma pasta agora tem “Perguntar ao Virgil sobre isto” no menu. A janela dele abre com o arquivo ao lado do campo vazio, e nada é enviado até você escrever sua pergunta. De uma pasta ele recebe os nomes do que há nela, não os arquivos.</p>",
         "<p>O terminal tem o mesmo: <code>tlonix ask --about carta.pdf o que eles querem de mim</code>. O que parece senha ou chave é retirado antes de um texto, até onde um programa consegue reconhecer.</p>"
       ]
+    },
+    "ru": {
+      "title": "Щёлкните по файлу правой кнопкой и спросите о нём Virgil",
+      "body": [
+        "<p>В «Файлах» у текста, PDF, картинки и папки теперь есть в меню пункт «Спросить Virgil об этом». Открывается его окно с файлом рядом с пустым полем, и ничего не отправляется, пока вы не напишете вопрос. От папки он получает имена того, что в ней лежит, а не сами файлы.</p>",
+        "<p>В терминале то же самое: <code>tlonix ask --about letter.pdf what do they want from me</code>. То, что похоже на пароль или ключ, сначала вырезается из текста, насколько программа способна это распознать.</p>"
+      ]
+    },
+    "ja": {
+      "title": "ファイルを右クリックして、Virgilに聞く",
+      "body": [
+        "<p>「ファイル」では、テキスト、PDF、画像、フォルダーのメニューに「これについてVirgilに聞く」が加わりました。空の入力欄の横にファイルを置いた状態でウィンドウが開き、質問を書くまで何も送信されません。フォルダーの場合に渡るのは中身の名前で、ファイルそのものではありません。</p>",
+        "<p>端末でも同じことができます：<code>tlonix ask --about letter.pdf what do they want from me</code>。パスワードや鍵に見えるものは、プログラムで判別できる範囲で、あらかじめ文章から取り除きます。</p>"
+      ]
+    },
+    "zh": {
+      "title": "右键点文件，问 Virgil",
+      "body": [
+        "<p>在“文件”中，文本、PDF、图片或文件夹的菜单里现在有“就此询问 Virgil”。他的窗口打开，文件放在空输入框旁，在你写下问题之前什么都不发送。对于文件夹，他拿到的是其中内容的名称，而不是文件。</p>",
+        "<p>终端也有同样功能：<code>tlonix ask --about letter.pdf what do they want from me</code>。看起来像密码或密钥的内容会先从文本中去除，程序能判断到什么程度就做到什么程度。</p>"
+      ]
+    },
+    "ko": {
+      "title": "파일을 마우스 오른쪽 버튼으로 눌러 Virgil에게 물어보기",
+      "body": [
+        "<p>파일 프로그램에서 텍스트, PDF, 사진, 폴더의 메뉴에 이제 “Virgil에게 물어보기”가 있습니다. 빈 입력란 옆에 파일이 붙은 Virgil 창이 열리며, 질문을 쓰기 전에는 아무것도 전송되지 않습니다. 폴더의 경우 파일이 아니라 안에 있는 것의 이름만 전달됩니다.</p>",
+        "<p>터미널에서도 같습니다: <code>tlonix ask --about letter.pdf what do they want from me</code>. 비밀번호나 키처럼 보이는 것은 프로그램이 알아볼 수 있는 한 먼저 텍스트에서 제거합니다.</p>"
+      ]
     }
   }
 }

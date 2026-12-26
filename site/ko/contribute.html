@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="ko" dir="ltr" data-locale="ko" class="no-js">
+<head>
+<base href="../">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>기여하기 · Tlonix</title>
+<meta name="description" content="Tlonix를 함께 쓰는 방법: 웹사이트와 하늘 엔진, Nix 모듈, 월드 아트, 음악, 번역, 자신의 노트북에서 하는 테스트, 문서와 아이디어. 변경이 반영되는 과정, 서로를 대하는 방식, 라이선스도 설명합니다.">
+<meta name="theme-color" content="#040405">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="img/brand/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="img/brand/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="기여하기 · Tlonix">
+<meta property="og:description" content="Tlonix를 함께 쓰는 방법: 코드, Nix 모듈, 월드 아트, 음악, 번역, 자신의 노트북에서 하는 테스트, 문서와 아이디어.">
+<meta property="og:url" content="https://tlonix.com/ko/contribute.html">
+<link rel="canonical" href="https://tlonix.com/ko/contribute.html">
+<!-- i18n: the same page in each language -->
+<link rel="alternate" hreflang="en" href="https://tlonix.com/contribute.html">
+<link rel="alternate" hreflang="de" href="https://tlonix.com/de/contribute.html">
+<link rel="alternate" hreflang="fr" href="https://tlonix.com/fr/contribute.html">
+<link rel="alternate" hreflang="es" href="https://tlonix.com/es/contribute.html">
+<link rel="alternate" hreflang="pt-BR" href="https://tlonix.com/pt-BR/contribute.html">
+<link rel="alternate" hreflang="ru" href="https://tlonix.com/ru/contribute.html">
+<link rel="alternate" hreflang="ja" href="https://tlonix.com/ja/contribute.html">
+<link rel="alternate" hreflang="zh" href="https://tlonix.com/zh/contribute.html">
+<link rel="alternate" hreflang="ko" href="https://tlonix.com/ko/contribute.html">
+<link rel="alternate" hreflang="x-default" href="https://tlonix.com/contribute.html">
+<meta property="og:image" content="https://tlonix.com/img/brand/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="계산으로 그린 밤하늘 위의 Tlonix 워드마크">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="css/sky.css">
+<script src="brand.js"></script>
+<script src="js/tz-places.js"></script>
+<script src="js/astro.js"></script>
+<script src="js/theme.js"></script>
+<script>document.documentElement.classList.replace("no-js", "js")</script>
+<script src="js/vendor/langkit-format.js" defer></script>
+<script src="ko/messages.js" defer></script>
+<script src="js/common.js" defer></script>
+<script src="account/loader.js" defer></script>
+<script src="js/music.js" defer></script>
+<script src="js/sky-spec.js" defer></script>
+<script src="js/molecules-data.js" defer></script>
+<script src="js/molecules.js" defer></script>
+<script src="js/place.js" defer></script>
+<script src="js/sky-data.js" defer></script>
+<script src="js/sky.js" defer></script>
+<script src="js/bio.js" defer></script>
+</head>
+<body>
+<noscript><nav class="wrap noscript-nav" aria-label="페이지"><a href="ko/index.html">개요</a> · <a href="ko/sky.html">하늘</a> · <a href="ko/worlds.html">월드</a> · <a href="ko/music.html">음악</a> · <a href="ko/spiral.html">나선</a> · <a href="ko/start.html">시작하기</a> · <a href="ko/install.html">설치</a> · <a href="ko/apps.html">앱과 전환</a> · <a href="ko/guide.html">안내자 Virgil</a> · <a href="ko/manual.html">매뉴얼</a> · <a href="ko/hardware.html">하드웨어</a> · <a href="ko/mission.html">미션과 로드맵</a> · <a href="ko/technology.html">작동 원리</a> · <a href="ko/sovereignty.html">자유의 기술</a> · <a href="ko/thesis.html">앞으로의 방향</a> · <a href="ko/orbis.html">Orbis</a> · <a href="ko/library.html">라이브러리</a> · <a href="ko/frontier.html">프런티어</a> · <a href="ko/whitepaper.html">백서</a> · <a href="ko/log.html">로그</a></nav></noscript>
+
+<main id="main">
+
+<section class="band-top" aria-labelledby="page-title">
+  <div class="sky" data-sky="band" aria-hidden="true"></div>
+  <div class="art" aria-hidden="true"><canvas class="bio" data-piece="forks" data-seed="9"></canvas></div>
+  <div class="wrap">
+    <p class="eyebrow"><span>기여하기</span><span class="sep" aria-hidden="true"></span><span>참여</span></p>
+    <h1 id="page-title">한 줄을 보태 주세요. <em>세계는 아직 쓰이는 중입니다.</em></h1>
+    <p class="lede"><span data-os></span>는 초기 단계입니다. 아이디어가 코드보다 앞서 있습니다. 지금 합류하기 좋은 때입니다. 지금 쓰는 것이 나머지가 무엇에서 자라날지를 정하기 때문입니다. 무엇이 열려 있는지, 무엇이 가장 도움이 되는지, 변경이 어떻게 반영되는지, 그 과정에서 서로를 어떻게 대하는지 소개합니다.</p>
+  </div>
+</section>
+
+<section id="open" aria-labelledby="open-title" data-index="공개">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">01</span><span class="t">열려 있는 것</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="open-title">지금은 저장소 하나입니다. <span class="soft">노트북이 배포판이 되어 갈수록 늘어납니다.</span></h2>
+    <div class="split">
+      <div class="reveal">
+        <p class="body">공개 저장소 <a href="https://github.com/bitbaum/tlonix">bitbaum/tlonix</a>에는 이 웹사이트가 담겨 있습니다. 빌드 단계 없는 순수 HTML, CSS, JavaScript와 모든 페이지 위의 별을 그리는 하늘 엔진, 그리고 날씨, 가입, 안내자를 뒷받침하는 서버(Postgres 데이터베이스를 쓰는 Next.js 앱)입니다. <span class="st st-today">현재 작동</span></p>
+        <p class="body" data-gap="s">The distribution is in the same repository: a preview USB installer image (<a href="ko/install.html#iso">v0.3.0-preview</a>) installs <span data-os></span> onto an empty x86-64 laptop with LUKS2 encryption, and the same NixOS module installs onto an existing NixOS machine in <a href="ko/install.html#nixos">three commands</a>. <span class="st st-today">works today</span></p>
+      </div>
+      <div class="reveal">
+        <ul class="limits">
+          <li><b>질문과 아이디어</b>도 이슈로 올립니다. 아직 포럼은 없으며, <i>question</i> 라벨을 단 이슈가 알맞은 곳입니다.</li>
+          <li><b>너무 사소한 것은 없습니다.</b> 틀렸거나 불분명한 문장은 버그이며, 키보드나 화면 낭독기로 쓰기 어려운 페이지도 버그입니다.</li>
+          <li><b>큰 작업은 먼저 물어보세요.</b> 짧은 이슈 하나를 먼저 올리면, 병합되지 않을 방향에 일주일을 쓰는 일을 막을 수 있습니다.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="ways" aria-labelledby="ways-title" data-index="방법">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">02</span><span class="t">돕는 방법</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="ways-title">여덟 개의 문. <span class="soft">문마다 지금 바로 쓸 수 있는 이슈로 이어집니다.</span></h2>
+    <div class="doors">
+      <a class="reveal" href="https://github.com/bitbaum/tlonix/issues/new?labels=enhancement"><span class="dn">코드</span><h3>사이트와 그 하늘</h3><p>하늘 엔진은 해, 달, 밝은 행성 다섯, 88개 별자리 전체를 포함한 성표의 별 9,096개, 은하수를 계산해 캔버스에 그립니다. 더 정확하고 더 가볍게 만들 여지는 언제나 있습니다. <span class="st st-today">현재 작동</span></p></a>
+      <a class="reveal" href="https://github.com/bitbaum/tlonix/issues/new?labels=enhancement&amp;title=Module%3A%20"><span class="dn">Nix</span><h3>모듈과 기본값</h3><p>모든 컴퓨터가 가져야 할 기본값은 무엇이고, 한 사람에게만 속한 것은 무엇일까요? <code>distro/modules/tlonix.nix</code>에 대한 풀 리퀘스트를 열어 주세요. <span class="st st-today">현재 작동</span></p></a>
+      <a class="reveal" href="https://github.com/bitbaum/tlonix/issues/new?labels=enhancement&amp;title=World%3A%20"><span class="dn">월드</span><h3>그림으로 그린 장소</h3><p>월드는 실제 하늘이 빛을 다시 비추는 그림입니다. 작품마다 그림, 출처, 라이선스를 함께 기록해야 합니다. 직접 만든 작품만 받습니다. <span class="st st-dev">개발 중</span></p></a>
+      <a class="reveal" href="https://github.com/bitbaum/tlonix/issues/new?labels=enhancement&amp;title=Music%3A%20"><span class="dn">음악</span><h3>녹음</h3><p>퍼블릭 도메인이거나 오픈 라이선스인 연주를, 사이트의 크레디트처럼 연주자 이름과 출처를 적어 보내 주세요.</p></a>
+      <a class="reveal" href="https://github.com/bitbaum/tlonix/issues/new?labels=enhancement&amp;title=Translation%3A%20"><span class="dn">언어</span><h3>번역</h3><p>사이트는 영어, 독일어, 프랑스어, 스페인어, 브라질 포르투갈어로 제공됩니다. 영어를 제외한 나머지는 기계 번역이며 원어민의 검토를 기다리고 있습니다. 읽을 수 있는 언어가 있다면 어디가 틀렸는지 알려 주세요. 다른 언어를 원하시면 어떤 언어인지, 영어의 어느 부분을 옮기기 어려운지 알려 주세요.</p></a>
+      <a class="reveal" href="https://github.com/bitbaum/tlonix/issues/new?labels=bug&amp;title=Hardware%3A%20"><span class="dn">하드웨어</span><h3>당신의 노트북</h3><p>매뉴얼을 보고 자신의 컴퓨터에 설치한 뒤, 흔히 문제가 생기는 부분인 절전, Wi-Fi, 트랙패드, 외부 디스플레이, 배터리를 알려 주세요. 모델 목록은 직접 확인해야만 늘어납니다.</p></a>
+      <a class="reveal" href="https://github.com/bitbaum/tlonix/issues/new?labels=documentation"><span class="dn">글</span><h3>문서</h3><p>매뉴얼과 백서는 어려운 것을 쉽게 설명하려고 합니다. 그러지 못한 곳이 있다면, 어디서부터 이해가 안 되었는지 알려 주세요.</p></a>
+      <a class="reveal" href="https://github.com/bitbaum/tlonix/issues/new?labels=question"><span class="dn">아이디어</span><h3>앞으로 되어야 할 모습</h3><p>이 사이트의 많은 부분에는 <span class="st st-idea">아이디어</span> 표시가 있습니다. 어느 것이든 반론하거나, 당신의 아이디어를 가져오세요.</p></a>
+    </div>
+  </div>
+</section>
+
+<section id="first" aria-labelledby="first-title" data-index="첫걸음">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">03</span><span class="t">첫 기여에 좋은 이슈</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="first-title">작고, 실질적이며, 첫날부터 쓸모 있는 일.</h2>
+    <p class="intro reveal">첫 기여에 알맞은 이슈에는 <i>good first issue</i> 라벨이 붙습니다. 그런 이슈가 생기기 전까지는 다음 각 항목이 그 자체로 이슈 하나를 올릴 만하며, 브라우저만 있으면 됩니다.</p>
+    <ol class="flow reveal">
+      <li><b>오늘 밤 올려다보기.</b><span>밤에 첫 페이지를 열고 그 별자리를 실제 하늘이나 당신이 있는 곳의 성도와 비교해 보세요. 어긋나는 곳을 알려 주세요.</span></li>
+      <li><b>페이지 듣기.</b><span>화면 낭독기나 키보드만으로 페이지를 읽어 보세요. 길을 잃은 곳을 모두 적고 <i>accessibility</i> 라벨을 달아 주세요.</span></li>
+      <li><b>한 절을 꼼꼼히 읽기.</b><span>매뉴얼에서 한 절을 골라 당신의 컴퓨터가 실제로 하는 것과 대조해 보세요. 적힌 대로 실행해서 실패하는 명령은 버그입니다.</span></li>
+      <li><b>어느 순간 시험해 보기.</b><span>아무 주소에나 기억하는 날짜와 시각을 넣어 <code>?at=2026-12-21T16:30</code>를 덧붙이고, 빛과 하늘이 맞는지 확인해 보세요.</span></li>
+    </ol>
+  </div>
+</section>
+
+<section id="loop" aria-labelledby="loop-title" data-index="순환">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">04</span><span class="t">변경이 반영되는 과정</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="loop-title">적고, 확인하고, 그다음에 현실로. <span class="soft">시스템이 스스로에게 쓰는 것과 같은 순환입니다.</span></h2>
+    <div class="steps-3">
+      <article class="reveal"><span class="k">적기</span><p>이슈에는 무엇을 왜 바꿔야 하는지 적습니다. 그런 다음 저장소를 포크하고 브랜치를 만들어 파일을 수정합니다. 사이트는 <code>pnpm dev</code>로 <code>127.0.0.1:3000</code>에서 띄울 수 있습니다.</p></article>
+      <article class="reveal"><span class="k">확인하기</span><p><code>pnpm run verify</code>는 풀 리퀘스트에서 실행될 것과 같은 검사를 실행합니다. 모든 로컬 링크가 연결되어야 하고 서버 테스트가 통과해야 합니다. 휴대폰 크기의 창과 넓은 창에서, 낮과 밤에 변경 사항을 살펴보세요(<code>?at=</code>로 시계를 옮길 수 있습니다).</p></article>
+      <article class="reveal"><span class="k">현실로 만들기</span><p>풀 리퀘스트를 여세요. GitHub가 검사를 실행하고 메인테이너가 읽으며, 병합된 변경은 이 사이트에 자동으로 배포됩니다. 되돌려야 할 일이 생기면 기록에 이전 버전이 남아 있습니다.</p></article>
+    </div>
+  </div>
+</section>
+
+<section id="conduct" aria-labelledby="conduct-title" data-index="행동 수칙">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">05</span><span class="t">서로를 대하는 방식</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="conduct-title">지킬 수 있을 만큼 짧은 행동 강령.</h2>
+    <div class="split">
+      <ul class="limits reveal">
+        <li><b>친절하게 대하고, 남도 그럴 것이라 여기세요.</b> 의견 차이는 대부분 두 사람이 각자 무언가의 절반씩만 알기 때문에 생깁니다.</li>
+        <li><b>사람이 아니라 작업을 비판하세요.</b> 무엇이 왜 잘못되었고 무엇이 더 나을지 말하세요.</li>
+        <li><b>누구나 이 작업에 참여할 수 있습니다.</b> 그 사람이 누구인지를 이유로 한 괴롭힘, 모욕, 차별은 프로젝트와 연결된 어떤 형태, 어떤 곳에서도 허용되지 않습니다.</li>
+        <li><b>사생활을 존중하세요.</b> 남의 개인 정보를 절대 공개하지 말고, 로그와 스크린샷에서 자신의 정보도 빼세요.</li>
+      </ul>
+      <div class="reveal">
+        <p class="body">누군가 이를 어기면 해당 댓글이나 이슈에서 GitHub의 <i>Report content</i>를 사용하세요. 공개 글타래 없이 메인테이너에게 전달됩니다. 메인테이너는 댓글을 삭제하거나 글타래를 닫거나 계정을 차단할 수 있습니다. 신고자의 이름은 밝히지 않습니다.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="licence" aria-labelledby="licence-title" data-index="라이선스">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">06</span><span class="t">라이선스</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="licence-title">자유·오픈 소스. <span class="soft">MIT Licence.</span></h2>
+    <p class="intro reveal">Tlonix는 <a href="https://github.com/bitbaum/tlonix/blob/main/LICENSE">MIT Licence</a>로 공개됩니다. 읽고, 포크하고, 배포하고, 그 위에 제품을 만들 수 있으며, 저작권 표시만 유지하면 됩니다. 카피레프트에 묶이지 않고, 비상업적 이용 제한도 없습니다.</p>
+    <div class="mission-lines">
+      <article class="reveal"><span class="k">코드, 문서, 월드</span><p class="small"><a href="https://opensource.org/license/mit">MIT Licence</a>: 사용하고, 바꾸고, 판매할 수 있으며, 고지만 유지하세요. 저장소에 대한 기여도 같은 조건으로 받습니다.</p></article>
+      <article class="reveal"><span class="k">음악</span><p class="small"><a href="ko/music.html">Klangy</a>의 녹음은 퍼블릭 도메인이거나 상업적·비상업적 이용을 모두 허용하는 라이선스이며, 연주자와 출처의 전체 기록은 <a href="audio/CREDITS.txt">audio/CREDITS.txt</a>에 있습니다.</p></article>
+      <article class="reveal"><span class="k">글꼴과 업스트림</span><p class="small">서드파티 구성 요소는 각자의 라이선스를 유지합니다. 글꼴은 <a href="https://openfontlicense.org/">SIL Open Font License</a>를, 업스트림 NixOS와 KDE 패키지는 각각의 오픈 소스 라이선스를 따릅니다.</p></article>
+    </div>
+    <div class="cta reveal" data-gap="5"><a class="btn primary" href="https://github.com/bitbaum/tlonix/issues" data-when="issues" hidden>이슈 열기</a> <a class="btn" href="https://github.com/bitbaum/tlonix">코드 읽기</a></div>
+  </div>
+</section>
+
+</main>
+</body>
+</html>

@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="ru" dir="ltr" data-locale="ru" class="no-js">
+<head>
+<base href="../">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Orbis · Tlonix</title>
+<meta name="description" content="Идея для Tlonix: машины, которые одалживают друг другу вычисления, проверяют результаты друг друга по хешу или пересборкой и платят за каждую задачу через Lightning. Проверять, а не доверять.">
+<meta name="theme-color" content="#040405">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="img/brand/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="img/brand/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Orbis · Tlonix">
+<meta property="og:description" content="Идея для Tlonix: машины, которые одалживают друг другу вычисления, проверяют результаты друг друга по хешу или пересборкой и платят за каждую задачу через Lightning. Проверять, а не доверять.">
+<meta property="og:url" content="https://tlonix.com/ru/orbis.html">
+<link rel="canonical" href="https://tlonix.com/ru/orbis.html">
+<!-- i18n: the same page in each language -->
+<link rel="alternate" hreflang="en" href="https://tlonix.com/orbis.html">
+<link rel="alternate" hreflang="de" href="https://tlonix.com/de/orbis.html">
+<link rel="alternate" hreflang="fr" href="https://tlonix.com/fr/orbis.html">
+<link rel="alternate" hreflang="es" href="https://tlonix.com/es/orbis.html">
+<link rel="alternate" hreflang="pt-BR" href="https://tlonix.com/pt-BR/orbis.html">
+<link rel="alternate" hreflang="ru" href="https://tlonix.com/ru/orbis.html">
+<link rel="alternate" hreflang="ja" href="https://tlonix.com/ja/orbis.html">
+<link rel="alternate" hreflang="zh" href="https://tlonix.com/zh/orbis.html">
+<link rel="alternate" hreflang="ko" href="https://tlonix.com/ko/orbis.html">
+<link rel="alternate" hreflang="x-default" href="https://tlonix.com/orbis.html">
+<meta property="og:image" content="https://tlonix.com/img/brand/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Логотип Tlonix над рассчитанным ночным небом">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="css/sky.css">
+<script src="brand.js"></script>
+<script src="js/tz-places.js"></script>
+<script src="js/astro.js"></script>
+<script src="js/theme.js"></script>
+<script>document.documentElement.classList.replace("no-js", "js")</script>
+<script src="js/vendor/langkit-format.js" defer></script>
+<script src="ru/messages.js" defer></script>
+<script src="js/common.js" defer></script>
+<script src="account/loader.js" defer></script>
+<script src="js/music.js" defer></script>
+<script src="js/sky-spec.js" defer></script>
+<script src="js/molecules-data.js" defer></script>
+<script src="js/molecules.js" defer></script>
+<script src="js/place.js" defer></script>
+<script src="js/sky-data.js" defer></script>
+<script src="js/sky.js" defer></script>
+<script src="js/figures.js" defer></script>
+</head>
+<body>
+<noscript><nav class="wrap noscript-nav" aria-label="Страницы"><a href="ru/index.html">Обзор</a> · <a href="ru/sky.html">Небо</a> · <a href="ru/worlds.html">Миры</a> · <a href="ru/music.html">Музыка</a> · <a href="ru/spiral.html">Спираль</a> · <a href="ru/start.html">Первые шаги</a> · <a href="ru/install.html">Установка</a> · <a href="ru/apps.html">Приложения и переход</a> · <a href="ru/guide.html">Virgil, проводник</a> · <a href="ru/manual.html">Руководство</a> · <a href="ru/hardware.html">Оборудование</a> · <a href="ru/mission.html">Миссия и план</a> · <a href="ru/technology.html">Как это работает</a> · <a href="ru/sovereignty.html">Технологии свободы</a> · <a href="ru/thesis.html">Куда всё идёт</a> · <a href="ru/library.html">Библиотека</a> · <a href="ru/frontier.html">Фронтир</a> · <a href="ru/whitepaper.html">Белая книга</a> · <a href="ru/contribute.html">Участие</a> · <a href="ru/log.html">Журнал</a></nav></noscript>
+
+<main id="main">
+
+<section class="band-top" aria-labelledby="page-title">
+  <div class="sky" data-sky="band" aria-hidden="true"></div>
+  <div class="art" aria-hidden="true"><canvas class="fig" data-fig="orbis"></canvas></div>
+  <div class="wrap">
+    <p class="eyebrow"><span>Orbis</span><span class="sep" aria-hidden="true"></span><span>VI</span><span class="st st-idea">идея</span></p>
+    <h1 id="page-title">Машины, которые делятся, одалживают, платят <em>и проверяют работу друг друга.</em></h1>
+    <p class="lede">Это направление, а не продукт, и ничего из этого не построено. Компьютеры под управлением <span data-os></span> могли бы делиться тем, что они записали, одалживать друг другу вычисления, расплачиваться небольшими суммами и проверять работу друг друга. Ниже: откуда взялось название, что уже сделано другими, что было бы нашим и что пока никто не решил.</p>
+  </div>
+</section>
+
+<section id="what" aria-labelledby="what-title" data-index="Что это">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">01</span><span class="t">Что это и чья это идея</span><span class="rule"></span><span class="st st-idea">идея</span></div>
+    <h2 class="title reveal" id="what-title">Направление, <span class="soft">а не продукт.</span></h2>
+    <div class="split">
+      <div class="reveal">
+        <p class="body">Название взято из рассказа Борхеса <a href="ru/library.html#a01">Tlön, Uqbar, Orbis Tertius</a>: тайное общество учёных, Orbis Tertius, вписывает в энциклопедию воображаемый мир так тщательно, что предметы из него начинают появляться в нашем. <i>Orbis</i> по-латыни — круг, кольцо и мир. <span data-os></span> берёт своё название из того же рассказа.</p>
+        <p class="body" data-gap="s">Orbis — это то, что машины под управлением <span data-os></span> могли бы делать вместе, из четырёх частей. Проверка работы друг друга — лишь одна из них.</p>
+      </div>
+      <ol class="orb-four reveal">
+        <li><b>Делиться описаниями</b><span>Мир, настройка, исправление, которое научился делать чей-то проводник: всё это уже тексты, так что их можно предложить каждой похожей машине.</span><span class="st st-idea">идея</span></li>
+        <li><b>Одалживать вычисления</b><span>Ваш ноутбук просит домашнюю машину что-то собрать. Позже, в заданных вами пределах, — чужую.</span><span class="st st-plan">запланировано · сегодня вручную</span></li>
+        <li><b>Платить небольшими суммами</b><span>Один платёж за задачу через Lightning, без учётной записи где бы то ни было.</span><span class="st st-idea">идея</span></li>
+        <li><b>Проверять работу друг друга</b><span>Собрать тот же рецепт ещё раз и сравнить отпечатки результатов. Само сравнение сегодня — это команда Nix; идея в том, чтобы делать это между незнакомцами.</span><span class="st st-idea">идея</span></li>
+      </ol>
+    </div>
+    <div class="orb-whose reveal">
+      <div><h3>Не наше</h3><p>Каждая часть уже существует.</p>
+<details class="how"><summary>Как?</summary><div class="how-body"><p>Воспроизводимые сборки (<a href="ru/library.html#e08">Lamb и Zacchiroli</a>; <a href="ru/library.html#e09">Malka et al.</a>). Программы, хранимые под отпечатком того, чем они являются (<a href="ru/library.html#e01">Nix Долстры</a>, <a href="ru/library.html#e15">IPFS</a>). Платёжные каналы (<a href="ru/library.html#d09">Lightning Network</a>). Рынки компьютерного времени, начиная с <a href="ru/library.html#f12">Сазерленда в 1968 году</a>, и добровольные вычисления (<a href="ru/library.html#f10">BOINC</a>). Сравнение результатов сборки между сборщиками (<a href="ru/library.html#f08">Trustix</a>) и проверка вычисления без его повторения (<a href="ru/library.html#f02">Walfish и Blumberg</a>).</p></div></details></div>
+      <div><h3>Наше</h3><p>Поставить всё это под операционную систему, всё состояние которой — текст, который агент может прочитать, изменить одной транзакцией и отменить. Тогда исправление, Мир или задача сборки — вещи одного рода: описание, которым можно делиться, которое можно собрать, проверить и оплатить. <span class="st st-idea">идея</span></p></div>
+      <div><h3>Не решено</h3><p>Воспроизводимая сборка не доказывает, что работу проделала именно эта машина.</p>
+<details class="how"><summary>Как?</summary><div class="how-body"><p>Два совпадающих отпечатка говорят, что ответ верен, но не кто его вычислил: сборщик может скопировать чужой ответ или взять его из кеша и получить плату за работу, которую не делал. Один владелец может также выдавать себя за множество сборщиков (<a href="ru/library.html#j06">атака Сивиллы</a>). Это открытый вопрос.</p></div></details></div>
+    </div>
+  </div>
+</section>
+
+<section id="argument" aria-labelledby="argument-title" data-index="Довод">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">02</span><span class="t">Довод</span><span class="rule"></span></div>
+    <figure class="epigraph reveal">
+      <blockquote>«…электронная платёжная система, основанная на криптографическом доказательстве, а не на доверии…»</blockquote>
+      <figcaption>Satoshi Nakamoto, <a href="https://bitcoin.org/bitcoin.pdf">Bitcoin: A Peer-to-Peer Electronic Cash System</a>, 2008</figcaption>
+    </figure>
+    <h2 class="title reveal" id="argument-title">Сборка — это вопрос, <span class="soft">ответ на который можно проверить.</span></h2>
+    <div class="steps-3">
+      <article class="reveal"><span class="k">Описана полностью</span><p>Сборка Nix — это деривация: точные исходники, инструменты, флаги и зависимости, каждый закреплён хешем. Ничто из того, что сборка может использовать, не остаётся невысказанным.</p></article>
+      <article class="reveal"><span class="k">Изолирована</span><p>Она выполняется в песочнице без сети и не видит в машине ничего, кроме объявленных входных данных. Собственные файлы сборщика в неё не просочатся, и его особенности по большей части тоже.</p></article>
+      <article class="reveal"><span class="k">Сравнима</span><p>Её результат попадает в путь, названный по хешу этих входных данных.</p>
+<details class="how"><summary>Как?</summary><div class="how-body"><p>Вторая машина с той же деривацией должна получить то же содержимое, и для большей части nixpkgs так и есть. Если два результата различаются, то либо сборка недетерминирована, либо один из сборщиков ошибся; чтобы понять, нужна третья пересборка, а до тех пор ни один результат не используется.</p></div></details></article>
+    </div>
+    <p class="intro reveal" data-gap="4">Значит, меньше приходится принимать на веру: любой результат можно проверить, собрав его снова, самому или на второй машине, и сравнив хеши. Проверять всё стоит столько же, сколько всё собирать; выборочная проверка оставляет остальное на доверии. На веру при любой проверке принимаются также исходники деривации, nixpkgs и независимость проверяющих.</p>
+    <code class="check reveal">nix build --rebuild nixpkgs#hello   # builds it again and compares with the result you already have</code>
+  </div>
+</section>
+
+<section id="protocol" aria-labelledby="protocol-title" data-index="Одна задача">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">03</span><span class="t">Одна задача от начала до конца</span><span class="rule"></span><span class="st st-idea">идея</span></div>
+    <h2 class="title reveal" id="protocol-title">Запросить, собрать, проверить, заплатить, запомнить.</h2>
+    <ol class="flow reveal">
+      <li><b>Запрос</b><span>Ваша машина публикует деривацию и то, сколько заплатит. Ничего секретного наружу не уходит: входные данные сборки — открытые исходники, иначе задача не предлагается.</span></li>
+      <li><b>Сборка</b><span>Свободная машина берёт задачу и собирает в песочнице, как делала бы это для себя.</span></li>
+      <li><b>Проверка</b><span>Хеш результата сравнивается с хешем второго сборщика или с выборкой, пересобранной дома. Расхождение означает, что результат не используется. Кому платить, когда результаты различаются, и как защитить сборщика от заказчика, который лжёт, — открытый вопрос.</span></li>
+      <li><b>Оплата</b><span>Платёж за эту одну задачу через Lightning. Плата, которой вы рискуете, мала. Ущерб от неверного результата — нет: вы будете его запускать. Поэтому результат используется, только когда проверена каждая его копия — вашей собственной пересборкой или согласием сборщиков, которых у вас есть отдельные основания считать независимыми.</span></li>
+      <li><b>Память</b><span>Обе стороны хранят подписанную запись. Репутация решает, кого просить, но никогда — проверять ли: сборщик, который вёл себя честно на тысяче задач, всё равно может вернуть один бэкдор. Личности Сивиллы (один владелец, много имён, пишущих друг другу хорошие отзывы) — нерешённая проблема.</span></li>
+    </ol>
+    <p class="cite reveal">Протокол, виды его отказов и модель угроз набросаны в <a href="ru/whitepaper.html#orbis">белой книге</a>. Предшествующие работы: <a href="https://github.com/nix-community/trustix">Trustix</a> сравнивает результаты сборок Nix у независимых сборщиков; <a href="https://reproducible-builds.org/">Reproducible Builds</a> — более широкая работа над тем, чтобы такие сравнения были возможны.</p>
+  </div>
+</section>
+
+<section id="market" aria-labelledby="market-title" data-index="Рынок">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">04</span><span class="t">Рынок проверяемых вычислений</span><span class="rule"></span><span class="st st-idea">идея</span></div>
+    <h2 class="title reveal" id="market-title">Каждая машина — покупатель, <span class="soft">каждая машина — продавец.</span></h2>
+    <div class="split">
+      <div class="reveal">
+        <p class="body">Сначала ваши собственные машины: ноутбук обращается к домашнему узлу, бесплатно. Когда все ваши заняты, он арендует чужую на время одной задачи. Когда ваши простаивают, их, в свою очередь, можно сдавать в заданных вами пределах: часы, энергопотребление, температура, виды работы.</p>
+        <p class="body" data-gap="s">Поскольку единица работы — деривация, а единица оплаты — платёж в Lightning, учётной записи у нас не нужно.</p>
+        <details class="how"><summary>Как?</summary><div class="how-body"><p>Вам нужны кошелёк Lightning с открытыми каналами и способ находить сборщиков, который пока не спроектирован. Цена — та, о которой договорятся покупатели и продавцы; система лишь делает работу проверяемой, а платёж мгновенным.</p></div></details>
+      </div>
+      <ul class="statlist reveal">
+        <li><span>Ваши машины собирают друг для друга</span><span class="st st-plan">запланировано · сегодня вручную</span></li>
+        <li><span>Тяжёлые задачи достаются той из ваших, что свободна</span><span class="st st-plan">в планах</span></li>
+        <li><span>Арендовать чужую машину на одну задачу</span><span class="st st-idea">идея</span></li>
+        <li><span>Сдавать свою в заданных вами пределах</span><span class="st st-idea">идея</span></li>
+        <li><span>Результаты проверяются по хешу или пересборкой</span><span class="st st-idea">идея</span></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section id="learning" aria-labelledby="learning-title" data-index="Обучение">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">05</span><span class="t">Чему учатся проводники</span><span class="rule"></span><span class="st st-idea">идея · по согласию</span></div>
+    <h2 class="title reveal" id="learning-title">Найденное однажды улучшение <span class="soft">не нужно находить заново.</span></h2>
+    <p class="intro reveal">Проводник, который чинит на ноутбуке Wi-Fi или находит настройку получше для батареи, узнал то, чем могла бы воспользоваться каждая машина этой модели. На обычном компьютере это знание остаётся в голове одного человека. Здесь его можно записать, потому что оно уже записано: исправление — это diff к flake.</p>
+    <div class="steps-3">
+      <article class="reveal"><span class="k">Публикуется как пакет</span><p>С вашего согласия проводник предлагает своё исправление в виде небольшого модуля: что он меняет, для какого оборудования и почему. Ничего личного машину не покидает — только diff и его обоснование.</p></article>
+      <article class="reveal"><span class="k">Проверяется до распространения</span><p>Другие проводники делают его пробную сборку, люди и проводники его рецензируют, а его история открыта. Исправление, которое что-то ломает, отзывают, как плохой пакет.</p></article>
+      <article class="reveal"><span class="k">Обратимо там, куда приходит</span><p>На вашу машину оно попадает через тот же цикл, что и всё остальное: diff, сборка, ваше «да» и поколение, от которого можно отступить.</p></article>
+    </div>
+    <p class="intro reveal" data-gap="4">Каждая машина улучшает себя по одному обратимому шагу, и каждый проверенный шаг предлагается всем похожим машинам. Сеть становится лучше так же, как растёт библиотека: сохраняя то, что узнано.</p>
+    <p class="cite reveal">О знании, существующем лишь по частям, рассеянным среди множества людей: F. A. Hayek, <a href="https://www.econlib.org/library/Essays/hykKnw.html">The Use of Knowledge in Society</a>, 1945.</p>
+  </div>
+</section>
+
+<section id="limits" aria-labelledby="limits-title" data-index="Пределы">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">06</span><span class="t">Чего это пока не может</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="limits-title">Честно о границах.</h2>
+    <ul class="limits reveal">
+      <li><b>Не каждая сборка воспроизводима.</b> Большая и растущая доля nixpkgs пересобирается бит в бит (<a href="https://arxiv.org/abs/2501.15919">Malka, Zacchiroli, Zimmermann, MSR 2025</a>), но не всё: некоторые пакеты всё ещё встраивают метки времени или зависят от машины. Для них сравнение ничего не говорит, и они не предлагаются.</li>
+      <li><b>Инференс — это не сборка.</b> Запуск языковой модели на GPU редко повторяется бит в бит, поэтому проверка по хешу неприменима. Чтобы сдавать GPU под модели, нужна проверка другого рода, и это вопрос на потом.</li>
+      <li><b>Входные данные должны быть открытыми.</b> Сборка вашего закрытого кода на чужой машине показывает ей ваш код. Закрытая работа остаётся на ваших машинах.</li>
+      <li><b>Сговор.</b> Два нечестных сборщика могут договориться о неверном ответе. Проверки на вашей машине, случайные выборки и случайный выбор сборщиков делают это дорогим, но не невозможным.</li>
+    </ul>
+    <div class="cta reveal" data-gap="5"><a class="btn primary" href="ru/whitepaper.html#orbis">Набросок протокола</a> <a class="btn" href="ru/manual.html#compute">Займите мощность своей машины уже сегодня</a></div>
+  </div>
+</section>
+
+</main>
+</body>
+</html>

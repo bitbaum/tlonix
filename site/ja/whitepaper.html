@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="ja" dir="ltr" data-locale="ja" class="no-js">
+<head>
+<base href="../">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ホワイトペーパー · Tlonix</title>
+<meta name="description" content="Tlonixホワイトペーパー：アーキテクチャ、Nixストアと再現性、世代と変更ループ、信頼モデル、案内役の安全モデル、生まれ変わり、The Orbisプロトコルの素案、脅威モデル、そして実現済みと計画の区別。">
+<meta name="theme-color" content="#040405">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="img/brand/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="img/brand/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="ホワイトペーパー · Tlonix">
+<meta property="og:description" content="Tlonixホワイトペーパー：アーキテクチャ、Nixストアと再現性、世代と変更ループ、信頼モデル、案内役の安全モデル、生まれ変わり、The Orbisプロトコルの素案、脅威モデル、そして実現済みと計画の区別。">
+<meta property="og:url" content="https://tlonix.com/ja/whitepaper.html">
+<link rel="canonical" href="https://tlonix.com/ja/whitepaper.html">
+<!-- i18n: the same page in each language -->
+<link rel="alternate" hreflang="en" href="https://tlonix.com/whitepaper.html">
+<link rel="alternate" hreflang="de" href="https://tlonix.com/de/whitepaper.html">
+<link rel="alternate" hreflang="fr" href="https://tlonix.com/fr/whitepaper.html">
+<link rel="alternate" hreflang="es" href="https://tlonix.com/es/whitepaper.html">
+<link rel="alternate" hreflang="pt-BR" href="https://tlonix.com/pt-BR/whitepaper.html">
+<link rel="alternate" hreflang="ru" href="https://tlonix.com/ru/whitepaper.html">
+<link rel="alternate" hreflang="ja" href="https://tlonix.com/ja/whitepaper.html">
+<link rel="alternate" hreflang="zh" href="https://tlonix.com/zh/whitepaper.html">
+<link rel="alternate" hreflang="ko" href="https://tlonix.com/ko/whitepaper.html">
+<link rel="alternate" hreflang="x-default" href="https://tlonix.com/whitepaper.html">
+<meta property="og:image" content="https://tlonix.com/img/brand/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="計算で描いた夜空に重ねたTlonixのワードマーク">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="css/sky.css">
+<script src="brand.js"></script>
+<script src="js/tz-places.js"></script>
+<script src="js/astro.js"></script>
+<script src="js/theme.js"></script>
+<script>document.documentElement.classList.replace("no-js", "js")</script>
+<script src="js/vendor/langkit-format.js" defer></script>
+<script src="ja/messages.js" defer></script>
+<script src="js/common.js" defer></script>
+<script src="account/loader.js" defer></script>
+<script src="js/music.js" defer></script>
+<script src="js/sky-spec.js" defer></script>
+<script src="js/molecules-data.js" defer></script>
+<script src="js/molecules.js" defer></script>
+<script src="js/place.js" defer></script>
+<script src="js/sky-data.js" defer></script>
+<script src="js/sky.js" defer></script>
+<script src="js/demos.js" defer></script>
+</head>
+<body class="paper-page">
+<noscript><nav class="wrap noscript-nav" aria-label="ページ"><a href="ja/index.html">概要</a> · <a href="ja/sky.html">空</a> · <a href="ja/worlds.html">ワールド</a> · <a href="ja/music.html">音楽</a> · <a href="ja/spiral.html">スパイラル</a> · <a href="ja/start.html">はじめに</a> · <a href="ja/install.html">インストール</a> · <a href="ja/apps.html">アプリと乗り換え</a> · <a href="ja/guide.html">案内役のVirgil</a> · <a href="ja/manual.html">マニュアル</a> · <a href="ja/hardware.html">ハードウェア</a> · <a href="ja/mission.html">ミッションとロードマップ</a> · <a href="ja/technology.html">仕組み</a> · <a href="ja/sovereignty.html">自由の技術</a> · <a href="ja/thesis.html">これからの行く先</a> · <a href="ja/orbis.html">The Orbis</a> · <a href="ja/library.html">ライブラリ</a> · <a href="ja/frontier.html">フロンティア</a> · <a href="ja/contribute.html">貢献する</a> · <a href="ja/log.html">ログ</a></nav></noscript>
+
+<main id="main">
+
+<div class="paper-head-band">
+<div class="sky" data-sky="band" aria-hidden="true"></div>
+<header class="paper-head wrap">
+  <p class="eyebrow"><span>ホワイトペーパー</span><span class="sep" aria-hidden="true"></span><span>VII</span><span>草稿0.1 · 2026-12-18</span></p>
+  <h1 id="page-title"><span data-os></span>：変更が書き記され、適用前にビルドされ、元に戻せるコンピューター。AIに操作を任せるための基盤</h1>
+  <p class="lede">NixOSを土台とするLinuxディストリビューションのアーキテクチャ、信頼モデル、脅威モデルと、マシン間の検証可能な計算のためのプロトコルの素案。各構成要素には状況を記しています。ここで述べるシステムの大半はまだ存在せず、本書はどの部分がそうなのかを明記します。</p>
+  <p class="paper-actions"><button type="button" class="btn small" id="print-paper">印刷・PDF保存</button></p>
+</header>
+</div>
+
+<div class="wrap doc-grid">
+  <nav class="toc from-zero" aria-label="目次">
+    <span class="label">目次</span>
+    <ol>
+      <li><a href="ja/whitepaper.html#abstract">要旨</a></li>
+      <li><a href="ja/whitepaper.html#architecture">アーキテクチャ</a></li>
+      <li><a href="ja/whitepaper.html#store">ストアと再現性</a></li>
+      <li><a href="ja/whitepaper.html#generations">世代と変更ループ</a></li>
+      <li><a href="ja/whitepaper.html#trust">信頼モデル</a></li>
+      <li><a href="ja/whitepaper.html#safety">案内役の安全モデル</a></li>
+      <li><a href="ja/whitepaper.html#reincarnation">生まれ変わり</a></li>
+      <li><a href="ja/whitepaper.html#orbis">The Orbis：プロトコルの素案</a></li>
+      <li><a href="ja/whitepaper.html#threats">脅威モデル</a></li>
+      <li><a href="ja/whitepaper.html#status">実現済みと計画</a></li>
+      <li><a href="ja/whitepaper.html#prior-art">先行研究と先例</a></li>
+      <li><a href="ja/whitepaper.html#references">参考文献</a></li>
+    </ol>
+  </nav>
+
+  <article class="prose paper">
+
+<section id="abstract" data-index="要旨" aria-labelledby="abstract-title">
+  <h2 id="abstract-title"><span class="n">0</span>要旨</h2>
+  <p class="lead">パーソナルコンピューターには、誰も書き記していない状態が蓄積します。そのため再現が難しく、変更は危険で、自動化されたエージェントに任せるのは安全ではありません。NixOSはそうした状態の大半を取り除きます。システムは宣言的な記述を評価した出力であり、不変のストアにビルドされ、一手で戻せる番号付きの世代として有効化されます。</p>
+  <p><span data-os></span>は、その土台の上に作られたディストリビューションです。明確な方針のあるデスクトップと既定値、記述の編集とビルドの成功を通じてのみシステムを変更するように作られた案内役（AIエージェント）、そして新しいハードウェアにマシン全体を復元する手順を加えます。また構想として、マシン同士が計算能力を貸し合い、信頼ではなくハッシュや再ビルドで結果を検証し、仕事ごとにLightningで支払うネットワークを提案します。エージェントのアカウントでは通過できない承認手順も追加する予定です。現在の関門は所有者の<code>sudo</code>パスワードだけで、基準となるノートパソコンのアカウントには、rootに至る経路がほかに2つ（<code>docker</code>グループへの所属と、Nixの<code>trusted-user</code>であること）あり、先にこれを塞ぐ必要があります。</p>
+  <p>中心となる主張は控えめです。システムの変更はすべて、確認された差分、成功したビルド、元に戻せる切り替えであるため、システムのクロージャにおける悪意のない誤りの代償は、その変更が状態の移行を実行せず、以前の世代が残っていれば、1回のロールバックが上限です。承認された有害な変更は一度rootで実行され、ロールバックではその影響を限定できません。本書は、この主張が及ばない範囲にも同じだけ注意を払います。利用者のデータ、送信するメッセージ、支払い、秘密情報はどの世代にも含まれず、別の規則で守ります。</p>
+</section>
+
+<section id="architecture" data-index="アーキテクチャ" aria-labelledby="arch-title">
+  <h2 id="arch-title"><span class="n">1</span>アーキテクチャ</h2>
+  <p>システムは5つの層からなります。各層は下の層だけに依存し、下の3層は上の2層がなくても完全なコンピューターになります。</p>
+  <figure class="wp-fig">
+    <svg viewBox="0 0 720 300" role="img" aria-labelledby="fig1-t">
+      <title id="fig1-t">Figure 1: five layers, from hardware to optional services</title>
+      <g class="wp-box"><rect x="20" y="240" width="680" height="44" rx="6"/><text x="40" y="267">01 Hardware</text><text class="wp-note" x="680" y="267" text-anchor="end">x86-64 laptops · reference: Dell Latitude 5420</text></g>
+      <g class="wp-box"><rect x="20" y="186" width="680" height="44" rx="6"/><text x="40" y="213">02 NixOS + Home Manager</text><text class="wp-note" x="680" y="213" text-anchor="end">one flake · inputs pinned by flake.lock</text></g>
+      <g class="wp-box"><rect x="20" y="132" width="680" height="44" rx="6"/><text x="40" y="159">03 Distribution modules</text><text class="wp-note" x="680" y="159" text-anchor="end">look · defaults · the guide's wiring</text></g>
+      <g class="wp-box wp-hi"><rect x="20" y="78" width="680" height="44" rx="6"/><text x="40" y="105">04 The guide</text><text class="wp-note" x="680" y="105" text-anchor="end">unprivileged agent · edits the flake · requests switches</text></g>
+      <g class="wp-box wp-dash"><rect x="20" y="24" width="680" height="44" rx="6"/><text x="40" y="51">05 Services (optional)</text><text class="wp-note" x="680" y="51" text-anchor="end">inference · backup · compute · each self-hostable</text></g>
+    </svg>
+    <figcaption>図1. 層。破線は任意。案内役（04）は行動する唯一の層で、02を通じてのみ行動します。</figcaption>
+  </figure>
+  <p>マシンはflakeで記述します。<code>flake.nix</code>は入力（<code>nixos-26.11</code>ブランチのnixpkgsと、同じnixpkgsに従うHome Manager）と、1つの出力<code>nixosConfigurations.&lt;host&gt;</code>を宣言します。<code>flake.lock</code>はすべての入力をコミットと内容のハッシュに固定します。Home ManagerはNixOSモジュールとして読み込むため、利用者環境の宣言された部分はシステムと同じ世代に含まれます。そこからリンクされる書き換え可能なファイルや、アプリ内で変えた設定は含まれません。</p>
+  <p>flakeを評価すると、システム全体に対応する1つのderivationが得られます。これをビルドすると、カーネル、init、設定ファイル、全パッケージのプロファイルを含むストアパスができます。有効化すると、<code>/run/current-system</code>がそのパスを指し、起動項目が追加され、定義の変わったサービスが再起動されます。</p>
+</section>
+
+<section id="store" data-index="Store" aria-labelledby="store-title">
+  <h2 id="store-title"><span class="n">2</span>ストアと再現性</h2>
+  <p>ビルドの出力はすべて<code>/nix/store</code>の下の、<code>/nix/store/&lt;digest&gt;-&lt;name&gt;</code>という形式のパスに置かれます。ダイジェストは、その出力を作ったderivationの160ビットのハッシュをbase-32で表したもので、derivationは各入力をそれぞれのストアパスで指定します。したがって出力の名前は、依存関係グラフ全体を確定させます。</p>
+  <figure class="wp-fig">
+    <svg viewBox="0 0 720 190" role="img" aria-labelledby="fig2-t">
+      <title id="fig2-t">Figure 2: a derivation's inputs determine its store path</title>
+      <g class="wp-box"><rect x="20" y="20" width="170" height="40" rx="6"/><text x="36" y="45">source (fixed-output)</text></g>
+      <g class="wp-box"><rect x="20" y="76" width="170" height="40" rx="6"/><text x="36" y="101">compiler, libraries</text></g>
+      <g class="wp-box"><rect x="20" y="132" width="170" height="40" rx="6"/><text x="36" y="157">build script, flags</text></g>
+      <g class="wp-box wp-hi"><rect x="270" y="76" width="160" height="40" rx="6"/><text x="290" y="101">derivation (.drv)</text></g>
+      <g class="wp-box"><rect x="510" y="56" width="190" height="80" rx="6"/><text x="526" y="84">/nix/store/</text><text x="526" y="104">4bswl3pv…7p30-</text><text x="526" y="124">firefox-162.0.1</text></g>
+      <path class="wp-line" d="M190 40 C230 40 240 90 270 92"/><path class="wp-line" d="M190 96 H270"/><path class="wp-line" d="M190 152 C230 152 240 102 270 100"/>
+      <path class="wp-line wp-arrow" d="M430 96 H506"/>
+      <text class="wp-note" x="440" y="86">hash</text>
+    </svg>
+    <figcaption>図2. 入力アドレス方式。入力を1つでも変えると、出力のパスが変わります。サンドボックス内のビルドは、宣言された入力しか読めません。ソースは、内容のハッシュをあらかじめ宣言した固定出力derivationとして取り込みます。</figcaption>
+  </figure>
+  <p>ここから3つの性質が導かれ、設計の残りの部分はそれに依拠します。</p>
+  <ol>
+    <li><strong>共存。</strong>異なるバージョンは異なるパスを占めるため、新しいシステムをビルドしても古いものが上書きされることはありません。これによって世代は低コストになり、ロールバックは正確になります。</li>
+    <li><strong>隔離。</strong>Linuxでは、ビルドはネットワークにアクセスできないサンドボックスで実行され、ファイルシステムは宣言された入力に限られます。ネットワークに接続できるのは固定出力derivationだけで、その結果は事前に宣言したハッシュと一致しなければなりません。ソースはこの方法で取得します。</li>
+    <li><strong>比較可能性。</strong>同じderivationをビルドする2台のマシンは、同じバイト列を生成するはずです。そうなる場合、その結果は<em>再現可能</em>であり、第三者は主張された出力を再ビルド（<code>nix build --rebuild</code>）して比較することで確認できます。nixpkgsの大部分はビット単位で再現可能ですが、すべてではありません[6]。</li>
+  </ol>
+  <p>ビルド済みの結果は、再ビルドせずにバイナリキャッシュから取得します。代替物は、<code>trusted-public-keys</code>に記載された鍵の署名がある場合にのみ受け入れます。既定ではNixOSプロジェクトのキャッシュ鍵です。ローカルでの検証を行わずにバイト列を受け入れるのはここだけで、第7節で改めて扱います。パッケージ定義、ソースのハッシュ、nixpkgsにある上流のビルド済み<code>bootstrap-tools</code>の種も信頼の対象です（第4節。GNU Guixと異なり、標準のnixpkgsのx86-64 Linuxビルドは今もビルド済みのブートストラップ用アーカイブから始まります）。</p>
+</section>
+
+<section id="generations" data-index="変更の流れ" aria-labelledby="loop-title">
+  <h2 id="loop-title"><span class="n">3</span>世代と変更ループ</h2>
+  <p>新しいシステムを有効化するたびに、世代が作られます。システムのストアパスを指す、番号付きのリンク<code>/nix/var/nix/profiles/system-&lt;n&gt;-link</code>です。ブートローダーは最近の世代を一覧表示します。基準となるマシンはメニューに15件を残し、14日より古い世代を毎週回収します。<code>nixos-rebuild switch --rollback</code>は、何も再ビルドせずに前の世代を再び有効化します。</p>
+  <p>人が行う場合も案内役が行う場合も、システムの変更はすべて1つのループに従います。</p>
+  <figure class="wp-fig">
+    <svg viewBox="0 0 720 270" role="img" aria-labelledby="fig3-t">
+      <title id="fig3-t">Figure 3: the change loop as a state machine</title>
+      <g class="wp-box"><rect x="10" y="40" width="100" height="40" rx="20"/><text x="60" y="65" text-anchor="middle">intent</text></g>
+      <g class="wp-box"><rect x="150" y="40" width="100" height="40" rx="20"/><text x="200" y="65" text-anchor="middle">plan</text></g>
+      <g class="wp-box"><rect x="290" y="40" width="100" height="40" rx="20"/><text x="340" y="65" text-anchor="middle">build</text></g>
+      <g class="wp-box"><rect x="430" y="40" width="100" height="40" rx="20"/><text x="480" y="65" text-anchor="middle">explain</text></g>
+      <g class="wp-box wp-hi"><rect x="570" y="40" width="130" height="40" rx="20"/><text x="635" y="65" text-anchor="middle">approve (human)</text></g>
+      <g class="wp-box"><rect x="570" y="160" width="130" height="40" rx="20"/><text x="635" y="185" text-anchor="middle">switch: gen n+1</text></g>
+      <g class="wp-box"><rect x="410" y="160" width="120" height="40" rx="20"/><text x="470" y="185" text-anchor="middle">check</text></g>
+      <g class="wp-box"><rect x="130" y="160" width="170" height="40" rx="20"/><text x="215" y="185" text-anchor="middle">unchanged: gen n</text></g>
+      <path class="wp-line wp-arrow" d="M110 60 H146"/><path class="wp-line wp-arrow" d="M250 60 H286"/><path class="wp-line wp-arrow" d="M390 60 H426"/><path class="wp-line wp-arrow" d="M530 60 H566"/>
+      <path class="wp-line wp-arrow" d="M635 80 V156"/>
+      <path class="wp-line wp-arrow" d="M570 180 H534"/>
+      <path class="wp-line wp-arrow wp-dash" d="M330 80 C320 120 260 130 240 156"/><text class="wp-note" x="190" y="128">build fails</text>
+      <path class="wp-line wp-arrow wp-dash" d="M600 80 C540 130 380 130 290 158"/><text class="wp-note" x="420" y="122">declined</text>
+      <path class="wp-line wp-arrow wp-dash" d="M410 180 H304"/><text class="wp-note" x="318" y="222">fails: roll back</text>
+      <text class="wp-note" x="700" y="226" text-anchor="end">activation fails: partly switched,</text>
+      <text class="wp-note" x="700" y="244" text-anchor="end">new generation is the boot default</text>
+    </svg>
+    <figcaption>図3. 評価やビルドが失敗した場合、システムは変わりません。有効化が失敗した場合は、新しい世代が起動時の既定になったまま、一部だけ切り替わった状態になることがあります。そのときはループ自身がロールバックしなければなりません（計画中：ヘルスチェックと、systemdのブートカウント。これはNixOSで利用できますが、基準となるノートパソコンでは有効にしていません）。取り消しは以前の世代が残っている間は機能します。基準となるノートパソコンは2週間分を保持します。</figcaption>
+  </figure>
+  <ul>
+    <li><strong>計画</strong>は、flakeの差分だけを作ります。テキストとして確認できます。</li>
+    <li><strong>ビルド</strong>は<code>nixos-rebuild build</code>を実行し、有効化せずに評価とビルドを行います。ビルドの成功は、記述が評価でき、コンパイルできることを示しますが、結果が意図どおりに動くかについては何も示しません。続いて<code>nix store diff-closures</code>が、変わるパッケージをすべて一覧表示します。</li>
+    <li><strong>承認</strong>は人間の判断です。エージェントが操作できない経路を通す計画です（第5節）。現在は所有者の<code>sudo</code>パスワードですが、エージェントのアカウントはそれがなくてもrootになれます。</li>
+    <li><strong>切り替え</strong>は<code>nixos-rebuild switch</code>を実行します。まずシステムプロファイルを世代<em>n+1</em>に設定し、次に有効化します。有効化が途中で失敗すると（ユニットが起動しないなど）、実行中のシステムは一部だけ切り替わった状態になり、次回の起動では新しい世代が既定になります。</li>
+    <li><strong>確認</strong>では、切り替え後に、頼まれたことが実現したかを確かめます。影響を受けたサービスが動いていること、デスクトップに到達できること、頼まれたものが機能することです。そうでなければ、ループはロールバックします。現在は人か、スクリーンショットを使うエージェントが手作業で行っています。自動確認は計画中です。</li>
+  </ul>
+  <p><strong>ロールバックの限界。</strong>世代が記録するのはシステムのストアパスであり、書き換え可能な状態ではありません。<code>/home</code>と<code>/var</code>の下のファイル、データベース、ネットワークに送ったものは、世代を切り替えても影響を受けません。有効化の際にサービスが実行したスキーマ移行は、ロールバックしても元に戻りません。安全モデルは、こうした影響を元に戻せないものとして扱います。</p>
+</section>
+
+<section id="trust" data-index="信頼" aria-labelledby="trust-title">
+  <h2 id="trust-title"><span class="n">4</span>信頼モデル</h2>
+  <p>計画している設計における関係者と、それぞれに任せるものは次のとおりです（現在、エージェントは所有者のアカウントで動いています。第8節）。</p>
+  <div class="apps-wrap">
+    <table class="ledger">
+      <thead><tr><th scope="col">関係者</th><th scope="col">任せること</th><th scope="col">任せないこと</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">利用者</th><td data-k="Trusted with">すべて。権限の起点</td><td data-k="Not trusted with">—</td></tr>
+        <tr><th scope="row">案内役（プロセス）</th><td data-k="Trusted with">flakeを読む、差分を提案する、権限のないビルドを実行する</td><td data-k="Not trusted with">システムの有効化、データの削除、支出、本人としての送信、作業に不要な秘密情報の読み取り</td></tr>
+        <tr><th scope="row">モデル提供者</th><td data-k="Trusted with">利用者がマシンの外へ出すことを許したプロンプトの内容</td><td data-k="Not trusted with">鍵、秘密情報、行動する権限。出力は提案として扱う</td></tr>
+        <tr><th scope="row">nixpkgsとそのバイナリキャッシュ</th><td data-k="Trusted with">パッケージ定義、キャッシュ鍵で署名されたビルド済み出力</td><td data-k="Not trusted with">—（再現可能な出力は再ビルドして比較できる）</td></tr>
+        <tr><th scope="row">ベンダーのリポジトリー</th><td data-k="Trusted with">各社自身のアプリ（手作業で確認した署名と、固定したハッシュに基づく）</td><td data-k="Not trusted with">root。他のデスクトップアプリと同じく利用者自身の権限で動くため、利用者が読めるものは読めます。閉じ込める仕組みはまだ設計していません</td></tr>
+        <tr><th scope="row">案内役が読む内容</th><td data-k="Trusted with">なし。案内役を欺く可能性があると想定する</td><td data-k="Not trusted with">利用者の「はい」がない一切の行動</td></tr>
+        <tr><th scope="row">The Orbisの参加者（構想）</th><td data-k="Trusted with">なし。結果は検証する</td><td data-k="Not trusted with">非公開の入力、検証前の支払い</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <figure class="wp-fig">
+    <svg viewBox="0 0 720 220" role="img" aria-labelledby="fig4-t">
+      <title id="fig4-t">Figure 4: privilege boundary between the guide and the system</title>
+      <rect class="wp-zone" x="10" y="10" width="330" height="200" rx="10"/><text class="wp-note" x="26" y="34">unprivileged: user session</text>
+      <rect class="wp-zone wp-hi" x="380" y="10" width="330" height="200" rx="10"/><text class="wp-note" x="396" y="34">privileged: root, polkit</text>
+      <g class="wp-box"><rect x="30" y="56" width="140" height="40" rx="6"/><text x="46" y="81">the guide</text></g>
+      <g class="wp-box"><rect x="30" y="140" width="140" height="40" rx="6"/><text x="46" y="165">flake (git)</text></g>
+      <g class="wp-box"><rect x="190" y="98" width="130" height="40" rx="6"/><text x="206" y="123">build (sandbox)</text></g>
+      <g class="wp-box wp-hi"><rect x="400" y="56" width="150" height="40" rx="6"/><text x="416" y="81">approval dialog</text></g>
+      <g class="wp-box"><rect x="400" y="140" width="150" height="40" rx="6"/><text x="416" y="165">switch-to-config</text></g>
+      <g class="wp-box"><rect x="580" y="98" width="110" height="40" rx="6"/><text x="596" y="123">the person</text></g>
+      <path class="wp-line wp-arrow" d="M100 96 V136"/><path class="wp-line wp-arrow" d="M170 160 C185 160 190 140 210 138"/>
+      <path class="wp-line wp-arrow" d="M170 76 H396"/><text class="wp-note" x="210" y="68">request: diff + build result</text>
+      <path class="wp-line wp-arrow" d="M580 118 C565 100 560 90 552 82"/>
+      <path class="wp-line wp-arrow" d="M475 96 V136"/>
+    </svg>
+    <figcaption>図4. 計画している設計：案内役は切り替えを要求でき、許可できるのは、案内役の手が届かないダイアログを通じた利用者だけです。現在、この境界は存在しません（第8節）。</figcaption>
+  </figure>
+</section>
+
+<section id="safety" data-index="安全" aria-labelledby="safety-title">
+  <h2 id="safety-title"><span class="n">5</span>案内役の安全モデル <span class="st st-plan">計画中</span></h2>
+  <p>現在Virgilは、アプリ、タイムゾーン、そしてモデルがあれば本人が提案するその他の変更についても、利用者自身のアカウントでループを実行し、<code>run0</code>で切り替えます。この際、システムのダイアログで利用者のパスワードが求められます。端末内のエージェントもシステムを変更でき、その場合は利用者が<code>sudo</code>を入力します。以下の設計は計画中のものです。</p>
+  <h3>権限の分離</h3>
+  <p>当初の案のように、利用者のセッション内の非特権プロセスとして作ると、案内役はそのアカウントの権限を持つことになります。同じユーザーIDのプロセスは、利用者の認証エージェントを置き換えたり操ったり、そっくりのダイアログを表示したりできます。そこで次の設計にします。案内役は独自のユーザーIDで動き、利用者のセッションバス、入力、自動起動ファイルにはアクセスできません。rootのヘルパーが、要求で指定された1つのストアパスを有効化します。ダイアログはヘルパー側で表示し、そのパスから計算したクロージャの差分を示すため、承認から有効化までの間にflakeが変わることはありません。同じセッションのプロセスがそれでもダイアログに応答できるかは、まだ実験していません。現在はこのどれも存在せず、Virgilもエージェントも所有者のアカウントで動いています（第8節）。</p>
+  <h3>事前承認の方針</h3>
+  <p>利用者は、ロールバックで元に戻せる種類の変更（パッケージの追加やデスクトップ設定の変更など）を事前承認する方針を書けます。方針自体もflakeの一部なので、その変更は他の変更と同じで、承認が必要です。方針、承認の仕組み、秘密情報、ユーザー、起動、ネットワークへの公開に触れる変更は、決して事前承認されません。</p>
+  <h3>元に戻せない操作</h3>
+  <p>次の4種類の操作はどの世代にも含まれず、方針にかかわらず毎回明示的な「はい」が必要です。利用者のデータの削除、金銭の支出、本人としてのメッセージ送信や公開、資金や鍵の移動です。</p>
+  <h3>プロンプトインジェクション</h3>
+  <p>案内役は、読むものに欺かれうると想定します。公表されたプロンプトインジェクション対策は適応型の攻撃に高い確率で破られており[12]、あるエージェント型ブラウザーの提供元は、この問題が完全に解決されることはないと見ています[13]。設計の目標は、欺かれた案内役にできるのは提案だけ、ということです。案内役が読むもののうち、利用者自身の入力でないもの（ウェブページ、メール、ファイル、プログラムの出力、ツールから得たモデルの出力）には出所を付け、データとして扱います。そうした内容を根拠とする操作の提案は、出所とともに利用者に示し、本来なら事前承認される種類であっても必ず承認を求めます。データ、金銭、メッセージには触れられません。利用者がそうした提案をどれくらい承認するかは、想定ではなく測定します。出所の表示は、証明のある唯一の設計が求める、制御の流れとデータの流れの分離とは異なります[14]。</p>
+  <h3>秘密情報</h3>
+  <p>秘密情報は暗号化して保存し（第6節）、必要とするサービスのために復号します。案内役のためではありません。秘密情報がモデルのコンテキストに入るのは、作業にその秘密情報が必要な場合だけで、その用途への利用者の同意なしに第三者のモデルへ送ることはありません。</p>
+  <h3>モデル</h3>
+  <p>案内役は、ホスト型モデル（暗号化して保存し、範囲を限定した利用者の鍵を使用）か、Ollamaやllama.cppを通じたローカルのオープンウェイトモデルで動きます。OSで強制できる性質は1つあります。新しい世代は、案内役のアカウントが持たない認可がなければ有効化されないことです。その他（データ、金銭、メッセージ、秘密情報）は、案内役自身のプログラムとサンドボックスで強制しますが、これらは計画中で実証されていません。現在はシステムによる強制は一つもありません。Virgilもエージェントも所有者のアカウントで動き、Virgilの制限は本人のプログラムによる制限です。</p>
+</section>
+
+<section id="reincarnation" data-index="再生" aria-labelledby="reinc-title">
+  <h2 id="reinc-title"><span class="n">6</span>生まれ変わり <span class="st st-plan">計画中</span></h2>
+  <p>新しいハードウェアへのマシンの復元には、3つのものを使います。</p>
+  <dl class="kv">
+    <dt>構成</dt><dd>flake。利用者が保管している場所から取得します。そこからの再ビルドは、原理上、現在も動作します。</dd>
+    <dt>シークレット</dt><dd>flake内に暗号化して保存し、鍵を持つマシンだけで、sops-nixかagenix（未定）を使って復号します。</dd>
+    <dt>データ</dt><dd>利用者が選ぶ保存先（ディスク、自分のサーバー、S3互換ストレージ）への、エンドツーエンド暗号化されたバックアップ。ホスト型の保存先は、ファイル名も内容も読めません。見えるのは、保存量、日時、送信元アドレスです。</dd>
+  </dl>
+  <p>受け入れテストは、flakeから3台目のコンピューターにインストールし、秘密情報とデータを復元して、3つの確認を行うことです。実機でこれに合格するまで、生まれ変わりを実現したとは主張しません。2つのクロージャのパス一覧のハッシュを比べても何も証明できません。ストアパスは入力から導かれ、各マシンのハードウェアファイル（ディスクのUUID、暗号化デバイスの名前）も入力なので、一覧は構造上必ず異なります。また、名前が同じでも内容が同じとは限りません。</p>
+  <ol>
+    <li>2つのシステム間の<code>nix store diff-closures</code>が、ハードウェア固有のパスだけを示す。</li>
+    <li>2つのシステムに共通するすべてのパスで、<code>nix path-info -r --json</code>が同じNARハッシュを返す。</li>
+    <li>利用者に見える状態の一覧（アカウント、設定、バックアップにあるファイル）が、新しいマシンにそろっている。</li>
+  </ol>
+</section>
+
+<section id="orbis" data-index="The Orbis" aria-labelledby="orbis-title">
+  <h2 id="orbis-title"><span class="n">7</span>The Orbis：プロトコルの素案 <span class="st st-idea">構想</span></h2>
+  <p>このシステムが動くマシン同士がビルド能力を貸し合い、ビルドした側を信頼するのではなく結果を検証し、仕事ごとにLightningで支払いを済ませるネットワークです。この節の内容はまだ何も存在せず、設計の選択肢と既知の問題を記録したものです。</p>
+  <h3>役割とメッセージ</h3>
+  <figure class="wp-fig">
+    <svg viewBox="0 0 720 300" role="img" aria-labelledby="fig5-t">
+      <title id="fig5-t">Figure 5: one job between a requester, a builder and a checker</title>
+      <text x="90" y="24" text-anchor="middle">requester</text><text x="360" y="24" text-anchor="middle">builder</text><text x="630" y="24" text-anchor="middle">checker</text>
+      <path class="wp-life" d="M90 34 V290"/><path class="wp-life" d="M360 34 V290"/><path class="wp-life" d="M630 34 V290"/>
+      <path class="wp-line wp-arrow" d="M90 60 H356"/><text class="wp-note" x="104" y="54">OFFER drv, price, deadline</text>
+      <path class="wp-line wp-arrow" d="M360 90 H94"/><text class="wp-note" x="160" y="84">CLAIM builder key</text>
+      <path class="wp-line wp-arrow" d="M360 130 H94"/><text class="wp-note" x="120" y="124">RESULT out path, NAR hash, signature</text>
+      <path class="wp-line wp-arrow" d="M90 160 H626"/><text class="wp-note" x="380" y="154">CHECK drv (sampled or always)</text>
+      <path class="wp-line wp-arrow" d="M630 190 H94"/><text class="wp-note" x="380" y="184">RESULT NAR hash, signature</text>
+      <path class="wp-line wp-arrow wp-hi-line" d="M90 230 H356"/><text class="wp-note" x="104" y="224">PAY Lightning, if hashes agree</text>
+      <path class="wp-line wp-arrow wp-dash" d="M90 266 H356"/><text class="wp-note" x="104" y="260">RECORD signed outcome</text>
+    </svg>
+    <figcaption>図5. 1つの仕事。検証者は依頼者自身で、一部を抽出して再ビルドする場合もあります。</figcaption>
+  </figure>
+  <ol>
+    <li><strong>募集。</strong>依頼者はderivationのクロージャ、価格、期限を公開します。募集できるのは、入力が公開されているderivationだけです。</li>
+    <li><strong>受諾。</strong>ビルド担当が引き受けます。長期間使う鍵で識別されます。</li>
+    <li><strong>結果。</strong>ビルド担当は、出力パス、その内容のNARハッシュ、両方に対する署名を返します。</li>
+    <li><strong>検証。</strong>独立した検証者（別のビルド担当か依頼者）が、同じderivationを再ビルドします。抽出検査は手抜きのビルド担当を見つけるには十分ですが、悪意のある相手には足りません。1,000件の仕事でまともに振る舞った後、バックドアを1つ返すこともできるからです。実行される出力については、Trustixが提案するように、すべての出力で<em>k</em>件の独立した再ビルドが一致することを規則とします[7]。評判は誰に依頼するかを決めるもので、検証するかどうかを決めるものではありません。</li>
+    <li><strong>支払い。</strong>ハッシュが一致すれば、依頼者は請求に支払います。危険にさらされる手数料はわずかです。しかし、誤った結果による被害はそうではありません。依頼者はそれを実行します。コンパイラー、シェル、ログインサービスの悪意あるビルドが1つあれば、そのマシンと、その後それでビルドしたすべてのものでコードが実行されることになります[15]。そのため、結果を使うのは、依頼者自身の再ビルドか、独立していると信じる別々の理由があるビルド担当同士の一致によって、すべてのコピーを検証した場合だけです。</li>
+    <li><strong>記録。</strong>双方が署名付きの結果を保管し、不一致は公開します。</li>
+  </ol>
+  <h3>既知の問題</h3>
+  <ul>
+    <li><strong>再現できないderivation</strong>は比較で検証できないため、上流で修正されるまで除外します。</li>
+    <li>ビルド担当と検証者の<strong>共謀</strong>は、検証者を無作為に選び、依頼者自身の再ビルドと抽出で照合し、ビルド担当が積み上げた実績の価値を利用することで、不可能にはできないものの高くつくようにします。</li>
+    <li><strong>シビル攻撃用の偽の身元</strong>の問題は未解決です[16]。有償の仕事で得た実績はコストにはならず、知らない依頼者が署名した記録には何の価値もありません。同じ所有者の依頼者とビルド担当は、互いに完璧な実績を書けます。防ぐには希少なもの（保証金、ハードウェアによる証明、知り合い同士の網）が必要ですが、どれも設計していません。</li>
+    <li><strong>プライバシー：</strong>ビルド担当にはderivationが見えます。そのため、非公開のソースは本人のマシンの外へ出しません。</li>
+    <li>GPUでの<strong>推論</strong>は一般にビット単位では再現できないため、この検証は適用できず、対象外です。</li>
+    <li><strong>支払いの順序：</strong>検証後に支払うと、ビルド担当が危険を負います（依頼者はいつでも不一致を主張して結果を手元に残せます）。先に支払うと依頼者が危険を負います。信頼できる第三者なしの公平な交換は、一般には不可能です[17]。結果が食い違ったときに誰に支払うかは未定です。</li>
+  </ul>
+  <h3>改良の共有（任意参加）</h3>
+  <p>案内役があるマシンで行った修正は、flakeの差分です。同意があれば、対象のハードウェアと理由を添えた小さなモジュールとして公開し、他の人が確認してテストビルドし、他のマシンがそれぞれの変更ループを通じて採用できます。採用は常にローカルで、承認を経て、元に戻せます。これによりネットワークの改良は積み重なり、しかも誰も他人のマシンを変える力を持ちません。</p>
+  <p>先行事例：Trustixは、独立したNixビルド担当の出力を追記専用ログで比較します[7]。Reproducible Buildsプロジェクト[8]。</p>
+</section>
+
+<section id="threats" data-index="脅威" aria-labelledby="threats-title">
+  <h2 id="threats-title"><span class="n">8</span>脅威モデル</h2>
+  <div class="apps-wrap">
+    <table class="ledger">
+      <thead><tr><th scope="col">脅威</th><th scope="col">対策</th><th scope="col">状況</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">エージェントがシステムを壊す</th><td data-k="Mitigation">差分、ビルド、承認を経た変更（慣習によるもので、現在は強制する仕組みがない）、ロールバック</td><td data-k="Status"><span class="st st-hand">現在動作（手作業）</span></td></tr>
+        <tr><th scope="row">プロンプトインジェクションでエージェントが行動する</th><td data-k="Mitigation">出所の表示、内容はデータとして扱う、内容に由来する操作には承認</td><td data-k="Status"><span class="st st-plan">計画中</span></td></tr>
+        <tr><th scope="row">エージェントがデータを削除する、または金銭を使う</th><td data-k="Mitigation">元に戻せない種類は毎回明示的な「はい」が必要</td><td data-k="Status"><span class="st st-plan">計画中</span></td></tr>
+        <tr><th scope="row">秘密情報がモデル提供者に漏れる</th><td data-k="Mitigation">秘密情報はエージェントではなくサービスのために復号し、用途ごとに同意を得る</td><td data-k="Status"><span class="st st-plan">計画中</span></td></tr>
+        <tr><th scope="row">改ざんされたベンダーのパッケージ</th><td data-k="Mitigation">更新のたびにリポジトリーの署名を手作業で確認し、ハッシュをflakeに固定します。ビルドが強制するのはハッシュだけです。署名の確認を取得の処理に組み込むことは計画中です。</td><td data-k="Status"><span class="st st-hand">現在動作（手作業）</span></td></tr>
+        <tr><th scope="row">侵害されたバイナリキャッシュ</th><td data-k="Mitigation">現在は対策がありません。署名は通信経路を守りますが、ビルド側は守りません。侵害されたキャッシュは本物の鍵で署名します。計画中：一部を再ビルドして比較。構想：複数の独立したビルド担当（Trustix [7]）。</td><td data-k="Status"><span class="st st-plan">計画中</span></td></tr>
+        <tr><th scope="row">盗まれたノートパソコン</th><td data-k="Mitigation">ディスク全体の暗号化（LUKS）、鍵の失効、別の場所での復元</td><td data-k="Status"><span class="st st-today">暗号化：現在動作</span> <span class="st st-plan">その他：計画中</span></td></tr>
+        <tr><th scope="row">テレメトリーと追跡</th><td data-k="Mitigation">私たち自身のコードが自ら行う通信は2種類です。天気と、1時間ごとの更新確認です。台帳にはこれまでに見つけたものを記載していますが、まだ完全ではありません（時刻同期、ブラウザー自体のバックグラウンド通信、Tailscaleのログを追加中です）。通信のキャプチャに基づくテストを計画しています。</td><td data-k="Status"><span class="st st-dev">開発中</span></td></tr>
+        <tr><th scope="row">不正なOrbisのビルド担当</th><td data-k="Mitigation">無作為の検査、ハッシュによる比較、検証後の支払い</td><td data-k="Status"><span class="st st-idea">構想</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <h3>攻撃者</h3>
+  <p>上の表は脅威を挙げたものです。ここでは、その背後にいる者と、できることを挙げます。現在、基準となるノートパソコンでは、エージェントのアカウントは二重にroot相当です（<code>docker</code>グループに属し、Nixの<code>trusted-user</code>でもあります）。そのため「現在」の欄は短くなります。</p>
+  <div class="apps-wrap">
+    <table class="ledger">
+      <thead><tr><th scope="col">攻撃者</th><th scope="col">現在</th><th scope="col">計画した設計の実現後</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">案内役が読むもの（ページ、メール、ファイル）を書く者</th><td data-k="Today">所有者の権限を持つエージェントを操れる</td><td data-k="After the planned design">案内役に提案させることはできる。読んだ内容に由来する提案には必ず「はい」が必要で、データ、金銭、メッセージには触れられない</td></tr>
+        <tr><th scope="row">悪意あるflakeの入力、または侵害されたnixpkgsのコミッター</th><td data-k="Today">ビルド中のコード実行と、次の切り替え時の有効化でのrootとしての実行</td><td data-k="After the planned design">同じ。ロックファイルの差分の確認が唯一の検査。この設計では解決されない</td></tr>
+        <tr><th scope="row">利用者として動き、承認を待ち受けるマルウェア</th><td data-k="Today">すでに利用者の権限を持つ</td><td data-k="After the planned design">案内役は独自のユーザーIDで動作。同じセッションのプロセスがダイアログに応答できるかは未検証</td></tr>
+        <tr><th scope="row">電源が切れたマシンに触れる者（イービルメイド攻撃）</th><td data-k="Today">起動の連鎖を改変できる。ブートパーティションは暗号化されておらず、セキュアブートは無効</td><td data-k="After the planned design">未対応（NixOS向けのセキュアブートは存在する：<a href="https://github.com/nix-community/lanzaboote">Lanzaboote</a>）</td></tr>
+        <tr><th scope="row">わずかに誤った差分を返すモデル提供者</th><td data-k="Today">ビルドできる誤った変更が承認されうる</td><td data-k="After the planned design">同じ。ただし、示される差分と切り替え後の確認で範囲が狭まる</td></tr>
+        <tr><th scope="row">何でも承認する利用者</th><td data-k="Today">何でも</td><td data-k="After the planned design">何でも。差分を開かずに承認される頻度は測定する</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <h3>目指さないこと</h3>
+  <p>この設計は、利用者が承認した有害な変更からは守りません。ベンダーのアプリは閉じ込めません。データを元に戻せるようにはしません。ファイル、アプリのデータ、メッセージ、支払いはどの世代にも含まれません。ロックしていないマシンをキーボードの前の人から守らず、ハードウェアやファームウェアのサプライチェーンも守りません。</p>
+  <h3>不変条件</h3>
+  <p>それぞれ検証できる形で述べます。それぞれに、破られたら失敗するテストが必要です。テストはまだ一つもなく、4つのどれも現在は成り立っていません。</p>
+  <ol>
+    <li><strong>I1。</strong>起動しているシステムは常に、gitに記録されたflakeのリビジョンのビルドに成功して出力されたストアパスである。（現在は、有効化が失敗した後や、コミットしていないツリーから再ビルドした後には成り立ちません。基準となるノートパソコンの世代は、すべて「Configuration Revision: Unknown」と表示されます。）</li>
+    <li><strong>I2。</strong>利用者がそのストアパスそのものを承認しない限り、どの世代も有効化されない。</li>
+    <li><strong>I3。</strong>有効化がどのように失敗しても、実行中のシステムと起動時の既定は前の世代である。</li>
+    <li><strong>I4。</strong>案内役のアカウントは、秘密情報を読むことも、一覧にないホストへパケットを送ることも、作業ツリーの外へ書き込むこともできない。</li>
+  </ol>
+</section>
+
+<section id="status" data-index="実現済みと計画" aria-labelledby="status-title">
+  <h2 id="status-title"><span class="n">9</span>実現済みと計画</h2>
+  <ul class="statlist">
+    <li><span>マシン全体を1つのflakeに記述し、入力を固定</span><span class="st st-today">現在動作</span></li>
+    <li><span>世代とロールバック</span><span class="st st-today">現在動作</span></li>
+    <li><span>ベンダーのパッケージ：署名を手作業で確認し、ハッシュを固定</span><span class="st st-hand">現在動作（手作業）</span></li>
+    <li><span>端末内のエージェントが実行する変更ループ（1台のノートパソコンで2026年12月18日から。現在、エージェントを止めるものは慣習だけ）</span><span class="st st-hand">現在動作（手作業）</span></li>
+    <li><span>NixOSの上にインストールする、共有ディストリビューションモジュール（<a href="ja/install.html">バージョン0.1</a>）</span><span class="st st-today">現在動作</span></li>
+    <li><span>プレビュー版インストーライメージ（Calamares + 既定でLUKS2暗号化、CIでテスト済み）</span><span class="st st-dev">プレビュー</span></li>
+    <li><span>案内役のウィンドウ（システムのパスワードダイアログによる承認）</span><span class="st st-today">現在動作</span></li>
+    <li><span>独自のユーザーIDで動く案内役、事前承認の方針</span><span class="st st-plan">計画中</span></li>
+    <li><span>秘密情報の暗号化、暗号化バックアップ、生まれ変わりのテスト</span><span class="st st-plan">計画中</span></li>
+    <li><span>自分のマシン間のリモートビルド（案内付き）</span><span class="st st-plan">計画中</span></li>
+    <li><span>The Orbis：仕事ごとに支払う検証済みの計算</span><span class="st st-idea">構想</span></li>
+    <li><span>案内役同士での、確認を経た改良の共有</span><span class="st st-idea">構想</span></li>
+  </ul>
+</section>
+
+<section id="prior-art" data-index="先行事例" aria-labelledby="prior-title">
+  <h2 id="prior-title"><span class="n">10</span>先行事例</h2>
+  <p>本書が依拠するものの大半はすでに存在し、計画の一部はすでに別の場所に存在します。私たち独自なのは組み合わせです。NixOS上の一般向けデスクトップと、記述を通じてのみそれを変更するエージェントです。</p>
+  <ul>
+    <li><strong>NixOSそのもの。</strong><code>nixos-rebuild test</code>と<code>build-vm</code>は、変更を起動時の既定にせずに試します。<a href="https://nixos.org/manual/nixos/stable/#sec-nixos-tests">NixOSテストフレームワーク</a>は仮想マシンでシステムを起動して検査します。NixOSが対応する<a href="https://systemd.io/AUTOMATIC_BOOT_ASSESSMENT/">systemdのブートカウント</a>は、新しい項目が起動に失敗すると前の項目に戻ります。ロールバックは人の指示を待つ必要がありません。</li>
+    <li><strong>Guix System。</strong>同じ関数型モデルで、代替物を独立したビルドと比較する<a href="https://guix.gnu.org/manual/html_node/Invoking-guix-challenge.html"><code>guix challenge</code></a>と、長年の実績があるフルソースのブートストラップを備えます。</li>
+    <li><strong>Fedora Silverblueとostree。</strong>ロールバックできる、イメージベースのアトミックな更新です。<code>/etc</code>はデプロイごとに3方向マージされ、<code>/var</code>はそのまま残されます（<a href="https://ostreedev.github.io/ostree/deployment/">ostreeのデプロイ</a>）。ここでのロールバックと同じ境界です。</li>
+    <li><strong>openSUSE MicroOSとAeon</strong>（<a href="https://microos.opensuse.org/">Btrfsスナップショットによるトランザクション型更新</a>）、<strong>Ubuntu Core</strong>（<a href="https://ubuntu.com/core">元に戻せるトランザクション型のsnap。既定で閉じ込め</a>）、そして<strong>Qubes OS</strong>（<a href="https://www.qubes-os.org/">ロールバックではなく区画化</a>）。Qubesは、この設計が答えていない問いに答えています。侵害されたエージェントを利用者のデータから遠ざける方法です。</li>
+    <li><strong>OS内のエージェント。</strong>Windowsには、エージェント用の別アカウント、監査ログ、操作ごとの同意を備えた<a href="https://support.microsoft.com/en-us/windows/experimental-agentic-features-a25ede8a-e4c2-4841-85a8-44839191dfb3">agent workspace</a>があります。この設計にまだ欠けている分離であり、クロスプロンプトインジェクションへの注意も促しています。Canonicalは、制限下でのローカル推論とエージェント型ワークフローを<a href="https://discourse.ubuntu.com/t/the-future-of-ai-in-ubuntu/81130">発表</a>しています。NixOSでは、同じループ（計画、サンドボックス、提案、検証、適用）を持つコミュニティーのプロジェクトが<a href="https://discourse.nixos.org/t/agentic-control-layer-for-nixos-that-proposes-patches-instead-of-mutating-directly/77419">NixOSのフォーラムで議論</a>されました。</li>
+    <li><strong>研究。</strong>スケジューリングとアクセス制御を備えたエージェントカーネルAIOS [18]、OS-Copilot [19]、コンピューターやインフラを操作するエージェントのベンチマーク：OSWorld [20]、Terminal-Bench [21]、ITBench [22]、IaC-Eval [23]。公表された研究で最も近い、Nixパッケージを書くLLMエージェントVibenix [24]。インジェクションについては、CaMeL [14]と設計パターンの論文[25]。</li>
+  </ul>
+</section>
+<section id="references" data-index="参考文献" aria-labelledby="refs-title">
+  <h2 id="refs-title"><span class="n">11</span>参考文献</h2>
+  <ol class="refs">
+    <li>E. Dolstra. <a href="https://edolstra.github.io/pubs/phd-thesis.pdf">The Purely Functional Software Deployment Model</a>. PhD thesis, Utrecht University, 2006.</li>
+    <li>E. Dolstra, A. Löh, N. Pierron. <a href="https://edolstra.github.io/pubs/nixos-jfp-final.pdf">NixOS: A Purely Functional Linux Distribution</a>. Journal of Functional Programming, 2010.</li>
+    <li><a href="https://nixos.org/manual/nixos/stable/#sec-rollback">NixOSマニュアル：設定変更のロールバック</a>。</li>
+    <li><a href="https://nix.dev/manual/nix/latest/advanced-topics/distributed-builds">Nixマニュアル：リモートビルド</a>。</li>
+    <li><a href="https://github.com/polkit-org/polkit">polkit</a>.</li>
+    <li>J. Malka, S. Zacchiroli, T. Zimmermann. <a href="https://arxiv.org/abs/2501.15919">Does Functional Package Management Enable Reproducible Builds at Scale? Yes.</a> 22nd International Conference on Mining Software Repositories (MSR), 2025.</li>
+    <li><a href="https://github.com/nix-community/trustix">Trustix</a>.</li>
+    <li><a href="https://reproducible-builds.org/">Reproducible Builds</a>.</li>
+    <li>J. Poon, T. Dryja. <a href="https://lightning.network/lightning-network-paper.pdf">The Bitcoin Lightning Network</a>. 2016.</li>
+    <li>S. Nakamoto. <a href="https://bitcoin.org/bitcoin.pdf">Bitcoin: A Peer-to-Peer Electronic Cash System</a>. 2008.</li>
+    <li>M. Nasr, N. Carlini et al. <a href="https://arxiv.org/abs/2510.09023">The Attacker Moves Second</a>. 2025.</li>
+    <li>OpenAI. <a href="https://openai.com/index/hardening-atlas-against-prompt-injection/">Continuously hardening ChatGPT Atlas against prompt injection attacks</a>. 2025.</li>
+    <li>E. Debenedetti et al. <a href="https://arxiv.org/abs/2503.18813">Defeating Prompt Injections by Design</a> (CaMeL). 2025.</li>
+    <li>K. Thompson. <a href="https://dl.acm.org/doi/10.1145/358198.358210">Reflections on Trusting Trust</a>. Communications of the ACM, 1984.</li>
+    <li>J. Douceur. <a href="https://www.microsoft.com/en-us/research/publication/the-sybil-attack/">The Sybil Attack</a>. IPTPS, 2002.</li>
+    <li>信頼できる第三者なしの公平な交換について：<a href="https://eprint.iacr.org/2024/1930">IACR ePrint 2024/1930</a>（PagniaとGärtner、1999年を引用）。</li>
+    <li>K. Mei et al. <a href="https://arxiv.org/abs/2403.16971">AIOS: LLM Agent Operating System</a>. 2024.</li>
+    <li>Z. Wu et al. <a href="https://arxiv.org/abs/2402.07456">OS-Copilot</a>. 2024.</li>
+    <li>T. Xie et al. <a href="https://arxiv.org/abs/2404.07972">OSWorld</a>. 2024.</li>
+    <li>M. Merrill et al. <a href="https://arxiv.org/abs/2601.11868">Terminal-Bench</a>. 2026.</li>
+    <li>S. Jha et al. <a href="https://arxiv.org/abs/2502.05352">ITBench</a>. 2025.</li>
+    <li>P. Kon et al. <a href="https://proceedings.neurips.cc/paper_files/paper/2024/hash/f26b29298ae8acd94bd7e839688e329b-Abstract.html">IaC-Eval</a>. NeurIPS, 2024.</li>
+    <li><a href="https://www.ndss-symposium.org/wp-content/uploads/lastx2026-35.pdf">Vibenix: An AI Assistant for Software Packaging with Nix</a>. NDSS LAST-X, 2026.</li>
+    <li>L. Beurer-Kellner et al. <a href="https://arxiv.org/abs/2506.08837">Design Patterns for Securing LLM Agents against Prompt Injections</a>. 2025.</li>
+  </ol>
+</section>
+
+  </article>
+</div>
+
+</main>
+</body>
+</html>

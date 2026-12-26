@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="ja" dir="ltr" data-locale="ja" class="no-js">
+<head>
+<base href="../">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>マニュアル · Tlonix</title>
+<meta name="description" content="Tlonixのマニュアル：flakeからのインストール、アプリ、キー、更新、ファイルごとの構成、コマンドで見る変更の流れ、トラブルシューティング、ネットワーク台帳、空の内部、よくある質問。">
+<meta name="theme-color" content="#040405">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="img/brand/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="img/brand/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="マニュアル · Tlonix">
+<meta property="og:description" content="Tlonixのマニュアル：flakeからのインストール、アプリ、キー、更新、ファイルごとの構成、コマンドで見る変更の流れ、トラブルシューティング、ネットワーク台帳、空の内部、よくある質問。">
+<meta property="og:url" content="https://tlonix.com/ja/manual.html">
+<link rel="canonical" href="https://tlonix.com/ja/manual.html">
+<!-- i18n: the same page in each language -->
+<link rel="alternate" hreflang="en" href="https://tlonix.com/manual.html">
+<link rel="alternate" hreflang="de" href="https://tlonix.com/de/manual.html">
+<link rel="alternate" hreflang="fr" href="https://tlonix.com/fr/manual.html">
+<link rel="alternate" hreflang="es" href="https://tlonix.com/es/manual.html">
+<link rel="alternate" hreflang="pt-BR" href="https://tlonix.com/pt-BR/manual.html">
+<link rel="alternate" hreflang="ru" href="https://tlonix.com/ru/manual.html">
+<link rel="alternate" hreflang="ja" href="https://tlonix.com/ja/manual.html">
+<link rel="alternate" hreflang="zh" href="https://tlonix.com/zh/manual.html">
+<link rel="alternate" hreflang="ko" href="https://tlonix.com/ko/manual.html">
+<link rel="alternate" hreflang="x-default" href="https://tlonix.com/manual.html">
+<meta property="og:image" content="https://tlonix.com/img/brand/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="計算で描いた夜空に重ねたTlonixのワードマーク">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="css/sky.css">
+<script src="brand.js"></script>
+<script src="js/tz-places.js"></script>
+<script src="js/astro.js"></script>
+<script src="js/theme.js"></script>
+<script>document.documentElement.classList.replace("no-js", "js")</script>
+<script src="js/vendor/langkit-format.js" defer></script>
+<script src="ja/messages.js" defer></script>
+<script src="js/common.js" defer></script>
+<script src="account/loader.js" defer></script>
+<script src="js/music.js" defer></script>
+<script src="js/sky-spec.js" defer></script>
+<script src="js/molecules-data.js" defer></script>
+<script src="js/molecules.js" defer></script>
+<script src="js/place.js" defer></script>
+<script src="js/sky-data.js" defer></script>
+<script src="js/sky.js" defer></script>
+</head>
+<body>
+<noscript><nav class="wrap noscript-nav" aria-label="ページ"><a href="ja/index.html">概要</a> · <a href="ja/sky.html">空</a> · <a href="ja/worlds.html">ワールド</a> · <a href="ja/music.html">音楽</a> · <a href="ja/spiral.html">スパイラル</a> · <a href="ja/start.html">はじめに</a> · <a href="ja/install.html">インストール</a> · <a href="ja/apps.html">アプリと乗り換え</a> · <a href="ja/guide.html">案内役のVirgil</a> · <a href="ja/hardware.html">ハードウェア</a> · <a href="ja/mission.html">ミッションとロードマップ</a> · <a href="ja/technology.html">仕組み</a> · <a href="ja/sovereignty.html">自由の技術</a> · <a href="ja/thesis.html">これから向かう先</a> · <a href="ja/orbis.html">Orbis</a> · <a href="ja/library.html">ライブラリ</a> · <a href="ja/frontier.html">フロンティア</a> · <a href="ja/whitepaper.html">ホワイトペーパー</a> · <a href="ja/contribute.html">貢献する</a> · <a href="ja/log.html">ログ</a></nav></noscript>
+
+<main id="main">
+
+<section class="band-top short" aria-labelledby="page-title">
+  <div class="art sky" data-sky="band" data-mood="fog" aria-hidden="true"></div>
+  <div class="wrap">
+    <p class="eyebrow"><span>マニュアル</span><span class="sep" aria-hidden="true"></span><span>VIII</span></p>
+    <h1 id="page-title">マニュアル。<em>どの部分も確かめられます。</em></h1>
+    <p class="lede">インストール、日常の使い方、キー、更新、ファイルごとの構成、トラブルシューティング、把握しているネットワーク通信、そして空の計算方法。2026年12月18日に基準のノートPCから読み取ったものです。</p>
+  </div>
+</section>
+
+<div class="wrap doc-grid">
+  <nav class="toc" aria-label="目次">
+    <span class="label">目次</span>
+    <ol>
+      <li><a href="ja/manual.html#install">flakeからインストール</a></li>
+      <li><a href="ja/manual.html#apps">アプリの追加と削除</a></li>
+      <li><a href="ja/manual.html#keys">キー</a></li>
+      <li><a href="ja/manual.html#update">更新</a></li>
+      <li><a href="ja/manual.html#flake">ファイルごとに見るflake</a></li>
+      <li><a href="ja/manual.html#change-loop">コマンドで見る変更の流れ</a></li>
+      <li><a href="ja/manual.html#troubleshooting">トラブルシューティング</a></li>
+      <li><a href="ja/manual.html#ledger">ネットワーク台帳</a></li>
+      <li><a href="ja/manual.html#sky">生きた空の内側</a></li>
+      <li><a href="ja/manual.html#worlds">絵がワールドになるまで</a></li>
+      <li><a href="ja/manual.html#compute">より強力なマシンを借りる</a></li>
+      <li><a href="ja/manual.html#reincarnation">シークレットと再生</a></li>
+      <li><a href="ja/manual.html#scenarios">いつ何が起きるか</a></li>
+      <li><a href="ja/manual.html#vendor">ベンダーパッケージの検証</a></li>
+      <li><a href="ja/manual.html#faq">よくある質問</a></li>
+      <li><a href="ja/manual.html#site">このウェブサイト</a></li>
+      <li><a href="ja/manual.html#glossary">用語集</a></li>
+    </ol>
+  </nav>
+
+  <div class="prose">
+
+<section id="install" data-index="インストール" aria-labelledby="install-title">
+  <h2 id="install-title"><span class="n">01 · <span class="st st-today">NixOSで現在動作</span></span>Tlonix 0.1をインストール</h2>
+  <p class="lead">誰でもインストールできる最初のバージョンです。NixOSの上に、見た目と土台と案内役のVirgilを載せたものです。プレビュー版のインストーラーイメージ<span data-os></span> 0.3.0-previewもありますが、今のところ仮想マシンでのみ試験し、実機ではまだ試していません。手順を追ったページは<a href="ja/install.html">インストール</a>、近道は<a href="ja/start.html">はじめに</a>です。</p>
+  <h3>NixOS上で</h3>
+  <p><a href="https://nixos.org/download/">公式イメージ</a>からNixOS 26.11をインストールし、次を実行します：</p>
+<pre><span class="p">$ </span>cd /etc/nixos
+<span class="p">$ </span>sudo nix --extra-experimental-features 'nix-command flakes' flake init -t github:bitbaum/tlonix
+<span class="p">$ </span>sudo nixos-rebuild switch --flake /etc/nixos#tlonix</pre>
+  <p>ログアウトして、もう一度ログインします。</p>
+  <h3>空だけを、Nixを備えた任意のPlasma 6デスクトップで</h3>
+<pre><span class="p">$ </span>nix run github:bitbaum/tlonix#install-sky</pre>
+  <p>それ自体が行うネットワーク通信は二種類で、どちらも設定一つで止められます。毎時の更新と、<code>api.open-meteo.com</code>からの天気です。場所は0.1°単位に丸めます（空は表示中に、時計は開いたときに取得します）。空にはアクセラレーション対応のグラフィックスカードが必要です。代わりにプロセッサで描くと、プロセッサコアを1.6～2.8個使います。グラフィックスカードでの負荷はまだ計測していません。</p>
+  <p>すべての主張の確かめ方と元に戻す方法：<a href="https://github.com/bitbaum/tlonix/blob/main/docs/install.md">docs/install.md</a>。</p>
+  <h3>何かを変えたら、再ビルド</h3>
+<pre><span class="c"># /etc/nixos/configuration.nix</span>
+environment.systemPackages = [ pkgs.blender ];
+
+<span class="p">$ </span>nixos-rebuild build --flake /etc/nixos#tlonix          <span class="c"># prove, without switching</span>
+<span class="p">$ </span>sudo nixos-rebuild switch --flake /etc/nixos#tlonix    <span class="c"># switch</span></pre>
+  <h3>元に戻す</h3>
+<pre><span class="p">$ </span>sudo nixos-rebuild list-generations
+<span class="p">$ </span>sudo nixos-rebuild switch --rollback --no-reexec</pre>
+  <p>または、ブートメニューで古い項目を選びます。基準のノートPCは15個（<code>boot.loader.systemd-boot.configurationLimit = 15</code>）を保持し、14日より古い世代を毎週ガベージコレクションします。</p>
+</section>
+
+<section id="apps" data-index="アプリ" aria-labelledby="apps-title">
+  <h2 id="apps-title"><span class="n">02 · <span class="st st-today">現在動作</span></span>アプリの追加と削除</h2>
+  <p class="lead">ソフトウェアは記述の一部です。アプリを追加するには行を足して再ビルドし、削除するには行を消します。ホームフォルダ内のアプリのファイルは、自分で削除するまで残ります。パッケージ本体は次のガベージコレクションでディスクから消えます。</p>
+<pre><span class="c"># home/&lt;you&gt;.nix</span>
+home.packages = with pkgs; [
+  blender
+  inkscape
+];
+
+<span class="p">$ </span>sudo nixos-rebuild switch --flake ~/nixos-config#&lt;host&gt;</pre>
+  <p>パッケージ名は<a href="https://search.nixos.org/packages">search.nixos.org</a>か、ターミナルで調べます：</p>
+<pre><span class="p">$ </span>nix search nixpkgs blender</pre>
+  <h3>インストールせずに一度だけ試す</h3>
+<pre><span class="p">$ </span>nix shell nixpkgs#cowsay -c cowsay hello</pre>
+  <p>ストアに取得して実行し、シェルを閉じると環境から消えます。次のガベージコレクションでディスクからも削除されます。</p>
+  <h3>Flatpak、AppImage、ウェブから入手したプログラム</h3>
+  <p>Flatpakは既定でオフです。flakeに一行加えるとオンになり、Discoverも付いてきます。AppImageは直接実行できます。Tlonixがbinfmtで<code>programs.appimage</code>を有効にしています。ウェブからダウンロードした一般的なLinuxバイナリは、システムライブラリが決まった場所にあることを前提とします。Tlonixは<code>nix-ld</code>も有効にしているので、たいていはそのまま動きます。</p>
+</section>
+
+<section id="keys" data-index="キー" aria-labelledby="keys-title">
+  <h2 id="keys-title"><span class="n">03 · <span class="st st-today">現在動作</span></span>キー</h2>
+  <p class="lead">Metaでランチャーが開き、Meta+SpaceでVirgilが開き、Meta+Kでお使いのコンピュータの現在のキーがすべて表示されます。Plasma自体のキーはそのままですが、一つだけ例外があります。Meta+Shift+Sは設定を開き、Printは画面を撮影します。<kbd>Meta</kbd>はWindowsロゴの付いたキーです。どのキーもシステム設定の「ショートカット」で変更できます。</p>
+  <h3>Virgilと、いろいろなものを開くキー</h3>
+  <div class="apps-wrap"><table class="keys">
+    <tbody>
+      <tr data-tlonix-key="virgil"><th scope="row"><kbd>Meta</kbd> <kbd>Space</kbd></th><td>Virgilを開く・閉じる</td></tr>
+      <tr data-tlonix-key="virgilSpeak"><th scope="row"><kbd>Meta</kbd> <kbd>Alt</kbd> <kbd>Space</kbd></th><td>話しかける：キーを押したまま話して離す。または軽く押して話し、止める</td></tr>
+      <tr data-tlonix-key="sheet"><th scope="row"><kbd>Meta</kbd> <kbd>K</kbd></th><td>現在のキーをすべて表示する</td></tr>
+      <tr data-tlonix-key="terminal"><th scope="row"><kbd>Meta</kbd> <kbd>Enter</kbd></th><td>ターミナル</td></tr>
+      <tr data-tlonix-key="dropDown"><th scope="row"><kbd>Meta</kbd> <kbd>Ctrl</kbd> <kbd>Enter</kbd></th><td>すべての上に降りてくるターミナル。同じキーで隠れ、中で動いているものは続きます</td></tr>
+      <tr data-tlonix-key="browser"><th scope="row"><kbd>Meta</kbd> <kbd>Shift</kbd> <kbd>Enter</kbd></th><td>ブラウザ</td></tr>
+      <tr data-tlonix-key="music"><th scope="row"><kbd>Meta</kbd> <kbd>Shift</kbd> <kbd>M</kbd></th><td>音楽</td></tr>
+      <tr data-tlonix-key="files"><th scope="row"><kbd>Meta</kbd> <kbd>Shift</kbd> <kbd>F</kbd></th><td>ファイル</td></tr>
+      <tr data-tlonix-key="settings"><th scope="row"><kbd>Meta</kbd> <kbd>Shift</kbd> <kbd>S</kbd></th><td>設定</td></tr>
+      <tr data-tlonix-key="world"><th scope="row"><kbd>Meta</kbd> <kbd>Shift</kbd> <kbd>W</kbd></th><td>別のワールド</td></tr>
+      <tr data-tlonix-key="colour"><th scope="row"><kbd>Meta</kbd> <kbd>Shift</kbd> <kbd>C</kbd></th><td>画面上の色を選んでコピー</td></tr>
+      <tr data-tlonix-key="tiles"><th scope="row"><kbd>Meta</kbd> <kbd>Alt</kbd> <kbd>T</kbd></th><td>タイル表示のオン・オフ：ウィンドウが自分で場所を見つけます</td></tr>
+      <tr data-tlonix-key="fullScreen"><th scope="row"><kbd>Meta</kbd> <kbd>Alt</kbd> <kbd>M</kbd></th><td>全画面表示と解除</td></tr>
+      <tr data-tlonix-key="pin"><th scope="row"><kbd>Meta</kbd> <kbd>Alt</kbd> <kbd>O</kbd></th><td>ウィンドウを最前面かつ全デスクトップに表示。同じキーで解除</td></tr>
+      <tr data-tlonix-key="desktopGo"><th scope="row"><kbd>Meta</kbd> <kbd>Ctrl</kbd> <kbd>1…4</kbd></th><td>デスクトップ1、2、3、4へ移動</td></tr>
+      <tr data-tlonix-key="desktopSend"><th scope="row"><kbd>Meta</kbd> <kbd>Alt</kbd> <kbd>1…4</kbd></th><td>ウィンドウをそのデスクトップへ送り、自分はここに残る</td></tr>
+      <tr><th scope="row"><kbd>Meta</kbd> <kbd>Alt</kbd> <kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd></th><td>その方向のウィンドウへ移動</td></tr>
+      <tr><th scope="row"><kbd>Meta</kbd> <kbd>Alt</kbd> <kbd>Shift</kbd> <kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd></th><td>タイル：そのウィンドウと位置を入れ替える</td></tr>
+      <tr><th scope="row"><kbd>Meta</kbd> <kbd>Ctrl</kbd> <kbd>Alt</kbd> <kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd></th><td>タイル：このウィンドウを広く、狭く、高く、低くする</td></tr>
+    </tbody>
+  </table></div>
+  <p>最初は横一列のデスクトップが4つあります。設定で追加するか、Virgilに頼むと、次の番号が付きます。フランス語キーボードのように数字の入力にShiftが必要な場合は、Shiftも押します。</p>
+  <h3>画面の撮影と録画</h3>
+  <div class="apps-wrap"><table class="keys">
+    <tbody>
+      <tr><th scope="row"><kbd>Print</kbd></th><td>撮影する：範囲を囲むか、対象を選びます。Extract Textで中の文字をコピーできます</td></tr>
+      <tr><th scope="row"><kbd>Meta</kbd> <kbd>Shift</kbd> <kbd>Print</kbd></th><td>囲んだ部分を撮影</td></tr>
+      <tr><th scope="row"><kbd>Meta</kbd> <kbd>Print</kbd></th><td>このウィンドウを撮影</td></tr>
+      <tr><th scope="row"><kbd>Meta</kbd> <kbd>R</kbd></th><td>囲んだ部分を録画。同じキーで停止</td></tr>
+      <tr><th scope="row"><kbd>Meta</kbd> <kbd>Ctrl</kbd> <kbd>R</kbd></th><td>ウィンドウを録画。同じキーで停止</td></tr>
+      <tr><th scope="row"><kbd>Meta</kbd> <kbd>Alt</kbd> <kbd>R</kbd></th><td>画面全体を録画。同じキーで停止</td></tr>
+    </tbody>
+  </table></div>
+  <h3>デスクトップ</h3>
+  <div class="apps-wrap"><table class="keys">
+    <tbody>
+      <tr><th scope="row"><kbd>Meta</kbd></th><td>アプリケーションランチャーを開く。入力すると検索できます</td></tr>
+      <tr><th scope="row"><kbd>Meta</kbd> <kbd>W</kbd></th><td>すべてのウィンドウとデスクトップの一覧</td></tr>
+      <tr><th scope="row"><kbd>Alt</kbd> <kbd>Tab</kbd></th><td>ウィンドウを切り替える</td></tr>
+      <tr><th scope="row"><kbd>Meta</kbd> <kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd></th><td>ウィンドウを画面の半分か4分の1に配置</td></tr>
+      <tr><th scope="row"><kbd>Meta</kbd> <kbd>PgUp</kbd> / <kbd>PgDn</kbd></th><td>最大化／最小化</td></tr>
+      <tr><th scope="row"><kbd>Meta</kbd> <kbd>T</kbd></th><td>カスタムタイル配置を編集</td></tr>
+      <tr><th scope="row"><kbd>Meta</kbd> <kbd>D</kbd></th><td>デスクトップと空をのぞく</td></tr>
+      <tr><th scope="row"><kbd>Meta</kbd> <kbd>1</kbd>…<kbd>9</kbd></th><td>パネルにピン留めしたアプリを位置順に起動</td></tr>
+      <tr><th scope="row"><kbd>Meta</kbd> <kbd>Ctrl</kbd> <kbd>←</kbd> <kbd>→</kbd></th><td>仮想デスクトップ間を移動</td></tr>
+      <tr><th scope="row"><kbd>Meta</kbd> <kbd>V</kbd></th><td>クリップボードの履歴</td></tr>
+      <tr><th scope="row"><kbd>Meta</kbd> <kbd>B</kbd></th><td>電源プロファイルを切り替える</td></tr>
+      <tr><th scope="row"><kbd>Meta</kbd> <kbd>L</kbd></th><td>画面をロック</td></tr>
+      <tr><th scope="row"><kbd>Meta</kbd> <kbd>Ctrl</kbd> <kbd>Esc</kbd></th><td>応答しなくなったウィンドウを強制終了</td></tr>
+      <tr><th scope="row"><kbd>Ctrl</kbd> <kbd>Alt</kbd> <kbd>Del</kbd></th><td>ログアウト、再起動、シャットダウン</td></tr>
+    </tbody>
+  </table></div>
+  <code class="check">grep -E "^(Overview|Window Quick Tile|Lock Session)" ~/.config/kglobalshortcutsrc</code>
+  <h3>ターミナル</h3>
+  <p>ターミナルはkittyで、kittyのウィンドウはすべてzellijで開きます。zellijは、ペイン、タブ、ウィンドウを閉じても続くセッションを加えます。キーはzellijの既定のままです：</p>
+  <div class="apps-wrap"><table class="keys">
+    <tbody>
+      <tr><th scope="row"><kbd>Alt</kbd> <kbd>N</kbd></th><td>新しいペイン</td></tr>
+      <tr><th scope="row"><kbd>Alt</kbd> <kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd></th><td>ペイン間を移動</td></tr>
+      <tr><th scope="row"><kbd>Ctrl</kbd> <kbd>P</kbd></th><td>ペインモード：分割、閉じる、全画面</td></tr>
+      <tr><th scope="row"><kbd>Ctrl</kbd> <kbd>T</kbd></th><td>タブモード：新規、名前変更、切り替え</td></tr>
+      <tr><th scope="row"><kbd>Ctrl</kbd> <kbd>S</kbd></th><td>出力のスクロールと検索</td></tr>
+      <tr><th scope="row"><kbd>Ctrl</kbd> <kbd>O</kbd>の後に<kbd>D</kbd></th><td>デタッチ。セッションは動き続けます</td></tr>
+      <tr><th scope="row"><kbd>Ctrl</kbd> <kbd>G</kbd></th><td>zellijのキーをロックし、中のプログラムにすべて渡す</td></tr>
+    </tbody>
+  </table></div>
+  <p>ターミナルでは文字を選択するとコピーされます。Shiftを押しながら選択した場合は<kbd>Ctrl</kbd> <kbd>C</kbd>でコピーします。その方法で何も選択していなければ、<kbd>Ctrl</kbd> <kbd>C</kbd>はいつもどおり実行中のものを止めます。<kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>V</kbd>で貼り付けます。</p>
+</section>
+
+<section id="update" data-index="更新" aria-labelledby="update-title">
+  <h2 id="update-title"><span class="n">04 · <span class="st st-today">現在動作</span></span>更新</h2>
+  <p class="lead">更新もほかの変更と同じです。新しいlockファイル、テストビルド、切り替え、そして戻れる世代があります。</p>
+<pre><span class="p">$ </span>cd ~/nixos-config
+<span class="p">$ </span>nix flake update                                   <span class="c"># move every input to its newest commit</span>
+<span class="p">$ </span>nixos-rebuild build --flake .#&lt;host&gt;               <span class="c"># prove it builds</span>
+<span class="p">$ </span>nix store diff-closures /run/current-system ./result   <span class="c"># see exactly what changes</span>
+<span class="p">$ </span>sudo nixos-rebuild switch --flake .#&lt;host&gt;
+<span class="p">$ </span>git commit -am "update"                            <span class="c"># the lock file is history too</span></pre>
+  <p>基準のノートPCは安定版チャンネル<code>nixos-26.11</code>を追い、意外な変化なしにセキュリティ修正を受け取ります。ファームウェアの更新は、fwupdとDiscoverを通じて別に届きます。</p>
+</section>
+
+<section id="flake" data-index="Flake" aria-labelledby="flake-title">
+  <h2 id="flake-title"><span class="n">05 · <span class="st st-today">現在動作</span></span>ファイルごとに見るflake</h2>
+  <p class="lead"><a href="https://github.com/bitbaum/tlonix">github.com/bitbaum/tlonix</a>にある公開ディストリビューションflakeは、NixOSモジュール、空の壁紙、8つのワールド、案内役のVirgil、プレビュー版ISOを提供します。</p>
+<div class="tree"><b>tlonix/</b> ├── <b>flake.nix</b> <i>inputs: nixpkgs nixos-26.11; outputs: nixosModules.tlonix, packages, checks</i> ├── <b>flake.lock</b> <i>every input pinned to a commit and a hash</i> ├── <b>distro/</b> │ ├── <b>modules/tlonix.nix</b> <i>the shared NixOS module: Plasma 6, sky, Full/Light profiles, guide</i> │ ├── <b>pkgs/sky/</b> <i>the Plasma wallpaper (<code>com.tlonix.sky</code>): QML, fragment shader, ephemeris</i> │ ├── <b>pkgs/look/</b> <i><code>TlonixDay</code>, <code>TlonixNight</code>, <code>tlonix-look.timer</code></i> │ ├── <b>worlds/</b> <i>eight painted Worlds rotating daily</i> │ ├── <b>iso/</b> <i>preview installer image (Calamares + LUKS2 encryption by default)</i> │ └── <b>tests/</b> <i>automated NixOS VM checks run in CI on every commit</i> └── <b>guide/</b> <i>Virgil: 59 settings, 45 moods, Keep/Undo, <code>run0</code> approval</i></div>
+  <h3>モジュールを使う</h3>
+  <p>システムのflakeで<code>tlonix.nixosModules.tlonix</code>をインポートします（またはプレビュー版ISOからインストールします）。システムの既定は最小限です。Wayland上のPlasma 6、<code>systemd-boot</code>（15世代を保持）、PipeWire、<code>com.tlonix.sky</code>、そしてVirgilです。<code>fwupd</code>や<code>geoclue2</code>のようなテレメトリを送りがちなデーモンは既定でオフです。追加のブラウザ、エディタ、AIエージェントは任意で、自分のflakeにすっきり追加できます。</p>
+  <code class="check">nix flake show github:bitbaum/tlonix</code>
+</section>
+
+<section id="change-loop" data-index="変更の流れ" aria-labelledby="loop-title">
+  <h2 id="loop-title"><span class="n">06 · <span class="st st-hand">手作業で現在動作</span></span>コマンドで見る変更の流れ</h2>
+  <p class="lead">Virgilは、アプリとタイムゾーンについて、また自分で選んだモデルがあればほかの提案する変更についても、この手順を実行します。以下が各手順と、それぞれが実行するものです。</p>
+  <ol>
+    <li><strong>意図。</strong> 声か文章で一文伝えます。何も実行されません。</li>
+    <li><strong>計画。</strong> flakeを編集するだけで、ほかには何もしません。変更は人が読める差分です。<pre><span class="p">$ </span>git -C ~/nixos-config diff</pre></li>
+    <li><strong>ビルド。</strong> 新しいシステムを有効化せずにビルドします。評価やビルドに失敗しても、稼働中のシステムには手が付いていません。ビルドが証明するのは変更がビルドできることで、動くことではありません。次に二つのクロージャをパッケージごとに比較します。<pre><span class="p">$ </span>nixos-rebuild build --flake ~/nixos-config#nixos
+<span class="p">$ </span>nix store diff-closures /run/current-system ./result</pre></li>
+    <li><strong>説明。</strong> 何が変わるかを平易な一、二文で。差分とクロージャの違いはワンクリックで見られます。</li>
+    <li><strong>承認。</strong> Virgilの場合：<code>run0</code>を通じてシステムが本人のパスワードを尋ねます。Virgilがroot権限を持つことはありません。ターミナルのエージェントの場合：本人が<code>sudo</code>を入力します。<span class="st st-plan">計画中</span>：案内役を専用のユーザーIDで動かし、そのプロセスがダイアログに答えられないようにすること、そして元に戻せる小さな変更について本人が書くポリシー。</li>
+    <li><strong>切り替え。</strong> <pre><span class="p">$ </span>sudo nixos-rebuild switch --flake ~/nixos-config#nixos</pre> まず起動時の既定を設定し、次に有効化します。そのため有効化が途中で失敗すると、システムは部分的に切り替わったままになります。自動で元に戻る仕組みは計画中です（ヘルスチェックと、基準のノートPCでは有効にしていないsystemdのブートカウント）。</li>
+    <li><strong>確認。</strong> 基準のノートPCでは、次にエージェントが人と同じやり方で結果を確かめます。スクリーンショットを見ます。</li>
+    <li><strong>元に戻す。</strong> 前の世代が残っている間は、一手順で戻せます（基準のノートPCは2週間分を保持）。戻るのはシステムで、ファイル、アプリのデータ、送信したものは戻りません：<pre><span class="p">$ </span>sudo nixos-rebuild switch --rollback</pre></li>
+  </ol>
+  <h3>どんなポリシーでも事前承認できないもの</h3>
+  <p>データの削除、支出、本人名義でのメッセージ送信や公開、資金や鍵の移動。どれも毎回、明示的な同意が必要です。案内役は読んだもの（ウェブページ、メール、ファイル、プログラムの出力）にだまされ得ると想定します。設計の目標は、だまされた案内役にできるのは提案だけ、という状態です。読んだものに由来する提案には印が付き、常に同意が必要で、データ、お金、メッセージには手を触れられません。<span class="st st-plan">計画中</span></p>
+  <p>音声にも対応したVirgilのウィンドウは、Virgilが扱える設定、ムード、アプリ、タイムゾーンについて<span class="st st-today">現在動作</span>します。<a href="ja/guide.html#try">案内役のページ</a>のシミュレーションは、ほかの変更について同じ手順をたどります。</p>
+</section>
+
+<section id="troubleshooting" data-index="トラブルシューティング" aria-labelledby="troubleshooting-title">
+  <h2 id="troubleshooting-title"><span class="n">07</span>トラブルシューティング</h2>
+  <p class="lead">このシステムの問題の多くは同じ結末になります。一世代戻してから、記述を落ち着いて直します。</p>
+  <dl class="faqlist">
+    <dt>切り替えの後に何かが壊れた。</dt>
+    <dd>まず戻し、考えるのはその後です。<code>sudo nixos-rebuild switch --rollback</code>を使うか、デスクトップが起動しなければブートメニューで前の項目を選びます。それから<code>git -C ~/nixos-config diff HEAD~1</code>を読んで、何が変更だったのかを確かめます。</dd>
+    <dt>新しい構成がビルドできない。</dt>
+    <dd>その場合は何も変わっていません。ビルドに失敗しても稼働中のシステムには影響しません。エラーの末尾の数行を読みます。全体の経緯を見るには<code>--show-trace</code>を付けます。</dd>
+    <dt>作ったばかりのファイルに「path … does not exist」と出る。</dt>
+    <dd>flakeにはgitが追跡するファイルしか見えません。新しいファイルを<code>git add</code>してから、もう一度ビルドします。</dd>
+    <dt>ディスクがいっぱいになってきた。</dt>
+    <dd>古い世代はそのパッケージを残し続けます。<code>sudo nix-collect-garbage --delete-older-than 14d</code>は2週間より古い世代と、それだけが使っていたものをすべて削除し、<code>nix store optimise</code>は残りの重複を除きます。削除した世代はブートメニューから消えるので、必要になりそうなものは残してください。</dd>
+    <dt>ベンダー製アプリが「hash mismatch」で失敗する。</dt>
+    <dd>ベンダーが古い名前のまま新しいバージョンを公開したためです。<a href="ja/manual.html#vendor">ベンダーパッケージ</a>で説明する検証済みの方法でバージョンとハッシュを更新してください。新しいハッシュをそのまま貼り付けてはいけません。</dd>
+    <dt>Wi-Fiが何度も切れる。</dt>
+    <dd>多くはカードの省電力機能が原因です。<code>networking.networkmanager.wifi.powersave = false;</code>を追加して再ビルドします。</dd>
+    <dt>ウェブから入手したプログラムが「No such file or directory」で起動しない。</dt>
+    <dd>ほかのディストリビューションと同じ場所にライブラリがあることを前提としているためです。<code>programs.nix-ld.enable = true;</code>があれば、そうしたプログラムの多くは動きます。動かなければ<code>steam-run</code>で実行するか、パッケージ化します。</dd>
+    <dt>空が動かなくなった。</dt>
+    <dd>システム設定でアニメーションをオフにしていると、意図的に静止します。それ以外の場合はシェルを再起動します：<code>systemctl --user restart plasma-plasmashell</code>。オフラインでは天気が「unknown」と表示され、ほかはそのまま動きます。</dd>
+  </dl>
+</section>
+
+<section id="ledger" data-index="台帳" aria-labelledby="ledger-title">
+  <h2 id="ledger-title"><span class="n">08</span>ネットワーク台帳</h2>
+  <p class="lead">アカウントは不要です。私たちのコードが自ら行うリクエストは、天気と、毎時の更新確認の二種類です。そのほかにネットワークを通るもので、これまでに見つけたものを、自分で頼んだかどうかで分けて示します。一覧はまだ完全ではありません。実際の通信を記録するテストを計画しています。</p>
+  <h3>自動で行う通信</h3>
+  <div class="apps-wrap">
+    <table class="ledger">
+      <thead><tr><th scope="col">送る側</th><th scope="col">送り先</th><th scope="col">送る内容</th><th scope="col">タイミング</th></tr></thead>
+      <tbody>
+        <tr><th scope="row"><span data-brand></span> Sky</th><td><code>api.open-meteo.com</code></td><td>小数第1位に丸めた緯度と経度（約11km）と、要求する4つの値：気温、天気コード、雲量、風</td><td>デスクトップが生きた空を表示している間、15分ごと</td></tr>
+        <tr><th scope="row">バーの時計</th><td><code>api.open-meteo.com</code>と、自分で追加したニュースフィード（最初はなし）</td><td>小数第1位に丸めた緯度と経度と、要求する値。フィードへはリクエストだけ</td><td>開いたとき。天気は多くても15分ごと、フィードは多くても30分ごと</td></tr>
+        <tr><th scope="row">時刻同期（systemd-timesyncd）</th><td><code>*.nixos.pool.ntp.org</code></td><td>時刻の問い合わせ</td><td>定期的に。NixOSの既定</td></tr>
+        <tr><th scope="row">ファームウェア更新（fwupd）とgeoclue2</th><td>Tlonix 0.1では既定でオフ</td><td>flakeで明示的に有効にしないかぎり、何も送りません</td><td>既定で無効</td></tr>
+        <tr><th scope="row">更新</th><td><code>github.com</code>, <code>cache.nixos.org</code>, <code>registry.npmjs.org</code></td><td>NixOSとTlonixの最新版の問い合わせ。その後、変わったパッケージを<code>cache.nixos.org</code>から取得</td><td>オフにしないかぎり毎時。従量制の接続やバッテリー駆動では行いません</td></tr>
+        <tr><th scope="row">システム自体のコード</th><td>上記の天気サービス、更新、フィードのみで、ほかにはありません</td><td>テレメトリはなく、アカウントも不要です</td><td>最初の行を参照</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <code class="check">grep -n "open-meteo" distro/pkgs/sky/package/contents/ui/Sky.qml</code>
+<pre><span class="c">// Sky.qml (0.1° rounding, ~11 km cell)</span>
+"https://api.open-meteo.com/v1/forecast?latitude=" + lat.toFixed(1) + "&amp;longitude=" + lon.toFixed(1)
+  + "&amp;current=temperature_2m,weather_code,cloud_cover,wind_speed_10m"</pre>
+  <h3>頼んだために行う通信</h3>
+  <div class="apps-wrap">
+    <table class="ledger">
+      <thead><tr><th scope="col">送る側</th><th scope="col">送り先</th><th scope="col">タイミング</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Nix</th><td>NixOSのバイナリキャッシュと、flakeの入力のためのGitHub</td><td>新しいパッケージを含めて再ビルドするとき、またはlockファイルを更新するとき</td></tr>
+        <tr><th scope="row">AIアプリ</th><td>各アプリの提供元</td><td>使うとき。どのシステムでも同じく、入力した内容が送られます</td></tr>
+        <tr><th scope="row">Virgil（モデル用）</th><td>このコンピュータ用のモデルはOllamaのライブラリ、OpenRouterの公開価格表、鍵を渡した会社</td><td>Getを押したとき、比較を開いたとき、鍵を確認するときとVirgilがそれを使って考えるとき</td></tr>
+        <tr><th scope="row">Virgil（音楽用）</th><td>無料のラジオ局ディレクトリRadio Browserと、そこで見つけた局</td><td>Klangyにない音楽をVirgilに頼んだとき</td></tr>
+        <tr><th scope="row">コンピュータを連携した場合の、このウェブサイトのアカウント</th><td><code>tlonix.com</code></td><td>ログイン中は1時間に1回：Tlonixのバージョン、更新の状況、いつから稼働しているか。そこに保管する場合は、暗号化したセットアップ</td></tr>
+        <tr><th scope="row">コンピュータ側で許可した場合の、このウェブサイトの自分のページ</th><td><code>tlonix.com</code></td><td>電源が入っていることと、いくつかの項目のうち何を許可したか。そして自分のページから頼んだことの結果</td><td><code>tlonix account steer on</code>を実行した後にのみ、ログイン中は30秒ごと</td></tr>
+        <tr><th scope="row">アプリにするウェブサイト</th><td>指定したアドレス</td><td>そのページと画像のリクエストで、あなたに関する情報は含みません。どのウェブサイトとも同じく、インターネットアドレスは相手に見えます</td><td><code>tlonix web add</code>を入力したときに一度。その後は開いたときだけ</td></tr>
+        <tr><th scope="row">印刷</th><td>コンピュータ周辺のネットワーク、次に選んだプリンター</td><td>Virgilに同意した後だけ：プリンターを探すときと印刷するとき</td></tr>
+        <tr><th scope="row">Flatpak、Discover（既定でオフ）</th><td>Flathub</td><td>そこで閲覧やインストールをするとき</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>これは基準のノートPCの台帳で、その構成と稼働中のタイマーおよび自動起動の項目から読み取ったものです。NixOSとKDE Plasmaの上流の既定は、隠さずそのまま載せています。ディストリビューションのすべての既定サービスを監査し、新しいものが現れると失敗するテストを備える作業は<span class="st st-plan">計画中</span>です。</p>
+  <p>このウェブサイトは、ほかのどこにもリクエストを送りません。フォント、画像、音楽は自分のフォルダから配信し、空はページ内で計算します。天気はこのサイト自身のサーバーから取得します。サーバーは、推定した場所を小数第1位に丸めた約11kmの区画について<a href="https://open-meteo.com/">Open-Meteo</a>に問い合わせ、答えを10分間保持します。ネットワークパネルを開いて確かめてください。</p>
+</section>
+
+<section id="sky" data-index="空" aria-labelledby="sky-title">
+  <h2 id="sky-title"><span class="n">09 · <span class="st st-today">現在動作</span></span>生きた空の内側</h2>
+  <p class="lead"><span data-brand></span> SkyはPlasma 6の壁紙プラグイン<code>com.tlonix.sky</code>です。QML、フラグメントシェーダー1つ、星表、そして8つのワールドでできています。</p>
+<div class="tree"><b>distro/pkgs/sky/package/</b> ├── metadata.json <i>Plasma/Wallpaper, version 0.1</i> ├── preview.qml <i>renders any moment offscreen</i> └── <b>contents/</b> ├── config/main.xml <i>World, look (Full / Calm / Still), and place settings</i> ├── shaders/sky.frag <i>the whole picture, one pass</i> └── <b>ui/</b> ├── main.qml <i>the Plasma wrapper; picks today's World</i> ├── Sky.qml <i>sun, moon, weather, palette, projection, clocks</i> ├── astro.js <i>Astronomical Almanac &amp; Meeus ch. 47 parallax (&lt;0.03° vs PyEphem)</i> ├── stars.js <i>bright stars (RA, Dec, magnitude), figure lines, the galactic plane</i> ├── molecules.js <i>thirteen skeletal formulas, in bond lengths</i> ├── today.js <i>daily World rotation across the eight shipped Worlds</i> ├── Visitors.qml <i>a rare plane or a few birds, unannounced</i> └── config.qml</div>
+  <h3>太陽と月</h3>
+  <p>デスクトップの空は、Astronomical Almanacの低精度の太陽座標と、Meeus第47章の月の視差を使います（CIでPyEphemと照合し0.03°以内）。場所はタイムゾーンか<code>tlonix.sky.location</code>から読み取ります。GPUアクセラレーションのないマシンや、外観をCalmかStillにした場合、シェーダーは空が変化するときだけ描き直します（StillモードではCPU使用率1%未満）。</p>
+  <h3>星</h3>
+  <p>各恒星の赤経と赤緯は、地方恒星時を使って高度と方位角に変換します。銀河面も同じように、銀河北極（赤経192.859°、赤緯27.128°）からたどります。デスクトップは南を向いたパノラマで、方位角70°から290°まで。南向きの窓のように、東が左、西が右です。</p>
+<pre><span class="c">// stars.js: equatorial → horizontal</span>
+H   = lst − ra
+alt = asin(sin φ sin δ + cos φ cos δ cos H)
+az  = atan2(−sin H cos δ, cos φ sin δ − sin φ cos δ cos H)</pre>
+  <h3>シェーダー</h3>
+  <p>一回のパスですべてを描きます。材料は数枚のテクスチャ（描かれた月、ワールドの描かれた大地、独立したレイヤーとして描いた夜空）と、QMLが計算する少数の数値です：</p>
+<pre>sunElev, sunPos, moonPos, moonPhase    <span class="c">// the sky</span>
+cloud, rain, snow, wind, fog           <span class="c">// the weather, 0..1</span>
+sidereal, latRad                       <span class="c">// the turning of the stars</span>
+world, fgAspect, motes                 <span class="c">// the World over it</span></pre>
+  <p>Nixのビルド時に<code>qsb</code>（GLSL 300esと150、HLSL 5.0、Metal 1.2）でコンパイルするので、変換はビルド時に済みます。フレームクロックは、動きがある間は2～30fpsで調整し、Stillモードやアニメーションを減らす設定では静止します。</p>
+  <h3>ほかのすべての場所の昼と夜</h3>
+  <p><code>tlonix-look</code>はsystemdのユーザータイマーで、定期的に起きて太陽の位置を確かめ、Breezeから派生しコントラストを検査した<code>TlonixDay</code>と<code>TlonixNight</code>の配色を切り替えます。</p>
+  <code class="check">systemctl --user list-timers tlonix-look.timer</code>
+  <h3>任意の瞬間を描画</h3>
+  <p>プラグイン自体のプレビューツールが、任意の時刻と天気の静止画を画面外で描画します。<a href="ja/sky.html#desktop">空のページ</a>の静止画はこうして作りました。</p>
+<pre><span class="c"># in distro/pkgs/sky/package, once: compile the shader</span>
+<span class="p">$ </span>qsb --glsl '300es,150' --hlsl 50 --msl 12 -o contents/shaders/sky.frag.qsb contents/shaders/sky.frag
+<span class="c"># then: out, ISO time, weather (clear|clouds|rain|snow|mist), width, height, [world.png|''], [plane|birds]</span>
+<span class="p">$ </span>xvfb-run -a qml preview.qml -- night.png 2026-07-15T23:30:00+02:00 clear 1920 1080</pre>
+  <h3>このウェブサイトの空</h3>
+  <p>最初のページと、ほかのいくつかのページの上部は、同じ考え方でcanvasに、あなたのいる場所の空を描きます。場所はタイムゾーンから推定し、「現在地を使う」を押した場合にのみブラウザに尋ねます。天気のために、丸めた区画だけがこのサイト自身のサーバーに送られます。太陽、月、明るい5つの惑星は低精度の天体暦から計算し、変更のたびに事前にPyEphemと照合します。星はYale Bright Star Catalogueを当日の歳差に合わせたものです。月はデスクトップと同じ描かれた顔を、月相に合わせて照らしています。表示はステレオ投影で、地平線上で天の川が最も豊かな部分を、文字を避けて向いています。天の川自体は銀緯と銀経から計算し、構造と暗黒帯にはノイズを使います。図形や、星の間に描かれた分子にポインタを合わせると、名前が表示されます。最初のページのスライダーは時刻を動かします。どのページでも<code>?at=2026-07-15T23:30</code>で、空とページの光をその瞬間で止められます。</p>
+</section>
+
+<section id="worlds" data-index="ワールド" aria-labelledby="worlds-title">
+  <h2 id="worlds-title"><span class="n">10 · <span class="st st-today">現在動作</span></span>絵がワールドになるまで</h2>
+  <p class="lead">ワールドは、空を取り除いた絵です。そこから本物の空が見えます。</p>
+  <ol>
+    <li>共通のスタイル指定を使い、柔らかな日の光と真っ白な空で<strong>描きます</strong>（<a href="ja/worlds.html#making">ワールドを作る</a>を参照）。</li>
+    <li>空を<strong>抜きます</strong>。<code>make-world.py</code>は上端につながるほぼ白の領域を塗りつぶすので、大地の中の白いもの（月、窓）は残ります。縁をぼかし、夜空で淡い光輪が出ないように白いフリンジを取り除き、生成ツールが署名を入れる下端の細い帯を切り落とします。<pre><span class="p">$ </span>make-world.py painting.jpg world.png --crop-bottom 0.05 --mode white</pre></li>
+    <li><strong>光を当て直します</strong>。シェーダーは実際の太陽に合わせてワールドの昼、夕暮れ、夜の光をクロスフェードし、その上に雨、雪、霧を重ねます。</li>
+    <li><strong>選びます</strong>。ワールドの設定を<code>auto</code>にすると、<code>today.js</code>は同梱の8つのワールドを毎日順に切り替えます。壁紙の設定で一つを選ぶことも、Virgilにテレポートを頼むこともできます。</li>
+  </ol>
+  <p>ワールドを大量にどこから得るかは未定です。ホスト型の生成サービスを手作業で使う、ローカルモデル（stable-diffusion.cpp経由のFLUX.2-klein-4B。ノートPCのCPUでは遅い）、あるいは任意のホスト型モデルが候補です。同梱するワールドには、それぞれプロンプト、モデル、ライセンスを画像の横に添えます。</p>
+</section>
+
+<section id="compute" data-index="計算" aria-labelledby="compute-title">
+  <h2 id="compute-title"><span class="n">11 · <span class="st st-plan">ガイド付き：計画中</span></span>より強力なマシンを借りる</h2>
+  <p class="lead">非力なノートPCは、自分が所有するより強力なコンピュータに、SSH経由でビルドを任せられます。これは上流のNixの機能で、手作業なら現在動作します。ガイド付きの版と、自分が所有しないマシンへの貸し出しは<a href="ja/orbis.html">Orbis</a>です。</p>
+<pre>nix.distributedBuilds = true;
+nix.buildMachines = [{
+  hostName = "big-box";  sshUser = "builder";
+  system = "x86_64-linux";  maxJobs = 8;
+  supportedFeatures = [ "big-parallel" ];
+}];
+nix.extraOptions = "builders-use-substitutes = true";</pre>
+  <p>その結果は署名付きのバイナリキャッシュとしてマシン間で共有できるので、同じものを二度ビルドすることはありません：</p>
+<pre><span class="p">$ </span>nix-store --generate-binary-cache-key big-box-1 secret.key public.key
+<span class="p">$ </span>nix copy --to ssh://big-box /run/current-system</pre>
+  <p class="cite"><a href="https://nix.dev/manual/nix/latest/advanced-topics/distributed-builds">Nixマニュアル：分散ビルド</a> · <a href="https://nix.dev/manual/nix/latest/package-management/binary-cache-substituter">バイナリキャッシュの配信</a> · <a href="https://wiki.nixos.org/wiki/Distributed_build">NixOS wiki</a></p>
+</section>
+
+<section id="reincarnation" data-index="再生" aria-labelledby="reincarnation-title">
+  <h2 id="reincarnation-title"><span class="n">12 · <span class="st st-plan">計画中</span></span>シークレットと再生</h2>
+  <p class="lead">新しいノートPCは、flake、シークレット、ファイルの三つから同じマシンになります。</p>
+  <dl class="kv">
+    <dt>構成</dt><dd>flake。保管している場所から取得します。<span class="st st-today">原理上は現在動作</span></dd>
+    <dt>シークレット</dt><dd>flake内に暗号化して保存し、鍵を持つマシンでのみ復号します。<a href="https://github.com/Mic92/sops-nix">sops-nix</a>か<a href="https://github.com/ryantm/agenix">agenix</a>で、未選定です。<span class="st st-plan">計画中</span></dd>
+    <dt>ファイル</dt><dd>選んだ保存先（ディスク、自分のサーバー、任意のS3）への、エンドツーエンド暗号化バックアップ。<span class="st st-plan">計画中</span></dd>
+    <dt>ディスク</dt><dd>インストーラーが設定し、既定で有効になるディスク全体の暗号化。<span class="st st-plan">計画中</span></dd>
+  </dl>
+  <p>これが実現したかを判定するテスト：3台目のコンピュータにflakeからインストールし、復元して、三つの確認を行います。（二つのクロージャのパス一覧をハッシュしても何も証明できません。各マシンのハードウェアファイルは入力の一つなので、一覧は必ず異なります。）</p>
+  <ol>
+    <li>二つのシステムの間で、<code>nix store diff-closures</code>にはハードウェア固有のパスだけが並ぶ。</li>
+    <li><code>nix path-info -r --json</code>は、共通するすべてのパスに同じNARハッシュを返す。</li>
+    <li>目で確認できるもの（アカウント、設定、バックアップ内のファイル）を書き出した一覧が、新しいマシンにそろっている。</li>
+  </ol>
+</section>
+
+<section id="scenarios" data-index="いつ何が起きるか" aria-labelledby="scenarios-title">
+  <h2 id="scenarios-title"><span class="n">13</span>いつ何が起きるか</h2>
+  <p class="lead">六つの状況と、それぞれの現状。</p>
+  <dl class="kv">
+    <dt>ノートPCを紛失した、盗まれた</dt><dd>ディスクは暗号化され、鍵は別の場所で失効させられます。新しいノートPCは、flake、そして自分で選んだ場所に保管したエンドツーエンド暗号化バックアップのシークレットとファイルから、同じマシンになります。<span class="st st-today">ディスク暗号化：現在動作</span> <span class="st st-plan">シークレット、バックアップ、失効：計画中</span></dd>
+    <dt>ノートPCの性能が低い</dt><dd>重い処理はNixのリモートビルダーで、より大きなマシンに任せます（<a href="ja/manual.html#compute">下記</a>）。<span class="st st-plan">ガイド付き：計画中</span></dd>
+    <dt>技術に詳しくない</dt><dd>Meta+Spaceを押して、平易な言葉でVirgilに頼みます。目の前で設定が変わり、Undoで戻せます。システムの変更も一つ前に戻せます（ファイルとアプリのデータは対象外）。<span class="st st-today">現在動作</span></dd>
+    <dt>ソフトウェアを作っている</dt><dd>Virgilに一度同意すればClaude Code、Codex、OpenCodeが使え、プロジェクトで<code>tlonix code</code>を実行します。<code>nix develop</code>は各プロジェクトに正確なツールチェーンを与え、マシンは差分を取り、レビューし、共有できるリポジトリになります。<span class="st st-today">現在動作</span></dd>
+    <dt>ロボットを作っている</dt><dd><a href="https://github.com/lopsided98/nix-ros-overlay">nix-ros-overlay</a>でROS 2を使い、ノートPCと同じようにバージョンを固定して再現します。ROS 2の第一の対象はUbuntuです（<a href="https://www.ros.org/reps/rep-2000.html">REP 2000</a>）。<span class="st st-plan">プロファイル：計画中</span></dd>
+    <dt>Bitcoinを持っている</dt><dd>鍵は自分が管理するマシンから出ず、外部へ勝手に通信するものはありません。<a href="https://bitcoincore.org/">Bitcoin Core</a>は現在でもflakeで宣言できます。すぐ使えるノードとウォレットのプロファイルは<span class="st st-idea">構想段階</span>です。</dd>
+  </dl>
+</section>
+
+<section id="vendor" data-index="ベンダーアプリ" aria-labelledby="vendor-title">
+  <h2 id="vendor-title"><span class="n">14 · <span class="st st-today">現在動作</span></span>ベンダーパッケージの検証</h2>
+  <p class="lead">二つのデスクトップアプリは、Linux向けにはベンダーの<code>.deb</code>ファイルしかありません。これらを再パッケージし、ベンダーのリポジトリ署名を確認した後にだけハッシュを信頼します。</p>
+  <div class="apps-wrap">
+    <table class="ledger">
+      <thead><tr><th scope="col">アプリ</th><th scope="col">リポジトリ</th><th scope="col">署名鍵</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Claude Desktop</th><td><code>downloads.claude.ai/claude-desktop/apt/stable</code>、スイート<code>stable</code></td><td><code>31DD DE24 DDFA B679 F42D 7BD2 BAA9 29FF 1A7E CACE</code></td></tr>
+        <tr><th scope="row">Grok Bot</th><td><code>downloads.cursor.com/aptrepo</code>、スイート<code>grok-bot</code></td><td><code>380F F4BC DC34 A4BD 92A3 5653 42A1 772E 62E4 92D6</code></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <ol>
+    <li>スイートの<code>Release</code>と署名を取得し、上記の鍵に対して<code>gpg --verify</code>で検証します。（Claude Desktopは、分離署名の<code>Release.gpg</code>は検証できますが、インライン署名の<code>InRelease</code>は2026年12月18日時点で検証できませんでした。）</li>
+    <li><code>Packages</code>インデックスのハッシュが、検証済みの<code>Release</code>に記載されていることを確認します。</li>
+    <li>そのインデックスから最新の<code>Version</code>と<code>SHA256</code>を<code>pkgs/default.nix</code>に写します。以後Nixは、ハッシュが異なるダウンロードを拒否します。</li>
+  </ol>
+</section>
+
+<section id="faq" data-index="よくある質問" aria-labelledby="faq-title">
+  <h2 id="faq-title"><span class="n">15</span>よくある質問</h2>
+  <div class="faq">
+      <div>
+        <details><summary>Nixの知識は必要ですか？</summary>
+          <div><p>使うだけなら不要です。バージョン0.1のインストールには、<a href="ja/install.html">インストール</a>からコピーするNixOS上の三つのコマンドだけが必要です。何も入っていないコンピュータには、プレビュー版のインストーラーイメージ0.3.0-previewがありますが、今のところ仮想マシンでのみ試験しています（<a href="ja/start.html">はじめに</a>）。案内役は、まさに誰もNixを学ばずに自分のコンピュータを変えられるように作っています。</p></div></details>
+        <details><summary>素のNixOSとはどう違いますか？</summary>
+          <div><p>NixOSは土台で、完成品は何もくれません。すべて自分で書きます。これはその上に作った、完成した、方針のはっきりしたシステムです。デスクトップ、見た目、アプリ、エージェント、ローカルAIは決めてあり、案内役と再生もこれから加わります。それでもすべての行を読んで変えられます。</p></div></details>
+        <details><summary>Omarchyとの違いは？</summary>
+          <div><p>精神は同じで、土台が違います。<a href="https://omarchy.org/">Omarchy</a>は、DHHによるArchとHyprlandの上の美しく方針のはっきりしたセットアップで、<a href="https://learn.omacom.io/2/the-omarchy-manual">マニュアル</a>も優れており、本マニュアルはそこから学びました。こちらはKDE Plasmaを載せたNixOSなので、すべての変更がバージョン管理され、マシン全体を同じように作り直せます。Archは新しいパッケージが早く届き、AURがあります。Nixにはロールバックと再現性があります。</p></div></details>
+        <details><summary>なぜタイル型ウィンドウマネージャーではなくKDE Plasmaなのですか？</summary>
+          <div><p>Plasmaは、コンピュータを使ったことのある人なら誰にでもなじみやすく、望めば奥も深く、基準のノートPCで動いているものです。タイル型のプロファイル（Omarchyが使うHyprlandなど）も用意するかは未定です。</p></div></details>
+        <details><summary>自分のアプリは動きますか？</summary>
+          <div><p>ほとんどは動きます。<a href="https://repology.org/repositories/statistics">nixpkgsは現存する最大級のパッケージ集</a>で、ここに載せたアプリはすべて現在動作します。動かないものもあります。ネイティブ版のAdobe製品群やMicrosoft Officeはなく、一部のゲームやベンダー製ツールには追加の手間がかかります。仕事がそれらに依存しているなら、正直な答えはMacかWindowsです。</p></div></details>
+        <details><summary>バッテリーはMacと同じくらい持ちますか？</summary>
+          <div><p>いいえ。Appleはチップ、ハードウェア、システムを一体で設計しており、バッテリー持ちとスリープについて、現在Linuxでこれに並ぶものはありません。一般的なノートPCでは対応は良好ですが、MacBookで使うなら、これは適した選択ではありません。</p></div></details>
+        <details><summary>どのハードウェアで動きますか？</summary>
+          <div><p>基準のマシンはDell Latitude 5420です。対象は一般的なx86-64のノートPCです。試験済み機種の一覧はまだなく、各項目を確認するまで公開しません。<a href="https://github.com/NixOS/nixos-hardware">nixos-hardware</a>には多くの機種向けに調整したプロファイルがあります。</p></div></details>
+        <details><summary>いつインストールできますか？</summary>
+          <div><p>NixOS上なら今すぐできます：<a href="ja/install.html">バージョン0.1</a> <span class="st st-today">現在動作</span>。何も入っていないコンピュータには、プレビュー版のインストーラーイメージ0.3.0-preview <span class="st st-dev">プレビュー</span>があります。今のところ仮想マシンでのみ試験し、実機ではまだ試していません：<a href="ja/start.html">はじめに</a>。</p></div></details>
+        </div>
+      <div>
+        <details><summary>どのAIを使いますか？データはどこかに送られますか？</summary>
+          <div><p>使うAIは自分で選びます。インストール済みのAIアプリは、どこで使う場合とも同じく、使うと各社と通信します。ローカルのオープンウェイトモデルは自分のハードウェアで動き、何も送りません。システム自体にアカウントはなく、私たちのコードが自ら行うリクエストは、天気と、毎時の更新確認の二種類です。<a href="ja/manual.html#ledger">台帳</a>には、基準のノートPCで見つかったネットワーク通信とその理由を載せています。まだ完全ではありません。</p></div></details>
+        <details><summary>AIをまったく使いたくない場合は？</summary>
+          <div><p>使わなければよいのです。鍵もホスト型モデル（任意です）もなければ、システムはAIなしで完全に使えます。中身はNixOSとKDE Plasmaで、どのアプリも単独で動きます。</p></div></details>
+        <details><summary>AIに自分のコンピュータを操作する本物の力を与えて安全ですか？</summary>
+          <div><p>Nixを土台にする理由はそこにあります。まだ安全とは言えず、そう明言しています。設計はこうです。案内役はテキストファイルの編集によってのみシステムを変え、変更をビルドし、説明し、あなたの同意を待ちます。Virgilは、システム自体のダイアログが尋ねる所有者のパスワードを経てからのみ切り替えます。ターミナルのエージェントは<code>sudo</code>の後に切り替えます。案内役を専用のユーザーIDで動かし、そのダイアログに案内役側の何も答えられないようにすることは計画中です。また基準のノートPCのアカウントにはrootに至る経路がほかに二つあり、先に塞ぐ必要があります。システムの変更は、以前の世代が残っている間は元に戻せます。ファイル、メッセージ、支払いは戻せないため、毎回明示的な同意が必要です。</p></div></details>
+        <details><summary>無料ですか？今後も無料ですか？</summary>
+          <div><p>システムはオープンソースになります。ライセンスはまだ選んでいません。支払わなくても完全に使えます。提案中の有料の層は、運営に費用がかかるサービス（推論、暗号化ストレージ、計算、サポート）です。五つのルールで誠実さを保ちます。まず、それらを売るためにシステムの何かを制限することはしません。価格は未定です。</p></div></details>
+        <details><summary>自由なシステムに、なぜプロプライエタリなアプリがあるのですか？</summary>
+          <div><p>多くの人が使っているからです。Claude、ChatGPT、Cursorなどです。それぞれに表示があり、それぞれ提供元の製品で、使うかはあなた次第で、一行で削除できます。それらを含まない完全に自由なプロファイルを選択肢として出すかは未定です。</p></div></details>
+        <details><summary>ディストリビューションのライセンスは何ですか？</summary>
+          <div><p>未定です。nixpkgsと同じMITか、GPL-3です。どちらにしてもオープンソースになります。</p></div></details>
+        <details><summary>なぜ「再生」なのですか？</summary>
+          <div><p>ノートPCは体で、残りは構成だからです。体を失って新しい体を手にすると、自分自身として目を覚まします。構成はflakeから、シークレットは暗号化されたものから、ファイルは自分で決めた場所に保管した暗号化バックアップから戻ります。flakeからの再構築は原理上は現在動作し、シークレットとバックアップは計画中です。</p></div></details>
+        <details><summary>このウェブサイトのフォント、空、音楽はどこから来ていますか？</summary>
+          <div><p>自分自身からです。三つのオープンなフォント、時計とタイムゾーンから空を計算するスクリプト、自分のサーバーからの天気、再生を押した場合にだけ流れる音楽です。第三者へのリクエスト、トラッカー、Cookieはありません。サイトは自らの主張を実践しています。</p></div></details>
+        <details><summary>誰が作っているのですか？</summary>
+          <div><p>一人の人間が作り、基準のノートPCではAIエージェントが作業の多くを担っています。案内役がするのとまったく同じやり方です。すべての決定は、日付と決めた人とともに記録しています。</p></div></details>
+      </div>
+    </div>
+</section>
+
+<section id="site" data-index="このサイト" aria-labelledby="site-title">
+  <h2 id="site-title"><span class="n">16</span>このウェブサイト</h2>
+  <p class="lead">静的ファイルだけで、ビルド工程も第三者へのリクエストもありません。すべてのリンクが相対なので、どのフォルダやアドレスからでも動きます。サーバーがない場合、空は各ページ固有の天気のままになります。</p>
+  <dl class="kv">
+    <dt>brand.js</dt><dd>製品名を一か所に定義</dd>
+    <dt>style.css</dt><dd>すべての色、大きさ、余白をトークンに。一日の四つの光</dd>
+    <dt>js/theme.js</dt><dd>夜明け、昼、夕暮れ、夜。タイムゾーンから推定した場所の実際の太陽に基づきます。<code>?at=</code>で上書きできます</dd>
+    <dt>js/sky.js</dt><dd>名前の付いた図形と分子を含む本物の空</dd>
+    <dt>js/bio.js</dt><dd>図版：骨、クロム、シリコン。ブラウザで描画します</dd>
+    <dt>js/demos.js</dt><dd>世代と案内役のシミュレーション</dd>
+    <dt>js/music.js</dt><dd>気分やムード別の録音。順番は毎日変わり、求めた場合にのみ再生します。クレジットは<code>audio/CREDITS.txt</code>にあります</dd>
+    <dt>img/sky/</dt><dd>壁紙自体のプレビューツールで描画した静止画</dd>
+    <dt>scripts/check-assets.mjs</dt><dd>いずれかのページが存在しないファイルやアンカーを指していると失敗します</dd>
+  </dl>
+</section>
+
+<section id="glossary" data-index="用語集" aria-labelledby="glossary-title">
+  <h2 id="glossary-title"><span class="n">17</span>用語集</h2>
+  <p class="lead">このサイトで使うすべての言葉を、<em>クロージャ</em>から<em>Orbis</em>まで平易に説明します：<a href="ja/glossary.html">用語集</a>。</p>
+</section>
+
+  </div>
+</div>
+
+</main>
+</body>
+</html>
