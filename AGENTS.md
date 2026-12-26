@@ -136,6 +136,11 @@ Repo-only notes live below this line.
   `console.info`/`console.error` and ESLint refuses `console.log`. Questions
   to the guide are not stored. A change to any of this changes
   `docs/privacy.md` in the same pull request.
+- **What a World is stands in `docs/worlds/SPEC.md`**, each line marked Today
+  (with its proof) or Roadmap (with its `rm-…` item). Building one of them
+  changes its line in the same pull request. The manifest's fields are
+  `docs/worlds/manifest.schema.json`. `scripts/world-spec.test.ts` and
+  `scripts/world-manifests.test.ts` hold both.
 - **The guide says only what the pages say.** Its knowledge is the index
   built from `site/*.html` and `docs/*.md` (`scripts/build-index.mjs`); its
   rules are in `lib/ask/prompt.ts`. Never add product facts to the prompt:
