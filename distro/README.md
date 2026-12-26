@@ -882,6 +882,7 @@ connect to nothing but his service (its content security policy says
 | Virgil, asked for music | `https://de1.api.radio-browser.info`, or `https://all.api.radio-browser.info` when that does not answer (a free directory of radio stations), then the station it finds | When you ask for music that is not in Klangy, or for another station | The kind of music you named; the station sees the address the request comes from, like any listener | Do not ask for it; "Stop" ends it |
 | Virgil, looking something up | the search of the model's company (Anthropic, Claude Code), else Wikipedia and `https://api.gdeltproject.org`; then the pages he reads | When you ask for something he has to look up, with a model online | The search words; a page sees the address the request comes from, and no sign-in | Do not ask for it; a model on this computer does not search |
 | Virgil, signed in to your account | `https://orangecat.ch`, `https://loki.orangecat.ch` | Only after you signed him in: when you ask about your calendar, to-dos, bots or projects | What the question needs, or the entry you asked for | Sign out in Settings, "Virgil and models" |
+| The windows of Loki and OrangeCat | loki.orangecat.ch, orangecat.ch | While one is open and you are signed in: when it opens, every three minutes while you look at it, and what you do in it | What that window shows, asked with your sign-in; what you type or press there | Sign out |
 | Virgil's own browser | the public websites he uses for you, never this computer or your home network | When you ask for something a page must be used for, with a model online | What he types: search words, and whatever else you said yes to | Stop in his window; do not ask for it |
 
 Virgil's list of apps (`guide/apps.json`) holds the addresses of each app's
@@ -965,7 +966,6 @@ in:
 | Who | Calls | When | Sends | Off switch |
 | --- | --- | --- | --- | --- |
 | `tlonix-loki`, and Virgil once this computer is connected | `tlonix.loki.url` | When you sign in or ask for the status; when Virgil's window starts, and when you open "Virgil and models" | The computer's name, to get a code; then your key, to ask whose it is | Do not sign in |
-| The windows of Loki and OrangeCat | loki.orangecat.ch, orangecat.ch | While one is open and you are signed in: when it opens, every three minutes while you look at it, and what you do in it | What that window shows, asked with your sign-in; what you type or press there |
 | Loki's agent (`loki-agent`) | `tlonix.loki.url`; and whatever your AI tools call | Asks for work every few seconds, reports at least every five minutes | The computer's name, its processor, memory, disk and graphics cards, which programs and AI tools are there and whether they are signed in, the AI sessions open on it, and the state of its projects; then what the work you sent it says. It also asks each AI tool a one-line question now and then to see that it answers, which counts on your account with that tool. | `tlonix-loki sign-out`, or `tlonix.loki.enable = false` |
 
 That is the whole list. The Sun, the Moon, the stars and the place are
