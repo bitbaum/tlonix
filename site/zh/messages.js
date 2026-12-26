@@ -292,7 +292,7 @@ self.MSG = {
 "Self-improving AI": "自我改进的 AI",
 "Sending…": "发送中…",
 "Serene": "宁静",
-"Ships a Light profile with compressed zram swap (~0.96 GB RAM, ~1.5% CPU at rest in a 2-core 4 GB VM) plus Still and Calm sky looks (~0.7% and ~13.5% CPU without a GPU), and inherits Nix remote builds. Automatic Orbis compute borrowing is planned.": "提供带压缩 zram 交换的 Light 配置（在 2 核 4 GB 虚拟机中静止时约占 0.96 GB 内存、约 1.5% CPU）以及 Still 和 Calm 天空外观（无 GPU 时约 0.7% 和约 13.5% CPU），并继承 Nix 远程构建。自动借用 Orbis 算力尚在计划中。",
+"Ships a Light profile with compressed zram swap plus Still and Calm sky looks (held still, the sky cost less than one percent of one processor core without a GPU in our test), and inherits Nix remote builds. Automatic Orbis compute borrowing is planned.": "提供带压缩 zram 交换的 Light 配置以及 Still 和 Calm 天空外观（无 GPU 且保持静止时，天空在我们的测试中占用不到一个处理器核心的百分之一），并继承 Nix 远程构建。自动借用 Orbis 算力尚在计划中。",
 "Show the controls (H)": "显示控件（H）",
 "Show {count} more": "再显示 {count} 条",
 "Show {n}": "显示 {n} 项",

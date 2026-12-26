@@ -79,7 +79,7 @@
     <p class="intro reveal">传统备份要么复制整个凌乱的磁盘镜像——把损坏的缓存和旧错误一起带过去——要么按厂商的条款把你的文件锁在其云账号里。清晰的架构把你的电脑<em>是什么</em>、你<em>创造了什么</em>以及谁能<em>解锁</em>它分开。</p>
     <p class="intro reveal"><strong>第 1 层（系统配方）：</strong>一个纯文本文件的小文件夹（<code>flake.nix</code> 和 <code>flake.lock</code>）列出每个程序、驱动、字体、服务和桌面设置。其中没有个人文档，也没有密码，因此可以放心地存在任何 Git 仓库或备用 U 盘里。</p>
     <p class="intro reveal"><strong>第 2 层（个人文件）：</strong>主文件夹中的一切都位于 LUKS2 加密的本地硬盘上，并用 <a href="https://restic.net/">restic</a> 或 <a href="https://www.borgbackup.org/">BorgBackup</a> 等开放工具，以客户端端到端加密快照的形式备份到机器之外。加密数据块存在哪里由你挑选：外置硬盘、家用 NAS、VPS、任意 S3 存储桶或 <a href="https://ipfs.tech/">IPFS</a>。</p>
-    <p class="intro reveal"><strong>第 3 层（秘密）：</strong>SSH 密钥、API 密钥、Wi-Fi 密码和恢复凭据在本地用 <a href="https://age-encryption.org/">age</a> 和 <a href="https://github.com/Mic92/sops-nix">sops-nix</a> 加密，只能由你的硬件密钥（YubiKey / FIDO2）、通行密钥或离线恢复短语解锁。</p>
+    <p class="intro reveal"><strong>第 3 层（秘密）：</strong>SSH 密钥、API 密钥、Wi-Fi 密码和恢复凭据将在本地用 <a href="https://age-encryption.org/">age</a> 和 <a href="https://github.com/Mic92/sops-nix">sops-nix</a> 加密，只能由你的硬件密钥（YubiKey / FIDO2）、通行密钥或离线恢复短语解锁；系统里目前还没有这一功能。<a class="st st-plan" href="zh/mission.html#rm-secrets-backup">计划中</a></p>
   </div>
 </section>
 

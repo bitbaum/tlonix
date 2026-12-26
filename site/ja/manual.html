@@ -102,7 +102,7 @@
   <p>ログアウトして、もう一度ログインします。</p>
   <h3>空だけを、Nixを備えた任意のPlasma 6デスクトップで</h3>
 <pre><span class="p">$ </span>nix run github:bitbaum/tlonix#install-sky</pre>
-  <p>それ自体が行うネットワーク通信は二種類で、どちらも設定一つで止められます。毎時の更新と、<code>api.open-meteo.com</code>からの天気です。場所は0.1°単位に丸めます（空は表示中に、時計は開いたときに取得します）。空にはアクセラレーション対応のグラフィックスカードが必要です。代わりにプロセッサで描くと、プロセッサコアを1.6～2.8個使います。グラフィックスカードでの負荷はまだ計測していません。</p>
+  <p>それ自体が行うネットワーク通信は二種類で、どちらも設定一つで止められます。毎時の更新と、<code>api.open-meteo.com</code>からの天気です。場所は0.1°単位に丸めます（空は表示中に、時計は開いたときに取得します）。アクセラレーション対応のグラフィックスカードがない場合、空は静止させ、2分ごとに描き直します。私たちのテストでは、その負荷はプロセッサコア1個の1%未満でした。グラフィックスカードでの負荷はまだ計測していません。</p>
   <p>すべての主張の確かめ方と元に戻す方法：<a href="https://github.com/bitbaum/tlonix/blob/main/docs/install.md">docs/install.md</a>。</p>
   <h3>何かを変えたら、再ビルド</h3>
 <pre><span class="c"># /etc/nixos/configuration.nix</span>
@@ -224,8 +224,8 @@ home.packages = with pkgs; [
 
 <section id="flake" data-index="Flake" aria-labelledby="flake-title">
   <h2 id="flake-title"><span class="n">05 · <span class="st st-today">現在動作</span></span>ファイルごとに見るflake</h2>
-  <p class="lead"><a href="https://github.com/bitbaum/tlonix">github.com/bitbaum/tlonix</a>にある公開ディストリビューションflakeは、NixOSモジュール、空の壁紙、8つのワールド、案内役のVirgil、プレビュー版ISOを提供します。</p>
-<div class="tree"><b>tlonix/</b> ├── <b>flake.nix</b> <i>inputs: nixpkgs nixos-26.11; outputs: nixosModules.tlonix, packages, checks</i> ├── <b>flake.lock</b> <i>every input pinned to a commit and a hash</i> ├── <b>distro/</b> │ ├── <b>modules/tlonix.nix</b> <i>the shared NixOS module: Plasma 6, sky, Full/Light profiles, guide</i> │ ├── <b>pkgs/sky/</b> <i>the Plasma wallpaper (<code>com.tlonix.sky</code>): QML, fragment shader, ephemeris</i> │ ├── <b>pkgs/look/</b> <i><code>TlonixDay</code>, <code>TlonixNight</code>, <code>tlonix-look.timer</code></i> │ ├── <b>worlds/</b> <i>eight painted Worlds rotating daily</i> │ ├── <b>iso/</b> <i>preview installer image (Calamares + LUKS2 encryption by default)</i> │ └── <b>tests/</b> <i>automated NixOS VM checks run in CI on every commit</i> └── <b>guide/</b> <i>Virgil: 59 settings, 45 moods, Keep/Undo, <code>run0</code> approval</i></div>
+  <p class="lead"><a href="https://github.com/bitbaum/tlonix">github.com/bitbaum/tlonix</a>にある公開ディストリビューションflakeは、NixOSモジュール、空の壁紙、12のワールド、案内役のVirgil、プレビュー版ISOを提供します。</p>
+<div class="tree"><b>tlonix/</b> ├── <b>flake.nix</b> <i>inputs: nixpkgs nixos-26.11; outputs: nixosModules.tlonix, packages, checks</i> ├── <b>flake.lock</b> <i>every input pinned to a commit and a hash</i> ├── <b>distro/</b> │ ├── <b>modules/tlonix.nix</b> <i>the shared NixOS module: Plasma 6, sky, Full/Light profiles, guide</i> │ ├── <b>pkgs/sky/</b> <i>the Plasma wallpaper (<code>com.tlonix.sky</code>): QML, fragment shader, ephemeris</i> │ ├── <b>pkgs/look/</b> <i><code>TlonixDay</code>, <code>TlonixNight</code>, <code>tlonix-look.timer</code></i> │ ├── <b>worlds/</b> <i>twelve painted Worlds rotating daily</i> │ ├── <b>iso/</b> <i>preview installer image (Calamares + LUKS2 encryption by default)</i> │ └── <b>tests/</b> <i>automated NixOS VM checks run in CI on every commit</i> └── <b>guide/</b> <i>Virgil: 59 settings, 45 moods, Keep/Undo, <code>run0</code> approval</i></div>
   <h3>モジュールを使う</h3>
   <p>システムのflakeで<code>tlonix.nixosModules.tlonix</code>をインポートします（またはプレビュー版ISOからインストールします）。システムの既定は最小限です。Wayland上のPlasma 6、<code>systemd-boot</code>（15世代を保持）、PipeWire、<code>com.tlonix.sky</code>、そしてVirgilです。<code>fwupd</code>や<code>geoclue2</code>のようなテレメトリを送りがちなデーモンは既定でオフです。追加のブラウザ、エディタ、AIエージェントは任意で、自分のflakeにすっきり追加できます。</p>
   <code class="check">nix flake show github:bitbaum/tlonix</code>
@@ -240,13 +240,13 @@ home.packages = with pkgs; [
     <li><strong>ビルド。</strong> 新しいシステムを有効化せずにビルドします。評価やビルドに失敗しても、稼働中のシステムには手が付いていません。ビルドが証明するのは変更がビルドできることで、動くことではありません。次に二つのクロージャをパッケージごとに比較します。<pre><span class="p">$ </span>nixos-rebuild build --flake ~/nixos-config#nixos
 <span class="p">$ </span>nix store diff-closures /run/current-system ./result</pre></li>
     <li><strong>説明。</strong> 何が変わるかを平易な一、二文で。差分とクロージャの違いはワンクリックで見られます。</li>
-    <li><strong>承認。</strong> Virgilの場合：<code>run0</code>を通じてシステムが本人のパスワードを尋ねます。Virgilがroot権限を持つことはありません。ターミナルのエージェントの場合：本人が<code>sudo</code>を入力します。<span class="st st-plan">計画中</span>：案内役を専用のユーザーIDで動かし、そのプロセスがダイアログに答えられないようにすること、そして元に戻せる小さな変更について本人が書くポリシー。</li>
+    <li><strong>承認。</strong> Virgilの場合：<code>run0</code>を通じてシステムが本人のパスワードを尋ねます。Virgilがroot権限を持つことはありません。ターミナルのエージェントの場合：本人が<code>sudo</code>を入力します。<a class="st st-plan" href="ja/mission.html#rm-guide-safety">計画中</a>：案内役を専用のユーザーIDで動かし、そのプロセスがダイアログに答えられないようにすること、そして元に戻せる小さな変更について本人が書くポリシー。</li>
     <li><strong>切り替え。</strong> <pre><span class="p">$ </span>sudo nixos-rebuild switch --flake ~/nixos-config#nixos</pre> まず起動時の既定を設定し、次に有効化します。そのため有効化が途中で失敗すると、システムは部分的に切り替わったままになります。自動で元に戻る仕組みは計画中です（ヘルスチェックと、基準のノートPCでは有効にしていないsystemdのブートカウント）。</li>
     <li><strong>確認。</strong> 基準のノートPCでは、次にエージェントが人と同じやり方で結果を確かめます。スクリーンショットを見ます。</li>
     <li><strong>元に戻す。</strong> 前の世代が残っている間は、一手順で戻せます（基準のノートPCは2週間分を保持）。戻るのはシステムで、ファイル、アプリのデータ、送信したものは戻りません：<pre><span class="p">$ </span>sudo nixos-rebuild switch --rollback</pre></li>
   </ol>
   <h3>どんなポリシーでも事前承認できないもの</h3>
-  <p>データの削除、支出、本人名義でのメッセージ送信や公開、資金や鍵の移動。どれも毎回、明示的な同意が必要です。案内役は読んだもの（ウェブページ、メール、ファイル、プログラムの出力）にだまされ得ると想定します。設計の目標は、だまされた案内役にできるのは提案だけ、という状態です。読んだものに由来する提案には印が付き、常に同意が必要で、データ、お金、メッセージには手を触れられません。<span class="st st-plan">計画中</span></p>
+  <p>データの削除、支出、本人名義でのメッセージ送信や公開、資金や鍵の移動。どれも毎回、明示的な同意が必要です。案内役は読んだもの（ウェブページ、メール、ファイル、プログラムの出力）にだまされ得ると想定します。設計の目標は、だまされた案内役にできるのは提案だけ、という状態です。読んだものに由来する提案には印が付き、常に同意が必要で、データ、お金、メッセージには手を触れられません。<a class="st st-plan" href="ja/mission.html#rm-guide-safety">計画中</a></p>
   <p>音声にも対応したVirgilのウィンドウは、Virgilが扱える設定、ムード、アプリ、タイムゾーンについて<span class="st st-today">現在動作</span>します。<a href="ja/guide.html#try">案内役のページ</a>のシミュレーションは、ほかの変更について同じ手順をたどります。</p>
 </section>
 
@@ -312,14 +312,14 @@ home.packages = with pkgs; [
       </tbody>
     </table>
   </div>
-  <p>これは基準のノートPCの台帳で、その構成と稼働中のタイマーおよび自動起動の項目から読み取ったものです。NixOSとKDE Plasmaの上流の既定は、隠さずそのまま載せています。ディストリビューションのすべての既定サービスを監査し、新しいものが現れると失敗するテストを備える作業は<span class="st st-plan">計画中</span>です。</p>
+  <p>これは基準のノートPCの台帳で、その構成と稼働中のタイマーおよび自動起動の項目から読み取ったものです。NixOSとKDE Plasmaの上流の既定は、隠さずそのまま載せています。ディストリビューションのすべての既定サービスを監査し、新しいものが現れると失敗するテストを備える作業は<a class="st st-plan" href="ja/mission.html#rm-network-test">計画中</a>です。</p>
   <p>このウェブサイトは、ほかのどこにもリクエストを送りません。フォント、画像、音楽は自分のフォルダから配信し、空はページ内で計算します。天気はこのサイト自身のサーバーから取得します。サーバーは、推定した場所を小数第1位に丸めた約11kmの区画について<a href="https://open-meteo.com/">Open-Meteo</a>に問い合わせ、答えを10分間保持します。ネットワークパネルを開いて確かめてください。</p>
 </section>
 
 <section id="sky" data-index="空" aria-labelledby="sky-title">
   <h2 id="sky-title"><span class="n">09 · <span class="st st-today">現在動作</span></span>生きた空の内側</h2>
-  <p class="lead"><span data-brand></span> SkyはPlasma 6の壁紙プラグイン<code>com.tlonix.sky</code>です。QML、フラグメントシェーダー1つ、星表、そして8つのワールドでできています。</p>
-<div class="tree"><b>distro/pkgs/sky/package/</b> ├── metadata.json <i>Plasma/Wallpaper, version 0.1</i> ├── preview.qml <i>renders any moment offscreen</i> └── <b>contents/</b> ├── config/main.xml <i>World, look (Full / Calm / Still), and place settings</i> ├── shaders/sky.frag <i>the whole picture, one pass</i> └── <b>ui/</b> ├── main.qml <i>the Plasma wrapper; picks today's World</i> ├── Sky.qml <i>sun, moon, weather, palette, projection, clocks</i> ├── astro.js <i>Astronomical Almanac &amp; Meeus ch. 47 parallax (&lt;0.03° vs PyEphem)</i> ├── stars.js <i>bright stars (RA, Dec, magnitude), figure lines, the galactic plane</i> ├── molecules.js <i>thirteen skeletal formulas, in bond lengths</i> ├── today.js <i>daily World rotation across the eight shipped Worlds</i> ├── Visitors.qml <i>a rare plane or a few birds, unannounced</i> └── config.qml</div>
+  <p class="lead"><span data-brand></span> SkyはPlasma 6の壁紙プラグイン<code>com.tlonix.sky</code>です。QML、フラグメントシェーダー1つ、星表、そして12のワールドでできています。</p>
+<div class="tree"><b>distro/pkgs/sky/package/</b> ├── metadata.json <i>Plasma/Wallpaper, version 0.1</i> ├── preview.qml <i>renders any moment offscreen</i> └── <b>contents/</b> ├── config/main.xml <i>World, look (Full / Calm / Still), and place settings</i> ├── shaders/sky.frag <i>the whole picture, one pass</i> └── <b>ui/</b> ├── main.qml <i>the Plasma wrapper; picks today's World</i> ├── Sky.qml <i>sun, moon, weather, palette, projection, clocks</i> ├── astro.js <i>Astronomical Almanac &amp; Meeus ch. 47 parallax (&lt;0.03° vs PyEphem)</i> ├── stars.js <i>bright stars (RA, Dec, magnitude), figure lines, the galactic plane</i> ├── molecules.js <i>thirteen skeletal formulas, in bond lengths</i> ├── today.js <i>daily World rotation across the twelve shipped Worlds</i> ├── Visitors.qml <i>a rare plane or a few birds, unannounced</i> └── config.qml</div>
   <h3>太陽と月</h3>
   <p>デスクトップの空は、Astronomical Almanacの低精度の太陽座標と、Meeus第47章の月の視差を使います（CIでPyEphemと照合し0.03°以内）。場所はタイムゾーンか<code>tlonix.sky.location</code>から読み取ります。GPUアクセラレーションのないマシンや、外観をCalmかStillにした場合、シェーダーは空が変化するときだけ描き直します（StillモードではCPU使用率1%未満）。</p>
   <h3>星</h3>
@@ -361,7 +361,7 @@ world, fgAspect, motes                 <span class="c">// the World over it</spa
 </section>
 
 <section id="compute" data-index="計算" aria-labelledby="compute-title">
-  <h2 id="compute-title"><span class="n">11 · <span class="st st-plan">ガイド付き：計画中</span></span>より強力なマシンを借りる</h2>
+  <h2 id="compute-title"><span class="n">11 · <a class="st st-plan" href="ja/mission.html#rm-distributed">ガイド付き：計画中</a></span>より強力なマシンを借りる</h2>
   <p class="lead">非力なノートPCは、自分が所有するより強力なコンピュータに、SSH経由でビルドを任せられます。これは上流のNixの機能で、手作業なら現在動作します。ガイド付きの版と、自分が所有しないマシンへの貸し出しは<a href="ja/orbis.html">Orbis</a>です。</p>
 <pre>nix.distributedBuilds = true;
 nix.buildMachines = [{
@@ -377,13 +377,13 @@ nix.extraOptions = "builders-use-substitutes = true";</pre>
 </section>
 
 <section id="reincarnation" data-index="再生" aria-labelledby="reincarnation-title">
-  <h2 id="reincarnation-title"><span class="n">12 · <span class="st st-plan">計画中</span></span>シークレットと再生</h2>
+  <h2 id="reincarnation-title"><span class="n">12 · <a class="st st-plan" href="ja/mission.html#rm-secrets-backup">計画中</a></span>シークレットと再生</h2>
   <p class="lead">新しいノートPCは、flake、シークレット、ファイルの三つから同じマシンになります。</p>
   <dl class="kv">
     <dt>構成</dt><dd>flake。保管している場所から取得します。<span class="st st-today">原理上は現在動作</span></dd>
-    <dt>シークレット</dt><dd>flake内に暗号化して保存し、鍵を持つマシンでのみ復号します。<a href="https://github.com/Mic92/sops-nix">sops-nix</a>か<a href="https://github.com/ryantm/agenix">agenix</a>で、未選定です。<span class="st st-plan">計画中</span></dd>
-    <dt>ファイル</dt><dd>選んだ保存先（ディスク、自分のサーバー、任意のS3）への、エンドツーエンド暗号化バックアップ。<span class="st st-plan">計画中</span></dd>
-    <dt>ディスク</dt><dd>インストーラーが設定し、既定で有効になるディスク全体の暗号化。<span class="st st-plan">計画中</span></dd>
+    <dt>シークレット</dt><dd>flake内に暗号化して保存し、鍵を持つマシンでのみ復号します。<a href="https://github.com/Mic92/sops-nix">sops-nix</a>か<a href="https://github.com/ryantm/agenix">agenix</a>で、未選定です。<a class="st st-plan" href="ja/mission.html#rm-secrets-backup">計画中</a></dd>
+    <dt>ファイル</dt><dd>接続したドライブへの暗号化バックアップ（<code>tlonix backup</code>）：<span class="st st-today">現在動作</span> 自分のサーバーや任意のS3へ：<a class="st st-plan" href="ja/mission.html#rm-secrets-backup">計画中</a></dd>
+    <dt>ディスク</dt><dd>インストーラーが設定し、既定で有効になるディスク全体の暗号化。<span class="st st-dev">プレビュー</span></dd>
   </dl>
   <p>これが実現したかを判定するテスト：3台目のコンピュータにflakeからインストールし、復元して、三つの確認を行います。（二つのクロージャのパス一覧をハッシュしても何も証明できません。各マシンのハードウェアファイルは入力の一つなので、一覧は必ず異なります。）</p>
   <ol>
@@ -397,12 +397,12 @@ nix.extraOptions = "builders-use-substitutes = true";</pre>
   <h2 id="scenarios-title"><span class="n">13</span>いつ何が起きるか</h2>
   <p class="lead">六つの状況と、それぞれの現状。</p>
   <dl class="kv">
-    <dt>ノートPCを紛失した、盗まれた</dt><dd>ディスクは暗号化され、鍵は別の場所で失効させられます。新しいノートPCは、flake、そして自分で選んだ場所に保管したエンドツーエンド暗号化バックアップのシークレットとファイルから、同じマシンになります。<span class="st st-today">ディスク暗号化：現在動作</span> <span class="st st-plan">シークレット、バックアップ、失効：計画中</span></dd>
-    <dt>ノートPCの性能が低い</dt><dd>重い処理はNixのリモートビルダーで、より大きなマシンに任せます（<a href="ja/manual.html#compute">下記</a>）。<span class="st st-plan">ガイド付き：計画中</span></dd>
+    <dt>ノートPCを紛失した、盗まれた</dt><dd>ディスクは暗号化され、鍵は別の場所で失効させられます。新しいノートPCは、flake、そして自分で選んだ場所に保管したエンドツーエンド暗号化バックアップのシークレットとファイルから、同じマシンになります。<span class="st st-today">ディスク暗号化：現在動作</span> <a class="st st-plan" href="ja/mission.html#rm-secrets-backup">シークレット、バックアップ、失効：計画中</a></dd>
+    <dt>ノートPCの性能が低い</dt><dd>重い処理はNixのリモートビルダーで、より大きなマシンに任せます（<a href="ja/manual.html#compute">下記</a>）。<a class="st st-plan" href="ja/mission.html#rm-distributed">ガイド付き：計画中</a></dd>
     <dt>技術に詳しくない</dt><dd>Meta+Spaceを押して、平易な言葉でVirgilに頼みます。目の前で設定が変わり、Undoで戻せます。システムの変更も一つ前に戻せます（ファイルとアプリのデータは対象外）。<span class="st st-today">現在動作</span></dd>
     <dt>ソフトウェアを作っている</dt><dd>Virgilに一度同意すればClaude Code、Codex、OpenCodeが使え、プロジェクトで<code>tlonix code</code>を実行します。<code>nix develop</code>は各プロジェクトに正確なツールチェーンを与え、マシンは差分を取り、レビューし、共有できるリポジトリになります。<span class="st st-today">現在動作</span></dd>
-    <dt>ロボットを作っている</dt><dd><a href="https://github.com/lopsided98/nix-ros-overlay">nix-ros-overlay</a>でROS 2を使い、ノートPCと同じようにバージョンを固定して再現します。ROS 2の第一の対象はUbuntuです（<a href="https://www.ros.org/reps/rep-2000.html">REP 2000</a>）。<span class="st st-plan">プロファイル：計画中</span></dd>
-    <dt>Bitcoinを持っている</dt><dd>鍵は自分が管理するマシンから出ず、外部へ勝手に通信するものはありません。<a href="https://bitcoincore.org/">Bitcoin Core</a>は現在でもflakeで宣言できます。すぐ使えるノードとウォレットのプロファイルは<span class="st st-idea">構想段階</span>です。</dd>
+    <dt>ロボットを作っている</dt><dd><a href="https://github.com/lopsided98/nix-ros-overlay">nix-ros-overlay</a>でROS 2を使い、ノートPCと同じようにバージョンを固定して再現します。ROS 2の第一の対象はUbuntuです（<a href="https://www.ros.org/reps/rep-2000.html">REP 2000</a>）。<a class="st st-plan" href="ja/mission.html#rm-profiles">プロファイル：計画中</a></dd>
+    <dt>Bitcoinを持っている</dt><dd>鍵は自分が管理するマシンから出ず、外部へ勝手に通信するものはありません。<a href="https://bitcoincore.org/">Bitcoin Core</a>は現在でもflakeで宣言できます。すぐ使えるノードとウォレットのプロファイルは<span class="st st-idea" data-why="bitcoin-profile">構想段階</span>です。</dd>
   </dl>
 </section>
 
@@ -448,17 +448,17 @@ nix.extraOptions = "builders-use-substitutes = true";</pre>
         </div>
       <div>
         <details><summary>どのAIを使いますか？データはどこかに送られますか？</summary>
-          <div><p>使うAIは自分で選びます。インストール済みのAIアプリは、どこで使う場合とも同じく、使うと各社と通信します。ローカルのオープンウェイトモデルは自分のハードウェアで動き、何も送りません。システム自体にアカウントはなく、私たちのコードが自ら行うリクエストは、天気と、毎時の更新確認の二種類です。<a href="ja/manual.html#ledger">台帳</a>には、基準のノートPCで見つかったネットワーク通信とその理由を載せています。まだ完全ではありません。</p></div></details>
+          <div><p>使うAIは自分で選びます。自分で追加したAIアプリは、どこで使う場合とも同じく、使うと各社と通信します。ローカルのオープンウェイトモデルは自分のハードウェアで動き、何も送りません。システム自体にアカウントはなく、私たちのコードが自ら行うリクエストは、天気と、毎時の更新確認の二種類です。<a href="ja/manual.html#ledger">台帳</a>には、基準のノートPCで見つかったネットワーク通信とその理由を載せています。まだ完全ではありません。</p></div></details>
         <details><summary>AIをまったく使いたくない場合は？</summary>
           <div><p>使わなければよいのです。鍵もホスト型モデル（任意です）もなければ、システムはAIなしで完全に使えます。中身はNixOSとKDE Plasmaで、どのアプリも単独で動きます。</p></div></details>
         <details><summary>AIに自分のコンピュータを操作する本物の力を与えて安全ですか？</summary>
           <div><p>Nixを土台にする理由はそこにあります。まだ安全とは言えず、そう明言しています。設計はこうです。案内役はテキストファイルの編集によってのみシステムを変え、変更をビルドし、説明し、あなたの同意を待ちます。Virgilは、システム自体のダイアログが尋ねる所有者のパスワードを経てからのみ切り替えます。ターミナルのエージェントは<code>sudo</code>の後に切り替えます。案内役を専用のユーザーIDで動かし、そのダイアログに案内役側の何も答えられないようにすることは計画中です。また基準のノートPCのアカウントにはrootに至る経路がほかに二つあり、先に塞ぐ必要があります。システムの変更は、以前の世代が残っている間は元に戻せます。ファイル、メッセージ、支払いは戻せないため、毎回明示的な同意が必要です。</p></div></details>
         <details><summary>無料ですか？今後も無料ですか？</summary>
-          <div><p>システムはオープンソースになります。ライセンスはまだ選んでいません。支払わなくても完全に使えます。提案中の有料の層は、運営に費用がかかるサービス（推論、暗号化ストレージ、計算、サポート）です。五つのルールで誠実さを保ちます。まず、それらを売るためにシステムの何かを制限することはしません。価格は未定です。</p></div></details>
+          <div><p>システムはオープンソースで、MITライセンスです。支払わなくても完全に使えます。提案中の有料の層は、運営に費用がかかるサービス（推論、暗号化ストレージ、計算、サポート）です。五つのルールで誠実さを保ちます。まず、それらを売るためにシステムの何かを制限することはしません。価格は未定です。</p></div></details>
         <details><summary>自由なシステムに、なぜプロプライエタリなアプリがあるのですか？</summary>
           <div><p>多くの人が使っているからです。Claude、ChatGPT、Cursorなどです。それぞれに表示があり、それぞれ提供元の製品で、使うかはあなた次第で、一行で削除できます。それらを含まない完全に自由なプロファイルを選択肢として出すかは未定です。</p></div></details>
         <details><summary>ディストリビューションのライセンスは何ですか？</summary>
-          <div><p>未定です。nixpkgsと同じMITか、GPL-3です。どちらにしてもオープンソースになります。</p></div></details>
+          <div><p>MITです。nixpkgsと同じです。本文はリポジトリのファイル<code>LICENSE</code>です。</p></div></details>
         <details><summary>なぜ「再生」なのですか？</summary>
           <div><p>ノートPCは体で、残りは構成だからです。体を失って新しい体を手にすると、自分自身として目を覚まします。構成はflakeから、シークレットは暗号化されたものから、ファイルは自分で決めた場所に保管した暗号化バックアップから戻ります。flakeからの再構築は原理上は現在動作し、シークレットとバックアップは計画中です。</p></div></details>
         <details><summary>このウェブサイトのフォント、空、音楽はどこから来ていますか？</summary>

@@ -69,6 +69,11 @@ test("the command's own refusal is passed on; a level that cannot be read is no 
   await assert.rejects(s.helpers.set("locked", ["--json"]), /dash/);
 });
 
+test("what the command says after a change is said as it is", () => {
+  const words = ["Coding helpers: Protected, for those that start from now on.", "Work from Loki follows at once."];
+  assert.equal(inWords({ level: "protected", folders: [], levels: LEVELS, running: 2, words }), words.join(" "));
+});
+
 test("a Tlonix without the setting says so", async () => {
   const s = stand();
   s.missing = true;

@@ -1,0 +1,152 @@
+{
+  "about": "The facts this site once got wrong, in one place. scripts/claims.test.ts (part of verify) fails when a page, package.json, LICENSE, distro/worlds, the list of languages or the image's version says otherwise. Change the fact here and on the page in the same commit.",
+  "licence": "MIT",
+  "versions": {
+    "module": "0.1",
+    "image": "0.3.0-preview"
+  },
+  "worlds": 12,
+  "languages": 9,
+  "roadmap": {
+    "rm-flake-sky-docs": {
+      "state": "today",
+      "text": "Flake, apps, the living sky, the docs"
+    },
+    "rm-painted-worlds": {
+      "state": "today",
+      "text": "Twelve painted Worlds, a different one each day"
+    },
+    "rm-world-picker": {
+      "state": "today",
+      "text": "The World picker"
+    },
+    "rm-module": {
+      "state": "today",
+      "text": "Shared module + host file (version 0.1)"
+    },
+    "rm-installer-iso": {
+      "state": "preview",
+      "text": "Installer ISO from the flake"
+    },
+    "rm-reincarnation-test": {
+      "state": "planned",
+      "text": "Reincarnation test on a third machine"
+    },
+    "rm-backup-drive": {
+      "state": "today",
+      "text": "Encrypted backup of your files to a drive you plug in"
+    },
+    "rm-secrets-backup": {
+      "state": "planned",
+      "text": "Encrypted secrets, snapshots, backup over the network"
+    },
+    "rm-trademark": {
+      "state": "planned",
+      "text": "A trademark check for the name"
+    },
+    "rm-guide-window": {
+      "state": "today",
+      "text": "Window, voice, hotkey"
+    },
+    "rm-loop-apps": {
+      "state": "today",
+      "text": "The safe change loop, for apps and the time zone"
+    },
+    "rm-loop-any": {
+      "state": "planned",
+      "text": "The safe change loop, for any change"
+    },
+    "rm-proactive": {
+      "state": "planned",
+      "text": "Proactive layer, first-boot guide"
+    },
+    "rm-models": {
+      "state": "today",
+      "text": "A local model, your own key, your own Claude Code"
+    },
+    "rm-other-keys": {
+      "state": "today",
+      "text": "Other providers' keys"
+    },
+    "rm-guide-safety": {
+      "state": "planned",
+      "text": "A policy that pre-approves small changes; returning by itself after a failed switch"
+    },
+    "rm-world-change": {
+      "state": "planned",
+      "text": "Changing a World by saying it"
+    },
+    "rm-world-share": {
+      "state": "planned",
+      "text": "Sharing what you make"
+    },
+    "rm-network-test": {
+      "state": "planned",
+      "text": "A test that captures the system's actual network traffic"
+    },
+    "rm-site-live": {
+      "state": "today",
+      "text": "Website and version 0.1 live, on NixOS"
+    },
+    "rm-installer-image": {
+      "state": "preview",
+      "text": "A download for an empty computer: the installer image"
+    },
+    "rm-services": {
+      "state": "planned",
+      "text": "Inference and encrypted backup"
+    },
+    "rm-profiles": {
+      "state": "planned",
+      "text": "Robotics, Bitcoin and builder profiles"
+    },
+    "rm-evig": {
+      "state": "planned",
+      "text": "evig hardware, preinstalled"
+    },
+    "rm-one-system": {
+      "state": "planned",
+      "text": "The same system on laptops, servers, robots"
+    },
+    "rm-distributed": {
+      "state": "planned",
+      "text": "Distributed compute across your machines"
+    },
+    "rm-bitcoin-ipfs-zk": {
+      "state": "idea",
+      "text": "Bitcoin, IPFS, zero-knowledge proofs"
+    },
+    "rm-self-config": {
+      "state": "idea",
+      "text": "A system that configures itself, reversibly"
+    },
+    "rm-orbis": {
+      "state": "idea",
+      "text": "The Orbis: verified computation paid per job"
+    },
+    "rm-shared-improvements": {
+      "state": "idea",
+      "text": "Shared, reviewed improvements between guides"
+    },
+    "rm-worlds-once": {
+      "state": "idea",
+      "text": "Worlds for one date or one event"
+    },
+    "rm-worlds-taste": {
+      "state": "idea",
+      "text": "New Worlds in your taste, learned with consent"
+    }
+  },
+  "exceptions": {
+    "example": "The word is shown as an example of a label, inside a link.",
+    "switch": "'Not open yet' goes away by itself when the server says the feature is on (data-until).",
+    "partner-products": "The state of another product (Loki, OrangeCat, Substrata), not of this roadmap.",
+    "hardware-ideas": "OPEN: ideas named only on the hardware page (a home node, a robot base, a piece of the stack below); the roadmap has no such item.",
+    "bitcoin-profile": "OPEN: the manual calls the node-and-wallet profile an idea; the roadmap plans 'Robotics, Bitcoin and builder profiles'.",
+    "keys-you-hold": "OPEN: 'Your identity and your money are keys that you hold' is marked planned; the roadmap has only the idea 'Bitcoin, IPFS, zero-knowledge proofs'.",
+    "several-names": "OPEN: several identities is an idea with no roadmap item.",
+    "local-as-full": "OPEN: 'local models work as fully as hosted ones' is marked planned and has no roadmap item.",
+    "services-state": "OPEN: paid services are 'planned' on the roadmap and the hardware page, and an 'idea' here.",
+    "cache-rebuild": "OPEN: rebuilding a sample of the binary cache to compare is marked planned and has no roadmap item."
+  }
+}

@@ -213,7 +213,7 @@
 </section>
 
 <section id="safety" data-index="안전" aria-labelledby="safety-title">
-  <h2 id="safety-title"><span class="n">5</span>안내자의 안전 모델 <span class="st st-plan">계획</span></h2>
+  <h2 id="safety-title"><span class="n">5</span>안내자의 안전 모델 <a class="st st-plan" href="ko/mission.html#rm-guide-safety">계획</a></h2>
   <p>현재 Virgil은 앱, 시간대, 그리고 모델이 있으면 자신이 제안하는 다른 변경에 대해 사용자 자신의 계정에서 루프를 실행하며, <code>run0</code>를 통해 전환합니다. 이때 시스템 대화 상자에서 사용자의 비밀번호를 묻습니다. 터미널의 에이전트도 사람이 <code>sudo</code>를 입력하면 시스템을 바꿀 수 있습니다. 아래 설계는 계획입니다.</p>
   <h3>권한 분리</h3>
   <p>처음에 사용자 세션의 비특권 프로세스로 만들면 안내자는 그 계정의 권한을 갖게 되며, 같은 사용자 ID를 가진 프로세스는 사용자의 인증 에이전트를 바꿔치기하거나 조종하거나, 똑같이 생긴 대화 상자를 그릴 수 있습니다. 그래서 설계는 이렇습니다. 안내자는 자체 사용자 ID로 실행되며, 사용자의 세션 버스, 입력, 자동 시작 파일에 접근할 수 없습니다. root 도우미는 요청에 지정된 저장소 경로 하나를 활성화합니다. 대화 상자는 도우미 쪽에서 그리며 그 경로로 계산한 클로저 차이를 보여 주므로, 승인과 활성화 사이에 flake가 바뀔 수 없습니다. 같은 세션의 프로세스가 여전히 대화 상자에 응답할 수 있는지 알아보는 실험은 아직 하지 않았습니다. 현재 이 가운데 어느 것도 존재하지 않습니다. Virgil과 에이전트는 소유자의 계정으로 실행됩니다(8절).</p>
@@ -230,7 +230,7 @@
 </section>
 
 <section id="reincarnation" data-index="환생" aria-labelledby="reinc-title">
-  <h2 id="reinc-title"><span class="n">6</span>환생 <span class="st st-plan">계획</span></h2>
+  <h2 id="reinc-title"><span class="n">6</span>환생 <a class="st st-plan" href="ko/mission.html#rm-reincarnation-test">계획</a></h2>
   <p>컴퓨터는 세 가지 산출물로 새 하드웨어에 복원합니다:</p>
   <dl class="kv">
     <dt>구성</dt><dd>flake. 사용자가 보관한 곳에서 가져옵니다. 이것으로 다시 빌드하는 것은 원리상 현재 작동합니다.</dd>
@@ -246,7 +246,7 @@
 </section>
 
 <section id="orbis" data-index="Orbis" aria-labelledby="orbis-title">
-  <h2 id="orbis-title"><span class="n">7</span>The Orbis: 프로토콜 초안 <span class="st st-idea">아이디어</span></h2>
+  <h2 id="orbis-title"><span class="n">7</span>The Orbis: 프로토콜 초안 <a class="st st-idea" href="ko/mission.html#rm-orbis">아이디어</a></h2>
   <p>이 시스템을 실행하는 컴퓨터들이 서로 빌드 용량을 빌려주고, 빌드한 쪽을 믿는 대신 결과를 검증하며, 작업마다 Lightning 결제로 정산하는 네트워크입니다. 이 절의 어떤 것도 존재하지 않습니다. 설계 공간과 알려진 문제를 기록한 것입니다.</p>
   <h3>역할과 메시지</h3>
   <figure class="wp-fig">
@@ -293,14 +293,14 @@
       <thead><tr><th scope="col">위협</th><th scope="col">완화책</th><th scope="col">현황</th></tr></thead>
       <tbody>
         <tr><th scope="row">에이전트가 시스템을 망가뜨림</th><td data-k="Mitigation">차이, 빌드, 승인을 거치는 변경(관례일 뿐 현재 강제하는 것은 없음), 롤백</td><td data-k="Status"><span class="st st-hand">현재 작동, 수동</span></td></tr>
-        <tr><th scope="row">프롬프트 주입이 에이전트를 행동하게 만듦</th><td data-k="Mitigation">출처 표시, 콘텐츠는 데이터, 콘텐츠에서 비롯한 행동에는 승인 필요</td><td data-k="Status"><span class="st st-plan">계획</span></td></tr>
-        <tr><th scope="row">에이전트가 데이터를 삭제하거나 돈을 지출함</th><td data-k="Mitigation">되돌릴 수 없는 부류에는 매번 명시적인 동의 필요</td><td data-k="Status"><span class="st st-plan">계획</span></td></tr>
-        <tr><th scope="row">비밀 정보가 모델 제공 업체로 유출됨</th><td data-k="Mitigation">비밀 정보는 에이전트가 아니라 서비스를 위해 복호화, 사용할 때마다 동의</td><td data-k="Status"><span class="st st-plan">계획</span></td></tr>
+        <tr><th scope="row">프롬프트 주입이 에이전트를 행동하게 만듦</th><td data-k="Mitigation">출처 표시, 콘텐츠는 데이터, 콘텐츠에서 비롯한 행동에는 승인 필요</td><td data-k="Status"><a class="st st-plan" href="ko/mission.html#rm-guide-safety">계획</a></td></tr>
+        <tr><th scope="row">에이전트가 데이터를 삭제하거나 돈을 지출함</th><td data-k="Mitigation">되돌릴 수 없는 부류에는 매번 명시적인 동의 필요</td><td data-k="Status"><a class="st st-plan" href="ko/mission.html#rm-guide-safety">계획</a></td></tr>
+        <tr><th scope="row">비밀 정보가 모델 제공 업체로 유출됨</th><td data-k="Mitigation">비밀 정보는 에이전트가 아니라 서비스를 위해 복호화, 사용할 때마다 동의</td><td data-k="Status"><a class="st st-plan" href="ko/mission.html#rm-guide-safety">계획</a></td></tr>
         <tr><th scope="row">변조된 업체 패키지</th><td data-k="Mitigation">업데이트할 때마다 저장소 서명을 손으로 확인한 뒤 해시를 flake에 고정. 빌드는 해시만 강제함. 서명 확인을 가져오기 단계로 옮기는 것은 계획 중.</td><td data-k="Status"><span class="st st-hand">현재 작동, 수동</span></td></tr>
-        <tr><th scope="row">침해된 바이너리 캐시</th><td data-k="Mitigation">현재 완화책 없음. 서명은 빌더가 아니라 전송을 보호함. 침해된 캐시는 진짜 키로 서명함. 계획: 표본을 다시 빌드해 비교. 아이디어: 여러 독립 빌더(Trustix [7]).</td><td data-k="Status"><span class="st st-plan">계획</span></td></tr>
-        <tr><th scope="row">도난당한 노트북</th><td data-k="Mitigation">전체 디스크 암호화(LUKS), 키 폐기, 다른 곳에서 복원</td><td data-k="Status"><span class="st st-today">암호화: 현재 작동</span> <span class="st st-plan">나머지: 계획</span></td></tr>
+        <tr><th scope="row">침해된 바이너리 캐시</th><td data-k="Mitigation">현재 완화책 없음. 서명은 빌더가 아니라 전송을 보호함. 침해된 캐시는 진짜 키로 서명함. 계획: 표본을 다시 빌드해 비교. 아이디어: 여러 독립 빌더(Trustix [7]).</td><td data-k="Status"><span class="st st-plan" data-why="cache-rebuild">계획</span></td></tr>
+        <tr><th scope="row">도난당한 노트북</th><td data-k="Mitigation">전체 디스크 암호화(LUKS), 키 폐기, 다른 곳에서 복원</td><td data-k="Status"><span class="st st-today">암호화: 현재 작동</span> <a class="st st-plan" href="ko/mission.html#rm-secrets-backup">나머지: 계획</a></td></tr>
         <tr><th scope="row">원격 측정과 추적</th><td data-k="Mitigation">우리 코드가 스스로 보내는 요청은 두 종류입니다. 날씨 조회와 한 시간마다의 업데이트 확인입니다. 원장에는 지금까지 찾은 것을 적었으며, 아직 완전하지 않습니다(시간 동기화, 브라우저 자체의 백그라운드 트래픽, Tailscale의 로그를 추가하는 중입니다). 캡처 기반 테스트를 계획하고 있습니다.</td><td data-k="Status"><span class="st st-dev">개발 중</span></td></tr>
-        <tr><th scope="row">부정직한 Orbis 빌더</th><td data-k="Mitigation">무작위 검사, 해시 비교, 검증 후 결제</td><td data-k="Status"><span class="st st-idea">아이디어</span></td></tr>
+        <tr><th scope="row">부정직한 Orbis 빌더</th><td data-k="Mitigation">무작위 검사, 해시 비교, 검증 후 결제</td><td data-k="Status"><a class="st st-idea" href="ko/mission.html#rm-orbis">아이디어</a></td></tr>
       </tbody>
     </table>
   </div>
@@ -341,11 +341,11 @@
     <li><span>NixOS 위에 설치하는 공용 배포 모듈(<a href="ko/install.html">version 0.1</a>)</span><span class="st st-today">현재 작동</span></li>
     <li><span>미리보기 설치 이미지(Calamares + LUKS2 암호화 기본 적용, CI 테스트)</span><span class="st st-dev">미리보기</span></li>
     <li><span>시스템 비밀번호 대화 상자로 승인받는 안내자의 창</span><span class="st st-today">현재 작동</span></li>
-    <li><span>자체 사용자 ID로 실행되는 안내자, 사전 승인 정책</span><span class="st st-plan">계획</span></li>
-    <li><span>암호화한 비밀 정보, 암호화 백업, 환생 테스트</span><span class="st st-plan">계획</span></li>
-    <li><span>안내를 받아 내 컴퓨터끼리 하는 원격 빌드</span><span class="st st-plan">계획</span></li>
-    <li><span>The Orbis: 작업마다 대가를 치르는 검증 가능한 연산</span><span class="st st-idea">아이디어</span></li>
-    <li><span>안내자 사이에 공유하고 검토한 개선</span><span class="st st-idea">아이디어</span></li>
+    <li><span>자체 사용자 ID로 실행되는 안내자, 사전 승인 정책</span><a class="st st-plan" href="ko/mission.html#rm-guide-safety">계획</a></li>
+    <li><span>암호화한 비밀 정보, 네트워크를 통한 백업, 환생 테스트</span><a class="st st-plan" href="ko/mission.html#rm-secrets-backup">계획 중</a></li>
+    <li><span>안내를 받아 내 컴퓨터끼리 하는 원격 빌드</span><a class="st st-plan" href="ko/mission.html#rm-distributed">계획</a></li>
+    <li><span>The Orbis: 작업마다 대가를 치르는 검증 가능한 연산</span><a class="st st-idea" href="ko/mission.html#rm-orbis">아이디어</a></li>
+    <li><span>안내자 사이에 공유하고 검토한 개선</span><a class="st st-idea" href="ko/mission.html#rm-shared-improvements">아이디어</a></li>
   </ul>
 </section>
 

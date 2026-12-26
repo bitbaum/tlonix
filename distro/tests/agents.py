@@ -533,6 +533,7 @@ class Folder(Case):
         self.write("build/by-hand.sh", "mine\n")
         self.write("node_modules/x/index.js", "x\n")
         git("init", "-q")
+        git("config", "maintenance.auto", "false")  # else git tidies up behind us, and its lock is in one picture and not in the other
         git("config", "filter.loud.clean", f"touch {self.home}/ran; cat")
         git("add", "gone.txt")
         git("commit", "-qm", "start")
@@ -895,6 +896,89 @@ class Safety(Case):
         self.assertEqual(self.set("locked", "shop")[1]["folders"], ["shop"])
         r = self.run_in("ls ~; cat ~/letter.txt ~/.ssh/id; echo end")
         self.assertEqual(r.stdout.split(), ["shop", "end"], r.stderr)
+
+
+class Loki(Case):
+    """Beside Loki's agent (loki.py), with stand-ins for it and for systemctl. With the real ones: login.nix."""
+
+    def setUp(self):
+        super().setUp()
+        self.shop, self.asked = f"{self.home}/shop", f"{self.home}/asked"
+        os.makedirs(self.shop)
+        with open(f"{self.shop}/main.c", "w") as f:
+            f.write("first\n")
+        self.program("systemctl", f'echo "$*" >> {self.asked}; case "$*" in *show*) echo ActiveState=active ;; esac')
+        self.write(f"{self.run_dir}/tlonix-loki-level.json", {"level": "open", "folders": []})
+        self.sessions()
+
+    def write(self, path, value):
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        with open(path + ".new", "w") as f:
+            json.dump(value, f)
+        os.replace(path + ".new", path)
+
+    def sessions(self, *rows):
+        self.write(f"{self.home}/.loki/open-tabs.json", [{"tab": t, "dir": self.shop, "agent": "claude", "working": w} for t, w in rows])
+
+    def choose(self, level):
+        self.write(f"{self.home}/.config/tlonix/coding-safety.json", {"level": level, "folders": []})
+
+    def beside(self):
+        p = subprocess.Popen([os.environ["AGENTS"] + "/bin/tlonix-agents", "loki-beside"], env=self.env, stderr=subprocess.PIPE, text=True)
+        late = threading.Timer(60, p.kill)  # (a line that never comes is a failure, not a wait)
+        late.start()
+        for f in (p.stderr.close, p.wait, p.kill, late.cancel):
+            self.addCleanup(f)
+        time.sleep(1.5)
+        return p
+
+    def saw(self, what, seconds=30):
+        for _ in range(seconds * 5):
+            if os.path.exists(self.asked):
+                with open(self.asked) as f:
+                    if what in f.read():
+                        return True
+            time.sleep(0.2)
+        return False
+
+    def test_a_task_from_loki_can_be_taken_back_and_only_the_last_one(self):
+        p = self.beside()
+        self.sessions(("shop", False))
+        self.assertIn("before the work", p.stderr.readline())
+        with open(self.asked) as f:
+            still = [line.split()[1] for line in f if "freeze" in line or "thaw" in line]
+        self.assertEqual(still, ["freeze", "thaw"], "the copy comes before the work, and the agent goes on")
+        self.sessions(("shop", True))
+        time.sleep(4)
+        with open(f"{self.shop}/main.c", "w") as f:
+            f.write("second\n")
+        self.sessions(("shop", False))
+        self.assertIn("after the work", p.stderr.readline())
+        with open(f"{self.shop}/main.c", "w") as f:
+            f.write("third\n")
+        for wanted in ("second\n", "third\n"):  # (and an undo of the undo)
+            r = self.tlonix("code", "--undo", "--yes", cwd=self.shop)
+            self.assertEqual(r.returncode, 0, r.stderr)
+            with open(f"{self.shop}/main.c") as f:
+                self.assertEqual(f.read(), wanted)
+
+    def test_a_new_level_restarts_the_agent_when_nothing_works_in_it(self):
+        self.choose("protected")
+        self.assertIn("Loki's agent still works at Open", self.tlonix("safety").stdout)
+        self.beside()
+        self.assertTrue(self.saw("restart loki-agent.service"))
+
+    def test_work_is_not_cut_off_for_it(self):
+        self.sessions(("shop", True))
+        self.choose("protected")
+        self.beside()
+        self.assertFalse(self.saw("restart", seconds=6))
+
+    def test_the_same_level_restarts_nothing(self):
+        self.choose("open")
+        self.beside()
+        self.assertFalse(self.saw("restart", seconds=5))
+        self.assertNotIn("still works at", self.tlonix("safety").stdout)
 
 
 class GitHub(unittest.TestCase):
