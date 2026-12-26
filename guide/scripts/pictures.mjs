@@ -414,12 +414,17 @@ const type = (text) => async (c) => {
   await c.send("Input.insertText", { text });
 };
 const typeIn = (css, text) => async (c) => {
-  await c.js(`(() => { const e = document.querySelector(${JSON.stringify(css)}); e.focus(); e.setSelectionRange(e.value.length, e.value.length); })()`);
+  await c.js(`(() => { const e = document.querySelector(${lit(css)}); e.focus(); e.setSelectionRange(e.value.length, e.value.length); })()`);
   await c.send("Input.insertText", { text });
 };
 const enter = async (c) => {
   for (const kind of ["keyDown", "keyUp"]) await c.send("Input.dispatchKeyEvent", { type: kind, key: "Enter", code: "Enter", windowsVirtualKeyCode: 13, text: kind === "keyDown" ? "\r" : undefined });
 };
+
+/** A value as it may stand in code that the page runs. */
+const lit = (v) => JSON.stringify(v).replace(/[<>\u2028\u2029]/g, (c) => `\\u${c.charCodeAt(0).toString(16).padStart(4, "0")}`);
+/** Whether something is on the page and nothing lies over it. */
+const seen = (c, css) => c.js(`(() => { const e = document.querySelector(${lit(css)}); if (!e) return false; const r = e.getBoundingClientRect(); const on = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); return Boolean(on && (e === on || e.contains(on))); })()`);
 
 // A press waits for its button, as a person does: on a busy computer the page
 // may not have it yet.
@@ -430,14 +435,14 @@ const pressWhenThere = (find, after = "") => async (c) => {
   }
   throw new Error(`there is nothing to press: ${find}`);
 };
-const named = (css, words) => `[...document.querySelectorAll(${JSON.stringify(css)})].find((b) => b.textContent.trim() === ${JSON.stringify(words)})`;
-const click = (css) => pressWhenThere(`document.querySelector(${JSON.stringify(css)})`);
+const named = (css, words) => `[...document.querySelectorAll(${lit(css)})].find((b) => b.textContent.trim() === ${lit(words)})`;
+const click = (css) => pressWhenThere(`document.querySelector(${lit(css)})`);
 const pressNamed = (words) => pressWhenThere(named(".g-models button", words), `setTimeout(() => b.scrollIntoView({ block: "start" }), 200);`);
 const clickNamed = (words) => pressWhenThere(named("button", words));
-const clickStart = (words) => pressWhenThere(`[...document.querySelectorAll("button")].find((b) => b.textContent.startsWith(${JSON.stringify(words)}))`);
+const clickStart = (words) => pressWhenThere(`[...document.querySelectorAll("button")].find((b) => b.textContent.startsWith(${lit(words)}))`);
 const IN = { account: { signedIn: true, name: "Anna" } };
 const page = (name) => pressWhenThere(named(".g-pages button", name));
-const door = (name) => pressWhenThere(`[...document.querySelectorAll(".g-door")].find((b) => b.querySelector("b").textContent === ${JSON.stringify(name)})`);
+const door = (name) => pressWhenThere(`[...document.querySelectorAll(".g-door")].find((b) => b.querySelector("b").textContent === ${lit(name)})`);
 const wheelUp = (c) => c.send("Input.dispatchMouseEvent", { type: "mouseWheel", x: 700, y: 200, deltaX: 0, deltaY: -2000 });
 const pause = (ms) => () => sleep(ms);
 const toEnd = (c) => c.js(`(() => { const e = document.querySelector(".g-split"); e.scrollTop = e.scrollHeight; })()`);
@@ -630,7 +635,7 @@ async function ownWindow(st) {
   if (st.has && !words.includes(st.has)) problems.push(`${st.name}: "${st.has}" is not in the window: ${words.slice(0, 400)}`);
   if (st.hasNot && words.includes(st.hasNot)) problems.push(`${st.name}: "${st.hasNot}" is still in the window`);
   if (st.yes && !(await st.yes(c))) problems.push(`${st.name}: that is not what the window did (${JSON.stringify(previews)})`);
-  if (st.sees && !(await c.js(`(() => { const e = document.querySelector(${JSON.stringify(st.sees)}); if (!e) return false; const r = e.getBoundingClientRect(); const on = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); return Boolean(on && (e === on || e.contains(on))); })()`))) problems.push(`${st.name}: ${st.sees} cannot be seen or pressed`);
+  if (st.sees && !(await seen(c, st.sees))) problems.push(`${st.name}: ${st.sees} cannot be seen or pressed`);
   if (await c.js("document.documentElement.scrollWidth > innerWidth + 1")) problems.push(`${st.name}: wider than its window`);
   if (await c.js(`location.href.includes("t=")`)) problems.push(`${st.name}: the token stays in the address`);
   report.push({ state: st.name, window: height });
@@ -664,7 +669,7 @@ try {
       await sleep(250);
     }
     await sleep(st.wait || 500);
-    if (st.then) await c.js(`document.querySelector(${JSON.stringify(st.then)}).scrollIntoView({ block: "start" })`);
+    if (st.then) await c.js(`document.querySelector(${lit(st.then)}).scrollIntoView({ block: "start" })`);
     if (st.then) await sleep(200);
     const says = () => c.js(`document.querySelector(".g-card").innerText`);
     const right = (w) => (!st.has || w.includes(st.has)) && (!st.hasNot || !w.includes(st.hasNot));
@@ -674,7 +679,7 @@ try {
     if (st.has && !words.includes(st.has)) problems.push(`${st.name}: "${st.has}" is not in the window: ${words.slice(0, 300)}`);
     if (st.hasNot && words.includes(st.hasNot)) problems.push(`${st.name}: "${st.hasNot}" is still in the window`);
     if (st.yes && !(await st.yes(c))) problems.push(`${st.name}: that is not what the window did (${JSON.stringify(previews)}, ${listeners.size} listening)`);
-    if (st.sees && !(await c.js(`(() => { const e = document.querySelector(${JSON.stringify(st.sees)}); if (!e) return false; const r = e.getBoundingClientRect(); const on = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); return Boolean(on && (e === on || e.contains(on))); })()`))) problems.push(`${st.name}: ${st.sees} cannot be seen or pressed`);
+    if (st.sees && !(await seen(c, st.sees))) problems.push(`${st.name}: ${st.sees} cannot be seen or pressed`);
     // Out of sight, out of motion: whatever this state turns or breathes stands still.
     const moving = await c.js(`(() => { document.hasFocus = () => false; dispatchEvent(new Event("blur")); const on = document.getAnimations().filter((a) => a.playState === "running" && a.effect.getComputedTiming().iterations === Infinity).map((a) => a.animationName); delete document.hasFocus; dispatchEvent(new Event("focus")); return on; })()`);
     const unseen = await c.js(`[...document.querySelectorAll(".g-proposal, .g-changed, .g-row")].filter((e) => getComputedStyle(e).opacity === "0").map((e) => e.className)`);

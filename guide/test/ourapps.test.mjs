@@ -2,11 +2,12 @@
 // list, the exact call a button means, and nothing left for the next person.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { mkdtemp, readFile, stat } from "node:fs/promises";
+import { mkdtemp, stat } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { openOurs, OurApps } from "../server/ourapps.mjs";
 import { ownWindow } from "../server/webapps.mjs";
+import { searchApps, WEB_APPS } from "../server/apps.mjs";
 
 async function stand(answer, view = { signedIn: true, name: "Anna" }) {
   const calls = [];
@@ -89,7 +90,7 @@ test("the conversation with Loki is kept for this person only", async () => {
   const again = new OurApps({ account: our.account, file });
   assert.deepEqual((await again.chat()).turns.map((t) => t.text), ["one", "about one", "two", "about two"]);
   await again.forget();
-  await assert.rejects(readFile(file));
+  await assert.rejects(stat(file));
   assert.deepEqual((await again.chat()).turns, []);
   await again.ask("three");
   assert.notEqual(calls[2][2].conversation_id, calls[0][2].conversation_id);
@@ -115,4 +116,11 @@ test("the window opens without its token on the command line", () => {
   assert.deepEqual(ownWindow("orangecat", { TLONIX_GUIDE_SHELL: "/x" }), { cmd: "tlonix-guide", args: ["web", "orangecat"] });
   assert.equal(ownWindow("evig", { TLONIX_GUIDE_SHELL: "/x" }), null);
   assert.equal(ownWindow("loki", {}), null);
+});
+
+test("our own apps are not pushed into everyday sentences, and are found when meant", () => {
+  const ours = new Set(WEB_APPS.filter((a) => a.category === "bitbaum").map((a) => a.name));
+  const found = (q) => searchApps(q, { limit: 3 }).map((a) => a.name).filter((n) => ours.has(n));
+  for (const q of ["pay the rent tomorrow", "plan my day", "what does this word mean", "explain this report", "read this article to me", "what is the deadline", "draft a reply to Anna", "build me a table", "any news?", "help after a break-up", "make a group for my family", "write the application"]) assert.deepEqual(found(q), [], q);
+  for (const [q, name] of [["skiff", "Skif"], ["Cassius", "Causius"], ["orange cat", "OrangeCat"], ["explain my lab report", "Diplodoctor"], ["I need legal help", "Causius"], ["buy a used computer", "evig"], ["learn swiss german", "Heidi"], ["my bike was stolen", "Skif"]]) assert.equal(found(q)[0], name, q);
 });

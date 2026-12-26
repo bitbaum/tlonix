@@ -1925,10 +1925,9 @@
     "orange cat"
    ],
    "tags": [
-    "income",
-    "payments",
-    "calendar",
-    "bots"
+    "bitcoin",
+    "pay link",
+    "income"
    ]
   },
   {
@@ -1944,8 +1943,8 @@
     "kivvi"
    ],
    "tags": [
-    "repair",
-    "reuse"
+    "repair shop",
+    "second-hand shop"
    ]
   },
   {
@@ -1961,7 +1960,9 @@
     "datacat"
    ],
    "tags": [
-    "forms"
+    "form builder",
+    "survey",
+    "questionnaire"
    ]
   },
   {
@@ -1977,7 +1978,9 @@
     "petvity"
    ],
    "tags": [
-    "pets"
+    "pet",
+    "pets",
+    "vet"
    ]
   },
   {
@@ -1994,8 +1997,10 @@
     "diplo doctor"
    ],
    "tags": [
-    "medical",
-    "health"
+    "lab report",
+    "blood test",
+    "medical report",
+    "symptoms"
    ]
   },
   {
@@ -2020,7 +2025,7 @@
    "id": "causius",
    "name": "Causius",
    "category": "bitbaum",
-   "summary": "Explains a legal letter, finds the deadline and drafts a reply",
+   "summary": "Legal help: understand a claim or a contract, see the deadline and draft the reply",
    "maker": "bitbaum, who make Tlonix",
    "openSource": false,
    "home": "https://causius.orangecat.ch",
@@ -2029,9 +2034,9 @@
     "cassius"
    ],
    "tags": [
-    "legal",
-    "letters",
-    "disputes"
+    "legal help",
+    "legal advice",
+    "lawyer"
    ]
   },
   {
@@ -2047,8 +2052,9 @@
     "evig"
    ],
    "tags": [
-    "computers",
-    "repair"
+    "used computer",
+    "second-hand computer",
+    "computer repair"
    ]
   },
   {
@@ -2065,7 +2071,8 @@
    ],
    "tags": [
     "fundraising",
-    "foundations"
+    "foundations",
+    "grants"
    ]
   },
   {
@@ -2081,8 +2088,7 @@
     "substrata"
    ],
    "tags": [
-    "research",
-    "technology"
+    "bottlenecks"
    ]
   },
   {
@@ -2098,9 +2104,8 @@
     "solon"
    ],
    "tags": [
-    "law",
     "voting",
-    "groups"
+    "swiss law"
    ]
   },
   {
@@ -2117,8 +2122,8 @@
     "bias lens"
    ],
    "tags": [
-    "news",
-    "articles"
+    "media bias",
+    "propaganda"
    ]
   },
   {
@@ -2135,8 +2140,10 @@
     "skiff"
    ],
    "tags": [
-    "security",
-    "safety"
+    "scam",
+    "stolen",
+    "theft",
+    "burglary"
    ]
   },
   {
@@ -2152,8 +2159,7 @@
     "botsmann"
    ],
    "tags": [
-    "assistant",
-    "specialists"
+    "ai specialists"
    ]
   }
  ]
