@@ -335,7 +335,9 @@ describe("a paper's own words, for the guide", () => {
     expect(text).toContain(
       "Lattice signatures at home\n1 Introduction\nSigning takes 2\\,\\mathrm{ms} & no more.",
     );
-    expect(text).not.toMatch(/track\(\)|Somebody|References|Skip|<|arXiv$/);
+    for (const gone of ["track()", "Somebody", "References", "Skip", "<"])
+      expect(text).not.toContain(gone);
+    expect(text.endsWith("arXiv")).toBe(false);
   });
 
   it("keeps the beginning and the end of a very long paper", () => {

@@ -59,6 +59,15 @@ function decode(text: string): string {
   });
 }
 
+function until(text: string, pattern: RegExp, to: string): string {
+  let before: string;
+  do {
+    before = text;
+    text = text.replace(pattern, to);
+  } while (text !== before);
+  return text;
+}
+
 /** arXiv's web edition as plain text: the article, formulas as their LaTeX, no reference list. */
 export function paperPlainText(html: string): string {
   const start = html.search(/<article\b/i);
@@ -67,14 +76,14 @@ export function paperPlainText(html: string): string {
   if (end >= 0) body = body.slice(0, end);
   const references = body.search(/<section\b[^>]*class="[^"]*\bltx_bibliography\b/i);
   if (references >= 0) body = body.slice(0, references);
-  return decode(
-    body
-      .replace(/<(script|style|svg|annotation-xml|button|nav)\b[\s\S]*?<\/\1>/gi, " ")
-      .replace(/<math\b[^>]*?\balttext="([^"]*)"[^>]*>[\s\S]*?<\/math>/gi, " $1 ")
-      .replace(/<math\b[\s\S]*?<\/math>/gi, " ")
-      .replace(/<\/(p|div|section|h[1-6]|li|tr|figcaption|blockquote)>|<br\s*\/?>/gi, "\n")
-      .replace(/<[^>]*>/g, ""),
-  )
+  // Each pattern is applied until nothing is left of it: one pass over "<scr<script></script>ipt>" leaves a tag behind.
+  let text = body;
+  text = until(text, /<(script|style|svg|annotation-xml|button|nav)\b[\s\S]*?<\/\1>/gi, " ");
+  text = until(text, /<math\b[^>]*?\balttext="([^"]*)"[^>]*>[\s\S]*?<\/math>/gi, " $1 ");
+  text = until(text, /<math\b[\s\S]*?<\/math>/gi, " ");
+  text = until(text, /<\/(p|div|section|h[1-6]|li|tr|figcaption|blockquote)>|<br\s*\/?>/gi, "\n");
+  text = until(text, /<[^>]*>/g, "");
+  return decode(text)
     .replace(/[ \t\f\v\u00a0]+/g, " ")
     .replace(/ ?\n[ \n]*/g, "\n")
     .trim();
