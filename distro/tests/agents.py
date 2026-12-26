@@ -814,7 +814,7 @@ class Safety(Case):
         for v in s["levels"]:
             for line in v["means"] + v["stillPossible"]:
                 self.assertIn(line, shown)
-        self.assertIn("Not for Virgil", shown)
+        self.assertIn("does not change what Virgil may do", shown)
 
     def test_open_is_everything(self):
         self.assertEqual(self.run_in("cat ~/.ssh/id").stdout, "in .ssh/id\n")
@@ -854,6 +854,8 @@ class Safety(Case):
         self.assertEqual(self.run_in("cat ~/.ssh/id").stdout, "in .ssh/id\n")
 
     def test_locked(self):
+        self.set("protected")
+        self.assertIn("until you name the folders", self.tlonix("safety", "set", "locked").stdout)
         self.assertEqual(self.set("locked", "shop")[1]["folders"], ["shop"])
         r = self.run_in("ls ~; cat ~/letter.txt ~/.ssh/id; echo end")
         self.assertEqual(r.stdout.split(), ["shop", "end"], r.stderr)

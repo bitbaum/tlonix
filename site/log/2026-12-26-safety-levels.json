@@ -7,63 +7,72 @@
       "title": "You choose how much your AI coding helpers may reach",
       "body": [
         "<p>There are three levels, and you change them in one step: “tlonix safety set protected”. Open: they reach everything you do, as before. Protected: they work as before and stay signed in, but do not see where browsers, KDE, SSH and other known programs keep passwords and keys, and cannot use Docker, your desktop or administrator rights. Locked: they see only the folder they work in.</p>",
-        "<p>“tlonix safety” shows what each level keeps and what can still go wrong. Even in Protected, helpers can change or delete your ordinary files and send out what they see. It is for helpers started with “tlonix code” and for work sent from Loki, not for Virgil. You start on Open.</p>"
+        "<p>“tlonix safety” shows what each level keeps and what can still go wrong. Even in Protected, helpers can change or delete your ordinary files and send out what they see. It is for helpers started with “tlonix code” and for work sent from Loki, not for Virgil. You start on Open.</p>",
+        "<p>Without a terminal: in Virgil, under Settings, Privacy, Coding helpers, or just ask him.</p>"
       ]
     },
     "de": {
       "title": "Du bestimmst, wie viel deine KI-Helfer beim Programmieren erreichen",
       "body": [
         "<p>Es gibt drei Stufen, und du wechselst sie in einem Schritt: „tlonix safety set protected“. Open: Sie erreichen alles, was du erreichst, wie bisher. Protected: Sie arbeiten wie bisher und bleiben angemeldet, sehen aber nicht, wo Browser, KDE, SSH und andere bekannte Programme Passwörter und Schlüssel aufbewahren, und können weder Docker noch deinen Desktop noch Administratorrechte nutzen. Locked: Sie sehen nur den Ordner, in dem sie arbeiten.</p>",
-        "<p>„tlonix safety“ zeigt, was jede Stufe schützt und was trotzdem schiefgehen kann. Auch in Protected können Helfer deine gewöhnlichen Dateien ändern oder löschen und verschicken, was sie sehen. Das gilt für Helfer, die mit „tlonix code“ starten, und für Arbeit aus Loki, nicht für Virgil. Am Anfang steht es auf Open.</p>"
+        "<p>„tlonix safety“ zeigt, was jede Stufe schützt und was trotzdem schiefgehen kann. Auch in Protected können Helfer deine gewöhnlichen Dateien ändern oder löschen und verschicken, was sie sehen. Das gilt für Helfer, die mit „tlonix code“ starten, und für Arbeit aus Loki, nicht für Virgil. Am Anfang steht es auf Open.</p>",
+        "<p>Ohne Terminal: bei Virgil unter Settings, Privacy, Coding helpers, oder sag es ihm einfach.</p>"
       ]
     },
     "fr": {
       "title": "Vous choisissez ce que vos assistants de code peuvent atteindre",
       "body": [
         "<p>Il y a trois niveaux, et vous en changez en une étape : « tlonix safety set protected ». Open : ils atteignent tout ce que vous atteignez, comme avant. Protected : ils travaillent comme avant et restent connectés, mais ne voient pas où les navigateurs, KDE, SSH et d’autres programmes connus gardent mots de passe et clés, et ne peuvent utiliser ni Docker, ni votre bureau, ni les droits d’administrateur. Locked : ils ne voient que le dossier où ils travaillent.</p>",
-        "<p>« tlonix safety » montre ce que chaque niveau protège et ce qui peut encore mal tourner. Même avec Protected, les assistants peuvent modifier ou supprimer vos fichiers ordinaires et envoyer ce qu’ils voient. Cela vaut pour les assistants lancés avec « tlonix code » et pour le travail envoyé depuis Loki, pas pour Virgil. Au départ, c’est Open.</p>"
+        "<p>« tlonix safety » montre ce que chaque niveau protège et ce qui peut encore mal tourner. Même avec Protected, les assistants peuvent modifier ou supprimer vos fichiers ordinaires et envoyer ce qu’ils voient. Cela vaut pour les assistants lancés avec « tlonix code » et pour le travail envoyé depuis Loki, pas pour Virgil. Au départ, c’est Open.</p>",
+        "<p>Sans terminal : dans Virgil, sous Settings, Privacy, Coding helpers, ou demandez-lui simplement.</p>"
       ]
     },
     "es": {
       "title": "Tú eliges hasta dónde llegan tus ayudantes de programación",
       "body": [
         "<p>Hay tres niveles y los cambias en un paso: «tlonix safety set protected». Open: llegan a todo lo que tú llegas, como antes. Protected: trabajan como antes y siguen con la sesión iniciada, pero no ven dónde guardan contraseñas y claves los navegadores, KDE, SSH y otros programas conocidos, y no pueden usar Docker, tu escritorio ni permisos de administrador. Locked: solo ven la carpeta en la que trabajan.</p>",
-        "<p>«tlonix safety» muestra qué protege cada nivel y qué puede salir mal aun así. Incluso en Protected, los ayudantes pueden cambiar o borrar tus archivos normales y enviar lo que ven. Vale para los ayudantes que inicias con «tlonix code» y para el trabajo enviado desde Loki, no para Virgil. Empiezas en Open.</p>"
+        "<p>«tlonix safety» muestra qué protege cada nivel y qué puede salir mal aun así. Incluso en Protected, los ayudantes pueden cambiar o borrar tus archivos normales y enviar lo que ven. Vale para los ayudantes que inicias con «tlonix code» y para el trabajo enviado desde Loki, no para Virgil. Empiezas en Open.</p>",
+        "<p>Sin terminal: en Virgil, en Settings, Privacy, Coding helpers, o simplemente pídeselo.</p>"
       ]
     },
     "pt-BR": {
       "title": "Você escolhe até onde seus ajudantes de programação chegam",
       "body": [
         "<p>São três níveis, e você troca em um passo: “tlonix safety set protected”. Open: eles alcançam tudo o que você alcança, como antes. Protected: trabalham como antes e continuam conectados, mas não veem onde navegadores, KDE, SSH e outros programas conhecidos guardam senhas e chaves, e não podem usar Docker, sua área de trabalho nem direitos de administrador. Locked: veem só a pasta em que trabalham.</p>",
-        "<p>“tlonix safety” mostra o que cada nível protege e o que ainda pode dar errado. Mesmo em Protected, os ajudantes podem mudar ou apagar seus arquivos comuns e enviar o que veem. Vale para ajudantes iniciados com “tlonix code” e para trabalho enviado pelo Loki, não para o Virgil. Você começa em Open.</p>"
+        "<p>“tlonix safety” mostra o que cada nível protege e o que ainda pode dar errado. Mesmo em Protected, os ajudantes podem mudar ou apagar seus arquivos comuns e enviar o que veem. Vale para ajudantes iniciados com “tlonix code” e para trabalho enviado pelo Loki, não para o Virgil. Você começa em Open.</p>",
+        "<p>Sem terminal: no Virgil, em Settings, Privacy, Coding helpers, ou é só pedir a ele.</p>"
       ]
     },
     "ru": {
       "title": "Вы решаете, что доступно вашим ИИ-помощникам в программировании",
       "body": [
         "<p>Уровней три, и переключаются они одним действием: «tlonix safety set protected». Open: им доступно всё, что доступно вам, как раньше. Protected: они работают как раньше и остаются в своих аккаунтах, но не видят, где браузеры, KDE, SSH и другие известные программы хранят пароли и ключи, и не могут пользоваться Docker, вашим рабочим столом и правами администратора. Locked: они видят только папку, в которой работают.</p>",
-        "<p>«tlonix safety» показывает, что защищает каждый уровень и что всё ещё может пойти не так. Даже в Protected помощники могут изменить или удалить ваши обычные файлы и отправить наружу то, что видят. Это касается помощников, запущенных через «tlonix code», и работы из Loki, но не Вергилия (Virgil). Сначала стоит Open.</p>"
+        "<p>«tlonix safety» показывает, что защищает каждый уровень и что всё ещё может пойти не так. Даже в Protected помощники могут изменить или удалить ваши обычные файлы и отправить наружу то, что видят. Это касается помощников, запущенных через «tlonix code», и работы из Loki, но не Вергилия (Virgil). Сначала стоит Open.</p>",
+        "<p>Без терминала: в Virgil, раздел Settings, Privacy, Coding helpers, или просто попросите его.</p>"
       ]
     },
     "ja": {
       "title": "AIコーディングヘルパーがどこまで届くかを、自分で選べます",
       "body": [
         "<p>段階は3つあり、一度の操作で切り替えられます：「tlonix safety set protected」。Open：これまでどおり、あなたが使えるものすべてに届きます。Protected：これまでどおりに働き、サインインもそのままですが、ブラウザー、KDE、SSHなど既知のプログラムがパスワードや鍵を保管する場所は見えず、Docker、デスクトップ、管理者権限も使えません。Locked：作業中のフォルダーだけが見えます。</p>",
-        "<p>「tlonix safety」は、各段階が何を守り、それでも何が起こりうるかを示します。Protectedでも、ヘルパーは普通のファイルを変更・削除したり、見えるものを外へ送ったりできます。対象は「tlonix code」で始めたヘルパーとLokiから送った作業で、Virgilは対象外です。最初はOpenです。</p>"
+        "<p>「tlonix safety」は、各段階が何を守り、それでも何が起こりうるかを示します。Protectedでも、ヘルパーは普通のファイルを変更・削除したり、見えるものを外へ送ったりできます。対象は「tlonix code」で始めたヘルパーとLokiから送った作業で、Virgilは対象外です。最初はOpenです。</p>",
+        "<p>端末を使わない場合は、VirgilのSettings、Privacy、Coding helpersで変えるか、Virgilに頼むだけです。</p>"
       ]
     },
     "zh": {
       "title": "由你决定 AI 编程助手能接触到什么",
       "body": [
         "<p>共有三个级别，一步即可切换：“tlonix safety set protected”。Open：和以前一样，它们能接触你能接触的一切。Protected：照常工作，也保持登录，但看不到浏览器、KDE、SSH 和其他已知程序存放密码与密钥的位置，也不能使用 Docker、你的桌面或管理员权限。Locked：只能看到它们工作所在的文件夹。</p>",
-        "<p>“tlonix safety” 会显示每个级别保护什么，以及仍然可能出什么问题。即使在 Protected 下，助手也能更改或删除你的普通文件，并把看到的内容发送出去。它适用于用 “tlonix code” 启动的助手和从 Loki 发来的工作，不适用于 Virgil。最初为 Open。</p>"
+        "<p>“tlonix safety” 会显示每个级别保护什么，以及仍然可能出什么问题。即使在 Protected 下，助手也能更改或删除你的普通文件，并把看到的内容发送出去。它适用于用 “tlonix code” 启动的助手和从 Loki 发来的工作，不适用于 Virgil。最初为 Open。</p>",
+        "<p>不用终端也可以：在 Virgil 的 Settings、Privacy、Coding helpers 中更改，或直接告诉他。</p>"
       ]
     },
     "ko": {
       "title": "AI 코딩 도우미가 어디까지 접근할지 직접 정하세요",
       "body": [
         "<p>세 단계가 있고 한 번에 바꿀 수 있습니다: “tlonix safety set protected”. Open: 지금까지처럼 당신이 접근하는 모든 것에 접근합니다. Protected: 지금까지처럼 일하고 로그인도 유지되지만, 브라우저, KDE, SSH 등 알려진 프로그램이 비밀번호와 키를 보관하는 곳은 보지 못하며 Docker, 데스크톱, 관리자 권한을 쓸 수 없습니다. Locked: 일하는 폴더만 봅니다.</p>",
-        "<p>“tlonix safety”는 각 단계가 무엇을 지키고 그래도 무엇이 잘못될 수 있는지 보여 줍니다. Protected에서도 도우미는 일반 파일을 바꾸거나 지우고, 본 것을 밖으로 보낼 수 있습니다. “tlonix code”로 시작한 도우미와 Loki에서 보낸 작업에 적용되며, Virgil에는 적용되지 않습니다. 처음에는 Open입니다.</p>"
+        "<p>“tlonix safety”는 각 단계가 무엇을 지키고 그래도 무엇이 잘못될 수 있는지 보여 줍니다. Protected에서도 도우미는 일반 파일을 바꾸거나 지우고, 본 것을 밖으로 보낼 수 있습니다. “tlonix code”로 시작한 도우미와 Loki에서 보낸 작업에 적용되며, Virgil에는 적용되지 않습니다. 처음에는 Open입니다.</p>",
+        "<p>터미널 없이도 됩니다: Virgil의 Settings, Privacy, Coding helpers에서 바꾸거나 그냥 말하세요.</p>"
       ]
     }
   }

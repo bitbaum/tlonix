@@ -4,8 +4,8 @@
     protected  their files and sign-ins, not where passwords and keys are kept
     locked     only the folders they name
 
-For the helpers `tlonix code` starts and for work sent from Loki. Not for
-Virgil, who asks before each thing. The choice is the person's own, kept in one
+For the helpers `tlonix code` starts and for work sent from Loki. It
+does not change what Virgil may do. The choice is the person's own, kept in one
 file, and counts for what starts next: no rebuild.
 
 What a level says of itself (LEVELS) is shown wherever it can be chosen. Each
@@ -140,7 +140,7 @@ def _group(gid):
 
 def state():
     d = _kept()
-    return {"level": d["level"], "folders": d.get("folders", []), "since": d.get("since"), "levels": LEVELS, "applies_to": APPLIES, "not": "Virgil, who asks you before each thing", "weak": weak(), "notes": notes()}
+    return {"level": d["level"], "folders": d.get("folders", []), "since": d.get("since"), "levels": LEVELS, "applies_to": APPLIES, "not": "It does not change what Virgil may do.", "weak": weak(), "notes": notes()}
 
 
 def level():
@@ -274,7 +274,7 @@ def show(s):
         yield f"Folders for work from Loki when Locked: {', '.join('~/' + f for f in s['folders'])}"
     for line in s["weak"] + s["notes"]:
         yield f"On this computer: {line}"
-    yield f"This is for: {'; '.join(s['applies_to'])}. Not for {s['not']}."
+    yield f"This is for: {'; '.join(s['applies_to'])}. {s['not']}"
     yield "Change it: tlonix safety set open | protected | locked"
 
 
@@ -284,6 +284,8 @@ def main(as_json, words):
             s = choose(words[1], words[2:])
             name = next(v["name"] for v in LEVELS if v["id"] == s["level"])
             said = [f"Coding helpers: {name}, for those that start from now on."]
+            if s["level"] == "locked" and not s["folders"]:
+                said.append("Work from Loki does not start until you name the folders it may use: tlonix safety set locked Projects")
             if s["running"]:
                 said.append(f"{s['running']} at work already: as before, until {'it ends' if s['running'] == 1 else 'they end'}.")
         elif not words:

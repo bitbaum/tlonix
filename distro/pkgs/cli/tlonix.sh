@@ -387,7 +387,7 @@ set changes it at once, for helpers that start from then on; those at work go
 on as they were. The folders are for work from Loki when Locked, and are
 remembered: tlonix safety set locked Projects
 
-It does not cover Virgil, who asks you before each thing.
+It does not change what Virgil may do.
 HELP
 }
 help_playing() {
