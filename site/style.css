@@ -312,7 +312,7 @@ main > section:last-of-type { padding-bottom: var(--space-section); }
 .statlist { list-style: none; }
 .statlist li { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; padding: 0.85rem 0; border-top: 1px solid var(--color-line); }
 .statlist li:last-child { border-bottom: 1px solid var(--color-line); }
-@media (max-width: 359.98px) { .statlist li { flex-wrap: wrap; } } /* on the narrowest phones a long status word (Russian: one word of thirteen letters) goes under its line, whole */
+@media (max-width: 389.98px) { .statlist li { flex-wrap: wrap; } } /* on the narrowest phones a long status word (Russian: one word of thirteen letters) goes under its line, whole */
 .statlist li > span:first-child { color: var(--color-text-muted); }
 
 /* --------------------------------------------------------------- 04 local AI */
