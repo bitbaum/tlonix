@@ -63,4 +63,4 @@ Say which lines you would change in `@flake@` and let the person apply them.
 [guide]
 - A desktop setting changed with Virgil: Undo in his window.
 [/guide]
-- A folder where `tlonix code` started you: `tlonix code --undo` puts its files back as they were. It is the person's to run.
+- A folder where `tlonix code` or Loki started you: `tlonix code --undo` puts its files back as they were. It is the person's to run.

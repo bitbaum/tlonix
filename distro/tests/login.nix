@@ -43,6 +43,11 @@ in
       # builder's computer often has, and an account on Loki.
       nix.settings.trusted-users = [ "alice" ];
       virtualisation.docker.enable = true;
+      # In Claude Code's place: no account, no model.
+      environment.systemPackages = [
+        pkgs.git
+        (pkgs.writeShellScriptBin "claude" (builtins.readFile ./claude-stand-in.sh))
+      ];
       security.sudo.wheelNeedsPassword = false;
       users.users.alice.extraGroups = [
         "docker"
@@ -149,20 +154,31 @@ in
         print(said)
         assert said.rstrip().endswith("OK"), "a test was left out"
 
-    with subtest("Work from Loki follows the level"):
-        def loki():
-            plain.succeed(alice("systemctl --user restart loki-agent"))
-            plain.sleep(8)
-            pid = plain.succeed("pgrep -u alice -f 'lib/loki-agent/runner.mjs' | tail -1").strip()
-            return f"/proc/{pid}/root"
-        inside = loki()
-        plain.succeed(f"test -e {inside}/home/alice/letter && test ! -e {inside}/home/alice/.ssh/id && test ! -e {inside}/run/docker.sock && test ! -e {inside}/run/user/1000/bus")
-        plain.succeed(alice("tlonix safety set locked projects"))
-        inside = loki()
-        plain.succeed(f"test -e {inside}/home/alice/projects/shop/new && test ! -e {inside}/home/alice/letter && test ! -e {inside}/home/alice/.ssh")
+    with subtest("A whole piece of work from Loki at each level, and the way back from it"):
+        shop = "/home/alice/projects/shop"
         plain.succeed(alice("tlonix safety set open"))
-        inside = loki()
-        plain.succeed(f"test -e {inside}/home/alice/.ssh/id")
+        plain.succeed(alice(f"cd {shop} && rm -f new && git init -q && git config user.name Alice && git config user.email alice@example.org && echo first > main.c && git add -A && git commit -qm first"))
+        plain.succeed(alice("systemctl --user restart loki-agent"))
+        wanted = {
+            "open": ["d", "k", "DOCKER-SOCKET", "DESKTOP", "ADMINISTRATOR", "NIX-TRUSTED", "end"],
+            "protected": ["d", "nix-works", "end"],
+            "locked projects": ["nix-works", "end"],
+        }
+        for level, sees in wanted.items():
+            # Nothing but the choice: the agent follows by itself.
+            print(plain.succeed(alice(f"tlonix safety set {level}")))
+            plain.wait_until_fails(alice("tlonix safety") + " | grep 'still works at'", timeout=150)
+            for unit in ("loki-agent", "tlonix-loki-beside"):
+                plain.wait_until_succeeds(alice(f"systemctl --user is-active {unit}"), timeout=60)
+            print(plain.succeed(alice("${lib.getExe pkgs.nodejs} ${./loki-job.mjs} " + shop)))
+            plain.wait_until_succeeds(f"grep -qx end {shop}/seen", timeout=30)
+            saw = plain.succeed(f"cat {shop}/seen").split()
+            assert saw == sees, f"{level}: {saw}"
+            plain.succeed(f"grep -qx second {shop}/main.c")
+            print(plain.succeed(alice(f"cd {shop} && tlonix code --undo --yes")))
+            plain.succeed(f"test ! -e {shop}/seen && grep -qx first {shop}/main.c")
+        print(plain.succeed(alice("journalctl --user -u tlonix-loki-beside --no-pager | tail -20")))
+        plain.succeed(alice("systemctl --user show loki-agent -p FreezerState | grep -x FreezerState=running"))
         plain.shutdown()
 
     with subtest("with a touch screen the login has keys to tap, and lets the person in"):

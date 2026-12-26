@@ -1,6 +1,7 @@
 """A folder as it was before a coding helper worked in it, and back again.
 
-    keep(folder)          called by `tlonix code` before the helper starts
+    keep(folder)          called by `tlonix code` before the helper starts, and
+                          before work from Loki (loki.py)
     tlonix code --undo    shows what changed since, asks, and puts it back
 
 It is kept in a git repository of its own under ~/.local/state/tlonix/before,
@@ -247,7 +248,7 @@ def undo(folder, yes=False):
     try:
         f = Folder(folder)
         if not f.states():
-            raise No("Nothing is kept for this folder. tlonix code keeps it each time before a helper starts.")
+            raise No("Nothing is kept for this folder. It is kept each time before tlonix code starts a helper in it, and before work from Loki.")
         now, out = f.record()
         # The newest state that is not what is here already: so a second undo takes back the first.
         for name, tree, at, why in f.states():

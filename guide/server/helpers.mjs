@@ -61,6 +61,7 @@ const tidy = (f) => String(f).trim().replace(/^~\//, "").replace(/(?<=.)\/+$/, "
 export function inWords(v) {
   if (v.missing) return "This Tlonix does not have the setting for coding helpers yet. It comes with the next update.";
   if (v.error) return v.error;
+  if (v.words?.length) return v.words.join(" ");
   const name = v.levels.find((l) => l.id === v.level)?.name ?? v.level;
   const old = v.running ? ` ${v.running === 1 ? "One that is at work already keeps" : `${v.running} that are at work already keep`} the old level until ${v.running === 1 ? "it ends" : "they end"}.` : "";
   const ask = v.level === "locked" && !v.folders?.length ? " Work from Loki does not start until you name the folders it may use." : "";
