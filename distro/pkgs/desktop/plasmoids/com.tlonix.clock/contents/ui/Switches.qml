@@ -7,7 +7,6 @@ Column {
     id: switches
     required property var bar
     required property real gap
-    property bool tight: false
     readonly property var here: bar.here
     readonly property var lights: here.light && here.light.there ? here.light.list : []
     readonly property bool sounds: !!here.sound && here.sound.there
@@ -16,7 +15,7 @@ Column {
     Brand { id: brand }
 
     Rectangle { width: parent.width; height: 1; color: brand.line }
-    // What each is called stands in one column. (Each line is a finger high where two are not on a low screen.)
+    // What each is called stands in one column; from line to line it is a finger's height.
     Column {
         id: lines
         width: parent.width

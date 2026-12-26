@@ -170,7 +170,7 @@ FocusScope {
         }
 
         Today { width: parent.width; bar: panel.bar; now: panel.now; gap: panel.gap; row: panel.row }
-        Switches { width: parent.width; bar: panel.bar; gap: panel.gap; tight: panel.tight }
+        Switches { width: parent.width; bar: panel.bar; gap: panel.gap }
         Rule {}
 
         // ── the rest: one of them open ──
@@ -189,97 +189,97 @@ FocusScope {
         }
 
         Column {
-        width: parent.width
-        visible: panel.open === "weather"
-        spacing: panel.gap
-        // Its room is kept while the answer is on its way: nothing jumps under a hand.
-        Row {
-            id: forecast
-            // Where the letters are large and the screen is not, the night's degrees go below the day's.
-            readonly property bool beside: width / 5 >= brand.px(56)
             width: parent.width
-            height: brand.px(beside ? 59 : 76)
-            visible: panel.weather !== null || (Shared.wantsWeather && Shared.place !== null && !Shared.weatherSays)
-            Repeater {
-                model: panel.weather ? panel.weather.days.filter(d => Logic.away(panel.now, d.date) >= 0) : []
-                Column {
-                    id: ahead
-                    required property var modelData
-                    readonly property bool today: Logic.sameDay(modelData.date, panel.now)
-                    readonly property string high: panel.degrees(modelData.high)
-                    readonly property string low: panel.degrees(modelData.low)
-                    width: forecast.width / 5
-                    spacing: brand.px(3)
-                    Accessible.role: Accessible.StaticText
-                    Accessible.name: Words.t("{day}: {sky}, {high} to {low}", { day: today ? Words.t("Today") : Qt.locale().standaloneDayName(modelData.date.getDay(), Locale.LongFormat), sky: Words.of(Logic.sky(modelData.code)[0]), high: high, low: low })
-                    Head { anchors.horizontalCenter: parent.horizontalCenter; text: ahead.today ? Words.t("Today") : Qt.locale().standaloneDayName(ahead.modelData.date.getDay(), Locale.ShortFormat) }
-                    Kirigami.Icon { anchors.horizontalCenter: parent.horizontalCenter; width: brand.px(24); height: width; source: Logic.icon(ahead.modelData.code, true) }
-                    Grid {
-                        anchors.horizontalCenter: parent.horizontalCenter
-                        columns: forecast.beside ? 2 : 1
-                        columnSpacing: brand.px(5)
-                        horizontalItemAlignment: Grid.AlignHCenter
-                        Text { text: ahead.high; color: brand.ink; font.family: brand.sans; font.pixelSize: brand.px(12) }
-                        Text { text: ahead.low; color: brand.inkFaint; font.family: brand.sans; font.pixelSize: brand.px(12) }
+            visible: panel.open === "weather"
+            spacing: panel.gap
+            // Its room is kept while the answer is on its way: nothing jumps under a hand.
+            Row {
+                id: forecast
+                // Where the letters are large and the screen is not, the night's degrees go below the day's.
+                readonly property bool beside: width / 5 >= brand.px(56)
+                width: parent.width
+                height: brand.px(beside ? 59 : 76)
+                visible: panel.weather !== null || (Shared.wantsWeather && Shared.place !== null && !Shared.weatherSays)
+                Repeater {
+                    model: panel.weather ? panel.weather.days.filter(d => Logic.away(panel.now, d.date) >= 0) : []
+                    Column {
+                        id: ahead
+                        required property var modelData
+                        readonly property bool today: Logic.sameDay(modelData.date, panel.now)
+                        readonly property string high: panel.degrees(modelData.high)
+                        readonly property string low: panel.degrees(modelData.low)
+                        width: forecast.width / 5
+                        spacing: brand.px(3)
+                        Accessible.role: Accessible.StaticText
+                        Accessible.name: Words.t("{day}: {sky}, {high} to {low}", { day: today ? Words.t("Today") : Qt.locale().standaloneDayName(modelData.date.getDay(), Locale.LongFormat), sky: Words.of(Logic.sky(modelData.code)[0]), high: high, low: low })
+                        Head { anchors.horizontalCenter: parent.horizontalCenter; text: ahead.today ? Words.t("Today") : Qt.locale().standaloneDayName(ahead.modelData.date.getDay(), Locale.ShortFormat) }
+                        Kirigami.Icon { anchors.horizontalCenter: parent.horizontalCenter; width: brand.px(24); height: width; source: Logic.icon(ahead.modelData.code, true) }
+                        Grid {
+                            anchors.horizontalCenter: parent.horizontalCenter
+                            columns: forecast.beside ? 2 : 1
+                            columnSpacing: brand.px(5)
+                            horizontalItemAlignment: Grid.AlignHCenter
+                            Text { text: ahead.high; color: brand.ink; font.family: brand.sans; font.pixelSize: brand.px(12) }
+                            Text { text: ahead.low; color: brand.inkFaint; font.family: brand.sans; font.pixelSize: brand.px(12) }
+                        }
                     }
                 }
             }
-        }
-        Ends {
-            least: brand.finger - 2 * brand.px(11)
-            wants: Math.min(source.implicitWidth, brand.px(170))
-            Head {
-                id: source
-                readonly property string from: panel.weather && panel.old ? Shared.time(new Date(Shared.weatherAt)) : ""
-                width: parent.width
-                wrapMode: Text.Wrap
-                text: !Shared.place ? Words.t("No place is known here, so no weather.")
-                    : !Shared.wantsWeather ? Words.t("The weather is off; nothing is asked.")
-                    : Shared.weatherSays ? Shared.weatherSays
-                    : !Shared.placeName ? (from ? Words.t("Open-Meteo, for your area, from {time}", { time: from }) : Words.t("Open-Meteo, for your area"))
-                    : from ? Words.t("Open-Meteo, for {place}, from {time}", { place: Shared.placeName, time: from }) : Words.t("Open-Meteo, for {place}", { place: Shared.placeName })
+            Ends {
+                least: brand.finger - 2 * brand.px(11)
+                wants: Math.min(source.implicitWidth, brand.px(170))
+                Head {
+                    id: source
+                    readonly property string from: panel.weather && panel.old ? Shared.time(new Date(Shared.weatherAt)) : ""
+                    width: parent.width
+                    wrapMode: Text.Wrap
+                    text: !Shared.place ? Words.t("No place is known here, so no weather.")
+                        : !Shared.wantsWeather ? Words.t("The weather is off; nothing is asked.")
+                        : Shared.weatherSays ? Shared.weatherSays
+                        : !Shared.placeName ? (from ? Words.t("Open-Meteo, for your area, from {time}", { time: from }) : Words.t("Open-Meteo, for your area"))
+                        : from ? Words.t("Open-Meteo, for {place}, from {time}", { place: Shared.placeName, time: from }) : Words.t("Open-Meteo, for {place}", { place: Shared.placeName })
+                }
+                end: Word {
+                    visible: Shared.place !== null
+                    font.pixelSize: brand.px(11)
+                    text: Shared.wantsWeather ? Words.t("Turn off") : Words.t("Turn on")
+                    says: Shared.wantsWeather ? Words.t("Turn off the weather") : Words.t("Turn on the weather")
+                    onPressed: Shared.set("weather", !Shared.wantsWeather)
+                }
             }
-            end: Word {
-                visible: Shared.place !== null
-                font.pixelSize: brand.px(11)
-                text: Shared.wantsWeather ? Words.t("Turn off") : Words.t("Turn on")
-                says: Shared.wantsWeather ? Words.t("Turn off the weather") : Words.t("Turn on the weather")
-                onPressed: Shared.set("weather", !Shared.wantsWeather)
-            }
-        }
         }
 
         Column {
-        width: parent.width
-        visible: panel.open === "month"
-        spacing: panel.gap
-        Ends {
-            least: panel.row
-            wants: title.implicitWidth
-            Text {
-                id: title
-                width: parent.width
-                text: panel.capital(Words.t("{month} {year}", { month: Qt.locale().standaloneMonthName(month.month, Locale.LongFormat), year: month.year }))
-                color: brand.ink
-                font.family: brand.serif
-                font.pixelSize: brand.px(22)
-                font.features: ({ "lnum": 1 })
-            }
-            end: [
-                Word { anchors.verticalCenter: parent.verticalCenter; text: "‹"; font.pixelSize: brand.px(18); says: Words.t("The month before"); onPressed: month.turn(-1) },
-                Word { anchors.verticalCenter: parent.verticalCenter; text: Words.t("Today"); onPressed: month.today() },
-                Word { anchors.verticalCenter: parent.verticalCenter; text: "›"; horizontalAlignment: Text.AlignRight; font.pixelSize: brand.px(18); says: Words.t("The month after"); onPressed: month.turn(1) }
-            ]
-        }
-        Month { id: month; width: parent.width; now: panel.now; first: Shared.first; cellHeight: panel.cell }
-        Head {
-            readonly property int days: Logic.away(panel.now, month.chosen)
-            readonly property var how: Logic.awayWords(days)
-            readonly property string week: Words.t("Week {n}", { n: Logic.week(month.chosen) })
             width: parent.width
-            wrapMode: Text.Wrap
-            text: days ? Words.t(how[0], { date: month.chosen.toLocaleDateString(Qt.locale(), Locale.LongFormat), n: how[1].n }) + ". " + week : week
-        }
+            visible: panel.open === "month"
+            spacing: panel.gap
+            Ends {
+                least: panel.row
+                wants: title.implicitWidth
+                Text {
+                    id: title
+                    width: parent.width
+                    text: panel.capital(Words.t("{month} {year}", { month: Qt.locale().standaloneMonthName(month.month, Locale.LongFormat), year: month.year }))
+                    color: brand.ink
+                    font.family: brand.serif
+                    font.pixelSize: brand.px(22)
+                    font.features: ({ "lnum": 1 })
+                }
+                end: [
+                    Word { anchors.verticalCenter: parent.verticalCenter; text: "‹"; font.pixelSize: brand.px(18); says: Words.t("The month before"); onPressed: month.turn(-1) },
+                    Word { anchors.verticalCenter: parent.verticalCenter; text: Words.t("Today"); onPressed: month.today() },
+                    Word { anchors.verticalCenter: parent.verticalCenter; text: "›"; horizontalAlignment: Text.AlignRight; font.pixelSize: brand.px(18); says: Words.t("The month after"); onPressed: month.turn(1) }
+                ]
+            }
+            Month { id: month; width: parent.width; now: panel.now; first: Shared.first; cellHeight: panel.cell }
+            Head {
+                readonly property int days: Logic.away(panel.now, month.chosen)
+                readonly property var how: Logic.awayWords(days)
+                readonly property string week: Words.t("Week {n}", { n: Logic.week(month.chosen) })
+                width: parent.width
+                wrapMode: Text.Wrap
+                text: days ? Words.t(how[0], { date: month.chosen.toLocaleDateString(Qt.locale(), Locale.LongFormat), n: how[1].n }) + ". " + week : week
+            }
         }
 
         Column {
