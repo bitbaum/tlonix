@@ -1,0 +1,79 @@
+{
+  "id": "today-behind-the-clock",
+  "at": "2026-12-26T21:40:00Z",
+  "works": true,
+  "words": {
+    "en": {
+      "title": "Today, one click behind the clock",
+      "body": [
+        "<p>A click on the clock now opens today: your next alarm or timer, your coding helpers, the messages you have not read. Below them the sound, the light of each screen, Wi-Fi, Bluetooth and an hour of quiet. The month, the weather, alarms and other cities are still there.</p>",
+        "<p>Of Claude Code you see whether it works or waits for you, and one press takes you to it. Other helpers do not say that of themselves, so there you only see since when they are open.</p>",
+        "<p>The locked screen tells how many helpers wait and how many messages came: numbers, never names or words. It is dark only behind the words now, so the World stays bright by day. And rain no longer makes the computer draw the World again for every drop.</p>"
+      ]
+    },
+    "de": {
+      "title": "Heute, einen Klick hinter der Uhr",
+      "body": [
+        "<p>Ein Klick auf die Uhr öffnet jetzt den heutigen Tag: deinen nächsten Wecker oder Timer, deine Coding-Helfer, die Nachrichten, die du noch nicht gelesen hast. Darunter der Ton, die Helligkeit jedes Bildschirms, WLAN, Bluetooth und eine Stunde Ruhe. Der Monat, das Wetter, Wecker und andere Städte sind weiterhin da.</p>",
+        "<p>Bei Claude Code siehst du, ob es arbeitet oder auf dich wartet, und ein Druck bringt dich hin. Andere Helfer sagen das nicht von sich, dort siehst du nur, seit wann sie offen sind.</p>",
+        "<p>Der Sperrbildschirm sagt, wie viele Helfer warten und wie viele Nachrichten gekommen sind: Zahlen, nie Namen oder Worte. Dunkel ist er nur noch hinter der Schrift, so bleibt die Welt am Tag hell. Und bei Regen zeichnet der Computer die Welt nicht mehr für jeden Tropfen neu.</p>"
+      ]
+    },
+    "fr": {
+      "title": "Aujourd’hui, à un clic derrière l’horloge",
+      "body": [
+        "<p>Un clic sur l’horloge ouvre désormais la journée : votre prochain réveil ou minuteur, vos assistants de code, les messages que vous n’avez pas lus. En dessous, le son, la lumière de chaque écran, le Wi-Fi, le Bluetooth et une heure de silence. Le mois, la météo, les réveils et les autres villes sont toujours là.</p>",
+        "<p>Pour Claude Code, vous voyez s’il travaille ou s’il vous attend, et une pression vous y mène. Les autres assistants ne le disent pas d’eux-mêmes : vous voyez seulement depuis quand ils sont ouverts.</p>",
+        "<p>L’écran verrouillé dit combien d’assistants attendent et combien de messages sont arrivés : des nombres, jamais des noms ni des mots. Il n’est plus sombre que derrière le texte, et le Monde reste clair le jour. Et sous la pluie, l’ordinateur ne redessine plus le Monde à chaque goutte.</p>"
+      ]
+    },
+    "es": {
+      "title": "Hoy, a un clic detrás del reloj",
+      "body": [
+        "<p>Un clic en el reloj abre ahora el día de hoy: tu próxima alarma o temporizador, tus ayudantes de código, los mensajes que no has leído. Debajo, el sonido, el brillo de cada pantalla, el wifi, el Bluetooth y una hora de silencio. El mes, el tiempo, las alarmas y las otras ciudades siguen ahí.</p>",
+        "<p>De Claude Code ves si trabaja o si te espera, y con una pulsación llegas a él. Otros ayudantes no dicen eso de sí mismos, así que ahí solo ves desde cuándo están abiertos.</p>",
+        "<p>La pantalla bloqueada dice cuántos ayudantes esperan y cuántos mensajes han llegado: números, nunca nombres ni palabras. Ahora solo es oscura detrás del texto, así que el Mundo sigue claro de día. Y con lluvia el ordenador ya no dibuja el Mundo de nuevo con cada gota.</p>"
+      ]
+    },
+    "pt-BR": {
+      "title": "Hoje, a um clique atrás do relógio",
+      "body": [
+        "<p>Um clique no relógio agora abre o dia de hoje: seu próximo alarme ou timer, seus ajudantes de código, as mensagens que você não leu. Abaixo, o som, o brilho de cada tela, o Wi-Fi, o Bluetooth e uma hora de silêncio. O mês, o clima, os alarmes e as outras cidades continuam ali.</p>",
+        "<p>Do Claude Code você vê se ele trabalha ou se espera por você, e um toque leva até ele. Outros ajudantes não dizem isso de si, então ali você só vê desde quando estão abertos.</p>",
+        "<p>A tela bloqueada diz quantos ajudantes esperam e quantas mensagens chegaram: números, nunca nomes nem palavras. Agora ela só é escura atrás do texto, e o Mundo continua claro de dia. E na chuva o computador não desenha mais o Mundo de novo a cada gota.</p>"
+      ]
+    },
+    "ru": {
+      "title": "Сегодня: один щелчок по часам",
+      "body": [
+        "<p>Щелчок по часам теперь открывает сегодняшний день: ближайший будильник или таймер, ваших помощников по коду, непрочитанные сообщения. Ниже звук, яркость каждого экрана, Wi-Fi, Bluetooth и час тишины. Месяц, погода, будильники и другие города остались на месте.</p>",
+        "<p>О Claude Code видно, работает он или ждёт вас, и одно нажатие приводит к нему. Другие помощники этого о себе не сообщают, поэтому о них видно только, с какого времени они открыты.</p>",
+        "<p>Экран блокировки говорит, сколько помощников ждёт и сколько пришло сообщений: числа, но не имена и не слова. Тёмным он остаётся только за текстом, поэтому днём Мир светлый. А в дождь компьютер больше не рисует Мир заново для каждой капли.</p>"
+      ]
+    },
+    "ja": {
+      "title": "時計をクリックすると、今日がひらきます",
+      "body": [
+        "<p>時計をクリックすると、今日のことがひらくようになりました。次のアラームやタイマー、コーディングを手伝うヘルパー、まだ読んでいないメッセージです。その下に、音量、画面ごとの明るさ、Wi-Fi、Bluetooth、1時間の静けさがあります。カレンダー、天気、アラーム、ほかの都市もこれまでどおりです。</p>",
+        "<p>Claude Code は、作業中か、あなたを待っているかがわかり、ひと押しでそこへ行けます。ほかのヘルパーは自分からそれを伝えないので、いつから開いているかだけが見えます。</p>",
+        "<p>ロック画面には、待っているヘルパーの数と届いたメッセージの数が出ます。数だけで、名前や内容は出ません。暗くなるのは文字のうしろだけになり、昼の世界は明るいままです。雨の日も、しずくのたびに世界を描き直すことはなくなりました。</p>"
+      ]
+    },
+    "zh": {
+      "title": "点一下时钟，就是今天",
+      "body": [
+        "<p>现在点一下时钟，就会打开今天：下一个闹钟或计时器、你的编程助手、还没读的消息。下面是声音、每块屏幕的亮度、Wi-Fi、蓝牙和一小时的安静。月历、天气、闹钟和其他城市都还在。</p>",
+        "<p>对于 Claude Code，你能看到它是在工作还是在等你，按一下就能过去。其他助手不会说明自己的状态，所以只显示它们从什么时候开着。</p>",
+        "<p>锁屏会告诉你有几个助手在等、来了几条消息：只有数字，没有名字，也没有内容。现在只有文字后面是暗的，白天的世界依然明亮。下雨时，电脑也不再为每一滴雨重画整个世界。</p>"
+      ]
+    },
+    "ko": {
+      "title": "시계를 한 번 누르면, 오늘",
+      "body": [
+        "<p>이제 시계를 누르면 오늘이 열립니다. 다음 알람이나 타이머, 코딩 도우미, 아직 읽지 않은 메시지가 보입니다. 그 아래에는 소리, 화면마다의 밝기, Wi-Fi, 블루투스, 한 시간의 조용함이 있습니다. 달력, 날씨, 알람, 다른 도시도 그대로 있습니다.</p>",
+        "<p>Claude Code는 일하는 중인지 당신을 기다리는지 보이고, 한 번 누르면 그곳으로 갑니다. 다른 도우미는 스스로 그것을 알리지 않으므로 언제부터 열려 있는지만 보입니다.</p>",
+        "<p>잠금 화면은 기다리는 도우미와 도착한 메시지의 수를 알려 줍니다. 숫자뿐이고 이름이나 내용은 없습니다. 이제 글자 뒤만 어두워서 낮의 세계는 밝게 남습니다. 비가 와도 빗방울마다 세계를 다시 그리지 않습니다.</p>"
+      ]
+    }
+  }
+}

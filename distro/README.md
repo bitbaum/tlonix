@@ -614,8 +614,15 @@ The look, unless `tlonix.look.enable = false`:
   nobody on the network for anything, so a cover that is only on the network
   is not shown.
 - **The clock** (`com.tlonix.clock`): the time and the date in the bar; a click
-  opens the month, the weather for today and the next four days, alarms,
-  timers, other cities, and news. Alarms and timers are kept and rung by
+  opens today. First what there is to know: the alarm or timer that comes
+  next; the coding helpers that are open in a terminal, by folder, with a way
+  to each; the messages nobody has read. Claude Code says of itself whether it
+  works or waits for you, in a file it keeps under `~/.claude/sessions`; of
+  the others it is only said since when they are open. Then the sound, the
+  light of each screen, Wi-Fi, Bluetooth, an hour of quiet, and how much of
+  this computer helpers may reach; what a computer does not have is not
+  there. Below, one at a time: the month, the weather for today and the next
+  four days, alarms, timers, other cities, and news. Alarms and timers are kept and rung by
   KClock's own service, so they ring with the panel closed (not with the
   computer asleep or off). Other cities have the names Plasma's own clock
   gives them in the system's language. There is no news before somebody adds the address
@@ -623,6 +630,12 @@ The look, unless `tlonix.look.enable = false`:
   rest is. `checks.<system>.clock` gives every command to the real service.
 - **The on-screen displays**: the volume, the light and the like on one line of
   glass, the Moon on it fuller the more there is.
+- **The locked screen** says how many helpers wait for you, how many are at
+  work and how many messages came: three numbers, never a name or a word of
+  what was said. The desktop counts them while the screen is locked and leaves
+  them in `$XDG_RUNTIME_DIR/tlonix-waiting.ini`; the locked screen reads that
+  file and starts no program. With the field for the password it also shows what plays, with a
+  pause, and the battery.
 - **The idle screen**: after five minutes without a hand on the computer, the
   hour in front of the sky, and every five minutes the next World. For its
   first minute any key or movement brings the desktop back; after that it is
@@ -845,8 +858,9 @@ Open-Meteo reports rain it is wet.
 How often it draws, because a wallpaper is on all day: in calm weather a
 World is drawn as seldom as its own slow motion allows, between 2 and 12
 times a second (the Library's lamps need 2, the Neuron forest's pulses 12); 20 times in a strong
-wind; 30 while rain or snow falls, or as many as the computer keeps up with
-(20, 15, 10, 6 or 4). Nothing is drawn when nothing has changed. A World is
+wind. Rain and snow fall 30 times a second in front of it, or as often as the
+computer keeps up with (20, 15, 10, 6 or 4), while the World behind them is
+drawn 8 times and kept as a picture in between. Nothing is drawn when nothing has changed. A World is
 drawn at one of four levels: half of the screen's pixels each way (put on the
 screen softly, so that it looks like mist and not like steps), three quarters,
 every pixel, or more than the screen has, so that no edge shows a step. The
@@ -1149,6 +1163,11 @@ Measured, not estimated; where a number is missing it says so.
   the World); afterwards only the light is worked out. Where that cannot be
   kept, the World searches every time and looks the same.
 
+  In rain on three screens of 1920x1080 at three quarters size, with other
+  programs busy, Hearth lane came 14 to 15 times a second while the World and
+  its enlarging were done again for every step of the rain, and 18 to 22
+  times since they are kept, for a tenth less of the graphics' time.
+
   With a World drawn 2 to 12 times a
   second in calm weather, that keeps the graphics busy between 1 and 13
   percent of the time at night; in rain, at 30 a second and
@@ -1348,7 +1367,8 @@ commands on the left are the ones to type on a machine that runs Tlonix; the
 | On a Plasma without Tlonix, the installer installs, selects and removes the sky | | `desktop` |
 | A plain NixOS becomes Tlonix by the documented commands | | `becomes` |
 | The screen locks, and the password opens it | `loginctl lock-session`, then `journalctl -b \| grep -e "built-in locker" -e "Path traversal"` prints nothing | `desktop` |
-| The login, the launcher, the notices, the player and the clock's panel fit every screen from 800x480 up (the login to 3840x2160, the others to 3440x1440), also standing upright, with letters twice as large, and in German | `nix build github:bitbaum/tlonix#checks.x86_64-linux.any-screen` | `any-screen` |
+| The locked screen tells numbers and no words | `cat $XDG_RUNTIME_DIR/tlonix-waiting.ini` after it was locked | `desktop` |
+| The login, the locked screen, the launcher, the notices, the player and the clock's panel fit every screen from 800x480 up (the login and the locked screen to 3840x2160, the others to 3440x1440), also standing upright, with letters twice as large, and in German | `nix build github:bitbaum/tlonix#checks.x86_64-linux.any-screen` | `any-screen` |
 | No Tlonix package installs into a folder that belongs to another package | `nix build github:bitbaum/tlonix#checks.x86_64-linux.own-folders && cat result` | `own-folders`, `desktop` |
 | Virgil runs as each person, opens once by himself, shows on Meta+Space (Toggle on D-Bus); a setting is tried live, undone exactly, kept in `~/.config/tlonix/settings.json` and listed in Recently | `systemctl --user status tlonix-guide`, `tlonix-guide try animationSpeed 0.5`, `tlonix-guide undo` | `becomes`, `desktop` |
 | The desktop starts six times in a row and never crashes; broken on purpose, a plain one starts in its place, says so, and leaves the panels alone | `systemctl --user status tlonix-desktop-rescue` | `desktop`, `becomes`, `image` |
@@ -1593,7 +1613,7 @@ nix build .#checks.x86_64-linux.worlds && cat result
 nix build .#checks.x86_64-linux.desks && cat result/small result/large result/none
 nix build .#checks.x86_64-linux.travel && cat result/log   # result/*.png: the rings
 nix build .#checks.x86_64-linux.preview          # result/*.png: the sky, drawn
-nix build .#checks.x86_64-linux.any-screen       # result/*/: login, launcher, notices, player, clock at every size
+nix build .#checks.x86_64-linux.any-screen       # result/*/: login, locked screen, launcher, notices, player, clock at every size
 nix build .#checks.x86_64-linux.words            # every sentence, in every language
 nix build .#checks.x86_64-linux.desktop-look -L  # boots a machine; result/*.png
 nix build .#checks.x86_64-linux.becomes -L       # a plain NixOS becomes Tlonix
