@@ -111,7 +111,7 @@ runCommand "tlonix-desktop-${sky.version}"
     grep -q '"X-Plasma-APIVersion": "2"' $shell/metadata.json
     test -s $shell/contents/lockscreen/LockScreen.qml
     test -s $shell/contents/lockscreen/config.xml
-    cp ${./lockscreen/LockScreen.qml} $shell/contents/lockscreen/LockScreen.qml
+    cp ${./lockscreen}/*.qml $shell/contents/lockscreen/
     cp ${./lockscreen/config.xml} $shell/contents/lockscreen/config.xml
     cp ${./shared}/*.qml $shell/contents/lockscreen/
     words qml $shell/contents/lockscreen
@@ -141,6 +141,7 @@ runCommand "tlonix-desktop-${sky.version}"
         cp ${./shared}/$piece.qml $out/share/plasma/plasmoids/com.tlonix.$widget/contents/ui/$piece.qml
       done
     done
+    cp ${./shared/Helpers.qml} $out/share/plasma/plasmoids/com.tlonix.notices/contents/ui/
     # What Virgil can get by name, for the launcher (shop.js).
     python3 ${./plasmoids/make-shop.py} ${../../../guide/apps.json} $out/share/plasma/plasmoids/com.tlonix.launcher/contents/ui/shop.js
     rm $out/share/plasma/plasmoids/make-shop.py

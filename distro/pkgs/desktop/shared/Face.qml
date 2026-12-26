@@ -42,13 +42,14 @@ Column {
         font.weight: Font.Light
         font.pixelSize: Math.round(Math.max(96, Math.min(face.unit * 0.17, face.wide * 0.19)))
         font.letterSpacing: -1
+        font.features: ({ "lnum": 1 })
         // The serif's figures reach below the line; they are given the room.
         bottomPadding: font.pixelSize * 0.06
     }
     Text {
         id: days
         text: face.day(face.now, Qt.locale())
-        color: brand.inkSoft
+        color: Qt.alpha(brand.ink, 0.86)
         font.family: brand.serif
         font.italic: true
         font.pixelSize: Math.round(Math.max(brand.px(22), Math.min(face.unit * 0.032, face.wide * 0.036)))

@@ -996,6 +996,12 @@ in
             sed -i 's/@given@/false/; s/@latitude@/0/; s/@longitude@/0/' work-$name/shared/Shared.qml
             python3 $desktop/shared/words.py qml work-$name/shared
           fi
+          if [ $name = lockscreen ]; then
+            substituteInPlace work-$name/Playing.qml --replace-fail 'Mpris.Mpris2Model { id: players }' \
+              'QtObject { id: players; property var currentPlayer: ({ playbackStatus: Mpris.PlaybackStatus.Playing, track: "A piece of music with a name that goes on and on", artist: "An orchestra, a choir and a conductor" }) }'
+            substituteInPlace work-$name/Battery.qml --replace-fail 'Power.BatteryControlModel { id: power }' \
+              'QtObject { id: power; property bool hasInternalBatteries: true; property bool pluggedIn: true; property int percent: 82 }'
+          fi
           python3 $desktop/shared/words.py qml work-$name
           rounds=
           for how in "10 en_US.UTF-8" "20 en_US.UTF-8" "14 de_DE.UTF-8" ''${more:+"$more"}; do
@@ -1008,6 +1014,8 @@ in
           done
         }
         stand login $desktop/login/Main.qml $desktop/shared/*.qml
+        # (Something plays there, and it is a laptop.)
+        stand lockscreen $desktop/lockscreen/*.qml $desktop/shared/*.qml
         for widget in launcher notices playing; do
           stand $widget $desktop/plasmoids/com.tlonix.$widget/contents/ui/* $desktop/shared/{Brand,Moon,Quiet}.qml
         done

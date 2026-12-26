@@ -2316,5 +2316,67 @@
     "es": "Ciudades",
     "fr": "Villes",
     "pt-BR": "Cidades"
+  },
+  "{n} helpers wait for you": {
+    "en": {
+      "one": "{n} helper waits for you",
+      "other": "{n} helpers wait for you"
+    },
+    "de": {
+      "one": "{n} Helfer wartet auf dich",
+      "other": "{n} Helfer warten auf dich"
+    },
+    "es": {
+      "one": "{n} ayudante te espera",
+      "other": "{n} ayudantes te esperan"
+    },
+    "fr": {
+      "one": "{n} assistant vous attend",
+      "other": "{n} assistants vous attendent"
+    },
+    "pt-BR": {
+      "one": "{n} ajudante espera por você",
+      "other": "{n} ajudantes esperam por você"
+    }
+  },
+  "{n} at work": {
+    "de": "{n} an der Arbeit",
+    "es": "{n} trabajando",
+    "fr": "{n} au travail",
+    "pt-BR": "{n} trabalhando"
+  },
+  "{n} messages": {
+    "en": {
+      "one": "{n} message",
+      "other": "{n} messages"
+    },
+    "de": {
+      "one": "{n} Nachricht",
+      "other": "{n} Nachrichten"
+    },
+    "es": {
+      "one": "{n} mensaje",
+      "other": "{n} mensajes"
+    },
+    "fr": {
+      "one": "{n} message",
+      "other": "{n} messages"
+    },
+    "pt-BR": {
+      "one": "{n} mensagem",
+      "other": "{n} mensagens"
+    }
+  },
+  "Battery {n}%": {
+    "de": "Akku {n} %",
+    "es": "Batería: {n} %",
+    "fr": "Batterie : {n} %",
+    "pt-BR": "Bateria: {n}%"
+  },
+  "Battery {n}%, plugged in": {
+    "de": "Akku {n} %, am Strom",
+    "es": "Batería: {n} %, enchufada",
+    "fr": "Batterie : {n} %, branchée",
+    "pt-BR": "Bateria: {n}%, na tomada"
   }
 }
