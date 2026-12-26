@@ -10,6 +10,7 @@
 #   tlonix ask WORDS              ask Virgil from here; a pipe goes along
 #   tlonix explain                why the last command here failed
 #   tlonix ports [stop PORT]                what runs on which port
+#   tlonix safety [set LEVEL]               how much coding helpers may reach
 #   tlonix settings|programs|keys|playing   how this computer is, in words or --json
 #   tlonix new NAME [kind]        start a project: a folder, git, its own tools
 #   tlonix env [kind]             give the project in this folder its own tools
@@ -144,6 +145,7 @@ Commands:
   backup        your files, encrypted, on a drive you plug in; and back again
   code          your coding helper (Claude Code, Codex, ...) in this folder
   ports         what runs on which port, and stop it: tlonix ports stop 3000
+  safety        how much of this computer your coding helpers may reach
   agents        what the coding helpers know of this computer, and give them more
   mcp           this computer for a coding helper (it starts this by itself)
   shell         the terminal with nothing added, or with it: plain | comfort
@@ -369,6 +371,23 @@ it. Ports the system picked by itself are left out; --all shows them too.
 Nothing is changed by looking.
 
 stop asks the program on that port to end, after your yes. It is never forced.
+HELP
+}
+
+help_safety() {
+  cat <<'HELP'
+Usage: tlonix safety [--json]
+       tlonix safety set open | protected | locked [FOLDER...] [--json]
+
+How much of this computer your coding helpers may reach: those you start with
+tlonix code, and work sent from Loki. Without more it shows the three levels,
+what each keeps and what can still go wrong, and which one you have.
+
+set changes it at once, for helpers that start from then on; those at work go
+on as they were. The folders are for work from Loki when Locked, and are
+remembered: tlonix safety set locked Projects
+
+It does not change what Virgil may do.
 HELP
 }
 help_playing() {
@@ -1096,7 +1115,8 @@ and nothing else of yours, not your other folders, keys, passwords or browser.
 It has a home folder of its own there and signs in once. It cannot send your
 work to GitHub, as your keys are not there; you do that. The network stays
 open, because it needs it to think. With --here the thinking is done on this
-computer too. (TLONIX_CODE_BOX=1 always uses the box.)
+computer too. (Always: tlonix safety set locked. Something between: tlonix
+safety.)
 
 --list shows which are here, and which are at work. --default says which one
 opens, or sets it; none goes back to the first that is here. It is your own
@@ -1182,7 +1202,7 @@ code_here() {
   code_start "$helper" "${args[@]}" "$@"
 }
 cmd_code() {
-  local want="" h chosen here="" model="" box="${TLONIX_CODE_BOX:-}"
+  local want="" h chosen here="" model="" box="${TLONIX_CODE_BOX:-}" level
   while [ $# -gt 0 ]; do
     case "$1" in
       --list)
@@ -1225,6 +1245,14 @@ cmd_code() {
     esac
   done
   code_box=()
+  if have tlonix-agents; then
+    # (A choice that cannot be read starts nothing: it says why.)
+    level=$(agents safety-level) || exit 1
+    case "$level" in
+      protected) code_box=(tlonix-agents safety-start -- code) ;;
+      locked) box=1 ;;
+    esac
+  fi
   if [ -n "$box" ] && [ "$box" != 0 ]; then
     have tlonix-agents || die "tlonix-agents is not here"
     TLONIX_BOX_OUTSIDE=$(agents code-box-outside)
@@ -1648,7 +1676,7 @@ main() {
     backup) cmd_backup "$@" ;;
     code) cmd_code "$@" ;;
     try) cmd_try "$@" ;;
-    settings | programs | keys | playing | ports | ask | explain | agents | mcp | account | setup | web)
+    settings | programs | keys | playing | ports | safety | ask | explain | agents | mcp | account | setup | web)
       if is_help "${1:-}"; then "help_$command"; else agents "$command" "$@"; fi
       ;;
     shell) cmd_shell "$@" ;;
@@ -1674,7 +1702,7 @@ main() {
           backup) help_backup ;;
           code) help_code ;;
           try) help_try ;;
-          settings | programs | keys | playing | ports | ask | explain | agents | mcp | account | setup | web) "help_$1" ;;
+          settings | programs | keys | playing | ports | safety | ask | explain | agents | mcp | account | setup | web) "help_$1" ;;
           shell) help_shell ;;
           doctor) help_doctor ;;
           help) help_help ;;

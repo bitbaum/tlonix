@@ -32,7 +32,7 @@ let
   helpers = lib.concatMapStringsSep " " (app: "${app.command}=${app.attr}") (
     lib.filter (app: lib.elem "coding helper" (app.need or [ ])) (lib.importJSON ../../../guide/apps.json).apps
   );
-  words = "status update rollback generations world settings programs keys playing colour web virgil ask explain try new env git backup code ports agents shell account setup doctor help";
+  words = "status update rollback generations world settings programs keys playing colour web virgil ask explain try new env git backup code ports safety agents shell account setup doctor help";
 
   # restic by itself: its package brings two programs for backups over the
   # network (rclone alone is 100 MB), and `tlonix backup` writes to a drive.

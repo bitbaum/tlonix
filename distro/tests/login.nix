@@ -7,8 +7,10 @@
 #
 #   nix build .#checks.x86_64-linux.login -L     # result/*.png
 { module }:
-{ lib, ... }:
+{ lib, pkgs, ... }:
 let
+  agentsPackage = pkgs.callPackage ../pkgs/agents { };
+  agents = lib.getExe agentsPackage;
   computer = touch: {
     imports = [ module ];
     tlonix.enable = true;
@@ -35,13 +37,30 @@ in
 {
   name = "tlonix-login";
   nodes = {
-    plain = computer false;
+    plain = {
+      imports = [ (computer false) ];
+      # For the levels of the coding helpers: the two ways round a box that a
+      # builder's computer often has, and an account on Loki.
+      nix.settings.trusted-users = [ "alice" ];
+      virtualisation.docker.enable = true;
+      security.sudo.wheelNeedsPassword = false;
+      users.users.alice.extraGroups = [
+        "docker"
+        "wheel"
+      ];
+      tlonix.loki = {
+        enable = true;
+        url = "http://127.0.0.1:8799";
+      };
+    };
     touch = {
       imports = [ (computer true) ];
       i18n.defaultLocale = "de_DE.UTF-8";
     };
   };
   testScript = ''
+    import shlex
+
     def greeter(machine):
         machine.wait_for_unit("display-manager.service")
         machine.wait_until_succeeds("pgrep -f '[s]ddm-greeter'", timeout=180)
@@ -82,6 +101,68 @@ in
         plain.fail("grep -qsx E:ID_INPUT_TOUCHSCREEN=1 /run/udev/data/c13:*")
         plain.fail("pgrep -f '[p]lasma-keyboard'")
         gets_in(plain)
+
+    # What each level of `tlonix safety` promises, on a computer in use.
+    def alice(command):
+        return f"su - alice -c {shlex.quote('export XDG_RUNTIME_DIR=/run/user/1000; ' + command)}"
+
+    with subtest("Protected: no Docker, no desktop, no administrator, no way round through Nix; the files are there"):
+        plain.succeed(alice("mkdir -p ~/projects/shop ~/.ssh ~/.config/loki; echo k > ~/.ssh/id; echo d > ~/letter; echo ck_test0123456789 > ~/.config/loki/fleet-runner-token"))
+        looks = "; ".join([
+            "docker version >/dev/null 2>&1 && echo DOCKER",
+            "test -S /run/docker.sock && echo DOCKER-SOCKET",
+            "nix store info 2>&1 | grep -q 'Trusted: 1' && echo NIX-TRUSTED",
+            "nix store info 2>&1 | grep -q 'Trusted: 0' && echo nix-works",
+            "systemctl --user show >/dev/null 2>&1 && echo DESKTOP",
+            "sudo -n true 2>/dev/null && echo ADMINISTRATOR",
+            "cat ~/.ssh/id 2>/dev/null",
+            "cat ~/letter",
+            "echo new > ~/projects/shop/new",
+            "true",
+        ])
+        opened = plain.succeed(alice(f"${agents} safety-start -- code bash -c {shlex.quote(looks)}"))
+        print("Open:", opened)
+        # Open has them all: so the test would see them.
+        for word in ("DOCKER", "DOCKER-SOCKET", "NIX-TRUSTED", "DESKTOP", "ADMINISTRATOR"):
+            assert word in opened.split(), word
+        assert "k" in opened.split(), "the SSH key"
+        notes = plain.succeed(alice("tlonix safety"))
+        assert "through Docker any program" in notes and "Nix trusts your account" in notes, notes
+        plain.succeed(alice("tlonix safety set protected"))
+        said = plain.succeed(alice(f"${agents} safety-start -- code bash -c {shlex.quote(looks)}"))
+        assert said.split() == ["nix-works", "d"], said
+        plain.succeed("test -e /home/alice/projects/shop/new && rm /home/alice/projects/shop/new")
+        plain.succeed(alice("tlonix safety set locked projects"))
+        said = plain.succeed(alice(f"cd ~/projects/shop && ${agents} safety-start -- code bash -c {shlex.quote(looks)}"))
+        assert said.split() == ["nix-works"], said
+        plain.succeed("test -e /home/alice/projects/shop/new")
+        plain.succeed(alice("tlonix safety set protected"))
+
+    # A build has no room for a box within its own, and skips these there.
+    # Here a box has to work, and a test that is left out is a failure.
+    with subtest("Every sentence of the levels, and the box of one project"):
+        plain.copy_from_host("${./agents.py}", "/tmp/agents.py")
+        said = plain.succeed(alice(
+            "BOX_MUST_WORK=1 CLI=/run/current-system/sw AGENTS=${agentsPackage} GUIDE=/none ABOUT=/none"
+            " PATH=${lib.makeBinPath [ pkgs.git ]}:$PATH ${lib.getExe pkgs.python3} -B /tmp/agents.py Box Safety GitHub 2>&1"
+        ))
+        print(said)
+        assert said.rstrip().endswith("OK"), "a test was left out"
+
+    with subtest("Work from Loki follows the level"):
+        def loki():
+            plain.succeed(alice("systemctl --user restart loki-agent"))
+            plain.sleep(8)
+            pid = plain.succeed("pgrep -u alice -f 'lib/loki-agent/runner.mjs' | tail -1").strip()
+            return f"/proc/{pid}/root"
+        inside = loki()
+        plain.succeed(f"test -e {inside}/home/alice/letter && test ! -e {inside}/home/alice/.ssh/id && test ! -e {inside}/run/docker.sock && test ! -e {inside}/run/user/1000/bus")
+        plain.succeed(alice("tlonix safety set locked projects"))
+        inside = loki()
+        plain.succeed(f"test -e {inside}/home/alice/projects/shop/new && test ! -e {inside}/home/alice/letter && test ! -e {inside}/home/alice/.ssh")
+        plain.succeed(alice("tlonix safety set open"))
+        inside = loki()
+        plain.succeed(f"test -e {inside}/home/alice/.ssh/id")
         plain.shutdown()
 
     with subtest("with a touch screen the login has keys to tap, and lets the person in"):

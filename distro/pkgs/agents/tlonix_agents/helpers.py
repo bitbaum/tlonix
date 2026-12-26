@@ -237,6 +237,15 @@ def _helper_of(argv):
     return runs if runs in HELPERS else None
 
 
+def _level(pid, env):
+    """Its level (safety.py): it says so, and is in a box, where users are not counted as ours are."""
+    try:
+        boxed = os.readlink(f"/proc/{pid}/ns/user") != os.readlink("/proc/self/ns/user")
+    except OSError:
+        return "open"
+    return env["TLONIX_BOX"] if boxed and env.get("TLONIX_BOX") in ("protected", "locked") else "open"
+
+
 def running():
     """The helpers at a terminal of this person's: each once, whatever it started itself."""
     boot = next((int(l.split()[1]) for l in open("/proc/stat") if l.startswith("btime")), 0)
@@ -261,7 +270,7 @@ def running():
             where = os.readlink(f"/proc/{pid}/cwd")
         except OSError:
             continue
-        found[int(pid)] = {"agent": helper, "folder": where, "since": int(boot + int(stat[19]) / tick), "session": env.get("ZELLIJ_SESSION_NAME", ""), "pid": int(pid)}
+        found[int(pid)] = {"agent": helper, "folder": where, "since": int(boot + int(stat[19]) / tick), "session": env.get("ZELLIJ_SESSION_NAME", ""), "pid": int(pid), "level": _level(pid, env)}
 
     def inside(pid):
         while pid := parents.get(pid):

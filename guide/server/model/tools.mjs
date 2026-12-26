@@ -5,6 +5,7 @@
 // person approves. No tool approves, switches or runs a command a model wrote.
 
 import { inWords } from "../lokihere.mjs";
+import { inWords as helpersInWords, MISSING as NO_HELPERS } from "../helpers.mjs";
 import { installedApps } from "../open.mjs";
 import { match, normalise } from "../../shared/match.mjs";
 import { CURATED_APPS, searchApps, withChoices } from "../apps.mjs";
@@ -209,6 +210,11 @@ export const TOOLS = [
     inputSchema: { type: "object", properties: { name: { type: "string" }, input: { type: "object" } }, required: ["name"], additionalProperties: false },
   },
   {
+    name: "coding_helpers",
+    description: "How much of this computer coding helpers may reach (Claude Code and others started with tlonix code, and work sent from Loki): open, protected or locked. do = see: the level now, what each one means and what stays possible all the same, looked up; call it before you say anything about that. set: a stricter level holds at once, a looser one after their yes in the window. For locked, ask which folders work from Loki may use, unless some are named already. It does not change what you yourself may do; say so if they think it does.",
+    inputSchema: { type: "object", properties: { do: { type: "string", enum: ["see", "set"] }, level: { type: "string", enum: ["open", "protected", "locked"] }, folders: { type: "array", items: { type: "string" }, maxItems: 20, description: "locked: folders in their home, such as Projects" } }, required: ["do"], additionalProperties: false },
+  },
+  {
     name: "loki_here",
     description: "This computer on the person's Loki account, so that Loki can send work to it. action = status: whether it is, looked up now; call it before you say anything about that. connect: puts it there; the window shows a code, and Loki opens where they type it. disconnect: takes it off, after their yes. Never tell them to type a command for this.",
     inputSchema: { type: "object", properties: { action: { type: "string", enum: ["status", "connect", "disconnect"] } }, required: ["action"], additionalProperties: false },
@@ -360,7 +366,7 @@ const flakeOf = (system) => {
   return system.flakeDir;
 };
 
-export async function runTool(name, args, { state, system, catalogue, moods, screen, doing, namesStay, reading, report, products, desk, ask, maker, stopped, outside, confirm, mind, trying, loki, beside, law }) {
+export async function runTool(name, args, { state, system, catalogue, moods, screen, doing, namesStay, reading, report, products, desk, ask, maker, stopped, outside, confirm, mind, trying, loki, beside, law, helpers }) {
   reading?.gate(name);
   switch (name) {
     case "remember":
@@ -373,10 +379,26 @@ export async function runTool(name, args, { state, system, catalogue, moods, scr
       return await reading.look(args.query, { news: args.news === true });
     case "my_products":
       return await products.list(args.product === "loki" ? "loki" : "orangecat");
+    case "coding_helpers": {
+      if (args.do !== "set") {
+        const v = await helpers.view();
+        return { ...v, said: helpersInWords(v), note: "When you say what a level does, say what stays possible too, and what is under weak and notes." };
+      }
+      const now = await helpers.view();
+      if (now.missing) throw new Error(NO_HELPERS);
+      const folders = args.folders ?? [];
+      const l = now.levels?.find((x) => x.id === args.level);
+      if ((await helpers.opens(args.level, folders)) || outside?.() || reading?.strange) {
+        const lines = [...(l ? [...l.means, "Still possible:", ...l.stillPossible] : []), ...(folders.length ? [`Folders for work from Loki: ${folders.join(", ")}`] : [])];
+        if (!(await confirm({ product: "Coding helpers", title: `let them reach this much: ${l?.name ?? args.level}`, lines }))) throw new Error("the person did not say yes; nothing was changed");
+      }
+      const v = await helpers.set(args.level, folders);
+      return { level: v.level, folders: v.folders, running: v.running, weak: v.weak, stillPossible: l?.stillPossible, said: helpersInWords(v) };
+    }
     case "loki_here": {
       if (args.action === "disconnect" || (args.action === "connect" && (outside?.() || reading?.strange))) {
         const off = args.action === "disconnect";
-        const lines = [off ? "Loki can then no longer send work here, and what it is doing here now stops." : "Loki can then send work here. It runs as you, with your files and your tools."];
+        const lines = [off ? "Loki can then no longer send work here, and what it is doing here now stops." : "Loki can then send work here. It runs as you, and reaches what you let coding helpers reach (Settings, Privacy)."];
         if (!(await confirm({ product: "Loki", title: off ? "take this computer off your account" : "put this computer on your account", lines }))) throw new Error("the person did not say yes; nothing was changed");
       }
       const v = args.action === "connect" ? await loki.connect() : args.action === "disconnect" ? await loki.disconnect() : await loki.view();

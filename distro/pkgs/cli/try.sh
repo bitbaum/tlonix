@@ -107,7 +107,7 @@ cmd_try() {
   export PATH="$out/bin:$PATH" TLONIX_TRYING="$package"
   if [ $# -gt 0 ]; then
     "$out/bin/$main" "$@" || rc=$?
-  elif compgen -G "$out/share/applications/*.desktop" >/dev/null; then
+  elif [ -n "$(find -L "$out/share/applications" -maxdepth 1 -name '*.desktop' -print -quit 2>/dev/null)" ]; then # (compgen is not in every bash)
     echo "It ends when you close it." >&2
     "$out/bin/$main" || rc=$?
   elif [ -t 0 ]; then

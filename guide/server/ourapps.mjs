@@ -134,40 +134,48 @@ export class OurApps {
     return { undone: true };
   }
 
-  // ── the conversations: with Loki, the Cat, and each of the person's bots ───
-  async talks() {
+  // ── the conversations ──────────────────────────────────────────────────────
+  // With the Cat and the person's bots it is the one they have on the website
+  // too: OrangeCat holds it, it is read from there, and nothing of it is written
+  // down here. The one with Loki is kept here.
+  atCat(who) {
+    if (who !== "cat" && !BOT.test(who)) throw Object.assign(new Error("there is nobody of that name to talk to"), { status: 404 });
+    return { zone: Intl.DateTimeFormat().resolvedOptions().timeZone, ...(who === "cat" ? {} : { bot_id: who }) };
+  }
+  /** What was said, oldest first. */
+  async turns(who = "loki") {
+    if (who === "loki") return (await this.chat()).turns;
+    const r = await this.call("orangecat", "orangecat_conversation", { limit: 50, ...this.atCat(who) });
+    if (!Array.isArray(r.structured?.turns)) throw new Error("OrangeCat did not say what was said before");
+    return r.structured.turns.map((t) => ({ role: t.from === "me" ? "user" : "assistant", text: String(t.text ?? ""), at: Date.parse(t.at) || 0 }));
+  }
+  async chat() {
     if (!this.kept) {
       const k = await readFile(this.file, "utf8").then(JSON.parse).catch(() => null);
-      // Until 2026-12-26 there was only the one with Loki, and it was the file.
-      this.kept ??= Array.isArray(k?.turns) ? { loki: k } : k && typeof k === "object" ? k : {};
+      const loki = k?.loki ?? k;
+      this.kept ??= Array.isArray(loki?.turns) ? loki : { id: randomBytes(9).toString("hex"), turns: [] };
     }
     return this.kept;
   }
-  async chat(who = "loki") {
-    if (who !== "loki" && who !== "cat" && !BOT.test(who)) throw Object.assign(new Error("there is nobody of that name to talk to"), { status: 404 });
-    const all = await this.talks();
-    if (!Array.isArray(all[who]?.turns)) all[who] = { id: randomBytes(9).toString("hex"), turns: [] };
-    return all[who];
-  }
   async ask(text, who = "loki") {
     const message = words(text, 4000, "the question");
-    const talk = await this.chat(who);
-    // At OrangeCat it is the conversation the person has on the website too, so
-    // it is never named: the one they are in goes on.
-    const r = who === "loki"
-      ? await this.call("loki", "ask_loki", { message, conversation_id: talk.id })
-      : await this.call("orangecat", "orangecat_talk", { message, zone: Intl.DateTimeFormat().resolvedOptions().timeZone, ...(who === "cat" ? {} : { bot_id: who }) });
-    const said = who === "loki" ? r.text : String(r.structured?.text ?? "");
+    if (who !== "loki") {
+      // Never named: the conversation they are in goes on.
+      const { structured } = await this.call("orangecat", "orangecat_talk", { message, ...this.atCat(who) });
+      if (!structured?.text) throw new Error("the answer was empty");
+      return { text: String(structured.text), ...(Array.isArray(structured.waiting) && structured.waiting.length ? { waiting: structured.waiting } : {}) };
+    }
+    const talk = await this.chat();
+    const said = (await this.call("loki", "ask_loki", { message, conversation_id: talk.id })).text;
     if (!said) throw new Error("the answer was empty");
     const at = this.now();
     // A new conversation may have begun meanwhile: then this one is over.
-    if (this.kept?.[who] === talk) {
+    if (this.kept === talk) {
       talk.turns.push({ role: "user", text: message, at }, { role: "assistant", text: said, at });
       talk.turns = talk.turns.slice(-KEPT);
       await this.keep();
     }
-    const waiting = who === "loki" ? null : r.structured?.waiting;
-    return { text: said, ...(Array.isArray(waiting) && waiting.length ? { waiting } : {}) };
+    return { text: said };
   }
   keep() {
     const kept = this.kept;
@@ -181,13 +189,12 @@ export class OurApps {
       .catch((e) => this.log(`the conversation was not written down: ${e.message}`));
     return this.writing;
   }
-  /** One begun anew. */
-  async anew(who = "loki") {
-    await this.chat(who);
-    delete this.kept[who];
+  /** The one with Loki, begun anew. */
+  anew() {
+    this.kept = { id: randomBytes(9).toString("hex"), turns: [] };
     return this.keep();
   }
-  /** Signed out: the next person here reads none of them. */
+  /** Signed out: the next person here reads nothing of it. */
   forget() {
     this.kept = null;
     this.backs.clear();

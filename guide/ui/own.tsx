@@ -101,10 +101,23 @@ function Talk({ to, act, onAnswered }: { to: Talker; act: Act; onAnswered: () =>
   const [text, setText] = useState("");
   const [asked, setAsked] = useState<string | null>(null);
   const turn = useRef(0);
+  const [trouble, setTrouble] = useState("");
+  // Read when the page opens and when the person comes back to the window: they
+  // may have gone on on the website. Never over a question that is on its way,
+  // nor over one that failed and can still be tried again.
   useEffect(() => {
-    api<{ turns: { role: "user" | "assistant"; text: string }[] }>(`/api/our/talk?with=${encodeURIComponent(to.who)}`)
-      .then(({ turns }) => setMessages((m) => m ?? turns.map((t, i) => ({ id: `k${i}`, role: t.role, content: t.text }))))
-      .catch(() => setMessages((m) => m ?? []));
+    const look = () => {
+      const then = turn.current;
+      api<{ turns: { role: "user" | "assistant"; text: string }[] }>(`/api/our/talk?with=${encodeURIComponent(to.who)}`)
+        .then(({ turns }) => {
+          setTrouble("");
+          setMessages((m) => (turn.current !== then || m?.some((x) => x.failed) ? m : turns.map((t, i) => ({ id: `k${i}`, role: t.role, content: t.text }))));
+        })
+        .catch((e) => (setTrouble(e.message), setMessages((m) => m ?? [])));
+    };
+    look();
+    window.addEventListener("focus", look);
+    return () => window.removeEventListener("focus", look);
   }, [to.who]);
   const send = async (question: string) => {
     if (asked !== null) return;
@@ -158,6 +171,7 @@ function Talk({ to, act, onAnswered }: { to: Talker; act: Act; onAnswered: () =>
             speaker={null}
           />
         )}
+        {trouble && <p className="g-quiet" role="status">What was said before could not be read: {trouble}</p>}
         {waits.length > 0 && (
           <section className="o-asks" aria-label={`${to.name} asks for your yes`}>
             <CatWaits part={{ list: waits }} act={async (what, args, said) => {
