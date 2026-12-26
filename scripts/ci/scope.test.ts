@@ -72,7 +72,7 @@ describe("whether a merge was tested as its pull request", () => {
   it("skips the long parts only for the very same tree and a whole run", () => {
     expect(tested(whole)).toBe("tested=true");
     expect(tested({ ...whole, "git/commits/head": "tree2" })).toBe("tested=false");
-    // A draft's run is green, but its `complete` was skipped.
+    // A draft's run is green, but it has no `complete`.
     expect(tested({ ...whole, "runs/7/jobs": "0" })).toBe("tested=false");
     expect(tested({ ...whole, "commits/merge/pulls": "" })).toBe("tested=false");
   });

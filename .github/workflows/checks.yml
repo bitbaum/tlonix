@@ -164,10 +164,13 @@ jobs:
     secrets: inherit
 
   # Green only when nothing was held back and nothing failed. A merge asks for
-  # this job by its name (scripts/ci/scope.sh); on a draft it is skipped.
+  # this job by its name: scripts/ci/scope.sh, and GitHub's auto-merge, which
+  # waits for it. GitHub counts a skipped check as passed, so this one is never
+  # skipped: where the virtual machines were held back it has another name.
   complete:
+    name: ${{ needs.scope.outputs.machines == 'true' && 'complete' || 'complete but for the machines' }}
     needs: [scope, site, composition, secrets, codeql, audit, guide, distro, image, try]
-    if: ${{ !cancelled() && needs.scope.outputs.machines == 'true' }}
+    if: ${{ always() }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:

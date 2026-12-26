@@ -37,7 +37,7 @@ tested() {
   for head in $(gh api "repos/$repo/commits/$sha/pulls" --jq '.[] | select(.merged_at) | .head.sha' || true); do
     [ "$(gh api "repos/$repo/git/commits/$head" --jq .tree.sha || true)" = "$tree" ] || continue
     for run in $(gh api "repos/$repo/actions/workflows/checks.yml/runs?head_sha=$head&event=pull_request&status=success" --jq '.workflow_runs[].id' || true); do
-      # `complete` runs only when nothing was held back and nothing failed.
+      # `complete` is green only when nothing was held back and nothing failed.
       if [ "$(gh api "repos/$repo/actions/runs/$run/jobs?per_page=100" --jq '[.jobs[] | select(.name == "complete" and .conclusion == "success")] | length' || echo 0)" = 1 ]; then
         echo "tested as run $run of $head" >&2
         echo tested=true
