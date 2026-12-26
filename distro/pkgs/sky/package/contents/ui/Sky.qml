@@ -509,8 +509,11 @@ Item {
         empty = false; mark = null; probeBegan = now;
         if (got >= 20 || busy >= 3) { busy = 0; return; }
         busy += 1;
+        putOff("the computer is busy with something else, so nothing is concluded; measured again soon " + told(perSecond(got), 30, 20, "empty frames"));
+    }
+    function putOff(why) {
         const again = wantFiner;
-        console.info("Tlonix Sky: the computer is busy with something else, so nothing is concluded; measured again soon " + told(perSecond(got), 30, 20, "empty frames"));
+        console.info("Tlonix Sky: " + why);
         endLook();
         later.finer = again; later.interval = 20000 * busy; later.restart();
     }
@@ -537,8 +540,12 @@ Item {
         } else if (got >= wanted) {
             console.info("Tlonix Sky: the World keeps tier " + tier + " " + what);
             judged = true;
+            Desks.manages(desk, entry.id + fast, tier, now);
             endLook();
             passed();
+        } else if (!plain && busy < 3 && Desks.managedBy(desk, entry.id + fast, tier, now)) {
+            busy += 1;
+            putOff("another screen as large just managed tier " + tier + ", so nothing is concluded; measured again soon " + what);
         } else if (!plain) {
             setTier(tier - 1); judged = true;
             console.info("Tlonix Sky: the World is drawn at tier " + tier + " " + what + ", counted twice");
@@ -797,14 +804,21 @@ Item {
     Loader {
         id: bakeFx
         active: sky.entry !== null && !!sky.entry.bake
+        // "frame": what the World found at each of its pixels. It stands still, so it is searched once for this size and lens.
+        readonly property bool frame: active && sky.entry.bake.size === "frame"
+        readonly property size size: frame ? worldOut.textureSize : active ? Qt.size(sky.entry.bake.size[0], sky.entry.bake.size[1]) : Qt.size(2, 2)
         onLoaded: { item.apply(sky.u); bakeOut.scheduleUpdate(); sky.redraw(); }
         sourceComponent: WorldEffect {
             visible: false
-            width: sky.entry.bake.size[0]; height: sky.entry.bake.size[1]
+            width: bakeFx.size.width; height: bakeFx.size.height
             fragmentShader: Qt.resolvedUrl("../worlds/" + sky.entry.id + ".bake.frag.qsb")
-            uTime: 0; uTier: 2; uSkyTex: 0
+            uTime: 0; uTier: bakeFx.frame ? sky.work : 2; uSkyTex: 0
             uSky: none; uBake: none
             blending: false
+            onUResolutionChanged: bakeOut.scheduleUpdate()
+            onUHorizonChanged: bakeOut.scheduleUpdate()
+            onUFovChanged: bakeOut.scheduleUpdate()
+            onUTierChanged: bakeOut.scheduleUpdate()
             onUSeedChanged: bakeOut.scheduleUpdate()
             onFragmentShaderChanged: bakeOut.scheduleUpdate()
         }
@@ -815,9 +829,10 @@ Item {
         width: bakeFx.item ? bakeFx.item.width : 2; height: bakeFx.item ? bakeFx.item.height : 2
         sourceItem: bakeFx.item ? bakeFx.item : nothing
         textureSize: Qt.size(width, height)
-        live: false                    // once a day: when the seed changes
+        live: false                    // once a day, when the seed changes; or when the size or the lens does
         onScheduledUpdateCompleted: { sky.bakedThen = true; sky.redraw(); }
-        mipmap: true
+        mipmap: !bakeFx.frame
+        smooth: !bakeFx.frame
         format: ShaderEffectSource.RGBA16F
         wrapMode: sky.entry && sky.entry.bake && sky.entry.bake.wrap === "repeat" ? ShaderEffectSource.Repeat : ShaderEffectSource.ClampToEdge
     }

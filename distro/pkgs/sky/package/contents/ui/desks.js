@@ -28,7 +28,7 @@ var LEVELS = [{ pixels: 0.5, work: 0 }, { pixels: 0.75, work: 1 }, { pixels: 1, 
 var paces = [30, 20, 15, 10, 6, 4];
 
 function join() { joined += 1; return "desk " + joined; }
-function leave(id) { delete last[id]; delete sizes[id]; gone(id); if (holder === id) holder = ""; }
+function leave(id) { delete last[id]; delete sizes[id]; delete managed[id]; gone(id); if (holder === id) holder = ""; }
 
 // A desktop has drawn a frame.
 function drew(id, now) { last[id] = now; }
@@ -85,6 +85,17 @@ function largest(id) {
         if (other !== id && s.world === mine.world && (s.pixels > mine.pixels || (s.pixels === mine.pixels && other < id))) return false;
     }
     return true;
+}
+// A tier one screen has just managed, another as large manages too: if it seems not to, something was in the way.
+var managed = {};
+function manages(id, world, tier, now) { const s = sizes[id]; if (s) managed[id] = { world: world, tier: tier, pixels: s.pixels, at: now }; }
+function managedBy(id, world, tier, now) {
+    const mine = sizes[id];
+    for (const other in managed) {
+        const m = managed[other];
+        if (mine && other !== id && m.world === world && m.tier >= tier && m.pixels >= mine.pixels && now - m.at < 120000) return true;
+    }
+    return false;
 }
 function pace() { return most; }
 function setPace(fps, now) { most = fps; quiet = now; }

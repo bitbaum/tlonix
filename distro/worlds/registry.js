@@ -60,7 +60,9 @@ export const REGISTRY = {
       ],
       "tier": 1,
       "calmFps": 4,
-      "bake": false,
+      "bake": {
+        "size": "frame"
+      },
       "composition": {
         "landscape": {
           "horizon": 0.32,
@@ -92,7 +94,7 @@ export const REGISTRY = {
         }
       },
       "preview": "preview.jpg",
-      "hash": "6b1ea820228a52730367948e47f22a8a9dfb19473ce9c6eec11d9dfc2c584a03"
+      "hash": "d2cfa82db827ddef0b1b74f2d6d2107d0962b84f4367f2459aa081bccda1ea47"
     },
     {
       "id": "cathedral",
@@ -244,7 +246,9 @@ export const REGISTRY = {
       ],
       "tier": 1,
       "calmFps": 4,
-      "bake": false,
+      "bake": {
+        "size": "frame"
+      },
       "composition": {
         "landscape": {
           "horizon": 0.34,
@@ -276,7 +280,7 @@ export const REGISTRY = {
         }
       },
       "preview": "preview.jpg",
-      "hash": "15fdc7b7d877497130eb6fb581b0064b9cae264bf13dc53d600b509b19334e85"
+      "hash": "3142d8818cc9ed936a1471d0c525176673bd90e50a382253de39055d97ed1814"
     },
     {
       "id": "garden",
@@ -526,7 +530,9 @@ export const REGISTRY = {
       ],
       "tier": 1,
       "calmFps": 4,
-      "bake": false,
+      "bake": {
+        "size": "frame"
+      },
       "composition": {
         "landscape": {
           "horizon": 0.36,
@@ -558,7 +564,7 @@ export const REGISTRY = {
         }
       },
       "preview": "preview.jpg",
-      "hash": "7fad60df3905ce2eebd3dc4f3faf411dba6e979d24eb0b0ab4d58947255da411"
+      "hash": "02a4bdb7532b954614c54f3f7678e33d9d821b598ff099501b577370bed72a03"
     }
   ]
 };

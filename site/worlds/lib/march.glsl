@@ -31,6 +31,16 @@ vec2 wTrace(vec3 ro, vec3 rd, float tmin, float tmax, int hi, float care) {
     float c = 1.0 - smoothstep(0.0, 1.1, best / px);
     return c > 0.01 && at < tmax ? vec2(at, c) : vec2(-1.0, 0.0);
 }
+// For a World that stands still ("bake": "frame" in its manifest): what the search found and how open the place is,
+// kept once for every pixel by its own `vec4 keep(vec2 uv)`, so that afterwards only the light is worked out.
+// The distance in two parts, because the picture holds small numbers only; nothing met is 512.
+vec4 wKeep(vec2 hit, float ao) { return hit.x > 0.0 ? vec4(floor(hit.x) + 1.0, fract(hit.x), hit.y, ao) : vec4(512.0, 0.0, 0.0, ao); }
+// What was kept for this pixel, or false: not there (yet), then search.
+bool wKept(vec2 uv, out vec2 hit, out float ao) {
+    vec2 size = vec2(textureSize(uBake, 0)); vec4 k = wBakeLod((floor(uv * size) + 0.5) / size, 0.0);
+    hit = k.x > 400.0 ? vec2(-1.0, 0.0) : vec2(k.x - 1.0 + k.y, k.z); ao = k.w;
+    return k.x > 0.5;
+}
 vec3 wNormal(vec3 p, float eps) {
     // (in a loop, so that a graphics driver has to make `map` ready once here and not four times)
     vec3 n = vec3(0.0);

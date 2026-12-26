@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
 const source = readFileSync(process.argv[2], "utf8").replace(/^\.pragma library$/m, "");
-const names = ["LEVELS", "calmTier", "setCalmTier", "mayBeFiner", "refused", "learnt", "remember", "size", "largest", "leave"];
+const names = ["LEVELS", "calmTier", "setCalmTier", "mayBeFiner", "refused", "learnt", "remember", "size", "largest", "leave", "manages", "managedBy"];
 const shell = () => new Function(`${source}\nreturn { ${names.join(", ")} };`)();
 const HOUR = 3600000;
 
@@ -41,5 +41,20 @@ const HOUR = 3600000;
   assert.deepEqual(["desk 1", "desk 2", "desk 3"].map(d.largest), [false, true, true]);
   d.leave("desk 2");
   assert.equal(d.largest("desk 1"), true, "a screen that was unplugged asks for nobody");
+}
+{
+  // One bad moment does not outvote a screen that has just managed the same.
+  const d = shell();
+  d.size("desk 1", "lake", 1000);
+  d.size("desk 2", "lake", 2000);
+  assert.equal(d.managedBy("desk 1", "lake", 1, 0), false, "nobody has measured yet");
+  d.manages("desk 2", "lake", 1, 0);
+  assert.equal(d.managedBy("desk 1", "lake", 1, 60000), true);
+  assert.equal(d.managedBy("desk 1", "lake", 2, 60000), false, "a finer tier is another question");
+  assert.equal(d.managedBy("desk 1", "babel", 1, 60000), false, "and so is another World");
+  assert.equal(d.managedBy("desk 2", "lake", 1, 60000), false, "nobody vouches for himself");
+  assert.equal(d.managedBy("desk 1", "lake", 1, 130000), false, "long ago");
+  d.manages("desk 1", "lake", 1, 60000);
+  assert.equal(d.managedBy("desk 2", "lake", 1, 61000), false, "a smaller screen cannot vouch for a larger one");
 }
 console.log("levels: ok");

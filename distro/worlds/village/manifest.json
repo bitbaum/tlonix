@@ -8,6 +8,7 @@
   "licence": "MIT",
   "tier": 1,
   "calmFps": 4,
+  "bake": "frame",
   "composition": {
     "landscape": {
       "horizon": 0.36,

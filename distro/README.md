@@ -1142,10 +1142,12 @@ Measured, not estimated; where a number is missing it says so.
   Since 26 December 2026 the sky is drawn twice a second and not at every
   step of the World, and three Worlds are drawn anew. Counted again that day
   at 1920x1080 and three quarters size, at night, by the time Linux says the
-  graphics worked for it (nothing taken off): the Library 8, Hearth lane 24,
-  the Rain quarter 23, the steam works 23. So the three new ones are the
-  heavy ones: with three screens on this laptop they come out at the half,
-  soft size, where the Library is drawn at every pixel.
+  graphics worked for it (nothing taken off): the Library 8 to 11, Hearth
+  lane 13, the Rain quarter 15 (24 and 23 before the next sentence was
+  true). Those three stand still, so what stands where is worked out once,
+  for each pixel, and kept (`"bake": "frame"` in the manifest, `keep(uv)` in
+  the World); afterwards only the light is worked out. Where that cannot be
+  kept, the World searches every time and looks the same.
 
   With a World drawn 2 to 12 times a
   second in calm weather, that keeps the graphics busy between 1 and 13
@@ -1172,7 +1174,9 @@ Measured, not estimated; where a number is missing it says so.
 - **Three screens, since 26 December 2026**, on the same laptop, its own
   desktop running beside the test: the Library, 1920x1080 on each, is drawn at
   every pixel on all three 50 seconds after the first start (24.8 times a
-  second drawn twice over, 17 wanted). Before that the largest of its real
+  second drawn twice over, 17 wanted); Hearth lane, the heavier one, at three
+  quarters on all three (15 to 21, 14 wanted), while other programs kept the
+  processor more than busy. Before that the largest of its real
   screens stayed at half size.
 - **Without any graphics card** the World is held still from the start,
   and nothing is measured: the processor could often move it, and would do
@@ -1223,7 +1227,9 @@ drawing, how many drawings a second came of how many asked).
   and only empty frames are asked for: when even they do not come, the
   computer is busy with something else, nothing is concluded, and it is
   measured again a little later. Otherwise it is counted once more, and only
-  then does the size step down, on every screen. The half size has nowhere to step to and is
+  then does the size step down, on every screen; but if another screen at
+  least as large managed that size within the last two minutes, it is
+  measured again first. The half size has nowhere to step to and is
   measured as it is. More pixels than the screen has are only for a computer
   that still manages 25.
 - **The pace.** All the time the World is counted against what was asked. If

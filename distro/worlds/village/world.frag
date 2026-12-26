@@ -220,14 +220,25 @@ const float FAR = 135.0, TOP = 36.2, CARE = 0.92, AIR = 0.0016;
 
 // Twice along the ray at most: what is seen, and, where the ground is wet, what stands in it upside down. Each
 // time one search, one shadow and one shade, whatever is met: that is what keeps this cheap.
+// What stands in the frame does not move: this is worked out once (march.glsl, wKeep).
+vec2 seek(vec3 ro, vec3 rd, bool seen) {
+    float reach = (rd.y > 1e-4 ? TOP - ro.y : -ro.y) / (abs(rd.y) < 1e-4 ? 1e-6 * sign(rd.y) - 1e-9 : rd.y);      // nothing stands higher than TOP, or under the ground
+    return wTrace(ro, rd, seen ? 0.4 : 0.05, min(reach < 0.0 ? 1e6 : reach, seen ? FAR : 0.7 * FAR), seen ? 90 : 42, CARE);
+}
+vec4 keep(vec2 uv) {
+    vec3 rd = camRay(uv); vec2 hit = seek(RO, rd, true); float ground = rd.y < -1e-4 ? RO.y / -rd.y : 1e6;
+    bool thing = hit.x > 0.0 && (hit.y > 0.5 || ground > 1e5); float t = thing ? hit.x : ground;
+    vec3 p = RO + rd * t;
+    return wKeep(hit, t > 1e5 ? 1.0 : wAO(p, thing ? wNormal(p, max(0.005, 0.0009 * t)) : vec3(0.0, 1.0, 0.0), 2.2));
+}
 vec4 world(vec2 uv) {
-    vec3 rd0 = camRay(uv), rd = rd0, ro = RO, sum = vec3(0.0);
+    vec3 rd0 = camRay(uv), rd = rd0, ro = RO, sum = vec3(0.0); vec2 hit; float open; bool kept = wKept(uv, hit, open);
     float share = 1.0, alpha = 0.0, first = 0.0; bool night = luma(uKeyColor) < 0.004;
     for (int turn = 0; turn < 2; turn++) {
         bool seen = turn == 0;
         float ground = rd.y < -1e-4 ? ro.y / -rd.y : 1e6;
-        float reach = rd.y > 1e-4 ? (TOP - ro.y) / rd.y : ground;              // nothing stands higher than TOP
-        vec2 hit = wTrace(ro, rd, seen ? 0.4 : 0.05, min(reach, seen ? FAR : 0.7 * FAR), seen ? 90 : 42, CARE);
+        kept = kept && seen;
+        if (!kept) hit = seek(ro, rd, seen);
         bool thing = hit.x > 0.0 && (hit.y > 0.5 || ground > 1e5);
         float t = thing ? hit.x : ground, cov = thing ? hit.y : step(ground, 1e5);
         vec4 back = cov < 1.0 ? behind(rd, ro.y) : vec4(0.0);                  // what is far only where it can be seen
@@ -235,10 +246,10 @@ vec4 world(vec2 uv) {
         vec3 col = vec3(0.0); float wet = 0.0; Surface s;
         if (cov > 0.0) {
             vec3 p = ro + rd * t;
-            s = thing ? thingAt(p, rd, t) : groundAt(p, rd, t);
+            if (thing) s = thingAt(p, rd, t); else s = groundAt(p, rd, t);
             vec3 o = p + s.n * 0.06; float up = smoothstep(0.35, 0.8, s.n.y);
             if (thing) s.alb = mix(s.alb, vec3(0.8, 0.83, 0.88), uSnowCover * up * 0.95);
-            float ao = wAO(p, s.n, 2.2) * (thing ? mix(0.6, 1.0, smoothstep(0.0, 1.8, p.y)) : 1.0);
+            float ao = (kept ? open : wAO(p, s.n, 2.2)) * (thing ? mix(0.6, 1.0, smoothstep(0.0, 1.8, p.y)) : 1.0);
             float face = max(dot(s.n, uKeyDir), 0.0), sh = uTier > 0.5 && face > 0.0 && !night ? wShadowFar(o, uKeyDir, TOP, 90.0, 14.0, seen ? 24 : 9) : 1.0;
             vec3 bounce = BOUNCE * uKeyColor * max(uKeyDir.y, 0.0) * max(0.0, 0.62 - 0.5 * s.n.y) * exp(-p.y * 0.05);
             col = s.alb * (skyLight(s.n) * 1.12 * ao + bounce * ao + uKeyColor * face * sh + lamps(p, s.n) * mix(ao, 1.0, 0.4)) + s.shine;
