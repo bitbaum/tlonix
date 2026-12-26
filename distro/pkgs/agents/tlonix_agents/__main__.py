@@ -88,6 +88,7 @@ def agents(words, as_json, yes):
             for r in rows:
                 place = f"session {r['session']}" if r["session"] else "a terminal"
                 print(virgil.plain(f"  {r['agent']:<10} {helpers._short(r['folder'])}, since {helpers.when(r['since'])}, in {place}"))
+                print(f"             {'in a box: no folder of yours but what you lent it' if r['box'] else 'reaches everything you do (in a box: tlonix code --box)'}")
             if not rows:
                 print("No coding helper is at work.")
         return 0

@@ -95,7 +95,7 @@ const WORLD_MUSIC = {
   <div class="ml-head">
     <div class="ml-row">
       <button type="button" class="ml-play" aria-pressed="false" aria-label="${esc(t("Play (M)"))}"><svg class="ic i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5.8v12.4L18.5 12z"/></svg><svg class="ic i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 6v12M15.5 6v12"/></svg></button>
-      <p class="ml-now"><span class="ml-line"><span class="ml-run"><b class="ml-title"></b><span class="ml-by"></span></span></span></p>
+      <p class="ml-now"><b class="ml-title"></b></p>
       <span class="ml-time" aria-hidden="true">0:00 / 0:00</span>
     </div>
     <div class="ml-bar" role="slider" tabindex="0" aria-label="${esc(t("Position in the piece"))}" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0"><i class="ml-fill"></i><i class="ml-knob"></i></div>
@@ -123,14 +123,6 @@ const WORLD_MUSIC = {
   const licence = (tk) => `<a href="${esc(sk.licenceUrl(tk.licence))}">${esc(rightsLabel(tk))}</a>`;
   const credit = (tk) => `${esc(tk.composer)}${tk.performer && tk.performer !== tk.composer ? `, ${esc(t("played by {name}", { name: tk.performer }))}` : ""} · ${licence(tk)} · <a href="${esc(tk.source)}">${esc(t("source"))}</a>`;
   const by = (tk) => tk.performer || tk.composer || "";
-  // a title too long for its row stays on one line; hovering it lets it run past, once, slowly
-  function fit() {
-    const line = $(".ml-line", lib), run = $(".ml-run", lib);
-    const over = Math.max(0, run.scrollWidth - line.clientWidth);
-    line.classList.toggle("long", over > 2);
-    line.style.setProperty("--over", `${-over}px`);
-    line.style.setProperty("--run", `${Math.max(4, over / 28)}s`);
-  }
   // the listener's narrowing, in words: "Night, East Asia" or "Surprise me"
   function summary(sel) {
     const parts = [...(sel.vibe || []), ...(sel.mood || []), ...(sel.region || []), ...(sel.genre || [])].map(word);
@@ -157,12 +149,10 @@ const WORLD_MUSIC = {
     $(".mp-title", pill).textContent = by(tk) ? `${tk.title} · ${by(tk)}` : tk.title;
     $(".mp-name", pill).setAttribute("aria-label", why && !manual ? t("All the music. Now: {title}, {why}", { title: tk.title, why }) : t("All the music. Now: {title}", tk));
     $(".ml-title", lib).textContent = tk.title;
-    $(".ml-by", lib).textContent = by(tk) ? ` · ${by(tk)}` : "";
     $(".ml-credit", lib).innerHTML = credit(tk) + (manual ? ` · ${esc(t("your choice"))}` : why ? ` · ${esc(why)}` : "") + ` · <button type="button" class="ml-hide">${esc(t("Not for me"))}</button>`;
     $(".ml-play", lib).setAttribute("aria-label", on ? t("Pause (M): {title}", tk) : t("Play (M): {title}", tk));
     $(".ml-play", lib).setAttribute("aria-pressed", String(on));
     $(".ml-gsel", lib).textContent = summary(sel);
-    if (!lib.hidden) fit();
     // each choice says how many pieces it would leave; one that would leave none is shown but cannot be pressed
     const counts = sk.selectionCounts(cat, sel);
     $$("[data-f]", filters).forEach((b) => {
@@ -273,7 +263,8 @@ const WORLD_MUSIC = {
       const items = cat.tracks.filter((tk) => tk.mood === m);
       return `<section><h3 class="label">${esc(word(m))}</h3><ul>${items.map((tk) => `<li><button type="button" data-track="${esc(tk.id)}"><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span><b>${esc(tk.title)}</b><small>${esc(tk.composer)}${tk.performer && tk.performer !== tk.composer ? ` · ${esc(tk.performer)}` : ""}</small></button></li>`).join("")}</ul></section>`;
     }).join("");
-    $(".ml-foot", lib).innerHTML = t("{n} recordings free to share, each with its source: {page} · {credits}. Keys: {m} play or pause, {next} next, {arrows} ten seconds.", { n: cat.tracks.length, page: `<a href="${esc(local("music.html"))}">${esc(t("Klangy"))}</a>`, credits: `<a href="audio/CREDITS.txt">${esc(t("credits"))}</a>`, m: "<kbd>M</kbd>", next: "<kbd>N</kbd>", arrows: "<kbd>←</kbd> <kbd>→</kbd>" });
+    $(".ml-foot", lib).innerHTML = t("{n} recordings free to share, each with its source: {page} · {credits}. Keys: {m} play or pause, {next} next, {arrows} ten seconds.", { n: cat.tracks.length, page: `<a href="${esc(local("music.html"))}">${esc(t("Klangy"))}</a>`, credits: `<a href="audio/CREDITS.txt">${esc(t("credits"))}</a>`, m: "<kbd>M</kbd>", next: "<kbd>N</kbd>", arrows: "<kbd>←</kbd> <kbd>→</kbd>" })
+      .replace(/<\/a>\.\s+(.+)$/s, `</a>. <span class="ml-keys">$1</span>`); // the keys: only where there are some (style.css)
   }
   let resolveReady;
   window.TlonixSound = { ready: new Promise((r) => { resolveReady = r; }) };

@@ -681,7 +681,8 @@ class Helpers(Case):
         try:
             time.sleep(0.5)
             rows = [r for r in json.loads(self.tlonix("agents", "running", "--json").stdout)["running"] if r["folder"] == f"{self.home}/project"]
-            self.assertEqual([(r["agent"], r["session"]) for r in rows], [("codex", "calm-sky")])
+            self.assertEqual([(r["agent"], r["session"], r["box"]) for r in rows], [("codex", "calm-sky", False)])
+            self.assertIn("reaches everything you do", self.tlonix("agents", "running").stdout)
             self.assertLess(abs(rows[0]["since"] - time.time()), 30)
             # Typed again in that folder, it goes there; it does not start a second one.
             self.program("zellij", f'echo "$*" >> {self.home}/went')

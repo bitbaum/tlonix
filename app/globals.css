@@ -258,9 +258,10 @@ body {
 .tx-ask .ck-screen-footnote a {
   color: var(--color-text-muted);
 }
-/* Where the first questions are taller than the room, their beginning stays in reach. */
+/* The first questions stand beside the box they fill, under the thumb; where they are
+   taller than the room, their beginning stays in reach. */
 .tx-ask .ck-screen-body > .ck-starters {
-  justify-content: safe center;
+  justify-content: safe end;
 }
 /* A phone: the starters already say which page is being read. */
 @media (max-width: 26rem) {

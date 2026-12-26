@@ -237,6 +237,14 @@ def _helper_of(argv):
     return runs if runs in HELPERS else None
 
 
+def _boxed(pid, env):
+    """In a box of ours (box.py, loki.nix): it says so, and its users are not counted as ours are."""
+    try:
+        return env.get("TLONIX_BOX") == "1" and os.readlink(f"/proc/{pid}/ns/user") != os.readlink("/proc/self/ns/user")
+    except OSError:
+        return False
+
+
 def running():
     """The helpers at a terminal of this person's: each once, whatever it started itself."""
     boot = next((int(l.split()[1]) for l in open("/proc/stat") if l.startswith("btime")), 0)
@@ -261,7 +269,7 @@ def running():
             where = os.readlink(f"/proc/{pid}/cwd")
         except OSError:
             continue
-        found[int(pid)] = {"agent": helper, "folder": where, "since": int(boot + int(stat[19]) / tick), "session": env.get("ZELLIJ_SESSION_NAME", ""), "pid": int(pid)}
+        found[int(pid)] = {"agent": helper, "folder": where, "since": int(boot + int(stat[19]) / tick), "session": env.get("ZELLIJ_SESSION_NAME", ""), "pid": int(pid), "box": _boxed(pid, env)}
 
     def inside(pid):
         while pid := parents.get(pid):

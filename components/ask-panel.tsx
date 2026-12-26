@@ -540,11 +540,7 @@ export function AskPanel({
         composer={
           <Composer
             onSend={(text, attachments) => ask(text, attachments)}
-            placeholder={
-              pageCtx
-                ? `Ask ${name} about ${pageCtx.label} or attach a screenshot…`
-                : `Ask ${name} about ${SITE.name} or attach a screenshot…`
-            }
+            placeholder={pageCtx ? `Ask about ${pageCtx.label}…` : `Ask about ${SITE.name}…`}
             ariaLabel={`Your question for ${name}`}
             sending={sending}
             onStop={stop}

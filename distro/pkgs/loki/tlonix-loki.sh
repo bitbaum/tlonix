@@ -9,7 +9,7 @@
 # folder that only you can read, where the agent looks for it. It is never
 # shown, and never an argument of a program (others could read it there).
 # `sign-in --key` takes a key you made in Loki instead.
-# LOKI_URL is set by the package (tlonix.loki.url).
+# LOKI_URL and LOKI_FOLDERS are set by the package (tlonix.loki.url, .folders).
 
 service=loki-agent.service
 dir="$HOME/.config/loki"
@@ -120,6 +120,17 @@ SAY
 
   systemctl --user restart "$service" || die "the key is kept, but the agent did not start: journalctl --user -u loki-agent"
   echo "Signed in${name:+ as $name}. This computer appears in about a minute: $LOKI_URL/compute"
+  reach
+  if [ -n "$LOKI_FOLDERS" ]; then echo "In there your AI tools and git ask you to sign in once: open a terminal on this computer from Loki."; fi
+}
+
+# What work from Loki may touch here.
+reach() {
+  if [ -n "$LOKI_FOLDERS" ]; then
+    echo "Work from Loki sees $LOKI_FOLDERS and no other folder of yours. The network stays open."
+  else
+    echo "Work from Loki reaches everything you do. Only some folders: tlonix.loki.folders = [ \"Projects\" ];"
+  fi
 }
 
 status() {
@@ -138,6 +149,7 @@ status() {
       ;;
     *) echo "Signed in, but Loki does not answer now ($LOKI_URL)." ;;
   esac
+  reach
   if [ "$running" = yes ]; then
     echo "The agent is running."
   else

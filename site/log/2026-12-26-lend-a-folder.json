@@ -1,0 +1,79 @@
+{
+  "id": "lend-a-folder",
+  "at": "2026-12-26T12:00:00Z",
+  "works": true,
+  "words": {
+    "en": {
+      "title": "AI helpers: lend them a folder, not your whole computer",
+      "body": [
+        "<p>Work you send to this computer from Loki can now be kept to the folders you name: “tlonix.loki.folders = [ \"Projects\" ];”. The helper then sees those folders and the programs of the system. Your other folders, keys, browser and desktop are not there for it. The network stays open, and it signs in once more in its own space. Without the setting everything stays as it was.</p>",
+        "<p>“tlonix agents running” now says of each AI helper at work whether it is in such a box or reaches everything you do.</p>",
+        "<p>On this site: the clock and place of the sky fit in one small panel, the music list shows whole titles and names, the menu is easier to read, and each entry has its own sign.</p>"
+      ]
+    },
+    "de": {
+      "title": "KI-Helfer: Leih ihnen einen Ordner, nicht den ganzen Computer",
+      "body": [
+        "<p>Arbeit, die du von Loki an diesen Computer schickst, bleibt jetzt auf Wunsch in den Ordnern, die du nennst: „tlonix.loki.folders = [ \"Projects\" ];“. Der Helfer sieht dann diese Ordner und die Programme des Systems. Deine anderen Ordner, Schlüssel, dein Browser und dein Desktop sind für ihn nicht da. Das Netz bleibt offen, und er meldet sich in seinem eigenen Bereich einmal neu an. Ohne die Einstellung bleibt alles, wie es war.</p>",
+        "<p>„tlonix agents running“ sagt jetzt bei jedem KI-Helfer, der gerade arbeitet, ob er in so einer Box ist oder alles erreicht, was du erreichst.</p>",
+        "<p>Auf dieser Website: Uhrzeit und Ort des Himmels passen in ein kleines Feld, die Musikliste zeigt ganze Titel und Namen, das Menü ist leichter zu lesen, und jeder Eintrag hat sein eigenes Zeichen.</p>"
+      ]
+    },
+    "fr": {
+      "title": "Assistants IA : prêtez-leur un dossier, pas tout l’ordinateur",
+      "body": [
+        "<p>Le travail que vous envoyez à cet ordinateur depuis Loki peut maintenant rester dans les dossiers que vous nommez : « tlonix.loki.folders = [ \"Projects\" ]; ». L’assistant voit alors ces dossiers et les programmes du système. Vos autres dossiers, vos clés, votre navigateur et votre bureau n’existent pas pour lui. Le réseau reste ouvert, et il se connecte une fois de plus dans son propre espace. Sans ce réglage, rien ne change.</p>",
+        "<p>« tlonix agents running » dit maintenant, pour chaque assistant IA au travail, s’il est dans une telle boîte ou s’il atteint tout ce que vous atteignez.</p>",
+        "<p>Sur ce site : l’heure et le lieu du ciel tiennent dans un petit panneau, la liste de musique montre les titres et les noms en entier, le menu se lit mieux, et chaque entrée a son propre signe.</p>"
+      ]
+    },
+    "es": {
+      "title": "Ayudantes de IA: préstales una carpeta, no todo el ordenador",
+      "body": [
+        "<p>El trabajo que envías a este ordenador desde Loki ahora puede quedarse en las carpetas que nombres: «tlonix.loki.folders = [ \"Projects\" ];». El ayudante ve entonces esas carpetas y los programas del sistema. Tus otras carpetas, tus claves, tu navegador y tu escritorio no existen para él. La red sigue abierta, y él inicia sesión una vez más en su propio espacio. Sin ese ajuste, todo sigue como estaba.</p>",
+        "<p>«tlonix agents running» dice ahora, de cada ayudante de IA que trabaja, si está en una caja así o si llega a todo lo que tú llegas.</p>",
+        "<p>En este sitio: la hora y el lugar del cielo caben en un panel pequeño, la lista de música muestra títulos y nombres completos, el menú se lee mejor y cada entrada tiene su propio signo.</p>"
+      ]
+    },
+    "pt-BR": {
+      "title": "Ajudantes de IA: empreste uma pasta, não o computador inteiro",
+      "body": [
+        "<p>O trabalho que você envia a este computador pelo Loki agora pode ficar só nas pastas que você indicar: “tlonix.loki.folders = [ \"Projects\" ];”. O ajudante vê então essas pastas e os programas do sistema. Suas outras pastas, suas chaves, seu navegador e sua área de trabalho não existem para ele. A rede continua aberta, e ele entra na conta mais uma vez no espaço dele. Sem esse ajuste, tudo fica como estava.</p>",
+        "<p>“tlonix agents running” agora diz, de cada ajudante de IA em atividade, se ele está em uma caixa assim ou se alcança tudo o que você alcança.</p>",
+        "<p>Neste site: a hora e o lugar do céu cabem em um painel pequeno, a lista de músicas mostra títulos e nomes inteiros, o menu ficou mais fácil de ler e cada item tem seu próprio sinal.</p>"
+      ]
+    },
+    "ru": {
+      "title": "ИИ-помощники: дайте им папку, а не весь компьютер",
+      "body": [
+        "<p>Работу, которую вы отправляете на этот компьютер из Loki, теперь можно ограничить папками, которые вы назовёте: «tlonix.loki.folders = [ \"Projects\" ];». Тогда помощник видит эти папки и программы системы. Других ваших папок, ключей, браузера и рабочего стола для него нет. Сеть остаётся открытой, а в своём пространстве он входит в аккаунт ещё раз. Без этой настройки всё остаётся как было.</p>",
+        "<p>«tlonix agents running» теперь говорит о каждом работающем ИИ-помощнике, находится ли он в такой коробке или ему доступно всё, что доступно вам.</p>",
+        "<p>На этом сайте: время и место неба помещаются в одну небольшую панель, список музыки показывает названия и имена целиком, меню легче читать, и у каждого пункта свой знак.</p>"
+      ]
+    },
+    "ja": {
+      "title": "AIヘルパーに貸すのはフォルダーだけ。パソコン全体ではなく",
+      "body": [
+        "<p>Lokiからこのパソコンに送った作業を、指定したフォルダーの中だけに留められるようになりました：「tlonix.loki.folders = [ \"Projects\" ];」。ヘルパーに見えるのは、そのフォルダーとシステムのプログラムだけです。ほかのフォルダー、鍵、ブラウザー、デスクトップは見えません。ネットワークは開いたままで、ヘルパーは専用の場所でもう一度サインインします。設定しなければ、これまでどおりです。</p>",
+        "<p>「tlonix agents running」は、動いている各AIヘルパーについて、そうした箱の中にいるのか、あなたと同じものすべてに届くのかを示すようになりました。</p>",
+        "<p>このサイトでは、空の時刻と場所が小さなパネルに収まり、音楽リストには曲名と名前が最後まで表示され、メニューは読みやすくなり、各項目に固有の印が付きました。</p>"
+      ]
+    },
+    "zh": {
+      "title": "AI 助手：借给它一个文件夹，而不是整台电脑",
+      "body": [
+        "<p>你从 Loki 发送到这台电脑的工作，现在可以限定在你指定的文件夹内：“tlonix.loki.folders = [ \"Projects\" ];”。这样助手只能看到这些文件夹和系统的程序。你的其他文件夹、密钥、浏览器和桌面对它来说都不存在。网络保持开放，它需要在自己的空间里再登录一次。不设置的话，一切照旧。</p>",
+        "<p>“tlonix agents running” 现在会说明每个正在工作的 AI 助手是在这样的盒子里，还是能访问你能访问的一切。</p>",
+        "<p>在本网站上：天空的时间和地点放进了一个小面板，音乐列表显示完整的曲名和姓名，菜单更易读，每一项都有自己的图标。</p>"
+      ]
+    },
+    "ko": {
+      "title": "AI 도우미: 컴퓨터 전체가 아니라 폴더 하나만 빌려주세요",
+      "body": [
+        "<p>Loki에서 이 컴퓨터로 보낸 작업을 이제 지정한 폴더 안으로 제한할 수 있습니다: “tlonix.loki.folders = [ \"Projects\" ];”. 그러면 도우미는 그 폴더와 시스템 프로그램만 봅니다. 다른 폴더, 키, 브라우저, 데스크톱은 도우미에게 보이지 않습니다. 네트워크는 열려 있고, 도우미는 자기 공간에서 한 번 더 로그인합니다. 설정하지 않으면 모든 것이 그대로입니다.</p>",
+        "<p>이제 “tlonix agents running”은 일하고 있는 AI 도우미마다 그런 상자 안에 있는지, 아니면 당신이 접근하는 모든 것에 접근하는지 알려 줍니다.</p>",
+        "<p>이 사이트에서는 하늘의 시간과 장소가 작은 패널 하나에 들어가고, 음악 목록은 제목과 이름을 끝까지 보여 주며, 메뉴는 읽기 쉬워졌고, 항목마다 고유한 표시가 있습니다.</p>"
+      ]
+    }
+  }
+}
