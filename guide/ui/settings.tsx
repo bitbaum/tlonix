@@ -277,7 +277,7 @@ export function LokiHere({ loki, onTrouble, onAsk }: { loki: LokiView | null; on
       <header>
         <h2>This computer on Loki</h2>
       </header>
-      <p className="g-quiet">On your Loki account, this computer can do work you send it from anywhere. It works as you, with your files and your tools, while you are logged in here.</p>
+      <p className="g-quiet">On your Loki account, this computer can do work you send it from anywhere. It works as you while you are logged in here, and reaches what you let coding helpers reach (Privacy).</p>
       <div className="g-fact">
         <span className="g-name">{!loki ? "Looking…" : loki.code ? "Waiting for your yes" : on ? "Connected" : "Not connected"}</span>
         <span>{sure ? "Work that Loki is doing here now stops." : loki?.said}</span>

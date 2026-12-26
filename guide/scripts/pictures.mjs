@@ -12,6 +12,7 @@
 // state is taller than the screen allows. No dependencies: Chrome is spoken
 // to over its DevTools socket.
 import { inWords as lokiInWords } from "../server/lokihere.mjs";
+import { inWords as helpersInWords } from "../server/helpers.mjs";
 import { OurApps } from "../server/ourapps.mjs";
 import { spawn } from "node:child_process";
 import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
@@ -321,6 +322,24 @@ routes["GET /api/loki"] = () => {
   const v = { ...LOKI, ...scenario.loki };
   return { ...v, said: lokiInWords(v) };
 };
+// As `tlonix safety --json` says it.
+const LEVELS = [
+  { id: "open", name: "Open", means: ["They reach everything you do."], stillPossible: ["A mistake, or a text that tricks them, can touch anything of yours: files, passwords, accounts."] },
+  { id: "protected", name: "Protected", means: ["They see your files and work as before, signed in as before.", "They do not see where browsers, KDE's wallet, SSH and other known programs keep passwords and keys."], stillPossible: ["They can read, change and delete your other files, and see passwords you wrote into them.", "They can send out what they see: the network stays open."] },
+  { id: "locked", name: "Locked", means: ["They see only the folder they work in; work from Loki, only the folders you name.", "They sign in once more, in a space of their own."], stillPossible: ["They can change and delete what is in those folders, and leave something there that runs when you use it later."] },
+];
+const helpersNow = (more = {}) => {
+  const v = scenario.helpers ? { level: "open", folders: [], levels: LEVELS, weak: [], notes: [], ...scenario.helpers, ...more } : { missing: true };
+  return { ...v, said: helpersInWords(v) };
+};
+routes["GET /api/helpers"] = () => helpersNow();
+routes["POST /api/helpers"] = async (req) => {
+  const q = await readJson(req);
+  previews.push({ name: "helpers", args: q });
+  const v = helpersNow({ ...q, running: 1 });
+  for (const l of listeners) l("helpers", v);
+  return v;
+};
 routes["GET /api/keys"] = async () => ({ groups: await keysNow({ file: "/nonexistent" }) });
 const letGo = async () => {
   for (const l of listeners) l("released", {});
@@ -525,6 +544,9 @@ const STATES = [
   { name: "36b-app-settings-look", app: true, do: [page("Settings"), door("Look")], wait: 900, has: "Night light" },
   { name: "36c-app-settings-ask", app: true, do: [page("Settings"), door("Screens and sound"), type("why is it slow?"), enter], wait: 1500, has: "Memory is nearly full", sees: ".g-aside" },
   { name: "36d-app-settings-computer", app: true, do: [page("Settings"), door("This computer")], wait: 900, has: "Stopped without shutting down" },
+  { name: "36u-coding-helpers", app: true, set: { helpers: { notes: ["You may use Docker, and through Docker any program of yours can take over the computer. Protected and Locked close that way."] } }, do: [page("Settings"), door("Privacy"), pause(500), clickStart("Protected")], wait: 500, has: "Use Protected" },
+  { name: "36v-coding-helpers-locked", app: true, set: { helpers: { level: "protected" } }, do: [page("Settings"), door("Privacy"), pause(500), clickStart("Locked"), pause(200), clickNamed("Use Locked")], wait: 700, has: "until you name the folders", yes: () => previews.some((p) => p.name === "helpers" && p.args.level === "locked") },
+  { name: "36w-coding-helpers-lower", app: true, set: { helpers: { level: "locked", folders: ["Projects"] } }, do: [page("Settings"), door("Privacy"), pause(500), clickStart("Open")], wait: 500, has: "Yes, let them reach more: Open" },
   { name: "36e-app-settings-privacy", app: true, do: [page("Settings"), door("Privacy")], wait: 700, has: "To Anthropic" },
   { name: "36f-app-settings-and-back", app: true, do: [page("Settings"), door("Look"), door("Worlds"), clickNamed("Look"), clickNamed("Settings")], wait: 700, has: "This computer" },
   { name: "36g-app-settings-narrow", app: { width: 480, height: 740 }, do: [type("settings"), enter], wait: 900, has: "Connections" },

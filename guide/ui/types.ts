@@ -40,6 +40,7 @@ export type Draft = { id: string; name: string; png: string } | null;
 export type DeskView = { on: boolean; png?: string; at?: number };
 /** This computer on the person's Loki account. `said` is the state in words, the same as in the chat. */
 export type LokiView = { agent: boolean; key: boolean; running: boolean; known: boolean | null; name: string; said: string; code?: string; page?: string; trouble?: string };
+export type HelpersView = { said: string; missing?: boolean; error?: string; level?: string; folders?: string[]; levels?: { id: string; name: string; means: string[]; stillPossible: string[] }[]; weak?: string[]; notes?: string[]; running?: number };
 export type AccountView = { signedIn: boolean; name: string; asking: boolean; shut?: boolean };
 export type Proposal = {
   id: string;
