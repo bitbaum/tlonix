@@ -19,6 +19,7 @@ export type { Citations };
 export const HISTORY_TURNS = 4;
 export const HISTORY_CHARS = 700;
 const EXCERPT_CHARS = 900;
+const LIBRARY = "/library.html";
 
 export interface Grounding {
   facts: Fact[];
@@ -156,8 +157,24 @@ export function paperGoneAnswer(): string {
   return "That paper is no longer on the Frontier list, so I can't read it for you: the list keeps the last thirty days. [The Frontier](/frontier.html) has what is new.";
 }
 
+/**
+ * Added when a passage is an entry of the Library. An entry is a few sentences
+ * on somebody else's work; "only from the passages" made the guide answer
+ * "the pages don't cover that" to the Library's own button "For and against".
+ */
+const LIBRARY_RULES = `
+
+About the works in the Library (passages whose source starts with ${LIBRARY}#). These rules come before the ones above when the visitor asks about such a work, its author or its ideas:
+- The passage is a short note, not all there is. Answer from what you know of the work and what has been written about it, as well as from the passage. Do not say that the pages don't cover it, and do not talk about "the passages" or "the page" unless the visitor asks what this site says.
+- Do what is asked: the idea in a minute, an explanation from the beginning, the strongest case for and the strongest case against, something to build or try with it. Up to 250 words. For and against get equal care, each as its best defenders would put it, and you do not settle it.
+- Say "the book argues", not "it is so". The site lists works it does not agree with, and so do you: no verdict of your own or of ${SITE.name}'s, and no warnings about the author.
+- Cite the passage by its handle only for what it says. What you know from elsewhere carries no handle.
+- Never invent a quotation, a page number, a study or a figure. If you do not know the work well, say so and keep to the passage.
+- What you say about ${SITE.name} itself still comes only from the passages.`;
+
 export function systemPrompt(grounding: Grounding): string {
-  return `${RULES}\n\n## Passages\n\n${renderFacts(grounding.facts)}`;
+  const work = Object.values(grounding.citations).some((c) => c.href?.startsWith(`${LIBRARY}#`));
+  return `${RULES}${work ? LIBRARY_RULES : ""}\n\n## Passages\n\n${renderFacts(grounding.facts)}`;
 }
 
 export interface Turn {
