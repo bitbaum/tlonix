@@ -35,6 +35,29 @@ describe("the site says what the list of facts says", () => {
     expect(checkOwn(real())).toEqual([]);
   });
 
+  // ROADMAP.md is the same roadmap once more, in the form Loki reads for its
+  // public map of projects (bitbaum/loki, building-in-public-records.md). A
+  // second copy drifts unless something holds it to the list: its items are
+  // the list's, in the list's order, ticked when they work today and carrying
+  // their state when they do not; its chapters are the mission page's.
+  it("ROADMAP.md has the list's items, each with its state, under the page's chapters", () => {
+    const file = read("ROADMAP.md");
+    const written = [...file.matchAll(/^- \[([ x])\] (.+)$/gm)].map((m) =>
+      m[1] === "x" ? `${m[2] ?? ""} (today)` : (m[2] ?? ""),
+    );
+    const listed = Object.values(
+      claims.roadmap as Record<string, { state: string; text: string }>,
+    ).map(({ state, text }) => `${text} (${state})`);
+    expect(written).toEqual(listed);
+
+    const chapters = [...file.matchAll(/^### (.+)$/gm)].map((m) => m[1] ?? "");
+    const onThePage = [...(pages["mission.html"] ?? "").matchAll(/<h3>(.*?)<\/h3>/g)].map((m) =>
+      plain(m[1]),
+    );
+    expect(chapters.length).toBeGreaterThan(0);
+    for (const chapter of chapters) expect(onThePage).toContain(chapter);
+  });
+
   it("is run by verify", () => {
     const scripts = JSON.parse(read("package.json")).scripts as Record<string, string>;
     expect(scripts["check:claims"]).toContain("bip-claims check --claims site/data/claims.json");
