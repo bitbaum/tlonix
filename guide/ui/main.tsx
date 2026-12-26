@@ -20,6 +20,7 @@ import { Desks } from "./desks";
 import { AppRow, Apps } from "./apps";
 import { CodingHelpers } from "./helpers";
 import { Keys } from "./keys";
+import { DraftPicture, SketchCards, used as spentWords, WhatItTakes } from "./making";
 import { modelName, Models as ModelsPage } from "./models";
 import { Setup } from "./setup";
 import { Speech } from "./speech";
@@ -29,7 +30,7 @@ import { PlaceView } from "./place";
 import { MemoryPage } from "./memory";
 import { Account, LokiHere, BEHIND, findPages, Privacy, SettingsArea, SettingsHome, SystemPages, ThisComputer, type Asked } from "./settings";
 import { Pages, Rail, RailButton, type Page } from "./rail";
-import type { AccountView, HelpersView, LokiView, MemoryView, Area, AreaPage, Ask, DeskView, Draft, SystemPage, Models, Playing, Place, App, Card, CardItem, Mood, Offer, Option, Proposal, Trial, Recent, Setting, SpeechView, ThinkView, Value } from "./types";
+import type { AccountView, HelpersView, LokiView, MemoryView, Area, AreaPage, Ask, DeskView, Draft, SystemPage, Models, Playing, Place, App, Card, CardItem, Mood, Offer, Option, Proposal, Trial, Recent, Setting, Sketches, SpeechView, ThinkView, Use, Value } from "./types";
 
 type Said = { text: string; attachments: Attachment[] };
 /** An attachment as the file the paperclip would have read. */
@@ -104,6 +105,8 @@ function stepFor(name: string, input: any): ThinkingStep {
       return { label: "Looking at what is installed" };
     case "search_web":
       return { label: "Searching the web", detail: short(input?.query) };
+    case "sketch_worlds":
+      return { label: "Sketching three ideas" };
     case "world_guide":
     case "make_world":
       return { label: "Making a World", detail: short(String(input?.name || "")) };
@@ -210,6 +213,7 @@ function App() {
   const [trials, setTrials] = useState<Record<string, Trial>>({}); // programs used without installing them
   const [asks, setAsks] = useState<Record<string, Ask>>({}); // in the person's name, waiting for their yes
   const [draft, setDraft] = useState<Draft>(null);
+  const [sketches, setSketches] = useState<Sketches>(null);
   const [desk, setDesk] = useState<DeskView>({ on: false });
   const [memory, setMemory] = useState<MemoryView | null>(null);
   const [account, setAccount] = useState<AccountView | null>(null);
@@ -514,8 +518,10 @@ function App() {
             else if (ev === "draft") {
               const d = data as Draft;
               setDraft(d);
+              if (d) setSketches(null);
               if (d) setSettings((all) => all.map((s) => (s.id === "world" && !s.options?.some((o) => o.value === d.id) ? { ...s, options: [...(s.options ?? []), { value: d.id, label: d.name }] } : s)));
             }
+            else if (ev === "sketches") setSketches(data);
             else if (ev === "trying") setTrials(({ [data.id]: _, ...t }) => (data.gone ? t : { ...t, [data.id]: data }));
             else if (ev === "ask") setAsks(({ [data.id]: _, ...a }) => (data.over ? a : { ...a, [data.id]: data }));
             else if (ev === "playing") setPlaying(data);
@@ -587,6 +593,7 @@ function App() {
         if (hiddenAt.current && Date.now() - hiddenAt.current > FORGET_AFTER) {
           leave();
           setMessages([]);
+          setSketches(null);
           chatId.current = newId("c");
           setAppChoices([]);
           setNote(null);
@@ -707,6 +714,7 @@ function App() {
     setLive({ chat: mine, asked: text, text: "", steps: [] });
     let acc = "";
     let by = ""; // the model that answered
+    let took: { used?: Use; drew?: boolean } = {}; // and what it used
     const steps: ThinkingStep[] = [];
     const ctl = new AbortController();
     abort.current = ctl;
@@ -717,6 +725,7 @@ function App() {
         { text, attachments, chat: chatId.current, id, ...where, ...(on ? { on } : {}) },
         (ev, data) => {
           if (ev === "done" && data.model) by = data.model;
+          if (ev === "done" && data.used) took = { used: data.used, drew: data.drew };
           if (ev === "done" && data.model && !where.other) setModels((m) => (m ? { ...m, served: data.model } : m));
           if (ev === "text") {
             acc += data.text;
@@ -750,7 +759,7 @@ function App() {
     setSending(false);
     if (chatId.current !== mine) return; // another conversation is open by now
     const did = steps.length ? { thinking: { steps, durationMs: Date.now() - t0 } } : {};
-    const answer: ChatMessageData & { model?: string } = failed ? { id: `a${id}`, role: "assistant", content: acc, failed: true, failure: { message: failed }, ...did } : { id: `a${id}`, role: "assistant", content: acc || (ctl.signal.aborted ? "Stopped." : "I have no answer to that."), ...(by ? { model: by } : {}), ...did };
+    const answer: ChatMessageData & { model?: string } = failed ? { id: `a${id}`, role: "assistant", content: acc, failed: true, failure: { message: failed }, ...did } : { id: `a${id}`, role: "assistant", content: acc || (ctl.signal.aborted ? "Stopped." : "I have no answer to that."), ...(by ? { model: by } : {}), ...took, ...did };
     setMessages((m) => [...m, answer]);
     // Beside an earlier one: how many there are now, as it was kept.
     if (where.again || where.after !== undefined) {
@@ -817,6 +826,7 @@ function App() {
     leave();
     chatId.current = newId("c");
     setMessages([]);
+    setSketches(null);
     setAppChoices([]);
     toChat();
     setNote(null);
@@ -1030,7 +1040,7 @@ function App() {
   const skyLook = byId.get("wallpaperLook");
   const deskStyle = byId.get("deskStyle");
   const open = Object.values(proposals);
-  const standing = open.length + Object.keys(trials).length + Object.keys(asks).length + (loki?.code ? 1 : 0) + (desk.on && desk.png ? 1 : 0) + (draft ? 1 : 0); // cards that wait for a yes, of both kinds
+  const standing = open.length + Object.keys(trials).length + Object.keys(asks).length + (loki?.code ? 1 : 0) + (desk.on && desk.png ? 1 : 0) + (draft || sketches ? 1 : 0); // cards that wait for a yes, of both kinds
   const getApp = (attr: string) => {
     setQuery("");
     setPanel(null);
@@ -1254,7 +1264,8 @@ function App() {
               <ProposalCard key={p.id} p={p} onAsk={onSend} />
             ))}
             {desk.on && desk.png ? <DeskPicture d={desk} onTrouble={setNote} /> : null}
-            {draft ? <DraftPicture d={draft} onShow={() => change("world", draft.id)} /> : null}
+            {sketches ? <SketchCards s={sketches} busy={sending} onChoose={(words) => (setPanel(null), ask(words))} /> : null}
+            {draft ? <DraftPicture d={draft} busy={sending} onShow={() => change("world", draft.id)} onCard={setCard} onTrouble={setNote} /> : null}
     </>
   );
   const choices = (
@@ -1599,7 +1610,8 @@ function App() {
                     >
                       Make your own
                     </button>
-                    <span className="g-quiet">From a few words, or from pictures you add.</span>
+                    <span className="g-quiet">From a few words, or from pictures you add. You choose from three sketches first.</span>
+                    <WhatItTakes models={models} onModels={openModels} />
                   </div>
                 ) : null}
                 <div className="g-world-more">
@@ -1878,22 +1890,6 @@ const STANDS: Record<Proposal["status"], string> = {
 
 const ASKS: Record<Ask["status"], string> = { waits: "Nothing is sent before your yes.", doing: "On its way…", done: "Done.", failed: "That did not work.", no: "Not sent." };
 
-/** The World he is writing, each time he has drawn it. */
-function DraftPicture({ d, onShow }: { d: NonNullable<Draft>; onShow: () => void }) {
-  const seen = d.day ? "its hour, at four moments" : "dusk, noon, night, snow";
-  return (
-    <figure className="g-desk">
-      <img src={`data:image/png;base64,${d.png}`} width={960} height={600} alt={`${d.name}: ${seen}`} />
-      <figcaption>
-        <span>{`${d.name}${d.version ? `, draft ${d.version}` : ""}: ${seen}.`}</span>
-        <button type="button" className="g-ghost small" onClick={onShow}>
-          Show it on the desktop
-        </button>
-      </figcaption>
-    </figure>
-  );
-}
-
 /** What he does on his own desktop, as it happens, and a way to end it. */
 function DeskPicture({ d, onTrouble }: { d: DeskView; onTrouble: (m: string) => void }) {
   return (
@@ -1911,7 +1907,7 @@ function DeskPicture({ d, onTrouble }: { d: DeskView; onTrouble: (m: string) => 
 
 /** "Ask another AI" under an answer: who else there is, for this one answer. The pick stays. */
 function anotherAi(models: Models, thinking: ThinkView | null, ask: (answer: ChatMessageData, id: string) => void): AnotherAnswer {
-  type Kept = ChatMessageData & { model?: string };
+  type Kept = ChatMessageData & { model?: string; used?: Use; drew?: boolean };
   const by = (m: Kept) => (m.model ? modelName(m.model, thinking) : "");
   const now = models.own ? "own" : models.pick;
   // "claude:haiku" is what answered as "claude-haiku-4-5".
@@ -1920,7 +1916,9 @@ function anotherAi(models: Models, thinking: ThinkView | null, ask: (answer: Cha
     ...models.choices.map((id) => ({ id, label: modelName(id, thinking) + (id.startsWith("local:") ? ", on this computer" : ""), name: modelName(id, thinking) })),
     ...(models.kept ? [{ id: "own", label: modelName(models.kept.model), name: modelName(models.kept.model) }] : []),
   ];
-  return { by, onAsk: ask, choices: (m) => all.filter((o) => o.id !== now && o.name !== by(m) && !wrote(m, o.id)) };
+  // On a plan only what is much is said: a World.
+  const said = (m: Kept) => [by(m), m.used && (m.drew || (!m.used.plan && (m.used.usd ?? 0) >= 0.01)) ? spentWords(m.used) : ""].filter(Boolean).join(" · ");
+  return { by: said, onAsk: ask, choices: (m) => all.filter((o) => o.id !== now && o.name !== by(m) && !wrote(m, o.id)) };
 }
 
 /** Something that would reach others: every word of it, and a yes. */

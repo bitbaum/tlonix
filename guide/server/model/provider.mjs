@@ -106,6 +106,10 @@ class Auto {
     }
     return { ...first, provider: firstName };
   }
+  /** Fresh eyes (maker.mjs): null when the model that answers has none. */
+  async look(q) {
+    return (await this.chosen?.[1].look?.(q)) ?? null;
+  }
   stop() {
     this.chosen?.[1].stop();
   }
@@ -124,6 +128,9 @@ export class Fixed {
   }
   async ask(...wish) {
     return { ...(await this.p.ask(...wish)), provider: this.name };
+  }
+  async look(q) {
+    return (await this.p.look?.(q)) ?? null;
   }
   stop() {
     this.p.stop();
@@ -151,7 +158,7 @@ export function makeProvider(kind, opts) {
       if (ollama) order.push(["ollama", ollama]);
       if (openai) order.push(["openai-compat", openai]);
       if (api) order.push(["api-key", api]);
-      if (cli) order.push(["claude-cli", { available: async () => true, warm: () => cli.warm(), ask: (...wish) => cli.ask(...wish), stop: () => cli.stop() }]);
+      if (cli) order.push(["claude-cli", { available: async () => true, warm: () => cli.warm(), ask: (...wish) => cli.ask(...wish), look: (q) => cli.look(q), stop: () => cli.stop() }]);
       return new Auto(order, none, log);
     }
     case "ollama":

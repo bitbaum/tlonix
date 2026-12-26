@@ -1,0 +1,88 @@
+{
+  "id": "three-sketches-first",
+  "at": "2026-12-26T20:30:00Z",
+  "works": true,
+  "words": {
+    "en": {
+      "title": "Three sketches first, and what a World costs",
+      "body": [
+        "<p>Ask Virgil for a World and he now shows you three sketches: one close to your words or pictures, one abstract, one that surprises. Take one, or mix them: “the first, with the light of the third”. In a hurry, say “just make it”.</p>",
+        "<p>He then works on the one you chose. A second session of the same model, which has not drawn it, looks at every draft: large, on a tall screen and at night. If an earlier draft was better, that one counts. All of them stay in a row, and one press brings any back.</p>",
+        "<p>Under a World you now see which model made it and what it used, in money where the price is known. Models shows the same by month. On a Claude plan nothing extra is billed; it counts towards the plan.</p>",
+        "<p>Also repaired: models from other companies than Anthropic could not see what they had drawn. Now they can, if they can see pictures at all.</p>"
+      ]
+    },
+    "de": {
+      "title": "Zuerst drei Skizzen, und was eine Welt kostet",
+      "body": [
+        "<p>Bitten Sie Virgil um eine Welt, zeigt er jetzt zuerst drei Skizzen: eine nah an Ihren Worten oder Bildern, eine abstrakte und eine, die überrascht. Nehmen Sie eine, oder mischen Sie: «die erste, mit dem Licht der dritten». Wenn es schnell gehen soll, sagen Sie «mach einfach».</p>",
+        "<p>Dann arbeitet er an der gewählten weiter. Eine zweite Sitzung desselben Modells, die sie nicht gezeichnet hat, sieht sich jeden Entwurf an: gross, auf einem hohen Bildschirm und bei Nacht. War ein früherer Entwurf besser, zählt dieser. Alle bleiben in einer Reihe, und ein Druck holt jeden zurück.</p>",
+        "<p>Unter einer Welt steht jetzt, welches Modell sie gemacht hat und was es verbraucht hat, in Geld, wo der Preis bekannt ist. Models zeigt dasselbe nach Monaten. Mit einem Claude-Abo wird nichts zusätzlich berechnet; es zählt zum Abo.</p>",
+        "<p>Ausserdem repariert: Modelle anderer Firmen als Anthropic konnten nicht sehen, was sie gezeichnet hatten. Jetzt können sie es, sofern sie überhaupt Bilder sehen.</p>"
+      ]
+    },
+    "es": {
+      "title": "Primero tres bocetos, y lo que cuesta un mundo",
+      "body": [
+        "<p>Pídele a Virgil un mundo y ahora te enseña tres bocetos: uno cercano a tus palabras o imágenes, uno abstracto y uno que sorprende. Elige uno o mézclalos: «el primero, con la luz del tercero». Si tienes prisa, di «hazlo sin más».</p>",
+        "<p>Después trabaja en el que elegiste. Una segunda sesión del mismo modelo, que no lo ha dibujado, mira cada borrador: en grande, en una pantalla alta y de noche. Si un borrador anterior era mejor, cuenta ese. Todos quedan en una fila, y con una pulsación vuelve cualquiera.</p>",
+        "<p>Bajo un mundo ves ahora qué modelo lo hizo y cuánto usó, en dinero cuando se conoce el precio. Models lo muestra por meses. Con un plan de Claude no se cobra nada aparte; cuenta para el plan.</p>",
+        "<p>También arreglado: los modelos de otras empresas que no son Anthropic no podían ver lo que habían dibujado. Ahora pueden, si es que ven imágenes.</p>"
+      ]
+    },
+    "fr": {
+      "title": "D'abord trois esquisses, et ce que coûte un monde",
+      "body": [
+        "<p>Demandez un monde à Virgil : il vous montre maintenant trois esquisses, une proche de vos mots ou de vos images, une abstraite, une qui surprend. Prenez-en une, ou mélangez-les : « la première, avec la lumière de la troisième ». Si vous êtes pressé, dites « fais-le simplement ».</p>",
+        "<p>Il travaille ensuite sur celle que vous avez choisie. Une seconde session du même modèle, qui ne l'a pas dessinée, regarde chaque ébauche : en grand, sur un écran en hauteur et la nuit. Si une ébauche antérieure était meilleure, c'est elle qui compte. Toutes restent alignées, et une pression en ramène n'importe laquelle.</p>",
+        "<p>Sous un monde, vous voyez maintenant quel modèle l'a fait et ce qu'il a consommé, en argent quand le prix est connu. Models montre la même chose par mois. Avec un abonnement Claude, rien n'est facturé en plus ; cela compte dans l'abonnement.</p>",
+        "<p>Réparé aussi : les modèles d'autres entreprises qu'Anthropic ne voyaient pas ce qu'ils avaient dessiné. Ils le voient maintenant, s'ils savent voir des images.</p>"
+      ]
+    },
+    "pt-BR": {
+      "title": "Primeiro três esboços, e quanto custa um mundo",
+      "body": [
+        "<p>Peça um mundo ao Virgil e agora ele mostra três esboços: um próximo das suas palavras ou imagens, um abstrato e um que surpreende. Escolha um ou misture-os: “o primeiro, com a luz do terceiro”. Com pressa, diga “só faça”.</p>",
+        "<p>Depois ele trabalha no que você escolheu. Uma segunda sessão do mesmo modelo, que não o desenhou, olha cada rascunho: grande, em uma tela alta e à noite. Se um rascunho anterior era melhor, é ele que conta. Todos ficam em uma fileira, e um toque traz qualquer um de volta.</p>",
+        "<p>Abaixo de um mundo você vê agora qual modelo o fez e quanto usou, em dinheiro quando o preço é conhecido. Models mostra o mesmo por mês. Em um plano do Claude nada é cobrado à parte; conta para o plano.</p>",
+        "<p>Também corrigido: modelos de outras empresas além da Anthropic não conseguiam ver o que tinham desenhado. Agora conseguem, se enxergarem imagens.</p>"
+      ]
+    },
+    "ru": {
+      "title": "Сначала три наброска, и сколько стоит Мир",
+      "body": [
+        "<p>Попросите у Virgil Мир, и теперь он сначала покажет три наброска: один близкий к вашим словам или картинкам, один абстрактный и один неожиданный. Возьмите один или смешайте: «первый, со светом третьего». Если спешите, скажите «просто сделай».</p>",
+        "<p>Затем он работает над выбранным. Второй сеанс той же модели, который его не рисовал, смотрит на каждый черновик: крупно, на высоком экране и ночью. Если прежний черновик был лучше, считается он. Все остаются в ряду, и любой возвращается одним нажатием.</p>",
+        "<p>Под Миром теперь видно, какая модель его сделала и сколько она израсходовала, в деньгах, если цена известна. Models показывает то же по месяцам. С подпиской Claude ничего дополнительно не списывается; это идёт в счёт подписки.</p>",
+        "<p>Ещё исправлено: модели других компаний, кроме Anthropic, не видели того, что нарисовали. Теперь видят, если вообще умеют смотреть на картинки.</p>"
+      ]
+    },
+    "ja": {
+      "title": "まず3枚のスケッチ、そしてワールドにかかる費用",
+      "body": [
+        "<p>Virgilにワールドを頼むと、まず3枚のスケッチを見せるようになりました。あなたの言葉や画像に近いもの、抽象的なもの、意外なものです。1枚を選んでも、「1枚目に、3枚目の光を」のように混ぜてもかまいません。急ぐときは「とにかく作って」と言ってください。</p>",
+        "<p>そのあと、選ばれたものを仕上げます。それを描いていない、同じモデルの別のセッションが、どの下書きも見ます。大きく、縦長の画面で、そして夜の姿でも。前の下書きのほうが良ければ、そちらが選ばれます。下書きはすべて一列に残り、ひと押しでどれにでも戻せます。</p>",
+        "<p>ワールドの下に、どのモデルが作り、どれだけ使ったかが表示されます。価格がわかる場合は金額で示します。Modelsでは月ごとに見られます。Claudeのプランでは追加の請求はなく、プランの利用分に数えられます。</p>",
+        "<p>修正もしました。Anthropic以外の会社のモデルは、自分が描いたものを見ることができませんでした。画像を見られるモデルなら、今は見えます。</p>"
+      ]
+    },
+    "zh": {
+      "title": "先看三幅草图，以及一个世界的花费",
+      "body": [
+        "<p>向 Virgil 要一个世界，他现在会先给你看三幅草图：一幅贴近你的话或图片，一幅抽象，一幅出人意料。选一幅，或者混在一起：“第一幅，配第三幅的光”。赶时间就说“直接做吧”。</p>",
+        "<p>然后他继续做你选的那一幅。同一模型的另一个会话没有参与绘制，它会查看每份草稿：放大看、在竖屏上看、在夜里看。如果之前的草稿更好，就以那份为准。所有草稿排成一行，按一下就能换回任何一份。</p>",
+        "<p>在世界下方，你现在能看到是哪个模型做的、用了多少；知道价格时会以金额显示。Models 按月显示同样的内容。使用 Claude 套餐时不会另外收费，用量计入套餐。</p>",
+        "<p>另外还修复了：Anthropic 以外公司的模型过去看不到自己画的东西。现在只要模型能看图片，就看得到。</p>"
+      ]
+    },
+    "ko": {
+      "title": "먼저 스케치 세 장, 그리고 월드 하나의 비용",
+      "body": [
+        "<p>Virgil에게 월드를 부탁하면 이제 먼저 스케치 세 장을 보여 줍니다. 하나는 당신의 말이나 그림에 가깝고, 하나는 추상적이며, 하나는 뜻밖의 것입니다. 하나를 고르거나 “첫 번째에 세 번째의 빛을”처럼 섞어 보세요. 급하면 “그냥 만들어 줘”라고 하면 됩니다.</p>",
+        "<p>그런 다음 고른 것을 다듬습니다. 그것을 그리지 않은 같은 모델의 두 번째 세션이 초안마다 살펴봅니다. 크게, 세로로 긴 화면에서, 그리고 밤의 모습으로. 이전 초안이 더 나았다면 그것이 기준이 됩니다. 초안은 모두 한 줄로 남고, 한 번 누르면 어느 것이든 돌아옵니다.</p>",
+        "<p>월드 아래에 이제 어떤 모델이 만들었고 얼마나 썼는지 보입니다. 가격을 아는 경우에는 금액으로 표시합니다. Models에서는 달마다 볼 수 있습니다. Claude 요금제에서는 따로 청구되지 않고 요금제 사용량에 포함됩니다.</p>",
+        "<p>고친 것도 있습니다. Anthropic이 아닌 회사의 모델은 자신이 그린 것을 볼 수 없었습니다. 이제 그림을 볼 수 있는 모델이라면 볼 수 있습니다.</p>"
+      ]
+    }
+  }
+}

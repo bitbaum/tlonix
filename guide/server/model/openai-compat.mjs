@@ -10,12 +10,14 @@
 // Tools are the same six catalogue tools (model/tools.mjs); the guide service
 // executes them and checks every reply (model/honest.mjs).
 
-import { Limits, PAST, TOKENS } from "./limits.mjs";
+import { Limits, LOOK, PAST, TOKENS } from "./limits.mjs";
 import { openAiMessage } from "./sse.mjs";
 import { keyringKey } from "./anthropic.mjs";
 import { openAiContent } from "./attachments.mjs";
 import { asText, TOOLS } from "./tools.mjs";
+import { openAiUse, plus } from "./used.mjs";
 
+const BLIND = "(You cannot see pictures. Go on without them, and tell the person in one sentence that you could not look at what you drew, and that another model under Models can.)";
 const LOOPBACK = /^https?:\/\/(127\.0\.0\.1|localhost|\[::1\])(?::\d+)?(\/|$)/i;
 
 export function detectOpenAiEnv(env = process.env) {
@@ -76,10 +78,13 @@ export class OpenAiCompat {
     fetch: f = fetch,
     recall = () => "",
     past = () => null,
+    vendor = null,
   }) {
+    this.vendor = vendor ?? (/openrouter\.ai/.test(url) ? "openrouter" : null);
+    this.blind = false; // it said that it takes no pictures
     this.recall = recall;
     this.past = past;
-    this.tuned = { max_tokens: TOKENS, temperature: 0.2 };
+    this.tuned = { max_tokens: TOKENS, temperature: 0.2, stream_options: { include_usage: true } };
     this.model = model;
     this.url = url.replace(/\/$/, "");
     this.system = systemPrompt;
@@ -102,6 +107,10 @@ export class OpenAiCompat {
     if ("max_tokens" in this.tuned && /max_completion_tokens/.test(why)) {
       const { max_tokens, ...rest } = this.tuned;
       this.tuned = { ...rest, max_completion_tokens: max_tokens };
+      return true;
+    }
+    if ("stream_options" in this.tuned && /stream_options|include_usage/.test(why)) {
+      delete this.tuned.stream_options;
       return true;
     }
     if ("temperature" in this.tuned && /temperature/i.test(why)) {
@@ -133,6 +142,7 @@ export class OpenAiCompat {
     let firstTool = null;
     let said = "";
     let served = this.model;
+    let used = null;
     const past = this.past(PAST); // the whole conversation, from where it is kept
     const messages = [
       { role: "system", content: this.system },
@@ -154,12 +164,19 @@ export class OpenAiCompat {
           method: "POST",
           signal: this.ctl.signal,
           headers,
-          body: JSON.stringify({ model: this.model, ...this.tuned, stream: true, tools, ...(more ? {} : { tool_choice: "none" }), messages }),
+          body: JSON.stringify({ model: this.model, ...this.tuned, stream: true, tools, ...(more ? {} : { tool_choice: "none" }), messages: messages.map(({ shown, ...m }) => m) }),
         });
-        if (r.status === 400) {
+        if (r.status === 400 || r.status === 404 || r.status === 415 || r.status === 422) {
           const why = await r.text();
-          if (this.retune(why)) continue;
-          throw new Error(`the provider answered 400: ${why.slice(0, 200)}`);
+          if (r.status === 400 && this.retune(why)) continue;
+          // A model without eyes: the pictures of his tools are taken out again, and it goes on without.
+          if (messages.some((m) => m.shown) && /image|vision|multimodal|modalit|content.{0,40}string/i.test(why)) {
+            this.blind = true;
+            for (let i = messages.length - 1; i >= 0; i--) if (messages[i].shown) messages.splice(i, 1);
+            messages.push({ role: "user", content: BLIND });
+            continue;
+          }
+          throw new Error(`the provider answered ${r.status}: ${why.slice(0, 200)}`);
         }
         if (!r.ok) throw new Error(`the provider answered ${r.status}: ${(await r.text()).slice(0, 200)}`);
         const res = await openAiMessage(r, (t) => {
@@ -168,6 +185,7 @@ export class OpenAiCompat {
           onEvent({ type: "text", text: t });
         });
         served = res.model || served;
+        used = plus(used, openAiUse(res.usage, this.vendor, served, LOOPBACK.test(this.url)));
         const msg = res.choices?.[0]?.message;
         if (!msg) throw new Error("the provider returned an empty response");
         messages.push(msg);
@@ -176,6 +194,7 @@ export class OpenAiCompat {
           if (res.choices[0].finish_reason === "length") said += " …";
           break;
         }
+        const seen = [];
         for (const call of calls) {
           const name = call.function?.name;
           let input = {};
@@ -195,16 +214,36 @@ export class OpenAiCompat {
           } catch (e) {
             out = { error: e.message };
           }
-          messages.push({ role: "tool", tool_call_id: call.id, content: asText(out) });
+          messages.push({ role: "tool", tool_call_id: call.id, content: asText(out, this.blind) });
+          if (out?.image && !this.blind) seen.push(...[out.image].flat());
         }
+        // A tool's answer holds only words in this way of speaking: its pictures follow as a message.
+        if (seen.length) messages.push({ role: "user", shown: true, content: openAiContent("(The pictures from the tool above, in their order.)", seen.map((i) => ({ kind: "image", mimeType: i.mimeType, dataBase64: i.data }))) });
       }
       this.history.push({ role: "user", content: text }, { role: "assistant", content: said || "Done." });
-      return { ok: true, model: served, text: said, firstToken, firstTool, ms: Date.now() - at };
+      return { ok: true, model: served, text: said, used, firstToken, firstTool, ms: Date.now() - at };
     } catch (e) {
-      if (this.ctl.signal.aborted) return { ok: false, stopped: true };
-      return { ok: false, error: e.message };
+      if (this.ctl.signal.aborted) return { ok: false, stopped: true, used };
+      return { ok: false, error: e.message, used };
     } finally {
       this.ctl = null;
     }
+  }
+
+  /** Fresh eyes: one question about pictures, without the conversation and without tools. */
+  async look({ system, text, images }) {
+    if (this.blind) return null;
+    const key = await this.resolveKey();
+    const { stream_options, ...tuned } = this.tuned;
+    const signal = this.ctl ? AbortSignal.any([this.ctl.signal, AbortSignal.timeout(LOOK)]) : AbortSignal.timeout(LOOK);
+    const r = await this.fetch(`${this.url}/chat/completions`, {
+      method: "POST",
+      signal,
+      headers: { "content-type": "application/json", ...(key ? { authorization: `Bearer ${key}` } : {}) },
+      body: JSON.stringify({ model: this.model, ...tuned, messages: [{ role: "system", content: system }, { role: "user", content: openAiContent(text, images) }] }),
+    });
+    if (!r.ok) throw new Error(`the provider answered ${r.status}`);
+    const res = await r.json();
+    return { text: res.choices?.[0]?.message?.content || "", used: openAiUse(res.usage, this.vendor, res.model || this.model, LOOPBACK.test(this.url)) };
   }
 }

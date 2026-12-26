@@ -148,21 +148,55 @@ export const TOOLS = [
   },
   {
     name: "world_guide",
-    description: "Read this before you write a new World (the living picture on their desktop) from what the person describes or the pictures they give: how it is done, the rules, the library, an example. With id: also the text of a World made here before, to change it, and which drafts of it are kept. With picture: only that one picture again, to look closer.",
+    description: "Read this before you write a new World (the living picture on their desktop) from what the person describes or the pictures they give: how it is done, the rules, the library, an example. With id: also the text of a World made here before, to change it, and which drafts of it are kept. With picture: only that one picture again, to look closer. With sketch: also the text of that sketch.",
     inputSchema: {
       type: "object",
       properties: {
         plan: { type: "string", description: "Needed for a new World: one or two short sentences to the person, in their language: what you will make, and what of their words or pictures is in it. They read it at once, while you work." },
         id: { type: "string", description: "my-…, from list_worlds" },
-        kind: { type: "string", enum: ["place", "dream"], description: "Which example to read: a place one could stand in, or something abstract or surreal" },
+        kind: { type: "string", enum: ["place", "dream"], description: "Leave it out before sketches. When you make one at once: which example to read, a place one could stand in, or something abstract or surreal" },
+        sketch: { type: "integer", description: "1, 2 or 3: the sketch they chose" },
         picture: { type: "integer", description: "1 is the first picture they gave in this conversation; with id, the first that World was made from" },
       },
       additionalProperties: false,
     },
   },
   {
+    name: "sketch_worlds",
+    description: "Before a new World: three quick sketches with truly different ideas, drawn small, for the person to choose from. They see each in the window with a button. Not when they said to just make it, nor to change a World there is.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        sentence: { type: "string", description: "What they asked for, in their words" },
+        pictures: { type: "boolean", description: "true: from the pictures they gave in this conversation" },
+        sketches: {
+          type: "array",
+          minItems: 1,
+          maxItems: 3,
+          description: "First the one nearest to what they gave, then an abstract one, then one that surprises",
+          items: {
+            type: "object",
+            properties: {
+              name: { type: "string", description: "Two to four words, in their language" },
+              idea: { type: "string", description: "Its one idea in at most twelve everyday words, in their language" },
+              show: { type: "string", enum: ["dusk", "noon", "night"], description: "The hour in which it is drawn: the one that suits it" },
+              horizon: { type: "number" },
+              fov: { type: "number" },
+              shader: { type: "string", description: "The whole GLSL, 2,000 to 5,000 characters: idea, composition, light; no detail yet" },
+              n: { type: "integer", description: "Only to send a failed one again: which" },
+            },
+            required: ["name", "idea", "shader"],
+            additionalProperties: false,
+          },
+        },
+      },
+      required: ["sketches"],
+      additionalProperties: false,
+    },
+  },
+  {
     name: "make_world",
-    description: "Draw a World you wrote. It is checked and drawn at dusk, noon, night and in snow; you get the picture and improve it with edits. Every draft is kept. Nothing changes on the desktop until you preview it. Only when they ask for a new or a changed World; to choose one there is, list_worlds and preview.",
+    description: "Draw a World you wrote. It is checked and drawn at dusk, noon, night and in snow, large and on a tall screen; you get the pictures, and what fresh eyes say that have not drawn it, and improve it with edits. Every draft is kept. Nothing changes on the desktop until you preview it. Only when they ask for a new or a changed World; to choose one there is, list_worlds and preview.",
     inputSchema: {
       type: "object",
       properties: {
@@ -177,6 +211,7 @@ export const TOOLS = [
           description: "For every draft after the first, instead of shader: exact replacements in the last draft, also in one that was refused. It may grow to 40,000 characters this way.",
           items: { type: "object", properties: { old: { type: "string", description: "Stands in it exactly once" }, new: { type: "string" } }, required: ["old", "new"], additionalProperties: false },
         },
+        sketch: { type: "integer", description: "For the first draft: the sketch they chose. With edits, or shader, it is grown at once" },
         pictures: { type: "boolean", description: "true: made from the pictures they gave in this conversation; those are then kept with it, on this computer" },
         day: {
           type: "object",
@@ -382,11 +417,11 @@ async function readChanges(args, state, moods) {
 const COMPACT = new Set(["play_music", "open_app", "try_app", "installed_apps", "search_settings", "search_apps", "list_worlds", "read_setting", "preview", "show_setting", "keep", "undo", "propose_system_change"]);
 export const COMPACT_TOOLS = TOOLS.filter((t) => COMPACT.has(t.name));
 
-/** A tool result for a model that reads only text: the picture replaced by a line saying so. */
-export function asText(out) {
+/** A tool result where only words fit: in place of its picture, a line saying where that is. */
+export function asText(out, blind = true) {
   if (!out || typeof out !== "object" || !out.image) return JSON.stringify(out);
   const { image, ...rest } = out;
-  return JSON.stringify({ ...rest, image: "(a picture this model cannot see)" });
+  return JSON.stringify({ ...rest, image: blind ? "(a picture this model cannot see)" : "(shown to you next)" });
 }
 
 const flakeOf = (system) => {
@@ -443,10 +478,12 @@ export async function runTool(name, args, { state, system, catalogue, moods, scr
         if (!image) throw new Error(all.length ? `there are ${all.length} pictures` : "no picture was given");
         return { image, of: all.length };
       }
-      if (!args.id && !String(args.plan ?? "").trim()) throw new Error("say in plan, in one or two sentences, what you will make: the person reads it while you work");
-      const text = await maker.guide(args.kind);
-      return args.id ? { text, before: await maker.open(String(args.id)) } : { text, pictures: maker.given.length };
+      if (!args.id && args.sketch == null && !String(args.plan ?? "").trim()) throw new Error("say in plan, in one or two sentences, what you will make: the person reads it while you work");
+      const text = await maker.guide(args.kind ?? (args.id || args.sketch != null ? "dream" : undefined));
+      return args.id ? { text, before: await maker.open(String(args.id)) } : { text, pictures: maker.given.length, ...(args.sketch != null ? { sketch: await maker.sketchOf(Number(args.sketch)) } : {}) };
     }
+    case "sketch_worlds":
+      return await maker.sketch(args, stopped);
     case "make_world":
       return await maker.make(args, stopped);
     case "desk_open":

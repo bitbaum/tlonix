@@ -7,8 +7,9 @@
 // say then goes to that provider's servers; nothing is sent without a key.
 // The model gets the same six catalogue tools; the guide service runs them.
 
-import { Limits, PAST, TOKENS } from "./limits.mjs";
+import { Limits, LOOK, PAST, TOKENS } from "./limits.mjs";
 import { anthropicMessage } from "./sse.mjs";
+import { anthropicUse, plus } from "./used.mjs";
 import { execFile } from "node:child_process";
 import { anthropicContent } from "./attachments.mjs";
 import { TOOLS } from "./tools.mjs";
@@ -52,6 +53,7 @@ export class AnthropicApi {
     let firstToken = null;
     let firstTool = null;
     let said = "";
+    let used = null;
     // The whole conversation as it stands, from where it is kept; without one
     // (a question outside any conversation), what was said here lately.
     const past = this.past(PAST);
@@ -88,6 +90,7 @@ export class AnthropicApi {
           said += t;
           onEvent({ type: "text", text: t });
         });
+        used = plus(used, anthropicUse(res.usage, this.model));
         const blocks = res.content || [];
         messages.push({ role: "assistant", content: blocks });
         const results = [];
@@ -109,7 +112,7 @@ export class AnthropicApi {
             }
             if (out?.image) {
               const { image, ...rest } = out;
-              results.push({ type: "tool_result", tool_use_id: b.id, content: [{ type: "image", source: { type: "base64", media_type: image.mimeType, data: image.data } }, { type: "text", text: JSON.stringify(rest) }] });
+              results.push({ type: "tool_result", tool_use_id: b.id, content: [...[image].flat().map((i) => ({ type: "image", source: { type: "base64", media_type: i.mimeType, data: i.data } })), { type: "text", text: JSON.stringify(rest) }] });
             } else results.push({ type: "tool_result", tool_use_id: b.id, content: JSON.stringify(out) });
           }
         }
@@ -119,12 +122,27 @@ export class AnthropicApi {
         messages.push({ role: "user", content: results });
       }
       this.history.push({ role: "user", content: text }, { role: "assistant", content: said || "Done." });
-      return { ok: true, model: this.model, text: said, firstToken, firstTool, ms: Date.now() - at };
+      return { ok: true, model: this.model, text: said, used, firstToken, firstTool, ms: Date.now() - at };
     } catch (e) {
-      if (this.ctl.signal.aborted) return { ok: false, stopped: true };
-      return { ok: false, error: e.message };
+      if (this.ctl.signal.aborted) return { ok: false, stopped: true, used };
+      return { ok: false, error: e.message, used };
     } finally {
       this.ctl = null;
     }
+  }
+
+  /** Fresh eyes: one question about pictures, without the conversation and without tools. */
+  async look({ system, text, images }) {
+    const key = await this.key();
+    const signal = this.ctl ? AbortSignal.any([this.ctl.signal, AbortSignal.timeout(LOOK)]) : AbortSignal.timeout(LOOK);
+    const r = await this.fetch(`${this.url}/v1/messages`, {
+      method: "POST",
+      signal,
+      headers: { "content-type": "application/json", "x-api-key": key, "anthropic-version": "2023-06-01" },
+      body: JSON.stringify({ model: this.model, max_tokens: 4000, system, messages: [{ role: "user", content: anthropicContent(text, images) }] }),
+    });
+    if (!r.ok) throw new Error(`the provider answered ${r.status}`);
+    const res = await r.json();
+    return { text: (res.content || []).map((b) => b.text || "").join(""), used: anthropicUse(res.usage, this.model) };
   }
 }
