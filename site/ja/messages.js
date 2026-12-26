@@ -31,7 +31,7 @@ self.MSG = {
 "Ask Virgil": "Virgilに聞く",
 "Ask Virgil for your laptop model": "ノートパソコンの機種についてVirgilに聞く",
 "Ask {name}": "{name}に聞く",
-"Ask {name} about this page": "このページについて{name}に聞く",
+"Ask {name} about this page": "このページを{name}に聞く",
 "Asking the browser…": "ブラウザーに問い合わせ中…",
 "Baroque": "バロック",
 "Battery": "バッテリー",

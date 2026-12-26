@@ -177,6 +177,30 @@
       "state": "planned",
       "text": "Sharing what you make"
     },
+    "rm-world-package": {
+      "state": "planned",
+      "text": "A World as one package, with its music, parent and credits"
+    },
+    "rm-world-remix": {
+      "state": "planned",
+      "text": "Remixing any World, with everyone it comes from named"
+    },
+    "rm-world-generation": {
+      "state": "planned",
+      "text": "Your choice of World in the system's description, so going back covers it too"
+    },
+    "rm-world-checks": {
+      "state": "planned",
+      "text": "Checks before a World is public: copied art, faces, text, logos, licences; then a person approves"
+    },
+    "rm-world-gallery": {
+      "state": "planned",
+      "text": "A gallery of Worlds on this site: look, install, remix"
+    },
+    "rm-brutalistmas": {
+      "state": "planned",
+      "text": "Brutalistmas, the first World made and published this way"
+    },
     "rm-local-full": {
       "state": "planned",
       "text": "Local open-weight models doing everything hosted ones do"

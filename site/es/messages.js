@@ -27,7 +27,7 @@ self.MSG = {
 "Apps & switching": "Aplicaciones y cambio de sistema",
 "Arch repositories and the AUR cover most open software; same commercial gaps.": "Los repositorios de Arch y el AUR cubren la mayor parte del software abierto; las mismas carencias en lo comercial.",
 "Architecture, trust model, threat model": "Arquitectura, modelo de confianza, modelo de amenazas",
-"Ask": "Preguntar",
+"Ask": "Hablar",
 "Ask Virgil": "Pregunta a Virgil",
 "Ask Virgil for your laptop model": "Pregunta a Virgil por el modelo de tu portátil",
 "Ask {name}": "Preguntar a {name}",
