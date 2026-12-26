@@ -1361,9 +1361,12 @@ async function serve() {
       return await ourApps.do(String(app), String(act), args ?? {});
     },
     "POST /api/our/undo": async (req) => await ourApps.undo(String((await readJson(req)).undo)),
-    "GET /api/our/talk": async () => ({ turns: (await ourApps.chat()).turns }),
-    "POST /api/our/talk": async (req) => await ourApps.ask((await readJson(req)).text),
-    "POST /api/our/talk/new": async () => (await ourApps.forget(), {}),
+    "GET /api/our/talk": async (req, res, url) => ({ turns: (await ourApps.chat(url.searchParams.get("with") || "loki")).turns }),
+    "POST /api/our/talk": async (req) => {
+      const q = await readJson(req);
+      return await ourApps.ask(q.text, String(q.with || "loki"));
+    },
+    "POST /api/our/talk/new": async (req) => (await ourApps.anew(String((await readJson(req)).with || "loki")), {}),
     "GET /api/loki": async () => {
       const v = await lokiHere.view();
       return { ...v, said: lokiInWords(v) };
