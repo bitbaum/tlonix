@@ -965,7 +965,7 @@ in:
 | Who | Calls | When | Sends | Off switch |
 | --- | --- | --- | --- | --- |
 | `tlonix-loki`, and Virgil once this computer is connected | `tlonix.loki.url` | When you sign in or ask for the status; when Virgil's window starts, and when you open "Virgil and models" | The computer's name, to get a code; then your key, to ask whose it is | Do not sign in |
-| The windows of Loki and OrangeCat | loki.orangecat.ch, orangecat.ch | While one is open and you are signed in: when it opens, every three minutes while you look at it, and what you do in it |
+| The windows of Loki and OrangeCat | loki.orangecat.ch, orangecat.ch | While one is open and you are signed in: when it opens, every three minutes while you look at it, and what you do in it | What that window shows, asked with your sign-in; what you type or press there |
 | Loki's agent (`loki-agent`) | `tlonix.loki.url`; and whatever your AI tools call | Asks for work every few seconds, reports at least every five minutes | The computer's name, its processor, memory, disk and graphics cards, which programs and AI tools are there and whether they are signed in, the AI sessions open on it, and the state of its projects; then what the work you sent it says. It also asks each AI tool a one-line question now and then to see that it answers, which counts on your account with that tool. | `tlonix-loki sign-out`, or `tlonix.loki.enable = false` |
 
 That is the whole list. The Sun, the Moon, the stars and the place are
