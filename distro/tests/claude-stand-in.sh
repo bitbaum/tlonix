@@ -28,5 +28,8 @@ while IFS= read -r line; do
   } > seen
   echo second > main.c
   git add -A && git commit -qm "the job" && echo "The job is done."
+  # Loki looks every half second whether it works; a job quicker than that was
+  # never seen, was typed once more and counted as failed.
+  sleep 2
   state idle
 done
