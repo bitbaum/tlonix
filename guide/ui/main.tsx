@@ -176,6 +176,7 @@ const NOBODY: ReadonlySet<string> = new Set();
 // What a person can ask for, in their words. The first row needs no model.
 const HELP: { what: string; say: string[]; model: boolean }[] = [
   { what: "Change how it looks and feels", say: ["bigger text", "darker", "a different World", "make it feel like autumn"], model: false },
+  { what: "Make a World for your desktop, from a few words or your pictures", say: ["make me a World", "a World of one evening"], model: true },
   { what: "Play something", say: ["play some jazz", "something calm", "stop the music"], model: false },
   { what: "Get an app", say: ["apps", "whatsapp", "I need something to edit photos"], model: false },
   { what: "Fix something", say: ["why is it slow?", "the sound does not work"], model: true },
@@ -1253,7 +1254,7 @@ function App() {
               <ProposalCard key={p.id} p={p} onAsk={onSend} />
             ))}
             {desk.on && desk.png ? <DeskPicture d={desk} onTrouble={setNote} /> : null}
-            {draft ? <DraftPicture d={draft} /> : null}
+            {draft ? <DraftPicture d={draft} onShow={() => change("world", draft.id)} /> : null}
     </>
   );
   const choices = (
@@ -1585,6 +1586,22 @@ function App() {
                     </button>
                   ))}
                 </div>
+                {model.name !== "none" ? (
+                  <div className="g-world-more">
+                    <button
+                      type="button"
+                      className="g-ghost small"
+                      onClick={() => {
+                        setPanel(null);
+                        setQuery("Make me a World: ");
+                        setTimeout(() => box.current?.focus(), 0);
+                      }}
+                    >
+                      Make your own
+                    </button>
+                    <span className="g-quiet">From a few words, or from pictures you add.</span>
+                  </div>
+                ) : null}
                 <div className="g-world-more">
                   {["auto", "drawn"].map((v) => (
                     <button key={v} type="button" className="g-ghost small" aria-pressed={values.world?.value === v} onClick={() => change("world", v)}>
@@ -1862,12 +1879,16 @@ const STANDS: Record<Proposal["status"], string> = {
 const ASKS: Record<Ask["status"], string> = { waits: "Nothing is sent before your yes.", doing: "On its way…", done: "Done.", failed: "That did not work.", no: "Not sent." };
 
 /** The World he is writing, each time he has drawn it. */
-function DraftPicture({ d }: { d: NonNullable<Draft> }) {
+function DraftPicture({ d, onShow }: { d: NonNullable<Draft>; onShow: () => void }) {
+  const seen = d.day ? "its hour, at four moments" : "dusk, noon, night, snow";
   return (
     <figure className="g-desk">
-      <img src={`data:image/png;base64,${d.png}`} width={960} height={600} alt={`${d.name}: at dusk, at noon, at night and in snow`} />
+      <img src={`data:image/png;base64,${d.png}`} width={960} height={600} alt={`${d.name}: ${seen}`} />
       <figcaption>
-        <span>{`${d.name}: dusk, noon, night, snow.`}</span>
+        <span>{`${d.name}${d.version ? `, draft ${d.version}` : ""}: ${seen}.`}</span>
+        <button type="button" className="g-ghost small" onClick={onShow}>
+          Show it on the desktop
+        </button>
       </figcaption>
     </figure>
   );

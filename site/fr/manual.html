@@ -78,7 +78,7 @@
       <li><a href="fr/manual.html#troubleshooting">Dépannage</a></li>
       <li><a href="fr/manual.html#ledger">Le registre réseau</a></li>
       <li><a href="fr/manual.html#sky">Dans les rouages du ciel vivant</a></li>
-      <li><a href="fr/manual.html#worlds">Comment une peinture devient un Monde</a></li>
+      <li><a href="fr/manual.html#worlds">Comment se fait un Monde</a></li>
       <li><a href="fr/manual.html#compute">Emprunter une machine plus puissante</a></li>
       <li><a href="fr/manual.html#reincarnation">Secrets et réincarnation</a></li>
       <li><a href="fr/manual.html#scenarios">Quand les choses se produisent</a></li>
@@ -302,6 +302,7 @@ home.packages = with pkgs; [
         <tr><th scope="row">Nix</th><td>le cache binaire de NixOS, et GitHub pour les entrées du flake</td><td>quand vous reconstruisez avec de nouveaux paquets, ou mettez à jour le fichier de verrouillage</td></tr>
         <tr><th scope="row">Les applications d'IA</th><td>leurs propres fournisseurs</td><td>quand vous les utilisez ; elles envoient ce que vous tapez, comme sur n'importe quel système</td></tr>
         <tr><th scope="row">Virgil, pour les modèles</th><td>la bibliothèque d'Ollama, pour un modèle sur cet ordinateur ; la liste publique des prix d'OpenRouter ; l'entreprise dont vous avez donné la clé</td><td>quand vous appuyez sur Get ; quand vous ouvrez la comparaison ; quand la clé est vérifiée et quand Virgil réfléchit avec elle</td></tr>
+        <tr><th scope="row">Virgil, pour le Monde d'un soir passé</th><td>Open-Meteo : le jour, et le lieu de la ville arrondi à une décimale</td><td>quand vous lui demandez un tel Monde sans dire quel temps il faisait</td></tr>
         <tr><th scope="row">Virgil, pour la musique</th><td>Radio Browser, un annuaire libre de stations de radio, et la station trouvée</td><td>quand vous lui demandez une musique absente de Klangy</td></tr>
         <tr><th scope="row">Votre compte sur ce site, si vous y liez l'ordinateur</th><td><code>tlonix.com</code></td><td>une fois par heure tant que votre session est ouverte : la version de Tlonix, où en sont ses mises à jour et depuis quand elle tourne ; et votre configuration, chiffrée, quand vous l'y conservez</td></tr>
         <tr><th scope="row">Votre page sur ce site, si vous l’autorisez sur l’ordinateur</th><td><code>tlonix.com</code></td><td>qu’il est allumé, et lesquelles de quelques choses vous avez autorisées ; et le résultat de ce que vous avez demandé depuis votre page</td><td>toutes les trente secondes tant que votre session est ouverte, seulement après <code>tlonix account steer on</code></td></tr>
@@ -348,15 +349,15 @@ world, fgAspect, motes                 <span class="c">// the World over it</spa
 </section>
 
 <section id="worlds" data-index="Mondes" aria-labelledby="worlds-title">
-  <h2 id="worlds-title"><span class="n">10 · <span class="st st-today">fonctionne aujourd'hui</span></span>Comment une peinture devient un Monde</h2>
-  <p class="lead">Un Monde est une peinture dont on a retiré le ciel, pour que le vrai apparaisse à travers.</p>
+  <h2 id="worlds-title"><span class="n">10 · <span class="st st-today">fonctionne aujourd'hui</span></span>Comment se fait un Monde</h2>
+  <p class="lead">Un Monde est un petit programme. Il ne contient aucune image : il dessine chaque instant à neuf, sous le vrai ciel.</p>
   <ol>
-    <li><strong>Peindre</strong> avec le bloc de style partagé, dans une lumière du jour douce, avec un ciel d'un blanc uni (voir <a href="fr/worlds.html#making">Fabriquer un Monde</a>).</li>
-    <li><strong>Détourer</strong> le ciel : <code>make-world.py</code> remplit par diffusion la zone presque blanche reliée au bord supérieur, si bien que les choses blanches à l'intérieur de la terre (une lune, une fenêtre) restent ; adoucit le bord et retire la frange blanche pour qu'aucun halo pâle n'apparaisse sur un ciel nocturne ; supprime une fine bande en bas, là où les générateurs signent. <pre><span class="p">$ </span>make-world.py painting.jpg world.png --crop-bottom 0.05 --mode white</pre></li>
-    <li><strong>Rééclairer</strong> : le shader fond enchaîné les lumières de jour, de crépuscule et de nuit du Monde selon le vrai soleil, et y superpose la pluie, la neige et le brouillard.</li>
-    <li><strong>Choisir</strong> : quand le réglage du Monde est sur <code>auto</code>, <code>today.js</code> alterne chaque jour entre les huit Mondes livrés ; vous pouvez aussi en choisir un dans les réglages du fond d'écran ou demander à Virgil de vous téléporter.</li>
+    <li><strong>Écrire</strong> : un fichier de code shader, et un autre avec son nom, son horizon et la place qu'il laisse à l'horloge. Les règles sont dans <code>guide/server/model/world.md</code>, la bibliothèque dans <code>distro/worlds/lib</code>.</li>
+    <li><strong>Vérifier</strong> : un programme refuse ce qui pourrait bloquer une carte graphique, comme une boucle sans fin. <pre><span class="p">$ </span>node distro/worlds/tools/build.mjs --check</pre></li>
+    <li><strong>Éclairer</strong> : le Monde sait où se tiennent le soleil et la lune, et s'il y a dehors de la pluie, de la neige ou du brouillard, et il y répond.</li>
+    <li><strong>Choisir</strong> : quand le réglage World est sur <code>auto</code>, il en vient un autre chaque jour ; ou choisissez-en un dans les réglages du fond d'écran, ou demandez à Virgil.</li>
+    <li><strong>Le vôtre</strong> : Virgil en écrit un à partir de vos mots ou de vos images. Il est d'abord dessiné dans une boîte fermée, sans réseau, et mesuré à côté du plus lourd des nôtres. Les images vont au modèle que vous avez choisi, et sont conservées avec le Monde sur votre ordinateur.</li>
   </ol>
-  <p>D'où viendront les Mondes à grande échelle reste ouvert : un générateur hébergé utilisé à la main, un modèle local (FLUX.2-klein-4B via stable-diffusion.cpp, lent sur le processeur d'un portable), ou un modèle hébergé, qui reste facultatif. Chaque Monde livré portera son prompt, son modèle et sa licence à côté de l'image.</p>
 </section>
 
 <section id="compute" data-index="Calcul" aria-labelledby="compute-title">

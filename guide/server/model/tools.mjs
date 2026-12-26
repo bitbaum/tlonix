@@ -148,23 +148,50 @@ export const TOOLS = [
   },
   {
     name: "world_guide",
-    description: "Read this before you write a new World (the living place on their desktop) from what the person describes: how it is done, the rules, the library, an example. With id: also the text of a World made here before, to change it.",
-    inputSchema: { type: "object", properties: { id: { type: "string", description: "my-…, from list_worlds" } }, additionalProperties: false },
+    description: "Read this before you write a new World (the living picture on their desktop) from what the person describes or the pictures they give: how it is done, the rules, the library, an example. With id: also the text of a World made here before, to change it, and which drafts of it are kept. With picture: only that one picture again, to look closer.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        id: { type: "string", description: "my-…, from list_worlds" },
+        kind: { type: "string", enum: ["place", "dream"], description: "Which example to read: a place one could stand in, or something abstract or surreal" },
+        picture: { type: "integer", description: "1 is the first picture they gave in this conversation; with id, the first that World was made from" },
+      },
+      additionalProperties: false,
+    },
   },
   {
     name: "make_world",
-    description: "Draw a World you wrote. It is checked and drawn at dusk, noon, night and in snow; you get the picture and improve it. Nothing changes on the desktop until you preview it. Only when they ask for a new or a changed World; to choose one there is, list_worlds and preview.",
+    description: "Draw a World you wrote. It is checked and drawn at dusk, noon, night and in snow; you get the picture and improve it with edits. Every draft is kept. Nothing changes on the desktop until you preview it. Only when they ask for a new or a changed World; to choose one there is, list_worlds and preview.",
     inputSchema: {
       type: "object",
       properties: {
         name: { type: "string", description: "Two to four words, in their language. The same name: the next draft of it." },
-        sentence: { type: "string", description: "What they asked for, in their words" },
-        description: { type: "string", description: "One sentence: what one sees" },
+        sentence: { type: "string", description: "What they asked for, in their words. Needed for a new one" },
+        description: { type: "string", description: "One sentence: what one sees. Nothing they did not give: no feast, season or story of your own" },
         horizon: { type: "number", description: "0.15 to 0.5, from the bottom" },
         fov: { type: "number", description: "0.3 to 0.7; smaller is nearer" },
-        shader: { type: "string", description: "The whole GLSL, under 12,000 characters" },
+        shader: { type: "string", description: "The whole GLSL, for the first draft: up to 18,000 characters" },
+        edits: {
+          type: "array",
+          description: "For every draft after the first, instead of shader: exact replacements in the last draft, also in one that was refused. It may grow to 40,000 characters this way.",
+          items: { type: "object", properties: { old: { type: "string", description: "Stands in it exactly once" }, new: { type: "string" } }, required: ["old", "new"], additionalProperties: false },
+        },
+        pictures: { type: "boolean", description: "true: made from the pictures they gave in this conversation; those are then kept with it, on this computer" },
+        day: {
+          type: "object",
+          description: "Only when they want the World of one day or evening: its sky then stands in that hour for good. at \"\" takes the hour away again.",
+          properties: {
+            at: { type: "string", description: "2026-07-15T21:30, by this computer's clock. Ask them if you do not know" },
+            weather: { type: "string", enum: ["clear", "clouds", "wind", "mist", "rain", "snow"], description: "As they tell it, or as their pictures show it. Left out, with lat and lon: what it was there is looked up" },
+            lat: { type: "number", description: "Of the town, one decimal; never an address" },
+            lon: { type: "number" },
+          },
+          required: ["at"],
+          additionalProperties: false,
+        },
+        version: { type: "integer", description: "Alone with name: this earlier draft counts again (\"the second one was better\")" },
       },
-      required: ["name", "sentence", "horizon", "fov", "shader"],
+      required: ["name"],
       additionalProperties: false,
     },
   },
@@ -407,8 +434,16 @@ export async function runTool(name, args, { state, system, catalogue, moods, scr
     case "use_product":
       return await products.use(String(args.name ?? ""), args.input ?? {}, reading);
     case "world_guide": {
-      const text = await maker.guide();
-      return args.id ? { text, before: await maker.source(String(args.id)) } : { text };
+      if (args.picture != null) {
+        // Another program on this computer has no business with their pictures.
+        if (outside?.()) throw new Error("the pictures are for the conversation they were given in");
+        const all = await maker.pictures(args.id ? String(args.id) : "");
+        const image = all[Number(args.picture) - 1];
+        if (!image) throw new Error(all.length ? `there are ${all.length} pictures` : "no picture was given");
+        return { image, of: all.length };
+      }
+      const text = await maker.guide(args.kind);
+      return args.id ? { text, before: await maker.open(String(args.id)) } : { text, pictures: maker.given.length };
     }
     case "make_world":
       return await maker.make(args, stopped);

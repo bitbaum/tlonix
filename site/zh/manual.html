@@ -78,7 +78,7 @@
       <li><a href="zh/manual.html#troubleshooting">故障排除</a></li>
       <li><a href="zh/manual.html#ledger">网络账目</a></li>
       <li><a href="zh/manual.html#sky">活的天空内部</a></li>
-      <li><a href="zh/manual.html#worlds">一幅画如何变成世界</a></li>
+      <li><a href="zh/manual.html#worlds">一个世界是怎样做成的</a></li>
       <li><a href="zh/manual.html#compute">借用更强的机器</a></li>
       <li><a href="zh/manual.html#reincarnation">密钥与重生</a></li>
       <li><a href="zh/manual.html#scenarios">事情何时发生</a></li>
@@ -302,6 +302,7 @@ home.packages = with pkgs; [
         <tr><th scope="row">Nix</th><td>NixOS 二进制缓存，以及用于 flake 输入的 GitHub</td><td>当你带新软件包重新构建或更新锁文件时</td></tr>
         <tr><th scope="row">AI 应用</th><td>它们各自的厂商</td><td>当你使用时；和在任何系统上一样，它们发送你输入的内容</td></tr>
         <tr><th scope="row">Virgil（用于模型）</th><td>Ollama 的模型库（用于本机模型）；OpenRouter 的公开价目表；你所提供密钥对应的公司</td><td>当你点“获取”时；当你打开比较时；当密钥接受检查以及 Virgil 用它思考时</td></tr>
+        <tr><th scope="row">Virgil（用于某个过去夜晚的世界）</th><td>Open-Meteo：日期，以及四舍五入到一位小数的城镇位置</td><td>当你向他要这样一个世界，又没有说当时天气如何时</td></tr>
         <tr><th scope="row">Virgil（用于音乐）</th><td>Radio Browser（免费的广播电台目录），以及它找到的电台</td><td>当你向他要 Klangy 里没有的音乐时</td></tr>
         <tr><th scope="row">你在本网站的账号（如果你将电脑与账号关联）</th><td><code>tlonix.com</code></td><td>登录期间每小时一次：Tlonix 版本、更新进展、自何时起运行；以及你的配置（加密后，当你选择保存在那里时）</td></tr>
         <tr><th scope="row">你在本网站的页面（如果你在电脑上允许）</th><td><code>tlonix.com</code></td><td>电脑处于开机状态，以及你允许了哪几项；还有你从页面上提出的请求的结果</td><td>登录期间每半分钟一次，且仅在 <code>tlonix account steer on</code> 之后</td></tr>
@@ -348,15 +349,15 @@ world, fgAspect, motes                 <span class="c">// the World over it</spa
 </section>
 
 <section id="worlds" data-index="世界" aria-labelledby="worlds-title">
-  <h2 id="worlds-title"><span class="n">10 · <span class="st st-today">现已可用</span></span>一幅画如何变成世界</h2>
-  <p class="lead">世界是一幅去掉了天空的画，让真实的天空透出来。</p>
+  <h2 id="worlds-title"><span class="n">10 · <span class="st st-today">现已可用</span></span>一个世界是怎样做成的</h2>
+  <p class="lead">世界是一个小程序。它不含任何图片：在真实的天空下，每一帧都重新绘制。</p>
   <ol>
-    <li>用共用的风格描述块<strong>绘制</strong>，柔和的日光，纯白的天空（见<a href="zh/worlds.html#making">制作一个世界</a>）。</li>
-    <li><strong>抠掉</strong>天空：<code>make-world.py</code> 从与顶部边缘相连的近白色区域做填充，因此地景内部的白色事物（月亮、窗户）得以保留；对边缘做羽化并去除白边，使夜空下不出现浅色光晕；裁掉生成器签名所在的底部窄条。<pre><span class="p">$ </span>make-world.py painting.jpg world.png --crop-bottom 0.05 --mode white</pre></li>
-    <li><strong>重新打光</strong>：着色器根据真实太阳在世界的昼、暮、夜三套光线间交叉淡化，并叠加雨、雪和雾。</li>
-    <li><strong>选择</strong>：当世界设置为 <code>auto</code> 时，<code>today.js</code> 每天在随附的八个世界中轮换；你也可以在壁纸设置中挑选，或让 Virgil 传送过去。</li>
+    <li><strong>编写</strong>：一个着色器代码文件，另一个文件写明名称、地平线，以及给时钟留出的位置。规则在 <code>guide/server/model/world.md</code>，库在 <code>distro/worlds/lib</code>。</li>
+    <li><strong>检查</strong>：一个程序会拒绝可能卡死显卡的东西，例如没有尽头的循环。<pre><span class="p">$ </span>node distro/worlds/tools/build.mjs --check</pre></li>
+    <li><strong>光</strong>：世界知道太阳和月亮在哪里，也知道外面的雨、雪和雾，并作出回应。</li>
+    <li><strong>选择</strong>：World 设置为 <code>auto</code> 时，每天换一个；也可以在壁纸设置里挑一个，或者请 Virgil 来换。</li>
+    <li><strong>你自己的</strong>：Virgil 根据你的话或图片写一个。它先在一个封闭的盒子里绘制，不联网，并与我们最重的世界并列计时。图片会发送给你选的模型，并与这个世界一起保存在你的电脑上。</li>
   </ol>
-  <p>大规模生产世界从何处来，尚无定论：手动使用托管生成器、本地模型（经 stable-diffusion.cpp 运行的 FLUX.2-klein-4B，在笔记本 CPU 上很慢），或可选的托管模型。每个随附的世界都将在图片旁附带其提示词、模型和许可证。</p>
 </section>
 
 <section id="compute" data-index="算力" aria-labelledby="compute-title">

@@ -520,7 +520,7 @@ async function installedSky(plugins) {
 }
 
 async function setWallpapers(list) {
-  await plasmaScript(`var want=${JSON.stringify(list)};desktops().forEach(function(d){var w=want.filter(function(x){return x.id===d.id})[0]||want[0];if(!w)return;if(d.wallpaperPlugin!==w.plugin)d.wallpaperPlugin=w.plugin;d.currentConfigGroup=["Wallpaper",w.plugin,"General"];if(w.world!==undefined&&w.world!==null){d.writeConfig("World",w.world||"auto");d.writeConfig("WorldDay",w.day||0)}if(w.own!==undefined&&w.own!==null&&d.readConfig("OwnWorlds","")!==w.own)d.writeConfig("OwnWorlds",w.own);if(w.look!==undefined&&w.look!==null)d.writeConfig("Look",w.look||"auto");if(w.image)d.writeConfig("Image",w.image);})`);
+  await plasmaScript(`var want=${JSON.stringify(list)};desktops().forEach(function(d){var w=want.filter(function(x){return x.id===d.id})[0]||want[0];if(!w)return;if(d.wallpaperPlugin!==w.plugin)d.wallpaperPlugin=w.plugin;d.currentConfigGroup=["Wallpaper",w.plugin,"General"];if(w.own!==undefined&&w.own!==null&&d.readConfig("OwnWorlds","")!==w.own)d.writeConfig("OwnWorlds",w.own);if(w.world!==undefined&&w.world!==null){d.writeConfig("World",w.world||"auto");d.writeConfig("WorldDay",w.day||0)}if(w.look!==undefined&&w.look!==null)d.writeConfig("Look",w.look||"auto");if(w.image)d.writeConfig("Image",w.image);})`);
 }
 
 /** The Worlds made on this computer; main.mjs says where they are. */
@@ -546,8 +546,22 @@ const world = {
     await setWallpapers([{ plugin, world: v }]);
   },
   async restore(s, snap) {
-    // What was made since stays in the list.
-    await setWallpapers(snap.map(({ own, ...d }) => d));
+    // What was made since stays in the list; the World that stood comes back as the draft it was.
+    const list = (t) => {
+      try {
+        return JSON.parse(t || "[]");
+      } catch {
+        return [];
+      }
+    };
+    const now = await wallpaperState();
+    await setWallpapers(
+      snap.map(({ own, ...d }) => {
+        const stood = list(own).find((w) => w.id === d.world);
+        const here = list(now.find((n) => n.id === d.id)?.own);
+        return stood && here.some((w) => w.id === stood.id && w.folder !== stood.folder) ? { ...d, own: JSON.stringify(here.map((w) => (w.id === stood.id ? stood : w))) } : d;
+      }),
+    );
   },
 };
 

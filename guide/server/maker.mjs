@@ -1,4 +1,8 @@
-// A World from a sentence. The model writes one shader; this checks it against
+// A World from a few words or a few pictures. The model writes one shader and
+// improves it by exact replacements, so a World can grow as rich as ours are
+// without being sent whole each time. Every draft that was drawn is kept, each
+// in a folder of its own: the wallpaper sees that it is another one, and Undo
+// or "the second one was better" finds it again. This checks each against
 // the Worlds' own rules (distro/worlds, the same ones ours must keep), compiles
 // it, and draws it at dusk, at noon, at night and in snow for the model and the
 // person to look at. It is drawn in a box with no network, no files and no
@@ -7,7 +11,7 @@
 import { execFile, spawn } from "node:child_process";
 import { createHash } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
-import { copyFile, mkdir, readdir, readFile, rename, rm, writeFile } from "node:fs/promises";
+import { copyFile, cp, mkdir, readdir, readFile, rename, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 
@@ -16,6 +20,7 @@ const SKY = "/run/current-system/sw/share/plasma/wallpapers/com.tlonix.sky/conte
 const KEPT = 60; // more than anyone looks at; the wallpaper reads the list as one line
 // Drawn as large as a screen by every frame: at most what our heaviest asks for.
 const HEAVY = 1.1;
+const most = (seen) => Math.max(seen.known * HEAVY + 1, 1); // (a millisecond is as fine as it is measured)
 
 export function makerParts(env, there = existsSync) {
   try {
@@ -53,23 +58,76 @@ export function drawBox(p, { built, out, manifest }) {
   ].flat();
 }
 
+/** The last draft with exact replacements made in it, or what is wrong with them. */
+export function edited(source, edits) {
+  let text = source;
+  for (const [i, e] of edits.entries()) {
+    const old = String(e?.old ?? "");
+    const at = old ? text.indexOf(old) : -1;
+    if (at < 0 || text.indexOf(old, at + 1) >= 0) return { error: `edit ${i + 1}: its old text stands ${at < 0 ? "nowhere" : "more than once"} in the last draft` };
+    text = text.slice(0, at) + String(e.new ?? "") + text.slice(at + old.length);
+  }
+  return { text };
+}
+
+// The weathers the wallpaper can be told by name (Sky.qml, presetWeather).
+export const WEATHERS = ["clear", "clouds", "wind", "mist", "rain", "snow"];
+export function weatherWord({ code, cloud, wind }) {
+  if ((code >= 71 && code <= 77) || code === 85 || code === 86) return "snow";
+  if (code >= 51) return "rain";
+  if (code === 45 || code === 48) return "mist";
+  if (cloud >= 60) return "clouds";
+  return wind >= 30 ? "wind" : "clear";
+}
+/**
+ * The weather over a place at an hour that is past, from where the wallpaper
+ * asks for today's: the place to 0.1 degree, the day, nothing else. null when
+ * nobody knows. The last three months are with the forecast, the rest in the archive.
+ */
+export async function weatherThen({ at, lat, lon }, { get = fetch, now = Date.now() } = {}) {
+  const age = now - at.getTime();
+  if (age < 0) return null;
+  const day = at.toISOString().slice(0, 10);
+  const from = age < 80 * 86_400_000 ? "https://api.open-meteo.com/v1/forecast" : "https://archive-api.open-meteo.com/v1/archive";
+  try {
+    const res = await get(`${from}?latitude=${lat.toFixed(1)}&longitude=${lon.toFixed(1)}&start_date=${day}&end_date=${day}&hourly=weather_code,cloud_cover,wind_speed_10m&timezone=GMT`, { headers: { "accept-language": "*" }, signal: AbortSignal.timeout(8000) });
+    const h = res.ok ? (await res.json()).hourly : null;
+    const [code, cloud, wind] = ["weather_code", "cloud_cover", "wind_speed_10m"].map((k) => h?.[k]?.[at.getUTCHours()]);
+    return Number.isFinite(code) ? weatherWord({ code, cloud: cloud ?? 0, wind: wind ?? 0 }) : null;
+  } catch {
+    return null;
+  }
+}
+
 const run = (file, args, { timeout }) =>
   new Promise((done) => execFile(file, args, { timeout, maxBuffer: 1 << 20 }, (e, out, err) => done({ ok: !e, late: !!e?.killed, text: `${out}\n${err}` })));
 
 export class Maker {
-  constructor({ parts, home, log = () => {}, changed = () => {}, draw }) {
-    Object.assign(this, { parts, home, log, changed, now: null, turn: Promise.resolve() });
+  constructor({ parts, home, log = () => {}, changed = () => {}, draw, then = weatherThen }) {
+    // last: the draft edits are made in, also when it was refused. given: the pictures of this conversation.
+    Object.assign(this, { parts, home, log, changed, then, now: null, last: null, given: [], turn: Promise.resolve() });
     if (draw) this.draw = draw; // a trial draws for itself
   }
   get there() {
     return !!this.parts;
   }
+  /** Where the draft that counts lies, ready to be shown. */
   built(id) {
-    return join(this.home, "built", id);
+    const at = join(this.home, "built", id);
+    try {
+      const { version } = JSON.parse(readFileSync(join(this.home, "made", id, "manifest.json"), "utf8"));
+      return Number.isInteger(version) ? join(at, String(version)) : at; // (from before drafts were kept)
+    } catch {
+      return at;
+    }
+  }
+  /** The drafts of a World that are kept, by number. */
+  async versions(id) {
+    return (await readdir(join(this.home, "built", id)).catch(() => [])).filter((n) => /^\d+$/.test(n)).map(Number).sort((a, b) => a - b);
   }
 
-  /** What the model must know before it writes: the way of working, the rules, the library, one example. */
-  async guide() {
+  /** What the model must know before it writes: the way of working, the rules, the library, one example of its kind. */
+  async guide(kind) {
     this.needed();
     const w = this.parts.worlds;
     const { LIB_CHUNKS } = await import(pathToFileURL(join(w, "lib/assemble.js")).href);
@@ -79,11 +137,52 @@ export class Maker {
       await readFile(new URL("./model/world.md", import.meta.url), "utf8"),
       `## What the sky tells the World\n${UNIFORMS.map(([t, n, doc]) => `${t} ${n}: ${doc}`).join("\n")}`,
       `## The library\n${lib.join("\n")}`,
-      `## One World of ours, whole (the village; do not copy its picture)\n${await readFile(join(w, "village/world.frag"), "utf8")}`,
+      kind === "dream"
+        ? `## One World of ours, whole (the wheel over the sea; do not copy its picture)\n${await readFile(join(w, "rotorelief/world.frag"), "utf8")}`
+        : `## One World of ours, whole (the village; do not copy its picture)\n${await readFile(join(w, "village/world.frag"), "utf8")}`,
     ].join("\n\n");
   }
   needed() {
     if (!this.parts) throw new Error("this computer cannot draw a new World: that needs the Tlonix sky as its wallpaper. The Worlds of the list can be chosen");
+  }
+
+  /** The pictures a World is made from: what was handed over in this conversation, or what is kept with it. */
+  async pictures(id) {
+    if (!id) return this.given.map((p) => ({ mimeType: p.mimeType, data: p.dataBase64 }));
+    const dir = join(this.home, "from", id);
+    const names = (await readdir(dir).catch(() => [])).filter((n) => /^\d+\.(png|jpeg|webp|gif)$/.test(n)).sort((a, b) => parseInt(a) - parseInt(b));
+    return await Promise.all(names.map(async (n) => ({ mimeType: `image/${n.split(".")[1]}`, data: (await readFile(join(dir, n))).toString("base64") })));
+  }
+  /** Kept on this computer, so that the World can be changed another day with them before one's eyes. */
+  async keepPictures(id) {
+    const dir = join(this.home, "from", id);
+    await rm(dir, { recursive: true, force: true });
+    await mkdir(dir, { recursive: true, mode: 0o700 });
+    for (const [i, p] of this.given.entries()) await writeFile(join(dir, `${i + 1}.${p.mimeType.split("/")[1]}`), Buffer.from(p.dataBase64, "base64"), { mode: 0o600 });
+  }
+
+  /** The hour a World stands in for good: its sky, and the weather there was. */
+  async hour(day) {
+    const at = new Date(String(day.at));
+    if (!(at.getUTCFullYear() >= 1900 && at.getUTCFullYear() <= 2100)) throw new Error("day.at is no time: write it as 2026-07-15T21:30, in the time of this computer");
+    const [lat, lon] = [day.lat, day.lon].map(Number);
+    const placed = day.lat != null && day.lon != null && Math.abs(lat) <= 90 && Math.abs(lon) <= 180;
+    const place = placed ? { lat: Math.round(lat * 10) / 10, lon: Math.round(lon * 10) / 10 } : {};
+    const weather = WEATHERS.includes(day.weather) ? day.weather : placed ? await this.then({ at, ...place }) : null;
+    return { day: { at: at.toISOString(), weather: weather ?? "clear", ...place }, unknown: !weather };
+  }
+
+  /** An earlier draft becomes the one that counts; the later ones stay. */
+  async back(id, version) {
+    const all = await this.versions(id);
+    if (!all.includes(version)) throw new Error(all.length ? `the drafts kept are ${all.join(", ")}` : "there is no such World made here");
+    const from = join(this.home, "built", id, String(version));
+    for (const f of ["manifest.json", "world.frag"]) await copyFile(join(from, f), join(this.home, "made", id, f));
+    this.last = null;
+    const m = JSON.parse(await readFile(join(from, "manifest.json"), "utf8"));
+    const sheet = (await readFile(join(from, "sheet.png"))).toString("base64");
+    this.changed((this.now = { id, name: m.name, version, png: sheet, ...(m.day ? { day: true } : {}) }));
+    return { id, version, kept: all, image: { mimeType: "image/png", data: sheet }, note: `Draft ${version} counts again. preview {"world": "${id}"} shows it on the desktop.` };
   }
 
   /** One draft: checked, compiled, drawn, measured. Answers the picture, or says what is wrong. */
@@ -101,15 +200,27 @@ export class Maker {
     const name = String(args.name ?? "").replace(/\s+/g, " ").trim().slice(0, 60);
     if (!name) throw new Error("the World needs a name");
     const id = idOf(name);
+    if (args.version != null) return await this.back(id, Number(args.version));
     const work = join(this.home, "draft");
-    const horizon = Number(args.horizon ?? 0.3);
-    const fov = Number(args.fov ?? 0.45);
+    const kept = await this.source(id).catch(() => null);
+    const was = this.last?.id === id ? this.last : kept;
+    let source = String(args.shader ?? "");
+    if (!source && args.edits?.length) {
+      if (!was) throw new Error("there is no draft of that name to change: send the whole shader");
+      const e = edited(was.shader, args.edits);
+      if (e.error) return { errors: [e.error], note: "Nothing was changed. The old text must stand in the draft exactly once, letter for letter." };
+      source = e.text;
+    }
+    const seenDay = args.day ? (args.day.at ? await this.hour(args.day) : {}) : { day: was?.day };
+    const [horizon, fov] = [["horizon", 0.3], ["fov", 0.45]].map(([k, usual]) => Number(args[k] ?? was?.composition?.landscape?.[k] ?? usual));
+    const version = Math.max(kept ? 1 : 0, ...(await this.versions(id))) + 1;
     const manifest = {
-      spec: 1, id, name, description: String(args.description || name).slice(0, 400), prompt: String(args.sentence || name).slice(0, 400),
+      spec: 1, id, name, version, description: String(args.description || was?.description || name).slice(0, 400), prompt: String(args.sentence || was?.prompt || name).slice(0, 400),
       author: "Virgil", licence: "the person's own", tier: 1, calmFps: 2, music: ["still", "vast"],
-      composition: { landscape: { horizon, fov, safe: [[0.07, 0.1]] }, portrait: { horizon: Number(args.portrait_horizon ?? horizon), fov: Number(args.portrait_fov ?? fov * 1.35), safe: [[0.08, 0.08]] } },
+      composition: { landscape: { horizon, fov, safe: [[0.07, 0.1]] }, portrait: { horizon, fov: fov * 1.35, safe: [[0.08, 0.08]] } },
+      ...(seenDay.day ? { day: seenDay.day } : {}),
     };
-    const source = String(args.shader ?? "");
+    this.last = { ...manifest, shader: source };
     await rm(work, { recursive: true, force: true });
     const [src, built, out] = [join(work, "src", id), join(work, "built"), join(work, "out")];
     for (const d of [src, built, out]) await mkdir(d, { recursive: true });
@@ -118,34 +229,46 @@ export class Maker {
 
     const [{ readWorld }, { assemble }] = await Promise.all(["tools/build.mjs", "lib/assemble.js"].map((f) => import(pathToFileURL(join(this.parts.worlds, f)).href)));
     const { errors } = await readWorld(src);
-    if (errors.length) return { errors, note: "Nothing was drawn. Correct this and send the whole shader again." };
+    if (errors.length) return { errors, note: "Nothing was drawn. Correct it with edits." };
     const lib = (n) => readFileSync(join(this.parts.worlds, "lib", `${n}.glsl`), "utf8");
     await writeFile(join(work, "world.frag"), assemble({ source, lib, dialect: "qt", entry: "world" }));
     const c = await run(this.parts.qsb, ["--glsl", "300es,150", "--hlsl", "50", "--msl", "12", "-o", join(built, "world.frag.qsb"), join(work, "world.frag")], { timeout: 30_000 });
-    if (!c.ok || !existsSync(join(built, "world.frag.qsb"))) return { errors: [c.late ? "compiling took longer than half a minute: make it simpler" : wrong(c.text, source)], note: "It does not compile. Correct this and send the whole shader again." };
+    if (!c.ok || !existsSync(join(built, "world.frag.qsb"))) return { errors: [c.late ? "compiling took longer than half a minute: make it simpler" : wrong(c.text, source)], note: "It does not compile. Correct it with edits." };
 
     let seen = await this.draw({ built, out, manifest });
     // A computer that is busy just then makes any World look heavy: a near miss is measured once more, and the better counts.
-    if (seen.done && seen.cost > seen.known * HEAVY && seen.cost <= seen.known * 2 && !stopped()) {
+    if (seen.done && seen.cost > most(seen) && seen.cost <= seen.known * 2 && !stopped()) {
       const again = await this.draw({ built, out, manifest });
       if (again.done && again.cost / again.known < seen.cost / seen.known) seen = again;
     }
     if (stopped()) throw new Error("the person stopped this answer: do nothing more");
-    if (!seen.done) return { errors: [seen.late ? "drawing it took too long: far too heavy. Fewer and shorter loops" : `it could not be drawn: ${seen.said}`], note: "Correct this and send the whole shader again." };
-    if (!(seen.cost <= Math.max(seen.known * HEAVY, 1))) return { errors: [`too heavy: one frame costs ${seen.cost} ms, and the heaviest World of ours ${seen.known} ms on the same measure`], note: "Make it lighter and send the whole shader again." };
+    if (!seen.done) return { errors: [seen.late ? "drawing it took too long: far too heavy. Fewer and shorter loops" : `it could not be drawn: ${seen.said}`], note: "Correct it with edits." };
+    if (!(seen.cost <= most(seen))) return { errors: [`too heavy: one frame costs ${seen.cost} ms, and the heaviest World of ours ${seen.known} ms on the same measure`], note: "Make it lighter with edits." };
 
     await copyFile(join(out, "dusk.png"), join(built, "preview.jpg")); // read by what it holds, not by its name
-    for (const [from, to] of [[src, join(this.home, "made", id)], [built, this.built(id)]]) {
+    await copyFile(join(out, "sheet.png"), join(built, "sheet.png"));
+    for (const f of ["manifest.json", "world.frag"]) await copyFile(join(src, f), join(built, f));
+    const home = join(this.home, "built", id);
+    // Made before drafts were kept: it is the first of them, and stays where the wallpaper may still read it.
+    if (kept && !kept.version) {
+      for (const f of ["world.frag.qsb", "preview.jpg"]) await cp(join(home, f), join(home, "1", f));
+      for (const f of ["manifest.json", "world.frag"]) await cp(join(this.home, "made", id, f), join(home, "1", f));
+      await cp(join(home, "preview.jpg"), join(home, "1", "sheet.png"));
+    }
+    if (args.pictures && this.given.length) await this.keepPictures(id);
+    for (const [from, to] of [[built, join(home, String(version))], [src, join(this.home, "made", id)]]) {
       await mkdir(join(to, ".."), { recursive: true });
       await rm(to, { recursive: true, force: true });
       await rename(from, to);
     }
     const sheet = (await readFile(join(out, "sheet.png"))).toString("base64");
-    this.now = { id, name, png: sheet };
+    this.now = { id, name, version, png: sheet, ...(manifest.day ? { day: true } : {}) };
     this.changed(this.now);
     return {
-      id, image: { mimeType: "image/png", data: sheet }, frame: `${seen.cost} ms; the heaviest of ours ${seen.known} ms`,
-      note: `Above dusk and noon, below night and snow. Look hard: one subject, calm sky, nothing blobby, a night of its own. Improve what is weakest and send it again under the same name, two to four times. When you would hang it on your own wall, preview {"world": "${id}"}. The person sees each draft.`,
+      id, version, image: { mimeType: "image/png", data: sheet }, frame: `${seen.cost} ms; the heaviest of ours ${seen.known} ms`,
+      ...(manifest.day ? { day: manifest.day } : {}),
+      ...(seenDay.unknown ? { weather: "The weather of that hour is not known here, so its sky is clear: ask them how it was, or give the place." } : {}),
+      note: `${manifest.day ? "Its hour, at four moments of its slow motion." : "Above dusk and noon, below night and snow."} Look hard: one idea, nothing blobby, ${manifest.day ? "that hour felt at once" : "the real sky let through, a night of its own"}. Say to yourself what is weakest and change that with edits, two to five times. When you would hang it on your own wall, preview {"world": "${id}"}. The person sees each draft, and each is kept.`,
     };
   }
 
@@ -175,7 +298,7 @@ export class Maker {
       if (!ID.test(id) || !existsSync(join(this.built(id), "world.frag.qsb"))) continue;
       try {
         const m = JSON.parse(await readFile(join(dir, id, "manifest.json"), "utf8"));
-        all.push({ id, name: m.name, tier: m.tier, calmFps: m.calmFps, composition: m.composition, folder: this.built(id) });
+        all.push({ id, name: m.name, tier: m.tier, calmFps: m.calmFps, composition: m.composition, folder: this.built(id), ...(m.day ? { day: m.day } : {}) });
       } catch {}
     }
     return all.slice(0, KEPT);
@@ -187,6 +310,12 @@ export class Maker {
       throw new Error("there is no such World made here");
     });
     return { ...JSON.parse(m), shader };
+  }
+  /** A World to be changed: its text, its drafts, how many pictures it was made from. Edits begin from here. */
+  async open(id) {
+    const w = await this.source(id);
+    this.last = null;
+    return { ...w, drafts: await this.versions(id), pictures: (await this.pictures(id)).length };
   }
 }
 

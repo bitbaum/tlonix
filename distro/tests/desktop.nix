@@ -348,6 +348,34 @@
           }
         ]
       );
+      # The next draft of it, as a change in the last one, and standing in one summer evening.
+      nextDraft = builtins.toFile "next-draft.jsonl" (
+        lib.concatMapStrings (m: builtins.toJSON ({ jsonrpc = "2.0"; } // m) + "\n") [
+          { id = 1; method = "initialize"; params.protocolVersion = "2025-06-18"; }
+          {
+            id = 2;
+            method = "tools/call";
+            params = {
+              name = "make_world";
+              arguments = {
+                name = "Test village";
+                edits = [
+                  {
+                    old = "vec4 world(vec2 uv) {";
+                    new = "/* the second draft */ vec4 world(vec2 uv) {";
+                  }
+                ];
+                day = {
+                  at = "2026-07-15T21:30";
+                  weather = "clear";
+                  lat = 47.4;
+                  lon = 8.5;
+                };
+              };
+            };
+          }
+        ]
+      );
       asAlice =
         cmd:
         "su - alice -c 'export XDG_RUNTIME_DIR=/run/user/1000; export WAYLAND_DISPLAY=$(systemctl --user show-environment | sed -n s/^WAYLAND_DISPLAY=//p); ${cmd}'";
@@ -1177,6 +1205,33 @@
           machine.fail("journalctl -b --no-pager | grep -q 'Tlonix Sky: the World my-test-village did not load'")
           machine.succeed("${asAlice "tlonix-guide undo"}")
           machine.wait_until_succeeds(since("by-hand", "Tlonix Sky: from my-test-village to babel (a cross-fade"), timeout=120)
+          machine.sleep(3)
+          # Another draft of the World that stands takes its place: here the same
+          # one, changed in one line and standing in one summer evening.
+          # (By hand, not as a preview: undo would go back to before both.)
+          stand = "var w=%s;desktops().forEach(function(d){d.currentConfigGroup=['Wallpaper',d.wallpaperPlugin,'General'];d.writeConfig('World',w);d.writeConfig('WorldDay',0)})"
+          def by_hand(world):
+              script = stand % json.dumps(world).replace('"', "'")
+              machine.succeed(f"""su - alice -c "XDG_RUNTIME_DIR=/run/user/1000 busctl --user call org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell evaluateScript s \\"{script}\\"" """)
+          machine.succeed("logger it-stands")
+          by_hand("my-test-village")
+          machine.wait_until_succeeds(since("it-stands", "Tlonix Sky: from babel to my-test-village (a cross-fade"), timeout=120)
+          machine.sleep(3)
+          again = machine.succeed("${asAlice "tlonix-guide mcp < ${nextDraft}"}")
+          assert "four moments" in again and "2026-07-15" in again, again[:2000]
+          machine.succeed("logger another-draft")
+          machine.succeed("${asAlice "tlonix-guide try world my-test-village"}")
+          machine.wait_until_succeeds(since("another-draft", "Tlonix Sky: from my-test-village to my-test-village (a cross-fade"), timeout=120)
+          machine.sleep(6)
+          machine.screenshot("a-made-world-of-one-evening")
+          machine.succeed("logger the-first-draft")
+          machine.succeed("${asAlice "tlonix-guide undo"}")
+          machine.wait_until_succeeds(since("the-first-draft", "Tlonix Sky: from my-test-village to my-test-village (a cross-fade"), timeout=120)
+          machine.sleep(6)
+          machine.fail("journalctl -b --no-pager | grep -q 'Tlonix Sky: the World my-test-village did not load'")
+          machine.succeed("logger back-to-babel")
+          assert "World babel" in machine.succeed("${asAlice "tlonix-sky world babel"}")
+          machine.wait_until_succeeds(since("back-to-babel", "Tlonix Sky: from my-test-village to babel (a cross-fade"), timeout=120)
           machine.sleep(3)
           # "Take me to another world": Virgil's mood, the next World after the one shown.
           machine.succeed("logger another-world")
