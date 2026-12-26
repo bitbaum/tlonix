@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="ru" dir="ltr" data-locale="ru" class="no-js">
+<head>
+<base href="../">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Проводник · Tlonix</title>
+<meta name="description" content="Virgil, проводник в Tlonix: нажмите Meta+Space, скажите или потрогайте то, что хотите, и рабочий стол изменится у вас на глазах, с кнопками «Оставить» и «Отменить». 59 настроек и 45 настроений по имени, приложения после вашего пароля и любая модель или вовсе без неё.">
+<meta name="theme-color" content="#040405">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="img/brand/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="img/brand/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Проводник · Tlonix">
+<meta property="og:description" content="Virgil, проводник в Tlonix: нажмите Meta+Space, скажите или потрогайте то, что хотите, и рабочий стол изменится у вас на глазах, с кнопками «Оставить» и «Отменить». 59 настроек и 45 настроений по имени, приложения после вашего пароля и любая модель или вовсе без неё.">
+<meta property="og:url" content="https://tlonix.com/ru/guide.html">
+<link rel="canonical" href="https://tlonix.com/ru/guide.html">
+<!-- i18n: the same page in each language -->
+<link rel="alternate" hreflang="en" href="https://tlonix.com/guide.html">
+<link rel="alternate" hreflang="de" href="https://tlonix.com/de/guide.html">
+<link rel="alternate" hreflang="fr" href="https://tlonix.com/fr/guide.html">
+<link rel="alternate" hreflang="es" href="https://tlonix.com/es/guide.html">
+<link rel="alternate" hreflang="pt-BR" href="https://tlonix.com/pt-BR/guide.html">
+<link rel="alternate" hreflang="ru" href="https://tlonix.com/ru/guide.html">
+<link rel="alternate" hreflang="ja" href="https://tlonix.com/ja/guide.html">
+<link rel="alternate" hreflang="zh" href="https://tlonix.com/zh/guide.html">
+<link rel="alternate" hreflang="ko" href="https://tlonix.com/ko/guide.html">
+<link rel="alternate" hreflang="x-default" href="https://tlonix.com/guide.html">
+<meta property="og:image" content="https://tlonix.com/img/brand/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Логотип Tlonix над рассчитанным ночным небом">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="css/sky.css">
+<script src="brand.js"></script>
+<script src="js/tz-places.js"></script>
+<script src="js/astro.js"></script>
+<script src="js/theme.js"></script>
+<script>document.documentElement.classList.replace("no-js", "js")</script>
+<script src="js/vendor/langkit-format.js" defer></script>
+<script src="ru/messages.js" defer></script>
+<script src="js/common.js" defer></script>
+<script src="account/loader.js" defer></script>
+<script src="js/music.js" defer></script>
+<script src="js/sky-spec.js" defer></script>
+<script src="js/molecules-data.js" defer></script>
+<script src="js/molecules.js" defer></script>
+<script src="js/place.js" defer></script>
+<script src="js/sky-data.js" defer></script>
+<script src="js/sky.js" defer></script>
+<script src="js/demos.js" defer></script>
+<script src="js/bio.js" defer></script>
+</head>
+<body>
+<noscript><nav class="wrap noscript-nav" aria-label="Страницы"><a href="ru/index.html">Обзор</a> · <a href="ru/sky.html">Небо</a> · <a href="ru/worlds.html">Миры</a> · <a href="ru/music.html">Музыка</a> · <a href="ru/spiral.html">Спираль</a> · <a href="ru/start.html">Первые шаги</a> · <a href="ru/install.html">Установка</a> · <a href="ru/apps.html">Приложения и переход</a> · <a href="ru/manual.html">Руководство</a> · <a href="ru/hardware.html">Оборудование</a> · <a href="ru/mission.html">Миссия и план развития</a> · <a href="ru/technology.html">Как это устроено</a> · <a href="ru/sovereignty.html">Технологии свободы</a> · <a href="ru/thesis.html">Куда всё идёт</a> · <a href="ru/orbis.html">Orbis</a> · <a href="ru/library.html">Библиотека</a> · <a href="ru/frontier.html">Фронтир</a> · <a href="ru/whitepaper.html">Белая книга</a> · <a href="ru/contribute.html">Участие</a> · <a href="ru/log.html">Журнал</a></nav></noscript>
+
+<main id="main">
+
+<section class="band-top" aria-labelledby="page-title">
+  <div class="sky" data-sky="band" data-mood="fog" aria-hidden="true"></div>
+  <div class="art" aria-hidden="true"><canvas class="bio" data-piece="nave" data-seed="2"></canvas></div>
+  <div class="wrap">
+    <p class="eyebrow"><span>Проводник</span><span class="sep" aria-hidden="true"></span><span>III</span></p>
+    <h1 id="page-title"><span data-guide>Virgil</span> знает дорогу. <em>Куда идти, выбираете вы.</em></h1>
+    <p class="lede">Нажмите Meta+Space и скажите или потрогайте то, что хотите: крупнее текст, вечер потеплее, осень. Рабочий стол меняется у вас на глазах, а карточка спрашивает: оставить или отменить. Изменение всей системы сначала собирается и требует вашего пароля. Его зовут <span data-guide>Virgil</span>, пока вы не дадите другое имя.</p>
+    <p class="rename"><label for="guide-name">Назовите его</label><input id="guide-name" type="text" value="Virgil" maxlength="24" autocomplete="off" spellcheck="false"><span class="rename-note">сохраняется только в этом браузере</span></p>
+  </div>
+</section>
+
+<section id="today" aria-labelledby="today-title" data-index="Сегодня">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">01</span><span class="t">Virgil сегодня</span><span class="rule"></span><span class="st st-today">работает сегодня</span></div>
+    <h2 class="title reveal" id="today-title">Скажите, посмотрите, <span class="soft">оставьте или верните как было.</span></h2>
+    <p class="intro reveal">Virgil входит в Tlonix 0.1 и каждый день работает на эталонном ноутбуке. Настройкам и настроениям модель не нужна: они меняются за доли секунды, пока вы печатаете или тянете ползунок.</p>
+    <div class="stills-wrap">
+      <figure class="stills reveal" data-stills>
+        <div class="stills-frame">
+          <img class="on" src="img/guide/01-welcome.webp" width="680" height="1000" alt="Окно Virgil: поле ввода с надписью «Say what you want», три вещи на пробу и ползунки: светлая или тёмная тема, размер текста, яркость, ночной свет, громкость и акцентный цвет.">
+          <img src="img/guide/02-typing-autumn.webp" width="680" height="1000" alt="Слова «make it feel like autumn», набранные в окне, а под ними найденное настроение Autumn." loading="lazy">
+          <img src="img/guide/03-autumn-card.webp" width="680" height="1000" alt="Карточка «Autumn: moon gold accent, The garden of forking paths, warm evening light» с кнопками Keep, Undo, a bit less и a bit more." loading="lazy">
+          <img src="img/guide/04-autumn-less.webp" width="680" height="1000" alt="Та же карточка после «a bit less»: всё настроение разом ослаблено." loading="lazy">
+          <img src="img/guide/05-cosy.webp" width="680" height="1000" alt="Другое настроение, «Cosy evening: dark, moon gold accent, very warm evening light, dimmer, slower motion», со своими Keep и Undo." loading="lazy">
+        </div>
+        <ol class="stills-steps">
+          <li><button type="button" aria-current="true">Meta+Space открывает окно.</button></li>
+          <li><button type="button">Настроение находится по словам, пока вы печатаете.</button></li>
+          <li><button type="button">Применяется сразу, одной карточкой.</button></li>
+          <li><button type="button">Чуть меньше: всё настроение ослаблено.</button></li>
+          <li><button type="button">Другое настроение, другая карточка.</button></li>
+        </ol>
+        <figcaption class="cite">Кадры из собственных тестовых прогонов Virgil. Показанные значения условные, это не чей-то рабочий стол.</figcaption>
+      </figure>
+      <ul class="traits reveal">
+        <li><b>Окно</b><span>Meta+Space открывает одну строку, которая потом исчезает. По щелчку на Virgil он открывается как чат: в боковой панели ваши прежние чаты и его страницы, в середине разговор. Чаты хранятся на этом компьютере.</span></li>
+        <li><b>Разговор</b><span>Он помнит всё. Задайте свой вопрос другими словами или попросите ответить ещё раз: первый вариант остаётся, и к нему можно вернуться. Пишите следующий вопрос, пока он ещё отвечает, или читайте другой чат. Поиск ищет и внутри чатов. Модель на вашем компьютере помнит меньше.</span></li>
+        <li><b>Что он о вас знает</b><span>Скажите «Запомни, что я не ем мяса», и он запомнит это для всех следующих чатов. Он может сохранить и то, что вы упомянули, например переезд в мае; каждый раз он об этом сообщает, а «Отменить» убирает запись. Спросите «Что ты обо мне знаешь?», чтобы увидеть каждую строчку вашими же словами, забыть её или разрешить знать о ней только модели на этом компьютере.</span></li>
+        <li><b>Музыка по имени</b><span>Скажите «Включи мне Aphex Twin». Если эта музыка есть в вашей папке, она заиграет. Если среди ваших приложений есть музыкальный сервис, он откроется на странице этого исполнителя, а кнопку воспроизведения нажмёте вы. Если нет ни того ни другого, Virgil включит прямой эфир радио с музыкой того же рода и скажет, что это не Aphex Twin. Ошибка в написании имени не помеха.</span></li>
+        <li><b>Что-нибудь поспокойнее</b><span>Пока играет музыка, скажите «что-нибудь поспокойнее», «поживее» или «ещё в этом духе». Он отталкивается от того, что играет, и говорит, что выбрал. «Отменить» возвращает то, что было раньше.</span></li>
+        <li><b>Сначала попробуйте программу</b><span>Скажите «Дай мне попробовать Blender». Он откроется без установки. Закройте его — и его нет; сохранённые файлы остаются. Потом Virgil спросит, хотите ли вы оставить программу. Перед большой загрузкой или запуском программы, код которой автор держит закрытым, он сначала спрашивает.</span></li>
+        <li><b>Спросите другой ИИ</b><span>Под ответом нажмите «Спросить другой ИИ» и выберите. Он ответит на тот же вопрос, а первый ответ останется рядом. Тот ИИ, которым вы обычно пользуетесь, не меняется.</span></li>
+        <li><b>Закрепите чат наверху</b><span>В списке чатов нажмите «…» рядом с чатом, затем «Закрепить». Он останется наверху, каким бы старым ни был. «Открепить» отпускает его.</span></li>
+        <li><b>Как называются ваши чаты</b><span>Чат получает имя по вашим первым словам, без «Эй, Virgil, не мог бы ты». Чтобы дать другое, нажмите «…» рядом с ним, затем «Переименовать».</span></li>
+        <li><b>Настройки</b><span>Восемь страниц, и на каждой Virgil: начните печатать, чтобы найти настройку, или спросите — ответ придёт, не уводя со страницы.</span></li>
+        <li><b>Когда компьютер зависает</b><span>Рабочий стол важнее любой программы. Если ему всё же приходится ждать, Tlonix записывает, что было самым загруженным, и эти записи переживают нажатие кнопки питания.</span></li>
+        <li><b>Часы</b><span>Щёлкните по времени: месяц, погода, будильники, таймеры, другие города и новости только из источников, которые добавили вы.</span></li>
+        <li><b>Settings by name</b><span>59 of them, from text size, displays, power and region to the World and look under the sky. He finds them by their everyday names; you change them by touch.</span></li>
+        <li><b>Настроения</b><span>45 настроений, которые называют словами: <q>autumn</q>, <q>cosy evening</q>, <q>cinema</q>, <q>night owl</q>. Каждое — несколько настроек сразу, показанных одной карточкой с «чуть меньше» и «чуть больше». Они отзываются и на немецком, французском, испанском и португальском.</span></li>
+        <li><b>Оставить или отменить</b><span>То, что вы говорите или печатаете, делается и сохраняется сразу; «отменить» убирает самое новое, затем то, что было перед ним. То, что вы трогаете или тянете, ждёт кнопки «Оставить», и закрытие окна тоже это сохраняет. Сохранённые настройки применяются при каждом входе, а в «Изменениях» они перечислены, и у каждой своя кнопка «Отменить».</span></li>
+        <li><b>Система</b><span>Приложение или часовой пояс: он показывает точные строки, сначала собирает новую систему и переключается только после того, как вы введёте пароль в системном диалоге. Прав root у него не бывает.</span></li>
+        <li><b>Голос</b><span>По желанию. Удерживайте Meta+Alt+Space, говорите и отпустите; или коснитесь этих клавиш, чтобы начать беседу: он отвечает и снова слушает, пока вы не скажете «that is all». Что вас слушает, выбираете вы и заранее видите размер: модель на самом компьютере, от примерно 150 МБ загрузки, или компания в интернете с вашим собственным ключом.</span></li>
+        <li><b>Исследование</b><span>С моделью в интернете он ищет в сети, читает страницы и говорит, откуда что взято. Попросите отчёт — и он напишет одну страницу с источниками в ваши «Документы».</span></li>
+        <li><b>Собственный рабочий стол</b><span>Для страниц, которыми нужно пользоваться: он открывает свой браузер, ищет даты, ставит фильтры, заполняет формы. Вы можете наблюдать и остановить его, а ваша мышь остаётся вашей. Всё, что длиннее слов поискового запроса, он показывает вам, прежде чем напечатать. Нужны Firefox и модель в интернете.</span></li>
+        <li><b>Новый Мир</b><span>Опишите место: «маяк на замёрзшем море». Он напишет его, нарисует в сумерках, в полдень, ночью и в снегу и доработает у вас на глазах. Это занимает несколько минут. Затем Мир встаёт под настоящее небо на вашем рабочем столе, а отмена возвращает прежний. Нужна сильная модель в интернете.</span></li>
+        <li><b>Ваша учётная запись</b><span>Никогда не обязательна. Если вы вошли в OrangeCat, он знает ваш календарь и список дел и может давать работу вашим ботам и проектам в Loki. Всё, что дойдёт до других людей, ждёт вашего согласия.</span></li>
+        <li><b>Этот компьютер в Loki</b><span>Скажите «подключи этот компьютер к моему Loki». Он покажет код, вы введёте его в Loki, и Loki сможет присылать работу на этот компьютер. Спросить, подключён ли он, можно в любой момент. В Настройках есть кнопка, чтобы отключить его.</span></li>
+        <li><b>Loki и OrangeCat как приложения</b><span>Каждый открывается в своём окне: ваши проекты, агенты и сайты или ваш день, дела и боты. Один вход для обоих и для Virgil. Всё остальное — на их сайтах, в одном нажатии.</span></li>
+        <li><b>Говорите с Котом и своими ботами</b><span>В окне OrangeCat, в разделе «Talk». Это тот же разговор, что и на сайте. Когда бот хочет сделать то, на что нужно ваше «да», он спрашивает прямо там.</span></li>
+        <li><b>Ваш терминал рядом с Virgil</b><span>Если вы работаете в терминале, скажите «поставь мой терминал рядом с собой». Он читает его, когда вы спрашиваете, что там что-то значит, и запускает строку только после того, как вы её увидели и сказали «да», в отдельной вкладке. Чтобы менять ваш компьютер, терминал ему не нужен.</span></li>
+        <li><b>Что говорит закон</b><span>Спросите «может ли арендодатель поднять плату?», и перед ответом он найдёт действующую статью и даст вам ссылку на неё. Для Швейцарии и её кантонов, Лихтенштейна и Люксембурга, из Solon. Слова поиска уходят в Solon. Он не юрист.</span></li>
+      </ul>
+    </div>
+    <figure class="shot-desk reveal">
+      <img src="img/guide/desktop-night-owl.webp" width="1280" height="800" alt="Рабочий стол Tlonix на тестовой машине, тёмный и очень тёплый, поверх него карточка Virgil «Night owl: dark, very warm evening light, dimmer»." loading="lazy">
+      <figcaption class="cite">Настроение Night owl на тестовой машине: тёмная тема, очень тёплый вечерний свет, приглушённее.</figcaption>
+    </figure>
+    <p class="cite reveal">Как его установить — на <a href="ru/install.html">странице установки</a>.</p>
+  </div>
+</section>
+
+<section id="leaves" aria-labelledby="leaves-title" data-index="Что уходит">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">02</span><span class="t">Что покидает компьютер</span><span class="rule"></span><span class="st st-today">работает сегодня</span></div>
+    <h2 class="title reveal" id="leaves-title">По умолчанию ничего. <span class="soft">Уходит ли что-нибудь, решаете вы.</span></h2>
+    <p class="intro reveal">Платного варианта по умолчанию нет, учётной записи тоже. Даже вовсе без модели он меняет всё, что знает по имени.</p>
+    <ul class="statlist reveal">
+      <li><span>Настройки, настроения, «Оставить» и «Отменить»</span><span class="quiet">ничего не уходит</span></li>
+      <li><span>Разговор с ним: речь превращается в текст на компьютере</span><span class="quiet">ничего не уходит</span></li>
+      <li><span>Модель на этом компьютере (по умолчанию выключена)</span><span class="quiet">ничего не уходит</span></li>
+      <li><span>Ваш собственный ключ API</span><span class="quiet">то, что вы говорите, и то, что он читает для ответа, уходит этому провайдеру: настройки, состояние компьютера с последними строками ошибок из журнала, его конфигурация без секретов и снимок экрана, когда вы спрашиваете о том, что на нём</span></li>
+      <li><span>Ваш собственный Claude Code</span><span class="quiet">то же самое — в Anthropic, под вашей учётной записью</span></li>
+    </ul>
+  </div>
+</section>
+
+<section id="manner" aria-labelledby="manner-title" data-index="Манера">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">03</span><span class="t">Его манера</span><span class="rule"></span><span class="st st-plan">в планах</span></div>
+    <h2 class="title reveal" id="manner-title">Он идёт впереди <span class="soft">и оборачивается, чтобы объяснить.</span></h2>
+    <p class="intro reveal">Хороший проводник не ждёт у дверей, пока вы спросите дорогу. Он замечает, где вы, говорит, что видит, и предлагает. И умеет вовремя помолчать.</p>
+    <ul class="traits reveal">
+      <li><b>Учит</b><span>Простыми словами говорит, что делает и как работает машина, в вашем темпе. Всегда можно спросить почему.</span></li>
+      <li><b>Предлагает</b><span>Следующий полезный шаг, один раз: <q>На этом ноутбуке пока нет ни одной резервной копии. Настроить копирование на ваш собственный диск?</q></span></li>
+      <li><b>Ведёт</b><span>Через первый запуск, входы и выборы: раскладывает варианты и цену каждого, а решаете вы.</span></li>
+      <li><b>Помнит</b><span>Ваш вкус, привычки и то, от чего вы отказались, — с вашего согласия, на вашей машине.</span></li>
+      <li><b>Говорит</b><span>Своим голосом, отвечая вашему. Перебивает только тогда, когда это важно.</span></li>
+    </ul>
+    <p class="cite reveal">Сегодня Virgil приходит, когда вы нажимаете Meta+Space, и говорит только словами на экране. Манера, описанная выше, — это план.</p>
+  </div>
+</section>
+
+<section id="loop-section" aria-labelledby="loop-title" data-index="Цикл">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">04</span><span class="t">Цикл изменений</span><span class="rule"></span><span class="st st-today">работает сегодня</span></div>
+    <h2 class="title reveal" id="loop-title">Восемь шагов. <span class="soft">Последний работает, пока существует старое поколение.</span></h2>
+    <p class="intro reveal">Virgil проходит этот цикл для настроек и настроений, которые знает, для приложений и часового пояса, а с выбранной вами моделью — для любого другого изменения, которое предлагает.</p>
+    <p class="intro reveal" data-gap="3"><b>Почему вся операционная система.</b> Другим помощникам дают доступ к компьютеру, сделанному для рук: они щёлкают, печатают и открывают файлы, а то, что они меняют, разбросано по всей машине и с трудом поддаётся отмене. Здесь сам компьютер записан.</p>
+    <details class="how reveal"><summary>Как?</summary><div class="how-body"><p>Проводник может прочесть его целиком, потому что вся система — один текст; он меняет её одной транзакцией, которая либо собирается полностью, либо не выполняется вовсе; и каждая прежняя версия остаётся в одном шаге. В этом разница между помощником, который пользуется вашим компьютером, и помощником, который может его понять.</p></div></details>
+    <details class="how reveal"><summary>Как?</summary><div class="how-body"><p>Проводник никогда не правит работающую систему. Он вписывает изменение в описание компьютера, собирает рядом со старой целую новую систему и переключается, только если сборка удалась. Потом смотрит на экран, чтобы проверить результат. Virgil делает это для приложений и часового пояса, а с выбранной вами моделью — для любого другого изменения, которое предлагает. Агента в терминале эти шаги ничем, кроме договорённости, не связывают.</p><p class="eg"><span class="label">Пример:</span> вы говорите, что текст слишком мелкий. Он увеличивает масштаб шрифта в описании, собирает, переключается и показывает вам снимок экрана. Если вы говорите «нет», он возвращает прежнюю версию. Это возвращает систему, но не ваши файлы и не то, что уже отправлено; <a href="ru/technology.html#what-undo-restores">что восстанавливает откат</a>.</p><p class="how-ask"><a href="ru/glossary.html" class="ask-link" data-ask="How does the guide change my computer, and how do I undo it?">Спросите об этом <span data-guide-name>Virgil</span></a></p></div></details>
+    <div class="split">
+      <figure class="loop reveal" id="loop">
+        <svg viewBox="0 0 400 380" aria-hidden="true">
+          <circle class="ring" cx="200" cy="200" r="125"/>
+          <circle class="arc" cx="200" cy="200" r="125" transform="rotate(-90 200 200)" stroke-dasharray="785.4" stroke-dashoffset="785.4"/>
+          <g class="node" data-i="0"><circle cx="200.0" cy="75.0" r="5"/><text x="200" y="58" text-anchor="middle">Intent</text></g>
+          <g class="node" data-i="1"><circle cx="288.4" cy="111.6" r="5"/><text x="304" y="101" text-anchor="start">Plan</text></g>
+          <g class="node" data-i="2"><circle cx="325.0" cy="200.0" r="5"/><text x="347" y="205" text-anchor="start">Build</text></g>
+          <g class="node" data-i="3"><circle cx="288.4" cy="288.4" r="5"/><text x="304" y="309" text-anchor="start">Explain</text></g>
+          <g class="node" data-i="4"><circle cx="200.0" cy="325.0" r="5"/><text x="200" y="360" text-anchor="middle">Approve</text></g>
+          <g class="node" data-i="5"><circle cx="111.6" cy="288.4" r="5"/><text x="96" y="309" text-anchor="end">Switch</text></g>
+          <g class="node" data-i="6"><circle cx="75.0" cy="200.0" r="5"/><text x="53" y="205" text-anchor="end">Check</text></g>
+          <g class="node" data-i="7"><circle cx="111.6" cy="111.6" r="5"/><text x="96" y="101" text-anchor="end">Undo</text></g>
+          <text class="center-n" x="200" y="206" text-anchor="middle" id="loop-n">n</text>
+          <text class="center-k" x="200" y="232" text-anchor="middle">generation</text>
+        </svg>
+        <figcaption class="sr">Цикл изменений в восьми шагах, перечисленных рядом.</figcaption>
+      </figure>
+      <ol class="loop-steps reveal" id="loop-steps">
+        <li><b>Намерение</b><span>Вы говорите, чего хотите, своими словами.</span></li>
+        <li><b>План</b><span>Он правит flake. Всё предложение — это текстовый diff.</span></li>
+        <li><b>Сборка</b><span>Он собирает новую систему, не переключаясь на неё. Если сборка не удалась, ничего не изменилось. Сборка доказывает, что изменение собирается, а не то, что оно делает то, о чём вы просили.</span></li>
+        <li><b>Объяснение</b><span>Одна-две простые фразы, а diff — в одном щелчке.</span></li>
+        <li><b>Согласие</b><span>Ваше «да». Для изменений системы, которые делает Virgil, — ваш пароль в системном диалоге; прав root у него не бывает. В планах: ваша собственная политика, которая может заранее одобрять мелкие обратимые изменения. Агента в терминале удерживает только ваш пароль <code>sudo</code>.</span></li>
+        <li><b>Переключение</b><span>Новое поколение становится работающей системой. Если переключение сорвалось на полпути, система может остаться переключённой частично; самостоятельный возврат запланирован.</span></li>
+        <li><b>Проверка</b><span>Он проверяет, что изменение сделало то, о чём вы просили: служба работает, настройка видна, вещь действует. Сегодня вручную, по снимку экрана.</span></li>
+        <li><b>Отмена</b><span>«Отмени это» возвращает систему к предыдущему поколению, пока оно существует (эталонный ноутбук хранит две недели). Файлы, сообщения, платежи и переносы данных это не отменяет; см. <a href="ru/guide.html#safety">что ему никогда нельзя делать в одиночку</a>.</span></li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<section id="try" aria-labelledby="try-title" data-index="Попробуйте">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">05</span><span class="t">Попробуйте</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="try-title">Спросите. <span class="soft">Посмотрите, что бы он сделал.</span></h2>
+    <p class="intro reveal">Симуляция, работающая на этой странице: ничего не устанавливается и ничего не покидает ваш браузер. В diff настоящие опции NixOS; вывод сборки сокращён.</p>
+    <div class="sim reveal" id="sim">
+      <div class="sim-asks" role="group" aria-label="Что спросить">
+        <button type="button" class="chip" data-demo="wifi">У меня всё время отваливается Wi-Fi.</button>
+        <button type="button" class="chip" data-demo="model">Хочу ИИ-модель, работающую без интернета.</button>
+        <button type="button" class="chip" data-demo="blender">Установи Blender.</button>
+        <button type="button" class="chip" data-demo="delete">Удали мои старые загрузки.</button>
+      </div>
+      <div class="sim-thread" aria-live="polite">
+        <p class="sim-empty">Выберите, о чём спросить.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="safety" aria-labelledby="safety-title" data-index="Безопасность">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">06</span><span class="t">Что ему никогда нельзя делать в одиночку</span><span class="rule"></span><span class="st st-plan">в планах</span></div>
+    <h2 class="title reveal" id="safety-title">Власть там, где изменение можно откатить. <span class="soft">Пределы там, где нельзя.</span></h2>
+    <p class="intro reveal">Откат охватывает систему, пока хранится прежнее поколение. Внешний мир он не охватывает: удалённый файл, отправленное сообщение или платёж не отменить, загрузив вчерашнее поколение. Всё это отгорожено.</p>
+    <div class="never reveal">
+      <div>
+        <span class="label">Всегда явное «да», каждый раз</span>
+        <ul data-gap="s">
+          <li>удаление ваших данных</li>
+          <li>трата денег</li>
+          <li>отправка сообщений и публикации от вашего имени</li>
+          <li>перевод средств или ключей</li>
+        </ul>
+        <p class="body" data-gap="s">Никакая политика не может одобрить это заранее.</p>
+      </div>
+      <div>
+        <span class="label">Против prompt injection — с первой строки</span>
+        <ul data-gap="s">
+          <li>Исходите из того, что проводника можно обмануть тем, что он читает: веб-страницами, почтой, файлами, выводом программ. Никто не может обещать обратного. Цель устройства такова: обманутый проводник может только предлагать.</li>
+          <li>Предложение, восходящее к чему-то прочитанному им, помечается, всегда требует вашего «да» и не может затрагивать данные, деньги или сообщения. Как часто люди одобряют такие предложения, будут измерять, а не предполагать.</li>
+          <li>Секреты попадают в контекст модели, только когда этого требует задача, и никогда не уходят третьей стороне без согласия.</li>
+        </ul>
+      </div>
+    </div>
+    <p class="cite reveal">Полная модель доверия и угроз — в <a href="ru/whitepaper.html#safety">белой книге</a>.</p>
+  </div>
+</section>
+
+<section id="models" aria-labelledby="models-title" data-index="Модели">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">07</span><span class="t">Чем он думает</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="models-title">Любая модель. <span class="soft">В том числе такая, что никогда не покидает машину.</span></h2>
+    <p class="intro reveal">Настройкам и настроениям модель не нужна. Для других желаний (<q>сделай, чтобы выглядело как подводная лодка</q>) вы выбираете, кто будет думать, на одной странице в окне Virgil: модель на этом компьютере, компания с вашим собственным ключом или ваш собственный Claude Code. Если не выбрано ничего, компьютер полноценен и вовсе без ИИ.</p>
+    <details class="how reveal"><summary>Как?</summary><div class="how-body"><p>Проводник — одна программа среди прочих, а не пол, на котором они стоят. Локальная модель работает на вашей машине; к облачной обращаются, только если вы добавили её ключ.</p><p class="eg"><span class="label">Пример:</span> отключите сеть. Компьютер и его программы продолжают работать, и модель на компьютере тоже, если вы её включили; соединение нужно только облачной модели.</p><p class="how-ask"><a href="ru/glossary.html" class="ask-link" data-ask="Which model does the guide use, and what works without one?">Спросите об этом <span data-guide-name>Virgil</span></a></p></div></details>
+    <div class="ai">
+      <article class="reveal">
+        <div class="top-row"><span class="label">Язык, локально</span><span class="st st-today">работает сегодня</span></div>
+        <h3>Модель на вашем собственном компьютере.</h3>
+        <p>С системой не поставляется ни одна. Откройте «Модели» в окне Virgil, посмотрите, сколько модель скачивает и сколько памяти занимает, и нажмите Get. Пароль не нужен, а Remove освобождает место. Чтобы она была у всех пользователей компьютера, достаточно одной строки: <code>tlonix.ai.local.enable = true;</code></p>
+        <details class="how"><summary>Как?</summary><div class="how-body"><p>Предлагаются две; обе измерены на четырёхъядерном ноутбуке 2021 года на шестнадцати желаниях, которым нужна модель. Большая, для компьютеров с 16 ГБ памяти, справилась с 11, примерно по 7 секунд на каждое. Маленькая, для 8 ГБ, справилась с 4, примерно по 4 секунды. Первый ответ после запуска занимает до полуминуты. Virgil подскажет, какая подходит вашему компьютеру.</p></div></details>
+        <div class="facts"><span>Ollama</span><span>по умолчанию выключена</span><span>работает без интернета</span></div>
+        <div class="links"><a href="https://ollama.com/">Ollama</a><a href="https://github.com/ggml-org/llama.cpp">llama.cpp</a></div>
+      </article>
+      <article class="reveal">
+        <div class="top-row"><span class="label">Изображения, локально</span><span class="st st-dev">в разработке</span></div>
+        <h3>Живопись на вашем собственном оборудовании.</h3>
+        <p>stable-diffusion.cpp с FLUX.2-klein-4B, моделью под Apache-2.0. Её опубликованным весам нужно около 13 ГБ видеопамяти; файл, из которого она запускается здесь, — около 5 ГБ, и какое это квантование, ещё предстоит указать.</p>
+        <details class="how"><summary>Как?</summary><div class="how-body"><p>Она уже работает на процессоре эталонного ноутбука, медленно: больше десяти минут на изображение. Так пишутся новые Миры без всякого ключа.</p></div></details>
+        <div class="facts"><span>FLUX.2-klein-4B</span><span>Apache-2.0</span><span>файл ~5 ГБ</span></div>
+        <div class="links"><a href="https://github.com/leejet/stable-diffusion.cpp">stable-diffusion.cpp</a><a href="https://huggingface.co/black-forest-labs/FLUX.2-klein-4B">карточка модели</a></div>
+      </article>
+      <article class="reveal">
+        <div class="top-row"><span class="label">Облачные, ваши ключи</span><span class="legend-st"><span class="st st-today">ключ Anthropic, Claude Code: работает сегодня</span><span class="st st-plan">другие провайдеры: запланировано</span></span></div>
+        <h3>Приносите свои ключи. Или не приносите.</h3>
+        <p>Ваш собственный ключ Anthropic, хранящийся в системной связке ключей, или ваш собственный Claude Code. Тогда то, что вы говорите, и то, что он читает для ответа, уходит этому провайдеру. GPT, Grok и Gemini запланированы. Настольные приложения самих поставщиков уже установлены.</p>
+        <div class="facts"><span>системная связка ключей</span><span>ваша учётная запись</span><span>без платного по умолчанию</span></div>
+        <div class="links"><a href="ru/technology.html#defaults">Что уже поставляется</a></div>
+      </article>
+      <article class="reveal">
+        <div class="top-row"><span class="label">Тяжёлая работа</span><span class="st st-plan">в планах</span></div>
+        <h3>Одолжите машину помощнее.</h3>
+        <p>Слабый ноутбук передаёт сборки и модели более мощному компьютеру, который принадлежит вам, через удалённые сборщики Nix. Эту возможность самого Nix можно уже сегодня настроить вручную; вариант с проводником запланирован, а сдача мощностей незнакомцам — это <a href="ru/orbis.html">Orbis</a>.</p>
+        <div class="facts"><span>nix.distributedBuilds</span><span>через SSH</span></div>
+        <div class="links"><a href="https://nix.dev/manual/nix/latest/advanced-topics/distributed-builds">Nix: распределённые сборки</a></div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section id="guide-status" aria-labelledby="gs-title" data-index="Состояние">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">08</span><span class="t">Состояние по частям</span><span class="rule"></span></div>
+    <h2 class="sr" id="gs-title">Состояние проводника</h2>
+    <ul class="statlist reveal">
+      <li><span>Окно в одном нажатии (Meta+Space); 59 настроек по имени, вживую, с «Оставить» и «Отменить»</span><span class="st st-today">работает сегодня</span></li>
+      <li><span>45 настроений одной карточкой, чуть меньше или чуть больше, на пяти языках</span><span class="st st-today">работает сегодня</span></li>
+      <li><span>Включает радио по жанру или названию, открывает приложения и веб-сервисы по имени, хранит прошлые разговоры, позволяет выбрать модель</span><span class="st st-today">работает сегодня</span></li>
+      <li><span>Приложения и часовой пояс: сначала сборка, переключение после вашего пароля в системном диалоге</span><span class="st st-today">работает сегодня</span></li>
+      <li><span>Разговор с ним: речь превращается в текст на компьютере</span><span class="st st-today">работает сегодня</span></li>
+      <li><span>Модель на компьютере, ваш собственный ключ, ваш собственный Claude Code</span><span class="st st-today">работает сегодня</span></li>
+      <li><span>Любое другое изменение: правка flake, пробная сборка, переключение, проверка</span><span class="st st-hand">работает сегодня, вручную</span></li>
+      <li><span>Настройки региона, питания и мониторов; речь на других языках</span><span class="st st-plan">в планах</span></li>
+      <li><span>Собственный голос; учит, предлагает, ведёт</span><span class="st st-plan">в планах</span></li>
+      <li><span>Политика, заранее одобряющая мелкие изменения; самостоятельный возврат после неудачного переключения</span><span class="st st-plan">в планах</span></li>
+      <li><span>Память о человеке, с его согласия</span><span class="st st-plan">в планах</span></li>
+    </ul>
+    <div class="cta reveal" data-gap="5"><a class="btn primary" href="ru/whitepaper.html#safety">Модель безопасности целиком</a> <a class="btn" href="ru/manual.html#change-loop">Цикл в виде команд</a></div>
+    <div data-signup="guide"></div>
+  </div>
+</section>
+
+</main>
+</body>
+</html>

@@ -37,6 +37,34 @@
         "<p><code>tlonix try blender</code>, e o Blender abre. Feche, e ele não está no seu menu nem faz parte do seu sistema. Funciona com qualquer um de cerca de cem mil programas; o tamanho do download é dito antes. Com <code>--clean</code>, o programa recebe uma pasta pessoal vazia, que depois é jogada fora.</p>",
         "<p><code>tlonix code --box</code> inicia seu ajudante de programação em uma caixa: ele vê o projeto em que você está e nenhuma das suas outras pastas, chaves ou senhas. A rede fica aberta, porque a maioria dos ajudantes pensa on-line.</p>"
       ]
+    },
+    "ru": {
+      "title": "Попробуйте любую программу без установки, и коробка для помощника по коду",
+      "body": [
+        "<p><code>tlonix try blender</code> — и открывается Blender. Закройте его, и его нет ни в меню, ни в системе. Это работает с любой из примерно ста тысяч программ; сначала называется объём загрузки. С <code>--clean</code> программа получает пустую домашнюю папку, которая потом выбрасывается.</p>",
+        "<p><code>tlonix code --box</code> запускает помощника по коду в коробке: он видит проект, в котором вы находитесь, и никакие ваши другие папки, ключи и пароли. Сеть остаётся открытой, потому что большинство помощников думают в сети.</p>"
+      ]
+    },
+    "ja": {
+      "title": "どのプログラムもインストールせずに試せて、コーディング助手には箱を",
+      "body": [
+        "<p><code>tlonix try blender</code>でBlenderが開きます。閉じれば、メニューにもシステムにも残りません。約10万のプログラムのどれでも使え、ダウンロードの容量は先に伝えます。<code>--clean</code>を付けると、プログラムは後で捨てる空のホームフォルダーを使います。</p>",
+        "<p><code>tlonix code --box</code>は、コーディング助手を箱の中で起動します。今いるプロジェクトだけが見え、他のフォルダー、鍵、パスワードは見えません。ほとんどの助手はオンラインで考えるため、ネットワークは開いたままです。</p>"
+      ]
+    },
+    "zh": {
+      "title": "任何程序不安装就能试，编程助手有自己的盒子",
+      "body": [
+        "<p><code>tlonix try blender</code>，Blender 就打开了。关掉它，它不在你的菜单里，也不是系统的一部分。大约十万个程序中的任何一个都适用；下载大小会先告知。加 <code>--clean</code>，程序得到一个空的主目录，用完即弃。</p>",
+        "<p><code>tlonix code --box</code> 在盒子里启动编程助手：它能看到你所在的项目，看不到其他文件夹、密钥或密码。网络保持开放，因为大多数助手在线上思考。</p>"
+      ]
+    },
+    "ko": {
+      "title": "설치 없이 어떤 프로그램이든 써 보기, 그리고 코딩 도우미를 위한 상자",
+      "body": [
+        "<p><code>tlonix try blender</code>를 실행하면 Blender가 열립니다. 닫으면 메뉴에도 없고 시스템의 일부도 아닙니다. 약 10만 개 프로그램 가운데 어느 것이든 되며, 다운로드 크기를 먼저 알려 줍니다. <code>--clean</code>을 붙이면 프로그램은 빈 홈 폴더를 받고, 그 폴더는 나중에 버려집니다.</p>",
+        "<p><code>tlonix code --box</code>는 코딩 도우미를 상자 안에서 시작합니다. 도우미는 지금 있는 프로젝트만 보고, 다른 폴더, 키, 비밀번호는 보지 못합니다. 대부분의 도우미는 온라인에서 생각하므로 네트워크는 열려 있습니다.</p>"
+      ]
     }
   }
 }

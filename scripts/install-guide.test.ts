@@ -24,13 +24,18 @@ describe("the install guide", () => {
     expect(guide).not.toMatch(/Full or Light|Full \(modern PC\)/);
   });
 
-  it.each(["de", "fr", "es", "pt-BR"])("says what to do when it does not start in %s", (locale) => {
-    const messages = read(`${locale}/messages.js`);
-    const words = JSON.parse(messages.slice(messages.indexOf("{"), messages.lastIndexOf("}") + 1));
-    expect(said.length).toBeGreaterThan(8);
-    for (const line of said.filter((s) => !/Virgil|on my laptop/.test(s))) {
-      expect(words[line], line).toBeTruthy();
-      expect(words[line], line).not.toBe(line);
-    }
-  });
+  it.each(["de", "fr", "es", "pt-BR", "ru", "ja", "zh", "ko"])(
+    "says what to do when it does not start in %s",
+    (locale) => {
+      const messages = read(`${locale}/messages.js`);
+      const words = JSON.parse(
+        messages.slice(messages.indexOf("{"), messages.lastIndexOf("}") + 1),
+      );
+      expect(said.length).toBeGreaterThan(8);
+      for (const line of said.filter((s) => !/Virgil|on my laptop/.test(s))) {
+        expect(words[line], line).toBeTruthy();
+        expect(words[line], line).not.toBe(line);
+      }
+    },
+  );
 });

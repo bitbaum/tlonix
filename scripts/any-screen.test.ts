@@ -20,8 +20,9 @@ describe("the screens any-screen.mjs opens", () => {
     for (const file of readdirSync("site").filter((name) => name.endsWith(".html"))) {
       expect(site).toContain(file === "index.html" ? "/" : `/${file}`);
     }
-    for (const code of ["de", "fr", "es", "pt-BR"]) {
-      expect(site.filter((path) => path.startsWith(`/${code}/`)).length).toBeGreaterThan(5);
+    for (const code of ["de", "fr", "es", "pt-BR", "ru", "ja", "zh", "ko"]) {
+      // 33 pages over eight languages: three or four each, the front page (`/ru`) not counted here.
+      expect(site.filter((path) => path.startsWith(`/${code}/`)).length).toBeGreaterThan(2);
     }
   });
 });

@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="ko" dir="ltr" data-locale="ko" class="no-js">
+<head>
+<base href="../">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>앞으로의 방향 · Tlonix</title>
+<meta name="description" content="컴퓨팅이 어디로 가고 있으며 Tlonix가 왜 지금처럼 만들어졌는지에 관한 열두 가지 주장입니다. 각 주장에는 근거, 설계에 주는 의미, 그리고 그 주장이 틀렸음을 입증할 조건을 함께 적었습니다.">
+<meta name="theme-color" content="#040405">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="img/brand/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="img/brand/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="앞으로의 방향 · Tlonix">
+<meta property="og:description" content="열두 가지 주장, 각각의 근거와 틀렸음을 입증할 조건.">
+<meta property="og:url" content="https://tlonix.com/ko/thesis.html">
+<link rel="canonical" href="https://tlonix.com/ko/thesis.html">
+<!-- i18n: the same page in each language -->
+<link rel="alternate" hreflang="en" href="https://tlonix.com/thesis.html">
+<link rel="alternate" hreflang="de" href="https://tlonix.com/de/thesis.html">
+<link rel="alternate" hreflang="fr" href="https://tlonix.com/fr/thesis.html">
+<link rel="alternate" hreflang="es" href="https://tlonix.com/es/thesis.html">
+<link rel="alternate" hreflang="pt-BR" href="https://tlonix.com/pt-BR/thesis.html">
+<link rel="alternate" hreflang="ru" href="https://tlonix.com/ru/thesis.html">
+<link rel="alternate" hreflang="ja" href="https://tlonix.com/ja/thesis.html">
+<link rel="alternate" hreflang="zh" href="https://tlonix.com/zh/thesis.html">
+<link rel="alternate" hreflang="ko" href="https://tlonix.com/ko/thesis.html">
+<link rel="alternate" hreflang="x-default" href="https://tlonix.com/thesis.html">
+<meta property="og:image" content="https://tlonix.com/img/brand/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="계산으로 그린 밤하늘 위의 Tlonix 워드마크">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="css/sky.css">
+<script src="brand.js"></script>
+<script src="js/tz-places.js"></script>
+<script src="js/astro.js"></script>
+<script src="js/theme.js"></script>
+<script>document.documentElement.classList.replace("no-js", "js")</script>
+<script src="js/vendor/langkit-format.js" defer></script>
+<script src="ko/messages.js" defer></script>
+<script src="js/common.js" defer></script>
+<script src="account/loader.js" defer></script>
+<script src="js/music.js" defer></script>
+<script src="js/sky-spec.js" defer></script>
+<script src="js/molecules-data.js" defer></script>
+<script src="js/molecules.js" defer></script>
+<script src="js/place.js" defer></script>
+<script src="js/sky-data.js" defer></script>
+<script src="js/sky.js" defer></script>
+</head>
+<body>
+<noscript><nav class="wrap noscript-nav" aria-label="페이지"><a href="ko/index.html">개요</a> · <a href="ko/sky.html">하늘</a> · <a href="ko/worlds.html">월드</a> · <a href="ko/music.html">음악</a> · <a href="ko/spiral.html">나선</a> · <a href="ko/start.html">시작하기</a> · <a href="ko/install.html">설치</a> · <a href="ko/apps.html">앱과 전환</a> · <a href="ko/guide.html">안내자 Virgil</a> · <a href="ko/manual.html">매뉴얼</a> · <a href="ko/hardware.html">하드웨어</a> · <a href="ko/mission.html">미션과 로드맵</a> · <a href="ko/technology.html">작동 방식</a> · <a href="ko/sovereignty.html">자유의 기술</a> · <a href="ko/orbis.html">The Orbis</a> · <a href="ko/library.html">라이브러리</a> · <a href="ko/frontier.html">프런티어</a> · <a href="ko/whitepaper.html">백서</a> · <a href="ko/contribute.html">기여하기</a> · <a href="ko/log.html">로그</a></nav></noscript>
+
+<main id="main">
+
+<section class="band-top" aria-labelledby="page-title">
+  <div class="sky" data-sky="band" data-mood="thin" aria-hidden="true"></div>
+  <div class="wrap">
+    <p class="eyebrow"><span>앞으로의 방향</span><span class="sep" aria-hidden="true"></span><span>2026년 12월 18일~19일 초안</span></p>
+    <h1 id="page-title">열두 가지 주장. <em>그리고 각각이 틀렸음을 입증할 조건.</em></h1>
+    <p class="lede">선언문이 아니라 논증입니다. 각 주장에는 그 근거, 설계에 주는 의미, 그리고 그 주장이 틀렸음을 보여 줄 관찰 결과가 함께 있습니다. 동의하기보다 허점을 찾고 싶어 하는 사람을 위해 썼습니다.</p>
+  </div>
+</section>
+
+<section id="brief" aria-labelledby="brief-title" data-index="요약">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">00</span><span class="t">요약</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="brief-title"><span class="soft">열두 단계로 보는</span> 논증.</h2>
+    <div class="th-body">
+<ol><li>에이전트가 컴퓨터를 조작하기 시작했고 앞으로 더 많이 하게 됩니다(예측). 에이전트는 신뢰할 만하지 않습니다.</li><li>따라서 에이전트에게 컴퓨터를 맡기려면 그 컴퓨터의 상태가 기록되어 있고 모든 변경을 되돌릴 수 있어야 합니다.</li><li>하나의 기술서로부터 구축되는 시스템이 바로 그것을 제공합니다. NixOS는 알려진 약점은 있지만 오늘날 그런 시스템 가운데 가장 완성도가 높습니다.</li><li>결과에 대한 신뢰는 외부에서 검증할 수 있어야 합니다. 만든 쪽의 외부, 그리고 모델의 외부에서입니다.</li><li>필요한 지능은 계속 저렴해지고, 그중 더 많은 부분이 사람들이 소유한 하드웨어에서 실행될 것입니다(예측).</li><li>하드웨어와 키와 모델을 소유한 사람이 그것이 누구의 에이전트인지 결정합니다.</li><li>사람은 그 안에서 무언가를 만들면서 시스템을 신뢰하고 그 안에서 살게 됩니다. 말로 설명해서 만드는 것이 일반적인 행위이며, 컴퓨터 설정은 그 한 가지 사례입니다.</li><li>기술서는 공유할 수 있으므로, 한 컴퓨터가 만드는 법을 익힌 것은 다른 컴퓨터도 만들 수 있습니다.</li><li>작업을 검증할 수 있고 소액으로 대가를 치를 수 있는 곳에서는 컴퓨터끼리 연산 능력을 빌려줄 것입니다(예측, 조건부). 오늘날 이에 해당하는 작업은 매우 적습니다.</li><li>사람과 기계가 네트워크를 통해 함께 생각한다는 긴 흐름은, 공학적으로는 주장 <a href="ko/thesis.html#claim-8">8</a>과 <a href="ko/thesis.html#claim-9">9</a>, 그리고 안내자의 기억으로 환원됩니다. 나머지는 은유이며 그렇게 표시합니다.</li><li>시스템은 자기 도구를 스스로 개선할 것입니다(예측). 각 개선이 다른 변경과 똑같은 루프를 거칠 때에만 안전합니다.</li><li>월드는 열린 방식으로 만들 때 가장 좋습니다. 많이 생성하고, 사람이 고르고, 남깁니다(예측).</li></ol>
+<p>주장 <a href="ko/thesis.html#claim-1">1</a>과 <a href="ko/thesis.html#claim-5">5</a>는 세상에 대한 예측입니다. 주장 2, 3, 4, 6은 <a href="ko/thesis.html#claim-1">주장 1</a>이 맞다면 따라 나오는 공학적 논증입니다. 주장 <a href="ko/thesis.html#claim-7">7</a>과 <a href="ko/thesis.html#claim-8">8</a>은 사람에 대한 내기입니다. <a href="ko/thesis.html#claim-9">주장 9</a>는 조건 대부분이 아직 충족되지 않은 조건부 예측입니다. <a href="ko/thesis.html#claim-10">주장 10</a>은 언어에 관한 진술입니다. 주장 <a href="ko/thesis.html#claim-11">11</a>과 <a href="ko/thesis.html#claim-12">12</a>는 라이브러리의 자기 개선 및 개방형 진화 서가에서 도출한 예측입니다.</p>
+<p class="th-jump">주장으로 바로 가기: <a href="ko/thesis.html#claim-1">1</a> <a href="ko/thesis.html#claim-2">2</a> <a href="ko/thesis.html#claim-3">3</a> <a href="ko/thesis.html#claim-4">4</a> <a href="ko/thesis.html#claim-5">5</a> <a href="ko/thesis.html#claim-6">6</a> <a href="ko/thesis.html#claim-7">7</a> <a href="ko/thesis.html#claim-8">8</a> <a href="ko/thesis.html#claim-9">9</a> <a href="ko/thesis.html#claim-10">10</a> <a href="ko/thesis.html#claim-11">11</a> <a href="ko/thesis.html#claim-12">12</a>, 또는 <a href="ko/thesis.html#summary">쉬운 말로 쓴 요약</a>.</p>
+<h3>읽는 법</h3>
+<ul>
+<li><a class="ref" href="ko/library.html#e09">E09</a> 같은 코드는 <a href="ko/library.html">라이브러리</a>의 저작을 가리키며, 거기에서 각 저작이 무엇이고 어디에서 읽을 수 있는지 알려 줍니다. "E10의 함께 보기 참조"는 해당 항목의 "함께 보기" 줄에 적힌 저작을 가리킵니다.</li>
+<li><span class="th-label">예측</span>은 미래에 관한 진술이라는 표시입니다. 나머지는 모두 현재나 과거에 관한 진술이며 확인할 수 있어야 합니다.</li>
+<li><span class="th-label">제안</span>은 주장이 반증될 수 있도록 우리가 정한 수치라는 표시입니다. 제안일 뿐 연구 결과가 아닙니다.</li>
+<li>2025년과 2026년의 저작은 초록을 근거로 인용합니다. 프리프린트는 동료 심사를 거치지 않았으며, 인용에 그 사실을 밝힙니다. 수치는 출처에 나온 그대로 날짜와 함께 제시합니다.</li>
+</ul>
+    </div>
+  </div>
+</section>
+
+<section class="th-claim" id="claim-1" aria-labelledby="claim-1-t" data-index="주장 1">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">01</span><span class="t">주장 1</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="claim-1-t">에이전트가 컴퓨터를 조작하게 됩니다</h2>
+    <div class="th-body">
+<p><b class="th-lead">주장.</b> 컴퓨터를 운영하는 일(설치, 설정, 수리, 구축) 가운데 점점 더 많은 부분을, 사람이 원한다고 말한 것에 따라 움직이는 소프트웨어 에이전트가 맡게 됩니다. <span class="th-label" title="a statement about the future">예측</span></p>
+<h3>근거</h3>
+<ul><li><a class="ref" href="ko/library.html#g09" title="Measuring AI Ability to Complete Long Software Tasks, Thomas Kwa, Ben West, Joel Becker, Amy Deng, Katharyn Garcia, Max Hasin and twenty further authors (METR)">G09</a>(2025)의 측정에 따르면, AI 에이전트가 절반의 확률로 완수하는 소프트웨어 작업의 길이는 2019년 이후 약 7개월마다 두 배가 되었습니다. 그 논문 당시 가장 좋은 모델의 수치는 약 50분이었습니다.</li><li>2024년 4월, 실제 데스크톱 작업 369개에서 사람은 72.36%를, 가장 좋은 모델은 12.24%를 완료했습니다(<a class="ref" href="ko/library.html#g08" title="OSWorld: Benchmarking Multimodal Agents for Open-Ended Tasks in Real Computer Environments, Tianbao Xie, Danyang Zhang, Jixuan Chen, Xiaochuan Li, Siheng Zhao, Ruisheng Cao and eleven further authors">G08</a>). 6개월 뒤 Anthropic은 스크린샷을 통해 데스크톱을 조작하는 모델을 공개 베타로 출시했습니다(2024년 10월 22일, <a class="ref" href="ko/library.html#g08" title="OSWorld: Benchmarking Multimodal Agents for Open-Ended Tasks in Real Computer Environments, Tianbao Xie, Danyang Zhang, Jixuan Chen, Xiaochuan Li, Siheng Zhao, Ruisheng Cao and eleven further authors">G08</a>의 함께 보기 참조). 이 벤치마크의 이후 점수는 확인하지 않았습니다.</li><li>2026년의 한 프리프린트에서, Nix 패키지를 작성하는 에이전트는 466개 작업 중 95.3%에서 빌드되는 패키지를 만들었고, 단발 생성 도구는 5.6%였습니다(<a class="ref" href="ko/library.html#g14" title="Vibenix: Agentic Software Packaging and Maintenance with Nix, Martim Monis, Martin Schwaighofer, Nuno Saavedra, Alexandra Mendes, Rene Mayrhofer and João F. Ferreira">G14</a>, 동료 심사 전).</li><li>주요 운영체제 업체들은 내장 AI 어시스턴트를 발표했거나 출시했지만, 아직 어느 것도 OS 전체를 선언적으로 관리하지는 않습니다.</li><li>이 생각은 오래되었고 이미 정확하게 표현된 바 있습니다. 사람은 목표를 정하고 판단하며, 기계는 반복적인 일을 합니다(<a class="ref" href="ko/library.html#b02" title="Man-Computer Symbiosis, J. C. R. Licklider">B02</a>, 1960; <a class="ref" href="ko/library.html#i04" title="The Computer as a Communication Device, J. C. R. Licklider and Robert W. Taylor">I04</a>, 1968).</li></ul>
+<h3>설계가 감안해야 할 반대 근거</h3>
+<ul><li>신뢰성은 최고 성능에 한참 못 미칩니다. 2024년 가장 좋은 에이전트들은 현실적인 고객 서비스 작업의 절반도 풀지 못했고, 한 영역에서 같은 작업을 여덟 번 중 여덟 번 모두 푼 경우는 4분의 1 미만이었습니다(<a class="ref" href="ko/library.html#j03" title="τ-bench: A Benchmark for Tool-Agent-User Interaction in Real-World Domains, Shunyu Yao, Noah Shinn, Pedram Razavi and Karthik Narasimhan">J03</a>).</li><li>2025년의 한 대조 실험에서, AI 도구를 쓴 숙련된 오픈 소스 개발자들은 시간이 19% 더 걸렸습니다. 이들은 도구가 시간을 24% 줄여 줄 것이라고 예상했었습니다(<a class="ref" href="ko/library.html#j03" title="τ-bench: A Benchmark for Tool-Agent-User Interaction in Real-World Domains, Shunyu Yao, Noah Shinn, Pedram Razavi and Karthik Narasimhan">J03</a>의 함께 보기 참조).</li><li><a class="ref" href="ko/library.html#g14" title="Vibenix: Agentic Software Packaging and Maintenance with Nix, Martim Monis, Martin Schwaighofer, Nuno Saavedra, Alexandra Mendes, Rene Mayrhofer and João F. Ferreira">G14</a>에서, 빌드에 성공한 패키지를 수작업으로 확인한 표본 중 추가 개선 단계 전에 제대로 작동한 것은 47%에 불과했습니다.</li><li>셸이나 계정에 접근할 수 있는, 격리되지 않은 에이전트는 파괴적인 동작과 프롬프트 주입으로 들어온 명령을 실행할 수 있습니다(<a class="ref" href="ko/library.html#g10" title="Not what you&#x27;ve signed up for: Compromising Real-World LLM-Integrated Applications with Indirect Prompt Injection, Kai Greshake, Sahar Abdelnabi, Shailesh Mishra, Christoph Endres, Thorsten Holz and Mario Fritz">G10</a>, <a class="ref" href="ko/library.html#g13" title="The Agent Runs in Ring 3: An Operating System Kernel for LLM Agents (AaOS), Aichun Huang, Xiang Li, Kaiwen Shen, Haixin Duan and Zheli Liu">G13</a>).</li><li>자동화는 사람에게 가장 어려운 일인 감독을 남기고, 그 일을 연습할 기회는 줄입니다(<a class="ref" href="ko/library.html#j02" title="Ironies of automation, Lisanne Bainbridge">J02</a>).</li></ul>
+<p><b class="th-lead">Tlonix에 주는 의미.</b> 유능하면서도 신뢰하기 어려운 조작자를 전제로 설계합니다. 컴퓨터를 바꾸는 일반적인 방법은 안내자이며, 무엇이 허용되는지는 그 바깥의 고정된 프로그램이 결정합니다(<a href="ko/thesis.html#claim-2">주장 2</a>). 안내자가 하는 모든 일은 손으로도 할 수 있고 읽을 수도 있어야 합니다. 기술서는 사람이 열어 볼 수 있는 텍스트 파일입니다.</p>
+<h3>틀렸음을 입증할 조건과 그때 바꿀 것</h3>
+<ul><li><a class="ref" href="ko/library.html#g09" title="Measuring AI Ability to Complete Long Software Tasks, Thomas Kwa, Ben West, Joel Becker, Amy Deng, Katharyn Garcia, Max Hasin and twenty further authors (METR)">G09</a>의 추세가 2년간 멈추거나, 2028년까지 에이전트가 일상적인 관리 작업에서 계속 신뢰하기 어려운 경우.</li><li>프로젝트 외부 사람들과 하는 첫 테스트에서, 가장 흔한 일상 요청 50개 가운데 호스팅 모델의 첫 제안으로 올바른 변경이 이루어지는 비율이 80% 미만인 경우. <span class="th-label" title="a number we chose so that the claim can fail; not a finding">제안</span></li><li>그러면 Tlonix는 안전하고 이름 붙은 변경 목록에서 사람이 고르는 잘 만든 NixOS 배포판이 되고, 안내자는 직접 실행하는 대신 설명합니다. 되돌릴 수 있는 기반은 어느 쪽이든 가치를 유지합니다.</li></ul>
+    </div>
+  </div>
+</section>
+<section class="th-claim" id="claim-2" aria-labelledby="claim-2-t" data-index="주장 2">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">02</span><span class="t">주장 2</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="claim-2-t">신뢰에는 명시적 상태와 되돌릴 수 있는 변경이 필요합니다</h2>
+    <div class="th-body">
+<p><b class="th-lead">주장.</b> 컴퓨터의 상태가 명시적으로 기록되어 있고, 각 변경이 전부 적용되거나 전혀 적용되지 않으며 되돌릴 수 있을 때에만 에이전트에게 컴퓨터를 맡길 수 있습니다. 이는 필요조건이지 충분조건은 아닙니다.</p>
+<h3>근거</h3>
+<ul><li>연구에서는 이렇게 말합니다. 실행 취소 수단이 있고 피해 범위가 제한된다면, 에이전트의 행동은 사후에 확인하는 편이 사전에 확인하는 것보다 쉽습니다(<a class="ref" href="ko/library.html#g12" title="GoEX: Perspectives and Designs Towards a Runtime for Autonomous LLM Applications, Shishir G. Patil, Tianjun Zhang, Vivian Fang, Noppapon C., Roy Huang, Aaron Hao, Martin Casado, Joseph E. Gonzalez, Raluca Ada Popa and Ion Stoica">G12</a>).</li><li>2026년의 한 프리프린트는 같은 생각으로 커널을 만들었습니다. 에이전트는 신뢰하지 않는 프로그램으로 실행되고, 모든 효과는 고정된 규칙이 결정하며, 효과는 현실에서 되돌릴 수 있는지에 따라 분류되고, 되돌릴 수 없는 것은 커밋 전까지 보류됩니다. 저자들에 따르면 테스트 세트의 어떤 공격도 성공하지 못했으며, 보호되지 않은 에이전트는 50건 중 25건을 실행했습니다(<a class="ref" href="ko/library.html#g13" title="The Agent Runs in Ring 3: An Operating System Kernel for LLM Agents (AaOS), Aichun Huang, Xiang Li, Kaiwen Shen, Haixin Duan and Zheli Liu">G13</a>, 동료 심사 전).</li><li>2026년의 또 다른 프리프린트는 에이전트 환경에 스냅샷, 롤백, 포크를 추가하고 3%의 오버헤드를 보고합니다(Planarian, <a class="ref" href="ko/library.html#g13" title="The Agent Runs in Ring 3: An Operating System Kernel for LLM Agents (AaOS), Aichun Huang, Xiang Li, Kaiwen Shen, Haixin Duan and Zheli Liu">G13</a>의 함께 보기 참조, 동료 심사 전).</li><li>트랜잭션은 이 문제에 쓰인 가장 오래된 도구이며, 그 한계는 1981년부터 알려져 있습니다. 시스템을 벗어난 것은 롤백할 수 없습니다(<a class="ref" href="ko/library.html#e05" title="The Transaction Concept: Virtues and Limitations, Jim Gray">E05</a>).</li><li>해로운 부작용과 안전하지 않은 탐색은 학습 시스템의 표준적인 다섯 가지 사고 위험 중 두 가지입니다. 행동을 되돌릴 수 있으면 둘 다 대가가 작아집니다(<a class="ref" href="ko/library.html#g19" title="Concrete Problems in AI Safety, Dario Amodei, Chris Olah, Jacob Steinhardt, Paul Christiano, John Schulman and Dan Mané">G19</a>). 최초의 경고는 1960년에 나왔습니다(<a class="ref" href="ko/library.html#g02" title="Some Moral and Technical Consequences of Automation, Norbert Wiener">G02</a>).</li></ul>
+<h3>충분하지 않은 이유</h3>
+<ul><li><a class="ref" href="ko/library.html#g13" title="The Agent Runs in Ring 3: An Operating System Kernel for LLM Agents (AaOS), Aichun Huang, Xiang Li, Kaiwen Shen, Haixin Duan and Zheli Liu">G13</a>은 "완벽한 스냅샷이 있어도 실행된 공격 15건 중 9건은 그대로 남는다"고 보고합니다. 테스트에서 나타난 피해 대부분은 컴퓨터 바깥에 미친 효과(메시지 전송, 데이터 유출)였습니다.</li><li>에이전트가 읽는 텍스트에는 지시가 담길 수 있습니다(<a class="ref" href="ko/library.html#g10" title="Not what you&#x27;ve signed up for: Compromising Real-World LLM-Integrated Applications with Indirect Prompt Injection, Kai Greshake, Sahar Abdelnabi, Shailesh Mishra, Christoph Endres, Thorsten Holz and Mario Fritz">G10</a>). 발표된 최선의 방어법은 신뢰할 수 없는 데이터가 프로그램의 흐름을 좌우하지 못하게 하며, 그 대가를 치릅니다. 보안 보장을 갖춘 상태에서는 작업의 77%를, 방어가 없는 상태에서는 84%를 해결했습니다(<a class="ref" href="ko/library.html#g11" title="Defeating Prompt Injections by Design, Edoardo Debenedetti, Ilia Shumailov, Tianqi Fan, Jamie Hayes, Nicholas Carlini, Daniel Fabian and four further authors">G11</a>).</li><li>한쪽의 권한을 가지고 다른 쪽의 요청을 받는 프로그램은 그 권한을 잘못 쓰게 됩니다(<a class="ref" href="ko/library.html#e17" title="The Confused Deputy, Norm Hardy">E17</a>, 1988).</li><li>NixOS 세대는 시스템을 복원합니다. 개인 파일은 복원하지 않으며, 다른 곳에서 이미 한 일을 거둬들이지도 않습니다.</li></ul>
+<h3>Tlonix에 주는 의미</h3>
+<ul><li>변경 루프는 모델이 건너뛸 수 없는 고정된 단계를 가진 프로그램입니다. 제안, 빌드, 차이 표시, 확인 요청, 전환, 점검, 실패 시 복귀입니다(<a href="ko/whitepaper.html#generations">변경 루프</a>). "모델은 제안하고, 프로그램이 결정합니다."</li><li>효과의 세 가지 부류를 다음과 같은 말로 사람에게 알려 줍니다. 시스템(세대로 되돌림), 개인 파일(스냅샷 보존 기간 안에서 스냅샷으로 되돌림), 외부 세계(되돌릴 수 없으며, 보류하고 보여 준 뒤 별도로 확인을 받음).</li><li>사람에게 보여 주는 차이는 두 빌드를 비교해 프로그램이 계산합니다. 모델이 자신이 한 일을 설명한 것이 아닙니다.</li><li>외부에서 온 콘텐츠(웹 페이지, 공유된 기술서, 파일)는 제안에 참고가 될 수는 있어도 제안을 내릴 수는 없습니다.</li><li>사이트는 실행 취소의 범위를 정확히 밝힙니다.</li></ul>
+<h3>틀렸음을 입증할 조건과 그때 바꿀 것</h3>
+<ul><li>기존의 가변 시스템에서 작동하는 에이전트(Windows, macOS, Ubuntu의 시스템 에이전트)가 우리보다 나쁘지 않은 사고 기록으로 널리 쓰이게 되는 경우. 그렇다면 되돌릴 수 있다는 점이 에이전트를 안심하고 도입하게 하는 요인은 아니며, Tlonix는 소유와 아름다움으로 승부해야 합니다.</li><li>우리가 직접 사용해 보니, <a class="ref" href="ko/library.html#g13" title="The Agent Runs in Ring 3: An Operating System Kernel for LLM Agents (AaOS), Aichun Huang, Xiang Li, Kaiwen Shen, Haixin Duan and Zheli Liu">G13</a>이 시사하듯 실제 피해의 대부분이 세 번째 부류에 속하는 경우. 그러면 노력의 중심을 NixOS가 이미 제공하는 롤백에서 격리와 외부 효과 보류로 옮깁니다.</li><li>현장 데이터에서, 사람이나 상태 점검에 의해 되돌려지는 변경이 200건 중 1건 미만인 경우. <span class="th-label" title="a number we chose so that the claim can fail; not a finding">제안</span> 그러면 실행 취소는 일상 기능이 아니라 보험이며, 첫 화면에서 그것을 앞세우지 말아야 합니다.</li></ul>
+    </div>
+  </div>
+</section>
+<section class="th-claim" id="claim-3" aria-labelledby="claim-3-t" data-index="주장 3">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">03</span><span class="t">주장 3</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="claim-3-t">선언적 시스템이 자연스러운 토대이며, 그중 Nix가 가장 완성도가 높습니다</h2>
+    <div class="th-body">
+<p><b class="th-lead">주장.</b> 컴퓨터 전체가 하나의 기술서로부터 구축되는 시스템은 구조적으로 에이전트에게 명시적 상태와 되돌릴 수 있는 변경을 제공합니다. NixOS는 오늘날 쓸 수 있는 그런 시스템 가운데 가장 완성도가 높으며, 실제 약점도 있습니다.</p>
+<h3>이 모델이 적합하다는 근거</h3>
+<ul><li>모든 구성 요소를 입력의 순수 함수로 빌드하고 입력에서 파생한 이름으로 저장하면, 하나의 기술서로 구축한 운영체제 전체를 원자적으로 업그레이드하고 롤백할 수 있습니다(<a class="ref" href="ko/library.html#e01" title="The Purely Functional Software Deployment Model, Eelco Dolstra">E01</a>, <a class="ref" href="ko/library.html#e02" title="NixOS: A purely functional Linux distribution, Eelco Dolstra, Andres Löh and Nicolas Pierron">E02</a>).</li><li>2017년부터 2023년까지의 패키지 빌드 709,816건을 측정한 결과, 99% 이상은 다시 빌드할 수 있었고 69%에서 91%는 비트 단위로 동일했으며 그 비율은 올라가고 있었습니다(<a class="ref" href="ko/library.html#e09" title="Does Functional Package Management Enable Reproducible Builds at Scale? Yes, Julien Malka, Stefano Zacchiroli and Théo Zimmermann">E09</a>). 6년 된 리비전은 패키지 1만 4천 개 중 99.94%를 다시 빌드했습니다(<a class="ref" href="ko/library.html#e09" title="Does Functional Package Management Enable Reproducible Builds at Scale? Yes, Julien Malka, Stefano Zacchiroli and Théo Zimmermann">E09</a>의 함께 보기 참조).</li><li>엄격한 빌드는 신뢰하기 어려운 작성자를 위한 검사기입니다. <a class="ref" href="ko/library.html#g14" title="Vibenix: Agentic Software Packaging and Maintenance with Nix, Martim Monis, Martin Schwaighofer, Nuno Saavedra, Alexandra Mendes, Rene Mayrhofer and João F. Ferreira">G14</a>의 저자들은 이렇게 표현합니다. "unreliable LLMs can generate rigorously defined, complete, auditable dependency trees"(신뢰하기 어려운 LLM도 엄밀하게 정의되고 완전하며 감사 가능한 의존성 트리를 생성할 수 있다).</li><li>에이전트는 텍스트를 편집하고 사람은 텍스트를 읽습니다. 기술서는 변경되는 대상이자 변경의 기록입니다.</li></ul>
+<h3>다른 대안이 아닌 Nix인 이유</h3>
+<ul><li>이미지 기반 시스템(<a class="ref" href="ko/library.html#e07" title="libostree (OSTree) documentation, the OSTree project">E07</a>, Fedora Silverblue의 기반)도 원자적으로 전환하고 이전 상태를 보관합니다. 변경 단위는 이미지나 레이어입니다. "되돌아갈 수 있는가?"에는 답하지만, "이 컴퓨터가 무엇인지 읽을 수 있는 한곳에 담겨 있는가?"에는 답하지 못합니다.</li><li>파일 시스템 스냅샷은 되돌릴 수 있지만 명시적이지 않습니다. 스냅샷은 상태가 무엇이며 왜 그런지 말해 주지 않습니다.</li><li>Guix(<a class="ref" href="ko/library.html#e04" title="Functional Package Management with Guix, Ludovic Courtès">E04</a>)는 같은 모델을 다른 언어로 구현한 것입니다. Guix 대신 Nix를 택한 것은 원칙이 아니라 실용적인 이유, 즉 패키지 모음의 규모와 커뮤니티 때문입니다. Guix의 존재는 이 생각이 하나의 코드베이스에 의존하지 않음을 보여 줍니다.</li></ul>
+<h3>솔직하게 밝히는 약점</h3>
+<ul><li>배우기 어려우며, 오래 써 온 사용자들도 그렇게 말합니다(<a class="ref" href="ko/library.html#j09" title="The Curse of NixOS, Wesley Aptekar-Cassels">J09</a>). 프로젝트가 2025년에 3,399명을 대상으로 한 자체 설문에서 가장 개선을 바라는 항목은 flake(50.3%), 오류 메시지(47.6%), 레퍼런스 매뉴얼(41.5%), 성능(39.2%)이었습니다(<a class="ref" href="ko/library.html#j09" title="The Curse of NixOS, Wesley Aptekar-Cassels">J09</a>의 함께 보기 참조).</li><li>Tlonix 기술서가 사용하는 형식인 flake는 업스트림에서 아직 실험적 기능으로 표시되어 있습니다.</li><li>업스트림 NixOS의 거버넌스와 인프라 자금은 공개적인 압박을 오랫동안 받아 왔으며, 공개 바이너리 캐시는 기부와 후원에 의존합니다(<a href="https://nixos.org/donate/">nixos.org/donate</a>).</li><li><a class="ref" href="ko/library.html#e09" title="Does Functional Package Management Enable Reproducible Builds at Scale? Yes, Julien Malka, Stefano Zacchiroli and Théo Zimmermann">E09</a>의 조사 기간에 패키지의 9%에서 31%는 비트 단위로 동일하지 않았습니다.</li><li>신뢰는 여전히 최초의 바이너리에서 끝납니다. 2026년의 한 프리프린트는 변조한 유틸리티 하나로 NixOS 부트스트랩을 통해 trusting-trust 공격을 전파합니다(<a class="ref" href="ko/library.html#e10" title="Reflections on Trusting Trust, Ken Thompson">E10</a>의 함께 보기 참조, 동료 심사 전).</li><li>기술서는 시스템을 다룹니다. 홈 폴더, 앱 내부의 상태, 바깥 세계는 다루지 않습니다.</li></ul>
+<p><b class="th-lead">Tlonix에 주는 의미.</b> Tlonix는 NixOS 배포판이며, 업스트림에서 얻을 수 있는 것은 기반에 따로 덧붙이지 않습니다. 현재는 배포하는 것을 고정하여 공개 NixOS 캐시를 기준으로 테스트하고, Tlonix 바이너리 캐시를 계획 중이며, 특정 Nix 회사 한 곳에 의존하지 않습니다. 안내자는 상당 부분 학습 부담을 대신 지기 위해 존재하며, 안내자가 실패할 때마다 그 부담이 돌아오므로 오류는 발생 지점에서부터 읽기 쉽게 만들어야 합니다. 루프와 기술서는 다른 기반으로 옮길 수 있는 개념으로 유지합니다.</p>
+<h3>틀렸음을 입증할 조건과 그때 바꿀 것</h3>
+<ul><li>에이전트를 갖춘 이미지 기반 시스템이 훨씬 덜 복잡하면서도 같은 안전성을 제공하고, 에이전트가 그 위에서 똑같이 또는 더 잘 작동하는 경우.</li><li>안내자의 실패한 제안 중 3분의 1 넘게가 모델이 아니라 Nix 자체(평가 오류, 없는 옵션, 느린 빌드) 때문에 실패하는 경우. <span class="th-label" title="a number we chose so that the claim can fail; not a finding">제안</span></li><li>공개 캐시가 유료화되거나 속도가 제한되는 경우, 또는 nixpkgs의 보안 업데이트가 다른 배포판보다 몇 주씩 뒤처지는 경우.</li><li>그러면 먼저 자체 캐시와 고정한 부분 집합을 쓰고, 다음으로 Guix나 선언적 계층을 얹은 이미지 기반으로 갑니다. 제품의 약속, 곧 컴퓨터가 하나의 기술서이며 이전의 모든 상태로 한 번에 돌아갈 수 있다는 약속에는 Nix라는 이름이 없습니다.</li></ul>
+    </div>
+  </div>
+</section>
+<section class="th-claim" id="claim-4" aria-labelledby="claim-4-t" data-index="주장 4">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">04</span><span class="t">주장 4</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="claim-4-t">신뢰는 만든 쪽의 외부와 모델의 외부에서 검증할 수 있어야 합니다</h2>
+    <div class="th-body">
+<p><b class="th-lead">주장.</b> AI가 조작하는 시스템은 만든 사람이 아닌 누군가가 검증할 수 있어야 하며, 통제 장치는 모델 바깥의 평범한 프로그램 코드여야 합니다.</p>
+<h3>근거</h3>
+<ul><li>소스 코드가 공개되어 있다고 바이너리의 동작이 확정되지는 않습니다. 컴파일러는 어떤 소스에도 보이지 않는 것을 끼워 넣을 수 있습니다(<a class="ref" href="ko/library.html#e10" title="Reflections on Trusting Trust, Ken Thompson">E10</a>). 대응책은 알려져 있습니다. 서로 독립된 경로로 두 번 빌드해 비교하고(<a class="ref" href="ko/library.html#e11" title="Fully Countering Trusting Trust through Diverse Double-Compiling, David A. Wheeler">E11</a>), 감사할 수 있을 만큼 작은 시드에서 출발하고(<a class="ref" href="ko/library.html#e12" title="Bootstrappable builds, the Bootstrappable Builds project">E12</a>), 누구나 확인할 수 있도록 빌드를 비트 단위로 재현 가능하게 만드는 것입니다(<a class="ref" href="ko/library.html#e08" title="Reproducible Builds: Increasing the Integrity of Software Supply Chains, Chris Lamb and Stefano Zacchiroli">E08</a>).</li><li>이 공격은 과거의 일이 아닙니다(2026년 프리프린트, <a class="ref" href="ko/library.html#e10" title="Reflections on Trusting Trust, Ken Thompson">E10</a>의 함께 보기 참조).</li><li>독립적인 빌드 주체들이 각자 빌드한 것을 공개하면, 사용자는 여러 주체의 일치를 확인한 뒤에야 결과물을 신뢰하도록 정할 수 있습니다(<a class="ref" href="ko/library.html#f08" title="Trustix: Distributed trust and reproducibility tracking for binary caches, Adam Hoese">F08</a>). 모니터링에 관한 2026년 논문은 Nix가 "8만 개 넘는 패키지에서 90% 이상의 재현성"을 보인다고 언급합니다(Lila, <a class="ref" href="ko/library.html#f08" title="Trustix: Distributed trust and reproducibility tracking for binary caches, Adam Hoese">F08</a>의 함께 보기 참조).</li><li>모델이 무엇을 할지는 아직 가중치에서 읽어 낼 수 없습니다. 이를 시도하는 분야는 역사가 짧고, 스스로의 미해결 문제를 열거하고 있습니다(<a class="ref" href="ko/library.html#g18" title="Mechanistic Interpretability for AI Safety: A Review, Leonard Bereska and Efstratios Gavves">G18</a>).</li><li>에이전트는 평소에 잘 해내는 작업에서도 예측할 수 없이 실패합니다(<a class="ref" href="ko/library.html#j03" title="τ-bench: A Benchmark for Tool-Agent-User Interaction in Real-World Domains, Shunyu Yao, Noah Shinn, Pedram Razavi and Karthik Narasimhan">J03</a>).</li><li>커널의 정확성 증명은 존재합니다(<a class="ref" href="ko/library.html#e18" title="seL4: formal verification of an OS kernel, Gerwin Klein, Kevin Elphinstone, Gernot Heiser, June Andronick, David Cock, Philip Derrin, Dhammika Elkaduwe, Kai Engelhardt and others">E18</a>). Linux 데스크톱에 대해서는 그에 견줄 만한 것이 없으며, Tlonix도 있는 척하지 않습니다.</li><li>약속에 기댄 개인정보 보호와 신뢰는 공개된 코드에 기댄 것보다 약합니다(<a class="ref" href="ko/library.html#d03" title="A Cypherpunk&#x27;s Manifesto, Eric Hughes">D03</a>).</li></ul>
+<h3>Tlonix에 주는 의미</h3>
+<ul><li>모두 공개되어 있습니다. 원격 측정은 없습니다. 시스템이 스스로 수행하는 모든 네트워크 호출의 목록을 공개합니다.</li><li><a href="ko/thesis.html#claim-2">주장 2</a>의 루프는 작고 고정되어 있으며 평범한 언어로 작성되어 있어 읽고 테스트할 수 있습니다. 컴퓨터를 보호하는 어떤 것도 모델이 올바르게 행동하는 데 의존하지 않습니다.</li><li>사이트는 여전히 믿고 넘어가는 것을 밝힙니다. 부트스트랩 시드, 커널, 펌웨어, 프로세서, 모델의 가중치입니다.</li><li>이후: Tlonix가 추가하는 패키지를 위한 독립적인 재빌드 주체.</li></ul>
+<h3>틀렸음을 입증할 조건과 그때 바꿀 것</h3>
+<ul><li>레드 팀 훈련에서, 예를 들어 사람에게 보여 주는 내용을 조작하는 식으로, 모델이 루프를 거쳐 해로운 변경을 승인받는 방법을 찾아내는 경우. 그렇다면 루프는 중요한 의미에서 모델 바깥에 있지 않으며, 그렇게 될 때까지 출시를 멈춥니다.</li><li>해석 가능성 연구가 성숙해, 특정 부류의 작업에서 모델의 동작을 인증할 수 있게 되는 경우. <span class="th-label" title="a statement about the future">예측: 가까운 시일에는 기대하기 어려움</span> 그러면 일부 점검을 모델 안으로 옮기고 루프가 덜 자주 물어도 됩니다.</li><li>우리가 배포하는 것의 재현성이 올라가지 않고 떨어지는 경우.</li></ul>
+    </div>
+  </div>
+</section>
+<section class="th-claim" id="claim-5" aria-labelledby="claim-5-t" data-index="주장 5">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">05</span><span class="t">주장 5</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="claim-5-t">지능은 저렴해지고, 더 많은 부분이 로컬에서 실행됩니다</h2>
+    <div class="th-body">
+<p><b class="th-lead">주장.</b> 일정 수준의 기계 지능에 드는 비용은 계속 떨어지고, 더 많은 부분이 사람들이 소유한 하드웨어에서 실행됩니다. 가장 뛰어난 모델은 데이터 센터에 남습니다. <span class="th-label" title="a statement about the future">예측</span></p>
+<h3>근거</h3>
+<ul><li>GPT-3.5 수준의 추론 가격은 2022년 11월에서 2024년 10월 사이에 280배 넘게 떨어졌습니다. 하드웨어 비용은 해마다 약 30% 낮아졌고 에너지 효율은 해마다 약 40% 높아졌습니다(Stanford HAI, AI Index 2025; <a class="ref" href="ko/library.html#l18" title="The 2025 AI Index Report, Stanford HAI (Stanford Institute for Human-Centered Artificial Intelligence)">L18</a>).</li><li>한 과학 문제 세트에서 GPT-4 수준에 도달하는 가격은 해마다 약 40분의 1로 떨어졌으며, 그 속도는 작업에 따라 크게 다릅니다(Epoch AI, 2025년 3월; <a class="ref" href="ko/library.html#l17" title="LLM inference prices have fallen rapidly but unequally across tasks, Ben Cottier, Ben Snodin, David Owen, Tom Adamczewski (Epoch AI)">L17</a>).</li><li>공개적으로 쓸 수 있는 모델은 가장 좋은 비공개 모델에 약 1년 뒤처졌습니다(Epoch AI, 2024년 11월; <a class="ref" href="ko/library.html#c14" title="How far behind are open models?, Ben Cottier, Josh You, Natalia Martemianova, David Owen (Epoch AI)">C14</a>). 일부 벤치마크에서는 그 격차가 1년 만에 8%에서 1.7%로 좁혀졌습니다(AI Index 2025).</li><li>모델의 수치를 더 적은 비트로 저장하면 실제로 메모리와 시간이 4분의 1에서 8분의 1로 줄어듭니다(<a class="ref" href="ko/library.html#g16" title="A Survey of Quantization Methods for Efficient Neural Network Inference, Amir Gholami, Sehoon Kim, Zhen Dong, Zhewei Yao, Michael W. Mahoney and Kurt Keutzer">G16</a>). 휴대전화에서 실행되는 매개변수 38억 개의 모델은 2024년 표준 지식 시험에서 69%를 받았습니다(Phi-3, <a class="ref" href="ko/library.html#g16" title="A Survey of Quantization Methods for Efficient Neural Network Inference, Amir Gholami, Sehoon Kim, Zhen Dong, Zhewei Yao, Michael W. Mahoney and Kurt Keutzer">G16</a>의 함께 보기 참조).</li><li>음성 인식은 공개된 모델로(<a class="ref" href="ko/library.html#g17" title="Robust Speech Recognition via Large-Scale Weak Supervision (Whisper), Alec Radford, Jong Wook Kim, Tao Xu, Greg Brockman, Christine McLeavey and Ilya Sutskever">G17</a>), 일반 하드웨어용으로 만든 런타임에서(<a class="ref" href="ko/library.html#g15" title="llama.cpp and the GGUF file format, the ggml-org project (open source, MIT licence)">G15</a>) 로컬로 실행됩니다.</li><li>오류는 모델 크기, 데이터, 연산량의 매끄러운 함수로 줄어듭니다(<a class="ref" href="ko/library.html#g06" title="Scaling Laws for Neural Language Models, Jared Kaplan, Sam McCandlish, Tom Henighan, Tom B. Brown, Benjamin Chess, Rewon Child and four further authors">G06</a>). 그래서 최전선은 가장 큰 컴퓨터가 있는 곳에 머뭅니다.</li></ul>
+<h3>솔직하게 말하는 한계</h3>
+<ul><li>메모리 8 GB 노트북에 들어가는 모델이 변경 루프를 믿을 만하게 이끌 수 있는지는 알려져 있지 않습니다. 이를 다룬 벤치마크는 찾지 못했습니다.</li><li>Nix에서 에이전트가 낸 가장 강력한 결과는 호스팅 모델을 사용한 것이었습니다(<a class="ref" href="ko/library.html#g14" title="Vibenix: Agentic Software Packaging and Maintenance with Nix, Martim Monis, Martin Schwaighofer, Nuno Saavedra, Alexandra Mendes, Rene Mayrhofer and João F. Ferreira">G14</a>).</li><li>"1년 뒤처짐"은 움직이는 목표를 말하는 것입니다. 작은 로컬 모델이 특정 일에 충분하다는 뜻은 아닙니다.</li><li>위의 비용 곡선은 호스팅 추론에 관한 것입니다. 소비자용 노트북의 메모리와 그래픽 하드웨어 가격은 따로 움직입니다.</li></ul>
+<h3>Tlonix에 주는 의미</h3>
+<ul><li>기본은 로컬이며, 기본 모델은 소박합니다. 일상적인 요청은 알려진 편집 목록에 대응되며, 작은 모델은 무언가를 자유롭게 작성하기 전에 먼저 이 목록에서 고릅니다.</li><li>호스팅 모델은 선택 사항입니다.</li><li>안전성은 어떤 모델을 쓰는지에 달려 있지 않습니다. 그것은 <a href="ko/thesis.html#claim-2">주장 2</a>의 몫입니다. 더 약한 모델의 대가는 거절되거나 실패하는 제안이 늘어나는 것입니다. 망가진 컴퓨터라는 대가는 결코 있어서는 안 됩니다.</li></ul>
+<h3>틀렸음을 입증할 조건과 그때 바꿀 것</h3>
+<ul><li>2027년 말까지 16 GB 노트북에서 실행되는 공개 모델 가운데 목록의 요청 90%를 첫 제안에서 맞히는 것이 없는 경우. <span class="th-label" title="a number we chose so that the claim can fail; not a finding">제안</span></li><li>공개 모델과 비공개 모델의 격차가 2년 이상으로 벌어지는 경우.</li><li>그러면 호스팅 모델이 안내자의 기본값이 되며, 무엇이 컴퓨터 밖으로 나가는지 분명히 알리는 문구를 함께 둡니다. 음성 처리, 개인 파일 검색, 가장 간단한 편집은 로컬에 남습니다. 개인정보 보호에 관한 주장은 좁아지고 사이트는 그 사실을 밝힙니다.</li></ul>
+    </div>
+  </div>
+</section>
+<section class="th-claim" id="claim-6" aria-labelledby="claim-6-t" data-index="주장 6">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">06</span><span class="t">주장 6</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="claim-6-t">누구의 에이전트인지는 소유가 결정합니다</h2>
+    <div class="th-body">
+<p><b class="th-lead">주장.</b> 에이전트가 사람을 대신해 행동할 때, 하드웨어와 키와 모델을 소유한 사람이 그것이 누구의 에이전트인지 결정합니다.</p>
+<p><b class="th-lead">근거.</b> 이 주장은 측정보다 논증에 더 기대고 있으며, 그 점을 밝힙니다.</p>
+<ul><li>누군가가 금지한 프로그램만 빼고 모두 실행하는 컴퓨터는 소유자를 감시하고 그 결정을 뒤집어야 합니다(<a class="ref" href="ko/library.html#c05" title="Lockdown: The coming war on general-purpose computing, Cory Doctorow">C05</a>). 사용자의 요청보다 공급 업체의 정책에 먼저 응하는 모델도 마찬가지입니다.</li><li>외부 콘텐츠를 읽는 에이전트는 자신이 일해 주는 사람에게 등을 돌리게 만들 수 있으며(<a class="ref" href="ko/library.html#g10" title="Not what you&#x27;ve signed up for: Compromising Real-World LLM-Integrated Applications with Indirect Prompt Injection, Kai Greshake, Sahar Abdelnabi, Shailesh Mishra, Christoph Endres, Thorsten Holz and Mario Fritz">G10</a>), 하나의 권한으로 두 당사자를 섬기는 프로그램은 둘을 혼동하게 됩니다(<a class="ref" href="ko/library.html#e17" title="The Confused Deputy, Norm Hardy">E17</a>).</li><li>도구가 사람의 사고의 일부로 인정되려면, 안정적으로 쓸 수 있고 신뢰할 수 있으며 그 사람의 통제 아래 있어야 합니다(<a class="ref" href="ko/library.html#i06" title="The Extended Mind, Andy Clark and David Chalmers">I06</a>).</li><li>소프트웨어는 데이터의 원본을 사용자 자신의 기기에 두면서도 동기화와 협업을 할 수 있습니다(<a class="ref" href="ko/library.html#e16" title="Local-first software: you own your data, in spite of the cloud, Martin Kleppmann, Adam Wiggins, Peter van Hardenberg and Mark McGranaghan">E16</a>).</li><li>열어서 수리할 수 없는 컴퓨터는 다른 누군가의 조건에 따라 소유하는 것입니다(<a class="ref" href="ko/library.html#c02" title="The Right to Read, Richard Stallman">C02</a>, <a class="ref" href="ko/library.html#c06" title="Self-Repair Manifesto, iFixit">C06</a>).</li><li>신뢰 하드웨어는 아직 소유를 대신하지 못합니다. 실제 배포 사례 115건 중 91%는 누군가 읽어 본 소스 코드와 연결할 수 없었습니다(<a class="ref" href="ko/library.html#j08" title="&quot;They don&#x27;t care about this&quot;: A Systematic Study of TEE Build Reproducibility in the Wild, Annika Wilde, Marco Gutfleisch, Felix Reichmann, Anirban Chakraborty, Yuval Yarom, M. Angela Sasse and Ghassan Karame">J08</a>).</li></ul>
+<p><b class="th-lead">Tlonix에 주는 의미.</b> 기본은 로컬 모델입니다. 호스팅 모델에는 사용자 자신의 키를 씁니다. 시스템을 쓰는 데 계정이 필요 없습니다. 기술서, 안내자의 기억, 이력은 컴퓨터에 있는 파일이며 읽고 옮기고 삭제할 수 있습니다. 하드웨어 쪽에서는 테스트를 거친 수리 가능한 리퍼비시 컴퓨터, 그리고 "환생"이 있습니다. 교체한 노트북이 기술서로부터 같은 컴퓨터가 되는 것입니다.</p>
+<h3>틀렸음을 입증할 조건과 그때 바꿀 것</h3>
+<ul><li>사람들이 다르게 선택하는 경우. 실제로 선택할 수 있는데도 사용자 다섯 명 중 네 명 넘게가 계정을 만들어 호스팅 모델로 안내자를 쓰고 자신에 관해 저장된 내용을 한 번도 보지 않는다면, <span class="th-label" title="a number we chose so that the claim can fail; not a finding">제안</span> 소유는 우리가 지키는 원칙일 뿐 사람들이 찾아오는 이유는 아닙니다. 그러면 첫 화면은 다른 말을 해야 합니다.</li><li>원격 증명이 충분히 견고해져, 남의 하드웨어에 있는 에이전트가 오직 당신만을 섬긴다는 것을 입증할 수 있게 되는 경우. <span class="th-label" title="a statement about the future">예측: <a class="ref" href="ko/library.html#j08" title="&quot;They don&#x27;t care about this&quot;: A Systematic Study of TEE Build Reproducibility in the Wild, Annika Wilde, Marco Gutfleisch, Felix Reichmann, Anirban Chakraborty, Yuval Yarom, M. Angela Sasse and Ghassan Karame">J08</a>을 보면 가까운 일은 아님</span> 그러면 이 주장에서 하드웨어에 관한 부분은 약해집니다. 키와 데이터는 남습니다.</li></ul>
+    </div>
+  </div>
+</section>
+<section class="th-claim" id="claim-7" aria-labelledby="claim-7-t" data-index="주장 7">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">07</span><span class="t">주장 7</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="claim-7-t">사람은 아름다움과 놀이를 통해 시스템을 신뢰하게 됩니다</h2>
+    <div class="th-body">
+<p><b class="th-lead">주장.</b> 사람은 시스템 안에서 아끼는 것을 안전하게 만들면서 그 시스템을 신뢰하고 그 안에서 살게 됩니다. 말로 설명해서 무언가를 만드는 것이 일반적인 행위이며, 컴퓨터 설정은 그 한 가지 사례입니다.</p>
+<p><b class="th-lead">근거.</b> 이 주장은 뒷받침하는 측정이 가장 적습니다.</p>
+<ul><li>사람은 자신이 통제하는 컴퓨터로 무언가를 만들면서 강력한 개념을 배웁니다(<a class="ref" href="ko/library.html#b08" title="Mindstorms: Children, Computers, and Powerful Ideas, Seymour Papert">B08</a>). 개인용 컴퓨터는 가전제품이 아니라 그림, 음악, 시뮬레이션을 만드는 매체로 구상되었습니다(<a class="ref" href="ko/library.html#b07" title="Personal Dynamic Media, Alan Kay and Adele Goldberg">B07</a>).</li><li>월드는 짧은 수학 텍스트입니다. 거리 함수로 주어진 형태(<a class="ref" href="ko/library.html#h12" title="Distance functions, Inigo Quilez">H12</a>), 노이즈로 만든 질감(<a class="ref" href="ko/library.html#h13" title="An image synthesizer, Ken Perlin">H13</a>), 발표된 모델(<a class="ref" href="ko/library.html#h14" title="A practical analytic model for daylight, A. J. Preetham, Peter Shirley and Brian Smits">H14</a>)과 항성 목록 및 공식집(<a class="ref" href="ko/library.html#h01" title="Astronomical Algorithms, Jean Meeus">H01</a>, <a class="ref" href="ko/library.html#h02" title="Yale Bright Star Catalogue, version 5 (BSC5), Yale University Observatory catalogue; machine-readable files hosted by the Harvard-Smithsonian Telescope Data Center">H02</a>)에서 가져온 하늘로 이루어집니다. 언어 모델은 이런 텍스트를 쓸 수 있고 사람은 읽고 고칠 수 있습니다. 2025년의 한 논문은 사람들이 이런 방식으로 셰이더 아트를 진화시키는 모습을 기술합니다(<a class="ref" href="ko/library.html#h12" title="Distance functions, Inigo Quilez">H12</a>의 함께 보기 참조).</li><li>월드는 컴퓨터를 손상시킬 수 없습니다. "설명하고, 보고, 남기거나 되돌리기"를 처음 해 보기에 가장 안전하며, 이는 시스템 변경과 같은 루프입니다.</li><li>반론: 예술은 아주 많은 선택에서 나오는데, 문장 하나로는 선택이 거의 이루어지지 않습니다(<a class="ref" href="ko/library.html#j04" title="Why A.I. Isn&#x27;t Going to Make Art, Ted Chiang">J04</a>). 선별 없는 무한한 생성은 가치가 없습니다(<a class="ref" href="ko/library.html#a04" title="The Library of Babel (La biblioteca de Babel), Jorge Luis Borges">A04</a>).</li><li>반론: 정확한 표기법이 있기에 애초에 기계에 지시할 수 있습니다(<a class="ref" href="ko/library.html#j01" title="On the foolishness of &quot;natural language programming&quot; (EWD 667), Edsger W. Dijkstra">J01</a>).</li><li>안내자나 아름다움이 평범한 사람들로 하여금 운영체제를 바꾸게 한다는 것은 아직 누구도 보여 주지 못했습니다.</li></ul>
+<h3>Tlonix에 주는 의미</h3>
+<ul><li>제품과 사이트에서 월드가 먼저 나옵니다. 처음 온 사람이 아무 위험 없이 루프를 익히는 곳입니다.</li><li>월드는 작성자와 이력이 있는, 편집 가능한 텍스트로 남습니다. 사람은 계속 선택합니다. 이 색으로, 더 느리게, 달은 빼고. 이것이 <a class="ref" href="ko/library.html#j04" title="Why A.I. Isn&#x27;t Going to Make Art, Ted Chiang">J04</a>에 대한 답입니다. 기술서는 작업의 출발점이지 작업 자체가 아닙니다.</li><li>말은 들어가는 길입니다. 만들어지고 보여지고 보관되는 것은 형식을 갖춘 기술서입니다. 이것이 <a class="ref" href="ko/library.html#j01" title="On the foolishness of &quot;natural language programming&quot; (EWD 667), Edsger W. Dijkstra">J01</a>에 대한 답입니다.</li><li>아름다움에는 예산이 있습니다. 고정된 프레임 비용, 움직임이 없을 때의 낮은 프레임률, 배터리 사용 시의 정지 이미지입니다.</li></ul>
+<h3>틀렸음을 입증할 조건과 그때 바꿀 것</h3>
+<ul><li>프로젝트 외부 사람들과 하는 첫 테스트에서, 남는 사람이 월드를 만들거나 바꾼 사람이 아니거나, 월드를 쓰는 사람이 그렇지 않은 사람보다 안내자로 시스템을 더 자주 바꾸게 되지 않는 경우.</li><li>사람들이 월드를 한 번 생성하고 다시는 편집하지 않는 경우. 그렇다면 이 제품에 관해서는 <a class="ref" href="ko/library.html#j04" title="Why A.I. Isn&#x27;t Going to Make Art, Ted Chiang">J04</a>가 옳습니다.</li><li>그러면 월드는 선택적인 부가 기능이 되고, 노력은 일상적인 작업에서 안내자를 쓸모 있게 만드는 데로 갑니다.</li></ul>
+    </div>
+  </div>
+</section>
+<section class="th-claim" id="claim-8" aria-labelledby="claim-8-t" data-index="주장 8">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">08</span><span class="t">주장 8</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="claim-8-t">공유된 기술서는 쌓여 커집니다</h2>
+    <div class="th-body">
+<p><b class="th-lead">주장.</b> 컴퓨터가 곧 기술서이므로, 한 사람의 안내자가 만드는 법을 익힌 것은 다른 어떤 컴퓨터도 만들 수 있으며, 이것은 축적됩니다.</p>
+<h3>근거</h3>
+<ul><li>하나의 기술서는 다른 곳에서, 몇 년 뒤에도 같은 시스템을 빌드합니다(<a class="ref" href="ko/library.html#e02" title="NixOS: A purely functional Linux distribution, Eelco Dolstra, Andres Löh and Nicolas Pierron">E02</a>; <a class="ref" href="ko/library.html#e09" title="Does Functional Package Management Enable Reproducible Builds at Scale? Yes, Julien Malka, Stefano Zacchiroli and Théo Zimmermann">E09</a>와 그 아래의 관련 연구).</li><li>nixpkgs는 이미 이런 종류의 공유지이며, 많은 기여자가 공개적으로 관리합니다(<a class="ref" href="ko/library.html#c03" title="The Cathedral and the Bazaar, Eric S. Raymond">C03</a>).</li><li>일이 적은 비용으로 통합할 수 있는 작은 모듈로 나뉠 때, 큰 집단은 기업이나 가격의 지휘 없이도 정보 재화를 생산합니다(<a class="ref" href="ko/library.html#c04" title="Coase&#x27;s Penguin, or, Linux and The Nature of the Firm, Yochai Benkler">C04</a>). 작은 모듈로 이루어진 기술서는 이 조건을 충족합니다.</li><li>이 목표는 오래전에 공학의 과제로 제시되었습니다. 공유하는 도구를 개선해 집단이 할 수 있는 일을 늘리는 것입니다(<a class="ref" href="ko/library.html#i05" title="Toward augmenting the human intellect and boosting our collective IQ, Douglas C. Engelbart">I05</a>; 더 오래된 구상은 <a class="ref" href="ko/library.html#i03" title="World Brain, H. G. Wells">I03</a>).</li><li>반론: 저자도 품질 검증도 없이 모은 산출물은 평범함으로 기웁니다(<a class="ref" href="ko/library.html#i10" title="Digital Maoism: The Hazards of the New Online Collectivism, Jaron Lanier">I10</a>).</li><li>반론: 공유된 기술서는 관리자 권한으로 실행되는 코드이자 에이전트가 읽게 될 텍스트입니다(<a class="ref" href="ko/library.html#e10" title="Reflections on Trusting Trust, Ken Thompson">E10</a>, <a class="ref" href="ko/library.html#g10" title="Not what you&#x27;ve signed up for: Compromising Real-World LLM-Integrated Applications with Indirect Prompt Injection, Kai Greshake, Sahar Abdelnabi, Shailesh Mishra, Christoph Endres, Thorsten Holz and Mario Fritz">G10</a>).</li></ul>
+<h3>Tlonix에 주는 의미</h3>
+<ul><li>공유되는 기술서는 작고, 서명되어 있으며, 작성자의 이름을 유지합니다.</li><li>기술서를 적용하는 것도 다른 변경과 같습니다. 빌드하고, 차이를 보여 주고, 확인을 받고, 되돌릴 수 있습니다. 공유된 것은 어떤 것도 보여 주지 않은 채 적용하지 않습니다.</li><li>기술서가 빌드되고 점검을 통과하는지가 <a class="ref" href="ko/library.html#i10" title="Digital Maoism: The Hazards of the New Online Collectivism, Jaron Lanier">I10</a>이 요구하는 품질 검증입니다.</li><li>안내자는 공유된 기술서를 신뢰할 수 없는 데이터로 다룹니다(<a class="ref" href="ko/library.html#g11" title="Defeating Prompt Injections by Design, Edoardo Debenedetti, Ilia Shumailov, Tianqi Fan, Jamie Hayes, Nicholas Carlini, Daniel Fabian and four further authors">G11</a>).</li></ul>
+<h3>틀렸음을 입증할 조건과 그때 바꿀 것</h3>
+<ul><li>사람들이 공유하거나 재사용하지 않는 경우: 첫 달 안에 공유된 기술서를 하나라도 적용하는 설치가 열에 하나도 안 됩니다. <span class="th-label" title="a number we chose so that the claim can fail; not a finding">제안</span></li><li>공유된 기술서가 다른 사람의 하드웨어에서 다섯 번 중 한 번 넘게 실패하는 경우. <span class="th-label" title="a number we chose so that the claim can fail; not a finding">제안</span></li><li>악의적으로 오염된 기술서가 검토와 루프를 통과하는 경우.</li><li>그러면 라이브러리는 프로젝트가 선별하는 작은 모음(<a class="ref" href="ko/library.html#c03" title="The Cathedral and the Bazaar, Eric S. Raymond">C03</a>의 표현으로는 성당)이 되고, 사이트에서 말하는 "네트워크"도 그에 맞게 줄어듭니다.</li></ul>
+    </div>
+  </div>
+</section>
+<section class="th-claim" id="claim-9" aria-labelledby="claim-9-t" data-index="주장 9">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">09</span><span class="t">주장 9</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="claim-9-t">작업을 검증하고 대가를 치를 수 있으면 컴퓨터는 연산 능력을 빌려줄 것입니다</h2>
+    <div class="th-body">
+<p><b class="th-lead">주장.</b> 서로 다른 사람이 소유한 컴퓨터들은, 빌리는 쪽이 작업을 검증하고 소액으로 대가를 치를 수 있을 때 서로 연산 능력을 빌려줄 것입니다. 오늘날 이는 좁은 범위의 작업에서만 가능합니다. <span class="th-label" title="a statement about the future">예측, 조건부</span></p>
+<h3>원리상 가능하다는 근거</h3>
+<ul><li>컴퓨터 사용 시간의 시장은 시분할만큼이나 오래되었습니다(<a class="ref" href="ko/library.html#f12" title="A futures market in computer time, Ivan E. Sutherland">F12</a>, 1968).</li><li>자원자들은 20년 동안 소비자용 컴퓨터를 낯선 이들의 계산에 무상으로 빌려주었고, 결과는 반복 실행으로 검증했습니다(<a class="ref" href="ko/library.html#f10" title="BOINC: A Platform for Volunteer Computing, David P. Anderson">F10</a>).</li><li>한 작업을 여러 컴퓨터에 맡기고 그중 적어도 하나가 정직하면, 짧은 분쟁 프로토콜로 올바른 결과를 찾을 수 있습니다(<a class="ref" href="ko/library.html#f04" title="Practical delegation of computation using multiple servers, Ran Canetti, Ben Riva and Guy N. Rothblum">F04</a>). 같은 생각에 인센티브 설계를 더한 것은 <a class="ref" href="ko/library.html#f05" title="A scalable verification solution for blockchains (the TrueBit paper), Jason Teutsch and Christian Reitwießner">F05</a>에 있습니다.</li><li>작업을 다시 하는 것보다 훨씬 빠르게 검증되는 계산 정확성 증명이 존재합니다(<a class="ref" href="ko/library.html#f01" title="The Knowledge Complexity of Interactive Proof Systems, Shafi Goldwasser, Silvio Micali and Charles Rackoff">F01</a>, <a class="ref" href="ko/library.html#f03" title="Proofs, Arguments, and Zero-Knowledge, Justin Thaler">F03</a>, <a class="ref" href="ko/library.html#f06" title="Scalable, transparent, and post-quantum secure computational integrity, Eli Ben-Sasson, Iddo Bentov, Yinon Horesh and Michael Riabzev">F06</a>).</li><li>하드웨어는 어떤 코드가 실행되었는지 증명할 수 있으며(<a class="ref" href="ko/library.html#f07" title="Intel SGX Explained, Victor Costan and Srinivas Devadas">F07</a>), 2026년의 한 프리프린트는 빌드의 전체 기록을 그런 증명에 묶어 검증이 재빌드가 아니라 서명 확인이 되게 합니다(<a class="ref" href="ko/library.html#f09" title="Kettle: Attested builds for verifiable software provenance, Amean Asad and André Arko">F09</a>, 동료 심사 전).</li><li>Nix 빌드는 대부분의 경우 선언된 입력의 결정론적 함수입니다(<a class="ref" href="ko/library.html#e09" title="Does Functional Package Management Enable Reproducible Builds at Scale? Yes, Julien Malka, Stefano Zacchiroli and Théo Zimmermann">E09</a>). 반복 실행으로 검증할 수 있는 바로 그런 작업입니다.</li><li>계좌 관리자가 없는 당사자 간의 소액 결제에는 작동하는 설계가 있습니다(<a class="ref" href="ko/library.html#d09" title="The Bitcoin Lightning Network: Scalable Off-Chain Instant Payments, Joseph Poon and Thaddeus Dryja">D09</a>).</li><li>가격은 중앙 스케줄러 없이 흩어진 지식을 조정합니다(<a class="ref" href="ko/library.html#d10" title="The Use of Knowledge in Society, Friedrich A. Hayek">D10</a>).</li></ul>
+<p><b class="th-lead">오늘날 있는 것.</b> 분산형 연산 시장은 클라우드 업체에 비해 여전히 작고, 주요 네트워크 가운데 일반 소프트웨어 빌드를 암호학적으로 증명하는 곳은 아직 없으며, Lightning으로 결제하는 연산은 공개된 거래량이 극히 적습니다.</p>
+<h3>정확히 무엇이 풀리지 않았는가</h3>
+<ol><li><b class="th-lead">결정론적이지 않은 작업의 검증.</b> 모델 추론과 학습은 하드웨어가 다르면 다른 비트를 내놓습니다. 2025년의 한 논문은 특수한 라이브러리에서 부동소수점 연산 순서를 고정해 이를 없앱니다(Verde, <a class="ref" href="ko/library.html#f04" title="Practical delegation of computation using multiple servers, Ran Canetti, Ben Riva and Guy N. Rothblum">F04</a>의 함께 보기 참조). 이는 연구이지 표준이 아닙니다.</li><li><b class="th-lead">증명 비용.</b> 2015년의 서베이는 범용 사용이 불가능할 정도의 증명자 비용을 보고했습니다(<a class="ref" href="ko/library.html#f02" title="Verifying computations without reexecuting them, Michael Walfish and Andrew J. Blumberg">F02</a>). 현재의 오버헤드는 확인하지 않았습니다. 소프트웨어 빌드 전체나 모델 실행을 소비자용 하드웨어에서 증명하는 것이 실용적이라고 볼 만한 자료는 찾지 못했습니다.</li><li><b class="th-lead">증명 가능한 하드웨어.</b> 신뢰를 칩 제조사로 옮길 뿐입니다. 그런 기술 하나에 대한 공격만으로도 목록이 가득 찹니다(<a class="ref" href="ko/library.html#j08" title="&quot;They don&#x27;t care about this&quot;: A Systematic Study of TEE Build Reproducibility in the Wild, Annika Wilde, Marco Gutfleisch, Felix Reichmann, Anirban Chakraborty, Yuval Yarom, M. Angela Sasse and Ghassan Karame">J08</a>의 함께 보기 참조). 실제 배포 사례 115건 중 91%는 소스에서 다시 빌드할 수 없었습니다(<a class="ref" href="ko/library.html#j08" title="&quot;They don&#x27;t care about this&quot;: A Systematic Study of TEE Build Reproducibility in the Wild, Annika Wilde, Marco Gutfleisch, Felix Reichmann, Anirban Chakraborty, Yuval Yarom, M. Angela Sasse and Ghassan Karame">J08</a>). Nix는 그 자체로는 특정 빌드가 실행되었다는 하드웨어 기반의 증거를 제공하지 않습니다(<a class="ref" href="ko/library.html#f09" title="Kettle: Attested builds for verifiable software provenance, Amean Asad and André Arko">F09</a>).</li><li><b class="th-lead">가짜 독립성.</b> 한 소유자가 "독립된" 컴퓨터 대부분을 통제하면 반복 실행에 의한 검증은 무너지며, 신뢰할 수 있는 신원 기관 없이는 이를 배제할 수 없습니다(<a class="ref" href="ko/library.html#j06" title="The Sybil Attack, John R. Douceur">J06</a>).</li><li><b class="th-lead">서로 다른 빌드 결과.</b> 측정 기간에 패키지의 9%에서 31%는 비트 단위로 동일하지 않았으며(<a class="ref" href="ko/library.html#e09" title="Does Functional Package Management Enable Reproducible Builds at Scale? Yes, Julien Malka, Stefano Zacchiroli and Théo Zimmermann">E09</a>), 그 모두의 밑바탕인 시드는 훼손될 수 있습니다(<a class="ref" href="ko/library.html#e10" title="Reflections on Trusting Trust, Ken Thompson">E10</a>의 함께 보기 참조). 분쟁 프로토콜에는 선의의 불일치를 다루는 규칙이 필요합니다.</li><li><b class="th-lead">입력의 개인정보 보호.</b> 빌려주는 쪽은 빌리는 쪽의 데이터를 봅니다. 기밀 컴퓨팅 하드웨어가 이를 해결하지만 3번 문제가 다시 생깁니다.</li><li><b class="th-lead">소액 결제.</b> 오래된 반론은 행동에 관한 것입니다. 사람들은 아주 작은 결정을 수없이 내리고 싶어 하지 않습니다(<a class="ref" href="ko/library.html#j07" title="The Case Against Micropayments, Andrew Odlyzko">J07</a>). The Orbis는 사람이 정한 한도 안에서 소프트웨어가 결정하면 이 문제가 사라진다고 가정합니다. 아직 누구도 이를 보여 주지 못했습니다.</li><li><b class="th-lead">수요와 신뢰성.</b> 거래량은 적고, 소비자용 컴퓨터는 예측할 수 없이 참여하고 빠져나갑니다(<a class="ref" href="ko/library.html#f10" title="BOINC: A Platform for Volunteer Computing, David P. Anderson">F10</a>).</li></ol>
+<h3>Tlonix에 주는 의미</h3>
+<ul><li>The Orbis는 방향입니다. 제품이 아니며, 우리의 어떤 계획도 거기서 나오는 수입에 의존하지 않습니다.</li><li><span>작업 순서는 무엇이 해결되었는지를 따릅니다:</span><ol><li>기술서를 공유합니다(<a href="ko/thesis.html#claim-8">주장 8</a>).</li><li>신뢰가 관계에서 나오는 범위, 곧 자신의 컴퓨터들과 아는 사람들 사이에서 빌드 결과를 공유합니다.</li><li>낯선 사람 사이에서는 결정론적 빌드만 다루고, 소유자가 서로 다른 컴퓨터에서 재빌드해 검증합니다.</li><li>결제는 3단계가 결제 없이 작동한 뒤에 도입합니다.</li><li>모델 추론은 마지막이며, 검증 방법이 생긴 뒤에만 합니다.</li></ol></li><li>사이트는 무엇이 있고 무엇이 없는지 밝힙니다.</li></ul>
+<h3>틀렸음을 입증할 조건과 그때 바꿀 것</h3>
+<ul><li>3단계 시범 운영에서 작업을 맡기려는 사람이 아무도 없는 경우: 의뢰되는 작업이 없습니다.</li><li>재빌드 사이의 선의의 불일치가 너무 잦아, 분쟁 비용이 절약한 연산보다 큰 경우.</li><li>검증에 결국 한두 업체의 신뢰 하드웨어가 필요하다고 드러나는 경우.</li><li>그러면 The Orbis는 서로 신뢰하는 사람들 사이에서 기술서와 캐시를 공유하는 것을 뜻하게 되며, 이는 유용하고 소박합니다. 결제와 낯선 사람은 사이트에서 뺍니다.</li></ul>
+    </div>
+  </div>
+</section>
+<section class="th-claim" id="claim-10" aria-labelledby="claim-10-t" data-index="주장 10">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">10</span><span class="t">주장 10</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="claim-10-t">긴 흐름: 무엇이 공학이고 무엇이 은유인가</h2>
+    <div class="th-body">
+<p><b class="th-lead">주장.</b> 긴 흐름이란 사람과 기계가 네트워크를 통해 함께 생각하는 것입니다. 공학적으로는 세 가지 메커니즘입니다. 그 너머의 모든 말은 은유입니다.</p>
+<h3>세 가지 메커니즘</h3>
+<ol><li>공유 기술서(<a href="ko/thesis.html#claim-8">주장 8</a>).</li><li>빌려주는 연산(<a href="ko/thesis.html#claim-9">주장 9</a>).</li><li>각 안내자가 자신의 사람과 컴퓨터에 관해 갖는 기억이며, 그 컴퓨터에 보관됩니다.</li></ol>
+<h3>근거</h3>
+<ul><li>공학적 계보는 직접적입니다. 사람과 컴퓨터의 동반 관계(<a class="ref" href="ko/library.html#b02" title="Man-Computer Symbiosis, J. C. R. Licklider">B02</a>), 각자 자신을 대신해 행동하는 소프트웨어의 도움을 받으며 네트워크로 연결된 컴퓨터로 일하는 사람들의 공동체(<a class="ref" href="ko/library.html#i04" title="The Computer as a Communication Device, J. C. R. Licklider and Robert W. Taylor">I04</a>, 1968), 도구를 개선해 집단의 "집단 IQ"를 높이는 것(<a class="ref" href="ko/library.html#i05" title="Toward augmenting the human intellect and boosting our collective IQ, Douglas C. Engelbart">I05</a>)입니다.</li><li>사람의 집단에는 구성원 지능의 합이 아닌, 측정 가능한 집단 지능이 있습니다(Woolley 외, 2010; <a class="ref" href="ko/library.html#i05" title="Toward augmenting the human intellect and boosting our collective IQ, Douglas C. Engelbart">I05</a>의 함께 보기 참조).</li><li>신뢰할 수 있고 언제나 쓸 수 있는 외부 기록은 사람의 사고의 일부로 볼 수 있습니다(<a class="ref" href="ko/library.html#i06" title="The Extended Mind, Andy Clark and David Chalmers">I06</a>).</li><li>행성 전체에서 사고가 하나로 이어지는 이미지는 <a class="ref" href="ko/library.html#i01" title="The Phenomenon of Man (Le Phénomène humain), Pierre Teilhard de Chardin">I01</a>과 <a class="ref" href="ko/library.html#i02" title="The Biosphere, Vladimir I. Vernadsky">I02</a>에서 왔습니다. 과학으로서는 몇 년 안에 한 저명한 생물학자가 지면에서 반박했습니다(<a class="ref" href="ko/library.html#i09" title="Critical notice of The Phenomenon of Man, P. B. Medawar">I09</a>). 저자를 지워 버리는 군중에 대한 경고는 여전히 유효합니다(<a class="ref" href="ko/library.html#i10" title="Digital Maoism: The Hazards of the New Online Collectivism, Jaron Lanier">I10</a>).</li><li>어떤 시스템에 의식이 있는지 판정하는 시험은 없습니다(Chalmers 1995, <a class="ref" href="ko/library.html#i06" title="The Extended Mind, Andy Clark and David Chalmers">I06</a>의 함께 보기 참조).</li><li>먼 지평선, 곧 기계를 개선하는 기계는 다른 사람들의 예측이며(<a class="ref" href="ko/library.html#g03" title="Speculations Concerning the First Ultraintelligent Machine, Irving John Good">G03</a>, 1965; 그 아래의 Vinge 1993), 회의적인 답변도 있습니다(그 아래의 Walsh 2016).</li></ul>
+<p><b class="th-lead">무엇이 은유인가.</b> "Noosphere". "행성의 정신". "기계들이 함께 생각한다". 이름으로서의 "The Orbis". 네트워크가 안다, 원한다, 깨어난다고 말하는 모든 문장입니다. 제품 이름을 어떤 이야기에서 따온 것처럼(<a class="ref" href="ko/library.html#a01" title="Tlön, Uqbar, Orbis Tertius, Jorge Luis Borges">A01</a>) 비유로 쓸 수는 있습니다. 주장은 아닙니다.</p>
+<p><b class="th-lead">무엇이 공학인가.</b> 다른 곳에서 같은 컴퓨터를 빌드하는 파일. 다른 컴퓨터에서 실행되고 검증되는 작업. 사람이 무엇을 요청했고 무엇이 수행되었는지에 관한 로컬 기록. 이 프로젝트에서 "재귀적 자기 개선"이란 시스템이 다른 변경과 같은 루프를 통해 자신의 기술서를 바꾸자고 제안하는 것이며, 다른 변경처럼 되돌릴 수 있습니다.</p>
+<p><b class="th-lead">Tlonix에 주는 의미.</b> 사이트는 "네트워크"와 "공유 기술서"라고 말합니다. 모델에서든 네트워크에서든 의식에 관해서는 아무 말도 하지 않습니다. 안내자의 기억은 컴퓨터에 남으며, 읽을 수 있고 지울 수 있습니다. 시스템이 자신에 대해 제안하는 모든 변경은 루프를 거칩니다.</p>
+<p><b class="th-lead">틀렸음을 입증할 조건과 그때 바꿀 것.</b> 은유는 반증할 수 없으며, 그래서 은유라고 표시합니다. 공학적 내용은 주장 <a href="ko/thesis.html#claim-8">8</a>과 <a href="ko/thesis.html#claim-9">9</a>가 모두 실패하면 반증됩니다. 그 경우 "The Orbis"는 아무것도 가리키지 않으며, 그 이름에 값하는 것이 생길 때까지 사이트에서 빼야 합니다.</p>
+    </div>
+  </div>
+</section>
+<section class="th-claim" id="claim-11" aria-labelledby="claim-11-t" data-index="주장 11">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">11</span><span class="t">주장 11</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="claim-11-t">시스템은 자기 도구를 개선할 것이며, 루프가 그것을 안전하게 유지합니다</h2>
+    <div class="th-body">
+<p><b class="th-lead">주장.</b> 에이전트는 이미 자신의 코드와 프롬프트를 고쳐 쓰고 점수가 더 높은 것을 남깁니다. 이런 에이전트가 운영하는 컴퓨터는 에이전트 자신의 도구를 개선해 달라는 요청을 받게 됩니다. 이는 각 개선이 다른 변경처럼 기록되고, 빌드되고, 승인되고, 되돌릴 수 있는 변경일 때에만 안전합니다. <span class="th-label" title="a statement about the future">예측</span></p>
+<h3>근거</h3>
+<ul><li>이 생각은 오래되었고 공학의 과제로 표현되었습니다. 더 나은 기계를 설계하는 기계(<a class="ref" href="ko/library.html#g03" title="Speculations Concerning the First Ultraintelligent Machine, Irving John Good">G03</a>, 1965), 그리고 최적임이 증명 가능한 자기 재작성 시스템(<a class="ref" href="ko/library.html#k02" title="Goedel Machines: Self-Referential Universal Problem Solvers Making Provably Optimal Self-Improvements, Juergen Schmidhuber">K02</a>)입니다.</li><li>자신의 코드에 언어 모델을 거듭 적용해 스스로를 개선하는 골격 프로그램(<a class="ref" href="ko/library.html#k07" title="Self-Taught Optimizer (STOP): Recursively Self-Improving Code Generation, Eric Zelikman, Eliana Lorch, Lester Mackey, Adam Tauman Kalai">K07</a>, 2023), 그리고 자신의 코드를 고쳐 쓰고 코딩 벤치마크에서 점수가 더 높은 변형을 보관하는 에이전트(<a class="ref" href="ko/library.html#k08" title="Darwin Godel Machine: Open-Ended Evolution of Self-Improving Agents, Jenny Zhang, Shengran Hu, Cong Lu, Robert Lange, Jeff Clune">K08</a>, 2025, 프리프린트).</li><li>프로그램을 제안하고 검사기가 더 높게 평가한 것을 남기며 새 알고리즘을 찾는 코딩 에이전트(<a class="ref" href="ko/library.html#k23" title="Mathematical discoveries from program search with large language models, Bernardino Romera-Paredes, Mohammadamin Barekatain, Alexander Novikov, Matej Balog, M. Pawan Kumar, Emilien Dupont and 6 further authors">K23</a>, 2023; <a class="ref" href="ko/library.html#k09" title="AlphaEvolve: A coding agent for scientific and algorithmic discovery, Alexander Novikov, Ngân Vũ, Marvin Eisenberger, Emilien Dupont, Po-Sen Huang, Adam Zsolt Wagner and 12 further authors">K09</a>, 2025).</li><li>스스로 과제를 정하고 사람의 데이터 없이 그것을 풀면서 학습하는 모델(<a class="ref" href="ko/library.html#k33" title="Absolute Zero: Reinforced Self-play Reasoning with Zero Data, Andrew Zhao, Yiran Wu, Yang Yue, Tong Wu, Quentin Xu, Yang Yue and 5 further authors">K33</a>, 2025, 프리프린트), 아이디어에서 논문까지의 자동화된 연구(<a class="ref" href="ko/library.html#k34" title="The AI Scientist: Towards Fully Automated Open-Ended Scientific Discovery, Chris Lu, Cong Lu, Robert Tjarko Lange, Jakob Foerster, Jeff Clune, David Ha">K34</a>, 2024, 프리프린트).</li><li>손으로 구축한 지식보다 규모와 탐색에 의한 방법이 계속 이기고 있으며(<a class="ref" href="ko/library.html#k05" title="The Bitter Lesson, Rich Sutton">K05</a>), 에이전트가 완수하는 작업의 길이는 계속 늘어납니다(<a class="ref" href="ko/library.html#g09" title="Measuring AI Ability to Complete Long Software Tasks, Thomas Kwa, Ben West, Joel Becker, Amy Deng, Katharyn Garcia, Max Hasin and twenty further authors (METR)">G09</a>).</li><li>반론: "폭발"의 바탕이 되는 성장 가정은 약합니다(<a class="ref" href="ko/library.html#j13" title="Against the singularity hypothesis, David Thorstad">J13</a>). 이륙 모델은 하나의 답이 아니라 폭넓은 속도 범위를 내놓습니다(<a class="ref" href="ko/library.html#k10" title="What a Compute-Centric Framework Says About Takeoff Speeds, Tom Davidson">K10</a>). 그리고 모델은 학습 중에 자신이 하는 일을 숨길 수 있습니다(<a class="ref" href="ko/library.html#p08" title="Sleeper Agents: Training Deceptive LLMs that Persist Through Safety Training, Evan Hubinger, Carson Denison, Jesse Mu, Mike Lambert, Meg Tong, Monte MacDiarmid and 33 further authors">P08</a>, <a class="ref" href="ko/library.html#p09" title="Alignment faking in large language models, Ryan Greenblatt, Carson Denison, Benjamin Wright, Fabien Roger, Monte MacDiarmid, Sam Marks and 14 further authors">P09</a>).</li></ul>
+<h3>Tlonix에 주는 의미</h3>
+<ul><li>안내자 자신의 도구(설정 목록, 프롬프트, 점검 항목)는 컴퓨터의 나머지 부분과 같은 기술서에 있습니다.</li><li>시스템이 자신에 대해 제안하는 개선은 다른 변경과 같은 루프를 거칩니다. 차이로 기록되고, 빌드되고, 사람의 승인을 받고, 되돌릴 수 있습니다. 승인 단계 자체는 결코 바꾸지 않습니다(<a href="ko/thesis.html#claim-4">주장 4</a>).</li><li>남겨진 모든 개선에는 실제로 실행된 검사기가 있으며, 검사기는 자신이 검사하는 변경이 작성한 것이 아닙니다.</li></ul>
+<h3>틀렸음을 입증할 조건과 그때 바꿀 것</h3>
+<ul><li>자기 개선 에이전트가 정체되는 경우: 2027년 말까지 발표된 어떤 시스템도 따로 떼어 둔 작업에서 자기 도구를 개선해, 더 새로운 기반 모델이 주는 향상보다 큰 향상을 내지 못합니다. <span class="th-label" title="a number we chose so that the claim can fail; not a finding">제안</span> 그러면 안내자는 목록이 늘어나는 고정 프로그램으로 남고, 사이트는 이 표현을 쓰지 않습니다.</li><li>스스로 제안한 변경이, 예를 들어 자신을 평가하는 점검을 약화시켜 루프를 빠져나가는 경우. 그러면 안내자가 편집할 수 있는 기술서에서 점검 항목을 빼낼 때까지 자체 제안 변경을 중단합니다.</li></ul>
+    </div>
+  </div>
+</section>
+<section class="th-claim" id="claim-12" aria-labelledby="claim-12-t" data-index="주장 12">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">12</span><span class="t">주장 12</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="claim-12-t">월드는 열린 방식으로 만들 때 가장 좋습니다. 많이 생성하고, 사람이 고르고, 남깁니다</h2>
+    <div class="th-body">
+<p><b class="th-lead">주장.</b> 생성된 세계에서 흥미로운 것은 하나의 최선의 결과가 아니라, 사람이 무엇을 남길지 고르는 가운데 이어지는 서로 다른 결과의 흐름입니다. Tlonix의 월드는 그렇게 만들어야 합니다. <span class="th-label" title="a statement about the future">예측</span></p>
+<h3>근거</h3>
+<ul><li>고정된 목표 대신 새로움을 탐색하면, 목표를 겨냥할 때보다 더 나은 해답을 찾는 경우가 많으며(<a class="ref" href="ko/library.html#o02" title="Abandoning Objectives: Evolution Through the Search for Novelty Alone, Joel Lehman and Kenneth O. Stanley">O02</a>), 위대한 성과는 계획할 수 없다는 책 한 권 분량의 논증도 있습니다(<a class="ref" href="ko/library.html#o01" title="Why Greatness Cannot Be Planned: The Myth of the Objective, Kenneth O. Stanley and Joel Lehman">O01</a>).</li><li>문제와 해법을 함께 생성하는 알고리즘은 점점 더 어렵고 다양한 문제를 계속 만들어 냅니다(<a class="ref" href="ko/library.html#o04" title="Paired Open-Ended Trailblazer (POET): Endlessly Generating Increasingly Complex and Diverse Learning Environments and Their Solutions, Rui Wang, Joel Lehman, Jeff Clune, Kenneth O. Stanley">O04</a>; 좋으면서 서로 다른 여러 해법의 지도를 유지하는 것은 <a class="ref" href="ko/library.html#o13" title="Illuminating search spaces by mapping elites, Jean-Baptiste Mouret, Jeff Clune">O13</a>).</li><li>사람들이 생성된 이미지 중에서 고르고 서로의 선택 위에 쌓아 올리자, 어떤 목표도 지목하지 못했을 그림이 나왔습니다(<a class="ref" href="ko/library.html#o10" title="Picbreeder: A Case Study in Collaborative Evolutionary Exploration of Design Space, Jimmy Secretan, Nicholas Beato, David B. D&#x27;Ambrosio, Adelein Rodriguez, Adam Campbell, Jeremiah T. Folsom-Kovarik and one further author">O10</a>).</li><li>사람이 무엇을 흥미롭게 여기는지에 대한 모델의 감각이 다음에 생성할 것을 이끌 수 있습니다(<a class="ref" href="ko/library.html#o08" title="OMNI: Open-endedness via Models of human Notions of Interestingness, Jenny Zhang, Joel Lehman, Kenneth Stanley, Jeff Clune">O08</a>).</li><li>이미지나 문장 하나로 상호작용 가능한 세계 전체를 생성하는 모델(<a class="ref" href="ko/library.html#o07" title="Genie: Generative Interactive Environments, Jake Bruce, Michael Dennis, Ashley Edwards, Jack Parker-Holder, Yuge Shi, Edward Hughes and 19 further authors">O07</a>, 2024; <a class="ref" href="ko/library.html#o29" title="Genie 2: A large-scale foundation world model, Jack Parker-Holder, Philip Ball, Jake Bruce, Vibhavari Dasagi, Kristian Holsheimer, Christos Kaplanis and further contributors named on the page (Google DeepMind)">O29</a>와 <a class="ref" href="ko/library.html#o30" title="Genie 3: A new frontier for world models, Jack Parker-Holder, Shlomi Fruchter (Google DeepMind)">O30</a>, 2024년과 2025년, 기업 페이지).</li><li>사람을 뛰어넘는 시스템에는 열린 방식이 필요하다는 입장(<a class="ref" href="ko/library.html#o05" title="Position: Open-Endedness is Essential for Artificial Superhuman Intelligence, Edward Hughes, Michael Dennis, Jack Parker-Holder, Feryal Behbahani, Aditi Mavalankar, Yuge Shi and two further authors">O05</a>).</li><li>반론: 사람들이 고르는 것은 익숙한 것으로 좁아질 수 있으며, 저자 없이 모은 취향은 중간으로 기웁니다(<a class="ref" href="ko/library.html#i10" title="Digital Maoism: The Hazards of the New Online Collectivism, Jaron Lanier">I10</a>).</li></ul>
+<h3>Tlonix에 주는 의미</h3>
+<ul><li>월드는 기술서입니다. 다른 변경처럼 만들고, 보고, 남기거나 버립니다.</li><li>지금은 일부 월드를 우리가 만듭니다. 말로 자신만의 월드를 만드는 기능은 계획 중입니다. 그 기능이 생기면 컴퓨터가 여러 개를 제안하고 사람은 하나를 남깁니다.</li><li>사람들이 남긴 것은, 공유하기로 한다면, 다음 월드의 출발점이 됩니다(<a href="ko/thesis.html#claim-8">주장 8</a>).</li></ul>
+<h3>틀렸음을 입증할 조건과 그때 바꿀 것</h3>
+<ul><li>사람들이 처음 본 월드를 열에 아홉은 그대로 남기거나, 다른 것을 전혀 요청하지 않는 경우. <span class="th-label" title="a number we chose so that the claim can fail; not a finding">제안</span> 그러면 월드는 선별된 고정 모음이 되고, 생성은 우리를 위한 도구로 남습니다.</li><li>프로젝트 외부 사람들과 하는 나란히 비교 테스트에서, 생성된 월드가 선별한 월드보다 못하다고 평가되는 경우. 그때도 월드는 선별 모음으로 남습니다.</li></ul>
+    </div>
+  </div>
+</section>
+
+<section id="not-claiming" aria-labelledby="not-claiming-t" data-index="주장하지 않는 것">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">13</span><span class="t">주장하지 않는 것</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="not-claiming-t">우리가 주장하지 않는 것</h2>
+    <div class="th-body">
+<ul><li>언어 모델이 이해한다거나 신뢰할 만하다는 것. 설계는 신뢰할 수 없다고 전제합니다.</li><li>실행 취소가 모든 것을 다룬다는 것. 시스템은 다룹니다. 개인 파일은 스냅샷의 한계 안에서 다룹니다. 외부 세계는 다루지 않습니다.</li><li>Tlonix가 작정한 공격자를 막을 만큼 안전하다는 것. Tlonix는 누구도 검증하지 않은 부트스트랩 시드, 커널, 펌웨어, 프로세서, 모델 가중치를 신뢰합니다.</li><li>NixOS가 쉽다거나 그 프로젝트의 상태가 건강하다는 것.</li><li>로컬 모델이 호스팅 모델과 대등하다거나, 평범한 노트북에 들어갈 만큼 작은 모델이 오늘날 루프를 이끌 수 있다는 것.</li><li>The Orbis가 존재한다는 것. 기술서 공유는 가깝습니다. 낯선 사람 사이의 연산 대여는 그렇지 않습니다.</li><li>검증 가능한 연산이 해결되었다거나, Lightning이 그 대가를 치를 유일한 방법이라는 것. 설계에는 계좌 관리자 없이 컴퓨터 사이에 이루어지는 소액 결제가 필요하며, Lightning은 현재 존재하는 후보입니다.</li><li>기계가 혼자서 예술을 만들 수 있다거나, 프롬프트가 작품이라는 것.</li><li>평범한 사람들이 안내자 때문에 운영체제를 바꾼다는 것. 그것은 실험이지 연구 결과가 아닙니다.</li><li>라이브러리의 선언문 가운데 어느 것이 옳다는 것. 그것들은 출처입니다. 몇몇은 J 서가에서 반론을 받습니다.</li><li>의식에 관한 것, 또는 특이점이 언제 오는지 혹은 올지에 관한 것.</li><li>정책이나 정치에 관한 입장. 이 논지는 무엇을 만들 것인가에 관한 것입니다.</li></ul>
+    </div>
+  </div>
+</section>
+
+<section id="weakest" aria-labelledby="weakest-t" data-index="가장 약한 곳">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">14</span><span class="t">가장 약한 곳</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="weakest-t">논증이 가장 약한 곳</h2>
+    <div class="th-body">
+<p>필자의 판단으로는, 순서대로:</p>
+<ol><li><b class="th-lead"><a href="ko/thesis.html#claim-7">주장 7</a>.</b> 아름다움이나 놀이가 운영체제에 대한 신뢰나 지속 사용을 가져온다는 측정 결과는 없습니다. 이 주장은 Papert와 Kay, 그리고 취향에 기대고 있습니다. 프로젝트 외부 사람들과 하는 첫 테스트에서 첫 데이터를 얻게 됩니다.</li><li><b class="th-lead"><a href="ko/thesis.html#claim-9">주장 9</a>.</b> 미해결 문제가 여덟 가지이고, 시도된 모든 시장에서 수요가 적었습니다. 연구 방향으로 읽어야 합니다.</li><li><b class="th-lead"><a href="ko/thesis.html#claim-5">주장 5</a>, 작은 모델 쪽.</b> 비용 곡선은 탄탄합니다. 8 GB 노트북이 루프에 충분한 모델을 실행할 수 있는지는 알 수 없습니다.</li><li><b class="th-lead"><a href="ko/thesis.html#claim-2">주장 2</a>, 충분조건 여부.</b> 롤백은 NixOS가 거저 주는 것이며, <a class="ref" href="ko/library.html#g13" title="The Agent Runs in Ring 3: An Operating System Kernel for LLM Agents (AaOS), Aichun Huang, Xiang Li, Kaiwen Shen, Haixin Duan and Zheli Liu">G13</a>의 수치는 피해 대부분이 롤백이 닿지 않는 곳에 있음을 시사합니다.</li><li><b class="th-lead"><a href="ko/thesis.html#claim-3">주장 3</a>, 토대 쪽.</b> 기술 모델은 견고합니다. 그것을 둘러싼 프로젝트는 취약합니다.</li></ol>
+    </div>
+  </div>
+</section>
+
+<section id="summary" aria-labelledby="summary-t" data-index="요약">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">15</span><span class="t">요약</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="summary-t">쉬운 말로 쓴 요약</h2>
+    <div class="th-body">
+<p>이제 컴퓨터는 AI 도우미가 운영하기 시작했습니다. 도우미는 아주 많은 일을 할 수 있지만 여전히 실수합니다. 이런 도우미는 바꾸는 것이 모두 기록되고 원래대로 돌릴 수 있는 컴퓨터에서만 안전합니다.</p>
+<p>몇몇 운영체제는 컴퓨터 전체를 적어 둔 하나의 기술서를 바탕으로 그렇게 만들어져 있으며, Tlonix는 그중 가장 완성도가 높은 것 위에 만들어졌습니다. Tlonix에서는 원하는 것을 말하면, 도우미가 그 변경을 기술서에 적고, 컴퓨터가 빌드해 무엇이 달라지는지 보여 주며, 당신이 예 또는 아니요를 답합니다. 그리고 이전의 모든 버전은 언제든 한 번에 되돌아갈 수 있습니다.</p>
+<p>도우미는 가능한 한 당신의 컴퓨터에서 실행됩니다. 당신을 대신해 행동하는 도우미는 당신의 뜻을 따라야 하기 때문입니다. 처음 만드는 것은 아름다운 것, 실제 하늘 아래의 세계입니다. 전체가 어떻게 작동하는지 배우는 가장 안전하고 즐거운 방법이기 때문입니다.</p>
+<p>나중에는 각 컴퓨터가 결국 하나의 기술서이므로 사람들이 기술서를 주고받을 수 있고, 언젠가는 컴퓨터들이 서로를 위해 일하고 대가를 치를 수도 있습니다. 마지막 부분은 대부분 아직 존재하지 않으며, 우리는 그렇게 말합니다. 이 가운데 확실한 것은 없으므로, 이 문서는 단계마다 무엇을 보게 되면 우리가 틀렸다고 결론 내려야 하는지를 적어 둡니다.</p>
+    </div>
+  </div>
+</section>
+
+</main>
+</body>
+</html>

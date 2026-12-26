@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="zh" dir="ltr" data-locale="zh" class="no-js">
+<head>
+<base href="../">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>应用与迁移 · Tlonix</title>
+<meta name="description" content="终端（Kitty + Zellij、Ghostty、Alacritty、WezTerm、Konsole），以及一份不偏向也不排斥商业软件的实在指南：如何在 Tlonix 上运行或替换 Photoshop、Office、Ableton、Steam、编程工具和私密通讯软件。">
+<meta name="theme-color" content="#040405">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="img/brand/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="img/brand/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="应用与迁移 · Tlonix">
+<meta property="og:description" content="一流的终端（Kitty + Zellij 及同类），以及一份实在、不偏向也不排斥商业软件的 Tlonix 软件指南。">
+<meta property="og:url" content="https://tlonix.com/zh/apps.html">
+<link rel="canonical" href="https://tlonix.com/zh/apps.html">
+<!-- i18n: the same page in each language -->
+<link rel="alternate" hreflang="en" href="https://tlonix.com/apps.html">
+<link rel="alternate" hreflang="de" href="https://tlonix.com/de/apps.html">
+<link rel="alternate" hreflang="fr" href="https://tlonix.com/fr/apps.html">
+<link rel="alternate" hreflang="es" href="https://tlonix.com/es/apps.html">
+<link rel="alternate" hreflang="pt-BR" href="https://tlonix.com/pt-BR/apps.html">
+<link rel="alternate" hreflang="ru" href="https://tlonix.com/ru/apps.html">
+<link rel="alternate" hreflang="ja" href="https://tlonix.com/ja/apps.html">
+<link rel="alternate" hreflang="zh" href="https://tlonix.com/zh/apps.html">
+<link rel="alternate" hreflang="ko" href="https://tlonix.com/ko/apps.html">
+<link rel="alternate" hreflang="x-default" href="https://tlonix.com/apps.html">
+<meta property="og:image" content="https://tlonix.com/img/brand/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="计算生成的夜空之上的 Tlonix 字标">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="css/sky.css">
+<script src="brand.js"></script>
+<script src="js/tz-places.js"></script>
+<script src="js/astro.js"></script>
+<script src="js/theme.js"></script>
+<script>document.documentElement.classList.replace("no-js", "js")</script>
+<script src="js/vendor/langkit-format.js" defer></script>
+<script src="zh/messages.js" defer></script>
+<script src="js/common.js" defer></script>
+<script src="account/loader.js" defer></script>
+<script src="js/music.js" defer></script>
+<script src="js/sky-spec.js" defer></script>
+<script src="js/molecules-data.js" defer></script>
+<script src="js/molecules.js" defer></script>
+<script src="js/place.js" defer></script>
+<script src="js/sky-data.js" defer></script>
+<script src="js/sky.js" defer></script>
+<script src="js/apps-guide.js" defer></script>
+</head>
+<body>
+<noscript><nav class="wrap noscript-nav" aria-label="页面"><a href="zh/index.html">概览</a> · <a href="zh/sky.html">天空</a> · <a href="zh/worlds.html">世界</a> · <a href="zh/music.html">音乐</a> · <a href="zh/spiral.html">螺旋</a> · <a href="zh/start.html">快速上手</a> · <a href="zh/install.html">安装</a> · <a href="zh/guide.html">向导 Virgil</a> · <a href="zh/manual.html">手册</a> · <a href="zh/hardware.html">硬件</a> · <a href="zh/mission.html">使命与路线图</a> · <a href="zh/technology.html">工作原理</a> · <a href="zh/sovereignty.html">自由的技术</a> · <a href="zh/thesis.html">未来走向</a> · <a href="zh/orbis.html">Orbis</a> · <a href="zh/library.html">文库</a> · <a href="zh/frontier.html">前沿</a> · <a href="zh/whitepaper.html">白皮书</a> · <a href="zh/contribute.html">参与贡献</a> · <a href="zh/log.html">日志</a></nav></noscript>
+
+<main id="main">
+
+<section class="band-top" aria-labelledby="page-title">
+  <div class="sky" data-sky="band" data-mood="clear" aria-hidden="true"></div>
+  <div class="wrap">
+    <p class="eyebrow"><span>使用</span><span class="sep" aria-hidden="true"></span><span>软件与终端</span></p>
+    <h1 id="page-title">想运行什么就运行什么。<em>免费或付费，开源或专有。</em></h1>
+    <p class="lede"><span data-os></span> 为自由而造，不为许可证教条而造。如果某个商业工具是你工作中最趁手的利器，而且物有所值，我们会如实告诉你怎样在 Linux 上运行它。如果开源替代品更好、更快，或能让数据留在本地，我们就把它并列放在旁边，并附上安装它所需的那行 flake 配置或 Virgil 命令。</p>
+    <div class="cta"><a class="btn primary" href="zh/apps.html#terminals">终端（Kitty + Zellij）</a> <a class="btn" href="zh/apps.html#finder">查找应用或替代品</a> <a class="btn quiet" href="zh/install.html">安装 Tlonix</a></div>
+  </div>
+</section>
+
+<section id="terminals" aria-labelledby="term-title" data-index="终端">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">01</span><span class="t">一流的终端</span><span class="rule"></span><span class="st st-today">开发者就绪</span></div>
+    <h2 class="title reveal" id="term-title">开箱即有 Kitty + Zellij。<span class="soft">也可以用一行换成你自己的选择。</span></h2>
+    <p class="intro reveal">一台认真干活的电脑，从快速、清晰的终端开始。我们的主打组合是 <a href="https://sw.kovidgoyal.net/kitty/">Kitty</a>（GPU 加速、连字清晰、支持图像协议）加 <a href="https://zellij.dev/">Zellij</a>（现代的窗格/标签页复用器，按键提示一看就懂，布局可保存）；想换成 Ghostty、Alacritty、WezTerm 或 Konsole，在你的 flake 里改一行即可。</p>
+    <div class="sov-grid reveal">
+      <article class="sov-card">
+        <span class="sov-k">推荐 · GPU + 布局</span>
+        <h3>Kitty + Zellij</h3>
+        <p>快速的 OpenGL 渲染、真正的内嵌图片、连字，加上 Zellij 的持久工作区、浮动窗格和屏幕按键提示，非常适合让编辑器、日志和 AI 编程代理并排运行。</p>
+        <div class="cmd"><button type="button" class="cmd-copy">复制</button><pre><code>environment.systemPackages = with pkgs; [ kitty zellij starship ];</code></pre></div>
+      </article>
+      <article class="sov-card">
+        <span class="sov-k">原生速度 · 现代</span>
+        <h3>Ghostty</h3>
+        <p>用 Zig 编写，采用原生平台界面，输入零延迟，默认设置开箱即合理。与 Zellij 或 tmux 配合顺畅。</p>
+        <div class="cmd"><button type="button" class="cmd-copy">复制</button><pre><code>environment.systemPackages = with pkgs; [ ghostty zellij ];</code></pre></div>
+      </article>
+      <article class="sov-card">
+        <span class="sov-k">极简 · 轻量</span>
+        <h3>Alacritty 或 Foot</h3>
+        <p>极其精简的终端，为旧笔记本和极简主义者而做。Foot 是原生 Wayland 终端，内存占用极小；Alacritty 则哪里都能运行。</p>
+        <div class="cmd"><button type="button" class="cmd-copy">复制</button><pre><code>environment.systemPackages = with pkgs; [ alacritty foot tmux ];</code></pre></div>
+      </article>
+      <article class="sov-card">
+        <span class="sov-k">Lua 脚本 · Plasma 默认</span>
+        <h3>WezTerm 或 Konsole</h3>
+        <p>WezTerm 内置终端复用和 SSH 域，用 Lua 配置。Konsole 随 KDE Plasma 开箱提供。</p>
+        <div class="cmd"><button type="button" class="cmd-copy">复制</button><pre><code>environment.systemPackages = with pkgs; [ wezterm ];</code></pre></div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section id="finder" aria-labelledby="finder-title" data-index="应用与替代品">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">02</span><span class="t">从 macOS 或 Windows 迁移</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="finder-title">你在找什么？<span class="soft">付费的、免费的，都如实回答。</span></h2>
+    <p class="intro reveal">按你熟悉的应用搜索（如 Photoshop、Excel、Ableton、Slack 或 Steam），或按类别筛选。Nixpkgs 中的商业软件包只需在你的 flake 里加上 <code>nixpkgs.config.allowUnfree = true;</code>：你的机器，你做主。需要针对性建议？按 <kbd>Ctrl</kbd>+<kbd>.</kbd>，问 <span data-guide-name>Virgil</span>。</p>
+
+    <div class="apps-controls reveal">
+      <div class="apps-search">
+        <label for="apps-q" class="sr">搜索应用或替代品</label>
+        <input id="apps-q" type="search" autocomplete="off" spellcheck="false" placeholder="搜索：Photoshop、Excel、Ableton、Steam、SimpleX、Cursor……">
+      </div>
+      <div class="apps-tabs" id="apps-tabs" role="group" aria-label="应用类别">
+        <button type="button" class="chip" data-cat="all" aria-pressed="true">全部</button>
+        <button type="button" class="chip" data-cat="creative" aria-pressed="false">创作与设计</button>
+        <button type="button" class="chip" data-cat="office" aria-pressed="false">办公与写作</button>
+        <button type="button" class="chip" data-cat="audio" aria-pressed="false">音频与音乐</button>
+        <button type="button" class="chip" data-cat="coding" aria-pressed="false">编程与 AI</button>
+        <button type="button" class="chip" data-cat="comms" aria-pressed="false">通讯与隐私</button>
+        <button type="button" class="chip" data-cat="gaming" aria-pressed="false">游戏与 Windows</button>
+      </div>
+      <p class="apps-count" id="apps-count" aria-live="polite"></p>
+    </div>
+
+    <div class="apps-grid" id="apps-grid">
+      <article class="app-card" data-cat="creative" data-tags="photoshop adobe image photo editing raster affinity gimp krita photopea darktable lightroom">
+        <span class="sov-k">创作与设计 · 照片与位图</span>
+        <h3>Adobe Photoshop 与 Lightroom</h3>
+        <p><strong>实情：</strong>Adobe 不提供原生 Linux 版本。如果你每天非用 Photoshop CC 不可，可以通过无缝集成的 Windows 虚拟机（<a href="https://github.com/winapps-org/winapps">WinApps</a> / QEMU）运行，或在浏览器里用 <a href="https://www.photopea.com/">Photopea</a>，立即处理 PSD 文件。</p>
+        <p><strong>Tlonix 上的原生选择：</strong><a href="https://krita.org/">Krita</a>（绘画与 PSD）、<a href="https://www.gimp.org/">GIMP 3</a>（照片处理）、<a href="https://www.darktable.org/">Darktable</a>（RAW 摄影 / Lightroom 替代品）。</p>
+        <div class="cmd"><button type="button" class="cmd-copy">复制</button><pre><code>environment.systemPackages = with pkgs; [ krita gimp darktable ];</code></pre></div>
+      </article>
+
+      <article class="app-card" data-cat="creative" data-tags="premiere final cut after effects video editing davinci resolve kdenlive blender figma illustrator inkscape">
+        <span class="sov-k">创作与设计 · 视频、3D 与 UI</span>
+        <h3>视频、3D 与矢量设计</h3>
+        <p><strong>原生商业与专业软件：</strong><a href="https://www.blackmagicdesign.com/products/davinciresolve">DaVinci Resolve</a> 在 Linux 上原生运行（好莱坞级调色与剪辑，有免费版和付费的 Studio 版）。<a href="https://www.figma.com/">Figma</a> 在 Brave/Chromium 中或通过 <code>figma-linux</code> 运行流畅。</p>
+        <p><strong>原生开源强将：</strong><a href="https://www.blender.org/">Blender</a>（行业标准的 3D 软件）、<a href="https://kdenlive.org/">Kdenlive</a>（快速的时间线剪辑）、<a href="https://inkscape.org/">Inkscape</a>（矢量/SVG）。</p>
+        <div class="cmd"><button type="button" class="cmd-copy">复制</button><pre><code>environment.systemPackages = with pkgs; [ davinci-resolve blender kdenlive inkscape ];</code></pre></div>
+      </article>
+
+      <article class="app-card" data-cat="office" data-tags="microsoft office word excel powerpoint google docs libreoffice onlyoffice obsidian notion typst latex pdf">
+        <span class="sov-k">办公与写作 · 文档与表格</span>
+        <h3>Microsoft Office、Notion 与笔记</h3>
+        <p><strong>商业与网页版：</strong>Microsoft 365、Google Workspace 和 Notion 作为可安装的网页应用，在浏览器中运行良好。若需离线的 <code>.docx</code>/<code>.xlsx</code> 保真度，<a href="https://www.onlyoffice.com/">OnlyOffice</a> 与 Microsoft 的排版非常接近。</p>
+        <p><strong>本地优先与技术向：</strong><a href="https://www.libreoffice.org/">LibreOffice</a>（完整套件）、<a href="https://obsidian.md/">Obsidian</a>（本地 Markdown 仓库，商业同步服务可选）、<a href="https://typst.app/">Typst</a>（现代的即时排版）。</p>
+        <div class="cmd"><button type="button" class="cmd-copy">复制</button><pre><code>environment.systemPackages = with pkgs; [ onlyoffice-desktopeditors libreoffice obsidian typst ];</code></pre></div>
+      </article>
+
+      <article class="app-card" data-cat="audio" data-tags="ableton fl studio logic pro daw music production bitwig reaper ardour pipewire synthesizer midi dj mixxx">
+        <span class="sov-k">音频与音乐 · DAW 与 DJ</span>
+        <h3>Ableton、Logic 与音频制作</h3>
+        <p><strong>原生商业明星：</strong><a href="https://www.bitwig.com/">Bitwig Studio</a>（由前 Ableton 工程师打造，一流的原生 Linux DAW，带模块化合成器网格）和 <a href="https://www.reaper.fm/">REAPER</a>（稳如磐石、极其轻量的商业 DAW）。</p>
+        <p><strong>开源低延迟组合：</strong><a href="https://ardour.org/">Ardour</a>、<a href="https://mixxx.org/">Mixxx</a>（支持 MIDI 控制器的现场 DJ 打碟台）和 Tlonix 的 PipeWire 低延迟音频层，还有我们自己的 <a href="zh/music.html">Klangy</a> 及其工作室。</p>
+        <div class="cmd"><button type="button" class="cmd-copy">复制</button><pre><code>environment.systemPackages = with pkgs; [ bitwig-studio reaper ardour mixxx ];</code></pre></div>
+      </article>
+
+      <article class="app-card" data-cat="coding" data-tags="vscode cursor zed neovim jetbrains intellij claude codex ai ollama llama.cpp git docker podman">
+        <span class="sov-k">编程与 AI · 编辑器与代理</span>
+        <h3>编辑器、IDE 与 AI 代理</h3>
+        <p><strong>商业与前沿：</strong><a href="https://code.visualstudio.com/">VS Code</a>、<a href="https://www.cursor.com/">Cursor</a> 和全套 <a href="https://www.jetbrains.com/">JetBrains</a> 在 Linux 上原生运行，终端编程代理（Claude Code、Codex CLI、Gemini CLI）也一样。</p>
+        <p><strong>快速且本地优先：</strong><a href="https://zed.dev/">Zed</a>（GPU 渲染的 Rust 编辑器）、<a href="https://neovim.io/">Neovim</a>、<a href="https://ollama.com/">Ollama</a>，以及用于本地权重的 <a href="https://github.com/ggml-org/llama.cpp">llama.cpp</a>，还有通过 <code>nix develop</code> 实现的、每个项目可复现的 shell。</p>
+        <div class="cmd"><button type="button" class="cmd-copy">复制</button><pre><code>environment.systemPackages = with pkgs; [ zed-editor vscode neovim git ripgrep ];</code></pre></div>
+      </article>
+
+      <article class="app-card" data-cat="comms" data-tags="simplex signal telegram discord slack whatsapp browser brave firefox tor thunderbird email vpn wireguard">
+        <span class="sov-k">通讯与隐私 · 通讯软件与浏览器</span>
+        <h3>通讯软件、邮件与浏览器</h3>
+        <p><strong>日常与工作：</strong>Slack、Discord、Telegram、Zoom 和 Spotify 都提供原生 Linux 应用或干净好用的网页版。<a href="https://brave.com/">Brave</a> 和 <a href="https://www.mozilla.org/firefox/">Firefox</a> 运行时享有完整的硬件视频加速。</p>
+        <p><strong>私密且零元数据：</strong><a href="https://simplex.chat/">SimpleX Chat</a>（完全没有用户 ID）、<a href="https://signal.org/">Signal</a>、<a href="https://www.torproject.org/">Tor Browser</a> 和 <a href="https://www.thunderbird.net/">Thunderbird</a>。参见我们的<a href="zh/tech-messaging.html">私密通讯</a>和<a href="zh/tech-networks.html">抗封锁网络</a>指南。</p>
+        <div class="cmd"><button type="button" class="cmd-copy">复制</button><pre><code>environment.systemPackages = with pkgs; [ brave simplex-chat-desktop signal-desktop tor-browser ];</code></pre></div>
+      </article>
+
+      <article class="app-card" data-cat="gaming" data-tags="steam proton games windows exe bottles wine lutris heroic epic gog vm qemu">
+        <span class="sov-k">游戏与 Windows 应用 · 兼容性</span>
+        <h3>Steam、游戏与 Windows 软件</h3>
+        <p><strong>游戏：</strong><a href="https://store.steampowered.com/">Steam</a> 借助 Valve 的 Proton，能以接近原生的速度直接运行绝大多数现代 PC 游戏（任何游戏都可在 <a href="https://www.protondb.com/">ProtonDB</a> 上查询）。<a href="https://heroicgameslauncher.com/">Heroic</a> 支持 GOG 和 Epic。</p>
+        <p><strong>Windows 桌面应用：</strong><a href="https://usebottles.com/">Bottles</a> 通过 Wine 在沙盒中干净地运行独立的 Windows <code>.exe</code> 应用，QEMU/KVM 则以接近原生的 CPU 速度处理只能在 Windows 上跑的重负载。</p>
+        <div class="cmd"><button type="button" class="cmd-copy">复制</button><pre><code>programs.steam.enable = true;
+environment.systemPackages = with pkgs; [ bottles heroic ];</code></pre></div>
+      </article>
+    </div>
+
+    <div class="cta reveal" data-gap="5"><a class="btn primary" href="zh/install.html">安装 Tlonix</a> <a class="btn" href="zh/guide.html">认识 Virgil</a> <a class="btn quiet" href="zh/sovereignty.html">自由的技术</a></div>
+  </div>
+</section>
+
+</main>
+</body>
+</html>

@@ -42,6 +42,38 @@
         "<p>Programas feitos para qualquer Linux abrem: um download, um AppImage, o que um editor ou o npm trazem. O Git está lá. Uma placa num cabo USB, um Arduino ou um ESP32, pertence a quem está diante da tela, sem precisar entrar em grupo nenhum. O Bluetooth está lá se o computador tiver. Uma chave com senha pergunta uma vez por login.</p>",
         "<p>Digite um comando que não está neste computador, e o terminal diz onde ele está: uma vez com nix shell, ou para ficar com tlonix virgil install e o nome. E o z, que volta a uma pasta com poucas letras, funciona: desde ontem ele não encontrava o próprio programa.</p>"
       ]
+    },
+    "ru": {
+      "title": "Первый час, когда что-то строишь",
+      "body": [
+        "<p>Кое-что из того, за чем разработчик тянется в первую очередь, здесь заканчивалось ошибкой. Теперь нет. Claude Code, Codex и OpenCode есть в списке Virgil. Программа, не являющаяся свободной, например Visual Studio Code или Spotify, теперь устанавливается после одного «да»: Virgil говорит, чья лицензия действует, и это «да» разрешает только эту программу и никакую другую. Раньше он их предлагал, а сборка не проходила.</p>",
+        "<p>Программы, сделанные для любого Linux, запускаются: скачанный файл, AppImage, то, что приносит с собой редактор или npm. Git есть. Плата на USB-кабеле, Arduino или ESP32, принадлежит тому, кто сидит за экраном, и вступать в группу не нужно. Bluetooth есть на компьютере, где он предусмотрен. Ключ с парольной фразой спрашивает её один раз за вход в систему.</p>",
+        "<p>Наберите команду, которой нет на этом компьютере, и терминал скажет, где она: один раз через nix shell или навсегда через tlonix virgil install и её название. И z, возвращающий в папку по нескольким буквам, работает: со вчерашнего дня он не мог найти собственную программу.</p>"
+      ]
+    },
+    "ja": {
+      "title": "何かを作り始める最初の1時間",
+      "body": [
+        "<p>開発者がまず手を伸ばすもののいくつかは、ここではエラーになっていました。今はなりません。Claude Code、Codex、OpenCodeはVirgilの一覧にあります。Visual Studio CodeやSpotifyのような自由ソフトウェアでないプログラムも、一度「はい」と答えればインストールできます。Virgilはどのライセンスが適用されるかを伝え、「はい」はそのプログラムだけを許可します。以前は、提案するもののビルドが失敗していました。</p>",
+        "<p>どのLinux向けに作られたプログラムも起動します。ダウンロードしたもの、AppImage、エディターやnpmが持ち込むものもです。Gitは入っています。USBケーブルにつないだボード（ArduinoやESP32）は、画面の前にいる人が使え、グループへの参加は不要です。Bluetoothは対応するコンピューターで使えます。パスフレーズ付きの鍵は、ログインごとに一度だけ尋ねます。</p>",
+        "<p>このコンピューターにないコマンドを入力すると、端末がどこにあるかを教えます。nix shellで一度だけ使うか、tlonix virgil installと名前で常に使えるようにします。数文字でフォルダーに戻るzも動きます。昨日からは自身のプログラムが見つからなくなっていました。</p>"
+      ]
+    },
+    "zh": {
+      "title": "动手构建的头一个小时",
+      "body": [
+        "<p>构建者最先会用到的一些东西，在这里曾以报错告终。现在不会了。Claude Code、Codex 和 OpenCode 在 Virgil 的清单中。Visual Studio Code 或 Spotify 这类非自由软件，现在点一次同意即可安装：Virgil 说明适用谁的许可证，同意只放行这一个程序。此前他会提供它们，但构建会失败。</p>",
+        "<p>为任意 Linux 制作的程序可以启动了：下载的程序、AppImage、编辑器或 npm 附带的东西。Git 已备好。USB 线上的开发板，Arduino 或 ESP32，归坐在屏幕前的人使用，无需加入任何组。有蓝牙的电脑上蓝牙可用。带口令的密钥每次登录只问一次。</p>",
+        "<p>输入本机没有的命令时，终端会说明它在哪里：用 nix shell 一次性使用，或用 tlonix virgil install 加名称长期安装。凭几个字母回到某个文件夹的 z 也能用了：从昨天起它一直找不到自己的程序。</p>"
+      ]
+    },
+    "ko": {
+      "title": "무언가를 만드는 첫 한 시간",
+      "body": [
+        "<p>만드는 사람이 가장 먼저 찾는 것들 중 일부가 여기에서는 오류로 끝났습니다. 이제는 그렇지 않습니다. Claude Code, Codex, OpenCode가 Virgil의 목록에 있습니다. Visual Studio Code나 Spotify처럼 자유 소프트웨어가 아닌 프로그램은 이제 한 번 동의하면 설치됩니다. Virgil이 누구의 라이선스가 적용되는지 알려 주며, 동의는 그 프로그램 하나만 허용합니다. 전에는 제안해 놓고 빌드가 실패했습니다.</p>",
+        "<p>어느 Linux에서나 쓰도록 만든 프로그램이 실행됩니다. 내려받은 것, AppImage, 편집기나 npm이 함께 가져오는 것입니다. Git이 있습니다. Arduino나 ESP32 같은 USB 케이블의 보드는 화면 앞에 앉은 사람의 것이며, 가입할 그룹이 없습니다. Bluetooth가 있는 컴퓨터에서는 Bluetooth를 쓸 수 있습니다. 암호 구문이 있는 키는 로그인마다 한 번만 묻습니다.</p>",
+        "<p>이 컴퓨터에 없는 명령을 입력하면 터미널이 어디에 있는지 알려 줍니다. 한 번만 쓰려면 nix shell, 계속 쓰려면 tlonix virgil install과 이름입니다. 그리고 몇 글자로 폴더로 돌아가는 z가 작동합니다. 어제부터 자기 프로그램을 찾지 못했습니다.</p>"
+      ]
     }
   }
 }

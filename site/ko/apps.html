@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="ko" dir="ltr" data-locale="ko" class="no-js">
+<head>
+<base href="../">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>앱과 전환 · Tlonix</title>
+<meta name="description" content="터미널(Kitty + Zellij, Ghostty, Alacritty, WezTerm, Konsole), 그리고 Tlonix에서 Photoshop, Office, Ableton, Steam, 코딩 도구, 사적 메신저를 실행하거나 대체하는 방법을 상업용 여부에 치우치지 않고 솔직하게 안내합니다.">
+<meta name="theme-color" content="#040405">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="img/brand/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="img/brand/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="앱과 전환 · Tlonix">
+<meta property="og:description" content="Tlonix의 일급 터미널(Kitty + Zellij 등)과 상업용 여부에 치우치지 않는 솔직한 소프트웨어 안내입니다.">
+<meta property="og:url" content="https://tlonix.com/ko/apps.html">
+<link rel="canonical" href="https://tlonix.com/ko/apps.html">
+<!-- i18n: the same page in each language -->
+<link rel="alternate" hreflang="en" href="https://tlonix.com/apps.html">
+<link rel="alternate" hreflang="de" href="https://tlonix.com/de/apps.html">
+<link rel="alternate" hreflang="fr" href="https://tlonix.com/fr/apps.html">
+<link rel="alternate" hreflang="es" href="https://tlonix.com/es/apps.html">
+<link rel="alternate" hreflang="pt-BR" href="https://tlonix.com/pt-BR/apps.html">
+<link rel="alternate" hreflang="ru" href="https://tlonix.com/ru/apps.html">
+<link rel="alternate" hreflang="ja" href="https://tlonix.com/ja/apps.html">
+<link rel="alternate" hreflang="zh" href="https://tlonix.com/zh/apps.html">
+<link rel="alternate" hreflang="ko" href="https://tlonix.com/ko/apps.html">
+<link rel="alternate" hreflang="x-default" href="https://tlonix.com/apps.html">
+<meta property="og:image" content="https://tlonix.com/img/brand/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="계산으로 그린 밤하늘 위의 Tlonix 워드마크">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="css/sky.css">
+<script src="brand.js"></script>
+<script src="js/tz-places.js"></script>
+<script src="js/astro.js"></script>
+<script src="js/theme.js"></script>
+<script>document.documentElement.classList.replace("no-js", "js")</script>
+<script src="js/vendor/langkit-format.js" defer></script>
+<script src="ko/messages.js" defer></script>
+<script src="js/common.js" defer></script>
+<script src="account/loader.js" defer></script>
+<script src="js/music.js" defer></script>
+<script src="js/sky-spec.js" defer></script>
+<script src="js/molecules-data.js" defer></script>
+<script src="js/molecules.js" defer></script>
+<script src="js/place.js" defer></script>
+<script src="js/sky-data.js" defer></script>
+<script src="js/sky.js" defer></script>
+<script src="js/apps-guide.js" defer></script>
+</head>
+<body>
+<noscript><nav class="wrap noscript-nav" aria-label="페이지"><a href="ko/index.html">개요</a> · <a href="ko/sky.html">하늘</a> · <a href="ko/worlds.html">월드</a> · <a href="ko/music.html">음악</a> · <a href="ko/spiral.html">나선</a> · <a href="ko/start.html">시작하기</a> · <a href="ko/install.html">설치</a> · <a href="ko/guide.html">안내자 Virgil</a> · <a href="ko/manual.html">매뉴얼</a> · <a href="ko/hardware.html">하드웨어</a> · <a href="ko/mission.html">미션과 로드맵</a> · <a href="ko/technology.html">작동 원리</a> · <a href="ko/sovereignty.html">자유의 기술</a> · <a href="ko/thesis.html">앞으로의 방향</a> · <a href="ko/orbis.html">Orbis</a> · <a href="ko/library.html">라이브러리</a> · <a href="ko/frontier.html">프런티어</a> · <a href="ko/whitepaper.html">백서</a> · <a href="ko/contribute.html">기여하기</a> · <a href="ko/log.html">로그</a></nav></noscript>
+
+<main id="main">
+
+<section class="band-top" aria-labelledby="page-title">
+  <div class="sky" data-sky="band" data-mood="clear" aria-hidden="true"></div>
+  <div class="wrap">
+    <p class="eyebrow"><span>사용하기</span><span class="sep" aria-hidden="true"></span><span>소프트웨어와 터미널</span></p>
+    <h1 id="page-title">원하는 것을 실행하세요. <em>무료든 유료든, 오픈 소스든 독점이든.</em></h1>
+    <p class="lede"><span data-os></span>의 목표는 자유이지 라이선스 교조주의가 아닙니다. 상용 도구가 당신의 작업에 가장 날카로운 도구이고 값어치를 한다면, Linux에서 실행하는 방법을 솔직하게 알려 드립니다. 열린 대안이 더 낫거나 더 빠르거나 데이터를 로컬에 남긴다면, 바로 옆에 나란히 소개합니다. 설치에 필요한 정확한 flake 한 줄이나 Virgil 명령도 함께 알려 드립니다.</p>
+    <div class="cta"><a class="btn primary" href="ko/apps.html#terminals">터미널(Kitty + Zellij)</a> <a class="btn" href="ko/apps.html#finder">앱이나 대안 찾기</a> <a class="btn quiet" href="ko/install.html">Tlonix 설치</a></div>
+  </div>
+</section>
+
+<section id="terminals" aria-labelledby="term-title" data-index="터미널">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">01</span><span class="t">일급 대우를 받는 터미널</span><span class="rule"></span><span class="st st-today">빌더 준비 완료</span></div>
+    <h2 class="title reveal" id="term-title">Kitty + Zellij를 바로 사용할 수 있습니다. <span class="soft">한 줄로 원하는 것을 고를 수도 있습니다.</span></h2>
+    <p class="intro reveal">진지한 컴퓨터는 빠르고 읽기 좋은 터미널에서 시작합니다. 대표 구성은 <a href="https://sw.kovidgoyal.net/kitty/">Kitty</a>(GPU 가속, 선명한 합자, 이미지 프로토콜)와 <a href="https://zellij.dev/">Zellij</a>(키 힌트가 눈에 보이고 레이아웃을 저장하는 현대적인 창·탭 멀티플렉서)의 조합입니다. Ghostty, Alacritty, WezTerm, Konsole로 바꾸려면 flake에 한 줄만 쓰면 됩니다.</p>
+    <div class="sov-grid reveal">
+      <article class="sov-card">
+        <span class="sov-k">추천 · GPU + 레이아웃</span>
+        <h3>Kitty + Zellij</h3>
+        <p>빠른 OpenGL 렌더링, 진짜 인라인 이미지, 합자에 더해 Zellij의 지속되는 작업 공간, 떠 있는 창, 화면 키 힌트를 갖췄습니다. 편집기, 로그, AI 코딩 에이전트를 나란히 띄워 두기에 알맞습니다.</p>
+        <div class="cmd"><button type="button" class="cmd-copy">복사</button><pre><code>environment.systemPackages = with pkgs; [ kitty zellij starship ];</code></pre></div>
+      </article>
+      <article class="sov-card">
+        <span class="sov-k">네이티브 속도 · 현대적</span>
+        <h3>Ghostty</h3>
+        <p>Zig로 작성했고, 플랫폼 네이티브 UI, 지연 없는 입력, 합리적인 기본값을 갖췄습니다. Zellij나 tmux와 깔끔하게 어울립니다.</p>
+        <div class="cmd"><button type="button" class="cmd-copy">복사</button><pre><code>environment.systemPackages = with pkgs; [ ghostty zellij ];</code></pre></div>
+      </article>
+      <article class="sov-card">
+        <span class="sov-k">최소 구성 · 가벼움</span>
+        <h3>Alacritty 또는 Foot</h3>
+        <p>오래된 노트북과 미니멀리스트를 위한 초경량 터미널입니다. Foot은 메모리를 아주 적게 쓰는 Wayland 네이티브이고, Alacritty는 어디서나 실행됩니다.</p>
+        <div class="cmd"><button type="button" class="cmd-copy">복사</button><pre><code>environment.systemPackages = with pkgs; [ alacritty foot tmux ];</code></pre></div>
+      </article>
+      <article class="sov-card">
+        <span class="sov-k">Lua 스크립트 지원 · Plasma 기본</span>
+        <h3>WezTerm 또는 Konsole</h3>
+        <p>WezTerm에는 Lua로 설정하는 내장 멀티플렉싱과 SSH 도메인이 있습니다. Konsole은 KDE Plasma에 통합되어 기본으로 제공됩니다.</p>
+        <div class="cmd"><button type="button" class="cmd-copy">복사</button><pre><code>environment.systemPackages = with pkgs; [ wezterm ];</code></pre></div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section id="finder" aria-labelledby="finder-title" data-index="앱과 대안">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">02</span><span class="t">macOS나 Windows에서 옮겨 오기</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="finder-title">무엇을 찾으십니까? <span class="soft">유료든 무료든 솔직하게 답합니다.</span></h2>
+    <p class="intro reveal">이미 아는 앱 이름(Photoshop, Excel, Ableton, Slack, Steam 등)으로 검색하거나 분류로 걸러 보세요. Nixpkgs의 상용 패키지는 flake에 <code>nixpkgs.config.allowUnfree = true;</code>만 있으면 됩니다. 당신의 컴퓨터이니 당신이 결정합니다. 맞춤 조언이 필요하면 <kbd>Ctrl</kbd>+<kbd>.</kbd>를 누르고 <span data-guide-name>Virgil</span>에게 물어보세요.</p>
+
+    <div class="apps-controls reveal">
+      <div class="apps-search">
+        <label for="apps-q" class="sr">앱 또는 대안 검색</label>
+        <input id="apps-q" type="search" autocomplete="off" spellcheck="false" placeholder="검색: Photoshop, Excel, Ableton, Steam, SimpleX, Cursor…">
+      </div>
+      <div class="apps-tabs" id="apps-tabs" role="group" aria-label="앱 분류">
+        <button type="button" class="chip" data-cat="all" aria-pressed="true">전체</button>
+        <button type="button" class="chip" data-cat="creative" aria-pressed="false">창작·디자인</button>
+        <button type="button" class="chip" data-cat="office" aria-pressed="false">오피스·글쓰기</button>
+        <button type="button" class="chip" data-cat="audio" aria-pressed="false">오디오·음악</button>
+        <button type="button" class="chip" data-cat="coding" aria-pressed="false">코딩·AI</button>
+        <button type="button" class="chip" data-cat="comms" aria-pressed="false">통신·개인정보</button>
+        <button type="button" class="chip" data-cat="gaming" aria-pressed="false">게임·Windows</button>
+      </div>
+      <p class="apps-count" id="apps-count" aria-live="polite"></p>
+    </div>
+
+    <div class="apps-grid" id="apps-grid">
+      <article class="app-card" data-cat="creative" data-tags="photoshop adobe image photo editing raster affinity gimp krita photopea darktable lightroom">
+        <span class="sov-k">창작·디자인 · 사진과 래스터</span>
+        <h3>Adobe Photoshop과 Lightroom</h3>
+        <p><strong>솔직한 현황:</strong> Adobe는 Linux 네이티브 빌드를 내놓지 않습니다. Photoshop CC를 매일 꼭 써야 한다면 매끄럽게 연동되는 Windows 가상 머신(<a href="https://github.com/winapps-org/winapps">WinApps</a> / QEMU)에서 실행하거나, PSD를 바로 호환해 주는 <a href="https://www.photopea.com/">Photopea</a>를 브라우저에서 쓰세요.</p>
+        <p><strong>Tlonix 네이티브:</strong> <a href="https://krita.org/">Krita</a>(페인팅과 PSD), <a href="https://www.gimp.org/">GIMP 3</a>(사진 편집), <a href="https://www.darktable.org/">Darktable</a>(RAW 사진 / Lightroom 대체).</p>
+        <div class="cmd"><button type="button" class="cmd-copy">복사</button><pre><code>environment.systemPackages = with pkgs; [ krita gimp darktable ];</code></pre></div>
+      </article>
+
+      <article class="app-card" data-cat="creative" data-tags="premiere final cut after effects video editing davinci resolve kdenlive blender figma illustrator inkscape">
+        <span class="sov-k">창작·디자인 · 영상, 3D, UI</span>
+        <h3>영상, 3D, 벡터 디자인</h3>
+        <p><strong>상용·전문가용 네이티브:</strong> <a href="https://www.blackmagicdesign.com/products/davinciresolve">DaVinci Resolve</a>는 Linux에서 네이티브로 실행됩니다(할리우드급 색 보정과 편집, 무료판과 유료 Studio). <a href="https://www.figma.com/">Figma</a>는 Brave/Chromium이나 <code>figma-linux</code>에서 매끄럽게 작동합니다.</p>
+        <p><strong>강력한 오픈 네이티브 도구:</strong> <a href="https://www.blender.org/">Blender</a>(업계 표준 3D), <a href="https://kdenlive.org/">Kdenlive</a>(빠른 타임라인 편집), <a href="https://inkscape.org/">Inkscape</a>(벡터/SVG).</p>
+        <div class="cmd"><button type="button" class="cmd-copy">복사</button><pre><code>environment.systemPackages = with pkgs; [ davinci-resolve blender kdenlive inkscape ];</code></pre></div>
+      </article>
+
+      <article class="app-card" data-cat="office" data-tags="microsoft office word excel powerpoint google docs libreoffice onlyoffice obsidian notion typst latex pdf">
+        <span class="sov-k">오피스·글쓰기 · 문서와 스프레드시트</span>
+        <h3>Microsoft Office, Notion, 노트</h3>
+        <p><strong>상용·웹:</strong> Microsoft 365, Google Workspace, Notion은 설치형 웹 앱으로 브라우저에서 깔끔하게 실행됩니다. 오프라인에서 <code>.docx</code>/<code>.xlsx</code> 서식을 그대로 살려야 한다면 <a href="https://www.onlyoffice.com/">OnlyOffice</a>가 Microsoft 서식에 가깝게 맞춰 줍니다.</p>
+        <p><strong>로컬 우선·기술 문서:</strong> <a href="https://www.libreoffice.org/">LibreOffice</a>(전체 오피스 제품군), <a href="https://obsidian.md/">Obsidian</a>(로컬 Markdown 보관함, 상용 동기화는 선택), <a href="https://typst.app/">Typst</a>(현대적이고 즉각적인 조판).</p>
+        <div class="cmd"><button type="button" class="cmd-copy">복사</button><pre><code>environment.systemPackages = with pkgs; [ onlyoffice-desktopeditors libreoffice obsidian typst ];</code></pre></div>
+      </article>
+
+      <article class="app-card" data-cat="audio" data-tags="ableton fl studio logic pro daw music production bitwig reaper ardour pipewire synthesizer midi dj mixxx">
+        <span class="sov-k">오디오·음악 · DAW와 DJ</span>
+        <h3>Ableton, Logic, 오디오 제작</h3>
+        <p><strong>상용 네이티브 대표작:</strong> <a href="https://www.bitwig.com/">Bitwig Studio</a>(Ableton 출신 엔지니어들이 만든, 모듈러 신스 그리드를 갖춘 일급 Linux 네이티브 DAW)와 <a href="https://www.reaper.fm/">REAPER</a>(매우 안정적이고 초경량인 상용 DAW).</p>
+        <p><strong>오픈·저지연 스택:</strong> <a href="https://ardour.org/">Ardour</a>, <a href="https://mixxx.org/">Mixxx</a>(MIDI 컨트롤러를 지원하는 라이브 DJ 덱), Tlonix의 PipeWire 저지연 오디오 계층, 그리고 자체 제작한 <a href="ko/music.html">Klangy</a>와 그 스튜디오.</p>
+        <div class="cmd"><button type="button" class="cmd-copy">복사</button><pre><code>environment.systemPackages = with pkgs; [ bitwig-studio reaper ardour mixxx ];</code></pre></div>
+      </article>
+
+      <article class="app-card" data-cat="coding" data-tags="vscode cursor zed neovim jetbrains intellij claude codex ai ollama llama.cpp git docker podman">
+        <span class="sov-k">코딩·AI · 편집기와 에이전트</span>
+        <h3>편집기, IDE, AI 에이전트</h3>
+        <p><strong>상용·최첨단:</strong> <a href="https://code.visualstudio.com/">VS Code</a>, <a href="https://www.cursor.com/">Cursor</a>, 그리고 <a href="https://www.jetbrains.com/">JetBrains</a> 전 제품군은 Linux에서 네이티브로 실행됩니다. 터미널 코딩 에이전트(Claude Code, Codex CLI, Gemini CLI)도 마찬가지입니다.</p>
+        <p><strong>빠르고 로컬 우선:</strong> <a href="https://zed.dev/">Zed</a>(GPU로 렌더링하는 Rust 편집기), <a href="https://neovim.io/">Neovim</a>, 로컬 모델 가중치를 위한 <a href="https://ollama.com/">Ollama</a>와 <a href="https://github.com/ggml-org/llama.cpp">llama.cpp</a>, 그리고 <code>nix develop</code>로 만드는 재현 가능한 프로젝트별 셸.</p>
+        <div class="cmd"><button type="button" class="cmd-copy">복사</button><pre><code>environment.systemPackages = with pkgs; [ zed-editor vscode neovim git ripgrep ];</code></pre></div>
+      </article>
+
+      <article class="app-card" data-cat="comms" data-tags="simplex signal telegram discord slack whatsapp browser brave firefox tor thunderbird email vpn wireguard">
+        <span class="sov-k">통신·개인정보 · 메신저와 브라우저</span>
+        <h3>메신저, 메일, 브라우저</h3>
+        <p><strong>일상과 업무:</strong> Slack, Discord, Telegram, Zoom, Spotify는 모두 Linux 네이티브 앱이나 깔끔한 웹 앱을 제공합니다. <a href="https://brave.com/">Brave</a>와 <a href="https://www.mozilla.org/firefox/">Firefox</a>는 하드웨어 비디오 가속을 완전히 지원합니다.</p>
+        <p><strong>비공개·메타데이터 제로:</strong> <a href="https://simplex.chat/">SimpleX Chat</a>(사용자 ID가 아예 없음), <a href="https://signal.org/">Signal</a>, <a href="https://www.torproject.org/">Tor Browser</a>, <a href="https://www.thunderbird.net/">Thunderbird</a>. <a href="ko/tech-messaging.html">사적 메시징</a>과 <a href="ko/tech-networks.html">복원력 있는 네트워크</a> 안내를 참고하세요.</p>
+        <div class="cmd"><button type="button" class="cmd-copy">복사</button><pre><code>environment.systemPackages = with pkgs; [ brave simplex-chat-desktop signal-desktop tor-browser ];</code></pre></div>
+      </article>
+
+      <article class="app-card" data-cat="gaming" data-tags="steam proton games windows exe bottles wine lutris heroic epic gog vm qemu">
+        <span class="sov-k">게임·Windows 앱 · 호환성</span>
+        <h3>Steam, 게임, Windows 소프트웨어</h3>
+        <p><strong>게임:</strong> <a href="https://store.steampowered.com/">Steam</a>은 Valve의 Proton으로 최신 PC 게임의 대다수를 네이티브에 가까운 속도로 실행합니다(게임별 상태는 <a href="https://www.protondb.com/">ProtonDB</a>에서 확인). <a href="https://heroicgameslauncher.com/">Heroic</a>은 GOG와 Epic을 지원합니다.</p>
+        <p><strong>Windows 데스크톱 앱:</strong> <a href="https://usebottles.com/">Bottles</a>는 Wine을 이용해 개별 Windows <code>.exe</code> 앱을 깔끔하게 샌드박스에서 실행하고, QEMU/KVM은 Windows 전용의 무거운 작업을 네이티브에 가까운 CPU 속도로 처리합니다.</p>
+        <div class="cmd"><button type="button" class="cmd-copy">복사</button><pre><code>programs.steam.enable = true;
+environment.systemPackages = with pkgs; [ bottles heroic ];</code></pre></div>
+      </article>
+    </div>
+
+    <div class="cta reveal" data-gap="5"><a class="btn primary" href="ko/install.html">Tlonix 설치</a> <a class="btn" href="ko/guide.html">Virgil 만나기</a> <a class="btn quiet" href="ko/sovereignty.html">자유의 기술</a></div>
+  </div>
+</section>
+
+</main>
+</body>
+</html>

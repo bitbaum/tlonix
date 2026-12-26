@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="ko" dir="ltr" data-locale="ko" class="no-js">
+<head>
+<base href="../">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>기술 · Tlonix</title>
+<meta name="description" content="Tlonix가 작동하는 방식: NixOS 위의 다섯 계층, 모든 세대를 보관해 현재에서 한 걸음, 모든 패키지를 만든 방식으로 이름 붙이는 store, 기본으로 제공하는 것, 그리고 솔직한 비교.">
+<meta name="theme-color" content="#040405">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="img/brand/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="img/brand/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="기술 · Tlonix">
+<meta property="og:description" content="Tlonix가 작동하는 방식: NixOS 위의 다섯 계층, 모든 세대를 보관해 현재에서 한 걸음, 모든 패키지를 만든 방식으로 이름 붙이는 store, 기본으로 제공하는 것, 그리고 솔직한 비교.">
+<meta property="og:url" content="https://tlonix.com/ko/technology.html">
+<link rel="canonical" href="https://tlonix.com/ko/technology.html">
+<!-- i18n: the same page in each language -->
+<link rel="alternate" hreflang="en" href="https://tlonix.com/technology.html">
+<link rel="alternate" hreflang="de" href="https://tlonix.com/de/technology.html">
+<link rel="alternate" hreflang="fr" href="https://tlonix.com/fr/technology.html">
+<link rel="alternate" hreflang="es" href="https://tlonix.com/es/technology.html">
+<link rel="alternate" hreflang="pt-BR" href="https://tlonix.com/pt-BR/technology.html">
+<link rel="alternate" hreflang="ru" href="https://tlonix.com/ru/technology.html">
+<link rel="alternate" hreflang="ja" href="https://tlonix.com/ja/technology.html">
+<link rel="alternate" hreflang="zh" href="https://tlonix.com/zh/technology.html">
+<link rel="alternate" hreflang="ko" href="https://tlonix.com/ko/technology.html">
+<link rel="alternate" hreflang="x-default" href="https://tlonix.com/technology.html">
+<meta property="og:image" content="https://tlonix.com/img/brand/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="계산으로 그린 밤하늘 위의 Tlonix 워드마크">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="css/sky.css">
+<script src="brand.js"></script>
+<script src="js/tz-places.js"></script>
+<script src="js/astro.js"></script>
+<script src="js/theme.js"></script>
+<script>document.documentElement.classList.replace("no-js", "js")</script>
+<script src="js/vendor/langkit-format.js" defer></script>
+<script src="ko/messages.js" defer></script>
+<script src="js/common.js" defer></script>
+<script src="account/loader.js" defer></script>
+<script src="js/music.js" defer></script>
+<script src="js/sky-spec.js" defer></script>
+<script src="js/molecules-data.js" defer></script>
+<script src="js/molecules.js" defer></script>
+<script src="js/place.js" defer></script>
+<script src="js/sky-data.js" defer></script>
+<script src="js/sky.js" defer></script>
+<script src="js/demos.js" defer></script>
+<script src="js/compare.js" defer></script>
+<script src="js/bio.js" defer></script>
+<script src="js/spirals.js" defer></script>
+</head>
+<body>
+<noscript><nav class="wrap noscript-nav" aria-label="페이지"><a href="ko/index.html">개요</a> · <a href="ko/sky.html">하늘</a> · <a href="ko/worlds.html">월드</a> · <a href="ko/music.html">음악</a> · <a href="ko/spiral.html">나선</a> · <a href="ko/start.html">시작하기</a> · <a href="ko/install.html">설치</a> · <a href="ko/apps.html">앱과 갈아타기</a> · <a href="ko/guide.html">안내자 Virgil</a> · <a href="ko/manual.html">매뉴얼</a> · <a href="ko/hardware.html">하드웨어</a> · <a href="ko/mission.html">미션과 로드맵</a> · <a href="ko/sovereignty.html">자유의 기술</a> · <a href="ko/thesis.html">앞으로의 방향</a> · <a href="ko/orbis.html">Orbis</a> · <a href="ko/library.html">라이브러리</a> · <a href="ko/frontier.html">프런티어</a> · <a href="ko/whitepaper.html">백서</a> · <a href="ko/contribute.html">기여하기</a> · <a href="ko/log.html">로그</a></nav></noscript>
+
+<main id="main">
+
+<section class="band-top" aria-labelledby="page-title">
+  <div class="sky" data-sky="band" aria-hidden="true"></div>
+  <div class="art" aria-hidden="true"><canvas class="bio" data-piece="forks" data-seed="7"></canvas></div>
+  <div class="wrap">
+    <p class="eyebrow"><span>기술</span><span class="sep" aria-hidden="true"></span><span>II</span></p>
+    <h1 id="page-title">글로 적고. <em>증명하고.</em> 되돌립니다.</h1>
+    <p class="lede">밑바탕의 시스템: NixOS 위의 다섯 계층, 시스템의 모든 버전을 보관하는 기록, 각 부분을 만든 방식으로 이름 붙이는 store, 제공 항목의 정확한 목록, 그리고 이미 아는 시스템과 비교한 위치.</p>
+  </div>
+</section>
+
+<section id="layers" aria-labelledby="layers-title" data-index="계층">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">01</span><span class="t">계층</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="layers-title">다섯 계층. <span class="soft">위의 둘을 떼어 내도 여전히 섭니다.</span></h2>
+    <p class="intro reveal">각 계층은 아래 계층에만 의존합니다. 계층을 가리키면 그림에서 찾을 수 있으며, 각각 상태를 표시하고, 현재 작동하는 것은 확인 명령을 담고 있습니다.</p>
+    <div class="arch">
+      <figure class="arch-fig reveal" aria-hidden="true">
+        <svg viewBox="0 0 540 500" role="presentation">
+          <g class="grid"><line x1="30" y1="70" x2="30" y2="422"/><line x1="370" y1="70" x2="370" y2="422"/><line x1="200" y1="130" x2="200" y2="482"/></g>
+          <g class="plate" data-layer="1"><path class="edge" d="M30 422 L200 482 L370 422 L370 429 L200 489 L30 429 Z"/><path class="face" d="M30 422 L200 362 L370 422 L200 482 Z"/><text x="384" y="426">01 · HARDWARE</text></g>
+          <g class="plate" data-layer="2"><path class="edge" d="M30 334 L200 394 L370 334 L370 341 L200 401 L30 341 Z"/><path class="face" d="M30 334 L200 274 L370 334 L200 394 Z"/><text x="384" y="338">02 · NIXOS FLAKE</text></g>
+          <g class="plate" data-layer="3"><path class="edge" d="M30 246 L200 306 L370 246 L370 253 L200 313 L30 253 Z"/><path class="face" d="M30 246 L200 186 L370 246 L200 306 Z"/><text x="384" y="250">03 · MODULES</text></g>
+          <g class="plate" data-layer="4"><path class="edge" d="M30 158 L200 218 L370 158 L370 165 L200 225 L30 165 Z"/><path class="face" d="M30 158 L200 98 L370 158 L200 218 Z"/><text x="384" y="162">04 · THE GUIDE</text></g>
+          <g class="plate" data-layer="5"><path class="edge" d="M30 70 L200 130 L370 70 L370 77 L200 137 L30 77 Z"/><path class="face" d="M30 70 L200 10 L370 70 L200 130 Z"/><text x="384" y="74">05 · SERVICES</text></g>
+        </svg>
+        <figcaption>05와 04를 없애도 남는 것은 여전히 완전하고 재현 가능한 컴퓨터입니다.</figcaption>
+      </figure>
+      <ol class="layers reveal" reversed>
+        <li data-n="05" data-layer="5" tabindex="0">
+          <div class="row"><h3>서비스, 선택 사항</h3><span class="st st-idea">구상</span></div>
+          <p>직접 운영하고 싶지 않은 사람을 위한 추론, 암호화 백업, 연산, 새 월드. 각각 직접 호스팅하는 무료 길이 있습니다. <a href="ko/mission.html#pricing">비용을 감당하는 방식</a>.</p>
+        </li>
+        <li data-n="04" data-layer="4" tabindex="0">
+          <div class="row"><h3>안내자</h3><span class="legend-st"><span class="st st-today">창: 현재 작동</span><span class="st st-hand">그 밖의 변경: 수동</span></span></div>
+          <p>키 하나(Meta+Space)로 여는 창에서 음성이나 글로. 아는 설정은 지켜보는 동안 바뀌며 유지와 실행 취소가 있습니다. 앱과 시간대는 먼저 빌드한 뒤 암호를 입력하면 전환합니다. 고른 모델이 있으면, 아래에 정한 한도 안에서 다른 어떤 변경이든 제안할 수 있으며, 같은 방식으로 빌드하고 전환합니다. <a href="ko/guide.html">안내자와 안전 모델</a>.</p>
+        </li>
+        <li data-n="03" data-layer="3" tabindex="0">
+          <div class="row"><h3><span data-brand></span> 모듈</h3><span class="st st-today">현재 작동</span></div>
+          <p>외관(<span data-brand></span> Sky와 월드 여덟 개), Light 및 Full 프로필, 안내자 연결을 <a href="https://github.com/bitbaum/tlonix">github.com/bitbaum/tlonix</a>에 독립 NixOS 모듈로 공개했습니다.</p>
+        </li>
+        <li data-n="02" data-layer="2" tabindex="0">
+          <div class="row"><h3>NixOS + Home Manager</h3><span class="st st-today">현재 작동</span></div>
+          <p>시스템과 사용자를 아우르는 컴퓨터 전체를, 모든 입력이 <code>flake.lock</code>로 고정된 하나의 flake에.</p>
+          <code class="check">nixos-rebuild build --flake github:bitbaum/tlonix#tlonix</code>
+        </li>
+        <li data-n="01" data-layer="1" tabindex="0">
+          <div class="row"><h3>하드웨어</h3><span class="legend-st"><span class="st st-today">x86-64 노트북: 현재 작동</span><span class="st st-plan">미리 설치한 컴퓨터: 계획 중</span></span></div>
+          <p>Wayland에서 KDE Plasma 6를 실행하는 일반적인 x86-64 노트북, 모든 커밋마다 자동 NixOS VM에서 시험(2코어 4 GB의 Light 프로필 포함). <a href="ko/hardware.html">하드웨어 과제</a>.</p>
+          <code class="check">echo $XDG_SESSION_TYPE   # prints: wayland</code>
+        </li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<section id="generations" aria-labelledby="gen-title" data-index="세대">
+  <div class="wrap has-rr">
+    <div class="rr rr-head" data-rotorelief data-discs="14" aria-hidden="true"></div>
+    <div class="sh reveal"><span class="n">02</span><span class="t">갈라지는 길의 정원</span><span class="rule"></span><span class="st st-today">현재 작동</span></div>
+    <h2 class="title reveal" id="gen-title">시스템의 모든 버전을 보관합니다. <span class="soft">되돌아가서, 다른 길로.</span></h2>
+    <p class="intro reveal">다시 빌드해도 실행 중인 시스템을 제자리에서 고치지 않습니다. 그 옆에 완전한 새 시스템을 빌드한 뒤 링크 하나를 바꿉니다. 이전 시스템은 정리하기 전까지 부팅 메뉴에 온전히 남아 있습니다. 아래에서 해 보세요. 변경하고, 롤백하고, 다시 변경합니다. 버려진 길은 그 자리에 남습니다.</p>
+    <div class="gens reveal" id="gens" data-start="38">
+      <div class="gens-head">
+        <span class="label">브라우저에서 시뮬레이션</span>
+        <div class="gens-btns">
+          <button type="button" class="btn small" data-act="change">변경하기</button>
+          <button type="button" class="btn small" data-act="back">롤백</button>
+        </div>
+      </div>
+      <svg class="gens-tree" aria-hidden="true"></svg>
+      <ol class="gens-list" aria-label="세대 목록, 최신순"></ol>
+      <p class="gens-now" aria-live="polite"></p>
+    </div>
+    <p class="cite reveal">실제 컴퓨터에서 두 버튼은 <code>sudo nixos-rebuild switch --flake .</code>와 <code>sudo nixos-rebuild switch --rollback</code>입니다. 기준 노트북은 부팅 메뉴에 세대 열다섯 개를 보관하고, 2주가 지난 것은 매주 수거합니다.</p>
+    <code class="check reveal">nixos-rebuild list-generations</code>
+    <div class="scope reveal" id="what-undo-restores">
+      <p class="plain">되돌아가면 프로그램과 설정이 복원됩니다. 모든 것이 복원되지는 않습니다.</p>
+      <ul>
+        <li><b>복원됨:</b> 모든 프로그램, 모든 설정, 외관, 서비스. 이전 세대가 남아 있는 동안(기준 노트북에서는 2주) 기술에 적힌 전부입니다. <span class="st st-today">현재 작동</span></li>
+        <li><b>복원되지 않음:</b> 앱 안에서 바꾼 설정, 그리고 전환할 때 서비스가 앞으로 이전한 데이터(새 형식으로 업그레이드한 데이터베이스는 업그레이드된 채로 남음).</li>
+        <li><b>중간에 실패한 전환</b>은 새 세대가 부팅 기본값인 채 시스템을 일부만 전환된 상태로 남길 수 있습니다. 이 경우 스스로 되돌아가는 기능은 <span class="st st-plan">계획 중</span>입니다.</li>
+        <li><b>내 파일</b>(문서, 사진, 메일)은 기술의 일부가 아닙니다. 스냅샷과 백업이 필요합니다. <span class="st st-plan">계획 중</span></li>
+        <li><b>컴퓨터 밖:</b> 보낸 이메일, 올린 파일, 한 결제는 어떤 컴퓨터도 되돌릴 수 없습니다.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section id="store" aria-labelledby="store-title" data-index="저장소">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">03</span><span class="t">라이브러리</span><span class="rule"></span><span class="st st-today">현재 작동</span></div>
+    <h2 class="title reveal" id="store-title">모든 책은 <span class="soft">만든 방식의 이름으로</span> 서가에 꽂힙니다.</h2>
+    <div class="split">
+      <div class="reveal">
+        <p class="body">시스템에 담긴 모든 것은 <code>/nix/store</code>에 패키지마다 한 디렉터리씩 있으며, 각 디렉터리 이름은 빌드에 들어간 모든 것(소스, 컴파일러, 플래그, 모든 의존성까지 재귀적으로)의 해시로 시작합니다.</p>
+        <details class="how"><summary>어떻게?</summary><div class="how-body"><p>입력을 하나라도 바꾸면 이름이 바뀝니다. 같은 입력으로 빌드한 두 패키지는 세상 모든 컴퓨터에서 이름이 같습니다.</p></div></details>
+        <p class="body" data-gap="s">이 규칙 하나에서 시스템의 특성 대부분이 나옵니다.</p>
+        <details class="how"><summary>어떻게?</summary><div class="how-body"><p>버전끼리 서로 덮어쓰지 않으므로, 세대는 자신이 빌드될 때 쓴 바로 그 부분들을 가리킬 수 있습니다. 빌드는 두 번째 컴퓨터에서 이름과 내용을 비교해 확인할 수 있습니다. 그리고 다른 곳에서 빌드한 결과는 다시 빌드하지 않고 가져올 수 있습니다. 이름이 무엇으로 빌드했어야 하는지를 말해 주고, 캐시의 서명이 그렇게 했음을 보증하기 때문입니다.</p><p>이름은 무언가를 빌드하기 전에 입력으로부터 계산하므로 미리 알 수 있습니다. 어딘가의 컴퓨터가 이미 정확히 그 입력을 빌드했다면, 결과를 대신 내려받을 수 있습니다.</p><p class="eg"><span class="label">예</span> Firefox의 빌드 플래그 하나를 바꾸면 디렉터리 이름이 새로 생깁니다. 이전 Firefox는 그 자리에 남고, 그것을 쓰던 세대는 여전히 찾아냅니다.</p><p class="how-ask"><a href="ko/glossary.html" class="ask-link" data-ask="What is the Nix store, and why does every package have a hash in its name?"><span data-guide-name>Virgil</span>에게 이것에 대해 묻기</a></p></div></details>
+        <p class="body" data-gap="s">그 뒤의 모음인 nixpkgs는 현존하는 가장 큰 것 중 하나입니다(<a href="https://repology.org/repositories/statistics">Repology</a>).</p>
+      </div>
+      <figure class="storepath reveal" aria-label="store 경로의 해부">
+        <p class="sp"><span class="sp-root">/nix/store/</span><span class="sp-hash">4bswl3pv66ii92fxy9zillr8pvy57p30</span><span class="sp-name">-firefox-162.0.1</span></p>
+        <dl class="kv">
+          <dt>/nix/store/</dt><dd>읽기 전용; 빌드 데몬만 여기에 씀</dd>
+          <dt>4bswl3pv…7p30</dt><dd>의존성을 포함한 빌드의 모든 입력에 대한 해시</dd>
+          <dt>-firefox-162.0.1</dt><dd>사람을 위한 이름; 시스템이 따르는 것은 해시</dd>
+        </dl>
+        <figcaption class="plate-cap">2026-12-18 기준 노트북의 Firefox. 빌드의 어디든 입력이 다르면 해시도 달라집니다.</figcaption>
+        <code class="check">nix path-info -r /run/current-system | head</code>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section id="defaults" aria-labelledby="defaults-title" data-index="기본값">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">04</span><span class="t">기본으로 들어 있는 것</span><span class="rule"></span><span class="st st-today">현재 작동</span></div>
+    <h2 class="title reveal" id="defaults-title">기본이 깔끔합니다. <span class="soft">한 줄로 무엇이든 추가.</span></h2>
+    <p class="intro reveal">버전 0.1에는 기본 시스템, Plasma 6, 월드 여덟 개를 담은 Tlonix Sky, Virgil만 들어 있습니다. 벤더의 AI 앱이나 브라우저를 강요하지 않으며, 추가 앱은 모두 선택 사항이고 flake에 선언합니다.</p>
+    <div class="apps-wrap reveal">
+      <table class="apps">
+        <caption class="sr">포함 구성 요소와 흔한 선택 앱, 라이선스와 출처 포함</caption>
+        <thead><tr><th scope="col">구성 요소</th><th scope="col">설명</th><th scope="col">현황</th><th scope="col" class="src">출처</th></tr></thead>
+        <tbody>
+          <tr class="group"><th colspan="4" scope="colgroup">Tlonix 0.1에 포함</th></tr>
+          <tr><th scope="row">NixOS</th><td data-k="What"><code>flake.lock</code>로 고정한 선언형 Linux 시스템</td><td data-k="Status" class="lic free">포함</td><td data-k="Source" class="src"><a href="https://nixos.org/">nixos.org</a></td></tr>
+          <tr><th scope="row">KDE Plasma 6, Wayland</th><td data-k="What"><span data-brand></span> Sky와 월드 여덟 개를 갖춘 데스크톱</td><td data-k="Status" class="lic free">포함</td><td data-k="Source" class="src"><a href="https://kde.org/plasma-desktop/">kde.org</a> · <a href="https://github.com/bitbaum/tlonix/tree/main/distro">distro/</a></td></tr>
+          <tr><th scope="row"><span data-guide-name>Virgil</span></th><td data-k="What">model-agnostic system guide (59 settings, Keep/Undo)</td><td data-k="Status" class="lic free">포함</td><td data-k="Source" class="src"><a href="https://github.com/bitbaum/tlonix/tree/main/guide">guide/</a></td></tr>
+          <tr><th scope="row">Full 및 Light 프로필</th><td data-k="What">오래된 컴퓨터를 위한 zram 스왑과 Full / Calm / Still 외관</td><td data-k="Status" class="lic free">포함</td><td data-k="Source" class="src"><a href="https://github.com/bitbaum/tlonix/tree/main/distro/modules">distro/modules/</a></td></tr>
+          <tr class="group"><th colspan="4" scope="colgroup">선택 앱(flake 한 줄로 추가, 0.1에는 미포함)</th></tr>
+          <tr><th scope="row">Brave / Firefox</th><td data-k="What">nixpkgs의 브라우저(오픈 소스)</td><td data-k="Status" class="lic free">선택</td><td data-k="Source" class="src"><a href="https://search.nixos.org/packages">nixpkgs</a></td></tr>
+          <tr><th scope="row">로컬 모델(Ollama)</th><td data-k="What">내 하드웨어에서 오프라인 추론</td><td data-k="Status" class="lic free">선택</td><td data-k="Source" class="src"><a href="https://ollama.com/">ollama.com</a></td></tr>
+          <tr><th scope="row">코딩·데스크톱 에이전트</th><td data-k="What">Claude, Codex, Gemini, Grok, Cursor 중 원하는 제공업체</td><td data-k="Status" class="lic prop">선택 · 라이선스 혼합</td><td data-k="Source" class="src"><a href="https://search.nixos.org/packages">nixpkgs</a></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <code class="check reveal">nix flake show github:bitbaum/tlonix</code>
+  </div>
+</section>
+
+<section id="compare" aria-labelledby="compare-title" data-index="비교">
+  <div class="wrap">
+    <div class="sh reveal"><span class="n">05</span><span class="t">솔직한 비교</span><span class="rule"></span></div>
+    <h2 class="title reveal" id="compare-title">이기는 곳. <span class="soft">지는 곳.</span></h2>
+    <p class="intro reveal">여기의 모든 시스템은 무언가를 잘합니다. 각 행은 Mac이나 Windows가 그냥 더 나은 곳(상용 앱, OEM 하드웨어의 완성도, 배터리)을 포함해 현재 상태를 말합니다. 표의 기준일은 2026-12-20입니다. 옆에 둘 시스템을 고르거나, 아래 전체 표의 칸을 눌러 정확한 이유, 확인 명령, 1차 출처를 읽으세요.</p>
+    <div class="compare-wrap reveal">
+      <div class="legend" aria-hidden="true"><span><i class="v yes"></i>예</span><span><i class="v part"></i>부분</span><span><i class="v no"></i>아니요</span><span><i class="v plan"></i>계획 중</span></div>
+      <div class="cmp" id="cmp"><noscript><p class="intro">비교를 표시하려면 JavaScript가 필요합니다.</p></noscript></div>
+      <div class="glance-wrap">
+        <p class="label">모든 시스템 한눈에</p>
+        <table class="glance" id="compare-glance"></table>
+      </div>
+    </div>
+    <div class="cta reveal" data-gap="5"><a class="btn primary" href="ko/install.html">0.1 설치</a> <a class="btn" href="ko/whitepaper.html">백서 읽기</a></div>
+  </div>
+</section>
+
+</main>
+</body>
+</html>

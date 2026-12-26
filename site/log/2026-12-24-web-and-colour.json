@@ -42,6 +42,38 @@
         "<p>Pressione <kbd>Meta</kbd> <kbd>Shift</kbd> <kbd>C</kbd> e clique em um ponto da tela: a cor é copiada, pronta para colar, como <code>#e8c07a</code>.</p>",
         "<p>De dia, a janela escura do Virgil tinha uma barra de título clara. Agora a barra é tão escura quanto a janela. Os emojis, as teclas e o gerenciamento de impressoras têm ícones no mesmo estilo dos outros programas.</p>"
       ]
+    },
+    "ru": {
+      "title": "Любой сайт как приложение и цвет под указателем",
+      "body": [
+        "<p><code>tlonix web add</code> и адрес: сайт появляется в меню со своим названием и значком и открывается в собственном окне. <code>tlonix web remove</code> снова убирает его.</p>",
+        "<p>Нажмите <kbd>Meta</kbd> <kbd>Shift</kbd> <kbd>C</kbd> и щёлкните по точке на экране — её цвет скопирован и готов к вставке: <code>#e8c07a</code>.</p>",
+        "<p>Днём у тёмного окна Virgil был бледный заголовок. Теперь заголовок такой же тёмный, как окно. У «Эмодзи», «Клавиш» и «Управления печатью» значки в том же стиле, что и у других программ.</p>"
+      ]
+    },
+    "ja": {
+      "title": "どのウェブサイトもアプリに、ポインターの下の色も",
+      "body": [
+        "<p><code>tlonix web add</code>とアドレスを指定すると、ウェブサイトが専用の名前と画像でメニューに加わり、専用のウィンドウで開きます。<code>tlonix web remove</code>で取り除けます。</p>",
+        "<p><kbd>Meta</kbd> <kbd>Shift</kbd> <kbd>C</kbd>を押して画面の一点をクリックすると、その色がコピーされ、すぐ貼り付けられます：<code>#e8c07a</code>。</p>",
+        "<p>昼間は、Virgilの暗いウィンドウのタイトルバーが淡い色でした。今はウィンドウと同じ暗さです。「絵文字」「キー」「印刷の管理」は、他のプログラムと同じスタイルのアイコンになりました。</p>"
+      ]
+    },
+    "zh": {
+      "title": "任何网站变成应用，指针下的颜色随手取",
+      "body": [
+        "<p><code>tlonix web add</code> 加一个地址：网站就进了菜单，有自己的名称和图标，在单独的窗口中打开。<code>tlonix web remove</code> 将其移除。</p>",
+        "<p>按 <kbd>Meta</kbd> <kbd>Shift</kbd> <kbd>C</kbd>，点击屏幕上一点，它的颜色即被复制，可直接粘贴：<code>#e8c07a</code>。</p>",
+        "<p>白天时，Virgil 的深色窗口配着浅色标题栏。现在标题栏和窗口一样深。表情符号、快捷键和打印管理有了与其他程序风格一致的图标。</p>"
+      ]
+    },
+    "ko": {
+      "title": "어떤 웹사이트든 앱으로, 그리고 포인터 아래의 색",
+      "body": [
+        "<p><code>tlonix web add</code>와 주소를 입력하면 웹사이트가 고유한 이름과 그림으로 메뉴에 추가되고 전용 창에서 열립니다. <code>tlonix web remove</code>로 다시 뺍니다.</p>",
+        "<p><kbd>Meta</kbd> <kbd>Shift</kbd> <kbd>C</kbd>를 누르고 화면의 한 점을 클릭하면 그 색이 복사되어 바로 붙여 넣을 수 있습니다: <code>#e8c07a</code>.</p>",
+        "<p>낮에는 Virgil의 어두운 창에 옅은 제목 표시줄이 있었습니다. 이제 표시줄은 창만큼 어둡습니다. Emoji, Keys, Manage Printing에는 다른 프로그램과 같은 스타일의 아이콘이 있습니다.</p>"
+      ]
     }
   }
 }

@@ -37,6 +37,34 @@
         "<p><code>tlonix doctor</code> diz quais partes deste computador o Linux reconheceu. <code>tlonix doctor --report</code> escreve isso em um arquivo de texto que você pode ler e compartilhar, sem números de série, endereços de rede nem nomes. Nada é enviado. As atualizações de firmware estão ali para quem pedir, e desligadas até lá.</p>",
         "<p>As imagens feitas a partir de agora têm duas linhas a mais no menu do pendrive: o Linux mais novo, para um computador muito recente, e gráficos simples, para uma tela que fica preta. Antes da escolha do disco, o instalador diz que só foi testado apagar um disco inteiro, e avisa quando vê um disco bloqueado com BitLocker. Ninguém testou ainda os gráficos simples em um computador real.</p>"
       ]
+    },
+    "ru": {
+      "title": "Tlonix говорит, что работает на вашем компьютере",
+      "body": [
+        "<p><code>tlonix doctor</code> говорит, какие части этого компьютера распознал Linux. <code>tlonix doctor --report</code> записывает это в текстовый файл, который можно прочитать и отправить кому-то, без серийных номеров, сетевых адресов и имён. Сам он ничего не отправляет. Обновления прошивок есть для тех, кто их попросит, а до этого выключены.</p>",
+        "<p>В образах, собранных с этого момента, в меню USB-накопителя есть ещё две строки: самый новый Linux — для очень нового компьютера, и простая графика — для экрана, который остаётся чёрным. Перед выбором диска установщик говорит, что проверено только стирание всего диска, и предупреждает, когда видит диск, заблокированный BitLocker. Простую графику на настоящем компьютере ещё никто не пробовал.</p>"
+      ]
+    },
+    "ja": {
+      "title": "お使いのコンピューターで何が動くかをTlonixが伝えます",
+      "body": [
+        "<p><code>tlonix doctor</code>は、このコンピューターのどの部品をLinuxが認識したかを示します。<code>tlonix doctor --report</code>は、それをシリアル番号、ネットワークアドレス、名前を含まない、読んで共有できるテキストファイルに書き出します。何も送信しません。ファームウェアの更新は、求める人には用意していますが、それまではオフです。</p>",
+        "<p>今後作るイメージでは、USBメモリーのメニューに2行が加わります。ごく新しいコンピューター向けの「newest Linux」と、画面が黒いままの場合の「plain graphics」です。ディスクを選ぶ前に、インストーラーはディスク全体の消去しか試していないことを伝え、BitLockerでロックされたディスクを見つけると警告します。plain graphicsはまだ誰も実機で試していません。</p>"
+      ]
+    },
+    "zh": {
+      "title": "Tlonix 告诉你电脑上哪些能用",
+      "body": [
+        "<p><code>tlonix doctor</code> 说明这台电脑的哪些部件被 Linux 识别。<code>tlonix doctor --report</code> 把结果写入一个可阅读和分享的文本文件，不含序列号、网络地址或名称。它什么都不发送。固件更新供想要的人使用，在此之前是关闭的。</p>",
+        "<p>从现在起制作的镜像，U 盘菜单里多了两行：最新版 Linux，用于很新的电脑；纯图形模式，用于一直黑屏的情况。在选择磁盘之前，安装程序会说明只试过清空整块磁盘，并在发现被 BitLocker 锁定的磁盘时发出警告。纯图形模式还没有人在真实电脑上试过。</p>"
+      ]
+    },
+    "ko": {
+      "title": "Tlonix가 당신의 컴퓨터에서 무엇이 작동하는지 알려 줍니다",
+      "body": [
+        "<p><code>tlonix doctor</code>는 Linux가 이 컴퓨터의 어느 부품을 인식했는지 알려 줍니다. <code>tlonix doctor --report</code>는 일련번호, 네트워크 주소, 이름 없이 읽고 공유할 수 있는 텍스트 파일로 씁니다. 아무것도 보내지 않습니다. 펌웨어 업데이트는 요청하는 사람을 위해 마련되어 있으며, 그 전에는 꺼져 있습니다.</p>",
+        "<p>지금부터 만드는 이미지에는 USB 스틱 메뉴에 두 줄이 더 있습니다. 아주 새 컴퓨터를 위한 newest Linux와, 화면이 검게 멈추는 경우를 위한 plain graphics입니다. 디스크를 고르기 전에 설치 프로그램은 디스크 전체를 지우는 방식만 시험했다고 알리며, BitLocker로 잠긴 디스크를 발견하면 경고합니다. plain graphics를 실제 컴퓨터에서 시험한 사람은 아직 없습니다.</p>"
+      ]
     }
   }
 }
