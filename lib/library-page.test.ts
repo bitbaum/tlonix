@@ -46,13 +46,17 @@ describe("the Library page", () => {
         `<span class="t">${s.works.length} works</span>`,
       );
     expect(html).toContain(`<p class="lede">${ids.size} works on `);
-    expect(new Set(html.match(/data-f="shelf:\w"/g)).size).toBe(shelves.length);
   });
 
   it("opens a room for every shelf, and only onto rooms that exist", () => {
     const doors = [...html.matchAll(/data-lib-door="(\w+)"/g)].map((m) => m[1]);
     expect(new Set(shelves.map((s) => s.room))).toEqual(new Set(doors));
     for (const d of doors) expect(html).toContain(`id="room-${d}"`);
+  });
+
+  it("keeps the filter small: rooms hold the shelves and the search finds the authors", () => {
+    expect(html).not.toMatch(/data-f="(shelf|author):/);
+    expect(html.match(/data-f="/g)!.length).toBeLessThan(32);
   });
 
   it("follows each question through works that are here", () => {
