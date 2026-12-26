@@ -403,6 +403,14 @@ then on Loki's Compute page while that person is logged in here, with its
 graphics cards (NVIDIA only: the agent asks `nvidia-smi`) and AI tools.
 `tlonix-loki status` says whether it is, `tlonix-loki sign-out` takes it off.
 
+Before a session from Loki starts in a project, the project is kept as it is,
+and again each time the session pauses: `tlonix code --undo` in that folder
+shows what changed since, asks, and puts it back (the same copies as for
+`tlonix code`, and the same limits; commits and what was pushed stay). No
+helper in Protected or Locked can reach these copies. A new level of
+`tlonix safety` counts for work from Loki at once, or as soon as what is at
+work there pauses; `tlonix safety` says so while it waits.
+
 - What runs is Loki's own agent, built from a pinned commit of
   [its repository](https://github.com/bitbaum/loki) (`pkgs/loki`), as the
   person's own service `loki-agent`. It takes only work that names this

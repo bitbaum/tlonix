@@ -7,7 +7,7 @@ import json
 import os
 import sys
 
-from . import account, ask, box, helpers, here, kept, look, mcp, ports, safety, setups, virgil, webs
+from . import account, ask, box, helpers, here, kept, loki, look, mcp, ports, safety, setups, virgil, webs
 
 
 def main(argv):
@@ -75,6 +75,8 @@ def main(argv):
         return 0
     if command == "safety-start":  # (tlonix code, and Loki's agent)
         return safety.start(*words)
+    if command == "loki-beside":  # (the service of that name)
+        return loki.beside(safety._kept)
     if command == "code-here":
         return here.main(*words)
     if command == "code-undo":

@@ -86,5 +86,26 @@ in
         OOMPolicy = "continue";
       };
     };
+
+    # Outside the agent's box: keeps a project before work starts in it
+    # (`tlonix code --undo`), and moves the agent to the level the person chose.
+    systemd.user.services.tlonix-loki-beside = {
+      description = "The way back from work Loki sends, and its level";
+      wantedBy = [ "loki-agent.service" ];
+      partOf = [ "loki-agent.service" ];
+      after = [ "loki-agent.service" ];
+      restartIfChanged = false;
+      unitConfig.ConditionPathExists = "%h/.config/loki/fleet-runner-token";
+      enableDefaultPath = false;
+      environment.PATH = "/run/current-system/sw/bin";
+      serviceConfig = {
+        ExecStart = "${lib.getExe helpers} loki-beside";
+        # Whatever happens to it, the agent does not stay standing still.
+        ExecStopPost = "-${pkgs.systemd}/bin/systemctl --user thaw loki-agent.service";
+        Restart = "always";
+        RestartSec = 5;
+        Slice = "background.slice";
+      };
+    };
   };
 }

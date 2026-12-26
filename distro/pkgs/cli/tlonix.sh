@@ -384,7 +384,8 @@ tlonix code, and work sent from Loki. Without more it shows the three levels,
 what each keeps and what can still go wrong, and which one you have.
 
 set changes it at once, for helpers that start from then on; those at work go
-on as they were. The folders are for work from Loki when Locked, and are
+on as they were. Work from Loki follows at once too, or as soon as what is at
+work there pauses: its sessions come back with their conversations. The folders are for work from Loki when Locked, and are
 remembered: tlonix safety set locked Projects
 
 It does not change what Virgil may do.
@@ -1095,7 +1096,8 @@ $(code_helpers | paste -sd' ' | fold -s -w 72 | sed 's/^/  /')
 
 Before it starts, the folder is kept as it is, with the files git ignores, in
 ~/.local/state/tlonix/before, which only you can read; the last twenty times
-stay. --undo shows what has changed since, asks, and puts it back; again, and
+stay. Work from Loki keeps it too, before it starts and when it pauses.
+--undo shows what has changed since, asks, and puts it back; again, and
 it takes that back. (TLONIX_CODE_KEEP=0 keeps nothing.) Not kept, and left as it
 is: what can be made again, such as node_modules, files over 20 MB, projects
 inside this one, and folders over 1 GB.
