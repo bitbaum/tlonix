@@ -1,5 +1,6 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
+import { DEFAULT_LABELS, checkClaims, roadmapFromRegister } from "@bitbaum/bip-kit";
 import { runClaimsCheck } from "@bitbaum/bip-kit/node";
 import { describe, expect, it } from "vitest";
 import { checkOwn, plain, roadmapOf } from "./lib/claims.mjs";
@@ -7,8 +8,10 @@ import { checkOwn, plain, roadmapOf } from "./lib/claims.mjs";
 // The site once said the licence was undecided, the installer planned and the
 // Worlds eight, long after none of it was true. The facts now live in one
 // list, site/data/claims.json. The shared check (`bip-claims check`, from
-// @bitbaum/bip-kit) holds the facts, the labels' links and the measured
-// figures; scripts/lib/claims.mjs holds what only this site has.
+// @bitbaum/bip-kit) holds the facts, the measured figures, the labels with
+// their links and their exact state, the two versions a page may name and the
+// roadmap page item for item; scripts/lib/claims.mjs holds what only this site
+// has.
 const ROOT = join(import.meta.dirname, "..");
 const read = (file: string) => readFileSync(join(ROOT, file), "utf8");
 const claims = JSON.parse(read("site/data/claims.json"));
@@ -19,11 +22,10 @@ const pages = Object.fromEntries(
     .filter((file) => file.endsWith(".html"))
     .map((file) => [file, read(`site/${file}`)]),
 );
-// The Library names other people's works and their versions.
-const real = () => ({ claims, pages, versionFree: ["library.html"] });
+const real = () => ({ claims, pages });
 
 describe("the site says what the list of facts says", () => {
-  it("by the shared check: facts, labels with their roadmap items, measured figures", async () => {
+  it("by the shared check: facts, labels, versions, the roadmap page, measured figures", async () => {
     const run = await runClaimsCheck({ root: ROOT, claims: "site/data/claims.json" });
     expect(run.problem).toBeUndefined();
     expect(run.findings.map((f) => `${f.file ?? ""}:${f.line ?? ""} ${f.say}`)).toEqual([]);
@@ -31,7 +33,7 @@ describe("the site says what the list of facts says", () => {
     expect(run.pages).toBe(Object.keys(pages).length);
   });
 
-  it("and by what only this site has: the roadmap page, the versions, the labels", () => {
+  it("and by what only this site has: a roadmap label's words, the count of labels", () => {
     expect(checkOwn(real())).toEqual([]);
   });
 
@@ -65,12 +67,84 @@ describe("the site says what the list of facts says", () => {
   });
 });
 
-// A made-up site, so that we know the check fails when it should.
+// The list's own patterns (where a label is, what a version looks like, which
+// ids are roadmap items) are this site's, so here they are shown to bite: the
+// real pages with one thing changed, through the shared check as verify runs
+// it. A check that cannot fail checks nothing.
+const shared = (change: (file: string, text: string) => string) =>
+  checkClaims({
+    register: claims,
+    roadmap: roadmapFromRegister(claims.roadmap, (claims.labels ?? DEFAULT_LABELS).kinds),
+    pages: Object.fromEntries(
+      Object.entries(pages).map(([file, text]) => [`site/${file}`, change(file, text)]),
+    ),
+    exists: () => true,
+  }).map((f) => `${f.file ?? ""}: ${f.say}`);
+const on = (page: string, from: string, to: string) => (file: string, text: string) => {
+  if (file !== page) return text;
+  expect(text).toContain(from);
+  return text.replace(from, to);
+};
+
+describe("the list's patterns bite on the real pages", () => {
+  it("passes the pages as they are", () => {
+    expect(shared((_, text) => text)).toEqual([]);
+  });
+
+  it("fails when a label does not wear exactly its item's state", () => {
+    // Neither has shipped: before bip-kit 0.17.0 the shared check let this through.
+    const item = claims.roadmap["rm-secrets-backup"];
+    expect(item.state).toBe("planned");
+    expect(
+      shared(
+        on(
+          "manual.html",
+          '<a class="st st-plan" href="mission.html#rm-secrets-backup">',
+          '<a class="st st-idea" href="mission.html#rm-secrets-backup">',
+        ),
+      ),
+    ).toEqual([
+      `site/manual.html: a "idea" label says idea for "${item.text}", which the list has as planned`,
+    ]);
+  });
+
+  it("fails when a page names a version that is neither the module's nor the image's", () => {
+    // The list names the two once more, as the values a page may state: they are the same two.
+    const { versions, moduleVersion, imageVersion } = claims.facts;
+    expect(versions.values).toEqual([moduleVersion.value, imageVersion.value]);
+    expect(shared(on("install.html", "</main>", "<p>Install Tlonix 0.2 now.</p></main>"))).toEqual([
+      'site/install.html: says "Tlonix 0.2"; the list says versions is 0.1 or 0.3.0-preview',
+    ]);
+    // The Library names other people's works and their versions.
+    expect(shared(on("library.html", "</main>", "<p>Version 9.9 of a book.</p></main>"))).toEqual(
+      [],
+    );
+  });
+
+  it("fails when the roadmap page and the list disagree", () => {
+    const mission = (from: string, to: string) => shared(on("mission.html", from, to));
+    const title = claims.roadmap["rm-world-picker"].text as string;
+    expect(mission(`<span>${title}</span>`, "<span>The World chooser</span>")).toEqual([
+      `site/mission.html: "rm-world-picker" reads "The World chooser"; the list has "${title}"`,
+    ]);
+    const renamed = mission('<li id="rm-world-picker">', '<li id="rm-world-chooser">');
+    expect(renamed).toContain(
+      'site/mission.html: has the roadmap item "rm-world-chooser", which the roadmap in the list does not have',
+    );
+    expect(renamed).toContain(
+      `site/mission.html: the roadmap item "rm-world-picker" ("${title}") is not on the page: no element has that id`,
+    );
+    expect(mission('<li id="rm-world-picker">', "<li>")).toContain(
+      "site/mission.html: a line of the roadmap has no id, so it cannot be in the list",
+    );
+  });
+});
+
+// A made-up site, so that we know our own check fails when it should.
 const road = (lines: string) =>
   `<section id="roadmap"><ul class="statlist">${lines}</ul></section>`;
 const small = {
-  facts: { moduleVersion: { value: "0.1" }, imageVersion: { value: "0.3.0-preview" } },
-  labels: { kinds: { plan: "planned", today: "works" } },
+  labels: { kinds: { plan: "planned", today: "works", dev: "preview" } },
   roadmap: {
     "rm-backup": { state: "planned", text: "Backup over the network" },
     "rm-picker": { state: "today", text: "The World picker" },
@@ -91,58 +165,38 @@ const made = (page: string, over: Record<string, unknown> = {}) =>
 
 describe("what only this site checks", () => {
   it("passes a page that says what the list says", () => {
-    expect(
-      made(
-        '<p>Install Tlonix 0.1, image version 0.3.0-preview. Backup: <a class="st st-plan" href="mission.html#rm-backup">planned</a></p>',
-      ),
-    ).toEqual([]);
+    expect(made("<p>Nothing.</p>")).toEqual([]);
   });
 
-  it("fails when a page names a version that is neither the module's nor the image's", () => {
-    expect(made("<p>Install Tlonix 0.2 now.</p>")[0]).toContain('says "Tlonix 0.2"');
-    expect(
-      checkOwn({
-        claims: small,
-        pages: { "mission.html": mission, "library.html": "<p>Version 9.9 of a book.</p>" },
-        versionFree: ["library.html"],
-      }),
-    ).toEqual([]);
-  });
-
-  it("fails when a label does not wear exactly its item's state", () => {
-    expect(
-      made('<p>Backup <a class="st st-today" href="mission.html#rm-backup">works today</a></p>'),
-    ).toEqual([
-      'page.html: a "today" label points at rm-backup, which the roadmap calls "planned"',
-    ]);
-    expect(
-      made('<p>Picker <a class="st st-plan" href="mission.html#rm-picker">planned</a></p>'),
-    ).toEqual(['page.html: a "plan" label points at rm-picker, which the roadmap calls "today"']);
-    // Neither has shipped, so the shared check lets this one through.
-    expect(
-      made('<p>Image <a class="st st-plan" href="mission.html#rm-image">planned</a></p>'),
-    ).toEqual(['page.html: a "plan" label points at rm-image, which the roadmap calls "preview"']);
-  });
-
-  it("fails when the roadmap and the list disagree, or a roadmap line has no id", () => {
+  it("fails when a roadmap label's words say another state than the list has", () => {
+    // The class still says "planned", so the shared check, which reads the class, passes it.
     const moved = mission.replace(
       '<span class="st st-plan">planned</span>',
-      '<span class="st st-today">works today</span>',
+      '<span class="st st-plan">works today</span>',
     );
     expect(checkOwn({ claims: small, pages: { "mission.html": moved } })).toEqual([
-      'mission.html: rm-backup is "today" on the page and "planned" in the list',
+      'mission.html: rm-backup says "today" on the page and is "planned" in the list',
     ]);
-    const reworded = mission.replace("Backup over the network", "Backup to the cloud");
-    expect(checkOwn({ claims: small, pages: { "mission.html": reworded } })[0]).toContain(
-      'rm-backup reads "Backup to the cloud" on the page',
-    );
+    const developed = mission.replace(">preview</span>", ">in development</span>");
+    expect(checkOwn({ claims: small, pages: { "mission.html": developed } })).toEqual([
+      'mission.html: rm-image says "development" on the page and is "preview" in the list',
+    ]);
+  });
+
+  it("fails when a roadmap line is in no form that can be read", () => {
     const more = mission.replace(
+      "</ul>",
+      '<li id="rm-new">Something new, <span class="st st-plan">planned</span></li></ul>',
+    );
+    expect(checkOwn({ claims: small, pages: { "mission.html": more } })).toEqual([
+      "mission.html: 1 roadmap line(s) not in the usual form, so nothing reads them",
+    ]);
+    // A line in the usual form without an id is read here; that it has no id is the shared check's finding.
+    const unnamed = mission.replace(
       "</ul>",
       '<li><span>Something new</span><span class="st st-plan">planned</span></li></ul>',
     );
-    expect(checkOwn({ claims: small, pages: { "mission.html": more } })[0]).toContain(
-      "1 roadmap line(s) without an id",
-    );
+    expect(checkOwn({ claims: small, pages: { "mission.html": unnamed } })).toEqual([]);
   });
 
   it("reads a roadmap and takes the tags out of a text", () => {
@@ -154,16 +208,18 @@ describe("what only this site checks", () => {
   });
 
   it("fails when the sentence that counts the labels miscounts, or a label is never used", () => {
-    const two = { labelNames: { plan: "planned", today: "works today" } };
-    expect(made("<p>Every feature carries one of two labels.</p>", two)).toEqual([]);
+    const two = {
+      labelNames: { plan: "planned", today: "works today", dev: "preview" },
+    };
+    expect(made("<p>Every feature carries one of three labels.</p>", two)).toEqual([]);
     expect(made("<p>Every feature carries one of four labels.</p>", two)).toEqual([
-      'page.html: says "one of four labels"; the site uses 2 labels',
+      'page.html: says "one of four labels"; the site uses 3 labels',
     ]);
-    const three = {
+    const more = {
       labelNames: { ...two.labelNames, idea: "idea" },
       labels: { kinds: { ...small.labels.kinds, idea: "idea" } },
     };
-    expect(made("<p>Nothing.</p>", three)).toEqual([
+    expect(made("<p>Nothing.</p>", more)).toEqual([
       'the list has the label "idea", which no page uses',
     ]);
     // The names and the kinds the shared check knows must be one list.
