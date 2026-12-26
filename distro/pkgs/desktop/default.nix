@@ -233,6 +233,6 @@ runCommand "tlonix-desktop-${sky.version}"
       test -s $shell/contents/lockscreen/$piece.qml
     done
     # None kept that name with the hash: QML would not find it, and the whole widget stays away.
-    astray=$(find $out -regextype posix-extended -regex '.*/[0-9a-z]{32}-[^/]*')
+    astray=$(find $out -mindepth 1 -regextype posix-extended -regex '.*/[0-9a-z]{32}-[^/]*')
     test -z "$astray" || { echo "under a wrong name: $astray"; exit 1; }
   ''
