@@ -124,6 +124,12 @@ class Case(unittest.TestCase):
                     "TLONIX_OS_RELEASE": f"{self.home}/os-release", "TLONIX_FLAKE_DIR": f"{self.home}/system", "TLONIX_FACTS": f"{self.home}/facts.json", "TLONIX_AGENTS_SKILL": f"{ABOUT}/skill/tlonix"}
         self.virgil = None
 
+    def no_box(self):
+        """A box cannot be made inside every build's own box. The login test runs these in a whole computer, where a missing box is a failure."""
+        if os.environ.get("BOX_MUST_WORK"):
+            self.fail("no box can be made here")
+        self.skipTest("no box inside this one: the login test has it")
+
     def start(self):
         self.virgil = Virgil(self.run_dir)
         self.addCleanup(self.virgil.server_close)
@@ -760,8 +766,8 @@ class Box(Case):
 
     def boxed(self, script):
         r = self.tlonix("code", "--box", "claude", "--", "-c", script, cwd=self.shop)
-        if "Operation not permitted" in r.stderr and "bwrap:" in r.stderr:
-            self.skipTest("no box inside this one: the desktop test has it")
+        if re.search("bwrap: .*(Operation not permitted|Permission denied)", r.stderr):
+            self.no_box()
         return r
 
     def test_it_works_in_the_project_and_finds_nothing_else(self):
@@ -799,7 +805,7 @@ class Safety(Case):
         r = self.tlonix("safety", "set", *what, "--json")
         said = json.loads(r.stdout)
         if r.returncode and "do not start here" in said["error"]:
-            self.skipTest("no box inside this one: the login test has it")
+            self.no_box()
         return r.returncode, said
 
     def run_in(self, script):
@@ -852,6 +858,36 @@ class Safety(Case):
         # And back, in one step.
         self.assertEqual(self.set("open")[1]["level"], "open")
         self.assertEqual(self.run_in("cat ~/.ssh/id").stdout, "in .ssh/id\n")
+
+    def test_every_place_of_passwords_is_out_of_sight(self):
+        sys.path.insert(0, os.environ["AGENTS"] + "/lib")
+        from tlonix_agents import safety
+
+        places = [f"{d}/x" for d in safety.SECRET] + safety.SECRET_FILES
+        for path in places:
+            os.makedirs(os.path.dirname(f"{self.home}/{path}"), exist_ok=True)
+            with open(f"{self.home}/{path}", "w") as f:
+                f.write("a-secret\n")
+        find = "grep -rsl a-secret ~; echo end"
+        self.assertEqual(len(self.run_in(find).stdout.split()), len(places) + 1)
+        for level in (["protected"], ["locked", "shop"]):
+            self.set(*level)
+            r = self.run_in(find)
+            self.assertEqual(r.stdout, "end\n", r.stderr)
+
+    def test_signed_in_as_before_and_once_more(self):
+        os.makedirs(f"{self.home}/.claude")
+        with open(f"{self.home}/.claude/.credentials.json", "w") as f:
+            f.write("signed-in\n")
+        look = "cat ~/.claude/.credentials.json; echo end"
+        self.set("protected")
+        self.assertEqual(self.run_in(look).stdout, "signed-in\nend\n")
+        self.set("locked", "shop")
+        self.assertEqual(self.run_in(look).stdout, "end\n")
+        self.run_in("mkdir -p ~/.claude; echo its-own > ~/.claude/.credentials.json")
+        self.assertEqual(self.run_in(look).stdout, "its-own\nend\n")
+        with open(f"{self.home}/.claude/.credentials.json") as f:
+            self.assertEqual(f.read(), "signed-in\n")
 
     def test_locked(self):
         self.set("protected")

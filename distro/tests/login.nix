@@ -9,7 +9,8 @@
 { module }:
 { lib, pkgs, ... }:
 let
-  agents = lib.getExe (pkgs.callPackage ../pkgs/agents { });
+  agentsPackage = pkgs.callPackage ../pkgs/agents { };
+  agents = lib.getExe agentsPackage;
   computer = touch: {
     imports = [ module ];
     tlonix.enable = true;
@@ -130,7 +131,23 @@ in
         plain.succeed(alice("tlonix safety set protected"))
         said = plain.succeed(alice(f"${agents} safety-start -- code bash -c {shlex.quote(looks)}"))
         assert said.split() == ["nix-works", "d"], said
+        plain.succeed("test -e /home/alice/projects/shop/new && rm /home/alice/projects/shop/new")
+        plain.succeed(alice("tlonix safety set locked projects"))
+        said = plain.succeed(alice(f"cd ~/projects/shop && ${agents} safety-start -- code bash -c {shlex.quote(looks)}"))
+        assert said.split() == ["nix-works"], said
         plain.succeed("test -e /home/alice/projects/shop/new")
+        plain.succeed(alice("tlonix safety set protected"))
+
+    # A build has no room for a box within its own, and skips these there.
+    # Here a box has to work, and a test that is left out is a failure.
+    with subtest("Every sentence of the levels, and the box of one project"):
+        plain.copy_from_host("${./agents.py}", "/tmp/agents.py")
+        said = plain.succeed(alice(
+            "BOX_MUST_WORK=1 CLI=/run/current-system/sw AGENTS=${agentsPackage} GUIDE=/none ABOUT=/none"
+            " PATH=${lib.makeBinPath [ pkgs.git ]}:$PATH ${lib.getExe pkgs.python3} -B /tmp/agents.py Box Safety GitHub 2>&1"
+        ))
+        print(said)
+        assert said.rstrip().endswith("OK"), "a test was left out"
 
     with subtest("Work from Loki follows the level"):
         def loki():

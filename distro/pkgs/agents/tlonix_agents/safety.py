@@ -9,7 +9,7 @@ does not change what Virgil may do. The choice is the person's own, kept in one
 file, and counts for what starts next: no rebuild.
 
 What a level says of itself (LEVELS) is shown wherever it can be chosen. Each
-sentence under "means" has a test (distro/tests/agents.py, class Safety); a
+sentence under "means" has a test (distro/tests/agents.py, class Safety, and login.nix, which runs it in a whole computer); a
 sentence without one does not belong there.
 """
 
