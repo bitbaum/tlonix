@@ -33,6 +33,11 @@ describe("the Library page", () => {
       }
   });
 
+  it("says of every work why it matters, to any reader", () => {
+    expect(html.match(/<p class="lib-why"><span class="lib-k">Why it matters<\/span>/g)?.length).toBe(ids.size);
+    expect(html).not.toMatch(/<span class="lib-k">For (us|Tlonix)<\/span>/);
+  });
+
   it("counts its works and shelves rightly", () => {
     for (const s of shelves)
       expect(s.body, `shelf ${s.shelf}`).toContain(
