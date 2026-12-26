@@ -208,7 +208,7 @@ def units(src):
                 if any(d.get(k) == v for k, v in META) and d.get("content"):
                     found.append(Unit(src, c, "attr", "content"))
                 continue
-            if c.tag in OPAQUE:
+            if c.tag in OPAQUE and c.tag != "select":  # a menu standing by itself: each choice is a message
                 continue
             # the innermost element that holds words and no block: a paragraph, or a link or label standing among blocks
             if has_words(src, c) and not has_block(c):
@@ -259,18 +259,19 @@ def translate_page(src, msgs, lang, dir_, locale, name):
     """The page in another language: every unit replaced by its translation (English where none exists yet), the
     <html> element's lang and dir set, and links rewritten for a page that lives one folder down."""
     found, _ = units(src)
-    edits = []
+    edits, tags = [], {}
     for u in found:
         t = msgs.get(u.key)
         if t is None:
             continue
         if u.kind == "attr":
             n = u.node
-            tag = src[n.start:n.inner]
-            new = re.sub(r'(\s%s\s*=\s*)("[^"]*"|\'[^\']*\')' % re.escape(u.attr), lambda m: f'{m.group(1)}"{u.render(t)}"', tag, count=1)
-            edits.append((n.start, n.inner, new))
+            # a tag can carry two of them (a search field's label and its hint): both go into one edit
+            tag = tags.get((n.start, n.inner), src[n.start:n.inner])
+            tags[n.start, n.inner] = re.sub(r'(\s%s\s*=\s*)("[^"]*"|\'[^\']*\')' % re.escape(u.attr), lambda m: f'{m.group(1)}"{u.render(t)}"', tag, count=1)
         else:
             edits.append((u.node.inner, u.node.end, u.render(t)))
+    edits += [(start, end, new) for (start, end), new in tags.items()]
     # attribute edits on a tag inside a replaced unit are already in that unit's slots: apply in order, never overlap
     edits.sort(key=lambda e: (e[0], -e[1]))
     out, last = [], 0
@@ -306,4 +307,5 @@ def relink(page, locale, name):
         if re.match(r"^[\w.-]+\.html(?:#.*)?$", url):
             return f"{attr}={q}{locale}/{url}{q}"
         return m.group(0)
-    return re.sub(r'\b(href)=(["\'])([^"\']*)\2', fix, page)
+    # a drawing used from this very page (<use href="#…">) is found by its bare name, whatever the base
+    return re.sub(r'(?<!<use )\b(href)=(["\'])([^"\']*)\2', fix, page)

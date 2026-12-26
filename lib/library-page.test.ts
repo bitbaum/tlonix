@@ -46,13 +46,17 @@ describe("the Library page", () => {
         `<span class="t">${s.works.length} works</span>`,
       );
     expect(html).toContain(`<p class="lede">${ids.size} works on `);
-    expect(new Set(html.match(/data-f="shelf:\w"/g)).size).toBe(shelves.length);
   });
 
   it("opens a room for every shelf, and only onto rooms that exist", () => {
     const doors = [...html.matchAll(/data-lib-door="(\w+)"/g)].map((m) => m[1]);
     expect(new Set(shelves.map((s) => s.room))).toEqual(new Set(doors));
     for (const d of doors) expect(html).toContain(`id="room-${d}"`);
+  });
+
+  it("keeps the filter small: rooms hold the shelves and the search finds the authors", () => {
+    expect(html).not.toMatch(/data-f="(shelf|author):/);
+    expect(html.match(/data-f="/g)!.length).toBeLessThan(32);
   });
 
   it("follows each question through works that are here", () => {
@@ -65,4 +69,34 @@ describe("the Library page", () => {
       for (const id of path) expect(ids.has(id), id).toBe(true);
     }
   });
+});
+
+// Both pages stand on the same bar and the same styles. When the Library was
+// rebuilt, styles only the Frontier still used went with it, and the Frontier
+// was left without a filter: a page may not use a class nobody styles.
+describe("the bar the Library and the Frontier share", () => {
+  const css = readFileSync(join(process.cwd(), "site", "style.css"), "utf8");
+  // names a script or a reader of the page looks for, with no look of their own
+  const NAMES = new Set(["lib-kw", "lib-level", "lib-read", "lib-why", "fr-results"]);
+
+  for (const name of ["library", "frontier"]) {
+    const page = readFileSync(join(process.cwd(), "site", `${name}.html`), "utf8");
+
+    it(`styles every class of its own that ${name}.html uses`, () => {
+      const used = new Set(
+        [...page.matchAll(/class="([^"]*)"/g)]
+          .flatMap((m) => m[1]!.split(/\s+/))
+          .filter((c) => /^(lib|fr)-/.test(c) && !NAMES.has(c)),
+      );
+      const bare = [...used].filter((c) => !new RegExp(`\\.${c}(?![\\w-])`).test(css));
+      expect(bare).toEqual([]);
+    });
+
+    it(`gives ${name}.html the search, the button and the sheet inside one bar`, () => {
+      const bar = page.match(/<div class="lib-bar"[\s\S]*?<\/aside>/)?.[0] ?? "";
+      for (const part of ["lib-search", "lib-open", "lib-rail", "lib-panel", "lib-show"])
+        expect(bar).toContain(`class="${part}"`);
+      expect(page).toContain('src="js/lib-bar.js"');
+    });
+  }
 });

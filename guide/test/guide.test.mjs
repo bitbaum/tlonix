@@ -242,6 +242,7 @@ test("the model is told the catalogue and gets exactly these tools (a new one is
     "search_settings",
     "search_web",
     "show_setting",
+    "sketch_worlds",
     "system_status",
     "terminal",
     "try_app",

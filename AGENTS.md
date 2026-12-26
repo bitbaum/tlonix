@@ -96,9 +96,14 @@ Repo-only notes live below this line.
   and a visitor's browser asks only this site.
 - **The facts that drifted live in `site/data/claims.json`**: the licence, the
   versions, the number of Worlds and languages, and every roadmap item with its
-  state. `scripts/claims.test.ts` (in `verify`) fails when a page says
+  state. `pnpm run check:claims` (in `verify`; it is `bip-claims check` from
+  `@bitbaum/bip-kit`, the check every product shares) fails when a page says
   otherwise, or when a "planned"/"idea" label has no link to a roadmap item
-  (`mission.html#rm-…`) and no listed reason (`data-why`). Change the fact
+  (`mission.html#rm-…`) and no listed reason (`data-why`).
+  `scripts/claims.test.ts` runs the same check and adds what only this site
+  has: the roadmap page word for word, a label wearing exactly its item's
+  state, the two versions, the count of labels. A gap in the shared check is
+  fixed in bip-kit, not here. Change the fact
   there and on the page in one commit. A measured figure (how much
   processor, how many right, how many seconds) goes on a page only when it is
   in that file's `numbers`, with where it was measured and the day; the five
@@ -131,6 +136,11 @@ Repo-only notes live below this line.
   `console.info`/`console.error` and ESLint refuses `console.log`. Questions
   to the guide are not stored. A change to any of this changes
   `docs/privacy.md` in the same pull request.
+- **What a World is stands in `docs/worlds/SPEC.md`**, each line marked Today
+  (with its proof) or Roadmap (with its `rm-…` item). Building one of them
+  changes its line in the same pull request. The manifest's fields are
+  `docs/worlds/manifest.schema.json`. `scripts/world-spec.test.ts` and
+  `scripts/world-manifests.test.ts` hold both.
 - **The guide says only what the pages say.** Its knowledge is the index
   built from `site/*.html` and `docs/*.md` (`scripts/build-index.mjs`); its
   rules are in `lib/ask/prompt.ts`. Never add product facts to the prompt:

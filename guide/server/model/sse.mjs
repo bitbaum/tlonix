@@ -27,7 +27,7 @@ export async function* events(body) {
 const streams = (r) => /event-stream/i.test(r.headers?.get?.("content-type") || "");
 const failed = (e) => new Error(`the provider broke off: ${String(e?.message || e?.type || JSON.stringify(e)).slice(0, 200)}`);
 
-/** Anthropic's Messages API: { content, stop_reason }. `text` hears each piece. */
+/** Anthropic's Messages API: { content, stop_reason, usage }. `text` hears each piece. */
 export async function anthropicMessage(r, text) {
   if (!streams(r)) {
     const res = await r.json();
@@ -37,8 +37,10 @@ export async function anthropicMessage(r, text) {
   const content = [];
   const json = [];
   let stop_reason = null;
+  let usage = null;
   for await (const ev of events(r.body)) {
     if (ev.type === "error") throw failed(ev.error);
+    if (ev.type === "message_start" || ev.type === "message_delta") usage = { ...usage, ...(ev.message?.usage ?? ev.usage) };
     if (ev.type === "message_delta") stop_reason = ev.delta?.stop_reason ?? stop_reason;
     if (ev.type === "content_block_start") content[ev.index] = { ...ev.content_block };
     const b = content[ev.index];
@@ -61,10 +63,10 @@ export async function anthropicMessage(r, text) {
     else if (d.type === "signature_delta") b.signature = (b.signature || "") + d.signature;
   }
   if (!stop_reason) throw new Error("the answer broke off before its end");
-  return { content: content.filter((b) => b && !(b.type === "text" && !b.text)), stop_reason };
+  return { content: content.filter((b) => b && !(b.type === "text" && !b.text)), stop_reason, usage };
 }
 
-/** An OpenAI-compatible chat completion: { model, choices: [{ message, finish_reason }] }. */
+/** An OpenAI-compatible chat completion: { model, usage, choices: [{ message, finish_reason }] }. */
 export async function openAiMessage(r, text) {
   if (!streams(r)) {
     const res = await r.json();
@@ -75,10 +77,12 @@ export async function openAiMessage(r, text) {
   let content = "";
   let model;
   let finish_reason = null;
+  let usage = null;
   const calls = [];
   for await (const ev of events(r.body)) {
     if (ev.error) throw failed(ev.error);
     model = ev.model || model;
+    usage = ev.usage || usage; // in the last piece, which has no words
     const c = ev.choices?.[0];
     if (!c) continue;
     finish_reason = c.finish_reason ?? finish_reason;
@@ -98,5 +102,5 @@ export async function openAiMessage(r, text) {
   if (!finish_reason && !content && !calls.length) throw new Error("the provider returned an empty response");
   if (!finish_reason) throw new Error("the answer broke off before its end");
   const whole = calls.filter(Boolean);
-  return { model, choices: [{ message: { role: "assistant", content: content || null, ...(whole.length ? { tool_calls: whole } : {}) }, finish_reason }] };
+  return { model, usage, choices: [{ message: { role: "assistant", content: content || null, ...(whole.length ? { tool_calls: whole } : {}) }, finish_reason }] };
 }

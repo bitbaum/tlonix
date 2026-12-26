@@ -4,12 +4,13 @@ import assert from "node:assert/strict";
 import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { drawBox, edited, ID, idOf, Maker, makerParts, weatherThen, weatherWord } from "../server/maker.mjs";
+import { anthropicLook, openAiLook } from "../server/model/attachments.mjs";
+import { drawBox, edited, ID, idOf, Maker, makerParts, verdict, weatherThen, weatherWord, wrong } from "../server/maker.mjs";
 
 const GOOD = "vec4 world(vec2 uv) { return vec4(uv, 0.0, 1.0); }";
 const worlds = new URL("../../distro/worlds", import.meta.url).pathname;
 
-function trial(t, seen = {}, then) {
+function trial(t, seen = {}, then, eyes) {
   const home = mkdtempSync(join(tmpdir(), "maker-"));
   t.after(() => rmSync(home, { recursive: true }));
   // Stands in for the compiler: what it is told to write, it writes.
@@ -17,15 +18,16 @@ function trial(t, seen = {}, then) {
   writeFileSync(qsb, '#!/bin/sh\nwhile [ $# -gt 1 ]; do [ "$1" = -o ] && o=$2; shift; done\ngrep -q nonsense "$1" && { echo "ERROR: /x/world.frag:9: undeclared"; exit 1; }\necho compiled > "$o"\n', { mode: 0o755 });
   const shown = [];
   const drawn = [];
+  const sets = [];
   const maker = new Maker({
-    parts: { worlds, qsb }, home: join(home, "w"), then, changed: (d) => shown.push(d.name),
+    parts: { worlds, qsb }, home: join(home, "w"), then, eyes, changed: (d) => shown.push(d.name), sketched: (s) => sets.push(s),
     draw: async ({ out, manifest }) => {
       drawn.push(manifest);
-      for (const f of ["dusk", "sheet"]) writeFileSync(join(out, `${f}.png`), "png");
+      for (const f of manifest.show ? ["sketch"] : ["dusk", "sheet", "look"]) writeFileSync(join(out, `${f}.png`), "png");
       return { done: true, cost: 9, known: 20, ...seen };
     },
   });
-  return { maker, shown, drawn };
+  return { maker, shown, drawn, sets };
 }
 const ask = (more) => ({ name: "The winter light", sentence: "a lighthouse on a frozen sea", horizon: 0.3, fov: 0.42, shader: GOOD, ...more });
 
@@ -33,7 +35,8 @@ test("a good one is kept, listed for the wallpaper, and can be changed later", a
   const { maker, shown, drawn } = trial(t);
   const r = await maker.make(ask());
   assert.equal(r.id, "my-the-winter-light");
-  assert.deepEqual(r.image, { mimeType: "image/png", data: Buffer.from("png").toString("base64") }, "as look_at_screen hands it over: or the model sees nothing");
+  const png = { mimeType: "image/png", data: Buffer.from("png").toString("base64") };
+  assert.deepEqual(r.image, [png, png], "both sheets, as look_at_screen hands a picture over: or the model sees nothing");
   assert.ok(ID.test(r.id));
   await maker.make(ask({ shader: GOOD.replace("0.0", "0.5") }));
   const [w, ...rest] = await maker.list();
@@ -97,7 +100,9 @@ test("the box has no network, no graphics card and nothing of the person's", () 
 test("without its parts it is said, and the guide holds what a writer needs", async (t) => {
   assert.equal(makerParts({}), null);
   await assert.rejects(() => new Maker({ parts: null, home: "/x" }).make(ask()), /Tlonix sky/);
-  const g = await trial(t).maker.guide();
+  const g = await trial(t).maker.guide("place");
+  const short = await trial(t).maker.guide();
+  assert.ok(short.includes("#include <noise>") && !/vec3 wheel\(|vec4 villageLayer/.test(short), "before sketches no long example");
   const dream = await trial(t).maker.guide("dream");
   assert.ok(dream.includes("vec3 wheel(") && !dream.includes("vec3 facade("));
   for (const x of ["ONE idea", "add none", "uSnowCover", "#include <noise>", "vec3 facade("]) assert.ok(g.includes(x), x);
@@ -185,4 +190,89 @@ test("the weather of a past hour: where it is asked, what is sent, and no answer
   assert.equal(await then("2027-01-01T00:00:00Z"), null, "tomorrow is not looked up");
   assert.equal(await then("2026-12-24T21:40:00Z", { get: async () => { throw new Error("offline"); } }), null);
   assert.deepEqual([[0, 10, 5], [2, 70, 5], [1, 20, 40], [45, 90, 0], [63, 90, 0], [95, 90, 0], [86, 90, 0]].map(([code, cloud, wind]) => weatherWord({ code, cloud, wind })), ["clear", "clouds", "wind", "mist", "rain", "rain", "snow"]);
+});
+
+const three = (more = {}) => ({ sentence: "the sea in winter", sketches: ["Paper sea", "Only its blue", "A door in the ice"].map((name) => ({ name, idea: `${name}, large`, shader: GOOD, ...more })) });
+
+test("three sketches: each is shown as it is drawn, nothing is a World yet, and he waits for the choice", async (t) => {
+  const { maker, sets, shown, drawn } = trial(t);
+  maker.begin("a World of the sea in winter");
+  const r = await maker.sketch(three({ show: "night" }));
+  assert.equal(r.image.length, 3);
+  assert.deepEqual(sets.map((s) => s.items.filter((i) => i.png).length), [0, 1, 2, 3]);
+  assert.deepEqual([drawn[0].show, shown.length, await maker.list()], ["night", 0, []]);
+  await assert.rejects(() => maker.make({ name: "Paper sea", sketch: 1 }), /they are choosing/);
+  assert.equal(maker.end().sketched, true);
+  maker.begin("the second");
+  assert.equal((await maker.sketchOf(2)).name, "Only its blue");
+  const w = await maker.make({ name: "Only its blue", sketch: 2, edits: [{ old: "0.0", new: "0.5" }] });
+  assert.equal(w.version, 1);
+  const kept = await maker.source(w.id);
+  assert.deepEqual([kept.prompt, /0\.5/.test(kept.shader)], ["the sea in winter", true]);
+  assert.equal(maker.end().from, true);
+  await assert.rejects(() => maker.make({ name: "Other", sketch: 9 }), /1, 2, 3/);
+});
+
+test("a sketch that fails is said, can be sent again alone, and the pictures go along to the World", async (t) => {
+  const { maker, sets } = trial(t);
+  maker.given = [{ mimeType: "image/png", dataBase64: "AAAA" }];
+  const set = three();
+  set.sketches[1].shader = `${GOOD}\n// nonsense`;
+  const r = await maker.sketch({ ...set, pictures: true });
+  assert.deepEqual([r.sketches.map((s) => s.n), r.errors[0].n], [[1, 3], 2]);
+  assert.match(r.errors[0].error, /undeclared/);
+  assert.equal(sets.at(-1).items[1].failed, true);
+  assert.equal((await maker.sketch({ sketches: [{ ...three().sketches[1], n: 2 }] })).sketches.length, 3);
+  assert.match((await maker.sketch({ sketches: [{ name: "Long", idea: "x", n: 1, shader: "x".repeat(9001) }] })).errors[0].error, /at most/);
+  maker.given = [];
+  const { id } = await maker.make({ name: "From the third", sketch: 3 });
+  assert.deepEqual(await maker.pictures(id), [{ mimeType: "image/png", data: "AAAA" }]);
+  await assert.rejects(() => maker.sketch({ sketches: [three().sketches[0]] }), /two or three/);
+});
+
+test("fresh eyes see every draft of an answer; the better one counts, and the next edits are made in it", async (t) => {
+  const asked = [];
+  const says = [{ finished: false, faults: ["a dark patch at night"] }, { better: "A", finished: false, faults: ["worse"] }, { better: "B", finished: true, faults: [] }];
+  const { maker } = trial(t, {}, undefined, async (q) => (asked.push(q), `Well: ${JSON.stringify(says[asked.length - 1])}`));
+  await maker.make(ask({ name: "Outside" }));
+  assert.equal(asked.length, 0, "a program in a terminal has nobody to pay for them");
+  maker.begin("less red");
+  const name = "The winter light";
+  const one = await maker.make(ask());
+  assert.deepEqual([one.freshEyes.faults, one.draftsLeft, asked[0].images.length], [["a dark patch at night"], 3, 2]);
+  assert.match(asked[0].text, /less red/);
+  const two = await maker.make({ name, edits: [{ old: "0.0", new: "0.5" }] });
+  assert.equal(two.freshEyes.better, "draft 1");
+  assert.deepEqual(asked[1].images.map((i) => i.name.slice(0, 8)), ["Draft A:", "Draft A:", "Draft B:", "Draft B:"], "each says which draft it is");
+  assert.deepEqual(anthropicLook("Which?", asked[1].images.slice(0, 1)).map((c) => c.type), ["text", "image", "text"]);
+  assert.deepEqual(openAiLook("Which?", asked[1].images.slice(0, 1)).map((c) => c.type), ["text", "image_url", "text"]);
+  assert.match(maker.built(one.id), /\/1$/);
+  assert.match(two.note, /Draft 1 counts again/);
+  const three = await maker.make({ name, edits: [{ old: "0.0", new: "0.25" }] });
+  assert.deepEqual([three.version, three.freshEyes.finished], [3, true]);
+  assert.match(three.note, /finished: preview/);
+  assert.match(maker.built(one.id), /\/3$/);
+  assert.deepEqual(await maker.versions(one.id), [1, 2, 3], "and none is lost");
+  await maker.pickDraft(one.id, 2);
+  assert.match(maker.built(one.id), /\/2$/, "what the person picks counts");
+});
+
+test("no second look is no harm, and an answer has an end", async (t) => {
+  const { maker } = trial(t, {}, undefined, async () => { throw new Error("offline"); });
+  maker.begin("x");
+  assert.equal((await maker.make(ask())).freshEyes, undefined);
+  await maker.make(ask());
+  assert.match((await maker.make(ask())).note, /now and stop/, "after three it is theirs to say");
+  await maker.make(ask());
+  await assert.rejects(() => maker.make(ask()), /enough drafts/);
+  maker.begin("go on");
+  assert.equal((await maker.make(ask())).version, 5);
+  assert.equal(verdict("I like it"), null);
+  assert.deepEqual(verdict('{"better":"C","faults":"no","finished":"yes"}'), { faults: [], keep: "", finished: false, better: null });
+});
+
+test("what the compiler blames is quoted, for its line number means nothing to who wrote only the last part", () => {
+  const said = wrong("Shader baking failed: ERROR: /x/world.frag:2: 'opRep' : no matching function \nERROR: :2: '' : compilation terminated\nERROR: 2 compilation errors.", "a\n  float d = opRep(p);\nb");
+  assert.match(said, /'opRep' : no matching function\n {2}in: float d = opRep\(p\);$/);
+  assert.equal(wrong("it fell over", "a"), "it fell over");
 });

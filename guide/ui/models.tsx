@@ -5,6 +5,7 @@ import { useEffect, useMemo, useState } from "react";
 import { type ModelFacts, ModelPicker } from "@bitbaum/chatkit/react";
 import { api } from "./api";
 import { size, Speech } from "./speech";
+import { WhatWasUsed } from "./making";
 import type { Models as Choice, Priced, SpeechView, ThinkModel, ThinkView } from "./types";
 
 const CLAUDE: Record<string, { name: string; note: string }> = {
@@ -170,6 +171,7 @@ export function Models({ models, thinking, speech, onModels, onThinking, onSpeec
           <Speech view={speech} onView={onSpeech} onTrouble={onTrouble} onStay={onStay} />
         </>
       ) : null}
+      <WhatWasUsed />
     </section>
   );
 }
