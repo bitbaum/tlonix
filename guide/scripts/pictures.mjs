@@ -11,6 +11,7 @@
 // line, the window is exactly as tall as the card and its margin, and no
 // state is taller than the screen allows. No dependencies: Chrome is spoken
 // to over its DevTools socket.
+import { inWords as lokiInWords } from "../server/lokihere.mjs";
 import { spawn } from "node:child_process";
 import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -266,6 +267,11 @@ ANSWERS.basel = {
 routes["GET /api/desk"] = () => scenario.desk ?? { on: false };
 routes["GET /api/trying"] = () => ({ trying: scenario.trying ?? [] });
 routes["GET /api/account"] = () => ({ signedIn: false, name: "", asking: false, asks: [], ...scenario.account });
+const LOKI = { agent: true, key: false, running: false, known: null, name: "" };
+routes["GET /api/loki"] = () => {
+  const v = { ...LOKI, ...scenario.loki };
+  return { ...v, said: lokiInWords(v) };
+};
 routes["GET /api/keys"] = async () => ({ groups: await keysNow({ file: "/nonexistent" }) });
 const letGo = async () => {
   for (const l of listeners) l("released", {});
@@ -480,6 +486,10 @@ const STATES = [
   { name: "37j-nothing-to-connect", app: true, do: [page("Settings"), door("Connections")], wait: 700, has: "No Wi-Fi or Bluetooth was found" },
   { name: "38a-account", app: true, do: [page("Settings"), door("Virgil and models")], wait: 700, has: "Virgil never sees your password." },
   { name: "38b-account-signed-in", app: true, set: { account: { signedIn: true, name: "Anna" } }, do: [page("Settings"), door("Virgil and models")], wait: 700, has: "As Anna." },
+  { name: "38e-loki-not-connected", app: true, do: [page("Settings"), door("Virgil and models")], wait: 700, has: "This computer is not on your Loki account." },
+  { name: "38f-loki-connected", app: true, set: { loki: { key: true, running: true, known: true, name: "Anna" } }, do: [page("Settings"), door("Virgil and models")], wait: 700, has: "This computer is on your Loki account (Anna) and ready for work." },
+  { name: "38g-loki-code", app: true, set: { loki: { code: "BCDF-2345", page: "https://loki.orangecat.ch/compute?add=code" } }, wait: 600, sees: ".g-proposal .g-code", has: "BCDF-2345" },
+  { name: "38h-loki-code-small", set: { loki: { code: "BCDF-2345", page: "https://loki.orangecat.ch/compute?add=code" } }, wait: 600, sees: ".g-proposal .g-code", has: "BCDF-2345" },
   { name: "38c-in-your-name", app: true, set: { account: { signedIn: true, name: "Anna", asks: [ASK] } }, wait: 600, sees: ".g-proposal .g-primary", has: "Nothing is sent before your yes." },
   { name: "38d-in-your-name-small", set: { account: { signedIn: true, name: "Anna", asks: [ASK] } }, wait: 600, sees: ".g-proposal .g-primary", has: "Send work to a project" },
   // "Ask Virgil" on a file in the file manager: alone it waits for the question, with words it is sent.

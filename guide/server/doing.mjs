@@ -7,6 +7,7 @@ import { delimiter, join } from "node:path";
 import { haltWish, makeWish, openWish, playWish } from "../shared/play.mjs";
 import { webApp } from "./apps.mjs";
 import { findToOpen, launch, openThing } from "./open.mjs";
+import { inWords, lokiWish } from "./lokihere.mjs";
 import { addedWebApps, removeWebApp } from "./webapps.mjs";
 
 // What our own recordings have. Anything else is for a radio station.
@@ -23,7 +24,7 @@ async function room(env = process.env) {
   return null;
 }
 
-export function makeDoing({ radio, start, dir, findRoom = room, sites = true, remove = (id) => removeWebApp(id, dir) }) {
+export function makeDoing({ radio, start, dir, findRoom = room, sites = true, loki, remove = (id) => removeWebApp(id, dir) }) {
   let ours = false; // Klangy was the last to be started
   const openRoom = async (r, words) => {
     if (r.takesWords) radio.stop();
@@ -105,10 +106,16 @@ export function makeDoing({ radio, start, dir, findRoom = room, sites = true, re
       const found = await findToOpen(String(name).trim().slice(0, 80));
       if (!found) return { none: `there is no app here called "${name}"` };
       const r = await openThing(found, { start, dir });
-      return { ...r, said: r.added ? `${r.opened} is open, and among your apps from now on.` : `${r.opened} is open.` };
+      return { ...r, said: r.tab ? "There is a new tab in the terminal you had open." : r.added ? `${r.opened} is open, and among your apps from now on.` : `${r.opened} is open.` };
     },
     /** The words are plain enough to act on: done, in one line. Else null, for a model. */
     async atOnce(text) {
+      const wish = loki && lokiWish(text);
+      if (wish) {
+        const v = wish === "connect" ? await loki.connect() : { said: inWords(await loki.view()) };
+        // What is missing has to be put into the system first: that is a model's to propose.
+        return v.missing ? null : { text: v.said, tool: "loki_here" };
+      }
       const halt = haltWish(text);
       const piece = halt ? null : makeWish(text);
       const what = halt || piece !== null ? null : playWish(text);

@@ -1,0 +1,47 @@
+{
+  "id": "loki-in-virgil",
+  "at": "2026-12-26T08:30:00Z",
+  "works": true,
+  "words": {
+    "en": {
+      "title": "Virgil connects your computer to Loki himself",
+      "body": [
+        "<p>Say “connect this computer to my Loki”. Virgil shows a code in his own window and opens Loki, where you type it. If the computer is connected already, he says so. Before, he sent you to a terminal with a command, and could not tell whether it was done. This needs “tlonix.loki.enable”, which is off at first.</p>",
+        "<p>When you ask for a terminal and Tlonix' own is open, you get a new tab in it, not a second window. And web apps such as Loki show their own icon when Brave opens them.</p>",
+        "<p>Connecting was tried with the real program against a stand-in for Loki. The window's name was read from Brave; other browsers follow the same rule but were not tried.</p>"
+      ]
+    },
+    "de": {
+      "title": "Virgil verbindet Ihren Computer selbst mit Loki",
+      "body": [
+        "<p>Sagen Sie „verbinde diesen Computer mit meinem Loki“. Virgil zeigt einen Code in seinem eigenen Fenster und öffnet Loki, wo Sie ihn eintippen. Ist der Computer schon verbunden, sagt er das. Vorher schickte er Sie mit einem Befehl in ein Terminal und wusste nicht, ob es erledigt war. Dafür muss „tlonix.loki.enable“ eingeschaltet sein; am Anfang ist es aus.</p>",
+        "<p>Wenn Sie ein Terminal möchten und das von Tlonix schon offen ist, bekommen Sie dort einen neuen Tab, kein zweites Fenster. Und Web-Apps wie Loki zeigen ihr eigenes Symbol, wenn Brave sie öffnet.</p>",
+        "<p>Das Verbinden wurde mit dem echten Programm und einem Stellvertreter für Loki geprüft. Der Name des Fensters wurde aus Brave gelesen; andere Browser folgen derselben Regel, wurden aber nicht geprüft.</p>"
+      ]
+    },
+    "es": {
+      "title": "Virgil conecta tu computadora a Loki él mismo",
+      "body": [
+        "<p>Di «conecta esta computadora a mi Loki». Virgil muestra un código en su propia ventana y abre Loki, donde lo escribes. Si la computadora ya está conectada, lo dice. Antes te mandaba a una terminal con un comando y no sabía si ya estaba hecho. Hace falta «tlonix.loki.enable», que al principio está apagado.</p>",
+        "<p>Si pides una terminal y la de Tlonix ya está abierta, obtienes una pestaña nueva en ella, no otra ventana. Y las aplicaciones web como Loki muestran su propio icono cuando las abre Brave.</p>",
+        "<p>La conexión se probó con el programa real y un sustituto de Loki. El nombre de la ventana se leyó de Brave; otros navegadores siguen la misma regla, pero no se probaron.</p>"
+      ]
+    },
+    "fr": {
+      "title": "Virgil connecte lui-même votre ordinateur à Loki",
+      "body": [
+        "<p>Dites « connecte cet ordinateur à mon Loki ». Virgil montre un code dans sa propre fenêtre et ouvre Loki, où vous le tapez. Si l'ordinateur est déjà connecté, il le dit. Avant, il vous envoyait dans un terminal avec une commande et ne savait pas si c'était fait. Il faut « tlonix.loki.enable », désactivé au départ.</p>",
+        "<p>Si vous demandez un terminal et que celui de Tlonix est déjà ouvert, vous y obtenez un nouvel onglet, pas une deuxième fenêtre. Et les applications web comme Loki montrent leur propre icône quand Brave les ouvre.</p>",
+        "<p>La connexion a été essayée avec le vrai programme et un remplaçant de Loki. Le nom de la fenêtre a été lu dans Brave ; les autres navigateurs suivent la même règle, mais n'ont pas été essayés.</p>"
+      ]
+    },
+    "pt-BR": {
+      "title": "Virgil conecta ele mesmo o seu computador ao Loki",
+      "body": [
+        "<p>Diga “conecte este computador ao meu Loki”. Virgil mostra um código na própria janela e abre o Loki, onde você o digita. Se o computador já está conectado, ele diz. Antes, ele mandava você a um terminal com um comando e não sabia se já estava feito. É preciso ligar “tlonix.loki.enable”, que começa desligado.</p>",
+        "<p>Se você pede um terminal e o do Tlonix já está aberto, recebe uma aba nova nele, não uma segunda janela. E aplicativos web como o Loki mostram o próprio ícone quando o Brave os abre.</p>",
+        "<p>A conexão foi testada com o programa real e um substituto do Loki. O nome da janela foi lido do Brave; outros navegadores seguem a mesma regra, mas não foram testados.</p>"
+      ]
+    }
+  }
+}

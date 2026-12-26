@@ -38,6 +38,8 @@ export type Trial = { id: string; name: string; attr: string; status: "looking" 
 export type Draft = { id: string; name: string; png: string } | null;
 /** His own desktop, as he sees it now (server/desk.mjs). */
 export type DeskView = { on: boolean; png?: string; at?: number };
+/** This computer on the person's Loki account. `said` is the state in words, the same as in the chat. */
+export type LokiView = { agent: boolean; key: boolean; running: boolean; known: boolean | null; name: string; said: string; code?: string; page?: string; trouble?: string };
 export type AccountView = { signedIn: boolean; name: string; asking: boolean; shut?: boolean };
 export type Proposal = {
   id: string;

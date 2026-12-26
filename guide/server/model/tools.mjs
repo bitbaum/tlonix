@@ -4,6 +4,7 @@
 // propose a change to the configuration, which the window builds and the
 // person approves. No tool approves, switches or runs a command a model wrote.
 
+import { inWords } from "../lokihere.mjs";
 import { installedApps } from "../open.mjs";
 import { match, normalise } from "../../shared/match.mjs";
 import { CURATED_APPS, searchApps, withChoices } from "../apps.mjs";
@@ -198,6 +199,11 @@ export const TOOLS = [
     inputSchema: { type: "object", properties: { name: { type: "string" }, input: { type: "object" } }, required: ["name"], additionalProperties: false },
   },
   {
+    name: "loki_here",
+    description: "This computer on the person's Loki account, so that Loki can send work to it. action = status: whether it is, looked up now; call it before you say anything about that. connect: puts it there; the window shows a code, and Loki opens where they type it. disconnect: takes it off, after their yes. Never tell them to type a command for this.",
+    inputSchema: { type: "object", properties: { action: { type: "string", enum: ["status", "connect", "disconnect"] } }, required: ["action"], additionalProperties: false },
+  },
+  {
     name: "system_status",
     description: "The machine now: running generation, NixOS version, failed services, disk, memory, battery, and this boot's errors. Call it before answering anything about how the machine is doing or why something fails.",
     inputSchema: { type: "object", properties: {}, additionalProperties: false },
@@ -339,7 +345,7 @@ const flakeOf = (system) => {
   return system.flakeDir;
 };
 
-export async function runTool(name, args, { state, system, catalogue, moods, screen, doing, namesStay, reading, report, products, desk, ask, maker, stopped, outside, confirm, mind, trying }) {
+export async function runTool(name, args, { state, system, catalogue, moods, screen, doing, namesStay, reading, report, products, desk, ask, maker, stopped, outside, confirm, mind, trying, loki }) {
   reading?.gate(name);
   switch (name) {
     case "remember":
@@ -352,6 +358,15 @@ export async function runTool(name, args, { state, system, catalogue, moods, scr
       return await reading.look(args.query, { news: args.news === true });
     case "my_products":
       return await products.list(args.product === "loki" ? "loki" : "orangecat");
+    case "loki_here": {
+      if (args.action === "disconnect" || (args.action === "connect" && (outside?.() || reading?.strange))) {
+        const off = args.action === "disconnect";
+        const lines = [off ? "Loki can then no longer send work here, and what it is doing here now stops." : "Loki can then send work here. It runs as you, with your files and your tools."];
+        if (!(await confirm({ product: "Loki", title: off ? "take this computer off your account" : "put this computer on your account", lines }))) throw new Error("the person did not say yes; nothing was changed");
+      }
+      const v = args.action === "connect" ? await loki.connect() : args.action === "disconnect" ? await loki.disconnect() : await loki.view();
+      return { ...v, said: v.said ?? inWords(v), ...(v.missing ? { note: "Propose it with propose_config_edit: tlonix.loki.enable = true; and say that connecting comes after the next start of the computer." } : {}) };
+    }
     case "use_product":
       return await products.use(String(args.name ?? ""), args.input ?? {}, reading);
     case "world_guide": {

@@ -8,7 +8,8 @@ import { homedir } from "node:os";
 import { basename, delimiter, join } from "node:path";
 import { normalise } from "../shared/match.mjs";
 import { WEB_APPS } from "./apps.mjs";
-import { addedWebApps, addWebApp, applicationsDir, webLaunch } from "./webapps.mjs";
+import { isTerminal, tabInOpenTerminal } from "./terminal.mjs";
+import { addedWebApps, addWebApp, applicationsDir, nameWindow, webLaunch } from "./webapps.mjs";
 
 export function launch(cmd, args, start = spawn) {
   return new Promise((resolve, reject) => {
@@ -99,14 +100,16 @@ export async function findToOpen(name, apps) {
   return web ? { kind: "web", name: web.name, id: web.id } : null;
 }
 
-export async function openThing(found, { start = spawn, dir } = {}) {
+export async function openThing(found, { start = spawn, dir, tab = tabInOpenTerminal } = {}) {
   if (found.kind === "app") {
+    if (isTerminal(found.file) && (await tab())) return { opened: found.name, tab: true };
     await launch("kioclient", ["exec", found.file], start);
     return { opened: found.name };
   }
   const had = (await addedWebApps(dir)).includes(found.id);
   if (!had) await addWebApp(found.id, dir);
   const { cmd, args } = await webLaunch(found.id);
+  await nameWindow(found.id, cmd, dir).catch(() => {});
   await launch(cmd, args, start);
   return { opened: found.name, ...(had ? {} : { added: "It is in the person's apps now, and opens in a window of its own." }) };
 }
