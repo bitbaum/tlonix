@@ -180,4 +180,9 @@ Repo-only notes live below this line.
   To run the machines on a draft:
   `gh workflow run checks.yml --ref BRANCH -f what=distro`.
 - This repository's pull requests are checked by GitHub Actions and merged
-  once green; it has no forge mirror yet.
+  once green; it has no forge mirror. GitHub's own auto-merge does it (the
+  owner's yes, 2026-12-26; this repository's exception to the rule above on
+  `--auto`): open the pull request when it is finished, then
+  `gh pr merge NUMBER --auto --merge` once. It lands by itself when `complete`
+  is green. No sweep and no timer. To hold one back: keep it a draft, or
+  `gh pr merge NUMBER --disable-auto`.

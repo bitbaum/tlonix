@@ -8,6 +8,7 @@ export const TOKENS = 12_000; // of one round: a report, or a World, is written 
 export const PAST = 160_000;
 export const PAST_SMALL = 3_000; // a model on this computer reads 4096 pieces, prompt and answer included
 export const TIME = 10 * 60_000;
+export const LONG = 25 * 60_000; // a World: each draft is written, drawn and looked at, and it takes several
 const SAME = 3; // the same call, with the same words: it is going in a circle
 
 export class Limits {
@@ -20,6 +21,7 @@ export class Limits {
     const n = (this.calls.get(k) ?? 0) + 1;
     this.calls.set(k, n);
     if (n >= SAME) this.circle = true;
+    if (name.endsWith("make_world")) this.time = Math.max(this.time, LONG);
   }
   /** Before each round: whether it may still use tools. */
   next() {

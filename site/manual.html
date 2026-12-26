@@ -76,7 +76,7 @@
       <li><a href="#troubleshooting">Troubleshooting</a></li>
       <li><a href="#ledger">The network ledger</a></li>
       <li><a href="#sky">Inside the living sky</a></li>
-      <li><a href="#worlds">How a painting becomes a World</a></li>
+      <li><a href="#worlds">How a World is made</a></li>
       <li><a href="#compute">Borrowing a stronger machine</a></li>
       <li><a href="#reincarnation">Secrets and reincarnation</a></li>
       <li><a href="#scenarios">When things happen</a></li>
@@ -315,6 +315,7 @@ home.packages = with pkgs; [
         <tr><th scope="row">Nix</th><td>the NixOS binary cache, and GitHub for the flake's inputs</td><td>when you rebuild with new packages, or update the lock file</td></tr>
         <tr><th scope="row">The AI apps</th><td>their own vendors</td><td>when you use them; they send what you type, as on any system</td></tr>
         <tr><th scope="row">Virgil, for models</th><td>Ollama's library, for a model on this computer; OpenRouter's public price list; the company whose key you gave</td><td>when you press Get; when you open the comparison; when the key is checked and when Virgil thinks with it</td></tr>
+        <tr><th scope="row">Virgil, for the World of a past evening</th><td>Open-Meteo: the day, and the town's place rounded to one decimal</td><td>when you ask for such a World and do not say what the weather was</td></tr>
         <tr><th scope="row">Virgil, for music</th><td>Radio Browser, a free directory of radio stations, and the station it finds</td><td>when you ask him for music that is not in Klangy</td></tr>
         <tr><th scope="row">Your account on this website, if you link the computer to one</th><td><code>tlonix.com</code></td><td>once an hour while you are logged in: the version of Tlonix, how its updates are going, and since when it runs; and your setup, encrypted, when you keep it there</td></tr>
         <tr><th scope="row">Your page on this website, if you allow it at the computer</th><td><code>tlonix.com</code></td><td>that it is on, and which of a few things you allowed; and what came of what you asked from your page</td><td>every half minute while you are logged in, only after <code>tlonix account steer on</code></td></tr>
@@ -375,16 +376,16 @@ world, fgAspect, motes                 <span class="c">// the World over it</spa
 </section>
 
 <section id="worlds" data-index="Worlds" aria-labelledby="worlds-title">
-  <h2 id="worlds-title"><span class="n">10 · <span class="st st-today">works today</span></span>How a painting becomes a World</h2>
-  <p class="lead">A World is a painting whose sky has been removed, so the real one shows through.</p>
+  <h2 id="worlds-title"><span class="n">10 · <span class="st st-today">works today</span></span>How a World is made</h2>
+  <p class="lead">A World is a small program. It holds no picture: it draws every frame anew, under the real sky.</p>
   <ol>
-    <li><strong>Paint</strong> with the shared style block, in soft daylight, with a plain white sky (see <a href="worlds.html#making">Making a World</a>).</li>
-    <li><strong>Key</strong> the sky out: <code>make-world.py</code> flood-fills the near-white region connected to the top edge, so white things inside the land (a moon, a window) stay; feathers the edge and removes the white fringe so no pale halo shows against a night sky; drops a thin strip at the bottom where generators sign.
-<pre><span class="p">$ </span>make-world.py painting.jpg world.png --crop-bottom 0.05 --mode white</pre></li>
-    <li><strong>Relight</strong>: the shader crossfades the World's day, dusk and night lights by the real sun, and lays rain, snow and fog over it.</li>
-    <li><strong>Choose</strong>: with the World setting on <code>auto</code>, <code>today.js</code> rotates across the twelve shipped Worlds each day, or you can pick one in wallpaper settings or ask Virgil to teleport.</li>
+    <li><strong>Write</strong>: one file of shader code, and one with its name, its horizon and where it leaves room for the clock. The rules are in <code>guide/server/model/world.md</code>, the library in <code>distro/worlds/lib</code>.</li>
+    <li><strong>Check</strong>: a program refuses what could hang a graphics card, such as a loop without an end.
+<pre><span class="p">$ </span>node distro/worlds/tools/build.mjs --check</pre></li>
+    <li><strong>Light</strong>: the World is told where the sun and the moon stand, and of the rain, snow and fog outside, and answers them.</li>
+    <li><strong>Choose</strong>: with the World setting on <code>auto</code>, another one comes each day; or pick one in the wallpaper's settings, or ask Virgil.</li>
+    <li><strong>Your own</strong>: Virgil writes one from your words or pictures. It is drawn first in a closed box, without the network, and timed beside the heaviest of ours. The pictures go to the model you chose, and are kept with the World on your computer.</li>
   </ol>
-  <p>Where Worlds will come from at scale is open: a hosted generator by hand, a local model (FLUX.2-klein-4B through stable-diffusion.cpp, slow on a laptop CPU), or a hosted model, which is optional. Each shipped World will carry its prompt, model and licence next to the image.</p>
 </section>
 
 <section id="compute" data-index="Compute" aria-labelledby="compute-title">

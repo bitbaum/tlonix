@@ -84,6 +84,37 @@ function scratchRepo() {
   return { dir, g };
 }
 
+test("another draft of the World that stands is a change of its own: undo goes back one draft, and no further", async () => {
+  const { dir, g } = scratchRepo();
+  process.env.GIT_AUTHOR_NAME = process.env.GIT_COMMITTER_NAME = "t";
+  process.env.GIT_AUTHOR_EMAIL = process.env.GIT_COMMITTER_EMAIL = "t@t";
+  let [stands, draft] = ["my-x", 1];
+  let newest = 1;
+  drivers.fakeWorld = {
+    read: async () => stands,
+    snapshot: async () => ({ stands, draft }),
+    apply: async (s, v) => void ([stands, draft] = [v, newest]),
+    restore: async (s, was) => void ({ stands, draft } = was),
+    draft: (snap) => (snap.stands.startsWith("my-") ? { id: snap.stands, folder: String(snap.draft) } : null),
+    redraft: async (s, entry) => void (draft = Number(entry.folder)),
+  };
+  const s = { id: "world", name: "World", type: "choice", options: ["lake", "my-x"].map((value) => ({ value, label: value })), driver: "fakeWorld", params: {}, level: "user" };
+  const st = new State({ catalogue: { settings: [s], byId: new Map([[s.id, s]]) }, flakeDir: dir, settingsPath: "home/settings.json" });
+  await st.preview([{ id: "world", value: "my-x" }]);
+  await st.keep();
+  newest = 2;
+  await st.preview([{ id: "world", value: "my-x" }]);
+  assert.equal(draft, 2);
+  assert.equal((await st.keep()).message, "World my-x: another draft");
+  const [recent] = await st.recent();
+  assert.ok(recent.undoable);
+  await st.undoKept(recent.commit);
+  assert.deepEqual([stands, draft], ["my-x", 1]);
+  assert.match(g("log", "-1", "--format=%s"), /^Undo: World my-x: the draft before/);
+  await st.undoKept((await st.recent())[0].commit);
+  assert.deepEqual([stands, draft], ["my-x", 2], "and the undo can be undone");
+});
+
 function fakeCatalogue() {
   let live = { a: 10, b: false };
   drivers.fake = {

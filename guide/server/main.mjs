@@ -60,7 +60,7 @@ import { isOurs, openOurs, OurApps } from "./ourapps.mjs";
 import { LokiHere, inWords as lokiInWords } from "./lokihere.mjs";
 import { askLine, Products } from "./products.mjs";
 import { Desk, deskParts } from "./desk.mjs";
-import { ID as OWN_WORLD, Maker, makerParts } from "./maker.mjs";
+import { ID as OWN_WORLD, Maker, makerParts, weatherThen } from "./maker.mjs";
 import { Beside } from "./beside.mjs";
 import { Helpers, inWords as helpersInWords } from "./helpers.mjs";
 import { Law } from "./law.mjs";
@@ -588,6 +588,8 @@ async function serve() {
     parts: makerParts(env),
     home: join(env.XDG_DATA_HOME || join(homedir(), ".local/share"), "tlonix-guide/worlds"),
     log,
+    // "Weather from the internet" switched off means this too.
+    then: async (when) => ((await state.read("weather").catch(() => false)) === true ? await weatherThen(when) : null),
     changed: (draft) => void joinWorlds().then(() => events.emit("draft", draft)),
   });
   ownWorlds.list = () => maker.list();
@@ -906,6 +908,7 @@ async function serve() {
         if (heard.chat) provider.fresh();
         heard.chat = chat;
         heard.since = [];
+        maker.given = [];
         reading = readings.get(chat) ?? new Reading({ lang });
         // One from before the last start: what it has seen is not known any more.
         if (!readings.has(chat) && (await chats.get(chat))?.messages?.length) reading.unsure();
@@ -914,6 +917,8 @@ async function serve() {
         if (readings.size > 40) readings.delete(readings.keys().next().value);
       }
       if (attachments.length) reading.unsure();
+      // What a World can be made from: the newest pictures of this conversation, in the order they came.
+      maker.given = [...maker.given, ...attachments.filter((a) => a.kind === "image" && !maker.given.some((g) => g.dataBase64 === a.dataBase64))].slice(-8);
       reading.begin(wish);
       // Where in the conversation this stands: at its end, or beside an earlier
       // question (asked in other words) or answer (tried again). Then a model
@@ -989,6 +994,8 @@ async function serve() {
           if (ev.type === "tool" && /search_apps$/.test(ev.name))
             for (const a of withChoices(searchApps(ev.input?.query || "", { category: ev.input?.category || "", limit: 6 }), 6)) looked.set(a.attr || a.id, a);
           if (ev.type === "text") partly += ev.text;
+          // What World he will make, in his words, before the minutes it takes.
+          if (ev.type === "tool" && ev.name === "world_guide" && ev.input?.plan) send("text", { text: `${String(ev.input.plan).slice(0, 400)}\n\n` });
           send(ev.type, ev);
         },
         attachments,
