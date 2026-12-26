@@ -51,6 +51,7 @@
 <script src="js/sky-data.js" defer></script>
 <script src="js/sky.js" defer></script>
 <script src="js/vendor/kits.js" defer></script>
+<script src="js/lib-bar.js" defer></script>
 <script src="js/frontier.js" defer></script>
 </head>
 <body>
@@ -71,21 +72,23 @@
 
 <section id="papers" class="fr-sec" aria-label="Artigos">
   <div class="wrap">
-    <div class="lib-layout">
-      <button type="button" class="lib-open" data-fr-open data-own-pop aria-controls="fr-rail" aria-expanded="false" hidden>Filtro<span class="n"></span></button>
-      <div class="lib-scrim" data-fr-scrim hidden></div>
-      <aside class="lib-rail" id="fr-rail" data-fr-rail aria-label="Filtrar os artigos" hidden>
+    <div class="lib-bar" data-fr-bar hidden>
+      <form class="lib-search" role="search"><input id="fr-q" type="search" name="q" autocomplete="off" spellcheck="false" enterkeyhint="search" aria-label="Buscar" placeholder="Título, autor ou ideia"></form>
+      <button type="button" class="lib-open" data-fr-open data-own-pop aria-controls="fr-rail" aria-expanded="false">Filtro<span class="n"></span></button>
+      <aside class="lib-rail" id="fr-rail" data-fr-rail aria-label="Filtrar os artigos">
         <div class="lib-rail-head"><p class="lib-rail-t">Filtro</p><button type="button" class="lib-close" data-fr-close>Fechar</button></div>
-        <form class="lib-search" role="search"><label for="fr-q">Buscar</label><input id="fr-q" type="search" name="q" autocomplete="off" spellcheck="false" placeholder="Título, autor ou ideia"></form>
-        <div class="lib-facet lib-chips" role="group" aria-labelledby="fr-f-when"><p class="lib-facet-t" id="fr-f-when">Publicado</p><ul><li><button type="button" data-f="when:3" aria-pressed="false"><span class="l">Últimos 3 dias</span><span class="n"></span></button></li><li><button type="button" data-f="when:7" aria-pressed="false"><span class="l">Últimos 7 dias</span><span class="n"></span></button></li></ul></div>
-        <div class="lib-facet" role="group" aria-labelledby="fr-f-topic"><p class="lib-facet-t" id="fr-f-topic">Temas</p><ul data-fr-topics></ul></div>
-        <div class="lib-facet lib-chips" role="group" aria-labelledby="fr-f-kind"><p class="lib-facet-t" id="fr-f-kind">Revisão</p><ul><li><button type="button" data-f="kind:reviewed" aria-pressed="false"><span class="l">Revisados por pares</span><span class="n"></span></button></li><li><button type="button" data-f="kind:preprint" aria-pressed="false"><span class="l">Preprints</span><span class="n"></span></button></li></ul></div>
-        <button type="button" class="lib-clear" data-fr-clear hidden>Limpar tudo</button>
-        <button type="button" class="lib-show" data-fr-show>Mostrar</button>
+        <div class="lib-panel">
+          <div class="lib-facet lib-chips" role="group" aria-labelledby="fr-f-when"><p class="lib-facet-t" id="fr-f-when">Publicado</p><ul><li><button type="button" data-f="when:3" aria-pressed="false"><span class="l">Últimos 3 dias</span><span class="n"></span></button></li><li><button type="button" data-f="when:7" aria-pressed="false"><span class="l">Últimos 7 dias</span><span class="n"></span></button></li></ul></div>
+          <div class="lib-facet" role="group" aria-labelledby="fr-f-topic"><p class="lib-facet-t" id="fr-f-topic">Temas</p><ul data-fr-topics></ul></div>
+          <div class="lib-facet lib-chips" role="group" aria-labelledby="fr-f-kind"><p class="lib-facet-t" id="fr-f-kind">Revisão</p><ul><li><button type="button" data-f="kind:reviewed" aria-pressed="false"><span class="l">Revisados por pares</span><span class="n"></span></button></li><li><button type="button" data-f="kind:preprint" aria-pressed="false"><span class="l">Preprints</span><span class="n"></span></button></li></ul></div>
+        </div>
+        <div class="lib-rail-foot"><button type="button" class="lib-clear" data-fr-clear hidden>Limpar tudo</button><button type="button" class="lib-show" data-fr-show>Mostrar</button></div>
       </aside>
+    </div>
+    <div class="lib-scrim" data-fr-scrim hidden></div>
+    <div class="lib-layout">
       <div class="lib-results fr-results">
-        <div class="lib-order" data-fr-order role="group" aria-labelledby="fr-order-t" hidden><span class="lib-order-t" id="fr-order-t">Ordem</span><button type="button" data-sort="new" aria-pressed="false">Mais recentes</button><button type="button" data-sort="old" aria-pressed="false">Mais antigas</button><button type="button" data-sort="title" aria-pressed="false">A–Z</button></div>
-        <div class="lib-status"><p class="lib-count fr-status"><span data-fr-status aria-live="polite"></span><span class="fr-asked" data-fr-asked></span></p><ul class="lib-active" data-fr-active></ul></div>
+        <div class="lib-status"><p class="lib-count fr-status"><span data-fr-status aria-live="polite"></span><span class="fr-asked" data-fr-asked></span></p><ul class="lib-active" data-fr-active></ul><select class="lib-sort" data-fr-sort aria-label="Ordem" hidden><option value="new">Mais recentes</option><option value="old">Mais antigas</option><option value="title">A–Z</option></select></div>
         <ol class="log-list fr-list" data-fr-list></ol>
         <p class="fr-more" data-fr-more hidden><button type="button" class="chip"></button></p>
         <noscript><p class="fr-plain">A lista é montada por um script. Sem scripts, a lista com que este site foi construído está aqui como dados: <a href="data/frontier.json">data/frontier.json</a>.</p></noscript>
